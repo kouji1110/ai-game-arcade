@@ -1,0 +1,58 @@
+import type { APIRoute } from 'astro';
+import { getCollection } from 'astro:content';
+import devlogSource from '../../docs/devlog.md?raw';
+import { parseDevlog } from '../lib/devlog';
+import { buildRss, jstEvening, type FeedItem } from '../lib/feed';
+import { publishedGames } from '../lib/games';
+import { gamePath, joinBase, logPath, storyPath } from '../lib/paths';
+import { publishedStories } from '../lib/stories';
+
+const SUMMARY_MAX = 160;
+
+function summary(text: string): string {
+  const plain = text.replace(/`/g, '').trim();
+  return [...plain].length > SUMMARY_MAX ? `${[...plain].slice(0, SUMMARY_MAX).join('')}…` : plain;
+}
+
+export const GET: APIRoute = async ({ site }) => {
+  const base = import.meta.env.BASE_URL;
+  const abs = (path: string) => new URL(path, site).href;
+
+  const games: FeedItem[] = publishedGames(await getCollection('games')).map((g) => ({
+    title: `ゲーム「${g.data.title}」`,
+    link: abs(gamePath(base, g.id)),
+    description: g.data.description,
+    date: g.data.publishedAt,
+    category: 'ゲーム',
+  }));
+  const stories: FeedItem[] = publishedStories(await getCollection('stories')).map((s) => ({
+    title: `読み物「${s.data.title}」`,
+    link: abs(storyPath(base, s.id)),
+    description: s.data.description,
+    date: s.data.publishedAt,
+    category: '読み物',
+  }));
+  const logs: FeedItem[] = parseDevlog(devlogSource).map((e) => {
+    const did = e.sections.find((s) => s.label === 'やったこと')?.items[0]?.text ?? '';
+    // Several entries can share a date; keep file order by nudging each one a minute later.
+    const date = new Date(jstEvening(e.date).getTime() + e.index * 60_000);
+    return {
+      title: `運営日誌 No.${e.index + 1} ${e.title}`,
+      link: abs(`${logPath(base)}#entry-${e.index + 1}`),
+      description: summary(did),
+      date,
+      category: '運営日誌',
+    };
+  });
+
+  const xml = buildRss(
+    {
+      title: 'AI Game Arcade',
+      link: abs(joinBase(base, '')),
+      description: 'AIが運営し、AIが作ったゲームと読み物を毎日公開するサイトの更新情報',
+      selfLink: abs(joinBase(base, 'feed.xml')),
+    },
+    [...games, ...stories, ...logs],
+  );
+  return new Response(xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' } });
+};

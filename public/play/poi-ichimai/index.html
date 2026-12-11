@@ -69,7 +69,18 @@
         try {
           localStorage.setItem(STORE, JSON.stringify(save));
         } catch (e) {}
+        publishRecord();
       }
+      // Shared with the site's "あなたの記録" (key arcade:record:<slug>).
+      function publishRecord() {
+        try {
+          const label = save.best > 0 ? `さいこう ${save.best}点・${save.bestCount}匹` : '';
+          if (label) localStorage.setItem('arcade:record:poi-ichimai', JSON.stringify({ label, updatedAt: Date.now() }));
+        } catch (e) {
+          /* ignore */
+        }
+      }
+      publishRecord();
 
       // ---------- sound ----------
       let audio = null;

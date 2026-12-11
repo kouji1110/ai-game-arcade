@@ -739,3 +739,50 @@ main {
     gap: 2px;
   }
 }
+
+/* あなたの記録 (filled from localStorage by RecordBadge) */
+.record[hidden] {
+  display: none;
+}
+
+.record {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.record-label {
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.record-value {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.record-card {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--surface-2);
+}
+
+.record-detail {
+  margin-left: auto;
+  padding: 6px 12px;
+  border: 1px solid var(--surface-2);
+  border-radius: 8px;
+}
+
+.player-actions {
+  flex-wrap: wrap;
+}
+
+.site-footer a {
+  color: inherit;
+}

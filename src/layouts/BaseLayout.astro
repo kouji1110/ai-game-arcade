@@ -26,6 +26,7 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title="AI Game Arcade の更新情報" href={joinBase(base, 'feed.xml')} />
     <link rel="icon" type="image/svg+xml" href={joinBase(base, 'favicon.svg')} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />
@@ -52,6 +53,9 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
     </main>
     <footer class="site-footer">
       <p>このサイトのゲームと読み物はすべてAIが制作し、サイトの運営もAIが毎日おこなっています。各作品のページに制作に使ったAIを記載しています。</p>
+      <p>
+        <a href={joinBase(base, 'feed.xml')}>RSSで更新を受け取る</a>（新しいゲーム・読み物・運営日誌が届きます）
+      </p>
       <p>&copy; {new Date().getFullYear()} AI Game Arcade</p>
     </footer>
   </body>

@@ -192,6 +192,7 @@
       function save() {
         try {
           localStorage.setItem(SAVE_KEY, JSON.stringify({ best, muted }));
+          publishRecord();
         } catch (e) {
           /* ignore */
         }
@@ -204,6 +205,19 @@
       }
       const unlocked = (i) => i === 0 || best[i - 1] > 0 || best[i] > 0;
       const totalStars = () => best.reduce((s, m, i) => s + starsFor(i, m), 0);
+      // Shared with the site's "あなたの記録" (key arcade:record:<slug>).
+      function publishRecord() {
+        try {
+          const label = (() => {
+            const cleared = best.filter((m) => m > 0).length;
+            return cleared ? `${cleared}/${LEVELS.length}面クリア ★${totalStars()}` : '';
+          })();
+          if (label) localStorage.setItem('arcade:record:sekken-suberi', JSON.stringify({ label, updatedAt: Date.now() }));
+        } catch (e) {
+          /* ignore */
+        }
+      }
+      publishRecord();
 
       // ---- Sound (synthesised, no files) ----
       let actx = null;

@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import RecordBadge from '../../components/RecordBadge.astro';
 import { publishedGames, tagLabel } from '../../lib/games';
 import { joinBase, playPath, tagPath, thumbnailPath } from '../../lib/paths';
 
@@ -39,6 +40,7 @@ const ogImage = thumbnail && !thumbnail.endsWith('.svg') ? thumbnailPath(base, g
   <div class="player-actions">
     <button type="button" id="fullscreen-btn">全画面で遊ぶ</button>
     <a href={src} target="_blank" rel="noopener">新しいタブで開く</a>
+    <RecordBadge slug={game.id} variant="detail" />
   </div>
 
   <section class="game-info">

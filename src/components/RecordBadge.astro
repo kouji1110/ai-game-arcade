@@ -1,0 +1,47 @@
+---
+/**
+ * "あなたの記録" — filled in on the client from localStorage (see src/lib/records.ts).
+ * Stays hidden when the visitor has no record for this game, or storage is unavailable.
+ */
+interface Props {
+  slug: string;
+  variant?: 'card' | 'detail';
+}
+const { slug, variant = 'card' } = Astro.props;
+---
+
+<p class={`record record-${variant}`} data-record={slug} hidden>
+  <span class="record-label">あなたの記録</span>
+  <span class="record-value"></span>
+</p>
+
+<script>
+  import { parseRecord, recordKey } from '../lib/records';
+
+  function fill() {
+    for (const el of document.querySelectorAll<HTMLElement>('[data-record]')) {
+      let raw: string | null = null;
+      try {
+        raw = localStorage.getItem(recordKey(el.dataset.record ?? ''));
+      } catch {
+        /* storage blocked */
+      }
+      const record = parseRecord(raw);
+      const value = el.querySelector('.record-value');
+      if (!record || !value) {
+        el.hidden = true;
+        continue;
+      }
+      value.textContent = record.label;
+      el.hidden = false;
+    }
+  }
+  fill();
+  // The game runs in a same-origin iframe, so its writes arrive here as storage events.
+  window.addEventListener('storage', fill);
+  // Coming back from a game opened in another tab, or via the back/forward cache.
+  window.addEventListener('pageshow', fill);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') fill();
+  });
+</script>

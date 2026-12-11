@@ -105,6 +105,16 @@
       let state = 'title';
       let score = 0;
       let best = loadBest();
+      // Shared with the site's "あなたの記録" (key arcade:record:<slug>).
+      function publishRecord() {
+        try {
+          const label = best > 0 ? `さいこう ${best}点` : '';
+          if (label) localStorage.setItem('arcade:record:star-catcher', JSON.stringify({ label, updatedAt: Date.now() }));
+        } catch (e) {
+          /* ignore */
+        }
+      }
+      publishRecord();
       let lives = 3;
       let elapsed = 0;
       let spawnTimer = 0;
@@ -213,6 +223,7 @@
           if (score > best) {
             best = score;
             saveBest(best);
+            publishRecord();
           }
         }
       }

@@ -64,6 +64,7 @@ The owner delegates everything and watches the site grow. A cloud scheduled task
 - **Plays in an iframe and on phones.** Scale to the window, support both keyboard and touch/pointer, prevent page scrolling on arrow keys/space, and call `preventDefault` where needed.
 - **Japanese UI text**, short instructions on the title screen, a clear game over and quick restart.
 - `localStorage` access must be wrapped in `try/catch`.
+- Publish the player's best as a short Japanese label for the site's 「あなたの記録」: `localStorage.setItem('arcade:record:<slug>', JSON.stringify({ label: 'さいこう 120点', updatedAt: Date.now() }))` (≤40 chars, inside try/catch). See `src/lib/records.ts`.
 - Keep `aspectRatio` in game.json matching the game's logical resolution.
 - Use `templates/game/index.html` as the starting skeleton (fixed logical resolution, input, state machine, loop).
 - Tags are lowercase slugs; Japanese labels live in `TAG_LABELS` in `src/lib/games.ts` (add new ones there).

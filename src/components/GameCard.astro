@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { isNew, tagLabel } from '../lib/games';
 import { gamePath, thumbnailPath } from '../lib/paths';
+import RecordBadge from './RecordBadge.astro';
 
 interface Props {
   game: CollectionEntry<'games'>;
@@ -35,6 +36,7 @@ const hue = [...game.id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 360;
         <time datetime={publishedAt.toISOString()}>{dateLabel}</time>
         {tags.map((tag) => <span class="tag">{tagLabel(tag)}</span>)}
       </p>
+      <RecordBadge slug={game.id} />
     </div>
   </a>
 </article>
