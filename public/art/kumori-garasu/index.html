@@ -294,7 +294,8 @@
 
   // ---------- drops ----------
   const drops = [];
-  const MAXD = 240;
+  // Fewer drops on slow devices (see the frame-time check in loop()).
+  let MAXD = 240;
   function newDrop(x, y, r) {
     if (drops.length >= MAXD || !onGlass(x, y)) return null;
     const d = { x, y, r, slide: lr(5.2, 7.2), vy: 0, moving: false, pause: 0, dist: 0, sill: false };
@@ -607,10 +608,16 @@
   for (let i = 0; i < 90; i++) step(1 / 15);
   render();
 
-  let raf = 0;
+  let raf = 0, slowAvg = 1 / 60, frames = 0;
   function loop(now) {
-    const dt = Math.min(0.05, (now - tPrev) / 1000);
+    const raw = (now - tPrev) / 1000;
+    const dt = Math.min(0.05, raw);
     tPrev = now;
+    // Slow device: after a few seconds of heavy frames, thin out the drops once.
+    if (MAXD > 140 && raw < 0.25) {
+      slowAvg = slowAvg * 0.97 + raw * 0.03; frames++;
+      if (frames > 120 && slowAvg > 0.03) { MAXD = 140; while (drops.length > MAXD) drops.splice(drops.findIndex((d) => !d.moving), 1); }
+    }
     step(dt); render();
     raf = requestAnimationFrame(loop);
   }
