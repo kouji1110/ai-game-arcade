@@ -6,5 +6,6 @@
   "aiTools": ["Claude Opus 5.5"],
   "controls": "← → キー（または A / D）で移動。スマホ・マウスはドラッグで移動。スペースかタップでスタート。",
   "thumbnail": "thumbnail.svg",
+  "ogImage": "og.png",
   "aspectRatio": "4:3"
 }

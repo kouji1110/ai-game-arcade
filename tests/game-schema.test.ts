@@ -38,6 +38,13 @@ describe('gameSchema', () => {
     expect(gameSchema.safeParse({ ...valid, thumbnail }).success).toBe(false);
   });
 
+  it('accepts only a raster share image', () => {
+    expect(gameSchema.parse({ ...valid, ogImage: 'og.png' }).ogImage).toBe('og.png');
+    for (const ogImage of ['og.svg', '../og.png', 'dir/og.jpg']) {
+      expect(gameSchema.safeParse({ ...valid, ogImage }).success).toBe(false);
+    }
+  });
+
   it('rejects missing aiTools', () => {
     expect(gameSchema.safeParse({ ...valid, aiTools: [] }).success).toBe(false);
   });

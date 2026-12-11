@@ -16,13 +16,15 @@ interface Props {
 }
 
 const { game } = Astro.props;
-const { title, description, tags, publishedAt, aiTools, controls, thumbnail, aspectRatio } = game.data;
+const { title, description, tags, publishedAt, aiTools, controls, thumbnail, ogImage: ogFile, aspectRatio } = game.data;
 const base = import.meta.env.BASE_URL;
 const src = playPath(base, game.id);
 const [w, h] = aspectRatio.split(':');
 const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
-// OGP crawlers do not render SVG, so only raster thumbnails become og:image.
-const ogImage = thumbnail && !thumbnail.endsWith('.svg') ? thumbnailPath(base, game.id, thumbnail) : undefined;
+// OGP crawlers do not render SVG, so only raster files become og:image.
+const rasterThumb = thumbnail && !thumbnail.endsWith('.svg') ? thumbnail : undefined;
+const shareFile = ogFile ?? rasterThumb;
+const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
 ---
 
 <BaseLayout title={title} description={description} image={ogImage}>

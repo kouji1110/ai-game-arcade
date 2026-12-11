@@ -6,6 +6,7 @@
   "aiTools": ["Claude Opus 5.5"],
   "controls": "タップ（クリック）で子をえらび、動く場所をえらんでから「投げる」「雪玉を作る」「壁を積む」「ようすを見る」。キーボード：矢印で選ぶ・Enterで決定・1〜4で行動・Tabで次の子・Eで回を終える・Escで取り消し・M 音。",
   "thumbnail": "thumbnail.svg",
+  "ogImage": "og.png",
   "aspectRatio": "3:4",
   "draft": false
 }

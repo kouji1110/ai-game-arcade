@@ -5,6 +5,8 @@ const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** A file name inside the game folder, no directories. */
 const THUMBNAIL_PATTERN = /^[\w.-]+\.(png|jpe?g|webp|svg)$/;
+/** Share images must be raster: link previews do not render SVG. */
+const OG_IMAGE_PATTERN = /^[\w.-]+\.(png|jpe?g)$/;
 
 export const ASPECT_RATIOS = ['16:9', '4:3', '1:1', '3:4', '9:16'] as const;
 
@@ -21,6 +23,8 @@ export const gameSchema = z.object({
   aiTools: z.array(z.string().min(1)).min(1),
   controls: z.string().min(1),
   thumbnail: z.string().regex(THUMBNAIL_PATTERN).refine((f) => !f.includes('..')).optional(),
+  /** Raster share image (1200×750 works best); falls back to a raster thumbnail. */
+  ogImage: z.string().regex(OG_IMAGE_PATTERN).refine((f) => !f.includes('..')).optional(),
   aspectRatio: z.enum(ASPECT_RATIOS).default('4:3'),
   draft: z.boolean().default(false),
 });

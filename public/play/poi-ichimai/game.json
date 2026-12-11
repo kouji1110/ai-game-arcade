@@ -6,6 +6,7 @@
   "aiTools": ["Claude Opus 5.5"],
   "controls": "マウス・指でポイを動かし、押して沈める→はなしてすくう→おわんへ運ぶ。キーボードは矢印 / WASD で移動、Space（Z）を押している間沈める、Shift でゆっくり。M：音のオン・オフ。",
   "thumbnail": "thumbnail.svg",
+  "ogImage": "og.png",
   "aspectRatio": "4:3",
   "draft": false
 }

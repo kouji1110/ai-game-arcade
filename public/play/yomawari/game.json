@@ -6,6 +6,7 @@
   "aiTools": ["Claude Opus 5.5"],
   "controls": "Space・Enter・Z（またはタップ）で拍子木を打つ。上の段のおやじの拍子を聞いて、下の段の番で同じリズムを返す。Esc：一時停止、M：音のオン・オフ。タイトルの ← → でずれ調整。",
   "thumbnail": "thumbnail.svg",
+  "ogImage": "og.png",
   "aspectRatio": "4:3",
   "draft": false
 }

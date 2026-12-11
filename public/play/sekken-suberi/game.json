@@ -6,6 +6,7 @@
   "aiTools": ["Claude Opus 5.5"],
   "controls": "矢印キー / WASD で石けんをすべらせる（スマホはスワイプ、または石けんの向きたい側をタップ）。Z：ひとつ戻す、R：やりなおし、Esc：札えらび、M：音のオン・オフ。",
   "thumbnail": "thumbnail.svg",
+  "ogImage": "og.png",
   "aspectRatio": "4:3",
   "draft": false
 }

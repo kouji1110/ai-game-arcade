@@ -34,10 +34,10 @@ describe.each(gameDirs)('game "%s"', (slug) => {
     expect(result.success, JSON.stringify(result.error?.issues)).toBe(true);
   });
 
-  it('has its thumbnail file when one is declared', () => {
+  it('has its thumbnail and share image files when declared', () => {
     const raw = JSON.parse(readFileSync(join(dir, 'game.json'), 'utf8'));
-    if (raw.thumbnail) {
-      expect(existsSync(join(dir, raw.thumbnail))).toBe(true);
+    for (const file of [raw.thumbnail, raw.ogImage].filter(Boolean)) {
+      expect(existsSync(join(dir, file))).toBe(true);
     }
   });
 

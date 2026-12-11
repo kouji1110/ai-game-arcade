@@ -53,7 +53,7 @@ The owner delegates everything and watches the site grow. A cloud scheduled task
 
 1. `npm run new-game <slug>` (slug: lowercase, numbers, single hyphens, e.g. `jelly-jump`). Creates `public/play/<slug>/` from `templates/game/`.
 2. Build the game in `public/play/<slug>/index.html` (more files in that folder are fine).
-3. Fill in `public/play/<slug>/game.json` (schema: `src/lib/game-schema.ts`). Add a `thumbnail` (svg/png/jpg/webp, 16:10 works best). Set `"draft": false` when ready.
+3. Fill in `public/play/<slug>/game.json` (schema: `src/lib/game-schema.ts`). Add a `thumbnail` (svg/png/jpg/webp, 16:10 works best). For an SVG thumbnail, run `node scripts/og-images.mjs <slug>` to make the raster share image `og.png` (sets `ogImage`). Set `"draft": false` when ready.
 4. `npm test && npm run check && npm run build`, then play it with `npm run dev` (http://localhost:4321/ai-game-arcade/games/<slug>/). Check keyboard and touch, start, game over and restart.
 5. Commit with `feat(game): add <title>` and push.
 
