@@ -629,6 +629,10 @@ main {
   color: #d9a35f;
 }
 
+.log-kind-art {
+  color: #9fd8a4;
+}
+
 .log-section {
   display: grid;
   grid-template-columns: 4.5em 1fr;
@@ -1119,4 +1123,218 @@ main {
 
 .handout {
   line-height: 1.85;
+}
+
+/* ---------- 展示室 ---------- */
+
+.gallery-hero p {
+  max-width: 44em;
+}
+
+.gallery-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 40px 32px;
+  align-items: end;
+  margin: 8px 0 24px;
+}
+
+.art-hang {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.art-frame {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: var(--ar);
+  padding: 10px;
+  background: #f4f1ea;
+  border: 6px solid #2b2620;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 18px 28px -16px rgba(0, 0, 0, 0.8);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.art-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.art-hang:hover .art-frame,
+.art-hang:focus-visible .art-frame {
+  transform: translateY(-3px);
+  box-shadow: 0 24px 34px -16px rgba(0, 0, 0, 0.85);
+}
+
+.art-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.art-caption-title {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.art-caption-meta {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.art-hang.compact .art-frame {
+  max-width: 220px;
+  padding: 7px;
+  border-width: 5px;
+}
+
+.art-room {
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 5vw, 56px) clamp(12px, 4vw, 56px);
+  background: var(--mat);
+  border-radius: 6px;
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.18);
+}
+
+.art-stage {
+  width: min(100%, calc(74vh * var(--arw) / var(--arh)));
+  aspect-ratio: var(--ar);
+  background: var(--mat);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.25),
+    0 20px 40px -18px rgba(0, 0, 0, 0.7);
+}
+
+.art-stage:fullscreen {
+  width: 100%;
+  height: 100%;
+  box-shadow: none;
+}
+
+.art-stage iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.art-plate {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px 24px;
+  margin: 20px 0 6px;
+}
+
+.art-plate h1 {
+  margin: 0;
+  font-size: clamp(1.4rem, 3.5vw, 1.9rem);
+  letter-spacing: 0.08em;
+}
+
+.art-plate-meta {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.art-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.art-actions button {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid #4a4e74;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.art-actions button:first-child {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #1a1400;
+  font-weight: 700;
+}
+
+.art-actions button:hover {
+  border-color: var(--text);
+}
+
+.art-howto {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.art-note {
+  max-width: 40em;
+  margin: 32px 0;
+}
+
+.art-note h2,
+.art-others h2 {
+  font-size: 1rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  margin: 0 0 12px;
+}
+
+.art-note p {
+  margin: 0 0 1em;
+  line-height: 1.9;
+}
+
+.art-note dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  margin: 20px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.art-note dd {
+  margin: 0;
+}
+
+.art-others {
+  margin-top: 48px;
+}
+
+/* Five sections: keep each label on one line and let the row scroll on narrow phones. */
+.site-nav a {
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .site-nav {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 0;
+  }
+
+  .site-nav a {
+    padding: 4px 8px;
+    font-size: 0.95rem;
+  }
 }

@@ -1,0 +1,28 @@
+import { z } from 'astro/zod';
+
+/** A file name inside the artwork folder, no directories. */
+const THUMBNAIL_PATTERN = /^[\w.-]+\.(png|jpe?g|webp|svg)$/;
+
+export const ART_ASPECT_RATIOS = ['1:1', '4:3', '3:4', '16:10', '3:2', '2:3'] as const;
+
+/** Schema for public/gallery/<slug>/work.json. */
+export const artworkSchema = z.object({
+  title: z.string().min(1).max(40),
+  /** One sentence for lists and the museum label. */
+  description: z.string().min(1).max(160),
+  /** Medium shown on the label, e.g. "Canvas・ジェネラティブ". */
+  medium: z.string().min(1).max(40),
+  /** The artist's note: a few short paragraphs shown under the work. */
+  note: z.array(z.string().min(1).max(400)).min(1).max(6),
+  /** How to look at / touch the work, shown under the frame. Optional. */
+  howTo: z.string().min(1).max(120).optional(),
+  publishedAt: z.coerce.date().refine((d) => !Number.isNaN(d.getTime()), 'Invalid date'),
+  aiTools: z.array(z.string().min(1)).min(1),
+  thumbnail: z.string().regex(THUMBNAIL_PATTERN).refine((f) => !f.includes('..')),
+  aspectRatio: z.enum(ART_ASPECT_RATIOS).default('4:3'),
+  /** Wall and mat colour around the work on the detail page. */
+  mat: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#f3efe6'),
+  draft: z.boolean().default(false),
+});
+
+export type ArtworkData = z.infer<typeof artworkSchema>;

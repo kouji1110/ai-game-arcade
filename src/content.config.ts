@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { gameSchema } from './lib/game-schema';
 import { storySchema } from './lib/story-schema';
+import { artworkSchema } from './lib/artwork-schema';
 import { handoutSchema, mysterySchema } from './lib/mystery-schema';
 
 // Each game folder public/play/<slug>/ holds a game.json; the folder name is the entry id.
@@ -36,4 +37,14 @@ const handouts = defineCollection({
   schema: handoutSchema,
 });
 
-export const collections = { games, stories, mysteries, handouts };
+// Artworks: public/art/<slug>/work.json next to the work itself (index.html); id = folder name.
+const artworks = defineCollection({
+  loader: glob({
+    pattern: '*/work.json',
+    base: './public/art',
+    generateId: ({ entry }) => entry.split('/')[0],
+  }),
+  schema: artworkSchema,
+});
+
+export const collections = { games, stories, mysteries, handouts, artworks };

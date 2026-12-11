@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>降りつもる</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { display: grid; place-items: center; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  canvas { display: block; width: 100%; height: 100%; object-fit: contain; cursor: pointer; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="雪が降りつもっていく夜の町"></canvas>
+<script>
+(() => {
+  'use strict';
+  const W = 900, H = 1200, GROUND = 1050;
+  const params = new URLSearchParams(location.search);
+  const seedRaw = Number(params.get('seed'));
+  const SEED = Number.isInteger(seedRaw) && seedRaw >= 1 && seedRaw <= 9999 ? seedRaw : 1 + Math.floor(Math.random() * 9999);
+
+  function mulberry32(a) {
+    return () => {
+      a |= 0; a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const rand = mulberry32(SEED * 104729 + 7);
+  const range = (a, b) => a + rand() * (b - a);
+  const pick = (arr) => arr[Math.floor(rand() * arr.length)];
+  // Flakes and window lights use their own stream so the town stays the same for a seed.
+  const live = mulberry32(SEED + 99991);
+  const lr = (a, b) => a + live() * (b - a);
+
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.scale(dpr, dpr);
+
+  // ---------- the town ----------
+  const topY = new Float32Array(W).fill(GROUND);
+  const cap = new Float32Array(W).fill(46);
+  const roofOf = new Int16Array(W).fill(-1); // which roof each column belongs to
+  const houses = [];
+  const WALLS = ['#1e2333', '#232838', '#262434', '#1b2230', '#29283a', '#202a36'];
+  let x = range(-60, -10);
+  while (x < W + 20) {
+    const w = range(110, 200);
+    const flat = rand() < 0.22;
+    const h = flat ? range(330, 470) : range(190, 320);
+    const type = flat ? 'flat' : pick(['gable', 'gable', 'shed', 'low']);
+    const rh = type === 'gable' ? range(55, 105) : type === 'shed' ? range(40, 70) : type === 'low' ? range(18, 30) : 0;
+    const flip = rand() < 0.5;
+    houses.push({ x, w, top: GROUND - h, type, rh, flip, wall: pick(WALLS), id: houses.length, windows: [] });
+    x += w + (rand() < 0.3 ? range(24, 70) : range(-4, 6));
+  }
+  const EAVE = 12;
+  function roofY(hs, px) {
+    const l = hs.x - EAVE, r = hs.x + hs.w + EAVE;
+    if (px < l || px > r) return Infinity;
+    const t = (px - l) / (r - l);
+    switch (hs.type) {
+      case 'gable': case 'low': return hs.top - hs.rh * (1 - Math.abs(t - 0.5) * 2) + 6;
+      case 'shed': return hs.top - hs.rh * (hs.flip ? t : 1 - t) + 6;
+      default: return px < hs.x || px > hs.x + hs.w ? Infinity : hs.top;
+    }
+  }
+  for (const hs of houses) {
+    if (hs.type === 'flat' && rand() < 0.6) hs.tank = { x: hs.x + range(16, hs.w - 60), w: range(30, 44), h: range(26, 40) };
+  }
+  for (let px = 0; px < W; px++) {
+    for (const hs of houses) {
+      let y = roofY(hs, px);
+      if (hs.tank && px >= hs.tank.x && px <= hs.tank.x + hs.tank.w) y = Math.min(y, hs.top - hs.tank.h);
+      if (y < topY[px]) { topY[px] = y; roofOf[px] = hs.id; }
+    }
+  }
+  // How deep snow can get: by the slope of the surface, and rounded off near the ends of each roof.
+  const same = (i, j) => j >= 0 && j < W && Math.abs(topY[i] - topY[j]) < 3;
+  for (let px = 0; px < W; px++) {
+    let l = px, r = px;
+    while (l > px - 2 && same(l, l - 1)) l--;
+    while (r < px + 2 && same(r, r + 1)) r++;
+    const s = r > l ? Math.abs(topY[r] - topY[l]) / (r - l) : 0;
+    cap[px] = s < 0.12 ? (topY[px] >= GROUND ? 40 : 28) : s < 0.6 ? 16 : s < 1 ? 8 : 4;
+  }
+  for (let px = 0, start = 0; px <= W; px++) {
+    if (px < W && same(px, px - 1)) continue;
+    for (let i = start; i < px; i++) {
+      const d = Math.min(i - start, px - 1 - i);
+      cap[i] *= Math.min(1, 0.35 + d / 14);
+    }
+    start = px;
+  }
+
+  // Windows.
+  const WARM = ['#f4c983', '#f0b867', '#f7dca6', '#e9a65c', '#cfe0f0'];
+  for (const hs of houses) {
+    const cols = Math.max(1, Math.floor((hs.w - 30) / 40));
+    const rows = Math.max(1, Math.floor((GROUND - hs.top - 50) / 58));
+    const cw = (hs.w - 20) / cols;
+    const wide = hs.type !== 'flat' && rand() < 0.35;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (rand() < 0.25) continue;
+        const ww = wide ? cw - 10 : Math.min(18, cw - 14), wh = wide ? 26 : 24;
+        hs.windows.push({
+          x: hs.x + 10 + c * cw + (cw - ww) / 2, y: hs.top + 26 + r * 58, w: ww, h: wh,
+          lit: rand() < 0.45, color: pick(WARM), shoji: wide, a: 0,
+        });
+      }
+    }
+    for (const win of hs.windows) win.a = win.lit ? 1 : 0;
+  }
+  const allWindows = houses.flatMap((h) => h.windows);
+
+  // Poles and wires.
+  const poles = [];
+  for (let px = range(60, 200); px < W; px += range(260, 380)) poles.push({ x: px, top: range(520, 600) });
+  const lampPole = poles[Math.floor(rand() * poles.length)];
+  const wires = [];
+  const ends = [{ x: -30, top: range(540, 600) }, ...poles, { x: W + 30, top: range(540, 600) }];
+  for (let i = 0; i < ends.length - 1; i++) {
+    const a = ends[i], b = ends[i + 1];
+    for (const dy of [14, 30]) wires.push({ ax: a.x, ay: a.top + dy, bx: b.x, by: b.top + dy, sag: range(22, 38) });
+  }
+  const wireY = (wr, px) => {
+    const t = (px - wr.ax) / (wr.bx - wr.ax);
+    return wr.ay + (wr.by - wr.ay) * t + wr.sag * 4 * t * (1 - t);
+  };
+
+  // Far hills.
+  const hill = new Float32Array(W + 1);
+  { const p1 = range(0, 6), p2 = range(0, 6), base = range(690, 760);
+    for (let px = 0; px <= W; px++) hill[px] = base + 40 * Math.sin(px * 0.006 + p1) + 18 * Math.sin(px * 0.017 + p2); }
+
+  // Static layers drawn once.
+  function layer(draw) {
+    const c = document.createElement('canvas'); c.width = W * dpr; c.height = H * dpr;
+    const g = c.getContext('2d'); g.scale(dpr, dpr); draw(g); return c;
+  }
+  const sky = layer((g) => {
+    const grad = g.createLinearGradient(0, 0, 0, GROUND);
+    grad.addColorStop(0, '#0b0f1c'); grad.addColorStop(0.65, '#1a2134'); grad.addColorStop(1, '#2e3247');
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#262c40';
+    g.beginPath(); g.moveTo(0, GROUND); for (let px = 0; px <= W; px++) g.lineTo(px, hill[px]); g.lineTo(W, GROUND); g.fill();
+    g.strokeStyle = 'rgba(200,210,230,0.18)'; g.lineWidth = 2;
+    g.beginPath(); for (let px = 0; px <= W; px++) g.lineTo(px, hill[px] + 1); g.stroke();
+  });
+  const town = layer((g) => {
+    for (const hs of houses) {
+      g.fillStyle = hs.wall; g.fillRect(hs.x, hs.top, hs.w, GROUND - hs.top);
+      g.fillStyle = '#131722';
+      g.beginPath();
+      if (hs.type === 'flat') { g.rect(hs.x - 3, hs.top - 6, hs.w + 6, 8); }
+      else {
+        g.moveTo(hs.x - EAVE, roofY(hs, hs.x - EAVE));
+        for (let px = Math.ceil(hs.x - EAVE); px <= hs.x + hs.w + EAVE; px += 2) g.lineTo(px, roofY(hs, px));
+        g.lineTo(hs.x + hs.w + EAVE, hs.top + 8); g.lineTo(hs.x - EAVE, hs.top + 8);
+      }
+      g.fill();
+      if (hs.tank) { g.fillRect(hs.tank.x, hs.top - hs.tank.h, hs.tank.w, hs.tank.h); }
+      // A door at street level on some houses.
+      if (hs.type !== 'flat' && hs.w > 120) { g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(hs.x + hs.w * 0.62, GROUND - 52, 26, 52); }
+    }
+  });
+  const furniture = layer((g) => {
+    g.strokeStyle = '#0c0f18'; g.fillStyle = '#0c0f18';
+    for (const p of poles) {
+      g.fillRect(p.x - 4, p.top, 8, GROUND - p.top);
+      g.fillRect(p.x - 26, p.top + 10, 52, 5);
+    }
+    g.lineWidth = 1.3;
+    for (const wr of wires) { g.beginPath(); for (let px = Math.max(-30, wr.ax); px <= Math.min(W + 30, wr.bx); px += 6) g.lineTo(px, wireY(wr, px)); g.stroke(); }
+    // Lamp arm.
+    g.lineWidth = 4; g.beginPath(); g.moveTo(lampPole.x, lampPole.top + 120); g.quadraticCurveTo(lampPole.x + 30, lampPole.top + 104, lampPole.x + 44, lampPole.top + 124); g.stroke();
+    g.fillRect(lampPole.x + 34, lampPole.top + 122, 20, 6);
+  });
+  const LAMP = { x: lampPole.x + 44, y: lampPole.top + 130 };
+  const RUTS = [GROUND + range(50, 70), GROUND + range(95, 115)];
+
+  // ---------- snow ----------
+  const depth = new Float32Array(W);
+  for (let px = 0; px < W; px++) depth[px] = Math.min(cap[px], 2 + live() * 2);
+  const wireSnow = wires.map(() => 0);
+  const flakes = [];
+  const clumps = [];
+  function newFlake(anywhere) {
+    const z = live(); // 0 far .. 1 near
+    const layerZ = z < 0.35 ? 0 : z < 0.93 ? 1 : 2;
+    return {
+      x: lr(-40, W + 40), y: anywhere ? lr(-20, H) : lr(-60, -5),
+      r: layerZ === 0 ? lr(0.7, 1.3) : layerZ === 1 ? lr(1.4, 2.6) : lr(5, 9),
+      v: layerZ === 0 ? lr(22, 34) : layerZ === 1 ? lr(40, 62) : lr(80, 120),
+      ph: lr(0, 6.28), sw: lr(0.6, 1.6), z: layerZ,
+    };
+  }
+  for (let i = 0; i < 420; i++) flakes.push(newFlake(true));
+
+  let wind = 0, gust = 0, time = 0, whiten = 0;
+  canvas.addEventListener('pointerdown', (e) => {
+    const r = canvas.getBoundingClientRect();
+    const side = (e.clientX - r.left) / r.width < 0.5 ? 1 : -1;
+    gust = side * 90;
+  });
+
+  function settle(px, amount) {
+    for (let d = -3; d <= 3; d++) {
+      const i = px + d;
+      if (i < 0 || i >= W) continue;
+      const share = amount * (1 - Math.abs(d) / 4) / 2.5;
+      // Snow on the ground in front of a wall does not climb the wall.
+      if (Math.abs(topY[i] - topY[px]) > 6) continue;
+      depth[i] = Math.min(cap[i], depth[i] + share);
+    }
+  }
+
+  // Snow slumps until no step between neighbours is steeper than its angle of repose.
+  const flow = new Float32Array(W);
+  function relax() {
+    flow.fill(0);
+    for (let i = 0; i < W - 1; i++) {
+      const j = i + 1;
+      if (Math.abs(topY[i] - topY[j]) > 3) continue;
+      const d = (depth[i] - topY[i]) - (depth[j] - topY[j]);
+      if (Math.abs(d) <= 1.2) continue;
+      const m = (Math.abs(d) - 1.2) * 0.25;
+      if (d > 0) { const t = Math.min(m, depth[i]); flow[i] -= t; flow[j] += t; }
+      else { const t = Math.min(m, depth[j]); flow[j] -= t; flow[i] += t; }
+    }
+    for (let i = 0; i < W; i++) depth[i] = Math.max(0, Math.min(cap[i] + 2, depth[i] + flow[i]));
+  }
+
+  // Now and then a load slides off a sloped roof: どさっ.
+  function shed(dt) {
+    for (const hs of houses) {
+      if (hs.type === 'flat') continue;
+      if (live() > dt * 0.05) continue;
+      const left = live() < 0.5;
+      const from = Math.floor(left ? hs.x - EAVE : hs.x + hs.w / 2), to = Math.ceil(left ? hs.x + hs.w / 2 : hs.x + hs.w + EAVE);
+      let sum = 0, n = 0;
+      for (let px = Math.max(0, from); px < Math.min(W, to); px++) if (roofOf[px] === hs.id) { sum += depth[px] / Math.max(1, cap[px]); n++; }
+      if (!n || sum / n < 0.75) continue;
+      const edge = left ? hs.x - EAVE : hs.x + hs.w + EAVE;
+      for (let px = Math.max(0, from); px < Math.min(W, to); px++) {
+        if (roofOf[px] !== hs.id) continue;
+        const lost = depth[px] * lr(0.6, 0.9);
+        depth[px] -= lost;
+        if (live() < 0.12) clumps.push({ x: edge + lr(-6, 6), y: topY[px] - depth[px], vx: (left ? -1 : 1) * lr(10, 40), vy: lr(0, 30), r: lr(3, 7) });
+      }
+    }
+  }
+
+  // ---------- drawing ----------
+  function drawWindows() {
+    for (const w of allWindows) {
+      if (w.a <= 0.01) { ctx.fillStyle = 'rgba(8,10,16,0.55)'; ctx.fillRect(w.x, w.y, w.w, w.h); continue; }
+      ctx.fillStyle = 'rgba(8,10,16,0.55)'; ctx.fillRect(w.x, w.y, w.w, w.h);
+      ctx.globalAlpha = w.a; ctx.fillStyle = w.color; ctx.fillRect(w.x, w.y, w.w, w.h);
+      ctx.fillStyle = 'rgba(60,40,20,0.45)';
+      if (w.shoji) { for (let k = 1; k < 4; k++) ctx.fillRect(w.x + (w.w * k) / 4, w.y, 1, w.h); ctx.fillRect(w.x, w.y + w.h / 2, w.w, 1); }
+      else { ctx.fillRect(w.x + w.w / 2 - 0.5, w.y, 1, w.h); }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function drawSnowLayer() {
+    // One polygon per run of columns on the same surface, so walls get no hairlines.
+    ctx.beginPath();
+    let start = 0;
+    for (let px = 1; px <= W; px++) {
+      if (px < W && Math.abs(topY[px] - topY[px - 1]) < 3) continue;
+      ctx.moveTo(start, topY[start]);
+      for (let i = start; i < px; i++) ctx.lineTo(i + 0.5, topY[i] - depth[i]);
+      ctx.lineTo(px, topY[px - 1]);
+      for (let i = px - 1; i >= start; i--) ctx.lineTo(i + 0.5, topY[i] + 0.6);
+      ctx.closePath();
+      start = px;
+    }
+    ctx.fillStyle = '#dfe5ef'; ctx.fill();
+    ctx.beginPath();
+    let pen = false;
+    for (let px = 0; px < W; px++) {
+      const on = depth[px] > 0.6 && !(px && Math.abs(topY[px] - topY[px - 1]) >= 3 && pen === false);
+      if (depth[px] <= 0.6 || (px && Math.abs(topY[px] - topY[px - 1]) >= 3)) { pen = false; if (depth[px] <= 0.6) continue; }
+      const y = topY[px] - depth[px];
+      pen && on ? ctx.lineTo(px, y) : ctx.moveTo(px, y);
+      pen = true;
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1; ctx.stroke();
+  }
+
+  function drawFlakes(z) {
+    ctx.fillStyle = z === 2 ? 'rgba(235,240,250,0.2)' : z === 0 ? 'rgba(220,228,240,0.55)' : 'rgba(240,244,252,0.9)';
+    ctx.beginPath();
+    for (const f of flakes) {
+      if (f.z !== z) continue;
+      ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    }
+    ctx.fill();
+  }
+
+  // Snow falls everywhere at once; the visible flakes only add to where they land.
+  const RATE = 0.11;
+  const evenness = new Float32Array(W).map((_, i) => 0.75 + 0.5 * Math.abs(Math.sin(i * 0.013 + SEED) * Math.sin(i * 0.051)));
+  function update(dt) {
+    time += dt;
+    for (let i = 0; i < W; i++) if (depth[i] < cap[i]) depth[i] = Math.min(cap[i], depth[i] + RATE * dt * evenness[i]);
+    whiten = Math.min(1, whiten + dt / 240);
+    gust *= Math.pow(0.35, dt);
+    wind = 14 * Math.sin(time * 0.11) + 8 * Math.sin(time * 0.37 + 1) + gust;
+
+    for (const f of flakes) {
+      f.ph += dt * f.sw;
+      f.x += (wind * (0.5 + f.z * 0.4) + Math.sin(f.ph) * 10) * dt;
+      f.y += f.v * dt;
+      if (f.x < -50) f.x += W + 100; else if (f.x > W + 50) f.x -= W + 100;
+      if (f.z === 1) {
+        const px = Math.round(f.x);
+        if (px >= 0 && px < W && f.y >= topY[px] - depth[px]) { settle(px, f.r * 0.4); Object.assign(f, newFlake(false)); continue; }
+        for (let k = 0; k < wires.length; k++) {
+          const wr = wires[k];
+          if (f.x > wr.ax && f.x < wr.bx && Math.abs(f.y - wireY(wr, f.x)) < 1.2 && live() < 0.3) { wireSnow[k] = Math.min(1, wireSnow[k] + 0.004); Object.assign(f, newFlake(false)); break; }
+        }
+      }
+      if (f.y > H + 10) Object.assign(f, newFlake(false));
+    }
+    for (let i = clumps.length - 1; i >= 0; i--) {
+      const c = clumps[i];
+      c.vy += 600 * dt; c.x += c.vx * dt; c.y += c.vy * dt;
+      const px = Math.round(c.x);
+      if (px >= 0 && px < W && c.y >= topY[px] - depth[px]) { settle(px, c.r * 1.8); clumps.splice(i, 1); }
+      else if (c.y > H) clumps.splice(i, 1);
+    }
+    relax();
+    shed(dt);
+    for (const w of allWindows) {
+      if (live() < dt * 0.012) w.lit = !w.lit;
+      w.a += ((w.lit ? 1 : 0) - w.a) * Math.min(1, dt * 3);
+    }
+  }
+
+  function frame(dt) {
+    update(dt);
+
+    ctx.drawImage(sky, 0, 0, W, H);
+    drawFlakes(0);
+    ctx.drawImage(town, 0, 0, W, H);
+    drawWindows();
+    // Street lamp: a soft cone where the flakes catch the light.
+    const g = ctx.createRadialGradient(LAMP.x, LAMP.y, 2, LAMP.x, LAMP.y, 260);
+    g.addColorStop(0, 'rgba(255,214,150,0.22)'); g.addColorStop(0.4, 'rgba(255,214,150,0.07)'); g.addColorStop(1, 'rgba(255,214,150,0)');
+    ctx.fillStyle = g; ctx.fillRect(LAMP.x - 260, LAMP.y - 260, 520, 520);
+    // Ground in front: the street, whitening as the night goes on.
+    const sg = ctx.createLinearGradient(0, GROUND, 0, H);
+    const k = 0.25 + whiten * 0.6;
+    sg.addColorStop(0, `rgba(205,213,228,${k})`); sg.addColorStop(1, `rgba(150,160,182,${k * 0.8})`);
+    ctx.fillStyle = '#1b1f2c'; ctx.fillRect(0, GROUND, W, H - GROUND);
+    ctx.fillStyle = sg; ctx.fillRect(0, GROUND, W, H - GROUND);
+    // Wheel ruts left by the last car of the evening, slowly filling in.
+    ctx.fillStyle = `rgba(20,24,36,${0.5 * (1 - whiten)})`;
+    for (const ry of RUTS) { ctx.beginPath(); ctx.moveTo(0, ry); for (let px = 0; px <= W; px += 30) ctx.lineTo(px, ry + Math.sin(px * 0.004 + ry) * 4); ctx.lineTo(W, ry + 9); for (let px = W; px >= 0; px -= 30) ctx.lineTo(px, ry + 9 + Math.sin(px * 0.004 + ry) * 4); ctx.fill(); }
+    // Pool of lamplight on the street.
+    const pg = ctx.createRadialGradient(LAMP.x, GROUND + 40, 4, LAMP.x, GROUND + 40, 220);
+    pg.addColorStop(0, 'rgba(255,220,160,0.22)'); pg.addColorStop(1, 'rgba(255,220,160,0)');
+    ctx.fillStyle = pg; ctx.fillRect(LAMP.x - 220, GROUND, 440, H - GROUND);
+    drawSnowLayer();
+    ctx.drawImage(furniture, 0, 0, W, H);
+    ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+    wires.forEach((wr, i) => {
+      if (wireSnow[i] < 0.02) return;
+      ctx.strokeStyle = `rgba(226,232,242,${wireSnow[i] * 0.9})`;
+      ctx.beginPath(); for (let px = Math.max(-30, wr.ax); px <= Math.min(W + 30, wr.bx); px += 6) ctx.lineTo(px, wireY(wr, px) - 1.2); ctx.stroke();
+    });
+    // Lamp bulb and snow caught in its light.
+    ctx.fillStyle = '#ffe2a8'; ctx.beginPath(); ctx.arc(LAMP.x, LAMP.y, 5, 0, Math.PI * 2); ctx.fill();
+    drawFlakes(1);
+    ctx.fillStyle = 'rgba(255,236,200,0.9)';
+    ctx.beginPath();
+    for (const f of flakes) {
+      if (f.z !== 1 || f.y < LAMP.y) continue;
+      const spread = 8 + (f.y - LAMP.y) * 0.62;
+      if (Math.abs(f.x - LAMP.x) < spread * 0.7) { ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r * 1.1, 0, Math.PI * 2); }
+    }
+    ctx.fill();
+    ctx.fillStyle = '#e6ebf3';
+    for (const c of clumps) { ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill(); }
+    drawFlakes(2);
+  }
+
+  // Let the town start with a light dusting already on it.
+  for (let i = 0; i < 1800; i++) update(1 / 30);
+  frame(0);
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    frame(dt);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

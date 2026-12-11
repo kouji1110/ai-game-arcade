@@ -35,7 +35,7 @@ export function logPath(base: string): string {
   return joinBase(base, 'log/');
 }
 
-export type Section = 'games' | 'stories' | 'mysteries' | 'log';
+export type Section = 'games' | 'stories' | 'mysteries' | 'gallery' | 'log';
 
 /** Which top-level section a page belongs to, for highlighting the site navigation. */
 export function sectionOf(base: string, pathname: string): Section | undefined {
@@ -43,6 +43,7 @@ export function sectionOf(base: string, pathname: string): Section | undefined {
   const path = pathname.endsWith('/') ? pathname : `${pathname}/`;
   if (path.startsWith(joinBase(base, 'stories/'))) return 'stories';
   if (path.startsWith(joinBase(base, 'mysteries/'))) return 'mysteries';
+  if (path.startsWith(joinBase(base, 'gallery/'))) return 'gallery';
   if (path.startsWith(joinBase(base, 'log/'))) return 'log';
   if (path === home || path.startsWith(joinBase(base, 'games/')) || path.startsWith(joinBase(base, 'tags/'))) {
     return 'games';
@@ -61,4 +62,18 @@ export function mysteryPath(base: string, slug: string): string {
 /** A secret handout (a character sheet or the GM guide) of a mystery. */
 export function handoutPath(base: string, slug: string, part: string): string {
   return joinBase(base, `mysteries/${slug}/${part}/`);
+}
+
+export function galleryPath(base: string): string {
+  return joinBase(base, 'gallery/');
+}
+
+/** Detail page of an artwork, optionally pinned to one seed. */
+export function artworkPath(base: string, slug: string, seed?: number): string {
+  return joinBase(base, `gallery/${slug}/${seed ? `?seed=${seed}` : ''}`);
+}
+
+/** A file inside the artwork folder public/art/<slug>/ (the work itself is index.html). */
+export function artFilePath(base: string, slug: string, file = 'index.html'): string {
+  return joinBase(base, `art/${slug}/${file}`);
 }

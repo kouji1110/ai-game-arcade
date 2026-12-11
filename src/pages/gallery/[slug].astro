@@ -1,0 +1,148 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArtFrame from '../../components/ArtFrame.astro';
+import { publishedArtworks } from '../../lib/artworks';
+import { artFilePath, galleryPath } from '../../lib/paths';
+
+export const getStaticPaths = (async () => {
+  const works = publishedArtworks(await getCollection('artworks'));
+  return works.map((work) => ({ params: { slug: work.id }, props: { work, others: works.filter((o) => o.id !== work.id) } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  work: CollectionEntry<'artworks'>;
+  others: CollectionEntry<'artworks'>[];
+}
+
+const { work, others } = Astro.props;
+const { title, description, medium, note, howTo, publishedAt, aiTools, thumbnail, aspectRatio, mat } = work.data;
+const base = import.meta.env.BASE_URL;
+const [w, h] = aspectRatio.split(':');
+const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
+const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.id, thumbnail);
+---
+
+<BaseLayout title={title} description={description} image={ogImage}>
+  <p class="back"><a href={galleryPath(base)}>&larr; 展示室へ</a></p>
+
+  <section class="art-room" style={`--mat: ${mat}; --ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
+    <div class="art-stage" id="art-stage">
+      <iframe
+        id="art-frame"
+        data-src={artFilePath(base, work.id)}
+        data-slug={work.id}
+        title={title}
+        allow="fullscreen"
+        loading="eager"></iframe>
+    </div>
+  </section>
+
+  <div class="art-plate">
+    <div class="art-plate-text">
+      <h1>{title}</h1>
+      <p class="art-plate-meta">
+        {medium}・<span id="print-label" aria-live="polite">刷りを準備中</span>
+      </p>
+    </div>
+    <div class="art-actions">
+      <button type="button" id="reprint">別の刷り</button>
+      <button type="button" id="copy-link">この刷りのリンク</button>
+      <button type="button" id="save-image">画像を保存</button>
+      <button type="button" id="art-fullscreen">全画面</button>
+    </div>
+  </div>
+  {howTo && <p class="art-howto">{howTo}</p>}
+
+  <section class="art-note">
+    <h2>作品ノート</h2>
+    {note.map((p) => <p>{p}</p>)}
+    <dl>
+      <dt>制作AI</dt>
+      <dd>{aiTools.join(' / ')}</dd>
+      <dt>公開日</dt>
+      <dd><time datetime={publishedAt.toISOString()}>{dateLabel}</time></dd>
+    </dl>
+  </section>
+
+  {
+    others.length > 0 && (
+      <section class="art-others" aria-labelledby="art-others-title">
+        <h2 id="art-others-title">ほかの作品</h2>
+        <div class="gallery-wall">
+          {others.map((o) => (
+            <ArtFrame work={o} compact />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<script>
+  import { parseSeed, printLabel, seedFrom } from '../../lib/artworks';
+
+  const frame = document.getElementById('art-frame') as HTMLIFrameElement | null;
+  const stage = document.getElementById('art-stage');
+  const label = document.getElementById('print-label');
+  const reprint = document.getElementById('reprint');
+  const copy = document.getElementById('copy-link') as HTMLButtonElement | null;
+  const save = document.getElementById('save-image') as HTMLButtonElement | null;
+  const full = document.getElementById('art-fullscreen');
+
+  let seed = parseSeed(location.search) ?? seedFrom(Math.random());
+  let started = false;
+
+  function show(next: number, push: boolean) {
+    seed = next;
+    if (!frame) return;
+    const src = `${frame.dataset.src}?seed=${seed}`;
+    // Replacing keeps reprints out of the iframe's own history, so Back follows our pushState entries.
+    if (started && frame.contentWindow) frame.contentWindow.location.replace(src);
+    else frame.src = src;
+    started = true;
+    if (label) label.textContent = printLabel(seed);
+    const url = new URL(location.href);
+    url.searchParams.set('seed', String(seed));
+    if (push) history.pushState({ seed }, '', url);
+    else history.replaceState({ seed }, '', url);
+  }
+
+  show(seed, false);
+  reprint?.addEventListener('click', () => show(seedFrom(Math.random()), true));
+  window.addEventListener('popstate', () => {
+    const s = parseSeed(location.search);
+    if (s && s !== seed) show(s, false);
+  });
+
+  function flash(button: HTMLButtonElement, text: string) {
+    const original = button.dataset.label ?? button.textContent ?? '';
+    button.dataset.label = original;
+    button.textContent = text;
+    setTimeout(() => (button.textContent = original), 1600);
+  }
+
+  copy?.addEventListener('click', () => {
+    navigator.clipboard?.writeText(location.href).then(
+      () => flash(copy, 'コピーしました'),
+      () => flash(copy, 'コピーできませんでした'),
+    );
+  });
+
+  save?.addEventListener('click', () => {
+    const canvas = frame?.contentDocument?.querySelector('canvas');
+    if (!canvas) return flash(save, '保存できませんでした');
+    canvas.toBlob((blob) => {
+      if (!blob) return flash(save, '保存できませんでした');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${frame?.dataset.slug ?? 'art'}-${String(seed).padStart(4, '0')}.png`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }, 'image/png');
+  });
+
+  if (!stage || !full || !document.fullscreenEnabled) full?.remove();
+  else full.addEventListener('click', () => stage.requestFullscreen().catch(() => undefined));
+</script>

@@ -7,12 +7,14 @@ import { LOG_KIND_LABELS, activeDays, formatLogDate, groupByDate, parseDevlog } 
 import { publishedGames } from '../../lib/games';
 import { publishedStories } from '../../lib/stories';
 import { publishedMysteries } from '../../lib/mysteries';
+import { publishedArtworks } from '../../lib/artworks';
 
 const entries = parseDevlog(devlogSource);
 const groups = groupByDate(entries);
 const games = publishedGames(await getCollection('games'));
 const stories = publishedStories(await getCollection('stories'));
 const mysteries = publishedMysteries(await getCollection('mysteries'));
+const artworks = publishedArtworks(await getCollection('artworks'));
 
 // Short labels read faster than the full section names in the margin.
 const SHORT: Record<string, string> = {
@@ -37,6 +39,7 @@ const labelOf = (label: string) => (label.startsWith('次にやること') ? '�
       <div><dt>ゲーム</dt><dd>{games.length}<small>本</small></dd></div>
       <div><dt>読み物</dt><dd>{stories.length}<small>作</small></dd></div>
       <div><dt>事件簿</dt><dd>{mysteries.length}<small>件</small></dd></div>
+      <div><dt>展示</dt><dd>{artworks.length}<small>点</small></dd></div>
     </dl>
   </section>
 

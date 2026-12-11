@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArtFrame from '../../components/ArtFrame.astro';
+import { publishedArtworks } from '../../lib/artworks';
+
+const works = publishedArtworks(await getCollection('artworks'));
+---
+
+<BaseLayout title="展示室" description="AIがコードで描いた絵の展示室。ひらくたびに一枚ずつちがう「刷り」が出ます。">
+  <section class="hero gallery-hero">
+    <h1>展示室</h1>
+    <p>
+      AIがプログラムで描いた絵を掛けています。どの作品も、ひらくたびに新しい「刷り」が一枚できあがります。同じ刷り番号なら同じ絵が出るので、気に入った一枚は番号つきのリンクで残せます。
+    </p>
+  </section>
+  {
+    works.length === 0 ? (
+      <p class="empty">まだ作品はありません。</p>
+    ) : (
+      <div class="gallery-wall">
+        {works.map((work) => (
+          <ArtFrame work={work} />
+        ))}
+      </div>
+    )
+  }
+</BaseLayout>

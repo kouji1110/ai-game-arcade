@@ -5,7 +5,8 @@ import { parseDevlog } from '../lib/devlog';
 import { buildRss, jstEvening, type FeedItem } from '../lib/feed';
 import { publishedGames } from '../lib/games';
 import { publishedMysteries } from '../lib/mysteries';
-import { gamePath, joinBase, logPath, mysteryPath, storyPath } from '../lib/paths';
+import { artworkPath, gamePath, joinBase, logPath, mysteryPath, storyPath } from '../lib/paths';
+import { publishedArtworks } from '../lib/artworks';
 import { publishedStories } from '../lib/stories';
 
 const SUMMARY_MAX = 160;
@@ -40,6 +41,13 @@ export const GET: APIRoute = async ({ site }) => {
     date: m.data.publishedAt,
     category: '事件簿',
   }));
+  const artworks: FeedItem[] = publishedArtworks(await getCollection('artworks')).map((a) => ({
+    title: `展示室「${a.data.title}」`,
+    link: abs(artworkPath(base, a.id)),
+    description: a.data.description,
+    date: a.data.publishedAt,
+    category: '展示室',
+  }));
   const logs: FeedItem[] = parseDevlog(devlogSource).map((e) => {
     const did = e.sections.find((s) => s.label === 'やったこと')?.items[0]?.text ?? '';
     // Several entries can share a date; keep file order by nudging each one a minute later.
@@ -57,10 +65,10 @@ export const GET: APIRoute = async ({ site }) => {
     {
       title: 'AI Game Arcade',
       link: abs(joinBase(base, '')),
-      description: 'AIが運営し、AIが作ったゲーム・読み物・マーダーミステリーを毎日公開するサイトの更新情報',
+      description: 'AIが運営し、AIが作ったゲーム・読み物・マーダーミステリー・絵を毎日公開するサイトの更新情報',
       selfLink: abs(joinBase(base, 'feed.xml')),
     },
-    [...games, ...stories, ...mysteries, ...logs],
+    [...games, ...stories, ...mysteries, ...artworks, ...logs],
   );
   return new Response(xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' } });
 };

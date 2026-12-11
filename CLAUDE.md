@@ -76,6 +76,12 @@ The owner delegates everything and watches the site grow. A cloud scheduled task
 - Secret handouts: `src/content/mysteries/<slug>/<part>.md` with `kind: character` (one per player, `players` in the intro must match) or `kind: gm` (exactly one). They render at `/mysteries/<slug>/<part>/` behind a "sealed envelope" button and with `noindex`.
 - Keep the culprit, solution and evidence cards only in the GM handout; the intro and `profile` fields are read by everyone.
 
+## Adding an artwork (展示室)
+
+- Folder `public/art/<slug>/`: `index.html` (the work, self-contained like a game), `work.json` (schema `artworkSchema` in `src/lib/artwork-schema.ts`, `draft: true` hides it) and a raster `thumbnail` (jpg/png; it is also the og:image).
+- Works are generative: read `?seed=N` (1–9999) from `location.search`, fall back to a random seed, and draw the same picture for the same seed. The detail page `/gallery/<slug>/` picks the seed, shows it as 「第0042刷」, and offers 別の刷り / link / 画像を保存 (it reads the first `<canvas>` in the work) / 全画面.
+- Draw at a fixed logical size matching `aspectRatio`, scale with `object-fit: contain`, keep the page background transparent (the detail page paints `mat` around it).
+
 ## Site code
 
 - `src/content.config.ts` loads every `public/play/*/game.json` as the `games` collection (id = folder name).
