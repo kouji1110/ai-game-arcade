@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <rect width="640" height="400" fill="#5d928d"/>
+  <g fill="#7db3ae">
+    <rect x="0" y="0" width="640" height="400" fill="url(#t)"/>
+  </g>
+  <defs>
+    <pattern id="t" width="16" height="16" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="14" height="14" fill="#7db3ae"/></pattern>
+    <pattern id="f" width="32" height="32" patternUnits="userSpaceOnUse"><rect width="32" height="32" fill="#d5ccb8"/><rect x="1" y="1" width="14" height="14" fill="#eee8da"/><rect x="17" y="1" width="14" height="14" fill="#eee8da"/><rect x="1" y="17" width="14" height="14" fill="#eee8da"/><rect x="17" y="17" width="14" height="14" fill="#eee8da"/></pattern>
+  </defs>
+  <rect x="64" y="72" width="512" height="288" fill="url(#f)"/>
+  <g>
+    <circle cx="160" cy="136" r="26" fill="#c4925a" stroke="#8d6236" stroke-width="4"/>
+    <circle cx="160" cy="136" r="18" fill="#d9b07c"/>
+    <circle cx="480" cy="296" r="26" fill="#c4925a" stroke="#8d6236" stroke-width="4"/>
+    <circle cx="480" cy="296" r="18" fill="#d9b07c"/>
+    <circle cx="416" cy="136" r="22" fill="#8b9093"/><circle cx="416" cy="136" r="17" fill="#3c4144"/>
+    <path d="M410 122v28M416 120v32M422 122v28" stroke="#a7abad" stroke-width="3"/>
+    <rect x="102" y="270" width="52" height="40" rx="8" fill="#5a8cc4"/>
+    <path d="M114 280v20M122 280v20M130 280v20M138 280v20" stroke="#3d6a9e" stroke-width="3" stroke-linecap="round"/>
+    <rect x="228" y="272" width="56" height="48" rx="5" fill="#6ea978"/>
+    <circle cx="352" cy="214" r="12" fill="#fff" fill-opacity=".6" stroke="#78aabe" stroke-width="2"/>
+    <circle cx="368" cy="224" r="7" fill="#fff" fill-opacity=".6" stroke="#78aabe" stroke-width="2"/>
+  </g>
+  <g fill="#a9cdd5" opacity=".6">
+    <ellipse cx="420" cy="230" rx="14" ry="8"/><ellipse cx="460" cy="230" rx="14" ry="8"/><ellipse cx="500" cy="230" rx="14" ry="8"/>
+  </g>
+  <g transform="translate(540 222)">
+    <rect x="-22" y="-13" width="44" height="30" rx="12" fill="#d98d9c"/>
+    <rect x="-22" y="-15" width="44" height="28" rx="12" fill="#f3b3bf"/>
+    <rect x="-14" y="-8" width="28" height="14" rx="7" fill="none" stroke="#d98d9c" stroke-width="2"/>
+  </g>
+  <rect x="0" y="0" width="640" height="44" fill="#21425a"/>
+  <text x="320" y="31" text-anchor="middle" font-family="serif" font-weight="bold" font-size="24" fill="#f7f2e7">せっけんすべり</text>
+</svg>
