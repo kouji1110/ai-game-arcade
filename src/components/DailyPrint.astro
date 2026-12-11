@@ -1,0 +1,92 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { artFilePath, artworkPath } from '../lib/paths';
+
+interface Props {
+  /** Published works, in a stable order (the rotation follows this order). */
+  works: CollectionEntry<'artworks'>[];
+}
+
+const base = import.meta.env.BASE_URL;
+const works = Astro.props.works.toSorted((a, b) => a.data.publishedAt.getTime() - b.data.publishedAt.getTime());
+const data = works.map((w) => ({
+  title: w.data.title,
+  medium: w.data.medium,
+  mat: w.data.mat,
+  ar: w.data.aspectRatio.replace(':', ' / '),
+  ratio: w.data.aspectRatio.split(':').map(Number).reduce((a, b) => a / b),
+  src: artFilePath(base, w.id),
+  page: artworkPath(base, w.id),
+}));
+const first = works[0];
+---
+
+{
+  first && (
+    <figure class="daily-print" data-works={JSON.stringify(data)} style={`--mat: ${first.data.mat}`}>
+      <div class="daily-print-mat">
+        <a class="daily-print-stage" href={artworkPath(base, first.id)} style={`--ar: ${data[0]?.ar}; --ratio: ${data[0]?.ratio}`}>
+          <img src={artFilePath(base, first.id, first.data.thumbnail)} alt="" loading="lazy" decoding="async" />
+        </a>
+      </div>
+      <figcaption>
+        <span class="daily-print-date" data-daily-date>きょうの一枚</span>
+        <strong data-daily-title>{first.data.title}</strong>
+        <span class="daily-print-meta" data-daily-meta>{first.data.medium}</span>
+        <span class="daily-print-note">
+          この刷りは今日だけ。明日はちがう作品の、ちがう一枚が掛かります。
+        </span>
+        <a class="daily-print-link" data-daily-link href={artworkPath(base, first.id)}>この刷りを展示室で見る &rarr;</a>
+      </figcaption>
+    </figure>
+  )
+}
+
+<script>
+  import { dailyPrint, jstDayKey, printLabel } from '../lib/artworks';
+
+  interface Work {
+    title: string;
+    medium: string;
+    mat: string;
+    ar: string;
+    ratio: number;
+    src: string;
+    page: string;
+  }
+
+  const fig = document.querySelector<HTMLElement>('.daily-print');
+  if (fig) {
+    const works = JSON.parse(fig.dataset.works ?? '[]') as Work[];
+    const now = new Date();
+    const key = jstDayKey(now);
+    const { index, seed } = dailyPrint(key, works.length);
+    const work = works[index];
+    if (work) {
+      const [, m, d] = key.split('-').map(Number);
+      const page = `${work.page}?seed=${seed}`;
+      fig.style.setProperty('--mat', work.mat);
+      const stage = fig.querySelector<HTMLAnchorElement>('.daily-print-stage');
+      if (stage) {
+        stage.style.setProperty('--ar', work.ar);
+        stage.style.setProperty('--ratio', String(work.ratio));
+        stage.href = page;
+        const frame = document.createElement('iframe');
+        frame.src = `${work.src}?seed=${seed}`;
+        frame.title = `${work.title}（${printLabel(seed)}）`;
+        frame.loading = 'lazy';
+        frame.tabIndex = -1;
+        stage.replaceChildren(frame);
+      }
+      const set = (sel: string, text: string) => {
+        const el = fig.querySelector(sel);
+        if (el) el.textContent = text;
+      };
+      set('[data-daily-date]', `${m}月${d}日の一枚`);
+      set('[data-daily-title]', work.title);
+      set('[data-daily-meta]', `${printLabel(seed)}・${work.medium}`);
+      const link = fig.querySelector<HTMLAnchorElement>('[data-daily-link]');
+      if (link) link.href = page;
+    }
+  }
+</script>

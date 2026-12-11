@@ -34,3 +34,24 @@ export function seedFrom(random: number): number {
 export function printLabel(seed: number): string {
   return `第${String(seed).padStart(4, '0')}刷`;
 }
+
+/** "YYYY-MM-DD" for the calendar day in Japan (the site's home time zone). */
+export function jstDayKey(date: Date): string {
+  return new Date(date.getTime() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+/**
+ * Which work and which print to show as 「きょうの一枚」 on a given day.
+ * Works rotate in order day by day; the seed is a hash of the day, so everyone
+ * sees the same print on the same day and a different one tomorrow.
+ */
+export function dailyPrint(dayKey: string, count: number): { index: number; seed: number } {
+  const days = Math.floor(Date.parse(`${dayKey}T00:00:00Z`) / 86_400_000);
+  const index = count > 0 ? ((days % count) + count) % count : 0;
+  let h = 2166136261;
+  for (const ch of dayKey) {
+    h ^= ch.charCodeAt(0);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return { index, seed: (h % SEED_MAX) + 1 };
+}

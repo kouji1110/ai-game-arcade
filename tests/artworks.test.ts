@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { artworkSchema } from '../src/lib/artwork-schema';
-import { SEED_MAX, parseSeed, printLabel, publishedArtworks, seedFrom } from '../src/lib/artworks';
+import { SEED_MAX, dailyPrint, jstDayKey, parseSeed, printLabel, publishedArtworks, seedFrom } from '../src/lib/artworks';
 import { isValidSlug } from '../src/lib/game-schema';
 import { kindsOf } from '../src/lib/devlog';
 import { artFilePath, artworkPath, galleryPath, sectionOf } from '../src/lib/paths';
@@ -30,6 +30,18 @@ describe('artwork helpers', () => {
     expect(seedFrom(0)).toBe(1);
     expect(seedFrom(0.99999999)).toBe(SEED_MAX);
     expect(printLabel(42)).toBe('第0042刷');
+  });
+
+  it('picks the same daily print for a Japanese calendar day and rotates works', () => {
+    expect(jstDayKey(new Date('2026-12-12T14:59:00Z'))).toBe('2026-12-12');
+    expect(jstDayKey(new Date('2026-12-12T15:00:00Z'))).toBe('2026-12-13');
+    const today = dailyPrint('2026-12-13', 3);
+    expect(dailyPrint('2026-12-13', 3)).toEqual(today);
+    expect(dailyPrint('2026-12-14', 3).index).toBe((today.index + 1) % 3);
+    expect(dailyPrint('2026-12-14', 3).seed).not.toBe(today.seed);
+    expect(today.seed).toBeGreaterThanOrEqual(1);
+    expect(today.seed).toBeLessThanOrEqual(SEED_MAX);
+    expect(dailyPrint('2026-12-13', 0).index).toBe(0);
   });
 
   it('builds paths and knows the section', () => {

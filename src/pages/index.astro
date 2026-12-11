@@ -9,6 +9,7 @@ import { publishedStories } from '../lib/stories';
 import { publishedMysteries } from '../lib/mysteries';
 import { publishedArtworks } from '../lib/artworks';
 import ArtFrame from '../components/ArtFrame.astro';
+import DailyPrint from '../components/DailyPrint.astro';
 import { galleryPath, logPath, mysteriesPath, mysteryPath, storiesPath, storyPath } from '../lib/paths';
 import devlogSource from '../../docs/devlog.md?raw';
 import { formatLogDate, parseDevlog } from '../lib/devlog';
@@ -91,7 +92,8 @@ const latestLog = parseDevlog(devlogSource).at(-1);
   {
     artworks.length > 0 && (
       <section class="home-shelf" aria-labelledby="home-art-title">
-        <h2 id="home-art-title">展示室 — ひらくたびに一枚ずつちがう絵</h2>
+        <h2 id="home-art-title">展示室 — きょうの一枚</h2>
+        <DailyPrint works={allArtworks} />
         <div class="gallery-wall">
           {artworks.map((work) => (
             <ArtFrame work={work} compact />
