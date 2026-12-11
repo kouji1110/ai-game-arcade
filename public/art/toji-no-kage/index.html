@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>冬至の影</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { display: grid; place-items: center; }
+  canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="冬至の一日の影を、一時間ごとに重ねて描いた見取り図"></canvas>
+<script>
+(() => {
+  'use strict';
+  const W = 1200, H = 900;
+  const params = new URLSearchParams(location.search);
+  const seedRaw = Number(params.get('seed'));
+  const SEED = Number.isInteger(seedRaw) && seedRaw >= 1 && seedRaw <= 9999 ? seedRaw : 1 + Math.floor(Math.random() * 9999);
+
+  function mulberry32(a) {
+    return () => {
+      a |= 0; a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const rand = mulberry32(SEED * 4099 + 7);
+  const range = (a, b) => a + rand() * (b - a);
+  const pick = (arr) => arr[Math.floor(rand() * arr.length)];
+  const DEG = Math.PI / 180;
+  const SERIF = '"Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif';
+
+  // ---- the sun on the shortest day ----
+  const LAT = Math.round(range(26, 44) * 10) / 10;
+  const DECL = -23.44 * DEG;
+  const phi = LAT * DEG;
+  function sun(hour) {
+    const h = (hour - 12) * 15 * DEG;
+    const sinAlt = Math.sin(phi) * Math.sin(DECL) + Math.cos(phi) * Math.cos(DECL) * Math.cos(h);
+    const alt = Math.asin(sinAlt);
+    const azS = Math.atan2(Math.sin(h), Math.cos(h) * Math.sin(phi) - Math.tan(DECL) * Math.cos(phi));
+    const az = azS + Math.PI; // from north, clockwise
+    // Plan view: north is up (-y), east is right (+x). A shadow points away from the sun.
+    const k = 1 / Math.tan(alt);
+    return { alt, az, sx: -Math.sin(az) * k, sy: Math.cos(az) * k };
+  }
+  const H0 = Math.acos(-Math.tan(phi) * Math.tan(DECL)) / DEG / 15; // half day length, hours
+  const fmt = (t) => { const m = Math.round(t * 60); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
+  const HOURS = [];
+  for (let t = 7; t <= 17; t++) if (sun(t).alt > 5 * DEG) HOURS.push(t);
+
+  // ---- the place ----
+  const PX = 22; // pixels per metre
+  const FRAME = { x: 48, y: 48, w: W - 96, h: H - 96 };
+  const objects = [];
+  // The title label sits in the south-east corner, where shadows never reach.
+  const cart = { w: 300, h: 156 };
+  cart.x = FRAME.x + FRAME.w - cart.w - 18; cart.y = FRAME.y + FRAME.h - cart.h - 18;
+  const taken = [{ x: cart.x + cart.w / 2, y: cart.y + cart.h / 2, r: 175 }];
+  function free(x, y, r) {
+    if (x - r < FRAME.x + 20 || x + r > FRAME.x + FRAME.w - 20) return false;
+    return taken.every((o) => Math.hypot(o.x - x, o.y - y) > o.r + r + 14);
+  }
+  function place(r, yMin, yMax, tries = 60) {
+    for (let i = 0; i < tries; i++) {
+      const x = range(FRAME.x + 40, FRAME.x + FRAME.w - 40), y = range(yMin, yMax);
+      if (free(x, y, r)) { taken.push({ x, y, r }); return { x, y }; }
+    }
+    return null;
+  }
+  const circlePoly = (x, y, r, n = 18) => Array.from({ length: n }, (_, i) => [x + r * Math.cos((i / n) * 2 * Math.PI), y + r * Math.sin((i / n) * 2 * Math.PI)]);
+  const rectPoly = (x, y, w, h, a = 0) => {
+    const c = Math.cos(a), s = Math.sin(a);
+    return [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]);
+  };
+
+  // A wall or a low house along the south edge keeps a strip of the ground in shade all day.
+  const wallKind = pick(['wall', 'house', 'none', 'wall']);
+  const depth = wallKind === 'house' ? range(110, 150) : 10;
+  const wallTop = FRAME.y + FRAME.h - depth - range(wallKind === 'house' ? -40 : 60, wallKind === 'house' ? 10 : 110);
+  if (wallKind !== 'none') {
+    const wx0 = FRAME.x + range(-20, FRAME.w * 0.2), wx1 = Math.min(cart.x - 30, wx0 + range(FRAME.w * 0.35, FRAME.w * 0.55));
+    const poly = [[wx0, wallTop], [wx1, wallTop], [wx1, wallTop + depth], [wx0, wallTop + depth]];
+    objects.push({ kind: wallKind, poly, h: wallKind === 'house' ? range(5.5, 7) : range(1.6, 2.2) });
+    taken.push({ x: (wx0 + wx1) / 2, y: wallTop + depth / 2, r: 0 });
+  }
+  const yLo = FRAME.y + FRAME.h * 0.42, yHi = (wallKind === 'none' ? FRAME.y + FRAME.h - 40 : wallTop - 30);
+
+  // A utility pole, the tallest thing; its shadow tip carries the hour numbers.
+  const poleAt = place(10, yLo + 40, yHi);
+  if (poleAt) objects.push({ kind: 'pole', x: poleAt.x, y: poleAt.y, r: 0.18 * PX, h: range(8.5, 10.5), label: true });
+
+  // Bare trees: a 3D branch skeleton whose every twig throws a shadow.
+  const treeCount = 1 + Math.floor(rand() * 3);
+  for (let i = 0; i < treeCount; i++) {
+    const p = place(70, yLo, yHi);
+    if (!p) continue;
+    const segs = [];
+    const grow = (x, y, z, dx, dy, dz, len, w, depth) => {
+      const x2 = x + dx * len, y2 = y + dy * len, z2 = z + dz * len;
+      segs.push([x, y, z, x2, y2, z2, w]);
+      if (depth === 0) return;
+      const n = depth > 3 ? 2 : 2 + (rand() < 0.4 ? 1 : 0);
+      for (let k = 0; k < n; k++) {
+        const yaw = range(0, Math.PI * 2), tilt = range(0.6, 1.25);
+        let nx = dx + Math.cos(yaw) * tilt, ny = dy + Math.sin(yaw) * tilt, nz = dz + range(-0.3, 0.2);
+        const m = Math.hypot(nx, ny, nz); nx /= m; ny /= m; nz /= m;
+        grow(x2, y2, z2, nx, ny, nz, len * range(0.62, 0.8), w * 0.68, depth - 1);
+      }
+    };
+    const trunk = range(1.3, 2.2);
+    grow(p.x, p.y, 0, 0, 0, 1, trunk, range(0.26, 0.38), 6);
+    objects.push({ kind: 'tree', x: p.x, y: p.y, segs });
+  }
+
+  // Small things of a street corner.
+  const smalls = ['bench', 'vending', 'post', 'snowman', 'bench', 'evergreen', 'bike', 'lamp'];
+  const smallCount = 3 + Math.floor(rand() * 3);
+  for (let i = 0; i < smallCount; i++) {
+    const kind = pick(smalls);
+    const p = place(kind === 'evergreen' ? 34 : 24, yLo - 60, yHi);
+    if (!p) continue;
+    const a = pick([0, 0, Math.PI / 2, range(-0.3, 0.3)]);
+    if (kind === 'bench') objects.push({ kind, poly: rectPoly(p.x, p.y, 1.8 * PX, 0.5 * PX, a), h: 0.45, a, x: p.x, y: p.y });
+    else if (kind === 'vending') objects.push({ kind, poly: rectPoly(p.x, p.y, 1.0 * PX, 0.75 * PX, a), h: 1.85, a, x: p.x, y: p.y });
+    else if (kind === 'post') objects.push({ kind, x: p.x, y: p.y, r: 0.24 * PX, h: 1.3 });
+    else if (kind === 'lamp') objects.push({ kind, x: p.x, y: p.y, r: 0.08 * PX, h: 4.2 });
+    else if (kind === 'bike') objects.push({ kind, poly: rectPoly(p.x, p.y, 1.7 * PX, 0.16 * PX, a), h: 0.95, a, x: p.x, y: p.y });
+    else if (kind === 'snowman') objects.push({ kind, x: p.x, y: p.y, balls: [[0.38, 0.38], [0.26, 0.98]] });
+    else if (kind === 'evergreen') objects.push({ kind, x: p.x, y: p.y, balls: [[1.1, 2.6]], trunkH: 1.6 });
+  }
+
+  // ---- shadow geometry ----
+  function hull(pts) {
+    pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], up = [];
+    for (const p of pts) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+    for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (up.length >= 2 && cross(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+    return lo.slice(0, -1).concat(up.slice(0, -1));
+  }
+  const prism = (poly, hM, s) => hull(poly.concat(poly.map(([x, y]) => [x + s.sx * hM * PX, y + s.sy * hM * PX])));
+  // Traces the shadows of one hour into the current path (fills) and returns twig strokes.
+  function shadowPath(c, s, solidOnly) {
+    c.beginPath();
+    const addPoly = (pts) => { c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.closePath(); };
+    const sphere = (x, y, r, zc) => {
+      const cx = x + s.sx * zc * PX, cy = y + s.sy * zc * PX;
+      const ang = Math.atan2(s.sy, s.sx);
+      c.moveTo(cx + Math.cos(ang) * r * PX / Math.sin(s.alt), cy + Math.sin(ang) * r * PX / Math.sin(s.alt));
+      c.ellipse(cx, cy, r * PX / Math.sin(s.alt), r * PX, ang, 0, Math.PI * 2);
+    };
+    for (const o of objects) {
+      if (o.poly) addPoly(prism(o.poly, o.h, s));
+      else if (o.r) addPoly(prism(circlePoly(o.x, o.y, o.r, 12), o.h, s));
+      else if (o.balls) {
+        for (const [r, zc] of o.balls) sphere(o.x, o.y, r, zc);
+        if (o.trunkH) addPoly(prism(circlePoly(o.x, o.y, 0.12 * PX, 8), o.trunkH, s));
+      }
+    }
+    c.fill('nonzero');
+    if (solidOnly) return;
+    for (const o of objects) {
+      if (o.kind !== 'tree') continue;
+      for (const [x1, y1, z1, x2, y2, z2, w] of o.segs) {
+        c.beginPath();
+        c.moveTo(x1 + s.sx * z1 * PX, y1 + s.sy * z1 * PX);
+        c.lineTo(x2 + s.sx * z2 * PX, y2 + s.sy * z2 * PX);
+        c.lineWidth = Math.max(1, w * PX);
+        c.stroke();
+      }
+    }
+  }
+
+  // Where is it shaded nearly all day? Count the hours on a coarse grid.
+  const G = 4, GW = W / G, GH = H / G;
+  const count = new Uint8Array(GW * GH);
+  const coverHours = HOURS.filter((t) => t >= 9 && t <= 15);
+  {
+    const off = document.createElement('canvas'); off.width = GW; off.height = GH;
+    const oc = off.getContext('2d', { willReadFrequently: true });
+    oc.scale(1 / G, 1 / G);
+    for (const t of coverHours) {
+      oc.clearRect(0, 0, W, H);
+      oc.fillStyle = '#000';
+      shadowPath(oc, sun(t), true);
+      const d = oc.getImageData(0, 0, GW, GH).data;
+      for (let i = 0; i < GW * GH; i++) if (d[i * 4 + 3] > 100) count[i]++;
+    }
+  }
+
+  // ---- drawing ----
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.scale(dpr, dpr);
+  const PAPER = '#ece5d6', GROUND = '#d9cdb6', INK = '#2f2a26', SHADE = '58,66,104';
+
+  ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(FRAME.x, FRAME.y, FRAME.w, FRAME.h); ctx.clip();
+  ctx.fillStyle = GROUND; ctx.fillRect(FRAME.x, FRAME.y, FRAME.w, FRAME.h);
+  // Packed earth and grit.
+  for (let i = 0; i < 5200; i++) {
+    const v = rand();
+    ctx.fillStyle = v < 0.5 ? `rgba(120,96,66,${range(0.05, 0.18)})` : `rgba(255,250,238,${range(0.08, 0.3)})`;
+    const r = range(0.5, 2.1);
+    ctx.fillRect(range(FRAME.x, FRAME.x + FRAME.w), range(FRAME.y, FRAME.y + FRAME.h), r, r * range(0.6, 1));
+  }
+  // The hours, each laid down as a thin wash; where they overlap the ink deepens.
+  const noon = HOURS.reduce((a, b) => (Math.abs(b - 12) < Math.abs(a - 12) ? b : a), HOURS[0]);
+  for (const t of HOURS) {
+    const s = sun(t);
+    const a = t === noon ? 0.2 : 0.12;
+    ctx.fillStyle = `rgba(${SHADE},${a})`;
+    ctx.strokeStyle = `rgba(${SHADE},${a + 0.04})`;
+    ctx.lineCap = 'round';
+    shadowPath(ctx, s, false);
+  }
+  // Snow left only where the shade lasted.
+  {
+    const need = Math.max(1, coverHours.length - 1);
+    const snow = document.createElement('canvas'); snow.width = GW; snow.height = GH;
+    const sc = snow.getContext('2d');
+    const im = sc.createImageData(GW, GH);
+    let any = 0;
+    // Smooth the hour count, then cut it with a wobbly threshold so the edges melt unevenly.
+    const sm = new Float32Array(GW * GH);
+    const R = 3;
+    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+      let sum = 0, n = 0;
+      for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) {
+        const x = i + a, y = j + b;
+        if (x < 0 || y < 0 || x >= GW || y >= GH) continue;
+        sum += Math.min(1, count[y * GW + x] / need); n++;
+      }
+      sm[j * GW + i] = sum / n;
+    }
+    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+      const wob = 0.6 * Math.sin(i * 0.31 + j * 0.17 + SEED) * Math.sin(j * 0.27 - i * 0.12 + SEED * 0.3) + 0.4 * (rand() - 0.5);
+      const v = sm[j * GW + i] - (0.82 + 0.14 * wob);
+      if (v > 0) {
+        any++;
+        const k = (j * GW + i) * 4, a = Math.min(1, v * 9);
+        im.data[k] = 238; im.data[k + 1] = 242; im.data[k + 2] = 250; im.data[k + 3] = 225 * a;
+      }
+    }
+    sc.putImageData(im, 0, 0);
+    if (any) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.filter = 'blur(1.4px)';
+      ctx.drawImage(snow, 0, 0, W, H);
+      ctx.filter = 'none';
+      ctx.restore();
+      ctx.fillStyle = `rgba(${SHADE},0.14)`;
+      shadowPath(ctx, sun(noon), true);
+      for (let i = 0; i < 1400; i++) {
+        const x = range(FRAME.x, FRAME.x + FRAME.w), y = range(FRAME.y, FRAME.y + FRAME.h);
+        const gi = Math.floor(x / G), gj = Math.floor(y / G);
+        if (sm[gj * GW + gi] < 0.95) continue;
+        ctx.fillStyle = `rgba(255,255,255,${range(0.4, 0.9)})`;
+        ctx.fillRect(x, y, 1.2, 1.2);
+      }
+    }
+  }
+
+  // Hairline outlines for the noon shadow only, like a pencil check.
+  {
+    const s = sun(noon);
+    ctx.save();
+    ctx.strokeStyle = `rgba(${SHADE},0.55)`; ctx.lineWidth = 0.7; ctx.setLineDash([3, 3]);
+    for (const o of objects) {
+      let pts = null;
+      if (o.poly) pts = prism(o.poly, o.h, s);
+      else if (o.r) pts = prism(circlePoly(o.x, o.y, o.r, 12), o.h, s);
+      if (!pts) continue;
+      ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (const p of pts.slice(1)) ctx.lineTo(p[0], p[1]); ctx.closePath(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // The path of the pole's shadow tip through the day, with the hours written at it.
+  const pole = objects.find((o) => o.label);
+  if (pole) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(140,60,40,0.75)'; ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
+    ctx.beginPath();
+    let started = false;
+    for (let t = 12 - H0 + 0.35; t <= 12 + H0 - 0.35; t += 0.05) {
+      const s = sun(t);
+      const x = pole.x + s.sx * pole.h * PX, y = pole.y + s.sy * pole.h * PX;
+      if (Math.abs(x) > 6000 || Math.abs(y) > 6000) { started = false; continue; }
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = `15px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const t of HOURS) {
+      const s = sun(t);
+      const x = pole.x + s.sx * pole.h * PX, y = pole.y + s.sy * pole.h * PX;
+      if (x < FRAME.x + 14 || x > FRAME.x + FRAME.w - 14 || y < FRAME.y + 14 || y > FRAME.y + FRAME.h - 14) continue;
+      ctx.fillStyle = 'rgba(140,60,40,0.9)';
+      ctx.beginPath(); ctx.arc(x, y, 2.4, 0, Math.PI * 2); ctx.fill();
+      const m = Math.hypot(s.sx, s.sy) || 1;
+      ctx.fillText(String(t), x + (s.sx / m) * 15, y + (s.sy / m) * 15);
+    }
+    ctx.restore();
+  }
+
+  // The things themselves, seen from above in ink.
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const polyPath = (pts) => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (const p of pts.slice(1)) ctx.lineTo(p[0], p[1]); ctx.closePath(); };
+  for (const o of objects) {
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.3; ctx.fillStyle = '#f5f0e5';
+    if (o.kind === 'house') {
+      polyPath(o.poly); ctx.fillStyle = '#cfc4b1'; ctx.fill(); ctx.stroke();
+      // roof ridge and tiles
+      const [p0, p1, , p3] = o.poly; const my = (p0[1] + p3[1]) / 2;
+      ctx.beginPath(); ctx.moveTo(p0[0], my); ctx.lineTo(p1[0], my); ctx.stroke();
+      ctx.strokeStyle = 'rgba(47,42,38,0.35)'; ctx.lineWidth = 0.8;
+      for (let x = p0[0] + 9; x < p1[0]; x += 9) { ctx.beginPath(); ctx.moveTo(x, p0[1]); ctx.lineTo(x, p3[1]); ctx.stroke(); }
+    } else if (o.kind === 'wall') {
+      polyPath(o.poly); ctx.fillStyle = '#bdb3a2'; ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(47,42,38,0.4)'; ctx.lineWidth = 0.7;
+      for (let x = o.poly[0][0] + 18; x < o.poly[1][0]; x += 18) { ctx.beginPath(); ctx.moveTo(x, o.poly[0][1]); ctx.lineTo(x, o.poly[2][1]); ctx.stroke(); }
+    } else if (o.kind === 'pole') {
+      ctx.beginPath(); ctx.arc(o.x, o.y, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(o.x - 13, o.y); ctx.lineTo(o.x + 13, o.y); ctx.stroke();
+      // wires leaving the picture east and west
+      ctx.strokeStyle = 'rgba(47,42,38,0.5)'; ctx.lineWidth = 0.6;
+      const tilt = range(-0.08, 0.08);
+      for (const dy of [-2, 2]) { ctx.beginPath(); ctx.moveTo(0, o.y + dy - o.x * tilt); ctx.lineTo(W, o.y + dy + (W - o.x) * tilt); ctx.stroke(); }
+    } else if (o.kind === 'tree') {
+      ctx.strokeStyle = 'rgba(47,42,38,0.55)';
+      for (const [x1, y1, , x2, y2, , w] of o.segs) {
+        ctx.lineWidth = Math.max(0.6, w * PX * 0.6);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      }
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.3; ctx.fillStyle = '#8b7558';
+      ctx.beginPath(); ctx.arc(o.x, o.y, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (o.kind === 'bench' || o.kind === 'vending' || o.kind === 'bike') {
+      polyPath(o.poly);
+      if (o.kind === 'vending') ctx.fillStyle = '#e9e2d4';
+      if (o.kind === 'bike') { ctx.stroke(); const c = Math.cos(o.a), s = Math.sin(o.a); for (const u of [-0.6, 0.6]) { ctx.beginPath(); ctx.ellipse(o.x + u * PX * c, o.y + u * PX * s, 0.32 * PX, 2, o.a, 0, Math.PI * 2); ctx.stroke(); } continue; }
+      ctx.fill(); ctx.stroke();
+      if (o.kind === 'bench') {
+        ctx.lineWidth = 0.6;
+        const c = Math.cos(o.a), s = Math.sin(o.a);
+        for (const v of [-0.12, 0.12]) { ctx.beginPath(); ctx.moveTo(o.x - 0.9 * PX * c - v * PX * s, o.y - 0.9 * PX * s + v * PX * c); ctx.lineTo(o.x + 0.9 * PX * c - v * PX * s, o.y + 0.9 * PX * s + v * PX * c); ctx.stroke(); }
+      }
+    } else if (o.kind === 'post') {
+      ctx.fillStyle = '#b8462f'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (o.kind === 'lamp') {
+      ctx.beginPath(); ctx.arc(o.x, o.y, 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(o.x, o.y, 9, 0, Math.PI * 2); ctx.setLineDash([2, 3]); ctx.stroke(); ctx.setLineDash([]);
+    } else if (o.kind === 'snowman') {
+      ctx.fillStyle = '#fbfbfd';
+      ctx.beginPath(); ctx.arc(o.x, o.y, 0.38 * PX, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(o.x, o.y, 0.26 * PX, 0, Math.PI * 2); ctx.stroke();
+    } else if (o.kind === 'evergreen') {
+      ctx.fillStyle = 'rgba(70,96,74,0.55)';
+      ctx.beginPath();
+      for (let i = 0; i <= 22; i++) { const a = (i / 22) * Math.PI * 2, r = 1.1 * PX * (0.88 + 0.12 * Math.sin(i * 2.7 + o.x)); i ? ctx.lineTo(o.x + Math.cos(a) * r, o.y + Math.sin(a) * r) : ctx.moveTo(o.x + Math.cos(a) * r, o.y + Math.sin(a) * r); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+  }
+  ctx.restore();
+
+  // ---- frame, north arrow, scale, label ----
+  ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.strokeRect(FRAME.x, FRAME.y, FRAME.w, FRAME.h);
+  ctx.lineWidth = 0.6; ctx.strokeRect(FRAME.x - 6, FRAME.y - 6, FRAME.w + 12, FRAME.h + 12);
+
+  const nx0 = FRAME.x + 52, ny0 = FRAME.y + 70;
+  ctx.fillStyle = 'rgba(236,229,214,0.85)';
+  ctx.beginPath(); ctx.arc(nx0, ny0, 30, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = INK; ctx.strokeStyle = INK; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(nx0, ny0 - 24); ctx.lineTo(nx0 + 7, ny0 + 12); ctx.lineTo(nx0, ny0 + 6); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(nx0, ny0 - 24); ctx.lineTo(nx0 - 7, ny0 + 12); ctx.lineTo(nx0, ny0 + 6); ctx.closePath(); ctx.stroke();
+  ctx.font = `600 15px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('北', nx0, ny0 - 30);
+
+  ctx.fillStyle = 'rgba(240,234,222,0.94)'; ctx.fillRect(cart.x, cart.y, cart.w, cart.h);
+  ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.strokeRect(cart.x, cart.y, cart.w, cart.h);
+  ctx.lineWidth = 0.5; ctx.strokeRect(cart.x + 4, cart.y + 4, cart.w - 8, cart.h - 8);
+  ctx.fillStyle = INK; ctx.textAlign = 'left';
+  ctx.font = `600 22px ${SERIF}`; ctx.fillText('冬至の影', cart.x + 18, cart.y + 36);
+  ctx.font = `13px ${SERIF}`;
+  ctx.fillText(`北緯 ${LAT.toFixed(1)}°　十二月二十二日`, cart.x + 18, cart.y + 62);
+  ctx.fillText(`日の出 ${fmt(12 - H0)}　日の入 ${fmt(12 + H0)}　南中 ${(90 - LAT - 23.44).toFixed(1)}°`, cart.x + 18, cart.y + 84);
+  ctx.fillStyle = 'rgba(47,42,38,0.75)';
+  ctx.fillText(`影は${HOURS[0]}時から${HOURS[HOURS.length - 1]}時まで一時間ごと（太陽時）`, cart.x + 18, cart.y + 106);
+
+  const sbx = cart.x + 22, sby = cart.y + cart.h - 18;
+  ctx.strokeStyle = INK; ctx.fillStyle = INK; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(sbx, sby - 4); ctx.lineTo(sbx, sby); ctx.lineTo(sbx + 5 * PX, sby); ctx.lineTo(sbx + 5 * PX, sby - 4); ctx.stroke();
+  ctx.fillRect(sbx, sby - 2, 2.5 * PX, 2);
+  ctx.font = `12px ${SERIF}`; ctx.textAlign = 'left';
+  ctx.fillText('0', sbx - 3, sby - 9); ctx.fillText('5 m', sbx + 5 * PX - 6, sby - 9);
+  ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(47,42,38,0.6)';
+  ctx.fillText(`第${String(SEED).padStart(4, '0')}刷`, FRAME.x + FRAME.w, FRAME.y + FRAME.h + 30);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+---
+/**
+ * 「まだ遊んでいない」 toggle for the game grid. It only appears once the visitor
+ * has a record for at least one game and there is still something left to try.
+ */
+---
+
+<div class="played-filter" data-played-filter hidden>
+  <span class="played-filter-note"></span>
+  <button type="button" aria-pressed="false">まだ遊んでいないものだけ</button>
+</div>
+
+<script>
+  import { splitPlayed } from '../lib/records';
+
+  const box = document.querySelector<HTMLElement>('[data-played-filter]');
+  const grid = document.querySelector<HTMLElement>('[data-game-grid]');
+  const button = box?.querySelector('button');
+  const note = box?.querySelector('.played-filter-note');
+  let only = false;
+
+  function update() {
+    if (!box || !grid || !button || !note) return;
+    const cards = [...grid.querySelectorAll<HTMLElement>('[data-game]')];
+    const { played, unplayed } = splitPlayed(
+      cards.map((c) => c.dataset.game ?? ''),
+      (key) => localStorage.getItem(key),
+    );
+    if (played.length === 0) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    if (unplayed.length === 0) only = false;
+    button.hidden = unplayed.length === 0;
+    note.textContent =
+      unplayed.length === 0
+        ? `${cards.length}本ぜんぶ遊びました。新しいゲームをお待ちください。`
+        : `${cards.length}本のうち ${played.length}本で記録あり。まだのものが ${unplayed.length}本。`;
+    button.setAttribute('aria-pressed', String(only));
+    button.textContent = only ? 'すべて表示する' : 'まだ遊んでいないものだけ';
+    const set = new Set(played);
+    for (const card of cards) card.hidden = only && set.has(card.dataset.game ?? '');
+  }
+
+  button?.addEventListener('click', () => {
+    only = !only;
+    update();
+  });
+  update();
+  window.addEventListener('storage', update);
+  window.addEventListener('pageshow', update);
+</script>

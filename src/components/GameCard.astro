@@ -17,7 +17,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
 const hue = [...game.id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 360;
 ---
 
-<article class="card">
+<article class="card" data-game={game.id}>
   <a href={gamePath(base, game.id)} class="card-link">
     <div class="card-thumb" style={`--hue: ${hue}`}>
       {

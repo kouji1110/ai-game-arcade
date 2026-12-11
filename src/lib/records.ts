@@ -35,3 +35,22 @@ export function parseRecord(raw: string | null | undefined): GameRecord | null {
   if (!text || [...text].length > MAX_LABEL) return null;
   return typeof updatedAt === 'number' && Number.isFinite(updatedAt) ? { label: text, updatedAt } : { label: text };
 }
+
+/**
+ * Splits game slugs into ones the visitor has a record for and ones they have
+ * not tried yet. `read` is a storage getter; a throwing getter counts as "no record".
+ */
+export function splitPlayed(slugs: readonly string[], read: (key: string) => string | null): { played: string[]; unplayed: string[] } {
+  const played: string[] = [];
+  const unplayed: string[] = [];
+  for (const slug of slugs) {
+    let raw: string | null = null;
+    try {
+      raw = read(recordKey(slug));
+    } catch {
+      raw = null;
+    }
+    (parseRecord(raw) ? played : unplayed).push(slug);
+  }
+  return { played, unplayed };
+}
