@@ -48,7 +48,9 @@ const latestLog = parseDevlog(devlogSource).at(-1);
           {stories.map((story) => (
             <li>
               <a href={storyPath(base, story.id)} class="shelf-item">
-                <span class="shelf-genre">{story.data.genre}</span>
+                <span class="shelf-genre">
+                  {story.data.series ? `連載「${story.data.series}」第${story.data.episode ?? 1}話` : story.data.genre}
+                </span>
                 <span class="shelf-title">{story.data.title}</span>
                 <span class="shelf-desc">{story.data.description}</span>
               </a>

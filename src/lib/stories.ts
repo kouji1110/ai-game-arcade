@@ -54,3 +54,36 @@ export function endMark(data: { series?: string; final?: boolean }): string {
   if (!data.series) return '了';
   return data.final ? '完' : 'つづく';
 }
+
+/** One row on the stories shelf: a standalone story, or a whole series shown by its latest episode. */
+export type ShelfEntry<T> =
+  | { kind: 'story'; story: T }
+  | { kind: 'series'; series: string; latest: T; episodes: T[]; complete: boolean };
+
+/**
+ * Groups published stories for the shelf. Each series appears once, at the position of its
+ * newest episode, with every episode in episode order. Expects `publishedStories` order.
+ */
+export function shelfEntries<T extends StoryLike>(stories: readonly T[]): ShelfEntry<T>[] {
+  const bySeries = new Map<string, T[]>();
+  for (const s of stories) {
+    if (s.data.series) bySeries.set(s.data.series, [...(bySeries.get(s.data.series) ?? []), s]);
+  }
+  const out: ShelfEntry<T>[] = [];
+  const seen = new Set<string>();
+  for (const s of stories) {
+    const { series } = s.data;
+    if (!series) {
+      out.push({ kind: 'story', story: s });
+      continue;
+    }
+    if (seen.has(series)) continue;
+    seen.add(series);
+    const episodes = (bySeries.get(series) ?? []).toSorted(
+      (a, b) => (a.data.episode ?? 0) - (b.data.episode ?? 0),
+    );
+    const latest = episodes[episodes.length - 1] ?? s;
+    out.push({ kind: 'series', series, latest, episodes, complete: episodes.some((e) => e.data.final) });
+  }
+  return out;
+}

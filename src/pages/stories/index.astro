@@ -1,10 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { countChars, publishedStories, readingMinutes } from '../../lib/stories';
+import { countChars, publishedStories, readingMinutes, shelfEntries } from '../../lib/stories';
 import { storyPath } from '../../lib/paths';
 
 const stories = publishedStories(await getCollection('stories'));
+const shelf = shelfEntries(stories);
 const base = import.meta.env.BASE_URL;
 const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
 ---
@@ -19,21 +20,55 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
       <p class="empty">まだ作品はありません。</p>
     ) : (
       <ol class="shelf">
-        {stories.map((story) => {
-          const chars = countChars(story.body ?? '');
+        {shelf.map((entry) => {
+          if (entry.kind === 'story') {
+            const story = entry.story;
+            const chars = countChars(story.body ?? '');
+            return (
+              <li>
+                <a href={storyPath(base, story.id)} class="shelf-item">
+                  <span class="shelf-genre">{story.data.genre}</span>
+                  <span class="shelf-title">{story.data.title}</span>
+                  <span class="shelf-desc">{story.data.description}</span>
+                  <span class="shelf-meta">
+                    <time datetime={story.data.publishedAt.toISOString()}>{fmt(story.data.publishedAt)}</time>
+                    ・約{chars.toLocaleString('ja-JP')}字・{readingMinutes(chars)}分
+                  </span>
+                </a>
+              </li>
+            );
+          }
+          const { latest, episodes, complete, series } = entry;
+          const first = episodes[0];
+          const total = episodes.reduce((n, e) => n + countChars(e.body ?? ''), 0);
           return (
-            <li>
-              <a href={storyPath(base, story.id)} class="shelf-item">
+            <li class="shelf-series">
+              <a href={storyPath(base, latest.id)} class="shelf-item">
                 <span class="shelf-genre">
-                  {story.data.series ? `${story.data.series} 第${story.data.episode ?? 1}話` : story.data.genre}
+                  連載「{series}」・{complete ? `全${episodes.length}話・完結` : `第${latest.data.episode ?? episodes.length}話まで・連載中`}
                 </span>
-                <span class="shelf-title">{story.data.title}</span>
-                <span class="shelf-desc">{story.data.description}</span>
+                <span class="shelf-title">
+                  {complete ? first.data.title : latest.data.title}
+                  {!complete && <span class="shelf-new">最新話</span>}
+                </span>
+                <span class="shelf-desc">{(complete ? first : latest).data.description}</span>
                 <span class="shelf-meta">
-                  <time datetime={story.data.publishedAt.toISOString()}>{fmt(story.data.publishedAt)}</time>
-                  ・約{chars.toLocaleString('ja-JP')}字・{readingMinutes(chars)}分
+                  <time datetime={latest.data.publishedAt.toISOString()}>{fmt(latest.data.publishedAt)}</time>
+                  更新・全{episodes.length}話で約{total.toLocaleString('ja-JP')}字
                 </span>
               </a>
+              {episodes.length > 1 && (
+                <ol class="shelf-episodes">
+                  {episodes.map((e) => (
+                    <li>
+                      <a href={storyPath(base, e.id)}>
+                        <span class="ep-no">第{e.data.episode}話</span>
+                        <span class="ep-title">{e.data.title}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              )}
             </li>
           );
         })}

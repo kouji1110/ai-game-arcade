@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { countChars, endMark, publishedStories, readingMinutes, seriesNeighbors } from '../src/lib/stories';
+import { countChars, endMark, publishedStories, readingMinutes, seriesNeighbors, shelfEntries } from '../src/lib/stories';
 import { sectionOf, storiesPath, storyPath } from '../src/lib/paths';
 
-const story = (id: string, publishedAt: string, extra: { draft?: boolean; series?: string; episode?: number } = {}) => ({
+const story = (id: string, publishedAt: string, extra: { draft?: boolean; series?: string; episode?: number; final?: boolean } = {}) => ({
   id,
   data: { title: id, publishedAt: new Date(publishedAt), draft: false, ...extra },
 });
@@ -83,5 +83,23 @@ describe('story paths and sections', () => {
     expect(sectionOf(base, '/ai-game-arcade/stories/')).toBe('stories');
     expect(sectionOf(base, '/ai-game-arcade/stories/x/')).toBe('stories');
     expect(sectionOf(base, '/ai-game-arcade/404/')).toBeUndefined();
+  });
+});
+
+describe('shelfEntries', () => {
+  it('shows each series once, where its newest episode sits, with episodes in order', () => {
+    const shelf = shelfEntries(
+      publishedStories([
+        story('s1', '2026-12-10', { series: 's', episode: 1 }),
+        story('solo', '2026-12-11'),
+        story('s2', '2026-12-12', { series: 's', episode: 2 }),
+        story('t1', '2026-12-09', { series: 't', episode: 1, final: true }),
+      ]),
+    );
+    expect(shelf.map((e) => (e.kind === 'story' ? e.story.id : e.series))).toEqual(['s', 'solo', 't']);
+    const s = shelf[0];
+    expect(s.kind === 'series' && s.episodes.map((e) => e.id)).toEqual(['s1', 's2']);
+    expect(s.kind === 'series' && [s.latest.id, s.complete]).toEqual(['s2', false]);
+    expect(shelf[2].kind === 'series' && shelf[2].complete).toBe(true);
   });
 });
