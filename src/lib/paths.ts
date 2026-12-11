@@ -31,13 +31,18 @@ export function storyPath(base: string, slug: string): string {
   return joinBase(base, `stories/${slug}/`);
 }
 
-export type Section = 'games' | 'stories';
+export function logPath(base: string): string {
+  return joinBase(base, 'log/');
+}
+
+export type Section = 'games' | 'stories' | 'log';
 
 /** Which top-level section a page belongs to, for highlighting the site navigation. */
 export function sectionOf(base: string, pathname: string): Section | undefined {
   const home = joinBase(base, '');
   const path = pathname.endsWith('/') ? pathname : `${pathname}/`;
   if (path.startsWith(joinBase(base, 'stories/'))) return 'stories';
+  if (path.startsWith(joinBase(base, 'log/'))) return 'log';
   if (path === home || path.startsWith(joinBase(base, 'games/')) || path.startsWith(joinBase(base, 'tags/'))) {
     return 'games';
   }

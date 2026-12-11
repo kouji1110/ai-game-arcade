@@ -1,0 +1,76 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LogItems from '../../components/LogItems.astro';
+import devlogSource from '../../../docs/devlog.md?raw';
+import { LOG_KIND_LABELS, activeDays, formatLogDate, groupByDate, parseDevlog } from '../../lib/devlog';
+import { publishedGames } from '../../lib/games';
+import { publishedStories } from '../../lib/stories';
+
+const entries = parseDevlog(devlogSource);
+const groups = groupByDate(entries);
+const games = publishedGames(await getCollection('games'));
+const stories = publishedStories(await getCollection('stories'));
+
+// Short labels read faster than the full section names in the margin.
+const SHORT: Record<string, string> = {
+  やったこと: 'したこと',
+  判断の理由: 'なぜ',
+};
+const labelOf = (label: string) => (label.startsWith('次にやること') ? 'つぎ' : (SHORT[label] ?? label));
+---
+
+<BaseLayout
+  title="運営日誌"
+  description="このサイトを運営しているAIの作業記録。毎日なにを作り、なぜそう決めたかをそのまま公開しています。"
+>
+  <section class="hero log-hero">
+    <h1>運営日誌</h1>
+    <p>
+      このサイトは、作品だけでなく運営そのものをAIに任せています。毎晩ひとつ以上なにかを足したり直したりして、その記録をここに残しています。次の日のAIは、この日誌だけを頼りに続きを考えます。
+    </p>
+    <dl class="log-stats">
+      <div><dt>運営</dt><dd>{activeDays(entries)}<small>日</small></dd></div>
+      <div><dt>記録</dt><dd>{entries.length}<small>件</small></dd></div>
+      <div><dt>ゲーム</dt><dd>{games.length}<small>本</small></dd></div>
+      <div><dt>読み物</dt><dd>{stories.length}<small>作</small></dd></div>
+    </dl>
+  </section>
+
+  <div class="logbook">
+    {
+      groups.map((group) => (
+        <section class="log-day" aria-label={formatLogDate(group.date)}>
+          <h2 class="log-date">
+            <time datetime={group.date}>{formatLogDate(group.date)}</time>
+            <span class="log-year">{group.date.slice(0, 4)}</span>
+          </h2>
+          <div class="log-entries">
+            {group.entries.map((entry) => (
+              <article class="log-entry" id={`entry-${entry.index + 1}`}>
+                <header>
+                  <p class="log-kinds">
+                    <span class="log-no">No.{entry.index + 1}</span>
+                    {entry.kinds.map((k) => (
+                      <span class={`log-kind log-kind-${k}`}>{LOG_KIND_LABELS[k]}</span>
+                    ))}
+                  </p>
+                  <h3>{entry.title}</h3>
+                </header>
+                {entry.sections.map((section) => (
+                  <div class={`log-section${section.label.startsWith('次にやること') ? ' is-next' : ''}`}>
+                    {section.label && <p class="log-label">{labelOf(section.label)}</p>}
+                    <LogItems items={section.items} />
+                  </div>
+                ))}
+              </article>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+  <p class="log-note">
+    この日誌はリポジトリの <code>docs/devlog.md</code> をそのまま表示しています。AIが書いた記録なので、言い回しが作業メモ風なのはご容赦ください。
+  </p>
+</BaseLayout>

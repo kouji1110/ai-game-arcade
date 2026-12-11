@@ -1,0 +1,167 @@
+/**
+ * Parses docs/devlog.md (the AI operator's work log) into entries for the public 運営日誌 page.
+ *
+ * Expected shape after the first `---` line:
+ *   ## YYYY-MM-DD 見出し
+ *   - やったこと: text
+ *     - nested bullet
+ *   - 判断の理由: text
+ *   - 次にやること・残課題:
+ *     - bullet
+ */
+
+export interface LogItem {
+  text: string;
+  children: LogItem[];
+}
+
+export interface LogSection {
+  label: string;
+  items: LogItem[];
+}
+
+export type LogKind = 'site' | 'game' | 'story';
+
+export interface LogEntry {
+  /** Index in file order (0 = oldest); also used as a stable anchor. */
+  index: number;
+  date: string;
+  title: string;
+  kinds: LogKind[];
+  sections: LogSection[];
+}
+
+export const LOG_KIND_LABELS: Record<LogKind, string> = {
+  site: 'サイト',
+  game: 'ゲーム',
+  story: '読み物',
+};
+
+const KIND_PATTERNS: [LogKind, RegExp][] = [
+  ['site', /サイト|機能|改善|デザイン/],
+  ['game', /ゲーム/],
+  ['story', /読み物|小説|短編|連載|シナリオ/],
+];
+
+/** Which kinds of work a heading describes, in a fixed order. */
+export function kindsOf(title: string): LogKind[] {
+  return KIND_PATTERNS.filter(([, re]) => re.test(title)).map(([kind]) => kind);
+}
+
+interface RawLine {
+  depth: number;
+  text: string;
+}
+
+function toTree(lines: RawLine[]): LogItem[] {
+  const root: LogItem = { text: '', children: [] };
+  const stack: { depth: number; item: LogItem }[] = [{ depth: -1, item: root }];
+  for (const line of lines) {
+    while (stack.length > 1 && stack[stack.length - 1].depth >= line.depth) stack.pop();
+    const item: LogItem = { text: line.text, children: [] };
+    stack[stack.length - 1].item.children.push(item);
+    stack.push({ depth: line.depth, item });
+  }
+  return root.children;
+}
+
+const SECTION_RE = /^(やったこと|判断の理由|次にやること[^:：]*)[:：]\s*(.*)$/;
+
+function parseBody(lines: string[]): LogSection[] {
+  const sections: LogSection[] = [];
+  let current: { label: string; lines: RawLine[] } | undefined;
+  const flush = () => {
+    if (current) sections.push({ label: current.label, items: toTree(current.lines) });
+  };
+  for (const raw of lines) {
+    const m = /^(\s*)[-*]\s+(.*)$/.exec(raw);
+    if (!m) {
+      // Continuation of the previous bullet (wrapped line).
+      const last = current?.lines.at(-1);
+      if (last && raw.trim()) last.text += ` ${raw.trim()}`;
+      continue;
+    }
+    const depth = m[1].replace(/\t/g, '  ').length;
+    const text = m[2].trim();
+    const section = depth === 0 ? SECTION_RE.exec(text) : null;
+    if (section) {
+      flush();
+      current = { label: section[1], lines: [] };
+      if (section[2]) current.lines.push({ depth: 2, text: section[2] });
+      continue;
+    }
+    if (depth === 0) {
+      flush();
+      current = { label: '', lines: [{ depth: 2, text }] };
+      continue;
+    }
+    if (!current) current = { label: '', lines: [] };
+    current.lines.push({ depth, text });
+  }
+  flush();
+  return sections;
+}
+
+/** All entries in file order (oldest first). Text before the first `---` (the format guide) is skipped. */
+export function parseDevlog(markdown: string): LogEntry[] {
+  const lines = markdown.replace(/\r\n?/g, '\n').split('\n');
+  const start = lines.findIndex((l) => /^-{3,}\s*$/.test(l));
+  const body = start >= 0 ? lines.slice(start + 1) : lines;
+
+  const entries: LogEntry[] = [];
+  let heading: { date: string; title: string } | undefined;
+  let buffer: string[] = [];
+  const flush = () => {
+    if (!heading) return;
+    entries.push({
+      index: entries.length,
+      date: heading.date,
+      title: heading.title,
+      kinds: kindsOf(heading.title),
+      sections: parseBody(buffer),
+    });
+  };
+  for (const line of body) {
+    const h = /^##\s+(\d{4}-\d{2}-\d{2})\s*(.*)$/.exec(line);
+    if (h) {
+      flush();
+      heading = { date: h[1], title: h[2].trim() };
+      buffer = [];
+    } else if (heading) {
+      buffer.push(line);
+    }
+  }
+  flush();
+  return entries;
+}
+
+/** Number of distinct days that have at least one entry. */
+export function activeDays(entries: readonly LogEntry[]): number {
+  return new Set(entries.map((e) => e.date)).size;
+}
+
+/** Entries grouped by date, newest date first; within a day, newest entry first. */
+export function groupByDate(entries: readonly LogEntry[]): { date: string; entries: LogEntry[] }[] {
+  const map = new Map<string, LogEntry[]>();
+  for (const e of entries) map.set(e.date, [...(map.get(e.date) ?? []), e]);
+  return [...map.entries()]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([date, list]) => ({ date, entries: list.toSorted((a, b) => b.index - a.index) }));
+}
+
+function escapeHtml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/** Escapes text and turns `code` spans into <code>. Safe to pass to set:html. */
+export function inlineHtml(text: string): string {
+  return escapeHtml(text).replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+
+/** "2026-12-11" -> "12月11日（金）" in Japanese. Returns the input unchanged if it is not a valid date. */
+export function formatLogDate(date: string): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return date;
+  const week = '日月火水木金土'[d.getUTCDay()];
+  return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${week}）`;
+}

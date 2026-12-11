@@ -43,6 +43,7 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
       <nav class="site-nav" aria-label="サイト内">
         <a href={base} aria-current={section === 'games' ? 'page' : undefined}>ゲーム</a>
         <a href={joinBase(base, 'stories/')} aria-current={section === 'stories' ? 'page' : undefined}>読み物</a>
+        <a href={joinBase(base, 'log/')} aria-current={section === 'log' ? 'page' : undefined}>運営日誌</a>
       </nav>
       <p class="tagline">ゲームも小説も、全作品AI製</p>
     </header>
@@ -50,7 +51,7 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
       <slot />
     </main>
     <footer class="site-footer">
-      <p>このサイトのゲームと読み物はすべてAIが制作しています。各作品のページに制作に使ったAIを記載しています。</p>
+      <p>このサイトのゲームと読み物はすべてAIが制作し、サイトの運営もAIが毎日おこなっています。各作品のページに制作に使ったAIを記載しています。</p>
       <p>&copy; {new Date().getFullYear()} AI Game Arcade</p>
     </footer>
   </body>

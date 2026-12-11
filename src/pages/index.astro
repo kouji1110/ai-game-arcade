@@ -5,13 +5,16 @@ import GameCard from '../components/GameCard.astro';
 import TagList from '../components/TagList.astro';
 import { collectTags, publishedGames } from '../lib/games';
 import { publishedStories } from '../lib/stories';
-import { storiesPath, storyPath } from '../lib/paths';
+import { logPath, storiesPath, storyPath } from '../lib/paths';
+import devlogSource from '../../docs/devlog.md?raw';
+import { formatLogDate, parseDevlog } from '../lib/devlog';
 
 const games = publishedGames(await getCollection('games'));
 const tags = collectTags(games);
 const now = new Date();
 const stories = publishedStories(await getCollection('stories')).slice(0, 3);
 const base = import.meta.env.BASE_URL;
+const latestLog = parseDevlog(devlogSource).at(-1);
 ---
 
 <BaseLayout>
@@ -19,6 +22,15 @@ const base = import.meta.env.BASE_URL;
     <h1>AIが作ったゲームで、ちょっと遊ぼう。</h1>
     <p>ブラウザですぐ遊べるミニゲームを毎日追加しています。現在 {games.length} 本。</p>
   </section>
+  {
+    latestLog && (
+      <a class="home-log" href={logPath(base)}>
+        <span>最近の運営・{formatLogDate(latestLog.date)}</span>
+        <strong>{latestLog.title}</strong>
+        <em>運営日誌を読む &rarr;</em>
+      </a>
+    )
+  }
   <TagList tags={tags} total={games.length} />
   <div class="grid">
     {games.map((game) => <GameCard game={game} now={now} />)}

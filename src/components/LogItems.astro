@@ -1,0 +1,21 @@
+---
+import type { LogItem } from '../lib/devlog';
+import { inlineHtml } from '../lib/devlog';
+
+interface Props {
+  items: LogItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul>
+  {
+    items.map((item) => (
+      <li>
+        <Fragment set:html={inlineHtml(item.text)} />
+        {item.children.length > 0 && <Astro.self items={item.children} />}
+      </li>
+    ))
+  }
+</ul>
