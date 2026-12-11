@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121936"/><stop offset="0.5" stop-color="#2a1d16"/><stop offset="1" stop-color="#1a110c"/></linearGradient>
+    <radialGradient id="dashi" cx="0.5" cy="0.5" r="0.7"><stop offset="0" stop-color="#a06e36"/><stop offset="1" stop-color="#6b4220"/></radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ff7a3c" stop-opacity="0.55"/><stop offset="1" stop-color="#ff7a3c" stop-opacity="0"/></radialGradient>
+    <radialGradient id="steam" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff4e1" stop-opacity="0.28"/><stop offset="1" stop-color="#fff4e1" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg)"/>
+  <g fill="#e6ecff" opacity="0.45"><circle cx="60" cy="40" r="1.6"/><circle cx="150" cy="90" r="1.3"/><circle cx="260" cy="30" r="1.5"/><circle cx="420" cy="60" r="1.3"/><circle cx="560" cy="110" r="1.6"/><circle cx="610" cy="30" r="1.2"/><circle cx="90" cy="150" r="1.2"/></g>
+  <rect y="0" width="640" height="34" fill="#2c3a6a"/><rect y="30" width="640" height="4" fill="#3b2a1c"/>
+  <!-- lantern -->
+  <circle cx="110" cy="130" r="95" fill="url(#glow)"/>
+  <rect x="96" y="70" width="28" height="8" fill="#2b2018"/><rect x="96" y="184" width="28" height="8" fill="#2b2018"/>
+  <ellipse cx="110" cy="130" rx="46" ry="56" fill="#c8372b"/>
+  <g stroke="#6a0f08" stroke-opacity="0.5" stroke-width="2"><path d="M70 100h80M66 120h88M66 140h88M70 160h80"/></g>
+  <ellipse cx="96" cy="116" rx="12" ry="22" fill="#ffc878" opacity="0.35"/>
+  <text x="110" y="142" font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif" font-weight="bold" font-size="30" fill="#2a0a06" text-anchor="middle">おでん</text>
+  <!-- counter -->
+  <rect y="300" width="640" height="100" fill="#4a2f1b"/><rect y="300" width="640" height="3" fill="#a07048"/>
+  <!-- pot -->
+  <rect x="190" y="110" width="360" height="270" rx="14" fill="#2a1f18" opacity="0.5" transform="translate(5 8)"/>
+  <rect x="190" y="110" width="360" height="270" rx="14" fill="#76685a"/>
+  <rect x="206" y="126" width="328" height="238" rx="6" fill="url(#dashi)"/>
+  <g fill="#4a4036"><rect x="312" y="122" width="6" height="246"/><rect x="422" y="122" width="6" height="246"/><rect x="202" y="204" width="336" height="6"/><rect x="202" y="284" width="336" height="6"/></g>
+  <!-- ingredients -->
+  <g stroke="#28140a" stroke-opacity="0.45" stroke-width="2">
+    <ellipse cx="258" cy="166" rx="30" ry="28" fill="#d8b878"/><path d="M244 166h28M258 152v28" stroke="#6a4020" stroke-opacity="0.6"/>
+    <ellipse cx="370" cy="166" rx="23" ry="30" fill="#b2865a"/>
+    <path d="M458 190l36-52 36 52z" fill="#7a7a7d" transform="translate(-30 -4)"/>
+    <rect x="224" y="236" width="68" height="34" rx="17" fill="#d8b074"/>
+    <rect x="334" y="232" width="62" height="52" rx="18" fill="#f2eee2" stroke="#9a8460"/>
+    <rect x="450" y="236" width="64" height="44" rx="9" fill="#c07a30"/><rect x="458" y="244" width="48" height="28" rx="5" fill="none" stroke="#e8cf95" stroke-width="3"/>
+    <ellipse cx="258" cy="332" rx="26" ry="24" fill="#c99a58"/><path d="M246 332h24M258 320v24" stroke="#6a4020" stroke-opacity="0.6"/>
+    <ellipse cx="370" cy="326" rx="20" ry="27" fill="#8a5a30"/>
+    <rect x="444" y="304" width="72" height="42" rx="9" fill="#d6993f"/>
+  </g>
+  <path d="M236 246q10 -12 20 0M246 262l12 0" stroke="#7a4a20" stroke-width="5" stroke-opacity="0.6" fill="none"/>
+  <!-- steam -->
+  <circle cx="300" cy="100" r="42" fill="url(#steam)"/><circle cx="360" cy="70" r="52" fill="url(#steam)"/><circle cx="440" cy="96" r="44" fill="url(#steam)"/><circle cx="500" cy="60" r="38" fill="url(#steam)"/>
+</svg>

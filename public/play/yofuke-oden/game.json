@@ -1,0 +1,12 @@
+{
+  "title": "夜更けのおでん",
+  "description": "冬の夜、18時から深夜2時まで屋台のおでん鍋を預かる、1人用のターン制パズル。仕入れ札を鍋の仕切りに入れて、具が煮えごろになるのを見計らい、お客の注文に合わせて出していく。",
+  "tags": ["management", "strategy", "touch"],
+  "publishedAt": "2026-12-13",
+  "aiTools": ["Claude Opus 5.5", "Claude Sonnet 5.5"],
+  "controls": "タップで札を選び、鍋の空いた仕切りをタップして入れる（ドラッグも可、長押しで捨てる）。煮えた具をタップするとお客の皿へ。「ひと煮え」で30分進む。キーボード：1〜5 札、矢印 鍋のカーソル、Enter 入れる/出す、Q W E お客を選ぶ、Space か N ひと煮え、X 捨てる、M 音、Esc 選択解除。",
+  "thumbnail": "thumbnail.svg",
+  "ogImage": "og.png",
+  "aspectRatio": "3:4",
+  "draft": false
+}

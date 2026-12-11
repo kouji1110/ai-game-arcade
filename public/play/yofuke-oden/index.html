@@ -1,0 +1,1628 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <title>夜更けのおでん</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #14100d;
+        overflow: hidden;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <script>
+      'use strict';
+
+      // ============================================================
+      // ==LOGIC== pure game rules (no DOM). Tested by a node simulation.
+      // ============================================================
+      const ING = {
+        daikon: { name: '大根', min: 4, max: 7, peak: 6, price: 180 },
+        tamago: { name: 'たまご', min: 3, max: 7, peak: 5, price: 150 },
+        chikuwa: { name: 'ちくわ', min: 1, max: 4, peak: 2, price: 120 },
+        konnyaku: { name: 'こんにゃく', min: 2, max: 8, peak: 4, price: 100 },
+        hanpen: { name: 'はんぺん', min: 1, max: 2, peak: 1, price: 140 },
+        atsuage: { name: '厚揚げ', min: 2, max: 5, peak: 3, price: 160 },
+      };
+      const KINDS = Object.keys(ING);
+      const TURNS = 16;
+      const SEATS = 3;
+      const HAND_MAX = 5;
+      // chance that a customer walks in at the start of turn index t (0-based)
+      const ARRIVE = [1, 0.55, 0.55, 0.6, 0.65, 0.7, 0.8, 0.85, 0.9, 0.9, 0.85, 0.75, 0.6, 0.4, 0.15, 0];
+      const REGULARS = [
+        { name: 'ヤマさん', fav: 'daikon', line: '大根、よく染みてるかい' },
+        { name: 'おトキ婆', fav: 'tamago', line: 'たまごが無いと始まらないよ' },
+        { name: '運転手の源', fav: 'hanpen', line: 'はんぺん、ふわっとな' },
+        { name: 'ミエ子', fav: 'atsuage', line: '今夜も厚揚げで締めるわ' },
+      ];
+
+      function mulberry32(a) {
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function pickWeighted(rng, items, weights) {
+        let sum = 0;
+        for (const w of weights) sum += w;
+        let r = rng() * sum;
+        for (let i = 0; i < items.length; i++) {
+          r -= weights[i];
+          if (r <= 0) return items[i];
+        }
+        return items[items.length - 1];
+      }
+      function isReady(p) {
+        return !!p && p.sim >= ING[p.k].min && p.sim <= ING[p.k].max;
+      }
+      function isBroken(p) {
+        return !!p && p.sim > ING[p.k].max;
+      }
+      function isPeak(p) {
+        return !!p && p.sim === ING[p.k].peak;
+      }
+      function needsOf(c) {
+        const rem = c.order.slice();
+        for (const p of c.plated) {
+          const i = rem.indexOf(p.k);
+          if (i >= 0) rem.splice(i, 1);
+        }
+        return rem;
+      }
+      function clockMinutes(turn) {
+        return 18 * 60 + 30 * turn;
+      }
+      function newState(rng) {
+        const s = {
+          rng,
+          turn: 0,
+          pot: Array(9).fill(null),
+          hand: [],
+          seats: Array(SEATS).fill(null),
+          lanterns: 3,
+          yen: 0,
+          served: 0,
+          peaks: 0,
+          over: false,
+          endReason: '',
+          nextId: 1,
+        };
+        spawn(s, true);
+        drawCards(s, 4);
+        return s;
+      }
+      function supplyWeights(s) {
+        const demand = new Set();
+        for (const c of s.seats) if (c) for (const k of needsOf(c)) demand.add(k);
+        return KINDS.map((k) => {
+          const inPot = s.pot.filter((p) => p && p.k === k && !isBroken(p)).length;
+          const inHand = s.hand.filter((h) => h === k).length;
+          let w = 1;
+          if (demand.has(k)) w = inPot + inHand === 0 ? 3 : 1.5;
+          return w / (1 + 0.45 * inHand);
+        });
+      }
+      function drawCards(s, n) {
+        let lost = 0;
+        for (let i = 0; i < n; i++) {
+          if (s.hand.length >= HAND_MAX) {
+            lost++;
+            continue;
+          }
+          s.hand.push(pickWeighted(s.rng, KINDS, supplyWeights(s)));
+        }
+        return lost;
+      }
+      function makeCustomer(s) {
+        const t = s.turn;
+        const r = s.rng();
+        const probs = t < 5 ? [0.55, 0.4, 0.05] : t < 8 ? [0.25, 0.5, 0.25] : [0.15, 0.45, 0.4];
+        let size = r < probs[0] ? 1 : r < probs[0] + probs[1] ? 2 : 3;
+        const anyRegular = s.seats.some((c) => c && c.regular);
+        let regular = null;
+        if (!anyRegular && t >= 1 && s.rng() < 0.16) regular = REGULARS[Math.floor(s.rng() * REGULARS.length)];
+        const order = [];
+        if (regular) {
+          order.push(regular.fav);
+          if (size < 2 && s.rng() < 0.5) size = 2;
+        }
+        while (order.length < size) {
+          const k = KINDS[Math.floor(s.rng() * KINDS.length)];
+          if (!order.includes(k)) order.push(k);
+        }
+        const pr = s.rng();
+        let patience = size === 1 ? (pr < 0.5 ? 5 : 4) : size === 2 ? (pr < 0.5 ? 6 : 5) : pr < 0.5 ? 7 : 6;
+        if (regular) patience += 1;
+        return {
+          id: s.nextId++,
+          order,
+          plated: [],
+          patience,
+          maxPat: patience,
+          regular,
+          look: { shade: Math.floor(s.rng() * 4), hat: Math.floor(s.rng() * 3), size: 0.92 + s.rng() * 0.16 },
+        };
+      }
+      function spawn(s, force) {
+        const empty = [];
+        s.seats.forEach((c, i) => {
+          if (!c) empty.push(i);
+        });
+        if (!empty.length) return null;
+        const noOne = s.seats.every((c) => !c);
+        let p = ARRIVE[Math.min(s.turn, TURNS - 1)];
+        if (noOne && p > 0) p = Math.max(p, 0.85);
+        if (!force && s.rng() >= p) return null;
+        const seat = empty[Math.floor(s.rng() * empty.length)];
+        const c = makeCustomer(s);
+        s.seats[seat] = c;
+        return { seat, cust: c };
+      }
+      function place(s, hi, cell) {
+        if (hi < 0 || hi >= s.hand.length || s.pot[cell]) return false;
+        s.pot[cell] = { k: s.hand[hi], sim: 0, id: s.nextId++ };
+        s.hand.splice(hi, 1);
+        return true;
+      }
+      function discard(s, hi) {
+        if (hi < 0 || hi >= s.hand.length) return false;
+        s.hand.splice(hi, 1);
+        return true;
+      }
+      function scoop(s, cell) {
+        if (!isBroken(s.pot[cell])) return false;
+        s.pot[cell] = null;
+        return true;
+      }
+      function pickSeat(s, k, pref) {
+        const wants = (c) => c && needsOf(c).includes(k);
+        if (pref != null && wants(s.seats[pref])) return pref;
+        let best = -1;
+        s.seats.forEach((c, i) => {
+          if (wants(c) && (best < 0 || c.patience < s.seats[best].patience)) best = i;
+        });
+        return best;
+      }
+      // Move a ready piece to a customer's plate. Returns null if nobody wants it.
+      function serve(s, cell, pref) {
+        const p = s.pot[cell];
+        if (!isReady(p)) return null;
+        const seat = pickSeat(s, p.k, pref);
+        if (seat < 0) return null;
+        const c = s.seats[seat];
+        const peak = isPeak(p);
+        c.plated.push({ k: p.k, peak });
+        s.pot[cell] = null;
+        const res = { seat, k: p.k, peak, cell, cust: c, paid: 0, done: false };
+        if (peak) s.peaks++;
+        if (needsOf(c).length === 0) {
+          let sum = 0;
+          for (const it of c.plated) sum += ING[it.k].price * (it.peak ? 2 : 1);
+          sum = Math.round((sum * (c.regular ? 1.5 : 1)) / 10) * 10;
+          s.yen += sum;
+          s.served++;
+          s.seats[seat] = null;
+          res.paid = sum;
+          res.done = true;
+        }
+        return res;
+      }
+      function endTurn(s) {
+        const events = [];
+        for (const p of s.pot) if (p) p.sim++;
+        s.seats.forEach((c, i) => {
+          if (!c) return;
+          c.patience--;
+          if (c.patience <= 0) {
+            s.seats[i] = null;
+            s.lanterns--;
+            events.push({ t: 'leave', seat: i, cust: c });
+          }
+        });
+        s.turn++;
+        if (s.lanterns <= 0) {
+          s.over = true;
+          s.endReason = 'lanterns';
+          return events;
+        }
+        if (s.turn >= TURNS) {
+          s.over = true;
+          s.endReason = 'closed';
+          return events;
+        }
+        const a = spawn(s, false);
+        if (a) events.push({ t: 'arrive', seat: a.seat, cust: a.cust });
+        const lost = drawCards(s, 2);
+        events.push({ t: 'draw', lost });
+        return events;
+      }
+      // ==/LOGIC==
+
+      // ============================================================
+      // Canvas, storage, sound
+      // ============================================================
+      const W = 600;
+      const H = 800;
+      const SLUG = 'yofuke-oden';
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+      let scale = 1;
+      let offsetX = 0;
+      let offsetY = 0;
+      function resize() {
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(window.innerWidth * dpr);
+        canvas.height = Math.round(window.innerHeight * dpr);
+        scale = Math.min(canvas.width / W, canvas.height / H);
+        offsetX = (canvas.width - W * scale) / 2;
+        offsetY = (canvas.height - H * scale) / 2;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      const FONT = '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP", serif';
+      function load(key, fallback) {
+        try {
+          const v = JSON.parse(localStorage.getItem(key));
+          return v == null ? fallback : v;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function save(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          /* storage unavailable */
+        }
+      }
+      let best = load(SLUG + ':best', { yen: 0, served: 0 });
+      let muted = load(SLUG + ':muted', false);
+      function publishRecord() {
+        if (!best || !best.yen) return;
+        save('arcade:record:' + SLUG, { label: `さいこう ${best.yen}円`, updatedAt: Date.now() });
+      }
+      publishRecord();
+
+      let audio = null;
+      function ensureAudio() {
+        if (audio || muted) return;
+        try {
+          audio = new (window.AudioContext || window.webkitAudioContext)();
+        } catch (e) {
+          audio = null;
+        }
+        if (audio && audio.state === 'suspended') audio.resume();
+      }
+      function tone(freq, dur, vol, type, when, slideTo) {
+        if (!audio || muted) return;
+        const t = audio.currentTime + (when || 0);
+        const o = audio.createOscillator();
+        const g = audio.createGain();
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(freq, t);
+        if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g).connect(audio.destination);
+        o.start(t);
+        o.stop(t + dur + 0.03);
+      }
+      const sfx = {
+        tock() {
+          tone(300, 0.09, 0.14, 'triangle', 0, 180);
+        },
+        pick() {
+          tone(620, 0.05, 0.05, 'triangle');
+        },
+        plop() {
+          tone(240, 0.16, 0.12, 'sine', 0, 110);
+          tone(420, 0.06, 0.05, 'sine', 0.03, 260);
+        },
+        serve() {
+          tone(520, 0.08, 0.08, 'triangle');
+          tone(700, 0.1, 0.06, 'triangle', 0.05);
+        },
+        coin(n) {
+          tone(1568, 0.25, 0.07, 'triangle');
+          tone(2093, 0.3, 0.06, 'triangle', 0.07);
+          if (n) tone(2637, 0.4, 0.05, 'sine', 0.15);
+        },
+        peak() {
+          tone(1318, 0.5, 0.07, 'sine');
+          tone(1976, 0.6, 0.04, 'sine', 0.02);
+        },
+        sigh() {
+          tone(330, 0.3, 0.07, 'triangle', 0, 280);
+          tone(247, 0.4, 0.07, 'triangle', 0.16, 200);
+        },
+        turn() {
+          tone(180, 0.22, 0.08, 'sine', 0, 120);
+          tone(260, 0.12, 0.04, 'sine', 0.08);
+        },
+        no() {
+          tone(160, 0.12, 0.08, 'square', 0, 120);
+        },
+        arrive() {
+          tone(392, 0.15, 0.05, 'sine');
+          tone(523, 0.22, 0.05, 'sine', 0.1);
+        },
+        close() {
+          tone(196, 0.9, 0.1, 'sine');
+          tone(147, 1.2, 0.08, 'sine', 0.3);
+        },
+        bubble() {
+          tone(300 + Math.random() * 300, 0.07, 0.025, 'sine', 0, 700);
+        },
+      };
+
+      // ============================================================
+      // Layout constants
+      // ============================================================
+      const CELL = 92;
+      const GX = 162;
+      const GY = 312;
+      const COUNTER_Y = 246;
+      const HAND_Y = 624;
+      const CARD_W = 108;
+      const CARD_H = 100;
+      const BAR_Y = 734;
+      const BTN_END = { x: 376, y: 732, w: 214, h: 58 };
+      const BTN_DISC = { x: 12, y: 738, w: 128, h: 48 };
+      const BTN_MUTE = { x: 150, y: 738, w: 76, h: 48 };
+      const seatX = (i) => 100 + 200 * i;
+      const cellX = (c) => GX + (c % 3) * CELL + CELL / 2;
+      const cellY = (c) => GY + Math.floor(c / 3) * CELL + CELL / 2;
+      const cardX = (i) => 12 + i * (CARD_W + 6);
+      function plateItemPos(seat, idx) {
+        return { x: seatX(seat) - 30 + idx * 30, y: COUNTER_Y + 22 };
+      }
+
+      // ============================================================
+      // Game state (UI side)
+      // ============================================================
+      let mode = 'title'; // title | play | closing | end
+      let S = null;
+      let selCard = -1;
+      let selSeat = -1;
+      let cursor = 4;
+      let kbd = false;
+      let modeT = 0;
+      let closeMsg = '';
+      let newBest = false;
+      let fx = []; // floating texts
+      let flights = []; // pieces moving to plates
+      let coins = [];
+      let ghosts = []; // customers leaving
+      let steam = [];
+      let drag = null; // {hi, x, y, moved}
+      let pressInfo = null;
+      let shake = 0;
+      let flash = 0;
+      const now = () => performance.now() / 1000;
+      const born = {}; // piece/customer id -> time
+
+      function floatText(text, x, y, color, size, dur, delay) {
+        fx.push({ text, x, y, color: color || '#f4e6c8', size: size || 22, t0: now() + (delay || 0), dur: dur || 1.1 });
+      }
+
+      function startGame() {
+        S = newState(Math.random);
+        selCard = -1;
+        selSeat = -1;
+        cursor = 4;
+        fx = [];
+        flights = [];
+        coins = [];
+        ghosts = [];
+        mode = 'play';
+        modeT = now();
+        newBest = false;
+        for (const c of S.seats) if (c) born[c.id] = now();
+        announceRegular(S.seats.findIndex((c) => c));
+      }
+      function announceRegular(seat) {
+        const c = seat >= 0 ? S.seats[seat] : null;
+        if (c && c.regular) floatText(c.regular.name + '「' + c.regular.line + '」', seatX(seat), 80, '#f0c070', 15, 2.6);
+      }
+
+      function finishNight(reason) {
+        mode = 'closing';
+        modeT = now();
+        closeMsg = reason === 'lanterns' ? 'ちょうちんが消えた' : 'のれんをしまう';
+        sfx.close();
+        if (S.yen > best.yen) {
+          newBest = S.yen > 0;
+          best = { yen: S.yen, served: S.served };
+          save(SLUG + ':best', best);
+          publishRecord();
+        }
+      }
+
+      // ---- actions ----
+      function doPlace(hi, cell) {
+        if (!place(S, hi, cell)) return false;
+        born[S.pot[cell].id] = now();
+        selCard = -1;
+        sfx.plop();
+        return true;
+      }
+      function doServe(cell) {
+        const p = S.pot[cell];
+        if (!p) return;
+        if (isBroken(p)) {
+          scoop(S, cell);
+          sfx.tock();
+          floatText('すくった', cellX(cell), cellY(cell), '#c9b79a', 18, 0.8);
+          return;
+        }
+        if (!isReady(p)) {
+          sfx.no();
+          floatText('まだ固い', cellX(cell), cellY(cell) - 10, '#e9c9a0', 18, 0.8);
+          return;
+        }
+        const piece = { k: p.k, sim: p.sim };
+        const res = serve(S, cell, selSeat);
+        if (!res) {
+          sfx.no();
+          floatText('頼まれていない', cellX(cell), cellY(cell) - 10, '#e9c9a0', 17, 0.9);
+          return;
+        }
+        const idx = res.cust.plated.length - 1;
+        const to = plateItemPos(res.seat, idx);
+        const land = now() + 0.28;
+        flights.push({ k: piece.k, sim: piece.sim, x0: cellX(cell), y0: cellY(cell), x1: to.x, y1: to.y, t0: now(), dur: 0.28 });
+        res.cust.plated[idx].show = land;
+        sfx.serve();
+        if (res.peak) {
+          sfx.peak();
+          floatText('いちばん！', to.x, to.y - 30, '#ffd37a', 26, 1.3, 0.28);
+        }
+        if (res.done) {
+          const sx = seatX(res.seat);
+          ghosts.push({ cust: res.cust, seat: res.seat, t0: land, happy: true });
+          floatText('+' + res.paid + '円', sx, 150, '#ffe29a', 30, 1.5, 0.3);
+          setTimeout(() => {
+            sfx.coin(res.paid > 400);
+          }, 300);
+          for (let i = 0; i < 9; i++)
+            coins.push({ x: sx + (Math.random() - 0.5) * 50, y: 232, vx: (Math.random() - 0.5) * 90, vy: -120 - Math.random() * 90, t0: land });
+          selSeat = selSeat === res.seat ? -1 : selSeat;
+          if (res.cust.regular) floatText('うまい！', sx, 120, '#f0c070', 20, 1.3, 0.5);
+        }
+      }
+      function doEndTurn() {
+        if (mode !== 'play') return;
+        sfx.turn();
+        const ev = endTurn(S);
+        flash = 1;
+        for (const e of ev) {
+          if (e.t === 'leave') {
+            ghosts.push({ cust: e.cust, seat: e.seat, t0: now(), happy: false });
+            floatText('帰ってしまった…', seatX(e.seat), 130, '#e07a5f', 20, 1.6);
+            sfx.sigh();
+            shake = 0.5;
+            if (selSeat === e.seat) selSeat = -1;
+          } else if (e.t === 'arrive') {
+            born[e.cust.id] = now();
+            sfx.arrive();
+            announceRegular(e.seat);
+          } else if (e.t === 'draw' && e.lost) {
+            floatText('札があふれた', 300, 612, '#d9c3a0', 16, 1.1);
+          }
+        }
+        if (selCard >= S.hand.length) selCard = -1;
+        if (S.over) finishNight(S.endReason);
+      }
+      function doDiscard() {
+        if (selCard < 0 || selCard >= S.hand.length) return;
+        discard(S, selCard);
+        sfx.tock();
+        selCard = -1;
+      }
+      function selectCard(i) {
+        if (i >= S.hand.length) return;
+        selCard = selCard === i ? -1 : i;
+        sfx.pick();
+      }
+      function toggleSeat(i) {
+        selSeat = selSeat === i ? -1 : i;
+        sfx.pick();
+      }
+      function toggleMute() {
+        muted = !muted;
+        save(SLUG + ':muted', muted);
+        if (!muted) {
+          ensureAudio();
+          sfx.pick();
+        }
+      }
+
+      // ============================================================
+      // Input
+      // ============================================================
+      function toLogical(e) {
+        const dpr = window.devicePixelRatio || 1;
+        return { x: (e.clientX * dpr - offsetX) / scale, y: (e.clientY * dpr - offsetY) / scale };
+      }
+      const inRect = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+      function cellAt(p) {
+        if (p.x < GX || p.x >= GX + CELL * 3 || p.y < GY || p.y >= GY + CELL * 3) return -1;
+        return Math.floor((p.y - GY) / CELL) * 3 + Math.floor((p.x - GX) / CELL);
+      }
+      function cardAt(p) {
+        if (p.y < HAND_Y - 14 || p.y > HAND_Y + CARD_H + 6) return -1;
+        for (let i = 0; i < S.hand.length; i++) {
+          if (p.x >= cardX(i) && p.x <= cardX(i) + CARD_W) return i;
+        }
+        return -1;
+      }
+      let longTimer = null;
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        ensureAudio();
+        const p = toLogical(e);
+        kbd = false;
+        if (mode === 'title') {
+          if (now() - modeT > 0.3) startGame();
+          return;
+        }
+        if (mode === 'end') {
+          if (now() - modeT > 0.9) startGame();
+          return;
+        }
+        if (mode !== 'play') return;
+        try {
+          canvas.setPointerCapture(e.pointerId);
+        } catch (err) {
+          /* ignore */
+        }
+        pressInfo = { x: p.x, y: p.y };
+        const hi = cardAt(p);
+        if (hi >= 0) {
+          drag = { hi, x: p.x, y: p.y, moved: false, sx: p.x, sy: p.y };
+          clearTimeout(longTimer);
+          longTimer = setTimeout(() => {
+            if (drag && !drag.moved && mode === 'play') {
+              selCard = drag.hi;
+              doDiscard();
+              drag = null;
+            }
+          }, 650);
+        }
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        const p = toLogical(e);
+        drag.x = p.x;
+        drag.y = p.y;
+        if (!drag.moved && Math.hypot(p.x - drag.sx, p.y - drag.sy) > 10) {
+          drag.moved = true;
+          selCard = drag.hi;
+          clearTimeout(longTimer);
+        }
+      });
+      function release(e) {
+        clearTimeout(longTimer);
+        if (mode !== 'play' || !pressInfo) {
+          drag = null;
+          return;
+        }
+        const p = toLogical(e);
+        pressInfo = null;
+        if (drag) {
+          const d = drag;
+          drag = null;
+          if (d.moved) {
+            const c = cellAt(p);
+            if (c >= 0 && !S.pot[c]) doPlace(d.hi, c);
+            return;
+          }
+          selectCard(d.hi);
+          return;
+        }
+        if (inRect(p, BTN_END)) return doEndTurn();
+        if (inRect(p, BTN_DISC)) return doDiscard();
+        if (inRect(p, BTN_MUTE)) return toggleMute();
+        const c = cellAt(p);
+        if (c >= 0) {
+          cursor = c;
+          if (!S.pot[c]) {
+            if (selCard >= 0) doPlace(selCard, c);
+          } else doServe(c);
+          return;
+        }
+        if (p.y > 52 && p.y < 296) {
+          const i = Math.floor(p.x / 200);
+          if (i >= 0 && i < 3) toggleSeat(i);
+          return;
+        }
+        selCard = -1;
+      }
+      canvas.addEventListener('pointerup', (e) => {
+        e.preventDefault();
+        release(e);
+      });
+      canvas.addEventListener('pointercancel', () => {
+        drag = null;
+        pressInfo = null;
+        clearTimeout(longTimer);
+      });
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+        if (e.repeat) return;
+        ensureAudio();
+        if (e.code === 'KeyM') return toggleMute();
+        if (mode === 'title') {
+          if ((e.code === 'Enter' || e.code === 'Space') && now() - modeT > 0.2) startGame();
+          return;
+        }
+        if (mode === 'end') {
+          if ((e.code === 'Enter' || e.code === 'Space') && now() - modeT > 0.9) startGame();
+          return;
+        }
+        if (mode !== 'play') return;
+        kbd = true;
+        const dig = /^Digit([1-5])$/.exec(e.code);
+        if (dig) return selectCard(Number(dig[1]) - 1);
+        switch (e.code) {
+          case 'ArrowLeft':
+            cursor = cursor % 3 === 0 ? cursor + 2 : cursor - 1;
+            break;
+          case 'ArrowRight':
+            cursor = cursor % 3 === 2 ? cursor - 2 : cursor + 1;
+            break;
+          case 'ArrowUp':
+            cursor = (cursor + 6) % 9;
+            break;
+          case 'ArrowDown':
+            cursor = (cursor + 3) % 9;
+            break;
+          case 'Enter':
+            if (!S.pot[cursor]) {
+              if (selCard >= 0) doPlace(selCard, cursor);
+            } else doServe(cursor);
+            break;
+          case 'KeyQ':
+            toggleSeat(0);
+            break;
+          case 'KeyW':
+            toggleSeat(1);
+            break;
+          case 'KeyE':
+            toggleSeat(2);
+            break;
+          case 'Space':
+          case 'KeyN':
+            doEndTurn();
+            break;
+          case 'KeyX':
+            doDiscard();
+            break;
+          case 'Escape':
+            selCard = -1;
+            selSeat = -1;
+            break;
+          default:
+        }
+      });
+
+      // ============================================================
+      // Drawing helpers
+      // ============================================================
+      function hex(h) {
+        return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+      }
+      function mix(a, b, t) {
+        const A = hex(a);
+        const B = hex(b);
+        return `rgb(${Math.round(A[0] + (B[0] - A[0]) * t)},${Math.round(A[1] + (B[1] - A[1]) * t)},${Math.round(A[2] + (B[2] - A[2]) * t)})`;
+      }
+      function rr(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+      function text(str, x, y, size, color, align, weight) {
+        ctx.font = `${weight || 'bold'} ${size}px ${FONT}`;
+        ctx.fillStyle = color;
+        ctx.textAlign = align || 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(str, x, y);
+      }
+      function ease(t) {
+        return 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+      }
+
+      const TONE = {
+        daikon: ['#f1e3b8', '#9c6630'],
+        tamago: ['#efe3c4', '#7c4a26'],
+        chikuwa: ['#efdcb2', '#9a5a26'],
+        konnyaku: ['#9d9ea2', '#403a38'],
+        hanpen: ['#f8f5ec', '#c2a97c'],
+        atsuage: ['#d6993f', '#6e3d17'],
+      };
+      // Draw an ingredient centered at (x,y) with radius r. t = darkness 0..1.
+      function drawIng(k, x, y, r, t, broken) {
+        const [lt, dk] = TONE[k];
+        const col = mix(lt, dk, broken ? 1 : t);
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.lineJoin = 'round';
+        const edge = 'rgba(40,20,8,0.45)';
+        if (k === 'daikon') {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r, r * 0.94, 0, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = edge;
+          ctx.lineWidth = Math.max(1, r * 0.08);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 0.74, r * 0.68, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(60,30,10,0.22)';
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(60,30,10,0.5)';
+          ctx.lineWidth = Math.max(1.2, r * 0.1);
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.4, 0);
+          ctx.lineTo(r * 0.4, 0);
+          ctx.moveTo(0, -r * 0.4);
+          ctx.lineTo(0, r * 0.4);
+          ctx.stroke();
+        } else if (k === 'tamago') {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 0.76, r * 0.98, 0, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = edge;
+          ctx.lineWidth = Math.max(1, r * 0.08);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.ellipse(-r * 0.25, -r * 0.35, r * 0.14, r * 0.3, 0.4, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,255,240,0.38)';
+          ctx.fill();
+        } else if (k === 'chikuwa') {
+          const w = r * 1.05;
+          const h = r * 0.5;
+          rr(-w, -h, w * 2, h * 2, h);
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = edge;
+          ctx.lineWidth = Math.max(1, r * 0.08);
+          ctx.stroke();
+          ctx.fillStyle = mix('#c98846', '#3a1f0e', broken ? 1 : t * 0.7);
+          for (const bx of [-0.55, -0.1, 0.4]) {
+            ctx.beginPath();
+            ctx.ellipse(w * bx, -h * 0.1, w * 0.13, h * 0.7, 0.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.beginPath();
+          ctx.ellipse(w - h * 0.6, 0, h * 0.34, h * 0.5, 0, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(40,20,8,0.7)';
+          ctx.fill();
+        } else if (k === 'konnyaku') {
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.95, r * 0.75);
+          ctx.lineTo(r * 0.95, r * 0.75);
+          ctx.lineTo(0, -r * 0.95);
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = edge;
+          ctx.lineWidth = Math.max(1, r * 0.08);
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(30,25,25,0.55)';
+          for (const [px, py] of [[-0.3, 0.35], [0.25, 0.2], [0, -0.2], [0.45, 0.55], [-0.55, 0.6], [-0.05, 0.6]]) {
+            ctx.beginPath();
+            ctx.arc(r * px, r * py, Math.max(1, r * 0.06), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (k === 'hanpen') {
+          rr(-r * 0.9, -r * 0.85, r * 1.8, r * 1.7, r * 0.42);
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = broken || t > 0.5 ? edge : 'rgba(120,100,70,0.5)';
+          ctx.lineWidth = Math.max(1, r * 0.08);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.ellipse(-r * 0.3, -r * 0.4, r * 0.34, r * 0.16, -0.3, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,255,255,0.55)';
+          ctx.fill();
+        } else if (k === 'atsuage') {
+          rr(-r * 0.95, -r * 0.8, r * 1.9, r * 1.6, r * 0.2);
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = edge;
+          ctx.lineWidth = Math.max(1, r * 0.08);
+          ctx.stroke();
+          rr(-r * 0.7, -r * 0.55, r * 1.4, r * 1.1, r * 0.12);
+          ctx.strokeStyle = mix('#f0dca6', '#9a7040', broken ? 1 : t);
+          ctx.lineWidth = Math.max(1.2, r * 0.12);
+          ctx.stroke();
+        }
+        if (broken) {
+          ctx.fillStyle = 'rgba(20,10,5,0.45)';
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(15,8,4,0.8)';
+          ctx.lineWidth = Math.max(1.2, r * 0.1);
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.6, -r * 0.5);
+          ctx.lineTo(-r * 0.1, -r * 0.1);
+          ctx.lineTo(-r * 0.4, r * 0.4);
+          ctx.moveTo(r * 0.5, -r * 0.6);
+          ctx.lineTo(r * 0.15, 0);
+          ctx.lineTo(r * 0.55, r * 0.5);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // ============================================================
+      // Scene drawing
+      // ============================================================
+      function drawBackground(tm) {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#121936');
+        g.addColorStop(0.28, '#1c1a2a');
+        g.addColorStop(0.5, '#2a1d16');
+        g.addColorStop(1, '#1a110c');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        // faint snow
+        ctx.fillStyle = 'rgba(230,236,255,0.5)';
+        for (let i = 0; i < 26; i++) {
+          const sx = (i * 97 + tm * (6 + (i % 5))) % W;
+          const sy = (i * 53 + tm * (14 + (i % 4) * 5)) % 250;
+          ctx.globalAlpha = 0.18 + (i % 3) * 0.08;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 1.3 + (i % 2) * 0.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        const glow = ctx.createRadialGradient(300, 60, 10, 300, 60, 380);
+        glow.addColorStop(0, 'rgba(200,70,40,0.22)');
+        glow.addColorStop(1, 'rgba(200,70,40,0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, W, 440);
+      }
+
+      function drawLantern(x, y, on, tm) {
+        ctx.save();
+        ctx.translate(x, y);
+        if (on) {
+          const gl = ctx.createRadialGradient(0, 0, 4, 0, 0, 34);
+          gl.addColorStop(0, 'rgba(255,120,60,0.45)');
+          gl.addColorStop(1, 'rgba(255,120,60,0)');
+          ctx.fillStyle = gl;
+          ctx.fillRect(-36, -36, 72, 72);
+        }
+        ctx.fillStyle = '#2b2018';
+        ctx.fillRect(-7, -17, 14, 4);
+        ctx.fillRect(-7, 13, 14, 4);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 12, 14, 0, 0, Math.PI * 2);
+        ctx.fillStyle = on ? '#c8372b' : '#3a3030';
+        ctx.fill();
+        ctx.strokeStyle = on ? 'rgba(80,10,5,0.55)' : 'rgba(0,0,0,0.5)';
+        ctx.lineWidth = 1;
+        for (const yy of [-8, -3, 2, 7]) {
+          ctx.beginPath();
+          ctx.moveTo(-11 + Math.abs(yy) * 0.1, yy);
+          ctx.lineTo(11 - Math.abs(yy) * 0.1, yy);
+          ctx.stroke();
+        }
+        if (on) {
+          ctx.fillStyle = 'rgba(255,200,120,' + (0.35 + Math.sin(tm * 3 + x) * 0.08) + ')';
+          ctx.beginPath();
+          ctx.ellipse(-3, -3, 4, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function fmtClock(turn) {
+        const m = clockMinutes(turn);
+        const h = Math.floor(m / 60) % 24;
+        const mm = m % 60;
+        return String(h).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+      }
+
+      function drawHeader(tm) {
+        ctx.fillStyle = 'rgba(10,8,14,0.55)';
+        ctx.fillRect(0, 0, W, 52);
+        text(fmtClock(S.turn), 18, 24, 32, '#f0dcae', 'left');
+        text('ひと煮え ' + Math.min(S.turn + 1, TURNS) + ' / ' + TURNS, 20, 44, 13, '#bfa982', 'left', 'normal');
+        for (let i = 0; i < 3; i++) drawLantern(262 + i * 38, 27, i < S.lanterns, tm);
+        text('売上', 590, 14, 12, '#bfa982', 'right', 'normal');
+        text('¥' + S.yen, 590, 36, 26, '#ffe0a0', 'right');
+      }
+
+      function drawNoren() {
+        const cols = ['#2c3a6a', '#2c3a6a', '#2c3a6a'];
+        for (let i = 0; i < 3; i++) {
+          const x = i * 200;
+          ctx.fillStyle = cols[i];
+          ctx.fillRect(x + 2, 52, 196, 26);
+          ctx.fillStyle = 'rgba(0,0,0,0.25)';
+          ctx.fillRect(x + 2, 74, 196, 4);
+          ctx.fillStyle = 'rgba(255,255,255,0.1)';
+          ctx.fillRect(x + 98, 52, 4, 26);
+        }
+        ctx.fillStyle = '#3b2a1c';
+        ctx.fillRect(0, 50, W, 4);
+      }
+
+      function drawPerson(c, x, tm, alpha, lean) {
+        const L = c.look;
+        const shades = ['#2b3552', '#3b3044', '#2e3b46', '#46302f'];
+        const col = shades[L.shade];
+        const bob = Math.sin(tm * 1.6 + c.id) * 1.2;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x + lean, 0);
+        const s = L.size;
+        // body
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(-38 * s, COUNTER_Y + 4);
+        ctx.quadraticCurveTo(-40 * s, 204 + bob, -14 * s, 200 + bob);
+        ctx.lineTo(14 * s, 200 + bob);
+        ctx.quadraticCurveTo(40 * s, 204 + bob, 38 * s, COUNTER_Y + 4);
+        ctx.closePath();
+        ctx.fill();
+        // head
+        ctx.beginPath();
+        ctx.arc(0, 182 + bob, 19 * s, 0, Math.PI * 2);
+        ctx.fill();
+        if (L.hat === 1) {
+          ctx.beginPath();
+          ctx.arc(0, 178 + bob, 19.5 * s, Math.PI, 0);
+          ctx.fillStyle = c.regular ? '#6a2a24' : '#3a3f58';
+          ctx.fill();
+        } else if (L.hat === 2) {
+          ctx.fillStyle = '#d9d2c0';
+          ctx.fillRect(-19 * s, 172 + bob, 38 * s, 5);
+        }
+        // warm rim light from the lantern side
+        ctx.strokeStyle = 'rgba(255,150,80,0.28)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 182 + bob, 19 * s, Math.PI * 1.15, Math.PI * 1.75);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawOrderSlip(c, i, tm, alpha) {
+        const cx = seatX(i);
+        const n = c.order.length;
+        const w = n * 40 + 14;
+        const x = cx - w / 2;
+        const y = 86;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        // slip
+        ctx.fillStyle = 'rgba(0,0,0,0.3)';
+        rr(x + 2, y + 3, w, 50, 3);
+        ctx.fill();
+        ctx.fillStyle = '#eadfc3';
+        rr(x, y, w, 50, 3);
+        ctx.fill();
+        ctx.strokeStyle = c.regular ? '#b8372b' : '#8a7550';
+        ctx.lineWidth = c.regular ? 2 : 1;
+        ctx.stroke();
+        const rem = needsOf(c);
+        c.order.forEach((k, j) => {
+          const ix = x + 7 + 20 + j * 40;
+          const done = !rem.includes(k);
+          ctx.globalAlpha = alpha * (done ? 0.3 : 1);
+          drawIng(k, ix, y + 25, 15, 0.2, false);
+          ctx.globalAlpha = alpha;
+          if (done) {
+            ctx.strokeStyle = '#2a6a3a';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(ix - 9, y + 25);
+            ctx.lineTo(ix - 2, y + 33);
+            ctx.lineTo(ix + 10, y + 15);
+            ctx.stroke();
+          }
+        });
+        if (c.regular) {
+          ctx.fillStyle = '#b8372b';
+          rr(x - 4, y - 8, 36, 17, 2);
+          ctx.fill();
+          text('常連', x + 14, y + 1, 12, '#f6e8d0');
+        }
+        // patience lanterns
+        const dots = c.maxPat;
+        const sp = 15;
+        for (let d = 0; d < dots; d++) {
+          const dx = cx - ((dots - 1) * sp) / 2 + d * sp;
+          const lit = d < c.patience;
+          ctx.beginPath();
+          ctx.arc(dx, 148, 5.5, 0, Math.PI * 2);
+          if (lit) {
+            const low = c.patience <= 1;
+            ctx.fillStyle = low ? (Math.sin(tm * 8) > 0 ? '#ff5a3c' : '#a8321f') : '#e86a3a';
+            ctx.fill();
+          } else {
+            ctx.strokeStyle = 'rgba(200,160,120,0.35)';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawCounter(tm) {
+        const g = ctx.createLinearGradient(0, COUNTER_Y, 0, COUNTER_Y + 46);
+        g.addColorStop(0, '#6b4528');
+        g.addColorStop(0.12, '#5a3820');
+        g.addColorStop(1, '#3a2414');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, COUNTER_Y, W, 46);
+        ctx.fillStyle = 'rgba(255,200,140,0.25)';
+        ctx.fillRect(0, COUNTER_Y, W, 2);
+        ctx.strokeStyle = 'rgba(0,0,0,0.18)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath();
+          ctx.moveTo(0, COUNTER_Y + 12 + i * 6);
+          ctx.bezierCurveTo(150, COUNTER_Y + 9 + i * 6, 400, COUNTER_Y + 16 + i * 6, W, COUNTER_Y + 11 + i * 6);
+          ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(0,0,0,0.4)';
+        ctx.fillRect(0, COUNTER_Y + 46, W, 4);
+      }
+
+      function drawPlate(i, c, tm) {
+        const cx = seatX(i);
+        const y = COUNTER_Y + 24;
+        ctx.fillStyle = 'rgba(0,0,0,0.3)';
+        ctx.beginPath();
+        ctx.ellipse(cx + 2, y + 4, 62, 15, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e4dccb';
+        ctx.beginPath();
+        ctx.ellipse(cx, y, 62, 15, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#c9bfa8';
+        ctx.beginPath();
+        ctx.ellipse(cx, y, 50, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        if (!c) return;
+        c.plated.forEach((it, idx) => {
+          if (it.show && now() < it.show) return;
+          const pos = plateItemPos(i, idx);
+          drawIng(it.k, pos.x, pos.y - 2, 13, it.peak ? 0.45 : 0.3, false);
+        });
+      }
+
+      function drawSeats(tm) {
+        for (let i = 0; i < 3; i++) {
+          const c = S.seats[i];
+          if (c) {
+            const a = ease((now() - (born[c.id] || 0)) / 0.45);
+            drawPerson(c, seatX(i), tm, a, (1 - a) * -30);
+            drawOrderSlip(c, i, tm, a);
+          }
+        }
+        for (const gh of ghosts) {
+          const t = now() - gh.t0;
+          if (t < 0 || t > 0.8) continue;
+          const a = 1 - t / 0.8;
+          drawPerson(gh.cust, seatX(gh.seat), tm, a, gh.happy ? t * 30 : -t * 40);
+        }
+        drawCounter(tm);
+        for (let i = 0; i < 3; i++) drawPlate(i, S.seats[i], tm);
+        for (const gh of ghosts) {
+          const t = now() - gh.t0;
+          if (t < 0 || t > 0.8) continue;
+          if (!gh.happy) continue;
+        }
+        if (selSeat >= 0) {
+          ctx.strokeStyle = '#ffd37a';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([8, 5]);
+          rr(seatX(selSeat) - 94, 84, 188, 200, 6);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+
+      const bubbles = [];
+      function drawPot(tm) {
+        const ox = GX - 18;
+        const oy = GY - 18;
+        const ow = CELL * 3 + 36;
+        // shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        rr(ox + 4, oy + 8, ow, ow, 12);
+        ctx.fill();
+        // rim (copper-ish)
+        const rg = ctx.createLinearGradient(ox, oy, ox + ow, oy + ow);
+        rg.addColorStop(0, '#9a8a78');
+        rg.addColorStop(0.5, '#6a5c4e');
+        rg.addColorStop(1, '#3f362e');
+        ctx.fillStyle = rg;
+        rr(ox, oy, ow, ow, 12);
+        ctx.fill();
+        // dashi
+        const dg = ctx.createRadialGradient(300, 450, 20, 300, 450, 200);
+        dg.addColorStop(0, '#9a6a34');
+        dg.addColorStop(1, '#6b4220');
+        ctx.fillStyle = dg;
+        rr(GX - 4, GY - 4, CELL * 3 + 8, CELL * 3 + 8, 6);
+        ctx.fill();
+        // ripples
+        ctx.strokeStyle = 'rgba(255,225,160,0.12)';
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i < 7; i++) {
+          const rx = GX + 20 + ((i * 53 + tm * 6) % 240);
+          const ry = GY + 16 + ((i * 41) % 250);
+          ctx.beginPath();
+          ctx.ellipse(rx, ry, 18, 4, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        // cells
+        for (let c = 0; c < 9; c++) drawCell(c, tm);
+        // dividers
+        ctx.fillStyle = '#4a4036';
+        for (let i = 1; i < 3; i++) {
+          ctx.fillRect(GX + i * CELL - 3, GY - 4, 6, CELL * 3 + 8);
+          ctx.fillRect(GX - 4, GY + i * CELL - 3, CELL * 3 + 8, 6);
+        }
+        ctx.fillStyle = 'rgba(255,230,190,0.18)';
+        for (let i = 1; i < 3; i++) {
+          ctx.fillRect(GX + i * CELL - 3, GY - 4, 1.5, CELL * 3 + 8);
+          ctx.fillRect(GX - 4, GY + i * CELL - 3, CELL * 3 + 8, 1.5);
+        }
+        // inner lip
+        ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+        ctx.lineWidth = 3;
+        rr(GX - 4, GY - 4, CELL * 3 + 8, CELL * 3 + 8, 6);
+        ctx.stroke();
+        // handles
+        ctx.fillStyle = '#2c241e';
+        rr(ox - 10, oy + ow / 2 - 14, 14, 28, 5);
+        ctx.fill();
+        rr(ox + ow - 4, oy + ow / 2 - 14, 14, 28, 5);
+        ctx.fill();
+      }
+
+      function drawGauge(p, cx, y) {
+        const info = ING[p.k];
+        const n = info.max + 2;
+        const sp = Math.min(11, 76 / (n - 1));
+        const x0 = cx - ((n - 1) * sp) / 2;
+        // window band
+        ctx.fillStyle = 'rgba(120,190,120,0.55)';
+        rr(x0 + info.min * sp - sp / 2, y - 7, (info.max - info.min) * sp + sp, 14, 7);
+        ctx.fill();
+        for (let i = 0; i < n; i++) {
+          const dx = x0 + i * sp;
+          const inWin = i >= info.min && i <= info.max;
+          ctx.beginPath();
+          ctx.arc(dx, y, i === p.sim ? 4.8 : 3.2, 0, Math.PI * 2);
+          if (i === p.sim) {
+            ctx.fillStyle = '#fff6dc';
+            ctx.fill();
+            ctx.strokeStyle = '#2a1a0c';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          } else if (i < p.sim) {
+            ctx.fillStyle = i > info.max ? '#2a1a10' : 'rgba(40,24,10,0.65)';
+            ctx.fill();
+          } else {
+            ctx.strokeStyle = inWin ? 'rgba(30,60,30,0.6)' : 'rgba(20,10,5,0.55)';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          }
+          if (i === info.peak) {
+            ctx.beginPath();
+            ctx.arc(dx, y, 6.6, 0, Math.PI * 2);
+            ctx.strokeStyle = '#d63b2a';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+          }
+        }
+      }
+
+      function drawCell(c, tm) {
+        const cx = cellX(c);
+        const cy = cellY(c);
+        const p = S.pot[c];
+        ctx.fillStyle = 'rgba(40,20,5,0.12)';
+        ctx.fillRect(cx - CELL / 2 + 3, cy - CELL / 2 + 3, CELL - 6, CELL - 6);
+        if (!p) {
+          if (selCard >= 0 && mode === 'play') {
+            ctx.strokeStyle = 'rgba(255,230,170,' + (0.4 + Math.sin(tm * 5) * 0.2) + ')';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 5]);
+            rr(cx - CELL / 2 + 8, cy - CELL / 2 + 8, CELL - 16, CELL - 16, 8);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          return;
+        }
+        const info = ING[p.k];
+        const broken = isBroken(p);
+        const ready = isReady(p);
+        const peak = isPeak(p);
+        const t = Math.min(1, p.sim / (info.max + 1));
+        const age = now() - (born[p.id] || 0);
+        const drop = age < 0.3 ? (1 - ease(age / 0.3)) * -26 : 0;
+        const sc = age < 0.3 ? 0.8 + 0.2 * ease(age / 0.3) : 1;
+        if (ready || peak) {
+          ctx.strokeStyle = peak ? '#ffd24a' : 'rgba(170,230,150,0.85)';
+          ctx.lineWidth = peak ? 3.5 : 2.5;
+          rr(cx - CELL / 2 + 5, cy - CELL / 2 + 5, CELL - 10, CELL - 10, 8);
+          ctx.stroke();
+        } else if (broken) {
+          ctx.strokeStyle = 'rgba(20,6,2,0.7)';
+          ctx.lineWidth = 2;
+          rr(cx - CELL / 2 + 5, cy - CELL / 2 + 5, CELL - 10, CELL - 10, 8);
+          ctx.stroke();
+        }
+        ctx.save();
+        ctx.translate(cx, cy - 10 + drop + Math.sin(tm * 1.7 + c * 1.3) * 1.5);
+        ctx.scale(sc, sc);
+        drawIng(p.k, 0, 0, 27, t, broken);
+        ctx.restore();
+        drawGauge(p, cx, cy + 32);
+        if (peak) text('いちばん', cx, cy - 36, 12, '#ffe08a');
+        else if (!ready && !broken) text('固い', cx, cy - 36, 12, 'rgba(255,235,200,0.75)');
+        else if (broken) text('煮くずれ', cx, cy - 36, 12, '#e9a38a');
+      }
+
+      function drawKeyCursor(tm) {
+        if (!kbd || mode !== 'play') return;
+        const cx = cellX(cursor);
+        const cy = cellY(cursor);
+        ctx.strokeStyle = '#fff0c8';
+        ctx.lineWidth = 3;
+        rr(cx - CELL / 2 + 2, cy - CELL / 2 + 2, CELL - 4, CELL - 4, 6);
+        ctx.stroke();
+      }
+
+      function drawCard(k, x, y, sel, idx, dim) {
+        ctx.save();
+        ctx.translate(x, y - (sel ? 14 : 0));
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        rr(3, 5, CARD_W, CARD_H, 4);
+        ctx.fill();
+        const g = ctx.createLinearGradient(0, 0, 0, CARD_H);
+        g.addColorStop(0, '#e9d6a8');
+        g.addColorStop(1, '#d2b87e');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(14, 0);
+        ctx.lineTo(CARD_W - 14, 0);
+        ctx.lineTo(CARD_W, 14);
+        ctx.lineTo(CARD_W, CARD_H);
+        ctx.lineTo(0, CARD_H);
+        ctx.lineTo(0, 14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = sel ? '#ffd37a' : 'rgba(90,60,25,0.55)';
+        ctx.lineWidth = sel ? 3.5 : 1.5;
+        ctx.stroke();
+        // wood grain
+        ctx.strokeStyle = 'rgba(120,80,30,0.14)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 4; i++) {
+          ctx.beginPath();
+          ctx.moveTo(6, 30 + i * 14);
+          ctx.bezierCurveTo(30, 27 + i * 14, 70, 34 + i * 14, CARD_W - 6, 30 + i * 14);
+          ctx.stroke();
+        }
+        // string hole
+        ctx.fillStyle = '#6a4a22';
+        ctx.beginPath();
+        ctx.arc(CARD_W / 2, 10, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        drawIng(k, CARD_W / 2, 48, 25, 0.1, false);
+        text(ING[k].name, CARD_W / 2, 86, ING[k].name.length >= 5 ? 16 : 20, '#2e1c0e');
+        if (idx != null) text(String(idx + 1), 10, 24, 12, 'rgba(60,35,15,0.65)', 'left', 'normal');
+        ctx.restore();
+      }
+
+      function drawHand() {
+        ctx.fillStyle = 'rgba(8,5,3,0.4)';
+        ctx.fillRect(0, HAND_Y - 12, W, CARD_H + 24);
+        S.hand.forEach((k, i) => {
+          if (drag && drag.moved && drag.hi === i) {
+            ctx.globalAlpha = 0.35;
+            drawCard(k, cardX(i), HAND_Y, false, i);
+            ctx.globalAlpha = 1;
+          } else drawCard(k, cardX(i), HAND_Y, i === selCard, i);
+        });
+        for (let i = S.hand.length; i < 5; i++) {
+          ctx.strokeStyle = 'rgba(200,170,120,0.2)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([5, 5]);
+          rr(cardX(i), HAND_Y, CARD_W, CARD_H, 4);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+
+      function button(r, label, enabled, color, size) {
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        rr(r.x + 2, r.y + 4, r.w, r.h, 5);
+        ctx.fill();
+        ctx.fillStyle = enabled ? color : '#3a322a';
+        rr(r.x, r.y, r.w, r.h, 5);
+        ctx.fill();
+        ctx.strokeStyle = enabled ? 'rgba(255,230,180,0.5)' : 'rgba(255,255,255,0.1)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        text(label, r.x + r.w / 2, r.y + r.h / 2 + 1, size || 20, enabled ? '#fbeed2' : '#7a6e5c');
+      }
+
+      function drawBottom(tm) {
+        button(BTN_DISC, '捨てる', selCard >= 0, '#6a3a2a', 20);
+        button(BTN_MUTE, muted ? '音なし' : '音あり', true, '#3f3a34', 16);
+        const pulse = S.seats.every((c) => !c) && S.pot.every((p) => !p) ? 0 : 0;
+        button(BTN_END, 'ひと煮え', true, '#a2342a', 28);
+        text('→', BTN_END.x + BTN_END.w - 26, BTN_END.y + BTN_END.h / 2 + 1, 24, '#fbeed2');
+      }
+
+      function drawSteam(tm, dt) {
+        if (steam.length < 34 && Math.random() < 0.5) {
+          steam.push({ x: GX + Math.random() * CELL * 3, y: GY + Math.random() * 40, vx: (Math.random() - 0.5) * 8, vy: -(18 + Math.random() * 20), r: 8 + Math.random() * 10, life: 0, max: 2.2 + Math.random() * 1.6 });
+        }
+        for (let i = steam.length - 1; i >= 0; i--) {
+          const s = steam[i];
+          s.life += dt;
+          if (s.life > s.max) {
+            steam.splice(i, 1);
+            continue;
+          }
+          s.x += s.vx * dt + Math.sin(tm + i) * 0.2;
+          s.y += s.vy * dt;
+          s.r += 6 * dt;
+          const a = 0.1 * Math.sin((s.life / s.max) * Math.PI);
+          const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r);
+          g.addColorStop(0, `rgba(255,244,225,${a})`);
+          g.addColorStop(1, 'rgba(255,244,225,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(s.x - s.r, s.y - s.r, s.r * 2, s.r * 2);
+        }
+        if (mode === 'play' && Math.random() < dt * 1.2) sfx.bubble();
+      }
+
+      function drawFx(dt) {
+        const t = now();
+        for (const f of flights) {
+          const u = (t - f.t0) / f.dur;
+          if (u < 0 || u > 1) continue;
+          const e = ease(u);
+          const x = f.x0 + (f.x1 - f.x0) * e;
+          const y = f.y0 + (f.y1 - f.y0) * e - Math.sin(u * Math.PI) * 40;
+          drawIng(f.k, x, y, 27 - 14 * e, 0.5, false);
+        }
+        flights = flights.filter((f) => t - f.t0 < f.dur);
+        for (const c of coins) {
+          const u = t - c.t0;
+          if (u < 0) continue;
+          const x = c.x + c.vx * u;
+          const y = c.y + c.vy * u + 380 * u * u;
+          if (u > 1.2) continue;
+          ctx.globalAlpha = Math.max(0, 1 - u / 1.2);
+          ctx.fillStyle = '#e8b84a';
+          ctx.beginPath();
+          ctx.ellipse(x, y, 6, 6 * Math.abs(Math.cos(u * 9)) + 1, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        coins = coins.filter((c) => t - c.t0 < 1.3);
+        for (const f of fx) {
+          const u = (t - f.t0) / f.dur;
+          if (u < 0 || u > 1) continue;
+          ctx.globalAlpha = u < 0.7 ? 1 : 1 - (u - 0.7) / 0.3;
+          const y = f.y - u * 26;
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = 'rgba(15,8,5,0.8)';
+          ctx.font = `bold ${f.size}px ${FONT}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          let x = f.x;
+          const half = ctx.measureText(f.text).width / 2;
+          x = Math.max(half + 6, Math.min(W - half - 6, x));
+          ctx.strokeText(f.text, x, y);
+          ctx.fillStyle = f.color;
+          ctx.fillText(f.text, x, y);
+          ctx.globalAlpha = 1;
+        }
+        fx = fx.filter((f) => t - f.t0 < f.dur);
+        ghosts = ghosts.filter((g) => t - g.t0 < 0.9);
+        if (drag && drag.moved && S.hand[drag.hi]) {
+          ctx.globalAlpha = 0.9;
+          drawIng(S.hand[drag.hi], drag.x, drag.y - 20, 28, 0.1, false);
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      // ---- title / end ----
+      function sceneBackdrop(tm) {
+        drawBackground(tm);
+        ctx.fillStyle = 'rgba(8,5,12,0.55)';
+        ctx.fillRect(0, 0, W, H);
+      }
+      function drawTitle(tm, dt) {
+        drawBackground(tm);
+        drawNoren();
+        // big lantern
+        ctx.save();
+        ctx.translate(300, 150);
+        ctx.scale(3.4, 3.4);
+        ctx.translate(-300, -150);
+        drawLantern(300, 150, true, tm);
+        ctx.restore();
+        text('おでん', 300, 150, 20, '#2a0a06', 'center');
+        text('夜更けのおでん', 300, 300, 56, '#f6e3b4');
+        text('よふけのおでん', 300, 342, 16, '#bfa982', 'center', 'normal');
+        const lines = [
+          '仕入れ札を鍋の仕切りに入れて、ほどよく煮る。',
+          '煮えごろの具をタップして、お客の皿へ。',
+          '「いちばん」で出せば、お代は倍。',
+          'ひと煮えで夜は進む。ちょうちんが3つ消えたら店じまい。',
+        ];
+        lines.forEach((l, i) => text(l, 300, 410 + i * 34, 17, '#e6d3ac', 'center', 'normal'));
+        if (best.yen) text('これまでの最高　' + best.yen + '円', 300, 580, 18, '#f0c070');
+        if (Math.sin(tm * 3) > -0.4) text('タップ / Enter ではじめる', 300, 660, 26, '#ffe0a0');
+        text('M：音の切りかえ', 300, 760, 13, 'rgba(200,180,150,0.6)', 'center', 'normal');
+        drawSteamTitle(tm, dt);
+      }
+      function drawSteamTitle(tm, dt) {
+        drawSteam(tm, dt);
+      }
+      function rankOf(y) {
+        if (y < 1500) return 'ひまな夜';
+        if (y < 3000) return 'まずまずの夜';
+        if (y < 4500) return '繁盛';
+        return '行列のできる屋台';
+      }
+      function drawEnd(tm) {
+        sceneBackdrop(tm);
+        const x = 60;
+        const y = 120;
+        const w = 480;
+        const h = 560;
+        ctx.fillStyle = '#e9dcbc';
+        rr(x, y, w, h, 3);
+        ctx.fill();
+        ctx.strokeStyle = '#7a5a30';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(122,90,48,0.5)';
+        ctx.lineWidth = 1;
+        rr(x + 8, y + 8, w - 16, h - 16, 2);
+        ctx.stroke();
+        const ink = '#2e1c0e';
+        text(S.endReason === 'lanterns' ? 'ちょうちんが消えた夜' : '店じまい', 300, y + 54, 30, ink);
+        text('本日の売上', 300, y + 118, 18, '#6a5236', 'center', 'normal');
+        text('¥' + S.yen, 300, y + 170, 64, '#a2342a');
+        text(rankOf(S.yen), 300, y + 236, 30, ink);
+        if (newBest) text('自己ベスト更新', 300, y + 276, 18, '#a2342a');
+        else text('最高　' + best.yen + '円', 300, y + 276, 17, '#6a5236', 'center', 'normal');
+        const rows = [
+          ['お客さん', S.served + ' 人'],
+          ['いちばん', S.peaks + ' 品'],
+          ['のこったちょうちん', S.lanterns + ' / 3'],
+        ];
+        rows.forEach((r, i) => {
+          const ry = y + 330 + i * 40;
+          text(r[0], x + 70, ry, 20, ink, 'left', 'normal');
+          text(r[1], x + w - 70, ry, 22, ink, 'right');
+          ctx.strokeStyle = 'rgba(122,90,48,0.35)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x + 60, ry + 20);
+          ctx.lineTo(x + w - 60, ry + 20);
+          ctx.stroke();
+        });
+        if (now() - modeT > 0.9 && Math.sin(tm * 3) > -0.4) text('もう一晩　（タップ / Enter）', 300, y + h - 62, 24, '#a2342a');
+      }
+
+      // ============================================================
+      // Main loop
+      // ============================================================
+      let last = now();
+      function frame() {
+        const tm = now();
+        const dt = Math.min(0.05, tm - last);
+        last = tm;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.fillStyle = '#14100d';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, W, H);
+        ctx.clip();
+        if (mode === 'title') drawTitle(tm, dt);
+        else {
+          if (shake > 0) {
+            shake = Math.max(0, shake - dt);
+            ctx.translate((Math.random() - 0.5) * 6 * shake, (Math.random() - 0.5) * 4 * shake);
+          }
+          drawBackground(tm);
+          drawNoren();
+          drawSeats(tm);
+          drawPot(tm);
+          drawKeyCursor(tm);
+          drawSteam(tm, dt);
+          drawHand();
+          drawBottom(tm);
+          drawHeader(tm);
+          drawFx(dt);
+          if (flash > 0) {
+            flash = Math.max(0, flash - dt * 3);
+            ctx.fillStyle = `rgba(255,200,140,${flash * 0.1})`;
+            ctx.fillRect(0, 0, W, H);
+          }
+          if (mode === 'closing') {
+            const u = tm - modeT;
+            ctx.fillStyle = `rgba(8,5,12,${Math.min(0.7, u * 0.6)})`;
+            ctx.fillRect(0, 0, W, H);
+            if (u > 0.4) {
+              ctx.globalAlpha = Math.min(1, (u - 0.4) * 2);
+              text(closeMsg, 300, 400, 46, '#f6e3b4');
+              ctx.globalAlpha = 1;
+            }
+            if (u > 2.0) {
+              mode = 'end';
+              modeT = tm;
+            }
+          }
+          if (mode === 'end') drawEnd(tm);
+        }
+        ctx.restore();
+        requestAnimationFrame(frame);
+      }
+      modeT = now();
+      requestAnimationFrame(frame);
+
+      // test hook
+      window.__yofuke = {
+        get state() {
+          return S;
+        },
+        get mode() {
+          return mode;
+        },
+      };
+    </script>
+  </body>
+</html>
