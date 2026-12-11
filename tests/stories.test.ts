@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countChars, publishedStories, readingMinutes, seriesNeighbors } from '../src/lib/stories';
+import { countChars, endMark, publishedStories, readingMinutes, seriesNeighbors } from '../src/lib/stories';
 import { sectionOf, storiesPath, storyPath } from '../src/lib/paths';
 
 const story = (id: string, publishedAt: string, extra: { draft?: boolean; series?: string; episode?: number } = {}) => ({
@@ -57,6 +57,14 @@ describe('seriesNeighbors', () => {
     expect(seriesNeighbors(all[1], all).prev).toBeUndefined();
     expect(seriesNeighbors(all[2], all).next).toBeUndefined();
     expect(seriesNeighbors(all[4], all)).toEqual({});
+  });
+});
+
+describe('endMark', () => {
+  it('ends standalone stories with 了 and serial episodes with つづく until the final one', () => {
+    expect(endMark({})).toBe('了');
+    expect(endMark({ series: 's' })).toBe('つづく');
+    expect(endMark({ series: 's', final: true })).toBe('完');
   });
 });
 

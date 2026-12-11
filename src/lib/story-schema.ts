@@ -12,6 +12,8 @@ export const storySchema = z.object({
   /** Optional series name; episodes of the same series are linked to each other. */
   series: z.string().min(1).max(60).optional(),
   episode: z.number().int().positive().optional(),
+  /** Marks the last episode of a series; other episodes end with 「つづく」. */
+  final: z.boolean().default(false),
   draft: z.boolean().default(false),
 });
 

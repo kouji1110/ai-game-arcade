@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { countChars, publishedStories, readingMinutes, seriesNeighbors } from '../../lib/stories';
+import { countChars, endMark, publishedStories, readingMinutes, seriesNeighbors } from '../../lib/stories';
 import { storiesPath, storyPath } from '../../lib/paths';
 import { needsFirstIndent } from '../../lib/story-indent';
 
@@ -44,15 +44,19 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
       <div class:list={['story-body', { 'indent-first': needsFirstIndent(story.body ?? '') }]}>
         <Content />
       </div>
-      <p class="story-end">了</p>
+      <p class="story-end">{endMark(story.data)}</p>
     </div>
   </article>
 
   {
-    (prev || next) && (
+    series && (
       <nav class="story-nav" aria-label="同じシリーズ">
-        {prev && <a href={storyPath(base, prev.id)}>&larr; {prev.data.title}</a>}
-        {next && <a href={storyPath(base, next.id)}>{next.data.title} &rarr;</a>}
+        {prev ? <a href={storyPath(base, prev.id)}>&larr; {prev.data.title}</a> : <span />}
+        {next ? (
+          <a href={storyPath(base, next.id)}>{next.data.title} &rarr;</a>
+        ) : (
+          !story.data.final && <span class="story-next-soon">第{(episode ?? 1) + 1}話は執筆中です</span>
+        )}
       </nav>
     )
   }

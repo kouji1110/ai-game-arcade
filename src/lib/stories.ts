@@ -1,6 +1,6 @@
 interface StoryLike {
   id: string;
-  data: { title: string; publishedAt: Date; draft: boolean; series?: string; episode?: number };
+  data: { title: string; publishedAt: Date; draft: boolean; series?: string; episode?: number; final?: boolean };
 }
 
 /** Japanese prose read at roughly this many characters per minute. */
@@ -47,4 +47,10 @@ export function seriesNeighbors<T extends StoryLike>(
     .toSorted((a, b) => (a.data.episode ?? 0) - (b.data.episode ?? 0));
   const i = episodes.findIndex((s) => s.id === story.id);
   return { prev: episodes[i - 1], next: episodes[i + 1] };
+}
+
+/** The mark printed after the text: 了 for a standalone story, つづく / 完 inside a series. */
+export function endMark(data: { series?: string; final?: boolean }): string {
+  if (!data.series) return '了';
+  return data.final ? '完' : 'つづく';
 }

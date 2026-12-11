@@ -492,6 +492,11 @@ main {
   text-align: end;
 }
 
+.story-next-soon {
+  color: #7a7266;
+  font-size: 0.92em;
+}
+
 .story-nav {
   display: flex;
   justify-content: space-between;
