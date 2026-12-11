@@ -4,6 +4,7 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { countChars, publishedStories, readingMinutes, seriesNeighbors } from '../../lib/stories';
 import { storiesPath, storyPath } from '../../lib/paths';
+import { needsFirstIndent } from '../../lib/story-indent';
 
 export const getStaticPaths = (async () => {
   const stories = publishedStories(await getCollection('stories'));
@@ -40,7 +41,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
         <h1 class="story-title">{title}</h1>
         <p class="story-meta">約{chars.toLocaleString('ja-JP')}字・{readingMinutes(chars)}分</p>
       </header>
-      <div class="story-body">
+      <div class:list={['story-body', { 'indent-first': needsFirstIndent(story.body ?? '') }]}>
         <Content />
       </div>
       <p class="story-end">了</p>

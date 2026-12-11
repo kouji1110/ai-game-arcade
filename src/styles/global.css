@@ -445,6 +445,10 @@ main {
   text-indent: 0;
 }
 
+.story-body.indent-first > p:first-child {
+  text-indent: 1em;
+}
+
 .story-body p + p {
   margin-top: 0.15em;
 }

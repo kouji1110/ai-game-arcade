@@ -1,0 +1,1182 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <title>縁側おはじき</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #2a2019;
+        overflow: hidden;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <script>
+      'use strict';
+
+      const W = 600;
+      const H = 800;
+      const SLUG = 'engawa-ohajiki';
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+      let scale = 1;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      function resize() {
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(window.innerWidth * dpr);
+        canvas.height = Math.round(window.innerHeight * dpr);
+        scale = Math.min(canvas.width / W, canvas.height / H);
+        offsetX = (canvas.width - W * scale) / 2;
+        offsetY = (canvas.height - H * scale) / 2;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      // ---- Layout ----
+      const SHOJI_H = 96; // paper screen at the top
+      const EDGE_Y = 704; // the edge of the veranda; below is the garden
+      const LEFT = 26;
+      const RIGHT = W - 26;
+      const R = 17; // piece radius
+      const FONT = '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
+
+      // ---- Storage ----
+      function load(key, fallback) {
+        try {
+          const v = JSON.parse(localStorage.getItem(key));
+          return v == null ? fallback : v;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function save(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          /* storage unavailable */
+        }
+      }
+      let best = load(SLUG + ':best', { score: 0, stage: 0 });
+      let muted = load(SLUG + ':muted', false);
+      function publishRecord() {
+        if (!best.score) return;
+        save('arcade:record:' + SLUG, { label: `さいこう ${best.score}点・${best.stage}場め`, updatedAt: Date.now() });
+      }
+      publishRecord();
+
+      // ---- Sound (glass clicks, synthesized) ----
+      let audio = null;
+      function ensureAudio() {
+        if (audio || muted) return;
+        try {
+          audio = new (window.AudioContext || window.webkitAudioContext)();
+        } catch (e) {
+          audio = null;
+        }
+        if (audio && audio.state === 'suspended') audio.resume();
+      }
+      function tone(freq, dur, vol, type, when) {
+        if (!audio || muted) return;
+        const t = audio.currentTime + (when || 0);
+        const o = audio.createOscillator();
+        const g = audio.createGain();
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.003);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g).connect(audio.destination);
+        o.start(t);
+        o.stop(t + dur + 0.02);
+      }
+      let lastClick = 0;
+      function clink(strength) {
+        const now = performance.now();
+        if (now - lastClick < 25) return;
+        lastClick = now;
+        const v = Math.min(0.22, 0.03 + strength * 0.25);
+        const f = 2600 + Math.random() * 900;
+        tone(f, 0.09, v);
+        tone(f * 1.53, 0.05, v * 0.5);
+      }
+      function thud() {
+        tone(140, 0.18, 0.15, 'triangle');
+        tone(90, 0.25, 0.1, 'sine', 0.02);
+      }
+      function chime(n) {
+        const base = [880, 1046, 1174, 1318, 1568][Math.min(n, 4)];
+        tone(base, 0.35, 0.08, 'triangle');
+        tone(base * 1.5, 0.3, 0.04, 'sine', 0.06);
+      }
+      function sigh() {
+        tone(330, 0.25, 0.07, 'triangle');
+        tone(262, 0.35, 0.07, 'triangle', 0.14);
+      }
+
+      // ---- Pieces ----
+      const COLORS = [
+        [96, 152, 206],
+        [108, 172, 124],
+        [214, 96, 92],
+        [226, 166, 72],
+        [150, 116, 196],
+        [208, 214, 222],
+      ];
+      let pieces = [];
+      let obstacles = []; // static circles (teacup)
+      let cushions = []; // high-friction rectangles
+      let nextId = 1;
+
+      function makePiece(x, y, big) {
+        const c = COLORS[Math.floor(Math.random() * COLORS.length)];
+        return {
+          id: nextId++,
+          x,
+          y,
+          vx: 0,
+          vy: 0,
+          r: big ? 22 : R,
+          m: big ? 1.7 : 1,
+          big,
+          color: c,
+          swirl: Math.random() < 0.45 ? Math.random() * Math.PI * 2 : null,
+          falling: 0, // >0 while dropping into the garden
+          gone: false,
+        };
+      }
+
+      // ---- Game state ----
+      let state = 'title'; // title | scatter | aim | moving | result | cleared | over
+      let score = 0;
+      let stage = 0;
+      let lives = 3;
+      let combo = 0;
+      let taken = 0;
+      let stageMisses = 0;
+      let stateTime = 0;
+      let shot = null; // { striker, pairs: Set, fell: bool }
+      let floats = []; // floating messages
+      let flying = []; // taken pieces flying to the pouch
+      let banner = null;
+      let newBest = false;
+
+      // Aim
+      let selected = null;
+      let aiming = false;
+      let aimX = 0;
+      let aimY = 0;
+      // Keyboard aim
+      let keyAngle = -Math.PI / 2;
+      let keyPower = 0.45;
+      let keyAim = false;
+
+      function stageSetup(n) {
+        const count = Math.min(6 + n * 2, 18);
+        const bigCount = n >= 3 ? Math.min(1 + Math.floor((n - 3) / 2), 3) : 0;
+        pieces = [];
+        obstacles = [];
+        cushions = [];
+        if (n >= 4) {
+          const cw = 150;
+          const cx = LEFT + 40 + Math.random() * (RIGHT - LEFT - 80 - cw);
+          const cy = 380 + Math.random() * 180;
+          cushions.push({ x: cx, y: cy, w: cw, h: cw });
+        }
+        if (n >= 2) {
+          for (let tries = 0; tries < 40; tries++) {
+            const ox = LEFT + 70 + Math.random() * (RIGHT - LEFT - 140);
+            const oy = SHOJI_H + 140 + Math.random() * 360;
+            if (cushions.some((c) => ox > c.x - 40 && ox < c.x + c.w + 40 && oy > c.y - 40 && oy < c.y + c.h + 40)) continue;
+            obstacles.push({ x: ox, y: oy, r: 30 });
+            break;
+          }
+        }
+        // Gather the pieces in a loose handful, then throw them across the boards.
+        const hx = W / 2 + (Math.random() - 0.5) * 120;
+        const hy = SHOJI_H + 210 + Math.random() * 80;
+        let placed = 0;
+        let ring = 0;
+        while (placed < count) {
+          const slots = ring === 0 ? 1 : ring * 6;
+          for (let i = 0; i < slots && placed < count; i++) {
+            const a = (i / slots) * Math.PI * 2 + ring;
+            const d = ring * (R * 2 + 3);
+            const p = makePiece(hx + Math.cos(a) * d, hy + Math.sin(a) * d, placed < bigCount);
+            const dir = ring === 0 ? Math.random() * Math.PI * 2 : a + (Math.random() - 0.5) * 0.9;
+            const sp = 120 + Math.random() * 280;
+            p.vx = Math.cos(dir) * sp;
+            p.vy = Math.sin(dir) * sp * 0.9 + 60;
+            pieces.push(p);
+            placed++;
+          }
+          ring++;
+        }
+        // Keep the handful clear of the teacup
+        for (const p of pieces) {
+          for (const o of obstacles) {
+            const dx = p.x - o.x;
+            const dy = p.y - o.y;
+            const d = Math.hypot(dx, dy);
+            if (d < o.r + p.r + 2) {
+              const k = (o.r + p.r + 2) / (d || 1);
+              p.x = o.x + (dx || 1) * k;
+              p.y = o.y + dy * k;
+            }
+          }
+        }
+      }
+
+      function startGame() {
+        score = 0;
+        stage = 0;
+        lives = 3;
+        combo = 0;
+        taken = 0;
+        newBest = false;
+        floats = [];
+        flying = [];
+        nextStage();
+      }
+
+      function nextStage() {
+        stage++;
+        stageMisses = 0;
+        stageSetup(stage);
+        selected = null;
+        aiming = false;
+        keyAim = false;
+        state = 'scatter';
+        stateTime = 0;
+        banner = { text: `${kanjiNum(stage)}場め`, sub: stageHint(stage), t: 0 };
+        thud();
+        setTimeout(() => clink(0.5), 80);
+        setTimeout(() => clink(0.35), 150);
+      }
+
+      function stageHint(n) {
+        if (n === 2) return '湯のみにはぶつかってもかまわない';
+        if (n === 3) return '大きい玉は重くて、三十点';
+        if (n === 4) return '座ぶとんの上はすべらない';
+        return '';
+      }
+
+      function kanjiNum(n) {
+        const d = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+        if (n < 10) return d[n];
+        if (n < 20) return '十' + d[n - 10];
+        return d[Math.floor(n / 10)] + '十' + d[n % 10];
+      }
+
+      // ---- Physics ----
+      const FRICTION = 300; // px/s^2 on the boards
+      const STEP = 1 / 240;
+
+      function frictionAt(p) {
+        for (const c of cushions) {
+          if (p.x > c.x && p.x < c.x + c.w && p.y > c.y && p.y < c.y + c.h) return FRICTION * 5;
+        }
+        return FRICTION;
+      }
+
+      function physicsStep(dt, edgeIsWall) {
+        const live = pieces.filter((p) => !p.gone && !p.falling);
+        for (const p of live) {
+          const sp = Math.hypot(p.vx, p.vy);
+          if (sp > 0) {
+            const dec = frictionAt(p) * dt + sp * 0.35 * dt;
+            const k = sp > dec ? (sp - dec) / sp : 0;
+            p.vx *= k;
+            p.vy *= k;
+          }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          // Pillars and the shoji
+          if (p.x < LEFT + p.r) {
+            p.x = LEFT + p.r;
+            if (p.vx < 0) {
+              if (-p.vx > 60) clink(-p.vx / 1600);
+              p.vx = -p.vx * 0.5;
+            }
+          }
+          if (p.x > RIGHT - p.r) {
+            p.x = RIGHT - p.r;
+            if (p.vx > 0) {
+              if (p.vx > 60) clink(p.vx / 1600);
+              p.vx = -p.vx * 0.5;
+            }
+          }
+          if (p.y < SHOJI_H + p.r) {
+            p.y = SHOJI_H + p.r;
+            if (p.vy < 0) p.vy = -p.vy * 0.35; // soft wooden sill
+          }
+          if (edgeIsWall) {
+            if (p.y > EDGE_Y - p.r) {
+              p.y = EDGE_Y - p.r;
+              if (p.vy > 0) p.vy = -p.vy * 0.3;
+            }
+          } else if (p.y > EDGE_Y) {
+            // Over the edge: drop into the garden
+            p.falling = 0.0001;
+            if (shot && p === shot.striker) shot.fell = true;
+            if (shot) shot.dropped.push(p);
+            thud();
+          }
+          for (const o of obstacles) {
+            const dx = p.x - o.x;
+            const dy = p.y - o.y;
+            const d = Math.hypot(dx, dy);
+            const min = o.r + p.r;
+            if (d < min && d > 0) {
+              const nx = dx / d;
+              const ny = dy / d;
+              p.x = o.x + nx * min;
+              p.y = o.y + ny * min;
+              const vn = p.vx * nx + p.vy * ny;
+              if (vn < 0) {
+                p.vx -= 1.6 * vn * nx;
+                p.vy -= 1.6 * vn * ny;
+                if (-vn > 50) tone(1500 + Math.random() * 200, 0.12, Math.min(0.12, -vn / 3000), 'triangle');
+              }
+            }
+          }
+        }
+        for (let i = 0; i < live.length; i++) {
+          const a = live[i];
+          for (let j = i + 1; j < live.length; j++) {
+            const b = live[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const min = a.r + b.r;
+            const d2 = dx * dx + dy * dy;
+            if (d2 >= min * min) continue;
+            const d = Math.sqrt(d2) || 0.01;
+            const nx = dx / d;
+            const ny = dy / d;
+            const overlap = min - d;
+            const ma = a.m;
+            const mb = b.m;
+            a.x -= nx * overlap * (mb / (ma + mb));
+            a.y -= ny * overlap * (mb / (ma + mb));
+            b.x += nx * overlap * (ma / (ma + mb));
+            b.y += ny * overlap * (ma / (ma + mb));
+            const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+            if (rv < 0) {
+              const e = 0.9;
+              const j2 = (-(1 + e) * rv) / (1 / ma + 1 / mb);
+              a.vx -= (j2 / ma) * nx;
+              a.vy -= (j2 / ma) * ny;
+              b.vx += (j2 / mb) * nx;
+              b.vy += (j2 / mb) * ny;
+              if (-rv > 25) {
+                clink(-rv / 1400);
+                if (shot) shot.pairs.add(a.id < b.id ? a.id + ':' + b.id : b.id + ':' + a.id);
+              }
+            }
+          }
+        }
+      }
+
+      function allStill() {
+        return pieces.every((p) => p.gone || p.falling || Math.hypot(p.vx, p.vy) < 4);
+      }
+
+      // ---- Shooting ----
+      const MAX_PULL = 150;
+      function flick(p, dirX, dirY, power) {
+        const sp = 110 + power * 1050;
+        p.vx = dirX * sp;
+        p.vy = dirY * sp;
+        shot = { striker: p, pairs: new Set(), fell: false, dropped: [] };
+        state = 'moving';
+        stateTime = 0;
+        selected = null;
+        aiming = false;
+        keyAim = false;
+        tone(700, 0.04, 0.05, 'triangle');
+      }
+
+      function judge() {
+        const s = shot.striker;
+        const pairs = [...shot.pairs];
+        let result;
+        let target = null;
+        if (pairs.length === 1 && pairs[0].split(':').includes(String(s.id)) && !s.falling) {
+          const tid = Number(pairs[0].split(':').find((id) => id !== String(s.id)));
+          target = pieces.find((p) => p.id === tid);
+          result = 'take';
+        } else if (s.falling) result = 'fell';
+        else if (pairs.length === 0) result = 'miss';
+        else result = 'touch';
+
+        // Pieces that dropped into the garden are gone either way.
+        for (const p of shot.dropped) p.gone = true;
+
+        if (result === 'take') {
+          combo++;
+          const base = target.big ? 30 : 10;
+          const bonus = (combo - 1) * 5;
+          const gain = base + bonus;
+          score += gain;
+          taken++;
+          const fromGarden = target.falling > 0;
+          target.gone = true;
+          flying.push({ x: target.x, y: target.y, p: target, t: 0 });
+          addFloat(target.x, target.y - 26, combo > 1 ? `とった ＋${gain}（${combo}つづき）` : `とった ＋${gain}`, '#3b2a1a');
+          if (fromGarden) addFloat(target.x, target.y - 50, '庭からひろった', '#3b2a1a');
+          chime(combo - 1);
+        } else {
+          combo = 0;
+          stageMisses++;
+          lives--;
+          const msg = { fell: '縁から落ちた', miss: 'からぶり', touch: '二枚にふれた' }[result];
+          addFloat(s.falling ? s.x : s.x, (s.falling ? EDGE_Y : s.y) - 26, msg, '#8a2a20');
+          sigh();
+        }
+        shot = null;
+        state = 'result';
+        stateTime = 0;
+      }
+
+      function afterResult() {
+        const left = pieces.filter((p) => !p.gone);
+        if (lives <= 0) return gameOver();
+        if (left.length <= 1) {
+          let msg = '';
+          if (left.length === 1) {
+            score += 10;
+            taken++;
+            left[0].gone = true;
+            flying.push({ x: left[0].x, y: left[0].y, p: left[0], t: 0 });
+            msg = 'のこりの一枚も ＋10';
+          }
+          let sub = msg;
+          if (stageMisses === 0) {
+            score += 50;
+            sub = (msg ? msg + '　' : '') + 'しくじりなし ＋50';
+            if (lives < 3) {
+              lives++;
+              sub += '・結び目がひとつ戻った';
+            }
+          }
+          banner = { text: 'ぜんぶ とった', sub, t: 0 };
+          state = 'cleared';
+          stateTime = 0;
+          chime(4);
+          return;
+        }
+        state = 'aim';
+        stateTime = 0;
+      }
+
+      function gameOver() {
+        state = 'over';
+        stateTime = 0;
+        if (score > best.score) {
+          best = { score, stage };
+          newBest = true;
+          save(SLUG + ':best', best);
+          publishRecord();
+        }
+      }
+
+      function addFloat(x, y, text, color) {
+        floats.push({ x: Math.max(110, Math.min(W - 110, x)), y, text, color, t: 0 });
+      }
+
+      // ---- Input ----
+      function toLogical(e) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = canvas.width / rect.width;
+        return {
+          x: ((e.clientX - rect.left) * dpr - offsetX) / scale,
+          y: ((e.clientY - rect.top) * dpr - offsetY) / scale,
+        };
+      }
+      function pickPiece(x, y) {
+        let bestP = null;
+        let bestD = 40;
+        for (const p of pieces) {
+          if (p.gone || p.falling) continue;
+          const d = Math.hypot(p.x - x, p.y - y) - p.r;
+          if (d < bestD) {
+            bestD = d;
+            bestP = p;
+          }
+        }
+        return bestP;
+      }
+      const MUTE_BTN = { x: W - 80, y: 26, w: 36, h: 36 };
+      function onMuteHit(x, y) {
+        return x > MUTE_BTN.x && x < MUTE_BTN.x + MUTE_BTN.w && y > MUTE_BTN.y && y < MUTE_BTN.y + MUTE_BTN.h;
+      }
+      function toggleMute() {
+        muted = !muted;
+        save(SLUG + ':muted', muted);
+        if (!muted) ensureAudio();
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        ensureAudio();
+        const pt = toLogical(e);
+        if (onMuteHit(pt.x, pt.y)) return toggleMute();
+        if (state === 'title') return startGame();
+        if (state === 'over') {
+          if (stateTime > 0.8) startGame();
+          return;
+        }
+        if (state === 'cleared') {
+          if (stateTime > 0.6) nextStage();
+          return;
+        }
+        if (state !== 'aim') return;
+        const p = pickPiece(pt.x, pt.y);
+        if (!p) return;
+        selected = p;
+        aiming = true;
+        keyAim = false;
+        aimX = pt.x;
+        aimY = pt.y;
+        try {
+          canvas.setPointerCapture(e.pointerId);
+        } catch (err) {
+          /* ignore */
+        }
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!aiming) return;
+        const pt = toLogical(e);
+        aimX = pt.x;
+        aimY = pt.y;
+      });
+      function release() {
+        if (!aiming || !selected) return;
+        aiming = false;
+        const dx = selected.x - aimX;
+        const dy = selected.y - aimY;
+        const d = Math.hypot(dx, dy);
+        if (d < 14) {
+          selected = null;
+          return;
+        }
+        flick(selected, dx / d, dy / d, Math.min(d, MAX_PULL) / MAX_PULL);
+      }
+      canvas.addEventListener('pointerup', release);
+      canvas.addEventListener('pointercancel', () => {
+        aiming = false;
+        selected = null;
+      });
+
+      function cyclePiece(dir) {
+        const live = pieces.filter((p) => !p.gone && !p.falling).sort((a, b) => a.x - b.x || a.y - b.y);
+        if (!live.length) return;
+        const i = selected ? live.indexOf(selected) : -1;
+        selected = live[(i + dir + live.length) % live.length];
+        keyAim = true;
+      }
+
+      const held = new Set();
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab', 'Enter'].includes(e.code)) e.preventDefault();
+        ensureAudio();
+        if (e.code === 'KeyM') return toggleMute();
+        if (e.repeat && !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS'].includes(e.code)) return;
+        const go = e.code === 'Space' || e.code === 'Enter';
+        if (state === 'title' && go) return startGame();
+        if (state === 'over' && go && stateTime > 0.8) return startGame();
+        if (state === 'cleared' && go && stateTime > 0.6) return nextStage();
+        if (state !== 'aim') return;
+        if (e.code === 'Tab' || e.code === 'KeyX') return cyclePiece(e.shiftKey ? -1 : 1);
+        if (e.code === 'KeyZ') return cyclePiece(-1);
+        if (!selected) {
+          if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'Enter'].includes(e.code)) cyclePiece(1);
+          return;
+        }
+        if (e.code === 'Escape') {
+          selected = null;
+          keyAim = false;
+          return;
+        }
+        if (go) {
+          flick(selected, Math.cos(keyAngle), Math.sin(keyAngle), keyPower);
+          return;
+        }
+        held.add(e.code);
+      });
+      window.addEventListener('keyup', (e) => held.delete(e.code));
+
+      function updateKeys(dt) {
+        if (state !== 'aim' || !selected) return;
+        const fine = held.has('ShiftLeft') || held.has('ShiftRight') ? 0.25 : 1;
+        if (held.has('ArrowLeft') || held.has('KeyA')) keyAngle -= 1.6 * fine * dt;
+        if (held.has('ArrowRight') || held.has('KeyD')) keyAngle += 1.6 * fine * dt;
+        if (held.has('ArrowUp') || held.has('KeyW')) keyPower = Math.min(1, keyPower + 0.6 * fine * dt);
+        if (held.has('ArrowDown') || held.has('KeyS')) keyPower = Math.max(0.05, keyPower - 0.6 * fine * dt);
+      }
+
+      document.addEventListener('visibilitychange', () => held.clear());
+
+      // ---- Update ----
+      function update(dt) {
+        stateTime += dt;
+        if (banner) banner.t += dt;
+        updateKeys(dt);
+        if (state === 'scatter' || state === 'moving') {
+          let t = dt;
+          while (t > 1e-6) {
+            const h = Math.min(STEP, t);
+            physicsStep(h, state === 'scatter');
+            t -= h;
+          }
+          if (stateTime > 0.25 && allStill()) {
+            for (const p of pieces) {
+              p.vx = 0;
+              p.vy = 0;
+            }
+            if (state === 'scatter') {
+              state = 'aim';
+              stateTime = 0;
+            } else if (pieces.every((p) => !p.falling || p.falling > 0.5)) judge();
+          }
+        } else if (state === 'result' && stateTime > 0.7) {
+          afterResult();
+        }
+        for (const p of pieces) if (p.falling) p.falling += dt;
+        for (const f of floats) f.t += dt;
+        floats = floats.filter((f) => f.t < 1.6);
+        for (const f of flying) f.t += dt;
+        flying = flying.filter((f) => f.t < 0.7);
+      }
+
+      // ---- Drawing ----
+      const boardCanvas = document.createElement('canvas');
+      function buildBoard() {
+        const k = 2;
+        boardCanvas.width = W * k;
+        boardCanvas.height = H * k;
+        const g = boardCanvas.getContext('2d');
+        g.scale(k, k);
+        // Garden
+        const gg = g.createLinearGradient(0, EDGE_Y, 0, H);
+        gg.addColorStop(0, '#2f3a26');
+        gg.addColorStop(1, '#1f281b');
+        g.fillStyle = gg;
+        g.fillRect(0, EDGE_Y, W, H - EDGE_Y);
+        let seed = 7;
+        const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+        for (let i = 0; i < 260; i++) {
+          g.fillStyle = `rgba(${90 + rnd() * 50},${110 + rnd() * 50},${70 + rnd() * 30},${0.25 + rnd() * 0.3})`;
+          g.beginPath();
+          g.arc(rnd() * W, EDGE_Y + 14 + rnd() * (H - EDGE_Y), 1 + rnd() * 3, 0, Math.PI * 2);
+          g.fill();
+        }
+        // Stepping stone
+        g.fillStyle = '#6b6a62';
+        g.beginPath();
+        g.ellipse(W * 0.32, EDGE_Y + 62, 64, 22, -0.05, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.08)';
+        g.beginPath();
+        g.ellipse(W * 0.32 - 10, EDGE_Y + 56, 46, 12, -0.05, 0, Math.PI * 2);
+        g.fill();
+        // Boards: planks run along the veranda
+        const plankH = 76;
+        for (let y = SHOJI_H, i = 0; y < EDGE_Y; y += plankH, i++) {
+          const h = Math.min(plankH, EDGE_Y - y);
+          const tone = [0, 8, -6, 4, -10, 6, -2, 10][i % 8];
+          g.fillStyle = `rgb(${176 + tone},${134 + tone},${88 + tone * 0.6})`;
+          g.fillRect(0, y, W, h);
+          // Grain
+          for (let l = 0; l < 14; l++) {
+            const gy = y + 4 + rnd() * (h - 8);
+            g.strokeStyle = `rgba(110,70,36,${0.06 + rnd() * 0.12})`;
+            g.lineWidth = 0.6 + rnd() * 1.2;
+            g.beginPath();
+            g.moveTo(0, gy);
+            for (let x = 0; x <= W; x += 30) g.lineTo(x, gy + Math.sin(x * 0.01 + l + i) * (1 + rnd() * 2));
+            g.stroke();
+          }
+          // A knot now and then
+          if (rnd() < 0.6) {
+            const kx = 60 + rnd() * (W - 120);
+            const ky = y + h / 2 + (rnd() - 0.5) * 20;
+            for (let r = 3; r < 16; r += 3) {
+              g.strokeStyle = `rgba(100,60,30,${0.22 - r * 0.01})`;
+              g.beginPath();
+              g.ellipse(kx, ky, r * 1.8, r * 0.6, 0, 0, Math.PI * 2);
+              g.stroke();
+            }
+          }
+          g.fillStyle = 'rgba(60,34,14,0.55)';
+          g.fillRect(0, y + h - 1.5, W, 1.5);
+        }
+        // Worn, sunlit edge of the veranda
+        g.fillStyle = '#8a6440';
+        g.fillRect(0, EDGE_Y - 5, W, 5);
+        g.fillStyle = 'rgba(255,240,210,0.35)';
+        g.fillRect(0, EDGE_Y - 5, W, 1.5);
+        g.fillStyle = 'rgba(0,0,0,0.35)';
+        g.fillRect(0, EDGE_Y, W, 8);
+        // Pillars
+        for (const px of [0, RIGHT]) {
+          const pg = g.createLinearGradient(px, 0, px + 26, 0);
+          pg.addColorStop(0, '#5a3c22');
+          pg.addColorStop(0.5, '#7a5432');
+          pg.addColorStop(1, '#4b3019');
+          g.fillStyle = pg;
+          g.fillRect(px, 0, 26, EDGE_Y + 30);
+        }
+        // Shoji
+        g.fillStyle = '#efe7d6';
+        g.fillRect(26, 0, W - 52, SHOJI_H);
+        g.strokeStyle = '#8a6a48';
+        g.lineWidth = 3;
+        for (let x = 26; x <= W - 26; x += 68) {
+          g.beginPath();
+          g.moveTo(x, 0);
+          g.lineTo(x, SHOJI_H);
+          g.stroke();
+        }
+        g.lineWidth = 2;
+        for (const y of [30, 62]) {
+          g.beginPath();
+          g.moveTo(26, y);
+          g.lineTo(W - 26, y);
+          g.stroke();
+        }
+        g.fillStyle = '#6e4e30';
+        g.fillRect(26, SHOJI_H - 8, W - 52, 8);
+        // Late winter sun through the shoji, falling across the boards
+        const sun = g.createLinearGradient(0, SHOJI_H, 0, SHOJI_H + 260);
+        sun.addColorStop(0, 'rgba(255,236,200,0.18)');
+        sun.addColorStop(1, 'rgba(255,236,200,0)');
+        g.fillStyle = sun;
+        g.fillRect(26, SHOJI_H, W - 52, 260);
+      }
+      buildBoard();
+
+      function drawPiece(p, x, y, alpha, s) {
+        const [r, g, b] = p.color;
+        const rad = p.r * (s || 1);
+        ctx.save();
+        ctx.globalAlpha = alpha == null ? 1 : alpha;
+        // Shadow and the light that passes through the glass
+        ctx.fillStyle = 'rgba(60,30,8,0.28)';
+        ctx.beginPath();
+        ctx.ellipse(x + 3, y + 4, rad, rad * 0.95, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = `rgba(${Math.min(255, r + 60)},${Math.min(255, g + 60)},${Math.min(255, b + 50)},0.35)`;
+        ctx.beginPath();
+        ctx.ellipse(x + 6, y + 7, rad * 0.45, rad * 0.35, 0.6, 0, Math.PI * 2);
+        ctx.fill();
+        // Body
+        const grad = ctx.createRadialGradient(x - rad * 0.3, y - rad * 0.3, rad * 0.1, x, y, rad);
+        grad.addColorStop(0, `rgba(${Math.min(255, r + 70)},${Math.min(255, g + 70)},${Math.min(255, b + 70)},0.85)`);
+        grad.addColorStop(0.75, `rgba(${r},${g},${b},0.82)`);
+        grad.addColorStop(1, `rgba(${r * 0.6},${g * 0.6},${b * 0.6},0.95)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(x, y, rad, 0, Math.PI * 2);
+        ctx.fill();
+        // Pressed dimple
+        ctx.strokeStyle = `rgba(${r * 0.5},${g * 0.5},${b * 0.5},0.35)`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(x, y, rad * 0.62, 0, Math.PI * 2);
+        ctx.stroke();
+        if (p.swirl != null) {
+          ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          for (let i = 0; i <= 20; i++) {
+            const a = p.swirl + i * 0.28;
+            const rr = rad * (0.15 + i * 0.03);
+            const px = x + Math.cos(a) * rr;
+            const py = y + Math.sin(a) * rr;
+            i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+          }
+          ctx.stroke();
+        }
+        // Highlight
+        ctx.fillStyle = 'rgba(255,255,255,0.6)';
+        ctx.beginPath();
+        ctx.ellipse(x - rad * 0.38, y - rad * 0.42, rad * 0.32, rad * 0.16, -0.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawObstacles() {
+        for (const c of cushions) {
+          ctx.fillStyle = 'rgba(30,20,10,0.25)';
+          ctx.fillRect(c.x + 4, c.y + 6, c.w, c.h);
+          ctx.fillStyle = '#3c4f74';
+          ctx.fillRect(c.x, c.y, c.w, c.h);
+          ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+          ctx.lineWidth = 1;
+          for (let i = 1; i < 6; i++) {
+            ctx.beginPath();
+            ctx.moveTo(c.x + (c.w * i) / 6, c.y);
+            ctx.lineTo(c.x + (c.w * i) / 6, c.y + c.h);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#c9a24a';
+          for (const [tx, ty] of [
+            [c.x, c.y],
+            [c.x + c.w, c.y],
+            [c.x, c.y + c.h],
+            [c.x + c.w, c.y + c.h],
+          ]) {
+            ctx.beginPath();
+            ctx.arc(tx, ty, 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = '#c9a24a';
+          ctx.fillRect(c.x + c.w / 2 - 3, c.y + c.h / 2 - 3, 6, 6);
+        }
+        for (const o of obstacles) {
+          ctx.fillStyle = 'rgba(40,20,5,0.3)';
+          ctx.beginPath();
+          ctx.ellipse(o.x + 5, o.y + 7, o.r + 2, o.r, 0, 0, Math.PI * 2);
+          ctx.fill();
+          const g = ctx.createRadialGradient(o.x - 10, o.y - 10, 4, o.x, o.y, o.r);
+          g.addColorStop(0, '#d7d2c4');
+          g.addColorStop(1, '#8f8a7d');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#5b6b55';
+          ctx.beginPath();
+          ctx.arc(o.x, o.y, o.r - 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(200,215,170,0.5)';
+          ctx.beginPath();
+          ctx.arc(o.x + 2, o.y + 2, o.r - 11, 0, Math.PI * 2);
+          ctx.fill();
+          // Steam
+          const t = performance.now() / 1000;
+          ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 2; i++) {
+            ctx.beginPath();
+            for (let k = 0; k < 10; k++) {
+              const yy = o.y - 8 - k * 4;
+              const xx = o.x - 6 + i * 12 + Math.sin(t * 2 + k * 0.6 + i) * 3;
+              k ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy);
+            }
+            ctx.stroke();
+          }
+        }
+      }
+
+      function drawAim() {
+        if (state !== 'aim' || !selected) return;
+        let dx;
+        let dy;
+        let power;
+        if (aiming) {
+          dx = selected.x - aimX;
+          dy = selected.y - aimY;
+          const d = Math.hypot(dx, dy);
+          if (d < 14) {
+            ring(selected);
+            return;
+          }
+          power = Math.min(d, MAX_PULL) / MAX_PULL;
+          dx /= d;
+          dy /= d;
+          // The finger pulling back
+          ctx.strokeStyle = 'rgba(60,35,15,0.35)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([2, 5]);
+          ctx.beginPath();
+          ctx.moveTo(selected.x, selected.y);
+          ctx.lineTo(selected.x - dx * Math.min(d, MAX_PULL), selected.y - dy * Math.min(d, MAX_PULL));
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else {
+          dx = Math.cos(keyAngle);
+          dy = Math.sin(keyAngle);
+          power = keyPower;
+        }
+        ring(selected);
+        // A short guide that only shows the direction and strength
+        const len = 30 + power * 120;
+        const sx = selected.x + dx * (selected.r + 6);
+        const sy = selected.y + dy * (selected.r + 6);
+        const steps = Math.floor(len / 12);
+        for (let i = 0; i < steps; i++) {
+          const a = 0.75 * (1 - i / steps);
+          ctx.fillStyle = `rgba(255,248,230,${a})`;
+          ctx.beginPath();
+          ctx.arc(sx + dx * i * 12, sy + dy * i * 12, 2.6 - i * 0.12, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      function ring(p) {
+        ctx.strokeStyle = 'rgba(255,248,230,0.85)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r + 5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      function drawHud() {
+        ctx.fillStyle = '#3b2a1a';
+        ctx.textBaseline = 'middle';
+        ctx.font = `600 22px ${FONT}`;
+        ctx.textAlign = 'left';
+        if (stage) ctx.fillText(`${kanjiNum(stage)}場め`, 44, 46);
+        ctx.textAlign = 'center';
+        ctx.font = `600 30px ${FONT}`;
+        if (state !== 'title') ctx.fillText(String(score), W / 2, 46);
+        // Lives: knots on a red string
+        if (state !== 'title') {
+          const lx = W / 2 + 70;
+          ctx.strokeStyle = '#a3392e';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(lx, 46);
+          ctx.lineTo(lx + 108, 46);
+          ctx.stroke();
+          for (let i = 0; i < 3; i++) {
+            const kx = lx + 20 + i * 34;
+            ctx.fillStyle = i < lives ? '#a3392e' : 'rgba(163,57,46,0.18)';
+            ctx.beginPath();
+            ctx.arc(kx, 46, 7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        // Mute
+        ctx.save();
+        ctx.translate(MUTE_BTN.x + 18, MUTE_BTN.y + 18);
+        ctx.fillStyle = '#5a4128';
+        ctx.beginPath();
+        ctx.moveTo(-10, -4);
+        ctx.lineTo(-4, -4);
+        ctx.lineTo(3, -10);
+        ctx.lineTo(3, 10);
+        ctx.lineTo(-4, 4);
+        ctx.lineTo(-10, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#5a4128';
+        ctx.lineWidth = 2;
+        if (muted) {
+          ctx.beginPath();
+          ctx.moveTo(7, -5);
+          ctx.lineTo(15, 5);
+          ctx.moveTo(15, -5);
+          ctx.lineTo(7, 5);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(4, 0, 8, -0.8, 0.8);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function paperPanel(y, h) {
+        ctx.fillStyle = 'rgba(30,18,8,0.35)';
+        ctx.fillRect(60, y + 6, W - 112, h);
+        ctx.fillStyle = '#f3ecdc';
+        ctx.fillRect(56, y, W - 112, h);
+        ctx.strokeStyle = 'rgba(120,90,60,0.35)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(64, y + 8, W - 128, h - 16);
+      }
+
+      function draw() {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.fillStyle = '#2a2019';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
+        ctx.drawImage(boardCanvas, 0, 0, W, H);
+        drawObstacles();
+
+        // Pieces falling into the garden go behind the edge
+        for (const p of pieces) {
+          if (p.gone || !p.falling) continue;
+          const t = Math.min(p.falling / 0.5, 1);
+          drawPiece(p, p.x, p.y + t * 40, 1 - t * 0.7, 1 - t * 0.25);
+        }
+        for (const p of pieces) if (!p.gone && !p.falling) drawPiece(p, p.x, p.y);
+        for (const f of flying) {
+          const t = f.t / 0.7;
+          const e = 1 - (1 - t) * (1 - t);
+          const tx = W / 2;
+          const ty = 46;
+          drawPiece(f.p, f.x + (tx - f.x) * e, f.y + (ty - f.y) * e - Math.sin(t * Math.PI) * 60, 1 - t * 0.6, 1 - t * 0.5);
+        }
+        drawAim();
+        drawHud();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (const f of floats) {
+          const a = f.t < 1.1 ? 1 : 1 - (f.t - 1.1) / 0.5;
+          ctx.globalAlpha = Math.max(0, a);
+          ctx.font = `600 20px ${FONT}`;
+          ctx.fillStyle = 'rgba(255,248,230,0.85)';
+          const w = ctx.measureText(f.text).width + 20;
+          const y = f.y - f.t * 18;
+          ctx.fillRect(f.x - w / 2, y - 15, w, 30);
+          ctx.fillStyle = f.color;
+          ctx.fillText(f.text, f.x, y + 1);
+          ctx.globalAlpha = 1;
+        }
+
+        if (banner && (state === 'scatter' || (state === 'aim' && banner.t < 2.4))) {
+          const a = Math.min(1, banner.t * 3) * (banner.t > 1.9 ? Math.max(0, 1 - (banner.t - 1.9) / 0.5) : 1);
+          ctx.globalAlpha = a;
+          ctx.fillStyle = 'rgba(40,24,10,0.55)';
+          ctx.fillRect(0, 360, W, banner.sub ? 92 : 64);
+          ctx.fillStyle = '#f7efdd';
+          ctx.font = `600 34px ${FONT}`;
+          ctx.fillText(banner.text, W / 2, 392);
+          if (banner.sub) {
+            ctx.font = `18px ${FONT}`;
+            ctx.fillText(banner.sub, W / 2, 432);
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        if (state === 'aim' && stage === 1 && !selected && taken === 0 && stageMisses === 0) {
+          ctx.font = `18px ${FONT}`;
+          ctx.fillStyle = 'rgba(255,248,230,0.9)';
+          ctx.fillText('一枚をつまんで、うしろへ引いて、はなす', W / 2, EDGE_Y + 40);
+        }
+
+        if (state === 'cleared') {
+          paperPanel(300, 190);
+          ctx.fillStyle = '#3b2a1a';
+          ctx.font = `600 34px ${FONT}`;
+          ctx.fillText(banner.text, W / 2, 350);
+          ctx.font = `17px ${FONT}`;
+          wrapText(banner.sub || '　', W / 2, 395, W - 160, 26);
+          ctx.font = `18px ${FONT}`;
+          ctx.fillStyle = '#7a5a3a';
+          ctx.fillText('タップで、もう一度まく', W / 2, 455);
+        }
+
+        if (state === 'title') drawTitle();
+        if (state === 'over') drawOver();
+      }
+
+      function wrapText(text, x, y, maxW, lh) {
+        let line = '';
+        let yy = y;
+        for (const ch of text) {
+          if (ctx.measureText(line + ch).width > maxW) {
+            ctx.fillText(line, x, yy);
+            line = ch;
+            yy += lh;
+          } else line += ch;
+        }
+        ctx.fillText(line, x, yy);
+      }
+
+      // A few pieces resting on the boards behind the title
+      const titlePieces = [
+        [130, 600, 0, false],
+        [196, 646, 2, false],
+        [430, 590, 3, true],
+        [480, 660, 1, false],
+        [340, 672, 4, false],
+        [262, 586, 5, false],
+      ].map(([x, y, c, big], i) => ({ ...makePiece(x, y, big), color: COLORS[c], swirl: i % 2 ? 1 + i : null }));
+
+      function drawTitle() {
+        for (const p of titlePieces) drawPiece(p, p.x, p.y);
+        paperPanel(140, 330);
+        ctx.fillStyle = '#3b2a1a';
+        ctx.font = `600 46px ${FONT}`;
+        ctx.fillText('縁側おはじき', W / 2, 206);
+        ctx.font = `18px ${FONT}`;
+        const lines = [
+          '一枚を指でつまんで、うしろへ引いて、はなす。',
+          'ほかの一枚だけに当てたら、それをもらえる。',
+          '二枚にふれる・からぶり・縁から落ちるは',
+          'しくじり。結び目が三つほどけたらおしまい。',
+        ];
+        lines.forEach((l, i) => ctx.fillText(l, W / 2, 262 + i * 30));
+        ctx.font = `14px ${FONT}`;
+        ctx.fillStyle = '#7a5a3a';
+        ctx.fillText('キーボード：Tab で選ぶ・←→ 向き・↑↓ 強さ・Space ではじく・M 音', W / 2, 395);
+        if (best.score) {
+          ctx.font = `16px ${FONT}`;
+          ctx.fillText(`いままでのさいこう ${best.score}点（${kanjiNum(best.stage)}場め）`, W / 2, 425);
+        }
+        ctx.fillStyle = '#3b2a1a';
+        ctx.font = `600 20px ${FONT}`;
+        const blink = 0.55 + 0.45 * Math.sin(performance.now() / 380);
+        ctx.globalAlpha = blink;
+        ctx.fillText('タップ／Space ではじめる', W / 2, 525);
+        ctx.globalAlpha = 1;
+      }
+
+      function drawOver() {
+        paperPanel(250, 290);
+        ctx.fillStyle = '#3b2a1a';
+        ctx.font = `600 36px ${FONT}`;
+        ctx.fillText('日が暮れた', W / 2, 305);
+        ctx.font = `600 44px ${FONT}`;
+        ctx.fillText(`${score}点`, W / 2, 370);
+        ctx.font = `18px ${FONT}`;
+        ctx.fillText(`${kanjiNum(stage)}場めまで・もらった玉 ${taken}枚`, W / 2, 418);
+        ctx.fillStyle = newBest ? '#a3392e' : '#7a5a3a';
+        ctx.fillText(newBest ? 'いままでで いちばん' : `さいこう ${best.score}点`, W / 2, 452);
+        if (stateTime > 0.8) {
+          ctx.fillStyle = '#3b2a1a';
+          ctx.font = `600 19px ${FONT}`;
+          ctx.fillText('タップ／Space でもう一度', W / 2, 500);
+        }
+      }
+
+      let last = performance.now();
+      function loop(now) {
+        const dt = Math.min((now - last) / 1000, 1 / 20);
+        last = now;
+        update(dt);
+        draw();
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+
+      // For automated checks
+      window.__ohajiki = {
+        get state() {
+          return state;
+        },
+        get pieces() {
+          return pieces.filter((p) => !p.gone && !p.falling).map((p) => ({ id: p.id, x: p.x, y: p.y, r: p.r }));
+        },
+        get score() {
+          return score;
+        },
+        get lives() {
+          return lives;
+        },
+        get stage() {
+          return stage;
+        },
+      };
+    </script>
+  </body>
+</html>
