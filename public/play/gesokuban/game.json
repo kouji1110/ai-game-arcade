@@ -1,0 +1,12 @@
+{
+  "title": "下足番",
+  "description": "冬の夕方、古い銭湯の下足番になって、お客の靴をどの下駄箱にしまったか覚える記憶ゲーム。入ってきたお客の靴と箱の木札を目に焼きつけ、湯から上がってきたお客の靴を取り違えずに返そう。夜が更けるほど客は増え、似た身なりの客も混じる。湯札3枚で店じまい。零時までしのげば「しまい湯」。",
+  "tags": ["memory", "casual", "touch"],
+  "publishedAt": "2026-12-15",
+  "aiTools": ["Claude Opus 5.5", "Claude Sonnet 5.5"],
+  "controls": "お客の靴が入った箱を覚えておき、上がってきたお客の箱をタップ。キーボード：数字キー 1〜9・0（10番）で箱を開く。11番以降は矢印キーでカーソルを動かして Enter / Space。M で音のオン・オフ。結果画面は Enter / Space でもう一度、Esc でタイトル。",
+  "thumbnail": "thumbnail.svg",
+  "ogImage": "og.png",
+  "aspectRatio": "3:4",
+  "draft": false
+}

@@ -44,17 +44,18 @@ draft: false
   <g fill="none" stroke="#c9bfa8" stroke-width="1.5" font-family="inherit" font-size="13">
     <rect x="150" y="14" width="260" height="40" />
     <text x="258" y="39" fill="#eceefe" stroke="none">釜場</text>
-    <rect x="40" y="54" width="240" height="96" />
-    <rect x="280" y="54" width="240" height="96" />
+    <path d="M40 150 V54 H520 V150 M280 54 V250 M40 150 V250 H520 V150" />
     <text x="110" y="108" fill="#eceefe" stroke="none">男湯 浴室</text>
     <text x="350" y="108" fill="#eceefe" stroke="none">女湯 浴室</text>
     <text x="96" y="128" fill="#9fbf8a" stroke="none" font-size="11">よもぎの薬湯</text>
     <text x="344" y="128" fill="#e0b85a" stroke="none" font-size="11">ゆず湯</text>
-    <line x1="40" y1="150" x2="280" y2="150" stroke-dasharray="6 4" />
-    <line x1="280" y1="150" x2="520" y2="150" stroke-dasharray="6 4" />
-    <text x="44" y="166" fill="#a3a7c9" stroke="none" font-size="11">ガラス戸</text>
-    <rect x="40" y="150" width="240" height="100" />
-    <rect x="280" y="150" width="240" height="100" />
+    <path d="M40 150 H90 M230 150 H330 M470 150 H520" />
+    <g stroke="#9cc3d6" stroke-width="1.2">
+      <path d="M90 147 H230 M90 153 H230 M330 147 H470 M330 153 H470" />
+      <path d="M160 147 V153 M400 147 V153" />
+    </g>
+    <text x="136" y="170" fill="#9cc3d6" stroke="none" font-size="11">ガラス戸</text>
+    <text x="376" y="170" fill="#9cc3d6" stroke="none" font-size="11">ガラス戸</text>
     <text x="100" y="206" fill="#eceefe" stroke="none">男湯 脱衣所</text>
     <text x="340" y="206" fill="#eceefe" stroke="none">女湯 脱衣所</text>
     <text x="52" y="236" fill="#a3a7c9" stroke="none" font-size="11">常連の桶の棚</text>
