@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>くもりガラス</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { display: grid; place-items: center; -webkit-user-select: none; user-select: none; }
+  canvas { display: block; width: 100%; height: 100%; object-fit: contain; touch-action: none; cursor: crosshair; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="夜の窓ガラスがくもっている。指でなぞると拭える"></canvas>
+<script>
+(() => {
+  'use strict';
+  const W = 1200, H = 900;
+  const params = new URLSearchParams(location.search);
+  const seedRaw = Number(params.get('seed'));
+  const SEED = Number.isInteger(seedRaw) && seedRaw >= 1 && seedRaw <= 9999 ? seedRaw : 1 + Math.floor(Math.random() * 9999);
+
+  function mulberry32(a) {
+    return () => {
+      a |= 0; a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const rand = mulberry32(SEED * 92821 + 11);
+  const range = (a, b) => a + rand() * (b - a);
+  const pick = (arr) => arr[Math.floor(rand() * arr.length)];
+  // Drops, cars and flakes use their own stream so the view stays the same for a seed.
+  const live = mulberry32(SEED + 31337);
+  const lr = (a, b) => a + live() * (b - a);
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+
+  function layer(w = W, h = H) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    return [c, c.getContext('2d')];
+  }
+
+  // ---------- the window ----------
+  const SASH = pick(['wood', 'wood', 'alu']);
+  const FR = { l: 46, r: W - 46, t: 42, b: H - 74 };     // glass area
+  const MID = { l: W / 2 - 16, r: W / 2 + 16 };           // where the two panes meet
+  const onGlass = (x, y) => x > FR.l && x < FR.r && y > FR.t && y < FR.b && (x < MID.l || x > MID.r);
+
+  // ---------- what is outside ----------
+  const WARM = pick([true, true, false]);           // sodium lamps or white LEDs
+  const SNOW = rand() < 0.45;
+  const SKY = WARM ? ['#141522', '#231f2a', '#2c2630'] : ['#0e1422', '#18202f', '#202838'];
+  const lights = [];                                // static bokeh: x, y, r, color, a
+  const shapes = [];                                // dark silhouettes
+  const horizon = range(560, 640);
+  // Apartment blocks across the road.
+  for (let x = range(-80, 0); x < W + 40;) {
+    const w = range(170, 330), top = range(150, horizon - 120), far = rand() < 0.4;
+    shapes.push({ x, y: top, w, h: H - top, c: far ? '#1a1b26' : '#12131b', far });
+    if (!far) {
+      const rows = Math.floor((horizon - top - 30) / range(42, 56));
+      const cols = Math.max(2, Math.floor(w / range(46, 64)));
+      for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) {
+        if (rand() < 0.45) continue;
+        const tint = rand() < 0.75 ? pick(['#ffcf8a', '#ffd9a0', '#ffc070']) : pick(['#dfe8ff', '#c9f0ff', '#ffe7c2']);
+        lights.push({ x: x + (j + 0.5) * w / cols + range(-3, 3), y: top + 30 + i * (horizon - top - 30) / rows, r: range(12, 20), c: tint, a: range(0.45, 0.85) });
+      }
+    }
+    x += w + range(10, 70);
+  }
+  // Street lamps along the road.
+  const ROAD = range(700, 760);
+  const lampC = WARM ? '#ffb45a' : '#eef3ff';
+  for (let x = range(40, 160); x < W; x += range(260, 400)) {
+    lights.push({ x, y: ROAD - range(170, 220), r: range(26, 34), c: lampC, a: 0.95, lamp: true });
+  }
+  // Something bright at street level: a vending machine or the corner shop.
+  const shop = rand() < 0.5;
+  const kiosk = { x: range(180, W - 180), y: ROAD - 40 };
+  if (shop) {
+    for (let i = 0; i < 9; i++) lights.push({ x: kiosk.x - 110 + i * 27 + range(-4, 4), y: kiosk.y - range(0, 30), r: range(18, 26), c: pick(['#f2fbff', '#e6fff4', '#fffbe8']), a: 0.75 });
+  } else {
+    for (let i = 0; i < 3; i++) lights.push({ x: kiosk.x + i * 22, y: kiosk.y - 10 + range(-6, 6), r: range(16, 22), c: '#e2f1ff', a: 0.85 });
+    lights.push({ x: kiosk.x + 70, y: kiosk.y - 6, r: 14, c: pick(['#ff6a6a', '#6ab4ff']), a: 0.5 });
+  }
+  // A traffic signal, horizontal, three lamps.
+  const SIG = { x: range(260, W - 260), y: ROAD - range(150, 190), phase: range(0, 30) };
+  // A train on the embankment behind, now and then.
+  const TRAIN = rand() < 0.65 ? { y: horizon - range(10, 40), next: lr(6, 20), t: -1, dir: rand() < 0.5 ? 1 : -1, cars: 3 + Math.floor(range(0, 4)) } : null;
+
+  function bokeh(g, x, y, r, color, a, soft) {
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    if (soft) {
+      gr.addColorStop(0, hexA(color, a)); gr.addColorStop(0.35, hexA(color, a * 0.45)); gr.addColorStop(1, hexA(color, 0));
+    } else {
+      gr.addColorStop(0, hexA(color, a * 0.8)); gr.addColorStop(0.78, hexA(color, a * 0.62)); gr.addColorStop(0.9, hexA(color, a * 0.85)); gr.addColorStop(1, hexA(color, 0));
+    }
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+  function hexA(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${clamp(a, 0, 1).toFixed(3)})`;
+  }
+
+  // The view through clear glass: out of focus, round bokeh.
+  const [clearStatic, cs] = layer();
+  {
+    const g = cs.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, SKY[0]); g.addColorStop(0.55, SKY[1]); g.addColorStop(1, SKY[2]);
+    cs.fillStyle = g; cs.fillRect(0, 0, W, H);
+    // The town's glow low in the sky.
+    const hg = cs.createRadialGradient(W / 2, horizon + 80, 0, W / 2, horizon + 80, W * 0.75);
+    hg.addColorStop(0, WARM ? 'rgba(120,80,60,0.45)' : 'rgba(70,90,120,0.45)'); hg.addColorStop(1, 'rgba(0,0,0,0)');
+    cs.fillStyle = hg; cs.fillRect(0, 0, W, H);
+    for (const s of shapes) {
+      const sg = cs.createLinearGradient(s.x, 0, s.x + s.w, 0);
+      sg.addColorStop(0, s.c + '00'); sg.addColorStop(0.04, s.c); sg.addColorStop(0.96, s.c); sg.addColorStop(1, s.c + '00');
+      cs.fillStyle = sg; cs.fillRect(s.x, s.y, s.w, s.h);
+    }
+    // The road, and lamp light pooled on it.
+    const rg = cs.createLinearGradient(0, ROAD - 10, 0, H);
+    rg.addColorStop(0, 'rgba(10,10,16,0)'); rg.addColorStop(0.1, '#0d0e15'); rg.addColorStop(1, '#09090e');
+    cs.fillStyle = rg; cs.fillRect(0, ROAD - 10, W, H);
+    cs.globalCompositeOperation = 'lighter';
+    for (const l of lights) if (l.lamp) {
+      const pg = cs.createRadialGradient(l.x, ROAD + 40, 0, l.x, ROAD + 40, 180);
+      pg.addColorStop(0, hexA(l.c, SNOW ? 0.22 : 0.14)); pg.addColorStop(1, hexA(l.c, 0));
+      cs.fillStyle = pg; cs.fillRect(l.x - 200, ROAD - 60, 400, 260);
+    }
+    if (shop) {
+      const pg = cs.createRadialGradient(kiosk.x, kiosk.y + 30, 0, kiosk.x, kiosk.y + 30, 220);
+      pg.addColorStop(0, 'rgba(230,250,255,0.16)'); pg.addColorStop(1, 'rgba(230,250,255,0)');
+      cs.fillStyle = pg; cs.fillRect(kiosk.x - 240, kiosk.y - 200, 480, 420);
+    }
+    for (const l of lights) bokeh(cs, l.x, l.y, l.r, l.c, l.a, false);
+    // Faint far lights, too small to make out.
+    for (let i = 0; i < 70; i++) bokeh(cs, range(0, W), range(horizon - 160, horizon + 30), range(4, 9), pick(['#ffd9a0', '#dfe8ff', '#ffc070']), range(0.15, 0.4), false);
+    cs.globalCompositeOperation = 'source-over';
+    // The room, faintly reflected in the clean glass.
+    const rf = cs.createLinearGradient(0, 0, W, H);
+    rf.addColorStop(0, 'rgba(255,225,190,0.03)'); rf.addColorStop(1, 'rgba(255,225,190,0.09)');
+    cs.fillStyle = rf; cs.fillRect(0, 0, W, H);
+  }
+
+  // The fogged glass: the same lights spread into wide glows behind a milky veil.
+  const [fogStatic, fs] = layer();
+  {
+    const veil = WARM ? [176, 166, 160] : [160, 170, 184];
+    fs.fillStyle = `rgba(${veil[0] - 70},${veil[1] - 70},${veil[2] - 70},0.94)`;
+    fs.fillRect(0, 0, W, H);
+    fs.globalCompositeOperation = 'lighter';
+    for (const l of lights) bokeh(fs, l.x, l.y, l.r * (l.lamp ? 7 : 4.5), l.c, l.a * (l.lamp ? 0.42 : 0.16), true);
+    if (shop) bokeh(fs, kiosk.x, kiosk.y, 300, '#e6f6ff', 0.22, true);
+    else bokeh(fs, kiosk.x + 20, kiosk.y, 160, '#e2f1ff', 0.2, true);
+    fs.globalCompositeOperation = 'source-over';
+    // Light from the room falls on the inside of the glass, brighter low down.
+    const ig = fs.createLinearGradient(0, 0, 0, H);
+    ig.addColorStop(0, `rgba(${veil.join(',')},0.05)`); ig.addColorStop(1, `rgba(${veil.join(',')},0.2)`);
+    fs.fillStyle = ig; fs.fillRect(0, 0, W, H);
+    // Fine beads of condensation give the fog its grain.
+    for (let i = 0; i < 26000; i++) {
+      const x = rand() * W, y = rand() * H, r = 0.4 + rand() * rand() * 1.6;
+      fs.fillStyle = rand() < 0.5 ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.08)';
+      fs.beginPath(); fs.arc(x, y, r, 0, Math.PI * 2); fs.fill();
+    }
+  }
+
+  // ---------- the fog ----------
+  // m: how fogged each cell is now. base: where the fog settles back to.
+  // Old finger marks keep the fog thinner where they were drawn, so they show as ghosts.
+  const S = 3, MW = W / S, MH = H / S;
+  const m = new Float32Array(MW * MH);
+  const base = new Float32Array(MW * MH);
+  const settle = new Float32Array(MW * MH);
+  const fresh = new Float32Array(MW * MH); // the fog with no marks at all
+  {
+    const p = [range(0, 9), range(0, 9), range(0, 9), range(0, 9)];
+    for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) {
+      const x = i * S, y = j * S;
+      const n = 0.5 * Math.sin(x * 0.006 + p[0]) * Math.sin(y * 0.008 + p[1]) + 0.5 * Math.sin(x * 0.013 + y * 0.009 + p[2]);
+      // Thicker low down and near the frame, where the glass is coldest.
+      const low = clamp((y - FR.t) / (FR.b - FR.t), 0, 1);
+      const edge = Math.min(x - FR.l, FR.r - x, y - FR.t, FR.b - y, Math.abs(x - W / 2) - 16);
+      const v = clamp(0.8 + 0.1 * n + 0.14 * low * low + (edge < 60 ? 0.08 * (1 - edge / 60) : 0) - (y < FR.t + 140 ? 0.12 * (1 - (y - FR.t) / 140) : 0), 0.55, 1);
+      base[j * MW + i] = v; settle[j * MW + i] = v; m[j * MW + i] = v;
+    }
+  }
+  function brush(arr, cx, cy, r, fn) {
+    const i0 = Math.max(0, Math.floor((cx - r) / S)), i1 = Math.min(MW - 1, Math.ceil((cx + r) / S));
+    const j0 = Math.max(0, Math.floor((cy - r) / S)), j1 = Math.min(MH - 1, Math.ceil((cy + r) / S));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const d = Math.hypot(i * S - cx, j * S - cy) / r;
+      if (d < 1) { const k = j * MW + i; arr[k] = fn(arr[k], d); }
+    }
+  }
+  const sstep = (t) => t * t * (3 - 2 * t);
+
+  // Doodles somebody drew on this window on other nights.
+  const doodles = [];
+  function addStroke(pts) { doodles.push(pts); }
+  function wob(pts, amt) { return pts.map(([x, y]) => [x + range(-amt, amt), y + range(-amt, amt)]); }
+  function arcPts(cx, cy, rx, ry, a0, a1, n) {
+    const out = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; out.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]); } return out;
+  }
+  const DOODLES = {
+    umbrella(x, y, s) { // 相合傘: the roof, the handle, a short line either side
+      addStroke(wob([[x - 60 * s, y], [x, y - 52 * s], [x + 60 * s, y]], 2));
+      addStroke(wob([[x, y - 60 * s], [x, y - 52 * s]], 1));
+      addStroke(wob([[x, y - 52 * s], [x, y + 90 * s]], 2));
+      for (const side of [-1, 1]) for (let k = 0; k < 3; k++) addStroke(wob([[x + side * 18 * s, y + (18 + k * 22) * s], [x + side * 40 * s, y + (18 + k * 22) * s]], 2));
+    },
+    cat(x, y, s) {
+      addStroke(wob(arcPts(x, y, 46 * s, 40 * s, 0, Math.PI * 2, 26), 1.5));
+      addStroke(wob([[x - 40 * s, y - 18 * s], [x - 34 * s, y - 62 * s], [x - 12 * s, y - 38 * s]], 1.5));
+      addStroke(wob([[x + 40 * s, y - 18 * s], [x + 34 * s, y - 62 * s], [x + 12 * s, y - 38 * s]], 1.5));
+      addStroke([[x - 16 * s, y - 6 * s], [x - 15 * s, y - 3 * s]]); addStroke([[x + 16 * s, y - 6 * s], [x + 15 * s, y - 3 * s]]);
+      for (const side of [-1, 1]) for (const dy of [6, 16]) addStroke(wob([[x + side * 24 * s, y + dy * s], [x + side * 64 * s, y + (dy + (dy === 6 ? -8 : 8)) * s]], 1));
+    },
+    snowman(x, y, s) {
+      addStroke(wob(arcPts(x, y + 50 * s, 46 * s, 44 * s, 0, Math.PI * 2, 26), 1.5));
+      addStroke(wob(arcPts(x, y - 22 * s, 30 * s, 29 * s, 0, Math.PI * 2, 20), 1.5));
+      addStroke([[x - 10 * s, y - 28 * s], [x - 9 * s, y - 26 * s]]); addStroke([[x + 10 * s, y - 28 * s], [x + 11 * s, y - 26 * s]]);
+      addStroke(wob(arcPts(x, y - 18 * s, 12 * s, 8 * s, 0.3, Math.PI - 0.3, 6), 1));
+    },
+    spiral(x, y, s) {
+      const pts = []; for (let a = 0; a < Math.PI * 7; a += 0.25) pts.push([x + Math.cos(a) * a * 4.2 * s, y + Math.sin(a) * a * 4.2 * s]);
+      addStroke(wob(pts, 1));
+    },
+    house(x, y, s) {
+      addStroke(wob([[x - 44 * s, y + 50 * s], [x - 44 * s, y - 10 * s], [x, y - 54 * s], [x + 44 * s, y - 10 * s], [x + 44 * s, y + 50 * s], [x - 44 * s, y + 50 * s]], 2));
+      addStroke(wob([[x - 10 * s, y + 50 * s], [x - 10 * s, y + 16 * s], [x + 10 * s, y + 16 * s], [x + 10 * s, y + 50 * s]], 1));
+      addStroke(wob([[x + 22 * s, y - 32 * s], [x + 22 * s, y - 56 * s], [x + 32 * s, y - 56 * s], [x + 32 * s, y - 22 * s]], 1));
+    },
+    tally(x, y, s) { // 正 marks, counting days
+      const n = 1 + Math.floor(range(1, 4));
+      for (let k = 0; k < n; k++) {
+        const ox = x + (k - (n - 1) / 2) * 64 * s, last = k === n - 1 ? 1 + Math.floor(range(0, 5)) : 5;
+        const strokes = [
+          [[ox - 22 * s, y - 30 * s], [ox + 22 * s, y - 30 * s]],
+          [[ox, y - 30 * s], [ox, y + 30 * s]],
+          [[ox, y], [ox + 18 * s, y]],
+          [[ox - 14 * s, y - 2 * s], [ox - 14 * s, y + 30 * s]],
+          [[ox - 26 * s, y + 30 * s], [ox + 26 * s, y + 30 * s]],
+        ];
+        for (let q = 0; q < last; q++) addStroke(wob(strokes[q], 1.5));
+      }
+    },
+    fish(x, y, s) {
+      addStroke(wob([...arcPts(x, y + 30 * s, 52 * s, 36 * s, -Math.PI * 0.85, -Math.PI * 0.15, 12)], 1));
+      addStroke(wob([...arcPts(x, y - 30 * s, 52 * s, 36 * s, Math.PI * 0.15, Math.PI * 0.85, 12)], 1));
+      addStroke(wob([[x + 44 * s, y - 8 * s], [x + 76 * s, y - 24 * s], [x + 72 * s, y + 22 * s], [x + 44 * s, y + 8 * s]], 1.5));
+      addStroke([[x - 30 * s, y - 4 * s], [x - 29 * s, y - 2 * s]]);
+    },
+    star(x, y, s) {
+      const pts = []; for (let k = 0; k <= 5; k++) { const a = -Math.PI / 2 + k * Math.PI * 4 / 5; pts.push([x + Math.cos(a) * 46 * s, y + Math.sin(a) * 46 * s]); }
+      addStroke(wob(pts, 2));
+    },
+    smile(x, y, s) {
+      addStroke(wob(arcPts(x, y, 44 * s, 44 * s, 0, Math.PI * 2, 24), 1.5));
+      addStroke([[x - 15 * s, y - 12 * s], [x - 15 * s, y - 6 * s]]); addStroke([[x + 15 * s, y - 12 * s], [x + 15 * s, y - 6 * s]]);
+      addStroke(wob(arcPts(x, y + 4 * s, 24 * s, 18 * s, 0.4, Math.PI - 0.4, 8), 1));
+    },
+  };
+  {
+    const names = Object.keys(DOODLES);
+    const count = 1 + Math.floor(range(0, 3));
+    const used = [];
+    for (let k = 0; k < count; k++) {
+      let x = 0, y = 0, tries = 0;
+      do { x = range(FR.l + 120, FR.r - 120); y = range(FR.t + 140, FR.b - 140); tries++; }
+      while (tries < 30 && (Math.abs(x - W / 2) < 110 || used.some((u) => Math.hypot(u[0] - x, u[1] - y) < 260)));
+      used.push([x, y]);
+      DOODLES[pick(names)](x, y, range(0.8, 1.25));
+    }
+    const width = range(9, 13), depth = range(0.2, 0.3);
+    const ghost = new Float32Array(m.length);
+    for (const pts of doodles) walk(pts, 3, (x, y) => brush(ghost, x, y, width, (v, d) => Math.max(v, depth * (1 - sstep(d)))));
+    for (let k = 0; k < m.length; k++) { base[k] = settle[k] - ghost[k]; settle[k] = base[k]; m[k] = base[k]; fresh[k] = settle[k] + ghost[k]; }
+  }
+  function walk(pts, step, fn) {
+    for (let i = 0; i < pts.length; i++) {
+      if (i === 0) { fn(pts[0][0], pts[0][1]); continue; }
+      const [ax, ay] = pts[i - 1], [bx, by] = pts[i];
+      const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / step));
+      for (let q = 1; q <= n; q++) fn(ax + (bx - ax) * q / n, ay + (by - ay) * q / n);
+    }
+  }
+
+  // ---------- drops ----------
+  const drops = [];
+  const MAXD = 240;
+  function newDrop(x, y, r) {
+    if (drops.length >= MAXD || !onGlass(x, y)) return null;
+    const d = { x, y, r, slide: lr(5.2, 7.2), vy: 0, moving: false, pause: 0, dist: 0, sill: false };
+    drops.push(d); return d;
+  }
+  const fogAt = (x, y) => m[clamp(Math.round(y / S), 0, MH - 1) * MW + clamp(Math.round(x / S), 0, MW - 1)];
+  for (let i = 0; i < 150; i++) { const x = lr(FR.l, FR.r), y = lr(FR.t, FR.b); newDrop(x, y, lr(0.8, 1) * (live() < 0.12 ? lr(2.4, 4.6) : lr(0.9, 2.2))); }
+  // A few runs have already happened before we looked.
+  for (let i = 0; i < 2 + Math.floor(range(0, 4)); i++) {
+    const x = range(FR.l + 30, FR.r - 30); let y = range(FR.t + 40, FR.b - 300), r = range(2.6, 3.6);
+    const end = Math.min(FR.b - 8, y + range(120, 420));
+    while (y < end) { brush(m, x + Math.sin(y * 0.05) * 2, y, r * 1.2, (v, dd) => Math.min(v, v * (0.25 + 0.75 * sstep(dd)))); y += 2; }
+    newDrop(x, end, r);
+  }
+
+  function absorb(a) {
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const b = drops[i];
+      if (b === a) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, rr = a.r + b.r;
+      if (dx * dx + dy * dy < rr * rr * 0.8) {
+        a.r = Math.cbrt(a.r ** 3 + b.r ** 3);
+        if (b.r > a.r * 0.7) a.x = (a.x + b.x) / 2;
+        drops.splice(i, 1);
+      }
+    }
+  }
+
+  // ---------- pointer: wiping the glass ----------
+  let wiping = false, last = null, wipeLen = 0;
+  const toLogical = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const s = Math.min(rect.width / W, rect.height / H);
+    const ox = rect.left + (rect.width - W * s) / 2, oy = rect.top + (rect.height - H * s) / 2;
+    return [(e.clientX - ox) / s, (e.clientY - oy) / s];
+  };
+  const FINGER = 24;
+  function wipeAt(x, y) {
+    brush(m, x, y, FINGER, (v, d) => Math.min(v, 0.04 + 0.96 * sstep(Math.max(0, (d - 0.45) / 0.55)) * v));
+    // A finger leaves a little grease: the fog never comes back quite as thick there.
+    brush(settle, x, y, FINGER * 0.8, (v, d) => Math.min(v, fresh[clamp(Math.round(y / S), 0, MH - 1) * MW + clamp(Math.round(x / S), 0, MW - 1)] - 0.24 * (1 - sstep(d))));
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const d = drops[i];
+      if (Math.hypot(d.x - x, d.y - y) < FINGER * 0.9) drops.splice(i, 1);
+    }
+    // Water pushed to the edge of the stroke beads up there.
+    if (live() < 0.35) {
+      const a = lr(0, Math.PI * 2);
+      newDrop(x + Math.cos(a) * FINGER * 0.95, y + Math.sin(a) * FINGER * 0.95, lr(0.9, 2.2));
+    }
+  }
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    wiping = true; last = toLogical(e); wipeLen = 0;
+    canvas.setPointerCapture?.(e.pointerId);
+    wipeAt(last[0], last[1]);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!wiping) return;
+    const p = toLogical(e);
+    const dist = Math.hypot(p[0] - last[0], p[1] - last[1]);
+    const n = Math.max(1, Math.ceil(dist / 5));
+    for (let q = 1; q <= n; q++) wipeAt(last[0] + (p[0] - last[0]) * q / n, last[1] + (p[1] - last[1]) * q / n);
+    wipeLen += dist;
+    // Enough wiping gathers a drop heavy enough to run.
+    if (wipeLen > 260) { wipeLen = 0; newDrop(p[0] + lr(-6, 6), p[1] + FINGER * 0.9, lr(4.6, 6.4)); }
+    last = p;
+  });
+  const end = () => {
+    if (wiping && last && live() < 0.6) newDrop(last[0], last[1] + FINGER * 0.9, lr(3.2, 6.6));
+    wiping = false; last = null;
+  };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+  canvas.addEventListener('lostpointercapture', end);
+
+  // ---------- frame (drawn once, glass left transparent) ----------
+  const [frame, fc] = layer(canvas.width, canvas.height);
+  {
+    fc.scale(dpr, dpr);
+    const wood = SASH === 'wood';
+    const main = wood ? pick(['#4a3020', '#40291b', '#523726']) : '#5f646a';
+    const dark = wood ? '#22160e' : '#33363b';
+    const lite = wood ? '#7a573a' : '#9ea3aa';
+    fc.fillStyle = main;
+    fc.beginPath();
+    fc.rect(0, 0, W, H);
+    fc.rect(FR.l, FR.t, MID.l - FR.l, FR.b - FR.t);
+    fc.rect(MID.r, FR.t, FR.r - MID.r, FR.b - FR.t);
+    fc.fill('evenodd');
+    if (wood) {
+      // Grain.
+      fc.save(); fc.globalAlpha = 0.18; fc.strokeStyle = dark; fc.lineWidth = 1;
+      for (let y = 0; y < H; y += 3 + rand() * 4) { if (y > FR.t && y < FR.b) continue; fc.beginPath(); fc.moveTo(0, y); for (let x = 0; x <= W; x += 40) fc.lineTo(x, y + Math.sin(x * 0.01 + y) * 1.5); fc.stroke(); }
+      for (const [x0, x1] of [[0, FR.l], [FR.r, W], [MID.l, MID.r]]) for (let x = x0 + 2; x < x1; x += 3 + rand() * 4) { fc.beginPath(); fc.moveTo(x, FR.t); fc.lineTo(x + Math.sin(x) * 2, FR.b); fc.stroke(); }
+      fc.restore();
+    }
+    // Inner bevels: light on the top edges of the sill, shadow under the head.
+    const bevel = (x, y, w, h, c) => { fc.fillStyle = c; fc.fillRect(x, y, w, h); };
+    for (const [x0, x1] of [[FR.l, MID.l], [MID.r, FR.r]]) {
+      bevel(x0 - 5, FR.t - 5, x1 - x0 + 10, 5, dark);
+      bevel(x0 - 5, FR.t, 5, FR.b - FR.t, dark);
+      bevel(x1, FR.t, 5, FR.b - FR.t, wood ? '#3a2718' : '#5a5e63');
+      bevel(x0 - 5, FR.b, x1 - x0 + 10, 6, lite);
+    }
+    // The meeting rails.
+    bevel(W / 2 - 1, FR.t - 5, 2, FR.b - FR.t + 10, dark);
+    // The sill catches the room light.
+    const sg = fc.createLinearGradient(0, FR.b + 6, 0, H);
+    sg.addColorStop(0, 'rgba(255,240,215,0.16)'); sg.addColorStop(1, 'rgba(0,0,0,0.2)');
+    fc.fillStyle = sg; fc.fillRect(0, FR.b + 6, W, H - FR.b);
+    // A crescent lock where the two panes meet.
+    const ly = FR.t + (FR.b - FR.t) * 0.55;
+    fc.fillStyle = '#c9c4b8'; fc.fillRect(W / 2 - 9, ly - 26, 18, 52);
+    fc.fillStyle = '#8d877b'; fc.fillRect(W / 2 - 9, ly + 20, 18, 6);
+    fc.strokeStyle = '#ddd8cc'; fc.lineWidth = 5; fc.lineCap = 'round';
+    fc.beginPath(); fc.arc(W / 2 + 2, ly, 16, -Math.PI * 0.55, Math.PI * 0.55); fc.stroke();
+    fc.fillStyle = '#ddd8cc'; fc.beginPath(); fc.arc(W / 2 + 18, ly - 6, 5, 0, Math.PI * 2); fc.fill();
+    // Room light falling from lower left.
+    const rg = fc.createRadialGradient(W * 0.15, H * 1.1, 0, W * 0.15, H * 1.1, W);
+    rg.addColorStop(0, 'rgba(255,214,160,0.14)'); rg.addColorStop(1, 'rgba(255,214,160,0)');
+    fc.globalCompositeOperation = 'source-atop'; fc.fillStyle = rg; fc.fillRect(0, 0, W, H);
+    fc.globalCompositeOperation = 'source-over';
+  }
+
+  // ---------- per-frame layers ----------
+  const [clear, cc] = layer();
+  const [fog, gc] = layer();
+  const [mask, mc] = layer(MW, MH);
+  const maskImg = mc.createImageData(MW, MH);
+  const flakes = SNOW ? Array.from({ length: 130 }, () => ({ x: lr(0, W), y: lr(0, H), z: lr(0.3, 1), ph: lr(0, 6) })) : [];
+  const cars = [];
+  let nextCar = lr(1, 5);
+
+  function signalColor(t) {
+    const c = (t + SIG.phase) % 34; // green 18s, yellow 3s, red 13s
+    return c < 18 ? 0 : c < 21 ? 1 : 2;
+  }
+  const SIGC = ['#5fe0c8', '#ffc24a', '#ff4b3e'];
+
+  function drawMoving(g, t, soft) {
+    g.globalCompositeOperation = 'lighter';
+    const sc = signalColor(t);
+    for (let k = 0; k < 3; k++) {
+      const x = SIG.x + (k - 1) * 30;
+      if (k === sc) bokeh(g, x, SIG.y, soft ? 120 : 15, SIGC[k], soft ? 0.32 : 0.95, soft);
+      else if (!soft) bokeh(g, x, SIG.y, 13, '#3a3a44', 0.4, false);
+    }
+    // The signal's colour on the wet road.
+    if (!soft) bokeh(g, SIG.x, ROAD + 60, 90, SIGC[sc], 0.08, true);
+    for (const c of cars) {
+      const front = c.dir > 0 ? c.x + 70 : c.x - 70, back = c.dir > 0 ? c.x - 70 : c.x + 70;
+      for (const dz of [-1, 1]) {
+        bokeh(g, front + dz * 10, c.y + dz * 3, soft ? 90 : 17, '#fff4dc', soft ? 0.26 : 0.9, soft);
+        bokeh(g, back + dz * 10, c.y + dz * 3, soft ? 70 : 12, '#ff3c2c', soft ? 0.2 : 0.75, soft);
+      }
+      if (!soft) bokeh(g, front + c.dir * 160, ROAD + 50, 120, '#fff4dc', 0.07, true);
+    }
+    if (TRAIN && TRAIN.t >= 0) {
+      const len = TRAIN.cars * 230, x0 = TRAIN.dir > 0 ? -len + TRAIN.t * 300 : W - TRAIN.t * 300;
+      for (let k = 0; k < TRAIN.cars * 6; k++) {
+        const x = x0 + k * (len / (TRAIN.cars * 6)) + 18;
+        if (x < -80 || x > W + 80) continue;
+        bokeh(g, x, TRAIN.y, soft ? 70 : 12, '#f4f6ff', soft ? 0.12 : 0.6, soft);
+      }
+    }
+    g.globalCompositeOperation = 'source-over';
+  }
+
+  let tPrev = performance.now(), t = 0, settleTimer = 0;
+  function step(dt) {
+    t += dt;
+    // Traffic and trains.
+    nextCar -= dt;
+    if (nextCar < 0) {
+      const dir = live() < 0.5 ? 1 : -1;
+      cars.push({ dir, x: dir > 0 ? -200 : W + 200, y: ROAD + lr(8, 30), v: lr(160, 260) });
+      nextCar = lr(3, 12);
+    }
+    for (let i = cars.length - 1; i >= 0; i--) {
+      const c = cars[i];
+      // Cars wait at the red light.
+      const stopX = c.dir > 0 ? SIG.x - 140 : SIG.x + 140;
+      const before = c.dir > 0 ? c.x < stopX : c.x > stopX;
+      const near = Math.abs(c.x - stopX) < 160;
+      const red = signalColor(t) !== 0;
+      const ahead = cars.some((o) => o !== c && o.dir === c.dir && (o.x - c.x) * c.dir > 0 && (o.x - c.x) * c.dir < 230);
+      const want = (red && before && near) || ahead ? 0 : c.v;
+      c.cur = (c.cur ?? c.v) + (want - (c.cur ?? c.v)) * Math.min(1, dt * 2);
+      c.x += c.dir * c.cur * dt;
+      if (c.x < -300 || c.x > W + 300) cars.splice(i, 1);
+    }
+    if (TRAIN) {
+      if (TRAIN.t >= 0) { TRAIN.t += dt; if (TRAIN.t * 300 > W + TRAIN.cars * 230 + 100) { TRAIN.t = -1; TRAIN.next = lr(25, 50); TRAIN.dir = -TRAIN.dir; } }
+      else if ((TRAIN.next -= dt) < 0) TRAIN.t = 0;
+    }
+    for (const f of flakes) {
+      f.y += dt * 40 * f.z; f.x += dt * 12 * Math.sin(t * 0.7 + f.ph) * f.z;
+      if (f.y > H + 10) { f.y = -10; f.x = lr(0, W); }
+    }
+
+    // The fog creeps back. Slow at first so a drawing has time to be seen.
+    const rate = dt * 0.045;
+    for (let k = 0; k < m.length; k++) {
+      const v = m[k], target = settle[k];
+      if (v < target) m[k] = Math.min(target, v + rate * (0.35 + v));
+      else if (v > target + 0.002) m[k] = v - (v - target) * dt * 0.5;
+    }
+    // Grease marks fade, very slowly, back into the old drawings.
+    settleTimer += dt;
+    if (settleTimer > 1) {
+      settleTimer = 0;
+      for (let k = 0; k < settle.length; k++) if (settle[k] < base[k]) settle[k] = Math.min(base[k], settle[k] + 0.002);
+    }
+
+    // Condensation: new beads where it is foggy, beads grow, heavy ones run.
+    for (let i = 0; i < 6; i++) {
+      const x = lr(FR.l, FR.r), y = lr(FR.t, FR.b);
+      if (fogAt(x, y) > 0.6 && live() < 0.25) newDrop(x, y, lr(0.6, 1.2));
+    }
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const d = drops[i];
+      if (!drops.includes(d)) continue;
+      if (!d.moving) {
+        if (!d.sill) d.r += dt * 0.012 * fogAt(d.x, d.y) * (d.r < 2 ? 1 : 3.2);
+        if (!d.sill && d.r > d.slide) { d.moving = true; d.vy = 0; }
+        continue;
+      }
+      if (d.pause > 0) { d.pause -= dt; continue; }
+      const speed = 22 + (d.r - 4) * 34;
+      d.vy += (speed - d.vy) * Math.min(1, dt * 3);
+      const dy = d.vy * dt;
+      d.y += dy; d.dist += dy;
+      d.x += Math.sin(d.y * 0.07 + d.slide * 9) * 0.18 + lr(-0.25, 0.25);
+      brush(m, d.x, d.y, d.r * 1.15, (v, dd) => Math.min(v, v * (0.15 + 0.85 * sstep(dd))));
+      absorb(d);
+      if (d.dist > 9) {
+        d.dist = 0;
+        if (live() < 0.45) { const left = newDrop(d.x + lr(-1.5, 1.5), d.y - d.r - 1, lr(0.7, 1.4)); if (left) { left.moving = false; left.r = Math.min(left.r, d.r * 0.4); d.r = Math.cbrt(Math.max(1, d.r ** 3 - left.r ** 3)); } }
+        if (live() < 0.04) d.pause = lr(0.2, 1.2);
+      }
+      d.r -= dt * 0.25;
+      if (d.r < 3.4) { d.moving = false; d.slide = d.r + lr(1.2, 2.5); }
+      if (d.y > FR.b - d.r * 0.8) { d.y = FR.b - d.r * 0.8; d.moving = false; d.sill = true; }
+      if (!onGlass(d.x, d.y) && !d.sill) drops.splice(drops.indexOf(d), 1);
+    }
+    // Keep the bottom from silting up with beads.
+    while (drops.length > MAXD - 20) {
+      const idx = drops.findIndex((d) => !d.moving && d.r < 1.4);
+      if (idx < 0) break; drops.splice(idx, 1);
+    }
+  }
+
+  function render() {
+    // Clear view.
+    cc.drawImage(clearStatic, 0, 0);
+    drawMoving(cc, t, false);
+    if (SNOW) {
+      cc.fillStyle = 'rgba(235,240,250,0.55)';
+      for (const f of flakes) { cc.globalAlpha = 0.3 + f.z * 0.5; cc.beginPath(); cc.arc(f.x, f.y, 1.2 + f.z * 2.8, 0, Math.PI * 2); cc.fill(); }
+      cc.globalAlpha = 1;
+    }
+    // Fogged view, masked.
+    gc.globalCompositeOperation = 'source-over';
+    gc.clearRect(0, 0, W, H);
+    gc.drawImage(fogStatic, 0, 0);
+    drawMoving(gc, t, true);
+    const px = maskImg.data;
+    for (let k = 0, q = 3; k < m.length; k++, q += 4) px[q] = m[k] * 255;
+    mc.putImageData(maskImg, 0, 0);
+    gc.globalCompositeOperation = 'destination-in';
+    gc.imageSmoothingEnabled = true;
+    gc.drawImage(mask, 0, 0, W, H);
+    gc.globalCompositeOperation = 'source-over';
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.drawImage(clear, 0, 0);
+    ctx.drawImage(fog, 0, 0);
+    // Drops: each one is a tiny upside-down lens of the street.
+    for (const d of drops) {
+      const r = d.r;
+      if (r < 1.6) {
+        ctx.fillStyle = 'rgba(20,20,28,0.16)'; ctx.beginPath(); ctx.arc(d.x, d.y + r * 0.25, r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,250,240,0.34)'; ctx.beginPath(); ctx.arc(d.x - r * 0.25, d.y - r * 0.3, r * 0.5, 0, Math.PI * 2); ctx.fill();
+        continue;
+      }
+      const ry = d.moving ? r * 1.12 : r; // a running drop stretches
+      ctx.save();
+      ctx.beginPath(); ctx.ellipse(d.x, d.y, r, ry, 0, 0, Math.PI * 2); ctx.clip();
+      ctx.translate(d.x, d.y); ctx.scale(1, -1);
+      const R = r * 5;
+      ctx.drawImage(clear, clamp(d.x - R, 0, W - 2 * R), clamp(d.y - R, 0, H - 2 * R), 2 * R, 2 * R, -r, -ry, 2 * r, 2 * ry);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // Water gathers the room light a little.
+      ctx.fillStyle = 'rgba(255,240,222,0.14)'; ctx.fillRect(d.x - r - 1, d.y - ry - 1, 2 * r + 2, 2 * ry + 2);
+      const rim = ctx.createRadialGradient(d.x, d.y - ry * 0.15, r * 0.4, d.x, d.y, r * 1.02);
+      rim.addColorStop(0, 'rgba(0,0,0,0)'); rim.addColorStop(0.7, 'rgba(0,0,0,0.06)'); rim.addColorStop(1, 'rgba(0,0,0,0.32)');
+      ctx.fillStyle = rim; ctx.fillRect(d.x - r - 1, d.y - ry - 1, 2 * r + 2, 2 * ry + 2);
+      ctx.restore();
+      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      ctx.beginPath(); ctx.ellipse(d.x - r * 0.32, d.y - ry * 0.4, r * 0.3, r * 0.2, -0.6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,244,226,0.38)'; ctx.lineWidth = Math.max(0.8, r * 0.14);
+      ctx.beginPath(); ctx.ellipse(d.x, d.y, r * 0.8, ry * 0.8, 0, Math.PI * 0.2, Math.PI * 0.8); ctx.stroke();
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(frame, 0, 0);
+  }
+
+  // Let the glass settle for a moment before showing it, so every print opens alive.
+  for (let i = 0; i < 90; i++) step(1 / 15);
+  render();
+
+  let raf = 0;
+  function loop(now) {
+    const dt = Math.min(0.05, (now - tPrev) / 1000);
+    tPrev = now;
+    step(dt); render();
+    raf = requestAnimationFrame(loop);
+  }
+  raf = requestAnimationFrame((now) => { tPrev = now; loop(now); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) cancelAnimationFrame(raf);
+    else { tPrev = performance.now(); raf = requestAnimationFrame(loop); }
+  });
+})();
+</script>
+</body>
+</html>

@@ -443,7 +443,8 @@
       }
       function announceRegular(seat) {
         const c = seat >= 0 ? S.seats[seat] : null;
-        if (c && c.regular) floatText('「' + c.regular.line + '」', seatX(seat), 80, '#f0c070', 15, 2.6);
+        if (!c || !c.regular) return;
+        floatText('「' + c.regular.line + '」', seatX(seat), 80, '#f0c070', 15, 2.6);
         floatText('― ' + c.regular.name, seatX(seat), 102, '#c9a36a', 12, 2.6);
       }
 
