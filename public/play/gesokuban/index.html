@@ -605,11 +605,13 @@
         }
         G.curtainSway = Math.max(0, G.curtainSway - dt * 1.2);
 
-        // queue
+        // queue (waits one step back while the one before is still at the counter)
+        G.hold = Math.max(0, (G.hold || 0) - dt);
         for (let i = 0; i < G.queue.length; i++) {
           const c = G.queue[i];
-          c.slotX = SLOT_X[i];
-          const ts = SLOT_S[i];
+          const si = G.hold > 0 ? Math.min(i + 1, SLOT_X.length - 1) : i;
+          c.slotX = SLOT_X[si];
+          const ts = SLOT_S[si];
           c.sc += (ts - c.sc) * Math.min(1, dt * 8);
           const dx = c.slotX - c.x;
           const stepX = Math.sign(dx) * Math.min(Math.abs(dx), 230 * dt);
@@ -694,11 +696,12 @@
         sfxClack();
         setTimeout(sfxChime, 120, Math.min(G.combo - 1, 7));
         const say = pick(['ありがと', 'ありがとよ', 'いい湯だった', 'どうも']);
-        G.exiting.push({ c, t: 0, life: 1.9, kind: 'happy', say, fromX: c.x });
+        G.exiting.push({ c, t: 0, life: 1.5, kind: 'happy', say, fromX: c.x });
+        G.hold = 0.95;
         c.mood = 'happy';
         c.walk = 0;
-        floater('+' + pts, b.x + CW / 2, b.y + 30, '#fff1c0', 40, 1.2);
-        if (mult > 1.05) floater('×' + mult.toFixed(1), b.x + CW / 2 + 46, b.y + 62, '#ffd89a', 24, 1.0);
+        floater('+' + pts, b.x + CW / 2, b.y + CH * 0.42, '#fff1c0', 40, 1.2, -30);
+        if (mult > 1.05) floater('×' + mult.toFixed(1), b.x + CW / 2 + 46, b.y + CH * 0.66, '#ffd89a', 24, 1.0, -24);
         sparks(b.x + CW / 2, b.y + CH / 2, 14, '#ffd36a');
       }
 
@@ -719,7 +722,7 @@
         setTimeout(sfxThud, 90);
         loseToken();
         G.shake = 0.6;
-        floater(type ? 'ちがう' : 'からっぽ', b.x + CW / 2, b.y + 34, '#ffd7cc', 30, 1.0);
+        floater(type ? 'ちがう' : 'からっぽ', b.x + CW / 2, b.y + CH * 0.45, '#ffd7cc', 30, 1.0, -24);
         if (c.pat <= 0) timeoutCustomer(c);
       }
 
@@ -735,6 +738,7 @@
         if (idx >= 0) G.customers.splice(idx, 1);
         c.mood = 'angry';
         G.exiting.push({ c, t: 0, life: 1.6, kind: 'angry', say: '怒って帰った', fromX: c.x });
+        G.hold = 0.7;
         floater('苦情', c.x, BASE_Y - 200 * c.sc, '#ffb4a0', 36, 1.2);
         sfxThud();
         G.shake = 0.7;
@@ -2090,33 +2094,6 @@
           }
           drawPerson(c, { x: c.x, y: BASE_Y, s: 1, mode: 'in', mood: 'neutral', walk: c.walk, alpha: 1 });
         }
-        // in-bath customers are hidden. exiting
-        for (const e of G.exiting) {
-          const c = e.c;
-          const k = e.t / e.life;
-          let x = e.fromX;
-          let al = 1;
-          let bow = 0;
-          let wk = 0;
-          if (e.kind === 'happy') {
-            if (e.t < 0.7) bow = Math.sin((e.t / 0.7) * Math.PI);
-            else {
-              const m = (e.t - 0.7) / (e.life - 0.7);
-              x = e.fromX + easeInOut(m) * 120;
-              al = 1 - easeInOut(m);
-              wk = e.t;
-              wk = m * 2;
-            }
-          } else {
-            const m = clamp(e.t / e.life, 0, 1);
-            x = e.fromX + easeInOut(Math.max(0, m - 0.25) / 0.75) * 150 + Math.sin(e.t * 40) * (m < 0.3 ? 3 : 0);
-            al = 1 - easeInOut(Math.max(0, m - 0.4) / 0.6);
-            wk = e.t * 1.6;
-          }
-          void k;
-          drawPerson(c, { x, y: BASE_Y, s: c.sc, mode: 'out', mood: e.kind === 'happy' ? 'happy' : 'angry', bow, walk: wk, alpha: al });
-          if (e.t < 1.3) drawBubble(e.say, x + 12, BASE_Y - 224 * c.sc, e.kind === 'happy' ? '#3a2414' : '#a2362a');
-        }
         // queue (back to front so the front one overlaps)
         for (let i = G.queue.length - 1; i >= 0; i--) {
           const c = G.queue[i];
@@ -2124,6 +2101,37 @@
           drawPerson(c, { x: c.x, y: BASE_Y, s: c.sc, mode: 'out', mood: c.mood, bow: bowAnim, walk: c.walk, alpha: clamp(c.emerge * 1.5, 0, 1) });
           drawPatience(c, c.x, c.sc, i);
           if (c.sayT > 0) drawBubble(c.say, c.x + 20, BASE_Y - 224 * c.sc, '#a2362a');
+        }
+        // exiting: they step down toward the viewer and fade, drawn in front of the queue
+        for (const e of G.exiting) {
+          const c = e.c;
+          let x = e.fromX;
+          let y = BASE_Y;
+          let sc = c.sc;
+          let al = 1;
+          let bow = 0;
+          let wk = 0;
+          if (e.kind === 'happy') {
+            if (e.t < 0.7) bow = Math.sin((e.t / 0.7) * Math.PI);
+            else {
+              const m = easeInOut((e.t - 0.7) / (e.life - 0.7));
+              x = e.fromX - m * 24;
+              y = BASE_Y + m * 46;
+              sc = c.sc * (1 + m * 0.28);
+              al = 1 - m;
+              wk = m * 2;
+            }
+          } else {
+            const m = clamp(e.t / e.life, 0, 1);
+            const mv = easeInOut(Math.max(0, m - 0.25) / 0.75);
+            x = e.fromX - mv * 30 + Math.sin(e.t * 40) * (m < 0.3 ? 3 : 0);
+            y = BASE_Y + mv * 50;
+            sc = c.sc * (1 + mv * 0.3);
+            al = 1 - easeInOut(Math.max(0, m - 0.4) / 0.6);
+            wk = e.t * 1.6;
+          }
+          drawPerson(c, { x, y, s: sc, mode: 'out', mood: e.kind === 'happy' ? 'happy' : 'angry', bow, walk: wk, alpha: al });
+          if (e.t < 1.3) drawBubble(e.say, x + 12, y - 224 * sc, e.kind === 'happy' ? '#3a2414' : '#a2362a');
         }
         if (G.queue.length === 0 && G.t > 6) {
           // empty counter hint
