@@ -1,0 +1,11 @@
+{
+  "title": "ポイ一枚",
+  "description": "夜店の金魚すくい。紙のポイは一枚きり。沈めて待ち、金魚が上を通った瞬間にすくっておわんへ。水の中で急げば紙は弱り、濡れるほど重みに弱くなる。やぶれるまでに何匹すくえるか。",
+  "tags": ["action", "casual", "touch"],
+  "publishedAt": "2026-12-11",
+  "aiTools": ["Claude Opus 5.5"],
+  "controls": "マウス・指でポイを動かし、押して沈める→はなしてすくう→おわんへ運ぶ。キーボードは矢印 / WASD で移動、Space（Z）を押している間沈める、Shift でゆっくり。M：音のオン・オフ。",
+  "thumbnail": "thumbnail.svg",
+  "aspectRatio": "4:3",
+  "draft": false
+}
