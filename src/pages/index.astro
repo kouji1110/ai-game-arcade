@@ -6,6 +6,7 @@ import TagList from '../components/TagList.astro';
 import PlayedFilter from '../components/PlayedFilter.astro';
 import { collectTags, publishedGames } from '../lib/games';
 import { publishedStories } from '../lib/stories';
+import ShelfMarks from '../components/ShelfMarks.astro';
 import { mysteryFormat, publishedMysteries } from '../lib/mysteries';
 import { publishedArtworks } from '../lib/artworks';
 import ArtFrame from '../components/ArtFrame.astro';
@@ -60,7 +61,7 @@ const latestLog = parseDevlog(devlogSource).at(-1);
                 <span class="shelf-genre">
                   {story.data.series ? `連載「${story.data.series}」第${story.data.episode ?? 1}話` : story.data.genre}
                 </span>
-                <span class="shelf-title">{story.data.title}</span>
+                <span class="shelf-title" data-mark-for={story.id}>{story.data.title}</span>
                 <span class="shelf-desc">{story.data.description}</span>
               </a>
             </li>
@@ -103,4 +104,5 @@ const latestLog = parseDevlog(devlogSource).at(-1);
       </section>
     )
   }
+  <ShelfMarks />
 </BaseLayout>

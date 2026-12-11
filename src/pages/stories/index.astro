@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { countChars, publishedStories, readingMinutes, shelfEntries } from '../../lib/stories';
 import { storyPath } from '../../lib/paths';
+import ShelfMarks from '../../components/ShelfMarks.astro';
 
 const stories = publishedStories(await getCollection('stories'));
 const shelf = shelfEntries(stories);
@@ -28,7 +29,7 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
               <li>
                 <a href={storyPath(base, story.id)} class="shelf-item">
                   <span class="shelf-genre">{story.data.genre}</span>
-                  <span class="shelf-title">{story.data.title}</span>
+                  <span class="shelf-title" data-mark-for={story.id}>{story.data.title}</span>
                   <span class="shelf-desc">{story.data.description}</span>
                   <span class="shelf-meta">
                     <time datetime={story.data.publishedAt.toISOString()}>{fmt(story.data.publishedAt)}</time>
@@ -47,7 +48,7 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
                 <span class="shelf-genre">
                   連載「{series}」・{complete ? `全${episodes.length}話・完結` : `第${latest.data.episode ?? episodes.length}話まで・連載中`}
                 </span>
-                <span class="shelf-title">
+                <span class="shelf-title" data-mark-series={JSON.stringify(episodes.map((e) => e.id))}>
                   {complete ? first.data.title : latest.data.title}
                   {!complete && <span class="shelf-new">最新話</span>}
                 </span>
@@ -61,7 +62,7 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
                 <ol class="shelf-episodes">
                   {episodes.map((e) => (
                     <li>
-                      <a href={storyPath(base, e.id)}>
+                      <a href={storyPath(base, e.id)} data-mark-for={e.id}>
                         <span class="ep-no">第{e.data.episode}話</span>
                         <span class="ep-title">{e.data.title}</span>
                       </a>
@@ -75,4 +76,5 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
       </ol>
     )
   }
+  <ShelfMarks />
 </BaseLayout>

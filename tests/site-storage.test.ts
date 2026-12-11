@@ -10,6 +10,7 @@ describe('siteStorage', () => {
       'arcade:record:star-catcher',
       'sekken-suberi-v1',
       'aga-reader',
+      'aga-shiori',
       'poi-ichimai:v1',
       'star-catcher:best',
       'poi-ichimai2:x',
@@ -17,7 +18,7 @@ describe('siteStorage', () => {
     expect(siteStorage(keys, slugs)).toEqual({
       records: ['arcade:record:star-catcher'],
       saves: ['poi-ichimai:v1', 'sekken-suberi-v1', 'star-catcher:best'],
-      reader: ['aga-reader'],
+      reader: ['aga-reader', 'aga-shiori'],
     });
   });
 

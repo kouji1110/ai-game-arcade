@@ -73,7 +73,7 @@ const gameIndex = Object.fromEntries(
     <section class="about-block" aria-labelledby="storage-title">
       <h2 id="storage-title">このブラウザに残っているもの</h2>
       <p>
-        ゲームの最高記録や続きのデータ、読み物の文字の大きさなどは、あなたのブラウザの中にだけ保存されています。こちらには届きません。消したいときはここから消せます。
+        ゲームの最高記録や続きのデータ、読み物の文字の大きさやしおりなどは、あなたのブラウザの中にだけ保存されています。こちらには届きません。消したいときはここから消せます。
       </p>
       <div class="storage" data-storage data-games={JSON.stringify(gameIndex)} data-reader-key="aga-reader">
         <p class="storage-empty" data-storage-empty>このブラウザには、まだ何も残っていません。</p>
@@ -89,9 +89,9 @@ const gameIndex = Object.fromEntries(
           <button type="button" data-clear="saves">続きと設定を消す</button>
         </div>
         <div class="storage-group" data-group="reader" hidden>
-          <h3>読み物の表示</h3>
-          <p class="storage-note">縦書き・横書きと文字の大きさ。</p>
-          <button type="button" data-clear="reader">表示の設定を消す</button>
+          <h3>読み物の表示としおり</h3>
+          <p class="storage-note">縦書き・横書き、文字の大きさ、どこまで読んだか。</p>
+          <button type="button" data-clear="reader">表示としおりを消す</button>
         </div>
         <p class="storage-status" data-storage-status role="status" aria-live="polite"></p>
       </div>
@@ -115,7 +115,7 @@ const gameIndex = Object.fromEntries(
   const LABELS: Record<Group, string> = {
     records: 'あなたの記録',
     saves: 'ゲームの続きと設定',
-    reader: '読み物の表示の設定',
+    reader: '読み物の表示の設定としおり',
   };
 
   const root = document.querySelector<HTMLElement>('[data-storage]');

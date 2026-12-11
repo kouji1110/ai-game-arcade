@@ -1,0 +1,47 @@
+---
+/**
+ * Adds 「読了」「読みかけ」 marks from the visitor's しおり (localStorage) to elements with
+ * `data-mark-for="<story id>"`, and 「3/7話」 to elements with `data-mark-series='["id", ...]'`.
+ * Renders nothing; without storage the page simply shows no marks.
+ */
+---
+
+<script>
+  import { SHIORI_KEY, parseShiori, shioriState, type Shiori } from '../lib/shiori';
+
+  let shiori: Shiori = {};
+  try {
+    shiori = parseShiori(localStorage.getItem(SHIORI_KEY));
+  } catch {
+    // No storage: no marks.
+  }
+
+  const mark = (el: Element, cls: string, state: string, text: string) => {
+    const span = document.createElement('span');
+    span.className = cls;
+    span.dataset.state = state;
+    span.textContent = text;
+    el.append(span);
+  };
+
+  for (const el of document.querySelectorAll<HTMLElement>('[data-mark-for]')) {
+    const state = shioriState(shiori[el.dataset.markFor ?? '']);
+    if (state === 'unread') continue;
+    const cls = el.closest('.shelf-episodes') ? 'ep-mark' : 'shelf-mark';
+    mark(el, cls, state, state === 'done' ? '読了' : '読みかけ');
+  }
+
+  for (const el of document.querySelectorAll<HTMLElement>('[data-mark-series]')) {
+    let ids: string[] = [];
+    try {
+      ids = JSON.parse(el.dataset.markSeries ?? '[]');
+    } catch {
+      continue;
+    }
+    const done = ids.filter((id) => shioriState(shiori[id]) === 'done').length;
+    const touched = ids.some((id) => shioriState(shiori[id]) !== 'unread');
+    if (!touched) continue;
+    if (done === ids.length) mark(el, 'shelf-mark', 'done', '読了');
+    else mark(el, 'shelf-mark', 'reading', done === 0 ? '読みかけ' : `${done}/${ids.length}話 読了`);
+  }
+</script>
