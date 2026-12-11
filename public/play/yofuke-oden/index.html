@@ -443,7 +443,8 @@
       }
       function announceRegular(seat) {
         const c = seat >= 0 ? S.seats[seat] : null;
-        if (c && c.regular) floatText(c.regular.name + '「' + c.regular.line + '」', seatX(seat), 80, '#f0c070', 15, 2.6);
+        if (c && c.regular) floatText('「' + c.regular.line + '」', seatX(seat), 80, '#f0c070', 15, 2.6);
+        floatText('― ' + c.regular.name, seatX(seat), 102, '#c9a36a', 12, 2.6);
       }
 
       function finishNight(reason) {
@@ -1176,23 +1177,50 @@
         ctx.fillStyle = rg;
         rr(ox, oy, ow, ow, 12);
         ctx.fill();
-        // dashi
-        const dg = ctx.createRadialGradient(300, 450, 20, 300, 450, 200);
-        dg.addColorStop(0, '#9a6a34');
-        dg.addColorStop(1, '#6b4220');
+        // dashi: deep amber broth with a dark edge, lantern glints and slow rings
+        const dg = ctx.createRadialGradient(300, 440, 10, 300, 450, 190);
+        dg.addColorStop(0, '#b9812f');
+        dg.addColorStop(0.55, '#8a5418');
+        dg.addColorStop(1, '#45260a');
         ctx.fillStyle = dg;
         rr(GX - 4, GY - 4, CELL * 3 + 8, CELL * 3 + 8, 6);
         ctx.fill();
-        // ripples
-        ctx.strokeStyle = 'rgba(255,225,160,0.12)';
-        ctx.lineWidth = 1.5;
-        for (let i = 0; i < 7; i++) {
-          const rx = GX + 20 + ((i * 53 + tm * 6) % 240);
-          const ry = GY + 16 + ((i * 41) % 250);
+        ctx.save();
+        rr(GX - 4, GY - 4, CELL * 3 + 8, CELL * 3 + 8, 6);
+        ctx.clip();
+        // lantern reflections (three soft red-gold glints that wobble)
+        for (let i = 0; i < 3; i++) {
+          const lx = GX + 60 + i * 90 + Math.sin(tm * 0.9 + i) * 4;
+          const ly = GY + 40 + Math.sin(tm * 1.3 + i * 2) * 2;
+          const lg = ctx.createRadialGradient(lx, ly, 1, lx, ly, 34);
+          lg.addColorStop(0, 'rgba(255,190,120,0.32)');
+          lg.addColorStop(1, 'rgba(255,150,90,0)');
+          ctx.fillStyle = lg;
           ctx.beginPath();
-          ctx.ellipse(rx, ry, 18, 4, 0, 0, Math.PI * 2);
+          ctx.ellipse(lx, ly, 34, 12, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // a thin film of fat catching the light
+        ctx.fillStyle = 'rgba(255,220,140,0.10)';
+        for (let i = 0; i < 9; i++) {
+          const fx0 = GX + 25 + ((i * 71 + tm * 4) % 250);
+          const fy0 = GY + 30 + ((i * 97) % 240) + Math.sin(tm + i) * 3;
+          ctx.beginPath();
+          ctx.ellipse(fx0, fy0, 5 + (i % 3) * 2, 2.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // simmer rings: grow and fade
+        ctx.lineWidth = 1.2;
+        for (let i = 0; i < 5; i++) {
+          const ph = (tm * 0.35 + i / 5) % 1;
+          const rx = GX + 40 + ((i * 113) % 220);
+          const ry = GY + 40 + ((i * 67) % 220);
+          ctx.strokeStyle = 'rgba(255,230,170,' + (0.16 * (1 - ph)).toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.ellipse(rx, ry, 4 + ph * 22, 1.5 + ph * 7, 0, 0, Math.PI * 2);
           ctx.stroke();
         }
+        ctx.restore();
         // cells
         for (let c = 0; c < 9; c++) drawCell(c, tm);
         // dividers
