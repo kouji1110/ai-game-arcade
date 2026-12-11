@@ -11,6 +11,12 @@ export const mysterySchema = z.object({
   players: z.number().int().min(2).max(12),
   /** e.g. 約2時間 */
   playTime: z.string().min(1).max(20),
+  /**
+   * false: played without a game master. The single `gm` handout is then the
+   * 解答編 that everyone opens together after the vote, and clue cards live in
+   * the public introduction.
+   */
+  gameMaster: z.boolean().default(true),
   publishedAt: date,
   aiTools: z.array(z.string().min(1)).min(1),
   draft: z.boolean().default(false),

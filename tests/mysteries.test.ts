@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { handoutsOf, publishedMysteries, splitHandoutId } from '../src/lib/mysteries';
+import { handoutsOf, mysteryFormat, publishedMysteries, splitHandoutId } from '../src/lib/mysteries';
 import { handoutPath, mysteriesPath, mysteryPath, sectionOf } from '../src/lib/paths';
 
 const mystery = (id: string, publishedAt: string, draft = false) => ({
@@ -16,6 +16,13 @@ describe('publishedMysteries', () => {
   it('drops drafts and sorts newest first, then by title', () => {
     const input = [mystery('b', '2026-12-10'), mystery('c', '2026-12-11'), mystery('a', '2026-12-11'), mystery('d', '2026-12-12', true)];
     expect(publishedMysteries(input).map((m) => m.id)).toEqual(['a', 'c', 'b']);
+  });
+});
+
+describe('mysteryFormat', () => {
+  it('says whether a game master is needed', () => {
+    expect(mysteryFormat({ players: 4, playTime: '約2時間', gameMaster: true })).toBe('4人＋進行役・約2時間');
+    expect(mysteryFormat({ players: 3, playTime: '約1時間', gameMaster: false })).toBe('3人・進行役なし・約1時間');
   });
 });
 

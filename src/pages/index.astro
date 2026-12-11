@@ -6,7 +6,7 @@ import TagList from '../components/TagList.astro';
 import PlayedFilter from '../components/PlayedFilter.astro';
 import { collectTags, publishedGames } from '../lib/games';
 import { publishedStories } from '../lib/stories';
-import { publishedMysteries } from '../lib/mysteries';
+import { mysteryFormat, publishedMysteries } from '../lib/mysteries';
 import { publishedArtworks } from '../lib/artworks';
 import ArtFrame from '../components/ArtFrame.astro';
 import DailyPrint from '../components/DailyPrint.astro';
@@ -78,7 +78,7 @@ const latestLog = parseDevlog(devlogSource).at(-1);
           {mysteries.map((m) => (
             <li>
               <a href={mysteryPath(base, m.id)} class="shelf-item">
-                <span class="shelf-genre">{m.data.players}人＋進行役・{m.data.playTime}</span>
+                <span class="shelf-genre">{mysteryFormat(m.data)}</span>
                 <span class="shelf-title">{m.data.title}</span>
                 <span class="shelf-desc">{m.data.description}</span>
               </a>

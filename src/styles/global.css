@@ -1653,3 +1653,60 @@ main {
   margin: 8px 0 0 !important;
   min-height: 1.2em;
 }
+
+/* ---------- Mysteries: clue cards (no game master) ---------- */
+.clues {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15em), 1fr));
+  gap: 12px;
+  margin: 16px 0 8px;
+}
+
+.clue {
+  background: #e9dfc9;
+  color: #3a2f22;
+  border-radius: 3px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.28);
+}
+
+.clue summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 14px 16px;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  user-select: none;
+}
+
+.clue summary::-webkit-details-marker {
+  display: none;
+}
+
+.clue summary b {
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #9a4a2e;
+  min-width: 1.4em;
+}
+
+.clue summary::after {
+  content: 'めくる';
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: #8a7a62;
+}
+
+.clue[open] summary::after {
+  content: 'めくった';
+}
+
+.clue[open] summary {
+  border-bottom: 1px dashed #b9a98a;
+}
+
+.clue p {
+  margin: 0;
+  padding: 12px 16px 16px;
+  line-height: 1.8;
+  font-size: 0.95rem;
+}

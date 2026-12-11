@@ -40,3 +40,8 @@ export function handoutsOf<T extends HandoutLike>(slug: string, entries: readonl
         a.data.name.localeCompare(b.data.name, 'ja'),
     );
 }
+
+/** Short format label for lists, e.g. 「4人＋進行役・約2時間」 or 「3人・進行役なし・約1時間」. */
+export function mysteryFormat(data: { players: number; playTime: string; gameMaster: boolean }): string {
+  return `${data.players}人${data.gameMaster ? '＋進行役' : '・進行役なし'}・${data.playTime}`;
+}

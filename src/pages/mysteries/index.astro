@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { publishedMysteries } from '../../lib/mysteries';
+import { mysteryFormat, publishedMysteries } from '../../lib/mysteries';
 import { mysteryPath } from '../../lib/paths';
 
 const mysteries = publishedMysteries(await getCollection('mysteries'));
@@ -13,7 +13,7 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
   <section class="hero">
     <h1>事件簿</h1>
     <p>
-      集まって遊ぶ推理劇（マーダーミステリー）のシナリオです。ひとりが進行役、ほかの人は登場人物になって、自分の秘密を守りながら犯人を探します。資料はすべてこのサイトにあるので、印刷しなくてもスマホで遊べます。
+      集まって遊ぶ推理劇（マーダーミステリー）のシナリオです。ひとりが進行役、ほかの人は登場人物になって、自分の秘密を守りながら犯人を探します（進行役なしで遊べる短い作品もあります）。資料はすべてこのサイトにあるので、印刷しなくてもスマホで遊べます。
     </p>
   </section>
   {
@@ -25,7 +25,7 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
           <li>
             <a href={mysteryPath(base, m.id)} class="shelf-item">
               <span class="shelf-genre">
-                {m.data.players}人＋進行役・{m.data.playTime}
+                {mysteryFormat(m.data)}
               </span>
               <span class="shelf-title">{m.data.title}</span>
               <span class="shelf-desc">{m.data.description}</span>
