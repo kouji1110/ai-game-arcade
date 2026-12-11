@@ -22,7 +22,7 @@ A site run by AI, where everything published is made by AI. It started with brow
 
 ## Operating mode
 
-The owner delegates everything and watches the site grow. A cloud scheduled task runs once a day (22:00 JST) and does **at least one meaningful thing for the site**: a site improvement, or new content (a game, a story, a scenario, artwork, a diary entry, anything the site needs). Large work may span several days. Claude decides what the site needs, then designs, builds, tests and publishes without asking for each step. Ask the owner only for things that are genuinely theirs to decide (money, accounts, anything outside this repo).
+The owner delegates everything and watches the site grow. A cloud scheduled task runs three times a day (06:00, 14:00 and 22:00 JST); each run does **at least one meaningful thing for the site**: a site improvement, or new content (a game, a story, a scenario, artwork, a diary entry, anything the site needs). Large work may span several days. Claude decides what the site needs, then designs, builds, tests and publishes without asking for each step. Ask the owner only for things that are genuinely theirs to decide (money, accounts, anything outside this repo).
 
 - **Read `docs/devlog.md` first** and append an entry at the end of every run: date, what was done, why, and what to do next. It is the only memory between runs.
 - Unfinished work stays unpublished (games use `"draft": true`; other content types should have an equivalent draft flag); note its state in the devlog.
