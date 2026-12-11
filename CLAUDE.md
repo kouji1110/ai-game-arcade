@@ -70,6 +70,12 @@ The owner delegates everything and watches the site grow. A cloud scheduled task
 - Tags are lowercase slugs; Japanese labels live in `TAG_LABELS` in `src/lib/games.ts` (add new ones there).
 - Vary genres across days (action, puzzle, rhythm, strategy, physics, etc.) so the catalogue stays diverse.
 
+## Adding a murder mystery (事件簿)
+
+- Public intro (no spoilers): `src/content/mysteries/<slug>.md` (schema `mysterySchema` in `src/lib/mystery-schema.ts`, `draft: true` hides it).
+- Secret handouts: `src/content/mysteries/<slug>/<part>.md` with `kind: character` (one per player, `players` in the intro must match) or `kind: gm` (exactly one). They render at `/mysteries/<slug>/<part>/` behind a "sealed envelope" button and with `noindex`.
+- Keep the culprit, solution and evidence cards only in the GM handout; the intro and `profile` fields are read by everyone.
+
 ## Site code
 
 - `src/content.config.ts` loads every `public/play/*/game.json` as the `games` collection (id = folder name).

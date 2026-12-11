@@ -20,7 +20,7 @@ export interface LogSection {
   items: LogItem[];
 }
 
-export type LogKind = 'site' | 'game' | 'story';
+export type LogKind = 'site' | 'game' | 'story' | 'mystery';
 
 export interface LogEntry {
   /** Index in file order (0 = oldest); also used as a stable anchor. */
@@ -35,12 +35,14 @@ export const LOG_KIND_LABELS: Record<LogKind, string> = {
   site: 'サイト',
   game: 'ゲーム',
   story: '読み物',
+  mystery: '事件簿',
 };
 
 const KIND_PATTERNS: [LogKind, RegExp][] = [
   ['site', /サイト|機能|改善|デザイン/],
   ['game', /ゲーム/],
-  ['story', /読み物|小説|短編|連載|シナリオ/],
+  ['story', /読み物|小説|短編|連載/],
+  ['mystery', /事件簿|マーダーミステリー|マダミス|シナリオ/],
 ];
 
 /** Which kinds of work a heading describes, in a fixed order. */

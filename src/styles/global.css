@@ -625,6 +625,10 @@ main {
   color: #f19bb4;
 }
 
+.log-kind-mystery {
+  color: #d9a35f;
+}
+
 .log-section {
   display: grid;
   grid-template-columns: 4.5em 1fr;
@@ -785,4 +789,334 @@ main {
 
 .site-footer a {
   color: inherit;
+}
+
+/* ---- 事件簿（マーダーミステリー） ---- */
+[hidden] {
+  display: none !important;
+}
+
+.case-head {
+  margin: 8px 0 28px;
+  max-width: 40em;
+}
+
+.case-kicker {
+  margin: 0;
+  color: #d9a35f;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+}
+
+.case-head h1 {
+  font-size: clamp(1.7rem, 5vw, 2.4rem);
+  margin: 6px 0 10px;
+  letter-spacing: 0.06em;
+}
+
+.case-lead {
+  margin: 0;
+  color: var(--muted);
+}
+
+.case-intro {
+  max-width: 40em;
+  line-height: 1.9;
+}
+
+.case-intro h2,
+.case-cast h2,
+.case-files h2 {
+  font-size: 1.15rem;
+  margin: 2.2em 0 0.6em;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #3a3d63;
+  letter-spacing: 0.08em;
+}
+
+.case-intro table {
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.case-intro th,
+.case-intro td {
+  text-align: left;
+  vertical-align: top;
+  padding: 6px 14px 6px 0;
+  border-bottom: 1px solid #2c2f52;
+}
+
+.case-intro th {
+  white-space: nowrap;
+  color: #d9a35f;
+  font-weight: 500;
+}
+
+.case-map {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin: 1em 0;
+}
+
+.case-cast ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  max-width: 40em;
+}
+
+.case-cast li {
+  display: grid;
+  grid-template-columns: minmax(8.5em, auto) 1fr;
+  gap: 4px 18px;
+  padding: 10px 0;
+  border-bottom: 1px dashed #2c2f52;
+}
+
+.cast-name {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.cast-name small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.cast-profile {
+  color: var(--muted);
+}
+
+@media (max-width: 560px) {
+  .case-cast li {
+    grid-template-columns: 1fr;
+  }
+}
+
+.case-files > p {
+  max-width: 40em;
+}
+
+.envelopes {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 14px;
+}
+
+.envelope {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 22px 18px 18px;
+  background: #e9dfc9;
+  color: #3a2f22;
+  text-decoration: none;
+  border-radius: 3px;
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.25), 0 8px 18px rgb(0 0 0 / 0.25);
+  transition: transform 0.15s ease;
+  overflow: hidden;
+}
+
+/* The flap of the envelope. */
+.envelope::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 14px;
+  background: linear-gradient(to bottom right, transparent 49%, #d8caa9 50%) left / 50% 100% no-repeat,
+    linear-gradient(to bottom left, transparent 49%, #d8caa9 50%) right / 50% 100% no-repeat;
+  transform: scaleY(-1);
+}
+
+.envelope:hover,
+.envelope:focus-visible {
+  transform: translateY(-2px) rotate(-0.6deg);
+}
+
+.envelope-to {
+  font-size: 0.75rem;
+  color: #a8322d;
+  border: 1px solid currentColor;
+  align-self: flex-start;
+  padding: 0 6px;
+  letter-spacing: 0.2em;
+}
+
+.envelope-name {
+  margin-top: 8px;
+  font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.envelope-gm {
+  max-width: 260px;
+  background: #2b2620;
+  color: #efe6d2;
+  margin-top: 12px;
+}
+
+.envelope-gm::before {
+  display: none;
+}
+
+.envelope-gm .envelope-to {
+  color: #e0675f;
+}
+
+.gm-door {
+  margin-top: 24px;
+  max-width: 40em;
+}
+
+.gm-door summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.seal {
+  max-width: 30em;
+  margin: 40px auto;
+  padding: 36px 28px 32px;
+  text-align: center;
+  background: #e9dfc9;
+  color: #3a2f22;
+  border-radius: 3px;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.35);
+}
+
+.seal-to {
+  display: inline-block;
+  margin: 0;
+  padding: 0 10px;
+  color: #a8322d;
+  border: 1.5px solid currentColor;
+  letter-spacing: 0.3em;
+}
+
+.seal-name {
+  margin: 18px 0 12px;
+  font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.seal-note {
+  font-size: 0.92rem;
+  color: #6b5d4a;
+  text-align: left;
+}
+
+.seal-open,
+.handout-close button {
+  font: inherit;
+  margin-top: 12px;
+  padding: 10px 26px;
+  border: 0;
+  border-radius: 999px;
+  background: #a8322d;
+  color: #fff7ea;
+  cursor: pointer;
+}
+
+.handout-close {
+  text-align: center;
+  padding-bottom: 32px;
+  margin: 0;
+}
+
+.handout-close button {
+  background: transparent;
+  color: #7a7266;
+  border: 1px solid #c9bda6;
+  font-size: 0.85rem;
+}
+
+.handout-body h2 {
+  font-size: 1.15em;
+  margin: 2.2em 0 0.6em;
+  padding-left: 0.6em;
+  border-left: 4px solid #a8322d;
+  line-height: 1.4;
+}
+
+.handout-body h3 {
+  font-size: 1em;
+  margin: 1.6em 0 0.4em;
+}
+
+.handout-body ul,
+.handout-body ol {
+  padding-left: 1.4em;
+  margin: 0.4em 0;
+}
+
+.handout-body p + p {
+  margin-top: 0.8em;
+}
+
+.handout-body blockquote {
+  margin: 1em 0;
+  padding: 0.8em 1em;
+  background: #ebe3d1;
+  border-left: 3px solid #b9a98a;
+}
+
+.handout-body table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.92em;
+  line-height: 1.6;
+}
+
+.handout-body th,
+.handout-body td {
+  border-bottom: 1px solid #d6cbb4;
+  padding: 6px 8px 6px 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.handout-body th {
+  white-space: nowrap;
+}
+
+.handout-body strong {
+  background: linear-gradient(transparent 62%, #f2d58a 62%);
+  font-weight: 600;
+}
+
+.handout .paper-scroll {
+  max-width: 38em;
+}
+
+@media print {
+  .site-header,
+  .site-footer,
+  .back,
+  .seal,
+  .handout-close {
+    display: none !important;
+  }
+  .handout[hidden] {
+    display: block !important;
+  }
+  .paper {
+    box-shadow: none;
+  }
+}
+
+.handout {
+  line-height: 1.85;
 }

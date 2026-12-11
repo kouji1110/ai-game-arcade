@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { gameSchema } from './lib/game-schema';
 import { storySchema } from './lib/story-schema';
+import { handoutSchema, mysterySchema } from './lib/mystery-schema';
 
 // Each game folder public/play/<slug>/ holds a game.json; the folder name is the entry id.
 const games = defineCollection({
@@ -19,4 +20,20 @@ const stories = defineCollection({
   schema: storySchema,
 });
 
-export const collections = { games, stories };
+// Murder mysteries: src/content/mysteries/<slug>.md is the public introduction,
+// src/content/mysteries/<slug>/<part>.md are the secret handouts (id = "<slug>/<part>").
+const mysteries = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/mysteries' }),
+  schema: mysterySchema,
+});
+
+const handouts = defineCollection({
+  loader: glob({
+    pattern: '*/*.md',
+    base: './src/content/mysteries',
+    generateId: ({ entry }) => entry.replace(/\.md$/, ''),
+  }),
+  schema: handoutSchema,
+});
+
+export const collections = { games, stories, mysteries, handouts };

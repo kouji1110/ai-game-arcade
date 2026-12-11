@@ -116,7 +116,8 @@ describe('devlog helpers', () => {
 
   it('detects kinds from headings', () => {
     expect(kindsOf('なにか')).toEqual([]);
-    expect(kindsOf('マーダーミステリーのシナリオ')).toEqual(['story']);
+    expect(kindsOf('マーダーミステリーのシナリオ')).toEqual(['mystery']);
+    expect(kindsOf('読み物（事件簿）')).toEqual(['story', 'mystery']);
   });
 
   it('builds the log path and section', () => {

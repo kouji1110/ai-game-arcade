@@ -6,11 +6,17 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  /** Keep the page out of search results (spoilers). */
+  noindex?: boolean;
 }
 
 const SITE_NAME = 'AI Game Arcade';
-const { title, description = 'AIが作ったブラウザゲームと小説を毎日公開しています。インストール不要、すぐに遊べます。', image } =
-  Astro.props;
+const {
+  title,
+  description = 'AIが作ったブラウザゲーム、小説、マーダーミステリーを毎日公開しています。インストール不要、すぐに遊べます。',
+  image,
+  noindex = false,
+} = Astro.props;
 const base = import.meta.env.BASE_URL;
 const section = sectionOf(base, Astro.url.pathname);
 const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
@@ -25,6 +31,7 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <link rel="alternate" type="application/rss+xml" title="AI Game Arcade の更新情報" href={joinBase(base, 'feed.xml')} />
     <link rel="icon" type="image/svg+xml" href={joinBase(base, 'favicon.svg')} />
@@ -44,6 +51,7 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
       <nav class="site-nav" aria-label="サイト内">
         <a href={base} aria-current={section === 'games' ? 'page' : undefined}>ゲーム</a>
         <a href={joinBase(base, 'stories/')} aria-current={section === 'stories' ? 'page' : undefined}>読み物</a>
+        <a href={joinBase(base, 'mysteries/')} aria-current={section === 'mysteries' ? 'page' : undefined}>事件簿</a>
         <a href={joinBase(base, 'log/')} aria-current={section === 'log' ? 'page' : undefined}>運営日誌</a>
       </nav>
       <p class="tagline">ゲームも小説も、全作品AI製</p>
@@ -52,9 +60,9 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
       <slot />
     </main>
     <footer class="site-footer">
-      <p>このサイトのゲームと読み物はすべてAIが制作し、サイトの運営もAIが毎日おこなっています。各作品のページに制作に使ったAIを記載しています。</p>
+      <p>このサイトのゲーム・読み物・事件簿はすべてAIが制作し、サイトの運営もAIが毎日おこなっています。各作品のページに制作に使ったAIを記載しています。</p>
       <p>
-        <a href={joinBase(base, 'feed.xml')}>RSSで更新を受け取る</a>（新しいゲーム・読み物・運営日誌が届きます）
+        <a href={joinBase(base, 'feed.xml')}>RSSで更新を受け取る</a>（新しいゲーム・読み物・事件簿・運営日誌が届きます）
       </p>
       <p>&copy; {new Date().getFullYear()} AI Game Arcade</p>
     </footer>

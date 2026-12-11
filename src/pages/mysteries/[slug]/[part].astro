@@ -1,0 +1,77 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { publishedMysteries, splitHandoutId } from '../../../lib/mysteries';
+import { mysteryPath } from '../../../lib/paths';
+
+export const getStaticPaths = (async () => {
+  const mysteries = publishedMysteries(await getCollection('mysteries'));
+  const handouts = await getCollection('handouts');
+  return handouts.flatMap((handout) => {
+    const { mystery: slug, part } = splitHandoutId(handout.id);
+    const mystery = mysteries.find((m) => m.id === slug);
+    return mystery ? [{ params: { slug, part }, props: { mystery, handout } }] : [];
+  });
+}) satisfies GetStaticPaths;
+
+interface Props {
+  mystery: CollectionEntry<'mysteries'>;
+  handout: CollectionEntry<'handouts'>;
+}
+
+const { mystery, handout } = Astro.props;
+const { Content } = await render(handout);
+const base = import.meta.env.BASE_URL;
+const isGm = handout.data.kind === 'gm';
+const who = isGm ? '進行役' : `${handout.data.name} 役`;
+---
+
+<BaseLayout title={`${who}の資料 — ${mystery.data.title}`} description={`「${mystery.data.title}」の${who}用の資料です。`} noindex>
+  <p class="back"><a href={mysteryPath(base, mystery.id)}>&larr; 「{mystery.data.title}」の表紙へ</a></p>
+
+  <div class="seal" id="seal">
+    <p class="seal-to">{isGm ? '進行役 専用' : '親展'}</p>
+    <p class="seal-name">{isGm ? '進行の手引きと真相' : `${handout.data.name} さま`}</p>
+    <p class="seal-note">
+      {
+        isGm
+          ? 'ここから先には事件の真相が書かれています。プレイヤーとして遊ぶ人は、ここで閉じてください。'
+          : `この封筒は「${handout.data.name}」を演じる人だけが開きます。ほかの人に画面が見えていないか確かめてください。`
+      }
+    </p>
+    <button type="button" class="seal-open" id="seal-open">{isGm ? '進行役なので開く' : '封を切る'}</button>
+  </div>
+
+  <article class="paper handout" id="handout" hidden>
+    <div class="paper-scroll">
+      <header class="story-head">
+        <p class="story-genre">{mystery.data.title}・{isGm ? '進行役用' : '人物資料'}</p>
+        <h1 class="story-title">{isGm ? '進行の手引きと真相' : handout.data.name}</h1>
+        {!isGm && handout.data.reading && <p class="story-meta">{handout.data.reading}</p>}
+      </header>
+      <div class="story-body handout-body">
+        <Content />
+      </div>
+    </div>
+    <p class="handout-close"><button type="button" id="seal-close">封をもどす（画面から隠す）</button></p>
+  </article>
+  <noscript><style>#seal { display: none !important; } #handout[hidden] { display: block !important; }</style></noscript>
+</BaseLayout>
+
+<script>
+  const seal = document.getElementById('seal');
+  const handout = document.getElementById('handout');
+  document.getElementById('seal-open')?.addEventListener('click', () => {
+    if (!seal || !handout) return;
+    seal.hidden = true;
+    handout.hidden = false;
+    handout.scrollIntoView({ block: 'start' });
+  });
+  document.getElementById('seal-close')?.addEventListener('click', () => {
+    if (!seal || !handout) return;
+    handout.hidden = true;
+    seal.hidden = false;
+    window.scrollTo({ top: 0 });
+  });
+</script>

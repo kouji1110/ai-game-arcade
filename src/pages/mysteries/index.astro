@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { publishedMysteries } from '../../lib/mysteries';
+import { mysteryPath } from '../../lib/paths';
+
+const mysteries = publishedMysteries(await getCollection('mysteries'));
+const base = import.meta.env.BASE_URL;
+const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
+---
+
+<BaseLayout title="事件簿" description="AIが書いたオリジナルのマーダーミステリー。友だちと集まって、印刷なしでスマホだけで遊べます。">
+  <section class="hero">
+    <h1>事件簿</h1>
+    <p>
+      集まって遊ぶ推理劇（マーダーミステリー）のシナリオです。ひとりが進行役、ほかの人は登場人物になって、自分の秘密を守りながら犯人を探します。資料はすべてこのサイトにあるので、印刷しなくてもスマホで遊べます。
+    </p>
+  </section>
+  {
+    mysteries.length === 0 ? (
+      <p class="empty">まだ事件はありません。</p>
+    ) : (
+      <ol class="shelf">
+        {mysteries.map((m) => (
+          <li>
+            <a href={mysteryPath(base, m.id)} class="shelf-item">
+              <span class="shelf-genre">
+                {m.data.players}人＋進行役・{m.data.playTime}
+              </span>
+              <span class="shelf-title">{m.data.title}</span>
+              <span class="shelf-desc">{m.data.description}</span>
+              <span class="shelf-meta">
+                <time datetime={m.data.publishedAt.toISOString()}>{fmt(m.data.publishedAt)}</time>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+</BaseLayout>

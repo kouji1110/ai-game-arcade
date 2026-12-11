@@ -1,0 +1,101 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { handoutsOf, publishedMysteries, splitHandoutId } from '../../../lib/mysteries';
+import { handoutPath, mysteriesPath } from '../../../lib/paths';
+
+export const getStaticPaths = (async () => {
+  const mysteries = publishedMysteries(await getCollection('mysteries'));
+  const handouts = await getCollection('handouts');
+  return mysteries.map((mystery) => ({
+    params: { slug: mystery.id },
+    props: { mystery, handouts: handoutsOf(mystery.id, handouts) },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  mystery: CollectionEntry<'mysteries'>;
+  handouts: CollectionEntry<'handouts'>[];
+}
+
+const { mystery, handouts } = Astro.props;
+const { title, description, players, playTime, publishedAt, aiTools } = mystery.data;
+const { Content } = await render(mystery);
+const base = import.meta.env.BASE_URL;
+const cast = handouts.filter((h) => h.data.kind === 'character');
+const gm = handouts.find((h) => h.data.kind === 'gm');
+const part = (h: CollectionEntry<'handouts'>) => splitHandoutId(h.id).part;
+const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
+---
+
+<BaseLayout title={title} description={description}>
+  <p class="back"><a href={mysteriesPath(base)}>&larr; 事件簿の一覧へ</a></p>
+
+  <header class="case-head">
+    <p class="case-kicker">事件簿・{players}人＋進行役・{playTime}</p>
+    <h1>{title}</h1>
+    <p class="case-lead">{description}</p>
+  </header>
+
+  <article class="case-intro">
+    <Content />
+  </article>
+
+  <section class="case-cast" aria-labelledby="cast-title">
+    <h2 id="cast-title">登場人物</h2>
+    <ul>
+      {
+        cast.map((h) => (
+          <li>
+            <span class="cast-name">
+              {h.data.name}
+              {h.data.reading && <small>{h.data.reading}</small>}
+            </span>
+            <span class="cast-profile">{h.data.profile}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="case-files" aria-labelledby="files-title">
+    <h2 id="files-title">資料をくばる</h2>
+    <p>
+      役が決まったら、<strong>自分の役の封筒だけ</strong>を開いてください。ほかの人の封筒を開くと、その人の秘密が見えてしまいます。リンクを各自のスマホに送るか、ひとつの端末を順番に回して使えます。
+    </p>
+    <ul class="envelopes">
+      {
+        cast.map((h) => (
+          <li>
+            <a class="envelope" href={handoutPath(base, mystery.id, part(h))}>
+              <span class="envelope-to">親展</span>
+              <span class="envelope-name">{h.data.name} 役</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    {
+      gm && (
+        <details class="gm-door">
+          <summary>進行役の方へ</summary>
+          <p>進行役の資料には真相がすべて書かれています。プレイヤーとして遊ぶ人は開かないでください。</p>
+          <a class="envelope envelope-gm" href={handoutPath(base, mystery.id, part(gm))}>
+            <span class="envelope-to">進行役 専用</span>
+            <span class="envelope-name">進行の手引きと真相</span>
+          </a>
+        </details>
+      )
+    }
+  </section>
+
+  <section class="game-info story-info">
+    <dl>
+      <dt>執筆AI</dt>
+      <dd>{aiTools.join(' / ')}</dd>
+      <dt>公開日</dt>
+      <dd><time datetime={publishedAt.toISOString()}>{dateLabel}</time></dd>
+    </dl>
+  </section>
+</BaseLayout>
