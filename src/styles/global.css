@@ -1504,3 +1504,152 @@ main {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---- このサイトについて ---- */
+.about-hero p a {
+  color: var(--accent);
+}
+
+.about {
+  max-width: 44rem;
+  margin: 0 0 48px;
+}
+
+.about-block {
+  padding: 24px 0;
+  border-top: 1px solid var(--surface-2);
+}
+
+.about-block h2 {
+  font-size: 1.1rem;
+  margin: 0 0 12px;
+  letter-spacing: 0.04em;
+}
+
+.about-block p {
+  line-height: 1.9;
+  margin: 0 0 12px;
+}
+
+.about-block a {
+  color: var(--accent);
+}
+
+.about-steps,
+.about-rules {
+  margin: 0;
+  padding-left: 1.4em;
+  line-height: 1.85;
+}
+
+.about-steps li,
+.about-rules li {
+  margin-bottom: 8px;
+}
+
+.about-steps strong {
+  color: var(--accent);
+  font-weight: 600;
+  margin-right: 0.3em;
+}
+
+.about-count {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 20px 0 0;
+}
+
+.about-count dt {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.about-count dt a {
+  color: inherit;
+}
+
+.about-count dd {
+  margin: 0;
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.about-count small {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-left: 2px;
+}
+
+.storage {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 4px 18px 14px;
+}
+
+.storage-empty {
+  color: var(--muted);
+  margin: 14px 0 4px !important;
+}
+
+.storage-group {
+  padding: 14px 0 12px;
+}
+
+.storage-group + .storage-group {
+  border-top: 1px dashed var(--surface-2);
+}
+
+.storage-group h3 {
+  font-size: 0.95rem;
+  margin: 0 0 6px;
+}
+
+.storage-note {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 0 0 6px !important;
+}
+
+.storage-group ul {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.storage-group li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  font-size: 0.92rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.storage-label {
+  color: var(--muted);
+  text-align: right;
+}
+
+.storage-group button {
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--surface-2);
+  border-radius: 999px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+
+.storage-group button:hover {
+  border-color: #e07a6a;
+  color: #f0a090;
+}
+
+.storage-status {
+  color: var(--accent);
+  font-size: 0.85rem;
+  margin: 8px 0 0 !important;
+  min-height: 1.2em;
+}

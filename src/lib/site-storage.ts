@@ -1,0 +1,37 @@
+import { RECORD_PREFIX } from './records';
+
+/**
+ * What this site keeps in the visitor's browser.
+ *
+ * GitHub Pages serves every project of the owner from the same origin, so
+ * localStorage may also hold keys of other sites. Only keys we can attribute
+ * to this site are listed or deleted:
+ * - records: `arcade:record:<slug>` (the "あなたの記録" labels)
+ * - saves: a game's own keys, which start with `<slug>:` or `<slug>-`
+ * - reader: the reading settings of 読み物 (`aga-reader`)
+ */
+export const READER_KEY = 'aga-reader';
+
+export interface SiteStorage {
+  records: string[];
+  saves: string[];
+  reader: string[];
+}
+
+export function siteStorage(keys: readonly string[], slugs: readonly string[]): SiteStorage {
+  const result: SiteStorage = { records: [], saves: [], reader: [] };
+  for (const key of [...keys].sort()) {
+    if (key.startsWith(RECORD_PREFIX)) result.records.push(key);
+    else if (key === READER_KEY) result.reader.push(key);
+    else if (slugs.some((slug) => key.startsWith(`${slug}:`) || key.startsWith(`${slug}-`))) result.saves.push(key);
+  }
+  return result;
+}
+
+/** The game a save or record key belongs to, if any (longest slug wins). */
+export function slugOfKey(key: string, slugs: readonly string[]): string | undefined {
+  const rest = key.startsWith(RECORD_PREFIX) ? key.slice(RECORD_PREFIX.length) : key;
+  return [...slugs]
+    .sort((a, b) => b.length - a.length)
+    .find((slug) => rest === slug || rest.startsWith(`${slug}:`) || rest.startsWith(`${slug}-`));
+}

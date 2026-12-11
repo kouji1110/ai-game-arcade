@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest';
+import { siteStorage, slugOfKey } from '../src/lib/site-storage';
+
+const slugs = ['poi-ichimai', 'sekken-suberi', 'star-catcher'];
+
+describe('siteStorage', () => {
+  it('sorts only this site’s keys into records, saves and reader settings', () => {
+    const keys = [
+      'other-site:token',
+      'arcade:record:star-catcher',
+      'sekken-suberi-v1',
+      'aga-reader',
+      'poi-ichimai:v1',
+      'star-catcher:best',
+      'poi-ichimai2:x',
+    ];
+    expect(siteStorage(keys, slugs)).toEqual({
+      records: ['arcade:record:star-catcher'],
+      saves: ['poi-ichimai:v1', 'sekken-suberi-v1', 'star-catcher:best'],
+      reader: ['aga-reader'],
+    });
+  });
+
+  it('finds the game a key belongs to', () => {
+    expect(slugOfKey('arcade:record:poi-ichimai', slugs)).toBe('poi-ichimai');
+    expect(slugOfKey('sekken-suberi-v1', slugs)).toBe('sekken-suberi');
+    expect(slugOfKey('aga-reader', slugs)).toBeUndefined();
+  });
+});
