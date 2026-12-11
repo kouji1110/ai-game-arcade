@@ -1,0 +1,28 @@
+import { z } from 'astro/zod';
+
+/** Lowercase words joined by single hyphens, e.g. "star-catcher". */
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** A file name inside the game folder, no directories. */
+const THUMBNAIL_PATTERN = /^[\w.-]+\.(png|jpe?g|webp|svg)$/;
+
+export const ASPECT_RATIOS = ['16:9', '4:3', '1:1', '3:4', '9:16'] as const;
+
+export function isValidSlug(value: string): boolean {
+  return SLUG_PATTERN.test(value);
+}
+
+/** Schema for public/play/<slug>/game.json. */
+export const gameSchema = z.object({
+  title: z.string().min(1).max(60),
+  description: z.string().min(1).max(300),
+  tags: z.array(z.string().regex(SLUG_PATTERN)).min(1).max(8),
+  publishedAt: z.coerce.date().refine((d) => !Number.isNaN(d.getTime()), 'Invalid date'),
+  aiTools: z.array(z.string().min(1)).min(1),
+  controls: z.string().min(1),
+  thumbnail: z.string().regex(THUMBNAIL_PATTERN).refine((f) => !f.includes('..')).optional(),
+  aspectRatio: z.enum(ASPECT_RATIOS).default('4:3'),
+  draft: z.boolean().default(false),
+});
+
+export type GameData = z.infer<typeof gameSchema>;

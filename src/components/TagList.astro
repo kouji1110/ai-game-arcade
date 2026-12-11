@@ -1,0 +1,25 @@
+---
+import type { TagCount } from '../lib/games';
+import { tagLabel } from '../lib/games';
+import { joinBase, tagPath } from '../lib/paths';
+
+interface Props {
+  tags: TagCount[];
+  current?: string;
+  total: number;
+}
+
+const { tags, current, total } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<nav class="tag-list" aria-label="タグで絞り込む">
+  <a href={joinBase(base, '')} aria-current={current ? undefined : 'page'}>すべて ({total})</a>
+  {
+    tags.map(({ tag, count }) => (
+      <a href={tagPath(base, tag)} aria-current={current === tag ? 'page' : undefined}>
+        {tagLabel(tag)} ({count})
+      </a>
+    ))
+  }
+</nav>

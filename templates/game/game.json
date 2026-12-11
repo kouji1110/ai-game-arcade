@@ -1,0 +1,10 @@
+{
+  "title": "{{TITLE}}",
+  "description": "ゲームの説明を1〜2文で書く。",
+  "tags": ["casual"],
+  "publishedAt": "{{DATE}}",
+  "aiTools": ["Claude Opus 5.5"],
+  "controls": "操作方法を書く（キーボードとタッチの両方）。",
+  "aspectRatio": "4:3",
+  "draft": true
+}

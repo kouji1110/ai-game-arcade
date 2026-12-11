@@ -1,0 +1,57 @@
+/**
+ * Validates every published game folder under public/play/.
+ * This runs in CI, so a broken game.json or missing file blocks deployment.
+ */
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { gameSchema, isValidSlug } from '../src/lib/game-schema';
+
+const PLAY_DIR = join(import.meta.dirname, '../public/play');
+
+const gameDirs = readdirSync(PLAY_DIR).filter((name) => statSync(join(PLAY_DIR, name)).isDirectory());
+
+describe('public/play', () => {
+  it('contains at least one game', () => {
+    expect(gameDirs.length).toBeGreaterThan(0);
+  });
+});
+
+describe.each(gameDirs)('game "%s"', (slug) => {
+  const dir = join(PLAY_DIR, slug);
+
+  it('has a valid slug as its folder name', () => {
+    expect(isValidSlug(slug)).toBe(true);
+  });
+
+  it('has an index.html', () => {
+    expect(existsSync(join(dir, 'index.html'))).toBe(true);
+  });
+
+  it('has a game.json that matches the schema', () => {
+    const raw = JSON.parse(readFileSync(join(dir, 'game.json'), 'utf8'));
+    const result = gameSchema.safeParse(raw);
+    expect(result.success, JSON.stringify(result.error?.issues)).toBe(true);
+  });
+
+  it('has its thumbnail file when one is declared', () => {
+    const raw = JSON.parse(readFileSync(join(dir, 'game.json'), 'utf8'));
+    if (raw.thumbnail) {
+      expect(existsSync(join(dir, raw.thumbnail))).toBe(true);
+    }
+  });
+
+  it('uses only relative paths and no remote scripts in index.html', () => {
+    const html = readFileSync(join(dir, 'index.html'), 'utf8');
+    // Root-absolute paths break under the GitHub Pages base path.
+    expect(html).not.toMatch(/(src|href)=["']\/(?!\/)/);
+    // Games must be self-contained; remote scripts can vanish or change.
+    expect(html).not.toMatch(/<script[^>]+src=["'](https?:)?\/\//);
+  });
+
+  it('has no leftover template placeholders', () => {
+    const html = readFileSync(join(dir, 'index.html'), 'utf8');
+    const json = readFileSync(join(dir, 'game.json'), 'utf8');
+    expect(html + json).not.toMatch(/\{\{[A-Z]+\}\}/);
+  });
+});

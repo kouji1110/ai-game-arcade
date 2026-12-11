@@ -1,0 +1,40 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { isNew, tagLabel } from '../lib/games';
+import { gamePath, thumbnailPath } from '../lib/paths';
+
+interface Props {
+  game: CollectionEntry<'games'>;
+  now: Date;
+}
+
+const { game, now } = Astro.props;
+const { title, description, tags, publishedAt, thumbnail } = game.data;
+const base = import.meta.env.BASE_URL;
+const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
+// Deterministic hue per game so cards without thumbnails still look distinct.
+const hue = [...game.id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 360;
+---
+
+<article class="card">
+  <a href={gamePath(base, game.id)} class="card-link">
+    <div class="card-thumb" style={`--hue: ${hue}`}>
+      {
+        thumbnail ? (
+          <img src={thumbnailPath(base, game.id, thumbnail)} alt="" loading="lazy" />
+        ) : (
+          <span class="card-thumb-fallback">{title}</span>
+        )
+      }
+      {isNew(publishedAt, now) && <span class="badge-new">NEW</span>}
+    </div>
+    <div class="card-body">
+      <h2 class="card-title">{title}</h2>
+      <p class="card-desc">{description}</p>
+      <p class="card-meta">
+        <time datetime={publishedAt.toISOString()}>{dateLabel}</time>
+        {tags.map((tag) => <span class="tag">{tagLabel(tag)}</span>)}
+      </p>
+    </div>
+  </a>
+</article>

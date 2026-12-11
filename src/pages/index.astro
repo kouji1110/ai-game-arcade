@@ -1,0 +1,22 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GameCard from '../components/GameCard.astro';
+import TagList from '../components/TagList.astro';
+import { collectTags, publishedGames } from '../lib/games';
+
+const games = publishedGames(await getCollection('games'));
+const tags = collectTags(games);
+const now = new Date();
+---
+
+<BaseLayout>
+  <section class="hero">
+    <h1>AIが作ったゲームで、ちょっと遊ぼう。</h1>
+    <p>ブラウザですぐ遊べるミニゲームを毎日追加しています。現在 {games.length} 本。</p>
+  </section>
+  <TagList tags={tags} total={games.length} />
+  <div class="grid">
+    {games.map((game) => <GameCard game={game} now={now} />)}
+  </div>
+</BaseLayout>

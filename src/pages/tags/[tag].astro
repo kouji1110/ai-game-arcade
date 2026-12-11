@@ -1,0 +1,29 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GameCard from '../../components/GameCard.astro';
+import TagList from '../../components/TagList.astro';
+import { collectTags, publishedGames, tagLabel } from '../../lib/games';
+
+export const getStaticPaths = (async () => {
+  const games = publishedGames(await getCollection('games'));
+  return collectTags(games).map(({ tag }) => ({ params: { tag } }));
+}) satisfies GetStaticPaths;
+
+const { tag } = Astro.params;
+const all = publishedGames(await getCollection('games'));
+const games = all.filter((g) => g.data.tags.includes(tag));
+const now = new Date();
+---
+
+<BaseLayout title={`${tagLabel(tag)}のゲーム`}>
+  <section class="hero">
+    <h1>{tagLabel(tag)}のゲーム</h1>
+    <p>{games.length} 本</p>
+  </section>
+  <TagList tags={collectTags(all)} current={tag} total={all.length} />
+  <div class="grid">
+    {games.map((game) => <GameCard game={game} now={now} />)}
+  </div>
+</BaseLayout>

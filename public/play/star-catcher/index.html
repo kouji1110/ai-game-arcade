@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <title>ほしひろい</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #000;
+        overflow: hidden;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <script>
+      'use strict';
+
+      const W = 800;
+      const H = 600;
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+      let scale = 1;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      function resize() {
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        scale = Math.min(canvas.width / W, canvas.height / H);
+        offsetX = (canvas.width - W * scale) / 2;
+        offsetY = (canvas.height - H * scale) / 2;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      // ---- Input ----
+      const keys = new Set();
+      const pointer = { x: W / 2, active: false };
+      window.addEventListener('keydown', (e) => {
+        keys.add(e.code);
+        if (['ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+        if (e.code === 'Space' || e.code === 'Enter') onPress();
+      });
+      window.addEventListener('keyup', (e) => keys.delete(e.code));
+      function toLogicalX(e) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = canvas.width / rect.width;
+        return ((e.clientX - rect.left) * dpr - offsetX) / scale;
+      }
+      canvas.addEventListener('pointerdown', (e) => {
+        pointer.x = toLogicalX(e);
+        pointer.active = true;
+        onPress();
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (pointer.active || e.pointerType === 'mouse') pointer.x = toLogicalX(e);
+        if (e.pointerType === 'mouse') pointer.active = true;
+      });
+      window.addEventListener('pointerup', (e) => {
+        if (e.pointerType !== 'mouse') pointer.active = false;
+      });
+
+      // ---- Storage (may be unavailable in some iframes) ----
+      const BEST_KEY = 'star-catcher:best';
+      function loadBest() {
+        try {
+          return Number(localStorage.getItem(BEST_KEY)) || 0;
+        } catch {
+          return 0;
+        }
+      }
+      function saveBest(value) {
+        try {
+          localStorage.setItem(BEST_KEY, String(value));
+        } catch {
+          /* ignore */
+        }
+      }
+
+      // ---- Background stars (static decoration) ----
+      const sky = Array.from({ length: 80 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 1.5 + 0.3,
+        t: Math.random() * Math.PI * 2,
+      }));
+
+      // ---- State ----
+      const PLAYER_W = 110;
+      const PLAYER_Y = H - 60;
+      const PLAYER_SPEED = 520;
+      let state = 'title';
+      let score = 0;
+      let best = loadBest();
+      let lives = 3;
+      let elapsed = 0;
+      let spawnTimer = 0;
+      let hurtTimer = 0;
+      let playerX = W / 2;
+      let items = [];
+      let particles = [];
+
+      function onPress() {
+        if (state === 'title' || (state === 'over' && elapsed > 0.8)) startGame();
+      }
+
+      function startGame() {
+        state = 'playing';
+        score = 0;
+        lives = 3;
+        elapsed = 0;
+        spawnTimer = 0;
+        hurtTimer = 0;
+        playerX = W / 2;
+        items = [];
+        particles = [];
+      }
+
+      function spawnItem() {
+        const level = Math.min(elapsed / 60, 1); // ramps up over one minute
+        const roll = Math.random();
+        const kind = roll < 0.06 ? 'rainbow' : roll < 0.3 + level * 0.2 ? 'meteor' : 'star';
+        items.push({
+          kind,
+          x: 30 + Math.random() * (W - 60),
+          y: -30,
+          vy: 140 + Math.random() * 80 + level * 220,
+          vx: kind === 'meteor' ? (Math.random() - 0.5) * 80 : 0,
+          r: kind === 'meteor' ? 22 : 18,
+          spin: Math.random() * Math.PI,
+        });
+      }
+
+      function burst(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const s = 60 + Math.random() * 180;
+          particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.6, color });
+        }
+      }
+
+      function update(dt) {
+        elapsed += dt;
+        sky.forEach((s) => (s.t += dt * 2));
+        particles = particles
+          .map((p) => ({ ...p, x: p.x + p.vx * dt, y: p.y + p.vy * dt, vy: p.vy + 300 * dt, life: p.life - dt }))
+          .filter((p) => p.life > 0);
+        if (state !== 'playing') return;
+
+        // Move player
+        let dir = 0;
+        if (keys.has('ArrowLeft') || keys.has('KeyA')) dir -= 1;
+        if (keys.has('ArrowRight') || keys.has('KeyD')) dir += 1;
+        if (dir !== 0) {
+          pointer.active = false;
+          playerX += dir * PLAYER_SPEED * dt;
+        } else if (pointer.active) {
+          const diff = pointer.x - playerX;
+          playerX += Math.sign(diff) * Math.min(Math.abs(diff), PLAYER_SPEED * 1.6 * dt);
+        }
+        playerX = Math.max(PLAYER_W / 2, Math.min(W - PLAYER_W / 2, playerX));
+
+        // Spawn
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          spawnItem();
+          spawnTimer = Math.max(0.28, 0.9 - elapsed * 0.01);
+        }
+
+        hurtTimer = Math.max(0, hurtTimer - dt);
+
+        // Move items and resolve catches
+        const remaining = [];
+        for (const it of items) {
+          it.y += it.vy * dt;
+          it.x += it.vx * dt;
+          it.spin += dt * 3;
+          const caught =
+            it.y + it.r > PLAYER_Y - 14 && it.y - it.r < PLAYER_Y + 10 && Math.abs(it.x - playerX) < PLAYER_W / 2 + it.r * 0.5;
+          if (caught) {
+            if (it.kind === 'meteor') {
+              if (hurtTimer === 0) {
+                lives -= 1;
+                hurtTimer = 1;
+                burst(it.x, it.y, '#ff6b4a', 24);
+              }
+            } else {
+              score += it.kind === 'rainbow' ? 5 : 1;
+              burst(it.x, it.y, it.kind === 'rainbow' ? '#b48cff' : '#ffe066', 14);
+            }
+            continue;
+          }
+          if (it.y - it.r < H) remaining.push(it);
+        }
+        items = remaining;
+
+        if (lives <= 0) {
+          state = 'over';
+          elapsed = 0;
+          if (score > best) {
+            best = score;
+            saveBest(best);
+          }
+        }
+      }
+
+      // ---- Drawing ----
+      function drawStar(x, y, r, rot, fill) {
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const rad = i % 2 === 0 ? r : r * 0.45;
+          const a = rot + (i * Math.PI) / 5 - Math.PI / 2;
+          ctx.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad);
+        }
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+
+      function drawMeteor(it) {
+        const grad = ctx.createLinearGradient(it.x - it.vx * 0.3, it.y - 70, it.x, it.y);
+        grad.addColorStop(0, 'rgba(255,120,60,0)');
+        grad.addColorStop(1, 'rgba(255,120,60,0.7)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = it.r;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(it.x - it.vx * 0.3, it.y - 70);
+        ctx.lineTo(it.x, it.y);
+        ctx.stroke();
+        ctx.fillStyle = '#8a5a44';
+        ctx.beginPath();
+        ctx.arc(it.x, it.y, it.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#6b4433';
+        ctx.beginPath();
+        ctx.arc(it.x - 6, it.y - 4, 5, 0, Math.PI * 2);
+        ctx.arc(it.x + 7, it.y + 6, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawPlayer() {
+        if (hurtTimer > 0 && Math.floor(hurtTimer * 10) % 2 === 0) return;
+        const x = playerX;
+        const y = PLAYER_Y;
+        ctx.fillStyle = '#5ee0ff';
+        ctx.beginPath();
+        ctx.moveTo(x - PLAYER_W / 2, y - 14);
+        ctx.lineTo(x + PLAYER_W / 2, y - 14);
+        ctx.lineTo(x + PLAYER_W / 2 - 14, y + 22);
+        ctx.lineTo(x - PLAYER_W / 2 + 14, y + 22);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#2b9fc4';
+        ctx.fillRect(x - PLAYER_W / 2, y - 18, PLAYER_W, 6);
+      }
+
+      function draw() {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
+
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#0b0d2a');
+        bg.addColorStop(1, '#2a1b4d');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        sky.forEach((s) => {
+          ctx.globalAlpha = 0.4 + Math.sin(s.t) * 0.3;
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(s.x, s.y, s.r * 2, s.r * 2);
+        });
+        ctx.globalAlpha = 1;
+
+        ctx.fillStyle = '#1a1235';
+        ctx.fillRect(0, H - 30, W, 30);
+
+        items.forEach((it) => {
+          if (it.kind === 'meteor') drawMeteor(it);
+          else if (it.kind === 'rainbow') drawStar(it.x, it.y, it.r + 4, it.spin, `hsl(${(it.spin * 80) % 360} 90% 70%)`);
+          else drawStar(it.x, it.y, it.r, it.spin, '#ffe066');
+        });
+
+        particles.forEach((p) => {
+          ctx.globalAlpha = Math.max(p.life / 0.6, 0);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+        });
+        ctx.globalAlpha = 1;
+
+        if (state === 'playing') drawPlayer();
+
+        // HUD
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 26px sans-serif';
+        ctx.fillText(`スコア ${score}`, 20, 40);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ff6b8a';
+        ctx.fillText('♥'.repeat(Math.max(lives, 0)), W - 20, 40);
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fff';
+        if (state === 'title') {
+          ctx.font = 'bold 64px sans-serif';
+          ctx.fillText('ほしひろい', W / 2, H / 2 - 40);
+          ctx.font = '22px sans-serif';
+          ctx.fillText('星をあつめて、いん石はよけよう', W / 2, H / 2 + 10);
+          ctx.fillText('← → キー / ドラッグで移動', W / 2, H / 2 + 45);
+          ctx.font = 'bold 26px sans-serif';
+          ctx.fillStyle = '#ffcc33';
+          ctx.fillText('タップ または スペースでスタート', W / 2, H / 2 + 100);
+          if (best > 0) {
+            ctx.fillStyle = '#a3a7c9';
+            ctx.font = '20px sans-serif';
+            ctx.fillText(`ベスト ${best}`, W / 2, H / 2 + 140);
+          }
+        } else if (state === 'over') {
+          ctx.fillStyle = 'rgba(0,0,0,0.5)';
+          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 56px sans-serif';
+          ctx.fillText('GAME OVER', W / 2, H / 2 - 30);
+          ctx.font = '28px sans-serif';
+          ctx.fillText(`スコア ${score}　ベスト ${best}`, W / 2, H / 2 + 20);
+          if (elapsed > 0.8) {
+            ctx.fillStyle = '#ffcc33';
+            ctx.font = 'bold 24px sans-serif';
+            ctx.fillText('タップ または スペースでもう一度', W / 2, H / 2 + 80);
+          }
+        }
+      }
+
+      let last = performance.now();
+      function loop(now) {
+        const dt = Math.min((now - last) / 1000, 1 / 20);
+        last = now;
+        update(dt);
+        draw();
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    </script>
+  </body>
+</html>
