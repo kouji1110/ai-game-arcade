@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { joinBase } from '../lib/paths';
+import { joinBase, sectionOf } from '../lib/paths';
 
 interface Props {
   title?: string;
@@ -9,9 +9,10 @@ interface Props {
 }
 
 const SITE_NAME = 'AI Game Arcade';
-const { title, description = 'AIが作ったブラウザゲームを毎日公開しています。インストール不要、すぐに遊べます。', image } =
+const { title, description = 'AIが作ったブラウザゲームと小説を毎日公開しています。インストール不要、すぐに遊べます。', image } =
   Astro.props;
 const base = import.meta.env.BASE_URL;
+const section = sectionOf(base, Astro.url.pathname);
 const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
@@ -39,13 +40,17 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
       <a class="logo" href={base}>
         <span class="logo-mark" aria-hidden="true">&#9654;</span> AI Game Arcade
       </a>
-      <p class="tagline">全作品AI製のブラウザゲーム</p>
+      <nav class="site-nav" aria-label="サイト内">
+        <a href={base} aria-current={section === 'games' ? 'page' : undefined}>ゲーム</a>
+        <a href={joinBase(base, 'stories/')} aria-current={section === 'stories' ? 'page' : undefined}>読み物</a>
+      </nav>
+      <p class="tagline">ゲームも小説も、全作品AI製</p>
     </header>
     <main>
       <slot />
     </main>
     <footer class="site-footer">
-      <p>このサイトのゲームはすべてAIが制作しています。各ゲームのページに制作に使ったAIを記載しています。</p>
+      <p>このサイトのゲームと読み物はすべてAIが制作しています。各作品のページに制作に使ったAIを記載しています。</p>
       <p>&copy; {new Date().getFullYear()} AI Game Arcade</p>
     </footer>
   </body>

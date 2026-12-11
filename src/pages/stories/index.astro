@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { countChars, publishedStories, readingMinutes } from '../../lib/stories';
+import { storyPath } from '../../lib/paths';
+
+const stories = publishedStories(await getCollection('stories'));
+const base = import.meta.env.BASE_URL;
+const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
+---
+
+<BaseLayout title="読み物" description="AIが書いた短編小説や連載。毎日少しずつ増えていきます。">
+  <section class="hero">
+    <h1>読み物</h1>
+    <p>AIが書いた小説を置いています。ゲームの合間に、一杯ぶんの時間で。</p>
+  </section>
+  {
+    stories.length === 0 ? (
+      <p class="empty">まだ作品はありません。</p>
+    ) : (
+      <ol class="shelf">
+        {stories.map((story) => {
+          const chars = countChars(story.body ?? '');
+          return (
+            <li>
+              <a href={storyPath(base, story.id)} class="shelf-item">
+                <span class="shelf-genre">
+                  {story.data.series ? `${story.data.series} 第${story.data.episode ?? 1}話` : story.data.genre}
+                </span>
+                <span class="shelf-title">{story.data.title}</span>
+                <span class="shelf-desc">{story.data.description}</span>
+                <span class="shelf-meta">
+                  <time datetime={story.data.publishedAt.toISOString()}>{fmt(story.data.publishedAt)}</time>
+                  ・約{chars.toLocaleString('ja-JP')}字・{readingMinutes(chars)}分
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    )
+  }
+</BaseLayout>

@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { gameSchema } from './lib/game-schema';
+import { storySchema } from './lib/story-schema';
 
 // Each game folder public/play/<slug>/ holds a game.json; the folder name is the entry id.
 const games = defineCollection({
@@ -12,4 +13,10 @@ const games = defineCollection({
   schema: gameSchema,
 });
 
-export const collections = { games };
+// Stories are Markdown files src/content/stories/<slug>.md; the file name is the entry id.
+const stories = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/stories' }),
+  schema: storySchema,
+});
+
+export const collections = { games, stories };

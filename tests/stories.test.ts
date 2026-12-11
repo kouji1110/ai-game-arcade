@@ -1,0 +1,79 @@
+import { describe, expect, it } from 'vitest';
+import { countChars, publishedStories, readingMinutes, seriesNeighbors } from '../src/lib/stories';
+import { sectionOf, storiesPath, storyPath } from '../src/lib/paths';
+
+const story = (id: string, publishedAt: string, extra: { draft?: boolean; series?: string; episode?: number } = {}) => ({
+  id,
+  data: { title: id, publishedAt: new Date(publishedAt), draft: false, ...extra },
+});
+
+describe('publishedStories', () => {
+  it('drops drafts and sorts newest first, then by title', () => {
+    const input = [
+      story('b', '2026-12-10'),
+      story('a', '2026-12-11'),
+      story('d', '2026-12-12', { draft: true }),
+      story('c', '2026-12-11'),
+    ];
+    expect(publishedStories(input).map((s) => s.id)).toEqual(['a', 'c', 'b']);
+  });
+});
+
+describe('countChars', () => {
+  it('ignores front matter, whitespace and markdown markup', () => {
+    const md = '---\ntitle: x\n---\n\n# 見出し\n\n　本文、です。\n\n---\n\n*強調* と [リンク](https://example.com)\n';
+    expect(countChars(md)).toBe([...'見出し本文、です。強調とリンク'].length);
+  });
+
+  it('counts surrogate pairs as one character', () => {
+    expect(countChars('𠮷野家')).toBe(3);
+  });
+});
+
+describe('readingMinutes', () => {
+  it('rounds and never goes below one minute', () => {
+    expect(readingMinutes(0)).toBe(1);
+    expect(readingMinutes(1200)).toBe(2);
+    expect(readingMinutes(5600)).toBe(11);
+  });
+});
+
+describe('seriesNeighbors', () => {
+  const all = [
+    story('ep2', '2026-12-12', { series: 's', episode: 2 }),
+    story('ep1', '2026-12-11', { series: 's', episode: 1 }),
+    story('ep3', '2026-12-13', { series: 's', episode: 3 }),
+    story('other', '2026-12-11', { series: 't', episode: 1 }),
+    story('solo', '2026-12-11'),
+  ];
+
+  it('links episodes of the same series in episode order', () => {
+    const { prev, next } = seriesNeighbors(all[0], all);
+    expect(prev?.id).toBe('ep1');
+    expect(next?.id).toBe('ep3');
+  });
+
+  it('has no neighbours at the ends or outside a series', () => {
+    expect(seriesNeighbors(all[1], all).prev).toBeUndefined();
+    expect(seriesNeighbors(all[2], all).next).toBeUndefined();
+    expect(seriesNeighbors(all[4], all)).toEqual({});
+  });
+});
+
+describe('story paths and sections', () => {
+  it('builds story URLs under the base', () => {
+    expect(storiesPath('/ai-game-arcade')).toBe('/ai-game-arcade/stories/');
+    expect(storyPath('/ai-game-arcade/', 'x')).toBe('/ai-game-arcade/stories/x/');
+  });
+
+  it('maps pages to navigation sections', () => {
+    const base = '/ai-game-arcade';
+    expect(sectionOf(base, '/ai-game-arcade/')).toBe('games');
+    expect(sectionOf(base, '/ai-game-arcade')).toBe('games');
+    expect(sectionOf(base, '/ai-game-arcade/games/x/')).toBe('games');
+    expect(sectionOf(base, '/ai-game-arcade/tags/puzzle/')).toBe('games');
+    expect(sectionOf(base, '/ai-game-arcade/stories/')).toBe('stories');
+    expect(sectionOf(base, '/ai-game-arcade/stories/x/')).toBe('stories');
+    expect(sectionOf(base, '/ai-game-arcade/404/')).toBeUndefined();
+  });
+});

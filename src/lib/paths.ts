@@ -22,3 +22,24 @@ export function thumbnailPath(base: string, slug: string, file: string): string 
 export function tagPath(base: string, tag: string): string {
   return joinBase(base, `tags/${tag}/`);
 }
+
+export function storiesPath(base: string): string {
+  return joinBase(base, 'stories/');
+}
+
+export function storyPath(base: string, slug: string): string {
+  return joinBase(base, `stories/${slug}/`);
+}
+
+export type Section = 'games' | 'stories';
+
+/** Which top-level section a page belongs to, for highlighting the site navigation. */
+export function sectionOf(base: string, pathname: string): Section | undefined {
+  const home = joinBase(base, '');
+  const path = pathname.endsWith('/') ? pathname : `${pathname}/`;
+  if (path.startsWith(joinBase(base, 'stories/'))) return 'stories';
+  if (path === home || path.startsWith(joinBase(base, 'games/')) || path.startsWith(joinBase(base, 'tags/'))) {
+    return 'games';
+  }
+  return undefined;
+}

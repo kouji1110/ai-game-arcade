@@ -1,0 +1,126 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { countChars, publishedStories, readingMinutes, seriesNeighbors } from '../../lib/stories';
+import { storiesPath, storyPath } from '../../lib/paths';
+
+export const getStaticPaths = (async () => {
+  const stories = publishedStories(await getCollection('stories'));
+  return stories.map((story) => ({ params: { slug: story.id }, props: { story, all: stories } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  story: CollectionEntry<'stories'>;
+  all: CollectionEntry<'stories'>[];
+}
+
+const { story, all } = Astro.props;
+const { title, description, genre, publishedAt, aiTools, series, episode } = story.data;
+const { Content } = await render(story);
+const base = import.meta.env.BASE_URL;
+const chars = countChars(story.body ?? '');
+const { prev, next } = seriesNeighbors(story, all);
+const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
+---
+
+<BaseLayout title={title} description={description}>
+  <p class="back"><a href={storiesPath(base)}>&larr; 読み物一覧へ</a></p>
+
+  <div class="reader-tools" role="group" aria-label="表示の設定">
+    <button type="button" data-toggle="vertical" aria-pressed="false">縦書き</button>
+    <button type="button" data-size="-1" aria-label="文字を小さく">小</button>
+    <button type="button" data-size="1" aria-label="文字を大きく">大</button>
+  </div>
+
+  <article class="paper" id="paper">
+    <div class="paper-scroll" id="paper-scroll">
+      <header class="story-head">
+        <p class="story-genre">{series ? `${series} 第${episode ?? 1}話` : genre}</p>
+        <h1 class="story-title">{title}</h1>
+        <p class="story-meta">約{chars.toLocaleString('ja-JP')}字・{readingMinutes(chars)}分</p>
+      </header>
+      <div class="story-body">
+        <Content />
+      </div>
+      <p class="story-end">了</p>
+    </div>
+  </article>
+
+  {
+    (prev || next) && (
+      <nav class="story-nav" aria-label="同じシリーズ">
+        {prev && <a href={storyPath(base, prev.id)}>&larr; {prev.data.title}</a>}
+        {next && <a href={storyPath(base, next.id)}>{next.data.title} &rarr;</a>}
+      </nav>
+    )
+  }
+
+  <section class="game-info story-info">
+    <dl>
+      <dt>執筆AI</dt>
+      <dd>{aiTools.join(' / ')}</dd>
+      <dt>公開日</dt>
+      <dd><time datetime={publishedAt.toISOString()}>{dateLabel}</time></dd>
+    </dl>
+  </section>
+</BaseLayout>
+
+<script>
+  const KEY = 'aga-reader';
+  const paper = document.getElementById('paper');
+  const scroller = document.getElementById('paper-scroll');
+  const verticalBtn = document.querySelector<HTMLButtonElement>('[data-toggle="vertical"]');
+  const SIZES = [0.92, 1, 1.1, 1.22];
+
+  let prefs = { vertical: false, size: 1 };
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+    if (saved && typeof saved === 'object') prefs = { ...prefs, ...saved };
+  } catch {
+    // Storage may be unavailable; defaults are fine.
+  }
+
+  function apply() {
+    if (!paper || !scroller) return;
+    prefs.size = Math.min(SIZES.length - 1, Math.max(0, Number(prefs.size) || 0));
+    paper.classList.toggle('is-vertical', Boolean(prefs.vertical));
+    paper.style.setProperty('--story-scale', String(SIZES[prefs.size]));
+    verticalBtn?.setAttribute('aria-pressed', String(Boolean(prefs.vertical)));
+    verticalBtn && (verticalBtn.textContent = prefs.vertical ? '横書き' : '縦書き');
+    // In vertical-rl the story starts at the right edge.
+    if (prefs.vertical) scroller.scrollLeft = scroller.scrollWidth;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(prefs));
+    } catch {
+      // Ignore.
+    }
+  }
+
+  verticalBtn?.addEventListener('click', () => {
+    prefs.vertical = !prefs.vertical;
+    apply();
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-size]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      prefs.size += Number(btn.dataset.size);
+      apply();
+    }),
+  );
+  // A vertical mouse wheel moves through vertical text sideways.
+  scroller?.addEventListener(
+    'wheel',
+    (e) => {
+      if (!prefs.vertical || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      // In vertical-rl, scrollLeft runs from 0 (start, right edge) down to -max (end).
+      const max = scroller.scrollWidth - scroller.clientWidth;
+      const atStart = scroller.scrollLeft >= -1;
+      const atEnd = scroller.scrollLeft <= -max + 1;
+      if (max <= 0 || (e.deltaY < 0 && atStart) || (e.deltaY > 0 && atEnd)) return;
+      e.preventDefault();
+      scroller.scrollLeft -= e.deltaY;
+    },
+    { passive: false },
+  );
+  apply();
+</script>

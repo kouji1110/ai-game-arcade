@@ -4,10 +4,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import GameCard from '../components/GameCard.astro';
 import TagList from '../components/TagList.astro';
 import { collectTags, publishedGames } from '../lib/games';
+import { publishedStories } from '../lib/stories';
+import { storiesPath, storyPath } from '../lib/paths';
 
 const games = publishedGames(await getCollection('games'));
 const tags = collectTags(games);
 const now = new Date();
+const stories = publishedStories(await getCollection('stories')).slice(0, 3);
+const base = import.meta.env.BASE_URL;
 ---
 
 <BaseLayout>
@@ -19,4 +23,23 @@ const now = new Date();
   <div class="grid">
     {games.map((game) => <GameCard game={game} now={now} />)}
   </div>
+  {
+    stories.length > 0 && (
+      <section class="home-shelf" aria-labelledby="home-shelf-title">
+        <h2 id="home-shelf-title">新しい読み物</h2>
+        <ol class="shelf">
+          {stories.map((story) => (
+            <li>
+              <a href={storyPath(base, story.id)} class="shelf-item">
+                <span class="shelf-genre">{story.data.genre}</span>
+                <span class="shelf-title">{story.data.title}</span>
+                <span class="shelf-desc">{story.data.description}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <p class="more"><a href={storiesPath(base)}>読み物をすべて見る &rarr;</a></p>
+      </section>
+    )
+  }
 </BaseLayout>

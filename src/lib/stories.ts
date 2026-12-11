@@ -1,0 +1,50 @@
+interface StoryLike {
+  id: string;
+  data: { title: string; publishedAt: Date; draft: boolean; series?: string; episode?: number };
+}
+
+/** Japanese prose read at roughly this many characters per minute. */
+const CHARS_PER_MINUTE = 500;
+
+/** Non-draft stories, newest first; ties broken by title. Returns a new array. */
+export function publishedStories<T extends StoryLike>(entries: readonly T[]): T[] {
+  return entries
+    .filter((s) => !s.data.draft)
+    .toSorted(
+      (a, b) =>
+        b.data.publishedAt.getTime() - a.data.publishedAt.getTime() ||
+        a.data.title.localeCompare(b.data.title, 'ja'),
+    );
+}
+
+/** Counts readable characters in Markdown: drops markup, whitespace and front matter. */
+export function countChars(markdown: string): number {
+  const body = markdown.replace(/^---\n[\s\S]*?\n---\n?/, '');
+  const text = body
+    .replace(/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/gm, '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/^\s*(?:#{1,6}|>|[-*+]|\d+\.)\s+/gm, '')
+    .replace(/[*_`~#]/g, '')
+    .replace(/\s+/g, '');
+  return [...text].length;
+}
+
+/** Estimated reading time in whole minutes, at least 1. */
+export function readingMinutes(chars: number): number {
+  return Math.max(1, Math.round(chars / CHARS_PER_MINUTE));
+}
+
+/** Previous and next episode in the same series, ordered by episode number. */
+export function seriesNeighbors<T extends StoryLike>(
+  story: T,
+  entries: readonly T[],
+): { prev?: T; next?: T } {
+  const { series } = story.data;
+  if (!series) return {};
+  const episodes = entries
+    .filter((s) => s.data.series === series)
+    .toSorted((a, b) => (a.data.episode ?? 0) - (b.data.episode ?? 0));
+  const i = episodes.findIndex((s) => s.id === story.id);
+  return { prev: episodes[i - 1], next: episodes[i + 1] };
+}
