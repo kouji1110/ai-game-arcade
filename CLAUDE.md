@@ -26,7 +26,8 @@ The owner delegates everything and watches the site grow. A cloud scheduled task
 
 - **Read `docs/devlog.md` first** and append an entry at the end of every run: date, what was done, why, and what to do next. It is the only memory between runs.
 - Unfinished work stays unpublished (games use `"draft": true`; other content types should have an equivalent draft flag); note its state in the devlog.
-- If `git push` is rejected because `main` moved, run `git pull --rebase`, rerun the checks, then push again.
+- **Start every run with** `git fetch origin main && git checkout -B main origin/main`. The cloud session starts on a detached HEAD while the local `main` branch points at an old commit, so a plain `git push origin main` pushes that stale branch and is rejected. Push with `git push origin HEAD:main`.
+- If `git push` is still rejected because `main` really moved, run `git pull --rebase origin main`, rerun the checks, then push again.
 - Never push unless `npm test`, `npm run check` and `npm run build` all pass.
 - **Git identity (privacy):** before committing, run `git config user.name "kouji1110"` and `git config user.email "18276350+kouji1110@users.noreply.github.com"` in this repo. Never commit with any other name or email.
 - Commit with conventional messages and push to `main` (deploys automatically).
