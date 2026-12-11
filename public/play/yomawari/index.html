@@ -1,0 +1,1361 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <title>夜回り</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #0b1020;
+        overflow: hidden;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <script>
+      'use strict';
+
+      const W = 800;
+      const H = 600;
+      const SLUG = 'yomawari';
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+      const SERIF = '"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP",serif';
+      let scale = 1;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      function resize() {
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(window.innerWidth * dpr);
+        canvas.height = Math.round(window.innerHeight * dpr);
+        scale = Math.min(canvas.width / W, canvas.height / H);
+        offsetX = (canvas.width - W * scale) / 2;
+        offsetY = (canvas.height - H * scale) / 2;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      // ---------- save ----------
+      const save = { best: 0, cleared: false, bestCho: 0, offset: 0, muted: false };
+      try {
+        const raw = JSON.parse(localStorage.getItem('yomawari:save') || 'null');
+        if (raw && typeof raw === 'object') Object.assign(save, raw);
+      } catch (e) {
+        /* ignore */
+      }
+      function writeSave() {
+        try {
+          localStorage.setItem('yomawari:save', JSON.stringify(save));
+        } catch (e) {
+          /* ignore */
+        }
+        publishRecord();
+      }
+      // Shared with the site's "あなたの記録" (key arcade:record:<slug>).
+      function publishRecord() {
+        try {
+          if (save.best <= 0) return;
+          const where = save.cleared ? '町内一周' : `${CHO_NAMES[Math.max(0, save.bestCho - 1)]}まで`;
+          const label = `${where} さいこう ${save.best}点`;
+          localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label, updatedAt: Date.now() }));
+        } catch (e) {
+          /* ignore */
+        }
+      }
+
+      // ---------- course ----------
+      // 16 steps per bar (16th notes). x = clack.
+      const CHO_NAMES = ['一丁目', '二丁目', '三丁目', '四丁目'];
+      const COURSE = [
+        {
+          bpm: 84,
+          phrases: ['x...x...........', 'x...x...x...x...', 'x.......x.......', 'x...x...x.......', 'x.......x...x...', 'x...x...x.x.....'],
+        },
+        {
+          bpm: 94,
+          phrases: ['x.x.x...x.......', 'x...x.x.x...x...', 'x.x.x.x.x.......', '..x...x...x.x...', 'x.x...x.x...x...', 'x...x.x...x.x.x.'],
+        },
+        {
+          bpm: 104,
+          phrases: ['x..x..x...x.....', 'x.x.xx..x.......', 'x...x..x..x.x...', 'xx..x...xx..x...', 'x..x..x..x..x...', 'x.x.x.xxx.......'],
+        },
+        {
+          bpm: 114,
+          phrases: ['x.xx.x..x.......', '..x..x..x.x.x...', 'xxx.x...xxx.x...', 'x..x..x.x.x.xx..', 'x.x.xx.x..x.x...', 'x...x...xxxx.x..'],
+        },
+      ];
+      const GOOD = 0.055;
+      const OK = 0.11;
+      const MAX_LIVES = 4;
+
+      // ---------- audio ----------
+      let ac = null;
+      let master = null;
+      let noiseBuf = null;
+      let windGain = null;
+      function ensureAudio() {
+        if (!ac) {
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            ac = new AC();
+            master = ac.createGain();
+            master.gain.value = save.muted ? 0 : 0.9;
+            master.connect(ac.destination);
+            noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+            const d = noiseBuf.getChannelData(0);
+            for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+            startWind();
+          } catch (e) {
+            ac = null;
+            return;
+          }
+        }
+        if (ac.state === 'suspended' && state !== 'paused') ac.resume();
+      }
+      function startWind() {
+        const src = ac.createBufferSource();
+        src.buffer = noiseBuf;
+        src.loop = true;
+        const lp = ac.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 380;
+        const lfo = ac.createOscillator();
+        const lfoGain = ac.createGain();
+        lfo.frequency.value = 0.13;
+        lfoGain.gain.value = 160;
+        lfo.connect(lfoGain).connect(lp.frequency);
+        windGain = ac.createGain();
+        windGain.gain.value = 0.05;
+        src.connect(lp).connect(windGain).connect(master);
+        src.start();
+        lfo.start();
+      }
+      function clack(t, who) {
+        if (!ac) return;
+        // two hard wooden blocks: a pitched knock plus a short bright click
+        const base = who === 'lead' ? 1180 : 1420;
+        const vol = who === 'lead' ? 0.55 : 0.5;
+        for (const [f, g, d] of [
+          [base, vol, 0.07],
+          [base * 2.71, vol * 0.35, 0.035],
+        ]) {
+          const o = ac.createOscillator();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(f * 1.04, t);
+          o.frequency.exponentialRampToValueAtTime(f, t + 0.02);
+          const e = ac.createGain();
+          e.gain.setValueAtTime(0.0001, t);
+          e.gain.linearRampToValueAtTime(g, t + 0.002);
+          e.gain.exponentialRampToValueAtTime(0.0001, t + d);
+          o.connect(e).connect(master);
+          o.start(t);
+          o.stop(t + d + 0.02);
+        }
+        const n = ac.createBufferSource();
+        n.buffer = noiseBuf;
+        const bp = ac.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = who === 'lead' ? 2600 : 3200;
+        bp.Q.value = 3;
+        const ne = ac.createGain();
+        ne.gain.setValueAtTime(0.5, t);
+        ne.gain.exponentialRampToValueAtTime(0.0001, t + 0.025);
+        n.connect(bp).connect(ne).connect(master);
+        n.start(t, Math.random() * 1.5, 0.04);
+      }
+      function footstep(t, strong) {
+        if (!ac) return;
+        const n = ac.createBufferSource();
+        n.buffer = noiseBuf;
+        const lp = ac.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = strong ? 900 : 700;
+        const hp = ac.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 150;
+        const e = ac.createGain();
+        const v = strong ? 0.32 : 0.2;
+        e.gain.setValueAtTime(0.0001, t);
+        e.gain.linearRampToValueAtTime(v, t + 0.015);
+        e.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+        n.connect(hp).connect(lp).connect(e).connect(master);
+        n.start(t, Math.random() * 1.5, 0.16);
+      }
+      function thud() {
+        if (!ac) return;
+        const t = ac.currentTime;
+        const o = ac.createOscillator();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(180, t);
+        o.frequency.exponentialRampToValueAtTime(80, t + 0.15);
+        const e = ac.createGain();
+        e.gain.setValueAtTime(0.25, t);
+        e.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+        o.connect(e).connect(master);
+        o.start(t);
+        o.stop(t + 0.2);
+      }
+      function chime(t) {
+        if (!ac) return;
+        for (const [f, g] of [
+          [1318, 0.08],
+          [1976, 0.05],
+          [2637, 0.03],
+        ]) {
+          const o = ac.createOscillator();
+          o.type = 'sine';
+          o.frequency.value = f;
+          const e = ac.createGain();
+          e.gain.setValueAtTime(0.0001, t);
+          e.gain.linearRampToValueAtTime(g, t + 0.005);
+          e.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+          o.connect(e).connect(master);
+          o.start(t);
+          o.stop(t + 1.3);
+        }
+      }
+      function setMuted(m) {
+        save.muted = m;
+        if (master) master.gain.setTargetAtTime(m ? 0 : 0.9, ac.currentTime, 0.02);
+        writeSave();
+      }
+
+      // ---------- clock ----------
+      // The audio clock drives everything while it exists, so sound and judging never drift apart.
+      let fallbackPaused = 0;
+      let fallbackPauseStart = 0;
+      function clock() {
+        return ac ? ac.currentTime : performance.now() / 1000 - fallbackPaused;
+      }
+      function latency() {
+        const l = ac ? (ac.outputLatency || 0) + (ac.baseLatency || 0) : 0;
+        return Math.min(l, 0.25) + save.offset / 1000;
+      }
+
+      // ---------- world ----------
+      let seed = 7;
+      function rnd() {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      }
+      const SPEED = 58; // px per second of walking
+      const GROUND = 404;
+      const KID_X = 210;
+      const LEAD_X = 290;
+      const houses = [];
+      const poles = [];
+      const backRoofs = [];
+      function buildStreet() {
+        seed = 7;
+        houses.length = 0;
+        poles.length = 0;
+        backRoofs.length = 0;
+        let x = -200;
+        while (x < 9800) {
+          const w = 110 + Math.floor(rnd() * 70);
+          const h = 92 + Math.floor(rnd() * 46);
+          const two = rnd() < 0.35;
+          const wins = [];
+          const n = 1 + Math.floor(rnd() * (w > 150 ? 3 : 2));
+          for (let i = 0; i < n; i++) wins.push({ lit: rnd() < 0.12, glow: 0 });
+          houses.push({ x, w, h: two ? h + 40 : h, two, wins, tone: rnd(), lit: false, fence: rnd() < 0.5 });
+          x += w + 14 + Math.floor(rnd() * 34);
+          if (rnd() < 0.3) {
+            poles.push(x - 8);
+          }
+        }
+        let bx = -200;
+        while (bx < 4200) {
+          const w = 60 + rnd() * 120;
+          backRoofs.push({ x: bx, w, h: 30 + rnd() * 50 });
+          bx += w - 10;
+        }
+      }
+      buildStreet();
+      const flakes = [];
+      for (let i = 0; i < 90; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 0.6 + Math.random() * 1.8, s: 14 + Math.random() * 26, p: Math.random() * 6 });
+
+      // ---------- game state ----------
+      let state = 'title'; // title | playing | paused | over
+      let t0 = 0;
+      let bars = [];
+      let audioEvents = [];
+      let audioIdx = 0;
+      let notes = [];
+      let leadHits = [];
+      let phrases = [];
+      let endTime = 0;
+      let score = 0;
+      let combo = 0;
+      let maxCombo = 0;
+      let lives = MAX_LIVES;
+      let perfectRun = 0;
+      let counts = { good: 0, ok: 0, miss: 0, extra: 0 };
+      let extras = [];
+      let lastKidHit = -9;
+      let lastLeadHit = -9;
+      let popups = [];
+      let footprints = [];
+      let bubble = null;
+      let over = null;
+      let overAt = 0;
+      let dyingAt = 0;
+      let titleScroll = 0;
+      let reachedCho = 0;
+
+      function buildTimeline(start) {
+        bars = [];
+        notes = [];
+        leadHits = [];
+        phrases = [];
+        audioEvents = [];
+        let t = start;
+        const addBarSteps = (bt, spb) => {
+          for (let b = 0; b < 4; b++) audioEvents.push({ t: bt + b * spb, kind: 'step', strong: b % 2 === 0 });
+        };
+        COURSE.forEach((cho, ci) => {
+          const spb = 60 / cho.bpm;
+          const bar = spb * 4;
+          const step = bar / 16;
+          bars.push({ kind: 'walk', t, dur: bar, ci, bpm: cho.bpm });
+          addBarSteps(t, spb);
+          t += bar;
+          cho.phrases.forEach((pat, pi) => {
+            const ph = { ci, pi, pat, callT: t, t: t + bar, dur: bar, step, notes: [], done: false, flawed: false };
+            bars.push({ kind: 'call', t, dur: bar, ci, ph });
+            addBarSteps(t, spb);
+            for (let i = 0; i < 16; i++) {
+              if (pat[i] !== 'x') continue;
+              const h = { t: t + i * step, i, ph };
+              leadHits.push(h);
+              audioEvents.push({ t: h.t, kind: 'lead' });
+              const n = { t: ph.t + i * step, i, ph, res: null };
+              notes.push(n);
+              ph.notes.push(n);
+            }
+            t += bar;
+            bars.push({ kind: 'answer', t, dur: bar, ci, ph });
+            addBarSteps(t, spb);
+            phrases.push(ph);
+            t += bar;
+          });
+        });
+        const spb = 60 / COURSE[COURSE.length - 1].bpm;
+        bars.push({ kind: 'end', t, dur: spb * 4, ci: COURSE.length - 1 });
+        addBarSteps(t, spb);
+        endTime = t + spb * 4;
+        audioEvents.sort((a, b) => a.t - b.t);
+        audioIdx = 0;
+      }
+
+      function startGame() {
+        ensureAudio();
+        buildStreet();
+        t0 = clock() + 0.5;
+        buildTimeline(t0);
+        score = 0;
+        combo = 0;
+        maxCombo = 0;
+        lives = MAX_LIVES;
+        perfectRun = 0;
+        counts = { good: 0, ok: 0, miss: 0, extra: 0 };
+        extras = [];
+        popups = [];
+        footprints = [];
+        bubble = null;
+        over = null;
+        dyingAt = 0;
+        reachedCho = 1;
+        state = 'playing';
+      }
+
+      function currentBar(t) {
+        for (let i = bars.length - 1; i >= 0; i--) if (t >= bars[i].t) return bars[i];
+        return null;
+      }
+
+      function tap() {
+        if (state === 'title') {
+          startGame();
+          return;
+        }
+        if (state === 'paused') {
+          resume();
+          return;
+        }
+        if (state === 'over') {
+          if (clock() - overAt > 0.8 || !ac) startGame();
+          return;
+        }
+        if (dyingAt) return;
+        const now = clock();
+        if (ac) clack(now, 'kid');
+        lastKidHit = now;
+        const t = now - latency();
+        // nearest open note
+        let best = null;
+        let bestD = 1;
+        for (const n of notes) {
+          if (n.res) continue;
+          const d = Math.abs(t - n.t);
+          if (d < bestD) {
+            bestD = d;
+            best = n;
+          }
+          if (n.t > t + OK) break;
+        }
+        if (best && bestD <= OK) {
+          judge(best, bestD <= GOOD ? 'good' : 'ok', t - best.t);
+          return;
+        }
+        // inside an answer bar but nowhere near a note: a stray clack
+        const bar = currentBar(t);
+        if (bar && bar.kind === 'answer' && !bar.ph.done && t > bar.t - OK && t < bar.t + bar.dur - OK) {
+          bar.ph.flawed = true;
+          counts.extra++;
+          combo = 0;
+          extras.push({ ph: bar.ph, pos: (t - bar.t) / bar.ph.step });
+          popup('空打ち', '#9fb0d6');
+        }
+      }
+
+      function judge(n, res, dt) {
+        n.res = res;
+        n.dt = dt;
+        if (res === 'miss') {
+          counts.miss++;
+          combo = 0;
+          n.ph.flawed = true;
+          popup('ぬけ', '#9fb0d6');
+          return;
+        }
+        combo++;
+        maxCombo = Math.max(maxCombo, combo);
+        if (res === 'good') {
+          counts.good++;
+          score += 100 + Math.min(combo, 50) * 4;
+          popup('良', '#ffcf6a');
+        } else {
+          counts.ok++;
+          score += 40 + Math.min(combo, 50);
+          popup(dt < 0 ? '可・はやい' : '可・おそい', '#e8dcc0');
+        }
+      }
+
+      function popup(text, color) {
+        popups.push({ text, color, t: clock(), x: KID_X + 4, y: GROUND - 118 });
+        if (popups.length > 6) popups.shift();
+      }
+
+      function finishPhrase(ph) {
+        ph.done = true;
+        if (ph.flawed) {
+          perfectRun = 0;
+          lives--;
+          thud();
+          if (lives <= 0) {
+            dyingAt = clock();
+            if (ac) windGain.gain.setTargetAtTime(0.09, ac.currentTime, 0.4);
+          }
+          return;
+        }
+        perfectRun++;
+        score += 300;
+        if (ac) chime(clock() + 0.02);
+        lightHouse();
+        if (perfectRun % 3 === 0 && lives < MAX_LIVES) {
+          lives++;
+          popups.push({ text: '灯が持ちなおした', color: '#ffb35c', t: clock(), x: KID_X + 10, y: GROUND - 150 });
+        }
+      }
+
+      function lightHouse() {
+        const wx = worldX();
+        let pick = null;
+        let pd = 1e9;
+        for (const h of houses) {
+          if (h.lit) continue;
+          const sx = h.x - wx + h.w / 2;
+          if (sx < KID_X - 60 || sx > W - 60) continue;
+          const d = Math.abs(sx - (LEAD_X + 60));
+          if (d < pd) {
+            pd = d;
+            pick = h;
+          }
+        }
+        if (!pick) return;
+        pick.lit = true;
+        pick.litAt = clock();
+        if (Math.random() < 0.3) {
+          const words = ['ごくろうさま', 'さむいのに、えらいねえ', 'あったかくしなさいよ', 'ありがとねえ'];
+          bubble = { text: words[Math.floor(Math.random() * words.length)], t: clock(), house: pick, who: 'house' };
+        }
+      }
+
+      function endGame(cleared) {
+        state = 'over';
+        overAt = clock();
+        const total = notes.length;
+        const judged = notes.filter((n) => n.res).length || 1;
+        const acc = (counts.good + counts.ok * 0.5) / Math.max(1, cleared ? total : judged);
+        if (cleared) score += lives * 1000;
+        let rank;
+        if (!cleared) rank = '提灯の火が消えた';
+        else if (acc >= 0.95 && counts.miss + counts.extra === 0) rank = '名人';
+        else if (acc >= 0.88) rank = '一人前';
+        else if (acc >= 0.72) rank = '見習い';
+        else rank = 'まだまだ';
+        const litCount = phrases.filter((p) => p.done && !p.flawed).length;
+        const isBest = score > save.best;
+        if (isBest) save.best = score;
+        if (cleared) save.cleared = true;
+        save.bestCho = Math.max(save.bestCho, reachedCho);
+        writeSave();
+        over = { cleared, rank, acc, litCount, isBest };
+        if (ac) windGain.gain.setTargetAtTime(0.05, ac.currentTime, 0.4);
+      }
+
+      function pause() {
+        if (state !== 'playing') return;
+        state = 'paused';
+        if (ac) ac.suspend();
+        else fallbackPauseStart = performance.now() / 1000;
+      }
+      function resume() {
+        if (state !== 'paused') return;
+        state = 'playing';
+        if (ac) ac.resume();
+        else fallbackPaused += performance.now() / 1000 - fallbackPauseStart;
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) pause();
+      });
+      window.addEventListener('blur', pause);
+
+      function worldX() {
+        if (state === 'title') return titleScroll;
+        return Math.max(0, clock() - t0) * SPEED;
+      }
+
+      // ---------- input ----------
+      const TAP_KEYS = ['Space', 'Enter', 'KeyZ', 'KeyX', 'KeyJ', 'KeyF', 'KeyK', 'KeyD'];
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Enter'].includes(e.code)) e.preventDefault();
+        if (e.repeat) return;
+        if (e.code === 'KeyM') {
+          ensureAudio();
+          setMuted(!save.muted);
+          return;
+        }
+        if (e.code === 'Escape' || e.code === 'KeyP') {
+          if (state === 'playing') pause();
+          else if (state === 'paused') resume();
+          return;
+        }
+        if (state === 'title' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) {
+          adjustOffset(e.code === 'ArrowLeft' ? -10 : 10);
+          return;
+        }
+        if (TAP_KEYS.includes(e.code)) {
+          ensureAudio();
+          tap();
+        }
+      });
+      function toLogical(e) {
+        const rect = canvas.getBoundingClientRect();
+        const k = canvas.width / rect.width;
+        return { x: ((e.clientX - rect.left) * k - offsetX) / scale, y: ((e.clientY - rect.top) * k - offsetY) / scale };
+      }
+      function hit(p, r) {
+        return p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+      }
+      const BTN_MINUS = { x: 278, y: 452, w: 44, h: 40 };
+      const BTN_PLUS = { x: 478, y: 452, w: 44, h: 40 };
+      const BTN_SOUND = { x: 712, y: 14, w: 74, h: 34 };
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        ensureAudio();
+        const p = toLogical(e);
+        if (state !== 'playing' && hit(p, BTN_SOUND)) {
+          setMuted(!save.muted);
+          return;
+        }
+        if (state === 'title') {
+          if (hit(p, BTN_MINUS)) return adjustOffset(-10);
+          if (hit(p, BTN_PLUS)) return adjustOffset(10);
+        }
+        if (state === 'playing' && p.x > W - 64 && p.y < 64) {
+          pause();
+          return;
+        }
+        tap();
+      });
+      function adjustOffset(d) {
+        save.offset = Math.max(-200, Math.min(300, save.offset + d));
+        writeSave();
+        if (ac) clack(ac.currentTime + 0.01, 'kid');
+      }
+
+      // ---------- update ----------
+      function update(dt) {
+        for (const f of flakes) {
+          f.y += f.s * dt;
+          f.x += (Math.sin(f.p + f.y * 0.01) * 8 - (state === 'playing' ? 22 : 6)) * dt;
+          if (f.y > H) {
+            f.y = -4;
+            f.x = Math.random() * (W + 80);
+          }
+          if (f.x < -6) f.x += W + 10;
+        }
+        if (state === 'title') titleScroll += dt * 18;
+        if (state !== 'playing') return;
+        const now = clock();
+        // schedule audio a little ahead
+        while (audioIdx < audioEvents.length && audioEvents[audioIdx].t < now + 0.15) {
+          const ev = audioEvents[audioIdx++];
+          if (ev.t < now - 0.03) continue;
+          if (dyingAt) continue;
+          if (ev.kind === 'lead') clack(ev.t, 'lead');
+          else if (ev.kind === 'step') footstep(ev.t, ev.strong);
+        }
+        for (const h of leadHits) if (!h.seen && h.t <= now) {
+          h.seen = true;
+          lastLeadHit = h.t;
+        }
+        // footprints on every step
+        const steps = Math.floor((now - t0) / 0.6);
+        if (now > t0 && steps >= footprints.length) footprints.push({ x: worldX() + KID_X - 6 + (steps % 2) * 10, alt: steps % 2 });
+        if (footprints.length > 120) footprints.splice(0, 20);
+        if (dyingAt) {
+          if (now - dyingAt > 1.6) endGame(false);
+          return;
+        }
+        const tj = now - latency();
+        for (const n of notes) {
+          if (n.res) continue;
+          if (n.t + OK < tj) judge(n, 'miss', 0);
+          else break;
+        }
+        for (const ph of phrases) {
+          if (!ph.done && tj > ph.t + ph.dur - OK + 0.02 && ph.notes.every((n) => n.res)) finishPhrase(ph);
+          if (dyingAt) return;
+        }
+        const bar = currentBar(now);
+        if (bar) {
+          reachedCho = Math.max(reachedCho, bar.ci + 1);
+          if (bar.kind === 'call' && bar.ph.pi === 0 && (!bubble || bubble.bar !== bar)) {
+            bubble = { text: '火のー、用心！', t: now, bar, who: 'lead' };
+          }
+        }
+        if (now >= endTime) endGame(true);
+      }
+
+      // ---------- draw ----------
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function drawSky() {
+        const g = ctx.createLinearGradient(0, 0, 0, GROUND);
+        g.addColorStop(0, '#0a0f22');
+        g.addColorStop(1, '#1f2b4c');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, GROUND);
+        // moon
+        ctx.fillStyle = 'rgba(240,235,214,0.08)';
+        ctx.beginPath();
+        ctx.arc(640, 92, 64, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ece6cf';
+        ctx.beginPath();
+        ctx.arc(640, 92, 30, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#d9d2b8';
+        ctx.beginPath();
+        ctx.arc(631, 84, 6, 0, Math.PI * 2);
+        ctx.arc(650, 101, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawBackRoofs(wx) {
+        const off = wx * 0.3;
+        ctx.fillStyle = '#18213b';
+        for (const r of backRoofs) {
+          const x = r.x - (off % 4000);
+          for (const sx of [x, x + 4000]) {
+            if (sx > W || sx + r.w < 0) continue;
+            ctx.beginPath();
+            ctx.moveTo(sx, GROUND - 60);
+            ctx.lineTo(sx + 8, GROUND - 60 - r.h);
+            ctx.lineTo(sx + r.w - 8, GROUND - 60 - r.h);
+            ctx.lineTo(sx + r.w, GROUND - 60);
+            ctx.fill();
+            ctx.fillRect(sx, GROUND - 60, r.w, 60);
+          }
+        }
+      }
+
+      function drawHouse(h, sx, now) {
+        const top = GROUND - h.h;
+        const wall = h.tone < 0.5 ? '#2b2f45' : '#33303f';
+        ctx.fillStyle = wall;
+        ctx.fillRect(sx, top + 18, h.w, h.h - 18);
+        // wood slats
+        ctx.strokeStyle = 'rgba(0,0,0,0.18)';
+        ctx.lineWidth = 1;
+        for (let y = top + 30; y < GROUND; y += 9) {
+          ctx.beginPath();
+          ctx.moveTo(sx, y);
+          ctx.lineTo(sx + h.w, y);
+          ctx.stroke();
+        }
+        // roof
+        ctx.fillStyle = '#141827';
+        ctx.beginPath();
+        ctx.moveTo(sx - 12, top + 22);
+        ctx.lineTo(sx + 14, top);
+        ctx.lineTo(sx + h.w - 14, top);
+        ctx.lineTo(sx + h.w + 12, top + 22);
+        ctx.closePath();
+        ctx.fill();
+        // snow on roof
+        ctx.fillStyle = '#e3e9f2';
+        ctx.beginPath();
+        ctx.moveTo(sx + 10, top + 3);
+        ctx.quadraticCurveTo(sx + h.w / 2, top - 9, sx + h.w - 10, top + 3);
+        ctx.lineTo(sx + h.w - 16, top + 5);
+        ctx.quadraticCurveTo(sx + h.w / 2, top + 1, sx + 16, top + 5);
+        ctx.fill();
+        if (h.two) {
+          ctx.fillStyle = '#141827';
+          ctx.fillRect(sx - 6, top + 58, h.w + 12, 8);
+          ctx.fillStyle = '#e3e9f2';
+          ctx.fillRect(sx - 4, top + 55, h.w + 8, 3);
+        }
+        // windows
+        const n = h.wins.length;
+        const ww = 26;
+        const gap = (h.w - n * ww) / (n + 1);
+        const wy = h.two ? top + 30 : top + 36;
+        const fresh = h.lit ? Math.min(1, (now - (h.litAt || 0)) / 0.6) : 0;
+        h.wins.forEach((w, i) => {
+          const x = sx + gap + i * (ww + gap);
+          const on = w.lit || h.lit;
+          if (on) {
+            const a = w.lit ? 1 : fresh;
+            ctx.fillStyle = `rgba(255,190,90,${0.16 * a})`;
+            ctx.beginPath();
+            ctx.arc(x + ww / 2, wy + 14, 34, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = `rgba(246,200,112,${0.25 + 0.75 * a})`;
+          } else ctx.fillStyle = '#161a29';
+          ctx.fillRect(x, wy, ww, 28);
+          ctx.strokeStyle = on ? 'rgba(110,70,30,0.8)' : '#0e111c';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, wy, ww, 28);
+          ctx.beginPath();
+          ctx.moveTo(x + ww / 2, wy);
+          ctx.lineTo(x + ww / 2, wy + 28);
+          ctx.moveTo(x, wy + 14);
+          ctx.lineTo(x + ww, wy + 14);
+          ctx.stroke();
+        });
+        if (h.two) {
+          // ground floor door
+          ctx.fillStyle = h.lit ? 'rgba(220,160,80,0.5)' : '#1b1e2d';
+          ctx.fillRect(sx + h.w - 40, GROUND - 46, 26, 46);
+        }
+        if (h.fence) {
+          ctx.fillStyle = '#222638';
+          for (let x = sx - 6; x < sx + h.w + 6; x += 8) ctx.fillRect(x, GROUND - 28, 5, 28);
+          ctx.fillStyle = '#e3e9f2';
+          ctx.fillRect(sx - 6, GROUND - 30, h.w + 12, 3);
+        }
+      }
+
+      function drawStreet(wx, now) {
+        for (const h of houses) {
+          const sx = h.x - wx;
+          if (sx > W + 20 || sx + h.w < -20) continue;
+          drawHouse(h, sx, now);
+        }
+        // poles and wires
+        ctx.strokeStyle = 'rgba(10,12,22,0.8)';
+        ctx.lineWidth = 1.2;
+        const vis = poles.filter((p) => p - wx > -400 && p - wx < W + 400);
+        for (let i = 0; i < vis.length - 1; i++) {
+          const a = vis[i] - wx;
+          const b = vis[i + 1] - wx;
+          for (const dy of [0, 8]) {
+            ctx.beginPath();
+            ctx.moveTo(a, GROUND - 190 + dy);
+            ctx.quadraticCurveTo((a + b) / 2, GROUND - 168 + dy, b, GROUND - 190 + dy);
+            ctx.stroke();
+          }
+        }
+        ctx.fillStyle = '#10131f';
+        for (const p of vis) {
+          const x = p - wx;
+          ctx.fillRect(x - 4, GROUND - 200, 8, 200);
+          ctx.fillRect(x - 16, GROUND - 188, 32, 4);
+        }
+        // snowy road
+        const g = ctx.createLinearGradient(0, GROUND, 0, 470);
+        g.addColorStop(0, '#c9d3e4');
+        g.addColorStop(1, '#8e9bb6');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, GROUND, W, 470 - GROUND);
+        // footprints
+        ctx.fillStyle = 'rgba(90,104,140,0.45)';
+        for (const f of footprints) {
+          const x = f.x - wx;
+          if (x < -10 || x > W) continue;
+          ctx.beginPath();
+          ctx.ellipse(x, GROUND + 18 + f.alt * 9, 6, 2.6, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawLantern(x, y, now) {
+        const strength = state === 'title' ? 1 : Math.max(0, lives) / MAX_LIVES;
+        const dying = dyingAt ? Math.max(0, 1 - (now - dyingAt) / 1.2) : 1;
+        const flick = 0.85 + Math.sin(now * 23) * 0.06 + Math.sin(now * 7.3) * 0.06;
+        const glow = strength * dying * flick;
+        if (glow > 0.02) {
+          const rg = ctx.createRadialGradient(x, y, 4, x, y, 110);
+          rg.addColorStop(0, `rgba(255,170,80,${0.4 * glow})`);
+          rg.addColorStop(1, 'rgba(255,170,80,0)');
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.arc(x, y, 110, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.strokeStyle = '#1a1410';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, y - 26);
+        ctx.lineTo(x, y - 34);
+        ctx.lineTo(KID_X - 13, GROUND - 58);
+        ctx.stroke();
+        ctx.fillStyle = '#1a1410';
+        ctx.fillRect(x - 9, y - 26, 18, 5);
+        ctx.fillRect(x - 9, y + 21, 18, 5);
+        const lg = ctx.createLinearGradient(x - 14, 0, x + 14, 0);
+        const c = Math.round(110 + 140 * glow);
+        lg.addColorStop(0, `rgb(${c - 40},${Math.round(c * 0.38)},${Math.round(c * 0.2)})`);
+        lg.addColorStop(0.5, `rgb(${c},${Math.round(c * 0.55)},${Math.round(c * 0.28)})`);
+        lg.addColorStop(1, `rgb(${c - 40},${Math.round(c * 0.38)},${Math.round(c * 0.2)})`);
+        ctx.fillStyle = lg;
+        ctx.beginPath();
+        ctx.ellipse(x, y, 14, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(60,20,10,0.4)';
+        ctx.lineWidth = 1;
+        for (let k = -16; k <= 16; k += 6) {
+          const r = Math.sqrt(1 - (k / 22) ** 2) * 14;
+          ctx.beginPath();
+          ctx.moveTo(x - r, y + k);
+          ctx.lineTo(x + r, y + k);
+          ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(40,10,5,0.85)';
+        ctx.font = `bold 9px ${SERIF}`;
+        ctx.textAlign = 'center';
+        ctx.fillText('火', x, y - 4);
+        ctx.fillText('用', x, y + 7);
+      }
+
+      function drawPerson(x, scaleP, coat, now, hitAge, isKid, beatPhase) {
+        const bob = Math.abs(Math.sin(beatPhase * Math.PI)) * 3;
+        const base = GROUND + 6;
+        ctx.save();
+        ctx.translate(x, base - bob);
+        ctx.scale(scaleP, scaleP);
+        // legs
+        const sw = Math.sin(beatPhase * Math.PI) * 5;
+        ctx.fillStyle = '#12131c';
+        ctx.fillRect(-9 + sw, -34, 7, 34);
+        ctx.fillRect(2 - sw, -34, 7, 34);
+        // coat (hanten)
+        ctx.fillStyle = coat;
+        ctx.beginPath();
+        ctx.moveTo(-16, -34);
+        ctx.lineTo(-13, -84);
+        ctx.quadraticCurveTo(0, -92, 13, -84);
+        ctx.lineTo(16, -34);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        ctx.fillRect(-2, -86, 4, 52);
+        // head
+        ctx.fillStyle = '#e6c9a8';
+        ctx.beginPath();
+        ctx.arc(0, -100, 12, 0, Math.PI * 2);
+        ctx.fill();
+        if (isKid) {
+          // knit cap and scarf
+          ctx.fillStyle = '#7d2b2b';
+          ctx.beginPath();
+          ctx.arc(0, -103, 12.5, Math.PI, 0);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(0, -118, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#c9a24a';
+          ctx.fillRect(-12, -89, 24, 6);
+          ctx.fillRect(4, -86, 6, 16);
+        } else {
+          // towel headband
+          ctx.fillStyle = '#ddd6c6';
+          ctx.fillRect(-12.5, -108, 25, 5);
+          ctx.fillStyle = '#26232a';
+          ctx.beginPath();
+          ctx.arc(0, -104, 12.5, Math.PI, 0);
+          ctx.fill();
+          ctx.fillStyle = '#ddd6c6';
+          ctx.fillRect(-12.5, -107, 25, 4);
+        }
+        // breath in the cold
+        const br = (now * 0.7 + (isKid ? 0.5 : 0)) % 2;
+        if (br < 1) {
+          ctx.fillStyle = `rgba(230,236,245,${0.25 * (1 - br)})`;
+          ctx.beginPath();
+          ctx.arc(16 + br * 14, -98 - br * 6, 4 + br * 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // arms with hyoshigi
+        const k = Math.max(0, 1 - hitAge / 0.12);
+        const armY = -66 - k * 8;
+        ctx.strokeStyle = coat;
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        if (isKid) {
+          // the other hand holds the lantern pole
+          ctx.moveTo(-10, -80);
+          ctx.lineTo(-16, -62);
+        }
+        ctx.moveTo(-10, -80);
+        ctx.lineTo(10 - k * 2, armY);
+        ctx.moveTo(10, -80);
+        ctx.lineTo(18, armY + 2);
+        ctx.stroke();
+        ctx.save();
+        ctx.translate(16, armY);
+        ctx.fillStyle = '#c8a46a';
+        ctx.rotate(-0.5 + k * 0.4);
+        ctx.fillRect(-2, -16, 5, 20);
+        ctx.restore();
+        ctx.save();
+        ctx.translate(20, armY + 2);
+        ctx.fillStyle = '#b8925a';
+        ctx.rotate(0.5 - k * 0.4);
+        ctx.fillRect(-2, -16, 5, 20);
+        ctx.restore();
+        if (k > 0.3) {
+          ctx.strokeStyle = `rgba(255,240,200,${k})`;
+          ctx.lineWidth = 2;
+          for (let a = -2; a <= 0; a += 0.7) {
+            ctx.beginPath();
+            ctx.moveTo(19 + Math.cos(a) * 14, armY - 14 + Math.sin(a) * 14);
+            ctx.lineTo(19 + Math.cos(a) * 22, armY - 14 + Math.sin(a) * 22);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      function beatPhaseAt(now) {
+        if (state === 'title') return (now * 1.3) % 1;
+        const bar = currentBar(now);
+        if (!bar || now < t0) return 0;
+        const spb = bar.dur / 4;
+        return ((now - bar.t) / spb) % 1;
+      }
+
+      function drawBoard(now) {
+        const y0 = 470;
+        ctx.fillStyle = '#ece3cc';
+        ctx.fillRect(0, y0, W, H - y0);
+        ctx.fillStyle = 'rgba(120,90,50,0.08)';
+        for (let i = 0; i < 40; i++) ctx.fillRect((i * 97) % W, y0 + ((i * 53) % 130), 60, 1);
+        ctx.fillStyle = '#3a2d22';
+        ctx.fillRect(0, y0, W, 3);
+        const bar = currentBar(now);
+        const x0 = 168;
+        const sx = 38.5;
+        const rows = [
+          { y: y0 + 38, label: 'おやじ' },
+          { y: y0 + 90, label: 'きみ' },
+        ];
+        ctx.textAlign = 'right';
+        ctx.font = `bold 17px ${SERIF}`;
+        rows.forEach((r, ri) => {
+          const active = bar && ((ri === 0 && bar.kind === 'call') || (ri === 1 && bar.kind === 'answer'));
+          ctx.fillStyle = active ? '#b0301f' : '#6d5d4a';
+          ctx.fillText(r.label, x0 - 26, r.y + 6);
+          for (let i = 0; i < 16; i++) {
+            const x = x0 + i * sx;
+            ctx.fillStyle = i % 4 === 0 ? 'rgba(58,45,34,0.55)' : 'rgba(58,45,34,0.2)';
+            ctx.fillRect(x - 1, r.y - (i % 4 === 0 ? 9 : 4), 2, i % 4 === 0 ? 18 : 8);
+          }
+        });
+        if (!bar || now < t0) {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#3a2d22';
+          ctx.font = `20px ${SERIF}`;
+          ctx.fillText('足音に合わせて……', W / 2 + 50, y0 + 70);
+          return;
+        }
+        let ph = bar.ph;
+        if (bar.kind === 'walk' || bar.kind === 'end') ph = null;
+        if (ph) {
+          for (const h of leadHits) {
+            if (h.ph !== ph || !h.seen) continue;
+            const x = x0 + h.i * sx;
+            const age = now - h.t;
+            ctx.fillStyle = '#2a211b';
+            ctx.beginPath();
+            ctx.arc(x, rows[0].y, 9 + Math.max(0, 0.15 - age) * 30, 0, Math.PI * 2);
+            ctx.fill();
+            // ghost for the answer
+            ctx.strokeStyle = 'rgba(42,33,27,0.55)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.arc(x, rows[1].y, 9, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          for (const n of ph.notes) {
+            if (!n.res) continue;
+            const x = x0 + n.i * sx;
+            const y = rows[1].y;
+            if (n.res === 'miss') {
+              ctx.strokeStyle = '#7d8aa8';
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              ctx.moveTo(x - 7, y - 7);
+              ctx.lineTo(x + 7, y + 7);
+              ctx.moveTo(x + 7, y - 7);
+              ctx.lineTo(x - 7, y + 7);
+              ctx.stroke();
+            } else {
+              const off = Math.max(-1, Math.min(1, n.dt / OK)) * 12;
+              ctx.fillStyle = n.res === 'good' ? '#b0301f' : '#8f7b62';
+              ctx.beginPath();
+              ctx.arc(x + off, y, 10, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#f6efdc';
+              ctx.font = `bold 12px ${SERIF}`;
+              ctx.textAlign = 'center';
+              ctx.fillText(n.res === 'good' ? '良' : '可', x + off, y + 4);
+            }
+          }
+          for (const e of extras) {
+            if (e.ph !== ph) continue;
+            const x = x0 + e.pos * sx;
+            ctx.fillStyle = 'rgba(80,100,150,0.6)';
+            ctx.fillRect(x - 2, rows[1].y - 14, 4, 28);
+          }
+          const rowY = bar.kind === 'call' ? rows[0].y : rows[1].y;
+          const px = x0 + ((now - bar.t) / bar.dur) * 16 * sx - sx * 0.5;
+          ctx.fillStyle = 'rgba(176,48,31,0.85)';
+          ctx.beginPath();
+          ctx.moveTo(px, rowY - 20);
+          ctx.lineTo(px + 6, rowY - 28);
+          ctx.lineTo(px - 6, rowY - 28);
+          ctx.fill();
+          ctx.fillRect(px - 1, rowY - 20, 2, 40);
+        } else {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#3a2d22';
+          ctx.font = `bold 26px ${SERIF}`;
+          const label = bar.kind === 'end' ? '町内一周' : CHO_NAMES[bar.ci];
+          ctx.fillText(label, W / 2 + 50, y0 + 60);
+          ctx.font = `15px ${SERIF}`;
+          ctx.fillStyle = '#6d5d4a';
+          ctx.fillText(bar.kind === 'end' ? 'おつかれさま' : `足どり ♩=${COURSE[bar.ci].bpm}`, W / 2 + 50, y0 + 88);
+        }
+      }
+
+      function drawBubble(now) {
+        if (!bubble) return;
+        const age = now - bubble.t;
+        if (age > 2.2) {
+          bubble = bubble.bar ? Object.assign(bubble, { text: '' }) : null;
+          return;
+        }
+        if (!bubble.text) return;
+        let x;
+        let y;
+        if (bubble.who === 'lead') {
+          x = LEAD_X + 30;
+          y = GROUND - 150;
+        } else {
+          const h = bubble.house;
+          x = h.x - worldX() + h.w / 2;
+          y = GROUND - h.h - 20;
+        }
+        ctx.font = `16px ${SERIF}`;
+        const tw = ctx.measureText(bubble.text).width + 22;
+        const a = Math.min(1, age * 6, (2.2 - age) * 3);
+        ctx.globalAlpha = a;
+        ctx.fillStyle = '#f3ecd8';
+        roundRect(x - tw / 2, y - 22, tw, 30, 6);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(x - 6, y + 8);
+        ctx.lineTo(x - 12, y + 18);
+        ctx.lineTo(x + 4, y + 8);
+        ctx.fill();
+        ctx.fillStyle = '#2a211b';
+        ctx.textAlign = 'center';
+        ctx.fillText(bubble.text, x, y - 2);
+        ctx.globalAlpha = 1;
+      }
+
+      function drawHud(now) {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#e9e2cf';
+        ctx.font = `15px ${SERIF}`;
+        ctx.fillText('得点', 20, 32);
+        ctx.font = `bold 26px ${SERIF}`;
+        ctx.fillText(String(score), 58, 34);
+        if (combo >= 4) {
+          ctx.font = `15px ${SERIF}`;
+          ctx.fillStyle = '#f2c675';
+          ctx.fillText(`${combo} つづけて`, 20, 58);
+        }
+        // lantern lives as small marks
+        ctx.textAlign = 'right';
+        ctx.font = `14px ${SERIF}`;
+        ctx.fillStyle = '#e9e2cf';
+        ctx.fillText('灯', 640, 32);
+        for (let i = 0; i < MAX_LIVES; i++) {
+          ctx.fillStyle = i < lives ? '#f0a24e' : 'rgba(233,226,207,0.2)';
+          ctx.beginPath();
+          ctx.ellipse(658 + i * 16, 27, 5, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // pause mark
+        ctx.fillStyle = 'rgba(233,226,207,0.5)';
+        ctx.fillRect(762, 20, 4, 16);
+        ctx.fillRect(772, 20, 4, 16);
+        // popups
+        for (const p of popups) {
+          const age = now - p.t;
+          if (age > 0.7) continue;
+          ctx.globalAlpha = 1 - age / 0.7;
+          ctx.fillStyle = p.color;
+          ctx.textAlign = 'center';
+          ctx.font = `bold ${p.text.length > 2 ? 17 : 24}px ${SERIF}`;
+          ctx.fillText(p.text, p.x, p.y - age * 30);
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      function drawSnow() {
+        ctx.fillStyle = 'rgba(240,244,250,0.8)';
+        for (const f of flakes) {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function shade(alpha) {
+        ctx.fillStyle = `rgba(8,10,22,${alpha})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      function soundButton() {
+        ctx.strokeStyle = 'rgba(233,226,207,0.5)';
+        ctx.lineWidth = 1.5;
+        roundRect(BTN_SOUND.x, BTN_SOUND.y, BTN_SOUND.w, BTN_SOUND.h, 6);
+        ctx.stroke();
+        ctx.fillStyle = '#e9e2cf';
+        ctx.font = `14px ${SERIF}`;
+        ctx.textAlign = 'center';
+        ctx.fillText(save.muted ? '音 なし' : '音 あり', BTN_SOUND.x + BTN_SOUND.w / 2, BTN_SOUND.y + 22);
+      }
+
+      function drawTitle(now) {
+        shade(0.58);
+        ctx.fillStyle = '#efe6cf';
+        ctx.textAlign = 'center';
+        ctx.font = `bold 64px ${SERIF}`;
+        ctx.fillText('夜 回 り', W / 2, 150);
+        ctx.font = `18px ${SERIF}`;
+        ctx.fillStyle = '#d6ccb2';
+        ctx.fillText('雪の町内を、おやじと拍子木を打ってまわる。', W / 2, 200);
+        ctx.fillText('おやじが一小節打ったら、つぎの一小節で同じように打ち返す。', W / 2, 228);
+        ctx.fillStyle = '#f0b860';
+        ctx.fillText('打つ：Space・Enter・タップ（画面のどこでも）', W / 2, 270);
+        ctx.fillStyle = '#d6ccb2';
+        ctx.font = `15px ${SERIF}`;
+        ctx.fillText('ぴったり打ち返せた家には灯りがともる。しくじると提灯の火が弱まり、四つ消えたらおしまい。', W / 2, 300);
+        ctx.fillText('Esc で一時停止 ／ M で音のオン・オフ', W / 2, 324);
+        if (save.best > 0) {
+          ctx.fillStyle = '#efe6cf';
+          ctx.font = `16px ${SERIF}`;
+          ctx.fillText(`さいこう ${save.best}点${save.cleared ? '（町内一周ずみ）' : ''}`, W / 2, 360);
+        }
+        // offset
+        ctx.font = `15px ${SERIF}`;
+        ctx.fillStyle = '#b9b09a';
+        ctx.fillText('音と打つタイミングのずれ調整（ワイヤレスイヤホンなどで遅れるとき ＋）', W / 2, 432);
+        for (const [b, s] of [
+          [BTN_MINUS, '−'],
+          [BTN_PLUS, '＋'],
+        ]) {
+          ctx.strokeStyle = 'rgba(233,226,207,0.6)';
+          ctx.lineWidth = 1.5;
+          roundRect(b.x, b.y, b.w, b.h, 6);
+          ctx.stroke();
+          ctx.fillStyle = '#efe6cf';
+          ctx.font = `bold 22px ${SERIF}`;
+          ctx.fillText(s, b.x + b.w / 2, b.y + 28);
+        }
+        ctx.font = `bold 20px ${SERIF}`;
+        ctx.fillText(`${save.offset > 0 ? '＋' : save.offset < 0 ? '−' : '±'}${Math.abs(save.offset)} ms`, W / 2, 479);
+        ctx.font = `12px ${SERIF}`;
+        ctx.fillStyle = '#9b927e';
+        ctx.fillText('（← → キーでも）', W / 2, 508);
+        const pulse = 0.6 + Math.sin(now * 4) * 0.4;
+        ctx.globalAlpha = pulse;
+        ctx.fillStyle = '#efe6cf';
+        ctx.font = `bold 22px ${SERIF}`;
+        ctx.fillText('タップ ／ Space ではじめる', W / 2, 560);
+        ctx.globalAlpha = 1;
+        soundButton();
+      }
+
+      function drawOver(now) {
+        shade(0.72);
+        const o = over;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#efe6cf';
+        ctx.font = `bold 46px ${SERIF}`;
+        ctx.fillText(o.cleared ? '町内一周' : '提灯の火が消えた', W / 2, 120);
+        ctx.font = `18px ${SERIF}`;
+        ctx.fillStyle = '#d6ccb2';
+        ctx.fillText(o.cleared ? '今夜も、町は静かに眠れそうだ。' : `${CHO_NAMES[Math.max(0, reachedCho - 1)]}で引きかえした。`, W / 2, 160);
+        if (o.cleared) {
+          ctx.fillStyle = '#f0b860';
+          ctx.font = `bold 30px ${SERIF}`;
+          ctx.fillText(`「${o.rank}」`, W / 2, 210);
+        }
+        ctx.fillStyle = '#efe6cf';
+        ctx.font = `bold 40px ${SERIF}`;
+        ctx.fillText(`${score} 点`, W / 2, 272);
+        if (o.isBest) {
+          ctx.fillStyle = '#f0b860';
+          ctx.font = `15px ${SERIF}`;
+          ctx.fillText('じぶんの さいこう記録', W / 2, 298);
+        }
+        ctx.fillStyle = '#d6ccb2';
+        ctx.font = `17px ${SERIF}`;
+        ctx.fillText(`良 ${counts.good}　可 ${counts.ok}　ぬけ ${counts.miss}　空打ち ${counts.extra}　いちばん長く ${maxCombo}`, W / 2, 336);
+        ctx.fillText(`灯りがともった家 ${o.litCount} 軒`, W / 2, 366);
+        if (now - overAt > 0.8) {
+          ctx.globalAlpha = 0.6 + Math.sin(now * 4) * 0.4;
+          ctx.fillStyle = '#efe6cf';
+          ctx.font = `bold 20px ${SERIF}`;
+          ctx.fillText('タップ ／ Space で もういちど', W / 2, 430);
+          ctx.globalAlpha = 1;
+        }
+        soundButton();
+      }
+
+      function draw() {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.fillStyle = '#0b1020';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, W, H);
+        ctx.clip();
+        const now = state === 'title' ? performance.now() / 1000 : clock();
+        const wx = worldX();
+        drawSky();
+        drawBackRoofs(wx);
+        drawStreet(wx, now);
+        const bp = beatPhaseAt(now);
+        drawLantern(KID_X - 34, GROUND - 44 + Math.abs(Math.sin(bp * Math.PI * 2)) * 2, now);
+        drawPerson(KID_X, 0.86, '#3f4f72', now, now - lastKidHit, true, bp);
+        drawPerson(LEAD_X, 1.06, '#6a3027', now, now - lastLeadHit, false, (bp + 0.5) % 1);
+        drawSnow();
+        if (state === 'playing' || state === 'paused' || state === 'over') {
+          drawBubble(now);
+          if (state !== 'over') drawHud(now);
+          drawBoard(now);
+        }
+        if (state === 'title') drawTitle(now);
+        if (state === 'paused') {
+          shade(0.55);
+          ctx.fillStyle = '#efe6cf';
+          ctx.textAlign = 'center';
+          ctx.font = `bold 40px ${SERIF}`;
+          ctx.fillText('ひと休み', W / 2, H / 2 - 20);
+          ctx.font = `18px ${SERIF}`;
+          ctx.fillText('タップ ／ Space でつづける', W / 2, H / 2 + 22);
+        }
+        if (state === 'over') drawOver(now);
+        ctx.restore();
+      }
+
+      let last = performance.now();
+      function loop(t) {
+        const dt = Math.min((t - last) / 1000, 1 / 20);
+        last = t;
+        update(dt);
+        draw();
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+      publishRecord();
+
+      // Hook for automated play-testing (read-only state plus the same tap the player uses).
+      window.__yomawari = {
+        get state() {
+          return state;
+        },
+        get notes() {
+          return notes;
+        },
+        get lives() {
+          return lives;
+        },
+        get score() {
+          return score;
+        },
+        clock,
+        latency,
+        tap,
+      };
+    </script>
+  </body>
+</html>
