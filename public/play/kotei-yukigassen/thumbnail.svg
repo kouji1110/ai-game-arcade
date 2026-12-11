@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+  <rect width="320" height="200" fill="#2b2f36"/>
+  <rect x="0" y="0" width="320" height="200" fill="#eef0ec"/>
+  <g fill="#e3e7e6">
+    <rect x="40" y="0" width="40" height="40"/><rect x="120" y="0" width="40" height="40"/><rect x="200" y="0" width="40" height="40"/><rect x="280" y="0" width="40" height="40"/>
+    <rect x="0" y="40" width="40" height="40"/><rect x="80" y="40" width="40" height="40"/><rect x="160" y="40" width="40" height="40"/><rect x="240" y="40" width="40" height="40"/>
+    <rect x="40" y="80" width="40" height="40"/><rect x="120" y="80" width="40" height="40"/><rect x="200" y="80" width="40" height="40"/><rect x="280" y="80" width="40" height="40"/>
+    <rect x="0" y="120" width="40" height="40"/><rect x="80" y="120" width="40" height="40"/><rect x="160" y="120" width="40" height="40"/><rect x="240" y="120" width="40" height="40"/>
+    <rect x="40" y="160" width="40" height="40"/><rect x="120" y="160" width="40" height="40"/><rect x="200" y="160" width="40" height="40"/><rect x="280" y="160" width="40" height="40"/>
+  </g>
+  <line x1="6" y1="100" x2="314" y2="100" stroke="#8796a5" stroke-opacity="0.4" stroke-width="2" stroke-dasharray="8 6"/>
+  <!-- snow walls -->
+  <g>
+    <rect x="124" y="128" width="34" height="22" rx="9" fill="#d5dde2"/><rect x="124" y="122" width="34" height="18" rx="9" fill="#fcfdfc"/>
+    <rect x="204" y="48" width="34" height="22" rx="9" fill="#d5dde2"/><rect x="204" y="42" width="34" height="18" rx="9" fill="#fcfdfc"/>
+  </g>
+  <!-- pine -->
+  <g transform="translate(60 60)">
+    <ellipse cx="4" cy="6" rx="18" ry="12" fill="#506478" fill-opacity="0.18"/>
+    <polygon points="0,-17 5,-6 17,-5 8,3 11,15 0,9 -11,15 -8,3 -17,-5 -5,-6" fill="#2f4b3c"/>
+    <polygon points="0,-10 3,-3 10,-3 5,2 6,9 0,5 -6,9 -5,2 -10,-3 -3,-3" fill="#48705a"/>
+    <circle cx="-7" cy="-4" r="2.2" fill="#fff"/><circle cx="8" cy="5" r="2.2" fill="#fff"/>
+  </g>
+  <!-- flight path -->
+  <path d="M142 160 Q 175 90 220 72" fill="none" stroke="#8796a5" stroke-width="1.5" stroke-dasharray="3 5"/>
+  <circle cx="196" cy="82" r="5" fill="#fff" stroke="#9fb0bf" stroke-width="1.2"/>
+  <!-- our kid -->
+  <g transform="translate(140 166)">
+    <ellipse cx="3" cy="6" rx="15" ry="10" fill="#465a6e" fill-opacity="0.22"/>
+    <ellipse cx="-11" cy="4" rx="4.5" ry="6" fill="#34507a"/><ellipse cx="11" cy="4" rx="4.5" ry="6" fill="#34507a"/>
+    <ellipse cx="0" cy="4" rx="11" ry="10" fill="#34507a"/>
+    <circle cx="0" cy="-6" r="8" fill="#f1d6bd"/><path d="M-8 -7 A8 8 0 0 1 8 -7 Z" fill="#3a3330"/>
+    <rect x="-8.5" y="-10" width="17" height="3.5" fill="#f6f4ee" stroke="#9aa5b0" stroke-width="0.7"/>
+  </g>
+  <!-- their kid, splashed -->
+  <g transform="translate(222 74)">
+    <ellipse cx="3" cy="6" rx="15" ry="10" fill="#465a6e" fill-opacity="0.22"/>
+    <ellipse cx="-11" cy="4" rx="4.5" ry="6" fill="#a5483b"/><ellipse cx="11" cy="4" rx="4.5" ry="6" fill="#a5483b"/>
+    <ellipse cx="0" cy="4" rx="11" ry="10" fill="#a5483b"/>
+    <circle cx="0" cy="-6" r="8" fill="#f1d6bd"/><path d="M-8 -7 A8 8 0 0 1 8 -7 Z" fill="#3a3330"/>
+    <rect x="-8.5" y="-10" width="17" height="3.5" fill="#d8463a"/>
+  </g>
+  <g fill="#fff"><circle cx="210" cy="64" r="3"/><circle cx="236" cy="62" r="2.5"/><circle cx="216" cy="56" r="2"/><circle cx="232" cy="72" r="2"/></g>
+  <!-- other kids -->
+  <g transform="translate(260 140)">
+    <ellipse cx="0" cy="4" rx="11" ry="10" fill="#34507a"/><circle cx="0" cy="-6" r="8" fill="#f1d6bd"/><path d="M-8 -7 A8 8 0 0 1 8 -7 Z" fill="#3a3330"/>
+    <rect x="-8.5" y="-10" width="17" height="3.5" fill="#f6f4ee" stroke="#9aa5b0" stroke-width="0.7"/>
+  </g>
+  <g transform="translate(100 30)">
+    <ellipse cx="0" cy="4" rx="11" ry="10" fill="#a5483b"/><circle cx="0" cy="-6" r="8" fill="#f1d6bd"/><path d="M-8 -7 A8 8 0 0 1 8 -7 Z" fill="#3a3330"/>
+    <rect x="-8.5" y="-10" width="17" height="3.5" fill="#d8463a"/>
+  </g>
+</svg>

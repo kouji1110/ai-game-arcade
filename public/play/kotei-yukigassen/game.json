@@ -1,0 +1,11 @@
+{
+  "title": "校庭の雪合戦",
+  "description": "放課後、雪のつもった校庭で、白はちまきの三人を動かすターン制の陣取り合戦。歩いて、投げて、雪玉を作って、壁を積む。ねらわれるマスを読みながら、となりの二組から六年の大将まで五つの対戦を勝ちぬく。",
+  "tags": ["strategy", "brain-teaser", "touch"],
+  "publishedAt": "2026-12-11",
+  "aiTools": ["Claude Opus 5.5"],
+  "controls": "タップ（クリック）で子をえらび、動く場所をえらんでから「投げる」「雪玉を作る」「壁を積む」「ようすを見る」。キーボード：矢印で選ぶ・Enterで決定・1〜4で行動・Tabで次の子・Eで回を終える・Escで取り消し・M 音。",
+  "thumbnail": "thumbnail.svg",
+  "aspectRatio": "3:4",
+  "draft": false
+}
