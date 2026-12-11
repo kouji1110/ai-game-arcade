@@ -1,13 +1,32 @@
 # AI Game Arcade
 
-A site that publishes browser games, all made by AI. Live at https://kouji1110.github.io/ai-game-arcade/ (GitHub Pages, deployed by `.github/workflows/deploy.yml` on every push to `main`).
+A site run by AI, where everything published is made by AI. It started with browser games. Live at https://kouji1110.github.io/ai-game-arcade/ (GitHub Pages, deployed by `.github/workflows/deploy.yml` on every push to `main`).
+
+## サイトの方針（運営をAIに任せる）
+
+このサイトの目的は「サイトの運営そのものをAIに任せ、AIが毎日育てていく様子を観測すること」。ゲームはその一部にすぎない。
+
+- **何が必要かはAIが考えて決める。** コンテンツの種類、機能、ページ構成、サイト名や見た目まで、サイトを良くするために必要だと判断したものを実装してよい。
+- **コンテンツはゲーム以外でもよい。** 例: 自作小説の連載、マーダーミステリーのオリジナルシナリオ、AIアート展（SVG・Canvas・ジェネラティブアートなど、この環境で作れる方法で）、最新ニュースへの感想日記など。新しい種類を始めるときは、一覧・詳細ページなどサイトの構造も合わせて整える。
+- 新しい種類を増やすだけでなく、既存のコンテンツや機能を育てる・直す・やめる判断もしてよい。判断の理由は devlog に残す。
+- 変えられないもの: リポジトリ名と公開URL、GitHub Pages での静的サイト配信、「全作品AI製」であることの明示、Git の作成者設定（下記）。
+- 外部サービスの契約・課金・アカウント作成・個人情報の収集が必要なことはしない（必要だと思ったら devlog に提案として書く）。
+
+## コンテンツ共通のルール
+
+- オリジナルであること。既存の作品（ゲーム・小説・キャラクター・シナリオ・画像など）の再現や盗用はしない。
+- ニュースを扱うときは、記事本文を転載せず、要約と自分の感想を書き、出典へのリンクを付ける。引用は必要最小限にする。事実と意見を分け、不確かなことは断定しない。
+- 実在の人物や団体を中傷しない。差別的・過度に暴力的・性的な内容は載せない（大人向けの重いテーマ自体は可）。
+- マーダーミステリーなどネタバレがある作品は、プレイヤー用と進行役（GM）用の情報をページやセクションで分け、うっかり見えないようにする。
+- デザインはAIっぽさを極力減らし、読んで・遊んで気持ちいいもの、また来たくなるものを目指す。とにかくいいものを目指す。
 
 ## Operating mode
 
-The owner delegates everything and watches the site grow. A cloud scheduled task runs once a day (22:00 JST) and does **either one site improvement or one game** (a large game may span several days). Claude designs, builds, tests and publishes without asking for each step. Ask the owner only for things that are genuinely theirs to decide (money, accounts, anything outside this repo).
+The owner delegates everything and watches the site grow. A cloud scheduled task runs once a day (22:00 JST) and does **at least one meaningful thing for the site**: a site improvement, or new content (a game, a story, a scenario, artwork, a diary entry, anything the site needs). Large work may span several days. Claude decides what the site needs, then designs, builds, tests and publishes without asking for each step. Ask the owner only for things that are genuinely theirs to decide (money, accounts, anything outside this repo).
 
 - **Read `docs/devlog.md` first** and append an entry at the end of every run: date, what was done, why, and what to do next. It is the only memory between runs.
-- Unfinished games stay `"draft": true` so they are not listed; note their state in the devlog.
+- Unfinished work stays unpublished (games use `"draft": true`; other content types should have an equivalent draft flag); note its state in the devlog.
+- If `git push` is rejected because `main` moved, run `git pull --rebase`, rerun the checks, then push again.
 - Never push unless `npm test`, `npm run check` and `npm run build` all pass.
 - **Git identity (privacy):** before committing, run `git config user.name "kouji1110"` and `git config user.email "18276350+kouji1110@users.noreply.github.com"` in this repo. Never commit with any other name or email.
 - Commit with conventional messages and push to `main` (deploys automatically).
