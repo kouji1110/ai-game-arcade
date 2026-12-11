@@ -184,6 +184,16 @@
   const LAMP = { x: lampPole.x + 44, y: lampPole.top + 130 };
   const RUTS = [GROUND + range(50, 70), GROUND + range(95, 115)];
 
+  // ---------- the hour ----------
+  // Each print begins at its own hour of the night; the night runs on toward morning
+  // (one real second is half a minute) and the snow eases off as it gets light.
+  const clockRand = mulberry32(SEED * 7 + 3);
+  let hour = 0.5 + clockRand() * 4.6;
+  const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  let light = 0;
+  // How many windows are lit, by the hour: late risers, sleepers, the first kettles.
+  const litShare = (h) => h < 3 ? 0.42 - (h - 0.5) * 0.12 : h < 4.6 ? 0.12 : h < 6 ? 0.12 + (h - 4.6) * 0.2 : 0.4 - Math.min(0.2, (h - 6) * 0.15);
+
   // ---------- snow ----------
   const depth = new Float32Array(W);
   for (let px = 0; px < W; px++) depth[px] = Math.min(cap[px], 2 + live() * 2);
@@ -310,12 +320,18 @@
   const evenness = new Float32Array(W).map((_, i) => 0.75 + 0.5 * Math.abs(Math.sin(i * 0.013 + SEED) * Math.sin(i * 0.051)));
   function update(dt) {
     time += dt;
-    for (let i = 0; i < W; i++) if (depth[i] < cap[i]) depth[i] = Math.min(cap[i], depth[i] + RATE * dt * evenness[i]);
+    hour = Math.min(8, hour + dt / 120);
+    light = smooth(5.3, 6.9, hour);
+    const fall = 1 - 0.85 * light;
+    for (let i = 0; i < W; i++) if (depth[i] < cap[i]) depth[i] = Math.min(cap[i], depth[i] + RATE * fall * dt * evenness[i]);
     whiten = Math.min(1, whiten + dt / 240);
     gust *= Math.pow(0.35, dt);
     wind = 14 * Math.sin(time * 0.11) + 8 * Math.sin(time * 0.37 + 1) + gust;
 
-    for (const f of flakes) {
+    const active = Math.floor(flakes.length * (0.12 + 0.88 * fall));
+    for (let fi = 0; fi < flakes.length; fi++) {
+      const f = flakes[fi];
+      if (fi >= active) { if (f.y < H + 10) f.y += f.v * dt; continue; }
       f.ph += dt * f.sw;
       f.x += (wind * (0.5 + f.z * 0.4) + Math.sin(f.ph) * 10) * dt;
       f.y += f.v * dt;
@@ -340,7 +356,7 @@
     relax();
     shed(dt);
     for (const w of allWindows) {
-      if (live() < dt * 0.012) w.lit = !w.lit;
+      if (live() < dt * 0.012) w.lit = live() < litShare(hour);
       w.a += ((w.lit ? 1 : 0) - w.a) * Math.min(1, dt * 3);
     }
   }
@@ -349,26 +365,42 @@
     update(dt);
 
     ctx.drawImage(sky, 0, 0, W, H);
+    if (light > 0) {
+      // Toward morning: the sky goes slate blue, then pale, with a little warmth low down.
+      const dg = ctx.createLinearGradient(0, 0, 0, GROUND);
+      dg.addColorStop(0, `rgba(70,88,124,${light * 0.8})`);
+      dg.addColorStop(0.55, `rgba(150,160,186,${light * 0.85})`);
+      dg.addColorStop(0.85, `rgba(214,184,178,${light * 0.9})`);
+      dg.addColorStop(1, `rgba(238,200,170,${light * 0.95})`);
+      ctx.fillStyle = dg; ctx.fillRect(0, 0, W, GROUND);
+    }
     drawFlakes(0);
     ctx.drawImage(town, 0, 0, W, H);
+    if (light > 0) { ctx.fillStyle = `rgba(112,122,150,${light * 0.3})`; ctx.fillRect(0, 0, W, GROUND); }
     drawWindows();
-    // Street lamp: a soft cone where the flakes catch the light.
+    // Street lamp: a soft cone where the flakes catch the light. It goes out at daybreak.
+    const lamp = 1 - smooth(0.55, 0.75, light);
+    ctx.globalAlpha = lamp;
     const g = ctx.createRadialGradient(LAMP.x, LAMP.y, 2, LAMP.x, LAMP.y, 260);
     g.addColorStop(0, 'rgba(255,214,150,0.22)'); g.addColorStop(0.4, 'rgba(255,214,150,0.07)'); g.addColorStop(1, 'rgba(255,214,150,0)');
     ctx.fillStyle = g; ctx.fillRect(LAMP.x - 260, LAMP.y - 260, 520, 520);
+    ctx.globalAlpha = 1;
     // Ground in front: the street, whitening as the night goes on.
     const sg = ctx.createLinearGradient(0, GROUND, 0, H);
     const k = 0.25 + whiten * 0.6;
     sg.addColorStop(0, `rgba(205,213,228,${k})`); sg.addColorStop(1, `rgba(150,160,182,${k * 0.8})`);
     ctx.fillStyle = '#1b1f2c'; ctx.fillRect(0, GROUND, W, H - GROUND);
     ctx.fillStyle = sg; ctx.fillRect(0, GROUND, W, H - GROUND);
+    if (light > 0) { ctx.fillStyle = `rgba(214,220,232,${light * 0.55})`; ctx.fillRect(0, GROUND, W, H - GROUND); }
     // Wheel ruts left by the last car of the evening, slowly filling in.
     ctx.fillStyle = `rgba(20,24,36,${0.5 * (1 - whiten)})`;
     for (const ry of RUTS) { ctx.beginPath(); ctx.moveTo(0, ry); for (let px = 0; px <= W; px += 30) ctx.lineTo(px, ry + Math.sin(px * 0.004 + ry) * 4); ctx.lineTo(W, ry + 9); for (let px = W; px >= 0; px -= 30) ctx.lineTo(px, ry + 9 + Math.sin(px * 0.004 + ry) * 4); ctx.fill(); }
     // Pool of lamplight on the street.
     const pg = ctx.createRadialGradient(LAMP.x, GROUND + 40, 4, LAMP.x, GROUND + 40, 220);
     pg.addColorStop(0, 'rgba(255,220,160,0.22)'); pg.addColorStop(1, 'rgba(255,220,160,0)');
+    ctx.globalAlpha = lamp;
     ctx.fillStyle = pg; ctx.fillRect(LAMP.x - 220, GROUND, 440, H - GROUND);
+    ctx.globalAlpha = 1;
     drawSnowLayer();
     ctx.drawImage(furniture, 0, 0, W, H);
     ctx.lineWidth = 2.2; ctx.lineCap = 'round';
@@ -378,9 +410,9 @@
       ctx.beginPath(); for (let px = Math.max(-30, wr.ax); px <= Math.min(W + 30, wr.bx); px += 6) ctx.lineTo(px, wireY(wr, px) - 1.2); ctx.stroke();
     });
     // Lamp bulb and snow caught in its light.
-    ctx.fillStyle = '#ffe2a8'; ctx.beginPath(); ctx.arc(LAMP.x, LAMP.y, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = lamp > 0.5 ? '#ffe2a8' : '#8a8f9c'; ctx.beginPath(); ctx.arc(LAMP.x, LAMP.y, 5, 0, Math.PI * 2); ctx.fill();
     drawFlakes(1);
-    ctx.fillStyle = 'rgba(255,236,200,0.9)';
+    ctx.fillStyle = `rgba(255,236,200,${0.9 * lamp})`;
     ctx.beginPath();
     for (const f of flakes) {
       if (f.z !== 1 || f.y < LAMP.y) continue;
