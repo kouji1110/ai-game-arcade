@@ -1,0 +1,1298 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <title>まんなかの字</title>
+    <style>
+      :root {
+        --ink: #2b2118;
+        --ink-soft: #6d5d47;
+        --paper: #f2ebd8;
+        --tile: #fbf7ea;
+        --tile-edge: #c9b88f;
+        --red: #b3261e;
+        --serif: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', 'Noto Serif CJK JP', serif;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--serif);
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #stage {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 480px;
+        height: 640px;
+        transform: translate(-50%, -50%);
+        transform-origin: center center;
+      }
+      .screen {
+        position: absolute;
+        inset: 0;
+      }
+      button {
+        font-family: inherit;
+        color: inherit;
+        cursor: pointer;
+        padding: 0;
+        border: 0;
+        background: none;
+      }
+      .abs {
+        position: absolute;
+      }
+
+      /* ---- tiles ---- */
+      .cell,
+      .tile {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--tile);
+        border: 1px solid var(--tile-edge);
+        border-radius: 7px;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.9),
+          0 3px 0 #bcab80,
+          0 7px 12px rgba(70, 48, 14, 0.2);
+      }
+      .cell {
+        width: 88px;
+        height: 88px;
+        font-size: 54px;
+        line-height: 1;
+      }
+      .cell.blank {
+        background: #e9dfc4;
+        border-color: #cfc09b;
+        box-shadow:
+          inset 0 3px 6px rgba(70, 48, 14, 0.28),
+          inset 0 -1px 0 rgba(255, 255, 255, 0.5);
+        color: var(--ink);
+      }
+      .cell.pop {
+        animation: pop 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+      }
+      @keyframes pop {
+        from {
+          opacity: 0;
+          transform: translateY(8px) scale(0.94);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .cell.try {
+        color: var(--red);
+        animation: shake 0.42s ease;
+      }
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        20% {
+          transform: translateX(-7px);
+        }
+        45% {
+          transform: translateX(6px);
+        }
+        70% {
+          transform: translateX(-3px);
+        }
+      }
+      .cell.ink span {
+        display: block;
+        animation: ink 0.55s ease-out both;
+      }
+      @keyframes ink {
+        from {
+          opacity: 0;
+          transform: scale(1.35);
+          filter: blur(5px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+          filter: blur(0);
+        }
+      }
+      .tile {
+        width: 108px;
+        height: 76px;
+        font-size: 46px;
+        transition:
+          transform 0.08s,
+          box-shadow 0.08s;
+        animation: pop 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+      }
+      .tile:active:not(.x):not(:disabled) {
+        transform: translateY(2px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.9),
+          0 1px 0 #bcab80,
+          0 3px 6px rgba(70, 48, 14, 0.2);
+      }
+      .tile .k {
+        position: absolute;
+        left: 7px;
+        top: 4px;
+        font-size: 11px;
+        color: #a6957a;
+      }
+      .tile.focus {
+        outline: 2px solid var(--red);
+        outline-offset: 3px;
+      }
+      .tile.x {
+        color: #b9ad94;
+        background: #ece4cf;
+        box-shadow: inset 0 2px 4px rgba(70, 48, 14, 0.18);
+        cursor: default;
+      }
+      .tile.x::after {
+        content: '';
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        top: 50%;
+        height: 2px;
+        background: var(--ink);
+        opacity: 0.7;
+        transform: rotate(-24deg);
+        border-radius: 2px;
+      }
+      .tile.shake {
+        animation: shake 0.42s ease;
+      }
+
+      /* ---- hanko ---- */
+      #stamp {
+        position: absolute;
+        left: 372px;
+        top: 70px;
+        width: 70px;
+        height: 70px;
+        border: 4px solid var(--red);
+        border-radius: 8px;
+        color: var(--red);
+        font-size: 46px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        mix-blend-mode: multiply;
+        filter: url(#rough);
+        opacity: 0;
+        transform: rotate(-9deg);
+        pointer-events: none;
+      }
+      #stamp.on {
+        animation: stamp 0.42s cubic-bezier(0.3, 0, 0.2, 1) both;
+      }
+      @keyframes stamp {
+        0% {
+          opacity: 0;
+          transform: rotate(-9deg) scale(2.1);
+        }
+        65% {
+          opacity: 0.95;
+          transform: rotate(-9deg) scale(0.94);
+        }
+        100% {
+          opacity: 0.88;
+          transform: rotate(-9deg) scale(1);
+        }
+      }
+
+      /* ---- bar ---- */
+      .bar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        padding: 0 18px;
+        gap: 10px;
+        font-size: 16px;
+      }
+      .bar .grow {
+        flex: 1;
+        text-align: center;
+        letter-spacing: 0.08em;
+      }
+      .chip {
+        font-size: 14px;
+        color: var(--ink-soft);
+        padding: 6px 10px;
+        border-radius: 14px;
+        border: 1px solid #cdbf9d;
+        background: rgba(255, 252, 240, 0.6);
+        min-width: 44px;
+        text-align: center;
+      }
+      .chip:active {
+        background: #e9dfc4;
+      }
+      #tm {
+        min-width: 52px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        font-size: 17px;
+      }
+      #info {
+        position: absolute;
+        left: 40px;
+        right: 40px;
+        top: 402px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+        color: var(--ink-soft);
+      }
+      #info .txt {
+        flex: 1;
+        line-height: 1.3;
+      }
+      #info .txt b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      /* ---- reveal ---- */
+      #reveal {
+        position: absolute;
+        left: 64px;
+        top: 440px;
+        width: 352px;
+        animation: pop 0.4s ease both;
+      }
+      #reveal .row {
+        display: flex;
+        align-items: baseline;
+        height: 30px;
+        padding: 0 6px;
+        border-bottom: 1px dotted #c9b88f;
+      }
+      #reveal .w {
+        font-size: 24px;
+        width: 100px;
+        letter-spacing: 0.06em;
+      }
+      #reveal .w em {
+        font-style: normal;
+        color: var(--red);
+      }
+      #reveal .y {
+        font-size: 15px;
+        color: var(--ink-soft);
+        letter-spacing: 0.1em;
+      }
+      .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 2px;
+        width: 100%;
+        background: var(--tile);
+        border: 1px solid var(--tile-edge);
+        border-radius: 8px;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.9),
+          0 3px 0 #bcab80,
+          0 7px 12px rgba(70, 48, 14, 0.18);
+        font-size: 20px;
+        letter-spacing: 0.1em;
+        transition: transform 0.08s;
+      }
+      .btn small {
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        color: var(--ink-soft);
+      }
+      .btn:active {
+        transform: translateY(2px);
+      }
+      .btn.dark {
+        background: var(--ink);
+        color: #f6efdc;
+        border-color: #120d08;
+        box-shadow:
+          0 3px 0 #0c0805,
+          0 7px 12px rgba(30, 20, 8, 0.3);
+      }
+      .btn.dark small {
+        color: #cdbfa3;
+      }
+      .btn.sel {
+        outline: 2px solid var(--red);
+        outline-offset: 3px;
+      }
+      #reveal .btn {
+        margin-top: 12px;
+        height: 46px;
+      }
+
+      /* ---- title ---- */
+      #title h1 {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 64px;
+        margin: 0;
+        text-align: center;
+        font-size: 58px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-indent: 0.08em;
+      }
+      #title .date {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 36px;
+        text-align: center;
+        font-size: 14px;
+        letter-spacing: 0.2em;
+        color: var(--ink-soft);
+      }
+      #title .rule {
+        position: absolute;
+        left: 160px;
+        width: 160px;
+        top: 142px;
+        height: 2px;
+        background: var(--red);
+        opacity: 0.8;
+      }
+      #title .how {
+        position: absolute;
+        left: 40px;
+        right: 40px;
+        top: 392px;
+        text-align: center;
+        font-size: 16px;
+        line-height: 1.7;
+        color: var(--ink);
+      }
+      #title .btn {
+        position: absolute;
+        left: 80px;
+        width: 320px;
+        height: 62px;
+      }
+      #title .foot {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 606px;
+        text-align: center;
+        font-size: 12px;
+        color: var(--ink-soft);
+        letter-spacing: 0.06em;
+      }
+      #mini {
+        position: absolute;
+        width: 348px;
+        height: 348px;
+        transform-origin: 0 0;
+      }
+
+      /* ---- result ---- */
+      #result .lead {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 30px;
+        text-align: center;
+        font-size: 14px;
+        letter-spacing: 0.2em;
+        color: var(--ink-soft);
+      }
+      #result .rank {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 56px;
+        text-align: center;
+        font-size: 60px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-indent: 0.1em;
+        animation: ink 0.7s ease-out both;
+      }
+      #result .rank-stamp {
+        position: absolute;
+        left: 350px;
+        top: 92px;
+        width: 54px;
+        height: 54px;
+        border: 3px solid var(--red);
+        border-radius: 6px;
+        color: var(--red);
+        font-size: 34px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        mix-blend-mode: multiply;
+        filter: url(#rough);
+        transform: rotate(8deg);
+        animation: stamp2 0.45s 0.5s cubic-bezier(0.3, 0, 0.2, 1) both;
+      }
+      @keyframes stamp2 {
+        0% {
+          opacity: 0;
+          transform: rotate(8deg) scale(2.1);
+        }
+        65% {
+          opacity: 0.95;
+          transform: rotate(8deg) scale(0.94);
+        }
+        100% {
+          opacity: 0.88;
+          transform: rotate(8deg) scale(1);
+        }
+      }
+      #result .score {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 150px;
+        text-align: center;
+        font-size: 44px;
+        font-variant-numeric: tabular-nums;
+      }
+      #result .score small {
+        font-size: 18px;
+        margin-left: 4px;
+        color: var(--ink-soft);
+      }
+      #result .marks {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 214px;
+        text-align: center;
+        font-size: 34px;
+        letter-spacing: 0.22em;
+        text-indent: 0.22em;
+      }
+      #result .list {
+        position: absolute;
+        left: 60px;
+        right: 60px;
+        top: 274px;
+      }
+      #result .list .row {
+        display: flex;
+        align-items: baseline;
+        height: 38px;
+        border-bottom: 1px dotted #c9b88f;
+        padding: 0 6px;
+        font-size: 15px;
+        color: var(--ink-soft);
+      }
+      #result .list .m {
+        width: 36px;
+        font-size: 20px;
+        color: var(--ink);
+      }
+      #result .list .a {
+        width: 120px;
+        font-size: 24px;
+        color: var(--ink);
+      }
+      #result .list .a em {
+        font-style: normal;
+        color: var(--red);
+      }
+      #result .list .t {
+        flex: 1;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      #copyMsg {
+        position: absolute;
+        left: 40px;
+        right: 40px;
+        top: 476px;
+        text-align: center;
+        font-size: 13px;
+        color: var(--ink-soft);
+        height: 22px;
+        user-select: text;
+        -webkit-user-select: text;
+      }
+      #result .btn {
+        position: absolute;
+        left: 70px;
+        width: 340px;
+        height: 50px;
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="4" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="3" />
+      </filter>
+    </svg>
+    <div id="stage">
+      <!-- title -->
+      <section id="title" class="screen">
+        <div class="date" id="tDate"></div>
+        <h1>まんなかの字</h1>
+        <div class="rule"></div>
+        <div id="mini"></div>
+        <div class="how">矢印の向きに読むと、<br />四つとも熟語になる字を選ぼう</div>
+        <button class="btn dark" id="bDaily" style="top: 462px"></button>
+        <button class="btn" id="bPractice" style="top: 536px"></button>
+        <div class="foot" id="tFoot"></div>
+      </section>
+
+      <!-- play -->
+      <section id="play" class="screen" hidden>
+        <div class="bar">
+          <button class="chip" id="bQuit">もどる</button>
+          <div class="grow" id="lbl"></div>
+          <div id="tm"></div>
+          <button class="chip" id="bMute">音</button>
+        </div>
+        <div id="cross" class="abs" style="left: 0; top: 0; width: 480px; height: 420px"></div>
+        <div id="stamp">正</div>
+        <div id="info"></div>
+        <div id="tiles"></div>
+        <div id="reveal" hidden></div>
+      </section>
+
+      <!-- result -->
+      <section id="result" class="screen" hidden>
+        <div class="lead" id="rLead"></div>
+        <div class="rank" id="rRank"></div>
+        <div class="rank-stamp">済</div>
+        <div class="score" id="rScore"></div>
+        <div class="marks" id="rMarks"></div>
+        <div class="list" id="rList"></div>
+        <div id="copyMsg"></div>
+        <button class="btn dark" id="bCopy" style="top: 506px">結果をコピー</button>
+        <button class="btn" id="bR" style="top: 566px; width: 166px; left: 70px; height: 50px">れんしゅう (R)</button>
+        <button class="btn" id="bT" style="top: 566px; width: 166px; left: 244px; height: 50px">タイトルへ</button>
+      </section>
+    </div>
+
+    <script src="puzzles.js"></script>
+    <script>
+      'use strict';
+      const SLUG = 'mannaka-no-ji';
+      const P = window.PUZZLES || [];
+      const $ = (id) => document.getElementById(id);
+
+      // ---------- storage ----------
+      function lsGet(k) {
+        try {
+          return localStorage.getItem(k);
+        } catch (e) {
+          return null;
+        }
+      }
+      function lsSet(k, v) {
+        try {
+          localStorage.setItem(k, v);
+        } catch (e) {}
+      }
+
+      // ---------- random / date ----------
+      function mulberry32(a) {
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function hash(n) {
+        n = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b);
+        n ^= n >>> 13;
+        n = Math.imul(n, 0xc2b2ae35);
+        return (n ^ (n >>> 16)) >>> 0;
+      }
+      function jstToday() {
+        const d = new Date(Date.now() + 9 * 3600 * 1000);
+        const y = d.getUTCFullYear();
+        const m = d.getUTCMonth() + 1;
+        const day = d.getUTCDate();
+        return { ymd: y * 10000 + m * 100 + day, m, day, wd: d.getUTCDay() };
+      }
+      function shuffle(a, rnd) {
+        a = a.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(rnd() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+      const WD = ['日', '月', '火', '水', '木', '金', '土'];
+
+      // ---------- washi background ----------
+      (function paper() {
+        try {
+          const c = document.createElement('canvas');
+          c.width = c.height = 240;
+          const g = c.getContext('2d');
+          g.fillStyle = '#f2ebd8';
+          g.fillRect(0, 0, 240, 240);
+          const r = mulberry32(11);
+          for (let i = 0; i < 2600; i++) {
+            g.fillStyle = r() < 0.5 ? 'rgba(120,90,40,' + (0.02 + r() * 0.05) + ')' : 'rgba(255,255,250,' + (0.1 + r() * 0.2) + ')';
+            g.fillRect(r() * 240, r() * 240, 1 + r() * 1.5, 1 + r() * 1.5);
+          }
+          g.lineWidth = 0.6;
+          for (let i = 0; i < 160; i++) {
+            const x = r() * 240;
+            const y = r() * 240;
+            const a = r() * 6.28;
+            const l = 4 + r() * 12;
+            g.strokeStyle = r() < 0.6 ? 'rgba(130,100,55,0.07)' : 'rgba(255,255,248,0.35)';
+            g.beginPath();
+            g.moveTo(x, y);
+            g.quadraticCurveTo(x + Math.cos(a) * l * 0.5 + 2, y + Math.sin(a) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l);
+            g.stroke();
+          }
+          document.body.style.backgroundImage = 'url(' + c.toDataURL('image/png') + ')';
+        } catch (e) {}
+      })();
+
+      // ---------- stage scaling ----------
+      function fit() {
+        const s = Math.min(window.innerWidth / 480, window.innerHeight / 640);
+        $('stage').style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+      }
+      window.addEventListener('resize', fit);
+      fit();
+
+      // ---------- audio ----------
+      let sound = lsGet(SLUG + ':sound') !== '0';
+      let actx = null;
+      let master = null;
+      function ensureAudio() {
+        if (!sound) return false;
+        try {
+          if (!actx) {
+            actx = new (window.AudioContext || window.webkitAudioContext)();
+            master = actx.createGain();
+            master.gain.value = 0.5;
+            master.connect(actx.destination);
+          }
+          if (actx.state === 'suspended') actx.resume();
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+      function tone(freq, t0, dur, type, vol, freqEnd) {
+        const o = actx.createOscillator();
+        const g = actx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, t0);
+        if (freqEnd) o.frequency.exponentialRampToValueAtTime(freqEnd, t0 + dur);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(vol, t0 + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        o.connect(g);
+        g.connect(master);
+        o.start(t0);
+        o.stop(t0 + dur + 0.05);
+      }
+      const PENTA = [392, 440, 523.25, 587.33, 659.25, 784];
+      function sfx(kind) {
+        if (!ensureAudio()) return;
+        try {
+          const t = actx.currentTime;
+          if (kind === 'tap') {
+            const f = PENTA[Math.floor(Math.random() * PENTA.length)];
+            tone(f, t, 0.28, 'triangle', 0.16);
+            tone(f * 2.01, t, 0.07, 'sine', 0.05);
+          } else if (kind === 'ok') {
+            tone(880, t, 0.7, 'sine', 0.13);
+            tone(1318.5, t + 0.09, 0.9, 'sine', 0.09);
+            tone(1760, t + 0.18, 0.9, 'sine', 0.04);
+          } else if (kind === 'ng') {
+            tone(120, t, 0.22, 'sine', 0.32, 55);
+            tone(90, t, 0.12, 'triangle', 0.12, 50);
+          } else if (kind === 'fin') {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, t + i * 0.12, 0.8, 'sine', 0.1));
+          }
+        } catch (e) {}
+      }
+      function setMuteLabel() {
+        $('bMute').textContent = sound ? '音' : '消音';
+      }
+      function toggleMute() {
+        sound = !sound;
+        lsSet(SLUG + ':sound', sound ? '1' : '0');
+        setMuteLabel();
+        if (sound) sfx('tap');
+      }
+
+      // ---------- records ----------
+      let best = parseInt(lsGet(SLUG + ':best') || '0', 10) || 0;
+      let bestStreak = parseInt(lsGet(SLUG + ':streak') || '0', 10) || 0;
+      function publishRecord() {
+        if (best <= 0) return;
+        try {
+          localStorage.setItem(
+            'arcade:record:' + SLUG,
+            JSON.stringify({ label: 'きょうの五問 さいこう ' + best + '点', updatedAt: Date.now() }),
+          );
+        } catch (e) {}
+      }
+      function loadDaily(ymd) {
+        try {
+          const o = JSON.parse(lsGet(SLUG + ':daily') || 'null');
+          if (o && o.date === ymd && typeof o.score === 'number' && Array.isArray(o.rows)) return o;
+        } catch (e) {}
+        return null;
+      }
+
+      // ---------- ranks ----------
+      const RANKS = [
+        { min: 0, name: '見習い' },
+        { min: 1800, name: '物知り' },
+        { min: 2800, name: '読書人' },
+        { min: 3600, name: '字引き' },
+        { min: 4200, name: '博士' },
+        { min: 4700, name: '文豪' },
+      ];
+      function rankOf(score) {
+        let r = RANKS[0].name;
+        RANKS.forEach((x) => {
+          if (score >= x.min) r = x.name;
+        });
+        return r;
+      }
+
+      // ---------- cross builder ----------
+      const PITCH = 116;
+      const POS = { top: [0, -PITCH], left: [-PITCH, 0], c: [0, 0], right: [PITCH, 0], bottom: [0, PITCH] };
+      function arrowSvg(w, h, cx, cy) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('width', w);
+        svg.setAttribute('height', h);
+        svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+        svg.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none';
+        const defs = [
+          // [x1,y1,x2,y2, head points]
+          [0, -PITCH / 2 - 10, 0, -PITCH / 2 + 10, [-5, -6, 0, 0, 5, -6]],
+          [-PITCH / 2 - 10, 0, -PITCH / 2 + 10, 0, [-6, -5, 0, 0, -6, 5]],
+          [PITCH / 2 - 10, 0, PITCH / 2 + 10, 0, [-6, -5, 0, 0, -6, 5]],
+          [0, PITCH / 2 - 10, 0, PITCH / 2 + 10, [-5, -6, 0, 0, 5, -6]],
+        ];
+        defs.forEach((d, i) => {
+          const x1 = cx + d[0];
+          const y1 = cy + d[1];
+          const x2 = cx + d[2];
+          const y2 = cy + d[3];
+          const line = document.createElementNS(ns, 'path');
+          line.setAttribute('d', 'M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2);
+          const hd = document.createElementNS(ns, 'path');
+          const h = d[4];
+          const pts = [[x2 + h[0], y2 + h[1]], [x2, y2], [x2 + h[4], y2 + h[5]]];
+          hd.setAttribute('d', 'M' + pts[0][0] + ' ' + pts[0][1] + 'L' + pts[1][0] + ' ' + pts[1][1] + 'L' + pts[2][0] + ' ' + pts[2][1]);
+          [line, hd].forEach((p) => {
+            p.setAttribute('fill', 'none');
+            p.setAttribute('stroke', '#6d5d47');
+            p.setAttribute('stroke-width', '2.2');
+            p.setAttribute('stroke-linecap', 'round');
+            p.setAttribute('stroke-linejoin', 'round');
+            svg.appendChild(p);
+          });
+        });
+        return svg;
+      }
+      function buildCross(root, cx, cy) {
+        root.innerHTML = '';
+        root.appendChild(arrowSvg(root.clientWidth || parseInt(root.style.width, 10), root.clientHeight || parseInt(root.style.height, 10), cx, cy));
+        const cells = {};
+        Object.keys(POS).forEach((k) => {
+          const d = document.createElement('div');
+          d.className = 'cell' + (k === 'c' ? ' blank' : '');
+          d.style.left = cx + POS[k][0] - 44 + 'px';
+          d.style.top = cy + POS[k][1] - 44 + 'px';
+          const s = document.createElement('span');
+          d.appendChild(s);
+          root.appendChild(d);
+          cells[k] = d;
+        });
+        return cells;
+      }
+      const SLOTS = ['top', 'left', 'right', 'bottom'];
+      const SLOT_JA = { top: '上', left: '左', right: '右', bottom: '下' };
+      function compound(p, k) {
+        return k === 'top' || k === 'left' ? p[k][0] + p.c : p.c + p[k][0];
+      }
+
+      // ---------- title mini cross ----------
+      (function miniCross() {
+        const m = $('mini');
+        m.style.width = m.style.height = '348px';
+        const cells = buildCross(m, 174, 174);
+        cells.top.firstChild.textContent = '名';
+        cells.left.firstChild.textContent = '友';
+        cells.right.firstChild.textContent = '間';
+        cells.bottom.firstChild.textContent = '気';
+        const s = 0.6;
+        m.style.transform = 'scale(' + s + ')';
+        m.style.left = (480 - 348 * s) / 2 + 'px';
+        m.style.top = '168px';
+      })();
+
+      // ---------- state ----------
+      let state = 'title'; // title | play | result
+      let mode = 'daily';
+      let cur = null; // current puzzle state
+      let session = null; // daily session
+      let practice = null; // practice session
+      let kb = false; // keyboard focus visible
+      let focusIdx = 0;
+      let titleSel = 0;
+      let canNext = false;
+      let crossCells = null;
+      let ctimer = null;
+      let copyText = '';
+
+      function show(name) {
+        state = name;
+        ['title', 'play', 'result'].forEach((n) => ($(n).hidden = n !== name));
+      }
+
+      // ---------- title ----------
+      function toTitle() {
+        show('title');
+        const td = jstToday();
+        $('tDate').textContent = td.m + '月' + td.day + '日 (' + WD[td.wd] + ')';
+        const d = loadDaily(td.ymd);
+        $('bDaily').innerHTML = 'きょうの五問<small>' + (d ? 'きょうは済み　' + d.marks + '　' + d.score + '点' : '毎日かわる・タイムを競う') + '</small>';
+        $('bPractice').innerHTML = 'れんしゅう<small>好きなだけ・ヒントあり</small>';
+        $('tFoot').textContent =
+          (best > 0 ? 'きょうの五問 さいこう ' + best + '点' : '') + (best > 0 && bestStreak > 0 ? '　／　' : '') + (bestStreak > 0 ? 'れんしゅう 最長 ' + bestStreak + '問連続' : '') || '1・2 または 矢印とEnter　M 音';
+        $('bDaily').classList.toggle('sel', kb && titleSel === 0);
+        $('bPractice').classList.toggle('sel', kb && titleSel === 1);
+      }
+
+      // ---------- daily ----------
+      function dailyList(ymd) {
+        const rnd = mulberry32(hash(ymd));
+        const pool = (lv) => shuffle(P.filter((p) => p.lv === lv), rnd);
+        return [...pool(1).slice(0, 1), ...pool(2).slice(0, 2), ...pool(3).slice(0, 2)];
+      }
+      function startDaily() {
+        const td = jstToday();
+        const d = loadDaily(td.ymd);
+        mode = 'daily';
+        if (d) {
+          showResult(d, true);
+          return;
+        }
+        session = { ymd: td.ymd, m: td.m, day: td.day, list: dailyList(td.ymd), idx: 0, rows: [] };
+        beginPuzzle();
+      }
+
+      // ---------- practice ----------
+      function startPractice() {
+        mode = 'practice';
+        practice = { bag: [], last: -1, streak: 0, solved: 0, rnd: mulberry32((Math.random() * 4294967296) >>> 0) };
+        beginPuzzle();
+      }
+      function nextPracticePuzzle() {
+        if (!practice.bag.length) {
+          practice.bag = shuffle(P.map((_, i) => i), practice.rnd);
+          if (practice.bag[practice.bag.length - 1] === practice.last && practice.bag.length > 1) practice.bag.reverse();
+        }
+        const i = practice.bag.pop();
+        practice.last = i;
+        return P[i];
+      }
+
+      // ---------- puzzle ----------
+      function beginPuzzle() {
+        show('play');
+        const p = mode === 'daily' ? session.list[session.idx] : nextPracticePuzzle();
+        const rnd = mulberry32(hash((mode === 'daily' ? session.ymd : (Math.random() * 1e9) | 0) * 31 + (session ? session.idx : 0) + p.c.charCodeAt(0)));
+        const order = shuffle([p.c, ...p.decoys], rnd);
+        cur = { p, order, crossed: new Set(), miss: 0, t: 0, solved: false, hints: [] };
+        canNext = false;
+        focusIdx = 0;
+        clearTimeout(ctimer);
+        crossCells = buildCross($('cross'), 240, 236);
+        SLOTS.forEach((k) => {
+          crossCells[k].firstChild.textContent = p[k][0];
+          crossCells[k].classList.add('pop');
+          crossCells[k].style.animationDelay = SLOTS.indexOf(k) * 50 + 'ms';
+        });
+        crossCells.c.classList.add('pop');
+        $('stamp').className = '';
+        $('stamp').style.opacity = '';
+        $('reveal').hidden = true;
+        const tiles = $('tiles');
+        tiles.innerHTML = '';
+        order.forEach((ch, i) => {
+          const b = document.createElement('button');
+          b.className = 'tile';
+          b.tabIndex = -1;
+          b.style.left = 66 + (i % 3) * 122 + 'px';
+          b.style.top = 444 + Math.floor(i / 3) * 84 + 'px';
+          b.style.animationDelay = 120 + i * 40 + 'ms';
+          b.innerHTML = '<span class="k">' + (i + 1) + '</span>' + ch;
+          b.addEventListener('click', () => pickTile(i));
+          tiles.appendChild(b);
+        });
+        tiles.hidden = false;
+        $('lbl').textContent = mode === 'daily' ? '第 ' + (session.idx + 1) + ' 問 / 5' : 'れんしゅう';
+        renderInfo();
+        renderFocus();
+      }
+      function renderInfo() {
+        const el = $('info');
+        el.innerHTML = '';
+        const txt = document.createElement('div');
+        txt.className = 'txt';
+        if (mode === 'practice') {
+          const b = document.createElement('button');
+          b.className = 'chip';
+          b.textContent = 'ヒント';
+          b.addEventListener('click', hint);
+          el.appendChild(b);
+          if (cur.hints.length) {
+            txt.innerHTML = cur.hints
+              .slice(-2)
+              .map((h) => '<b>' + h.w + '</b> は「' + h.y + '」')
+              .join('　');
+          } else {
+            txt.textContent = 'れんぞく ' + practice.streak + '問　（ミスなしの連続）';
+          }
+        } else {
+          txt.textContent = cur.miss ? 'まちがい ' + cur.miss + ' 回' : '字を選ぼう';
+        }
+        el.appendChild(txt);
+        $('tm').textContent = mode === 'daily' ? fmt(sessionTime()) : '';
+      }
+      function fmt(s) {
+        s = Math.floor(s);
+        return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+      }
+      function sessionTime() {
+        return session.rows.reduce((a, r) => a + r.t, 0) + (cur && !cur.solved ? cur.t : 0);
+      }
+      function renderFocus() {
+        const tiles = $('tiles').children;
+        for (let i = 0; i < tiles.length; i++) {
+          tiles[i].classList.toggle('focus', kb && i === focusIdx && !cur.solved && !cur.crossed.has(i));
+          tiles[i].classList.toggle('x', cur.crossed.has(i));
+        }
+      }
+      function hint() {
+        if (mode !== 'practice' || !cur || cur.solved) return;
+        sfx('tap');
+        const left = SLOTS.filter((k) => !cur.hints.some((h) => h.k === k));
+        if (!left.length) return;
+        const k = left[Math.floor(Math.random() * left.length)];
+        const w = k === 'top' || k === 'left' ? cur.p[k][0] + '□' : '□' + cur.p[k][0];
+        cur.hints.push({ k, w, y: cur.p[k][1] });
+        crossCells[k].classList.remove('pop');
+        renderInfo();
+      }
+      function pickTile(i) {
+        if (state !== 'play' || cur.solved || cur.crossed.has(i)) return;
+        const ch = cur.order[i];
+        const tile = $('tiles').children[i];
+        if (ch === cur.p.c) {
+          cur.solved = true;
+          sfx('ok');
+          crossCells.c.classList.remove('blank', 'pop', 'try');
+          crossCells.c.firstChild.textContent = ch;
+          crossCells.c.classList.add('ink');
+          const st = $('stamp');
+          st.className = '';
+          void st.offsetWidth;
+          st.className = 'on';
+          let pts = 0;
+          if (mode === 'daily') {
+            pts = Math.max(100, 1000 - Math.floor(cur.t) * 10 - 150 * cur.miss);
+            session.rows.push({ c: cur.p.c, miss: cur.miss, t: cur.t, pts });
+          } else {
+            if (cur.miss === 0) practice.streak++;
+            else practice.streak = 0;
+            practice.solved++;
+            if (practice.streak > bestStreak) {
+              bestStreak = practice.streak;
+              lsSet(SLUG + ':streak', String(bestStreak));
+            }
+          }
+          tile.classList.add('x');
+          ctimer = setTimeout(showReveal, 620);
+        } else {
+          sfx('ng');
+          cur.miss++;
+          cur.crossed.add(i);
+          tile.classList.remove('shake');
+          void tile.offsetWidth;
+          tile.classList.add('shake');
+          const c = crossCells.c;
+          c.classList.remove('pop', 'try');
+          void c.offsetWidth;
+          c.firstChild.textContent = ch;
+          c.classList.add('try');
+          clearTimeout(ctimer);
+          ctimer = setTimeout(() => {
+            if (!cur.solved) {
+              c.classList.remove('try');
+              c.firstChild.textContent = '';
+            }
+          }, 520);
+          if (mode === 'practice') practice.streak = 0;
+          renderInfo();
+          // move keyboard focus to the next open tile
+          for (let n = 1; n <= 6; n++) {
+            const j = (i + n) % 6;
+            if (!cur.crossed.has(j)) {
+              focusIdx = j;
+              break;
+            }
+          }
+        }
+        renderFocus();
+      }
+      function showReveal() {
+        if (state !== 'play') return;
+        $('tiles').hidden = true;
+        $('info').innerHTML = '';
+        const r = $('reveal');
+        r.hidden = false;
+        r.innerHTML = '';
+        const rows = [...SLOTS].map((k) => {
+          const w = compound(cur.p, k);
+          const html = k === 'top' || k === 'left' ? w[0] + '<em>' + w[1] + '</em>' : '<em>' + w[0] + '</em>' + w[1];
+          return '<div class="row"><div class="w">' + html + '</div><div class="y">' + cur.p[k][1] + '</div></div>';
+        });
+        r.innerHTML = rows.join('');
+        const last = mode === 'daily' && session.idx === 4;
+        const b = document.createElement('button');
+        b.className = 'btn dark';
+        b.textContent = last ? 'けっかを見る' : 'つぎへ';
+        b.addEventListener('click', nextPuzzle);
+        r.appendChild(b);
+        canNext = true;
+      }
+      function nextPuzzle() {
+        if (!canNext) return;
+        canNext = false;
+        sfx('tap');
+        if (mode === 'daily') {
+          session.idx++;
+          if (session.idx >= 5) {
+            finishDaily();
+            return;
+          }
+        }
+        beginPuzzle();
+      }
+      function finishDaily() {
+        const score = session.rows.reduce((a, r) => a + r.pts, 0);
+        const marks = session.rows.map((r) => (r.miss ? '△' : '◯')).join('');
+        const rec = {
+          date: session.ymd,
+          m: session.m,
+          day: session.day,
+          score,
+          marks,
+          rows: session.rows.map((r) => ({ c: r.c, miss: r.miss, t: Math.floor(r.t), pts: r.pts })),
+        };
+        lsSet(SLUG + ':daily', JSON.stringify(rec));
+        if (score > best) {
+          best = score;
+          lsSet(SLUG + ':best', String(best));
+        }
+        publishRecord();
+        sfx('fin');
+        showResult(rec, false);
+      }
+
+      // ---------- result ----------
+      function showResult(d, again) {
+        show('result');
+        $('rLead').textContent = d.m + '月' + d.day + '日　きょうの五問' + (again ? '　（きょうは済み）' : '');
+        $('rRank').textContent = rankOf(d.score);
+        $('rScore').innerHTML = d.score + '<small>点</small>';
+        $('rMarks').textContent = d.marks;
+        $('rList').innerHTML = d.rows
+          .map((r, i) => {
+            const p = P.find((q) => q.c === r.c);
+            const t = p ? '<span class="t">' + r.t + '秒　まちがい ' + r.miss + '　' + r.pts + '点</span>' : '';
+            return '<div class="row"><span class="m">' + (r.miss ? '△' : '◯') + '</span><span class="a">' + (i + 1) + '　<em>' + r.c + '</em></span>' + t + '</div>';
+          })
+          .join('');
+        copyText = 'まんなかの字 ' + d.m + '/' + d.day + ' ' + d.marks + ' ' + d.score + '点';
+        $('copyMsg').textContent = '';
+        $('bCopy').textContent = '結果をコピー';
+      }
+      function copyResult() {
+        sfx('tap');
+        const msg = $('copyMsg');
+        const fallback = () => {
+          msg.textContent = copyText;
+          try {
+            const r = document.createRange();
+            r.selectNodeContents(msg);
+            const s = window.getSelection();
+            s.removeAllRanges();
+            s.addRange(r);
+          } catch (e) {}
+        };
+        try {
+          navigator.clipboard.writeText(copyText).then(
+            () => (msg.textContent = 'コピーしました：' + copyText),
+            fallback,
+          );
+        } catch (e) {
+          fallback();
+        }
+      }
+
+      // ---------- wiring ----------
+      $('bDaily').addEventListener('click', () => {
+        sfx('tap');
+        startDaily();
+      });
+      $('bPractice').addEventListener('click', () => {
+        sfx('tap');
+        startPractice();
+      });
+      $('bQuit').addEventListener('click', () => {
+        sfx('tap');
+        clearTimeout(ctimer);
+        toTitle();
+      });
+      $('bMute').addEventListener('click', toggleMute);
+      $('bCopy').addEventListener('click', copyResult);
+      $('bR').addEventListener('click', () => {
+        sfx('tap');
+        startPractice();
+      });
+      $('bT').addEventListener('click', () => {
+        sfx('tap');
+        toTitle();
+      });
+      document.addEventListener('mousedown', (e) => {
+        if (e.target.closest && e.target.closest('button')) e.preventDefault();
+      });
+      window.addEventListener('pointerdown', ensureAudio, { passive: true });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const k = e.key;
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Enter'].includes(k)) e.preventDefault();
+        ensureAudio();
+        if (k === 'm' || k === 'M') {
+          toggleMute();
+          return;
+        }
+        if (state === 'title') {
+          if (k === '1' || k === 'd' || k === 'D') return startDaily();
+          if (k === '2' || k === 'p' || k === 'P') return startPractice();
+          if (k === 'ArrowUp' || k === 'ArrowDown') {
+            kb = true;
+            titleSel = 1 - titleSel;
+            sfx('tap');
+            toTitle();
+          } else if (k === 'Enter' || k === ' ') {
+            sfx('tap');
+            titleSel === 0 ? startDaily() : startPractice();
+          }
+        } else if (state === 'play') {
+          if (k === 'Escape') {
+            clearTimeout(ctimer);
+            toTitle();
+            return;
+          }
+          if (canNext) {
+            if (k === 'Enter' || k === ' ' || k === 'ArrowRight') nextPuzzle();
+            return;
+          }
+          if (cur.solved) return;
+          if (k >= '1' && k <= '6') {
+            kb = true;
+            focusIdx = +k - 1;
+            pickTile(focusIdx);
+          } else if (k === 'h' || k === 'H') {
+            hint();
+          } else if (k === 'Enter' || k === ' ') {
+            kb = true;
+            pickTile(focusIdx);
+          } else if (k.startsWith('Arrow')) {
+            kb = true;
+            const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 }[k];
+            let j = focusIdx;
+            for (let n = 0; n < 6; n++) {
+              const nj = j + d;
+              if (nj < 0 || nj > 5) break;
+              j = nj;
+              if (!cur.crossed.has(j)) {
+                focusIdx = j;
+                break;
+              }
+            }
+            sfx('tap');
+            renderFocus();
+          }
+        } else if (state === 'result') {
+          if (k === 'r' || k === 'R') startPractice();
+          else if (k === 'Escape') toTitle();
+          else if (k === 'c' || k === 'C') copyResult();
+        }
+      });
+
+      // ---------- loop (timer only) ----------
+      let last = performance.now();
+      function loop(now) {
+        const dt = Math.min((now - last) / 1000, 0.25);
+        last = now;
+        if (state === 'play' && cur && !cur.solved) {
+          cur.t += dt;
+          if (mode === 'daily') $('tm').textContent = fmt(sessionTime());
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+
+      setMuteLabel();
+      toTitle();
+    </script>
+  </body>
+</html>

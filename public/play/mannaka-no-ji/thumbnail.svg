@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+<defs>
+<filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#46300e" flood-opacity=".25"/></filter>
+<filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .17 0 0 0 .09 0"/></filter>
+<filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter>
+</defs>
+<rect width="640" height="400" fill="#f2ebd8"/>
+<rect width="640" height="400" filter="url(#paper)"/>
+<g font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP','Noto Serif CJK JP',serif">
+<text x="62" y="176" font-size="52" font-weight="700" fill="#2b2118" letter-spacing="3">まんなか</text>
+<text x="62" y="240" font-size="52" font-weight="700" fill="#2b2118" letter-spacing="3">の字</text>
+<rect x="64" y="262" width="96" height="3" fill="#b3261e" opacity=".85"/>
+<text x="64" y="298" font-size="17" fill="#6d5d47" letter-spacing="2">熟語の穴埋めパズル</text>
+<rect x="420.0" y="56.0" width="84" height="84" rx="7" fill="#fbf7ea" stroke="#c9b88f" filter="url(#sh)"/><text x="462" y="117" text-anchor="middle" font-size="54" fill="#2b2118">名</text><rect x="318.0" y="158.0" width="84" height="84" rx="7" fill="#fbf7ea" stroke="#c9b88f" filter="url(#sh)"/><text x="360" y="219" text-anchor="middle" font-size="54" fill="#2b2118">友</text><rect x="420.0" y="158.0" width="84" height="84" rx="7" fill="#e9dfc4" stroke="#c9b88f"/><rect x="423.0" y="161.0" width="78" height="78" rx="5" fill="none" stroke="#b9a87c" stroke-width="1.5" stroke-dasharray="3 5"/><rect x="522.0" y="158.0" width="84" height="84" rx="7" fill="#fbf7ea" stroke="#c9b88f" filter="url(#sh)"/><text x="564" y="219" text-anchor="middle" font-size="54" fill="#2b2118">間</text><rect x="420.0" y="260.0" width="84" height="84" rx="7" fill="#fbf7ea" stroke="#c9b88f" filter="url(#sh)"/><text x="462" y="321" text-anchor="middle" font-size="54" fill="#2b2118">気</text>
+<path d="M462 145.0L462 153.0M457 147.0L462 153.0L467 147.0" fill="none" stroke="#6d5d47" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M407.0 200L415.0 200M409.0 195L415.0 200L409.0 205" fill="none" stroke="#6d5d47" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M509.0 200L517.0 200M511.0 195L517.0 200L511.0 205" fill="none" stroke="#6d5d47" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M462 247.0L462 255.0M457 249.0L462 255.0L467 249.0" fill="none" stroke="#6d5d47" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<g filter="url(#rough)" transform="rotate(-9 586 66)"><rect x="556" y="38" width="56" height="56" rx="6" fill="none" stroke="#b3261e" stroke-width="4"/><text x="584" y="81" text-anchor="middle" font-size="38" font-weight="700" fill="#b3261e">正</text></g>
+</g>
+</svg>

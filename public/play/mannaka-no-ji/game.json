@@ -1,0 +1,12 @@
+{
+  "title": "まんなかの字",
+  "description": "十字に並んだ四つの字の「まんなか」に入る一字を探す、熟語の穴埋めパズル。矢印の向きに読むと、上と左は「字＋まんなか」、右と下は「まんなか＋字」で二字熟語になる。六つの候補から選び、正解すると四つの熟語とよみが現れる。毎日かわる「きょうの五問」と、気ままに遊べる「れんしゅう」。",
+  "tags": ["word", "puzzle", "brain-teaser", "touch"],
+  "publishedAt": "2026-12-14",
+  "aiTools": ["Claude Opus 5.5", "Claude Sonnet 5.5"],
+  "controls": "タップで候補の字を選ぶ。キーボード：1〜6 で選ぶ、矢印で動かして Enter か Space で決定、H ヒント（れんしゅう）、M 音、Enter 次へ、R れんしゅう（結果画面）、Esc タイトルへ。",
+  "thumbnail": "thumbnail.svg",
+  "ogImage": "og.png",
+  "aspectRatio": "3:4",
+  "draft": false
+}
