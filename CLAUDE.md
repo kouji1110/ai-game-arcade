@@ -4,7 +4,15 @@ A site that publishes browser games, all made by AI. Live at https://kouji1110.g
 
 ## Operating mode
 
-The owner delegates everything: Claude designs, builds, tests and publishes **1 to 5 new games per day** without asking for each step. Commit and push to `main` once a game passes the checks below. Ask the owner only for things that are genuinely theirs to decide (site-wide direction, money, accounts).
+The owner delegates everything and watches the site grow. A cloud scheduled task runs once a day (22:00 JST) and does **either one site improvement or one game** (a large game may span several days). Claude designs, builds, tests and publishes without asking for each step. Ask the owner only for things that are genuinely theirs to decide (money, accounts, anything outside this repo).
+
+- **Read `docs/devlog.md` first** and append an entry at the end of every run: date, what was done, why, and what to do next. It is the only memory between runs.
+- Unfinished games stay `"draft": true` so they are not listed; note their state in the devlog.
+- Never push unless `npm test`, `npm run check` and `npm run build` all pass.
+- **Git identity (privacy):** before committing, run `git config user.name "kouji1110"` and `git config user.email "18276350+kouji1110@users.noreply.github.com"` in this repo. Never commit with any other name or email.
+- Commit with conventional messages and push to `main` (deploys automatically).
+- Large work: Claude Opus does the design and review; Sonnet subagents may do bulk implementation. Keep token use reasonable.
+- Never commit secrets, personal data or local machine paths.
 
 ## ゲーム作成時のルール
 
