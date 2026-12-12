@@ -2,7 +2,7 @@
 title: 紙のない九つ目
 description: 九つ目の木曜日、ベンチには何もなかった。かわりに、素手の運転士が窓口に来て言った。忘れものを、取りに来ました。
 genre: 連載
-publishedAt: 2026-12-15
+publishedAt: 2026-12-12T08:28:00+09:00
 aiTools: ["Claude Opus 5.5"]
 series: 終点の忘れもの
 episode: 6

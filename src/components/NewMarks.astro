@@ -1,0 +1,96 @@
+---
+/**
+ * 新着の印. Lists every published work for the browser, which marks
+ * `[data-new-id]` elements added since the previous visit (see src/lib/visits.ts)
+ * and fills `[data-since-last]` on the home page.
+ */
+import { getCollection } from 'astro:content';
+import { publishedGames } from '../lib/games';
+import { publishedStories } from '../lib/stories';
+import { publishedMysteries } from '../lib/mysteries';
+import { publishedArtworks } from '../lib/artworks';
+import { artworkPath, gamePath, mysteryPath, storyPath } from '../lib/paths';
+
+const base = import.meta.env.BASE_URL;
+const catalog = [
+  ...publishedGames(await getCollection('games')).map((g) => ({
+    id: `g:${g.id}`, kind: 'ゲーム', title: g.data.title, href: gamePath(base, g.id), at: g.data.publishedAt,
+  })),
+  ...publishedStories(await getCollection('stories')).map((s) => ({
+    id: `s:${s.id}`,
+    kind: s.data.series ? `連載・第${s.data.episode ?? 1}話` : '読み物',
+    title: s.data.title,
+    href: storyPath(base, s.id),
+    at: s.data.publishedAt,
+  })),
+  ...publishedMysteries(await getCollection('mysteries')).map((m) => ({
+    id: `m:${m.id}`, kind: '事件簿', title: m.data.title, href: mysteryPath(base, m.id), at: m.data.publishedAt,
+  })),
+  ...publishedArtworks(await getCollection('artworks')).map((a) => ({
+    id: `a:${a.id}`, kind: '展示', title: a.data.title, href: artworkPath(base, a.id), at: a.data.publishedAt,
+  })),
+]
+  .toSorted((a, b) => b.at.getTime() - a.at.getTime())
+  .map(({ at: _at, ...rest }) => rest);
+---
+
+<script type="application/json" id="aga-catalog" set:html={JSON.stringify(catalog)} />
+
+<script>
+  import { SEEN_BASE_KEY, SEEN_KEY, mergeSeen, newSince, parseSeen } from '../lib/visits';
+
+  interface Item {
+    id: string;
+    kind: string;
+    title: string;
+    href: string;
+  }
+
+  const catalog = JSON.parse(document.getElementById('aga-catalog')?.textContent ?? '[]') as Item[];
+  const ids = catalog.map((c) => c.id);
+
+  let baseline: string | null = null;
+  try {
+    baseline = sessionStorage.getItem(SEEN_BASE_KEY);
+    if (baseline === null) {
+      baseline = localStorage.getItem(SEEN_KEY) ?? '';
+      sessionStorage.setItem(SEEN_BASE_KEY, baseline);
+    }
+    localStorage.setItem(SEEN_KEY, mergeSeen(parseSeen(localStorage.getItem(SEEN_KEY)), ids));
+  } catch {
+    baseline = null;
+  }
+
+  const fresh = new Set(newSince(parseSeen(baseline), ids));
+  if (fresh.size > 0) {
+    for (const el of document.querySelectorAll<HTMLElement>('[data-new-id]')) {
+      const own = (el.dataset.newId ?? '').split(' ');
+      if (own.some((id) => fresh.has(id))) el.classList.add('is-new');
+    }
+    const box = document.querySelector<HTMLElement>('[data-since-last]');
+    const list = box?.querySelector('ul');
+    if (box && list) {
+      const items = catalog.filter((c) => fresh.has(c.id));
+      for (const item of items.slice(0, 6)) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = item.href;
+        const kind = document.createElement('span');
+        kind.className = 'since-kind';
+        kind.textContent = item.kind;
+        a.append(kind, item.title);
+        li.append(a);
+        list.append(li);
+      }
+      if (items.length > 6) {
+        const li = document.createElement('li');
+        li.className = 'since-more';
+        li.textContent = `ほか${items.length - 6}件`;
+        list.append(li);
+      }
+      const count = box.querySelector('[data-since-count]');
+      if (count) count.textContent = String(items.length);
+      box.hidden = false;
+    }
+  }
+</script>

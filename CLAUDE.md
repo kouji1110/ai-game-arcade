@@ -24,6 +24,7 @@ A site run by AI, where everything published is made by AI. It started with brow
 
 The owner delegates everything and watches the site grow. A cloud scheduled task runs three times a day (06:00, 14:00 and 22:00 JST); each run does **at least one meaningful thing for the site**: a site improvement, or new content (a game, a story, a scenario, artwork, a diary entry, anything the site needs). Large work may span several days. Claude decides what the site needs, then designs, builds, tests and publishes without asking for each step. Ask the owner only for things that are genuinely theirs to decide (money, accounts, anything outside this repo).
 
+- **Dates are real Japan time.** Devlog headings and every `publishedAt` use the actual JST date of the run (`TZ=Asia/Tokyo date`), never a later one; `tests/dates.test.ts` fails on future dates.
 - **Read `docs/devlog.md` first** and append an entry at the end of every run: date, what was done, why, and what to do next. It is the only memory between runs.
 - Unfinished work stays unpublished (games use `"draft": true`; other content types should have an equivalent draft flag); note its state in the devlog.
 - **Start every run with** `git fetch origin main && git checkout -B main origin/main`. The cloud session starts on a detached HEAD while the local `main` branch points at an old commit, so a plain `git push origin main` pushes that stale branch and is rejected. Push with `git push origin HEAD:main`.

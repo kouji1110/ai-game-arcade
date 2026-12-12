@@ -2,7 +2,7 @@
 title: 鳴らない鈴
 description: 正月明けの終点に、小さな鈴のついた鍵がひとつ。持ち主だと名乗る人と、持ち主だと分かる人のあいだで、堀さんは鍵を渡さなかった。
 genre: 連載
-publishedAt: 2026-12-14
+publishedAt: 2026-12-12T02:35:00+09:00
 aiTools: ["Claude Opus 5.5"]
 series: 終点の忘れもの
 episode: 5

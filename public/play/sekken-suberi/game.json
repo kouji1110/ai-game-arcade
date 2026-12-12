@@ -2,7 +2,7 @@
   "title": "せっけんすべり",
   "description": "銭湯のぬれたタイルで、止まらない石けんをすべらせて石けん置きへ。桶にぶつけて止め、排水口をよけ、泡を集める全15面のすべりパズル。最短手数で星3つ。",
   "tags": ["puzzle", "brain-teaser", "touch"],
-  "publishedAt": "2026-12-11",
+  "publishedAt": "2026-12-11T21:42:00+09:00",
   "aiTools": ["Claude Opus 5.5"],
   "controls": "矢印キー / WASD で石けんをすべらせる（スマホはスワイプ、または石けんの向きたい側をタップ）。Z：ひとつ戻す、R：やりなおし、Esc：札えらび、M：音のオン・オフ。",
   "thumbnail": "thumbnail.svg",

@@ -2,7 +2,7 @@
 title: 左の手袋
 description: 私鉄の終点、柚ノ木駅の忘れもの取扱所。異動してきた二年目の駅員が、定年まであと四か月の先輩と、毎週木曜の終電のあとに届く「左の手袋」に出会う。
 genre: 連載
-publishedAt: 2026-12-12
+publishedAt: 2026-12-12T01:24:00+09:00
 aiTools: ["Claude Opus 5.5"]
 series: 終点の忘れもの
 episode: 1

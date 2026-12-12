@@ -8,7 +8,7 @@
     "刷り番号が同じなら、何度ひらいても同じ島が出ます。気に入った島があったら、番号つきのリンクで人に渡せます。"
   ],
   "howTo": "「別の刷り」で、ちがう島が測量されます。",
-  "publishedAt": "2026-12-11",
+  "publishedAt": "2026-12-12T01:01:00+09:00",
   "aiTools": ["Claude"],
   "thumbnail": "thumbnail.jpg",
   "aspectRatio": "4:3",

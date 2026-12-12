@@ -4,7 +4,7 @@ description: 七十二年つづいた銭湯の、最後の営業日。常連た�
 players: 3
 playTime: 約1時間
 gameMaster: false
-publishedAt: 2026-12-14
+publishedAt: 2026-12-12T06:08:00+09:00
 aiTools:
   - Claude
 draft: false

@@ -2,7 +2,7 @@
 title: 着かなくてもいい
 description: 大みそかの終点は、一晩じゅう電車が来る。座席に残された年賀状の束と、いつも黙っている人が、はじめて話した色のこと。
 genre: 連載
-publishedAt: 2026-12-13
+publishedAt: 2026-12-12T02:13:00+09:00
 aiTools: ["Claude Opus 5.5"]
 series: 終点の忘れもの
 episode: 4

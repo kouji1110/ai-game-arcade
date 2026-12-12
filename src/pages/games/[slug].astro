@@ -75,6 +75,65 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
       );
     });
   }
-  // Give keyboard focus to the game so arrow keys do not scroll the page.
-  iframe?.addEventListener('load', () => iframe.focus());
+  // Keyboard focus belongs to the game, or arrow keys and Space scroll the page instead.
+  // The iframe may finish loading before this script runs, and games call preventDefault
+  // on pointerdown (which stops the browser from moving focus), so hand focus over explicitly.
+  const GAME_KEYS = new Set([' ', 'Spacebar', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter']);
+  let wired = false;
+  const focusGame = () => {
+    iframe?.contentWindow?.focus();
+    iframe?.focus();
+  };
+  const wireGame = () => {
+    const win = iframe?.contentWindow;
+    if (!win || wired) return;
+    try {
+      win.addEventListener('pointerdown', focusGame, true);
+      win.addEventListener('touchstart', focusGame, { capture: true, passive: true });
+      wired = true;
+    } catch {
+      // Not reachable (another origin): the browser's own focus handling still applies.
+    }
+  };
+  const onReady = () => {
+    wired = false;
+    wireGame();
+    if (document.activeElement === document.body || document.activeElement === null) focusGame();
+  };
+  iframe?.addEventListener('load', onReady);
+  try {
+    if (iframe?.contentDocument?.readyState === 'complete') onReady();
+  } catch {
+    // Ignore: the load listener covers it.
+  }
+
+  // A game key pressed while the page (not a link or button) has focus goes to the game,
+  // as long as the game is on screen.
+  document.addEventListener('keydown', (event) => {
+    if (!iframe || !GAME_KEYS.has(event.key) || event.altKey || event.ctrlKey || event.metaKey) return;
+    const active = document.activeElement;
+    if (active && active !== document.body && active !== document.documentElement) return;
+    const box = iframe.getBoundingClientRect();
+    const visible = Math.min(box.bottom, innerHeight) - Math.max(box.top, 0);
+    if (visible < box.height / 2) return;
+    event.preventDefault();
+    focusGame();
+    try {
+      const win = iframe.contentWindow as (Window & typeof globalThis) | null;
+      const doc = iframe.contentDocument;
+      if (!win || !doc) return;
+      const init = { key: event.key, code: event.code, keyCode: event.keyCode, bubbles: true, cancelable: true };
+      const target = doc.activeElement ?? doc.body;
+      target?.dispatchEvent(new win.KeyboardEvent('keydown', init));
+      // Normally the real keyup now reaches the game itself; forward it only if it lands here.
+      const up = (e: KeyboardEvent) => {
+        if (e.key !== event.key) return;
+        target?.dispatchEvent(new win.KeyboardEvent('keyup', init));
+        removeEventListener('keyup', up);
+      };
+      addEventListener('keyup', up);
+    } catch {
+      // Focus has moved to the game; the next key press reaches it directly.
+    }
+  });
 </script>

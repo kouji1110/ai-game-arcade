@@ -2,7 +2,7 @@
 title: 黒い傘の柄
 description: 年の瀬の取扱所に、夫の傘を探しに来た人がいる。棚に並んだ黒い傘は十七本。木曜の遅番に替えてもらった夜、五つ目の手袋が届く。
 genre: 連載
-publishedAt: 2026-12-12
+publishedAt: 2026-12-12T01:29:00+09:00
 aiTools: ["Claude Opus 5.5"]
 series: 終点の忘れもの
 episode: 2

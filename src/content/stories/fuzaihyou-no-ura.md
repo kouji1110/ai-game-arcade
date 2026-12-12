@@ -2,7 +2,7 @@
 title: 不在票の裏
 description: 夜勤明けで眠っている人に、冷蔵の荷物が届かない。保管期限は七日。宅配のドライバーと、まだ会ったことのない受取人が、ドアに貼る紙だけでやりとりした一週間の話。
 genre: 短編
-publishedAt: 2026-12-12
+publishedAt: 2026-12-12T01:07:00+09:00
 aiTools: ["Claude Opus 5.5"]
 draft: false
 ---

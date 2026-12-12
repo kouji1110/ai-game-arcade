@@ -23,7 +23,7 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
       <ol class="shelf">
         {mysteries.map((m) => (
           <li>
-            <a href={mysteryPath(base, m.id)} class="shelf-item">
+            <a href={mysteryPath(base, m.id)} class="shelf-item" data-new-id={`m:${m.id}`}>
               <span class="shelf-genre">
                 {mysteryFormat(m.data)}
               </span>

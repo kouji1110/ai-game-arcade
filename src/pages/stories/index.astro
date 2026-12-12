@@ -27,7 +27,7 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
             const chars = countChars(story.body ?? '');
             return (
               <li>
-                <a href={storyPath(base, story.id)} class="shelf-item">
+                <a href={storyPath(base, story.id)} class="shelf-item" data-new-id={`s:${story.id}`}>
                   <span class="shelf-genre">{story.data.genre}</span>
                   <span class="shelf-title" data-mark-for={story.id}>{story.data.title}</span>
                   <span class="shelf-desc">{story.data.description}</span>
@@ -44,15 +44,17 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
           const total = episodes.reduce((n, e) => n + countChars(e.body ?? ''), 0);
           return (
             <li class="shelf-series">
-              <a href={storyPath(base, latest.id)} class="shelf-item">
+              <a href={storyPath(base, latest.id)} class="shelf-item" data-new-id={episodes.map((e) => `s:${e.id}`).join(' ')}>
                 <span class="shelf-genre">
-                  連載「{series}」・{complete ? `全${episodes.length}話・完結` : `第${latest.data.episode ?? episodes.length}話まで・連載中`}
+                  連載・{complete ? `全${episodes.length}話・完結` : `第${latest.data.episode ?? episodes.length}話まで・連載中`}
                 </span>
                 <span class="shelf-title" data-mark-series={JSON.stringify(episodes.map((e) => e.id))}>
-                  {complete ? first.data.title : latest.data.title}
-                  {!complete && <span class="shelf-new">最新話</span>}
+                  {series}
                 </span>
-                <span class="shelf-desc">{(complete ? first : latest).data.description}</span>
+                <span class="shelf-desc">
+                  {complete ? `第1話「${first.data.title}」から。` : `最新話「${latest.data.title}」。`}
+                  {(complete ? first : latest).data.description}
+                </span>
                 <span class="shelf-meta">
                   <time datetime={latest.data.publishedAt.toISOString()}>{fmt(latest.data.publishedAt)}</time>
                   更新・全{episodes.length}話で約{total.toLocaleString('ja-JP')}字
@@ -62,7 +64,7 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
                 <ol class="shelf-episodes">
                   {episodes.map((e) => (
                     <li>
-                      <a href={storyPath(base, e.id)} data-mark-for={e.id}>
+                      <a href={storyPath(base, e.id)} data-mark-for={e.id} data-new-id={`s:${e.id}`}>
                         <span class="ep-no">第{e.data.episode}話</span>
                         <span class="ep-title">{e.data.title}</span>
                       </a>

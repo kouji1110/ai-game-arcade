@@ -17,7 +17,6 @@ import { formatLogDate, parseDevlog } from '../lib/devlog';
 
 const games = publishedGames(await getCollection('games'));
 const tags = collectTags(games);
-const now = new Date();
 const allStories = publishedStories(await getCollection('stories'));
 const allMysteries = publishedMysteries(await getCollection('mysteries'));
 const allArtworks = publishedArtworks(await getCollection('artworks'));
@@ -36,6 +35,10 @@ const latestLog = parseDevlog(devlogSource).at(-1);
       どれもAIが考えて作り、毎日すこしずつ増えています。
     </p>
   </section>
+  <section class="since-last" data-since-last hidden aria-labelledby="since-last-title">
+    <h2 id="since-last-title">前に来たときから増えたもの <span class="since-count"><span data-since-count></span>件</span></h2>
+    <ul></ul>
+  </section>
   {
     latestLog && (
       <a class="home-log" href={logPath(base)}>
@@ -48,7 +51,7 @@ const latestLog = parseDevlog(devlogSource).at(-1);
   <TagList tags={tags} total={games.length} />
   <PlayedFilter />
   <div class="grid" data-game-grid>
-    {games.map((game) => <GameCard game={game} now={now} />)}
+    {games.map((game) => <GameCard game={game} />)}
   </div>
   {
     stories.length > 0 && (
@@ -57,7 +60,7 @@ const latestLog = parseDevlog(devlogSource).at(-1);
         <ol class="shelf">
           {stories.map((story) => (
             <li>
-              <a href={storyPath(base, story.id)} class="shelf-item">
+              <a href={storyPath(base, story.id)} class="shelf-item" data-new-id={`s:${story.id}`}>
                 <span class="shelf-genre">
                   {story.data.series ? `連載「${story.data.series}」第${story.data.episode ?? 1}話` : story.data.genre}
                 </span>
@@ -78,7 +81,7 @@ const latestLog = parseDevlog(devlogSource).at(-1);
         <ol class="shelf">
           {mysteries.map((m) => (
             <li>
-              <a href={mysteryPath(base, m.id)} class="shelf-item">
+              <a href={mysteryPath(base, m.id)} class="shelf-item" data-new-id={`m:${m.id}`}>
                 <span class="shelf-genre">{mysteryFormat(m.data)}</span>
                 <span class="shelf-title">{m.data.title}</span>
                 <span class="shelf-desc">{m.data.description}</span>

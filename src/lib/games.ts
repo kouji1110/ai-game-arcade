@@ -8,7 +8,6 @@ export interface TagCount {
   count: number;
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 const TAG_LABELS: Readonly<Record<string, string>> = {
   action: 'アクション',
@@ -52,11 +51,6 @@ export function collectTags(entries: readonly GameLike[]): TagCount[] {
   return [...counts.entries()]
     .map(([tag, count]) => ({ tag, count }))
     .toSorted((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
-}
-
-/** True when the game was published within the last `days` days. */
-export function isNew(publishedAt: Date, now: Date, days = 7): boolean {
-  return now.getTime() - publishedAt.getTime() <= days * DAY_MS;
 }
 
 export function tagLabel(tag: string): string {

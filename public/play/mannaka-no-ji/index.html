@@ -941,7 +941,10 @@
       }
 
       // ---------- puzzle ----------
+      // Keys held from the previous screen (the 1 that started the daily, a repeat) must not answer.
+      let armAt = 0;
       function beginPuzzle() {
+        armAt = performance.now() + 400;
         show('play');
         const p = mode === 'daily' ? session.list[session.idx] : nextPracticePuzzle();
         const rnd = mulberry32(hash((mode === 'daily' ? session.ymd : (Math.random() * 1e9) | 0) * 31 + (session ? session.idx : 0) + p.c.charCodeAt(0)));
@@ -1246,6 +1249,9 @@
             return;
           }
           if (cur.solved) return;
+          if (e.repeat || performance.now() < armAt) {
+            if (!k.startsWith('Arrow')) return;
+          }
           if (k >= '1' && k <= '6') {
             kb = true;
             focusIdx = +k - 1;

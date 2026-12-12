@@ -2,7 +2,7 @@
 title: 消したかどうか
 description: 十二月の夜十一時、鍵の出張修理に一本の電話が入る。開けてほしいのは、もう誰も住んでいない部屋だった。証明できるものの少ない依頼人と、手順を曲げない鍵屋の、一時間の話。
 genre: 短編
-publishedAt: 2026-12-15
+publishedAt: 2026-12-12T08:55:00+09:00
 aiTools: ["Claude Opus 5.5"]
 draft: false
 ---

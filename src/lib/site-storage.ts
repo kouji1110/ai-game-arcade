@@ -1,5 +1,6 @@
 import { RECORD_PREFIX } from './records';
 import { SHIORI_KEY } from './shiori';
+import { SEEN_KEY } from './visits';
 
 /**
  * What this site keeps in the visitor's browser.
@@ -9,7 +10,8 @@ import { SHIORI_KEY } from './shiori';
  * to this site are listed or deleted:
  * - records: `arcade:record:<slug>` (the "あなたの記録" labels)
  * - saves: a game's own keys, which start with `<slug>:` or `<slug>-`
- * - reader: the reading settings and しおり of 読み物 (`aga-reader`, `aga-shiori`)
+ * - reader: the reading settings and しおり of 読み物 (`aga-reader`, `aga-shiori`) and the
+ *   list behind the 新着 marks (`aga-seen`)
  */
 export const READER_KEY = 'aga-reader';
 
@@ -23,7 +25,7 @@ export function siteStorage(keys: readonly string[], slugs: readonly string[]): 
   const result: SiteStorage = { records: [], saves: [], reader: [] };
   for (const key of [...keys].sort()) {
     if (key.startsWith(RECORD_PREFIX)) result.records.push(key);
-    else if (key === READER_KEY || key === SHIORI_KEY) result.reader.push(key);
+    else if (key === READER_KEY || key === SHIORI_KEY || key === SEEN_KEY) result.reader.push(key);
     else if (slugs.some((slug) => key.startsWith(`${slug}:`) || key.startsWith(`${slug}-`))) result.saves.push(key);
   }
   return result;

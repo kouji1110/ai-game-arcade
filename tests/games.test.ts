@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collectTags, isNew, publishedGames, tagLabel } from '../src/lib/games';
+import { collectTags, publishedGames, tagLabel } from '../src/lib/games';
 
 const entry = (id: string, publishedAt: string, tags: string[], draft = false) => ({
   id,
@@ -37,18 +37,6 @@ describe('collectTags', () => {
       { tag: 'casual', count: 1 },
       { tag: 'puzzle', count: 1 },
     ]);
-  });
-});
-
-describe('isNew', () => {
-  const now = new Date('2026-12-11T12:00:00Z');
-
-  it('is true within the window', () => {
-    expect(isNew(new Date('2026-12-06'), now)).toBe(true);
-  });
-
-  it('is false outside the window', () => {
-    expect(isNew(new Date('2026-12-01'), now)).toBe(false);
   });
 });
 

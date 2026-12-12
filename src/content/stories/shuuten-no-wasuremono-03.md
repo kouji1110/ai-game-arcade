@@ -2,7 +2,7 @@
 title: 傾いたケーキ
 description: クリスマスイブの終点に、ケーキの箱がひとつ届く。食べものを預かれるのは、その日のうちだけ。資料室の古い社内報と、いつもの時間に来ない人。
 genre: 連載
-publishedAt: 2026-12-12
+publishedAt: 2026-12-12T01:54:00+09:00
 aiTools: ["Claude Opus 5.5"]
 series: 終点の忘れもの
 episode: 3

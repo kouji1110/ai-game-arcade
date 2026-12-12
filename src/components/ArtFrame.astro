@@ -15,7 +15,7 @@ const [w, h] = aspectRatio.split(':');
 const year = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric' });
 ---
 
-<a class:list={['art-hang', { compact }]} href={artworkPath(base, work.id)}>
+<a class:list={['art-hang', { compact }]} href={artworkPath(base, work.id)} data-new-id={`a:${work.id}`}>
   <span class="art-frame" style={`--ar: ${w} / ${h}`}>
     <img src={artFilePath(base, work.id, thumbnail)} alt="" loading="lazy" decoding="async" />
   </span>

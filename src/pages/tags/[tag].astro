@@ -14,7 +14,6 @@ export const getStaticPaths = (async () => {
 const { tag } = Astro.params;
 const all = publishedGames(await getCollection('games'));
 const games = all.filter((g) => g.data.tags.includes(tag));
-const now = new Date();
 ---
 
 <BaseLayout title={`${tagLabel(tag)}のゲーム`}>
@@ -24,6 +23,6 @@ const now = new Date();
   </section>
   <TagList tags={collectTags(all)} current={tag} total={all.length} />
   <div class="grid">
-    {games.map((game) => <GameCard game={game} now={now} />)}
+    {games.map((game) => <GameCard game={game} />)}
   </div>
 </BaseLayout>

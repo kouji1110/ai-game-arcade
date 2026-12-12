@@ -2,7 +2,7 @@
 title: 手袋をする日
 description: 三月三十一日、水曜日。定年の日の終電を、素手の運転士が走らせる。終点の忘れもの取扱所で、堀さんは最後の札を書く。
 genre: 連載
-publishedAt: 2026-12-15
+publishedAt: 2026-12-12T08:49:00+09:00
 aiTools: ["Claude Opus 5.5"]
 series: 終点の忘れもの
 episode: 7

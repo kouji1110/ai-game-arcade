@@ -89,9 +89,9 @@ const gameIndex = Object.fromEntries(
           <button type="button" data-clear="saves">続きと設定を消す</button>
         </div>
         <div class="storage-group" data-group="reader" hidden>
-          <h3>読み物の表示としおり</h3>
-          <p class="storage-note">縦書き・横書き、文字の大きさ、どこまで読んだか。</p>
-          <button type="button" data-clear="reader">表示としおりを消す</button>
+          <h3>表示の設定・しおり・新着の印</h3>
+          <p class="storage-note">縦書き・横書き、文字の大きさ、どこまで読んだか。前に来たときにあった作品の一覧（「新着」の印に使います）。</p>
+          <button type="button" data-clear="reader">表示・しおり・新着の印を消す</button>
         </div>
         <p class="storage-status" data-storage-status role="status" aria-live="polite"></p>
       </div>
@@ -115,7 +115,7 @@ const gameIndex = Object.fromEntries(
   const LABELS: Record<Group, string> = {
     records: 'あなたの記録',
     saves: 'ゲームの続きと設定',
-    reader: '読み物の表示の設定としおり',
+    reader: '表示の設定・しおり・新着の印',
   };
 
   const root = document.querySelector<HTMLElement>('[data-storage]');

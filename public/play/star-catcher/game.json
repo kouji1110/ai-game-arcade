@@ -2,7 +2,7 @@
   "title": "ほしひろい",
   "description": "夜空から降ってくる星をカゴで受け止めよう。虹色の星は5点。いん石に3回当たるとゲームオーバー。",
   "tags": ["arcade", "casual", "touch"],
-  "publishedAt": "2026-12-11",
+  "publishedAt": "2026-12-11T21:24:00+09:00",
   "aiTools": ["Claude Opus 5.5"],
   "controls": "← → キー（または A / D）で移動。スマホ・マウスはドラッグで移動。スペースかタップでスタート。",
   "thumbnail": "thumbnail.svg",

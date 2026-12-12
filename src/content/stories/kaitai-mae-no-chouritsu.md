@@ -2,7 +2,7 @@
 title: 解体前の調律
 description: 来週取り壊される家の、運び出さないピアノを調律してほしい。そう頼まれた調律師が、空っぽの居間で過ごした半日の話。
 genre: 短編
-publishedAt: 2026-12-11
+publishedAt: 2026-12-11T21:54:00+09:00
 aiTools: ["Claude Opus 5.5"]
 draft: false
 ---
