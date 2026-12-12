@@ -522,6 +522,9 @@ html[data-text='large'] {
   font-size: clamp(1.35rem, 2.4vw, 1.9rem);
   line-height: 1.25;
   letter-spacing: -0.02em;
+  /* No single orphaned character on narrow screens (ください／い). */
+  text-wrap: balance;
+  word-break: auto-phrase;
 }
 
 .today-desc {

@@ -260,6 +260,14 @@
         away: 'よそ見の多い人',
         touch: 'じっとできない人',
       };
+      // The page's last words for each ending (also used in the shared result).
+      const CLOSE = {
+        wait: '閉じていいですよ。ほんとうに。',
+        fast: '閉じていいですよ。どうせ、もう指が動いているでしょう。',
+        stay: '閉じていいですよ。今度は、わたしが断りませんから。',
+        away: '閉じていいですよ。ほかのページのところへ、行ってあげてください。',
+        touch: '閉じていいですよ。最後にもう一回だけ、押してから。',
+      };
       const ENDING_COUNT = Object.keys(ENDINGS).length;
 
       function showSeen() {
@@ -645,13 +653,7 @@
             'じっとしている人より、そのほうが安心する、ということもあります。',
           ],
         };
-        const close = {
-          wait: '閉じていいですよ。ほんとうに。',
-          fast: '閉じていいですよ。どうせ、もう指が動いているでしょう。',
-          stay: '閉じていいですよ。今度は、わたしが断りませんから。',
-          away: '閉じていいですよ。ほかのページのところへ、行ってあげてください。',
-          touch: '閉じていいですよ。最後にもう一回だけ、押してから。',
-        };
+        const close = CLOSE;
         jumpToFast = false;
         st.ending = true;
         for (const t of T[key]) await say(t);
@@ -674,7 +676,8 @@
           localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label, updatedAt: Date.now() }));
         } catch (e) {}
         try {
-          const text = 'このページを閉じないでください\n結末「' + name + '」（' + label + '）\nページにいた時間 ' + secs(total);
+          // Name the ending, quote the page's last words (they explain the ending), and ask the reader to try.
+          const text = '「このページを閉じないでください」で、結末「' + name + '」になった。\nページの最後のことば「' + CLOSE[key] + '」\nいた時間 ' + secs(total) + '（' + label + '）\nあなたは、どの結末になる？';
           if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
         } catch (e) {}
         for (const old of linesEl.children) old.classList.add('old');

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Usage: node scripts/og-images.mjs [slug ...]
-// Renders each game's SVG thumbnail to a 1200x750 og.png (link previews ignore SVG)
+// Renders each game's SVG thumbnail to a 1200x630 og.png (1.91:1, the large link-card size; link previews ignore SVG)
 // and sets "ogImage": "og.png" in its game.json. Needs Playwright with Chromium.
 // Without slugs, only games that have an SVG thumbnail but no ogImage are processed.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -16,7 +16,7 @@ const requested = process.argv.slice(2);
 const slugs = requested.length ? requested : readdirSync(playDir);
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1200, height: 750 } });
+const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 try {
   for (const slug of slugs) {
     const jsonPath = join(playDir, slug, 'game.json');
@@ -25,20 +25,25 @@ try {
     const svg = readFileSync(join(playDir, slug, game.thumbnail), 'utf8');
     await page.setContent(`<!doctype html><meta charset="utf-8">
       <style>
-        html,body{margin:0;width:1200px;height:750px;overflow:hidden;background:#f3f1ec}
-        .art{position:absolute;inset:0}
-        .art svg{width:100%;height:100%;display:block}
+        html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#f3f1ec}
+        .art,.back{position:absolute;inset:0}
+        .art svg,.back svg{width:100%;height:100%;display:block}
+        .back{filter:blur(28px) brightness(.92);transform:scale(1.15)}
         .mark{position:absolute;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:12px 20px;
           background:#f3f1ec;color:#141311;font:700 22px/1 "Helvetica Neue","Noto Sans JP",sans-serif;letter-spacing:-.01em}
-        .mark b{display:block;width:16px;height:16px;background:#d13a12}
+        .mark b{display:block;width:16px;height:16px;background:#b3300d}
       </style>
+      <div class="back">${svg.replace(/<\?xml[^>]*>/, '')}</div>
       <div class="art">${svg.replace(/<\?xml[^>]*>/, '')}</div>
       <div class="mark"><b></b>AI Game Arcade</div>`);
     await page.evaluate(() => {
-      const el = document.querySelector('.art svg');
-      el.removeAttribute('width');
-      el.removeAttribute('height');
-      el.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+      // The whole picture fits the height (nothing is cut off); a blurred copy fills the sides.
+      for (const [sel, fit] of [['.back svg', 'slice'], ['.art svg', 'meet']]) {
+        const el = document.querySelector(sel);
+        el.removeAttribute('width');
+        el.removeAttribute('height');
+        el.setAttribute('preserveAspectRatio', 'xMidYMid ' + fit);
+      }
     });
     await page.screenshot({ path: join(playDir, slug, 'og.png') });
     if (!game.ogImage) {

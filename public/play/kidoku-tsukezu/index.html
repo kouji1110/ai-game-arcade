@@ -95,7 +95,7 @@
     </svg>
   </div>
   <div id="status"><span class="st" id="st"></span></div>
-  <button id="mute" type="button" tabindex="-1">音あり</button>
+  <button id="mute" type="button">音あり</button>
   <div class="layer" id="lock">
     <div id="clock">22:41</div>
     <div id="banners"></div>
@@ -107,14 +107,14 @@
     <div id="titlego" class="hide">タップ／Space ではじめる</div>
     <div id="best" class="hide"></div>
     <div id="sheet"><div class="q" id="q"></div><div id="chs"></div></div>
-    <button id="openbtn" type="button" tabindex="-1" class="hide">開いて読む（既読がつく）</button>
+    <button id="openbtn" type="button" class="hide">開いて読む（既読がつく）</button>
   </div>
   <div class="layer hide" id="dim"><div class="card" id="premise"></div></div>
   <div class="layer hide" id="chat">
     <header id="chead"></header>
     <div id="verdict" class="hide"></div>
     <div id="msgs"></div>
-    <div id="chatbar"><div class="note hide" id="chatnote">最後の通知だけは、開いて読んでいい。</div><button class="big" id="nextbtn" type="button" tabindex="-1">次へ</button></div>
+    <div id="chatbar"><div class="note hide" id="chatnote">最後の通知だけは、開いて読んでいい。</div><button class="big" id="nextbtn" type="button">次へ</button></div>
   </div>
   <div class="layer hide" id="result"><div class="card" id="rcard"></div></div>
 </div>
@@ -471,7 +471,7 @@ function showResult() {
     lsSet(SLUG + ':best', String(best));
     try { localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label: '既読なしで ' + best + ' / 6', updatedAt: Date.now() })); } catch (e) {}
   }
-  try { if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text: '既読をつけずに分かったのは ' + n + ' / 6。\n' + cm }, location.origin); } catch (e) {}
+  try { if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text: '既読をつけずに分かったのは ' + n + ' / 6。\n' + cm + '\nあなたは、開かずに何通わかる？' }, location.origin); } catch (e) {}
   show($('chat'), false);
   setPalette(0); $('clock').textContent = '22:41'; $('banners').innerHTML = ''; $('st').textContent = '';
   const c = $('rcard'); c.innerHTML = '';
@@ -503,6 +503,8 @@ stage.addEventListener('click', () => {
   else if (phase === 'premise') beginArrive();
 });
 window.addEventListener('keydown', (e) => {
+  // A button reached with Tab answers Space/Enter itself (no double action).
+  if ((e.code === 'Space' || e.code === 'Enter') && e.target instanceof HTMLButtonElement) return;
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(e.code) && !(e.code === 'ArrowUp' || e.code === 'ArrowDown')) e.preventDefault();
   if (e.repeat) return;
   ensureAudio();
