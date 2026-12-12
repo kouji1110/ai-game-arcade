@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+<title>予測変換しか使えない</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1d1c1a; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', 'Meiryo', sans-serif; color: #22211f; }
+  button { font-family: inherit; cursor: pointer; border: 0; padding: 0; margin: 0; color: inherit; background: none; }
+  button:focus-visible { outline: 3px solid #c2410c; outline-offset: 2px; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 360px; height: 640px; margin: -320px 0 0 -180px; transform-origin: 50% 50%; overflow: hidden; background: #ecebe6; }
+  .layer { position: absolute; inset: 0; }
+  .hide { display: none !important; }
+
+  /* title */
+  #title { background: #e8e4da; display: flex; flex-direction: column; align-items: center; z-index: 30; }
+  #title svg { margin-top: 34px; width: 150px; height: 232px; display: block; }
+  #title h1 { margin: 22px 0 0; font-size: 27px; font-weight: 800; letter-spacing: 1px; }
+  #title .lead { margin: 12px 28px 0; font-size: 15px; line-height: 25px; color: #3e3b36; }
+  #title .lead p { margin: 0 0 6px; }
+  #title .go { position: absolute; left: 40px; right: 40px; bottom: 58px; height: 48px; background: #22211f; color: #f4f1ea; font-size: 18px; font-weight: 700; border-radius: 24px; }
+  #title .go:hover { background: #3a3835; }
+  #title .best { position: absolute; left: 0; right: 0; bottom: 24px; text-align: center; font-size: 13px; color: #6b665d; }
+
+  /* chat */
+  #chat { display: flex; flex-direction: column; }
+  #head { flex: none; height: 46px; background: #f7f6f2; border-bottom: 1px solid #d8d5cc; display: flex; align-items: center; padding: 0 12px; gap: 10px; }
+  #head .back { font-size: 22px; color: #8a857b; width: 14px; }
+  #head .who { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+  #head .n { font-size: 12px; color: #8a857b; font-variant-numeric: tabular-nums; }
+  #goal { flex: none; background: #22211f; color: #f4f1ea; font-size: 14px; line-height: 20px; padding: 7px 12px; display: flex; gap: 8px; }
+  #goal b { color: #ffb38a; font-weight: 700; flex: none; }
+  #msgs { flex: 1; overflow-y: auto; overflow-x: hidden; touch-action: pan-y; padding: 12px 12px 8px; scrollbar-width: thin; }
+  .row { display: flex; margin-bottom: 8px; }
+  .row.me { justify-content: flex-end; }
+  .row.new { animation: pop .22s ease-out; }
+  @keyframes pop { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .bub { max-width: 250px; padding: 8px 12px; font-size: 15px; line-height: 22px; border-radius: 16px 16px 16px 4px; background: #fff; word-break: break-all; }
+  .me .bub { background: #c9e3c1; border-radius: 16px 16px 4px 16px; }
+  .dots { color: #8a857b; letter-spacing: 3px; }
+  .verdict { text-align: center; margin: 4px 0 10px; }
+  .verdict span { display: inline-block; font-size: 13px; font-weight: 700; padding: 3px 12px; border-radius: 12px; }
+  .v-good span { background: #dbe6d3; color: #2d5a2a; }
+  .v-leak span { background: #f3e2c7; color: #7a4a0c; }
+  .v-bad span { background: #f0d8d0; color: #8c2f1d; }
+  .sys { text-align: center; font-size: 12px; color: #8a857b; margin: 0 0 10px; }
+
+  #compose { flex: none; background: #f7f6f2; border-top: 1px solid #d8d5cc; padding: 8px 10px 6px; display: flex; gap: 8px; align-items: flex-end; }
+  #field { flex: 1; min-height: 36px; max-height: 66px; overflow: hidden; background: #fff; border: 1px solid #d8d5cc; border-radius: 18px; padding: 7px 12px; font-size: 15px; line-height: 22px; box-sizing: border-box; word-break: break-all; }
+  #field .ph { color: #a29d93; }
+  #field .caret { display: inline-block; width: 2px; height: 18px; background: #c2410c; vertical-align: -3px; margin-left: 1px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  #send { flex: none; height: 36px; padding: 0 14px; border-radius: 18px; background: #22211f; color: #f4f1ea; font-size: 15px; font-weight: 700; }
+  #send[disabled] { opacity: .3; cursor: default; }
+
+  #bar { flex: none; height: 50px; background: #dedbd2; display: flex; align-items: stretch; border-top: 1px solid #cfcbc0; }
+  .chip { flex: 1; min-width: 0; font-size: 16px; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-right: 1px solid #cbc7bb; }
+  .chip:hover:not([disabled]) { background: #e9e6de; }
+  .chip:active:not([disabled]) { background: #f6f4ee; }
+  .chip[disabled] { color: transparent; cursor: default; }
+  .chip i { font-style: normal; font-size: 10px; color: #8a857b; display: block; line-height: 10px; margin-top: 2px; }
+  .chip .w { display: block; line-height: 22px; }
+  #more, #del { flex: none; width: 46px; font-size: 18px; color: #4a4741; }
+  #more { border-right: 1px solid #cbc7bb; }
+  #more:hover:not([disabled]), #del:hover:not([disabled]) { background: #e9e6de; }
+  #more[disabled], #del[disabled] { opacity: .3; cursor: default; }
+  #more small { display: block; font-size: 10px; line-height: 10px; color: #8a857b; }
+
+  #kbd { flex: none; height: 168px; background: #d3d0c7; position: relative; padding: 8px 4px 0; box-sizing: border-box; }
+  .krow { display: flex; justify-content: center; gap: 5px; margin-bottom: 8px; }
+  .key { width: 30px; height: 36px; border-radius: 5px; background: #e6e3dc; color: #b6b1a6; font-size: 15px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 0 #b3afa4; }
+  .key.wide { width: 66px; font-size: 12px; }
+  .key.space { width: 150px; font-size: 12px; }
+  #kbd svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #kbdnote { position: absolute; left: 0; right: 0; top: 64px; text-align: center; }
+  #kbdnote span { display: inline-block; background: rgba(34,33,31,.82); color: #f4f1ea; font-size: 13px; padding: 4px 12px; border-radius: 12px; transition: transform .15s; }
+  #kbdnote.shake span { animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+  #nextwrap { position: absolute; left: 0; right: 0; bottom: 0; height: 168px; display: flex; align-items: center; justify-content: center; background: rgba(211,208,199,.92); }
+  #next { height: 48px; padding: 0 34px; border-radius: 24px; background: #22211f; color: #f4f1ea; font-size: 17px; font-weight: 700; }
+
+  /* cards */
+  #dim { background: rgba(29,28,26,.6); display: flex; align-items: center; justify-content: center; z-index: 40; }
+  .card { width: 300px; background: #f4f1ea; padding: 22px 22px 18px; border-radius: 4px; box-sizing: border-box; max-height: 600px; overflow-y: auto; }
+  .card .no { font-size: 12px; color: #8a857b; letter-spacing: 1px; }
+  .card h2 { margin: 4px 0 12px; font-size: 22px; line-height: 30px; }
+  .card p { margin: 0 0 8px; font-size: 15px; line-height: 24px; }
+  .card .btn { display: block; width: 100%; height: 42px; margin-top: 10px; border-radius: 22px; background: #22211f; color: #f4f1ea; font-size: 16px; font-weight: 700; }
+  .card .btn.sub { background: transparent; color: #22211f; border: 1px solid #22211f; margin-top: 8px; }
+  .rows { border-top: 1px solid #d9d3c6; border-bottom: 1px solid #d9d3c6; padding: 6px 0; margin: 8px 0 10px; font-size: 14px; line-height: 24px; }
+  .rows div { display: flex; justify-content: space-between; gap: 10px; }
+  .rows .m { font-weight: 700; }
+  .big { font-size: 40px; font-weight: 300; line-height: 46px; }
+  .quote { background: #fff; border-left: 4px solid #c2410c; padding: 8px 10px; font-size: 15px; line-height: 23px; margin: 6px 0 10px; word-break: break-all; }
+  .learn { font-size: 13px !important; color: #6b665d; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="layer" id="chat">
+    <div id="head"><span class="back" aria-hidden="true">‹</span><span class="who" id="who"></span><span class="n" id="cnt"></span></div>
+    <div id="goal"><b>伝えたいこと</b><span id="goaltext"></span></div>
+    <div id="msgs" aria-live="polite"></div>
+    <div id="compose">
+      <div id="field" aria-live="polite"></div>
+      <button id="send" type="button" disabled>送信</button>
+    </div>
+    <div id="bar" role="group" aria-label="予測変換">
+      <button class="chip" type="button" data-i="0"></button>
+      <button class="chip" type="button" data-i="1"></button>
+      <button class="chip" type="button" data-i="2"></button>
+      <button id="more" type="button" aria-label="ほかの候補">›<small id="page">1/1</small></button>
+      <button id="del" type="button" aria-label="1つ消す">⌫</button>
+    </div>
+    <div id="kbd" aria-hidden="true">
+      <div class="krow"><span class="key">あ</span><span class="key">か</span><span class="key">さ</span><span class="key">た</span><span class="key">な</span><span class="key">は</span><span class="key">ま</span><span class="key">や</span><span class="key">ら</span></div>
+      <div class="krow"><span class="key">わ</span><span class="key">゛</span><span class="key">小</span><span class="key">ー</span><span class="key">、</span><span class="key">。</span><span class="key">？</span><span class="key">！</span><span class="key">…</span></div>
+      <div class="krow"><span class="key wide">ABC</span><span class="key space">空白</span><span class="key wide">改行</span></div>
+      <svg viewBox="0 0 360 168" preserveAspectRatio="none">
+        <path d="M206 0 L196 30 L214 48 L188 76 L203 92 L176 126 L186 140 L168 168" fill="none" stroke="#5a564e" stroke-width="1.6"/>
+        <path d="M196 30 L160 38 L132 30" fill="none" stroke="#5a564e" stroke-width="1"/>
+        <path d="M188 76 L236 84 L262 100 L300 96" fill="none" stroke="#5a564e" stroke-width="1"/>
+        <path d="M176 126 L140 118 L110 132" fill="none" stroke="#5a564e" stroke-width=".8"/>
+        <path d="M214 48 L244 40" fill="none" stroke="#5a564e" stroke-width=".7"/>
+      </svg>
+      <div id="kbdnote"><span>キーボードが反応しません</span></div>
+    </div>
+    <div id="nextwrap" class="hide"><button id="next" type="button">次へ</button></div>
+  </div>
+
+  <div class="layer" id="title">
+    <svg viewBox="0 0 150 232" aria-hidden="true">
+      <rect x="4" y="4" width="142" height="224" rx="18" fill="#22211f"/>
+      <rect x="12" y="20" width="126" height="192" rx="6" fill="#f7f6f2"/>
+      <rect x="20" y="34" width="70" height="20" rx="10" fill="#fff"/>
+      <rect x="58" y="62" width="72" height="20" rx="10" fill="#c9e3c1"/>
+      <rect x="12" y="128" width="126" height="20" fill="#dedbd2"/>
+      <text x="33" y="142" font-size="10" fill="#22211f" text-anchor="middle" font-family="sans-serif">ごめん</text>
+      <text x="75" y="142" font-size="10" fill="#22211f" text-anchor="middle" font-family="sans-serif">こむぎが</text>
+      <text x="117" y="142" font-size="10" fill="#22211f" text-anchor="middle" font-family="sans-serif">あの日</text>
+      <rect x="12" y="148" width="126" height="64" fill="#d3d0c7"/>
+      <path d="M84 148 L78 166 L90 176 L72 194 L80 212" fill="none" stroke="#5a564e" stroke-width="1.4"/>
+      <path d="M90 176 L112 182 L130 176" fill="none" stroke="#5a564e" stroke-width=".9"/>
+      <circle cx="75" cy="12" r="2.5" fill="#3a3835"/>
+    </svg>
+    <h1>予測変換しか使えない</h1>
+    <div class="lead">
+      <p>中古で買ったスマホ。キーボードが壊れていて、使えるのは<b>予測変換</b>だけです。</p>
+      <p>出てくる言葉は、前の持ち主の打ちぐせ。届いたメッセージに、うまく返事をしてください。</p>
+    </div>
+    <button class="go" id="start" type="button">はじめる</button>
+    <div class="best" id="best"></div>
+  </div>
+
+  <div class="layer hide" id="dim"><div class="card" id="card"></div></div>
+</div>
+<script>
+'use strict';
+const SLUG = 'yosoku-henkan';
+const $ = (id) => document.getElementById(id);
+
+// ---- the previous owner's predictive text: word -> next words, most used first ----
+const START = ['ごめん', 'いま', 'こむぎが', 'もう', '明日は', 'ありがとう', 'あの日', 'おばあちゃん', '大丈夫'];
+const NEXT = {
+  'ごめん': ['ね', 'ほんとに', '寝てた', '明日は', '少し', 'いま'],
+  'ね': ['。', '！', 'こむぎが'],
+  'ほんとに': ['ごめん', 'ありがとう', '好きでした', '大丈夫', '行けない'],
+  '寝てた': ['。', '！', 'こむぎと'],
+  'こむぎと': ['寝てた', '病院に', 'パン屋'],
+  '少し': ['遅れる', 'だけ', '寝る', '泣いた'],
+  'だけ': ['遅れる', '。', '寝る'],
+  '遅れる': ['。', 'かも', '！', 'ごめん'],
+  'かも': ['。', '！', 'しれない'],
+  'しれない': ['。', '！'],
+  'いま': ['こむぎが', '起きた', '駅', '家', '帰った', '病院に'],
+  'こむぎが': ['寝てる', 'ごはん', '吐いた', 'おばあちゃんの'],
+  '寝てる': ['。', '！', 'から'],
+  'から': ['行けない', 'あとで', '。'],
+  'あとで': ['連絡する', '。', 'ね'],
+  '連絡する': ['。', 'ね', '！'],
+  'ごはん': ['食べた', '。', 'まだ'],
+  '吐いた': ['。', '！'],
+  'おばあちゃんの': ['家', 'ごはん', '声が'],
+  '声が': ['聞きたい', '。'],
+  '聞きたい': ['。', 'な', '！'],
+  '起きた': ['。', '！', 'ばっかり'],
+  '駅': ['で泣いた', 'まで来て', 'に着いた', 'の前の'],
+  'で泣いた': ['。', '！', 'こと'],
+  'こと': ['ある', '。', 'ない'],
+  'ある': ['。', '？', '！'],
+  'まで来て': ['。', 'ほしい', '！'],
+  'ほしい': ['。', '！'],
+  'の前の': ['パン屋', '改札'],
+  'パン屋': ['やめた', '。', 'に行く'],
+  'やめた': ['。', '！', 'けど'],
+  'に行く': ['。', 'ね', 'から'],
+  '改札': ['にいる', '。'],
+  'にいる': ['。', 'よ', '！'],
+  'に着いた': ['。', 'よ', '！', 'ばっかり'],
+  'よ': ['。', '！', 'こむぎが'],
+  'ばっかり': ['。', '！'],
+  '家': ['にいる', 'に帰る', 'の鍵'],
+  'に帰る': ['。', 'ね', 'かも'],
+  'の鍵': ['ない', '。'],
+  'ない': ['。', '！', 'かも'],
+  '帰った': ['。', 'よ', '！', 'ばっかり'],
+  'もう': ['寝る', '大丈夫', '食べた', '行けない', '言えない', '少し'],
+  '食べた': ['。', 'こむぎも', 'よ', '！'],
+  'こむぎも': ['食べた', '元気', '寝てる'],
+  '寝る': ['。', 'ね', '！'],
+  '大丈夫': ['じゃない', '。', 'だよ', '！'],
+  'だよ': ['。', '！'],
+  'じゃない': ['。', 'かも'],
+  '行けない': ['。', 'かも', 'ごめん', '！'],
+  '言えない': ['けど', '。', 'かも'],
+  'けど': ['好きでした', 'ありがとう', 'ごめん', '大丈夫'],
+  '明日は': ['病院に', '行けない', '休み', '行ける', 'パン屋'],
+  '行ける': ['。', 'よ', '！', 'かも'],
+  '休み': ['。', 'だから', 'だよ', '！'],
+  'だから': ['おばあちゃんの', '寝る', '行ける'],
+  'ありがとう': ['おばあちゃん', '。', '！', 'こむぎ', 'ね'],
+  'おばあちゃん': ['元気？', 'に会いたい', '、'],
+  '元気？': ['わたしは', 'こむぎが', '。'],
+  'わたしは': ['元気', '大丈夫', 'まだ'],
+  'まだ': ['言えない', '食べてない', '起きてる', '駅'],
+  '食べてない': ['。', '！', 'けど'],
+  '起きてる': ['。', '？', 'よ'],
+  '元気': ['。', 'だよ', '！', 'です'],
+  'です': ['。'],
+  'に会いたい': ['。', 'な', '！'],
+  'な': ['。', '！'],
+  'こむぎ': ['ごはんだよ', '。', '！'],
+  'ごはんだよ': ['。', '！'],
+  'あの日': ['は', '言えなかった', '駅で'],
+  'は': ['ごめん', 'ありがとう', '楽しかった'],
+  '言えなかった': ['けど', 'こと', '。'],
+  '駅で': ['待ってた', '泣いた'],
+  '待ってた': ['。', 'けど', '！'],
+  '泣いた': ['。', 'けど', '！'],
+  '楽しかった': ['。', 'ね', '！', 'けど'],
+  '好きでした': ['。', '！', '…'],
+  '病院に': ['行く', 'いる', '行ってきた'],
+  '行く': ['。', 'から', 'ね'],
+  'いる': ['。', 'から', 'よ'],
+  '行ってきた': ['。', 'よ', 'こむぎと'],
+  '？': START, '。': START, '！': START, '…': START, '、': START,
+};
+// words that only make sense to the previous owner
+const LEAKS = ['こむぎ', 'おばあちゃん', '泣いた', '好きでした', '病院', 'パン屋', '吐いた', 'あの日', '言えない', '言えなかった', '待ってた'];
+const MAXW = 12;
+
+const ROUNDS = [
+  { who: 'リョウ', msg: ['いまどこ？', 'もう店の前にいる'], goal: '駅に着いたと伝える',
+    req: [['駅に着いた', '改札にいる']], contra: [],
+    good: 'りょ。改札まで行くわ',
+    leak: { 'こむぎ': 'りょ。……こむぎって誰？', '泣いた': 'え、駅で泣いたの？大丈夫？', default: 'りょ。後半はなんの話？' },
+    bad: '？？　どこにいるのか聞いてるんだけど' },
+  { who: '母', msg: ['ちゃんとごはん食べてる？'], goal: 'もう食べたと伝える',
+    req: [['食べた']], contra: ['食べてない'],
+    good: 'えらい。野菜も食べなさいよ',
+    leak: { 'こむぎ': 'こむぎって誰？　猫でも飼い始めたの？', 'おばあちゃん': 'おばあちゃん？　どっちのおばあちゃんのこと？', default: 'ならいいけど。……ほかのところは何？' },
+    bad: 'ちゃんと答えなさい。食べたの？　食べてないの？' },
+  { who: 'サキ', msg: ['明日10時に駅前ね！', '遅れないでよ〜'], goal: '少し遅れると伝える',
+    req: [['遅れる']], contra: [],
+    good: 'はいはい、知ってた。カフェで待ってる',
+    leak: { 'こむぎ': 'いいよ〜。てか、こむぎって誰！？', '泣いた': '遅れるのはいいけど、泣いたって何、どうした', default: 'いいよ〜。前半どうした？' },
+    bad: 'え、来るの？来ないの？' },
+  { who: 'バイト 店長', msg: ['明日、急で悪いんだけどシフト入れる？', '17時から'], goal: '明日は行けないと断る',
+    req: [['行けない']], contra: ['行ける'],
+    good: '了解です。ほかの人に聞いてみます',
+    leak: { '病院': '了解です。病院、お大事にね', 'こむぎ': '了解です。……こむぎさんって新人さん？', default: '了解です。ほかの人に聞いてみます。……前半のは誤送信かな？' },
+    bad: 'えーと、入れるってこと？　入れないってこと？' },
+  { who: '姉', msg: ['母さんが、最近あんた元気ないって言ってたけど', '大丈夫？'], goal: '大丈夫だと伝える',
+    req: [['大丈夫', '元気']], contra: ['じゃない'],
+    good: 'そっか。ならいいや。正月は帰ってきなよ',
+    leak: { '泣いた': '大丈夫って言いながら泣いたって書いてあるけど。電話しようか？', '好きでした': '……好きでした？　誰に？　ちょっと、あとで電話して', 'こむぎ': 'こむぎ？　なにそれ。でも元気ならいいや', default: '大丈夫ならいいけど。後半、ちょっと気になる' },
+    bad: 'ほんとに？　なんか変だよ。あとで電話するね' },
+];
+const FINAL = { who: '知らない番号', msg: ['はじめまして。そのスマホを、前に使っていた者です。急にすみません。', '「あの日」と打つと、続きに何が出ますか。', '送ろうとして、送らなかった言葉があるんです。自分ではもう思い出せなくて。出たとおりに、送ってもらえませんか。'], goal: '「あの日」の続きを送る' };
+const ENDINGS = [
+  { id: 'suki', key: '好きでした', name: '好きでした', reply: ['……そうでした。それでした。', '送らなくてよかったのか、送ればよかったのか、まだ分かりません。でも、思い出せてよかったです。ありがとうございます。'] },
+  { id: 'arigato', key: 'ありがとう', name: 'ありがとう', reply: ['ありがとう、だったんですね。', 'もっとひどいことを書いたんだと思っていました。今夜、本人に送ってみます。'] },
+  { id: 'gomen', key: 'ごめん', name: 'ごめん', reply: ['ごめん、か。やっぱりそうでしたか。', 'これは、人に送ってもらうものじゃないですね。自分で言いに行きます。'] },
+  { id: 'daijobu', key: '大丈夫', name: '大丈夫', reply: ['大丈夫、ですか。', 'あの日の自分が、だれかに言ってほしかった言葉かもしれません。いま言ってもらえた気がします。'] },
+  { id: 'eki', key: ['待ってた', '泣いた'], name: '駅で', reply: ['駅で……そうか。わたし、待ってたんですね。', 'そこまでは覚えていませんでした。来なかったんだ、あの人。'] },
+  { id: 'tanoshi', key: '楽しかった', name: '楽しかった', reply: ['楽しかった。', 'そうだったな。終わり方ばかり覚えていて、そっちを忘れていました。'] },
+  { id: 'komugi', key: 'こむぎ', name: 'こむぎ', reply: ['こむぎ、まだ出るんですね。うちの猫です。', '元気ですよ。もう十四歳です。……あの日の続きは、出ませんでしたか。'] },
+  { id: 'kieta', key: null, name: '消えていた', reply: ['そうですか。もう、残っていないんですね。', 'それなら、それでいいです。そのスマホ、大事に使ってください。'] },
+];
+
+// ---- storage ----
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+let muted = lsGet(SLUG + ':mute') === '1';
+let best = parseInt(lsGet(SLUG + ':best') || '-1', 10);
+let seen = []; try { seen = JSON.parse(lsGet(SLUG + ':endings') || '[]'); if (!Array.isArray(seen)) seen = []; } catch (e) { seen = []; }
+
+// ---- scale ----
+const stage = $('stage');
+function resize() { const s = Math.min(window.innerWidth / 360, window.innerHeight / 640); stage.style.transform = 'scale(' + s + ')'; }
+window.addEventListener('resize', resize); resize();
+
+// ---- sound ----
+let actx = null;
+function ensureAudio() { if (actx) return; try { const C = window.AudioContext || window.webkitAudioContext; if (C) actx = new C(); } catch (e) { actx = null; } }
+function tone(f, d, v, type) {
+  if (muted || !actx) return;
+  try {
+    if (actx.state === 'suspended') actx.resume();
+    const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d + 0.02);
+  } catch (e) {}
+}
+const tick = () => tone(1400, 0.04, 0.03, 'square');
+const pon = () => { tone(880, 0.18, 0.07); setTimeout(() => tone(1175, 0.2, 0.05), 90); };
+const sent = () => tone(620, 0.12, 0.05, 'triangle');
+
+// ---- state ----
+let phase = 'title';
+let round = 0;          // 0..4 = ROUNDS, 5 = FINAL
+let words = [];
+let page = 0;
+let taps = 0, roundTaps = 0;
+let results = [];       // 'good' | 'leak' | 'bad'
+let weight = {};        // learned: prev -> word -> bonus
+let run = 0;            // guards timers across restarts
+let sentTexts = [];
+
+function prevWord() { return words.length ? words[words.length - 1] : '^'; }
+function candidates() {
+  const p = prevWord();
+  const base = p === '^' ? START : (NEXT[p] || START);
+  const w = weight[p] || {};
+  return base.map((x, i) => ({ x, s: (base.length - i) + (w[x] || 0) * 2.5 })).sort((a, b) => b.s - a.s).map((o) => o.x);
+}
+function text() { return words.join(''); }
+
+// ---- rendering ----
+const msgs = $('msgs');
+function addRow(t, me, cls) {
+  const r = document.createElement('div');
+  r.className = 'row new' + (me ? ' me' : '');
+  const b = document.createElement('div'); b.className = 'bub' + (cls ? ' ' + cls : ''); b.textContent = t;
+  r.appendChild(b); msgs.appendChild(r); msgs.scrollTop = msgs.scrollHeight;
+  return r;
+}
+function addVerdict(kind, t) {
+  const d = document.createElement('div'); d.className = 'verdict v-' + kind;
+  const s = document.createElement('span'); s.textContent = t; d.appendChild(s);
+  msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
+}
+function addSys(t) { const d = document.createElement('div'); d.className = 'sys'; d.textContent = t; msgs.appendChild(d); }
+
+function renderField() {
+  const f = $('field'); f.textContent = '';
+  if (!words.length) { const s = document.createElement('span'); s.className = 'ph'; s.textContent = phase === 'input' ? '予測変換から選んでください' : ''; f.appendChild(s); }
+  else f.appendChild(document.createTextNode(text()));
+  if (phase === 'input') { const c = document.createElement('span'); c.className = 'caret'; f.appendChild(c); }
+  $('send').disabled = !(phase === 'input' && words.length);
+}
+function renderBar() {
+  const live = phase === 'input';
+  const c = candidates();
+  const pages = Math.max(1, Math.ceil(c.length / 3));
+  if (page >= pages) page = 0;
+  const full = words.length >= MAXW;
+  document.querySelectorAll('.chip').forEach((b, i) => {
+    const w = c[page * 3 + i];
+    b.textContent = '';
+    if (w && live) {
+      const s = document.createElement('span'); s.className = 'w'; s.textContent = w; b.appendChild(s);
+      const k = document.createElement('i'); k.textContent = String(i + 1); k.setAttribute('aria-hidden', 'true'); b.appendChild(k);
+      b.disabled = full; b.dataset.w = w; b.setAttribute('aria-label', w);
+    } else { b.disabled = true; b.dataset.w = ''; b.removeAttribute('aria-label'); }
+  });
+  $('more').disabled = !live || pages < 2;
+  $('page').textContent = (page + 1) + '/' + pages;
+  $('del').disabled = !live || !words.length;
+}
+function render() { renderField(); renderBar(); }
+
+// ---- flow ----
+function later(ms, fn) { const id = run; setTimeout(() => { if (id === run) fn(); }, ms); }
+
+function startGame() {
+  run++; round = 0; taps = 0; results = []; weight = {}; sentTexts = [];
+  $('title').classList.add('hide'); $('dim').classList.add('hide');
+  startRound();
+}
+function current() { return round < ROUNDS.length ? ROUNDS[round] : FINAL; }
+function startRound() {
+  const R = current();
+  words = []; page = 0; roundTaps = 0; phase = 'wait';
+  msgs.textContent = '';
+  $('who').textContent = R.who;
+  $('cnt').textContent = round < ROUNDS.length ? (round + 1) + ' / ' + ROUNDS.length : '';
+  $('goaltext').textContent = R.goal;
+  $('nextwrap').classList.add('hide');
+  if (round === ROUNDS.length) addSys('知らない番号からメッセージが届きました');
+  render();
+  let t = 350;
+  R.msg.forEach((m, i) => {
+    later(t, () => { const d = addRow('…', false, 'dots'); later(500 + Math.min(m.length * 18, 900), () => { d.remove(); addRow(m, false); pon(); if (i === R.msg.length - 1) { phase = 'input'; render(); focusFirstChip(); } }); });
+    t += 650 + Math.min(m.length * 18, 900) + 250;
+  });
+}
+function focusFirstChip() { const b = document.querySelector('.chip:not([disabled])'); if (b && document.activeElement && document.activeElement.closest && document.activeElement.closest('#bar, #compose, #nextwrap, #dim, #title')) b.focus(); }
+
+function pick(i) {
+  if (phase !== 'input' || words.length >= MAXW) return;
+  const w = candidates()[page * 3 + i];
+  if (!w) return;
+  const p = prevWord();
+  weight[p] = weight[p] || {}; weight[p][w] = (weight[p][w] || 0) + 1;
+  words.push(w); page = 0; taps++; roundTaps++; tick(); render();
+}
+function morePage() {
+  if (phase !== 'input') return;
+  const pages = Math.ceil(candidates().length / 3);
+  if (pages < 2) return;
+  page = (page + 1) % pages; taps++; roundTaps++; tick(); renderBar();
+}
+function del() {
+  if (phase !== 'input' || !words.length) return;
+  words.pop(); page = 0; taps++; roundTaps++; tick(); render();
+}
+function shakeKbd() { const n = $('kbdnote'); n.classList.remove('shake'); void n.offsetWidth; n.classList.add('shake'); tone(180, 0.08, 0.04, 'square'); }
+
+function judge(R, t) {
+  const ok = R.req.every((g) => g.some((s) => t.includes(s))) && !R.contra.some((s) => t.includes(s));
+  const leak = LEAKS.find((k) => t.includes(k));
+  if (!ok) return { kind: 'bad', reply: R.bad };
+  if (leak) return { kind: 'leak', reply: R.leak[leak] || R.leak.default };
+  return { kind: 'good', reply: R.good };
+}
+function endingFor(t) {
+  if (t.includes('あの日')) {
+    const after = t.slice(t.indexOf('あの日'));
+    for (const e of ENDINGS) {
+      if (!e.key) continue;
+      const keys = Array.isArray(e.key) ? e.key : [e.key];
+      if (e.id !== 'komugi' && keys.some((k) => after.includes(k))) return e;
+    }
+  }
+  if (t.includes('こむぎ')) return ENDINGS.find((e) => e.id === 'komugi');
+  return ENDINGS.find((e) => e.id === 'kieta');
+}
+
+function send() {
+  if (phase !== 'input' || !words.length) return;
+  const t = text();
+  phase = 'sent'; sentTexts.push(t);
+  addRow(t, true); sent();
+  words = []; render();
+  const R = current();
+  if (round < ROUNDS.length) {
+    const j = judge(R, t);
+    results.push(j.kind);
+    later(500, () => {
+      const d = addRow('…', false, 'dots');
+      later(1000, () => {
+        d.remove(); addRow(j.reply, false); pon();
+        addVerdict(j.kind, j.kind === 'good' ? '伝わった' : j.kind === 'leak' ? '伝わった（余計なことまで）' : '伝わらなかった');
+        if (j.kind === 'leak') addSys('前の持ち主の言葉が混ざりました');
+        phase = 'next'; $('nextwrap').classList.remove('hide'); $('next').textContent = round === ROUNDS.length - 1 ? '次へ' : '次のメッセージへ';
+        later(50, () => $('next').focus({ preventScroll: true }));
+      });
+    });
+  } else {
+    const e = endingFor(t);
+    let delay = 700;
+    e.reply.forEach((m, i) => {
+      later(delay, () => { const d = addRow('…', false, 'dots'); later(1100, () => { d.remove(); addRow(m, false); pon(); if (i === e.reply.length - 1) later(1600, () => showResult(e, t)); }); });
+      delay += 1100 + 900;
+    });
+  }
+}
+function nextRound() {
+  if (phase !== 'next') return;
+  round++;
+  startRound();
+}
+
+function showResult(e, lastText) {
+  phase = 'result';
+  const n = results.filter((r) => r !== 'bad').length;
+  const clean = results.filter((r) => r === 'good').length;
+  if (!seen.includes(e.id)) { seen.push(e.id); lsSet(SLUG + ':endings', JSON.stringify(seen)); }
+  if (n > best) { best = n; lsSet(SLUG + ':best', String(best)); }
+  try { localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label: '伝わった ' + best + ' / 5・結末 ' + seen.length + ' / ' + ENDINGS.length, updatedAt: Date.now() })); } catch (err) {}
+  const cmt = clean === 5 ? '前の持ち主の言葉を、一度も混ぜずに返事できた。' : n === 5 ? '全部伝わった。ときどき、知らない猫の話が混ざった。' : n >= 3 ? 'だいたい伝わった。' : '予測変換に、だいぶ振り回された。';
+  try {
+    if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text: '予測変換しか使えないスマホで、5通中' + n + '通伝わった。\n前の持ち主には「' + lastText.slice(0, 40) + '」と送った。\nあなたなら、なんて送る？' }, location.origin);
+  } catch (err) {}
+  const labels = { good: '伝わった', leak: '伝わった（余計なこと）', bad: '伝わらなかった' };
+  const card = $('card'); card.textContent = '';
+  const h = (tag, cls, t) => { const el = document.createElement(tag); if (cls) el.className = cls; if (t != null) el.textContent = t; card.appendChild(el); return el; };
+  h('div', 'no', '結果');
+  h('div', 'big', n + ' / 5');
+  h('p', null, cmt);
+  const rows = h('div', 'rows');
+  ROUNDS.forEach((R, i) => { const d = document.createElement('div'); const a = document.createElement('span'); a.textContent = R.who; const b = document.createElement('span'); b.className = 'm'; b.textContent = labels[results[i]]; d.append(a, b); rows.appendChild(d); });
+  h('p', null, '前の持ち主に送った言葉');
+  h('div', 'quote', lastText);
+  h('p', null, '結末「' + e.name + '」（見た結末 ' + seen.length + ' / ' + ENDINGS.length + '）');
+  h('p', 'learn', 'このスマホは、あなたが選んだ言葉を少しずつ覚えていました。選ぶほど、その言葉が前に出てきます。押した回数 ' + taps + '回。');
+  const again = h('button', 'btn', 'もういちど'); again.type = 'button'; again.addEventListener('click', (ev) => { ev.stopPropagation(); startGame(); });
+  const tt = h('button', 'btn sub', 'タイトルへ'); tt.type = 'button'; tt.addEventListener('click', (ev) => { ev.stopPropagation(); showTitle(); });
+  $('dim').classList.remove('hide');
+  again.focus({ preventScroll: true });
+}
+
+function showTitle() {
+  run++; phase = 'title';
+  $('dim').classList.add('hide'); $('title').classList.remove('hide');
+  $('best').textContent = best >= 0 ? 'さいこう 伝わった ' + best + ' / 5・見た結末 ' + seen.length + ' / ' + ENDINGS.length : '';
+  msgs.textContent = ''; words = []; render();
+}
+
+// ---- input ----
+document.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => { ensureAudio(); pick(parseInt(b.dataset.i, 10)); }));
+$('more').addEventListener('click', () => { ensureAudio(); morePage(); });
+$('del').addEventListener('click', () => { ensureAudio(); del(); });
+$('send').addEventListener('click', () => { ensureAudio(); send(); });
+$('next').addEventListener('click', () => { ensureAudio(); nextRound(); });
+$('start').addEventListener('click', () => { ensureAudio(); startGame(); });
+$('kbd').addEventListener('pointerdown', () => { if (phase === 'input') shakeKbd(); });
+$('title').addEventListener('click', (e) => { if (e.target === $('start')) return; ensureAudio(); startGame(); });
+
+window.addEventListener('keydown', (e) => {
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Backspace'].includes(e.code)) e.preventDefault();
+  if ((e.code === 'Space' || e.code === 'Enter') && e.target instanceof HTMLButtonElement) return;
+  if (e.repeat) return;
+  ensureAudio();
+  const go = e.code === 'Space' || e.code === 'Enter';
+  if (e.code === 'KeyM') { muted = !muted; lsSet(SLUG + ':mute', muted ? '1' : '0'); return; }
+  if (phase === 'title' && go) { e.preventDefault(); startGame(); }
+  else if (phase === 'input') {
+    const m = /^(?:Digit|Numpad)([123])$/.exec(e.code);
+    if (m) pick(parseInt(m[1], 10) - 1);
+    else if (e.code === 'ArrowRight' || e.code === 'Digit0' || e.code === 'Numpad0') morePage();
+    else if (e.code === 'Backspace') del();
+    else if (e.code === 'Enter') send();
+    else if (/^Key[A-Z]$/.test(e.code)) shakeKbd();
+  }
+  else if (phase === 'next' && go) { e.preventDefault(); nextRound(); }
+  else if (phase === 'result' && go) { e.preventDefault(); startGame(); }
+});
+document.addEventListener('wheel', (e) => { if (!e.target.closest || !e.target.closest('#msgs, .card')) e.preventDefault(); }, { passive: false });
+
+showTitle();
+</script>
+</body>
+</html>

@@ -49,7 +49,7 @@ const todayData = games
 const todayFirst = todayData[0];
 const dailies = [
   { slug: 'mannaka-no-ji', label: 'きょうの五問', note: 'まんなかの字・熟語パズル' },
-  { slug: 'jubako-zume', label: 'きょうの重箱', note: '重箱づめ・同じ札でだれでも' },
+  { slug: 'jubako-zume', label: 'きょうのカードパズル', note: '重箱づめ・今日はだれでも同じ札' },
 ]
   .filter((d) => games.some((g) => g.id === d.slug))
   .map((d) => ({ ...d, href: gamePath(base, d.slug) }));
