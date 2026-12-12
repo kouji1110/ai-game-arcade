@@ -29,15 +29,19 @@
     <script>
       'use strict';
 
+      const KIDS = new URLSearchParams(location.search).get('kodomo') === '1';
+
       // ================= CORE (pure game rules; also loaded by the headless tuning sim) =================
-      const DAYS = [
+      const DAYS = KIDS
+        ? [{ name: 'たこあげ', base: 1.0, noise: 0.03, first: 10, pGust: 0.3, gap: [6, 9], gust: { amp: [0.08, 0.15], dur: [2, 3] }, lull: { amp: [0.1, 0.2], dur: [2, 3] } }]
+        : [
         { name: '元日', base: 0.95, noise: 0.07, first: 8, pGust: 0.65, gap: [5, 8], gust: { amp: [0.3, 0.45], dur: [2, 3] }, lull: { amp: [0.35, 0.5], dur: [2.5, 3.5] } },
         { name: '二日', base: 0.95, noise: 0.07, first: 6, pGust: 0.7, gap: [2.5, 4.5], gust: { amp: [0.45, 0.7], dur: [1.8, 2.6] }, lull: { amp: [0.4, 0.55], dur: [2, 3] } },
         { name: '三日', base: 1.1, noise: 0.04, first: 7, pGust: 0.35, gap: [3, 5], gust: { amp: [0.25, 0.4], dur: [2, 3] }, lull: { amp: [0.85, 1.0], dur: [1.8, 2.6] } },
       ];
-      const DAY_LEN = 60;
+      const DAY_LEN = KIDS ? 45 : 60;
       const MAX_ALT = 100;
-      const TENSION_LIMIT = 1;
+      const TENSION_LIMIT = KIDS ? 5 : 1;
 
       function mulberry32(a) {
         return function () {
@@ -88,6 +92,11 @@
         const vt = hold ? 9 * S - 2 : S < 1 ? -(1 + 19 * Math.pow(1 - S, 1.3)) : 1.5 * (S - 1) - 1;
         g.v += (vt - g.v) * Math.min(1, dt * 2.5);
         g.alt += g.v * dt;
+        if (KIDS && g.alt < 8) {
+          // little ones never lose the kite: it just floats low
+          g.alt = 8;
+          if (g.v < 0) g.v = 0;
+        }
         if (g.alt > MAX_ALT) {
           g.alt = MAX_ALT;
           if (g.v > 0) g.v = 0;
@@ -145,6 +154,7 @@
         muted = localStorage.getItem('takoage:muted') === '1';
       } catch (e) {}
       function saveBest() {
+        if (KIDS) return;
         try {
           localStorage.setItem('takoage:best', String(best));
           localStorage.setItem('arcade:record:takoage', JSON.stringify({ label: 'さいこう ' + best + '点', updatedAt: Date.now() }));
@@ -259,7 +269,7 @@
       canvas.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         initAudio();
-        if (muteHit(e)) {
+        if (!KIDS && muteHit(e)) {
           setMuted(!muted);
           return;
         }
@@ -286,6 +296,10 @@
       });
       window.addEventListener('keydown', (e) => {
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+        if (KIDS && !e.repeat && (state === 'title' || state === 'result') && e.code !== 'KeyM') {
+          initAudio();
+          press();
+        }
         if (e.code === 'KeyM') {
           if (!e.repeat) {
             initAudio();
@@ -320,6 +334,7 @@
       let titleBob = 0;
       let flyaway = null;
       let sSmooth = 0.9;
+      let maxAlt = 0;
 
       function press() {
         if (state === 'title') startRun();
@@ -330,6 +345,7 @@
         dayScores = [];
         dayOutcome = [];
         total = 0;
+        maxAlt = 0;
         lostLast = false;
         blockHold = true;
         startDay();
@@ -360,6 +376,12 @@
         }
       }
       function nextAfterEnding() {
+        if (KIDS) {
+          state = 'result';
+          stateT = 0;
+          isNewBest = false;
+          return;
+        }
         if (dayIndex < 2) {
           dayIndex++;
           startDay();
@@ -537,6 +559,7 @@
         if (state === 'playing') {
           const S = windAt(wind, g.t);
           stepKite(g, S, hold, dt);
+          if (g.alt > maxAlt) maxAlt = g.alt;
           const k = kitePos();
           tailStep(dt, sSmooth, toWorld(k, 0, 28));
           updateAudio(S, g.T, false);
@@ -1033,7 +1056,22 @@
         }
       }
 
+      function drawKidsHUD(d) {
+        const ink = d > 0.6 ? '#f5ecd8' : '#26304d';
+        const halo = d > 0.6 ? 'rgba(30,30,50,0.55)' : 'rgba(245,240,224,0.7)';
+        ctx.textAlign = 'left';
+        ctx.lineJoin = 'round';
+        ctx.font = `bold 44px ${SERIF}`;
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = halo;
+        const s = 'たかさ ' + Math.round(g.alt) + ' メートル';
+        ctx.strokeText(s, 20, 56);
+        ctx.fillStyle = ink;
+        ctx.fillText(s, 20, 56);
+      }
+
       function drawHUD(d) {
+        if (KIDS) return drawKidsHUD(d);
         const ink = d > 0.6 ? '#f5ecd8' : '#26304d';
         const halo = d > 0.6 ? 'rgba(30,30,50,0.55)' : 'rgba(245,240,224,0.7)';
         const dayName = DAYS[dayIndex].name;
@@ -1174,7 +1212,7 @@
         ctx.fillText(DAYS[dayIndex].name, W / 2, 240);
         ctx.font = `18px ${SERIF}`;
         ctx.lineWidth = 5;
-        const sub = lostLast ? '新しい凧を張った' : dayIndex === 0 ? 'おしているあいだ、糸を引く' : '日の出から日暮れまで';
+        const sub = KIDS ? 'おすと たかく あがるよ' : lostLast ? '新しい凧を張った' : dayIndex === 0 ? 'おしているあいだ、糸を引く' : '日の出から日暮れまで';
         ctx.strokeText(sub, W / 2, 274);
         ctx.fillStyle = '#26304d';
         ctx.fillText(sub, W / 2, 274);
@@ -1183,7 +1221,7 @@
       function drawEndingMsg() {
         const t = stateT;
         const a = Math.min(1, t / 0.25);
-        const msg = g.over === 'snap' ? '糸が切れた' : g.over === 'fall' ? '落ちた' : '日が暮れた';
+        const msg = KIDS ? 'おしまい！' : g.over === 'snap' ? '糸が切れた' : g.over === 'fall' ? '落ちた' : '日が暮れた';
         ctx.globalAlpha = a;
         ctx.textAlign = 'center';
         ctx.font = `bold 52px ${SERIF}`;
@@ -1196,7 +1234,38 @@
         ctx.globalAlpha = 1;
       }
 
+      function kidsButton(label, y, w) {
+        const sc = 1 + Math.sin(clock * 4) * 0.04;
+        ctx.save();
+        ctx.translate(W / 2, y);
+        ctx.scale(sc, sc);
+        ctx.fillStyle = '#b6392c';
+        ctx.beginPath();
+        ctx.roundRect(-w / 2, -42, w, 84, 42);
+        ctx.fill();
+        ctx.fillStyle = '#fff6e0';
+        ctx.font = `bold 48px ${SERIF}`;
+        ctx.textAlign = 'center';
+        ctx.fillText(label, 0, 17);
+        ctx.restore();
+      }
+      function drawKidsTitle() {
+        panel(110, 90, 580, 420);
+        center('たこあげ', 218, 110, '#b6392c', true);
+        center('おして たかく あげよう', 304, 38, '#26304d', true);
+        kidsButton('さわって はじめる', 424, 470);
+      }
+      function drawKidsResult() {
+        panel(110, 70, 580, 460);
+        center('いちばん たかく あがった', 146, 36, '#6b5a3c', true);
+        center(String(Math.round(maxAlt)), 290, 150, '#b6392c', true);
+        center('メートル', 346, 44, '#26304d', true);
+        center('じょうずに あがったね！', 418, 40, '#2b3a6c', true);
+        if (stateT > 0.9) kidsButton('もういちど', 484, 380);
+      }
+
       function drawTitle() {
+        if (KIDS) return drawKidsTitle();
         panel(150, 120, 500, 330);
         center('凧あげ', 205, 68, '#b6392c', true);
         ctx.font = `13px ${SERIF}`;
@@ -1210,6 +1279,7 @@
         if (best > 0) center('さいこう　' + best + '点', 428, 14, '#6b5a3c', false);
       }
       function drawResult() {
+        if (KIDS) return drawKidsResult();
         panel(130, 70, 540, 460);
         center('三が日のおわり', 118, 20, '#6b5a3c', false);
         for (let i = 0; i < 3; i++) {
@@ -1301,7 +1371,7 @@
           drawEndingMsg();
         } else if (state === 'title') drawTitle();
         else if (state === 'result') drawResult();
-        drawMuteIcon();
+        if (!KIDS) drawMuteIcon();
         // dusk overlay for mood
         if (d > 0) {
           ctx.fillStyle = `rgba(60,50,90,${0.16 * d})`;

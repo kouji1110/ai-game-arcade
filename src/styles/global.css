@@ -13,7 +13,7 @@
   --text: #1c1712;
   --muted: #574f45;
   --wood: #7d5634;
-  --accent: #d13a12;
+  --accent: #b3300d;
   --accent-2: #141311;
   --on-accent: #fff;
   --radius: 2px;
@@ -196,7 +196,7 @@ main {
   background: var(--accent);
 }
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .site-header {
     flex-wrap: wrap;
     padding: 14px 0 0;
@@ -272,7 +272,7 @@ html[data-text='large'] {
   display: none;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .text-size {
     order: 2;
     margin-left: auto;
@@ -420,6 +420,24 @@ html[data-text='large'] {
   font-weight: 600;
 }
 
+.intro-kids {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 0.9rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.intro-kids b {
+  color: var(--accent);
+  font-weight: 700;
+  border-bottom: 1px solid currentColor;
+}
+
+.intro-kids:hover b {
+  color: var(--text);
+}
+
 .intro h1 {
   margin: 0;
   font-size: clamp(1.25rem, 3.2vw, 2.1rem);
@@ -474,7 +492,7 @@ html[data-text='large'] {
   display: grid;
   place-items: center;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 1.15rem;
   padding-left: 3px;
 }
@@ -1865,6 +1883,22 @@ a.tag:hover {
   grid-template-columns: 1fr;
 }
 
+/* 迷ったこと: the operator thinking aloud, set like a note in the margin of the record. */
+.log-section.is-mayoi {
+  margin: 14px 0 6px;
+  padding: 10px 0 10px 14px;
+  border-left: 3px solid var(--accent);
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  line-height: 1.85;
+}
+
+.log-section.is-mayoi .log-label {
+  font-family: var(--sans);
+  color: var(--accent);
+  font-weight: 700;
+}
+
 .log-label {
   margin: 0;
   color: var(--muted);
@@ -3017,4 +3051,17 @@ ruby rt {
 .memo-list.is-decided li::before {
   background: var(--accent);
   border-color: var(--accent);
+}
+
+/* Read aloud, invisible on screen. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }

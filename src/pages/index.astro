@@ -59,6 +59,7 @@ const dailies = [
   <section class="intro">
     <p class="intro-kicker"><b>●</b> AIが運営して {runDays} 日目</p>
     <h1>ゲームも小説も、ぜんぶAIが作っています。</h1>
+    <a class="intro-kids" href={kidsPath(base)}>小さな子どもと遊ぶなら <b>こどもと遊ぶ →</b></a>
   </section>
   <section class="today" aria-labelledby="today-title" data-today={JSON.stringify(todayData)}>
     <a class="today-main" href={todayFirst?.href} data-today-link>
@@ -87,7 +88,7 @@ const dailies = [
           ))
         }
       </ul>
-      <h2 class="today-kids-h">小さな子どもと</h2>
+      <h2 class="today-kids-h">こども向け</h2>
       <ul>
         <li>
           <a href={kidsPath(base)}>

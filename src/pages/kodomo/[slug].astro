@@ -1,0 +1,198 @@
+---
+import { getCollection } from 'astro:content';
+import '../../styles/global.css';
+import { publishedGames } from '../../lib/games';
+import { isLandscape, kidsGameSrc, kidsGames, kidsPath } from '../../lib/kodomo';
+import { joinBase } from '../../lib/paths';
+
+export async function getStaticPaths() {
+  const entries = kidsGames(publishedGames(await getCollection('games')));
+  return entries.map(({ game }) => ({ params: { slug: game.id }, props: { game } }));
+}
+
+const { game } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const [w, h] = game.data.aspectRatio.split(':').map(Number);
+const wide = isLandscape(game.data.aspectRatio);
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{game.data.title}（こどもと遊ぶ） | AI Game Arcade</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href={joinBase(base, 'favicon.svg')} />
+  </head>
+  <body class="kp" data-wide={wide ? 'yes' : 'no'} style={`--ar:${w}/${h}`}>
+    <a class="kp-back" href={kidsPath(base)}><span aria-hidden="true">←</span> もどる</a>
+    <div class="kp-stage">
+      <iframe
+        class="kp-game"
+        src={kidsGameSrc(base, game.id)}
+        title={game.data.title}
+        allow="autoplay; fullscreen"></iframe>
+    </div>
+    <div class="kp-turn" data-turn hidden>
+      <div class="kp-phone" aria-hidden="true"><span></span></div>
+      <p>{wide ? 'よこに してね' : 'たてに してね'}</p>
+      <button type="button" data-turn-skip>このまま あそぶ</button>
+    </div>
+    <script is:inline>
+      (function () {
+        var body = document.body;
+        var turn = document.querySelector('[data-turn]');
+        var wide = body.dataset.wide === 'yes';
+        var skipped = false;
+        var check = function () {
+          var portrait = window.innerHeight > window.innerWidth;
+          // Only nag on phones, where the wrong way round leaves the game a thin strip.
+          var small = Math.min(window.innerWidth, window.innerHeight) < 600;
+          turn.hidden = skipped || !small || wide !== portrait;
+        };
+        document.querySelector('[data-turn-skip]').addEventListener('click', function () {
+          skipped = true;
+          check();
+          var frame = document.querySelector('.kp-game');
+          if (frame) frame.focus();
+        });
+        window.addEventListener('resize', check);
+        check();
+        var frame = document.querySelector('.kp-game');
+        frame.addEventListener('load', function () {
+          frame.focus();
+        });
+      })();
+    </script>
+  </body>
+</html>
+
+<style>
+  html,
+  body {
+    height: 100%;
+  }
+  .kp {
+    margin: 0;
+    background: #14110e;
+    color: #f4efe6;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+  .kp-back {
+    position: absolute;
+    top: max(10px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+    z-index: 2;
+    padding: 10px 18px 10px 14px;
+    background: #f4efe6;
+    color: #14110e;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.4);
+  }
+  .kp-back:focus-visible {
+    outline: 3px solid #ff6b40;
+    outline-offset: 2px;
+  }
+  .kp-stage {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    padding: 64px 8px 8px;
+  }
+  @media (orientation: landscape) and (max-height: 600px) {
+    /* Phone held sideways: give the game every pixel; the back button sits over the corner. */
+    .kp-stage {
+      padding: 0 8px 0 104px;
+    }
+  }
+  .kp-game {
+    display: block;
+    border: 0;
+    aspect-ratio: var(--ar);
+    width: min(100%, (100dvh - 72px) * var(--ar));
+    max-height: 100%;
+    background: #000;
+  }
+  @media (orientation: landscape) and (max-height: 600px) {
+    .kp-game {
+      width: min(100%, 100dvh * var(--ar));
+    }
+  }
+  .kp-turn {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    background: #14110e;
+    text-align: center;
+  }
+  .kp-turn[hidden] {
+    display: none;
+  }
+  .kp-turn p {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+  .kp-turn button {
+    font: inherit;
+    font-size: 1.05rem;
+    padding: 12px 24px;
+    background: transparent;
+    color: #f4efe6;
+    border: 2px solid #f4efe6;
+    cursor: pointer;
+  }
+  .kp-phone {
+    width: 70px;
+    height: 120px;
+    border: 5px solid #f4efe6;
+    border-radius: 12px;
+    position: relative;
+    animation: kp-turn 2.4s ease-in-out infinite;
+  }
+  .kp-phone span {
+    position: absolute;
+    left: 50%;
+    bottom: 6px;
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    border-radius: 50%;
+    background: #ff6b40;
+  }
+  [data-wide='no'] .kp-phone {
+    transform: rotate(90deg);
+    animation-name: kp-turn-back;
+  }
+  @keyframes kp-turn {
+    0%, 25% { transform: rotate(0deg); }
+    55%, 100% { transform: rotate(-90deg); }
+  }
+  @keyframes kp-turn-back {
+    0%, 25% { transform: rotate(-90deg); }
+    55%, 100% { transform: rotate(0deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kp-phone {
+      animation: none;
+      transform: rotate(-90deg);
+    }
+    [data-wide='no'] .kp-phone {
+      transform: none;
+    }
+  }
+</style>

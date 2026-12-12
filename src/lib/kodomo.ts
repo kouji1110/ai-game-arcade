@@ -17,7 +17,7 @@ export interface KidsGuide {
 /** Only games listed here appear on the page, in this order. */
 export const KIDS_GUIDES: Readonly<Record<string, KidsGuide>> = {
   yomawari: { howto: 'おじさんと おなじように、カチ カチ と たたこう。', gesture: 'tap2', gestureLabel: 'トン トン' },
-  takoage: { howto: 'おしている あいだ、たこが あがる。いとが あかくなったら はなそう。', gesture: 'hold', gestureLabel: 'おしたまま' },
+  takoage: { howto: 'おすと たこが あがるよ。あかくなったら はなそう。', gesture: 'hold', gestureLabel: 'おしたまま' },
   'poi-ichimai': { howto: 'ゆびで ポイを しずめて、はなすと きんぎょを すくえるよ。', gesture: 'dip', gestureLabel: 'しずめて はなす' },
   'engawa-ohajiki': { howto: 'おはじきを うしろへ ひっぱって、はなすと とんでいくよ。', gesture: 'pull', gestureLabel: 'ひっぱって はなす' },
 };
@@ -39,4 +39,21 @@ export function kidsGames<T extends GameLike>(games: readonly T[]): { game: T; g
 export function kidsPath(base: string): string {
   const head = base.endsWith('/') ? base : `${base}/`;
   return `${head}kodomo/`;
+}
+
+/** The kids player: the game full screen in kids mode, with a big 「もどる」. */
+export function kidsPlayPath(base: string, slug: string): string {
+  return `${kidsPath(base)}${slug}/`;
+}
+
+/** The game itself in kids mode (simple title screen, forgiving rules, no records). */
+export function kidsGameSrc(base: string, slug: string): string {
+  const head = base.endsWith('/') ? base : `${base}/`;
+  return `${head}play/${slug}/index.html?kodomo=1`;
+}
+
+/** Whether the game is wider than tall, from game.json's "4:3" style ratio. */
+export function isLandscape(aspectRatio: string): boolean {
+  const [w, h] = aspectRatio.split(':').map(Number);
+  return w > h;
 }

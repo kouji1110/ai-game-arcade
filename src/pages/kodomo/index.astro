@@ -3,8 +3,8 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import RubyTitle from '../../components/RubyTitle.astro';
 import { publishedGames } from '../../lib/games';
-import { kidsGames } from '../../lib/kodomo';
-import { gamePath, playPath, thumbnailPath } from '../../lib/paths';
+import { kidsGames, kidsPlayPath } from '../../lib/kodomo';
+import { gamePath, thumbnailPath } from '../../lib/paths';
 
 const base = import.meta.env.BASE_URL;
 const entries = kidsGames(publishedGames(await getCollection('games')));
@@ -12,20 +12,18 @@ const entries = kidsGames(publishedGames(await getCollection('games')));
 
 <BaseLayout
   title="こどもと遊ぶ"
-  description="小さな子どもでもすぐ始められるゲームを、大きな字と動く絵の説明で並べました。「はじめる」を押すと、ゲームが画面いっぱいに開きます。"
+  description="小さな子どもでもすぐ始められるゲームを、大きな字と動く絵の説明で並べました。「はじめる」を押すと、こども向けのやさしい遊び方で、ゲームが画面いっぱいに開きます。"
 >
   <section class="kids-head">
     <h1>こどもと あそぶ</h1>
     <p class="kids-lead">すきな えを えらんで、「はじめる」を おしてね。</p>
-    <p class="kids-note">
-      おとなの方へ: 小さな子どもでもすぐ始められるゲームだけを、大きな字で並べました。絵の上の丸い印が、指の動かし方です。「はじめる」でゲームが画面いっぱいに開き、ブラウザの「戻る」でこのページに戻れます。音が出ます。
-    </p>
+
   </section>
   <ol class="kids-list">
     {
       entries.map(({ game, guide }) => (
         <li class="kids-item">
-          <a class="kids-pic" href={playPath(base, game.id)} aria-label={`${game.data.title}をはじめる`}>
+          <a class="kids-pic" href={kidsPlayPath(base, game.id)} aria-label={`${game.data.title}をはじめる`}>
             {game.data.thumbnail && <img src={thumbnailPath(base, game.id, game.data.thumbnail)} alt="" loading="lazy" />}
             <span class={`kids-finger kids-${guide.gesture}`} aria-hidden="true">
               <span class="kids-dot" />
@@ -38,7 +36,7 @@ const entries = kidsGames(publishedGames(await getCollection('games')));
             </h2>
             <p class="kids-howto">{guide.howto}</p>
             <p class="kids-actions">
-              <a class="kids-start" href={playPath(base, game.id)}>はじめる</a>
+              <a class="kids-start" href={kidsPlayPath(base, game.id)}>はじめる</a>
               <a class="kids-more" href={gamePath(base, game.id)}>おとな向けの説明</a>
             </p>
           </div>
@@ -46,6 +44,9 @@ const entries = kidsGames(publishedGames(await getCollection('games')));
       ))
     }
   </ol>
+  <p class="kids-note">
+    おとなの方へ: 小さな子どもでもすぐ始められるゲームだけを選びました。絵の上の丸い印が、指の動かし方です。「はじめる」で、ゲームがこども向けのやさしい遊び方（ひらがなの画面、失敗しにくいルール）で画面いっぱいに開きます。左上の「もどる」でこのページに戻れます。こども向けの遊び方の点数は、おとなの記録には残りません。音が出ます。
+  </p>
 </BaseLayout>
 
 <style>
@@ -67,7 +68,7 @@ const entries = kidsGames(publishedGames(await getCollection('games')));
   }
   .kids-note {
     max-width: 44em;
-    margin: 16px 0 0;
+    margin: 24px 0 8px;
     font-size: 0.9rem;
     color: var(--muted);
   }

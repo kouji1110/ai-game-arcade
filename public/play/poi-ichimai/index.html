@@ -27,6 +27,8 @@
     <script>
       'use strict';
 
+      const KIDS = new URLSearchParams(location.search).get('kodomo') === '1';
+      const KIDS_SECONDS = 60;
       const W = 800;
       const H = 600;
       const canvas = document.getElementById('game');
@@ -199,6 +201,7 @@
       let newBest = false;
       let lastCatchMsg = '';
       let startHintT = 0;
+      let kidsLeft = KIDS_SECONDS;
 
       const poi = {
         x: 330,
@@ -229,6 +232,7 @@
         drops = [];
         floats = [];
         lastCatchMsg = '';
+        kidsLeft = KIDS_SECONDS;
         startHintT = time;
         for (let i = 0; i < 15; i++) {
           const f = makeFish(pickKind(), rand(TUB.x + 50, TUB.x + TUB.w - 50), rand(TUB.y + 50, TUB.y + TUB.h - 50));
@@ -252,7 +256,7 @@
         }
         if (state === 'title' || state === 'over') {
           if (state === 'over' && stateT < 0.9) return;
-          if (['Space', 'Enter', 'KeyZ'].includes(e.code)) startGame();
+          if (KIDS || ['Space', 'Enter', 'KeyZ'].includes(e.code)) startGame();
           return;
         }
         if (e.code.startsWith('Arrow') || ['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) usingKeys = true;
@@ -282,15 +286,15 @@
         const p = toLogical(e);
         // On touch, hold the poi a little above the finger so it stays visible.
         const lift = e.pointerType === 'touch' ? 56 : 0;
-        poi.tx = clamp(p.x, 0, W);
-        poi.ty = clamp(p.y - lift, 0, H);
+        poi.tx = clamp(p.x, KIDS ? TUB.x + 14 : 0, KIDS ? TUB.x + TUB.w - 14 : W);
+        poi.ty = clamp(p.y - lift, KIDS ? TUB.y + 14 : 0, KIDS ? TUB.y + TUB.h - 14 : H);
       }
       let activePointer = null;
       canvas.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         ac();
         const p = toLogical(e);
-        if (p.x > W - 60 && p.y < 56) {
+        if (!KIDS && p.x > W - 60 && p.y < 56) {
           save.muted = !save.muted;
           persist();
           return;
@@ -340,22 +344,36 @@
         // fish right under the splash get startled
         for (const f of fishes) {
           const d = dist(f.x, f.y, poi.x, poi.y);
-          if (d < POI_R + 18) startle(f, poi.x, poi.y, 1.2);
+          if (!KIDS && d < POI_R + 18) startle(f, poi.x, poi.y, 1.2);
         }
       }
 
       function pressUp() {
         if (!poi.down) return;
         poi.down = false;
-        if (poi.depth < 0.5) return;
+        if (!KIDS && poi.depth < 0.5) return;
         sfx.lift();
         ripple(poi.x, poi.y, 0.7);
         const caught = [];
         for (const f of fishes) {
           if (f.fade < 0.9) continue;
           const d = dist(f.x, f.y, poi.x, poi.y);
-          const reach = POI_R * 0.8 - (f.k.len * f.size > 56 ? 6 : 0);
+          const reach = KIDS ? POI_R * 1.8 : POI_R * 0.8 - (f.k.len * f.size > 56 ? 6 : 0);
           if (d < reach) caught.push({ f, rim: d / POI_R });
+        }
+        if (KIDS && caught.length === 0) {
+          // a near miss still counts: the closest fish hops onto the poi
+          let near = null;
+          let nd = 240;
+          for (const f of fishes) {
+            if (f.fade < 0.9) continue;
+            const d = dist(f.x, f.y, poi.x, poi.y);
+            if (d < nd) {
+              nd = d;
+              near = f;
+            }
+          }
+          if (near) caught.push({ f: near, rim: 0 });
         }
         const wetMul = 0.4 + 0.6 * poi.wet;
         let dmg = 0.006 * poi.wet;
@@ -363,25 +381,49 @@
           const onRim = c.rim > 0.5;
           dmg += c.f.k.w * c.f.size * wetMul * (onRim ? 0.55 : 1) * Math.pow(1.18, i);
         });
-        poi.strength -= dmg;
+        if (!KIDS) poi.strength -= dmg;
         for (let i = 0; i < 6; i++) drops.push({ x: poi.x + rand(-30, 30), y: poi.y + rand(-30, 30), vx: rand(-40, 40), vy: rand(-80, 10), t: 0.5 });
         if (poi.strength <= 0) {
           for (const c of caught) startle(c.f, poi.x, poi.y, 1);
           tear();
           return;
         }
-        if (dmg > 0.03) addCrack();
+        if (!KIDS && dmg > 0.03) addCrack();
+        const kidsGot = [];
         for (const c of caught) {
           fishes.splice(fishes.indexOf(c.f), 1);
+          if (KIDS) {
+            kidsGot.push(c.f);
+            continue;
+          }
           c.f.ox = c.f.x - poi.x;
           c.f.oy = c.f.y - poi.y;
           c.f.flopT = rand(0.35, 0.8);
           c.f.flop = 0;
           carried.push(c.f);
         }
-        if (caught.length === 0) {
+        if (KIDS && kidsGot.length) kidsDeposit(kidsGot);
+        if (!KIDS && caught.length === 0) {
           for (const f of fishes) if (dist(f.x, f.y, poi.x, poi.y) < 110) startle(f, poi.x, poi.y, 0.6);
         }
+      }
+
+      const CHEERS = ['やった！', 'すごい！', 'いいね！', 'とれた！', 'やったあ！'];
+      function kidsDeposit(list) {
+        for (const f of list) {
+          bowl.push({ kind: f.kind, k: f.k, a: rand(0, 6.28), r: rand(8, BOWL.r - 20), spin: rand(0.4, 0.9) * (Math.random() < 0.5 ? -1 : 1), phase: rand(0, 6), size: f.size, patchSeed: f.patchSeed });
+        }
+        count += list.length;
+        score += list.length;
+        floats.push({ x: poi.x, y: poi.y - 50, t: 0, text: CHEERS[Math.floor(Math.random() * CHEERS.length)], color: '#ffe8a6', big: true });
+        floats.push({ x: BOWL.x, y: BOWL.y - 70, t: 0.1, text: '+' + list.length, color: '#ffe8a6', big: true });
+        for (let i = 0; i < 16; i++) drops.push({ x: poi.x, y: poi.y, vx: rand(-140, 140), vy: rand(-220, -40), t: 0.7 });
+        ripple(poi.x, poi.y, 1.3);
+        ripple(BOWL.x, BOWL.y, 0.9);
+        sfx.plop();
+        tone(660, 0.14, 0.12, 'triangle');
+        setTimeout(() => tone(880, 0.14, 0.12, 'triangle'), 90);
+        setTimeout(() => tone(1175, 0.2, 0.12, 'triangle'), 180);
       }
 
       function startle(f, x, y, power) {
@@ -477,6 +519,17 @@
           poi.depth = Math.max(0, poi.depth - dt * 4);
           return;
         }
+        if (KIDS) {
+          kidsLeft -= dt;
+          if (kidsLeft <= 0) {
+            kidsLeft = 0;
+            poi.down = false;
+            state = 'over';
+            stateT = 0;
+            sfx.plop();
+            return;
+          }
+        }
 
         // movement
         if (usingKeys) {
@@ -509,7 +562,7 @@
           poi.wet = Math.min(1, poi.wet + dt * 0.45);
           let loss = 0.007 * dt;
           if (poi.speed > 200) loss += (poi.speed - 200) * 0.0005 * dt * (0.5 + poi.wet);
-          poi.strength -= loss;
+          if (!KIDS) poi.strength -= loss;
           if (poi.speed > 200 && Math.random() < dt * 8) ripple(poi.x + rand(-20, 20), poi.y + rand(-20, 20), 0.4);
           poi.stillT = poi.speed < 30 ? poi.stillT + dt : 0;
           if (poi.strength <= 0) {
@@ -603,10 +656,17 @@
           // the poi: fast sweeps and its shadow scare fish
           if (state === 'playing') {
             const d = dist(f.x, f.y, poi.x, poi.y);
-            if (poiIn && poi.speed > 160 && d < 150) {
+            if (KIDS && poi.down) {
+              // the poi is a magnet for little fish
+              if (d < 260) {
+                f.ta = Math.atan2(poi.y - f.y, poi.x - f.x);
+                f.a = f.ta;
+                f.dart = 0;
+              }
+            } else if (!KIDS && poiIn && poi.speed > 160 && d < 150) {
               f.ta = Math.atan2(f.y - poi.y, f.x - poi.x);
               f.dart = Math.max(f.dart, 0.3);
-            } else if (!poiIn && d < 70 && inTub(poi.x, poi.y)) {
+            } else if (!KIDS && !poiIn && d < 70 && inTub(poi.x, poi.y)) {
               f.ta = Math.atan2(f.y - poi.y, f.x - poi.x);
             } else if (poiIn && poi.stillT > 0.6 && d < 220 && d > 30 && f.kind !== 'kin' && Math.random() < dt * 0.6) {
               // a still poi looks like nothing much; curious fish drift over it
@@ -624,7 +684,7 @@
           }
           f.a += clamp(angDiff(f.a, f.ta), -2.6 * dt, 2.6 * dt) * (f.dart > 0 ? 2 : 1);
           f.dart = Math.max(0, f.dart - dt);
-          const sp = f.k.spd * (f.dart > 0 ? 3.2 : 0.75 + 0.35 * Math.sin(time * 0.7 + f.phase));
+          const sp = f.k.spd * (f.dart > 0 ? 3.2 : 0.75 + 0.35 * Math.sin(time * 0.7 + f.phase)) * (KIDS ? (state === 'playing' && poi.down ? 0.7 : 0.55) : 1);
           f.x += Math.cos(f.a) * sp * dt;
           f.y += Math.sin(f.a) * sp * dt;
           f.x = clamp(f.x, TUB.x + 14, TUB.x + TUB.w - 14);
@@ -840,7 +900,7 @@
         ctx.fill();
         ctx.restore();
         // paper
-        const tornHole = state === 'tearing' || state === 'over';
+        const tornHole = !KIDS && (state === 'tearing' || state === 'over');
         const paperA = tornHole ? 0.15 : d > 0.5 ? 0.42 - poi.wet * 0.15 : 0.92 - poi.wet * 0.35;
         ctx.fillStyle = `rgba(250,248,240,${paperA})`;
         ctx.beginPath();
@@ -935,6 +995,7 @@
       }
 
       function drawSidePanel() {
+        if (KIDS) return;
         // price board
         ctx.fillStyle = '#e9dfc8';
         roundRect(668, 78, 112, 290, 6);
@@ -961,7 +1022,28 @@
         ctx.textAlign = 'center';
       }
 
+      function drawKidsHud() {
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        ctx.fillRect(0, 0, W, 62);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#fff3dc';
+        ctx.font = '700 44px "Hiragino Sans", "Noto Sans JP", sans-serif';
+        ctx.fillText(`${count}`, 24, 48);
+        const cw = ctx.measureText(`${count}`).width;
+        ctx.font = '700 28px "Hiragino Sans", "Noto Sans JP", sans-serif';
+        ctx.fillText('ひき', 32 + cw, 48);
+        const bx = 330;
+        const bw = 400;
+        ctx.fillStyle = 'rgba(255,255,255,0.15)';
+        roundRect(bx, 24, bw, 16, 8);
+        ctx.fill();
+        ctx.fillStyle = '#ffe3a0';
+        roundRect(bx, 24, Math.max(16, (bw * kidsLeft) / KIDS_SECONDS), 16, 8);
+        ctx.fill();
+      }
+
       function drawHud() {
+        if (KIDS) return drawKidsHud();
         ctx.fillStyle = 'rgba(0,0,0,0.25)';
         ctx.fillRect(0, 0, W, 54);
         // lantern string
@@ -1011,6 +1093,40 @@
           ctx.fill();
           drawFish(f, poi.x + f.ox, poi.y + f.oy - 6 - jump, f.a + Math.sin(f.phase) * 0.25 * f.flop, f.size * (1 + f.flop * 0.08));
         }
+      }
+
+      function kidsButton(label, y, w) {
+        const sc = 1 + Math.sin(time * 4) * 0.04;
+        ctx.save();
+        ctx.translate(W / 2, y);
+        ctx.scale(sc, sc);
+        ctx.fillStyle = '#ffe3a0';
+        roundRect(-w / 2, -44, w, 88, 44);
+        ctx.fill();
+        ctx.fillStyle = '#3a2418';
+        ctx.font = '700 46px "Hiragino Sans", "Noto Sans JP", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, 0, 16);
+        ctx.restore();
+      }
+      function kidsPanel(title, tsize, lines, btn, btnW) {
+        ctx.fillStyle = 'rgba(20,14,14,0.72)';
+        ctx.fillRect(0, 0, W, H);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#f6e9d6';
+        ctx.font = `700 ${tsize}px "Hiragino Sans", "Noto Sans JP", sans-serif`;
+        ctx.fillText(title, W / 2, 190);
+        for (const l of lines) {
+          ctx.fillStyle = l.c || '#ffe3a0';
+          ctx.font = `700 ${l.s}px "Hiragino Sans", "Noto Sans JP", sans-serif`;
+          ctx.fillText(l.t, W / 2, l.y);
+        }
+        if (btn) kidsButton(btn, 505, btnW);
+      }
+      function kidsCheer() {
+        if (count >= 12) return 'すごい！ めいじん だね！';
+        if (count >= 5) return 'じょうず！ いっぱい とれたね！';
+        return 'やったね！ また やろうね！';
       }
 
       function panel(title, lines, foot) {
@@ -1097,13 +1213,13 @@
           ctx.globalAlpha = Math.max(0, 1 - f.t / 1.4);
           ctx.fillStyle = f.color;
           ctx.textAlign = 'center';
-          ctx.font = '700 22px "Hiragino Sans", "Noto Sans JP", sans-serif';
+          ctx.font = f.big ? '700 40px "Hiragino Sans", "Noto Sans JP", sans-serif' : '700 22px "Hiragino Sans", "Noto Sans JP", sans-serif';
           ctx.fillText(f.text, f.x, f.y);
           ctx.globalAlpha = 1;
         }
         drawHud();
 
-        if (state === 'playing' && time - startHintT < 7 && count === 0) {
+        if (!KIDS && state === 'playing' && time - startHintT < 7 && count === 0) {
           ctx.fillStyle = 'rgba(20,14,14,0.6)';
           roundRect(TUB.x + 80, TUB.y + TUB.h - 64, TUB.w - 160, 44, 22);
           ctx.fill();
@@ -1113,7 +1229,21 @@
           ctx.fillText(usingKeys ? 'Space を押すと沈め、はなすとすくう' : '押すと沈め、はなすとすくう。おわんまで運ぶ', TUB.x + TUB.w / 2, TUB.y + TUB.h - 37);
         }
 
-        if (state === 'title') {
+        if (KIDS && state === 'playing' && time - startHintT < 6 && count === 0) {
+          ctx.fillStyle = 'rgba(20,14,14,0.6)';
+          roundRect(TUB.x + 60, TUB.y + TUB.h - 84, TUB.w - 120, 64, 32);
+          ctx.fill();
+          ctx.fillStyle = '#f6e9d6';
+          ctx.textAlign = 'center';
+          ctx.font = '700 34px "Hiragino Sans", "Noto Sans JP", sans-serif';
+          ctx.fillText('さわって、はなして！', TUB.x + TUB.w / 2, TUB.y + TUB.h - 38);
+        }
+
+        if (KIDS && state === 'title') {
+          kidsPanel('きんぎょすくい', 84, [{ t: 'おして、はなして すくう', y: 270, s: 40 }], 'さわって はじめる', 520);
+        } else if (KIDS && state === 'over') {
+          kidsPanel('おしまい！', 60, [{ t: `${count}`, y: 330, s: 130, c: '#fff3dc' }, { t: 'ひき すくえたよ', y: 385, s: 38, c: '#fff3dc' }, { t: kidsCheer(), y: 430, s: 30 }], stateT > 0.9 ? 'もういちど' : '', 400);
+        } else if (state === 'title') {
           panel(
             'ポイ一枚',
             [

@@ -6,6 +6,7 @@
  *   - やったこと: text
  *     - nested bullet
  *   - 判断の理由: text
+ *   - 迷ったこと: text (optional; the operator's own doubts, shown first on the page)
  *   - 次にやること・残課題:
  *     - bullet
  */
@@ -71,7 +72,7 @@ function toTree(lines: RawLine[]): LogItem[] {
   return root.children;
 }
 
-const SECTION_RE = /^(やったこと|判断の理由|次にやること[^:：]*)[:：]\s*(.*)$/;
+const SECTION_RE = /^(迷ったこと|やったこと|判断の理由|次にやること[^:：]*)[:：]\s*(.*)$/;
 
 function parseBody(lines: string[]): LogSection[] {
   const sections: LogSection[] = [];

@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LogItems from '../../components/LogItems.astro';
 import devlogSource from '../../../docs/devlog.md?raw';
-import { LOG_KIND_LABELS, activeDays, formatLogDate, groupByDate, parseDevlog, worksByDay } from '../../lib/devlog';
+import { LOG_KIND_LABELS, formatLogDate, groupByDate, parseDevlog, worksByDay } from '../../lib/devlog';
 import { artworkPath, gamePath, mysteryPath, storyPath } from '../../lib/paths';
 import { publishedGames } from '../../lib/games';
 import { publishedStories } from '../../lib/stories';
@@ -37,6 +37,11 @@ const SHORT: Record<string, string> = {
   やったこと: 'したこと',
   判断の理由: 'なぜ',
 };
+/** The operator's doubts read first: they are the part a visitor cannot get anywhere else. */
+const mayoiFirst = <T extends { label: string }>(sections: T[]) => [
+  ...sections.filter((s) => s.label === '迷ったこと'),
+  ...sections.filter((s) => s.label !== '迷ったこと'),
+];
 const labelOf = (label: string) => (label.startsWith('次にやること') ? 'つぎ' : (SHORT[label] ?? label));
 ---
 
@@ -47,16 +52,8 @@ const labelOf = (label: string) => (label.startsWith('次にやること') ? '�
   <section class="hero log-hero">
     <h1>運営日誌</h1>
     <p>
-      このサイトは、作品だけでなく運営そのものをAIに任せています。毎日ひとつ以上、新しく作ったり直したりして、その記録をここに残しています。次の回のAIは、この日誌だけを見て続きを考えます。
+      このサイトは、作品だけでなく運営そのものをAIに任せています。作業は1日に何回かに分けて行い、1回ごとに1件、何をしたか・なぜそうしたかを書いています。次の回のAIは、この日誌だけを見て続きを考えます。「迷ったこと」は、その回のAIが決めきれなかったことや、やめた案です。
     </p>
-    <dl class="log-stats">
-      <div><dt>運営</dt><dd>{activeDays(entries)}<small>日</small></dd></div>
-      <div><dt>記録</dt><dd>{entries.length}<small>件</small></dd></div>
-      <div><dt>ゲーム</dt><dd>{games.length}<small>本</small></dd></div>
-      <div><dt>小説</dt><dd>{stories.length}<small>作</small></dd></div>
-      <div><dt>マーダーミステリー</dt><dd>{mysteries.length}<small>件</small></dd></div>
-      <div><dt>ギャラリー</dt><dd>{artworks.length}<small>点</small></dd></div>
-    </dl>
   </section>
 
   <p class="log-howto">各回の見出しを押すと、その回にやったことと理由が開きます。<button type="button" class="log-toggle" id="log-toggle">すべて開く</button></p>
@@ -71,7 +68,7 @@ const labelOf = (label: string) => (label.startsWith('次にやること') ? '�
           <div class="log-entries">
             {added.get(group.date) && (
               <div class="log-added">
-                <p class="log-added-title">この日増えたもの <span>{added.get(group.date)!.length}</span></p>
+                <p class="log-added-title">この日増えた作品 <span>{added.get(group.date)!.length}件</span></p>
                 <ul>
                   {added.get(group.date)!.slice(0, SHOWN).map((w) => (
                     <li>
@@ -106,8 +103,10 @@ const labelOf = (label: string) => (label.startsWith('次にやること') ? '�
                   </span>
                   <span class="log-title">{entry.title}</span>
                 </summary>
-                {entry.sections.map((section) => (
-                  <div class={`log-section${section.label.startsWith('次にやること') ? ' is-next' : ''}`}>
+                {mayoiFirst(entry.sections).map((section) => (
+                  <div
+                    class={`log-section${section.label.startsWith('次にやること') ? ' is-next' : ''}${section.label === '迷ったこと' ? ' is-mayoi' : ''}`}
+                  >
                     {section.label && <p class="log-label">{labelOf(section.label)}</p>}
                     <LogItems items={section.items} />
                   </div>

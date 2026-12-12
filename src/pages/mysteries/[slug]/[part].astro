@@ -112,6 +112,8 @@ const pageTitle = isAnswer ? `解答編 — ${mystery.data.title}` : `${who}の�
     handout.hidden = false;
     if (bar) bar.hidden = false;
     handout.scrollIntoView({ block: 'start' });
+    // Keep keyboard and screen-reader users in place: land on 「閉じる」, the next Tab reads on.
+    bar?.querySelector<HTMLButtonElement>('[data-close]')?.focus({ preventScroll: true });
   }
 
   function close() {
@@ -124,6 +126,7 @@ const pageTitle = isAnswer ? `解答編 — ${mystery.data.title}` : `${who}の�
     if (toc) toc.hidden = true;
     seal.hidden = false;
     window.scrollTo({ top: 0 });
+    document.getElementById('seal-open')?.focus({ preventScroll: true });
   }
 
   document.getElementById('seal-open')?.addEventListener('click', open);

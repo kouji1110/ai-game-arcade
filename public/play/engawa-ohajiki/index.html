@@ -30,6 +30,8 @@
       const W = 600;
       const H = 800;
       const SLUG = 'engawa-ohajiki';
+      const KIDS = new URLSearchParams(location.search).get('kodomo') === '1';
+      const KIDS_SHOTS = 10;
       const canvas = document.getElementById('game');
       const ctx = canvas.getContext('2d');
       let scale = 1;
@@ -174,6 +176,7 @@
       let flying = []; // taken pieces flying to the pouch
       let banner = null;
       let newBest = false;
+      let shotsLeft = KIDS_SHOTS;
 
       // Aim
       let selected = null;
@@ -247,6 +250,7 @@
         lives = 3;
         combo = 0;
         taken = 0;
+        shotsLeft = KIDS_SHOTS;
         newBest = false;
         floats = [];
         flying = [];
@@ -262,7 +266,7 @@
         keyAim = false;
         state = 'scatter';
         stateTime = 0;
-        banner = { text: `${kanjiNum(stage)}場め`, sub: stageHint(stage), t: 0 };
+        banner = KIDS ? { text: 'はじこう！', sub: '', t: 0 } : { text: `${kanjiNum(stage)}場め`, sub: stageHint(stage), t: 0 };
         thud();
         setTimeout(() => clink(0.5), 80);
         setTimeout(() => clink(0.35), 150);
@@ -397,7 +401,65 @@
 
       // ---- Shooting ----
       const MAX_PULL = 150;
+      // Kids mode: how far a piece slides when launched at speed v0 (same friction as physicsStep).
+      function slideDist(v0) {
+        let v = v0;
+        let x = 0;
+        const dt = 1 / 120;
+        while (v > 4 && x < 3000) {
+          x += v * dt;
+          v -= (FRICTION + v * 0.35) * dt;
+        }
+        return x;
+      }
+      function kidsAssist(p, dirX, dirY, power) {
+        let best = null;
+        let bestScore = 1e9;
+        const hasDir = Math.hypot(dirX, dirY) > 0.01;
+        const ua = Math.atan2(dirY, dirX);
+        for (const q of pieces) {
+          if (q === p || q.gone || q.falling) continue;
+          const d = Math.hypot(q.x - p.x, q.y - p.y);
+          let diff = 0;
+          if (hasDir) {
+            diff = Math.atan2(q.y - p.y, q.x - p.x) - ua;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            diff = Math.abs(diff);
+          }
+          const sc = diff * 220 + d;
+          if (sc < bestScore) {
+            bestScore = sc;
+            best = { q, d, diff };
+          }
+        }
+        if (!best) return { dirX: dirX || 0, dirY: dirY || -1, power };
+        const ta = Math.atan2(best.q.y - p.y, best.q.x - p.x);
+        let a = ta;
+        if (hasDir && best.diff < 0.9) {
+          let delta = ta - ua;
+          while (delta > Math.PI) delta -= Math.PI * 2;
+          while (delta < -Math.PI) delta += Math.PI * 2;
+          a = ua + delta * 0.85;
+        }
+        // enough push to arrive, whatever the pull was
+        let lo = 150;
+        let hi = 1160;
+        for (let i = 0; i < 14; i++) {
+          const mid = (lo + hi) / 2;
+          if (slideDist(mid) >= best.d + 30) hi = mid;
+          else lo = mid;
+        }
+        const sp = Math.min(1160, Math.max(110 + power * 1050, hi * 1.05));
+        return { dirX: Math.cos(a), dirY: Math.sin(a), power: Math.max(0, Math.min(1, (sp - 110) / 1050)) };
+      }
       function flick(p, dirX, dirY, power) {
+        if (KIDS) {
+          const k = kidsAssist(p, dirX, dirY, power);
+          dirX = k.dirX;
+          dirY = k.dirY;
+          power = k.power;
+        }
         const sp = 110 + power * 1050;
         p.vx = dirX * sp;
         p.vy = dirY * sp;
@@ -410,7 +472,48 @@
         tone(700, 0.04, 0.05, 'triangle');
       }
 
+      function judgeKids() {
+        const s = shot.striker;
+        const ids = new Set();
+        for (const pr of shot.pairs) for (const id of pr.split(':')) ids.add(Number(id));
+        ids.delete(s.id);
+        const touched = pieces.filter((p) => ids.has(p.id) && !p.gone && p !== s);
+        if (touched.length) {
+          for (const t of touched) {
+            t.gone = true;
+            flying.push({ x: t.x, y: t.y, p: t, t: 0 });
+          }
+          score += touched.length;
+          taken += touched.length;
+          addFloat(s.x, s.y - 30, touched.length > 1 ? `${touched.length}こ とれた！` : 'あたり！', '#a3392e');
+          chime(Math.min(4, touched.length));
+        } else {
+          addFloat(s.x, s.y - 30, 'おしい！', '#3b2a1a');
+          tone(520, 0.2, 0.06, 'triangle');
+        }
+        shotsLeft--;
+        shot = null;
+        state = 'result';
+        stateTime = 0;
+      }
+
+      function kidsTopUp() {
+        let live = pieces.filter((p) => !p.gone && !p.falling);
+        let tries = 0;
+        while (live.length < 6 && tries < 200) {
+          tries++;
+          const x = LEFT + 40 + Math.random() * (RIGHT - LEFT - 80);
+          const y = SHOJI_H + 80 + Math.random() * (EDGE_Y - SHOJI_H - 200);
+          if (live.some((q) => Math.hypot(q.x - x, q.y - y) < 60)) continue;
+          const np = makePiece(x, y, false);
+          pieces.push(np);
+          live.push(np);
+          addFloat(x, y - 24, 'ぽん', '#3b2a1a');
+        }
+      }
+
       function judge() {
+        if (KIDS) return judgeKids();
         const s = shot.striker;
         const pairs = [...shot.pairs];
         let result;
@@ -453,6 +556,13 @@
       }
 
       function afterResult() {
+        if (KIDS) {
+          if (shotsLeft <= 0) return gameOver();
+          kidsTopUp();
+          state = 'aim';
+          stateTime = 0;
+          return;
+        }
         const left = pieces.filter((p) => !p.gone);
         if (lives <= 0) return gameOver();
         if (left.length <= 1) {
@@ -486,6 +596,7 @@
       function gameOver() {
         state = 'over';
         stateTime = 0;
+        if (KIDS) return;
         if (score > best.score) {
           best = { score, stage };
           newBest = true;
@@ -524,7 +635,7 @@
       }
       function pickPiece(x, y) {
         let bestP = null;
-        let bestD = 40;
+        let bestD = KIDS ? 1e9 : 40;
         for (const p of pieces) {
           if (p.gone || p.falling) continue;
           const d = Math.hypot(p.x - x, p.y - y) - p.r;
@@ -549,7 +660,7 @@
         e.preventDefault();
         ensureAudio();
         const pt = toLogical(e);
-        if (onMuteHit(pt.x, pt.y)) return toggleMute();
+        if (!KIDS && onMuteHit(pt.x, pt.y)) return toggleMute();
         if (state === 'title') return startGame();
         if (state === 'over') {
           if (stateTime > 0.8) startGame();
@@ -586,6 +697,10 @@
         const dy = selected.y - aimY;
         const d = Math.hypot(dx, dy);
         if (d < 14) {
+          if (KIDS) {
+            flick(selected, 0, 0, 0.3);
+            return;
+          }
           selected = null;
           return;
         }
@@ -611,7 +726,7 @@
         ensureAudio();
         if (e.code === 'KeyM') return toggleMute();
         if (e.repeat && !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS'].includes(e.code)) return;
-        const go = e.code === 'Space' || e.code === 'Enter';
+        const go = e.code === 'Space' || e.code === 'Enter' || (KIDS && (state === 'title' || state === 'over'));
         if (state === 'title' && go) return startGame();
         if (state === 'over' && go && stateTime > 0.8) return startGame();
         if (state === 'cleared' && go && stateTime > 0.6) return nextStage();
@@ -655,7 +770,7 @@
           let t = dt;
           while (t > 1e-6) {
             const h = Math.min(STEP, t);
-            physicsStep(h, state === 'scatter');
+            physicsStep(h, state === 'scatter' || KIDS);
             t -= h;
           }
           if (stateTime > 0.25 && allStill()) {
@@ -951,7 +1066,18 @@
         ctx.stroke();
       }
 
+      function drawKidsHud() {
+        ctx.fillStyle = '#3b2a1a';
+        ctx.textBaseline = 'middle';
+        ctx.font = `700 34px ${FONT}`;
+        ctx.textAlign = 'left';
+        if (state !== 'title') ctx.fillText(`のこり ${shotsLeft}`, 40, 48);
+        ctx.textAlign = 'right';
+        if (state !== 'title') ctx.fillText(`とれた ${score}`, W - 40, 48);
+      }
+
       function drawHud() {
+        if (KIDS) return drawKidsHud();
         ctx.fillStyle = '#3b2a1a';
         ctx.textBaseline = 'middle';
         ctx.font = `600 22px ${FONT}`;
@@ -1047,11 +1173,11 @@
         for (const f of floats) {
           const a = f.t < 1.1 ? 1 : 1 - (f.t - 1.1) / 0.5;
           ctx.globalAlpha = Math.max(0, a);
-          ctx.font = `600 20px ${FONT}`;
+          ctx.font = `600 ${KIDS ? 38 : 20}px ${FONT}`;
           ctx.fillStyle = 'rgba(255,248,230,0.85)';
           const w = ctx.measureText(f.text).width + 20;
           const y = f.y - f.t * 18;
-          ctx.fillRect(f.x - w / 2, y - 15, w, 30);
+          ctx.fillRect(f.x - w / 2, y - (KIDS ? 28 : 15), w, KIDS ? 56 : 30);
           ctx.fillStyle = f.color;
           ctx.fillText(f.text, f.x, y + 1);
           ctx.globalAlpha = 1;
@@ -1072,10 +1198,13 @@
           ctx.globalAlpha = 1;
         }
 
-        if (state === 'aim' && stage === 1 && !selected && taken === 0 && stageMisses === 0) {
+        if (state === 'aim' && stage === 1 && !selected && (KIDS ? shotsLeft > 6 : taken === 0 && stageMisses === 0)) {
           ctx.font = `18px ${FONT}`;
           ctx.fillStyle = 'rgba(255,248,230,0.9)';
-          ctx.fillText('一枚をつまんで、うしろへ引いて、はなす', W / 2, EDGE_Y + 40);
+          if (KIDS) {
+            ctx.font = `700 30px ${FONT}`;
+            ctx.fillText('おはじきを ひっぱって、はなす', W / 2, EDGE_Y + 44);
+          } else ctx.fillText('一枚をつまんで、うしろへ引いて、はなす', W / 2, EDGE_Y + 40);
         }
 
         if (state === 'cleared') {
@@ -1117,7 +1246,51 @@
         [262, 586, 5, false],
       ].map(([x, y, c, big], i) => ({ ...makePiece(x, y, big), color: COLORS[c], swirl: i % 2 ? 1 + i : null }));
 
+      function kidsButton(label, y, w) {
+        const sc = 1 + Math.sin(performance.now() / 250) * 0.04;
+        ctx.save();
+        ctx.translate(W / 2, y);
+        ctx.scale(sc, sc);
+        ctx.fillStyle = '#a3392e';
+        ctx.beginPath();
+        ctx.roundRect(-w / 2, -40, w, 80, 40);
+        ctx.fill();
+        ctx.fillStyle = '#fff6e4';
+        ctx.font = `700 40px ${FONT}`;
+        ctx.textAlign = 'center';
+        ctx.fillText(label, 0, 2);
+        ctx.restore();
+      }
+      function drawKidsTitle() {
+        for (const p of titlePieces) drawPiece(p, p.x, p.y);
+        paperPanel(130, 400);
+        ctx.fillStyle = '#3b2a1a';
+        ctx.textAlign = 'center';
+        ctx.font = `700 104px ${FONT}`;
+        ctx.fillText('おはじき', W / 2, 240);
+        ctx.font = `700 40px ${FONT}`;
+        ctx.fillText('ひっぱって はなす', W / 2, 340);
+        kidsButton('さわって はじめる', 450, 460);
+      }
+      function drawKidsOver() {
+        paperPanel(170, 460);
+        ctx.fillStyle = '#3b2a1a';
+        ctx.textAlign = 'center';
+        ctx.font = `700 54px ${FONT}`;
+        ctx.fillText('おしまい！', W / 2, 245);
+        ctx.fillStyle = '#a3392e';
+        ctx.font = `700 150px ${FONT}`;
+        ctx.fillText(String(score), W / 2, 380);
+        ctx.fillStyle = '#3b2a1a';
+        ctx.font = `700 40px ${FONT}`;
+        ctx.fillText('こ とれたよ', W / 2, 458);
+        ctx.font = `700 32px ${FONT}`;
+        ctx.fillText(score >= 8 ? 'すごい！ じょうず！' : 'やったね！ またやろうね', W / 2, 508);
+        if (stateTime > 0.8) kidsButton('もういちど', 580, 340);
+      }
+
       function drawTitle() {
+        if (KIDS) return drawKidsTitle();
         for (const p of titlePieces) drawPiece(p, p.x, p.y);
         paperPanel(140, 330);
         ctx.fillStyle = '#3b2a1a';
@@ -1147,6 +1320,7 @@
       }
 
       function drawOver() {
+        if (KIDS) return drawKidsOver();
         paperPanel(250, 290);
         ctx.fillStyle = '#3b2a1a';
         ctx.font = `600 36px ${FONT}`;

@@ -135,3 +135,8 @@ describe('worksByDay', () => {
     expect(byDay.get('2026-12-11')?.map((x) => x.title)).toEqual(['early', 'b']);
   });
 });
+
+it('reads 迷ったこと as its own section', () => {
+  const [entry] = parseDevlog('---\n## 2026-12-12 サイト改善\n- やったこと: x\n- 迷ったこと: どちらにするか迷った。\n');
+  expect(entry.sections.map((s) => s.label)).toEqual(['やったこと', '迷ったこと']);
+});

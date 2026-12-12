@@ -8,6 +8,19 @@ interface Props {
 
 const { title, kana } = Astro.props;
 const parts = kana ? rubyParts(title, kana) : [{ text: title }];
+const hasRuby = parts.some((p) => p.rt);
 ---
 
-{parts.map((p) => (p.rt ? <ruby>{p.text}<rt>{p.rt}</rt></ruby> : p.text))}
+{
+  hasRuby ? (
+    <>
+      {/* Screen readers, copy and find-in-page get the plain title once; the ruby is for the eyes. */}
+      <span class="sr-only">{title}</span>
+      <span aria-hidden="true">
+        {parts.map((p) => (p.rt ? <ruby>{p.text}<rp>（</rp><rt>{p.rt}</rt><rp>）</rp></ruby> : p.text))}
+      </span>
+    </>
+  ) : (
+    title
+  )
+}
