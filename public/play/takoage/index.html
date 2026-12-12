@@ -1,0 +1,1306 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <title>凧あげ</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #1f2433;
+        overflow: hidden;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <script>
+      'use strict';
+
+      // ================= CORE (pure game rules; also loaded by the headless tuning sim) =================
+      const DAYS = [
+        { name: '元日', base: 0.95, noise: 0.07, first: 8, pGust: 0.65, gap: [5, 8], gust: { amp: [0.3, 0.45], dur: [2, 3] }, lull: { amp: [0.35, 0.5], dur: [2.5, 3.5] } },
+        { name: '二日', base: 0.95, noise: 0.07, first: 6, pGust: 0.7, gap: [2.5, 4.5], gust: { amp: [0.45, 0.7], dur: [1.8, 2.6] }, lull: { amp: [0.4, 0.55], dur: [2, 3] } },
+        { name: '三日', base: 1.1, noise: 0.04, first: 7, pGust: 0.35, gap: [3, 5], gust: { amp: [0.25, 0.4], dur: [2, 3] }, lull: { amp: [0.85, 1.0], dur: [1.8, 2.6] } },
+      ];
+      const DAY_LEN = 60;
+      const MAX_ALT = 100;
+      const TENSION_LIMIT = 1;
+
+      function mulberry32(a) {
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function smooth(u) {
+        u = Math.max(0, Math.min(1, u));
+        return u * u * (3 - 2 * u);
+      }
+      function makeWind(dayIndex, seed) {
+        const cfg = DAYS[dayIndex];
+        const rnd = mulberry32(seed);
+        const r = (a) => a[0] + rnd() * (a[1] - a[0]);
+        const events = [];
+        let t = cfg.first + rnd() * 2;
+        while (t < DAY_LEN + 4) {
+          const gust = rnd() < cfg.pGust;
+          const c = gust ? cfg.gust : cfg.lull;
+          const ev = { t0: t, dur: r(c.dur), amp: (gust ? 1 : -1) * r(c.amp), gust };
+          events.push(ev);
+          t += ev.dur + r(cfg.gap);
+        }
+        return { cfg, events, p1: rnd() * 6.28, p2: rnd() * 6.28 };
+      }
+      // Wind strength felt by the kite at time t (1 = ordinary breeze).
+      function windAt(w, t) {
+        if (t < 0) t = 0;
+        const c = w.cfg;
+        let s = c.base + c.noise * (Math.sin(t * 0.9 + w.p1) * 0.6 + Math.sin(t * 2.3 + w.p2) * 0.4);
+        for (const e of w.events) {
+          const u = (t - e.t0) / e.dur;
+          if (u <= 0 || u >= 1) continue;
+          s += e.amp * (u < 0.3 ? smooth(u / 0.3) : smooth((1 - u) / 0.7));
+        }
+        return Math.max(0.05, s);
+      }
+      function newKite() {
+        return { alt: 14, v: 0, T: 0.1, overT: 0, score: 0, t: 0, over: null };
+      }
+      // Advance one kite by dt seconds. S is the wind now, hold = pulling the string.
+      function stepKite(g, S, hold, dt) {
+        if (g.over) return;
+        const vt = hold ? 9 * S - 2 : S < 1 ? -(1 + 12 * Math.pow(1 - S, 1.3)) : 1.5 * (S - 1) - 1;
+        g.v += (vt - g.v) * Math.min(1, dt * 2.5);
+        g.alt += g.v * dt;
+        if (g.alt > MAX_ALT) {
+          g.alt = MAX_ALT;
+          if (g.v > 0) g.v = 0;
+        }
+        const Tw = 0.35 * S * S * (0.6 + (0.8 * g.alt) / MAX_ALT);
+        const Tt = hold ? Tw + 0.3 : Tw * 0.45;
+        g.T += (Tt - g.T) * Math.min(1, dt * (Tt > g.T ? 7 : 3));
+        if (g.T > TENSION_LIMIT) g.overT += dt;
+        else g.overT = Math.max(0, g.overT - dt * 2);
+        g.t += dt;
+        g.score += g.alt * 0.5 * dt;
+        if (g.overT > 0.12) g.over = 'snap';
+        else if (g.alt <= 2.5) g.over = 'fall';
+      }
+      const TITLES = [
+        [0, '見習い'],
+        [2500, '凧あげ上手'],
+        [4500, '風よみ'],
+        [6500, '空の主'],
+      ];
+      function titleFor(total) {
+        let name = TITLES[0][1];
+        for (const [min, n] of TITLES) if (total >= min) name = n;
+        return name;
+      }
+      // ================= END CORE =================
+
+      const W = 800;
+      const H = 600;
+      const SERIF = '"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP","Source Han Serif",serif';
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+      let scale = 1;
+      let offsetX = 0;
+      let offsetY = 0;
+      function resize() {
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(1, Math.round(window.innerWidth * dpr));
+        canvas.height = Math.max(1, Math.round(window.innerHeight * dpr));
+        scale = Math.min(canvas.width / W, canvas.height / H);
+        offsetX = (canvas.width - W * scale) / 2;
+        offsetY = (canvas.height - H * scale) / 2;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      // ---------- storage ----------
+      let best = 0;
+      let muted = false;
+      try {
+        best = parseInt(localStorage.getItem('takoage:best') || '0', 10) || 0;
+        muted = localStorage.getItem('takoage:muted') === '1';
+      } catch (e) {}
+      function saveBest() {
+        try {
+          localStorage.setItem('takoage:best', String(best));
+          localStorage.setItem('arcade:record:takoage', JSON.stringify({ label: 'さいこう ' + best + '点', updatedAt: Date.now() }));
+        } catch (e) {}
+      }
+
+      // ---------- audio ----------
+      let ac = null;
+      let master = null;
+      let windFilter = null;
+      let windGain = null;
+      let humOsc = null;
+      let humGain = null;
+      function initAudio() {
+        try {
+          if (!ac) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            ac = new AC();
+            master = ac.createGain();
+            master.gain.value = muted ? 0 : 0.8;
+            master.connect(ac.destination);
+            const len = ac.sampleRate * 2;
+            const buf = ac.createBuffer(1, len, ac.sampleRate);
+            const d = buf.getChannelData(0);
+            let prev = 0;
+            for (let i = 0; i < len; i++) {
+              prev = prev * 0.9 + (Math.random() * 2 - 1) * 0.1;
+              d[i] = prev * 3;
+            }
+            const src = ac.createBufferSource();
+            src.buffer = buf;
+            src.loop = true;
+            windFilter = ac.createBiquadFilter();
+            windFilter.type = 'bandpass';
+            windFilter.Q.value = 0.7;
+            windFilter.frequency.value = 400;
+            windGain = ac.createGain();
+            windGain.gain.value = 0;
+            src.connect(windFilter);
+            windFilter.connect(windGain);
+            windGain.connect(master);
+            src.start();
+            humOsc = ac.createOscillator();
+            humOsc.type = 'triangle';
+            humOsc.frequency.value = 220;
+            humGain = ac.createGain();
+            humGain.gain.value = 0;
+            humOsc.connect(humGain);
+            humGain.connect(master);
+            humOsc.start();
+          }
+          if (ac.state === 'suspended') ac.resume();
+        } catch (e) {
+          ac = null;
+        }
+      }
+      function updateAudio(S, T, quiet) {
+        if (!ac) return;
+        const now = ac.currentTime;
+        windFilter.frequency.setTargetAtTime(250 + S * 450, now, 0.1);
+        windGain.gain.setTargetAtTime((0.015 + Math.min(S, 1.8) * 0.05) * (quiet ? 0.5 : 1), now, 0.15);
+        humOsc.frequency.setTargetAtTime(170 + T * 220, now, 0.05);
+        humGain.gain.setTargetAtTime(quiet ? 0 : Math.pow(Math.max(0, T - 0.45) / 0.55, 2) * 0.05, now, 0.05);
+      }
+      function toneBlip(f0, f1, dur, vol, type) {
+        if (!ac) return;
+        try {
+          const now = ac.currentTime;
+          const o = ac.createOscillator();
+          const g = ac.createGain();
+          o.type = type || 'sine';
+          o.frequency.setValueAtTime(f0, now);
+          o.frequency.exponentialRampToValueAtTime(f1, now + dur);
+          g.gain.setValueAtTime(vol, now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          o.connect(g);
+          g.connect(master);
+          o.start(now);
+          o.stop(now + dur + 0.05);
+        } catch (e) {}
+      }
+      function sndSnap() {
+        toneBlip(2300, 1500, 0.6, 0.22);
+        toneBlip(3450, 2200, 0.35, 0.08);
+      }
+      function sndFall() {
+        toneBlip(140, 50, 0.18, 0.25);
+      }
+      function sndNew() {
+        toneBlip(660, 660, 0.25, 0.06, 'triangle');
+      }
+      function setMuted(m) {
+        muted = m;
+        try {
+          localStorage.setItem('takoage:muted', m ? '1' : '0');
+        } catch (e) {}
+        if (master) master.gain.setTargetAtTime(m ? 0 : 0.8, ac.currentTime, 0.03);
+      }
+
+      // ---------- input ----------
+      const pointers = new Set();
+      const keysHold = new Set();
+      let blockHold = false; // ignore the press that started the run until released
+      function muteHit(e) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = canvas.width / rect.width;
+        const x = ((e.clientX - rect.left) * dpr - offsetX) / scale;
+        const y = ((e.clientY - rect.top) * dpr - offsetY) / scale;
+        return x > W - 52 && y < 52;
+      }
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        initAudio();
+        if (muteHit(e)) {
+          setMuted(!muted);
+          return;
+        }
+        try {
+          canvas.setPointerCapture(e.pointerId);
+        } catch (err) {}
+        pointers.add(e.pointerId);
+        press();
+      });
+      function releasePointer(e) {
+        pointers.delete(e.pointerId);
+      }
+      window.addEventListener('pointerup', releasePointer);
+      window.addEventListener('pointercancel', releasePointer);
+      canvas.addEventListener('lostpointercapture', releasePointer);
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+      function releaseAll() {
+        pointers.clear();
+        keysHold.clear();
+      }
+      window.addEventListener('blur', releaseAll);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) releaseAll();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+        if (e.code === 'KeyM') {
+          if (!e.repeat) {
+            initAudio();
+            setMuted(!muted);
+          }
+          return;
+        }
+        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+          keysHold.add(e.code);
+          initAudio();
+          if (!e.repeat) press();
+        } else if (e.code === 'Enter' && !e.repeat) {
+          initAudio();
+          press();
+        }
+      });
+      window.addEventListener('keyup', (e) => keysHold.delete(e.code));
+
+      // ---------- game state ----------
+      let state = 'title'; // title | playing | ending | result
+      let dayIndex = 0;
+      let wind = null;
+      let g = null;
+      let dayScores = [];
+      let dayOutcome = [];
+      let total = 0;
+      let isNewBest = false;
+      let stateT = 0;
+      let clock = 0; // free-running seconds for animation
+      let lostLast = false;
+      let toast = null;
+      let titleBob = 0;
+      let flyaway = null;
+      let sSmooth = 0.9;
+
+      function press() {
+        if (state === 'title') startRun();
+        else if (state === 'result' && stateT > 0.9) startRun();
+      }
+      function startRun() {
+        dayIndex = 0;
+        dayScores = [];
+        dayOutcome = [];
+        total = 0;
+        lostLast = false;
+        blockHold = true;
+        startDay();
+      }
+      function startDay() {
+        state = 'playing';
+        stateT = 0;
+        wind = makeWind(dayIndex, (Math.random() * 1e9) | 0);
+        g = newKite();
+        flyaway = null;
+        crow = { x: 70, y: 391, gone: false, vx: 0, vy: 0, t: 0 };
+        tailInit();
+        if (lostLast) sndNew();
+      }
+      function endDay(outcome) {
+        dayScores[dayIndex] = Math.floor(g.score);
+        dayOutcome[dayIndex] = outcome;
+        total += dayScores[dayIndex];
+        lostLast = outcome !== 'dusk';
+        state = 'ending';
+        stateT = 0;
+        if (outcome === 'snap') {
+          sndSnap();
+          const k = kitePos();
+          flyaway = { x: k.x, y: k.y, vx: 150, vy: -90, rot: k.rot, vr: 1.6, s: 1 };
+        } else if (outcome === 'fall') {
+          sndFall();
+        }
+      }
+      function nextAfterEnding() {
+        if (dayIndex < 2) {
+          dayIndex++;
+          startDay();
+        } else {
+          state = 'result';
+          stateT = 0;
+          isNewBest = total > best;
+          if (isNewBest) {
+            best = total;
+            saveBest();
+          }
+        }
+      }
+
+      // ---------- scene model ----------
+      const HAND = { x: 301, y: 487 };
+      const X0 = 480; // x where the wind "arrives" at the kite
+      const GUST_SPEED = 180;
+      function localWind(x) {
+        const tt = state === 'title' ? clock : g ? g.t : 0;
+        if (state === 'title') return titleWind(tt + (X0 - x) / GUST_SPEED);
+        return windAt(wind, tt + (X0 - x) / GUST_SPEED);
+      }
+      function titleWind(t) {
+        return 0.85 + 0.25 * Math.sin(t * 0.7) + 0.1 * Math.sin(t * 1.9);
+      }
+      function currentS() {
+        if (state === 'title') return titleWind(clock);
+        if (!g) return 0.9;
+        return state === 'playing' ? windAt(wind, g.t) : Math.max(0.3, localWind(X0));
+      }
+
+      function kitePos() {
+        const alt = state === 'title' ? 52 + Math.sin(clock * 0.6) * 6 : g.alt;
+        const S = sSmooth;
+        const x = 335 + alt * 2.3 + Math.sin(clock * 1.7) * 5 * S + Math.sin(clock * 3.1) * 2;
+        const y = 500 - alt * 4.4 + Math.sin(clock * 2.3) * 2.5;
+        const v = state === 'title' ? 0 : g.v;
+        const rot = 0.22 + Math.sin(clock * 2.6) * 0.07 * S - Math.max(-8, Math.min(12, v)) * 0.012;
+        return { x, y, rot };
+      }
+      function toWorld(k, lx, ly) {
+        const c = Math.cos(k.rot);
+        const s = Math.sin(k.rot);
+        return { x: k.x + lx * c - ly * s, y: k.y + lx * s + ly * c };
+      }
+
+      // tail
+      const TAIL_N = 9;
+      let tail = [];
+      function tailInit() {
+        tail = [];
+        const k = state === 'title' ? kitePos() : { x: 335 + 14 * 2.3, y: 500 - 14 * 4.4, rot: 0.2 };
+        for (let i = 0; i < TAIL_N; i++) tail.push({ x: k.x - i * 2, y: k.y + 30 + i * 10 });
+      }
+      tailInit();
+      function tailStep(dt, S, anchor) {
+        let prev = anchor;
+        for (let i = 0; i < TAIL_N; i++) {
+          const p = tail[i];
+          p.x += (S * 70 + Math.sin(clock * 5 + i * 0.9) * 14 * S) * dt;
+          p.y += (70 - S * 28 + Math.cos(clock * 4 + i) * 10 * S) * dt;
+          const dx = p.x - prev.x;
+          const dy = p.y - prev.y;
+          const d = Math.hypot(dx, dy) || 1;
+          const L = 11;
+          p.x = prev.x + (dx / d) * L;
+          p.y = prev.y + (dy / d) * L;
+          prev = p;
+        }
+      }
+
+      // stubble, particles, crow
+      const rng = mulberry32(20240101);
+      const stubble = [];
+      for (let i = 0; i < 520; i++) {
+        const y = 442 + Math.pow(rng(), 1.3) * 158;
+        stubble.push({ x: rng() * W, y, h: 4 + ((y - 440) / 160) * 14 * (0.6 + rng() * 0.6), ph: rng() * 6.28 });
+      }
+      const puffs = [];
+      const smoke = [];
+      let puffAcc = 0;
+      let smokeAcc = 0;
+      let crow = { x: 70, y: 391, gone: false, vx: 0, vy: 0, t: 0 };
+      const clouds = [
+        { x: 120, y: 120, s: 1 },
+        { x: 480, y: 80, s: 1.3 },
+        { x: 700, y: 170, s: 0.8 },
+        { x: 300, y: 210, s: 0.6 },
+      ];
+
+      function updateScene(dt) {
+        clock += dt;
+        const S = state === 'title' ? titleWind(clock) : currentS();
+        sSmooth += (S - sSmooth) * Math.min(1, dt * 4);
+        // clouds drift
+        for (const c of clouds) {
+          c.x += (6 + S * 6) * c.s * dt;
+          if (c.x > W + 120) c.x = -140;
+        }
+        // dust puffs
+        puffAcc += dt * (1.2 + S * 2);
+        while (puffAcc > 1) {
+          puffAcc -= 1;
+          puffs.push({ x: -10, y: 455 + Math.random() * 130, life: 0, max: 4 + Math.random() * 2, r: 2 + Math.random() * 3 });
+        }
+        for (let i = puffs.length - 1; i >= 0; i--) {
+          const p = puffs[i];
+          p.life += dt;
+          const ls = localWind(p.x);
+          p.x += Math.max(0, ls - 0.1) * 150 * dt;
+          p.y -= 6 * dt;
+          if (p.life > p.max || p.x > W + 20) puffs.splice(i, 1);
+        }
+        // chimney smoke
+        smokeAcc += dt * 9;
+        while (smokeAcc > 1) {
+          smokeAcc -= 1;
+          smoke.push({ x: 163 + Math.random() * 2, y: 386, life: 0, vx: 0 });
+        }
+        for (let i = smoke.length - 1; i >= 0; i--) {
+          const p = smoke[i];
+          p.life += dt;
+          const ls = localWind(p.x);
+          const targetVx = Math.max(0, ls - 0.3) * 80;
+          p.vx += (targetVx - p.vx) * Math.min(1, dt * 3);
+          p.x += p.vx * dt;
+          p.y -= 26 * dt;
+          if (p.life > 4.2) smoke.splice(i, 1);
+        }
+        // crow takes off when a gust reaches it
+        if (!crow.gone && !crow.vx && state !== 'title') {
+          if (localWind(crow.x) > 1.18) {
+            crow.vx = 110;
+            crow.vy = -60;
+          }
+        } else if (crow.vx) {
+          crow.t += dt;
+          crow.x += crow.vx * dt;
+          crow.y += (crow.vy + Math.sin(crow.t * 4) * 10) * dt;
+          crow.vy -= 8 * dt;
+          if (crow.x > W + 40 || crow.y < -40) {
+            crow.gone = true;
+            crow.vx = 0;
+          }
+        }
+      }
+
+      function update(dt) {
+        stateT += dt;
+        updateScene(dt);
+        const anyDown = pointers.size > 0 || keysHold.size > 0;
+        if (blockHold && !anyDown) blockHold = false;
+        const hold = anyDown && !blockHold;
+        if (state === 'playing') {
+          const S = windAt(wind, g.t);
+          stepKite(g, S, hold, dt);
+          const k = kitePos();
+          tailStep(dt, sSmooth, toWorld(k, 0, 28));
+          updateAudio(S, g.T, false);
+          if (g.over) endDay(g.over);
+          else if (g.t >= DAY_LEN) endDay('dusk');
+        } else if (state === 'ending') {
+          if (flyaway) {
+            flyaway.x += flyaway.vx * dt;
+            flyaway.y += flyaway.vy * dt;
+            flyaway.vy -= 10 * dt;
+            flyaway.rot += flyaway.vr * dt;
+            flyaway.s = Math.max(0.2, flyaway.s - dt * 0.25);
+          } else if (g.over === 'fall') {
+            g.alt = Math.max(0, g.alt - 12 * dt);
+          }
+          g.T = Math.max(0, g.T - dt * 2);
+          updateAudio(currentS(), 0, true);
+          if (stateT > (g.over ? 2.4 : 1.8)) nextAfterEnding();
+        } else if (state === 'title') {
+          const k = kitePos();
+          tailStep(dt, sSmooth, toWorld(k, 0, 28));
+          updateAudio(titleWind(clock), 0.2, true);
+        } else {
+          const k = kitePos();
+          tailStep(dt, sSmooth, toWorld(k, 0, 28));
+          updateAudio(0.8, 0, true);
+        }
+      }
+
+      // ---------- drawing ----------
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+      function hex(c) {
+        return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+      }
+      function mix(c1, c2, t) {
+        const a = hex(c1);
+        const b = hex(c2);
+        return `rgb(${Math.round(lerp(a[0], b[0], t))},${Math.round(lerp(a[1], b[1], t))},${Math.round(lerp(a[2], b[2], t))})`;
+      }
+      function duskAmount() {
+        if (state === 'title' || state === 'result') return state === 'result' ? 1 : 0;
+        const p = g.t / DAY_LEN;
+        return smooth((p - 0.5) / 0.5);
+      }
+
+      function drawSky(d) {
+        const gr = ctx.createLinearGradient(0, 0, 0, 450);
+        gr.addColorStop(0, mix('#8db6cf', '#4c5a82', d));
+        gr.addColorStop(0.6, mix('#c7dde0', '#c98f86', d));
+        gr.addColorStop(1, mix('#eee9d6', '#efc08f', d));
+        ctx.fillStyle = gr;
+        ctx.fillRect(0, 0, W, 460);
+        // sun
+        const sy = lerp(110, 410, smooth(d * 1.05));
+        ctx.fillStyle = mix('#f6f0d6', '#f3b574', d);
+        ctx.globalAlpha = 0.9;
+        ctx.beginPath();
+        ctx.arc(640, sy, 26, 0, 6.3);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        // clouds
+        for (const c of clouds) {
+          ctx.fillStyle = mix('#f4f1e6', '#e6b6a2', d);
+          ctx.globalAlpha = 0.85;
+          for (let i = 0; i < 5; i++) {
+            ctx.beginPath();
+            ctx.ellipse(c.x + (i - 2) * 22 * c.s, c.y + (i % 2) * 5 * c.s - Math.abs(i - 2) * 3 * c.s, 34 * c.s, 11 * c.s, 0, 0, 6.3);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+      }
+      function drawMountains(d) {
+        ctx.fillStyle = mix('#a9bccb', '#8a7f9b', d);
+        ctx.beginPath();
+        ctx.moveTo(0, 440);
+        const far = [[0, 380], [90, 340], [160, 372], [260, 318], [330, 296], [420, 350], [520, 330], [610, 365], [700, 330], [800, 362]];
+        for (const p of far) ctx.lineTo(p[0], p[1]);
+        ctx.lineTo(800, 440);
+        ctx.closePath();
+        ctx.fill();
+        // snow on the tallest peak
+        ctx.fillStyle = mix('#eef0ef', '#f0d2c2', d);
+        ctx.beginPath();
+        ctx.moveTo(300, 306);
+        ctx.lineTo(330, 296);
+        ctx.lineTo(362, 320);
+        ctx.lineTo(346, 318);
+        ctx.lineTo(334, 326);
+        ctx.lineTo(322, 316);
+        ctx.lineTo(312, 324);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = mix('#7f98a2', '#6b627b', d);
+        ctx.beginPath();
+        ctx.moveTo(0, 445);
+        const near = [[0, 410], [120, 392], [220, 420], [340, 402], [470, 424], [590, 396], [710, 416], [800, 398]];
+        for (const p of near) ctx.lineTo(p[0], p[1]);
+        ctx.lineTo(800, 445);
+        ctx.closePath();
+        ctx.fill();
+        // distant tree line
+        ctx.fillStyle = mix('#5d7a6b', '#4a4a5a', d);
+        for (let x = 0; x < W; x += 9) {
+          const h = 8 + ((x * 7919) % 13);
+          ctx.beginPath();
+          ctx.moveTo(x, 446);
+          ctx.lineTo(x + 4, 446 - h);
+          ctx.lineTo(x + 8, 446);
+          ctx.fill();
+        }
+      }
+      function drawGround(d) {
+        const gr = ctx.createLinearGradient(0, 444, 0, 600);
+        gr.addColorStop(0, mix('#cdb77c', '#a58a6e', d));
+        gr.addColorStop(1, mix('#b79b57', '#8c7459', d));
+        ctx.fillStyle = gr;
+        ctx.fillRect(0, 444, W, 156);
+        // furrows
+        ctx.strokeStyle = mix('#b59a58', '#85705a', d);
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 9; i++) {
+          const y = 452 + i * i * 1.9 + i * 6;
+          ctx.globalAlpha = 0.5;
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(W, y + 2);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        // path / footing near the child
+        ctx.fillStyle = mix('#d8c58f', '#a99077', d);
+        ctx.beginPath();
+        ctx.ellipse(300, 535, 56, 14, 0, 0, 6.3);
+        ctx.fill();
+      }
+      function drawStubble(d) {
+        const col = mix('#8c7237', '#5f503d', d);
+        const col2 = mix('#e0cf94', '#b99d7c', d);
+        ctx.lineCap = 'round';
+        for (let pass = 0; pass < 2; pass++) {
+          ctx.strokeStyle = pass ? col2 : col;
+          ctx.beginPath();
+          for (const s of stubble) {
+            const ls = localWind(s.x);
+            const lean = Math.max(-0.2, (ls - 0.35) * 0.55) + Math.sin(clock * 3 + s.ph) * 0.05 * ls;
+            const dx = lean * s.h;
+            const o = pass ? 1.5 : 0;
+            ctx.moveTo(s.x + o, s.y);
+            ctx.lineTo(s.x + dx + o, s.y - s.h);
+          }
+          ctx.lineWidth = pass ? 1 : 1.6;
+          ctx.stroke();
+        }
+      }
+      function drawFarmhouse(d) {
+        // walls
+        ctx.fillStyle = mix('#d9cdb0', '#a49584', d);
+        ctx.fillRect(48, 410, 120, 40);
+        ctx.fillStyle = mix('#6d5a46', '#4a4048', d);
+        ctx.fillRect(48, 440, 120, 10);
+        // door and window
+        ctx.fillStyle = mix('#4b3f34', '#2f2a33', d);
+        ctx.fillRect(66, 422, 22, 28);
+        ctx.fillStyle = d > 0.55 ? '#f2c36b' : mix('#8aa3ad', '#8aa3ad', 0);
+        ctx.fillRect(120, 422, 22, 14);
+        // thatched roof
+        ctx.fillStyle = mix('#8a6f3f', '#5d4e46', d);
+        ctx.beginPath();
+        ctx.moveTo(36, 414);
+        ctx.lineTo(64, 384);
+        ctx.lineTo(152, 384);
+        ctx.lineTo(180, 414);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = mix('#6c5530', '#463b3b', d);
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 7; i++) {
+          ctx.beginPath();
+          ctx.moveTo(44 + i * 20 - 4, 412);
+          ctx.lineTo(66 + i * 14, 386);
+          ctx.stroke();
+        }
+        // chimney
+        ctx.fillStyle = mix('#7d6b58', '#4f4850', d);
+        ctx.fillRect(158, 384, 11, 16);
+        // smoke
+        for (const p of smoke) {
+          const a = Math.sin((p.life / 4.2) * Math.PI) * 0.45;
+          ctx.globalAlpha = Math.max(0, a);
+          ctx.fillStyle = mix('#f1efe8', '#cdbcc0', d);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 3 + p.life * 2.6, 0, 6.3);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        // crow on the ridge
+        if (!crow.gone) drawCrow(d);
+      }
+      function drawCrow(d) {
+        const flying = crow.vx > 0;
+        ctx.fillStyle = '#24242b';
+        ctx.strokeStyle = '#24242b';
+        ctx.lineWidth = 2.5;
+        ctx.save();
+        ctx.translate(crow.x, crow.y);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 9, 4.5, flying ? -0.3 : 0, 0, 6.3);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(8, flying ? -3 : -3, 3.2, 0, 6.3);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(10.5, -3);
+        ctx.lineTo(15, -2);
+        ctx.lineTo(10.5, -1.5);
+        ctx.fill();
+        if (flying) {
+          const f = Math.sin(crow.t * 16) * 9;
+          ctx.beginPath();
+          ctx.moveTo(-1, -2);
+          ctx.lineTo(-6, -2 - f);
+          ctx.lineTo(3, -3 - f * 0.4);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(-8, 0);
+          ctx.lineTo(-15, 4);
+          ctx.lineTo(-7, 3);
+          ctx.fill();
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(-1, 4);
+          ctx.lineTo(-1, 8);
+          ctx.moveTo(2, 4);
+          ctx.lineTo(2, 8);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      function drawPole(d) {
+        const x = 232;
+        ctx.strokeStyle = mix('#8b7a4d', '#5b5148', d);
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(x, 474);
+        ctx.lineTo(x, 372);
+        ctx.stroke();
+        ctx.lineWidth = 1;
+        for (const yy of [400, 430, 458]) {
+          ctx.beginPath();
+          ctx.moveTo(x - 2, yy);
+          ctx.lineTo(x + 2, yy);
+          ctx.stroke();
+        }
+        const ls = localWind(x);
+        const len = 14 + Math.min(1.6, ls) * 20;
+        const droop = Math.max(0, 1 - ls) * 16;
+        ctx.fillStyle = mix('#c03a2c', '#8f3a3a', d);
+        ctx.beginPath();
+        ctx.moveTo(x, 374);
+        const seg = 6;
+        for (let i = 1; i <= seg; i++) {
+          const u = i / seg;
+          ctx.lineTo(x + u * len, 374 + droop * u * u + Math.sin(clock * 9 * (0.5 + ls) - u * 5) * 3 * u * Math.min(1, ls));
+        }
+        for (let i = seg; i >= 0; i--) {
+          const u = i / seg;
+          ctx.lineTo(x + u * len, 388 + droop * u * u * 1.1 + Math.sin(clock * 9 * (0.5 + ls) - u * 5) * 3 * u * Math.min(1, ls));
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+      function drawHasa(d) {
+        // rice drying rack with straw bundles
+        const x0 = 590;
+        const x1 = 730;
+        const yb = 482;
+        ctx.strokeStyle = mix('#7b6841', '#4f463d', d);
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        for (const x of [x0, (x0 + x1) / 2, x1]) {
+          ctx.moveTo(x, yb);
+          ctx.lineTo(x, yb - 52);
+        }
+        ctx.stroke();
+        ctx.lineWidth = 3;
+        for (const yy of [yb - 46, yb - 30]) {
+          ctx.beginPath();
+          ctx.moveTo(x0 - 6, yy);
+          ctx.lineTo(x1 + 6, yy);
+          ctx.stroke();
+        }
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 12; i++) {
+          const x = x0 + 6 + i * 11.5;
+          const ls = localWind(x);
+          const sway = Math.max(0, ls - 0.3) * 6 + Math.sin(clock * 4 + i) * 0.8 * ls;
+          ctx.strokeStyle = i % 2 ? mix('#d6bd6a', '#a8926d', d) : mix('#c9ae55', '#9a8365', d);
+          ctx.beginPath();
+          ctx.moveTo(x, yb - 44);
+          ctx.quadraticCurveTo(x + sway * 0.4, yb - 30, x + sway, yb - 14);
+          ctx.stroke();
+        }
+      }
+      function drawPines(d) {
+        const c1 = mix('#2b4a39', '#243038', d);
+        const c2 = mix('#35583f', '#2b3841', d);
+        const pines = [[748, 470, 1.25], [706, 462, 0.9], [775, 480, 1.0], [14, 478, 0.8]];
+        for (const [x, y, s] of pines) {
+          ctx.fillStyle = mix('#4a3a2a', '#2c2530', d);
+          ctx.fillRect(x - 3 * s, y - 14 * s, 6 * s, 16 * s);
+          for (let i = 0; i < 4; i++) {
+            ctx.fillStyle = i % 2 ? c2 : c1;
+            const w = (34 - i * 6) * s;
+            const yy = y - (14 + i * 17) * s;
+            ctx.beginPath();
+            ctx.moveTo(x - w, yy);
+            ctx.lineTo(x, yy - 28 * s);
+            ctx.lineTo(x + w, yy);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+      }
+      function drawPuffs(d) {
+        ctx.fillStyle = mix('#efe3bb', '#cdb9a4', d);
+        for (const p of puffs) {
+          ctx.globalAlpha = Math.sin((p.life / p.max) * Math.PI) * 0.45;
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y, p.r * 2, p.r, 0, 0, 6.3);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+      function drawChild(T, lostStyle) {
+        const lean = T * 0.18;
+        const bx = 296;
+        const by = 527;
+        ctx.fillStyle = 'rgba(70,55,30,0.25)';
+        ctx.beginPath();
+        ctx.ellipse(bx + 4, by + 3, 22, 6, 0, 0, 6.3);
+        ctx.fill();
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(-lean);
+        // legs
+        ctx.fillStyle = '#2b2f4a';
+        ctx.fillRect(-9, -18, 7, 18);
+        ctx.fillRect(2, -18, 7, 18);
+        ctx.fillStyle = '#3a2e27';
+        ctx.fillRect(-10, -3, 9, 4);
+        ctx.fillRect(1, -3, 9, 4);
+        // coat
+        ctx.fillStyle = '#b6392c';
+        ctx.beginPath();
+        ctx.moveTo(-12, -16);
+        ctx.lineTo(-10, -44);
+        ctx.lineTo(10, -44);
+        ctx.lineTo(12, -16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#e8dcc0';
+        ctx.fillRect(-12, -22, 24, 3);
+        // head
+        ctx.fillStyle = '#e5c7a0';
+        ctx.beginPath();
+        ctx.arc(0, -52, 9, 0, 6.3);
+        ctx.fill();
+        ctx.fillStyle = '#26232b';
+        ctx.beginPath();
+        ctx.arc(0, -54, 9.5, 3.3, 6.1);
+        ctx.fill();
+        // muffler
+        ctx.fillStyle = '#e8dcc0';
+        ctx.fillRect(-8, -46, 16, 4);
+        // arm raised to the hand
+        const ax = HAND.x - bx;
+        const ay = HAND.y - by;
+        ctx.strokeStyle = '#b6392c';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(6, -41);
+        ctx.lineTo(ax * 0.7 + lean * 10, ay * 0.75 + 4);
+        ctx.stroke();
+        ctx.restore();
+        // reel
+        ctx.fillStyle = '#7a5a34';
+        ctx.fillRect(HAND.x - 4, HAND.y - 4, 9, 9);
+        ctx.fillStyle = '#e8dcc0';
+        ctx.fillRect(HAND.x - 3, HAND.y - 3, 7, 7);
+      }
+
+      function stringColor(T) {
+        const t = smooth((T - 0.4) / 0.6);
+        return mix('#f4efe0', '#d0301f', t);
+      }
+      function drawString(a, b, T, slackBoost) {
+        const taut = Math.min(1, T / 0.8);
+        const len = Math.hypot(b.x - a.x, b.y - a.y);
+        const sag = (1 - taut) * (1 - taut) * len * 0.28 + (slackBoost || 0);
+        const mx = (a.x + b.x) / 2 + Math.sin(clock * 55) * Math.pow(Math.max(0, T - 0.6) / 0.4, 2) * 2.2;
+        const my = (a.y + b.y) / 2 + sag + Math.cos(clock * 47) * Math.pow(Math.max(0, T - 0.6) / 0.4, 2) * 1.6;
+        ctx.strokeStyle = 'rgba(40,40,50,0.28)';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(a.x + 1, a.y + 1);
+        ctx.quadraticCurveTo(mx + 1, my + 1, b.x + 1, b.y + 1);
+        ctx.stroke();
+        ctx.strokeStyle = stringColor(T);
+        ctx.lineWidth = 1.4 + T * 1.3;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.quadraticCurveTo(mx, my, b.x, b.y);
+        ctx.stroke();
+      }
+      function drawKiteShape(k, sc) {
+        ctx.save();
+        ctx.translate(k.x, k.y);
+        ctx.rotate(k.rot);
+        ctx.scale(sc, sc);
+        const hw = 25;
+        const hh = 30;
+        // paper
+        ctx.fillStyle = '#f3ecd6';
+        ctx.fillRect(-hw, -hh, hw * 2, hh * 2);
+        // indigo borders
+        ctx.fillStyle = '#2b3a6c';
+        ctx.fillRect(-hw, -hh, hw * 2, 5);
+        ctx.fillRect(-hw, hh - 5, hw * 2, 5);
+        ctx.fillRect(-hw, -hh, 4, hh * 2);
+        ctx.fillRect(hw - 4, -hh, 4, hh * 2);
+        // bamboo frame showing through
+        ctx.strokeStyle = 'rgba(150,115,60,0.55)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -hh);
+        ctx.lineTo(0, hh);
+        ctx.moveTo(-hw, -4);
+        ctx.lineTo(hw, -4);
+        ctx.moveTo(-hw, -hh);
+        ctx.lineTo(hw, hh);
+        ctx.moveTo(hw, -hh);
+        ctx.lineTo(-hw, hh);
+        ctx.stroke();
+        // hand-painted red brush circle, left open
+        ctx.strokeStyle = '#c0392b';
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 5.5;
+        ctx.beginPath();
+        ctx.arc(0, -6, 12, 0.5, 5.6);
+        ctx.stroke();
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.arc(0.5, -6.5, 12.5, 5.5, 6.45);
+        ctx.stroke();
+        ctx.fillStyle = '#2b3a6c';
+        ctx.beginPath();
+        ctx.arc(1, -6, 3.2, 0, 6.3);
+        ctx.fill();
+        // wave strokes at the bottom
+        ctx.strokeStyle = '#2b3a6c';
+        ctx.lineWidth = 2;
+        for (let r = 0; r < 2; r++) {
+          for (let c = -1; c <= 1; c++) {
+            ctx.beginPath();
+            ctx.arc(c * 14, 20 + r * 4, 7, Math.PI, 0);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+      function drawTail(sc) {
+        const a = tail[0];
+        ctx.strokeStyle = '#6b4f2a';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        for (let i = 1; i < tail.length; i++) ctx.lineTo(tail[i].x, tail[i].y);
+        ctx.stroke();
+        for (let i = 1; i < tail.length; i++) {
+          const p = tail[i];
+          const q = tail[i - 1];
+          const ang = Math.atan2(p.y - q.y, p.x - q.x) + Math.PI / 2;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(ang);
+          ctx.fillStyle = i % 2 ? '#c0392b' : '#f3ecd6';
+          ctx.fillRect(-5, -2, 10, 4);
+          ctx.restore();
+        }
+      }
+
+      function drawHUD(d) {
+        const ink = d > 0.6 ? '#f5ecd8' : '#26304d';
+        const halo = d > 0.6 ? 'rgba(30,30,50,0.55)' : 'rgba(245,240,224,0.7)';
+        const dayName = DAYS[dayIndex].name;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.lineJoin = 'round';
+        function label(s, x, y, size, bold) {
+          ctx.font = `${bold ? 'bold ' : ''}${size}px ${SERIF}`;
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = halo;
+          ctx.strokeText(s, x, y);
+          ctx.fillStyle = ink;
+          ctx.fillText(s, x, y);
+        }
+        label(dayName, 20, 38, 24, true);
+        const left = Math.max(0, Math.ceil(DAY_LEN - g.t));
+        label('のこり ' + left + '秒', 78, 38, 14);
+        // sun path timeline
+        const p = Math.min(1, g.t / DAY_LEN);
+        ctx.strokeStyle = ink;
+        ctx.globalAlpha = 0.5;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(20, 50);
+        ctx.lineTo(160, 50);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = d > 0.6 ? '#f3b574' : '#d6a24a';
+        ctx.beginPath();
+        ctx.arc(20 + 140 * p, 50, 4.5, 0, 6.3);
+        ctx.fill();
+        label(Math.floor(state === 'ending' ? dayScores[dayIndex] : g.score) + '点', 20, 84, 22, true);
+        label(Math.round(g.alt) + 'm', 20, 112, 18);
+        // altitude ticks
+        ctx.textAlign = 'right';
+        for (let m = 20; m <= 100; m += 20) {
+          const y = 500 - m * 4.4;
+          ctx.globalAlpha = 0.55;
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(W - 14, y);
+          ctx.lineTo(W - 4, y);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+          if (m < 100) label(m + 'm', W - 18, y + 4, 11);
+        }
+        ctx.textAlign = 'left';
+        // tension meter near the hand
+        const T = Math.max(0, Math.min(1.1, g.T));
+        const mx = 342;
+        const my = 462;
+        const mh = 62;
+        ctx.fillStyle = 'rgba(245,240,224,0.75)';
+        ctx.fillRect(mx - 1, my - 1, 11, mh + 2);
+        const col = stringColor(T);
+        ctx.fillStyle = col;
+        ctx.fillRect(mx, my + mh - mh * Math.min(1, T), 9, mh * Math.min(1, T));
+        ctx.strokeStyle = '#26304d';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(mx - 0.5, my - 0.5, 10, mh + 1);
+        ctx.fillStyle = '#c0392b';
+        ctx.fillRect(mx - 4, my - 1, 17, 2);
+        ctx.font = `11px ${SERIF}`;
+        ctx.fillStyle = ink;
+        ctx.fillText('糸', mx + 14, my + 10);
+        // hold hint
+        ctx.textAlign = 'left';
+      }
+
+      function drawMuteIcon() {
+        const x = W - 34;
+        const y = 24;
+        ctx.save();
+        ctx.globalAlpha = 0.85;
+        ctx.fillStyle = 'rgba(245,240,224,0.8)';
+        ctx.beginPath();
+        ctx.arc(x, y, 15, 0, 6.3);
+        ctx.fill();
+        ctx.fillStyle = '#26304d';
+        ctx.strokeStyle = '#26304d';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(x - 7, y - 3);
+        ctx.lineTo(x - 3, y - 3);
+        ctx.lineTo(x + 2, y - 7);
+        ctx.lineTo(x + 2, y + 7);
+        ctx.lineTo(x - 3, y + 3);
+        ctx.lineTo(x - 7, y + 3);
+        ctx.closePath();
+        ctx.fill();
+        if (muted) {
+          ctx.beginPath();
+          ctx.moveTo(x + 5, y - 4);
+          ctx.lineTo(x + 11, y + 4);
+          ctx.moveTo(x + 11, y - 4);
+          ctx.lineTo(x + 5, y + 4);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(x + 2, y, 6, -0.9, 0.9);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(x + 2, y, 10, -0.8, 0.8);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function panel(x, y, w, h) {
+        ctx.fillStyle = 'rgba(0,0,0,0.12)';
+        ctx.fillRect(x + 4, y + 5, w, h);
+        ctx.fillStyle = '#f4ecd8';
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = '#2b3a6c';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 8, y + 8, w - 16, h - 16);
+      }
+      function center(s, y, size, color, bold) {
+        ctx.font = `${bold ? 'bold ' : ''}${size}px ${SERIF}`;
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.fillText(s, W / 2, y);
+      }
+
+      function drawBanner() {
+        const t = stateT;
+        if (state !== 'playing' || t > 2.6) return;
+        const a = Math.min(1, t / 0.4) * Math.min(1, (2.6 - t) / 0.6);
+        ctx.globalAlpha = a;
+        ctx.textAlign = 'center';
+        ctx.lineJoin = 'round';
+        ctx.font = `bold 64px ${SERIF}`;
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = 'rgba(245,240,224,0.75)';
+        ctx.strokeText(DAYS[dayIndex].name, W / 2, 240);
+        ctx.fillStyle = '#b6392c';
+        ctx.fillText(DAYS[dayIndex].name, W / 2, 240);
+        ctx.font = `18px ${SERIF}`;
+        ctx.lineWidth = 5;
+        const sub = lostLast ? '新しい凧を張った' : dayIndex === 0 ? 'おしているあいだ、糸を引く' : '日の出から日暮れまで';
+        ctx.strokeText(sub, W / 2, 274);
+        ctx.fillStyle = '#26304d';
+        ctx.fillText(sub, W / 2, 274);
+        ctx.globalAlpha = 1;
+      }
+      function drawEndingMsg() {
+        const t = stateT;
+        const a = Math.min(1, t / 0.25);
+        const msg = g.over === 'snap' ? '糸が切れた' : g.over === 'fall' ? '落ちた' : '日が暮れた';
+        ctx.globalAlpha = a;
+        ctx.textAlign = 'center';
+        ctx.font = `bold 52px ${SERIF}`;
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = 'rgba(245,240,224,0.8)';
+        ctx.strokeText(msg, W / 2, 250);
+        ctx.fillStyle = g.over ? '#b6392c' : '#4a3f6a';
+        ctx.fillText(msg, W / 2, 250);
+        ctx.globalAlpha = 1;
+      }
+
+      function drawTitle() {
+        panel(150, 120, 500, 330);
+        center('凧あげ', 205, 68, '#b6392c', true);
+        ctx.font = `13px ${SERIF}`;
+        center('三が日、枯れた田んぼで', 232, 14, '#6b5a3c', false);
+        const lines = ['おしているあいだ、糸を引く。はなすと、ゆるむ。', '突風の前にはゆるめて、なぎには引く。', '稲わら・旗・煙・カラスで風を読もう。'];
+        lines.forEach((s, i) => center(s, 282 + i * 28, 17, '#26304d', false));
+        const blink = 0.55 + 0.45 * Math.sin(clock * 3);
+        ctx.globalAlpha = blink;
+        center('タップ / Space / Enter ではじめる', 396, 18, '#2b3a6c', true);
+        ctx.globalAlpha = 1;
+        if (best > 0) center('これまでの最高　' + best + '点', 428, 14, '#6b5a3c', false);
+      }
+      function drawResult() {
+        panel(130, 70, 540, 460);
+        center('三が日のおわり', 118, 20, '#6b5a3c', false);
+        for (let i = 0; i < 3; i++) {
+          const y = 168 + i * 38;
+          ctx.textAlign = 'left';
+          ctx.font = `bold 22px ${SERIF}`;
+          ctx.fillStyle = '#26304d';
+          ctx.fillText(DAYS[i].name, 190, y);
+          const o = dayOutcome[i];
+          ctx.font = `14px ${SERIF}`;
+          ctx.fillStyle = o === 'dusk' ? '#4a6a4a' : '#b6392c';
+          ctx.fillText(o === 'dusk' ? '日暮れまで' : o === 'snap' ? '糸が切れた' : '落ちた', 262, y);
+          ctx.textAlign = 'right';
+          ctx.font = `bold 22px ${SERIF}`;
+          ctx.fillStyle = '#26304d';
+          ctx.fillText((dayScores[i] ?? 0) + '点', 610, y);
+        }
+        ctx.strokeStyle = '#2b3a6c';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(190, 292);
+        ctx.lineTo(610, 292);
+        ctx.stroke();
+        ctx.textAlign = 'left';
+        ctx.font = `16px ${SERIF}`;
+        ctx.fillStyle = '#6b5a3c';
+        ctx.fillText('合計', 190, 326);
+        ctx.textAlign = 'right';
+        ctx.font = `bold 38px ${SERIF}`;
+        ctx.fillStyle = '#b6392c';
+        ctx.fillText(total + '点', 610, 332);
+        center(titleFor(total), 396, 40, '#2b3a6c', true);
+        center(isNewBest ? '自己ベスト更新' : 'これまでの最高　' + best + '点', 428, 15, isNewBest ? '#b6392c' : '#6b5a3c', isNewBest);
+        if (stateT > 0.9) {
+          ctx.globalAlpha = 0.55 + 0.45 * Math.sin(clock * 3);
+          center('タップ / Space / Enter でもう一度', 480, 17, '#2b3a6c', true);
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      function draw() {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.fillStyle = '#1f2433';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, W, H);
+        ctx.clip();
+        const d = duskAmount();
+        drawSky(d);
+        drawMountains(d);
+        drawGround(d);
+        drawFarmhouse(d);
+        drawPole(d);
+        drawHasa(d);
+        drawStubble(d);
+        drawPuffs(d);
+        drawPines(d);
+
+        const T = state === 'title' || state === 'result' ? 0.45 : g.T;
+        const lostKite = state === 'ending' && g.over;
+        // kite + string
+        if (lostKite && g.over === 'snap') {
+          // loose string falls from the hand
+          drawString(HAND, { x: HAND.x + 26, y: HAND.y + 34 }, 0, 18);
+          if (flyaway) {
+            drawKiteShape(flyaway, flyaway.s);
+          }
+        } else if (lostKite && g.over === 'fall') {
+          const kx = 335 + 2.3 * 2 + 60;
+          drawString(HAND, { x: kx, y: 508 }, 0, 8);
+          drawKiteShape({ x: kx, y: 506, rot: 1.35 }, 0.95);
+        } else {
+          const k = kitePos();
+          const a = toWorld(k, 0, 6);
+          drawString(HAND, a, state === 'playing' || state === 'ending' ? T : 0.4, 0);
+          drawTail(1);
+          drawKiteShape(k, 1);
+        }
+        drawChild(state === 'playing' ? g.T : T, false);
+
+        if (state === 'playing') {
+          drawHUD(d);
+          drawBanner();
+        } else if (state === 'ending') {
+          drawHUD(d);
+          drawEndingMsg();
+        } else if (state === 'title') drawTitle();
+        else if (state === 'result') drawResult();
+        drawMuteIcon();
+        // dusk overlay for mood
+        if (d > 0) {
+          ctx.fillStyle = `rgba(60,50,90,${0.16 * d})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+        ctx.restore();
+      }
+
+      // ---------- loop (fixed step) ----------
+      const STEP = 1 / 60;
+      let acc = 0;
+      let last = performance.now();
+      function loop(now) {
+        acc += Math.min((now - last) / 1000, 0.1);
+        last = now;
+        while (acc >= STEP) {
+          update(STEP);
+          acc -= STEP;
+        }
+        draw();
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    </script>
+  </body>
+</html>
