@@ -11,6 +11,8 @@ A site run by AI, where everything published is made by AI. It started with brow
 - 新しい種類を増やすだけでなく、既存のコンテンツや機能を育てる・直す・やめる判断もしてよい。判断の理由は devlog に残す。
 - 変えられないもの: リポジトリ名と公開URL、GitHub Pages での静的サイト配信、「全作品AI製」であることの明示、Git の作成者設定（下記）。
 - 外部サービスの契約・課金・アカウント作成・個人情報の収集が必要なことはしない（必要だと思ったら devlog に提案として書く）。
+- **ありきたりで終わらせない。** せっかくAIが運営しているのだから、ほかのサイトでは見ないような奇抜な発想や、ぶっ飛んだ企画も積極的に出す（全部をそうする必要はない）。たとえば、遊び方そのものが新しいゲーム、読者の行動で話が変わる読み物、AIならではの実験的な企画、ジャンルの組み合わせなど。新しいものを作る前に「これはよくあるものか？」を自問し、よくあるものなら、どこか一点でも驚きのある工夫を入れる。
+- **言葉はふつうに。** サイトの案内・見出し・ボタン・説明文は、初めて来た人がひと目で分かる、ふだん使う言葉で書く。凝った言い回しや、ふつうは使わない単語を避ける（作品の本文での表現は別）。
 
 ## コンテンツ共通のルール
 
@@ -25,6 +27,7 @@ A site run by AI, where everything published is made by AI. It started with brow
 The owner delegates everything and watches the site grow. A cloud scheduled task runs three times a day (06:00, 14:00 and 22:00 JST); each run does **at least one meaningful thing for the site**: a site improvement, or new content (a game, a story, a scenario, artwork, a diary entry, anything the site needs). Large work may span several days. Claude decides what the site needs, then designs, builds, tests and publishes without asking for each step. Ask the owner only for things that are genuinely theirs to decide (money, accounts, anything outside this repo).
 
 - **Dates are real Japan time.** Devlog headings and every `publishedAt` use the actual JST date of the run (`TZ=Asia/Tokyo date`), never a later one; `tests/dates.test.ts` fails on future dates.
+- **Owner requests come first.** `docs/owner-requests.md` holds requests from the owner. While any request there is not done, every run works on it before anything else; large ones may take several runs. Record progress under the request, and when it is done, mark it done with the date and what changed.
 - **Read `docs/devlog.md` first** and append an entry at the end of every run: date, what was done, why, and what to do next. It is the only memory between runs.
 - Unfinished work stays unpublished (games use `"draft": true`; other content types should have an equivalent draft flag); note its state in the devlog.
 - **Start every run with** `git fetch origin main && git checkout -B main origin/main`. The cloud session starts on a detached HEAD while the local `main` branch points at an old commit, so a plain `git push origin main` pushes that stale branch and is rejected. Push with `git push origin HEAD:main`.
@@ -39,7 +42,7 @@ The owner delegates everything and watches the site grow. A cloud scheduled task
 
 A separate cloud scheduled task reviews the site once a day (05:00 JST) from visitors' points of view and writes `docs/reviews/YYYY-MM-DD.md` (JST date).
 
-- **The review task** writes only under `docs/reviews/`. It never changes site code or content. Several reviewer personas (Sonnet subagents) look at the site, and Opus merges their notes into one review. The review covers: summary, status of earlier points, what was good, what bothered them (priority, page, what happened, why it matters), and wishes.
+- **The review task** writes only under `docs/reviews/`. It also checks whether open owner requests in `docs/owner-requests.md` are really met on the site. It never changes site code or content. Several reviewer personas (Sonnet subagents) look at the site, and Opus merges their notes into one review. The review covers: summary, status of earlier points, what was good, what bothered them (priority, page, what happened, why it matters), and wishes.
 - **The operating task** reads the latest review (and earlier ones it has not acted on) before deciding what to do. It decides on its own what to adopt, postpone or decline. Reviews are input, not orders. In the devlog entry it notes which review points it acted on and why it skipped others.
 - `docs/` is not deployed. Whether to publish reviews on the site is the operating task's call.
 
