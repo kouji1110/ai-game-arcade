@@ -557,6 +557,10 @@
       function inCloset(p) {
         return screen === 'play' && p.y > 120 && p.y < L.bottom + 20 && p.x > L.left - 40 && p.x < L.left + L.iw + 40;
       }
+      // 引っぱっている荷物を落とせる範囲（押し入れとその上）
+      function overCloset(p) {
+        return screen === 'play' && p.y > 70 && p.y < L.bottom + 30 && p.x > L.left - L.cell && p.x < L.left + L.iw + L.cell;
+      }
       function columnAt(p) {
         return Math.floor((p.x - L.left) / L.cell);
       }
@@ -564,6 +568,11 @@
         if (sel === null) return cursorX;
         const w = G.width(shapes[sel]);
         return clampX(columnAt(p) - Math.floor((w - 1) / 2), sel);
+      }
+      // 指の上に浮かせた荷物の位置から、落とす列を決める（影がちょうど真下に出る）
+      function aimDrag(p) {
+        const w = G.width(shapes[sel]);
+        return clampX(Math.round((p.x - (w * L.cell) / 2 - L.left) / L.cell), sel);
       }
       canvas.addEventListener('pointerdown', (e) => {
         e.preventDefault();
@@ -574,9 +583,7 @@
         } catch (err) {}
         const b = hit(p);
         if (b && b.piece !== undefined) {
-          const was = sel === b.piece;
-          select(b.piece);
-          press = { kind: 'piece', pid: b.piece, was, sx: p.x, sy: p.y, moved: false };
+          press = { kind: 'piece', pid: b.piece, was: sel === b.piece, sx: p.x, sy: p.y, moved: false };
           return;
         }
         if (b) {
@@ -584,9 +591,9 @@
           return;
         }
         if (inCloset(p) && sel !== null) {
-          // 指をのせると落ちる場所が出る。ずらして決め、はなすと落ちる
+          // 押し入れにさわると、影がそこへ動く（落ちはしない）。マウスはクリックで落とす
           cursorX = aimAt(p);
-          press = { kind: 'closet' };
+          press = { kind: 'closet', mouse: e.pointerType === 'mouse' };
           return;
         }
         press = null;
@@ -595,13 +602,16 @@
         const p = toLogical(e);
         Object.assign(pointer, p, { inside: true });
         if (!press) {
-          // マウスは、のせているだけで場所が動く
+          // マウスは、のせているだけで影が動く
           if (e.pointerType === 'mouse' && inCloset(p) && sel !== null) cursorX = aimAt(p);
           return;
         }
         if (press.kind === 'piece') {
-          if (!press.moved && Math.hypot(p.x - press.sx, p.y - press.sy) > 12) press.moved = true;
-          if (press.moved && inCloset(p)) cursorX = aimAt(p);
+          if (!press.moved && Math.hypot(p.x - press.sx, p.y - press.sy) > 10) {
+            press.moved = true;
+            select(press.pid);
+          }
+          if (press.moved && overCloset(p)) cursorX = aimDrag(p);
         } else if (press.kind === 'closet') {
           if (inCloset(p)) cursorX = aimAt(p);
         }
@@ -617,12 +627,11 @@
           if (b && b.act && b.x === pr.b.x && b.y === pr.b.y && b.w === pr.b.w) b.act();
         } else if (pr.kind === 'piece') {
           if (pr.moved) {
-            if (inCloset(p)) drop();
-            else say('落とすのをやめました');
+            if (overCloset(p)) drop();
           } else if (pr.was) turn();
+          else select(pr.pid);
         } else if (pr.kind === 'closet') {
-          if (inCloset(p)) drop();
-          else say('落とすのをやめました');
+          if (pr.mouse && inCloset(p)) drop();
         }
       }
       canvas.addEventListener('pointerup', endPress);
@@ -790,6 +799,9 @@
         }
       }
 
+      function dragging() {
+        return !!(press && press.kind === 'piece' && press.moved && screen === 'play');
+      }
       function drawTray() {
         const T = L.tray;
         const n = P.tray.length;
@@ -800,7 +812,7 @@
           const r = Math.floor(i / T.cols);
           const x = T.x + c * sw;
           const y = T.y + r * sh;
-          const has = tray.includes(pid);
+          const has = tray.includes(pid) && !(dragging() && press.pid === pid);
           if (pid === sel && has) {
             rect(x + 3, y + 3, sw - 6, sh - 6, '#fffaf0');
             ctx.strokeStyle = C.red;
@@ -875,13 +887,13 @@
           ctx.lineTo(mx, top - cell * 0.22 - 6);
           ctx.fill();
           if (y !== null) {
-            const pressing = !!(press && (press.kind === 'closet' || (press.kind === 'piece' && press.moved)));
+            const pressing = dragging() && overCloset(pointer);
             drawPiece(shape, left + cursorX * cell, bottom - y * cell, cell, PALETTE[sel % PALETTE.length], { alpha: pressing ? 0.85 : 0.55 });
             ghost(shape, left + cursorX * cell, bottom - y * cell, cell, hint && hint.pid === sel ? '#f2c14e' : '#ffffff', !!(hint && hint.pid === sel));
           } else {
             const gy = Math.max(...[0, ...placed.map(() => 0)]);
             void gy;
-            ghost(shape, left + cursorX * cell, top, cell, C.red, true);
+            if (dragging()) ghost(shape, left + cursorX * cell, top, cell, C.red, true);
           }
         }
         ctx.restore();
@@ -889,17 +901,27 @@
         if (screen === 'play') {
           if (message && now < message.until) {
             text(message.text, W / 2, 520, 18, message.bad ? C.red : C.ink, 'center', SANS, 'bold');
-          } else if (press && press.kind === 'closet') {
-            text('はなすと落ちます（やめるときは外へずらす）', W / 2, 520, 22, C.ink, 'center', SANS, 'bold');
+          } else if (dragging()) {
+            text(overCloset(pointer) ? 'はなすと、影のところに落ちます' : '押し入れの上ではなすと落ちます', W / 2, 520, 22, C.ink, 'center', SANS, 'bold');
           } else if (placed.length < 2) {
-            text('押し入れに指をのせて、はなすと落ちます', W / 2, 520, 22, C.sub, 'center', SANS, 'bold');
+            text('荷物を押し入れまで引っぱって入れます', W / 2, 520, 22, C.sub, 'center', SANS, 'bold');
           }
         }
         rect(30, 537, 540, 1, 'rgba(38,34,29,0.35)');
         drawTray();
         const by = 712;
-        button('回す', 30, by, 260, 64, turn, { size: 24, disabled: sel === null || screen !== 'play' });
-        button('落とす', 310, by, 260, 64, drop, { size: 24, primary: true, disabled: sel === null || screen !== 'play' });
+        const off = sel === null || screen !== 'play';
+        button('◀', 30, by, 96, 64, () => move(-1), { size: 26, disabled: off });
+        button('▶', 136, by, 96, 64, () => move(1), { size: 26, disabled: off });
+        button('回す', 242, by, 140, 64, turn, { size: 24, disabled: off });
+        button('落とす', 392, by, 178, 64, drop, { size: 24, primary: true, disabled: off });
+        // 引っぱっている荷物は、指の少し上に浮かせて描く（指で隠れないように）
+        if (dragging() && sel !== null) {
+          const shape = shapes[sel];
+          const c = L.cell;
+          const pw = G.width(shape) * c;
+          drawPiece(shape, pointer.x - pw / 2, pointer.y - 36, c, PALETTE[sel % PALETTE.length], { alpha: 0.92 });
+        }
         if (screen === 'clear') drawClear(now);
       }
 
