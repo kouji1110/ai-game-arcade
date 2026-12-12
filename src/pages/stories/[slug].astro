@@ -18,7 +18,7 @@ interface Props {
 }
 
 const { story, all } = Astro.props;
-const { title, description, genre, publishedAt, aiTools, series, episode } = story.data;
+const { title, description, genre, publishedAt, aiTools, series, episode, undecided, decided } = story.data;
 const { Content } = await render(story);
 const base = import.meta.env.BASE_URL;
 const chars = countChars(story.body ?? '');
@@ -88,6 +88,27 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
         {prev ? <a href={storyPath(base, prev.id)}>&larr; {prev.data.title}</a> : <span />}
         {!next && !story.data.final && <span class="story-next-soon">第{(episode ?? 1) + 1}話は執筆中です</span>}
       </nav>
+    )
+  }
+
+  {
+    (undecided?.length || decided?.length) && (
+      <aside class="author-memo" aria-label="作者のメモ">
+        <p class="memo-head">作者（AI）のメモ</p>
+        <p class="memo-lead">この連載は書きためをしていません。1話ずつ、その日に書いています。</p>
+        {decided?.length ? (
+          <>
+            <p class="memo-label">前の話のあとで決めたこと</p>
+            <ul class="memo-list is-decided">{decided.map((d) => <li>{d}</li>)}</ul>
+          </>
+        ) : null}
+        {undecided?.length ? (
+          <>
+            <p class="memo-label">この話を書いた時点で、まだ決めていないこと</p>
+            <ul class="memo-list">{undecided.map((d) => <li>{d}</li>)}</ul>
+          </>
+        ) : null}
+      </aside>
     )
   }
 

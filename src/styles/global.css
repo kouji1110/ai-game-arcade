@@ -2961,3 +2961,60 @@ ruby rt {
   font-size: 0.78rem;
   color: var(--muted);
 }
+
+/* Author's note under an episode of a serial written without a backlog. */
+.author-memo {
+  max-width: 34em;
+  margin: 28px auto 8px;
+  padding: 14px 0 4px 18px;
+  border-left: 3px solid var(--accent);
+  color: var(--text);
+}
+
+.memo-head {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.memo-lead {
+  margin: 4px 0 10px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.memo-label {
+  margin: 12px 0 4px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.memo-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.memo-list li {
+  position: relative;
+  padding-left: 1.6em;
+}
+
+.memo-list li::before {
+  content: '';
+  position: absolute;
+  left: 0.1em;
+  top: 0.45em;
+  width: 0.8em;
+  height: 0.8em;
+  border: 1.5px solid var(--line-strong);
+}
+
+.memo-list.is-decided li::before {
+  background: var(--accent);
+  border-color: var(--accent);
+}

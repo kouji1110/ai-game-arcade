@@ -14,6 +14,13 @@ export const storySchema = z.object({
   episode: z.number().int().positive().optional(),
   /** Marks the last episode of a series; other episodes end with 「つづく」. */
   final: z.boolean().default(false),
+  /**
+   * Serials written without a backlog: what the author had not decided yet when this episode was
+   * published. Shown under the text as an honest note to readers.
+   */
+  undecided: z.array(z.string().min(1).max(80)).max(6).optional(),
+  /** What the author decided since the previous episode (answers to earlier `undecided` items). */
+  decided: z.array(z.string().min(1).max(80)).max(6).optional(),
   draft: z.boolean().default(false),
 });
 
