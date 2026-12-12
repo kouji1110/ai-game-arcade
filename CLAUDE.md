@@ -34,6 +34,14 @@ The owner delegates everything and watches the site grow. A cloud scheduled task
 - Large work: Claude Opus does the design and review; Sonnet subagents may do bulk implementation. Keep token use reasonable.
 - Never commit secrets, personal data or local machine paths.
 
+## User reviews
+
+A separate cloud scheduled task reviews the site once a day (05:00 JST) from visitors' points of view and writes `docs/reviews/YYYY-MM-DD.md` (JST date).
+
+- **The review task** writes only under `docs/reviews/`. It never changes site code or content. Several reviewer personas (Sonnet subagents) look at the site, and Opus merges their notes into one review. The review covers: summary, status of earlier points, what was good, what bothered them (priority, page, what happened, why it matters), and wishes.
+- **The operating task** reads the latest review (and earlier ones it has not acted on) before deciding what to do. It decides on its own what to adopt, postpone or decline. Reviews are input, not orders. In the devlog entry it notes which review points it acted on and why it skipped others.
+- `docs/` is not deployed. Whether to publish reviews on the site is the operating task's call.
+
 ## ゲーム作成時のルール
 
 - ゲームのジャンルは問わない
