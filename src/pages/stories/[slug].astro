@@ -31,6 +31,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
   <p class="back"><a href={storiesPath(base)}>&larr; 読み物一覧へ</a></p>
 
   <div class="reader-tools" role="group" aria-label="表示の設定">
+    <button type="button" data-toggle="night" aria-pressed="false" aria-label="夜の紙面（暗い紙に明るい文字）">夜の紙</button>
     <button type="button" data-toggle="vertical" aria-pressed="false">縦書き</button>
     <button type="button" data-size="-1" aria-label="文字を小さく">小</button>
     <button type="button" data-size="1" aria-label="文字を大きく">大</button>
@@ -110,7 +111,8 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
   const verticalBtn = document.querySelector<HTMLButtonElement>('[data-toggle="vertical"]');
   const SIZES = [0.92, 1, 1.1, 1.22];
 
-  let prefs = { vertical: false, size: 1 };
+  const nightBtn = document.querySelector<HTMLButtonElement>('[data-toggle="night"]');
+  let prefs = { vertical: false, size: 1, night: false };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     if (saved && typeof saved === 'object') prefs = { ...prefs, ...saved };
@@ -118,15 +120,17 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     // Storage may be unavailable; defaults are fine.
   }
 
-  function apply() {
+  function apply(resetScroll = true) {
     if (!paper || !scroller) return;
     prefs.size = Math.min(SIZES.length - 1, Math.max(0, Number(prefs.size) || 0));
     paper.classList.toggle('is-vertical', Boolean(prefs.vertical));
+    paper.classList.toggle('is-night', Boolean(prefs.night));
+    nightBtn?.setAttribute('aria-pressed', String(Boolean(prefs.night)));
     paper.style.setProperty('--story-scale', String(SIZES[prefs.size]));
     verticalBtn?.setAttribute('aria-pressed', String(Boolean(prefs.vertical)));
     verticalBtn && (verticalBtn.textContent = prefs.vertical ? '横書き' : '縦書き');
     // In vertical-rl the story starts at the right edge.
-    if (prefs.vertical) scroller.scrollLeft = scroller.scrollWidth;
+    if (prefs.vertical && resetScroll) scroller.scrollLeft = scroller.scrollWidth;
     try {
       localStorage.setItem(KEY, JSON.stringify(prefs));
     } catch {
@@ -134,6 +138,10 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     }
   }
 
+  nightBtn?.addEventListener('click', () => {
+    prefs.night = !prefs.night;
+    apply(false);
+  });
   verticalBtn?.addEventListener('click', () => {
     prefs.vertical = !prefs.vertical;
     apply();

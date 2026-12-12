@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collectTags, publishedGames, tagLabel } from '../src/lib/games';
+import { collectTags, narrowingTags, publishedGames, tagLabel } from '../src/lib/games';
 
 const entry = (id: string, publishedAt: string, tags: string[], draft = false) => ({
   id,
@@ -47,5 +47,15 @@ describe('tagLabel', () => {
 
   it('falls back to the raw tag', () => {
     expect(tagLabel('unknown-tag')).toBe('unknown-tag');
+  });
+});
+
+describe('narrowingTags', () => {
+  it('drops tags that every game has', () => {
+    const tags = [
+      { tag: 'touch', count: 3 },
+      { tag: 'puzzle', count: 1 },
+    ];
+    expect(narrowingTags(tags, 3)).toEqual([{ tag: 'puzzle', count: 1 }]);
   });
 });

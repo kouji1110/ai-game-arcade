@@ -53,6 +53,11 @@ export function collectTags(entries: readonly GameLike[]): TagCount[] {
     .toSorted((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
 }
 
+/** Tags that actually narrow the list: a tag on every game filters nothing. */
+export function narrowingTags(tags: readonly TagCount[], total: number): TagCount[] {
+  return tags.filter(({ count }) => count < total);
+}
+
 export function tagLabel(tag: string): string {
   return TAG_LABELS[tag] ?? tag;
 }
