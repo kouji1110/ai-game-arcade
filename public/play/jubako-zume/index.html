@@ -141,6 +141,40 @@
         const day = d.getUTCDate();
         return { ymd: y * 10000 + m * 100 + day, m, day };
       }
+      // ---------- daily days / streak (shared protocol: arcade:daily:<slug>) ----------
+      const DAILY_KEY = 'arcade:daily:' + SLUG;
+      function ymdStr(n) {
+        const s = String(n);
+        return s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8);
+      }
+      function shiftYmd(ymd, n) {
+        return new Date(Date.parse(ymd + 'T00:00:00Z') + n * 86400e3).toISOString().slice(0, 10);
+      }
+      function streakOf(days, today) {
+        const s = new Set(days);
+        let d = s.has(today) ? today : shiftYmd(today, -1);
+        let n = 0;
+        while (s.has(d)) {
+          n++;
+          d = shiftYmd(d, -1);
+        }
+        return n;
+      }
+      function loadDays() {
+        try {
+          const a = JSON.parse(lsGet(DAILY_KEY) || '[]');
+          return Array.isArray(a) ? a.filter((x) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x)) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+      function markDailyDone(ymdNum) {
+        const days = Array.from(new Set(loadDays().concat(ymdStr(ymdNum)))).sort().slice(-400);
+        lsSet(DAILY_KEY, JSON.stringify(days));
+      }
+      function currentStreak() {
+        return streakOf(loadDays(), ymdStr(jstToday().ymd));
+      }
       function makeDeck(rand) {
         const d = [];
         for (let s = 0; s < 4; s++) for (let n = 1; n <= 9; n++) d.push({ n, s });
@@ -165,7 +199,7 @@
         try {
           localStorage.setItem(
             'arcade:record:' + SLUG,
-            JSON.stringify({ label: 'さいこう ' + best + '点', updatedAt: Date.now() }),
+            JSON.stringify({ label: 'さいこう ' + best + '点' + (currentStreak() >= 2 ? '・' + currentStreak() + '日連続' : ''), updatedAt: Date.now() }),
           );
         } catch (e) {}
       }
@@ -854,6 +888,7 @@
         if (mode === 'daily' && total > dayBest) {
           lsSet('jubako-zume:daily', JSON.stringify({ date: dayInfo.ymd, best: total }));
         }
+        if (mode === 'daily') markDailyDone(dayInfo.ymd);
         publishRecord();
         final = { total, newBest, rank: rankOf(total), shown: 0 };
         state = 'over';
@@ -862,7 +897,7 @@
         sfxFinal(final.rank);
       }
       function copyResult() {
-        const text = `重箱づめ ${dayInfo.m}月${dayInfo.day}日のきょうの重箱 ${final.total}点「${RANKS[final.rank].name}」`;
+        const text = `重箱づめ ${dayInfo.m}月${dayInfo.day}日の今日の重箱 ${final.total}点「${RANKS[final.rank].name}」` + (currentStreak() >= 2 ? `\n${currentStreak()}日続けています` : '');
         const ok = () => (toast = { text: 'コピーしました', until: t + 2 });
         const ng = () => (toast = { text: 'コピーできませんでした', until: t + 2 });
         try {
@@ -1146,7 +1181,7 @@
         ctx.shadowBlur = 6;
         ctx.shadowOffsetY = 2;
         txt('重箱づめ', 28, 62, 46, '#f8e9c8', 'left', 'bold');
-        const mtxt = mode === 'daily' ? `きょうの重箱  ${dayInfo.m}月${dayInfo.day}日` : 'ふだんの重箱';
+        const mtxt = mode === 'daily' ? `今日の重箱  ${dayInfo.m}月${dayInfo.day}日` : 'ふだんの重箱';
         txt(mtxt, 30, 98, 20, '#e2c58c', 'left', 'normal');
         txt(`${Math.round(scoreShown)}`, 650, 70, 58, '#fff1cf', 'right', 'bold');
         txt('点', 692, 70, 26, '#e2c58c', 'right', 'bold');
@@ -1340,7 +1375,7 @@
         ];
         lines.forEach((l, i) => txt(l, 360, 290 + i * 34, 20, '#3a2214', 'center', 'normal', 560));
         const dd = dailyBest(jstToday().ymd);
-        btn('daily', 110, 440, 500, 92, 'きょうの重箱', { primary: true, size: 34, sub: dd ? `きょうの記録 ${dd}点` : 'きょうの記録 まだありません' });
+        btn('daily', 110, 440, 500, 92, '今日の重箱', { primary: true, size: 34, sub: (dd ? `今日の記録 ${dd}点` : '今日の記録 まだありません') + (currentStreak() >= 2 ? `　${currentStreak()}日続けています` : '') });
         btn('free', 110, 548, 500, 78, 'ふだんの重箱', { light: true, size: 28, sub: best ? `さいこう ${best}点` : '毎回ちがう配りで遊ぶ' });
         btn('help', 110, 642, 240, 56, '得点表', { light: true, size: 22 });
         btn('sound', 370, 642, 240, 56, sound ? '音 ON' : '音 OFF', { light: true, size: 22 });
@@ -1351,7 +1386,7 @@
           { n: 4, s: 3 },
         ];
         sample.forEach((c, i) => drawCard(c, 110 + i * 130, 726, 100, { shadow: true, rot: (i - 1.5) * 0.04 }));
-        txt('Enter: きょう　N: ふだん　Y: 得点表', 360, 852, 16, '#8a6a40', 'center', 'normal');
+        txt('Enter: 今日　N: ふだん　Y: 得点表', 360, 852, 16, '#8a6a40', 'center', 'normal');
       }
       function drawResult() {
         const p = ease((t - resultAt) / 0.5);
@@ -1367,7 +1402,7 @@
         ctx.globalAlpha = p;
         paper(50, 60, 620, 850);
         txt('できあがり', 360, 128, 40, '#4a2a18', 'center', 'bold');
-        txt(mode === 'daily' ? `きょうの重箱  ${dayInfo.m}月${dayInfo.day}日` : 'ふだんの重箱', 360, 158, 18, '#7a5030', 'center', 'normal');
+        txt(mode === 'daily' ? `今日の重箱  ${dayInfo.m}月${dayInfo.day}日` : 'ふだんの重箱', 360, 158, 18, '#7a5030', 'center', 'normal');
         ['横の列', '縦の列'].forEach((h, ci) => {
           const x0 = ci ? 370 : 80;
           txt(h, x0 + 5, 200, 20, '#8a6a40', 'left', 'bold');
@@ -1410,8 +1445,12 @@
           ctx.restore();
         }
         txt(`さいこう ${best}点`, 360, 712, 24, '#4a2a18', 'center', 'bold');
-        if (final.newBest) txt('新記録！', 360, 748, 22, '#b3261a', 'center', 'bold');
-        else if (mode === 'daily') txt(`きょうの記録 ${dailyBest(dayInfo.ymd)}点`, 360, 748, 20, '#7a5030', 'center', 'normal');
+        if (final.newBest) txt('新記録！', 480, 712, 22, '#b3261a', 'left', 'bold');
+        if (mode === 'daily') {
+          const st = currentStreak();
+          const dtxt = `今日の記録 ${dailyBest(dayInfo.ymd)}点` + (st >= 2 ? `　${st}日続けています` : '　今日が1日目。あしたも来ると2日');
+          txt(dtxt, 360, 748, 20, '#7a5030', 'center', 'normal', 600);
+        }
         btn('restart', 80, 780, 270, 64, 'もう一度', { primary: true, size: 26 });
         if (mode === 'daily') btn('copy', 370, 780, 270, 64, '結果をコピー', { light: true, size: 24 });
         else btn('title', 370, 780, 270, 64, 'タイトルへ', { light: true, size: 24 });

@@ -106,7 +106,9 @@
       const SLUG = 'oshiire';
 
       const W = 600;
-      const H = 800;
+      // 横は600で決まり。縦長の画面（スマホの縦持ち）では、下を伸ばして荷物置き場を広くする。
+      let H = 800;
+      let EX = 0; // 800 より伸ばした分
       const canvas = document.getElementById('game');
       const ctx = canvas.getContext('2d');
       let scale = 1;
@@ -116,11 +118,16 @@
         const dpr = window.devicePixelRatio || 1;
         canvas.width = window.innerWidth * dpr;
         canvas.height = window.innerHeight * dpr;
+        H = Math.round(Math.max(800, Math.min(1300, (W * window.innerHeight) / Math.max(1, window.innerWidth))));
+        EX = H - 800;
         scale = Math.min(canvas.width / W, canvas.height / H);
         offsetX = (canvas.width - W * scale) / 2;
         offsetY = (canvas.height - H * scale) / 2;
       }
-      window.addEventListener('resize', resize);
+      window.addEventListener('resize', () => {
+        resize();
+        if (P) layout();
+      });
       resize();
 
       const SERIF = '"Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif';
@@ -174,11 +181,44 @@
         const s = Math.floor(ms / 1000);
         return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
       }
+      // 今日の5問を終えた日（日本時間）。サイトのトップも読む（src/lib/daily.ts と同じ形）
+      const DAYS_KEY = 'arcade:daily:' + SLUG;
+      function loadDays() {
+        try {
+          const v = JSON.parse(localStorage.getItem(DAYS_KEY) || '[]');
+          return Array.isArray(v) ? v.filter((d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+      function markToday() {
+        const days = [...new Set([...loadDays(), todayJST()])].sort().slice(-400);
+        try {
+          localStorage.setItem(DAYS_KEY, JSON.stringify(days));
+        } catch (e) {}
+      }
+      function shiftYmd(ymd, n) {
+        return new Date(Date.parse(ymd + 'T00:00:00Z') + n * 86400e3).toISOString().slice(0, 10);
+      }
+      // 続けた日数（今日まだでも、きのうまで続いていれば数える）
+      function streak() {
+        const set = new Set(loadDays());
+        const today = todayJST();
+        let d = set.has(today) ? today : shiftYmd(today, -1);
+        let n = 0;
+        while (set.has(d)) {
+          n++;
+          d = shiftYmd(d, -1);
+        }
+        return n;
+      }
       function publishRecord() {
         const parts = [];
         if (bestLevel > 0) parts.push('Lv.' + bestLevel + 'までしまえた');
         const t = daily[todayJST()];
         if (t) parts.push('今日の5問 ' + fmtTime(t.ms));
+        const st = streak();
+        if (st >= 2) parts.push(st + '日連続');
         if (!parts.length) return;
         try {
           localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label: parts.join('・').slice(0, 40), updatedAt: Date.now() }));
@@ -294,15 +334,63 @@
       // ---- 配置 ----
       let L = {};
       function layout() {
-        const cell = Math.floor(Math.min(500 / P.w, 330 / P.h, 76));
+        const roomH = 300 + Math.round(EX * 0.35);
+        const cell = Math.floor(Math.min(500 / P.w, roomH / P.h, 76));
         const iw = cell * P.w;
         const ih = cell * P.h;
-        const bottom = 488;
+        // 押し入れが低いときは、あいた分を荷物置き場にまわす
+        const bottom = 158 + Math.min(roomH, ih + 40 + Math.round(EX * 0.1));
         L = { cell, iw, ih, left: Math.round(W / 2 - iw / 2), top: bottom - ih, bottom };
-        const n = P.pieces.length;
-        const cols = Math.min(n, n > 8 ? 6 : n > 4 ? Math.ceil(n / 2) : n);
-        const rows = Math.ceil(n / cols);
-        L.tray = { x: 30, y: 540, w: 540, h: 160, cols, rows };
+        L.msgY = bottom + 30;
+        const ty = bottom + 62;
+        L.btnY = 712 + EX;
+        L.tray = { x: 30, y: ty, w: 540, h: L.btnY - 10 - ty };
+        layoutTray();
+      }
+      // 荷物置き場: どの荷物も同じ大きさ（押し入れのマスと同じ比率）で並べる。
+      // 回しても並びが動かないよう、どの向きでも入る正方形の場所を、荷物ごとに取る。
+      function layoutTray() {
+        const T = L.tray;
+        const ids = P.tray;
+        const dims = ids.map((id) => {
+          const s = P.pieces[id].shape;
+          return Math.max(G.width(s), G.height(s));
+        });
+        const pad = 14;
+        function flow(cell) {
+          const rows = [];
+          let row = { items: [], w: 0, h: 0 };
+          ids.forEach((id, i) => {
+            const size = dims[i] * cell + pad * 2;
+            if (row.items.length && row.w + size > T.w) {
+              rows.push(row);
+              row = { items: [], w: 0, h: 0 };
+            }
+            row.items.push({ id, size });
+            row.w += size;
+            row.h = Math.max(row.h, size);
+          });
+          rows.push(row);
+          return rows;
+        }
+        let cell = L.cell; // できれば押し入れのマスと同じ大きさ
+        let rows = flow(cell);
+        while (cell > 8 && rows.reduce((n, r) => n + r.h, 0) > T.h) rows = flow(--cell);
+        const used = rows.reduce((n, r) => n + r.h, 0);
+        let y = T.y + Math.max(0, (T.h - used) / 2);
+        const slots = {};
+        for (const r of rows) {
+          // 行の中は、すきまを均等に
+          const spare = (T.w - r.w) / (r.items.length + 1);
+          let x = T.x + spare;
+          for (const it of r.items) {
+            slots[it.id] = { x, y, w: it.size, h: r.h };
+            x += it.size + spare;
+          }
+          y += r.h;
+        }
+        L.trayCell = cell;
+        L.slots = slots;
       }
       function clampX(x, pid) {
         const w = G.width(shapes[pid]);
@@ -368,41 +456,32 @@
         hint = null;
         message = null;
       }
+      // ヒント: いまの置き方のまま全部しまえるかを実際に調べて、しまえるなら次の1手を、
+      // しまえないなら「もどす」をすすめる（作ったときの答えとだけ比べると、別の正しい置き方を「ちがう」と言ってしまう）
+      const HINT_PENALTY = 10000; // 今日の5問では、ヒント1回で10秒たす
       function giveHint() {
         if (screen !== 'play') return;
-        const sol = new Set(P.pieces.map((p) => G.cellsKey(p.solution)));
-        const wrong = placed.filter((pl) => !sol.has(G.cellsKey(pl.shape.map(([cx, cy]) => [pl.x + cx, pl.y + cy]))));
         hints++;
-        if (wrong.length) {
-          say('答えとちがう置き方の荷物があります。「もどす」で戻してみてください', 3.6, true);
+        const extra = mode === 'daily' ? '（今日の5問では +10秒）' : '';
+        if (mode === 'daily') elapsed += HINT_PENALTY;
+        // 作ったときの答えの順の荷物から先に試す（同じ答えに近い手が出やすい）
+        const rank = new Map(P.order.map((id, i) => [id, i]));
+        const rest = tray.slice().sort((a, b) => rank.get(a) - rank.get(b)).map((id) => ({ id, shape: shapes[id] }));
+        const plan = G.solve(board, rest);
+        if (plan === null) {
+          say(G.countGaps(board) > 0 ? 'すきまがあるので、このままでは全部しまえません。\n「もどす」で戻してください' + extra : 'このままでは全部しまえません。\n「もどす」で戻してみてください' + extra, 4, true);
           return;
         }
-        const done = new Set(placed.map((pl) => G.cellsKey(pl.shape.map(([cx, cy]) => [pl.x + cx, pl.y + cy]))));
-        for (const id of P.order) {
-          const piece = P.pieces[id];
-          if (done.has(G.cellsKey(piece.solution))) continue;
-          const target = G.normalize(piece.solution);
-          const key = G.shapeKey(target);
-          const x = Math.min(...piece.solution.map((c) => c[0]));
-          const y = Math.min(...piece.solution.map((c) => c[1]));
-          if (G.dropY(board, target, x) !== y) continue;
-          // 同じ形の荷物なら、どれを使ってもよい
-          const pid = tray.find((t) => {
-            let s = shapes[t];
-            for (let k = 0; k < 4; k++) {
-              if (G.shapeKey(s) === key) return true;
-              s = G.rotate(s);
-            }
-            return false;
-          });
-          if (pid === undefined) continue;
-          sel = pid;
-          shapes[pid] = target;
-          cursorX = x;
-          hint = { pid, x, y, shape: target };
-          say('つぎは、これをここに');
+        if (!plan || !plan.length) {
+          say('ごめんなさい、いまはヒントを出せません');
           return;
         }
+        const m = plan[0];
+        sel = m.id;
+        shapes[m.id] = m.shape;
+        cursorX = m.x;
+        hint = { pid: m.id, x: m.x, y: m.y, shape: m.shape };
+        say('つぎは、これをここに' + extra);
       }
 
       function finish() {
@@ -447,6 +526,7 @@
         const keys = Object.keys(daily).sort();
         while (keys.length > 60) delete daily[keys.shift()];
         save('daily', daily);
+        markToday();
         publishRecord();
         const y = daily[todayJST(-1)];
         let cmp = '';
@@ -454,9 +534,11 @@
           const d = Math.round((y.ms - dailyMs) / 1000);
           cmp = d > 0 ? 'きのうより' + d + '秒はやい' : d < 0 ? 'きのうより' + -d + '秒おそい' : 'きのうと同じ';
         }
-        dailyResult = { ms: dailyMs, hints: dailyHints, cmp, better, again: !!prev };
+        const st = streak();
+        dailyResult = { ms: dailyMs, hints: dailyHints, cmp, better, again: !!prev, streak: st };
         const md = today.slice(5).replace('-', '/').replace(/^0/, '');
-        lastResult = '押し入れにしまう 今日の5問（' + md + '）\n' + fmtTime(dailyMs) + (dailyHints ? '（ヒント' + dailyHints + '回）' : '（ヒントなし）') + (cmp ? '\n' + cmp : '') + '\n同じ5問、あなたは何分？';
+        const tail = [cmp, st >= 2 ? st + '日続けています' : ''].filter(Boolean).join('・');
+        lastResult = '押し入れにしまう 今日の5問（' + md + '）\n' + fmtTime(dailyMs) + (dailyHints ? '（ヒント' + dailyHints + '回）' : '（ヒントなし）') + (tail ? '\n' + tail : '') + '\n同じ5問、あなたは何分？';
         postResult(lastResult);
         screen = 'dailyDone';
       }
@@ -652,10 +734,17 @@
         ctx.textBaseline = 'middle';
         ctx.fillText(s, x, y);
       }
+      // 幅に収まらない文は、字を小さくして収める
+      function fitText(s, x, y, size, color) {
+        let sz = size;
+        ctx.font = 'bold ' + sz + 'px ' + SANS;
+        while (sz > 11 && ctx.measureText(s).width > W - 40) ctx.font = 'bold ' + --sz + 'px ' + SANS;
+        text(s, x, y, sz, color, 'center', SANS, 'bold');
+      }
       function button(label, x, y, w, h, act, opts) {
         const o = opts || {};
         const down = press && press.kind === 'button' && press.b && press.b.x === x && press.b.y === y;
-        const fill = o.primary ? C.ink : C.paper;
+        const fill = o.primary ? C.ink : o.warn ? C.red : C.paper;
         rect(x, y + (down ? 2 : 0), w, h, fill);
         ctx.strokeStyle = C.ink;
         ctx.lineWidth = 2;
@@ -666,7 +755,7 @@
         if (o.sub) {
           text(label, x + w / 2, y + h / 2 - 11 + (down ? 2 : 0), o.size || 21, o.primary ? C.paper : C.ink, 'center', SANS, 'bold');
           text(o.sub, x + w / 2, y + h / 2 + 15 + (down ? 2 : 0), 15, o.primary ? '#d9d1bf' : C.sub, 'center');
-        } else text(label, x + w / 2, y + h / 2 + (down ? 2 : 0), o.size || 19, o.primary ? C.paper : C.ink, 'center', SANS, 'bold');
+        } else text(label, x + w / 2, y + h / 2 + (down ? 2 : 0), o.size || 19, o.primary || o.warn ? C.paper : C.ink, 'center', SANS, 'bold');
         ctx.globalAlpha = 1;
         ui.push({ x, y, w, h, act: o.disabled ? null : act });
       }
@@ -684,6 +773,17 @@
           if (!set.has(cx + ',' + (cy + 1))) rect(x, y, cell, Math.max(2, cell * 0.08), 'rgba(255,255,255,0.35)');
           if (!set.has(cx + ',' + (cy - 1))) rect(x, y + cell - Math.max(2, cell * 0.08), cell, Math.max(2, cell * 0.08), 'rgba(0,0,0,0.18)');
         }
+        // マスの数を数えやすいよう、中にうすい線
+        ctx.strokeStyle = 'rgba(38,34,29,0.22)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (const [cx, cy] of shape) {
+          const x = ox + cx * cell;
+          const y = oy - (cy + 1) * cell;
+          if (set.has(cx + 1 + ',' + cy)) { ctx.moveTo(x + cell, y + 2); ctx.lineTo(x + cell, y + cell - 2); }
+          if (set.has(cx + ',' + (cy + 1))) { ctx.moveTo(x + 2, y); ctx.lineTo(x + cell - 2, y); }
+        }
+        ctx.stroke();
         ctx.strokeStyle = o.line || 'rgba(38,34,29,0.85)';
         ctx.lineWidth = o.lineWidth || Math.max(1.5, cell * 0.05);
         ctx.beginPath();
@@ -698,16 +798,16 @@
         ctx.stroke();
         ctx.globalAlpha = 1;
       }
-      function ghost(shape, ox, oy, cell, color, dashed) {
+      function ghost(shape, ox, oy, cell, color, dashed, outlineOnly) {
         ctx.save();
         ctx.setLineDash(dashed ? [6, 5] : []);
         ctx.strokeStyle = color;
-        ctx.lineWidth = 3;
+        ctx.lineWidth = outlineOnly ? 4 : 3;
         ctx.fillStyle = color;
         for (const [cx, cy] of shape) {
           const x = ox + cx * cell;
           const y = oy - (cy + 1) * cell;
-          ctx.globalAlpha = 0.22;
+          ctx.globalAlpha = outlineOnly ? 0 : 0.22;
           ctx.fillRect(x + 2, y + 2, cell - 4, cell - 4);
           ctx.globalAlpha = 0.95;
           ctx.strokeRect(x + 3, y + 3, cell - 6, cell - 6);
@@ -803,15 +903,12 @@
         return !!(press && press.kind === 'piece' && press.moved && screen === 'play');
       }
       function drawTray() {
-        const T = L.tray;
-        const n = P.tray.length;
-        const sw = T.w / T.cols;
-        const sh = T.h / T.rows;
-        P.tray.forEach((pid, i) => {
-          const c = i % T.cols;
-          const r = Math.floor(i / T.cols);
-          const x = T.x + c * sw;
-          const y = T.y + r * sh;
+        P.tray.forEach((pid) => {
+          const S = L.slots[pid];
+          const x = S.x;
+          const y = S.y;
+          const sw = S.w;
+          const sh = S.h;
           const has = tray.includes(pid) && !(dragging() && press.pid === pid);
           if (pid === sel && has) {
             rect(x + 3, y + 3, sw - 6, sh - 6, '#fffaf0');
@@ -819,15 +916,13 @@
             ctx.lineWidth = 3;
             ctx.strokeRect(x + 4.5, y + 4.5, sw - 9, sh - 9);
           }
-          const label = pid === sel && has && sh >= 120;
           if (has) {
             const s = shapes[pid];
-            const room = label ? 26 : 0;
-            const cell = Math.floor(Math.min((sw - 22) / G.width(s), (sh - 22 - room) / G.height(s), L.cell, 42));
+            const cell = L.trayCell;
+            const room = 0;
             const pw = cell * G.width(s);
             const ph = cell * G.height(s);
             drawPiece(s, x + sw / 2 - pw / 2, y + (sh - room) / 2 + ph / 2, cell, PALETTE[pid % PALETTE.length]);
-            if (label) text('↻ タップで回す', x + sw / 2, y + sh - 20, 15, C.red, 'center', SANS, 'bold');
             ui.push({ x, y, w: sw, h: sh, piece: pid });
           } else {
             ctx.strokeStyle = 'rgba(38,34,29,0.18)';
@@ -836,8 +931,8 @@
             ctx.strokeRect(x + 10.5, y + 10.5, sw - 21, sh - 21);
             ctx.setLineDash([]);
           }
-          void n;
         });
+
       }
 
       function header(now) {
@@ -849,19 +944,35 @@
         text(label, 24, 33, 22, C.ink, 'left', SANS, 'bold');
         text('番号 ' + P.code, 24 + ctx.measureText(label).width + 18, 34, 16, C.sub);
         const t = mode === 'daily' ? dailyMs + elapsed : elapsed;
-        text(fmtClock(t), W - 24, 33, 26, C.ink, 'right', SANS, 'bold');
-        void now;
-        const by = 78;
+        if (mode === 'daily') {
+          text(fmtClock(t), W - 24, 26, 24, C.ink, 'right', SANS, 'bold');
+          text('5問の合計', W - 24, 50, 12, C.sub, 'right');
+        } else text(fmtClock(t), W - 24, 33, 26, C.ink, 'right', SANS, 'bold');
+        const by = 76;
         const bw = 128;
         const gap = 12;
         const bx = (W - (bw * 4 + gap * 3)) / 2;
-        button('もどす', bx, by, bw, 40, undo, { size: 17, disabled: !placed.length });
-        button('最初から', bx + (bw + gap), by, bw, 40, restart, { size: 17 });
-        button('ヒント', bx + (bw + gap) * 2, by, bw, 40, giveHint, { size: 17 });
-        button('やめる', bx + (bw + gap) * 3, by, bw, 40, () => {
-          running = false;
-          screen = 'title';
-        }, { size: 17 });
+        const armed = (name) => confirmAsk && confirmAsk.name === name && now < confirmAsk.until;
+        button('もどす', bx, by, bw, 44, undo, { size: 17, disabled: !placed.length });
+        button('ヒント', bx + (bw + gap), by, bw, 44, giveHint, { size: 17 });
+        // 「最初から」「やめる」は、まちがって押してもすぐには動かない（もう一度押すと動く）
+        button(armed('restart') ? 'もう一度押す' : '最初から', bx + (bw + gap) * 2, by, bw, 44, () => askThen('restart', restart), { size: 17, warn: armed('restart') });
+        button(armed('quit') ? 'もう一度押す' : 'やめる', bx + (bw + gap) * 3, by, bw, 44, () => askThen('quit', quit), { size: 17, warn: armed('quit') });
+      }
+      let confirmAsk = null; // { name, until }
+      function askThen(name, act) {
+        const now = performance.now();
+        if (confirmAsk && confirmAsk.name === name && now < confirmAsk.until) {
+          confirmAsk = null;
+          act();
+          return;
+        }
+        confirmAsk = { name, until: now + 2500 };
+        say(name === 'quit' ? 'やめるときは、もう一度「やめる」を押してください' : '最初からにするときは、もう一度押してください', 2.5);
+      }
+      function quit() {
+        running = false;
+        screen = 'title';
       }
 
       function drawPlay(now) {
@@ -900,16 +1011,20 @@
         // 案内
         if (screen === 'play') {
           if (message && now < message.until) {
-            text(message.text, W / 2, 520, 18, message.bad ? C.red : C.ink, 'center', SANS, 'bold');
+            // 長い文は2行に（画面の幅からはみ出さないように）
+            const lines = message.text.split('\n');
+            lines.forEach((ln, i) => fitText(ln, W / 2, L.msgY + (i - (lines.length - 1) / 2) * 22, 18, message.bad ? C.red : C.ink));
           } else if (dragging()) {
-            text(overCloset(pointer) ? 'はなすと、影のところに落ちます' : '押し入れの上ではなすと落ちます', W / 2, 520, 22, C.ink, 'center', SANS, 'bold');
+            text(overCloset(pointer) ? 'はなすと、影のところに落ちます' : '押し入れの上ではなすと落ちます', W / 2, L.msgY, 22, C.ink, 'center', SANS, 'bold');
           } else if (placed.length < 2) {
-            text('荷物を押し入れまで引っぱって入れます', W / 2, 520, 22, C.sub, 'center', SANS, 'bold');
+            text('荷物を押し入れまで引っぱって入れます', W / 2, L.msgY, 22, C.sub, 'center', SANS, 'bold');
+          } else if (sel !== null) {
+            text('えらんだ荷物をもう一度タップすると回ります', W / 2, L.msgY, 16, C.sub, 'center', SANS);
           }
         }
-        rect(30, 537, 540, 1, 'rgba(38,34,29,0.35)');
+        rect(30, L.tray.y - 6, 540, 1, 'rgba(38,34,29,0.35)');
         drawTray();
-        const by = 712;
+        const by = L.btnY;
         const off = sel === null || screen !== 'play';
         button('◀', 30, by, 96, 64, () => move(-1), { size: 26, disabled: off });
         button('▶', 136, by, 96, 64, () => move(1), { size: 26, disabled: off });
@@ -920,7 +1035,12 @@
           const shape = shapes[sel];
           const c = L.cell;
           const pw = G.width(shape) * c;
-          drawPiece(shape, pointer.x - pw / 2, pointer.y - 36, c, PALETTE[sel % PALETTE.length], { alpha: 0.92 });
+          drawPiece(shape, pointer.x - pw / 2, pointer.y - 36, c, PALETTE[sel % PALETTE.length], { alpha: 0.7 });
+          // 落ちる場所の影は、引っぱっている荷物に隠れないよう、上からもう一度
+          const y = G.dropY(board, shape, cursorX);
+          if (y !== null && overCloset(pointer)) {
+            ghost(shape, L.left + cursorX * c, L.bottom - y * c, c, '#ffffff', false, true);
+          }
         }
         if (screen === 'clear') drawClear(now);
       }
@@ -935,39 +1055,45 @@
         const t = (now - clearAt) / 1000;
         if (t < 0.6) return;
         ui = [];
+        // 閉まった押し入れが見えるよう、白い枠は荷物置き場の上に出す
+        const y0 = L.bottom + 18;
         ctx.fillStyle = 'rgba(38,34,29,0.35)';
-        ctx.fillRect(0, 0, W, H);
-        panel(230, 330);
-        text('しまえました', W / 2, 290, 40, C.ink, 'center', SERIF, 'bold');
+        ctx.fillRect(0, y0 - 18, W, H - y0 + 18);
+        panel(y0, 290);
+        text('しまえました', W / 2, y0 + 52, 40, C.ink, 'center', SERIF, 'bold');
         const info = clearInfo;
-        text(fmtTime(info.ms) + (info.hints ? '　ヒント' + info.hints + '回' : ''), W / 2, 346, 24, C.ink, 'center');
+        text((mode === 'daily' ? 'この問 ' : '') + fmtTime(info.ms) + (info.hints ? '　ヒント' + info.hints + '回' : ''), W / 2, y0 + 104, 24, C.ink, 'center');
         if (mode === 'daily') {
-          text('のこり ' + (dailyCodes.length - 1 - dailyIndex) + ' 問', W / 2, 386, 18, C.sub, 'center');
-          button(dailyIndex < dailyCodes.length - 1 ? 'つぎの押し入れ' : '結果を見る', 140, 440, 320, 64, afterClear, { primary: true, size: 22 });
+          text('5問の合計 ' + fmtTime(dailyMs) + '　のこり ' + (dailyCodes.length - 1 - dailyIndex) + ' 問', W / 2, y0 + 142, 18, C.sub, 'center');
+          button(dailyIndex < dailyCodes.length - 1 ? 'つぎの押し入れ' : '結果を見る', 140, y0 + 196, 320, 64, afterClear, { primary: true, size: 22 });
         } else if (mode === 'endless') {
-          text('番号 ' + info.code + '　つぎは Lv.' + (info.level + 1), W / 2, 386, 18, C.sub, 'center');
-          button('つぎの押し入れ', 70, 440, 250, 64, afterClear, { primary: true, size: 22 });
-          button('おわる', 336, 440, 194, 64, () => (screen = 'title'), { size: 20 });
+          text('番号 ' + info.code + '　つぎは Lv.' + (info.level + 1), W / 2, y0 + 142, 18, C.sub, 'center');
+          button('つぎの押し入れ', 70, y0 + 196, 250, 64, afterClear, { primary: true, size: 22 });
+          button('おわる', 336, y0 + 196, 194, 64, () => (screen = 'title'), { size: 20 });
         } else {
-          text('番号 ' + info.code, W / 2, 386, 18, C.sub, 'center');
-          button('もう一度', 70, 440, 250, 64, afterClear, { primary: true, size: 22 });
-          button('おわる', 336, 440, 194, 64, () => (screen = 'title'), { size: 20 });
+          text('番号 ' + info.code, W / 2, y0 + 142, 18, C.sub, 'center');
+          button('もう一度', 70, y0 + 196, 250, 64, afterClear, { primary: true, size: 22 });
+          button('おわる', 336, y0 + 196, 194, 64, () => (screen = 'title'), { size: 20 });
         }
       }
 
       function drawDailyDone() {
         rect(0, 0, W, H, C.bg);
-        text('今日の5問', W / 2, 92, 26, C.sub, 'center', SANS, 'bold');
-        text(fmtTime(dailyResult.ms), W / 2, 160, 64, C.ink, 'center', SERIF, 'bold');
-        text(dailyResult.hints ? 'ヒント ' + dailyResult.hints + ' 回' : 'ヒントなし', W / 2, 220, 20, C.sub, 'center');
-        if (dailyResult.cmp) text(dailyResult.cmp, W / 2, 260, 24, C.red, 'center', SANS, 'bold');
-        if (dailyResult.again) text(dailyResult.better ? '今日の記録を更新しました' : '今日の記録は前のままです', W / 2, 296, 17, C.sub, 'center');
-        drawWeek(330);
-        button('タイトルへ', 150, 650, 300, 64, () => (screen = 'title'), { primary: true, size: 22 });
+        const dy = EX / 2;
+        text('今日の5問', W / 2, 72 + dy, 26, C.sub, 'center', SANS, 'bold');
+        text(fmtTime(dailyResult.ms), W / 2, 138 + dy, 64, C.ink, 'center', SERIF, 'bold');
+        text(dailyResult.hints ? 'ヒント ' + dailyResult.hints + ' 回（1回 +10秒をふくむ）' : 'ヒントなし', W / 2, 196 + dy, 18, C.sub, 'center');
+        const st = dailyResult.streak;
+        text(st >= 2 ? st + '日続けています' : '1日目。あしたも来ると2日になります', W / 2, 236 + dy, st >= 2 ? 26 : 19, C.ink, 'center', SANS, 'bold');
+        if (dailyResult.cmp) text(dailyResult.cmp, W / 2, 274 + dy, 22, C.red, 'center', SANS, 'bold');
+        if (dailyResult.again) text(dailyResult.better ? '今日の記録を更新しました' : '今日の記録は前のままです', W / 2, 306 + dy, 16, C.sub, 'center');
+        drawWeek(330 + dy);
+        button('タイトルへ', 150, 650 + dy, 300, 64, () => (screen = 'title'), { primary: true, size: 22 });
       }
       // 7日ぶんの棒グラフ（短いほど速い）
       function drawWeek(y0) {
         text('この1週間', 60, y0 + 10, 17, C.ink, 'left', SANS, 'bold');
+        text('○ はヒントなし', 540, y0 + 10, 14, C.sub, 'right');
         const days = [];
         for (let i = 6; i >= 0; i--) days.push(todayJST(-i));
         const vals = days.map((d) => (daily[d] ? daily[d].ms : null));
@@ -988,30 +1114,35 @@
           const h = Math.max(6, (v / max) * 180);
           rect(x, base - h, bw, h, i === 6 ? C.red : '#a19a88');
           text(fmtClock(v), x + bw / 2, base - h - 14, 15, C.ink, 'center');
+          // ヒントなしの日は、棒に丸い印
+          if (!daily[d].hints) text('○', x + bw / 2, base - 14, 16, '#fff', 'center', SANS, 'bold');
         });
       }
 
       function drawTitle(now) {
         rect(0, 0, W, H, C.bg);
+        const dy = EX / 2;
         // 飾りの押し入れ
         const demo = TITLE_DEMO;
         const cell = 34;
         const left = W / 2 - (cell * 6) / 2;
-        const bottom = 300;
+        const bottom = 290 + dy;
         rect(left - 10, bottom - cell * 4 - 10, cell * 6 + 20, cell * 4 + 20, C.wood);
         rect(left, bottom - cell * 4, cell * 6, cell * 4, C.inside);
         const k = Math.floor(now / 900) % (demo.length + 3);
         demo.slice(0, Math.min(k, demo.length)).forEach((d, i) => drawPiece(d.s, left + d.x * cell, bottom - d.y * cell, cell, PALETTE[(i * 5) % PALETTE.length]));
-        text('押し入れにしまう', W / 2, 362, 46, C.ink, 'center', SERIF, 'bold');
-        text('荷物は上から落ちて、下にあるものの上で止まります。', W / 2, 414, 17, C.ink, 'center');
-        text('すきまなく全部しまえたら、ふすまが閉まります。', W / 2, 440, 17, C.ink, 'center');
-        text('押し入れは毎回その場で作るので、終わりはありません。', W / 2, 466, 17, C.sub, 'center');
+        text('押し入れにしまう', W / 2, 348 + dy, 46, C.ink, 'center', SERIF, 'bold');
+        text('荷物は上から落ちて、下にあるものの上で止まります。', W / 2, 398 + dy, 17, C.ink, 'center');
+        text('すきまなく全部しまえたら、ふすまが閉まります。', W / 2, 424 + dy, 17, C.ink, 'center');
+        text('押し入れは毎回その場で作るので、終わりはありません。', W / 2, 450 + dy, 17, C.sub, 'center');
         const t = daily[todayJST()];
-        button('今日の5問', 90, 500, 420, 74, startDaily, { primary: true, sub: t ? '今日の記録 ' + fmtTime(t.ms) + '（もう一度もできます）' : '毎日かわる5問。きのうの自分と比べられます' });
-        button('どんどん遊ぶ', 90, 588, 420, 74, startEndless, { sub: 'Lv.' + endlessLevel + ' から。しまうたびに少し大きくなります' });
-        button('番号で遊ぶ', 90, 676, 420, 60, openCode, { size: 19 });
-        text((soundOn ? '音あり' : '音なし') + '（M で切りかえ）', W / 2, 766, 14, C.sub, 'center');
-        ui.push({ x: 200, y: 752, w: 200, h: 30, act: () => { soundOn = !soundOn; save('sound', soundOn); } });
+        const st = streak();
+        const stTxt = st >= 2 ? '・' + st + '日連続' : '';
+        button('今日の5問', 90, 480 + dy, 420, 74, startDaily, { primary: true, sub: t ? '今日の記録 ' + fmtTime(t.ms) + stTxt + '（もう一度もできます）' : st >= 1 ? st + '日続けています。今日の5問はまだです' : '毎日かわる5問。きのうの自分と比べられます' });
+        button('どんどん遊ぶ', 90, 566 + dy, 420, 74, startEndless, { sub: 'Lv.' + endlessLevel + ' から。しまうたびに少し大きくなります' });
+        button('番号で遊ぶ', 90, 652 + dy, 420, 74, openCode, { sub: '番号（例 7-3021）を入れると、同じ押し入れが出ます' });
+        text((soundOn ? '音あり' : '音なし') + '（M で切りかえ）', W / 2, 760 + dy, 14, C.sub, 'center');
+        ui.push({ x: 200, y: 746 + dy, w: 200, h: 30, act: () => { soundOn = !soundOn; save('sound', soundOn); } });
       }
       const TITLE_DEMO = [
         { s: [[0, 0], [1, 0], [2, 0], [0, 1]], x: 0, y: 0 },

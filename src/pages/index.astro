@@ -50,9 +50,9 @@ const todayData = games
   }));
 const todayFirst = todayData[0];
 const dailies = [
-  { slug: 'mannaka-no-ji', label: 'きょうの五問', note: 'まんなかの字・熟語パズル' },
-  { slug: 'jubako-zume', label: 'きょうのカードパズル', note: '重箱づめ・今日はだれでも同じ問題' },
-  { slug: 'oshiire', label: 'きょうの押し入れ', note: '押し入れにしまう・毎日かわる5問' },
+  { slug: 'mannaka-no-ji', label: 'まんなかの字', note: '今日の5問・漢字の熟語パズル' },
+  { slug: 'jubako-zume', label: '重箱づめ', note: '今日の重箱・カードのパズル' },
+  { slug: 'oshiire', label: '押し入れにしまう', note: '今日の5問・ブロックのパズル' },
 ]
   .filter((d) => games.some((g) => g.id === d.slug))
   .map((d) => ({ ...d, href: gamePath(base, d.slug) }));
@@ -86,6 +86,7 @@ const dailies = [
               <a href={d.href}>
                 <strong>{d.label}</strong>
                 <span>{d.note}</span>
+                <em class="daily-status" data-daily-slug={d.slug} hidden />
               </a>
             </li>
           ))
@@ -223,6 +224,7 @@ const dailies = [
 
 <script>
   import { dailyPrint, jstDayKey } from '../lib/artworks';
+  import { dailyKey, dailyStatus, parseDays } from '../lib/daily';
 
   interface Pick {
     title: string;
@@ -248,5 +250,20 @@ const dailies = [
       box.querySelector<HTMLAnchorElement>('[data-today-link]')?.setAttribute('href', pick.href);
       box.querySelector<HTMLImageElement>('[data-today-thumb]')?.setAttribute('src', pick.thumb);
     }
+  }
+  // 毎日かわる問題: この端末で遊んだ日から「今日は済み」「○日続けています」を出す
+  const today = jstDayKey(new Date());
+  for (const el of document.querySelectorAll<HTMLElement>('[data-daily-slug]')) {
+    let raw: string | null = null;
+    try {
+      raw = localStorage.getItem(dailyKey(el.dataset.dailySlug ?? ''));
+    } catch {
+      raw = null;
+    }
+    const status = dailyStatus(parseDays(raw), today);
+    if (!status) continue;
+    el.textContent = status;
+    el.classList.toggle('done', status.startsWith('今日は済み'));
+    el.hidden = false;
   }
 </script>

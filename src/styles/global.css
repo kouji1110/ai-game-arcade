@@ -608,6 +608,26 @@ html[data-text='large'] {
   color: var(--muted);
 }
 
+.today-side .daily-status {
+  font-style: normal;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.today-side .daily-status[hidden] {
+  display: none;
+}
+
+.today-side .daily-status.done {
+  color: var(--muted);
+}
+
+.today-side .daily-status.done::before {
+  content: '✓ ';
+  color: var(--accent);
+}
+
 .today-side li a:hover strong {
   color: var(--accent);
 }

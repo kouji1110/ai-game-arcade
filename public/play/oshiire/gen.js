@@ -289,10 +289,105 @@
     return DAILY_LEVELS.map((level, i) => ({ level, seed: dailySeed(dateStr, i) }));
   }
 
+  // いまの押し入れから、残りの荷物で全部しまえる手順を探す（ヒント用）。
+  // 盤の答えは1つとはかぎらないので、作ったときの答えと比べるのではなく、実際に解けるかを調べる。
+  // pieces: [{ id, shape }]（並べた順に先に試す）。見つかれば [{ id, shape, x, y }, ...]、
+  // 解けないと分かれば null、調べきれなければ undefined。
+  // すきまのない盤は「列ごとの高さ」だけで決まるので、それと残りの荷物で、一度見た形を覚えておける。
+  function solve(board, pieces, maxNodes) {
+    if (countGaps(board) > 0) return null;
+    const limit = maxNodes || 200000;
+    const w = board.w;
+    const h = board.h;
+    const heights = [];
+    for (let x = 0; x < w; x++) {
+      let top = 0;
+      for (let y = 0; y < h; y++) if (at(board, x, y) !== -1) top = y + 1;
+      heights.push(top);
+    }
+    const n = pieces.length;
+    // それぞれの荷物の、向きの種類（同じ形になる向きは1つにまとめる）
+    const rots = pieces.map((p) => {
+      const out = [];
+      const seen = new Set();
+      let s = normalize(p.shape);
+      for (let k = 0; k < 4; k++) {
+        const key = shapeKey(s);
+        if (!seen.has(key)) {
+          seen.add(key);
+          // 列ごとの、いちばん下のマスと、いちばん上のマス
+          const sw = width(s);
+          const lo = new Array(sw).fill(Infinity);
+          const hi = new Array(sw).fill(-1);
+          for (const [cx, cy] of s) {
+            if (cy < lo[cx]) lo[cx] = cy;
+            if (cy > hi[cx]) hi[cx] = cy;
+          }
+          // すきまを作らないには、各列で形が縦にとぎれていないこと
+          const solid = lo.every((l, cx) => s.filter((c) => c[0] === cx).length === hi[cx] - l + 1);
+          if (solid) out.push({ shape: s, w: sw, lo, hi });
+        }
+        s = rotate(s);
+      }
+      return out;
+    });
+    const kinds = pieces.map((p) => {
+      let s = normalize(p.shape);
+      const keys = [];
+      for (let k = 0; k < 4; k++) {
+        keys.push(shapeKey(s));
+        s = rotate(s);
+      }
+      return keys.sort()[0];
+    });
+    const failed = new Set();
+    let nodes = 0;
+    let gaveUp = false;
+    const path = [];
+    function go(mask, hs) {
+      if (mask === (1 << n) - 1) return hs.every((v) => v === h);
+      const key = mask + ':' + hs.join(',');
+      if (failed.has(key)) return false;
+      if (++nodes > limit) {
+        gaveUp = true;
+        return false;
+      }
+      const tried = new Set();
+      for (let i = 0; i < n; i++) {
+        if (mask & (1 << i) || tried.has(kinds[i])) continue;
+        tried.add(kinds[i]);
+        for (const r of rots[i]) {
+          for (let x = 0; x + r.w <= w; x++) {
+            // 落ちて止まる段: どこかの列で、下の荷物にぶつかる
+            let y = 0;
+            for (let cx = 0; cx < r.w; cx++) y = Math.max(y, hs[x + cx] - r.lo[cx]);
+            // すきまなく止まるのは、すべての列でぴったり接するときだけ
+            let ok = true;
+            for (let cx = 0; cx < r.w && ok; cx++) {
+              if (y + r.lo[cx] !== hs[x + cx] || y + r.hi[cx] >= h) ok = false;
+            }
+            if (!ok) continue;
+            const next = hs.slice();
+            for (let cx = 0; cx < r.w; cx++) next[x + cx] = y + r.hi[cx] + 1;
+            path.push({ id: pieces[i].id, shape: r.shape, x, y });
+            if (go(mask | (1 << i), next)) return true;
+            path.pop();
+            if (gaveUp) return false;
+          }
+        }
+      }
+      failed.add(key);
+      return false;
+    }
+    const found = go(0, heights);
+    if (found) return path.slice();
+    return gaveUp ? undefined : null;
+  }
+
   const api = {
     rng, levelSpec, normalize, rotate, shapeKey, cellsKey, width, height,
     emptyBoard, at, dropY, place, countGaps, isFull,
-    partition, stackOrder, countHooks, verify, generate, parseCode, makeCode, dailyCodes,
+    partition, stackOrder, countHooks, verify, generate, parseCode, makeCode, dailyCodes, solve,
   };
   root.OshiireGen = api;
 })(typeof window !== 'undefined' ? window : globalThis);
