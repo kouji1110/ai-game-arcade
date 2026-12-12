@@ -584,9 +584,9 @@
           return;
         }
         if (inCloset(p) && sel !== null) {
-          const x = aimAt(p);
-          press = { kind: 'closet', same: x === cursorX, moved: false, sx: p.x };
-          cursorX = x;
+          // 指をのせると落ちる場所が出る。ずらして決め、はなすと落ちる
+          cursorX = aimAt(p);
+          press = { kind: 'closet' };
           return;
         }
         press = null;
@@ -594,16 +594,16 @@
       canvas.addEventListener('pointermove', (e) => {
         const p = toLogical(e);
         Object.assign(pointer, p, { inside: true });
-        if (!press) return;
+        if (!press) {
+          // マウスは、のせているだけで場所が動く
+          if (e.pointerType === 'mouse' && inCloset(p) && sel !== null) cursorX = aimAt(p);
+          return;
+        }
         if (press.kind === 'piece') {
           if (!press.moved && Math.hypot(p.x - press.sx, p.y - press.sy) > 12) press.moved = true;
           if (press.moved && inCloset(p)) cursorX = aimAt(p);
         } else if (press.kind === 'closet') {
-          const x = aimAt(p);
-          if (x !== cursorX) {
-            cursorX = x;
-            press.moved = true;
-          }
+          if (inCloset(p)) cursorX = aimAt(p);
         }
       });
       canvas.addEventListener('pointerleave', () => (pointer.inside = false));
@@ -617,10 +617,12 @@
           if (b && b.act && b.x === pr.b.x && b.y === pr.b.y && b.w === pr.b.w) b.act();
         } else if (pr.kind === 'piece') {
           if (pr.moved) {
-            if (inCloset(p) && p.y < L.bottom + 10) drop();
+            if (inCloset(p)) drop();
+            else say('落とすのをやめました');
           } else if (pr.was) turn();
         } else if (pr.kind === 'closet') {
-          if (pr.same && !pr.moved) drop();
+          if (inCloset(p)) drop();
+          else say('落とすのをやめました');
         }
       }
       canvas.addEventListener('pointerup', endPress);
@@ -805,12 +807,15 @@
             ctx.lineWidth = 3;
             ctx.strokeRect(x + 4.5, y + 4.5, sw - 9, sh - 9);
           }
+          const label = pid === sel && has && sh >= 120;
           if (has) {
             const s = shapes[pid];
-            const cell = Math.floor(Math.min((sw - 22) / G.width(s), (sh - 22) / G.height(s), L.cell, 42));
+            const room = label ? 26 : 0;
+            const cell = Math.floor(Math.min((sw - 22) / G.width(s), (sh - 22 - room) / G.height(s), L.cell, 42));
             const pw = cell * G.width(s);
             const ph = cell * G.height(s);
-            drawPiece(s, x + sw / 2 - pw / 2, y + sh / 2 + ph / 2, cell, PALETTE[pid % PALETTE.length]);
+            drawPiece(s, x + sw / 2 - pw / 2, y + (sh - room) / 2 + ph / 2, cell, PALETTE[pid % PALETTE.length]);
+            if (label) text('↻ タップで回す', x + sw / 2, y + sh - 20, 15, C.red, 'center', SANS, 'bold');
             ui.push({ x, y, w: sw, h: sh, piece: pid });
           } else {
             ctx.strokeStyle = 'rgba(38,34,29,0.18)';
@@ -870,6 +875,8 @@
           ctx.lineTo(mx, top - cell * 0.22 - 6);
           ctx.fill();
           if (y !== null) {
+            const pressing = !!(press && (press.kind === 'closet' || (press.kind === 'piece' && press.moved)));
+            drawPiece(shape, left + cursorX * cell, bottom - y * cell, cell, PALETTE[sel % PALETTE.length], { alpha: pressing ? 0.85 : 0.55 });
             ghost(shape, left + cursorX * cell, bottom - y * cell, cell, hint && hint.pid === sel ? '#f2c14e' : '#ffffff', !!(hint && hint.pid === sel));
           } else {
             const gy = Math.max(...[0, ...placed.map(() => 0)]);
@@ -882,8 +889,10 @@
         if (screen === 'play') {
           if (message && now < message.until) {
             text(message.text, W / 2, 520, 18, message.bad ? C.red : C.ink, 'center', SANS, 'bold');
-          } else if (!placed.length) {
-            text('荷物をえらぶ → 落とす列をタップ → もう一度タップで落とす', W / 2, 520, 17, C.sub, 'center');
+          } else if (press && press.kind === 'closet') {
+            text('はなすと落ちます（やめるときは外へずらす）', W / 2, 520, 22, C.ink, 'center', SANS, 'bold');
+          } else if (placed.length < 2) {
+            text('押し入れに指をのせて、はなすと落ちます', W / 2, 520, 22, C.sub, 'center', SANS, 'bold');
           }
         }
         rect(30, 537, 540, 1, 'rgba(38,34,29,0.35)');
