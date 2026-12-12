@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <title>たてに読むと</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #2b241c;
+        overflow: hidden;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+      }
+      #stage {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 600px;
+        height: 800px;
+        transform-origin: 0 0;
+        background: #f6f1e4;
+        color: #23201b;
+        font-family: 'Hiragino Mincho ProN', 'Yu Mincho', YuMincho, 'Noto Serif JP', 'Noto Serif CJK JP', serif;
+        overflow: hidden;
+      }
+      .sans {
+        font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+      }
+      .screen {
+        position: absolute;
+        inset: 0;
+        display: none;
+      }
+      .screen.on {
+        display: block;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      /* ---- title: an envelope ---- */
+      #title {
+        background: #2b241c;
+      }
+      .envelope {
+        position: absolute;
+        left: 40px;
+        top: 70px;
+        width: 520px;
+        height: 330px;
+        background: #efe3c8;
+        box-shadow: 0 2px 0 #c9b48b;
+      }
+      .envelope::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        border-left: 260px solid transparent;
+        border-right: 260px solid transparent;
+        border-top: 150px solid #e6d6b4;
+      }
+      .stamp {
+        position: absolute;
+        right: 26px;
+        top: 22px;
+        width: 64px;
+        height: 78px;
+        border: 3px dotted #c4482f;
+        background: #fbf6ea;
+        display: grid;
+        place-items: center;
+        color: #c4482f;
+        font-size: 30px;
+        font-weight: 700;
+      }
+      .addr {
+        position: absolute;
+        left: 46px;
+        top: 168px;
+        font-size: 52px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+      }
+      .addr small {
+        display: block;
+        font-size: 20px;
+        font-weight: 400;
+        letter-spacing: 0.04em;
+        margin-top: 10px;
+        color: #5a4e3e;
+      }
+      .howto {
+        position: absolute;
+        left: 40px;
+        top: 432px;
+        width: 520px;
+        color: #efe3c8;
+        font-size: 19px;
+        line-height: 1.75;
+      }
+      .howto b {
+        color: #ffb59c;
+        font-weight: 600;
+      }
+      .title-buttons {
+        position: absolute;
+        left: 40px;
+        bottom: 54px;
+        display: flex;
+        gap: 14px;
+      }
+      .big {
+        min-width: 200px;
+        padding: 16px 26px;
+        font-size: 22px;
+        background: #c4482f;
+        color: #fff;
+        border: 0;
+      }
+      .plain {
+        padding: 16px 22px;
+        font-size: 20px;
+        background: transparent;
+        color: #efe3c8;
+        border: 1px solid #8d7c63;
+      }
+
+      /* ---- play ---- */
+      .head {
+        position: absolute;
+        left: 24px;
+        right: 24px;
+        top: 18px;
+      }
+      .head .no {
+        font-size: 15px;
+        color: #8a3a26;
+        letter-spacing: 0.1em;
+      }
+      .head .who {
+        font-size: 25px;
+        font-weight: 700;
+        margin-top: 2px;
+      }
+      .head .ask {
+        font-size: 17px;
+        color: #4a4237;
+        margin-top: 4px;
+      }
+      .sound {
+        position: absolute;
+        right: 0;
+        top: 0;
+        font-size: 14px;
+        background: none;
+        border: 1px solid #cdbfa5;
+        padding: 4px 10px;
+        color: #6b604f;
+      }
+      #paper {
+        position: absolute;
+        left: 20px;
+        top: 128px;
+        width: 560px;
+        height: 500px;
+      }
+      .cell {
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: grid;
+        place-items: center;
+        box-sizing: border-box;
+        border-right: 1px solid rgb(196 72 47 / 0.35);
+        border-bottom: 1px solid rgb(196 72 47 / 0.35);
+        transition: transform 0.38s cubic-bezier(0.3, 0.7, 0.2, 1);
+        will-change: transform;
+      }
+      .cell .ch {
+        position: relative;
+        z-index: 1;
+      }
+      .cell.sel {
+        background: #f3dc8e;
+      }
+      .cell.cur {
+        outline: 3px solid #2f6fb0;
+        outline-offset: -3px;
+      }
+      .cell.hint .ch {
+        color: #2f6fb0;
+        text-decoration: underline;
+      }
+      .cell.found::before {
+        content: '';
+        position: absolute;
+        inset: 9%;
+        border: 3px solid #c4482f;
+        border-radius: 50%;
+        transform: rotate(-8deg) scale(0.2);
+        opacity: 0;
+        animation: circle 0.35s ease-out forwards;
+      }
+      @keyframes circle {
+        to {
+          transform: rotate(-8deg) scale(1);
+          opacity: 0.9;
+        }
+      }
+      .gridtop {
+        position: absolute;
+        border-top: 1px solid rgb(196 72 47 / 0.35);
+        border-left: 1px solid rgb(196 72 47 / 0.35);
+        pointer-events: none;
+        transition: width 0.38s, height 0.38s, left 0.38s;
+      }
+      #paper.shake {
+        animation: shake 0.3s;
+      }
+      @keyframes shake {
+        25% {
+          transform: translateX(-7px);
+        }
+        75% {
+          transform: translateX(7px);
+        }
+      }
+      .bar {
+        position: absolute;
+        left: 20px;
+        right: 20px;
+        top: 640px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .step {
+        width: 64px;
+        height: 64px;
+        font-size: 34px;
+        line-height: 1;
+        background: #fff;
+        border: 2px solid #23201b;
+      }
+      .step:disabled {
+        opacity: 0.3;
+      }
+      .width {
+        min-width: 128px;
+        text-align: center;
+        font-size: 18px;
+      }
+      .width b {
+        font-size: 34px;
+        font-variant-numeric: tabular-nums;
+      }
+      .hintbtn {
+        margin-left: auto;
+        padding: 14px 16px;
+        font-size: 18px;
+        background: transparent;
+        border: 1px solid #8d7c63;
+      }
+      .msg {
+        position: absolute;
+        left: 24px;
+        right: 24px;
+        top: 716px;
+        min-height: 60px;
+        font-size: 18px;
+        line-height: 1.55;
+        color: #3c352c;
+      }
+      .msg .next {
+        float: right;
+        margin: 2px 0 0 12px;
+        padding: 12px 20px;
+        font-size: 19px;
+        background: #c4482f;
+        color: #fff;
+        border: 0;
+      }
+      .msg em {
+        font-style: normal;
+        color: #c4482f;
+        font-weight: 700;
+      }
+
+      /* ---- end ---- */
+      #end {
+        padding: 40px 40px 0;
+        box-sizing: border-box;
+      }
+      #end h1 {
+        font-size: 34px;
+        margin: 10px 0 6px;
+      }
+      #end .lead {
+        font-size: 18px;
+        color: #4a4237;
+        margin: 0 0 18px;
+      }
+      .list {
+        border-top: 1px solid #23201b;
+        font-size: 18px;
+      }
+      .list div {
+        display: flex;
+        gap: 12px;
+        padding: 9px 0;
+        border-bottom: 1px solid #d9ccb3;
+      }
+      .list span:first-child {
+        flex: 1;
+      }
+      .list span:last-child {
+        color: #c4482f;
+        font-weight: 700;
+      }
+      .end-buttons {
+        position: absolute;
+        left: 40px;
+        bottom: 40px;
+        display: flex;
+        gap: 14px;
+      }
+      .end-buttons .plain {
+        color: #23201b;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <section id="title" class="screen on">
+        <div class="envelope">
+          <div class="stamp">縦</div>
+          <div class="addr">たてに読むと<small>横書きの手紙に、言えなかったことがひとつ。</small></div>
+        </div>
+        <div class="howto sans">
+          8通の手紙が届きます。<b>1行の字数</b>を「－」「＋」で変えると、文字が並びかわります。うまく合うと、<b>たての列に本音</b>が出てきます。見つけたら、その列を上から下へ指でなぞってください。
+        </div>
+        <div class="title-buttons sans">
+          <button class="big" id="startBtn">はじめる</button>
+          <button class="plain" id="restartBtn" hidden>はじめから</button>
+        </div>
+      </section>
+
+      <section id="play" class="screen">
+        <div class="head sans">
+          <div class="no" id="no"></div>
+          <div class="who" id="who"></div>
+          <div class="ask" id="ask"></div>
+          <button class="sound" id="soundBtn" aria-label="音のオン・オフ">音 入</button>
+        </div>
+        <div id="paper"></div>
+        <div class="bar sans">
+          <button class="step" id="minus" aria-label="1行の字数をへらす">－</button>
+          <div class="width">1行 <b id="wnum">12</b> 字</div>
+          <button class="step" id="plus" aria-label="1行の字数をふやす">＋</button>
+          <button class="hintbtn" id="hintBtn">ヒント</button>
+        </div>
+        <div class="msg sans" id="msg"></div>
+      </section>
+
+      <section id="end" class="screen sans">
+        <div class="no" style="color: #8a3a26; letter-spacing: 0.1em">ぜんぶ読みました</div>
+        <h1 style="font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif">8通の本音</h1>
+        <p class="lead" id="endLead"></p>
+        <div class="list" id="endList"></div>
+        <div class="end-buttons">
+          <button class="big" id="againBtn">もう一度、最初から</button>
+          <button class="plain" id="titleBtn">タイトルへ</button>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      'use strict';
+      const SLUG = 'tateyomi';
+      const W = 600;
+      const H = 800;
+      const MIN_W = 5;
+      const MAX_W = 12;
+
+      // Each letter: text, and the hidden words (read top to bottom at `width`).
+      const LETTERS = [
+        {
+          who: 'ルームメイトの置き手紙',
+          ask: 'たてに、言いにくいことが1つ（4文字）',
+          text: 'ごはんは、温めて。大家さんが来たら、ねてるって言っといて。家賃は来週。',
+          words: [{ w: 'ごめんね', width: 6 }],
+          after: '家賃は、たぶん来週もむりそうだ。',
+        },
+        {
+          who: '父からのメッセージ',
+          ask: 'たてに、父が言わないことが1つ（4文字）',
+          text: 'お母さんがな、ゆうびんで米とおもしろい本、全部いっしょに送ったってよ。体に気をつけて。父より',
+          words: [{ w: 'さびしい', width: 7 }],
+          after: '次の日、もう1通きた。「米、着いたか」',
+        },
+        {
+          who: '後輩から、やめていく先輩へ',
+          ask: 'たてに、お願いが1つ（5文字）',
+          text: '先輩、駅前やきとり屋です。めっちゃ安いけどなんかボロくて、いすがゆれます。でも、先輩の好きなねぎま、ありますよ。',
+          words: [{ w: 'やめないで', width: 8 }],
+          after: '送別会の日、先輩はねぎまを3本たのんだ。',
+        },
+        {
+          who: '退職のあいさつメール',
+          ask: 'たてに、ほんとうの気持ちが1つ（6文字）',
+          text: 'お知らせです。本日で退職いたします。思えばせわしない日々でもいい思い出ばかりでした。皆さまには、ただ感謝しかありません。',
+          words: [{ w: 'せいせいした', width: 9 }],
+          after: 'このメールに、返信が3通きた。3人とも、たてに読んでいた。',
+        },
+        {
+          who: 'ねこからの手紙',
+          ask: 'たてに、いちばん言いたいことが1つ（5文字）',
+          text: '拝啓、愛するご主人。きょうはひなたでごろん。ゆめの中でまたあなたにねだりました。敬具。ねこより',
+          words: [{ w: 'ごはんまだ', width: 7 }],
+          after: 'この手紙は、えさ皿の下にあった。',
+        },
+        {
+          who: 'となりの部屋からの苦情',
+          ask: 'たてに、ほんとうのお願いが1つ（6文字）',
+          text: '隣にお住まいの方へ。毎晩、うたう声が聞こえます。うちの壁は、紙一枚。たぶん、全部筒抜けだって、ご存じかと思って、お手紙を書きました。夜十時以降は、どうかお静かに。',
+          words: [{ w: 'またうたって', width: 10 }],
+          after: 'その夜、壁の向こうから、小さな拍手が聞こえた。',
+        },
+        {
+          who: '一人暮らしをはじめた子から、母へ',
+          ask: 'たてに、本音が2つ。ひとつは強がり（3文字と5文字）',
+          text: '元気かな。こっちは、えきまで毎朝、ぎりぎり走ってる。たまに転ぶけど、いたくないよ。へやは日当たりがいいし、となりの人もきさくだし、お正月は帰れないけど、心配しないで。',
+          words: [
+            { w: 'へいき', width: 9 },
+            { w: 'かえりたい', width: 8 },
+          ],
+          after: '母は何も言わずに、正月の切符を1枚送った。',
+        },
+        {
+          who: 'さいごの手紙',
+          ask: 'たてに、約束が1つ（5文字）',
+          text: '最後です。ここまで読んでくれたあなたへ。手紙はぜんぶ、あるＡＩ、つまりわたしが書きました。毎日たくさん作っています。読んでくれて、ありがとう。',
+          words: [{ w: 'またあした', width: 10 }],
+          after: 'このサイトは、毎日すこしずつ変わります。',
+        },
+      ];
+
+      // ---- scaling ----
+      const stage = document.getElementById('stage');
+      function resize() {
+        const s = Math.min(window.innerWidth / W, window.innerHeight / H);
+        const x = (window.innerWidth - W * s) / 2;
+        const y = (window.innerHeight - H * s) / 2;
+        stage.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      // ---- storage ----
+      function load() {
+        try {
+          const v = JSON.parse(localStorage.getItem(SLUG + ':progress') || 'null');
+          if (v && typeof v.stage === 'number') return v;
+        } catch (e) {}
+        return null;
+      }
+      function save() {
+        try {
+          localStorage.setItem(SLUG + ':progress', JSON.stringify({ stage: idx, hints, done }));
+        } catch (e) {}
+      }
+      function saveRecord() {
+        let best = 0;
+        try {
+          best = Number(localStorage.getItem(SLUG + ':best') || 0);
+        } catch (e) {}
+        if (done.length >= best) {
+          best = done.length;
+          try {
+            localStorage.setItem(SLUG + ':best', String(best));
+          } catch (e) {}
+          const label = best >= LETTERS.length ? `手紙 8/8 ぜんぶ（ヒント${hints}回）` : `読みといた手紙 ${best}/8`;
+          try {
+            localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label, updatedAt: Date.now() }));
+          } catch (e) {}
+        }
+      }
+
+      // ---- sound ----
+      let soundOn = true;
+      try {
+        soundOn = localStorage.getItem(SLUG + ':sound') !== 'off';
+      } catch (e) {}
+      let actx = null;
+      function tone(freq, dur, type, vol) {
+        if (!soundOn) return;
+        try {
+          actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+          const o = actx.createOscillator();
+          const g = actx.createGain();
+          o.type = type || 'sine';
+          o.frequency.value = freq;
+          g.gain.setValueAtTime(vol || 0.12, actx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+          o.connect(g).connect(actx.destination);
+          o.start();
+          o.stop(actx.currentTime + dur);
+        } catch (e) {}
+      }
+      const soundBtn = document.getElementById('soundBtn');
+      function setSound(on) {
+        soundOn = on;
+        soundBtn.textContent = on ? '音 入' : '音 切';
+        try {
+          localStorage.setItem(SLUG + ':sound', on ? 'on' : 'off');
+        } catch (e) {}
+      }
+      setSound(soundOn);
+      soundBtn.addEventListener('click', () => setSound(!soundOn));
+
+      // ---- state ----
+      let idx = 0; // current letter
+      let hints = 0; // hints used in this run
+      let done = []; // indexes of solved letters
+      let width = MAX_W;
+      let chars = [];
+      let cells = [];
+      let found = []; // hidden words found in the current letter
+      let hintLevel = 0;
+      let solved = false;
+      let sel = null; // { col, r1, r2 }
+      let cursor = { col: 0, row: 0 };
+      let cellSize = 40;
+      let gx = 0;
+      let keyMode = false;
+
+      const paper = document.getElementById('paper');
+      const gridTop = document.createElement('div');
+      gridTop.className = 'gridtop';
+      const msg = document.getElementById('msg');
+      const wnum = document.getElementById('wnum');
+      const minus = document.getElementById('minus');
+      const plus = document.getElementById('plus');
+
+      function show(id) {
+        for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id);
+      }
+
+      function rows() {
+        return Math.ceil(chars.length / width);
+      }
+
+      function startLetter(i) {
+        idx = i;
+        const L = LETTERS[i];
+        chars = [...L.text];
+        found = [];
+        hintLevel = 0;
+        solved = false;
+        sel = null;
+        cursor = { col: 0, row: 0 };
+        width = L.words.some((x) => x.width === MAX_W) ? MAX_W - 1 : MAX_W;
+        document.getElementById('no').textContent = `${i + 1}通目 / 8`;
+        document.getElementById('who').textContent = L.who;
+        document.getElementById('ask').textContent = L.ask;
+        paper.innerHTML = '';
+        paper.appendChild(gridTop);
+        cells = chars.map((c, k) => {
+          const d = document.createElement('div');
+          d.className = 'cell';
+          const s = document.createElement('span');
+          s.className = 'ch';
+          s.textContent = c;
+          d.appendChild(s);
+          d.dataset.k = k;
+          paper.appendChild(d);
+          return d;
+        });
+        setMsg('');
+        layout(true);
+        save();
+        show('play');
+      }
+
+      function layout(instant) {
+        const r = rows();
+        cellSize = Math.floor(Math.min(560 / width, 500 / r, 58));
+        gx = Math.round((560 - cellSize * width) / 2);
+        const fs = Math.round(cellSize * 0.62);
+        cells.forEach((d, k) => {
+          const col = k % width;
+          const row = Math.floor(k / width);
+          if (instant) d.style.transition = 'none';
+          d.style.width = d.style.height = cellSize + 'px';
+          d.style.fontSize = fs + 'px';
+          d.style.transform = `translate(${gx + col * cellSize}px, ${row * cellSize}px)`;
+          if (instant) {
+            void d.offsetWidth;
+            d.style.transition = '';
+          }
+        });
+        gridTop.style.left = gx + 'px';
+        gridTop.style.top = '0px';
+        gridTop.style.width = cellSize * width + 'px';
+        gridTop.style.height = cellSize * r + 'px';
+        wnum.textContent = width;
+        minus.disabled = width <= MIN_W;
+        plus.disabled = width >= MAX_W;
+        paint();
+      }
+
+      function wordAt(word, w) {
+        const W2 = [...word];
+        for (let p = 0; p < chars.length; p++) {
+          if (W2.every((c, i) => chars[p + i * w] === c)) return p;
+        }
+        return -1;
+      }
+
+      function foundCells() {
+        const out = new Set();
+        for (const f of found) for (let i = 0; i < f.len; i++) out.add(f.p + i * f.width);
+        return out;
+      }
+
+      function paint() {
+        const fc = foundCells();
+        const hintSet = new Set();
+        if (hintLevel >= 2 && !solved) {
+          const next = LETTERS[idx].words.find((x) => !found.some((f) => f.w === x.w));
+          if (next && width === next.width) hintSet.add(wordAt(next.w, width));
+        }
+        cells.forEach((d, k) => {
+          const col = k % width;
+          const row = Math.floor(k / width);
+          const inSel = sel && sel.col === col && row >= Math.min(sel.r1, sel.r2) && row <= Math.max(sel.r1, sel.r2);
+          d.classList.toggle('sel', !!inSel);
+          // Circles stay only while the words stand in their column.
+          d.classList.toggle('found', fc.has(k) && found.some((f) => f.width === width && inWord(f, k)));
+          d.classList.toggle('hint', hintSet.has(k));
+          d.classList.toggle('cur', keyMode && cursor.col === col && cursor.row === row);
+        });
+      }
+      function inWord(f, k) {
+        for (let i = 0; i < f.len; i++) if (f.p + i * f.width === k) return true;
+        return false;
+      }
+
+      function setWidth(w) {
+        if (solved) return;
+        w = Math.max(MIN_W, Math.min(MAX_W, w));
+        if (w === width) return;
+        width = w;
+        sel = null;
+        cursor.col = Math.min(cursor.col, width - 1);
+        cursor.row = Math.min(cursor.row, rows() - 1);
+        tone(520 + (w - MIN_W) * 40, 0.06, 'triangle', 0.06);
+        layout(false);
+        if (hintLevel === 0 && !msg.dataset.keep) setMsg('');
+      }
+
+      function setMsg(html, keep) {
+        msg.innerHTML = html;
+        msg.dataset.keep = keep ? '1' : '';
+      }
+
+      function check() {
+        if (!sel || solved) return;
+        const r1 = Math.min(sel.r1, sel.r2);
+        const r2 = Math.max(sel.r1, sel.r2);
+        const picked = [];
+        for (let r = r1; r <= r2; r++) {
+          const k = r * width + sel.col;
+          if (k < chars.length) picked.push(chars[k]);
+        }
+        const text = picked.join('');
+        const L = LETTERS[idx];
+        const hit = L.words.find((x) => x.w === text && !found.some((f) => f.w === x.w));
+        if (hit) {
+          found.push({ w: hit.w, p: r1 * width + sel.col, len: picked.length, width });
+          sel = null;
+          tone(660, 0.12, 'sine', 0.14);
+          setTimeout(() => tone(990, 0.22, 'sine', 0.12), 110);
+          if (found.length === L.words.length) {
+            solved = true;
+            if (!done.includes(idx)) done.push(idx);
+            saveRecord();
+            save();
+            const last = idx === LETTERS.length - 1;
+            setMsg(
+              `<button class="next" id="nextBtn">${last ? 'おわりに →' : '次の手紙 →'}</button>「<em>${hit.w}</em>」。${L.after}`,
+            );
+            document.getElementById('nextBtn').addEventListener('click', next);
+          } else {
+            hintLevel = 0;
+            setMsg(`「<em>${hit.w}</em>」。まだ、もうひとつあります。字数を変えてみてください。`, true);
+          }
+        } else if (picked.length >= 2) {
+          sel = null;
+          paper.classList.remove('shake');
+          void paper.offsetWidth;
+          paper.classList.add('shake');
+          tone(180, 0.15, 'square', 0.05);
+          const already = found.some((f) => f.w === text);
+          setMsg(already ? 'それはもう見つけました。' : `「${text}」……ではないようです。`);
+        }
+        paint();
+      }
+
+      function next() {
+        if (idx + 1 < LETTERS.length) startLetter(idx + 1);
+        else finish();
+      }
+
+      function useHint() {
+        if (solved) return;
+        const L = LETTERS[idx];
+        const target = L.words.find((x) => !found.some((f) => f.w === x.w));
+        if (!target) return;
+        if (hintLevel === 0) {
+          hintLevel = 1;
+          hints++;
+          setMsg(`ヒント：1行を <em>${target.width}字</em> にしてみてください。`, true);
+        } else if (hintLevel === 1) {
+          hintLevel = 2;
+          hints++;
+          setMsg(`ヒント：1行を <em>${target.width}字</em> にすると、はじめの字が青くなります。`, true);
+        }
+        save();
+        paint();
+      }
+
+      function finish() {
+        document.getElementById('endLead').textContent =
+          hints === 0 ? 'ヒントなしで、ぜんぶ読みときました。' : `ヒントを ${hints} 回つかって、ぜんぶ読みときました。`;
+        const list = document.getElementById('endList');
+        list.innerHTML = '';
+        LETTERS.forEach((L) => {
+          const row = document.createElement('div');
+          const a = document.createElement('span');
+          a.textContent = L.who;
+          const b = document.createElement('span');
+          b.textContent = L.words.map((x) => x.w).join('／');
+          row.append(a, b);
+          list.appendChild(row);
+        });
+        saveRecord();
+        try {
+          localStorage.setItem(SLUG + ':progress', JSON.stringify({ stage: 0, hints: 0, done: [], cleared: true }));
+        } catch (e) {}
+        const text = `『たてに読むと』8通の手紙を、${hints === 0 ? 'ヒントなしで' : `ヒント${hints}回で`}ぜんぶ読みといた。\n最後の手紙の本音は、ここには書かないでおく。`;
+        try {
+          if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
+        } catch (e) {}
+        show('end');
+        tone(523, 0.2, 'sine', 0.1);
+        setTimeout(() => tone(784, 0.35, 'sine', 0.1), 160);
+      }
+
+      // ---- pointer selection on the paper ----
+      let dragging = false;
+      function cellFromEvent(e) {
+        const rect = paper.getBoundingClientRect();
+        const s = rect.width / 560;
+        const x = (e.clientX - rect.left) / s - gx;
+        const y = (e.clientY - rect.top) / s;
+        const col = Math.floor(x / cellSize);
+        const row = Math.floor(y / cellSize);
+        if (col < 0 || col >= width || row < 0 || row >= rows()) return null;
+        if (row * width + col >= chars.length) return null;
+        return { col, row };
+      }
+      paper.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (solved) return;
+        keyMode = false;
+        const c = cellFromEvent(e);
+        if (!c) return;
+        // A second tap in the same column closes a range started by a single tap.
+        if (sel && sel.col === c.col && sel.r1 === sel.r2 && c.row !== sel.r1) {
+          sel.r2 = c.row;
+          dragging = false;
+          paint();
+          check();
+          return;
+        }
+        sel = { col: c.col, r1: c.row, r2: c.row };
+        dragging = true;
+        try {
+          paper.setPointerCapture(e.pointerId);
+        } catch (err) {}
+        paint();
+      });
+      paper.addEventListener('pointermove', (e) => {
+        if (!dragging || !sel) return;
+        const c = cellFromEvent(e);
+        if (!c) return;
+        if (c.row !== sel.r2) {
+          sel.r2 = c.row;
+          paint();
+        }
+      });
+      function endDrag() {
+        if (!dragging) return;
+        dragging = false;
+        if (sel && sel.r1 !== sel.r2) check();
+        else if (sel) setMsg('同じ列の、終わりの字も押してください。');
+      }
+      paper.addEventListener('pointerup', endDrag);
+      paper.addEventListener('pointercancel', endDrag);
+
+      minus.addEventListener('click', () => setWidth(width - 1));
+      plus.addEventListener('click', () => setWidth(width + 1));
+      document.getElementById('hintBtn').addEventListener('click', useHint);
+
+      // ---- keyboard ----
+      window.addEventListener('keydown', (e) => {
+        const k = e.key;
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(k)) e.preventDefault();
+        if (document.getElementById('title').classList.contains('on')) {
+          if (k === 'Enter' || k === ' ') begin(false);
+          return;
+        }
+        if (document.getElementById('end').classList.contains('on')) {
+          if (k === 'Enter' || k === ' ' || k === 'r' || k === 'R') begin(true);
+          if (k === 'Escape') toTitle();
+          return;
+        }
+        if (k === 'm' || k === 'M') return setSound(!soundOn);
+        if (solved) {
+          if (k === 'Enter' || k === ' ' || k === 'ArrowRight') next();
+          return;
+        }
+        if (k === '-' || k === 'q' || k === 'Q') return setWidth(width - 1);
+        if (k === '+' || k === '=' || k === ';' || k === 'e' || k === 'E') return setWidth(width + 1);
+        if (k === 'h' || k === 'H') return useHint();
+        if (k === 'Escape') {
+          sel = null;
+          paint();
+          return;
+        }
+        const moves = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+        if (moves[k]) {
+          keyMode = true;
+          const [dx, dy] = moves[k];
+          const nc = Math.max(0, Math.min(width - 1, cursor.col + dx));
+          const nr = Math.max(0, Math.min(rows() - 1, cursor.row + dy));
+          if (nr * width + nc < chars.length) cursor = { col: nc, row: nr };
+          paint();
+          return;
+        }
+        if (k === 'Enter' || k === ' ') {
+          keyMode = true;
+          if (sel && sel.open && sel.col === cursor.col && sel.r1 !== cursor.row) {
+            sel.r2 = cursor.row;
+            sel.open = false;
+            paint();
+            check();
+          } else {
+            sel = { col: cursor.col, r1: cursor.row, r2: cursor.row, open: true };
+            setMsg('同じ列の、終わりの字に動かして Enter。');
+            paint();
+          }
+        }
+      });
+
+      // ---- screens ----
+      function begin(fresh) {
+        const saved = load();
+        if (!fresh && saved && !saved.cleared && saved.stage > 0) {
+          hints = saved.hints || 0;
+          done = Array.isArray(saved.done) ? saved.done : [];
+          startLetter(Math.min(saved.stage, LETTERS.length - 1));
+        } else {
+          hints = 0;
+          done = [];
+          startLetter(0);
+        }
+      }
+      function toTitle() {
+        const saved = load();
+        const resume = saved && !saved.cleared && saved.stage > 0;
+        document.getElementById('startBtn').textContent = resume ? `つづきから（${saved.stage + 1}通目）` : 'はじめる';
+        document.getElementById('restartBtn').hidden = !resume;
+        show('title');
+      }
+      document.getElementById('startBtn').addEventListener('click', () => begin(false));
+      document.getElementById('restartBtn').addEventListener('click', () => begin(true));
+      document.getElementById('againBtn').addEventListener('click', () => begin(true));
+      document.getElementById('titleBtn').addEventListener('click', toTitle);
+      toTitle();
+    </script>
+  </body>
+</html>

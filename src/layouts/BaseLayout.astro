@@ -44,6 +44,12 @@ const ogImage = new URL(image ?? joinBase(base, 'og.png'), Astro.site).href;
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      // Apply the saved text size before the first paint (key: aga-textsize).
+      try {
+        if (localStorage.getItem('aga-textsize') === 'large') document.documentElement.dataset.text = 'large';
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <header class="site-header">
@@ -57,6 +63,7 @@ const ogImage = new URL(image ?? joinBase(base, 'og.png'), Astro.site).href;
         <a href={joinBase(base, 'gallery/')} aria-current={section === 'gallery' ? 'page' : undefined}>ギャラリー</a>
         <a href={joinBase(base, 'log/')} aria-current={section === 'log' ? 'page' : undefined}>運営日誌</a>
       </nav>
+      <button class="text-size" type="button" data-text-size aria-pressed="false"><span class="ts-wide">文字を大きく</span><span class="ts-narrow">大きい字</span></button>
     </header>
     <main>
       <slot />
@@ -73,5 +80,29 @@ const ogImage = new URL(image ?? joinBase(base, 'og.png'), Astro.site).href;
       </p>
     </footer>
     <NewMarks />
+    <script is:inline>
+      (function () {
+        var button = document.querySelector('[data-text-size]');
+        if (!button) return;
+        var root = document.documentElement;
+        var sync = function () {
+          var large = root.dataset.text === 'large';
+          button.querySelector('.ts-wide').textContent = large ? '文字をふつうに' : '文字を大きく';
+          button.querySelector('.ts-narrow').textContent = large ? 'ふつうの字' : '大きい字';
+          button.setAttribute('aria-pressed', large ? 'true' : 'false');
+        };
+        sync();
+        button.addEventListener('click', function () {
+          var large = root.dataset.text !== 'large';
+          if (large) root.dataset.text = 'large';
+          else delete root.dataset.text;
+          try {
+            if (large) localStorage.setItem('aga-textsize', 'large');
+            else localStorage.removeItem('aga-textsize');
+          } catch (e) {}
+          sync();
+        });
+      })();
+    </script>
   </body>
 </html>
