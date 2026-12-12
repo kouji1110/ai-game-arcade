@@ -1323,66 +1323,155 @@ a.tag:hover {
 
 .log-entries {
   display: grid;
-  gap: 36px;
+  gap: 14px;
   min-width: 0;
 }
 
-.log-entry h3 {
-  margin: 2px 0 12px;
-  font-size: 1.15rem;
+.log-entry {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+}
+
+.log-entry:last-child {
+  border-bottom: 0;
+}
+
+.log-entry summary {
+  display: grid;
+  gap: 4px;
+  cursor: pointer;
+  list-style: none;
+  padding-right: 28px;
+  position: relative;
+}
+
+.log-entry summary::-webkit-details-marker {
+  display: none;
+}
+
+.log-entry summary::after {
+  content: '+';
+  position: absolute;
+  right: 4px;
+  top: 0;
+  font-family: var(--mono);
+  color: var(--muted);
+}
+
+.log-entry[open] summary::after {
+  content: '−';
+}
+
+.log-title {
+  font-size: 1.08rem;
+  font-weight: 700;
   line-height: 1.5;
+}
+
+.log-entry summary:hover .log-title {
+  color: var(--accent);
+}
+
+.log-entry[open] .log-title {
+  margin-bottom: 6px;
 }
 
 .log-kinds {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   margin: 0;
   font-size: 0.75rem;
+  color: var(--muted);
 }
 
 .log-no {
-  color: var(--muted);
+  font-family: var(--mono);
   font-variant-numeric: tabular-nums;
-  margin-right: 4px;
 }
 
-.log-kind {
-  padding: 0 7px;
-  border-radius: 4px;
-  border: 1px solid currentColor;
-}
-
-.log-kind-site {
-  color: var(--accent-2);
+.log-kind::before {
+  content: '#';
+  opacity: 0.6;
 }
 
 .log-kind-game {
   color: var(--accent);
 }
 
-.log-kind-story {
-  color: #3f6fb0;
+.log-howto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 32px 0 0;
 }
 
-.log-kind-mystery {
-  color: #9a6a12;
+.log-toggle {
+  font: inherit;
+  padding: 6px 12px;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  cursor: pointer;
 }
 
-.log-kind-art {
-  color: #3c8450;
+.log-added {
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--line-strong);
 }
 
-@media (prefers-color-scheme: dark) {
-  .log-kind-story {
-    color: #8fb3e8;
-  }
-  .log-kind-mystery {
-    color: #e0b25e;
-  }
-  .log-kind-art {
-    color: #8fcf9c;
+.log-added-title {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.log-added-title span {
+  font-family: var(--mono);
+  color: var(--accent);
+}
+
+.log-added ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+
+.log-added li {
+  display: grid;
+  grid-template-columns: 9em 1fr;
+  gap: 12px;
+  font-size: 0.95rem;
+}
+
+.log-added-more summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.log-added-more ul {
+  margin-top: 4px;
+}
+
+.log-added-kind {
+  color: var(--muted);
+  font-size: 0.8rem;
+  padding-top: 0.15em;
+}
+
+@media (max-width: 560px) {
+  .log-added li {
+    grid-template-columns: 1fr;
+    gap: 0;
   }
 }
 
@@ -1429,7 +1518,6 @@ a.tag:hover {
   margin-top: 14px;
   border-left: 2px solid var(--accent);
   background: var(--surface);
-  border-radius: 0 8px 8px 0;
 }
 
 .log-section.is-next .log-label {
@@ -1441,7 +1529,6 @@ a.tag:hover {
   font-size: 0.88em;
   background: var(--surface-2);
   padding: 0 4px;
-  border-radius: 4px;
   overflow-wrap: anywhere;
 }
 
@@ -1534,27 +1621,28 @@ a.tag:hover {
   }
 }
 
-/* ---- 事件簿（マーダーミステリー） ---- */
+/* ---- マーダーミステリー ---- */
 [hidden] {
   display: none !important;
 }
 
 .case-head {
-  margin: 8px 0 28px;
+  margin: 8px 0 36px;
   max-width: 40em;
 }
 
 .case-kicker {
   margin: 0;
-  color: #d9a35f;
-  font-size: 0.85rem;
-  letter-spacing: 0.12em;
+  color: var(--accent);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
 }
 
 .case-head h1 {
-  font-size: clamp(1.7rem, 5vw, 2.4rem);
-  margin: 6px 0 10px;
-  letter-spacing: 0.06em;
+  font-size: clamp(2rem, 6vw, 3rem);
+  margin: 6px 0 14px;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 
 .case-lead {
@@ -1570,11 +1658,11 @@ a.tag:hover {
 .case-intro h2,
 .case-cast h2,
 .case-files h2 {
-  font-size: 1.15rem;
-  margin: 2.2em 0 0.6em;
-  padding-bottom: 6px;
-  border-bottom: 1px solid #3a3d63;
-  letter-spacing: 0.08em;
+  font-size: 1.05rem;
+  margin: 2.6em 0 0.8em;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-strong);
+  letter-spacing: 0.02em;
 }
 
 .case-intro table {
@@ -1586,14 +1674,15 @@ a.tag:hover {
 .case-intro td {
   text-align: left;
   vertical-align: top;
-  padding: 6px 14px 6px 0;
-  border-bottom: 1px solid #2c2f52;
+  padding: 7px 16px 7px 0;
+  border-bottom: 1px solid var(--line);
 }
 
 .case-intro th {
   white-space: nowrap;
-  color: #d9a35f;
+  color: var(--muted);
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .case-map {
@@ -1608,22 +1697,20 @@ a.tag:hover {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: 2px;
   max-width: 40em;
+  border-top: 1px solid var(--line);
 }
 
 .case-cast li {
   display: grid;
   grid-template-columns: minmax(8.5em, auto) 1fr;
   gap: 4px 18px;
-  padding: 10px 0;
-  border-bottom: 1px dashed #2c2f52;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
 }
 
 .cast-name {
   font-weight: 700;
-  letter-spacing: 0.04em;
 }
 
 .cast-name small {
@@ -1647,66 +1734,103 @@ a.tag:hover {
   max-width: 40em;
 }
 
+.pass-steps-title {
+  margin: 22px 0 0;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.pass-steps-note {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* How to pass one phone around, step by step. */
+.pass-steps {
+  max-width: 40em;
+  margin: 8px 0 8px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  border-top: 1px solid var(--line);
+}
+
+.pass-steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 2.2em 1fr;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.95rem;
+}
+
+.pass-steps li::before {
+  content: counter(step);
+  font-family: var(--mono);
+  color: var(--accent);
+}
+
 .envelopes {
   list-style: none;
   padding: 0;
-  margin: 16px 0;
+  margin: 20px 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 14px;
+  gap: 12px;
 }
 
+/* An envelope drawn with lines only: a flap and a seal, no shadows. */
 .envelope {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 22px 18px 18px;
-  background: #e9dfc9;
-  color: #3a2f22;
+  padding: 30px 18px 18px;
+  background: var(--surface);
+  color: var(--text);
   text-decoration: none;
-  border-radius: 3px;
-  box-shadow: 0 1px 0 rgb(0 0 0 / 0.25), 0 8px 18px rgb(0 0 0 / 0.25);
-  transition: transform 0.15s ease;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
   overflow: hidden;
 }
 
-/* The flap of the envelope. */
 .envelope::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;
-  height: 14px;
-  background: linear-gradient(to bottom right, transparent 49%, #d8caa9 50%) left / 50% 100% no-repeat,
-    linear-gradient(to bottom left, transparent 49%, #d8caa9 50%) right / 50% 100% no-repeat;
-  transform: scaleY(-1);
+  height: 18px;
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.5px), var(--line-strong) 50%, transparent calc(50% + 0.5px)) left / 50% 100% no-repeat,
+    linear-gradient(to top left, transparent calc(50% - 0.5px), var(--line-strong) 50%, transparent calc(50% + 0.5px)) right / 50% 100% no-repeat;
 }
 
 .envelope:hover,
 .envelope:focus-visible {
-  transform: translateY(-2px) rotate(-0.6deg);
+  background: var(--surface-2);
+  color: var(--text);
+  transform: translateY(-2px);
 }
 
 .envelope-to {
-  font-size: 0.75rem;
-  color: #a8322d;
-  border: 1px solid currentColor;
+  font-size: 0.72rem;
+  color: var(--accent);
   align-self: flex-start;
-  padding: 0 6px;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.08em;
 }
 
 .envelope-name {
-  margin-top: 8px;
-  font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
-  font-size: 1.15rem;
-  font-weight: 600;
+  margin-top: 4px;
+  font-size: 1.1rem;
+  font-weight: 700;
 }
 
 .envelope-gm {
   max-width: 260px;
-  background: #2b2620;
-  color: #efe6d2;
+  background: var(--text);
+  color: var(--bg);
   margin-top: 12px;
 }
 
@@ -1714,13 +1838,17 @@ a.tag:hover {
   display: none;
 }
 
-.envelope-gm .envelope-to {
-  color: #e0675f;
+.envelope-gm:hover,
+.envelope-gm:focus-visible {
+  background: var(--text);
+  color: var(--bg);
 }
 
 .gm-door {
-  margin-top: 24px;
+  margin-top: 28px;
   max-width: 40em;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
 }
 
 .gm-door summary {
@@ -1729,47 +1857,49 @@ a.tag:hover {
 }
 
 .seal {
-  max-width: 30em;
+  max-width: 32em;
   margin: 40px auto;
   padding: 36px 28px 32px;
   text-align: center;
-  background: #e9dfc9;
-  color: #3a2f22;
-  border-radius: 3px;
-  box-shadow: 0 18px 50px rgb(0 0 0 / 0.35);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
 }
 
 .seal-to {
   display: inline-block;
   margin: 0;
-  padding: 0 10px;
-  color: #a8322d;
-  border: 1.5px solid currentColor;
-  letter-spacing: 0.3em;
+  padding: 2px 10px;
+  color: var(--accent);
+  border: 1px solid currentColor;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
 }
 
 .seal-name {
   margin: 18px 0 12px;
-  font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
   font-size: 1.6rem;
-  font-weight: 600;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .seal-note {
   font-size: 0.92rem;
-  color: #6b5d4a;
+  color: var(--muted);
   text-align: left;
 }
 
 .seal-open,
-.handout-close button {
+.handout-close button,
+.handout-bar button {
   font: inherit;
   margin-top: 12px;
-  padding: 10px 26px;
+  padding: 12px 28px;
   border: 0;
-  border-radius: var(--radius);
-  background: #a8322d;
-  color: #fff7ea;
+  border-radius: 0;
+  background: var(--accent);
+  color: var(--on-accent);
   cursor: pointer;
 }
 
@@ -1780,18 +1910,67 @@ a.tag:hover {
 }
 
 .handout-close button {
-  background: transparent;
-  color: #7a7266;
-  border: 1px solid #c9bda6;
+  background: var(--ink, #2b2620);
+  color: var(--paper, #fbf9f4);
+}
+
+/* Stays at the top while reading, so the reader can always hide the page. */
+.handout-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 8px;
+  padding: 8px 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line-strong);
   font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.handout-bar button {
+  margin: 0;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+}
+
+.handout-toc {
+  margin: 0 0 1.6em;
+  padding: 0.6em 0;
+  border-top: 1px solid var(--ink-faint, #a0957f);
+  border-bottom: 1px solid var(--ink-faint, #a0957f);
+  font-family: var(--sans);
+  font-size: 0.85em;
+  line-height: 1.6;
+}
+
+.handout-toc p {
+  margin: 0 0 0.3em;
+  color: var(--ink-soft, #7a7266);
+}
+
+.handout-toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 2 14em;
+  column-gap: 2em;
+}
+
+.handout-toc a {
+  color: var(--ink);
 }
 
 .handout-body h2 {
   font-size: 1.15em;
   margin: 2.2em 0 0.6em;
   padding-left: 0.6em;
-  border-left: 4px solid #a8322d;
+  border-left: 3px solid var(--accent);
   line-height: 1.4;
+  scroll-margin-top: 64px;
 }
 
 .handout-body h3 {
@@ -1812,8 +1991,8 @@ a.tag:hover {
 .handout-body blockquote {
   margin: 1em 0;
   padding: 0.8em 1em;
-  background: #ebe3d1;
-  border-left: 3px solid #b9a98a;
+  background: rgb(0 0 0 / 0.04);
+  border-left: 2px solid var(--ink-faint, #a0957f);
 }
 
 .handout-body table {
@@ -1825,7 +2004,7 @@ a.tag:hover {
 
 .handout-body th,
 .handout-body td {
-  border-bottom: 1px solid #d6cbb4;
+  border-bottom: 1px solid rgb(0 0 0 / 0.12);
   padding: 6px 8px 6px 0;
   text-align: left;
   vertical-align: top;
@@ -1836,7 +2015,7 @@ a.tag:hover {
 }
 
 .handout-body strong {
-  background: linear-gradient(transparent 62%, #f2d58a 62%);
+  background: linear-gradient(transparent 64%, rgb(209 58 18 / 0.18) 64%);
   font-weight: 600;
 }
 
@@ -1849,7 +2028,8 @@ a.tag:hover {
   .site-footer,
   .back,
   .seal,
-  .handout-close {
+  .handout-close,
+  .handout-bar {
     display: none !important;
   }
   .handout[hidden] {

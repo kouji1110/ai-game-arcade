@@ -65,6 +65,13 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     <p>
       役が決まったら、<strong>自分の役の資料だけ</strong>を開いてください。ほかの人の資料を開くと、その人の秘密が見えてしまいます。リンクを各自のスマホに送るか、ひとつの端末を順番に回して使えます。
     </p>
+    <p class="pass-steps-title">1台のスマホを回して使うとき</p>
+    <ol class="pass-steps">
+      <li>受け取った人が、自分の役の封筒を押して「開いて読む」を押す。</li>
+      <li>読み終えたら、いちばん下の「読み終えたので閉じる」を押す（上の「閉じる」でも同じ）。</li>
+      <li>封筒の画面に戻ったのを確かめてから、次の人に渡す。ほかのアプリやタブに切りかえたときも、資料は自動で閉じます。</li>
+    </ol>
+    <p class="pass-steps-note">紙で配りたいときは、資料を開いてからブラウザの印刷を使うと、本文だけが印刷されます。</p>
     <ul class="envelopes">
       {
         cast.map((h) => (

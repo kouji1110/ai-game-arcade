@@ -7,6 +7,7 @@ import {
   inlineHtml,
   kindsOf,
   parseDevlog,
+  worksByDay,
 } from '../src/lib/devlog';
 import { logPath, sectionOf } from '../src/lib/paths';
 
@@ -123,5 +124,14 @@ describe('devlog helpers', () => {
   it('builds the log path and section', () => {
     expect(logPath('/ai-game-arcade/')).toBe('/ai-game-arcade/log/');
     expect(sectionOf('/ai-game-arcade/', '/ai-game-arcade/log/')).toBe('log');
+  });
+});
+
+describe('worksByDay', () => {
+  it('groups works by their Japan-time day, newest first', () => {
+    const w = (title: string, iso: string) => ({ kind: 'ゲーム', title, href: '#', publishedAt: new Date(iso) });
+    const byDay = worksByDay([w('late', '2026-12-11T16:30:00Z'), w('early', '2026-12-11T01:00:00Z'), w('b', '2026-12-10T16:00:00Z')]);
+    expect(byDay.get('2026-12-12')?.map((x) => x.title)).toEqual(['late']);
+    expect(byDay.get('2026-12-11')?.map((x) => x.title)).toEqual(['early', 'b']);
   });
 });

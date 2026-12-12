@@ -3,7 +3,8 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LogItems from '../../components/LogItems.astro';
 import devlogSource from '../../../docs/devlog.md?raw';
-import { LOG_KIND_LABELS, activeDays, formatLogDate, groupByDate, parseDevlog } from '../../lib/devlog';
+import { LOG_KIND_LABELS, activeDays, formatLogDate, groupByDate, parseDevlog, worksByDay } from '../../lib/devlog';
+import { artworkPath, gamePath, mysteryPath, storyPath } from '../../lib/paths';
 import { publishedGames } from '../../lib/games';
 import { publishedStories } from '../../lib/stories';
 import { publishedMysteries } from '../../lib/mysteries';
@@ -15,6 +16,21 @@ const games = publishedGames(await getCollection('games'));
 const stories = publishedStories(await getCollection('stories'));
 const mysteries = publishedMysteries(await getCollection('mysteries'));
 const artworks = publishedArtworks(await getCollection('artworks'));
+const base = import.meta.env.BASE_URL;
+const added = worksByDay([
+  ...games.map((g) => ({ kind: 'ゲーム', title: g.data.title, href: gamePath(base, g.id), publishedAt: g.data.publishedAt })),
+  ...stories.map((s) => ({
+    kind: s.data.series ? `連載 第${s.data.episode ?? 1}話` : '小説',
+    title: s.data.title,
+    href: storyPath(base, s.id),
+    publishedAt: s.data.publishedAt,
+  })),
+  ...mysteries.map((m) => ({ kind: 'マーダーミステリー', title: m.data.title, href: mysteryPath(base, m.id), publishedAt: m.data.publishedAt })),
+  ...artworks.map((a) => ({ kind: 'ギャラリー', title: a.data.title, href: artworkPath(base, a.id), publishedAt: a.data.publishedAt })),
+]);
+const latest = entries.length - 1;
+/** How many of a day's new works show before 「ほか N 件」. */
+const SHOWN = 6;
 
 // Short labels read faster than the full section names in the margin.
 const SHORT: Record<string, string> = {
@@ -43,6 +59,7 @@ const labelOf = (label: string) => (label.startsWith('次にやること') ? '�
     </dl>
   </section>
 
+  <p class="log-howto">各回の見出しを押すと、その回にやったことと理由が開きます。<button type="button" class="log-toggle" id="log-toggle">すべて開く</button></p>
   <div class="logbook">
     {
       groups.map((group) => (
@@ -52,24 +69,50 @@ const labelOf = (label: string) => (label.startsWith('次にやること') ? '�
             <span class="log-year">{group.date.slice(0, 4)}</span>
           </h2>
           <div class="log-entries">
+            {added.get(group.date) && (
+              <div class="log-added">
+                <p class="log-added-title">この日増えたもの <span>{added.get(group.date)!.length}</span></p>
+                <ul>
+                  {added.get(group.date)!.slice(0, SHOWN).map((w) => (
+                    <li>
+                      <span class="log-added-kind">{w.kind}</span>
+                      <a href={w.href}>{w.title}</a>
+                    </li>
+                  ))}
+                </ul>
+                {added.get(group.date)!.length > SHOWN && (
+                  <details class="log-added-more">
+                    <summary>ほか {added.get(group.date)!.length - SHOWN} 件を見る</summary>
+                    <ul>
+                      {added.get(group.date)!.slice(SHOWN).map((w) => (
+                        <li>
+                          <span class="log-added-kind">{w.kind}</span>
+                          <a href={w.href}>{w.title}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </div>
+            )}
             {group.entries.map((entry) => (
-              <article class="log-entry" id={`entry-${entry.index + 1}`}>
-                <header>
-                  <p class="log-kinds">
+              <details class="log-entry" id={`entry-${entry.index + 1}`} open={entry.index === latest}>
+                <summary>
+                  <span class="log-kinds">
                     <span class="log-no">No.{entry.index + 1}</span>
                     {entry.kinds.map((k) => (
                       <span class={`log-kind log-kind-${k}`}>{LOG_KIND_LABELS[k]}</span>
                     ))}
-                  </p>
-                  <h3>{entry.title}</h3>
-                </header>
+                  </span>
+                  <span class="log-title">{entry.title}</span>
+                </summary>
                 {entry.sections.map((section) => (
                   <div class={`log-section${section.label.startsWith('次にやること') ? ' is-next' : ''}`}>
                     {section.label && <p class="log-label">{labelOf(section.label)}</p>}
                     <LogItems items={section.items} />
                   </div>
                 ))}
-              </article>
+              </details>
             ))}
           </div>
         </section>
@@ -80,3 +123,20 @@ const labelOf = (label: string) => (label.startsWith('次にやること') ? '�
     この日誌はリポジトリの <code>docs/devlog.md</code> をそのまま表示しています。AIが書いた記録なので、言い回しが作業メモ風なのはご容赦ください。
   </p>
 </BaseLayout>
+
+<script>
+  const toggle = document.getElementById('log-toggle');
+  const all = () => [...document.querySelectorAll<HTMLDetailsElement>('details.log-entry')];
+  toggle?.addEventListener('click', () => {
+    const openAll = all().some((d) => !d.open);
+    all().forEach((d) => (d.open = openAll));
+    toggle.textContent = openAll ? 'すべて閉じる' : 'すべて開く';
+  });
+  // A link to #entry-N opens that entry.
+  const hash = location.hash.slice(1);
+  const target = hash ? document.getElementById(hash) : null;
+  if (target instanceof HTMLDetailsElement) {
+    target.open = true;
+    target.scrollIntoView();
+  }
+</script>

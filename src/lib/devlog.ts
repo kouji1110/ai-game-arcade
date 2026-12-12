@@ -10,6 +10,8 @@
  *     - bullet
  */
 
+import { jstDay } from './dates';
+
 export interface LogItem {
   text: string;
   children: LogItem[];
@@ -168,4 +170,21 @@ export function formatLogDate(date: string): string {
   if (Number.isNaN(d.getTime())) return date;
   const week = '日月火水木金土'[d.getUTCDay()];
   return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${week}）`;
+}
+
+export interface DatedWork {
+  kind: string;
+  title: string;
+  href: string;
+  publishedAt: Date;
+}
+
+/** Works published on each JST day ("YYYY-MM-DD" → works, newest first), for the log's 「この日増えたもの」. */
+export function worksByDay<T extends DatedWork>(works: readonly T[]): Map<string, T[]> {
+  const byDay = new Map<string, T[]>();
+  for (const w of [...works].sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime())) {
+    const day = jstDay(w.publishedAt);
+    byDay.set(day, [...(byDay.get(day) ?? []), w]);
+  }
+  return byDay;
 }

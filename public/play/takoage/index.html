@@ -1181,9 +1181,9 @@
         center('凧あげ', 205, 68, '#b6392c', true);
         ctx.font = `13px ${SERIF}`;
         center('三が日、枯れた田んぼで', 232, 14, '#6b5a3c', false);
-        const lines = ['おしているあいだ、糸を引く。はなすと、ゆるむ。', '突風の前にはゆるめて、なぎには引く。', '稲わら・旗・煙・カラスで風を読もう。', '小刻みに何度も引くと、糸が張りつめる。'];
+        const lines = ['おしているあいだ、糸を引く。はなすと、ゆるむ。', '突風の前にはゆるめて、風が止んだら引く。', '稲わら・旗・煙・カラスで風を読もう。', '小刻みに何度も引くと、糸が張りつめる。'];
         lines.forEach((s, i) => center(s, 276 + i * 27, 17, '#26304d', false));
-        const blink = 0.55 + 0.45 * Math.sin(clock * 3);
+        const blink = 0.775 + 0.225 * Math.sin(clock * 3);
         ctx.globalAlpha = blink;
         center('タップ / Space / Enter ではじめる', 396, 18, '#2b3a6c', true);
         ctx.globalAlpha = 1;
@@ -1222,9 +1222,9 @@
         ctx.fillStyle = '#b6392c';
         ctx.fillText(total + '点', 610, 332);
         center(titleFor(total), 396, 40, '#2b3a6c', true);
-        center(isNewBest ? '自己ベスト更新' : 'これまでの最高　' + best + '点', 428, 15, isNewBest ? '#b6392c' : '#6b5a3c', isNewBest);
+        center(isNewBest ? 'さいこう更新' : 'これまでの最高　' + best + '点', 428, 15, isNewBest ? '#b6392c' : '#6b5a3c', isNewBest);
         if (stateT > 0.9) {
-          ctx.globalAlpha = 0.55 + 0.45 * Math.sin(clock * 3);
+          ctx.globalAlpha = 0.775 + 0.225 * Math.sin(clock * 3);
           center('タップ / Space / Enter でもう一度', 480, 17, '#2b3a6c', true);
           ctx.globalAlpha = 1;
         }

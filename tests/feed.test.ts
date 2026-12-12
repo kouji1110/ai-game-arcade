@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildRss, escapeXml, jstEvening, sortFeedItems, type FeedItem } from '../src/lib/feed';
+import { buildRss, escapeXml, jstDayStart, sortFeedItems, type FeedItem } from '../src/lib/feed';
 
 const item = (title: string, iso: string): FeedItem => ({
   title,
@@ -15,7 +15,7 @@ describe('feed', () => {
   });
 
   it('dates devlog days at 22:00 JST', () => {
-    expect(jstEvening('2026-12-11').toISOString()).toBe('2026-12-11T13:00:00.000Z');
+    expect(jstDayStart('2026-12-11').toISOString()).toBe('2026-12-10T15:00:00.000Z');
   });
 
   it('sorts newest first, ties by title, and caps the list', () => {

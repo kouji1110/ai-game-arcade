@@ -1299,7 +1299,7 @@
             txt('交換ずみ', HOLD.cx, HOLD.cy + 6, 18, '#f3e3c3', 'center', 'bold');
           }
         }
-        btn('help', BTN_HELP.x, BTN_HELP.y, BTN_HELP.w, BTN_HELP.h, '役の一覧', { size: 22 });
+        btn('help', BTN_HELP.x, BTN_HELP.y, BTN_HELP.w, BTN_HELP.h, '得点表', { size: 22 });
         btn('sound', BTN_SND.x, BTN_SND.y, BTN_SND.w, BTN_SND.h, sound ? '音 ON' : '音 OFF', { size: 22 });
         txt('空いた仕切りをタップして置く', 360, 957 - 8, 16, 'rgba(240,222,180,0.55)', 'center', 'normal');
       }
@@ -1309,7 +1309,7 @@
         ui.length = 0;
         ui.push({ id: 'closehelp', x: 0, y: 0, w: W, h: H });
         paper(50, 100, 620, 760);
-        txt('役の一覧', 360, 170, 42, '#4a2a18', 'center', 'bold');
+        txt('得点表', 360, 170, 42, '#4a2a18', 'center', 'bold');
         txt('縦4本・横4本、あわせて8本の列がそれぞれ得点します', 360, 205, 18, '#7a5030', 'center', 'normal', 560);
         HANDS.forEach((h, i) => {
           const y = 260 + i * 68;
@@ -1322,7 +1322,7 @@
         });
         const yb = 260 + 7 * 68;
         txt('四色ボーナス +15', 100, yb - 2, 28, '#b3261a', 'left', 'bold');
-        txt('4枚の色がすべて違うと、役に足されます', 100, yb + 30, 18, '#6a4a30', 'left', 'normal', 520);
+        txt('4枚の色がすべて違うと、得点に足されます', 100, yb + 30, 18, '#6a4a30', 'left', 'normal', 520);
         txt('順は 9→1 のつながりなし。ななめは数えません。', 360, 800, 18, '#7a5030', 'center', 'normal', 560);
         txt('タップ / Y キーで閉じる', 360, 832, 16, '#9a7a50', 'center', 'normal');
       }
@@ -1334,7 +1334,7 @@
         txt('おせちを詰める、ひとり用カードパズル', 360, 232, 22, '#7a5030', 'center', 'normal');
         const lines = [
           '重箱の4×4のすきまに、おせちの札を1枚ずつ詰めよう。',
-          '縦4列・横4列がそろえた「役」で得点します。',
+          '縦4列・横4列ごとに、そろい方で得点します。',
           '同じ数・連続した数・同じ色を狙おう。4色そろえばボーナス。',
           '「取り皿」で1手に1回だけ、札を取りかえられます。',
         ];
@@ -1342,7 +1342,7 @@
         const dd = dailyBest(jstToday().ymd);
         btn('daily', 110, 440, 500, 92, 'きょうの重箱', { primary: true, size: 34, sub: dd ? `きょうの記録 ${dd}点` : 'きょうの記録 まだありません' });
         btn('free', 110, 548, 500, 78, 'ふだんの重箱', { light: true, size: 28, sub: best ? `さいこう ${best}点` : '毎回ちがう配りで遊ぶ' });
-        btn('help', 110, 642, 240, 56, '役の一覧', { light: true, size: 22 });
+        btn('help', 110, 642, 240, 56, '得点表', { light: true, size: 22 });
         btn('sound', 370, 642, 240, 56, sound ? '音 ON' : '音 OFF', { light: true, size: 22 });
         const sample = [
           { n: 5, s: 0 },
@@ -1351,7 +1351,7 @@
           { n: 4, s: 3 },
         ];
         sample.forEach((c, i) => drawCard(c, 110 + i * 130, 726, 100, { shadow: true, rot: (i - 1.5) * 0.04 }));
-        txt('Enter: きょう　N: ふだん　Y: 役', 360, 852, 16, '#8a6a40', 'center', 'normal');
+        txt('Enter: きょう　N: ふだん　Y: 得点表', 360, 852, 16, '#8a6a40', 'center', 'normal');
       }
       function drawResult() {
         const p = ease((t - resultAt) / 0.5);

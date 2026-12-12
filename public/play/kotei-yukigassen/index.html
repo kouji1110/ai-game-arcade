@@ -1309,7 +1309,7 @@
         ctx.font = '13px ' + FONT;
         ctx.fillStyle = C.dim;
         ctx.fillText('赤い斜線のマスは、相手に次の番でねらわれる場所。', W / 2, 462);
-        const pulse = 0.65 + Math.sin(time * 3) * 0.35;
+        const pulse = 0.775 + Math.sin(time * 3) * 0.225;
         ctx.globalAlpha = pulse;
         ctx.fillStyle = C.our;
         ctx.font = 'bold 22px ' + FONT;
@@ -1334,7 +1334,7 @@
           ctx.font = '12px ' + FONT;
           ctx.fillStyle = on ? C.dim : '#c5c5c0';
           const best = bestRounds[b.i];
-          ctx.fillText(b.locked ? 'まだ' : best ? best + '回で勝ち' : '未勝利', b.x + b.w / 2, b.y + 52);
+          ctx.fillText(b.locked ? 'まだ' : best ? best + '回で勝ち' : '勝ちなし', b.x + b.w / 2, b.y + 52);
         }
         ctx.font = '12px ' + FONT;
         ctx.fillStyle = C.dim;

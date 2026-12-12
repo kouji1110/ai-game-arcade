@@ -2428,7 +2428,7 @@
         const lines = ['入ってきたお客の靴が、どの箱に入ったか', '覚えておこう。湯から上がったお客が来たら、', 'その箱をタップ。'];
         lines.forEach((l, i) => text(l, W / 2, cy + 90 + i * 34, 22, '#3a2414', 'center', SANS, '700'));
         const ly = cy + 90 + lines.length * 34 + 22;
-        text('まちがい・待たせすぎは湯札を一枚うしなう。', W / 2, ly, 19, '#6b4a2a', 'center', SANS, '700');
+        text('まちがい・待たせすぎは湯札を一枚なくす。', W / 2, ly, 19, '#6b4a2a', 'center', SANS, '700');
         text('湯札三枚で店じまい。', W / 2, ly + 28, 19, '#6b4a2a', 'center', SANS, '700');
         text(best > 0 ? 'さいこう ' + best + ' 点' : 'まだ記録なし', W / 2, cy + ch - 36, 26, '#8c2f28', 'center', SERIF, '900');
         const r = btnRects();
@@ -2483,7 +2483,7 @@
         // score
         text('' + r.total, W / 2, cy + 308, 74, '#3a2414', 'center', SERIF, '900');
         text('点', W / 2 + ctx.measureText('' + r.total).width / 2 + 24, cy + 322, 24, '#3a2414', 'center', SERIF, '900');
-        if (r.isNew) outlined('自己ベスト更新', W / 2, cy + 358, 24, '#fff1c0', '#8c2f28', SERIF);
+        if (r.isNew) outlined('さいこう更新', W / 2, cy + 358, 24, '#fff1c0', '#8c2f28', SERIF);
         else text('さいこう ' + best + ' 点', W / 2, cy + 358, 22, '#8c2f28', 'center', SERIF, '900');
         // details
         const det = ['お客 ' + r.served + ' 人', '最高 ' + r.maxCombo + ' 連続', 'まちがい ' + r.mistakes + ' / 待たせた ' + r.timeouts];

@@ -51,17 +51,24 @@ const pageTitle = isAnswer ? `解答編 — ${mystery.data.title}` : `${who}の�
     <button type="button" class="seal-open" id="seal-open">{sealButton}</button>
   </div>
 
-  <article class="paper handout" id="handout" hidden>
+  <div class="handout-bar" id="handout-bar" hidden>
+    <span>{isGm ? (isAnswer ? '解答編' : '進行役の資料') : `${handout.data.name} 役の資料`}を表示中</span>
+    <button type="button" data-close>閉じる</button>
+  </div>
+  <article class="paper handout" id="handout" hidden data-auto-close={isGm ? undefined : ''}>
     <div class="paper-scroll">
       <header class="story-head">
         <p class="story-genre">{mystery.data.title}・{paperKind}</p>
         <h1 class="story-title">{paperTitle}</h1>
         {!isGm && handout.data.reading && <p class="story-meta">{handout.data.reading}</p>}
       </header>
+      {isGm && <nav class="handout-toc" id="handout-toc" aria-label="目次" hidden><p>目次</p><ul /></nav>}
       <div class="story-body handout-body" id="handout-body"></div>
       <SealedContent id="sealed-payload"><Content /></SealedContent>
     </div>
-    <p class="handout-close"><button type="button" id="seal-close">閉じる（画面から隠す）</button></p>
+    <p class="handout-close">
+      <button type="button" data-close>{isGm ? '閉じる（画面から隠す）' : '読み終えたので閉じる'}</button>
+    </p>
   </article>
   <noscript><p class="seal-note">この資料を開くには JavaScript を有効にしてください。</p></noscript>
 </BaseLayout>
@@ -73,19 +80,62 @@ const pageTitle = isAnswer ? `解答編 — ${mystery.data.title}` : `${who}の�
   const payload = document.getElementById('sealed-payload');
   const seal = document.getElementById('seal');
   const handout = document.getElementById('handout');
-  document.getElementById('seal-open')?.addEventListener('click', () => {
+  const bar = document.getElementById('handout-bar');
+  const toc = document.getElementById('handout-toc');
+
+  function buildToc() {
+    const list = toc?.querySelector('ul');
+    if (!toc || !list || !body) return;
+    const heads = [...body.querySelectorAll('h2')];
+    if (heads.length < 3) return;
+    list.replaceChildren(
+      ...heads.map((h, i) => {
+        h.id = `part-${i + 1}`;
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = `#${h.id}`;
+        a.textContent = h.textContent ?? '';
+        li.append(a);
+        return li;
+      }),
+    );
+    toc.hidden = false;
+  }
+
+  function open() {
     if (!seal || !handout || !body || !payload) return;
-    if (!body.hasChildNodes()) body.innerHTML = decodeSealed(payload.textContent ?? '');
+    if (!body.hasChildNodes()) {
+      body.innerHTML = decodeSealed(payload.textContent ?? '');
+      buildToc();
+    }
     seal.hidden = true;
     handout.hidden = false;
+    if (bar) bar.hidden = false;
     handout.scrollIntoView({ block: 'start' });
-  });
-  document.getElementById('seal-close')?.addEventListener('click', () => {
+  }
+
+  function close() {
     if (!seal || !handout) return;
     handout.hidden = true;
+    if (bar) bar.hidden = true;
     // Take the text out of the page again, so reader view and find-in-page cannot reach it.
     body?.replaceChildren();
+    toc?.querySelector('ul')?.replaceChildren();
+    if (toc) toc.hidden = true;
     seal.hidden = false;
     window.scrollTo({ top: 0 });
+  }
+
+  document.getElementById('seal-open')?.addEventListener('click', open);
+  document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
+  // A character's handout closes itself when the phone leaves this tab or this page,
+  // so it is never handed to the next player still open.
+  if (handout?.hasAttribute('data-auto-close')) {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') close();
+    });
+  }
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) close();
   });
 </script>

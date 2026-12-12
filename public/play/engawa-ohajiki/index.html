@@ -467,7 +467,7 @@
           let sub = msg;
           if (stageMisses === 0) {
             score += 50;
-            sub = (msg ? msg + '　' : '') + 'しくじりなし ＋50';
+            sub = (msg ? msg + '　' : '') + 'ミスなし ＋50';
             if (lives < 3) {
               lives++;
               sub += '・結び目がひとつ戻った';
@@ -1113,7 +1113,7 @@
           '一枚を指でつまんで、うしろへ引いて、はなす。',
           'ほかの一枚だけに当てたら、それをもらえる。',
           '二枚にふれる・からぶり・縁から落ちるは',
-          'しくじり。結び目が三つほどけたらおしまい。',
+          'ミス。結び目が三つほどけたらおしまい。',
         ];
         lines.forEach((l, i) => ctx.fillText(l, W / 2, 262 + i * 30));
         ctx.font = `14px ${FONT}`;
@@ -1125,7 +1125,7 @@
         }
         ctx.fillStyle = '#3b2a1a';
         ctx.font = `600 20px ${FONT}`;
-        const blink = 0.55 + 0.45 * Math.sin(performance.now() / 380);
+        const blink = 0.775 + 0.225 * Math.sin(performance.now() / 380);
         ctx.globalAlpha = blink;
         ctx.fillText('タップ／Space ではじめる', W / 2, 525);
         ctx.globalAlpha = 1;

@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import devlogSource from '../../docs/devlog.md?raw';
 import { parseDevlog } from '../lib/devlog';
-import { buildRss, jstEvening, type FeedItem } from '../lib/feed';
+import { buildRss, jstDayStart, type FeedItem } from '../lib/feed';
 import { publishedGames } from '../lib/games';
 import { publishedMysteries } from '../lib/mysteries';
 import { artworkPath, gamePath, joinBase, logPath, mysteryPath, storyPath } from '../lib/paths';
@@ -51,7 +51,7 @@ export const GET: APIRoute = async ({ site }) => {
   const logs: FeedItem[] = parseDevlog(devlogSource).map((e) => {
     const did = e.sections.find((s) => s.label === 'やったこと')?.items[0]?.text ?? '';
     // Several entries can share a date; keep file order by nudging each one a minute later.
-    const date = new Date(jstEvening(e.date).getTime() + e.index * 60_000);
+    const date = new Date(jstDayStart(e.date).getTime() + e.index * 60_000);
     return {
       title: `運営日誌 No.${e.index + 1} ${e.title}`,
       link: abs(`${logPath(base)}#entry-${e.index + 1}`),

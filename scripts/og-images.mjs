@@ -25,15 +25,15 @@ try {
     const svg = readFileSync(join(playDir, slug, game.thumbnail), 'utf8');
     await page.setContent(`<!doctype html><meta charset="utf-8">
       <style>
-        html,body{margin:0;width:1200px;height:750px;overflow:hidden;background:#0f1020}
+        html,body{margin:0;width:1200px;height:750px;overflow:hidden;background:#f3f1ec}
         .art{position:absolute;inset:0}
         .art svg{width:100%;height:100%;display:block}
-        .mark{position:absolute;right:28px;bottom:24px;padding:8px 16px;border-radius:999px;
-          background:rgba(15,16,32,.78);color:#eceefe;font:600 22px/1 "Noto Sans JP","IPAPGothic",sans-serif;letter-spacing:.04em}
-        .mark b{color:#ffcc33;font-weight:600}
+        .mark{position:absolute;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:12px 20px;
+          background:#f3f1ec;color:#141311;font:700 22px/1 "Helvetica Neue","Noto Sans JP",sans-serif;letter-spacing:-.01em}
+        .mark b{display:block;width:16px;height:16px;background:#d13a12}
       </style>
       <div class="art">${svg.replace(/<\?xml[^>]*>/, '')}</div>
-      <div class="mark"><b>&#9654;</b> AI Game Arcade</div>`);
+      <div class="mark"><b></b>AI Game Arcade</div>`);
     await page.evaluate(() => {
       const el = document.querySelector('.art svg');
       el.removeAttribute('width');

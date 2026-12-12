@@ -24,9 +24,12 @@ export function escapeXml(text: string): string {
     .replace(/'/g, '&apos;');
 }
 
-/** Devlog dates (YYYY-MM-DD) are Japan time; publish them at 22:00 JST, when the daily run happens. */
-export function jstEvening(date: string): Date {
-  return new Date(`${date}T22:00:00+09:00`);
+/**
+ * Devlog dates (YYYY-MM-DD) are Japan time. Entries are dated from the start of that JST day
+ * (the run's exact hour is not recorded), so a feed reader never sees one in the future.
+ */
+export function jstDayStart(date: string): Date {
+  return new Date(`${date}T00:00:00+09:00`);
 }
 
 /** Newest first, ties broken by title, capped at `limit`. Returns a new array. */

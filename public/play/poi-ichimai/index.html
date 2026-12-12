@@ -938,7 +938,7 @@
         ctx.fillText('きんぎょ', 724, 104);
         ctx.font = '12px "Hiragino Sans", "Noto Sans JP", sans-serif';
         ctx.fillStyle = '#6b5a50';
-        ctx.fillText('一匹のねうち', 724, 122);
+        ctx.fillText('一匹の点数', 724, 122);
         KIND_ORDER.forEach((kind, i) => {
           const k = KINDS[kind];
           const yy = 152 + i * 46;
@@ -1020,7 +1020,7 @@
           ctx.fillText(l.t, W / 2, 230 + i * 34);
         });
         if (foot) {
-          ctx.fillStyle = `rgba(255,227,160,${0.6 + 0.4 * Math.sin(time * 3)})`;
+          ctx.fillStyle = `rgba(255,227,160,${0.775 + 0.225 * Math.sin(time * 3)})`;
           ctx.font = '600 19px "Hiragino Sans", "Noto Sans JP", sans-serif';
           ctx.fillText(foot, W / 2, 530);
         }
@@ -1032,7 +1032,7 @@
         if (s < 12) return 'なかなかの手つき';
         if (s < 22) return '屋台のおじさんが二度見する';
         if (s < 35) return 'となりの子に教えてあげて';
-        return 'すくい名人。出禁寸前';
+        return 'すくい名人。店主が青ざめる';
       }
 
       function draw() {

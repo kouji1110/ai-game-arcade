@@ -480,7 +480,7 @@
         lightHouse();
         if (perfectRun % 3 === 0 && lives < MAX_LIVES) {
           lives++;
-          popups.push({ text: '灯が持ちなおした', color: '#ffb35c', t: clock(), x: KID_X + 10, y: GROUND - 150 });
+          popups.push({ text: '灯が元気になった', color: '#ffb35c', t: clock(), x: KID_X + 10, y: GROUND - 150 });
         }
       }
 
@@ -1215,7 +1215,7 @@
         ctx.fillText('打つ：Space・Enter・タップ（画面のどこでも）', W / 2, 270);
         ctx.fillStyle = '#d6ccb2';
         ctx.font = `15px ${SERIF}`;
-        ctx.fillText('ぴったり打ち返せた家には灯りがともる。しくじると提灯の火が弱まり、四つ消えたらおしまい。', W / 2, 300);
+        ctx.fillText('ぴったり打ち返せた家には灯りがともる。まちがえると提灯の火が弱まり、四つ消えたらおしまい。', W / 2, 300);
         ctx.fillText('Esc で一時停止 ／ M で音のオン・オフ', W / 2, 324);
         if (save.best > 0) {
           ctx.fillStyle = '#efe6cf';
@@ -1243,7 +1243,7 @@
         ctx.font = `12px ${SERIF}`;
         ctx.fillStyle = '#9b927e';
         ctx.fillText('（← → キーでも）', W / 2, 508);
-        const pulse = 0.6 + Math.sin(now * 4) * 0.4;
+        const pulse = 0.775 + Math.sin(now * 4) * 0.225;
         ctx.globalAlpha = pulse;
         ctx.fillStyle = '#efe6cf';
         ctx.font = `bold 22px ${SERIF}`;

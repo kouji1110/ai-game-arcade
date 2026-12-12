@@ -1539,7 +1539,7 @@
       function rankOf(y) {
         if (y < 1500) return 'ひまな夜';
         if (y < 3000) return 'まずまずの夜';
-        if (y < 4500) return '繁盛';
+        if (y < 4500) return 'にぎわった夜';
         return '行列のできる屋台';
       }
       function drawEnd(tm) {
@@ -1563,7 +1563,7 @@
         text('本日の売上', 300, y + 118, 18, '#6a5236', 'center', 'normal');
         text('¥' + S.yen, 300, y + 170, 64, '#a2342a');
         text(rankOf(S.yen), 300, y + 236, 30, ink);
-        if (newBest) text('自己ベスト更新', 300, y + 276, 18, '#a2342a');
+        if (newBest) text('さいこう更新', 300, y + 276, 18, '#a2342a');
         else text('最高　' + best.yen + '円', 300, y + 276, 17, '#6a5236', 'center', 'normal');
         const rows = [
           ['お客さん', S.served + ' 人'],
