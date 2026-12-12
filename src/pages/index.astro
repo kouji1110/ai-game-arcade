@@ -5,7 +5,7 @@ import GameCard from '../components/GameCard.astro';
 import TagList from '../components/TagList.astro';
 import PlayedFilter from '../components/PlayedFilter.astro';
 import { collectTags, firstSentence, publishedGames } from '../lib/games';
-import { publishedStories } from '../lib/stories';
+import { publishedStories, shelfEntries } from '../lib/stories';
 import ShelfMarks from '../components/ShelfMarks.astro';
 import { mysteryFormat, publishedMysteries } from '../lib/mysteries';
 import { publishedArtworks } from '../lib/artworks';
@@ -21,6 +21,8 @@ const allStories = publishedStories(await getCollection('stories'));
 const allMysteries = publishedMysteries(await getCollection('mysteries'));
 const allArtworks = publishedArtworks(await getCollection('artworks'));
 const stories = allStories.slice(0, 3);
+// A serial counts as one work, so the count matches the shelf on /stories/.
+const storyWorks = shelfEntries(allStories).length;
 const mysteries = allMysteries.slice(0, 2);
 const artworks = allArtworks.slice(0, 3);
 const base = import.meta.env.BASE_URL;
@@ -86,7 +88,7 @@ const dailies = [
       </ul>
       <p class="today-counts">
         <a href={gamesPath(base)}>ゲーム <b>{games.length}</b></a>
-        <a href={storiesPath(base)}>小説 <b>{allStories.length}</b></a>
+        <a href={storiesPath(base)}>小説 <b>{storyWorks}</b></a>
         <a href={mysteriesPath(base)}>ミステリー <b>{allMysteries.length}</b></a>
         <a href={galleryPath(base)}>絵 <b>{allArtworks.length}</b></a>
       </p>
@@ -121,7 +123,7 @@ const dailies = [
       <section class="home-section" aria-labelledby="home-shelf-title">
         <div class="sec-head">
           <h2 id="home-shelf-title">新しい小説</h2>
-          <span class="sec-count">全{allStories.length}話</span>
+          <span class="sec-count">全{storyWorks}作品</span>
           <a class="sec-more" href={storiesPath(base)}>もっと見る</a>
         </div>
         <ol class="shelf">

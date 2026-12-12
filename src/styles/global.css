@@ -1412,6 +1412,35 @@ a.tag:hover {
   margin-block-start: 0.6em;
 }
 
+/* Section headings inside a story (e.g. dated revisions of a web page). */
+.story-body h2 {
+  margin-block: 2.6em 1em;
+  padding-block-start: 0.6em;
+  border-block-start: 1px solid var(--ink-faint);
+  font-size: 0.86em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A paragraph that is only bold text (a question line) gets room above it. */
+.story-body p:has(> strong:first-child) {
+  margin-block-start: 1.4em;
+}
+
+.story-body h2 + p:has(> strong:first-child) {
+  margin-block-start: 0;
+}
+
+/* Who sent a question line. */
+.story-body p > strong + small {
+  display: block;
+  font-size: 0.78em;
+  color: var(--ink-soft);
+  letter-spacing: 0.04em;
+}
+
 /* Short handwritten lines, one per household or speaker. */
 .story-body ul {
   list-style: none;
