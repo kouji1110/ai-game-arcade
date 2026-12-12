@@ -28,6 +28,7 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
                 {mysteryFormat(m.data)}
               </span>
               <span class="shelf-title">{m.data.title}</span>
+              {m.data.contentNote && <span class="content-note">おとな向け・{m.data.contentNote}</span>}
               <span class="shelf-desc">{m.data.description}</span>
               <span class="shelf-meta">
                 <time datetime={m.data.publishedAt.toISOString()}>{fmt(m.data.publishedAt)}</time>

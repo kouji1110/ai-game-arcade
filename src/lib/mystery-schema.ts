@@ -17,6 +17,8 @@ export const mysterySchema = z.object({
    * the public introduction.
    */
   gameMaster: z.boolean().default(true),
+  /** Short note on heavy themes, shown as 「おとな向け・…」 in lists and on the intro page. */
+  contentNote: z.string().min(1).max(40).optional(),
   publishedAt: date,
   aiTools: z.array(z.string().min(1)).min(1),
   draft: z.boolean().default(false),

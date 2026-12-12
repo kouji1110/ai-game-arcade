@@ -7,5 +7,6 @@
   "controls": "← → キー（または A / D）で移動。スマホ・マウスはドラッグで移動。スペースかタップでスタート。",
   "thumbnail": "thumbnail.svg",
   "ogImage": "og.png",
-  "aspectRatio": "4:3"
+  "aspectRatio": "4:3",
+  "draft": true
 }

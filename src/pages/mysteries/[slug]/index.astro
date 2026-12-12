@@ -36,6 +36,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     <p class="case-kicker">事件簿・{mysteryFormat(mystery.data)}</p>
     <h1>{title}</h1>
     <p class="case-lead">{description}</p>
+    {mystery.data.contentNote && <p class="content-note">おとな向け・{mystery.data.contentNote}</p>}
   </header>
 
   <article class="case-intro">

@@ -1,0 +1,13 @@
+---
+import { rubyParts } from '../lib/ruby';
+
+interface Props {
+  title: string;
+  kana?: string;
+}
+
+const { title, kana } = Astro.props;
+const parts = kana ? rubyParts(title, kana) : [{ text: title }];
+---
+
+{parts.map((p) => (p.rt ? <ruby>{p.text}<rt>{p.rt}</rt></ruby> : p.text))}

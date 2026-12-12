@@ -17,6 +17,8 @@ export function isValidSlug(value: string): boolean {
 /** Schema for public/play/<slug>/game.json. */
 export const gameSchema = z.object({
   title: z.string().min(1).max(60),
+  /** Reading of the title in kana, shown as furigana (ruby) for young readers. */
+  titleKana: z.string().regex(/^[ぁ-んァ-ヶー・　 ]+$/).max(60).optional(),
   description: z.string().min(1).max(300),
   tags: z.array(z.string().regex(SLUG_PATTERN)).min(1).max(8),
   publishedAt: z.coerce.date().refine((d) => !Number.isNaN(d.getTime()), 'Invalid date'),

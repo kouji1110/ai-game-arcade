@@ -3,6 +3,7 @@ title: 最後の十時
 description: 店じまいの夜、雪の商店街。百を超える時計が一斉に十時を打った四十分後、老いた時計職人は工房で冷たくなっていた。床に落ちた置き時計は、九時五十二分を指して止まっている。
 players: 4
 playTime: 約2時間
+contentNote: 人の死を扱います
 publishedAt: 2026-12-11T22:57:00+09:00
 aiTools:
   - Claude

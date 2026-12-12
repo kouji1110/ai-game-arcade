@@ -1990,3 +1990,27 @@ main {
   line-height: 1.8;
   font-size: 0.95rem;
 }
+
+/* Furigana on titles of games marked こどもも */
+ruby rt {
+  font-size: 0.5em;
+  font-weight: normal;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.tag.tag-kodomo {
+  background: #f3d7a8;
+  color: #4a3311;
+}
+
+.content-note {
+  display: inline-block;
+  justify-self: start;
+  margin: 6px 0 0;
+  padding: 1px 8px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}

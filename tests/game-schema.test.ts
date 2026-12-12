@@ -53,6 +53,11 @@ describe('gameSchema', () => {
     expect(gameSchema.safeParse({ ...valid, tags: ['Action'] }).success).toBe(false);
   });
 
+  it('accepts a kana reading and rejects one with kanji', () => {
+    expect(gameSchema.safeParse({ ...valid, titleKana: 'たこあげ' }).success).toBe(true);
+    expect(gameSchema.safeParse({ ...valid, titleKana: '凧あげ' }).success).toBe(false);
+  });
+
   it('rejects an invalid date', () => {
     expect(gameSchema.safeParse({ ...valid, publishedAt: 'not-a-date' }).success).toBe(false);
   });

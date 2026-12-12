@@ -1,7 +1,8 @@
 {
   "title": "夜回り",
+  "titleKana": "よまわり",
   "description": "雪の夜、おやじと拍子木を打って町内をまわる。おやじが一小節打ったら、つぎの一小節で同じように打ち返す「聞いてまねる」リズムゲーム。ぴったり返せた家には灯りがともる。足どりは丁目ごとに速くなる。",
-  "tags": ["rhythm", "one-button", "touch"],
+  "tags": ["kodomo", "rhythm", "one-button", "touch"],
   "publishedAt": "2026-12-11T22:46:00+09:00",
   "aiTools": ["Claude Opus 5.5"],
   "controls": "Space・Enter・Z（またはタップ）で拍子木を打つ。上の段のおやじの拍子を聞いて、下の段の番で同じリズムを返す。Esc：一時停止、M：音のオン・オフ。タイトルの ← → でずれ調整。",

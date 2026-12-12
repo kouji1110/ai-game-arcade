@@ -3,13 +3,14 @@ import type { CollectionEntry } from 'astro:content';
 import { tagLabel } from '../lib/games';
 import { gamePath, thumbnailPath } from '../lib/paths';
 import RecordBadge from './RecordBadge.astro';
+import RubyTitle from './RubyTitle.astro';
 
 interface Props {
   game: CollectionEntry<'games'>;
 }
 
 const { game } = Astro.props;
-const { title, description, tags, publishedAt, thumbnail } = game.data;
+const { title, titleKana, description, tags, publishedAt, thumbnail } = game.data;
 const base = import.meta.env.BASE_URL;
 const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
 // Deterministic hue per game so cards without thumbnails still look distinct.
@@ -29,11 +30,11 @@ const hue = [...game.id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 360;
       <span class="badge-new">新着</span>
     </div>
     <div class="card-body">
-      <h2 class="card-title">{title}</h2>
+      <h2 class="card-title"><RubyTitle title={title} kana={titleKana} /></h2>
       <p class="card-desc">{description}</p>
       <p class="card-meta">
         <time datetime={publishedAt.toISOString()}>{dateLabel}</time>
-        {tags.map((tag) => <span class="tag">{tagLabel(tag)}</span>)}
+        {tags.map((tag) => <span class={tag === 'kodomo' ? 'tag tag-kodomo' : 'tag'}>{tagLabel(tag)}</span>)}
       </p>
       <RecordBadge slug={game.id} />
     </div>
