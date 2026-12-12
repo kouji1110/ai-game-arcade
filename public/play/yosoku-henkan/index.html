@@ -23,6 +23,8 @@
   #title .lead p { margin: 0 0 6px; }
   #title .go { position: absolute; left: 40px; right: 40px; bottom: 58px; height: 48px; background: #22211f; color: #f4f1ea; font-size: 18px; font-weight: 700; border-radius: 24px; }
   #title .go:hover { background: #3a3835; }
+  #title .go2 { position: absolute; left: 40px; right: 40px; bottom: 116px; height: 44px; background: transparent; color: #22211f; border: 1.5px solid #22211f; font-size: 16px; font-weight: 700; border-radius: 22px; }
+  #title .go2:hover { background: #dcd7ca; }
   #title .best { position: absolute; left: 0; right: 0; bottom: 24px; text-align: center; font-size: 13px; color: #6b665d; }
 
   /* chat */
@@ -153,6 +155,7 @@
       <p>中古で買ったスマホ。キーボードが壊れていて、使えるのは<b>予測変換</b>だけです。</p>
       <p>出てくる言葉は、前の持ち主の打ちぐせ。届いたメッセージに、うまく返事をしてください。</p>
     </div>
+    <button class="go2 hide" id="start2" type="button">つづきの5通</button>
     <button class="go" id="start" type="button">はじめる</button>
     <div class="best" id="best"></div>
   </div>
@@ -254,7 +257,7 @@ const NEXT = {
 const LEAKS = ['こむぎ', 'おばあちゃん', '泣いた', '好きでした', '病院', 'パン屋', '吐いた', 'あの日', '言えない', '言えなかった', '待ってた'];
 const MAXW = 12;
 
-const ROUNDS = [
+const ROUNDS_A = [
   { who: 'リョウ', msg: ['いまどこ？', 'もう店の前にいる'], goal: '駅に着いたと伝える',
     req: [['駅に着いた', '改札にいる']], contra: [],
     good: 'りょ。改札まで行くわ',
@@ -281,8 +284,8 @@ const ROUNDS = [
     leak: { '泣いた': '大丈夫って言いながら泣いたって書いてあるけど。電話しようか？', '好きでした': '……好きでした？　誰に？　ちょっと、あとで電話して', 'こむぎ': 'こむぎ？　なにそれ。でも元気ならいいや', default: '大丈夫ならいいけど。後半、ちょっと気になる' },
     bad: 'ほんとに？　なんか変だよ。あとで電話するね' },
 ];
-const FINAL = { who: '知らない番号', msg: ['はじめまして。そのスマホを、前に使っていた者です。急にすみません。', '「あの日」と打つと、続きに何が出ますか。', '送ろうとして、送らなかった言葉があるんです。自分ではもう思い出せなくて。出たとおりに、送ってもらえませんか。'], goal: '「あの日」の続きを送る' };
-const ENDINGS = [
+const FINAL_A = { who: '知らない番号', msg: ['はじめまして。そのスマホを、前に使っていた者です。急にすみません。', '「あの日」と打つと、続きに何が出ますか。', '送ろうとして、送らなかった言葉があるんです。自分ではもう思い出せなくて。出たとおりに、送ってもらえませんか。'], goal: '「あの日」の続きを送る' };
+const ENDINGS_A = [
   { id: 'suki', key: '好きでした', name: '好きでした', reply: ['……そうでした。それでした。', '送らなくてよかったのか、送ればよかったのか、まだ分かりません。でも、思い出せてよかったです。ありがとうございます。'] },
   { id: 'arigato', key: 'ありがとう', name: 'ありがとう', reply: ['ありがとう、だったんですね。', 'もっとひどいことを書いたんだと思っていました。今夜、本人に送ってみます。'] },
   { id: 'gomen', key: 'ごめん', name: 'ごめん', reply: ['ごめん、か。やっぱりそうでしたか。', 'これは、人に送ってもらうものじゃないですね。自分で言いに行きます。'] },
@@ -292,6 +295,48 @@ const ENDINGS = [
   { id: 'komugi', key: 'こむぎ', name: 'こむぎ', reply: ['こむぎ、まだ出るんですね。うちの猫です。', '元気ですよ。もう十四歳です。……あの日の続きは、出ませんでしたか。'] },
   { id: 'kieta', key: null, name: '消えていた', reply: ['そうですか。もう、残っていないんですね。', 'それなら、それでいいです。そのスマホ、大事に使ってください。'] },
 ];
+
+// ---- second set (つづきの5通): unlocked after seeing any ending of the first set ----
+const ROUNDS_B = [
+  { who: '弟', msg: ['鍵わすれた', 'もう家？'], goal: 'もう家にいると伝える',
+    req: [['帰った', '家にいる']], contra: [],
+    good: 'たすかる。あと10分で着く',
+    leak: { 'こむぎ': 'たすかる。……こむぎって何？', default: 'たすかる。後半はなに？' },
+    bad: 'え、どこにいるの。おれ、外で待ってるんだけど' },
+  { who: 'ユイ', msg: ['まだ起きてる？', 'ちょっと電話していい？'], goal: 'もう寝ると断る',
+    req: [['寝る']], contra: ['起きてる'],
+    good: 'りょ。おやすみ〜',
+    leak: { 'こむぎ': 'おやすみ。こむぎって誰！？　明日くわしく', '泣いた': '寝るのはいいけど、泣いたって何。明日電話するね', default: 'おやすみ〜。……ほかのはなに？' },
+    bad: 'え、どっち？　かけていいの？' },
+  { who: 'さくら歯科', msg: ['明日10時のご予約、お変わりありませんか。', 'このメッセージに返信してください。'], goal: '明日は行けると伝える',
+    req: [['行ける']], contra: ['行けない'],
+    good: 'ありがとうございます。明日10時にお待ちしております。',
+    leak: { '病院': 'ありがとうございます。ほかの病院にもおかかりでしたら、明日お知らせください。', 'こむぎ': 'ありがとうございます。……こむぎ様は、ご家族の方でしょうか。', default: 'ありがとうございます。明日、お待ちしております。' },
+    bad: '恐れ入りますが、ご予約は明日10時のままでよろしいでしょうか。' },
+  { who: '父', msg: ['正月はどうする', 'ばあちゃんの家に、みんな集まるけど'], goal: '休みだから、おばあちゃんの家に帰ると伝える',
+    req: [['休み'], ['おばあちゃんの家'], ['に帰る']], contra: ['行けない'], ok: ['おばあちゃん'],
+    good: 'そうか。ばあちゃん、喜ぶな',
+    leak: { 'こむぎ': 'そうか。……こむぎって、猫か？　連れてきていいぞ', default: 'そうか。……ほかのは、なんの話だ' },
+    bad: 'よく分からん。帰ってくるのか？' },
+  { who: 'ハル', msg: ['ひさしぶり', 'この前は、ひどいこと言ってごめん。まだ怒ってる？'], goal: 'もう大丈夫だと伝える',
+    req: [['大丈夫']], contra: ['じゃない'],
+    good: 'よかった。ありがとう。今度、ごはん行こう',
+    leak: { '好きでした': '……え。それ、いま言う？', 'あの日': 'あの日？　この前の話なんだけど……どの日のこと？', '泣いた': '大丈夫って、泣いたって書いてあるよ。ほんとにごめん', 'こむぎ': 'よかった。……こむぎって？', default: 'よかった。……ほかのところ、どういう意味？' },
+    bad: 'そっか。まだ怒ってるよね' },
+];
+const FINAL_B = { who: '前の持ち主', msg: ['前に、「あの日」の続きを送ってもらった者です。また、すみません。', 'うちの猫が、ゆうべから帰ってきません。もう年なので、たぶん、そういうことだと思います。', 'あの子を呼ぶとき、わたし、何て打っていましたか。そのスマホで「こむぎ」と打つと、続きに何が出ますか。'], goal: '「こむぎ」の続きを送る' };
+const ENDINGS_B = [
+  { id: 'b-gohan', key: 'ごはん', name: 'ごはんだよ', reply: ['それです。毎晩、そう打って、それから声に出して呼んでいました。', '……いま、玄関の外で、鳴き声がしました。ちょっと、見てきます。'] },
+  { id: 'b-neru', key: ['寝て'], name: '寝てる', reply: ['いつも、わたしの足の上で寝ていました。重かったな。', '今夜は、足のところをあけて寝てみます。'] },
+  { id: 'b-byoin', key: ['吐いた', '病院'], name: '病院', reply: ['そんな日も、ありました。夜中にタクシーで病院まで行ったこと、忘れていました。', 'いい日のことだけ覚えていようとして、いろいろ忘れていたみたいです。'] },
+  { id: 'b-obaachan', key: 'おばあちゃん', name: 'おばあちゃんの', reply: ['こむぎは、もともと祖母の猫でした。祖母が入院したときに、わたしが引き取ったんです。', 'もしかしたら、祖母の家に帰ったのかもしれない。明日、行ってみます。'] },
+  { id: 'b-genki', key: '元気', name: '元気', reply: ['元気、ですか。', 'そうですね。そう打っておくことにします。ありがとうございます。'] },
+  { id: 'b-denai', key: null, name: '出なかった', reply: ['出ませんでしたか。', 'もう、そのスマホの中にも、いないんですね。……それでも、聞いてもらえてよかったです。'] },
+];
+let ROUNDS = ROUNDS_A, FINAL = FINAL_A, ENDINGS = ENDINGS_A;
+let part = 1;
+const ALL_ENDINGS = ENDINGS_A.length + ENDINGS_B.length;
+function seenIn(list) { return list.filter((e) => seen.includes(e.id)).length; }
 
 // ---- storage ----
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -412,7 +457,9 @@ function render() { renderField(); renderBar(); }
 // ---- flow ----
 function later(ms, fn) { const id = run; setTimeout(() => { if (id === run) fn(); }, ms); }
 
-function startGame() {
+function startGame(p) {
+  part = p === 2 ? 2 : 1;
+  ROUNDS = part === 2 ? ROUNDS_B : ROUNDS_A; FINAL = part === 2 ? FINAL_B : FINAL_A; ENDINGS = part === 2 ? ENDINGS_B : ENDINGS_A;
   run++; round = 0; taps = 0; results = []; weight = {}; sentTexts = [];
   $('title').classList.add('hide'); $('dim').classList.add('hide'); syncInert();
   startRound();
@@ -426,7 +473,7 @@ function startRound() {
   $('cnt').textContent = round < ROUNDS.length ? (round + 1) + ' / ' + ROUNDS.length : '';
   $('goaltext').textContent = R.goal;
   $('nextwrap').classList.add('hide');
-  if (round === ROUNDS.length) addSys('知らない番号からメッセージが届きました');
+  if (round === ROUNDS.length) addSys(part === 2 ? '前の持ち主から、またメッセージが届きました' : '知らない番号からメッセージが届きました');
   render();
   say((round < ROUNDS.length ? (round + 1) + '通目。' : '最後の1通。') + R.who + 'からメッセージが届きます。伝えたいこと：' + R.goal);
   let t = 350;
@@ -459,12 +506,13 @@ function shakeKbd() { const n = $('kbdnote'); n.classList.remove('shake'); void 
 
 function judge(R, t) {
   const ok = R.req.every((g) => g.some((s) => t.includes(s))) && !R.contra.some((s) => t.includes(s));
-  const leak = LEAKS.find((k) => t.includes(k));
+  const leak = LEAKS.find((k) => t.includes(k) && !(R.ok || []).includes(k));
   if (!ok) return { kind: 'bad', reply: R.bad };
   if (leak) return { kind: 'leak', reply: R.leak[leak] || R.leak.default };
   return { kind: 'good', reply: R.good };
 }
 function endingFor(t) {
+  if (part === 2) return endingForB(t);
   if (t.includes('あの日')) {
     const after = t.slice(t.indexOf('あの日'));
     for (const e of ENDINGS) {
@@ -475,6 +523,19 @@ function endingFor(t) {
   }
   if (t.includes('こむぎ')) return ENDINGS.find((e) => e.id === 'komugi');
   return ENDINGS.find((e) => e.id === 'kieta');
+}
+
+function endingForB(t) {
+  const i = t.indexOf('こむぎ');
+  if (i >= 0) {
+    const after = t.slice(i + 3);
+    for (const e of ENDINGS_B) {
+      if (!e.key) continue;
+      const keys = Array.isArray(e.key) ? e.key : [e.key];
+      if (keys.some((k) => after.includes(k))) return e;
+    }
+  }
+  return ENDINGS_B[ENDINGS_B.length - 1];
 }
 
 function send() {
@@ -518,10 +579,10 @@ function showResult(e, lastText) {
   const clean = results.filter((r) => r === 'good').length;
   if (!seen.includes(e.id)) { seen.push(e.id); lsSet(SLUG + ':endings', JSON.stringify(seen)); }
   if (n > best) { best = n; lsSet(SLUG + ':best', String(best)); }
-  try { localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label: '伝わった ' + best + ' / 5・結末 ' + seen.length + ' / ' + ENDINGS.length, updatedAt: Date.now() })); } catch (err) {}
+  try { localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label: '伝わった ' + best + ' / 5・結末 ' + seen.length + ' / ' + ALL_ENDINGS, updatedAt: Date.now() })); } catch (err) {}
   const cmt = clean === 5 ? '前の持ち主の言葉を、一度も混ぜずに返事できた。' : n === 5 ? '全部伝わった。ときどき、知らない猫の話が混ざった。' : n >= 3 ? 'だいたい伝わった。' : '予測変換に、だいぶ振り回された。';
   try {
-    if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text: '予測変換しか使えないスマホで、5通中' + n + '通伝わった。\n前の持ち主には「' + lastText.slice(0, 40) + '」と送った。\nあなたなら、なんて送る？' }, location.origin);
+    if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text: '予測変換しか使えないスマホ' + (part === 2 ? '（つづき）' : '') + 'で、5通中' + n + '通伝わった。\n前の持ち主には「' + lastText.slice(0, 40) + '」と送った。\nあなたなら、なんて送る？' }, location.origin);
   } catch (err) {}
   const labels = { good: '伝わった', leak: '伝わった（余計なこと）', bad: '伝わらなかった' };
   const card = $('card'); card.textContent = '';
@@ -534,9 +595,10 @@ function showResult(e, lastText) {
   ROUNDS.forEach((R, i) => { const d = document.createElement('div'); const a = document.createElement('span'); a.textContent = R.who; const b = document.createElement('span'); b.className = 'm'; b.textContent = labels[results[i]]; d.append(a, b); rows.appendChild(d); });
   h('p', null, '前の持ち主に送った言葉');
   h('div', 'quote', lastText);
-  h('p', null, '結末「' + e.name + '」（見た結末 ' + seen.length + ' / ' + ENDINGS.length + '）');
+  h('p', null, '結末「' + e.name + '」（' + (part === 2 ? 'つづき' : '最初') + 'の5通で見た結末 ' + seenIn(ENDINGS) + ' / ' + ENDINGS.length + '）');
+  if (part === 1 && seenIn(ENDINGS_B) === 0) h('p', 'learn', 'タイトル画面に「つづきの5通」が出ました。前の持ち主から、もう一度連絡が来ます。');
   h('p', 'learn', 'このスマホは、あなたが選んだ言葉を少しずつ覚えていました。選ぶほど、その言葉が前に出てきます。押した回数 ' + taps + '回。');
-  const again = h('button', 'btn', 'もういちど'); again.type = 'button'; again.addEventListener('click', (ev) => { ev.stopPropagation(); startGame(); });
+  const again = h('button', 'btn', 'もういちど'); again.type = 'button'; again.addEventListener('click', (ev) => { ev.stopPropagation(); startGame(part); });
   const tt = h('button', 'btn sub', 'タイトルへ'); tt.type = 'button'; tt.addEventListener('click', (ev) => { ev.stopPropagation(); showTitle(true); });
   $('dim').classList.remove('hide'); syncInert();
   say('結果。5通中 ' + n + ' 通、伝わりました。' + cmt + '結末は「' + e.name + '」です。');
@@ -547,7 +609,8 @@ function showTitle(focus) {
   run++; phase = 'title';
   $('dim').classList.add('hide'); $('title').classList.remove('hide'); syncInert();
   if (focus) focusEl($('start'));
-  $('best').textContent = best >= 0 ? 'さいこう 伝わった ' + best + ' / 5・見た結末 ' + seen.length + ' / ' + ENDINGS.length : '';
+  $('best').textContent = best >= 0 ? 'さいこう 伝わった ' + best + ' / 5・見た結末 ' + seen.length + ' / ' + ALL_ENDINGS : '';
+  $('start2').classList.toggle('hide', seenIn(ENDINGS_A) === 0);
   msgs.textContent = ''; words = []; render();
 }
 
@@ -557,9 +620,10 @@ $('more').addEventListener('click', () => { ensureAudio(); morePage(); });
 $('del').addEventListener('click', () => { ensureAudio(); del(); });
 $('send').addEventListener('click', () => { ensureAudio(); send(); });
 $('next').addEventListener('click', () => { ensureAudio(); nextRound(); });
-$('start').addEventListener('click', () => { ensureAudio(); startGame(); });
+$('start').addEventListener('click', () => { ensureAudio(); startGame(1); });
+$('start2').addEventListener('click', () => { ensureAudio(); startGame(2); });
 $('kbd').addEventListener('pointerdown', () => { if (phase === 'input') shakeKbd(); });
-$('title').addEventListener('click', (e) => { if (e.target === $('start')) return; ensureAudio(); startGame(); });
+$('title').addEventListener('click', (e) => { if (e.target === $('start') || e.target === $('start2')) return; ensureAudio(); startGame(1); });
 
 window.addEventListener('keydown', (e) => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Backspace'].includes(e.code)) e.preventDefault();
@@ -568,7 +632,7 @@ window.addEventListener('keydown', (e) => {
   ensureAudio();
   const go = e.code === 'Space' || e.code === 'Enter';
   if (e.code === 'KeyM') { muted = !muted; lsSet(SLUG + ':mute', muted ? '1' : '0'); return; }
-  if (phase === 'title' && go) { e.preventDefault(); startGame(); }
+  if (phase === 'title' && go) { e.preventDefault(); startGame(1); }
   else if (phase === 'input') {
     const m = /^(?:Digit|Numpad)([123])$/.exec(e.code);
     if (m) pick(parseInt(m[1], 10) - 1);
@@ -578,7 +642,7 @@ window.addEventListener('keydown', (e) => {
     else if (/^Key[A-Z]$/.test(e.code)) shakeKbd();
   }
   else if (phase === 'next' && go) { e.preventDefault(); nextRound(); }
-  else if (phase === 'result' && go) { e.preventDefault(); startGame(); }
+  else if (phase === 'result' && go) { e.preventDefault(); startGame(part); }
 });
 document.addEventListener('wheel', (e) => { if (!e.target.closest || !e.target.closest('#msgs, .card')) e.preventDefault(); }, { passive: false });
 
