@@ -559,6 +559,27 @@
           }
           publishRecord();
         } else sfx.lose();
+        resultRemark = yukiRemark(win);
+        try {
+          if (window.parent !== window) {
+            const text = '校庭の雪合戦「' + STAGES[stageIndex].name + '」' + (win ? round + '回目で勝ち' : '負け') + '\n' + resultRemark;
+            window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
+          }
+        } catch (e) {
+          /* not embedded on the site */
+        }
+      }
+      let resultRemark = '';
+      function yukiRemark(win) {
+        const left = alive(0).length;
+        if (win) {
+          if (round <= 4 && left === 3) return 'ゆう「ぼくら、ほとんど濡れてないよ」';
+          if (left === 1) return 'そら「もう、ぎりぎり。あったかいココアがほしい」';
+          if (resultDusk) return 'チャイムが鳴って、雪だらけで教室にもどった';
+          return 'はる「やった！ 給食まであと少し」';
+        }
+        if (resultDusk) return 'チャイムに救われた……のは、相手のほうだった';
+        return alive(1).length >= 3 ? 'はる「つめたい。でも、ちょっと楽しかった」' : 'ゆう「明日は、壁のうしろから作戦を立てよう」';
       }
       function selectable(u) {
         return u && u.team === 0 && u.hp > 0 && !u.done && phase === 'player' && state === 'play';
@@ -1388,6 +1409,9 @@
           ctx.fillText('ヒント：斜線のマスで番を終えない。', W / 2, 428);
           ctx.fillText('壁は積むほか、雪玉でくずすこともできる。', W / 2, 452);
         } else if (bestRounds[stageIndex] === round) ctx.fillText('この対戦の最短記録', W / 2, 428);
+        ctx.fillStyle = C.ink;
+        ctx.font = '15px ' + FONT;
+        ctx.fillText(resultRemark, W / 2, 490);
         ctx.fillStyle = C.our;
         ctx.font = 'bold 20px ' + FONT;
         ctx.fillText(resultWin ? (stageIndex + 1 >= STAGES.length ? 'タップでつづき' : 'タップで次の対戦へ') : 'タップでもう一度', W / 2, 525);

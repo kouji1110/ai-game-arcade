@@ -770,6 +770,16 @@
         { min: 13500, name: '名人', note: '一足の取り違えもない。この湯の宝' },
       ];
 
+      function gesoRemark(r) {
+        if (r.cleared && r.mistakes === 0) return '番台のおばさん「あんた、靴の顔を全部覚えてるのかい」';
+        if (r.cleared && r.mistakes <= 2) return '常連「今日も、ちゃんと自分の靴で帰れたよ」';
+        if (r.mistakes >= 6) return 'お客さん「この靴、わたしのじゃないような…」';
+        if (r.timeouts >= 4) return '湯上がりのお客さんが、玄関で待ちくたびれた';
+        if (r.maxCombo >= 8) return '子ども「おじさん、手がはやい！」';
+        if (!r.cleared) return '湯札が尽きて、下駄箱だけが静かになった';
+        return '大将「今夜も、なんとか全員帰ったな」';
+      }
+
       function finish(cleared) {
         let bonus = 0;
         if (cleared) bonus = G.tokens * 300;
@@ -783,6 +793,14 @@
         res = { cleared, score: G.score, bonus, total, isNew, rank: rankFor(total), served: G.served, mistakes: G.mistakes, timeouts: G.timeouts, maxCombo: G.maxCombo };
         state = 'over';
         overT = 0;
+        try {
+          if (window.parent !== window) {
+            const text = '下足番 ' + total + '点（' + RANKS[res.rank].name + '）\n' + gesoRemark(res);
+            window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
+          }
+        } catch (e) {
+          /* not embedded on the site */
+        }
         if (cleared) sfxFanfare();
         for (const b of G.boxes) closeBox(b);
       }

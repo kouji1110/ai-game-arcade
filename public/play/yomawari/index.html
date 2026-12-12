@@ -507,6 +507,15 @@
         }
       }
 
+      function yomawariRemark(o) {
+        if (!o.cleared) return o.litCount === 0 ? '提灯が消えて、星だけが見ていた' : '町はもう寝ていた。たぶん、あなたより先に';
+        if (o.rank === '名人') return 'どの家も、拍子木の音でぐっすり眠った';
+        if (o.rank === '一人前') return '窓の灯りが、ひとつふたつ笑ったように見えた';
+        if (counts.extra >= 6) return '犬だけが、ずっと吠えていた';
+        if (o.rank === '見習い') return '「火の用心」が、ちょっと元気すぎた';
+        return '町のみんなが、少しだけ目を覚ました';
+      }
+
       function endGame(cleared) {
         state = 'over';
         overAt = clock();
@@ -527,6 +536,15 @@
         save.bestCho = Math.max(save.bestCho, reachedCho);
         writeSave();
         over = { cleared, rank, acc, litCount, isBest };
+        over.remark = yomawariRemark(over);
+        try {
+          if (window.parent !== window) {
+            const head = '夜回り ' + score + '点（' + (cleared ? rank : '提灯の火が消えた') + '）';
+            window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text: head + '\n' + over.remark }, location.origin);
+          }
+        } catch (e) {
+          /* not embedded on the site */
+        }
         if (ac) windGain.gain.setTargetAtTime(0.05, ac.currentTime, 0.4);
       }
 
@@ -1279,11 +1297,14 @@
         ctx.font = `17px ${SERIF}`;
         ctx.fillText(`良 ${counts.good}　可 ${counts.ok}　ぬけ ${counts.miss}　空打ち ${counts.extra}　いちばん長く ${maxCombo}`, W / 2, 336);
         ctx.fillText(`灯りがともった家 ${o.litCount} 軒`, W / 2, 366);
+        ctx.fillStyle = '#f0b860';
+        ctx.font = `17px ${SERIF}`;
+        ctx.fillText(o.remark || '', W / 2, 402);
         if (now - overAt > 0.8) {
           ctx.globalAlpha = 0.6 + Math.sin(now * 4) * 0.4;
           ctx.fillStyle = '#efe6cf';
           ctx.font = `bold 20px ${SERIF}`;
-          ctx.fillText('タップ ／ Space で もういちど', W / 2, 430);
+          ctx.fillText('タップ ／ Space で もういちど', W / 2, 446);
           ctx.globalAlpha = 1;
         }
         soundButton();

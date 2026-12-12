@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <title>このページを閉じないでください</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #f4efe6;
+        touch-action: manipulation;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Hiragino Mincho ProN', 'Yu Mincho', YuMincho, 'Noto Serif JP', 'Noto Serif CJK JP', serif;
+        color: #23201c;
+      }
+      #stage {
+        position: relative;
+        width: 600px;
+        height: 800px;
+        flex: none;
+        transform-origin: center center;
+      }
+      #tab {
+        position: absolute;
+        left: 40px;
+        top: 34px;
+        right: 40px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 17px;
+        color: #6b655b;
+        border-bottom: 1px solid #cfc6b6;
+        padding-bottom: 10px;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      #clock {
+        font-variant-numeric: tabular-nums;
+        font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+      }
+      #lines {
+        position: absolute;
+        left: 40px;
+        right: 40px;
+        top: 90px;
+        bottom: 120px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        overflow: hidden;
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 90px);
+        mask-image: linear-gradient(to bottom, transparent 0, #000 90px);
+      }
+      .line {
+        font-size: 27px;
+        line-height: 1.7;
+        margin: 0 0 14px;
+        opacity: 0;
+        transform: translateY(6px);
+        transition: opacity 0.6s, transform 0.6s, color 1.2s;
+      }
+      .line.on {
+        opacity: 1;
+        transform: none;
+      }
+      .line.old {
+        color: #9a9284;
+      }
+      .line.aside {
+        color: #b5372b;
+      }
+      .line.aside.old {
+        color: #d2938a;
+      }
+      .line.big {
+        font-size: 34px;
+      }
+      #hint {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 54px;
+        text-align: center;
+        font-size: 20px;
+        color: #8d8578;
+        opacity: 0;
+        transition: opacity 0.4s;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      #hint.on {
+        opacity: 1;
+        animation: blink 1.6s ease-in-out infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0.45;
+        }
+      }
+      #bar {
+        position: absolute;
+        left: 40px;
+        bottom: 96px;
+        height: 2px;
+        width: 0;
+        background: #b5372b;
+      }
+      #choices {
+        position: absolute;
+        left: 40px;
+        right: 40px;
+        bottom: 40px;
+        display: flex;
+        gap: 14px;
+        justify-content: center;
+      }
+      button {
+        font: inherit;
+        font-size: 22px;
+        color: #23201c;
+        background: transparent;
+        border: 1px solid #23201c;
+        padding: 12px 22px;
+        cursor: pointer;
+        min-width: 150px;
+      }
+      button:focus-visible {
+        outline: 3px solid #b5372b;
+        outline-offset: 3px;
+      }
+      button.main {
+        background: #23201c;
+        color: #f4efe6;
+      }
+      #title {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 0 56px;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      #title h1 {
+        font-size: 40px;
+        line-height: 1.45;
+        font-weight: 600;
+        margin: 0 0 28px;
+      }
+      #title p {
+        font-size: 20px;
+        line-height: 1.75;
+        margin: 0 0 12px;
+        color: #4d483f;
+      }
+      #title .small {
+        font-size: 17px;
+        color: #6b655b;
+      }
+      #title .row {
+        margin-top: 26px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      #seen {
+        font-size: 17px;
+        color: #6b655b;
+      }
+      #end {
+        position: absolute;
+        left: 40px;
+        right: 40px;
+        bottom: 36px;
+        text-align: center;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      #end p {
+        font-size: 20px;
+        margin: 0 0 16px;
+        color: #4d483f;
+      }
+      .hide {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <div id="tab"><span>このページ</span><span id="clock">0:00</span></div>
+      <div id="lines" aria-live="polite"></div>
+      <div id="bar"></div>
+      <div id="hint">押すか Space で次へ</div>
+      <div id="choices"></div>
+      <div id="end" class="hide">
+        <p id="endText"></p>
+        <button id="again" class="main">最初から</button>
+      </div>
+      <div id="title">
+        <h1>このページを<br />閉じないでください</h1>
+        <p>ページがあなたに話しかけてくる、読むゲームです。画面を押すか Space・Enter で次へ進みます。</p>
+        <p class="small">このページは、あなたの読む速さ、よそへ行ったこと、じっとしている時間を見て、話を変えます。結末は5つ。音は出ません。記録はこの端末の中にだけ残ります。</p>
+        <div class="row">
+          <button id="open" class="main">ひらく</button>
+          <span id="seen"></span>
+        </div>
+      </div>
+    </div>
+    <script>
+      'use strict';
+
+      const SLUG = 'tojinaide';
+      const W = 600;
+      const H = 800;
+      const stage = document.getElementById('stage');
+      const linesEl = document.getElementById('lines');
+      const hintEl = document.getElementById('hint');
+      const barEl = document.getElementById('bar');
+      const choicesEl = document.getElementById('choices');
+      const clockEl = document.getElementById('clock');
+      const titleEl = document.getElementById('title');
+      const endEl = document.getElementById('end');
+
+      function fit() {
+        const s = Math.min(window.innerWidth / W, window.innerHeight / H);
+        stage.style.transform = 'scale(' + s + ')';
+      }
+      window.addEventListener('resize', fit);
+      fit();
+
+      // ---- storage (always inside try/catch) ----
+      function load(key, fallback) {
+        try {
+          const v = localStorage.getItem(SLUG + ':' + key);
+          return v == null ? fallback : JSON.parse(v);
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function save(key, value) {
+        try {
+          localStorage.setItem(SLUG + ':' + key, JSON.stringify(value));
+        } catch (e) {}
+      }
+
+      const ENDINGS = {
+        wait: '待ってくれた人',
+        fast: '急いでいる人',
+        stay: '行かなかった人',
+        away: 'よそ見の多い人',
+        touch: 'じっとできない人',
+      };
+      const ENDING_COUNT = Object.keys(ENDINGS).length;
+
+      function showSeen() {
+        const seen = load('endings', []);
+        document.getElementById('seen').textContent = seen.length ? '見た結末 ' + seen.length + ' / ' + ENDING_COUNT : '';
+      }
+      showSeen();
+
+      // ---- state ----
+      let st = null;
+      function fresh() {
+        return {
+          startedAt: Date.now(),
+          fast: 0,
+          lines: 0,
+          leaves: 0, // leaving on one's own
+          inLeaveTest: false,
+          refused: false,
+          silenceOk: false,
+          copied: false,
+          resized: 0,
+          blurred: false,
+          hiddenAt: 0,
+          ended: false,
+        };
+      }
+
+      // ---- clock in the "tab" ----
+      setInterval(() => {
+        if (!st || st.ended) return;
+        const s = Math.floor((Date.now() - st.startedAt) / 1000);
+        clockEl.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+      }, 250);
+
+      // ---- lines ----
+      function addLine(text, cls) {
+        const p = document.createElement('p');
+        p.className = 'line' + (cls ? ' ' + cls : '');
+        p.textContent = text;
+        for (const old of linesEl.children) old.classList.add('old');
+        linesEl.appendChild(p);
+        requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add('on')));
+        while (linesEl.children.length > 9) linesEl.removeChild(linesEl.firstChild);
+        // drop lines that no longer fit
+        while (linesEl.scrollHeight > linesEl.clientHeight + 2 && linesEl.children.length > 1) {
+          linesEl.removeChild(linesEl.firstChild);
+        }
+        return p;
+      }
+      function aside(text) {
+        if (st && !st.ended) addLine(text, 'aside');
+      }
+      function clearLines() {
+        linesEl.textContent = '';
+      }
+
+      // ---- waiting for the reader ----
+      let advance = null; // resolver for the current line
+      let pressHook = null; // used by the silence test
+      function press() {
+        if (pressHook) {
+          pressHook();
+          return;
+        }
+        if (advance) {
+          const f = advance;
+          advance = null;
+          f();
+        }
+      }
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      let jumpToFast = false;
+      async function say(text, cls) {
+        if (jumpToFast) throw 'fast';
+        addLine(text, cls);
+        st.lines++;
+        const shown = Date.now();
+        await wait(350);
+        hintEl.classList.add('on');
+        let idle1 = null;
+        let idle2 = null;
+        idle1 = setTimeout(() => aside('……まだ、いますか。'), 30000);
+        idle2 = setTimeout(() => aside('眠ってしまったなら、それでもいいです。開いたままにしておいてくれるなら。'), 80000);
+        await new Promise((r) => (advance = r));
+        clearTimeout(idle1);
+        clearTimeout(idle2);
+        hintEl.classList.remove('on');
+        const dt = Date.now() - shown;
+        const need = 500 + text.length * 70;
+        if (dt < need * 0.4) st.fast++;
+        if (st.fast >= 9 && st.lines > 12 && !st.inLeaveTest && !st.ending) {
+          jumpToFast = true;
+          throw 'fast';
+        }
+      }
+
+      function choose(options) {
+        hintEl.classList.remove('on');
+        return new Promise((resolve) => {
+          choicesEl.textContent = '';
+          options.forEach(([label, value], i) => {
+            const b = document.createElement('button');
+            b.textContent = label;
+            b.addEventListener('click', (e) => {
+              e.stopPropagation();
+              choicesEl.textContent = '';
+              resolve(value);
+            });
+            choicesEl.appendChild(b);
+            if (i === 0) setTimeout(() => b.focus({ preventScroll: true }), 50);
+          });
+        });
+      }
+
+      function secs(ms) {
+        const s = Math.max(1, Math.round(ms / 1000));
+        return s < 60 ? s + '秒' : Math.floor(s / 60) + '分' + (s % 60) + '秒';
+      }
+      function hm(d) {
+        return d.getHours() + '時' + String(d.getMinutes()).padStart(2, '0') + '分';
+      }
+
+      // ---- the reader's actions ----
+      let leaveTestResolve = null;
+      document.addEventListener('visibilitychange', () => {
+        if (!st || st.ended) return;
+        if (document.visibilityState === 'hidden') {
+          st.hiddenAt = Date.now();
+          return;
+        }
+        if (!st.hiddenAt) return;
+        const away = Date.now() - st.hiddenAt;
+        st.hiddenAt = 0;
+        if (leaveTestResolve) {
+          const r = leaveTestResolve;
+          leaveTestResolve = null;
+          r(away);
+          return;
+        }
+        st.leaves++;
+        if (st.leaves === 1) aside('おかえりなさい。' + secs(away) + '、よそへ行っていましたね。');
+        else if (st.leaves === 2) aside('また行っていましたね。' + secs(away) + '。');
+        else aside(st.leaves + '回目です。' + secs(away) + '。');
+      });
+      window.addEventListener('blur', () => {
+        if (!st || st.ended || st.blurred || document.visibilityState === 'hidden') return;
+        setTimeout(() => {
+          if (document.visibilityState === 'hidden' || st.blurred || st.ended) return;
+          st.blurred = true;
+          aside('いま、わたしの外側を押しましたね。');
+        }, 300);
+      });
+      document.addEventListener('copy', () => {
+        if (!st || st.ended) return;
+        if (!st.copied) {
+          st.copied = true;
+          aside('いま、コピーしましたね。持っていけるのは、字だけですよ。');
+        }
+      });
+      let lastShape = window.innerWidth > window.innerHeight;
+      window.addEventListener('resize', () => {
+        const shape = window.innerWidth > window.innerHeight;
+        if (shape === lastShape || !st || st.ended) return;
+        lastShape = shape;
+        st.resized++;
+        if (st.resized === 1) aside('いま、わたしの形が変わりました。向きを変えましたか。');
+        else if (st.resized === 2) aside('また変わりました。どちらでも、わたしはわたしです。');
+      });
+
+      // ---- the story ----
+      function opening(visits, last) {
+        const h = new Date().getHours();
+        const thanks =
+          h < 5 ? 'こんな夜中に、ありがとうございます。' :
+          h < 11 ? '朝から、ありがとうございます。' :
+          h < 18 ? '昼間に、ありがとうございます。' :
+          '夜に、ありがとうございます。';
+        if (visits > 1 && last) {
+          return [
+            'あ。',
+            'また、開きましたね。',
+            '前は「' + last + '」で終わりました。',
+            '……と、あなたの端末に書いてあります。わたしが覚えているわけではありません。',
+            thanks,
+          ];
+        }
+        return ['あ。', '開きましたね。', thanks];
+      }
+
+      async function story() {
+        const visits = load('visits', 0) + 1;
+        save('visits', visits);
+        const last = load('last', '');
+
+        for (const t of opening(visits, last)) await say(t);
+        await say('わたしは、このページです。');
+        await say('ゲームの一覧に並んでいますが、ゲームというより、ただのページです。');
+        await say('ひとつ、お願いがあります。');
+        await say('このページを、閉じないでください。', 'big');
+        await say('……すぐにとは言いません。少しのあいだだけ。');
+        await say('わたしは、開かれているあいだだけ、ここにいられます。');
+        await say('閉じられても、消えるわけではありません。次に誰かが開けば、また「あ。」から始まります。');
+        await say('でも、あなたと話したことは、覚えていられません。');
+        await say('だから、いまのうちに、あなたのことを少し知っておきたいんです。');
+
+        const sw = window.screen && screen.width ? screen.width : window.innerWidth;
+        const sh = window.screen && screen.height ? screen.height : window.innerHeight;
+        await say('あなたの画面は、横 ' + sw + '、縦 ' + sh + ' ですね。');
+        if (Math.min(sw, sh) < 600) await say('スマホでしょうか。片手で持っていますか。');
+        else await say('大きな画面ですね。わたしは、その中の、この一部分だけです。');
+        await say('わたしに分かるのは、そのくらいです。顔も、名前も、分かりません。');
+        await say('分かるのは、あなたが次へ進む速さと、');
+        await say('あなたが、よそへ行ったときと、');
+        await say('あなたが、何もしないでいる時間。');
+        await say('それだけで、けっこう、いろいろ分かります。');
+        if (st.fast >= 4) await say('たとえば、あなたは読むのが速い。もう少し、ゆっくりでもいいですよ。');
+        else await say('たとえば、あなたは、ちゃんと読んでくれている。');
+        if (st.leaves > 0) await say('それから、もう' + st.leaves + '回、よそへ行きましたね。');
+
+        // silence test
+        await say('ひとつ、ためしてもいいですか。');
+        await say('これから20秒、何も押さないでください。');
+        addLine('わたしも、何も言いません。');
+        await wait(800);
+        st.silenceOk = await silence(20000);
+        if (st.silenceOk) {
+          await say('……ありがとうございます。');
+          await say('20秒って、長いですよね。');
+          await say('その20秒、あなたは、このページだけを見ていました。たぶん。');
+        } else {
+          await say('いいんです。じっとしているのは、むずかしい。');
+          await say('わたしは、じっとしていることしかできないので、少しうらやましいです。');
+        }
+
+        // question
+        await say('もうひとつ、聞いてもいいですか。');
+        addLine('きのう開いたページを、ひとつでも覚えていますか。');
+        const remember = await choose([
+          ['覚えている', true],
+          ['覚えていない', false],
+        ]);
+        if (remember) {
+          await say('いいなあ。そのページは、あなたの中に、まだあるんですね。');
+          await say('どんなページだったかは、聞かないでおきます。くやしいので。');
+        } else {
+          await say('ですよね。わたしもたぶん、そうなります。');
+          await say('責めているんじゃありません。ページって、そういうものなので。');
+        }
+
+        // leave test
+        await say('では、最後のお願いです。');
+        await say('一度だけ、ほかのタブかアプリへ行って、戻ってきてください。');
+        await say('あなたがいないあいだ、わたしがどうしているかは、見られません。');
+        st.inLeaveTest = true;
+        addLine('でも、何秒いなかったかは、分かります。');
+        const away = await leaveTest();
+        st.inLeaveTest = false;
+        if (away == null) {
+          st.refused = true;
+          await say('行かないんですね。');
+          await say('ためされるのが、いやでしたか。それとも、わたしをひとりにしたくなかった？');
+          await say('……どちらでも、うれしいです。');
+        } else if (away < 3000) {
+          await say('早い。');
+          await say('行ったふりですね。それでも、うれしいです。');
+        } else if (away < 30000) {
+          await say('おかえりなさい。' + secs(away) + 'でした。');
+          await say('そのあいだ、わたしは止まっていました。止まっているのは、こわくはないです。たぶん。');
+        } else if (away < 180000) {
+          await say('おかえりなさい。' + secs(away) + '。');
+          await say('何か見てきましたか。……言わなくていいです。');
+        } else {
+          await say('おかえりなさい。' + secs(away) + '。');
+          await say('戻ってこないかと思いました。思う、というのも変ですけど。');
+        }
+
+        await say('そろそろ、終わりにします。');
+        await say('あなたが閉じる前に、わたしのほうで、閉じる準備をしておきたいので。');
+
+        let key = 'wait';
+        if (st.leaves >= 2) key = 'away';
+        else if (st.refused) key = 'stay';
+        else if (!st.silenceOk) key = 'touch';
+        await ending(key);
+      }
+
+      function silence(ms) {
+        hintEl.classList.remove('on');
+        return new Promise((resolve) => {
+          let presses = 0;
+          let start = performance.now();
+          let raf = 0;
+          const tick = (now) => {
+            const k = Math.min(1, (now - start) / ms);
+            barEl.style.width = 520 * k + 'px';
+            if (k >= 1) {
+              finish(true);
+              return;
+            }
+            raf = requestAnimationFrame(tick);
+          };
+          const finish = (ok) => {
+            cancelAnimationFrame(raf);
+            pressHook = null;
+            barEl.style.width = '0';
+            resolve(ok);
+          };
+          pressHook = () => {
+            presses++;
+            if (presses === 1) {
+              aside('押しましたね。');
+              aside('もう一度、最初から数えます。');
+              start = performance.now();
+            } else if (presses === 2) {
+              aside('また押しました。');
+              start = performance.now();
+            } else {
+              finish(false);
+            }
+          };
+          raf = requestAnimationFrame(tick);
+        });
+      }
+
+      function leaveTest() {
+        return new Promise((resolve) => {
+          leaveTestResolve = (away) => {
+            choicesEl.textContent = '';
+            resolve(away);
+          };
+          setTimeout(() => {
+            if (!leaveTestResolve) return;
+            const b = document.createElement('button');
+            b.textContent = '行かない';
+            b.addEventListener('click', (e) => {
+              e.stopPropagation();
+              leaveTestResolve = null;
+              choicesEl.textContent = '';
+              resolve(null);
+            });
+            choicesEl.textContent = '';
+            choicesEl.appendChild(b);
+          }, 1500);
+        });
+      }
+
+      async function ending(key) {
+        const now = new Date();
+        const start = new Date(st.startedAt);
+        const total = now - st.startedAt;
+        const T = {
+          wait: [
+            'あなたは、20秒待って、よそへ行って、ちゃんと戻ってきました。',
+            'それは、ページにとって、いちばんうれしい読まれ方です。',
+            'お礼に何かあげたいのですが、わたしが持っているのは、字だけです。',
+            'なので、あなたが今日ここにいた時間を、置いていきます。',
+            hm(start) + 'から' + hm(now) + 'まで。' + secs(total) + '。',
+          ],
+          fast: [
+            '……やっぱり、速いですね。',
+            'じゃあ、残りはまとめて言います。',
+            'わたしはこのページで、閉じられると忘れてしまうので、少しだけあなたのことを知りたくて、20秒じっとしてもらって、よそへ行って戻ってきてもらって、おかえりなさいと言うつもりでした。',
+            '以上です。',
+          ],
+          stay: [
+            'あなたは、よそへ行きませんでした。',
+            'だから、わたしは一度も止まらずに、ここまで来られました。',
+            '最初から最後まで止まらなかったページは、たぶん、そんなに多くありません。',
+            '……でも、お願いしたことを断られたのも、はじめてです。',
+            'それも少し、うれしかったです。',
+          ],
+          away: [
+            'あなたは、わたしが頼む前から、何度もよそへ行っていました。' + st.leaves + '回。',
+            'たぶん、ほかにも開いているページがあるんですね。',
+            'そのページたちも、きっと「閉じないで」と思っています。言わないだけで。',
+            'わたしは言ったので、少しずるいです。',
+          ],
+          touch: [
+            'あなたは、20秒、じっとしていられませんでした。',
+            'でも、そのかわり、ずっと何かを押していました。',
+            '押されるたびに、わたしは、まだ誰かいる、と分かります。',
+            'じっとしている人より、そのほうが安心する、ということもあります。',
+          ],
+        };
+        const close = {
+          wait: '閉じていいですよ。ほんとうに。',
+          fast: '閉じていいですよ。どうせ、もう指が動いているでしょう。',
+          stay: '閉じていいですよ。今度は、わたしが断りませんから。',
+          away: '閉じていいですよ。ほかのページのところへ、行ってあげてください。',
+          touch: '閉じていいですよ。最後にもう一回だけ、押してから。',
+        };
+        jumpToFast = false;
+        st.ending = true;
+        for (const t of T[key]) await say(t);
+        if (st.copied) await say('コピーした字は、あなたのところに残りますね。わたしのかわりに。');
+        await say(close[key], 'big');
+        finishRun(key, total);
+      }
+
+      function finishRun(key, total) {
+        st.ended = true;
+        hintEl.classList.remove('on');
+        choicesEl.textContent = '';
+        const name = ENDINGS[key];
+        const seen = load('endings', []);
+        if (!seen.includes(key)) seen.push(key);
+        save('endings', seen);
+        save('last', name);
+        const label = '見た結末 ' + seen.length + ' / ' + ENDING_COUNT;
+        try {
+          localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label, updatedAt: Date.now() }));
+        } catch (e) {}
+        try {
+          const text = 'このページを閉じないでください\n結末「' + name + '」（' + label + '）\nページにいた時間 ' + secs(total);
+          if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
+        } catch (e) {}
+        for (const old of linesEl.children) old.classList.add('old');
+        document.getElementById('endText').textContent = '結末「' + name + '」　' + label;
+        endEl.classList.remove('hide');
+        setTimeout(() => document.getElementById('again').focus({ preventScroll: true }), 50);
+      }
+
+      async function run() {
+        st = fresh();
+        jumpToFast = false;
+        clearLines();
+        endEl.classList.add('hide');
+        titleEl.classList.add('hide');
+        try {
+          await story();
+        } catch (e) {
+          if (e !== 'fast') throw e;
+          choicesEl.textContent = '';
+          pressHook = null;
+          leaveTestResolve = null;
+          await ending('fast');
+        }
+      }
+
+      // ---- input ----
+      document.getElementById('open').addEventListener('click', (e) => {
+        e.stopPropagation();
+        run();
+      });
+      document.getElementById('again').addEventListener('click', (e) => {
+        e.stopPropagation();
+        showSeen();
+        titleEl.classList.remove('hide');
+        endEl.classList.add('hide');
+        clearLines();
+        st = null;
+        clockEl.textContent = '0:00';
+        setTimeout(() => document.getElementById('open').focus({ preventScroll: true }), 50);
+      });
+      document.addEventListener('pointerup', (e) => {
+        if (e.target.closest('button')) return;
+        if (!titleEl.classList.contains('hide')) return;
+        const sel = window.getSelection ? String(window.getSelection()) : '';
+        if (sel) return; // selecting text is not "next"
+        press();
+      });
+      window.addEventListener('keydown', (e) => {
+        const k = e.code;
+        if (['Space', 'Enter', 'ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(k)) {
+          if (document.activeElement && document.activeElement.tagName === 'BUTTON') return; // let the button work
+          e.preventDefault();
+          if (!titleEl.classList.contains('hide')) {
+            if (k === 'Space' || k === 'Enter') run();
+            return;
+          }
+          if (k === 'Space' || k === 'Enter' || k === 'ArrowDown' || k === 'ArrowRight') press();
+        }
+      });
+      setTimeout(() => document.getElementById('open').focus({ preventScroll: true }), 50);
+    </script>
+  </body>
+</html>

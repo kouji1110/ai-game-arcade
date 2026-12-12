@@ -31,6 +31,7 @@ const TAG_LABELS: Readonly<Record<string, string>> = {
   management: 'お店',
   card: 'カード',
   memory: '記憶',
+  reading: '読むゲーム',
 };
 
 /** Non-draft games, newest first; ties broken by title. Returns a new array. */

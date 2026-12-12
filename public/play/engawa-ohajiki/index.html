@@ -492,6 +492,21 @@
           save(SLUG + ':best', best);
           publishRecord();
         }
+        overRemark = ohajikiRemark();
+        const text = '縁側おはじき ' + score + '点（' + kanjiNum(stage) + '場まで・玉' + taken + '枚）\n' + overRemark;
+        try {
+          if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
+        } catch (e) {
+          /* not embedded on the site */
+        }
+      }
+      let overRemark = '';
+      function ohajikiRemark() {
+        if (stage >= 7) return 'おばあちゃん「あんた、うちの子になりなさい」';
+        if (stage >= 4) return 'おばあちゃん「お茶が冷めるのも忘れたよ」';
+        if (taken >= 12) return 'ポケットが、玉でじゃらじゃら鳴っている';
+        if (stage >= 2) return 'ねこが縁側で、のんびり見ていた';
+        return 'おはじきが、縁の下にころがっていった';
       }
 
       function addFloat(x, y, text, color) {
@@ -1142,10 +1157,13 @@
         ctx.fillText(`${kanjiNum(stage)}場めまで・もらった玉 ${taken}枚`, W / 2, 418);
         ctx.fillStyle = newBest ? '#a3392e' : '#7a5a3a';
         ctx.fillText(newBest ? 'いままでで いちばん' : `さいこう ${best.score}点`, W / 2, 452);
+        ctx.fillStyle = '#6b4c30';
+        ctx.font = `16px ${FONT}`;
+        ctx.fillText(overRemark, W / 2, 486);
         if (stateTime > 0.8) {
           ctx.fillStyle = '#3b2a1a';
           ctx.font = `600 19px ${FONT}`;
-          ctx.fillText('タップ／Space でもう一度', W / 2, 500);
+          ctx.fillText('タップ／Space でもう一度', W / 2, 522);
         }
       }
 

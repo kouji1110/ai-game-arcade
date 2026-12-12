@@ -371,7 +371,27 @@
             best = total;
             saveBest();
           }
+          resultRemark = remarkFor();
+          try {
+            if (window.parent !== window)
+              window.parent.postMessage(
+                { type: 'arcade:result', slug: 'takoage', text: '凧あげ ' + total + '点（' + titleFor(total) + '）\n' + resultRemark },
+                location.origin
+              );
+          } catch (e) {
+            /* not embedded on the site */
+          }
         }
+      }
+      let resultRemark = '';
+      function remarkFor() {
+        const lost = dayOutcome.filter((o) => o !== 'dusk').length;
+        const snaps = dayOutcome.filter((o) => o === 'snap').length;
+        if (lost === 0) return 'カラスも、今日は手を出せなかった';
+        if (lost === 3) return '3日とも、凧は帰ってこなかった';
+        if (snaps >= 2) return '糸屋さんが、にこにこして待っている';
+        if (lost === 2) return 'おじいちゃん「凧は、空に貸しただけだ」';
+        return total >= 4500 ? '1回切れても、まあ上々の凧あげだ' : '凧は、風にもらわれていった';
       }
 
       // ---------- scene model ----------
@@ -1222,6 +1242,7 @@
         ctx.fillStyle = '#b6392c';
         ctx.fillText(total + '点', 610, 332);
         center(titleFor(total), 396, 40, '#2b3a6c', true);
+        center(resultRemark, 456, 14, '#6b5a3c', false);
         center(isNewBest ? 'さいこう記録！' : 'さいこう　' + best + '点', 428, 15, isNewBest ? '#b6392c' : '#6b5a3c', isNewBest);
         if (stateT > 0.9) {
           ctx.globalAlpha = 0.775 + 0.225 * Math.sin(clock * 3);

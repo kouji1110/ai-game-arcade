@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+<rect width="800" height="500" fill="#2b2824"/>
+<rect x="70" y="58" width="660" height="400" fill="#f4efe6"/>
+<path d="M70 58h250l22 -30h-250z" fill="#2b2824"/>
+<rect x="70" y="28" width="250" height="40" fill="#f4efe6"/>
+<rect x="70" y="68" width="660" height="1.5" fill="#cfc6b6"/>
+<rect x="96" y="42" width="110" height="10" fill="#b8ae9c"/>
+<g transform="translate(290 46)"><circle r="13" fill="none" stroke="#b5372b" stroke-width="3"/><path d="M-6 -6l12 12M6 -6l-12 12" stroke="#b5372b" stroke-width="3"/></g>
+<g fill="#d8cfbf"><rect x="120" y="120" width="300" height="12"/><rect x="120" y="156" width="420" height="12"/><rect x="120" y="192" width="250" height="12"/></g>
+<text x="120" y="330" font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif" font-size="96" fill="#23201c">あ。</text>
+<g fill="#b5372b"><rect x="120" y="380" width="340" height="12"/></g>
+<path d="M318 64 L318 112 L330 101 L339 122 L347 118 L338 98 L354 98 Z" fill="#fff" stroke="#23201c" stroke-width="3" stroke-linejoin="round"/>
+</svg>

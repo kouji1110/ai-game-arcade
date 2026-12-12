@@ -459,6 +459,22 @@
           save(SLUG + ':best', best);
           publishRecord();
         }
+        endRemark = odenRemark();
+        const text = '夜更けのおでん ' + S.yen + '円（' + rankOf(S.yen) + '）\n' + endRemark;
+        try {
+          if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
+        } catch (e) {
+          /* not embedded on the site */
+        }
+      }
+      let endRemark = '';
+      function odenRemark() {
+        if (S.endReason === 'lanterns') return S.served === 0 ? 'だれも食べないまま、火が落ちた' : 'ちょうちんが消えて、お客さんも帰った';
+        if (S.yen >= 4500) return 'となりの屋台が、行列を見にきた';
+        if (S.peaks >= 4) return '常連「このだいこん、味がしみてるねえ」';
+        if (S.yen >= 3000) return 'お客さん「また明日も、やってるかい」';
+        if (S.yen >= 1500) return '大将「まあ、冷めない程度には売れたな」';
+        return 'おでんだけが、ずっとあったかかった';
       }
 
       // ---- actions ----
@@ -1600,6 +1616,7 @@
         text(rankOf(S.yen), 300, y + 236, 30, ink);
         if (newBest) text('さいこう記録！', 300, y + 276, 18, '#a2342a');
         else text('さいこう　' + best.yen + '円', 300, y + 276, 17, '#6a5236', 'center', 'normal');
+        text(endRemark, 300, y + 308, 16, '#6a5236', 'center', 'normal');
         const rows = [
           ['お客さん', S.served + ' 人'],
           ['いちばん', S.peaks + ' 品'],

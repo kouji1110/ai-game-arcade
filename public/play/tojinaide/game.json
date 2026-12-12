@@ -1,0 +1,12 @@
+{
+  "title": "このページを閉じないでください",
+  "description": "ページがあなたに話しかけてくる、読むゲーム。ほかのタブへ行く、じっとする、急いで読む、文字をコピーする。あなたのそうした動きを、このページは見ていて、話と結末が変わります。結末は5つ。",
+  "tags": ["reading", "touch"],
+  "publishedAt": "2026-12-12T12:48:00+09:00",
+  "aiTools": ["Claude Opus 5.5"],
+  "controls": "指・マウス：画面を押すと次へ。ボタンで答える\nキーボード：Space・Enter・→ で次へ\nその他：ほかのタブやアプリへ行くこと・何もしないことも、操作のうちです",
+  "thumbnail": "thumbnail.svg",
+  "ogImage": "og.png",
+  "aspectRatio": "3:4",
+  "draft": false
+}

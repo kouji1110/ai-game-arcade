@@ -353,6 +353,12 @@
         }
       }
 
+      function soapRemark(stars, mv) {
+        if (stars === 3) return mv <= 3 ? '番頭さん「手品かい？」' : 'お客さん「石けんが自分で歩いたみたいだ」';
+        if (stars === 2) return 'おばあちゃん「ええ湯だねえ、ちょっと遠回りしたけど」';
+        return mv > PAR[cur] + 8 ? '石けんが、湯船の景色をひと周りした' : '石けん「たのしかったから、まあいいか」';
+      }
+
       function finishMove() {
         const r = anim.target;
         soap = { x: r.x, y: r.y, mask: r.mask };
@@ -369,6 +375,15 @@
           if (improved) best[cur] = moves;
           save();
           clearInfo = { moves, stars: starsFor(cur, moves), improved: improved && !first };
+          clearInfo.remark = soapRemark(clearInfo.stars, moves);
+          try {
+            if (window.parent !== window) {
+              const text = 'せっけんすべり「' + LEVELS[cur].name + '」' + moves + '手 ' + '★'.repeat(clearInfo.stars) + '\n' + clearInfo.remark;
+              window.parent.postMessage({ type: 'arcade:result', slug: 'sekken-suberi', text }, location.origin);
+            }
+          } catch (e) {
+            /* not embedded on the site */
+          }
           state = 'clear';
           sfx.win();
           for (let i = 0; i < 26; i++) {
@@ -1179,13 +1194,16 @@
         const par = PAR[cur];
         let note = clearInfo.moves <= par ? '最短手数！' : `最短は ${par} 手`;
         if (clearInfo.improved) note += '　さいこう記録！';
-        ctx.fillText(`${clearInfo.moves} 手でクリア　${note}`, 400, y + 152);
+        ctx.fillText(`${clearInfo.moves} 手でクリア　${note}`, 400, y + 148);
+        ctx.fillStyle = '#6a6459';
+        ctx.font = `14px ${SANS}`;
+        ctx.fillText(clearInfo.remark || '', 400, y + 172);
         ctx.font = `bold 17px ${SANS}`;
         ctx.fillStyle = C.red;
-        ctx.fillText(cur + 1 < LEVELS.length ? 'タップ / スペースで次の札へ' : 'タップ / スペースで…', 400, y + 186);
+        ctx.fillText(cur + 1 < LEVELS.length ? 'タップ / スペースで次の札へ' : 'タップ / スペースで…', 400, y + 196);
         ctx.fillStyle = '#7d776a';
-        ctx.font = `14px ${SANS}`;
-        ctx.fillText('R でもう一度', 400, y + 210);
+        ctx.font = `13px ${SANS}`;
+        ctx.fillText('R でもう一度', 400, y + 218);
         ctx.globalAlpha = 1;
       }
 
