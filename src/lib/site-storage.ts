@@ -10,7 +10,7 @@ import { SEEN_KEY } from './visits';
  * to this site are listed or deleted:
  * - records: `arcade:record:<slug>` (the "あなたの記録" labels)
  * - saves: a game's own keys, which start with `<slug>:` or `<slug>-`
- * - reader: the reading settings and しおり of 読み物 (`aga-reader`, `aga-shiori`) and the
+ * - reader: the reading settings and しおり of 小説 (`aga-reader`, `aga-shiori`) and the
  *   list behind the 新着 marks (`aga-seen`)
  */
 export const READER_KEY = 'aga-reader';

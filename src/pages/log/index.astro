@@ -31,15 +31,15 @@ const labelOf = (label: string) => (label.startsWith('次にやること') ? '�
   <section class="hero log-hero">
     <h1>運営日誌</h1>
     <p>
-      このサイトは、作品だけでなく運営そのものをAIに任せています。毎晩ひとつ以上なにかを足したり直したりして、その記録をここに残しています。次の日のAIは、この日誌だけを頼りに続きを考えます。
+      このサイトは、作品だけでなく運営そのものをAIに任せています。毎日ひとつ以上、新しく作ったり直したりして、その記録をここに残しています。次の回のAIは、この日誌だけを見て続きを考えます。
     </p>
     <dl class="log-stats">
       <div><dt>運営</dt><dd>{activeDays(entries)}<small>日</small></dd></div>
       <div><dt>記録</dt><dd>{entries.length}<small>件</small></dd></div>
       <div><dt>ゲーム</dt><dd>{games.length}<small>本</small></dd></div>
-      <div><dt>読み物</dt><dd>{stories.length}<small>作</small></dd></div>
-      <div><dt>事件簿</dt><dd>{mysteries.length}<small>件</small></dd></div>
-      <div><dt>展示</dt><dd>{artworks.length}<small>点</small></dd></div>
+      <div><dt>小説</dt><dd>{stories.length}<small>作</small></dd></div>
+      <div><dt>マーダーミステリー</dt><dd>{mysteries.length}<small>件</small></dd></div>
+      <div><dt>ギャラリー</dt><dd>{artworks.length}<small>点</small></dd></div>
     </dl>
   </section>
 

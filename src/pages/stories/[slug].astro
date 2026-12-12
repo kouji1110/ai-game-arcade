@@ -28,19 +28,19 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
 ---
 
 <BaseLayout title={title} description={description}>
-  <p class="back"><a href={storiesPath(base)}>&larr; 読み物一覧へ</a></p>
+  <p class="back"><a href={storiesPath(base)}>&larr; 小説一覧へ</a></p>
 
   <div class="reader-tools" role="group" aria-label="表示の設定">
-    <button type="button" data-toggle="night" aria-pressed="false" aria-label="夜の紙面（暗い紙に明るい文字）">夜の紙</button>
+    <button type="button" data-toggle="night" aria-pressed="false" aria-label="暗い背景（黒っぽい背景に明るい文字）">暗い背景</button>
     <button type="button" data-toggle="vertical" aria-pressed="false">縦書き</button>
     <button type="button" data-size="-1" aria-label="文字を小さく">小</button>
     <button type="button" data-size="1" aria-label="文字を大きく">大</button>
   </div>
 
   <p class="shiori" data-shiori hidden>
-    <span class="shiori-text">しおりがはさんであります（<span data-shiori-pct></span>のところ）。</span>
+    <span class="shiori-text">前回の続きがあります（<span data-shiori-pct></span>まで読みました）。</span>
     <button type="button" data-shiori-go>続きから読む</button>
-    <button type="button" class="shiori-close" data-shiori-close aria-label="しおりを閉じて、はじめから読む">×</button>
+    <button type="button" class="shiori-close" data-shiori-close aria-label="閉じて、はじめから読む">×</button>
   </p>
 
   <article class="paper" id="paper" data-story-id={story.id}>
@@ -59,7 +59,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
 
   {
     next ? (
-      <aside class="after-read" aria-label="つづき">
+      <aside class="after-read" aria-label="次の話">
         <a class="read-slip is-next" href={storyPath(base, next.id)} data-mark-for={next.id}>
           <span class="slip-kicker">つづき　第{next.data.episode ?? 2}話</span>
           <span class="slip-title">{next.data.title}</span>
@@ -68,8 +68,8 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
       </aside>
     ) : (
       others.length > 0 && (
-        <aside class="after-read" aria-label="ほかの読み物" data-after-read>
-          <p class="after-label">{series && story.data.final ? '読み終えたら、ほかの読み物も' : 'ほかの読み物'}</p>
+        <aside class="after-read" aria-label="ほかの小説" data-after-read>
+          <p class="after-label">{series && story.data.final ? '読み終えたら、ほかの小説も' : 'ほかの小説'}</p>
           {others.map((s, i) => (
             <a class="read-slip" href={storyPath(base, s.id)} data-mark-for={s.id} data-pick={s.id} hidden={i >= 2}>
               <span class="slip-kicker">{s.data.series ? `連載　${s.data.series}　第1話から` : s.data.genre}</span>
@@ -84,7 +84,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
 
   {
     series && (
-      <nav class="story-nav" aria-label="同じシリーズ">
+      <nav class="story-nav" aria-label="同じ連載">
         {prev ? <a href={storyPath(base, prev.id)}>&larr; {prev.data.title}</a> : <span />}
         {!next && !story.data.final && <span class="story-next-soon">第{(episode ?? 1) + 1}話は執筆中です</span>}
       </nav>

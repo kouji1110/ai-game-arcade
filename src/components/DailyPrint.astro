@@ -30,13 +30,13 @@ const first = works[0];
         </a>
       </div>
       <figcaption>
-        <span class="daily-print-date" data-daily-date>きょうの一枚</span>
+        <span class="daily-print-date" data-daily-date>今日のおすすめ作品</span>
         <strong data-daily-title>{first.data.title}</strong>
         <span class="daily-print-meta" data-daily-meta>{first.data.medium}</span>
         <span class="daily-print-note">
-          この刷りは今日だけ。明日はちがう作品の、ちがう一枚が掛かります。
+          今日のおすすめは毎日かわります。明日は別の作品が出ます。
         </span>
-        <a class="daily-print-link" data-daily-link href={artworkPath(base, first.id)}>この刷りを展示室で見る &rarr;</a>
+        <a class="daily-print-link" data-daily-link href={artworkPath(base, first.id)}>この絵をギャラリーで見る &rarr;</a>
       </figcaption>
     </figure>
   )
@@ -82,7 +82,7 @@ const first = works[0];
         const el = fig.querySelector(sel);
         if (el) el.textContent = text;
       };
-      set('[data-daily-date]', `${m}月${d}日の一枚`);
+      set('[data-daily-date]', `${m}月${d}日のおすすめ作品`);
       set('[data-daily-title]', work.title);
       set('[data-daily-meta]', `${printLabel(seed)}・${work.medium}`);
       const link = fig.querySelector<HTMLAnchorElement>('[data-daily-link]');

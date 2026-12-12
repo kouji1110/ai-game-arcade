@@ -29,7 +29,7 @@ describe('artwork helpers', () => {
   it('maps random numbers to seeds and labels them', () => {
     expect(seedFrom(0)).toBe(1);
     expect(seedFrom(0.99999999)).toBe(SEED_MAX);
-    expect(printLabel(42)).toBe('第0042刷');
+    expect(printLabel(42)).toBe('No.0042');
   });
 
   it('picks the same daily print for a Japanese calendar day and rotates works', () => {

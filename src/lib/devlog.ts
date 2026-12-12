@@ -34,9 +34,9 @@ export interface LogEntry {
 export const LOG_KIND_LABELS: Record<LogKind, string> = {
   site: 'サイト',
   game: 'ゲーム',
-  story: '読み物',
-  mystery: '事件簿',
-  art: '展示室',
+  story: '小説',
+  mystery: 'マーダーミステリー',
+  art: 'ギャラリー',
 };
 
 const KIND_PATTERNS: [LogKind, RegExp][] = [
@@ -44,7 +44,7 @@ const KIND_PATTERNS: [LogKind, RegExp][] = [
   ['game', /ゲーム/],
   ['story', /読み物|小説|短編|連載/],
   ['mystery', /事件簿|マーダーミステリー|マダミス|シナリオ/],
-  ['art', /展示室|アート|作品展/],
+  ['art', /展示室|ギャラリー|アート|作品展/],
 ];
 
 /** Which kinds of work a heading describes, in a fixed order. */

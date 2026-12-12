@@ -25,7 +25,7 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
 ---
 
 <BaseLayout title={title} description={description} image={ogImage}>
-  <p class="back"><a href={galleryPath(base)}>&larr; 展示室へ</a></p>
+  <p class="back"><a href={galleryPath(base)}>&larr; ギャラリーへ</a></p>
 
   <section class="art-room" style={`--mat: ${mat}; --ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
     <div class="art-stage" id="art-stage">
@@ -43,12 +43,12 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
     <div class="art-plate-text">
       <h1>{title}</h1>
       <p class="art-plate-meta">
-        {medium}・<span id="print-label" aria-live="polite">刷りを準備中</span>
+        {medium}・<span id="print-label" aria-live="polite">準備中</span>
       </p>
     </div>
     <div class="art-actions">
-      <button type="button" id="reprint">別の刷り</button>
-      <button type="button" id="copy-link">この刷りのリンク</button>
+      <button type="button" id="reprint">別の絵にする</button>
+      <button type="button" id="copy-link">この絵のリンク</button>
       <button type="button" id="save-image">画像を保存</button>
       <button type="button" id="art-fullscreen">全画面</button>
     </div>

@@ -28,21 +28,21 @@ const isGm = handout.data.kind === 'gm';
 /** Without a game master the gm handout is the answer everyone opens after the vote. */
 const isAnswer = isGm && !mystery.data.gameMaster;
 const who = isAnswer ? '解答編' : isGm ? '進行役' : `${handout.data.name} 役`;
-const sealTo = isAnswer ? '投票のあとで' : isGm ? '進行役 専用' : '親展';
+const sealTo = isAnswer ? '投票のあとで' : isGm ? '進行役だけ' : '本人だけ';
 const sealName = isAnswer ? '解答編' : isGm ? '進行の手引きと真相' : `${handout.data.name} さま`;
 const sealNote = isAnswer
   ? 'ここには事件の真相と、全員の秘密が書かれています。投票が終わってから、みんなで一緒に開いてください。'
   : isGm
     ? 'ここから先には事件の真相が書かれています。プレイヤーとして遊ぶ人は、ここで閉じてください。'
-    : `この封筒は「${handout.data.name}」を演じる人だけが開きます。ほかの人に画面が見えていないか確かめてください。`;
-const sealButton = isAnswer ? '投票が終わったので開く' : isGm ? '進行役なので開く' : '封を切る';
+    : `この資料は「${handout.data.name}」を演じる人だけが開きます。ほかの人に画面が見えていないか確かめてください。`;
+const sealButton = isAnswer ? '投票が終わったので開く' : isGm ? '進行役なので開く' : '開いて読む';
 const paperKind = isAnswer ? '解答編' : isGm ? '進行役用' : '人物資料';
 const paperTitle = isAnswer ? '解答編' : isGm ? '進行の手引きと真相' : handout.data.name;
 const pageTitle = isAnswer ? `解答編 — ${mystery.data.title}` : `${who}の資料 — ${mystery.data.title}`;
 ---
 
 <BaseLayout title={pageTitle} description={`「${mystery.data.title}」の${who}の資料です。`} noindex>
-  <p class="back"><a href={mysteryPath(base, mystery.id)}>&larr; 「{mystery.data.title}」の表紙へ</a></p>
+  <p class="back"><a href={mysteryPath(base, mystery.id)}>&larr; 「{mystery.data.title}」の紹介ページへ</a></p>
 
   <div class="seal" id="seal">
     <p class="seal-to">{sealTo}</p>
@@ -61,7 +61,7 @@ const pageTitle = isAnswer ? `解答編 — ${mystery.data.title}` : `${who}の�
       <div class="story-body handout-body" id="handout-body"></div>
       <SealedContent id="sealed-payload"><Content /></SealedContent>
     </div>
-    <p class="handout-close"><button type="button" id="seal-close">封をもどす（画面から隠す）</button></p>
+    <p class="handout-close"><button type="button" id="seal-close">閉じる（画面から隠す）</button></p>
   </article>
   <noscript><p class="seal-note">この資料を開くには JavaScript を有効にしてください。</p></noscript>
 </BaseLayout>

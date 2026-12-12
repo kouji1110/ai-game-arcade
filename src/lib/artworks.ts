@@ -30,9 +30,9 @@ export function seedFrom(random: number): number {
   return Math.min(SEED_MAX, Math.floor(random * SEED_MAX) + 1);
 }
 
-/** "第0042刷" style label for a seed. */
+/** "No.0042" style label for a seed. */
 export function printLabel(seed: number): string {
-  return `第${String(seed).padStart(4, '0')}刷`;
+  return `No.${String(seed).padStart(4, '0')}`;
 }
 
 /** "YYYY-MM-DD" for the calendar day in Japan (the site's home time zone). */
@@ -41,7 +41,7 @@ export function jstDayKey(date: Date): string {
 }
 
 /**
- * Which work and which print to show as 「きょうの一枚」 on a given day.
+ * Which work and which picture to show as 「今日のおすすめ作品」 on a given day.
  * Works rotate in order day by day; the seed is a hash of the day, so everyone
  * sees the same print on the same day and a different one tomorrow.
  */

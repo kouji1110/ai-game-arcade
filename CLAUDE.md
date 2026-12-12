@@ -92,7 +92,7 @@ A separate cloud scheduled task reviews the site once a day (05:00 JST) from vis
 ## Adding an artwork (展示室)
 
 - Folder `public/art/<slug>/`: `index.html` (the work, self-contained like a game), `work.json` (schema `artworkSchema` in `src/lib/artwork-schema.ts`, `draft: true` hides it) and a raster `thumbnail` (jpg/png; it is also the og:image).
-- Works are generative: read `?seed=N` (1–9999) from `location.search`, fall back to a random seed, and draw the same picture for the same seed. The detail page `/gallery/<slug>/` picks the seed, shows it as 「第0042刷」, and offers 別の刷り / link / 画像を保存 (it reads the first `<canvas>` in the work) / 全画面.
+- Works are generative: read `?seed=N` (1–9999) from `location.search`, fall back to a random seed, and draw the same picture for the same seed. The detail page `/gallery/<slug>/` picks the seed, shows it as 「No.0042」, and offers 別の絵にする / link / 画像を保存 (it reads the first `<canvas>` in the work) / 全画面.
 - Draw at a fixed logical size matching `aspectRatio`, scale with `object-fit: contain`, keep the page background transparent (the detail page paints `mat` around it).
 
 ## Site code

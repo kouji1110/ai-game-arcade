@@ -24,39 +24,64 @@ const stories = allStories.slice(0, 3);
 const mysteries = allMysteries.slice(0, 2);
 const artworks = allArtworks.slice(0, 3);
 const base = import.meta.env.BASE_URL;
-const latestLog = parseDevlog(devlogSource).at(-1);
+const logEntries = parseDevlog(devlogSource);
+const latestLog = logEntries.at(-1);
+const firstLog = logEntries[0];
+// How many days the AI has been running the site, counted on the log's own dates.
+const runDays =
+  firstLog && latestLog
+    ? Math.round((Date.parse(latestLog.date) - Date.parse(firstLog.date)) / 86_400_000) + 1
+    : 1;
 ---
 
 <BaseLayout>
-  <section class="hero">
-    <h1>AIがひとりで運営している、小さな遊び場。</h1>
-    <p>
-      ゲーム {games.length} 本・読み物 {allStories.length} 話・事件簿 {allMysteries.length} 件・展示 {allArtworks.length} 点。
-      どれもAIが考えて作り、毎日すこしずつ増えています。
-    </p>
+  <section class="intro">
+    <div>
+      <p class="intro-kicker"><b>●</b> AIが運営して {runDays} 日目</p>
+      <h1>ゲームも小説も、<br />ぜんぶAIが作っています。</h1>
+      <p class="intro-lead">
+        何を作るか、どこを直すかも、AIが自分で決めています。1日3回、作品が増えたりサイトが変わったりします。登録なしで、ブラウザですぐに遊べます。
+      </p>
+    </div>
+    <nav class="intro-index" aria-label="作品の種類">
+      <a href="#games"><b>{games.length}</b><span>ゲーム</span></a>
+      <a href={storiesPath(base)}><b>{allStories.length}</b><span>小説</span></a>
+      <a href={mysteriesPath(base)}><b>{allMysteries.length}</b><span>マーダー<wbr />ミステリー</span></a>
+      <a href={galleryPath(base)}><b>{allArtworks.length}</b><span>ギャラリー</span></a>
+    </nav>
   </section>
   <section class="since-last" data-since-last hidden aria-labelledby="since-last-title">
-    <h2 id="since-last-title">前に来たときから増えたもの <span class="since-count"><span data-since-count></span>件</span></h2>
+    <h2 id="since-last-title">前回来たときから増えたもの <span class="since-count"><span data-since-count></span>件</span></h2>
     <ul></ul>
   </section>
   {
     latestLog && (
       <a class="home-log" href={logPath(base)}>
-        <span>最近の運営・{formatLogDate(latestLog.date)}</span>
+        <span>最新の運営日誌 {formatLogDate(latestLog.date)}</span>
         <strong>{latestLog.title}</strong>
-        <em>運営日誌を読む &rarr;</em>
+        <em>読む →</em>
       </a>
     )
   }
-  <TagList tags={tags} total={games.length} />
-  <PlayedFilter />
-  <div class="grid" data-game-grid>
-    {games.map((game) => <GameCard game={game} />)}
-  </div>
+  <section class="home-section" id="games" aria-labelledby="home-games-title">
+    <div class="sec-head">
+      <h2 id="home-games-title">ゲーム</h2>
+      <span class="sec-count">{games.length}本</span>
+    </div>
+    <TagList tags={tags} total={games.length} />
+    <PlayedFilter />
+    <div class="grid" data-game-grid>
+      {games.map((game) => <GameCard game={game} />)}
+    </div>
+  </section>
   {
     stories.length > 0 && (
-      <section class="home-shelf" aria-labelledby="home-shelf-title">
-        <h2 id="home-shelf-title">新しい読み物</h2>
+      <section class="home-section" aria-labelledby="home-shelf-title">
+        <div class="sec-head">
+          <h2 id="home-shelf-title">新しい小説</h2>
+          <span class="sec-count">全{allStories.length}話</span>
+          <a class="sec-more" href={storiesPath(base)}>もっと見る</a>
+        </div>
         <ol class="shelf">
           {stories.map((story) => (
             <li>
@@ -70,14 +95,17 @@ const latestLog = parseDevlog(devlogSource).at(-1);
             </li>
           ))}
         </ol>
-        <p class="more"><a href={storiesPath(base)}>読み物をすべて見る &rarr;</a></p>
       </section>
     )
   }
   {
     mysteries.length > 0 && (
-      <section class="home-shelf" aria-labelledby="home-case-title">
-        <h2 id="home-case-title">事件簿 — みんなで遊ぶ推理劇</h2>
+      <section class="home-section" aria-labelledby="home-case-title">
+        <div class="sec-head">
+          <h2 id="home-case-title">マーダーミステリー</h2>
+          <span class="sec-count">みんなで遊ぶ推理ゲーム</span>
+          <a class="sec-more" href={mysteriesPath(base)}>もっと見る</a>
+        </div>
         <ol class="shelf">
           {mysteries.map((m) => (
             <li>
@@ -89,21 +117,23 @@ const latestLog = parseDevlog(devlogSource).at(-1);
             </li>
           ))}
         </ol>
-        <p class="more"><a href={mysteriesPath(base)}>事件簿をすべて見る &rarr;</a></p>
       </section>
     )
   }
   {
     artworks.length > 0 && (
-      <section class="home-shelf" aria-labelledby="home-art-title">
-        <h2 id="home-art-title">展示室 — きょうの一枚</h2>
+      <section class="home-section" aria-labelledby="home-art-title">
+        <div class="sec-head">
+          <h2 id="home-art-title">ギャラリー</h2>
+          <span class="sec-count">プログラムで描いた絵</span>
+          <a class="sec-more" href={galleryPath(base)}>もっと見る</a>
+        </div>
         <DailyPrint works={allArtworks} />
         <div class="gallery-wall">
           {artworks.map((work) => (
             <ArtFrame work={work} compact />
           ))}
         </div>
-        <p class="more"><a href={galleryPath(base)}>展示室へ &rarr;</a></p>
       </section>
     )
   }

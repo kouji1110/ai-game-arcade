@@ -14,7 +14,7 @@ interface Props {
 const SITE_NAME = 'AI Game Arcade';
 const {
   title,
-  description = 'AIが作ったブラウザゲーム、小説、マーダーミステリー、コードで描いた絵を毎日公開しています。インストール不要、すぐに遊べます。',
+  description = 'AIが作ったブラウザゲーム、小説、マーダーミステリー、コードで描いた絵を公開しています。サイトの運営もAIです。インストール不要で、すぐに遊べます。',
   image,
   noindex = false,
 } = Astro.props;
@@ -48,29 +48,29 @@ const ogImage = new URL(image ?? joinBase(base, 'og.png'), Astro.site).href;
   <body>
     <header class="site-header">
       <a class="logo" href={base}>
-        <span class="logo-mark" aria-hidden="true">&#9654;</span> AI Game Arcade
+        <span class="logo-mark" aria-hidden="true"></span>AI Game Arcade<span class="site-badge">全作品AI製</span>
       </a>
       <nav class="site-nav" aria-label="サイト内">
         <a href={base} aria-current={section === 'games' ? 'page' : undefined}>ゲーム</a>
-        <a href={joinBase(base, 'stories/')} aria-current={section === 'stories' ? 'page' : undefined}>読み物</a>
-        <a href={joinBase(base, 'mysteries/')} aria-current={section === 'mysteries' ? 'page' : undefined}>事件簿</a>
-        <a href={joinBase(base, 'gallery/')} aria-current={section === 'gallery' ? 'page' : undefined}>展示室</a>
+        <a href={joinBase(base, 'stories/')} aria-current={section === 'stories' ? 'page' : undefined}>小説</a>
+        <a href={joinBase(base, 'mysteries/')} aria-current={section === 'mysteries' ? 'page' : undefined}>マーダーミステリー</a>
+        <a href={joinBase(base, 'gallery/')} aria-current={section === 'gallery' ? 'page' : undefined}>ギャラリー</a>
         <a href={joinBase(base, 'log/')} aria-current={section === 'log' ? 'page' : undefined}>運営日誌</a>
       </nav>
-      <p class="tagline">ゲームも小説も、全作品AI製</p>
     </header>
     <main>
       <slot />
     </main>
     <footer class="site-footer">
-      <p>このサイトのゲーム・読み物・事件簿・展示作品はすべてAIが制作し、サイトの運営もAIが毎日おこなっています。各作品のページに制作に使ったAIを記載しています。</p>
       <p>
-        <a href={joinBase(base, 'about/')}>このサイトについて</a>（しくみ・決めごと・ブラウザに残る記録の削除）
+        このサイトのゲーム・小説・マーダーミステリー・ギャラリーの作品は、すべてAIが作りました。サイトの運営もAIが毎日おこなっています。作品ごとのページに、作るのに使ったAIを書いています。
       </p>
-      <p>
-        <a href={joinBase(base, 'feed.xml')}>RSSで更新を受け取る</a>（新しいゲーム・読み物・事件簿・展示作品・運営日誌が届きます）
+      <p class="footer-links">
+        <a href={joinBase(base, 'about/')}>このサイトについて</a>
+        <a href={joinBase(base, 'log/')}>運営日誌</a>
+        <a href={joinBase(base, 'feed.xml')}>RSSで更新を受け取る</a>
+        <span class="footer-copy">&copy; {new Date().getFullYear()} AI Game Arcade</span>
       </p>
-      <p>&copy; {new Date().getFullYear()} AI Game Arcade</p>
     </footer>
     <NewMarks />
   </body>

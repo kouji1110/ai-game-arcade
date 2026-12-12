@@ -30,10 +30,10 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
 ---
 
 <BaseLayout title={title} description={description}>
-  <p class="back"><a href={mysteriesPath(base)}>&larr; 事件簿の一覧へ</a></p>
+  <p class="back"><a href={mysteriesPath(base)}>&larr; マーダーミステリー一覧へ</a></p>
 
   <header class="case-head">
-    <p class="case-kicker">事件簿・{mysteryFormat(mystery.data)}</p>
+    <p class="case-kicker">マーダーミステリー・{mysteryFormat(mystery.data)}</p>
     <h1>{title}</h1>
     <p class="case-lead">{description}</p>
     {mystery.data.contentNote && <p class="content-note">おとな向け・{mystery.data.contentNote}</p>}
@@ -61,16 +61,16 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
   </section>
 
   <section class="case-files" aria-labelledby="files-title">
-    <h2 id="files-title">資料をくばる</h2>
+    <h2 id="files-title">プレイヤーに配る資料</h2>
     <p>
-      役が決まったら、<strong>自分の役の封筒だけ</strong>を開いてください。ほかの人の封筒を開くと、その人の秘密が見えてしまいます。リンクを各自のスマホに送るか、ひとつの端末を順番に回して使えます。
+      役が決まったら、<strong>自分の役の資料だけ</strong>を開いてください。ほかの人の資料を開くと、その人の秘密が見えてしまいます。リンクを各自のスマホに送るか、ひとつの端末を順番に回して使えます。
     </p>
     <ul class="envelopes">
       {
         cast.map((h) => (
           <li>
             <a class="envelope" href={handoutPath(base, mystery.id, part(h))}>
-              <span class="envelope-to">親展</span>
+              <span class="envelope-to">本人だけ</span>
               <span class="envelope-name">{h.data.name} 役</span>
             </a>
           </li>
@@ -83,7 +83,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
           <summary>進行役の方へ</summary>
           <p>進行役の資料には真相がすべて書かれています。プレイヤーとして遊ぶ人は開かないでください。</p>
           <a class="envelope envelope-gm" href={handoutPath(base, mystery.id, part(gm))}>
-            <span class="envelope-to">進行役 専用</span>
+            <span class="envelope-to">進行役だけ</span>
             <span class="envelope-name">進行の手引きと真相</span>
           </a>
         </details>
@@ -92,7 +92,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     {
       gm && !gameMaster && (
         <details class="gm-door">
-          <summary>投票が終わったら — 解答編</summary>
+          <summary>投票が終わったら（解答編）</summary>
           <p>真相と、ほかの人の秘密がすべて書かれています。全員の投票が終わってから、みんなで一緒に開いてください。</p>
           <a class="envelope envelope-gm" href={handoutPath(base, mystery.id, part(gm))}>
             <span class="envelope-to">投票のあとで</span>

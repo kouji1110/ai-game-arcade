@@ -30,10 +30,10 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
 ---
 
 <BaseLayout title={title} description={description} image={ogImage}>
-  <p class="back"><a href={joinBase(base, '')}>&larr; ゲーム一覧へ</a></p>
+  <p class="back"><a href={joinBase(base, '')}>← ゲーム一覧</a></p>
   <h1 class="game-title"><RubyTitle title={title} kana={titleKana} /></h1>
 
-  <div class="player" id="player" data-wide={String(isWide)} style={`--ar: ${w} / ${h}`}>
+  <div class="player" id="player" data-wide={String(isWide)} style={`--ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
     <iframe
       src={src}
       title={title}
@@ -65,7 +65,7 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
     <dl>
       <dt>操作方法</dt>
       <dd>{controls}</dd>
-      <dt>制作AI</dt>
+      <dt>作ったAI</dt>
       <dd>{aiTools.join(' / ')}</dd>
       <dt>公開日</dt>
       <dd><time datetime={publishedAt.toISOString()}>{dateLabel}</time></dd>
@@ -121,6 +121,13 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
     if (document.activeElement === document.body || document.activeElement === null) focusGame();
   };
   iframe?.addEventListener('load', onReady);
+  // On a phone turned sideways, bring the whole game into view.
+  const sideways = matchMedia('(orientation: landscape) and (max-height: 540px)');
+  const fitSideways = () => {
+    if (sideways.matches) player?.scrollIntoView({ block: 'center' });
+  };
+  sideways.addEventListener('change', fitSideways);
+  fitSideways();
   try {
     if (iframe?.contentDocument?.readyState === 'complete') onReady();
   } catch {

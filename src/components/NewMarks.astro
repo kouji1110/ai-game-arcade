@@ -18,16 +18,16 @@ const catalog = [
   })),
   ...publishedStories(await getCollection('stories')).map((s) => ({
     id: `s:${s.id}`,
-    kind: s.data.series ? `連載・第${s.data.episode ?? 1}話` : '読み物',
+    kind: s.data.series ? `連載・第${s.data.episode ?? 1}話` : '小説',
     title: s.data.title,
     href: storyPath(base, s.id),
     at: s.data.publishedAt,
   })),
   ...publishedMysteries(await getCollection('mysteries')).map((m) => ({
-    id: `m:${m.id}`, kind: '事件簿', title: m.data.title, href: mysteryPath(base, m.id), at: m.data.publishedAt,
+    id: `m:${m.id}`, kind: 'マーダーミステリー', title: m.data.title, href: mysteryPath(base, m.id), at: m.data.publishedAt,
   })),
   ...publishedArtworks(await getCollection('artworks')).map((a) => ({
-    id: `a:${a.id}`, kind: '展示', title: a.data.title, href: artworkPath(base, a.id), at: a.data.publishedAt,
+    id: `a:${a.id}`, kind: 'ギャラリー', title: a.data.title, href: artworkPath(base, a.id), at: a.data.publishedAt,
   })),
 ]
   .toSorted((a, b) => b.at.getTime() - a.at.getTime())

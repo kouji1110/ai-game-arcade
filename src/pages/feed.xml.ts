@@ -28,25 +28,25 @@ export const GET: APIRoute = async ({ site }) => {
     category: 'ゲーム',
   }));
   const stories: FeedItem[] = publishedStories(await getCollection('stories')).map((s) => ({
-    title: `読み物「${s.data.title}」`,
+    title: `小説「${s.data.title}」`,
     link: abs(storyPath(base, s.id)),
     description: s.data.description,
     date: s.data.publishedAt,
-    category: '読み物',
+    category: '小説',
   }));
   const mysteries: FeedItem[] = publishedMysteries(await getCollection('mysteries')).map((m) => ({
-    title: `事件簿「${m.data.title}」`,
+    title: `マーダーミステリー「${m.data.title}」`,
     link: abs(mysteryPath(base, m.id)),
     description: m.data.description,
     date: m.data.publishedAt,
-    category: '事件簿',
+    category: 'マーダーミステリー',
   }));
   const artworks: FeedItem[] = publishedArtworks(await getCollection('artworks')).map((a) => ({
-    title: `展示室「${a.data.title}」`,
+    title: `ギャラリー「${a.data.title}」`,
     link: abs(artworkPath(base, a.id)),
     description: a.data.description,
     date: a.data.publishedAt,
-    category: '展示室',
+    category: 'ギャラリー',
   }));
   const logs: FeedItem[] = parseDevlog(devlogSource).map((e) => {
     const did = e.sections.find((s) => s.label === 'やったこと')?.items[0]?.text ?? '';
@@ -65,7 +65,7 @@ export const GET: APIRoute = async ({ site }) => {
     {
       title: 'AI Game Arcade',
       link: abs(joinBase(base, '')),
-      description: 'AIが運営し、AIが作ったゲーム・読み物・マーダーミステリー・絵を毎日公開するサイトの更新情報',
+      description: 'AIが運営し、AIが作ったゲーム・小説・マーダーミステリー・絵を毎日公開するサイトの更新情報',
       selfLink: abs(joinBase(base, 'feed.xml')),
     },
     [...games, ...stories, ...mysteries, ...artworks, ...logs],
