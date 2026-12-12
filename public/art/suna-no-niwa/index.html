@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>砂の庭</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { display: grid; place-items: center; -webkit-user-select: none; user-select: none; }
+  canvas { display: block; width: 100%; height: 100%; object-fit: contain; touch-action: none; cursor: crosshair; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="上から見た小さな石庭。指でなぞると、熊手で砂に筋が引ける"></canvas>
+<script>
+(() => {
+  'use strict';
+  const W = 1200, H = 900;
+  const params = new URLSearchParams(location.search);
+  const seedRaw = Number(params.get('seed'));
+  const SEED = Number.isInteger(seedRaw) && seedRaw >= 1 && seedRaw <= 9999 ? seedRaw : 1 + Math.floor(Math.random() * 9999);
+
+  function mulberry32(a) {
+    return () => {
+      a |= 0; a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const rand = mulberry32(SEED * 7919 + 3);
+  const range = (a, b) => a + rand() * (b - a);
+  const pick = (arr) => arr[Math.floor(rand() * arr.length)];
+  // Leaves and the bird use their own stream, so the garden itself stays the same for a seed.
+  const live = mulberry32(SEED + 4441);
+  const lr = (a, b) => a + live() * (b - a);
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const TAU = Math.PI * 2;
+
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+
+  function layer() {
+    const c = document.createElement('canvas');
+    c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+    const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return [c, g];
+  }
+
+  // ---------- light and sand ----------
+  const HOUR = pick(['morning', 'noon', 'noon', 'evening']);
+  const SANDS = {
+    morning: { base: [222, 222, 214], warm: 0 },
+    noon: { base: [232, 228, 216], warm: 4 },
+    evening: { base: [228, 210, 186], warm: 14 },
+  };
+  const SAND = SANDS[HOUR].base;
+  const LA = range(-2.6, -2.0);                         // light comes from the upper left
+  const L = { x: Math.cos(LA), y: Math.sin(LA) };       // unit vector toward the light
+  const SH = { x: -L.x, y: -L.y };                       // direction shadows fall
+  const rgb = (c, k = 0) => `rgb(${clamp(c[0] + k, 0, 255)},${clamp(c[1] + k, 0, 255)},${clamp(c[2] + k - (k < 0 ? 4 : 0), 0, 255)})`;
+
+  const GARDEN = { l: 58, t: 58, r: W - 58, b: H - 58 };
+  const inGarden = (x, y, m = 0) => x > GARDEN.l + m && x < GARDEN.r - m && y > GARDEN.t + m && y < GARDEN.b - m;
+
+  // Base sand: fine grains. Kept so raking can restore smooth sand exactly.
+  const [baseC, base] = layer();
+  base.fillStyle = rgb(SAND); base.fillRect(0, 0, W, H);
+  for (let i = 0; i < 42000; i++) {
+    const x = rand() * W, y = rand() * H, k = range(-26, 22);
+    base.fillStyle = rgb(SAND, k);
+    base.fillRect(x, y, range(0.8, 1.8), range(0.8, 1.8));
+  }
+  for (let i = 0; i < 900; i++) {                       // a few darker grains
+    base.fillStyle = `rgba(${60 + rand() * 40},${58 + rand() * 30},${54 + rand() * 30},${range(0.25, 0.6)})`;
+    base.beginPath(); base.arc(rand() * W, rand() * H, range(0.6, 1.4), 0, TAU); base.fill();
+  }
+  const [sandC, sand] = layer();
+  sand.drawImage(baseC, 0, 0, W, H);
+  const smooth = sand.createPattern(baseC, 'no-repeat');
+  smooth.setTransform?.(new DOMMatrix([1 / dpr, 0, 0, 1 / dpr, 0, 0]));
+
+  // ---------- stones and moss ----------
+  const stones = [];
+  const groups = pick([1, 2, 2, 3, 3]);
+  const islands = [];
+  for (let g = 0; g < groups; g++) {
+    const n = groups === 1 ? pick([3, 3, 5]) : pick([1, 2, 3, 3]);
+    const main = range(42, 66) * (groups === 1 ? 1.3 : 1) * (groups === 3 ? 0.85 : 1);
+    const ext = n === 1 ? main : main * 2.4;
+    let cx, cy, tries = 0, ok;
+    do {
+      cx = range(GARDEN.l + ext + 60, GARDEN.r - ext - 60); cy = range(GARDEN.t + ext + 50, GARDEN.b - ext - 50); tries++;
+      ok = islands.every((is) => Math.hypot(is.x - cx, is.y - cy) > is.r + ext + 130);
+    } while (!ok && tries < 120);
+    if (!ok) break;
+    const mine = [];
+    for (let i = 0; i < n; i++) {
+      const r = i === 0 ? main : main * range(0.38, 0.7);
+      const a = range(0, TAU), d = i === 0 ? 0 : main + r * range(0.55, 0.95);
+      const pts = [];
+      const k = Math.floor(range(9, 14)), squash = range(0.72, 1), rot = range(0, TAU);
+      for (let j = 0; j < k; j++) {
+        const t = (j / k) * TAU, rr = r * range(0.84, 1.08);
+        const px = Math.cos(t) * rr, py = Math.sin(t) * rr * squash;
+        pts.push([px * Math.cos(rot) - py * Math.sin(rot), px * Math.sin(rot) + py * Math.cos(rot)]);
+      }
+      const st = { x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, r, pts, tone: range(70, 118), hue: pick([0, 6, -4]) };
+      stones.push(st); mine.push(st);
+    }
+    // Island: a patch around the group that the rake goes around.
+    let far = 0;
+    for (const st of mine) far = Math.max(far, Math.hypot(st.x - cx, st.y - cy) + st.r);
+    islands.push({ x: cx, y: cy, r: far + range(14, 26), stones: mine });
+  }
+  const MOSS = rand() < 0.75;
+
+  // ---------- grooves ----------
+  const TINES = 5, GAP = 15;
+  const GROOVE_W = 6;
+  function grooveSeg(g, x1, y1, x2, y2, depth = 1) {
+    g.lineCap = 'round';
+    g.lineWidth = GROOVE_W;
+    g.strokeStyle = `rgba(${SAND[0] - 70},${SAND[1] - 72},${SAND[2] - 74},${0.34 * depth})`;
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    // the side facing the light is in shadow, the far wall catches it
+    const o = 1.7;
+    g.lineWidth = 2.2;
+    g.strokeStyle = `rgba(${SAND[0] - 90},${SAND[1] - 92},${SAND[2] - 90},${0.38 * depth})`;
+    g.beginPath(); g.moveTo(x1 + L.x * o, y1 + L.y * o); g.lineTo(x2 + L.x * o, y2 + L.y * o); g.stroke();
+    g.strokeStyle = `rgba(255,255,250,${0.55 * depth})`;
+    g.beginPath(); g.moveTo(x1 - L.x * o * 1.4, y1 - L.y * o * 1.4); g.lineTo(x2 - L.x * o * 1.4, y2 - L.y * o * 1.4); g.stroke();
+  }
+  function smoothSeg(x1, y1, x2, y2, w, cap = 'butt') {
+    sand.save();
+    sand.lineCap = cap; sand.lineWidth = w; sand.strokeStyle = smooth;
+    sand.beginPath(); sand.moveTo(x1, y1); sand.lineTo(x2, y2); sand.stroke();
+    sand.restore();
+  }
+  function polyGroove(pts, depth) {
+    for (let i = 1; i < pts.length; i++) grooveSeg(sand, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], depth);
+  }
+
+  // Keep a point out of every island; it slides along the island's edge instead.
+  function deflect(x, y) {
+    for (const is of islands) {
+      const dx = x - is.x, dy = y - is.y, d = Math.hypot(dx, dy) || 0.001;
+      const edge = is.r + 10;
+      if (d < edge) {
+        const push = edge + (edge - d) * 0.18;
+        x = is.x + (dx / d) * push; y = is.y + (dy / d) * push;
+      }
+    }
+    return [clamp(x, GARDEN.l + 6, GARDEN.r - 6), clamp(y, GARDEN.t + 6, GARDEN.b - 6)];
+  }
+
+  // The first pattern: straight lines, rings around each island.
+  sand.save();
+  sand.beginPath(); sand.rect(GARDEN.l, GARDEN.t, GARDEN.r - GARDEN.l, GARDEN.b - GARDEN.t); sand.clip();
+  const STRAIGHT = pick(['h', 'h', 'h', 'v', 'wave']);
+  const waveA = range(10, 22), waveL = range(180, 320);
+  for (let off = GARDEN.t + 12; STRAIGHT !== 'v' && off < GARDEN.b; off += GAP) {
+    const pts = [];
+    for (let x = GARDEN.l; x <= GARDEN.r + 8; x += 8) {
+      const y = off + (STRAIGHT === 'wave' ? Math.sin((x / waveL) * TAU) * waveA : 0);
+      pts.push([x, y]);
+    }
+    polyGroove(pts, 0.9);
+  }
+  for (let off = GARDEN.l + 12; STRAIGHT === 'v' && off < GARDEN.r; off += GAP) polyGroove([[off, GARDEN.t], [off, GARDEN.b]], 0.9);
+  for (const is of islands) {
+    const rings = Math.floor(range(3, 6));
+    const outer = is.r + 10 + rings * GAP;
+    sand.fillStyle = smooth;
+    sand.beginPath(); sand.arc(is.x, is.y, outer + 4, 0, TAU); sand.fill();
+    for (let k = 0; k <= rings; k++) {
+      const rr = is.r + 10 + k * GAP, pts = [];
+      for (let a = 0; a <= TAU + 0.05; a += 0.05) pts.push([is.x + Math.cos(a) * rr, is.y + Math.sin(a) * rr]);
+      polyGroove(pts, 0.9);
+    }
+  }
+  sand.restore();
+
+  // ---------- the still layer: border, moss, stones ----------
+  const [stillC, still] = layer();
+  // Pebble border around the sand.
+  still.save();
+  still.beginPath(); still.rect(0, 0, W, H); still.rect(GARDEN.l, GARDEN.t, GARDEN.r - GARDEN.l, GARDEN.b - GARDEN.t);
+  still.clip('evenodd');
+  still.fillStyle = '#3a3835'; still.fillRect(0, 0, W, H);
+  for (let i = 0; i < 2600; i++) {
+    const x = rand() * W, y = rand() * H, r = range(4, 10), t = range(40, 110);
+    still.fillStyle = `rgb(${t + 6},${t + 2},${t - 2})`;
+    still.beginPath(); still.ellipse(x, y, r, r * range(0.6, 0.95), range(0, TAU), 0, TAU); still.fill();
+    still.fillStyle = 'rgba(255,255,255,0.12)';
+    still.beginPath(); still.ellipse(x + L.x * r * 0.3, y + L.y * r * 0.3, r * 0.45, r * 0.3, 0, 0, TAU); still.fill();
+  }
+  still.restore();
+  // Edge stones between the pebbles and the sand.
+  still.strokeStyle = 'rgba(30,28,26,0.55)'; still.lineWidth = 3;
+  still.strokeRect(GARDEN.l - 1.5, GARDEN.t - 1.5, GARDEN.r - GARDEN.l + 3, GARDEN.b - GARDEN.t + 3);
+
+  function blob(g, pts, ox, oy, s = 1) {
+    g.beginPath();
+    const n = pts.length;
+    for (let i = 0; i <= n; i++) {
+      const p = pts[i % n], q = pts[(i + 1) % n];
+      const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+      if (i === 0) g.moveTo(ox + mx * s, oy + my * s);
+      else g.quadraticCurveTo(ox + p[0] * s, oy + p[1] * s, ox + mx * s, oy + my * s);
+    }
+    g.closePath();
+  }
+  for (const is of islands) {
+    if (MOSS) {
+      // moss: many small dots, thicker toward the stones
+      const pts = [];
+      const k = 16;
+      for (let j = 0; j < k; j++) { const a = (j / k) * TAU, rr = is.r * range(0.86, 1.02); pts.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
+      still.fillStyle = HOUR === 'evening' ? '#4b5a2e' : '#475a30';
+      blob(still, pts, is.x, is.y); still.fill();
+      for (let i = 0; i < is.r * is.r * 0.09; i++) {
+        const a = range(0, TAU), d = Math.sqrt(rand()) * is.r * 0.95;
+        const x = is.x + Math.cos(a) * d, y = is.y + Math.sin(a) * d;
+        const g = range(70, 120);
+        still.fillStyle = `rgba(${g * 0.62},${g * 0.86},${g * 0.42},${range(0.4, 0.9)})`;
+        still.beginPath(); still.arc(x, y, range(1.2, 3.4), 0, TAU); still.fill();
+      }
+    } else {
+      // a ring of small dark gravel instead of moss
+      for (let i = 0; i < is.r * 9; i++) {
+        const a = range(0, TAU), d = is.r * Math.sqrt(range(0.55, 1));
+        const t = range(55, 95);
+        still.fillStyle = `rgb(${t},${t - 2},${t - 5})`;
+        still.beginPath(); still.arc(is.x + Math.cos(a) * d, is.y + Math.sin(a) * d, range(1.5, 3.5), 0, TAU); still.fill();
+      }
+    }
+  }
+  for (const st of stones) {
+    const sd = st.r * 0.28;
+    still.fillStyle = 'rgba(25,22,20,0.32)';
+    blob(still, st.pts, st.x + SH.x * sd, st.y + SH.y * sd, 1.02); still.fill();
+    const t = st.tone;
+    const gr = still.createRadialGradient(st.x + L.x * st.r * 0.45, st.y + L.y * st.r * 0.45, st.r * 0.1, st.x, st.y, st.r * 1.15);
+    gr.addColorStop(0, `rgb(${t + 62 + st.hue},${t + 60},${t + 56 - st.hue})`);
+    gr.addColorStop(0.6, `rgb(${t + st.hue},${t - 2},${t - 6 - st.hue})`);
+    gr.addColorStop(1, `rgb(${t - 40},${t - 42},${t - 44})`);
+    still.fillStyle = gr; blob(still, st.pts, st.x, st.y); still.fill();
+    // cracks and lichen
+    still.strokeStyle = `rgba(30,28,26,0.35)`; still.lineWidth = 1.2;
+    for (let i = 0; i < 3; i++) {
+      const a = range(0, TAU), d = st.r * range(0.1, 0.5);
+      let x = st.x + Math.cos(a) * d, y = st.y + Math.sin(a) * d;
+      still.beginPath(); still.moveTo(x, y);
+      for (let j = 0; j < 4; j++) { x += range(-9, 9); y += range(-9, 9); still.lineTo(x, y); }
+      still.stroke();
+    }
+    for (let i = 0; i < st.r * 0.5; i++) {
+      const a = range(0, TAU), d = st.r * Math.sqrt(rand()) * 0.8;
+      still.fillStyle = pick(['rgba(190,196,150,0.35)', 'rgba(220,218,190,0.3)', 'rgba(120,140,80,0.3)']);
+      still.beginPath(); still.arc(st.x + Math.cos(a) * d, st.y + Math.sin(a) * d, range(1, 3), 0, TAU); still.fill();
+    }
+  }
+  // Soft light over the whole garden.
+  const tint = still.createLinearGradient(W * (0.5 + L.x * 0.5), H * (0.5 + L.y * 0.5), W * (0.5 - L.x * 0.5), H * (0.5 - L.y * 0.5));
+  if (HOUR === 'evening') { tint.addColorStop(0, 'rgba(255,170,90,0.14)'); tint.addColorStop(1, 'rgba(60,40,70,0.18)'); }
+  else if (HOUR === 'morning') { tint.addColorStop(0, 'rgba(255,250,235,0.10)'); tint.addColorStop(1, 'rgba(70,90,120,0.14)'); }
+  else { tint.addColorStop(0, 'rgba(255,255,240,0.06)'); tint.addColorStop(1, 'rgba(40,40,50,0.10)'); }
+  const [lightC, lightG] = layer();
+  lightG.fillStyle = tint; lightG.fillRect(0, 0, W, H);
+  // A branch's shadow from a tree outside the garden.
+  if (rand() < 0.7) {
+    lightG.fillStyle = 'rgba(30,30,40,0.09)';
+    const bx = pick([GARDEN.l - 40, GARDEN.r + 40]), by = range(GARDEN.t, GARDEN.t + 200);
+    for (let i = 0; i < 70; i++) {
+      const x = bx + (bx < W / 2 ? 1 : -1) * range(0, 300), y = by + range(-60, 240);
+      lightG.beginPath(); lightG.ellipse(x, y, range(10, 26), range(6, 14), range(0, TAU), 0, TAU); lightG.fill();
+    }
+  }
+
+  // ---------- leaves ----------
+  const LEAF_COLORS = HOUR === 'evening'
+    ? ['#b8402a', '#c9612b', '#d8a033', '#9a3a28']
+    : ['#c4472d', '#d46a2c', '#e0b23a', '#8f3a25', '#d9c04a'];
+  const leaves = [];
+  function addLeaf(x, y, falling) {
+    leaves.push({
+      x, y, rot: lr(0, TAU), spin: lr(-1.2, 1.2), c: LEAF_COLORS[Math.floor(live() * LEAF_COLORS.length)],
+      kind: live() < 0.62 ? 'maple' : 'ginkgo', s: lr(1.3, 1.8), fall: falling ? 1 : 0,
+      drift: { x: lr(-30, 30), y: lr(-10, 30) },
+    });
+    if (leaves.length > 16) leaves.shift();
+  }
+  for (let i = 0, n = Math.floor(lr(1, 5)); i < n; i++) {
+    let x, y;
+    do { x = lr(GARDEN.l + 30, GARDEN.r - 30); y = lr(GARDEN.t + 30, GARDEN.b - 30); }
+    while (islands.some((is) => Math.hypot(is.x - x, is.y - y) < is.r));
+    addLeaf(x, y, false);
+  }
+  function drawLeaf(g, lf) {
+    const lift = lf.fall;                     // 1 = high in the air, 0 = on the sand
+    const sc = lf.s * (1 + lift * 0.5);
+    g.save();
+    // shadow on the sand
+    g.translate(lf.x + SH.x * (3 + lift * 60), lf.y + SH.y * (3 + lift * 60));
+    g.rotate(lf.rot); g.scale(lf.s, lf.s);
+    g.fillStyle = `rgba(30,25,20,${0.22 - lift * 0.12})`;
+    leafPath(g, lf.kind); g.fill();
+    g.restore();
+    g.save();
+    g.translate(lf.x, lf.y); g.rotate(lf.rot); g.scale(sc, sc * (1 - Math.abs(Math.sin(lf.rot * 3)) * lift * 0.5));
+    g.fillStyle = lf.c; leafPath(g, lf.kind); g.fill();
+    g.strokeStyle = 'rgba(60,20,10,0.35)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(0, 12); g.lineTo(0, -10); g.stroke();
+    g.restore();
+  }
+  function leafPath(g, kind) {
+    g.beginPath();
+    if (kind === 'ginkgo') {
+      g.moveTo(0, 14); g.lineTo(-2, 2);
+      g.quadraticCurveTo(-16, -2, -15, -12);
+      g.quadraticCurveTo(-6, -16, -1, -11); g.lineTo(1, -11);
+      g.quadraticCurveTo(6, -16, 15, -12);
+      g.quadraticCurveTo(16, -2, 2, 2); g.lineTo(0, 14);
+    } else {
+      // five lobes, pointing up, with a short stem
+      g.moveTo(0, 14); g.lineTo(0, 5);
+      const lobes = [-2.6, -2.05, -1.5708, -1.09, -0.54];
+      const lens = [9, 13, 15, 13, 9];
+      for (let i = 0; i < 5; i++) {
+        const a0 = lobes[i];
+        g.lineTo(Math.cos(a0 - 0.26) * lens[i] * 0.42, Math.sin(a0 - 0.26) * lens[i] * 0.42 + 2);
+        g.lineTo(Math.cos(a0) * lens[i], Math.sin(a0) * lens[i] + 2);
+        g.lineTo(Math.cos(a0 + 0.26) * lens[i] * 0.42, Math.sin(a0 + 0.26) * lens[i] * 0.42 + 2);
+      }
+      g.lineTo(1, 5);
+    }
+    g.closePath();
+  }
+
+  // ---------- a sparrow ----------
+  let bird = null;
+  let nextBird = lr(14, 26);
+  const prints = [];
+  function newBird() {
+    const fromLeft = live() < 0.5;
+    const y = lr(GARDEN.t + 120, GARDEN.b - 120);
+    bird = { x: fromLeft ? -40 : W + 40, y, dir: fromLeft ? 1 : -1, state: 'in', t: 0, hops: Math.floor(lr(4, 9)), face: fromLeft ? 0 : Math.PI, hop: 0, peck: 0, z: 1 };
+    bird.tx = fromLeft ? lr(GARDEN.l + 120, W / 2) : lr(W / 2, GARDEN.r - 120);
+    bird.ty = y;
+  }
+  function stamp(x, y, a) {
+    // three tiny toes pressed into the sand
+    for (const side of [-1, 1]) {
+      const fx = x + Math.cos(a + Math.PI / 2) * 4 * side, fy = y + Math.sin(a + Math.PI / 2) * 4 * side;
+      for (const t of [-0.5, 0, 0.5]) {
+        const ex = fx + Math.cos(a + t) * 6, ey = fy + Math.sin(a + t) * 6;
+        sand.lineCap = 'round';
+        sand.lineWidth = 1.6; sand.strokeStyle = `rgba(${SAND[0] - 100},${SAND[1] - 100},${SAND[2] - 96},0.45)`;
+        sand.beginPath(); sand.moveTo(fx, fy); sand.lineTo(ex, ey); sand.stroke();
+      }
+      sand.strokeStyle = `rgba(${SAND[0] - 100},${SAND[1] - 100},${SAND[2] - 96},0.4)`;
+      sand.beginPath(); sand.moveTo(fx, fy); sand.lineTo(fx - Math.cos(a) * 4, fy - Math.sin(a) * 4); sand.stroke();
+    }
+  }
+  function updateBird(dt, near) {
+    if (!bird) { nextBird -= dt; if (nextBird <= 0) newBird(); return; }
+    const b = bird;
+    b.t += dt;
+    if (b.state !== 'away' && near && Math.hypot(near.x - b.x, near.y - b.y) < 170) { b.state = 'away'; b.t = 0; b.vx = (b.x - near.x) || 1; b.vy = (b.y - near.y) - 120; }
+    if (b.state === 'in') {
+      // fly in low, then land
+      const dx = b.tx - b.x, dy = b.ty - b.y, d = Math.hypot(dx, dy);
+      b.z = clamp(d / 300, 0, 1);
+      if (d < 6) { b.state = 'hop'; b.t = 0; b.z = 0; stamp(b.x, b.y, b.face); }
+      else { b.x += (dx / d) * Math.min(d, 420 * dt); b.y += (dy / d) * Math.min(d, 420 * dt); b.face = Math.atan2(dy, dx); }
+    } else if (b.state === 'hop') {
+      if (b.t > 0.55 + (b.peck > 0 ? 0.6 : 0)) {
+        b.t = 0; b.peck = 0;
+        if (b.hops-- <= 0) { b.state = 'away'; b.vx = b.dir * 200; b.vy = -260; return; }
+        let a = b.face + lr(-1.1, 1.1), nx = b.x + Math.cos(a) * 30, ny = b.y + Math.sin(a) * 30;
+        if (!inGarden(nx, ny, 30) || islands.some((is) => Math.hypot(is.x - nx, is.y - ny) < is.r + 8)) { a += Math.PI; nx = b.x + Math.cos(a) * 30; ny = b.y + Math.sin(a) * 30; }
+        b.fromX = b.x; b.fromY = b.y; b.toX = nx; b.toY = ny; b.face = a; b.hop = 0.001;
+        if (live() < 0.35) b.peck = 1;
+      }
+      if (b.hop > 0) {
+        b.hop += dt / 0.16;
+        const k = Math.min(1, b.hop);
+        b.x = b.fromX + (b.toX - b.fromX) * k; b.y = b.fromY + (b.toY - b.fromY) * k;
+        b.z = Math.sin(k * Math.PI) * 0.08;
+        if (k >= 1) { b.hop = 0; b.z = 0; if (inGarden(b.x, b.y, 2)) stamp(b.x, b.y, b.face); }
+      }
+    } else {
+      b.x += b.vx * dt * 2.2; b.y += b.vy * dt * 2.2; b.z = Math.min(1.2, b.z + dt * 2);
+      b.face = Math.atan2(b.vy, b.vx);
+      if (b.x < -120 || b.x > W + 120 || b.y < -120 || b.y > H + 120) { bird = null; nextBird = lr(30, 60); }
+    }
+  }
+  function drawBird(g, b) {
+    const s = 1 + b.z * 0.6;
+    g.save();
+    g.translate(b.x + SH.x * (4 + b.z * 70), b.y + SH.y * (4 + b.z * 70)); g.rotate(b.face);
+    g.fillStyle = 'rgba(30,25,20,0.25)';
+    g.beginPath(); g.ellipse(0, 0, 13, 8, 0, 0, TAU); g.fill();
+    g.restore();
+    g.save();
+    g.translate(b.x, b.y); g.rotate(b.face); g.scale(s, s);
+    const flap = b.z > 0.05 ? Math.sin(performance.now() / 40) : 0;
+    if (b.z > 0.05) {                               // wings out while flying
+      g.fillStyle = '#6b4c34';
+      for (const side of [-1, 1]) {
+        g.beginPath(); g.moveTo(2, 0); g.quadraticCurveTo(-4, side * (18 + flap * 6), -12, side * (14 + flap * 4)); g.lineTo(-6, 0); g.fill();
+      }
+    }
+    g.fillStyle = '#7a573a'; g.beginPath(); g.moveTo(-10, 0); g.lineTo(-20, -4); g.lineTo(-20, 4); g.closePath(); g.fill();   // tail
+    g.fillStyle = '#9a7552'; g.beginPath(); g.ellipse(-1, 0, 12, 8, 0, 0, TAU); g.fill();                                     // body
+    g.fillStyle = '#5e432e'; g.beginPath(); g.ellipse(-3, -4, 7, 3, 0.2, 0, TAU); g.ellipse(-3, 4, 7, 3, -0.2, 0, TAU); g.fill(); // wing marks
+    const peck = b.peck > 0 && b.t > 0.25 && b.t < 0.75 ? 3 : 0;
+    g.fillStyle = '#6a3f2a'; g.beginPath(); g.arc(9 + peck, 0, 5.5, 0, TAU); g.fill();                                       // head
+    g.fillStyle = '#e8ddc8'; g.beginPath(); g.arc(10 + peck, -3.5, 1.6, 0, TAU); g.arc(10 + peck, 3.5, 1.6, 0, TAU); g.fill();    // cheeks
+    g.fillStyle = '#2a2520'; g.beginPath(); g.moveTo(14 + peck, -1.5); g.lineTo(18 + peck, 0); g.lineTo(14 + peck, 1.5); g.fill(); // beak
+    g.restore();
+  }
+
+  // ---------- the rake ----------
+  let rake = null;        // { x, y, ang, last: [[x,y]...] per tine, moved }
+  const ripples = [];
+  function toLocal(e) {
+    const rect = canvas.getBoundingClientRect();
+    const s = Math.min(rect.width / W, rect.height / H);
+    const ox = rect.left + (rect.width - W * s) / 2, oy = rect.top + (rect.height - H * s) / 2;
+    return { x: (e.clientX - ox) / s, y: (e.clientY - oy) / s };
+  }
+  function tinePoints(x, y, ang) {
+    const nx = Math.cos(ang + Math.PI / 2), ny = Math.sin(ang + Math.PI / 2);
+    const out = [];
+    for (let i = 0; i < TINES; i++) {
+      const o = (i - (TINES - 1) / 2) * GAP;
+      out.push(deflect(x + nx * o, y + ny * o));
+    }
+    return out;
+  }
+  function rakeTo(x, y) {
+    const r = rake;
+    const dx = x - r.x, dy = y - r.y, d = Math.hypot(dx, dy);
+    if (d < 3) return;
+    const steps = Math.ceil(d / 6);
+    for (let s = 1; s <= steps; s++) {
+      const px = r.x + (dx * s) / steps, py = r.y + (dy * s) / steps;
+      // the rake head turns slowly toward where it is going, so curves stay smooth
+      const want = Math.atan2(py - r.py, px - r.px);
+      let diff = want - r.ang; while (diff > Math.PI) diff -= TAU; while (diff < -Math.PI) diff += TAU;
+      r.ang += r.moved ? diff * 0.35 : diff;
+      const tp = tinePoints(px, py, r.ang);
+      const half = ((TINES - 1) / 2) * GAP + GAP * 0.55;
+      sand.save();
+      sand.beginPath(); sand.rect(GARDEN.l, GARDEN.t, GARDEN.r - GARDEN.l, GARDEN.b - GARDEN.t); sand.clip();
+      // smooth the old sand under the head, then press the new lines
+      const a = tp[0], b = tp[TINES - 1], pa = r.last[0], pb = r.last[TINES - 1];
+      sand.fillStyle = smooth;
+      sand.beginPath(); sand.moveTo(pa[0], pa[1]); sand.lineTo(pb[0], pb[1]);
+      const ex = Math.cos(r.ang) * 2, ey = Math.sin(r.ang) * 2;
+      const nx = Math.cos(r.ang + Math.PI / 2) * GAP * 0.55, ny = Math.sin(r.ang + Math.PI / 2) * GAP * 0.55;
+      sand.lineTo(b[0] + nx + ex, b[1] + ny + ey); sand.lineTo(a[0] - nx + ex, a[1] - ny + ey); sand.closePath(); sand.fill();
+      void half;
+      for (let i = 0; i < TINES; i++) grooveSeg(sand, r.last[i][0], r.last[i][1], tp[i][0], tp[i][1], 1);
+      sand.restore();
+      // leaves get pushed along
+      for (const lf of leaves) {
+        if (lf.fall > 0.2) continue;
+        const lx = lf.x - px, ly = lf.y - py;
+        const along = lx * Math.cos(r.ang) + ly * Math.sin(r.ang);
+        const across = -lx * Math.sin(r.ang) + ly * Math.cos(r.ang);
+        if (Math.abs(across) < half + 6 && along > -4 && along < 16) {
+          lf.x += (px - r.px) * 1.05; lf.y += (py - r.py) * 1.05; lf.rot += lr(-0.08, 0.08);
+          [lf.x, lf.y] = deflect(lf.x, lf.y);
+        }
+      }
+      r.last = tp; r.px = px; r.py = py; r.moved = true;
+    }
+    r.x = x; r.y = y;
+  }
+  function drop(x, y) {
+    // a tap: a little dent with rings, like a pebble dropped in water
+    ripples.push({ x, y, t: 0 });
+    sand.save();
+    sand.beginPath(); sand.rect(GARDEN.l, GARDEN.t, GARDEN.r - GARDEN.l, GARDEN.b - GARDEN.t); sand.clip();
+    sand.fillStyle = smooth; sand.beginPath(); sand.arc(x, y, 3 * GAP + 6, 0, TAU); sand.fill();
+    for (let k = 0; k < 3; k++) {
+      const rr = 8 + k * GAP, pts = [];
+      for (let a = 0; a <= TAU + 0.1; a += 0.1) pts.push(deflect(x + Math.cos(a) * rr, y + Math.sin(a) * rr));
+      polyGroove(pts, 1);
+    }
+    sand.restore();
+  }
+
+  let pointer = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    const p = toLocal(e);
+    canvas.setPointerCapture?.(e.pointerId);
+    pointer = { id: e.pointerId, x: p.x, y: p.y, startX: p.x, startY: p.y, t: performance.now() };
+    if (!inGarden(p.x, p.y)) return;
+    const [sx, sy] = deflect(p.x, p.y);
+    rake = { x: sx, y: sy, px: sx, py: sy, ang: rake ? rake.ang : 0, moved: false };
+    rake.last = tinePoints(sx, sy, rake.ang);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const p = toLocal(e);
+    if (!pointer) { hover = p; return; }
+    if (e.pointerId !== pointer.id) return;
+    pointer.x = p.x; pointer.y = p.y; hover = p;
+    if (!rake && inGarden(p.x, p.y)) {
+      const [sx, sy] = deflect(p.x, p.y);
+      rake = { x: sx, y: sy, px: sx, py: sy, ang: 0, moved: false, last: tinePoints(sx, sy, 0) };
+    }
+    if (rake) {
+      if (!rake.moved && Math.hypot(p.x - rake.x, p.y - rake.y) > 4) {
+        // set the head across the first movement before drawing
+        rake.ang = Math.atan2(p.y - rake.y, p.x - rake.x);
+        rake.last = tinePoints(rake.x, rake.y, rake.ang);
+      }
+      rakeTo(p.x, p.y);
+    }
+  });
+  let hover = null;
+  function end(e) {
+    if (!pointer || (e && e.pointerId !== pointer.id)) return;
+    const moved = Math.hypot(pointer.x - pointer.startX, pointer.y - pointer.startY);
+    if (moved < 6 && performance.now() - pointer.t < 450 && inGarden(pointer.x, pointer.y, 10)) {
+      const [x, y] = deflect(pointer.x, pointer.y);
+      drop(x, y);
+    }
+    pointer = null; rake = null;
+  }
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+  canvas.addEventListener('lostpointercapture', end);
+  canvas.addEventListener('pointerleave', () => { if (!pointer) hover = null; });
+
+  // ---------- loop ----------
+  let nextLeaf = lr(6, 14);
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    nextLeaf -= dt;
+    if (nextLeaf <= 0) {
+      nextLeaf = lr(9, 22);
+      addLeaf(lr(GARDEN.l + 40, GARDEN.r - 40), lr(GARDEN.t + 40, GARDEN.b - 40), true);
+    }
+    for (const lf of leaves) {
+      if (lf.fall > 0) {
+        lf.fall = Math.max(0, lf.fall - dt / 3.2);
+        lf.x += Math.sin(now / 500 + lf.rot) * 0.6 + lf.drift.x * dt / 3; lf.y += lf.drift.y * dt / 3;
+        lf.rot += lf.spin * dt * 2;
+        if (lf.fall === 0) [lf.x, lf.y] = deflect(lf.x, lf.y);
+      }
+    }
+    updateBird(dt, pointer ? { x: pointer.x, y: pointer.y } : null);
+    for (const r of ripples) r.t += dt;
+    while (ripples.length && ripples[0].t > 1) ripples.shift();
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.drawImage(sandC, 0, 0, W, H);
+    for (const lf of leaves) if (lf.fall < 0.3) drawLeaf(ctx, lf);
+    if (bird && bird.z < 0.3) drawBird(ctx, bird);
+    ctx.drawImage(stillC, 0, 0, W, H);
+    ctx.drawImage(lightC, 0, 0, W, H);
+    for (const lf of leaves) if (lf.fall >= 0.3) drawLeaf(ctx, lf);
+    if (bird && bird.z >= 0.3) drawBird(ctx, bird);
+    for (const r of ripples) {
+      ctx.strokeStyle = `rgba(255,255,250,${0.5 * (1 - r.t)})`; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(r.x, r.y, 10 + r.t * 70, 0, TAU); ctx.stroke();
+    }
+    // the rake head, while it is on the sand
+    const at = rake && pointer ? rake : null;
+    if (at) {
+      const half = ((TINES - 1) / 2) * GAP + 6;
+      ctx.save(); ctx.translate(at.px, at.py); ctx.rotate(at.ang);
+      ctx.fillStyle = 'rgba(30,25,20,0.18)'; ctx.fillRect(-10 + SH.x * 6, -half + SH.y * 6, 8, half * 2);
+      ctx.fillStyle = '#8a6a45'; ctx.fillRect(-12, -half, 8, half * 2);
+      ctx.fillStyle = '#6d5236'; ctx.fillRect(-12, -half, 8, 3);
+      ctx.fillStyle = '#7d5f3e'; ctx.fillRect(-60, -3, 50, 6);
+      ctx.restore();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

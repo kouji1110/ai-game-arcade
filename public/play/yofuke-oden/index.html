@@ -444,8 +444,8 @@
       function announceRegular(seat) {
         const c = seat >= 0 ? S.seats[seat] : null;
         if (!c || !c.regular) return;
-        floatText('「' + c.regular.line + '」', seatX(seat), 80, '#f0c070', 15, 2.6);
-        floatText('― ' + c.regular.name, seatX(seat), 102, '#c9a36a', 12, 2.6);
+        floatText('「' + c.regular.line + '」', seatX(seat), 78, '#f0c070', 17, 2.8);
+        floatText('― ' + c.regular.name, seatX(seat), 102, '#d6b27a', 15, 2.8);
       }
 
       function finishNight(reason) {
@@ -530,7 +530,7 @@
             sfx.arrive();
             announceRegular(e.seat);
           } else if (e.t === 'draw' && e.lost) {
-            floatText('札があふれた', 300, 612, '#d9c3a0', 16, 1.1);
+            floatText('札があふれた', 300, 568, '#d9c3a0', 16, 1.1);
           }
         }
         if (selCard >= S.hand.length) selCard = -1;
@@ -962,9 +962,9 @@
         ctx.fillStyle = 'rgba(10,8,14,0.55)';
         ctx.fillRect(0, 0, W, 52);
         text(fmtClock(S.turn), 18, 24, 32, '#f0dcae', 'left');
-        text(Math.min(S.turn + 1, TURNS) + ' / ' + TURNS + ' 回目', 20, 44, 13, '#bfa982', 'left', 'normal');
+        text(Math.min(S.turn + 1, TURNS) + ' / ' + TURNS + ' 回目', 20, 47, 16, '#d0bc94', 'left', 'normal');
         for (let i = 0; i < 3; i++) drawLantern(262 + i * 38, 27, i < S.lanterns, tm);
-        text('売上', 590, 14, 12, '#bfa982', 'right', 'normal');
+        text('売上', 590, 13, 15, '#d0bc94', 'right', 'normal');
         text('¥' + S.yen, 590, 36, 26, '#ffe0a0', 'right');
       }
 
@@ -1062,7 +1062,7 @@
           ctx.fillStyle = '#b8372b';
           rr(x - 4, y - 8, 36, 17, 2);
           ctx.fill();
-          text('常連', x + 14, y + 1, 12, '#f6e8d0');
+          text('常連', x + 14, y + 1, 13, '#f6e8d0');
         }
         // patience lanterns
         const dots = c.maxPat;
@@ -1328,9 +1328,9 @@
         drawIng(p.k, 0, 0, 27, t, broken);
         ctx.restore();
         drawGauge(p, cx, cy + 32);
-        if (peak) text('いちばん', cx, cy - 36, 12, '#ffe08a');
-        else if (!ready && !broken) text('固い', cx, cy - 36, 12, 'rgba(255,235,200,0.75)');
-        else if (broken) text('煮くずれ', cx, cy - 36, 12, '#e9a38a');
+        if (peak) text('いちばん', cx, cy - 34, 15, '#ffe08a');
+        else if (!ready && !broken) text('固い', cx, cy - 34, 15, 'rgba(255,235,200,0.9)');
+        else if (broken) text('煮くずれ', cx, cy - 34, 15, '#f0b39a');
       }
 
       function drawKeyCursor(tm) {
@@ -1381,7 +1381,7 @@
         ctx.fill();
         drawIng(k, CARD_W / 2, 48, 25, 0.1, false);
         text(ING[k].name, CARD_W / 2, 86, ING[k].name.length >= 5 ? 16 : 20, '#2e1c0e');
-        if (idx != null) text(String(idx + 1), 10, 24, 12, 'rgba(60,35,15,0.65)', 'left', 'normal');
+        if (idx != null) text(String(idx + 1), 10, 24, 14, 'rgba(60,35,15,0.75)', 'left', 'normal');
         ctx.restore();
       }
 
@@ -1423,6 +1423,41 @@
         button(BTN_MUTE, muted ? '音なし' : '音あり', true, '#3f3a34', 16);
         const pulse = S.seats.every((c) => !c) && S.pot.every((p) => !p) ? 0 : 0;
         button(BTN_END, '30分すすめる →', true, '#a2342a', 23);
+      }
+
+      // ---- first-night guide: what to do next, until the first dish is served ----
+      function guideStep() {
+        if (!S || S.served > 0 || S.turn >= 8) return null;
+        const wants = [];
+        S.seats.forEach((c, i) => { if (c) for (const k of needsOf(c)) wants.push(k); });
+        const servable = S.pot.findIndex((p) => p && isReady(p) && wants.includes(p.k));
+        if (servable >= 0) return { msg: 'ちょうどよく煮えた。具をタップしてお客に出す', cell: servable };
+        const cooking = S.pot.findIndex((p) => p && !isBroken(p) && wants.includes(p.k));
+        if (cooking >= 0) return { msg: '煮えるまで「30分すすめる」を押す', btn: true };
+        if (selCard >= 0) {
+          const empty = S.pot.findIndex((p) => !p);
+          return { msg: '鍋の空いた仕切りをタップして入れる', cell: empty >= 0 ? empty : null };
+        }
+        const card = S.hand.findIndex((k) => wants.includes(k));
+        if (card >= 0) return { msg: '注文と同じ具の札をタップする', card };
+        if (!wants.length) return { msg: 'お客が来るまで「30分すすめる」を押す', btn: true };
+        return null;
+      }
+      function drawGuide(tm) {
+        const g = guideStep();
+        if (!g) return;
+        const a = 0.65 + Math.sin(tm * 5) * 0.35;
+        ctx.save();
+        ctx.fillStyle = 'rgba(20,10,6,0.82)';
+        ctx.fillRect(0, 589, W, 27);
+        text(g.msg, 300, 603, 18, '#ffe0a0');
+        ctx.strokeStyle = `rgba(255,210,90,${a})`;
+        ctx.lineWidth = 4;
+        if (g.cell != null) rr(cellX(g.cell) - CELL / 2 + 2, cellY(g.cell) - CELL / 2 + 2, CELL - 4, CELL - 4, 8);
+        else if (g.card != null) rr(cardX(g.card) - 3, HAND_Y - 3, CARD_W + 6, CARD_H + 6, 6);
+        else if (g.btn) rr(BTN_END.x - 4, BTN_END.y - 4, BTN_END.w + 8, BTN_END.h + 8, 7);
+        if (g.cell != null || g.card != null || g.btn) ctx.stroke();
+        ctx.restore();
       }
 
       function drawSteam(tm, dt) {
@@ -1517,19 +1552,20 @@
         ctx.translate(-300, -150);
         drawLantern(300, 150, true, tm);
         ctx.restore();
-        text('おでん', 300, 150, 20, '#2a0a06', 'center');
+        text('おでん', 300, 150, 24, '#fff1d6', 'center');
         text('夜更けのおでん', 300, 300, 56, '#f6e3b4');
         text('よふけのおでん', 300, 342, 16, '#bfa982', 'center', 'normal');
         const lines = [
           '仕入れ札を鍋の仕切りに入れて、ほどよく煮る。',
           '煮えごろの具をタップして、お客の皿へ。',
           '「いちばん」で出せば、お代は倍。',
-          '「30分すすめる」で時間が進む。ちょうちんが3つ消えたら店じまい。',
+          '「30分すすめる」で時間が進む。',
+          'ちょうちんが3つ消えたら店じまい。',
         ];
-        lines.forEach((l, i) => text(l, 300, 410 + i * 34, 17, '#e6d3ac', 'center', 'normal'));
-        if (best.yen) text('これまでの最高　' + best.yen + '円', 300, 580, 18, '#f0c070');
+        lines.forEach((l, i) => text(l, 300, 400 + i * 34, 20, '#efdfbd', 'center', 'normal'));
+        if (best.yen) text('これまでの最高　' + best.yen + '円', 300, 596, 20, '#f0c070');
         if (Math.sin(tm * 3) > -0.4) text('タップ / Enter ではじめる', 300, 660, 26, '#ffe0a0');
-        text('M：音の切りかえ', 300, 760, 13, 'rgba(200,180,150,0.6)', 'center', 'normal');
+        text('M キーで音のオン・オフ', 300, 756, 16, 'rgba(220,200,170,0.85)', 'center', 'normal');
         drawSteamTitle(tm, dt);
       }
       function drawSteamTitle(tm, dt) {
@@ -1614,6 +1650,7 @@
           drawHand();
           drawBottom(tm);
           drawHeader(tm);
+          if (mode === 'play') drawGuide(tm);
           drawFx(dt);
           if (flash > 0) {
             flash = Math.max(0, flash - dt * 3);
