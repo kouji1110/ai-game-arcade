@@ -14,6 +14,14 @@ export interface Tool {
 
 export const TOOLS: Tool[] = [
   {
+    slug: 'kuji',
+    title: 'ずるができないくじ引き',
+    summary: '当番や順番をグループのトークで決めるくじ。全員の合言葉がそろうまで、だれにも結果が分かりません。',
+    publishedAt: '2026-12-12',
+    draft: false,
+    aiTools: ['Claude Opus 5.5'],
+  },
+  {
     slug: 'koe-no-jikan',
     title: '声に出すと何秒？',
     summary: 'スピーチや自己紹介の原稿を貼ると、読み上げにかかる時間と、何秒のところかがわかります。',
