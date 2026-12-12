@@ -15,7 +15,7 @@ const shown = narrowingTags(tags, total).concat(tags.filter((t) => t.tag === cur
 ---
 
 <nav class="tag-list" aria-label="タグで絞り込む">
-  <a href={joinBase(base, '')} aria-current={current ? undefined : 'page'}>すべて<small>{total}</small></a>
+  <a href={joinBase(base, 'games/')} aria-current={current ? undefined : 'page'}>すべて<small>{total}</small></a>
   {
     shown.map(({ tag, count }) => (
       <a href={tagPath(base, tag)} aria-current={current === tag ? 'page' : undefined}>

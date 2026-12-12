@@ -12,16 +12,16 @@ export interface TagCount {
 const TAG_LABELS: Readonly<Record<string, string>> = {
   action: 'アクション',
   arcade: 'アーケード',
-  casual: 'カジュアル',
+  casual: '気軽に',
   puzzle: 'パズル',
   word: 'ことば',
   shooting: 'シューティング',
-  strategy: 'ストラテジー',
+  strategy: '作戦',
   rhythm: 'リズム',
   racing: 'レース',
   platformer: 'プラットフォーマー',
-  'one-button': 'ワンボタン',
-  'endless': 'エンドレス',
+  'one-button': 'ボタン1つ',
+  'endless': '終わりなし',
   'brain-teaser': '頭の体操',
   'idle': '放置',
   'physics': '物理',
@@ -61,4 +61,10 @@ export function narrowingTags(tags: readonly TagCount[], total: number): TagCoun
 
 export function tagLabel(tag: string): string {
   return TAG_LABELS[tag] ?? tag;
+}
+
+/** First sentence of a description (up to and including 「。」), for one-line teasers. */
+export function firstSentence(text: string): string {
+  const end = text.indexOf('。');
+  return end === -1 ? text : text.slice(0, end + 1);
 }

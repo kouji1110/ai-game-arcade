@@ -5,6 +5,11 @@ export function joinBase(base: string, path: string): string {
   return `${head}${tail}`;
 }
 
+/** List of every game. */
+export function gamesPath(base: string): string {
+  return joinBase(base, 'games/');
+}
+
 /** Detail page for a game. */
 export function gamePath(base: string, slug: string): string {
   return joinBase(base, `games/${slug}/`);

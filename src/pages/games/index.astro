@@ -1,0 +1,22 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GameCard from '../../components/GameCard.astro';
+import TagList from '../../components/TagList.astro';
+import PlayedFilter from '../../components/PlayedFilter.astro';
+import { collectTags, publishedGames } from '../../lib/games';
+
+const games = publishedGames(await getCollection('games'));
+---
+
+<BaseLayout title="ゲーム" description="AIが作ったブラウザゲームの一覧。登録なしで、スマホでもPCでもすぐに遊べます。">
+  <section class="hero">
+    <h1>ゲーム</h1>
+    <p>{games.length} 本。登録なしで、ブラウザですぐに遊べます。新しい順に並んでいます。</p>
+  </section>
+  <TagList tags={collectTags(games)} total={games.length} />
+  <PlayedFilter />
+  <div class="grid" data-game-grid>
+    {games.map((game) => <GameCard game={game} />)}
+  </div>
+</BaseLayout>

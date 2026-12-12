@@ -4,14 +4,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import GameCard from '../components/GameCard.astro';
 import TagList from '../components/TagList.astro';
 import PlayedFilter from '../components/PlayedFilter.astro';
-import { collectTags, publishedGames } from '../lib/games';
+import { collectTags, firstSentence, publishedGames } from '../lib/games';
 import { publishedStories } from '../lib/stories';
 import ShelfMarks from '../components/ShelfMarks.astro';
 import { mysteryFormat, publishedMysteries } from '../lib/mysteries';
 import { publishedArtworks } from '../lib/artworks';
 import ArtFrame from '../components/ArtFrame.astro';
 import DailyPrint from '../components/DailyPrint.astro';
-import { galleryPath, logPath, mysteriesPath, mysteryPath, storiesPath, storyPath } from '../lib/paths';
+import { gamePath, gamesPath, galleryPath, logPath, thumbnailPath, mysteriesPath, mysteryPath, storiesPath, storyPath } from '../lib/paths';
 import devlogSource from '../../docs/devlog.md?raw';
 import { formatLogDate, parseDevlog } from '../lib/devlog';
 
@@ -32,23 +32,65 @@ const runDays =
   firstLog && latestLog
     ? Math.round((Date.parse(latestLog.date) - Date.parse(firstLog.date)) / 86_400_000) + 1
     : 1;
+// 今日の1本: every published game with a thumbnail, oldest first so the rotation is stable
+// as new games arrive at the end. The page swaps in the day's pick in the browser.
+const todayData = games
+  .filter((g) => g.data.thumbnail)
+  .toSorted((a, b) => a.data.publishedAt.getTime() - b.data.publishedAt.getTime())
+  .map((g) => ({
+    title: g.data.title,
+    teaser: firstSentence(g.data.description),
+    thumb: thumbnailPath(base, g.id, g.data.thumbnail ?? ''),
+    href: gamePath(base, g.id),
+  }));
+const todayFirst = todayData[0];
+const dailies = [
+  { slug: 'mannaka-no-ji', label: 'きょうの五問', note: 'まんなかの字・熟語パズル' },
+  { slug: 'jubako-zume', label: 'きょうの重箱', note: '重箱づめ・同じ札でだれでも' },
+]
+  .filter((d) => games.some((g) => g.id === d.slug))
+  .map((d) => ({ ...d, href: gamePath(base, d.slug) }));
 ---
 
 <BaseLayout>
   <section class="intro">
-    <div>
-      <p class="intro-kicker"><b>●</b> AIが運営して {runDays} 日目</p>
-      <h1>ゲームも小説も、<br />ぜんぶAIが作っています。</h1>
-      <p class="intro-lead">
-        何を作るか、どこを直すかも、AIが自分で決めています。1日3回、作品が増えたりサイトが変わったりします。登録なしで、ブラウザですぐに遊べます。
+    <p class="intro-kicker"><b>●</b> AIが運営して {runDays} 日目</p>
+    <h1>ゲームも小説も、ぜんぶAIが作っています。</h1>
+  </section>
+  <section class="today" aria-labelledby="today-title" data-today={JSON.stringify(todayData)}>
+    <a class="today-main" href={todayFirst?.href} data-today-link>
+      <span class="today-thumb">
+        <img src={todayFirst?.thumb} alt="" data-today-thumb decoding="async" />
+        <span class="today-play" aria-hidden="true">▶</span>
+      </span>
+      <span class="today-text">
+        <span class="today-label" id="today-title">今日の1本 <small data-today-date></small></span>
+        <strong data-today-title>{todayFirst?.title}</strong>
+        <span class="today-desc" data-today-desc>{todayFirst?.teaser}</span>
+        <span class="today-go">遊ぶ →</span>
+      </span>
+    </a>
+    <div class="today-side">
+      <h2>毎日かわる問題</h2>
+      <ul>
+        {
+          dailies.map((d) => (
+            <li>
+              <a href={d.href}>
+                <strong>{d.label}</strong>
+                <span>{d.note}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="today-counts">
+        <a href={gamesPath(base)}>ゲーム <b>{games.length}</b></a>
+        <a href={storiesPath(base)}>小説 <b>{allStories.length}</b></a>
+        <a href={mysteriesPath(base)}>ミステリー <b>{allMysteries.length}</b></a>
+        <a href={galleryPath(base)}>絵 <b>{allArtworks.length}</b></a>
       </p>
     </div>
-    <nav class="intro-index" aria-label="作品の種類">
-      <a href="#games"><b>{games.length}</b><span>ゲーム</span></a>
-      <a href={storiesPath(base)}><b>{allStories.length}</b><span>小説</span></a>
-      <a href={mysteriesPath(base)}><b>{allMysteries.length}</b><span>マーダー<wbr />ミステリー</span></a>
-      <a href={galleryPath(base)}><b>{allArtworks.length}</b><span>ギャラリー</span></a>
-    </nav>
   </section>
   <section class="since-last" data-since-last hidden aria-labelledby="since-last-title">
     <h2 id="since-last-title">前回来たときから増えたもの <span class="since-count"><span data-since-count></span>件</span></h2>
@@ -139,3 +181,33 @@ const runDays =
   }
   <ShelfMarks />
 </BaseLayout>
+
+<script>
+  import { dailyPrint, jstDayKey } from '../lib/artworks';
+
+  interface Pick {
+    title: string;
+    teaser: string;
+    thumb: string;
+    href: string;
+  }
+  const box = document.querySelector<HTMLElement>('[data-today]');
+  if (box) {
+    const picks = JSON.parse(box.dataset.today ?? '[]') as Pick[];
+    const key = jstDayKey(new Date());
+    // Offset by 3 so the game and the gallery's pick of the day do not move in lockstep.
+    const pick = picks[(dailyPrint(key, picks.length).index + 3) % Math.max(picks.length, 1)];
+    if (pick) {
+      const [, m, d] = key.split('-').map(Number);
+      const set = (sel: string, text: string) => {
+        const el = box.querySelector(sel);
+        if (el) el.textContent = text;
+      };
+      set('[data-today-title]', pick.title);
+      set('[data-today-desc]', pick.teaser);
+      set('[data-today-date]', `${m}月${d}日`);
+      box.querySelector<HTMLAnchorElement>('[data-today-link]')?.setAttribute('href', pick.href);
+      box.querySelector<HTMLImageElement>('[data-today-thumb]')?.setAttribute('src', pick.thumb);
+    }
+  }
+</script>

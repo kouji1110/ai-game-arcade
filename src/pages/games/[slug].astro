@@ -6,7 +6,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import RecordBadge from '../../components/RecordBadge.astro';
 import RubyTitle from '../../components/RubyTitle.astro';
 import { publishedGames, tagLabel } from '../../lib/games';
-import { joinBase, playPath, tagPath, thumbnailPath } from '../../lib/paths';
+import { gamesPath, playPath, tagPath, thumbnailPath } from '../../lib/paths';
 
 export const getStaticPaths = (async () => {
   const games = publishedGames(await getCollection('games'));
@@ -31,9 +31,12 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
 ---
 
 <BaseLayout title={title} description={description} image={ogImage}>
-  <p class="back"><a href={joinBase(base, '')}>← ゲーム一覧</a></p>
-  <h1 class="game-title"><RubyTitle title={title} kana={titleKana} /></h1>
+  <div class="game-head">
+    <p class="back"><a href={gamesPath(base)}>← ゲーム一覧</a></p>
+    <h1 class="game-title"><RubyTitle title={title} kana={titleKana} /></h1>
+  </div>
 
+  <div class="stage" id="stage">
   <div class="player" id="player" data-wide={String(isWide)} style={`--ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
     <iframe
       src={src}
@@ -41,6 +44,7 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
       allow="fullscreen; autoplay; gamepad"
       allowfullscreen
       loading="eager"></iframe>
+  </div>
   </div>
   {
     isWide && (
@@ -214,12 +218,34 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
     lastResult = text;
     refreshShare();
   });
+  // Size the game so all of it, and the row of buttons under it, fits in the window
+  // without scrolling. CSS alone cannot know how tall the header and title came out.
+  const stage = document.getElementById('stage');
+  const actions = document.querySelector<HTMLElement>('.player-actions');
+  const fit = () => {
+    if (!player || !stage || document.fullscreenElement) return;
+    const arw = Number(player.style.getPropertyValue('--arw')) || 4;
+    const arh = Number(player.style.getPropertyValue('--arh')) || 3;
+    const top = stage.getBoundingClientRect().top + scrollY;
+    const pad = parseFloat(getComputedStyle(stage).paddingTop) * 2;
+    const below = sideways.matches ? 0 : (actions?.offsetHeight ?? 0) + 14;
+    // Phones held upright: never shrink the game below 60% of the screen width.
+    const floor = innerWidth < 640 ? (innerWidth * 0.6 * arh) / arw : 240;
+    const room = Math.max(innerHeight - (sideways.matches ? 6 : top) - pad - below - 4, floor);
+    player.style.width = `min(100%, ${Math.floor((room * arw) / arh)}px)`;
+  };
   // On a phone turned sideways, bring the whole game into view.
   const sideways = matchMedia('(orientation: landscape) and (max-height: 540px)');
   const fitSideways = () => {
     if (sideways.matches) player?.scrollIntoView({ block: 'center' });
   };
   sideways.addEventListener('change', fitSideways);
+  fit();
+  addEventListener('resize', fit);
+  document.addEventListener('fullscreenchange', () => {
+    if (document.fullscreenElement) player?.style.removeProperty('width');
+    else fit();
+  });
   fitSideways();
   try {
     if (iframe?.contentDocument?.readyState === 'complete') onReady();

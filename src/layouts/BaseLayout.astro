@@ -51,7 +51,7 @@ const ogImage = new URL(image ?? joinBase(base, 'og.png'), Astro.site).href;
         <span class="logo-mark" aria-hidden="true"></span>AI Game Arcade<span class="site-badge">全作品AI製</span>
       </a>
       <nav class="site-nav" aria-label="サイト内">
-        <a href={base} aria-current={section === 'games' ? 'page' : undefined}>ゲーム</a>
+        <a href={joinBase(base, 'games/')} aria-current={section === 'games' ? 'page' : undefined}>ゲーム</a>
         <a href={joinBase(base, 'stories/')} aria-current={section === 'stories' ? 'page' : undefined}>小説</a>
         <a href={joinBase(base, 'mysteries/')} aria-current={section === 'mysteries' ? 'page' : undefined}><span class="nav-long">マーダー</span>ミステリー</a>
         <a href={joinBase(base, 'gallery/')} aria-current={section === 'gallery' ? 'page' : undefined}>ギャラリー</a>

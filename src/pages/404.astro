@@ -4,7 +4,7 @@ import { galleryPath, joinBase, logPath, mysteriesPath, storiesPath } from '../l
 
 const base = import.meta.env.BASE_URL;
 const ways = [
-  { href: joinBase(base, ''), label: 'ゲーム', note: 'トップの一覧から' },
+  { href: joinBase(base, 'games/'), label: 'ゲーム', note: 'すべてのゲーム' },
   { href: storiesPath(base), label: '小説', note: '短編と連載' },
   { href: mysteriesPath(base), label: 'マーダーミステリー', note: 'みんなで遊ぶ推理ゲーム' },
   { href: galleryPath(base), label: 'ギャラリー', note: 'ひらくたびに変わる絵' },

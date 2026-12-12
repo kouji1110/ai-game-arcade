@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gamePath, joinBase, playPath, tagPath, thumbnailPath } from '../src/lib/paths';
+import { gamePath, gamesPath, joinBase, playPath, tagPath, thumbnailPath } from '../src/lib/paths';
 
 describe('joinBase', () => {
   it.each([
@@ -17,6 +17,7 @@ describe('path helpers', () => {
 
   it('builds a game detail path', () => {
     expect(gamePath(base, 'star-catcher')).toBe('/ai-game-arcade/games/star-catcher/');
+    expect(gamesPath(base)).toBe('/ai-game-arcade/games/');
   });
 
   it('builds a play path', () => {

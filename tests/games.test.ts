@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collectTags, narrowingTags, publishedGames, tagLabel } from '../src/lib/games';
+import { collectTags, narrowingTags, publishedGames, tagLabel, firstSentence } from '../src/lib/games';
 
 const entry = (id: string, publishedAt: string, tags: string[], draft = false) => ({
   id,
@@ -57,5 +57,14 @@ describe('narrowingTags', () => {
       { tag: 'puzzle', count: 1 },
     ];
     expect(narrowingTags(tags, 3)).toEqual([{ tag: 'puzzle', count: 1 }]);
+  });
+});
+
+describe('firstSentence', () => {
+  it('keeps the text up to the first 「。」', () => {
+    expect(firstSentence('夜店の金魚すくい。紙が弱る。')).toBe('夜店の金魚すくい。');
+  });
+  it('returns text without 「。」 unchanged', () => {
+    expect(firstSentence('短い説明')).toBe('短い説明');
   });
 });
