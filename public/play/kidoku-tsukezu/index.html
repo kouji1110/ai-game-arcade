@@ -32,6 +32,8 @@
   .more { margin: 3px 0 0; text-align: center; font-size: 13px; color: #d4d8de; background: rgba(60,66,76,.5); border-radius: 10px; padding: 3px 0; align-self: center; width: 150px; }
   #openbtn { position: absolute; left: 16px; right: 16px; bottom: 14px; height: 44px; border-radius: 22px; background: rgba(244,243,238,.9); color: #23272b; font-size: 17px; font-weight: 700; z-index: 20; }
   #openbtn:hover { background: #fff; }
+  #titletext .keys { font-size: 12px; opacity: .7; }
+  #skiphint { position: absolute; left: 0; right: 0; bottom: 66px; text-align: center; font-size: 13px; color: rgba(244,243,238,.75); z-index: 20; pointer-events: none; }
   #sheet { position: absolute; left: 10px; right: 10px; bottom: 66px; background: #f4f3ee; border-radius: 14px; padding: 8px 10px 10px; z-index: 19; transform: translateY(24px); opacity: 0; pointer-events: none; transition: transform .22s ease-out, opacity .22s; }
   #sheet.show { transform: none; opacity: 1; pointer-events: auto; }
   #sheet .q { font-size: 15px; font-weight: 700; line-height: 22px; margin-bottom: 5px; }
@@ -103,10 +105,12 @@
       <p>グループの通知が届きます。</p>
       <p>開くと既読がつきます。通知だけで、答えを当ててください。</p>
       <p>見えるのは最初の20文字と、新しい4件だけ。</p>
+      <p class="keys">キーボード: 1〜3 で答える／O で開く／M で音</p>
     </div>
     <div id="titlego" class="hide">タップ／Space ではじめる</div>
     <div id="best" class="hide"></div>
     <div id="sheet"><div class="q" id="q"></div><div id="chs"></div></div>
+    <div id="skiphint" class="hide">画面をタップ／Space で次の通知へ</div>
     <button id="openbtn" type="button" class="hide">開いて読む（既読がつく）</button>
   </div>
   <div class="layer hide" id="dim"><div class="card" id="premise"></div></div>
@@ -342,7 +346,15 @@ function beginArrive() {
   phase = 'arrive'; mi = 0; shown = []; answered = false;
   $('banners').innerHTML = '';
   const ob = $('openbtn'); ob.textContent = '開いて読む（既読がつく）'; show(ob, true);
-  later(900, arrive);
+  arriveTimer = later(900, arrive);
+  show($('skiphint'), true);
+}
+let arriveTimer = 0;
+// Impatient readers can pull the next notification in right away.
+function skipWait() {
+  if (phase !== 'arrive') return;
+  clearTimeout(arriveTimer);
+  arrive();
 }
 function renderBanners(newest) {
   const st = STAGES[si]; const box = $('banners'); box.innerHTML = '';
@@ -357,12 +369,12 @@ function renderBanners(newest) {
 }
 function arrive() {
   const st = STAGES[si];
-  if (mi >= st.msgs.length) { later(800, askQuestion); return; }
+  if (mi >= st.msgs.length) { phase = 'waitq'; show($('skiphint'), false); later(800, askQuestion); return; }
   const m = st.msgs[mi]; mi++;
   shown.push(m); renderBanners(true); pon();
   const nx = st.msgs[mi];
-  if (!nx) { later(800, askQuestion); return; }
-  later(isSticker(nx[1]) ? 550 : 1300 + 45 * Array.from(nx[1]).length, arrive);
+  if (!nx) { phase = 'waitq'; show($('skiphint'), false); later(800, askQuestion); return; }
+  arriveTimer = later(isSticker(nx[1]) ? 550 : 1300 + 45 * Array.from(nx[1]).length, arrive);
 }
 function askQuestion() {
   const st = STAGES[si];
@@ -386,8 +398,8 @@ function answer(i) {
   openChat(false, ok ? { cls: 'ok', text: '既読をつけずに分かった' } : { cls: 'ng', text: 'ちがった　こたえは「' + st.choices[st.answer] + '」' });
 }
 function openRead() {
-  if (phase !== 'arrive' && phase !== 'question') return;
-  clearTimers(); answered = true;
+  if (phase !== 'arrive' && phase !== 'question' && phase !== 'waitq') return;
+  clearTimers(); answered = true; show($('skiphint'), false);
   results[si] = 'op';
   $('sheet').classList.remove('show');
   openChat(true, { cls: 'read', text: '既読がつきました' });
@@ -501,6 +513,7 @@ stage.addEventListener('pointerdown', () => ensureAudio());
 stage.addEventListener('click', () => {
   if (phase === 'title') startRound();
   else if (phase === 'premise') beginArrive();
+  else if (phase === 'arrive') skipWait();
 });
 window.addEventListener('keydown', (e) => {
   // A button reached with Tab answers Space/Enter itself (no double action).
@@ -512,8 +525,9 @@ window.addEventListener('keydown', (e) => {
   const go = e.code === 'Space' || e.code === 'Enter';
   if (phase === 'title' && go) startRound();
   else if (phase === 'premise' && go) beginArrive();
+  else if (phase === 'arrive' && go) skipWait();
   else if (phase === 'question' && /^(Digit|Numpad)[123]$/.test(e.code)) answer(parseInt(e.code.slice(-1), 10) - 1);
-  else if ((phase === 'arrive' || phase === 'question') && e.code === 'KeyO') openRead();
+  else if ((phase === 'arrive' || phase === 'waitq' || phase === 'question') && e.code === 'KeyO') openRead();
   else if ((phase === 'reveal' || phase === 'opened') && go) nextStep();
   else if (phase === 'result' && go) restart();
 });

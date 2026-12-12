@@ -1199,13 +1199,23 @@
           ctx.fillText(r[1], W - 80, 406 + i * 38);
         });
         ctx.textAlign = 'center';
-        ctx.font = 'bold 24px sans-serif';
+        ctx.font = '18px sans-serif';
+        ctx.fillStyle = '#bdb6a8';
+        ctx.fillText('店長のひとこと', W / 2, 612);
+        // Shrink the remark until it fits inside the panel with room on both sides.
+        const remark = '「' + managerWord() + '」';
+        let size = 24;
+        ctx.font = 'bold ' + size + 'px sans-serif';
+        while (size > 16 && ctx.measureText(remark).width > W - 140) {
+          size -= 1;
+          ctx.font = 'bold ' + size + 'px sans-serif';
+        }
         ctx.fillStyle = '#ffffff';
-        ctx.fillText('店長「' + managerWord() + '」', W / 2, 626);
+        ctx.fillText(remark, W / 2, 646);
         if (stateTime > 1.0) {
           ctx.font = 'bold 24px sans-serif';
           ctx.fillStyle = '#ffe08a';
-          ctx.fillText('タップ／Space でもう一度', W / 2, 690);
+          ctx.fillText('タップ／Space でもう一度', W / 2, 700);
         }
         drawSoundToggle();
       }
