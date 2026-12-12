@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countChars, endMark, publishedStories, readingMinutes, seriesNeighbors, shelfEntries } from '../src/lib/stories';
+import { countChars, endMark, publishedStories, readingMinutes, seriesNeighbors, shelfEntries, otherReads } from '../src/lib/stories';
 import { sectionOf, storiesPath, storyPath } from '../src/lib/paths';
 
 const story = (id: string, publishedAt: string, extra: { draft?: boolean; series?: string; episode?: number; final?: boolean } = {}) => ({
@@ -101,5 +101,20 @@ describe('shelfEntries', () => {
     expect(s.kind === 'series' && s.episodes.map((e) => e.id)).toEqual(['s1', 's2']);
     expect(s.kind === 'series' && [s.latest.id, s.complete]).toEqual(['s2', false]);
     expect(shelf[2].kind === 'series' && shelf[2].complete).toBe(true);
+  });
+});
+
+describe('otherReads', () => {
+  it('suggests standalone stories and first episodes of other series, never the same series', () => {
+    const all = publishedStories([
+      story('a1', '2026-01-01', { series: 'A', episode: 1 }),
+      story('a2', '2026-01-08', { series: 'A', episode: 2 }),
+      story('b2', '2026-02-08', { series: 'B', episode: 2 }),
+      story('b1', '2026-02-01', { series: 'B', episode: 1 }),
+      story('solo', '2026-03-01'),
+      story('solo2', '2026-01-15'),
+    ]);
+    expect(otherReads(all.find((s) => s.id === 'a2')!, all).map((s) => s.id)).toEqual(['solo', 'b1', 'solo2']);
+    expect(otherReads(all.find((s) => s.id === 'solo')!, all).map((s) => s.id)).toEqual(['b1', 'solo2', 'a1']);
   });
 });

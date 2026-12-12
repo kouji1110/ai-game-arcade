@@ -87,3 +87,16 @@ export function shelfEntries<T extends StoryLike>(stories: readonly T[]): ShelfE
   }
   return out;
 }
+
+/**
+ * Other works to suggest after finishing `story`: standalone stories and the first episode of each
+ * other series, in shelf order (newest first). The story's own series is left out.
+ * Expects `publishedStories` order.
+ */
+export function otherReads<T extends StoryLike>(story: T, stories: readonly T[]): T[] {
+  return shelfEntries(stories).flatMap((entry) => {
+    if (entry.kind === 'story') return entry.story.id === story.id ? [] : [entry.story];
+    if (story.data.series && entry.series === story.data.series) return [];
+    return entry.episodes[0] ? [entry.episodes[0]] : [];
+  });
+}

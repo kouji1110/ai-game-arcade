@@ -2,7 +2,8 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { countChars, endMark, publishedStories, readingMinutes, seriesNeighbors } from '../../lib/stories';
+import { countChars, endMark, otherReads, publishedStories, readingMinutes, seriesNeighbors } from '../../lib/stories';
+import ShelfMarks from '../../components/ShelfMarks.astro';
 import { storiesPath, storyPath } from '../../lib/paths';
 import { needsFirstIndent } from '../../lib/story-indent';
 
@@ -22,6 +23,7 @@ const { Content } = await render(story);
 const base = import.meta.env.BASE_URL;
 const chars = countChars(story.body ?? '');
 const { prev, next } = seriesNeighbors(story, all);
+const others = next ? [] : otherReads(story, all);
 const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
 ---
 
@@ -55,14 +57,35 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
   </article>
 
   {
+    next ? (
+      <aside class="after-read" aria-label="つづき">
+        <a class="read-slip is-next" href={storyPath(base, next.id)} data-mark-for={next.id}>
+          <span class="slip-kicker">つづき　第{next.data.episode ?? 2}話</span>
+          <span class="slip-title">{next.data.title}</span>
+          <span class="slip-desc">{next.data.description}</span>
+        </a>
+      </aside>
+    ) : (
+      others.length > 0 && (
+        <aside class="after-read" aria-label="ほかの読み物" data-after-read>
+          <p class="after-label">{series && story.data.final ? '読み終えたら、ほかの読み物も' : 'ほかの読み物'}</p>
+          {others.map((s, i) => (
+            <a class="read-slip" href={storyPath(base, s.id)} data-mark-for={s.id} data-pick={s.id} hidden={i >= 2}>
+              <span class="slip-kicker">{s.data.series ? `連載　${s.data.series}　第1話から` : s.data.genre}</span>
+              <span class="slip-title">{s.data.title}</span>
+              <span class="slip-desc">{s.data.description}</span>
+            </a>
+          ))}
+        </aside>
+      )
+    )
+  }
+
+  {
     series && (
       <nav class="story-nav" aria-label="同じシリーズ">
         {prev ? <a href={storyPath(base, prev.id)}>&larr; {prev.data.title}</a> : <span />}
-        {next ? (
-          <a href={storyPath(base, next.id)}>{next.data.title} &rarr;</a>
-        ) : (
-          !story.data.final && <span class="story-next-soon">第{(episode ?? 1) + 1}話は執筆中です</span>
-        )}
+        {!next && !story.data.final && <span class="story-next-soon">第{(episode ?? 1) + 1}話は執筆中です</span>}
       </nav>
     )
   }
@@ -75,6 +98,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
       <dd><time datetime={publishedAt.toISOString()}>{dateLabel}</time></dd>
     </dl>
   </section>
+  <ShelfMarks />
 </BaseLayout>
 
 <script>
@@ -212,6 +236,12 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     window.addEventListener('scroll', onScroll, { passive: true });
     scroller?.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('pagehide', save);
+    // Suggest at most two other works, ones not finished yet first.
+    const picks = [...document.querySelectorAll<HTMLElement>('[data-after-read] [data-pick]')];
+    const shiori = readShiori();
+    const unfinished = picks.filter((el) => !shiori[el.dataset.pick ?? '']?.done);
+    const shown = new Set([...unfinished, ...picks].slice(0, 2));
+    for (const el of picks) el.hidden = !shown.has(el);
     document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && save());
   }
 </script>

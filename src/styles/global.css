@@ -645,6 +645,104 @@ main {
   font-size: 0.92em;
 }
 
+/* After the end mark: the next episode, or other works to read. */
+.after-read {
+  display: grid;
+  gap: 12px;
+  margin: 28px auto 8px;
+  max-width: 34em;
+}
+
+.after-label {
+  margin: 0 0 2px;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.read-slip {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 16px 20px 18px;
+  background: #ebe4d4;
+  color: #2b2620;
+  border-radius: 3px;
+  text-decoration: none;
+  font-family:
+    'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', 'Noto Serif JP', 'Noto Serif CJK JP', 'Source Han Serif JP', serif;
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.25), 0 10px 26px rgb(0 0 0 / 0.28);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.read-slip[hidden] {
+  display: none;
+}
+
+.read-slip:hover,
+.read-slip:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.25), 0 14px 30px rgb(0 0 0 / 0.34);
+}
+
+.read-slip.is-next {
+  padding-right: 44px;
+  background: #f4efe4;
+}
+
+/* A bookmark ribbon hanging from the top edge. */
+.read-slip.is-next::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  right: 18px;
+  width: 9px;
+  height: 46px;
+  background: #a3372c;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+}
+
+.slip-kicker {
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  color: #8a6d3b;
+}
+
+.slip-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.5;
+}
+
+.read-slip.is-next .slip-title::after {
+  content: ' →';
+  color: #a3372c;
+}
+
+.slip-desc {
+  font-size: 0.86rem;
+  line-height: 1.75;
+  color: #5d554a;
+}
+
+.read-slip .shelf-mark {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  margin: 0;
+  vertical-align: 0;
+  color: #7a7266;
+}
+
+.read-slip.is-next .shelf-mark {
+  right: 38px;
+}
+
+.read-slip .shelf-mark[data-state='reading'] {
+  color: #a3372c;
+}
+
 .story-nav {
   display: flex;
   justify-content: space-between;
