@@ -77,4 +77,12 @@ describe.each(dirs)('artwork "%s"', (slug) => {
     expect(html).toMatch(/get\('seed'\)/);
     expect(html).toMatch(/<canvas/);
   });
+
+  it('keeps the canvas inside the frame at any size, fullscreen included', () => {
+    // A grid or flex body sizes its row to the canvas, so `height: 100%`
+    // stops working and a wide screen pushes the picture off the bottom.
+    const bodyRule = html.match(/\bbody\s*\{[^}]*\}/g)?.join(' ') ?? '';
+    expect(bodyRule).not.toMatch(/display:\s*(grid|flex)/);
+    expect(html).toMatch(/canvas\s*\{[^}]*height:\s*100%[^}]*object-fit:\s*contain/);
+  });
 });
