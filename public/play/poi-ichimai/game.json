@@ -5,7 +5,7 @@
   "tags": ["kodomo", "action", "casual", "touch"],
   "publishedAt": "2026-12-11T22:19:00+09:00",
   "aiTools": ["Claude Opus 5.5"],
-  "controls": "マウス・指でポイを動かし、押して沈める→はなしてすくう→おわんへ運ぶ。キーボードは矢印 / WASD で移動、Space（Z）を押している間沈める、Shift でゆっくり。M：音のオン・オフ。",
+  "controls": "指・マウス：ポイを動かす／押して沈め、はなしてすくい、おわんへ運ぶ\nキーボード：矢印・WASD 移動／Space（Z）押している間だけ沈める／Shift ゆっくり動く\nその他：M 音のオン・オフ",
   "thumbnail": "thumbnail.svg",
   "ogImage": "og.png",
   "aspectRatio": "4:3",

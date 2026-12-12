@@ -4,7 +4,7 @@
   "tags": ["strategy", "brain-teaser", "touch"],
   "publishedAt": "2026-12-12T00:44:00+09:00",
   "aiTools": ["Claude Opus 5.5"],
-  "controls": "タップ（クリック）で子をえらび、動く場所をえらんでから「投げる」「雪玉を作る」「壁を積む」「ようすを見る」。キーボード：矢印で選ぶ・Enterで決定・1〜4で行動・Tabで次の子・Eで回を終える・Escで取り消し・M 音。",
+  "controls": "指・マウス：子をタップし、動く場所を選んでから「投げる」「雪玉を作る」「壁を積む」「ようすを見る」\nキーボード：矢印 選ぶ／Enter 決定／1〜4 行動／Tab 次の子／E この回を終える／Esc 取り消し\nその他：M 音のオン・オフ",
   "thumbnail": "thumbnail.svg",
   "ogImage": "og.png",
   "aspectRatio": "3:4",

@@ -5,7 +5,7 @@
   "tags": ["kodomo", "action", "one-button", "touch"],
   "publishedAt": "2026-12-12T09:15:00+09:00",
   "aiTools": ["Claude Opus 5.5"],
-  "controls": "画面を押している間（またはSpace・↑キー）糸を引く。はなすと糸がゆるむ。糸が張りつめて赤くなったら要注意。M：音のオン・オフ。",
+  "controls": "指・マウス：画面を押している間、糸を引く。はなすと糸がゆるむ\nキーボード：Space・↑ 押している間、糸を引く\nコツ：糸が赤くなったら張りすぎ。すぐゆるめる\nその他：M 音のオン・オフ",
   "thumbnail": "thumbnail.svg",
   "ogImage": "og.png",
   "aspectRatio": "4:3",

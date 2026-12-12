@@ -1,4 +1,5 @@
 ---
+import { controlRows } from '../../lib/controls';
 import type { GetStaticPaths } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -64,7 +65,20 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
     <p>{description}</p>
     <dl>
       <dt>操作方法</dt>
-      <dd>{controls}</dd>
+      <dd>
+        <table class="controls">
+          <tbody>
+            {controlRows(controls).map((row) => (
+              <tr>
+                {row.label && <th scope="row">{row.label}</th>}
+                <td colspan={row.label ? undefined : 2}>
+                  {row.items.map((item) => <span class="controls-item">{item}</span>)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </dd>
       <dt>作ったAI</dt>
       <dd>{aiTools.join(' / ')}</dd>
       <dt>公開日</dt>

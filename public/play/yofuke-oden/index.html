@@ -962,7 +962,7 @@
         ctx.fillStyle = 'rgba(10,8,14,0.55)';
         ctx.fillRect(0, 0, W, 52);
         text(fmtClock(S.turn), 18, 24, 32, '#f0dcae', 'left');
-        text('ひと煮え ' + Math.min(S.turn + 1, TURNS) + ' / ' + TURNS, 20, 44, 13, '#bfa982', 'left', 'normal');
+        text(Math.min(S.turn + 1, TURNS) + ' / ' + TURNS + ' 回目', 20, 44, 13, '#bfa982', 'left', 'normal');
         for (let i = 0; i < 3; i++) drawLantern(262 + i * 38, 27, i < S.lanterns, tm);
         text('売上', 590, 14, 12, '#bfa982', 'right', 'normal');
         text('¥' + S.yen, 590, 36, 26, '#ffe0a0', 'right');
@@ -1422,8 +1422,7 @@
         button(BTN_DISC, '捨てる', selCard >= 0, '#6a3a2a', 20);
         button(BTN_MUTE, muted ? '音なし' : '音あり', true, '#3f3a34', 16);
         const pulse = S.seats.every((c) => !c) && S.pot.every((p) => !p) ? 0 : 0;
-        button(BTN_END, 'ひと煮え', true, '#a2342a', 28);
-        text('→', BTN_END.x + BTN_END.w - 26, BTN_END.y + BTN_END.h / 2 + 1, 24, '#fbeed2');
+        button(BTN_END, '30分すすめる →', true, '#a2342a', 23);
       }
 
       function drawSteam(tm, dt) {
@@ -1525,7 +1524,7 @@
           '仕入れ札を鍋の仕切りに入れて、ほどよく煮る。',
           '煮えごろの具をタップして、お客の皿へ。',
           '「いちばん」で出せば、お代は倍。',
-          'ひと煮えで夜は進む。ちょうちんが3つ消えたら店じまい。',
+          '「30分すすめる」で時間が進む。ちょうちんが3つ消えたら店じまい。',
         ];
         lines.forEach((l, i) => text(l, 300, 410 + i * 34, 17, '#e6d3ac', 'center', 'normal'));
         if (best.yen) text('これまでの最高　' + best.yen + '円', 300, 580, 18, '#f0c070');

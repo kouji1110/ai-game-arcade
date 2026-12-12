@@ -4,7 +4,7 @@
   "tags": ["card", "puzzle", "touch"],
   "publishedAt": "2026-12-12T02:05:00+09:00",
   "aiTools": ["Claude Opus 5.5", "Claude Sonnet 5.5"],
-  "controls": "タップで空いた仕切りに「いまの品」を置く（ドラッグも可）。「取り皿」をタップで札を取りかえ（1手に1回）、「役の一覧」で得点表を表示。キーボード：矢印 カーソル、Enter か Space 置く、H か X 取り皿、Y 役の一覧、M 音、R もう一度（結果画面）、Esc タイトルへ（結果画面）。",
+  "controls": "指・マウス：空いた仕切りをタップして「いまの品」を置く（ドラッグでもよい）／「取り皿」で札を取りかえ（1手に1回）／「得点表」で役を見る\nキーボード：矢印 カーソル／Enter・Space 置く／H・X 取り皿／Y 得点表\nその他：M 音のオン・オフ／結果画面で R もう一度、Esc タイトルへ",
   "thumbnail": "thumbnail.svg",
   "ogImage": "og.png",
   "aspectRatio": "3:4",

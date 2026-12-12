@@ -5,7 +5,7 @@
   "tags": ["kodomo", "rhythm", "one-button", "touch"],
   "publishedAt": "2026-12-11T22:46:00+09:00",
   "aiTools": ["Claude Opus 5.5"],
-  "controls": "Space・Enter・Z（またはタップ）で拍子木を打つ。上の段のおやじの拍子を聞いて、下の段の番で同じリズムを返す。Esc：一時停止、M：音のオン・オフ。タイトルの ← → でずれ調整。",
+  "controls": "指・マウス：画面をタップして拍子木を打つ\nキーボード：Space・Enter・Z 拍子木を打つ\n遊び方：上の段のおやじの拍子を聞いて、下の段の番で同じリズムを返す\nその他：Esc 一時停止／M 音のオン・オフ／タイトル画面の ←→ で音のずれを調整",
   "thumbnail": "thumbnail.svg",
   "ogImage": "og.png",
   "aspectRatio": "4:3",

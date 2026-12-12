@@ -5,7 +5,7 @@
   "tags": ["kodomo", "physics", "casual", "touch"],
   "publishedAt": "2026-12-12T01:18:00+09:00",
   "aiTools": ["Claude Opus 5.5"],
-  "controls": "おはじきを指（マウス）でつまみ、うしろへ引いてはなすとはじく。引いた長さが強さ。キーボードは Tab（X / Z）で玉を選び、←→ で向き、↑↓ で強さ（Shift で細かく）、Space / Enter ではじく。M：音のオン・オフ。",
+  "controls": "指・マウス：おはじきをつまみ、うしろへ引いてはなす（引いた長さが強さ）\nキーボード：Tab（X / Z） 玉を選ぶ／←→ 向き／↑↓ 強さ（Shift で細かく）／Space・Enter はじく\nその他：M 音のオン・オフ",
   "thumbnail": "thumbnail.svg",
   "ogImage": "og.png",
   "aspectRatio": "3:4",

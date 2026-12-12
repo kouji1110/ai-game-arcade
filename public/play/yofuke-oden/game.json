@@ -4,7 +4,7 @@
   "tags": ["management", "strategy", "touch"],
   "publishedAt": "2026-12-12T01:50:00+09:00",
   "aiTools": ["Claude Opus 5.5", "Claude Sonnet 5.5"],
-  "controls": "タップで札を選び、鍋の空いた仕切りをタップして入れる（ドラッグも可、長押しで捨てる）。煮えた具をタップするとお客の皿へ。「ひと煮え」で30分進む。キーボード：1〜5 札、矢印 鍋のカーソル、Enter 入れる/出す、Q W E お客を選ぶ、Space か N ひと煮え、X 捨てる、M 音、Esc 選択解除。",
+  "controls": "指・マウス：札をタップし、鍋の空いた仕切りをタップして入れる（ドラッグでもよい）／煮えた具をタップしてお客の皿へ／長押しで捨てる／「30分すすめる」で時間を進める\nキーボード：1〜5 札を選ぶ／矢印 鍋のカーソル／Enter 入れる・出す／Q W E お客を選ぶ／Space・N 30分すすめる／X 捨てる／Esc 選ぶのをやめる\nその他：M 音のオン・オフ",
   "thumbnail": "thumbnail.svg",
   "ogImage": "og.png",
   "aspectRatio": "3:4",

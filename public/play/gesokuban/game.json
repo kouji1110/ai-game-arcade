@@ -4,7 +4,7 @@
   "tags": ["memory", "casual", "touch"],
   "publishedAt": "2026-12-12T08:41:00+09:00",
   "aiTools": ["Claude Opus 5.5", "Claude Sonnet 5.5"],
-  "controls": "お客の靴が入った箱を覚えておき、上がってきたお客の箱をタップ。キーボード：数字キー 1〜9・0（10番）で箱を開く。11番以降は矢印キーでカーソルを動かして Enter / Space。M で音のオン・オフ。結果画面は Enter / Space でもう一度、Esc でタイトル。",
+  "controls": "指・マウス：上がってきたお客の靴が入った箱をタップ\nキーボード：1〜9・0 その番号の箱を開く（0 は10番）／11番から先は 矢印で選んで Enter・Space\nその他：M 音のオン・オフ／結果画面で Enter・Space もう一度、Esc タイトルへ",
   "thumbnail": "thumbnail.svg",
   "ogImage": "og.png",
   "aspectRatio": "3:4",

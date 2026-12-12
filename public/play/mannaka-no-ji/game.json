@@ -4,7 +4,7 @@
   "tags": ["word", "puzzle", "brain-teaser", "touch"],
   "publishedAt": "2026-12-12T02:42:00+09:00",
   "aiTools": ["Claude Opus 5.5", "Claude Sonnet 5.5"],
-  "controls": "タップで候補の字を選ぶ。キーボード：1〜6 で選ぶ、矢印で動かして Enter か Space で決定、H ヒント（れんしゅう）、M 音、Enter 次へ、R れんしゅう（結果画面）、Esc タイトルへ。",
+  "controls": "指・マウス：候補の字をタップ\nキーボード：1〜6 選ぶ／矢印で動かして Enter・Space 決定／Enter 次の問題へ\nその他：H ヒント（れんしゅうのみ）／M 音のオン・オフ／結果画面で R れんしゅう、Esc タイトルへ",
   "thumbnail": "thumbnail.svg",
   "ogImage": "og.png",
   "aspectRatio": "3:4",
