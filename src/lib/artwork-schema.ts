@@ -10,7 +10,7 @@ export const artworkSchema = z.object({
   title: z.string().min(1).max(40),
   /** One sentence for lists and the museum label. */
   description: z.string().min(1).max(160),
-  /** Medium shown on the label, e.g. "Canvas・ジェネラティブ". */
+  /** Medium shown on the label, e.g. "動く絵・さわれる（番号ごとに変わる）". */
   medium: z.string().min(1).max(40),
   /** The artist's note: a few short paragraphs shown under the work. */
   note: z.array(z.string().min(1).max(400)).min(1).max(6),

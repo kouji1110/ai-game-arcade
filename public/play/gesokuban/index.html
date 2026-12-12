@@ -2483,10 +2483,10 @@
         // score
         text('' + r.total, W / 2, cy + 308, 74, '#3a2414', 'center', SERIF, '900');
         text('点', W / 2 + ctx.measureText('' + r.total).width / 2 + 24, cy + 322, 24, '#3a2414', 'center', SERIF, '900');
-        if (r.isNew) outlined('さいこう更新', W / 2, cy + 358, 24, '#fff1c0', '#8c2f28', SERIF);
+        if (r.isNew) outlined('さいこう記録！', W / 2, cy + 358, 24, '#fff1c0', '#8c2f28', SERIF);
         else text('さいこう ' + best + ' 点', W / 2, cy + 358, 22, '#8c2f28', 'center', SERIF, '900');
         // details
-        const det = ['お客 ' + r.served + ' 人', '最高 ' + r.maxCombo + ' 連続', 'まちがい ' + r.mistakes + ' / 待たせた ' + r.timeouts];
+        const det = ['お客 ' + r.served + ' 人', 'いちばん長く ' + r.maxCombo + ' 連続', 'まちがい ' + r.mistakes + ' / 待たせた ' + r.timeouts];
         if (r.cleared && r.bonus > 0) det.push('湯札ののこり +' + r.bonus);
         det.forEach((d, i) => text(d, W / 2, cy + 406 + i * 30, 20, '#3a2414', 'center', SANS, '700'));
         ctx.restore();

@@ -1563,7 +1563,7 @@
           'ちょうちんが3つ消えたら店じまい。',
         ];
         lines.forEach((l, i) => text(l, 300, 400 + i * 34, 20, '#efdfbd', 'center', 'normal'));
-        if (best.yen) text('これまでの最高　' + best.yen + '円', 300, 596, 20, '#f0c070');
+        if (best.yen) text('さいこう　' + best.yen + '円', 300, 596, 20, '#f0c070');
         if (Math.sin(tm * 3) > -0.4) text('タップ / Enter ではじめる', 300, 660, 26, '#ffe0a0');
         text('M キーで音のオン・オフ', 300, 756, 16, 'rgba(220,200,170,0.85)', 'center', 'normal');
         drawSteamTitle(tm, dt);
@@ -1598,8 +1598,8 @@
         text('本日の売上', 300, y + 118, 18, '#6a5236', 'center', 'normal');
         text('¥' + S.yen, 300, y + 170, 64, '#a2342a');
         text(rankOf(S.yen), 300, y + 236, 30, ink);
-        if (newBest) text('さいこう更新', 300, y + 276, 18, '#a2342a');
-        else text('最高　' + best.yen + '円', 300, y + 276, 17, '#6a5236', 'center', 'normal');
+        if (newBest) text('さいこう記録！', 300, y + 276, 18, '#a2342a');
+        else text('さいこう　' + best.yen + '円', 300, y + 276, 17, '#6a5236', 'center', 'normal');
         const rows = [
           ['お客さん', S.served + ' 人'],
           ['いちばん', S.peaks + ' 品'],

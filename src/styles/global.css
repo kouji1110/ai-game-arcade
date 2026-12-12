@@ -1,16 +1,18 @@
 /*
- * Design: a plain, editorial look. Off-white paper and near-black ink in light mode,
- * warm charcoal in dark mode, one vermilion accent used sparingly, hairline rules
- * instead of boxes, square corners, and monospaced figures for dates and counts.
+ * Design: a printed-matter look. Warm paper and sumi ink (dark mode keeps the paper's
+ * warmth instead of going neutral grey), Mincho for every title so the site reads like
+ * a small press, a vermilion seal stamped as the logo (the "made by AI" mark), wood
+ * brown taken from the game thumbnails for section rules, square corners, hairlines.
  */
 :root {
-  --bg: #f3f1ec;
-  --surface: #e9e6df;
-  --surface-2: #d8d4ca;
-  --line: rgb(20 19 17 / 0.14);
-  --line-strong: #141311;
-  --text: #141311;
-  --muted: #55514a;
+  --bg: #f4efe6;
+  --surface: #ebe4d7;
+  --surface-2: #dcd2c1;
+  --line: rgb(40 28 16 / 0.15);
+  --line-strong: #1c1712;
+  --text: #1c1712;
+  --muted: #574f45;
+  --wood: #7d5634;
   --accent: #d13a12;
   --accent-2: #141311;
   --on-accent: #fff;
@@ -18,6 +20,8 @@
   --page: min(1200px, 100% - 40px);
   --sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN',
     'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  --serif: 'Hiragino Mincho ProN', 'Hiragino Mincho Pro', 'Yu Mincho', YuMincho, 'Noto Serif JP',
+    'Noto Serif CJK JP', 'Source Han Serif JP', 'BIZ UDPMincho', serif;
   --mono: ui-monospace, 'SF Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
   color-scheme: light;
   font-family: var(--sans);
@@ -27,15 +31,16 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #131312;
-    --surface: #1d1c1a;
-    --surface-2: #2c2a27;
-    --line: rgb(236 233 226 / 0.14);
-    --line-strong: #ece9e2;
-    --text: #ece9e2;
-    --muted: #b1aca1;
+    --bg: #181410;
+    --surface: #231e18;
+    --surface-2: #332b22;
+    --line: rgb(240 230 214 / 0.15);
+    --line-strong: #efe6d6;
+    --text: #efe6d6;
+    --muted: #b8ad9c;
+    --wood: #c89a6a;
     --accent: #ff6b40;
-    --accent-2: #ece9e2;
+    --accent-2: #efe6d6;
     --on-accent: #140a06;
     color-scheme: dark;
   }
@@ -71,8 +76,24 @@ a:hover {
 h1,
 h2,
 h3 {
-  letter-spacing: -0.005em;
-  line-height: 1.35;
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+}
+
+/* Titles of works are set in Mincho too, like the spine of a book. */
+.card-title,
+.game-title,
+.story-title,
+.today-text strong,
+.art-caption-title,
+.envelope-name,
+.cast-name,
+.log-title {
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
 /* A clear ring for keyboard users. */
@@ -105,9 +126,10 @@ main {
   align-items: center;
   gap: 10px;
   color: var(--text);
-  font-weight: 700;
-  font-size: 1.05rem;
-  letter-spacing: -0.01em;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.1rem;
+  letter-spacing: 0.01em;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -116,11 +138,28 @@ main {
   color: var(--text);
 }
 
+/* A vermilion seal, stamped a little crooked: the "made by AI" mark. */
 .logo-mark {
-  width: 14px;
-  height: 14px;
-  background: var(--accent);
+  width: 30px;
+  height: 30px;
   flex: none;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--accent);
+  border-radius: 48% 52% 50% 47% / 51% 47% 53% 49%;
+  color: var(--accent);
+  font-family: var(--serif);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+  transform: rotate(-8deg);
+  box-shadow: inset 0 0 0 2px var(--bg), inset 0 0 0 3px var(--accent);
+}
+
+.logo:hover .logo-mark {
+  transform: rotate(-2deg);
+  transition: transform 0.2s ease;
 }
 
 .site-nav {
@@ -263,7 +302,7 @@ main {
   align-items: baseline;
   gap: 12px;
   padding: 14px 0 12px;
-  border-top: 1px solid var(--line-strong);
+  border-top: 2px solid var(--wood);
   margin: 0 0 20px;
 }
 
@@ -316,10 +355,10 @@ main {
 .intro h1 {
   margin: 0;
   font-size: clamp(1.25rem, 3.2vw, 2.1rem);
-  line-height: 1.3;
+  line-height: 1.35;
   word-break: auto-phrase;
-  letter-spacing: -0.02em;
-  font-weight: 700;
+  letter-spacing: 0.02em;
+  font-weight: 600;
 }
 
 /* 今日の1本: the first thing on the home page is something to play. */
@@ -2707,6 +2746,7 @@ a.tag:hover {
 }
 
 .clue {
+  align-self: start;
   background: var(--surface);
   color: var(--text);
   border-top: 2px solid var(--line-strong);
@@ -2745,6 +2785,49 @@ a.tag:hover {
 
 .clue[open] summary {
   border-bottom: 1px solid var(--line);
+}
+
+.clues.is-locked .clue summary {
+  cursor: not-allowed;
+  color: var(--muted);
+}
+
+.clues.is-locked .clue summary::after {
+  content: 'まだ開けません';
+}
+
+.clue.is-read summary b::after {
+  content: '✓';
+  margin-left: 4px;
+  font-size: 0.8em;
+}
+
+.clue-gate {
+  border: 1px solid var(--line-strong);
+  padding: 14px 16px;
+  margin: 16px 0 0;
+}
+
+.clue-gate p {
+  margin: 0 0 10px;
+}
+
+.clue-gate button {
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 16px;
+  background: var(--text);
+  color: var(--bg);
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.clue-status {
+  margin: 16px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .clue p {

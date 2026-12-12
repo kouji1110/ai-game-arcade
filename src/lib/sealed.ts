@@ -23,3 +23,19 @@ export function decodeSealed(payload: string): string {
   const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
   return new TextDecoder().decode(bytes);
 }
+
+const CLUE = /<details class="clue">\s*(<summary>[\s\S]*?<\/summary>)([\s\S]*?)<\/details>/g;
+
+/**
+ * Takes the text out of every `<details class="clue">` card in rendered HTML and ships it
+ * as a sealed payload on an empty `.clue-body`, so a reader who looks over the intro page
+ * before the game cannot open or find-in-page the clues. The page decodes a card when it is opened.
+ */
+export function sealClues(html: string): { html: string; count: number } {
+  let count = 0;
+  const out = html.replace(CLUE, (_m, summary: string, body: string) => {
+    count += 1;
+    return `<details class="clue">${summary}<div class="clue-body" data-sealed="${encodeSealed(body.trim())}"></div></details>`;
+  });
+  return { html: out, count };
+}

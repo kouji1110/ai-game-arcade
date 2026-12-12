@@ -1187,7 +1187,7 @@
         ctx.globalAlpha = blink;
         center('タップ / Space / Enter ではじめる', 396, 18, '#2b3a6c', true);
         ctx.globalAlpha = 1;
-        if (best > 0) center('これまでの最高　' + best + '点', 428, 14, '#6b5a3c', false);
+        if (best > 0) center('さいこう　' + best + '点', 428, 14, '#6b5a3c', false);
       }
       function drawResult() {
         panel(130, 70, 540, 460);
@@ -1222,7 +1222,7 @@
         ctx.fillStyle = '#b6392c';
         ctx.fillText(total + '点', 610, 332);
         center(titleFor(total), 396, 40, '#2b3a6c', true);
-        center(isNewBest ? 'さいこう更新' : 'これまでの最高　' + best + '点', 428, 15, isNewBest ? '#b6392c' : '#6b5a3c', isNewBest);
+        center(isNewBest ? 'さいこう記録！' : 'さいこう　' + best + '点', 428, 15, isNewBest ? '#b6392c' : '#6b5a3c', isNewBest);
         if (stateT > 0.9) {
           ctx.globalAlpha = 0.775 + 0.225 * Math.sin(clock * 3);
           center('タップ / Space / Enter でもう一度', 480, 17, '#2b3a6c', true);

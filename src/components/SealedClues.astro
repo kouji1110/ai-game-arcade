@@ -1,0 +1,11 @@
+---
+/**
+ * Renders the intro body and seals every clue card in it (see sealClues).
+ * The mystery page decodes a card only after the players unlock the cards.
+ */
+import { sealClues } from '../lib/sealed';
+
+const { html } = sealClues(await Astro.slots.render('default'));
+---
+
+<Fragment set:html={html} />

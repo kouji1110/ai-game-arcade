@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SealedClues from '../../../components/SealedClues.astro';
 import { handoutsOf, mysteryFormat, publishedMysteries, splitHandoutId } from '../../../lib/mysteries';
 import { handoutPath, mysteriesPath } from '../../../lib/paths';
 
@@ -40,7 +41,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
   </header>
 
   <article class="case-intro">
-    <Content />
+    <SealedClues><Content /></SealedClues>
   </article>
 
   <section class="case-cast" aria-labelledby="cast-title">
@@ -119,3 +120,55 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     </dl>
   </section>
 </BaseLayout>
+
+<script>
+  import { decodeSealed } from '../../../lib/sealed';
+
+  // Clue cards stay locked until the players reach the clue step, so someone who looks
+  // over this page before the game cannot open one by accident.
+  const clues = document.querySelector<HTMLElement>('.case-intro .clues');
+  if (clues) {
+    const cards = [...clues.querySelectorAll<HTMLDetailsElement>('details.clue')];
+    const gate = document.createElement('div');
+    gate.className = 'clue-gate';
+    gate.innerHTML =
+      '<p>カードは、遊び方の「手がかり・一回目」になってから使えるようにしてください。前もって開くと、遊ぶときの楽しみが減ります。</p>' +
+      '<button type="button">カードを使えるようにする</button>';
+    const status = document.createElement('p');
+    status.className = 'clue-status';
+    status.hidden = true;
+    clues.before(gate, status);
+    clues.classList.add('is-locked');
+
+    const opened = new Set<number>();
+    const showStatus = () => {
+      status.textContent = `開いたカード ${opened.size} / ${cards.length} 枚`;
+    };
+
+    cards.forEach((card, i) => {
+      const summary = card.querySelector('summary');
+      summary?.addEventListener('click', (e) => {
+        if (clues.classList.contains('is-locked')) e.preventDefault();
+      });
+      card.addEventListener('toggle', () => {
+        if (!card.open) return;
+        const body = card.querySelector<HTMLElement>('.clue-body');
+        if (body && body.dataset.sealed) {
+          body.innerHTML = decodeSealed(body.dataset.sealed);
+          delete body.dataset.sealed;
+        }
+        card.classList.add('is-read');
+        opened.add(i);
+        showStatus();
+      });
+    });
+
+    gate.querySelector('button')?.addEventListener('click', () => {
+      clues.classList.remove('is-locked');
+      gate.hidden = true;
+      status.hidden = false;
+      showStatus();
+      cards[0]?.querySelector('summary')?.focus();
+    });
+  }
+</script>

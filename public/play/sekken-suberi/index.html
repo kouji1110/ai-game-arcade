@@ -1122,7 +1122,7 @@
         ctx.fillStyle = C.ink;
         ctx.textAlign = 'center';
         ctx.font = `13px ${SANS}`;
-        ctx.fillText(`最短 ${PAR[cur]} 手 ／ ベスト ${best[cur] || '—'}`, 646, 34);
+        ctx.fillText(`最短 ${PAR[cur]} 手 ／ さいこう ${best[cur] || '—'}`, 646, 34);
         stars(646, 56, starsFor(cur, best[cur]), 20);
         soundIcon();
 
@@ -1178,7 +1178,7 @@
         ctx.font = `17px ${SANS}`;
         const par = PAR[cur];
         let note = clearInfo.moves <= par ? '最短手数！' : `最短は ${par} 手`;
-        if (clearInfo.improved) note += '　ベスト更新';
+        if (clearInfo.improved) note += '　さいこう記録！';
         ctx.fillText(`${clearInfo.moves} 手でクリア　${note}`, 400, y + 152);
         ctx.font = `bold 17px ${SANS}`;
         ctx.fillStyle = C.red;
