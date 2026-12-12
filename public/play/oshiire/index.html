@@ -614,7 +614,7 @@
         press = null;
         if (pr.kind === 'button') {
           const b = hit(p);
-          if (b === pr.b && b.act) b.act();
+          if (b && b.act && b.x === pr.b.x && b.y === pr.b.y && b.w === pr.b.w) b.act();
         } else if (pr.kind === 'piece') {
           if (pr.moved) {
             if (inCloset(p) && p.y < L.bottom + 10) drop();
