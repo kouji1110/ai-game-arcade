@@ -133,13 +133,21 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
   const SIZES = [0.92, 1, 1.1, 1.22];
 
   const nightBtn = document.querySelector<HTMLButtonElement>('[data-toggle="night"]');
-  let prefs = { vertical: false, size: 1, night: false };
+  // Until the reader presses 暗い背景 themselves, the paper follows the device's dark mode.
+  const darkQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
+  let prefs = { vertical: false, size: 1, night: false, nightSet: false };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     if (saved && typeof saved === 'object') prefs = { ...prefs, ...saved };
   } catch {
     // Storage may be unavailable; defaults are fine.
   }
+  if (!prefs.nightSet) prefs.night = Boolean(darkQuery?.matches);
+  darkQuery?.addEventListener?.('change', (e) => {
+    if (prefs.nightSet) return;
+    prefs.night = e.matches;
+    apply(false);
+  });
 
   function apply(resetScroll = true) {
     if (!paper || !scroller) return;
@@ -161,6 +169,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
 
   nightBtn?.addEventListener('click', () => {
     prefs.night = !prefs.night;
+    prefs.nightSet = true;
     apply(false);
   });
   verticalBtn?.addEventListener('click', () => {
@@ -189,6 +198,8 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     { passive: false },
   );
   apply();
+  // Only animate changes the reader makes, not the first paint.
+  requestAnimationFrame(() => requestAnimationFrame(() => paper?.classList.add('is-ready')));
 
   // ---- しおり: remember how far this story has been read ----
   const storyId = paper?.dataset.storyId;

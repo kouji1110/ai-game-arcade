@@ -111,6 +111,26 @@ main {
 
 /* ---------- Header ---------- */
 
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 8px 14px;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+main:focus {
+  outline: none;
+}
+
 .site-header {
   width: var(--page);
   margin: 0 auto 8px;
@@ -1499,7 +1519,7 @@ a.tag:hover {
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.05), 0 18px 50px rgb(0 0 0 / 0.5);
 }
 
-.paper {
+.paper.is-ready {
   transition: background-color 0.35s ease, color 0.35s ease;
 }
 
