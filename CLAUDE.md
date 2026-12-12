@@ -78,6 +78,7 @@ A separate cloud scheduled task reviews the site once a day (05:00 JST) from vis
 - **Japanese UI text**, short instructions on the title screen, a clear game over and quick restart.
 - `localStorage` access must be wrapped in `try/catch`. Start every key the game stores with `<slug>:` so the about page can list and delete it.
 - Publish the player's best as a short Japanese label for the site's 「あなたの記録」: `localStorage.setItem('arcade:record:<slug>', JSON.stringify({ label: 'さいこう 120点', updatedAt: Date.now() }))` (≤40 chars, inside try/catch). See `src/lib/records.ts`.
+- Optional: when a round ends, report it for the detail page's 「いまの結果を送る」 button: `parent.postMessage({ type: 'arcade:result', slug: '<slug>', text: '…' }, location.origin)` inside try/catch (≤200 chars, ≤4 lines; see `src/lib/share.ts`). Without it, the button sends the best record.
 - Keep `aspectRatio` in game.json matching the game's logical resolution.
 - Use `templates/game/index.html` as the starting skeleton (fixed logical resolution, input, state machine, loop).
 - Tags are lowercase slugs; Japanese labels live in `TAG_LABELS` in `src/lib/games.ts` (add new ones there).

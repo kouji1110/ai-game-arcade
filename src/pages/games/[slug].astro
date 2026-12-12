@@ -57,6 +57,8 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
   }
   <div class="player-actions">
     <button type="button" id="fullscreen-btn">全画面で遊ぶ</button>
+    <button type="button" id="share-btn" class="share-btn" data-slug={game.id} data-title={title} hidden>結果を送る</button>
+    <span id="share-note" class="share-note" role="status"></span>
     <a href={src} target="_blank" rel="noopener">新しいタブで開く</a>
     <RecordBadge slug={game.id} variant="detail" />
   </div>
@@ -90,6 +92,76 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
 </BaseLayout>
 
 <script>
+  import { parseRecord, recordKey } from '../../lib/records';
+  import { parseResultMessage, shareBody, shareText } from '../../lib/share';
+
+  // 結果を送る: the round just played (if the game reports it), else the best record.
+  const shareBtn = document.getElementById('share-btn') as HTMLButtonElement | null;
+  const shareNote = document.getElementById('share-note');
+  const shareSlug = shareBtn?.dataset.slug ?? '';
+  const shareTitle = shareBtn?.dataset.title ?? '';
+  let lastResult: string | null = null;
+  const currentRecord = () => {
+    try {
+      return parseRecord(localStorage.getItem(recordKey(shareSlug)))?.label ?? null;
+    } catch {
+      return null;
+    }
+  };
+  const shareInput = () => ({ title: shareTitle, url: location.origin + location.pathname, result: lastResult, record: currentRecord() });
+  const refreshShare = () => {
+    if (!shareBtn) return;
+    shareBtn.hidden = !shareBody(shareInput());
+    shareBtn.textContent = lastResult ? 'いまの結果を送る' : '記録を送る';
+  };
+  const say = (text: string) => {
+    if (!shareNote) return;
+    shareNote.textContent = text;
+    setTimeout(() => {
+      if (shareNote.textContent === text) shareNote.textContent = '';
+    }, 2600);
+  };
+  const copy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch {
+        ok = false;
+      }
+      area.remove();
+      return ok;
+    }
+  };
+  shareBtn?.addEventListener('click', async () => {
+    const input = shareInput();
+    const body = shareBody(input);
+    const text = shareText(input);
+    if (!body || !text) return;
+    // Phones: the system share sheet (LINE, messages…). Elsewhere: copy to the clipboard.
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      try {
+        await navigator.share({ text: body, url: input.url });
+        return;
+      } catch (error) {
+        if ((error as DOMException)?.name === 'AbortError') return;
+      }
+    }
+    say((await copy(text)) ? 'コピーしました。貼りつけて送れます' : 'コピーできませんでした');
+  });
+  window.addEventListener('storage', refreshShare);
+  refreshShare();
+
   const player = document.getElementById('player');
   const button = document.getElementById('fullscreen-btn');
   const iframe = player?.querySelector('iframe');
@@ -135,6 +207,13 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
     if (document.activeElement === document.body || document.activeElement === null) focusGame();
   };
   iframe?.addEventListener('load', onReady);
+  window.addEventListener('message', (event) => {
+    if (event.origin !== location.origin || event.source !== iframe?.contentWindow) return;
+    const text = parseResultMessage(event.data, shareSlug);
+    if (!text) return;
+    lastResult = text;
+    refreshShare();
+  });
   // On a phone turned sideways, bring the whole game into view.
   const sideways = matchMedia('(orientation: landscape) and (max-height: 540px)');
   const fitSideways = () => {

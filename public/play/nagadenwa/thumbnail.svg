@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+<rect width="800" height="500" fill="#efe9dc"/>
+<rect x="0" y="0" width="300" height="500" fill="#e4dccb"/>
+<!-- cord -->
+<path d="M150 330 C 150 380, 210 360, 230 410 S 300 470, 330 430" fill="none" stroke="#1c1a17" stroke-width="4"/>
+<g fill="none" stroke="#1c1a17" stroke-width="3">
+<path d="M330 430 q10 -18 20 0 q10 18 20 0 q10 -18 20 0 q10 18 20 0 q10 -18 20 0"/>
+</g>
+<!-- phone -->
+<path d="M70 330 L92 240 H208 L230 330 Z" fill="#1c1a17"/>
+<circle cx="150" cy="288" r="30" fill="#efe9dc"/>
+<circle cx="150" cy="288" r="10" fill="#1c1a17"/>
+<g fill="#1c1a17"><circle cx="150" cy="266" r="4"/><circle cx="168" cy="274" r="4"/><circle cx="172" cy="294" r="4"/><circle cx="132" cy="274" r="4"/><circle cx="128" cy="294" r="4"/></g>
+<path d="M78 214 Q150 176 222 214" fill="none" stroke="#1c1a17" stroke-width="26" stroke-linecap="round"/>
+<g stroke="#c8401c" stroke-width="5" stroke-linecap="round"><path d="M60 170 l-16 -14"/><path d="M150 150 v-22"/><path d="M240 170 l16 -14"/></g>
+<!-- talk -->
+<g font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif" fill="#1c1a17">
+<text x="340" y="92" font-size="26" opacity=".35">それでね、きのう二階の窓を開けたら、</text>
+<text x="340" y="150" font-size="34" font-weight="700">屋根の上に、</text>
+<text x="340" y="198" font-size="34" font-weight="700">タマがいたのよ！</text>
+</g>
+<rect x="340" y="222" width="400" height="5" fill="#cfc6b5"/>
+<rect x="340" y="222" width="250" height="5" fill="#1c1a17"/>
+<g font-family="'Hiragino Sans','Noto Sans JP',sans-serif" font-weight="700" font-size="26" text-anchor="middle">
+<rect x="340" y="270" width="118" height="66" fill="#efe9dc" stroke="#1c1a17" stroke-width="3"/><text x="399" y="312" fill="#1c1a17">うん</text>
+<rect x="478" y="270" width="118" height="66" fill="#1c1a17" stroke="#1c1a17" stroke-width="3"/><text x="537" y="312" fill="#efe9dc">へえ！</text>
+<rect x="616" y="270" width="124" height="66" fill="#efe9dc" stroke="#1c1a17" stroke-width="3"/><text x="678" y="312" fill="#1c1a17" font-size="23">あらまあ</text>
+</g>
+<text x="340" y="380" font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif" font-size="40" font-weight="700" fill="#1c1a17">相づち長電話</text>
+</svg>

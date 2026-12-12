@@ -1,0 +1,1013 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <title>相づち長電話</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #efe9dc;
+        overflow: hidden;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="game" aria-label="相づち長電話"></canvas>
+    <script>
+      'use strict';
+
+      // ---------------------------------------------------------------
+      // 相づち長電話 — the landlady phones late at night and talks.
+      // Answer each sentence with the right reply (うん / へえ！ / あらまあ)
+      // in the pause after it ends. Don't cut in while she is mid-sentence.
+      // ---------------------------------------------------------------
+
+      const SLUG = 'nagadenwa';
+      const W = 360;
+      const H = 640;
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+      let scale = 1;
+      let offsetX = 0;
+      let offsetY = 0;
+      let dpr = 1;
+
+      function resize() {
+        dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(window.innerWidth * dpr);
+        canvas.height = Math.round(window.innerHeight * dpr);
+        scale = Math.min(canvas.width / W, canvas.height / H);
+        offsetX = (canvas.width - W * scale) / 2;
+        offsetY = (canvas.height - H * scale) / 2;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      // ---- Colours & type ----
+      const PAPER = '#efe9dc';
+      const INK = '#1c1a17';
+      const GREY = '#8a8378';
+      const LINE = '#cfc6b5';
+      const RED = '#c8401c';
+      const SERIF = "'Hiragino Mincho ProN','Yu Mincho','YuMincho','Noto Serif JP',serif";
+      const SANS = "'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','Noto Sans JP',sans-serif";
+
+      // ---- Storage (always guarded) ----
+      function load(key, fallback) {
+        try {
+          const v = localStorage.getItem(SLUG + ':' + key);
+          return v === null ? fallback : JSON.parse(v);
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function save(key, value) {
+        try {
+          localStorage.setItem(SLUG + ':' + key, JSON.stringify(value));
+        } catch (e) {
+          /* storage blocked */
+        }
+      }
+      function publishRecord(label) {
+        try {
+          localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label, updatedAt: Date.now() }));
+        } catch (e) {
+          /* storage blocked */
+        }
+      }
+      let best = load('best', 0);
+      let soundOn = load('sound', true);
+
+      // ---- Sound ----
+      let actx = null;
+      function audio() {
+        if (!soundOn) return null;
+        try {
+          if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+          if (actx.state === 'suspended') actx.resume();
+        } catch (e) {
+          actx = null;
+        }
+        return actx;
+      }
+      function tone(freq, dur, type, vol, when) {
+        const a = audio();
+        if (!a) return;
+        const t = a.currentTime + (when || 0);
+        const o = a.createOscillator();
+        const g = a.createGain();
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol || 0.05, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g).connect(a.destination);
+        o.start(t);
+        o.stop(t + dur + 0.02);
+      }
+      const sfx = {
+        babble() {
+          tone(300 + Math.random() * 140, 0.05, 'triangle', 0.025);
+        },
+        ring() {
+          for (let i = 0; i < 2; i++) {
+            for (let k = 0; k < 8; k++) tone(k % 2 ? 1320 : 1180, 0.05, 'square', 0.018, i * 0.55 + k * 0.05);
+          }
+        },
+        good() {
+          tone(660, 0.08, 'sine', 0.06);
+          tone(990, 0.12, 'sine', 0.05, 0.06);
+        },
+        ok() {
+          tone(560, 0.1, 'sine', 0.05);
+        },
+        bad() {
+          tone(180, 0.18, 'sawtooth', 0.04);
+        },
+        hangup() {
+          tone(140, 0.08, 'square', 0.06);
+          tone(90, 0.12, 'square', 0.06, 0.07);
+          for (let k = 0; k < 4; k++) tone(425, 0.22, 'sine', 0.03, 0.5 + k * 0.45);
+        },
+      };
+
+      // ---- Script ----
+      // A line ending in "、" runs straight on (no reply wanted).
+      // Otherwise "|u" = うん (plain talk, 〜よね, questions), "|h" = へえ！ (surprise, boasts),
+      // "|a" = あらまあ (trouble, bad luck).
+      const OPENING = [
+        'もしもし、トミです。夜おそくにごめんなさいね。|u',
+        'ちょっと聞いてほしいことがあって、',
+        'うちの裏の柿の木、ことしは百個もなったのよ！|h',
+        'でも、ほとんどカラスに食べられちゃって。|a',
+        'まあ、毎年そうなんだけどね。|u',
+      ];
+      const TOPICS = [
+        [
+          'それでね、きのう二階の窓を開けたら、',
+          '屋根の上に、うちのタマがいたのよ！|h',
+          'あの子、ふだんは縁側から動かないでしょ。|u',
+          'おりられなくなって、ひと晩じゅう鳴いてたの。|a',
+          'で、けさ見たら、',
+          '自分でちゃんとおりてきてたのよ！|h',
+          '猫って、そういうものよね。|u',
+        ],
+        [
+          'そうそう、孫のピアノの発表会に行ってきたの、',
+          'あの子、いちばん最後に弾いたのよ！|h',
+          'ところが途中で、楽譜が床に落ちちゃって。|a',
+          '会場がしーんとなってね、',
+          'そしたら楽譜なしで、最後まで弾いたの！|h',
+          'うちの家系は、本番に強いのよね。|u',
+        ],
+        [
+          'それと駅前のスーパーね、',
+          '火曜日は卵が安いでしょ。|u',
+          'けさ、開店前に並んだら、',
+          'わたしが一番乗りだったのよ！|h',
+          'なのに、お財布を家に忘れてて。|a',
+          '取りに帰ったら、もう売り切れ。|a',
+          '早起きは三文の得って、うそよね。|u',
+        ],
+        [
+          'このごろ膝が痛くてね、',
+          '階段をおりるのが、ひと苦労なの。|a',
+          'お医者さんに行ったら、',
+          '年のせいですねって、それだけ。|a',
+          'そんなの、言われなくても分かるわよね。|u',
+          'でもその先生、わたしより十も上なのよ！|h',
+        ],
+        [
+          '町内会の旅行、ことしは温泉でしょ。|u',
+          'バスの席を決めるくじでね、',
+          '会長さんのとなりを引いちゃったの。|a',
+          'あの人、ずっと演歌を歌うのよ。|a',
+          'ところが帰りのバスで、',
+          '会長さん、声がぴたっと出なくなったの！|h',
+          '行きで歌いすぎたのね。|u',
+        ],
+        [
+          'ほら、月曜の夜のドラマ、見てる？|u',
+          'あれの犯人、ずっと奥さんだと思ってたのよ、',
+          'そしたら、まさかの飼い犬だったの！|h',
+          '犬にどうやってできるのって思うでしょ。|u',
+          'それなのに最終回、録画しそこねちゃって。|a',
+          'だから、どうやったのか分からないまま。|a',
+        ],
+        [
+          '年末の宝くじ、ことしも買ったの、',
+          '十枚買ったらね、',
+          'なんと、一万円が当たったのよ！|h',
+          'お祝いに、帰りにおすしを食べたの。|u',
+          'そしたら、ちょうど一万円だったのよ。|a',
+          'まあ、おいしかったからいいのよね。|u',
+        ],
+        [
+          'おとなりの田中さん、車を買いかえたのよ、',
+          'まっ赤なスポーツカー！|h',
+          'でも、おうちの車庫が狭くてね、',
+          '入れるたびに、こすってるの。|a',
+          'ああいうのは、買う前に測るものよね。|u',
+        ],
+        [
+          'そうそう、台所の電球が切れちゃって。|a',
+          'いすに乗って替えようとしたら、',
+          'いすがぐらっとしてね、',
+          'あぶなく落ちるところだったの。|a',
+          'でも見て、ちゃんとついたのよ！|h',
+          'あら、電話じゃ見えないわね。|u',
+        ],
+        [
+          'わたし、俳句の教室に通ってるでしょ。|u',
+          'こないだ出した句がね、',
+          '先生に、いちばんいいって言われたの！|h',
+          'ところが名前を書きまちがえられて、',
+          'トミが、トミーになってたのよ。|a',
+          '外国の人みたいよね。|u',
+        ],
+        [
+          'きょう、知らない人から手紙が来たのよ、',
+          '開けてみたら、',
+          '五十年前の同級生だったの！|h',
+          'でも、名前を見ても思い出せなくて。|a',
+          'ところが手紙の最後に、',
+          '「給食のプリン、まだ返してもらってません」って！|h',
+          'それで、すっかり思い出したわよ。|u',
+        ],
+        [
+          'このあいだ、駅で道を聞かれたの、',
+          '若い男の人でね、',
+          'ていねいに教えてあげたのよ。|u',
+          'そしたら、その人が行きたかったのは、',
+          'わたしの家だったの！|h',
+          '甥っ子だったのよ。十年ぶりで分からなかったの。|u',
+        ],
+      ];
+      const CLOSING = 'あら、もうこんな時間。長々とごめんなさいね。おやすみなさい。';
+      const ANGRY = 'もういいわ。おやすみ。';
+      const TOPICS_PER_CALL = 6;
+
+      const KINDS = ['u', 'h', 'a'];
+      const LABEL = { u: 'うん', h: 'へえ！', a: 'あらまあ' };
+      const KEY_HINT = { u: '← / 1', h: '↓ / 2', a: '→ / 3' };
+      const WRONG = {
+        'u>h': 'そんなに驚くこと？',
+        'u>a': 'べつに困ってないわよ。',
+        'h>u': 'もうちょっと驚いてよ。',
+        'h>a': 'なんで残念がるのよ。',
+        'a>u': '「うん」じゃないのよ。',
+        'a>h': 'へえって、ひとごとねえ。',
+      };
+      const SILENT = ['もしもし？ 聞いてる？', 'ちょっと、寝てるの？', 'あら、切れちゃった？'];
+      const CUTIN = ['ちょっと、最後まで聞いて。', 'まだ話の途中よ。', 'せっかちねえ。'];
+
+      function parseLine(raw) {
+        const bar = raw.lastIndexOf('|');
+        if (bar < 0) return { text: raw, kind: null };
+        return { text: raw.slice(0, bar), kind: raw.slice(bar + 1) };
+      }
+      function shuffle(list) {
+        const a = list.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      // ---- Input ----
+      const buttons = KINDS.map((kind, i) => ({ kind, x: 12 + i * 116, y: 528, w: 104, h: 84 }));
+      const soundBtn = { x: W - 44, y: 10, w: 34, h: 30 };
+      let pressedKind = null;
+      let pressedAt = 0;
+
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Enter'].includes(e.code)) e.preventDefault();
+        if (e.repeat) return;
+        if (e.code === 'KeyM') return toggleSound();
+        if (e.code === 'Escape' && state === 'over') return toTitle();
+        const map = {
+          ArrowLeft: 'u', KeyA: 'u', Digit1: 'u', Numpad1: 'u', KeyJ: 'u',
+          ArrowDown: 'h', KeyS: 'h', Digit2: 'h', Numpad2: 'h', KeyK: 'h',
+          ArrowRight: 'a', KeyD: 'a', Digit3: 'a', Numpad3: 'a', KeyL: 'a',
+        };
+        if (state === 'talk' && map[e.code]) return reply(map[e.code]);
+        if (['Space', 'Enter', 'KeyR'].includes(e.code)) startIfReady();
+      });
+
+      function toLogical(e) {
+        const rect = canvas.getBoundingClientRect();
+        const k = canvas.width / rect.width;
+        return { x: ((e.clientX - rect.left) * k - offsetX) / scale, y: ((e.clientY - rect.top) * k - offsetY) / scale };
+      }
+      function hit(p, b) {
+        return p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
+      }
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        const p = toLogical(e);
+        if (hit(p, soundBtn)) return toggleSound();
+        if (state === 'talk') {
+          const b = buttons.find((btn) => hit(p, btn));
+          if (b) reply(b.kind);
+          return;
+        }
+        startIfReady();
+      });
+
+      function toggleSound() {
+        soundOn = !soundOn;
+        save('sound', soundOn);
+        if (soundOn) tone(660, 0.06, 'sine', 0.04);
+      }
+
+      // ---- State ----
+      let state = 'title'; // title | ring | talk | over
+      let stateTime = 0;
+      let now = 0;
+      let script = []; // [{ text, kind, topic }]
+      let lineIndex = 0;
+      let phase = 'typing'; // typing | breath | window | after | closing
+      let phaseTime = 0;
+      let shown = 0; // characters typed so far
+      let transcript = []; // [{ text, who: 'her' | 'me' | 'aside', kind }]
+      let mood = 60;
+      let score = 0;
+      let combo = 0;
+      let maxCombo = 0;
+      let goodCount = 0;
+      let replies = 0;
+      let callTime = 0;
+      let lastCutIn = -9;
+      let cutIns = 0;
+      let flash = null; // { text, color, t }
+      let ended = null; // 'happy' | 'angry'
+      let newBest = false;
+      let tutorialLeft = 0;
+
+      function startIfReady() {
+        if (state === 'title') return startCall();
+        if (state === 'over' && stateTime > 1.6) startCall();
+      }
+      function toTitle() {
+        state = 'title';
+        stateTime = 0;
+      }
+
+      function startCall() {
+        audio();
+        const topics = shuffle(TOPICS).slice(0, TOPICS_PER_CALL);
+        script = OPENING.map((raw) => ({ ...parseLine(raw), topic: 0 }));
+        topics.forEach((topic, i) => topic.forEach((raw) => script.push({ ...parseLine(raw), topic: i + 1 })));
+        lineIndex = 0;
+        transcript = [];
+        mood = 60;
+        score = 0;
+        combo = 0;
+        maxCombo = 0;
+        goodCount = 0;
+        replies = 0;
+        callTime = 0;
+        cutIns = 0;
+        flash = null;
+        ended = null;
+        newBest = false;
+        tutorialLeft = 3;
+        state = 'ring';
+        stateTime = 0;
+        sfx.ring();
+      }
+
+      // Pace by topic: faster talk, shorter pauses as the night goes on.
+      function pace() {
+        const d = script[lineIndex] ? script[lineIndex].topic : TOPICS_PER_CALL;
+        return {
+          cps: 9 + d * 1.6,
+          window: Math.max(0.95, 1.75 - d * 0.16),
+          breath: Math.max(0.28, 0.5 - d * 0.04),
+        };
+      }
+
+      function beginLine() {
+        phase = 'typing';
+        phaseTime = 0;
+        shown = 0;
+        transcript.push({ text: '', who: 'her', kind: null });
+        trimTranscript();
+      }
+      function trimTranscript() {
+        if (transcript.length > 9) transcript.splice(0, transcript.length - 9);
+      }
+      function nextLine() {
+        lineIndex++;
+        if (lineIndex >= script.length) {
+          phase = 'closing';
+          phaseTime = 0;
+          shown = 0;
+          transcript.push({ text: '', who: 'her', kind: null, closing: true });
+          trimTranscript();
+          return;
+        }
+        beginLine();
+      }
+      function aside(text) {
+        transcript.push({ text, who: 'aside' });
+        trimTranscript();
+      }
+      function changeMood(delta) {
+        mood = Math.max(0, Math.min(100, mood + delta));
+      }
+
+      function reply(kind) {
+        pressedKind = kind;
+        pressedAt = now;
+        if (phase === 'closing' || phase === 'after') return;
+        const line = script[lineIndex];
+        if (phase === 'typing' || phase === 'breath') {
+          // Cutting in while she is still talking.
+          if (now - lastCutIn < 0.6) return;
+          lastCutIn = now;
+          cutIns++;
+          combo = 0;
+          changeMood(-7);
+          sfx.bad();
+          transcript.push({ text: LABEL[kind], who: 'me', kind, bad: true });
+          aside(CUTIN[Math.floor(Math.random() * CUTIN.length)]);
+          flash = { text: '口をはさんだ', color: RED, t: now };
+          return checkHangUp();
+        }
+        // phase === 'window'
+        replies++;
+        const t = phaseTime / pace().window;
+        transcript.push({ text: LABEL[kind], who: 'me', kind });
+        if (kind === line.kind) {
+          const perfect = t < 0.5;
+          combo++;
+          maxCombo = Math.max(maxCombo, combo);
+          const bonus = Math.min(combo, 20) * 5;
+          if (perfect) {
+            goodCount++;
+            score += 100 + bonus;
+            changeMood(6);
+            sfx.good();
+            flash = { text: combo >= 3 ? 'いい間 ×' + combo : 'いい間', color: INK, t: now };
+          } else {
+            score += 50 + Math.floor(bonus / 2);
+            changeMood(3);
+            sfx.ok();
+            flash = { text: 'すこし遅い', color: GREY, t: now };
+          }
+        } else {
+          combo = 0;
+          changeMood(-12);
+          sfx.bad();
+          aside(WRONG[line.kind + '>' + kind]);
+          flash = { text: 'ちがう相づち', color: RED, t: now };
+        }
+        if (tutorialLeft > 0) tutorialLeft--;
+        phase = 'after';
+        phaseTime = 0;
+        checkHangUp();
+      }
+
+      function checkHangUp() {
+        if (mood > 0 || ended) return;
+        ended = 'angry';
+        transcript.push({ text: ANGRY, who: 'her', full: true });
+        trimTranscript();
+        sfx.hangup();
+        finish();
+      }
+
+      function finish() {
+        state = 'over';
+        stateTime = 0;
+        if (ended === 'happy') score += mood * 10;
+        if (score > best) {
+          best = score;
+          newBest = true;
+          save('best', best);
+          publishRecord('さいこう ' + best + '点');
+        }
+        const minutes = Math.floor(callTime / 60);
+        const seconds = Math.floor(callTime % 60);
+        const text =
+          '相づち長電話 ' + score + '点' +
+          '（' + (ended === 'happy' ? 'おやすみまで聞いた' : 'とちゅうで切られた') + '・通話 ' + minutes + '分' + String(seconds).padStart(2, '0') + '秒・いい間 ' + goodCount + '回）\n' +
+          '評価：' + rankOf();
+        try {
+          if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
+        } catch (e) {
+          /* not embedded on the site */
+        }
+      }
+
+      function rankOf() {
+        if (ended !== 'happy') return cutIns >= 3 ? 'せっかちな人' : replies < 8 ? '電話は苦手な人' : 'もう少しの人';
+        const rate = replies ? goodCount / replies : 0;
+        if (rate > 0.85 && mood >= 90) return 'トミさんの心の友';
+        if (rate > 0.6) return '聞き上手';
+        if (rate > 0.35) return 'ふつうの店子';
+        return 'なんとか最後まで';
+      }
+
+      // ---- Update ----
+      let babbleAcc = 0;
+      function update(dt) {
+        now += dt;
+        stateTime += dt;
+        if (state === 'ring') {
+          if (stateTime > 1.4) {
+            state = 'talk';
+            stateTime = 0;
+            beginLine();
+          }
+          return;
+        }
+        if (state !== 'talk') return;
+        callTime += dt;
+        phaseTime += dt;
+        const p = pace();
+        if (phase === 'typing' || phase === 'closing') {
+          const text = phase === 'closing' ? CLOSING : script[lineIndex].text;
+          const target = Math.min(text.length, Math.floor(phaseTime * p.cps));
+          if (target > shown) {
+            babbleAcc += target - shown;
+            if (babbleAcc >= 2) {
+              babbleAcc = 0;
+              sfx.babble();
+            }
+            shown = target;
+          }
+          // Keep the line being typed at the end of the transcript.
+          const herLine = transcript.filter((l) => l.who === 'her').pop();
+          if (herLine) herLine.text = text.slice(0, shown);
+          if (shown >= text.length) {
+            if (phase === 'closing') {
+              if (phaseTime > text.length / p.cps + 1.2) {
+                ended = 'happy';
+                sfx.hangup();
+                finish();
+              }
+              return;
+            }
+            phase = script[lineIndex].kind ? 'window' : 'breath';
+            phaseTime = 0;
+          }
+          return;
+        }
+        if (phase === 'breath') {
+          if (phaseTime >= p.breath) nextLine();
+          return;
+        }
+        if (phase === 'window') {
+          if (phaseTime >= p.window) {
+            replies++;
+            combo = 0;
+            changeMood(-15);
+            sfx.bad();
+            aside(SILENT[Math.floor(Math.random() * SILENT.length)]);
+            flash = { text: 'だまってしまった', color: RED, t: now };
+            if (tutorialLeft > 0) tutorialLeft--;
+            phase = 'after';
+            phaseTime = 0;
+            checkHangUp();
+          }
+          return;
+        }
+        if (phase === 'after') {
+          if (phaseTime >= 0.45) nextLine();
+        }
+      }
+
+      // ---- Drawing helpers ----
+      function font(size, family, weight) {
+        return (weight || '') + ' ' + size + 'px ' + family;
+      }
+      const NO_START = '、。！？」）ー…';
+      function wrap(text, maxWidth) {
+        const lines = [];
+        let line = '';
+        for (const ch of text) {
+          if (ctx.measureText(line + ch).width > maxWidth && line && !NO_START.includes(ch)) {
+            lines.push(line);
+            line = ch;
+          } else {
+            line += ch;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+      function roundRect(x, y, w, h) {
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+      }
+
+      function drawPhone(cx, cy, s, shake) {
+        ctx.save();
+        ctx.translate(cx + shake, cy);
+        ctx.scale(s, s);
+        ctx.fillStyle = INK;
+        // body
+        ctx.beginPath();
+        ctx.moveTo(-34, 22);
+        ctx.lineTo(-26, -6);
+        ctx.lineTo(26, -6);
+        ctx.lineTo(34, 22);
+        ctx.closePath();
+        ctx.fill();
+        // dial
+        ctx.fillStyle = PAPER;
+        ctx.beginPath();
+        ctx.arc(0, 9, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = INK;
+        ctx.beginPath();
+        ctx.arc(0, 9, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        // receiver
+        ctx.lineWidth = 9;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = INK;
+        ctx.beginPath();
+        ctx.moveTo(-30, -14);
+        ctx.quadraticCurveTo(0, -26, 30, -14);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawSoundButton() {
+        ctx.save();
+        ctx.strokeStyle = GREY;
+        ctx.fillStyle = GREY;
+        ctx.lineWidth = 1.5;
+        const x = soundBtn.x + 8;
+        const y = soundBtn.y + 15;
+        ctx.beginPath();
+        ctx.moveTo(x, y - 4);
+        ctx.lineTo(x + 5, y - 4);
+        ctx.lineTo(x + 11, y - 9);
+        ctx.lineTo(x + 11, y + 9);
+        ctx.lineTo(x + 5, y + 4);
+        ctx.lineTo(x, y + 4);
+        ctx.closePath();
+        ctx.fill();
+        if (soundOn) {
+          ctx.beginPath();
+          ctx.arc(x + 12, y, 6, -0.8, 0.8);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(x + 15, y - 5);
+          ctx.lineTo(x + 23, y + 5);
+          ctx.moveTo(x + 23, y - 5);
+          ctx.lineTo(x + 15, y + 5);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // ---- Screens ----
+      function drawTitle() {
+        const t = now;
+        drawPhone(W / 2, 112, 1.3, Math.sin(t * 40) * (Math.sin(t * 2) > 0.4 ? 1.5 : 0));
+        ctx.textAlign = 'center';
+        ctx.fillStyle = INK;
+        ctx.font = font(36, SERIF, '700');
+        ctx.fillText('相づち長電話', W / 2, 196);
+        ctx.font = font(15, SANS);
+        ctx.fillStyle = GREY;
+        ctx.fillText('夜の十時。大家のトミさんから電話です。', W / 2, 226);
+
+        ctx.textAlign = 'left';
+        const x = 30;
+        let y = 274;
+        ctx.fillStyle = INK;
+        ctx.font = font(16, SANS, '700');
+        ctx.fillText('話が「。」で止まったら、すぐ返す', x, y);
+        y += 32;
+        const rows = [
+          ['うん', 'ふつうの話・「〜よね」'],
+          ['へえ！', 'びっくりする話・自慢話'],
+          ['あらまあ', '困った話・ついてない話'],
+        ];
+        for (const [a, b] of rows) {
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 1.5;
+          roundRect(x, y - 18, 74, 26);
+          ctx.stroke();
+          ctx.textAlign = 'center';
+          ctx.font = font(15, SANS, '700');
+          ctx.fillText(a, x + 37, y);
+          ctx.textAlign = 'left';
+          ctx.font = font(14, SANS);
+          ctx.fillText(b, x + 86, y);
+          y += 36;
+        }
+        y += 6;
+        ctx.font = font(15, SANS, '700');
+        ctx.fillStyle = RED;
+        ctx.fillText('「、」で続くときは、口をはさまない', x, y);
+        y += 26;
+        ctx.font = font(14, SANS);
+        ctx.fillStyle = GREY;
+        ctx.fillText('すぐ返すほど「いい間」。機嫌が0で切られます。', x, y);
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = INK;
+        ctx.globalAlpha = 0.55 + 0.45 * Math.abs(Math.sin(t * 2.2));
+        ctx.font = font(18, SANS, '700');
+        ctx.fillText('タップ ／ Enter で電話に出る', W / 2, 548);
+        ctx.globalAlpha = 1;
+        ctx.font = font(13, SANS);
+        ctx.fillStyle = GREY;
+        ctx.fillText('キー： ← うん　↓ へえ！　→ あらまあ（1・2・3 でも）', W / 2, 582);
+        if (best > 0) ctx.fillText('さいこう ' + best + '点', W / 2, 610);
+      }
+
+      function drawHeader() {
+        const m = Math.floor(callTime / 60);
+        const s = Math.floor(callTime % 60);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = GREY;
+        ctx.font = font(13, SANS);
+        ctx.fillText('通話中', 14, 26);
+        ctx.fillStyle = INK;
+        ctx.font = font(16, 'ui-monospace,Menlo,monospace', '700');
+        ctx.fillText(m + ':' + String(s).padStart(2, '0'), 62, 27);
+        ctx.textAlign = 'right';
+        ctx.font = font(18, 'ui-monospace,Menlo,monospace', '700');
+        ctx.fillText(String(score), W - 70, 27);
+        ctx.font = font(12, SANS);
+        ctx.fillStyle = GREY;
+        ctx.fillText('点', W - 54, 27);
+
+        // mood bar
+        const bx = 64;
+        const by = 44;
+        const bw = W - bx - 16;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = GREY;
+        ctx.font = font(12, SANS);
+        ctx.fillText('きげん', 14, by + 9);
+        ctx.fillStyle = LINE;
+        ctx.fillRect(bx, by + 2, bw, 6);
+        ctx.fillStyle = mood < 25 ? RED : INK;
+        ctx.fillRect(bx, by + 2, (bw * mood) / 100, 6);
+        ctx.strokeStyle = LINE;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, 68.5);
+        ctx.lineTo(W, 68.5);
+        ctx.stroke();
+      }
+
+      function layoutTranscript() {
+        // Returns drawable rows from the transcript, newest at the bottom.
+        const rows = [];
+        const maxW = W - 40;
+        for (let i = 0; i < transcript.length; i++) {
+          const item = transcript[i];
+          const latest = item.who === 'her' && i === lastHerIndex();
+          if (item.who === 'her') {
+            const size = latest ? 22 : 17;
+            ctx.font = font(size, SERIF, latest ? '700' : '');
+            const lines = wrap(item.text || ' ', maxW);
+            rows.push({ item, lines, size, lh: size * 1.5, gap: 10, latest });
+          } else if (item.who === 'aside') {
+            ctx.font = font(15, SANS);
+            rows.push({ item, lines: wrap('（' + item.text + '）', maxW), size: 15, lh: 22, gap: 6 });
+          } else {
+            rows.push({ item, lines: ['— ' + item.text], size: 16, lh: 22, gap: 8 });
+          }
+        }
+        return rows;
+      }
+      function lastHerIndex() {
+        for (let i = transcript.length - 1; i >= 0; i--) if (transcript[i].who === 'her') return i;
+        return -1;
+      }
+
+      function drawTranscript() {
+        const rows = layoutTranscript();
+        const top = 78;
+        let y = 468; // bottom of text area
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, top, W, y - top + 4);
+        ctx.clip();
+        for (let r = rows.length - 1; r >= 0; r--) {
+          const row = rows[r];
+          const h = row.lines.length * row.lh;
+          const y0 = y - h;
+          const fade = Math.max(0.18, 1 - (rows.length - 1 - r) * 0.16);
+          ctx.globalAlpha = row.latest ? 1 : fade;
+          for (let k = 0; k < row.lines.length; k++) {
+            const ly = y0 + (k + 1) * row.lh - row.lh * 0.28;
+            if (row.item.who === 'her') {
+              ctx.textAlign = 'left';
+              ctx.fillStyle = INK;
+              ctx.font = font(row.size, SERIF, row.latest ? '700' : '');
+              ctx.fillText(row.lines[k], 20, ly);
+            } else if (row.item.who === 'aside') {
+              ctx.textAlign = 'left';
+              ctx.fillStyle = RED;
+              ctx.font = font(15, SANS);
+              ctx.fillText(row.lines[k], 20, ly);
+            } else {
+              ctx.textAlign = 'right';
+              ctx.fillStyle = row.item.bad ? RED : GREY;
+              ctx.font = font(16, SANS, '700');
+              ctx.fillText(row.lines[k], W - 20, ly);
+            }
+          }
+          y = y0 - row.gap;
+          if (y < top) break;
+        }
+        ctx.restore();
+        ctx.globalAlpha = 1;
+      }
+
+      function drawPauseBar() {
+        const y = 500;
+        const x = 20;
+        const w = W - 40;
+        if (phase === 'window') {
+          const left = Math.max(0, 1 - phaseTime / pace().window);
+          ctx.fillStyle = LINE;
+          ctx.fillRect(x, y, w, 4);
+          ctx.fillStyle = left > 0.5 ? INK : GREY;
+          ctx.fillRect(x, y, w * left, 4);
+          // the "いい間" half
+          ctx.fillStyle = PAPER;
+          ctx.fillRect(x + w * 0.5 - 1, y - 2, 2, 8);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = INK;
+          ctx.font = font(12, SANS, '700');
+          ctx.fillText('いま返す', x, y - 6);
+        } else if (phase === 'breath') {
+          ctx.textAlign = 'left';
+          ctx.fillStyle = RED;
+          ctx.font = font(12, SANS, '700');
+          ctx.fillText('つづきがある……', x, y - 6);
+        }
+        if (flash && now - flash.t < 0.9) {
+          ctx.globalAlpha = 1 - (now - flash.t) / 0.9;
+          ctx.textAlign = 'right';
+          ctx.fillStyle = flash.color;
+          ctx.font = font(14, SANS, '700');
+          ctx.fillText(flash.text, W - 20, y - 6);
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      function drawButtons() {
+        const line = script[lineIndex];
+        const teach = tutorialLeft > 0 && phase === 'window' && line && line.kind;
+        for (const b of buttons) {
+          const pressed = pressedKind === b.kind && now - pressedAt < 0.15;
+          ctx.fillStyle = pressed ? INK : PAPER;
+          ctx.fillRect(b.x, b.y, b.w, b.h);
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2);
+          if (teach === b.kind) {
+            ctx.strokeStyle = RED;
+            ctx.lineWidth = 3;
+            ctx.strokeRect(b.x - 4, b.y - 4, b.w + 8, b.h + 8);
+          }
+          ctx.textAlign = 'center';
+          ctx.fillStyle = pressed ? PAPER : INK;
+          ctx.font = font(b.kind === 'a' ? 20 : 22, SANS, '700');
+          ctx.fillText(LABEL[b.kind], b.x + b.w / 2, b.y + 46);
+          ctx.fillStyle = pressed ? PAPER : GREY;
+          ctx.font = font(11, SANS);
+          ctx.fillText(KEY_HINT[b.kind], b.x + b.w / 2, b.y + 70);
+        }
+        if (teach) {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = RED;
+          ctx.font = font(13, SANS, '700');
+          const tip = { u: 'ふつうの話には「うん」', h: '驚く話には「へえ！」', a: '困った話には「あらまあ」' }[teach];
+          ctx.fillText(tip, W / 2, 520);
+        }
+      }
+
+      function drawRing() {
+        const shake = Math.sin(now * 60) * 2.5;
+        drawPhone(W / 2, 260, 1.6, shake);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = INK;
+        ctx.font = font(22, SERIF, '700');
+        ctx.fillText('ジリリリン……', W / 2, 352);
+        ctx.font = font(14, SANS);
+        ctx.fillStyle = GREY;
+        ctx.fillText('大家のトミさんからです', W / 2, 384);
+      }
+
+      function drawOver() {
+        // Her last words above the result.
+        ctx.textAlign = 'center';
+        ctx.fillStyle = GREY;
+        ctx.font = font(16, SERIF);
+        const words = wrap('「' + (ended === 'happy' ? CLOSING : ANGRY) + '」', W - 60);
+        words.forEach((l, i) => ctx.fillText(l, W / 2, 104 + i * 24));
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(20, 150.5);
+        ctx.lineTo(W - 20, 150.5);
+        ctx.moveTo(20, 549.5);
+        ctx.lineTo(W - 20, 549.5);
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = ended === 'happy' ? INK : RED;
+        ctx.font = font(15, SANS, '700');
+        ctx.fillText(ended === 'happy' ? 'おやすみまで聞きとおした' : 'ガチャン。切られてしまった', W / 2, 186);
+        ctx.fillStyle = INK;
+        ctx.font = font(30, SERIF, '700');
+        ctx.fillText(rankOf(), W / 2, 232);
+        ctx.font = font(44, 'ui-monospace,Menlo,monospace', '700');
+        ctx.fillText(String(score), W / 2, 296);
+        ctx.font = font(14, SANS);
+        ctx.fillStyle = GREY;
+        ctx.fillText(newBest ? '点　さいこう記録！' : best > 0 ? '点　（さいこう ' + best + '点）' : '点', W / 2, 322);
+
+        const m = Math.floor(callTime / 60);
+        const s = Math.floor(callTime % 60);
+        const stats = [
+          ['通話時間', m + '分' + String(s).padStart(2, '0') + '秒'],
+          ['いい間', goodCount + '回 ／ ' + replies + '回'],
+          ['いちばん続いた', maxCombo + '回'],
+          ['のこりの機嫌', ended === 'happy' ? mood + '（×10点）' : '0'],
+        ];
+        let y = 362;
+        for (const [k, v] of stats) {
+          ctx.textAlign = 'left';
+          ctx.fillStyle = GREY;
+          ctx.font = font(14, SANS);
+          ctx.fillText(k, 70, y);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = INK;
+          ctx.font = font(15, SANS, '700');
+          ctx.fillText(v, W - 70, y);
+          y += 28;
+        }
+        if (stateTime > 1.6) {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = INK;
+          ctx.font = font(16, SANS, '700');
+          ctx.globalAlpha = 0.55 + 0.45 * Math.abs(Math.sin(now * 2.2));
+          ctx.fillText('タップ ／ Enter でもう一度', W / 2, 508);
+          ctx.globalAlpha = 1;
+          ctx.font = font(12, SANS);
+          ctx.fillStyle = GREY;
+          ctx.fillText('Esc でタイトルへ', W / 2, 532);
+        }
+      }
+
+      function draw() {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.fillStyle = PAPER;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
+        ctx.textBaseline = 'alphabetic';
+        if (state === 'title') drawTitle();
+        else if (state === 'ring') drawRing();
+        else if (state === 'talk') {
+          drawHeader();
+          drawTranscript();
+          drawPauseBar();
+          drawButtons();
+        } else {
+          drawHeader();
+          drawOver();
+        }
+        drawSoundButton();
+      }
+
+      let last = performance.now();
+      function frame(t) {
+        const dt = Math.min(0.05, (t - last) / 1000);
+        last = t;
+        update(dt);
+        draw();
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    </script>
+  </body>
+</html>
