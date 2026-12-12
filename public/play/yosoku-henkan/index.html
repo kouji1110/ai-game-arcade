@@ -12,6 +12,8 @@
   #stage { position: absolute; left: 50%; top: 50%; width: 360px; height: 640px; margin: -320px 0 0 -180px; transform-origin: 50% 50%; overflow: hidden; background: #ecebe6; }
   .layer { position: absolute; inset: 0; }
   .hide { display: none !important; }
+  .sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  [tabindex='-1']:focus { outline: none; }
 
   /* title */
   #title { background: #e8e4da; display: flex; flex-direction: column; align-items: center; z-index: 30; }
@@ -98,6 +100,7 @@
 </style>
 </head>
 <body>
+<div id="live" class="sr" role="log" aria-live="polite" aria-relevant="additions"></div>
 <div id="stage">
   <div class="layer" id="chat">
     <div id="head"><span class="back" aria-hidden="true">‹</span><span class="who" id="who"></span><span class="n" id="cnt"></span></div>
@@ -339,12 +342,34 @@ function candidates() {
 }
 function text() { return words.join(''); }
 
+// ---- screen reader support ----
+function say(t) {
+  const live = $('live'); const d = document.createElement('div'); d.textContent = t; live.appendChild(d);
+  while (live.childNodes.length > 20) live.removeChild(live.firstChild);
+}
+function focusEl(e) { try { if (e) e.focus({ preventScroll: true }); } catch (x) {} }
+function syncInert() { $('chat').inert = !$('title').classList.contains('hide') || !$('dim').classList.contains('hide'); }
+function sayCands() {
+  if (phase !== 'input') return;
+  const c = candidates(); const pages = Math.max(1, Math.ceil(c.length / 3));
+  const shown = c.slice(page * 3, page * 3 + 3).map((w, i) => (i + 1) + '番 ' + w);
+  say('候補。' + shown.join('、') + (pages > 1 ? '。ほかの候補あり（' + (page + 1) + '/' + pages + '）' : ''));
+}
+// If the focused button was just disabled, put focus on the next useful control.
+function fixFocus() {
+  const a = document.activeElement;
+  if (a && a !== document.body && !a.disabled) return;
+  focusEl(document.querySelector('.chip:not([disabled])') || ($('send').disabled ? null : $('send')) || ($('del').disabled ? null : $('del')) || ($('more').disabled ? null : $('more')));
+}
+
 // ---- rendering ----
 const msgs = $('msgs');
 function addRow(t, me, cls) {
   const r = document.createElement('div');
   r.className = 'row new' + (me ? ' me' : '');
-  const b = document.createElement('div'); b.className = 'bub' + (cls ? ' ' + cls : ''); b.textContent = t;
+  const b = document.createElement('div'); b.className = 'bub' + (cls ? ' ' + cls : '');
+  if (cls === 'dots') { r.setAttribute('aria-hidden', 'true'); b.textContent = t; }
+  else { const who = document.createElement('span'); who.className = 'sr'; who.textContent = (me ? 'あなた' : current().who) + '：'; b.appendChild(who); b.appendChild(document.createTextNode(t)); }
   r.appendChild(b); msgs.appendChild(r); msgs.scrollTop = msgs.scrollHeight;
   return r;
 }
@@ -379,6 +404,7 @@ function renderBar() {
   });
   $('more').disabled = !live || pages < 2;
   $('page').textContent = (page + 1) + '/' + pages;
+  $('more').setAttribute('aria-label', 'ほかの候補を見る（いま ' + (page + 1) + '/' + pages + '）');
   $('del').disabled = !live || !words.length;
 }
 function render() { renderField(); renderBar(); }
@@ -388,7 +414,7 @@ function later(ms, fn) { const id = run; setTimeout(() => { if (id === run) fn()
 
 function startGame() {
   run++; round = 0; taps = 0; results = []; weight = {}; sentTexts = [];
-  $('title').classList.add('hide'); $('dim').classList.add('hide');
+  $('title').classList.add('hide'); $('dim').classList.add('hide'); syncInert();
   startRound();
 }
 function current() { return round < ROUNDS.length ? ROUNDS[round] : FINAL; }
@@ -402,13 +428,14 @@ function startRound() {
   $('nextwrap').classList.add('hide');
   if (round === ROUNDS.length) addSys('知らない番号からメッセージが届きました');
   render();
+  say((round < ROUNDS.length ? (round + 1) + '通目。' : '最後の1通。') + R.who + 'からメッセージが届きます。伝えたいこと：' + R.goal);
   let t = 350;
   R.msg.forEach((m, i) => {
-    later(t, () => { const d = addRow('…', false, 'dots'); later(500 + Math.min(m.length * 18, 900), () => { d.remove(); addRow(m, false); pon(); if (i === R.msg.length - 1) { phase = 'input'; render(); focusFirstChip(); } }); });
+    later(t, () => { const d = addRow('…', false, 'dots'); later(500 + Math.min(m.length * 18, 900), () => { d.remove(); addRow(m, false); pon(); if (i === R.msg.length - 1) { phase = 'input'; render(); say('返事を、予測変換の候補から選んで送ります。'); sayCands(); later(1500, focusFirstChip); } }); });
     t += 650 + Math.min(m.length * 18, 900) + 250;
   });
 }
-function focusFirstChip() { const b = document.querySelector('.chip:not([disabled])'); if (b && document.activeElement && document.activeElement.closest && document.activeElement.closest('#bar, #compose, #nextwrap, #dim, #title')) b.focus(); }
+function focusFirstChip() { const b = document.querySelector('.chip:not([disabled])'); const a = document.activeElement; if (b && (!a || a === document.body || (a.closest && a.closest('#bar, #compose, #nextwrap, #dim, #title')))) b.focus({ preventScroll: true }); }
 
 function pick(i) {
   if (phase !== 'input' || words.length >= MAXW) return;
@@ -416,17 +443,17 @@ function pick(i) {
   if (!w) return;
   const p = prevWord();
   weight[p] = weight[p] || {}; weight[p][w] = (weight[p][w] || 0) + 1;
-  words.push(w); page = 0; taps++; roundTaps++; tick(); render();
+  words.push(w); page = 0; taps++; roundTaps++; tick(); render(); sayCands(); fixFocus();
 }
 function morePage() {
   if (phase !== 'input') return;
   const pages = Math.ceil(candidates().length / 3);
   if (pages < 2) return;
-  page = (page + 1) % pages; taps++; roundTaps++; tick(); renderBar();
+  page = (page + 1) % pages; taps++; roundTaps++; tick(); renderBar(); sayCands();
 }
 function del() {
   if (phase !== 'input' || !words.length) return;
-  words.pop(); page = 0; taps++; roundTaps++; tick(); render();
+  words.pop(); page = 0; taps++; roundTaps++; tick(); render(); sayCands(); fixFocus();
 }
 function shakeKbd() { const n = $('kbdnote'); n.classList.remove('shake'); void n.offsetWidth; n.classList.add('shake'); tone(180, 0.08, 0.04, 'square'); }
 
@@ -498,9 +525,10 @@ function showResult(e, lastText) {
   } catch (err) {}
   const labels = { good: '伝わった', leak: '伝わった（余計なこと）', bad: '伝わらなかった' };
   const card = $('card'); card.textContent = '';
+  card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', '結果');
   const h = (tag, cls, t) => { const el = document.createElement(tag); if (cls) el.className = cls; if (t != null) el.textContent = t; card.appendChild(el); return el; };
   h('div', 'no', '結果');
-  h('div', 'big', n + ' / 5');
+  const big = h('div', 'big', n + ' / 5'); big.tabIndex = -1; big.setAttribute('aria-label', '5通中 ' + n + ' 通、伝わりました');
   h('p', null, cmt);
   const rows = h('div', 'rows');
   ROUNDS.forEach((R, i) => { const d = document.createElement('div'); const a = document.createElement('span'); a.textContent = R.who; const b = document.createElement('span'); b.className = 'm'; b.textContent = labels[results[i]]; d.append(a, b); rows.appendChild(d); });
@@ -509,14 +537,16 @@ function showResult(e, lastText) {
   h('p', null, '結末「' + e.name + '」（見た結末 ' + seen.length + ' / ' + ENDINGS.length + '）');
   h('p', 'learn', 'このスマホは、あなたが選んだ言葉を少しずつ覚えていました。選ぶほど、その言葉が前に出てきます。押した回数 ' + taps + '回。');
   const again = h('button', 'btn', 'もういちど'); again.type = 'button'; again.addEventListener('click', (ev) => { ev.stopPropagation(); startGame(); });
-  const tt = h('button', 'btn sub', 'タイトルへ'); tt.type = 'button'; tt.addEventListener('click', (ev) => { ev.stopPropagation(); showTitle(); });
-  $('dim').classList.remove('hide');
-  again.focus({ preventScroll: true });
+  const tt = h('button', 'btn sub', 'タイトルへ'); tt.type = 'button'; tt.addEventListener('click', (ev) => { ev.stopPropagation(); showTitle(true); });
+  $('dim').classList.remove('hide'); syncInert();
+  say('結果。5通中 ' + n + ' 通、伝わりました。' + cmt + '結末は「' + e.name + '」です。');
+  focusEl(big);
 }
 
-function showTitle() {
+function showTitle(focus) {
   run++; phase = 'title';
-  $('dim').classList.add('hide'); $('title').classList.remove('hide');
+  $('dim').classList.add('hide'); $('title').classList.remove('hide'); syncInert();
+  if (focus) focusEl($('start'));
   $('best').textContent = best >= 0 ? 'さいこう 伝わった ' + best + ' / 5・見た結末 ' + seen.length + ' / ' + ENDINGS.length : '';
   msgs.textContent = ''; words = []; render();
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collectTags, narrowingTags, publishedGames, tagLabel, firstSentence } from '../src/lib/games';
+import { collectTags, narrowingTags, publishedGames, tagLabel, tagNote, firstSentence } from '../src/lib/games';
 
 const entry = (id: string, publishedAt: string, tags: string[], draft = false) => ({
   id,
@@ -47,6 +47,13 @@ describe('tagLabel', () => {
 
   it('falls back to the raw tag', () => {
     expect(tagLabel('unknown-tag')).toBe('unknown-tag');
+  });
+});
+
+describe('tagNote', () => {
+  it('explains tags whose label is not self-evident', () => {
+    expect(tagNote('screen-reader')).toContain('画面読み上げ');
+    expect(tagNote('action')).toBeUndefined();
   });
 });
 

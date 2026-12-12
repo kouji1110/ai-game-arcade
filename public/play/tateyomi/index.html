@@ -46,6 +46,36 @@
         -webkit-tap-highlight-color: transparent;
       }
 
+      .sr {
+        position: absolute !important;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+      }
+      .sr:focus-within {
+        clip: auto;
+        clip-path: none;
+        width: auto;
+        height: auto;
+        margin: 0;
+        overflow: visible;
+        left: 24px;
+        bottom: 6px;
+        background: #fff;
+        padding: 2px 8px;
+        z-index: 5;
+        font-size: 14px;
+      }
+      [tabindex='-1']:focus {
+        outline: none;
+      }
+
       /* ---- title: an envelope ---- */
       #title {
         background: #2b241c;
@@ -339,10 +369,11 @@
     </style>
   </head>
   <body>
+    <div id="live" class="sr" role="log" aria-live="polite" aria-relevant="additions"></div>
     <div id="stage">
       <section id="title" class="screen on">
         <div class="envelope">
-          <div class="stamp">縦</div>
+          <div class="stamp" aria-hidden="true">縦</div>
           <div class="addr">たてに読むと<small>横書きの手紙に、言えなかったことがひとつ。</small></div>
         </div>
         <div class="howto sans">
@@ -357,23 +388,29 @@
       <section id="play" class="screen">
         <div class="head sans">
           <div class="no" id="no"></div>
-          <div class="who" id="who"></div>
+          <div class="who" id="who" tabindex="-1"></div>
           <div class="ask" id="ask"></div>
           <button class="sound" id="soundBtn" aria-label="音のオン・オフ">音 入</button>
         </div>
-        <div id="paper"></div>
+        <div class="sr" id="srText"></div>
+        <div id="paper" aria-hidden="true"></div>
         <div class="bar sans">
           <button class="step" id="minus" aria-label="1行の字数をへらす">－</button>
-          <div class="width">1行 <b id="wnum">12</b> 字</div>
+          <div class="width" aria-hidden="true">1行 <b id="wnum">12</b> 字</div>
           <button class="step" id="plus" aria-label="1行の字数をふやす">＋</button>
           <button class="hintbtn" id="hintBtn">ヒント</button>
         </div>
-        <div class="msg sans" id="msg"></div>
+        <form class="sr sans" id="ansForm" autocomplete="off">
+          <label for="ansIn">見つけた言葉を、ひらがなで入力</label>
+          <input id="ansIn" type="text" />
+          <button type="submit">こたえる</button>
+        </form>
+        <div class="msg sans" id="msg" role="status" aria-live="polite"></div>
       </section>
 
       <section id="end" class="screen sans">
         <div class="no" style="color: #8a3a26; letter-spacing: 0.1em">ぜんぶ読みました</div>
-        <h1 style="font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif">8通の本音</h1>
+        <h1 id="endH" tabindex="-1" style="font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif">8通の本音</h1>
         <p class="lead" id="endLead"></p>
         <div class="list" id="endList"></div>
         <div class="end-buttons">
@@ -454,6 +491,37 @@
         },
       ];
 
+      // ---- screen reader support ----
+      function say(text) {
+        const live = document.getElementById('live');
+        const d = document.createElement('div');
+        d.textContent = text;
+        live.appendChild(d);
+        while (live.childNodes.length > 20) live.removeChild(live.firstChild);
+      }
+      function focusEl(e) {
+        try {
+          e.focus({ preventScroll: true });
+        } catch (x) {}
+      }
+      function colsText() {
+        const out = [];
+        for (let c = 0; c < width; c++) {
+          let t = '';
+          for (let r = 0; r < rows(); r++) {
+            const k = r * width + c;
+            if (k < chars.length) t += chars[k];
+          }
+          out.push(`${c + 1}列目 ${t}`);
+        }
+        return out.join('。');
+      }
+      let widthTimer = 0;
+      function announceWidth() {
+        clearTimeout(widthTimer);
+        widthTimer = setTimeout(() => say(`1行 ${width} 字。たての列。${colsText()}`), 700);
+      }
+
       // ---- scaling ----
       const stage = document.getElementById('stage');
       function resize() {
@@ -520,6 +588,7 @@
       function setSound(on) {
         soundOn = on;
         soundBtn.textContent = on ? '音 入' : '音 切';
+        soundBtn.setAttribute('aria-label', on ? '音のオン・オフ。いまは入' : '音のオン・オフ。いまは切');
         try {
           localStorage.setItem(SLUG + ':sound', on ? 'on' : 'off');
         } catch (e) {}
@@ -589,6 +658,9 @@
         layout(true);
         save();
         show('play');
+        document.getElementById('srText').textContent = `手紙の本文。${L.text}`;
+        focusEl(document.getElementById('who'));
+        say(`${i + 1}通目。${L.who}。${L.ask}。手紙の本文。${L.text}。1行 ${width} 字。たての列。${colsText()}。「－」「＋」で字数を変えて、たてに読める言葉を見つけ、入力欄に書いて「こたえる」を押します。`);
       }
 
       function layout(instant) {
@@ -613,8 +685,11 @@
         gridTop.style.width = cellSize * width + 'px';
         gridTop.style.height = cellSize * r + 'px';
         wnum.textContent = width;
+        const ae = document.activeElement;
         minus.disabled = width <= MIN_W;
         plus.disabled = width >= MAX_W;
+        if (ae === minus && minus.disabled) focusEl(plus);
+        else if (ae === plus && plus.disabled) focusEl(minus);
         paint();
       }
 
@@ -665,6 +740,7 @@
         cursor.row = Math.min(cursor.row, rows() - 1);
         tone(520 + (w - MIN_W) * 40, 0.06, 'triangle', 0.06);
         layout(false);
+        announceWidth();
         if (hintLevel === 0 && !msg.dataset.keep) setMsg('');
       }
 
@@ -699,7 +775,9 @@
             setMsg(
               `<button class="next" id="nextBtn">${last ? 'おわりに →' : '次の手紙 →'}</button>「<em>${hit.w}</em>」。${L.after}`,
             );
-            document.getElementById('nextBtn').addEventListener('click', next);
+            const nb = document.getElementById('nextBtn');
+            nb.addEventListener('click', next);
+            focusEl(nb);
           } else {
             hintLevel = 0;
             setMsg(`「<em>${hit.w}</em>」。まだ、もうひとつあります。字数を変えてみてください。`, true);
@@ -733,7 +811,7 @@
         } else if (hintLevel === 1) {
           hintLevel = 2;
           hints++;
-          setMsg(`ヒント：1行を <em>${target.width}字</em> にすると、はじめの字が青くなります。`, true);
+          setMsg(`ヒント：1行を <em>${target.width}字</em> にすると、はじめの字が青くなります。<span class="sr">はじめの字は「${target.w[0]}」です。</span>`, true);
         }
         save();
         paint();
@@ -762,6 +840,8 @@
           if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
         } catch (e) {}
         show('end');
+        focusEl(document.getElementById('endH'));
+        say(`8通の本音。${document.getElementById('endLead').textContent}`);
         tone(523, 0.2, 'sine', 0.1);
         setTimeout(() => tone(784, 0.35, 'sine', 0.1), 160);
       }
@@ -822,9 +902,30 @@
       plus.addEventListener('click', () => setWidth(width + 1));
       document.getElementById('hintBtn').addEventListener('click', useHint);
 
+      // ---- typed answer (for screen readers) ----
+      document.getElementById('ansForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('ansIn');
+        const text = inp.value.trim();
+        inp.value = '';
+        if (solved || !text) return;
+        const p = [...text].length >= 2 ? wordAt(text, width) : -1;
+        if (p < 0) {
+          const already = found.some((f) => f.w === text);
+          setMsg(already ? 'それはもう見つけました。' : `「${text}」は、いまの字数では、たてに並んでいません。`);
+          return;
+        }
+        sel = { col: p % width, r1: Math.floor(p / width), r2: Math.floor(p / width) + [...text].length - 1 };
+        check();
+        if (!solved) focusEl(inp);
+      });
+
       // ---- keyboard ----
       window.addEventListener('keydown', (e) => {
         const k = e.key;
+        if (e.target instanceof HTMLInputElement) return;
+        // A focused button handles Enter/Space itself.
+        if ((k === 'Enter' || k === ' ') && e.target instanceof HTMLButtonElement) return;
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(k)) e.preventDefault();
         if (document.getElementById('title').classList.contains('on')) {
           if (k === 'Enter' || k === ' ') begin(false);
@@ -832,7 +933,7 @@
         }
         if (document.getElementById('end').classList.contains('on')) {
           if (k === 'Enter' || k === ' ' || k === 'r' || k === 'R') begin(true);
-          if (k === 'Escape') toTitle();
+          if (k === 'Escape') toTitle(true);
           return;
         }
         if (k === 'm' || k === 'M') return setSound(!soundOn);
@@ -886,17 +987,18 @@
           startLetter(0);
         }
       }
-      function toTitle() {
+      function toTitle(fromUser) {
         const saved = load();
         const resume = saved && !saved.cleared && saved.stage > 0;
         document.getElementById('startBtn').textContent = resume ? `つづきから（${saved.stage + 1}通目）` : 'はじめる';
         document.getElementById('restartBtn').hidden = !resume;
         show('title');
+        if (fromUser === true) focusEl(document.getElementById('startBtn'));
       }
       document.getElementById('startBtn').addEventListener('click', () => begin(false));
       document.getElementById('restartBtn').addEventListener('click', () => begin(true));
       document.getElementById('againBtn').addEventListener('click', () => begin(true));
-      document.getElementById('titleBtn').addEventListener('click', toTitle);
+      document.getElementById('titleBtn').addEventListener('click', () => toTitle(true));
       toTitle();
     </script>
   </body>

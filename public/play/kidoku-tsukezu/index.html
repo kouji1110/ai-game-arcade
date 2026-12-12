@@ -48,7 +48,7 @@
   .card .go { margin-top: 18px; font-size: 14px; color: #6b665d; text-align: center; border-top: 1px solid #d9d3c6; padding-top: 12px; }
   #titletext { position: absolute; left: 12px; right: 12px; top: 222px; padding: 12px 14px 6px; background: rgba(24,28,40,.62); border-radius: 12px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6), 0 0 10px rgba(0,0,0,.35); font-size: 16px; line-height: 26px; }
   #titletext p { margin: 0 0 8px; }
-  #titlego { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; color: #fff; font-size: 18px; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.6); animation: blink 1.6s ease-in-out infinite; }
+  #titlego { position: absolute; left: 0; right: 0; bottom: 70px; cursor: pointer; text-align: center; color: #fff; font-size: 18px; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.6); animation: blink 1.6s ease-in-out infinite; }
   @keyframes blink { 50% { opacity: .45; } }
   #best { position: absolute; left: 0; right: 0; bottom: 36px; text-align: center; color: #e8e6e0; font-size: 14px; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
   #chat { background: #e3e7e2; z-index: 10; display: flex; flex-direction: column; }
@@ -83,9 +83,15 @@
   .rows div { display: flex; justify-content: space-between; }
   .rows .r-ok { color: #2f5a41; font-weight: 700; } .rows .r-ng { color: #8c2f1d; font-weight: 700; } .rows .r-op { color: #7a7f83; }
   .hide { display: none !important; }
+  .sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  #sheet:not(.show) { visibility: hidden; }
+  .card button.go { display: block; width: 100%; background: none; font-family: inherit; box-sizing: border-box; }
+  #titlego { background: none; border: 0; padding: 0; font-family: inherit; width: 100%; }
+  #verdict:focus, .score:focus { outline: none; }
 </style>
 </head>
 <body>
+<div id="live" class="sr" role="log" aria-live="polite" aria-relevant="additions"></div>
 <div id="stage">
   <div class="layer" id="wall">
     <svg viewBox="0 0 360 640" preserveAspectRatio="none" aria-hidden="true">
@@ -99,7 +105,7 @@
   <div id="status"><span class="st" id="st"></span></div>
   <button id="mute" type="button">音あり</button>
   <div class="layer" id="lock">
-    <div id="clock">22:41</div>
+    <div id="clock" aria-hidden="true">22:41</div>
     <div id="banners"></div>
     <div id="titletext" class="hide">
       <p>グループの通知が届きます。</p>
@@ -107,7 +113,7 @@
       <p>見えるのは最初の20文字と、新しい4件だけ。</p>
       <p class="keys">キーボード: 1〜3 で答える／O で開く／M で音</p>
     </div>
-    <div id="titlego" class="hide">タップ／Space ではじめる</div>
+    <button id="titlego" class="hide" type="button" aria-label="はじめる" aria-describedby="titletext">タップ／Space ではじめる</button>
     <div id="best" class="hide"></div>
     <div id="sheet"><div class="q" id="q"></div><div id="chs"></div></div>
     <div id="skiphint" class="hide">画面をタップ／Space で次の通知へ</div>
@@ -268,16 +274,22 @@ function toggleMute() { muted = !muted; lsSet(SLUG + ':mute', muted ? '1' : '0')
 renderMute();
 
 // ---- helpers ----
+// Screen-reader announcements: each line is appended, so quick bursts are queued, not overwritten.
+function say(text) {
+  const live = $('live'); const d = document.createElement('div'); d.textContent = text; live.appendChild(d);
+  while (live.childNodes.length > 20) live.removeChild(live.firstChild);
+}
+function focusEl(e) { try { e.focus({ preventScroll: true }); } catch (x) {} }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function show(e, on) { e.classList.toggle('hide', !on); if (e.id === 'chat') stage.classList.toggle('inchat', on); }
 function keyOf(st, m) { return st.group === null ? !!m[3] : !!m[2]; }
 function groupOf(st, m) { return st.group === null ? m[2] : st.group; }
 function preview(text) { const a = Array.from(text); return a.length > 20 ? a.slice(0, 20).join('') + '…' : text; }
 function isSticker(t) { return t === STICKER; }
-const BUBBLE = '<svg viewBox="0 0 18 18"><path d="M2 3.2Q2 2 3.2 2h11.6Q16 2 16 3.2v8.2q0 1.2-1.2 1.2H8.6L5 16v-3.4H3.2Q2 12.6 2 11.4z" fill="#f2f1ec"/></svg>';
+const BUBBLE = '<svg aria-hidden="true" viewBox="0 0 18 18"><path d="M2 3.2Q2 2 3.2 2h11.6Q16 2 16 3.2v8.2q0 1.2-1.2 1.2H8.6L5 16v-3.4H3.2Q2 12.6 2 11.4z" fill="#f2f1ec"/></svg>';
 function mkBanner(grp, sender, text) {
   const b = el('div', 'banner');
-  const ic = el('div', 'appicon'); ic.innerHTML = BUBBLE;
+  const ic = el('div', 'appicon'); ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = BUBBLE;
   const body = el('div', 'bbody');
   const head = el('div', 'bhead');
   head.appendChild(el('b', '', sender));
@@ -289,9 +301,9 @@ function mkBanner(grp, sender, text) {
 }
 function avatar(name) {
   let h = 0; for (const c of name) h = (h * 31 + c.codePointAt(0)) % 997;
-  const a = el('div', 'av', Array.from(name)[0]); a.style.background = AVCOLORS[h % AVCOLORS.length]; return a;
+  const a = el('div', 'av', Array.from(name)[0]); a.style.background = AVCOLORS[h % AVCOLORS.length]; a.setAttribute('aria-hidden', 'true'); return a;
 }
-const STK_SVG = '<svg viewBox="0 0 44 44"><rect x="3" y="3" width="38" height="38" rx="9" fill="#fff" stroke="#9aa0a4" stroke-width="2" stroke-dasharray="4 3"/><circle cx="16" cy="19" r="2.3" fill="#7d8387"/><circle cx="28" cy="19" r="2.3" fill="#7d8387"/><path d="M15 28q7 6 14 0" fill="none" stroke="#7d8387" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const STK_SVG = '<svg aria-hidden="true" viewBox="0 0 44 44"><rect x="3" y="3" width="38" height="38" rx="9" fill="#fff" stroke="#9aa0a4" stroke-width="2" stroke-dasharray="4 3"/><circle cx="16" cy="19" r="2.3" fill="#7d8387"/><circle cx="28" cy="19" r="2.3" fill="#7d8387"/><path d="M15 28q7 6 14 0" fill="none" stroke="#7d8387" stroke-width="2.2" stroke-linecap="round"/></svg>';
 
 // ---- state ----
 let phase = 'title'; // title | premise | arrive | question | reveal | opened | result
@@ -307,7 +319,7 @@ function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
 function setPalette(i) { const p = PALETTES[i % PALETTES.length]; stage.style.setProperty('--sky', p[0]); stage.style.setProperty('--band', p[1]); stage.style.setProperty('--ground', p[2]); }
 
-function showTitle() {
+function showTitle(focus) {
   run++; clearTimers();
   phase = 'title'; setPalette(0);
   $('clock').textContent = '22:41'; $('st').textContent = '';
@@ -319,6 +331,7 @@ function showTitle() {
   show($('dim'), false); show($('chat'), false); show($('result'), false);
   const b = $('best');
   if (hasBest) { b.textContent = 'ベスト　既読なしで ' + best + ' / 6'; show(b, true); } else show(b, false);
+  if (focus) focusEl($('titlego'));
 }
 function startRound() {
   run++; clearTimers();
@@ -336,16 +349,23 @@ function showPremise() {
   const c = $('premise'); c.innerHTML = '';
   c.appendChild(el('div', 'no', '第' + (si + 1) + '話'));
   c.appendChild(el('h2', '', st.title));
-  c.appendChild(el('p', '', st.premise));
-  c.appendChild(el('div', 'go', 'タップ／Space ではじめる'));
+  c.appendChild(el('p', '', st.premise)).id = 'premisetext';
+  const go = el('button', 'go', 'タップ／Space ではじめる'); go.type = 'button';
+  go.setAttribute('aria-label', '第' + (si + 1) + '話 ' + st.title + '、はじめる');
+  go.setAttribute('aria-describedby', 'premisetext');
+  go.addEventListener('click', (e) => { e.stopPropagation(); if (phase === 'premise') beginArrive(); });
+  c.appendChild(go);
+  c.firstChild.setAttribute('aria-hidden', 'true');
   show($('dim'), true);
+  focusEl(go);
 }
 let shown = [];
 function beginArrive() {
   show($('dim'), false);
   phase = 'arrive'; mi = 0; shown = []; answered = false;
   $('banners').innerHTML = '';
-  const ob = $('openbtn'); ob.textContent = '開いて読む（既読がつく）'; show(ob, true);
+  const ob = $('openbtn'); ob.textContent = '開いて読む（既読がつく）'; show(ob, true); focusEl(ob);
+  say('通知が届きます。開くと既読がつきます。Oキーでも開けます。');
   arriveTimer = later(900, arrive);
   show($('skiphint'), true);
 }
@@ -372,6 +392,7 @@ function arrive() {
   if (mi >= st.msgs.length) { phase = 'waitq'; show($('skiphint'), false); later(800, askQuestion); return; }
   const m = st.msgs[mi]; mi++;
   shown.push(m); renderBanners(true); pon();
+  say(groupOf(st, m) + '、' + m[0] + '：' + preview(m[1]));
   const nx = st.msgs[mi];
   if (!nx) { phase = 'waitq'; show($('skiphint'), false); later(800, askQuestion); return; }
   arriveTimer = later(isSticker(nx[1]) ? 550 : 1300 + 45 * Array.from(nx[1]).length, arrive);
@@ -382,12 +403,14 @@ function askQuestion() {
   $('q').textContent = st.q;
   const chs = $('chs'); chs.innerHTML = '';
   st.choices.forEach((c, i) => {
-    const b = el('button', 'ch'); b.type = 'button'; b.tabIndex = -1;
+    const b = el('button', 'ch'); b.type = 'button';
     b.appendChild(el('i', '', String(i + 1))); b.appendChild(document.createTextNode(c));
     b.addEventListener('click', (e) => { e.stopPropagation(); answer(i); });
     chs.appendChild(b);
   });
   $('sheet').classList.add('show');
+  say('通知は以上です。' + st.q + ' ' + st.choices.map((c, i) => (i + 1) + '、' + c).join('、'));
+  focusEl(chs.firstChild);
 }
 function answer(i) {
   if (phase !== 'question' || answered) return;
@@ -425,10 +448,11 @@ function openChat(read, verdict) {
   phase = read ? 'opened' : 'reveal';
   show($('openbtn'), false); show($('chatnote'), false);
   $('chead').textContent = st.group === null ? '営業二課 ／ いつもの4人' : st.group;
-  const v = $('verdict'); v.className = verdict.cls; v.textContent = verdict.text; show(v, true);
+  const v = $('verdict'); v.tabIndex = -1; v.className = verdict.cls; v.textContent = verdict.text; show(v, true);
   const box = $('msgs'); box.innerHTML = '';
   st.msgs.forEach((m) => box.appendChild(msgNode(st, m, keyOf(st, m), false)));
   show($('chat'), true);
+  focusEl(v);
   if (read) {
     scrollEnd();
     addReadAndAfter();
@@ -449,10 +473,10 @@ function addReadAndAfter() {
   setNext('次へ', false);
   let t = 1200;
   st.afterRead.forEach((m, i) => {
-    later(t, () => { box.appendChild(msgNode(st, m, false, true)); scrollEnd(); pon(); });
+    later(t, () => { box.appendChild(msgNode(st, m, false, true)); scrollEnd(); pon(); say(m[0] + '：' + m[1]); });
     t += 1000;
   });
-  later(t - 400, () => { const last = si === STAGES.length - 1; setNext(last ? '結果へ' : '次へ', true); });
+  later(t - 400, () => { const last = si === STAGES.length - 1; setNext(last ? '結果へ' : '次へ', true); say(last ? '「結果へ」を押せます。' : '「次へ」を押せます。'); });
   phase = 'opened';
 }
 function nextStep() {
@@ -462,7 +486,7 @@ function nextStep() {
     // read the last one for real
     show($('chatnote'), false);
     const v = $('verdict'); v.className = 'read'; v.textContent = '既読がつきました';
-    phase = 'opened'; addReadAndAfter();
+    phase = 'opened'; addReadAndAfter(); focusEl(v); say('既読がつきました');
     return;
   }
   if (phase === 'reveal') { adv(); return; }
@@ -487,7 +511,7 @@ function showResult() {
   show($('chat'), false);
   setPalette(0); $('clock').textContent = '22:41'; $('banners').innerHTML = ''; $('st').textContent = '';
   const c = $('rcard'); c.innerHTML = '';
-  const sc = el('div', 'score', '既読をつけずに分かったのは'); sc.appendChild(el('b', '', n + ' / 6')); c.appendChild(sc);
+  const sc = el('div', 'score', '既読をつけずに分かったのは'); sc.tabIndex = -1; sc.appendChild(el('b', '', n + ' / 6')); c.appendChild(sc);
   c.appendChild(el('div', 'cmt', cm));
   const rows = el('div', 'rows');
   STAGES.forEach((s, i) => {
@@ -497,10 +521,11 @@ function showResult() {
     rows.appendChild(d);
   });
   c.appendChild(rows);
-  const bt = el('button', 'big', 'もういちど'); bt.type = 'button'; bt.tabIndex = -1;
+  const bt = el('button', 'big', 'もういちど'); bt.type = 'button';
   bt.addEventListener('click', (e) => { e.stopPropagation(); restart(); });
   c.appendChild(bt);
   show($('result'), true);
+  focusEl(sc);
 }
 function restart() { showTitle(); startRound(); }
 

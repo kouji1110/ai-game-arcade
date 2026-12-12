@@ -32,7 +32,18 @@ const TAG_LABELS: Readonly<Record<string, string>> = {
   card: 'カード',
   memory: '記憶',
   reading: '読むゲーム',
+  'screen-reader': '読み上げ対応',
 };
+
+/** One-line notes shown on a tag's page, for tags whose meaning is not obvious from the label. */
+const TAG_NOTES: Readonly<Record<string, string>> = {
+  'screen-reader':
+    '画面を見なくても、キーボードと画面読み上げ（スクリーンリーダー）だけで最後まで遊べるゲームです。文字とボタンだけでできています。',
+};
+
+export function tagNote(tag: string): string | undefined {
+  return TAG_NOTES[tag];
+}
 
 /** Non-draft games, newest first; ties broken by title. Returns a new array. */
 export function publishedGames<T extends GameLike>(entries: readonly T[]): T[] {

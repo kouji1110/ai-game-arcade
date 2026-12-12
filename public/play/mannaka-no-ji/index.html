@@ -17,6 +17,21 @@
       [hidden] {
         display: none !important;
       }
+      .sr {
+        position: absolute !important;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+      }
+      [tabindex='-1']:focus {
+        outline: none;
+      }
       * {
         box-sizing: border-box;
       }
@@ -562,13 +577,14 @@
         <feDisplacementMap in="SourceGraphic" in2="n" scale="3" />
       </filter>
     </svg>
+    <div id="live" class="sr" role="log" aria-live="polite" aria-relevant="additions"></div>
     <div id="stage">
       <!-- title -->
       <section id="title" class="screen">
         <div class="date" id="tDate"></div>
         <h1>まんなかの字</h1>
         <div class="rule"></div>
-        <div id="mini"></div>
+        <div id="mini" aria-hidden="true"></div>
         <div class="how">矢印の向きに読むと、<br />四つとも熟語になる字を選ぼう</div>
         <button class="btn dark" id="bDaily" style="top: 462px"></button>
         <button class="btn" id="bPractice" style="top: 536px"></button>
@@ -581,10 +597,11 @@
           <button class="chip" id="bQuit">もどる</button>
           <div class="grow" id="lbl"></div>
           <div id="tm"></div>
-          <button class="chip" id="bMute">音</button>
+          <button class="chip" id="bMute" aria-label="音のオン・オフ">音</button>
         </div>
-        <div id="cross" class="abs" style="left: 0; top: 0; width: 480px; height: 420px"></div>
-        <div id="stamp">正</div>
+        <div id="srClue" class="sr" tabindex="-1"></div>
+        <div id="cross" aria-hidden="true" class="abs" style="left: 0; top: 0; width: 480px; height: 420px"></div>
+        <div id="stamp" aria-hidden="true">正</div>
         <div id="info"></div>
         <div id="tiles"></div>
         <div id="reveal" hidden></div>
@@ -592,13 +609,13 @@
 
       <!-- result -->
       <section id="result" class="screen" hidden>
-        <div class="lead" id="rLead"></div>
+        <div class="lead" id="rLead" tabindex="-1"></div>
         <div class="rank" id="rRank"></div>
-        <div class="rank-stamp">済</div>
+        <div class="rank-stamp" aria-hidden="true">済</div>
         <div class="score" id="rScore"></div>
-        <div class="marks" id="rMarks"></div>
+        <div class="marks" id="rMarks" aria-hidden="true"></div>
         <div class="list" id="rList"></div>
-        <div id="copyMsg"></div>
+        <div id="copyMsg" role="status" aria-live="polite"></div>
         <button class="btn dark" id="bCopy" style="top: 506px">結果をコピー</button>
         <button class="btn" id="bR" style="top: 566px; width: 166px; left: 70px; height: 50px">れんしゅう (R)</button>
         <button class="btn" id="bT" style="top: 566px; width: 166px; left: 244px; height: 50px">タイトルへ</button>
@@ -624,6 +641,20 @@
         try {
           localStorage.setItem(k, v);
         } catch (e) {}
+      }
+
+      // ---------- screen reader helpers ----------
+      function say(text) {
+        const live = $('live');
+        const d = document.createElement('div');
+        d.textContent = text;
+        live.appendChild(d);
+        while (live.childNodes.length > 20) live.removeChild(live.firstChild);
+      }
+      function focusEl(e) {
+        try {
+          e.focus({ preventScroll: true });
+        } catch (x) {}
       }
 
       // ---------- random / date ----------
@@ -752,6 +783,7 @@
       }
       function setMuteLabel() {
         $('bMute').textContent = sound ? '音' : '消音';
+        $('bMute').setAttribute('aria-label', sound ? '音のオン・オフ。いまは入' : '音のオン・オフ。いまは切');
       }
       function toggleMute() {
         sound = !sound;
@@ -893,7 +925,7 @@
       }
 
       // ---------- title ----------
-      function toTitle() {
+      function toTitle(focus) {
         show('title');
         const td = jstToday();
         $('tDate').textContent = td.m + '月' + td.day + '日 (' + WD[td.wd] + ')';
@@ -904,6 +936,7 @@
           (best > 0 ? 'きょうの五問 さいこう ' + best + '点' : '') + (best > 0 && bestStreak > 0 ? '　／　' : '') + (bestStreak > 0 ? 'れんしゅう 最長 ' + bestStreak + '問連続' : '') || '1・2 または 矢印とEnter　M 音';
         $('bDaily').classList.toggle('sel', kb && titleSel === 0);
         $('bPractice').classList.toggle('sel', kb && titleSel === 1);
+        if (focus === true) focusEl($('bDaily'));
       }
 
       // ---------- daily ----------
@@ -968,7 +1001,8 @@
         order.forEach((ch, i) => {
           const b = document.createElement('button');
           b.className = 'tile';
-          b.tabIndex = -1;
+          b.type = 'button';
+          b.setAttribute('aria-label', i + 1 + '番、' + ch);
           b.style.left = 66 + (i % 3) * 122 + 'px';
           b.style.top = 444 + Math.floor(i / 3) * 84 + 'px';
           b.style.animationDelay = 120 + i * 40 + 'ms';
@@ -980,6 +1014,10 @@
         $('lbl').textContent = mode === 'daily' ? '第 ' + (session.idx + 1) + ' 問 / 5' : 'れんしゅう';
         renderInfo();
         renderFocus();
+        const open = (k) => (k === 'top' || k === 'left' ? p[k][0] + '□' : '□' + p[k][0]);
+        const clue = (mode === 'daily' ? '第' + (session.idx + 1) + '問。' : 'れんしゅう。') + 'まんなかの□に同じ字を入れて、' + SLOTS.map((k) => SLOT_JA[k] + '、' + open(k)).join('。') + '。この四つが熟語になる字を選びます。選べる字は、' + order.map((c, i) => i + 1 + '番、' + c).join('。') + '。';
+        $('srClue').textContent = clue;
+        focusEl($('srClue'));
       }
       function renderInfo() {
         const el = $('info');
@@ -990,6 +1028,7 @@
           const b = document.createElement('button');
           b.className = 'chip';
           b.textContent = 'ヒント';
+          b.type = 'button';
           b.addEventListener('click', hint);
           el.appendChild(b);
           if (cur.hints.length) {
@@ -1030,6 +1069,8 @@
         cur.hints.push({ k, w, y: cur.p[k][1] });
         crossCells[k].classList.remove('pop');
         renderInfo();
+        say('ヒント。' + w + ' は「' + cur.p[k][1] + '」');
+        focusEl($('info').querySelector('button'));
       }
       function pickTile(i) {
         if (state !== 'play' || cur.solved || cur.crossed.has(i)) return;
@@ -1038,6 +1079,7 @@
         if (ch === cur.p.c) {
           cur.solved = true;
           sfx('ok');
+          say('正解。「' + ch + '」です。');
           crossCells.c.classList.remove('blank', 'pop', 'try');
           crossCells.c.firstChild.textContent = ch;
           crossCells.c.classList.add('ink');
@@ -1064,6 +1106,9 @@
           sfx('ng');
           cur.miss++;
           cur.crossed.add(i);
+          tile.setAttribute('aria-disabled', 'true');
+          tile.setAttribute('aria-label', i + 1 + '番、' + ch + '、ちがう');
+          say('「' + ch + '」はちがいます。まちがい ' + cur.miss + ' 回。');
           tile.classList.remove('shake');
           void tile.offsetWidth;
           tile.classList.add('shake');
@@ -1109,9 +1154,12 @@
         const b = document.createElement('button');
         b.className = 'btn dark';
         b.textContent = last ? 'けっかを見る' : 'つぎへ';
+        b.type = 'button';
         b.addEventListener('click', nextPuzzle);
         r.appendChild(b);
         canNext = true;
+        say(SLOTS.map((k) => compound(cur.p, k) + '、' + cur.p[k][1]).join('。') + '。');
+        focusEl(b);
       }
       function nextPuzzle() {
         if (!canNext) return;
@@ -1158,9 +1206,12 @@
           .map((r, i) => {
             const p = P.find((q) => q.c === r.c);
             const t = p ? '<span class="t">' + r.t + '秒　まちがい ' + r.miss + '　' + r.pts + '点</span>' : '';
-            return '<div class="row"><span class="m">' + (r.miss ? '△' : '◯') + '</span><span class="a">' + (i + 1) + '　<em>' + r.c + '</em></span>' + t + '</div>';
+            return '<div class="row"><span class="m" aria-hidden="true">' + (r.miss ? '△' : '◯') + '</span><span class="a">' + (i + 1) + '　<em>' + r.c + '</em></span>' + t + '</div>';
           })
           .join('');
+        const okN = d.rows.filter((x) => !x.miss).length;
+        say(d.m + '月' + d.day + '日の五問、けっか。' + rankOf(d.score) + '。' + d.score + '点。ミスなし ' + okN + ' 問、まちがいあり ' + (d.rows.length - okN) + ' 問。');
+        focusEl($('rLead'));
         copyText = 'まんなかの字 ' + d.m + '/' + d.day + ' ' + d.marks + ' ' + d.score + '点';
         $('copyMsg').textContent = '';
         $('bCopy').textContent = '結果をコピー';
@@ -1200,7 +1251,7 @@
       $('bQuit').addEventListener('click', () => {
         sfx('tap');
         clearTimeout(ctimer);
-        toTitle();
+        toTitle(true);
       });
       $('bMute').addEventListener('click', toggleMute);
       $('bCopy').addEventListener('click', copyResult);
@@ -1210,7 +1261,7 @@
       });
       $('bT').addEventListener('click', () => {
         sfx('tap');
-        toTitle();
+        toTitle(true);
       });
       document.addEventListener('mousedown', (e) => {
         if (e.target.closest && e.target.closest('button')) e.preventDefault();
@@ -1220,6 +1271,8 @@
       window.addEventListener('keydown', (e) => {
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         const k = e.key;
+        // A focused button handles Enter/Space itself.
+        if ((k === 'Enter' || k === ' ') && e.target instanceof HTMLButtonElement) return;
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Enter'].includes(k)) e.preventDefault();
         ensureAudio();
         if (k === 'm' || k === 'M') {
@@ -1241,7 +1294,7 @@
         } else if (state === 'play') {
           if (k === 'Escape') {
             clearTimeout(ctimer);
-            toTitle();
+            toTitle(true);
             return;
           }
           if (canNext) {
@@ -1279,7 +1332,7 @@
           }
         } else if (state === 'result') {
           if (k === 'r' || k === 'R') startPractice();
-          else if (k === 'Escape') toTitle();
+          else if (k === 'Escape') toTitle(true);
           else if (k === 'c' || k === 'C') copyResult();
         }
       });

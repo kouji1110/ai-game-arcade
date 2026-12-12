@@ -193,18 +193,46 @@
       .hide {
         display: none !important;
       }
+      /* "Next" button for keyboard / screen reader users: hidden until it has focus. */
+      #nextBtn {
+        position: absolute;
+        left: 50%;
+        bottom: 96px;
+        transform: translateX(-50%);
+        width: 1px;
+        height: 1px;
+        min-width: 0;
+        padding: 0;
+        margin: 0;
+        overflow: hidden;
+        opacity: 0;
+        border: 0;
+      }
+      #nextBtn:focus {
+        width: auto;
+        height: auto;
+        min-width: 150px;
+        padding: 8px 22px;
+        font-size: 20px;
+        opacity: 1;
+        overflow: visible;
+        border: 1px solid #23201c;
+        background: #f4efe6;
+        z-index: 5;
+      }
     </style>
   </head>
   <body>
     <div id="stage">
-      <div id="tab"><span>このページ</span><span id="clock">0:00</span></div>
+      <div id="tab" aria-hidden="true"><span>このページ</span><span id="clock">0:00</span></div>
       <div id="lines" aria-live="polite"></div>
-      <div id="bar"></div>
-      <div id="hint">押すか Space で次へ</div>
-      <div id="choices"></div>
+      <div id="bar" aria-hidden="true"></div>
+      <div id="hint" aria-hidden="true">押すか Space で次へ</div>
+      <button id="nextBtn" class="hide" type="button">次へ</button>
+      <div id="choices" role="group" aria-label="選んでください"></div>
       <div id="end" class="hide">
         <p id="endText"></p>
-        <button id="again" class="main">最初から</button>
+        <button id="again" class="main" aria-describedby="endText">最初から</button>
       </div>
       <div id="title">
         <h1>このページを<br />閉じないでください</h1>
@@ -317,6 +345,19 @@
         }
         return p;
       }
+      const nextBtn = document.getElementById('nextBtn');
+      function focusNext() {
+        if (!st || st.ended || nextBtn.classList.contains('hide')) return;
+        // Do not steal focus from a choice that is on screen.
+        if (choicesEl.children.length) return;
+        try {
+          nextBtn.focus({ preventScroll: true });
+        } catch (e) {}
+      }
+      nextBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        press();
+      });
       function aside(text) {
         if (st && !st.ended) addLine(text, 'aside');
       }
@@ -376,6 +417,7 @@
               e.stopPropagation();
               choicesEl.textContent = '';
               resolve(value);
+              setTimeout(focusNext, 50);
             });
             choicesEl.appendChild(b);
             if (i === 0) setTimeout(() => b.focus({ preventScroll: true }), 50);
@@ -598,6 +640,7 @@
           leaveTestResolve = (away) => {
             choicesEl.textContent = '';
             resolve(away);
+            setTimeout(focusNext, 50);
           };
           setTimeout(() => {
             if (!leaveTestResolve) return;
@@ -608,9 +651,13 @@
               leaveTestResolve = null;
               choicesEl.textContent = '';
               resolve(null);
+              setTimeout(focusNext, 50);
             });
             choicesEl.textContent = '';
             choicesEl.appendChild(b);
+            try {
+              b.focus({ preventScroll: true });
+            } catch (e) {}
           }, 1500);
         });
       }
@@ -682,6 +729,7 @@
         } catch (e) {}
         for (const old of linesEl.children) old.classList.add('old');
         document.getElementById('endText').textContent = '結末「' + name + '」　' + label;
+        nextBtn.classList.add('hide');
         endEl.classList.remove('hide');
         setTimeout(() => document.getElementById('again').focus({ preventScroll: true }), 50);
       }
@@ -692,6 +740,8 @@
         clearLines();
         endEl.classList.add('hide');
         titleEl.classList.add('hide');
+        nextBtn.classList.remove('hide');
+        setTimeout(focusNext, 50);
         try {
           await story();
         } catch (e) {
@@ -713,6 +763,7 @@
         showSeen();
         titleEl.classList.remove('hide');
         endEl.classList.add('hide');
+        nextBtn.classList.add('hide');
         clearLines();
         st = null;
         clockEl.textContent = '0:00';
