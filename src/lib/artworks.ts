@@ -30,6 +30,11 @@ export function seedFrom(random: number): number {
   return Math.min(SEED_MAX, Math.floor(random * SEED_MAX) + 1);
 }
 
+/** Moves a seed by `by`, wrapping around inside 1..SEED_MAX. */
+export function stepSeed(seed: number, by: number): number {
+  return ((((seed - 1 + by) % SEED_MAX) + SEED_MAX) % SEED_MAX) + 1;
+}
+
 /** "No.0042" style label for a seed. */
 export function printLabel(seed: number): string {
   return `No.${String(seed).padStart(4, '0')}`;

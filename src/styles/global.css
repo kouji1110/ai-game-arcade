@@ -2623,7 +2623,7 @@ a.tag:hover {
   cursor: pointer;
 }
 
-.art-actions button:first-child {
+.art-actions #reprint {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);

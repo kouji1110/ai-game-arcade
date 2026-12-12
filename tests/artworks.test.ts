@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { artworkSchema } from '../src/lib/artwork-schema';
-import { SEED_MAX, dailyPrint, jstDayKey, parseSeed, printLabel, publishedArtworks, seedFrom } from '../src/lib/artworks';
+import { SEED_MAX, dailyPrint, jstDayKey, parseSeed, printLabel, publishedArtworks, seedFrom, stepSeed } from '../src/lib/artworks';
 import { isValidSlug } from '../src/lib/game-schema';
 import { kindsOf } from '../src/lib/devlog';
 import { artFilePath, artworkPath, galleryPath, sectionOf } from '../src/lib/paths';
@@ -84,5 +84,16 @@ describe.each(dirs)('artwork "%s"', (slug) => {
     const bodyRule = html.match(/\bbody\s*\{[^}]*\}/g)?.join(' ') ?? '';
     expect(bodyRule).not.toMatch(/display:\s*(grid|flex)/);
     expect(html).toMatch(/canvas\s*\{[^}]*height:\s*100%[^}]*object-fit:\s*contain/);
+  });
+});
+
+describe('stepSeed', () => {
+  it('moves by the given amount and wraps inside 1..SEED_MAX', () => {
+    expect(stepSeed(42, 1)).toBe(43);
+    expect(stepSeed(42, -1)).toBe(41);
+    expect(stepSeed(1, -1)).toBe(SEED_MAX);
+    expect(stepSeed(SEED_MAX, 1)).toBe(1);
+    expect(stepSeed(9900, 365)).toBe(266);
+    expect(stepSeed(100, -365)).toBe(SEED_MAX - 265);
   });
 });

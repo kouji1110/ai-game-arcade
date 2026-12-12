@@ -16,6 +16,14 @@ export const artworkSchema = z.object({
   note: z.array(z.string().min(1).max(400)).min(1).max(6),
   /** How to look at / touch the work, shown under the frame. Optional. */
   howTo: z.string().min(1).max(120).optional(),
+  /**
+   * Extra buttons that move the seed by a fixed amount, for works where
+   * neighbouring numbers mean something (e.g. one number = one day).
+   */
+  seedSteps: z
+    .array(z.object({ label: z.string().min(1).max(12), by: z.number().int().min(-9998).max(9998).refine((n) => n !== 0) }))
+    .max(4)
+    .optional(),
   publishedAt: z.coerce.date().refine((d) => !Number.isNaN(d.getTime()), 'Invalid date'),
   aiTools: z.array(z.string().min(1)).min(1),
   thumbnail: z.string().regex(THUMBNAIL_PATTERN).refine((f) => !f.includes('..')),

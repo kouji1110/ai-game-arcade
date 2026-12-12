@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>三号棟の物干し</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="団地のベランダに干された洗濯物"></canvas>
+<script>
+(() => {
+  'use strict';
+  const W = 1200, H = 900;
+  const params = new URLSearchParams(location.search);
+  const seedRaw = Number(params.get('seed'));
+  // The number is a day: day 1 is the day the first families moved in.
+  const DAY = Number.isInteger(seedRaw) && seedRaw >= 1 && seedRaw <= 9999 ? seedRaw : 1 + Math.floor(Math.random() * 9999);
+
+  function mulberry32(a) {
+    return () => {
+      a |= 0; a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const SERIF = '"Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif';
+  const canvas = document.getElementById('c');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // ---- the calendar ----
+  const OPEN = Date.UTC(1999, 3, 1); // 1999-04-01
+  const dateOf = (d) => new Date(OPEN + (d - 1) * 86400000);
+  const today = dateOf(DAY);
+  const MONTH = today.getUTCMonth() + 1, DATE = today.getUTCDate(), WEEKDAY = today.getUTCDay();
+  const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
+  const holiday = WEEKDAY === 0 || WEEKDAY === 6;
+
+  // ---- the weather of the day (same day, same weather) ----
+  function weatherOf(d) {
+    const r = mulberry32(d * 7919 + 13);
+    const dt = dateOf(d), m = dt.getUTCMonth() + 1;
+    const rainP = m === 6 ? 0.45 : m === 7 || m === 9 ? 0.27 : m === 12 || m <= 2 ? 0.13 : 0.2;
+    const x = r();
+    if (x < rainP) return (m <= 2 || m === 12) && r() < 0.35 ? 'snow' : 'rain';
+    if (x < rainP + 0.24) return 'cloudy';
+    return 'sunny';
+  }
+  const WEATHER = weatherOf(DAY);
+  const WEATHER_JA = { sunny: '晴れ', cloudy: 'くもり', rain: '雨', snow: '雪' }[WEATHER];
+  const winter = MONTH === 12 || MONTH <= 2, summer = MONTH >= 6 && MONTH <= 9;
+
+  // The big repair: the whole building is wrapped in a net, then repainted.
+  const REPAIR_FROM = 4790, REPAIR_TO = 4930;
+  const repairing = DAY >= REPAIR_FROM && DAY <= REPAIR_TO;
+  const repainted = DAY > REPAIR_TO;
+
+  // ---- the people (fixed for every number: only the day moves) ----
+  const world = mulberry32(19990401);
+  const wr = (a, b) => a + world() * (b - a);
+  const wi = (a, b) => Math.floor(wr(a, b + 1));
+  const wpick = (arr) => arr[Math.floor(world() * arr.length)];
+  const ADULT = ['#2f3e55', '#6b7d8f', '#e8e4da', '#8a3b2e', '#3d5a40', '#c9b48a', '#26262b', '#7d6b8a', '#b8c4cc', '#d9d2c3', '#a4563c', '#5d7a8c'];
+  const KID = ['#e2a33a', '#6fa8c8', '#d86f5b', '#88b06a', '#f0d36b', '#c98ab5', '#7fc4b8'];
+  const BABY = ['#f4d9de', '#dce9f2', '#f6edc9', '#e3efdd', '#fbfaf6'];
+  const OLD = ['#d8cbb2', '#efeadf', '#8c7d6a', '#a69a8b', '#5e6a5c', '#b9a6a0'];
+  const CURTAIN = ['#e9dfc8', '#cfd9d2', '#e4c9b8', '#d8d2e2', '#f1ece1', '#c8b79a', '#b7c7d6', '#e6d6a8'];
+  const HIGH = ['#7a2c3a', '#2c6a4f', '#3b3b46', '#5a4a7a'];
+  const Y = 365;
+
+  function person(born, until, palette) {
+    return { born, until, colors: [wpick(palette), wpick(palette), wpick(palette)], high: wpick(HIGH), worker: world() < 0.6 };
+  }
+  function makeTenancy(start) {
+    const x = world();
+    let len, people = [], kind;
+    if (x < 0.22) { // one young person
+      kind = 'young'; len = wi(400, 1900);
+      people.push(person(start - wi(20, 30) * Y, Infinity, ADULT));
+    } else if (x < 0.55) { // a couple; children may come later
+      kind = 'pair'; len = wi(1500, 8000);
+      people.push(person(start - wi(25, 37) * Y, Infinity, ADULT), person(start - wi(25, 37) * Y, Infinity, ADULT));
+      let b = start + wi(200, 1600);
+      for (let k = wi(0, 3); k > 0 && b < start + len; k--) {
+        people.push(person(b, b + wi(18, 23) * Y, KID));
+        b += wi(600, 1500);
+      }
+    } else if (x < 0.8) { // a family that arrives with children
+      kind = 'family'; len = wi(2500, 9000);
+      people.push(person(start - wi(30, 42) * Y, Infinity, ADULT), person(start - wi(30, 42) * Y, Infinity, ADULT));
+      let b = start - wi(0, 10) * Y;
+      for (let k = wi(1, 3); k > 0; k--) {
+        people.push(person(b, b + wi(18, 23) * Y, KID));
+        b += wi(500, 1400);
+      }
+    } else { // an old couple; one of them may go first
+      kind = 'old'; len = wi(2000, 8000);
+      people.push(person(start - wi(62, 74) * Y, Infinity, OLD));
+      people.push(person(start - wi(62, 74) * Y, world() < 0.6 ? start + wi(300, len) : Infinity, OLD));
+    }
+    return {
+      start, end: start + len, kind, people,
+      curtain: wpick(CURTAIN), towel: [wpick(ADULT), wpick(BABY), wpick(KID)],
+      plants: world() < 0.55 ? wi(1, 3) : 0, futon: wpick(['#d9c7a0', '#c6d3dc', '#e8c9c2', '#d3dcc4', '#e9e2cf']),
+      chime: world() < 0.3, carp: world() < 0.65, sheet: world() < 0.4,
+      lazy: world() * 0.25,
+    };
+  }
+  const FLOORS = 5, COLS = 6;
+  const units = [];
+  for (let u = 0; u < FLOORS * COLS; u++) {
+    const list = [];
+    let t = world() < 0.85 ? wi(1, 120) : wi(150, 700);
+    while (t <= 9999) {
+      const ten = makeTenancy(t);
+      list.push(ten);
+      t = ten.end + wi(60, 800);
+    }
+    units.push(list);
+  }
+  const tenantOn = (u, d) => units[u].find((t) => d >= t.start && d < t.end);
+
+  // ---- what each home hangs out today ----
+  function itemsFor(u, ten) {
+    const r = mulberry32(DAY * 131 + u * 977 + 5);
+    const items = [];
+    const add = (kind, w, color, extra) => items.push({ kind, w, color, ...extra });
+    for (const p of ten.people) {
+      if (DAY >= p.until || DAY < p.born) continue;
+      const age = (DAY - p.born) / Y;
+      const c = (i) => p.colors[i % 3];
+      if (age < 2) {
+        for (let i = 0, n = 2 + Math.floor(r() * 3); i < n; i++) add('onesie', 20, BABY[Math.floor(r() * BABY.length)]);
+        add('small', 0, BABY[Math.floor(r() * BABY.length)]);
+        add('small', 0, BABY[Math.floor(r() * BABY.length)]);
+      } else if (age < 6) {
+        add('tee', 22, c(0), { h: 26 });
+        if (r() < 0.7) add('smock', 24, ['#f0d36b', '#9cc6dd', '#f1b8b0'][Math.floor(r() * 3)]);
+        add('pants', 16, c(1), { h: 24 });
+        add('small', 0, c(2));
+      } else if (age < 12) {
+        add('gym', 26, '#f7f5ef', { accent: c(0) });
+        add('tee', 26, c(1), { h: 32 });
+        if (r() < 0.6) add('pants', 18, c(2), { h: 26 });
+        add('small', 0, '#f7f5ef');
+      } else if (age < 15.5) {
+        if (!holiday) add('uniform', 30, '#fbfaf6');
+        add('jersey', 32, '#2c4a7a', { accent: '#f4f1ea' });
+        if (r() < 0.5) add('tee', 30, c(0), { h: 38 });
+        add('small', 0, '#f7f5ef');
+      } else if (age < 18.5) {
+        if (!holiday) add('uniform', 32, '#fbfaf6');
+        if (r() < 0.6) add('jersey', 32, p.high, { accent: '#d9d4c8' });
+        add('tee', 32, c(0), { h: 40 });
+      } else if (age < 64) {
+        if (p.worker && !holiday && !winter) add('shirt', 34, r() < 0.6 ? '#f4f3ee' : '#c9d6e4');
+        if (p.worker && !holiday && r() < 0.5) add('shirt', 34, r() < 0.5 ? '#f4f3ee' : '#dfe6dc');
+        add(winter ? 'sweat' : 'tee', 34, c(0), { h: 44 });
+        if (r() < 0.55) add('pants', 26, c(1), { h: 52 });
+        add('small', 0, c(2));
+      } else {
+        add('under', 28, r() < 0.5 ? '#efeadf' : '#e6dcc6');
+        if (r() < 0.7) add(winter ? 'sweat' : 'apron', 34, c(0), { h: 44 });
+        if (r() < 0.4) add('pants', 24, c(1), { h: 50 });
+        add('small', 0, '#efeadf');
+      }
+    }
+    const people = ten.people.filter((p) => DAY >= p.born && DAY < p.until).length;
+    for (let i = 0, n = Math.min(3, Math.ceil(people / 2) + (summer ? 1 : 0)); i < n; i++) {
+      add('towel', i === 0 ? 30 : 22, ten.towel[i % 3]);
+    }
+    if (ten.sheet && WEATHER === 'sunny' && holiday && r() < 0.5) add('sheet', 66, '#f1efe8');
+    if (winter && r() < 0.3) items.forEach((it) => { if (it.kind === 'tee') it.kind = 'sweat'; });
+    return items;
+  }
+
+  // ---- drawing helpers ----
+  let shade = false;
+  function fillBase(color) {
+    if (shade) {
+      ctx.shadowColor = 'rgba(60, 45, 30, 0.2)';
+      ctx.shadowOffsetX = 8; ctx.shadowOffsetY = 10; ctx.shadowBlur = 3;
+    }
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.lineWidth = 0.8;
+    ctx.strokeStyle = 'rgba(30, 25, 20, 0.28)';
+    ctx.stroke();
+  }
+  function hanger(cx, top, w) {
+    ctx.strokeStyle = '#7c7f84'; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(cx, top - 3, 3, Math.PI * 0.9, Math.PI * 2.2);
+    ctx.moveTo(cx, top); ctx.lineTo(cx - w * 0.44, top + 6);
+    ctx.moveTo(cx, top); ctx.lineTo(cx + w * 0.44, top + 6);
+    ctx.stroke();
+  }
+  // A hanging top: sleeve 0 = none, 1 = short, 2 = long.
+  function garment(cx, top, w, h, sleeve, color) {
+    const y = top + 5, s = w * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - w * 0.18, y);
+    ctx.lineTo(cx - s, y + 2);
+    if (sleeve === 2) { ctx.lineTo(cx - s - w * 0.14, y + h * 0.82); ctx.lineTo(cx - s + w * 0.02, y + h * 0.86); }
+    else if (sleeve === 1) { ctx.lineTo(cx - s - w * 0.16, y + h * 0.34); ctx.lineTo(cx - s + w * 0.04, y + h * 0.42); }
+    ctx.lineTo(cx - w * 0.42, y + (sleeve ? h * 0.3 : 4));
+    ctx.lineTo(cx - w * 0.42, y + h);
+    ctx.lineTo(cx + w * 0.42, y + h);
+    ctx.lineTo(cx + w * 0.42, y + (sleeve ? h * 0.3 : 4));
+    if (sleeve === 2) { ctx.lineTo(cx + s - w * 0.02, y + h * 0.86); ctx.lineTo(cx + s + w * 0.14, y + h * 0.82); }
+    else if (sleeve === 1) { ctx.lineTo(cx + s - w * 0.04, y + h * 0.42); ctx.lineTo(cx + s + w * 0.16, y + h * 0.34); }
+    ctx.lineTo(cx + s, y + 2);
+    ctx.lineTo(cx + w * 0.18, y);
+    ctx.quadraticCurveTo(cx, y + (sleeve ? 7 : 12), cx - w * 0.18, y);
+    ctx.closePath();
+    fillBase(color);
+  }
+  function stripe(x0, y0, x1, y1, color, width) {
+    ctx.strokeStyle = color; ctx.lineWidth = width;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  }
+  function drawItem(it, cx, top) {
+    const w = it.w;
+    switch (it.kind) {
+      case 'shirt': hanger(cx, top, w); garment(cx, top, w, 58, 2, it.color);
+        if (!shade) { stripe(cx, top + 9, cx, top + 62, 'rgba(0,0,0,0.12)', 1); stripe(cx - 5, top + 5, cx, top + 11, 'rgba(0,0,0,0.25)', 1); stripe(cx + 5, top + 5, cx, top + 11, 'rgba(0,0,0,0.25)', 1); }
+        break;
+      case 'uniform': hanger(cx, top, w); garment(cx, top, w, 52, 2, it.color);
+        if (!shade) stripe(cx, top + 9, cx, top + 56, 'rgba(0,0,0,0.12)', 1);
+        break;
+      case 'tee': hanger(cx, top, w); garment(cx, top, w, it.h, 1, it.color); break;
+      case 'sweat': hanger(cx, top, w); garment(cx, top, w, it.h + 4, 2, it.color);
+        if (!shade) stripe(cx - w * 0.42, top + it.h + 6, cx + w * 0.42, top + it.h + 6, 'rgba(0,0,0,0.18)', 3);
+        break;
+      case 'gym': hanger(cx, top, w); garment(cx, top, w, 30, 1, it.color);
+        if (!shade) { stripe(cx - w * 0.18, top + 5, cx, top + 12, it.accent, 2.4); stripe(cx + w * 0.18, top + 5, cx, top + 12, it.accent, 2.4); }
+        break;
+      case 'jersey': hanger(cx, top, w); garment(cx, top, w, 50, 2, it.color);
+        if (!shade) { stripe(cx - w * 0.5, top + 8, cx - w * 0.62, top + 46, it.accent, 1.6); stripe(cx + w * 0.5, top + 8, cx + w * 0.62, top + 46, it.accent, 1.6); stripe(cx, top + 9, cx, top + 55, 'rgba(255,255,255,0.35)', 1); }
+        break;
+      case 'smock': hanger(cx, top, w); garment(cx, top, w, 30, 2, it.color); break;
+      case 'under': hanger(cx, top, w); garment(cx, top, w, 36, 0, it.color); break;
+      case 'apron': hanger(cx, top, w); garment(cx, top, w, it.h, 2, it.color);
+        if (!shade) { ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(cx - w * 0.3, top + 24, w * 0.22, 10); ctx.fillRect(cx + w * 0.08, top + 24, w * 0.22, 10); }
+        break;
+      case 'onesie': {
+        hanger(cx, top, w);
+        garment(cx, top, w, 22, 1, it.color);
+        ctx.beginPath();
+        ctx.rect(cx - w * 0.4, top + 26, w * 0.32, 9); ctx.rect(cx + w * 0.08, top + 26, w * 0.32, 9);
+        fillBase(it.color);
+        break;
+      }
+      case 'pants': {
+        const y = top + 2, h = it.h;
+        ctx.beginPath();
+        ctx.moveTo(cx - w / 2, y); ctx.lineTo(cx + w / 2, y);
+        ctx.lineTo(cx + w / 2 + 1, y + h); ctx.lineTo(cx + 2, y + h); ctx.lineTo(cx, y + h * 0.3);
+        ctx.lineTo(cx - 2, y + h); ctx.lineTo(cx - w / 2 - 1, y + h); ctx.closePath();
+        fillBase(it.color);
+        if (!shade) { stripe(cx - w / 2, y + 4, cx + w / 2, y + 4, 'rgba(0,0,0,0.18)', 1); }
+        break;
+      }
+      case 'towel': {
+        ctx.beginPath(); ctx.rect(cx - w / 2, top - 2, w, w === 30 ? 50 : 34);
+        fillBase(it.color);
+        if (!shade) { ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fillRect(cx - w / 2, top + (w === 30 ? 40 : 26), w, 3); }
+        break;
+      }
+      case 'sheet': {
+        ctx.beginPath(); ctx.rect(cx - w / 2, top - 2, w, 64);
+        fillBase(it.color);
+        break;
+      }
+      case 'pinch': {
+        // a square hanger with clothes pegs and small things
+        stripe(cx, top - 4, cx, top + 6, '#8d9096', 1.2);
+        ctx.beginPath(); ctx.rect(cx - w / 2, top + 6, w, 3); fillBase('#b9bdc3');
+        const n = it.smalls.length;
+        it.smalls.forEach((col, i) => {
+          const x = cx - w / 2 + 4 + (i + 0.5) * ((w - 8) / n);
+          ctx.beginPath();
+          if (i % 3 === 1) ctx.rect(x - 4, top + 11, 8, 14); // a sock
+          else if (i % 3 === 2) { ctx.moveTo(x - 5, top + 11); ctx.lineTo(x + 5, top + 11); ctx.lineTo(x + 3, top + 21); ctx.lineTo(x - 3, top + 21); ctx.closePath(); }
+          else ctx.rect(x - 5, top + 11, 10, 11);
+          fillBase(col);
+        });
+        break;
+      }
+    }
+  }
+
+  // ---- the scene ----
+  const BX0 = 70, BX1 = 1130, ROOF = 96, FTOP = 118, FH = 138, GROUND = FTOP + FLOORS * FH;
+  const UW = (BX1 - BX0) / COLS;
+  const years = (DAY - 1) / Y;
+
+  function sky() {
+    const g = ctx.createLinearGradient(0, 0, 0, GROUND);
+    const tops = { sunny: winter ? '#b9cfdf' : '#a9c8e0', cloudy: '#c9ccce', rain: '#9da3a8', snow: '#c4c8cc' };
+    const bottoms = { sunny: '#e9eef0', cloudy: '#e3e3df', rain: '#c3c6c6', snow: '#e8eae9' };
+    g.addColorStop(0, tops[WEATHER]); g.addColorStop(1, bottoms[WEATHER]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (WEATHER === 'cloudy' || WEATHER === 'sunny') {
+      const r = mulberry32(DAY * 31 + 1);
+      ctx.fillStyle = WEATHER === 'sunny' ? 'rgba(255,255,255,0.55)' : 'rgba(250,250,248,0.5)';
+      for (let i = 0, n = WEATHER === 'sunny' ? 3 : 7; i < n; i++) {
+        const x = r() * W, y = 10 + r() * 70, s = 30 + r() * 50;
+        ctx.beginPath();
+        for (let k = 0; k < 5; k++) ctx.arc(x + k * s * 0.5, y + Math.sin(k * 2) * 6, s * (0.4 + r() * 0.3), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  function tree(x, side) {
+    const r = mulberry32(side === 'l' ? 71 : 73);
+    const grow = Math.min(1, 0.25 + years / 14);
+    const h = 120 + grow * 420, crown = 50 + grow * 150;
+    const base = H - 30;
+    ctx.strokeStyle = '#5b4a3c'; ctx.lineWidth = 6 + grow * 14; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x + (side === 'l' ? 6 : -6), base - h * 0.7); ctx.stroke();
+    // branches
+    ctx.lineWidth = 2 + grow * 4;
+    const tips = [];
+    for (let i = 0; i < 9; i++) {
+      const a = -Math.PI / 2 + (r() - 0.5) * 2.2, l = crown * (0.6 + r() * 0.6);
+      const sx = x, sy = base - h * (0.45 + r() * 0.3);
+      const tx = sx + Math.cos(a) * l, ty = sy + Math.sin(a) * l * 0.9;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(tx, ty); ctx.stroke();
+      tips.push([tx, ty]);
+    }
+    ctx.lineCap = 'butt';
+    const bare = MONTH === 12 || MONTH <= 2 || (MONTH === 3 && DATE < 25);
+    const blossom = (MONTH === 3 && DATE >= 25) || (MONTH === 4 && DATE <= 10);
+    if (bare) return;
+    const col = blossom ? ['#f2cfd6', '#ecc0c9', '#f7e0e4'] : MONTH === 11 ? ['#c8742f', '#d99a3b', '#a95a2a'] : MONTH === 10 ? ['#8c9a45', '#b9973d', '#7d8c40'] : ['#4f7a45', '#5f8a4e', '#3f6a3c'];
+    const leaf = mulberry32(side === 'l' ? 81 : 83);
+    for (let i = 0; i < 70; i++) {
+      const [tx, ty] = tips[i % tips.length];
+      ctx.fillStyle = col[i % 3];
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath();
+      ctx.arc(tx + (leaf() - 0.5) * crown * 0.7, ty + (leaf() - 0.5) * crown * 0.5, 10 + grow * 22 * leaf(), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function building() {
+    const wall = repainted ? '#ddd3c2' : '#cfcbc3';
+    const rail = repainted ? '#e9e2d4' : '#dedad2';
+    ctx.fillStyle = wall; ctx.fillRect(BX0, ROOF, BX1 - BX0, GROUND - ROOF);
+    ctx.fillStyle = repainted ? '#b9a88e' : '#b4b0a8'; ctx.fillRect(BX0 - 6, ROOF, BX1 - BX0 + 12, FTOP - ROOF);
+    if (repainted) { ctx.fillStyle = '#8f6f55'; ctx.fillRect(BX0 - 6, FTOP - 6, BX1 - BX0 + 12, 4); }
+    // rain stains grow with the years since the last paint
+    const age = repainted ? (DAY - REPAIR_TO) / Y : years;
+    const st = mulberry32(4242);
+    ctx.fillStyle = 'rgba(70, 66, 60, 1)';
+    for (let i = 0; i < 40; i++) {
+      const x = BX0 + st() * (BX1 - BX0), y = ROOF + st() * (GROUND - ROOF - 60), len = 30 + st() * 120;
+      ctx.globalAlpha = Math.min(0.16, age * 0.012) * (0.5 + st());
+      ctx.fillRect(x, y, 2 + st() * 3, len);
+    }
+    ctx.globalAlpha = 1;
+    return { wall, rail };
+  }
+
+  function unit(u, colors) {
+    const f = Math.floor(u / COLS), col = u % COLS;
+    const x = BX0 + col * UW, y = FTOP + (FLOORS - 1 - f) * FH;
+    const ten = tenantOn(u, DAY);
+    const living = ten && ten.people.some((p) => DAY >= p.born && DAY < p.until);
+    // window / sliding door
+    const gx = x + 16, gy = y + 14, gw = UW - 32, gh = FH - 40;
+    ctx.fillStyle = WEATHER === 'sunny' ? '#56636c' : '#4b545a';
+    ctx.fillRect(gx, gy, gw, gh);
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.beginPath(); ctx.moveTo(gx + gw * 0.55, gy); ctx.lineTo(gx + gw * 0.8, gy); ctx.lineTo(gx + gw * 0.45, gy + gh); ctx.lineTo(gx + gw * 0.2, gy + gh); ctx.fill();
+    if (living) {
+      const open = mulberry32(DAY * 17 + u)();
+      ctx.fillStyle = ten.curtain;
+      const cw = gw * (0.22 + open * 0.2);
+      ctx.fillRect(gx, gy, cw, gh); ctx.fillRect(gx + gw - cw, gy, cw, gh);
+      ctx.fillStyle = 'rgba(0,0,0,0.07)';
+      for (let k = 6; k < cw; k += 7) { ctx.fillRect(gx + k, gy, 2, gh); ctx.fillRect(gx + gw - k, gy, 2, gh); }
+    }
+    ctx.strokeStyle = '#8b8e90'; ctx.lineWidth = 3;
+    ctx.strokeRect(gx, gy, gw, gh);
+    stripe(gx + gw / 2, gy, gx + gw / 2, gy + gh, '#8b8e90', 3);
+    // partition to the next home
+    if (col > 0) { ctx.fillStyle = '#bdb7ab'; ctx.fillRect(x - 2, y + 30, 4, FH - 40); }
+    // pole
+    const poleY = y + 28;
+    ctx.fillStyle = '#9a9ca0'; ctx.fillRect(x + 10, poleY - 4, 4, 8); ctx.fillRect(x + UW - 14, poleY - 4, 4, 8);
+    stripe(x + 8, poleY, x + UW - 8, poleY, '#a8acb2', 2.4);
+
+    let hung = 0;
+    if (living && !repairing) {
+      const r = mulberry32(DAY * 53 + u * 11);
+      const p = { sunny: 0.86, cloudy: 0.5, rain: 0.03, snow: 0 }[WEATHER] - ten.lazy;
+      // Even on a rainy day, a few homes leave their washing out.
+      if (r() < p) {
+        const items = itemsFor(u, ten);
+        const smalls = items.filter((it) => it.kind === 'small').map((it) => it.color);
+        const big = items.filter((it) => it.kind !== 'small');
+        for (let i = big.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [big[i], big[j]] = [big[j], big[i]]; }
+        if (smalls.length) big.splice(Math.floor(r() * (big.length + 1)), 0, { kind: 'pinch', w: Math.min(56, 22 + smalls.length * 8), smalls: smalls.slice(0, 6) });
+        let cx = x + 14;
+        const place = [];
+        for (const it of big) {
+          if (cx + it.w + 4 > x + UW - 10) continue;
+          place.push([it, cx + it.w / 2 + 2]);
+          cx += it.w + 6;
+        }
+        const slack = (x + UW - 12 - cx) * r();
+        shade = WEATHER === 'sunny';
+        for (const [it, px] of place) drawItem(it, px + slack, poleY);
+        shade = false;
+        hung = place.length;
+      }
+      // plants grow with the years the family has lived here
+      if (ten.plants) {
+        const g = Math.min(1, (DAY - ten.start) / 1500);
+        const pr = mulberry32(u * 7 + ten.start);
+        for (let k = 0; k < ten.plants; k++) {
+          const px = x + 20 + pr() * (UW - 40), size = 6 + g * 18;
+          ctx.fillStyle = winter ? '#6f7a5a' : ['#4e7a46', '#638c4c', '#3f6a3e'][k % 3];
+          ctx.beginPath();
+          ctx.arc(px, y + FH - 52, size, Math.PI, 0);
+          ctx.arc(px + size * 0.7, y + FH - 50, size * 0.6, Math.PI, 0);
+          ctx.fill();
+        }
+      }
+    }
+    // parapet in front
+    const py = y + FH - 50;
+    ctx.fillStyle = colors.rail; ctx.fillRect(x, py, UW, 50);
+    ctx.fillStyle = 'rgba(0,0,0,0.08)'; ctx.fillRect(x, py, UW, 3);
+    ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.fillRect(x, y + FH - 4, UW, 4);
+    if (repainted) { ctx.fillStyle = '#8f6f55'; ctx.fillRect(x, py + 40, UW, 3); }
+    if (!living || repairing) return { hung: 0, living };
+    const r2 = mulberry32(DAY * 89 + u * 3);
+    // futons over the rail on fine weekends
+    if (WEATHER === 'sunny' && holiday && r2() < 0.45) {
+      const fw = 70 + r2() * 30, fx = x + 10 + r2() * (UW - fw - 20);
+      shade = true;
+      ctx.beginPath(); ctx.rect(fx, py - 8, fw, 46); fillBase(ten.futon);
+      shade = false;
+      ctx.fillStyle = 'rgba(255,255,255,0.25)';
+      for (let k = 0; k < 4; k++) ctx.fillRect(fx + 6 + k * (fw / 4), py, fw / 9, 30);
+      ctx.fillStyle = '#d6532f'; ctx.fillRect(fx + 12, py - 11, 5, 9); ctx.fillRect(fx + fw - 17, py - 11, 5, 9);
+      hung++;
+    }
+    // carp streamers in spring, while there is a small child
+    const kid = ten.people.some((p) => DAY >= p.born && (DAY - p.born) / Y < 7 && DAY < p.until);
+    if (kid && ten.carp && ((MONTH === 4 && DATE >= 15) || (MONTH === 5 && DATE <= 5))) {
+      const sx = x + UW - 24, sy = py;
+      stripe(sx, sy + 20, sx + 26, sy - 60, '#6b5a48', 2);
+      ['#2f4f7a', '#c4442a', '#e3a14a'].forEach((c, k) => {
+        const fx = sx + 22 - k * 3, fy = sy - 50 + k * 15;
+        ctx.fillStyle = c;
+        ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + 30 - k * 5, fy + 2); ctx.lineTo(fx + 24 - k * 5, fy + 6); ctx.lineTo(fx + 30 - k * 5, fy + 10); ctx.lineTo(fx, fy + 10); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(fx + 4, fy + 5, 1.6, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+    // a wind chime in summer
+    if (ten.chime && (MONTH === 7 || MONTH === 8)) {
+      const cx = x + UW * 0.5 + 30;
+      stripe(cx, y + 14, cx, y + 22, '#777', 1);
+      ctx.fillStyle = 'rgba(190, 220, 235, 0.9)';
+      ctx.beginPath(); ctx.arc(cx, y + 28, 6, Math.PI, 0); ctx.lineTo(cx + 6, y + 30); ctx.lineTo(cx - 6, y + 30); ctx.fill();
+      stripe(cx, y + 30, cx, y + 40, '#777', 0.8);
+      ctx.fillStyle = '#f3efe2'; ctx.fillRect(cx - 3, y + 40, 6, 10);
+    }
+    return { hung, living };
+  }
+
+  function net() {
+    // scaffolding and a mesh sheet over the whole front
+    ctx.fillStyle = 'rgba(70, 110, 140, 0.82)';
+    ctx.fillRect(BX0 - 20, ROOF - 14, BX1 - BX0 + 40, GROUND - ROOF + 14);
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1;
+    for (let x = BX0 - 20; x < BX1 + 20; x += 6) { ctx.beginPath(); ctx.moveTo(x, ROOF - 14); ctx.lineTo(x, GROUND); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(20, 30, 40, 0.35)'; ctx.lineWidth = 2;
+    for (let y = ROOF + 20; y < GROUND; y += FH / 2) { ctx.beginPath(); ctx.moveTo(BX0 - 20, y); ctx.lineTo(BX1 + 20, y); ctx.stroke(); }
+    ctx.fillStyle = '#f2efe6'; ctx.fillRect(W / 2 - 150, ROOF + 40, 300, 50);
+    ctx.fillStyle = '#2a2a2a'; ctx.font = `600 22px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('外壁改修工事中', W / 2, ROOF + 65);
+  }
+
+  function weatherFx() {
+    if (WEATHER === 'rain') {
+      const r = mulberry32(DAY * 3 + 2);
+      ctx.strokeStyle = 'rgba(80, 90, 100, 0.35)'; ctx.lineWidth = 1;
+      for (let i = 0; i < 260; i++) { const x = r() * W, y = r() * H; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 4, y + 18); ctx.stroke(); }
+    } else if (WEATHER === 'snow') {
+      const r = mulberry32(DAY * 3 + 5);
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      for (let i = 0; i < 220; i++) { ctx.beginPath(); ctx.arc(r() * W, r() * H, 1 + r() * 2.4, 0, Math.PI * 2); ctx.fill(); }
+    }
+  }
+
+  // ---- draw ----
+  sky();
+  const colors = building();
+  let homes = 0, hungHomes = 0;
+  for (let u = 0; u < FLOORS * COLS; u++) {
+    const res = unit(u, colors);
+    if (res.living) homes++;
+    if (res.hung) hungHomes++;
+  }
+  if (repairing) net();
+  // ground
+  ctx.fillStyle = WEATHER === 'snow' ? '#e9ebea' : '#a7a49c'; ctx.fillRect(0, GROUND, W, H - GROUND);
+  ctx.fillStyle = WEATHER === 'snow' ? '#dfe3e1' : winter ? '#6d7559' : '#5d7d4c';
+  for (let x = BX0; x < BX1; x += 26) { ctx.beginPath(); ctx.arc(x + 13, GROUND + 6, 16, Math.PI, 0); ctx.fill(); }
+  tree(34, 'l');
+  tree(W - 34, 'r');
+  weatherFx();
+
+  // the label card
+  const cardW = 360, cardH = 62, cx = W - cardW - 24, cy = H - cardH - 10;
+  ctx.fillStyle = 'rgba(246, 243, 236, 0.94)'; ctx.fillRect(cx, cy, cardW, cardH);
+  ctx.strokeStyle = 'rgba(40, 35, 30, 0.5)'; ctx.lineWidth = 1; ctx.strokeRect(cx + 0.5, cy + 0.5, cardW - 1, cardH - 1);
+  ctx.fillStyle = '#26221e'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.font = `600 19px ${SERIF}`;
+  ctx.fillText(`${today.getUTCFullYear()}年${MONTH}月${DATE}日（${WEEK[WEEKDAY]}）  ${WEATHER_JA}`, cx + 14, cy + 26);
+  ctx.font = `14px ${SERIF}`;
+  ctx.fillStyle = '#4a443d';
+  const line2 = repairing ? `入居から ${DAY}日目・工事中で、どの家も干せない` : `入居から ${DAY}日目・${homes}軒が住み、${hungHomes}軒が干している`;
+  ctx.fillText(line2, cx + 14, cy + 49);
+
+  canvas.setAttribute('aria-label', `三号棟の${today.getUTCFullYear()}年${MONTH}月${DATE}日、${WEATHER_JA}。${line2}。`);
+})();
+</script>
+</body>
+</html>

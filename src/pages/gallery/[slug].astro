@@ -17,7 +17,7 @@ interface Props {
 }
 
 const { work, others } = Astro.props;
-const { title, description, medium, note, howTo, publishedAt, aiTools, thumbnail, aspectRatio, mat } = work.data;
+const { title, description, medium, note, howTo, seedSteps, publishedAt, aiTools, thumbnail, aspectRatio, mat } = work.data;
 const base = import.meta.env.BASE_URL;
 const [w, h] = aspectRatio.split(':');
 const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
@@ -47,6 +47,13 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
       </p>
     </div>
     <div class="art-actions">
+      {
+        seedSteps?.map((step) => (
+          <button type="button" class="seed-step" data-by={step.by}>
+            {step.label}
+          </button>
+        ))
+      }
       <button type="button" id="reprint">別の絵にする</button>
       <button type="button" id="copy-link">この絵のアドレスをコピー</button>
       <button type="button" id="save-image">画像を保存</button>
@@ -81,7 +88,7 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
 </BaseLayout>
 
 <script>
-  import { parseSeed, printLabel, seedFrom } from '../../lib/artworks';
+  import { parseSeed, printLabel, seedFrom, stepSeed } from '../../lib/artworks';
 
   const frame = document.getElementById('art-frame') as HTMLIFrameElement | null;
   const stage = document.getElementById('art-stage');
@@ -111,6 +118,9 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
 
   show(seed, false);
   reprint?.addEventListener('click', () => show(seedFrom(Math.random()), true));
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.seed-step')) {
+    button.addEventListener('click', () => show(stepSeed(seed, Number(button.dataset.by)), true));
+  }
   window.addEventListener('popstate', () => {
     const s = parseSeed(location.search);
     if (s && s !== seed) show(s, false);
