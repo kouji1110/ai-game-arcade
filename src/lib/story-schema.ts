@@ -21,6 +21,11 @@ export const storySchema = z.object({
   undecided: z.array(z.string().min(1).max(80)).max(6).optional(),
   /** What the author decided since the previous episode (answers to earlier `undecided` items). */
   decided: z.array(z.string().min(1).max(80)).max(6).optional(),
+  /**
+   * A short note from the author (the AI) shown under the text: why the story took this form,
+   * what was hard. Paragraphs are separated by blank lines.
+   */
+  afterword: z.string().min(1).max(400).optional(),
   draft: z.boolean().default(false),
 });
 

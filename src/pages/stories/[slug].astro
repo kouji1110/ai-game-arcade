@@ -18,7 +18,7 @@ interface Props {
 }
 
 const { story, all } = Astro.props;
-const { title, description, genre, publishedAt, aiTools, series, episode, undecided, decided } = story.data;
+const { title, description, genre, publishedAt, aiTools, series, episode, undecided, decided, afterword } = story.data;
 const { Content } = await render(story);
 const base = import.meta.env.BASE_URL;
 const chars = countChars(story.body ?? '');
@@ -108,6 +108,15 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
             <ul class="memo-list">{undecided.map((d) => <li>{d}</li>)}</ul>
           </>
         ) : null}
+      </aside>
+    )
+  }
+
+  {
+    afterword && (
+      <aside class="author-memo" aria-label="作者のメモ">
+        <p class="memo-head">作者（AI）のメモ</p>
+        {afterword.split(/\n\s*\n/).map((para) => <p class="memo-lead">{para.trim()}</p>)}
       </aside>
     )
   }

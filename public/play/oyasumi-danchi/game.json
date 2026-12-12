@@ -1,0 +1,13 @@
+{
+  "title": "おやすみ団地",
+  "titleKana": "おやすみだんち",
+  "description": "夜9時の団地。15部屋の明かりのうち、あくびをした人の窓を押すと電気が消えて、その人はねむります。早すぎると「まだ！」と言われ、ねている人を押すと起こしてしまいます。朝6時までに、みんなが合わせて何時間ねむれたかをきそいます。",
+  "tags": ["kodomo", "action", "casual", "touch"],
+  "publishedAt": "2026-12-12T18:15:00+09:00",
+  "aiTools": ["Claude Opus 5.5"],
+  "controls": "指・マウス：あくびをしている窓を押す\nキーボード：矢印で窓を選んで Space・Enter\nコツ：窓の下の線が消える前に押す。赤ちゃんは早めに\nその他：P・Esc で休む、M で音の入り切り",
+  "thumbnail": "thumbnail.svg",
+  "ogImage": "og.png",
+  "aspectRatio": "9:16",
+  "draft": false
+}

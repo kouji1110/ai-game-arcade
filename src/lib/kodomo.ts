@@ -19,6 +19,7 @@ export const KIDS_GUIDES: Readonly<Record<string, KidsGuide>> = {
   yomawari: { howto: 'おじさんと おなじように、カチ カチ と たたこう。', gesture: 'tap2', gestureLabel: 'トン トン' },
   takoage: { howto: 'おすと たこが あがるよ。あかくなったら はなそう。', gesture: 'hold', gestureLabel: 'おしたまま' },
   'poi-ichimai': { howto: 'ゆびで ポイを しずめて、はなすと きんぎょを すくえるよ。', gesture: 'dip', gestureLabel: 'しずめて はなす' },
+  'oyasumi-danchi': { howto: 'あくびを した まどを トンと おすと、でんきが きえるよ。', gesture: 'tap2', gestureLabel: 'あくびしたら トン' },
   'engawa-ohajiki': { howto: 'おはじきを うしろへ ひっぱって、はなすと とんでいくよ。', gesture: 'pull', gestureLabel: 'ひっぱって はなす' },
 };
 

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141a2b"/><stop offset="1" stop-color="#262c3c"/></linearGradient>
+<linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe3a6"/><stop offset="1" stop-color="#f0c27a"/></linearGradient>
+<linearGradient id="y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2b766"/><stop offset="1" stop-color="#d98b4a"/></linearGradient>
+<clipPath id="m"><circle cx="660" cy="92" r="34"/></clipPath></defs>
+<rect width="800" height="500" fill="url(#s)"/>
+<g fill="#f1ead8"><circle cx="60" cy="40" r="1.6"/><circle cx="140" cy="90" r="1.1"/><circle cx="250" cy="30" r="1.4"/><circle cx="520" cy="60" r="1.1"/><circle cx="740" cy="170" r="1.4"/><circle cx="580" cy="140" r="1"/><circle cx="40" cy="160" r="1"/><circle cx="760" cy="40" r="1.2"/></g>
+<path clip-path="url(#m)" fill-rule="evenodd" fill="#efe6cf" d="M610 42h100v100H610z M688 80a29 29 0 1 0 0.1 0z"/>
+<rect x="290" y="38" width="60" height="34" fill="#3b3f4a"/>
+<rect x="170" y="72" width="460" height="460" fill="#4a4e58"/>
+<rect x="170" y="72" width="460" height="8" fill="#545863"/>
+<g id="rail"><rect x="170" y="198" width="460" height="16" fill="#41454f"/><rect x="170" y="198" width="460" height="3" fill="#62666f"/></g>
+<use href="#rail" y="128"/><use href="#rail" y="256"/>
+<g fill="#1b1f2a" stroke="#2f323a" stroke-width="5">
+<rect x="198" y="100" width="116" height="92"/><rect x="342" y="100" width="116" height="92"/><rect x="486" y="100" width="116" height="92"/>
+<rect x="198" y="228" width="116" height="92"/><rect x="342" y="228" width="116" height="92"/><rect x="486" y="228" width="116" height="92"/>
+<rect x="198" y="356" width="116" height="92"/><rect x="342" y="356" width="116" height="92"/><rect x="486" y="356" width="116" height="92"/>
+</g>
+<rect x="342" y="100" width="116" height="92" fill="url(#l)"/>
+<g fill="#3a281c" fill-opacity=".72"><path d="M372 192q0-34 22-34t22 34z"/><circle cx="394" cy="148" r="12"/><rect x="410" y="128" width="38" height="30"/></g>
+<rect x="486" y="228" width="116" height="92" fill="url(#y)"/>
+<g fill="#3a281c" fill-opacity=".72"><path d="M522 320q0-32 22-32t22 32z"/><circle cx="550" cy="286" r="12"/></g>
+<rect x="481" y="223" width="126" height="102" fill="none" stroke="#ffcf7a" stroke-width="3"/>
+<text x="544" y="254" text-anchor="middle" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif" font-weight="700" font-size="22" fill="#fff3dc">ふぁ〜</text>
+<rect x="198" y="356" width="116" height="92" fill="url(#l)"/>
+<g fill="#3a281c" fill-opacity=".72"><ellipse cx="256" cy="434" rx="20" ry="13"/><circle cx="272" cy="418" r="10"/><path d="M264 412l2-14 6 9zM276 409l5-11 2 14z"/></g>
+<g fill="#2f323a"><rect x="255" y="100" width="3" height="92"/><rect x="399" y="100" width="3" height="92"/><rect x="543" y="100" width="3" height="92"/><rect x="255" y="228" width="3" height="92"/><rect x="399" y="228" width="3" height="92"/><rect x="543" y="228" width="3" height="92"/><rect x="255" y="356" width="3" height="92"/><rect x="399" y="356" width="3" height="92"/><rect x="543" y="356" width="3" height="92"/></g>
+<g fill="#b9c4dc" fill-opacity=".6" font-family="sans-serif" font-size="18"><text x="290" y="130">z</text><text x="580" y="388">z</text><text x="434" y="258">z</text></g>
+<rect y="470" width="800" height="30" fill="#20242d"/>
+</svg>
