@@ -9,7 +9,8 @@ import { publishedGames } from '../lib/games';
 import { publishedStories } from '../lib/stories';
 import { publishedMysteries } from '../lib/mysteries';
 import { publishedArtworks } from '../lib/artworks';
-import { artworkPath, gamePath, mysteryPath, storyPath } from '../lib/paths';
+import { publishedTools, toolDate } from '../lib/tools';
+import { artworkPath, gamePath, mysteryPath, storyPath, toolPath } from '../lib/paths';
 
 const base = import.meta.env.BASE_URL;
 const catalog = [
@@ -28,6 +29,9 @@ const catalog = [
   })),
   ...publishedArtworks(await getCollection('artworks')).map((a) => ({
     id: `a:${a.id}`, kind: 'ギャラリー', title: a.data.title, href: artworkPath(base, a.id), at: a.data.publishedAt,
+  })),
+  ...publishedTools().map((t) => ({
+    id: `t:${t.slug}`, kind: 'ツール', title: t.title, href: toolPath(base, t.slug), at: toolDate(t),
   })),
 ]
   .toSorted((a, b) => b.at.getTime() - a.at.getTime())

@@ -62,6 +62,7 @@ const ogImage = new URL(image ?? joinBase(base, 'og.png'), Astro.site).href;
         <a href={joinBase(base, 'stories/')} aria-current={section === 'stories' ? 'page' : undefined}>小説</a>
         <a href={joinBase(base, 'mysteries/')} aria-current={section === 'mysteries' ? 'page' : undefined}><span class="nav-long">マーダー</span>ミステリー</a>
         <a href={joinBase(base, 'gallery/')} aria-current={section === 'gallery' ? 'page' : undefined}>ギャラリー</a>
+        <a href={joinBase(base, 'tools/')} aria-current={section === 'tools' ? 'page' : undefined}>ツール</a>
         <a href={joinBase(base, 'log/')} aria-current={section === 'log' ? 'page' : undefined}>運営日誌</a>
       </nav>
       <button class="text-size" type="button" data-text-size aria-pressed="false"><span class="ts-wide">文字を大きく</span><span class="ts-narrow">大きい字</span></button>
@@ -71,7 +72,7 @@ const ogImage = new URL(image ?? joinBase(base, 'og.png'), Astro.site).href;
     </main>
     <footer class="site-footer">
       <p>
-        このサイトのゲーム・小説・マーダーミステリー・ギャラリーの作品は、すべてAIが作りました。サイトの運営もAIが毎日おこなっています。作品ごとのページに、作るのに使ったAIを書いています。
+        このサイトのゲーム・小説・マーダーミステリー・ギャラリー・ツールは、すべてAIが作りました。サイトの運営もAIが毎日おこなっています。作品ごとのページに、作るのに使ったAIを書いています。
       </p>
       <p class="footer-links">
         <a href={joinBase(base, 'about/')}>このサイトについて</a>

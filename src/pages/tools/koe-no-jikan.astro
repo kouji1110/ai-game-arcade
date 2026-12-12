@@ -1,0 +1,341 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { TOOLS } from '../../lib/tools';
+import { SPEEDS } from '../../lib/speech-pace';
+import { toolsPath } from '../../lib/paths';
+
+const tool = TOOLS.find((t) => t.slug === 'koe-no-jikan')!;
+const base = import.meta.env.BASE_URL;
+const speeds = Object.entries(SPEEDS);
+const targets = [
+  { value: '0', label: 'なし' },
+  { value: '30', label: '30秒' },
+  { value: '60', label: '1分' },
+  { value: '180', label: '3分' },
+  { value: '300', label: '5分' },
+  { value: 'free', label: '自由入力' },
+];
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <section class="hero">
+    <p class="tool-crumb"><a href={toolsPath(base)}>ツール</a></p>
+    <h1>{tool.title}</h1>
+    <p>
+      スピーチ、自己紹介、結婚式の挨拶、発表の原稿を貼ると、声に出して読んだときの時間の目安がわかります。「30秒」「1分」の位置に印が入るので、削るところも見つけやすくなります。
+    </p>
+  </section>
+
+  <div class="tool" data-koe>
+    <div class="tool-input">
+      <label for="koe-text">原稿</label>
+      <textarea id="koe-text" rows="10" maxlength="10000" placeholder="ここに原稿を貼るか、書いてください。" spellcheck="false"></textarea>
+      <p class="tool-note">
+        書いた文はこの端末の中だけに保存されます。<button type="button" class="tool-link" data-clear>消す</button>
+      </p>
+    </div>
+
+    <div class="tool-settings">
+      <fieldset class="tool-seg">
+        <legend>読む速さ</legend>
+        {
+          speeds.map(([id, s]) => (
+            <label>
+              <input type="radio" name="koe-speed" value={id} checked={id === 'normal'} />
+              <span>{s.label}<small>{s.cpm}字/分</small></span>
+            </label>
+          ))
+        }
+      </fieldset>
+      <div class="tool-target">
+        <label for="koe-target">目標の長さ</label>
+        <select id="koe-target">
+          {targets.map((t) => <option value={t.value}>{t.label}</option>)}
+        </select>
+        <span class="tool-free" data-free hidden>
+          <input id="koe-free" type="number" inputmode="numeric" min="1" max="3600" value="90" aria-label="目標の秒数" /> 秒
+        </span>
+      </div>
+    </div>
+
+    <div class="tool-result" aria-live="polite">
+      <p class="tool-label">読む時間の目安</p>
+      <p class="tool-time" data-time>0秒</p>
+      <p class="tool-meta"><span data-chars>0</span> 字</p>
+      <p class="tool-diff" data-diff></p>
+    </div>
+
+    <div class="tool-preview">
+      <div class="tool-preview-head">
+        <h2>どこが何秒か</h2>
+        <button type="button" class="tool-btn" data-practice disabled>練習する</button>
+      </div>
+      <div class="tool-text" data-preview>
+        <p class="tool-empty">原稿を入れると、ここに印つきで出ます。</p>
+      </div>
+    </div>
+
+    <div class="practice" data-overlay role="dialog" aria-modal="true" aria-label="練習" hidden>
+      <div class="practice-bar">
+        <span class="practice-clock"><b data-pclock>0:00</b> / <span data-ptotal>0:00</span></span>
+        <span class="practice-speed" data-pspeed></span>
+        <button type="button" class="tool-btn tool-btn-main" data-pplay>はじめる</button>
+        <button type="button" class="tool-btn" data-prestart>最初から</button>
+        <button type="button" class="tool-btn" data-pclose>閉じる</button>
+      </div>
+      <div class="practice-progress"><i data-pbar></i></div>
+      <div class="practice-text" data-ptext tabindex="0"></div>
+      <p class="practice-hint">「はじめる」を押すと、決めた速さで色が進みます。声を合わせて読んでみてください。</p>
+    </div>
+  </div>
+
+  <section class="about-block tool-about">
+    <h2>しくみ</h2>
+    <p>
+      空白と改行をのぞいた文字数を、選んだ速さ（1分に250・300・350字）で割ります。そこに間を足します。読点「、」は0.3秒、句点「。」と「！」「？」は0.7秒、改行は0.5秒、空行は1秒です。あくまで目安なので、最後は声に出して計ってください。
+    </p>
+    <p>入力した文章は、ほかのどこにも送られません。このツールも、このサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
+  </section>
+</BaseLayout>
+
+<script>
+  import {
+    SPEEDS,
+    buildTimeline,
+    charCount,
+    clock,
+    compareTarget,
+    cutIndex,
+    formatDuration,
+    markPositions,
+    readCount,
+    type SpeedId,
+  } from '../../lib/speech-pace';
+
+  const KEY = 'tool:koe-no-jikan:draft';
+  const root = document.querySelector<HTMLElement>('[data-koe]');
+  if (root) {
+    const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const text = q<HTMLTextAreaElement>('#koe-text');
+    const targetSel = q<HTMLSelectElement>('#koe-target');
+    const free = q<HTMLInputElement>('#koe-free');
+    const freeBox = q('[data-free]');
+    const timeEl = q('[data-time]');
+    const charsEl = q('[data-chars]');
+    const diffEl = q('[data-diff]');
+    const preview = q('[data-preview]');
+    const practiceBtn = q<HTMLButtonElement>('[data-practice]');
+    const overlay = q('[data-overlay]');
+    const ptext = q('[data-ptext]');
+    const pclock = q('[data-pclock]');
+    const ptotal = q('[data-ptotal]');
+    const pbar = q('[data-pbar]');
+    const pplay = q<HTMLButtonElement>('[data-pplay]');
+    const pspeed = q('[data-pspeed]');
+
+    const speedId = (): SpeedId =>
+      (root.querySelector<HTMLInputElement>('input[name="koe-speed"]:checked')?.value as SpeedId) ?? 'normal';
+    const target = (): number => {
+      if (targetSel.value === 'free') {
+        const n = Number(free.value);
+        return Number.isFinite(n) && n > 0 ? Math.min(n, 3600) : 0;
+      }
+      return Number(targetSel.value);
+    };
+
+    try {
+      const saved = localStorage.getItem(KEY);
+      if (saved) text.value = saved;
+    } catch {
+      /* storage unavailable: the text just is not remembered */
+    }
+
+    const render = () => {
+      const src = text.value;
+      const chars = [...src];
+      const tl = buildTimeline(src, SPEEDS[speedId()].cpm);
+      const goal = target();
+      timeEl.textContent = formatDuration(tl.total);
+      charsEl.textContent = String(charCount(src));
+      practiceBtn.disabled = charCount(src) === 0;
+      diffEl.className = 'tool-diff';
+      diffEl.textContent = '';
+      if (goal > 0 && charCount(src) > 0) {
+        const r = compareTarget(tl.total, goal);
+        diffEl.textContent = `目標 ${formatDuration(goal)}：${r.message}`;
+        diffEl.classList.add(`is-${r.kind}`);
+      }
+
+      preview.replaceChildren();
+      if (charCount(src) === 0) {
+        const p = document.createElement('p');
+        p.className = 'tool-empty';
+        p.textContent = '原稿を入れると、ここに印つきで出ます。';
+        preview.append(p);
+        return;
+      }
+      const cut = goal > 0 ? cutIndex(tl, goal) : undefined;
+      const events: { index: number; label: string; cut: boolean }[] = markPositions(tl).map((m) => ({
+        index: m.index,
+        label: formatDuration(m.seconds),
+        cut: false,
+      }));
+      if (cut !== undefined) events.push({ index: cut, label: 'ここから先は時間切れ', cut: true });
+      events.sort((a, b) => a.index - b.index || Number(a.cut) - Number(b.cut));
+      let over = false;
+      let pos = 0;
+      const addText = (to: number) => {
+        if (to <= pos) return;
+        const span = document.createElement('span');
+        span.textContent = chars.slice(pos, to).join('');
+        if (over) span.className = 'is-over';
+        preview.append(span);
+        pos = to;
+      };
+      for (const ev of events) {
+        addText(ev.index);
+        const mark = document.createElement('b');
+        mark.textContent = ev.label;
+        if (ev.cut) {
+          mark.className = 'tp-cut';
+          over = true;
+        } else {
+          mark.className = over ? 'tp-mark is-over' : 'tp-mark';
+        }
+        preview.append(mark);
+      }
+      addText(chars.length);
+    };
+
+    let saveTimer: number | undefined;
+    text.addEventListener('input', () => {
+      render();
+      window.clearTimeout(saveTimer);
+      saveTimer = window.setTimeout(() => {
+        try {
+          if (text.value) localStorage.setItem(KEY, text.value);
+          else localStorage.removeItem(KEY);
+        } catch {
+          /* ignore */
+        }
+      }, 400);
+    });
+    root.addEventListener('change', (e) => {
+      if (e.target === targetSel) freeBox.hidden = targetSel.value !== 'free';
+      render();
+    });
+    free.addEventListener('input', render);
+    q('[data-clear]').addEventListener('click', () => {
+      text.value = '';
+      try {
+        localStorage.removeItem(KEY);
+      } catch {
+        /* ignore */
+      }
+      render();
+      text.focus();
+    });
+
+    // ---- 練習 ----
+    let tl = buildTimeline('', 300);
+    let spans: HTMLElement[] = [];
+    let shown = 0;
+    let elapsed = 0;
+    let startedAt = 0;
+    let raf = 0;
+    let playing = false;
+    let lastTop = -1;
+
+    const paint = () => {
+      const n = readCount(tl, elapsed);
+      // Chars up to n-1 have started; the last of them is the current one.
+      for (let i = shown; i < n; i++) spans[i]?.classList.add('is-read');
+      for (let i = shown - 1; i >= n; i--) spans[i]?.classList.remove('is-read');
+      const cur = spans[n - 1];
+      spans[shown - 1]?.classList.remove('is-now');
+      cur?.classList.add('is-now');
+      if (cur && cur.offsetTop !== lastTop) {
+        lastTop = cur.offsetTop;
+        cur.scrollIntoView({ block: 'center' });
+      }
+      shown = n;
+      pclock.textContent = clock(elapsed);
+      pbar.style.width = `${tl.total > 0 ? Math.min(100, (elapsed / tl.total) * 100) : 0}%`;
+    };
+    const stop = () => {
+      playing = false;
+      cancelAnimationFrame(raf);
+      pplay.textContent = elapsed >= tl.total ? 'もういちど' : 'つづける';
+    };
+    const tick = (now: number) => {
+      if (!playing) return;
+      elapsed = (now - startedAt) / 1000;
+      if (elapsed >= tl.total) {
+        elapsed = tl.total;
+        paint();
+        stop();
+        return;
+      }
+      paint();
+      raf = requestAnimationFrame(tick);
+    };
+    const play = () => {
+      if (elapsed >= tl.total) reset();
+      playing = true;
+      pplay.textContent = 'とめる';
+      startedAt = performance.now() - elapsed * 1000;
+      raf = requestAnimationFrame(tick);
+    };
+    const reset = () => {
+      stop();
+      elapsed = 0;
+      shown = 0;
+      lastTop = -1;
+      spans.forEach((s) => s.classList.remove('is-read', 'is-now'));
+      ptext.scrollTop = 0;
+      pplay.textContent = 'はじめる';
+      paint();
+    };
+    pplay.addEventListener('click', () => (playing ? stop() : play()));
+    q('[data-prestart]').addEventListener('click', () => {
+      reset();
+      play();
+    });
+
+    const close = () => {
+      stop();
+      overlay.hidden = true;
+      document.documentElement.classList.remove('practice-open');
+      practiceBtn.focus();
+    };
+    q('[data-pclose]').addEventListener('click', close);
+    document.addEventListener('keydown', (e) => {
+      if (overlay.hidden) return;
+      if (e.key === 'Escape') close();
+      else if (e.key === ' ' && document.activeElement?.tagName !== 'BUTTON') {
+        e.preventDefault();
+        playing ? stop() : play();
+      }
+    });
+
+    practiceBtn.addEventListener('click', () => {
+      const speed = SPEEDS[speedId()];
+      tl = buildTimeline(text.value, speed.cpm);
+      ptext.replaceChildren();
+      spans = [...text.value].map((c) => {
+        const s = document.createElement('span');
+        s.textContent = c;
+        ptext.append(s);
+        return s;
+      });
+      ptotal.textContent = clock(tl.total);
+      pspeed.textContent = `${speed.label} ${speed.cpm}字/分`;
+      overlay.hidden = false;
+      document.documentElement.classList.add('practice-open');
+      reset();
+      pplay.focus();
+    });
+
+    render();
+  }
+</script>

@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { publishedTools } from '../../lib/tools';
+import { toolPath } from '../../lib/paths';
+
+const tools = publishedTools();
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title="ツール" description="AIが作った、暮らしや仕事で使える小さな道具。入力した内容はどこにも送られません。">
+  <section class="hero">
+    <h1>ツール</h1>
+    <p>
+      ゲームのほかに、役に立つ小さな道具も作っています。書いた内容や入れた数字は、このページの中だけで使い、どこにも送りません。
+    </p>
+  </section>
+  {
+    tools.length === 0 ? (
+      <p class="empty">まだツールはありません。</p>
+    ) : (
+      <ol class="shelf">
+        {tools.map((tool) => (
+          <li>
+            <a href={toolPath(base, tool.slug)} class="shelf-item" data-new-id={`t:${tool.slug}`}>
+              <span class="shelf-genre">ツール</span>
+              <span class="shelf-title">{tool.title}</span>
+              <span class="shelf-desc">{tool.summary}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+</BaseLayout>

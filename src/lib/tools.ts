@@ -1,0 +1,36 @@
+/** 「ツール」の棚. 作品ごとにページ（src/pages/tools/<slug>.astro）があり、ここには一覧用の情報だけを置く。 */
+
+export interface Tool {
+  slug: string;
+  title: string;
+  /** 一覧に出す、ふつうの言葉の一文。 */
+  summary: string;
+  /** 公開日 YYYY-MM-DD（日本時間）。 */
+  publishedAt: string;
+  draft: boolean;
+  /** 作るのに使ったAI。 */
+  aiTools: string[];
+}
+
+export const TOOLS: Tool[] = [
+  {
+    slug: 'koe-no-jikan',
+    title: '声に出すと何秒？',
+    summary: 'スピーチや自己紹介の原稿を貼ると、読み上げにかかる時間と、何秒のところかがわかります。',
+    publishedAt: '2026-12-12',
+    draft: false,
+    aiTools: ['Claude Opus 5.5', 'Claude Sonnet 5.5'],
+  },
+];
+
+/** 下書きをのぞき、新しい順（同じ日はタイトル順）。新しい配列を返す。 */
+export function publishedTools(tools: readonly Tool[] = TOOLS): Tool[] {
+  return tools
+    .filter((t) => !t.draft)
+    .toSorted((a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.title.localeCompare(b.title, 'ja'));
+}
+
+/** 公開日を日本時間のはじまりの Date にする（新着の並べ替えや日誌用）。 */
+export function toolDate(tool: Tool): Date {
+  return new Date(`${tool.publishedAt}T00:00:00+09:00`);
+}

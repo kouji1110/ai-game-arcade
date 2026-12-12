@@ -10,6 +10,7 @@ import { SEEN_KEY } from './visits';
  * to this site are listed or deleted:
  * - records: `arcade:record:<slug>` (the "あなたの記録" labels)
  * - saves: a game's own keys, which start with `<slug>:` or `<slug>-`
+ * - tools: what a tool keeps, such as a draft text (`tool:<slug>:<name>`)
  * - reader: the reading settings and しおり of 小説 (`aga-reader`, `aga-shiori`), the
  *   list behind the 新着 marks (`aga-seen`) and the site-wide text size (`aga-textsize`)
  */
@@ -17,16 +18,21 @@ export const READER_KEY = 'aga-reader';
 /** Set to `large` by the 「文字を大きく」 button in the header. */
 export const TEXT_SIZE_KEY = 'aga-textsize';
 
+/** Keys kept by a tool page start with this. */
+export const TOOL_PREFIX = 'tool:';
+
 export interface SiteStorage {
   records: string[];
   saves: string[];
+  tools: string[];
   reader: string[];
 }
 
 export function siteStorage(keys: readonly string[], slugs: readonly string[]): SiteStorage {
-  const result: SiteStorage = { records: [], saves: [], reader: [] };
+  const result: SiteStorage = { records: [], saves: [], tools: [], reader: [] };
   for (const key of [...keys].sort()) {
     if (key.startsWith(RECORD_PREFIX)) result.records.push(key);
+    else if (key.startsWith(TOOL_PREFIX)) result.tools.push(key);
     else if (key === READER_KEY || key === TEXT_SIZE_KEY || key === SHIORI_KEY || key === SEEN_KEY) result.reader.push(key);
     else if (slugs.some((slug) => key.startsWith(`${slug}:`) || key.startsWith(`${slug}-`))) result.saves.push(key);
   }

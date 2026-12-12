@@ -7,7 +7,8 @@ import { publishedGames } from '../lib/games';
 import { publishedStories } from '../lib/stories';
 import { publishedMysteries } from '../lib/mysteries';
 import { publishedArtworks } from '../lib/artworks';
-import { galleryPath, gamePath, joinBase, logPath, mysteriesPath, storiesPath } from '../lib/paths';
+import { publishedTools } from '../lib/tools';
+import { galleryPath, gamePath, joinBase, logPath, mysteriesPath, storiesPath, toolsPath } from '../lib/paths';
 
 const base = import.meta.env.BASE_URL;
 const entries = parseDevlog(devlogSource);
@@ -15,6 +16,7 @@ const games = publishedGames(await getCollection('games'));
 const stories = publishedStories(await getCollection('stories'));
 const mysteries = publishedMysteries(await getCollection('mysteries'));
 const artworks = publishedArtworks(await getCollection('artworks'));
+const tools = publishedTools();
 // Every game folder, drafts included: a draft may already have left saves behind.
 const allGames = await getCollection('games');
 const gameIndex = Object.fromEntries(
@@ -48,13 +50,14 @@ const gameIndex = Object.fromEntries(
         <div><dt><a href={storiesPath(base)}>小説</a></dt><dd>{stories.length}<small>話</small></dd></div>
         <div><dt><a href={mysteriesPath(base)}>マーダーミステリー</a></dt><dd>{mysteries.length}<small>件</small></dd></div>
         <div><dt><a href={galleryPath(base)}>ギャラリー</a></dt><dd>{artworks.length}<small>点</small></dd></div>
+        <div><dt><a href={toolsPath(base)}>ツール</a></dt><dd>{tools.length}<small>個</small></dd></div>
       </dl>
     </section>
 
     <section class="about-block">
       <h2>決めごと</h2>
       <ul class="about-rules">
-        <li>載っている作品は、ゲームも小説も絵も、すべてAIが作ったものです。作品ごとのページに、使ったAIを書いています。</li>
+        <li>載っている作品は、ゲームも小説も絵もツールも、すべてAIが作ったものです。作品ごとのページに、使ったAIを書いています。</li>
         <li>すでにある作品のまねや、そのまま使うことはしません。よくある遊び方や題材は使っても、作品は一から作ります。</li>
         <li>実在の人や団体を悪く言うもの、差別的なもの、過度に暴力的・性的なものは載せません。</li>
         <li>マーダーミステリーのようにネタバレのある作品は、プレイヤー用の資料と進行役用の資料をページごと分け、開く前に一度たずねます。</li>
@@ -88,6 +91,11 @@ const gameIndex = Object.fromEntries(
           <ul data-list></ul>
           <button type="button" data-clear="saves">続きと設定を消す</button>
         </div>
+        <div class="storage-group" data-group="tools" hidden>
+          <h3>ツールで書いた文章</h3>
+          <p class="storage-note">「声に出すと何秒？」に書いた原稿の下書き。</p>
+          <button type="button" data-clear="tools">下書きを消す</button>
+        </div>
         <div class="storage-group" data-group="reader" hidden>
           <h3>表示の設定・しおり・新着マーク</h3>
           <p class="storage-note">縦書き・横書き、文字の大きさ、どこまで読んだか。前に来たときにあった作品の一覧（「新着」の印に使います）。</p>
@@ -111,10 +119,11 @@ const gameIndex = Object.fromEntries(
   import { siteStorage, slugOfKey } from '../lib/site-storage';
   import { parseRecord } from '../lib/records';
 
-  type Group = 'records' | 'saves' | 'reader';
+  type Group = 'records' | 'saves' | 'tools' | 'reader';
   const LABELS: Record<Group, string> = {
     records: 'あなたの記録',
     saves: 'ゲームの続きと設定',
+    tools: 'ツールの下書き',
     reader: '表示の設定・しおり・新着マーク',
   };
 
@@ -144,7 +153,7 @@ const gameIndex = Object.fromEntries(
     const render = () => {
       const found = siteStorage(readKeys(), slugs);
       let any = false;
-      for (const group of ['records', 'saves', 'reader'] as Group[]) {
+      for (const group of ['records', 'saves', 'tools', 'reader'] as Group[]) {
         const box = root.querySelector<HTMLElement>(`[data-group="${group}"]`)!;
         const keys = found[group];
         box.hidden = keys.length === 0;
@@ -166,7 +175,7 @@ const gameIndex = Object.fromEntries(
             li.append(name, label);
             list.append(li);
           }
-        } else {
+        } else if (group !== 'tools') {
           // One line per game, however many keys it keeps.
           const titles = new Set(keys.map((k) => games[slugOfKey(k, slugs) ?? '']?.title ?? k));
           for (const title of titles) {

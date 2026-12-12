@@ -4,7 +4,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import LogItems from '../../components/LogItems.astro';
 import devlogSource from '../../../docs/devlog.md?raw';
 import { LOG_KIND_LABELS, formatLogDate, groupByDate, parseDevlog, worksByDay } from '../../lib/devlog';
-import { artworkPath, gamePath, mysteryPath, storyPath } from '../../lib/paths';
+import { artworkPath, gamePath, mysteryPath, storyPath, toolPath } from '../../lib/paths';
+import { publishedTools, toolDate } from '../../lib/tools';
 import { publishedGames } from '../../lib/games';
 import { publishedStories } from '../../lib/stories';
 import { publishedMysteries } from '../../lib/mysteries';
@@ -27,6 +28,7 @@ const added = worksByDay([
   })),
   ...mysteries.map((m) => ({ kind: 'マーダーミステリー', title: m.data.title, href: mysteryPath(base, m.id), publishedAt: m.data.publishedAt })),
   ...artworks.map((a) => ({ kind: 'ギャラリー', title: a.data.title, href: artworkPath(base, a.id), publishedAt: a.data.publishedAt })),
+  ...publishedTools().map((t) => ({ kind: 'ツール', title: t.title, href: toolPath(base, t.slug), publishedAt: toolDate(t) })),
 ]);
 const latest = entries.length - 1;
 /** How many of a day's new works show before 「ほか N 件」. */

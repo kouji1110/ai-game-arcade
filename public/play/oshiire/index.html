@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <title>押し入れにしまう</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #ece5d3;
+        overflow: hidden;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      #codebox {
+        position: fixed;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: rgba(38, 34, 29, 0.55);
+        font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+      }
+      #codebox.open {
+        display: flex;
+      }
+      #codebox form {
+        background: #f7f2e7;
+        color: #26221d;
+        border: 2px solid #26221d;
+        padding: 20px;
+        width: min(320px, 86vw);
+        box-sizing: border-box;
+      }
+      #codebox label {
+        display: block;
+        font-size: 17px;
+        margin-bottom: 4px;
+      }
+      #codebox p {
+        font-size: 14px;
+        margin: 0 0 12px;
+        color: #5a5246;
+      }
+      #codebox input {
+        width: 100%;
+        box-sizing: border-box;
+        font-size: 22px;
+        padding: 8px;
+        border: 2px solid #26221d;
+        background: #fff;
+        font-variant-numeric: tabular-nums;
+      }
+      #codebox .row {
+        display: flex;
+        gap: 8px;
+        margin-top: 14px;
+      }
+      #codebox button {
+        flex: 1;
+        font: inherit;
+        font-size: 17px;
+        padding: 10px;
+        border: 2px solid #26221d;
+        background: #f7f2e7;
+        color: #26221d;
+        cursor: pointer;
+      }
+      #codebox button[type='submit'] {
+        background: #26221d;
+        color: #f7f2e7;
+      }
+      #codebox .err {
+        color: #b8402c;
+        min-height: 1.2em;
+        margin: 6px 0 0;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="game" aria-label="押し入れにしまう"></canvas>
+    <div id="codebox">
+      <form id="codeform">
+        <label for="codeinput">押し入れの番号</label>
+        <p>「7-3021」のような番号を入れると、同じ押し入れが出ます。</p>
+        <input id="codeinput" inputmode="numeric" autocomplete="off" placeholder="7-3021" />
+        <p class="err" id="codeerr"></p>
+        <div class="row">
+          <button type="button" id="codecancel">やめる</button>
+          <button type="submit">遊ぶ</button>
+        </div>
+      </form>
+    </div>
+    <script src="gen.js"></script>
+    <script>
+      'use strict';
+      const G = window.OshiireGen;
+      const SLUG = 'oshiire';
+
+      const W = 600;
+      const H = 800;
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+      let scale = 1;
+      let offsetX = 0;
+      let offsetY = 0;
+      function resize() {
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        scale = Math.min(canvas.width / W, canvas.height / H);
+        offsetX = (canvas.width - W * scale) / 2;
+        offsetY = (canvas.height - H * scale) / 2;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      const SERIF = '"Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif';
+      const SANS = '"Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif';
+      const C = {
+        bg: '#ece5d3',
+        paper: '#f7f2e7',
+        ink: '#26221d',
+        sub: '#5a5246',
+        red: '#b8402c',
+        wood: '#8a6440',
+        woodDark: '#5e4329',
+        inside: '#3a332b',
+        insideLine: '#4a4137',
+        fusuma: '#efe7d2',
+        fusumaLine: '#cdbf9f',
+      };
+      const PALETTE = [
+        '#d6ad78', '#e8e1cf', '#8ea2a6', '#b5604a', '#7f8f64', '#c9a64c',
+        '#757092', '#a87e5c', '#5f8b8b', '#d4917b', '#a19f8e', '#56738f',
+      ];
+
+      // ---- 保存（この端末だけ） ----
+      function load(key, fallback) {
+        try {
+          const v = localStorage.getItem(SLUG + ':' + key);
+          return v === null ? fallback : JSON.parse(v);
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function save(key, value) {
+        try {
+          localStorage.setItem(SLUG + ':' + key, JSON.stringify(value));
+        } catch (e) {}
+      }
+      let endlessLevel = load('level', 1);
+      let bestLevel = load('best', 0);
+      let daily = load('daily', {}); // { 'YYYY-MM-DD': { ms, hints } }
+      let soundOn = load('sound', true);
+
+      function todayJST(offsetDays) {
+        return new Date(Date.now() + 9 * 3600e3 + (offsetDays || 0) * 86400e3).toISOString().slice(0, 10);
+      }
+      function fmtTime(ms) {
+        const s = Math.floor(ms / 1000);
+        const m = Math.floor(s / 60);
+        return m > 0 ? m + '分' + String(s % 60).padStart(2, '0') + '秒' : (s % 60) + '秒';
+      }
+      function fmtClock(ms) {
+        const s = Math.floor(ms / 1000);
+        return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+      }
+      function publishRecord() {
+        const parts = [];
+        if (bestLevel > 0) parts.push('Lv.' + bestLevel + 'までしまえた');
+        const t = daily[todayJST()];
+        if (t) parts.push('今日の5問 ' + fmtTime(t.ms));
+        if (!parts.length) return;
+        try {
+          localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label: parts.join('・').slice(0, 40), updatedAt: Date.now() }));
+        } catch (e) {}
+      }
+      function postResult(text) {
+        try {
+          parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
+        } catch (e) {}
+      }
+
+      // ---- 音 ----
+      let actx = null;
+      function tone(freq, dur, type, vol, delay) {
+        if (!soundOn) return;
+        try {
+          if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+          const t0 = actx.currentTime + (delay || 0);
+          const o = actx.createOscillator();
+          const g = actx.createGain();
+          o.type = type || 'sine';
+          o.frequency.setValueAtTime(freq, t0);
+          o.frequency.exponentialRampToValueAtTime(Math.max(40, freq * 0.6), t0 + dur);
+          g.gain.setValueAtTime(vol || 0.2, t0);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+          o.connect(g).connect(actx.destination);
+          o.start(t0);
+          o.stop(t0 + dur + 0.02);
+        } catch (e) {}
+      }
+      const sfx = {
+        land: () => tone(110, 0.16, 'sine', 0.35),
+        turn: () => tone(520, 0.05, 'triangle', 0.08),
+        bad: () => tone(180, 0.18, 'square', 0.06),
+        clear: () => {
+          tone(392, 0.25, 'triangle', 0.15);
+          tone(523, 0.35, 'triangle', 0.15, 0.12);
+        },
+      };
+
+      // ---- 状態 ----
+      let screen = 'title'; // title | play | clear | dailyDone
+      let mode = 'endless'; // daily | endless | code
+      let P = null; // いまの押し入れ
+      let board = null;
+      let placed = []; // { pid, shape, x, y, at }
+      let tray = []; // 残っている荷物の id（並び順）
+      let shapes = {}; // id -> いまの向きの形
+      let sel = null;
+      let cursorX = 0;
+      let hints = 0;
+      let elapsed = 0; // この押し入れでかかった時間
+      let running = false;
+      let dailyIndex = 0;
+      let dailyCodes = [];
+      let dailyMs = 0;
+      let dailyHints = 0;
+      let message = null; // { text, until, bad }
+      let hint = null; // { pid, x, y, shape }
+      let clearAt = 0;
+      let clearInfo = null;
+      let lastResult = null;
+      let shake = 0;
+      let ui = [];
+
+      function say(text, secs, bad) {
+        message = { text, until: performance.now() + (secs || 2.4) * 1000, bad: !!bad };
+      }
+
+      function startPuzzle(level, seed) {
+        P = G.generate(level, seed);
+        board = G.emptyBoard(P.w, P.h);
+        placed = [];
+        tray = P.tray.slice();
+        shapes = {};
+        for (const p of P.pieces) shapes[p.id] = p.shape;
+        sel = tray[0];
+        cursorX = clampX(Math.floor((P.w - G.width(shapes[sel])) / 2), sel);
+        hints = 0;
+        elapsed = 0;
+        running = true;
+        hint = null;
+        message = null;
+        screen = 'play';
+        layout();
+      }
+      function startDaily() {
+        mode = 'daily';
+        dailyCodes = G.dailyCodes(todayJST());
+        dailyIndex = 0;
+        dailyMs = 0;
+        dailyHints = 0;
+        startPuzzle(dailyCodes[0].level, dailyCodes[0].seed);
+      }
+      function startEndless() {
+        mode = 'endless';
+        startPuzzle(endlessLevel, 100 + Math.floor(Math.random() * 899900));
+      }
+      function startCode(level, seed) {
+        mode = 'code';
+        startPuzzle(level, seed);
+      }
+      function restart() {
+        if (!P) return;
+        const keepTime = elapsed;
+        const keepHints = hints;
+        startPuzzle(P.level, P.seed);
+        elapsed = keepTime; // やりなおしても時計は戻らない
+        hints = keepHints;
+        say('最初からにしました');
+      }
+
+      // ---- 配置 ----
+      let L = {};
+      function layout() {
+        const cell = Math.floor(Math.min(500 / P.w, 330 / P.h, 76));
+        const iw = cell * P.w;
+        const ih = cell * P.h;
+        const bottom = 488;
+        L = { cell, iw, ih, left: Math.round(W / 2 - iw / 2), top: bottom - ih, bottom };
+        const n = P.pieces.length;
+        const cols = Math.min(n, n > 8 ? 6 : n > 4 ? Math.ceil(n / 2) : n);
+        const rows = Math.ceil(n / cols);
+        L.tray = { x: 30, y: 540, w: 540, h: 160, cols, rows };
+      }
+      function clampX(x, pid) {
+        const w = G.width(shapes[pid]);
+        return Math.max(0, Math.min(P.w - w, x));
+      }
+      function landing() {
+        if (sel === null) return null;
+        const shape = shapes[sel];
+        const y = G.dropY(board, shape, cursorX);
+        return { shape, x: cursorX, y };
+      }
+
+      function select(pid) {
+        if (pid === sel) return;
+        sel = pid;
+        cursorX = clampX(cursorX, pid);
+        hint = null;
+      }
+      function turn() {
+        if (sel === null || screen !== 'play') return;
+        const before = G.width(shapes[sel]);
+        shapes[sel] = G.rotate(shapes[sel]);
+        // 回しても、なるべく同じ場所に
+        cursorX = clampX(cursorX + Math.floor((before - G.width(shapes[sel])) / 2), sel);
+        hint = null;
+        sfx.turn();
+      }
+      function move(dx) {
+        if (sel === null) return;
+        cursorX = clampX(cursorX + dx, sel);
+      }
+      function drop() {
+        if (sel === null || screen !== 'play') return;
+        const shape = shapes[sel];
+        const y = G.dropY(board, shape, cursorX);
+        if (y === null) {
+          say(G.height(shape) > P.h ? 'このままでは入りません。回してみてください' : 'そこに入れると、上にはみ出します', 2.4, true);
+          shake = 0.25;
+          sfx.bad();
+          return;
+        }
+        G.place(board, shape, cursorX, y, sel);
+        placed.push({ pid: sel, shape, x: cursorX, y, at: performance.now() });
+        tray = tray.filter((id) => id !== sel);
+        hint = null;
+        sfx.land();
+        if (G.isFull(board)) {
+          finish();
+          return;
+        }
+        sel = tray.length ? tray[0] : null;
+        if (sel !== null) cursorX = clampX(cursorX, sel);
+        if (G.countGaps(board) > 0) say('すきまができました。「もどす」で戻せます', 3.2, true);
+      }
+      function undo() {
+        if (screen !== 'play' || !placed.length) return;
+        const last = placed.pop();
+        for (let i = 0; i < board.cells.length; i++) if (board.cells[i] === last.pid) board.cells[i] = -1;
+        tray.unshift(last.pid);
+        shapes[last.pid] = last.shape;
+        sel = last.pid;
+        cursorX = last.x;
+        hint = null;
+        message = null;
+      }
+      function giveHint() {
+        if (screen !== 'play') return;
+        const sol = new Set(P.pieces.map((p) => G.cellsKey(p.solution)));
+        const wrong = placed.filter((pl) => !sol.has(G.cellsKey(pl.shape.map(([cx, cy]) => [pl.x + cx, pl.y + cy]))));
+        hints++;
+        if (wrong.length) {
+          say('答えとちがう置き方の荷物があります。「もどす」で戻してみてください', 3.6, true);
+          return;
+        }
+        const done = new Set(placed.map((pl) => G.cellsKey(pl.shape.map(([cx, cy]) => [pl.x + cx, pl.y + cy]))));
+        for (const id of P.order) {
+          const piece = P.pieces[id];
+          if (done.has(G.cellsKey(piece.solution))) continue;
+          const target = G.normalize(piece.solution);
+          const key = G.shapeKey(target);
+          const x = Math.min(...piece.solution.map((c) => c[0]));
+          const y = Math.min(...piece.solution.map((c) => c[1]));
+          if (G.dropY(board, target, x) !== y) continue;
+          // 同じ形の荷物なら、どれを使ってもよい
+          const pid = tray.find((t) => {
+            let s = shapes[t];
+            for (let k = 0; k < 4; k++) {
+              if (G.shapeKey(s) === key) return true;
+              s = G.rotate(s);
+            }
+            return false;
+          });
+          if (pid === undefined) continue;
+          sel = pid;
+          shapes[pid] = target;
+          cursorX = x;
+          hint = { pid, x, y, shape: target };
+          say('つぎは、これをここに');
+          return;
+        }
+      }
+
+      function finish() {
+        running = false;
+        screen = 'clear';
+        clearAt = performance.now();
+        sfx.clear();
+        const code = P.code;
+        if (mode === 'endless') {
+          bestLevel = Math.max(bestLevel, P.level);
+          endlessLevel = P.level + 1;
+          save('best', bestLevel);
+          save('level', endlessLevel);
+          publishRecord();
+          lastResult = '押し入れにしまう Lv.' + P.level + '（番号 ' + code + '）を ' + fmtTime(elapsed) + 'でしまえた。\n同じ押し入れ、何秒でいける？';
+          postResult(lastResult);
+        } else if (mode === 'code') {
+          lastResult = '押し入れにしまう 番号 ' + code + ' を ' + fmtTime(elapsed) + 'でしまえた。\nあなたは何秒？';
+          postResult(lastResult);
+        } else {
+          dailyMs += elapsed;
+          dailyHints += hints;
+        }
+        clearInfo = { level: P.level, code, ms: elapsed, hints };
+      }
+      function afterClear() {
+        if (mode === 'daily') {
+          if (dailyIndex < dailyCodes.length - 1) {
+            dailyIndex++;
+            startPuzzle(dailyCodes[dailyIndex].level, dailyCodes[dailyIndex].seed);
+          } else finishDaily();
+        } else if (mode === 'endless') startEndless();
+        else startPuzzle(P.level, P.seed);
+      }
+      let dailyResult = null;
+      function finishDaily() {
+        const today = todayJST();
+        const prev = daily[today];
+        const better = !prev || dailyMs < prev.ms;
+        if (better) daily[today] = { ms: Math.round(dailyMs), hints: dailyHints };
+        // 古い日は60日で消す
+        const keys = Object.keys(daily).sort();
+        while (keys.length > 60) delete daily[keys.shift()];
+        save('daily', daily);
+        publishRecord();
+        const y = daily[todayJST(-1)];
+        let cmp = '';
+        if (y) {
+          const d = Math.round((y.ms - dailyMs) / 1000);
+          cmp = d > 0 ? 'きのうより' + d + '秒はやい' : d < 0 ? 'きのうより' + -d + '秒おそい' : 'きのうと同じ';
+        }
+        dailyResult = { ms: dailyMs, hints: dailyHints, cmp, better, again: !!prev };
+        const md = today.slice(5).replace('-', '/').replace(/^0/, '');
+        lastResult = '押し入れにしまう 今日の5問（' + md + '）\n' + fmtTime(dailyMs) + (dailyHints ? '（ヒント' + dailyHints + '回）' : '（ヒントなし）') + (cmp ? '\n' + cmp : '') + '\n同じ5問、あなたは何分？';
+        postResult(lastResult);
+        screen = 'dailyDone';
+      }
+
+      // ---- 番号を入れる ----
+      const codebox = document.getElementById('codebox');
+      const codeinput = document.getElementById('codeinput');
+      const codeerr = document.getElementById('codeerr');
+      function openCode() {
+        codeerr.textContent = '';
+        codeinput.value = P ? P.code : '';
+        codebox.classList.add('open');
+        setTimeout(() => codeinput.focus(), 30);
+      }
+      function closeCode() {
+        codebox.classList.remove('open');
+        canvas.focus && canvas.focus();
+      }
+      document.getElementById('codecancel').addEventListener('click', closeCode);
+      document.getElementById('codeform').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const c = G.parseCode(codeinput.value);
+        if (!c) {
+          codeerr.textContent = '「7-3021」のように、数字-数字 で入れてください';
+          return;
+        }
+        closeCode();
+        startCode(c.level, c.seed);
+      });
+      codebox.addEventListener('keydown', (e) => {
+        e.stopPropagation();
+        if (e.key === 'Escape') closeCode();
+      });
+      codebox.addEventListener('pointerdown', (e) => {
+        if (e.target === codebox) closeCode();
+      });
+
+      // ---- 入力 ----
+      window.addEventListener('keydown', (e) => {
+        if (codebox.classList.contains('open')) return;
+        const k = e.key;
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Tab'].includes(k)) e.preventDefault();
+        if (k === 'm' || k === 'M') {
+          soundOn = !soundOn;
+          save('sound', soundOn);
+          return;
+        }
+        if (screen === 'title') {
+          if (k === 'Enter' || k === ' ' || k === '1') startDaily();
+          else if (k === '2') startEndless();
+          else if (k === '3') openCode();
+          return;
+        }
+        if (screen === 'clear') {
+          if ((k === 'Enter' || k === ' ') && performance.now() - clearAt > 500) afterClear();
+          else if (k === 'Escape') screen = 'title';
+          return;
+        }
+        if (screen === 'dailyDone') {
+          if (k === 'Enter' || k === ' ' || k === 'Escape') screen = 'title';
+          return;
+        }
+        if (k === 'ArrowLeft' || k === 'a' || k === 'A') move(-1);
+        else if (k === 'ArrowRight' || k === 'd' || k === 'D') move(1);
+        else if (k === 'ArrowUp' || k === 'x' || k === 'X' || k === 'w' || k === 'W') turn();
+        else if (k === 'ArrowDown' || k === ' ' || k === 'Enter' || k === 's' || k === 'S') drop();
+        else if (k === 'Tab' || k === 'e' || k === 'E' || k === 'q' || k === 'Q') {
+          if (!tray.length) return;
+          const back = e.shiftKey || k === 'q' || k === 'Q';
+          const i = tray.indexOf(sel);
+          select(tray[(i + (back ? -1 : 1) + tray.length) % tray.length]);
+        } else if (k === 'z' || k === 'Z' || k === 'Backspace') undo();
+        else if (k === 'r' || k === 'R') restart();
+        else if (k === 'h' || k === 'H') giveHint();
+        else if (k === 'Escape') {
+          running = false;
+          screen = 'title';
+        } else if (/^[1-9]$/.test(k)) {
+          const pid = P.tray[parseInt(k, 10) - 1];
+          if (pid !== undefined && tray.includes(pid)) select(pid);
+        }
+      });
+
+      function toLogical(e) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = canvas.width / rect.width;
+        return { x: ((e.clientX - rect.left) * dpr - offsetX) / scale, y: ((e.clientY - rect.top) * dpr - offsetY) / scale };
+      }
+      function hit(p) {
+        for (let i = ui.length - 1; i >= 0; i--) {
+          const b = ui[i];
+          if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) return b;
+        }
+        return null;
+      }
+      let press = null;
+      const pointer = { x: 0, y: 0, inside: false };
+      function inCloset(p) {
+        return screen === 'play' && p.y > 120 && p.y < L.bottom + 20 && p.x > L.left - 40 && p.x < L.left + L.iw + 40;
+      }
+      function columnAt(p) {
+        return Math.floor((p.x - L.left) / L.cell);
+      }
+      function aimAt(p) {
+        if (sel === null) return cursorX;
+        const w = G.width(shapes[sel]);
+        return clampX(columnAt(p) - Math.floor((w - 1) / 2), sel);
+      }
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        const p = toLogical(e);
+        Object.assign(pointer, p, { inside: true });
+        try {
+          canvas.setPointerCapture(e.pointerId);
+        } catch (err) {}
+        const b = hit(p);
+        if (b && b.piece !== undefined) {
+          const was = sel === b.piece;
+          select(b.piece);
+          press = { kind: 'piece', pid: b.piece, was, sx: p.x, sy: p.y, moved: false };
+          return;
+        }
+        if (b) {
+          press = { kind: 'button', b };
+          return;
+        }
+        if (inCloset(p) && sel !== null) {
+          const x = aimAt(p);
+          press = { kind: 'closet', same: x === cursorX, moved: false, sx: p.x };
+          cursorX = x;
+          return;
+        }
+        press = null;
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        const p = toLogical(e);
+        Object.assign(pointer, p, { inside: true });
+        if (!press) return;
+        if (press.kind === 'piece') {
+          if (!press.moved && Math.hypot(p.x - press.sx, p.y - press.sy) > 12) press.moved = true;
+          if (press.moved && inCloset(p)) cursorX = aimAt(p);
+        } else if (press.kind === 'closet') {
+          const x = aimAt(p);
+          if (x !== cursorX) {
+            cursorX = x;
+            press.moved = true;
+          }
+        }
+      });
+      canvas.addEventListener('pointerleave', () => (pointer.inside = false));
+      function endPress(e) {
+        if (!press) return;
+        const p = toLogical(e);
+        const pr = press;
+        press = null;
+        if (pr.kind === 'button') {
+          const b = hit(p);
+          if (b === pr.b && b.act) b.act();
+        } else if (pr.kind === 'piece') {
+          if (pr.moved) {
+            if (inCloset(p) && p.y < L.bottom + 10) drop();
+          } else if (pr.was) turn();
+        } else if (pr.kind === 'closet') {
+          if (pr.same && !pr.moved) drop();
+        }
+      }
+      canvas.addEventListener('pointerup', endPress);
+      canvas.addEventListener('pointercancel', () => (press = null));
+      document.addEventListener('visibilitychange', () => {
+        last = performance.now();
+      });
+
+      // ---- 描画 ----
+      function rect(x, y, w, h, fill) {
+        ctx.fillStyle = fill;
+        ctx.fillRect(x, y, w, h);
+      }
+      function text(s, x, y, size, color, align, font, weight) {
+        ctx.font = (weight || '') + ' ' + size + 'px ' + (font || SANS);
+        ctx.fillStyle = color || C.ink;
+        ctx.textAlign = align || 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(s, x, y);
+      }
+      function button(label, x, y, w, h, act, opts) {
+        const o = opts || {};
+        const down = press && press.kind === 'button' && press.b && press.b.x === x && press.b.y === y;
+        const fill = o.primary ? C.ink : C.paper;
+        rect(x, y + (down ? 2 : 0), w, h, fill);
+        ctx.strokeStyle = C.ink;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 1, y + 1 + (down ? 2 : 0), w - 2, h - 2);
+        if (o.disabled) {
+          ctx.globalAlpha = 0.4;
+        }
+        if (o.sub) {
+          text(label, x + w / 2, y + h / 2 - 11 + (down ? 2 : 0), o.size || 21, o.primary ? C.paper : C.ink, 'center', SANS, 'bold');
+          text(o.sub, x + w / 2, y + h / 2 + 15 + (down ? 2 : 0), 15, o.primary ? '#d9d1bf' : C.sub, 'center');
+        } else text(label, x + w / 2, y + h / 2 + (down ? 2 : 0), o.size || 19, o.primary ? C.paper : C.ink, 'center', SANS, 'bold');
+        ctx.globalAlpha = 1;
+        ui.push({ x, y, w, h, act: o.disabled ? null : act });
+      }
+
+      // 荷物を1つ描く（cells は左下 0,0 の形、ox,oy は左下マスの左下の画面座標）
+      function drawPiece(shape, ox, oy, cell, color, opts) {
+        const o = opts || {};
+        const set = new Set(shape.map((c) => c.join(',')));
+        ctx.globalAlpha = o.alpha === undefined ? 1 : o.alpha;
+        for (const [cx, cy] of shape) {
+          const x = ox + cx * cell;
+          const y = oy - (cy + 1) * cell;
+          rect(x, y, cell, cell, color);
+          // 上の面に明るい線、下に影
+          if (!set.has(cx + ',' + (cy + 1))) rect(x, y, cell, Math.max(2, cell * 0.08), 'rgba(255,255,255,0.35)');
+          if (!set.has(cx + ',' + (cy - 1))) rect(x, y + cell - Math.max(2, cell * 0.08), cell, Math.max(2, cell * 0.08), 'rgba(0,0,0,0.18)');
+        }
+        ctx.strokeStyle = o.line || 'rgba(38,34,29,0.85)';
+        ctx.lineWidth = o.lineWidth || Math.max(1.5, cell * 0.05);
+        ctx.beginPath();
+        for (const [cx, cy] of shape) {
+          const x = ox + cx * cell;
+          const y = oy - (cy + 1) * cell;
+          if (!set.has(cx + ',' + (cy + 1))) { ctx.moveTo(x, y); ctx.lineTo(x + cell, y); }
+          if (!set.has(cx + ',' + (cy - 1))) { ctx.moveTo(x, y + cell); ctx.lineTo(x + cell, y + cell); }
+          if (!set.has(cx - 1 + ',' + cy)) { ctx.moveTo(x, y); ctx.lineTo(x, y + cell); }
+          if (!set.has(cx + 1 + ',' + cy)) { ctx.moveTo(x + cell, y); ctx.lineTo(x + cell, y + cell); }
+        }
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      function ghost(shape, ox, oy, cell, color, dashed) {
+        ctx.save();
+        ctx.setLineDash(dashed ? [6, 5] : []);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.fillStyle = color;
+        for (const [cx, cy] of shape) {
+          const x = ox + cx * cell;
+          const y = oy - (cy + 1) * cell;
+          ctx.globalAlpha = 0.22;
+          ctx.fillRect(x + 2, y + 2, cell - 4, cell - 4);
+          ctx.globalAlpha = 0.95;
+          ctx.strokeRect(x + 3, y + 3, cell - 6, cell - 6);
+        }
+        ctx.restore();
+      }
+
+      function drawCloset(now, closeT) {
+        const { cell, iw, ih, left, top, bottom } = L;
+        const f = Math.max(10, cell * 0.22);
+        // 枠
+        rect(left - f, top - f, iw + f * 2, ih + f * 2, C.wood);
+        rect(left - f, bottom, iw + f * 2, f, C.woodDark);
+        rect(left, top, iw, ih, C.inside);
+        ctx.strokeStyle = C.insideLine;
+        ctx.lineWidth = 1;
+        for (let x = 1; x < P.w; x++) {
+          ctx.beginPath();
+          ctx.moveTo(left + x * cell + 0.5, top);
+          ctx.lineTo(left + x * cell + 0.5, bottom);
+          ctx.stroke();
+        }
+        for (let y = 1; y < P.h; y++) {
+          ctx.beginPath();
+          ctx.moveTo(left, top + y * cell + 0.5);
+          ctx.lineTo(left + iw, top + y * cell + 0.5);
+          ctx.stroke();
+        }
+        // 入っている荷物
+        for (const pl of placed) {
+          const age = (now - pl.at) / 1000;
+          const fall = age < 0.14 ? (1 - age / 0.14) * Math.min(3, P.h - pl.y) * cell : 0;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(left, top - 4 * cell, iw, ih + 4 * cell);
+          ctx.clip();
+          drawPiece(pl.shape, left + pl.x * cell, bottom - pl.y * cell - fall, cell, PALETTE[pl.pid % PALETTE.length]);
+          ctx.restore();
+        }
+        // すきま
+        for (let x = 0; x < P.w; x++) {
+          let covered = false;
+          for (let y = P.h - 1; y >= 0; y--) {
+            if (G.at(board, x, y) !== -1) covered = true;
+            else if (covered) {
+              const cx = left + x * cell;
+              const cy = bottom - (y + 1) * cell;
+              ctx.strokeStyle = C.red;
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              ctx.moveTo(cx + cell * 0.25, cy + cell * 0.25);
+              ctx.lineTo(cx + cell * 0.75, cy + cell * 0.75);
+              ctx.moveTo(cx + cell * 0.75, cy + cell * 0.25);
+              ctx.lineTo(cx + cell * 0.25, cy + cell * 0.75);
+              ctx.stroke();
+            }
+          }
+        }
+        // ふすま（あいているときは両わきに重ねて寄せる）
+        const fw = iw / 2;
+        const open = 1 - (closeT || 0);
+        const lx = left - f - fw * 0.55 * open - (open > 0 ? 0 : 0);
+        const slideL = left + (-fw * 0.95) * open;
+        const slideR = left + fw + fw * 0.95 * open;
+        drawFusuma(slideL, top - f, fw, ih + f, open);
+        drawFusuma(slideR, top - f, fw, ih + f, open);
+        void lx;
+      }
+      function drawFusuma(x, y, w, h, open) {
+        if (open > 0.98) {
+          // あいているときは細く見せる
+          w = w * 0.08 + 6;
+          x = x < L.left ? L.left - L.cell * 0.22 - w : L.left + L.iw + L.cell * 0.22;
+        }
+        rect(x, y, w, h, C.fusuma);
+        ctx.strokeStyle = C.woodDark;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
+        if (w > 30) {
+          ctx.strokeStyle = C.fusumaLine;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + 10, y + 10, w - 20, h - 20);
+          // 引き手
+          ctx.beginPath();
+          ctx.arc(x + (x < L.left + L.iw / 2 ? w - 16 : 16), y + h / 2, 6, 0, Math.PI * 2);
+          ctx.strokeStyle = C.woodDark;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      }
+
+      function drawTray() {
+        const T = L.tray;
+        const n = P.tray.length;
+        const sw = T.w / T.cols;
+        const sh = T.h / T.rows;
+        P.tray.forEach((pid, i) => {
+          const c = i % T.cols;
+          const r = Math.floor(i / T.cols);
+          const x = T.x + c * sw;
+          const y = T.y + r * sh;
+          const has = tray.includes(pid);
+          if (pid === sel && has) {
+            rect(x + 3, y + 3, sw - 6, sh - 6, '#fffaf0');
+            ctx.strokeStyle = C.red;
+            ctx.lineWidth = 3;
+            ctx.strokeRect(x + 4.5, y + 4.5, sw - 9, sh - 9);
+          }
+          if (has) {
+            const s = shapes[pid];
+            const cell = Math.floor(Math.min((sw - 22) / G.width(s), (sh - 22) / G.height(s), L.cell, 42));
+            const pw = cell * G.width(s);
+            const ph = cell * G.height(s);
+            drawPiece(s, x + sw / 2 - pw / 2, y + sh / 2 + ph / 2, cell, PALETTE[pid % PALETTE.length]);
+            ui.push({ x, y, w: sw, h: sh, piece: pid });
+          } else {
+            ctx.strokeStyle = 'rgba(38,34,29,0.18)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 4]);
+            ctx.strokeRect(x + 10.5, y + 10.5, sw - 21, sh - 21);
+            ctx.setLineDash([]);
+          }
+          void n;
+        });
+      }
+
+      function header(now) {
+        rect(0, 0, W, 64, C.paper);
+        rect(0, 64, W, 2, C.ink);
+        let label;
+        if (mode === 'daily') label = '今日の5問　' + (dailyIndex + 1) + ' / 5';
+        else label = 'Lv.' + P.level;
+        text(label, 24, 33, 22, C.ink, 'left', SANS, 'bold');
+        text('番号 ' + P.code, 24 + ctx.measureText(label).width + 18, 34, 16, C.sub);
+        const t = mode === 'daily' ? dailyMs + elapsed : elapsed;
+        text(fmtClock(t), W - 24, 33, 26, C.ink, 'right', SANS, 'bold');
+        void now;
+        const by = 78;
+        const bw = 128;
+        const gap = 12;
+        const bx = (W - (bw * 4 + gap * 3)) / 2;
+        button('もどす', bx, by, bw, 40, undo, { size: 17, disabled: !placed.length });
+        button('最初から', bx + (bw + gap), by, bw, 40, restart, { size: 17 });
+        button('ヒント', bx + (bw + gap) * 2, by, bw, 40, giveHint, { size: 17 });
+        button('やめる', bx + (bw + gap) * 3, by, bw, 40, () => {
+          running = false;
+          screen = 'title';
+        }, { size: 17 });
+      }
+
+      function drawPlay(now) {
+        rect(0, 0, W, H, C.bg);
+        header(now);
+        let sx = 0;
+        if (shake > 0) sx = Math.sin(now / 18) * 6 * (shake / 0.25);
+        ctx.save();
+        ctx.translate(sx, 0);
+        const closeT = screen === 'clear' ? Math.min(1, (now - clearAt) / 550) : 0;
+        drawCloset(now, closeT);
+        // ねらっている場所
+        if (screen === 'play' && sel !== null) {
+          const shape = shapes[sel];
+          const y = G.dropY(board, shape, cursorX);
+          const { cell, left, top, bottom } = L;
+          // 列の目印
+          ctx.fillStyle = 'rgba(184,64,44,0.9)';
+          const mx = left + (cursorX + G.width(shape) / 2) * cell;
+          ctx.beginPath();
+          ctx.moveTo(mx - 9, top - cell * 0.22 - 18);
+          ctx.lineTo(mx + 9, top - cell * 0.22 - 18);
+          ctx.lineTo(mx, top - cell * 0.22 - 6);
+          ctx.fill();
+          if (y !== null) {
+            ghost(shape, left + cursorX * cell, bottom - y * cell, cell, hint && hint.pid === sel ? '#f2c14e' : '#ffffff', !!(hint && hint.pid === sel));
+          } else {
+            const gy = Math.max(...[0, ...placed.map(() => 0)]);
+            void gy;
+            ghost(shape, left + cursorX * cell, top, cell, C.red, true);
+          }
+        }
+        ctx.restore();
+        // 案内
+        if (screen === 'play') {
+          if (message && now < message.until) {
+            text(message.text, W / 2, 520, 18, message.bad ? C.red : C.ink, 'center', SANS, 'bold');
+          } else if (!placed.length) {
+            text('荷物をえらぶ → 落とす列をタップ → もう一度タップで落とす', W / 2, 520, 17, C.sub, 'center');
+          }
+        }
+        rect(30, 537, 540, 1, 'rgba(38,34,29,0.35)');
+        drawTray();
+        const by = 712;
+        button('回す', 30, by, 260, 64, turn, { size: 24, disabled: sel === null || screen !== 'play' });
+        button('落とす', 310, by, 260, 64, drop, { size: 24, primary: true, disabled: sel === null || screen !== 'play' });
+        if (screen === 'clear') drawClear(now);
+      }
+
+      function panel(y, h) {
+        rect(40, y, W - 80, h, C.paper);
+        ctx.strokeStyle = C.ink;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(41, y + 1, W - 82, h - 2);
+      }
+      function drawClear(now) {
+        const t = (now - clearAt) / 1000;
+        if (t < 0.6) return;
+        ui = [];
+        ctx.fillStyle = 'rgba(38,34,29,0.35)';
+        ctx.fillRect(0, 0, W, H);
+        panel(230, 330);
+        text('しまえました', W / 2, 290, 40, C.ink, 'center', SERIF, 'bold');
+        const info = clearInfo;
+        text(fmtTime(info.ms) + (info.hints ? '　ヒント' + info.hints + '回' : ''), W / 2, 346, 24, C.ink, 'center');
+        if (mode === 'daily') {
+          text('のこり ' + (dailyCodes.length - 1 - dailyIndex) + ' 問', W / 2, 386, 18, C.sub, 'center');
+          button(dailyIndex < dailyCodes.length - 1 ? 'つぎの押し入れ' : '結果を見る', 140, 440, 320, 64, afterClear, { primary: true, size: 22 });
+        } else if (mode === 'endless') {
+          text('番号 ' + info.code + '　つぎは Lv.' + (info.level + 1), W / 2, 386, 18, C.sub, 'center');
+          button('つぎの押し入れ', 70, 440, 250, 64, afterClear, { primary: true, size: 22 });
+          button('おわる', 336, 440, 194, 64, () => (screen = 'title'), { size: 20 });
+        } else {
+          text('番号 ' + info.code, W / 2, 386, 18, C.sub, 'center');
+          button('もう一度', 70, 440, 250, 64, afterClear, { primary: true, size: 22 });
+          button('おわる', 336, 440, 194, 64, () => (screen = 'title'), { size: 20 });
+        }
+      }
+
+      function drawDailyDone() {
+        rect(0, 0, W, H, C.bg);
+        text('今日の5問', W / 2, 92, 26, C.sub, 'center', SANS, 'bold');
+        text(fmtTime(dailyResult.ms), W / 2, 160, 64, C.ink, 'center', SERIF, 'bold');
+        text(dailyResult.hints ? 'ヒント ' + dailyResult.hints + ' 回' : 'ヒントなし', W / 2, 220, 20, C.sub, 'center');
+        if (dailyResult.cmp) text(dailyResult.cmp, W / 2, 260, 24, C.red, 'center', SANS, 'bold');
+        if (dailyResult.again) text(dailyResult.better ? '今日の記録を更新しました' : '今日の記録は前のままです', W / 2, 296, 17, C.sub, 'center');
+        drawWeek(330);
+        button('タイトルへ', 150, 650, 300, 64, () => (screen = 'title'), { primary: true, size: 22 });
+      }
+      // 7日ぶんの棒グラフ（短いほど速い）
+      function drawWeek(y0) {
+        text('この1週間', 60, y0 + 10, 17, C.ink, 'left', SANS, 'bold');
+        const days = [];
+        for (let i = 6; i >= 0; i--) days.push(todayJST(-i));
+        const vals = days.map((d) => (daily[d] ? daily[d].ms : null));
+        const max = Math.max(60000, ...vals.filter((v) => v !== null));
+        const bw = 56;
+        const gap = (480 - bw * 7) / 6;
+        const base = y0 + 250;
+        rect(60, base, 480, 2, C.ink);
+        days.forEach((d, i) => {
+          const x = 60 + i * (bw + gap);
+          const v = vals[i];
+          const label = i === 6 ? '今日' : i === 5 ? 'きのう' : Number(d.slice(8)) + '日';
+          text(label, x + bw / 2, base + 20, 15, i === 6 ? C.red : C.sub, 'center');
+          if (v === null) {
+            text('—', x + bw / 2, base - 14, 15, C.sub, 'center');
+            return;
+          }
+          const h = Math.max(6, (v / max) * 180);
+          rect(x, base - h, bw, h, i === 6 ? C.red : '#a19a88');
+          text(fmtClock(v), x + bw / 2, base - h - 14, 15, C.ink, 'center');
+        });
+      }
+
+      function drawTitle(now) {
+        rect(0, 0, W, H, C.bg);
+        // 飾りの押し入れ
+        const demo = TITLE_DEMO;
+        const cell = 34;
+        const left = W / 2 - (cell * 6) / 2;
+        const bottom = 300;
+        rect(left - 10, bottom - cell * 4 - 10, cell * 6 + 20, cell * 4 + 20, C.wood);
+        rect(left, bottom - cell * 4, cell * 6, cell * 4, C.inside);
+        const k = Math.floor(now / 900) % (demo.length + 3);
+        demo.slice(0, Math.min(k, demo.length)).forEach((d, i) => drawPiece(d.s, left + d.x * cell, bottom - d.y * cell, cell, PALETTE[(i * 5) % PALETTE.length]));
+        text('押し入れにしまう', W / 2, 362, 46, C.ink, 'center', SERIF, 'bold');
+        text('荷物は上から落ちて、下にあるものの上で止まります。', W / 2, 414, 17, C.ink, 'center');
+        text('すきまなく全部しまえたら、ふすまが閉まります。', W / 2, 440, 17, C.ink, 'center');
+        text('押し入れは毎回その場で作るので、終わりはありません。', W / 2, 466, 17, C.sub, 'center');
+        const t = daily[todayJST()];
+        button('今日の5問', 90, 500, 420, 74, startDaily, { primary: true, sub: t ? '今日の記録 ' + fmtTime(t.ms) + '（もう一度もできます）' : '毎日かわる5問。きのうの自分と比べられます' });
+        button('どんどん遊ぶ', 90, 588, 420, 74, startEndless, { sub: 'Lv.' + endlessLevel + ' から。しまうたびに少し大きくなります' });
+        button('番号で遊ぶ', 90, 676, 420, 60, openCode, { size: 19 });
+        text((soundOn ? '音あり' : '音なし') + '（M で切りかえ）', W / 2, 766, 14, C.sub, 'center');
+        ui.push({ x: 200, y: 752, w: 200, h: 30, act: () => { soundOn = !soundOn; save('sound', soundOn); } });
+      }
+      const TITLE_DEMO = [
+        { s: [[0, 0], [1, 0], [2, 0], [0, 1]], x: 0, y: 0 },
+        { s: [[0, 0], [1, 0], [2, 0], [2, 1]], x: 3, y: 0 },
+        { s: [[1, 0], [0, 1], [1, 1], [2, 1], [3, 1]], x: 1, y: 1 },
+        { s: [[0, 0], [0, 1], [0, 2]], x: 0, y: 1 },
+        { s: [[0, 0], [0, 1], [1, 1]], x: 5, y: 1 },
+        { s: [[0, 0], [1, 0], [2, 0], [3, 0], [2, 1]], x: 1, y: 2 },
+        { s: [[0, 0], [1, 0], [0, 1]], x: 4, y: 2 },
+        { s: [[0, 0], [1, 0], [2, 0]], x: 1, y: 3 },
+        { s: [[0, 0], [1, 0]], x: 4, y: 3 },
+      ];
+
+      let last = performance.now();
+      function loop(now) {
+        const dt = Math.min((now - last) / 1000, 0.1);
+        last = now;
+        if (running && screen === 'play' && !document.hidden) elapsed += dt * 1000;
+        if (shake > 0) shake = Math.max(0, shake - dt);
+        ui = [];
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.fillStyle = C.bg;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
+        if (screen === 'title') drawTitle(now);
+        else if (screen === 'dailyDone') drawDailyDone();
+        else drawPlay(now);
+        requestAnimationFrame(loop);
+      }
+
+      // ?p=7-3021 で、その番号の押し入れから始める
+      try {
+        const q = new URLSearchParams(location.search).get('p');
+        const c = q && G.parseCode(q);
+        if (c) startCode(c.level, c.seed);
+      } catch (e) {}
+      requestAnimationFrame(loop);
+    </script>
+  </body>
+</html>

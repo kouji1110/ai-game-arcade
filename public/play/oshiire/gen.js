@@ -1,0 +1,298 @@
+// 押し入れにしまう: 盤面づくり。
+// 長方形の押し入れを荷物（ブロック）に切り分け、上から落として必ず埋められる順番があることを
+// 実際に落としてみて確かめてから出す。同じ「レベル・番号」からは、いつも同じ押し入れができる。
+// y は下から数える（0 がいちばん下の段）。
+(function (root) {
+  'use strict';
+
+  function rng(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // レベルごとの押し入れの大きさと荷物の大きさ（マスの数）。12 から先は同じ大きさで、ひっかかりが増える。
+  const SPECS = [
+    null,
+    { w: 4, h: 3, min: 2, max: 3, hooks: 0 },
+    { w: 4, h: 3, min: 2, max: 4, hooks: 1 },
+    { w: 5, h: 3, min: 3, max: 4, hooks: 1 },
+    { w: 5, h: 4, min: 3, max: 4, hooks: 1 },
+    { w: 5, h: 4, min: 3, max: 5, hooks: 2 },
+    { w: 6, h: 4, min: 3, max: 5, hooks: 2 },
+    { w: 6, h: 5, min: 3, max: 5, hooks: 2 },
+    { w: 6, h: 5, min: 4, max: 5, hooks: 3 },
+    { w: 7, h: 5, min: 3, max: 5, hooks: 3 },
+    { w: 7, h: 5, min: 4, max: 5, hooks: 3 },
+    { w: 7, h: 6, min: 4, max: 5, hooks: 4 },
+    { w: 8, h: 6, min: 4, max: 5, hooks: 4 },
+  ];
+
+  function levelSpec(level) {
+    const l = Math.max(1, Math.floor(level) || 1);
+    if (l < SPECS.length) return SPECS[l];
+    const last = SPECS[SPECS.length - 1];
+    return { w: last.w, h: last.h, min: last.min, max: last.max, hooks: Math.min(7, last.hooks + Math.floor((l - 12) / 3)) };
+  }
+
+  // ---- 形の操作 ----
+  function normalize(cells) {
+    let mx = Infinity;
+    let my = Infinity;
+    for (const [x, y] of cells) {
+      if (x < mx) mx = x;
+      if (y < my) my = y;
+    }
+    return cells.map(([x, y]) => [x - mx, y - my]).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+  }
+  // 時計回りに90度（y は上向き）
+  function rotate(cells) {
+    return normalize(cells.map(([x, y]) => [y, -x]));
+  }
+  function shapeKey(cells) {
+    return normalize(cells)
+      .map((c) => c.join(','))
+      .join(' ');
+  }
+  function cellsKey(cells) {
+    return cells
+      .map((c) => c.slice())
+      .sort((a, b) => a[1] - b[1] || a[0] - b[0])
+      .map((c) => c.join(','))
+      .join(' ');
+  }
+  function width(cells) {
+    return Math.max(...cells.map((c) => c[0])) + 1;
+  }
+  function height(cells) {
+    return Math.max(...cells.map((c) => c[1])) + 1;
+  }
+
+  // ---- 盤（押し入れの中） ----
+  function emptyBoard(w, h) {
+    return { w, h, cells: new Array(w * h).fill(-1) };
+  }
+  function at(board, x, y) {
+    return board.cells[y * board.w + x];
+  }
+  // 形 shape（左下が 0,0）を左端 x の列から上から落としたときの y（左下の段）。入らなければ null。
+  function dropY(board, shape, x) {
+    if (x < 0 || x + width(shape) > board.w) return null;
+    let y = board.h; // 押し入れのすぐ上から
+    const fits = (yy) => shape.every(([cx, cy]) => {
+      const py = yy + cy;
+      if (py < 0) return false;
+      if (py >= board.h) return true;
+      return at(board, x + cx, py) === -1;
+    });
+    // 上から入れるので、通り道がふさがっていたら入らない（押し入れより上は空いている）
+    while (y - 1 >= 0 && fits(y - 1)) y--;
+    if (y + height(shape) > board.h) return null; // はみ出す
+    return y;
+  }
+  function place(board, shape, x, y, id) {
+    for (const [cx, cy] of shape) board.cells[(y + cy) * board.w + (x + cx)] = id;
+  }
+  // 空いているのに、真上がふさがっているマス（もう埋められないすきま）の数
+  function countGaps(board) {
+    let n = 0;
+    for (let x = 0; x < board.w; x++) {
+      let covered = false;
+      for (let y = board.h - 1; y >= 0; y--) {
+        if (at(board, x, y) !== -1) covered = true;
+        else if (covered) n++;
+      }
+    }
+    return n;
+  }
+  function isFull(board) {
+    return board.cells.every((c) => c !== -1);
+  }
+
+  // ---- 切り分け ----
+  function partition(w, h, min, max, rand) {
+    const owner = new Array(w * h).fill(-1);
+    const pieces = [];
+    const nb = (i) => {
+      const x = i % w;
+      const y = (i - x) / w;
+      const out = [];
+      if (x > 0) out.push(i - 1);
+      if (x < w - 1) out.push(i + 1);
+      if (y > 0) out.push(i - w);
+      if (y < h - 1) out.push(i + w);
+      return out;
+    };
+    for (;;) {
+      const free = [];
+      for (let i = 0; i < owner.length; i++) if (owner[i] === -1) free.push(i);
+      if (!free.length) break;
+      // 空きマスの少ないところ（角やすみ）から切ると、小さな取り残しが出にくい
+      let best = [];
+      let bestN = 9;
+      for (const i of free) {
+        const n = nb(i).filter((j) => owner[j] === -1).length;
+        if (n < bestN) {
+          bestN = n;
+          best = [i];
+        } else if (n === bestN) best.push(i);
+      }
+      const start = best[Math.floor(rand() * best.length)];
+      const target = min + Math.floor(rand() * (max - min + 1));
+      const id = pieces.length;
+      const mine = [start];
+      owner[start] = id;
+      while (mine.length < target) {
+        const front = [];
+        for (const i of mine) for (const j of nb(i)) if (owner[j] === -1 && !front.includes(j)) front.push(j);
+        if (!front.length) break;
+        const j = front[Math.floor(rand() * front.length)];
+        owner[j] = id;
+        mine.push(j);
+      }
+      pieces.push(mine);
+    }
+    // 小さすぎる切れ端は、となりの荷物にくっつける
+    for (let id = 0; id < pieces.length; id++) {
+      const mine = pieces[id];
+      if (!mine.length || mine.length >= min) continue;
+      const cands = new Set();
+      for (const i of mine) for (const j of nb(i)) if (owner[j] !== id) cands.add(owner[j]);
+      const list = [...cands].filter((o) => pieces[o].length + mine.length <= max + 1);
+      if (!list.length) return null;
+      list.sort((a, b) => pieces[a].length - pieces[b].length);
+      const to = list[0];
+      for (const i of mine) owner[i] = to;
+      pieces[to] = pieces[to].concat(mine);
+      pieces[id] = [];
+    }
+    return pieces.filter((p) => p.length).map((p) => p.map((i) => [i % w, Math.floor(i / w)]));
+  }
+
+  // 下の荷物から順に入れていく順番（入れられないなら null）
+  function stackOrder(w, h, pieces, rand) {
+    const owner = new Array(w * h).fill(-1);
+    pieces.forEach((p, id) => p.forEach(([x, y]) => (owner[y * w + x] = id)));
+    const after = pieces.map(() => new Set());
+    const need = pieces.map(() => 0);
+    for (let x = 0; x < w; x++) {
+      for (let y = 1; y < h; y++) {
+        const lo = owner[(y - 1) * w + x];
+        const hi = owner[y * w + x];
+        if (lo !== hi && !after[lo].has(hi)) {
+          after[lo].add(hi);
+          need[hi]++;
+        }
+      }
+    }
+    const order = [];
+    let ready = need.map((n, i) => (n === 0 ? i : -1)).filter((i) => i >= 0);
+    while (ready.length) {
+      const k = Math.floor(rand() * ready.length);
+      const id = ready.splice(k, 1)[0];
+      order.push(id);
+      for (const j of after[id]) if (--need[j] === 0) ready.push(j);
+    }
+    return order.length === pieces.length ? order : null;
+  }
+
+  // ほかの荷物の上に「ひさし」のようにかぶさる荷物の数（順番を考えないといけない荷物）
+  function countHooks(w, pieces) {
+    let n = 0;
+    for (const p of pieces) {
+      const lowest = new Map();
+      for (const [x, y] of p) if (!lowest.has(x) || y < lowest.get(x)) lowest.set(x, y);
+      const minY = Math.min(...lowest.values());
+      if ([...lowest.values()].some((y) => y > minY)) n++;
+    }
+    return n;
+  }
+
+  // 実際に落として、答えの位置にぴったり止まるかを確かめる
+  function verify(w, h, pieces, order) {
+    const board = emptyBoard(w, h);
+    for (const id of order) {
+      const cells = pieces[id];
+      const shape = normalize(cells);
+      const x0 = Math.min(...cells.map((c) => c[0]));
+      const y0 = Math.min(...cells.map((c) => c[1]));
+      const y = dropY(board, shape, x0);
+      if (y !== y0) return false;
+      place(board, shape, x0, y, id);
+    }
+    return isFull(board) && countGaps(board) === 0;
+  }
+
+  function parseCode(code) {
+    const m = /^\s*(\d{1,3})\s*[-ー－‐]\s*(\d{1,6})\s*$/.exec(String(code || ''));
+    if (!m) return null;
+    const level = parseInt(m[1], 10);
+    const seed = parseInt(m[2], 10);
+    if (level < 1 || level > 999) return null;
+    return { level, seed };
+  }
+  function makeCode(level, seed) {
+    return level + '-' + seed;
+  }
+
+  function generate(level, seed) {
+    const spec = levelSpec(level);
+    const rand = rng((seed * 2654435761) ^ (level * 40503));
+    let fallback = null;
+    for (let tries = 0; tries < 400; tries++) {
+      const pieces = partition(spec.w, spec.h, spec.min, spec.max, rand);
+      if (!pieces) continue;
+      const order = stackOrder(spec.w, spec.h, pieces, rand);
+      if (!order || !verify(spec.w, spec.h, pieces, order)) continue;
+      // 押し入れの幅いっぱいの一本ものは、つまらないので避ける
+      if (pieces.some((p) => p.length === spec.w && new Set(p.map((c) => c[1])).size === 1)) continue;
+      const hooks = countHooks(spec.w, pieces);
+      const puzzle = build(level, seed, spec, pieces, order, rand, hooks);
+      if (hooks >= spec.hooks) return puzzle;
+      if (!fallback || hooks > fallback.hooks) fallback = puzzle;
+    }
+    return fallback;
+  }
+
+  function build(level, seed, spec, pieces, order, rand, hooks) {
+    const list = pieces.map((cells, id) => {
+      let shape = normalize(cells);
+      const turns = Math.floor(rand() * 4);
+      for (let t = 0; t < turns; t++) shape = rotate(shape);
+      return { id, solution: cells.map((c) => c.slice()), shape };
+    });
+    // 並べる順はばらばらに
+    const tray = list.map((p) => p.id);
+    for (let i = tray.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [tray[i], tray[j]] = [tray[j], tray[i]];
+    }
+    return { level, seed, code: makeCode(level, seed), w: spec.w, h: spec.h, pieces: list, order, tray, hooks };
+  }
+
+  // 日本時間の日付から、その日の5問をつくる
+  const DAILY_LEVELS = [3, 5, 7, 9, 11];
+  function dailySeed(dateStr, i) {
+    let h = 2166136261;
+    const s = dateStr + '#' + i;
+    for (let k = 0; k < s.length; k++) {
+      h ^= s.charCodeAt(k);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) % 900000 + 100;
+  }
+  function dailyCodes(dateStr) {
+    return DAILY_LEVELS.map((level, i) => ({ level, seed: dailySeed(dateStr, i) }));
+  }
+
+  const api = {
+    rng, levelSpec, normalize, rotate, shapeKey, cellsKey, width, height,
+    emptyBoard, at, dropY, place, countGaps, isFull,
+    partition, stackOrder, countHooks, verify, generate, parseCode, makeCode, dailyCodes,
+  };
+  root.OshiireGen = api;
+})(typeof window !== 'undefined' ? window : globalThis);

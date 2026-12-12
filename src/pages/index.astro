@@ -11,16 +11,18 @@ import { mysteryFormat, publishedMysteries } from '../lib/mysteries';
 import { publishedArtworks } from '../lib/artworks';
 import ArtFrame from '../components/ArtFrame.astro';
 import DailyPrint from '../components/DailyPrint.astro';
-import { gamePath, gamesPath, galleryPath, logPath, thumbnailPath, mysteriesPath, mysteryPath, storiesPath, storyPath } from '../lib/paths';
+import { gamePath, gamesPath, galleryPath, logPath, toolPath, toolsPath, thumbnailPath, mysteriesPath, mysteryPath, storiesPath, storyPath } from '../lib/paths';
 import devlogSource from '../../docs/devlog.md?raw';
 import { formatLogDate, parseDevlog } from '../lib/devlog';
 import { kidsPath } from '../lib/kodomo';
+import { publishedTools } from '../lib/tools';
 
 const games = publishedGames(await getCollection('games'));
 const tags = collectTags(games);
 const allStories = publishedStories(await getCollection('stories'));
 const allMysteries = publishedMysteries(await getCollection('mysteries'));
 const allArtworks = publishedArtworks(await getCollection('artworks'));
+const tools = publishedTools();
 const stories = allStories.slice(0, 3);
 // A serial counts as one work, so the count matches the shelf on /stories/.
 const storyWorks = shelfEntries(allStories).length;
@@ -50,6 +52,7 @@ const todayFirst = todayData[0];
 const dailies = [
   { slug: 'mannaka-no-ji', label: 'きょうの五問', note: 'まんなかの字・熟語パズル' },
   { slug: 'jubako-zume', label: 'きょうのカードパズル', note: '重箱づめ・今日はだれでも同じ札' },
+  { slug: 'oshiire', label: 'きょうの押し入れ', note: '押し入れにしまう・毎日かわる5問' },
 ]
   .filter((d) => games.some((g) => g.id === d.slug))
   .map((d) => ({ ...d, href: gamePath(base, d.slug) }));
@@ -102,6 +105,7 @@ const dailies = [
         <a href={storiesPath(base)}>小説 <b>{storyWorks}</b></a>
         <a href={mysteriesPath(base)}>ミステリー <b>{allMysteries.length}</b></a>
         <a href={galleryPath(base)}>絵 <b>{allArtworks.length}</b></a>
+        <a href={toolsPath(base)}>ツール <b>{tools.length}</b></a>
       </p>
     </div>
   </section>
@@ -189,6 +193,28 @@ const dailies = [
             <ArtFrame work={work} compact />
           ))}
         </div>
+      </section>
+    )
+  }
+  {
+    tools.length > 0 && (
+      <section class="home-section" aria-labelledby="home-tools-title">
+        <div class="sec-head">
+          <h2 id="home-tools-title">ツール</h2>
+          <span class="sec-count">暮らしの役に立つ道具</span>
+          <a class="sec-more" href={toolsPath(base)}>もっと見る</a>
+        </div>
+        <ol class="shelf">
+          {tools.slice(0, 2).map((tool) => (
+            <li>
+              <a href={toolPath(base, tool.slug)} class="shelf-item" data-new-id={`t:${tool.slug}`}>
+                <span class="shelf-genre">ツール</span>
+                <span class="shelf-title">{tool.title}</span>
+                <span class="shelf-desc">{tool.summary}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
       </section>
     )
   }

@@ -238,6 +238,12 @@ main:focus {
 }
 
 @media (max-width: 430px) {
+  .site-nav {
+    gap: 0 6px;
+  }
+  .site-nav a {
+    font-size: 0.8rem;
+  }
   .site-nav .nav-long {
     display: none;
   }
@@ -3087,4 +3093,388 @@ ruby rt {
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* ---------- ツール ---------- */
+
+.tool-crumb {
+  font-size: 0.85rem;
+  margin: 0 0 8px !important;
+}
+
+.tool-crumb a {
+  color: var(--muted);
+}
+
+.tool {
+  display: grid;
+  gap: 22px;
+  max-width: 760px;
+  padding-bottom: 20px;
+}
+
+.tool label,
+.tool legend,
+.tool-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.tool textarea,
+.tool select,
+.tool input[type='number'] {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+
+.tool textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  font-size: 1rem;
+  line-height: 1.8;
+  resize: vertical;
+}
+
+.tool select,
+.tool input[type='number'] {
+  padding: 8px 10px;
+  font-size: 1rem;
+}
+
+.tool input[type='number'] {
+  width: 5.5em;
+  font-family: var(--mono);
+}
+
+.tool textarea:focus-visible,
+.tool select:focus-visible,
+.tool input:focus-visible + span,
+.tool-btn:focus-visible,
+.tool-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tool-note {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.tool-link {
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  padding: 0 2px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.tool-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 32px;
+  align-items: flex-end;
+}
+
+.tool-seg {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.tool-seg legend {
+  padding: 0;
+  margin-bottom: 6px;
+}
+
+.tool-seg label {
+  position: relative;
+  font-weight: 400;
+  margin-right: -1px;
+}
+
+.tool-seg input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.tool-seg span {
+  display: block;
+  border: 1px solid var(--line-strong);
+  padding: 8px 14px;
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.tool-seg small {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.tool-seg input:checked + span {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.tool-seg input:checked + span small {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.tool-target {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.tool-target label {
+  flex-basis: 100%;
+}
+
+.tool-result {
+  border-top: 2px solid var(--wood);
+  padding-top: 12px;
+}
+
+.tool-result p {
+  margin: 0;
+}
+
+.tool-time {
+  font-family: var(--mono);
+  font-size: clamp(2.6rem, 11vw, 4.2rem);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.tool-meta {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.tool-meta span {
+  font-family: var(--mono);
+  color: var(--text);
+}
+
+.tool-diff {
+  margin-top: 6px !important;
+  font-weight: 700;
+}
+
+.tool-diff.is-over {
+  color: var(--accent);
+}
+
+.tool-preview-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--line-strong);
+  padding-top: 12px;
+  margin-bottom: 10px;
+}
+
+.tool-preview-head h2 {
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.tool-btn {
+  font: inherit;
+  font-size: 0.92rem;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+.tool-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.tool-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.tool-btn-main {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.tool-btn-main:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+
+.tool-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 2.2;
+  font-family: var(--serif);
+  font-size: 1.02rem;
+}
+
+.tool-empty {
+  color: var(--muted);
+  font-family: var(--sans);
+  margin: 0;
+}
+
+.tp-mark {
+  display: inline-block;
+  vertical-align: 0.15em;
+  margin: 0 3px 0 5px;
+  padding-left: 5px;
+  border-left: 2px solid var(--accent);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.tp-cut {
+  display: block;
+  margin: 8px 0;
+  padding: 3px 0;
+  border-top: 2px solid var(--accent);
+  border-bottom: 1px solid var(--accent);
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--accent);
+  text-align: center;
+}
+
+.tool-text .is-over {
+  color: var(--muted);
+  opacity: 0.5;
+}
+
+.tool-about {
+  max-width: 760px;
+}
+
+/* 練習: 画面いっぱいに大きく出す */
+.practice {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.practice[hidden] {
+  display: none;
+}
+
+html.practice-open {
+  overflow: hidden;
+}
+
+.practice-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.practice-clock {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  margin-right: auto;
+}
+
+.practice-clock b {
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.practice-speed {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.practice-progress {
+  height: 3px;
+  background: var(--line);
+}
+
+.practice-progress i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+}
+
+.practice-text {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px max(16px, calc(50% - 22em)) 40vh;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--serif);
+  font-size: clamp(1.5rem, 5.4vw, 2.3rem);
+  line-height: 1.95;
+  color: var(--muted);
+  opacity: 1;
+}
+
+.practice-text span {
+  color: color-mix(in srgb, var(--text) 38%, var(--bg));
+}
+
+.practice-text span.is-read {
+  color: var(--text);
+}
+
+.practice-text span.is-now {
+  box-shadow: 0 3px 0 var(--accent);
+}
+
+.practice-hint {
+  margin: 0;
+  padding: 8px 16px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 480px) {
+  .practice-bar .tool-btn {
+    padding: 8px 12px;
+  }
+  .practice-speed {
+    display: none;
+  }
 }

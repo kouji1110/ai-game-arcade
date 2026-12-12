@@ -16,10 +16,12 @@ describe('siteStorage', () => {
       'poi-ichimai:v1',
       'star-catcher:best',
       'poi-ichimai2:x',
+      'tool:koe-no-jikan:draft',
     ];
     expect(siteStorage(keys, slugs)).toEqual({
       records: ['arcade:record:star-catcher'],
       saves: ['poi-ichimai:v1', 'sekken-suberi-v1', 'star-catcher:best'],
+      tools: ['tool:koe-no-jikan:draft'],
       reader: ['aga-reader', 'aga-seen', 'aga-shiori', 'aga-textsize'],
     });
   });
