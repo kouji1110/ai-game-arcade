@@ -20,6 +20,7 @@ const { title, description, tags, publishedAt, aiTools, controls, thumbnail, ogI
 const base = import.meta.env.BASE_URL;
 const src = playPath(base, game.id);
 const [w, h] = aspectRatio.split(':');
+const isWide = Number(w) > Number(h);
 const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
 // OGP crawlers do not render SVG, so only raster files become og:image.
 const rasterThumb = thumbnail && !thumbnail.endsWith('.svg') ? thumbnail : undefined;
@@ -31,7 +32,7 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
   <p class="back"><a href={joinBase(base, '')}>&larr; ゲーム一覧へ</a></p>
   <h1 class="game-title">{title}</h1>
 
-  <div class="player" id="player" style={`--ar: ${w} / ${h}`}>
+  <div class="player" id="player" data-wide={String(isWide)} style={`--ar: ${w} / ${h}`}>
     <iframe
       src={src}
       title={title}
@@ -39,6 +40,19 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
       allowfullscreen
       loading="eager"></iframe>
   </div>
+  {
+    isWide && (
+      <p class="rotate-hint">
+        <svg viewBox="0 0 32 24" width="32" height="24" aria-hidden="true">
+          <rect x="2" y="7" width="12" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.6" />
+          <rect x="15" y="9" width="16" height="11" rx="2" fill="currentColor" opacity="0.35" />
+          <path d="M9 4c4-3 10-2 13 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          <path d="M22 3.5v3.8h-3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>スマホを<b>横向き</b>にすると、画面いっぱいで遊べます。</span>
+      </p>
+    )
+  }
   <div class="player-actions">
     <button type="button" id="fullscreen-btn">全画面で遊ぶ</button>
     <a href={src} target="_blank" rel="noopener">新しいタブで開く</a>
@@ -70,7 +84,12 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
   } else {
     button.addEventListener('click', () => {
       player.requestFullscreen().then(
-        () => iframe?.focus(),
+        () => {
+          iframe?.focus();
+          // Wide games on a phone held upright: ask for landscape where the browser allows it.
+          const orientation = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
+          if (player.dataset.wide === 'true' && orientation?.lock) orientation.lock('landscape').catch(() => undefined);
+        },
         () => undefined,
       );
     });

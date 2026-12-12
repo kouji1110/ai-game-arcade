@@ -83,7 +83,7 @@ A separate cloud scheduled task reviews the site once a day (05:00 JST) from vis
 ## Adding a murder mystery (事件簿)
 
 - Public intro (no spoilers): `src/content/mysteries/<slug>.md` (schema `mysterySchema` in `src/lib/mystery-schema.ts`, `draft: true` hides it).
-- Secret handouts: `src/content/mysteries/<slug>/<part>.md` with `kind: character` (one per player, `players` in the intro must match) or `kind: gm` (exactly one). They render at `/mysteries/<slug>/<part>/` behind a "sealed envelope" button and with `noindex`.
+- Secret handouts: `src/content/mysteries/<slug>/<part>.md` with `kind: character` (one per player, `players` in the intro must match) or `kind: gm` (exactly one). They render at `/mysteries/<slug>/<part>/` behind a "sealed envelope" button and with `noindex`. The body is shipped only as an encoded payload (`src/lib/sealed.ts`, `SealedContent.astro`) and decoded when the seal is broken, so reader view and find-in-page cannot reach it.
 - Keep the culprit, solution and evidence cards only in the GM handout; the intro and `profile` fields are read by everyone.
 
 ## Adding an artwork (展示室)

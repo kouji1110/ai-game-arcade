@@ -4,6 +4,7 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { publishedMysteries, splitHandoutId } from '../../../lib/mysteries';
 import { mysteryPath } from '../../../lib/paths';
+import SealedContent from '../../../components/SealedContent.astro';
 
 export const getStaticPaths = (async () => {
   const mysteries = publishedMysteries(await getCollection('mysteries'));
@@ -57,20 +58,24 @@ const pageTitle = isAnswer ? `解答編 — ${mystery.data.title}` : `${who}の�
         <h1 class="story-title">{paperTitle}</h1>
         {!isGm && handout.data.reading && <p class="story-meta">{handout.data.reading}</p>}
       </header>
-      <div class="story-body handout-body">
-        <Content />
-      </div>
+      <div class="story-body handout-body" id="handout-body"></div>
+      <SealedContent id="sealed-payload"><Content /></SealedContent>
     </div>
     <p class="handout-close"><button type="button" id="seal-close">封をもどす（画面から隠す）</button></p>
   </article>
-  <noscript><style>#seal { display: none !important; } #handout[hidden] { display: block !important; }</style></noscript>
+  <noscript><p class="seal-note">この資料を開くには JavaScript を有効にしてください。</p></noscript>
 </BaseLayout>
 
 <script>
+  import { decodeSealed } from '../../../lib/sealed';
+
+  const body = document.getElementById('handout-body');
+  const payload = document.getElementById('sealed-payload');
   const seal = document.getElementById('seal');
   const handout = document.getElementById('handout');
   document.getElementById('seal-open')?.addEventListener('click', () => {
-    if (!seal || !handout) return;
+    if (!seal || !handout || !body || !payload) return;
+    if (!body.hasChildNodes()) body.innerHTML = decodeSealed(payload.textContent ?? '');
     seal.hidden = true;
     handout.hidden = false;
     handout.scrollIntoView({ block: 'start' });
@@ -78,6 +83,8 @@ const pageTitle = isAnswer ? `解答編 — ${mystery.data.title}` : `${who}の�
   document.getElementById('seal-close')?.addEventListener('click', () => {
     if (!seal || !handout) return;
     handout.hidden = true;
+    // Take the text out of the page again, so reader view and find-in-page cannot reach it.
+    body?.replaceChildren();
     seal.hidden = false;
     window.scrollTo({ top: 0 });
   });

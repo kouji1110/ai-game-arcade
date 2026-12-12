@@ -1,0 +1,17 @@
+---
+/**
+ * Renders its slot at build time and ships it only as an encoded payload.
+ * The page script calls decodeSealed() when the seal is broken.
+ */
+import { encodeSealed } from '../lib/sealed';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const html = await Astro.slots.render('default');
+const payload = encodeSealed(html);
+---
+
+<script is:inline type="text/plain" id={id} set:text={payload} />

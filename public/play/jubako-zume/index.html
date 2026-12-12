@@ -991,6 +991,7 @@
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         const k = e.code;
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(k)) e.preventDefault();
+        if (e.repeat && (k === 'Enter' || k === 'Space')) return;
         ensureAudio();
         if (k === 'KeyM') return act('sound');
         if (k === 'KeyY') {
@@ -1002,11 +1003,21 @@
           return;
         }
         if (state === 'title') {
-          if (k === 'Enter' || k === 'Space' || k === 'KeyD') startGame('daily');
-          else if (k === 'KeyN' || k === 'KeyF') startGame('free');
+          if (k === 'Enter' || k === 'Space' || k === 'KeyD') {
+            kbActive = true;
+            startGame('daily');
+          } else if (k === 'KeyN' || k === 'KeyF') {
+            kbActive = true;
+            startGame('free');
+          }
           return;
         }
         if (state === 'playing') {
+          // The first Enter/Space after mouse/touch play only shows the cursor, never places blindly.
+          if (!kbActive && (k === 'Enter' || k === 'Space')) {
+            kbActive = true;
+            return;
+          }
           kbActive = true;
           let r = cursor >> 2;
           let c = cursor & 3;

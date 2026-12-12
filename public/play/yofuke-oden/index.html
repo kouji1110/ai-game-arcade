@@ -590,7 +590,7 @@
           return;
         }
         if (mode === 'end') {
-          if (now() - modeT > 0.9) startGame();
+          if (now() - modeT > 1.8) startGame();
           return;
         }
         if (mode !== 'play') return;
@@ -682,7 +682,7 @@
           return;
         }
         if (mode === 'end') {
-          if ((e.code === 'Enter' || e.code === 'Space') && now() - modeT > 0.9) startGame();
+          if ((e.code === 'Enter' || e.code === 'Space') && now() - modeT > 1.8) startGame();
           return;
         }
         if (mode !== 'play') return;
