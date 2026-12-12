@@ -1,0 +1,13 @@
+{
+  "title": "既読をつけずに",
+  "titleKana": "きどくをつけずに",
+  "description": "グループの通知が次々に届きます。開くと既読がつくので、ロック画面の通知だけを見て、集合時間や店を当ててください。見えるのは最初の20文字と、新しい4件だけ。取り消しやスタンプの嵐にもまどわされずに。全6話。",
+  "tags": ["reading", "brain-teaser", "touch"],
+  "publishedAt": "2026-12-12T13:48:00+09:00",
+  "aiTools": ["Claude Opus 5.5", "Claude Sonnet 5.5"],
+  "controls": "指・マウス：画面を押してはじめる。選択肢と「開いて読む」はボタンを押す\nキーボード：Space・Enter で進む、1・2・3 で答える、O で開いて読む\nその他：M で音の入り切り",
+  "thumbnail": "thumbnail.svg",
+  "ogImage": "og.png",
+  "aspectRatio": "9:16",
+  "draft": false
+}

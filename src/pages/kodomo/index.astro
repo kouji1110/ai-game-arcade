@@ -1,0 +1,222 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RubyTitle from '../../components/RubyTitle.astro';
+import { publishedGames } from '../../lib/games';
+import { kidsGames } from '../../lib/kodomo';
+import { gamePath, playPath, thumbnailPath } from '../../lib/paths';
+
+const base = import.meta.env.BASE_URL;
+const entries = kidsGames(publishedGames(await getCollection('games')));
+---
+
+<BaseLayout
+  title="こどもと遊ぶ"
+  description="小さな子どもでもすぐ始められるゲームを、大きな字と動く絵の説明で並べました。「はじめる」を押すと、ゲームが画面いっぱいに開きます。"
+>
+  <section class="kids-head">
+    <h1>こどもと あそぶ</h1>
+    <p class="kids-lead">すきな えを えらんで、「はじめる」を おしてね。</p>
+    <p class="kids-note">
+      おとなの方へ: 小さな子どもでもすぐ始められるゲームだけを、大きな字で並べました。絵の上の丸い印が、指の動かし方です。「はじめる」でゲームが画面いっぱいに開き、ブラウザの「戻る」でこのページに戻れます。音が出ます。
+    </p>
+  </section>
+  <ol class="kids-list">
+    {
+      entries.map(({ game, guide }) => (
+        <li class="kids-item">
+          <a class="kids-pic" href={playPath(base, game.id)} aria-label={`${game.data.title}をはじめる`}>
+            {game.data.thumbnail && <img src={thumbnailPath(base, game.id, game.data.thumbnail)} alt="" loading="lazy" />}
+            <span class={`kids-finger kids-${guide.gesture}`} aria-hidden="true">
+              <span class="kids-dot" />
+            </span>
+            <span class="kids-gesture">{guide.gestureLabel}</span>
+          </a>
+          <div class="kids-text">
+            <h2>
+              <RubyTitle title={game.data.title} kana={game.data.titleKana} />
+            </h2>
+            <p class="kids-howto">{guide.howto}</p>
+            <p class="kids-actions">
+              <a class="kids-start" href={playPath(base, game.id)}>はじめる</a>
+              <a class="kids-more" href={gamePath(base, game.id)}>おとな向けの説明</a>
+            </p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</BaseLayout>
+
+<style>
+  .kids-head {
+    padding: 40px 0 24px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .kids-head h1 {
+    margin: 0;
+    font-size: clamp(2.2rem, 7vw, 3.6rem);
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+  }
+  .kids-lead {
+    margin: 12px 0 0;
+    font-size: clamp(1.3rem, 4vw, 1.6rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .kids-note {
+    max-width: 44em;
+    margin: 16px 0 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .kids-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr));
+    gap: 0 40px;
+  }
+  .kids-item {
+    display: grid;
+    gap: 16px;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .kids-pic {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .kids-pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .kids-gesture {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    padding: 6px 12px;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .kids-finger {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+  }
+  .kids-dot {
+    position: absolute;
+    left: -26px;
+    top: -26px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.85);
+    border: 4px solid var(--accent);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+  }
+  .kids-hold .kids-dot {
+    animation: kids-hold 2.6s ease-in-out infinite;
+  }
+  .kids-tap2 .kids-dot {
+    animation: kids-tap2 1.8s ease-out infinite;
+  }
+  .kids-dip .kids-dot {
+    animation: kids-dip 3s ease-in-out infinite;
+  }
+  .kids-pull .kids-dot {
+    animation: kids-pull 2.8s ease-in infinite;
+  }
+  @keyframes kids-hold {
+    0%, 15% { transform: scale(1); background: rgb(255 255 255 / 0.85); }
+    25%, 75% { transform: scale(0.8); background: var(--accent); }
+    85%, 100% { transform: scale(1); background: rgb(255 255 255 / 0.85); }
+  }
+  @keyframes kids-tap2 {
+    0%, 10% { transform: scale(1); }
+    15% { transform: scale(0.7); background: var(--accent); }
+    25% { transform: scale(1); background: rgb(255 255 255 / 0.85); }
+    35% { transform: scale(0.7); background: var(--accent); }
+    45%, 100% { transform: scale(1); background: rgb(255 255 255 / 0.85); }
+  }
+  @keyframes kids-dip {
+    0%, 10% { transform: translate(-60px, -40px) scale(1); }
+    25% { transform: translate(-60px, -40px) scale(0.8); background: var(--accent); }
+    50% { transform: translate(0, 30px) scale(0.8); background: var(--accent); }
+    60% { transform: translate(0, 30px) scale(1); background: rgb(255 255 255 / 0.85); }
+    85%, 100% { transform: translate(60px, -40px) scale(1); }
+  }
+  @keyframes kids-pull {
+    0%, 10% { transform: translate(0, -20px) scale(1); }
+    20% { transform: translate(0, -20px) scale(0.8); background: var(--accent); }
+    60% { transform: translate(0, 60px) scale(0.8); background: var(--accent); }
+    66% { transform: translate(0, 60px) scale(1); background: rgb(255 255 255 / 0.85); opacity: 1; }
+    80% { transform: translate(0, -80px) scale(1); opacity: 0; }
+    100% { transform: translate(0, -20px) scale(1); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kids-dot {
+      animation: none !important;
+    }
+  }
+  .kids-text h2 {
+    margin: 0;
+    font-size: clamp(1.8rem, 5vw, 2.2rem);
+    line-height: 1.5;
+  }
+  .kids-text h2 rt {
+    font-size: 0.45em;
+  }
+  .kids-howto {
+    margin: 6px 0 0;
+    font-size: clamp(1.2rem, 3.6vw, 1.4rem);
+    line-height: 1.7;
+    font-weight: 600;
+  }
+  .kids-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin: 16px 0 0;
+  }
+  .kids-start {
+    display: inline-block;
+    min-width: 200px;
+    padding: 16px 32px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-align: center;
+    text-decoration: none;
+  }
+  .kids-start:hover,
+  .kids-start:focus-visible {
+    background: var(--text);
+    color: var(--bg);
+  }
+  .kids-more {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  @media (max-width: 520px) {
+    .kids-start {
+      width: 100%;
+    }
+  }
+</style>

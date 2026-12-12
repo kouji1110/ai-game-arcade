@@ -1,0 +1,42 @@
+/**
+ * 「こどもと遊ぶ」page: games a small child can start right away, with a
+ * one-line hiragana how-to and a moving finger that shows the gesture.
+ */
+
+/** How the finger moves over the thumbnail. */
+export type KidsGesture = 'hold' | 'tap2' | 'pull' | 'dip';
+
+export interface KidsGuide {
+  /** One short line, mostly hiragana, spaces between words. */
+  howto: string;
+  gesture: KidsGesture;
+  /** What the gesture label under the picture says, e.g. 「おしたまま」. */
+  gestureLabel: string;
+}
+
+/** Only games listed here appear on the page, in this order. */
+export const KIDS_GUIDES: Readonly<Record<string, KidsGuide>> = {
+  yomawari: { howto: 'おじさんと おなじように、カチ カチ と たたこう。', gesture: 'tap2', gestureLabel: 'トン トン' },
+  takoage: { howto: 'おしている あいだ、たこが あがる。いとが あかくなったら はなそう。', gesture: 'hold', gestureLabel: 'おしたまま' },
+  'poi-ichimai': { howto: 'ゆびで ポイを しずめて、はなすと きんぎょを すくえるよ。', gesture: 'dip', gestureLabel: 'しずめて はなす' },
+  'engawa-ohajiki': { howto: 'おはじきを うしろへ ひっぱって、はなすと とんでいくよ。', gesture: 'pull', gestureLabel: 'ひっぱって はなす' },
+};
+
+interface GameLike {
+  id: string;
+  data: { tags: string[] };
+}
+
+/** Published games that have a guide, in the guide's order, each with its guide. */
+export function kidsGames<T extends GameLike>(games: readonly T[]): { game: T; guide: KidsGuide }[] {
+  const byId = new Map(games.map((g) => [g.id, g]));
+  return Object.entries(KIDS_GUIDES).flatMap(([id, guide]) => {
+    const game = byId.get(id);
+    return game && game.data.tags.includes('kodomo') ? [{ game, guide }] : [];
+  });
+}
+
+export function kidsPath(base: string): string {
+  const head = base.endsWith('/') ? base : `${base}/`;
+  return `${head}kodomo/`;
+}

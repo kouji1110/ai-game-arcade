@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+<title>既読をつけずに</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #14181f; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', 'Meiryo', sans-serif; color: #23272b; }
+  button { font-family: inherit; cursor: pointer; border: 0; padding: 0; margin: 0; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 360px; height: 640px; margin: -320px 0 0 -180px; transform-origin: 50% 50%; overflow: hidden; background: #3f4d66; --sky: #3f4d66; --band: #b98a80; --ground: #232a38; }
+  .layer { position: absolute; inset: 0; }
+  #wall svg { display: block; width: 360px; height: 640px; }
+  #wall .sky { fill: var(--sky); } #wall .band { fill: var(--band); } #wall .ground { fill: var(--ground); } #wall .hill { fill: #000; opacity: .18; } #wall .moon { fill: #ece3d4; opacity: .9; }
+  #status { position: absolute; left: 0; right: 0; top: 0; height: 34px; color: #fff; font-size: 13px; line-height: 34px; padding: 0 12px; z-index: 40; pointer-events: none; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+  #status .st { position: absolute; left: 14px; top: 0; }
+  #mute { position: absolute; right: 8px; top: 5px; height: 24px; padding: 0 10px; border-radius: 12px; background: rgba(20,24,31,.32); color: #fff; font-size: 13px; pointer-events: auto; z-index: 41; }
+  #mute:hover { background: rgba(20,24,31,.5); }
+  #clock { position: absolute; left: 0; right: 0; top: 30px; text-align: center; font-size: 66px; font-weight: 200; letter-spacing: 1px; color: #f6f3ec; line-height: 66px; text-shadow: 0 1px 8px rgba(0,0,0,.18); }
+  #banners { position: absolute; left: 12px; right: 12px; top: 108px; display: flex; flex-direction: column; gap: 5px; }
+  .banner { position: relative; display: flex; gap: 9px; align-items: flex-start; background: rgba(244,243,238,.88); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-radius: 13px; padding: 8px 10px 9px 9px; color: #23272b; }
+  .banner.in { animation: slidein .2s ease-out; }
+  @keyframes slidein { from { transform: translateY(-34px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .appicon { flex: none; width: 28px; height: 28px; border-radius: 7px; background: #7c8f86; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .appicon svg { width: 18px; height: 18px; display: block; }
+  .bbody { flex: 1; min-width: 0; }
+  .bhead { display: flex; align-items: baseline; gap: 6px; font-size: 13px; line-height: 17px; }
+  .bhead b { font-weight: 700; white-space: nowrap; }
+  .bhead .grp { color: #4b5258; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .bhead .app { margin-left: auto; font-size: 11px; color: #858b90; white-space: nowrap; flex: none; }
+  .btext { font-size: 15px; line-height: 20px; word-break: break-all; }
+  .more { margin: 3px 0 0; text-align: center; font-size: 13px; color: #d4d8de; background: rgba(60,66,76,.5); border-radius: 10px; padding: 3px 0; align-self: center; width: 150px; }
+  #openbtn { position: absolute; left: 16px; right: 16px; bottom: 14px; height: 44px; border-radius: 22px; background: rgba(244,243,238,.9); color: #23272b; font-size: 17px; font-weight: 700; z-index: 20; }
+  #openbtn:hover { background: #fff; }
+  #sheet { position: absolute; left: 10px; right: 10px; bottom: 66px; background: #f4f3ee; border-radius: 14px; padding: 8px 10px 10px; z-index: 19; transform: translateY(24px); opacity: 0; pointer-events: none; transition: transform .22s ease-out, opacity .22s; }
+  #sheet.show { transform: none; opacity: 1; pointer-events: auto; }
+  #sheet .q { font-size: 15px; font-weight: 700; line-height: 22px; margin-bottom: 5px; }
+  #sheet .ch { display: block; width: 100%; height: 34px; margin-top: 4px; border-radius: 8px; background: #fff; color: #23272b; font-size: 17px; text-align: left; padding: 0 12px; border: 1px solid #d3d5d0; }
+  #sheet .ch:hover { background: #ecf0ec; border-color: #7c8f86; }
+  #sheet .ch i { font-style: normal; color: #7c8f86; font-weight: 700; margin-right: 10px; }
+  #dim { background: rgba(18,22,30,.62); z-index: 30; display: flex; align-items: center; justify-content: center; }
+  .card { width: 296px; background: #f4f1ea; color: #23272b; padding: 22px 22px 18px; border-radius: 4px; }
+  .card .no { font-size: 13px; color: #8a8174; letter-spacing: 1px; }
+  .card h2 { margin: 4px 0 12px; font-size: 24px; font-weight: 700; }
+  .card p { margin: 0; font-size: 16px; line-height: 25px; }
+  .card .go { margin-top: 18px; font-size: 14px; color: #6b665d; text-align: center; border-top: 1px solid #d9d3c6; padding-top: 12px; }
+  #titletext { position: absolute; left: 12px; right: 12px; top: 222px; padding: 12px 14px 6px; background: rgba(24,28,40,.62); border-radius: 12px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6), 0 0 10px rgba(0,0,0,.35); font-size: 16px; line-height: 26px; }
+  #titletext p { margin: 0 0 8px; }
+  #titlego { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; color: #fff; font-size: 18px; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.6); animation: blink 1.6s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .45; } }
+  #best { position: absolute; left: 0; right: 0; bottom: 36px; text-align: center; color: #e8e6e0; font-size: 14px; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+  #chat { background: #e3e7e2; z-index: 10; display: flex; flex-direction: column; }
+  #chat header { flex: none; height: 44px; background: #f6f6f2; border-bottom: 1px solid #d3d6d1; display: flex; align-items: center; padding: 6px 80px 0 14px; font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box; padding-top: 8px; }
+  #stage.inchat #st { display: none; }
+  #verdict { flex: none; padding: 7px 14px; font-size: 15px; font-weight: 700; line-height: 21px; }
+  #verdict.ok { background: #d7e3da; color: #2f5a41; } #verdict.ng { background: #ecdcd6; color: #8c2f1d; } #verdict.read { background: #dcdcd6; color: #4b4f52; }
+  #msgs { flex: 1; overflow-y: auto; overflow-x: hidden; touch-action: pan-y; padding: 10px 12px 14px; scrollbar-width: thin; }
+  .m { display: flex; gap: 8px; margin-bottom: 9px; align-items: flex-start; }
+  .m.new { animation: slidein .25s ease-out; }
+  .av { flex: none; width: 32px; height: 32px; border-radius: 50%; color: #fff; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .mb { min-width: 0; }
+  .nm { font-size: 13px; color: #5b6166; margin-bottom: 2px; }
+  .nm em { font-style: normal; color: #8b9094; margin-left: 6px; }
+  .bub { display: inline-block; max-width: 252px; background: #fff; border-radius: 4px 12px 12px 12px; padding: 7px 11px; font-size: 15px; line-height: 22px; word-break: break-all; }
+  .bub.key { border-left: 5px solid #d2452b; padding-left: 9px; }
+  .sys { text-align: center; font-size: 13px; color: #7d8387; margin: 0 0 9px; }
+  .sys span { background: rgba(0,0,0,.07); border-radius: 10px; padding: 3px 10px; display: inline-block; }
+  .stk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #7d8387; }
+  .stk svg { width: 44px; height: 44px; display: block; }
+  .readmark { text-align: right; font-size: 12px; color: #868b8f; margin: -3px 2px 10px; }
+  .note { text-align: center; font-size: 15px; font-weight: 700; color: #4b4f52; margin: 0 0 8px; }
+  #chatbar { flex: none; padding: 8px 16px 12px; background: #f6f6f2; border-top: 1px solid #d3d6d1; }
+  .big { display: block; width: 100%; height: 44px; border-radius: 22px; background: #3f4d66; color: #fff; font-size: 17px; font-weight: 700; }
+  .big:hover { background: #4d5d7a; } .big[disabled] { opacity: .35; cursor: default; }
+  #result { z-index: 35; background: rgba(18,22,30,.68); display: flex; align-items: center; justify-content: center; }
+  #result .card { padding-bottom: 16px; }
+  .score { font-size: 15px; line-height: 22px; }
+  .score b { display: block; font-size: 44px; line-height: 52px; font-weight: 300; margin-top: 2px; }
+  .cmt { margin: 8px 0 12px; font-size: 17px; font-weight: 700; }
+  .rows { font-size: 14px; line-height: 23px; border-top: 1px solid #d9d3c6; padding-top: 8px; margin-bottom: 14px; }
+  .rows div { display: flex; justify-content: space-between; }
+  .rows .r-ok { color: #2f5a41; font-weight: 700; } .rows .r-ng { color: #8c2f1d; font-weight: 700; } .rows .r-op { color: #7a7f83; }
+  .hide { display: none !important; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="layer" id="wall">
+    <svg viewBox="0 0 360 640" preserveAspectRatio="none" aria-hidden="true">
+      <rect class="sky" width="360" height="640"/>
+      <rect class="band" y="330" width="360" height="130"/>
+      <rect class="ground" y="460" width="360" height="180"/>
+      <path class="hill" d="M0 470 Q90 430 190 462 T360 450 V640 H0Z"/>
+      <circle class="moon" cx="292" cy="520" r="14"/>
+    </svg>
+  </div>
+  <div id="status"><span class="st" id="st"></span></div>
+  <button id="mute" type="button" tabindex="-1">音あり</button>
+  <div class="layer" id="lock">
+    <div id="clock">22:41</div>
+    <div id="banners"></div>
+    <div id="titletext" class="hide">
+      <p>グループの通知が届きます。</p>
+      <p>開くと既読がつきます。通知だけで、答えを当ててください。</p>
+      <p>見えるのは最初の20文字と、新しい4件だけ。</p>
+    </div>
+    <div id="titlego" class="hide">タップ／Space ではじめる</div>
+    <div id="best" class="hide"></div>
+    <div id="sheet"><div class="q" id="q"></div><div id="chs"></div></div>
+    <button id="openbtn" type="button" tabindex="-1" class="hide">開いて読む（既読がつく）</button>
+  </div>
+  <div class="layer hide" id="dim"><div class="card" id="premise"></div></div>
+  <div class="layer hide" id="chat">
+    <header id="chead"></header>
+    <div id="verdict" class="hide"></div>
+    <div id="msgs"></div>
+    <div id="chatbar"><div class="note hide" id="chatnote">最後の通知だけは、開いて読んでいい。</div><button class="big" id="nextbtn" type="button" tabindex="-1">次へ</button></div>
+  </div>
+  <div class="layer hide" id="result"><div class="card" id="rcard"></div></div>
+</div>
+<script>
+'use strict';
+const SLUG = 'kidoku-tsukezu';
+const STICKER = 'スタンプを送信しました';
+const RETRACT = 'メッセージの送信を取り消しました';
+const STAGES = [
+ { title: 'バイトのシフト', time: '21:12', group: 'カフェ青葉 バイト', premise: 'バイト先のグループ。明日、自分が何時に入ればいいのか知りたい。',
+   msgs: [
+    ['店長','明日の件です'],
+    ['店長','佐藤さんが急に休みになりました'],
+    ['店長','代わりに入れる人いますか'],
+    ['木村','私、夕方からなら行けます'],
+    ['店長','木村さん助かります！17時からお願いします'],
+    ['店長','あと朝の10時もひとり足りない'],
+    ['店長','ハルさん、朝お願いできる？前に朝なら大丈夫って言ってたよね', true],
+   ],
+   q: '明日、ハルは何時に入る？', choices: ['10時','17時','休み'], answer: 0,
+   afterRead: [['店長','既読ついた！ハルさん、10時でよろしくね']] },
+ { title: '教室が変わる', time: '20:03', group: '西村ゼミ', premise: 'ゼミのグループ。明日のゼミの教室が変わるらしい。どこへ行けばいい？',
+   msgs: [
+    ['西村先生','明日のゼミですが、いつもの302教室が工事のため使えなくなりましたので、図書館3階のグループ学習室Bに変更します。', true],
+    ['西田','えっ、どこですか'],
+    ['西村先生','上に書いたとおりです。'],
+    ['西田','すみません、通知しか見てなくて'],
+    ['大森','図書館の3階だって'],
+    ['西田','3階のどこ？'],
+    ['大森','Aじゃなかった？'],
+    ['西村先生','Bです。', true],
+    ['大森','Bでした'],
+   ],
+   q: '明日のゼミはどこ？', choices: ['302教室','図書館3階 学習室A','図書館3階 学習室B'], answer: 2,
+   afterRead: [['西村先生','既読が1つ増えましたね。']] },
+ { title: '土曜の店', time: '23:20', group: '三高 いつもの', premise: '高校の友だちのグループ。土曜に集まる店が、いま決まるところ。',
+   msgs: [
+    ['ユイ','土曜の店どうする？'],
+    ['ケン','駅前の焼き鳥は？'],
+    ['ユイ','いいね'],
+    ['ケン','メッセージの送信を取り消しました'],
+    ['ユイ','え、なに消したの'],
+    ['ケン','焼き鳥屋、土曜は休みだった'],
+    ['ケン','代わりにとなりのお好み焼き'],
+    ['ユイ','了解！お好み焼きね'],
+    ['サキ','ごめん、粉ものがちょっと苦手で…'],
+    ['ケン','じゃあ駅の反対側のカレーは'],
+    ['ユイ','カレー賛成'],
+    ['サキ','カレーなら行ける！', true],
+   ],
+   q: '土曜はどの店？', choices: ['焼き鳥','お好み焼き','カレー'], answer: 2,
+   afterRead: [['ユイ','あ、ハル見てる'],['ケン','ハルもカレーでいい？']] },
+ { title: 'スタンプの嵐', time: '18:47', group: '家族', premise: '家族のグループ。お父さんが帰りに夕飯を買ってくるらしい。何を？（スタンプが多いので気をつけて）',
+   msgs: [
+    ['父','帰りに買って帰るもの、何がいい？'],
+    ['母','お寿司'],
+    ['弟','寿司！'],
+    ['父','スタンプを送信しました'],
+    ['弟','スタンプを送信しました'],
+    ['弟','スタンプを送信しました'],
+    ['母','スタンプを送信しました'],
+    ['父','寿司屋、今日は休みだった', true],
+    ['弟','スタンプを送信しました'],
+    ['父','唐揚げにする', true],
+    ['弟','スタンプを送信しました'],
+    ['弟','スタンプを送信しました'],
+    ['母','スタンプを送信しました'],
+    ['弟','スタンプを送信しました'],
+    ['弟','スタンプを送信しました'],
+   ],
+   q: 'お父さんは何を買ってくる？', choices: ['お寿司','唐揚げ','何も買わない'], answer: 1,
+   afterRead: [['弟','姉ちゃん既読つけたならスタンプ返して'],['弟','スタンプを送信しました']] },
+ { title: 'ふたつのグループ', time: '19:30', group: null, premise: '会社のグループと友だちのグループが、同時に動いている。明日の会議は何時から？',
+   msgs: [
+    ['課長','明日の会議、時間を変えます','営業二課'],
+    ['アヤ','明日の飲み、19時でいい？','いつもの4人'],
+    ['課長','10時から14時に変更です','営業二課'],
+    ['リク','19時OK','いつもの4人'],
+    ['森','14時、了解です','営業二課'],
+    ['アヤ','やっぱ18時にしよ','いつもの4人'],
+    ['課長','すみません、15時でした','営業二課', true],
+    ['リク','18時OK','いつもの4人'],
+    ['森','15時、了解です','営業二課'],
+   ],
+   q: '明日の会議は何時から？', choices: ['14時','15時','18時'], answer: 1,
+   afterRead: [['課長','ハルさんも確認お願いします。15時です','営業二課']] },
+ { title: '母からの長い文章', time: '21:58', group: '家族', premise: '母から、めずらしく長い文章が届いた。見えるのは最初の20文字だけ。', final: true,
+   msgs: [
+    ['母','話があります。落ち着いて読んでね。じつは、お母さん、六十歳で大学に受かりました。春から、ハルの後輩です。', true],
+    ['母','スタンプを送信しました'],
+    ['父','それは直接言うって決めただろう'],
+    ['兄','え、なに？こわいんだけど'],
+    ['母','メッセージの送信を取り消しました'],
+    ['兄','消すなよ'],
+    ['父','ハル、週末は帰ってこれるか'],
+    ['兄','俺はもう見ちゃった。おめでとう', true],
+    ['母','お兄ちゃん！'],
+    ['兄','ハルは自分で開いて読みな'],
+   ],
+   q: '家族の話は、どんな知らせ？', choices: ['悪い知らせ','いい知らせ','まだ分からない'], answer: 1,
+   afterRead: [['母','既読ついた！'],['母','春から、よろしくお願いします。先輩。']] },
+];
+const PALETTES = [
+  ['#3f4d66', '#b98a80', '#232a38'], ['#4a5870', '#a9928a', '#26303e'], ['#2f3a52', '#7d6f86', '#1c2230'],
+  ['#4d5e78', '#c79a82', '#2a3342'], ['#43536c', '#b08c88', '#242d3b'], ['#33405a', '#8b7889', '#1e2533'],
+];
+const COMMENTS = [[6, '通知だけで生きていける人。'], [4, 'だいたい、開かずにすんだ。'], [2, 'ときどき、開いてしまった。'], [0, '既読、つけまくり。']];
+const AVCOLORS = ['#7c8f86', '#8c7f9a', '#9a8268', '#6f8aa0', '#a0777a', '#7f9468'];
+
+const $ = (id) => document.getElementById(id);
+const stage = $('stage');
+
+// ---- storage (always inside try/catch) ----
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+let muted = lsGet(SLUG + ':mute') === '1';
+let best = parseInt(lsGet(SLUG + ':best') || '0', 10) || 0;
+let hasBest = lsGet(SLUG + ':best') !== null;
+
+// ---- scale to fit ----
+function resize() {
+  const s = Math.min(window.innerWidth / 360, window.innerHeight / 640);
+  stage.style.transform = 'scale(' + s + ')';
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ---- sound ----
+let actx = null;
+function ensureAudio() {
+  if (actx) return;
+  try { const C = window.AudioContext || window.webkitAudioContext; if (C) actx = new C(); } catch (e) { actx = null; }
+}
+function pon() {
+  if (muted || !actx) return;
+  try {
+    if (actx.state === 'suspended') actx.resume();
+    const t = actx.currentTime;
+    const o = actx.createOscillator(); const g = actx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(880, t); o.frequency.exponentialRampToValueAtTime(660, t + 0.16);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.25);
+  } catch (e) {}
+}
+function renderMute() { $('mute').textContent = muted ? '音なし' : '音あり'; }
+function toggleMute() { muted = !muted; lsSet(SLUG + ':mute', muted ? '1' : '0'); renderMute(); ensureAudio(); if (!muted) pon(); }
+renderMute();
+
+// ---- helpers ----
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function show(e, on) { e.classList.toggle('hide', !on); if (e.id === 'chat') stage.classList.toggle('inchat', on); }
+function keyOf(st, m) { return st.group === null ? !!m[3] : !!m[2]; }
+function groupOf(st, m) { return st.group === null ? m[2] : st.group; }
+function preview(text) { const a = Array.from(text); return a.length > 20 ? a.slice(0, 20).join('') + '…' : text; }
+function isSticker(t) { return t === STICKER; }
+const BUBBLE = '<svg viewBox="0 0 18 18"><path d="M2 3.2Q2 2 3.2 2h11.6Q16 2 16 3.2v8.2q0 1.2-1.2 1.2H8.6L5 16v-3.4H3.2Q2 12.6 2 11.4z" fill="#f2f1ec"/></svg>';
+function mkBanner(grp, sender, text) {
+  const b = el('div', 'banner');
+  const ic = el('div', 'appicon'); ic.innerHTML = BUBBLE;
+  const body = el('div', 'bbody');
+  const head = el('div', 'bhead');
+  head.appendChild(el('b', '', sender));
+  if (grp) head.appendChild(el('span', 'grp', grp));
+  head.appendChild(el('span', 'app', 'トーク'));
+  body.appendChild(head); body.appendChild(el('div', 'btext', text));
+  b.appendChild(ic); b.appendChild(body);
+  return b;
+}
+function avatar(name) {
+  let h = 0; for (const c of name) h = (h * 31 + c.codePointAt(0)) % 997;
+  const a = el('div', 'av', Array.from(name)[0]); a.style.background = AVCOLORS[h % AVCOLORS.length]; return a;
+}
+const STK_SVG = '<svg viewBox="0 0 44 44"><rect x="3" y="3" width="38" height="38" rx="9" fill="#fff" stroke="#9aa0a4" stroke-width="2" stroke-dasharray="4 3"/><circle cx="16" cy="19" r="2.3" fill="#7d8387"/><circle cx="28" cy="19" r="2.3" fill="#7d8387"/><path d="M15 28q7 6 14 0" fill="none" stroke="#7d8387" stroke-width="2.2" stroke-linecap="round"/></svg>';
+
+// ---- state ----
+let phase = 'title'; // title | premise | arrive | question | reveal | opened | result
+let run = 0;
+let si = 0, mi = 0;
+let results = [];
+let answered = false;
+let timers = [];
+let nextReady = false;
+let finalAfterAnswer = false;
+function later(ms, fn) { const r = run; const id = setTimeout(() => { if (r === run) fn(); }, ms); timers.push(id); return id; }
+function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+function setPalette(i) { const p = PALETTES[i % PALETTES.length]; stage.style.setProperty('--sky', p[0]); stage.style.setProperty('--band', p[1]); stage.style.setProperty('--ground', p[2]); }
+
+function showTitle() {
+  run++; clearTimers();
+  phase = 'title'; setPalette(0);
+  $('clock').textContent = '22:41'; $('st').textContent = '';
+  const bn = $('banners'); bn.innerHTML = '';
+  bn.appendChild(mkBanner('', 'このゲーム', '既読をつけずに'));
+  bn.style.top = '108px';
+  show($('titletext'), true); show($('titlego'), true); show($('openbtn'), false);
+  $('sheet').classList.remove('show');
+  show($('dim'), false); show($('chat'), false); show($('result'), false);
+  const b = $('best');
+  if (hasBest) { b.textContent = 'ベスト　既読なしで ' + best + ' / 6'; show(b, true); } else show(b, false);
+}
+function startRound() {
+  run++; clearTimers();
+  results = []; si = 0;
+  show($('titletext'), false); show($('titlego'), false); show($('best'), false);
+  show($('result'), false); show($('chat'), false);
+  showPremise();
+}
+function showPremise() {
+  const st = STAGES[si];
+  phase = 'premise'; setPalette(si);
+  $('clock').textContent = st.time; $('st').textContent = (si + 1) + ' / 6';
+  $('banners').innerHTML = ''; $('sheet').classList.remove('show'); show($('openbtn'), false);
+  show($('chat'), false);
+  const c = $('premise'); c.innerHTML = '';
+  c.appendChild(el('div', 'no', '第' + (si + 1) + '話'));
+  c.appendChild(el('h2', '', st.title));
+  c.appendChild(el('p', '', st.premise));
+  c.appendChild(el('div', 'go', 'タップ／Space ではじめる'));
+  show($('dim'), true);
+}
+let shown = [];
+function beginArrive() {
+  show($('dim'), false);
+  phase = 'arrive'; mi = 0; shown = []; answered = false;
+  $('banners').innerHTML = '';
+  const ob = $('openbtn'); ob.textContent = '開いて読む（既読がつく）'; show(ob, true);
+  later(900, arrive);
+}
+function renderBanners(newest) {
+  const st = STAGES[si]; const box = $('banners'); box.innerHTML = '';
+  const vis = shown.slice(-4).reverse();
+  vis.forEach((m, i) => {
+    const b = mkBanner(groupOf(st, m), m[0], preview(m[1]));
+    if (i === 0 && newest) b.classList.add('in');
+    box.appendChild(b);
+  });
+  const hidden = shown.length - vis.length;
+  if (hidden > 0) box.appendChild(el('div', 'more', 'ほか ' + hidden + ' 件の通知'));
+}
+function arrive() {
+  const st = STAGES[si];
+  if (mi >= st.msgs.length) { later(800, askQuestion); return; }
+  const m = st.msgs[mi]; mi++;
+  shown.push(m); renderBanners(true); pon();
+  const nx = st.msgs[mi];
+  if (!nx) { later(800, askQuestion); return; }
+  later(isSticker(nx[1]) ? 550 : 1300 + 45 * Array.from(nx[1]).length, arrive);
+}
+function askQuestion() {
+  const st = STAGES[si];
+  phase = 'question';
+  $('q').textContent = st.q;
+  const chs = $('chs'); chs.innerHTML = '';
+  st.choices.forEach((c, i) => {
+    const b = el('button', 'ch'); b.type = 'button'; b.tabIndex = -1;
+    b.appendChild(el('i', '', String(i + 1))); b.appendChild(document.createTextNode(c));
+    b.addEventListener('click', (e) => { e.stopPropagation(); answer(i); });
+    chs.appendChild(b);
+  });
+  $('sheet').classList.add('show');
+}
+function answer(i) {
+  if (phase !== 'question' || answered) return;
+  answered = true; clearTimers();
+  const st = STAGES[si]; const ok = i === st.answer;
+  results[si] = ok ? 'ok' : 'ng';
+  $('sheet').classList.remove('show');
+  openChat(false, ok ? { cls: 'ok', text: '既読をつけずに分かった' } : { cls: 'ng', text: 'ちがった　こたえは「' + st.choices[st.answer] + '」' });
+}
+function openRead() {
+  if (phase !== 'arrive' && phase !== 'question') return;
+  clearTimers(); answered = true;
+  results[si] = 'op';
+  $('sheet').classList.remove('show');
+  openChat(true, { cls: 'read', text: '既読がつきました' });
+}
+function msgNode(st, m, key, isNew) {
+  const text = m[1], sender = m[0];
+  if (text === RETRACT) { const d = el('div', 'sys'); d.appendChild(el('span', '', sender + '：' + RETRACT)); if (isNew) d.classList.add('new'); return d; }
+  const row = el('div', 'm' + (isNew ? ' new' : ''));
+  row.appendChild(avatar(sender));
+  const mb = el('div', 'mb');
+  const nm = el('div', 'nm', sender);
+  if (st.group === null) nm.appendChild(el('em', '', groupOf(st, m)));
+  mb.appendChild(nm);
+  if (isSticker(text)) { const s = el('div', 'stk'); s.innerHTML = STK_SVG; s.appendChild(el('span', '', 'スタンプ')); mb.appendChild(s); }
+  else mb.appendChild(el('div', 'bub' + (key ? ' key' : ''), text));
+  row.appendChild(mb);
+  return row;
+}
+function scrollEnd() { const m = $('msgs'); m.scrollTop = m.scrollHeight; }
+function setNext(label, ready) { const n = $('nextbtn'); n.textContent = label; n.disabled = !ready; nextReady = ready; }
+function openChat(read, verdict) {
+  const st = STAGES[si];
+  phase = read ? 'opened' : 'reveal';
+  show($('openbtn'), false); show($('chatnote'), false);
+  $('chead').textContent = st.group === null ? '営業二課 ／ いつもの4人' : st.group;
+  const v = $('verdict'); v.className = verdict.cls; v.textContent = verdict.text; show(v, true);
+  const box = $('msgs'); box.innerHTML = '';
+  st.msgs.forEach((m) => box.appendChild(msgNode(st, m, keyOf(st, m), false)));
+  show($('chat'), true);
+  if (read) {
+    scrollEnd();
+    addReadAndAfter();
+  } else {
+    setNext(st.final ? '開いて読む' : '次へ', false);
+    later(450, () => { nextReady = true; $('nextbtn').disabled = false; });
+    show($('chatnote'), !!st.final);
+    // scroll to first key message
+    const k = box.querySelector('.bub.key');
+    if (k) box.scrollTop = Math.max(0, k.offsetTop - 70); else box.scrollTop = 0;
+    if (st.final) box.scrollTop = 0;
+  }
+}
+function addReadAndAfter() {
+  const st = STAGES[si]; const box = $('msgs');
+  box.appendChild(el('div', 'readmark', '既読'));
+  scrollEnd();
+  setNext('次へ', false);
+  let t = 1200;
+  st.afterRead.forEach((m, i) => {
+    later(t, () => { box.appendChild(msgNode(st, m, false, true)); scrollEnd(); pon(); });
+    t += 1000;
+  });
+  later(t - 400, () => { const last = si === STAGES.length - 1; setNext(last ? '結果へ' : '次へ', true); });
+  phase = 'opened';
+}
+function nextStep() {
+  if (!nextReady) return;
+  const st = STAGES[si];
+  if (phase === 'reveal' && st.final) {
+    // read the last one for real
+    show($('chatnote'), false);
+    const v = $('verdict'); v.className = 'read'; v.textContent = '既読がつきました';
+    phase = 'opened'; addReadAndAfter();
+    return;
+  }
+  if (phase === 'reveal') { adv(); return; }
+  if (phase === 'opened') adv();
+}
+function adv() {
+  clearTimers();
+  if (si >= STAGES.length - 1) { showResult(); return; }
+  si++; showPremise();
+}
+function commentFor(n) { for (const [min, t] of COMMENTS) if (n >= min) return t; return COMMENTS[3][1]; }
+function showResult() {
+  phase = 'result';
+  const n = results.filter((r) => r === 'ok').length;
+  const cm = commentFor(n);
+  if (!hasBest || n > best) {
+    best = n; hasBest = true;
+    lsSet(SLUG + ':best', String(best));
+    try { localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label: '既読なしで ' + best + ' / 6', updatedAt: Date.now() })); } catch (e) {}
+  }
+  try { if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text: '既読をつけずに分かったのは ' + n + ' / 6。\n' + cm }, location.origin); } catch (e) {}
+  show($('chat'), false);
+  setPalette(0); $('clock').textContent = '22:41'; $('banners').innerHTML = ''; $('st').textContent = '';
+  const c = $('rcard'); c.innerHTML = '';
+  const sc = el('div', 'score', '既読をつけずに分かったのは'); sc.appendChild(el('b', '', n + ' / 6')); c.appendChild(sc);
+  c.appendChild(el('div', 'cmt', cm));
+  const rows = el('div', 'rows');
+  STAGES.forEach((s, i) => {
+    const r = results[i];
+    const d = el('div'); d.appendChild(el('span', '', (i + 1) + '　' + s.title));
+    d.appendChild(el('span', r === 'ok' ? 'r-ok' : r === 'ng' ? 'r-ng' : 'r-op', r === 'ok' ? '分かった' : r === 'ng' ? 'ちがった' : '開いた'));
+    rows.appendChild(d);
+  });
+  c.appendChild(rows);
+  const bt = el('button', 'big', 'もういちど'); bt.type = 'button'; bt.tabIndex = -1;
+  bt.addEventListener('click', (e) => { e.stopPropagation(); restart(); });
+  c.appendChild(bt);
+  show($('result'), true);
+}
+function restart() { showTitle(); startRound(); }
+
+// ---- input ----
+stage.addEventListener('mousedown', (e) => e.preventDefault());
+$('mute').addEventListener('click', (e) => { e.stopPropagation(); toggleMute(); });
+$('openbtn').addEventListener('click', (e) => { e.stopPropagation(); ensureAudio(); openRead(); });
+$('nextbtn').addEventListener('click', (e) => { e.stopPropagation(); nextStep(); });
+stage.addEventListener('pointerdown', () => ensureAudio());
+stage.addEventListener('click', () => {
+  if (phase === 'title') startRound();
+  else if (phase === 'premise') beginArrive();
+});
+window.addEventListener('keydown', (e) => {
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(e.code) && !(e.code === 'ArrowUp' || e.code === 'ArrowDown')) e.preventDefault();
+  if (e.repeat) return;
+  ensureAudio();
+  if (e.code === 'KeyM') { toggleMute(); return; }
+  const go = e.code === 'Space' || e.code === 'Enter';
+  if (phase === 'title' && go) startRound();
+  else if (phase === 'premise' && go) beginArrive();
+  else if (phase === 'question' && /^(Digit|Numpad)[123]$/.test(e.code)) answer(parseInt(e.code.slice(-1), 10) - 1);
+  else if ((phase === 'arrive' || phase === 'question') && e.code === 'KeyO') openRead();
+  else if ((phase === 'reveal' || phase === 'opened') && go) nextStep();
+  else if (phase === 'result' && go) restart();
+});
+window.addEventListener('keyup', (e) => { if (e.code === 'Space') e.preventDefault(); });
+document.addEventListener('wheel', (e) => { if (!e.target.closest || !e.target.closest('#msgs')) e.preventDefault(); }, { passive: false });
+
+showTitle();
+</script>
+</body>
+</html>

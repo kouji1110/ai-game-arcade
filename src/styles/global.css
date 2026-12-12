@@ -532,6 +532,10 @@ html[data-text='large'] {
   color: var(--muted);
 }
 
+.today-side .today-kids-h {
+  margin-top: 18px;
+}
+
 .today-side ul {
   list-style: none;
   margin: 0;
