@@ -10,7 +10,7 @@
   --line: rgb(20 19 17 / 0.14);
   --line-strong: #141311;
   --text: #141311;
-  --muted: #6b675f;
+  --muted: #55514a;
   --accent: #d13a12;
   --accent-2: #141311;
   --on-accent: #fff;
@@ -33,7 +33,7 @@
     --line: rgb(236 233 226 / 0.14);
     --line-strong: #ece9e2;
     --text: #ece9e2;
-    --muted: #9c978d;
+    --muted: #b1aca1;
     --accent: #ff6b40;
     --accent-2: #ece9e2;
     --on-accent: #140a06;
@@ -190,7 +190,7 @@ main {
 .site-badge {
   margin-left: 4px;
   font-family: var(--mono);
-  font-size: 0.68rem;
+  font-size: 0.78rem;
   font-weight: 400;
   letter-spacing: 0.02em;
   color: var(--muted);
@@ -228,7 +228,7 @@ main {
 
 .footer-copy {
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
 }
 
 @media (max-width: 700px) {
@@ -388,7 +388,7 @@ main {
 .today-label small {
   margin-left: 6px;
   font-family: var(--mono);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 400;
   color: var(--muted);
 }
@@ -520,7 +520,7 @@ main {
 
 .home-log span {
   font-family: var(--mono);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -598,7 +598,7 @@ main {
 
 .since-kind {
   margin-right: 0.6em;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   color: var(--accent);
 }
 
@@ -643,7 +643,7 @@ main {
 .tag-list a small {
   margin-left: 0.3em;
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
 }
 
 .tag-list a[aria-current='page'] {
@@ -742,7 +742,7 @@ main {
   left: 0;
   background: var(--accent);
   color: var(--on-accent);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 700;
   padding: 3px 9px;
   letter-spacing: 0.04em;
@@ -784,19 +784,19 @@ main {
   flex-wrap: wrap;
   gap: 2px 12px;
   align-items: baseline;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
   margin: 0;
 }
 
 .card-meta time {
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
 }
 
 .tag {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -1063,7 +1063,7 @@ a.tag:hover {
   border: 1px solid currentColor;
   border-radius: 3px;
   font-family: inherit;
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   font-weight: 500;
   color: var(--accent);
   vertical-align: 0.35em;
@@ -1187,7 +1187,7 @@ a.tag:hover {
   display: inline-block;
   margin-left: 0.6em;
   font-family: inherit;
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--muted);
@@ -1200,7 +1200,7 @@ a.tag:hover {
 
 .shelf-episodes .ep-mark {
   margin-left: auto;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 
@@ -1510,7 +1510,7 @@ a.tag:hover {
 }
 
 .log-stats dt {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
   letter-spacing: 0.1em;
 }
@@ -1553,7 +1553,7 @@ a.tag:hover {
 }
 
 .log-year {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 400;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -1620,7 +1620,7 @@ a.tag:hover {
   align-items: center;
   gap: 10px;
   margin: 0;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 
@@ -1811,7 +1811,7 @@ a.tag:hover {
 
 .record-label {
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   letter-spacing: 0.08em;
   white-space: nowrap;
 }
@@ -1954,7 +1954,7 @@ a.tag:hover {
 .cast-name small {
   display: block;
   font-weight: 400;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 
@@ -2053,7 +2053,7 @@ a.tag:hover {
 }
 
 .envelope-to {
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   color: var(--accent);
   align-self: flex-start;
   letter-spacing: 0.08em;
@@ -2620,7 +2620,7 @@ a.tag:hover {
 }
 
 .about-count small {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
   margin-left: 2px;
 }

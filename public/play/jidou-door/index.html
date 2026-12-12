@@ -1,0 +1,1232 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <title>わたしは自動ドア</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #14161a;
+        overflow: hidden;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <script>
+      'use strict';
+
+      const SLUG = 'jidou-door';
+      const W = 540;
+      const H = 960;
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+      let scale = 1;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      function resize() {
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        scale = Math.min(canvas.width / W, canvas.height / H);
+        offsetX = (canvas.width - W * scale) / 2;
+        offsetY = (canvas.height - H * scale) / 2;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      // ---- Storage ----
+      function load(key, fallback) {
+        try {
+          const v = localStorage.getItem(SLUG + ':' + key);
+          return v === null ? fallback : JSON.parse(v);
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function save(key, value) {
+        try {
+          localStorage.setItem(SLUG + ':' + key, JSON.stringify(value));
+        } catch (e) {
+          /* storage blocked */
+        }
+      }
+      function publishRecord(label) {
+        try {
+          localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label, updatedAt: Date.now() }));
+        } catch (e) {
+          /* storage blocked */
+        }
+      }
+      let best = load('best', 0);
+      let soundOn = load('sound', true);
+
+      // ---- Sound ----
+      let actx = null;
+      function audio() {
+        if (!soundOn) return null;
+        try {
+          if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+          if (actx.state === 'suspended') actx.resume();
+        } catch (e) {
+          return null;
+        }
+        return actx;
+      }
+      function tone(freq, start, dur, type, vol) {
+        const a = audio();
+        if (!a) return;
+        const o = a.createOscillator();
+        const g = a.createGain();
+        o.type = type || 'sine';
+        o.frequency.value = freq;
+        const t = a.currentTime + start;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g).connect(a.destination);
+        o.start(t);
+        o.stop(t + dur + 0.05);
+      }
+      const sfx = {
+        hello() {
+          tone(784, 0, 0.5, 'sine', 0.08);
+          tone(659, 0.18, 0.7, 'sine', 0.08);
+        },
+        good() {
+          tone(1046, 0, 0.18, 'triangle', 0.07);
+        },
+        bump() {
+          tone(110, 0, 0.25, 'square', 0.12);
+          tone(70, 0.03, 0.3, 'sine', 0.2);
+        },
+        coo() {
+          tone(420, 0, 0.12, 'sine', 0.08);
+          tone(380, 0.14, 0.2, 'sine', 0.08);
+        },
+        end() {
+          tone(523, 0, 0.3, 'triangle', 0.08);
+          tone(659, 0.15, 0.3, 'triangle', 0.08);
+          tone(784, 0.3, 0.6, 'triangle', 0.08);
+        },
+      };
+
+      // ---- Input: hold to open ----
+      let holding = false;
+      let keyHeld = new Set();
+      let needRelease = false;
+      const HOLD_KEYS = ['Space', 'Enter', 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'KeyJ', 'KeyF', 'KeyD', 'KeyK'];
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Enter'].includes(e.code)) e.preventDefault();
+        if (e.code === 'KeyM') {
+          soundOn = !soundOn;
+          save('sound', soundOn);
+          return;
+        }
+        if (e.code === 'Escape') {
+          state = 'title';
+          return;
+        }
+        if (e.repeat) return;
+        if (HOLD_KEYS.includes(e.code)) {
+          keyHeld.add(e.code);
+          press();
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        keyHeld.delete(e.code);
+        if (keyHeld.size === 0 && !pointerDown) release();
+      });
+      let pointerDown = false;
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        pointerDown = true;
+        const p = toLogical(e);
+        // sound toggle in the corner
+        if (state !== 'playing' && p.x > W - 90 && p.y > H - 70) {
+          soundOn = !soundOn;
+          save('sound', soundOn);
+          return;
+        }
+        press();
+      });
+      function up() {
+        pointerDown = false;
+        if (keyHeld.size === 0) release();
+      }
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+      window.addEventListener('blur', () => {
+        keyHeld.clear();
+        up();
+      });
+      function toLogical(e) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = canvas.width / rect.width;
+        return {
+          x: ((e.clientX - rect.left) * dpr - offsetX) / scale,
+          y: ((e.clientY - rect.top) * dpr - offsetY) / scale,
+        };
+      }
+      function press() {
+        audio();
+        if (state === 'title') {
+          startGame();
+          needRelease = true;
+          return;
+        }
+        if (state === 'over') {
+          if (stateTime > 1.0) {
+            startGame();
+            needRelease = true;
+          }
+          return;
+        }
+        if (!needRelease) holding = true;
+      }
+      function release() {
+        holding = false;
+        needRelease = false;
+      }
+
+      // ---- World layout ----
+      const DOOR_X = 270;
+      const DOOR_Y = 406; // the glass line
+      const GAP = 46; // half width of the opening when fully open
+      const GAME_LEN = 100; // seconds for 22:00 -> 6:00
+      const TEMP_START = 22;
+      const TEMP_MIN = 15;
+
+      // ---- State ----
+      let state = 'title';
+      let stateTime = 0;
+      let t = 0;
+      let door = 0;
+      let lastOpenAt = -9; // time the door last reached "open enough"
+      let wasOpen = false;
+      let temp = TEMP_START;
+      let score = 0;
+      let bumps = 0;
+      let perfect = 0;
+      let passes = 0;
+      let pigeonsIn = 0;
+      let waste = 0;
+      let ended = '';
+      let newBest = false;
+      let entities = [];
+      let floaters = [];
+      let wisps = [];
+      let cars = [];
+      let schedule = [];
+      let bubble = null; // manager's speech
+      let hints = {};
+      let hint = null;
+
+      const COATS = ['#3b5b7a', '#7a3b3b', '#4c6b47', '#6b5a3e', '#2f2f36', '#8a6d9a', '#a2643a', '#356d70', '#5d5f66'];
+      const HAIRS = ['#1d1a18', '#2b2420', '#4a3a2c', '#8c8780', '#1d1a18'];
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+      function person(kind, opts) {
+        return Object.assign(
+          {
+            kind, // 'enter' | 'pass' | 'exit' | 'loiter' | 'drunk' | 'runner' | 'boxes' | 'pigeon' | 'slow'
+            x: 0,
+            y: 0,
+            path: [],
+            idx: 0,
+            speed: 85,
+            wait: 0,
+            need: 0.75,
+            willCross: false,
+            crossed: false,
+            blocked: 0,
+            bumped: false,
+            angry: 0,
+            look: null, // point the head turns to
+            coat: pick(COATS),
+            hair: pick(HAIRS),
+            size: 1,
+            heading: 0,
+            walk: Math.random() * 6,
+            inside: false,
+            dead: false,
+            age: 0,
+          },
+          opts,
+        );
+      }
+
+      function laneY() {
+        return rnd(560, 720);
+      }
+
+      function spawn(kind) {
+        const fromLeft = Math.random() < 0.5;
+        const sx = fromLeft ? -30 : W + 30;
+        const ex = fromLeft ? W + 40 : -40;
+        const ly = laneY();
+        const dir = fromLeft ? 1 : -1;
+        const shelf = { x: pick([120, 170, 220, 330]), y: rnd(170, 250) };
+        if (kind === 'enter' || kind === 'runner' || kind === 'slow' || kind === 'boxes') {
+          const speed = { enter: rnd(80, 100), runner: 210, slow: 52, boxes: 58 }[kind];
+          const p = person(kind, {
+            x: sx,
+            y: ly,
+            speed,
+            willCross: true,
+            need: kind === 'boxes' ? 0.95 : 0.75,
+            path: [
+              { x: DOOR_X - dir * 70, y: ly },
+              { x: DOOR_X - dir * 8, y: ly - 60 },
+              { x: DOOR_X, y: Math.min(ly - 120, 480) },
+              { x: DOOR_X, y: 330 },
+              shelf,
+            ],
+            size: kind === 'slow' ? 0.95 : 1,
+          });
+          if (kind === 'slow') p.coat = pick(['#6b5a3e', '#5d5f66', '#7a6a55']);
+          if (kind === 'slow') p.hair = '#c9c4bb';
+          if (kind === 'runner') p.coat = pick(['#c9542b', '#2f7a8a', '#d0a23a']);
+          return p;
+        }
+        if (kind === 'pass') {
+          const feint = Math.random() < 0.45;
+          return person('pass', { x: sx, y: ly, speed: rnd(75, 110), path: [{ x: ex, y: ly + rnd(-20, 20) }], feint, phone: !feint && Math.random() < 0.4 });
+        }
+        if (kind === 'loiter') {
+          const px = DOOR_X + (fromLeft ? -62 : 62);
+          return person('loiter', {
+            x: sx,
+            y: ly,
+            speed: 80,
+            path: [
+              { x: px, y: 520 },
+              { x: px, y: 452, wait: rnd(2.6, 3.6), look: { x: px, y: 380 } },
+              { x: px + dir * 30, y: 540 },
+              { x: ex, y: ly },
+            ],
+          });
+        }
+        if (kind === 'drunk') {
+          return person('drunk', {
+            x: sx,
+            y: ly,
+            speed: 70,
+            willCross: true,
+            coat: '#5a4a3a',
+            path: [
+              { x: DOOR_X - dir * 40, y: ly - 30 },
+              { x: DOOR_X + dir * 10, y: 452, wait: 1.1, look: { x: DOOR_X, y: 300 } },
+              { x: DOOR_X - dir * 50, y: 540, wait: 0.7 },
+              { x: DOOR_X, y: 470 },
+              { x: DOOR_X, y: 330 },
+              shelf,
+            ],
+          });
+        }
+        if (kind === 'exit') {
+          const p = person('exit', {
+            x: 370,
+            y: 235,
+            speed: rnd(80, 95),
+            willCross: true,
+            inside: true,
+            bag: true,
+            path: [
+              { x: 380, y: 300 },
+              { x: DOOR_X, y: 360 },
+              { x: DOOR_X, y: 480 },
+              { x: DOOR_X + dir * 60, y: ly },
+              { x: ex, y: ly },
+            ],
+          });
+          return p;
+        }
+        if (kind === 'pigeon') {
+          return person('pigeon', {
+            x: sx,
+            y: rnd(470, 640),
+            speed: 46,
+            coat: '#8b8f98',
+            path: [
+              { x: DOOR_X - dir * rnd(30, 90), y: rnd(460, 560) },
+              { x: DOOR_X + rnd(-40, 40), y: 432, wait: rnd(1.0, 1.8) },
+              { x: DOOR_X + dir * rnd(10, 60), y: rnd(440, 500), wait: rnd(0.8, 1.6) },
+              { x: DOOR_X + rnd(-30, 30), y: 430, wait: rnd(0.8, 1.4) },
+              { x: ex, y: rnd(500, 700) },
+            ],
+          });
+        }
+        return person('pass', { x: sx, y: ly, path: [{ x: ex, y: ly }] });
+      }
+
+      // Night plan: [time, kind]. Fixed teaching moments first, then a weighted mix.
+      function buildSchedule() {
+        const s = [
+          [1.2, 'enter'],
+          [5.5, 'pass'],
+          [9.0, 'exit'],
+          [12.5, 'enter'],
+          [14.0, 'pass'],
+          [18.0, 'pigeon'],
+        ];
+        let time = 21;
+        while (time < GAME_LEN - 3) {
+          const h = time / GAME_LEN; // 0 = 22:00, 1 = 6:00
+          let mix;
+          if (h < 0.25) mix = ['enter', 'enter', 'pass', 'pass', 'exit', 'loiter', 'pigeon'];
+          else if (h < 0.5) mix = ['enter', 'pass', 'pass', 'drunk', 'runner', 'exit', 'loiter', 'enter', 'pigeon'];
+          else if (h < 0.72) mix = ['enter', 'pass', 'drunk', 'pigeon', 'runner', 'loiter', 'exit'];
+          else mix = ['slow', 'enter', 'pass', 'runner', 'pigeon', 'pass', 'slow'];
+          s.push([time, pick(mix)]);
+          const busy = h > 0.2 && h < 0.55 ? 1.6 : 2.4;
+          time += rnd(busy * 0.7, busy * 1.4);
+        }
+        // the 4 a.m. delivery: boxes in, boxes in again
+        s.push([GAME_LEN * 0.74, 'boxes']);
+        s.push([GAME_LEN * 0.74 + 9, 'boxes']);
+        s.sort((a, b) => a[0] - b[0]);
+        return s;
+      }
+
+      function startGame() {
+        state = 'playing';
+        stateTime = 0;
+        t = 0;
+        door = 0;
+        lastOpenAt = -9;
+        wasOpen = false;
+        temp = TEMP_START;
+        score = 0;
+        bumps = 0;
+        perfect = 0;
+        passes = 0;
+        pigeonsIn = 0;
+        waste = 0;
+        ended = '';
+        newBest = false;
+        entities = [];
+        floaters = [];
+        wisps = [];
+        bubble = null;
+        hints = {};
+        hint = null;
+        schedule = buildSchedule();
+      }
+
+      function say(text, time) {
+        bubble = { text, time: time || 2.2 };
+      }
+      function float(x, y, text, color) {
+        floaters.push({ x, y, text, color: color || '#fff', life: 1.2 });
+      }
+
+      function clockText() {
+        const minutes = Math.floor((Math.min(t, GAME_LEN) / GAME_LEN) * 480);
+        const hh = (22 + Math.floor(minutes / 60)) % 24;
+        const mm = minutes % 60;
+        return hh + ':' + String(mm).padStart(2, '0');
+      }
+
+      function endGame(why) {
+        state = 'over';
+        stateTime = 0;
+        ended = why;
+        holding = false;
+        if (why === 'morning') score += 50 + Math.round((temp - TEMP_MIN) * 5);
+        score = Math.max(0, Math.round(score));
+        if (score > best) {
+          best = score;
+          newBest = true;
+          save('best', best);
+          publishRecord('さいこう ' + best + '点');
+        }
+        sfx.end();
+        const where = why === 'morning' ? '朝6時まで勤めた' : clockText() + 'で止められた';
+        const text =
+          '「わたしは自動ドア」' + score + '点（' + where + '）\n' +
+          'ぴったり ' + perfect + '回・ぶつけた ' + bumps + '回・入れたハト ' + pigeonsIn + '羽\n' +
+          '店長「' + managerWord() + '」';
+        try {
+          if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
+        } catch (e) {
+          /* not embedded on the site */
+        }
+      }
+
+      function managerWord() {
+        if (ended === 'cold') return 'さむい。今日はもう、手で開けます';
+        if (ended === 'bumps') return 'ガラスに、おでこの跡が3つ';
+        if (pigeonsIn >= 3) return 'あのハト、もう常連だよ';
+        if (waste > 14) return '今夜は暖房代がすごいことになった';
+        if (bumps === 0 && pigeonsIn === 0 && waste < 4 && perfect >= passes * 0.6) return 'センサーより気がきくね';
+        if (bumps === 0 && pigeonsIn === 0) return 'ぶつかる人がいなかった。いい夜だ';
+        if (pigeonsIn > 0) return 'ハトのことは、見なかったことにする';
+        return '朝まで、おつかれさま';
+      }
+
+      // ---- Update ----
+      function update(dt) {
+        stateTime += dt;
+        updateCars(dt);
+        if (state !== 'playing') {
+          door = Math.max(0, door - dt * 2.2);
+          return;
+        }
+        t += dt;
+
+        // door motion
+        if (holding) door = Math.min(1, door + dt * 3.4);
+        else door = Math.max(0, door - dt * 2.3);
+        if (door >= 0.75 && !wasOpen) lastOpenAt = t;
+        wasOpen = door >= 0.75;
+
+        // schedule
+        while (schedule.length && schedule[0][0] <= t) {
+          const kind = schedule.shift()[1];
+          entities.push(spawn(kind));
+        }
+
+        // entities
+        let needed = false;
+        for (const e of entities) {
+          stepEntity(e, dt);
+          const dx = e.x - DOOR_X;
+          const dy = e.y - DOOR_Y;
+          const d = Math.hypot(dx, dy);
+          if (e.kind !== 'pigeon' && e.willCross && !e.crossed && d < 95) needed = true;
+          if (e.kind === 'pigeon' && e.inside && e.willCross && d < 60) needed = true;
+          if (Math.abs(dy) < 26 && Math.abs(dx) < GAP) needed = true;
+        }
+        entities = entities.filter((e) => !e.dead);
+
+        // warmth
+        if (door > 0.05) {
+          const rate = needed ? 0.12 : 0.85;
+          temp -= door * rate * dt;
+          if (!needed) waste += door * dt;
+          if (Math.random() < door * dt * 30) wisps.push({ x: DOOR_X + rnd(-GAP, GAP) * door, y: DOOR_Y + 4, vy: rnd(30, 60), vx: rnd(-14, 14), life: 1 });
+        } else {
+          temp = Math.min(TEMP_START, temp + 0.1 * dt);
+        }
+        if (!needed && door > 0.6 && !bubble && temp < 18.5) say('さむい…', 1.6);
+
+        // pigeon inside costs a little every second
+        for (const e of entities) if (e.kind === 'pigeon' && e.inside) score -= dt * 1.5;
+
+        for (const w of wisps) {
+          w.y += w.vy * dt;
+          w.x += w.vx * dt;
+          w.life -= dt * 0.9;
+        }
+        wisps = wisps.filter((w) => w.life > 0);
+        for (const f of floaters) {
+          f.y -= 30 * dt;
+          f.life -= dt;
+        }
+        floaters = floaters.filter((f) => f.life > 0);
+        if (bubble) {
+          bubble.time -= dt;
+          if (bubble.time <= 0) bubble = null;
+        }
+        updateHints();
+
+        if (temp <= TEMP_MIN) endGame('cold');
+        else if (bumps >= 3) endGame('bumps');
+        else if (t >= GAME_LEN && !entities.some((e) => e.willCross && !e.crossed && e.kind !== 'pigeon')) endGame('morning');
+      }
+
+      function updateHints() {
+        hint = null;
+        const first = (kind, pred) => entities.find((e) => e.kind === kind && pred(e));
+        const enterer = first('enter', (e) => !e.crossed);
+        if (!hints.enter && enterer) {
+          hint = { text: '入ってくる人がいたら、押して開ける', target: enterer };
+          return;
+        }
+        if (enterer === undefined && entities.some((e) => e.kind === 'enter' && e.crossed)) hints.enter = true;
+        const passer = first('pass', (e) => e.x > 40 && e.x < W - 40);
+        if (!hints.pass && passer && t < 16) {
+          hint = { text: '通りすぎる人には、開けない', target: passer };
+          return;
+        }
+        const exiter = first('exit', (e) => !e.crossed);
+        if (!hints.exit && exiter && t < 20) {
+          hint = { text: 'お店から出る人にも、開ける', target: exiter };
+          return;
+        }
+        if (exiter === undefined && t > 9) hints.exit = true;
+        if (t > 32) hints.pigeon = true;
+        const pigeon = first('pigeon', (e) => !e.inside && e.y < 700 && e.x > 0 && e.x < W);
+        if (!hints.pigeon && pigeon) {
+          hint = { text: 'ハトは入れない（人が近づくと逃げる）', target: pigeon };
+          return;
+        }
+      }
+
+      function stepEntity(e, dt) {
+        e.age += dt;
+        e.angry = Math.max(0, e.angry - dt);
+        if (e.wait > 0) {
+          e.wait -= dt;
+          return;
+        }
+        // pigeons outside: a person walking close scares them off for a moment
+        if (e.kind === 'pigeon' && !e.inside && !e.willCross) {
+          e.scared = Math.max(0, (e.scared || 0) - dt);
+          if (e.scared === 0) {
+            const near = entities.find((o) => o.kind !== 'pigeon' && Math.hypot(o.x - e.x, o.y - e.y) < 60);
+            if (near) {
+              const a = Math.atan2(e.y - near.y, e.x - near.x);
+              e.path.splice(e.idx, 0, { x: Math.max(20, Math.min(W - 20, e.x + Math.cos(a) * 90)), y: Math.max(440, Math.min(800, e.y + Math.abs(Math.sin(a)) * 90 + 30)) });
+              e.wait = 0;
+              e.scared = 2;
+              e.speed = 120;
+              sfx.coo();
+            } else if (e.speed > 46) e.speed = 46;
+          }
+        }
+        // pigeons outside: walk in when the door is open right next to them
+        if (e.kind === 'pigeon' && !e.inside && !e.willCross && door > 0.5 && Math.abs(e.x - DOOR_X) < 36 && e.y < 452) {
+          e.willCross = true;
+          e.path = [{ x: DOOR_X + rnd(-10, 10), y: 330 }, { x: rnd(120, 420), y: rnd(150, 300) }];
+          e.idx = 0;
+          e.speed = 70;
+          e.need = 0.4;
+        }
+        const target = e.path[e.idx];
+        if (!target) {
+          finishPath(e);
+          return;
+        }
+        let speed = e.speed;
+        if (e.kind === 'pass' && e.feint && Math.abs(e.x - DOOR_X) < 110) speed *= 0.6;
+        const dx = target.x - e.x;
+        const dy = target.y - e.y;
+        const d = Math.hypot(dx, dy);
+        const step = speed * dt;
+        let nx, ny;
+        if (d <= step) {
+          nx = target.x;
+          ny = target.y;
+        } else {
+          nx = e.x + (dx / d) * step;
+          ny = e.y + (dy / d) * step;
+        }
+        if (d > 0.5) e.heading = Math.atan2(dy, dx);
+        if (e.kind === 'drunk') nx += Math.sin(e.age * 3.1) * 18 * dt;
+
+        // door crossing
+        const before = e.y - DOOR_Y;
+        const after = ny - DOOR_Y;
+        const front = e.kind === 'pigeon' ? 6 : 16;
+        if (e.willCross && !e.crossed && Math.abs(e.x - DOOR_X) < GAP) {
+          const goingUp = dy < 0;
+          const edge = goingUp ? DOOR_Y + front : DOOR_Y - front;
+          const reachesEdge = goingUp ? e.y > DOOR_Y && ny <= edge : e.y < DOOR_Y && ny >= edge;
+          if (reachesEdge) {
+            const need = e.need;
+            if (door < need) {
+              ny = edge;
+              e.blocked += dt;
+              if (!e.bumped && e.kind !== 'pigeon') {
+                e.bumped = true;
+                e.angry = 2;
+                bumps++;
+                score -= 5;
+                sfx.bump();
+                float(e.x, e.y - 30, 'ゴン', '#ff8a6a');
+                say(bumps >= 3 ? 'またぶつかった！' : 'すみません！', 1.6);
+              }
+              if (e.kind === 'pigeon' && !e.inside && e.blocked > 1.2) {
+                // gives up and wanders off
+                e.willCross = false;
+                e.path = [{ x: pick([-40, W + 40]), y: rnd(520, 700) }];
+                e.idx = 0;
+                e.blocked = 0;
+              }
+              e.x = nx;
+              e.y = ny;
+              e.walk += dt * 2;
+              return;
+            }
+          }
+          if (Math.sign(before) !== Math.sign(after) && after !== 0) {
+            crossDoor(e);
+          }
+        }
+        e.walk += step * 0.12;
+        e.x = nx;
+        e.y = ny;
+        if (d <= step) {
+          if (target.wait) e.wait = target.wait;
+          e.look = target.look || null;
+          e.idx++;
+        }
+        // where the head looks
+        if (!e.look) {
+          if (e.kind === 'pass' && e.feint && Math.abs(e.x - DOOR_X) < 140) e.lookAt = { x: DOOR_X, y: 360 };
+          else if ((e.kind === 'enter' || e.kind === 'slow' || e.kind === 'boxes') && e.idx === 0 && Math.abs(e.x - DOOR_X) < 200) e.lookAt = { x: DOOR_X, y: 360 };
+          else e.lookAt = null;
+        } else e.lookAt = e.look;
+      }
+
+      function crossDoor(e) {
+        e.crossed = true;
+        if (e.kind === 'pigeon') {
+          if (!e.inside) {
+            e.inside = true;
+            pigeonsIn++;
+            score -= 15;
+            sfx.coo();
+            float(DOOR_X, DOOR_Y - 40, 'ハトが入った', '#ffd27a');
+            say('ハト！', 2);
+            // it will want to leave later
+            e.path.push({ x: rnd(140, 400), y: rnd(150, 300), wait: rnd(3, 5) });
+            e.path.push({ x: DOOR_X, y: 360, wait: 0.3 });
+            e.path.push({ x: DOOR_X, y: 470 });
+            e.path.push({ x: pick([-40, W + 40]), y: rnd(520, 700) });
+            e.willCross = false;
+            e.reenterLater = true;
+          } else {
+            e.inside = false;
+            score += 5;
+            float(DOOR_X, DOOR_Y + 30, 'ハトが出ていった', '#ffd27a');
+            say('助かった', 1.4);
+          }
+          return;
+        }
+        passes++;
+        let gain = 10;
+        const late = t - lastOpenAt;
+        if (!e.bumped && late < 0.75) {
+          gain += 10;
+          perfect++;
+          float(e.x + 30, e.y, 'ぴったり', '#ffe08a');
+          sfx.good();
+        }
+        if (e.kind === 'runner') gain += 5;
+        if (e.kind === 'boxes') gain += 10;
+        if (!e.inside) {
+          sfx.hello();
+          if (!bubble && Math.random() < 0.5) say('いらっしゃいませー', 1.4);
+        } else if (!bubble && Math.random() < 0.4) say('ありがとうございましたー', 1.4);
+        score += e.bumped ? 3 : gain;
+        e.inside = !e.inside;
+      }
+
+      function finishPath(e) {
+        if (e.kind === 'pigeon' && e.reenterLater && e.inside) {
+          // walked to the door from inside: now it waits to be let out
+          return;
+        }
+        if (e.inside && e.kind !== 'pigeon') {
+          // shopping, then later leaves through the door
+          e.dead = true;
+          if (e.kind === 'boxes') return;
+          const delay = e.kind === 'drunk' ? rnd(6, 9) : rnd(5, 11);
+          if (t + delay < GAME_LEN - 2) schedule.push([t + delay, 'exit']);
+          schedule.sort((a, b) => a[0] - b[0]);
+          return;
+        }
+        e.dead = true;
+      }
+
+      // when a pigeon inside reaches the door it needs to cross again
+      function pigeonWantsOut() {
+        for (const e of entities) {
+          if (e.kind === 'pigeon' && e.inside && e.idx >= 3 && !e.willCross) {
+            e.willCross = true;
+            e.crossed = false;
+            e.need = 0.5;
+          }
+        }
+      }
+
+      function updateCars(dt) {
+        if (Math.random() < dt * 0.25) {
+          const left = Math.random() < 0.5;
+          cars.push({ x: left ? -120 : W + 120, y: left ? 905 : 865, v: (left ? 1 : -1) * rnd(260, 380), color: pick(['#2b3440', '#5a2626', '#e2e2e2', '#3c4a3a']) });
+        }
+        for (const c of cars) c.x += c.v * dt;
+        cars = cars.filter((c) => c.x > -200 && c.x < W + 200);
+      }
+
+      // ---- Draw ----
+      function draw() {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.fillStyle = '#14161a';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, W, H);
+        ctx.clip();
+        drawWorld();
+        ctx.restore();
+        if (state === 'title') drawTitle();
+        else if (state === 'over') drawOver();
+        else drawHud();
+      }
+
+      function drawWorld() {
+        // outside: sidewalk
+        ctx.fillStyle = '#2a2d33';
+        ctx.fillRect(0, 412, W, 418);
+        ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+        ctx.lineWidth = 2;
+        for (let y = 470; y < 830; y += 60) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(W, y);
+          ctx.stroke();
+        }
+        for (let x = 30; x < W; x += 60) {
+          ctx.beginPath();
+          ctx.moveTo(x, 412);
+          ctx.lineTo(x, 830);
+          ctx.stroke();
+        }
+        // curb and road
+        ctx.fillStyle = '#3a3d44';
+        ctx.fillRect(0, 822, W, 12);
+        ctx.fillStyle = '#17191d';
+        ctx.fillRect(0, 834, W, 126);
+        ctx.fillStyle = '#4a4a3a';
+        for (let x = -20; x < W; x += 80) ctx.fillRect(x, 884, 40, 4);
+        for (const c of cars) drawCar(c);
+
+        // light from the store window
+        const glow = 0.55 + door * 0.45;
+        const g = ctx.createLinearGradient(0, 412, 0, 640);
+        g.addColorStop(0, 'rgba(255,236,190,' + 0.22 * glow + ')');
+        g.addColorStop(1, 'rgba(255,236,190,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 412, W, 228);
+        if (door > 0) {
+          const rg = ctx.createRadialGradient(DOOR_X, 412, 10, DOOR_X, 412, 120 + 120 * door);
+          rg.addColorStop(0, 'rgba(255,230,170,' + 0.35 * door + ')');
+          rg.addColorStop(1, 'rgba(255,230,170,0)');
+          ctx.fillStyle = rg;
+          ctx.fillRect(0, 412, W, 320);
+        }
+        // door mat
+        ctx.fillStyle = '#3d3a36';
+        ctx.fillRect(DOOR_X - 60, 414, 120, 40);
+        ctx.strokeStyle = '#4b4743';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(DOOR_X - 60, 414, 120, 40);
+
+        // inside
+        ctx.fillStyle = '#efe8d6';
+        ctx.fillRect(0, 84, W, 316);
+        ctx.strokeStyle = 'rgba(0,0,0,0.05)';
+        for (let x = 0; x < W; x += 36) {
+          ctx.beginPath();
+          ctx.moveTo(x, 84);
+          ctx.lineTo(x, 400);
+          ctx.stroke();
+        }
+        // shelves
+        const shelfColors = ['#d24a3a', '#e7b83f', '#4f8a5b', '#3e6fa3', '#f0ede5', '#a65b9b'];
+        for (const s of [
+          { x: 70, y: 140, w: 34, h: 170 },
+          { x: 150, y: 140, w: 34, h: 170 },
+          { x: 230, y: 140, w: 34, h: 130 },
+        ]) {
+          ctx.fillStyle = '#b9b2a2';
+          ctx.fillRect(s.x, s.y, s.w, s.h);
+          for (let i = 0; i < s.h / 14 - 1; i++) {
+            ctx.fillStyle = shelfColors[(i + s.x) % shelfColors.length];
+            ctx.fillRect(s.x + 3, s.y + 4 + i * 14, 12, 9);
+            ctx.fillStyle = shelfColors[(i * 3 + s.x + 2) % shelfColors.length];
+            ctx.fillRect(s.x + 19, s.y + 4 + i * 14, 12, 9);
+          }
+        }
+        // drink coolers along the top
+        ctx.fillStyle = '#cfd8dc';
+        ctx.fillRect(20, 92, 300, 26);
+        for (let i = 0; i < 12; i++) {
+          ctx.fillStyle = shelfColors[i % shelfColors.length];
+          ctx.fillRect(28 + i * 24, 98, 12, 14);
+        }
+        // counter and manager
+        ctx.fillStyle = '#7b6a52';
+        ctx.fillRect(400, 150, 30, 150);
+        ctx.fillStyle = '#2d2a26';
+        ctx.fillRect(404, 190, 22, 16);
+        drawHuman({ x: 470, y: 220, heading: Math.PI, coat: '#2f6d4e', hair: '#2b2420', size: 1.05, walk: 0, lookAt: bubble ? { x: DOOR_X, y: DOOR_Y } : null, kind: 'staff' });
+        // pigeons and people (inside first, so the wall covers them nicely)
+        const sorted = entities.slice().sort((a, b) => a.y - b.y);
+        for (const e of sorted) if (e.y < DOOR_Y) drawEntity(e);
+
+        // wall + glass
+        ctx.fillStyle = '#1e2126';
+        ctx.fillRect(0, 398, W, 14);
+        ctx.fillStyle = 'rgba(190,220,235,0.55)';
+        ctx.fillRect(0, 402, DOOR_X - 2 * GAP, 6);
+        ctx.fillRect(DOOR_X + 2 * GAP, 402, W - DOOR_X - 2 * GAP, 6);
+        // poster on the glass
+        ctx.fillStyle = '#f2d34b';
+        ctx.fillRect(DOOR_X - 118, 399, 40, 12);
+        ctx.fillStyle = '#f2d34b';
+        ctx.fillRect(DOOR_X + 78, 399, 40, 12);
+        // door frame track
+        ctx.fillStyle = '#0f1114';
+        ctx.fillRect(DOOR_X - 2 * GAP, 398, 4 * GAP, 14);
+        // sliding panels
+        const slide = door * GAP;
+        ctx.fillStyle = 'rgba(200,228,240,0.8)';
+        ctx.fillRect(DOOR_X - GAP - slide, 401, GAP, 8);
+        ctx.fillRect(DOOR_X + slide, 401, GAP, 8);
+        ctx.fillStyle = '#c0c6cc';
+        ctx.fillRect(DOOR_X - GAP - slide, 400, 3, 10);
+        ctx.fillRect(DOOR_X + slide + GAP - 3, 400, 3, 10);
+        // sensor lamp
+        ctx.fillStyle = holding ? '#ff6b3d' : '#4a2a22';
+        ctx.beginPath();
+        ctx.arc(DOOR_X, 394, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (const e of sorted) if (e.y >= DOOR_Y) drawEntity(e);
+
+        // warm air leaving
+        for (const w of wisps) {
+          ctx.fillStyle = 'rgba(255,240,210,' + 0.18 * w.life + ')';
+          ctx.beginPath();
+          ctx.arc(w.x, w.y, 6 + (1 - w.life) * 10, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // floaters
+        ctx.textAlign = 'center';
+        for (const f of floaters) {
+          ctx.globalAlpha = Math.min(1, f.life * 1.5);
+          ctx.font = 'bold 26px sans-serif';
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+          ctx.strokeText(f.text, f.x, f.y);
+          ctx.fillStyle = f.color;
+          ctx.fillText(f.text, f.x, f.y);
+        }
+        ctx.globalAlpha = 1;
+
+        // manager's speech
+        if (bubble && state === 'playing') {
+          ctx.font = 'bold 22px sans-serif';
+          const tw = ctx.measureText(bubble.text).width;
+          const bx = Math.min(W - tw / 2 - 18, 455);
+          const by = 140;
+          ctx.fillStyle = '#fff';
+          ctx.strokeStyle = '#1c1a17';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.rect(bx - tw / 2 - 12, by - 22, tw + 24, 36);
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(462, by + 14);
+          ctx.lineTo(468, by + 30);
+          ctx.lineTo(476, by + 14);
+          ctx.fill();
+          ctx.fillStyle = '#1c1a17';
+          ctx.fillText(bubble.text, bx, by + 4);
+        }
+      }
+
+      function drawCar(c) {
+        const dir = Math.sign(c.v);
+        ctx.fillStyle = c.color;
+        ctx.fillRect(c.x - 60, c.y - 22, 120, 44);
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.fillRect(c.x - 20 + dir * 10, c.y - 18, 40, 36);
+        const hx = c.x + dir * 60;
+        const lg = ctx.createLinearGradient(hx, 0, hx + dir * 140, 0);
+        lg.addColorStop(0, 'rgba(255,250,220,0.35)');
+        lg.addColorStop(1, 'rgba(255,250,220,0)');
+        ctx.fillStyle = lg;
+        ctx.beginPath();
+        ctx.moveTo(hx, c.y - 18);
+        ctx.lineTo(hx + dir * 140, c.y - 40);
+        ctx.lineTo(hx + dir * 140, c.y + 40);
+        ctx.lineTo(hx, c.y + 18);
+        ctx.fill();
+      }
+
+      function drawEntity(e) {
+        if (e.kind === 'pigeon') return drawPigeon(e);
+        drawHuman(e);
+        if (e.angry > 0) {
+          ctx.fillStyle = '#ff8a6a';
+          ctx.font = 'bold 22px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('！', e.x + 18, e.y - 22);
+        }
+      }
+
+      function drawHuman(e) {
+        const s = e.size || 1;
+        const shake = e.angry > 1.6 ? Math.sin(e.angry * 60) * 2 : 0;
+        ctx.save();
+        ctx.translate(e.x + shake, e.y);
+        // shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        ctx.beginPath();
+        ctx.ellipse(4, 6, 22 * s, 16 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.rotate(e.heading + Math.PI / 2);
+        // feet
+        const sw = Math.sin(e.walk) * 6;
+        ctx.fillStyle = '#18181b';
+        ctx.fillRect(-9 * s, -sw - 4, 6 * s, 9);
+        ctx.fillRect(3 * s, sw - 4, 6 * s, 9);
+        // body
+        ctx.fillStyle = e.coat;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 18 * s, 11 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+        if (e.kind === 'boxes') {
+          ctx.fillStyle = '#b98a52';
+          ctx.fillRect(-16, -34, 32, 26);
+          ctx.strokeStyle = '#8a6438';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(-16, -34, 32, 26);
+          ctx.beginPath();
+          ctx.moveTo(-16, -21);
+          ctx.lineTo(16, -21);
+          ctx.stroke();
+        }
+        if (e.bag) {
+          ctx.fillStyle = '#f4f4f0';
+          ctx.fillRect(16 * s, -4, 9, 12);
+        }
+        if (e.phone) {
+          ctx.fillStyle = '#9fd3ff';
+          ctx.fillRect(-4, -18, 8, 6);
+        }
+        ctx.restore();
+        // head (does not rotate with body: it looks)
+        let ha = e.heading;
+        if (e.lookAt) ha = Math.atan2(e.lookAt.y - e.y, e.lookAt.x - e.x);
+        ctx.save();
+        ctx.translate(e.x + shake, e.y);
+        ctx.fillStyle = e.kind === 'drunk' ? '#e9a38e' : '#e9c9a8';
+        ctx.beginPath();
+        ctx.arc(0, 0, 9.5 * s, 0, Math.PI * 2);
+        ctx.fill();
+        // hair on the back half, so the bare face shows which way they look
+        ctx.fillStyle = e.hair;
+        ctx.beginPath();
+        ctx.arc(-Math.cos(ha) * 1.5, -Math.sin(ha) * 1.5, 9.5 * s, ha + Math.PI * 0.62, ha + Math.PI * 1.38);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(40,30,25,0.8)';
+        ctx.beginPath();
+        ctx.arc(Math.cos(ha) * 8 * s, Math.sin(ha) * 8 * s, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        if (e.kind === 'staff') {
+          ctx.fillStyle = '#2f6d4e';
+          ctx.fillRect(-12, 14, 24, 4);
+        }
+        ctx.restore();
+      }
+
+      function drawPigeon(e) {
+        const hop = Math.abs(Math.sin(e.age * 9)) * (e.wait > 0 ? 0 : 3);
+        ctx.save();
+        ctx.translate(e.x, e.y - hop);
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        ctx.beginPath();
+        ctx.ellipse(2, hop + 4, 12, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.rotate(e.heading);
+        ctx.fillStyle = '#8b8f98';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 13, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#5f6670';
+        ctx.beginPath();
+        ctx.moveTo(-10, -6);
+        ctx.lineTo(-20, 0);
+        ctx.lineTo(-10, 6);
+        ctx.fill();
+        const peck = e.wait > 0 ? Math.max(0, Math.sin(e.age * 7)) * 4 : 0;
+        ctx.fillStyle = '#4f6b6a';
+        ctx.beginPath();
+        ctx.arc(11 + peck, 0, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e8a33a';
+        ctx.fillRect(16 + peck, -1.5, 5, 3);
+        ctx.restore();
+      }
+
+      function drawHud() {
+        ctx.fillStyle = '#14161a';
+        ctx.fillRect(0, 0, W, 84);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#f3efe6';
+        ctx.font = 'bold 34px sans-serif';
+        ctx.fillText(clockText(), 20, 52);
+        ctx.font = '18px sans-serif';
+        ctx.fillStyle = '#b9b4aa';
+        ctx.fillText('朝6時まで', 22, 76);
+        // temperature
+        const tx = 150;
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillStyle = temp < 17.5 ? '#ff8a6a' : '#f3efe6';
+        ctx.fillText('店内 ' + temp.toFixed(1) + '℃', tx, 44);
+        ctx.fillStyle = '#33363d';
+        ctx.fillRect(tx, 56, 150, 10);
+        ctx.fillStyle = temp < 17.5 ? '#ff6b3d' : '#f0b24a';
+        ctx.fillRect(tx, 56, (150 * (temp - TEMP_MIN)) / (TEMP_START - TEMP_MIN), 10);
+        // bumps
+        ctx.font = 'bold 24px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#f3efe6';
+        ctx.fillText(Math.max(0, Math.round(score)) + '点', W - 20, 44);
+        ctx.font = '18px sans-serif';
+        ctx.fillStyle = bumps > 0 ? '#ff8a6a' : '#b9b4aa';
+        ctx.fillText('ぶつけた ' + bumps + ' / 3', W - 20, 72);
+
+        // hint at the bottom
+        if (hint) {
+          const e = hint.target;
+          ctx.strokeStyle = '#ffe08a';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, 30 + Math.sin(t * 6) * 3, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(20,22,26,0.92)';
+          ctx.fillRect(0, 846, W, 70);
+          ctx.fillStyle = '#ffe08a';
+          ctx.font = 'bold 26px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(hint.text, W / 2, 890);
+        }
+        // the button
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.fillStyle = holding ? '#ff8a6a' : 'rgba(243,239,230,0.75)';
+        ctx.fillText(holding ? 'ひらいています' : '押しているあいだ ひらく', W / 2, 946);
+      }
+
+      function panel(y, h) {
+        ctx.fillStyle = 'rgba(16,17,20,0.9)';
+        ctx.fillRect(30, y, W - 60, h);
+        ctx.strokeStyle = '#f3efe6';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(30, y, W - 60, h);
+      }
+
+      function drawTitle() {
+        ctx.fillStyle = 'rgba(16,17,20,0.55)';
+        ctx.fillRect(0, 0, W, H);
+        panel(150, 560);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#f3efe6';
+        ctx.font = 'bold 26px sans-serif';
+        ctx.fillText('深夜のコンビニ', W / 2, 210);
+        ctx.font = 'bold 52px sans-serif';
+        ctx.fillText('わたしは自動ドア', W / 2, 276);
+        ctx.fillStyle = '#ff6b3d';
+        ctx.fillRect(W / 2 - 30, 298, 60, 4);
+        ctx.fillStyle = '#f3efe6';
+        ctx.font = '25px sans-serif';
+        const lines = [
+          'あなたはお店の自動ドア。',
+          '夜10時から朝6時まで働きます。',
+          '押しているあいだ、ドアが開きます。',
+          '',
+          'お店に入る人・出る人が来たら開ける。',
+          'おそいと、お客さんがガラスにぶつかる。',
+          '早く開けすぎると、店の中が冷える。',
+          '通りすぎる人と、ハトには開けない。',
+        ];
+        lines.forEach((l, i) => ctx.fillText(l, W / 2, 346 + i * 37));
+        ctx.font = 'bold 28px sans-serif';
+        ctx.fillStyle = '#ffe08a';
+        if (Math.sin(stateTime * 4) > -0.6) ctx.fillText('タップ／Space ではじめる', W / 2, 650);
+        if (best > 0) {
+          ctx.font = '20px sans-serif';
+          ctx.fillStyle = '#d9d3c7';
+          ctx.fillText('さいこう ' + best + '点', W / 2, 688);
+        }
+        drawSoundToggle();
+      }
+
+      function drawOver() {
+        ctx.fillStyle = 'rgba(16,17,20,0.6)';
+        ctx.fillRect(0, 0, W, H);
+        panel(170, 560);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#f3efe6';
+        ctx.font = 'bold 30px sans-serif';
+        const head = ended === 'morning' ? '朝6時。交代の時間です' : ended === 'cold' ? clockText() + '　店の中が冷えきった' : clockText() + '　3人がぶつかった';
+        ctx.fillText(head, W / 2, 232);
+        ctx.font = 'bold 64px sans-serif';
+        ctx.fillText(Math.round(score) + '点', W / 2, 318);
+        if (newBest) {
+          ctx.font = 'bold 22px sans-serif';
+          ctx.fillStyle = '#ffe08a';
+          ctx.fillText('さいこう記録！', W / 2, 352);
+        }
+        ctx.font = '24px sans-serif';
+        ctx.fillStyle = '#e9e4da';
+        const rows = [
+          ['通したお客さん', passes + '人'],
+          ['ぴったりで開けた', perfect + '回'],
+          ['ぶつけた', bumps + '回'],
+          ['入れてしまったハト', pigeonsIn + '羽'],
+          ['むだに開けていた', waste.toFixed(1) + '秒'],
+        ];
+        rows.forEach((r, i) => {
+          ctx.textAlign = 'left';
+          ctx.fillText(r[0], 80, 406 + i * 38);
+          ctx.textAlign = 'right';
+          ctx.fillText(r[1], W - 80, 406 + i * 38);
+        });
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('店長「' + managerWord() + '」', W / 2, 626);
+        if (stateTime > 1.0) {
+          ctx.font = 'bold 24px sans-serif';
+          ctx.fillStyle = '#ffe08a';
+          ctx.fillText('タップ／Space でもう一度', W / 2, 690);
+        }
+        drawSoundToggle();
+      }
+
+      function drawSoundToggle() {
+        ctx.textAlign = 'right';
+        ctx.font = '20px sans-serif';
+        ctx.fillStyle = '#d9d3c7';
+        ctx.fillText(soundOn ? '音 あり' : '音 なし', W - 20, H - 26);
+      }
+
+      let last = performance.now();
+      function loop(now) {
+        const dt = Math.min((now - last) / 1000, 1 / 20);
+        last = now;
+        update(dt);
+        pigeonWantsOut();
+        draw();
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    </script>
+  </body>
+</html>
