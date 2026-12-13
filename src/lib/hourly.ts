@@ -62,16 +62,27 @@ export function markHour(seen: Record<string, string[]>, storyId: string, bandId
 
 /**
  * When the reader could next open something new: the start of the nearest band after `hour`
- * that is not read yet. Undefined when every band is read.
+ * that is not read yet. `hour` may carry minutes as a fraction (2.5 = 2:30).
+ * Undefined when every band is read.
  */
-export function nextUnread(hour: number, read: readonly string[]): { band: HourBand; inHours: number } | undefined {
+export function nextUnread(hour: number, read: readonly string[]): { band: HourBand; inMinutes: number } | undefined {
   const now = bandAt(hour);
   const i = BANDS.indexOf(now);
+  const minute = Math.floor((((hour % 24) + 24) % 24) * 60);
   for (let step = 1; step <= BANDS.length; step++) {
     const band = BANDS[(i + step) % BANDS.length];
     if (read.includes(band.id)) continue;
-    const inHours = (band.from - Math.floor(hour) + 24) % 24 || 24;
-    return { band, inHours };
+    const inMinutes = (band.from * 60 - minute + 1440) % 1440 || 1440;
+    return { band, inMinutes };
   }
   return undefined;
+}
+
+/** 「あと40分くらい」「あと1時間30分くらい」「あと3時間くらい」. Rounded up to 10 minutes. */
+export function waitLabel(minutes: number): string {
+  const m = Math.max(10, Math.ceil(minutes / 10) * 10);
+  if (m < 60) return `あと${m}分くらい`;
+  const h = Math.floor(m / 60);
+  const rest = m % 60;
+  return rest ? `あと${h}時間${rest}分くらい` : `あと${h}時間くらい`;
 }

@@ -49,14 +49,16 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     hourly && (
       <section class="hour-guide" data-hour-guide aria-label="読める時間帯">
         <p class="hour-lead" data-hour-lead>
-          この小説は、ページを開いた時刻の部分だけ読めます。一日のうち6つの時間帯に来ると、全部そろいます。一度読んだ部分は、この端末ではずっと読めます。
+          開いた時刻の部分だけ読める小説です。6つの時間帯に来ると、全部そろいます。
         </p>
         <ol class="hour-strip">
           {BANDS.map((b) => (
             <li data-strip={b.id}>
-              <span class="hs-name">{b.name}</span>
-              <span class="hs-range">{bandRange(b)}</span>
-              <span class="hs-state" data-strip-state />
+              <a href={`#hour-${b.id}`}>
+                <span class="hs-name">{b.name}</span>
+                <span class="hs-range">{bandRange(b)}</span>
+                <span class="hs-state" data-strip-state />
+              </a>
             </li>
           ))}
         </ol>
@@ -160,7 +162,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
 <script>
   import { onPage } from '../../lib/page-life';
   import { SHIORI_KEY, markPosition, parseShiori, resumePosition } from '../../lib/shiori';
-  import { BANDS, HOURS_KEY, bandAt, bandRange, markHour, nextUnread, parseHours } from '../../lib/hourly';
+  import { BANDS, HOURS_KEY, bandAt, bandRange, markHour, nextUnread, parseHours, waitLabel } from '../../lib/hourly';
 
   /** Shows only the parts of an 「開いた時刻で変わる」 story that this reader may read. */
   onPage('story-hours', (signal) => {
@@ -181,6 +183,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     for (const part of parts) {
       const band = BANDS.find((b) => b.id === part.dataset.band);
       if (!band) continue;
+      part.id ||= `hour-${band.id}`;
       const time = document.createElement('p');
       time.className = 'hp-time';
       time.textContent = `${band.name}　${bandRange(band)}`;
@@ -195,7 +198,8 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
 
     let shownBand = '';
     const update = () => {
-      const hour = new Date().getHours();
+      const clock = new Date();
+      const hour = clock.getHours() + clock.getMinutes() / 60;
       const now = bandAt(hour);
       if (now.id === shownBand) return;
       shownBand = now.id;
@@ -216,7 +220,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
         part.classList.toggle('is-now', band.id === now.id);
         const lock = part.querySelector<HTMLElement>('[data-lock]');
         if (lock) {
-          const soon = next?.band.id === band.id ? `（あと${next.inHours}時間くらい）` : '';
+          const soon = next?.band.id === band.id ? `（${waitLabel(next.inMinutes)}）` : '';
           lock.textContent = open ? '' : `この先は、${bandRange(band)}にこのページを開くと読めます${soon}。`;
         }
       }
@@ -231,10 +235,23 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
         lead.textContent =
           read.length >= BANDS.length
             ? '6つの時間帯を、全部読みました。どの部分も、この端末ではずっと読めます。'
-            : `この小説は、ページを開いた時刻の部分だけ読めます。いまは「${now.name}」の部分が読めます。一度読んだ部分は、この端末ではずっと読めます（6つのうち${read.length}つ）。`;
+            : `開いた時刻の部分だけ読める小説です。いまは「${now.name}」が読めます。読んだ部分は、この端末ではずっと読めます（6つのうち${read.length}つ）。`;
       }
       paper.classList.add('hours-ready');
     };
+    // The strip jumps to a part (also in vertical writing, where the page scrolls sideways).
+    for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-strip] a')) {
+      a.addEventListener(
+        'click',
+        (e) => {
+          const target = document.getElementById(a.hash.slice(1));
+          if (!target) return;
+          e.preventDefault();
+          target.scrollIntoView({ block: 'start', inline: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        },
+        { signal },
+      );
+    }
     update();
     // Reading across a band boundary opens the next part without reloading.
     const timer = window.setInterval(update, 30_000);

@@ -35,6 +35,7 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
                     <time datetime={story.data.publishedAt.toISOString()}>{fmt(story.data.publishedAt)}</time>
                     ・約{chars.toLocaleString('ja-JP')}字・{readingMinutes(chars)}分
                   </span>
+                  {story.data.hourly && <span class="shelf-next" data-hours-for={story.id} hidden />}
                 </a>
               </li>
             );
@@ -83,3 +84,29 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
   }
   <ShelfMarks />
 </BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { BANDS, HOURS_KEY, parseHours } from '../../lib/hourly';
+
+  /** 「6つのうち2つ読みました（まだ: 夕方・夜）」 under stories that open by the clock. */
+  onPage('stories-hours', () => {
+    const notes = document.querySelectorAll<HTMLElement>('[data-hours-for]');
+    if (!notes.length) return;
+    let seen: Record<string, string[]> = {};
+    try {
+      seen = parseHours(localStorage.getItem(HOURS_KEY));
+    } catch {
+      return;
+    }
+    for (const note of notes) {
+      const read = seen[note.dataset.hoursFor ?? ''] ?? [];
+      if (!read.length) continue;
+      const left = BANDS.filter((b) => !read.includes(b.id)).map((b) => b.name);
+      note.textContent = left.length
+        ? `6つのうち${read.length}つ読みました（まだ: ${left.join('・')}）`
+        : '6つの時間帯を、全部読みました';
+      note.hidden = false;
+    }
+  });
+</script>
