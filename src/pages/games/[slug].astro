@@ -37,7 +37,7 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
   </div>
 
   <div class="stage" id="stage">
-  <div class="player" id="player" data-wide={String(isWide)} style={`--ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
+  <div class="player" id="player" transition:name={`game-${game.id}`} data-wide={String(isWide)} style={`--ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
     <iframe
       src={src}
       title={title}
@@ -96,190 +96,197 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
 </BaseLayout>
 
 <script>
+  import { onPage } from '../../lib/page-life';
   import { parseRecord, recordKey } from '../../lib/records';
   import { parseResultMessage, shareBody, shareText } from '../../lib/share';
 
-  // 結果を送る: the round just played (if the game reports it), else the best record.
-  const shareBtn = document.getElementById('share-btn') as HTMLButtonElement | null;
-  const shareNote = document.getElementById('share-note');
-  const shareSlug = shareBtn?.dataset.slug ?? '';
-  const shareTitle = shareBtn?.dataset.title ?? '';
-  let lastResult: string | null = null;
-  const currentRecord = () => {
-    try {
-      return parseRecord(localStorage.getItem(recordKey(shareSlug)))?.label ?? null;
-    } catch {
-      return null;
-    }
-  };
-  const shareInput = () => ({ title: shareTitle, url: location.origin + location.pathname, result: lastResult, record: currentRecord() });
-  const refreshShare = () => {
-    if (!shareBtn) return;
-    shareBtn.hidden = !shareBody(shareInput());
-    shareBtn.textContent = lastResult ? 'いまの結果を送る' : '記録を送る';
-  };
-  const say = (text: string) => {
-    if (!shareNote) return;
-    shareNote.textContent = text;
-    setTimeout(() => {
-      if (shareNote.textContent === text) shareNote.textContent = '';
-    }, 2600);
-  };
-  const copy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      const area = document.createElement('textarea');
-      area.value = text;
-      area.setAttribute('readonly', '');
-      area.style.position = 'fixed';
-      area.style.opacity = '0';
-      document.body.append(area);
-      area.select();
-      let ok = false;
+  onPage('game-detail', (signal) => {
+    if (!document.getElementById('player')) return;
+    // 結果を送る: the round just played (if the game reports it), else the best record.
+    const shareBtn = document.getElementById('share-btn') as HTMLButtonElement | null;
+    const shareNote = document.getElementById('share-note');
+    const shareSlug = shareBtn?.dataset.slug ?? '';
+    const shareTitle = shareBtn?.dataset.title ?? '';
+    let lastResult: string | null = null;
+    const currentRecord = () => {
       try {
-        ok = document.execCommand('copy');
+        return parseRecord(localStorage.getItem(recordKey(shareSlug)))?.label ?? null;
       } catch {
-        ok = false;
+        return null;
       }
-      area.remove();
-      return ok;
-    }
-  };
-  shareBtn?.addEventListener('click', async () => {
-    const input = shareInput();
-    const body = shareBody(input);
-    const text = shareText(input);
-    if (!body || !text) return;
-    // Phones: the system share sheet (LINE, messages…). Elsewhere: copy to the clipboard.
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    };
+    const shareInput = () => ({ title: shareTitle, url: location.origin + location.pathname, result: lastResult, record: currentRecord() });
+    const refreshShare = () => {
+      if (!shareBtn) return;
+      shareBtn.hidden = !shareBody(shareInput());
+      shareBtn.textContent = lastResult ? 'いまの結果を送る' : '記録を送る';
+    };
+    const say = (text: string) => {
+      if (!shareNote) return;
+      shareNote.textContent = text;
+      setTimeout(() => {
+        if (shareNote.textContent === text) shareNote.textContent = '';
+      }, 2600);
+    };
+    const copy = async (text: string) => {
       try {
-        await navigator.share({ text: body, url: input.url });
-        return;
-      } catch (error) {
-        if ((error as DOMException)?.name === 'AbortError') return;
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.append(area);
+        area.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch {
+          ok = false;
+        }
+        area.remove();
+        return ok;
       }
-    }
-    say((await copy(text)) ? 'コピーしました。貼りつけて送れます' : 'コピーできませんでした');
-  });
-  window.addEventListener('storage', refreshShare);
-  refreshShare();
-
-  const player = document.getElementById('player');
-  const button = document.getElementById('fullscreen-btn');
-  const iframe = player?.querySelector('iframe');
-
-  if (!player || !button || !document.fullscreenEnabled) {
-    button?.remove();
-  } else {
-    button.addEventListener('click', () => {
-      player.requestFullscreen().then(
-        () => {
-          iframe?.focus();
-          // Wide games on a phone held upright: ask for landscape where the browser allows it.
-          const orientation = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
-          if (player.dataset.wide === 'true' && orientation?.lock) orientation.lock('landscape').catch(() => undefined);
-        },
-        () => undefined,
-      );
+    };
+    shareBtn?.addEventListener('click', async () => {
+      const input = shareInput();
+      const body = shareBody(input);
+      const text = shareText(input);
+      if (!body || !text) return;
+      // Phones: the system share sheet (LINE, messages…). Elsewhere: copy to the clipboard.
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        try {
+          await navigator.share({ text: body, url: input.url });
+          return;
+        } catch (error) {
+          if ((error as DOMException)?.name === 'AbortError') return;
+        }
+      }
+      say((await copy(text)) ? 'コピーしました。貼りつけて送れます' : 'コピーできませんでした');
     });
-  }
-  // Keyboard focus belongs to the game, or arrow keys and Space scroll the page instead.
-  // The iframe may finish loading before this script runs, and games call preventDefault
-  // on pointerdown (which stops the browser from moving focus), so hand focus over explicitly.
-  const GAME_KEYS = new Set([' ', 'Spacebar', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter']);
-  let wired = false;
-  const focusGame = () => {
-    iframe?.contentWindow?.focus();
-    iframe?.focus();
-  };
-  const wireGame = () => {
-    const win = iframe?.contentWindow;
-    if (!win || wired) return;
-    try {
-      win.addEventListener('pointerdown', focusGame, true);
-      win.addEventListener('touchstart', focusGame, { capture: true, passive: true });
-      wired = true;
-    } catch {
-      // Not reachable (another origin): the browser's own focus handling still applies.
-    }
-  };
-  const onReady = () => {
-    wired = false;
-    wireGame();
-    if (document.activeElement === document.body || document.activeElement === null) focusGame();
-  };
-  iframe?.addEventListener('load', onReady);
-  window.addEventListener('message', (event) => {
-    if (event.origin !== location.origin || event.source !== iframe?.contentWindow) return;
-    const text = parseResultMessage(event.data, shareSlug);
-    if (!text) return;
-    lastResult = text;
+    window.addEventListener('storage', refreshShare, { signal });
     refreshShare();
-  });
-  // Size the game so all of it, and the row of buttons under it, fits in the window
-  // without scrolling. CSS alone cannot know how tall the header and title came out.
-  const stage = document.getElementById('stage');
-  const actions = document.querySelector<HTMLElement>('.player-actions');
-  const fit = () => {
-    if (!player || !stage || document.fullscreenElement) return;
-    const arw = Number(player.style.getPropertyValue('--arw')) || 4;
-    const arh = Number(player.style.getPropertyValue('--arh')) || 3;
-    const top = stage.getBoundingClientRect().top + scrollY;
-    const pad = parseFloat(getComputedStyle(stage).paddingTop) * 2;
-    const below = sideways.matches ? 0 : (actions?.offsetHeight ?? 0) + 14;
-    // Phones held upright: never shrink the game below 60% of the screen width.
-    const floor = innerWidth < 640 ? (innerWidth * 0.6 * arh) / arw : 240;
-    const room = Math.max(innerHeight - (sideways.matches ? 6 : top) - pad - below - 4, floor);
-    player.style.width = `min(100%, ${Math.floor((room * arw) / arh)}px)`;
-  };
-  // On a phone turned sideways, bring the whole game into view.
-  const sideways = matchMedia('(orientation: landscape) and (max-height: 540px)');
-  const fitSideways = () => {
-    if (sideways.matches) player?.scrollIntoView({ block: 'center' });
-  };
-  sideways.addEventListener('change', fitSideways);
-  fit();
-  addEventListener('resize', fit);
-  document.addEventListener('fullscreenchange', () => {
-    if (document.fullscreenElement) player?.style.removeProperty('width');
-    else fit();
-  });
-  fitSideways();
-  try {
-    if (iframe?.contentDocument?.readyState === 'complete') onReady();
-  } catch {
-    // Ignore: the load listener covers it.
-  }
 
-  // A game key pressed while the page (not a link or button) has focus goes to the game,
-  // as long as the game is on screen.
-  document.addEventListener('keydown', (event) => {
-    if (!iframe || !GAME_KEYS.has(event.key) || event.altKey || event.ctrlKey || event.metaKey) return;
-    const active = document.activeElement;
-    if (active && active !== document.body && active !== document.documentElement) return;
-    const box = iframe.getBoundingClientRect();
-    const visible = Math.min(box.bottom, innerHeight) - Math.max(box.top, 0);
-    if (visible < box.height / 2) return;
-    event.preventDefault();
-    focusGame();
-    try {
-      const win = iframe.contentWindow as (Window & typeof globalThis) | null;
-      const doc = iframe.contentDocument;
-      if (!win || !doc) return;
-      const init = { key: event.key, code: event.code, keyCode: event.keyCode, bubbles: true, cancelable: true };
-      const target = doc.activeElement ?? doc.body;
-      target?.dispatchEvent(new win.KeyboardEvent('keydown', init));
-      // Normally the real keyup now reaches the game itself; forward it only if it lands here.
-      const up = (e: KeyboardEvent) => {
-        if (e.key !== event.key) return;
-        target?.dispatchEvent(new win.KeyboardEvent('keyup', init));
-        removeEventListener('keyup', up);
-      };
-      addEventListener('keyup', up);
-    } catch {
-      // Focus has moved to the game; the next key press reaches it directly.
+    const player = document.getElementById('player');
+    const button = document.getElementById('fullscreen-btn');
+    const iframe = player?.querySelector('iframe');
+
+    if (!player || !button || !document.fullscreenEnabled) {
+      button?.remove();
+    } else {
+      button.addEventListener('click', () => {
+        player.requestFullscreen().then(
+          () => {
+            iframe?.focus();
+            // Wide games on a phone held upright: ask for landscape where the browser allows it.
+            const orientation = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
+            if (player.dataset.wide === 'true' && orientation?.lock) orientation.lock('landscape').catch(() => undefined);
+          },
+          () => undefined,
+        );
+      });
     }
+    // Keyboard focus belongs to the game, or arrow keys and Space scroll the page instead.
+    // The iframe may finish loading before this script runs, and games call preventDefault
+    // on pointerdown (which stops the browser from moving focus), so hand focus over explicitly.
+    // Nothing in particular has focus: the page itself, or <main> after a page change.
+    const idle = (el: Element | null) =>
+      !el || el === document.body || el === document.documentElement || el.id === 'main';
+    const GAME_KEYS = new Set([' ', 'Spacebar', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter']);
+    let wired = false;
+    const focusGame = () => {
+      iframe?.contentWindow?.focus();
+      iframe?.focus();
+    };
+    const wireGame = () => {
+      const win = iframe?.contentWindow;
+      if (!win || wired) return;
+      try {
+        win.addEventListener('pointerdown', focusGame, true);
+        win.addEventListener('touchstart', focusGame, { capture: true, passive: true });
+        wired = true;
+      } catch {
+        // Not reachable (another origin): the browser's own focus handling still applies.
+      }
+    };
+    const onReady = () => {
+      wired = false;
+      wireGame();
+      if (idle(document.activeElement)) focusGame();
+    };
+    iframe?.addEventListener('load', onReady);
+    window.addEventListener('message', (event) => {
+      if (event.origin !== location.origin || event.source !== iframe?.contentWindow) return;
+      const text = parseResultMessage(event.data, shareSlug);
+      if (!text) return;
+      lastResult = text;
+      refreshShare();
+    }, { signal });
+    // Size the game so all of it, and the row of buttons under it, fits in the window
+    // without scrolling. CSS alone cannot know how tall the header and title came out.
+    const stage = document.getElementById('stage');
+    const actions = document.querySelector<HTMLElement>('.player-actions');
+    const fit = () => {
+      if (!player || !stage || document.fullscreenElement) return;
+      const arw = Number(player.style.getPropertyValue('--arw')) || 4;
+      const arh = Number(player.style.getPropertyValue('--arh')) || 3;
+      const top = stage.getBoundingClientRect().top + scrollY;
+      const pad = parseFloat(getComputedStyle(stage).paddingTop) * 2;
+      const below = sideways.matches ? 0 : (actions?.offsetHeight ?? 0) + 14;
+      // Phones held upright: never shrink the game below 60% of the screen width.
+      const floor = innerWidth < 640 ? (innerWidth * 0.6 * arh) / arw : 240;
+      const room = Math.max(innerHeight - (sideways.matches ? 6 : top) - pad - below - 4, floor);
+      player.style.width = `min(100%, ${Math.floor((room * arw) / arh)}px)`;
+    };
+    // On a phone turned sideways, bring the whole game into view.
+    const sideways = matchMedia('(orientation: landscape) and (max-height: 540px)');
+    const fitSideways = () => {
+      if (sideways.matches) player?.scrollIntoView({ block: 'center' });
+    };
+    sideways.addEventListener('change', fitSideways, { signal });
+    fit();
+    addEventListener('resize', fit, { signal });
+    document.addEventListener('fullscreenchange', () => {
+      if (document.fullscreenElement) player?.style.removeProperty('width');
+      else fit();
+    }, { signal });
+    fitSideways();
+    try {
+      if (iframe?.contentDocument?.readyState === 'complete') onReady();
+    } catch {
+      // Ignore: the load listener covers it.
+    }
+
+    // A game key pressed while the page (not a link or button) has focus goes to the game,
+    // as long as the game is on screen.
+    document.addEventListener('keydown', (event) => {
+      if (!iframe || !GAME_KEYS.has(event.key) || event.altKey || event.ctrlKey || event.metaKey) return;
+      const active = document.activeElement;
+      if (!idle(active)) return;
+      const box = iframe.getBoundingClientRect();
+      const visible = Math.min(box.bottom, innerHeight) - Math.max(box.top, 0);
+      if (visible < box.height / 2) return;
+      event.preventDefault();
+      focusGame();
+      try {
+        const win = iframe.contentWindow as (Window & typeof globalThis) | null;
+        const doc = iframe.contentDocument;
+        if (!win || !doc) return;
+        const init = { key: event.key, code: event.code, keyCode: event.keyCode, bubbles: true, cancelable: true };
+        const target = doc.activeElement ?? doc.body;
+        target?.dispatchEvent(new win.KeyboardEvent('keydown', init));
+        // Normally the real keyup now reaches the game itself; forward it only if it lands here.
+        const up = (e: KeyboardEvent) => {
+          if (e.key !== event.key) return;
+          target?.dispatchEvent(new win.KeyboardEvent('keyup', init));
+          removeEventListener('keyup', up);
+        };
+        addEventListener('keyup', up, { signal });
+      } catch {
+        // Focus has moved to the game; the next key press reaches it directly.
+      }
+    }, { signal });
   });
 </script>

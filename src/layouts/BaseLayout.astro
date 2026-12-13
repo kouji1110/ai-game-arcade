@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { joinBase, sectionOf } from '../lib/paths';
 import NewMarks from '../components/NewMarks.astro';
+import { ClientRouter } from 'astro:transitions';
 
 interface Props {
   title?: string;
@@ -49,11 +50,19 @@ const ogImage = new URL(image ?? joinBase(base, 'og.png'), Astro.site).href;
       try {
         if (localStorage.getItem('aga-textsize') === 'large') document.documentElement.dataset.text = 'large';
       } catch (e) {}
+      // Page changes inside the site copy <html> attributes from the next page: carry the size over.
+      if (!window.__agaTextSwap) {
+        window.__agaTextSwap = true;
+        document.addEventListener('astro:before-swap', function (e) {
+          if (document.documentElement.dataset.text === 'large') e.newDocument.documentElement.dataset.text = 'large';
+        });
+      }
     </script>
+    <ClientRouter />
   </head>
   <body>
     <a class="skip-link" href="#main">本文へ移動</a>
-    <header class="site-header">
+    <header class="site-header" transition:name="site-header" transition:animate="none">
       <a class="logo" href={base}>
         <span class="logo-mark" aria-hidden="true">AI</span>AI Game Arcade<span class="site-badge">全作品AI製</span>
       </a>
@@ -83,29 +92,44 @@ const ogImage = new URL(image ?? joinBase(base, 'og.png'), Astro.site).href;
       </p>
     </footer>
     <NewMarks />
-    <script is:inline>
-      (function () {
-        var button = document.querySelector('[data-text-size]');
+    <script>
+      import { onPage } from '../lib/page-life';
+
+      // After a page change, start keyboard and screen-reader users at the new page's content
+      // (a link to #something keeps its own target). Registered once per document.
+      const w = window as Window & { __agaFocusMain?: boolean };
+      if (!w.__agaFocusMain) {
+        w.__agaFocusMain = true;
+        document.addEventListener('astro:after-swap', () => {
+          if (!location.hash) document.getElementById('main')?.focus({ preventScroll: true });
+        });
+      }
+
+      // 文字を大きく: the header is swapped on every page change, so bind its button each time.
+      onPage('text-size', () => {
+        const button = document.querySelector<HTMLButtonElement>('[data-text-size]');
         if (!button) return;
-        var root = document.documentElement;
-        var sync = function () {
-          var large = root.dataset.text === 'large';
-          button.querySelector('.ts-wide').textContent = large ? '文字をふつうに' : '文字を大きく';
-          button.querySelector('.ts-narrow').textContent = large ? 'ふつうの字' : '大きい字';
+        const root = document.documentElement;
+        const sync = () => {
+          const large = root.dataset.text === 'large';
+          button.querySelector('.ts-wide')!.textContent = large ? '文字をふつうに' : '文字を大きく';
+          button.querySelector('.ts-narrow')!.textContent = large ? 'ふつうの字' : '大きい字';
           button.setAttribute('aria-pressed', large ? 'true' : 'false');
         };
         sync();
-        button.addEventListener('click', function () {
-          var large = root.dataset.text !== 'large';
+        button.addEventListener('click', () => {
+          const large = root.dataset.text !== 'large';
           if (large) root.dataset.text = 'large';
           else delete root.dataset.text;
           try {
             if (large) localStorage.setItem('aga-textsize', 'large');
             else localStorage.removeItem('aga-textsize');
-          } catch (e) {}
+          } catch {
+            /* storage unavailable: the size lasts until the tab closes */
+          }
           sync();
         });
-      })();
+      });
     </script>
   </body>
 </html>

@@ -16,7 +16,7 @@ const year = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo', y
 ---
 
 <a class:list={['art-hang', { compact }]} href={artworkPath(base, work.id)} data-new-id={`a:${work.id}`}>
-  <span class="art-frame" style={`--ar: ${w} / ${h}`}>
+  <span class="art-frame" style={`--ar: ${w} / ${h}`} transition:name={`art-${work.id}`}>
     <img src={artFilePath(base, work.id, thumbnail)} alt="" loading="lazy" decoding="async" />
   </span>
   <span class="art-caption">

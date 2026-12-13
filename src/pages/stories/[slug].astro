@@ -133,164 +133,170 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
 </BaseLayout>
 
 <script>
+  import { onPage } from '../../lib/page-life';
   import { SHIORI_KEY, markPosition, parseShiori, resumePosition } from '../../lib/shiori';
 
-  const KEY = 'aga-reader';
-  const paper = document.getElementById('paper');
-  const scroller = document.getElementById('paper-scroll');
-  const verticalBtn = document.querySelector<HTMLButtonElement>('[data-toggle="vertical"]');
-  const SIZES = [0.92, 1, 1.1, 1.22];
+  onPage('story', (signal) => {
+    const KEY = 'aga-reader';
+    const paper = document.getElementById('paper');
+    if (!paper) return;
+    const scroller = document.getElementById('paper-scroll');
+    const verticalBtn = document.querySelector<HTMLButtonElement>('[data-toggle="vertical"]');
+    const SIZES = [0.92, 1, 1.1, 1.22];
 
-  const nightBtn = document.querySelector<HTMLButtonElement>('[data-toggle="night"]');
-  // Until the reader presses 暗い背景 themselves, the paper follows the device's dark mode.
-  const darkQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
-  let prefs = { vertical: false, size: 1, night: false, nightSet: false };
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    if (saved && typeof saved === 'object') prefs = { ...prefs, ...saved };
-  } catch {
-    // Storage may be unavailable; defaults are fine.
-  }
-  if (!prefs.nightSet) prefs.night = Boolean(darkQuery?.matches);
-  darkQuery?.addEventListener?.('change', (e) => {
-    if (prefs.nightSet) return;
-    prefs.night = e.matches;
-    apply(false);
-  });
-
-  function apply(resetScroll = true) {
-    if (!paper || !scroller) return;
-    prefs.size = Math.min(SIZES.length - 1, Math.max(0, Number(prefs.size) || 0));
-    paper.classList.toggle('is-vertical', Boolean(prefs.vertical));
-    paper.classList.toggle('is-night', Boolean(prefs.night));
-    nightBtn?.setAttribute('aria-pressed', String(Boolean(prefs.night)));
-    paper.style.setProperty('--story-scale', String(SIZES[prefs.size]));
-    verticalBtn?.setAttribute('aria-pressed', String(Boolean(prefs.vertical)));
-    verticalBtn && (verticalBtn.textContent = prefs.vertical ? '横書き' : '縦書き');
-    // In vertical-rl the story starts at the right edge.
-    if (prefs.vertical && resetScroll) scroller.scrollLeft = scroller.scrollWidth;
+    const nightBtn = document.querySelector<HTMLButtonElement>('[data-toggle="night"]');
+    // Until the reader presses 暗い背景 themselves, the paper follows the device's dark mode.
+    const darkQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
+    let prefs = { vertical: false, size: 1, night: false, nightSet: false };
     try {
-      localStorage.setItem(KEY, JSON.stringify(prefs));
+      const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+      if (saved && typeof saved === 'object') prefs = { ...prefs, ...saved };
     } catch {
-      // Ignore.
+      // Storage may be unavailable; defaults are fine.
     }
-  }
+    if (!prefs.nightSet) prefs.night = Boolean(darkQuery?.matches);
+    darkQuery?.addEventListener?.('change', (e) => {
+      if (prefs.nightSet) return;
+      prefs.night = e.matches;
+      apply(false);
+    }, { signal });
 
-  nightBtn?.addEventListener('click', () => {
-    prefs.night = !prefs.night;
-    prefs.nightSet = true;
-    apply(false);
-  });
-  verticalBtn?.addEventListener('click', () => {
-    prefs.vertical = !prefs.vertical;
-    apply();
-  });
-  document.querySelectorAll<HTMLButtonElement>('[data-size]').forEach((btn) =>
-    btn.addEventListener('click', () => {
-      prefs.size += Number(btn.dataset.size);
+    function apply(resetScroll = true) {
+      if (!paper || !scroller) return;
+      prefs.size = Math.min(SIZES.length - 1, Math.max(0, Number(prefs.size) || 0));
+      paper.classList.toggle('is-vertical', Boolean(prefs.vertical));
+      paper.classList.toggle('is-night', Boolean(prefs.night));
+      nightBtn?.setAttribute('aria-pressed', String(Boolean(prefs.night)));
+      paper.style.setProperty('--story-scale', String(SIZES[prefs.size]));
+      verticalBtn?.setAttribute('aria-pressed', String(Boolean(prefs.vertical)));
+      verticalBtn && (verticalBtn.textContent = prefs.vertical ? '横書き' : '縦書き');
+      // In vertical-rl the story starts at the right edge.
+      if (prefs.vertical && resetScroll) scroller.scrollLeft = scroller.scrollWidth;
+      try {
+        localStorage.setItem(KEY, JSON.stringify(prefs));
+      } catch {
+        // Ignore.
+      }
+    }
+
+    nightBtn?.addEventListener('click', () => {
+      prefs.night = !prefs.night;
+      prefs.nightSet = true;
+      apply(false);
+    });
+    verticalBtn?.addEventListener('click', () => {
+      prefs.vertical = !prefs.vertical;
       apply();
-    }),
-  );
-  // A vertical mouse wheel moves through vertical text sideways.
-  scroller?.addEventListener(
-    'wheel',
-    (e) => {
-      if (!prefs.vertical || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      // In vertical-rl, scrollLeft runs from 0 (start, right edge) down to -max (end).
-      const max = scroller.scrollWidth - scroller.clientWidth;
-      const atStart = scroller.scrollLeft >= -1;
-      const atEnd = scroller.scrollLeft <= -max + 1;
-      if (max <= 0 || (e.deltaY < 0 && atStart) || (e.deltaY > 0 && atEnd)) return;
-      e.preventDefault();
-      scroller.scrollLeft -= e.deltaY;
-    },
-    { passive: false },
-  );
-  apply();
-  // Only animate changes the reader makes, not the first paint.
-  requestAnimationFrame(() => requestAnimationFrame(() => paper?.classList.add('is-ready')));
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-size]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        prefs.size += Number(btn.dataset.size);
+        apply();
+      }),
+    );
+    // A vertical mouse wheel moves through vertical text sideways.
+    scroller?.addEventListener(
+      'wheel',
+      (e) => {
+        if (!prefs.vertical || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        // In vertical-rl, scrollLeft runs from 0 (start, right edge) down to -max (end).
+        const max = scroller.scrollWidth - scroller.clientWidth;
+        const atStart = scroller.scrollLeft >= -1;
+        const atEnd = scroller.scrollLeft <= -max + 1;
+        if (max <= 0 || (e.deltaY < 0 && atStart) || (e.deltaY > 0 && atEnd)) return;
+        e.preventDefault();
+        scroller.scrollLeft -= e.deltaY;
+      },
+      { passive: false },
+    );
+    apply();
+    // Only animate changes the reader makes, not the first paint.
+    requestAnimationFrame(() => requestAnimationFrame(() => paper?.classList.add('is-ready')));
 
-  // ---- しおり: remember how far this story has been read ----
-  const storyId = paper?.dataset.storyId;
-  const readShiori = () => {
-    try {
-      return parseShiori(localStorage.getItem(SHIORI_KEY));
-    } catch {
-      return {};
-    }
-  };
+    // ---- しおり: remember how far this story has been read ----
+    const storyId = paper?.dataset.storyId;
+    const readShiori = () => {
+      try {
+        return parseShiori(localStorage.getItem(SHIORI_KEY));
+      } catch {
+        return {};
+      }
+    };
 
-  /** 0 at the top of the paper, 1 when its end is on screen. */
-  const position = (): number => {
-    if (!paper || !scroller) return 0;
-    if (prefs.vertical) {
-      const max = scroller.scrollWidth - scroller.clientWidth;
-      return max > 0 ? -scroller.scrollLeft / max : 1;
-    }
-    const rect = paper.getBoundingClientRect();
-    const travel = rect.height - window.innerHeight;
-    if (travel <= 0) return rect.top <= 0 ? 1 : 0;
-    return Math.min(1, Math.max(0, -rect.top / travel));
-  };
+    /** 0 at the top of the paper, 1 when its end is on screen. */
+    const position = (): number => {
+      if (!paper || !scroller) return 0;
+      if (prefs.vertical) {
+        const max = scroller.scrollWidth - scroller.clientWidth;
+        return max > 0 ? -scroller.scrollLeft / max : 1;
+      }
+      const rect = paper.getBoundingClientRect();
+      const travel = rect.height - window.innerHeight;
+      if (travel <= 0) return rect.top <= 0 ? 1 : 0;
+      return Math.min(1, Math.max(0, -rect.top / travel));
+    };
 
-  const goTo = (p: number) => {
-    if (!paper || !scroller) return;
-    if (prefs.vertical) {
-      paper.scrollIntoView({ block: 'start', behavior: 'smooth' });
-      scroller.scrollTo({ left: -p * (scroller.scrollWidth - scroller.clientWidth), behavior: 'smooth' });
-      return;
-    }
-    const rect = paper.getBoundingClientRect();
-    const top = window.scrollY + rect.top + p * Math.max(0, rect.height - window.innerHeight);
-    window.scrollTo({ top, behavior: 'smooth' });
-  };
+    const goTo = (p: number) => {
+      if (!paper || !scroller) return;
+      if (prefs.vertical) {
+        paper.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        scroller.scrollTo({ left: -p * (scroller.scrollWidth - scroller.clientWidth), behavior: 'smooth' });
+        return;
+      }
+      const rect = paper.getBoundingClientRect();
+      const top = window.scrollY + rect.top + p * Math.max(0, rect.height - window.innerHeight);
+      window.scrollTo({ top, behavior: 'smooth' });
+    };
 
-  const bar = document.querySelector<HTMLElement>('[data-shiori]');
-  const resume = storyId ? resumePosition(readShiori()[storyId]) : undefined;
-  const loadedAt = performance.now();
-  let started = false;
-  let timer = 0;
-  const save = () => {
-    window.clearTimeout(timer);
-    timer = 0;
-    if (!storyId || !started) return;
-    const p = position();
-    // Glancing at the top before choosing 「続きから」 must not move the bookmark back.
-    if (bar && !bar.hidden && resume !== undefined && p < resume) return;
-    try {
-      localStorage.setItem(SHIORI_KEY, JSON.stringify(markPosition(readShiori(), storyId, p, Date.now())));
-    } catch {
-      // Storage may be unavailable; the story still reads fine.
-    }
-  };
-  const onScroll = () => {
-    // Opening the page (and restoring the scroll) is not reading it.
-    if (performance.now() - loadedAt < 1000) return;
-    started = true;
-    if (!timer) timer = window.setTimeout(save, 600);
-  };
+    const bar = document.querySelector<HTMLElement>('[data-shiori]');
+    const resume = storyId ? resumePosition(readShiori()[storyId]) : undefined;
+    const loadedAt = performance.now();
+    let started = false;
+    let timer = 0;
+    const save = () => {
+      window.clearTimeout(timer);
+      timer = 0;
+      if (!storyId || !started) return;
+      const p = position();
+      // Glancing at the top before choosing 「続きから」 must not move the bookmark back.
+      if (bar && !bar.hidden && resume !== undefined && p < resume) return;
+      try {
+        localStorage.setItem(SHIORI_KEY, JSON.stringify(markPosition(readShiori(), storyId, p, Date.now())));
+      } catch {
+        // Storage may be unavailable; the story still reads fine.
+      }
+    };
+    const onScroll = () => {
+      // Opening the page (and restoring the scroll) is not reading it.
+      if (performance.now() - loadedAt < 1000) return;
+      started = true;
+      if (!timer) timer = window.setTimeout(save, 600);
+    };
 
-  if (storyId) {
-    if (bar && resume !== undefined) {
-      bar.querySelector('[data-shiori-pct]')!.textContent = `${Math.round(resume * 100)}%`;
-      bar.hidden = false;
-      bar.querySelector('[data-shiori-go]')?.addEventListener('click', () => {
-        bar.hidden = true;
-        goTo(resume);
-      });
-      bar.querySelector('[data-shiori-close]')?.addEventListener('click', () => {
-        bar.hidden = true;
-      });
+    if (storyId) {
+      if (bar && resume !== undefined) {
+        bar.querySelector('[data-shiori-pct]')!.textContent = `${Math.round(resume * 100)}%`;
+        bar.hidden = false;
+        bar.querySelector('[data-shiori-go]')?.addEventListener('click', () => {
+          bar.hidden = true;
+          goTo(resume);
+        });
+        bar.querySelector('[data-shiori-close]')?.addEventListener('click', () => {
+          bar.hidden = true;
+        });
+      }
+      window.addEventListener('scroll', onScroll, { passive: true, signal });
+      scroller?.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('pagehide', save, { signal });
+      // Moving to another page inside the site does not fire pagehide.
+      signal.addEventListener('abort', save);
+      // Suggest at most two other works, ones not finished yet first.
+      const picks = [...document.querySelectorAll<HTMLElement>('[data-after-read] [data-pick]')];
+      const shiori = readShiori();
+      const unfinished = picks.filter((el) => !shiori[el.dataset.pick ?? '']?.done);
+      const shown = new Set([...unfinished, ...picks].slice(0, 2));
+      for (const el of picks) el.hidden = !shown.has(el);
+      document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && save(), { signal });
     }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    scroller?.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('pagehide', save);
-    // Suggest at most two other works, ones not finished yet first.
-    const picks = [...document.querySelectorAll<HTMLElement>('[data-after-read] [data-pick]')];
-    const shiori = readShiori();
-    const unfinished = picks.filter((el) => !shiori[el.dataset.pick ?? '']?.done);
-    const shown = new Set([...unfinished, ...picks].slice(0, 2));
-    for (const el of picks) el.hidden = !shown.has(el);
-    document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && save());
-  }
+  });
 </script>

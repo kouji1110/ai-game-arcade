@@ -28,7 +28,7 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
   <p class="back"><a href={galleryPath(base)}>&larr; ギャラリーへ</a></p>
 
   <section class="art-room" style={`--mat: ${mat}; --ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
-    <div class="art-stage" id="art-stage">
+    <div class="art-stage" id="art-stage" transition:name={`art-${work.id}`}>
       <iframe
         id="art-frame"
         data-src={artFilePath(base, work.id)}
@@ -88,71 +88,77 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
 </BaseLayout>
 
 <script>
+  import { onPage } from '../../lib/page-life';
   import { parseSeed, printLabel, seedFrom, stepSeed } from '../../lib/artworks';
 
-  const frame = document.getElementById('art-frame') as HTMLIFrameElement | null;
-  const stage = document.getElementById('art-stage');
-  const label = document.getElementById('print-label');
-  const reprint = document.getElementById('reprint');
-  const copy = document.getElementById('copy-link') as HTMLButtonElement | null;
-  const save = document.getElementById('save-image') as HTMLButtonElement | null;
-  const full = document.getElementById('art-fullscreen');
-
-  let seed = parseSeed(location.search) ?? seedFrom(Math.random());
-  let started = false;
-
-  function show(next: number, push: boolean) {
-    seed = next;
+  onPage('art-detail', (signal) => {
+    const frame = document.getElementById('art-frame') as HTMLIFrameElement | null;
     if (!frame) return;
-    const src = `${frame.dataset.src}?seed=${seed}`;
-    // Replacing keeps reprints out of the iframe's own history, so Back follows our pushState entries.
-    if (started && frame.contentWindow) frame.contentWindow.location.replace(src);
-    else frame.src = src;
-    started = true;
-    if (label) label.textContent = printLabel(seed);
-    const url = new URL(location.href);
-    url.searchParams.set('seed', String(seed));
-    if (push) history.pushState({ seed }, '', url);
-    else history.replaceState({ seed }, '', url);
-  }
+    const stage = document.getElementById('art-stage');
+    const label = document.getElementById('print-label');
+    const reprint = document.getElementById('reprint');
+    const copy = document.getElementById('copy-link') as HTMLButtonElement | null;
+    const save = document.getElementById('save-image') as HTMLButtonElement | null;
+    const full = document.getElementById('art-fullscreen');
 
-  show(seed, false);
-  reprint?.addEventListener('click', () => show(seedFrom(Math.random()), true));
-  for (const button of document.querySelectorAll<HTMLButtonElement>('.seed-step')) {
-    button.addEventListener('click', () => show(stepSeed(seed, Number(button.dataset.by)), true));
-  }
-  window.addEventListener('popstate', () => {
-    const s = parseSeed(location.search);
-    if (s && s !== seed) show(s, false);
+    let seed = parseSeed(location.search) ?? seedFrom(Math.random());
+    let started = false;
+
+    function show(next: number, push: boolean) {
+      seed = next;
+      if (!frame) return;
+      const src = `${frame.dataset.src}?seed=${seed}`;
+      // Replacing keeps reprints out of the iframe's own history, so Back follows our pushState entries.
+      if (started && frame.contentWindow) frame.contentWindow.location.replace(src);
+      else frame.src = src;
+      started = true;
+      if (label) label.textContent = printLabel(seed);
+      const url = new URL(location.href);
+      url.searchParams.set('seed', String(seed));
+      // The page router keeps its own data in history.state: keep it on the entry it made,
+      // and leave the new entries empty so the router lets this script handle Back on them.
+      if (push) history.pushState(null, '', url);
+      else history.replaceState(history.state, '', url);
+    }
+
+    show(seed, false);
+    reprint?.addEventListener('click', () => show(seedFrom(Math.random()), true));
+    for (const button of document.querySelectorAll<HTMLButtonElement>('.seed-step')) {
+      button.addEventListener('click', () => show(stepSeed(seed, Number(button.dataset.by)), true));
+    }
+    window.addEventListener('popstate', () => {
+      const s = parseSeed(location.search);
+      if (s && s !== seed) show(s, false);
+    }, { signal });
+
+    function flash(button: HTMLButtonElement, text: string) {
+      const original = button.dataset.label ?? button.textContent ?? '';
+      button.dataset.label = original;
+      button.textContent = text;
+      setTimeout(() => (button.textContent = original), 1600);
+    }
+
+    copy?.addEventListener('click', () => {
+      navigator.clipboard?.writeText(location.href).then(
+        () => flash(copy, 'コピーしました'),
+        () => flash(copy, 'コピーできませんでした'),
+      );
+    });
+
+    save?.addEventListener('click', () => {
+      const canvas = frame?.contentDocument?.querySelector('canvas');
+      if (!canvas) return flash(save, '保存できませんでした');
+      canvas.toBlob((blob) => {
+        if (!blob) return flash(save, '保存できませんでした');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${frame?.dataset.slug ?? 'art'}-${String(seed).padStart(4, '0')}.png`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }, 'image/png');
+    });
+
+    if (!stage || !full || !document.fullscreenEnabled) full?.remove();
+    else full.addEventListener('click', () => stage.requestFullscreen().catch(() => undefined));
   });
-
-  function flash(button: HTMLButtonElement, text: string) {
-    const original = button.dataset.label ?? button.textContent ?? '';
-    button.dataset.label = original;
-    button.textContent = text;
-    setTimeout(() => (button.textContent = original), 1600);
-  }
-
-  copy?.addEventListener('click', () => {
-    navigator.clipboard?.writeText(location.href).then(
-      () => flash(copy, 'コピーしました'),
-      () => flash(copy, 'コピーできませんでした'),
-    );
-  });
-
-  save?.addEventListener('click', () => {
-    const canvas = frame?.contentDocument?.querySelector('canvas');
-    if (!canvas) return flash(save, '保存できませんでした');
-    canvas.toBlob((blob) => {
-      if (!blob) return flash(save, '保存できませんでした');
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${frame?.dataset.slug ?? 'art'}-${String(seed).padStart(4, '0')}.png`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    }, 'image/png');
-  });
-
-  if (!stage || !full || !document.fullscreenEnabled) full?.remove();
-  else full.addEventListener('click', () => stage.requestFullscreen().catch(() => undefined));
 </script>

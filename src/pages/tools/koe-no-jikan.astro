@@ -99,6 +99,7 @@ const targets = [
 </BaseLayout>
 
 <script>
+  import { onPage } from '../../lib/page-life';
   import {
     SPEEDS,
     buildTimeline,
@@ -112,230 +113,236 @@ const targets = [
     type SpeedId,
   } from '../../lib/speech-pace';
 
-  const KEY = 'tool:koe-no-jikan:draft';
-  const root = document.querySelector<HTMLElement>('[data-koe]');
-  if (root) {
-    const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
-    const text = q<HTMLTextAreaElement>('#koe-text');
-    const targetSel = q<HTMLSelectElement>('#koe-target');
-    const free = q<HTMLInputElement>('#koe-free');
-    const freeBox = q('[data-free]');
-    const timeEl = q('[data-time]');
-    const charsEl = q('[data-chars]');
-    const diffEl = q('[data-diff]');
-    const preview = q('[data-preview]');
-    const practiceBtn = q<HTMLButtonElement>('[data-practice]');
-    const overlay = q('[data-overlay]');
-    const ptext = q('[data-ptext]');
-    const pclock = q('[data-pclock]');
-    const ptotal = q('[data-ptotal]');
-    const pbar = q('[data-pbar]');
-    const pplay = q<HTMLButtonElement>('[data-pplay]');
-    const pspeed = q('[data-pspeed]');
+  onPage('tool-koe', (signal) => {
+    const KEY = 'tool:koe-no-jikan:draft';
+    const root = document.querySelector<HTMLElement>('[data-koe]');
+    if (root) {
+      const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+      const text = q<HTMLTextAreaElement>('#koe-text');
+      const targetSel = q<HTMLSelectElement>('#koe-target');
+      const free = q<HTMLInputElement>('#koe-free');
+      const freeBox = q('[data-free]');
+      const timeEl = q('[data-time]');
+      const charsEl = q('[data-chars]');
+      const diffEl = q('[data-diff]');
+      const preview = q('[data-preview]');
+      const practiceBtn = q<HTMLButtonElement>('[data-practice]');
+      const overlay = q('[data-overlay]');
+      const ptext = q('[data-ptext]');
+      const pclock = q('[data-pclock]');
+      const ptotal = q('[data-ptotal]');
+      const pbar = q('[data-pbar]');
+      const pplay = q<HTMLButtonElement>('[data-pplay]');
+      const pspeed = q('[data-pspeed]');
 
-    const speedId = (): SpeedId =>
-      (root.querySelector<HTMLInputElement>('input[name="koe-speed"]:checked')?.value as SpeedId) ?? 'normal';
-    const target = (): number => {
-      if (targetSel.value === 'free') {
-        const n = Number(free.value);
-        return Number.isFinite(n) && n > 0 ? Math.min(n, 3600) : 0;
-      }
-      return Number(targetSel.value);
-    };
-
-    try {
-      const saved = localStorage.getItem(KEY);
-      if (saved) text.value = saved;
-    } catch {
-      /* storage unavailable: the text just is not remembered */
-    }
-
-    const render = () => {
-      const src = text.value;
-      const chars = [...src];
-      const tl = buildTimeline(src, SPEEDS[speedId()].cpm);
-      const goal = target();
-      timeEl.textContent = formatDuration(tl.total);
-      charsEl.textContent = String(charCount(src));
-      practiceBtn.disabled = charCount(src) === 0;
-      diffEl.className = 'tool-diff';
-      diffEl.textContent = '';
-      if (goal > 0 && charCount(src) > 0) {
-        const r = compareTarget(tl.total, goal);
-        diffEl.textContent = `目標 ${formatDuration(goal)}：${r.message}`;
-        diffEl.classList.add(`is-${r.kind}`);
-      }
-
-      preview.replaceChildren();
-      if (charCount(src) === 0) {
-        const p = document.createElement('p');
-        p.className = 'tool-empty';
-        p.textContent = '原稿を入れると、ここに印つきで出ます。';
-        preview.append(p);
-        return;
-      }
-      const cut = goal > 0 ? cutIndex(tl, goal) : undefined;
-      const events: { index: number; label: string; cut: boolean }[] = markPositions(tl).map((m) => ({
-        index: m.index,
-        label: formatDuration(m.seconds),
-        cut: false,
-      }));
-      if (cut !== undefined) events.push({ index: cut, label: 'ここから先は時間切れ', cut: true });
-      events.sort((a, b) => a.index - b.index || Number(a.cut) - Number(b.cut));
-      let over = false;
-      let pos = 0;
-      const addText = (to: number) => {
-        if (to <= pos) return;
-        const span = document.createElement('span');
-        span.textContent = chars.slice(pos, to).join('');
-        if (over) span.className = 'is-over';
-        preview.append(span);
-        pos = to;
-      };
-      for (const ev of events) {
-        addText(ev.index);
-        const mark = document.createElement('b');
-        mark.textContent = ev.label;
-        if (ev.cut) {
-          mark.className = 'tp-cut';
-          over = true;
-        } else {
-          mark.className = over ? 'tp-mark is-over' : 'tp-mark';
+      const speedId = (): SpeedId =>
+        (root.querySelector<HTMLInputElement>('input[name="koe-speed"]:checked')?.value as SpeedId) ?? 'normal';
+      const target = (): number => {
+        if (targetSel.value === 'free') {
+          const n = Number(free.value);
+          return Number.isFinite(n) && n > 0 ? Math.min(n, 3600) : 0;
         }
-        preview.append(mark);
-      }
-      addText(chars.length);
-    };
+        return Number(targetSel.value);
+      };
 
-    let saveTimer: number | undefined;
-    text.addEventListener('input', () => {
-      render();
-      window.clearTimeout(saveTimer);
-      saveTimer = window.setTimeout(() => {
+      try {
+        const saved = localStorage.getItem(KEY);
+        if (saved) text.value = saved;
+      } catch {
+        /* storage unavailable: the text just is not remembered */
+      }
+
+      const render = () => {
+        const src = text.value;
+        const chars = [...src];
+        const tl = buildTimeline(src, SPEEDS[speedId()].cpm);
+        const goal = target();
+        timeEl.textContent = formatDuration(tl.total);
+        charsEl.textContent = String(charCount(src));
+        practiceBtn.disabled = charCount(src) === 0;
+        diffEl.className = 'tool-diff';
+        diffEl.textContent = '';
+        if (goal > 0 && charCount(src) > 0) {
+          const r = compareTarget(tl.total, goal);
+          diffEl.textContent = `目標 ${formatDuration(goal)}：${r.message}`;
+          diffEl.classList.add(`is-${r.kind}`);
+        }
+
+        preview.replaceChildren();
+        if (charCount(src) === 0) {
+          const p = document.createElement('p');
+          p.className = 'tool-empty';
+          p.textContent = '原稿を入れると、ここに印つきで出ます。';
+          preview.append(p);
+          return;
+        }
+        const cut = goal > 0 ? cutIndex(tl, goal) : undefined;
+        const events: { index: number; label: string; cut: boolean }[] = markPositions(tl).map((m) => ({
+          index: m.index,
+          label: formatDuration(m.seconds),
+          cut: false,
+        }));
+        if (cut !== undefined) events.push({ index: cut, label: 'ここから先は時間切れ', cut: true });
+        events.sort((a, b) => a.index - b.index || Number(a.cut) - Number(b.cut));
+        let over = false;
+        let pos = 0;
+        const addText = (to: number) => {
+          if (to <= pos) return;
+          const span = document.createElement('span');
+          span.textContent = chars.slice(pos, to).join('');
+          if (over) span.className = 'is-over';
+          preview.append(span);
+          pos = to;
+        };
+        for (const ev of events) {
+          addText(ev.index);
+          const mark = document.createElement('b');
+          mark.textContent = ev.label;
+          if (ev.cut) {
+            mark.className = 'tp-cut';
+            over = true;
+          } else {
+            mark.className = over ? 'tp-mark is-over' : 'tp-mark';
+          }
+          preview.append(mark);
+        }
+        addText(chars.length);
+      };
+
+      let saveTimer: number | undefined;
+      text.addEventListener('input', () => {
+        render();
+        window.clearTimeout(saveTimer);
+        saveTimer = window.setTimeout(() => {
+          try {
+            if (text.value) localStorage.setItem(KEY, text.value);
+            else localStorage.removeItem(KEY);
+          } catch {
+            /* ignore */
+          }
+        }, 400);
+      });
+      root.addEventListener('change', (e) => {
+        if (e.target === targetSel) freeBox.hidden = targetSel.value !== 'free';
+        render();
+      });
+      free.addEventListener('input', render);
+      q('[data-clear]').addEventListener('click', () => {
+        text.value = '';
         try {
-          if (text.value) localStorage.setItem(KEY, text.value);
-          else localStorage.removeItem(KEY);
+          localStorage.removeItem(KEY);
         } catch {
           /* ignore */
         }
-      }, 400);
-    });
-    root.addEventListener('change', (e) => {
-      if (e.target === targetSel) freeBox.hidden = targetSel.value !== 'free';
-      render();
-    });
-    free.addEventListener('input', render);
-    q('[data-clear]').addEventListener('click', () => {
-      text.value = '';
-      try {
-        localStorage.removeItem(KEY);
-      } catch {
-        /* ignore */
-      }
-      render();
-      text.focus();
-    });
-
-    // ---- 練習 ----
-    let tl = buildTimeline('', 300);
-    let spans: HTMLElement[] = [];
-    let shown = 0;
-    let elapsed = 0;
-    let startedAt = 0;
-    let raf = 0;
-    let playing = false;
-    let lastTop = -1;
-
-    const paint = () => {
-      const n = readCount(tl, elapsed);
-      // Chars up to n-1 have started; the last of them is the current one.
-      for (let i = shown; i < n; i++) spans[i]?.classList.add('is-read');
-      for (let i = shown - 1; i >= n; i--) spans[i]?.classList.remove('is-read');
-      const cur = spans[n - 1];
-      spans[shown - 1]?.classList.remove('is-now');
-      cur?.classList.add('is-now');
-      if (cur && cur.offsetTop !== lastTop) {
-        lastTop = cur.offsetTop;
-        cur.scrollIntoView({ block: 'center' });
-      }
-      shown = n;
-      pclock.textContent = clock(elapsed);
-      pbar.style.width = `${tl.total > 0 ? Math.min(100, (elapsed / tl.total) * 100) : 0}%`;
-    };
-    const stop = () => {
-      playing = false;
-      cancelAnimationFrame(raf);
-      pplay.textContent = elapsed >= tl.total ? 'もういちど' : 'つづける';
-    };
-    const tick = (now: number) => {
-      if (!playing) return;
-      elapsed = (now - startedAt) / 1000;
-      if (elapsed >= tl.total) {
-        elapsed = tl.total;
-        paint();
-        stop();
-        return;
-      }
-      paint();
-      raf = requestAnimationFrame(tick);
-    };
-    const play = () => {
-      if (elapsed >= tl.total) reset();
-      playing = true;
-      pplay.textContent = 'とめる';
-      startedAt = performance.now() - elapsed * 1000;
-      raf = requestAnimationFrame(tick);
-    };
-    const reset = () => {
-      stop();
-      elapsed = 0;
-      shown = 0;
-      lastTop = -1;
-      spans.forEach((s) => s.classList.remove('is-read', 'is-now'));
-      ptext.scrollTop = 0;
-      pplay.textContent = 'はじめる';
-      paint();
-    };
-    pplay.addEventListener('click', () => (playing ? stop() : play()));
-    q('[data-prestart]').addEventListener('click', () => {
-      reset();
-      play();
-    });
-
-    const close = () => {
-      stop();
-      overlay.hidden = true;
-      document.documentElement.classList.remove('practice-open');
-      practiceBtn.focus();
-    };
-    q('[data-pclose]').addEventListener('click', close);
-    document.addEventListener('keydown', (e) => {
-      if (overlay.hidden) return;
-      if (e.key === 'Escape') close();
-      else if (e.key === ' ' && document.activeElement?.tagName !== 'BUTTON') {
-        e.preventDefault();
-        playing ? stop() : play();
-      }
-    });
-
-    practiceBtn.addEventListener('click', () => {
-      const speed = SPEEDS[speedId()];
-      tl = buildTimeline(text.value, speed.cpm);
-      ptext.replaceChildren();
-      spans = [...text.value].map((c) => {
-        const s = document.createElement('span');
-        s.textContent = c;
-        ptext.append(s);
-        return s;
+        render();
+        text.focus();
       });
-      ptotal.textContent = clock(tl.total);
-      pspeed.textContent = `${speed.label} ${speed.cpm}字/分`;
-      overlay.hidden = false;
-      document.documentElement.classList.add('practice-open');
-      reset();
-      pplay.focus();
-    });
 
-    render();
-  }
+      // ---- 練習 ----
+      let tl = buildTimeline('', 300);
+      let spans: HTMLElement[] = [];
+      let shown = 0;
+      let elapsed = 0;
+      let startedAt = 0;
+      let raf = 0;
+      let playing = false;
+      let lastTop = -1;
+
+      const paint = () => {
+        const n = readCount(tl, elapsed);
+        // Chars up to n-1 have started; the last of them is the current one.
+        for (let i = shown; i < n; i++) spans[i]?.classList.add('is-read');
+        for (let i = shown - 1; i >= n; i--) spans[i]?.classList.remove('is-read');
+        const cur = spans[n - 1];
+        spans[shown - 1]?.classList.remove('is-now');
+        cur?.classList.add('is-now');
+        if (cur && cur.offsetTop !== lastTop) {
+          lastTop = cur.offsetTop;
+          cur.scrollIntoView({ block: 'center' });
+        }
+        shown = n;
+        pclock.textContent = clock(elapsed);
+        pbar.style.width = `${tl.total > 0 ? Math.min(100, (elapsed / tl.total) * 100) : 0}%`;
+      };
+      const stop = () => {
+        playing = false;
+        cancelAnimationFrame(raf);
+        pplay.textContent = elapsed >= tl.total ? 'もういちど' : 'つづける';
+      };
+      const tick = (now: number) => {
+        if (!playing) return;
+        elapsed = (now - startedAt) / 1000;
+        if (elapsed >= tl.total) {
+          elapsed = tl.total;
+          paint();
+          stop();
+          return;
+        }
+        paint();
+        raf = requestAnimationFrame(tick);
+      };
+      const play = () => {
+        if (elapsed >= tl.total) reset();
+        playing = true;
+        pplay.textContent = 'とめる';
+        startedAt = performance.now() - elapsed * 1000;
+        raf = requestAnimationFrame(tick);
+      };
+      const reset = () => {
+        stop();
+        elapsed = 0;
+        shown = 0;
+        lastTop = -1;
+        spans.forEach((s) => s.classList.remove('is-read', 'is-now'));
+        ptext.scrollTop = 0;
+        pplay.textContent = 'はじめる';
+        paint();
+      };
+      pplay.addEventListener('click', () => (playing ? stop() : play()));
+      q('[data-prestart]').addEventListener('click', () => {
+        reset();
+        play();
+      });
+
+      const close = () => {
+        stop();
+        overlay.hidden = true;
+        document.documentElement.classList.remove('practice-open');
+        practiceBtn.focus();
+      };
+      q('[data-pclose]').addEventListener('click', close);
+      document.addEventListener('keydown', (e) => {
+        if (overlay.hidden) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === ' ' && document.activeElement?.tagName !== 'BUTTON') {
+          e.preventDefault();
+          playing ? stop() : play();
+        }
+      }, { signal });
+      signal.addEventListener('abort', () => {
+        playing = false;
+        cancelAnimationFrame(raf);
+      });
+
+      practiceBtn.addEventListener('click', () => {
+        const speed = SPEEDS[speedId()];
+        tl = buildTimeline(text.value, speed.cpm);
+        ptext.replaceChildren();
+        spans = [...text.value].map((c) => {
+          const s = document.createElement('span');
+          s.textContent = c;
+          ptext.append(s);
+          return s;
+        });
+        ptotal.textContent = clock(tl.total);
+        pspeed.textContent = `${speed.label} ${speed.cpm}字/分`;
+        overlay.hidden = false;
+        document.documentElement.classList.add('practice-open');
+        reset();
+        pplay.focus();
+      });
+
+      render();
+    }
+  });
 </script>

@@ -41,60 +41,63 @@ const catalog = [
 <script type="application/json" id="aga-catalog" set:html={JSON.stringify(catalog)} />
 
 <script>
+  import { onPage } from '../lib/page-life';
   import { SEEN_BASE_KEY, SEEN_KEY, mergeSeen, newSince, parseSeen } from '../lib/visits';
 
-  interface Item {
-    id: string;
-    kind: string;
-    title: string;
-    href: string;
-  }
-
-  const catalog = JSON.parse(document.getElementById('aga-catalog')?.textContent ?? '[]') as Item[];
-  const ids = catalog.map((c) => c.id);
-
-  let baseline: string | null = null;
-  try {
-    baseline = sessionStorage.getItem(SEEN_BASE_KEY);
-    if (baseline === null) {
-      baseline = localStorage.getItem(SEEN_KEY) ?? '';
-      sessionStorage.setItem(SEEN_BASE_KEY, baseline);
+  onPage('new-marks', () => {
+    interface Item {
+      id: string;
+      kind: string;
+      title: string;
+      href: string;
     }
-    localStorage.setItem(SEEN_KEY, mergeSeen(parseSeen(localStorage.getItem(SEEN_KEY)), ids));
-  } catch {
-    baseline = null;
-  }
 
-  const fresh = new Set(newSince(parseSeen(baseline), ids));
-  if (fresh.size > 0) {
-    for (const el of document.querySelectorAll<HTMLElement>('[data-new-id]')) {
-      const own = (el.dataset.newId ?? '').split(' ');
-      if (own.some((id) => fresh.has(id))) el.classList.add('is-new');
-    }
-    const box = document.querySelector<HTMLElement>('[data-since-last]');
-    const list = box?.querySelector('ul');
-    if (box && list) {
-      const items = catalog.filter((c) => fresh.has(c.id));
-      for (const item of items.slice(0, 6)) {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.href;
-        const kind = document.createElement('span');
-        kind.className = 'since-kind';
-        kind.textContent = item.kind;
-        a.append(kind, item.title);
-        li.append(a);
-        list.append(li);
+    const catalog = JSON.parse(document.getElementById('aga-catalog')?.textContent ?? '[]') as Item[];
+    const ids = catalog.map((c) => c.id);
+
+    let baseline: string | null = null;
+    try {
+      baseline = sessionStorage.getItem(SEEN_BASE_KEY);
+      if (baseline === null) {
+        baseline = localStorage.getItem(SEEN_KEY) ?? '';
+        sessionStorage.setItem(SEEN_BASE_KEY, baseline);
       }
-      if (items.length > 6) {
-        const li = document.createElement('li');
-        li.className = 'since-more';
-        li.textContent = `ほか${items.length - 6}件`;
-        list.append(li);
-      }
-      const count = box.querySelector('[data-since-count]');
-      if (count) count.textContent = String(items.length);
-      box.hidden = false;
+      localStorage.setItem(SEEN_KEY, mergeSeen(parseSeen(localStorage.getItem(SEEN_KEY)), ids));
+    } catch {
+      baseline = null;
     }
-  }
+
+    const fresh = new Set(newSince(parseSeen(baseline), ids));
+    if (fresh.size > 0) {
+      for (const el of document.querySelectorAll<HTMLElement>('[data-new-id]')) {
+        const own = (el.dataset.newId ?? '').split(' ');
+        if (own.some((id) => fresh.has(id))) el.classList.add('is-new');
+      }
+      const box = document.querySelector<HTMLElement>('[data-since-last]');
+      const list = box?.querySelector('ul');
+      if (box && list) {
+        const items = catalog.filter((c) => fresh.has(c.id));
+        for (const item of items.slice(0, 6)) {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = item.href;
+          const kind = document.createElement('span');
+          kind.className = 'since-kind';
+          kind.textContent = item.kind;
+          a.append(kind, item.title);
+          li.append(a);
+          list.append(li);
+        }
+        if (items.length > 6) {
+          const li = document.createElement('li');
+          li.className = 'since-more';
+          li.textContent = `ほか${items.length - 6}件`;
+          list.append(li);
+        }
+        const count = box.querySelector('[data-since-count]');
+        if (count) count.textContent = String(items.length);
+        box.hidden = false;
+      }
+    }
+  });
 </script>

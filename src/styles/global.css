@@ -3498,3 +3498,47 @@ html.practice-open {
     display: none;
   }
 }
+
+/* Page changes (ClientRouter): a short crossfade; thumbnails named game-* / art-* grow into
+   the detail page. People who ask for less motion get an instant swap. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+}
+::view-transition-group(*) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Home: on phones, the newest six games, then a link to the full list (the page was very long). */
+.home-games-more {
+  display: none;
+}
+@media (max-width: 640px) {
+  .home-games:not(.is-filtered) > .card:nth-child(n + 7) {
+    display: none;
+  }
+  .home-games-more {
+    display: block;
+    margin: 28px 0 0;
+  }
+  .home-games-more a {
+    display: block;
+    padding: 14px 0;
+    border-top: 1px solid var(--text);
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .home-games-more a::after {
+    content: ' →';
+  }
+}

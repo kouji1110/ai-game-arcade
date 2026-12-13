@@ -102,4 +102,5 @@ A separate cloud scheduled task reviews the site once a day (05:00 JST) from vis
 - `src/content.config.ts` loads every `public/play/*/game.json` as the `games` collection (id = folder name).
 - `src/lib/` holds pure, tested helpers; pages live in `src/pages/` (`index`, `games/[slug]`, `tags/[tag]`).
 - Game files are served at `/play/<slug>/`, detail pages at `/games/<slug>/`.
+- Page changes go through Astro's `<ClientRouter />` (in `BaseLayout`), so a page's `<script>` runs only once per visit to the site, not once per page. Write page scripts as `onPage('<name>', (signal) => { ... })` from `src/lib/page-life.ts`: return early if the page's own elements are missing, pass `{ signal }` to every listener on `window`/`document`, and stop timers on `signal`'s `abort`. Don't put `history.state` of your own on the router's entries (use `pushState(null, …)` / `replaceState(history.state, …)`). `is:inline` scripts in the body do not run again after a page change.
 - Tests: `tests/` (Vitest). `tests/games-content.test.ts` validates every game folder; coverage thresholds are 80%.

@@ -74,71 +74,75 @@ const pageTitle = isAnswer ? `解答編 — ${mystery.data.title}` : `${who}の�
 </BaseLayout>
 
 <script>
+  import { onPage } from '../../../lib/page-life';
   import { decodeSealed } from '../../../lib/sealed';
 
-  const body = document.getElementById('handout-body');
-  const payload = document.getElementById('sealed-payload');
-  const seal = document.getElementById('seal');
-  const handout = document.getElementById('handout');
-  const bar = document.getElementById('handout-bar');
-  const toc = document.getElementById('handout-toc');
+  onPage('mystery-handout', (signal) => {
+    const body = document.getElementById('handout-body');
+    if (!body) return;
+    const payload = document.getElementById('sealed-payload');
+    const seal = document.getElementById('seal');
+    const handout = document.getElementById('handout');
+    const bar = document.getElementById('handout-bar');
+    const toc = document.getElementById('handout-toc');
 
-  function buildToc() {
-    const list = toc?.querySelector('ul');
-    if (!toc || !list || !body) return;
-    const heads = [...body.querySelectorAll('h2')];
-    if (heads.length < 3) return;
-    list.replaceChildren(
-      ...heads.map((h, i) => {
-        h.id = `part-${i + 1}`;
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = `#${h.id}`;
-        a.textContent = h.textContent ?? '';
-        li.append(a);
-        return li;
-      }),
-    );
-    toc.hidden = false;
-  }
-
-  function open() {
-    if (!seal || !handout || !body || !payload) return;
-    if (!body.hasChildNodes()) {
-      body.innerHTML = decodeSealed(payload.textContent ?? '');
-      buildToc();
+    function buildToc() {
+      const list = toc?.querySelector('ul');
+      if (!toc || !list || !body) return;
+      const heads = [...body.querySelectorAll('h2')];
+      if (heads.length < 3) return;
+      list.replaceChildren(
+        ...heads.map((h, i) => {
+          h.id = `part-${i + 1}`;
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = `#${h.id}`;
+          a.textContent = h.textContent ?? '';
+          li.append(a);
+          return li;
+        }),
+      );
+      toc.hidden = false;
     }
-    seal.hidden = true;
-    handout.hidden = false;
-    if (bar) bar.hidden = false;
-    handout.scrollIntoView({ block: 'start' });
-    // Keep keyboard and screen-reader users in place: land on 「閉じる」, the next Tab reads on.
-    bar?.querySelector<HTMLButtonElement>('[data-close]')?.focus({ preventScroll: true });
-  }
 
-  function close() {
-    if (!seal || !handout) return;
-    handout.hidden = true;
-    if (bar) bar.hidden = true;
-    // Take the text out of the page again, so reader view and find-in-page cannot reach it.
-    body?.replaceChildren();
-    toc?.querySelector('ul')?.replaceChildren();
-    if (toc) toc.hidden = true;
-    seal.hidden = false;
-    window.scrollTo({ top: 0 });
-    document.getElementById('seal-open')?.focus({ preventScroll: true });
-  }
+    function open() {
+      if (!seal || !handout || !body || !payload) return;
+      if (!body.hasChildNodes()) {
+        body.innerHTML = decodeSealed(payload.textContent ?? '');
+        buildToc();
+      }
+      seal.hidden = true;
+      handout.hidden = false;
+      if (bar) bar.hidden = false;
+      handout.scrollIntoView({ block: 'start' });
+      // Keep keyboard and screen-reader users in place: land on 「閉じる」, the next Tab reads on.
+      bar?.querySelector<HTMLButtonElement>('[data-close]')?.focus({ preventScroll: true });
+    }
 
-  document.getElementById('seal-open')?.addEventListener('click', open);
-  document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
-  // A character's handout closes itself when the phone leaves this tab or this page,
-  // so it is never handed to the next player still open.
-  if (handout?.hasAttribute('data-auto-close')) {
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') close();
-    });
-  }
-  window.addEventListener('pageshow', (e) => {
-    if (e.persisted) close();
+    function close() {
+      if (!seal || !handout) return;
+      handout.hidden = true;
+      if (bar) bar.hidden = true;
+      // Take the text out of the page again, so reader view and find-in-page cannot reach it.
+      body?.replaceChildren();
+      toc?.querySelector('ul')?.replaceChildren();
+      if (toc) toc.hidden = true;
+      seal.hidden = false;
+      window.scrollTo({ top: 0 });
+      document.getElementById('seal-open')?.focus({ preventScroll: true });
+    }
+
+    document.getElementById('seal-open')?.addEventListener('click', open);
+    document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
+    // A character's handout closes itself when the phone leaves this tab or this page,
+    // so it is never handed to the next player still open.
+    if (handout?.hasAttribute('data-auto-close')) {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') close();
+      }, { signal });
+    }
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) close();
+    }, { signal });
   });
 </script>

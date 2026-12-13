@@ -19,7 +19,7 @@ const hue = [...game.id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 360;
 
 <article class="card" data-game={game.id} data-new-id={`g:${game.id}`}>
   <a href={gamePath(base, game.id)} class="card-link">
-    <div class="card-thumb" style={`--hue: ${hue}`}>
+    <div class="card-thumb" style={`--hue: ${hue}`} transition:name={`game-${game.id}`}>
       {
         thumbnail ? (
           <img src={thumbnailPath(base, game.id, thumbnail)} alt="" loading="lazy" />

@@ -297,6 +297,7 @@ const base = import.meta.env.BASE_URL;
 </style>
 
 <script>
+  import { onPage } from '../../lib/page-life';
   import {
     cleanName,
     draw,
@@ -308,210 +309,212 @@ const base = import.meta.env.BASE_URL;
     secondMessage,
   } from '../../lib/kuji';
 
-  const KEY = 'tool:kuji:mine';
-  interface Mine {
-    topic: string;
-    name: string;
-    secret: string;
-    code: string;
-  }
+  onPage('tool-kuji', () => {
+    const KEY = 'tool:kuji:mine';
+    interface Mine {
+      topic: string;
+      name: string;
+      secret: string;
+      code: string;
+    }
 
-  const root = document.querySelector<HTMLElement>('[data-kuji]');
-  if (root) {
-    const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
-    const topic = q<HTMLInputElement>('[data-topic]');
-    const name = q<HTMLInputElement>('[data-name]');
-    const make = q<HTMLButtonElement>('[data-make]');
-    const joinError = q('[data-join-error]');
-    const mineBox = q('[data-mine]');
-    const msg1 = q('[data-msg1]');
-    const msg2 = q('[data-msg2]');
-    const topic2 = q<HTMLInputElement>('[data-topic2]');
-    const chat = q<HTMLTextAreaElement>('[data-chat]');
-    const tableWrap = q('[data-table-wrap]');
-    const rows = q('[data-rows]');
-    const result = q('[data-result]');
-    const shareRow = q('[data-share-row]');
-    let lastOrder: string[] | undefined;
+    const root = document.querySelector<HTMLElement>('[data-kuji]');
+    if (root) {
+      const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+      const topic = q<HTMLInputElement>('[data-topic]');
+      const name = q<HTMLInputElement>('[data-name]');
+      const make = q<HTMLButtonElement>('[data-make]');
+      const joinError = q('[data-join-error]');
+      const mineBox = q('[data-mine]');
+      const msg1 = q('[data-msg1]');
+      const msg2 = q('[data-msg2]');
+      const topic2 = q<HTMLInputElement>('[data-topic2]');
+      const chat = q<HTMLTextAreaElement>('[data-chat]');
+      const tableWrap = q('[data-table-wrap]');
+      const rows = q('[data-rows]');
+      const result = q('[data-result]');
+      const shareRow = q('[data-share-row]');
+      let lastOrder: string[] | undefined;
 
-    const load = (): Mine | undefined => {
-      try {
-        const raw = localStorage.getItem(KEY);
-        const v = raw ? JSON.parse(raw) : undefined;
-        return v && typeof v.secret === 'string' && typeof v.code === 'string' ? (v as Mine) : undefined;
-      } catch {
-        return undefined;
-      }
-    };
-    const save = (m: Mine | undefined) => {
-      try {
-        if (m) localStorage.setItem(KEY, JSON.stringify(m));
-        else localStorage.removeItem(KEY);
-      } catch {
-        /* storage unavailable: the secret lives only while the page is open */
-      }
-    };
-
-    let mine = load();
-    const showMine = () => {
-      mineBox.hidden = !mine;
-      topic.readOnly = name.readOnly = !!mine;
-      make.hidden = !!mine;
-      if (!mine) return;
-      topic.value = mine.topic;
-      name.value = mine.name;
-      msg1.textContent = firstMessage(mine.name, mine.code);
-      msg2.textContent = secondMessage(mine.name, mine.code, mine.secret);
-      if (!topic2.value) topic2.value = mine.topic;
-    };
-
-    make.addEventListener('click', async () => {
-      const t = normalize(topic.value);
-      const n = cleanName(name.value);
-      joinError.textContent = !t ? 'お題を入れてください。' : !n ? '名前を入れてください。' : '';
-      if (!t || !n) return;
-      if (!globalThis.crypto?.subtle) {
-        joinError.textContent = 'このブラウザでは計算できません。新しめのブラウザで開いてください。';
-        return;
-      }
-      const secret = makeSecureSecret();
-      mine = { topic: t, name: n, secret, code: await sealCode(t, n, secret) };
-      save(mine);
-      showMine();
-      q<HTMLButtonElement>('[data-copy="1"]').focus();
-    });
-
-    q('[data-reset]').addEventListener('click', () => {
-      if (!confirm('合言葉を消して作り直します。もうコードを送っていたら、そのくじには参加できなくなります。')) return;
-      mine = undefined;
-      save(undefined);
-      showMine();
-      name.focus();
-    });
-
-    const copy = async (text: string, btn: HTMLButtonElement) => {
-      let ok = false;
-      try {
-        await navigator.clipboard.writeText(text);
-        ok = true;
-      } catch {
-        ok = false;
-      }
-      const old = btn.textContent;
-      btn.textContent = ok ? 'コピーしました' : '長押しで選んでコピーしてください';
-      setTimeout(() => (btn.textContent = old), 1800);
-    };
-    root.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) =>
-      btn.addEventListener('click', () => copy((btn.dataset.copy === '1' ? msg1 : msg2).textContent ?? '', btn)),
-    );
-
-    const cell = (text: string, cls = '', code = false) => {
-      const td = document.createElement('td');
-      if (code) {
-        const c = document.createElement('code');
-        c.textContent = text;
-        td.append(c);
-      } else td.textContent = text;
-      if (cls) td.className = cls;
-      return td;
-    };
-
-    let run = 0;
-    const check = async () => {
-      const id = ++run;
-      const entries = parseMessages(chat.value);
-      const t = normalize(topic2.value);
-      const d = await draw(t, entries);
-      if (id !== run) return;
-      rows.replaceChildren();
-      for (const c of d.checked) {
-        const tr = document.createElement('tr');
-        const state =
-          c.status === 'ok'
-            ? cell('合っている')
-            : c.status === 'waiting'
-              ? cell('まだ', 'is-wait')
-              : cell('コードと合わない', 'is-bad');
-        tr.append(cell(c.name), cell(c.code, '', true), state);
-        rows.append(tr);
-      }
-      tableWrap.hidden = d.checked.length === 0;
-      result.replaceChildren();
-      lastOrder = d.order;
-      shareRow.hidden = !d.order;
-      const note = (text: string) => {
-        const p = document.createElement('p');
-        p.textContent = text;
-        result.append(p);
+      const load = (): Mine | undefined => {
+        try {
+          const raw = localStorage.getItem(KEY);
+          const v = raw ? JSON.parse(raw) : undefined;
+          return v && typeof v.secret === 'string' && typeof v.code === 'string' ? (v as Mine) : undefined;
+        } catch {
+          return undefined;
+        }
       };
-      if (d.checked.length === 0) {
-        if (chat.value.trim()) note('【くじ】で始まる文が見つかりません。');
-        return;
-      }
-      const bad = d.checked.filter((c) => c.status === 'mismatch').length;
-      const waiting = d.checked.filter((c) => c.status === 'waiting').length;
-      if (!t) note('お題を入れてください。お題がちがうと、全員「合わない」になります。');
-      else if (bad > 0)
-        note(
-          bad === d.checked.length
-            ? '全員がコードと合いません。お題が一字でもちがうと合わなくなります。トークのお題をコピーしてください。'
-            : `${bad}人の合言葉が、最初に送ったコードと合いません。送りまちがいか、あとから合言葉を変えています。`,
-        );
-      else if (waiting > 0) note(`いま ${d.checked.length}人。あと${waiting}人の合言葉を待っています。まだ、だれにも結果は分かりません。`);
-      else if (d.checked.length < 2) note('2人以上いないと、くじになりません。');
-      if (!d.order) return;
-      note(`${d.order.length}人の合言葉がそろいました。`);
-      const ol = document.createElement('ol');
-      ol.className = 'kuji-order';
-      d.order.forEach((n, i) => {
-        const li = document.createElement('li');
-        li.style.animationDelay = `${i * 0.12}s`;
-        const b = document.createElement('b');
-        b.textContent = `${i + 1}番`;
-        li.append(b, n);
-        ol.append(li);
+      const save = (m: Mine | undefined) => {
+        try {
+          if (m) localStorage.setItem(KEY, JSON.stringify(m));
+          else localStorage.removeItem(KEY);
+        } catch {
+          /* storage unavailable: the secret lives only while the page is open */
+        }
+      };
+
+      let mine = load();
+      const showMine = () => {
+        mineBox.hidden = !mine;
+        topic.readOnly = name.readOnly = !!mine;
+        make.hidden = !!mine;
+        if (!mine) return;
+        topic.value = mine.topic;
+        name.value = mine.name;
+        msg1.textContent = firstMessage(mine.name, mine.code);
+        msg2.textContent = secondMessage(mine.name, mine.code, mine.secret);
+        if (!topic2.value) topic2.value = mine.topic;
+      };
+
+      make.addEventListener('click', async () => {
+        const t = normalize(topic.value);
+        const n = cleanName(name.value);
+        joinError.textContent = !t ? 'お題を入れてください。' : !n ? '名前を入れてください。' : '';
+        if (!t || !n) return;
+        if (!globalThis.crypto?.subtle) {
+          joinError.textContent = 'このブラウザでは計算できません。新しめのブラウザで開いてください。';
+          return;
+        }
+        const secret = makeSecureSecret();
+        mine = { topic: t, name: n, secret, code: await sealCode(t, n, secret) };
+        save(mine);
+        showMine();
+        q<HTMLButtonElement>('[data-copy="1"]').focus();
       });
-      result.append(ol);
-    };
 
-    let timer: number | undefined;
-    const soon = () => {
-      clearTimeout(timer);
-      timer = window.setTimeout(check, 200);
-    };
-    chat.addEventListener('input', soon);
-    topic2.addEventListener('input', soon);
+      q('[data-reset]').addEventListener('click', () => {
+        if (!confirm('合言葉を消して作り直します。もうコードを送っていたら、そのくじには参加できなくなります。')) return;
+        mine = undefined;
+        save(undefined);
+        showMine();
+        name.focus();
+      });
 
-    q('[data-share]').addEventListener('click', (e) => {
-      if (!lastOrder) return;
-      const lines = [
-        `【くじの結果】${normalize(topic2.value)}`,
-        ...lastOrder.map((n, i) => `${i + 1}番 ${n}`),
-        `確かめる: ${location.origin}${location.pathname}`,
-      ];
-      copy(lines.join('\n'), e.currentTarget as HTMLButtonElement);
-    });
-
-    q('[data-sample]').addEventListener('click', async () => {
-      const t = '大掃除 1番がお風呂、2番が窓';
-      const people = ['たろう', 'はなこ', 'じろう'];
-      const lines: string[] = [];
-      const made = await Promise.all(
-        people.map(async (n) => {
-          const s = makeSecureSecret();
-          return { n, s, c: await sealCode(t, n, s) };
-        }),
+      const copy = async (text: string, btn: HTMLButtonElement) => {
+        let ok = false;
+        try {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        } catch {
+          ok = false;
+        }
+        const old = btn.textContent;
+        btn.textContent = ok ? 'コピーしました' : '長押しで選んでコピーしてください';
+        setTimeout(() => (btn.textContent = old), 1800);
+      };
+      root.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) =>
+        btn.addEventListener('click', () => copy((btn.dataset.copy === '1' ? msg1 : msg2).textContent ?? '', btn)),
       );
-      lines.push(`はなこ: お題「${t}」でいこう`);
-      made.forEach((m) => lines.push(`${m.n}: ${firstMessage(m.n, m.c)}`));
-      lines.push('じろう: そろったね');
-      made.forEach((m) => lines.push(`${m.n}: ${secondMessage(m.n, m.c, m.s)}`));
-      topic2.value = t;
-      chat.value = lines.join('\n');
-      check();
-    });
 
-    showMine();
-    if (chat.value || topic2.value) check();
-  }
+      const cell = (text: string, cls = '', code = false) => {
+        const td = document.createElement('td');
+        if (code) {
+          const c = document.createElement('code');
+          c.textContent = text;
+          td.append(c);
+        } else td.textContent = text;
+        if (cls) td.className = cls;
+        return td;
+      };
+
+      let run = 0;
+      const check = async () => {
+        const id = ++run;
+        const entries = parseMessages(chat.value);
+        const t = normalize(topic2.value);
+        const d = await draw(t, entries);
+        if (id !== run) return;
+        rows.replaceChildren();
+        for (const c of d.checked) {
+          const tr = document.createElement('tr');
+          const state =
+            c.status === 'ok'
+              ? cell('合っている')
+              : c.status === 'waiting'
+                ? cell('まだ', 'is-wait')
+                : cell('コードと合わない', 'is-bad');
+          tr.append(cell(c.name), cell(c.code, '', true), state);
+          rows.append(tr);
+        }
+        tableWrap.hidden = d.checked.length === 0;
+        result.replaceChildren();
+        lastOrder = d.order;
+        shareRow.hidden = !d.order;
+        const note = (text: string) => {
+          const p = document.createElement('p');
+          p.textContent = text;
+          result.append(p);
+        };
+        if (d.checked.length === 0) {
+          if (chat.value.trim()) note('【くじ】で始まる文が見つかりません。');
+          return;
+        }
+        const bad = d.checked.filter((c) => c.status === 'mismatch').length;
+        const waiting = d.checked.filter((c) => c.status === 'waiting').length;
+        if (!t) note('お題を入れてください。お題がちがうと、全員「合わない」になります。');
+        else if (bad > 0)
+          note(
+            bad === d.checked.length
+              ? '全員がコードと合いません。お題が一字でもちがうと合わなくなります。トークのお題をコピーしてください。'
+              : `${bad}人の合言葉が、最初に送ったコードと合いません。送りまちがいか、あとから合言葉を変えています。`,
+          );
+        else if (waiting > 0) note(`いま ${d.checked.length}人。あと${waiting}人の合言葉を待っています。まだ、だれにも結果は分かりません。`);
+        else if (d.checked.length < 2) note('2人以上いないと、くじになりません。');
+        if (!d.order) return;
+        note(`${d.order.length}人の合言葉がそろいました。`);
+        const ol = document.createElement('ol');
+        ol.className = 'kuji-order';
+        d.order.forEach((n, i) => {
+          const li = document.createElement('li');
+          li.style.animationDelay = `${i * 0.12}s`;
+          const b = document.createElement('b');
+          b.textContent = `${i + 1}番`;
+          li.append(b, n);
+          ol.append(li);
+        });
+        result.append(ol);
+      };
+
+      let timer: number | undefined;
+      const soon = () => {
+        clearTimeout(timer);
+        timer = window.setTimeout(check, 200);
+      };
+      chat.addEventListener('input', soon);
+      topic2.addEventListener('input', soon);
+
+      q('[data-share]').addEventListener('click', (e) => {
+        if (!lastOrder) return;
+        const lines = [
+          `【くじの結果】${normalize(topic2.value)}`,
+          ...lastOrder.map((n, i) => `${i + 1}番 ${n}`),
+          `確かめる: ${location.origin}${location.pathname}`,
+        ];
+        copy(lines.join('\n'), e.currentTarget as HTMLButtonElement);
+      });
+
+      q('[data-sample]').addEventListener('click', async () => {
+        const t = '大掃除 1番がお風呂、2番が窓';
+        const people = ['たろう', 'はなこ', 'じろう'];
+        const lines: string[] = [];
+        const made = await Promise.all(
+          people.map(async (n) => {
+            const s = makeSecureSecret();
+            return { n, s, c: await sealCode(t, n, s) };
+          }),
+        );
+        lines.push(`はなこ: お題「${t}」でいこう`);
+        made.forEach((m) => lines.push(`${m.n}: ${firstMessage(m.n, m.c)}`));
+        lines.push('じろう: そろったね');
+        made.forEach((m) => lines.push(`${m.n}: ${secondMessage(m.n, m.c, m.s)}`));
+        topic2.value = t;
+        chat.value = lines.join('\n');
+        check();
+      });
+
+      showMine();
+      if (chat.value || topic2.value) check();
+    }
+  });
 </script>

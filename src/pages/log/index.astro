@@ -126,18 +126,22 @@ const labelOf = (label: string) => (label.startsWith('次にやること') ? '�
 </BaseLayout>
 
 <script>
-  const toggle = document.getElementById('log-toggle');
-  const all = () => [...document.querySelectorAll<HTMLDetailsElement>('details.log-entry')];
-  toggle?.addEventListener('click', () => {
-    const openAll = all().some((d) => !d.open);
-    all().forEach((d) => (d.open = openAll));
-    toggle.textContent = openAll ? 'すべて閉じる' : 'すべて開く';
+  import { onPage } from '../../lib/page-life';
+
+  onPage('log', () => {
+    const toggle = document.getElementById('log-toggle');
+    const all = () => [...document.querySelectorAll<HTMLDetailsElement>('details.log-entry')];
+    toggle?.addEventListener('click', () => {
+      const openAll = all().some((d) => !d.open);
+      all().forEach((d) => (d.open = openAll));
+      toggle.textContent = openAll ? 'すべて閉じる' : 'すべて開く';
+    });
+    // A link to #entry-N opens that entry.
+    const hash = location.hash.slice(1);
+    const target = hash ? document.getElementById(hash) : null;
+    if (target instanceof HTMLDetailsElement) {
+      target.open = true;
+      target.scrollIntoView();
+    }
   });
-  // A link to #entry-N opens that entry.
-  const hash = location.hash.slice(1);
-  const target = hash ? document.getElementById(hash) : null;
-  if (target instanceof HTMLDetailsElement) {
-    target.open = true;
-    target.scrollIntoView();
-  }
 </script>

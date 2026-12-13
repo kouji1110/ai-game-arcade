@@ -43,50 +43,53 @@ const first = works[0];
 }
 
 <script>
+  import { onPage } from '../lib/page-life';
   import { dailyPrint, jstDayKey, printLabel } from '../lib/artworks';
 
-  interface Work {
-    title: string;
-    medium: string;
-    mat: string;
-    ar: string;
-    ratio: number;
-    src: string;
-    page: string;
-  }
-
-  const fig = document.querySelector<HTMLElement>('.daily-print');
-  if (fig) {
-    const works = JSON.parse(fig.dataset.works ?? '[]') as Work[];
-    const now = new Date();
-    const key = jstDayKey(now);
-    const { index, seed } = dailyPrint(key, works.length);
-    const work = works[index];
-    if (work) {
-      const [, m, d] = key.split('-').map(Number);
-      const page = `${work.page}?seed=${seed}`;
-      fig.style.setProperty('--mat', work.mat);
-      const stage = fig.querySelector<HTMLAnchorElement>('.daily-print-stage');
-      if (stage) {
-        stage.style.setProperty('--ar', work.ar);
-        stage.style.setProperty('--ratio', String(work.ratio));
-        stage.href = page;
-        const frame = document.createElement('iframe');
-        frame.src = `${work.src}?seed=${seed}`;
-        frame.title = `${work.title}（${printLabel(seed)}）`;
-        frame.loading = 'lazy';
-        frame.tabIndex = -1;
-        stage.replaceChildren(frame);
-      }
-      const set = (sel: string, text: string) => {
-        const el = fig.querySelector(sel);
-        if (el) el.textContent = text;
-      };
-      set('[data-daily-date]', `${m}月${d}日のおすすめ作品`);
-      set('[data-daily-title]', work.title);
-      set('[data-daily-meta]', `${printLabel(seed)}・${work.medium}`);
-      const link = fig.querySelector<HTMLAnchorElement>('[data-daily-link]');
-      if (link) link.href = page;
+  onPage('daily-print', () => {
+    interface Work {
+      title: string;
+      medium: string;
+      mat: string;
+      ar: string;
+      ratio: number;
+      src: string;
+      page: string;
     }
-  }
+
+    const fig = document.querySelector<HTMLElement>('.daily-print');
+    if (fig) {
+      const works = JSON.parse(fig.dataset.works ?? '[]') as Work[];
+      const now = new Date();
+      const key = jstDayKey(now);
+      const { index, seed } = dailyPrint(key, works.length);
+      const work = works[index];
+      if (work) {
+        const [, m, d] = key.split('-').map(Number);
+        const page = `${work.page}?seed=${seed}`;
+        fig.style.setProperty('--mat', work.mat);
+        const stage = fig.querySelector<HTMLAnchorElement>('.daily-print-stage');
+        if (stage) {
+          stage.style.setProperty('--ar', work.ar);
+          stage.style.setProperty('--ratio', String(work.ratio));
+          stage.href = page;
+          const frame = document.createElement('iframe');
+          frame.src = `${work.src}?seed=${seed}`;
+          frame.title = `${work.title}（${printLabel(seed)}）`;
+          frame.loading = 'lazy';
+          frame.tabIndex = -1;
+          stage.replaceChildren(frame);
+        }
+        const set = (sel: string, text: string) => {
+          const el = fig.querySelector(sel);
+          if (el) el.textContent = text;
+        };
+        set('[data-daily-date]', `${m}月${d}日のおすすめ作品`);
+        set('[data-daily-title]', work.title);
+        set('[data-daily-meta]', `${printLabel(seed)}・${work.medium}`);
+        const link = fig.querySelector<HTMLAnchorElement>('[data-daily-link]');
+        if (link) link.href = page;
+      }
+    }
+  });
 </script>

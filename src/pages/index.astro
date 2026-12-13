@@ -127,12 +127,16 @@ const dailies = [
     <div class="sec-head">
       <h2 id="home-games-title">ゲーム</h2>
       <span class="sec-count">{games.length}本</span>
+      <a class="sec-more" href={gamesPath(base)}>すべて見る</a>
     </div>
     <TagList tags={tags} total={games.length} />
     <PlayedFilter />
-    <div class="grid" data-game-grid>
+    <div class="grid home-games" data-game-grid>
       {games.map((game) => <GameCard game={game} />)}
     </div>
+    <p class="home-games-more">
+      <a href={gamesPath(base)}>ほかの{Math.max(games.length - 6, 0)}本も見る（ゲーム一覧へ）</a>
+    </p>
   </section>
   {
     stories.length > 0 && (
@@ -223,47 +227,50 @@ const dailies = [
 </BaseLayout>
 
 <script>
+  import { onPage } from '../lib/page-life';
   import { dailyPrint, jstDayKey } from '../lib/artworks';
   import { dailyKey, dailyStatus, parseDays } from '../lib/daily';
 
-  interface Pick {
-    title: string;
-    teaser: string;
-    thumb: string;
-    href: string;
-  }
-  const box = document.querySelector<HTMLElement>('[data-today]');
-  if (box) {
-    const picks = JSON.parse(box.dataset.today ?? '[]') as Pick[];
-    const key = jstDayKey(new Date());
-    // Offset by 3 so the game and the gallery's pick of the day do not move in lockstep.
-    const pick = picks[(dailyPrint(key, picks.length).index + 3) % Math.max(picks.length, 1)];
-    if (pick) {
-      const [, m, d] = key.split('-').map(Number);
-      const set = (sel: string, text: string) => {
-        const el = box.querySelector(sel);
-        if (el) el.textContent = text;
-      };
-      set('[data-today-title]', pick.title);
-      set('[data-today-desc]', pick.teaser);
-      set('[data-today-date]', `${m}月${d}日`);
-      box.querySelector<HTMLAnchorElement>('[data-today-link]')?.setAttribute('href', pick.href);
-      box.querySelector<HTMLImageElement>('[data-today-thumb]')?.setAttribute('src', pick.thumb);
+  onPage('home', () => {
+    interface Pick {
+      title: string;
+      teaser: string;
+      thumb: string;
+      href: string;
     }
-  }
-  // 毎日かわる問題: この端末で遊んだ日から「今日は済み」「○日続けています」を出す
-  const today = jstDayKey(new Date());
-  for (const el of document.querySelectorAll<HTMLElement>('[data-daily-slug]')) {
-    let raw: string | null = null;
-    try {
-      raw = localStorage.getItem(dailyKey(el.dataset.dailySlug ?? ''));
-    } catch {
-      raw = null;
+    const box = document.querySelector<HTMLElement>('[data-today]');
+    if (box) {
+      const picks = JSON.parse(box.dataset.today ?? '[]') as Pick[];
+      const key = jstDayKey(new Date());
+      // Offset by 3 so the game and the gallery's pick of the day do not move in lockstep.
+      const pick = picks[(dailyPrint(key, picks.length).index + 3) % Math.max(picks.length, 1)];
+      if (pick) {
+        const [, m, d] = key.split('-').map(Number);
+        const set = (sel: string, text: string) => {
+          const el = box.querySelector(sel);
+          if (el) el.textContent = text;
+        };
+        set('[data-today-title]', pick.title);
+        set('[data-today-desc]', pick.teaser);
+        set('[data-today-date]', `${m}月${d}日`);
+        box.querySelector<HTMLAnchorElement>('[data-today-link]')?.setAttribute('href', pick.href);
+        box.querySelector<HTMLImageElement>('[data-today-thumb]')?.setAttribute('src', pick.thumb);
+      }
     }
-    const status = dailyStatus(parseDays(raw), today);
-    if (!status) continue;
-    el.textContent = status;
-    el.classList.toggle('done', status.startsWith('今日は済み'));
-    el.hidden = false;
-  }
+    // 毎日かわる問題: この端末で遊んだ日から「今日は済み」「○日続けています」を出す
+    const today = jstDayKey(new Date());
+    for (const el of document.querySelectorAll<HTMLElement>('[data-daily-slug]')) {
+      let raw: string | null = null;
+      try {
+        raw = localStorage.getItem(dailyKey(el.dataset.dailySlug ?? ''));
+      } catch {
+        raw = null;
+      }
+      const status = dailyStatus(parseDays(raw), today);
+      if (!status) continue;
+      el.textContent = status;
+      el.classList.toggle('done', status.startsWith('今日は済み'));
+      el.hidden = false;
+    }
+  });
 </script>
