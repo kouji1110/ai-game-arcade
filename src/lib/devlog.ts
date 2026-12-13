@@ -6,6 +6,8 @@
  *   - やったこと: text
  *     - nested bullet
  *   - 判断の理由: text
+ *   - 3行でいうと: (optional; up to three plain-language lines for visitors, shown even when the entry is closed)
+ *     - line
  *   - 迷ったこと: text (optional; the operator's own doubts, shown first on the page)
  *   - 次にやること・残課題:
  *     - bullet
@@ -31,7 +33,20 @@ export interface LogEntry {
   date: string;
   title: string;
   kinds: LogKind[];
+  /** 「3行でいうと」: a short plain summary for visitors (empty for older entries). */
+  gist: string[];
+  /** Every section except 「3行でいうと」. */
   sections: LogSection[];
+}
+
+const GIST_LABEL = '3行でいうと';
+/** Lines of the 「3行でいうと」 section (at most three), and the other sections. */
+export function splitGist(sections: LogSection[]): { gist: string[]; sections: LogSection[] } {
+  const found = sections.find((s) => s.label === GIST_LABEL);
+  return {
+    gist: found ? found.items.map((i) => i.text).slice(0, 3) : [],
+    sections: sections.filter((s) => s !== found),
+  };
 }
 
 export const LOG_KIND_LABELS: Record<LogKind, string> = {
@@ -72,7 +87,7 @@ function toTree(lines: RawLine[]): LogItem[] {
   return root.children;
 }
 
-const SECTION_RE = /^(迷ったこと|やったこと|判断の理由|次にやること[^:：]*)[:：]\s*(.*)$/;
+const SECTION_RE = /^(3行でいうと|迷ったこと|やったこと|判断の理由|次にやること[^:：]*)[:：]\s*(.*)$/;
 
 function parseBody(lines: string[]): LogSection[] {
   const sections: LogSection[] = [];
@@ -125,7 +140,7 @@ export function parseDevlog(markdown: string): LogEntry[] {
       date: heading.date,
       title: heading.title,
       kinds: kindsOf(heading.title),
-      sections: parseBody(buffer),
+      ...splitGist(parseBody(buffer)),
     });
   };
   for (const line of body) {

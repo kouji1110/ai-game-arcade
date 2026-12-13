@@ -118,7 +118,7 @@ const dailies = [
     latestLog && (
       <a class="home-log" href={logPath(base)}>
         <span>最新の運営日誌 {formatLogDate(latestLog.date)}</span>
-        <strong>{latestLog.title}</strong>
+        <strong>{latestLog.gist[0] ?? latestLog.title}</strong>
         <em>読む →</em>
       </a>
     )

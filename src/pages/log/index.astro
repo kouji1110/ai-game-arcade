@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LogItems from '../../components/LogItems.astro';
 import devlogSource from '../../../docs/devlog.md?raw';
-import { LOG_KIND_LABELS, formatLogDate, groupByDate, parseDevlog, worksByDay } from '../../lib/devlog';
+import { LOG_KIND_LABELS, formatLogDate, groupByDate, inlineHtml, parseDevlog, worksByDay } from '../../lib/devlog';
 import { artworkPath, gamePath, mysteryPath, storyPath, toolPath } from '../../lib/paths';
 import { publishedTools, toolDate } from '../../lib/tools';
 import { publishedGames } from '../../lib/games';
@@ -58,7 +58,7 @@ const labelOf = (label: string) => (label.startsWith('次にやること') ? '�
     </p>
   </section>
 
-  <p class="log-howto">各回の見出しを押すと、その回にやったことと理由が開きます。<button type="button" class="log-toggle" id="log-toggle">すべて開く</button></p>
+  <p class="log-howto">各回の見出しの下の3行が、その回のあらましです。押すと、くわしい記録と理由が開きます。<button type="button" class="log-toggle" id="log-toggle">すべて開く</button></p>
   <div class="logbook">
     {
       groups.map((group) => (
@@ -104,6 +104,13 @@ const labelOf = (label: string) => (label.startsWith('次にやること') ? '�
                     ))}
                   </span>
                   <span class="log-title">{entry.title}</span>
+                  {entry.gist.length > 0 && (
+                    <span class="log-gist">
+                      {entry.gist.map((line) => (
+                        <span class="log-gist-line" set:html={inlineHtml(line)} />
+                      ))}
+                    </span>
+                  )}
                 </summary>
                 {mayoiFirst(entry.sections).map((section) => (
                   <div

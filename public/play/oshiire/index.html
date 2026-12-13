@@ -100,6 +100,7 @@
       </form>
     </div>
     <script src="gen.js"></script>
+    <script src="hard.js"></script>
     <script>
       'use strict';
       const G = window.OshiireGen;
@@ -276,6 +277,7 @@
       let dailyCodes = [];
       let dailyMs = 0;
       let dailyHints = 0;
+      let hardMs = null; // 5問目（むずかしい押し入れ）にかかった時間
       let message = null; // { text, until, bad }
       let hint = null; // { pid, x, y, shape }
       let clearAt = 0;
@@ -311,6 +313,7 @@
         dailyIndex = 0;
         dailyMs = 0;
         dailyHints = 0;
+        hardMs = null;
         startPuzzle(dailyCodes[0].level, dailyCodes[0].seed);
       }
       function startEndless() {
@@ -504,6 +507,7 @@
         } else {
           dailyMs += elapsed;
           dailyHints += hints;
+          if (dailyCodes[dailyIndex].hard) hardMs = elapsed;
         }
         clearInfo = { level: P.level, code, ms: elapsed, hints };
       }
@@ -511,7 +515,9 @@
         if (mode === 'daily') {
           if (dailyIndex < dailyCodes.length - 1) {
             dailyIndex++;
-            startPuzzle(dailyCodes[dailyIndex].level, dailyCodes[dailyIndex].seed);
+            const c = dailyCodes[dailyIndex];
+            startPuzzle(c.level, c.seed);
+            if (c.hard) say('最後は、むずかしい押し入れ。\n最初に置ける ' + (c.good + c.traps) + ' か所のうち、最後までしまえるのは ' + c.good + ' か所', 6);
           } else finishDaily();
         } else if (mode === 'endless') startEndless();
         else startPuzzle(P.level, P.seed);
@@ -535,10 +541,10 @@
           cmp = d > 0 ? 'きのうより' + d + '秒はやい' : d < 0 ? 'きのうより' + -d + '秒おそい' : 'きのうと同じ';
         }
         const st = streak();
-        dailyResult = { ms: dailyMs, hints: dailyHints, cmp, better, again: !!prev, streak: st };
+        dailyResult = { ms: dailyMs, hints: dailyHints, cmp, better, again: !!prev, streak: st, hardMs };
         const md = today.slice(5).replace('-', '/').replace(/^0/, '');
         const tail = [cmp, st >= 2 ? st + '日続けています' : ''].filter(Boolean).join('・');
-        lastResult = '押し入れにしまう 今日の5問（' + md + '）\n' + fmtTime(dailyMs) + (dailyHints ? '（ヒント' + dailyHints + '回）' : '（ヒントなし）') + (tail ? '\n' + tail : '') + '\n同じ5問、あなたは何秒でいける？';
+        lastResult = '押し入れにしまう 今日の5問（' + md + '）\n' + fmtTime(dailyMs) + (dailyHints ? '（ヒント' + dailyHints + '回）' : '（ヒントなし）') + (hardMs != null ? '・むずかしい5問目 ' + fmtTime(hardMs) : '') + (tail ? '\n' + tail : '') + '\n同じ5問、あなたは何秒でいける？';
         postResult(lastResult);
         screen = 'dailyDone';
       }
@@ -981,7 +987,7 @@
         rect(0, 0, W, 64, C.paper);
         rect(0, 64, W, 2, C.ink);
         let label;
-        if (mode === 'daily') label = '今日の5問　' + (dailyIndex + 1) + ' / 5';
+        if (mode === 'daily') label = '今日の5問　' + (dailyIndex + 1) + ' / 5' + (dailyCodes[dailyIndex].hard ? '　むずかしい' : '');
         else label = 'Lv.' + P.level;
         text(label, 24, 33, 22, C.ink, 'left', SANS, 'bold');
         text('番号 ' + P.code, 24 + ctx.measureText(label).width + 18, 34, 16, C.sub);
@@ -1105,7 +1111,9 @@
         const info = clearInfo;
         text((mode === 'daily' ? 'この問 ' : '') + fmtTime(info.ms) + (info.hints ? '　ヒント' + info.hints + '回' : ''), W / 2, y0 + 104, 24, C.ink, 'center');
         if (mode === 'daily') {
-          text('5問の合計 ' + fmtTime(dailyMs) + '　のこり ' + (dailyCodes.length - 1 - dailyIndex) + ' 問', W / 2, y0 + 142, 18, C.sub, 'center');
+          const left = dailyCodes.length - 1 - dailyIndex;
+          const nextHard = left === 1 && dailyCodes[dailyIndex + 1].hard;
+          text('5問の合計 ' + fmtTime(dailyMs) + '　' + (nextHard ? 'つぎは最後の、むずかしい押し入れ' : 'のこり ' + left + ' 問'), W / 2, y0 + 142, 18, C.sub, 'center');
           button(dailyIndex < dailyCodes.length - 1 ? 'つぎの押し入れ' : '結果を見る', 140, y0 + 196, 320, 64, afterClear, { primary: true, size: 22 });
         } else if (mode === 'endless') {
           text('番号 ' + info.code + '　つぎは Lv.' + (info.level + 1), W / 2, y0 + 142, 18, C.sub, 'center');
@@ -1123,7 +1131,7 @@
         const dy = EX / 2;
         text('今日の5問', W / 2, 72 + dy, 26, C.sub, 'center', SANS, 'bold');
         text(fmtTime(dailyResult.ms), W / 2, 138 + dy, 64, C.ink, 'center', SERIF, 'bold');
-        text(dailyResult.hints ? 'ヒント ' + dailyResult.hints + ' 回（1回 +10秒をふくむ）' : 'ヒントなし', W / 2, 196 + dy, 18, C.sub, 'center');
+        text((dailyResult.hints ? 'ヒント ' + dailyResult.hints + ' 回（1回 +10秒をふくむ）' : 'ヒントなし') + (dailyResult.hardMs != null ? '　むずかしい5問目 ' + fmtTime(dailyResult.hardMs) : ''), W / 2, 196 + dy, 18, C.sub, 'center');
         const st = dailyResult.streak;
         text(st >= 2 ? st + '日続けています' : '1日目。あしたも来ると2日になります', W / 2, 236 + dy, st >= 2 ? 26 : 19, C.ink, 'center', SANS, 'bold');
         if (dailyResult.cmp) text(dailyResult.cmp, W / 2, 274 + dy, 22, C.red, 'center', SANS, 'bold');
@@ -1179,7 +1187,7 @@
         const t = daily[todayJST()];
         const st = streak();
         const stTxt = st >= 2 ? '・' + st + '日連続' : '';
-        button('今日の5問', 90, 480 + dy, 420, 74, startDaily, { primary: true, sub: t ? '今日の記録 ' + fmtTime(t.ms) + stTxt + '（もう一度もできます）' : st >= 1 ? st + '日続けています。今日の5問はまだです' : '毎日かわる5問。きのうの自分と比べられます' });
+        button('今日の5問', 90, 480 + dy, 420, 74, startDaily, { primary: true, sub: t ? '今日の記録 ' + fmtTime(t.ms) + stTxt + '（もう一度もできます）' : st >= 1 ? st + '日続けています。今日の5問はまだです' : '毎日かわる5問。5問目はむずかしい押し入れ' });
         button('どんどん遊ぶ', 90, 566 + dy, 420, 74, startEndless, { sub: 'Lv.' + endlessLevel + ' から。しまうたびに少し大きくなります' });
         button('番号で遊ぶ', 90, 652 + dy, 420, 74, openCode, { sub: '番号（例 7-3021）を入れると、同じ押し入れが出ます' });
         text((soundOn ? '音あり' : '音なし') + '（M で切りかえ）', W / 2, 760 + dy, 14, C.sub, 'center');

@@ -422,8 +422,10 @@
       const now = () => performance.now() / 1000;
       const born = {}; // piece/customer id -> time
 
-      function floatText(text, x, y, color, size, dur, delay) {
-        fx.push({ text, x, y, color: color || '#f4e6c8', size: size || 22, t0: now() + (delay || 0), dur: dur || 1.1 });
+      // key があるときは、同じ key の文字を消してから出す（何重にも重なって読めなくならないように）
+      function floatText(text, x, y, color, size, dur, delay, key) {
+        if (key) fx = fx.filter((f) => f.key !== key);
+        fx.push({ text, x, y, color: color || '#f4e6c8', size: size || 22, t0: now() + (delay || 0), dur: dur || 1.1, key });
       }
 
       function startGame() {
@@ -537,7 +539,7 @@
         for (const e of ev) {
           if (e.t === 'leave') {
             ghosts.push({ cust: e.cust, seat: e.seat, t0: now(), happy: false });
-            floatText('帰ってしまった…', seatX(e.seat), 130, '#e07a5f', 20, 1.6);
+            floatText('帰ってしまった…', seatX(e.seat), 62, '#e07a5f', 20, 1.6, 0, 'leave' + e.seat);
             sfx.sigh();
             shake = 0.5;
             if (selSeat === e.seat) selSeat = -1;
@@ -546,7 +548,7 @@
             sfx.arrive();
             announceRegular(e.seat);
           } else if (e.t === 'draw' && e.lost) {
-            floatText('札があふれた', 300, 568, '#d9c3a0', 16, 1.1);
+            floatText('札が' + e.lost + '枚あふれた（持てるのは' + HAND_MAX + '枚まで）', 300, 568, '#f0dcb4', 16, 1.6, 0, 'lost');
           }
         }
         if (selCard >= S.hand.length) selCard = -1;
@@ -1537,7 +1539,11 @@
           ctx.textBaseline = 'middle';
           let x = f.x;
           const half = ctx.measureText(f.text).width / 2;
-          x = Math.max(half + 6, Math.min(W - half - 6, x));
+          x = Math.max(half + 12, Math.min(W - half - 12, x));
+          // 下の絵や札に重なっても読めるよう、うすい台を敷く
+          ctx.fillStyle = 'rgba(15,8,5,0.72)';
+          rr(x - half - 8, y - f.size * 0.75, half * 2 + 16, f.size * 1.5, 4);
+          ctx.fill();
           ctx.strokeText(f.text, x, y);
           ctx.fillStyle = f.color;
           ctx.fillText(f.text, x, y);

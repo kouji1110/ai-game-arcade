@@ -74,7 +74,7 @@ const ogImage = new URL(image ?? joinBase(base, 'og.png'), Astro.site).href;
         <a href={joinBase(base, 'tools/')} aria-current={section === 'tools' ? 'page' : undefined}>ツール</a>
         <a href={joinBase(base, 'log/')} aria-current={section === 'log' ? 'page' : undefined}>運営日誌</a>
       </nav>
-      <button class="text-size" type="button" data-text-size aria-pressed="false"><span class="ts-wide">文字を大きく</span><span class="ts-narrow">大きい字</span></button>
+      <button class="text-size" type="button" data-text-size aria-pressed="false"><span class="ts-label">文字を大きく</span></button>
     </header>
     <main id="main" tabindex="-1">
       <slot />
@@ -112,8 +112,8 @@ const ogImage = new URL(image ?? joinBase(base, 'og.png'), Astro.site).href;
         const root = document.documentElement;
         const sync = () => {
           const large = root.dataset.text === 'large';
-          button.querySelector('.ts-wide')!.textContent = large ? '文字をふつうに' : '文字を大きく';
-          button.querySelector('.ts-narrow')!.textContent = large ? 'ふつうの字' : '大きい字';
+          // スマホでもPCでも同じ名前にする（前はスマホだけ「大きい字」で、別のボタンに見えた）
+          button.querySelector('.ts-label')!.textContent = large ? '文字をふつうに' : '文字を大きく';
           button.setAttribute('aria-pressed', large ? 'true' : 'false');
         };
         sync();

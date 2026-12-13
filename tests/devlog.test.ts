@@ -140,3 +140,12 @@ it('reads 迷ったこと as its own section', () => {
   const [entry] = parseDevlog('---\n## 2026-12-12 サイト改善\n- やったこと: x\n- 迷ったこと: どちらにするか迷った。\n');
   expect(entry.sections.map((s) => s.label)).toEqual(['やったこと', '迷ったこと']);
 });
+
+it('reads 3行でいうと as a short summary, apart from the other sections', () => {
+  const [entry] = parseDevlog(
+    '---\n## 2026-12-13 サイト改善\n- 3行でいうと:\n  - 一つ目\n  - 二つ目\n  - 三つ目\n  - 四つ目\n- やったこと: x\n',
+  );
+  expect(entry.gist).toEqual(['一つ目', '二つ目', '三つ目']);
+  expect(entry.sections.map((s) => s.label)).toEqual(['やったこと']);
+  expect(parseDevlog('---\n## 2026-12-13 x\n- やったこと: x\n')[0].gist).toEqual([]);
+});

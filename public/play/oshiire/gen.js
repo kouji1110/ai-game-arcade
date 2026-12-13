@@ -274,8 +274,26 @@
     return { level, seed, code: makeCode(level, seed), w: spec.w, h: spec.h, pieces: list, order, tray, hooks };
   }
 
-  // 日本時間の日付から、その日の5問をつくる
+  // 日本時間の日付から、その日の5問をつくる。5問目は「むずかしい押し入れ」:
+  // その日の候補を HARD_CANDIDATES 個作り、最初の1手のわなが多いものをえらぶ。えらぶのに時間がかかるので、
+  // 前もって scripts/oshiire-hard.mjs で計算した表（hard.js の OshiireHard）を使う。表にない日は候補の1つ目。
   const DAILY_LEVELS = [3, 5, 7, 9, 11];
+  const HARD_CANDIDATES = 12;
+  function hardSeeds(dateStr) {
+    const out = [];
+    for (let k = 0; k < HARD_CANDIDATES; k++) out.push(dailySeed(dateStr, 4 + k * 10));
+    return out;
+  }
+  function dayIndex(dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    return Math.round(Date.UTC(y, m - 1, d) / 86400000);
+  }
+  function hardEntry(dateStr, table) {
+    const t = table || root.OshiireHard;
+    if (!t) return null;
+    const row = t.days[dayIndex(dateStr) - dayIndex(t.start)];
+    return row ? { seed: row[0], good: row[1], traps: row[2] } : null;
+  }
   function dailySeed(dateStr, i) {
     let h = 2166136261;
     const s = dateStr + '#' + i;
@@ -285,8 +303,89 @@
     }
     return (h >>> 0) % 900000 + 100;
   }
-  function dailyCodes(dateStr) {
-    return DAILY_LEVELS.map((level, i) => ({ level, seed: dailySeed(dateStr, i) }));
+  function dailyCodes(dateStr, table) {
+    return DAILY_LEVELS.map((level, i) => {
+      if (i < DAILY_LEVELS.length - 1) return { level, seed: dailySeed(dateStr, i) };
+      const e = hardEntry(dateStr, table);
+      if (e) return { level, seed: e.seed, hard: true, good: e.good, traps: e.traps };
+      return { level, seed: dailySeed(dateStr, i) };
+    });
+  }
+
+  // 荷物の向きの種類（同じ形になる向きは1つ）と、列ごとのいちばん下・上のマス。
+  // 列の中でとぎれる向きは、すきまを作らずには置けないので入れない。
+  function solidRotations(shape) {
+    const out = [];
+    const seen = new Set();
+    let s = normalize(shape);
+    for (let k = 0; k < 4; k++) {
+      const key = shapeKey(s);
+      if (!seen.has(key)) {
+        seen.add(key);
+        const sw = width(s);
+        const lo = new Array(sw).fill(Infinity);
+        const hi = new Array(sw).fill(-1);
+        for (const [cx, cy] of s) {
+          if (cy < lo[cx]) lo[cx] = cy;
+          if (cy > hi[cx]) hi[cx] = cy;
+        }
+        const solid = lo.every((l, cx) => s.filter((c) => c[0] === cx).length === hi[cx] - l + 1);
+        if (solid) out.push({ shape: s, w: sw, lo, hi });
+      }
+      s = rotate(s);
+    }
+    return out;
+  }
+  function shapeKind(shape) {
+    let s = normalize(shape);
+    const keys = [];
+    for (let k = 0; k < 4; k++) {
+      keys.push(shapeKey(s));
+      s = rotate(s);
+    }
+    return keys.sort()[0];
+  }
+  // 列の高さ hs に、向き r の荷物を列 x から落としたとき、すきまなく止まるならその後の高さ（だめなら null）
+  function dropFlat(hs, r, x, h) {
+    let y = 0;
+    for (let cx = 0; cx < r.w; cx++) y = Math.max(y, hs[x + cx] - r.lo[cx]);
+    for (let cx = 0; cx < r.w; cx++) if (y + r.lo[cx] !== hs[x + cx] || y + r.hi[cx] >= h) return null;
+    const next = hs.slice();
+    for (let cx = 0; cx < r.w; cx++) next[x + cx] = y + r.hi[cx] + 1;
+    return { y, next };
+  }
+
+  // 押し入れのむずかしさ。空の押し入れに最初の1手を置くとき、すきまを作らない置き方のうち、
+  // いくつが「わな」（置いたとたんに、もう全部はしまえない）か。全部たどると時間がかかるので、
+  // 最初の1手だけを、それぞれ solve で確かめる（調べきれないものは数えない）。
+  // trap: わなの数 / 調べきれた置き方の数（0〜1）。good: 全部しまえる最初の1手の数。
+  function difficulty(puzzle, maxNodes) {
+    const w = puzzle.w;
+    const h = puzzle.h;
+    const pieces = puzzle.pieces;
+    const start = new Array(w).fill(0);
+    let traps = 0;
+    let good = 0;
+    const tried = new Set();
+    pieces.forEach((p, i) => {
+      const kind = shapeKind(p.shape);
+      if (tried.has(kind)) return;
+      tried.add(kind);
+      const rest = pieces.filter((_, j) => j !== i);
+      for (const r of solidRotations(p.shape)) {
+        for (let x = 0; x + r.w <= w; x++) {
+          const d = dropFlat(start, r, x, h);
+          if (!d) continue;
+          const board = emptyBoard(w, h);
+          place(board, r.shape, x, d.y, p.id);
+          const res = solve(board, rest, maxNodes || 4000);
+          if (res === null) traps++;
+          else if (res) good++;
+        }
+      }
+    });
+    const n = traps + good;
+    return { trap: n ? traps / n : 0, traps, good };
   }
 
   // いまの押し入れから、残りの荷物で全部しまえる手順を探す（ヒント用）。
@@ -306,40 +405,8 @@
       heights.push(top);
     }
     const n = pieces.length;
-    // それぞれの荷物の、向きの種類（同じ形になる向きは1つにまとめる）
-    const rots = pieces.map((p) => {
-      const out = [];
-      const seen = new Set();
-      let s = normalize(p.shape);
-      for (let k = 0; k < 4; k++) {
-        const key = shapeKey(s);
-        if (!seen.has(key)) {
-          seen.add(key);
-          // 列ごとの、いちばん下のマスと、いちばん上のマス
-          const sw = width(s);
-          const lo = new Array(sw).fill(Infinity);
-          const hi = new Array(sw).fill(-1);
-          for (const [cx, cy] of s) {
-            if (cy < lo[cx]) lo[cx] = cy;
-            if (cy > hi[cx]) hi[cx] = cy;
-          }
-          // すきまを作らないには、各列で形が縦にとぎれていないこと
-          const solid = lo.every((l, cx) => s.filter((c) => c[0] === cx).length === hi[cx] - l + 1);
-          if (solid) out.push({ shape: s, w: sw, lo, hi });
-        }
-        s = rotate(s);
-      }
-      return out;
-    });
-    const kinds = pieces.map((p) => {
-      let s = normalize(p.shape);
-      const keys = [];
-      for (let k = 0; k < 4; k++) {
-        keys.push(shapeKey(s));
-        s = rotate(s);
-      }
-      return keys.sort()[0];
-    });
+    const rots = pieces.map((p) => solidRotations(p.shape));
+    const kinds = pieces.map((p) => shapeKind(p.shape));
     const failed = new Set();
     let nodes = 0;
     let gaveUp = false;
@@ -358,17 +425,10 @@
         tried.add(kinds[i]);
         for (const r of rots[i]) {
           for (let x = 0; x + r.w <= w; x++) {
-            // 落ちて止まる段: どこかの列で、下の荷物にぶつかる
-            let y = 0;
-            for (let cx = 0; cx < r.w; cx++) y = Math.max(y, hs[x + cx] - r.lo[cx]);
-            // すきまなく止まるのは、すべての列でぴったり接するときだけ
-            let ok = true;
-            for (let cx = 0; cx < r.w && ok; cx++) {
-              if (y + r.lo[cx] !== hs[x + cx] || y + r.hi[cx] >= h) ok = false;
-            }
-            if (!ok) continue;
-            const next = hs.slice();
-            for (let cx = 0; cx < r.w; cx++) next[x + cx] = y + r.hi[cx] + 1;
+            const d = dropFlat(hs, r, x, h);
+            if (!d) continue;
+            const y = d.y;
+            const next = d.next;
             path.push({ id: pieces[i].id, shape: r.shape, x, y });
             if (go(mask | (1 << i), next)) return true;
             path.pop();
@@ -387,7 +447,7 @@
   const api = {
     rng, levelSpec, normalize, rotate, shapeKey, cellsKey, width, height,
     emptyBoard, at, dropY, place, countGaps, isFull,
-    partition, stackOrder, countHooks, verify, generate, parseCode, makeCode, dailyCodes, solve,
+    partition, stackOrder, countHooks, verify, generate, parseCode, makeCode, dailyCodes, hardSeeds, hardEntry, solve, difficulty,
   };
   root.OshiireGen = api;
 })(typeof window !== 'undefined' ? window : globalThis);

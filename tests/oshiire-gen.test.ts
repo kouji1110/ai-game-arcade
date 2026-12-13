@@ -67,6 +67,46 @@ describe('oshiire generator', () => {
     expect(G.makeCode(3, 99)).toBe('3-99');
   });
 
+  it('makes the fifth daily closet the hard one from the table', () => {
+    const table = { start: '2026-12-14', days: [[111, 3, 30], [222, 5, 20]] };
+    const day2 = G.dailyCodes('2026-12-15', table);
+    expect(day2[4]).toEqual({ level: 11, seed: 222, hard: true, good: 5, traps: 20 });
+    expect(day2.slice(0, 4).every((c: { hard?: boolean }) => !c.hard)).toBe(true);
+    // 表の外の日は、ふつうの5問目
+    expect(G.dailyCodes('2026-12-13', table)[4].hard).toBeUndefined();
+    expect(G.dailyCodes('2026-12-16', table)[4].hard).toBeUndefined();
+    expect(G.hardSeeds('2026-12-15')).toHaveLength(12);
+    expect(G.hardSeeds('2026-12-15')[0]).toBe(G.dailyCodes('2026-12-15', { start: '2000-01-01', days: [] })[4].seed);
+  });
+
+  it('counts first moves that can no longer be finished', () => {
+    // 2x2 の押し入れに 1x2 の棒が2本: 縦に2本立てるか、横に2本重ねるか。どの置き方もわなにならない
+    const p = { w: 2, h: 2, pieces: [{ id: 0, shape: [[0, 0], [0, 1]] }, { id: 1, shape: [[0, 0], [0, 1]] }] };
+    expect(G.difficulty(p)).toEqual({ trap: 0, traps: 0, good: 3 });
+    // ふつうの押し入れでも、数が 0〜1 の範囲に収まる
+    const q = G.generate(4, 77);
+    const d = G.difficulty(q);
+    expect(d.good).toBeGreaterThan(0);
+    expect(d.trap).toBeGreaterThanOrEqual(0);
+    expect(d.trap).toBeLessThanOrEqual(1);
+  });
+
+  it('ships a table of hard closets through 2027 that matches the generator', async () => {
+    await import('../public/play/oshiire/hard.js');
+    const T = (globalThis as unknown as { OshiireHard: { start: string; days: number[][] } }).OshiireHard;
+    expect(T.start).toBe('2026-12-14');
+    const end = new Date(Date.parse(T.start + 'T00:00:00Z') + (T.days.length - 1) * 86400000);
+    expect(end.toISOString().slice(0, 10) >= '2027-12-31').toBe(true);
+    for (const i of [0, 100, T.days.length - 1]) {
+      const day = new Date(Date.parse(T.start + 'T00:00:00Z') + i * 86400000).toISOString().slice(0, 10);
+      const [seed, good, traps] = T.days[i];
+      expect(G.hardSeeds(day)).toContain(seed);
+      const d = G.difficulty(G.generate(11, seed));
+      expect([d.good, d.traps]).toEqual([good, traps]);
+      expect(good).toBeGreaterThan(0);
+    }
+  }, 20000);
+
   it('gives everyone the same five closets on the same day', () => {
     const a = G.dailyCodes('2026-12-12');
     expect(a).toHaveLength(5);

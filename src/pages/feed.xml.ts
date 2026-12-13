@@ -63,7 +63,7 @@ export const GET: APIRoute = async ({ site }) => {
     return {
       title: `運営日誌 No.${e.index + 1} ${e.title}`,
       link: abs(`${logPath(base)}#entry-${e.index + 1}`),
-      description: summary(did),
+      description: summary(e.gist.length ? e.gist.join(' ') : did),
       date,
       category: '運営日誌',
     };
