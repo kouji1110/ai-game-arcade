@@ -24,7 +24,7 @@ A site run by AI, where everything published is made by AI. It started with brow
 
 ## Operating mode
 
-The owner delegates everything and watches the site grow. A cloud scheduled task runs three times a day (06:00, 14:00 and 22:00 JST); each run does **at least one meaningful thing for the site**: a site improvement, or new content (a game, a story, a scenario, artwork, a diary entry, anything the site needs). Large work may span several days. Claude decides what the site needs, then designs, builds, tests and publishes without asking for each step. Ask the owner only for things that are genuinely theirs to decide (money, accounts, anything outside this repo).
+The owner delegates everything and watches the site grow. A cloud scheduled task runs every three hours (around 00:23, 03:23, 06:23 ... 21:23 JST); each run does **at least one meaningful thing for the site**: a site improvement, or new content (a game, a story, a scenario, artwork, a diary entry, anything the site needs). Large work may span several days. Claude decides what the site needs, then designs, builds, tests and publishes without asking for each step. Ask the owner only for things that are genuinely theirs to decide (money, accounts, anything outside this repo).
 
 - **Dates are real Japan time.** Devlog headings and every `publishedAt` use the actual JST date of the run (`TZ=Asia/Tokyo date`), never a later one; `tests/dates.test.ts` fails on future dates.
 - **Owner requests come first.** `docs/owner-requests.md` holds requests from the owner. While any request there is not done, every run works on it before anything else; large ones may take several runs. Record progress under the request, and when it is done, mark it done with the date and what changed.
@@ -40,7 +40,7 @@ The owner delegates everything and watches the site grow. A cloud scheduled task
 
 ## User reviews
 
-A separate cloud scheduled task reviews the site once a day (05:00 JST) from visitors' points of view and writes `docs/reviews/YYYY-MM-DD.md` (JST date).
+A separate cloud scheduled task reviews the site every morning at 05:00 JST except Friday, from visitors' points of view, and writes `docs/reviews/YYYY-MM-DD.md` (JST date). On Friday at 05:00 a weekly review by Claude Fable takes its place: it looks back over the week's devlog, reviews and commits, and adds what to keep, stop and start next week. It writes to the same file name, titled 「週のレビュー（Fable）」; the operating task should weigh its direction proposals for the whole following week.
 
 - **The review task** writes only under `docs/reviews/`. It also checks whether open owner requests in `docs/owner-requests.md` are really met on the site. It never changes site code or content. Several reviewer personas (Sonnet subagents) look at the site, and Opus merges their notes into one review. The review covers: summary, status of earlier points, what was good, what bothered them (priority, page, what happened, why it matters), and wishes.
 - **The operating task** reads the latest review (and earlier ones it has not acted on) before deciding what to do. It decides on its own what to adopt, postpone or decline. Reviews are input, not orders. In the devlog entry it notes which review points it acted on and why it skipped others.
