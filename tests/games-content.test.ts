@@ -49,6 +49,12 @@ describe.each(gameDirs)('game "%s"', (slug) => {
     expect(html).not.toMatch(/<script[^>]+src=["'](https?:)?\/\//);
   });
 
+  it('leaves the Tab key to the browser so keyboard users can leave the game', () => {
+    const html = readFileSync(join(dir, 'index.html'), 'utf8');
+    // Using Tab inside the iframe traps keyboard users (WCAG 2.1.2).
+    expect(html).not.toMatch(/(key|code) === 'Tab'|'Tab'\]\.includes|'Tab',/);
+  });
+
   it('has no leftover template placeholders', () => {
     const html = readFileSync(join(dir, 'index.html'), 'utf8');
     const json = readFileSync(join(dir, 'game.json'), 'utf8');

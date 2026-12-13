@@ -722,7 +722,7 @@
 
       const held = new Set();
       window.addEventListener('keydown', (e) => {
-        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab', 'Enter'].includes(e.code)) e.preventDefault();
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Enter'].includes(e.code)) e.preventDefault();
         ensureAudio();
         if (e.code === 'KeyM') return toggleMute();
         if (e.repeat && !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS'].includes(e.code)) return;
@@ -731,7 +731,7 @@
         if (state === 'over' && go && stateTime > 0.8) return startGame();
         if (state === 'cleared' && go && stateTime > 0.6) return nextStage();
         if (state !== 'aim') return;
-        if (e.code === 'Tab' || e.code === 'KeyX') return cyclePiece(e.shiftKey ? -1 : 1);
+        if (e.code === 'KeyX') return cyclePiece(1);
         if (e.code === 'KeyZ') return cyclePiece(-1);
         if (!selected) {
           if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'Enter'].includes(e.code)) cyclePiece(1);
@@ -1306,7 +1306,7 @@
         lines.forEach((l, i) => ctx.fillText(l, W / 2, 262 + i * 30));
         ctx.font = `14px ${FONT}`;
         ctx.fillStyle = '#7a5a3a';
-        ctx.fillText('キーボード：Tab で選ぶ・←→ 向き・↑↓ 強さ・Space ではじく・M 音', W / 2, 395);
+        ctx.fillText('キーボード：X・Z で選ぶ・←→ 向き・↑↓ 強さ・Space ではじく・M 音', W / 2, 395);
         if (best.score) {
           ctx.font = `16px ${FONT}`;
           ctx.fillText(`いままでのさいこう ${best.score}点（${kanjiNum(best.stage)}場め）`, W / 2, 425);

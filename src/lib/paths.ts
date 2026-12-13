@@ -44,14 +44,13 @@ export type Section = 'games' | 'stories' | 'mysteries' | 'gallery' | 'tools' | 
 
 /** Which top-level section a page belongs to, for highlighting the site navigation. */
 export function sectionOf(base: string, pathname: string): Section | undefined {
-  const home = joinBase(base, '');
   const path = pathname.endsWith('/') ? pathname : `${pathname}/`;
   if (path.startsWith(joinBase(base, 'stories/'))) return 'stories';
   if (path.startsWith(joinBase(base, 'mysteries/'))) return 'mysteries';
   if (path.startsWith(joinBase(base, 'gallery/'))) return 'gallery';
   if (path.startsWith(joinBase(base, 'tools/'))) return 'tools';
   if (path.startsWith(joinBase(base, 'log/'))) return 'log';
-  if (path === home || path.startsWith(joinBase(base, 'games/')) || path.startsWith(joinBase(base, 'tags/'))) {
+  if (path.startsWith(joinBase(base, 'games/')) || path.startsWith(joinBase(base, 'tags/'))) {
     return 'games';
   }
   return undefined;

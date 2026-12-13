@@ -76,8 +76,8 @@ describe('story paths and sections', () => {
 
   it('maps pages to navigation sections', () => {
     const base = '/ai-game-arcade';
-    expect(sectionOf(base, '/ai-game-arcade/')).toBe('games');
-    expect(sectionOf(base, '/ai-game-arcade')).toBe('games');
+    expect(sectionOf(base, '/ai-game-arcade/')).toBeUndefined();
+    expect(sectionOf(base, '/ai-game-arcade')).toBeUndefined();
     expect(sectionOf(base, '/ai-game-arcade/games/x/')).toBe('games');
     expect(sectionOf(base, '/ai-game-arcade/tags/puzzle/')).toBe('games');
     expect(sectionOf(base, '/ai-game-arcade/stories/')).toBe('stories');

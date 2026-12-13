@@ -247,8 +247,13 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
       const top = stage.getBoundingClientRect().top + scrollY;
       const pad = parseFloat(getComputedStyle(stage).paddingTop) * 2;
       const below = sideways.matches ? 0 : (actions?.offsetHeight ?? 0) + 14;
-      // Phones held upright: never shrink the game below 60% of the screen width.
-      const floor = innerWidth < 640 ? (innerWidth * 0.6 * arh) / arw : 240;
+      // Never let a short window shrink the game until its text is unreadable. Phones held
+      // upright get the full width (as long as the whole game still fits on the screen);
+      // other screens keep the game at least about 85% of the window tall. The buttons
+      // underneath may then need a scroll, which beats a game nobody can read.
+      const floor = innerWidth < 640
+        ? Math.min((innerWidth * arh) / arw, innerHeight - 8)
+        : Math.max(240, Math.floor(innerHeight * 0.85) - pad);
       const room = Math.max(innerHeight - (sideways.matches ? 6 : top) - pad - below - 4, floor);
       player.style.width = `min(100%, ${Math.floor((room * arw) / arh)}px)`;
     };

@@ -802,7 +802,7 @@
       }
       window.addEventListener('keydown', (e) => {
         const k = e.key;
-        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Tab'].includes(k)) e.preventDefault();
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(k)) e.preventDefault();
         audio();
         if (k === 'm' || k === 'M') {
           muted = !muted;
@@ -848,7 +848,7 @@
           } else cancelSel();
           return;
         }
-        if (k === 'Tab' && phase === 'player') {
+        if ((k === 'n' || k === 'N') && phase === 'player') {
           const ready = alive(0).filter((u) => !u.done);
           if (!ready.length) return;
           const i = sel ? ready.indexOf(sel.u) : -1;
@@ -1359,7 +1359,7 @@
         }
         ctx.font = '12px ' + FONT;
         ctx.fillStyle = C.dim;
-        ctx.fillText('キーボード：矢印で選ぶ・Enterで決定・1〜4で行動・Tabで次の子・Eで回を終える・M 音', W / 2, 695);
+        ctx.fillText('キーボード：矢印で選ぶ・Enterで決定・1〜4で行動・Nで次の子・Eで回を終える・M 音', W / 2, 695);
       }
       function drawIntro() {
         ctx.fillStyle = 'rgba(43,47,54,0.45)';

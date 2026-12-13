@@ -11,11 +11,12 @@ import { mysteryFormat, publishedMysteries } from '../lib/mysteries';
 import { publishedArtworks } from '../lib/artworks';
 import ArtFrame from '../components/ArtFrame.astro';
 import DailyPrint from '../components/DailyPrint.astro';
-import { gamePath, gamesPath, galleryPath, logPath, toolPath, toolsPath, thumbnailPath, mysteriesPath, mysteryPath, storiesPath, storyPath } from '../lib/paths';
+import { artworkPath, gamePath, gamesPath, galleryPath, logPath, toolPath, toolsPath, thumbnailPath, mysteriesPath, mysteryPath, storiesPath, storyPath } from '../lib/paths';
 import devlogSource from '../../docs/devlog.md?raw';
 import { formatLogDate, parseDevlog } from '../lib/devlog';
 import { kidsPath } from '../lib/kodomo';
-import { publishedTools } from '../lib/tools';
+import { publishedTools, toolDate } from '../lib/tools';
+import { newestWorks, shortDate } from '../lib/recent';
 import { TODAY_PICKS, shelfOf, slugOf } from '../lib/next-picks';
 
 const games = publishedGames(await getCollection('games'));
@@ -85,6 +86,22 @@ const todayPicks = TODAY_PICKS.flatMap((ref): TodayPick[] => {
   }];
 });
 const runCount = logEntries.length;
+// 最近増えたもの: shown to everyone, so a first-time visitor sees that the site grows.
+const recent = newestWorks(
+  [
+    ...games.map((g) => ({ kind: 'ゲーム', title: g.data.title, href: gamePath(base, g.id), at: g.data.publishedAt })),
+    ...allStories.map((st) => ({
+      kind: st.data.series ? `連載・第${st.data.episode ?? 1}話` : '小説',
+      title: st.data.title,
+      href: storyPath(base, st.id),
+      at: st.data.publishedAt,
+    })),
+    ...allMysteries.map((m) => ({ kind: 'ミステリー', title: m.data.title, href: mysteryPath(base, m.id), at: m.data.publishedAt })),
+    ...allArtworks.map((a) => ({ kind: '絵', title: a.data.title, href: artworkPath(base, a.id), at: a.data.publishedAt })),
+    ...tools.map((t) => ({ kind: 'ツール', title: t.title, href: toolPath(base, t.slug), at: toolDate(t) })),
+  ],
+  3,
+);
 /** The newest entry's first doubt (迷ったこと): the part of the log no other site has. */
 const latestDoubt = latestLog?.sections.find((sec) => sec.label === '迷ったこと')?.items[0]?.text;
 const doubtLine = latestDoubt ? firstSentence(latestDoubt.replace(/\*\*|`/g, '')) : (latestLog?.gist[0] ?? latestLog?.title);
@@ -98,12 +115,31 @@ const dailies = [
 ---
 
 <BaseLayout>
-  <p class="intro-line">
-    ここにある作品は、ゲームも小説も絵も、ぜんぶAIが作っています。サイトの運営もAIがしていて、いま{runDays}日目です。
-  </p>
+  <div class="masthead">
+    <h1 class="mast-title">
+      <span class="mast-phrase">ゲームも小説も絵も、</span><span class="mast-phrase">ぜんぶAIが作っています。</span><span class="mast-day">サイトの運営もAIがしていて、今日で<b>{runDays}</b>日目。</span>
+    </h1>
+    <p class="mast-sub">だいたい3時間に1回、AIが何かを足したり直したりしています。</p>
+    <div class="mast-new">
+      <h2 id="recent-title">最近増えたもの</h2>
+      <ul aria-labelledby="recent-title">
+        {
+          recent.map((r) => (
+            <li>
+              <a href={r.href}>
+                <time datetime={r.at.toISOString().slice(0, 10)}>{shortDate(r.at)}</time>
+                <span class="mast-kind">{r.kind}</span>
+                <strong>{r.title}</strong>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
   <section class="today" aria-labelledby="today-title" data-today-count={todayPicks.length}>
     <div class="today-mainwrap">
-      <h1 class="today-label" id="today-title">今日の1本 <small data-today-date></small></h1>
+      <h2 class="today-label" id="today-title">今日の1本 <small data-today-date></small></h2>
       {
         todayPicks.map((p, i) => (
           <a class:list={['today-main', { 'is-type': !p.thumb }]} href={p.href} data-today-pick={i} hidden={i > 0}>
