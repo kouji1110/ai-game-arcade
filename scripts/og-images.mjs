@@ -2,6 +2,8 @@
 // Usage: node scripts/og-images.mjs [slug ...]
 // Renders each game's SVG thumbnail to a 1200x630 og.png (1.91:1, the large link-card size; link previews ignore SVG)
 // and sets "ogImage": "og.png" in its game.json. Needs Playwright with Chromium.
+// The picture sits on top; a band below carries the game's title and its first sentence, so a card pasted into
+// a chat says what it is even when the preview shows no text.
 // Without slugs, only games that have an SVG thumbnail but no ogImage are processed.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -15,6 +17,10 @@ const playDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'p
 const requested = process.argv.slice(2);
 const slugs = requested.length ? requested : readdirSync(playDir);
 
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+/** The description's first sentence (up to 。！？), like the site's firstSentence. */
+const teaser = (t) => (/^.*?[。！？]/.exec(t)?.[0] ?? t).trim();
+
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 try {
@@ -25,17 +31,36 @@ try {
     const svg = readFileSync(join(playDir, slug, game.thumbnail), 'utf8');
     await page.setContent(`<!doctype html><meta charset="utf-8">
       <style>
-        html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#f3f1ec}
+        html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#f3f1ec;
+          font-family:"Hiragino Sans","Noto Sans CJK JP","Noto Sans JP",sans-serif;color:#141311}
+        .pic{position:absolute;left:0;top:0;width:1200px;height:482px;overflow:hidden;background:#d9d5cc}
         .art,.back{position:absolute;inset:0}
         .art svg,.back svg{width:100%;height:100%;display:block}
         .back{filter:blur(28px) brightness(.92);transform:scale(1.15)}
-        .mark{position:absolute;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:12px 20px;
-          background:#f3f1ec;color:#141311;font:700 22px/1 "Helvetica Neue","Noto Sans JP",sans-serif;letter-spacing:-.01em}
+        .band{position:absolute;left:0;right:0;bottom:0;height:148px;box-sizing:border-box;padding:22px 48px 0;
+          border-top:3px solid #141311}
+        h1{margin:0;font-size:60px;line-height:1.1;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+        p{margin:14px 0 0;font-size:27px;line-height:1.3;color:#4a463f;white-space:nowrap;overflow:hidden;
+          text-overflow:ellipsis;max-width:850px}
+        .mark{position:absolute;right:48px;top:32px;display:flex;align-items:center;gap:10px;
+          font:700 22px/1 "Helvetica Neue",sans-serif;letter-spacing:-.01em}
         .mark b{display:block;width:16px;height:16px;background:#b3300d}
       </style>
-      <div class="back">${svg.replace(/<\?xml[^>]*>/, '')}</div>
-      <div class="art">${svg.replace(/<\?xml[^>]*>/, '')}</div>
-      <div class="mark"><b></b>AI Game Arcade</div>`);
+      <div class="pic">
+        <div class="back">${svg.replace(/<\?xml[^>]*>/, '')}</div>
+        <div class="art">${svg.replace(/<\?xml[^>]*>/, '')}</div>
+      </div>
+      <div class="band">
+        <h1>${esc(game.title)}</h1>
+        <p>${esc(teaser(game.description ?? ''))}</p>
+        <div class="mark"><b></b>AI Game Arcade</div>
+      </div>`);
+    // Shrink a long title until it fits beside the site mark.
+    await page.evaluate(() => {
+      const h = document.querySelector('h1');
+      let size = 60;
+      while (h.scrollWidth > 820 && size > 36) h.style.fontSize = `${(size -= 2)}px`;
+    });
     await page.evaluate(() => {
       // The whole picture fits the height (nothing is cut off); a blurred copy fills the sides.
       for (const [sel, fit] of [['.back svg', 'slice'], ['.art svg', 'meet']]) {

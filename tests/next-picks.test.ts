@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CURATED, nextPicks, shelfOf, type Ref } from '../src/lib/next-picks';
+import { CURATED, TODAY_PICKS, nextPicks, shelfOf, todayIndex, type Ref } from '../src/lib/next-picks';
 
 const all: Ref[] = [
   'game:oshiire', 'game:mannaka-no-ji', 'game:tateyomi', 'game:jidou-door', 'game:yosoku-henkan',
@@ -30,5 +30,30 @@ describe('nextPicks', () => {
 
   it('returns fewer picks when little is available', () => {
     expect(nextPicks('tool:kuji', ['tool:kuji', 'game:oshiire'])).toEqual(['game:oshiire']);
+  });
+});
+
+describe('todayIndex', () => {
+  it('moves to the next pick each day and wraps around', () => {
+    const n = TODAY_PICKS.length;
+    const a = todayIndex('2026-12-14', n);
+    expect(todayIndex('2026-12-15', n)).toBe((a + 1) % n);
+    const seen = new Set<number>();
+    for (let d = 1; d <= n; d++) seen.add(todayIndex(`2027-01-0${d}`, n));
+    expect(seen.size).toBe(n);
+  });
+
+  it('is safe for empty lists and bad keys', () => {
+    expect(todayIndex('2026-12-14', 0)).toBe(0);
+    expect(todayIndex('nope', 5)).toBe(0);
+  });
+
+  it('only lists works that exist as game folders or story files', async () => {
+    const { existsSync } = await import('node:fs');
+    for (const ref of TODAY_PICKS) {
+      const slug = ref.slice(ref.indexOf(':') + 1);
+      const path = shelfOf(ref) === 'game' ? `public/play/${slug}/game.json` : `src/content/stories/${slug}.md`;
+      expect(existsSync(path), ref).toBe(true);
+    }
   });
 });

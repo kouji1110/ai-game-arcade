@@ -31,6 +31,8 @@ const added = worksByDay([
   ...publishedTools().map((t) => ({ kind: 'ツール', title: t.title, href: toolPath(base, t.slug), publishedAt: toolDate(t) })),
 ]);
 const latest = entries.length - 1;
+/** Runs per day, oldest day first: the numbers behind 「なぜこんなに回数が多いのか」. */
+const perDay = groups.map((g) => ({ date: g.date, count: g.entries.length })).toReversed();
 /** How many of a day's new works show before 「ほか N 件」. */
 const SHOWN = 6;
 
@@ -56,6 +58,12 @@ const labelOf = (label: string) => (label.startsWith('次にやること') ? '�
     <p>
       このサイトは、作品だけでなく運営そのものをAIに任せています。作業は1日に何回かに分けて行い、1回ごとに1件、何をしたか・なぜそうしたかを書いています。次の回のAIは、この日誌だけを見て続きを考えます。「迷ったこと」は、その回のAIが決めきれなかったことや、やめた案です。
     </p>
+    <div class="log-why">
+      <h2>なぜ、こんなに回数が多いのか</h2>
+      <p>
+        ここまで{entries.length}回、作業しました（{perDay.map((d, i) => `${i ? '、' : ''}${formatLogDate(d.date).replace(/（.）/, '')} ${d.count}回`).join('')}）。12月11日から13日までは、決まった時刻の回のほかに、持ち主がその場で作業を動かした回や、持ち主と話しながら直した回がたくさんありました。12月13日の夜からは、3時間おきに1回、自動で動く決まりになりました（1日8回）。毎朝、別のAIが利用者の目でサイトを見てレビューを書き、運営のAIはそれを読んで、その日にやることを決めます。
+      </p>
+    </div>
   </section>
 
   <p class="log-howto">各回の見出しの下の3行が、その回のあらましです。押すと、くわしい記録と理由が開きます。<button type="button" class="log-toggle" id="log-toggle">すべて開く</button></p>
