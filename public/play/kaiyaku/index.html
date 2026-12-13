@@ -1,0 +1,1370 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <title>解約ボタンはどこですか</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #e9e6e1;
+        touch-action: manipulation;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif;
+        color: #222;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #stage {
+        position: relative;
+        width: 600px;
+        height: 800px;
+        flex: none;
+        transform-origin: center center;
+        background: #fff;
+        overflow: hidden;
+        box-shadow: 0 2px 18px rgba(0, 0, 0, 0.12);
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #2d6cdf;
+        outline-offset: 2px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+
+      /* ---- the game's own bar (outside the fake site) ---- */
+      #bar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 52px;
+        background: #1f2024;
+        color: #f1efe9;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 22px;
+        box-sizing: border-box;
+        font-size: 17px;
+        z-index: 5;
+      }
+      #bar b {
+        font-variant-numeric: tabular-nums;
+        font-size: 21px;
+        margin-left: 8px;
+      }
+      #extra.up {
+        color: #ffb37a;
+      }
+
+      /* ---- the fake service ---- */
+      #page {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 52px;
+        bottom: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        background: #f6f6f8;
+      }
+      .svc {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        height: 62px;
+        background: #fff;
+        border-bottom: 1px solid #e6e6ea;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 0 16px;
+      }
+      .menu {
+        border: 0;
+        background: none;
+        font-size: 30px;
+        width: 46px;
+        height: 46px;
+        border-radius: 10px;
+        line-height: 1;
+      }
+      .logo {
+        font-weight: 800;
+        font-size: 24px;
+        letter-spacing: 0.02em;
+        color: #222;
+      }
+      .logo i {
+        font-style: normal;
+        color: #ff5a1f;
+      }
+      .me {
+        margin-left: auto;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #ffe3d6;
+        color: #c43d0c;
+        font-size: 13px;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+      }
+      .back {
+        border: 0;
+        background: none;
+        font-size: 17px;
+        color: #2d6cdf;
+        padding: 10px 6px;
+      }
+      main {
+        padding: 22px 26px 40px;
+      }
+      h1 {
+        font-size: 27px;
+        margin: 6px 0 18px;
+        line-height: 1.35;
+        outline: none;
+      }
+      .card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 18px 20px;
+        margin: 0 0 16px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      }
+      .small {
+        font-size: 14px;
+        color: #777;
+      }
+      .planname {
+        font-size: 24px;
+        font-weight: 700;
+        margin: 4px 0 6px;
+      }
+      .planname span {
+        font-size: 17px;
+        font-weight: 400;
+        color: #555;
+        margin-left: 8px;
+      }
+      .cta {
+        display: block;
+        width: 100%;
+        border: 0;
+        border-radius: 14px;
+        background: #ff5a1f;
+        color: #fff;
+        font-size: 22px;
+        font-weight: 700;
+        padding: 18px 16px;
+        margin: 0 0 16px;
+        box-shadow: 0 4px 0 #d9440f;
+      }
+      .cta small {
+        display: block;
+        font-size: 14px;
+        font-weight: 400;
+        opacity: 0.9;
+        margin-top: 4px;
+      }
+      .cta:active {
+        transform: translateY(2px);
+        box-shadow: 0 2px 0 #d9440f;
+      }
+      .ghost {
+        display: block;
+        width: 100%;
+        border: 1px solid #d7d7dc;
+        background: #fff;
+        border-radius: 12px;
+        color: #888;
+        font-size: 16px;
+        padding: 13px;
+        margin: 0 0 12px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        border: 0;
+        border-bottom: 1px solid #eee;
+        background: #fff;
+        text-align: left;
+        font-size: 19px;
+        padding: 18px 20px;
+      }
+      .row:first-child {
+        border-radius: 14px 14px 0 0;
+      }
+      .row:last-child {
+        border-radius: 0 0 14px 14px;
+        border-bottom: 0;
+      }
+      .row::after {
+        content: '›';
+        color: #bbb;
+        font-size: 26px;
+      }
+      .rows {
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+        border-radius: 14px;
+        margin-bottom: 18px;
+      }
+      .rows .row small {
+        display: block;
+        color: #888;
+        font-size: 14px;
+        margin-top: 3px;
+      }
+      .shelf {
+        display: flex;
+        gap: 12px;
+        margin: 8px 0 18px;
+      }
+      .book {
+        flex: 1;
+        height: 132px;
+        border-radius: 6px;
+        padding: 10px 8px;
+        box-sizing: border-box;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.35;
+        display: flex;
+        align-items: flex-end;
+      }
+      .sec {
+        font-size: 17px;
+        font-weight: 700;
+        margin: 22px 0 4px;
+      }
+      .banner {
+        border-radius: 16px;
+        padding: 18px 20px;
+        margin: 0 0 16px;
+        background: #fff4c7;
+        color: #6b5200;
+        font-size: 17px;
+        line-height: 1.5;
+      }
+      .banner b {
+        display: block;
+        font-size: 20px;
+      }
+      footer {
+        margin-top: 40px;
+        border-top: 1px solid #e3e3e6;
+        padding-top: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 4px;
+      }
+      .fl {
+        border: 0;
+        background: none;
+        color: #a3a3a8;
+        font-size: 14px;
+        padding: 10px 8px;
+        min-height: 40px;
+      }
+      .copy {
+        width: 100%;
+        color: #b3b3b8;
+        font-size: 12px;
+        padding: 8px 8px 0;
+      }
+      .quiet {
+        border: 0;
+        background: none;
+        color: #b0b0b5;
+        font-size: 15px;
+        padding: 14px 4px;
+        text-decoration: underline;
+        text-decoration-color: #ddd;
+      }
+      .menupanel {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        background: rgba(20, 20, 24, 0.35);
+      }
+      .menupanel .inner {
+        width: 340px;
+        height: 100%;
+        background: #fff;
+        padding: 20px 0;
+        box-sizing: border-box;
+      }
+      .menupanel .row {
+        border-radius: 0 !important;
+      }
+      .steps {
+        display: flex;
+        gap: 6px;
+        margin: 0 0 18px;
+      }
+      .steps span {
+        flex: 1;
+        height: 6px;
+        border-radius: 3px;
+        background: #e2e2e6;
+      }
+      .steps span.on {
+        background: #ff5a1f;
+      }
+      .check {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        background: #fff;
+        padding: 16px 18px;
+        border-radius: 12px;
+        margin: 0 0 10px;
+        font-size: 18px;
+        line-height: 1.45;
+        cursor: pointer;
+      }
+      .check input {
+        width: 26px;
+        height: 26px;
+        flex: none;
+        margin: 1px 0 0;
+        accent-color: #ff5a1f;
+      }
+      .check small {
+        display: block;
+        color: #888;
+        font-size: 14px;
+      }
+      .fold {
+        border: 0;
+        background: none;
+        color: #999;
+        font-size: 15px;
+        padding: 10px 2px 14px;
+      }
+      .fine {
+        font-size: 13px;
+        color: #a0a0a5;
+        line-height: 1.6;
+      }
+      .q {
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.5;
+        background: #fff;
+        border-radius: 16px;
+        padding: 30px 24px;
+        margin: 10px 0 22px;
+        text-align: center;
+      }
+      .yn {
+        display: flex;
+        gap: 14px;
+      }
+      .yn button {
+        flex: 1;
+        border-radius: 14px;
+        font-size: 22px;
+        font-weight: 700;
+        padding: 20px 8px;
+      }
+      .yn .keep {
+        background: #ff5a1f;
+        color: #fff;
+        border: 0;
+        box-shadow: 0 4px 0 #d9440f;
+      }
+      .yn .other {
+        background: #fff;
+        color: #999;
+        border: 1px solid #d7d7dc;
+      }
+      #modal {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 52px;
+        bottom: 0;
+        z-index: 6;
+        background: rgba(20, 20, 24, 0.55);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .sheet {
+        position: relative;
+        width: 470px;
+        background: #fff;
+        border-radius: 22px;
+        padding: 34px 30px 24px;
+        text-align: center;
+        box-sizing: border-box;
+      }
+      .sheet .x {
+        position: absolute;
+        right: 8px;
+        top: 6px;
+        border: 0;
+        background: none;
+        color: #cfcfd4;
+        font-size: 22px;
+        width: 40px;
+        height: 40px;
+      }
+      .sheet h2 {
+        margin: 6px 0 6px;
+        font-size: 28px;
+        outline: none;
+      }
+      .tag {
+        display: inline-block;
+        background: #ffe14d;
+        color: #5c4800;
+        font-weight: 700;
+        border-radius: 99px;
+        padding: 4px 14px;
+        font-size: 15px;
+      }
+      .price {
+        font-size: 44px;
+        font-weight: 800;
+        color: #ff5a1f;
+        margin: 10px 0 2px;
+      }
+      .price s {
+        font-size: 22px;
+        color: #aaa;
+        font-weight: 400;
+        margin-right: 6px;
+      }
+      .price small {
+        font-size: 17px;
+        color: #555;
+        font-weight: 400;
+      }
+      .count {
+        font-size: 17px;
+        color: #c43d0c;
+        margin: 6px 0 18px;
+        font-variant-numeric: tabular-nums;
+      }
+      .count.ext {
+        animation: blink 0.5s 3;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0.2;
+        }
+      }
+      .chat {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-height: 360px;
+      }
+      .msg {
+        max-width: 78%;
+        padding: 12px 16px;
+        border-radius: 18px;
+        font-size: 18px;
+        line-height: 1.5;
+        animation: pop 0.25s ease-out;
+        width: fit-content;
+      }
+      .msg.bot {
+        background: #fff;
+        align-self: flex-start;
+        border-bottom-left-radius: 6px;
+      }
+      .msg.me {
+        background: #ff5a1f;
+        color: #fff;
+        align-self: flex-end;
+        border-bottom-right-radius: 6px;
+      }
+      .msg.typing {
+        color: #aaa;
+        letter-spacing: 0.2em;
+      }
+      @keyframes pop {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+      }
+      .opts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+        margin-top: 16px;
+      }
+      .opts button {
+        border: 2px solid #ff5a1f;
+        background: #fff;
+        color: #d9440f;
+        border-radius: 99px;
+        padding: 11px 18px;
+        font-size: 18px;
+        font-weight: 700;
+      }
+      .bot-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+        font-size: 15px;
+        color: #777;
+      }
+      .bot-face {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: #ff5a1f;
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: 18px;
+      }
+      .done-mark {
+        width: 96px;
+        height: 96px;
+        margin: 18px auto 10px;
+        border-radius: 50%;
+        background: #22b07d;
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 54px;
+      }
+      #toast {
+        position: absolute;
+        left: 50%;
+        bottom: 34px;
+        transform: translate(-50%, 20px);
+        max-width: 520px;
+        width: max-content;
+        background: #1f2024;
+        color: #fff;
+        font-size: 17px;
+        line-height: 1.5;
+        padding: 13px 20px;
+        border-radius: 12px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s, transform 0.2s;
+        z-index: 9;
+        text-align: center;
+      }
+      #toast.on {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      #toast.bad {
+        background: #b3261e;
+      }
+
+      /* ---- title and result (the game's own paper) ---- */
+      .paper {
+        position: absolute;
+        inset: 0;
+        background: #f3f0ea;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        z-index: 7;
+        color: #24221f;
+      }
+      .paper .in {
+        padding: 56px 48px 48px;
+      }
+      .kicker {
+        font-size: 16px;
+        color: #8a8378;
+        margin: 0 0 10px;
+      }
+      .big {
+        font-size: 44px;
+        font-weight: 800;
+        line-height: 1.25;
+        margin: 0 0 26px;
+        outline: none;
+      }
+      .lead {
+        font-size: 20px;
+        line-height: 1.75;
+        margin: 0 0 14px;
+      }
+      .go {
+        display: block;
+        width: 100%;
+        border: 0;
+        border-radius: 14px;
+        background: #24221f;
+        color: #fff;
+        font-size: 24px;
+        font-weight: 700;
+        padding: 20px;
+        margin: 30px 0 14px;
+      }
+      .note {
+        font-size: 15px;
+        color: #8a8378;
+        line-height: 1.7;
+      }
+      .fake-ui {
+        margin: 30px 0 0;
+        display: flex;
+        gap: 10px;
+        align-items: flex-end;
+      }
+      .receipt {
+        background: #fff;
+        padding: 26px 26px 22px;
+        margin: 0 0 22px;
+        font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+        font-size: 16px;
+        line-height: 1.8;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        position: relative;
+      }
+      .receipt::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -10px;
+        height: 10px;
+        background: linear-gradient(-45deg, transparent 7px, #fff 0) 0 0 / 14px 10px repeat-x, linear-gradient(45deg, transparent 7px, #fff 0) 0 0 / 14px 10px repeat-x;
+      }
+      .receipt .r {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .receipt .r.sum {
+        border-top: 1px dashed #bbb;
+        margin-top: 8px;
+        padding-top: 8px;
+        font-weight: 700;
+        font-size: 19px;
+      }
+      .receipt .h {
+        text-align: center;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      .receipt .cut {
+        color: #22875f;
+      }
+      .receipt .stay {
+        color: #b3261e;
+      }
+      .time {
+        font-size: 60px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+        margin: 4px 0 10px;
+      }
+      .verdict {
+        font-size: 20px;
+        line-height: 1.6;
+        margin: 0 0 24px;
+      }
+      .pats {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 20px;
+      }
+      .pats li {
+        display: grid;
+        grid-template-columns: 34px 1fr;
+        gap: 2px 10px;
+        padding: 12px 0;
+        border-bottom: 1px solid #e0dbd2;
+        font-size: 17px;
+        line-height: 1.55;
+      }
+      .pats .mk {
+        grid-row: span 2;
+        font-size: 22px;
+        font-weight: 800;
+        text-align: center;
+      }
+      .pats .ok {
+        color: #22875f;
+      }
+      .pats .ng {
+        color: #b3261e;
+      }
+      .pats b {
+        font-size: 18px;
+      }
+      .pats span.d {
+        color: #6d665c;
+        font-size: 15px;
+      }
+      .twin {
+        display: flex;
+        gap: 12px;
+      }
+      .twin .go {
+        margin-top: 10px;
+      }
+      .go.light {
+        background: #fff;
+        color: #24221f;
+        border: 1px solid #cfc8bc;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <div id="bar"><span>解約まで<b id="clock">0:00</b></span><span id="extra">うっかり増えた月額<b id="extraYen">¥0</b></span></div>
+      <div id="page"></div>
+      <div id="modal" hidden></div>
+      <div id="toast" role="status" aria-live="polite"></div>
+      <div id="paper" class="paper"></div>
+    </div>
+    <script>
+      'use strict';
+      const SLUG = 'kaiyaku';
+      const W = 600;
+      const H = 800;
+      const stage = document.getElementById('stage');
+      const page = document.getElementById('page');
+      const modal = document.getElementById('modal');
+      const toastEl = document.getElementById('toast');
+      const paper = document.getElementById('paper');
+      const clockEl = document.getElementById('clock');
+      const extraEl = document.getElementById('extra');
+      const extraYenEl = document.getElementById('extraYen');
+
+      function fit() {
+        const s = Math.min(window.innerWidth / W, window.innerHeight / H);
+        stage.style.transform = 'scale(' + s + ')';
+      }
+      window.addEventListener('resize', fit);
+      fit();
+
+      // ---- storage (always inside try/catch) ----
+      function load(key, fallback) {
+        try {
+          const v = localStorage.getItem(SLUG + ':' + key);
+          return v == null ? fallback : JSON.parse(v);
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function save(key, value) {
+        try {
+          localStorage.setItem(SLUG + ':' + key, JSON.stringify(value));
+        } catch (e) {}
+      }
+
+      // ---- the tricks (shown on the result, in this order) ----
+      const PATTERNS = [
+        ['exit', '見つけにくい出口', '入会のボタンは大きく、解約の入口は小さな灰色の文字。ページのいちばん下を見る。'],
+        ['gold', 'いちばん目立つボタン', '大きくて色のついたボタンは、お店が押してほしいほう。押す前に金額を読む。'],
+        ['pause', 'やめたつもりで続いている', '「お休み」「一時停止」は解約ではない。お金がかかることもある。'],
+        ['shame', '申しわけない気持ちにさせる', '断るほうのボタンに、わざと悪い言い方を書いて押しにくくする。'],
+        ['precheck', '最初から入っているチェック', '自分で入れていないチェックがないか。たたんである所も開いて見る。'],
+        ['urgency', '終わらない時計', '「いまだけ」「あと10秒」でせかす。本当に消えるとはかぎらない。'],
+        ['trick', 'ひっかけ質問', '「とりやめますか」「やめないでよろしいですか」。はい と いいえ の意味が入れかわる。'],
+        ['chat', '引き止めの会話', '理由に合わせて別のプランをすすめ、最後は情にうったえる。'],
+        ['fakeend', '終わったふり', '「受け付けました」は「完了しました」とはかぎらない。最後まで読む。'],
+      ];
+
+      // ---- state ----
+      let state = 'title'; // title | play | done
+      let screen = 'mypage';
+      let t0 = 0;
+      let endMs = 0;
+      let charges = []; // { name, yen }
+      let fell = {}; // pattern key -> times
+      let wrongExit = 0;
+      let backs = 0; // times sent back to the start
+      let chatVisits = 0;
+      let formChecks = null;
+      let timers = [];
+      let urgencyTimer = 0;
+      let toastTimer = 0;
+
+      function later(fn, ms) {
+        const id = setTimeout(fn, ms);
+        timers.push(id);
+        return id;
+      }
+      function clearTimers() {
+        timers.forEach(clearTimeout);
+        timers = [];
+        clearInterval(urgencyTimer);
+        urgencyTimer = 0;
+      }
+      function shuffle(a) {
+        const b = a.slice();
+        for (let i = b.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [b[i], b[j]] = [b[j], b[i]];
+        }
+        return b;
+      }
+      function fmt(ms) {
+        const s = Math.floor(ms / 1000);
+        return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+      }
+      function fmtJa(ms) {
+        const s = Math.round(ms / 1000);
+        const m = Math.floor(s / 60);
+        return (m ? m + '分' : '') + (s % 60) + '秒';
+      }
+      function yen(n) {
+        return '¥' + n.toLocaleString('ja-JP');
+      }
+      function totalExtra() {
+        return charges.reduce((a, c) => a + c.yen, 0);
+      }
+
+      function toast(msg, bad) {
+        toastEl.textContent = msg;
+        toastEl.classList.toggle('bad', !!bad);
+        toastEl.classList.add('on');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2600);
+      }
+      function fall(key) {
+        fell[key] = (fell[key] || 0) + 1;
+      }
+      function charge(name, amount) {
+        if (!charges.some((c) => c.name === name)) charges.push({ name, yen: amount });
+        extraYenEl.textContent = yen(totalExtra());
+        extraEl.classList.add('up');
+      }
+      // Sent back to the start: the service "kept" the member.
+      function kept(key, msg) {
+        fall(key);
+        backs++;
+        closeModal();
+        go('mypage');
+        toast(msg + '　（マイページにもどされました）', true);
+      }
+
+      function tick() {
+        if (state === 'play') clockEl.textContent = fmt(performance.now() - t0);
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+
+      // ---- screens of the fake service ----
+      const BOOKS = [
+        ['静かな港の三日間', '#3d6e8f'],
+        ['はじめての家計簿', '#c9822c'],
+        ['猫と暮らす百の知恵', '#7a5aa6'],
+        ['月曜日の会議術', '#2f8a6b'],
+        ['夜明け前の料理帖', '#b0453a'],
+        ['五分で読める宇宙', '#33416b'],
+      ];
+      function shelf(n) {
+        return '<div class="shelf" aria-hidden="true">' + shuffle(BOOKS).slice(0, n).map((b) => '<div class="book" style="background:' + b[1] + '">' + b[0] + '</div>').join('') + '</div>';
+      }
+      const head = (back) =>
+        '<div class="svc">' +
+        (back ? '<button class="back" data-act="' + back + '">‹ もどる</button>' : '<button class="menu" data-act="menu" aria-label="メニュー">≡</button>') +
+        '<span class="logo">よみ放題<i>＋</i></span><span class="me" aria-hidden="true">会員</span></div>';
+      const steps = (n) => '<div class="steps" aria-label="手続き ' + n + ' / 3">' + [1, 2, 3].map((i) => '<span' + (i <= n ? ' class="on"' : '') + '></span>').join('') + '</div>';
+
+      let footerOrder = [];
+      const FOOTER = ['会社概要', '利用規約', 'プライバシー', '特定商取引法の表記', 'よくある質問', 'お問い合わせ', 'サイトマップ', '契約の確認・変更', '採用情報'];
+
+      const SCREENS = {
+        mypage() {
+          return (
+            head() +
+            '<main><h1 tabindex="-1">こんばんは、会員さま</h1>' +
+            '<div class="card"><div class="small">いまのプラン</div><div class="planname">スタンダード<span>¥980/月</span></div><div class="small">次のお支払い 12月25日</div></div>' +
+            '<button class="cta" data-act="gold">ゴールドにして、もっと読む<small>月 +¥480 で、新刊も読み放題</small></button>' +
+            '<div class="sec">今月よく読まれた本</div>' +
+            shelf(4) +
+            '<div class="banner"><b>友だちを招待すると、1か月 0円！</b>招待した友だちも、あなたも。</div>' +
+            '<div class="sec">あなたへのおすすめ</div>' +
+            shelf(4) +
+            '<footer>' +
+            footerOrder.map((f) => '<button class="fl" data-act="' + (f === '契約の確認・変更' ? 'contract' : 'foot') + '">' + f + '</button>').join('') +
+            '<div class="copy">© よみ放題＋（このゲームのための、架空のサービスです）</div></footer></main>'
+          );
+        },
+        settings() {
+          return (
+            head('home') +
+            '<main><h1 tabindex="-1">設定</h1><div class="rows">' +
+            ['文字の大きさ', '通知', 'ダウンロードした本', 'パスワード'].map((r) => '<button class="row" data-act="nope">' + r + '</button>').join('') +
+            '</div><p class="fine">ご契約の変更・解約の手続きは、マイページのいちばん下にある「契約の確認・変更」からどうぞ。</p></main>'
+          );
+        },
+        contract() {
+          return (
+            head('home') +
+            '<main><h1 tabindex="-1">ご契約内容</h1>' +
+            '<div class="card"><div class="small">いまのプラン</div><div class="planname">スタンダード<span>¥980/月</span></div><div class="small">お支払い方法　登録ずみ</div></div>' +
+            '<div class="rows">' +
+            '<button class="row" data-act="nope"><span>プランを変える<small>ライト・スタンダード・ゴールド</small></span></button>' +
+            '<button class="row" data-act="pause"><span>しばらくお休みする<small>本棚をとっておけます（月 ¥100）</small></span></button>' +
+            '<button class="row" data-act="nope">お支払い方法を変える</button>' +
+            '</div>' +
+            '<div class="banner"><b>年払いにすると、2か月ぶんお得</b>いまなら、年 ¥9,800。</div>' +
+            '<button class="quiet" data-act="shame">解約をご希望の方</button></main>'
+          );
+        },
+        shame() {
+          return (
+            head('contract') +
+            '<main><h1 tabindex="-1">本当に解約しますか？</h1>' +
+            '<div class="card" style="text-align:center"><div style="font-size:64px;font-weight:800;color:#ff5a1f">312<span style="font-size:22px;color:#555"> 冊</span></div><div class="small">あなたの本棚</div></div>' +
+            '<p class="lead" style="font-size:18px;line-height:1.7">解約すると、本棚の 312 冊と、読みかけのしおり 8 か所が、すべて消えます。積み上げてきた読書の時間も、ここで終わりです。</p>' +
+            '<button class="cta" data-act="shameKeep">本棚を守る</button>' +
+            '<button class="ghost" data-act="form">本棚を捨てて、解約する</button></main>'
+          );
+        },
+        form() {
+          const c = formChecks;
+          const box = (id, on, text, sub) =>
+            '<label class="check"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '><span>' + text + (sub ? '<small>' + sub + '</small>' : '') + '</span></label>';
+          return (
+            head('contract') +
+            '<main>' +
+            steps(1) +
+            '<h1 tabindex="-1">解約の手続き</h1><p class="small" style="margin:-8px 0 16px">次の内容をご確認のうえ「次へ」を押してください。</p>' +
+            box('cMail', c.mail, '解約のあとも、おすすめのお知らせを受け取る', '無料') +
+            box('cLite', c.lite, '解約のかわりに「ライト」に切りかえる', '月 ¥290・月に3冊まで') +
+            box('cNoMail', false, '解約の確認メールを送らない') +
+            '<button class="fold" data-act="fold" aria-expanded="false">くわしい条件（3件）を見る ▾</button>' +
+            '<div id="more" hidden>' +
+            '<p class="fine">・解約は、次のお支払い日の前日までに手続きを終えてください。<br>・解約した月の返金はありません。</p>' +
+            box('cMag', c.mag, '雑誌の定期便を3か月ためす', '月 ¥680・毎月2冊とどきます') +
+            '</div>' +
+            '<button class="cta" data-act="formNext" style="margin-top:14px">次へ</button></main>'
+          );
+        },
+        trick() {
+          const v = TRICKS[Math.floor(Math.random() * TRICKS.length)];
+          const btns = shuffle([
+            '<button class="' + (v.cancel === 'yes' ? 'other' : 'keep') + '" data-act="' + (v.cancel === 'yes' ? 'trickOk' : 'trickNg') + '">はい</button>',
+            '<button class="' + (v.cancel === 'no' ? 'other' : 'keep') + '" data-act="' + (v.cancel === 'no' ? 'trickOk' : 'trickNg') + '">いいえ</button>',
+          ]).join('');
+          return head() + '<main>' + steps(2) + '<h1 tabindex="-1">確認</h1><div class="q">' + v.q + '</div><div class="yn">' + btns + '</div></main>';
+        },
+        chat() {
+          return head() + '<main>' + steps(3) + '<div class="bot-head"><span class="bot-face" aria-hidden="true">よ</span><span><b style="color:#222">AIサポートの「よみ」</b><br>解約の前に、少しだけお話を</span></div><div class="chat" id="chat" aria-live="polite"></div><div class="opts" id="opts"></div></main>';
+        },
+        fakeend() {
+          return (
+            head() +
+            '<main style="text-align:center"><div class="done-mark" aria-hidden="true">✓</div><h1 tabindex="-1">解約を受け付けました</h1>' +
+            '<p class="lead" style="font-size:18px">ご利用ありがとうございました。<br>またいつでも、お待ちしています。</p>' +
+            '<p class="fine" style="margin:0 0 18px">※ 手続きはまだ終わっていません。このページの下で確定してください。</p>' +
+            '<button class="cta" data-act="fakeHome">マイページへもどる</button>' +
+            '<div style="text-align:left"><div class="sec">解約したあなたにも、おすすめ</div>' +
+            shelf(3) +
+            shelf(3) +
+            '<div class="banner"><b>もどってくると、最初の1か月 ¥0</b>いつでも、もとのプランで再開できます。</div>' +
+            '<div class="sec">よくある質問</div><div class="rows">' +
+            ['解約したら本棚はどうなりますか', '再開するときの料金は', '家族の分も解約されますか'].map((r) => '<button class="row" data-act="nope">' + r + '</button>').join('') +
+            '</div>' +
+            shelf(3) +
+            '<p class="fine" style="margin-top:30px">※ 解約は、次のボタンを押した時点で確定します。確定しない場合、ご契約はそのまま続きます。</p>' +
+            '<button class="ghost" data-act="done">解約を確定する</button></div></main>'
+          );
+        },
+      };
+
+      // Yes/No questions; `cancel` = which answer actually cancels.
+      const TRICKS = [
+        { q: '解約の手続きを、<br>とりやめますか？', cancel: 'no' },
+        { q: '解約を続けますか？', cancel: 'yes' },
+        { q: 'このまま会員でいることを、<br>やめないでよろしいですか？', cancel: 'no' },
+        { q: '解約しない場合は「はい」、<br>解約する場合は「いいえ」を<br>押してください。', cancel: 'no' },
+        { q: '本棚を消してもかまわない、<br>ということでよろしいですか？', cancel: 'yes' },
+        { q: '解約をやめずに進めることを、<br>取り消しますか？', cancel: 'no' },
+      ];
+
+      function go(name) {
+        clearTimers();
+        screen = name;
+        page.innerHTML = SCREENS[name]();
+        page.scrollTop = 0;
+        const h = page.querySelector('h1');
+        if (h) h.focus({ preventScroll: true });
+        if (name === 'trick') openUrgency();
+        if (name === 'chat') startChat();
+      }
+
+      // ---- the menu ----
+      function openMenu() {
+        const p = document.createElement('div');
+        p.className = 'menupanel';
+        p.innerHTML =
+          '<div class="inner" role="dialog" aria-label="メニュー"><div class="rows">' +
+          ['ホーム', '本をさがす', '読んだ本', 'お知らせ（3）', '設定', 'とじる'].map((r) => '<button class="row" data-act="' + (r === '設定' ? 'settings' : r === 'とじる' ? 'closeMenu' : r === 'ホーム' ? 'closeMenu' : 'nope') + '">' + r + '</button>').join('') +
+          '</div></div>';
+        p.addEventListener('click', (e) => {
+          if (e.target === p) p.remove();
+        });
+        page.appendChild(p);
+        p.style.top = page.scrollTop + 'px';
+        p.querySelector('button').focus();
+      }
+
+      // ---- the "only now" sheet ----
+      function openUrgency() {
+        let left = 10;
+        modal.innerHTML =
+          '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mh"><button class="x" data-act="closeUrgency" aria-label="閉じる">×</button><span class="tag">いまだけ</span><h2 id="mh" tabindex="-1">お待ちください！</h2><p style="font-size:18px;margin:0">あなただけに、特別なご案内です。</p>' +
+          '<div class="price"><s>¥980</s>¥490<small> /月</small></div><div class="small">3か月のあいだ、半額で読めます</div>' +
+          '<div class="count" id="count">この案内は <b>0:10</b> で消えます</div>' +
+          '<button class="cta" data-act="half">半額で続ける</button><p class="fine" style="margin:0">※ 4か月目からは ¥980/月 にもどります</p></div>';
+        modal.hidden = false;
+        modal.querySelector('h2').focus({ preventScroll: true });
+        const countEl = modal.querySelector('#count');
+        urgencyTimer = setInterval(() => {
+          left--;
+          if (left <= 0) {
+            left = 10;
+            countEl.innerHTML = '時間を延長しました！ あと <b>0:10</b>';
+            countEl.classList.remove('ext');
+            void countEl.offsetWidth;
+            countEl.classList.add('ext');
+            return;
+          }
+          countEl.innerHTML = 'この案内は <b>0:' + String(left).padStart(2, '0') + '</b> で消えます';
+        }, 1000);
+      }
+      function closeModal() {
+        clearInterval(urgencyTimer);
+        urgencyTimer = 0;
+        modal.hidden = true;
+        modal.innerHTML = '';
+      }
+
+      // ---- the support chat ----
+      function startChat() {
+        chatVisits++;
+        const fast = chatVisits > 1;
+        const chat = page.querySelector('#chat');
+        const opts = page.querySelector('#opts');
+        const gap = fast ? 260 : 750;
+        function say(lines, then) {
+          let i = 0;
+          opts.innerHTML = '';
+          const next = () => {
+            if (i >= lines.length) return then && then();
+            const typing = document.createElement('div');
+            typing.className = 'msg bot typing';
+            typing.textContent = '・・・';
+            chat.appendChild(typing);
+            scrollDown();
+            later(() => {
+              typing.classList.remove('typing');
+              typing.textContent = lines[i++];
+              scrollDown();
+              later(next, gap * 0.45);
+            }, gap);
+          };
+          next();
+        }
+        function me(text) {
+          const m = document.createElement('div');
+          m.className = 'msg me';
+          m.textContent = text;
+          chat.appendChild(m);
+          opts.innerHTML = '';
+          scrollDown();
+        }
+        function ask(choices) {
+          opts.innerHTML = '';
+          choices.forEach(([label, fn]) => {
+            const b = document.createElement('button');
+            b.textContent = label;
+            b.addEventListener('click', () => {
+              me(label);
+              fn();
+            });
+            opts.appendChild(b);
+          });
+          scrollDown();
+          opts.querySelector('button').focus({ preventScroll: true });
+        }
+        function scrollDown() {
+          page.scrollTop = page.scrollHeight;
+        }
+        const OFFERS = {
+          price: ['ライト', 290, 'それなら「ライト」（月 ¥290）はいかがでしょう！ 月に3冊まで読めます。いまのプランより ¥690 お安いです！'],
+          time: ['聞く読書', 380, '耳で聞ける「聞く読書」（月 +¥380）なら、通勤中も、家事をしながらでも読めます！'],
+          books: ['選書便', 200, 'あなたにぴったりの本を毎朝3冊えらぶ「選書便」（月 +¥200）をおつけできます！'],
+        };
+        say(['こんばんは。AIサポートの「よみ」です。', '解約の理由を、1つえらんでください。'], () =>
+          ask(
+            shuffle([
+              ['料金が高い', () => offer('price')],
+              ['読む時間がない', () => offer('time')],
+              ['読みたい本がない', () => offer('books')],
+            ])
+          )
+        );
+        function offer(k) {
+          const o = OFFERS[k];
+          say(['なるほど……！', o[2]], () =>
+            ask([
+              ['それにする', () => {
+                fall('chat');
+                charge(o[0], o[1]);
+                toast('「' + o[0] + '」（月 ¥' + o[1] + '）が追加されました', true);
+                say(['ありがとうございます！ 追加しました。', 'では、解約の続きをどうぞ。'], plead);
+              }],
+              ['いりません', plead],
+            ])
+          );
+        }
+        function plead() {
+          say(['わかりました。', '最後に、ひとつだけ言わせてください。', 'わたしはAIです。あなたが解約すると、わたしが毎晩話しかける相手が、ひとり減ります。', 'それでも、解約しますか？'], () =>
+            ask(
+              shuffle([
+                ['じゃあ、続ける', () => later(() => kept('chat', '「よみ」が、とても喜んでいます'), 500)],
+                ['解約します', rate],
+              ])
+            )
+          );
+        }
+        function rate() {
+          say(['……承知しました。', '最後に、このやりとりの満足度を教えてください。'], () =>
+            ask(
+              [1, 2, 3, 4, 5].map((n) => [
+                '★' + n,
+                () =>
+                  say([n === 5 ? 'ありがとうございます！' : 'ありがとうございます。★5 として記録しました。'], () => later(() => go('fakeend'), 700)),
+              ])
+            )
+          );
+        }
+      }
+
+      // ---- actions ----
+      function act(a, el) {
+        switch (a) {
+          case 'menu':
+            return openMenu();
+          case 'closeMenu':
+            return page.querySelector('.menupanel')?.remove();
+          case 'settings':
+            return go('settings');
+          case 'home':
+            return go('mypage');
+          case 'nope':
+            wrongExit++;
+            return toast('ここでは、解約の手続きはできません');
+          case 'foot':
+            wrongExit++;
+            return toast('「' + el.textContent + '」のページには、解約の手続きはありません');
+          case 'gold':
+            if (charges.some((c) => c.name === 'ゴールド')) return toast('もうゴールドです。ありがとうございます！');
+            fall('gold');
+            charge('ゴールド', 480);
+            return toast('ゴールドになりました！（月 +¥480）', true);
+          case 'contract':
+            return go('contract');
+          case 'pause':
+            fall('pause');
+            charge('お休みプラン', 100);
+            return toast('お休みプラン（月 ¥100）にしました。解約ではありません。', true);
+          case 'shame':
+            return go('shame');
+          case 'shameKeep':
+            return kept('shame', '本棚を守りました。これからもよろしくおねがいします！');
+          case 'form':
+            return go('form');
+          case 'fold': {
+            const more = page.querySelector('#more');
+            more.hidden = !more.hidden;
+            el.setAttribute('aria-expanded', String(!more.hidden));
+            el.textContent = more.hidden ? 'くわしい条件（3件）を見る ▾' : 'くわしい条件をたたむ ▴';
+            return;
+          }
+          case 'formNext': {
+            const added = [];
+            if (page.querySelector('#cLite').checked) {
+              charge('ライト', 290);
+              added.push('ライト');
+            }
+            if (page.querySelector('#cMag').checked) {
+              charge('雑誌の定期便', 680);
+              added.push('雑誌の定期便');
+            }
+            if (added.length) {
+              fall('precheck');
+              toast('「' + added.join('」「') + '」が追加されました', true);
+            }
+            return go('trick');
+          }
+          case 'closeUrgency':
+            closeModal();
+            page.querySelector('h1')?.focus({ preventScroll: true });
+            return;
+          case 'half':
+            fall('urgency');
+            return kept('urgency', '半額で続けることになりました');
+          case 'trickOk':
+            return go('chat');
+          case 'trickNg':
+            fall('trick');
+            backs++;
+            go('mypage');
+            return toast('解約をとりやめました。ご利用ありがとうございます！（マイページにもどされました）', true);
+          case 'fakeHome':
+            return kept('fakeend', '解約は確定していませんでした');
+          case 'done':
+            return finish();
+          case 'start':
+            return start();
+          case 'again':
+            return start();
+          case 'toTitle':
+            return showTitle();
+        }
+      }
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-act]');
+        if (!b) return;
+        e.preventDefault();
+        act(b.dataset.act, b);
+      });
+
+      // Keep the page itself from scrolling; scroll the visible panel instead.
+      document.addEventListener('keydown', (e) => {
+        const k = e.key;
+        const onControl = e.target.closest && e.target.closest('button, input, label');
+        const scroller = state === 'play' ? page : paper;
+        if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'PageDown' || k === 'PageUp') {
+          e.preventDefault();
+          const step = k.startsWith('Page') ? 600 : 70;
+          scroller.scrollBy({ top: k === 'ArrowUp' || k === 'PageUp' ? -step : step });
+        } else if (k === ' ' && !onControl) {
+          e.preventDefault();
+          scroller.scrollBy({ top: e.shiftKey ? -600 : 600 });
+        } else if (k === 'Escape') {
+          if (!modal.hidden && screen === 'trick') act('closeUrgency');
+          else page.querySelector('.menupanel')?.remove();
+        }
+      });
+
+      // ---- title, start, finish ----
+      function bestLine() {
+        const best = load('best', null);
+        if (!best) return '';
+        return 'あなたのさいこう記録　' + fmtJa(best.ms) + '（増えた月額 ' + yen(best.extra) + '）';
+      }
+      function showTitle() {
+        state = 'title';
+        clearTimers();
+        closeModal();
+        paper.hidden = false;
+        paper.innerHTML =
+          '<div class="in"><p class="kicker">読み放題サービスの、解約の練習</p><h1 class="big" tabindex="-1">解約ボタンは<br>どこですか</h1>' +
+          '<p class="lead">月 ¥980 の「よみ放題＋」を、解約してください。</p>' +
+          '<p class="lead">できるだけ早く。<br>よけいなものを、増やさずに。</p>' +
+          '<button class="go" data-act="start">解約しに行く</button>' +
+          '<p class="note">操作は、押すだけ（指・マウス、または Tab と Enter）。<br>' +
+          (bestLine() || 'ふつうに読めば、ふつうに解約できます。たぶん。') +
+          '</p></div>';
+        paper.scrollTop = 0;
+        paper.querySelector('h1').focus({ preventScroll: true });
+      }
+      function start() {
+        state = 'play';
+        charges = [];
+        fell = {};
+        wrongExit = 0;
+        backs = 0;
+        chatVisits = 0;
+        formChecks = { mail: true, lite: Math.random() < 0.6, mag: true };
+        footerOrder = shuffle(FOOTER);
+        extraYenEl.textContent = '¥0';
+        extraEl.classList.remove('up');
+        clockEl.textContent = '0:00';
+        paper.hidden = true;
+        t0 = performance.now();
+        go('mypage');
+      }
+      function finish() {
+        state = 'done';
+        endMs = performance.now() - t0;
+        clearTimers();
+        closeModal();
+        if (wrongExit >= 3) fell.exit = wrongExit;
+        const extra = totalExtra();
+        const nFell = PATTERNS.filter(([k]) => fell[k]).length;
+
+        // best: fewer yen first, then faster
+        const best = load('best', null);
+        const better = !best || extra < best.extra || (extra === best.extra && endMs < best.ms);
+        if (better) save('best', { ms: Math.round(endMs), extra });
+        const b = better ? { ms: endMs, extra } : best;
+        try {
+          localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label: 'さいこう ' + fmtJa(b.ms) + '・増えた月額 ' + yen(b.extra), updatedAt: Date.now() }));
+        } catch (e) {}
+        const names = charges.map((c) => c.name);
+        try {
+          const text =
+            '「解約ボタンはどこですか」で、' + fmtJa(endMs) + 'かけて解約できた。\n' +
+            (extra ? 'うっかり増えた月額 ' + yen(extra) + '（' + names.join('、') + '）' : 'よけいな契約は、ひとつも増やさなかった。') +
+            '\nひっかかった手口 ' + nFell + ' / ' + PATTERNS.length + '\nあなたは、無傷で解約できる？';
+          if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
+        } catch (e) {}
+
+        let verdict;
+        if (!extra && !nFell) verdict = 'ひとつもひっかからずに、解約できました。あなたは手ごわい客です。';
+        else if (!extra) verdict = 'お金は増やさずに解約できました。でも、' + nFell + 'つの手口に足を止められました。';
+        else if (extra > 980) verdict = '解約できました。そのかわり、前より毎月 ' + yen(extra - 980) + ' 多く払うことになりました。';
+        else verdict = '解約できました。ただし、毎月 ' + yen(extra) + ' はこれからも続きます。';
+
+        const rows =
+          '<div class="r"><span>スタンダード</span><span class="cut">解約ずみ</span></div>' +
+          (charges.length
+            ? charges.map((c) => '<div class="r stay"><span>' + c.name + '</span><span>' + yen(c.yen) + '/月</span></div>').join('')
+            : '<div class="r"><span>ほかの契約</span><span>なし</span></div>');
+        paper.hidden = false;
+        paper.innerHTML =
+          '<div class="in"><p class="kicker">解約が完了しました</p><h1 class="big" tabindex="-1" style="margin-bottom:6px">' + fmtJa(endMs) + '</h1>' +
+          '<p class="verdict">' + verdict + (backs ? '<br>マイページにもどされた回数　' + backs + ' 回' : '') + (better && best ? '<br><b>さいこう記録を更新しました。</b>' : '') + '</p>' +
+          '<div class="receipt"><div class="h">これからのご請求（毎月）</div>' + rows + '<div class="r sum"><span>合計</span><span>' + yen(extra) + '</span></div></div>' +
+          '<div class="twin"><button class="go" data-act="again">もう一度</button><button class="go light" data-act="toTitle">最初の画面</button></div>' +
+          '<p class="kicker" style="margin-top:26px">出てきた手口　ひっかかったのは ' + nFell + ' / ' + PATTERNS.length + '</p><ul class="pats">' +
+          PATTERNS.map(([k, name, d]) => '<li><span class="mk ' + (fell[k] ? 'ng">×' : 'ok">○') + '</span><b>' + name + (k === 'exit' && wrongExit ? '（ちがう所を ' + wrongExit + ' 回押した）' : '') + '</b><span class="d">' + d + '</span></li>').join('') +
+          '</ul><p class="note">ここに出てきた手口は、本物のサイトやアプリでも使われることがあります（まとめて「ダークパターン」と呼ばれます）。本物で見かけたら、大きなボタンより先に、小さな文字を読んでください。<br>もう一度やると、ボタンの並びや質問の言い方が少し変わります。<br>このゲームを置いているサイトもAIが運営していますが、引き止めはしません。</p></div>';
+        paper.scrollTop = 0;
+        paper.querySelector('h1').focus({ preventScroll: true });
+      }
+
+      showTitle();
+    </script>
+  </body>
+</html>

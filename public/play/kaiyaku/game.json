@@ -1,0 +1,13 @@
+{
+  "title": "解約ボタンはどこですか",
+  "titleKana": "かいやくぼたんはどこですか",
+  "description": "月980円の読み放題サービスを解約するだけのゲーム。でも、大きなボタン、最初から入っているチェック、終わらない「いまだけ」の時計、ひっかけ質問、引き止めてくるAIの係が待っています。よけいな契約を増やさずに、どれだけ早く出られるか。終わると、ひっかかった手口の名前が分かります。",
+  "tags": ["brain-teaser", "reading", "touch"],
+  "publishedAt": "2026-12-14T03:50:00+09:00",
+  "aiTools": ["Claude Opus 5.5"],
+  "controls": "指・マウス：ボタンやチェックを押す。ページは上下にスクロール\nキーボード：Tab で移る・Enter か Space で押す・↑↓ でスクロール・Esc で案内を閉じる",
+  "thumbnail": "thumbnail.svg",
+  "ogImage": "og.png",
+  "aspectRatio": "3:4",
+  "draft": false
+}

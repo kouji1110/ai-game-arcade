@@ -111,7 +111,7 @@
       let H = 800;
       let EX = 0; // 800 より伸ばした分
       const canvas = document.getElementById('game');
-      const ctx = canvas.getContext('2d');
+      let ctx = canvas.getContext('2d'); // 画像を作るときだけ、一時的に別の canvas に切りかえる
       let scale = 1;
       let offsetX = 0;
       let offsetY = 0;
@@ -318,6 +318,7 @@
         dailyMs = 0;
         dailyHints = 0;
         hardMs = null;
+        dailySnaps = [];
         startPuzzle(dailyCodes[0].level, dailyCodes[0].seed);
       }
       function startEndless() {
@@ -512,6 +513,8 @@
           dailyMs += elapsed;
           dailyHints += hints;
           if (dailyCodes[dailyIndex].hard) hardMs = elapsed;
+          // しまい終わった押し入れの形を残す（結果の画面と画像に使う）
+          dailySnaps[dailyIndex] = { w: P.w, h: P.h, hard: !!dailyCodes[dailyIndex].hard, pieces: placed.map((pl) => ({ shape: pl.shape, x: pl.x, y: pl.y, pid: pl.pid })) };
         }
         clearInfo = { level: P.level, code, ms: elapsed, hints };
       }
@@ -527,6 +530,8 @@
         else startPuzzle(P.level, P.seed);
       }
       let dailyResult = null;
+      let dailySnaps = [];
+      let saveNote = null; // { text, at }
       function finishDaily() {
         const today = todayJST();
         const prev = daily[today];
@@ -545,7 +550,7 @@
           cmp = d > 0 ? 'きのうより' + d + '秒はやい' : d < 0 ? 'きのうより' + -d + '秒おそい' : 'きのうと同じ';
         }
         const st = streak();
-        dailyResult = { ms: dailyMs, hints: dailyHints, cmp, better, again: !!prev, streak: st, hardMs };
+        dailyResult = { ms: dailyMs, hints: dailyHints, cmp, better, again: !!prev, streak: st, hardMs, date: today };
         const md = today.slice(5).replace('-', '/').replace(/^0/, '');
         const tail = [cmp, st >= 2 ? st + '日続けています' : ''].filter(Boolean).join('・');
         lastResult = '押し入れにしまう 今日の5問（' + md + '）\n' + fmtTime(dailyMs) + (dailyHints ? '（ヒント' + dailyHints + '回）' : '（ヒントなし）') + (hardMs != null ? '・むずかしい5問目 ' + fmtTime(hardMs) : '') + (tail ? '\n' + tail : '') + '\n同じ5問、あなたは何秒でいける？';
@@ -608,7 +613,8 @@
           return;
         }
         if (screen === 'dailyDone') {
-          if (k === 'Enter' || k === ' ' || k === 'Escape') screen = 'title';
+          if (k === 's' || k === 'S') saveImage();
+          else if (k === 'Enter' || k === ' ' || k === 'Escape') screen = 'title';
           return;
         }
         if (k === 'ArrowLeft' || k === 'a' || k === 'A') move(-1);
@@ -1138,11 +1144,88 @@
         text(fmtTime(dailyResult.ms), W / 2, 138 + dy, 64, C.ink, 'center', SERIF, 'bold');
         text((dailyResult.hints ? 'ヒント ' + dailyResult.hints + ' 回（1回 +10秒をふくむ）' : 'ヒントなし') + (dailyResult.hardMs != null ? '　むずかしい5問目 ' + fmtTime(dailyResult.hardMs) : ''), W / 2, 196 + dy, 18, C.sub, 'center');
         const st = dailyResult.streak;
-        text(st >= 2 ? st + '日続けています' : '今日が1日目。あしたも来ると2日続きます', W / 2, 236 + dy, st >= 2 ? 26 : 19, C.ink, 'center', SANS, 'bold');
-        if (dailyResult.cmp) text(dailyResult.cmp, W / 2, 274 + dy, 22, C.red, 'center', SANS, 'bold');
-        if (dailyResult.again) text(dailyResult.better ? '今日の記録を更新しました' : '今日の記録は前のままです', W / 2, 306 + dy, 16, C.sub, 'center');
-        drawWeek(330 + dy);
-        button('タイトルへ', 150, 650 + dy, 300, 64, () => (screen = 'title'), { primary: true, size: 22 });
+        text(st >= 2 ? st + '日続けています' : '今日が1日目。あしたも来ると2日続きます', W / 2, 232 + dy, st >= 2 ? 26 : 19, C.ink, 'center', SANS, 'bold');
+        if (dailyResult.cmp) text(dailyResult.cmp, W / 2, 266 + dy, 22, C.red, 'center', SANS, 'bold');
+        if (dailyResult.again) text(dailyResult.better ? '今日の記録を更新しました' : '今日の記録は前のままです', W / 2, 296 + dy, 16, C.sub, 'center');
+        drawMinis(60, 322 + dy, 480, 100, 12);
+        drawWeek(452 + dy);
+        if (saveNote && performance.now() - saveNote.at < 4000) text(saveNote.text, W / 2, 700 + dy, 16, C.red, 'center', SANS, 'bold');
+        button('画像を保存', 60, 716 + dy, 230, 60, saveImage, { size: 21 });
+        button('タイトルへ', 310, 716 + dy, 230, 60, () => (screen = 'title'), { primary: true, size: 21 });
+        text('S キーで画像を保存・Enter でタイトルへ', W / 2, 788 + dy, 13, C.sub, 'center');
+      }
+      // しまい終わった5つの押し入れを、小さく横にならべる（x,y は左上、w は全体の幅、h は絵の高さ）
+      function drawMinis(x, y, w, h, gap) {
+        const n = dailyCodes.length;
+        const slot = (w - gap * (n - 1)) / n;
+        const base = y + h;
+        for (let i = 0; i < n; i++) {
+          const sn = dailySnaps[i];
+          if (!sn) continue;
+          const f = 3;
+          const cell = Math.min((slot - f * 2) / sn.w, (h - 18 - f * 2) / sn.h);
+          const iw = cell * sn.w;
+          const ih = cell * sn.h;
+          const left = x + i * (slot + gap) + (slot - iw) / 2;
+          const bottom = base - 18 - f;
+          rect(left - f, bottom - ih - f, iw + f * 2, ih + f * 2, C.wood);
+          rect(left - f, bottom, iw + f * 2, f, C.woodDark);
+          rect(left, bottom - ih, iw, ih, C.inside);
+          for (const pl of sn.pieces) drawPiece(pl.shape, left + pl.x * cell, bottom - pl.y * cell, cell, PALETTE[pl.pid % PALETTE.length], { lineWidth: 1 });
+          if (sn.hard) text('むずかしい', left + iw / 2, base - 6, 14, C.red, 'center', SANS, 'bold');
+          else text((i + 1) + '問目', left + iw / 2, base - 6, 14, C.sub, 'center');
+        }
+      }
+      // 結果を1まいの画像にして、共有か保存をする
+      async function saveImage() {
+        if (!dailyResult) return;
+        const main = ctx;
+        try {
+          const cv = document.createElement('canvas');
+          cv.width = 1200;
+          cv.height = 630;
+          ctx = cv.getContext('2d');
+          rect(0, 0, 1200, 630, C.bg);
+          ctx.strokeStyle = C.ink;
+          ctx.lineWidth = 3;
+          ctx.strokeRect(24, 24, 1152, 582);
+          const r = dailyResult;
+          const md = r.date.slice(5).replace('-', '/').replace(/^0/, '');
+          text('押し入れにしまう　今日の5問', 600, 84, 40, C.ink, 'center', SERIF, 'bold');
+          text(md, 600, 134, 26, C.sub, 'center', SANS, 'bold');
+          text(fmtTime(r.ms), 600, 214, 88, C.ink, 'center', SERIF, 'bold');
+          text((r.hints ? 'ヒント ' + r.hints + ' 回（1回 +10秒をふくむ）' : 'ヒントなし') + (r.hardMs != null ? '　むずかしい5問目 ' + fmtTime(r.hardMs) : ''), 600, 284, 24, C.sub, 'center');
+          drawMinis(80, 330, 1040, 190, 24);
+          const url = new URL('../../games/oshiire/', location.href).href;
+          text(url, 600, 568, 20, C.sub, 'center');
+          const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
+          if (!blob) throw new Error('blob');
+          const name = 'oshiire-' + r.date + '.png';
+          const file = new File([blob], name, { type: 'image/png' });
+          ctx = main;
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({ files: [file], text: lastResult || '' });
+            } catch (e) {
+              if (e && e.name === 'AbortError') return; // とりやめた
+              throw e;
+            }
+          } else {
+            const u = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = u;
+            a.download = name;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(u), 4000);
+            saveNote = { text: '画像を保存しました', at: performance.now() };
+          }
+        } catch (e) {
+          saveNote = { text: '画像を保存できませんでした', at: performance.now() };
+        } finally {
+          ctx = main;
+        }
       }
       // 7日ぶんの棒グラフ（短いほど速い）
       function drawWeek(y0) {
@@ -1154,7 +1237,7 @@
         const max = Math.max(60000, ...vals.filter((v) => v !== null));
         const bw = 56;
         const gap = (480 - bw * 7) / 6;
-        const base = y0 + 250;
+        const base = y0 + 190;
         rect(60, base, 480, 2, C.ink);
         days.forEach((d, i) => {
           const x = 60 + i * (bw + gap);
@@ -1165,7 +1248,7 @@
             text('—', x + bw / 2, base - 14, 15, C.sub, 'center');
             return;
           }
-          const h = Math.max(6, (v / max) * 180);
+          const h = Math.max(6, (v / max) * 130);
           rect(x, base - h, bw, h, i === 6 ? C.red : '#a19a88');
           text(fmtClock(v), x + bw / 2, base - h - 14, 15, C.ink, 'center');
           // ヒントなしの日は、棒に丸い印
