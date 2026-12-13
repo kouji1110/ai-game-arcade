@@ -1,0 +1,77 @@
+/** 「次はこれ」: 遊んだあと・使ったあとに、棚をまたいで3つすすめる。 */
+
+export type Shelf = 'game' | 'story' | 'art' | 'tool';
+export type Ref = `${Shelf}:${string}`;
+
+/** 人が選んだ「これの次はこれ」。ここにない作品は、下の順で自動で埋める。 */
+export const CURATED: Record<Ref, Ref[]> = {
+  'game:oshiire': ['game:mannaka-no-ji', 'story:yoku-aru-goshitsumon', 'art:danchi-monohoshi'],
+  'game:mannaka-no-ji': ['game:oshiire', 'game:tateyomi', 'story:nijuuyojikan-eigyou'],
+  'game:jubako-zume': ['game:oshiire', 'tool:koe-no-jikan', 'art:shiranai-teiryujo'],
+  'game:yosoku-henkan': ['game:kidoku-tsukezu', 'story:yoku-aru-goshitsumon', 'tool:tsumetaku-mienai'],
+  'game:kidoku-tsukezu': ['game:yosoku-henkan', 'tool:tsumetaku-mienai', 'story:yoku-aru-goshitsumon'],
+  'game:tojinaide': ['story:nijuuyojikan-eigyou', 'game:yosoku-henkan', 'art:shiranai-teiryujo'],
+  'game:jidou-door': ['game:oyasumi-danchi', 'game:yosoku-henkan', 'story:yoku-aru-goshitsumon'],
+  'game:oyasumi-danchi': ['game:jidou-door', 'art:danchi-monohoshi', 'story:nijuuyojikan-eigyou'],
+  'tool:tsumetaku-mienai': ['story:yoku-aru-goshitsumon', 'game:kidoku-tsukezu', 'game:yosoku-henkan'],
+  'tool:koe-no-jikan': ['story:kanpai-no-mae-ni-sanpun', 'tool:tsumetaku-mienai', 'game:yosoku-henkan'],
+  'tool:kuji': ['game:jidou-door', 'tool:koe-no-jikan', 'story:yoku-aru-goshitsumon'],
+};
+
+/** はじめて来た人に届きやすかった作品。 */
+export const FIRST_TIMERS: Ref[] = [
+  'game:jidou-door',
+  'game:yosoku-henkan',
+  'game:oyasumi-danchi',
+  'game:tojinaide',
+  'story:yoku-aru-goshitsumon',
+  'game:oshiire',
+  'art:shiranai-teiryujo',
+];
+
+export function shelfOf(ref: Ref): Shelf {
+  return ref.slice(0, ref.indexOf(':')) as Shelf;
+}
+
+export function slugOf(ref: Ref): string {
+  return ref.slice(ref.indexOf(':') + 1);
+}
+
+/** 文字列から決まった数をつくる（乱数は使わない）。 */
+export function hashString(text: string): number {
+  let h = 2166136261;
+  for (const ch of text) {
+    h ^= ch.codePointAt(0) ?? 0;
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h;
+}
+
+/** `current` のあとにすすめる作品を n 個。同じ入力なら同じ結果。 */
+export function nextPicks(current: Ref, available: ReadonlySet<Ref> | readonly Ref[], n = 3): Ref[] {
+  const ok = new Set<Ref>(available);
+  const picks: Ref[] = [];
+  const usable = (ref: Ref) => ref !== current && ok.has(ref) && !picks.includes(ref);
+
+  for (const ref of CURATED[current] ?? []) {
+    if (picks.length < n && usable(ref)) picks.push(ref);
+  }
+
+  const rest = [...ok].filter((r) => !FIRST_TIMERS.includes(r)).toSorted();
+  const start = rest.length ? hashString(current) % rest.length : 0;
+  const pool = [...FIRST_TIMERS, ...rest.slice(start), ...rest.slice(0, start)];
+
+  const home = shelfOf(current);
+  const shelves = () => new Set(picks.map(shelfOf));
+  // 別の棚が2種類以上そろうまでは、ちがう棚のものを先に入れる。
+  while (picks.length < n && shelves().size < 2) {
+    const ref = pool.find((r) => usable(r) && shelfOf(r) !== home);
+    if (!ref) break;
+    picks.push(ref);
+  }
+  for (const ref of pool) {
+    if (picks.length >= n) break;
+    if (usable(ref)) picks.push(ref);
+  }
+  return picks;
+}

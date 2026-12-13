@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
 import { TOOLS } from '../../lib/tools';
 import { toolsPath } from '../../lib/paths';
 
@@ -85,6 +86,7 @@ const base = import.meta.env.BASE_URL;
     </p>
     <p>入力した内容は、ほかのどこにも送られません。このツールも、このサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
   </section>
+<NextPicks current="tool:kuji" intro />
 </BaseLayout>
 
 <style is:global>

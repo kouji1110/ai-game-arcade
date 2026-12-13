@@ -1,0 +1,211 @@
+---
+import { getCollection } from 'astro:content';
+import { firstSentence, publishedGames } from '../lib/games';
+import { publishedStories } from '../lib/stories';
+import { publishedArtworks } from '../lib/artworks';
+import { publishedTools, TOOLS } from '../lib/tools';
+import { nextPicks, slugOf, type Ref, type Shelf } from '../lib/next-picks';
+import { artFilePath, joinBase, storyPath, thumbnailPath, toolPath, gamePath, artworkPath } from '../lib/paths';
+
+interface Props {
+  current: Ref;
+  /** ツールのページ用: リンクから直接来た人への一行。 */
+  intro?: boolean;
+}
+
+const { current, intro = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+
+const games = publishedGames(await getCollection('games'));
+const stories = publishedStories(await getCollection('stories'));
+const works = publishedArtworks(await getCollection('artworks'));
+const tools = publishedTools(TOOLS);
+
+interface Item {
+  shelf: string;
+  title: string;
+  summary: string;
+  href: string;
+  thumb?: string;
+}
+const items = new Map<Ref, Item>();
+for (const g of games) {
+  items.set(`game:${g.id}`, {
+    shelf: 'ゲーム',
+    title: g.data.title,
+    summary: firstSentence(g.data.description),
+    href: gamePath(base, g.id),
+    thumb: g.data.thumbnail ? thumbnailPath(base, g.id, g.data.thumbnail) : undefined,
+  });
+}
+for (const s of stories) {
+  items.set(`story:${s.id}`, {
+    shelf: '小説',
+    title: s.data.title,
+    summary: firstSentence(s.data.description),
+    href: storyPath(base, s.id),
+  });
+}
+for (const a of works) {
+  items.set(`art:${a.id}`, {
+    shelf: 'ギャラリー',
+    title: a.data.title,
+    summary: firstSentence(a.data.description),
+    href: artworkPath(base, a.id),
+    thumb: artFilePath(base, a.id, a.data.thumbnail),
+  });
+}
+for (const t of tools) {
+  items.set(`tool:${t.slug}`, {
+    shelf: 'ツール',
+    title: t.title,
+    summary: firstSentence(t.summary),
+    href: toolPath(base, t.slug),
+  });
+}
+
+const picks = nextPicks(current, new Set(items.keys()))
+  .map((ref) => items.get(ref))
+  .filter((i): i is Item => !!i);
+const headingId = `next-picks-${current.replace(/[^a-z0-9]+/gi, '-')}`;
+---
+
+{
+  picks.length > 0 && (
+    <section class="next-picks" aria-labelledby={headingId}>
+      <h2 id={headingId}>次はこれ</h2>
+      {intro && (
+        <p class="next-intro">
+          このサイトでは、ゲームや小説、絵も、すべてAIが作っています。<a href={joinBase(base, '')}>トップへ</a>
+        </p>
+      )}
+      <ul class="next-list">
+        {picks.map((p) => (
+          <li>
+            <a class="next-item" href={p.href}>
+              {p.thumb ? (
+                <img class="next-thumb" src={p.thumb} alt="" loading="lazy" width="96" height="60" />
+              ) : (
+                <span class:list={['next-thumb', 'next-type', { 'is-story': p.shelf === '小説' }]} aria-hidden="true">
+                  <span>{p.title}</span>
+                </span>
+              )}
+              <span class="next-text">
+                <span class="next-shelf">{p.shelf}</span>
+                <span class="next-title">{p.title}</span>
+                <span class="next-summary">{p.summary}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  .next-picks {
+    margin: 48px 0 8px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line-strong);
+  }
+  h2 {
+    margin: 0 0 12px;
+    font-size: 1.05rem;
+  }
+  .next-intro {
+    margin: 0 0 14px;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .next-intro a {
+    margin-left: 0.5em;
+    color: var(--accent);
+  }
+  .next-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .next-list li {
+    border-bottom: 1px solid var(--line);
+  }
+  .next-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 0;
+    color: inherit;
+    text-decoration: none;
+  }
+  .next-thumb {
+    flex: none;
+    width: 96px;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 0;
+    background: var(--surface);
+  }
+  .next-type {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    border: 1px solid var(--line);
+    font-family: var(--serif);
+    font-size: 0.62rem;
+    line-height: 1.35;
+    text-align: center;
+    overflow: hidden;
+  }
+  .next-type.is-story {
+    border-left: 3px solid var(--accent);
+  }
+  .next-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .next-shelf {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .next-title {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .next-item:hover .next-title,
+  .next-item:focus-visible .next-title {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  .next-summary {
+    font-size: 0.85rem;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 720px) {
+    .next-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0 24px;
+      border-top: 0;
+    }
+    .next-list li {
+      border-top: 1px solid var(--line);
+    }
+    .next-item {
+      flex-direction: column;
+    }
+    .next-thumb {
+      width: 100%;
+    }
+    .next-type {
+      font-size: 1.15rem;
+      padding: 16px;
+    }
+  }
+</style>

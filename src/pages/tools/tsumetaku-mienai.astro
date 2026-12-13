@@ -1,12 +1,15 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
 import { TOOLS } from '../../lib/tools';
-import { READERS } from '../../lib/kado';
+import { LIMITS, READERS, RULE_COUNT, corpusScore } from '../../lib/kado';
+import { CORPUS } from '../../lib/kado-corpus';
 import { toolsPath } from '../../lib/paths';
 
 const tool = TOOLS.find((t) => t.slug === 'tsumetaku-mienai')!;
 const base = import.meta.env.BASE_URL;
 const readers = Object.entries(READERS);
+const score = corpusScore(CORPUS);
 // 貼る前に試せる見本（このサイトで書いたもの）
 const samples = [
   { label: '待ち合わせに遅れた友だちへ', text: 'なんで連絡くれなかったの？\n別にいいけど。\n次は早く言って。' },
@@ -15,6 +18,7 @@ const samples = [
     text: '了解です。\nとりあえず資料は作りましたが、前にも言いましたが数字がまだ出ていません。\n普通は先方から来るはずなので、確認してください。明日までに返事してください。',
   },
   { label: '落ちこんでいる友だちへ', text: 'そっか。\nでも、みんな同じだよ。がんばって！' },
+  { label: '同僚への催促', text: '資料まだですか？\n今日中に必要です。ちゃんと確認してから送ってください。' },
 ];
 ---
 
@@ -28,23 +32,6 @@ const samples = [
   </section>
 
   <div class="tool" data-kado>
-    <div class="tool-input">
-      <label for="kado-text">送る前のメッセージ</label>
-      <textarea id="kado-text" rows="6" maxlength="3000" placeholder="ここに貼るか、書いてください。" spellcheck="false"></textarea>
-      <p class="tool-note">
-        書いた文はこの端末の中だけに保存されます。<button type="button" class="tool-link" data-clear>消す</button>
-      </p>
-      <p class="tool-note tool-samples">
-        見本で試す：{
-          samples.map((x) => (
-            <button type="button" class="tool-link" data-sample={x.text}>
-              {x.label}
-            </button>
-          ))
-        }
-      </p>
-    </div>
-
     <fieldset class="tool-seg kado-readers">
       <legend>だれが読む？</legend>
       {
@@ -60,9 +47,28 @@ const samples = [
       }
     </fieldset>
 
+    <div class="tool-input">
+      <label for="kado-text">送る前のメッセージ</label>
+      <textarea id="kado-text" rows="5" maxlength="3000" placeholder="ここに貼るか、書いてください。" spellcheck="false"></textarea>
+      <p class="tool-note">
+        書いた文はこの端末の中だけに保存されます。<button type="button" class="tool-link" data-clear>消す</button>
+      </p>
+      <p class="tool-note tool-samples">
+        見本で試す：{
+          samples.map((x) => (
+            <button type="button" class="tool-link" data-sample={x.text}>
+              {x.label}
+            </button>
+          ))
+        }
+      </p>
+    </div>
+
+
     <div class="tool-result" aria-live="polite">
       <p class="tool-label">この人が読むと</p>
       <p class="kado-verdict" data-verdict>—</p>
+      <p class="kado-limits" data-limits hidden>{LIMITS}</p>
     </div>
 
     <div class="kado-chat">
@@ -77,22 +83,38 @@ const samples = [
   <section class="about-block tool-about">
     <h2>しくみ</h2>
     <p>
-      「なんで〜？」「ふつうは」「前にも言ったけど」「別に」「がんばって」など、文字だけだときつく読まれやすい言い方を16の組にまとめた表と、文の長さ・質問の数で見ています。言い方ごとに、読む人によって気になる度合いを変えています（たとえば短い返事の「。」は、友だちには気になっても、上司あてなら自然です）。
+      「なんで〜？」「まだですか？」「今日は無理です」「聞いていません」「がんばって」など、文字だけだときつく読まれやすい言い方を{RULE_COUNT}の組にまとめた表と、文の長さ・質問の数・頼みごとの前置きがあるかで見ています。言い方ごとに、読む人によって気になる度合いを変えています（たとえば短い返事の「。」は、友だちには気になっても、上司あてなら自然です）。職場の相手を選ぶと、かわりの言い方はていねいな言葉で出ます。
+    </p>
+    <p>
+      ふつうの人が送りそうな{score.total}の文（断り・催促・言い切り・短い返事・指摘・お礼のない頼みごと・やさしい文）で、直すたびにたしかめています。いまは、きつい文{score.harsh}のうち{score.caught}に印が付き、やさしい文{score.gentle}のうち{score.falseMarks}に印が付きます。拾えないのは「はいはい」「また遅刻？」「私ならこうしますけどね」のような、言葉そのものはふつうで、言い方や流れできつくなる文です。
     </p>
     <p>
       人の気持ちを読みきれるものではありません。あくまで、送る前にもう一度読み返すきっかけとして使ってください。入力した文章は、ほかのどこにも送られません。このツールも、このサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。
     </p>
   </section>
+<NextPicks current="tool:tsumetaku-mienai" intro />
 </BaseLayout>
 
 <style>
   .kado-readers {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  @media (min-width: 640px) {
+  .kado-readers > label:last-of-type {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 720px) {
     .kado-readers {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
     }
+    .kado-readers > label:last-of-type {
+      grid-column: auto;
+    }
+  }
+  .kado-limits {
+    font-size: 0.86rem;
+    color: var(--muted);
+    margin: 6px 0 0 !important;
   }
   .kado-verdict {
     font-family: var(--serif);
@@ -191,6 +213,7 @@ const samples = [
     const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
     const text = q<HTMLTextAreaElement>('#kado-text');
     const verdict = q('[data-verdict]');
+    const limits = q('[data-limits]');
     const bubble = q('[data-bubble]');
     const notes = q('[data-notes]');
 
@@ -226,6 +249,7 @@ const samples = [
       }
       verdict.textContent = empty ? '—' : r.label;
       verdict.dataset.level = empty ? '' : String(r.overall);
+      limits.hidden = empty || r.overall > 0;
 
       bubble.replaceChildren();
       notes.replaceChildren();
@@ -250,7 +274,7 @@ const samples = [
       ];
       if (items.length === 0) {
         const li = el('li');
-        li.append(el('span', 'kn-no', '—'), el('p', 'kn-voice', `${READERS[who].label}が読んでも、とくに引っかかる言い方は見つかりませんでした。`));
+        li.append(el('span', 'kn-no', '—'), el('p', 'kn-voice', `${READERS[who].label}あてで、表にある言い方は見つかりませんでした。送る前に、相手の顔を思いうかべて、もう一度だけ読み返してください。`));
         notes.append(li);
         return;
       }

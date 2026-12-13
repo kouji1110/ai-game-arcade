@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
 import { TOOLS } from '../../lib/tools';
 import { SPEEDS } from '../../lib/speech-pace';
 import { toolsPath } from '../../lib/paths';
@@ -120,6 +121,7 @@ const targets = [
     </p>
     <p>入力した文章は、ほかのどこにも送られません。このツールも、このサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
   </section>
+<NextPicks current="tool:koe-no-jikan" intro />
 </BaseLayout>
 
 <script>

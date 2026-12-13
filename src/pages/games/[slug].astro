@@ -4,6 +4,7 @@ import type { GetStaticPaths } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import RecordBadge from '../../components/RecordBadge.astro';
+import NextPicks from '../../components/NextPicks.astro';
 import RubyTitle from '../../components/RubyTitle.astro';
 import { publishedGames, tagLabel } from '../../lib/games';
 import { gamesPath, playPath, tagPath, thumbnailPath } from '../../lib/paths';
@@ -94,6 +95,8 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
       <dd>{tags.map((tag) => <a class={tag === 'kodomo' ? 'tag tag-kodomo' : 'tag'} href={tagPath(base, tag)}>{tagLabel(tag)}</a>)}</dd>
     </dl>
   </section>
+
+  <NextPicks current={`game:${game.id}`} />
 </BaseLayout>
 
 <script>
