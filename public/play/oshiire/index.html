@@ -538,7 +538,7 @@
         dailyResult = { ms: dailyMs, hints: dailyHints, cmp, better, again: !!prev, streak: st };
         const md = today.slice(5).replace('-', '/').replace(/^0/, '');
         const tail = [cmp, st >= 2 ? st + '日続けています' : ''].filter(Boolean).join('・');
-        lastResult = '押し入れにしまう 今日の5問（' + md + '）\n' + fmtTime(dailyMs) + (dailyHints ? '（ヒント' + dailyHints + '回）' : '（ヒントなし）') + (tail ? '\n' + tail : '') + '\n同じ5問、あなたは何分？';
+        lastResult = '押し入れにしまう 今日の5問（' + md + '）\n' + fmtTime(dailyMs) + (dailyHints ? '（ヒント' + dailyHints + '回）' : '（ヒントなし）') + (tail ? '\n' + tail : '') + '\n同じ5問、あなたは何秒でいける？';
         postResult(lastResult);
         screen = 'dailyDone';
       }
@@ -985,7 +985,8 @@
         else label = 'Lv.' + P.level;
         text(label, 24, 33, 22, C.ink, 'left', SANS, 'bold');
         text('番号 ' + P.code, 24 + ctx.measureText(label).width + 18, 34, 16, C.sub);
-        const t = mode === 'daily' ? dailyMs + elapsed : elapsed;
+        // しまえたあとは elapsed がもう dailyMs に入っているので、二重に足さない
+        const t = mode === 'daily' ? dailyMs + (running ? elapsed : 0) : elapsed;
         if (mode === 'daily') {
           text(fmtClock(t), W - 24, 26, 24, C.ink, 'right', SANS, 'bold');
           text('5問の合計', W - 24, 50, 12, C.sub, 'right');

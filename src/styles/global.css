@@ -1108,6 +1108,19 @@ a.tag:hover {
   display: none;
 }
 
+/* What the share button will send, so people know before they press it. */
+.share-preview {
+  flex-basis: 100%;
+  order: 10;
+  margin-top: -4px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.share-preview[hidden] {
+  display: none;
+}
+
 .game-info {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
@@ -3511,9 +3524,23 @@ html.practice-open {
 
 /* Page changes (ClientRouter): a short crossfade; thumbnails named game-* / art-* grow into
    the detail page. People who ask for less motion get an instant swap. */
-::view-transition-old(root),
+/* The old page fades out first, then the new one fades in, so the two pages' text never sit on top
+   of each other (a plain crossfade made the end of one chapter and the title of the next overlap). */
+::view-transition-old(root) {
+  animation: vt-out 90ms ease-in both;
+}
 ::view-transition-new(root) {
-  animation-duration: 160ms;
+  animation: vt-in 150ms ease-out 80ms both;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+  }
 }
 ::view-transition-group(*) {
   animation-duration: 260ms;

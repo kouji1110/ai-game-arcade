@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseResultMessage, shareText } from '../src/lib/share';
+import { parseResultMessage, shareLabel, sharePreview, shareText } from '../src/lib/share';
 
 describe('share', () => {
   it('accepts a result message for this game only', () => {
@@ -16,5 +16,16 @@ describe('share', () => {
     expect(shareText({ title: 'X', url, result: '120点', record: 'さいこう 300点' })).toBe(`120点\n${url}`);
     expect(shareText({ title: 'X', url, record: 'さいこう 300点' })).toBe(`「X」あなたの記録：さいこう 300点\n${url}`);
     expect(shareText({ title: 'X', url })).toBeNull();
+  });
+
+  it('says where the text goes', () => {
+    expect(shareLabel(true, true)).toBe('いまの結果をLINEなどで送る');
+    expect(shareLabel(false, false)).toBe('記録をコピー');
+  });
+
+  it('previews the text on one short line', () => {
+    expect(sharePreview('押し入れ\n0:55\n3日続けています')).toBe('押し入れ / 0:55 / 3日続けています');
+    expect(sharePreview('あ'.repeat(80), 10)).toBe('あ'.repeat(9) + '…');
+    expect(sharePreview(null)).toBe('');
   });
 });

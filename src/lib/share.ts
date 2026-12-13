@@ -46,3 +46,19 @@ export function shareText(input: ShareInput): string | null {
   const body = shareBody(input);
   return body ? `${body}\n${input.url}` : null;
 }
+
+/**
+ * The button label, saying where the text goes: phones open the share sheet (LINE, messages…),
+ * computers copy it. "結果を送る" alone left people unsure who would get what.
+ */
+export function shareLabel(hasResult: boolean, shareSheet: boolean): string {
+  const what = hasResult ? 'いまの結果' : '記録';
+  return shareSheet ? `${what}をLINEなどで送る` : `${what}をコピー`;
+}
+
+/** A one-line preview of what will be sent, shown under the button. */
+export function sharePreview(body: string | null, max = 60): string {
+  if (!body) return '';
+  const line = body.replace(/\s*\n\s*/g, ' / ').trim();
+  return line.length > max ? line.slice(0, max - 1) + '…' : line;
+}

@@ -7,6 +7,20 @@ describe('rubyParts', () => {
     expect(rubyParts('ポイ一枚', 'ポイいちまい')).toEqual([{ text: 'ポイ' }, { text: '一枚', rt: 'いちまい' }]);
   });
 
+  it('splits the reading at kana inside the title, so no ruby runs long', () => {
+    expect(rubyParts('予測変換しか使えない', 'よそくへんかんしかつかえない')).toEqual([
+      { text: '予測変換', rt: 'よそくへんかん' },
+      { text: 'しか' },
+      { text: '使', rt: 'つか' },
+      { text: 'えない' },
+    ]);
+  });
+
+  it('keeps one ruby when the kana in the title is not in the reading', () => {
+    expect(rubyParts('夜更', 'よふけ')).toEqual([{ text: '夜更', rt: 'よふけ' }]);
+    expect(rubyParts('星ひろい', 'ほしあつめ')).toEqual([{ text: '星ひろい', rt: 'ほしあつめ' }]);
+  });
+
   it('falls back to plain text when the reading adds nothing', () => {
     expect(rubyParts('おはじき', 'おはじき')).toEqual([{ text: 'おはじき' }]);
   });

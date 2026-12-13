@@ -4,12 +4,39 @@ export interface RubyPart {
   rt?: string;
 }
 
+const KANA_RUN = /[\u3041-\u309f\u30a0-\u30ffー]+/g;
+
+/**
+ * Split a title into ruby parts, using every kana run in the title as an anchor in the reading:
+ * 予測変換しか使えない + よそくへんかんしかつかえない -> [予測変換(よそくへんかん), しか, 使(つか), えない].
+ * Returns null when the anchors do not line up.
+ */
+function anchoredParts(title: string, kana: string): RubyPart[] | null {
+  const runs: { text: string; kana: boolean }[] = [];
+  let last = 0;
+  for (const m of title.matchAll(KANA_RUN)) {
+    if (m.index > last) runs.push({ text: title.slice(last, m.index), kana: false });
+    runs.push({ text: m[0], kana: true });
+    last = m.index + m[0].length;
+  }
+  if (last < title.length) runs.push({ text: title.slice(last), kana: false });
+  if (!runs.some((r) => r.kana) || !runs.some((r) => !r.kana)) return null;
+  const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp('^' + runs.map((r) => (r.kana ? esc(r.text) : '(.+?)')).join('') + '$');
+  const m = re.exec(kana);
+  if (!m) return null;
+  let g = 1;
+  return runs.map((r) => (r.kana ? { text: r.text } : { text: r.text, rt: m[g++] }));
+}
+
 /**
  * Split a title into ruby parts by trimming the kana that the title and its
  * reading share at both ends: 凧あげ + たこあげ -> [凧(たこ), あげ].
  * Falls back to one ruby over the whole title when nothing lines up.
  */
 export function rubyParts(title: string, kana: string): RubyPart[] {
+  const anchored = anchoredParts(title, kana);
+  if (anchored) return anchored;
   let head = 0;
   while (head < title.length && head < kana.length && title[head] === kana[head]) head++;
   let tail = 0;
