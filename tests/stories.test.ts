@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countChars, endMark, publishedStories, readingMinutes, seriesNeighbors, shelfEntries, otherReads } from '../src/lib/stories';
+import { countChars, endMark, publishedStories, readingMinutes, seriesNeighbors, shelfEntries, otherReads, nextEpisodeNote } from '../src/lib/stories';
 import { sectionOf, storiesPath, storyPath } from '../src/lib/paths';
 
 const story = (id: string, publishedAt: string, extra: { draft?: boolean; series?: string; episode?: number; final?: boolean } = {}) => ({
@@ -116,5 +116,24 @@ describe('otherReads', () => {
     ]);
     expect(otherReads(all.find((s) => s.id === 'a2')!, all).map((s) => s.id)).toEqual(['solo', 'b1', 'solo2']);
     expect(otherReads(all.find((s) => s.id === 'solo')!, all).map((s) => s.id)).toEqual(['b1', 'solo2', 'a1']);
+  });
+});
+
+describe('nextEpisodeNote', () => {
+  const now = new Date('2026-12-13T03:00:00Z'); // 12/13 12:00 JST
+  it('promises a day with its weekday', () => {
+    expect(nextEpisodeNote('2026-12-15', now)).toEqual({ text: '次の話は12月15日（火）の夜に出す予定です', late: false });
+  });
+  it('says today when the day has come', () => {
+    expect(nextEpisodeNote('2026-12-13', now)?.text).toBe('次の話は今日の夜に出す予定です');
+  });
+  it('admits a missed day', () => {
+    expect(nextEpisodeNote('2026-12-12', now)).toEqual({ text: '次の話は12月12日（土）の予定でしたが、遅れています', late: true });
+  });
+  it('names the episode when asked', () => {
+    expect(nextEpisodeNote('2026-12-15', now, '第7話')?.text).toBe('第7話は12月15日（火）の夜に出す予定です');
+  });
+  it('ignores malformed days', () => {
+    expect(nextEpisodeNote('soon', now)).toBeUndefined();
   });
 });

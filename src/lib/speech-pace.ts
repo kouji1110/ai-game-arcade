@@ -122,3 +122,38 @@ export function readCount(timeline: Timeline, t: number): number {
   }
   return lo;
 }
+
+type Script = 'kanji' | 'hira' | 'kata' | 'other';
+function scriptOf(c: string | undefined): Script {
+  if (c === undefined) return 'other';
+  if (/\p{Script=Han}|[々〆]/u.test(c)) return 'kanji';
+  if (/\p{Script=Hiragana}/u.test(c)) return 'hira';
+  if (/\p{Script=Katakana}|ー/u.test(c)) return 'kata';
+  return 'other';
+}
+
+/**
+ * 印を単語の途中に入れないよう、近くの切れ目（句読点・改行・空白のうしろ、またはかなから漢字・カタカナへ
+ * 変わる所）へずらす。`range` 文字以内に切れ目がなければ、そのまま返す。
+ */
+export function snapIndex(text: string, index: number, range = 6): number {
+  const chars = [...text];
+  const score = (i: number): number => {
+    if (i <= 0 || i >= chars.length) return 0;
+    const prev = chars[i - 1];
+    if (COMMA.has(prev) || STOP.has(prev) || /\s/.test(prev) || /[」』）)]/.test(prev)) return 2;
+    const a = scriptOf(prev);
+    const b = scriptOf(chars[i]);
+    if (a === 'hira' && (b === 'kanji' || b === 'kata')) return 1;
+    if (a !== b && (a === 'other' || b === 'other')) return 1;
+    return 0;
+  };
+  for (const want of [2, 1]) {
+    for (let d = 0; d <= range; d++) {
+      for (const i of d === 0 ? [index] : [index - d, index + d]) {
+        if (score(i) >= want) return i;
+      }
+    }
+  }
+  return index;
+}

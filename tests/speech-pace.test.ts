@@ -8,6 +8,7 @@ import {
   estimateSeconds,
   formatDuration,
   markPositions,
+  snapIndex,
   readCount,
 } from '../src/lib/speech-pace';
 
@@ -129,5 +130,18 @@ describe('readCount', () => {
     expect(readCount(tl, 0)).toBe(1);
     expect(readCount(tl, 0.45)).toBe(3);
     expect(readCount(tl, 99)).toBe(5);
+  });
+});
+
+describe('snapIndex', () => {
+  it('moves a mark out of the middle of a word to the nearest break', () => {
+    const text = '助けてくれる人でした。次の日';
+    // 「けてくれ|る人」の位置（5）から、「。」のうしろ（11）か、かな→漢字の所へ
+    expect(snapIndex(text, 5)).toBe(11);
+    expect(snapIndex('あいうえお漢字かきくけこさしすせそ', 3)).toBe(5);
+  });
+
+  it('keeps the index when no break is near', () => {
+    expect(snapIndex('あ'.repeat(40), 20)).toBe(20);
   });
 });

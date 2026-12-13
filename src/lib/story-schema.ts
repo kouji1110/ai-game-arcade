@@ -26,6 +26,14 @@ export const storySchema = z.object({
    * what was hard. Paragraphs are separated by blank lines.
    */
   afterword: z.string().min(1).max(400).optional(),
+  /**
+   * On the latest episode of a running serial: the JST day (YYYY-MM-DD) the next episode is
+   * planned for. Shown under the text and on the stories list.
+   */
+  nextAt: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
   draft: z.boolean().default(false),
 });
 

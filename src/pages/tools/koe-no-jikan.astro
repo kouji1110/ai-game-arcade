@@ -109,6 +109,7 @@ const targets = [
     cutIndex,
     formatDuration,
     markPositions,
+    snapIndex,
     readCount,
     type SpeedId,
   } from '../../lib/speech-pace';
@@ -178,7 +179,7 @@ const targets = [
         }
         const cut = goal > 0 ? cutIndex(tl, goal) : undefined;
         const events: { index: number; label: string; cut: boolean }[] = markPositions(tl).map((m) => ({
-          index: m.index,
+          index: snapIndex(src, m.index),
           label: formatDuration(m.seconds),
           cut: false,
         }));

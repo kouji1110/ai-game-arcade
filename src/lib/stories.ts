@@ -100,3 +100,26 @@ export function otherReads<T extends StoryLike>(story: T, stories: readonly T[])
     return entry.episodes[0] ? [entry.episodes[0]] : [];
   });
 }
+
+const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+
+/**
+ * The promise printed under the latest episode of a running serial: when the next one comes.
+ * `nextAt` is a JST day (YYYY-MM-DD). Once that day has passed without a new episode, the note
+ * says so honestly instead of showing a stale promise.
+ */
+export function nextEpisodeNote(
+  nextAt: string,
+  now: Date,
+  what = '次の話',
+): { text: string; late: boolean } | undefined {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(nextAt);
+  if (!m) return undefined;
+  const [, y, mo, d] = m;
+  const day = new Date(Date.UTC(Number(y), Number(mo) - 1, Number(d)));
+  const label = `${Number(mo)}月${Number(d)}日（${WEEKDAYS[day.getUTCDay()]}）`;
+  const today = new Date(now.getTime() + 9 * 3600_000).toISOString().slice(0, 10);
+  if (nextAt < today) return { text: `${what}は${label}の予定でしたが、遅れています`, late: true };
+  if (nextAt === today) return { text: `${what}は今日の夜に出す予定です`, late: false };
+  return { text: `${what}は${label}の夜に出す予定です`, late: false };
+}

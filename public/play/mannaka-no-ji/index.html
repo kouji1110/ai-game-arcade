@@ -302,7 +302,7 @@
         left: 64px;
         top: 440px;
         width: 352px;
-        animation: pop 0.4s ease both;
+        animation: pop 0.25s ease both;
       }
       #reveal .row {
         display: flex;
@@ -1150,7 +1150,7 @@
             }
           }
           tile.classList.add('x');
-          ctimer = setTimeout(showReveal, 620);
+          ctimer = setTimeout(showReveal, 380);
         } else {
           sfx('ng');
           cur.miss++;
@@ -1354,7 +1354,14 @@
             if (k === 'Enter' || k === ' ' || k === 'ArrowRight') nextPuzzle();
             return;
           }
-          if (cur.solved) return;
+          if (cur.solved) {
+            // 正解の印を押している間も、Enter ですぐ答え合わせへ進める
+            if (!e.repeat && (k === 'Enter' || k === ' ' || k === 'ArrowRight')) {
+              clearTimeout(ctimer);
+              showReveal();
+            }
+            return;
+          }
           if (e.repeat || performance.now() < armAt) {
             if (!k.startsWith('Arrow')) return;
           }
