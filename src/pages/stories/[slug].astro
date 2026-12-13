@@ -6,6 +6,7 @@ import { countChars, endMark, otherReads, publishedStories, nextEpisodeNote, rea
 import ShelfMarks from '../../components/ShelfMarks.astro';
 import { storiesPath, storyPath } from '../../lib/paths';
 import { needsFirstIndent } from '../../lib/story-indent';
+import { BANDS, bandRange } from '../../lib/hourly';
 
 export const getStaticPaths = (async () => {
   const stories = publishedStories(await getCollection('stories'));
@@ -18,7 +19,7 @@ interface Props {
 }
 
 const { story, all } = Astro.props;
-const { title, description, genre, publishedAt, aiTools, series, episode, undecided, decided, afterword, nextAt } = story.data;
+const { title, description, genre, publishedAt, aiTools, series, episode, undecided, decided, afterword, nextAt, hourly } = story.data;
 const nextNote = nextAt ? nextEpisodeNote(nextAt, new Date(), `第${(episode ?? 1) + 1}話`) : undefined;
 const { Content } = await render(story);
 const base = import.meta.env.BASE_URL;
@@ -44,7 +45,26 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     <button type="button" class="shiori-close" data-shiori-close aria-label="閉じて、はじめから読む">×</button>
   </p>
 
-  <article class="paper" id="paper" data-story-id={story.id}>
+  {
+    hourly && (
+      <section class="hour-guide" data-hour-guide aria-label="読める時間帯">
+        <p class="hour-lead" data-hour-lead>
+          この小説は、ページを開いた時刻の部分だけ読めます。一日のうち6つの時間帯に来ると、全部そろいます。一度読んだ部分は、この端末ではずっと読めます。
+        </p>
+        <ol class="hour-strip">
+          {BANDS.map((b) => (
+            <li data-strip={b.id}>
+              <span class="hs-name">{b.name}</span>
+              <span class="hs-range">{bandRange(b)}</span>
+              <span class="hs-state" data-strip-state />
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
+  }
+
+  <article class="paper" id="paper" data-story-id={story.id} data-hourly={hourly ? '' : undefined}>
     <div class="paper-scroll" id="paper-scroll">
       <header class="story-head">
         <p class="story-genre">{series ? `${series} 第${episode ?? 1}話` : genre}</p>
@@ -140,6 +160,86 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
 <script>
   import { onPage } from '../../lib/page-life';
   import { SHIORI_KEY, markPosition, parseShiori, resumePosition } from '../../lib/shiori';
+  import { BANDS, HOURS_KEY, bandAt, bandRange, markHour, nextUnread, parseHours } from '../../lib/hourly';
+
+  /** Shows only the parts of an 「開いた時刻で変わる」 story that this reader may read. */
+  onPage('story-hours', (signal) => {
+    const paper = document.querySelector<HTMLElement>('#paper[data-hourly]');
+    const storyId = paper?.dataset.storyId;
+    if (!paper || !storyId) return;
+    const parts = [...paper.querySelectorAll<HTMLElement>('.hour-part[data-band]')];
+    const lead = document.querySelector<HTMLElement>('[data-hour-lead]');
+    const load = () => {
+      try {
+        return parseHours(localStorage.getItem(HOURS_KEY));
+      } catch {
+        return {};
+      }
+    };
+
+    // Each part gets a time label and a (hidden) lock note once.
+    for (const part of parts) {
+      const band = BANDS.find((b) => b.id === part.dataset.band);
+      if (!band) continue;
+      const time = document.createElement('p');
+      time.className = 'hp-time';
+      time.textContent = `${band.name}　${bandRange(band)}`;
+      part.prepend(time);
+      const lock = document.createElement('p');
+      lock.className = 'hp-lock';
+      lock.dataset.lock = '';
+      const teaser = part.querySelector('h2 + p');
+      (teaser ?? part.lastElementChild)?.after(lock);
+      if (teaser) teaser.classList.add('hp-teaser');
+    }
+
+    let shownBand = '';
+    const update = () => {
+      const hour = new Date().getHours();
+      const now = bandAt(hour);
+      if (now.id === shownBand) return;
+      shownBand = now.id;
+      let all = load();
+      all = markHour(all, storyId, now.id);
+      try {
+        localStorage.setItem(HOURS_KEY, JSON.stringify(all));
+      } catch {
+        // Without storage only the current part opens; that is still the story.
+      }
+      const read = all[storyId] ?? [now.id];
+      const next = nextUnread(hour, read);
+      for (const part of parts) {
+        const band = BANDS.find((b) => b.id === part.dataset.band);
+        if (!band) continue;
+        const open = read.includes(band.id);
+        part.classList.toggle('is-locked', !open);
+        part.classList.toggle('is-now', band.id === now.id);
+        const lock = part.querySelector<HTMLElement>('[data-lock]');
+        if (lock) {
+          const soon = next?.band.id === band.id ? `（あと${next.inHours}時間くらい）` : '';
+          lock.textContent = open ? '' : `この先は、${bandRange(band)}にこのページを開くと読めます${soon}。`;
+        }
+      }
+      for (const li of document.querySelectorAll<HTMLElement>('[data-strip]')) {
+        const id = li.dataset.strip ?? '';
+        const state = li.querySelector<HTMLElement>('[data-strip-state]');
+        li.classList.toggle('is-now', id === now.id);
+        li.classList.toggle('is-read', read.includes(id));
+        if (state) state.textContent = id === now.id ? 'いま' : read.includes(id) ? '読んだ' : 'まだ';
+      }
+      if (lead) {
+        lead.textContent =
+          read.length >= BANDS.length
+            ? '6つの時間帯を、全部読みました。どの部分も、この端末ではずっと読めます。'
+            : `この小説は、ページを開いた時刻の部分だけ読めます。いまは「${now.name}」の部分が読めます。一度読んだ部分は、この端末ではずっと読めます（6つのうち${read.length}つ）。`;
+      }
+      paper.classList.add('hours-ready');
+    };
+    update();
+    // Reading across a band boundary opens the next part without reloading.
+    const timer = window.setInterval(update, 30_000);
+    signal.addEventListener('abort', () => window.clearInterval(timer));
+  });
 
   onPage('story', (signal) => {
     const KEY = 'aga-reader';

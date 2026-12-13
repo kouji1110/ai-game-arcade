@@ -28,7 +28,7 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
             return (
               <li>
                 <a href={storyPath(base, story.id)} class="shelf-item" data-new-id={`s:${story.id}`}>
-                  <span class="shelf-genre">{story.data.genre}</span>
+                  <span class="shelf-genre">{story.data.hourly ? `${story.data.genre}・開いた時刻で読める部分が変わる` : story.data.genre}</span>
                   <span class="shelf-title" data-mark-for={story.id}>{story.data.title}</span>
                   <span class="shelf-desc">{story.data.description}</span>
                   <span class="shelf-meta">

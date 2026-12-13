@@ -1,6 +1,7 @@
 import { RECORD_PREFIX } from './records';
 import { SHIORI_KEY } from './shiori';
 import { SEEN_KEY } from './visits';
+import { HOURS_KEY } from './hourly';
 
 /**
  * What this site keeps in the visitor's browser.
@@ -12,7 +13,7 @@ import { SEEN_KEY } from './visits';
  * - saves: a game's own keys, which start with `<slug>:` or `<slug>-`
  * - tools: what a tool keeps, such as a draft text (`tool:<slug>:<name>`)
  * - reader: the reading settings and しおり of 小説 (`aga-reader`, `aga-shiori`), the
- *   list behind the 新着 marks (`aga-seen`) and the site-wide text size (`aga-textsize`)
+ *   list behind the 新着 marks (`aga-seen`), the parts of time-of-day stories already read (`aga-hours`) and the site-wide text size (`aga-textsize`)
  */
 export const READER_KEY = 'aga-reader';
 /** Set to `large` by the 「文字を大きく」 button in the header. */
@@ -33,7 +34,7 @@ export function siteStorage(keys: readonly string[], slugs: readonly string[]): 
   for (const key of [...keys].sort()) {
     if (key.startsWith(RECORD_PREFIX)) result.records.push(key);
     else if (key.startsWith(TOOL_PREFIX)) result.tools.push(key);
-    else if (key === READER_KEY || key === TEXT_SIZE_KEY || key === SHIORI_KEY || key === SEEN_KEY) result.reader.push(key);
+    else if (key === READER_KEY || key === TEXT_SIZE_KEY || key === SHIORI_KEY || key === SEEN_KEY || key === HOURS_KEY) result.reader.push(key);
     else if (slugs.some((slug) => key.startsWith(`${slug}:`) || key.startsWith(`${slug}-`))) result.saves.push(key);
   }
   return result;

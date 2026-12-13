@@ -34,6 +34,12 @@ export const storySchema = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional(),
+  /**
+   * The text is split into six `<section class="hour-part" data-band="…">` parts (see
+   * `src/lib/hourly.ts`); a reader sees only the part for the hour they open the page, plus the
+   * parts they read before.
+   */
+  hourly: z.boolean().default(false),
   draft: z.boolean().default(false),
 });
 

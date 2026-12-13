@@ -3552,3 +3552,120 @@ html.practice-open {
     content: ' →';
   }
 }
+
+/* ---- 開いた時刻で読める部分が変わる小説 ---- */
+.hour-guide {
+  margin-block: 0 1.4rem;
+  border-block: 1px solid var(--line-strong);
+  padding-block: 0.9rem;
+}
+
+.hour-lead {
+  margin: 0 0 0.8rem;
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+
+.hour-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-inline-start: 1px solid var(--line);
+}
+
+.hour-strip li {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.4rem 0.5rem;
+  border-inline-end: 1px solid var(--line);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.hour-strip .hs-name {
+  font-weight: 600;
+  color: inherit;
+}
+
+.hour-strip .hs-range {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.74rem;
+}
+
+.hour-strip .hs-state:empty {
+  display: none;
+}
+
+.hour-strip li.is-read {
+  color: var(--text);
+}
+
+.hour-strip li.is-now {
+  color: var(--accent);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+@media (max-width: 560px) {
+  .hour-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .hour-strip li:nth-child(-n + 3) {
+    border-block-end: 1px solid var(--line);
+  }
+}
+
+.story-body .hour-part + .hour-part {
+  margin-block-start: 3em;
+}
+
+.story-body .hp-time {
+  margin: 0;
+  font-size: 0.78em;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  text-indent: 0;
+}
+
+.story-body .hour-part h2 {
+  margin-block: 0.2em 1em;
+  padding: 0;
+  border: 0;
+  font-size: 1.05em;
+  color: inherit;
+}
+
+.story-body .hour-part.is-now .hp-time {
+  color: var(--accent);
+}
+
+.hours-ready .hour-part.is-locked > :not(.hp-time, h2, .hp-teaser, .hp-lock) {
+  display: none;
+}
+
+.hours-ready .hour-part.is-locked .hp-teaser {
+  max-block-size: 3.6em;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 30%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent);
+}
+
+.is-vertical.hours-ready .hour-part.is-locked .hp-teaser {
+  max-block-size: 3.6em;
+  mask-image: linear-gradient(to left, #000 30%, transparent);
+  -webkit-mask-image: linear-gradient(to left, #000 30%, transparent);
+}
+
+.story-body .hp-lock {
+  margin-block: 0.8em 0;
+  text-indent: 0;
+  font-size: 0.86em;
+  color: var(--accent);
+}
+
+.story-body .hp-lock:empty {
+  display: none;
+}

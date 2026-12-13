@@ -356,7 +356,7 @@
                 {
                   type: 'arcade:result',
                   slug: SLUG,
-                  text: `おやすみ団地 みんなの ねむった時間 ${hours.toFixed(1)}時間\nおやすみ ${goodnights}回・おこしてしまった ${wokeUp}回\n${remark}\nあなたの団地は 何時間 ねむれる？`,
+                  text: `おやすみ団地 15人で ねむった時間 ${hours.toFixed(1)}時間（ひとり平均 ${(hours / 15).toFixed(1)}時間）\nおやすみ ${goodnights}回・おこしてしまった ${wokeUp}回\n${remark}\nあなたの団地は 何時間 ねむれる？`,
                 },
                 location.origin
               );
@@ -977,7 +977,7 @@
         lines.forEach((l, i) => ctx.fillText(l, W / 2, 334 + i * 24));
         ctx.font = `12px ${SANS}`;
         ctx.fillStyle = '#c9cfdd';
-        ctx.fillText('朝6時までの「みんなの ねむった時間」をきそいます', W / 2, 462);
+        ctx.fillText('朝6時までに、15人が合わせて何時間ねむれたかが点数です', W / 2, 462);
         ctx.fillText('キーボード: 矢印で選んで Space ／ P で休む', W / 2, 482);
         ctx.font = `bold 18px ${SANS}`;
         ctx.fillStyle = '#ffcf7a';
@@ -1007,15 +1007,14 @@
         } else {
           ctx.font = `13px ${SANS}`;
           ctx.fillStyle = '#c9cfdd';
-          ctx.fillText('みんなの ねむった時間', W / 2, 270);
-          ctx.fillStyle = '#efe6cf';
+          ctx.fillText(overInfo.isBest ? 'みんなの ねむった時間（さいこう記録）' : 'みんなの ねむった時間', W / 2, 270);
+          ctx.fillStyle = overInfo.isBest ? '#ff8a5c' : '#efe6cf';
           ctx.font = `700 40px ${SERIF}`;
           ctx.fillText(`${overInfo.hours.toFixed(1)}時間`, W / 2, 314);
-          if (overInfo.isBest) {
-            ctx.fillStyle = '#ff8a5c';
-            ctx.font = `bold 13px ${SANS}`;
-            ctx.fillText('さいこう記録', W / 2, 336);
-          }
+          ctx.fillStyle = '#c9cfdd';
+          ctx.font = `12px ${SANS}`;
+          // 15 people × 9 hours (21:00–6:00) is the most anyone can sleep.
+          ctx.fillText(`15人の合計・ひとり平均 ${(overInfo.hours / 15).toFixed(1)}時間`, W / 2, 336);
           ctx.fillStyle = '#efe6cf';
           ctx.font = `14px ${SANS}`;
           ctx.fillText(`おやすみ ${goodnights}回　おこしてしまった ${wokeUp}回`, W / 2, 364);
