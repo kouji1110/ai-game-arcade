@@ -7,6 +7,21 @@ import { toolsPath } from '../../lib/paths';
 const tool = TOOLS.find((t) => t.slug === 'koe-no-jikan')!;
 const base = import.meta.env.BASE_URL;
 const speeds = Object.entries(SPEEDS);
+// 貼る前に試せる見本（このサイトで書いたもの）
+const samples = [
+  {
+    label: '開店のあいさつ',
+    text: '本日はお足もとの悪いなか、お越しいただきありがとうございます。この町で小さなパン屋を始めることになりました、店主の〇〇です。朝は七時から、焼きたてをご用意しています。まだ慣れないことばかりですが、毎日少しずつ、よい店にしていきます。どうぞよろしくお願いいたします。',
+  },
+  {
+    label: '結婚式の乾杯',
+    text: 'ただいまご紹介にあずかりました、新郎の大学時代の友人の〇〇です。僭越ではございますが、乾杯の音頭をとらせていただきます。〇〇くんとは四年間、同じ下宿で、壁一枚をはさんで暮らしました。夜中に聞こえてくるのは、いつも誰かを笑わせている声でした。これからは、そのいちばん近くで笑うのが〇〇さんです。お二人の末永いお幸せと、ご両家の皆さまのご健康を祈りまして、乾杯！',
+  },
+  {
+    label: '職場での自己紹介',
+    text: 'はじめまして、今日からこの部署でお世話になる〇〇です。前の職場では六年間、倉庫の在庫を数える仕事をしていました。数を合わせるのは得意ですが、人の名前を覚えるのは少し苦手です。二回目にお名前をうかがってしまったら、すみません。三回目までには必ず覚えます。休みの日は、近所の銭湯をめぐっています。これまでに四十二軒行きました。おすすめを聞かれたら、たぶん十分は話します。仕事では、まず皆さんのやり方を覚えるところから始めます。分からないことはすぐに聞きますので、どうぞよろしくお願いいたします。',
+  },
+];
 const targets = [
   { value: '0', label: 'なし' },
   { value: '30', label: '30秒' },
@@ -32,6 +47,15 @@ const targets = [
       <textarea id="koe-text" rows="10" maxlength="10000" placeholder="ここに原稿を貼るか、書いてください。" spellcheck="false"></textarea>
       <p class="tool-note">
         書いた文はこの端末の中だけに保存されます。<button type="button" class="tool-link" data-clear>消す</button>
+      </p>
+      <p class="tool-note tool-samples">
+        見本で試す：{
+          samples.map((x) => (
+            <button type="button" class="tool-link" data-sample={x.text}>
+              {x.label}
+            </button>
+          ))
+        }
       </p>
     </div>
 
@@ -61,7 +85,7 @@ const targets = [
     <div class="tool-result" aria-live="polite">
       <p class="tool-label">読む時間の目安</p>
       <p class="tool-time" data-time>0秒</p>
-      <p class="tool-meta"><span data-chars>0</span> 字</p>
+      <p class="tool-meta"><span data-chars>0</span> 字（「、」「。」で息をつく間も入れた時間です）</p>
       <p class="tool-diff" data-diff></p>
     </div>
 
@@ -228,6 +252,13 @@ const targets = [
         render();
       });
       free.addEventListener('input', render);
+      for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-sample]')) {
+        btn.addEventListener('click', () => {
+          if (text.value.trim() && text.value !== btn.dataset.sample && !confirm('いまの原稿を見本に入れかえますか？')) return;
+          text.value = btn.dataset.sample ?? '';
+          text.dispatchEvent(new Event('input'));
+        });
+      }
       q('[data-clear]').addEventListener('click', () => {
         text.value = '';
         try {

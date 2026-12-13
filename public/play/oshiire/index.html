@@ -1102,8 +1102,9 @@
         const t = (now - clearAt) / 1000;
         if (t < 0.6) return;
         ui = [];
-        // 閉まった押し入れが見えるよう、白い枠は荷物置き場の上に出す
-        const y0 = L.bottom + 18;
+        // 閉まった押し入れが見えるよう、白い枠は荷物置き場の上に出す。
+        // 押し入れが小さいときは画面の下にそろえ、「つぎの押し入れ」が毎回同じ場所に来るようにする
+        const y0 = Math.max(L.bottom + 18, H - 330);
         ctx.fillStyle = 'rgba(38,34,29,0.35)';
         ctx.fillRect(0, y0 - 18, W, H - y0 + 18);
         panel(y0, 290);

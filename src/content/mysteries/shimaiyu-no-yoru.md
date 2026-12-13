@@ -5,6 +5,7 @@ players: 3
 playTime: 約1時間
 gameMaster: false
 contentNote: 盗みの疑いを扱います
+cover: shimaiyu-no-yoru.svg
 publishedAt: 2026-12-12T06:08:00+09:00
 aiTools:
   - Claude

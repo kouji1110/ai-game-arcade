@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { handoutsOf, mysteryFormat, publishedMysteries, splitHandoutId } from '../src/lib/mysteries';
-import { handoutPath, mysteriesPath, mysteryPath, sectionOf } from '../src/lib/paths';
+import { handoutPath, mysteriesPath, mysteryCoverPath, mysteryPath, sectionOf } from '../src/lib/paths';
 
 const mystery = (id: string, publishedAt: string, draft = false) => ({
   id,
@@ -47,6 +47,7 @@ describe('handouts', () => {
     expect(mysteryPath('/base', 'case')).toBe('/base/mysteries/case/');
     expect(handoutPath('/base/', 'case', 'gm')).toBe('/base/mysteries/case/gm/');
     expect(sectionOf('/base/', '/base/mysteries/case/gm/')).toBe('mysteries');
+    expect(mysteryCoverPath('/base', 'case.svg')).toBe('/base/covers/mysteries/case.svg');
   });
 });
 
@@ -63,5 +64,12 @@ describe('mystery content', () => {
     const kinds = readdirSync(`${dir}/${slug}`).map((f) => /^kind:\s*(\w+)/m.exec(readFileSync(`${dir}/${slug}/${f}`, 'utf8'))?.[1]);
     expect(kinds.filter((k) => k === 'gm')).toHaveLength(1);
     expect(kinds.filter((k) => k === 'character')).toHaveLength(players);
+  });
+
+  it.each(slugs)('%s has a cover picture that exists', (slug) => {
+    const intro = readFileSync(`${dir}/${slug}.md`, 'utf8');
+    const cover = /^cover:\s*(\S+)/m.exec(intro)?.[1];
+    expect(cover).toBeDefined();
+    expect(existsSync(`public/covers/mysteries/${cover}`)).toBe(true);
   });
 });

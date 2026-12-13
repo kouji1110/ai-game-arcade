@@ -65,6 +65,11 @@ export function mysteryPath(base: string, slug: string): string {
   return joinBase(base, `mysteries/${slug}/`);
 }
 
+/** The cover picture of a mystery (a file under public/covers/mysteries/). */
+export function mysteryCoverPath(base: string, file: string): string {
+  return joinBase(base, `covers/mysteries/${file}`);
+}
+
 /** A secret handout (a character sheet or the GM guide) of a mystery. */
 export function handoutPath(base: string, slug: string, part: string): string {
   return joinBase(base, `mysteries/${slug}/${part}/`);

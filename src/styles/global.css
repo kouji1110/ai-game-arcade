@@ -1186,6 +1186,56 @@ a.tag:hover {
   }
 }
 
+/* ---------- Mysteries: shelf with covers ---------- */
+
+.mystery-shelf .shelf-item {
+  grid-template-columns: 132px 1fr;
+  grid-auto-rows: min-content;
+  column-gap: 24px;
+  align-content: start;
+}
+
+.mystery-shelf .shelf-item > :not(.mystery-cover) {
+  grid-column: 2;
+}
+
+.mystery-cover,
+.case-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  background: var(--accent-2);
+  outline: 1px solid var(--line);
+  outline-offset: 0;
+}
+
+.mystery-cover {
+  grid-column: 1;
+  grid-row: 1 / span 6;
+  transition: transform 0.2s ease;
+}
+
+.mystery-shelf .shelf-item:hover .mystery-cover {
+  transform: translateY(-3px);
+}
+
+@media (max-width: 560px) {
+  .mystery-shelf .shelf-item {
+    grid-template-columns: 84px 1fr;
+    column-gap: 16px;
+  }
+  .mystery-shelf .shelf-title {
+    font-size: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mystery-cover {
+    transition: none;
+  }
+}
+
 /* ---------- Stories: shelf ---------- */
 
 .shelf {
@@ -2132,6 +2182,29 @@ a.tag:hover {
 .case-head {
   margin: 8px 0 36px;
   max-width: 40em;
+}
+
+.case-head.has-cover {
+  display: grid;
+  grid-template-columns: 1fr 168px;
+  column-gap: 32px;
+  max-width: 52em;
+}
+
+.case-head.has-cover > :not(.case-cover) {
+  grid-column: 1;
+}
+
+.case-cover {
+  grid-column: 2;
+  grid-row: 1 / span 4;
+}
+
+@media (max-width: 560px) {
+  .case-head.has-cover {
+    grid-template-columns: 1fr 88px;
+    column-gap: 16px;
+  }
 }
 
 .case-kicker {
@@ -3226,6 +3299,14 @@ ruby rt {
   margin: 6px 0 0;
   font-size: 0.82rem;
   color: var(--muted);
+}
+
+.tool-samples .tool-link + .tool-link::before {
+  content: '・';
+  display: inline-block;
+  color: var(--muted);
+  text-decoration: none;
+  margin-right: 2px;
 }
 
 .tool-link {

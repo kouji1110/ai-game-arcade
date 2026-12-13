@@ -4,7 +4,7 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import SealedClues from '../../../components/SealedClues.astro';
 import { handoutsOf, mysteryFormat, publishedMysteries, splitHandoutId } from '../../../lib/mysteries';
-import { handoutPath, mysteriesPath } from '../../../lib/paths';
+import { handoutPath, mysteriesPath, mysteryCoverPath } from '../../../lib/paths';
 
 export const getStaticPaths = (async () => {
   const mysteries = publishedMysteries(await getCollection('mysteries'));
@@ -33,7 +33,12 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
 <BaseLayout title={title} description={description}>
   <p class="back"><a href={mysteriesPath(base)}>&larr; マーダーミステリー一覧へ</a></p>
 
-  <header class="case-head">
+  <header class={mystery.data.cover ? 'case-head has-cover' : 'case-head'}>
+    {
+      mystery.data.cover && (
+        <img class="case-cover" src={mysteryCoverPath(base, mystery.data.cover)} alt="" width="300" height="400" />
+      )
+    }
     <p class="case-kicker">マーダーミステリー・{mysteryFormat(mystery.data)}</p>
     <h1>{title}</h1>
     <p class="case-lead">{description}</p>

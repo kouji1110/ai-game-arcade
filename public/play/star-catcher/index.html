@@ -320,7 +320,7 @@
         ctx.textAlign = 'left';
         ctx.fillStyle = '#fff';
         ctx.font = 'bold 26px sans-serif';
-        ctx.fillText(`スコア ${score}`, 20, 40);
+        ctx.fillText(`${score}点`, 20, 40);
         ctx.textAlign = 'right';
         ctx.fillStyle = '#ff6b8a';
         ctx.fillText('♥'.repeat(Math.max(lives, 0)), W - 20, 40);
@@ -339,16 +339,16 @@
           if (best > 0) {
             ctx.fillStyle = '#a3a7c9';
             ctx.font = '20px sans-serif';
-            ctx.fillText(`ベスト ${best}`, W / 2, H / 2 + 140);
+            ctx.fillText(`さいこう ${best}点`, W / 2, H / 2 + 140);
           }
         } else if (state === 'over') {
           ctx.fillStyle = 'rgba(0,0,0,0.5)';
           ctx.fillRect(0, 0, W, H);
           ctx.fillStyle = '#fff';
           ctx.font = 'bold 56px sans-serif';
-          ctx.fillText('GAME OVER', W / 2, H / 2 - 30);
+          ctx.fillText('おしまい', W / 2, H / 2 - 30);
           ctx.font = '28px sans-serif';
-          ctx.fillText(`スコア ${score}　ベスト ${best}`, W / 2, H / 2 + 20);
+          ctx.fillText(`${score}点　さいこう ${best}点`, W / 2, H / 2 + 20);
           if (elapsed > 0.8) {
             ctx.fillStyle = '#ffcc33';
             ctx.font = 'bold 24px sans-serif';

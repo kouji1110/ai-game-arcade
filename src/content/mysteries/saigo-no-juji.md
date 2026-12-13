@@ -4,6 +4,7 @@ description: 店じまいの夜、雪の商店街。百を超える時計が一�
 players: 4
 playTime: 約2時間
 contentNote: 人の死を扱います
+cover: saigo-no-juji.svg
 publishedAt: 2026-12-11T22:57:00+09:00
 aiTools:
   - Claude
