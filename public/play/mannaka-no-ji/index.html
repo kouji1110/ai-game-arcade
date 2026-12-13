@@ -695,11 +695,15 @@
       }
       function streakOf(days, today) {
         const s = new Set(days);
-        let d = s.has(today) ? today : shiftYmd(today, -1);
+        // 1日休んでもつながる（休んだ日は数えない）。2日続けて休むと終わり。src/lib/daily.ts と同じ
+        let d = today;
+        if (!s.has(d)) d = shiftYmd(today, -1);
+        if (!s.has(d)) d = shiftYmd(today, -2);
         let n = 0;
         while (s.has(d)) {
           n++;
-          d = shiftYmd(d, -1);
+          const prev = shiftYmd(d, -1);
+          d = s.has(prev) ? prev : shiftYmd(d, -2);
         }
         return n;
       }
@@ -844,12 +848,25 @@
       // ---------- records ----------
       let best = parseInt(lsGet(SLUG + ':best') || '0', 10) || 0;
       let bestStreak = parseInt(lsGet(SLUG + ':streak') || '0', 10) || 0;
+      // 遊びに来られるよう、コピーする文の最後にゲームのページの URL を付ける（サイトの「いまの結果をコピー」と同じ形）
+      function pageUrl() {
+        try {
+          return new URL('../../games/' + SLUG + '/', location.href).href;
+        } catch (e) {
+          return '';
+        }
+      }
+      function postResult(text) {
+        try {
+          parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
+        } catch (e) {}
+      }
       function publishRecord() {
         if (best <= 0) return;
         try {
           localStorage.setItem(
             'arcade:record:' + SLUG,
-            JSON.stringify({ label: '今日の5問 さいこう ' + best + '点' + (currentStreak() >= 2 ? '・' + currentStreak() + '日連続' : ''), updatedAt: Date.now() }),
+            JSON.stringify({ label: '今日の5問 さいこう ' + best + '点' + (currentStreak() >= 2 ? '・' + currentStreak() + '日続けています' : ''), updatedAt: Date.now() }),
           );
         } catch (e) {}
       }
@@ -1265,7 +1282,9 @@
         const okN = d.rows.filter((x) => !x.miss).length;
         say(d.m + '月' + d.day + '日の五問、けっか。' + rankOf(d.score) + '。' + d.score + '点。ミスなし ' + okN + ' 問、まちがいあり ' + (d.rows.length - okN) + ' 問。');
         focusEl($('rLead'));
-        copyText = 'まんなかの字 ' + d.m + '/' + d.day + ' ' + d.marks + ' ' + d.score + '点' + (streak >= 2 ? '\n' + streakNote(streak) : '');
+        const body = 'まんなかの字 ' + d.m + '/' + d.day + ' ' + d.marks + ' ' + d.score + '点' + (streak >= 2 ? '\n' + streakNote(streak) : '');
+        postResult(body);
+        copyText = body + (pageUrl() ? '\n' + pageUrl() : '');
         $('copyMsg').textContent = '';
         $('bCopy').textContent = '結果をコピー';
       }

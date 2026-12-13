@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDay, currentStreak, dailyKey, dailyStatus, parseDays, shiftYmd } from '../src/lib/daily';
+import { addDay, currentStreak, dailyKey, dailyStatus, parseDays, shiftYmd, streakLine } from '../src/lib/daily';
 
 describe('daily', () => {
   it('builds the key', () => {
@@ -27,19 +27,27 @@ describe('daily', () => {
     expect(shiftYmd('2026-03-01', -1)).toBe('2026-02-28');
   });
 
-  it('counts the streak up to today or yesterday', () => {
-    const days = ['2026-12-09', '2026-12-11', '2026-12-12'];
-    expect(currentStreak(days, '2026-12-12')).toBe(2);
-    expect(currentStreak(days, '2026-12-13')).toBe(2);
-    expect(currentStreak(days, '2026-12-14')).toBe(0);
+  it('counts the streak, letting one missed day pass', () => {
+    const days = ['2026-12-05', '2026-12-09', '2026-12-11', '2026-12-12'];
+    expect(currentStreak(days, '2026-12-12')).toBe(3); // 09, (10 skipped), 11, 12
+    expect(currentStreak(days, '2026-12-13')).toBe(3);
+    expect(currentStreak(days, '2026-12-14')).toBe(3); // one day off: still there
+    expect(currentStreak(days, '2026-12-15')).toBe(0); // two days off: over
+    expect(currentStreak(['2026-12-05', '2026-12-08'], '2026-12-08')).toBe(1);
     expect(currentStreak([], '2026-12-14')).toBe(0);
+  });
+
+  it('words the streak the same way everywhere', () => {
+    expect(streakLine(1)).toBe('今日が1日目。あしたも来ると2日続きます');
+    expect(streakLine(4)).toBe('4日続けています');
   });
 
   it('describes the status', () => {
     expect(dailyStatus([], '2026-12-13')).toBe('');
     expect(dailyStatus(['2026-12-13'], '2026-12-13')).toBe('今日は済み');
     expect(dailyStatus(['2026-12-12', '2026-12-13'], '2026-12-13')).toBe('今日は済み・2日続けています');
-    expect(dailyStatus(['2026-12-12'], '2026-12-13')).toBe('1日続けています。今日はまだ');
+    expect(dailyStatus(['2026-12-12'], '2026-12-13')).toBe('今日やると2日続きます');
     expect(dailyStatus(['2026-12-01'], '2026-12-13')).toBe('今日はまだ');
+    expect(dailyStatus(['2026-12-10', '2026-12-11'], '2026-12-13')).toBe('2日続けています。今日やればつながります');
   });
 });

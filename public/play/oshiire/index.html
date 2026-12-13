@@ -201,15 +201,19 @@
       function shiftYmd(ymd, n) {
         return new Date(Date.parse(ymd + 'T00:00:00Z') + n * 86400e3).toISOString().slice(0, 10);
       }
-      // 続けた日数（今日まだでも、きのうまで続いていれば数える）
+      // 続けた日数（今日まだでも数える。1日休んでもつながる）
       function streak() {
         const set = new Set(loadDays());
         const today = todayJST();
-        let d = set.has(today) ? today : shiftYmd(today, -1);
+        // 1日休んでもつながる（休んだ日は数えない）。2日続けて休むと終わり。src/lib/daily.ts と同じ
+        let d = today;
+        if (!set.has(d)) d = shiftYmd(today, -1);
+        if (!set.has(d)) d = shiftYmd(today, -2);
         let n = 0;
         while (set.has(d)) {
           n++;
-          d = shiftYmd(d, -1);
+          const prev = shiftYmd(d, -1);
+          d = set.has(prev) ? prev : shiftYmd(d, -2);
         }
         return n;
       }
@@ -219,7 +223,7 @@
         const t = daily[todayJST()];
         if (t) parts.push('今日の5問 ' + fmtTime(t.ms));
         const st = streak();
-        if (st >= 2) parts.push(st + '日連続');
+        if (st >= 2) parts.push(st + '日続けています');
         if (!parts.length) return;
         try {
           localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label: parts.join('・').slice(0, 40), updatedAt: Date.now() }));
@@ -1134,7 +1138,7 @@
         text(fmtTime(dailyResult.ms), W / 2, 138 + dy, 64, C.ink, 'center', SERIF, 'bold');
         text((dailyResult.hints ? 'ヒント ' + dailyResult.hints + ' 回（1回 +10秒をふくむ）' : 'ヒントなし') + (dailyResult.hardMs != null ? '　むずかしい5問目 ' + fmtTime(dailyResult.hardMs) : ''), W / 2, 196 + dy, 18, C.sub, 'center');
         const st = dailyResult.streak;
-        text(st >= 2 ? st + '日続けています' : '1日目。あしたも来ると2日になります', W / 2, 236 + dy, st >= 2 ? 26 : 19, C.ink, 'center', SANS, 'bold');
+        text(st >= 2 ? st + '日続けています' : '今日が1日目。あしたも来ると2日続きます', W / 2, 236 + dy, st >= 2 ? 26 : 19, C.ink, 'center', SANS, 'bold');
         if (dailyResult.cmp) text(dailyResult.cmp, W / 2, 274 + dy, 22, C.red, 'center', SANS, 'bold');
         if (dailyResult.again) text(dailyResult.better ? '今日の記録を更新しました' : '今日の記録は前のままです', W / 2, 306 + dy, 16, C.sub, 'center');
         drawWeek(330 + dy);
@@ -1187,8 +1191,8 @@
         text('押し入れは毎回その場で作るので、終わりはありません。', W / 2, 450 + dy, 17, C.sub, 'center');
         const t = daily[todayJST()];
         const st = streak();
-        const stTxt = st >= 2 ? '・' + st + '日連続' : '';
-        button('今日の5問', 90, 480 + dy, 420, 74, startDaily, { primary: true, sub: t ? '今日の記録 ' + fmtTime(t.ms) + stTxt + '（もう一度もできます）' : st >= 1 ? st + '日続けています。今日の5問はまだです' : '毎日かわる5問。5問目はむずかしい押し入れ' });
+        const stTxt = st >= 2 ? '・' + st + '日続けています' : '';
+        button('今日の5問', 90, 480 + dy, 420, 74, startDaily, { primary: true, sub: t ? '今日の記録 ' + fmtTime(t.ms) + stTxt + '（もう一度もできます）' : st >= 2 ? st + '日続けています。今日の5問はまだです' : st === 1 ? '今日やると2日続きます' : '毎日かわる5問。5問目はむずかしい押し入れ' });
         button('どんどん遊ぶ', 90, 566 + dy, 420, 74, startEndless, { sub: 'Lv.' + endlessLevel + ' から。しまうたびに少し大きくなります' });
         button('番号で遊ぶ', 90, 652 + dy, 420, 74, openCode, { sub: '番号（例 7-3021）を入れると、同じ押し入れが出ます' });
         text((soundOn ? '音あり' : '音なし') + '（M で切りかえ）', W / 2, 760 + dy, 14, C.sub, 'center');

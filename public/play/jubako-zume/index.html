@@ -152,11 +152,15 @@
       }
       function streakOf(days, today) {
         const s = new Set(days);
-        let d = s.has(today) ? today : shiftYmd(today, -1);
+        // 1日休んでもつながる（休んだ日は数えない）。2日続けて休むと終わり。src/lib/daily.ts と同じ
+        let d = today;
+        if (!s.has(d)) d = shiftYmd(today, -1);
+        if (!s.has(d)) d = shiftYmd(today, -2);
         let n = 0;
         while (s.has(d)) {
           n++;
-          d = shiftYmd(d, -1);
+          const prev = shiftYmd(d, -1);
+          d = s.has(prev) ? prev : shiftYmd(d, -2);
         }
         return n;
       }
@@ -174,6 +178,19 @@
       }
       function currentStreak() {
         return streakOf(loadDays(), ymdStr(jstToday().ymd));
+      }
+      // 遊びに来られるよう、コピーする文の最後にゲームのページの URL を付ける（サイトの「いまの結果をコピー」と同じ形）
+      function pageUrl() {
+        try {
+          return new URL('../../games/' + SLUG + '/', location.href).href;
+        } catch (e) {
+          return '';
+        }
+      }
+      function postResult(text) {
+        try {
+          parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
+        } catch (e) {}
       }
       function makeDeck(rand) {
         const d = [];
@@ -199,7 +216,7 @@
         try {
           localStorage.setItem(
             'arcade:record:' + SLUG,
-            JSON.stringify({ label: 'さいこう ' + best + '点' + (currentStreak() >= 2 ? '・' + currentStreak() + '日連続' : ''), updatedAt: Date.now() }),
+            JSON.stringify({ label: 'さいこう ' + best + '点' + (currentStreak() >= 2 ? '・' + currentStreak() + '日続けています' : ''), updatedAt: Date.now() }),
           );
         } catch (e) {}
       }
@@ -895,13 +912,17 @@
         if (mode === 'daily') markDailyDone(dayInfo.ymd);
         publishRecord();
         final = { total, newBest, rank: rankOf(total), shown: 0 };
+        if (mode === 'daily') postResult(dailyBody());
         state = 'over';
         resultAt = t;
         hideResult = false;
         sfxFinal(final.rank);
       }
+      function dailyBody() {
+        return `重箱づめ ${dayInfo.m}/${dayInfo.day} 今日の重箱 ${final.total}点「${RANKS[final.rank].name}」` + (currentStreak() >= 2 ? `\n${currentStreak()}日続けています` : '');
+      }
       function copyResult() {
-        const text = `重箱づめ ${dayInfo.m}月${dayInfo.day}日の今日の重箱 ${final.total}点「${RANKS[final.rank].name}」` + (currentStreak() >= 2 ? `\n${currentStreak()}日続けています` : '');
+        const text = dailyBody() + (pageUrl() ? '\n' + pageUrl() : '');
         const ok = () => (toast = { text: 'コピーしました', until: t + 2 });
         const ng = () => (toast = { text: 'コピーできませんでした', until: t + 2 });
         try {
@@ -1471,7 +1492,7 @@
         if (final.newBest) txt('新記録！', 480, 712, 22, '#b3261a', 'left', 'bold');
         if (mode === 'daily') {
           const st = currentStreak();
-          const dtxt = `今日の記録 ${dailyBest(dayInfo.ymd)}点` + (st >= 2 ? `　${st}日続けています` : '　今日が1日目。あしたも来ると2日');
+          const dtxt = `今日の記録 ${dailyBest(dayInfo.ymd)}点` + (st >= 2 ? `　${st}日続けています` : '　今日が1日目。あしたも来ると2日続きます');
           txt(dtxt, 360, 748, 20, '#7a5030', 'center', 'normal', 600);
         }
         btn('restart', 80, 780, 270, 64, 'もう一度', { primary: true, size: 26 });

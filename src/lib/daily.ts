@@ -43,18 +43,28 @@ export function shiftYmd(ymd: string, n: number): string {
 }
 
 /**
- * Days in a row up to today. A streak that ended yesterday still counts
- * (the visitor can keep it going today); one that ended earlier is 0.
+ * Days kept up, counting back from today. One missed day in a row does not break it
+ * (people skip a day; losing a 20-day run to one busy day made them stop), but the
+ * missed day itself is not counted. Two missed days in a row end it.
+ * Games inline this same loop; keep them in sync.
  */
 export function currentStreak(days: readonly string[], today: string): number {
   const set = new Set(days);
-  let d = set.has(today) ? today : shiftYmd(today, -1);
+  let d = today;
+  if (!set.has(d)) d = shiftYmd(today, -1);
+  if (!set.has(d)) d = shiftYmd(today, -2);
   let n = 0;
   while (set.has(d)) {
     n++;
-    d = shiftYmd(d, -1);
+    const prev = shiftYmd(d, -1);
+    d = set.has(prev) ? prev : shiftYmd(d, -2);
   }
   return n;
+}
+
+/** Result-screen line, the same wording in every daily game. */
+export function streakLine(streak: number): string {
+  return streak >= 2 ? `${streak}日続けています` : '今日が1日目。あしたも来ると2日続きます';
 }
 
 /** Short Japanese status for the top page, or '' when the visitor never played. */
@@ -63,6 +73,10 @@ export function dailyStatus(days: readonly string[], today: string): string {
   const streak = currentStreak(days, today);
   const done = days.includes(today);
   if (done) return streak > 1 ? `今日は済み・${streak}日続けています` : '今日は済み';
-  if (streak > 0) return `${streak}日続けています。今日はまだ`;
+  if (streak === 1) return '今日やると2日続きます';
+  if (streak > 0) {
+    const yesterday = shiftYmd(today, -1);
+    return days.includes(yesterday) ? `${streak}日続けています。今日はまだ` : `${streak}日続けています。今日やればつながります`;
+  }
   return '今日はまだ';
 }
