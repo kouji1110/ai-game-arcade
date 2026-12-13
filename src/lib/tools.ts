@@ -29,6 +29,14 @@ export const TOOLS: Tool[] = [
     draft: false,
     aiTools: ['Claude Opus 5.5', 'Claude Sonnet 5.5'],
   },
+  {
+    slug: 'tsumetaku-mienai',
+    title: 'この返事、冷たく見えない？',
+    summary: '送る前のメッセージを、読む人（友だち・上司・いそがしい人・落ちこんでいる人）ごとに見て、きつく読まれそうな所と、相手の心の声を出します。',
+    publishedAt: '2026-12-13',
+    draft: false,
+    aiTools: ['Claude Opus 5.5'],
+  },
 ];
 
 /** 下書きをのぞき、新しい順（同じ日はタイトル順）。新しい配列を返す。 */

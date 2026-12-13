@@ -769,6 +769,8 @@
       let kbActive = false;
       let hover = -1;
       let drag = null;
+      let pick = -1; // 指で遊ぶとき: 1回目のタップで仮に置く仕切り
+      let pickTold = false;
       let particles = [];
       let toast = { text: '', until: 0 };
       let ui = [];
@@ -796,6 +798,7 @@
         hideResult = false;
         showHelp = false;
         drag = null;
+        pick = -1;
         cursor = 5;
         curPopAt = t;
         state = 'playing';
@@ -806,6 +809,7 @@
       }
       function place(cell, from) {
         if (state !== 'playing' || !curCard || board[cell]) return;
+        pick = -1;
         board[cell] = curCard;
         anims[cell] = { t0: t, f: fromRect(from) };
         placedN++;
@@ -985,7 +989,17 @@
         if (state === 'playing' && !showHelp) {
           const c = cellAt(p);
           if (c >= 0) {
-            if (!board[c]) place(c);
+            if (board[c]) return;
+            if (e.pointerType === 'mouse' || pick === c) {
+              place(c);
+            } else {
+              // 指は1回目で仮に置き、同じ仕切りをもう一度さわると置く（さわった瞬間に置かれないように）
+              pick = c;
+              if (!pickTold) {
+                pickTold = true;
+                toast = { text: 'もう一度タップで置く', until: t + 1.6 };
+              }
+            }
             return;
           }
           if (curCard && inRect(p, CUR.x, CUR.y, CUR.s, CUR.s)) drag = { x: p.x, y: p.y, sx: p.x, sy: p.y, moved: false };
@@ -1209,8 +1223,17 @@
             }
           }
         }
+        // 指で仮に置いた札（うすく）
+        if (pick >= 0 && state === 'playing' && curCard && !board[pick] && !showHelp) {
+          const c = cellXY(pick);
+          const m = 6;
+          ctx.save();
+          ctx.globalAlpha = 0.55 + 0.1 * Math.sin(t * 5);
+          drawCard(curCard, c.x + m, c.y + m, CELL - m * 2, {});
+          ctx.restore();
+        }
         // cursor / hover
-        const hi = kbActive && state === 'playing' ? cursor : hover;
+        const hi = kbActive && state === 'playing' ? cursor : pick >= 0 ? pick : hover;
         if (hi >= 0 && state === 'playing' && !board[hi]) {
           const c = cellXY(hi);
           ctx.save();
@@ -1336,7 +1359,7 @@
         }
         btn('help', BTN_HELP.x, BTN_HELP.y, BTN_HELP.w, BTN_HELP.h, '得点表', { size: 22 });
         btn('sound', BTN_SND.x, BTN_SND.y, BTN_SND.w, BTN_SND.h, sound ? '音 ON' : '音 OFF', { size: 22 });
-        txt('空いた仕切りをタップして置く', 360, 957 - 8, 16, 'rgba(240,222,180,0.55)', 'center', 'normal');
+        txt(pick >= 0 ? 'もう一度タップで置く・ほかの仕切りで選びなおし' : '空いた仕切りを選ぶ（指は2回タップで置く）', 360, 957 - 8, 16, 'rgba(240,222,180,0.55)', 'center', 'normal');
       }
       function drawHelp() {
         ctx.fillStyle = 'rgba(15,8,3,0.62)';
