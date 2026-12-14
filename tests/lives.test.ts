@@ -99,7 +99,7 @@ describe('years', () => {
   });
 
   it('labels progress', () => {
-    expect(progressLabel(1934, 2, false)).toBe('いま2歳まで（1936年）');
+    expect(progressLabel(1934, 2, false)).toBe('2歳まで書きました（1936年）');
     expect(progressLabel(1934, 85, true)).toBe('85歳まで・完結（2019年）');
     expect(progressLabel(1934, -1, false)).toBe('まだ書いていません');
   });

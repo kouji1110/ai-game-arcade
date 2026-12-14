@@ -50,19 +50,63 @@ const countries = new Set(people.map((p) => p.data.country)).size;
     <p class="lives-note">大事な年には、長めの場面もあります。今日より先の年は、AIが考えた未来として書きます。人物はすべて架空です。</p>
   </section>
 
+  <section class="lives-resume" data-lives-resume hidden aria-labelledby="resume-title">
+    <h2 class="lives-sub" id="resume-title">続きから読む</h2>
+    <ul data-lives-resume-list></ul>
+  </section>
+
   <div class="lives-ways">
     <a class="lives-way" href={lifeTimelinePath(base)}>
       <span class="way-label">もう1つの読み方</span>
       <strong>年表で読む</strong>
       <span>同じ年を、何人もの目で。ある人が生まれた年に、別の人は港で働いている。</span>
     </a>
-    <p class="lives-count">いま {people.length}人・{countries}か国・のべ{total}年・つながり{crossingCount(people)}か所</p>
+    <p class="lives-count">いま{people.length}人（{countries}か国）。書いた年は合わせて{total}年です。</p>
   </div>
+
+  <h2 class="lives-sub">1人を0歳から読む</h2>
+  {
+    groups.map(({ decade, list }) => (
+      <>
+        {groups.length > 1 && <h3 class="lives-decade">{decade}年代に生まれた人</h3>}
+        <ol class="lives-shelf">
+          {list.map(({ p, entries, upTo }) => (
+            <li>
+              <a
+                class="life-card"
+                href={lifePath(base, p.id)}
+                data-life={p.id}
+                data-ages={entries.map((e) => e.age).join(',')}
+                data-name={p.data.short}
+              >
+                <span class="life-born">
+                  {p.data.born}年・{p.data.bornPlace}（{p.data.country}）
+                </span>
+                <span class="life-name">{p.data.name}</span>
+                <span class="life-desc">{p.data.description}</span>
+                <span class="life-years" aria-hidden="true">
+                  {entries.map((e) => (
+                    <i class:list={{ scene: !!e.scene }} />
+                  ))}
+                </span>
+                <span class="life-progress">{progressLabel(p.data.born, upTo, p.data.ended)}</span>
+                <span class="life-news" hidden />
+              </a>
+            </li>
+          ))}
+        </ol>
+      </>
+    ))
+  }
+  <p class="lives-foot">四角1つが1年です。朱色の四角は、長めの場面がある年です。</p>
 
   {
     links.length > 0 && (
-      <section class="lives-links" aria-labelledby="links-title">
-        <h2 class="lives-sub" id="links-title">見つかったつながり</h2>
+      <details class="lives-links">
+        <summary>
+          <span class="lives-sub-like">一生どうしが重なったところ</span>
+          <span class="ll-hint">（{crossingCount(people)}か所。先に読むと、自分で気づく楽しみが減ります）</span>
+        </summary>
         <ul>
           {links.map((l) => (
             <li>
@@ -75,39 +119,56 @@ const countries = new Set(people.map((p) => p.data.country)).size;
             </li>
           ))}
         </ul>
-      </section>
+      </details>
     )
   }
-
-  <h2 class="lives-sub">1人を0歳から読む</h2>
-  {
-    groups.map(({ decade, list }) => (
-      <>
-        {groups.length > 1 && <h3 class="lives-decade">{decade}年代に生まれた人</h3>}
-        <ol class="lives-shelf">
-          {list.map(({ p, entries, upTo }) => (
-            <li>
-              <a class="life-card" href={lifePath(base, p.id)}>
-                <span class="life-born">
-                  {p.data.born}年・{p.data.bornPlace}（{p.data.country}）
-                </span>
-                <span class="life-name">{p.data.name}</span>
-                <span class="life-desc">{p.data.description}</span>
-                <span class="life-years" aria-hidden="true">
-                  {entries.map((e) => (
-                    <i class:list={{ scene: !!e.scene }} />
-                  ))}
-                </span>
-                <span class="life-progress">{progressLabel(p.data.born, upTo, p.data.ended)}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </>
-    ))
-  }
-  <p class="lives-foot">四角1つが1年です。朱色の四角は、長めの場面がある年です。</p>
 </BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { LIFE_SHIORI_KEY, lifeNews, newsLabel, nextAge, parseLifeShiori } from '../../lib/life-shiori';
+
+  /** 「前に来たときから2年ぶん増えました」 on the cards, and a 続きから row for returning readers. */
+  onPage('lives-shelf', () => {
+    const cards = document.querySelectorAll<HTMLAnchorElement>('a[data-life]');
+    const box = document.querySelector<HTMLElement>('[data-lives-resume]');
+    const list = document.querySelector<HTMLElement>('[data-lives-resume-list]');
+    if (!cards.length || !box || !list) return;
+    let marks;
+    try {
+      marks = parseLifeShiori(localStorage.getItem(LIFE_SHIORI_KEY));
+    } catch {
+      return;
+    }
+    const rows: { at: number; el: HTMLLIElement }[] = [];
+    for (const card of cards) {
+      const slug = card.dataset.life ?? '';
+      const ages = (card.dataset.ages ?? '').split(',').filter(Boolean).map(Number);
+      const news = lifeNews(marks[slug], ages);
+      const label = newsLabel(news);
+      const age = nextAge(news);
+      if (!label || age === undefined) continue;
+      const badge = card.querySelector<HTMLElement>('.life-news');
+      if (badge) {
+        badge.textContent = label;
+        badge.hidden = false;
+      }
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = `${card.pathname}#age-${age}`;
+      const name = document.createElement('strong');
+      name.textContent = `${card.dataset.name ?? ''}の${age}歳から`;
+      const note = document.createElement('span');
+      note.textContent = label;
+      a.append(name, note);
+      li.append(a);
+      rows.push({ at: marks[slug]?.at ?? 0, el: li });
+    }
+    if (!rows.length) return;
+    list.replaceChildren(...rows.toSorted((x, y) => y.at - x.at).slice(0, 6).map((r) => r.el));
+    box.hidden = false;
+  });
+</script>
 
 <style>
   .lives-hero {
@@ -191,7 +252,61 @@ const countries = new Set(people.map((p) => p.data.country)).size;
     border-top: 1px solid var(--line-strong);
   }
   .lives-links {
-    margin: 0 0 36px;
+    margin: 32px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--line-strong);
+  }
+  .lives-links summary {
+    cursor: pointer;
+    padding: 4px 0 8px;
+  }
+  .lives-sub-like {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+  .ll-hint {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .lives-resume {
+    margin: 0 0 32px;
+  }
+  .lives-resume ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 8px;
+  }
+  .lives-resume :global(a) {
+    display: grid;
+    gap: 2px;
+    padding: 12px 16px;
+    border: 1px solid var(--line-strong);
+    border-left: 3px solid var(--accent);
+    color: inherit;
+    text-decoration: none;
+    background: var(--surface);
+  }
+  .lives-resume :global(a strong) {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+  .lives-resume :global(a span) {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .lives-resume :global(a:hover strong) {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .life-news {
+    font-size: 0.9rem;
+    color: var(--accent);
+    font-weight: 600;
   }
   .lives-links ul {
     list-style: none;
@@ -199,7 +314,7 @@ const countries = new Set(people.map((p) => p.data.country)).size;
     padding: 0;
     max-width: 48em;
   }
-  .lives-links li {
+  .lives-links ul li {
     display: grid;
     grid-template-columns: 13rem 1fr;
     gap: 2px 16px;
@@ -215,7 +330,7 @@ const countries = new Set(people.map((p) => p.data.country)).size;
     font-family: var(--serif);
   }
   @media (max-width: 560px) {
-    .lives-links li {
+    .lives-links ul li {
       grid-template-columns: 1fr;
     }
   }

@@ -42,9 +42,13 @@ const others = people.filter((p) => p.id !== person.id);
     <h1>{name}</h1>
     <p class="life-desc">{description}</p>
     <p class="life-progress">{progressLabel(born, upTo, ended)}</p>
+    <p class="life-back-note" data-life-note hidden>
+      <span data-life-note-text></span>
+      <a data-life-note-link href="#"></a>
+    </p>
   </header>
 
-  <ol class="life-years">
+  <ol class="life-years" data-life-slug={person.id}>
     {
       entries.map((e, i) => {
         const Scene = scenes.get(e.age);
@@ -54,9 +58,12 @@ const others = people.filter((p) => p.id !== person.id);
           <>
             {firstFuture === e && <li class="future-line">ここから先は、AIが考えた未来です</li>}
             {newDecade && i > 0 && <li class="decade-mark">{decadeOf(e.year)}年代</li>}
-            <li class="ly" id={`age-${e.age}`}>
+            <li class="ly" id={`age-${e.age}`} data-age={e.age}>
               <p class="ly-when">
                 <b>{e.age}歳</b>
+                <span class="ly-new" hidden>
+                  新しく書いた年
+                </span>
                 <a href={lifeTimelinePath(base, e.year)} title={`${e.year}年の年表へ`}>
                   {e.year}
                 </a>
@@ -127,6 +134,78 @@ const others = people.filter((p) => p.id !== person.id);
   }
 </BaseLayout>
 
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { LIFE_SHIORI_KEY, lifeNews, markLife, nextAge, parseLifeShiori } from '../../lib/life-shiori';
+
+  /**
+   * しおり: marks the years added since the last visit, offers 「続きを読む」, and remembers
+   * the oldest year the reader has scrolled past (saved in this browser only).
+   */
+  onPage('life-shiori', (signal) => {
+    const list = document.querySelector<HTMLElement>('[data-life-slug]');
+    if (!list) return;
+    const slug = list.dataset.lifeSlug ?? '';
+    const items = [...list.querySelectorAll<HTMLElement>('li[data-age]')];
+    const ages = items.map((li) => Number(li.dataset.age));
+    const newest = Math.max(...ages);
+    const load = () => parseLifeShiori(localStorage.getItem(LIFE_SHIORI_KEY));
+    let mark;
+    try {
+      mark = load()[slug];
+      localStorage.setItem(LIFE_SHIORI_KEY, JSON.stringify(markLife(load(), slug, { seen: newest }, Date.now())));
+    } catch {
+      return;
+    }
+    const news = lifeNews(mark, ages);
+    for (const li of items) {
+      if (news.added.includes(Number(li.dataset.age))) li.querySelector<HTMLElement>('.ly-new')?.removeAttribute('hidden');
+    }
+    const age = nextAge(news);
+    const note = document.querySelector<HTMLElement>('[data-life-note]');
+    const text = document.querySelector<HTMLElement>('[data-life-note-text]');
+    const link = document.querySelector<HTMLAnchorElement>('[data-life-note-link]');
+    if (age !== undefined && note && text && link && !location.hash) {
+      text.textContent = news.added.length
+        ? `前に来たときから、${news.added.length}年ぶん増えました。`
+        : `前は${mark!.read}歳まで読みました。`;
+      link.textContent = `${age}歳から読む →`;
+      link.href = `#age-${age}`;
+      note.hidden = false;
+    }
+
+    // The oldest year whose bottom has come into view counts as read.
+    let read = mark?.read ?? -1;
+    let queued = false;
+    const check = () => {
+      queued = false;
+      if (signal.aborted) return;
+      const bottom = window.innerHeight;
+      let seenUpTo = read;
+      for (const li of items) {
+        if (li.getBoundingClientRect().bottom > bottom) break;
+        seenUpTo = Math.max(seenUpTo, Number(li.dataset.age));
+      }
+      if (seenUpTo <= read) return;
+      read = seenUpTo;
+      try {
+        localStorage.setItem(LIFE_SHIORI_KEY, JSON.stringify(markLife(load(), slug, { read }, Date.now())));
+      } catch {
+        /* storage is optional */
+      }
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (queued) return;
+        queued = true;
+        setTimeout(check, 400);
+      },
+      { passive: true, signal },
+    );
+  });
+</script>
+
 <style>
   .life-head {
     margin: 8px 0 28px;
@@ -153,6 +232,29 @@ const others = people.filter((p) => p.id !== person.id);
     margin: 0;
     color: var(--muted);
     font-size: 0.9rem;
+  }
+  .life-back-note {
+    margin: 14px 0 0;
+    padding: 10px 14px;
+    max-width: 36em;
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    font-size: 0.95rem;
+  }
+  .life-back-note a {
+    margin-left: 0.5em;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .ly-when {
+    flex-wrap: wrap;
+  }
+  .ly-new {
+    order: 3;
+    flex-basis: 100%;
+    font-size: 0.75rem;
+    color: var(--accent);
+    font-weight: 600;
   }
   .life-years {
     list-style: none;

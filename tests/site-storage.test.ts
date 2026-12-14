@@ -14,6 +14,7 @@ describe('siteStorage', () => {
       'aga-shiori',
       'aga-seen',
       'aga-hours',
+      'aga-lives',
       'poi-ichimai:v1',
       'star-catcher:best',
       'poi-ichimai2:x',
@@ -23,7 +24,7 @@ describe('siteStorage', () => {
       records: ['arcade:record:star-catcher'],
       saves: ['poi-ichimai:v1', 'sekken-suberi-v1', 'star-catcher:best'],
       tools: ['tool:koe-no-jikan:draft'],
-      reader: ['aga-hours', 'aga-reader', 'aga-seen', 'aga-shiori', 'aga-textsize'],
+      reader: ['aga-hours', 'aga-lives', 'aga-reader', 'aga-seen', 'aga-shiori', 'aga-textsize'],
     });
   });
 
