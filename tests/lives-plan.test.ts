@@ -76,7 +76,7 @@ describe('the real notes', () => {
   const people = readdirSync(pub)
     .filter((f) => f.endsWith('.md'))
     .map((f) => f.replace(/\.md$/, ''));
-  const chapterOf = (slug: string) =>
+  const chapterOf = (slug: string): ({ file: string } & Record<string, unknown>)[] =>
     existsSync(`${pub}/${slug}`)
       ? readdirSync(`${pub}/${slug}`).map((f) => ({ file: f, ...frontMatter(readFileSync(`${pub}/${slug}/${f}`, 'utf8')) }))
       : [];
