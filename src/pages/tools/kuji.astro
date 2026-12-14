@@ -102,7 +102,7 @@ const base = import.meta.env.BASE_URL;
   .kuji-steps li {
     counter-increment: k;
     padding: 12px 14px 14px 0;
-    font-size: 0.88rem;
+    font-size: var(--fs-sm);
     line-height: 1.7;
     color: var(--muted);
     border-bottom: 1px solid var(--line);
@@ -110,7 +110,7 @@ const base = import.meta.env.BASE_URL;
   .kuji-steps b {
     display: block;
     color: var(--text);
-    font-size: 0.95rem;
+    font-size: var(--fs-md);
     margin-bottom: 2px;
   }
   .kuji-steps b::before {
@@ -135,18 +135,18 @@ const base = import.meta.env.BASE_URL;
     gap: 4px 10px;
     margin: 0 0 14px;
     font-family: var(--serif);
-    font-size: 1.3rem;
+    font-size: var(--fs-xl);
   }
   .kuji-part h2 span {
     font-family: var(--mono);
-    font-size: 0.95rem;
+    font-size: var(--fs-md);
     color: var(--bg);
     background: var(--accent);
     padding: 1px 8px;
   }
   .kuji-part h2 small {
     font-family: var(--sans);
-    font-size: 0.82rem;
+    font-size: var(--fs-xs);
     font-weight: 400;
     color: var(--muted);
   }
@@ -162,7 +162,7 @@ const base = import.meta.env.BASE_URL;
     margin-top: 6px;
     padding: 10px 12px;
     font: inherit;
-    font-size: 1rem;
+    font-size: var(--fs-base);
     font-weight: 400;
     color: var(--text);
     background: var(--bg);
@@ -175,7 +175,7 @@ const base = import.meta.env.BASE_URL;
   }
   .kuji-error {
     color: var(--accent);
-    font-size: 0.88rem;
+    font-size: var(--fs-sm);
     margin: 0;
     min-height: 0;
   }
@@ -196,7 +196,7 @@ const base = import.meta.env.BASE_URL;
   }
   .kuji-msg {
     font-family: var(--mono);
-    font-size: 1.05rem;
+    font-size: var(--fs-lg);
     overflow-wrap: anywhere;
     background: var(--surface);
     padding: 10px 12px;
@@ -205,7 +205,7 @@ const base = import.meta.env.BASE_URL;
   .kuji-later summary {
     cursor: pointer;
     font-weight: 700;
-    font-size: 0.92rem;
+    font-size: var(--fs-md);
   }
   .kuji-later[open] summary {
     margin-bottom: 8px;
@@ -217,7 +217,7 @@ const base = import.meta.env.BASE_URL;
   .kuji-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.9rem;
+    font-size: var(--fs-md);
   }
   .kuji-table th,
   .kuji-table td {
@@ -227,7 +227,7 @@ const base = import.meta.env.BASE_URL;
     white-space: nowrap;
   }
   .kuji-table th {
-    font-size: 0.78rem;
+    font-size: var(--fs-xs);
     color: var(--muted);
     border-bottom-color: var(--line-strong);
   }
@@ -249,7 +249,7 @@ const base = import.meta.env.BASE_URL;
   }
   .kuji-result p {
     margin: 0 0 8px;
-    font-size: 0.92rem;
+    font-size: var(--fs-md);
   }
   .kuji-order {
     list-style: none;
@@ -263,7 +263,7 @@ const base = import.meta.env.BASE_URL;
     gap: 16px;
     padding: 10px 0;
     border-bottom: 1px solid var(--line);
-    font-size: 1.1rem;
+    font-size: var(--fs-lg);
     opacity: 0;
     transform: translateY(4px);
     animation: kuji-in 0.35s ease-out forwards;
@@ -271,12 +271,12 @@ const base = import.meta.env.BASE_URL;
   .kuji-order li b {
     font-family: var(--mono);
     font-weight: 400;
-    font-size: 0.85rem;
+    font-size: var(--fs-sm);
     color: var(--muted);
     min-width: 3.2em;
   }
   .kuji-order li:first-child {
-    font-size: 1.6rem;
+    font-size: var(--fs-2xl);
     font-family: var(--serif);
     font-weight: 700;
   }

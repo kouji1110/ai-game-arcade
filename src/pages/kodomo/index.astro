@@ -69,7 +69,7 @@ const entries = kidsGames(publishedGames(await getCollection('games')));
   .kids-note {
     max-width: 44em;
     margin: 24px 0 8px;
-    font-size: 0.9rem;
+    font-size: var(--fs-md);
     color: var(--muted);
   }
   .kids-list {
@@ -107,7 +107,7 @@ const entries = kidsGames(publishedGames(await getCollection('games')));
     padding: 6px 12px;
     background: var(--text);
     color: var(--bg);
-    font-size: 1.05rem;
+    font-size: var(--fs-lg);
     font-weight: 700;
     letter-spacing: 0.06em;
   }
@@ -200,7 +200,7 @@ const entries = kidsGames(publishedGames(await getCollection('games')));
     padding: 16px 32px;
     background: var(--accent);
     color: var(--on-accent);
-    font-size: 1.5rem;
+    font-size: var(--fs-2xl);
     font-weight: 700;
     letter-spacing: 0.2em;
     text-align: center;
@@ -212,7 +212,7 @@ const entries = kidsGames(publishedGames(await getCollection('games')));
     color: var(--bg);
   }
   .kids-more {
-    font-size: 0.9rem;
+    font-size: var(--fs-md);
     color: var(--muted);
   }
   @media (max-width: 520px) {

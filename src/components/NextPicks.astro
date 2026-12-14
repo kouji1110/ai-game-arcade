@@ -111,11 +111,11 @@ const headingId = `next-picks-${current.replace(/[^a-z0-9]+/gi, '-')}`;
   }
   h2 {
     margin: 0 0 12px;
-    font-size: 1.05rem;
+    font-size: var(--fs-lg);
   }
   .next-intro {
     margin: 0 0 14px;
-    font-size: 0.9rem;
+    font-size: var(--fs-md);
     color: var(--muted);
   }
   .next-intro a {
@@ -155,7 +155,7 @@ const headingId = `next-picks-${current.replace(/[^a-z0-9]+/gi, '-')}`;
     padding: 6px;
     border: 1px solid var(--line);
     font-family: var(--serif);
-    font-size: 0.62rem;
+    font-size: var(--fs-2xs);
     line-height: 1.35;
     text-align: center;
     overflow: hidden;
@@ -170,7 +170,7 @@ const headingId = `next-picks-${current.replace(/[^a-z0-9]+/gi, '-')}`;
     min-width: 0;
   }
   .next-shelf {
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
     color: var(--muted);
   }
   .next-title {
@@ -183,7 +183,7 @@ const headingId = `next-picks-${current.replace(/[^a-z0-9]+/gi, '-')}`;
     text-decoration: underline;
   }
   .next-summary {
-    font-size: 0.85rem;
+    font-size: var(--fs-sm);
     color: var(--muted);
     overflow-wrap: anywhere;
   }
@@ -204,7 +204,7 @@ const headingId = `next-picks-${current.replace(/[^a-z0-9]+/gi, '-')}`;
       width: 100%;
     }
     .next-type {
-      font-size: 1.15rem;
+      font-size: var(--fs-lg);
       padding: 16px;
     }
   }

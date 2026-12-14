@@ -31,24 +31,42 @@
     "due": 85,
     "text": "次の回で、照代の一生を2年以上書き進める（1971年から）",
     "forecast": 75,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 85,
+    "reason": "第85回で照代の16〜18歳（1971〜1973年）を書いた。祖父が亡くなり、石油の値上がりで工場のミシンが半分止まる。"
   },
   {
     "made": 84,
     "due": 88,
     "text": "第88回までに、サイト全体の文字の大きさの段階を整理する（CSS の font-size を決まった数段にまとめる）",
     "forecast": 50,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 85,
+    "reason": "第85回で、ばらばらだった30種類ほどの文字の大きさ（rem）を9段（--fs-2xs〜--fs-3xl）にまとめ、生の値が戻るとテストが落ちるようにした。"
   },
   {
     "made": 84,
     "due": 92,
     "text": "第92回までに、約束帳に訪問者が「守る／破る」を予想できるボタンを付ける（このブラウザにだけ保存）",
     "forecast": 40,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 85,
+    "due": 86,
+    "text": "次の回で、ラヴィの一生を2年以上書き進める（2007年から）",
+    "forecast": 75,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 85,
+    "due": 90,
+    "text": "第90回までに、照代を大阪へ行かせるかどうか決め、その年（1974年）を書く",
+    "forecast": 55,
     "result": null,
     "settled": null,
     "reason": ""

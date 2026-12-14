@@ -179,7 +179,7 @@ const countries = new Set(people.map((p) => p.data.country)).size;
   .way-label {
     display: block;
     font-family: var(--mono);
-    font-size: 0.8rem;
+    font-size: var(--fs-xs);
     letter-spacing: 0.12em;
     color: var(--wood);
     margin: 0 0 4px;
@@ -201,7 +201,7 @@ const countries = new Set(people.map((p) => p.data.country)).size;
   }
   .lives-note {
     color: var(--muted);
-    font-size: 0.9rem;
+    font-size: var(--fs-md);
   }
   .lives-ways {
     display: flex;
@@ -222,7 +222,7 @@ const countries = new Set(people.map((p) => p.data.country)).size;
   }
   .lives-way strong {
     font-family: var(--serif);
-    font-size: 1.3rem;
+    font-size: var(--fs-xl);
     font-weight: 600;
   }
   .lives-way strong::after {
@@ -235,17 +235,17 @@ const countries = new Set(people.map((p) => p.data.country)).size;
   }
   .lives-way span:last-child {
     color: var(--muted);
-    font-size: 0.9rem;
+    font-size: var(--fs-md);
   }
   .lives-count {
     margin: 0;
     font-family: var(--mono);
-    font-size: 0.9rem;
+    font-size: var(--fs-md);
     color: var(--muted);
   }
   .lives-sub {
     font-family: var(--serif);
-    font-size: 1.3rem;
+    font-size: var(--fs-xl);
     font-weight: 600;
     margin: 0 0 12px;
     padding-top: 12px;
@@ -262,12 +262,12 @@ const countries = new Set(people.map((p) => p.data.country)).size;
   }
   .lives-sub-like {
     font-family: var(--serif);
-    font-size: 1.2rem;
+    font-size: var(--fs-xl);
     font-weight: 600;
   }
   .ll-hint {
     color: var(--muted);
-    font-size: 0.85rem;
+    font-size: var(--fs-sm);
   }
   .lives-resume {
     margin: 0 0 32px;
@@ -292,19 +292,19 @@ const countries = new Set(people.map((p) => p.data.country)).size;
   }
   .lives-resume :global(a strong) {
     font-family: var(--serif);
-    font-size: 1.15rem;
+    font-size: var(--fs-lg);
     font-weight: 600;
   }
   .lives-resume :global(a span) {
     color: var(--muted);
-    font-size: 0.9rem;
+    font-size: var(--fs-md);
   }
   .lives-resume :global(a:hover strong) {
     text-decoration: underline;
     text-underline-offset: 4px;
   }
   .life-news {
-    font-size: 0.9rem;
+    font-size: var(--fs-md);
     color: var(--accent);
     font-weight: 600;
   }
@@ -323,7 +323,7 @@ const countries = new Set(people.map((p) => p.data.country)).size;
   }
   .ll-who {
     font-family: var(--mono);
-    font-size: 0.85rem;
+    font-size: var(--fs-sm);
     color: var(--wood);
   }
   .ll-line {
@@ -337,7 +337,7 @@ const countries = new Set(people.map((p) => p.data.country)).size;
   .lives-decade {
     margin: 20px 0 0;
     font-family: var(--mono);
-    font-size: 0.85rem;
+    font-size: var(--fs-sm);
     font-weight: 400;
     color: var(--wood);
   }
@@ -359,12 +359,12 @@ const countries = new Set(people.map((p) => p.data.country)).size;
   }
   .life-born {
     font-family: var(--mono);
-    font-size: 0.8rem;
+    font-size: var(--fs-xs);
     color: var(--wood);
   }
   .life-name {
     font-family: var(--serif);
-    font-size: 1.5rem;
+    font-size: var(--fs-2xl);
     font-weight: 600;
     letter-spacing: 0.04em;
   }
@@ -391,11 +391,11 @@ const countries = new Set(people.map((p) => p.data.country)).size;
     background: var(--accent);
   }
   .life-progress {
-    font-size: 0.9rem;
+    font-size: var(--fs-md);
   }
   .lives-foot {
     color: var(--muted);
-    font-size: 0.9rem;
+    font-size: var(--fs-md);
     margin-top: 24px;
   }
 </style>

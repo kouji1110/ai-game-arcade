@@ -17,6 +17,16 @@
   --accent-2: #141311;
   --on-accent: #fff;
   --radius: 2px;
+  /* Type scale: every font-size in rem uses one of these steps (tests/type-scale.test.ts). */
+  --fs-2xs: 0.7rem;
+  --fs-xs: 0.8rem;
+  --fs-sm: 0.86rem;
+  --fs-md: 0.92rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.1rem;
+  --fs-xl: 1.3rem;
+  --fs-2xl: 1.5rem;
+  --fs-3xl: 2rem;
   --page: min(1200px, 100% - 40px);
   --sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN',
     'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
@@ -148,7 +158,7 @@ main:focus {
   color: var(--text);
   font-family: var(--serif);
   font-weight: 600;
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
   letter-spacing: 0.01em;
   text-decoration: none;
   white-space: nowrap;
@@ -169,7 +179,7 @@ main:focus {
   border-radius: 48% 52% 50% 47% / 51% 47% 53% 49%;
   color: var(--accent);
   font-family: var(--serif);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0;
   line-height: 1;
@@ -192,7 +202,7 @@ main:focus {
   position: relative;
   color: var(--muted);
   text-decoration: none;
-  font-size: 0.92rem;
+  font-size: var(--fs-md);
   font-weight: 500;
   padding: 6px 0;
   white-space: nowrap;
@@ -241,7 +251,7 @@ main:focus {
     min-height: 40px;
     padding: 0 2px 0 10px;
     font: inherit;
-    font-size: 0.9rem;
+    font-size: var(--fs-md);
     color: var(--text);
     background: transparent;
     border: 0;
@@ -299,7 +309,7 @@ main:focus {
   }
   .site-nav a {
     padding: 13px 0;
-    font-size: 1rem;
+    font-size: var(--fs-base);
     color: var(--text);
     border-top: 1px solid var(--line);
   }
@@ -320,7 +330,7 @@ main:focus {
   .menu-extra a {
     text-decoration: none;
     padding: 10px 0;
-    font-size: 0.9rem;
+    font-size: var(--fs-md);
     color: var(--muted);
   }
 }
@@ -336,7 +346,7 @@ main:focus {
 .site-badge {
   margin-left: 4px;
   font-family: var(--mono);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 400;
   letter-spacing: 0.02em;
   color: var(--muted);
@@ -349,7 +359,7 @@ main:focus {
 .text-size {
   flex: none;
   font: inherit;
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--text);
   background: transparent;
   border: 1px solid var(--line-strong);
@@ -381,7 +391,7 @@ html[data-text='large'] {
     width: 100%;
     margin-top: 10px;
     padding: 11px 10px;
-    font-size: 0.9rem;
+    font-size: var(--fs-md);
   }
 }
 
@@ -389,7 +399,7 @@ html[data-text='large'] {
 @media (max-width: 400px) {
   .logo {
     gap: 7px;
-    font-size: 0.94rem;
+    font-size: var(--fs-md);
   }
   .logo-mark {
     width: 27px;
@@ -398,18 +408,18 @@ html[data-text='large'] {
   .site-badge {
     margin-left: 0;
     padding: 1px 4px;
-    font-size: 0.68rem;
+    font-size: var(--fs-2xs);
   }
   .menu-toggle {
     gap: 5px;
     padding-left: 6px;
-    font-size: 0.85rem;
+    font-size: var(--fs-sm);
   }
 }
 
 @media (max-width: 350px) {
   .logo {
-    font-size: 0.86rem;
+    font-size: var(--fs-sm);
   }
   .menu-icon {
     display: none;
@@ -426,7 +436,7 @@ html[data-text='large'] {
   margin: 0 auto;
   border-top: 1px solid var(--line-strong);
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
   padding: 28px 0 40px;
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -449,7 +459,7 @@ html[data-text='large'] {
 
 .footer-copy {
   font-family: var(--mono);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
 }
 
 @media (max-width: 700px) {
@@ -490,19 +500,19 @@ html[data-text='large'] {
 
 .sec-head h2 {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
 }
 
 .sec-count {
   font-family: var(--mono);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
 .sec-more {
   margin-left: auto;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   white-space: nowrap;
   color: var(--text);
   text-decoration: none;
@@ -561,7 +571,7 @@ html[data-text='large'] {
 .mast-sub {
   grid-column: 1;
   margin: 0;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   color: var(--muted);
 }
 
@@ -574,7 +584,7 @@ html[data-text='large'] {
 .mast-new h2 {
   margin: 0 0 6px;
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--accent);
 }
@@ -603,12 +613,12 @@ html[data-text='large'] {
 
 .mast-new time {
   font-family: var(--mono);
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
 .mast-kind {
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -744,7 +754,7 @@ html[data-text='large'] {
 
 .today-label {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--accent);
@@ -753,13 +763,13 @@ html[data-text='large'] {
 .today-label small {
   margin-left: 8px;
   font-family: var(--mono);
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   font-weight: 400;
   color: var(--muted);
 }
 
 .today-kind {
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
@@ -773,7 +783,7 @@ html[data-text='large'] {
 }
 
 .today-desc {
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
   line-height: 1.7;
 }
 
@@ -793,7 +803,7 @@ html[data-text='large'] {
 
 .today-side h2 {
   margin: 0 0 4px;
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--muted);
 }
@@ -819,17 +829,17 @@ html[data-text='large'] {
 }
 
 .today-side li strong {
-  font-size: 1.05rem;
+  font-size: var(--fs-lg);
 }
 
 .today-side li span {
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   color: var(--muted);
 }
 
 .today-side .daily-status {
   font-style: normal;
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
   color: var(--accent);
 }
@@ -856,7 +866,7 @@ html[data-text='large'] {
   flex-wrap: wrap;
   gap: 4px 16px;
   margin: 14px 0 0;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
 }
 
 .today-counts a {
@@ -921,7 +931,7 @@ html[data-text='large'] {
 }
 
 .home-log-head {
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--muted);
 }
@@ -939,12 +949,12 @@ html[data-text='large'] {
 
 .home-log-label {
   margin-top: 4px;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   color: var(--accent);
 }
 
 .home-log strong {
-  font-size: 0.92rem;
+  font-size: var(--fs-md);
   font-weight: 500;
   line-height: 1.7;
 }
@@ -955,7 +965,7 @@ html[data-text='large'] {
 
 .home-pledges-h {
   margin: 0 0 4px;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--muted);
 }
@@ -976,7 +986,7 @@ html[data-text='large'] {
   display: grid;
   grid-template-columns: 3.2em 1fr;
   column-gap: 8px;
-  font-size: 0.86rem;
+  font-size: var(--fs-sm);
   line-height: 1.6;
 }
 
@@ -988,7 +998,7 @@ html[data-text='large'] {
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   font-family: var(--mono);
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   text-align: center;
 }
 
@@ -1008,12 +1018,12 @@ html[data-text='large'] {
 }
 
 .pledge-due {
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
 .home-log-more {
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   color: var(--muted);
   text-decoration: none;
 }
@@ -1041,7 +1051,7 @@ html[data-text='large'] {
 
 .since-last h2 {
   margin: 0 0 6px;
-  font-size: 0.9rem;
+  font-size: var(--fs-md);
   font-weight: 700;
 }
 
@@ -1068,21 +1078,21 @@ html[data-text='large'] {
 .since-count {
   margin-left: 0.4em;
   font-family: var(--mono);
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
   font-weight: 400;
 }
 
 .since-kind {
   margin-right: 0.6em;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   color: var(--accent);
 }
 
 .since-more {
   padding: 6px 0;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
 }
 
 /* ---------- Tag filter ---------- */
@@ -1091,7 +1101,7 @@ html[data-text='large'] {
   display: flex;
   gap: 4px 20px;
   margin: 0 0 24px;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   overflow-x: auto;
   scrollbar-width: none;
   white-space: nowrap;
@@ -1120,7 +1130,7 @@ html[data-text='large'] {
 .tag-list a small {
   margin-left: 0.3em;
   font-family: var(--mono);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
 }
 
 .tag-list a[aria-current='page'] {
@@ -1135,7 +1145,7 @@ html[data-text='large'] {
   align-items: center;
   gap: 8px 14px;
   margin: -8px 0 24px;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   color: var(--muted);
 }
 
@@ -1146,7 +1156,7 @@ html[data-text='large'] {
 .played-filter button,
 .btn {
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   padding: 7px 14px;
   border-radius: var(--radius);
   border: 1px solid var(--line-strong);
@@ -1205,7 +1215,7 @@ html[data-text='large'] {
 }
 
 .card-thumb-fallback {
-  font-size: 1.3rem;
+  font-size: var(--fs-xl);
   font-weight: 700;
   padding: 16px;
   text-align: center;
@@ -1219,7 +1229,7 @@ html[data-text='large'] {
   left: 0;
   background: var(--accent);
   color: var(--on-accent);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   padding: 3px 9px;
   letter-spacing: 0.04em;
@@ -1234,7 +1244,7 @@ html[data-text='large'] {
 }
 
 .card-title {
-  font-size: 1.12rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
   margin: 0 0 4px;
   /* Room for furigana on every card, so titles with and without it sit on the same line. */
@@ -1265,7 +1275,7 @@ html[data-text='large'] {
 
 .card-desc {
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   line-height: 1.65;
   margin: 0 0 10px;
   display: -webkit-box;
@@ -1279,19 +1289,19 @@ html[data-text='large'] {
   flex-wrap: wrap;
   gap: 2px 12px;
   align-items: baseline;
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
   margin: 0;
 }
 
 .card-meta time {
   font-family: var(--mono);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
 }
 
 .tag {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -1308,7 +1318,7 @@ a.tag:hover {
 
 .back {
   margin: 20px 0 8px;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
 }
 
 .back a {
@@ -1392,7 +1402,7 @@ a.tag:hover {
   gap: 10px 20px;
   align-items: center;
   margin: 14px 0 40px;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
 }
 
 .player-actions button {
@@ -1430,7 +1440,7 @@ a.tag:hover {
   flex-basis: 100%;
   order: 10;
   margin-top: -4px;
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
   overflow-wrap: anywhere;
 }
@@ -1448,7 +1458,7 @@ a.tag:hover {
 
 .game-info > p {
   margin: 0;
-  font-size: 1.02rem;
+  font-size: var(--fs-base);
   line-height: 1.9;
 }
 
@@ -1457,7 +1467,7 @@ a.tag:hover {
   grid-template-columns: max-content 1fr;
   gap: 0;
   margin: 0;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
 }
 
 .game-info dt,
@@ -1505,7 +1515,7 @@ a.tag:hover {
 
 .game-info dd .tag {
   margin-right: 10px;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
 }
 
 @media (max-width: 700px) {
@@ -1554,7 +1564,7 @@ a.tag:hover {
     column-gap: 16px;
   }
   .mystery-shelf .shelf-title {
-    font-size: 1.25rem;
+    font-size: var(--fs-xl);
   }
 }
 
@@ -1590,14 +1600,14 @@ a.tag:hover {
 }
 
 .shelf-genre {
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--accent);
   letter-spacing: 0.1em;
 }
 
 .shelf-title {
   font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
-  font-size: 1.5rem;
+  font-size: var(--fs-2xl);
   font-weight: 600;
   transition: color 0.15s ease;
 }
@@ -1607,7 +1617,7 @@ a.tag:hover {
 }
 
 .shelf-meta {
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
@@ -1621,7 +1631,7 @@ a.tag:hover {
   border: 1px solid currentColor;
   border-radius: 3px;
   font-family: inherit;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 500;
   color: var(--accent);
   vertical-align: 0.35em;
@@ -1646,7 +1656,7 @@ a.tag:hover {
   padding: 6px 0;
   color: inherit;
   text-decoration: none;
-  font-size: 0.92rem;
+  font-size: var(--fs-md);
 }
 
 .shelf-episodes .ep-no {
@@ -1688,7 +1698,7 @@ a.tag:hover {
   border-radius: var(--radius);
   padding: 4px 12px;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   cursor: pointer;
 }
 
@@ -1706,7 +1716,7 @@ a.tag:hover {
   background: var(--surface);
   border-left: 3px solid var(--accent);
   border-radius: 0;
-  font-size: 0.9rem;
+  font-size: var(--fs-md);
 }
 
 .shiori[hidden] {
@@ -1737,7 +1747,7 @@ a.tag:hover {
   border: 0;
   color: var(--muted);
   padding: 4px 10px;
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
   line-height: 1;
 }
 
@@ -1745,7 +1755,7 @@ a.tag:hover {
   display: inline-block;
   margin-left: 0.6em;
   font-family: inherit;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--muted);
@@ -1758,7 +1768,7 @@ a.tag:hover {
 
 .shelf-episodes .ep-mark {
   margin-left: auto;
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
@@ -1961,7 +1971,7 @@ a.tag:hover {
 .shelf-next {
   display: block;
   margin-top: 0.15rem;
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--ink-soft);
 }
 
@@ -1975,7 +1985,7 @@ a.tag:hover {
 
 .after-label {
   margin: 0 0 2px;
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   letter-spacing: 0.14em;
   color: var(--muted);
 }
@@ -2023,13 +2033,13 @@ a.tag:hover {
 }
 
 .slip-kicker {
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   letter-spacing: 0.16em;
   color: #8a6d3b;
 }
 
 .slip-title {
-  font-size: 1.2rem;
+  font-size: var(--fs-xl);
   font-weight: 600;
   letter-spacing: 0.05em;
   line-height: 1.5;
@@ -2041,7 +2051,7 @@ a.tag:hover {
 }
 
 .slip-desc {
-  font-size: 0.86rem;
+  font-size: var(--fs-sm);
   line-height: 1.75;
   color: #5d554a;
 }
@@ -2104,12 +2114,12 @@ a.tag:hover {
 
 .log-why h2 {
   margin: 0 0 6px;
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
 }
 
 .log-why p {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--fs-md);
   line-height: 1.8;
   color: var(--muted);
 }
@@ -2126,21 +2136,21 @@ a.tag:hover {
 }
 
 .log-stats dt {
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
   letter-spacing: 0.1em;
 }
 
 .log-stats dd {
   margin: 0;
-  font-size: 1.9rem;
+  font-size: var(--fs-3xl);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
 }
 
 .log-stats small {
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   font-weight: 400;
   color: var(--muted);
   margin-left: 2px;
@@ -2161,7 +2171,7 @@ a.tag:hover {
 
 .log-date {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--fs-base);
   position: sticky;
   top: 16px;
   align-self: start;
@@ -2169,7 +2179,7 @@ a.tag:hover {
 }
 
 .log-year {
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   font-weight: 400;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -2217,7 +2227,7 @@ a.tag:hover {
 }
 
 .log-title {
-  font-size: 1.08rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
   line-height: 1.5;
 }
@@ -2234,7 +2244,7 @@ a.tag:hover {
   display: grid;
   gap: 2px;
   margin: 2px 0 4px;
-  font-size: 0.92rem;
+  font-size: var(--fs-md);
   line-height: 1.7;
   color: var(--text);
 }
@@ -2266,7 +2276,7 @@ a.tag:hover {
   align-items: center;
   gap: 10px;
   margin: 0;
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
@@ -2290,7 +2300,7 @@ a.tag:hover {
   align-items: center;
   gap: 8px 16px;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   margin: 32px 0 0;
 }
 
@@ -2311,7 +2321,7 @@ a.tag:hover {
 
 .log-added-title {
   margin: 0 0 6px;
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
@@ -2332,12 +2342,12 @@ a.tag:hover {
   display: grid;
   grid-template-columns: 9em 1fr;
   gap: 12px;
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
 }
 
 .log-added-more summary {
   cursor: pointer;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   color: var(--muted);
   margin-top: 6px;
 }
@@ -2348,7 +2358,7 @@ a.tag:hover {
 
 .log-added-kind {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   padding-top: 0.15em;
 }
 
@@ -2364,7 +2374,7 @@ a.tag:hover {
   grid-template-columns: 4.5em 1fr;
   gap: 12px;
   margin-top: 10px;
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
 }
 
 .log-section:has(> ul:only-child) {
@@ -2377,7 +2387,7 @@ a.tag:hover {
   padding: 10px 0 10px 14px;
   border-left: 3px solid var(--accent);
   font-family: var(--serif);
-  font-size: 1.02rem;
+  font-size: var(--fs-base);
   line-height: 1.85;
 }
 
@@ -2390,7 +2400,7 @@ a.tag:hover {
 .log-label {
   margin: 0;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   padding-top: 0.2em;
 }
 
@@ -2435,7 +2445,7 @@ a.tag:hover {
 .log-note {
   margin-top: 24px;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
 }
 
 @media (max-width: 700px) {
@@ -2467,13 +2477,13 @@ a.tag:hover {
   align-items: baseline;
   gap: 8px;
   margin: 0;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   font-variant-numeric: tabular-nums;
 }
 
 .record-label {
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   white-space: nowrap;
 }
@@ -2508,7 +2518,7 @@ a.tag:hover {
     padding: 8px 12px;
     border-left: 2px solid var(--accent);
     color: var(--muted);
-    font-size: 0.9rem;
+    font-size: var(--fs-md);
     line-height: 1.5;
   }
   .rotate-hint svg {
@@ -2557,7 +2567,7 @@ a.tag:hover {
 .case-kicker {
   margin: 0;
   color: var(--accent);
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
   letter-spacing: 0.04em;
 }
 
@@ -2581,7 +2591,7 @@ a.tag:hover {
 .case-intro h2,
 .case-cast h2,
 .case-files h2 {
-  font-size: 1.05rem;
+  font-size: var(--fs-lg);
   margin: 2.6em 0 0.8em;
   padding-top: 10px;
   border-top: 1px solid var(--line-strong);
@@ -2590,7 +2600,7 @@ a.tag:hover {
 
 .case-intro table {
   border-collapse: collapse;
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
 }
 
 .case-intro th,
@@ -2639,7 +2649,7 @@ a.tag:hover {
 .cast-name small {
   display: block;
   font-weight: 400;
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
@@ -2660,11 +2670,11 @@ a.tag:hover {
 .pass-steps-title {
   margin: 22px 0 0;
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
 }
 
 .pass-steps-note {
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   color: var(--muted);
 }
 
@@ -2684,7 +2694,7 @@ a.tag:hover {
   grid-template-columns: 2.2em 1fr;
   padding: 9px 0;
   border-bottom: 1px solid var(--line);
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
 }
 
 .pass-steps li::before {
@@ -2738,7 +2748,7 @@ a.tag:hover {
 }
 
 .envelope-to {
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   color: var(--accent);
   align-self: flex-start;
   letter-spacing: 0.08em;
@@ -2746,7 +2756,7 @@ a.tag:hover {
 
 .envelope-name {
   margin-top: 4px;
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
 }
 
@@ -2796,19 +2806,19 @@ a.tag:hover {
   padding: 2px 10px;
   color: var(--accent);
   border: 1px solid currentColor;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   letter-spacing: 0.1em;
 }
 
 .seal-name {
   margin: 18px 0 12px;
-  font-size: 1.6rem;
+  font-size: var(--fs-2xl);
   font-weight: 700;
   line-height: 1.3;
 }
 
 .seal-note {
-  font-size: 0.92rem;
+  font-size: var(--fs-md);
   color: var(--muted);
   text-align: left;
 }
@@ -2850,14 +2860,14 @@ a.tag:hover {
   padding: 8px 0;
   background: var(--bg);
   border-bottom: 1px solid var(--line-strong);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   color: var(--muted);
 }
 
 .handout-bar button {
   margin: 0;
   padding: 8px 16px;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
 }
 
 .handout-toc {
@@ -3031,7 +3041,7 @@ a.tag:hover {
 
 .art-caption-meta {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
 }
 
 .art-hang.compact .art-frame {
@@ -3084,7 +3094,7 @@ a.tag:hover {
 .art-plate-meta {
   margin: 2px 0 0;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--fs-md);
   font-variant-numeric: tabular-nums;
 }
 
@@ -3101,7 +3111,7 @@ a.tag:hover {
   border-radius: var(--radius);
   padding: 8px 16px;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: var(--fs-md);
   cursor: pointer;
 }
 
@@ -3119,7 +3129,7 @@ a.tag:hover {
 .art-howto {
   margin: 0 0 8px;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--fs-md);
 }
 
 .art-lives {
@@ -3130,7 +3140,7 @@ a.tag:hover {
 }
 
 .art-lives h2 {
-  font-size: 1rem;
+  font-size: var(--fs-base);
   color: var(--muted);
   letter-spacing: 0.1em;
   margin: 0 0 6px;
@@ -3138,7 +3148,7 @@ a.tag:hover {
 
 .art-lives-lead {
   margin: 0 0 10px;
-  font-size: 0.9rem;
+  font-size: var(--fs-md);
   color: var(--muted);
 }
 
@@ -3164,7 +3174,7 @@ a.tag:hover {
 
 .art-lives-here {
   display: none;
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--accent);
 }
 
@@ -3179,7 +3189,7 @@ a.tag:hover {
 
 .art-note h2,
 .art-others h2 {
-  font-size: 1rem;
+  font-size: var(--fs-base);
   color: var(--muted);
   letter-spacing: 0.1em;
   margin: 0 0 12px;
@@ -3196,7 +3206,7 @@ a.tag:hover {
   gap: 4px 16px;
   margin: 20px 0 0;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--fs-md);
 }
 
 .art-note dd {
@@ -3252,30 +3262,30 @@ a.tag:hover {
 
 .daily-print-date {
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
   letter-spacing: 0.04em;
 }
 
 .daily-print figcaption strong {
   font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
-  font-size: 1.5rem;
+  font-size: var(--fs-2xl);
   font-weight: 600;
 }
 
 .daily-print-meta {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
 }
 
 .daily-print-note {
   margin-top: 6px;
-  font-size: 0.9rem;
+  font-size: var(--fs-md);
   line-height: 1.7;
 }
 
 .daily-print-link {
   margin-top: 4px;
-  font-size: 0.9rem;
+  font-size: var(--fs-md);
 }
 
 @media (max-width: 700px) {
@@ -3300,7 +3310,7 @@ a.tag:hover {
 }
 
 .about-block h2 {
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
   margin: 0 0 12px;
   letter-spacing: 0.04em;
 }
@@ -3340,7 +3350,7 @@ a.tag:hover {
 }
 
 .about-count dt {
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
@@ -3350,12 +3360,12 @@ a.tag:hover {
 
 .about-count dd {
   margin: 0;
-  font-size: 1.6rem;
+  font-size: var(--fs-2xl);
   font-variant-numeric: tabular-nums;
 }
 
 .about-count small {
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
   margin-left: 2px;
 }
@@ -3380,13 +3390,13 @@ a.tag:hover {
 }
 
 .storage-group h3 {
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
   margin: 0 0 6px;
 }
 
 .storage-note {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   margin: 0 0 6px !important;
 }
 
@@ -3401,7 +3411,7 @@ a.tag:hover {
   justify-content: space-between;
   gap: 12px;
   padding: 5px 0;
-  font-size: 0.92rem;
+  font-size: var(--fs-md);
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
@@ -3412,7 +3422,7 @@ a.tag:hover {
 
 .storage-group button {
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   color: var(--text);
   background: transparent;
   border: 1px solid var(--surface-2);
@@ -3428,7 +3438,7 @@ a.tag:hover {
 
 .storage-status {
   color: var(--accent);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   margin: 8px 0 0 !important;
   min-height: 1.2em;
 }
@@ -3471,7 +3481,7 @@ a.tag:hover {
 .clue summary::after {
   content: '開く';
   margin-left: auto;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
@@ -3521,7 +3531,7 @@ a.tag:hover {
 
 .clue-status {
   margin: 16px 0 0;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -3530,7 +3540,7 @@ a.tag:hover {
   margin: 0;
   padding: 12px 16px 16px;
   line-height: 1.8;
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
 }
 
 /* Furigana on titles of games marked こどもも */
@@ -3553,7 +3563,7 @@ ruby rt {
   padding: 1px 8px;
   border: 1px solid currentColor;
   border-radius: var(--radius);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
@@ -3569,18 +3579,18 @@ ruby rt {
 .memo-head {
   margin: 0;
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
 }
 
 .memo-lead {
   margin: 4px 0 10px;
-  font-size: 0.9rem;
+  font-size: var(--fs-md);
   color: var(--muted);
 }
 
 .memo-label {
   margin: 12px 0 4px;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
 }
 
@@ -3590,7 +3600,7 @@ ruby rt {
   list-style: none;
   display: grid;
   gap: 6px;
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
   line-height: 1.6;
 }
 
@@ -3630,7 +3640,7 @@ ruby rt {
 /* ---------- ツール ---------- */
 
 .tool-crumb {
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   margin: 0 0 8px !important;
 }
 
@@ -3648,7 +3658,7 @@ ruby rt {
 .tool label,
 .tool legend,
 .tool-label {
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
 }
 
@@ -3667,7 +3677,7 @@ ruby rt {
   width: 100%;
   margin-top: 6px;
   padding: 12px;
-  font-size: 1rem;
+  font-size: var(--fs-base);
   line-height: 1.8;
   resize: vertical;
 }
@@ -3675,7 +3685,7 @@ ruby rt {
 .tool select,
 .tool input[type='number'] {
   padding: 8px 10px;
-  font-size: 1rem;
+  font-size: var(--fs-base);
 }
 
 .tool input[type='number'] {
@@ -3694,7 +3704,7 @@ ruby rt {
 
 .tool-note {
   margin: 6px 0 0;
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
@@ -3754,14 +3764,14 @@ ruby rt {
   display: block;
   border: 1px solid var(--line-strong);
   padding: 8px 14px;
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
   line-height: 1.3;
 }
 
 .tool-seg small {
   display: block;
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: var(--fs-2xs);
   color: var(--muted);
 }
 
@@ -3804,7 +3814,7 @@ ruby rt {
 }
 
 .tool-meta {
-  font-size: 0.9rem;
+  font-size: var(--fs-md);
   color: var(--muted);
 }
 
@@ -3833,13 +3843,13 @@ ruby rt {
 }
 
 .tool-preview-head h2 {
-  font-size: 1.05rem;
+  font-size: var(--fs-lg);
   margin: 0;
 }
 
 .tool-btn {
   font: inherit;
-  font-size: 0.92rem;
+  font-size: var(--fs-md);
   color: var(--text);
   background: transparent;
   border: 1px solid var(--line-strong);
@@ -3874,7 +3884,7 @@ ruby rt {
   overflow-wrap: anywhere;
   line-height: 2.2;
   font-family: var(--serif);
-  font-size: 1.02rem;
+  font-size: var(--fs-base);
 }
 
 .tool-empty {
@@ -3890,7 +3900,7 @@ ruby rt {
   padding-left: 5px;
   border-left: 2px solid var(--accent);
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: var(--fs-2xs);
   font-weight: 400;
   line-height: 1.5;
   color: var(--accent);
@@ -3904,7 +3914,7 @@ ruby rt {
   border-top: 2px solid var(--accent);
   border-bottom: 1px solid var(--accent);
   font-family: var(--sans);
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
   line-height: 1.6;
   color: var(--accent);
   text-align: center;
@@ -3955,13 +3965,13 @@ html.practice-open {
 }
 
 .practice-clock b {
-  font-size: 1.5rem;
+  font-size: var(--fs-2xl);
   font-weight: 500;
   color: var(--text);
 }
 
 .practice-speed {
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
@@ -4005,7 +4015,7 @@ html.practice-open {
 .practice-hint {
   margin: 0;
   padding: 8px 16px;
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
   border-top: 1px solid var(--line);
 }
@@ -4086,7 +4096,7 @@ html.practice-open {
 
 .hour-lead {
   margin: 0 0 0.8rem;
-  font-size: 0.92rem;
+  font-size: var(--fs-md);
   line-height: 1.7;
 }
 
@@ -4101,7 +4111,7 @@ html.practice-open {
 
 .hour-strip li {
   border-inline-end: 1px solid var(--line);
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
@@ -4125,7 +4135,7 @@ html.practice-open {
 
 .hour-strip .hs-range {
   font-variant-numeric: tabular-nums;
-  font-size: 0.74rem;
+  font-size: var(--fs-xs);
 }
 
 .hour-strip .hs-state:empty {
@@ -4219,13 +4229,13 @@ html.practice-open {
 
 .pledge-book h2 {
   margin: 0 0 6px;
-  font-size: 1.05rem;
+  font-size: var(--fs-lg);
 }
 
 .pledge-intro,
 .pledge-stats {
   margin: 0 0 10px;
-  font-size: 0.9rem;
+  font-size: var(--fs-md);
   line-height: 1.8;
   color: var(--muted);
 }
@@ -4257,7 +4267,7 @@ html.practice-open {
   padding: 2px 0;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   text-align: center;
 }
 
@@ -4277,19 +4287,19 @@ html.practice-open {
 }
 
 .pledge-text {
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
   line-height: 1.6;
 }
 
 .pledge-meta {
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
 .pledge-reason {
   margin-top: 4px;
   font-family: var(--serif);
-  font-size: 0.92rem;
+  font-size: var(--fs-md);
 }
 
 .log-time {
