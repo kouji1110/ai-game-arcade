@@ -578,6 +578,68 @@
         width: 340px;
         height: 50px;
       }
+      /* ---------- 暗い表示（端末の設定に合わせる） ---------- */
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ink: #eee4cf;
+          --ink-soft: #b3a487;
+          --paper: #1b1712;
+          --tile: #2e271f;
+          --tile-edge: #54483a;
+          --red: #ff7a5c;
+          color-scheme: dark;
+        }
+        .tile,
+        .btn {
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.08),
+            0 3px 0 #0d0a07,
+            0 7px 12px rgba(0, 0, 0, 0.4);
+        }
+        .tile:active:not(.x):not(:disabled) {
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.08),
+            0 1px 0 #0d0a07,
+            0 3px 6px rgba(0, 0, 0, 0.4);
+        }
+        .cell.blank {
+          background: #14110d;
+          border-color: #3a3128;
+          box-shadow:
+            inset 0 3px 6px rgba(0, 0, 0, 0.5),
+            inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+        }
+        .tile .k {
+          color: #7d6f5b;
+        }
+        .tile.x {
+          color: #5e5446;
+          background: #221d17;
+          box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+        }
+        .chip {
+          border-color: #4a4033;
+          background: rgba(255, 255, 255, 0.04);
+        }
+        .chip:active {
+          background: #14110d;
+        }
+        #reveal .row,
+        #result .list .row {
+          border-bottom-color: #4a4033;
+        }
+        .btn.dark {
+          background: #eee4cf;
+          color: #1b1712;
+          border-color: #fff8e8;
+          box-shadow:
+            0 3px 0 #8a7c64,
+            0 7px 12px rgba(0, 0, 0, 0.4);
+        }
+        .btn.dark small {
+          color: #5a4d3c;
+        }
+      }
     </style>
   </head>
   <body>
@@ -749,11 +811,13 @@
           const c = document.createElement('canvas');
           c.width = c.height = 240;
           const g = c.getContext('2d');
-          g.fillStyle = '#f2ebd8';
+          const dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+          g.fillStyle = dark ? '#1b1712' : '#f2ebd8';
           g.fillRect(0, 0, 240, 240);
           const r = mulberry32(11);
           for (let i = 0; i < 2600; i++) {
-            g.fillStyle = r() < 0.5 ? 'rgba(120,90,40,' + (0.02 + r() * 0.05) + ')' : 'rgba(255,255,250,' + (0.1 + r() * 0.2) + ')';
+            if (dark) g.fillStyle = r() < 0.5 ? 'rgba(0,0,0,' + (0.1 + r() * 0.15) + ')' : 'rgba(255,240,210,' + (0.02 + r() * 0.04) + ')';
+            else g.fillStyle = r() < 0.5 ? 'rgba(120,90,40,' + (0.02 + r() * 0.05) + ')' : 'rgba(255,255,250,' + (0.1 + r() * 0.2) + ')';
             g.fillRect(r() * 240, r() * 240, 1 + r() * 1.5, 1 + r() * 1.5);
           }
           g.lineWidth = 0.6;
@@ -762,7 +826,7 @@
             const y = r() * 240;
             const a = r() * 6.28;
             const l = 4 + r() * 12;
-            g.strokeStyle = r() < 0.6 ? 'rgba(130,100,55,0.07)' : 'rgba(255,255,248,0.35)';
+            g.strokeStyle = dark ? (r() < 0.6 ? 'rgba(0,0,0,0.25)' : 'rgba(255,240,210,0.06)') : r() < 0.6 ? 'rgba(130,100,55,0.07)' : 'rgba(255,255,248,0.35)';
             g.beginPath();
             g.moveTo(x, y);
             g.quadraticCurveTo(x + Math.cos(a) * l * 0.5 + 2, y + Math.sin(a) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l);

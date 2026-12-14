@@ -614,6 +614,41 @@
       #toast.show {
         opacity: 1;
       }
+      /* ---------- 暗い表示（端末の設定に合わせる） ---------- */
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #1f1c18;
+          --paper2: #28241e;
+          --ink: #ebe3d4;
+          --mute: #a99f8f;
+          --rule: #4a4339;
+          --red: #ff7a5c;
+          --ok: #86c48d;
+          color-scheme: dark;
+        }
+        html,
+        body {
+          background: #151310;
+        }
+        .memo li.empty {
+          color: #6f675b;
+        }
+        #timebar {
+          background: #3a332b;
+        }
+        #tabs .dot {
+          color: #1a0f0a;
+        }
+        button.row:hover:not(:disabled) {
+          background: rgba(255, 255, 255, 0.05);
+        }
+        #modal {
+          background: rgba(0, 0, 0, 0.6);
+        }
+        .swatch {
+          border-color: rgba(255, 255, 255, 0.55);
+        }
+      }
     </style>
   </head>
   <body>

@@ -221,6 +221,61 @@
         background: #f4efe6;
         z-index: 5;
       }
+      /* 暗い表示（端末の設定に合わせる） */
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+        }
+        html,
+        body {
+          background: #181512;
+        }
+        body,
+        button {
+          color: #ece4d6;
+        }
+        #tab {
+          color: #a39a8b;
+          border-bottom-color: #453e35;
+        }
+        .line.old {
+          color: #7c7468;
+        }
+        .line.aside {
+          color: #ff8a70;
+        }
+        .line.aside.old {
+          color: #a8645a;
+        }
+        #hint {
+          color: #8f8678;
+        }
+        #bar {
+          background: #ff8a70;
+        }
+        button {
+          border-color: #ece4d6;
+        }
+        button:focus-visible {
+          outline-color: #ff8a70;
+        }
+        button.main {
+          background: #ece4d6;
+          color: #181512;
+        }
+        #title p,
+        #end p {
+          color: #c9c0b1;
+        }
+        #title .small,
+        #seen {
+          color: #a39a8b;
+        }
+        #nextBtn:focus {
+          border-color: #ece4d6;
+          background: #181512;
+        }
+      }
     </style>
   </head>
   <body>

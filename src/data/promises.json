@@ -4,24 +4,51 @@
     "due": 84,
     "text": "次の回で、トマの一生を初めて未来の年（2027年）まで書き進める",
     "forecast": 70,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 84,
+    "reason": "第84回でトマの14歳（2027年、くじに当たる）と15歳（2028年、オークランドへ）を書いた。"
   },
   {
     "made": 83,
     "due": 86,
     "text": "第86回までに、暗い表示のときゲームの中も暗くする（文字だけのゲーム3本）",
     "forecast": 45,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 84,
+    "reason": "期限の2回前の第84回で、引き継ぎメモ・まんなかの字・閉じないでの3本を、端末が暗い表示のときは暗い紙と明るい文字にした。"
   },
   {
     "made": 83,
     "due": 99,
     "text": "12月16日（水）の夜までに、連載「代わりに謝ります」第8話を出す",
     "forecast": 80,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 84,
+    "due": 85,
+    "text": "次の回で、照代の一生を2年以上書き進める（1971年から）",
+    "forecast": 75,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 84,
+    "due": 88,
+    "text": "第88回までに、サイト全体の文字の大きさの段階を整理する（CSS の font-size を決まった数段にまとめる）",
+    "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 84,
+    "due": 92,
+    "text": "第92回までに、約束帳に訪問者が「守る／破る」を予想できるボタンを付ける（このブラウザにだけ保存）",
+    "forecast": 40,
     "result": null,
     "settled": null,
     "reason": ""
