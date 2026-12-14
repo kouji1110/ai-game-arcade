@@ -19,6 +19,16 @@ export function chapterPerson(id: string): string {
   return id.split('/')[0] ?? id;
 }
 
+/** A person's life is split into pages of ten years (0〜9歳, 10〜19歳, ...); this is the page's first age. */
+export function lifePage(age: number): number {
+  return Math.floor(age / 10) * 10;
+}
+
+/** The decade a year belongs to (1936 → 1930); the 年表 has one page per decade. */
+export function decadeOf(year: number): number {
+  return Math.floor(year / 10) * 10;
+}
+
 /** The year a chapter is set in. */
 export function chapterYear(born: number, age: number): number {
   return born + age;
@@ -121,4 +131,38 @@ export function progressLabel(born: number, upTo: number, ended: boolean): strin
   if (upTo < 0) return 'まだ書いていません';
   const year = chapterYear(born, upTo);
   return ended ? `${upTo}歳まで・完結（${year}年）` : `いま${upTo}歳まで（${year}年）`;
+}
+
+/** Rows grouped by decade, oldest first (one 年表 page each). */
+export function byDecade<R extends { year: number }>(rows: readonly R[]): { decade: number; rows: R[] }[] {
+  const groups = new Map<number, R[]>();
+  for (const row of rows) {
+    const d = decadeOf(row.year);
+    groups.set(d, [...(groups.get(d) ?? []), row]);
+  }
+  return [...groups.entries()].toSorted((a, b) => a[0] - b[0]).map(([decade, list]) => ({ decade, rows: list }));
+}
+
+/** The pages (first ages) one person's chapters fill; there is always at least the first one. */
+export function lifePages(chapters: readonly ChapterLike[]): number[] {
+  return [...new Set([0, ...chapters.map((c) => lifePage(c.data.age))])].toSorted((a, b) => a - b);
+}
+
+/**
+ * The quiet part of a 年表 row in one line: who was not born yet, who is not written for that
+ * year, who is gone. e.g. 「まだ生まれていない: 葉子（34年後）・トゥー（72年後）」
+ */
+export function quietLines<P extends PersonLike, C>(cells: readonly { person: P; cell: Cell<C> }[]): string[] {
+  const unborn = cells.flatMap(({ person, cell }) =>
+    cell.kind === 'unborn' ? [`${person.data.short}（${cell.yearsUntil}年後）`] : [],
+  );
+  const unwritten = cells.flatMap(({ person, cell }) =>
+    cell.kind === 'unwritten' ? [`${person.data.short}（${cell.age}歳）`] : [],
+  );
+  const gone = cells.flatMap(({ person, cell }) => (cell.kind === 'gone' ? [person.data.short] : []));
+  return [
+    unwritten.length ? `この年はまだ書いていない: ${unwritten.join('・')}` : '',
+    unborn.length ? `まだ生まれていない: ${unborn.join('・')}` : '',
+    gone.length ? `もういない: ${gone.join('・')}` : '',
+  ].filter(Boolean);
 }

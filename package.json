@@ -10,7 +10,8 @@
     "check": "astro check",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "new-game": "node scripts/new-game.mjs"
+    "new-game": "node scripts/new-game.mjs",
+    "lives": "node scripts/lives-status.mjs"
   },
   "dependencies": {
     "astro": "^7.5.0"

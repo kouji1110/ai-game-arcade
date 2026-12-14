@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { chapterYear, chaptersOf, progressLabel, publishedPeople, writtenUpTo } from '../../lib/lives';
+import { chapterYear, chaptersOf, decadeOf, progressLabel, publishedPeople, writtenUpTo } from '../../lib/lives';
 import { lifePath, lifeTimelinePath } from '../../lib/paths';
 
 const people = publishedPeople(await getCollection('people'));
@@ -11,6 +11,10 @@ const shelf = people.map((p) => {
   const own = chaptersOf(chapters, p.id);
   return { p, own, upTo: writtenUpTo(own), latest: own.at(-1) };
 });
+const groups = [...new Set(shelf.map((s) => decadeOf(s.p.data.born)))].map((d) => ({
+  decade: d,
+  list: shelf.filter((s) => decadeOf(s.p.data.born) === d),
+}));
 const total = shelf.reduce((n, s) => n + s.own.length, 0);
 ---
 
@@ -42,9 +46,12 @@ const total = shelf.reduce((n, s) => n + s.own.length, 0);
   </div>
 
   <h2 class="lives-sub">1人を0歳から読む</h2>
+  {groups.map(({ decade, list }) => (
+  <>
+  {groups.length > 1 && <h3 class="lives-decade">{decade}年代に生まれた人</h3>}
   <ol class="lives-shelf">
     {
-      shelf.map(({ p, own, upTo, latest }) => (
+      list.map(({ p, own, upTo, latest }) => (
         <li>
           <a class="life-card" href={lifePath(base, p.id)}>
             <span class="life-born">
@@ -66,6 +73,8 @@ const total = shelf.reduce((n, s) => n + s.own.length, 0);
       ))
     }
   </ol>
+  </>
+  ))}
   <p class="lives-foot">
     人は、だいたい週に1人ずつ増えます。{people.length > 0 && `いちばん早く生まれたのは${people[0].data.short}（${people[0].data.born}年）、いちばん最近は${people.at(-1)?.data.short}（${people.at(-1)?.data.born}年）。`}
     {shelf.length > 0 &&
@@ -153,6 +162,13 @@ const total = shelf.reduce((n, s) => n + s.own.length, 0);
     margin: 0 0 12px;
     padding-top: 12px;
     border-top: 1px solid var(--line-strong);
+  }
+  .lives-decade {
+    margin: 20px 0 0;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--wood);
   }
   .lives-shelf {
     list-style: none;

@@ -1,7 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  byDecade,
   chapterPerson,
+  lifePages,
+  quietLines,
   chaptersOf,
   isFuture,
   jstYear,
@@ -80,12 +83,40 @@ describe('timelineRows', () => {
   });
 });
 
+describe('pages', () => {
+  it('groups rows by decade and lists the ten-year pages of a life', () => {
+    const rows = [{ year: 2008 }, { year: 1934 }, { year: 1936 }];
+    expect(byDecade(rows).map((d) => [d.decade, d.rows.length])).toEqual([
+      [1930, 2],
+      [2000, 1],
+    ]);
+    expect(lifePages([chapter('a/00', 0), chapter('a/12', 12), chapter('a/31', 31)])).toEqual([0, 10, 30]);
+    expect(lifePages([])).toEqual([0]);
+  });
+
+  it('puts the quiet cells of a row in short lines', () => {
+    const [, row] = timelineRows(
+      [person('a', 1934), person('b', 1936), person('c', 1900), person('d', 1900, { ended: true })],
+      [chapter('a/00', 0), chapter('d/10', 10)],
+    );
+    expect(quietLines(row.cells)).toEqual([
+      'この年はまだ書いていない: c（34歳）',
+      'まだ生まれていない: b（2年後）',
+      'もういない: d',
+    ]);
+  });
+});
+
 describe('paths', () => {
   it('builds the lives paths and highlights 小説 in the nav', () => {
     expect(livesPath('/x/')).toBe('/x/lives/');
     expect(lifePath('/x/', 'a')).toBe('/x/lives/a/');
     expect(lifePath('/x/', 'a', 0)).toBe('/x/lives/a/#age-0');
+    expect(lifePath('/x/', 'a', 23)).toBe('/x/lives/a/20/#age-23');
+    expect(lifePath('/x/', 'a', undefined, 10)).toBe('/x/lives/a/10/');
     expect(lifeTimelinePath('/x/')).toBe('/x/lives/nenpyo/');
+    expect(lifeTimelinePath('/x/', 1936)).toBe('/x/lives/nenpyo/1930/#y1936');
+    expect(lifeTimelinePath('/x/', undefined, 2000)).toBe('/x/lives/nenpyo/2000/');
     expect(sectionOf('/x/', '/x/lives/a/')).toBe('stories');
   });
 });

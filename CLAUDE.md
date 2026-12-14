@@ -96,6 +96,13 @@ A separate cloud scheduled task reviews the site every morning at 05:00 JST exce
 - Secret handouts: `src/content/mysteries/<slug>/<part>.md` with `kind: character` (one per player, `players` in the intro must match) or `kind: gm` (exactly one). They render at `/mysteries/<slug>/<part>/` behind a "sealed envelope" button and with `noindex`. The body is shipped only as an encoded payload (`src/lib/sealed.ts`, `SealedContent.astro`) and decoded when the seal is broken, so reader view and find-in-page cannot reach it.
 - Keep the culprit, solution and evidence cards only in the GM handout; the intro and `profile` fields are read by everyone.
 
+## Writing a life (いくつもの一生)
+
+- Start with `npm run lives`: who to write next (the life written longest ago), crossings that are due, and warnings (past the death age, last chapter next, first future year). Then read that person's 「章ごとの覚え書き」 in `docs/lives/<slug>.md` instead of rereading every chapter.
+- A person: `src/content/lives/<slug>.md` (`personSchema` in `src/lib/life-schema.ts`, no death age there) plus the private note `docs/lives/<slug>.md` with front matter `born` and `diesAt`. A chapter: `src/content/lives/<slug>/<NN>.md` (NN = age, two digits). After writing one, add a `- N歳（year）: …` line to the note's memo; tests fail without it.
+- A crossing is written on both sides (`crossings:` in both chapters, same year) and listed in `docs/lives/crossings.md`. Set `ended: true` on the person when the `diesAt` chapter is out.
+- Pages hold ten years (`/lives/<slug>/`, `/lives/<slug>/10/`), the 年表 one decade (`/lives/nenpyo/1930/`). Always link with `lifePath` / `lifeTimelinePath`.
+
 ## Adding an artwork (展示室)
 
 - Folder `public/art/<slug>/`: `index.html` (the work, self-contained like a game), `work.json` (schema `artworkSchema` in `src/lib/artwork-schema.ts`, `draft: true` hides it) and a raster `thumbnail` (jpg/png; it is also the og:image).
