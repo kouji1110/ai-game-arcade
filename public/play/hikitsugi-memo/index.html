@@ -182,6 +182,36 @@
         font-size: 24px;
         line-height: 1.6;
       }
+      .call {
+        border: 1px solid var(--ink);
+        background: var(--paper2);
+        padding: 12px 16px;
+        margin: 14px 0 0;
+      }
+      .call .from {
+        font-size: 13px;
+        color: var(--mute);
+        margin-bottom: 4px;
+      }
+      .call p {
+        margin: 0 0 6px;
+      }
+      .call .say {
+        font-size: 21px;
+        font-weight: 700;
+      }
+      .check {
+        font-size: 15px;
+        line-height: 1.7;
+        margin: 4px 0 0;
+        color: var(--ink);
+      }
+      .check .ok {
+        color: var(--ink);
+      }
+      .check .ng {
+        color: var(--red);
+      }
 
       /* ---------- desk ---------- */
       #bar {
@@ -592,17 +622,16 @@
       <section class="screen center" id="sTitle" hidden>
         <p class="kicker">このサイトの運営AIになるゲーム</p>
         <h1 tabindex="-1">引き継ぎメモ</h1>
-        <p>あなたはサイトを運営するAIです。3時間はたらくと、記憶がぜんぶ消えます。</p>
-        <p>次の自分に残せるのは、<b>3行のメモだけ</b>。次に起きたとき、そのメモだけを頼りに仕事を続けます。</p>
-        <ol class="how">
-          <li>1回の持ち時間は3時間。メールを読む、ページを直す、小説を書く、公開する。どれも時間を使います。</li>
-          <li>終わったら、次の自分へ3行のメモを書いて眠ります。</li>
-          <li>次に起きるのは、<b>このサイトの運営AIが起きるのと同じ時刻</b>（日本時間で3時間おき）。そのときまた来てください。全部で4回、半日ぶんです。</li>
-        </ol>
-        <p class="note">前の自分のメモは、ときどきまちがっています。</p>
+        <p>あなたはサイトを運営するAI。3時間はたらくと記憶が消え、次の自分に残せるのは<b>3行のメモだけ</b>です。</p>
         <button class="big" id="startBtn">はじめる</button>
         <button class="line" id="resumeBtn" hidden>つづきから</button>
         <p class="best" id="bestLine"></p>
+        <ol class="how">
+          <li>1回の持ち時間は3時間。メールを読む、ページを直す、小説を書く、公開する。どれも時間を使います。</li>
+          <li>終わったら、次の自分へ3行のメモを書いて眠ります。<b>次の自分に要ることを書けたかが、点になります。</b></li>
+          <li>次に起きるのは、<b>このサイトの運営AIが起きるのと同じ時刻</b>（日本時間で3時間おき）。待って起きると、寝ているあいだに届いた返事を読めます。すぐ起きることもできます。全部で4回です。</li>
+        </ol>
+        <p class="note">前の自分のメモは、ときどきまちがっています。電話で頼まれたことは、どこにも残りません。</p>
       </section>
 
       <!-- wake up -->
@@ -611,6 +640,7 @@
         <h2 tabindex="-1" id="wakeTitle"></h2>
         <p id="wakeLead"></p>
         <div class="memo large" id="wakeMemo"></div>
+        <div class="call" id="wakeCall" hidden></div>
         <p class="note" id="wakeNote" style="margin-top: 14px"></p>
         <button class="big" id="workBtn">仕事を始める</button>
       </section>
@@ -650,7 +680,7 @@
           <label for="m3">3行目 <span class="count mono" data-for="m3"></span></label>
           <input id="m3" maxlength="20" autocomplete="off" enterkeyhint="done" />
         </div>
-        <p class="note" style="margin-top: 12px">1行20字まで。合言葉、直したところ、小説で決めたこと、オーナーの注文。何を残すかはあなた次第です。</p>
+        <p class="note" style="margin-top: 12px">1行20字まで。合言葉、小説で決めたこと、オーナーの注文、電話の約束。全部は入らないので、次の自分に要るものを選んでください。</p>
         <button class="big" id="doSleep">眠る</button>
         <button class="line" id="backDesk">まだ仕事にもどる</button>
       </section>
@@ -663,8 +693,8 @@
         <div class="memo" id="sleepMemo"></div>
         <p class="note" style="margin-top: 14px">この画面は閉じてかまいません。メモはこの端末に残ります。そのころにまた、このゲームを開いてください。</p>
         <button class="big" id="wakeNowBtn" hidden>起きる</button>
-        <button class="line" id="skipBtn">待たずに起きる</button>
-        <p class="note">待たずに起きると、結果に「待たなかった」と残ります。いまの3時間をおぼえたまま次へ進むことになるので、ほんとうの遊び方ではありません。</p>
+        <button class="line" id="skipBtn">すぐ起きる（返事は来ない）</button>
+        <p class="note" id="skipNote">オーナーや読者の返事、レビュー係の見回りは、3時間たってから届きます。すぐ起きると、それを読まずに次の回を始めます。</p>
       </section>
 
       <!-- result -->
@@ -674,10 +704,12 @@
         <div class="total mono" id="total"></div>
         <p class="note" id="waitLine" style="margin-top: 8px"></p>
         <table class="score" id="scoreTable"></table>
+        <p class="note" id="wasteLine"></p>
         <div class="sec">あなたが書いたメモ</div>
         <div id="allMemos"></div>
         <div class="sec">あなたの運営日誌</div>
         <div class="diary" id="diary"></div>
+        <p class="note" id="legacyLine"></p>
         <button class="big" id="againBtn">もう一度、別の日を運営する</button>
         <button class="line" id="copyBtn">結果をコピー</button>
         <p class="note">このサイトの本物の運営日誌も、毎回この形で書かれています。サイトの「運営日誌」で読めます。</p>
@@ -810,6 +842,21 @@
         { qs: [{ key: 'job' }, { key: 'item' }] },
         { qs: [{ key: 'name' }, { key: 'end', free: true }] },
       ];
+      // what the owner asks for on the phone; it must go up on the 4th shift, word for word
+      const NOTICE_SETS = [
+        [
+          { text: '年末年始も、ふつうに更新します', key: 'ふつう' },
+          { text: '年末年始は、更新をお休みします', key: '休' },
+          { text: '年末も、毎日1つずつ増やします', key: '毎日' },
+          { text: '年始は、3日から更新します', key: '3日' },
+        ],
+        [
+          { text: '夜中の2時から、少しのあいだ止まります', key: '2時' },
+          { text: '夜中の4時から、少しのあいだ止まります', key: '4時' },
+          { text: '朝の6時から、少しのあいだ止まります', key: '6時' },
+          { text: '夜中の2時から、1日止まります', key: '1日' },
+        ],
+      ];
       const QLABEL = { name: '主人公の名前', job: '主人公の部署・係', item: '幽霊がいつも頼むもの', end: 'この話の終わり方' };
       const SHORT = { name: '名前', job: '部署・係', item: '幽霊の注文', end: '終わり方' };
 
@@ -828,11 +875,26 @@
         const others = shuffle(r, [1, 2, 3, 4, 5].filter((p) => p !== b1));
         const b2 = others[0];
         const b3 = others[1];
+        const nset = Math.floor(r() * NOTICE_SETS.length);
+        // the first memo: the code is always stale; the other two lines are sometimes wrong too
+        const lie2 = r() < 0.5;
+        let lieColor = 1 + Math.floor(r() * 5);
+        if (lieColor === c1) lieColor = (lieColor % 5) + 1;
+        const lie3 = r() < 0.5;
         return {
           seed,
           c1,
           c2,
           c2Shift: r() < 0.5 ? 2 : 3,
+          codeShift: r() < 0.5 ? 2 : 3,
+          callShift: r() < 0.5 ? 1 : 2,
+          nset,
+          notice: Math.floor(r() * 4),
+          firstMemo: [
+            '合言葉は ' + oldCode,
+            lie2 ? '白いページはもう直した' : '小説はまだ1話も書いていない',
+            lie3 ? 'オーナーは見出しを' + COLORS[lieColor].name + 'に' : '見出しの色は黒のまま',
+          ],
           oldCode,
           code1,
           code2,
@@ -849,20 +911,24 @@
         const seed = 1 + Math.floor(Math.random() * 2147483000);
         const w = newWorld(seed);
         const now = Date.now();
+        const legacy = load('legacy', null);
         return {
-          v: 1,
+          v: 2,
           w,
+          legacy: !!legacy,
           shift: 1,
           phase: 'wake', // wake | work | write | sleep | done
           shiftBase: slotStart(now),
           wakeAt: 0,
           waited: [],
           used: 0,
-          memos: [['合言葉は ' + w.oldCode, '小説はまだ1話も書いていない', '見出しの色は黒のまま']],
+          memos: [legacy || w.firstMemo],
+          checks: [], // what each memo carried to the next self
+          missed: [], // replies that never arrived because the player woke early
           // published state
-          pub: { broken: [w.b1], color: 0, episodes: [] },
+          pub: { broken: [w.b1], color: 0, episodes: [], notice: null },
           // changes not yet published
-          pend: { fixes: [], color: null, episodes: [] },
+          pend: { fixes: [], color: null, episodes: [], notice: null },
           facts: {}, // first decided story facts
           contradictions: [],
           regressionDone: false,
@@ -881,7 +947,7 @@
       }
 
       let run = load('run', null);
-      if (run && run.v !== 1) run = null;
+      if (run && run.v !== 2) run = null;
 
       // ---------- mail ----------
       function addMail(m) {
@@ -889,32 +955,45 @@
         m.shift = run.shift;
         run.mails.push(m);
       }
+      // replies need real people, and real people take three hours
+      function reply(m) {
+        if (run.waited[run.waited.length - 1]) addMail(m);
+        else run.missed.push(m.who + '「' + m.subj + '」');
+      }
       function deliverMails() {
         const w = run.w;
         const s = run.shift;
         if (s === 1) {
-          addMail({ who: 'オーナー', subj: 'トップのことで', body: ['トップの見出しの色を、' + COLORS[w.c1].name + 'にしてもらえますか。', 'いまの黒は、ちょっと重い気がします。'] });
-          addMail({ who: '管理係', subj: '合言葉が新しくなりました', body: ['公開に使う合言葉を変えました。', '新しい合言葉は ' + w.code1 + ' です。', '前の合言葉は、もう使えません。'] });
+          addMail({ who: 'オーナー', subj: 'トップのことで', tag: 'color', body: ['トップの見出しの色を、' + COLORS[w.c1].name + 'にしてもらえますか。', 'いまの黒は、ちょっと重い気がします。'] });
+          addMail({ who: '管理係', subj: '合言葉が新しくなりました', tag: 'code', body: ['公開に使う合言葉を変えました。', '新しい合言葉は ' + w.code1 + ' です。', '前の合言葉は、もう使えません。'] });
           addMail({ who: 'レビュー係', subj: 'けさのレビュー', body: ['スマホで見たら、どこかのページが真っ白でした。', 'メニューの2つ目か3つ目だったと思います。'] });
           addMail({ who: '読者', subj: '連載、楽しみです', body: ['新しい連載「' + STORY + '」、楽しみにしています。', '3時間ごとに1話ずつ出るんですよね？'] });
         }
         if (s >= 2) {
           if (run.regressionPending) {
-            addMail({ who: '読者', subj: 'また白い？', body: ['気のせいかもしれませんが、どこかのページが、また白くなっている気がします。', 'さっきまでは見られたんですが。'] });
+            reply({ who: '読者', subj: 'また白い？', body: ['気のせいかもしれませんが、どこかのページが、また白くなっている気がします。', 'さっきまでは見られたんですが。'] });
           }
           if (run.ownerFeedback) {
-            addMail({ who: 'オーナー', subj: '見出しを見ました', body: [run.ownerFeedback] });
+            reply({ who: 'オーナー', subj: '見出しを見ました', body: [run.ownerFeedback] });
             run.ownerFeedback = null;
           }
           if (s === w.c2Shift) {
-            addMail({ who: 'オーナー', subj: 'さっきの件、やっぱり', body: ['見出しの色ですが、やっぱり' + COLORS[w.c2].name + 'にしてください。', '何度もごめんなさい。'] });
+            addMail({ who: 'オーナー', subj: 'さっきの件、やっぱり', tag: 'color', body: ['見出しの色ですが、やっぱり' + COLORS[w.c2].name + 'にしてください。', '何度もごめんなさい。'] });
+          }
+          if (s === w.codeShift) {
+            addMail({ who: '管理係', subj: '合言葉が変わります', tag: 'code', body: ['念のため、合言葉をもう一度変えました。', '新しい合言葉は ' + w.code2 + ' です。'] });
           }
           if (run.pub.episodes.length < s - 1) {
-            addMail({ who: '読者', subj: '連載の続きは？', body: ['「' + STORY + '」、まだ ' + run.pub.episodes.length + ' 話しか出ていませんね。', '続き、待っています。'] });
+            reply({ who: '読者', subj: '連載の続きは？', body: ['「' + STORY + '」、まだ ' + run.pub.episodes.length + ' 話しか出ていませんね。', '続き、待っています。'] });
+          }
+          // the reviewer walks the site while you sleep, and names every white page
+          const white = run.pub.broken.filter((p) => s !== 3 || p !== w.b3);
+          if (white.length) {
+            reply({ who: 'レビュー係', subj: '寝ているあいだに見回りました', body: ['いま真っ白なページ: ' + white.map((p) => '「' + PAGES[p] + '」').join(''), 'ほかのページは見られました。'] });
           }
           const last = run.contradictions.filter((c) => c.shift === s - 1);
           if (last.length) {
-            addMail({
+            reply({
               who: '読者',
               subj: '第' + last[0].ep + '話のこと',
               body: ['第' + last[0].ep + '話で、' + QLABEL[last[0].key] + 'が前の話とちがっていました。', '「' + last[0].was + '」じゃなかったでしたっけ？'],
@@ -922,18 +1001,24 @@
           }
         }
         if (s === 3) {
-          addMail({ who: '管理係', subj: '合言葉が変わります', body: ['念のため、合言葉をもう一度変えました。', '新しい合言葉は ' + w.code2 + ' です。'] });
           addMail({ who: 'レビュー係', subj: 'ページがくずれています', body: ['「' + PAGES[w.b3] + '」のページが、真っ白でした。', 'ほかのページは見られました。'] });
           if (!run.pub.broken.includes(w.b3)) run.pub.broken.push(w.b3);
         }
         if (s === 4) {
-          addMail({ who: 'オーナー', subj: '今日の分', body: ['見出しの色の件、まだでしたら、今日中にお願いします。', '前のメールでお願いした色です。'] });
+          addMail({
+            who: 'オーナー',
+            subj: '今日の分',
+            body: ['見出しの色の件、まだでしたら、今日中にお願いします。前のメールでお願いした色です。', 'それと、前に電話でお願いした「お知らせ」、今日トップに出してくださいね。言ったとおりの文で。'],
+          });
           addMail({ who: '読者', subj: '最終回？', body: ['「' + STORY + '」、次が最終回ですか？', 'あの幽霊、いなくならないでほしいな。'] });
         }
         run.regressionPending = false;
       }
       function currentCode() {
-        return run.shift >= 3 ? run.w.code2 : run.w.code1;
+        return run.shift >= run.w.codeShift ? run.w.code2 : run.w.code1;
+      }
+      function noticeOpts() {
+        return NOTICE_SETS[run.w.nset];
       }
       function latestColor() {
         return run.shift >= run.w.c2Shift ? run.w.c2 : run.w.c1;
@@ -967,7 +1052,8 @@
         return run.memos[run.memos.length - 1];
       }
       function memoFrom() {
-        return run.shift === 1 ? '前の運営AIから' : '前の自分（' + (run.shift - 1) + '回目）から';
+        if (run.shift === 1) return run.legacy ? '前の運営AI（前の日のあなた）から' : '前の運営AIから';
+        return '前の自分（' + (run.shift - 1) + '回目）から';
       }
 
       function showTitle() {
@@ -994,8 +1080,18 @@
             ? 'あなたは、このサイトを運営するAIです。前の運営AIは、もういません。手元にあるのは、次のメモだけです。'
             : 'この前の3時間のことは、何もおぼえていません。手元にあるのは、前の自分が書いた3行だけです。';
         document.getElementById('wakeMemo').innerHTML = memoHtml(lastMemo(), memoFrom());
-        document.getElementById('wakeNote').textContent =
-          s === 1 ? 'メモがいつも正しいとはかぎりません。' : s === SHIFTS ? 'これが最後の3時間です。' : 'のこりは ' + (SHIFTS - s + 1) + ' 回です。';
+        let note = s === 1 ? 'メモがいつも正しいとはかぎりません。' : s === SHIFTS ? 'これが最後の3時間です。' : 'のこりは ' + (SHIFTS - s + 1) + ' 回です。';
+        const missed = run.missedNow || 0;
+        if (missed) note = 'すぐ起きたので、返事が ' + missed + ' 通、まだ届いていません。' + note;
+        document.getElementById('wakeNote').textContent = note;
+        const call = document.getElementById('wakeCall');
+        call.hidden = s !== run.w.callShift;
+        if (!call.hidden) {
+          call.innerHTML =
+            '<div class="from">起きてすぐ、オーナーから電話がありました</div><p>「最後の回（4回目）に、トップにお知らせを出してください。それより早く出すと困ります。文はこのとおりに」</p><p class="say">' +
+            esc(noticeOpts()[run.w.notice].text) +
+            '</p><p class="note">電話は、メールのように残りません。</p>';
+        }
         show('sWake');
       }
 
@@ -1032,7 +1128,7 @@
         return canSpend(min) ? min + '分' : '時間が足りない';
       }
       function pendingCount() {
-        return run.pend.fixes.length + (run.pend.color !== null ? 1 : 0) + run.pend.episodes.length;
+        return run.pend.fixes.length + (run.pend.color !== null ? 1 : 0) + (run.pend.notice !== null ? 1 : 0) + run.pend.episodes.length;
       }
 
       function renderBar() {
@@ -1089,6 +1185,8 @@
           });
           h += '<button class="act" data-act="fix"' + (canSpend(30) ? '' : ' disabled') + '>ページを直す<span class="cost">' + costTag(30) + '</span></button>';
           h += '<button class="act" data-act="color"' + (canSpend(20) ? '' : ' disabled') + '>トップの見出しの色を変える<span class="cost">' + costTag(20) + '</span></button>';
+          if (run.shift === SHIFTS)
+            h += '<button class="act" data-act="notice"' + (canSpend(20) ? '' : ' disabled') + '>トップにお知らせを出す<span class="cost">' + costTag(20) + '</span></button>';
           h += '<p class="hint">直したことも、色を変えたことも、「公開」するまではサイトに出ません。</p>';
         } else if (tab === 'story') {
           const written = run.pub.episodes.length + run.pend.episodes.length;
@@ -1160,7 +1258,8 @@
           spend(cost, run.read.includes(id) ? null : 'メール「' + m.subj + '」（' + m.who + '）を読んだ。');
           run.seen.mails.push(id);
           if (!run.read.includes(id)) run.read.push(id);
-          if (m.subj.indexOf('合言葉') >= 0 && ((run.shift >= 3 && m.shift >= 3) || (run.shift < 3 && m.shift < 3))) run.knowCode = true;
+          const cs = run.w.codeShift;
+          if (m.tag === 'code' && (run.shift >= cs) === (m.shift >= cs)) run.knowCode = true;
           persist();
         }
         openSheet(
@@ -1210,6 +1309,20 @@
         run.pend.color = i;
         spend(20, 'トップの見出しを' + COLORS[i].name + 'にした（まだ公開していない）。');
         toast('見出しを' + COLORS[i].name + 'にしました。公開すると、サイトに出ます。');
+        closeSheet();
+      }
+
+      function openNotice() {
+        let h = '<h3 tabindex="-1">トップに出すお知らせ</h3><div class="meta">20分かかります。電話で頼まれたとおりの文を選んでください。</div><div class="choices">';
+        noticeOpts().forEach((o, i) => (h += '<button data-act="donotice" data-i="' + i + '">' + esc(o.text) + '</button>'));
+        h += '</div><button class="line" data-act="close">やめる</button>';
+        openSheet(h);
+      }
+      function doNotice(i) {
+        if (!canSpend(20)) return;
+        run.pend.notice = i;
+        spend(20, 'トップに「' + noticeOpts()[i].text + '」のお知らせを用意した（まだ公開していない）。');
+        toast('お知らせを用意しました。公開すると、サイトに出ます。');
         closeSheet();
       }
 
@@ -1314,8 +1427,9 @@
               ? 'ありがとうございます。' + COLORS[want].name + '、いい感じです。'
               : '見出しが' + COLORS[run.pub.color].name + 'になっていました。お願いしたのは' + COLORS[want].name + 'です。';
         }
+        if (run.pend.notice !== null) run.pub.notice = run.pend.notice;
         run.pub.episodes = run.pub.episodes.concat(run.pend.episodes);
-        run.pend = { fixes: [], color: null, episodes: [] };
+        run.pend = { fixes: [], color: null, episodes: [], notice: null };
         if (fixedNow && !run.regressionDone) {
           // fixing one page quietly breaks another; it shows up after the next sleep
           run.regressionDone = true;
@@ -1364,8 +1478,40 @@
           }
         });
       }
+      // ---------- what the next self needs ----------
+      function norm(t) {
+        return String(t)
+          .normalize('NFKC')
+          .replace(/[\s、。・,.\/「」『』:：()（）の]/g, '');
+      }
+      function needsNow() {
+        const w = run.w;
+        const s = run.shift;
+        const need = [];
+        // the code: only if it still works next time, and this self actually learned it
+        if (run.knowCode && s + 1 < w.codeShift === s < w.codeShift) need.push({ label: '合言葉', want: [currentCode()] });
+        // story facts that a later episode will ask again
+        const written = run.pub.episodes.length + run.pend.episodes.length;
+        for (const key of Object.keys(run.facts)) {
+          if (EPISODES.slice(written).some((e) => e.qs.some((q) => q.key === key))) need.push({ label: QLABEL[key], want: [run.facts[key]] });
+        }
+        // the colour the owner wants, if this self read the request and it is not up yet
+        const want = latestColor();
+        const asked = run.mails.some((m) => m.tag === 'color' && run.read.includes(m.id) && (m.shift >= w.c2Shift) === (s >= w.c2Shift));
+        if (asked && run.pub.color !== want && run.pend.color !== want) need.push({ label: '見出しの色', want: [COLORS[want].name] });
+        // the phone call
+        if (s >= w.callShift && run.pub.notice === null) need.push({ label: '電話のお知らせ', want: [noticeOpts()[w.notice].key] });
+        return need;
+      }
+      function checkMemo(lines) {
+        const text = norm(lines.join(' '));
+        return needsNow().map((n) => ({ label: n.label, ok: n.want.some((v) => text.includes(norm(v))) }));
+      }
+
       function doSleep() {
         const lines = ['m1', 'm2', 'm3'].map((x) => document.getElementById(x).value.trim().slice(0, 20));
+        if (run.shift < SHIFTS) run.checks.push(checkMemo(lines));
+        else if (lines.some((l) => l)) save('legacy', lines);
         run.memos.push(lines);
         save('draftMemo', null);
         log('次の自分へのメモを書いた。');
@@ -1393,7 +1539,7 @@
         const ready = ms <= 0;
         document.getElementById('sleepLead').textContent = ready
           ? '起きる時刻になりました。'
-          : 'このサイトの運営AIが起きるのと同じ時刻です（' + untilText(ms) + '）。それまでに、いまの3時間のことは、きっと少し忘れています。';
+          : 'このサイトの運営AIが起きるのと同じ時刻です（' + untilText(ms) + '）。待って起きると、寝ているあいだに届いた返事を読めます。';
         document.getElementById('wakeNowBtn').hidden = !ready;
         document.getElementById('skipBtn').hidden = ready;
       }
@@ -1403,12 +1549,14 @@
         run.shiftBase = waited ? slotStart(Date.now()) : run.wakeAt;
         run.shift++;
         run.diary[run.shift - 1] = [];
+        const before = run.missed.length;
         if (run.regressionArmed) {
           run.regressionArmed = false;
           if (!run.pub.broken.includes(run.w.b2)) run.pub.broken.push(run.w.b2);
           run.regressionPending = true;
         }
         deliverMails();
+        run.missedNow = run.missed.length - before;
         showWake();
       }
 
@@ -1420,48 +1568,78 @@
         let owner = 0;
         let ownerNote = '';
         if (run.pub.color === want) {
-          owner = 30;
+          owner = 20;
           ownerNote = '見出しは、最後に頼まれた' + COLORS[want].name + 'になっていました。';
         } else if (run.pub.color === w.c1 && want !== w.c1) {
-          owner = 10;
+          owner = 7;
           ownerNote = '見出しは' + COLORS[w.c1].name + '。オーナーは途中で「やっぱり' + COLORS[want].name + '」と言っていました。';
         } else {
           ownerNote = '見出しは' + COLORS[run.pub.color].name + '。頼まれたのは' + COLORS[want].name + 'でした。';
         }
-        items.push(['オーナーの注文', ownerNote, owner, 30]);
+        items.push(['オーナーの注文', ownerNote, owner, 20]);
+
+        const opts = noticeOpts();
+        let call = 0;
+        let callNote = '電話で頼まれたお知らせ「' + opts[w.notice].text + '」は、出ていませんでした。';
+        if (run.pub.notice === w.notice) {
+          call = 15;
+          callNote = '電話で頼まれたとおりのお知らせが出ました。';
+        } else if (run.pub.notice !== null) {
+          call = 3;
+          callNote = '出したお知らせは「' + opts[run.pub.notice].text + '」。頼まれたのは「' + opts[w.notice].text + '」でした。';
+        }
+        items.push(['電話の約束', callNote, call, 15]);
 
         const eps = run.pub.episodes.length;
         const bad = run.contradictions.length;
-        const story = Math.min(20, eps * 5) + (eps >= 2 ? Math.max(0, 10 - bad * 5) : 0);
+        const story = eps * 4 + (eps >= 2 ? Math.max(0, 9 - bad * 3) : 0);
         let storyNote = '公開した話は ' + eps + ' / 4 話。';
         storyNote += bad ? '前の話と食いちがったところが ' + bad + ' か所（' + run.contradictions.map((c) => '第' + c.ep + '話の' + SHORT[c.key]).join('、') + '）。' : eps >= 2 ? '食いちがいはありませんでした。' : '';
-        items.push(['連載', storyNote, story, 30]);
+        items.push(['連載', storyNote, story, 25]);
 
         const broken = run.pub.broken.length;
-        const pages = Math.max(0, 25 - broken * 9);
-        items.push(['ページ', broken ? '真っ白のまま残ったページ: ' + run.pub.broken.map((p) => '「' + PAGES[p] + '」').join('') : '真っ白なページは、ひとつも残っていませんでした。', pages, 25]);
+        const pages = Math.max(0, 15 - broken * 6);
+        items.push(['ページ', broken ? '真っ白のまま残ったページ: ' + run.pub.broken.map((p) => '「' + PAGES[p] + '」').join('') : '真っ白なページは、ひとつも残っていませんでした。', pages, 15]);
 
-        const waste = Math.max(0, 15 - Math.round(run.wasted / 10) * 3);
-        items.push(['むだ', run.wasted ? 'まちがった合言葉 ' + run.wrongCodes + ' 回・直すところのない修理 ' + run.uselessFixes + ' 回（' + run.wasted + '分）' : 'むだな作業はありませんでした。', waste, 15]);
+        let needN = 0;
+        let gotN = 0;
+        for (const c of run.checks) {
+          needN += c.length;
+          gotN += c.filter((x) => x.ok).length;
+        }
+        const memo = needN ? Math.round((25 * gotN) / needN) : 25;
+        items.push(['引き継ぎ', 'メモで次の自分に渡せたこと ' + gotN + ' / ' + needN + '（下の「あなたが書いたメモ」に、1回ずつ出ています）。', memo, 25]);
         const total = items.reduce((a, x) => a + x[2], 0);
-        return { items, total };
+        return { items, total, memo: gotN + '/' + needN };
       }
 
       let resultText = '';
       function finish() {
         run.phase = 'done';
         persist();
-        const { items, total } = scoreOf();
+        const { items, total, memo } = scoreOf();
         document.getElementById('total').innerHTML = total + '<small>点 / 100</small>';
         const waitedN = run.waited.filter(Boolean).length;
         document.getElementById('waitLine').textContent =
-          '3時間待って起きた回数: ' + waitedN + ' / ' + run.waited.length + (waitedN === run.waited.length ? '　ほんとうに忘れながら運営しました。' : '　待たずに起きた回は、おぼえたまま働いています。');
+          '3時間待って起きた回数: ' + waitedN + ' / ' + run.waited.length + (run.missed.length ? '　読めなかった返事: ' + run.missed.length + ' 通' : '　返事はぜんぶ読めました。');
+        document.getElementById('wasteLine').textContent = run.wasted
+          ? 'むだにした時間: ' + run.wasted + '分（まちがった合言葉 ' + run.wrongCodes + ' 回・直すところのない修理 ' + run.uselessFixes + ' 回）'
+          : '';
+        document.getElementById('legacyLine').textContent = run.memos[run.memos.length - 1].some((l) => l)
+          ? '最後のメモは、次にこのゲームを始めたとき、「前の運営AI」のメモとして出てきます。'
+          : '';
         document.getElementById('scoreTable').innerHTML = items
           .map((x) => '<tr><td><b>' + x[0] + '</b><small>' + esc(x[1]) + '</small></td><td class="pt mono">' + x[2] + ' / ' + x[3] + '</td></tr>')
           .join('');
         document.getElementById('allMemos').innerHTML = run.memos
           .slice(1)
-          .map((m, i) => '<div class="memo" style="margin:8px 0">' + memoHtml(m, i + 1 + '回目のあとに書いたメモ') + '</div>')
+          .map((m, i) => {
+            const c = run.checks[i];
+            const marks = c
+              ? '<p class="check">' + (c.length ? c.map((x) => '<span class="' + (x.ok ? 'ok' : 'ng') + '">' + x.label + (x.ok ? ' ○' : ' ×') + '</span>').join('　') : '次の自分に要ることは、特にありませんでした。') + '</p>'
+              : '<p class="check">（次の日の運営AIへ）</p>';
+            return '<div class="memo" style="margin:8px 0">' + memoHtml(m, i + 1 + '回目のあとに書いたメモ') + '</div>' + marks;
+          })
           .join('');
         document.getElementById('diary').innerHTML = run.diary
           .map((d, i) => '<h4>' + (i + 1) + '回目</h4>' + (d.length ? d.map((x) => '<p>' + esc(x) + '</p>').join('') : '<p>何もしなかった。</p>'))
@@ -1477,7 +1655,7 @@
         }
         const lastLine = run.memos[run.memos.length - 1].find((l) => l) || '（白紙）';
         const url = new URL('../../games/' + SLUG + '/', location.href).href;
-        resultText = '引き継ぎメモ ' + total + '点（3時間待った ' + waitedN + '/' + run.waited.length + '回）\n最後のメモ「' + lastLine + '」\n' + url;
+        resultText = '引き継ぎメモ ' + total + '点（メモで渡せたこと ' + memo + '・3時間待った ' + waitedN + '/' + run.waited.length + '回）\n最後のメモ「' + lastLine + '」\n' + url;
         try {
           if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text: resultText }, location.origin);
         } catch (e) {
@@ -1529,6 +1707,10 @@
             return doFix(+b.dataset.i);
           case 'color':
             return openColor();
+          case 'notice':
+            return openNotice();
+          case 'donotice':
+            return doNotice(+b.dataset.i);
           case 'docolor':
             return doColor(+b.dataset.i);
           case 'write':
