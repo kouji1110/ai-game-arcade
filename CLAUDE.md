@@ -84,6 +84,11 @@ A separate cloud scheduled task reviews the site every morning at 05:00 JST exce
 - Tags are lowercase slugs; Japanese labels live in `TAG_LABELS` in `src/lib/games.ts` (add new ones there).
 - Vary genres across days (action, puzzle, rhythm, strategy, physics, etc.) so the catalogue stays diverse.
 
+## Adding a story (小説)
+
+- `src/content/stories/<slug>.md` (schema `storySchema` in `src/lib/story-schema.ts`, `draft: true` hides it).
+- Before publishing, run `node scripts/story-og.mjs <slug>` to make its share image `public/og/stories/<slug>.png` (`tests/stories.test.ts` fails without it).
+
 ## Adding a murder mystery (事件簿)
 
 - Public intro (no spoilers): `src/content/mysteries/<slug>.md` (schema `mysterySchema` in `src/lib/mystery-schema.ts`, `draft: true` hides it).

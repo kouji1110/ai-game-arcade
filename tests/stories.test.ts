@@ -1,6 +1,7 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { countChars, endMark, publishedStories, readingMinutes, seriesNeighbors, shelfEntries, otherReads, nextEpisodeNote } from '../src/lib/stories';
-import { sectionOf, storiesPath, storyPath } from '../src/lib/paths';
+import { sectionOf, storiesPath, storyOgPath, storyPath } from '../src/lib/paths';
 
 const story = (id: string, publishedAt: string, extra: { draft?: boolean; series?: string; episode?: number; final?: boolean } = {}) => ({
   id,
@@ -72,6 +73,15 @@ describe('story paths and sections', () => {
   it('builds story URLs under the base', () => {
     expect(storiesPath('/ai-game-arcade')).toBe('/ai-game-arcade/stories/');
     expect(storyPath('/ai-game-arcade/', 'x')).toBe('/ai-game-arcade/stories/x/');
+    expect(storyOgPath('/ai-game-arcade/', 'x')).toBe('/ai-game-arcade/og/stories/x.png');
+  });
+
+  it('has a link-preview card for every published story (node scripts/story-og.mjs <slug>)', () => {
+    const missing = readdirSync('src/content/stories')
+      .filter((f) => f.endsWith('.md') && !/^draft:\s*true/m.test(readFileSync(`src/content/stories/${f}`, 'utf8')))
+      .map((f) => f.replace(/\.md$/, ''))
+      .filter((slug) => !existsSync(`public/og/stories/${slug}.png`));
+    expect(missing).toEqual([]);
   });
 
   it('maps pages to navigation sections', () => {

@@ -295,7 +295,7 @@
       .quiet {
         border: 0;
         background: none;
-        color: #b0b0b5;
+        color: #8e8e93;
         font-size: 15px;
         padding: 14px 4px;
         text-decoration: underline;
@@ -527,6 +527,13 @@
         padding: 11px 18px;
         font-size: 18px;
         font-weight: 700;
+      }
+      .opts button.skip {
+        border-color: #d6d6da;
+        color: #8a8a90;
+        font-size: 15px;
+        font-weight: 400;
+        padding: 9px 16px;
       }
       .bot-head {
         display: flex;
@@ -1072,22 +1079,52 @@
         const fast = chatVisits > 1;
         const chat = page.querySelector('#chat');
         const opts = page.querySelector('#opts');
-        const gap = fast ? 260 : 750;
+        const gap = fast ? 240 : 520;
+        function bubble(text) {
+          const m = document.createElement('div');
+          m.className = 'msg bot';
+          m.textContent = text;
+          chat.appendChild(m);
+        }
+        // While 「よみ」 is typing, a quiet 「とばす」 button shows the rest at once.
         function say(lines, then) {
           let i = 0;
+          let typing = null;
+          let tid = 0;
+          let done = false;
+          const end = () => {
+            if (done) return;
+            done = true;
+            opts.innerHTML = '';
+            if (then) then();
+          };
           opts.innerHTML = '';
+          const skipBtn = document.createElement('button');
+          skipBtn.className = 'skip';
+          skipBtn.textContent = 'とばす ›';
+          skipBtn.addEventListener('click', () => {
+            clearTimeout(tid);
+            if (typing) typing.remove();
+            typing = null;
+            while (i < lines.length) bubble(lines[i++]);
+            scrollDown();
+            end();
+          });
+          opts.appendChild(skipBtn);
+          if (!document.activeElement || document.activeElement === document.body) skipBtn.focus({ preventScroll: true });
           const next = () => {
-            if (i >= lines.length) return then && then();
-            const typing = document.createElement('div');
+            if (i >= lines.length) return end();
+            typing = document.createElement('div');
             typing.className = 'msg bot typing';
             typing.textContent = '・・・';
             chat.appendChild(typing);
             scrollDown();
-            later(() => {
+            tid = later(() => {
               typing.classList.remove('typing');
               typing.textContent = lines[i++];
+              typing = null;
               scrollDown();
-              later(next, gap * 0.45);
+              tid = later(next, gap * 0.45);
             }, gap);
           };
           next();

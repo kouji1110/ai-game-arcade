@@ -33,6 +33,7 @@
   #openbtn { position: absolute; left: 16px; right: 16px; bottom: 14px; height: 44px; border-radius: 22px; background: rgba(244,243,238,.9); color: #23272b; font-size: 17px; font-weight: 700; z-index: 20; }
   #openbtn:hover { background: #fff; }
   #titletext .keys { font-size: 12px; opacity: .7; }
+  @media (hover: none) and (pointer: coarse) { #titletext .keys { display: none; } }
   #skiphint { position: absolute; left: 0; right: 0; bottom: 66px; text-align: center; font-size: 13px; color: rgba(244,243,238,.75); z-index: 20; pointer-events: none; }
   #sheet { position: absolute; left: 10px; right: 10px; bottom: 66px; background: #f4f3ee; border-radius: 14px; padding: 8px 10px 10px; z-index: 19; transform: translateY(24px); opacity: 0; pointer-events: none; transition: transform .22s ease-out, opacity .22s; }
   #sheet.show { transform: none; opacity: 1; pointer-events: auto; }

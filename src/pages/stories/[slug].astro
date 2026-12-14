@@ -4,7 +4,7 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { countChars, endMark, otherReads, publishedStories, nextEpisodeNote, readingMinutes, seriesNeighbors } from '../../lib/stories';
 import ShelfMarks from '../../components/ShelfMarks.astro';
-import { storiesPath, storyPath } from '../../lib/paths';
+import { storiesPath, storyOgPath, storyPath } from '../../lib/paths';
 import { needsFirstIndent } from '../../lib/story-indent';
 import { BANDS, bandRange } from '../../lib/hourly';
 
@@ -29,7 +29,7 @@ const others = next ? [] : otherReads(story, all);
 const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} image={storyOgPath(base, story.id)}>
   <p class="back"><a href={storiesPath(base)}>&larr; 小説一覧へ</a></p>
 
   <div class="reader-tools" role="group" aria-label="表示の設定">

@@ -882,7 +882,7 @@
       const RANKS = [
         { min: 0, name: '見習い' },
         { min: 1800, name: '物知り' },
-        { min: 2800, name: '読書人' },
+        { min: 2800, name: '本好き' },
         { min: 3600, name: '字引き' },
         { min: 4200, name: '博士' },
         { min: 4700, name: '文豪' },
@@ -978,6 +978,15 @@
       let session = null; // daily session
       let practice = null; // practice session
       let kb = false; // keyboard focus visible
+      // Phones and tablets: no keyboard hints on screen.
+      const TOUCH = (() => {
+        try {
+          return matchMedia('(hover: none) and (pointer: coarse)').matches;
+        } catch (e) {
+          return false;
+        }
+      })();
+      if (TOUCH) $('bR').textContent = 'れんしゅう';
       let focusIdx = 0;
       let titleSel = 0;
       let canNext = false;
@@ -999,7 +1008,7 @@
         $('bDaily').innerHTML = '今日の5問<small>' + (d ? '今日は済み　' + d.marks + '　' + d.score + '点' + (currentStreak() >= 2 ? '　' + currentStreak() + '日続けています' : '') : '毎日かわる・タイムを競う') + '</small>';
         $('bPractice').innerHTML = 'れんしゅう<small>好きなだけ・ヒントあり</small>';
         $('tFoot').textContent =
-          (best > 0 ? '今日の5問 さいこう ' + best + '点' : '') + (best > 0 && bestStreak > 0 ? '　／　' : '') + (bestStreak > 0 ? 'れんしゅう 最長 ' + bestStreak + '問連続' : '') || '1・2 または 矢印とEnter　M 音';
+          (best > 0 ? '今日の5問 さいこう ' + best + '点' : '') + (best > 0 && bestStreak > 0 ? '　／　' : '') + (bestStreak > 0 ? 'れんしゅう 最長 ' + bestStreak + '問連続' : '') || (TOUCH ? '' : 'キーボード: 1・2 または 矢印とEnter　M で音');
         $('bDaily').classList.toggle('sel', kb && titleSel === 0);
         $('bPractice').classList.toggle('sel', kb && titleSel === 1);
         if (focus === true) focusEl($('bDaily'));

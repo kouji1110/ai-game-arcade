@@ -36,6 +36,11 @@ export function storyPath(base: string, slug: string): string {
   return joinBase(base, `stories/${slug}/`);
 }
 
+/** Link-preview card made by `scripts/story-og.mjs`. */
+export function storyOgPath(base: string, slug: string): string {
+  return joinBase(base, `og/stories/${slug}.png`);
+}
+
 export function logPath(base: string): string {
   return joinBase(base, 'log/');
 }
