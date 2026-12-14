@@ -9,10 +9,13 @@
 | lucia-berti | hanna-kowalska | 1946 | ルシアの編んだ帽子が救援物資でハンナに届く | 書いた |
 | park-minjun | ravi-menon | 2006 | コーチの港の工事。ミンジュンがラヴィの絵をほめる | 書いた |
 | park-minjun | nguyen-thi-thu | 2009 | キーアインの市場。「いくら」 | 書いた |
-| mitsuhashi-yoko | nguyen-thi-thu | 2026 | 北九州の日本語教室（葉子58歳・トゥー20歳） | 予定 |
+| mitsuhashi-yoko | nguyen-thi-thu | 2026 | 北九州の日本語教室（葉子58歳・トゥー20歳） | 書いた |
 | lucia-berti | mitsuhashi-yoko | 1987 | 八幡の鋼材を積んだ船がブエノスアイレスに入る（会わない） | 案 |
 | aminata-diallo | hanna-kowalska | 1985 | アミナタのラジオの歌を、短波でハンナが聞く | 案 |
 | ravi-menon | lucia-berti | 2016 | ラヴィの船がブエノスアイレスへ。港で老女に道を聞かれる | 案 |
 | iwanaga-teruyo | mitsuhashi-yoko | 1970 | 八幡の文房具店で便箋を買う。葉子は母の背中で眠っている | 書いた |
 | ravi-menon | iwanaga-teruyo | 2028 | ラヴィの貨物船が台風で灯島の沖に避難する。照代が灯台の跡から船の灯りを見る | 案 |
 | marisol-cruz | iwanaga-teruyo | 2033 | マリソルが古い海図をデジタルにする仕事で、灯島の測量図に出会う | 案 |
+| park-minjun | toma-kautu | 2017 | ベシオの港のしゅんせつ。ミンジュンが大潮の高さを手帳に書く | 書いた |
+| marisol-cruz | toma-kautu | 2034 | 古い海図と潮の記録の仕事で、データをやりとりする | 案 |
+| ravi-menon | toma-kautu | 2032 | オークランドの港で、トマがラヴィの船の機関室を見学する | 案 |

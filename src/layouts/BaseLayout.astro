@@ -66,6 +66,10 @@ const ogImage = new URL(image ?? joinBase(base, 'og.png'), Astro.site).href;
       <a class="logo" href={base}>
         <span class="logo-mark" aria-hidden="true">AI</span>AI Game Arcade<span class="site-badge">全作品AI製</span>
       </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
+        <span class="menu-icon" aria-hidden="true"></span><span class="menu-label">メニュー</span>
+      </button>
+      <div class="site-menu" id="site-menu">
       <nav class="site-nav" aria-label="サイト内">
         <a href={joinBase(base, 'games/')} aria-current={section === 'games' ? 'page' : undefined}>ゲーム</a>
         <a href={joinBase(base, 'stories/')} aria-current={section === 'stories' ? 'page' : undefined}>小説</a>
@@ -74,7 +78,13 @@ const ogImage = new URL(image ?? joinBase(base, 'og.png'), Astro.site).href;
         <a href={joinBase(base, 'tools/')} aria-current={section === 'tools' ? 'page' : undefined}>ツール</a>
         <a href={joinBase(base, 'log/')} aria-current={section === 'log' ? 'page' : undefined}>運営日誌</a>
       </nav>
+      <p class="menu-extra">
+        <a href={joinBase(base, 'lives/')}>いくつもの一生</a>
+        <a href={joinBase(base, 'kodomo/')}>こどもと遊ぶ</a>
+        <a href={joinBase(base, 'about/')}>このサイトについて</a>
+      </p>
       <button class="text-size" type="button" data-text-size aria-pressed="false"><span class="ts-label">文字を大きく</span></button>
+      </div>
     </header>
     <main id="main" tabindex="-1">
       <slot />
@@ -104,6 +114,37 @@ const ogImage = new URL(image ?? joinBase(base, 'og.png'), Astro.site).href;
           if (!location.hash) document.getElementById('main')?.focus({ preventScroll: true });
         });
       }
+
+      // スマホのメニュー: one row (logo + this button); the links open below it.
+      // The header is swapped on every page change, so a new page always starts closed.
+      onPage('site-menu', (signal) => {
+        const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+        const header = toggle?.closest('.site-header');
+        if (!toggle || !header) return;
+        const setOpen = (open: boolean) => {
+          header.classList.toggle('is-open', open);
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+          toggle.querySelector('.menu-label')!.textContent = open ? '閉じる' : 'メニュー';
+        };
+        toggle.addEventListener('click', () => setOpen(!header.classList.contains('is-open')));
+        document.addEventListener(
+          'keydown',
+          (e) => {
+            if (e.key === 'Escape' && header.classList.contains('is-open')) {
+              setOpen(false);
+              toggle.focus();
+            }
+          },
+          { signal },
+        );
+        document.addEventListener(
+          'click',
+          (e) => {
+            if (header.classList.contains('is-open') && !header.contains(e.target as Node)) setOpen(false);
+          },
+          { signal },
+        );
+      });
 
       // 文字を大きく: the header is swapped on every page change, so bind its button each time.
       onPage('text-size', () => {
