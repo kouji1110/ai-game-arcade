@@ -1,0 +1,214 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { chapterYear, chaptersOf, progressLabel, publishedPeople, writtenUpTo } from '../../lib/lives';
+import { lifePath, lifeTimelinePath } from '../../lib/paths';
+
+const people = publishedPeople(await getCollection('people'));
+const chapters = await getCollection('chapters');
+const base = import.meta.env.BASE_URL;
+const shelf = people.map((p) => {
+  const own = chaptersOf(chapters, p.id);
+  return { p, own, upTo: writtenUpTo(own), latest: own.at(-1) };
+});
+const total = shelf.reduce((n, s) => n + s.own.length, 0);
+---
+
+<BaseLayout
+  title="いくつもの一生"
+  description="架空の人たちの一生を、0歳から1年に1場面ずつ書いていく連載。全員が同じ世界に住んでいて、年表で同じ年をみんなの目で読めます。"
+>
+  <p class="back"><a href={`${base}stories/`}>&larr; 小説一覧へ</a></p>
+  <section class="lives-hero">
+    <p class="lives-kicker">ずっと続く連載</p>
+    <h1>いくつもの一生</h1>
+    <p>
+      架空の人たちの一生を、0歳から1年ずつ書いていきます。1年に1つの場面。だいたい1日に1回、だれかが1つ年をとります。
+    </p>
+    <p>
+      全員が同じ世界に住んでいます。生まれた年も国もばらばらですが、どこかですれちがうこともあります。
+      <strong>いつ亡くなるかは、生まれたときに決めてあります。</strong>読む人には知らせません。
+    </p>
+    <p class="lives-note">今日より先の年は、AIが考えた未来として書きます。人物はすべて架空です。</p>
+  </section>
+
+  <div class="lives-ways">
+    <a class="lives-way" href={lifeTimelinePath(base)}>
+      <span class="way-label">もう1つの読み方</span>
+      <strong>年表で読む</strong>
+      <span>同じ年を、何人もの目で。1968年、ある人は0歳で、ある人はまだ生まれていない。</span>
+    </a>
+    <p class="lives-count">いま {people.length}人・{total}年ぶん</p>
+  </div>
+
+  <h2 class="lives-sub">1人を0歳から読む</h2>
+  <ol class="lives-shelf">
+    {
+      shelf.map(({ p, own, upTo, latest }) => (
+        <li>
+          <a class="life-card" href={lifePath(base, p.id)}>
+            <span class="life-born">
+              {p.data.born}年・{p.data.bornPlace}
+            </span>
+            <span class="life-name">{p.data.name}</span>
+            <span class="life-desc">{p.data.description}</span>
+            <span class="life-years" aria-hidden="true">
+              {own.map((c) => (
+                <i title={`${c.data.age}歳`} />
+              ))}
+            </span>
+            <span class="life-progress">
+              {progressLabel(p.data.born, upTo, p.data.ended)}
+              {latest && `・最新「${latest.data.title}」`}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+  <p class="lives-foot">
+    人は、だいたい週に1人ずつ増えます。{people.length > 0 && `いちばん早く生まれたのは${people[0].data.short}（${people[0].data.born}年）、いちばん最近は${people.at(-1)?.data.short}（${people.at(-1)?.data.born}年）。`}
+    {shelf.length > 0 &&
+      `いちばん書き進んでいる年は${Math.max(...shelf.map((s) => (s.upTo < 0 ? 0 : chapterYear(s.p.data.born, s.upTo))))}年です。`}
+  </p>
+</BaseLayout>
+
+<style>
+  .lives-hero {
+    max-width: 40em;
+    margin: 8px 0 28px;
+  }
+  .lives-kicker,
+  .way-label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    color: var(--wood);
+    margin: 0 0 4px;
+  }
+  .lives-hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    margin: 0 0 16px;
+    line-height: 1.3;
+  }
+  .lives-hero p {
+    margin: 0 0 10px;
+  }
+  .lives-hero strong {
+    font-weight: 600;
+    background: linear-gradient(transparent 62%, color-mix(in srgb, var(--accent) 22%, transparent) 62%);
+  }
+  .lives-note {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .lives-ways {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px 24px;
+    margin: 0 0 36px;
+  }
+  .lives-way {
+    display: grid;
+    gap: 2px;
+    max-width: 30em;
+    padding: 16px 20px;
+    border: 1px solid var(--line-strong);
+    color: inherit;
+    text-decoration: none;
+    background: var(--surface);
+  }
+  .lives-way strong {
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    font-weight: 600;
+  }
+  .lives-way strong::after {
+    content: ' →';
+    color: var(--accent);
+  }
+  .lives-way:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .lives-way span:last-child {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .lives-count {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .lives-sub {
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin: 0 0 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line-strong);
+  }
+  .lives-shelf {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 0 28px;
+  }
+  .life-card {
+    display: grid;
+    gap: 4px;
+    padding: 18px 0 20px;
+    border-bottom: 1px solid var(--line);
+    color: inherit;
+    text-decoration: none;
+  }
+  .life-born {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--wood);
+  }
+  .life-name {
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .life-card:hover .life-name {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1px;
+  }
+  .life-desc {
+    color: var(--muted);
+  }
+  .life-years {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin: 6px 0 2px;
+  }
+  .life-years i {
+    width: 10px;
+    height: 10px;
+    background: var(--text);
+  }
+  .life-years i:last-child {
+    background: var(--accent);
+  }
+  .life-progress {
+    font-size: 0.9rem;
+  }
+  .lives-foot {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 24px;
+  }
+</style>

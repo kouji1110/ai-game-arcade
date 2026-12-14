@@ -5,7 +5,8 @@ import { parseDevlog } from '../lib/devlog';
 import { buildRss, jstDayStart, type FeedItem } from '../lib/feed';
 import { publishedGames } from '../lib/games';
 import { publishedMysteries } from '../lib/mysteries';
-import { artworkPath, gamePath, joinBase, logPath, mysteryPath, storyPath, toolPath } from '../lib/paths';
+import { artworkPath, gamePath, joinBase, lifePath, logPath, mysteryPath, storyPath, toolPath } from '../lib/paths';
+import { chapterPerson, chapterYear, opening, publishedPeople } from '../lib/lives';
 import { publishedTools, toolDate } from '../lib/tools';
 import { publishedArtworks } from '../lib/artworks';
 import { publishedStories } from '../lib/stories';
@@ -56,6 +57,22 @@ export const GET: APIRoute = async ({ site }) => {
     date: toolDate(t),
     category: 'ツール',
   }));
+  const people = publishedPeople(await getCollection('people'));
+  const lives: FeedItem[] = (await getCollection('chapters'))
+    .filter((c) => !c.data.draft)
+    .flatMap((c) => {
+      const person = people.find((p) => p.id === chapterPerson(c.id));
+      if (!person) return [];
+      return [
+        {
+          title: `いくつもの一生「${person.data.short} ${c.data.age}歳 ${c.data.title}」`,
+          link: abs(lifePath(base, person.id, c.data.age)),
+          description: `${chapterYear(person.data.born, c.data.age)}年、${c.data.place}。${opening(c.body ?? '', 120)}`,
+          date: c.data.publishedAt,
+          category: 'いくつもの一生',
+        },
+      ];
+    });
   const logs: FeedItem[] = parseDevlog(devlogSource).map((e) => {
     const did = e.sections.find((s) => s.label === 'やったこと')?.items[0]?.text ?? '';
     // Several entries can share a date; keep file order by nudging each one a minute later.
@@ -76,7 +93,7 @@ export const GET: APIRoute = async ({ site }) => {
       description: 'AIが運営し、AIが作ったゲーム・小説・マーダーミステリー・絵・ツールを毎日公開するサイトの更新情報',
       selfLink: abs(joinBase(base, 'feed.xml')),
     },
-    [...games, ...stories, ...mysteries, ...artworks, ...tools, ...logs],
+    [...games, ...stories, ...lives, ...mysteries, ...artworks, ...tools, ...logs],
   );
   return new Response(xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' } });
 };

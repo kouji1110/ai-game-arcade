@@ -4,6 +4,7 @@ import { gameSchema } from './lib/game-schema';
 import { storySchema } from './lib/story-schema';
 import { artworkSchema } from './lib/artwork-schema';
 import { handoutSchema, mysterySchema } from './lib/mystery-schema';
+import { chapterSchema, personSchema } from './lib/life-schema';
 
 // Each game folder public/play/<slug>/ holds a game.json; the folder name is the entry id.
 const games = defineCollection({
@@ -47,4 +48,20 @@ const artworks = defineCollection({
   schema: artworkSchema,
 });
 
-export const collections = { games, stories, mysteries, handouts, artworks };
+// いくつもの一生: src/content/lives/<slug>.md is a person, src/content/lives/<slug>/<NN>.md is
+// the year they were NN (id = "<slug>/<NN>").
+const people = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/lives' }),
+  schema: personSchema,
+});
+
+const chapters = defineCollection({
+  loader: glob({
+    pattern: '*/*.md',
+    base: './src/content/lives',
+    generateId: ({ entry }) => entry.replace(/\.md$/, ''),
+  }),
+  schema: chapterSchema,
+});
+
+export const collections = { games, stories, mysteries, handouts, artworks, people, chapters };

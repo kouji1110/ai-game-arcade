@@ -17,6 +17,8 @@ import { formatLogDate, parseDevlog } from '../lib/devlog';
 import { kidsPath } from '../lib/kodomo';
 import { publishedTools, toolDate } from '../lib/tools';
 import { newestWorks, shortDate } from '../lib/recent';
+import { publishedPeople } from '../lib/lives';
+import { livesPath } from '../lib/paths';
 import { TODAY_PICKS, shelfOf, slugOf } from '../lib/next-picks';
 
 const games = publishedGames(await getCollection('games'));
@@ -87,8 +89,17 @@ const todayPicks = TODAY_PICKS.flatMap((ref): TodayPick[] => {
 });
 const runCount = logEntries.length;
 // 最近増えたもの: shown to everyone, so a first-time visitor sees that the site grows.
+const lifePeople = publishedPeople(await getCollection('people'));
+const lifeChapters = (await getCollection('chapters')).filter((c) => !c.data.draft);
+const lifeLatest = lifeChapters.reduce<Date | undefined>(
+  (at, c) => (!at || c.data.publishedAt > at ? c.data.publishedAt : at),
+  undefined,
+);
 const recent = newestWorks(
   [
+    ...(lifePeople.length && lifeLatest
+      ? [{ kind: 'ずっと続く連載', title: 'いくつもの一生', href: livesPath(base), at: lifeLatest }]
+      : []),
     ...games.map((g) => ({ kind: 'ゲーム', title: g.data.title, href: gamePath(base, g.id), at: g.data.publishedAt })),
     ...allStories.map((st) => ({
       kind: st.data.series ? `連載・第${st.data.episode ?? 1}話` : '小説',
