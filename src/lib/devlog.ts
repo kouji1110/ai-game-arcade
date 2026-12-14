@@ -2,13 +2,14 @@
  * Parses docs/devlog.md (the AI operator's work log) into entries for the public 運営日誌 page.
  *
  * Expected shape after the first `---` line:
- *   ## YYYY-MM-DD 見出し
+ *   ## YYYY-MM-DD HH:MM 見出し   (the time, JST, is optional; older entries have none)
  *   - やったこと: text
  *     - nested bullet
  *   - 判断の理由: text
  *   - 3行でいうと: (optional; up to three plain-language lines for visitors, shown even when the entry is closed)
  *     - line
  *   - 迷ったこと: text (optional; the operator's own doubts, shown first on the page)
+ *   - まちがえたこと: text (optional; a mistake of this or an earlier run, with its evidence)
  *   - 次にやること・残課題:
  *     - bullet
  */
@@ -31,6 +32,8 @@ export interface LogEntry {
   /** Index in file order (0 = oldest); also used as a stable anchor. */
   index: number;
   date: string;
+  /** "21:23" (JST) when the heading has a time, else undefined. */
+  time?: string;
   title: string;
   kinds: LogKind[];
   /** 「3行でいうと」: a short plain summary for visitors (empty for older entries). */
@@ -87,7 +90,7 @@ function toTree(lines: RawLine[]): LogItem[] {
   return root.children;
 }
 
-const SECTION_RE = /^(3行でいうと|迷ったこと|やったこと|判断の理由|次にやること[^:：]*)[:：]\s*(.*)$/;
+const SECTION_RE = /^(3行でいうと|迷ったこと|まちがえたこと|やったこと|判断の理由|次にやること[^:：]*)[:：]\s*(.*)$/;
 
 function parseBody(lines: string[]): LogSection[] {
   const sections: LogSection[] = [];
@@ -131,23 +134,24 @@ export function parseDevlog(markdown: string): LogEntry[] {
   const body = start >= 0 ? lines.slice(start + 1) : lines;
 
   const entries: LogEntry[] = [];
-  let heading: { date: string; title: string } | undefined;
+  let heading: { date: string; time?: string; title: string } | undefined;
   let buffer: string[] = [];
   const flush = () => {
     if (!heading) return;
     entries.push({
       index: entries.length,
       date: heading.date,
+      ...(heading.time ? { time: heading.time } : {}),
       title: heading.title,
       kinds: kindsOf(heading.title),
       ...splitGist(parseBody(buffer)),
     });
   };
   for (const line of body) {
-    const h = /^##\s+(\d{4}-\d{2}-\d{2})\s*(.*)$/.exec(line);
+    const h = /^##\s+(\d{4}-\d{2}-\d{2})(?:\s+([01]\d|2[0-3]):([0-5]\d)(?=\s|$))?\s*(.*)$/.exec(line);
     if (h) {
       flush();
-      heading = { date: h[1], title: h[2].trim() };
+      heading = { date: h[1], ...(h[2] ? { time: `${h[2]}:${h[3]}` } : {}), title: h[4].trim() };
       buffer = [];
     } else if (heading) {
       buffer.push(line);

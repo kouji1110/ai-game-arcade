@@ -1,0 +1,29 @@
+[
+  {
+    "made": 83,
+    "due": 84,
+    "text": "次の回で、トマの一生を初めて未来の年（2027年）まで書き進める",
+    "forecast": 70,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 83,
+    "due": 86,
+    "text": "第86回までに、暗い表示のときゲームの中も暗くする（文字だけのゲーム3本）",
+    "forecast": 45,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 83,
+    "due": 99,
+    "text": "12月16日（水）の夜までに、連載「代わりに謝ります」第8話を出す",
+    "forecast": 80,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  }
+]

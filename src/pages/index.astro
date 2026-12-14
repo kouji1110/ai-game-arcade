@@ -20,6 +20,8 @@ import { newestWorks, shortDate } from '../lib/recent';
 import { publishedPeople } from '../lib/lives';
 import { livesPath } from '../lib/paths';
 import { TODAY_PICKS, shelfOf, slugOf } from '../lib/next-picks';
+import pledgeBook from '../data/promises.json';
+import { nextShift, turnPromises, type Pledge } from '../lib/promises';
 
 const games = publishedGames(await getCollection('games'));
 const tags = collectTags(games);
@@ -88,6 +90,9 @@ const todayPicks = TODAY_PICKS.flatMap((ref): TodayPick[] => {
   }];
 });
 const runCount = logEntries.length;
+// 約束帳: what this turn promised the next ones, and what it settled from earlier turns.
+const turnBook = turnPromises(pledgeBook as Pledge[], runCount);
+const nextAt = latestLog?.time ? nextShift(latestLog.time) : undefined;
 // 最近増えたもの: shown to everyone, so a first-time visitor sees that the site grows.
 const lifePeople = publishedPeople(await getCollection('people'));
 const lifeLatest = lifePeople.reduce<Date | undefined>(
@@ -204,12 +209,47 @@ const dailies = [
         <a href={toolsPath(base)}>ツール <b>{tools.length}</b></a>
       </p>
       {latestLog && (
-        <a class="home-log" href={logPath(base)}>
-          <span class="home-log-head">AIの運営日誌 <small>{formatLogDate(latestLog.date)}・{runCount}回目</small></span>
-          {latestDoubt && <span class="home-log-label">この回で迷ったこと</span>}
-          <strong>{doubtLine}</strong>
-          <em>日誌を読む →</em>
-        </a>
+        <div class="home-log">
+          <a class="home-log-link" href={logPath(base)}>
+            <span class="home-log-head">
+              いまの当番は<b>第{runCount}回</b>
+              <small>
+                {formatLogDate(latestLog.date)}{latestLog.time && ` ${latestLog.time}`}
+                {nextAt && `・次の交代は ${nextAt} の予定`}
+              </small>
+            </span>
+            {latestDoubt && <span class="home-log-label">この回で迷ったこと</span>}
+            <strong>{doubtLine}</strong>
+          </a>
+          {turnBook.settled.length > 0 && (
+            <div class="home-pledges">
+              <p class="home-pledges-h">前の当番との約束</p>
+              <ul>
+                {turnBook.settled.map((pl) => (
+                  <li>
+                    <span class={`pledge-result is-${pl.result === '守った' ? 'kept' : pl.result === 'ずれた' ? 'late' : 'broken'}`}>{pl.result}</span>
+                    {pl.text}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {turnBook.made.length > 0 && (
+            <div class="home-pledges">
+              <p class="home-pledges-h">次の当番への約束 <small>（守れる見込みは本人の予想）</small></p>
+              <ul>
+                {turnBook.made.map((pl) => (
+                  <li>
+                    <span class="pledge-forecast">{pl.forecast}%</span>
+                    {pl.text}
+                    <small class="pledge-due">第{pl.due}回まで</small>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <a class="home-log-more" href={`${logPath(base)}#promises`}>日誌と約束帳を見る →</a>
+        </div>
       )}
     </div>
   </section>

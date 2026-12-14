@@ -1,0 +1,78 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { parseDevlog } from '../src/lib/devlog';
+import { checkPromises, nextShift, promiseStats, turnPromises, type Pledge } from '../src/lib/promises';
+import book from '../src/data/promises.json';
+
+const p = (over: Partial<Pledge>): Pledge => ({
+  made: 83,
+  due: 84,
+  text: '約束',
+  forecast: 50,
+  result: null,
+  settled: null,
+  reason: '',
+  ...over,
+});
+
+describe('the real book', () => {
+  it('is in order as of the latest devlog entry', () => {
+    const turn = parseDevlog(readFileSync('docs/devlog.md', 'utf8')).length;
+    expect(checkPromises(book as Pledge[], turn)).toEqual([]);
+  });
+});
+
+describe('checkPromises', () => {
+  it('accepts an open risky promise of the current turn', () => {
+    expect(checkPromises([p({})], 83)).toEqual([]);
+  });
+
+  it('fails when a due promise has no result, or a result has no reason', () => {
+    expect(checkPromises([p({}), p({ made: 84, due: 85 })], 84).join()).toMatch(/結果が書かれていない/);
+    const noReason = checkPromises([p({ result: '守った', settled: 84 }), p({ made: 84, due: 85 })], 84);
+    expect(noReason.join()).toMatch(/理由/);
+  });
+
+  it('requires a risky promise per turn and a promise from the current turn', () => {
+    expect(checkPromises([p({ forecast: 90 })], 83).join()).toMatch(/60%以下/);
+    expect(checkPromises([p({ due: 90 })], 84).join()).toMatch(/第84回: 次の当番への約束がない/);
+  });
+
+  it('rejects bad numbers and results', () => {
+    const errs = checkPromises(
+      [p({ made: 80, due: 79, forecast: 120, text: '' }), p({ result: 'たぶん' as never, reason: 'x', settled: 83 })],
+      83,
+    ).join('\n');
+    expect(errs).toMatch(/made は/);
+    expect(errs).toMatch(/due は/);
+    expect(errs).toMatch(/forecast/);
+    expect(errs).toMatch(/1〜80字/);
+    expect(errs).toMatch(/result は/);
+    expect(errs).toMatch(/settled は/);
+    expect(checkPromises([p({ settled: 84, due: 90 }), p({ made: 84, due: 90 })], 84).join()).toMatch(/結果がないのに/);
+  });
+});
+
+describe('promiseStats and turnPromises', () => {
+  const list = [
+    p({ result: '守った', settled: 84, reason: 'a', forecast: 80 }),
+    p({ result: '破った', settled: 84, reason: 'b', forecast: 40 }),
+    p({ made: 84, due: 86 }),
+  ];
+  it('counts results and compares forecast with reality', () => {
+    expect(promiseStats(list)).toEqual({ settled: 2, kept: 1, late: 0, broken: 1, open: 1, expected: 60, actual: 50 });
+    expect(promiseStats([p({})]).expected).toBeUndefined();
+  });
+  it('splits what a turn promised and what it settled', () => {
+    expect(turnPromises(list, 84).made).toHaveLength(1);
+    expect(turnPromises(list, 84).settled).toHaveLength(2);
+  });
+});
+
+describe('nextShift', () => {
+  it('adds three hours and wraps at midnight', () => {
+    expect(nextShift('21:23')).toBe('0:23');
+    expect(nextShift('09:23')).toBe('12:23');
+    expect(nextShift('x')).toBeUndefined();
+  });
+});

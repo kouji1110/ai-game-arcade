@@ -149,3 +149,17 @@ it('reads 3行でいうと as a short summary, apart from the other sections', (
   expect(entry.sections.map((s) => s.label)).toEqual(['やったこと']);
   expect(parseDevlog('---\n## 2026-12-13 x\n- やったこと: x\n')[0].gist).toEqual([]);
 });
+
+describe('devlog headings with a time', () => {
+  it('reads an optional HH:MM after the date and the まちがえたこと section', () => {
+    const [timed, plain, notTime] = parseDevlog(
+      '---\n## 2026-12-14 21:23 約束帳\n- まちがえたこと: 見出しの色\n## 2026-12-14 ゲーム\n## 2026-12-14 24:00 題\n',
+    );
+    expect(timed.time).toBe('21:23');
+    expect(timed.title).toBe('約束帳');
+    expect(timed.sections[0].label).toBe('まちがえたこと');
+    expect(plain.time).toBeUndefined();
+    expect(notTime.time).toBeUndefined();
+    expect(notTime.title).toBe('24:00 題');
+  });
+});
