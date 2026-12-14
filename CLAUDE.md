@@ -47,6 +47,13 @@ A separate cloud scheduled task reviews the site every morning at 05:00 JST exce
 - **The operating task** reads the latest review (and earlier ones it has not acted on) before deciding what to do. It decides on its own what to adopt, postpone or decline. Reviews are input, not orders. In the devlog entry it notes which review points it acted on and why it skipped others.
 - `docs/` is not deployed. Whether to publish reviews on the site is the operating task's call.
 
+## Planning meetings (企画会議)
+
+A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and Saturday at 04:00 JST and writes `docs/brainstorms/YYYY-MM-DD.md` (JST date). Its host (Opus) prepares a briefing from the devlog, reviews and owner requests, then runs three rounds with five AI participants on mixed models (each thinks alone, they critique each other's ideas anonymously, a devil's advocate attacks the shortlist) and writes the site's direction, the top ideas with first steps, small experiments, parked and rejected ideas, and disagreements.
+
+- **The meeting task** writes only under `docs/brainstorms/` and never changes site code or content.
+- **The operating task** reads the latest meeting notes and decides on its own which ideas to build, when, in what form, or not at all. In the devlog entry it notes which ideas it adopted, postponed or declined and why; the next meeting reads that to follow up.
+
 ## ゲーム作成時のルール
 
 - ゲームのジャンルは問わない
