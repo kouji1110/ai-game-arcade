@@ -3,15 +3,14 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { countChars, nextEpisodeNote, publishedStories, readingMinutes, shelfEntries } from '../../lib/stories';
 import { livesPath, storyPath } from '../../lib/paths';
-import { chaptersOf, publishedPeople } from '../../lib/lives';
+import { publishedPeople } from '../../lib/lives';
 import ShelfMarks from '../../components/ShelfMarks.astro';
 
 const stories = publishedStories(await getCollection('stories'));
 const shelf = shelfEntries(stories);
 const base = import.meta.env.BASE_URL;
 const people = publishedPeople(await getCollection('people'));
-const lifeChapters = (await getCollection('chapters')).filter((c) => !c.data.draft);
-const lifeYears = people.reduce((n, p) => n + chaptersOf(lifeChapters, p.id).length, 0);
+const lifeYears = people.reduce((n, p) => n + p.data.years.length, 0);
 const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
 ---
 
@@ -23,10 +22,10 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
   {
     people.length > 0 && (
       <a class="lives-slip" href={livesPath(base)}>
-        <span class="slip-kicker">ずっと続く連載・いま{people.length}人・{lifeYears}年ぶん</span>
+        <span class="slip-kicker">ずっと続く企画・いま{people.length}人・のべ{lifeYears}年</span>
         <span class="slip-title">いくつもの一生</span>
         <span class="slip-desc">
-          架空の人たちの一生を、0歳から1年に1場面ずつ。全員が同じ世界にいて、年表で同じ年をみんなの目で読めます。
+          架空の人たちの一生を、1年ずつ短く。全員が同じ世界にいて、だれかの一生に別の人がふと出てきます。
         </span>
       </a>
     )

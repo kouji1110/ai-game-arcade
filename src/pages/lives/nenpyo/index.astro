@@ -24,17 +24,17 @@ const base = import.meta.env.BASE_URL;
       decades.map(({ decade, rows }) => {
         const who = [
           ...new Set(
-            rows.flatMap((r) => r.cells.filter((c) => c.cell.kind === 'chapter').map((c) => c.person.data.short)),
+            rows.flatMap((r) => r.cells.filter((c) => c.cell.kind === 'entry').map((c) => c.person.data.short)),
           ),
         ];
-        const count = rows.reduce((n, r) => n + r.cells.filter((c) => c.cell.kind === 'chapter').length, 0);
+        const count = rows.reduce((n, r) => n + r.cells.filter((c) => c.cell.kind === 'entry').length, 0);
         return (
           <li>
             <a href={lifeTimelinePath(base, undefined, decade)}>
               <strong>{decade}年代</strong>
               <span class="dc-who">{who.join('・')}</span>
               <span class="dc-count">
-                {rows.length}年・{count}場面
+                {rows.length}年・のべ{count}人
               </span>
             </a>
           </li>

@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { frontMatter, memoAges, parseCrossings, plan, type LifeState } from '../src/lib/lives-plan';
+import { frontMatter, parseCrossings, plan, yearAges, yearMentions, type LifeState } from '../src/lib/lives-plan';
 
 const life = (slug: string, extra: Partial<LifeState> = {}): LifeState => ({
   slug,
@@ -22,8 +22,15 @@ describe('notes', () => {
       short: 'ルシア',
     });
     expect(frontMatter('no front matter')).toEqual({});
-    expect(memoAges('- 9歳: 上の行は数えない\n## 章ごとの覚え書き\n\n- 0歳（1934）: a\n- 1歳: b\n')).toEqual([0, 1]);
-    expect(memoAges('なし')).toEqual([]);
+    const person = '---\nborn: 1934\nyears:\n  - age: 0\n    events:\n      - "a {{x}}"\n  - age: 3\n    events:\n      - "b {{y}} {{z}}"\n---\n';
+    expect(yearAges(person)).toEqual([0, 3]);
+    expect(yearMentions(person)).toEqual([
+      { age: 0, slug: 'x' },
+      { age: 3, slug: 'y' },
+      { age: 3, slug: 'z' },
+    ]);
+    expect(yearAges('なし')).toEqual([]);
+    expect(yearMentions('なし')).toEqual([]);
   });
 
   it('parses the crossings table', () => {
@@ -76,41 +83,43 @@ describe('the real notes', () => {
   const people = readdirSync(pub)
     .filter((f) => f.endsWith('.md'))
     .map((f) => f.replace(/\.md$/, ''));
-  const chapterOf = (slug: string): ({ file: string } & Record<string, unknown>)[] =>
-    existsSync(`${pub}/${slug}`)
-      ? readdirSync(`${pub}/${slug}`).map((f) => ({ file: f, ...frontMatter(readFileSync(`${pub}/${slug}/${f}`, 'utf8')) }))
-      : [];
+  const read = (slug: string) => readFileSync(`${pub}/${slug}.md`, 'utf8');
+  const note = (slug: string) => frontMatter(readFileSync(`docs/lives/${slug}.md`, 'utf8'));
 
-  it('agree with the public files: birth year, death age, memo for every chapter', () => {
+  it('agree with the public files: birth year, death age, finished mark', () => {
     for (const slug of people) {
-      const p = frontMatter(readFileSync(`${pub}/${slug}.md`, 'utf8'));
-      const noteText = readFileSync(`docs/lives/${slug}.md`, 'utf8');
-      const note = frontMatter(noteText);
-      expect(note.born, slug).toBe(p.born);
-      expect(typeof note.diesAt, `${slug} diesAt`).toBe('number');
-      const ages = chapterOf(slug).map((c) => Number(c.age));
-      expect(Math.max(-1, ...ages), `${slug} written past diesAt`).toBeLessThanOrEqual(Number(note.diesAt));
-      expect(p.ended === true, `${slug} ended`).toBe(ages.includes(Number(note.diesAt)));
-      const memo = memoAges(noteText);
-      for (const age of ages) expect(memo, `${slug} memo for ${age}歳`).toContain(age);
+      const p = frontMatter(read(slug));
+      const n = note(slug);
+      expect(n.born, slug).toBe(p.born);
+      expect(typeof n.diesAt, `${slug} diesAt`).toBe('number');
+      const ages = yearAges(read(slug));
+      expect(new Set(ages).size, `${slug} repeats a year`).toBe(ages.length);
+      expect(Math.max(-1, ...ages), `${slug} written past diesAt`).toBeLessThanOrEqual(Number(n.diesAt));
+      expect(p.ended === true, `${slug} ended`).toBe(ages.includes(Number(n.diesAt)));
     }
   });
 
-  it('write each crossing on both sides, in the same year', () => {
-    const born = new Map(people.map((s) => [s, Number(frontMatter(readFileSync(`${pub}/${s}.md`, 'utf8')).born)]));
-    const text = (slug: string, age: number) =>
-      existsSync(`${pub}/${slug}/${String(age).padStart(2, '0')}.md`)
-        ? readFileSync(`${pub}/${slug}/${String(age).padStart(2, '0')}.md`, 'utf8')
-        : '';
+  it('give every longer scene a year with its short lines', () => {
     for (const slug of people) {
-      for (const c of chapterOf(slug)) {
-        const body = readFileSync(`${pub}/${slug}/${c.file}`, 'utf8');
-        for (const m of body.matchAll(/- person: ([a-z0-9-]+)\s+age: (\d+)/g)) {
-          const [, other, age] = m;
-          expect(people, `${slug}/${c.file} → ${other}`).toContain(other);
-          expect(born.get(other)! + Number(age), `${slug}/${c.file} year`).toBe(born.get(slug)! + Number(c.age));
-          expect(text(other, Number(age)), `${other}/${age} names ${slug}`).toContain(`person: ${slug}`);
-        }
+      if (!existsSync(`${pub}/${slug}`)) continue;
+      const ages = yearAges(read(slug));
+      for (const file of readdirSync(`${pub}/${slug}`)) {
+        const age = Number(frontMatter(readFileSync(`${pub}/${slug}/${file}`, 'utf8')).age);
+        expect(file).toBe(`${String(age).padStart(2, '0')}.md`);
+        expect(ages, `${slug}/${file}`).toContain(age);
+      }
+    }
+  });
+
+  it('mention only people who are alive that year', () => {
+    for (const slug of people) {
+      const born = Number(frontMatter(read(slug)).born);
+      for (const m of yearMentions(read(slug))) {
+        expect(people, `${slug} mentions ${m.slug}`).toContain(m.slug);
+        const other = note(m.slug);
+        const age = born + m.age - Number(other.born);
+        expect(age, `${slug} ${m.age}歳 → ${m.slug}`).toBeGreaterThanOrEqual(0);
+        expect(age, `${slug} ${m.age}歳 → ${m.slug}`).toBeLessThanOrEqual(Number(other.diesAt));
       }
     }
   });

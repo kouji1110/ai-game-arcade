@@ -1,0 +1,287 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LifeLine from '../../components/LifeLine.astro';
+import { backlinks, decadeOf, isFuture, lifeEntries, progressLabel, publishedPeople, writtenUpTo } from '../../lib/lives';
+import { lifePath, lifeTimelinePath, livesPath } from '../../lib/paths';
+
+export const getStaticPaths = (async () => {
+  const people = publishedPeople(await getCollection('people'));
+  const chapters = await getCollection('chapters');
+  return people.map((person) => ({ params: { slug: person.id }, props: { person, people, chapters } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  person: CollectionEntry<'people'>;
+  people: CollectionEntry<'people'>[];
+  chapters: CollectionEntry<'chapters'>[];
+}
+
+const { person, people, chapters } = Astro.props;
+const { name, short, born, bornPlace, country, description, ended } = person.data;
+const base = import.meta.env.BASE_URL;
+const now = new Date();
+const entries = lifeEntries(person, chapters);
+const upTo = writtenUpTo(entries);
+const scenes = new Map(
+  await Promise.all(
+    entries.filter((e) => e.scene).map(async (e) => [e.age, (await render(e.scene!)).Content] as const),
+  ),
+);
+const firstFuture = entries.find((e) => isFuture(e.year, now));
+const who = new Map(people.map((p) => [p.id, { short: p.data.short, born: p.data.born }]));
+const links = backlinks(people);
+const others = people.filter((p) => p.id !== person.id);
+---
+
+<BaseLayout title={`${name}（いくつもの一生）`} description={`${born}年、${bornPlace}（${country}）生まれ。${description}`}>
+  <p class="back"><a href={livesPath(base)}>&larr; いくつもの一生</a></p>
+  <header class="life-head">
+    <p class="life-born">{born}年・{bornPlace}（{country}）生まれ</p>
+    <h1>{name}</h1>
+    <p class="life-desc">{description}</p>
+    <p class="life-progress">{progressLabel(born, upTo, ended)}</p>
+  </header>
+
+  <ol class="life-years">
+    {
+      entries.map((e, i) => {
+        const Scene = scenes.get(e.age);
+        const seenBy = links.get(`${person.id}:${e.year}`) ?? [];
+        const newDecade = i === 0 || decadeOf(e.year) !== decadeOf(entries[i - 1].year);
+        return (
+          <>
+            {firstFuture === e && <li class="future-line">ここから先は、AIが考えた未来です</li>}
+            {newDecade && i > 0 && <li class="decade-mark">{decadeOf(e.year)}年代</li>}
+            <li class="ly" id={`age-${e.age}`}>
+              <p class="ly-when">
+                <b>{e.age}歳</b>
+                <a href={lifeTimelinePath(base, e.year)} title={`${e.year}年の年表へ`}>
+                  {e.year}
+                </a>
+              </p>
+              <div class="ly-what">
+                {e.events.map((line) => (
+                  <p>
+                    <LifeLine text={line} year={e.year} people={who} />
+                  </p>
+                ))}
+                {seenBy.map((b) => (
+                  <p class="ly-seen">
+                    この年、<a href={lifePath(base, b.from.id, b.age)}>{b.from.data.short}の一生</a>にも出てきます
+                  </p>
+                ))}
+                {e.scene && Scene && (
+                  <details class="ly-scene">
+                    <summary>
+                      この年の場面「{e.scene.data.title}」を読む
+                      {e.scene.data.told && <span>（{e.scene.data.told}）</span>}
+                    </summary>
+                    <div class="paper">
+                      <div class="paper-scroll">
+                        <p class="scene-where">{e.scene.data.place}</p>
+                        <div class="story-body">
+                          <Scene />
+                        </div>
+                      </div>
+                    </div>
+                  </details>
+                )}
+              </div>
+            </li>
+          </>
+        );
+      })
+    }
+  </ol>
+  <p class="life-end">
+    {
+      ended
+        ? `（${short}の一生は、ここで終わりです）`
+        : `ここまで。${short}の${upTo + 1}歳（${born + upTo + 1}年）からは、まだ書かれていません。`
+    }
+  </p>
+
+  {
+    others.length > 0 && (
+      <aside class="life-others" aria-label="ほかの人の一生">
+        <p class="after-label">同じ世界の、ほかの人</p>
+        <ul>
+          {others.map((p) => (
+            <li>
+              <a href={lifePath(base, p.id)}>
+                <span>
+                  {p.data.born}年・{p.data.country}
+                </span>
+                <strong>{p.data.name}</strong>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p>
+          <a href={lifeTimelinePath(base)}>年表で、同じ年をみんなの目で読む →</a>
+        </p>
+      </aside>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .life-head {
+    margin: 8px 0 28px;
+  }
+  .life-born {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--wood);
+  }
+  .life-head h1 {
+    font-family: var(--serif);
+    font-size: clamp(1.9rem, 6vw, 2.8rem);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    margin: 4px 0 8px;
+    line-height: 1.3;
+  }
+  .life-desc {
+    margin: 0 0 4px;
+    max-width: 36em;
+  }
+  .life-progress {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .life-years {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-width: 46em;
+    border-top: 1px solid var(--line-strong);
+  }
+  .ly {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 4px 20px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: 16px;
+  }
+  .ly:target {
+    background: color-mix(in srgb, var(--accent) 7%, transparent);
+  }
+  .ly-when {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .ly-when b {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+  .ly-when a {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--wood);
+  }
+  .ly-what p {
+    margin: 0;
+    font-family: var(--serif);
+    line-height: 1.85;
+  }
+  .ly-what p + p {
+    margin-top: 2px;
+  }
+  .ly-what .ly-seen {
+    margin-top: 6px;
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .ly-seen::before {
+    content: '↔ ';
+    color: var(--accent);
+  }
+  .ly-seen a {
+    color: inherit;
+  }
+  .ly-scene {
+    margin-top: 10px;
+  }
+  .ly-scene summary {
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: var(--accent);
+  }
+  .ly-scene summary span {
+    color: var(--muted);
+  }
+  .ly-scene .paper {
+    margin-top: 12px;
+  }
+  .scene-where {
+    margin: 0 0 1.4em;
+    font-size: 0.8em;
+    color: var(--ink-soft);
+  }
+  .decade-mark {
+    padding: 22px 0 6px;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--wood);
+    border-bottom: 1px solid var(--line);
+  }
+  .future-line {
+    margin: 0;
+    padding: 12px 0;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--accent);
+    border-bottom: 2px solid var(--accent);
+  }
+  .life-end {
+    margin: 24px 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .life-others {
+    margin: 36px 0 0;
+  }
+  .life-others ul {
+    list-style: none;
+    margin: 8px 0 12px;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    gap: 8px;
+  }
+  .life-others li a {
+    display: grid;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    color: inherit;
+    text-decoration: none;
+  }
+  .life-others li a:hover {
+    border-color: var(--line-strong);
+  }
+  .life-others li span {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--wood);
+  }
+  .life-others strong {
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+  @media (max-width: 560px) {
+    .ly {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

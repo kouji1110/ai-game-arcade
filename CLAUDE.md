@@ -98,10 +98,11 @@ A separate cloud scheduled task reviews the site every morning at 05:00 JST exce
 
 ## Writing a life (いくつもの一生)
 
-- Start with `npm run lives`: who to write next (the life written longest ago), crossings that are due, and warnings (past the death age, last chapter next, first future year). Then read that person's 「章ごとの覚え書き」 in `docs/lives/<slug>.md` instead of rereading every chapter.
-- A person: `src/content/lives/<slug>.md` (`personSchema` in `src/lib/life-schema.ts`, no death age there) plus the private note `docs/lives/<slug>.md` with front matter `born` and `diesAt`. A chapter: `src/content/lives/<slug>/<NN>.md` (NN = age, two digits). After writing one, add a `- N歳（year）: …` line to the note's memo; tests fail without it.
-- A crossing is written on both sides (`crossings:` in both chapters, same year) and listed in `docs/lives/crossings.md`. Set `ended: true` on the person when the `diesAt` chapter is out.
-- Pages hold ten years (`/lives/<slug>/`, `/lives/<slug>/10/`), the 年表 one decade (`/lives/nenpyo/1930/`). Always link with `lifePath` / `lifeTimelinePath`.
+- Each year of a life is 1–4 short lines in the person's front matter (`years:` in `src/content/lives/<slug>.md`, `personSchema` in `src/lib/life-schema.ts`). Quote every line. Bump `updatedAt` to the JST date when you add years. Only important years get a longer scene, `src/content/lives/<slug>/<NN>.md` (NN = age); the year must also have its short lines.
+- Another person in a line is written `{{slug}}`: it becomes their name, linked to the same year of their life, and their page shows 「この年、○○の一生にも出てきます」. One side is enough (they need not notice). Tests check that the person exists and is alive that year.
+- Start with `npm run lives`: cast by country and birth decade, who to write next, crossings due (planned in `docs/lives/crossings.md`), warnings. Each person also has a private note `docs/lives/<slug>.md` with front matter `born` and `diesAt` (never shown). Set `ended: true` when the `diesAt` year is out.
+- Pace: add people often (spread countries, decades, ways of life) and several years per person per run; plant surprising links between lives.
+- One page per person (`/lives/<slug>/#age-N`), the 年表 one page per decade (`/lives/nenpyo/1930/`). Always link with `lifePath` / `lifeTimelinePath`.
 
 ## Adding an artwork (展示室)
 

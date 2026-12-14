@@ -1,4 +1,4 @@
-import { decadeOf, lifePage } from './lives';
+import { decadeOf } from './lives';
 /** Joins the site base path and a relative path with exactly one slash between them. */
 export function joinBase(base: string, path: string): string {
   const head = base.endsWith('/') ? base : `${base}/`;
@@ -107,15 +107,9 @@ export function livesPath(base: string): string {
   return joinBase(base, 'lives/');
 }
 
-/**
- * One person's life. Pages hold ten years each (`lives/<slug>/` is 0〜9歳, `lives/<slug>/10/` is
- * 10〜19歳, ...); with `age` the link goes to that year's chapter on the right page. With `page`
- * (a multiple of ten) it goes to the top of that page.
- */
-export function lifePath(base: string, slug: string, age?: number, page?: number): string {
-  const first = page ?? (age === undefined ? 0 : lifePage(age));
-  const dir = first === 0 ? `lives/${slug}/` : `lives/${slug}/${first}/`;
-  return joinBase(base, `${dir}${age === undefined ? '' : `#age-${age}`}`);
+/** One person's life, optionally at one year. */
+export function lifePath(base: string, slug: string, age?: number): string {
+  return joinBase(base, `lives/${slug}/${age === undefined ? '' : `#age-${age}`}`);
 }
 
 /** The 年表: the list of decades, or the decade page with one year's row. */

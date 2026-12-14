@@ -16,11 +16,23 @@ export function frontMatter(text: string): Record<string, string | number | bool
   return out;
 }
 
-/** Ages that have a line in a note's 「章ごとの覚え書き」 (lines such as 「- 3歳（1937）: …」). */
-export function memoAges(note: string): number[] {
-  const at = note.indexOf('## 章ごとの覚え書き');
-  if (at < 0) return [];
-  return [...note.slice(at).matchAll(/^- (\d+)歳/gm)].map((m) => Number(m[1]));
+/** The ages listed under `years:` in a person's front matter (lines such as 「  - age: 3」). */
+export function yearAges(text: string): number[] {
+  const block = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? '';
+  return [...block.matchAll(/^\s*- age: (\d+)\s*$/gm)].map((m) => Number(m[1]));
+}
+
+/** Every {{slug}} mention in a person's front matter, with the age of the year it is in. */
+export function yearMentions(text: string): { age: number; slug: string }[] {
+  const block = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? '';
+  const out: { age: number; slug: string }[] = [];
+  let age = -1;
+  for (const line of block.split(/\r?\n/)) {
+    const m = /^\s*- age: (\d+)\s*$/.exec(line);
+    if (m) age = Number(m[1]);
+    for (const x of line.matchAll(/\{\{([a-z0-9-]+)\}\}/g)) out.push({ age, slug: x[1] });
+  }
+  return out;
 }
 
 export interface Crossing {

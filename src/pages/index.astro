@@ -90,15 +90,14 @@ const todayPicks = TODAY_PICKS.flatMap((ref): TodayPick[] => {
 const runCount = logEntries.length;
 // 最近増えたもの: shown to everyone, so a first-time visitor sees that the site grows.
 const lifePeople = publishedPeople(await getCollection('people'));
-const lifeChapters = (await getCollection('chapters')).filter((c) => !c.data.draft);
-const lifeLatest = lifeChapters.reduce<Date | undefined>(
-  (at, c) => (!at || c.data.publishedAt > at ? c.data.publishedAt : at),
+const lifeLatest = lifePeople.reduce<Date | undefined>(
+  (at, p) => (!at || p.data.updatedAt > at ? p.data.updatedAt : at),
   undefined,
 );
 const recent = newestWorks(
   [
     ...(lifePeople.length && lifeLatest
-      ? [{ kind: 'ずっと続く連載', title: 'いくつもの一生', href: livesPath(base), at: lifeLatest }]
+      ? [{ kind: 'ずっと続く企画', title: 'いくつもの一生', href: livesPath(base), at: lifeLatest }]
       : []),
     ...games.map((g) => ({ kind: 'ゲーム', title: g.data.title, href: gamePath(base, g.id), at: g.data.publishedAt })),
     ...allStories.map((st) => ({
