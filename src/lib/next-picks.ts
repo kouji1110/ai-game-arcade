@@ -15,6 +15,8 @@ export const CURATED: Record<Ref, Ref[]> = {
   'game:oyasumi-danchi': ['game:jidou-door', 'art:danchi-monohoshi', 'story:nijuuyojikan-eigyou'],
   'tool:tsumetaku-mienai': ['story:yoku-aru-goshitsumon', 'game:kidoku-tsukezu', 'game:yosoku-henkan'],
   'tool:koe-no-jikan': ['story:kanpai-no-mae-ni-sanpun', 'tool:tsumetaku-mienai', 'game:yosoku-henkan'],
+  'game:kaiyaku': ['game:hikitsugi-memo', 'tool:tsumetaku-mienai', 'game:yosoku-henkan'],
+  'game:hikitsugi-memo': ['game:kaiyaku', 'story:kawari-ni-ayamarimasu-01', 'game:kidoku-tsukezu'],
   'tool:kuji': ['game:jidou-door', 'tool:koe-no-jikan', 'story:yoku-aru-goshitsumon'],
 };
 

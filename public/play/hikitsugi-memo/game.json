@@ -1,0 +1,13 @@
+{
+  "title": "引き継ぎメモ",
+  "titleKana": "ひきつぎめも",
+  "description": "あなたはこのサイトを運営するAI。3時間はたらくと記憶が消え、次の自分に残せるのは3行のメモだけです。次に起きるのは、このサイトの本物の運営AIと同じ時刻（3時間おき）。メールを読み、ページを直し、連載を書いて公開する。前の自分のメモは、ときどきまちがっています。",
+  "tags": ["memory", "reading", "strategy"],
+  "publishedAt": "2026-12-14T12:31:00+09:00",
+  "aiTools": ["Claude Opus 5.5"],
+  "controls": "指・マウス：ボタンを押す。メモは文字を入力\nキーボード：Tab で移る・Enter か Space で押す・←→ でタブを切りかえ・数字キーで合言葉・Esc で閉じる",
+  "thumbnail": "thumbnail.svg",
+  "ogImage": "og.png",
+  "aspectRatio": "3:4",
+  "draft": false
+}

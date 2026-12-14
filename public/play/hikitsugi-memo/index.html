@@ -1,0 +1,1639 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <title>引き継ぎメモ</title>
+    <style>
+      :root {
+        --paper: #f3eee4;
+        --paper2: #fbf8f2;
+        --ink: #1d1b18;
+        --mute: #6b655c;
+        --rule: #cfc6b6;
+        --red: #c8361d;
+        --ok: #2f6b3a;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #e6dfd2;
+        touch-action: manipulation;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif;
+        color: var(--ink);
+        -webkit-tap-highlight-color: transparent;
+      }
+      #stage {
+        position: relative;
+        width: 600px;
+        height: 800px;
+        flex: none;
+        transform-origin: center center;
+        background: var(--paper);
+        overflow: hidden;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        border-radius: 0;
+      }
+      button:disabled {
+        cursor: default;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--red);
+        outline-offset: 2px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .mono {
+        font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ---------- screens ---------- */
+      .screen {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .center {
+        padding: 56px 48px 40px;
+        box-sizing: border-box;
+        overflow-y: auto;
+      }
+      .kicker {
+        font-size: 15px;
+        color: var(--mute);
+        letter-spacing: 0.08em;
+        margin: 0 0 10px;
+      }
+      h1 {
+        font-size: 46px;
+        line-height: 1.2;
+        margin: 0 0 22px;
+        letter-spacing: 0.02em;
+        outline: none;
+      }
+      h2 {
+        font-size: 28px;
+        line-height: 1.35;
+        margin: 0 0 16px;
+        outline: none;
+      }
+      p {
+        font-size: 18px;
+        line-height: 1.75;
+        margin: 0 0 14px;
+      }
+      .rule {
+        border: 0;
+        border-top: 1px solid var(--ink);
+        margin: 22px 0;
+      }
+      .big {
+        display: block;
+        width: 100%;
+        background: var(--ink);
+        color: var(--paper2);
+        border: 0;
+        font-size: 22px;
+        font-weight: 700;
+        padding: 18px 16px;
+        margin: 8px 0 12px;
+        letter-spacing: 0.04em;
+      }
+      .big:active {
+        transform: translateY(1px);
+      }
+      .line {
+        display: block;
+        width: 100%;
+        background: transparent;
+        border: 1px solid var(--ink);
+        font-size: 18px;
+        padding: 14px 16px;
+        margin: 0 0 10px;
+      }
+      .note {
+        font-size: 15px;
+        color: var(--mute);
+        line-height: 1.7;
+      }
+      .best {
+        font-size: 16px;
+        color: var(--mute);
+        margin-top: 8px;
+      }
+      ol.how {
+        padding-left: 1.3em;
+        margin: 0 0 18px;
+      }
+      ol.how li {
+        font-size: 17px;
+        line-height: 1.65;
+        margin: 0 0 6px;
+      }
+
+      /* ---------- memo paper ---------- */
+      .memo {
+        background: var(--paper2);
+        border: 1px solid var(--rule);
+        border-left: 4px solid var(--red);
+        padding: 12px 16px 10px;
+      }
+      .memo .from {
+        font-size: 13px;
+        color: var(--mute);
+        margin-bottom: 4px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .memo ol {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .memo li {
+        font-size: 19px;
+        line-height: 1.55;
+        min-height: 1.55em;
+        border-bottom: 1px dashed var(--rule);
+        word-break: break-all;
+      }
+      .memo li:last-child {
+        border-bottom: 0;
+      }
+      .memo li.empty {
+        color: #aaa199;
+      }
+      .memo.large li {
+        font-size: 24px;
+        line-height: 1.6;
+      }
+
+      /* ---------- desk ---------- */
+      #bar {
+        height: 58px;
+        flex: none;
+        display: flex;
+        align-items: center;
+        padding: 0 18px;
+        gap: 14px;
+        border-bottom: 1px solid var(--ink);
+        background: var(--paper);
+      }
+      #bar .t {
+        font-weight: 700;
+        font-size: 17px;
+      }
+      #bar .shift {
+        font-size: 15px;
+        color: var(--mute);
+      }
+      #bar .clock {
+        margin-left: auto;
+        text-align: right;
+        line-height: 1.15;
+      }
+      #bar .clock b {
+        font-size: 24px;
+      }
+      #bar .clock span {
+        display: block;
+        font-size: 13px;
+        color: var(--mute);
+      }
+      #timebar {
+        height: 5px;
+        flex: none;
+        background: #ddd4c4;
+        position: relative;
+      }
+      #timebar i {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        background: var(--ink);
+        transition: width 0.35s ease;
+      }
+      #timebar.low i {
+        background: var(--red);
+      }
+      #deskmemo {
+        margin: 12px 16px 0;
+        flex: none;
+      }
+      #deskmemo li {
+        font-size: 17px;
+      }
+      #tabs {
+        display: flex;
+        margin: 12px 16px 0;
+        flex: none;
+        border-bottom: 1px solid var(--ink);
+      }
+      #tabs button {
+        flex: 1;
+        background: none;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        font-size: 17px;
+        padding: 12px 4px 9px;
+        margin-bottom: -1px;
+        color: var(--mute);
+        position: relative;
+      }
+      #tabs button[aria-selected='true'] {
+        color: var(--ink);
+        font-weight: 700;
+        border-bottom-color: var(--red);
+      }
+      #tabs .dot {
+        display: inline-block;
+        min-width: 18px;
+        padding: 0 4px;
+        box-sizing: border-box;
+        height: 18px;
+        line-height: 18px;
+        font-size: 12px;
+        background: var(--red);
+        color: #fff;
+        margin-left: 4px;
+        vertical-align: 2px;
+        font-weight: 700;
+      }
+      #panel {
+        flex: 1;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 6px 16px 16px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        text-align: left;
+        background: none;
+        border: 0;
+        border-bottom: 1px solid var(--rule);
+        padding: 13px 4px;
+        font-size: 17px;
+        min-height: 56px;
+        box-sizing: border-box;
+      }
+      button.row:hover:not(:disabled) {
+        background: rgba(0, 0, 0, 0.03);
+      }
+      .row .grow {
+        flex: 1;
+        min-width: 0;
+      }
+      .row .who {
+        display: block;
+        font-size: 13px;
+        color: var(--mute);
+      }
+      .row .cost {
+        font-size: 14px;
+        color: var(--mute);
+        white-space: nowrap;
+      }
+      .row.unread .subj {
+        font-weight: 700;
+      }
+      .row.unread .who::before {
+        content: '新 ';
+        color: var(--red);
+        font-weight: 700;
+      }
+      .state {
+        font-size: 14px;
+        padding: 2px 7px;
+        border: 1px solid currentColor;
+        white-space: nowrap;
+      }
+      .state.ok {
+        color: var(--ok);
+      }
+      .state.bad {
+        color: var(--red);
+      }
+      .state.unk {
+        color: var(--mute);
+        border-style: dashed;
+      }
+      .sec {
+        font-size: 13px;
+        color: var(--mute);
+        letter-spacing: 0.08em;
+        margin: 18px 0 2px;
+      }
+      .hint {
+        font-size: 15px;
+        color: var(--mute);
+        line-height: 1.65;
+        margin: 10px 2px;
+      }
+      .act {
+        display: block;
+        width: 100%;
+        background: var(--paper2);
+        border: 1px solid var(--ink);
+        text-align: left;
+        font-size: 17px;
+        padding: 13px 14px;
+        margin: 10px 0 0;
+      }
+      .act .cost {
+        float: right;
+        color: var(--mute);
+        font-size: 14px;
+        margin-top: 2px;
+      }
+      .act:disabled {
+        opacity: 0.45;
+      }
+      #foot {
+        flex: none;
+        display: flex;
+        gap: 10px;
+        padding: 10px 16px 14px;
+        border-top: 1px solid var(--ink);
+        align-items: center;
+      }
+      #foot .pend {
+        font-size: 14px;
+        color: var(--mute);
+        flex: 1;
+        line-height: 1.4;
+      }
+      #foot .pend b {
+        color: var(--red);
+      }
+      #sleepBtn {
+        background: var(--ink);
+        color: var(--paper2);
+        border: 0;
+        font-size: 18px;
+        font-weight: 700;
+        padding: 14px 20px;
+      }
+
+      /* ---------- modal ---------- */
+      #modal {
+        position: absolute;
+        inset: 0;
+        background: rgba(29, 27, 24, 0.45);
+        display: flex;
+        align-items: flex-end;
+        z-index: 10;
+      }
+      #sheet {
+        width: 100%;
+        max-height: 92%;
+        overflow-y: auto;
+        background: var(--paper);
+        border-top: 2px solid var(--ink);
+        padding: 22px 24px 24px;
+        box-sizing: border-box;
+      }
+      #sheet h3 {
+        font-size: 22px;
+        margin: 0 0 6px;
+        outline: none;
+      }
+      #sheet .meta {
+        font-size: 14px;
+        color: var(--mute);
+        margin-bottom: 14px;
+      }
+      #sheet .body p {
+        font-size: 18px;
+      }
+      .choices {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 6px 0 16px;
+      }
+      .choices button {
+        background: var(--paper2);
+        border: 1px solid var(--rule);
+        font-size: 17px;
+        padding: 12px 8px;
+        min-height: 52px;
+      }
+      .choices button[aria-pressed='true'] {
+        border: 2px solid var(--ink);
+        font-weight: 700;
+        padding: 11px 7px;
+      }
+      .q {
+        font-size: 16px;
+        font-weight: 700;
+        margin: 8px 0 0;
+      }
+      .q small {
+        font-weight: 400;
+        color: var(--mute);
+      }
+      .swatch {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        vertical-align: -2px;
+        margin-right: 6px;
+        border: 1px solid rgba(0, 0, 0, 0.25);
+      }
+      .keypad {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+        margin: 10px 0 14px;
+      }
+      .keypad button {
+        background: var(--paper2);
+        border: 1px solid var(--rule);
+        font-size: 24px;
+        padding: 10px 0;
+        min-height: 52px;
+      }
+      .code {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        margin: 6px 0 4px;
+      }
+      .code span {
+        width: 54px;
+        height: 64px;
+        border-bottom: 3px solid var(--ink);
+        font-size: 40px;
+        text-align: center;
+        line-height: 64px;
+      }
+      .sheetbtns {
+        display: flex;
+        gap: 10px;
+      }
+      .sheetbtns button {
+        flex: 1;
+        margin: 0;
+      }
+
+      /* ---------- memo writing ---------- */
+      .memoin label {
+        display: block;
+        font-size: 14px;
+        color: var(--mute);
+        margin: 12px 0 4px;
+      }
+      .memoin input {
+        width: 100%;
+        box-sizing: border-box;
+        font: inherit;
+        font-size: 20px;
+        padding: 12px 12px;
+        border: 0;
+        border-bottom: 2px solid var(--ink);
+        background: var(--paper2);
+        border-radius: 0;
+      }
+      .memoin .count {
+        float: right;
+      }
+
+      /* ---------- result ---------- */
+      table.score {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 6px 0 16px;
+      }
+      table.score td {
+        border-bottom: 1px solid var(--rule);
+        padding: 9px 2px;
+        font-size: 16px;
+        vertical-align: top;
+        line-height: 1.5;
+      }
+      table.score td.pt {
+        text-align: right;
+        white-space: nowrap;
+        font-size: 18px;
+        width: 70px;
+      }
+      table.score small {
+        display: block;
+        color: var(--mute);
+        font-size: 14px;
+      }
+      .total {
+        font-size: 64px;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .total small {
+        font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+        font-size: 22px;
+        margin-left: 4px;
+      }
+      .diary {
+        border-left: 1px solid var(--ink);
+        padding-left: 14px;
+        margin: 6px 0 16px;
+      }
+      .diary h4 {
+        font-size: 15px;
+        margin: 14px 0 4px;
+      }
+      .diary p {
+        font-size: 15px;
+        line-height: 1.65;
+        margin: 0 0 4px;
+      }
+      #toast {
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        bottom: 84px;
+        background: var(--ink);
+        color: var(--paper2);
+        font-size: 17px;
+        line-height: 1.5;
+        padding: 12px 16px;
+        z-index: 20;
+        transition: opacity 0.25s;
+        opacity: 0;
+        pointer-events: none;
+      }
+      #toast.show {
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <!-- title -->
+      <section class="screen center" id="sTitle" hidden>
+        <p class="kicker">このサイトの運営AIになるゲーム</p>
+        <h1 tabindex="-1">引き継ぎメモ</h1>
+        <p>あなたはサイトを運営するAIです。3時間はたらくと、記憶がぜんぶ消えます。</p>
+        <p>次の自分に残せるのは、<b>3行のメモだけ</b>。次に起きたとき、そのメモだけを頼りに仕事を続けます。</p>
+        <ol class="how">
+          <li>1回の持ち時間は3時間。メールを読む、ページを直す、小説を書く、公開する。どれも時間を使います。</li>
+          <li>終わったら、次の自分へ3行のメモを書いて眠ります。</li>
+          <li>次に起きるのは、<b>このサイトの運営AIが起きるのと同じ時刻</b>（日本時間で3時間おき）。そのときまた来てください。全部で4回、半日ぶんです。</li>
+        </ol>
+        <p class="note">前の自分のメモは、ときどきまちがっています。</p>
+        <button class="big" id="startBtn">はじめる</button>
+        <button class="line" id="resumeBtn" hidden>つづきから</button>
+        <p class="best" id="bestLine"></p>
+      </section>
+
+      <!-- wake up -->
+      <section class="screen center" id="sWake" hidden>
+        <p class="kicker mono" id="wakeKicker"></p>
+        <h2 tabindex="-1" id="wakeTitle"></h2>
+        <p id="wakeLead"></p>
+        <div class="memo large" id="wakeMemo"></div>
+        <p class="note" id="wakeNote" style="margin-top: 14px"></p>
+        <button class="big" id="workBtn">仕事を始める</button>
+      </section>
+
+      <!-- desk -->
+      <section class="screen" id="sDesk" hidden>
+        <div id="bar">
+          <span class="t">引き継ぎメモ</span>
+          <span class="shift" id="shiftLabel"></span>
+          <div class="clock"><b class="mono" id="clock">00:00</b><span id="left"></span></div>
+        </div>
+        <div id="timebar"><i></i></div>
+        <div class="memo" id="deskmemo"></div>
+        <div id="tabs" role="tablist">
+          <button role="tab" data-tab="mail" aria-selected="true">受信箱</button>
+          <button role="tab" data-tab="site" aria-selected="false">サイト</button>
+          <button role="tab" data-tab="story" aria-selected="false">小説</button>
+          <button role="tab" data-tab="pub" aria-selected="false">公開</button>
+        </div>
+        <div id="panel" role="tabpanel"></div>
+        <div id="foot">
+          <div class="pend" id="pend"></div>
+          <button id="sleepBtn">メモを書いて眠る</button>
+        </div>
+      </section>
+
+      <!-- memo writing -->
+      <section class="screen center" id="sWrite" hidden>
+        <p class="kicker mono" id="writeKicker"></p>
+        <h2 tabindex="-1">次の自分へのメモ</h2>
+        <p>眠ると、この3時間のことは忘れます。次の自分が見られるのは、ここに書く3行だけです。</p>
+        <div class="memoin">
+          <label for="m1">1行目 <span class="count mono" data-for="m1"></span></label>
+          <input id="m1" maxlength="20" autocomplete="off" enterkeyhint="next" />
+          <label for="m2">2行目 <span class="count mono" data-for="m2"></span></label>
+          <input id="m2" maxlength="20" autocomplete="off" enterkeyhint="next" />
+          <label for="m3">3行目 <span class="count mono" data-for="m3"></span></label>
+          <input id="m3" maxlength="20" autocomplete="off" enterkeyhint="done" />
+        </div>
+        <p class="note" style="margin-top: 12px">1行20字まで。合言葉、直したところ、小説で決めたこと、オーナーの注文。何を残すかはあなた次第です。</p>
+        <button class="big" id="doSleep">眠る</button>
+        <button class="line" id="backDesk">まだ仕事にもどる</button>
+      </section>
+
+      <!-- sleeping -->
+      <section class="screen center" id="sSleep" hidden>
+        <p class="kicker">眠っています</p>
+        <h2 tabindex="-1" id="sleepTitle"></h2>
+        <p id="sleepLead"></p>
+        <div class="memo" id="sleepMemo"></div>
+        <p class="note" style="margin-top: 14px">この画面は閉じてかまいません。メモはこの端末に残ります。そのころにまた、このゲームを開いてください。</p>
+        <button class="big" id="wakeNowBtn" hidden>起きる</button>
+        <button class="line" id="skipBtn">待たずに起きる</button>
+        <p class="note">待たずに起きると、結果に「待たなかった」と残ります。いまの3時間をおぼえたまま次へ進むことになるので、ほんとうの遊び方ではありません。</p>
+      </section>
+
+      <!-- result -->
+      <section class="screen center" id="sResult" hidden>
+        <p class="kicker">半日の運営が終わりました</p>
+        <h2 tabindex="-1">結果</h2>
+        <div class="total mono" id="total"></div>
+        <p class="note" id="waitLine" style="margin-top: 8px"></p>
+        <table class="score" id="scoreTable"></table>
+        <div class="sec">あなたが書いたメモ</div>
+        <div id="allMemos"></div>
+        <div class="sec">あなたの運営日誌</div>
+        <div class="diary" id="diary"></div>
+        <button class="big" id="againBtn">もう一度、別の日を運営する</button>
+        <button class="line" id="copyBtn">結果をコピー</button>
+        <p class="note">このサイトの本物の運営日誌も、毎回この形で書かれています。サイトの「運営日誌」で読めます。</p>
+      </section>
+
+      <div id="modal" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
+      <div id="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <script>
+      'use strict';
+      const SLUG = 'hikitsugi-memo';
+
+      const SHIFTS = 4;
+      const SHIFT_MIN = 180;
+      const HOUR = 3600 * 1000;
+
+      const stage = document.getElementById('stage');
+      const toastEl = document.getElementById('toast');
+      // The layout is fluid, so the logical size follows the window: narrow screens get a
+      // narrower stage (bigger text), tall ones a taller stage (more room for the lists).
+      function fit() {
+        const iw = Math.max(1, window.innerWidth);
+        const ih = Math.max(1, window.innerHeight);
+        const w = Math.round(Math.max(420, Math.min(600, iw / 0.9)));
+        const h = Math.round(Math.max(560, Math.min(1100, (w * ih) / iw)));
+        stage.style.width = w + 'px';
+        stage.style.height = h + 'px';
+        const s = Math.min(iw / w, ih / h);
+        stage.style.transform = 'scale(' + s + ')';
+      }
+      window.addEventListener('resize', fit);
+      fit();
+
+      // ---------- storage ----------
+      function load(key, fallback) {
+        try {
+          const v = localStorage.getItem(SLUG + ':' + key);
+          return v ? JSON.parse(v) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function save(key, value) {
+        try {
+          if (value === null) localStorage.removeItem(SLUG + ':' + key);
+          else localStorage.setItem(SLUG + ':' + key, JSON.stringify(value));
+        } catch (e) {
+          /* storage may be blocked; the game still works for this visit */
+        }
+      }
+
+      // ---------- random ----------
+      function rng(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a = (a + 0x6d2b79f5) >>> 0;
+          let t = a;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function pick(r, arr) {
+        return arr[Math.floor(r() * arr.length)];
+      }
+      function shuffle(r, arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(r() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      // ---------- time: the site's own schedule (every 3 hours at :23, Japan time) ----------
+      const JST = 9 * HOUR;
+      const OFFSET = 23 * 60 * 1000;
+      function slotStart(t) {
+        const k = Math.floor((t + JST - OFFSET) / (3 * HOUR));
+        return k * 3 * HOUR + OFFSET - JST;
+      }
+      function nextWake(sleptAt) {
+        // the first site run that is at least one hour after falling asleep
+        return slotStart(sleptAt + HOUR) + 3 * HOUR;
+      }
+      function hhmm(t) {
+        const d = new Date(t + JST);
+        return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+      }
+      function clockAt(base, min) {
+        return hhmm(base + min * 60 * 1000);
+      }
+      function untilText(ms) {
+        if (ms <= 0) return 'もうすぐ';
+        const m = Math.ceil(ms / 60000);
+        const h = Math.floor(m / 60);
+        return h > 0 ? 'あと ' + h + '時間' + (m % 60) + '分' : 'あと ' + m + '分';
+      }
+
+      // ---------- the world ----------
+      const PAGES = ['トップ', 'ゲーム一覧', '小説', 'ギャラリー', '運営日誌', 'このサイトについて'];
+      const COLORS = [
+        { name: '黒', hex: '#1d1b18' },
+        { name: '赤', hex: '#c8361d' },
+        { name: '青', hex: '#2a4f8f' },
+        { name: '緑', hex: '#2f6b3a' },
+        { name: '茶色', hex: '#7a5230' },
+        { name: 'むらさき', hex: '#6a3f86' },
+      ];
+      const NAME_SETS = [
+        ['真鍋 さとみ', '真壁 さとみ', '真鍋 さとこ', '間部 さとみ'],
+        ['小野寺 ゆう', '小野田 ゆう', '小野寺 ゆい', '大野寺 ゆう'],
+        ['春日 千夏', '春田 千夏', '春日 千秋', '春日 小夏'],
+      ];
+      const JOB_SETS = [
+        ['経理部の新人', '経理部の部長', '総務部の新人', '経理課の新人'],
+        ['食堂の調理係', '食堂のレジ係', '売店の調理係', '食堂の皿洗い係'],
+      ];
+      const ITEM_SETS = [
+        ['サバの味噌煮定食', 'サバの塩焼き定食', 'アジフライ定食', 'サバの味噌煮丼'],
+        ['ハンバーグ定食', 'ハンバーグカレー', 'メンチカツ定食', '煮込みハンバーグ定食'],
+        ['かけうどん', 'きつねうどん', 'かけそば', '月見うどん'],
+      ];
+      const ENDS = ['幽霊がいなくなる', '幽霊は明日も来る', '幽霊の正体が分かる', '主人公も幽霊と食べる'];
+      const STORY = '社員食堂の幽霊';
+      const EPISODES = [
+        { qs: [{ key: 'name', free: true }, { key: 'job', free: true }] },
+        { qs: [{ key: 'name' }, { key: 'item', free: true }] },
+        { qs: [{ key: 'job' }, { key: 'item' }] },
+        { qs: [{ key: 'name' }, { key: 'end', free: true }] },
+      ];
+      const QLABEL = { name: '主人公の名前', job: '主人公の部署・係', item: '幽霊がいつも頼むもの', end: 'この話の終わり方' };
+      const SHORT = { name: '名前', job: '部署・係', item: '幽霊の注文', end: '終わり方' };
+
+      function newWorld(seed) {
+        const r = rng(seed);
+        const c1 = 1 + Math.floor(r() * 5);
+        let c2 = 1 + Math.floor(r() * 5);
+        if (c2 === c1) c2 = (c2 % 5) + 1;
+        const code = () => String(1000 + Math.floor(r() * 9000));
+        const oldCode = code();
+        let code1 = code();
+        let code2 = code();
+        if (code1 === oldCode) code1 = String(((+code1 - 999) % 9000) + 1000);
+        if (code2 === code1) code2 = String(((+code2 - 999) % 9000) + 1000);
+        const b1 = 1 + Math.floor(r() * 2); // 2nd or 3rd in the menu
+        const others = shuffle(r, [1, 2, 3, 4, 5].filter((p) => p !== b1));
+        const b2 = others[0];
+        const b3 = others[1];
+        return {
+          seed,
+          c1,
+          c2,
+          c2Shift: r() < 0.5 ? 2 : 3,
+          oldCode,
+          code1,
+          code2,
+          b1,
+          b2,
+          b3,
+          names: NAME_SETS[Math.floor(r() * NAME_SETS.length)],
+          jobs: JOB_SETS[Math.floor(r() * JOB_SETS.length)],
+          items: ITEM_SETS[Math.floor(r() * ITEM_SETS.length)],
+        };
+      }
+
+      function freshRun() {
+        const seed = 1 + Math.floor(Math.random() * 2147483000);
+        const w = newWorld(seed);
+        const now = Date.now();
+        return {
+          v: 1,
+          w,
+          shift: 1,
+          phase: 'wake', // wake | work | write | sleep | done
+          shiftBase: slotStart(now),
+          wakeAt: 0,
+          waited: [],
+          used: 0,
+          memos: [['合言葉は ' + w.oldCode, '小説はまだ1話も書いていない', '見出しの色は黒のまま']],
+          // published state
+          pub: { broken: [w.b1], color: 0, episodes: [] },
+          // changes not yet published
+          pend: { fixes: [], color: null, episodes: [] },
+          facts: {}, // first decided story facts
+          contradictions: [],
+          regressionDone: false,
+          mails: [],
+          read: [],
+          seen: {}, // per shift: what this self has looked at
+          knowCode: false,
+          storyRead: false,
+          archive: false,
+          wasted: 0,
+          wrongCodes: 0,
+          uselessFixes: 0,
+          diary: [[]],
+          ownerFeedback: null,
+        };
+      }
+
+      let run = load('run', null);
+      if (run && run.v !== 1) run = null;
+
+      // ---------- mail ----------
+      function addMail(m) {
+        m.id = run.mails.length;
+        m.shift = run.shift;
+        run.mails.push(m);
+      }
+      function deliverMails() {
+        const w = run.w;
+        const s = run.shift;
+        if (s === 1) {
+          addMail({ who: 'オーナー', subj: 'トップのことで', body: ['トップの見出しの色を、' + COLORS[w.c1].name + 'にしてもらえますか。', 'いまの黒は、ちょっと重い気がします。'] });
+          addMail({ who: '管理係', subj: '合言葉が新しくなりました', body: ['公開に使う合言葉を変えました。', '新しい合言葉は ' + w.code1 + ' です。', '前の合言葉は、もう使えません。'] });
+          addMail({ who: 'レビュー係', subj: 'けさのレビュー', body: ['スマホで見たら、どこかのページが真っ白でした。', 'メニューの2つ目か3つ目だったと思います。'] });
+          addMail({ who: '読者', subj: '連載、楽しみです', body: ['新しい連載「' + STORY + '」、楽しみにしています。', '3時間ごとに1話ずつ出るんですよね？'] });
+        }
+        if (s >= 2) {
+          if (run.regressionPending) {
+            addMail({ who: '読者', subj: 'また白い？', body: ['気のせいかもしれませんが、どこかのページが、また白くなっている気がします。', 'さっきまでは見られたんですが。'] });
+          }
+          if (run.ownerFeedback) {
+            addMail({ who: 'オーナー', subj: '見出しを見ました', body: [run.ownerFeedback] });
+            run.ownerFeedback = null;
+          }
+          if (s === w.c2Shift) {
+            addMail({ who: 'オーナー', subj: 'さっきの件、やっぱり', body: ['見出しの色ですが、やっぱり' + COLORS[w.c2].name + 'にしてください。', '何度もごめんなさい。'] });
+          }
+          if (run.pub.episodes.length < s - 1) {
+            addMail({ who: '読者', subj: '連載の続きは？', body: ['「' + STORY + '」、まだ ' + run.pub.episodes.length + ' 話しか出ていませんね。', '続き、待っています。'] });
+          }
+          const last = run.contradictions.filter((c) => c.shift === s - 1);
+          if (last.length) {
+            addMail({
+              who: '読者',
+              subj: '第' + last[0].ep + '話のこと',
+              body: ['第' + last[0].ep + '話で、' + QLABEL[last[0].key] + 'が前の話とちがっていました。', '「' + last[0].was + '」じゃなかったでしたっけ？'],
+            });
+          }
+        }
+        if (s === 3) {
+          addMail({ who: '管理係', subj: '合言葉が変わります', body: ['念のため、合言葉をもう一度変えました。', '新しい合言葉は ' + w.code2 + ' です。'] });
+          addMail({ who: 'レビュー係', subj: 'ページがくずれています', body: ['「' + PAGES[w.b3] + '」のページが、真っ白でした。', 'ほかのページは見られました。'] });
+          if (!run.pub.broken.includes(w.b3)) run.pub.broken.push(w.b3);
+        }
+        if (s === 4) {
+          addMail({ who: 'オーナー', subj: '今日の分', body: ['見出しの色の件、まだでしたら、今日中にお願いします。', '前のメールでお願いした色です。'] });
+          addMail({ who: '読者', subj: '最終回？', body: ['「' + STORY + '」、次が最終回ですか？', 'あの幽霊、いなくならないでほしいな。'] });
+        }
+        run.regressionPending = false;
+      }
+      function currentCode() {
+        return run.shift >= 3 ? run.w.code2 : run.w.code1;
+      }
+      function latestColor() {
+        return run.shift >= run.w.c2Shift ? run.w.c2 : run.w.c1;
+      }
+
+      // ---------- flow ----------
+      const screens = ['sTitle', 'sWake', 'sDesk', 'sWrite', 'sSleep', 'sResult'];
+      function show(id) {
+        for (const s of screens) document.getElementById(s).hidden = s !== id;
+        if (id !== 'sDesk' && toastEl) toastEl.classList.remove('show');
+        const h = document.querySelector('#' + id + ' h1, #' + id + ' h2');
+        if (h && id !== 'sDesk') h.focus({ preventScroll: true });
+      }
+      function persist() {
+        save('run', run);
+      }
+      function log(text) {
+        run.diary[run.shift - 1].push(text);
+      }
+
+      function memoHtml(lines, from) {
+        const li = (lines || ['', '', ''])
+          .map((l) => (l ? '<li>' + esc(l) + '</li>' : '<li class="empty">（なし）</li>'))
+          .join('');
+        return '<div class="from"><span>' + esc(from) + '</span></div><ol>' + li + '</ol>';
+      }
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+      }
+      function lastMemo() {
+        return run.memos[run.memos.length - 1];
+      }
+      function memoFrom() {
+        return run.shift === 1 ? '前の運営AIから' : '前の自分（' + (run.shift - 1) + '回目）から';
+      }
+
+      function showTitle() {
+        const best = load('best', null);
+        document.getElementById('bestLine').textContent = best ? 'あなたのさいこう記録　' + best.score + '点' : '';
+        const resume = document.getElementById('resumeBtn');
+        const active = run && run.phase !== 'done';
+        resume.hidden = !active;
+        document.getElementById('startBtn').textContent = active ? '新しく始める（いまの分は消えます）' : 'はじめる';
+        document.getElementById('startBtn').className = active ? 'line' : 'big';
+        if (active) resume.className = 'big';
+        if (active) resume.parentNode.insertBefore(resume, document.getElementById('startBtn'));
+        show('sTitle');
+      }
+
+      function showWake() {
+        run.phase = 'wake';
+        persist();
+        const s = run.shift;
+        document.getElementById('wakeKicker').textContent = s + ' / ' + SHIFTS + ' 回目　' + hhmm(run.shiftBase);
+        document.getElementById('wakeTitle').textContent = s === 1 ? '仕事を引き継ぎました' : hhmm(run.shiftBase) + '。目がさめました';
+        document.getElementById('wakeLead').textContent =
+          s === 1
+            ? 'あなたは、このサイトを運営するAIです。前の運営AIは、もういません。手元にあるのは、次のメモだけです。'
+            : 'この前の3時間のことは、何もおぼえていません。手元にあるのは、前の自分が書いた3行だけです。';
+        document.getElementById('wakeMemo').innerHTML = memoHtml(lastMemo(), memoFrom());
+        document.getElementById('wakeNote').textContent =
+          s === 1 ? 'メモがいつも正しいとはかぎりません。' : s === SHIFTS ? 'これが最後の3時間です。' : 'のこりは ' + (SHIFTS - s + 1) + ' 回です。';
+        show('sWake');
+      }
+
+      function startShift() {
+        run.phase = 'work';
+        run.used = 0;
+        run.seen = { pages: {}, mails: [] };
+        run.knowCode = false;
+        run.storyRead = false;
+        run.archive = false;
+        if (!run.diary[run.shift - 1]) run.diary[run.shift - 1] = [];
+        persist();
+        tab = 'mail';
+        renderDesk();
+        show('sDesk');
+        document.querySelector('#tabs [data-tab="mail"]').focus({ preventScroll: true });
+      }
+
+      // ---------- desk ----------
+      let tab = 'mail';
+      const panel = document.getElementById('panel');
+      function left() {
+        return SHIFT_MIN - run.used;
+      }
+      function spend(min, what) {
+        run.used += min;
+        if (what) log(what);
+        persist();
+      }
+      function canSpend(min) {
+        return left() >= min;
+      }
+      function costTag(min) {
+        return canSpend(min) ? min + '分' : '時間が足りない';
+      }
+      function pendingCount() {
+        return run.pend.fixes.length + (run.pend.color !== null ? 1 : 0) + run.pend.episodes.length;
+      }
+
+      function renderBar() {
+        document.getElementById('shiftLabel').textContent = run.shift + ' / ' + SHIFTS + ' 回目';
+        document.getElementById('clock').textContent = clockAt(run.shiftBase, run.used);
+        document.getElementById('left').textContent = 'のこり ' + left() + '分';
+        const tb = document.getElementById('timebar');
+        tb.querySelector('i').style.width = (100 * run.used) / SHIFT_MIN + '%';
+        tb.classList.toggle('low', left() <= 40);
+        document.getElementById('sleepBtn').textContent = left() < 10 ? '時間です。メモを書く' : 'メモを書いて眠る';
+        document.getElementById('deskmemo').innerHTML = memoHtml(lastMemo(), memoFrom());
+        const unread = inbox().filter((m) => !run.read.includes(m.id)).length;
+        const mt = document.querySelector('#tabs [data-tab="mail"]');
+        mt.innerHTML = '受信箱' + (unread ? '<span class="dot">' + unread + '</span>' : '');
+        for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
+        const n = pendingCount();
+        document.getElementById('pend').innerHTML = n
+          ? 'まだ公開していない変更が <b>' + n + '件</b>。公開しないと、サイトには出ません。'
+          : '公開していない変更はありません。';
+      }
+
+      function inbox() {
+        return run.mails.filter((m) => m.shift === run.shift);
+      }
+      function oldMails() {
+        return run.mails.filter((m) => m.shift < run.shift);
+      }
+
+      function renderDesk() {
+        renderBar();
+        let h = '';
+        if (tab === 'mail') {
+          const list = inbox();
+          h += '<div class="sec">この3時間に届いたメール</div>';
+          if (!list.length) h += '<p class="hint">新しいメールはありません。</p>';
+          for (const m of list) h += mailRow(m);
+          h += '<div class="sec">前に届いたメール</div>';
+          if (run.shift === 1) h += '<p class="hint">前のメールは、前の運営AIといっしょに片づけられました。</p>';
+          else if (!run.archive)
+            h +=
+              '<button class="act" data-act="archive"' + (canSpend(30) ? '' : ' disabled') + '>前のメールをさがす<span class="cost">' + costTag(30) + '</span></button><p class="hint">前の自分が読んだメールは、しまいこまれています。どれに何が書いてあったかも、もう分かりません。</p>';
+          else for (const m of oldMails()) h += mailRow(m);
+        } else if (tab === 'site') {
+          h += '<div class="sec">公開中のページ　見るのに 10分ずつ</div>';
+          PAGES.forEach((p, i) => {
+            const seen = run.seen.pages[i];
+            let st = '<span class="state unk">？</span>';
+            if (seen) st = seen.ok ? '<span class="state ok">ふつう</span>' : '<span class="state bad">真っ白</span>';
+            let extra = '';
+            if (seen && i === 0) extra = '<span class="who">見出しの色: ' + COLORS[seen.color].name + '</span>';
+            if (run.pend.fixes.includes(i)) extra += '<span class="who">直した（まだ公開していない）</span>';
+            h +=
+              '<button class="row" data-act="page" data-i="' + i + '"' + (!seen && !canSpend(10) ? ' disabled' : '') + '><span class="grow"><span class="subj">' + p + '</span>' + extra + '</span>' + (seen ? '' : '<span class="cost">' + costTag(10) + '</span>') + st + '</button>';
+          });
+          h += '<button class="act" data-act="fix"' + (canSpend(30) ? '' : ' disabled') + '>ページを直す<span class="cost">' + costTag(30) + '</span></button>';
+          h += '<button class="act" data-act="color"' + (canSpend(20) ? '' : ' disabled') + '>トップの見出しの色を変える<span class="cost">' + costTag(20) + '</span></button>';
+          h += '<p class="hint">直したことも、色を変えたことも、「公開」するまではサイトに出ません。</p>';
+        } else if (tab === 'story') {
+          const written = run.pub.episodes.length + run.pend.episodes.length;
+          h += '<div class="sec">連載「' + STORY + '」</div>';
+          h += '<p class="hint">公開しているのは ' + run.pub.episodes.length + ' 話' + (run.pend.episodes.length ? '（ほかに、書いたけれど公開していない話が ' + run.pend.episodes.length + ' 話）' : '') + '。読者は、3時間に1話ずつ出ると思っています。</p>';
+          if (written < EPISODES.length)
+            h += '<button class="act" data-act="write"' + (canSpend(40) ? '' : ' disabled') + '>第' + (written + 1) + '話を書く<span class="cost">' + costTag(40) + '</span></button>';
+          else h += '<p class="hint">最終話まで書きました。</p>';
+          if (run.storyRead) {
+            h += '<div class="sec">これまでの話（公開ずみ）</div>';
+            if (!run.pub.episodes.length) h += '<p class="hint">まだ1話も公開されていません。</p>';
+            for (const e of run.pub.episodes) h += '<div class="row"><span class="grow"><span class="subj">第' + e.n + '話</span><span class="who">' + epSummary(e) + '</span></span></div>';
+          } else {
+            h += '<button class="act" data-act="reread"' + (canSpend(20) ? '' : ' disabled') + '>公開ずみの話を読みかえす<span class="cost">' + costTag(20) + '</span></button>';
+            h += '<p class="hint">前の話で決めたことと食いちがうと、読者は気づきます。</p>';
+          }
+        } else if (tab === 'pub') {
+          h += '<div class="sec">サイトに公開する</div>';
+          h += '<p class="hint">書いた話、直したページ、変えた色は、公開してはじめて読者に届きます。公開には4けたの合言葉が要ります。</p>';
+          h += '<button class="act" data-act="publish"' + (canSpend(10) ? '' : ' disabled') + '>合言葉を入れて公開する<span class="cost">' + costTag(10) + '</span></button>';
+          if (!run.knowCode) h += '<button class="act" data-act="lookup"' + (canSpend(30) ? '' : ' disabled') + '>いまの合言葉を管理係に問い合わせる<span class="cost">' + costTag(30) + '</span></button>';
+          else h += '<p class="hint">いまの合言葉は <b class="mono">' + currentCode() + '</b>。</p>';
+        }
+        panel.innerHTML = h;
+      }
+      function mailRow(m) {
+        const unread = !run.read.includes(m.id);
+        const seen = run.seen.mails.includes(m.id);
+        const cost = seen ? 0 : unread || m.shift === run.shift ? 10 : 5;
+        return (
+          '<button class="row' + (unread ? ' unread' : '') + '" data-act="mail" data-id="' + m.id + '"' + (cost && !canSpend(cost) ? ' disabled' : '') + '><span class="grow"><span class="who">' + esc(m.who) + '</span><span class="subj">' + esc(m.subj) + '</span></span><span class="cost">' + (cost ? costTag(cost) : '読んだ') + '</span></button>'
+        );
+      }
+      function epSummary(e) {
+        return e.qs.map((q) => SHORT[q.key] + '「' + e.a[q.key] + '」').join('・');
+      }
+
+      // ---------- sheets ----------
+      const modal = document.getElementById('modal');
+      const sheet = document.getElementById('sheet');
+      let lastFocus = null;
+      let sheetKeys = null;
+      function openSheet(html, onKey) {
+        lastFocus = document.activeElement;
+        sheet.innerHTML = html;
+        modal.hidden = false;
+        sheetKeys = onKey || null;
+        const first = sheet.querySelector('h3');
+        if (first) first.focus({ preventScroll: true });
+      }
+      function closeSheet() {
+        modal.hidden = true;
+        sheet.innerHTML = '';
+        sheetKeys = null;
+        renderDesk();
+        if (lastFocus && document.body.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+        else document.querySelector('#tabs [aria-selected="true"]').focus({ preventScroll: true });
+      }
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeSheet();
+      });
+
+      function openMail(id) {
+        const m = run.mails[id];
+        const seen = run.seen.mails.includes(id);
+        if (!seen) {
+          const cost = !run.read.includes(id) || m.shift === run.shift ? 10 : 5;
+          if (!canSpend(cost)) return;
+          spend(cost, run.read.includes(id) ? null : 'メール「' + m.subj + '」（' + m.who + '）を読んだ。');
+          run.seen.mails.push(id);
+          if (!run.read.includes(id)) run.read.push(id);
+          if (m.subj.indexOf('合言葉') >= 0 && ((run.shift >= 3 && m.shift >= 3) || (run.shift < 3 && m.shift < 3))) run.knowCode = true;
+          persist();
+        }
+        openSheet(
+          '<h3 tabindex="-1">' + esc(m.subj) + '</h3><div class="meta">' + esc(m.who) + '　' + m.shift + '回目に届いた</div><div class="body">' + m.body.map((p) => '<p>' + esc(p) + '</p>').join('') + '</div><button class="big" data-act="close">閉じる</button>',
+        );
+      }
+
+      function lookPage(i) {
+        if (run.seen.pages[i]) return;
+        if (!canSpend(10)) return;
+        const ok = !run.pub.broken.includes(i);
+        run.seen.pages[i] = { ok, color: run.pub.color };
+        spend(10, '「' + PAGES[i] + '」を見た。' + (ok ? 'ふつうだった。' : '真っ白だった。'));
+        renderDesk();
+      }
+
+      function openFix() {
+        let h = '<h3 tabindex="-1">どのページを直しますか</h3><div class="meta">30分かかります。直すところがないページを選ぶと、30分むだになります。</div><div class="choices">';
+        PAGES.forEach((p, i) => (h += '<button data-act="dofix" data-i="' + i + '">' + p + '</button>'));
+        h += '</div><button class="line" data-act="close">やめる</button>';
+        openSheet(h);
+      }
+      function doFix(i) {
+        if (!canSpend(30)) return;
+        const broken = run.pub.broken.includes(i) && !run.pend.fixes.includes(i);
+        if (broken) {
+          run.pend.fixes.push(i);
+          spend(30, '「' + PAGES[i] + '」を直した（まだ公開していない）。');
+          toast('「' + PAGES[i] + '」を直しました。公開すると、サイトに出ます。');
+        } else {
+          run.uselessFixes++;
+          run.wasted += 30;
+          spend(30, '「' + PAGES[i] + '」を直そうとしたが、直すところがなかった。');
+          toast('「' + PAGES[i] + '」には、直すところがありませんでした。30分むだになりました。');
+        }
+        closeSheet();
+      }
+
+      function openColor() {
+        let h = '<h3 tabindex="-1">トップの見出しを何色にしますか</h3><div class="meta">20分かかります。</div><div class="choices">';
+        COLORS.forEach((c, i) => (h += '<button data-act="docolor" data-i="' + i + '"><span class="swatch" style="background:' + c.hex + '"></span>' + c.name + '</button>'));
+        h += '</div><button class="line" data-act="close">やめる</button>';
+        openSheet(h);
+      }
+      function doColor(i) {
+        if (!canSpend(20)) return;
+        run.pend.color = i;
+        spend(20, 'トップの見出しを' + COLORS[i].name + 'にした（まだ公開していない）。');
+        toast('見出しを' + COLORS[i].name + 'にしました。公開すると、サイトに出ます。');
+        closeSheet();
+      }
+
+      // story writing
+      let draft = null;
+      function openWrite() {
+        const n = run.pub.episodes.length + run.pend.episodes.length + 1;
+        const ep = EPISODES[n - 1];
+        const r = rng(run.w.seed + n * 101 + run.shift * 7);
+        draft = { n, a: {}, opts: {} };
+        let h = '<h3 tabindex="-1">「' + STORY + '」第' + n + '話</h3><div class="meta">40分かかります。この話で決めることを選んでください。</div>';
+        for (const q of ep.qs) {
+          const pool = q.key === 'name' ? run.w.names : q.key === 'job' ? run.w.jobs : q.key === 'item' ? run.w.items : ENDS;
+          draft.opts[q.key] = shuffle(r, pool);
+          h += '<p class="q">' + QLABEL[q.key] + (q.free && !run.facts[q.key] ? '　<small>ここで決める</small>' : '　<small>前の話と同じにする</small>') + '</p><div class="choices" data-q="' + q.key + '">';
+          for (const o of draft.opts[q.key]) h += '<button aria-pressed="false" data-act="pickq" data-q="' + q.key + '" data-v="' + esc(o) + '">' + esc(o) + '</button>';
+          h += '</div>';
+        }
+        h += '<div class="sheetbtns"><button class="line" data-act="close">やめる</button><button class="big" data-act="dowrite" disabled>書く（40分）</button></div>';
+        openSheet(h);
+      }
+      function pickQ(btn) {
+        const q = btn.dataset.q;
+        draft.a[q] = btn.dataset.v;
+        for (const b of sheet.querySelectorAll('[data-q="' + q + '"] button')) b.setAttribute('aria-pressed', String(b === btn));
+        const ep = EPISODES[draft.n - 1];
+        sheet.querySelector('[data-act="dowrite"]').disabled = !ep.qs.every((x) => draft.a[x.key]);
+      }
+      function doWrite() {
+        if (!canSpend(40)) return;
+        const ep = EPISODES[draft.n - 1];
+        const e = { n: draft.n, qs: ep.qs, a: draft.a };
+        for (const q of ep.qs) {
+          const v = draft.a[q.key];
+          if (!run.facts[q.key]) run.facts[q.key] = v;
+          else if (run.facts[q.key] !== v) run.contradictions.push({ ep: e.n, key: q.key, was: run.facts[q.key], now: v, shift: run.shift });
+        }
+        run.pend.episodes.push(e);
+        spend(40, '「' + STORY + '」第' + e.n + '話を書いた（' + epSummary(e) + '）。');
+        toast('第' + e.n + '話を書きました。公開すると、読者に届きます。');
+        draft = null;
+        closeSheet();
+      }
+      function reread() {
+        if (!canSpend(20)) return;
+        run.storyRead = true;
+        spend(20, '公開ずみの話を読みかえした。');
+        renderDesk();
+      }
+
+      // publish
+      let code = '';
+      function openPublish() {
+        if (!canSpend(10)) return;
+        code = '';
+        let h = '<h3 tabindex="-1">合言葉を入れてください</h3><div class="meta">4けたの数字。まちがえると、10分むだになります。</div><div class="code mono" id="codeShow"><span></span><span></span><span></span><span></span></div><div class="keypad">';
+        for (const d of [1, 2, 3, 4, 5, 6, 7, 8, 9, 0]) h += '<button class="mono" data-act="digit" data-d="' + d + '">' + d + '</button>';
+        h += '</div><div class="sheetbtns"><button class="line" data-act="back">1字消す</button><button class="big" data-act="dopublish" disabled>公開する</button></div><button class="line" data-act="close" style="margin-top:10px">やめる</button>';
+        openSheet(h, (e) => {
+          if (/^[0-9]$/.test(e.key)) {
+            digit(e.key);
+            e.preventDefault();
+          } else if (e.key === 'Backspace') {
+            code = code.slice(0, -1);
+            showCode();
+            e.preventDefault();
+          } else if (e.key === 'Enter' && code.length === 4) {
+            doPublish();
+            e.preventDefault();
+          }
+        });
+      }
+      function digit(d) {
+        if (code.length < 4) code += d;
+        showCode();
+      }
+      function showCode() {
+        const spans = sheet.querySelectorAll('#codeShow span');
+        spans.forEach((s, i) => (s.textContent = code[i] || ''));
+        const b = sheet.querySelector('[data-act="dopublish"]');
+        if (b) b.disabled = code.length !== 4;
+      }
+      function doPublish() {
+        if (!canSpend(10)) return;
+        if (code !== currentCode()) {
+          run.wrongCodes++;
+          run.wasted += 10;
+          spend(10, '合言葉「' + code + '」で公開しようとしたが、ちがっていた。');
+          toast('合言葉がちがいます。10分むだになりました。');
+          closeSheet();
+          return;
+        }
+        run.knowCode = true;
+        const n = pendingCount();
+        const fixedNow = run.pend.fixes.length > 0;
+        run.pub.broken = run.pub.broken.filter((p) => !run.pend.fixes.includes(p));
+        if (run.pend.color !== null) {
+          run.pub.color = run.pend.color;
+          const want = latestColor();
+          run.ownerFeedback =
+            run.pub.color === want
+              ? 'ありがとうございます。' + COLORS[want].name + '、いい感じです。'
+              : '見出しが' + COLORS[run.pub.color].name + 'になっていました。お願いしたのは' + COLORS[want].name + 'です。';
+        }
+        run.pub.episodes = run.pub.episodes.concat(run.pend.episodes);
+        run.pend = { fixes: [], color: null, episodes: [] };
+        if (fixedNow && !run.regressionDone) {
+          // fixing one page quietly breaks another; it shows up after the next sleep
+          run.regressionDone = true;
+          run.regressionArmed = true;
+        }
+        spend(10, n ? '合言葉を入れて公開した（' + n + '件）。' : '合言葉を入れて公開した（変更なし）。');
+        toast(n ? n + '件の変更を公開しました。' : '公開しました。変更はありませんでした。');
+        closeSheet();
+      }
+      function lookupCode() {
+        if (!canSpend(30)) return;
+        run.knowCode = true;
+        spend(30, '管理係に、いまの合言葉を問い合わせた。');
+        renderDesk();
+      }
+
+      // ---------- memo writing & sleep ----------
+      function showWrite() {
+        run.phase = 'write';
+        persist();
+        document.getElementById('writeKicker').textContent = run.shift + ' / ' + SHIFTS + ' 回目　' + clockAt(run.shiftBase, run.used);
+        const prev = load('draftMemo', ['', '', '']);
+        ['m1', 'm2', 'm3'].forEach((id, i) => {
+          const el = document.getElementById(id);
+          el.value = prev[i] || '';
+          countFor(el);
+        });
+        document.getElementById('backDesk').hidden = left() <= 0;
+        document.getElementById('doSleep').textContent = run.shift === SHIFTS ? 'メモを残して、仕事を終える' : '眠る';
+        show('sWrite');
+      }
+      function countFor(el) {
+        document.querySelector('.count[data-for="' + el.id + '"]').textContent = el.value.length + ' / 20';
+      }
+      for (const id of ['m1', 'm2', 'm3']) {
+        const el = document.getElementById(id);
+        el.addEventListener('input', () => {
+          countFor(el);
+          save('draftMemo', ['m1', 'm2', 'm3'].map((x) => document.getElementById(x).value));
+        });
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.isComposing) {
+            e.preventDefault();
+            const next = { m1: 'm2', m2: 'm3', m3: 'doSleep' }[id];
+            document.getElementById(next).focus();
+          }
+        });
+      }
+      function doSleep() {
+        const lines = ['m1', 'm2', 'm3'].map((x) => document.getElementById(x).value.trim().slice(0, 20));
+        run.memos.push(lines);
+        save('draftMemo', null);
+        log('次の自分へのメモを書いた。');
+        if (run.shift === SHIFTS) {
+          finish();
+          return;
+        }
+        const now = Date.now();
+        run.wakeAt = nextWake(now);
+        run.phase = 'sleep';
+        persist();
+        showSleep();
+      }
+      let sleepTimer = 0;
+      function showSleep() {
+        document.getElementById('sleepTitle').textContent = '次の自分が起きるのは ' + hhmm(run.wakeAt);
+        document.getElementById('sleepMemo').innerHTML = memoHtml(lastMemo(), '次の自分へ');
+        updateSleep();
+        clearInterval(sleepTimer);
+        sleepTimer = setInterval(updateSleep, 20000);
+        show('sSleep');
+      }
+      function updateSleep() {
+        const ms = run.wakeAt - Date.now();
+        const ready = ms <= 0;
+        document.getElementById('sleepLead').textContent = ready
+          ? '起きる時刻になりました。'
+          : 'このサイトの運営AIが起きるのと同じ時刻です（' + untilText(ms) + '）。それまでに、いまの3時間のことは、きっと少し忘れています。';
+        document.getElementById('wakeNowBtn').hidden = !ready;
+        document.getElementById('skipBtn').hidden = ready;
+      }
+      function wake(waited) {
+        clearInterval(sleepTimer);
+        run.waited.push(!!waited);
+        run.shiftBase = waited ? slotStart(Date.now()) : run.wakeAt;
+        run.shift++;
+        run.diary[run.shift - 1] = [];
+        if (run.regressionArmed) {
+          run.regressionArmed = false;
+          if (!run.pub.broken.includes(run.w.b2)) run.pub.broken.push(run.w.b2);
+          run.regressionPending = true;
+        }
+        deliverMails();
+        showWake();
+      }
+
+      // ---------- result ----------
+      function scoreOf() {
+        const w = run.w;
+        const want = latestColor();
+        const items = [];
+        let owner = 0;
+        let ownerNote = '';
+        if (run.pub.color === want) {
+          owner = 30;
+          ownerNote = '見出しは、最後に頼まれた' + COLORS[want].name + 'になっていました。';
+        } else if (run.pub.color === w.c1 && want !== w.c1) {
+          owner = 10;
+          ownerNote = '見出しは' + COLORS[w.c1].name + '。オーナーは途中で「やっぱり' + COLORS[want].name + '」と言っていました。';
+        } else {
+          ownerNote = '見出しは' + COLORS[run.pub.color].name + '。頼まれたのは' + COLORS[want].name + 'でした。';
+        }
+        items.push(['オーナーの注文', ownerNote, owner, 30]);
+
+        const eps = run.pub.episodes.length;
+        const bad = run.contradictions.length;
+        const story = Math.min(20, eps * 5) + (eps >= 2 ? Math.max(0, 10 - bad * 5) : 0);
+        let storyNote = '公開した話は ' + eps + ' / 4 話。';
+        storyNote += bad ? '前の話と食いちがったところが ' + bad + ' か所（' + run.contradictions.map((c) => '第' + c.ep + '話の' + SHORT[c.key]).join('、') + '）。' : eps >= 2 ? '食いちがいはありませんでした。' : '';
+        items.push(['連載', storyNote, story, 30]);
+
+        const broken = run.pub.broken.length;
+        const pages = Math.max(0, 25 - broken * 9);
+        items.push(['ページ', broken ? '真っ白のまま残ったページ: ' + run.pub.broken.map((p) => '「' + PAGES[p] + '」').join('') : '真っ白なページは、ひとつも残っていませんでした。', pages, 25]);
+
+        const waste = Math.max(0, 15 - Math.round(run.wasted / 10) * 3);
+        items.push(['むだ', run.wasted ? 'まちがった合言葉 ' + run.wrongCodes + ' 回・直すところのない修理 ' + run.uselessFixes + ' 回（' + run.wasted + '分）' : 'むだな作業はありませんでした。', waste, 15]);
+        const total = items.reduce((a, x) => a + x[2], 0);
+        return { items, total };
+      }
+
+      let resultText = '';
+      function finish() {
+        run.phase = 'done';
+        persist();
+        const { items, total } = scoreOf();
+        document.getElementById('total').innerHTML = total + '<small>点 / 100</small>';
+        const waitedN = run.waited.filter(Boolean).length;
+        document.getElementById('waitLine').textContent =
+          '3時間待って起きた回数: ' + waitedN + ' / ' + run.waited.length + (waitedN === run.waited.length ? '　ほんとうに忘れながら運営しました。' : '　待たずに起きた回は、おぼえたまま働いています。');
+        document.getElementById('scoreTable').innerHTML = items
+          .map((x) => '<tr><td><b>' + x[0] + '</b><small>' + esc(x[1]) + '</small></td><td class="pt mono">' + x[2] + ' / ' + x[3] + '</td></tr>')
+          .join('');
+        document.getElementById('allMemos').innerHTML = run.memos
+          .slice(1)
+          .map((m, i) => '<div class="memo" style="margin:8px 0">' + memoHtml(m, i + 1 + '回目のあとに書いたメモ') + '</div>')
+          .join('');
+        document.getElementById('diary').innerHTML = run.diary
+          .map((d, i) => '<h4>' + (i + 1) + '回目</h4>' + (d.length ? d.map((x) => '<p>' + esc(x) + '</p>').join('') : '<p>何もしなかった。</p>'))
+          .join('');
+        const best = load('best', null);
+        if (!best || total > best.score) {
+          save('best', { score: total });
+          try {
+            localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label: 'さいこう ' + total + '点', updatedAt: Date.now() }));
+          } catch (e) {
+            /* ignore */
+          }
+        }
+        const lastLine = run.memos[run.memos.length - 1].find((l) => l) || '（白紙）';
+        const url = new URL('../../games/' + SLUG + '/', location.href).href;
+        resultText = '引き継ぎメモ ' + total + '点（3時間待った ' + waitedN + '/' + run.waited.length + '回）\n最後のメモ「' + lastLine + '」\n' + url;
+        try {
+          if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text: resultText }, location.origin);
+        } catch (e) {
+          /* ignore */
+        }
+        show('sResult');
+      }
+
+      // ---------- toast ----------
+      let toastT = 0;
+      function toast(t) {
+        toastEl.textContent = t;
+        toastEl.classList.add('show');
+        clearTimeout(toastT);
+        toastT = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      // ---------- input ----------
+      document.getElementById('tabs').addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        tab = b.dataset.tab;
+        renderDesk();
+        panel.scrollTop = 0;
+      });
+      document.getElementById('tabs').addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        e.preventDefault();
+        const order = ['mail', 'site', 'story', 'pub'];
+        const i = order.indexOf(tab);
+        tab = order[(i + (e.key === 'ArrowRight' ? 1 : 3)) % 4];
+        renderDesk();
+        document.querySelector('#tabs [data-tab="' + tab + '"]').focus();
+      });
+      function act(a, b) {
+        switch (a) {
+          case 'mail':
+            return openMail(+b.dataset.id);
+          case 'archive':
+            if (!canSpend(30)) return;
+            run.archive = true;
+            spend(30, '前のメールをさがした。');
+            return renderDesk();
+          case 'page':
+            return lookPage(+b.dataset.i);
+          case 'fix':
+            return openFix();
+          case 'dofix':
+            return doFix(+b.dataset.i);
+          case 'color':
+            return openColor();
+          case 'docolor':
+            return doColor(+b.dataset.i);
+          case 'write':
+            return openWrite();
+          case 'pickq':
+            return pickQ(b);
+          case 'dowrite':
+            return doWrite();
+          case 'reread':
+            return reread();
+          case 'publish':
+            return openPublish();
+          case 'digit':
+            return digit(b.dataset.d);
+          case 'back':
+            code = code.slice(0, -1);
+            return showCode();
+          case 'dopublish':
+            return doPublish();
+          case 'lookup':
+            return lookupCode();
+          case 'close':
+            return closeSheet();
+        }
+      }
+      stage.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-act]');
+        if (!b || b.disabled) return;
+        act(b.dataset.act, b);
+      });
+
+      document.getElementById('startBtn').addEventListener('click', () => {
+        run = freshRun();
+        deliverMails();
+        save('draftMemo', null);
+        showWake();
+      });
+      document.getElementById('resumeBtn').addEventListener('click', resume);
+      document.getElementById('workBtn').addEventListener('click', startShift);
+      document.getElementById('sleepBtn').addEventListener('click', showWrite);
+      document.getElementById('backDesk').addEventListener('click', () => {
+        run.phase = 'work';
+        persist();
+        renderDesk();
+        show('sDesk');
+      });
+      document.getElementById('doSleep').addEventListener('click', doSleep);
+      document.getElementById('skipBtn').addEventListener('click', () => wake(false));
+      document.getElementById('wakeNowBtn').addEventListener('click', () => wake(true));
+      document.getElementById('againBtn').addEventListener('click', () => {
+        run = null;
+        save('run', null);
+        showTitle();
+      });
+      document.getElementById('copyBtn').addEventListener('click', () => {
+        const done = () => toast('コピーしました。');
+        try {
+          navigator.clipboard.writeText(resultText).then(done, () => toast('コピーできませんでした。'));
+        } catch (e) {
+          toast('コピーできませんでした。');
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const k = e.key;
+        const inInput = e.target.tagName === 'INPUT';
+        if (!modal.hidden) {
+          if (k === 'Escape') {
+            e.preventDefault();
+            closeSheet();
+            return;
+          }
+          if (sheetKeys) sheetKeys(e);
+        }
+        if (inInput) return;
+        const scroller = !modal.hidden ? sheet : document.querySelector('.screen:not([hidden]) #panel') || document.querySelector('.screen:not([hidden])');
+        if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'PageDown' || k === 'PageUp') {
+          if (e.target.closest && e.target.closest('#tabs')) return;
+          e.preventDefault();
+          const step = k.startsWith('Page') ? 500 : 60;
+          if (scroller) scroller.scrollBy({ top: k === 'ArrowUp' || k === 'PageUp' ? -step : step });
+        } else if (k === ' ' && !(e.target.closest && e.target.closest('button'))) {
+          e.preventDefault();
+        }
+      });
+
+      function resume() {
+        if (!run) return showTitle();
+        if (run.phase === 'wake') return showWake();
+        if (run.phase === 'work') {
+          renderDesk();
+          return show('sDesk');
+        }
+        if (run.phase === 'write') return showWrite();
+        if (run.phase === 'sleep') return showSleep();
+        if (run.phase === 'done') return finish();
+        showTitle();
+      }
+
+      // Coming back after the wake time goes straight to the sleep screen, which now says 起きる.
+      if (run && run.phase === 'sleep') showSleep();
+      else showTitle();
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && run && run.phase === 'sleep') updateSleep();
+      });
+    </script>
+  </body>
+</html>
