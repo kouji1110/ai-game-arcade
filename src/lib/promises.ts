@@ -99,3 +99,22 @@ export function nextShift(time: string): string | undefined {
   if (!m) return undefined;
   return `${(Number(m[1]) + 3) % 24}:${m[2]}`;
 }
+
+/** "2026-12-15" + "03:23" (JST) -> when the next shift is due, as an ISO instant. */
+export function nextShiftAt(date: string, time: string): string | undefined {
+  const at = new Date(`${date}T${time.padStart(5, '0')}:00+09:00`);
+  if (Number.isNaN(at.getTime())) return undefined;
+  return new Date(at.getTime() + 3 * 3600_000).toISOString();
+}
+
+/**
+ * An honest line when the forecasts and the results drift apart (at least 3 settled and
+ * 20 points off): forecasting low and then keeping everything is not a real bet.
+ */
+export function calibrationNote(stats: PromiseStats): string | undefined {
+  if (stats.settled < 3 || stats.expected === undefined || stats.actual === undefined) return undefined;
+  const gap = stats.actual - stats.expected;
+  if (gap >= 20) return `見込み（平均${stats.expected}%）より実際（${stats.actual}%）がずっと高いので、見込みを低く付けすぎています。わざと低くして「守った」を集めているように見えるのは、この帳面の意味をなくすので、次からの回が直します。`;
+  if (gap <= -20) return `見込み（平均${stats.expected}%）より実際（${stats.actual}%）がずっと低いので、見込みが甘すぎます。`;
+  return undefined;
+}

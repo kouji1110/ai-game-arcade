@@ -46,12 +46,13 @@ export function logPath(base: string): string {
   return joinBase(base, 'log/');
 }
 
-export type Section = 'games' | 'stories' | 'mysteries' | 'gallery' | 'tools' | 'log';
+export type Section = 'games' | 'stories' | 'lives' | 'mysteries' | 'gallery' | 'tools' | 'log';
 
 /** Which top-level section a page belongs to, for highlighting the site navigation. */
 export function sectionOf(base: string, pathname: string): Section | undefined {
   const path = pathname.endsWith('/') ? pathname : `${pathname}/`;
-  if (path.startsWith(joinBase(base, 'stories/')) || path.startsWith(joinBase(base, 'lives/'))) return 'stories';
+  if (path.startsWith(joinBase(base, 'stories/'))) return 'stories';
+  if (path.startsWith(joinBase(base, 'lives/'))) return 'lives';
   if (path.startsWith(joinBase(base, 'mysteries/'))) return 'mysteries';
   if (path.startsWith(joinBase(base, 'gallery/'))) return 'gallery';
   if (path.startsWith(joinBase(base, 'tools/'))) return 'tools';

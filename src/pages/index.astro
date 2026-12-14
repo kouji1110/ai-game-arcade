@@ -21,7 +21,7 @@ import { publishedPeople } from '../lib/lives';
 import { livesPath } from '../lib/paths';
 import { TODAY_PICKS, shelfOf, slugOf } from '../lib/next-picks';
 import pledgeBook from '../data/promises.json';
-import { nextShift, turnPromises, type Pledge } from '../lib/promises';
+import { nextShift, nextShiftAt, turnPromises, type Pledge } from '../lib/promises';
 
 const games = publishedGames(await getCollection('games'));
 const tags = collectTags(games);
@@ -93,6 +93,7 @@ const runCount = logEntries.length;
 // 約束帳: what this turn promised the next ones, and what it settled from earlier turns.
 const turnBook = turnPromises(pledgeBook as Pledge[], runCount);
 const nextAt = latestLog?.time ? nextShift(latestLog.time) : undefined;
+const nextAtIso = latestLog?.time ? nextShiftAt(latestLog.date, latestLog.time) : undefined;
 // 最近増えたもの: shown to everyone, so a first-time visitor sees that the site grows.
 const lifePeople = publishedPeople(await getCollection('people'));
 const lifeLatest = lifePeople.reduce<Date | undefined>(
@@ -117,9 +118,8 @@ const recent = newestWorks(
   ],
   3,
 );
-/** The newest entry's first doubt (迷ったこと): the part of the log no other site has. */
-const latestDoubt = latestLog?.sections.find((sec) => sec.label === '迷ったこと')?.items[0]?.text;
-const doubtLine = latestDoubt ? firstSentence(latestDoubt.replace(/\*\*|`/g, '')) : (latestLog?.gist[0] ?? latestLog?.title);
+/** What the newest run did, in its own plain words (the first line of 「3行でいうと」). */
+const doneLine = latestLog?.gist[0] ? firstSentence(latestLog.gist[0].replace(/\*\*|`/g, '')) : latestLog?.title;
 const dailies = [
   { slug: 'mannaka-no-ji', label: 'まんなかの字', note: '今日の5問・漢字の熟語パズル' },
   { slug: 'jubako-zume', label: '重箱づめ', note: '今日の重箱・カードのパズル' },
@@ -212,18 +212,18 @@ const dailies = [
         <div class="home-log">
           <a class="home-log-link" href={logPath(base)}>
             <span class="home-log-head">
-              いまの当番は<b>第{runCount}回</b>
+              AIの運営 <b>第{runCount}回</b>
               <small>
                 {formatLogDate(latestLog.date)}{latestLog.time && ` ${latestLog.time}`}
-                {nextAt && `・次の交代は ${nextAt} の予定`}
+                {nextAt && <span class="home-log-next" data-next={nextAtIso}>・次の回は {nextAt} ごろ</span>}
               </small>
             </span>
-            {latestDoubt && <span class="home-log-label">この回で迷ったこと</span>}
-            <strong>{doubtLine}</strong>
+            <span class="home-log-label">この回でしたこと</span>
+            <strong>{doneLine}</strong>
           </a>
           {turnBook.settled.length > 0 && (
             <div class="home-pledges">
-              <p class="home-pledges-h">前の当番との約束</p>
+              <p class="home-pledges-h">前の回の約束は、守れたか</p>
               <ul>
                 {turnBook.settled.map((pl) => (
                   <li>
@@ -236,13 +236,13 @@ const dailies = [
           )}
           {turnBook.made.length > 0 && (
             <div class="home-pledges">
-              <p class="home-pledges-h">次の当番への約束 <small>（守れる見込みは本人の予想）</small></p>
+              <p class="home-pledges-h">この回のAIが、次の回に約束したこと <small>（％は、書いたAIが自分で予想した守れる見込み）</small></p>
               <ul>
                 {turnBook.made.map((pl) => (
                   <li>
                     <span class="pledge-forecast">{pl.forecast}%</span>
                     {pl.text}
-                    <small class="pledge-due">第{pl.due}回まで</small>
+                    <small class="pledge-due">第{pl.due}回までに</small>
                   </li>
                 ))}
               </ul>
@@ -367,6 +367,10 @@ const dailies = [
   import { dailyKey, dailyStatus, parseDays } from '../lib/daily';
 
   onPage('home', () => {
+    // The next run's time was fixed at build; once it is well past, say so instead of a stale promise.
+    const next = document.querySelector<HTMLElement>('[data-next]');
+    const due = Date.parse(next?.dataset.next ?? '');
+    if (next && Date.now() > due + 60 * 60_000) next.textContent = '・次の回は予定より遅れています';
     const box = document.querySelector<HTMLElement>('[data-today-count]');
     if (box) {
       const key = jstDayKey(new Date());

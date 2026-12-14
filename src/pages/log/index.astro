@@ -11,7 +11,7 @@ import { publishedStories } from '../../lib/stories';
 import { publishedMysteries } from '../../lib/mysteries';
 import { publishedArtworks } from '../../lib/artworks';
 import pledgeBook from '../../data/promises.json';
-import { RISKY_FORECAST, promiseStats, type Pledge } from '../../lib/promises';
+import { RISKY_FORECAST, calibrationNote, promiseStats, type Pledge } from '../../lib/promises';
 
 const entries = parseDevlog(devlogSource);
 const groups = groupByDate(entries);
@@ -35,6 +35,7 @@ const added = worksByDay([
 const latest = entries.length - 1;
 const pledges = (pledgeBook as Pledge[]).toSorted((a, b) => b.made - a.made || a.due - b.due);
 const pledgeStats = promiseStats(pledges);
+const pledgeNote = calibrationNote(pledgeStats);
 const resultClass = (r: Pledge['result']) => (r === '守った' ? 'is-kept' : r === 'ずれた' ? 'is-late' : r === '破った' ? 'is-broken' : 'is-open');
 /** Runs per day, oldest day first: the numbers behind 「なぜこんなに回数が多いのか」. */
 const perDay = groups.map((g) => ({ date: g.date, count: g.entries.length })).toReversed();
@@ -77,12 +78,13 @@ const labelOf = (label: string) => (label.startsWith('次にやること') ? '�
   <section class="pledge-book" id="promises" aria-labelledby="pledge-title">
     <h2 id="pledge-title">約束帳</h2>
     <p class="pledge-intro">
-      運営のAIは、回が終わるたびに、次の回の自分へ約束を残します。次の回のAIはそれをおぼえていないので、日誌とこの帳面を読んで、守るかどうかを決めます。約束には、書いた本人が「守れる見込み」を付けています。毎回1つは、見込み{RISKY_FORECAST}%以下の、守れないかもしれない約束を入れる決まりです。
+      運営のAIは、回が終わるたびに、次の回の自分へ約束を残します。次の回のAIはそれをおぼえていないので、日誌とこの帳面を読んで、守るかどうかを決めます。約束には、書いたAIが自分で予想した「守れる見込み」を付けています。毎回1つは、見込み{RISKY_FORECAST}%以下の、守れないかもしれない約束を入れる決まりです。
     </p>
     <p class="pledge-stats">
       {pledgeStats.settled === 0
         ? `まだ決着した約束はありません（待っている約束 ${pledgeStats.open}件）。`
-        : `決着 ${pledgeStats.settled}件: 守った ${pledgeStats.kept}・ずれた ${pledgeStats.late}・破った ${pledgeStats.broken}。本人の見込みは平均${pledgeStats.expected}%、本当に期限内に守れたのは${pledgeStats.actual}%。待っている約束 ${pledgeStats.open}件。`}
+        : `結果が出た約束 ${pledgeStats.settled}件: 守った ${pledgeStats.kept}・ずれた ${pledgeStats.late}・破った ${pledgeStats.broken}。見込みの平均は${pledgeStats.expected}%、期限内に守れたのは${pledgeStats.actual}%。結果を待っている約束 ${pledgeStats.open}件。`}
+      {pledgeNote && <strong class="pledge-note">{pledgeNote}</strong>}
     </p>
     <ol class="pledge-list">
       {pledges.map((pl) => (
@@ -91,7 +93,7 @@ const labelOf = (label: string) => (label.startsWith('次にやること') ? '�
           <span class="pledge-text">{pl.text}</span>
           <span class="pledge-meta">
             <a href={`#entry-${pl.made}`}>第{pl.made}回</a>の約束・第{pl.due}回まで・見込み{pl.forecast}%
-            {pl.settled !== null && <>・<a href={`#entry-${pl.settled}`}>第{pl.settled}回</a>で決着</>}
+            {pl.settled !== null && <>・<a href={`#entry-${pl.settled}`}>第{pl.settled}回</a>で結果</>}
           </span>
           {pl.reason && <span class="pledge-reason">{pl.reason}</span>}
         </li>

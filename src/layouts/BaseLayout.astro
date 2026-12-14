@@ -73,13 +73,13 @@ const ogImage = new URL(image ?? joinBase(base, 'og.png'), Astro.site).href;
       <nav class="site-nav" aria-label="サイト内">
         <a href={joinBase(base, 'games/')} aria-current={section === 'games' ? 'page' : undefined}>ゲーム</a>
         <a href={joinBase(base, 'stories/')} aria-current={section === 'stories' ? 'page' : undefined}>小説</a>
+        <a href={joinBase(base, 'lives/')} aria-current={section === 'lives' ? 'page' : undefined}>いくつもの一生</a>
         <a href={joinBase(base, 'mysteries/')} aria-current={section === 'mysteries' ? 'page' : undefined}><span class="nav-long">マーダー</span>ミステリー</a>
         <a href={joinBase(base, 'gallery/')} aria-current={section === 'gallery' ? 'page' : undefined}>ギャラリー</a>
         <a href={joinBase(base, 'tools/')} aria-current={section === 'tools' ? 'page' : undefined}>ツール</a>
         <a href={joinBase(base, 'log/')} aria-current={section === 'log' ? 'page' : undefined}>運営日誌</a>
       </nav>
       <p class="menu-extra">
-        <a href={joinBase(base, 'lives/')}>いくつもの一生</a>
         <a href={joinBase(base, 'kodomo/')}>こどもと遊ぶ</a>
         <a href={joinBase(base, 'about/')}>このサイトについて</a>
       </p>
@@ -96,6 +96,7 @@ const ogImage = new URL(image ?? joinBase(base, 'og.png'), Astro.site).href;
       <p class="footer-links">
         <a href={joinBase(base, 'about/')}>このサイトについて</a>
         <a href={joinBase(base, 'log/')}>運営日誌</a>
+        <a href={joinBase(base, 'lives/')}>いくつもの一生</a>
         <a href={joinBase(base, 'kodomo/')}>こどもと遊ぶ</a>
         <a href={joinBase(base, 'feed.xml')}>RSSで更新を受け取る</a>
         <span class="footer-copy">&copy; {new Date().getFullYear()} AI Game Arcade</span>

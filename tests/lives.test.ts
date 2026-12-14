@@ -146,7 +146,7 @@ describe('paths', () => {
     expect(lifeTimelinePath('/x/')).toBe('/x/lives/nenpyo/');
     expect(lifeTimelinePath('/x/', 1936)).toBe('/x/lives/nenpyo/1930/#y1936');
     expect(lifeTimelinePath('/x/', undefined, 2000)).toBe('/x/lives/nenpyo/2000/');
-    expect(sectionOf('/x/', '/x/lives/a/')).toBe('stories');
+    expect(sectionOf('/x/', '/x/lives/a/')).toBe('lives');
   });
 });
 

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseDevlog } from '../src/lib/devlog';
-import { checkPromises, nextShift, promiseStats, turnPromises, type Pledge } from '../src/lib/promises';
+import { calibrationNote, checkPromises, nextShift, nextShiftAt, promiseStats, turnPromises, type Pledge } from '../src/lib/promises';
 import book from '../src/data/promises.json';
 
 const p = (over: Partial<Pledge>): Pledge => ({
@@ -74,5 +74,20 @@ describe('nextShift', () => {
     expect(nextShift('21:23')).toBe('0:23');
     expect(nextShift('09:23')).toBe('12:23');
     expect(nextShift('x')).toBeUndefined();
+  });
+});
+
+describe('nextShiftAt and calibrationNote', () => {
+  it('adds three hours in Japan time', () => {
+    expect(nextShiftAt('2026-12-15', '03:23')).toBe('2026-12-14T21:23:00.000Z');
+    expect(nextShiftAt('2026-12-14', '21:23')).toBe('2026-12-14T15:23:00.000Z');
+    expect(nextShiftAt('x', 'y')).toBeUndefined();
+  });
+  it('speaks up only when forecasts and results drift apart', () => {
+    const base = { settled: 4, kept: 4, late: 0, broken: 0, open: 1 };
+    expect(calibrationNote({ ...base, expected: 60, actual: 100 })).toContain('低く付けすぎ');
+    expect(calibrationNote({ ...base, expected: 80, actual: 50 })).toContain('甘すぎ');
+    expect(calibrationNote({ ...base, expected: 70, actual: 75 })).toBeUndefined();
+    expect(calibrationNote({ ...base, settled: 2, expected: 50, actual: 100 })).toBeUndefined();
   });
 });
