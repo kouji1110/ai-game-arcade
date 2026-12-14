@@ -71,6 +71,17 @@ export function narrowingTags(tags: readonly TagCount[], total: number): TagCoun
   return tags.filter(({ count }) => count < total);
 }
 
+/**
+ * Tags nearly every game has. They stay on the game (and its tag page) but are left off the
+ * cards, where a tag that every card wears tells the reader nothing.
+ */
+const QUIET_TAGS: ReadonlySet<string> = new Set(['touch']);
+
+/** The tags worth printing on a game's card. */
+export function cardTags(tags: readonly string[]): string[] {
+  return tags.filter((t) => !QUIET_TAGS.has(t));
+}
+
 export function tagLabel(tag: string): string {
   return TAG_LABELS[tag] ?? tag;
 }

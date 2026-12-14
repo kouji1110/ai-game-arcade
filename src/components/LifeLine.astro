@@ -1,8 +1,8 @@
 ---
 // One short line of a life. {{slug}} becomes the other person's name, linked to the same year
-// of their life.
+// of their life. {{label@work/seed}} becomes a link to that gallery work at that seed.
 import { splitMentions } from '../lib/lives';
-import { lifePath } from '../lib/paths';
+import { artworkPath, lifePath } from '../lib/paths';
 
 interface Props {
   text: string;
@@ -17,6 +17,12 @@ const base = import.meta.env.BASE_URL;
 {
   splitMentions(text).map((piece) => {
     if (typeof piece === 'string') return piece;
+    if ('art' in piece)
+      return (
+        <a class="life-place" href={artworkPath(base, piece.art, piece.seed)} title={`地図を見る（No.${String(piece.seed).padStart(4, '0')}）`}>
+          {piece.label}
+        </a>
+      );
     const p = people.get(piece.slug);
     return p ? (
       <a class="life-mention" href={lifePath(base, piece.slug, year - p.born)}>
@@ -30,6 +36,24 @@ const base = import.meta.env.BASE_URL;
   .life-mention {
     color: inherit;
     font-weight: 600;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .life-place::after {
+    content: '地図';
+    margin-left: 2px;
+    padding: 0 3px;
+    border: 1px solid currentColor;
+    color: var(--accent);
+    font-size: 0.68em;
+    vertical-align: 0.25em;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .life-place {
+    color: inherit;
+    text-decoration-style: dotted;
     text-decoration-color: var(--accent);
     text-decoration-thickness: 2px;
     text-underline-offset: 3px;

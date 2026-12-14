@@ -13,3 +13,6 @@
 | lucia-berti | mitsuhashi-yoko | 1987 | 八幡の鋼材を積んだ船がブエノスアイレスに入る（会わない） | 案 |
 | aminata-diallo | hanna-kowalska | 1985 | アミナタのラジオの歌を、短波でハンナが聞く | 案 |
 | ravi-menon | lucia-berti | 2016 | ラヴィの船がブエノスアイレスへ。港で老女に道を聞かれる | 案 |
+| iwanaga-teruyo | mitsuhashi-yoko | 1970 | 八幡の文房具店で便箋を買う。葉子は母の背中で眠っている | 書いた |
+| ravi-menon | iwanaga-teruyo | 2028 | ラヴィの貨物船が台風で灯島の沖に避難する。照代が灯台の跡から船の灯りを見る | 案 |
+| marisol-cruz | iwanaga-teruyo | 2033 | マリソルが古い海図をデジタルにする仕事で、灯島の測量図に出会う | 案 |

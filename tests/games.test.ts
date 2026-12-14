@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collectTags, narrowingTags, publishedGames, tagLabel, tagNote, firstSentence } from '../src/lib/games';
+import { cardTags, collectTags, narrowingTags, publishedGames, tagLabel, tagNote, firstSentence } from '../src/lib/games';
 
 const entry = (id: string, publishedAt: string, tags: string[], draft = false) => ({
   id,
@@ -54,6 +54,12 @@ describe('tagNote', () => {
   it('explains tags whose label is not self-evident', () => {
     expect(tagNote('screen-reader')).toContain('画面読み上げ');
     expect(tagNote('action')).toBeUndefined();
+  });
+});
+
+describe('cardTags', () => {
+  it('leaves off tags that nearly every game has', () => {
+    expect(cardTags(['puzzle', 'touch', 'kodomo'])).toEqual(['puzzle', 'kodomo']);
   });
 });
 

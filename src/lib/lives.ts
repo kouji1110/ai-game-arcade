@@ -85,16 +85,25 @@ export function writtenUpTo(entries: readonly { age: number }[]): number {
 }
 
 const MENTION = /\{\{([a-z0-9-]+)\}\}/g;
+/** {{灯島@mumeito-sokuryozu/311}}: a place from the gallery, linked to that work at that seed. */
+const PLACE = /\{\{([^{}@]{1,20})@([a-z0-9-]+)\/(\d{1,4})\}\}/g;
+const ANY = /\{\{(?:([a-z0-9-]+)|([^{}@]{1,20})@([a-z0-9-]+)\/(\d{1,4}))\}\}/g;
 
-export type Piece = string | { slug: string };
+export interface PlacePiece {
+  label: string;
+  art: string;
+  seed: number;
+}
 
-/** Splits a line into text and {{slug}} mentions of other people. */
+export type Piece = string | { slug: string } | PlacePiece;
+
+/** Splits a line into text, {{slug}} mentions of other people and {{label@work/seed}} places. */
 export function splitMentions(text: string): Piece[] {
   const out: Piece[] = [];
   let last = 0;
-  for (const m of text.matchAll(MENTION)) {
+  for (const m of text.matchAll(ANY)) {
     if (m.index > last) out.push(text.slice(last, m.index));
-    out.push({ slug: m[1] });
+    out.push(m[1] ? { slug: m[1] } : { label: m[2], art: m[3], seed: Number(m[4]) });
     last = m.index + m[0].length;
   }
   if (last < text.length) out.push(text.slice(last));
@@ -106,9 +115,43 @@ export function mentionsIn(text: string): string[] {
   return [...text.matchAll(MENTION)].map((m) => m[1]);
 }
 
-/** A line as plain text, mentions replaced by names (for feeds and previews). */
+/** The gallery places a line mentions. */
+export function placesIn(text: string): PlacePiece[] {
+  return [...text.matchAll(PLACE)].map((m) => ({ label: m[1], art: m[2], seed: Number(m[3]) }));
+}
+
+/** A line as plain text, mentions replaced by names and places by their labels (for feeds and previews). */
 export function plainLine(text: string, nameOf: (slug: string) => string | undefined): string {
-  return text.replace(MENTION, (_, slug: string) => nameOf(slug) ?? '');
+  return text.replace(PLACE, (_, label: string) => label).replace(MENTION, (_, slug: string) => nameOf(slug) ?? '');
+}
+
+export interface PlaceVisit<P> {
+  person: P;
+  age: number;
+  label: string;
+  seed: number;
+}
+
+/**
+ * The lives that mention a place in one gallery work, first mention per person and seed,
+ * ordered by seed and then by year. Shown on the work's page (「この島が出てくる一生」).
+ */
+export function placeVisits<P extends PersonLike>(people: readonly P[], art: string): PlaceVisit<P>[] {
+  const seen = new Set<string>();
+  const out: PlaceVisit<P>[] = [];
+  for (const person of people) {
+    for (const y of [...person.data.years].sort((a, b) => a.age - b.age)) {
+      for (const line of y.events) {
+        for (const place of placesIn(line)) {
+          const key = `${person.id}:${place.seed}`;
+          if (place.art !== art || seen.has(key)) continue;
+          seen.add(key);
+          out.push({ person, age: y.age, label: place.label, seed: place.seed });
+        }
+      }
+    }
+  }
+  return out.sort((a, b) => a.seed - b.seed || a.person.data.born + a.age - (b.person.data.born + b.age));
 }
 
 export interface Backlink<P> {

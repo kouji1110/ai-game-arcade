@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { placesIn } from '../src/lib/lives';
 import { describe, expect, it } from 'vitest';
 import { frontMatter, parseCrossings, plan, yearAges, yearMentions, type LifeState } from '../src/lib/lives-plan';
 
@@ -120,6 +121,18 @@ describe('the real notes', () => {
         const age = born + m.age - Number(other.born);
         expect(age, `${slug} ${m.age}歳 → ${m.slug}`).toBeGreaterThanOrEqual(0);
         expect(age, `${slug} ${m.age}歳 → ${m.slug}`).toBeLessThanOrEqual(Number(other.diesAt));
+      }
+    }
+  });
+
+  it('link only to published gallery works, at a seed they can draw', () => {
+    for (const slug of people) {
+      for (const place of placesIn(read(slug))) {
+        const json = `public/art/${place.art}/work.json`;
+        expect(existsSync(json), `${slug} → ${place.art}`).toBe(true);
+        expect(JSON.parse(readFileSync(json, 'utf8')).draft, `${place.art} is a draft`).not.toBe(true);
+        expect(place.seed, `${slug} → ${place.art}/${place.seed}`).toBeGreaterThanOrEqual(1);
+        expect(place.seed).toBeLessThanOrEqual(9999);
       }
     }
   });

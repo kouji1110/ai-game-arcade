@@ -1,6 +1,6 @@
 ---
 import type { TagCount } from '../lib/games';
-import { narrowingTags, tagLabel } from '../lib/games';
+import { cardTags, narrowingTags, tagLabel } from '../lib/games';
 import { joinBase, tagPath } from '../lib/paths';
 
 interface Props {
@@ -11,7 +11,8 @@ interface Props {
 
 const { tags, current, total } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const shown = narrowingTags(tags, total).concat(tags.filter((t) => t.tag === current && t.count >= total));
+// Tags nearly every game has are left out of the list too (their page still exists).
+const shown = narrowingTags(tags, total).filter((t) => t.tag === current || cardTags([t.tag]).length > 0).concat(tags.filter((t) => t.tag === current && t.count >= total));
 ---
 
 <nav class="tag-list" aria-label="タグで絞り込む">

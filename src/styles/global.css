@@ -1065,6 +1065,24 @@ html[data-text='large'] {
   font-size: 1.12rem;
   font-weight: 700;
   margin: 0 0 4px;
+  /* Room for furigana on every card, so titles with and without it sit on the same line. */
+  padding-top: 0.55em;
+}
+
+.card-title ruby {
+  display: inline-block;
+  position: relative;
+}
+
+.card-title rt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  font-size: 0.5em;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .card-link:hover .card-title {
@@ -2787,7 +2805,7 @@ a.tag:hover {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 40px 32px;
-  align-items: end;
+  align-items: start;
   margin: 8px 0 24px;
 }
 
@@ -2930,6 +2948,56 @@ a.tag:hover {
   margin: 0 0 8px;
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+.art-lives {
+  max-width: 40em;
+  margin: 28px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.art-lives h2 {
+  font-size: 1rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  margin: 0 0 6px;
+}
+
+.art-lives-lead {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.art-lives ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.art-lives li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  padding: 8px 0;
+  border-bottom: 1px dotted var(--line);
+}
+
+.art-lives-seed {
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+.art-lives-here {
+  display: none;
+  font-size: 0.8rem;
+  color: var(--accent);
+}
+
+.art-lives li.is-here .art-lives-here {
+  display: inline;
 }
 
 .art-note {

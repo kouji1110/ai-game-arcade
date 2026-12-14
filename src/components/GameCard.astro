@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { tagLabel } from '../lib/games';
+import { cardTags, tagLabel } from '../lib/games';
 import { gamePath, thumbnailPath } from '../lib/paths';
 import RecordBadge from './RecordBadge.astro';
 import RubyTitle from './RubyTitle.astro';
@@ -34,7 +34,7 @@ const hue = [...game.id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 360;
       <p class="card-desc">{description}</p>
       <p class="card-meta">
         <time datetime={publishedAt.toISOString()}>{dateLabel}</time>
-        {tags.map((tag) => <span class={tag === 'kodomo' ? 'tag tag-kodomo' : 'tag'}>{tagLabel(tag)}</span>)}
+        {cardTags(tags).map((tag) => <span class={tag === 'kodomo' ? 'tag tag-kodomo' : 'tag'}>{tagLabel(tag)}</span>)}
       </p>
       <RecordBadge slug={game.id} />
     </div>

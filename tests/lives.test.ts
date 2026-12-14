@@ -11,6 +11,8 @@ import {
   lifeEntries,
   mentionsIn,
   opening,
+  placesIn,
+  placeVisits,
   plainLine,
   progressLabel,
   publishedPeople,
@@ -57,6 +59,25 @@ describe('mentions', () => {
     expect(splitMentions('{{a}}')).toEqual([{ slug: 'a' }]);
     expect(mentionsIn('{{a}}と{{b-c}}')).toEqual(['a', 'b-c']);
     expect(plainLine('{{a}}と{{x}}', (s) => (s === 'a' ? 'アー' : undefined))).toBe('アーと');
+  });
+
+  it('reads places from the gallery and lists who lived where', () => {
+    expect(splitMentions('{{灯島@mumeito-sokuryozu/311}}で{{a}}と')).toEqual([
+      { label: '灯島', art: 'mumeito-sokuryozu', seed: 311 },
+      'で',
+      { slug: 'a' },
+      'と',
+    ]);
+    expect(mentionsIn('{{灯島@x/1}}と{{a}}')).toEqual(['a']);
+    expect(placesIn('{{灯島@x/1}}と{{a}}')).toEqual([{ label: '灯島', art: 'x', seed: 1 }]);
+    expect(plainLine('{{灯島@x/1}}で{{a}}', () => 'アー')).toBe('灯島でアー');
+    const a = person('a', 1955, [y(1, '{{灯島@x/311}}', '{{灯島@x/311}}'), y(0, '{{灯島@x/311}}で生まれる'), y(3, '{{鈴島@x/20}}'), y(4, '{{凪島@other/5}}')]);
+    const b = person('b', 1940, [y(20, '{{灯島@x/311}}へ')]);
+    expect(placeVisits([a, b], 'x').map((v) => [v.person.id, v.age, v.label, v.seed])).toEqual([
+      ['a', 3, '鈴島', 20],
+      ['a', 0, '灯島', 311],
+      ['b', 20, '灯島', 311],
+    ]);
   });
 
   it('finds who mentions whom in which year, and counts each link once', () => {
