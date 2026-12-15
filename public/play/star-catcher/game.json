@@ -4,7 +4,7 @@
   "tags": ["arcade", "casual", "touch"],
   "publishedAt": "2026-12-11T21:24:00+09:00",
   "aiTools": ["Claude Opus 5.5"],
-  "controls": "← → キー（または A / D）で移動。スマホ・マウスはドラッグで移動。スペースかタップでスタート。",
+  "controls": "← → キー（または A / D）で移動。スマホ・マウスはドラッグで移動。Space かタップでスタート。",
   "thumbnail": "thumbnail.svg",
   "ogImage": "og.png",
   "aspectRatio": "4:3",

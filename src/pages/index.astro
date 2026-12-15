@@ -112,8 +112,8 @@ const recent = newestWorks(
       href: storyPath(base, st.id),
       at: st.data.publishedAt,
     })),
-    ...allMysteries.map((m) => ({ kind: 'ミステリー', title: m.data.title, href: mysteryPath(base, m.id), at: m.data.publishedAt })),
-    ...allArtworks.map((a) => ({ kind: '絵', title: a.data.title, href: artworkPath(base, a.id), at: a.data.publishedAt })),
+    ...allMysteries.map((m) => ({ kind: 'マーダーミステリー', title: m.data.title, href: mysteryPath(base, m.id), at: m.data.publishedAt })),
+    ...allArtworks.map((a) => ({ kind: 'ギャラリー', title: a.data.title, href: artworkPath(base, a.id), at: a.data.publishedAt })),
     ...tools.map((t) => ({ kind: 'ツール', title: t.title, href: toolPath(base, t.slug), at: toolDate(t) })),
   ],
   3,
@@ -204,8 +204,8 @@ const dailies = [
       <p class="today-counts">
         <a href={gamesPath(base)}>ゲーム <b>{games.length}</b></a>
         <a href={storiesPath(base)}>小説 <b>{storyWorks}</b></a>
-        <a href={mysteriesPath(base)}>ミステリー <b>{allMysteries.length}</b></a>
-        <a href={galleryPath(base)}>絵 <b>{allArtworks.length}</b></a>
+        <a href={mysteriesPath(base)}>マーダーミステリー <b>{allMysteries.length}</b></a>
+        <a href={galleryPath(base)}>ギャラリー <b>{allArtworks.length}</b></a>
         <a href={toolsPath(base)}>ツール <b>{tools.length}</b></a>
       </p>
       {latestLog && (

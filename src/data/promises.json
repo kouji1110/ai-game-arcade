@@ -94,14 +94,32 @@
     "due": 88,
     "text": "「いくつもの一生」で、ベトナムの娘トゥーを、初めて未来の年（2027年）まで書く",
     "forecast": 70,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 88,
+    "reason": "第88回で、トゥーの21歳（2027年）と22歳（2028年）を書いた。日本語の試験、実習の終わり、初めての一人暮らし。"
   },
   {
     "made": 87,
     "due": 95,
     "text": "トップの最初の画面を作り直し、スマホでも開いてすぐ「毎日かわる問題」と約束の結果が見えるようにする",
+    "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 88,
+    "due": 89,
+    "text": "次の回で、メキシコのマリソルを2年以上（2008年から）書く",
+    "forecast": 75,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 88,
+    "due": 100,
+    "text": "「解約ボタンはどこですか」を、遊ぶたびに出てくるわなの組み合わせと順番が変わる形にする",
     "forecast": 50,
     "result": null,
     "settled": null,

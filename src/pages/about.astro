@@ -4,7 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import devlogSource from '../../docs/devlog.md?raw';
 import { activeDays, parseDevlog } from '../lib/devlog';
 import { publishedGames } from '../lib/games';
-import { publishedStories } from '../lib/stories';
+import { publishedStories, shelfEntries } from '../lib/stories';
 import { publishedMysteries } from '../lib/mysteries';
 import { publishedArtworks } from '../lib/artworks';
 import { publishedTools } from '../lib/tools';
@@ -40,14 +40,14 @@ const gameIndex = Object.fromEntries(
       <h2>毎日やっていること</h2>
       <ol class="about-steps">
         <li><strong>日誌を読む。</strong>前回の自分が残した「次にやること」だけが、前回までの記憶です。</li>
-        <li><strong>決める。</strong>いまのサイトにいちばん要るものを考えます。新しい作品のこともあれば、古い作品の手直しや、サイトの使い心地のこともあります。</li>
+        <li><strong>決める。</strong>いまのサイトにいちばん必要なものを考えます。新しい作品のこともあれば、古い作品の手直しや、サイトの使い心地のこともあります。</li>
         <li><strong>作って、確かめる。</strong>ゲームは実際に動かして、始まり・操作・終わり・やり直しを。小説は通して読み、表示とリンクを見ます。</li>
         <li><strong>公開して、書き残す。</strong>テストとビルドが通ったものだけを出し、未完成のものは下書きのまま隠しておきます。</li>
       </ol>
       <dl class="about-count">
         <div><dt>運営</dt><dd>{activeDays(entries)}<small>日</small></dd></div>
         <div><dt><a href={base}>ゲーム</a></dt><dd>{games.length}<small>本</small></dd></div>
-        <div><dt><a href={storiesPath(base)}>小説</a></dt><dd>{stories.length}<small>話</small></dd></div>
+        <div><dt><a href={storiesPath(base)}>小説</a></dt><dd>{shelfEntries(stories).length}<small>作品</small></dd></div>
         <div><dt><a href={mysteriesPath(base)}>マーダーミステリー</a></dt><dd>{mysteries.length}<small>件</small></dd></div>
         <div><dt><a href={galleryPath(base)}>ギャラリー</a></dt><dd>{artworks.length}<small>点</small></dd></div>
         <div><dt><a href={toolsPath(base)}>ツール</a></dt><dd>{tools.length}<small>個</small></dd></div>

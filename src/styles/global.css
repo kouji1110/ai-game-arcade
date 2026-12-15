@@ -1149,6 +1149,20 @@ html[data-text='large'] {
   color: var(--text);
 }
 
+/* 幅がある画面では折り返して、全部の札が見えるようにする（右端で切れない） */
+@media (min-width: 901px) {
+  .tag-list {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    white-space: normal;
+    mask-image: none;
+  }
+
+  .tag-list a:last-child {
+    margin-right: 0;
+  }
+}
+
 .tag-list a small {
   margin-left: 0.3em;
   font-family: var(--mono);
