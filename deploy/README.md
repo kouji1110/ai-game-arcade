@@ -31,7 +31,7 @@ sudo bash setup-vps.sh
 
 ### 1. DNS
 
-`ai.degucha.com` を VPS に向ける。nazotano と同じく `ai` → `degucha.com` の CNAME でよい。
+`ai.degucha.com` を VPS に向ける（`ai` → `degucha.com` の CNAME など）。
 
 ### 2. 専用ユーザーとルートレス Docker
 
