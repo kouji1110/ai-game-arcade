@@ -4,7 +4,7 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     coverage: {
-      include: ['src/lib/**', 'scripts/lib/**'],
+      include: ['src/lib/**', 'scripts/lib/**', 'server/app.ts'],
       thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
     },
   },

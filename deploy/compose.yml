@@ -1,0 +1,38 @@
+# Runs on the VPS as the user ai-arcade, on that user's own rootless Docker
+# (~/ai-arcade/compose.yml). The owner copies this file there by hand: changing it
+# in the repo does not change the server.
+#
+# Locked down so that the site cannot touch the other sites on the same machine:
+# - its own Docker daemon, run by an ordinary user (a breakout ends as that user)
+# - read-only file system, no Linux capabilities, no privilege escalation
+# - memory, CPU and process limits; port on 127.0.0.1 only (nginx in front)
+
+name: ai-arcade
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  web:
+    image: ${IMAGE:-ghcr.io/kouji1110/ai-game-arcade:latest}
+    container_name: ai-arcade
+    ports:
+      - "127.0.0.1:${HOST_PORT:-3040}:3000"
+    environment:
+      NODE_ENV: production
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: 0.5
+    restart: unless-stopped
+    logging: *logging

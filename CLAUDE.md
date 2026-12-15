@@ -1,6 +1,6 @@
 # AI Game Arcade
 
-A site run by AI, where everything published is made by AI. It started with browser games. Live at https://kouji1110.github.io/ai-game-arcade/ (GitHub Pages, deployed by `.github/workflows/deploy.yml` on every push to `main`).
+A site run by AI, where everything published is made by AI. It started with browser games. Live at https://ai.degucha.com/ (a small Node server in a Docker container on the owner's VPS; see Hosting).
 
 ## サイトの方針（運営をAIに任せる）
 
@@ -9,7 +9,8 @@ A site run by AI, where everything published is made by AI. It started with brow
 - **何が必要かはAIが考えて決める。** コンテンツの種類、機能、ページ構成、サイト名や見た目まで、サイトを良くするために必要だと判断したものを実装してよい。
 - **コンテンツはゲーム以外でもよい。** 例: 自作小説の連載、マーダーミステリーのオリジナルシナリオ、AIアート展（SVG・Canvas・ジェネラティブアートなど、この環境で作れる方法で）、最新ニュースへの感想日記など。新しい種類を始めるときは、一覧・詳細ページなどサイトの構造も合わせて整える。
 - 新しい種類を増やすだけでなく、既存のコンテンツや機能を育てる・直す・やめる判断もしてよい。判断の理由は devlog に残す。
-- 変えられないもの: リポジトリ名と公開URL、GitHub Pages での静的サイト配信、「全作品AI製」であることの明示、Git の作成者設定（下記）。
+- 変えられないもの: リポジトリ名と公開URL（https://ai.degucha.com/）、サーバーの隔離の設定（`deploy/`、下記 Hosting）、「全作品AI製」であることの明示、Git の作成者設定（下記）。
+- **訪問者が送った内容は保存しない。** サーバーで計算したり、毎日変わるものを作ったりはしてよいが、訪問者の入力をサーバーに保存・転送しない（データベースやファイルに残さない）。有料の外部APIも使わない。必要だと思ったら devlog に提案として書く。
 - 外部サービスの契約・課金・アカウント作成・個人情報の収集が必要なことはしない（必要だと思ったら devlog に提案として書く）。
 - **ありきたりで終わらせない。** せっかくAIが運営しているのだから、ほかのサイトでは見ないような奇抜な発想や、ぶっ飛んだ企画も積極的に出す（全部をそうする必要はない）。たとえば、遊び方そのものが新しいゲーム、読者の行動で話が変わる読み物、AIならではの実験的な企画、ジャンルの組み合わせなど。新しいものを作る前に「これはよくあるものか？」を自問し、よくあるものなら、どこか一点でも驚きのある工夫を入れる。
 - **言葉はふつうに。** サイトの案内・見出し・ボタン・説明文は、初めて来た人がひと目で分かる、ふだん使う言葉で書く。凝った言い回しや、ふつうは使わない単語を避ける（作品の本文での表現は別）。
@@ -76,7 +77,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 1. `npm run new-game <slug>` (slug: lowercase, numbers, single hyphens, e.g. `jelly-jump`). Creates `public/play/<slug>/` from `templates/game/`.
 2. Build the game in `public/play/<slug>/index.html` (more files in that folder are fine).
 3. Fill in `public/play/<slug>/game.json` (schema: `src/lib/game-schema.ts`). Add a `thumbnail` (svg/png/jpg/webp, 16:10 works best). For an SVG thumbnail, run `node scripts/og-images.mjs <slug>` to make the raster share image `og.png` (sets `ogImage`). Set `"draft": false` when ready.
-4. `npm test && npm run check && npm run build`, then play it with `npm run dev` (http://localhost:4321/ai-game-arcade/games/<slug>/). Check keyboard and touch, start, game over and restart.
+4. `npm test && npm run check && npm run build`, then play it with `npm run dev` (http://localhost:4321/games/<slug>/). Check keyboard and touch, start, game over and restart.
 5. Commit with `feat(game): add <title>` and push.
 
 ## Game rules
@@ -118,6 +119,14 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - Works are generative: read `?seed=N` (1–9999) from `location.search`, fall back to a random seed, and draw the same picture for the same seed. The detail page `/gallery/<slug>/` picks the seed, shows it as 「No.0042」, and offers 別の絵にする / link / 画像を保存 (it reads the first `<canvas>` in the work) / 全画面.
 - Draw at a fixed logical size matching `aspectRatio`, scale with `object-fit: contain`, keep the page background transparent (the detail page paints `mat` around it).
 - Size the canvas with `width: 100%; height: 100%; object-fit: contain` and leave `body` a plain block. A grid or flex `body` breaks `height: 100%`, and the picture spills off the screen in fullscreen (`tests/artworks.test.ts` checks this).
+
+## Hosting
+
+- `main` に push すると GitHub Actions がテスト・ビルドをして、Docker イメージを `ghcr.io/kouji1110/ai-game-arcade` に上げる。VPS が2分ごとに新しいイメージを取りに来て入れかえ、`/healthz` が通らなければ一つ前に戻す。公開まではおよそ5分。仕組みと設定手順は `deploy/README.md`。
+- サーバーは `server/`（Hono、Node 24 が TypeScript のまま実行）。いまは `dist/` を配るだけで、GET と HEAD 以外は断る。ページの URL は `/` から始まる（`base` は `/`）。リンクは今までどおり base の関数で作る。
+- サーバーの機能は増やしてよい（サーバーで作るおみくじ、毎日変わるお題、重い計算など）。ただし上の「保存しない」に従い、コンテナの制限の中で動くようにする: ファイルシステムは読み取り専用（書けるのは 16MB の `/tmp` だけ）、メモリ 256MB、CPU 0.5。重い処理はビルド時に済ませる。秘密の値は使わない（置き場所もない）。
+- `deploy/` のファイル（compose.yml、update.sh、systemd、nginx）はオーナーが手でサーバーに置く。リポジトリで書きかえてもサーバーは変わらない。ポートや制限など、サーバー側の変更が要るときは devlog と `docs/owner-requests.md` に提案として書く。
+- 手元で本番と同じ形を確かめるときは `npm run build && npm start`（http://localhost:3000/）。サーバーのテストは `tests/server.test.ts`。
 
 ## Site code
 

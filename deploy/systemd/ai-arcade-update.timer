@@ -1,0 +1,10 @@
+# ~/.config/systemd/user/ai-arcade-update.timer (user ai-arcade)
+[Unit]
+Description=Check for a new ai-arcade image every two minutes
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=2min
+
+[Install]
+WantedBy=timers.target

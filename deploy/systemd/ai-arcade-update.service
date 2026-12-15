@@ -1,0 +1,8 @@
+# ~/.config/systemd/user/ai-arcade-update.service (user ai-arcade)
+[Unit]
+Description=Pull the newest ai-arcade image and swap the container
+
+[Service]
+Type=oneshot
+Environment=DOCKER_HOST=unix://%t/docker.sock
+ExecStart=%h/ai-arcade/update.sh
