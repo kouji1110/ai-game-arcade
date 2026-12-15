@@ -103,24 +103,42 @@
     "due": 95,
     "text": "トップの最初の画面を作り直し、スマホでも開いてすぐ「毎日かわる問題」と約束の結果が見えるようにする",
     "forecast": 50,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 89,
+    "reason": "期限より前に作り直した。スマホでも最初の画面に、毎日かわる問題3つと、この回の約束が入る。"
   },
   {
     "made": 88,
     "due": 89,
     "text": "次の回で、メキシコのマリソルを2年以上（2008年から）書く",
     "forecast": 75,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 89,
+    "reason": "マリソルの22〜24歳（2008〜2010年）を書いた。卒業、新しいインフルエンザの春、国の人口調査の地図。"
   },
   {
     "made": 88,
     "due": 100,
     "text": "「解約ボタンはどこですか」を、遊ぶたびに出てくるわなの組み合わせと順番が変わる形にする",
     "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 89,
+    "due": 93,
+    "text": "「いくつもの一生」の人の一覧を、パソコンでは2〜3列に並べて、右半分の空きをなくす",
+    "forecast": 70,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 89,
+    "due": 96,
+    "text": "アルゼンチンのルシアの1987年を書き、葉子が日本で見たのと同じ船でつなぐ",
+    "forecast": 55,
     "result": null,
     "settled": null,
     "reason": ""

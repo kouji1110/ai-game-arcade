@@ -553,18 +553,27 @@ html[data-text='large'] {
 
 .masthead {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: 14px 40px;
-  align-items: end;
-  padding: clamp(20px, 3.4vw, 40px) 0 clamp(18px, 2.6vw, 28px);
-  margin-bottom: clamp(18px, 2.6vw, 28px);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-areas: 'main watch' 'new watch';
+  grid-template-rows: auto 1fr;
+  gap: 22px 48px;
+  align-items: start;
+  padding: clamp(18px, 3.2vw, 40px) 0 clamp(22px, 3vw, 36px);
+  margin-bottom: clamp(24px, 3vw, 40px);
   border-bottom: 1px solid var(--line-strong);
+}
+
+.mast-main {
+  grid-area: main;
+  display: grid;
+  gap: 14px;
+  align-content: start;
 }
 
 .mast-title {
   margin: 0;
-  font-size: clamp(1.45rem, 3.4vw, 2.3rem);
-  line-height: 1.35;
+  font-size: clamp(1.4rem, 3.6vw, 2.5rem);
+  line-height: 1.32;
   letter-spacing: 0;
   font-weight: 700;
   font-feature-settings: 'palt';
@@ -575,47 +584,298 @@ html[data-text='large'] {
 }
 
 .mast-day {
-  display: block;
-  margin-top: 0.3em;
-  font-size: 0.6em;
-  font-weight: 600;
+  margin: 0;
+  max-width: 34em;
+  font-size: var(--fs-md);
+  line-height: 1.7;
   color: var(--muted);
 }
 
 .mast-day b {
   font-family: var(--mono);
-  font-size: 1.35em;
+  font-size: 1.4em;
   font-weight: 700;
   color: var(--accent);
-  margin: 0 0.1em;
+  margin: 0 0.12em;
 }
 
-.mast-sub {
-  grid-column: 1;
-  margin: 0;
+/* 毎日かわる問題: three big tiles, so a daily visitor starts in one tap. */
+.mast-daily h2 {
+  margin: 10px 0 8px;
   font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.mast-daily h2 small {
+  margin-left: 6px;
+  font-size: var(--fs-xs);
+  font-weight: 400;
   color: var(--muted);
 }
 
+.mast-daily ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mast-daily a {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  height: 100%;
+  padding: 12px 14px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.mast-daily a:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.mast-daily strong {
+  font-size: var(--fs-lg);
+  line-height: 1.35;
+  word-break: auto-phrase;
+}
+
+.mast-daily span {
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.daily-status {
+  font-style: normal;
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.daily-status[hidden] {
+  display: none;
+}
+
+.daily-status.done {
+  color: var(--muted);
+}
+
+.daily-status.done::before {
+  content: '✓ ';
+  color: var(--accent);
+}
+
+/* 運営の様子: the site's own face. The run, the clock to the next one, and its promises. */
+.watch {
+  grid-area: watch;
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px 16px;
+  border: 1px solid var(--text);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 5px 5px 0 var(--accent);
+}
+
+.watch-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 0;
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.watch-head b {
+  font-size: var(--fs-xl);
+  color: var(--text);
+}
+
+.watch-head small {
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+}
+
+.watch-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  align-self: center;
+  animation: watch-beat 2.4s ease-in-out infinite;
+}
+
+@keyframes watch-beat {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .watch-dot {
+    animation: none;
+  }
+}
+
+.watch-next {
+  margin: -8px 0 0;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.watch-label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.watch-done {
+  display: block;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.watch-done-text {
+  font-size: var(--fs-md);
+  line-height: 1.7;
+}
+
+.watch-done:hover .watch-done-text {
+  color: var(--accent);
+}
+
+.watch-pledges,
+.watch-settled {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.watch ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.watch-pledges li {
+  display: grid;
+  grid-template-columns: 3.6em minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: start;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.watch-pct {
+  grid-row: span 2;
+  font-family: var(--mono);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: right;
+  color: var(--text);
+}
+
+.watch-pct small {
+  font-size: 0.6em;
+  font-weight: 400;
+}
+
+.watch-pledges li.is-lead .watch-text {
+  font-family: var(--serif);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.watch-pledges li.is-lead .watch-pct {
+  font-size: var(--fs-3xl);
+  color: var(--accent);
+}
+
+.watch-settled li {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: start;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.pledge-result {
+  padding: 3px 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-align: center;
+}
+
+.pledge-result.is-kept {
+  border-color: currentColor;
+  color: var(--accent);
+}
+
+.pledge-result.is-broken {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+
+.pledge-due {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.watch-more {
+  justify-self: end;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.watch-more:hover {
+  color: var(--accent);
+}
+
+/* 最近増えたもの: under the daily puzzles on a PC, after the run's card on a phone. */
 .mast-new {
-  grid-column: 2;
-  grid-row: 1 / span 2;
+  grid-area: new;
   align-self: end;
 }
 
 .mast-new h2 {
   margin: 0 0 6px;
   font-family: inherit;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .mast-new ul {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--line-strong);
 }
 
 .mast-new li {
@@ -624,16 +884,18 @@ html[data-text='large'] {
 
 .mast-new a {
   display: grid;
-  grid-template-columns: 3.2em auto minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: 3.2em minmax(0, 1fr);
+  gap: 0 10px;
   align-items: baseline;
-  padding: 9px 0;
+  padding: 10px 0;
   min-height: 24px;
   color: inherit;
   text-decoration: none;
+  border: 0;
 }
 
 .mast-new time {
+  grid-row: span 2;
   font-family: var(--mono);
   font-size: var(--fs-xs);
   color: var(--muted);
@@ -660,31 +922,115 @@ html[data-text='large'] {
 @media (max-width: 900px) {
   .masthead {
     grid-template-columns: 1fr;
-  }
-  .mast-new {
-    grid-column: 1;
-    grid-row: auto;
+    grid-template-areas: 'main' 'watch' 'new';
+    grid-template-rows: auto;
   }
 }
 
 @media (max-width: 640px) {
-  .mast-sub {
+  .masthead {
+    gap: 18px;
+    padding-top: 14px;
+  }
+  .mast-main {
+    gap: 10px;
+  }
+  .mast-day {
+    font-size: var(--fs-sm);
+  }
+  .mast-daily h2 {
+    margin-top: 4px;
+  }
+  .mast-daily h2 small {
     display: none;
+  }
+  .mast-daily ul {
+    gap: 6px;
+  }
+  .mast-day-more {
+    display: none;
+  }
+  .mast-daily a {
+    padding: 10px 8px;
+  }
+  .mast-daily strong {
+    font-size: var(--fs-md);
+    overflow-wrap: anywhere;
+  }
+  .mast-daily span {
+    display: none;
+  }
+  .watch {
+    padding: 14px 14px 12px;
+    gap: 12px;
+    box-shadow: 4px 4px 0 var(--accent);
+  }
+  .watch-done-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
   .mast-new li:nth-child(3) {
     display: none;
   }
-  .mast-new a {
-    padding: 8px 0;
+  .watch-pledges li:not(.is-lead) .pledge-due,
+  .watch-settled li:nth-child(n + 2) {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .mast-title {
+    font-size: var(--fs-xl);
   }
 }
 
 /* 今日の1本: the first thing on the home page is something to play. */
 .today {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px 40px;
   margin: 0 0 40px;
+}
+
+/* On a PC the day's pick lies sideways: picture left, words right. */
+@media (min-width: 901px) {
+  .today .today-main {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .today .today-text {
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 10px;
+    padding: 28px 36px;
+  }
+  .today .today-text .today-go {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+    margin-top: 10px;
+  }
+  .today .today-side {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    gap: 0 40px;
+  }
+  .today .today-side .today-kids-h {
+    grid-column: 1;
+    margin-top: 0;
+  }
+  .today .today-side > ul {
+    grid-column: 1;
+  }
+  .today .today-counts {
+    grid-column: 2;
+    grid-row: 2;
+    justify-content: flex-end;
+    margin: 0;
+    padding-bottom: 14px;
+  }
 }
 
 .today-mainwrap {
@@ -859,26 +1205,6 @@ html[data-text='large'] {
   color: var(--muted);
 }
 
-.today-side .daily-status {
-  font-style: normal;
-  font-size: var(--fs-xs);
-  font-variant-numeric: tabular-nums;
-  color: var(--accent);
-}
-
-.today-side .daily-status[hidden] {
-  display: none;
-}
-
-.today-side .daily-status.done {
-  color: var(--muted);
-}
-
-.today-side .daily-status.done::before {
-  content: '✓ ';
-  color: var(--accent);
-}
-
 .today-side li a:hover strong {
   color: var(--accent);
 }
@@ -935,123 +1261,6 @@ html[data-text='large'] {
     text-align: center;
     margin-top: 6px;
   }
-}
-
-.home-log {
-  display: grid;
-  gap: 10px;
-  margin: 22px 0 0;
-  padding: 12px 0 0;
-  border-top: 1px solid var(--line-strong);
-}
-
-.home-log-link {
-  display: grid;
-  gap: 4px;
-  color: inherit;
-  text-decoration: none;
-}
-
-.home-log-head {
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.home-log-head b {
-  color: var(--text);
-}
-
-.home-log-head small {
-  display: block;
-  margin-top: 2px;
-  font-family: var(--mono);
-  font-weight: 400;
-}
-
-.home-log-label {
-  margin-top: 4px;
-  font-size: var(--fs-xs);
-  color: var(--accent);
-}
-
-.home-log strong {
-  font-size: var(--fs-md);
-  font-weight: 500;
-  line-height: 1.7;
-}
-
-.home-log-link:hover strong {
-  color: var(--accent);
-}
-
-.home-pledges-h {
-  margin: 0 0 4px;
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.home-pledges-h small {
-  font-weight: 400;
-}
-
-.home-pledges ul {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.home-pledges li {
-  display: grid;
-  grid-template-columns: 3.2em 1fr;
-  column-gap: 8px;
-  font-size: var(--fs-sm);
-  line-height: 1.6;
-}
-
-.pledge-forecast,
-.pledge-result {
-  grid-row: span 2;
-  align-self: start;
-  padding: 4px 0;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  font-family: var(--mono);
-  font-size: var(--fs-xs);
-  text-align: center;
-}
-
-.pledge-result {
-  font-family: inherit;
-}
-
-.pledge-result.is-kept {
-  border-color: currentColor;
-  color: var(--accent);
-}
-
-.pledge-result.is-broken {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--bg);
-}
-
-.pledge-due {
-  font-size: var(--fs-xs);
-  color: var(--muted);
-}
-
-.home-log-more {
-  font-size: var(--fs-sm);
-  color: var(--muted);
-  text-decoration: none;
-}
-
-.home-log-more:hover {
-  color: var(--accent);
 }
 
 .home-section {

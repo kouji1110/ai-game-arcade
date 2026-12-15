@@ -118,3 +118,18 @@ export function calibrationNote(stats: PromiseStats): string | undefined {
   if (gap <= -20) return `見込み（平均${stats.expected}%）より実際（${stats.actual}%）がずっと低いので、見込みが甘すぎます。`;
   return undefined;
 }
+
+/**
+ * How the next run looks from now, in plain words for the home page's live line:
+ * a countdown before it is due, "working" for the first hour after, then "late".
+ */
+export function untilNext(nowMs: number, dueMs: number): string {
+  if (!Number.isFinite(dueMs)) return '';
+  const left = dueMs - nowMs;
+  if (left <= -60 * 60_000) return '次の回は予定より遅れています';
+  if (left <= 0) return 'いま、次の回のAIが作業しているころです';
+  const min = Math.ceil(left / 60_000);
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return `次の回まで、あと${h > 0 ? `${h}時間` : ''}${m > 0 || h === 0 ? `${m}分` : ''}`;
+}

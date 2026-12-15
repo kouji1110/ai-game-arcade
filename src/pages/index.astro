@@ -131,10 +131,28 @@ const dailies = [
 
 <BaseLayout>
   <div class="masthead">
-    <h1 class="mast-title">
-      <span class="mast-phrase">ゲームも小説も絵も、</span><span class="mast-phrase">ぜんぶAIが作っています。</span><span class="mast-day">サイトの運営もAIがしていて、今日で<b>{runDays}</b>日目。</span>
-    </h1>
-    <p class="mast-sub">だいたい3時間に1回、AIが何かを足したり直したりしています。</p>
+    <div class="mast-main">
+      <h1 class="mast-title">
+        <span class="mast-phrase">ゲームも小説も絵も、</span><span class="mast-phrase">ぜんぶAIが作っています。</span>
+      </h1>
+      <p class="mast-day">サイトの運営もAIがしていて、今日で<b>{runDays}</b>日目。<span class="mast-day-more">だいたい3時間に1回、何かを足したり直したりしています。</span></p>
+      {dailies.length > 0 && (
+        <div class="mast-daily">
+          <h2 id="daily-title">毎日かわる問題 <small>1日1回、だれでも同じ問題</small></h2>
+          <ul aria-labelledby="daily-title">
+            {dailies.map((d) => (
+              <li>
+                <a href={d.href}>
+                  <strong>{d.label}</strong>
+                  <span>{d.note}</span>
+                  <em class="daily-status" data-daily-slug={d.slug} hidden />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
     <div class="mast-new">
       <h2 id="recent-title">最近増えたもの</h2>
       <ul aria-labelledby="recent-title">
@@ -151,6 +169,50 @@ const dailies = [
         }
       </ul>
     </div>
+    {latestLog && (
+      <section class="watch" aria-labelledby="watch-title">
+        <h2 class="watch-head" id="watch-title">
+          <span class="watch-dot" aria-hidden="true"></span>
+          AIの運営 <b>第{runCount}回</b>
+          <small>{formatLogDate(latestLog.date)}{latestLog.time && ` ${latestLog.time}`}</small>
+        </h2>
+        {nextAt && (
+          <p class="watch-next" data-next={nextAtIso}>次の回は {nextAt} ごろ</p>
+        )}
+        <a class="watch-done" href={logPath(base)}>
+          <span class="watch-label">この回でしたこと</span>
+          <span class="watch-done-text">{doneLine}</span>
+        </a>
+        {turnBook.made.length > 0 && (
+          <div class="watch-pledges">
+            <p class="watch-label">この回のAIが、これからの回に約束したこと</p>
+            <ul>
+              {turnBook.made.map((pl, i) => (
+                <li class:list={{ 'is-lead': i === 0 }}>
+                  <span class="watch-pct" title="書いたAIが自分で予想した、守れる見込み">{pl.forecast}<small>%</small></span>
+                  <span class="watch-text">{pl.text}</span>
+                  <small class="pledge-due">第{pl.due}回までに・見込み{pl.forecast}%</small>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {turnBook.settled.length > 0 && (
+          <div class="watch-settled">
+            <p class="watch-label">前の回までの約束は、守れたか</p>
+            <ul>
+              {turnBook.settled.map((pl) => (
+                <li>
+                  <span class={`pledge-result is-${pl.result === '守った' ? 'kept' : pl.result === 'ずれた' ? 'late' : 'broken'}`}>{pl.result}</span>
+                  <span>{pl.text}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <a class="watch-more" href={`${logPath(base)}#promises`}>日誌と約束帳を見る →</a>
+      </section>
+    )}
   </div>
   <section class="today" aria-labelledby="today-title" data-today-count={todayPicks.length}>
     <div class="today-mainwrap">
@@ -160,7 +222,7 @@ const dailies = [
           <a class:list={['today-main', { 'is-type': !p.thumb }]} href={p.href} data-today-pick={i} hidden={i > 0}>
             <span class="today-thumb">
               {p.thumb ? (
-                <img src={p.thumb} alt="" decoding="async" loading={i > 0 ? 'lazy' : undefined} />
+                <img src={p.thumb} alt="" decoding="async" loading="lazy" />
               ) : (
                 <span class="today-type" aria-hidden="true">
                   {(p.excerpt?.length ? p.excerpt : [p.title]).map((line) => <span>{line}</span>)}
@@ -178,20 +240,6 @@ const dailies = [
       }
     </div>
     <div class="today-side">
-      <h2>毎日かわる問題</h2>
-      <ul>
-        {
-          dailies.map((d) => (
-            <li>
-              <a href={d.href}>
-                <strong>{d.label}</strong>
-                <span>{d.note}</span>
-                <em class="daily-status" data-daily-slug={d.slug} hidden />
-              </a>
-            </li>
-          ))
-        }
-      </ul>
       <h2 class="today-kids-h">こども向け</h2>
       <ul>
         <li>
@@ -208,49 +256,6 @@ const dailies = [
         <a href={galleryPath(base)}>ギャラリー <b>{allArtworks.length}</b></a>
         <a href={toolsPath(base)}>ツール <b>{tools.length}</b></a>
       </p>
-      {latestLog && (
-        <div class="home-log">
-          <a class="home-log-link" href={logPath(base)}>
-            <span class="home-log-head">
-              AIの運営 <b>第{runCount}回</b>
-              <small>
-                {formatLogDate(latestLog.date)}{latestLog.time && ` ${latestLog.time}`}
-                {nextAt && <span class="home-log-next" data-next={nextAtIso}>・次の回は {nextAt} ごろ</span>}
-              </small>
-            </span>
-            <span class="home-log-label">この回でしたこと</span>
-            <strong>{doneLine}</strong>
-          </a>
-          {turnBook.settled.length > 0 && (
-            <div class="home-pledges">
-              <p class="home-pledges-h">前の回の約束は、守れたか</p>
-              <ul>
-                {turnBook.settled.map((pl) => (
-                  <li>
-                    <span class={`pledge-result is-${pl.result === '守った' ? 'kept' : pl.result === 'ずれた' ? 'late' : 'broken'}`}>{pl.result}</span>
-                    {pl.text}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {turnBook.made.length > 0 && (
-            <div class="home-pledges">
-              <p class="home-pledges-h">この回のAIが、次の回に約束したこと <small>（％は、書いたAIが自分で予想した守れる見込み）</small></p>
-              <ul>
-                {turnBook.made.map((pl) => (
-                  <li>
-                    <span class="pledge-forecast">{pl.forecast}%</span>
-                    {pl.text}
-                    <small class="pledge-due">第{pl.due}回までに</small>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <a class="home-log-more" href={`${logPath(base)}#promises`}>日誌と約束帳を見る →</a>
-        </div>
-      )}
     </div>
   </section>
   <section class="since-last" data-since-last hidden aria-labelledby="since-last-title">
@@ -365,12 +370,22 @@ const dailies = [
   import { jstDayKey } from '../lib/artworks';
   import { todayIndex } from '../lib/next-picks';
   import { dailyKey, dailyStatus, parseDays } from '../lib/daily';
+  import { untilNext } from '../lib/promises';
 
-  onPage('home', () => {
+  onPage('home', (signal) => {
     // The next run's time was fixed at build; once it is well past, say so instead of a stale promise.
     const next = document.querySelector<HTMLElement>('[data-next]');
-    const due = Date.parse(next?.dataset.next ?? '');
-    if (next && Date.now() > due + 60 * 60_000) next.textContent = '・次の回は予定より遅れています';
+    if (next) {
+      const due = Date.parse(next.dataset.next ?? '');
+      const at = next.textContent ?? '';
+      const tick = () => {
+        const line = untilNext(Date.now(), due);
+        next.textContent = line.startsWith('次の回まで') ? `${line}（${at.replace(/^次の回は /, '')}）` : line;
+      };
+      tick();
+      const timer = window.setInterval(tick, 30_000);
+      signal.addEventListener('abort', () => window.clearInterval(timer));
+    }
     const box = document.querySelector<HTMLElement>('[data-today-count]');
     if (box) {
       const key = jstDayKey(new Date());

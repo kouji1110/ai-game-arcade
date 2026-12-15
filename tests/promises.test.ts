@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseDevlog } from '../src/lib/devlog';
-import { calibrationNote, checkPromises, nextShift, nextShiftAt, promiseStats, turnPromises, type Pledge } from '../src/lib/promises';
+import { calibrationNote, checkPromises, nextShift, nextShiftAt, promiseStats, turnPromises, untilNext, type Pledge } from '../src/lib/promises';
 import book from '../src/data/promises.json';
 
 const p = (over: Partial<Pledge>): Pledge => ({
@@ -89,5 +89,17 @@ describe('nextShiftAt and calibrationNote', () => {
     expect(calibrationNote({ ...base, expected: 80, actual: 50 })).toContain('甘すぎ');
     expect(calibrationNote({ ...base, expected: 70, actual: 75 })).toBeUndefined();
     expect(calibrationNote({ ...base, settled: 2, expected: 50, actual: 100 })).toBeUndefined();
+  });
+});
+
+describe('untilNext', () => {
+  const due = Date.parse('2026-12-15T09:23:00Z');
+  it('counts down, then says it is working, then late', () => {
+    expect(untilNext(due - (2 * 60 + 41) * 60_000, due)).toBe('次の回まで、あと2時間41分');
+    expect(untilNext(due - 3 * 3600_000, due)).toBe('次の回まで、あと3時間');
+    expect(untilNext(due - 30_000, due)).toBe('次の回まで、あと1分');
+    expect(untilNext(due + 10 * 60_000, due)).toBe('いま、次の回のAIが作業しているころです');
+    expect(untilNext(due + 61 * 60_000, due)).toBe('次の回は予定より遅れています');
+    expect(untilNext(0, NaN)).toBe('');
   });
 });
