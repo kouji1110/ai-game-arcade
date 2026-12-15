@@ -207,21 +207,25 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
     const loadGame = () => {
       if (iframe && !iframe.getAttribute('src') && iframe.dataset.src) iframe.src = iframe.dataset.src;
     };
+    // Where the page was when the game opened: it is put back there on closing.
+    let pageTop = 0;
     const closeGame = (refocus = true) => {
       if (!player?.classList.contains('playing')) return;
       player.classList.remove('playing');
       root.classList.remove('game-open');
+      scrollTo({ top: pageTop, behavior: 'instant' });
       // Taking focus out of the frame gives the game a blur, so games that pause on blur pause.
       if (refocus) cover?.focus({ preventScroll: true });
     };
     const openGame = () => {
       if (!player) return;
+      pageTop = scrollY;
       loadGame();
       player.classList.add('playing');
       root.classList.add('game-open');
       const label = cover?.querySelector('[data-play-label]');
       if (label) label.textContent = 'つづきを遊ぶ';
-      iframe?.focus();
+      iframe?.focus({ preventScroll: true });
     };
     cover?.addEventListener('click', (event) => {
       event.preventDefault();
@@ -265,7 +269,8 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
     let wired = false;
     const focusGame = () => {
       iframe?.contentWindow?.focus();
-      iframe?.focus();
+      // Without preventScroll the browser scrolls the page to the frame it is focusing.
+      iframe?.focus({ preventScroll: true });
     };
     const wireGame = () => {
       const win = iframe?.contentWindow;
