@@ -18,6 +18,15 @@ VPS（ユーザー ai-arcade）
 
 Ubuntu と、ほかのサイト用の Docker（docker-ce と compose プラグイン）が入っている前提。
 
+2〜4 は `deploy/setup-vps.sh` がまとめて行う（何度実行しても同じ結果になる）。
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/kouji1110/ai-game-arcade/main/deploy/setup-vps.sh
+sudo bash setup-vps.sh
+```
+
+下は、そのスクリプトがしていることと、手でやるときの手順。
+
 ### 1. DNS
 
 `ai.degucha.com` を VPS に向ける。nazotano と同じく `ai` → `degucha.com` の CNAME でよい。
