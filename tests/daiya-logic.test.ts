@@ -1,0 +1,57 @@
+/** ダイヤ: 作った問題の答えが1つだけで、その答えが全部の条件を満たすことを確かめる。 */
+import { beforeAll, describe, expect, it } from 'vitest';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let L: any;
+beforeAll(async () => {
+  await import('../public/play/daiya/logic.js');
+  L = (globalThis as unknown as { DaiyaLogic: unknown }).DaiyaLogic;
+});
+
+describe('daiya generator', () => {
+  it('makes puzzles with exactly one solution, and the solution meets every condition', () => {
+    for (let tier = 0; tier <= L.MAX_TIER; tier++) {
+      for (let seed = 1; seed <= 30; seed++) {
+        const p = L.generate(seed * 977 + tier, tier);
+        expect(L.countSolutions(p, 3), `${tier}-${seed}`).toBe(1);
+        expect(L.unmet(p, p.solution), `${tier}-${seed}`).toBe(0);
+        expect(p.solution[0]).toBe(p.fixed);
+        expect(p.start[0]).toBe(p.fixed);
+        // 最初の並びは、まだ解けていない
+        expect(L.unmet(p, p.start)).toBeGreaterThan(0);
+        // 同じ駅・同じ向きの乗りかえが、2つ並ばない
+        const keys = p.transfers.map((t: { a: number; b: number; st: number }) => `${t.a}-${t.b}-${t.st}`);
+        expect(new Set(keys).size).toBe(keys.length);
+        // 線どうしが乗りかえでつながる
+        expect(p.transfers.length).toBeGreaterThan(0);
+        // 時刻は 7:00〜8:00 に収まる
+        p.lines.forEach((ln: { stops: { off: number }[] }, k: number) => {
+          const end = p.solution[k] + ln.stops[ln.stops.length - 1].off;
+          expect(end).toBeLessThanOrEqual(L.SPAN);
+        });
+      }
+    }
+  });
+
+  it('finds the solution by brute force and nothing else', () => {
+    const p = L.generate(42, 2);
+    const hits: number[][] = [];
+    for (let a = 0; a <= L.RANGE; a++)
+      for (let b = 0; b <= L.RANGE; b++) hits.push([p.fixed, a, b]);
+    const ok = hits.filter((s) => L.unmet(p, s) === 0);
+    expect(ok).toEqual([p.solution]);
+  });
+
+  it('is deterministic for the same seed and tier', () => {
+    for (let tier = 0; tier <= L.MAX_TIER; tier++) {
+      expect(L.generate(20261216, tier)).toEqual(L.generate(20261216, tier));
+    }
+    expect(L.generate(1, 3)).not.toEqual(L.generate(2, 3));
+  });
+
+  it('is fast enough to build in the browser', () => {
+    const t0 = Date.now();
+    for (let seed = 1; seed <= 20; seed++) L.generate(seed, L.MAX_TIER);
+    expect(Date.now() - t0).toBeLessThan(2000);
+  });
+});

@@ -166,15 +166,33 @@
     "due": 92,
     "text": "次の回で、ポーランドのハンナを2年以上書き進める（1968年から）",
     "forecast": 75,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 92,
+    "reason": "1968〜1970年の3年を書いた（レオンの定規、月面着陸のテレビ、12月の造船所の門）"
   },
   {
     "made": 91,
     "due": 97,
     "text": "同時にサイトに来ている人どうしが関われる機能を、1つ公開する",
     "forecast": 45,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 92,
+    "due": 95,
+    "text": "新しいパズル「ダイヤ」に、遊んだ人の声を受けて1つ直しを入れる（レビューか自分で遊んで見つけたもの）",
+    "forecast": 70,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 92,
+    "due": 98,
+    "text": "ハンナの1980年代に入り、レオンの定規を挿絵の仕事でもう一度出す",
+    "forecast": 55,
     "result": null,
     "settled": null,
     "reason": ""

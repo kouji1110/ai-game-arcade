@@ -15,6 +15,7 @@ export const DAILY_PREFIX = 'arcade:daily:';
  * line under the title. A slug with no published game is skipped by the pages.
  */
 export const DAILY_GAMES: readonly { slug: string; note: string }[] = [
+  { slug: 'daiya', note: '線を動かして乗りかえをつなぐ、時刻表のパズル' },
   { slug: 'otsuri', note: 'レジで小銭を減らす、払い方のパズル' },
   { slug: 'sekigae', note: 'ヒントから席を決める、推理のパズル' },
   { slug: 'kairanban', note: '全部の家を1回ずつ回る、道のパズル' },

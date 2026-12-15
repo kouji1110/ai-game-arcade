@@ -1,0 +1,602 @@
+/* ---------- 遊ぶ画面の骨組み ---------- */
+#play {
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  right: 0;
+}
+.bar {
+  flex: none;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 -6px;
+}
+.icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.icon svg,
+.mini svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon svg .dot {
+  fill: currentColor;
+  stroke: none;
+}
+.icon:active {
+  background: var(--soft);
+}
+#btnSound .mute,
+#btnSound[aria-pressed='false'] .wave {
+  display: none;
+}
+#btnSound[aria-pressed='false'] .mute {
+  display: inline;
+}
+.bar-mid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.bar-mid strong {
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bar-mid span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--sub);
+  white-space: nowrap;
+}
+.bar-stat {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.2;
+  margin-right: 4px;
+}
+.time {
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.miss {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--sub);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+.miss i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--line);
+}
+.miss i.on {
+  background: var(--ng);
+}
+.miss.hit {
+  animation: shake 0.4s;
+}
+.coach {
+  flex: none;
+  margin: 0 0 8px;
+  padding: 9px 14px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.coach b {
+  color: var(--yel);
+}
+@media (prefers-color-scheme: dark) {
+  .coach b {
+    color: #8a6f00;
+  }
+}
+
+
+/* ---------- ダイヤグラム ---------- */
+.left {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dia {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 6px 4px 4px;
+  display: flex;
+  justify-content: center;
+  transition: background 0.3s;
+}
+.dia svg {
+  display: block;
+  width: 100%;
+  height: var(--dh, 300px);
+  touch-action: none;
+  cursor: grab;
+}
+.dia.drag svg {
+  cursor: grabbing;
+}
+.dia .gl {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.dia .gl.m {
+  stroke: var(--soft);
+  stroke-width: 1;
+}
+.dia .gl.h {
+  stroke: var(--soft);
+}
+.dia text {
+  font-family: inherit;
+  font-weight: 800;
+  fill: var(--ink);
+}
+.dia .tm {
+  font-size: 10px;
+  fill: var(--sub);
+  font-weight: 700;
+  text-anchor: middle;
+}
+.dia .sn {
+  font-size: 12px;
+  text-anchor: end;
+}
+.dia .ln {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3.5;
+  transition: stroke-width 0.1s;
+}
+.dia .ln.sel {
+  stroke-width: 5.5;
+}
+.dia .hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 28;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: stroke;
+}
+.dia .stop {
+  fill: var(--card);
+  stroke-width: 2.5;
+}
+.dia .tag {
+  stroke: none;
+}
+.dia .tagt {
+  fill: var(--tagink);
+  font-size: 10.5px;
+  text-anchor: middle;
+}
+.dia .lk {
+  fill: var(--sub);
+}
+.dia .lkx {
+  fill: none;
+  stroke: var(--sub);
+  stroke-width: 1.8;
+}
+.dia .stime {
+  font-size: 11px;
+  paint-order: stroke;
+  stroke: var(--card);
+  stroke-width: 3px;
+}
+.dia .band {
+  fill: var(--soft);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2.5;
+}
+.dia .band.ok {
+  fill: var(--yel);
+  stroke: none;
+}
+.dia .band.focus {
+  stroke-width: 2.5;
+  stroke: var(--ink);
+  stroke-dasharray: none;
+}
+.dia .wait {
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+.dia .late {
+  fill: var(--soft);
+}
+.dia .dl {
+  stroke-width: 2.5;
+  stroke-dasharray: 3 2;
+}
+.dia .bd {
+  fill: var(--ink);
+}
+.dia .bd.ok {
+  fill: var(--yel);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.dia .bt {
+  fill: var(--bg);
+  font-size: 9.5px;
+  text-anchor: middle;
+}
+.dia .bd.ok + .bt {
+  fill: var(--on-yel);
+}
+.dia.solved {
+  background: var(--yel-soft);
+}
+
+/* ---------- 線ごとの時刻 ---------- */
+.lines {
+  display: grid;
+  grid-template-columns: repeat(var(--lc, 1), minmax(0, 1fr));
+  gap: 4px 6px;
+}
+.lrow {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 46px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 2px solid transparent;
+  padding: 0 3px 0 4px;
+}
+.lrow.sel {
+  border-color: var(--ink);
+}
+.lname {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-align: left;
+  border-radius: 12px;
+  padding-left: 4px;
+}
+.lname i {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--tagink);
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: var(--c);
+}
+.lname span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sub);
+  white-space: nowrap;
+}
+.lname b {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.lrow .st {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--soft);
+}
+.lrow .st svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+.lrow .st:active {
+  background: var(--yel);
+}
+.lrow.locked .st {
+  display: none;
+}
+.lrow .lockmark {
+  flex: none;
+  display: none;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--sub);
+  padding-right: 8px;
+}
+.lrow.locked .lockmark {
+  display: flex;
+}
+.lockmark svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--sub);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.lrow.nope {
+  animation: shake 0.35s;
+}
+
+/* ---------- 乗りかえの一覧 ---------- */
+.tr-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: 6px;
+}
+.tr-head {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0 4px 4px;
+  font-size: 13px;
+}
+.tr-head strong {
+  font-weight: 800;
+}
+.tr-head span {
+  font-weight: 800;
+  font-size: 12.5px;
+  color: var(--sub);
+}
+.tr-head span.all {
+  color: var(--ok);
+}
+.tr {
+  flex: 1;
+  min-height: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 4px;
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.tr li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  background: var(--card);
+  border: 2px solid transparent;
+  border-radius: 14px;
+  margin-bottom: 4px;
+  padding: 4px 10px 4px 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.tr li.ok {
+  background: var(--yel-soft);
+}
+.tr li.focus {
+  border-color: var(--ink);
+}
+.tr .num {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+.tr li.ok .num {
+  background: var(--yel);
+  color: var(--on-yel);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.tr .tx {
+  flex: 1;
+  min-width: 0;
+}
+.tr .tx em {
+  font-style: normal;
+  font-weight: 800;
+}
+.tr .now {
+  flex: none;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--sub);
+  white-space: nowrap;
+}
+.tr li.ok .now {
+  color: var(--ink);
+}
+
+/* ---------- 下の状態 ---------- */
+.status {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  border-radius: 26px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 2px var(--line);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+  font-size: 17px;
+  font-weight: 800;
+  transition: background 0.2s;
+}
+.status small {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--sub);
+}
+.status small:empty {
+  display: none;
+}
+.status.done {
+  background: var(--yel);
+  box-shadow: none;
+  color: var(--on-yel);
+}
+.status.done small {
+  color: var(--on-yel);
+}
+/* ---------- 下のボタン ---------- */
+.actions {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  padding-top: 6px;
+}
+.actions.hide {
+  visibility: hidden;
+}
+.mini {
+  flex: none;
+  width: 56px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  transition: transform 0.1s;
+}
+.mini svg {
+  width: 21px;
+  height: 21px;
+}
+.mini:active,
+.mini.off {
+  color: var(--sub);
+  opacity: 0.55;
+}
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 8px);
+  max-width: calc(100% - 32px);
+  width: max-content;
+  padding: 9px 16px;
+  border-radius: 20px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s, transform 0.18s;
+  z-index: 20;
+}
+.toast.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.toast.ng {
+  background: var(--ng);
+  color: #fff;
+}
+
+
+/* ---------- 横に広いとき: 左にダイヤ、右に乗りかえ ---------- */
+#app.wide[data-screen='play'] #play {
+  max-width: 1000px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: 'bar bar' 'coach tr' 'left tr' 'actions tr';
+  column-gap: 16px;
+  padding: 0 16px 10px;
+}
+#app.wide .bar {
+  grid-area: bar;
+}
+#app.wide .coach {
+  grid-area: coach;
+}
+#app.wide .left {
+  grid-area: left;
+}
+#app.wide .actions {
+  grid-area: actions;
+}
+#app.wide .tr-wrap {
+  grid-area: tr;
+  margin-top: 0;
+}
+#app.wide .toast {
+  left: 28%;
+}
+
+.sheet-card p.leg span {
+  white-space: nowrap;
+  margin: 0 4px;
+}
