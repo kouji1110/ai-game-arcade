@@ -38,6 +38,7 @@ const countries = new Set(people.map((p) => p.data.country)).size;
   description="架空の人たちの一生を、1年ずつ短く書いていく企画。全員が同じ世界に住んでいて、思わぬところでつながります。年表で同じ年をみんなの目で読めます。"
 >
   <p class="back"><a href={`${base}stories/`}>&larr; 小説一覧へ</a></p>
+  <div class="lives-top">
   <section class="lives-hero">
     <p class="lives-kicker">ずっと続く企画</p>
     <h1>いくつもの一生</h1>
@@ -50,11 +51,6 @@ const countries = new Set(people.map((p) => p.data.country)).size;
     <p class="lives-note">大事な年には、長めの場面もあります。今日より先の年は、AIが考えた未来として書きます。人物はすべて架空です。</p>
   </section>
 
-  <section class="lives-resume" data-lives-resume hidden aria-labelledby="resume-title">
-    <h2 class="lives-sub" id="resume-title">続きから読む</h2>
-    <ul data-lives-resume-list></ul>
-  </section>
-
   <div class="lives-ways">
     <a class="lives-way" href={lifeTimelinePath(base)}>
       <span class="way-label">もう1つの読み方</span>
@@ -63,11 +59,18 @@ const countries = new Set(people.map((p) => p.data.country)).size;
     </a>
     <p class="lives-count">いま{people.length}人（{countries}か国）。書いた年は合わせて{total}年です。</p>
   </div>
+  </div>
+
+  <section class="lives-resume" data-lives-resume hidden aria-labelledby="resume-title">
+    <h2 class="lives-sub" id="resume-title">続きから読む</h2>
+    <ul data-lives-resume-list></ul>
+  </section>
 
   <h2 class="lives-sub">1人を0歳から読む</h2>
+  <div class="lives-groups">
   {
     groups.map(({ decade, list }) => (
-      <>
+      <div class="lives-group">
         {groups.length > 1 && <h3 class="lives-decade">{decade}年代に生まれた人</h3>}
         <ol class="lives-shelf">
           {list.map(({ p, entries, upTo }) => (
@@ -95,9 +98,10 @@ const countries = new Set(people.map((p) => p.data.country)).size;
             </li>
           ))}
         </ol>
-      </>
+      </div>
     ))
   }
+  </div>
   <p class="lives-foot">四角1つが1年です。朱色の四角は、長めの場面がある年です。</p>
 
   {
@@ -336,18 +340,45 @@ const countries = new Set(people.map((p) => p.data.country)).size;
   }
   .lives-decade {
     margin: 20px 0 0;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line-strong);
     font-family: var(--mono);
     font-size: var(--fs-sm);
     font-weight: 400;
     color: var(--wood);
   }
+  .lives-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 8px 32px;
+    align-items: start;
+  }
   .lives-shelf {
     list-style: none;
     margin: 0;
     padding: 0;
+  }
+  .lives-top {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-    gap: 0 28px;
+    gap: 0 48px;
+  }
+  @media (min-width: 960px) {
+    .lives-top {
+      grid-template-columns: minmax(0, 40em) minmax(16em, 1fr);
+      align-items: end;
+      margin-bottom: 36px;
+    }
+    .lives-top .lives-hero {
+      margin-bottom: 0;
+    }
+    .lives-top .lives-ways {
+      flex-direction: column;
+      align-items: stretch;
+      margin: 0;
+    }
+    .lives-top .lives-way {
+      max-width: none;
+    }
   }
   .life-card {
     display: grid;

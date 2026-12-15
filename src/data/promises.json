@@ -67,9 +67,9 @@
     "due": 90,
     "text": "照代を島へ帰すか、大阪へ行かせるかを決めて、その年（1974年）を書く",
     "forecast": 55,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 90,
+    "reason": "大阪へ行かせた。19〜21歳（1974〜1976年）を書き、20歳の夜にブエノスアイレスからの国際電話の場面を足した。"
   },
   {
     "made": 86,
@@ -130,15 +130,33 @@
     "due": 93,
     "text": "「いくつもの一生」の人の一覧を、パソコンでは2〜3列に並べて、右半分の空きをなくす",
     "forecast": 70,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 90,
+    "reason": "生まれた年代ごとのまとまりを、パソコンでは3列に並べた。説明の横に「年表で読む」を置き、右半分の空きをなくした。"
   },
   {
     "made": 89,
     "due": 96,
     "text": "アルゼンチンのルシアの1987年を書き、葉子が日本で見たのと同じ船でつなぐ",
     "forecast": 55,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 90,
+    "due": 94,
+    "text": "ルシアの1975年を書き、照代と同じ夜の国際電話を、ルシアの側からも書く",
+    "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 90,
+    "due": 91,
+    "text": "次の回で、葉子を2年以上書き進める（1990年から）",
+    "forecast": 80,
     "result": null,
     "settled": null,
     "reason": ""
