@@ -343,6 +343,9 @@
 .lrow .st:active {
   background: var(--yel);
 }
+.lrow .st.edge svg {
+  opacity: 0.3;
+}
 .lrow.locked .st {
   display: none;
 }

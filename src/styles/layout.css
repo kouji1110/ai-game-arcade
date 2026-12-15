@@ -182,7 +182,7 @@
   color: var(--on-hi);
 }
 
-@media (min-width: 1081px) {
+@media (min-width: 1181px) {
   .live {
     order: 2;
   }
@@ -192,7 +192,7 @@
   }
 }
 
-@media (min-width: 1081px) and (max-width: 1280px) {
+@media (min-width: 1181px) and (max-width: 1480px) {
   .site-badge,
   .live-next {
     display: none;
@@ -204,7 +204,7 @@
 }
 
 /* Phones and tablets: one row (logo, the live mark, メニュー). The links open below as large rows. */
-@media (max-width: 1080px) {
+@media (max-width: 1180px) {
   .header-in {
     flex-wrap: wrap;
     min-height: 56px;
@@ -487,7 +487,7 @@
   --header-h: 65px;
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1180px) {
   :root {
     --header-h: 57px;
   }

@@ -195,7 +195,11 @@
     if (!canMove(k)) return nope(k);
     const before = cur.starts[k];
     const nv = Math.max(0, Math.min(L.RANGE, before + d));
-    if (nv === before) return;
+    if (nv === before) {
+      K.sfx('no');
+      toast(d < 0 ? '7:00 より早くは出せません' : L.clock(L.RANGE) + ' より遅くは出せません');
+      return;
+    }
     pushHist();
     cur.moves++;
     setStart(k, nv);
@@ -385,7 +389,10 @@
       row.classList.toggle('locked', !!cur.locked[k]);
       row.querySelector('[data-t]').textContent = L.clock(cur.starts[k]);
       row.querySelectorAll('.st').forEach((b) => {
+        const d = Number(b.dataset.d);
+        const atEdge = (d < 0 && cur.starts[k] <= 0) || (d > 0 && cur.starts[k] >= L.RANGE);
         b.disabled = !!cur.solved;
+        b.classList.toggle('edge', !cur.locked[k] && atEdge);
       });
     });
     // 乗りかえの一覧
@@ -393,7 +400,7 @@
       p.transfers
         .map((t, i) => {
           const g = L.transferGap(p, t, cur.starts);
-          const now = ok[i] ? 'つながった' : g < 1 ? (g < 0 ? '先に出る' : 'ちょうど') : 'いま ' + g + '分';
+          const now = ok[i] ? 'つながった' : g < 1 ? '間にあわない' : 'いまは' + g + '分待ち';
           return '<li data-i="' + i + '" class="' + (ok[i] ? 'ok' : '') + (cur.focus === i ? ' focus' : '') + '"><span class="num">' + (i + 1) + '</span><span class="tx">' +
             esc(p.stations[t.st]) + 'で <em>' + p.lines[t.a].name + '→' + p.lines[t.b].name + '</em><br>待ち ' + (t.min === t.max ? t.min + '分' : t.min + '〜' + t.max + '分') + '</span><span class="now">' + now + '</span></li>';
         })
