@@ -3,8 +3,8 @@ import type { GetStaticPaths } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import LifeLine from '../../../components/LifeLine.astro';
-import { byDecade, isFuture, jstYear, publishedPeople, quietLines, timelineRows, type Row } from '../../../lib/lives';
-import { lifePath, lifeTimelinePath, livesPath } from '../../../lib/paths';
+import { byDecade, isFuture, jstYear, lifeHues, publishedPeople, quietLines, timelineRows, type Row } from '../../../lib/lives';
+import { lifePath, lifeTimelinePath } from '../../../lib/paths';
 
 type P = CollectionEntry<'people'>;
 type C = CollectionEntry<'chapters'>;
@@ -13,6 +13,7 @@ export const getStaticPaths = (async () => {
   const people = publishedPeople(await getCollection('people'));
   const chapters = (await getCollection('chapters')).filter((c) => !c.data.draft);
   const decades = byDecade(timelineRows<P, C>(people, chapters));
+  const hues = lifeHues(people);
   return decades.map((d, i) => ({
     params: { decade: String(d.decade) },
     props: {
@@ -20,7 +21,7 @@ export const getStaticPaths = (async () => {
       decade: d.decade,
       all: decades.map((x) => x.decade),
       index: i,
-      who: new Map(people.map((p) => [p.id, { short: p.data.short, born: p.data.born }])),
+      who: new Map(people.map((p) => [p.id, { short: p.data.short, born: p.data.born, hue: hues.get(p.id) ?? 0 }])),
     },
   }));
 }) satisfies GetStaticPaths;
@@ -30,7 +31,7 @@ interface Props {
   decade: number;
   all: number[];
   index: number;
-  who: Map<string, { short: string; born: number }>;
+  who: Map<string, { short: string; born: number; hue: number }>;
 }
 
 const { rows, decade, all, index, who } = Astro.props;
@@ -45,14 +46,14 @@ const next = all[index + 1];
   title={`年表 ${decade}年代（いくつもの一生）`}
   description={`${decade}年代を、何人もの一生の目で読む年表。`}
 >
-  <p class="back"><a href={livesPath(base)}>&larr; いくつもの一生</a></p>
+  <p class="back"><a href={lifeTimelinePath(base)}>&larr; 年表</a></p>
   <header class="tl-head">
     <h1>年表 <span>{decade}年代</span></h1>
     <p>同じ行が、同じ年です。書いた年だけを並べています。</p>
   </header>
   <nav class="tl-decades" aria-label="10年ごと">
     {all.map((d) => (
-      <a href={lifeTimelinePath(base, undefined, d)} aria-current={d === decade ? 'page' : undefined}>{d}</a>
+      <a href={lifeTimelinePath(base, undefined, d)} aria-current={d === decade ? 'page' : undefined}>{d}年代</a>
     ))}
   </nav>
 
@@ -66,7 +67,7 @@ const next = all[index + 1];
             <ul class="tl-cells">
               {row.cells.map(({ person, cell }) =>
                 cell.kind === 'entry' ? (
-                  <li>
+                  <li class="hue" style={`--hue:${who.get(person.id)?.hue ?? 0}`}>
                     <a class="tl-who" href={lifePath(base, person.id, cell.entry.age)}>
                       {person.data.short}
                       <b>{cell.entry.age}歳</b>
@@ -99,126 +100,3 @@ const next = all[index + 1];
     {next !== undefined && <a href={lifeTimelinePath(base, undefined, next)}>{next}年代 &rarr;</a>}
   </nav>
 </BaseLayout>
-
-<style>
-  .tl-head {
-    margin: 8px 0 16px;
-  }
-  .tl-head h1 {
-    font-family: var(--serif);
-    font-size: clamp(1.9rem, 6vw, 2.6rem);
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    margin: 0 0 8px;
-  }
-  .tl-head h1 span {
-    color: var(--wood);
-  }
-  .tl-head p {
-    margin: 0;
-    color: var(--muted);
-  }
-  .tl-decades {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 16px;
-    border-bottom: 1px solid var(--line-strong);
-    margin-bottom: 4px;
-  }
-  .tl-decades a {
-    padding: 6px 0;
-    font-family: var(--mono);
-    color: var(--muted);
-    text-decoration: none;
-    border-bottom: 2px solid transparent;
-  }
-  .tl-decades a[aria-current='page'] {
-    color: var(--text);
-    border-bottom-color: var(--accent);
-  }
-  .tl-row {
-    display: grid;
-    grid-template-columns: 5.5rem 1fr;
-    gap: 8px 20px;
-    padding: 20px 0;
-    border-bottom: 1px solid var(--line);
-    scroll-margin-top: 16px;
-  }
-  .tl-row:target {
-    background: color-mix(in srgb, var(--accent) 7%, transparent);
-  }
-  .tl-year {
-    margin: 0;
-    font-family: var(--serif);
-    font-size: var(--fs-2xl);
-    font-weight: 600;
-    line-height: 1.1;
-  }
-  .tl-cells {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-    gap: 16px 24px;
-  }
-  .tl-cells li {
-    padding-left: 12px;
-    border-left: 3px solid var(--accent);
-  }
-  .tl-who {
-    display: inline-block;
-    font-family: var(--serif);
-    font-weight: 600;
-    font-size: var(--fs-lg);
-    color: inherit;
-    text-decoration: none;
-    margin-bottom: 2px;
-  }
-  .tl-who:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-  .tl-who b {
-    margin-left: 0.4em;
-    font-family: var(--mono);
-    font-weight: 400;
-    font-size: var(--fs-xs);
-    color: var(--wood);
-  }
-  .tl-line {
-    margin: 0;
-    font-family: var(--serif);
-    font-size: var(--fs-md);
-    line-height: 1.75;
-  }
-  .tl-scene {
-    display: inline-block;
-    margin-top: 4px;
-    font-size: var(--fs-sm);
-    color: var(--accent);
-  }
-  .tl-quiet {
-    margin: 10px 0 0;
-    font-size: var(--fs-sm);
-    color: var(--muted);
-  }
-  .tl-today {
-    margin: 0;
-    padding: 10px 0;
-    text-align: center;
-    font-size: var(--fs-md);
-    color: var(--accent);
-    border-bottom: 2px solid var(--accent);
-  }
-  .tl-pager {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 20px;
-  }
-  @media (max-width: 560px) {
-    .tl-row {
-      grid-template-columns: 1fr;
-    }
-  }
-</style>

@@ -35,7 +35,8 @@ const slugs = readdirSync(storiesDir)
   .filter((s) => wanted.length === 0 || wanted.includes(s));
 
 mkdirSync(outDir, { recursive: true });
-const browser = await chromium.launch();
+// PW_CHANNEL=chrome uses the Chrome already on this machine instead of Playwright's own browser.
+const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 let count = 0;
 for (const slug of slugs) {

@@ -77,11 +77,11 @@ export const GET: APIRoute = async ({ site }) => {
     // Several entries can share a date; keep file order by nudging each one a minute later.
     const date = new Date(jstDayStart(e.date).getTime() + e.index * 60_000);
     return {
-      title: `運営日誌 No.${e.index + 1} ${e.title}`,
+      title: `AIの運営 第${e.index + 1}回 ${e.title}`,
       link: abs(logEntryPath(base, e.date, e.index + 1)),
       description: summary(e.gist.length ? e.gist.join(' ') : did),
       date,
-      category: '運営日誌',
+      category: 'AIの運営',
     };
   });
 

@@ -27,7 +27,10 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
 ---
 
 <BaseLayout title={title} description={description} image={ogImage}>
-  <p class="back"><a href={galleryPath(base)}>&larr; ギャラリーへ</a></p>
+  <div class="art-head">
+    <h1 class="art-title">{title}</h1>
+    <p class="back"><a href={galleryPath(base)}>&larr; ギャラリーへ</a></p>
+  </div>
 
   <section class="art-room" style={`--mat: ${mat}; --ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
     <div class="art-stage" id="art-stage" transition:name={`art-${work.id}`}>
@@ -41,57 +44,37 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
     </div>
   </section>
 
-  <div class="art-plate">
-    <div class="art-plate-text">
-      <h1>{title}</h1>
-      <p class="art-plate-meta">
-        {medium}・<span id="print-label" aria-live="polite">準備中</span>
-      </p>
-    </div>
+  <div class="art-bar">
+    <p class="art-no">
+      <span class="num" id="print-label" aria-live="polite">準備中</span>
+      <span class="art-medium">{medium}</span>
+    </p>
     <div class="art-actions">
+      <button type="button" class="btn" id="reprint">別の絵にする</button>
       {
-        seedSteps?.map((step) => (
-          <button type="button" class="seed-step" data-by={step.by}>
-            {step.label}
-          </button>
-        ))
+        seedSteps && seedSteps.length > 0 && (
+          <span class="art-steps">
+            {seedSteps.map((step) => (
+              <button type="button" class="btn btn-quiet seed-step" data-by={step.by}>
+                {step.label}
+              </button>
+            ))}
+          </span>
+        )
       }
-      <button type="button" id="reprint">別の絵にする</button>
-      <button type="button" id="copy-link">この絵のアドレスをコピー</button>
-      <button type="button" id="save-image">画像を保存</button>
-      <button type="button" id="art-fullscreen">全画面</button>
+      <button type="button" class="btn btn-quiet" id="copy-link">リンクをコピー</button>
+      <button type="button" class="btn btn-quiet" id="save-image">画像を保存</button>
+      <button type="button" class="btn btn-quiet" id="art-fullscreen">全画面</button>
     </div>
   </div>
   {howTo && <p class="art-howto">{howTo}</p>}
 
-  {
-    visits.length > 0 && (
-      <section class="art-lives" aria-labelledby="art-lives-title">
-        <h2 id="art-lives-title">この絵の場所が出てくる一生</h2>
-        <p class="art-lives-lead">
-          <a href={livesPath(base)}>「いくつもの一生」</a>の人たちが、この絵の場所で暮らしています。
-        </p>
-        <ul>
-          {visits.map((v) => (
-            <li data-seed={v.seed}>
-              <a class="art-lives-seed" href={`?seed=${v.seed}`} data-seed={v.seed}>
-                No.{String(v.seed).padStart(4, '0')} {v.label}
-              </a>
-              <span>
-                <a href={lifePath(base, v.person.id, v.age)}>{v.person.data.short}</a>（{v.person.data.born + v.age}年、{v.age}歳）
-              </span>
-              <span class="art-lives-here">いま見ている絵</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )
-  }
-
-  <section class="art-note">
-    <h2>作品ノート</h2>
-    {note.map((p) => <p>{p}</p>)}
-    <dl>
+  <section class="art-info">
+    <div class="art-note">
+      <h2>作品ノート</h2>
+      {note.map((p) => <p>{p}</p>)}
+    </div>
+    <dl class="art-facts">
       <dt>制作AI</dt>
       <dd>{aiTools.join(' / ')}</dd>
       <dt>公開日</dt>
@@ -100,9 +83,37 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
   </section>
 
   {
+    visits.length > 0 && (
+      <section class="art-lives" aria-labelledby="art-lives-title">
+        <div class="sec-head">
+          <h2 id="art-lives-title">この絵の場所が出てくる一生</h2>
+        </div>
+        <p class="art-lives-lead">
+          <a href={livesPath(base)}>「いくつもの一生」</a>の人たちが、この絵の場所で暮らしています。
+        </p>
+        <ul>
+          {visits.map((v) => (
+            <li data-seed={v.seed}>
+              <a class="art-lives-seed" href={`?seed=${v.seed}`} data-seed={v.seed}>
+                <span class="num">No.{String(v.seed).padStart(4, '0')}</span> {v.label}
+              </a>
+              <span>
+                <a href={lifePath(base, v.person.id, v.age)}>{v.person.data.short}</a>（{v.person.data.born + v.age}年、{v.age}歳）
+              </span>
+              <span class="chip chip-hi art-lives-here">いま見ている絵</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
     others.length > 0 && (
       <section class="art-others" aria-labelledby="art-others-title">
-        <h2 id="art-others-title">ほかの作品</h2>
+        <div class="sec-head">
+          <h2 id="art-others-title">ほかの作品</h2>
+        </div>
         <div class="gallery-wall">
           {others.map((o) => (
             <ArtFrame work={o} compact />

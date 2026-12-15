@@ -4,23 +4,37 @@ import { artFilePath, artworkPath } from '../lib/paths';
 
 interface Props {
   work: CollectionEntry<'artworks'>;
-  /** Smaller frames and labels, for the home page. */
+  /** Shorter tiles, for the home page and 「ほかの作品」. */
   compact?: boolean;
 }
 
 const { work, compact = false } = Astro.props;
-const { title, medium, thumbnail, aspectRatio, publishedAt } = work.data;
+const { title, medium, thumbnail, aspectRatio, mat } = work.data;
 const base = import.meta.env.BASE_URL;
-const [w, h] = aspectRatio.split(':');
-const year = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric' });
+const [w = 4, h = 3] = aspectRatio.split(':').map(Number);
+// The tile is painted in the work's own colour: dark mats take light words, light mats dark ones.
+const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => parseInt(mat.slice(i, i + 2), 16));
+const dark = r * 0.299 + g * 0.587 + b * 0.114 < 140;
 ---
 
-<a class:list={['art-hang', { compact }]} href={artworkPath(base, work.id)} data-new-id={`a:${work.id}`}>
-  <span class="art-frame" style={`--ar: ${w} / ${h}`} transition:name={`art-${work.id}`}>
-    <img src={artFilePath(base, work.id, thumbnail)} alt="" loading="lazy" decoding="async" />
+<a
+  class:list={['art-tile', dark ? 'on-dark' : 'on-light', { compact }]}
+  href={artworkPath(base, work.id)}
+  data-new-id={`a:${work.id}`}
+  style={`--mat: ${mat}; --ar: ${w} / ${h}; --ratio: ${w / h}`}
+>
+  <span class="art-tile-pic">
+    <img
+      src={artFilePath(base, work.id, thumbnail)}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      transition:name={`art-${work.id}`}
+    />
   </span>
-  <span class="art-caption">
-    <span class="art-caption-title">{title}</span>
-    <span class="art-caption-meta">{medium}・{year}</span>
+  <span class="art-tile-text">
+    <span class="art-tile-title">{title}</span>
+    <span class="art-tile-meta">{medium}</span>
   </span>
+  <span class="chip chip-hi art-tile-new">新着</span>
 </a>

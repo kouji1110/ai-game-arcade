@@ -9,284 +9,472 @@ const base = import.meta.env.BASE_URL;
 ---
 
 <BaseLayout title={tool.title} description={tool.summary}>
-  <section class="hero">
-    <p class="tool-crumb"><a href={toolsPath(base)}>ツール</a></p>
+  <header class="tool-head">
+    <p class="back"><a href={toolsPath(base)}>← ツール一覧</a></p>
     <h1>{tool.title}</h1>
-    <p>
-      当番や順番を、グループのトークで決めるためのくじです。それぞれが自分のスマホで「封をした合言葉」を作るので、言い出した人も、最後に出した人も、このサイトも、ぜんぶそろうまで結果が分かりません。
-    </p>
-  </section>
+    <p>当番や順番を、グループのトークで決めるくじです。全員の合言葉がそろうまで、言い出した人にも、このサイトにも、結果は分かりません。</p>
+  </header>
 
   <div class="tool kuji" data-kuji>
+    <section class="kuji-part" aria-labelledby="kuji-join">
+      <h2 id="kuji-join" class="kuji-h"><span class="kuji-no">1</span>くじに入る<small>ひとりずつ、自分のスマホで</small></h2>
+      <div class="bench">
+        <div class="pane">
+          <label class="field">
+            <span class="field-label">お題</span>
+            <input type="text" data-topic maxlength="80" placeholder="トークに送られたお題を、そのままコピー" />
+          </label>
+          <label class="field">
+            <span class="field-label">あなたの名前</span>
+            <input type="text" data-name maxlength="20" placeholder="例: たろう（空白は使えません）" />
+          </label>
+          <button type="button" class="btn kuji-make" data-make>コードを作る</button>
+          <p class="kuji-error" data-join-error role="alert"></p>
+        </div>
+
+        <div class="out kuji-out">
+          <p class="out-wait tool-empty">コードを作ると、トークに送る文がここに出ます。</p>
+          <div class="kuji-mine" data-mine hidden>
+            <div class="kuji-send kuji-now">
+              <p class="tool-label">いま送るのは、これだけ</p>
+              <p class="kuji-msg" data-msg1></p>
+              <p><button type="button" class="btn" data-copy="1">コピーする</button></p>
+            </div>
+            <details class="kuji-send kuji-later">
+              <summary>全員のコードがそろったら開く</summary>
+              <p class="tool-note">先に送ると、あとの人が結果を選べてしまいます。全員のコードが出てから送ってください。</p>
+              <p class="kuji-msg" data-msg2></p>
+              <p><button type="button" class="btn" data-copy="2">コピーする</button></p>
+            </details>
+            <p class="tool-picks kuji-keep">
+              <span class="tool-note">合言葉はこの端末の中にだけ保存されます。ページを閉じても消えません。</span>
+              <button type="button" class="tool-pick tool-pick-quiet" data-reset>このくじをやめて作り直す</button>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="kuji-part" aria-labelledby="kuji-open">
+      <h2 id="kuji-open" class="kuji-h"><span class="kuji-no">2</span>結果を見る<small>だれがやっても同じ</small></h2>
+      <div class="bench">
+        <div class="pane">
+          <label class="field">
+            <span class="field-label">お題</span>
+            <input type="text" data-topic2 maxlength="80" placeholder="1 と同じお題" />
+          </label>
+          <div class="field">
+            <label class="field-label" for="kuji-chat">トークを貼る</label>
+            <textarea id="kuji-chat" rows="7" data-chat spellcheck="false" placeholder="トークの画面から、【くじ】で始まる文をまとめてコピーして貼ってください。ほかの文がまざっていてもかまいません。"></textarea>
+          </div>
+          <p class="tool-picks">
+            <button type="button" class="tool-pick" data-sample>3人ぶんの例を入れて試す</button>
+          </p>
+        </div>
+
+        <div class="out kuji-out">
+          <p class="out-wait tool-empty">トークを貼ると、ここに順番が出ます。</p>
+          <div class="kuji-result" data-result aria-live="polite"></div>
+          <div class="kuji-table-wrap" data-table-wrap hidden>
+            <table class="kuji-table">
+              <thead><tr><th scope="col">名前</th><th scope="col">コード</th><th scope="col">合言葉の確認</th></tr></thead>
+              <tbody data-rows></tbody>
+            </table>
+          </div>
+          <p class="kuji-share" data-share-row hidden><button type="button" class="btn" data-share>結果の文をコピーする</button></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="kuji-how" aria-labelledby="kuji-how">
+    <div class="sec-head"><h2 id="kuji-how">やり方</h2><span class="sec-count">4つの手順</span></div>
     <ol class="kuji-steps">
       <li><b>お題を決める</b>だれか1人が、お題（例:「大掃除 1番がお風呂」）をトークに送る。</li>
       <li><b>コードを送る</b>全員がこのページの「1」で自分のコードを作り、<em>コードだけ</em>を送る。</li>
       <li><b>合言葉を送る</b>全員のコードがそろったら、それぞれ合言葉つきの文を送る。</li>
       <li><b>結果を見る</b>だれでも、トークを「2」に貼ると結果が出る。だれがやっても同じ結果になる。</li>
     </ol>
+  </section>
 
-    <section class="kuji-part" aria-labelledby="kuji-join">
-      <h2 id="kuji-join"><span>1</span>くじに入る<small>（ひとりずつ、自分のスマホで）</small></h2>
-      <div class="kuji-fields">
-        <label>お題<input type="text" data-topic maxlength="80" placeholder="トークに送られたお題を、そのままコピー" /></label>
-        <label>あなたの名前<input type="text" data-name maxlength="20" placeholder="例: たろう（空白は使えません）" /></label>
-      </div>
-      <p><button type="button" class="tool-btn tool-btn-main" data-make>コードを作る</button></p>
-      <p class="kuji-error" data-join-error role="alert"></p>
-
-      <div class="kuji-mine" data-mine hidden>
-        <div class="kuji-send">
-          <p class="tool-label">いま送るのは、これだけ</p>
-          <p class="kuji-msg" data-msg1></p>
-          <p><button type="button" class="tool-btn" data-copy="1">コピーする</button></p>
-        </div>
-        <details class="kuji-send kuji-later">
-          <summary>全員のコードがそろったら開く</summary>
-          <p class="tool-note">先に送ると、あとの人が結果を選べてしまいます。全員のコードが出てから送ってください。</p>
-          <p class="kuji-msg" data-msg2></p>
-          <p><button type="button" class="tool-btn" data-copy="2">コピーする</button></p>
-        </details>
-        <p class="tool-note">
-          合言葉はこの端末の中にだけ保存されます。ページを閉じても消えません。<button type="button" class="tool-link" data-reset>このくじをやめて作り直す</button>
-        </p>
-      </div>
-    </section>
-
-    <section class="kuji-part" aria-labelledby="kuji-open">
-      <h2 id="kuji-open"><span>2</span>結果を見る<small>（だれがやっても同じ）</small></h2>
-      <div class="kuji-fields">
-        <label>お題<input type="text" data-topic2 maxlength="80" placeholder="1 と同じお題" /></label>
-      </div>
-      <label for="kuji-chat">トークを貼る</label>
-      <textarea id="kuji-chat" rows="7" data-chat spellcheck="false" placeholder="トークの画面から、【くじ】で始まる文をまとめてコピーして貼ってください。ほかの文がまざっていてもかまいません。"></textarea>
-      <p class="tool-note"><button type="button" class="tool-link" data-sample>3人ぶんの例を入れて試す</button></p>
-
-      <div class="kuji-table-wrap" data-table-wrap hidden>
-        <table class="kuji-table">
-          <thead><tr><th scope="col">名前</th><th scope="col">コード</th><th scope="col">合言葉の確認</th></tr></thead>
-          <tbody data-rows></tbody>
-        </table>
-      </div>
-      <div class="kuji-result" data-result aria-live="polite"></div>
-      <p data-share-row hidden><button type="button" class="tool-btn" data-share>結果の文をコピーする</button></p>
-    </section>
-  </div>
-
-  <section class="about-block tool-about">
-    <h2>なぜ、ずるができないのか</h2>
-    <p>
-      合言葉を、中身の見えない封筒に入れて先に渡すのと同じです。「コード」は、お題・名前・合言葉から計算した、封筒のようなものです。コードから合言葉は分かりませんが、合言葉からコードは誰でも計算できるので、あとで合言葉を変えるとすぐに分かります。
-    </p>
-    <p>
-      結果は、全員の合言葉をまぜて決めます。1人でも合言葉がちがえば、結果はまったく変わります。全員がコードを出し終えた時点で、結果はもう決まっていますが、それを知っている人はまだいません。
-    </p>
-    <h2>気をつけること</h2>
-    <p>
-      最後に合言葉を出す人は、結果を見てから「出さない」ことはできます。始める前に「合言葉を出さなかった人は1番」のように決めておいてください。コードは8文字なので、時間をかければ別の合言葉で同じコードを探すことも、理屈の上ではできます。当番や順番決めのような、ふだんの小さなことに使ってください。お金を賭けることには使わないでください。
-    </p>
-    <p>入力した内容は、ほかのどこにも送られません。このツールも、このサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
+  <section class="tool-about">
+    <div class="tool-about-block">
+      <h2>なぜ、ずるができないのか</h2>
+      <p>
+        合言葉を、中身の見えない封筒に入れて先に渡すのと同じです。「コード」は、お題・名前・合言葉から計算した、封筒のようなものです。コードから合言葉は分かりませんが、合言葉からコードは誰でも計算できるので、あとで合言葉を変えるとすぐに分かります。
+      </p>
+      <p>
+        結果は、全員の合言葉をまぜて決めます。1人でも合言葉がちがえば、結果はまったく変わります。全員がコードを出し終えた時点で、結果はもう決まっていますが、それを知っている人はまだいません。
+      </p>
+    </div>
+    <div class="tool-about-block">
+      <h2>気をつけること</h2>
+      <p>
+        最後に合言葉を出す人は、結果を見てから「出さない」ことはできます。始める前に「合言葉を出さなかった人は1番」のように決めておいてください。コードは8文字なので、時間をかければ別の合言葉で同じコードを探すことも、理屈の上ではできます。当番や順番決めのような、ふだんの小さなことに使ってください。お金を賭けることには使わないでください。
+      </p>
+      <p>入力した内容は、ほかのどこにも送られません。このツールも、このサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
+    </div>
   </section>
 <NextPicks current="tool:kuji" intro />
 </BaseLayout>
 
 <style is:global>
-  .kuji-steps {
-    list-style: none;
-    counter-reset: k;
-    margin: 0;
-    padding: 0;
+  /* Two parts, each a bench: what you type on the left, what to send or the result on the right. */
+  .kuji {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    border-top: 1px solid var(--line-strong);
+    gap: 44px;
   }
-  .kuji-steps li {
-    counter-increment: k;
-    padding: 12px 14px 14px 0;
-    font-size: var(--fs-sm);
-    line-height: 1.7;
-    color: var(--muted);
-    border-bottom: 1px solid var(--line);
-  }
-  .kuji-steps b {
-    display: block;
-    color: var(--text);
-    font-size: var(--fs-md);
-    margin-bottom: 2px;
-  }
-  .kuji-steps b::before {
-    content: counter(k, decimal-leading-zero) ' ';
-    font-family: var(--mono);
-    color: var(--accent);
-    font-weight: 400;
-  }
-  .kuji-steps em {
-    font-style: normal;
-    color: var(--text);
-    border-bottom: 2px solid var(--accent);
-  }
-  .kuji-part {
-    border-top: 1px solid var(--line-strong);
-    padding-top: 14px;
-  }
-  .kuji-part h2 {
+  .kuji-h {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     flex-wrap: wrap;
-    gap: 4px 10px;
-    margin: 0 0 14px;
-    font-family: var(--serif);
+    gap: 6px 12px;
+    margin: 0 0 16px;
+    font-size: var(--fs-2xl);
+    line-height: 1.3;
+  }
+  .kuji-no {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--hi);
+    color: var(--on-hi);
     font-size: var(--fs-xl);
+    box-shadow: 0 0 0 1.5px var(--text);
   }
-  .kuji-part h2 span {
-    font-family: var(--mono);
-    font-size: var(--fs-md);
-    color: var(--bg);
-    background: var(--accent);
-    padding: 1px 8px;
-  }
-  .kuji-part h2 small {
+  .kuji-h small {
     font-family: var(--sans);
-    font-size: var(--fs-xs);
-    font-weight: 400;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: 0;
     color: var(--muted);
   }
-  .kuji-fields {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 12px 18px;
-    margin-bottom: 12px;
-  }
-  .kuji-fields input {
-    display: block;
-    width: 100%;
-    margin-top: 6px;
-    padding: 10px 12px;
-    font: inherit;
-    font-size: var(--fs-base);
-    font-weight: 400;
-    color: var(--text);
-    background: var(--bg);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-  }
-  .kuji-fields input:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+  .kuji-make {
+    justify-self: start;
+    min-height: 56px;
+    padding: 0 32px;
+    font-size: var(--fs-lg);
   }
   .kuji-error {
-    color: var(--accent);
-    font-size: var(--fs-sm);
     margin: 0;
-    min-height: 0;
+    font-size: var(--fs-base);
+    font-weight: 700;
+    color: var(--bad);
   }
+  .kuji-error:empty {
+    display: none;
+  }
+
+  /* The placeholder gives way as soon as there is something to show. */
+  .kuji-out:has([data-mine]:not([hidden])) > .out-wait,
+  .kuji-out:has([data-result]:not(:empty)) > .out-wait,
+  .kuji-out:has([data-table-wrap]:not([hidden])) > .out-wait {
+    display: none;
+  }
+
   .kuji-mine {
     display: grid;
-    gap: 14px;
-    margin-top: 10px;
+    gap: 12px;
   }
   .kuji-send {
-    border: 1px solid var(--line-strong);
-    padding: 12px 14px;
+    padding: 22px 24px 24px;
+    border-radius: var(--r-lg);
+    background: var(--surface);
   }
   .kuji-send p {
-    margin: 0 0 8px;
+    margin: 0 0 12px;
   }
   .kuji-send p:last-child {
     margin-bottom: 0;
   }
+  .kuji-now {
+    background: var(--hi);
+    color: var(--on-hi);
+  }
+  .kuji-now .tool-label {
+    font-size: var(--fs-base);
+  }
   .kuji-msg {
-    font-family: var(--mono);
+    padding: 14px 16px;
+    border-radius: var(--r-md);
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
     font-size: var(--fs-lg);
+    font-weight: 700;
+    line-height: 1.6;
     overflow-wrap: anywhere;
-    background: var(--surface);
-    padding: 10px 12px;
     user-select: all;
   }
+  /* On yellow the button is always black, in dark mode too. */
+  .kuji-now .btn {
+    background: var(--ink);
+    color: var(--on-ink);
+  }
+  .kuji-now .btn:hover {
+    background: #fff;
+    color: #0f1014;
+  }
   .kuji-later summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    font-size: var(--fs-lg);
+    font-weight: 800;
     cursor: pointer;
-    font-weight: 700;
-    font-size: var(--fs-md);
+    list-style: none;
+  }
+  .kuji-later summary::-webkit-details-marker {
+    display: none;
+  }
+  /* A plus that turns into a minus. */
+  .kuji-later summary::after {
+    content: '';
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background:
+      linear-gradient(var(--text), var(--text)) center / 14px 2.5px no-repeat,
+      linear-gradient(var(--text), var(--text)) center / 2.5px 14px no-repeat,
+      var(--bg);
+  }
+  .kuji-later[open] summary::after {
+    background:
+      linear-gradient(var(--text), var(--text)) center / 14px 2.5px no-repeat,
+      var(--bg);
   }
   .kuji-later[open] summary {
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
-  .kuji-table-wrap {
-    overflow-x: auto;
-    margin-top: 14px;
+  .kuji-keep {
+    padding: 0 4px;
   }
-  .kuji-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: var(--fs-md);
+  .kuji-keep .tool-note {
+    flex: 1 1 16em;
   }
-  .kuji-table th,
-  .kuji-table td {
-    text-align: left;
-    padding: 7px 10px 7px 0;
-    border-bottom: 1px solid var(--line);
-    white-space: nowrap;
-  }
-  .kuji-table th {
-    font-size: var(--fs-xs);
-    color: var(--muted);
-    border-bottom-color: var(--line-strong);
-  }
-  .kuji-table code {
-    font-family: var(--mono);
-  }
-  .kuji-table .is-bad {
-    color: var(--accent);
-    font-weight: 700;
-  }
-  .kuji-table .is-wait {
-    color: var(--muted);
-  }
+
+  /* The order: the loudest thing on the page. */
   .kuji-result {
-    margin-top: 16px;
+    display: grid;
+    gap: 12px;
   }
   .kuji-result:empty {
     display: none;
   }
   .kuji-result p {
-    margin: 0 0 8px;
-    font-size: var(--fs-md);
+    margin: 0;
+    padding: 16px 20px;
+    border-radius: var(--r-md);
+    background: var(--hi-soft);
+    font-weight: 700;
+    line-height: 1.7;
   }
   .kuji-order {
+    order: -1;
     list-style: none;
     margin: 0;
-    padding: 0;
-    border-top: 1px solid var(--line-strong);
+    padding: 10px 28px 14px;
+    border-radius: var(--r-lg);
+    background: var(--hi);
+    color: var(--on-hi);
   }
   .kuji-order li {
     display: flex;
     align-items: baseline;
     gap: 16px;
     padding: 10px 0;
-    border-bottom: 1px solid var(--line);
-    font-size: var(--fs-lg);
+    border-top: 1.5px solid color-mix(in srgb, var(--on-hi) 18%, transparent);
+    font-family: var(--display);
+    font-size: var(--fs-2xl);
+    font-weight: 800;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
     opacity: 0;
-    transform: translateY(4px);
-    animation: kuji-in 0.35s ease-out forwards;
+    transform: translateY(6px);
+    animation: kuji-in 0.35s var(--ease) forwards;
   }
   .kuji-order li b {
-    font-family: var(--mono);
-    font-weight: 400;
-    font-size: var(--fs-sm);
-    color: var(--muted);
-    min-width: 3.2em;
+    flex: none;
+    min-width: 3em;
+    font-size: var(--fs-base);
+    font-weight: 800;
   }
   .kuji-order li:first-child {
-    font-size: var(--fs-2xl);
-    font-family: var(--serif);
-    font-weight: 700;
+    border-top: 0;
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    letter-spacing: -0.02em;
   }
   .kuji-order li:first-child b {
-    color: var(--accent);
+    align-self: center;
+    min-width: 0;
+    padding: 4px 14px;
+    border-radius: var(--r-pill);
+    background: var(--ink);
+    color: var(--on-ink);
+    font-size: var(--fs-lg);
+    letter-spacing: 0;
   }
   @keyframes kuji-in {
     to {
       opacity: 1;
       transform: none;
+    }
+  }
+
+  .kuji-table-wrap {
+    padding: 8px 24px;
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    overflow-x: auto;
+  }
+  .kuji-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-base);
+  }
+  .kuji-table th,
+  .kuji-table td {
+    padding: 12px 16px 12px 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    white-space: nowrap;
+  }
+  .kuji-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .kuji-table th {
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .kuji-table td:first-child {
+    font-weight: 800;
+  }
+  .kuji-table code {
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: var(--fs-sm);
+  }
+  .kuji-table td:last-child {
+    padding-right: 0;
+    font-weight: 800;
+    color: var(--ok);
+  }
+  .kuji-table td.is-bad {
+    color: var(--bad);
+  }
+  .kuji-table td.is-wait {
+    color: var(--muted);
+  }
+  .kuji-share {
+    margin: 0;
+  }
+
+  /* やり方: four numbered cards under the tool. */
+  .kuji-how {
+    margin-top: 72px;
+  }
+  .kuji-how + .tool-about {
+    margin-top: 12px;
+  }
+  .kuji-steps {
+    list-style: none;
+    counter-reset: k;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+  }
+  .kuji-steps li {
+    counter-increment: k;
+    padding: 22px 22px 24px;
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    font-size: var(--fs-sm);
+    line-height: 1.8;
+  }
+  .kuji-steps li::before {
+    content: counter(k);
+    display: block;
+    margin-bottom: 10px;
+    font-family: var(--display);
+    font-size: var(--fs-3xl);
+    font-weight: 800;
+    line-height: 1;
+  }
+  .kuji-steps b {
+    display: block;
+    margin-bottom: 4px;
+    font-family: var(--display);
+    font-size: var(--fs-lg);
+    font-weight: 800;
+  }
+  .kuji-steps em {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: var(--hi);
+    color: var(--on-hi);
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  @media (max-width: 900px) {
+    .kuji-steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .kuji-how {
+      margin-top: 56px;
+    }
+  }
+  @media (max-width: 640px) {
+    .kuji {
+      gap: 36px;
+    }
+    .kuji-h {
+      font-size: var(--fs-xl);
+    }
+    .kuji-make {
+      justify-self: stretch;
+    }
+    .kuji-send {
+      padding: 18px 16px 20px;
+    }
+    .kuji-msg {
+      font-size: var(--fs-base);
+    }
+    .kuji-order {
+      padding: 8px 20px 12px;
+    }
+    .kuji-table-wrap {
+      padding: 6px 16px;
+    }
+    .kuji-table th,
+    .kuji-table td {
+      padding-right: 12px;
+    }
+    .kuji-steps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    /* Phone: the number sits beside the text, so four steps stay short. */
+    .kuji-steps li {
+      position: relative;
+      padding: 16px 18px 18px 58px;
+    }
+    .kuji-steps li::before {
+      position: absolute;
+      left: 20px;
+      top: 14px;
+      margin: 0;
+      font-size: var(--fs-2xl);
+      line-height: 1.2;
+    }
+    .kuji-share .btn {
+      width: 100%;
     }
   }
   @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,561 @@
+/* ---------- ギャラリー ---------- */
+
+/*
+ * Every work brings its own wall colour (`mat`). A picture always sits on that colour, on a
+ * rounded face. Words on the mat take the fixed dark or light ink, whichever reads on it.
+ */
+.on-dark {
+  --on-mat: var(--on-ink);
+}
+
+.on-light {
+  --on-mat: var(--ink);
+}
+
+/* The wall: tiles of one size, so tall and wide pictures line up without holes. */
+.gallery-wall {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.art-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 20px 18px;
+  border-radius: var(--r-lg);
+  background: var(--mat);
+  color: var(--on-mat);
+  text-decoration: none;
+  transition: transform 0.2s var(--ease);
+}
+
+.art-tile:hover {
+  transform: translateY(-3px);
+}
+
+/* The picture keeps its own shape and fills the box by width or by height. */
+.art-tile-pic {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 6 / 5;
+}
+
+.art-tile-pic img {
+  display: block;
+  width: min(100cqw, 100cqh * var(--ratio, 1.333));
+  height: auto;
+  aspect-ratio: var(--ar, 4 / 3);
+  border-radius: 6px;
+  object-fit: cover;
+  transition: transform 0.4s var(--ease);
+}
+
+.art-tile:hover .art-tile-pic img {
+  transform: scale(1.02);
+}
+
+.art-tile-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-right: 48px;
+}
+
+.art-tile-title {
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.art-tile-meta {
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--on-mat) 70%, var(--mat));
+}
+
+/* The round arrow says the whole tile can be pressed. */
+.art-tile::after {
+  content: '→';
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--on-mat) 12%, transparent);
+  font-weight: 800;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.art-tile:hover::after {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+/* 新着 (only when new since the last visit, see NewMarks) */
+.art-tile .art-tile-new {
+  display: none;
+  position: absolute;
+  left: 12px;
+  top: 12px;
+}
+
+.art-tile.is-new .art-tile-new {
+  display: inline-flex;
+}
+
+.art-tile.compact {
+  gap: 14px;
+  padding: 16px 16px 14px;
+}
+
+.art-tile.compact .art-tile-pic {
+  aspect-ratio: 3 / 2;
+}
+
+.art-tile.compact::after {
+  right: 14px;
+  bottom: 14px;
+}
+
+/* ---------- Home: today's print ---------- */
+
+.daily-print {
+  --stage-h: clamp(300px, 58vh, 520px);
+  /* Buttons on the mat turn to its own ink when hovered. */
+  --text: var(--on-mat);
+  --bg: var(--mat);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px 48px;
+  margin: 0 0 16px;
+  padding: 28px;
+  border-radius: var(--r-lg);
+  background: var(--mat);
+  color: var(--on-mat);
+  transition: background-color 0.4s;
+}
+
+.daily-print-stage {
+  position: relative;
+  flex: 0 1 calc(var(--stage-h) * var(--ratio, 1.333));
+  min-width: 0;
+  aspect-ratio: var(--ar, 4 / 3);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.daily-print-stage img,
+.daily-print-stage iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.daily-print figcaption {
+  flex: 0 1 26rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.daily-print-date {
+  margin-bottom: 6px;
+  font-size: var(--fs-xs);
+}
+
+.daily-print figcaption strong {
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.daily-print-meta {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.daily-print-note {
+  max-width: 26em;
+  font-size: var(--fs-sm);
+  line-height: 1.75;
+  color: color-mix(in srgb, var(--on-mat) 70%, var(--mat));
+}
+
+.daily-print-link {
+  margin-top: 14px;
+}
+
+/* ---------- One work ---------- */
+
+.art-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 16px 0 14px;
+}
+
+.art-head .back {
+  order: 2;
+  margin: 0 0 0 auto;
+}
+
+.art-title {
+  margin: 0;
+  font-size: clamp(1.375rem, 3vw, 2rem);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+/* The room is the work's own colour; the picture takes all the height the window has left. */
+.art-room {
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 2.2vw, 28px);
+  border-radius: var(--r-lg);
+  background: var(--mat);
+}
+
+.art-stage {
+  width: min(100%, calc(max(240px, 100svh - 300px) * var(--arw) / var(--arh)));
+  aspect-ratio: var(--ar);
+  border-radius: 8px;
+  background: var(--mat);
+  overflow: hidden;
+}
+
+.art-stage:fullscreen {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.art-stage iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/*
+ * The works are light-scheme pages with a clear background. Without this, a dark page gives
+ * the frame a white backing, which shows as a thin line at the rounded corners.
+ */
+.art-stage iframe,
+.daily-print-stage iframe {
+  color-scheme: light;
+}
+
+/* Under the picture: its number on the left, the tools in one row on the right. */
+.art-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 32px;
+  margin: 16px 0 0;
+}
+
+.art-no {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+
+.art-no .num {
+  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+  line-height: 1.1;
+}
+
+.art-medium {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.art-actions,
+.art-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.art-actions .btn {
+  padding: 0 20px;
+  font-size: var(--fs-sm);
+}
+
+.art-actions #reprint {
+  font-size: var(--fs-base);
+}
+
+/* The label changes for a moment after a press (コピーしました): keep the width steady. */
+.art-actions #copy-link,
+.art-actions #save-image {
+  min-width: 9.5em;
+}
+
+.art-howto {
+  width: fit-content;
+  max-width: 100%;
+  margin: 16px 0 0;
+  padding: 12px 18px;
+  border-radius: var(--r-md);
+  background: var(--hi-soft);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+}
+
+/* 作品ノート and the facts beside it */
+.art-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 24px 56px;
+  align-items: start;
+  margin-top: 56px;
+}
+
+.art-note h2 {
+  margin: 0 0 14px;
+  font-size: var(--fs-2xl);
+  letter-spacing: -0.02em;
+}
+
+.art-note p {
+  margin: 0 0 1em;
+  font-size: var(--fs-lg);
+  line-height: 1.9;
+}
+
+.art-note p:last-child {
+  margin-bottom: 0;
+}
+
+.art-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  margin: 0;
+  padding: 8px 20px;
+  border-radius: 18px;
+  background: var(--surface);
+  font-size: var(--fs-sm);
+}
+
+.art-facts dt,
+.art-facts dd {
+  margin: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.art-facts dt {
+  padding-right: 20px;
+  font-weight: 800;
+}
+
+.art-facts dt:last-of-type,
+.art-facts dd:last-of-type {
+  border-bottom: 0;
+}
+
+/* この絵の場所が出てくる一生 */
+.art-lives {
+  margin-top: 64px;
+}
+
+.art-lives .sec-head {
+  margin-bottom: 8px;
+}
+
+.art-lives-lead {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+
+.art-lives ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.art-lives li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 10px 16px 10px 10px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+}
+
+.art-lives li.is-here {
+  background: var(--hi-soft);
+}
+
+.art-lives-seed {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.art-lives-seed:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.art-lives .art-lives-here {
+  display: none;
+  margin-left: auto;
+}
+
+.art-lives li.is-here .art-lives-here {
+  display: inline-flex;
+}
+
+.art-others {
+  margin-top: 72px;
+}
+
+@media (max-width: 960px) {
+  .gallery-wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .daily-print {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .daily-print-stage {
+    flex: none;
+    align-self: center;
+    width: min(100%, calc(var(--stage-h) * var(--ratio, 1.333)));
+  }
+
+  .daily-print figcaption {
+    flex: none;
+  }
+
+  .art-info {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .gallery-wall {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  /* Small tiles (home, ほかの作品) become rows on a phone: picture on the left, name beside it. */
+  .art-tile.compact {
+    flex-direction: row;
+    align-items: center;
+    padding: 12px;
+    border-radius: 18px;
+  }
+
+  .art-tile.compact .art-tile-pic {
+    flex: none;
+    width: 96px;
+    aspect-ratio: 1;
+  }
+
+  .art-tile.compact .art-tile-text {
+    flex: 1;
+  }
+
+  .art-tile.compact::after {
+    top: calc(50% - 18px);
+    bottom: auto;
+  }
+
+  .daily-print {
+    padding: 16px 16px 20px;
+  }
+
+  .daily-print-link {
+    align-self: stretch;
+  }
+
+  /* The room runs edge to edge, so the picture gets the whole width of the phone. */
+  .art-room {
+    margin: 0 -16px;
+    padding: 12px;
+    border-radius: 0;
+  }
+
+  .art-actions,
+  .art-steps {
+    flex: 1 1 100%;
+  }
+
+  .art-actions .btn {
+    flex: 1 1 auto;
+    padding: 0 14px;
+  }
+
+  .art-actions #reprint {
+    flex-basis: 100%;
+    min-height: 52px;
+  }
+
+  .art-actions #copy-link,
+  .art-actions #save-image {
+    min-width: 0;
+  }
+
+  .art-info {
+    margin-top: 40px;
+  }
+
+  .art-note p {
+    font-size: var(--fs-base);
+  }
+
+  .art-lives,
+  .art-others {
+    margin-top: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art-tile:hover,
+  .art-tile:hover .art-tile-pic img {
+    transform: none;
+  }
+}

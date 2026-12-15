@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { addDay, currentStreak, dailyKey, dailyStatus, parseDays, shiftYmd, streakLine } from '../src/lib/daily';
+import { readdirSync } from 'node:fs';
+import { DAILY_GAMES, addDay, currentStreak, dailyKey, dailyStatus, parseDays, shiftYmd, streakLine } from '../src/lib/daily';
 
 describe('daily', () => {
   it('builds the key', () => {
@@ -49,5 +50,22 @@ describe('daily', () => {
     expect(dailyStatus(['2026-12-12'], '2026-12-13')).toBe('今日やると2日続きます');
     expect(dailyStatus(['2026-12-01'], '2026-12-13')).toBe('今日はまだ');
     expect(dailyStatus(['2026-12-10', '2026-12-11'], '2026-12-13')).toBe('2日続けています。今日やればつながります');
+  });
+});
+
+describe('DAILY_GAMES', () => {
+  it('lists each game once, with a short note', () => {
+    const slugs = DAILY_GAMES.map((g) => g.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    for (const g of DAILY_GAMES) {
+      expect(g.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+      expect(g.note.length).toBeGreaterThan(0);
+      expect(g.note.length).toBeLessThanOrEqual(24);
+    }
+  });
+
+  it('names only games that exist', () => {
+    const folders = new Set(readdirSync('public/play'));
+    for (const g of DAILY_GAMES) expect(folders.has(g.slug), g.slug).toBe(true);
   });
 });

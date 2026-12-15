@@ -1,0 +1,591 @@
+/* ---------- マーダーミステリー ---------- */
+
+[hidden] {
+  display: none !important;
+}
+
+/* 人数・進行役・時間: the three things people ask first, set large. */
+.case-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.case-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 6.5em;
+  padding: 10px 18px 12px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.case-fact-label {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.case-fact-value {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.case-fact-value small {
+  margin-left: 6px;
+  font-family: var(--sans);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* ---------- List: one large dark card per case ---------- */
+
+.case-list {
+  display: grid;
+  gap: 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 20px 40px;
+  padding: 28px;
+  border-radius: var(--r-lg);
+  text-decoration: none;
+  transition: transform 0.2s var(--ease);
+}
+
+.case-card.has-cover {
+  grid-template-columns: 216px minmax(0, 1fr);
+}
+
+.case-card:hover {
+  transform: translateY(-3px);
+}
+
+.case-card-cover,
+.case-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  object-fit: cover;
+}
+
+.case-card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.case-card-title {
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.case-card .case-card-new {
+  display: none;
+  margin-left: 12px;
+  vertical-align: middle;
+}
+
+.case-card.is-new .case-card-new {
+  display: inline-flex;
+}
+
+.case-card-desc {
+  max-width: 40em;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.case-card .content-note {
+  margin: 0;
+}
+
+.case-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.case-card-go {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  font-size: var(--fs-base);
+  font-weight: 800;
+  color: var(--on-hi);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.case-card-go::after {
+  content: '→';
+  margin-left: 8px;
+  transition: transform 0.2s var(--ease);
+}
+
+.case-card:hover .case-card-go {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.case-card:hover .case-card-go::after {
+  transform: translateX(3px);
+}
+
+/* ---------- One case: what it is ---------- */
+
+.case-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 24px 56px;
+  margin: 16px 0 0;
+  padding: 44px 48px;
+  border-radius: var(--r-lg);
+}
+
+.case-hero.has-cover {
+  grid-template-columns: minmax(0, 1fr) 264px;
+}
+
+.case-hero-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  min-width: 0;
+}
+
+.case-kicker {
+  margin: 0;
+  font-size: var(--fs-xs);
+}
+
+.case-hero h1 {
+  margin: 0;
+  font-size: clamp(2.25rem, 5.6vw, 4rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.case-lead {
+  max-width: 34em;
+  margin: 0;
+  font-size: var(--fs-lg);
+  line-height: 1.85;
+  color: var(--muted);
+}
+
+.case-hero .content-note {
+  margin: 0;
+}
+
+.case-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 6px 0 0;
+}
+
+/* ---------- One case: the introduction everyone reads ---------- */
+
+.case-intro {
+  max-width: 760px;
+  margin: 0 auto;
+  line-height: 1.9;
+}
+
+.case-intro h2,
+.case-cast h2 {
+  margin: 0;
+  font-size: var(--fs-2xl);
+  letter-spacing: -0.02em;
+  scroll-margin-top: 88px;
+}
+
+.case-intro h2 {
+  margin: 72px 0 20px;
+}
+
+/* The first part is the story: set in the reading face, a little larger. */
+.case-intro > p {
+  margin: 0 0 1.2em;
+  font-family: var(--mincho);
+  font-size: var(--fs-lg);
+  line-height: 2.1;
+  font-feature-settings: 'palt' 0;
+}
+
+/* From the second heading on, the text is rules and notes. */
+.case-intro > h2 ~ h2 ~ p {
+  margin: 0 0 1em;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  font-feature-settings: inherit;
+}
+
+.case-intro strong,
+.handout-body strong {
+  padding: 0.05em 0.2em;
+  border-radius: 4px;
+  background: var(--hi-soft);
+  font-weight: 700;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.case-intro > ul {
+  margin: 0 0 1.2em;
+  padding-left: 1.3em;
+}
+
+.case-intro > ul li + li {
+  margin-top: 6px;
+}
+
+.case-intro table,
+.handout-body table {
+  width: 100%;
+  margin: 0 0 20px;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+  overflow: hidden;
+}
+
+.case-intro th,
+.case-intro td,
+.handout-body th,
+.handout-body td {
+  padding: 12px var(--cell-pad);
+  text-align: left;
+  vertical-align: top;
+}
+
+.case-intro thead th,
+.handout-body thead th {
+  padding-bottom: 6px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.case-intro td,
+.handout-body td {
+  border-top: 1px solid var(--line);
+}
+
+/*
+ * Short cells (a time, 「15分」) should not break in the middle: lines break between phrases
+ * where the browser can, and every cell keeps room for about three characters.
+ */
+.case-intro table,
+.handout-body table {
+  --cell-pad: 18px;
+  overflow-wrap: break-word;
+  word-break: auto-phrase;
+}
+
+.case-intro td,
+.case-intro th,
+.handout-body td,
+.handout-body th {
+  min-width: calc(2.8em + var(--cell-pad) * 2);
+}
+
+/* In the introduction the first column is the time of day. */
+.case-intro td:first-child {
+  min-width: calc(5.4em + var(--cell-pad) + 4px);
+  padding-right: 4px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The floor plans are drawn in light lines: they always sit on the dark face. */
+.case-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 0 20px;
+  padding: clamp(10px, 3vw, 28px);
+  border-radius: var(--r-lg);
+  background: var(--ink);
+}
+
+/* 遊び方: numbered steps, one large row each. */
+.case-intro > ol {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.case-intro > ol > li {
+  position: relative;
+  min-height: 72px;
+  padding: 20px 22px 20px 76px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  line-height: 1.8;
+  counter-increment: step;
+}
+
+.case-intro > ol > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 18px;
+  top: 16px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--text);
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--bg);
+}
+
+.case-intro > ol > li > strong:first-child {
+  padding: 0;
+  background: none;
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+
+/* ---------- 手がかりカード (cases without a game master) ---------- */
+
+.clue-gate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin: 16px 0 0;
+  padding: 18px 20px;
+  border-radius: var(--r-md);
+  background: var(--hi-soft);
+}
+
+.clue-gate p,
+.case-intro > h2 ~ h2 ~ .clue-gate p {
+  flex: 1 1 18em;
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.75;
+}
+
+.clue-gate button {
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  font-weight: 800;
+  color: var(--on-accent);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.clue-gate button:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.case-intro > .clue-status {
+  width: fit-content;
+  margin: 16px 0 0;
+  padding: 4px 14px;
+  border-radius: var(--r-pill);
+  background: var(--hi-soft);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.clues {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15em), 1fr));
+  gap: 8px;
+  margin: 12px 0 8px;
+}
+
+.clue {
+  align-self: start;
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.clue summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 16px 10px 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.clue summary::-webkit-details-marker {
+  display: none;
+}
+
+.clue summary b {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--text);
+  font-family: var(--display);
+  font-weight: 800;
+  color: var(--bg);
+}
+
+.clue summary::after {
+  content: '開く';
+  flex: none;
+  margin-left: auto;
+  padding: 3px 12px;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.clue[open] summary::after {
+  content: '閉じる';
+}
+
+.clue.is-read summary b {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.clues.is-locked .clue summary {
+  cursor: not-allowed;
+  color: var(--muted);
+}
+
+.clues.is-locked .clue summary b {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+/* Locked cards say nothing of their own: the yellow box above them explains. */
+.clues.is-locked .clue summary::after {
+  content: none;
+}
+
+.clue p {
+  margin: 0;
+  padding: 2px 16px 18px;
+  font-size: var(--fs-sm);
+  line-height: 1.85;
+}
+
+/* ---------- 登場人物: one card per person ---------- */
+
+.case-cast {
+  margin-top: 88px;
+}
+
+.case-cast ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-cast li {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 22px 24px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.cast-mark {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--hi);
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  color: var(--on-hi);
+}
+
+.cast-name {
+  font-size: var(--fs-xl);
+  line-height: 1.3;
+}
+
+.cast-name small {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--sans);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.cast-profile {
+  font-size: var(--fs-sm);
+  line-height: 1.8;
+  color: var(--muted);
+}

@@ -109,6 +109,7 @@ describe('devlog helpers', () => {
 
   it('escapes HTML and renders code spans', () => {
     expect(inlineHtml('<b>&"x"</b> `a<b`')).toBe('&lt;b&gt;&amp;&quot;x&quot;&lt;/b&gt; <code>a&lt;b</code>');
+    expect(inlineHtml('**約束: 1つ** と `a**b**`')).toBe('<strong>約束: 1つ</strong> と <code>a**b**</code>');
   });
 
   it('formats dates in Japanese', () => {

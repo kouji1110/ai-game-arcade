@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseDevlog } from '../src/lib/devlog';
-import { calibrationNote, checkPromises, nextShift, nextShiftAt, promiseStats, turnPromises, untilNext, pledgeKeys, openPledgeKeys, tallyLine, type Pledge } from '../src/lib/promises';
+import { calibrationNote, checkPromises, nextShift, nextShiftAt, promiseStats, turnPromises, untilNext, upcomingShift, pledgeKeys, openPledgeKeys, tallyLine, type Pledge } from '../src/lib/promises';
 import book from '../src/data/promises.json';
 
 const p = (over: Partial<Pledge>): Pledge => ({
@@ -129,5 +129,25 @@ describe('predictions on promises', () => {
   it('opens predictions only on promises still in the book', () => {
     const keys = new Set(pledgeKeys(book as Pledge[]));
     for (const key of openPledgeKeys(book as Pledge[])) expect(keys.has(key)).toBe(true);
+  });
+});
+
+describe('upcomingShift', () => {
+  const due = Date.parse('2026-12-16T00:23:00+09:00');
+  const min = 60_000;
+
+  it('keeps the run while it is still ahead or just started', () => {
+    expect(upcomingShift(due - 30 * min, due)).toBe(due);
+    expect(upcomingShift(due + 59 * min, due)).toBe(due);
+  });
+
+  it('moves to the next three-hour slot once the run is an hour late', () => {
+    expect(upcomingShift(due + 60 * min, due)).toBe(due + 180 * min);
+    expect(upcomingShift(due + 239 * min, due)).toBe(due + 180 * min);
+    expect(upcomingShift(due + 240 * min, due)).toBe(due + 360 * min);
+  });
+
+  it('leaves a time it cannot read alone', () => {
+    expect(upcomingShift(due, Number.NaN)).toBeNaN();
   });
 });

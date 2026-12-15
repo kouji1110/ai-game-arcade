@@ -8,6 +8,8 @@ import ShelfMarks from '../../components/ShelfMarks.astro';
 
 const stories = publishedStories(await getCollection('stories'));
 const shelf = shelfEntries(stories);
+const serials = shelf.filter((e) => e.kind === 'series');
+const shorts = shelf.filter((e) => e.kind === 'story');
 const base = import.meta.env.BASE_URL;
 const people = publishedPeople(await getCollection('people'));
 const lifeYears = people.reduce((n, p) => n + p.data.years.length, 0);
@@ -15,71 +17,90 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
 ---
 
 <BaseLayout title="小説" description="AIが書いた短編小説や連載。少しずつ増えていきます。">
-  <section class="hero">
+  <section class="page-head">
     <h1>小説</h1>
     <p>AIが書いた小説を置いています。ゲームの合間に、短い時間で読めます。どれもおとな向けに書いた話です。</p>
   </section>
   {
+    stories.length > 0 && (
+      <nav class="tag-list story-jump" aria-label="このページの中">
+        {serials.length > 0 && (
+          <a href="#rensai">
+            連載 <small>{serials.length}</small>
+          </a>
+        )}
+        {shorts.length > 0 && (
+          <a href="#yomikiri">
+            読み切り <small>{shorts.length}</small>
+          </a>
+        )}
+      </nav>
+    )
+  }
+  {
     people.length > 0 && (
-      <a class="lives-slip" href={livesPath(base)}>
-        <span class="slip-kicker">ずっと続く企画・いま{people.length}人・のべ{lifeYears}年</span>
-        <span class="slip-title">いくつもの一生</span>
-        <span class="slip-desc">
-          架空の人たちの一生を、1年ずつ短く。全員が同じ世界にいて、だれかの一生に別の人がふと出てきます。
+      <a class="lives-door band-ink" href={livesPath(base)}>
+        <span class="door-text">
+          <span class="door-kicker">
+            ずっと続く企画・いま{people.length}人・のべ{lifeYears}年
+          </span>
+          <span class="door-title">いくつもの一生</span>
+          <span class="door-desc">
+            架空の人たちの一生を、1年ずつ短く。全員が同じ世界にいて、だれかの一生に別の人がふと出てきます。
+          </span>
+        </span>
+        <span class="door-go" aria-hidden="true">
+          読みにいく
         </span>
       </a>
     )
   }
+  {stories.length === 0 && <p class="empty">まだ作品はありません。</p>}
   {
-    stories.length === 0 ? (
-      <p class="empty">まだ作品はありません。</p>
-    ) : (
-      <ol class="shelf">
-        {shelf.map((entry) => {
-          if (entry.kind === 'story') {
-            const story = entry.story;
-            const chars = countChars(story.body ?? '');
+    serials.length > 0 && (
+      <section class="story-section" id="rensai" aria-labelledby="rensai-title">
+        <div class="sec-head">
+          <h2 id="rensai-title">連載</h2>
+          <span class="sec-count">1話ずつ増えていく話・{serials.length}作品</span>
+        </div>
+        <ol class="serials">
+          {serials.map(({ latest, episodes, complete, series }) => {
+            const first = episodes[0];
+            const total = episodes.reduce((n, e) => n + countChars(e.body ?? ''), 0);
+            const lastNo = latest.data.episode ?? episodes.length;
+            const note = !complete && latest.data.nextAt ? nextEpisodeNote(latest.data.nextAt, new Date()) : undefined;
             return (
-              <li>
-                <a href={storyPath(base, story.id)} class="shelf-item" data-new-id={`s:${story.id}`}>
-                  <span class="shelf-genre">{story.data.hourly ? `${story.data.genre}・開いた時刻で読める部分が変わる` : story.data.genre}</span>
-                  <span class="shelf-title" data-mark-for={story.id}>{story.data.title}</span>
-                  <span class="shelf-desc">{story.data.description}</span>
-                  <span class="shelf-meta">
-                    <time datetime={story.data.publishedAt.toISOString()}>{fmt(story.data.publishedAt)}</time>
-                    ・約{chars.toLocaleString('ja-JP')}字・{readingMinutes(chars)}分
-                  </span>
-                  {story.data.hourly && <span class="shelf-next" data-hours-for={story.id} hidden />}
-                </a>
-              </li>
-            );
-          }
-          const { latest, episodes, complete, series } = entry;
-          const first = episodes[0];
-          const total = episodes.reduce((n, e) => n + countChars(e.body ?? ''), 0);
-          return (
-            <li class="shelf-series">
-              <a href={storyPath(base, latest.id)} class="shelf-item" data-new-id={episodes.map((e) => `s:${e.id}`).join(' ')}>
-                <span class="shelf-genre">
-                  連載・{complete ? `全${episodes.length}話・完結` : `第${latest.data.episode ?? episodes.length}話まで・連載中`}
-                </span>
-                <span class="shelf-title" data-mark-series={JSON.stringify(episodes.map((e) => e.id))}>
-                  {series}
-                </span>
-                <span class="shelf-desc">
-                  {complete ? `第1話「${first.data.title}」から。` : `最新話「${latest.data.title}」。`}
-                  {(complete ? first : latest).data.description}
-                </span>
-                <span class="shelf-meta">
-                  <time datetime={latest.data.publishedAt.toISOString()}>{fmt(latest.data.publishedAt)}</time>
-                  更新・全{episodes.length}話で約{total.toLocaleString('ja-JP')}字
-                </span>
-                {!complete && latest.data.nextAt && (
-                  <span class="shelf-next">{nextEpisodeNote(latest.data.nextAt, new Date())?.text}</span>
-                )}
-              </a>
-              {episodes.length > 1 && (
-                <ol class="shelf-episodes">
+              <li class="serial" data-new-id={episodes.map((e) => `s:${e.id}`).join(' ')}>
+                <div class="serial-main">
+                  <p class="story-flags" data-mark-series={JSON.stringify(episodes.map((e) => e.id))}>
+                    <span class:list={['chip', complete ? 'chip-ink' : 'chip-hi']}>{complete ? '完結' : '連載中'}</span>
+                    <span class="chip new-chip">新着</span>
+                    <span class="flag-plain">
+                      {complete ? `全${episodes.length}話` : `第${lastNo}話まで`}・全部で約{readingMinutes(total)}分
+                    </span>
+                  </p>
+                  <h3 class="serial-title">{series}</h3>
+                  <p class="serial-desc">
+                    {complete ? `第1話「${first.data.title}」から。` : `最新話「${latest.data.title}」。`}
+                    {(complete ? first : latest).data.description}
+                  </p>
+                  {note && <p class:list={['shelf-next', { late: note.late }]}>{note.text}</p>}
+                  <p class="serial-actions">
+                    <a class="btn" href={storyPath(base, first.id)}>
+                      第1話から読む
+                    </a>
+                    {!complete && episodes.length > 1 && (
+                      <a class="btn btn-quiet" href={storyPath(base, latest.id)}>
+                        最新の第{lastNo}話を読む
+                      </a>
+                    )}
+                  </p>
+                  <p class="serial-meta">
+                    <time datetime={latest.data.publishedAt.toISOString()}>{fmt(latest.data.publishedAt)}</time>
+                    更新・全{episodes.length}話で約{total.toLocaleString('ja-JP')}字
+                  </p>
+                </div>
+                <ol class="shelf-episodes" aria-label={`「${series}」の各話`}>
                   {episodes.map((e) => (
                     <li>
                       <a href={storyPath(base, e.id)} data-mark-for={e.id} data-new-id={`s:${e.id}`}>
@@ -89,50 +110,55 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
                     </li>
                   ))}
                 </ol>
-              )}
-            </li>
-          );
-        })}
-      </ol>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    )
+  }
+  {
+    shorts.length > 0 && (
+      <section class="story-section" id="yomikiri" aria-labelledby="yomikiri-title">
+        <div class="sec-head">
+          <h2 id="yomikiri-title">読み切り</h2>
+          <span class="sec-count">1話で終わる話・{shorts.length}作品</span>
+        </div>
+        <ol class="shorts">
+          {shorts.map(({ story }) => {
+            const chars = countChars(story.body ?? '');
+            return (
+              <li>
+                <a href={storyPath(base, story.id)} class="short-card" data-new-id={`s:${story.id}`}>
+                  <span class="story-flags" data-mark-for={story.id}>
+                    <span class="read-time">
+                      <span class="num">{readingMinutes(chars)}</span>分で読める
+                    </span>
+                    <span class="chip new-chip">新着</span>
+                  </span>
+                  <span class="short-title">{story.data.title}</span>
+                  <span class="short-body">
+                    {story.data.hourly && <span class="chip chip-hi short-special">開いた時刻で読める部分が変わる</span>}
+                    <span class="short-desc">{story.data.description}</span>
+                    {story.data.hourly && <span class="shelf-next" data-hours-for={story.id} hidden />}
+                    <span class="short-foot">
+                      <span class="go-pill">読む</span>
+                      <span class="short-meta">
+                        {story.data.genre}・<time datetime={story.data.publishedAt.toISOString()}>{fmt(story.data.publishedAt)}</time>
+                        ・約{chars.toLocaleString('ja-JP')}字
+                      </span>
+                    </span>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
     )
   }
   <ShelfMarks />
 </BaseLayout>
-
-<style>
-  .lives-slip {
-    display: grid;
-    gap: 2px;
-    margin: 0 0 28px;
-    padding: 16px 20px;
-    border: 1px solid var(--line-strong);
-    border-left: 6px solid var(--accent);
-    background: var(--surface);
-    color: inherit;
-    text-decoration: none;
-  }
-  .lives-slip .slip-kicker {
-    font-family: var(--mono);
-    font-size: var(--fs-xs);
-    color: var(--wood);
-  }
-  .lives-slip .slip-title {
-    font-family: var(--serif);
-    font-size: var(--fs-2xl);
-    font-weight: 600;
-  }
-  .lives-slip .slip-title::after {
-    content: ' →';
-    color: var(--accent);
-  }
-  .lives-slip:hover .slip-title {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-  .lives-slip .slip-desc {
-    color: var(--muted);
-  }
-</style>
 
 <script>
   import { onPage } from '../../lib/page-life';

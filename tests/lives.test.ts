@@ -9,8 +9,10 @@ import {
   isFuture,
   jstYear,
   lifeEntries,
+  lifeHue,
   mentionsIn,
   opening,
+  peopleInOrder,
   placesIn,
   placeVisits,
   plainLine,
@@ -20,6 +22,8 @@ import {
   splitMentions,
   timelineRows,
   writtenUpTo,
+  ageStops,
+  lifeHues,
 } from '../src/lib/lives';
 import { lifePath, lifeTimelinePath, livesPath, sectionOf } from '../src/lib/paths';
 
@@ -169,5 +173,57 @@ describe('lives content', () => {
       const text = readFileSync(`${dir}/${slug}.md`, 'utf8');
       expect(text).not.toMatch(/亡くなる年|没年|diesAt/);
     }
+  });
+});
+
+describe('order and colour of the cast', () => {
+  const at = (id: string, day: string) => ({ id, data: { publishedAt: new Date(day) } });
+
+  it('keeps people in the order they joined, ties by id', () => {
+    const list = [at('c', '2026-12-14'), at('b', '2026-12-13'), at('a', '2026-12-14')];
+    expect(peopleInOrder(list).map((p) => p.id)).toEqual(['b', 'a', 'c']);
+    expect(list.map((p) => p.id)).toEqual(['c', 'b', 'a']);
+  });
+
+  it('gives each position a hue, far from its neighbours', () => {
+    const hues = Array.from({ length: 12 }, (_, i) => lifeHue(i));
+    expect(hues.every((h) => h >= 0 && h < 360)).toBe(true);
+    expect(new Set(hues).size).toBe(12);
+    for (let i = 1; i < hues.length; i++) {
+      const gap = Math.abs(hues[i] - hues[i - 1]);
+      expect(Math.min(gap, 360 - gap)).toBeGreaterThan(90);
+    }
+  });
+});
+
+describe('lifeHues', () => {
+  const person = (id: string, day: string) => ({ id, data: { publishedAt: new Date(`${day}T00:00:00+09:00`) } });
+
+  it('gives each person the hue of the order they joined', () => {
+    const hues = lifeHues([person('b', '2026-12-02'), person('a', '2026-12-01'), person('c', '2026-12-02')]);
+    expect([...hues.keys()]).toEqual(['a', 'b', 'c']);
+    expect(hues.get('a')).toBe(lifeHue(0));
+    expect(hues.get('c')).toBe(lifeHue(2));
+  });
+
+  it('keeps earlier people on the same hue when someone joins', () => {
+    const before = lifeHues([person('a', '2026-12-01'), person('b', '2026-12-02')]);
+    const after = lifeHues([person('a', '2026-12-01'), person('b', '2026-12-02'), person('z', '2026-12-09')]);
+    expect(after.get('a')).toBe(before.get('a'));
+    expect(after.get('b')).toBe(before.get('b'));
+  });
+});
+
+describe('ageStops', () => {
+  it('offers the first written age of every ten years', () => {
+    expect(ageStops([0, 1, 2, 9, 10, 11, 20, 21])).toEqual([0, 10, 20]);
+  });
+
+  it('uses the first age that exists when a round age was skipped', () => {
+    expect(ageStops([12, 0, 5, 34])).toEqual([0, 12, 34]);
+  });
+
+  it('is empty for a life with no years', () => {
+    expect(ageStops([])).toEqual([]);
   });
 });

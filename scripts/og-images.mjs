@@ -21,7 +21,8 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 /** The description's first sentence (up to 。！？), like the site's firstSentence. */
 const teaser = (t) => (/^.*?[。！？]/.exec(t)?.[0] ?? t).trim();
 
-const browser = await chromium.launch();
+// PW_CHANNEL=chrome uses the Chrome already on this machine instead of Playwright's own browser.
+const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 try {
   for (const slug of slugs) {

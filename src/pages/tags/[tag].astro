@@ -18,14 +18,45 @@ const games = all.filter((g) => g.data.tags.includes(tag));
 ---
 
 <BaseLayout title={`${tagLabel(tag)}のゲーム`}>
-  <section class="hero">
-    <h1>{tagLabel(tag)}のゲーム</h1>
-    <p>{games.length} 本</p>
+  <section class="page-head tag-head">
+    <p class="eyebrow">タグでしぼったゲーム</p>
+    <h1>{tagLabel(tag)}のゲーム<span class="tag-count num">{games.length}<small>本</small></span></h1>
     {tagNote(tag) && <p>{tagNote(tag)}</p>}
-    {tag === 'kodomo' && <p><a href={kidsPath(import.meta.env.BASE_URL)}>大きな字のページ「こどもと遊ぶ」で見る →</a></p>}
+    {
+      tag === 'kodomo' && (
+        <p class="tag-kids">
+          <a class="btn btn-hi" href={kidsPath(import.meta.env.BASE_URL)}>大きな字のページ「こどもと遊ぶ」で見る</a>
+        </p>
+      )
+    }
   </section>
   <TagList tags={collectTags(all)} current={tag} total={all.length} />
   <div class="grid">
     {games.map((game) => <GameCard game={game} />)}
   </div>
 </BaseLayout>
+
+<style>
+  .tag-head h1 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 18px;
+    max-width: none;
+  }
+  /* 本数は見出しの横に、同じ太い数字で。 */
+  .tag-count {
+    font-size: 0.6em;
+    color: var(--muted);
+  }
+  .tag-count small {
+    margin-left: 3px;
+    font-size: 0.6em;
+  }
+  .tag-kids {
+    margin-top: 20px;
+  }
+  .tag-kids .btn::after {
+    content: '→';
+  }
+</style>

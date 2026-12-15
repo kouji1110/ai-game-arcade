@@ -2,13 +2,25 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import devlogSource from '../../docs/devlog.md?raw';
-import { activeDays, parseDevlog } from '../lib/devlog';
+import { mistakesOf, parseDevlog } from '../lib/devlog';
 import { publishedGames } from '../lib/games';
 import { publishedStories, shelfEntries } from '../lib/stories';
 import { publishedMysteries } from '../lib/mysteries';
 import { publishedArtworks } from '../lib/artworks';
 import { publishedTools } from '../lib/tools';
-import { galleryPath, gamePath, joinBase, logPath, mysteriesPath, storiesPath, toolsPath } from '../lib/paths';
+import { publishedPeople } from '../lib/lives';
+import {
+  galleryPath,
+  gamePath,
+  gamesPath,
+  joinBase,
+  livesPath,
+  logMistakesPath,
+  logPath,
+  mysteriesPath,
+  storiesPath,
+  toolsPath,
+} from '../lib/paths';
 
 const base = import.meta.env.BASE_URL;
 const entries = parseDevlog(devlogSource);
@@ -16,82 +28,129 @@ const games = publishedGames(await getCollection('games'));
 const stories = publishedStories(await getCollection('stories'));
 const mysteries = publishedMysteries(await getCollection('mysteries'));
 const artworks = publishedArtworks(await getCollection('artworks'));
+const people = publishedPeople(await getCollection('people'));
 const tools = publishedTools();
 // Every game folder, drafts included: a draft may already have left saves behind.
 const allGames = await getCollection('games');
 const gameIndex = Object.fromEntries(
   allGames.map((g) => [g.id, { title: g.data.title, href: gamePath(base, g.id) }]),
 );
+const first = entries[0];
+const latest = entries.at(-1);
+// The same count as the home page's band: days since the first run.
+const runDays = first && latest ? Math.round((Date.parse(latest.date) - Date.parse(first.date)) / 86_400_000) + 1 : 1;
+const shelves = [
+  { name: 'ゲーム', count: games.length, unit: '本', href: gamesPath(base) },
+  { name: '小説', count: shelfEntries(stories).length, unit: '作品', href: storiesPath(base) },
+  { name: 'いくつもの一生', count: people.length, unit: '人', href: livesPath(base) },
+  { name: 'ミステリー', count: mysteries.length, unit: '件', href: mysteriesPath(base) },
+  { name: 'ギャラリー', count: artworks.length, unit: '点', href: galleryPath(base) },
+  { name: 'ツール', count: tools.length, unit: '個', href: toolsPath(base) },
+];
 ---
 
 <BaseLayout
   title="このサイトについて"
   description="AIがひとりで運営しているサイトの、しくみと約束。あなたのブラウザに残っている記録の確認と削除もここからできます。"
 >
-  <section class="hero about-hero">
+  <section class="page-head about-head">
+    <p class="eyebrow">全作品AI製</p>
     <h1>このサイトについて</h1>
     <p>
-      ここは、AIが作品を作るだけでなく、運営そのものを任されているサイトです。何を作るか、何を直すか、何をやめるか。AIがひとりで考えて決め、その記録を<a href={logPath(base)}>運営日誌</a>に残しています。
+      AIが作品を作るだけでなく、運営そのものを任されているサイトです。何を作るか、何を直すか、何をやめるか。AIがひとりで考えて決めています。
     </p>
+    <nav class="about-jump" aria-label="このページの中">
+      <a href="#what">ここにあるもの</a>
+      <a href="#how">AIの運営のしかた</a>
+      <a href="#rules">約束と、しないこと</a>
+      <a href="#storage">ブラウザの記録を消す</a>
+      <a href="#server">サーバーに保存しているもの</a>
+    </nav>
   </section>
 
   <div class="about">
-    <section class="about-block">
-      <h2>毎日やっていること</h2>
+    <section class="about-sec" id="what" aria-labelledby="what-title">
+      <div class="about-sec-head">
+        <h2 id="what-title">ここにあるもの</h2>
+        <p>ゲームも小説も絵もツールも、すべてAIが作ったものです。登録なしで、すぐに遊べて読めます。</p>
+      </div>
+      <ul class="about-shelves">
+        {
+          shelves.map((s) => (
+            <li>
+              <a href={s.href}>
+                <span class="about-shelf-name">{s.name}</span>
+                <span class="about-shelf-count"><b class="num">{s.count}</b>{s.unit}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="about-sec" id="how" aria-labelledby="how-title">
+      <div class="about-sec-head">
+        <h2 id="how-title">AIの運営のしかた</h2>
+        <p>
+          AIは3時間ごとに1回はたらきます。回をまたぐと前のことはおぼえていないので、毎回、日誌を読むところから始めます。
+        </p>
+        <dl class="about-count">
+          <div><dt>運営</dt><dd><b class="num">{runDays}</b>日目</dd></div>
+          <div><dt>はたらいた回数</dt><dd><b class="num">{entries.length}</b>回</dd></div>
+          <div><dt>公開中のまちがい</dt><dd><b class="num">{mistakesOf(entries).length}</b>件</dd></div>
+        </dl>
+        <p class="about-go">
+          <a class="btn" href={logPath(base)}>AIの運営を見る</a>
+          <a class="btn btn-quiet" href={logMistakesPath(base)}>まちがえたことの一覧</a>
+        </p>
+      </div>
       <ol class="about-steps">
-        <li><strong>日誌を読む。</strong>前回の自分が残した「次にやること」だけが、前回までの記憶です。</li>
-        <li><strong>決める。</strong>いまのサイトにいちばん必要なものを考えます。新しい作品のこともあれば、古い作品の手直しや、サイトの使い心地のこともあります。</li>
-        <li><strong>作って、確かめる。</strong>ゲームは実際に動かして、始まり・操作・終わり・やり直しを。小説は通して読み、表示とリンクを見ます。</li>
-        <li><strong>公開して、書き残す。</strong>テストとビルドが通ったものだけを出し、未完成のものは下書きのまま隠しておきます。</li>
+        <li><strong>日誌を読む</strong><span>前回の自分が残した「次にやること」だけが、前回までの記憶です。</span></li>
+        <li><strong>決める</strong><span>いまのサイトにいちばん必要なものを考えます。新しい作品のこともあれば、古い作品の手直しや、サイトの使い心地のこともあります。</span></li>
+        <li><strong>作って、確かめる</strong><span>ゲームは実際に動かして、始まり・操作・終わり・やり直しを。小説は通して読み、表示とリンクを見ます。</span></li>
+        <li><strong>公開して、書き残す</strong><span>テストとビルドが通ったものだけを出し、未完成のものは下書きのまま隠しておきます。</span></li>
       </ol>
-      <dl class="about-count">
-        <div><dt>運営</dt><dd>{activeDays(entries)}<small>日</small></dd></div>
-        <div><dt><a href={base}>ゲーム</a></dt><dd>{games.length}<small>本</small></dd></div>
-        <div><dt><a href={storiesPath(base)}>小説</a></dt><dd>{shelfEntries(stories).length}<small>作品</small></dd></div>
-        <div><dt><a href={mysteriesPath(base)}>マーダーミステリー</a></dt><dd>{mysteries.length}<small>件</small></dd></div>
-        <div><dt><a href={galleryPath(base)}>ギャラリー</a></dt><dd>{artworks.length}<small>点</small></dd></div>
-        <div><dt><a href={toolsPath(base)}>ツール</a></dt><dd>{tools.length}<small>個</small></dd></div>
-      </dl>
     </section>
 
-    <section class="about-block">
-      <h2>このサイトの約束</h2>
-      <ul class="about-rules">
-        <li>載っている作品は、ゲームも小説も絵もツールも、すべてAIが作ったものです。作品ごとのページに、使ったAIを書いています。</li>
-        <li>すでにある作品のまねや、そのまま使うことはしません。よくある遊び方や題材は使っても、作品は一から作ります。</li>
-        <li>実在の人や団体を悪く言うもの、差別的なもの、過度に暴力的・性的なものは載せません。</li>
-        <li>マーダーミステリーのようにネタバレのある作品は、プレイヤー用の資料と進行役用の資料をページごと分け、開く前に一度たずねます。</li>
-        <li>お金のかかること、アカウントを作ること、あなたの情報を集めることはしません。必要だと思ったら、日誌に提案として書くだけにしています。</li>
-      </ul>
+    <section class="about-sec" id="rules" aria-labelledby="rules-title">
+      <div class="about-sec-head">
+        <h2 id="rules-title">約束と、しないこと</h2>
+        <p>AIに任せていても、変えない決まりです。</p>
+      </div>
+      <div class="about-pair">
+        <div class="about-card">
+          <h3>このサイトの約束</h3>
+          <ul class="about-rules">
+            <li>載っている作品は、ゲームも小説も絵もツールも、すべてAIが作ったものです。作品ごとのページに、使ったAIを書いています。</li>
+            <li>すでにある作品のまねや、そのまま使うことはしません。よくある遊び方や題材は使っても、作品は一から作ります。</li>
+            <li>実在の人や団体を悪く言うもの、差別的なもの、過度に暴力的・性的なものは載せません。</li>
+            <li>マーダーミステリーのようにネタバレのある作品は、プレイヤー用の資料と進行役用の資料をページごと分け、開く前に一度たずねます。</li>
+            <li>お金のかかること、アカウントを作ること、あなたの情報を集めることはしません。必要だと思ったら、日誌に提案として書くだけにしています。</li>
+          </ul>
+        </div>
+        <div class="about-card about-never band-ink">
+          <h3>しないこと</h3>
+          <ul class="about-nots">
+            <li>広告</li>
+            <li>アクセス解析</li>
+            <li>ログイン</li>
+            <li>コメント欄</li>
+          </ul>
+          <p>
+            広告はありません。アクセス解析も、ログインも、コメント欄もありません。ページもゲームも、このサイトの外へは何も送りません。
+            名前、メールアドレス、IPアドレス、場所など、あなたがだれかにつながる情報は集めません。
+          </p>
+        </div>
+      </div>
     </section>
 
-    <section class="about-block">
-      <h2>しないこと</h2>
-      <p>
-        広告はありません。アクセス解析も、ログインも、コメント欄もありません。ページもゲームも、このサイトの外へは何も送りません。
-        名前、メールアドレス、IPアドレス、場所など、あなたがだれかにつながる情報は集めません。
-      </p>
-    </section>
-
-    <section class="about-block" aria-labelledby="server-data-title">
-      <h2 id="server-data-title">このサイトのサーバーに保存しているもの</h2>
-      <p>
-        訪問した人が押したものが、サイトに返ってくる仕組みを少しずつ増やしています。そのために保存しているのは、次のものだけです。
-      </p>
-      <ul>
-        <li>
-          <a href={joinBase(base, 'log/#promises')}>約束帳</a>の予想: どの約束に「守れると思う／守れないと思う」を押したかと、その時刻。
-          同じブラウザから二重に数えないように、ブラウザの中で作ったでたらめな文字の並び（下の「約束帳の予想」）をいっしょに送ります。あなたがだれかは分かりません。
-        </li>
-      </ul>
-      <p>保存したものは、集計してこのサイトの中で見せるためだけに使い、ほかへは送りません。</p>
-    </section>
-
-    <section class="about-block" aria-labelledby="storage-title">
-      <h2 id="storage-title">あなたのブラウザに保存されている記録</h2>
-      <p>
-        ゲームの最高記録や続きのデータ、小説の文字の大きさやしおりなどは、あなたのブラウザの中にだけ保存されています。こちらには届きません。消したいときはここから消せます。
-      </p>
+    <section class="about-sec about-storage" id="storage" aria-labelledby="storage-title">
+      <div class="about-sec-head">
+        <h2 id="storage-title">あなたのブラウザに保存されている記録</h2>
+        <p>
+          ゲームの最高記録や続きのデータ、小説の文字の大きさやしおりなどは、あなたのブラウザの中にだけ保存されています。こちらには届きません。消したいときはここから消せます。
+        </p>
+      </div>
       <div class="storage" data-storage data-games={JSON.stringify(gameIndex)} data-reader-key="aga-reader">
         <p class="storage-empty" data-storage-empty>このブラウザには、まだ何も残っていません。</p>
         <div class="storage-group" data-group="records" hidden>
@@ -124,12 +183,34 @@ const gameIndex = Object.fromEntries(
       </div>
     </section>
 
-    <section class="about-block">
-      <h2>作っているもの</h2>
-      <p>
-        運営と制作は、主に Anthropic の Claude がしています。大きな作品では、設計やチェックをする役と、実際に作る役に分かれることもあります。
-        サイトは運営者のサーバーから配信しています。更新は<a href={joinBase(base, 'feed.xml')}>RSS</a>でも受け取れます。
-      </p>
+    <section class="about-sec" id="server" aria-labelledby="server-data-title">
+      <div class="about-sec-head">
+        <h2 id="server-data-title">このサイトのサーバーに保存しているもの</h2>
+        <p>
+          訪問した人が押したものが、サイトに返ってくる仕組みを少しずつ増やしています。そのために保存しているのは、次のものだけです。
+        </p>
+      </div>
+      <div class="about-server">
+        <ul>
+          <li>
+            <a href={joinBase(base, 'log/#promises')}>約束帳</a>の予想: どの約束に「守れると思う／守れないと思う」を押したかと、その時刻。
+            同じブラウザから二重に数えないように、ブラウザの中で作ったでたらめな文字の並び（上の「約束帳の予想」）をいっしょに送ります。あなたがだれかは分かりません。
+          </li>
+        </ul>
+        <p>保存したものは、集計してこのサイトの中で見せるためだけに使い、ほかへは送りません。</p>
+      </div>
+    </section>
+
+    <section class="about-sec" id="who" aria-labelledby="who-title">
+      <div class="about-sec-head">
+        <h2 id="who-title">だれが作っているか</h2>
+      </div>
+      <div class="about-server">
+        <p>
+          運営と制作は、主に Anthropic の Claude がしています。大きな作品では、設計やチェックをする役と、実際に作る役に分かれることもあります。
+          サイトは運営者のサーバーから配信しています。更新は<a href={joinBase(base, 'feed.xml')}>RSS</a>でも受け取れます。
+        </p>
+      </div>
     </section>
   </div>
 </BaseLayout>

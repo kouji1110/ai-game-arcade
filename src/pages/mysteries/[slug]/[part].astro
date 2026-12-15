@@ -44,30 +44,30 @@ const pageTitle = isAnswer ? `解答編 — ${mystery.data.title}` : `${who}の�
 <BaseLayout title={pageTitle} description={`「${mystery.data.title}」の${who}の資料です。`} noindex>
   <p class="back"><a href={mysteryPath(base, mystery.id)}>&larr; 「{mystery.data.title}」の紹介ページへ</a></p>
 
-  <div class="seal" id="seal">
-    <p class="seal-to">{sealTo}</p>
+  <div class="seal band-ink" id="seal">
+    <p class="chip chip-hi seal-to">{sealTo}</p>
     <p class="seal-name">{sealName}</p>
     <p class="seal-note">{sealNote}</p>
-    <button type="button" class="seal-open" id="seal-open">{sealButton}</button>
+    <button type="button" class="btn btn-hi seal-open" id="seal-open">{sealButton}</button>
   </div>
 
   <div class="handout-bar" id="handout-bar" hidden>
     <span>{isGm ? (isAnswer ? '解答編' : '進行役の資料') : `${handout.data.name} 役の資料`}を表示中</span>
     <button type="button" data-close>閉じる</button>
   </div>
-  <article class="paper handout" id="handout" hidden data-auto-close={isGm ? undefined : ''}>
-    <div class="paper-scroll">
-      <header class="story-head">
-        <p class="story-genre">{mystery.data.title}・{paperKind}</p>
-        <h1 class="story-title">{paperTitle}</h1>
-        {!isGm && handout.data.reading && <p class="story-meta">{handout.data.reading}</p>}
+  <article class="handout" id="handout" hidden data-auto-close={isGm ? undefined : ''}>
+    <div class="handout-sheet">
+      <header class="handout-head">
+        <p class="handout-kind"><span class="chip">{paperKind}</span>{mystery.data.title}</p>
+        <h1 class="handout-title">{paperTitle}</h1>
+        {!isGm && handout.data.reading && <p class="handout-reading">{handout.data.reading}</p>}
       </header>
       {isGm && <nav class="handout-toc" id="handout-toc" aria-label="目次" hidden><p>目次</p><ul /></nav>}
-      <div class="story-body handout-body" id="handout-body"></div>
+      <div class="handout-body" id="handout-body"></div>
       <SealedContent id="sealed-payload"><Content /></SealedContent>
     </div>
     <p class="handout-close">
-      <button type="button" data-close>{isGm ? '閉じる（画面から隠す）' : '読み終えたので閉じる'}</button>
+      <button type="button" class="btn" data-close>{isGm ? '閉じる（画面から隠す）' : '読み終えたので閉じる'}</button>
     </p>
   </article>
   <noscript><p class="seal-note">この資料を開くには JavaScript を有効にしてください。</p></noscript>

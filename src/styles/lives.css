@@ -1,0 +1,385 @@
+/* ---------- いくつもの一生 ----------
+   Every person has a colour of their own (--hue, from lifeHues). Put class "hue" and
+   style="--hue: N" on an element to get the three tones below. */
+
+.hue {
+  --pc: oklch(0.62 0.19 var(--hue));
+  --pc-soft: oklch(0.955 0.035 var(--hue));
+  --pc-mid: oklch(0.89 0.07 var(--hue));
+  --pc-ink: oklch(0.42 0.15 var(--hue));
+}
+
+@media (prefers-color-scheme: dark) {
+  .hue {
+    --pc: oklch(0.74 0.17 var(--hue));
+    --pc-soft: oklch(0.25 0.045 var(--hue));
+    --pc-mid: oklch(0.34 0.08 var(--hue));
+    --pc-ink: oklch(0.86 0.1 var(--hue));
+  }
+}
+
+/* A person named inside a line of someone else's life. */
+.life-mention {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: 0.92em;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--pc, var(--text));
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+.life-mention:hover {
+  background: var(--pc-mid, var(--hi));
+  text-decoration-color: transparent;
+  border-radius: 4px;
+}
+
+.life-place {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.life-place::after {
+  content: '地図';
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  font-family: var(--sans);
+  font-size: 0.6em;
+  font-weight: 700;
+  vertical-align: 0.25em;
+}
+
+/* A small name tag with the person's colour dot. */
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 800;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.who::before {
+  content: '';
+  flex: none;
+  width: 0.72em;
+  height: 0.72em;
+  border-radius: 50%;
+  background: var(--pc);
+}
+
+/* ---------- Index ---------- */
+
+.lives-hero {
+  padding: 56px 0 40px;
+}
+
+.lives-hero h1 {
+  margin: 0 0 20px;
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.lives-lead {
+  max-width: 34em;
+  margin: 0;
+  font-size: var(--fs-lg);
+  line-height: 1.9;
+}
+
+.lives-lead mark {
+  padding: 0.1em 0.2em;
+  background: var(--hi);
+  color: var(--on-hi);
+  font-weight: 700;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.lives-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 36px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.lives-stats b {
+  margin-right: 4px;
+  font-family: var(--display);
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.lives-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 32px 0 0;
+}
+
+.lives-panel {
+  margin: 0 0 56px;
+  padding: 28px 32px 24px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.lives-panel .sec-head {
+  margin-bottom: 14px;
+}
+
+.lives-resume {
+  margin: 0 0 56px;
+  padding: 24px 28px;
+  border-radius: var(--r-lg);
+  background: var(--hi-soft);
+}
+
+.lives-resume[hidden] {
+  display: none;
+}
+
+.lives-resume h2 {
+  margin: 0 0 14px;
+  font-size: var(--fs-lg);
+}
+
+.lives-resume ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lives-resume a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 56px;
+  justify-content: center;
+  padding: 8px 20px;
+  border-radius: var(--r-md);
+  background: var(--text);
+  color: var(--bg);
+  text-decoration: none;
+}
+
+.lives-resume a:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.lives-resume strong {
+  font-weight: 800;
+}
+
+.lives-resume span {
+  font-size: var(--fs-xs);
+  opacity: 0.8;
+}
+
+.lives-shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.life-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 24px 24px 20px;
+  border-radius: var(--r-lg);
+  background: var(--pc-soft);
+  color: var(--text);
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.life-card:hover {
+  background: var(--pc-mid);
+}
+
+.life-card .life-born {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--pc-ink);
+}
+
+.life-card .life-born::before {
+  content: '';
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--pc);
+}
+
+.life-name {
+  margin: 10px 0 8px;
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.life-card .life-desc {
+  margin: 0 0 18px;
+  font-size: var(--fs-sm);
+  line-height: 1.75;
+}
+
+/* One square per year written; a darker square has a longer scene. */
+.life-years {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: auto;
+}
+
+.life-years i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--pc);
+}
+
+.life-years i.scene {
+  background: var(--text);
+}
+
+.life-card .life-progress {
+  margin-top: 10px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--pc-ink);
+}
+
+.life-news {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+}
+
+.life-news[hidden] {
+  display: none;
+}
+
+.lives-foot {
+  margin: 14px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.lives-links {
+  margin: 56px 0 0;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.lives-links summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-height: 64px;
+  padding: 18px 28px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.lives-links summary::-webkit-details-marker {
+  display: none;
+}
+
+.lives-links summary::after {
+  content: '開く';
+  margin-left: auto;
+  padding: 4px 14px;
+  border-radius: var(--r-pill);
+  background: var(--text);
+  color: var(--bg);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+
+.lives-links[open] summary::after {
+  content: '閉じる';
+}
+
+.lives-sub-like {
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+
+.ll-hint {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.lives-links ul {
+  margin: 0;
+  padding: 0 28px 24px;
+  list-style: none;
+}
+
+.lives-links li {
+  display: grid;
+  grid-template-columns: 13em minmax(0, 1fr);
+  gap: 4px 20px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.ll-who {
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.ll-line {
+  font-family: var(--mincho);
+  line-height: 1.9;
+}
+
+.lives-note {
+  max-width: 44em;
+  margin: 32px 0 0;
+  font-size: var(--fs-sm);
+  line-height: 1.8;
+  color: var(--muted);
+}

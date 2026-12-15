@@ -17,6 +17,9 @@ export const CURATED: Record<Ref, Ref[]> = {
   'tool:koe-no-jikan': ['story:kanpai-no-mae-ni-sanpun', 'tool:tsumetaku-mienai', 'game:yosoku-henkan'],
   'game:kaiyaku': ['game:hikitsugi-memo', 'tool:tsumetaku-mienai', 'game:yosoku-henkan'],
   'game:hikitsugi-memo': ['game:kaiyaku', 'story:kawari-ni-ayamarimasu-01', 'game:kidoku-tsukezu'],
+  'game:sekigae': ['game:kairanban', 'game:otsuri', 'game:oshiire'],
+  'game:kairanban': ['game:sekigae', 'game:otsuri', 'game:jubako-zume'],
+  'game:otsuri': ['game:sekigae', 'game:kairanban', 'game:mannaka-no-ji'],
   'tool:kuji': ['game:jidou-door', 'tool:koe-no-jikan', 'story:yoku-aru-goshitsumon'],
 };
 
@@ -83,6 +86,9 @@ export function nextPicks(current: Ref, available: ReadonlySet<Ref> | readonly R
  * ただの日替わりにすると、送られて来た人が最初に押す1本が日によって当たり外れになるため。
  */
 export const TODAY_PICKS: Ref[] = [
+  'game:sekigae',
+  'game:kairanban',
+  'game:otsuri',
   'game:jidou-door',
   'game:yosoku-henkan',
   'story:yoku-aru-goshitsumon',

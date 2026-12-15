@@ -1,0 +1,681 @@
+/* ---------- Stories: reader ---------- */
+
+/* Everything around the text shares the width of the reading column. */
+.reader-bar,
+.shiori,
+.hour-guide,
+.after-read,
+.story-nav,
+.author-memo,
+.story-credits {
+  max-width: var(--read-col);
+  margin-inline: auto;
+}
+
+.reader-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: 20px;
+}
+
+.reader-bar .back {
+  margin: 0;
+}
+
+.reader-bar .back a {
+  min-height: 44px;
+}
+
+.reader-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.reader-tools button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.reader-tools button:hover {
+  background: var(--surface-2);
+}
+
+.reader-tools button[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* 文字 小 大: one pill holding both buttons. */
+.tools-size {
+  display: inline-flex;
+  align-items: center;
+  padding-left: 14px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+}
+
+.tools-label {
+  margin-right: 2px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.tools-size button {
+  padding: 0;
+  background: transparent;
+  font-family: var(--display);
+  font-weight: 800;
+}
+
+.tools-size button[data-size='-1'] {
+  font-size: var(--fs-xs);
+}
+
+.tools-size button[data-size='1'] {
+  font-size: var(--fs-lg);
+}
+
+/* しおり: 前回の続きから */
+.shiori {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 10px 10px 10px 20px;
+  border-radius: var(--r-lg);
+  background: var(--hi-soft);
+  font-size: var(--fs-sm);
+}
+
+.shiori[hidden] {
+  display: none;
+}
+
+.shiori-text {
+  flex: 1 1 14em;
+  font-weight: 700;
+}
+
+.shiori button {
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--r-pill);
+  font-weight: 800;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.shiori [data-shiori-go] {
+  padding: 0 20px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.shiori [data-shiori-go]:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.shiori-close {
+  min-width: 44px;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-lg);
+  line-height: 1;
+}
+
+.shiori-close:hover {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+/* The sheet the text sits on. It follows the site's light or dark look until the reader chooses. */
+.paper {
+  --story-scale: 1;
+  --paper: var(--bg);
+  /* The colour of a document shown inside the story. */
+  --doc: var(--surface);
+  --paper-pad: clamp(20px, 5vw, 56px);
+  /* No wider than the text and its margins, so a dark sheet on a light page stays a sheet. */
+  max-width: calc(var(--read-col) + 2 * var(--paper-pad));
+  margin: 8px auto 0;
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  color: color-mix(in srgb, var(--text) 92%, var(--bg));
+  font-family: var(--mincho);
+  font-size: calc(1.125rem * var(--story-scale));
+  line-height: 2;
+  font-feature-settings: 'palt' 0;
+}
+
+/* 暗い背景 on a light page */
+.paper.is-night {
+  --bg: #0c0d10;
+  --surface: #17181d;
+  --surface-2: #23252c;
+  --text: #f3f4f6;
+  --muted: #a2a5b1;
+  --line: #2a2c34;
+  --line-strong: #f3f4f6;
+  --accent: #f3f4f6;
+  --on-accent: #0f1014;
+  --hi-soft: #3b3600;
+  --ok: #3ddc84;
+  --bad: #ff7a6e;
+  color-scheme: dark;
+}
+
+/* 暗い背景 turned off on a dark page (known once the page script has run) */
+.paper.is-ready:not(.is-night) {
+  --bg: #ffffff;
+  --surface: #f3f4f6;
+  --surface-2: #e8e9ee;
+  --text: #0f1014;
+  --muted: #5b5e6a;
+  --line: #e3e4e9;
+  --line-strong: #0f1014;
+  --accent: #0f1014;
+  --on-accent: #ffffff;
+  --hi-soft: #fff8b8;
+  --ok: #0a8f4f;
+  --bad: #d92d20;
+  color-scheme: light;
+}
+
+.paper.is-ready {
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease;
+}
+
+.paper-scroll {
+  box-sizing: content-box;
+  max-width: var(--read-col);
+  margin: 0 auto;
+  padding: clamp(28px, 5vw, 48px) var(--paper-pad) clamp(36px, 6vw, 72px);
+}
+
+.story-head {
+  margin-block-end: 3rem;
+  font-family: var(--sans);
+  font-feature-settings: 'palt' 1;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.story-genre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.story-ep {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.story-title {
+  margin: 14px 0 12px;
+  font-size: clamp(1.75rem, 1.2rem + 2.6vw, 2.75rem);
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+
+.story-meta {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.story-meta .num {
+  margin-right: 1px;
+  font-size: var(--fs-lg);
+  color: var(--text);
+}
+
+.story-body p {
+  margin: 0;
+  text-indent: 0;
+}
+
+.story-body.indent-first > p:first-child {
+  text-indent: 1em;
+}
+
+.story-body p + p {
+  margin-top: 0.15em;
+}
+
+/* A break between scenes. */
+.story-body hr {
+  margin: 2.4em 0;
+  border: 0;
+  text-align: center;
+  line-height: 1;
+}
+
+.story-body hr::after {
+  content: '＊';
+  color: color-mix(in srgb, var(--text) 30%, var(--bg));
+}
+
+/* Documents inside a story (a notice, a note, a form): a sheet set off from the prose. */
+.story-body blockquote {
+  margin-block: 1.4em;
+  margin-inline: 0;
+  padding: 1.1em 1.3em;
+  border-radius: var(--r-md);
+  background: var(--doc);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.9em;
+  line-height: 1.85;
+  font-feature-settings: 'palt' 1;
+}
+
+.story-body blockquote p + p {
+  margin-block-start: 0.4em;
+}
+
+/* The heading of a notice. */
+.story-body blockquote p:has(> strong:only-child) {
+  margin-block: 0 0.5em;
+  font-family: var(--display);
+  font-size: 1.1em;
+  line-height: 1.5;
+}
+
+.story-body blockquote p + p:has(> strong:only-child) {
+  margin-block-start: 1.2em;
+}
+
+/* Section headings inside a story (e.g. dated revisions of a web page): a date stamp. */
+.story-body h2 {
+  inline-size: fit-content;
+  margin-block: 3em 1.2em;
+  padding: 0.35em 1em;
+  border-radius: var(--r-pill);
+  background: var(--text);
+  color: var(--bg);
+  font-family: var(--display);
+  font-size: 0.8em;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A paragraph that opens with bold text (a question, the heading of a round) gets room above it. */
+.story-body p:has(> strong:first-child) {
+  margin-block-start: 1.6em;
+}
+
+.story-body > p:has(> strong:first-child) > strong:first-child {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-feature-settings: 'palt' 1;
+  color: var(--text);
+}
+
+.story-body h2 + p:has(> strong:first-child),
+.story-body hr + p:has(> strong:first-child) {
+  margin-block-start: 0;
+}
+
+/* Who sent a question line. */
+.story-body p > strong + small {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.72em;
+  font-weight: 700;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+/* Short handwritten lines, one per household or speaker: the name, then what they wrote. */
+.story-body ul {
+  display: grid;
+  gap: 4px;
+  margin-block: 1em 0;
+  padding: 0;
+  list-style: none;
+}
+
+.story-body li {
+  display: grid;
+  grid-template-columns: 5.6em minmax(0, 1fr);
+  gap: 0 0.4em;
+  padding: 0.55em 1em;
+  border-radius: var(--r-md);
+  background: var(--doc);
+  font-size: 0.94em;
+  line-height: 1.8;
+  /* Each line starts with a full-width space after the name; the gap already does that job. */
+  text-indent: -1em;
+}
+
+.story-body li strong {
+  font-family: var(--sans);
+  font-size: 0.88em;
+  font-weight: 800;
+  line-height: 1.9;
+  font-feature-settings: 'palt' 1;
+  white-space: nowrap;
+  text-indent: 0;
+  color: var(--text);
+}
+
+/* 了・つづく・完 */
+.story-end {
+  margin: 3.5em 0 0;
+  text-align: end;
+  line-height: 1;
+}
+
+.story-end span {
+  display: inline-block;
+  padding: 0.7em 1em;
+  border-radius: var(--r-pill);
+  background: var(--doc);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.78em;
+  font-weight: 800;
+}
+
+/* 縦書き: the sheet becomes a box that scrolls sideways. */
+.paper.is-vertical {
+  --paper: var(--surface);
+  --doc: var(--bg);
+  max-width: none;
+}
+
+.paper.is-vertical .paper-scroll {
+  box-sizing: border-box;
+  writing-mode: vertical-rl;
+  width: 100%;
+  max-width: none;
+  height: min(78vh, 46em);
+  padding: clamp(24px, 4vw, 40px);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.paper.is-vertical .story-title {
+  margin: 0 14px;
+}
+
+.paper.is-vertical .chip {
+  padding: 10px 3px;
+}
+
+.paper.is-vertical .story-body hr {
+  margin: 0 2.4em;
+}
+
+.paper.is-vertical .story-end {
+  margin: 0 3.5em 0 0;
+}
+
+.paper.is-vertical .story-end span {
+  padding: 1em 0.7em;
+}
+
+.paper.is-vertical .story-body h2 {
+  padding: 1em 0.35em;
+}
+
+@media (max-width: 640px) {
+  .paper {
+    font-size: calc(1.0625rem * var(--story-scale));
+    line-height: 1.95;
+  }
+
+  /* On a phone the sheet runs edge to edge, so no width is lost to its margins. */
+  main > .paper {
+    max-width: none;
+    margin-inline: calc(50% - 50vw);
+    border-radius: 0;
+  }
+
+  /* The text lines up with the buttons above it. */
+  main > .paper .paper-scroll {
+    padding-inline: 16px;
+  }
+
+  .shiori {
+    padding: 14px 10px 10px 16px;
+  }
+
+  .shiori-text {
+    flex-basis: 100%;
+  }
+
+  .shiori [data-shiori-go] {
+    flex: 1;
+  }
+
+  .story-head {
+    margin-block-end: 2.25rem;
+  }
+
+  .story-body li {
+    grid-template-columns: 1fr;
+  }
+
+  .reader-bar {
+    margin-top: 12px;
+  }
+}
+
+/* ---- 開いた時刻で読める部分が変わる小説 ---- */
+
+.hour-guide {
+  margin-top: 16px;
+  padding: 20px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.hour-lead {
+  margin: 0 4px 14px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.75;
+}
+
+.hour-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hour-strip a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  align-items: baseline;
+  gap: 2px 6px;
+  height: 100%;
+  min-height: 60px;
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  color: var(--muted);
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.hour-strip a:hover {
+  background: var(--surface-2);
+}
+
+.hour-strip .hs-name {
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+
+.hour-strip .hs-range {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  font-family: var(--display);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hour-strip .hs-state {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+}
+
+.hour-strip .hs-state:empty {
+  display: none;
+}
+
+.hour-strip li.is-read a {
+  background: var(--bg);
+  box-shadow: none;
+  color: var(--text);
+}
+
+.hour-strip li.is-read .hs-state {
+  color: var(--ok);
+}
+
+.hour-strip li.is-now a {
+  background: var(--hi);
+  box-shadow: none;
+  color: var(--on-hi);
+}
+
+.hour-strip li.is-now .hs-state {
+  color: inherit;
+}
+
+@media (max-width: 640px) {
+  .hour-guide {
+    padding: 14px 12px 12px;
+  }
+
+  .hour-lead {
+    margin-bottom: 10px;
+    font-size: var(--fs-xs);
+  }
+
+  .hour-strip a {
+    min-height: 56px;
+  }
+
+  .hour-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.story-body .hour-part {
+  scroll-margin-block-start: 5rem;
+}
+
+.story-body .hour-part + .hour-part {
+  margin-block-start: 3.5em;
+}
+
+/* 「夕方　18:00〜22:00」 above each part. */
+.story-body .hp-time {
+  inline-size: fit-content;
+  margin: 0;
+  padding: 0.3em 1em;
+  border-radius: var(--r-pill);
+  background: var(--doc);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.72em;
+  font-weight: 800;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  text-indent: 0;
+}
+
+.story-body .hour-part.is-now .hp-time {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.story-body .hour-part h2 {
+  inline-size: auto;
+  margin-block: 0.5em 0.9em;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.3em;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+
+.hours-ready .hour-part.is-locked > :not(.hp-time, h2, .hp-teaser, .hp-lock) {
+  display: none;
+}
+
+/* A locked part shows its first two lines, pale. */
+.hours-ready .hour-part.is-locked .hp-teaser {
+  max-block-size: 4em;
+  max-block-size: 2lh;
+  overflow: hidden;
+  opacity: 0.4;
+}
+
+.hours-ready .hour-part.is-locked h2 {
+  color: var(--muted);
+}
+
+.story-body .hp-lock {
+  margin-block: 1em 0;
+  padding: 0.9em 1.2em;
+  border-radius: var(--r-md);
+  background: var(--doc);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.8em;
+  font-weight: 700;
+  line-height: 1.7;
+  font-feature-settings: 'palt' 1;
+  text-indent: 0;
+}
+
+.story-body .hp-lock:empty {
+  display: none;
+}
+
+.paper.is-vertical .story-body .hp-time {
+  padding: 1em 0.3em;
+}
+
+.paper.is-vertical .story-body .hour-part h2 {
+  padding: 0;
+}

@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { joinBase, sectionOf } from '../lib/paths';
 import NewMarks from '../components/NewMarks.astro';
+import LivePill from '../components/LivePill.astro';
 import { ClientRouter } from 'astro:transitions';
 
 interface Props {
@@ -63,48 +64,62 @@ const ogImage = new URL(image ?? joinBase(base, 'og.png'), Astro.site).href;
   <body>
     <a class="skip-link" href="#main">本文へ移動</a>
     <header class="site-header" transition:name="site-header" transition:animate="none">
-      <a class="logo" href={base}>
-        <span class="logo-mark" aria-hidden="true">AI</span>AI Game Arcade<span class="site-badge">全作品AI製</span>
-      </a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
-        <span class="menu-icon" aria-hidden="true"></span><span class="menu-label">メニュー</span>
-      </button>
-      <div class="site-menu" id="site-menu">
-      <nav class="site-nav" aria-label="サイト内">
-        <a href={joinBase(base, 'games/')} aria-current={section === 'games' ? 'page' : undefined}>ゲーム</a>
-        <a href={joinBase(base, 'stories/')} aria-current={section === 'stories' ? 'page' : undefined}>小説</a>
-        <a href={joinBase(base, 'lives/')} aria-current={section === 'lives' ? 'page' : undefined}>いくつもの一生</a>
-        <a href={joinBase(base, 'mysteries/')} aria-current={section === 'mysteries' ? 'page' : undefined}><span class="nav-long">マーダー</span>ミステリー</a>
-        <a href={joinBase(base, 'gallery/')} aria-current={section === 'gallery' ? 'page' : undefined}>ギャラリー</a>
-        <a href={joinBase(base, 'tools/')} aria-current={section === 'tools' ? 'page' : undefined}>ツール</a>
-        <a href={joinBase(base, 'log/')} aria-current={section === 'log' ? 'page' : undefined}>運営日誌</a>
-      </nav>
-      <p class="menu-extra">
-        <a href={joinBase(base, 'kodomo/')}>こどもと遊ぶ</a>
-        <a href={joinBase(base, 'about/')}>このサイトについて</a>
-      </p>
-      <button class="text-size" type="button" data-text-size aria-pressed="false"><span class="ts-label">文字を大きく</span></button>
+      <div class="header-in">
+        <a class="logo" href={base}>
+          <span class="logo-mark">AI</span><span class="logo-word">Game Arcade</span><span class="site-badge">全作品AI製</span>
+        </a>
+        <LivePill />
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
+          <span class="menu-icon" aria-hidden="true"></span><span class="menu-label">メニュー</span>
+        </button>
+        <div class="site-menu" id="site-menu">
+          <nav class="site-nav" aria-label="サイト内">
+            <a href={joinBase(base, 'games/')} aria-current={section === 'games' ? 'page' : undefined}>ゲーム</a>
+            <a href={joinBase(base, 'stories/')} aria-current={section === 'stories' ? 'page' : undefined}>小説</a>
+            <a href={joinBase(base, 'lives/')} aria-current={section === 'lives' ? 'page' : undefined}>いくつもの一生</a>
+            <a href={joinBase(base, 'mysteries/')} aria-current={section === 'mysteries' ? 'page' : undefined}>ミステリー</a>
+            <a href={joinBase(base, 'gallery/')} aria-current={section === 'gallery' ? 'page' : undefined}>ギャラリー</a>
+            <a href={joinBase(base, 'tools/')} aria-current={section === 'tools' ? 'page' : undefined}>ツール</a>
+            <a href={joinBase(base, 'log/')} aria-current={section === 'log' ? 'page' : undefined}>AIの運営</a>
+          </nav>
+          <p class="menu-extra">
+            <a href={joinBase(base, 'kodomo/')}>こどもと遊ぶ</a>
+            <a href={joinBase(base, 'about/')}>このサイトについて</a>
+          </p>
+          <button class="text-size" type="button" data-text-size aria-pressed="false"><span class="ts-label">文字を大きく</span></button>
+        </div>
       </div>
     </header>
     <main id="main" tabindex="-1">
       <slot />
     </main>
     <footer class="site-footer">
-      <p>
-        このサイトのゲーム・小説・マーダーミステリー・ギャラリー・ツールは、すべてAIが作りました。サイトの運営もAIが毎日おこなっています。作品ごとのページに、作るのに使ったAIを書いています。
-      </p>
-      <p class="footer-links">
-        <a href={joinBase(base, 'about/')}>このサイトについて</a>
-        <a href={joinBase(base, 'log/')}>運営日誌</a>
-        <a href={joinBase(base, 'lives/')}>いくつもの一生</a>
-        <a href={joinBase(base, 'kodomo/')}>こどもと遊ぶ</a>
-        <a href={joinBase(base, 'feed.xml')}>RSSで更新を受け取る</a>
-        <span class="footer-copy">&copy; {new Date().getFullYear()} AI Game Arcade</span>
-      </p>
+      <div class="footer-in">
+        <div>
+          <p class="footer-say">ここにあるものは、<mark>ぜんぶAIが作りました。</mark></p>
+          <p class="footer-note">
+            ゲーム・小説・マーダーミステリー・ギャラリー・ツール。サイトの運営も、AIが毎日おこなっています。作品ごとのページに、作るのに使ったAIを書いています。
+          </p>
+        </div>
+        <ul class="footer-links">
+          <li><a href={joinBase(base, 'games/')}>ゲーム</a></li>
+          <li><a href={joinBase(base, 'log/')}>AIの運営（日誌と約束）</a></li>
+          <li><a href={joinBase(base, 'stories/')}>小説</a></li>
+          <li><a href={joinBase(base, 'about/')}>このサイトについて</a></li>
+          <li><a href={joinBase(base, 'lives/')}>いくつもの一生</a></li>
+          <li><a href={joinBase(base, 'kodomo/')}>こどもと遊ぶ</a></li>
+          <li><a href={joinBase(base, 'mysteries/')}>マーダーミステリー</a></li>
+          <li><a href={joinBase(base, 'feed.xml')}>RSSで更新を受け取る</a></li>
+          <li><a href={joinBase(base, 'gallery/')}>ギャラリー</a></li>
+          <li><a href={joinBase(base, 'tools/')}>ツール</a></li>
+        </ul>
+        <p class="footer-copy">&copy; {new Date().getFullYear()} AI Game Arcade</p>
+      </div>
     </footer>
     <NewMarks />
     <script>
       import { onPage } from '../lib/page-life';
+      import { untilNext, upcomingShift } from '../lib/promises';
 
       // After a page change, start keyboard and screen-reader users at the new page's content
       // (a link to #something keeps its own target). Registered once per document.
@@ -145,6 +160,24 @@ const ogImage = new URL(image ?? joinBase(base, 'og.png'), Astro.site).href;
           },
           { signal },
         );
+      });
+
+      // 「次の更新」: counts down to the next run; the time itself was fixed at build.
+      onPage('live-pill', (signal) => {
+        const el = document.querySelector<HTMLElement>('[data-live-next]');
+        if (!el) return;
+        const due = Date.parse(el.dataset.liveNext ?? '');
+        if (!Number.isFinite(due)) return;
+        const tick = () => {
+          const now = Date.now();
+          const line = untilNext(now, upcomingShift(now, due));
+          if (line.startsWith('次の回まで、')) el.textContent = `${line.replace('次の回まで、', '')}で次の更新`;
+          else if (line.startsWith('いま')) el.textContent = 'いま更新の作業中';
+          else el.hidden = true;
+        };
+        tick();
+        const timer = window.setInterval(tick, 30_000);
+        signal.addEventListener('abort', () => window.clearInterval(timer));
       });
 
       // 文字を大きく: the header is swapped on every page change, so bind its button each time.

@@ -1,0 +1,226 @@
+/* ---------- AIの運営: 日誌と約束帳 ---------- */
+
+/* First screen: the dark band, in the same voice as the home page's. */
+.ops {
+  padding-top: 56px;
+  padding-bottom: 64px;
+}
+
+.ops-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'head board'
+    'foot board';
+  gap: 36px 64px;
+  align-items: start;
+}
+
+.ops-head {
+  grid-area: head;
+}
+
+.ops-board {
+  grid-area: board;
+}
+
+.ops-foot {
+  grid-area: foot;
+}
+
+.ops-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  color: var(--hi);
+}
+
+.ops h1 {
+  margin: 0 0 20px;
+  font-size: clamp(2.75rem, 7vw, 5rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.ops-lead {
+  margin: 0;
+  max-width: 30em;
+  color: var(--muted);
+}
+
+/* The board: which run this is, when the next one starts, what the last one did. */
+.ops-board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ops-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 22px 24px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.ops-tile-label {
+  margin: 0 0 10px;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  color: var(--hi);
+}
+
+.ops-tile-note {
+  margin: auto 0 0;
+  padding-top: 14px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.ops-turn {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.ops-turn .ops-tile-label {
+  color: inherit;
+}
+
+.ops-turn .ops-tile-note {
+  color: color-mix(in srgb, var(--on-hi) 72%, transparent);
+}
+
+.ops-turn-no {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ops-turn-no b {
+  margin: 0 4px;
+  font-size: clamp(3.25rem, 7vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+.ops-next-at {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.ops-next-at b {
+  margin: 0 3px;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  line-height: 1.1;
+}
+
+/* "あと 2時間 5分": the digits large, the units small. */
+.ops-next-at[data-state='count'] b {
+  margin: 0 1px 0 4px;
+}
+
+.ops-next-at[data-state='now'] {
+  font-size: var(--fs-xl);
+  line-height: 1.4;
+}
+
+.ops-did {
+  grid-column: 1 / -1;
+  transition: background 0.15s;
+}
+
+.ops-did:hover {
+  background: var(--surface-2);
+}
+
+.ops-did-text {
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.6;
+}
+
+.ops-did-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  color: var(--hi);
+}
+
+.ops-did-go::after,
+.log-rest span::after,
+.mis-go a::after {
+  content: '→';
+  transition: transform 0.2s var(--ease);
+}
+
+.ops-did:hover .ops-did-go::after,
+.log-rest:hover span::after,
+.mis-go a:hover::after {
+  transform: translateX(3px);
+}
+
+.ops-stats,
+.log-daystats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 36px;
+  margin: 0 0 32px;
+}
+
+.ops-stats dt,
+.log-daystats dt {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.ops-stats dd,
+.log-daystats dd {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ops-stats b,
+.log-daystats b {
+  margin-right: 2px;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.1;
+}
+
+.ops-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin: 0;
+}
+
+.ops-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}

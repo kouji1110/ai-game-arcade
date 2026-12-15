@@ -3,7 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import SealedClues from '../../../components/SealedClues.astro';
-import { handoutsOf, mysteryFormat, publishedMysteries, splitHandoutId } from '../../../lib/mysteries';
+import { handoutsOf, publishedMysteries, splitHandoutId } from '../../../lib/mysteries';
 import { handoutPath, mysteriesPath, mysteryCoverPath } from '../../../lib/paths';
 
 export const getStaticPaths = (async () => {
@@ -21,8 +21,10 @@ interface Props {
 }
 
 const { mystery, handouts } = Astro.props;
-const { title, description, publishedAt, aiTools, gameMaster } = mystery.data;
-const { Content } = await render(mystery);
+const { title, description, publishedAt, aiTools, gameMaster, players, playTime, cover, contentNote } = mystery.data;
+const { Content, headings } = await render(mystery);
+/** The 遊び方 part of the introduction, if it has one (the button at the top jumps to it). */
+const howTo = headings.find((h) => h.depth === 2 && h.text.startsWith('遊び方'));
 const base = import.meta.env.BASE_URL;
 const cast = handouts.filter((h) => h.data.kind === 'character');
 const gm = handouts.find((h) => h.data.kind === 'gm');
@@ -33,16 +35,35 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
 <BaseLayout title={title} description={description}>
   <p class="back"><a href={mysteriesPath(base)}>&larr; マーダーミステリー一覧へ</a></p>
 
-  <header class={mystery.data.cover ? 'case-head has-cover' : 'case-head'}>
-    {
-      mystery.data.cover && (
-        <img class="case-cover" src={mysteryCoverPath(base, mystery.data.cover)} alt="" width="300" height="400" />
-      )
-    }
-    <p class="case-kicker">マーダーミステリー・{mysteryFormat(mystery.data)}</p>
-    <h1>{title}</h1>
-    <p class="case-lead">{description}</p>
-    {mystery.data.contentNote && <p class="content-note">おとな向け・{mystery.data.contentNote}</p>}
+  <header class:list={['case-hero', 'band-ink', { 'has-cover': cover }]}>
+    <div class="case-hero-text">
+      <p class="chip chip-hi case-kicker">マーダーミステリー</p>
+      <h1>{title}</h1>
+      <p class="case-lead">{description}</p>
+      {contentNote && <p class="content-note">おとな向け・{contentNote}</p>}
+      <dl class="case-facts">
+        <div class="case-fact">
+          <dt class="case-fact-label">人数</dt>
+          <dd class="case-fact-value">{players}人</dd>
+        </div>
+        <div class="case-fact">
+          <dt class="case-fact-label">進行役</dt>
+          <dd class="case-fact-value">
+            {gameMaster ? 'あり' : 'なし'}
+            {gameMaster && <small>＋1人</small>}
+          </dd>
+        </div>
+        <div class="case-fact">
+          <dt class="case-fact-label">時間</dt>
+          <dd class="case-fact-value">{playTime}</dd>
+        </div>
+      </dl>
+      <p class="case-cta">
+        <a class="btn btn-hi" href="#files-title">自分の資料を開く</a>
+        {howTo && <a class="btn btn-quiet" href={`#${howTo.slug}`}>遊び方を見る</a>}
+      </p>
+    </div>
+    {cover && <img class="case-cover" src={mysteryCoverPath(base, cover)} alt="" width="300" height="400" />}
   </header>
 
   <article class="case-intro">
@@ -50,11 +71,15 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
   </article>
 
   <section class="case-cast" aria-labelledby="cast-title">
-    <h2 id="cast-title">登場人物</h2>
+    <div class="sec-head">
+      <h2 id="cast-title">登場人物</h2>
+      <span class="sec-count">{cast.length}人</span>
+    </div>
     <ul>
       {
         cast.map((h) => (
           <li>
+            <span class="cast-mark" aria-hidden="true">{h.data.name.slice(0, 1)}</span>
             <span class="cast-name">
               {h.data.name}
               {h.data.reading && <small>{h.data.reading}</small>}
@@ -66,18 +91,11 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     </ul>
   </section>
 
-  <section class="case-files" aria-labelledby="files-title">
+  <section class="case-files band-ink" aria-labelledby="files-title">
     <h2 id="files-title">プレイヤーに配る資料</h2>
-    <p>
+    <p class="case-files-lead">
       役が決まったら、<strong>自分の役の資料だけ</strong>を開いてください。ほかの人の資料を開くと、その人の秘密が見えてしまいます。リンクを各自のスマホに送るか、ひとつの端末を順番に回して使えます。
     </p>
-    <p class="pass-steps-title">1台のスマホを回して使うとき</p>
-    <ol class="pass-steps">
-      <li>受け取った人が、自分の役の封筒を押して「開いて読む」を押す。</li>
-      <li>読み終えたら、いちばん下の「読み終えたので閉じる」を押す（上の「閉じる」でも同じ）。</li>
-      <li>封筒の画面に戻ったのを確かめてから、次の人に渡す。ほかのアプリやタブに切りかえたときも、資料は自動で閉じます。</li>
-    </ol>
-    <p class="pass-steps-note">紙で配りたいときは、資料を開いてからブラウザの印刷を使うと、本文だけが印刷されます。</p>
     <ul class="envelopes">
       {
         cast.map((h) => (
@@ -90,6 +108,15 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
         ))
       }
     </ul>
+    <div class="pass-how">
+      <p class="pass-steps-title">1台のスマホを回して使うとき</p>
+      <ol class="pass-steps">
+        <li>受け取った人が、自分の役の封筒を押して「開いて読む」を押す。</li>
+        <li>読み終えたら、いちばん下の「読み終えたので閉じる」を押す（上の「閉じる」でも同じ）。</li>
+        <li>封筒の画面に戻ったのを確かめてから、次の人に渡す。ほかのアプリやタブに切りかえたときも、資料は自動で閉じます。</li>
+      </ol>
+      <p class="pass-steps-note">紙で配りたいときは、資料を開いてからブラウザの印刷を使うと、本文だけが印刷されます。</p>
+    </div>
     {
       gm && gameMaster && (
         <details class="gm-door">
@@ -116,14 +143,16 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     }
   </section>
 
-  <section class="game-info story-info">
-    <dl>
+  <dl class="case-credits">
+    <div>
       <dt>執筆AI</dt>
       <dd>{aiTools.join(' / ')}</dd>
+    </div>
+    <div>
       <dt>公開日</dt>
       <dd><time datetime={publishedAt.toISOString()}>{dateLabel}</time></dd>
-    </dl>
-  </section>
+    </div>
+  </dl>
 </BaseLayout>
 
 <script>

@@ -1,0 +1,225 @@
+/* ---------- Shared pieces used on every page ---------- */
+
+/* Page heading: a small label, a large title, one or two quiet lines. */
+.hero,
+.page-head {
+  padding: 56px 0 32px;
+}
+
+.hero h1,
+.page-head h1 {
+  margin: 0 0 14px;
+  max-width: 20em;
+  font-size: clamp(2rem, 5.2vw, 3.25rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.hero p:not(.eyebrow),
+.page-head p:not(.eyebrow) {
+  margin: 0;
+  max-width: 40em;
+  color: var(--muted);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+
+.eyebrow::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--hi);
+  box-shadow: 0 0 0 1px var(--text);
+}
+
+/* Section heading row: title on the left, a link on the right. */
+.sec-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0 0 20px;
+}
+
+.sec-head h2 {
+  margin: 0;
+  font-size: var(--fs-2xl);
+  letter-spacing: -0.02em;
+}
+
+.sec-count {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.sec-more,
+.more-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.sec-more::after,
+.more-link::after {
+  content: '→';
+  transition: transform 0.2s var(--ease);
+}
+
+.sec-more:hover,
+.more-link:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.sec-more:hover::after,
+.more-link:hover::after {
+  transform: translateX(3px);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--fs-base);
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    transform 0.15s var(--ease);
+}
+
+.btn:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-quiet {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.btn-hi {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.btn-hi:hover {
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* Small labels */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.chip-hi {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.chip-ink {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.chip-ok {
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  color: var(--ok);
+}
+
+/* Numbers set in the display face. */
+.num {
+  font-family: var(--display);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* A full-width band that breaks out of the page column. */
+.band {
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+}
+
+.band-ink {
+  background: var(--ink);
+  color: var(--on-ink);
+  --text: #f3f4f6;
+  --muted: #a2a5b1;
+  --line: #2a2c34;
+  --surface: #1b1d23;
+  --surface-2: #272a32;
+  --bg: #0f1014;
+  --accent: #f3f4f6;
+  --on-accent: #0f1014;
+}
+
+.band-soft {
+  background: var(--surface);
+}
+
+.home-section {
+  margin-top: 80px;
+}
+
+@media (max-width: 640px) {
+  .hero,
+  .page-head {
+    padding: 36px 0 24px;
+  }
+
+  .home-section {
+    margin-top: 56px;
+  }
+
+  .sec-head h2 {
+    font-size: var(--fs-xl);
+  }
+}

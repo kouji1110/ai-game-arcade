@@ -1,0 +1,116 @@
+/* ---------- いくつもの一生: narrow screens (after every other lives file) ---------- */
+
+@media (max-width: 900px) {
+  .lives-shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .life-head {
+    grid-template-columns: 1fr;
+    padding: 28px 24px;
+  }
+
+  .life-head-side {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .lives-hero {
+    padding: 32px 0 28px;
+  }
+
+  .lives-lead {
+    font-size: var(--fs-base);
+  }
+
+  .lives-panel {
+    margin-inline: -8px;
+    padding: 20px 14px 16px;
+  }
+
+  .lives-shelf {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .life-card {
+    padding: 20px;
+  }
+
+  .lives-links summary,
+  .lives-links ul {
+    padding-inline: 18px;
+  }
+
+  .lives-links li {
+    grid-template-columns: 1fr;
+  }
+
+  .life-head {
+    margin-inline: -8px;
+    padding: 20px 18px 24px;
+  }
+
+  .life-head .back {
+    margin-bottom: 20px;
+  }
+
+  .life-head .life-desc {
+    font-size: var(--fs-base);
+  }
+
+  .ly,
+  .decade-mark,
+  .future-line {
+    grid-template-columns: 62px minmax(0, 1fr);
+  }
+
+  .ly-when {
+    padding: 18px 12px 0 0;
+  }
+
+  .ly-when b {
+    font-size: var(--fs-xl);
+  }
+
+  .ly-what {
+    padding: 18px 0 20px 20px;
+  }
+
+  .decade-mark span {
+    padding-left: 20px;
+  }
+
+  .ly-what > p {
+    font-size: var(--fs-base);
+    line-height: 2;
+  }
+
+  .scene-box {
+    padding: 4px 18px 22px;
+  }
+
+  .scene-text {
+    font-size: var(--fs-base);
+  }
+
+  .tl-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 18px 0;
+  }
+
+  .tl-year {
+    position: static;
+    font-size: var(--fs-2xl);
+  }
+
+  .tl-cells {
+    grid-template-columns: 1fr;
+  }
+}

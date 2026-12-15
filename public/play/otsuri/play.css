@@ -1,0 +1,668 @@
+/* おつりぴったり: 遊ぶ画面・動き・画面の大きさごとの並べ方（style.css のあとに読む）。 */
+/* ---- 遊ぶ画面 ---- */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex: none;
+  height: 4.8rem;
+}
+.prog {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-weight: 800;
+  font-size: 1.5rem;
+  white-space: nowrap;
+}
+.prog .time {
+  color: var(--mute);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.35rem;
+}
+.dots {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+.dot {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  border: 0.2rem solid var(--line);
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.dot.now {
+  border-color: var(--ink);
+  background: var(--yellow);
+}
+.dot.g0 {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: #fff;
+}
+.dot.g1 {
+  border-color: var(--ink);
+}
+.dot.g2 {
+  border-color: var(--ng);
+  color: var(--ng);
+}
+.life {
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: var(--yellow);
+  border: 0.2rem solid var(--ink);
+}
+.life.lost {
+  background: none;
+  border-color: var(--line);
+}
+
+.reg {
+  flex: none;
+  background: var(--surface);
+  border-radius: 1.8rem;
+  padding: 1rem 1.6rem 1.1rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 8.4rem;
+}
+.price .lab,
+.read dt {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--mute);
+}
+.price strong {
+  display: block;
+  font-size: 4.6rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.price strong i,
+.read dd i {
+  font-style: normal;
+  font-size: 0.5em;
+  margin-left: 0.1em;
+  letter-spacing: 0;
+}
+.read {
+  margin: 0;
+  display: grid;
+  gap: 0.3rem;
+  min-width: 13.5rem;
+}
+.read > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.read dd {
+  margin: 0;
+  font-size: 2.2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.read .short dd {
+  color: var(--mute);
+}
+.read .flash dd {
+  color: var(--ng);
+}
+.read .got dd {
+  color: var(--ok);
+}
+
+.mid {
+  flex: 1 1 13rem;
+  min-height: 13rem;
+  max-height: 17rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.traybox {
+  flex: 1;
+  background: var(--surface);
+  border: 0.2rem dashed var(--mute);
+  border-radius: 1.8rem;
+  padding: 0.4rem 1rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--mute);
+  min-height: 2rem;
+  line-height: 2rem;
+  flex: none;
+}
+.head b {
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 1.5rem;
+}
+.hintline {
+  background: var(--yellow);
+  color: #0f1014;
+  border-radius: 1.1rem;
+  padding: 0.1rem 0.9rem;
+  font-weight: 800;
+}
+.tray {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 0.3rem 0.5rem;
+  position: relative;
+}
+.slot {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  width: 5rem;
+  height: 4.65rem;
+  border-radius: 1.4rem;
+  background: var(--well);
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.slot.empty::before {
+  content: '';
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--line);
+}
+.slot .bill {
+  --w: 4.5rem;
+}
+.slot .hole::after {
+  background: var(--well);
+}
+.tray .tip {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--mute);
+  text-align: center;
+}
+.tray .tip span {
+  background: var(--surface);
+  padding: 0.2rem 1rem;
+  border-radius: 1.2rem;
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  top: 0.2rem;
+  transform: translate(-50%, -50%);
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 1.4rem;
+  font-weight: 700;
+  padding: 0.6rem 1.5rem;
+  border-radius: 2rem;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.toast.on {
+  opacity: 1;
+}
+.toast.ng {
+  background: var(--ng);
+  color: #fff;
+}
+
+.wallet {
+  flex: 2 1 19.4rem;
+  min-height: 19.4rem;
+  max-height: 27rem;
+  background: var(--surface);
+  border-radius: 1.8rem;
+  padding: 0.6rem 0.8rem 0.4rem;
+  display: flex;
+  flex-direction: column;
+}
+.wallet .head {
+  padding: 0 0.6rem;
+}
+.wallet .count {
+  color: var(--ink);
+  font-size: 1.35rem;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  border-radius: 1.2rem;
+  padding: 0 0.8rem;
+}
+.wallet .count b {
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+}
+.wallet .count.done {
+  background: var(--yellow);
+  color: #0f1014;
+}
+.wallet .count.done b {
+  color: #0f1014;
+}
+.bills,
+.coins {
+  display: grid;
+  flex: 1;
+}
+.bills {
+  grid-template-columns: repeat(3, 1fr);
+  flex: 0.62;
+}
+.coins {
+  grid-template-columns: repeat(6, 1fr);
+}
+.pile {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0.2rem 0 0;
+  margin: 0;
+  min-width: 0;
+  border-radius: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  position: relative;
+}
+.pile .stack {
+  position: relative;
+  width: 100%;
+  height: var(--stack-h);
+  --step: min(0.95rem, calc((var(--stack-h) - var(--s0)) / max(var(--n) - 1, 1)));
+}
+.bills .pile .stack {
+  height: var(--bstack-h);
+  --step: min(0.6rem, calc((var(--bstack-h) - var(--s0)) / max(var(--n) - 1, 1)));
+}
+.pile .stack .pc {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--k) * var(--step));
+  margin-left: calc(var(--s0) / -2);
+  z-index: calc(20 - var(--k));
+}
+.pile .stack .bill {
+  margin-left: calc(var(--w) / -2);
+}
+.pile .stack .slotmark {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: var(--s0);
+  height: var(--s0);
+  margin-left: calc(var(--s0) / -2);
+  border-radius: 50%;
+  border: 0.2rem dashed var(--line);
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--mute);
+  opacity: 0.8;
+}
+.bills .pile .stack .slotmark {
+  width: 6.4rem;
+  height: 3.3rem;
+  margin-left: -3.2rem;
+  border-radius: 0.6rem;
+}
+.pile .n {
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.9rem;
+  height: 1.9rem;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+.pile.empty .n {
+  visibility: hidden;
+}
+.pile.empty {
+  cursor: default;
+}
+@media (hover: hover) {
+  .pile:not(.empty):hover .stack .pc:first-child {
+    transform: translateY(-0.3rem);
+  }
+  .slot:not(.empty):hover .pc {
+    transform: translateY(0.2rem);
+  }
+}
+
+.actions {
+  flex: none;
+  display: flex;
+  gap: 0.7rem;
+}
+.actions .btn {
+  flex: 1;
+  padding: 0 0.6rem;
+  min-width: 0;
+}
+.busy .actions .btn {
+  opacity: 0.45;
+}
+.actions .btn.primary,
+.actions .btn.wide {
+  flex: 1.5;
+  font-size: 1.9rem;
+  font-weight: 800;
+}
+
+/* ---- 結果（1問ごと） ---- */
+.verdict {
+  flex: 1;
+  background: var(--surface);
+  border-radius: 1.8rem;
+  padding: 0.9rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.3rem;
+  border: 0.3rem solid var(--ink);
+}
+.verdict.g0 {
+  border-color: var(--ok);
+}
+.verdict.g2 {
+  border-color: var(--ng);
+}
+.vhead {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.mark {
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 2.3rem;
+  font-weight: 800;
+  line-height: 1;
+  flex: none;
+  background: var(--yellow);
+  color: #0f1014;
+}
+.g0 .mark {
+  background: var(--ok);
+  color: #fff;
+}
+.g2 .mark {
+  background: var(--ng);
+  color: #fff;
+}
+.vhead strong {
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.vnote {
+  margin-left: auto;
+  font-size: 1.25rem;
+  font-weight: 800;
+  white-space: nowrap;
+  border: 0.2rem solid var(--line);
+  border-radius: 1.3rem;
+  padding: 0.15rem 0.9rem;
+}
+.vnote.up {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: #0f1014;
+}
+.g0 .vhead strong {
+  color: var(--ok);
+}
+.vsub {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 500;
+}
+.vsub b {
+  font-weight: 800;
+  font-size: 1.25em;
+  font-variant-numeric: tabular-nums;
+}
+.answer {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem 0.7rem;
+  flex-wrap: wrap;
+  font-size: 1.35rem;
+  font-weight: 700;
+  min-height: 2.9rem;
+}
+.answer .lab {
+  color: var(--mute);
+}
+.apieces {
+  display: flex;
+  align-items: center;
+}
+.apieces .coin {
+  --s: 2.5rem;
+}
+.apieces .c500 {
+  --s: 2.9rem;
+}
+.apieces .bill {
+  --w: 4rem;
+  margin-right: 0.3rem;
+}
+.apieces .coin + .coin {
+  margin-left: -0.7rem;
+}
+.apieces .hole b {
+  display: none;
+}
+
+/* ---- 動き ---- */
+@keyframes shake {
+  20% {
+    transform: translateX(-0.5rem);
+  }
+  40% {
+    transform: translateX(0.5rem);
+  }
+  60% {
+    transform: translateX(-0.3rem);
+  }
+  80% {
+    transform: translateX(0.3rem);
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes bump {
+  40% {
+    transform: scale(1.35);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(0.8rem);
+    opacity: 0;
+  }
+}
+.shake {
+  animation: shake 0.3s;
+}
+.pop {
+  animation: pop 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bump {
+  animation: bump 0.25s;
+}
+.rise {
+  animation: rise 0.25s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shake,
+  .pop,
+  .bump,
+  .rise {
+    animation: none;
+  }
+  .btn,
+  .toast,
+  .pile .stack .pc,
+  .slot .pc {
+    transition: none;
+  }
+  .shake {
+    outline: 0.3rem solid var(--ng);
+  }
+}
+
+/* ---- たてに長い画面（スマホの全画面）: 山を高く ---- */
+@media (max-aspect-ratio: 5/8) {
+  :root {
+    --stack-h: 9.4rem;
+    --bstack-h: 5.4rem;
+  }
+  .screen {
+    gap: 1rem;
+  }
+  .wallet {
+    min-height: 22.8rem;
+  }
+}
+
+/* ---- 横長の画面: 左にレジとトレー、右に財布 ---- */
+@media (min-aspect-ratio: 11/10) {
+  html {
+    font-size: min(calc(100vw / 78), calc(100vh / 42));
+  }
+  .app {
+    max-width: 78rem;
+  }
+  .play {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto 1fr auto;
+    gap: 0.9rem 1.4rem;
+  }
+  .play .bar {
+    grid-column: 1 / 3;
+  }
+  .play .reg,
+  .play .mid,
+  .play .actions {
+    grid-column: 1;
+  }
+  .play .mid {
+    max-height: none;
+  }
+  .play .wallet {
+    grid-column: 2;
+    grid-row: 2 / 5;
+    max-height: none;
+  }
+  :root {
+    --stack-h: 9.4rem;
+    --bstack-h: 5.6rem;
+  }
+  .screen.final {
+    max-width: 40rem;
+    margin: 0 auto;
+  }
+  /* タイトル: 左に説明、右にボタン */
+  .screen.title {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto auto auto;
+    align-content: center;
+    gap: 1rem 3.2rem;
+    max-width: 74rem;
+    margin: 0 auto;
+  }
+  .screen.title > * {
+    grid-column: 1;
+  }
+  .screen.title .menu {
+    grid-column: 2;
+    grid-row: 2 / 4;
+    align-self: center;
+  }
+  .screen.title .foot {
+    grid-column: 2;
+    grid-row: 4;
+    align-self: start;
+  }
+  /* 財布: お札と硬貨をまんなかに寄せる */
+  .play .wallet .head {
+    margin-bottom: auto;
+  }
+  .play .bills,
+  .play .coins {
+    flex: none;
+  }
+  .play .bills {
+    margin-bottom: 1.6rem;
+  }
+  .play .coins {
+    margin-bottom: auto;
+  }
+  h1 {
+    font-size: 4rem;
+  }
+}

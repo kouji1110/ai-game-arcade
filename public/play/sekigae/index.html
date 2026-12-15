@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>席替え</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="play.css" />
+  </head>
+  <body>
+    <div id="app" data-screen="title">
+      <!-- タイトル -->
+      <section class="screen" id="title" aria-label="タイトル">
+        <div class="title-in">
+          <div class="hero" id="hero" aria-hidden="true"></div>
+          <h1>席替え</h1>
+          <p class="lead">みんなの希望を、ぜんぶかなえる席を決めよう。<br />答えは、いつも1とおりだけ。</p>
+          <ol class="how">
+            <li><b>1</b>生徒をえらんで、席に座らせる</li>
+            <li><b>2</b>ヒントを全部まもる並べ方を考える</li>
+            <li><b>3</b>「これで決める」で答え合わせ</li>
+          </ol>
+          <div class="menu">
+            <button class="big primary" id="goDaily">
+              <span class="big-t">今日の問題</span>
+              <span class="big-s" id="dailySub">3問・今日はだれでも同じ問題</span>
+            </button>
+            <button class="big" id="goEndless">
+              <span class="big-t">どんどん遊ぶ</span>
+              <span class="big-s" id="endlessSub">レベルが上がる・まちがい3回まで</span>
+            </button>
+            <div class="from" id="fromRow" hidden>
+              <span id="fromLabel">はじめるレベル</span>
+              <div class="seg" role="group" aria-labelledby="fromLabel" id="fromSeg"></div>
+            </div>
+          </div>
+          <p class="streak" id="streakLine" hidden></p>
+          <div class="title-foot">
+            <button class="link" id="goTutorial">れんしゅうの1問</button>
+            <button class="link" id="goHelp">ことばの意味</button>
+            <button class="link" id="titleSound" aria-pressed="true">音 入</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 遊ぶ画面 -->
+      <section class="screen" id="play" aria-label="教室">
+        <header class="bar">
+          <button class="icon" id="btnHome" aria-label="タイトルへもどる">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg>
+          </button>
+          <div class="bar-mid">
+            <strong id="modeLabel"></strong>
+            <span id="subLabel"></span>
+          </div>
+          <div class="bar-stat">
+            <span class="miss" id="missBox"></span>
+            <span class="time" id="timeBox" aria-label="かかった時間">0:00</span>
+          </div>
+          <button class="icon" id="btnHelp" aria-label="ことばの意味">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 9.3a2.9 2.9 0 1 1 4.6 2.4c-1 .7-1.8 1.3-1.8 2.6" /><circle class="dot" cx="12" cy="17.6" r="1.1" /></svg>
+          </button>
+          <button class="icon" id="btnSound" aria-label="音" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="wave" d="M15 9.2a4 4 0 0 1 0 5.6M17.3 7a7 7 0 0 1 0 10" /><path class="mute" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+          </button>
+        </header>
+
+        <p class="coach" id="coach" hidden></p>
+
+        <div class="room" id="room">
+          <div class="board" aria-hidden="true"><span id="boardText">黒板</span><i></i><i class="y"></i></div>
+          <div class="room-mid">
+            <div class="side win" aria-hidden="true"><span>窓</span></div>
+            <div class="seats" id="seats"></div>
+            <div class="side cor" aria-hidden="true"><span>廊下</span></div>
+          </div>
+        </div>
+
+        <div class="tray" id="tray" aria-label="まだ座っていない生徒"></div>
+
+        <div class="clues-wrap">
+          <div class="clues-head">
+            <strong>ヒント</strong>
+            <span id="clueCount"></span>
+            <span class="legend">「となり」は左右</span>
+          </div>
+          <ol class="clues" id="clues"></ol>
+        </div>
+
+        <footer class="actions" id="actions">
+          <button class="mini" id="btnUndo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4.5 9l4 4" /><path d="M5 9h8.5a5 5 0 0 1 0 10H9" /></svg>
+            <span>もどす</span>
+          </button>
+          <button class="mini" id="btnReset">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12a6.5 6.5 0 1 0 2-4.7" /><path d="M5 4.5v3.5h3.5" /></svg>
+            <span>最初から</span>
+          </button>
+          <button class="mini" id="btnHint">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5h6M10 20.5h4" /><path d="M12 3.5a5.5 5.5 0 0 0-3.3 9.9c.5.4.8 1 .8 1.6h5c0-.6.3-1.2.8-1.6A5.5 5.5 0 0 0 12 3.5z" /></svg>
+            <span>教えて</span>
+          </button>
+          <button class="decide" id="btnDecide"><span id="decideText">これで決める</span><small id="decideSub"></small></button>
+        </footer>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- 結果・確認の紙 -->
+      <div class="sheet" id="sheet" hidden>
+        <div class="sheet-card" id="sheetCard" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
+      </div>
+    </div>
+
+    <script src="logic.js"></script>
+    <script src="kit.js"></script>
+    <script src="sheets.js"></script>
+    <script src="input.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>

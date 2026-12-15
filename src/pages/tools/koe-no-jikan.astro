@@ -34,69 +34,73 @@ const targets = [
 ---
 
 <BaseLayout title={tool.title} description={tool.summary}>
-  <section class="hero">
-    <p class="tool-crumb"><a href={toolsPath(base)}>ツール</a></p>
+  <header class="tool-head">
+    <p class="back"><a href={toolsPath(base)}>← ツール一覧</a></p>
     <h1>{tool.title}</h1>
-    <p>
-      スピーチ、自己紹介、結婚式のあいさつ、発表の原稿を貼ると、声に出して読んだときの時間の目安が分かります。「30秒」「1分」の位置に印が入るので、削るところも見つけやすくなります。
-    </p>
-  </section>
+    <p>スピーチやあいさつの原稿を貼ると、声に出して読む時間の目安が出ます。「30秒」「1分」の位置にも印が入ります。</p>
+  </header>
 
   <div class="tool" data-koe>
-    <div class="tool-input">
-      <label for="koe-text">原稿</label>
-      <textarea id="koe-text" rows="10" maxlength="10000" placeholder="ここに原稿を貼るか、書いてください。" spellcheck="false"></textarea>
-      <p class="tool-note">
-        書いた文はこの端末の中だけに保存されます。<button type="button" class="tool-link" data-clear>消す</button>
-      </p>
-      <p class="tool-note tool-samples">
-        見本で試す：{
-          samples.map((x) => (
-            <button type="button" class="tool-link" data-sample={x.text}>
-              {x.label}
-            </button>
-          ))
-        }
-      </p>
-    </div>
+    <div class="bench">
+      <section class="pane" aria-label="原稿と読み方">
+        <div class="field">
+          <label class="field-label" for="koe-text">原稿</label>
+          <textarea id="koe-text" rows="9" maxlength="10000" placeholder="ここに原稿を貼るか、書いてください。" spellcheck="false"></textarea>
+          <p class="tool-picks">
+            <span class="tool-picks-label">見本で試す</span>
+            {
+              samples.map((x) => (
+                <button type="button" class="tool-pick" data-sample={x.text}>
+                  {x.label}
+                </button>
+              ))
+            }
+            <button type="button" class="tool-pick tool-pick-quiet" data-clear>消す</button>
+          </p>
+        </div>
 
-    <div class="tool-settings">
-      <fieldset class="tool-seg">
-        <legend>読む速さ</legend>
-        {
-          speeds.map(([id, s]) => (
-            <label>
-              <input type="radio" name="koe-speed" value={id} checked={id === 'normal'} />
-              <span>{s.label}<small>{s.cpm}字/分</small></span>
-            </label>
-          ))
-        }
-      </fieldset>
-      <div class="tool-target">
-        <label for="koe-target">目標の長さ</label>
-        <select id="koe-target">
-          {targets.map((t) => <option value={t.value}>{t.label}</option>)}
-        </select>
-        <span class="tool-free" data-free hidden>
-          <input id="koe-free" type="number" inputmode="numeric" min="1" max="3600" value="90" aria-label="目標の秒数" /> 秒
-        </span>
-      </div>
-    </div>
+        <fieldset class="tool-seg">
+          <legend>読む速さ</legend>
+          {
+            speeds.map(([id, s]) => (
+              <label>
+                <input type="radio" name="koe-speed" value={id} checked={id === 'normal'} />
+                <span>{s.label}<small>{s.cpm}字/分</small></span>
+              </label>
+            ))
+          }
+        </fieldset>
 
-    <div class="tool-result" aria-live="polite">
-      <p class="tool-label">読む時間の目安</p>
-      <p class="tool-time" data-time>0秒</p>
-      <p class="tool-meta"><span data-chars>0</span> 字（「、」「。」で息をつく間も入れた時間です）</p>
-      <p class="tool-diff" data-diff></p>
-    </div>
+        <div class="tool-target">
+          <label class="field-label" for="koe-target">目標の長さ<small>こえると知らせます</small></label>
+          <select id="koe-target">
+            {targets.map((t) => <option value={t.value}>{t.label}</option>)}
+          </select>
+          <span class="tool-free" data-free hidden>
+            <input id="koe-free" type="number" inputmode="numeric" min="1" max="3600" value="90" aria-label="目標の秒数" /> 秒
+          </span>
+        </div>
 
-    <div class="tool-preview">
-      <div class="tool-preview-head">
-        <h2>どこが何秒か</h2>
-        <button type="button" class="tool-btn" data-practice disabled>練習する</button>
-      </div>
-      <div class="tool-text" data-preview>
-        <p class="tool-empty">原稿を入れると、ここに印つきで出ます。</p>
+        <p class="tool-note">書いた文はこの端末の中だけに保存され、どこにも送られません。</p>
+      </section>
+
+      <div class="out">
+        <div class="tool-result" aria-live="polite">
+          <p class="tool-label">読む時間の目安</p>
+          <p class="tool-time" data-time>0秒</p>
+          <p class="tool-meta"><span data-chars>0</span> 字（「、」「。」で息をつく間も入れた時間）</p>
+          <p class="tool-diff" data-diff></p>
+        </div>
+
+        <section class="pane" aria-labelledby="koe-preview">
+          <div class="tool-preview-head">
+            <h2 id="koe-preview">どこが何秒か</h2>
+            <button type="button" class="btn" data-practice disabled>練習する</button>
+          </div>
+          <div class="tool-text" data-preview>
+            <p class="tool-empty">原稿を入れると、ここに印つきで出ます。</p>
+          </div>
+        </section>
       </div>
     </div>
 
@@ -104,9 +108,9 @@ const targets = [
       <div class="practice-bar">
         <span class="practice-clock"><b data-pclock>0:00</b> / <span data-ptotal>0:00</span></span>
         <span class="practice-speed" data-pspeed></span>
-        <button type="button" class="tool-btn tool-btn-main" data-pplay>はじめる</button>
-        <button type="button" class="tool-btn" data-prestart>最初から</button>
-        <button type="button" class="tool-btn" data-pclose>閉じる</button>
+        <button type="button" class="btn btn-hi" data-pplay>はじめる</button>
+        <button type="button" class="btn btn-quiet" data-prestart>最初から</button>
+        <button type="button" class="btn btn-quiet" data-pclose>閉じる</button>
       </div>
       <div class="practice-progress"><i data-pbar></i></div>
       <div class="practice-text" data-ptext tabindex="0"></div>
@@ -114,12 +118,14 @@ const targets = [
     </div>
   </div>
 
-  <section class="about-block tool-about">
-    <h2>しくみ</h2>
-    <p>
-      空白と改行をのぞいた文字数を、選んだ速さ（1分に250・300・350字）で割ります。そこに間を足します。読点「、」は0.3秒、句点「。」と「！」「？」は0.7秒、改行は0.5秒、空行は1秒です。あくまで目安なので、最後は声に出して計ってください。
-    </p>
-    <p>入力した文章は、ほかのどこにも送られません。このツールも、このサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
+  <section class="tool-about">
+    <div class="tool-about-block">
+      <h2>しくみ</h2>
+      <p>
+        空白と改行をのぞいた文字数を、選んだ速さ（1分に250・300・350字）で割ります。そこに間を足します。読点「、」は0.3秒、句点「。」と「！」「？」は0.7秒、改行は0.5秒、空行は1秒です。あくまで目安なので、最後は声に出して計ってください。
+      </p>
+      <p>入力した文章は、ほかのどこにも送られません。このツールも、このサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
+    </div>
   </section>
 <NextPicks current="tool:koe-no-jikan" intro />
 </BaseLayout>

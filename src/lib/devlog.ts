@@ -212,7 +212,15 @@ function escapeHtml(s: string): string {
 
 /** Escapes text and turns `code` spans into <code>. Safe to pass to set:html. */
 export function inlineHtml(text: string): string {
-  return escapeHtml(text).replace(/`([^`]+)`/g, '<code>$1</code>');
+  // Code spans first, so that ** inside code stays as written.
+  return escapeHtml(text)
+    .split(/(`[^`]+`)/)
+    .map((part) =>
+      part.startsWith('`') && part.endsWith('`') && part.length > 2
+        ? `<code>${part.slice(1, -1)}</code>`
+        : part.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'),
+    )
+    .join('');
 }
 
 /** "2026-12-11" -> "12月11日（金）" in Japanese. Returns the input unchanged if it is not a valid date. */

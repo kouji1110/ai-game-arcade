@@ -1,0 +1,95 @@
+---
+/**
+ * 約束の予想: wires every `[data-pledge]` on the page (約束帳, the home page) to /api/predictions.
+ * Each one holds a `[data-vote]` box with two `[data-choice]` buttons and a `[data-tally]` line.
+ * Renders nothing; without the server the buttons stay hidden.
+ */
+---
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { tallyLine, type Tally } from '../lib/promises';
+  import { VOTER_KEY, VOTES_KEY, newVoterId, parseVotes, type Choice } from '../lib/predictions';
+
+  onPage('pledge-votes', (signal) => {
+    const items = [...document.querySelectorAll<HTMLElement>('[data-pledge]')];
+    if (items.length === 0) return;
+    const get = (key: string) => {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    };
+    const set = (key: string, value: string) => {
+      try {
+        localStorage.setItem(key, value);
+      } catch {
+        /* storage unavailable: the guess is still sent */
+      }
+    };
+    const mine = parseVotes(get(VOTES_KEY));
+
+    const show = (li: HTMLElement, tally: Tally | undefined) => {
+      const box = li.querySelector<HTMLElement>('[data-vote]');
+      if (!box) return;
+      const open = li.hasAttribute('data-open');
+      const total = tally ? tally.keep + tally.break : 0;
+      // A settled promise nobody guessed on shows nothing.
+      box.hidden = !open && total === 0;
+      box.querySelector<HTMLElement>('[data-tally]')!.textContent = tallyLine(tally);
+      const choice = mine[li.dataset.pledge!];
+      box.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.choice === choice));
+      });
+    };
+
+    fetch('/api/predictions', { signal })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((data: { tallies?: Record<string, Tally> }) => {
+        const tallies = data.tallies ?? {};
+        items.forEach((li) => show(li, tallies[li.dataset.pledge!]));
+        const intro = document.querySelector<HTMLElement>('[data-vote-intro]');
+        if (intro) intro.hidden = false;
+      })
+      .catch(() => {
+        /* no server (e.g. astro dev): the book stays read-only */
+      });
+
+    document.addEventListener(
+      'click',
+      (event) => {
+        const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-pledge] [data-choice]');
+        const li = button?.closest<HTMLElement>('[data-pledge]');
+        if (!button || !li || button.disabled) return;
+        const pledge = li.dataset.pledge!;
+        const choice = button.dataset.choice as Choice;
+        let voter = get(VOTER_KEY) ?? '';
+        if (!/^[a-z0-9]{16,40}$/.test(voter)) {
+          voter = newVoterId();
+          set(VOTER_KEY, voter);
+        }
+        const buttons = li.querySelectorAll<HTMLButtonElement>('[data-choice]');
+        buttons.forEach((b) => (b.disabled = true));
+        fetch('/api/predictions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pledge, voter, choice }),
+          signal,
+        })
+          .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+          .then((data: { tally: Tally }) => {
+            mine[pledge] = choice;
+            set(VOTES_KEY, JSON.stringify(mine));
+            show(li, data.tally);
+          })
+          .catch(() => {
+            const tally = li.querySelector<HTMLElement>('[data-tally]');
+            if (tally && !signal.aborted) tally.textContent = '送れませんでした。少し待ってからもう一度押してください';
+          })
+          .finally(() => buttons.forEach((b) => (b.disabled = false)));
+      },
+      { signal },
+    );
+  });
+</script>

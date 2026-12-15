@@ -1,0 +1,678 @@
+/* 席替え: 遊ぶ画面（教室・生徒の札・ヒント・下のボタン）。色や土台は style.css。 */
+/* ---------- 遊ぶ画面の骨組み ---------- */
+#play {
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  right: 0;
+}
+.bar {
+  flex: none;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 -6px;
+}
+.icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.icon svg,
+.mini svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon svg .dot {
+  fill: currentColor;
+  stroke: none;
+}
+.icon:active {
+  background: var(--soft);
+}
+#btnSound .mute,
+#btnSound[aria-pressed='false'] .wave {
+  display: none;
+}
+#btnSound[aria-pressed='false'] .mute {
+  display: inline;
+}
+.bar-mid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.bar-mid strong {
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bar-mid span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--sub);
+  white-space: nowrap;
+}
+.bar-stat {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.2;
+  margin-right: 4px;
+}
+.time {
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.miss {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--sub);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+.miss i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--line);
+}
+.miss i.on {
+  background: var(--ng);
+}
+.miss.hit {
+  animation: shake 0.4s;
+}
+.coach {
+  flex: none;
+  margin: 0 0 8px;
+  padding: 9px 14px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.coach b {
+  color: var(--yel);
+}
+@media (prefers-color-scheme: dark) {
+  .coach b {
+    color: #8a6f00;
+  }
+}
+
+/* ---------- 教室 ---------- */
+.room {
+  flex: none;
+  align-self: center;
+  background: var(--card);
+  border-radius: 18px;
+  padding: 10px;
+}
+.room.shake {
+  animation: shake 0.45s;
+}
+.board {
+  height: 22px;
+  border-radius: 8px;
+  background: var(--board);
+  color: #f3f4f6;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 26px 8px;
+  position: relative;
+  transition: background 0.3s;
+}
+.board span {
+  padding-left: 0.3em;
+}
+.board i {
+  position: absolute;
+  right: 22px;
+  bottom: 4px;
+  width: 12px;
+  height: 4px;
+  border-radius: 2px;
+  background: #f3f4f6;
+}
+.board i.y {
+  right: 8px;
+  width: 9px;
+  background: var(--yel);
+}
+.room.solved .board {
+  background: var(--ok);
+  letter-spacing: 0.12em;
+}
+.room.solved .board i {
+  display: none;
+}
+.room-mid {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+.side {
+  flex: none;
+  width: 20px;
+  border-radius: 8px;
+  background: var(--soft);
+  color: var(--sub);
+  font-size: 11px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+.side span {
+  writing-mode: vertical-rl;
+  letter-spacing: 0.25em;
+  padding-top: 0.25em;
+}
+.side.win {
+  background: var(--win);
+  color: var(--win-ink);
+}
+.seats {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(var(--cols, 3), var(--sw));
+}
+.seat {
+  width: var(--sw);
+  height: var(--sh);
+  border-radius: 12px;
+  background: var(--soft);
+  border: 2px solid transparent;
+  display: grid;
+  place-items: center;
+  position: relative;
+  touch-action: none;
+}
+.seat.has {
+  background: var(--card);
+  border-color: var(--line);
+}
+.room.picking .seat:not(.has) {
+  border-style: dashed;
+  border-color: var(--sub);
+}
+.seat.cand {
+  background: var(--yel-soft);
+  border-color: var(--yel);
+  border-style: solid;
+}
+.seat.hl {
+  border-color: var(--ink);
+  border-style: solid;
+}
+.seat.sel {
+  background: var(--yel);
+  border-color: var(--yel);
+}
+.room .seat.over,
+.tray.over {
+  border-color: var(--ink);
+  border-style: solid;
+}
+.room .seat.over {
+  background: var(--yel-soft);
+}
+.tok {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  pointer-events: none;
+}
+.tok svg {
+  width: var(--fs);
+  height: var(--fs);
+}
+.nm {
+  font-size: var(--fn);
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.seat.sel .nm,
+.tb.sel .nm {
+  color: var(--on-yel);
+}
+.seat.pop .tok {
+  animation: pop 0.22s ease-out;
+}
+.seat.lock::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+.seat.nope,
+.tb.nope {
+  animation: shake 0.35s;
+}
+.room.solved .seat .tok {
+  animation: hop 0.5s ease-out both;
+  animation-delay: calc(var(--i) * 45ms);
+}
+.seat.ghost .tok,
+.tb.ghost .tok {
+  opacity: 0.25;
+}
+
+/* ---------- まだ座っていない生徒 ---------- */
+.tray {
+  flex: none;
+  margin-top: 8px;
+  min-height: 58px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: 4px;
+  border-radius: 16px;
+  border: 2px dashed transparent;
+  padding: 1px;
+}
+.tray .empty {
+  align-self: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--sub);
+}
+.tray .empty.ng {
+  padding: 8px 16px;
+  border-radius: 20px;
+  background: var(--ng);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+}
+.tb {
+  width: min(52px, calc((100% - 20px) / 6));
+  height: 54px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  display: grid;
+  place-items: center;
+  touch-action: none;
+}
+.tb .tok svg {
+  width: 28px;
+  height: 28px;
+}
+.tb .nm {
+  font-size: 11.5px;
+}
+.tb.sel {
+  background: var(--yel);
+  border-color: var(--yel);
+}
+.tb.hl {
+  border-color: var(--ink);
+}
+.tb.back {
+  width: auto;
+  padding: 0 16px;
+  border-style: dashed;
+  border-color: var(--sub);
+  background: none;
+  font-size: 13px;
+  font-weight: 800;
+}
+.tray.shake {
+  animation: shake 0.4s;
+}
+.drag {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 50;
+  pointer-events: none;
+  width: 60px;
+  height: 62px;
+  margin: -40px 0 0 -30px;
+  border-radius: 14px;
+  background: var(--yel);
+  display: grid;
+  place-items: center;
+}
+.drag .tok svg {
+  width: 32px;
+  height: 32px;
+}
+.drag .nm {
+  font-size: 12px;
+  color: var(--on-yel);
+}
+
+/* ---------- ヒント ---------- */
+.clues-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: 6px;
+}
+.clues-head {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0 4px 4px;
+  font-size: 13px;
+}
+.clues-head strong {
+  font-weight: 800;
+}
+.clues-head span {
+  color: var(--sub);
+  font-weight: 700;
+  font-size: 12px;
+}
+.clues-head .legend {
+  margin-left: auto;
+  font-weight: 600;
+  font-size: 11.5px;
+}
+.clues {
+  flex: 1;
+  min-height: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 4px;
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+.clue {
+  display: flex;
+  align-items: stretch;
+  background: var(--card);
+  border-radius: 14px;
+  border: 2px solid transparent;
+  min-height: 44px;
+  margin-bottom: 4px;
+}
+.clue-main {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  padding: 5px 4px 5px 12px;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  border-radius: 12px 0 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  touch-action: pan-y;
+}
+.clue-main .txt {
+  display: block;
+}
+.clue .n {
+  font-weight: 800;
+  white-space: nowrap;
+}
+.clue .n svg {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  vertical-align: -3.5px;
+  margin-right: 2px;
+}
+.clue .n + .n {
+  margin-left: 2px;
+}
+.clue .x {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: none;
+  place-items: center;
+}
+.clue.bad .x,
+.clue.wasbad .x {
+  display: grid;
+}
+.clue.bad .x {
+  background: var(--ng);
+}
+.clue.bad .x::before,
+.clue.bad .x::after {
+  content: '';
+  grid-area: 1 / 1;
+  width: 11px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: #fff;
+  transform: rotate(45deg);
+}
+.clue.bad .x::after {
+  transform: rotate(-45deg);
+}
+.clue.wasbad .x {
+  width: 12px;
+  height: 12px;
+  margin: 0 4px;
+  border: 2.5px solid var(--ng);
+}
+.clue.bad {
+  border-color: var(--ng);
+  animation: shake 0.4s;
+}
+.clue.rel {
+  border-color: var(--yel);
+}
+.clue.focus {
+  background: var(--yel-soft);
+  border-color: var(--yel);
+}
+.clue.done .txt {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+.clue-done {
+  flex: none;
+  width: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 0 12px 12px 0;
+  touch-action: pan-y;
+}
+.clue-done i {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  display: grid;
+  place-items: center;
+}
+.clue-done svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--card);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+.clue.done .clue-done i {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.clue.done .clue-done svg {
+  opacity: 1;
+}
+
+/* ---------- 下のボタン ---------- */
+.actions {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  padding-top: 6px;
+}
+.actions.hide {
+  visibility: hidden;
+}
+.mini {
+  flex: none;
+  width: 56px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  transition: transform 0.1s;
+}
+.mini svg {
+  width: 21px;
+  height: 21px;
+}
+.mini:active,
+.decide:active {
+  transform: scale(0.95);
+}
+.mini.off {
+  color: var(--sub);
+  opacity: 0.55;
+}
+.decide {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  border-radius: 26px;
+  background: var(--yel);
+  color: var(--on-yel);
+  font-size: 16px;
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+  transition: transform 0.1s, background 0.2s;
+}
+.decide small {
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.decide small:empty {
+  display: none;
+}
+.decide.wait {
+  background: var(--card);
+  color: var(--sub);
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+.decide.ready {
+  animation: ready 0.35s ease-out;
+}
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 8px);
+  max-width: calc(100% - 32px);
+  width: max-content;
+  padding: 9px 16px;
+  border-radius: 20px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s, transform 0.18s;
+  z-index: 20;
+}
+.toast.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.toast.ng {
+  background: var(--ng);
+  color: #fff;
+}
+
+/* ---------- 横に広いとき: 左に教室、右にヒント ---------- */
+#app.wide[data-screen='play'] #play {
+  max-width: 1000px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto auto auto 1fr auto;
+  grid-template-areas: 'bar bar' 'coach clues' 'room clues' 'tray clues' 'actions clues';
+  column-gap: 16px;
+  padding: 0 16px 10px;
+}
+#app.wide .bar {
+  grid-area: bar;
+}
+#app.wide .coach {
+  grid-area: coach;
+}
+#app.wide .room {
+  grid-area: room;
+  justify-self: center;
+}
+#app.wide .tray {
+  grid-area: tray;
+  align-self: start;
+}
+#app.wide .actions {
+  grid-area: actions;
+}
+#app.wide .clues-wrap {
+  grid-area: clues;
+  margin-top: 0;
+}
+#app.wide .toast {
+  left: 25%;
+}

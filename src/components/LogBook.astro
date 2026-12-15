@@ -1,7 +1,7 @@
 ---
 import LogItems from './LogItems.astro';
-import { LOG_KIND_LABELS, formatLogDate, inlineHtml, type LogEntry } from '../lib/devlog';
-import { logMistakesPath } from '../lib/paths';
+import { LOG_KIND_LABELS, formatLogDate, inlineHtml, mistakesOf, type LogEntry, type LogSection } from '../lib/devlog';
+import { logDayPath, logMistakesPath } from '../lib/paths';
 
 interface AddedWork {
   kind: string;
@@ -13,96 +13,163 @@ interface Props {
   groups: { date: string; entries: LogEntry[] }[];
   /** Works published each day ("YYYY-MM-DD" → works). */
   added: Map<string, AddedWork[]>;
-  /** Index of the entry to show open (the newest run), if it is on this page. */
+  /** Index of the entry to show open, if it is on this page. */
   openIndex?: number;
+  /** Runs of a day that this page leaves out ("YYYY-MM-DD" → how many): linked to the day's page. */
+  rest?: Map<string, number>;
+  /** False on a day's own page, where the page title already says the date. */
+  showDate?: boolean;
 }
 
-const { groups, added, openIndex } = Astro.props;
-const mistakesHref = logMistakesPath(import.meta.env.BASE_URL);
+const { groups, added, openIndex, rest, showDate = true } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const mistakesHref = logMistakesPath(base);
 /** How many of a day's new works show before 「ほか N 件」. */
-const SHOWN = 6;
+const SHOWN = 5;
 
-// Short labels read faster than the full section names in the margin.
+// Short labels read faster than the full section names.
 const SHORT: Record<string, string> = {
   やったこと: 'したこと',
-  判断の理由: 'なぜ',
+  判断の理由: 'なぜそうしたか',
 };
-/** The operator's doubts read first: they are the part a visitor cannot get anywhere else. */
-const mayoiFirst = <T extends { label: string }>(sections: T[]) => [
-  ...sections.filter((s) => s.label === '迷ったこと'),
-  ...sections.filter((s) => s.label !== '迷ったこと'),
-];
-const labelOf = (label: string) => (label.startsWith('次にやること') ? 'つぎ' : (SHORT[label] ?? label));
+const labelOf = (label: string) => (label.startsWith('次にやること') ? 'つぎにやること' : (SHORT[label] ?? label));
+const NONE = /^なし[。.]?$/;
+/** A section that says something (「まちがえたこと: なし」 does not). */
+const says = (s: LogSection | undefined) => !!s && s.items.some((i) => i.text.trim() && !NONE.test(i.text.trim()));
+const kindOf = (s: LogSection) =>
+  s.label === '迷ったこと' && says(s)
+    ? 'mayoi'
+    : s.label === 'まちがえたこと' && says(s)
+      ? 'mistake'
+      : s.label.startsWith('次にやること')
+        ? 'next'
+        : 'plain';
+/**
+ * The operator's doubts and mistakes read first, each in its own box: a visitor cannot get
+ * them anywhere else. The work notes follow in one quiet box, and what comes next is last.
+ */
+const boxesOf = (sections: LogSection[]) =>
+  (['mayoi', 'mistake', 'plain', 'next'] as const)
+    .map((kind) => ({ kind, parts: sections.filter((s) => kindOf(s) === kind) }))
+    .filter((box) => box.parts.length > 0);
+const hasDoubt = (e: LogEntry) => says(e.sections.find((s) => s.label === '迷ったこと'));
+const hasMistake = (e: LogEntry) => mistakesOf([e]).length > 0;
 ---
 
-<p class="log-howto">各回の見出しの下の3行が、その回のあらましです。押すと、くわしい記録と理由が開きます。<button type="button" class="log-toggle" id="log-toggle">すべて開く</button></p>
+<div class="log-bar">
+  <p class="log-howto">カードを押すと、その回のくわしい記録が開きます。理由、迷ったこと、まちがえたことまで、そのまま読めます。</p>
+  <button type="button" class="btn btn-quiet log-toggle" id="log-toggle">すべて開く</button>
+</div>
 <div class="logbook">
   {
-    groups.map((group) => (
-      <section class="log-day" aria-label={formatLogDate(group.date)}>
-        <h2 class="log-date">
-          <time datetime={group.date}>{formatLogDate(group.date)}</time>
-          <span class="log-year">{group.date.slice(0, 4)}</span>
-        </h2>
-        <div class="log-entries">
-          {added.get(group.date) && (
-            <div class="log-added">
-              <p class="log-added-title">この日増えた作品 <span>{added.get(group.date)!.length}件</span></p>
-              <ul>
-                {added.get(group.date)!.slice(0, SHOWN).map((w) => (
-                  <li>
-                    <span class="log-added-kind">{w.kind}</span>
-                    <a href={w.href}>{w.title}</a>
-                  </li>
-                ))}
-              </ul>
-              {added.get(group.date)!.length > SHOWN && (
-                <details class="log-added-more">
-                  <summary>ほか {added.get(group.date)!.length - SHOWN} 件を見る</summary>
-                  <ul>
-                    {added.get(group.date)!.slice(SHOWN).map((w) => (
-                      <li>
+    groups.map((group) => {
+      const works = added.get(group.date) ?? [];
+      const left = rest?.get(group.date) ?? 0;
+      const first = group.entries.at(-1)!.index + 1;
+      const last = group.entries[0].index + 1;
+      return (
+        <section class="log-day" aria-label={formatLogDate(group.date)}>
+          <div class="log-side">
+            {showDate && (
+              <h3 class="log-date">
+                <time datetime={group.date}>{formatLogDate(group.date)}</time>
+              </h3>
+            )}
+            {showDate ? (
+              <p class="log-day-count">
+                <strong><b class="num">{group.entries.length + left}</b>回</strong>
+                <span>{left > 0 ? `この日の作業（下は新しい${group.entries.length}回）` : `第${first}回${first !== last ? `〜第${last}回` : ''}`}</span>
+              </p>
+            ) : (
+              <p class="log-day-range">第{first}回{first !== last && `〜第${last}回`}</p>
+            )}
+            {works.length > 0 && (
+              <div class="log-added">
+                <p class="log-added-title">この日増えた作品 <span>{works.length}件</span></p>
+                <ul>
+                  {works.slice(0, SHOWN).map((w) => (
+                    <li>
+                      <a href={w.href}>
                         <span class="log-added-kind">{w.kind}</span>
-                        <a href={w.href}>{w.title}</a>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              )}
-            </div>
-          )}
-          {group.entries.map((entry) => (
-            <details class="log-entry" id={`entry-${entry.index + 1}`} open={entry.index === openIndex}>
-              <summary>
-                <span class="log-kinds">
-                  <span class="log-no">No.{entry.index + 1}{entry.time && <span class="log-time"> {entry.time}</span>}</span>
-                  {entry.kinds.map((k) => (
-                    <span class={`log-kind log-kind-${k}`}>{LOG_KIND_LABELS[k]}</span>
+                        <span class="log-added-name">{w.title}</span>
+                      </a>
+                    </li>
                   ))}
-                </span>
-                <span class="log-title">{entry.title}</span>
-                {entry.gist.length > 0 && (
-                  <span class="log-gist">
-                    {entry.gist.map((line) => (
-                      <span class="log-gist-line" set:html={inlineHtml(line)} />
-                    ))}
-                  </span>
+                </ul>
+                {works.length > SHOWN && (
+                  <details class="log-added-more">
+                    <summary>ほか {works.length - SHOWN} 件を見る</summary>
+                    <ul>
+                      {works.slice(SHOWN).map((w) => (
+                        <li>
+                          <a href={w.href}>
+                            <span class="log-added-kind">{w.kind}</span>
+                            <span class="log-added-name">{w.title}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
                 )}
-              </summary>
-              {mayoiFirst(entry.sections).map((section) => (
-                <div
-                  class={`log-section${section.label.startsWith('次にやること') ? ' is-next' : ''}${section.label === '迷ったこと' ? ' is-mayoi' : ''}${section.label === 'まちがえたこと' ? ' is-mistake' : ''}`}
-                >
-                  {section.label && <p class="log-label">{labelOf(section.label)}</p>}
-                  <LogItems items={section.items} />
-                  {section.label === 'まちがえたこと' && <p class="log-mistakes-link"><a href={mistakesHref}>ほかの回のまちがえたこと →</a></p>}
+              </div>
+            )}
+          </div>
+          <div class="log-entries">
+            {group.entries.map((entry) => (
+              <details class="log-entry" id={`entry-${entry.index + 1}`} open={entry.index === openIndex}>
+                <summary>
+                  <span class="log-head">
+                    <span class="log-no">第<b class="num">{entry.index + 1}</b>回</span>
+                    {entry.time && <span class="log-time num">{entry.time}</span>}
+                    <span class="log-kinds">
+                      {entry.kinds.map((k) => (
+                        <span class={`chip log-kind log-kind-${k}`}>{LOG_KIND_LABELS[k]}</span>
+                      ))}
+                    </span>
+                  </span>
+                  <span class="log-title">{entry.title}</span>
+                  {entry.gist.length > 0 && (
+                    <span class="log-gist">
+                      {entry.gist.map((line) => (
+                        <span class="log-gist-line" set:html={inlineHtml(line)} />
+                      ))}
+                    </span>
+                  )}
+                  <span class="log-foot">
+                    <span class="log-open" aria-hidden="true">
+                      <span class="log-open-closed">くわしい記録を開く</span>
+                      <span class="log-open-opened">閉じる</span>
+                    </span>
+                    {hasDoubt(entry) && <span class="log-flag is-mayoi">迷ったことあり</span>}
+                    {hasMistake(entry) && <span class="log-flag is-mistake">まちがえたことあり</span>}
+                  </span>
+                </summary>
+                <div class="log-body">
+                  {boxesOf(entry.sections).map((box) => (
+                    <div class={`log-section is-${box.kind}`}>
+                      {box.parts.map((section) => (
+                        <div class="log-part">
+                          {section.label && <p class="log-label">{labelOf(section.label)}</p>}
+                          <LogItems items={section.items} />
+                        </div>
+                      ))}
+                      {box.kind === 'mistake' && (
+                        <p class="log-mistakes-link"><a href={mistakesHref}>ほかの回のまちがえたことも読む</a></p>
+                      )}
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </details>
-          ))}
-        </div>
-      </section>
-    ))
+              </details>
+            ))}
+            {left > 0 && (
+              <a class="log-rest" href={logDayPath(base, group.date)}>
+                <span>{formatLogDate(group.date)}の、ほかの<b class="num">{left}</b>回を読む</span>
+              </a>
+            )}
+          </div>
+        </section>
+      );
+    })
   }
 </div>
 

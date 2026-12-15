@@ -1,0 +1,556 @@
+/*
+ * Stories. This file: marks added by scripts and the list page.
+ * stories-reader.css: the reading page. stories-after.css: what comes under the text.
+ */
+
+:root {
+  /* Width of the reading column: about 38 full-width characters of body text. */
+  --read-col: 43rem;
+}
+
+.empty {
+  color: var(--muted);
+}
+
+/* ---------- Marks added by scripts ---------- */
+
+/* 読みかけ・読了 (ShelfMarks) */
+.shelf-mark,
+.ep-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 9px;
+  border-radius: var(--r-pill);
+  font-family: var(--sans);
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: 0;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.shelf-mark[data-state='reading'],
+.ep-mark[data-state='reading'] {
+  background: var(--hi);
+  color: var(--on-hi);
+  box-shadow: inset 0 0 0 1.5px var(--on-hi);
+}
+
+/* A small bookmark ribbon. */
+.shelf-mark[data-state='reading']::before,
+.ep-mark[data-state='reading']::before {
+  content: '';
+  width: 7px;
+  height: 10px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%);
+}
+
+.shelf-mark[data-state='done'],
+.ep-mark[data-state='done'] {
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  color: var(--ok);
+}
+
+/* A check. */
+.shelf-mark[data-state='done']::before,
+.ep-mark[data-state='done']::before {
+  content: '';
+  width: 9px;
+  height: 5px;
+  margin-top: -3px;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+/* 新着 (NewMarks): only on works added since the last visit. */
+.new-chip {
+  display: none;
+  background: var(--text);
+  color: var(--bg);
+}
+
+.is-new > .story-flags .new-chip,
+.is-new > .serial-main .new-chip {
+  display: inline-flex;
+}
+
+.shelf-episodes a.is-new .ep-title::after {
+  content: '新着';
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 9px;
+  border-radius: var(--r-pill);
+  background: var(--text);
+  color: var(--bg);
+  font-family: var(--sans);
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+
+/* A note under a work: when the next episode comes, which hours are read. */
+.shelf-next {
+  display: block;
+  width: fit-content;
+  padding: 5px 12px;
+  border-radius: var(--r-md);
+  background: var(--hi-soft);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.shelf-next[hidden] {
+  display: none;
+}
+
+/* ---------- Stories: list ---------- */
+
+.story-jump {
+  margin-bottom: 24px;
+}
+
+.story-jump a {
+  min-height: 44px;
+}
+
+/* The way in to 「いくつもの一生」 */
+.lives-door {
+  display: flex;
+  align-items: center;
+  gap: 16px 32px;
+  padding: 24px 32px;
+  border-radius: var(--r-lg);
+  text-decoration: none;
+  transition: transform 0.2s var(--ease);
+}
+
+.lives-door:hover {
+  transform: translateY(-2px);
+}
+
+/* On a dark page the ink card would vanish into the background. */
+@media (prefers-color-scheme: dark) {
+  .lives-door {
+    background: var(--surface);
+  }
+}
+
+.door-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.door-kicker {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--hi);
+}
+
+.door-title {
+  font-family: var(--display);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.door-desc {
+  font-size: var(--fs-sm);
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+.door-go,
+.go-pill,
+.slip-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  font-family: var(--sans);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.door-go::after,
+.go-pill::after,
+.slip-go::after {
+  content: '→';
+  transition: transform 0.2s var(--ease);
+}
+
+a:hover > .door-go::after,
+a:hover .go-pill::after,
+a:hover > .slip-go::after {
+  transform: translateX(3px);
+}
+
+.door-go {
+  flex: none;
+  min-height: 48px;
+  margin-left: auto;
+  padding: 0 24px;
+  background: var(--hi);
+  color: var(--on-hi);
+  font-size: var(--fs-base);
+}
+
+.story-section {
+  margin-top: 64px;
+  scroll-margin-top: 88px;
+}
+
+/* A row of small facts above a title: state, length, the reader's bookmark. */
+.story-flags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-height: 28px;
+  margin: 0;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.story-flags .shelf-mark {
+  margin-left: auto;
+  padding: 5px 12px 5px 11px;
+  font-size: var(--fs-xs);
+}
+
+/* 連載: one wide card for each, with every episode beside it. */
+.serials {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.serial {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 32px 48px;
+  align-items: start;
+  padding: 36px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.serial-main {
+  display: grid;
+  gap: 14px;
+}
+
+.serial-title {
+  margin: 0;
+  font-size: clamp(2rem, 1rem + 3vw, 3.25rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.serial-desc {
+  margin: 0;
+  line-height: 1.85;
+}
+
+.serial-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 0;
+}
+
+.serial-actions .btn-quiet {
+  background: var(--bg);
+}
+
+.serial-actions .btn-quiet:hover {
+  background: var(--hi);
+}
+
+.serial-meta {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.shelf-episodes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shelf-episodes a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 12px 6px 16px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  color: var(--text);
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.shelf-episodes a:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.shelf-episodes .ep-no {
+  flex: none;
+  min-width: 3.4em;
+  font-family: var(--display);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.shelf-episodes a:hover .ep-no {
+  color: inherit;
+}
+
+.shelf-episodes .ep-title {
+  min-width: 0;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.shelf-episodes .ep-mark {
+  flex: none;
+  margin-left: auto;
+}
+
+/* Episodes already read step back, so the next one to read stands out. */
+.shelf-episodes a:has(.ep-mark[data-state='done']):not(:hover) .ep-title {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* 読み切り: the title is the picture. */
+.shorts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The newest one takes the space left over, so the last row is always full. */
+.shorts li:first-child:nth-last-child(3n + 2) {
+  grid-column: span 2;
+}
+
+.shorts li:first-child:nth-last-child(3n + 1) {
+  grid-column: span 3;
+}
+
+.short-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+  padding: 28px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    transform 0.2s var(--ease);
+}
+
+.short-card:hover {
+  background: var(--surface-2);
+  transform: translateY(-3px);
+}
+
+.read-time {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  color: var(--text);
+}
+
+.read-time .num {
+  font-size: var(--fs-xl);
+  line-height: 1;
+}
+
+.short-title {
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 1.1rem + 1.5vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  word-break: auto-phrase;
+  text-wrap: balance;
+}
+
+.short-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.short-special {
+  white-space: normal;
+}
+
+.short-desc {
+  font-size: var(--fs-sm);
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.short-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: stretch;
+  gap: 8px 14px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.go-pill {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.short-card:hover .go-pill {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.short-meta {
+  font-size: var(--fs-2xs);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 1001px) {
+  /* The card across the whole row: title on the left, the rest on the right. */
+  .shorts li:first-child:nth-last-child(3n + 1) .short-card {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: auto 1fr;
+    gap: 16px 48px;
+    padding: 36px;
+  }
+
+  .shorts li:first-child:nth-last-child(3n + 1) .short-title {
+    grid-column: 1;
+    font-size: clamp(2rem, 1rem + 3vw, 3.25rem);
+    line-height: 1.2;
+  }
+
+  .shorts li:first-child:nth-last-child(3n + 1) .short-body {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .shorts li:first-child:nth-last-child(3n + 1) .short-desc {
+    font-size: var(--fs-base);
+    color: var(--text);
+  }
+}
+
+@media (max-width: 1000px) {
+  .serial {
+    grid-template-columns: 1fr;
+    padding: 28px;
+  }
+
+  .shorts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .shorts li:first-child:nth-last-child(n) {
+    grid-column: auto;
+  }
+
+  .shorts li:first-child:nth-last-child(odd) {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 640px) {
+  .lives-door {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px;
+  }
+
+  .door-go {
+    min-height: 44px;
+    margin-left: 0;
+    padding: 0 20px;
+    font-size: var(--fs-sm);
+  }
+
+  .story-section {
+    margin-top: 48px;
+  }
+
+  .serial {
+    gap: 24px;
+    padding: 24px 16px 16px;
+  }
+
+  .serial-main {
+    padding: 0 4px;
+  }
+
+  .serial-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .shelf-episodes {
+    grid-template-columns: 1fr;
+  }
+
+  .shelf-episodes a {
+    min-height: 48px;
+  }
+
+  .shorts {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .shorts li:first-child:nth-last-child(n) {
+    grid-column: auto;
+  }
+
+  .short-card {
+    gap: 12px;
+    padding: 24px 20px;
+  }
+}

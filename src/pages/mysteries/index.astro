@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { mysteryFormat, publishedMysteries } from '../../lib/mysteries';
+import { publishedMysteries } from '../../lib/mysteries';
 import { mysteryCoverPath, mysteryPath } from '../../lib/paths';
 
 const mysteries = publishedMysteries(await getCollection('mysteries'));
@@ -10,7 +10,7 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
 ---
 
 <BaseLayout title="マーダーミステリー" description="AIが書いたオリジナルのマーダーミステリー。友だちと集まって、印刷なしでスマホだけで遊べます。">
-  <section class="hero">
+  <section class="page-head">
     <h1>マーダーミステリー</h1>
     <p>
       みんなで集まって遊ぶ推理ゲームのシナリオです。ひとりが進行役、ほかの人は登場人物になって、自分の秘密を守りながら犯人を探します（進行役なしで遊べる短い作品もあります）。必要な資料はすべてこのサイトにあるので、印刷しなくてもスマホで遊べます。
@@ -20,13 +20,17 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
     mysteries.length === 0 ? (
       <p class="empty">まだ作品はありません。</p>
     ) : (
-      <ol class="shelf mystery-shelf">
+      <ol class="case-list">
         {mysteries.map((m) => (
           <li>
-            <a href={mysteryPath(base, m.id)} class="shelf-item" data-new-id={`m:${m.id}`}>
+            <a
+              href={mysteryPath(base, m.id)}
+              class:list={['case-card', 'band-ink', { 'has-cover': m.data.cover }]}
+              data-new-id={`m:${m.id}`}
+            >
               {m.data.cover && (
                 <img
-                  class="mystery-cover"
+                  class="case-card-cover"
                   src={mysteryCoverPath(base, m.data.cover)}
                   alt=""
                   width="300"
@@ -35,14 +39,34 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
                   decoding="async"
                 />
               )}
-              <span class="shelf-genre">
-                {mysteryFormat(m.data)}
-              </span>
-              <span class="shelf-title">{m.data.title}</span>
-              {m.data.contentNote && <span class="content-note">おとな向け・{m.data.contentNote}</span>}
-              <span class="shelf-desc">{m.data.description}</span>
-              <span class="shelf-meta">
-                <time datetime={m.data.publishedAt.toISOString()}>{fmt(m.data.publishedAt)}</time>
+              <span class="case-card-body">
+                <span class="case-card-title">
+                  {m.data.title}
+                  <span class="chip chip-hi case-card-new">新着</span>
+                </span>
+                <span class="case-facts">
+                  <span class="case-fact">
+                    <span class="case-fact-label">人数</span>
+                    <span class="case-fact-value">{m.data.players}人</span>
+                  </span>
+                  <span class="case-fact">
+                    <span class="case-fact-label">進行役</span>
+                    <span class="case-fact-value">
+                      {m.data.gameMaster ? 'あり' : 'なし'}
+                      {m.data.gameMaster && <small>＋1人</small>}
+                    </span>
+                  </span>
+                  <span class="case-fact">
+                    <span class="case-fact-label">時間</span>
+                    <span class="case-fact-value">{m.data.playTime}</span>
+                  </span>
+                </span>
+                <span class="case-card-desc">{m.data.description}</span>
+                {m.data.contentNote && <span class="content-note">おとな向け・{m.data.contentNote}</span>}
+                <span class="case-card-foot">
+                  <span class="case-card-go">みんなで遊ぶ</span>
+                  <time datetime={m.data.publishedAt.toISOString()}>{fmt(m.data.publishedAt)}</time>
+                </span>
               </span>
             </a>
           </li>

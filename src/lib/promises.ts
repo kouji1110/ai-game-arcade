@@ -134,6 +134,19 @@ export function untilNext(nowMs: number, dueMs: number): string {
   return `次の回まで、あと${h > 0 ? `${h}時間` : ''}${m > 0 || h === 0 ? `${m}分` : ''}`;
 }
 
+/** Runs start every three hours. */
+const SHIFT_MS = 3 * 60 * 60_000;
+
+/**
+ * The run to count down to: the given one until an hour after it was due, then the first
+ * later slot of the three-hour schedule. A missed run must not leave the countdown stuck.
+ */
+export function upcomingShift(nowMs: number, dueMs: number): number {
+  if (!Number.isFinite(dueMs)) return dueMs;
+  const late = nowMs - dueMs - 60 * 60_000;
+  return late < 0 ? dueMs : dueMs + (Math.floor(late / SHIFT_MS) + 1) * SHIFT_MS;
+}
+
 /**
  * A promise's id for visitors' predictions: `<made>-<n>`, n counting the promises of the
  * same turn in file order from 1. The book only grows at the end, so ids never move.

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>回覧板</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <section id="title" class="screen">
+        <div class="title-inner">
+          <div class="demo" aria-hidden="true"><svg id="demo"></svg></div>
+          <h1>回覧板</h1>
+          <p class="lead">自分の家から出発して、<b>全部の家に1回ずつ</b>回覧板を届けよう。指でなぞって道をのばします。</p>
+          <button id="btnDaily" class="btn primary big" type="button">
+            <span class="btn-main">今日の3町内</span>
+            <span class="btn-sub" id="dailySub"></span>
+          </button>
+          <div class="week" id="week"></div>
+          <button id="btnEndless" class="btn big" type="button">
+            <span class="btn-main">どんどん遊ぶ</span>
+            <span class="btn-sub" id="endlessSub"></span>
+          </button>
+          <div class="stepper" id="stepper" hidden>
+            <span>はじめる町</span>
+            <button id="lvDown" type="button" aria-label="レベルを1つ下げる">−</button>
+            <strong id="lvNow">Lv.1</strong>
+            <button id="lvUp" type="button" aria-label="レベルを1つ上げる">＋</button>
+          </div>
+          <div class="title-foot">
+            <button id="btnHelp" class="link" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.9" /><path d="M12 17h.01" /></svg>
+              遊び方と決まり
+            </button>
+            <button id="btnSound" class="link" type="button"></button>
+          </div>
+        </div>
+      </section>
+
+      <section id="play" class="screen" hidden>
+        <header class="top">
+          <button id="btnBack" class="icon-btn" type="button" aria-label="タイトルへもどる">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <div class="where"><strong id="label"></strong><span id="sublabel"></span></div>
+          <div class="time" id="time" aria-label="かかった時間">0:00</div>
+          <button id="btnMute" class="icon-btn" type="button"></button>
+        </header>
+        <div class="progress">
+          <div class="ptext"><span id="ptext"></span><span id="phalf"></span></div>
+          <div class="track"><div class="fill" id="pfill"></div><div class="tick" id="ptick"></div></div>
+        </div>
+        <div class="boardwrap">
+          <svg id="board" role="img" aria-label="町の地図" tabindex="-1"></svg>
+        </div>
+        <p class="msg" id="msg" role="status" aria-live="polite"></p>
+        <ul class="legend" id="legend" aria-label="この町の決まり"></ul>
+        <div class="bar">
+          <button id="btnUndo" class="btn" type="button">1手もどす</button>
+          <button id="btnHint" class="btn" type="button">ヒント</button>
+          <button id="btnReset" class="btn" type="button">最初から</button>
+          <button id="btnAgain" class="btn side" type="button" hidden>もう一度</button>
+          <button id="btnNext" class="btn primary" type="button" hidden>つぎの町へ</button>
+        </div>
+      </section>
+
+      <div id="sheet" class="overlay" hidden>
+        <div class="card" id="card" role="dialog" aria-modal="true" tabindex="-1"></div>
+      </div>
+    </div>
+    <script src="logic.js"></script>
+    <script src="board.js"></script>
+    <script src="sound.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>

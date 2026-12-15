@@ -19,7 +19,7 @@ describe('type scale', () => {
   });
 
   it('defines every step it uses', () => {
-    const css = readFileSync('src/styles/global.css', 'utf8');
+    const css = readFileSync('src/styles/tokens.css', 'utf8');
     const defined = new Set([...css.matchAll(/--fs-([\w-]+):/g)].map((m) => m[1]));
     const used = new Set(
       files('src').flatMap((file) => [...readFileSync(file, 'utf8').matchAll(/var\(--fs-([\w-]+)\)/g)].map((m) => m[1])),

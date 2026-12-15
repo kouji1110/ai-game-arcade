@@ -1,0 +1,319 @@
+/* ---------- Home ---------- */
+
+/* First screen: what the site is on the left, today's one pick on the right. */
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: 32px 56px;
+  padding: 56px 0 40px;
+}
+
+.top-title {
+  margin: 0 0 20px;
+  font-size: clamp(2rem, 4.3vw, 3.5rem);
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+}
+
+.top-title span {
+  display: block;
+}
+
+.top-lead {
+  margin: 0 0 28px;
+  max-width: 30em;
+  font-size: var(--fs-lg);
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.top-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+}
+
+/* 今日の1本 */
+.pick {
+  position: relative;
+  display: block;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  overflow: hidden;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.pick[hidden] {
+  display: none;
+}
+
+.pick-art {
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.pick-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s var(--ease);
+}
+
+.pick:hover .pick-art img {
+  transform: scale(1.03);
+}
+
+/* A story has no picture: its opening lines, set large on yellow, stand in for one. */
+.pick-type {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5em;
+  height: 100%;
+  padding: 8% 9%;
+  background: var(--hi);
+  color: var(--on-hi);
+  font-family: var(--display);
+  font-size: clamp(1.1rem, 2.2vw, 1.7rem);
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.pick-text {
+  display: block;
+  padding: 20px 132px 24px 24px;
+}
+
+.pick-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.pick-kind {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.pick strong {
+  display: block;
+  font-family: var(--display);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.pick-desc {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.pick-go {
+  position: absolute;
+  right: 24px;
+  bottom: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 92px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 800;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.pick:hover .pick-go {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+/* 今日の問題: the daily puzzles, one tap from the top of the page. */
+.daily {
+  margin-top: 24px;
+  scroll-margin-top: 88px;
+}
+
+.daily-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.daily-tile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 100%;
+  padding: 12px 14px 12px 12px;
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    transform 0.2s var(--ease);
+}
+
+.daily-tile:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+  transform: translateY(-2px);
+}
+
+.daily-art {
+  flex: none;
+  width: 104px;
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.daily-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.daily-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.daily-text strong {
+  font-family: var(--display);
+  font-size: var(--fs-base);
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.daily-note {
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.daily-tile:hover .daily-note {
+  color: var(--on-hi);
+}
+
+.daily-status {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px 9px;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  font-size: var(--fs-2xs);
+  font-style: normal;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.daily-status.done {
+  background: var(--ok);
+  color: #fff;
+}
+
+.daily-status.done::before {
+  content: '✓ ';
+}
+
+.daily-go {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+}
+
+.daily-go::before {
+  content: '→';
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* 前回来たときから増えたもの (filled by NewMarks; hidden on a first visit) */
+.since-last {
+  margin-top: 32px;
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: var(--hi-soft);
+}
+
+.since-last h2 {
+  margin: 0 0 10px;
+  font-size: var(--fs-base);
+}
+
+.since-count {
+  margin-left: 6px;
+  font-family: var(--sans);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.since-last ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.since-last li a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.since-last li a:hover {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.since-last li span {
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.home-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 28px 0 0;
+}

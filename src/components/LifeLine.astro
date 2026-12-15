@@ -7,7 +7,7 @@ import { artworkPath, lifePath } from '../lib/paths';
 interface Props {
   text: string;
   year: number;
-  people: Map<string, { short: string; born: number }>;
+  people: Map<string, { short: string; born: number; hue?: number }>;
 }
 
 const { text, year, people } = Astro.props;
@@ -25,37 +25,13 @@ const base = import.meta.env.BASE_URL;
       );
     const p = people.get(piece.slug);
     return p ? (
-      <a class="life-mention" href={lifePath(base, piece.slug, year - p.born)}>
+      <a
+        class:list={['life-mention', { hue: p.hue !== undefined }]}
+        style={p.hue !== undefined ? `--hue:${p.hue}` : undefined}
+        href={lifePath(base, piece.slug, year - p.born)}
+      >
         {p.short}
       </a>
     ) : null;
   })
 }
-
-<style>
-  .life-mention {
-    color: inherit;
-    font-weight: 600;
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 3px;
-  }
-  .life-place::after {
-    content: '地図';
-    margin-left: 2px;
-    padding: 0 3px;
-    border: 1px solid currentColor;
-    color: var(--accent);
-    font-size: 0.68em;
-    vertical-align: 0.25em;
-    text-decoration: none;
-    display: inline-block;
-  }
-  .life-place {
-    color: inherit;
-    text-decoration-style: dotted;
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 3px;
-  }
-</style>

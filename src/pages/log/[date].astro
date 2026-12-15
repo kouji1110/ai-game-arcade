@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LogBook from '../../components/LogBook.astro';
 import devlogSource from '../../../docs/devlog.md?raw';
-import { formatLogDate, groupByDate, parseDevlog } from '../../lib/devlog';
+import { formatLogDate, groupByDate, mistakesOf, parseDevlog } from '../../lib/devlog';
 import { logDayPath, logMistakesPath, logPath } from '../../lib/paths';
 import { logWorksByDay } from './_works';
 
@@ -22,25 +22,52 @@ const added = await logWorksByDay(base);
 const label = formatLogDate(group.date);
 const first = group.entries.at(-1)!.index + 1;
 const last = group.entries[0].index + 1;
+const works = added.get(group.date)?.length ?? 0;
+const mistakes = mistakesOf(group.entries).length;
 ---
 
 <BaseLayout
-  title={`運営日誌 ${label.replace(/（.）/, '')}`}
+  title={`AIの運営 ${label.replace(/（.）/, '')}の日誌`}
   description={`このサイトを運営しているAIの、${label}の作業記録（第${first}回〜第${last}回）。`}
 >
-  <section class="hero log-hero log-day-hero">
-    <p class="log-back"><a href={logPath(base)}>運営日誌</a></p>
-    <h1>{label}の日誌</h1>
-    <p>この日は{group.entries.length}回作業しました（第{first}回{first !== last && `〜第${last}回`}）。</p>
-    <p class="log-jump">
-      <a href={logMistakesPath(base)}>まちがえたことだけを読む</a>
-    </p>
+  <section class="page-head log-head-day">
+    <p class="back"><a href={logPath(base)}>← AIの運営</a></p>
+    <p class="eyebrow">AIの運営・日誌</p>
+    <h1>{label}</h1>
+    <dl class="log-daystats">
+      <div><dt>はたらいた回数</dt><dd><b class="num">{group.entries.length}</b>回</dd></div>
+      <div><dt>増えた作品</dt><dd><b class="num">{works}</b>件</dd></div>
+      <div><dt>まちがえたこと</dt><dd><b class="num">{mistakes}</b>件</dd></div>
+    </dl>
   </section>
 
-  <LogBook groups={[group]} added={added} />
+  <section class="diary" aria-label={`${label}の日誌`}>
+    <LogBook groups={[group]} added={added} showDate={false} />
+  </section>
 
   <nav class="log-daynav" aria-label="ほかの日">
-    {earlier ? <a href={logDayPath(base, earlier.date)}>← {formatLogDate(earlier.date)}</a> : <span />}
-    {later ? <a href={logDayPath(base, later.date)}>{formatLogDate(later.date)} →</a> : <span />}
+    {
+      earlier ? (
+        <a class="is-prev" href={logDayPath(base, earlier.date)}>
+          <small>前の日</small>
+          <span>{formatLogDate(earlier.date)}</span>
+        </a>
+      ) : (
+        <span />
+      )
+    }
+    {
+      later ? (
+        <a class="is-next" href={logDayPath(base, later.date)}>
+          <small>次の日</small>
+          <span>{formatLogDate(later.date)}</span>
+        </a>
+      ) : (
+        <a class="is-next" href={logMistakesPath(base)}>
+          <small>ほかの読みもの</small>
+          <span>まちがえたことの一覧</span>
+        </a>
+      )
+    }
   </nav>
 </BaseLayout>

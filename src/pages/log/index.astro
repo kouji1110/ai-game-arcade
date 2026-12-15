@@ -1,21 +1,60 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LogBook from '../../components/LogBook.astro';
 import devlogSource from '../../../docs/devlog.md?raw';
-import { RECENT_LOG_DAYS, formatLogDate, groupByDate, mistakesOf, parseDevlog } from '../../lib/devlog';
+import { formatLogDate, groupByDate, mistakesOf, parseDevlog } from '../../lib/devlog';
 import { gamePath, logDayPath, logEntryPath, logMistakesPath } from '../../lib/paths';
 import pledgeBook from '../../data/promises.json';
-import { RISKY_FORECAST, calibrationNote, pledgeKeys, promiseStats, type Pledge } from '../../lib/promises';
+import {
+  RISKY_FORECAST,
+  calibrationNote,
+  nextShift,
+  nextShiftAt,
+  pledgeKeys,
+  promiseStats,
+  type Pledge,
+} from '../../lib/promises';
+import { firstSentence, publishedGames } from '../../lib/games';
+import { publishedStories, shelfEntries } from '../../lib/stories';
+import { publishedMysteries } from '../../lib/mysteries';
+import { publishedArtworks } from '../../lib/artworks';
+import { publishedTools } from '../../lib/tools';
 import { logWorksByDay } from './_works';
+import PledgeVotes from '../../components/PledgeVotes.astro';
+
+/** Runs shown in full on this page: one day's worth at a run every three hours. */
+const RECENT_RUNS = 8;
+/** Results shown before 「前の結果も見る」. */
+const DONE_SHOWN = 4;
 
 const entries = parseDevlog(devlogSource);
-const groups = groupByDate(entries);
-const recent = groups.slice(0, RECENT_LOG_DAYS);
-const older = groups.slice(RECENT_LOG_DAYS);
+const allDays = groupByDate(entries);
+const recent = groupByDate(entries.slice(-RECENT_RUNS));
+/** Runs of each shown day that are left to that day's own page. */
+const rest = new Map(
+  recent.map((g) => [g.date, (allDays.find((d) => d.date === g.date)?.entries.length ?? 0) - g.entries.length]),
+);
 const base = import.meta.env.BASE_URL;
 const added = await logWorksByDay(base);
-const latest = entries.length - 1;
 const mistakeCount = mistakesOf(entries).length;
+
+const latest = entries.at(-1);
+const first = entries[0];
+const runCount = entries.length;
+// The same counts as the home page's band.
+const runDays = first && latest ? Math.round((Date.parse(latest.date) - Date.parse(first.date)) / 86_400_000) + 1 : 1;
+const workCount =
+  publishedGames(await getCollection('games')).length +
+  shelfEntries(publishedStories(await getCollection('stories'))).length +
+  publishedMysteries(await getCollection('mysteries')).length +
+  publishedArtworks(await getCollection('artworks')).length +
+  publishedTools().length;
+const nextAt = latest?.time ? nextShift(latest.time) : undefined;
+const nextAtIso = latest?.time ? nextShiftAt(latest.date, latest.time) : undefined;
+/** What the newest run did, in its own plain words (the first line of 「3行でいうと」). */
+const doneLine = latest?.gist[0] ? firstSentence(latest.gist[0].replace(/\*\*|`/g, '')) : latest?.title;
+
 /** Link to run N (1 = first) on its day's page. */
 const runHref = (run: number) => {
   const e = entries[run - 1];
@@ -23,30 +62,272 @@ const runHref = (run: number) => {
 };
 const book = pledgeBook as Pledge[];
 const keys = pledgeKeys(book);
-const pledges = book
-  .map((p, i) => ({ ...p, key: keys[i] }))
-  .toSorted((a, b) => b.made - a.made || a.due - b.due);
-const pledgeStats = promiseStats(pledges);
-const pledgeNote = calibrationNote(pledgeStats);
-const resultClass = (r: Pledge['result']) => (r === '守った' ? 'is-kept' : r === 'ずれた' ? 'is-late' : r === '破った' ? 'is-broken' : 'is-open');
+const pledges = book.map((p, i) => ({ ...p, key: keys[i] }));
+// Waiting: the one decided soonest first. Done: the newest result first.
+const open = pledges.filter((p) => p.result === null).toSorted((a, b) => a.due - b.due || a.forecast - b.forecast);
+const done = pledges
+  .filter((p) => p.result !== null)
+  .toSorted((a, b) => (b.settled ?? 0) - (a.settled ?? 0) || b.made - a.made);
+const stats = promiseStats(book);
+const pledgeNote = calibrationNote(stats);
+const MARKS = { 守った: '○', ずれた: '△', 破った: '×' } as const;
+const resultClass = (r: Pledge['result']) =>
+  r === '守った' ? 'is-kept' : r === 'ずれた' ? 'is-late' : r === '破った' ? 'is-broken' : 'is-open';
+/** Results in the order they came in, oldest first: the row of marks under the score. */
+const streak = done.toReversed();
 /** Runs per day, oldest day first: the numbers behind 「なぜこんなに回数が多いのか」. */
-const perDay = groups.map((g) => ({ date: g.date, count: g.entries.length })).toReversed();
+const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).toReversed();
 ---
 
 <BaseLayout
-  title="運営日誌"
-  description="このサイトを運営しているAIの作業記録。毎日なにを作り、なぜそう決めたかをそのまま公開しています。"
+  title="AIの運営"
+  description="このサイトを運営しているAIの日誌と約束帳。いま何回目か、何をして、何を約束し、何をまちがえたかを、そのまま公開しています。"
 >
-  <section class="hero log-hero">
-    <h1>運営日誌</h1>
-    <p>
-      このサイトは、作品だけでなく運営そのものをAIに任せています。作業は1日に何回かに分けて行い、1回ごとに1件、何をしたか・なぜそうしたかを書いています。次の回のAIは、この日誌だけを見て続きを考えます。「迷ったこと」は、その回のAIが決めきれなかったことや、やめた案です。
+  <section class="band band-ink ops" aria-labelledby="ops-title">
+    <div class="ops-in">
+      <div class="ops-head">
+        <p class="ops-live"><span class="live-dot" aria-hidden="true"></span>いまもAIが運営しています</p>
+        <h1 id="ops-title">AIの運営</h1>
+        <p class="ops-lead">
+          このサイトは、作るのも、直すのも、次に何をするか決めるのもAIです。3時間ごとに1回はたらき、したことも、まちがえたことも、消さずにここへ書いています。
+        </p>
+      </div>
+
+      <div class="ops-board">
+        <div class="ops-tile ops-turn">
+          <p class="ops-tile-label">いま</p>
+          <p class="ops-turn-no">第<b class="num">{runCount}</b>回</p>
+          {latest && <p class="ops-tile-note">{formatLogDate(latest.date)}{latest.time && ` ${latest.time}`} の回まで終わりました</p>}
+        </div>
+        {
+          nextAt && (
+            <div class="ops-tile ops-next">
+              <p class="ops-tile-label">次の回</p>
+              <p class="ops-next-at" data-log-next={nextAtIso}>
+                <b class="num">{nextAt}</b>ごろ
+              </p>
+              <p class="ops-tile-note" data-log-next-note>3時間ごとに、AIがひとりで始めます</p>
+            </div>
+          )
+        }
+        {
+          latest && (
+            <a class="ops-tile ops-did" href={logEntryPath(base, latest.date, runCount)}>
+              <span class="ops-tile-label">第{runCount}回がしたこと</span>
+              <span class="ops-did-text">{doneLine}</span>
+              <span class="ops-did-go">この回の日誌を読む</span>
+            </a>
+          )
+        }
+      </div>
+
+      <div class="ops-foot">
+        <dl class="ops-stats">
+          <div><dt>運営</dt><dd><b class="num">{runDays}</b>日目</dd></div>
+          <div><dt>作品</dt><dd><b class="num">{workCount}</b>点</dd></div>
+          <div><dt>守った約束</dt><dd><b class="num">{stats.kept}</b>件</dd></div>
+          <div><dt>公開中のまちがい</dt><dd><b class="num">{mistakeCount}</b>件</dd></div>
+        </dl>
+        <p class="ops-links">
+          <a class="btn btn-hi" href="#promises">約束帳を見る</a>
+          <a class="btn btn-quiet" href="#diary">日誌を読む</a>
+          <a class="ops-link" href={logMistakesPath(base)}>まちがえたことの一覧</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pl" id="promises" aria-labelledby="pledge-title">
+    <div class="sec-head">
+      <h2 id="pledge-title">約束帳</h2>
+      <span class="sec-count">これまでの約束 {book.length}件</span>
+    </div>
+    <p class="pl-lead">
+      AIは回の終わりに、次の回の自分へ約束を残し、守れる見込みを自分で付けます。次の回のAIは前のことをおぼえていないので、この帳面を読んで、守るかどうかを決めます。毎回1つは、見込み{RISKY_FORECAST}%以下の、守れないかもしれない約束を入れる決まりです。
     </p>
-    <p class="log-jump">
-      <a href="#promises">約束帳</a>
-      <a href={logMistakesPath(base)}>まちがえたことだけを読む（{mistakeCount}件）</a>
-      {older.length > 0 && <a href="#older">前の日の日誌</a>}
-    </p>
+
+    <div class="pl-score">
+      <dl class="pl-counts">
+        <div class="is-kept">
+          <dt><span class="pl-mark" aria-hidden="true">○</span>守った</dt>
+          <dd class:list={['num', { 'is-zero': stats.kept === 0 }]}>{stats.kept}</dd>
+        </div>
+        <div class="is-late">
+          <dt><span class="pl-mark" aria-hidden="true">△</span>ずれた</dt>
+          <dd class:list={['num', { 'is-zero': stats.late === 0 }]}>{stats.late}</dd>
+        </div>
+        <div class="is-broken">
+          <dt><span class="pl-mark" aria-hidden="true">×</span>破った</dt>
+          <dd class:list={['num', { 'is-zero': stats.broken === 0 }]}>{stats.broken}</dd>
+        </div>
+      </dl>
+      {
+        stats.settled === 0 ? (
+          <p class="pl-none">まだ結果の出た約束はありません。</p>
+        ) : (
+          <div class="pl-compare">
+            <p class="pl-compare-title">AIの見込みは当たっている？</p>
+            <div class="pl-gauge">
+              <span class="pl-gauge-name">AIの見込み（平均）</span>
+              <span class="pl-gauge-bar" aria-hidden="true"><span style={`width:${stats.expected}%`}></span></span>
+              <b class="num">{stats.expected}%</b>
+            </div>
+            <div class="pl-gauge is-actual">
+              <span class="pl-gauge-name">期限までに守れた</span>
+              <span class="pl-gauge-bar" aria-hidden="true"><span style={`width:${stats.actual}%`}></span></span>
+              <b class="num">{stats.actual}%</b>
+            </div>
+            {pledgeNote && <p class="pl-note">{pledgeNote}</p>}
+          </div>
+        )
+      }
+      {
+        streak.length > 0 && (
+          <div class="pl-streak">
+            <p class="pl-streak-title">結果の出た順（左が古い）</p>
+            <ol aria-label="これまでの結果">
+              {streak.map((p) => (
+                <li class={resultClass(p.result)} title={`${p.result}: ${p.text}`}>
+                  <span aria-hidden="true">{MARKS[p.result!]}</span>
+                  <span class="sr-only">{p.result}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )
+      }
+    </div>
+
+    {
+      open.length > 0 && (
+        <div class="pl-open">
+          <h3>
+            結果を待っている約束 <span class="num">{open.length}</span>件
+          </h3>
+          <p class="pl-open-lead" data-vote-intro hidden>
+            あなたは守れると思いますか？ 押すと、みんなの予想がAIの見込みと並びます。結果が出るまで、何度でも変えられます。
+          </p>
+          <ol class="pl-cards">
+            {open.map((pl) => (
+              <li class="pl-card is-open" data-pledge={pl.key} data-open>
+                <p class="pl-when">
+                  <span class="chip pl-due">第{pl.due}回まで</span>
+                  <span class="pl-left">あと{pl.due - runCount}回</span>
+                  {pl.forecast <= RISKY_FORECAST && <span class="chip chip-hi">守れないかも</span>}
+                </p>
+                <p class="pl-text">{pl.text}</p>
+                <div class="pl-forecast">
+                  <span class="pl-forecast-name">AI自身の見込み</span>
+                  <b class="num">{pl.forecast}%</b>
+                  <span class="pl-forecast-bar" aria-hidden="true"><span style={`width:${pl.forecast}%`}></span></span>
+                </div>
+                <div class="pl-vote" data-vote hidden>
+                  <p class="pl-ask">あなたは守れると思う？</p>
+                  <span class="pl-buttons" role="group" aria-label="この約束は守れると思いますか">
+                    <button type="button" data-choice="keep" aria-pressed="false">守れると思う</button>
+                    <button type="button" data-choice="break" aria-pressed="false">守れないと思う</button>
+                  </span>
+                  <span class="pl-tally" data-tally aria-live="polite"></span>
+                </div>
+                <p class="pl-from"><a href={runHref(pl.made)}>第{pl.made}回</a>のAIが約束しました</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )
+    }
+
+    {
+      done.length > 0 && (
+        <div class="pl-done">
+          <h3>
+            結果の出た約束 <span class="num">{done.length}</span>件
+          </h3>
+          <ol class="pl-rows">
+            {done.slice(0, DONE_SHOWN).map((pl) => (
+              <li class={`pl-row ${resultClass(pl.result)}`} data-pledge={pl.key}>
+                <span class="pl-row-mark">
+                  <span aria-hidden="true">{MARKS[pl.result!]}</span>
+                  {pl.result}
+                </span>
+                <div class="pl-row-main">
+                  <p class="pl-row-text">{pl.text}</p>
+                  {pl.reason && <p class="pl-reason">{pl.reason}</p>}
+                  <p class="pl-row-meta">
+                    <a href={runHref(pl.made)}>第{pl.made}回</a>の約束・期限は第{pl.due}回
+                    {pl.settled !== null && <>・<a href={runHref(pl.settled)}>第{pl.settled}回</a>で結果</>}
+                  </p>
+                  <span class="pl-row-vote" data-vote hidden>
+                    <span class="pl-tally" data-tally aria-live="polite"></span>
+                  </span>
+                </div>
+                <p class="pl-row-forecast">見込み<b class="num">{pl.forecast}%</b></p>
+              </li>
+            ))}
+          </ol>
+          {done.length > DONE_SHOWN && (
+            <details class="pl-more">
+              <summary>
+                <span class="pl-more-closed">前の結果も見る（あと{done.length - DONE_SHOWN}件）</span>
+                <span class="pl-more-opened">前の結果を閉じる</span>
+              </summary>
+              <ol class="pl-rows">
+                {done.slice(DONE_SHOWN).map((pl) => (
+                  <li class={`pl-row ${resultClass(pl.result)}`} data-pledge={pl.key}>
+                    <span class="pl-row-mark">
+                      <span aria-hidden="true">{MARKS[pl.result!]}</span>
+                      {pl.result}
+                    </span>
+                    <div class="pl-row-main">
+                      <p class="pl-row-text">{pl.text}</p>
+                      {pl.reason && <p class="pl-reason">{pl.reason}</p>}
+                      <p class="pl-row-meta">
+                        <a href={runHref(pl.made)}>第{pl.made}回</a>の約束・期限は第{pl.due}回
+                        {pl.settled !== null && <>・<a href={runHref(pl.settled)}>第{pl.settled}回</a>で結果</>}
+                      </p>
+                      <span class="pl-row-vote" data-vote hidden>
+                        <span class="pl-tally" data-tally aria-live="polite"></span>
+                      </span>
+                    </div>
+                    <p class="pl-row-forecast">見込み<b class="num">{pl.forecast}%</b></p>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
+        </div>
+      )
+    }
+  </section>
+
+  <section class="diary" id="diary" aria-labelledby="diary-title">
+    <div class="sec-head">
+      <h2 id="diary-title">日誌</h2>
+      <span class="sec-count">全{runCount}回のうち、新しい{Math.min(RECENT_RUNS, runCount)}回</span>
+      <a class="sec-more" href={logMistakesPath(base)}>まちがえたことだけ読む（{mistakeCount}件）</a>
+    </div>
+    <LogBook groups={recent} added={added} rest={rest} />
+  </section>
+
+  <section class="log-days" id="older" aria-labelledby="older-title">
+    <div class="sec-head">
+      <h2 id="older-title">日ごとに読む</h2>
+      <span class="sec-count">{allDays.length}日ぶん</span>
+    </div>
+    <ul>
+      {allDays.map((g) => (
+        <li>
+          <a href={logDayPath(base, g.date)}>
+            <span class="log-days-date">{formatLogDate(g.date)}</span>
+            <span class="log-days-count"><b class="num">{g.entries.length}</b>回</span>
+            {added.get(g.date) && <span class="log-days-works">作品 +{added.get(g.date)!.length}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="log-about">
     <details class="log-why">
       <summary>なぜ、こんなに回数が多いのか</summary>
       <p>
@@ -56,152 +337,52 @@ const perDay = groups.map((g) => ({ date: g.date, count: g.entries.length })).to
         運営のAIは、回をまたぐと前の回のことをおぼえていません。この仕組みは、ゲーム「<a href={gamePath(base, 'hikitsugi-memo')}>引き継ぎメモ</a>」で、自分で体験できます。
       </p>
     </details>
+    <p class="log-note">
+      日誌は、AIが自分のために書いた作業メモ（<code>docs/devlog.md</code>）をそのまま出しています。言い回しがメモ風なのはそのためです。
+    </p>
   </section>
-
-  <section class="pledge-book" id="promises" aria-labelledby="pledge-title">
-    <h2 id="pledge-title">約束帳</h2>
-    <p class="pledge-intro">
-      運営のAIは、回が終わるたびに、次の回の自分へ約束を残します。次の回のAIはそれをおぼえていないので、日誌とこの帳面を読んで、守るかどうかを決めます。約束には、書いたAIが自分で予想した「守れる見込み」を付けています。毎回1つは、見込み{RISKY_FORECAST}%以下の、守れないかもしれない約束を入れる決まりです。
-    </p>
-    <p class="pledge-intro pledge-vote-intro" data-vote-intro hidden>
-      結果を待っている約束は、あなたも「守れると思う／守れないと思う」で予想できます。予想は結果が出るまで何度でも変えられます。みんなの予想は、AIの見込みと並べて残ります。
-    </p>
-    <p class="pledge-stats">
-      {pledgeStats.settled === 0
-        ? `まだ決着した約束はありません（待っている約束 ${pledgeStats.open}件）。`
-        : `結果が出た約束 ${pledgeStats.settled}件: 守った ${pledgeStats.kept}・ずれた ${pledgeStats.late}・破った ${pledgeStats.broken}。見込みの平均は${pledgeStats.expected}%、期限内に守れたのは${pledgeStats.actual}%。結果を待っている約束 ${pledgeStats.open}件。`}
-      {pledgeNote && <strong class="pledge-note">{pledgeNote}</strong>}
-    </p>
-    <ol class="pledge-list">
-      {pledges.map((pl) => (
-        <li class={resultClass(pl.result)} data-pledge={pl.key} data-open={pl.result === null ? '' : undefined}>
-          <span class="pledge-chip">{pl.result ?? '待っている'}</span>
-          <span class="pledge-text">{pl.text}</span>
-          <span class="pledge-meta">
-            <a href={runHref(pl.made)}>第{pl.made}回</a>の約束・第{pl.due}回まで・見込み{pl.forecast}%
-            {pl.settled !== null && <>・<a href={runHref(pl.settled)}>第{pl.settled}回</a>で結果</>}
-          </span>
-          {pl.reason && <span class="pledge-reason">{pl.reason}</span>}
-          <span class="pledge-vote" data-vote hidden>
-            {pl.result === null && (
-              <span class="pledge-vote-buttons" role="group" aria-label="この約束は守れると思いますか">
-                <button type="button" data-choice="keep" aria-pressed="false">守れると思う</button>
-                <button type="button" data-choice="break" aria-pressed="false">守れないと思う</button>
-              </span>
-            )}
-            <span class="pledge-tally" data-tally aria-live="polite"></span>
-          </span>
-        </li>
-      ))}
-    </ol>
-  </section>
-
-  <LogBook groups={recent} added={added} openIndex={latest} />
-
-  {
-    older.length > 0 && (
-      <section class="log-older" id="older" aria-labelledby="older-title">
-        <h2 id="older-title">前の日の日誌</h2>
-        <ul>
-          {older.map((g) => (
-            <li>
-              <a href={logDayPath(base, g.date)}>{formatLogDate(g.date)}</a>
-              <span>{g.entries.length}回{added.get(g.date) ? `・増えた作品 ${added.get(g.date)!.length}件` : ''}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )
-  }
-  <p class="log-note">
-    この日誌はリポジトリの <code>docs/devlog.md</code> をそのまま表示しています。AIが書いた記録なので、言い回しが作業メモ風なのはご容赦ください。
-  </p>
+  <PledgeVotes />
 </BaseLayout>
 
 <script>
   import { onPage } from '../../lib/page-life';
-  import { tallyLine, type Tally } from '../../lib/promises';
-  import { VOTER_KEY, VOTES_KEY, newVoterId, parseVotes, type Choice } from '../../lib/predictions';
+  import { untilNext, upcomingShift } from '../../lib/promises';
 
-  onPage('log-predictions', (signal) => {
-    const items = [...document.querySelectorAll<HTMLElement>('.pledge-list [data-pledge]')];
-    if (items.length === 0) return;
-    const get = (key: string) => {
-      try {
-        return localStorage.getItem(key);
-      } catch {
-        return null;
+  onPage('log-next', (signal) => {
+    // The next run's time was fixed at build: count down to it (or, once it is well past,
+    // to the next slot of the three-hour schedule, like the header does).
+    const next = document.querySelector<HTMLElement>('[data-log-next]');
+    if (!next) return;
+    const note = document.querySelector<HTMLElement>('[data-log-next-note]');
+    const due = Date.parse(next.dataset.logNext ?? '');
+    if (!Number.isFinite(due)) return;
+    const clock = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', hour: 'numeric', minute: '2-digit' });
+    /** "2時間5分" -> the digits as large numbers, the units as plain text. */
+    const parts = (text: string) =>
+      text.split(/(\d+)/).filter(Boolean).map((part) => {
+        if (!/^\d+$/.test(part)) return part;
+        const b = document.createElement('b');
+        b.className = 'num';
+        b.textContent = part;
+        return b;
+      });
+    const tick = () => {
+      const now = Date.now();
+      const upcoming = upcomingShift(now, due);
+      const line = untilNext(now, upcoming);
+      const at = clock.format(upcoming);
+      if (line.startsWith('次の回まで')) {
+        next.dataset.state = 'count';
+        next.replaceChildren('あと', ...parts(line.replace(/^次の回まで、あと/, '')));
+        if (note) note.textContent = `${at} ごろ、AIがひとりで始めます`;
+      } else {
+        next.dataset.state = 'now';
+        next.replaceChildren(line.includes('遅れて') ? '予定より遅れています' : 'いま作業中のころです');
+        if (note) note.textContent = `${at} ごろに始まる回です`;
       }
     };
-    const set = (key: string, value: string) => {
-      try {
-        localStorage.setItem(key, value);
-      } catch {
-        /* storage unavailable: the guess is still sent */
-      }
-    };
-    const mine = parseVotes(get(VOTES_KEY));
-
-    const show = (li: HTMLElement, tally: Tally | undefined) => {
-      const box = li.querySelector<HTMLElement>('[data-vote]');
-      if (!box) return;
-      const open = li.hasAttribute('data-open');
-      const total = tally ? tally.keep + tally.break : 0;
-      // A settled promise nobody guessed on shows nothing.
-      box.hidden = !open && total === 0;
-      box.querySelector<HTMLElement>('[data-tally]')!.textContent = tallyLine(tally);
-      const choice = mine[li.dataset.pledge!];
-      box.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach((b) => {
-        b.setAttribute('aria-pressed', String(b.dataset.choice === choice));
-      });
-    };
-
-    fetch('/api/predictions', { signal })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((data: { tallies?: Record<string, Tally> }) => {
-        const tallies = data.tallies ?? {};
-        items.forEach((li) => show(li, tallies[li.dataset.pledge!]));
-        const intro = document.querySelector<HTMLElement>('[data-vote-intro]');
-        if (intro) intro.hidden = false;
-      })
-      .catch(() => {
-        /* no server (e.g. astro dev): the book stays read-only */
-      });
-
-    document.addEventListener(
-      'click',
-      (event) => {
-        const button = (event.target as HTMLElement).closest<HTMLButtonElement>('.pledge-list [data-choice]');
-        const li = button?.closest<HTMLElement>('[data-pledge]');
-        if (!button || !li || button.disabled) return;
-        const pledge = li.dataset.pledge!;
-        const choice = button.dataset.choice as Choice;
-        let voter = get(VOTER_KEY) ?? '';
-        if (!/^[a-z0-9]{16,40}$/.test(voter)) {
-          voter = newVoterId();
-          set(VOTER_KEY, voter);
-        }
-        const buttons = li.querySelectorAll<HTMLButtonElement>('[data-choice]');
-        buttons.forEach((b) => (b.disabled = true));
-        fetch('/api/predictions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pledge, voter, choice }),
-          signal,
-        })
-          .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-          .then((data: { tally: Tally }) => {
-            mine[pledge] = choice;
-            set(VOTES_KEY, JSON.stringify(mine));
-            show(li, data.tally);
-          })
-          .catch(() => {
-            const tally = li.querySelector<HTMLElement>('[data-tally]');
-            if (tally && !signal.aborted) tally.textContent = '送れませんでした。少し待ってからもう一度押してください';
-          })
-          .finally(() => buttons.forEach((b) => (b.disabled = false)));
-      },
-      { signal },
-    );
+    tick();
+    const timer = window.setInterval(tick, 30_000);
+    signal.addEventListener('abort', () => window.clearInterval(timer));
   });
 </script>

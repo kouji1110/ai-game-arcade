@@ -1,0 +1,99 @@
+/*
+ * Design tokens. The look: white ground, heavy gothic type in near-black, one highlighter
+ * yellow, big round corners, soft grey surfaces. Colour comes from the works' own pictures.
+ *
+ * --accent is the strong, text-safe colour (near-black on light, near-white on dark):
+ *   use it for emphasis text and primary buttons (with --on-accent on top).
+ * --hi is the highlighter yellow: backgrounds only, always with --on-hi text on top.
+ */
+:root {
+  --bg: #ffffff;
+  --surface: #f3f4f6;
+  --surface-2: #e8e9ee;
+  --text: #0f1014;
+  --muted: #5b5e6a;
+  --line: #e3e4e9;
+  --line-strong: #0f1014;
+  --accent: #0f1014;
+  --accent-2: #0f1014;
+  --on-accent: #ffffff;
+  --hi: #ffe500;
+  --hi-soft: #fff8b8;
+  --on-hi: #0f1014;
+  --ok: #0a8f4f;
+  --bad: #d92d20;
+  --ink: #0f1014;
+  --on-ink: #f3f4f6;
+  /* Legacy names kept so older rules keep working. */
+  --wood: #0f1014;
+  --radius: 12px;
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 22px;
+  --r-pill: 999px;
+  /* Type scale: every font-size in rem uses one of these steps (tests/type-scale.test.ts). */
+  --fs-2xs: 0.72rem;
+  --fs-xs: 0.8rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 0.94rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.75rem;
+  --fs-3xl: 2.25rem;
+  --page: min(1240px, 100% - 48px);
+  --sans: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP',
+    'Yu Gothic UI', 'Yu Gothic', Meiryo, sans-serif;
+  /* Headings and numbers: a Latin display face first, Japanese falls through to the gothic. */
+  --display: 'Bricolage Grotesque Variable', -apple-system, BlinkMacSystemFont, 'Hiragino Sans',
+    'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', 'Yu Gothic', Meiryo, sans-serif;
+  /* Legacy: titles used to be Mincho. They are gothic now. */
+  --serif: var(--display);
+  /* Long reading text (stories, the lines of a life) stays in Mincho. */
+  --mincho: 'Hiragino Mincho ProN', 'Hiragino Mincho Pro', 'Yu Mincho', YuMincho, 'Noto Serif JP',
+    'Noto Serif CJK JP', 'Source Han Serif JP', 'BIZ UDPMincho', serif;
+  --mono: ui-monospace, 'SF Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  color-scheme: light;
+  font-family: var(--sans);
+  line-height: 1.75;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c0d10;
+    --surface: #17181d;
+    --surface-2: #23252c;
+    --text: #f3f4f6;
+    --muted: #a2a5b1;
+    --line: #2a2c34;
+    --line-strong: #f3f4f6;
+    --accent: #f3f4f6;
+    --accent-2: #f3f4f6;
+    --on-accent: #0f1014;
+    --hi-soft: #3b3600;
+    --ok: #3ddc84;
+    --bad: #ff7a6e;
+    --wood: #f3f4f6;
+    color-scheme: dark;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --page: calc(100% - 32px);
+  }
+}
+
+/* 文字を大きく: the whole site scales, and quiet text gets darker. */
+html[data-text='large'] {
+  font-size: 118.75%;
+  --muted: #3d404a;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-text='large'] {
+    --muted: #c9ccd6;
+  }
+}

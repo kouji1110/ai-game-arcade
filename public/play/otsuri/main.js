@@ -1,0 +1,412 @@
+// おつりぴったり: 画面の切りかえ・「今日の5問」と「どんどん遊ぶ」の進み方・記録・キーボード。
+(function (root) {
+  'use strict';
+  const L = root.OtsuriLogic;
+  const V = root.OtsuriView;
+  const Store = root.OtsuriStore;
+  const Snd = root.OtsuriSound;
+  const Play = root.OtsuriPlay;
+  const $ = (id) => document.getElementById(id);
+  const MARK = Play.MARK;
+  const ABOUT = '財布の小銭をいちばん減らす払い方をさがすパズル';
+  const LIVES = 3;
+  const HINTS = 3;
+  const PER_LEVEL = 2; // 何問ぴったりでレベルが上がるか
+  // レベルが変わったときに出す、ひとこと
+  const LEVEL_TIPS = [
+    '',
+    'ちょうど払えば、小銭が減る',
+    '多めに出すと、大きい硬貨で返ってくる',
+    '1円と5円も、同じ考えかたで',
+    '5・50・500円でもらえる出し方をさがす',
+    'トレーがせまい。むだな1枚をのせない',
+    '代金が4けたに',
+    '全部は減らせない。得なところから',
+    'いちばん少ない払い方は1とおりだけ',
+    '財布が重くなる',
+    '1万円札も入る',
+    'トレーが足りない',
+    'いちばん重い財布',
+  ];
+
+  let screen = 'title';
+  let run = null;
+  let t0 = 0; // 考えはじめた時刻（今日の5問の時間をはかる）
+  let clock = 0;
+  let quitArmed = 0;
+
+  function show(name) {
+    screen = name;
+    $('s-title').hidden = name !== 'title';
+    $('s-play').hidden = name !== 'play';
+    $('s-final').hidden = name !== 'final';
+  }
+  function marks(g) {
+    return g.map((x) => MARK[x]).join('');
+  }
+  function fmtTime(ms) {
+    const s = Math.floor(ms / 1000);
+    const m = Math.floor(s / 60);
+    return m > 0 ? m + '分' + String(s % 60).padStart(2, '0') + '秒' : (s % 60) + '秒';
+  }
+  function fmtClock(ms) {
+    const s = Math.floor(ms / 1000);
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+  function dateLabel(ymd) {
+    return Number(ymd.slice(5, 7)) + '月' + Number(ymd.slice(8, 10)) + '日';
+  }
+
+  // ---- 音のボタン ----
+  const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>';
+  function renderSound() {
+    const on = Snd.isOn();
+    $('b-sound').innerHTML = SPEAKER + (on ? '<path d="M15.5 9a4.2 4.2 0 010 6M18 6.5a7.8 7.8 0 010 11"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5"/>') + '</svg>';
+    $('b-sound').setAttribute('aria-label', on ? '音を消す' : '音を出す');
+    $('b-sound-title').innerHTML = $('b-sound').innerHTML + '<span>' + (on ? '音 オン' : '音 オフ') + '</span>';
+    $('b-sound-title').setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  function toggleSound() {
+    Snd.toggle();
+    renderSound();
+  }
+
+  // ---- タイトル ----
+  function partial(ymd) {
+    const p = Store.load('run', null);
+    if (!p || p.ymd !== ymd || !Array.isArray(p.g) || p.g.length < 1 || p.g.length > 4) return null;
+    if (!p.g.every((x) => x === 0 || x === 1 || x === 2)) return null;
+    return { g: p.g.slice(), ms: Number(p.ms) || 0, hints: Number(p.hints) || 0 };
+  }
+  function renderTitle() {
+    const today = Store.todayJST();
+    const rec = Store.dailyRecord(today);
+    const part = partial(today);
+    const streak = Store.streak();
+    const days = Store.loadDays();
+    let d;
+    if (rec) d = '今日は済み ' + marks(rec.g) + (streak >= 2 ? '・' + streak + '日続けています' : '');
+    else if (part) d = 'つづきから（' + (part.g.length + 1) + '問目）';
+    else if (streak === 1) d = '今日やると2日続きます';
+    else if (streak > 1) d = days.includes(Store.shiftYmd(today, -1)) ? streak + '日続けています。今日はまだ' : streak + '日続けています。今日やればつながります';
+    else d = '毎日かわる5問。だれでも同じ問題';
+    $('daily-status').textContent = d;
+    const b = Store.best();
+    $('endless-status').textContent = b && b.score > 0 ? '最高 ぴったり' + b.score + '問（レベル' + b.level + '）' : '終わりなし。まちがいは' + LIVES + '回まで';
+    renderSound();
+  }
+  function buildDemo() {
+    const row = $('demo-row');
+    const grp = (list) => {
+      const g = V.el('span', 'grp');
+      list.forEach((i) => g.appendChild(V.piece(i)));
+      return g;
+    };
+    row.appendChild(grp([2]));
+    row.appendChild(grp([4, 4, 5, 6, 6, 6]));
+    const arrow = V.el('span', 'arrow');
+    arrow.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
+    row.appendChild(arrow);
+    row.appendChild(grp([3, 4]));
+  }
+  function goTitle() {
+    stopClock();
+    run = null;
+    Play.state.token++;
+    Play.state.phase = 'idle';
+    renderTitle();
+    show('title');
+  }
+
+  // ---- 時間（今日の5問だけ。考えている間だけ進む） ----
+  function startClock() {
+    stopClock();
+    t0 = performance.now();
+    clock = setInterval(renderBar, 500);
+  }
+  function stopClock() {
+    if (clock) clearInterval(clock);
+    clock = 0;
+    if (t0 && run && run.mode === 'daily' && !Play.state.retry) run.ms += performance.now() - t0;
+    t0 = 0;
+  }
+
+  // ---- 上の帯 ----
+  function renderBar() {
+    if (!run) return;
+    const prog = $('prog');
+    let html;
+    if (run.mode === 'daily') {
+      const now = Play.state.phase === 'verdict' ? -1 : run.index;
+      const dots = [0, 1, 2, 3, 4]
+        .map((k) => {
+          const g = run.grades[k];
+          return '<span class="dot' + (g !== undefined ? ' g' + g : k === now ? ' now' : '') + '">' + (g !== undefined ? MARK[g] : '') + '</span>';
+        })
+        .join('');
+      const ms = run.ms + (t0 && !Play.state.retry ? performance.now() - t0 : 0);
+      html = '<span class="dots" role="img" aria-label="5問中 ' + (run.index + 1) + '問目">' + dots + '</span><span class="time">' + fmtClock(ms) + '</span>';
+      $('b-hint').textContent = 'ヒント';
+    } else {
+      let lives = '';
+      for (let k = 0; k < LIVES; k++) lives += '<span class="life' + (k < run.lives ? '' : ' lost') + '"></span>';
+      html = '<span>レベル' + run.level + '</span><span class="dots" role="img" aria-label="まちがえてよいのは あと' + run.lives + '回">' + lives + '</span><span class="time">' + run.score + '問</span>';
+      $('b-hint').textContent = 'ヒント ' + run.hints;
+    }
+    if (prog.innerHTML !== html) prog.innerHTML = html;
+  }
+
+  // ---- 今日の5問 ----
+  function startDaily() {
+    const ymd = Store.todayJST();
+    const rec = Store.dailyRecord(ymd);
+    const part = rec ? null : partial(ymd);
+    run = { mode: 'daily', ymd, index: part ? part.g.length : 0, grades: part ? part.g : [], ms: part ? part.ms : 0, hints: part ? part.hints : 0, practice: !!rec };
+    show('play');
+    Play.load(L.dailyPuzzle(ymd, run.index), { tip: rec ? 'もう一度。記録は1回目のままです' : '' });
+    startClock();
+  }
+  function finishDaily() {
+    stopClock();
+    if (!run.practice) {
+      Store.saveDailyRecord(run.ymd, { g: run.grades.slice(0, 5), ms: Math.round(run.ms), hints: run.hints });
+      Store.markDay(run.ymd);
+      Store.remove('run');
+    }
+    Store.publishRecord();
+    const rec = Store.dailyRecord(run.ymd) || { g: run.grades, ms: run.ms, hints: run.hints };
+    const streak = Store.streak();
+    const perfect = rec.g.filter((g) => g === 0).length;
+    Store.postResult(
+      ['おつりぴったり ' + dateLabel(run.ymd) + 'の5問', marks(rec.g) + ' ぴったり' + perfect + '問・' + fmtTime(rec.ms), streak >= 2 ? streak + '日続けています' : ABOUT].join('\n')
+    );
+    // 画面
+    const mine = run.grades;
+    const minePerfect = mine.filter((g) => g === 0).length;
+    $('f-head').textContent = '今日の5問・' + dateLabel(run.ymd);
+    const card = $('f-card');
+    card.textContent = '';
+    const row = V.el('div', 'marks');
+    row.setAttribute('role', 'img');
+    row.setAttribute('aria-label', mine.map((g) => ['ぴったり', 'おしい', 'まだ減らせた'][g]).join('、'));
+    mine.forEach((g) => row.appendChild(V.el('span', 'dot g' + g, MARK[g])));
+    card.appendChild(row);
+    const big = V.el('p', 'bigline');
+    big.innerHTML = 'ぴったり ' + minePerfect + '<small>問</small>';
+    card.appendChild(big);
+    card.appendChild(V.el('p', '', 'かかった時間 ' + fmtTime(run.ms) + (run.hints ? '・ヒント' + run.hints + '回' : '')));
+    if (run.practice) card.appendChild(V.el('p', 'mutel', '記録は1回目のまま（' + marks(rec.g) + '・' + fmtTime(rec.ms) + '）'));
+    card.appendChild(V.el('p', 'strong', Store.streakLine(streak)));
+    card.appendChild(V.el('p', 'mutel', 'あしたの問題は0時にかわります'));
+    $('f-main').textContent = 'どんどん遊ぶ';
+    $('f-main').onclick = startEndless;
+    $('f-sub').textContent = 'もう一度';
+    $('f-sub').onclick = startDaily;
+    show('final');
+    if (minePerfect === 5) Snd.levelUp();
+  }
+
+  // ---- どんどん遊ぶ ----
+  function startEndless() {
+    const count = (Store.load('runs', 0) || 0) + 1;
+    Store.save('runs', count);
+    run = { mode: 'endless', seed: Date.now().toString(36) + '-' + count, index: 0, level: 1, up: 0, score: 0, lives: LIVES, hints: HINTS, tipFor: 1 };
+    show('play');
+    Play.load(L.generate(run.level, run.seed + '#0'), { tip: 'レベル1　' + LEVEL_TIPS[1] });
+  }
+  function saveBest() {
+    const b = Store.best();
+    const isNew = run.score > 0 && (!b || run.score > b.score);
+    if (isNew) Store.save('best', { score: run.score, level: run.level });
+    return { isNew, before: b };
+  }
+  function finishEndless() {
+    const { isNew, before } = saveBest();
+    Store.publishRecord();
+    Store.postResult(['おつりぴったり どんどん遊ぶ', 'ぴったり' + run.score + '問・レベル' + run.level + 'まで', ABOUT].join('\n'));
+    $('f-head').textContent = 'どんどん遊ぶ・おしまい';
+    const card = $('f-card');
+    card.textContent = '';
+    const big = V.el('p', 'bigline');
+    big.innerHTML = 'ぴったり ' + run.score + '<small>問</small>';
+    card.appendChild(big);
+    card.appendChild(V.el('p', '', 'レベル' + run.level + 'まで進みました'));
+    if (isNew) {
+      const p = V.el('p');
+      p.appendChild(V.el('span', 'newbest', before ? '新記録！（これまで ' + before.score + '問）' : 'はじめての記録'));
+      card.appendChild(p);
+    } else if (before) {
+      card.appendChild(V.el('p', 'mutel', 'これまでの最高 ' + before.score + '問（レベル' + before.level + '）'));
+    }
+    $('f-main').textContent = 'もう一度';
+    $('f-main').onclick = startEndless;
+    $('f-sub').textContent = '今日の5問';
+    $('f-sub').onclick = startDaily;
+    show('final');
+    if (isNew) Snd.levelUp();
+  }
+
+  // ---- 1問の中から呼ばれる ----
+  const hooks = {
+    bar: renderBar,
+    paid: stopClock,
+    useHint() {
+      if (run.mode === 'endless') {
+        if (run.hints <= 0) return false;
+        run.hints--;
+      } else {
+        run.hints++;
+      }
+      return true;
+    },
+    // 採点が出た。次のボタンの文を返す
+    graded(g, e, retry) {
+      if (retry) return { nextLabel: nextLabel() };
+      if (run.mode === 'daily') {
+        run.grades[run.index] = g;
+        if (!run.practice) Store.save('run', { ymd: run.ymd, g: run.grades, ms: Math.round(run.ms), hints: run.hints });
+        return { nextLabel: nextLabel() };
+      }
+      const info = {};
+      if (g === 0) {
+        run.score++;
+        run.up++;
+        if (run.up >= PER_LEVEL) {
+          run.level++;
+          run.up = 0;
+          info.note = 'レベル' + run.level + 'へ';
+          info.noteKind = 'up';
+          setTimeout(() => Snd.levelUp(), 520);
+        }
+      } else {
+        run.lives--;
+        info.note = 'まちがい ' + (LIVES - run.lives) + '/' + LIVES;
+      }
+      info.nextLabel = nextLabel();
+      return info;
+    },
+    next() {
+      if (run.mode === 'daily') {
+        if (run.grades.length >= 5) return finishDaily();
+        run.index = run.grades.length;
+        Play.load(L.dailyPuzzle(run.ymd, run.index));
+        startClock();
+        return;
+      }
+      if (run.lives <= 0) return finishEndless();
+      run.index++;
+      let tip = '';
+      if (run.tipFor !== run.level) {
+        run.tipFor = run.level;
+        tip = 'レベル' + run.level + (LEVEL_TIPS[run.level] ? '　' + LEVEL_TIPS[run.level] : '');
+      }
+      Play.load(L.generate(run.level, run.seed + '#' + run.index), { tip });
+    },
+  };
+  function nextLabel() {
+    if (run.mode === 'daily') return run.grades.length >= 5 ? '結果を見る' : '次の問題';
+    return run.lives <= 0 ? '結果を見る' : '次の問題';
+  }
+
+  // やめる: 2回押すと動く（うっかり押しても消えない）
+  function quit() {
+    const now = Date.now();
+    if (now - quitArmed > 2600) {
+      quitArmed = now;
+      Play.toast('もう一度押すと、やめてタイトルへ', '', 2600);
+      Play.say('もう一度押すと、やめてタイトルへもどります');
+      return;
+    }
+    quitArmed = 0;
+    if (run && run.mode === 'endless') {
+      saveBest();
+      Store.publishRecord();
+    }
+    stopClock();
+    goTitle();
+  }
+
+  // ---- キーボード ----
+  // Space / Enter は、キーボードで選んだボタンがあればそのボタンを押す。なければ「のせる」「払う」。
+  function chosenButton() {
+    const a = document.activeElement;
+    if (!a || a.tagName !== 'BUTTON' || a.classList.contains('pile')) return null;
+    try {
+      return a.matches(':focus-visible') ? a : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function onKey(e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (arrows[k]) e.preventDefault(); // ページが動かないように
+    const isGo = k === ' ' || k === 'Enter';
+    if (isGo && chosenButton()) return; // ブラウザがそのボタンを押す
+    if (k === ' ') e.preventDefault();
+    if (e.repeat && isGo) return;
+    if (k === 'm' || k === 'M') return toggleSound();
+    if (screen === 'title') {
+      if (arrows[k]) (document.activeElement === $('b-daily') ? $('b-endless') : $('b-daily')).focus();
+      else if (isGo) {
+        e.preventDefault();
+        startDaily();
+      }
+      return;
+    }
+    if (screen === 'final') {
+      if (isGo) {
+        e.preventDefault();
+        $('f-main').click();
+      }
+      return;
+    }
+    const phase = Play.state.phase;
+    if (phase === 'verdict') {
+      if (isGo || k === 'n' || k === 'N') {
+        e.preventDefault();
+        Play.next();
+      } else if (k === 'r' || k === 'R') {
+        if (!$('b-retry').hidden) Play.retry();
+      } else if (k === 'a' || k === 'A') {
+        if (!$('b-answer').hidden) Play.showAnswer();
+      }
+      return;
+    }
+    if (phase !== 'pick') return;
+    if (arrows[k]) Play.moveCursor(arrows[k][0], arrows[k][1]);
+    else if (k === ' ') Play.addAtCursor();
+    else if (k === 'Enter') {
+      e.preventDefault();
+      Play.pay();
+    } else if (k === 'z' || k === 'Z' || k === 'Backspace') {
+      e.preventDefault();
+      Play.undo();
+    } else if (k === 'r' || k === 'R' || k === 'Delete') Play.clear();
+    else if (k === 'h' || k === 'H') Play.hint();
+  }
+  function onKeyUp(e) {
+    // Space を自分で処理したとき、ブラウザがもう一度ボタンを押さないように
+    if (e.key === ' ' && !chosenButton()) e.preventDefault();
+  }
+
+  // ---- はじめる ----
+  Play.init(hooks);
+  buildDemo();
+  $('b-daily').addEventListener('click', startDaily);
+  $('b-endless').addEventListener('click', startEndless);
+  $('b-sound').addEventListener('click', toggleSound);
+  $('b-sound-title').addEventListener('click', toggleSound);
+  $('b-quit').addEventListener('click', quit);
+  $('f-title').addEventListener('click', goTitle);
+  window.addEventListener('keydown', onKey);
+  window.addEventListener('keyup', onKeyUp);
+  document.addEventListener('visibilitychange', () => {
+    if (!run || run.mode !== 'daily' || screen !== 'play' || Play.state.phase !== 'pick') return;
+    if (document.hidden) stopClock();
+    else startClock();
+  });
+  Store.publishRecord();
+  goTitle();
+})(window);

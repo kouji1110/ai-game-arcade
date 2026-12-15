@@ -73,7 +73,9 @@ const headingId = `next-picks-${current.replace(/[^a-z0-9]+/gi, '-')}`;
 {
   picks.length > 0 && (
     <section class="next-picks" aria-labelledby={headingId}>
-      <h2 id={headingId}>次はこれ</h2>
+      <div class="sec-head">
+        <h2 id={headingId}>次はこれ</h2>
+      </div>
       {intro && (
         <p class="next-intro">
           このサイトでは、ゲームや小説、絵も、すべてAIが作っています。<a href={joinBase(base, '')}>トップへ</a>
@@ -91,7 +93,7 @@ const headingId = `next-picks-${current.replace(/[^a-z0-9]+/gi, '-')}`;
                 </span>
               )}
               <span class="next-text">
-                <span class="next-shelf">{p.shelf}</span>
+                <span class="next-shelf chip">{p.shelf}</span>
                 <span class="next-title">{p.title}</span>
                 <span class="next-summary">{p.summary}</span>
               </span>
@@ -105,107 +107,149 @@ const headingId = `next-picks-${current.replace(/[^a-z0-9]+/gi, '-')}`;
 
 <style>
   .next-picks {
-    margin: 48px 0 8px;
-    padding-top: 20px;
-    border-top: 1px solid var(--line-strong);
+    margin: 72px 0 8px;
   }
-  h2 {
-    margin: 0 0 12px;
-    font-size: var(--fs-lg);
+  .sec-head {
+    margin-bottom: 16px;
   }
   .next-intro {
-    margin: 0 0 14px;
-    font-size: var(--fs-md);
+    margin: -6px 0 20px;
+    font-size: var(--fs-sm);
     color: var(--muted);
   }
   .next-intro a {
     margin-left: 0.5em;
-    color: var(--accent);
+    font-weight: 700;
+    color: var(--text);
   }
   .next-list {
-    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
     margin: 0;
     padding: 0;
-    border-top: 1px solid var(--line);
-  }
-  .next-list li {
-    border-bottom: 1px solid var(--line);
+    list-style: none;
   }
   .next-item {
     display: flex;
+    flex-direction: column;
     gap: 12px;
-    align-items: flex-start;
-    padding: 12px 0;
-    color: inherit;
+    height: 100%;
+    color: var(--text);
     text-decoration: none;
   }
   .next-thumb {
+    display: block;
     flex: none;
-    width: 96px;
+    width: 100%;
     height: auto;
     aspect-ratio: 16 / 10;
     object-fit: cover;
-    border-radius: 0;
+    border-radius: var(--r-md);
     background: var(--surface);
   }
+  img.next-thumb {
+    transition: transform 0.4s var(--ease);
+  }
+  /* The picture grows a little inside its rounded frame. */
+  .next-item:hover img.next-thumb {
+    transform: scale(1.03);
+  }
+  /* Works without a picture: the title, set large, stands in for it. */
   .next-type {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 6px;
-    border: 1px solid var(--line);
-    font-family: var(--serif);
-    font-size: var(--fs-2xs);
-    line-height: 1.35;
-    text-align: center;
+    align-items: flex-end;
+    padding: 20px;
     overflow: hidden;
+    font-family: var(--display);
+    font-size: clamp(1.25rem, 0.8rem + 1.4vw, 1.75rem);
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    word-break: auto-phrase;
+    transition: background 0.15s;
   }
-  .next-type.is-story {
-    border-left: 3px solid var(--accent);
+  .next-type:not(.is-story) {
+    background: var(--hi-soft);
+  }
+  .next-item:hover .next-type {
+    background: var(--hi);
+    color: var(--on-hi);
   }
   .next-text {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    align-items: flex-start;
+    gap: 6px;
     min-width: 0;
-  }
-  .next-shelf {
-    font-size: var(--fs-xs);
-    color: var(--muted);
+    padding: 0 2px;
   }
   .next-title {
-    font-weight: 700;
+    font-family: var(--display);
+    font-size: var(--fs-lg);
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
     overflow-wrap: anywhere;
   }
-  .next-item:hover .next-title,
-  .next-item:focus-visible .next-title {
-    color: var(--accent);
+  .next-item:hover .next-title {
     text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
   }
   .next-summary {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     font-size: var(--fs-sm);
+    line-height: 1.65;
     color: var(--muted);
     overflow-wrap: anywhere;
   }
-  @media (min-width: 720px) {
+  @media (max-width: 720px) {
+    .next-picks {
+      margin-top: 56px;
+    }
     .next-list {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0 24px;
-      border-top: 0;
+      grid-template-columns: 1fr;
+      gap: 8px;
     }
-    .next-list li {
-      border-top: 1px solid var(--line);
-    }
+    /* On a phone: a row with a small picture, the whole row is the button. */
     .next-item {
-      flex-direction: column;
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+      padding: 10px;
+      border-radius: var(--r-md);
+      background: var(--surface);
     }
     .next-thumb {
-      width: 100%;
+      width: 112px;
+      border-radius: var(--r-sm);
+      background: var(--bg);
     }
     .next-type {
-      font-size: var(--fs-lg);
-      padding: 16px;
+      padding: 8px;
+      font-size: var(--fs-xs);
+      line-height: 1.35;
+    }
+    .next-type.is-story {
+      background: var(--bg);
+    }
+    .next-text {
+      gap: 3px;
+      padding: 0;
+    }
+    .next-shelf {
+      background: var(--bg);
+    }
+    .next-title {
+      font-size: var(--fs-base);
+    }
+    .next-summary {
+      font-size: var(--fs-xs);
     }
   }
 </style>

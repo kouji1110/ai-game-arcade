@@ -1,0 +1,589 @@
+/* ---------- Tag filter ---------- */
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 20px;
+}
+
+.tag-list a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.tag-list a:hover {
+  background: var(--surface-2);
+}
+
+.tag-list a small {
+  font-family: var(--display);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.tag-list a[aria-current='page'] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.tag-list a[aria-current='page'] small {
+  color: inherit;
+  opacity: 0.7;
+}
+
+.played-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0 0 24px;
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  background: var(--hi-soft);
+  font-size: var(--fs-sm);
+}
+
+.played-filter[hidden] {
+  display: none;
+}
+
+.played-filter button {
+  min-height: 40px;
+  margin-left: auto;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--text);
+  color: var(--bg);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.played-filter button[aria-pressed='true'] {
+  background: var(--hi);
+  color: var(--on-hi);
+  box-shadow: inset 0 0 0 1.5px var(--text);
+}
+
+/* ---------- Game cards ---------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px 20px;
+}
+
+.card[hidden] {
+  display: none;
+}
+
+.card-link {
+  display: block;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.card-thumb {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: hsl(var(--hue, 220) 60% 92%);
+}
+
+.card-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s var(--ease);
+}
+
+.card-link:hover .card-thumb img {
+  transform: scale(1.05);
+}
+
+.card-thumb-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  font-family: var(--display);
+  font-weight: 800;
+  text-align: center;
+  color: #0f1014;
+}
+
+/* Small marks on the picture: 新着 (only when new since the last visit) and 毎日. */
+.card-marks {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  display: flex;
+  gap: 4px;
+}
+
+.badge-new,
+.badge-daily {
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.badge-new {
+  display: none;
+  background: #0f1014;
+  color: #fff;
+}
+
+.card.is-new .badge-new {
+  display: inline-block;
+}
+
+.badge-daily {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.card-body {
+  padding: 12px 2px 0;
+}
+
+.card-title {
+  margin: 0;
+  font-size: var(--fs-lg);
+  line-height: 1.4;
+}
+
+.card-link:hover .card-title {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.card-desc {
+  display: -webkit-box;
+  margin: 4px 0 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 10px 0 0;
+  font-size: var(--fs-2xs);
+  color: var(--muted);
+}
+
+.card-meta time {
+  margin-right: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+a.tag:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.tag.tag-kodomo {
+  background: var(--hi-soft);
+}
+
+/* Furigana on titles of games marked こどもも */
+ruby rt {
+  font-family: var(--sans);
+  font-size: 0.45em;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.content-note {
+  display: inline-block;
+  justify-self: start;
+  margin: 6px 0 0;
+  padding: 2px 10px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* あなたの記録 (filled from localStorage by RecordBadge) */
+.record[hidden] {
+  display: none;
+}
+
+.record {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  background: var(--hi-soft);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.record-label {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.record-value {
+  font-weight: 800;
+}
+
+.record-card {
+  margin-top: 10px;
+}
+
+.record-detail {
+  margin-left: auto;
+  padding: 8px 16px;
+  font-size: var(--fs-sm);
+}
+
+/* A plain link back to the list above a detail page. */
+.back {
+  margin: 20px 0 0;
+  font-size: var(--fs-sm);
+}
+
+.back a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.back a:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+/* ---------- Game detail ---------- */
+
+.game-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 16px 0 14px;
+}
+
+.game-head .back {
+  order: 2;
+  margin: 0 0 0 auto;
+}
+
+.game-title {
+  margin: 0;
+  font-size: clamp(1.375rem, 3vw, 2rem);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+/* The stage marks where the game is; the player inside fits the window (see the page script). */
+.stage {
+  padding: 12px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.player {
+  aspect-ratio: var(--ar, 4 / 3);
+  /* Fallback before the page script measures the real space left under the title. */
+  width: min(100%, calc((100svh - 250px) * var(--arw, 4) / var(--arh, 3)));
+  margin: 0 auto;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .stage {
+    margin: 0 -16px;
+    padding: 0;
+    border-radius: 0;
+  }
+
+  .player {
+    border-radius: 0;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .stage {
+    padding: 0;
+  }
+
+  .player {
+    width: min(100%, calc((100svh - 12px) * var(--arw, 4) / var(--arh, 3)));
+  }
+}
+
+.player:fullscreen {
+  width: 100%;
+  max-height: none;
+  border-radius: 0;
+  background: #000;
+}
+
+.player iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.player-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 14px 0 48px;
+  font-size: var(--fs-sm);
+}
+
+.player-actions button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 800;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.player-actions button:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.player-actions .share-btn {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.player-actions .share-btn:hover {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.player-actions > a {
+  padding: 0 6px;
+  font-weight: 700;
+}
+
+.share-note {
+  color: var(--muted);
+}
+
+.share-note:empty {
+  display: none;
+}
+
+/* What the share button will send, so people know before they press it. */
+.share-preview {
+  flex-basis: 100%;
+  order: 10;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.share-preview[hidden] {
+  display: none;
+}
+
+.game-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 24px 56px;
+  align-items: start;
+}
+
+.game-info > p {
+  margin: 0;
+  font-size: var(--fs-lg);
+  line-height: 1.9;
+}
+
+.game-info dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  margin: 0;
+  padding: 8px 20px;
+  border-radius: 18px;
+  background: var(--surface);
+  font-size: var(--fs-sm);
+}
+
+.game-info dt,
+.game-info dd {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.game-info dt:last-of-type,
+.game-info dd:last-of-type {
+  border-bottom: 0;
+}
+
+.game-info dt {
+  padding-right: 20px;
+  font-weight: 800;
+}
+
+.game-info dd {
+  margin: 0;
+}
+
+.game-info .controls {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.game-info .controls th,
+.game-info .controls td {
+  padding: 0 0 8px;
+  vertical-align: top;
+  text-align: left;
+}
+
+.game-info .controls tr:last-child th,
+.game-info .controls tr:last-child td {
+  padding-bottom: 0;
+}
+
+.game-info .controls th {
+  padding-right: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.controls-item {
+  display: block;
+  line-height: 1.6;
+}
+
+.game-info dd .tag {
+  margin: 0 6px 4px 0;
+  background: var(--bg);
+  font-size: var(--fs-xs);
+}
+
+/* 縦持ちのスマホで横長のゲームを開いたときだけ出す案内 */
+.rotate-hint {
+  display: none;
+}
+
+@media (orientation: portrait) and (max-width: 640px) {
+  .rotate-hint {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0 0;
+    padding: 10px 14px;
+    border-radius: var(--r-md);
+    background: var(--hi-soft);
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+  }
+
+  .rotate-hint svg {
+    flex: none;
+  }
+
+  .rotate-hint b {
+    font-weight: 800;
+  }
+}
+
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 12px;
+  }
+
+  .card-title {
+    font-size: var(--fs-base);
+  }
+
+  .card-desc {
+    display: none;
+  }
+
+  .card-meta time {
+    display: none;
+  }
+
+  .game-info {
+    grid-template-columns: 1fr;
+  }
+
+  .game-info > p {
+    font-size: var(--fs-base);
+  }
+
+  .record-detail {
+    margin-left: 0;
+  }
+}

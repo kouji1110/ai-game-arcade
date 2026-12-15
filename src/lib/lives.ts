@@ -20,6 +20,34 @@ export interface ChapterLike {
   data: { age: number; title: string; draft: boolean };
 }
 
+/**
+ * People in the order they joined the project (publish date, then id). This order never
+ * changes for people already there, so anything derived from the position stays the same.
+ */
+export function peopleInOrder<T extends { id: string; data: { publishedAt: Date } }>(people: readonly T[]): T[] {
+  return people.toSorted((a, b) => +a.data.publishedAt - +b.data.publishedAt || a.id.localeCompare(b.id));
+}
+
+/** A hue (0–359) for the n-th person: the golden angle keeps neighbours far apart. */
+export function lifeHue(index: number): number {
+  return Math.round((index * 137.508 + 18) % 360);
+}
+
+/** Every person's hue by id, from the order they joined. */
+export function lifeHues<T extends { id: string; data: { publishedAt: Date } }>(people: readonly T[]): Map<string, number> {
+  return new Map(peopleInOrder(people).map((p, i) => [p.id, lifeHue(i)]));
+}
+
+/** Ages to jump to on a person's page: the first written age of every ten years of their life. */
+export function ageStops(ages: readonly number[]): number[] {
+  const firstOf = new Map<number, number>();
+  for (const age of ages.toSorted((a, b) => a - b)) {
+    const ten = Math.floor(age / 10);
+    if (!firstOf.has(ten)) firstOf.set(ten, age);
+  }
+  return [...firstOf.values()];
+}
+
 /** "lucia-berti/03" → "lucia-berti" */
 export function chapterPerson(id: string): string {
   return id.split('/')[0] ?? id;

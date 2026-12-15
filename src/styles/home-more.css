@@ -1,0 +1,300 @@
+/* ---------- いくつもの一生 on the home page ---------- */
+
+.lives-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 32px 56px;
+  align-items: center;
+}
+
+.lives-feature h2 {
+  margin: 0 0 14px;
+  font-size: clamp(2rem, 4.4vw, 3rem);
+  letter-spacing: -0.03em;
+}
+
+.lf-lead {
+  margin: 0 0 20px;
+  max-width: 30em;
+  color: var(--muted);
+}
+
+.lf-taste {
+  display: block;
+  margin: 0 0 24px;
+  padding: 16px 20px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.lf-taste:hover {
+  background: var(--hi-soft);
+}
+
+.lf-taste-who {
+  display: block;
+  margin-bottom: 4px;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+
+.lf-taste-line {
+  display: block;
+  font-family: var(--mincho);
+  font-size: var(--fs-lg);
+  line-height: 1.8;
+}
+
+.lf-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+}
+
+.lf-chart {
+  padding: 24px 28px 20px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.lf-count {
+  margin: 14px 0 0;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+  text-align: right;
+}
+
+/* ---------- 読みもの・ツール: cards made of words ---------- */
+
+.reads {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reads li {
+  grid-column: span 2;
+}
+
+.reads li:has(.is-mystery) {
+  grid-column: span 3;
+}
+
+.read-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 220px;
+  padding: 24px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    transform 0.2s var(--ease);
+}
+
+.read-card:hover {
+  transform: translateY(-3px);
+  background: var(--surface-2);
+}
+
+.read-card.is-mystery {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.read-card.is-mystery:hover {
+  background: #23252c;
+}
+
+.read-kind {
+  margin-bottom: 10px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.is-mystery .read-kind {
+  color: var(--hi);
+}
+
+.read-title {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.read-desc {
+  display: -webkit-box;
+  margin: 10px 0 18px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  font-size: var(--fs-sm);
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+.is-mystery .read-desc {
+  color: #a2a5b1;
+}
+
+.read-go {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 6px 16px;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  color: var(--text);
+}
+
+.read-go::after {
+  content: ' →';
+}
+
+.read-card:hover .read-go {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.is-mystery .read-go {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+/* 読了・読みかけ (ShelfMarks) */
+.read-title .shelf-mark {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--text);
+  color: var(--bg);
+  font-family: var(--sans);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+@media (max-width: 1000px) {
+  .top,
+  .ai-in,
+  .lives-feature {
+    grid-template-columns: 1fr;
+  }
+
+  .top {
+    padding-top: 36px;
+  }
+
+  .daily-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ai-recent ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .reads li,
+  .reads li:has(.is-mystery) {
+    grid-column: span 3;
+  }
+}
+
+@media (max-width: 640px) {
+  .top {
+    padding: 28px 0 24px;
+    gap: 28px;
+  }
+
+  .top-lead {
+    font-size: var(--fs-base);
+    margin-bottom: 20px;
+  }
+
+  .top-cta .btn {
+    flex: 1 1 auto;
+  }
+
+  .pick-text {
+    padding: 16px 18px 76px;
+  }
+
+  .pick-go {
+    left: 18px;
+    right: 18px;
+    bottom: 16px;
+  }
+
+  .pick strong {
+    font-size: var(--fs-xl);
+  }
+
+  .daily-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .daily-art {
+    width: 88px;
+  }
+
+  .ai {
+    margin-top: 56px;
+    padding-top: 48px;
+    padding-bottom: 40px;
+  }
+
+  .ai-stats {
+    grid-template-columns: repeat(2, auto);
+    gap: 16px 40px;
+  }
+
+  .ai-card {
+    padding: 18px;
+  }
+
+  .ai-recent {
+    margin-top: 36px;
+  }
+
+  .ai-recent ul {
+    grid-template-columns: 1fr;
+  }
+
+  .lf-chart {
+    padding: 18px 16px 14px;
+  }
+
+  .reads {
+    grid-template-columns: 1fr;
+  }
+
+  .reads li,
+  .reads li:has(.is-mystery) {
+    grid-column: auto;
+  }
+
+  .read-card {
+    min-height: 0;
+    padding: 20px;
+  }
+
+  .home-more .btn {
+    flex: 1 1 100%;
+  }
+}

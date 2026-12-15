@@ -15,9 +15,12 @@ const entries = kidsGames(publishedGames(await getCollection('games')));
   description="小さな子どもでもすぐ始められるゲームを、大きな字と動く絵の説明で並べました。「はじめる」を押すと、こども向けのやさしい遊び方で、ゲームが画面いっぱいに開きます。"
 >
   <section class="kids-head">
-    <h1>こどもと あそぶ</h1>
-    <p class="kids-lead">すきな えを えらんで、「はじめる」を おしてね。</p>
-
+    <div class="kids-head-text">
+      <h1>こどもと あそぶ</h1>
+      <p class="kids-lead">すきな えを えらんで、「はじめる」を おしてね。</p>
+    </div>
+    {/* まるい しるしが ゆびの うごき、という見本 */}
+    <span class="kids-head-dot" aria-hidden="true"><span class="kids-dot"></span></span>
   </section>
   <ol class="kids-list">
     {
@@ -44,72 +47,102 @@ const entries = kidsGames(publishedGames(await getCollection('games')));
       ))
     }
   </ol>
-  <p class="kids-note">
-    おとなの方へ: 小さな子どもでもすぐ始められるゲームだけを選びました。絵の上の丸い印が、指の動かし方です。「はじめる」で、ゲームがこども向けのやさしい遊び方（ひらがなの画面、失敗しにくいルール）で画面いっぱいに開きます。左上の「もどる」でこのページに戻れます。こども向けの遊び方の点数は、おとなの記録には残りません。音が出ます。
-  </p>
+  <aside class="kids-note">
+    <p class="chip chip-ink">おとなの方へ</p>
+    <p>
+      小さな子どもでもすぐ始められるゲームだけを選びました。絵の上の丸い印が、指の動かし方です。「はじめる」で、ゲームがこども向けのやさしい遊び方（ひらがなの画面、失敗しにくいルール）で画面いっぱいに開きます。
+    </p>
+    <p>左上の「もどる」でこのページに戻れます。こども向けの遊び方の点数は、おとなの記録には残りません。音が出ます。</p>
+  </aside>
 </BaseLayout>
 
 <style>
+  /* A page a small child and a parent look at together: large type, clear colour, big buttons. */
   .kids-head {
-    padding: 40px 0 24px;
-    border-bottom: 1px solid var(--line-strong);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin: 24px 0 20px;
+    padding: 44px 48px;
+    border-radius: var(--r-lg);
+    background: var(--hi);
+    color: var(--on-hi);
+    overflow: hidden;
   }
   .kids-head h1 {
     margin: 0;
-    font-size: clamp(2.2rem, 7vw, 3.6rem);
-    letter-spacing: 0.08em;
-    line-height: 1.2;
+    font-size: clamp(2.5rem, 7.5vw, 4.5rem);
+    letter-spacing: 0.02em;
+    line-height: 1.15;
   }
   .kids-lead {
-    margin: 12px 0 0;
-    font-size: clamp(1.3rem, 4vw, 1.6rem);
-    font-weight: 700;
-    letter-spacing: 0.04em;
+    margin: 14px 0 0;
+    font-size: clamp(1.25rem, 3.4vw, 1.75rem);
+    font-weight: 800;
+    line-height: 1.6;
+    word-break: auto-phrase;
   }
-  .kids-note {
-    max-width: 44em;
-    margin: 24px 0 8px;
-    font-size: var(--fs-md);
-    color: var(--muted);
+  .kids-head-dot {
+    position: relative;
+    flex: none;
+    width: 96px;
+    height: 96px;
+    margin-right: 24px;
   }
+  .kids-head-dot .kids-dot {
+    left: 14px;
+    top: 14px;
+    width: 68px;
+    height: 68px;
+    animation: kids-tap2 1.8s ease-out infinite;
+  }
+
   .kids-list {
     list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
     margin: 0;
     padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr));
-    gap: 0 40px;
   }
   .kids-item {
-    display: grid;
-    gap: 16px;
-    padding: 28px 0;
-    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    border-radius: var(--r-lg);
+    background: var(--surface);
   }
   .kids-pic {
     position: relative;
     display: block;
     aspect-ratio: 16 / 10;
+    border-radius: var(--r-md);
+    background: var(--surface-2);
     overflow: hidden;
-    background: var(--surface);
-    border: 1px solid var(--line);
   }
   .kids-pic img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    display: block;
+    transition: transform 0.4s var(--ease);
   }
+  .kids-pic:hover img {
+    transform: scale(1.04);
+  }
+  /* What the finger does, in words. The colours stay the same in dark mode: it sits on a picture. */
   .kids-gesture {
     position: absolute;
-    left: 0;
-    bottom: 0;
-    padding: 6px 12px;
-    background: var(--text);
-    color: var(--bg);
+    left: 10px;
+    bottom: 10px;
+    padding: 6px 16px;
+    border-radius: var(--r-pill);
+    background: #0f1014;
+    color: #fff;
     font-size: var(--fs-lg);
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    font-weight: 800;
+    letter-spacing: 0.04em;
   }
   .kids-finger {
     position: absolute;
@@ -118,16 +151,17 @@ const entries = kidsGames(publishedGames(await getCollection('games')));
     width: 0;
     height: 0;
   }
+  /* The round mark: white when the finger is up, yellow while it presses. */
   .kids-dot {
     position: absolute;
-    left: -26px;
-    top: -26px;
-    width: 52px;
-    height: 52px;
+    left: -28px;
+    top: -28px;
+    width: 56px;
+    height: 56px;
+    border: 5px solid #0f1014;
     border-radius: 50%;
-    background: rgb(255 255 255 / 0.85);
-    border: 4px solid var(--accent);
-    box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+    background: #fff;
+    box-shadow: 0 3px 0 rgb(0 0 0 / 0.25);
   }
   .kids-hold .kids-dot {
     animation: kids-hold 2.6s ease-in-out infinite;
@@ -142,29 +176,29 @@ const entries = kidsGames(publishedGames(await getCollection('games')));
     animation: kids-pull 2.8s ease-in infinite;
   }
   @keyframes kids-hold {
-    0%, 15% { transform: scale(1); background: rgb(255 255 255 / 0.85); }
-    25%, 75% { transform: scale(0.8); background: var(--accent); }
-    85%, 100% { transform: scale(1); background: rgb(255 255 255 / 0.85); }
+    0%, 15% { transform: scale(1); background: #fff; }
+    25%, 75% { transform: scale(0.8); background: var(--hi); }
+    85%, 100% { transform: scale(1); background: #fff; }
   }
   @keyframes kids-tap2 {
     0%, 10% { transform: scale(1); }
-    15% { transform: scale(0.7); background: var(--accent); }
-    25% { transform: scale(1); background: rgb(255 255 255 / 0.85); }
-    35% { transform: scale(0.7); background: var(--accent); }
-    45%, 100% { transform: scale(1); background: rgb(255 255 255 / 0.85); }
+    15% { transform: scale(0.7); background: var(--hi); }
+    25% { transform: scale(1); background: #fff; }
+    35% { transform: scale(0.7); background: var(--hi); }
+    45%, 100% { transform: scale(1); background: #fff; }
   }
   @keyframes kids-dip {
     0%, 10% { transform: translate(-60px, -40px) scale(1); }
-    25% { transform: translate(-60px, -40px) scale(0.8); background: var(--accent); }
-    50% { transform: translate(0, 30px) scale(0.8); background: var(--accent); }
-    60% { transform: translate(0, 30px) scale(1); background: rgb(255 255 255 / 0.85); }
+    25% { transform: translate(-60px, -40px) scale(0.8); background: var(--hi); }
+    50% { transform: translate(0, 30px) scale(0.8); background: var(--hi); }
+    60% { transform: translate(0, 30px) scale(1); background: #fff; }
     85%, 100% { transform: translate(60px, -40px) scale(1); }
   }
   @keyframes kids-pull {
     0%, 10% { transform: translate(0, -20px) scale(1); }
-    20% { transform: translate(0, -20px) scale(0.8); background: var(--accent); }
-    60% { transform: translate(0, 60px) scale(0.8); background: var(--accent); }
-    66% { transform: translate(0, 60px) scale(1); background: rgb(255 255 255 / 0.85); opacity: 1; }
+    20% { transform: translate(0, -20px) scale(0.8); background: var(--hi); }
+    60% { transform: translate(0, 60px) scale(0.8); background: var(--hi); }
+    66% { transform: translate(0, 60px) scale(1); background: #fff; opacity: 1; }
     80% { transform: translate(0, -80px) scale(1); opacity: 0; }
     100% { transform: translate(0, -20px) scale(1); opacity: 0; }
   }
@@ -173,51 +207,123 @@ const entries = kidsGames(publishedGames(await getCollection('games')));
       animation: none !important;
     }
   }
+
+  .kids-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 18px 10px 8px;
+  }
   .kids-text h2 {
     margin: 0;
-    font-size: clamp(1.8rem, 5vw, 2.2rem);
+    font-size: clamp(1.75rem, 2.6vw, 2.125rem);
     line-height: 1.5;
+    letter-spacing: 0;
   }
-  .kids-text h2 rt {
-    font-size: 0.45em;
+  .kids-text h2 :global(rt) {
+    font-size: 0.42em;
+    font-weight: 700;
+    color: var(--text);
   }
   .kids-howto {
-    margin: 6px 0 0;
-    font-size: clamp(1.2rem, 3.6vw, 1.4rem);
-    line-height: 1.7;
-    font-weight: 600;
+    margin: 8px 0 20px;
+    font-size: clamp(1.1875rem, 1.6vw, 1.3125rem);
+    font-weight: 700;
+    line-height: 1.75;
+    word-break: auto-phrase;
   }
   .kids-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 20px;
-    margin: 16px 0 0;
+    display: grid;
+    gap: 4px;
+    margin: auto 0 0;
   }
+  /* はじめる: the biggest thing a small finger can find. */
   .kids-start {
-    display: inline-block;
-    min-width: 200px;
-    padding: 16px 32px;
-    background: var(--accent);
-    color: var(--on-accent);
-    font-size: var(--fs-2xl);
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    min-height: 72px;
+    padding: 0 24px;
+    border-radius: var(--r-pill);
+    background: var(--hi);
+    color: var(--on-hi);
+    font-family: var(--display);
+    font-size: clamp(1.625rem, 2.4vw, 1.875rem);
+    font-weight: 800;
+    letter-spacing: 0.1em;
     text-decoration: none;
+    box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.14);
+    transition:
+      background 0.15s,
+      color 0.15s,
+      transform 0.15s var(--ease);
   }
-  .kids-start:hover,
-  .kids-start:focus-visible {
+  /* A play triangle, drawn (no emoji). */
+  .kids-start::before {
+    content: '';
+    width: 0;
+    height: 0;
+    border-block: 12px solid transparent;
+    border-left: 20px solid currentColor;
+  }
+  .kids-start:hover {
     background: var(--text);
     color: var(--bg);
   }
+  .kids-start:active {
+    transform: scale(0.97);
+  }
   .kids-more {
-    font-size: var(--fs-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: center;
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: var(--fs-sm);
+    font-weight: 700;
     color: var(--muted);
   }
-  @media (max-width: 520px) {
-    .kids-start {
-      width: 100%;
+  .kids-more:hover {
+    color: var(--text);
+  }
+
+  .kids-note {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    max-width: 52em;
+    margin: 40px 0 0;
+    padding: 24px 28px 26px;
+    border-radius: var(--r-lg);
+    background: var(--surface);
+  }
+  .kids-note p {
+    margin: 0;
+    line-height: 1.9;
+  }
+
+  @media (max-width: 1100px) {
+    .kids-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .kids-head {
+      margin: 16px 0 12px;
+      padding: 28px 24px 30px;
+    }
+    .kids-head-dot {
+      display: none;
+    }
+    .kids-list {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    .kids-note {
+      margin-top: 28px;
+      padding: 20px 18px;
     }
   }
 </style>

@@ -1,0 +1,210 @@
+---
+/**
+ * いくつもの一生 at a glance: one bar per person on a shared time axis, from the year they
+ * were born to the last year written. A bar still being written ends in a blinking tip.
+ */
+import { lifePath } from '../lib/paths';
+
+interface Row {
+  id: string;
+  short: string;
+  born: number;
+  /** Last age written. */
+  upTo: number;
+  ended: boolean;
+  hue: number;
+}
+
+interface Props {
+  rows: Row[];
+  /** Fewer labels, for the home page. */
+  compact?: boolean;
+}
+
+const { rows, compact = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const sorted = rows.toSorted((a, b) => a.born - b.born || a.id.localeCompare(b.id));
+const from = Math.floor(Math.min(...sorted.map((r) => r.born)) / 10) * 10;
+const to = Math.max(Math.ceil((Math.max(...sorted.map((r) => r.born + r.upTo)) + 2) / 10) * 10, from + 50);
+const span = to - from;
+const pct = (years: number) => `${((years / span) * 100).toFixed(3)}%`;
+const step = span > 80 ? 20 : 10;
+const ticks = Array.from({ length: Math.floor(span / step) + 1 }, (_, i) => from + i * step);
+---
+
+<div class:list={['lifechart', { compact }]}>
+  <div class="lc-axis" aria-hidden="true">
+    {ticks.map((y) => <span style={`left:${pct(y - from)}`}>{y}</span>)}
+  </div>
+  <ol class="lc-rows" style={`--step:${pct(step)}`}>
+    {
+      sorted.map((r) => (
+        <li>
+          <a href={lifePath(base, r.id)} style={`--hue:${r.hue};--l:${pct(r.born - from)};--w:${pct(Math.max(r.upTo, 1))}`}>
+            <span class="lc-name">{r.short}</span>
+            <span class="lc-track">
+              <span class:list={['lc-bar', { growing: !r.ended }]} />
+              <span class:list={['lc-age', { before: (r.born + r.upTo - from) / span > 0.7 }]}>
+                {r.born}年〜・{r.upTo}歳{r.ended ? 'まで（完）' : 'まで'}
+              </span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .lifechart {
+    --name: 4.6em;
+    font-size: var(--fs-sm);
+  }
+
+  .lc-axis {
+    position: relative;
+    height: 1.6em;
+    margin-left: var(--name);
+    font-family: var(--display);
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .lc-axis span {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lc-axis span:first-child {
+    transform: none;
+  }
+
+  .lc-axis span:last-child {
+    transform: translateX(-100%);
+  }
+
+  .lc-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lc-rows a {
+    --who: oklch(0.62 0.19 var(--hue));
+    display: grid;
+    grid-template-columns: var(--name) minmax(0, 1fr);
+    align-items: center;
+    min-height: 38px;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .lc-name {
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lc-track {
+    position: relative;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    /* One faint line per step of the axis. */
+    background: repeating-linear-gradient(
+      to right,
+      var(--line) 0,
+      var(--line) 1px,
+      transparent 1px,
+      transparent var(--step)
+    );
+    border-right: 1px solid var(--line);
+  }
+
+  .lc-bar {
+    position: relative;
+    flex: none;
+    margin-left: var(--l);
+    width: var(--w);
+    min-width: 10px;
+    height: 14px;
+    border-radius: 7px;
+    background: var(--who);
+    transition: height 0.2s var(--ease);
+  }
+
+  .lc-bar.growing::after {
+    content: '';
+    position: absolute;
+    right: -3px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 3px solid var(--who);
+    box-sizing: content-box;
+    animation: lc-tip 1.8s ease-in-out infinite;
+  }
+
+  @keyframes lc-tip {
+    50% {
+      transform: scale(0.6);
+    }
+  }
+
+  .lc-age {
+    position: absolute;
+    left: calc(var(--l) + max(var(--w), 10px) + 12px);
+    font-size: var(--fs-2xs);
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* A bar that ends near the right edge carries its label on the left. */
+  .lc-age.before {
+    left: auto;
+    right: calc(100% - var(--l) + 10px);
+  }
+
+  .lc-rows a:hover .lc-bar {
+    height: 22px;
+    border-radius: 11px;
+  }
+
+  .lc-rows a:hover .lc-name {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  .compact .lc-rows a {
+    min-height: 30px;
+  }
+
+  .compact .lc-age {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .lc-rows a {
+      --who: oklch(0.74 0.17 var(--hue));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .lifechart {
+      --name: 3.8em;
+    }
+
+    .lc-age {
+      display: none;
+    }
+  }
+</style>

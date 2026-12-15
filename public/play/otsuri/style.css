@@ -1,0 +1,458 @@
+/* おつりぴったり: 見た目。大きさはすべて rem（画面の大きさに合わせて html の文字サイズを変える）。 */
+:root {
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --ink: #0f1014;
+  --mute: #5b5e6a;
+  --line: #e3e4e9;
+  --yellow: #ffe500;
+  --ok: #0a8f4f;
+  --ng: #e5342a;
+  --well: #f3f4f6;
+  --bill: #f3f4f6;
+  /* 硬貨の色（銀・銅・しんちゅう） */
+  --silver: #d3d7de;
+  --silver-rim: #8f95a3;
+  --copper: #e58a45;
+  --copper-rim: #a8551c;
+  --brass: #f4bf1a;
+  --brass-rim: #b08209;
+  --alu: #f4f5f7;
+  --alu-rim: #a9aeba;
+  --coin-ink: #0f1014;
+  --stack-h: 7rem;
+  --bstack-h: 4.6rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c0d10;
+    --surface: #17181d;
+    --ink: #f3f4f6;
+    --mute: #a2a5b1;
+    --line: #2a2c34;
+    --ok: #22b86c;
+    --ng: #ff5a4f;
+    --well: #0c0d10;
+    --bill: #2a2c34;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  /* たて長: 幅 38.4rem × 高さ 56rem におさまるように */
+  font-size: min(calc(100vw / 38.4), calc(100vh / 56));
+  height: 100%;
+}
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  font-size: 1.5rem;
+  line-height: 1.5;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+[hidden] {
+  display: none !important;
+}
+:focus-visible {
+  outline: 0.3rem solid var(--ink);
+  outline-offset: 0.2rem;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.app {
+  height: 100%;
+  width: 100%;
+  max-width: 38.4rem;
+  margin: 0 auto;
+  padding: 0.9rem 1.2rem 1.1rem;
+  position: relative;
+}
+.screen {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+.play {
+  justify-content: space-between;
+}
+
+/* ---- ボタン ---- */
+.btn {
+  appearance: none;
+  border: 0.2rem solid var(--ink);
+  background: var(--surface);
+  height: 5.2rem;
+  border-radius: 2.6rem;
+  padding: 0 1.6rem;
+  font-weight: 700;
+  font-size: 1.6rem;
+  white-space: nowrap;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+  transition: transform 0.08s;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn.primary {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: #0f1014;
+}
+.btn.off {
+  background: var(--line);
+  border-color: var(--line);
+  color: var(--mute);
+}
+.btn.quiet {
+  border-color: var(--line);
+}
+.btn small {
+  font-weight: 500;
+  font-size: 1.25rem;
+  opacity: 0.85;
+}
+.btn.big {
+  height: 6.8rem;
+  border-radius: 3.4rem;
+  font-size: 2rem;
+  font-weight: 800;
+  width: 100%;
+}
+.chip {
+  appearance: none;
+  border: 0.2rem solid var(--line);
+  background: var(--surface);
+  height: 4.8rem;
+  min-width: 4.8rem;
+  border-radius: 2.4rem;
+  padding: 0 1.2rem;
+  font-weight: 700;
+  font-size: 1.4rem;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.chip svg {
+  width: 2.2rem;
+  height: 2.2rem;
+}
+.chip.icon {
+  padding: 0;
+}
+
+/* ---- お金 ---- */
+.pc {
+  flex: none;
+  display: grid;
+  place-items: center;
+  position: relative;
+  font-weight: 800;
+  color: var(--coin-ink);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.coin {
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: inset 0 0 0 calc(var(--s) * 0.065) var(--rim);
+  font-size: calc(var(--s) * 0.33);
+}
+.c500 {
+  --s: 4.7rem;
+  --c: var(--silver);
+  --rim: var(--brass);
+  box-shadow: inset 0 0 0 calc(var(--s) * 0.13) var(--brass), inset 0 0 0 calc(var(--s) * 0.16) var(--brass-rim);
+  font-size: calc(var(--s) * 0.28);
+}
+.c100 {
+  --s: 4.2rem;
+  --c: var(--silver);
+  --rim: var(--silver-rim);
+}
+.c50 {
+  --s: 3.8rem;
+  --c: var(--silver);
+  --rim: var(--silver-rim);
+}
+.c10 {
+  --s: 4.2rem;
+  --c: var(--copper);
+  --rim: var(--copper-rim);
+}
+.c5 {
+  --s: 3.8rem;
+  --c: var(--brass);
+  --rim: var(--brass-rim);
+}
+.c1 {
+  --s: 3.4rem;
+  --c: var(--alu);
+  --rim: var(--alu-rim);
+}
+/* 穴のあいた硬貨（50円・5円）: まんなかに穴、数字は穴の下 */
+.hole::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22%;
+  height: 22%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 0 0 calc(var(--s) * 0.05) var(--rim);
+}
+.hole b {
+  transform: translateY(105%);
+  font-size: 0.86em;
+}
+.bill {
+  width: var(--w);
+  height: calc(var(--w) * 0.5);
+  border-radius: calc(var(--w) * 0.08);
+  background: var(--bill);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 calc(var(--w) * 0.03) var(--ink);
+  font-size: calc(var(--w) * 0.22);
+}
+.bill::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--w) * 0.075);
+  border: calc(var(--w) * 0.012) solid var(--mute);
+  border-radius: calc(var(--w) * 0.035);
+  opacity: 0.55;
+}
+.b1000 {
+  --w: 7rem;
+}
+.b5000 {
+  --w: 7.6rem;
+}
+.b10000 {
+  --w: 8.2rem;
+}
+.ghost {
+  position: fixed;
+  margin: 0;
+  z-index: 50;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* ---- タイトル ---- */
+.screen.title {
+  justify-content: center;
+  gap: 1.4rem;
+  text-align: center;
+}
+.kicker {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--mute);
+  letter-spacing: 0.08em;
+}
+h1 {
+  margin: -0.6rem 0 0;
+  font-size: 4.6rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.demo {
+  background: var(--surface);
+  border-radius: 1.8rem;
+  padding: 1.2rem 1rem 1.1rem;
+}
+.demo .row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.demo .grp {
+  display: flex;
+  align-items: center;
+}
+.demo .grp .pc + .pc {
+  margin-left: -0.9rem;
+}
+.demo .coin {
+  --s: 3.2rem;
+}
+.demo .c500 {
+  --s: 3.8rem;
+}
+.demo .bill {
+  --w: 5rem;
+  margin-right: 0.4rem;
+}
+.demo .arrow {
+  width: 2.6rem;
+  height: 2.6rem;
+  flex: none;
+  margin: 0 0.3rem;
+}
+.demo p {
+  margin: 0.8rem 0 0;
+  font-size: 1.35rem;
+  color: var(--mute);
+  font-weight: 500;
+}
+.demo p b {
+  color: var(--ink);
+  font-weight: 800;
+}
+.how {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: how;
+  text-align: left;
+  display: grid;
+  gap: 0.55rem;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+.how li {
+  counter-increment: how;
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+}
+.how li::before {
+  content: counter(how);
+  flex: none;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 800;
+  font-size: 1.3rem;
+  display: grid;
+  place-items: center;
+  transform: translateY(0.15rem);
+}
+.how b {
+  font-weight: 800;
+  box-shadow: inset 0 -0.55em 0 var(--yellow);
+}
+@media (prefers-color-scheme: dark) {
+  .how b {
+    box-shadow: none;
+    color: var(--yellow);
+  }
+}
+.menu {
+  display: grid;
+  gap: 1rem;
+}
+.title .foot {
+  display: flex;
+  justify-content: center;
+}
+
+/* ---- おわりの画面 ---- */
+.screen.final {
+  justify-content: center;
+  text-align: center;
+  gap: 1.3rem;
+}
+.final h2 {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--mute);
+}
+.card {
+  background: var(--surface);
+  border-radius: 1.8rem;
+  padding: 1.8rem 1.4rem;
+  display: grid;
+  gap: 0.8rem;
+  justify-items: center;
+}
+.card .bigline {
+  font-size: 3.6rem;
+  font-weight: 800;
+  line-height: 1.15;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+.card .bigline small {
+  font-size: 0.5em;
+  margin-left: 0.2em;
+  letter-spacing: 0;
+}
+.card p {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+.card .strong {
+  font-weight: 800;
+}
+.card .mutel {
+  color: var(--mute);
+  font-size: 1.35rem;
+}
+.marks {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+}
+.marks .dot {
+  width: 4.4rem;
+  height: 4.4rem;
+  font-size: 2.6rem;
+  border-width: 0.3rem;
+}
+.newbest {
+  display: inline-block;
+  background: var(--yellow);
+  color: #0f1014;
+  font-weight: 800;
+  border-radius: 1.4rem;
+  padding: 0.2rem 1.2rem;
+}
+.final .menu .row2 {
+  display: flex;
+  gap: 0.7rem;
+}
+.final .menu .row2 .btn {
+  flex: 1;
+}

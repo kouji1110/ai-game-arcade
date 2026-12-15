@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <meta name="color-scheme" content="light dark" />
+    <title>おつりぴったり</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="play.css" />
+  </head>
+  <body>
+    <main class="app" id="app">
+      <!-- タイトル -->
+      <section class="screen title" id="s-title">
+        <p class="kicker">レジのパズル</p>
+        <h1>おつりぴったり</h1>
+        <div class="demo" aria-hidden="true">
+          <div class="row" id="demo-row"></div>
+          <p><b>680円</b>に 1,280円 出すと、おつりは 600円<br /><b>小銭6枚が、2枚になる</b></p>
+        </div>
+        <ol class="how">
+          <li><span>財布のお金を押して、トレーにのせる</span></li>
+          <li><span>「払う」を押すと、おつりが返ってくる</span></li>
+          <li><span>財布の<b>小銭がいちばん減る</b>払い方をさがそう</span></li>
+        </ol>
+        <div class="menu">
+          <button type="button" class="btn primary big" id="b-daily"><span>今日の5問</span><small id="daily-status"></small></button>
+          <button type="button" class="btn big" id="b-endless"><span>どんどん遊ぶ</span><small id="endless-status"></small></button>
+        </div>
+        <div class="foot">
+          <button type="button" class="chip" id="b-sound-title"></button>
+        </div>
+      </section>
+
+      <!-- 遊ぶ画面 -->
+      <section class="screen play" id="s-play" hidden>
+        <header class="bar">
+          <button type="button" class="chip icon" id="b-quit" aria-label="やめてタイトルへもどる">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+          <div class="prog" id="prog"></div>
+          <button type="button" class="chip" id="b-hint">ヒント</button>
+          <button type="button" class="chip icon" id="b-sound" aria-label="音"></button>
+        </header>
+
+        <div class="reg" id="reg">
+          <div class="price">
+            <span class="lab">お会計</span>
+            <strong id="price"></strong>
+          </div>
+          <dl class="read">
+            <div>
+              <dt>出したお金</dt>
+              <dd id="r-sum"></dd>
+            </div>
+            <div id="r-row">
+              <dt id="r-lab">おつり</dt>
+              <dd id="r-val"></dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="mid" id="mid">
+          <div class="traybox" id="traybox">
+            <div class="head">
+              <span>トレー <b id="tray-used">0</b> / <span id="tray-max">0</span>枚</span>
+              <span class="hintline" id="hintline" hidden></span>
+            </div>
+            <div class="tray" id="tray"></div>
+          </div>
+          <div class="verdict" id="verdict" hidden>
+            <div class="vhead"><span class="mark" id="v-mark" aria-hidden="true"></span><strong id="v-title"></strong><span class="vnote" id="v-note" hidden></span></div>
+            <p class="vsub" id="v-sub"></p>
+            <div class="answer" id="v-answer" hidden>
+              <span class="lab">答え</span>
+              <div class="apieces" id="v-pieces"></div>
+              <span id="v-change"></span>
+            </div>
+          </div>
+          <div class="toast" id="toast" aria-hidden="true"></div>
+        </div>
+
+        <div class="wallet" id="wallet">
+          <div class="head">
+            <span>財布</span>
+            <span class="count" id="count">小銭 <b id="coin-count">0</b>枚</span>
+          </div>
+          <div class="bills" id="bills"></div>
+          <div class="coins" id="coins"></div>
+        </div>
+
+        <div class="actions" id="actions">
+          <button type="button" class="btn quiet" id="b-undo">1つ戻す</button>
+          <button type="button" class="btn quiet" id="b-clear">ぜんぶ戻す</button>
+          <button type="button" class="btn primary" id="b-pay">払う</button>
+        </div>
+        <div class="actions" id="after" hidden>
+          <button type="button" class="btn quiet" id="b-retry">もう一度</button>
+          <button type="button" class="btn quiet" id="b-answer">答えを見る</button>
+          <button type="button" class="btn primary" id="b-next">次の問題</button>
+        </div>
+      </section>
+
+      <!-- おわりの画面 -->
+      <section class="screen final" id="s-final" hidden>
+        <h2 id="f-head"></h2>
+        <div class="card" id="f-card"></div>
+        <div class="menu">
+          <button type="button" class="btn primary big" id="f-main"></button>
+          <div class="row2">
+            <button type="button" class="btn" id="f-sub"></button>
+            <button type="button" class="btn" id="f-title">タイトルへ</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="sr" id="live" aria-live="polite"></div>
+    </main>
+
+    <script src="logic.js"></script>
+    <script src="store.js"></script>
+    <script src="sound.js"></script>
+    <script src="view.js"></script>
+    <script src="play.js"></script>
+    <script src="main.js"></script>
+  </body>
+</html>

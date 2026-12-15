@@ -9,6 +9,19 @@
  */
 
 export const DAILY_PREFIX = 'arcade:daily:';
+
+/**
+ * Games that have a daily puzzle, in the order the home page shows them. `note` is the one
+ * line under the title. A slug with no published game is skipped by the pages.
+ */
+export const DAILY_GAMES: readonly { slug: string; note: string }[] = [
+  { slug: 'otsuri', note: 'レジで小銭を減らす、払い方のパズル' },
+  { slug: 'sekigae', note: 'ヒントから席を決める、推理のパズル' },
+  { slug: 'kairanban', note: '全部の家を1回ずつ回る、道のパズル' },
+  { slug: 'mannaka-no-ji', note: 'まんなかの1字を当てる、漢字のパズル' },
+  { slug: 'oshiire', note: '荷物をすきまなくしまう、形のパズル' },
+  { slug: 'jubako-zume', note: '札を重箱にならべる、カードのパズル' },
+];
 const MAX_DAYS = 400;
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
 
