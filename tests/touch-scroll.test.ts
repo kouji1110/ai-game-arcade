@@ -1,0 +1,71 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+// On a phone, anything inside a page that takes a swipe for itself (a game, a picture that
+// reacts to a finger, a box that scrolls on its own) stops the page from scrolling under the
+// finger. The owner called this out on 2026-12-16. These checks keep it from coming back.
+const root = process.cwd();
+const read = (...parts: string[]) => readFileSync(join(root, ...parts), 'utf-8');
+const walk = (dir: string): string[] =>
+  readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)],
+  );
+const sources = ['src/styles', 'src/pages', 'src/components', 'src/layouts']
+  .flatMap(walk)
+  .filter((file) => /\.(css|astro)$/.test(file));
+
+/** Boxes that scroll up and down on their own, each with the reason it is allowed. */
+const OWN_SCROLL: Record<string, string> = {
+  // The practice screen of 「声の時間」 covers the whole window while it is open.
+  'src/styles/tools.css': '.practice-text',
+};
+
+describe('swipes on a phone scroll the page', () => {
+  it('keeps games out of the page on touch screens: a cover, then a full-screen layer', () => {
+    const page = read('src/pages/games/[slug].astro');
+    const frame = /<iframe[\s\S]*?<\/iframe>/.exec(page)?.[0] ?? '';
+    expect(frame).toContain('data-src={src}');
+    expect(frame).not.toMatch(/\ssrc=/);
+    expect(page).toContain('id="play-cover"');
+    expect(page).toContain('id="play-close"');
+    const css = read('src/styles/games.css');
+    const touch = css.slice(css.indexOf('@media (hover: none) and (pointer: coarse)'));
+    expect(touch).toMatch(/\.play-layer\s*\{[^}]*position:\s*fixed/);
+    expect(touch).toMatch(/\.play-layer\s*\{[^}]*visibility:\s*hidden/);
+  });
+
+  it('lets a finger reach a gallery work only after 「絵にさわる」', () => {
+    const css = read('src/styles/gallery.css');
+    expect(css).toMatch(/\.daily-print-stage iframe\s*\{[^}]*pointer-events:\s*none/);
+    const touch = css.slice(css.indexOf('@media (hover: none) and (pointer: coarse)'));
+    expect(touch).toMatch(/\.art-stage:not\(\.touching, :fullscreen\) iframe\s*\{[^}]*pointer-events:\s*none/);
+    expect(read('src/pages/gallery/[slug].astro')).toContain('id="art-touch"');
+  });
+
+  it('has no other box that scrolls up and down on its own', () => {
+    for (const file of sources) {
+      const found = [...read(file).matchAll(/overflow(-y)?:\s*(auto|scroll)/g)].length;
+      const allowed = OWN_SCROLL[file] ? 1 : 0;
+      expect(found, `${file}: add it to OWN_SCROLL with the reason, or let the page scroll`).toBe(allowed);
+    }
+  });
+
+  it('blocks touch gestures only on the open game layer', () => {
+    for (const file of sources) {
+      const found = [...read(file).matchAll(/touch-action:\s*none/g)].length;
+      expect(found, file).toBe(file === 'src/styles/games.css' ? 1 : 0);
+    }
+  });
+
+  it('embeds frames only where the page handles touch', () => {
+    const withFrames = sources.filter((file) => /<iframe|createElement\('iframe'\)/.test(read(file)));
+    expect(withFrames.sort()).toEqual([
+      'src/components/DailyPrint.astro',
+      'src/pages/gallery/[slug].astro',
+      'src/pages/games/[slug].astro',
+      // A page that is only the game, on a screen that does not scroll.
+      'src/pages/kodomo/[slug].astro',
+    ]);
+  });
+});

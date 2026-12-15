@@ -78,6 +78,11 @@ describe.each(dirs)('artwork "%s"', (slug) => {
     expect(html).toMatch(/<canvas/);
   });
 
+  it('says so in work.json when it reacts to a finger (touch screens ask before handing over swipes)', () => {
+    const reacts = /addEventListener\(\s*['"](pointer|touch|mouse)(down|start|move)['"]/.test(html);
+    expect(raw.touch ?? false).toBe(reacts);
+  });
+
   it('keeps the canvas inside the frame at any size, fullscreen included', () => {
     // A grid or flex body sizes its row to the canvas, so `height: 100%`
     // stops working and a wide screen pushes the picture off the bottom.

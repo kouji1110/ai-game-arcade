@@ -18,7 +18,7 @@ interface Props {
 }
 
 const { work, others } = Astro.props;
-const { title, description, medium, note, howTo, seedSteps, publishedAt, aiTools, thumbnail, aspectRatio, mat } = work.data;
+const { title, description, medium, note, howTo, touch, seedSteps, publishedAt, aiTools, thumbnail, aspectRatio, mat } = work.data;
 const base = import.meta.env.BASE_URL;
 const [w, h] = aspectRatio.split(':');
 const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
@@ -50,6 +50,13 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
       <span class="art-medium">{medium}</span>
     </p>
     <div class="art-actions">
+      {
+        touch && (
+          <button type="button" class="btn btn-hi art-touch" id="art-touch" aria-pressed="false">
+            絵にさわる
+          </button>
+        )
+      }
       <button type="button" class="btn" id="reprint">別の絵にする</button>
       {
         seedSteps && seedSteps.length > 0 && (
@@ -137,6 +144,16 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
     const copy = document.getElementById('copy-link') as HTMLButtonElement | null;
     const save = document.getElementById('save-image') as HTMLButtonElement | null;
     const full = document.getElementById('art-fullscreen');
+
+    // Touch screens: the picture takes a finger only while 「絵にさわる」 is on, so a swipe
+    // over it scrolls the page (see .art-stage.touching in gallery.css).
+    const touchBtn = document.getElementById('art-touch');
+    touchBtn?.addEventListener('click', () => {
+      const on = !stage?.classList.contains('touching');
+      stage?.classList.toggle('touching', on);
+      touchBtn.setAttribute('aria-pressed', String(on));
+      touchBtn.textContent = on ? 'さわるのをやめる' : '絵にさわる';
+    });
 
     let seed = parseSeed(location.search) ?? seedFrom(Math.random());
     let started = false;

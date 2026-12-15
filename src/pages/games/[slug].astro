@@ -39,12 +39,26 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
 
   <div class="stage" id="stage">
   <div class="player" id="player" transition:name={`game-${game.id}`} data-wide={String(isWide)} style={`--ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
-    <iframe
-      src={src}
-      title={title}
-      allow="fullscreen; autoplay; gamepad"
-      allowfullscreen
-      loading="eager"></iframe>
+    {/* Phones and tablets: a picture and a button. The game opens over the whole screen,
+        so a finger scrolling the page never lands on the game (see .play-layer in games.css). */}
+    <a class="play-cover" id="play-cover" href={src}>
+      {thumbnail && <img src={thumbnailPath(base, game.id, thumbnail)} alt="" decoding="async" />}
+      <span class="btn btn-hi play-cover-btn" data-play-label>遊ぶ</span>
+    </a>
+    <div class="play-layer">
+      <div class="play-bar">
+        <button type="button" id="play-close"><span aria-hidden="true">←</span> とじる</button>
+        <span class="play-bar-title">{title}</span>
+      </div>
+      <div class="play-frame">
+        <iframe
+          data-src={src}
+          title={title}
+          allow="fullscreen; autoplay; gamepad"
+          allowfullscreen></iframe>
+      </div>
+      {isWide && <p class="play-turn">スマホを横向きにすると、大きく遊べます。</p>}
+    </div>
   </div>
   </div>
   {
@@ -185,6 +199,47 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
     const button = document.getElementById('fullscreen-btn');
     const iframe = player?.querySelector('iframe');
 
+    // Touch screens: the game stays closed until 「遊ぶ」 is pressed, then covers the whole
+    // screen until 「とじる」. An inline game there swallows every swipe meant for the page.
+    const touchMode = matchMedia('(hover: none) and (pointer: coarse)');
+    const cover = document.getElementById('play-cover');
+    const root = document.documentElement;
+    const loadGame = () => {
+      if (iframe && !iframe.getAttribute('src') && iframe.dataset.src) iframe.src = iframe.dataset.src;
+    };
+    const closeGame = (refocus = true) => {
+      if (!player?.classList.contains('playing')) return;
+      player.classList.remove('playing');
+      root.classList.remove('game-open');
+      // Taking focus out of the frame gives the game a blur, so games that pause on blur pause.
+      if (refocus) cover?.focus({ preventScroll: true });
+    };
+    const openGame = () => {
+      if (!player) return;
+      loadGame();
+      player.classList.add('playing');
+      root.classList.add('game-open');
+      const label = cover?.querySelector('[data-play-label]');
+      if (label) label.textContent = 'つづきを遊ぶ';
+      iframe?.focus();
+    };
+    cover?.addEventListener('click', (event) => {
+      event.preventDefault();
+      openGame();
+    });
+    document.getElementById('play-close')?.addEventListener('click', () => closeGame());
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeGame();
+    }, { signal });
+    const onMode = () => {
+      if (touchMode.matches) return;
+      closeGame(false);
+      loadGame();
+    };
+    touchMode.addEventListener('change', onMode, { signal });
+    signal.addEventListener('abort', () => root.classList.remove('game-open'));
+    onMode();
+
     if (!player || !button || !document.fullscreenEnabled) {
       button?.remove();
     } else {
@@ -242,6 +297,11 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
     const actions = document.querySelector<HTMLElement>('.player-actions');
     const fit = () => {
       if (!player || !stage || document.fullscreenElement) return;
+      // Touch screens show a picture here; its size comes from the stylesheet.
+      if (touchMode.matches) {
+        player.style.removeProperty('width');
+        return;
+      }
       const arw = Number(player.style.getPropertyValue('--arw')) || 4;
       const arh = Number(player.style.getPropertyValue('--arh')) || 3;
       const top = stage.getBoundingClientRect().top + scrollY;
@@ -260,11 +320,12 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
     // On a phone turned sideways, bring the whole game into view.
     const sideways = matchMedia('(orientation: landscape) and (max-height: 540px)');
     const fitSideways = () => {
-      if (sideways.matches) player?.scrollIntoView({ block: 'center' });
+      if (sideways.matches && !touchMode.matches) player?.scrollIntoView({ block: 'center' });
     };
     sideways.addEventListener('change', fitSideways, { signal });
     fit();
     addEventListener('resize', fit, { signal });
+    touchMode.addEventListener('change', fit, { signal });
     document.addEventListener('fullscreenchange', () => {
       if (document.fullscreenElement) player?.style.removeProperty('width');
       else fit();

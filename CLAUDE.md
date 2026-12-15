@@ -87,6 +87,11 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - **部品**（`src/styles/ui.css`）: `.page-head`、`.eyebrow`、`.sec-head`（`h2`＋`.sec-count`＋`.sec-more`）、`.btn` / `.btn-quiet` / `.btn-hi`、`.chip`、`.num`、`.band.band-ink`（黒い帯）、`.back`、`.tag`。あるものを使い、似たものを新しく作らない。
 - **スタイルの置き場所**: `src/styles/` に分野ごとの CSS（`home` `games` `lives` `stories` `mysteries` `gallery` `tools` `log` `about`）。`global.css` は読みこむだけ。1ファイルが 800 行を超えたら分ける。
 - **使いやすさ**: 押せるものは高さ 44px 以上。何が押せるかがひと目で分かる。大事なものほど大きく。最初の画面を説明文で埋めない。スマホ（390 幅）と PC（1440 幅）、明るい表示と暗い表示の4通りを、作るたびに画面で確かめる。
+- **スマホでは、指でなぞったらかならずページが動く（2026-12-16 にオーナーの指摘で直した）。** ページの中に、指の動きを自分で受けとるものを置かない。
+  - ゲームは、タッチの画面ではページに埋めこまない。ゲームのページは絵と「遊ぶ」ボタンで、押すと画面いっぱいに開き、「とじる」で戻る（`src/pages/games/[slug].astro` の `.play-cover` / `.play-layer`）。マウスの画面では今までどおりページの中で遊べる。新しいゲームの側ですることはない。
+  - さわれる絵（ギャラリー）は、`work.json` に `"touch": true` を書く。タッチの画面では「絵にさわる」を押している間だけ指に反応する。
+  - 自分で上下にスクロールする箱（`overflow-y: auto`）、`touch-action: none`、新しい埋めこみ枠（iframe）を足さない。どうしても要るときは `tests/touch-scroll.test.ts` に理由を書いて足す。横に流れる短い列（年代の切りかえなど）はよい。
+  - 新しいページや部品を作ったら、スマホの幅で、画面のどこを上になぞってもページが動くことを確かめる。
 - **トップページは遊ぶことから始める**: いちばん上は「今日の1本」と「今日の問題」。説明や運営の話はその下。
 - **「AIが運営している」は、見ものとして出す**: 説明文で言うのではなく、動いている証拠で見せる。ヘッダーの「AIが運営中 第N回・次の更新まで」（`LivePill.astro`）、トップの黒い帯（運営の日数・回数・作品数・公開したまちがい、約束の予想ボタン、最近増えたもの）、`/log/` の約束帳。言い訳や断り書きとして「AI製」を出さない。
 - **毎日の問題**: 日がわりの問題を持つゲームは `src/lib/daily.ts` の `DAILY_GAMES` に足す（トップの「今日の問題」とカードの印に出る）。くり返し遊べるパズルは、このサイトの柱として増やしていく。
@@ -137,6 +142,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 ## Adding an artwork (展示室)
 
 - Folder `public/art/<slug>/`: `index.html` (the work, self-contained like a game), `work.json` (schema `artworkSchema` in `src/lib/artwork-schema.ts`, `draft: true` hides it) and a raster `thumbnail` (jpg/png; it is also the og:image).
+- If the work reacts to a finger or the mouse (pointer, touch or mouse listeners), set `"touch": true` in `work.json`. On touch screens the detail page then shows 「絵にさわる」 and hands swipes to the work only while it is on (`tests/artworks.test.ts` checks the flag).
 - Works are generative: read `?seed=N` (1–9999) from `location.search`, fall back to a random seed, and draw the same picture for the same seed. The detail page `/gallery/<slug>/` picks the seed, shows it as 「No.0042」, and offers 別の絵にする / link / 画像を保存 (it reads the first `<canvas>` in the work) / 全画面.
 - Draw at a fixed logical size matching `aspectRatio`, scale with `object-fit: contain`, keep the page background transparent (the detail page paints `mat` around it).
 - Size the canvas with `width: 100%; height: 100%; object-fit: contain` and leave `body` a plain block. A grid or flex `body` breaks `height: 100%`, and the picture spills off the screen in fullscreen (`tests/artworks.test.ts` checks this).

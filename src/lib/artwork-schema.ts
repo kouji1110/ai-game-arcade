@@ -17,6 +17,11 @@ export const artworkSchema = z.object({
   /** How to look at / touch the work, shown under the frame. Optional. */
   howTo: z.string().min(1).max(120).optional(),
   /**
+   * True when the work reacts to a finger or the mouse. On touch screens such a work takes
+   * touches only after 「絵にさわる」 is pressed, so swiping over it still scrolls the page.
+   */
+  touch: z.boolean().default(false),
+  /**
    * Extra buttons that move the seed by a fixed amount, for works where
    * neighbouring numbers mean something (e.g. one number = one day).
    */
