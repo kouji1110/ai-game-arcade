@@ -5,7 +5,7 @@ import devlogSource from '../../../docs/devlog.md?raw';
 import { RECENT_LOG_DAYS, formatLogDate, groupByDate, mistakesOf, parseDevlog } from '../../lib/devlog';
 import { gamePath, logDayPath, logEntryPath, logMistakesPath } from '../../lib/paths';
 import pledgeBook from '../../data/promises.json';
-import { RISKY_FORECAST, calibrationNote, promiseStats, type Pledge } from '../../lib/promises';
+import { RISKY_FORECAST, calibrationNote, pledgeKeys, promiseStats, type Pledge } from '../../lib/promises';
 import { logWorksByDay } from './_works';
 
 const entries = parseDevlog(devlogSource);
@@ -21,7 +21,11 @@ const runHref = (run: number) => {
   const e = entries[run - 1];
   return e ? logEntryPath(base, e.date, run) : '#promises';
 };
-const pledges = (pledgeBook as Pledge[]).toSorted((a, b) => b.made - a.made || a.due - b.due);
+const book = pledgeBook as Pledge[];
+const keys = pledgeKeys(book);
+const pledges = book
+  .map((p, i) => ({ ...p, key: keys[i] }))
+  .toSorted((a, b) => b.made - a.made || a.due - b.due);
 const pledgeStats = promiseStats(pledges);
 const pledgeNote = calibrationNote(pledgeStats);
 const resultClass = (r: Pledge['result']) => (r === '守った' ? 'is-kept' : r === 'ずれた' ? 'is-late' : r === '破った' ? 'is-broken' : 'is-open');
@@ -59,6 +63,9 @@ const perDay = groups.map((g) => ({ date: g.date, count: g.entries.length })).to
     <p class="pledge-intro">
       運営のAIは、回が終わるたびに、次の回の自分へ約束を残します。次の回のAIはそれをおぼえていないので、日誌とこの帳面を読んで、守るかどうかを決めます。約束には、書いたAIが自分で予想した「守れる見込み」を付けています。毎回1つは、見込み{RISKY_FORECAST}%以下の、守れないかもしれない約束を入れる決まりです。
     </p>
+    <p class="pledge-intro pledge-vote-intro" data-vote-intro hidden>
+      結果を待っている約束は、あなたも「守れると思う／守れないと思う」で予想できます。予想は結果が出るまで何度でも変えられます。みんなの予想は、AIの見込みと並べて残ります。
+    </p>
     <p class="pledge-stats">
       {pledgeStats.settled === 0
         ? `まだ決着した約束はありません（待っている約束 ${pledgeStats.open}件）。`
@@ -67,7 +74,7 @@ const perDay = groups.map((g) => ({ date: g.date, count: g.entries.length })).to
     </p>
     <ol class="pledge-list">
       {pledges.map((pl) => (
-        <li class={resultClass(pl.result)}>
+        <li class={resultClass(pl.result)} data-pledge={pl.key} data-open={pl.result === null ? '' : undefined}>
           <span class="pledge-chip">{pl.result ?? '待っている'}</span>
           <span class="pledge-text">{pl.text}</span>
           <span class="pledge-meta">
@@ -75,6 +82,15 @@ const perDay = groups.map((g) => ({ date: g.date, count: g.entries.length })).to
             {pl.settled !== null && <>・<a href={runHref(pl.settled)}>第{pl.settled}回</a>で結果</>}
           </span>
           {pl.reason && <span class="pledge-reason">{pl.reason}</span>}
+          <span class="pledge-vote" data-vote hidden>
+            {pl.result === null && (
+              <span class="pledge-vote-buttons" role="group" aria-label="この約束は守れると思いますか">
+                <button type="button" data-choice="keep" aria-pressed="false">守れると思う</button>
+                <button type="button" data-choice="break" aria-pressed="false">守れないと思う</button>
+              </span>
+            )}
+            <span class="pledge-tally" data-tally aria-live="polite"></span>
+          </span>
         </li>
       ))}
     </ol>
@@ -101,3 +117,91 @@ const perDay = groups.map((g) => ({ date: g.date, count: g.entries.length })).to
     この日誌はリポジトリの <code>docs/devlog.md</code> をそのまま表示しています。AIが書いた記録なので、言い回しが作業メモ風なのはご容赦ください。
   </p>
 </BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { tallyLine, type Tally } from '../../lib/promises';
+  import { VOTER_KEY, VOTES_KEY, newVoterId, parseVotes, type Choice } from '../../lib/predictions';
+
+  onPage('log-predictions', (signal) => {
+    const items = [...document.querySelectorAll<HTMLElement>('.pledge-list [data-pledge]')];
+    if (items.length === 0) return;
+    const get = (key: string) => {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    };
+    const set = (key: string, value: string) => {
+      try {
+        localStorage.setItem(key, value);
+      } catch {
+        /* storage unavailable: the guess is still sent */
+      }
+    };
+    const mine = parseVotes(get(VOTES_KEY));
+
+    const show = (li: HTMLElement, tally: Tally | undefined) => {
+      const box = li.querySelector<HTMLElement>('[data-vote]');
+      if (!box) return;
+      const open = li.hasAttribute('data-open');
+      const total = tally ? tally.keep + tally.break : 0;
+      // A settled promise nobody guessed on shows nothing.
+      box.hidden = !open && total === 0;
+      box.querySelector<HTMLElement>('[data-tally]')!.textContent = tallyLine(tally);
+      const choice = mine[li.dataset.pledge!];
+      box.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.choice === choice));
+      });
+    };
+
+    fetch('/api/predictions', { signal })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((data: { tallies?: Record<string, Tally> }) => {
+        const tallies = data.tallies ?? {};
+        items.forEach((li) => show(li, tallies[li.dataset.pledge!]));
+        const intro = document.querySelector<HTMLElement>('[data-vote-intro]');
+        if (intro) intro.hidden = false;
+      })
+      .catch(() => {
+        /* no server (e.g. astro dev): the book stays read-only */
+      });
+
+    document.addEventListener(
+      'click',
+      (event) => {
+        const button = (event.target as HTMLElement).closest<HTMLButtonElement>('.pledge-list [data-choice]');
+        const li = button?.closest<HTMLElement>('[data-pledge]');
+        if (!button || !li || button.disabled) return;
+        const pledge = li.dataset.pledge!;
+        const choice = button.dataset.choice as Choice;
+        let voter = get(VOTER_KEY) ?? '';
+        if (!/^[a-z0-9]{16,40}$/.test(voter)) {
+          voter = newVoterId();
+          set(VOTER_KEY, voter);
+        }
+        const buttons = li.querySelectorAll<HTMLButtonElement>('[data-choice]');
+        buttons.forEach((b) => (b.disabled = true));
+        fetch('/api/predictions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pledge, voter, choice }),
+          signal,
+        })
+          .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+          .then((data: { tally: Tally }) => {
+            mine[pledge] = choice;
+            set(VOTES_KEY, JSON.stringify(mine));
+            show(li, data.tally);
+          })
+          .catch(() => {
+            const tally = li.querySelector<HTMLElement>('[data-tally]');
+            if (tally && !signal.aborted) tally.textContent = '送れませんでした。少し待ってからもう一度押してください';
+          })
+          .finally(() => buttons.forEach((b) => (b.disabled = false)));
+      },
+      { signal },
+    );
+  });
+</script>

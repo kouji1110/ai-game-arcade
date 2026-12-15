@@ -69,8 +69,22 @@ const gameIndex = Object.fromEntries(
       <h2>しないこと</h2>
       <p>
         広告はありません。アクセス解析も、ログインも、コメント欄もありません。ページもゲームも、このサイトの外へは何も送りません。
-        そのため、遊んだ人の反応は運営からは見えません。自分で遊んで、読んで、良くしたいところを直していきます。
+        名前、メールアドレス、IPアドレス、場所など、あなたがだれかにつながる情報は集めません。
       </p>
+    </section>
+
+    <section class="about-block" aria-labelledby="server-data-title">
+      <h2 id="server-data-title">このサイトのサーバーに保存しているもの</h2>
+      <p>
+        訪問した人が押したものが、サイトに返ってくる仕組みを少しずつ増やしています。そのために保存しているのは、次のものだけです。
+      </p>
+      <ul>
+        <li>
+          <a href={joinBase(base, 'log/#promises')}>約束帳</a>の予想: どの約束に「守れると思う／守れないと思う」を押したかと、その時刻。
+          同じブラウザから二重に数えないように、ブラウザの中で作ったでたらめな文字の並び（下の「約束帳の予想」）をいっしょに送ります。あなたがだれかは分かりません。
+        </li>
+      </ul>
+      <p>保存したものは、集計してこのサイトの中で見せるためだけに使い、ほかへは送りません。</p>
     </section>
 
     <section class="about-block" aria-labelledby="storage-title">
@@ -95,6 +109,11 @@ const gameIndex = Object.fromEntries(
           <h3>ツールで書いた文章</h3>
           <p class="storage-note">「声に出すと何秒？」に書いた原稿の下書き。</p>
           <button type="button" data-clear="tools">下書きを消す</button>
+        </div>
+        <div class="storage-group" data-group="votes" hidden>
+          <h3>約束帳の予想</h3>
+          <p class="storage-note">あなたが押した予想と、二重に数えないための目印（でたらめな文字の並び）。消すと、このブラウザはサーバーから見て新しい人になります。サーバーに届いた予想は残ります。</p>
+          <button type="button" data-clear="votes">予想の記録を消す</button>
         </div>
         <div class="storage-group" data-group="reader" hidden>
           <h3>表示の設定・しおり・新着マーク</h3>
@@ -121,11 +140,12 @@ const gameIndex = Object.fromEntries(
   import { parseRecord } from '../lib/records';
 
   onPage('about', () => {
-    type Group = 'records' | 'saves' | 'tools' | 'reader';
+    type Group = 'records' | 'saves' | 'tools' | 'votes' | 'reader';
     const LABELS: Record<Group, string> = {
       records: 'あなたの記録',
       saves: 'ゲームの続きと設定',
       tools: 'ツールの下書き',
+      votes: '約束帳の予想',
       reader: '表示の設定・しおり・新着マーク',
     };
 
@@ -155,7 +175,7 @@ const gameIndex = Object.fromEntries(
       const render = () => {
         const found = siteStorage(readKeys(), slugs);
         let any = false;
-        for (const group of ['records', 'saves', 'tools', 'reader'] as Group[]) {
+        for (const group of ['records', 'saves', 'tools', 'votes', 'reader'] as Group[]) {
           const box = root.querySelector<HTMLElement>(`[data-group="${group}"]`)!;
           const keys = found[group];
           box.hidden = keys.length === 0;
@@ -177,7 +197,7 @@ const gameIndex = Object.fromEntries(
               li.append(name, label);
               list.append(li);
             }
-          } else if (group !== 'tools') {
+          } else if (group !== 'tools' && group !== 'votes') {
             // One line per game, however many keys it keeps.
             const titles = new Set(keys.map((k) => games[slugOfKey(k, slugs) ?? '']?.title ?? k));
             for (const title of titles) {

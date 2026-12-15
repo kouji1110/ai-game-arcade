@@ -3,6 +3,7 @@ import { SHIORI_KEY } from './shiori';
 import { SEEN_KEY } from './visits';
 import { HOURS_KEY } from './hourly';
 import { LIFE_SHIORI_KEY } from './life-shiori';
+import { VOTER_KEY, VOTES_KEY } from './predictions';
 
 /**
  * What this site keeps in the visitor's browser.
@@ -13,6 +14,7 @@ import { LIFE_SHIORI_KEY } from './life-shiori';
  * - records: `arcade:record:<slug>` (the "あなたの記録" labels)
  * - saves: a game's own keys, which start with `<slug>:` or `<slug>-`
  * - tools: what a tool keeps, such as a draft text (`tool:<slug>:<name>`)
+ * - votes: 約束帳の予想 (`aga-voter`, `aga-votes`)
  * - reader: the reading settings and しおり of 小説 (`aga-reader`, `aga-shiori`), the
  *   list behind the 新着 marks (`aga-seen`), the parts of time-of-day stories already read (`aga-hours`), the しおり of いくつもの一生 (`aga-lives`) and the site-wide text size (`aga-textsize`)
  */
@@ -27,14 +29,16 @@ export interface SiteStorage {
   records: string[];
   saves: string[];
   tools: string[];
+  votes: string[];
   reader: string[];
 }
 
 export function siteStorage(keys: readonly string[], slugs: readonly string[]): SiteStorage {
-  const result: SiteStorage = { records: [], saves: [], tools: [], reader: [] };
+  const result: SiteStorage = { records: [], saves: [], tools: [], votes: [], reader: [] };
   for (const key of [...keys].sort()) {
     if (key.startsWith(RECORD_PREFIX)) result.records.push(key);
     else if (key.startsWith(TOOL_PREFIX)) result.tools.push(key);
+    else if (key === VOTER_KEY || key === VOTES_KEY) result.votes.push(key);
     else if (key === READER_KEY || key === TEXT_SIZE_KEY || key === SHIORI_KEY || key === SEEN_KEY || key === HOURS_KEY || key === LIFE_SHIORI_KEY) result.reader.push(key);
     else if (slugs.some((slug) => key.startsWith(`${slug}:`) || key.startsWith(`${slug}-`))) result.saves.push(key);
   }

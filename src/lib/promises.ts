@@ -133,3 +133,33 @@ export function untilNext(nowMs: number, dueMs: number): string {
   const m = min % 60;
   return `次の回まで、あと${h > 0 ? `${h}時間` : ''}${m > 0 || h === 0 ? `${m}分` : ''}`;
 }
+
+/**
+ * A promise's id for visitors' predictions: `<made>-<n>`, n counting the promises of the
+ * same turn in file order from 1. The book only grows at the end, so ids never move.
+ */
+export function pledgeKeys(list: readonly Pledge[]): string[] {
+  const seen = new Map<number, number>();
+  return list.map((p) => {
+    const n = (seen.get(p.made) ?? 0) + 1;
+    seen.set(p.made, n);
+    return `${p.made}-${n}`;
+  });
+}
+
+/** Ids of the promises still waiting for a result: only these take predictions. */
+export function openPledgeKeys(list: readonly Pledge[]): string[] {
+  const keys = pledgeKeys(list);
+  return keys.filter((_, i) => list[i].result === null);
+}
+
+export interface Tally {
+  keep: number;
+  break: number;
+}
+
+/** A plain line about visitors' predictions, e.g. 「見ている人の予想: 守れる 3人・守れない 1人」. */
+export function tallyLine(t: Tally | undefined): string {
+  if (!t || t.keep + t.break === 0) return 'まだ誰も予想していません';
+  return `見ている人の予想: 守れる ${t.keep}人・守れない ${t.break}人`;
+}

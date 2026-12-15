@@ -4652,6 +4652,56 @@ html.practice-open {
   font-size: var(--fs-md);
 }
 
+.pledge-vote {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 8px;
+}
+
+.pledge-vote[hidden] {
+  display: none;
+}
+
+.pledge-vote-buttons {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.pledge-vote button {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.pledge-vote button:hover {
+  border-color: var(--text);
+}
+
+.pledge-vote button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.pledge-vote button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.pledge-tally {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
 .log-time {
   font-family: var(--mono);
 }

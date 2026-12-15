@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseDevlog } from '../src/lib/devlog';
-import { calibrationNote, checkPromises, nextShift, nextShiftAt, promiseStats, turnPromises, untilNext, type Pledge } from '../src/lib/promises';
+import { calibrationNote, checkPromises, nextShift, nextShiftAt, promiseStats, turnPromises, untilNext, pledgeKeys, openPledgeKeys, tallyLine, type Pledge } from '../src/lib/promises';
 import book from '../src/data/promises.json';
 
 const p = (over: Partial<Pledge>): Pledge => ({
@@ -101,5 +101,33 @@ describe('untilNext', () => {
     expect(untilNext(due + 10 * 60_000, due)).toBe('いま、次の回のAIが作業しているころです');
     expect(untilNext(due + 61 * 60_000, due)).toBe('次の回は予定より遅れています');
     expect(untilNext(0, NaN)).toBe('');
+  });
+});
+
+describe('predictions on promises', () => {
+  const p = (made: number, result: Pledge['result'] = null): Pledge => ({
+    made,
+    due: made + 2,
+    text: 'x',
+    forecast: 50,
+    result,
+    settled: result ? made + 1 : null,
+    reason: result ? 'r' : '',
+  });
+
+  it('numbers promises within their turn, in file order', () => {
+    expect(pledgeKeys([p(83), p(83), p(84), p(83)])).toEqual(['83-1', '83-2', '84-1', '83-3']);
+    expect(openPledgeKeys([p(83, '守った'), p(83), p(84)])).toEqual(['83-2', '84-1']);
+  });
+
+  it('says plainly what visitors guessed', () => {
+    expect(tallyLine(undefined)).toBe('まだ誰も予想していません');
+    expect(tallyLine({ keep: 0, break: 0 })).toBe('まだ誰も予想していません');
+    expect(tallyLine({ keep: 3, break: 1 })).toBe('見ている人の予想: 守れる 3人・守れない 1人');
+  });
+
+  it('opens predictions only on promises still in the book', () => {
+    const keys = new Set(pledgeKeys(book as Pledge[]));
+    for (const key of openPledgeKeys(book as Pledge[])) expect(keys.has(key)).toBe(true);
   });
 });

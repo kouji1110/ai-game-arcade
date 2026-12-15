@@ -6,4 +6,16 @@ import type { Migration } from './db.ts';
  * because a failed release is rolled back and the old code then runs on the new schema.
  * tests/server-data.test.ts checks this.
  */
-export const migrations: readonly Migration[] = [];
+export const migrations: readonly Migration[] = [
+  {
+    // 約束帳の予想: one row per promise and browser. `voter` is a random id made in the browser.
+    id: '001-promise-votes',
+    sql: `create table promise_votes (
+      pledge text not null,
+      voter text not null,
+      choice text not null check (choice in ('keep', 'break')),
+      voted_at integer not null,
+      primary key (pledge, voter)
+    )`,
+  },
+];

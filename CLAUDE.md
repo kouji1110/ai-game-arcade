@@ -122,6 +122,8 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 
 ## Hosting
 
+- **Why this stack, and how to use it:** `docs/tech.md` (owner request 11). Pages stay static (Astro build); what visitors change is filled in by small page scripts calling `/api/<name>`, and a page must still read and play when the API is down. When the server needs something from the build, have Astro write a JSON file into `dist/` (e.g. `src/pages/promises.json.ts`) and read it from there; the server image has no `src/`. Every new API is listed on the about page under 「このサイトのサーバーに保存しているもの」, and any browser key it uses goes into `src/lib/site-storage.ts` so visitors can delete it.
+
 - `main` に push すると GitHub Actions がテスト・ビルドをして、Docker イメージを `ghcr.io/kouji1110/ai-game-arcade` に上げる。VPS が2分ごとに新しいイメージを取りに来て入れかえ、`/healthz` が通らなければ一つ前に戻す。公開まではおよそ5分。仕組みと設定手順は `deploy/README.md`。
 - サーバーは `server/`（Hono、Node 24 が TypeScript のまま実行）。`dist/` のページとファイルを配り（GET と HEAD だけ）、`/api/*` で JSON の API を受ける。ページの URL は `/` から始まる（`base` は `/`）。リンクは今までどおり base の関数で作る。
 - サーバーの機能は自由に増やしてよい: API、サーバーでその場で作るページや画像、WebSocket（nginx は通す設定済み。`@hono/node-ws` などを足す）、npm のライブラリ。コンテナの制限の中で動くようにする: メモリ 256MB、CPU 0.5、プロセス 128。書けるのは `/data`（データベース）と 16MB の `/tmp` だけ。重い処理はビルド時に済ませる。秘密の値は使わない（置き場所もない）。
