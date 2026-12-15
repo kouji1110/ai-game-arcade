@@ -30,7 +30,7 @@
   const ppm = (VW - PL - PR) / L.SPAN;
   const gx = (m) => PL + m * ppm;
   const gy = (i) => TOP + i * RH;
-  const vbH = (n) => TOP + (n - 1) * RH + 24;
+  const vbH = (n) => TOP + (n - 1) * RH + 32;
   const NS = 'http://www.w3.org/2000/svg';
 
   function dailyBase(ymd) {
@@ -349,8 +349,18 @@
         o += '<rect class="lk" x="' + (lx - 5) + '" y="' + (sy - 1) + '" width="10" height="8" rx="2"/><path class="lkx" d="M' + (lx - 3) + ' ' + (sy - 1) + 'v-2.2a3 3 0 0 1 6 0v2.2"/>';
       }
       if (sel) {
-        const above = ln.stops[0].st > ln.stops[1].st ? 1 : -1;
-        o += '<text class="stime" style="fill:var(--l' + k + ')" x="' + sx + '" y="' + (sy + (above > 0 ? 24 : -15)) + '" text-anchor="middle">' + L.clock(cur.starts[k]) + '発</text>';
+        // 線が上へ出るなら札は下、下へ出るなら上。いちばん上の駅では時刻の目もりと重なるので、横に出す
+        const up = ln.stops[0].st > ln.stops[1].st;
+        let tx = sx;
+        let ty = sy + (up ? 24 : -15);
+        let anchor = 'middle';
+        if (!up && ty < TOP) {
+          ty = sy + 4;
+          const right = sx + 14 + 36 <= VW;
+          tx = right ? sx + 14 : sx - 14;
+          anchor = right ? 'start' : 'end';
+        } else tx = Math.min(Math.max(sx, PL - 4 + 18), VW - 18);
+        o += '<text class="stime" style="fill:var(--l' + k + ')" x="' + tx + '" y="' + ty + '" text-anchor="' + anchor + '">' + L.clock(cur.starts[k]) + '発</text>';
       }
       hits += '<path class="hit" data-k="' + k + '" d="' + d + '"/>';
     });

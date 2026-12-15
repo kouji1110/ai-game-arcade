@@ -196,7 +196,10 @@
     for (let a = 0; a < n; a++)
       for (let b = 0; b < n; b++) {
         if (a === b) continue;
-        for (const sa of p.lines[a].stops) {
+        const bs = p.lines[b].stops;
+        // a の始発駅では「着く」ことがなく、b の終点からは「出る」ことがないので、そこでは乗りかえにしない
+        for (const sa of p.lines[a].stops.slice(1)) {
+          if (sa.st === bs[bs.length - 1].st) continue;
           const tb = timeAt(p.lines[b], sol[b], sa.st);
           if (tb < 0) continue;
           const g = tb - (sol[a] + sa.off);

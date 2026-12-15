@@ -22,6 +22,13 @@ describe('daiya generator', () => {
         // 同じ駅・同じ向きの乗りかえが、2つ並ばない
         const keys = p.transfers.map((t: { a: number; b: number; st: number }) => `${t.a}-${t.b}-${t.st}`);
         expect(new Set(keys).size).toBe(keys.length);
+        // 乗りかえは、a が途中か終点で着き、b が始発か途中から出るところだけ
+        p.transfers.forEach((t: { a: number; b: number; st: number }) => {
+          const sa = p.lines[t.a].stops;
+          const sb = p.lines[t.b].stops;
+          expect(sa[0].st, `${tier}-${seed}`).not.toBe(t.st);
+          expect(sb[sb.length - 1].st, `${tier}-${seed}`).not.toBe(t.st);
+        });
         // 線どうしが乗りかえでつながる
         expect(p.transfers.length).toBeGreaterThan(0);
         // 時刻は 7:00〜8:00 に収まる
