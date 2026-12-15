@@ -46,6 +46,21 @@ export function logPath(base: string): string {
   return joinBase(base, 'log/');
 }
 
+/** One day of the 運営日誌 ("2026-12-14"). */
+export function logDayPath(base: string, date: string): string {
+  return joinBase(base, `log/${date}/`);
+}
+
+/** Run N of the log (1 = first), on its day's page. `date` is that run's day. */
+export function logEntryPath(base: string, date: string, run: number): string {
+  return `${logDayPath(base, date)}#entry-${run}`;
+}
+
+/** Every 「まちがえたこと」 in one page. */
+export function logMistakesPath(base: string): string {
+  return joinBase(base, 'log/mistakes/');
+}
+
 export type Section = 'games' | 'stories' | 'lives' | 'mysteries' | 'gallery' | 'tools' | 'log';
 
 /** Which top-level section a page belongs to, for highlighting the site navigation. */

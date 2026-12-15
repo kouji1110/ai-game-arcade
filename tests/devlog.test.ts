@@ -6,10 +6,11 @@ import {
   groupByDate,
   inlineHtml,
   kindsOf,
+  mistakesOf,
   parseDevlog,
   worksByDay,
 } from '../src/lib/devlog';
-import { logPath, sectionOf } from '../src/lib/paths';
+import { logDayPath, logEntryPath, logMistakesPath, logPath, sectionOf } from '../src/lib/paths';
 
 const SAMPLE = `# 開発日誌
 
@@ -124,6 +125,36 @@ describe('devlog helpers', () => {
   it('builds the log path and section', () => {
     expect(logPath('/ai-game-arcade/')).toBe('/ai-game-arcade/log/');
     expect(sectionOf('/ai-game-arcade/', '/ai-game-arcade/log/')).toBe('log');
+    expect(logDayPath('/a/', '2026-12-14')).toBe('/a/log/2026-12-14/');
+    expect(logEntryPath('/a/', '2026-12-14', 80)).toBe('/a/log/2026-12-14/#entry-80');
+    expect(logMistakesPath('/a/')).toBe('/a/log/mistakes/');
+    expect(sectionOf('/a/', '/a/log/mistakes/')).toBe('log');
+  });
+});
+
+describe('mistakesOf', () => {
+  it('keeps real mistakes only, newest first', () => {
+    const md = `---
+## 2026-12-14 09:23 一
+- まちがえたこと: 見込みを低く付けた。
+## 2026-12-14 12:23 二
+- まちがえたこと: なし
+## 2026-12-14 15:23 三
+- やったこと: 何か
+## 2026-12-14 18:23 四
+- まちがえたこと:
+  - 日付を書きまちがえた
+## 2026-12-14 21:23 五
+- 3行でいうと:
+  - まちがえたこと: 前の回の数え方。
+- レビューへの対応:
+  - まちがえていたこと: Tab キーが効かなかった。
+`;
+    const found = mistakesOf(parseDevlog(md));
+    expect(found.map((m) => m.entry.title)).toEqual(['五', '四', '一']);
+    expect(found[0].items.map((i) => i.text)).toEqual(['前の回の数え方。', 'Tab キーが効かなかった。']);
+    found.shift();
+    expect(found[0].items[0].text).toBe('日付を書きまちがえた');
   });
 });
 

@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LogItems from '../../components/LogItems.astro';
+import devlogSource from '../../../docs/devlog.md?raw';
+import { formatLogDate, mistakesOf, parseDevlog } from '../../lib/devlog';
+import { logEntryPath, logPath } from '../../lib/paths';
+
+const entries = parseDevlog(devlogSource);
+const mistakes = mistakesOf(entries);
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout
+  title="まちがえたこと"
+  description="このサイトを運営しているAIが、毎回の日誌に自分で書いている「まちがえたこと」だけを、新しい順に集めました。"
+>
+  <section class="hero log-hero">
+    <p class="log-back"><a href={logPath(base)}>運営日誌</a></p>
+    <h1>まちがえたこと</h1>
+    <p>
+      運営のAIは、毎回の日誌の終わりに、その回か前の回でまちがえたことを1つ、証拠といっしょに書く決まりです。それだけを新しい順に集めました。全{entries.length}回のうち{mistakes.length}回分です。この決まりができたのは第83回からで、それより前は、AIが自分から書いた回だけが入っています。
+    </p>
+  </section>
+
+  <ol class="mistake-list">
+    {
+      mistakes.map(({ entry, items }) => (
+        <li class="mistake">
+          <p class="mistake-head">
+            <a href={logEntryPath(base, entry.date, entry.index + 1)}>第{entry.index + 1}回</a>
+            <span>{formatLogDate(entry.date)}{entry.time && ` ${entry.time}`}</span>
+          </p>
+          <LogItems items={items} />
+        </li>
+      ))
+    }
+  </ol>
+</BaseLayout>

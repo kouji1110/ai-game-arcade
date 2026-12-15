@@ -2134,9 +2134,105 @@ a.tag:hover {
   border-top: 1px solid var(--line-strong);
 }
 
-.log-why h2 {
-  margin: 0 0 6px;
+.log-why summary {
+  cursor: pointer;
   font-size: var(--fs-md);
+  font-weight: 700;
+}
+
+.log-why[open] summary {
+  margin-bottom: 6px;
+}
+
+.log-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 14px 0 0;
+  font-size: var(--fs-md);
+}
+
+.log-back {
+  margin: 0 0 6px;
+  font-size: var(--fs-sm);
+}
+
+.log-older {
+  margin: 48px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.log-older h2 {
+  margin: 0 0 12px;
+  font-size: var(--fs-lg);
+}
+
+.log-older ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15em, 1fr));
+  gap: 6px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.log-older li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.log-older li span,
+.mistake-head span {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.log-daynav {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 40px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.mistake-list {
+  max-width: 44em;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mistake {
+  padding: 18px 0 20px;
+  border-top: 1px solid var(--line);
+}
+
+.mistake-head {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  margin: 0 0 6px;
+}
+
+.mistake-head a {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.mistake ul {
+  margin: 0;
+  padding-left: 1.1em;
+  line-height: 1.85;
+}
+
+.mistake > ul {
+  padding-left: 0;
+  list-style: none;
 }
 
 .log-why p {
@@ -4338,6 +4434,11 @@ html.practice-open {
 }
 
 /* まちがえたこと: kept visible next to the doubts, in the accent's quiet form. */
+.log-mistakes-link {
+  margin: 4px 0 0;
+  font-size: var(--fs-sm);
+}
+
 .log-section.is-mistake .log-label {
   color: var(--accent);
   font-weight: 700;

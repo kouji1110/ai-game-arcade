@@ -5,7 +5,7 @@ import { parseDevlog } from '../lib/devlog';
 import { buildRss, jstDayStart, type FeedItem } from '../lib/feed';
 import { publishedGames } from '../lib/games';
 import { publishedMysteries } from '../lib/mysteries';
-import { artworkPath, gamePath, joinBase, lifePath, logPath, mysteryPath, storyPath, toolPath } from '../lib/paths';
+import { artworkPath, gamePath, joinBase, lifePath, logEntryPath, mysteryPath, storyPath, toolPath } from '../lib/paths';
 import { chapterYear, plainLine, publishedPeople } from '../lib/lives';
 import { publishedTools, toolDate } from '../lib/tools';
 import { publishedArtworks } from '../lib/artworks';
@@ -78,7 +78,7 @@ export const GET: APIRoute = async ({ site }) => {
     const date = new Date(jstDayStart(e.date).getTime() + e.index * 60_000);
     return {
       title: `運営日誌 No.${e.index + 1} ${e.title}`,
-      link: abs(`${logPath(base)}#entry-${e.index + 1}`),
+      link: abs(logEntryPath(base, e.date, e.index + 1)),
       description: summary(e.gist.length ? e.gist.join(' ') : did),
       date,
       category: '運営日誌',

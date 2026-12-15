@@ -161,6 +161,37 @@ export function parseDevlog(markdown: string): LogEntry[] {
   return entries;
 }
 
+/** Days shown in full on /log/ itself; older days live on their own pages. */
+export const RECENT_LOG_DAYS = 2;
+
+const MISTAKE_PREFIX = /^まちがえ(?:た|ていた)こと[:：]\s*/;
+const NONE = /^なし[。.]?$/;
+
+/** Bullets written as 「まちがえたこと: …」 (or 「まちがえていたこと: …」) anywhere in a tree, prefix removed. */
+function inlineMistakes(items: readonly LogItem[]): LogItem[] {
+  return items.flatMap((i) =>
+    MISTAKE_PREFIX.test(i.text) ? [{ ...i, text: i.text.replace(MISTAKE_PREFIX, '') }] : inlineMistakes(i.children),
+  );
+}
+
+/**
+ * 「まちがえたこと」 of every run that wrote one (not 「なし」), newest first: the section of that
+ * name, or (in older entries) a bullet or 「3行でいうと」 line that starts with it.
+ */
+export function mistakesOf(entries: readonly LogEntry[]): { entry: LogEntry; items: LogItem[] }[] {
+  return entries
+    .flatMap((entry) => {
+      const section = entry.sections.find((s) => s.label === 'まちがえたこと')?.items ?? [];
+      const inline = [
+        ...entry.gist.map((text) => ({ text, children: [] })),
+        ...entry.sections.filter((s) => s.label !== 'まちがえたこと').flatMap((s) => s.items),
+      ];
+      const real = [...section, ...inlineMistakes(inline)].filter((i) => i.text.trim() && !NONE.test(i.text.trim()));
+      return real.length ? [{ entry, items: real }] : [];
+    })
+    .toReversed();
+}
+
 /** Number of distinct days that have at least one entry. */
 export function activeDays(entries: readonly LogEntry[]): number {
   return new Set(entries.map((e) => e.date)).size;

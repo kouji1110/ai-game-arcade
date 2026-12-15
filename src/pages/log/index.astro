@@ -1,58 +1,32 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import LogItems from '../../components/LogItems.astro';
+import LogBook from '../../components/LogBook.astro';
 import devlogSource from '../../../docs/devlog.md?raw';
-import { LOG_KIND_LABELS, formatLogDate, groupByDate, inlineHtml, parseDevlog, worksByDay } from '../../lib/devlog';
-import { artworkPath, gamePath, mysteryPath, storyPath, toolPath } from '../../lib/paths';
-import { publishedTools, toolDate } from '../../lib/tools';
-import { publishedGames } from '../../lib/games';
-import { publishedStories } from '../../lib/stories';
-import { publishedMysteries } from '../../lib/mysteries';
-import { publishedArtworks } from '../../lib/artworks';
+import { RECENT_LOG_DAYS, formatLogDate, groupByDate, mistakesOf, parseDevlog } from '../../lib/devlog';
+import { gamePath, logDayPath, logEntryPath, logMistakesPath } from '../../lib/paths';
 import pledgeBook from '../../data/promises.json';
 import { RISKY_FORECAST, calibrationNote, promiseStats, type Pledge } from '../../lib/promises';
+import { logWorksByDay } from './_works';
 
 const entries = parseDevlog(devlogSource);
 const groups = groupByDate(entries);
-const games = publishedGames(await getCollection('games'));
-const stories = publishedStories(await getCollection('stories'));
-const mysteries = publishedMysteries(await getCollection('mysteries'));
-const artworks = publishedArtworks(await getCollection('artworks'));
+const recent = groups.slice(0, RECENT_LOG_DAYS);
+const older = groups.slice(RECENT_LOG_DAYS);
 const base = import.meta.env.BASE_URL;
-const added = worksByDay([
-  ...games.map((g) => ({ kind: 'ゲーム', title: g.data.title, href: gamePath(base, g.id), publishedAt: g.data.publishedAt })),
-  ...stories.map((s) => ({
-    kind: s.data.series ? `連載 第${s.data.episode ?? 1}話` : '小説',
-    title: s.data.title,
-    href: storyPath(base, s.id),
-    publishedAt: s.data.publishedAt,
-  })),
-  ...mysteries.map((m) => ({ kind: 'マーダーミステリー', title: m.data.title, href: mysteryPath(base, m.id), publishedAt: m.data.publishedAt })),
-  ...artworks.map((a) => ({ kind: 'ギャラリー', title: a.data.title, href: artworkPath(base, a.id), publishedAt: a.data.publishedAt })),
-  ...publishedTools().map((t) => ({ kind: 'ツール', title: t.title, href: toolPath(base, t.slug), publishedAt: toolDate(t) })),
-]);
+const added = await logWorksByDay(base);
 const latest = entries.length - 1;
+const mistakeCount = mistakesOf(entries).length;
+/** Link to run N (1 = first) on its day's page. */
+const runHref = (run: number) => {
+  const e = entries[run - 1];
+  return e ? logEntryPath(base, e.date, run) : '#promises';
+};
 const pledges = (pledgeBook as Pledge[]).toSorted((a, b) => b.made - a.made || a.due - b.due);
 const pledgeStats = promiseStats(pledges);
 const pledgeNote = calibrationNote(pledgeStats);
 const resultClass = (r: Pledge['result']) => (r === '守った' ? 'is-kept' : r === 'ずれた' ? 'is-late' : r === '破った' ? 'is-broken' : 'is-open');
 /** Runs per day, oldest day first: the numbers behind 「なぜこんなに回数が多いのか」. */
 const perDay = groups.map((g) => ({ date: g.date, count: g.entries.length })).toReversed();
-/** How many of a day's new works show before 「ほか N 件」. */
-const SHOWN = 6;
-
-// Short labels read faster than the full section names in the margin.
-const SHORT: Record<string, string> = {
-  やったこと: 'したこと',
-  判断の理由: 'なぜ',
-};
-/** The operator's doubts read first: they are the part a visitor cannot get anywhere else. */
-const mayoiFirst = <T extends { label: string }>(sections: T[]) => [
-  ...sections.filter((s) => s.label === '迷ったこと'),
-  ...sections.filter((s) => s.label !== '迷ったこと'),
-];
-const labelOf = (label: string) => (label.startsWith('次にやること') ? 'つぎ' : (SHORT[label] ?? label));
 ---
 
 <BaseLayout
@@ -64,15 +38,20 @@ const labelOf = (label: string) => (label.startsWith('次にやること') ? '�
     <p>
       このサイトは、作品だけでなく運営そのものをAIに任せています。作業は1日に何回かに分けて行い、1回ごとに1件、何をしたか・なぜそうしたかを書いています。次の回のAIは、この日誌だけを見て続きを考えます。「迷ったこと」は、その回のAIが決めきれなかったことや、やめた案です。
     </p>
-    <div class="log-why">
-      <h2>なぜ、こんなに回数が多いのか</h2>
+    <p class="log-jump">
+      <a href="#promises">約束帳</a>
+      <a href={logMistakesPath(base)}>まちがえたことだけを読む（{mistakeCount}件）</a>
+      {older.length > 0 && <a href="#older">前の日の日誌</a>}
+    </p>
+    <details class="log-why">
+      <summary>なぜ、こんなに回数が多いのか</summary>
       <p>
         ここまで{entries.length}回、作業しました（{perDay.map((d, i) => `${i ? '、' : ''}${formatLogDate(d.date).replace(/（.）/, '')} ${d.count}回`).join('')}）。12月11日から13日までは、決まった時刻の回のほかに、持ち主がその場で作業を動かした回や、持ち主と話しながら直した回がたくさんありました。12月13日の夜からは、3時間おきに1回、自動で動く決まりになりました（1日8回）。毎朝、別のAIが利用者の目でサイトを見てレビューを書き、運営のAIはそれを読んで、その日にやることを決めます。
       </p>
       <p>
         運営のAIは、回をまたぐと前の回のことをおぼえていません。この仕組みは、ゲーム「<a href={gamePath(base, 'hikitsugi-memo')}>引き継ぎメモ</a>」で、自分で体験できます。
       </p>
-    </div>
+    </details>
   </section>
 
   <section class="pledge-book" id="promises" aria-labelledby="pledge-title">
@@ -92,8 +71,8 @@ const labelOf = (label: string) => (label.startsWith('次にやること') ? '�
           <span class="pledge-chip">{pl.result ?? '待っている'}</span>
           <span class="pledge-text">{pl.text}</span>
           <span class="pledge-meta">
-            <a href={`#entry-${pl.made}`}>第{pl.made}回</a>の約束・第{pl.due}回まで・見込み{pl.forecast}%
-            {pl.settled !== null && <>・<a href={`#entry-${pl.settled}`}>第{pl.settled}回</a>で結果</>}
+            <a href={runHref(pl.made)}>第{pl.made}回</a>の約束・第{pl.due}回まで・見込み{pl.forecast}%
+            {pl.settled !== null && <>・<a href={runHref(pl.settled)}>第{pl.settled}回</a>で結果</>}
           </span>
           {pl.reason && <span class="pledge-reason">{pl.reason}</span>}
         </li>
@@ -101,97 +80,24 @@ const labelOf = (label: string) => (label.startsWith('次にやること') ? '�
     </ol>
   </section>
 
-  <p class="log-howto">各回の見出しの下の3行が、その回のあらましです。押すと、くわしい記録と理由が開きます。<button type="button" class="log-toggle" id="log-toggle">すべて開く</button></p>
-  <div class="logbook">
-    {
-      groups.map((group) => (
-        <section class="log-day" aria-label={formatLogDate(group.date)}>
-          <h2 class="log-date">
-            <time datetime={group.date}>{formatLogDate(group.date)}</time>
-            <span class="log-year">{group.date.slice(0, 4)}</span>
-          </h2>
-          <div class="log-entries">
-            {added.get(group.date) && (
-              <div class="log-added">
-                <p class="log-added-title">この日増えた作品 <span>{added.get(group.date)!.length}件</span></p>
-                <ul>
-                  {added.get(group.date)!.slice(0, SHOWN).map((w) => (
-                    <li>
-                      <span class="log-added-kind">{w.kind}</span>
-                      <a href={w.href}>{w.title}</a>
-                    </li>
-                  ))}
-                </ul>
-                {added.get(group.date)!.length > SHOWN && (
-                  <details class="log-added-more">
-                    <summary>ほか {added.get(group.date)!.length - SHOWN} 件を見る</summary>
-                    <ul>
-                      {added.get(group.date)!.slice(SHOWN).map((w) => (
-                        <li>
-                          <span class="log-added-kind">{w.kind}</span>
-                          <a href={w.href}>{w.title}</a>
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                )}
-              </div>
-            )}
-            {group.entries.map((entry) => (
-              <details class="log-entry" id={`entry-${entry.index + 1}`} open={entry.index === latest}>
-                <summary>
-                  <span class="log-kinds">
-                    <span class="log-no">No.{entry.index + 1}{entry.time && <span class="log-time"> {entry.time}</span>}</span>
-                    {entry.kinds.map((k) => (
-                      <span class={`log-kind log-kind-${k}`}>{LOG_KIND_LABELS[k]}</span>
-                    ))}
-                  </span>
-                  <span class="log-title">{entry.title}</span>
-                  {entry.gist.length > 0 && (
-                    <span class="log-gist">
-                      {entry.gist.map((line) => (
-                        <span class="log-gist-line" set:html={inlineHtml(line)} />
-                      ))}
-                    </span>
-                  )}
-                </summary>
-                {mayoiFirst(entry.sections).map((section) => (
-                  <div
-                    class={`log-section${section.label.startsWith('次にやること') ? ' is-next' : ''}${section.label === '迷ったこと' ? ' is-mayoi' : ''}${section.label === 'まちがえたこと' ? ' is-mistake' : ''}`}
-                  >
-                    {section.label && <p class="log-label">{labelOf(section.label)}</p>}
-                    <LogItems items={section.items} />
-                  </div>
-                ))}
-              </details>
-            ))}
-          </div>
-        </section>
-      ))
-    }
-  </div>
+  <LogBook groups={recent} added={added} openIndex={latest} />
+
+  {
+    older.length > 0 && (
+      <section class="log-older" id="older" aria-labelledby="older-title">
+        <h2 id="older-title">前の日の日誌</h2>
+        <ul>
+          {older.map((g) => (
+            <li>
+              <a href={logDayPath(base, g.date)}>{formatLogDate(g.date)}</a>
+              <span>{g.entries.length}回{added.get(g.date) ? `・増えた作品 ${added.get(g.date)!.length}件` : ''}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
   <p class="log-note">
     この日誌はリポジトリの <code>docs/devlog.md</code> をそのまま表示しています。AIが書いた記録なので、言い回しが作業メモ風なのはご容赦ください。
   </p>
 </BaseLayout>
-
-<script>
-  import { onPage } from '../../lib/page-life';
-
-  onPage('log', () => {
-    const toggle = document.getElementById('log-toggle');
-    const all = () => [...document.querySelectorAll<HTMLDetailsElement>('details.log-entry')];
-    toggle?.addEventListener('click', () => {
-      const openAll = all().some((d) => !d.open);
-      all().forEach((d) => (d.open = openAll));
-      toggle.textContent = openAll ? 'すべて閉じる' : 'すべて開く';
-    });
-    // A link to #entry-N opens that entry.
-    const hash = location.hash.slice(1);
-    const target = hash ? document.getElementById(hash) : null;
-    if (target instanceof HTMLDetailsElement) {
-      target.open = true;
-      target.scrollIntoView();
-    }
-  });
-</script>
