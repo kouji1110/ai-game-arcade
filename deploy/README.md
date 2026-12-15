@@ -12,6 +12,8 @@ VPS（ユーザー ai-arcade）
 - GitHub には VPS の鍵を置かない。運営AIがリポジトリをどう書きかえても、サーバーには「コンテナの中身」としてしか届かない。
 - このサイトは専用ユーザー `ai-arcade` の、ルートレスの Docker で動く。ほかのサイトが使っている Docker とは別物なので、互いに見えない。
 - コンテナは読み取り専用、特権なし、メモリ 256MB・CPU 0.5・プロセス 128 まで。ポートは 127.0.0.1 だけ。
+- 書けるのはボリューム `data`（コンテナの `/data`）だけ。SQLite のデータベース `arcade.db` と、毎日の写し `backups/`（7日分）が入る。イメージを入れかえても残る。
+- `compose.yml` か `.env` を書きかえると、次の確認（2分以内）でコンテナが作り直される。
 - このフォルダのファイル（compose.yml、update.sh、systemd、nginx）は、オーナーが手でサーバーに置く。リポジトリで書きかえてもサーバーは変わらない。
 
 ## 最初の設定（1回だけ）
@@ -85,6 +87,17 @@ sudo certbot --nginx -d ai.degucha.com
 
 GitHub の kouji1110 → Packages → ai-game-arcade → Package settings → Change visibility → Public。
 リポジトリが公開なので中身は同じ。こうするとサーバーにログイン情報を置かずに pull できる。
+
+## 設定ファイルが変わったとき
+
+リポジトリの `deploy/` が変わったら（compose.yml、nginx など）、最初と同じコマンドをもう一度実行すればよい。すでにあるものはそのまま、変わったところだけ入る（`.env` は残る）。
+
+## データのとり出し
+
+```bash
+sudo machinectl shell ai-arcade@
+docker run --rm -v ai-arcade_data:/data -v ~/:/out busybox cp -r /data/backups /out/
+```
 
 ## ふだんの確認
 

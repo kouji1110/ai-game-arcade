@@ -9,7 +9,7 @@
 #   3. the user ai-arcade, kept running without a login (linger)
 #   4. a rootless Docker of that user's own
 #   5. the site's files and the timer that pulls new images every two minutes
-#   6. the nginx site ai.degucha.com, then HTTPS with certbot
+#   6. the nginx site ai.degucha.com (with WebSocket), then HTTPS with certbot
 set -euo pipefail
 
 USER_NAME=ai-arcade
@@ -28,7 +28,10 @@ echo "ok"
 
 step "2/6 ユーザーのサービスにも上限を効かせる（cgroup の委任）"
 install -d /etc/systemd/system/user@.service.d
-curl -fsSL "$BASE/systemd/delegate.conf" -o /etc/systemd/system/user@.service.d/delegate.conf
+DELEGATE=/etc/systemd/system/user@.service.d/delegate.conf
+BEFORE="$(cat "$DELEGATE" 2> /dev/null || true)"
+curl -fsSL "$BASE/systemd/delegate.conf" -o "$DELEGATE"
+[ "$BEFORE" = "$(cat "$DELEGATE")" ] && DELEGATE_CHANGED=0 || DELEGATE_CHANGED=1
 systemctl daemon-reload
 echo "ok"
 
@@ -57,7 +60,10 @@ grep -q "^${USER_NAME}:" /etc/subuid || { echo "/etc/subuid に ${USER_NAME} が
 grep -q "^${USER_NAME}:" /etc/subgid || { echo "/etc/subgid に ${USER_NAME} がありません" >&2; exit 1; }
 loginctl enable-linger "$USER_NAME"
 UID_N="$(id -u "$USER_NAME")"
-systemctl restart "user@${UID_N}.service"
+# Restart the user's manager only when it is new or the delegation changed (a restart stops the site briefly).
+if [ "$DELEGATE_CHANGED" = 1 ] || ! systemctl is-active --quiet "user@${UID_N}.service"; then
+  systemctl restart "user@${UID_N}.service"
+fi
 for _ in $(seq 1 20); do [ -S "/run/user/${UID_N}/bus" ] && break; sleep 0.5; done
 echo "uid ${UID_N}"
 
@@ -94,8 +100,17 @@ CONF="/etc/nginx/sites-available/${DOMAIN}"
 if [ ! -f "$CONF" ]; then
   curl -fsSL "$BASE/nginx-ai.degucha.com.conf" | sed "s/127.0.0.1:3040/127.0.0.1:${PORT}/" > "$CONF"
 fi
+if ! grep -q ai_arcade_connection "$CONF"; then
+  cp "$CONF" "/root/${DOMAIN}.nginx.bak"
+  curl -fsSL "$BASE/patch-nginx.py" | python3 - "$CONF"
+  echo "nginx: WebSocket を通す設定を足しました（元の設定は /root/${DOMAIN}.nginx.bak）"
+fi
 ln -sf "$CONF" "/etc/nginx/sites-enabled/${DOMAIN}"
-nginx -t
+if ! nginx -t; then
+  [ -f "/root/${DOMAIN}.nginx.bak" ] && cp "/root/${DOMAIN}.nginx.bak" "$CONF"
+  echo "nginx の設定が通らなかったので元に戻しました" >&2
+  exit 1
+fi
 systemctl reload nginx
 if ! grep -q "ssl_certificate" "$CONF"; then
   certbot --nginx -d "$DOMAIN" --non-interactive --redirect \

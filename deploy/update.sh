@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pulls the newest image and swaps the container when it changed.
+# Pulls the newest image and swaps the container when it, compose.yml or .env changed.
 # Run every two minutes by the systemd user timer ai-arcade-update.timer (user ai-arcade).
 # If the new image fails its health check, the previous one comes back and the new one
 # is remembered as bad, so it is not tried again until a newer image appears.
@@ -19,7 +19,10 @@ docker pull -q "$IMAGE" > /dev/null
 latest="$(docker image inspect -f '{{.Id}}' "$IMAGE")"
 running="$(docker inspect -f '{{.Image}}' ai-arcade 2> /dev/null || true)"
 
-[ "$latest" = "$running" ] && exit 0
+config="$(cat compose.yml .env | sha256sum | cut -d' ' -f1)"
+deployed="$(cat .deployed-config 2> /dev/null || true)"
+
+[ "$latest" = "$running" ] && [ "$config" = "$deployed" ] && exit 0
 [ -f .bad-image ] && [ "$(cat .bad-image)" = "$latest" ] && exit 0
 
 [ -n "$running" ] && docker tag "$running" ai-arcade:previous
@@ -35,6 +38,7 @@ healthy() {
 IMAGE="$IMAGE" "${COMPOSE[@]}" up -d --remove-orphans
 if healthy; then
   rm -f .bad-image
+  echo "$config" > .deployed-config
   docker image prune -f > /dev/null
   echo "[ai-arcade] updated to ${latest}"
   exit 0

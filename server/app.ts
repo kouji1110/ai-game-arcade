@@ -1,12 +1,19 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import type { DatabaseSync } from 'node:sqlite';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
 import { compress } from 'hono/compress';
+import { createApi, type ApiRoute } from './api.ts';
+import { createRateLimiter, type RateLimiter } from './guard.ts';
 
 export interface AppOptions {
   /** The built site (`dist/`). */
   readonly staticRoot: string;
+  /** The site's database. Without it there is no /api. */
+  readonly db?: DatabaseSync;
+  readonly routes?: readonly ApiRoute[];
+  readonly limiter?: RateLimiter;
 }
 
 /** Hashed file names under /_astro/ never change, so they may be kept for a year. */
@@ -46,10 +53,13 @@ export function hiddenPath(path: string): boolean {
 }
 
 export function createApp(options: AppOptions): Hono {
-  const { staticRoot } = options;
+  const { staticRoot, db } = options;
   const app = new Hono();
 
-  app.get('/healthz', (c) => c.text('ok'));
+  app.get('/healthz', (c) => {
+    db?.prepare('select 1').get();
+    return c.text('ok');
+  });
 
   app.use('*', async (c, next) => {
     await next();
@@ -60,7 +70,12 @@ export function createApp(options: AppOptions): Hono {
     }
   });
 
-  // The site is read-only: nothing but GET and HEAD reaches the files.
+  if (db) {
+    const limiter = options.limiter ?? createRateLimiter({ limit: 30, windowMs: 60_000 });
+    app.route('/api', createApi({ db, limiter }, options.routes ?? []));
+  }
+
+  // Pages and files are read-only: nothing but GET and HEAD reaches them.
   app.use('*', async (c, next) => {
     if (c.req.method !== 'GET' && c.req.method !== 'HEAD') {
       return c.text('Method Not Allowed', 405, { Allow: 'GET, HEAD' });

@@ -9,3 +9,4 @@ deploy
 tests
 *.log
 .DS_Store
+.data

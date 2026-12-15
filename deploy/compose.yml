@@ -4,7 +4,7 @@
 #
 # Locked down so that the site cannot touch the other sites on the same machine:
 # - its own Docker daemon, run by an ordinary user (a breakout ends as that user)
-# - read-only file system, no Linux capabilities, no privilege escalation
+# - read-only file system except the data volume, no Linux capabilities, no privilege escalation
 # - memory, CPU and process limits; port on 127.0.0.1 only (nginx in front)
 
 name: ai-arcade
@@ -23,6 +23,10 @@ services:
       - "127.0.0.1:${HOST_PORT:-3040}:3000"
     environment:
       NODE_ENV: production
+      DATA_DIR: /data
+    volumes:
+      # The SQLite database and its daily copies (data/backups). Kept across image updates.
+      - data:/data
     read_only: true
     tmpfs:
       - /tmp:size=16m
@@ -36,3 +40,6 @@ services:
     cpus: 0.5
     restart: unless-stopped
     logging: *logging
+
+volumes:
+  data:

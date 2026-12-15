@@ -1,0 +1,9 @@
+import type { Migration } from './db.ts';
+
+/**
+ * The schema of the site's database, oldest first. Never edit or remove a migration that
+ * has been pushed: add a new one. Only add tables, columns and indexes (no drop, no rename),
+ * because a failed release is rolled back and the old code then runs on the new schema.
+ * tests/server-data.test.ts checks this.
+ */
+export const migrations: readonly Migration[] = [];
