@@ -94,3 +94,13 @@ export function dailyStatus(days: readonly string[], today: string): string {
   }
   return '今日はまだ';
 }
+
+/**
+ * 今日の1問: which of the n daily games is the day's one, the same for everyone.
+ * Rotates in order one per day (Japan date), so a visitor meets every puzzle within n days.
+ */
+export function dailyPickIndex(ymd: string, n: number): number {
+  if (n <= 0 || !YMD.test(ymd)) return 0;
+  const day = Math.floor(Date.parse(`${ymd}T00:00:00Z`) / 86_400_000);
+  return ((day % n) + n) % n;
+}

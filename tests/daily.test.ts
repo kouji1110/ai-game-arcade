@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync } from 'node:fs';
-import { DAILY_GAMES, addDay, currentStreak, dailyKey, dailyStatus, parseDays, shiftYmd, streakLine } from '../src/lib/daily';
+import { DAILY_GAMES, addDay, currentStreak, dailyKey, dailyPickIndex, dailyStatus, parseDays, shiftYmd, streakLine } from '../src/lib/daily';
 
 describe('daily', () => {
   it('builds the key', () => {
@@ -67,5 +67,26 @@ describe('DAILY_GAMES', () => {
   it('names only games that exist', () => {
     const folders = new Set(readdirSync('public/play'));
     for (const g of DAILY_GAMES) expect(folders.has(g.slug), g.slug).toBe(true);
+  });
+});
+
+describe('dailyPickIndex', () => {
+  it('moves one step a day and visits every puzzle within n days', () => {
+    const n = 7;
+    const seen = new Set<number>();
+    let prev = dailyPickIndex('2026-12-16', n);
+    seen.add(prev);
+    for (let i = 1; i < n; i++) {
+      const cur = dailyPickIndex(shiftYmd('2026-12-16', i), n);
+      expect(cur).toBe((prev + 1) % n);
+      seen.add(cur);
+      prev = cur;
+    }
+    expect(seen.size).toBe(n);
+  });
+
+  it('falls back to 0 for no games or a bad date', () => {
+    expect(dailyPickIndex('2026-12-16', 0)).toBe(0);
+    expect(dailyPickIndex('nope', 5)).toBe(0);
   });
 });

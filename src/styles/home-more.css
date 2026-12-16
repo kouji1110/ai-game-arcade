@@ -253,6 +253,23 @@
     width: 88px;
   }
 
+  .daily-one-card {
+    grid-template-columns: 1fr;
+  }
+
+  .daily-one-art {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+
+  .daily-one-text {
+    padding: 18px;
+  }
+
+  .daily-one-go {
+    align-self: stretch;
+  }
+
   .ai {
     margin-top: 56px;
     padding-top: 48px;
