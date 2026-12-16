@@ -117,9 +117,24 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
   import { onPage } from '../../lib/page-life';
   import { parseRecord, recordKey } from '../../lib/records';
   import { parseResultMessage, shareBody, shareLabel, sharePreview, shareText } from '../../lib/share';
+  import { DAILY_GAMES, dailyKey } from '../../lib/daily';
+  import { jstDayKey } from '../../lib/artworks';
+  import { postSolve, reportSolves, safeStorage } from '../../lib/solves';
 
   onPage('game-detail', (signal) => {
     if (!document.getElementById('player')) return;
+    // 今日の問題を解き終えたら（ゲームが arcade:daily:<slug> に日付を書いたら）、人数に数えてもらう
+    const dailySlug = (document.getElementById('share-btn') as HTMLElement | null)?.dataset.slug ?? '';
+    if (DAILY_GAMES.some((d) => d.slug === dailySlug)) {
+      window.addEventListener(
+        'storage',
+        (event) => {
+          if (event.key !== dailyKey(dailySlug)) return;
+          void reportSolves([dailySlug], jstDayKey(new Date()), safeStorage(), (body) => postSolve(body, signal));
+        },
+        { signal },
+      );
+    }
     // 結果を送る: the round just played (if the game reports it), else the best record.
     const shareBtn = document.getElementById('share-btn') as HTMLButtonElement | null;
     const shareNote = document.getElementById('share-note');

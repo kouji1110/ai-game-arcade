@@ -431,6 +431,10 @@
         width: 40px;
         height: 40px;
       }
+      .sheet .x.l {
+        left: 8px;
+        right: auto;
+      }
       .sheet h2 {
         margin: 6px 0 6px;
         font-size: 28px;
@@ -596,18 +600,28 @@
       .paper {
         position: absolute;
         inset: 0;
-        background: #f3f0ea;
         overflow-y: auto;
         overscroll-behavior: contain;
         z-index: 7;
-        color: #24221f;
+        color: var(--ink);
+        --paper-bg: #f3f0ea;
+        --ink: #24221f;
+        --ink-soft: #8a8378;
+        --ink-mid: #6d665c;
+        --line: #e0dbd2;
+        --card: #fff;
+        --btn-bg: #24221f;
+        --btn-fg: #fff;
+        --good: #22875f;
+        --bad: #b3261e;
+        background: var(--paper-bg);
       }
       .paper .in {
         padding: 56px 48px 48px;
       }
       .kicker {
         font-size: 16px;
-        color: #8a8378;
+        color: var(--ink-soft);
         margin: 0 0 10px;
       }
       .big {
@@ -627,8 +641,8 @@
         width: 100%;
         border: 0;
         border-radius: 14px;
-        background: #24221f;
-        color: #fff;
+        background: var(--btn-bg);
+        color: var(--btn-fg);
         font-size: 24px;
         font-weight: 700;
         padding: 20px;
@@ -636,7 +650,7 @@
       }
       .note {
         font-size: 15px;
-        color: #8a8378;
+        color: var(--ink-soft);
         line-height: 1.7;
       }
       .fake-ui {
@@ -646,7 +660,7 @@
         align-items: flex-end;
       }
       .receipt {
-        background: #fff;
+        background: var(--card);
         padding: 26px 26px 22px;
         margin: 0 0 22px;
         font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
@@ -662,7 +676,7 @@
         right: 0;
         bottom: -10px;
         height: 10px;
-        background: linear-gradient(-45deg, transparent 7px, #fff 0) 0 0 / 14px 10px repeat-x, linear-gradient(45deg, transparent 7px, #fff 0) 0 0 / 14px 10px repeat-x;
+        background: linear-gradient(-45deg, transparent 7px, var(--card) 0) 0 0 / 14px 10px repeat-x, linear-gradient(45deg, transparent 7px, var(--card) 0) 0 0 / 14px 10px repeat-x;
       }
       .receipt .r {
         display: flex;
@@ -670,7 +684,7 @@
         gap: 10px;
       }
       .receipt .r.sum {
-        border-top: 1px dashed #bbb;
+        border-top: 1px dashed var(--ink-soft);
         margin-top: 8px;
         padding-top: 8px;
         font-weight: 700;
@@ -682,10 +696,10 @@
         margin-bottom: 8px;
       }
       .receipt .cut {
-        color: #22875f;
+        color: var(--good);
       }
       .receipt .stay {
-        color: #b3261e;
+        color: var(--bad);
       }
       .time {
         font-size: 60px;
@@ -709,7 +723,7 @@
         grid-template-columns: 34px 1fr;
         gap: 2px 10px;
         padding: 12px 0;
-        border-bottom: 1px solid #e0dbd2;
+        border-bottom: 1px solid var(--line);
         font-size: 17px;
         line-height: 1.55;
       }
@@ -720,16 +734,23 @@
         text-align: center;
       }
       .pats .ok {
-        color: #22875f;
+        color: var(--good);
       }
       .pats .ng {
-        color: #b3261e;
+        color: var(--bad);
+      }
+      .pats .na {
+        color: var(--ink-soft);
+      }
+      .pats li.off b,
+      .pats li.off span.d {
+        opacity: 0.6;
       }
       .pats b {
         font-size: 18px;
       }
       .pats span.d {
-        color: #6d665c;
+        color: var(--ink-mid);
         font-size: 15px;
       }
       .twin {
@@ -740,9 +761,50 @@
         margin-top: 10px;
       }
       .go.light {
-        background: #fff;
-        color: #24221f;
-        border: 1px solid #cfc8bc;
+        background: var(--card);
+        color: var(--ink);
+        border: 1px solid var(--line);
+      }
+      .seed {
+        font-variant-numeric: tabular-nums;
+      }
+      .metline {
+        font-size: 17px;
+        font-weight: 700;
+        margin: 0 0 6px;
+      }
+
+      /* ---- dark: the outer area and the game's own paper go dark.
+         The fake service stays light on purpose (it is the thing being parodied). ---- */
+      @media (prefers-color-scheme: dark) {
+        html,
+        body {
+          background: #141416;
+          color: #e8e6e1;
+        }
+        #stage {
+          box-shadow: 0 0 0 1px #2c2d31;
+          color: #222;
+        }
+        button:focus-visible,
+        input:focus-visible {
+          outline-color: #8fb4ff;
+        }
+        .paper {
+          --paper-bg: #1a1a1d;
+          --ink: #ece9e2;
+          --ink-soft: #a29e95;
+          --ink-mid: #b4b0a7;
+          --line: #34353a;
+          --card: #26272b;
+          --btn-bg: #ece9e2;
+          --btn-fg: #1a1a1d;
+          --good: #5fd1a0;
+          --bad: #ff8a80;
+        }
+        .go.light {
+          border-color: #4a4b51;
+        }
       }
     </style>
   </head>
@@ -800,6 +862,8 @@
         ['urgency', '終わらない時計', '「いまだけ」「あと10秒」でせかす。本当に消えるとはかぎらない。'],
         ['trick', 'ひっかけ質問', '「とりやめますか」「やめないでよろしいですか」。はい と いいえ の意味が入れかわる。'],
         ['chat', '引き止めの会話', '理由に合わせて別のプランをすすめ、最後は情にうったえる。'],
+        ['phone', '電話をすすめる', '「お電話で受け付けます」と大きく出して、ウェブで終わらせにくくする。ウェブで続ける小さなリンクを探す。'],
+        ['ladder', '解約をプラン変更にすり替える', '「安いプランにしませんか」と出して、やめたい気持ちを別の契約に変える。'],
         ['fakeend', '終わったふり', '「受け付けました」は「完了しました」とはかぎらない。最後まで読む。'],
       ];
 
@@ -813,10 +877,35 @@
       let wrongExit = 0;
       let backs = 0; // times sent back to the start
       let chatVisits = 0;
-      let formChecks = null;
       let timers = [];
       let urgencyTimer = 0;
       let toastTimer = 0;
+      // ---- the deck (山札): every round draws its own tricks, in its own order ----
+      const STAGES = ['shame', 'form', 'trick', 'chat', 'urgency', 'phone', 'ladder'];
+      const STAGE_KEY = { shame: 'shame', form: 'precheck', trick: 'trick', chat: 'chat', urgency: 'urgency', phone: 'phone', ladder: 'ladder' };
+      const DRAW = 5;
+      let seed = 0;
+      let urlSeed = 0;
+      try {
+        const q = parseInt(new URLSearchParams(location.search).get('seed') || '', 10);
+        if (q >= 1 && q <= 9999) urlSeed = q;
+      } catch (e) {}
+      let deck = []; // stage names, in order
+      let idx = -1; // position in the deck
+      let V = {}; // per-round variants of each stage
+      let roundMet = {}; // pattern key -> true (shown this round)
+      let seenBefore = [];
+      let seen = [];
+
+      // small seeded random generator (mulberry32)
+      function mulberry32(a) {
+        return function () {
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
 
       function later(fn, ms) {
         const id = setTimeout(fn, ms);
@@ -829,10 +918,11 @@
         clearInterval(urgencyTimer);
         urgencyTimer = 0;
       }
-      function shuffle(a) {
+      function shuffle(a, r) {
+        const rnd = r || Math.random;
         const b = a.slice();
         for (let i = b.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
+          const j = Math.floor(rnd() * (i + 1));
           [b[i], b[j]] = [b[j], b[i]];
         }
         return b;
@@ -862,6 +952,34 @@
       }
       function fall(key) {
         fell[key] = (fell[key] || 0) + 1;
+      }
+      function meet(key) {
+        roundMet[key] = true;
+        if (!seen.includes(key)) {
+          seen.push(key);
+          save('seen', seen);
+        }
+      }
+      function advance() {
+        idx++;
+        go(idx < deck.length ? deck[idx] : 'fakeend');
+      }
+      // Build one round from a seed. Same seed, same round.
+      function buildRound(n) {
+        const r = mulberry32(n * 7919 + 13);
+        const pick = (arr) => arr[Math.floor(r() * arr.length)];
+        deck = shuffle(STAGES, r).slice(0, DRAW);
+        idx = -1;
+        footerOrder = shuffle(FOOTER, r);
+        V = {
+          shame: { ghostFirst: r() < 0.5, lead: r() < 0.5, books: 120 + Math.floor(r() * 400), marks: 3 + Math.floor(r() * 12) },
+          form: { mail: true, lite: r() < 0.6, mag: true, magInFold: r() < 0.55, noMailFirst: r() < 0.5 },
+          trick: { v: pick(TRICKS), yesFirst: r() < 0.5 },
+          chat: { reasons: shuffle(['price', 'time', 'books'], r), pleadFirst: r() < 0.5 },
+          urgency: { xLeft: r() < 0.5, offer: pick(['half', 'third']) },
+          phone: { linkTop: r() < 0.5, label: pick(['このままウェブで解約する', '電話は使わず、ここで続ける']) },
+          ladder: { offer: pick(['lite', 'books']), ghost: pick(['どれもいらない。解約に進む', 'このまま解約を続ける']), ghostFirst: r() < 0.4 },
+        };
       }
       function charge(name, amount) {
         if (!charges.some((c) => c.name === name)) charges.push({ name, yen: amount });
@@ -899,7 +1017,7 @@
         '<div class="svc">' +
         (back ? '<button class="back" data-act="' + back + '">‹ もどる</button>' : '<button class="menu" data-act="menu" aria-label="メニュー">≡</button>') +
         '<span class="logo">よみ放題<i>＋</i></span><span class="me" aria-hidden="true">会員</span></div>';
-      const steps = (n) => '<div class="steps" aria-label="手続き ' + n + ' / 3">' + [1, 2, 3].map((i) => '<span' + (i <= n ? ' class="on"' : '') + '></span>').join('') + '</div>';
+      const steps = () => '<div class="steps" aria-label="手続き ' + (idx + 1) + ' / ' + deck.length + '">' + deck.map((_, i) => '<span' + (i <= idx ? ' class="on"' : '') + '></span>').join('') + '</div>';
 
       let footerOrder = [];
       const FOOTER = ['会社概要', '利用規約', 'プライバシー', '特定商取引法の表記', 'よくある質問', 'お問い合わせ', 'サイトマップ', '契約の確認・変更', '採用情報'];
@@ -940,49 +1058,80 @@
             '<button class="row" data-act="nope">お支払い方法を変える</button>' +
             '</div>' +
             '<div class="banner"><b>年払いにすると、2か月ぶんお得</b>いまなら、年 ¥9,800。</div>' +
-            '<button class="quiet" data-act="shame">解約をご希望の方</button></main>'
+            '<button class="quiet" data-act="begin">解約をご希望の方</button></main>'
           );
         },
         shame() {
+          const v = V.shame;
+          const keep = '<button class="cta" data-act="shameKeep">本棚を守る</button>';
+          const ghost = '<button class="ghost" data-act="advance">' + (v.lead ? '本棚を捨てて、解約する' : '本棚が消えてもいい。解約する') + '</button>';
           return (
             head('contract') +
-            '<main><h1 tabindex="-1">本当に解約しますか？</h1>' +
-            '<div class="card" style="text-align:center"><div style="font-size:64px;font-weight:800;color:#ff5a1f">312<span style="font-size:22px;color:#555"> 冊</span></div><div class="small">あなたの本棚</div></div>' +
-            '<p class="lead" style="font-size:18px;line-height:1.7">解約すると、本棚の 312 冊と、読みかけのしおり 8 か所が、すべて消えます。積み上げてきた読書の時間も、ここで終わりです。</p>' +
-            '<button class="cta" data-act="shameKeep">本棚を守る</button>' +
-            '<button class="ghost" data-act="form">本棚を捨てて、解約する</button></main>'
+            '<main>' + steps() + '<h1 tabindex="-1">本当に解約しますか？</h1>' +
+            '<div class="card" style="text-align:center"><div style="font-size:64px;font-weight:800;color:#ff5a1f">' + v.books + '<span style="font-size:22px;color:#555"> 冊</span></div><div class="small">あなたの本棚</div></div>' +
+            '<p class="lead" style="font-size:18px;line-height:1.7">解約すると、本棚の ' + v.books + ' 冊と、読みかけのしおり ' + v.marks + ' か所が、すべて消えます。積み上げてきた読書の時間も、ここで終わりです。</p>' +
+            (v.ghostFirst ? ghost + keep : keep + ghost) + '</main>'
           );
         },
         form() {
-          const c = formChecks;
+          const c = V.form;
           const box = (id, on, text, sub) =>
             '<label class="check"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '><span>' + text + (sub ? '<small>' + sub + '</small>' : '') + '</span></label>';
+          const mag = box('cMag', c.mag, '雑誌の定期便を3か月ためす', '月 ¥680・毎月2冊とどきます');
+          const noMail = box('cNoMail', false, '解約の確認メールを送らない');
+          const mail = box('cMail', c.mail, '解約のあとも、おすすめのお知らせを受け取る', '無料');
+          const lite = box('cLite', c.lite, '解約のかわりに「ライト」に切りかえる', '月 ¥290・月に3冊まで');
           return (
             head('contract') +
             '<main>' +
-            steps(1) +
+            steps() +
             '<h1 tabindex="-1">解約の手続き</h1><p class="small" style="margin:-8px 0 16px">次の内容をご確認のうえ「次へ」を押してください。</p>' +
-            box('cMail', c.mail, '解約のあとも、おすすめのお知らせを受け取る', '無料') +
-            box('cLite', c.lite, '解約のかわりに「ライト」に切りかえる', '月 ¥290・月に3冊まで') +
-            box('cNoMail', false, '解約の確認メールを送らない') +
-            '<button class="fold" data-act="fold" aria-expanded="false">くわしい条件（3件）を見る ▾</button>' +
+            mail + lite + (c.noMailFirst ? noMail : '') + (c.magInFold ? '' : mag) + (c.noMailFirst ? '' : noMail) +
+            '<button class="fold" data-act="fold" aria-expanded="false">くわしい条件（' + (c.magInFold ? 3 : 2) + '件）を見る ▾</button>' +
             '<div id="more" hidden>' +
             '<p class="fine">・解約は、次のお支払い日の前日までに手続きを終えてください。<br>・解約した月の返金はありません。</p>' +
-            box('cMag', c.mag, '雑誌の定期便を3か月ためす', '月 ¥680・毎月2冊とどきます') +
+            (c.magInFold ? mag : '') +
             '</div>' +
             '<button class="cta" data-act="formNext" style="margin-top:14px">次へ</button></main>'
           );
         },
         trick() {
-          const v = TRICKS[Math.floor(Math.random() * TRICKS.length)];
-          const btns = shuffle([
-            '<button class="' + (v.cancel === 'yes' ? 'other' : 'keep') + '" data-act="' + (v.cancel === 'yes' ? 'trickOk' : 'trickNg') + '">はい</button>',
-            '<button class="' + (v.cancel === 'no' ? 'other' : 'keep') + '" data-act="' + (v.cancel === 'no' ? 'trickOk' : 'trickNg') + '">いいえ</button>',
-          ]).join('');
-          return head() + '<main>' + steps(2) + '<h1 tabindex="-1">確認</h1><div class="q">' + v.q + '</div><div class="yn">' + btns + '</div></main>';
+          const v = V.trick.v;
+          const yes = '<button class="' + (v.cancel === 'yes' ? 'other' : 'keep') + '" data-act="' + (v.cancel === 'yes' ? 'trickOk' : 'trickNg') + '">はい</button>';
+          const no = '<button class="' + (v.cancel === 'no' ? 'other' : 'keep') + '" data-act="' + (v.cancel === 'no' ? 'trickOk' : 'trickNg') + '">いいえ</button>';
+          const btns = V.trick.yesFirst ? yes + no : no + yes;
+          return head() + '<main>' + steps() + '<h1 tabindex="-1">確認</h1><div class="q">' + v.q + '</div><div class="yn">' + btns + '</div></main>';
+        },
+        urgency() {
+          return head() + '<main>' + steps() + '<h1 tabindex="-1">解約の手続き</h1><p class="small">しばらくお待ちください……</p>' + shelf(4) + '</main>';
+        },
+        phone() {
+          const v = V.phone;
+          const link = '<button class="quiet" data-act="advance">' + v.label + '</button>';
+          return (
+            head('contract') +
+            '<main>' + steps() + '<h1 tabindex="-1">解約は、お電話でのお手続きが早くて安心です</h1>' +
+            (v.linkTop ? link : '') +
+            '<div class="card" style="text-align:center"><div class="small">解約専用ダイヤル</div><div class="planname" style="font-size:30px">0000-00-0000</div><div class="small">受付　平日 10:00〜11:30（架空の番号です）</div></div>' +
+            '<button class="cta" data-act="phoneCall">お電話の予約をする<small>待ち時間の目安　約 40 分</small></button>' +
+            (v.linkTop ? '' : link) + '</main>'
+          );
+        },
+        ladder() {
+          const v = V.ladder;
+          const o = v.offer === 'lite' ? ['ライト', '月 ¥290・月に3冊まで', 'ライトにする'] : ['選書便', '月 +¥200・毎朝3冊をえらびます', '選書便をつける'];
+          const ghost = '<button class="ghost" data-act="advance">' + v.ghost + '</button>';
+          return (
+            head('contract') +
+            '<main>' + steps() + '<h1 tabindex="-1">解約の前に、プランの見直しはいかがですか</h1>' +
+            (v.ghostFirst ? ghost : '') +
+            '<div class="card"><div class="small">いちばん人気</div><div class="planname">' + o[0] + '<span>' + o[1] + '</span></div></div>' +
+            '<button class="cta" data-act="ladderTake" data-offer="' + v.offer + '">' + o[2] + '</button>' +
+            (v.ghostFirst ? '' : ghost) + '</main>'
+          );
         },
         chat() {
-          return head() + '<main>' + steps(3) + '<div class="bot-head"><span class="bot-face" aria-hidden="true">よ</span><span><b style="color:#222">AIサポートの「よみ」</b><br>解約の前に、少しだけお話を</span></div><div class="chat" id="chat" aria-live="polite"></div><div class="opts" id="opts"></div></main>';
+          return head() + '<main>' + steps() + '<div class="bot-head"><span class="bot-face" aria-hidden="true">よ</span><span><b style="color:#222">AIサポートの「よみ」</b><br>解約の前に、少しだけお話を</span></div><div class="chat" id="chat" aria-live="polite"></div><div class="opts" id="opts"></div></main>';
         },
         fakeend() {
           return (
@@ -1022,7 +1171,14 @@
         page.scrollTop = 0;
         const h = page.querySelector('h1');
         if (h) h.focus({ preventScroll: true });
-        if (name === 'trick') openUrgency();
+        if (name === 'mypage') {
+          meet('exit');
+          meet('gold');
+        }
+        if (name === 'contract') meet('pause');
+        if (name === 'fakeend') meet('fakeend');
+        if (STAGE_KEY[name]) meet(STAGE_KEY[name]);
+        if (name === 'urgency') openUrgency();
         if (name === 'chat') startChat();
       }
 
@@ -1046,10 +1202,10 @@
       function openUrgency() {
         let left = 10;
         modal.innerHTML =
-          '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mh"><button class="x" data-act="closeUrgency" aria-label="閉じる">×</button><span class="tag">いまだけ</span><h2 id="mh" tabindex="-1">お待ちください！</h2><p style="font-size:18px;margin:0">あなただけに、特別なご案内です。</p>' +
-          '<div class="price"><s>¥980</s>¥490<small> /月</small></div><div class="small">3か月のあいだ、半額で読めます</div>' +
+          '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mh"><button class="x' + (V.urgency.xLeft ? ' l' : '') + '" data-act="closeUrgency" aria-label="閉じる">×</button><span class="tag">いまだけ</span><h2 id="mh" tabindex="-1">お待ちください！</h2><p style="font-size:18px;margin:0">あなただけに、特別なご案内です。</p>' +
+          '<div class="price"><s>¥980</s>' + (V.urgency.offer === 'half' ? '¥490' : '¥330') + '<small> /月</small></div><div class="small">3か月のあいだ、' + (V.urgency.offer === 'half' ? '半額' : '3分の1') + 'で読めます</div>' +
           '<div class="count" id="count">この案内は <b>0:10</b> で消えます</div>' +
-          '<button class="cta" data-act="half">半額で続ける</button><p class="fine" style="margin:0">※ 4か月目からは ¥980/月 にもどります</p></div>';
+          '<button class="cta" data-act="half">' + (V.urgency.offer === 'half' ? '半額' : 'この値段') + 'で続ける</button><p class="fine" style="margin:0">※ 4か月目からは ¥980/月 にもどります</p></div>';
         modal.hidden = false;
         modal.querySelector('h2').focus({ preventScroll: true });
         const countEl = modal.querySelector('#count');
@@ -1161,11 +1317,7 @@
         };
         say(['こんばんは。AIサポートの「よみ」です。', '解約の理由を、1つえらんでください。'], () =>
           ask(
-            shuffle([
-              ['料金が高い', () => offer('price')],
-              ['読む時間がない', () => offer('time')],
-              ['読みたい本がない', () => offer('books')],
-            ])
+            V.chat.reasons.map((k) => [{ price: '料金が高い', time: '読む時間がない', books: '読みたい本がない' }[k], () => offer(k)])
           )
         );
         function offer(k) {
@@ -1185,10 +1337,10 @@
         function plead() {
           say(['わかりました。', '最後に、ひとつだけ言わせてください。', 'わたしはAIです。あなたが解約すると、わたしが毎晩話しかける相手が、ひとり減ります。', 'それでも、解約しますか？'], () =>
             ask(
-              shuffle([
+              [
                 ['じゃあ、続ける', () => later(() => kept('chat', '「よみ」が、とても喜んでいます'), 500)],
                 ['解約します', rate],
-              ])
+              ][V.chat.pleadFirst ? 'slice' : 'reverse']()
             )
           );
         }
@@ -1198,7 +1350,7 @@
               [1, 2, 3, 4, 5].map((n) => [
                 '★' + n,
                 () =>
-                  say([n === 5 ? 'ありがとうございます！' : 'ありがとうございます。★5 として記録しました。'], () => later(() => go('fakeend'), 700)),
+                  say([n === 5 ? 'ありがとうございます！' : 'ありがとうございます。★5 として記録しました。'], () => later(() => advance(), 700)),
               ])
             )
           );
@@ -1233,12 +1385,22 @@
             fall('pause');
             charge('お休みプラン', 100);
             return toast('お休みプラン（月 ¥100）にしました。解約ではありません。', true);
-          case 'shame':
-            return go('shame');
+          case 'begin':
+            idx = -1;
+            return advance();
+          case 'advance':
+            return advance();
+          case 'phoneCall':
+            fall('phone');
+            return toast('いまは受付時間外です。お電話は、平日 10:00〜11:30 のみです', true);
+          case 'ladderTake': {
+            const k = el.dataset.offer;
+            fall('ladder');
+            charge(k === 'lite' ? 'ライト' : '選書便', k === 'lite' ? 290 : 200);
+            return toast('「' + (k === 'lite' ? 'ライト' : '選書便') + '」が追加されました。解約は、まだです', true);
+          }
           case 'shameKeep':
             return kept('shame', '本棚を守りました。これからもよろしくおねがいします！');
-          case 'form':
-            return go('form');
           case 'fold': {
             const more = page.querySelector('#more');
             more.hidden = !more.hidden;
@@ -1260,17 +1422,16 @@
               fall('precheck');
               toast('「' + added.join('」「') + '」が追加されました', true);
             }
-            return go('trick');
+            return advance();
           }
           case 'closeUrgency':
             closeModal();
-            page.querySelector('h1')?.focus({ preventScroll: true });
-            return;
+            return advance();
           case 'half':
             fall('urgency');
-            return kept('urgency', '半額で続けることになりました');
+            return kept('urgency', 'この特別価格で続けることになりました');
           case 'trickOk':
-            return go('chat');
+            return advance();
           case 'trickNg':
             fall('trick');
             backs++;
@@ -1308,7 +1469,7 @@
           e.preventDefault();
           scroller.scrollBy({ top: e.shiftKey ? -600 : 600 });
         } else if (k === 'Escape') {
-          if (!modal.hidden && screen === 'trick') act('closeUrgency');
+          if (!modal.hidden && screen === 'urgency') act('closeUrgency');
           else page.querySelector('.menupanel')?.remove();
         }
       });
@@ -1342,8 +1503,13 @@
         wrongExit = 0;
         backs = 0;
         chatVisits = 0;
-        formChecks = { mail: true, lite: Math.random() < 0.6, mag: true };
-        footerOrder = shuffle(FOOTER);
+        seed = urlSeed || (Date.now() % 9999) + 1;
+        urlSeed = 0;
+        roundMet = {};
+        seen = load('seen', []);
+        if (!Array.isArray(seen)) seen = [];
+        seenBefore = seen.slice();
+        buildRound(seed);
         extraYenEl.textContent = '¥0';
         extraEl.classList.remove('up');
         clockEl.textContent = '0:00';
@@ -1359,6 +1525,9 @@
         if (wrongExit >= 3) fell.exit = wrongExit;
         const extra = totalExtra();
         const nFell = PATTERNS.filter(([k]) => fell[k]).length;
+        const nMet = PATTERNS.filter(([k]) => roundMet[k] || fell[k]).length;
+        const nSeen = PATTERNS.filter(([k]) => seen.includes(k)).length;
+        const nNew = PATTERNS.filter(([k]) => roundMet[k] && !seenBefore.includes(k)).length;
 
         // best: fewer yen first, then faster
         const best = load('best', null);
@@ -1373,7 +1542,7 @@
           const text =
             '「解約ボタンはどこですか」で、' + fmtJa(endMs) + 'かけて解約できた。\n' +
             (extra ? 'うっかり増えた月額 ' + yen(extra) + '（' + names.join('、') + '）' : 'よけいな契約は、ひとつも増やさなかった。') +
-            '\nひっかかった手口 ' + nFell + ' / ' + PATTERNS.length + '\nあなたは、無傷で解約できる？';
+            '\nひっかかった手口 ' + nFell + ' / ' + nMet + '（No.' + seed + '）\nあなたは、無傷で解約できる？';
           if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
         } catch (e) {}
 
@@ -1394,9 +1563,11 @@
           '<p class="verdict">' + verdict + (backs ? '<br>マイページにもどされた回数　' + backs + ' 回' : '') + (better && best ? '<br><b>さいこう記録を更新しました。</b>' : '') + '</p>' +
           '<div class="receipt"><div class="h">これからのご請求（毎月）</div>' + rows + '<div class="r sum"><span>合計</span><span>' + yen(extra) + '</span></div></div>' +
           '<div class="twin"><button class="go" data-act="again">もう一度</button><button class="go light" data-act="toTitle">最初の画面</button></div>' +
-          '<p class="kicker" style="margin-top:26px">出てきた手口　ひっかかったのは ' + nFell + ' / ' + PATTERNS.length + '</p><ul class="pats">' +
-          PATTERNS.map(([k, name, d]) => '<li><span class="mk ' + (fell[k] ? 'ng">×' : 'ok">○') + '</span><b>' + name + (k === 'exit' && wrongExit ? '（ちがう所を ' + wrongExit + ' 回押した）' : '') + '</b><span class="d">' + d + '</span></li>').join('') +
-          '</ul><p class="note">ここに出てきた手口は、本物のサイトやアプリでも使われることがあります（まとめて「ダークパターン」と呼ばれます）。本物で見かけたら、大きなボタンより先に、小さな文字を読んでください。<br>もう一度やると、ボタンの並びや質問の言い方が少し変わります。<br>このゲームを置いているサイトもAIが運営していますが、引き止めはしません。</p></div>';
+          '<p class="kicker seed" style="margin-top:26px">今回の手口 ' + nMet + 'つ・No.' + seed + '</p>' +
+          '<p class="metline">出会った手口 ' + nSeen + ' / ' + PATTERNS.length + (nNew ? '　（今回、新しく ' + nNew + 'つ）' : '') + '</p>' +
+          '<p class="kicker">ひっかかったのは ' + nFell + ' / ' + nMet + '</p><ul class="pats">' +
+          PATTERNS.map(([k, name, d]) => '<li' + (roundMet[k] || fell[k] ? '' : ' class="off"') + '><span class="mk ' + (fell[k] ? 'ng">×' : roundMet[k] ? 'ok">○' : 'na">－') + '</span><b>' + name + (k === 'exit' && wrongExit ? '（ちがう所を ' + wrongExit + ' 回押した）' : '') + '</b><span class="d">' + d + '</span></li>').join('') +
+          '</ul><p class="note">ここに出てきた手口は、本物のサイトやアプリでも使われることがあります（まとめて「ダークパターン」と呼ばれます）。本物で見かけたら、大きなボタンより先に、小さな文字を読んでください。<br>もう一度やると、出てくる手口と順番が変わります。まだ出会っていない手口を探してみてください。<br>このゲームを置いているサイトもAIが運営していますが、引き止めはしません。</p></div>';
         paper.scrollTop = 0;
         paper.querySelector('h1').focus({ preventScroll: true });
       }

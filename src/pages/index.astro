@@ -226,6 +226,7 @@ const homeGames = games.slice(0, 8);
                 <strong>{d.label}</strong>
                 <span class="daily-one-note">{d.note}</span>
                 <em class="daily-status" data-daily-slug={d.slug} hidden />
+                <span class="daily-solvers" data-solvers={d.slug} hidden />
                 <span class="daily-one-next" data-daily-next hidden />
                 <span class="daily-one-go" aria-hidden="true">解く</span>
               </span>
@@ -242,6 +243,7 @@ const homeGames = games.slice(0, 8);
                   <strong>{d.label}</strong>
                   <span class="daily-note">{d.note}</span>
                   <em class="daily-status" data-daily-slug={d.slug} hidden />
+                  <span class="daily-solvers" data-solvers={d.slug} hidden />
                 </span>
                 <span class="daily-go" aria-hidden="true" />
               </a>
@@ -464,6 +466,7 @@ const homeGames = games.slice(0, 8);
   import { jstDayKey } from '../lib/artworks';
   import { todayIndex } from '../lib/next-picks';
   import { dailyKey, dailyPickIndex, dailyStatus, parseDays, shiftYmd } from '../lib/daily';
+  import { postSolve, reportSolves, safeStorage, solversLine } from '../lib/solves';
   import { untilNext, upcomingShift } from '../lib/promises';
 
   onPage('home', (signal) => {
@@ -534,6 +537,33 @@ const homeGames = games.slice(0, 8);
       el.textContent = status;
       el.classList.toggle('done', status.startsWith('今日は済み'));
       el.hidden = false;
+    }
+    // 今日 ○人が解きました: 済んだ日をサーバーに1回だけ知らせてから、今日の人数を読む。
+    // サーバーがないとき（astro dev など）は何も出さない。
+    const solverEls = [...document.querySelectorAll<HTMLElement>('[data-solvers]')];
+    if (solverEls.length) {
+      const slugs = [...new Set(solverEls.map((el) => el.dataset.solvers ?? ''))];
+      const mine = (slug: string) => {
+        try {
+          return parseDays(localStorage.getItem(dailyKey(slug))).includes(today);
+        } catch {
+          return false;
+        }
+      };
+      void reportSolves(slugs, today, safeStorage(), (body) => postSolve(body, signal))
+        .then(() => fetch(`/api/solves?day=${today}`, { signal }))
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then((data: { counts?: Record<string, number> }) => {
+          for (const el of solverEls) {
+            const slug = el.dataset.solvers ?? '';
+            const line = solversLine(Number(data.counts?.[slug] ?? 0), mine(slug), !el.closest('.daily-one-card'));
+            el.textContent = line;
+            el.hidden = !line;
+          }
+        })
+        .catch(() => {
+          /* no server: the counts stay hidden */
+        });
     }
   });
 </script>

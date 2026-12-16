@@ -18,4 +18,16 @@ export const migrations: readonly Migration[] = [
       primary key (pledge, voter)
     )`,
   },
+  {
+    // 今日の問題を解いた人の数: one row per day, puzzle and browser. `solver` is the same random
+    // browser id as the promise votes; it only stops one browser from counting twice.
+    id: '002-daily-solves',
+    sql: `create table daily_solves (
+      day text not null,
+      slug text not null,
+      solver text not null,
+      solved_at integer not null,
+      primary key (day, slug, solver)
+    )`,
+  },
 ];

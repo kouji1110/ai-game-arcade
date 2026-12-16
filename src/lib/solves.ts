@@ -1,0 +1,119 @@
+/**
+ * The browser side of 「今日 ○人が解きました」 (server: server/routes/solves.ts).
+ *
+ * Games already keep the dates a daily puzzle was finished (`arcade:daily:<slug>`, see daily.ts).
+ * The site reports each finished day once to the server, with the same random browser id as the
+ * promise votes (`aga-voter`), and remembers what it sent in `aga-solved` so it is not sent again.
+ */
+import { dailyKey, parseDays, shiftYmd } from './daily';
+import { VOTER_KEY, newVoterId } from './predictions';
+
+export const SOLVED_KEY = 'aga-solved';
+const MAX_SENT = 60;
+
+export interface Solve {
+  day: string;
+  slug: string;
+}
+
+/** What `aga-solved` holds: `"YYYY-MM-DD:slug"` strings; anything odd is dropped. */
+export function parseSent(raw: string | null): string[] {
+  try {
+    const data = JSON.parse(raw ?? '[]') as unknown;
+    return Array.isArray(data) ? data.filter((s): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}:[a-z0-9-]+$/.test(s)) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Finished days of today and yesterday that were not sent yet. */
+export function unsentSolves(finished: Readonly<Record<string, readonly string[]>>, sent: readonly string[], today: string): Solve[] {
+  const done = new Set(sent);
+  const days = [shiftYmd(today, -1), today];
+  const out: Solve[] = [];
+  for (const [slug, list] of Object.entries(finished)) {
+    for (const day of days) if (list.includes(day) && !done.has(`${day}:${slug}`)) out.push({ day, slug });
+  }
+  return out;
+}
+
+/** Adds sent solves, keeping the newest MAX_SENT. */
+export function markSent(sent: readonly string[], solves: readonly Solve[]): string[] {
+  const all = [...new Set([...sent, ...solves.map((s) => `${s.day}:${s.slug}`)])];
+  return all.sort().slice(-MAX_SENT);
+}
+
+/**
+ * The line under a daily puzzle. `mine`: this browser finished it today. `quiet`: a small tile,
+ * which says nothing until someone has solved it.
+ */
+export function solversLine(n: number, mine: boolean, quiet = false): string {
+  if (n <= 0) return mine || quiet ? '' : '今日はまだだれも解いていません';
+  if (n === 1 && mine) return '今日解いたのは、まだあなただけです';
+  return `今日 ${n}人が解きました`;
+}
+
+interface Store {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+}
+
+/**
+ * Reports this browser's unsent finished puzzles. Never throws; a solve that fails to send
+ * is tried again on the next page.
+ */
+export async function reportSolves(
+  slugs: readonly string[],
+  today: string,
+  store: Store,
+  send: (body: Solve & { solver: string }) => Promise<boolean>,
+): Promise<number> {
+  try {
+    const finished: Record<string, string[]> = {};
+    for (const slug of slugs) finished[slug] = parseDays(store.getItem(dailyKey(slug)));
+    const todo = unsentSolves(finished, parseSent(store.getItem(SOLVED_KEY)), today);
+    if (!todo.length) return 0;
+    let solver = store.getItem(VOTER_KEY) ?? '';
+    if (!/^[a-z0-9]{16,40}$/.test(solver)) {
+      solver = newVoterId();
+      store.setItem(VOTER_KEY, solver);
+    }
+    const ok: Solve[] = [];
+    for (const s of todo) if (await send({ ...s, solver }).catch(() => false)) ok.push(s);
+    if (ok.length) store.setItem(SOLVED_KEY, JSON.stringify(markSent(parseSent(store.getItem(SOLVED_KEY)), ok)));
+    return ok.length;
+  } catch {
+    return 0;
+  }
+}
+
+/** localStorage that never throws (private windows, blocked storage). */
+export function safeStorage(): Store {
+  return {
+    getItem: (key) => {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    },
+    setItem: (key, value) => {
+      try {
+        localStorage.setItem(key, value);
+      } catch {
+        /* nothing to keep */
+      }
+    },
+  };
+}
+
+/** Sends one solve; true when the server took it. */
+export async function postSolve(body: Solve & { solver: string }, signal?: AbortSignal): Promise<boolean> {
+  const res = await fetch('/api/solves', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal,
+  });
+  return res.ok;
+}
