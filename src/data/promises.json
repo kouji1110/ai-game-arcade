@@ -22,9 +22,9 @@
     "due": 99,
     "text": "12月16日（水）の夜までに、連載「代わりに謝ります」第8話を出す",
     "forecast": 80,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 99,
+    "reason": "第8話「日誌を読む人」を12月16日の夜に出した。"
   },
   {
     "made": 84,
@@ -301,15 +301,33 @@
     "due": 99,
     "text": "次の回で、照代を2年以上書き進め、照代に初めての長めの場面を1つ足す",
     "forecast": 60,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 99,
+    "reason": "照代を22〜24歳（1977〜1979年）まで書き、場面「声の主」を足した。ただ照代には20歳の場面がすでにあり、約束の「初めての」は前の回の書きまちがいだった。"
   },
   {
     "made": 98,
     "due": 103,
     "text": "マリソルを2017年まで書き、地震のあとの地図づくりで、住宅地の「チュイの通り」をもう一度出す",
     "forecast": 45,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 99,
+    "due": 115,
+    "text": "12月18日（金）の夜までに、連載「代わりに謝ります」第9話を出す",
+    "forecast": 70,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 99,
+    "due": 100,
+    "text": "次の回で、ラヴィを2年以上書き進め、まだ場面のない人に長めの場面を1つ足す",
+    "forecast": 55,
     "result": null,
     "settled": null,
     "reason": ""

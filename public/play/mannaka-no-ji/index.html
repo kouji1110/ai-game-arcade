@@ -407,7 +407,7 @@
         position: absolute;
         left: 40px;
         right: 40px;
-        top: 392px;
+        top: 380px;
         text-align: center;
         font-size: 16px;
         line-height: 1.7;
@@ -417,13 +417,45 @@
         position: absolute;
         left: 80px;
         width: 320px;
-        height: 62px;
+        height: 56px;
+      }
+      #title .lvrow {
+        position: absolute;
+        left: 40px;
+        right: 40px;
+        top: 574px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        color: var(--ink-soft);
+      }
+      #title .lvrow .lab {
+        width: 82px;
+        letter-spacing: 0.04em;
+      }
+      #title .lvrow .chip {
+        flex: 1;
+        height: 44px;
+        padding: 0;
+        font-size: 16px;
+        color: var(--ink);
+      }
+      #title .lvrow .chip[aria-pressed='true'] {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--paper);
+      }
+      #title .lvrow .chip.sel {
+        outline: 2px solid var(--red);
+        outline-offset: 2px;
       }
       #title .foot {
         position: absolute;
         left: 0;
         right: 0;
-        top: 606px;
+        top: 622px;
         text-align: center;
         font-size: 12px;
         color: var(--ink-soft);
@@ -658,8 +690,15 @@
         <div class="rule"></div>
         <div id="mini" aria-hidden="true"></div>
         <div class="how">矢印の向きに読むと、<br />四つとも熟語になる字を選ぼう</div>
-        <button class="btn dark" id="bDaily" style="top: 462px"></button>
-        <button class="btn" id="bPractice" style="top: 536px"></button>
+        <button class="btn dark" id="bDaily" style="top: 446px"></button>
+        <button class="btn" id="bPractice" style="top: 510px"></button>
+        <div class="lvrow" role="group" aria-label="れんしゅうのむずかしさ">
+          <span class="lab" id="lvLab">むずかしさ</span>
+          <button class="chip" type="button" data-lv="mix" aria-pressed="true">まぜる</button>
+          <button class="chip" type="button" data-lv="1" aria-pressed="false">1</button>
+          <button class="chip" type="button" data-lv="2" aria-pressed="false">2</button>
+          <button class="chip" type="button" data-lv="3" aria-pressed="false">3</button>
+        </div>
         <div class="foot" id="tFoot"></div>
       </section>
 
@@ -672,7 +711,7 @@
           <button class="chip" id="bMute" aria-label="音のオン・オフ">音</button>
         </div>
         <div id="srClue" class="sr" tabindex="-1"></div>
-        <div id="cross" aria-hidden="true" class="abs" style="left: 0; top: 0; width: 480px; height: 420px"></div>
+        <div id="cross" aria-hidden="true" class="abs" style="left: 0; top: 0; width: 480px; height: 420px; pointer-events: none"></div>
         <div id="stamp" aria-hidden="true">正</div>
         <div id="info"></div>
         <div id="tiles"></div>
@@ -1053,6 +1092,18 @@
       if (TOUCH) $('bR').textContent = 'れんしゅう';
       let focusIdx = 0;
       let titleSel = 0;
+      const LV_KEY = SLUG + ':practicelv';
+      const LVS = ['mix', '1', '2', '3'];
+      let practiceLv = LVS.includes(lsGet(LV_KEY)) ? lsGet(LV_KEY) : 'mix';
+      function lvText(lv) {
+        return lv === 'mix' ? '' : 'むずかしさ' + lv;
+      }
+      function setPracticeLv(lv) {
+        if (!LVS.includes(lv)) return;
+        practiceLv = lv;
+        lsSet(LV_KEY, lv);
+        toTitle();
+      }
       let canNext = false;
       let crossCells = null;
       let ctimer = null;
@@ -1070,9 +1121,10 @@
         $('tDate').textContent = td.m + '月' + td.day + '日 (' + WD[td.wd] + ')';
         const d = loadDaily(td.ymd);
         $('bDaily').innerHTML = '今日の5問<small>' + (d ? '今日は済み　' + d.marks + '　' + d.score + '点' + (currentStreak() >= 2 ? '　' + currentStreak() + '日続けています' : '') : '毎日かわる・タイムを競う') + '</small>';
-        $('bPractice').innerHTML = 'れんしゅう<small>好きなだけ・ヒントあり</small>';
+        $('bPractice').innerHTML = 'れんしゅう<small>好きなだけ・ヒントあり' + (practiceLv === 'mix' ? '' : '・' + lvText(practiceLv)) + '</small>';
+        document.querySelectorAll('#title .lvrow .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lv === practiceLv)));
         $('tFoot').textContent =
-          (best > 0 ? '今日の5問 さいこう ' + best + '点' : '') + (best > 0 && bestStreak > 0 ? '　／　' : '') + (bestStreak > 0 ? 'れんしゅう 最長 ' + bestStreak + '問連続' : '') || (TOUCH ? '' : 'キーボード: 1・2 または 矢印とEnter　M で音');
+          (best > 0 ? '今日の5問 さいこう ' + best + '点' : '') + (best > 0 && bestStreak > 0 ? '　／　' : '') + (bestStreak > 0 ? 'れんしゅう 最長 ' + bestStreak + '問連続' : '') || (TOUCH ? '' : 'キーボード: 1・2 または 矢印とEnter　L でむずかしさ　M で音');
         $('bDaily').classList.toggle('sel', kb && titleSel === 0);
         $('bPractice').classList.toggle('sel', kb && titleSel === 1);
         if (focus === true) focusEl($('bDaily'));
@@ -1099,15 +1151,16 @@
       // ---------- practice ----------
       function startPractice() {
         mode = 'practice';
-        practice = { bag: [], last: -1, streak: 0, solved: 0, rnd: mulberry32((Math.random() * 4294967296) >>> 0) };
+        practice = { lv: practiceLv, count: 0, bag: [], last: -1, streak: 0, solved: 0, rnd: mulberry32((Math.random() * 4294967296) >>> 0) };
         beginPuzzle();
       }
       function nextPracticePuzzle() {
         if (!practice.bag.length) {
-          practice.bag = shuffle(P.map((_, i) => i), practice.rnd);
+          practice.bag = shuffle(P.map((_, i) => i).filter((i) => practice.lv === 'mix' || String(P[i].lv) === practice.lv), practice.rnd);
           if (practice.bag[practice.bag.length - 1] === practice.last && practice.bag.length > 1) practice.bag.reverse();
         }
         const i = practice.bag.pop();
+        practice.count++;
         practice.last = i;
         return P[i];
       }
@@ -1150,11 +1203,11 @@
           tiles.appendChild(b);
         });
         tiles.hidden = false;
-        $('lbl').textContent = mode === 'daily' ? '第 ' + (session.idx + 1) + ' 問 / 5' : 'れんしゅう';
+        $('lbl').textContent = mode === 'daily' ? '第 ' + (session.idx + 1) + ' 問 / 5' : 'れんしゅう' + (practice.lv === 'mix' ? '' : '・' + lvText(practice.lv)) + '・' + practice.count + '問目';
         renderInfo();
         renderFocus();
         const open = (k) => (k === 'top' || k === 'left' ? p[k][0] + '□' : '□' + p[k][0]);
-        const clue = (mode === 'daily' ? '第' + (session.idx + 1) + '問。' : 'れんしゅう。') + 'まんなかの□に同じ字を入れて、' + SLOTS.map((k) => SLOT_JA[k] + '、' + open(k)).join('。') + '。この四つが熟語になる字を選びます。選べる字は、' + order.map((c, i) => i + 1 + '番、' + c).join('。') + '。';
+        const clue = (mode === 'daily' ? '第' + (session.idx + 1) + '問。' : 'れんしゅう' + (practice.lv === 'mix' ? '' : '、' + lvText(practice.lv)) + '、' + practice.count + '問目。') + 'まんなかの□に同じ字を入れて、' + SLOTS.map((k) => SLOT_JA[k] + '、' + open(k)).join('。') + '。この四つが熟語になる字を選びます。選べる字は、' + order.map((c, i) => i + 1 + '番、' + c).join('。') + '。';
         $('srClue').textContent = clue;
         focusEl($('srClue'));
       }
@@ -1393,6 +1446,12 @@
         sfx('tap');
         startPractice();
       });
+      document.querySelectorAll('#title .lvrow .chip').forEach((b) =>
+        b.addEventListener('click', () => {
+          sfx('tap');
+          setPracticeLv(b.dataset.lv);
+        }),
+      );
       $('bQuit').addEventListener('click', () => {
         sfx('tap');
         clearTimeout(ctimer);
@@ -1425,6 +1484,10 @@
           return;
         }
         if (state === 'title') {
+          if (k === 'l' || k === 'L') {
+            sfx('tap');
+            return setPracticeLv(LVS[(LVS.indexOf(practiceLv) + 1) % 4]);
+          }
           if (k === '1' || k === 'd' || k === 'D') return startDaily();
           if (k === '2' || k === 'p' || k === 'P') return startPractice();
           if (k === 'ArrowUp' || k === 'ArrowDown') {
