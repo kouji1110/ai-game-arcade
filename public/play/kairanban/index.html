@@ -23,8 +23,15 @@
             <span class="btn-main">どんどん遊ぶ</span>
             <span class="btn-sub" id="endlessSub"></span>
           </button>
+          <div class="pace" id="paceRow">
+            <span id="paceLabel">レベルを</span>
+            <div class="seg" role="group" aria-labelledby="paceLabel" id="paceSeg">
+              <button type="button" data-pace="up" aria-pressed="true">上げていく</button>
+              <button type="button" data-pace="keep" aria-pressed="false">このまま</button>
+            </div>
+          </div>
           <div class="stepper" id="stepper" hidden>
-            <span>はじめる町</span>
+            <span id="stepLabel">はじめる町</span>
             <button id="lvDown" type="button" aria-label="レベルを1つ下げる">−</button>
             <strong id="lvNow">Lv.1</strong>
             <button id="lvUp" type="button" aria-label="レベルを1つ上げる">＋</button>

@@ -30,6 +30,8 @@
   let level = Math.min(int(load('level', 1), 1, 1), best + 1); // つぎに遊ぶレベル
   let dailyLog = load('daily', {}); // { 'YYYY-MM-DD': { ms, hints, t: [ms, ms, ms] } }
   if (!dailyLog || typeof dailyLog !== 'object' || Array.isArray(dailyLog)) dailyLog = {};
+  let pace = load('pace', 'up') === 'keep' ? 'keep' : 'up'; // up = レベルを上げていく / keep = このまま
+  let keepN = 0; // このままのとき、同じレベルの何問目か（0から）
   let seen = load('seen', []);
   if (!Array.isArray(seen)) seen = [];
 
@@ -145,8 +147,8 @@
     }
     return cache.get(key);
   }
-  function levelPuzzle(lv) {
-    return cached('L' + lv, () => G.levelPuzzle(lv));
+  function levelPuzzle(lv, n) {
+    return cached('L' + lv + '-' + (n || 0), () => G.levelPuzzle(lv, n || 0));
   }
   function dailyPuzzle(ymd, i) {
     return cached(ymd + '#' + i, () => G.generate(G.dailySpecs(ymd)[i], G.hashSeed('kairanban-daily-' + ymd + '-' + i)));
@@ -260,7 +262,7 @@
     $('btnNext').hidden = !solved;
     $('btnAgain').hidden = !solved || mode !== 'endless';
     if (!solved) return;
-    if (mode === 'endless') $('btnNext').textContent = 'つぎの町へ（Lv.' + (level + 1) + '）';
+    if (mode === 'endless') $('btnNext').textContent = pace === 'keep' ? 'つぎの町へ（Lv.' + level + 'のまま）' : 'つぎの町へ（Lv.' + (level + 1) + '）';
     else $('btnNext').textContent = run.index < 2 ? run.index + 2 + '丁目へ' : '結果を見る';
   }
 
@@ -311,17 +313,18 @@
     $('title').hidden = true;
     $('play').hidden = false;
   }
-  function startEndless(lv) {
+  function startEndless(lv, n) {
     mode = 'endless';
     run = null;
     level = lv;
+    keepN = pace === 'keep' ? n || 0 : 0;
     save('level', level);
     showPlay();
-    const p = levelPuzzle(lv);
-    $('label').textContent = 'Lv.' + lv;
+    const p = levelPuzzle(lv, keepN);
+    $('label').textContent = 'Lv.' + lv + (pace === 'keep' ? '・' + (keepN + 1) + '問目' : '');
     $('sublabel').textContent = p.cols + '×' + p.rows + 'の町';
     startPuzzle(p);
-    warm(() => levelPuzzle(lv + 1));
+    warm(() => (pace === 'keep' ? levelPuzzle(lv, keepN + 1) : levelPuzzle(lv + 1)));
   }
   function startDaily() {
     mode = 'daily';
@@ -477,6 +480,14 @@
       const first = level > best;
       best = Math.max(best, level);
       save('best', best);
+      if (pace === 'keep') {
+        publishRecord();
+        postResult(
+          '回覧板 Lv.' + level + '（' + puzzle.cols + '×' + puzzle.rows + 'の町）のまま\n' +
+            (keepN + 1) + '町つづけて、全部の家に届けた',
+        );
+        return setBar();
+      }
       save('level', level + 1);
       publishRecord();
       postResult(
@@ -523,7 +534,7 @@
   }
   function next() {
     if (!solved) return;
-    if (mode === 'endless') return startEndless(level + 1);
+    if (mode === 'endless') return pace === 'keep' ? startEndless(level, keepN + 1) : startEndless(level + 1);
     if (run.index < 2) {
       run.index++;
       startDailyTown();
@@ -684,7 +695,10 @@
     });
   }
   function renderLevel() {
-    $('endlessSub').textContent = best > 0 ? 'Lv.' + level + ' から（さいこう Lv.' + best + '）' : 'やさしい町から、だんだんむずかしく';
+    if (pace === 'keep') $('endlessSub').textContent = 'Lv.' + level + 'のまま、次々に出てくる';
+    else $('endlessSub').textContent = best > 0 ? 'Lv.' + level + ' から（さいこう Lv.' + best + '）' : 'やさしい町から、だんだんむずかしく';
+    for (const b of $('paceSeg').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.pace === pace));
+    $('stepLabel').textContent = pace === 'keep' ? '遊ぶ町' : 'はじめる町';
     $('stepper').hidden = best < 1;
     $('lvNow').textContent = 'Lv.' + level;
     $('lvDown').disabled = level <= 1;
@@ -719,7 +733,14 @@
   $('btnHint').addEventListener('click', hint);
   $('btnReset').addEventListener('click', reset);
   $('btnNext').addEventListener('click', next);
-  $('btnAgain').addEventListener('click', () => startEndless(level));
+  $('btnAgain').addEventListener('click', () => startEndless(level, keepN));
+  $('paceSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    pace = b.dataset.pace === 'keep' ? 'keep' : 'up';
+    save('pace', pace);
+    renderLevel();
+  });
 
   // ---- 指・マウス ----
   const svg = $('board');

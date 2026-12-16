@@ -77,6 +77,15 @@ window.SekigaeSheets = function (api) {
         { clear: true },
       );
     }
+    if (g.keep) {
+      return show(
+        K.markHtml(mark) + '<h2 id="sheetTitle">レベル' + g.level + ' クリア</h2>' + statLine(result) + '<p class="strong">このレベルで ' + g.cleared + '問目</p>' +
+          '<div class="btns"><button class="btn primary" data-act="next">次の問題へ（レベル' + g.level + 'のまま）</button>' +
+          '<button class="btn plain" data-act="title">ここでやめる</button></div>',
+        { next: api.next, title: api.goTitle },
+        { clear: true },
+      );
+    }
     const seats = api.seatsOfTier(api.tierOfLevel(g.level + 1));
     const fresh = g.level > g.prevBest;
     show(
@@ -119,6 +128,24 @@ window.SekigaeSheets = function (api) {
   function over(top, best) {
     const g = api.getGame();
     const cleared = top >= g.from;
+    if (g.keep) {
+      show(
+        '<h2 id="sheetTitle">ここまで</h2><p class="strong">レベル' + g.level + 'の' + (g.cleared + 1) + '問目で、まちがい3回</p>' +
+          '<p>このレベルのまま ' + g.cleared + '問 解きました</p>' +
+          '<div class="btns"><button class="btn primary" data-act="again">もう一度（レベル' + g.level + 'のまま）</button></div>' +
+          '<div class="btns row"><button class="btn" data-act="answer">正解を見る</button><button class="btn" data-act="title">タイトルへ</button></div>',
+        {
+          again: api.startEndless,
+          title: api.goTitle,
+          answer: () => {
+            close();
+            api.showAnswer();
+          },
+        },
+        { mid: true },
+      );
+      return;
+    }
     show(
       '<h2 id="sheetTitle">ここまで</h2><p class="strong">' + (cleared ? 'レベル' + top + 'までクリア' : 'レベル' + g.level + 'で、まちがい3回') + '</p>' +
         (cleared && top > g.prevBest ? '<p class="strong">さいこう記録です</p>' : best > 0 ? '<p>さいこう レベル' + best + 'クリア</p>' : '') +

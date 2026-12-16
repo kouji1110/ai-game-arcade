@@ -822,10 +822,11 @@
     return hashSeed('kairanban-level-' + level);
   }
 
-  function levelPuzzle(level) {
+  // n = 同じレベルの何問目か（0 はいつもの町。1 から先は、同じむずかしさの別の町）
+  function levelPuzzle(level, n) {
     const spec = levelSpec(level);
-    const p = generate(spec, levelSeed(level));
-    p.intro = spec.intro || null;
+    const p = generate(spec, n ? hashSeed('kairanban-level-' + level + '-' + n) : levelSeed(level));
+    p.intro = (!n && spec.intro) || null;
     return p;
   }
 

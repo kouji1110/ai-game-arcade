@@ -293,6 +293,36 @@ h1 {
   font-size: 17px;
   font-weight: 800;
 }
+.pace {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 13px;
+}
+.pace .seg {
+  display: flex;
+  padding: 3px;
+  border-radius: 26px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+}
+.pace .seg button {
+  border: 0;
+  background: transparent;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--muted);
+}
+.pace .seg button[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--bg);
+}
 .title-foot {
   display: flex;
   gap: 4px;

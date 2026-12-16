@@ -233,7 +233,9 @@ h1 {
 }
 .seg button {
   min-width: 52px;
-  height: 40px;
+  height: 44px;
+  padding: 0 14px;
+  white-space: nowrap;
   border-radius: 20px;
   font-weight: 800;
   font-size: 14px;

@@ -19,6 +19,11 @@
   let game = null; // いまの遊び方（今日の問題・どんどん・れんしゅう）
   let cur = null; // いまの1問
   let startLevel = 1;
+  // 'up' = 解くたびにレベルが上がる / 'keep' = 選んだレベルのまま次々に出る
+  let pace = 'up';
+  try {
+    if (localStorage.getItem('sekigae:pace') === 'keep') pace = 'keep';
+  } catch (e) {}
   let toastTimer = 0;
 
   // ---------- 問題を用意する ----------
@@ -37,8 +42,9 @@
   function dailyPuzzle(i) {
     return puzzleFor(L.hash32(game.base + 7919 * (i + 1)), DAILY_TIERS[i], game.roster);
   }
-  function endlessPuzzle(level) {
-    return puzzleFor(L.hash32(game.base + 7919 * level), tierOfLevel(level), game.roster);
+  // 同じレベルのままでも毎回ちがう問題になるよう、何問目かも種にまぜる
+  function endlessPuzzle(level, n) {
+    return puzzleFor(L.hash32(game.base + 7919 * level + 15485863 * (n || 0)), tierOfLevel(level), game.roster);
   }
   // 次の問題を、手のあいている間に作っておく
   function warmNext() {
@@ -46,7 +52,10 @@
     setTimeout(() => {
       if (game !== g || !g) return;
       if (g.mode === 'daily' && g.idx + 1 < 3) dailyPuzzle(g.idx + 1);
-      if (g.mode === 'endless') endlessPuzzle(g.level + 1);
+      if (g.mode === 'endless') {
+        if (g.keep) endlessPuzzle(g.level, g.cleared + 1);
+        else endlessPuzzle(g.level + 1);
+      }
     }, 500);
   }
 
@@ -100,13 +109,16 @@
     $('dailySub').textContent = sub;
     $('goDaily').classList.toggle('primary', !d.finished);
     $('goEndless').classList.toggle('primary', d.finished);
-    $('endlessSub').textContent = best > 0 ? 'さいこう レベル' + best + 'クリア・まちがい3回まで' : 'レベルが上がる・まちがい3回まで';
     // はじめるレベル（そこまでクリアしたことがあるときだけ選べる）
-    const opts = [1, 3, 6].filter((lv) => lv === 1 || best >= lv);
+    const opts = [1, 3, 6, 8, 10].filter((lv) => lv === 1 || best >= lv);
     if (opts.indexOf(startLevel) < 0) startLevel = 1;
+    if (pace === 'keep') $('endlessSub').textContent = 'レベル' + startLevel + 'のまま、次々に出てくる';
+    else $('endlessSub').textContent = best > 0 ? 'さいこう レベル' + best + 'クリア・まちがい3回まで' : 'レベルが上がる・まちがい3回まで';
+    for (const b of $('paceSeg').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.pace === pace));
+    $('fromLabel').textContent = pace === 'keep' ? '遊ぶレベル' : 'はじめるレベル';
     $('fromRow').hidden = opts.length < 2;
     $('fromSeg').innerHTML = opts
-      .map((lv) => '<button data-lv="' + lv + '" aria-pressed="' + (lv === startLevel) + '" aria-label="レベル' + lv + 'から">' + lv + '</button>')
+      .map((lv) => '<button data-lv="' + lv + '" aria-pressed="' + (lv === startLevel) + '" aria-label="レベル' + lv + (pace === 'keep' ? '' : 'から') + '">' + lv + '</button>')
       .join('');
     const days = K.loadDays();
     const st = K.currentStreak();
@@ -165,8 +177,8 @@
   }
   function startEndless() {
     const base = L.hash32((Date.now() ^ Math.floor(performance.now() * 1000)) >>> 0);
-    game = { mode: 'endless', base, roster: L.makeRoster(base), level: startLevel, misses: 0, cleared: 0, from: startLevel, prevBest: K.loadBest() };
-    startPuzzle(endlessPuzzle(game.level));
+    game = { mode: 'endless', keep: pace === 'keep', base, roster: L.makeRoster(base), level: startLevel, misses: 0, cleared: 0, from: startLevel, prevBest: K.loadBest() };
+    startPuzzle(endlessPuzzle(game.level, 0));
   }
 
   // ---------- 1問を始める ----------
@@ -310,14 +322,14 @@
       label = '今日の問題 ' + (game.idx + 1) + '/3';
       miss = 'まちがい ' + cur.misses;
     } else if (game.mode === 'endless') {
-      label = 'レベル ' + game.level;
+      label = 'レベル ' + game.level + (game.keep ? '・' + (game.cleared + 1) + '問目' : '');
       miss = 'まちがい';
       for (let i = 0; i < MAX_MISS; i++) miss += '<i' + (i < game.misses ? ' class="on"' : '') + '></i>';
     }
     $('modeLabel').textContent = label;
     $('subLabel').textContent = p.N + '席' + (game.mode === 'daily' && game.replay ? '・もう一度' : '');
     $('missBox').innerHTML = miss;
-    $('missBox').setAttribute('aria-label', game.mode === 'endless' ? 'まちがい ' + game.misses + '回（3回でおしまい）' : miss);
+    $('missBox').setAttribute('aria-label', game.mode === 'endless' ? 'まちがい ' + game.misses + (game.keep ? '回（この問題で3回でおしまい）' : '回（3回でおしまい）') : miss);
     $('timeBox').textContent = K.fmtClock(cur.elapsed / 1000);
     $('coach').hidden = game.mode !== 'tutorial';
     const dec = $('btnDecide');
@@ -565,6 +577,10 @@
   function postEndless() {
     const top = game.level - (cur.solved ? 0 : 1);
     K.publishRecord();
+    if (game.keep) {
+      K.postResult('席替え レベル' + game.level + '（' + cur.puzzle.N + '席）のまま\n' + game.cleared + '問つづけて、みんなの席を決めました');
+      return top;
+    }
     K.postResult(
       top >= game.from
         ? '席替え どんどん遊ぶ レベル' + top + 'までクリア（' + seatsOfTier(tierOfLevel(top)) + '席）\n' + game.cleared + '問つづけて、みんなの席を決めました'
@@ -601,6 +617,11 @@
     if (g.mode === 'daily') {
       g.idx++;
       return startPuzzle(dailyPuzzle(g.idx));
+    }
+    if (g.keep) {
+      // このままのときは、まちがいを1問ごとに数え直す
+      g.misses = 0;
+      return startPuzzle(endlessPuzzle(g.level, g.cleared));
     }
     g.level++;
     startPuzzle(endlessPuzzle(g.level));
@@ -640,6 +661,18 @@
   $('goEndless').addEventListener('click', () => begin('endless'));
   $('goTutorial').addEventListener('click', () => startTutorial(null));
   $('goHelp').addEventListener('click', () => S.help());
+  $('paceSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    pace = b.dataset.pace === 'keep' ? 'keep' : 'up';
+    try {
+      localStorage.setItem('sekigae:pace', pace);
+    } catch (err) {}
+    K.sfx('pick');
+    renderTitle();
+    const again = $('paceSeg').querySelector('[data-pace="' + pace + '"]');
+    if (again) again.focus();
+  });
   $('fromSeg').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
