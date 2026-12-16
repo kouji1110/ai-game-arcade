@@ -1,0 +1,38 @@
+export interface SomenNode {
+  id: number;
+  kind: 's' | 'j' | 'm' | 'b';
+  layer: number;
+  x: number;
+  l: number;
+  r: number;
+  j?: number;
+  order?: number;
+}
+export interface SomenPuzzle {
+  seed: number;
+  level: number;
+  n: number;
+  nodes: SomenNode[];
+  junctions: number;
+  start: number[];
+  solution: number[];
+  nSolutions: number;
+}
+export function mulberry32(a: number): () => number;
+export function hash32(n: number): number;
+export const SETTINGS: string[];
+export const MAX_JUNCTIONS: number;
+export const MAX_COLS: number;
+export const DAILY_LEVELS: number[];
+export function params(level: number): { J: number; B: number; N: number[]; mNodes: number; merges: number; maxSolutions: number };
+export function split(n: number, setting: number): [number, number];
+export function flow(p: SomenPuzzle, settings: number[]): { inflow: number[]; out: [number, number][] };
+export function bowls(p: SomenPuzzle): SomenNode[];
+export function bowlCounts(p: SomenPuzzle, settings: number[]): number[];
+export function isSolved(p: SomenPuzzle, settings: number[]): boolean;
+export function countSolutions(p: SomenPuzzle, cap?: number): number;
+export function findSolution(p: SomenPuzzle): number[] | null;
+export function generate(seed: number, level: number): SomenPuzzle;
+export function dailyBase(ymd: string): number;
+export function dailyPuzzle(ymd: string, i: number): SomenPuzzle;
+export function endlessPuzzle(base: number, level: number, n?: number): SomenPuzzle;

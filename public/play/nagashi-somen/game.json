@@ -1,0 +1,13 @@
+{
+  "title": "流しそうめん",
+  "titleKana": "ながしそうめん",
+  "description": "竹の樋を流れるそうめんを、分かれ目をタップして注文どおりのお椀に分けるパズル。分かれ目は「左へ全部」「右へ全部」「半分ずつ」（割りきれなければ左に1本多く）に切りかわり、合わさった流れは本数が足されます。「今日の問題」は3問でその日はだれでも同じ、「どんどん遊ぶ」はレベルが上がっていくか、同じレベルのまま遊ぶかを選べます。",
+  "tags": ["puzzle", "brain-teaser", "endless", "touch"],
+  "publishedAt": "2026-12-17T03:00:00+09:00",
+  "aiTools": ["Claude Opus 5.5", "Claude Sonnet 5.5"],
+  "controls": "指・マウス：丸い分かれ目をタップ（クリック）して、流す向きを切りかえる。「もどす」「最初から」のボタンもある\nキーボード：Tab・矢印キー 分かれ目をえらぶ／Space・Enter 切りかえ／Z もどす／R 最初から",
+  "thumbnail": "thumbnail.svg",
+  "ogImage": "og.png",
+  "aspectRatio": "9:16",
+  "draft": false
+}

@@ -22,6 +22,7 @@ export const DAILY_GAMES: readonly { slug: string; note: string }[] = [
   { slug: 'mannaka-no-ji', note: 'まんなかの1字を当てる、漢字のパズル' },
   { slug: 'oshiire', note: '荷物をすきまなくしまう、形のパズル' },
   { slug: 'jubako-zume', note: '札を重箱にならべる、カードのパズル' },
+  { slug: 'nagashi-somen', note: '流れを分けて注文どおりにする、数のパズル' },
 ];
 const MAX_DAYS = 400;
 const YMD = /^\d{4}-\d{2}-\d{2}$/;

@@ -1,0 +1,104 @@
+/** 流しそうめん: 流れの計算と、問題づくり（種で同じ・解ける・最初から完成していない）を確かめる。 */
+import { describe, expect, it } from 'vitest';
+import {
+  DAILY_LEVELS,
+  bowlCounts,
+  countSolutions,
+  dailyPuzzle,
+  endlessPuzzle,
+  findSolution,
+  flow,
+  generate,
+  isSolved,
+  params,
+  split,
+} from '../public/play/nagashi-somen/logic.js';
+import type { SomenPuzzle } from '../public/play/nagashi-somen/logic.js';
+
+/** 手で組んだ小さな問題: 流し口 → 分かれ目0 → (分かれ目1, 合流点) ... */
+function tiny(): SomenPuzzle {
+  const nodes = [
+    { id: 0, kind: 's', layer: 0, x: 0.5, l: 1, r: -1 },
+    { id: 1, kind: 'j', layer: 1, x: 0.5, l: 2, r: 3, j: 0 },
+    { id: 2, kind: 'j', layer: 2, x: 0.25, l: 4, r: 5, j: 1 },
+    { id: 3, kind: 'm', layer: 2, x: 0.75, l: 5, r: -1 },
+    { id: 4, kind: 'b', layer: 3, x: 0.2, l: -1, r: -1, order: 3 },
+    { id: 5, kind: 'b', layer: 3, x: 0.8, l: -1, r: -1, order: 6 },
+  ] as SomenPuzzle['nodes'];
+  return { seed: 0, level: 3, n: 9, nodes, junctions: 2, start: [0, 0], solution: [2, 0], nSolutions: 1 };
+}
+
+describe('flow', () => {
+  it('splits odd counts with the extra strand on the left', () => {
+    expect(split(7, 2)).toEqual([4, 3]);
+    expect(split(8, 2)).toEqual([4, 4]);
+    expect(split(5, 0)).toEqual([5, 0]);
+    expect(split(5, 1)).toEqual([0, 5]);
+    expect(split(1, 2)).toEqual([1, 0]);
+  });
+  it('adds merged flows', () => {
+    const p = tiny();
+    // 9本を半分ずつ → 左5・右4。左(5)は全部左へ → お椀A=5、合流点の4がお椀Bへ
+    expect(bowlCounts(p, [2, 0])).toEqual([5, 4]);
+    // 5本を半分ずつ → 左3・右2。右の2と、合流点からの4で、お椀B=6
+    expect(bowlCounts(p, [2, 2])).toEqual([3, 6]);
+    expect(isSolved(p, [2, 2])).toBe(true);
+    expect(isSolved(p, [2, 0])).toBe(false);
+    const f = flow(p, [2, 2]);
+    expect(f.inflow[5]).toBe(6);
+    expect(f.out[1]).toEqual([5, 4]);
+  });
+  it('counts and finds solutions', () => {
+    const p = tiny();
+    expect(countSolutions(p)).toBe(1);
+    expect(findSolution(p)).toEqual([2, 2]);
+  });
+});
+
+describe('generate', () => {
+  it('is deterministic per (seed, level)', () => {
+    for (const lv of [1, 4, 8]) expect(generate(1234, lv)).toEqual(generate(1234, lv));
+    expect(generate(1234, 5)).not.toEqual(generate(1235, 5));
+  });
+  it('makes solvable puzzles that do not start solved, with the level controlling size', () => {
+    for (let lv = 1; lv <= 11; lv++) {
+      for (let seed = 1; seed <= 6; seed++) {
+        const p = generate(seed * 977 + lv, lv);
+        const where = `lv${lv} seed${seed}`;
+        expect(isSolved(p, p.solution), where).toBe(true);
+        expect(isSolved(p, p.start), where).toBe(false);
+        expect(findSolution(p), where).not.toBeNull();
+        expect(p.junctions, where).toBeLessThanOrEqual(10);
+        expect(p.junctions, where).toBeGreaterThanOrEqual(Math.min(params(lv).J, 2));
+        const orders = p.nodes.filter((nd) => nd.kind === 'b').map((nd) => nd.order as number);
+        expect(orders.reduce((a, b) => a + b, 0), where).toBe(p.n);
+        if (lv > 1) expect(orders.includes(p.n), where).toBe(false);
+        // どの層の子も、左が右より左にある
+        for (const nd of p.nodes) if (nd.kind === 'j') expect(p.nodes[nd.l].x, where).toBeLessThan(p.nodes[nd.r].x);
+        if (lv >= 4 && lv <= 8) expect(countSolutions(p), where).toBeLessThanOrEqual(3);
+      }
+    }
+  });
+  it('has merges from level 3 on', () => {
+    for (let seed = 1; seed <= 6; seed++) {
+      const p = generate(seed * 31, 6);
+      const deg = p.nodes.map(() => 0);
+      for (const nd of p.nodes) for (const c of [nd.l, nd.r]) if (c >= 0) deg[c]++;
+      expect(deg.filter((d) => d >= 2).length).toBeGreaterThanOrEqual(params(6).merges);
+    }
+  });
+});
+
+describe('daily and endless sets', () => {
+  it('gives everybody the same three puzzles on a date, and different ones on other dates', () => {
+    const a = [0, 1, 2].map((i) => dailyPuzzle('2026-12-17', i));
+    const b = [0, 1, 2].map((i) => dailyPuzzle('2026-12-17', i));
+    expect(a).toEqual(b);
+    expect(a.map((p) => p.level)).toEqual(DAILY_LEVELS);
+    expect(dailyPuzzle('2026-12-18', 1)).not.toEqual(a[1]);
+  });
+  it('gives a different puzzle at the same level for each count', () => {
+    expect(endlessPuzzle(99, 5, 0)).toEqual(endlessPuzzle(99, 5, 0));
+    expect(endlessPuzzle(99, 5, 1)).not.toEqual(endlessPuzzle(99, 5, 0));
+  });
+});
