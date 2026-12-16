@@ -3,7 +3,20 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LifeChart from '../../components/LifeChart.astro';
 import LifeLine from '../../components/LifeLine.astro';
-import { chapterYear, crossingCount, lifeEntries, lifeHues, mentionsIn, progressLabel, publishedPeople, writtenUpTo } from '../../lib/lives';
+import {
+  chapterPerson,
+  chapterYear,
+  crossingCount,
+  lifeEntries,
+  lifeHues,
+  mentionsIn,
+  newestScenes,
+  opening,
+  progressLabel,
+  publishedPeople,
+  writtenUpTo,
+} from '../../lib/lives';
+import { jstDay } from '../../lib/dates';
 import { lifePath, lifeTimelinePath } from '../../lib/paths';
 
 const people = publishedPeople(await getCollection('people'));
@@ -32,6 +45,13 @@ const links = people
   .slice(-12);
 const countries = new Set(people.map((p) => p.data.country)).size;
 const crossings = crossingCount(people);
+// The newest scenes first: readers coming back look for what was added since last time.
+const byId = new Map(people.map((p) => [p.id, p]));
+const fresh = newestScenes(chapters, new Set(byId.keys()), 4).map((c) => {
+  const p = byId.get(chapterPerson(c.id))!;
+  const [, m, d] = jstDay(c.data.publishedAt).split('-').map(Number);
+  return { c, p, hue: hues.get(p.id) ?? 0, year: chapterYear(p.data.born, c.data.age), added: `${m}月${d}日` };
+});
 const chartRows = shelf
   .filter((s) => s.upTo >= 0)
   .map((s) => ({ id: s.p.id, short: s.p.data.short, born: s.p.data.born, upTo: s.upTo, ended: s.p.data.ended, hue: s.hue }));
@@ -58,6 +78,31 @@ const chartRows = shelf
       <a class="btn btn-quiet" href={lifeTimelinePath(base)}>年表で読む（同じ年を、みんなの目で）</a>
     </p>
   </section>
+
+  {
+    fresh.length > 0 && (
+      <section class="lives-new" aria-labelledby="new-title">
+        <div class="sec-head">
+          <h2 id="new-title">新しい場面</h2>
+          <span class="sec-count">1年を長めに書いたもの。新しい順</span>
+        </div>
+        <ol class="lives-new-list">
+          {fresh.map(({ c, p, hue, year, added }) => (
+            <li class="hue" style={`--hue:${hue}`}>
+              <a href={lifePath(base, p.id, c.data.age)}>
+                <span class="lives-new-who">
+                  {p.data.short}・{c.data.age}歳（{year}年）
+                </span>
+                <span class="lives-new-title">{c.data.title}</span>
+                <span class="lives-new-open">{opening(c.body ?? '', 60)}</span>
+                <span class="lives-new-date">{added}に足しました</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
+  }
 
   <section class="lives-resume" data-lives-resume hidden aria-labelledby="resume-title">
     <h2 id="resume-title">続きから読む</h2>

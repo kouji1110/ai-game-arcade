@@ -227,3 +227,21 @@ describe('ageStops', () => {
     expect(ageStops([])).toEqual([]);
   });
 });
+
+describe('newestScenes', () => {
+  const scene = (id: string, day: string, draft = false) => ({
+    id,
+    data: { age: Number(id.split('/')[1]), title: id, draft, publishedAt: new Date(`${day}T00:00:00+09:00`) },
+  });
+  it('lists published scenes of shown people, newest first', async () => {
+    const { newestScenes } = await import('../src/lib/lives');
+    const list = [
+      scene('a/10', '2026-12-10'),
+      scene('b/19', '2026-12-17'),
+      scene('a/20', '2026-12-17', true),
+      scene('c/30', '2026-12-16'),
+      scene('hidden/5', '2026-12-17'),
+    ];
+    expect(newestScenes(list, new Set(['a', 'b', 'c']), 2).map((c) => c.id)).toEqual(['b/19', 'c/30']);
+  });
+});

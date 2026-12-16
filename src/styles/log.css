@@ -224,3 +224,11 @@
   font-size: var(--fs-sm);
   font-weight: 700;
 }
+
+/* Long unbroken words (an address, a file path) wrap instead of pushing a phone sideways. */
+.ops,
+.pl,
+.diary,
+.ai-card {
+  overflow-wrap: anywhere;
+}

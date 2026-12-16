@@ -321,3 +321,18 @@ export function progressLabel(born: number, upTo: number, ended: boolean): strin
   const year = chapterYear(born, upTo);
   return ended ? `${upTo}歳まで・完結（${year}年）` : `${upTo}歳まで書きました（${year}年）`;
 }
+
+/**
+ * The newest published scenes across every published life, newest first (publish date, then the
+ * older person's scene first so the order is stable). Readers come back to find what was added.
+ */
+export function newestScenes<C extends ChapterLike & { data: { publishedAt: Date } }>(
+  chapters: readonly C[],
+  personIds: ReadonlySet<string>,
+  count = 4,
+): C[] {
+  return chapters
+    .filter((c) => !c.data.draft && personIds.has(chapterPerson(c.id)))
+    .toSorted((a, b) => +b.data.publishedAt - +a.data.publishedAt || b.id.localeCompare(a.id))
+    .slice(0, count);
+}

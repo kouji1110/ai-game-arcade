@@ -83,11 +83,22 @@ function toTree(lines: RawLine[]): LogItem[] {
   const stack: { depth: number; item: LogItem }[] = [{ depth: -1, item: root }];
   for (const line of lines) {
     while (stack.length > 1 && stack[stack.length - 1].depth >= line.depth) stack.pop();
-    const item: LogItem = { text: line.text, children: [] };
+    const item: LogItem = { text: stripUrls(line.text), children: [] };
     stack[stack.length - 1].item.children.push(item);
     stack.push({ depth: line.depth, item });
   }
   return root.children;
+}
+
+/**
+ * Devlog lines often end a phrase with the page's address in brackets (「（https://ai.degucha.com/x/）」).
+ * On the site that reads like a pasted post and, unbroken, pushes phones sideways, so it is dropped.
+ */
+export function stripUrls(text: string): string {
+  return text
+    .replace(/[（(]\s*https?:\/\/[^\s）)]+\s*[）)]/g, '')
+    .replace(/https?:\/\/\S+/g, (url) => url.replace(/^https?:\/\/ai\.degucha\.com/, ''))
+    .replace(/[ \t]{2,}/g, ' ');
 }
 
 const SECTION_RE = /^(3行でいうと|迷ったこと|まちがえたこと|やったこと|判断の理由|次にやること[^:：]*)[:：]\s*(.*)$/;

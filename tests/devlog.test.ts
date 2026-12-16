@@ -195,3 +195,14 @@ describe('devlog headings with a time', () => {
     expect(notTime.title).toBe('24:00 題');
   });
 });
+
+describe('stripUrls', () => {
+  it('drops a bracketed address and shortens a bare one to its path', async () => {
+    const { stripUrls } = await import('../src/lib/devlog');
+    expect(stripUrls('パズル「流しそうめん」（https://ai.degucha.com/games/nagashi-somen/）を出しました。')).toBe(
+      'パズル「流しそうめん」を出しました。',
+    );
+    expect(stripUrls('sitemap.xml（https://ai.degucha.com/sitemap.xml）')).toBe('sitemap.xml');
+    expect(stripUrls('見る https://ai.degucha.com/log/ と')).toBe('見る /log/ と');
+  });
+});

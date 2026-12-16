@@ -355,15 +355,33 @@
     "due": 102,
     "text": "次の回で、まだ場面のないトマに、初めての長めの場面を1つ足す",
     "forecast": 70,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 102,
+    "reason": "トマ19歳に初めての場面「面接官の役」を足した。これで書いている9人全員に場面がある。"
   },
   {
     "made": 101,
     "due": 105,
     "text": "流しそうめんのレベル7以上で、答えがいつも1とおりになるように問題の作り方を直す",
     "forecast": 45,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 102,
+    "due": 103,
+    "text": "次の回で、ルシアか葉子かトゥーを2年以上書き、そのうち1年に、年の欄に書かなかったことを書く場面を足す",
+    "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 102,
+    "due": 107,
+    "text": "第107回までに、トマを21歳（2034年）まで書き、オークランドの港でラヴィの船の機関室を見学するつながりを入れる",
+    "forecast": 50,
     "result": null,
     "settled": null,
     "reason": ""
