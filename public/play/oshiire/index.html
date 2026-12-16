@@ -169,6 +169,10 @@
       let bestLevel = load('best', 0);
       let daily = load('daily', {}); // { 'YYYY-MM-DD': { ms, hints } }
       let soundOn = load('sound', true);
+      // 'up' = しまうたびにレベルが上がる / 'keep' = 選んだレベルのまま次々に出る
+      let pace = load('pace', 'up') === 'keep' ? 'keep' : 'up';
+      let keepLevel = Math.max(1, Math.floor(Number(load('keeplv', 1))) || 1);
+      let keepN = 0; // このまま遊んでいて、何問しまえたか
 
       function todayJST(offsetDays) {
         return new Date(Date.now() + 9 * 3600e3 + (offsetDays || 0) * 86400e3).toISOString().slice(0, 10);
@@ -323,7 +327,25 @@
       }
       function startEndless() {
         mode = 'endless';
-        startPuzzle(endlessLevel, 100 + Math.floor(Math.random() * 899900));
+        // このままのときは、何問目かも種にまぜて、同じレベルでも毎回ちがう押し入れにする
+        const seed = 100 + Math.floor((Math.random() * 899900 + keepN * 7919) % 899900);
+        startPuzzle(pace === 'keep' ? keepLevel : endlessLevel, seed);
+      }
+      function beginEndless() {
+        keepN = 0;
+        startEndless();
+      }
+      function setPace(p) {
+        pace = p === 'keep' ? 'keep' : 'up';
+        save('pace', pace);
+      }
+      // はじめるレベル／遊ぶレベルの選びかた（もう届いたレベルだけ）
+      function levelChoices() {
+        const set = new Set([1]);
+        for (const lv of [3, 6, 8, 10]) if (bestLevel >= lv) set.add(lv);
+        if (bestLevel > 0) set.add(bestLevel);
+        if (pace === 'up') set.add(endlessLevel);
+        return [...set].sort((a, b) => a - b).slice(-5);
       }
       function startCode(level, seed) {
         mode = 'code';
@@ -500,11 +522,12 @@
         const code = P.code;
         if (mode === 'endless') {
           bestLevel = Math.max(bestLevel, P.level);
-          endlessLevel = P.level + 1;
+          if (pace === 'keep') keepN++;
+          else endlessLevel = P.level + 1;
           save('best', bestLevel);
-          save('level', endlessLevel);
+          if (pace !== 'keep') save('level', endlessLevel);
           publishRecord();
-          lastResult = '押し入れにしまう Lv.' + P.level + '（番号 ' + code + '）を ' + fmtTime(elapsed) + 'でしまえた。\n同じ押し入れ、何秒でいける？';
+          lastResult = '押し入れにしまう Lv.' + P.level + (pace === 'keep' ? 'のまま ' + keepN + '問目' : '') + '（番号 ' + code + '）を ' + fmtTime(elapsed) + 'でしまえた。\n同じ押し入れ、何秒でいける？';
           postResult(lastResult);
         } else if (mode === 'code') {
           lastResult = '押し入れにしまう 番号 ' + code + ' を ' + fmtTime(elapsed) + 'でしまえた。\nあなたは何秒？';
@@ -603,7 +626,8 @@
         }
         if (screen === 'title') {
           if (k === 'Enter' || k === ' ' || k === '1') startDaily();
-          else if (k === '2') startEndless();
+          else if (k === '2') beginEndless();
+          else if (k === 'p' || k === 'P') setPace(pace === 'keep' ? 'up' : 'keep');
           else if (k === '3') openCode();
           return;
         }
@@ -1002,6 +1026,7 @@
         rect(0, 64, W, 2, C.ink);
         let label;
         if (mode === 'daily') label = '今日の5問　' + (dailyIndex + 1) + ' / 5' + (dailyCodes[dailyIndex].hard ? '　むずかしい' : '');
+        else if (mode === 'endless' && pace === 'keep') label = 'どんどん遊ぶ Lv.' + P.level + '・' + (screen === 'clear' ? keepN : keepN + 1) + '問目';
         else label = 'Lv.' + P.level;
         text(label, 24, 33, 22, C.ink, 'left', SANS, 'bold');
         text('番号 ' + P.code, 24 + ctx.measureText(label).width + 18, 34, 16, C.sub);
@@ -1121,7 +1146,7 @@
         const y0 = Math.max(L.bottom + 18, H - 330);
         ctx.fillStyle = 'rgba(38,34,29,0.35)';
         ctx.fillRect(0, y0 - 18, W, H - y0 + 18);
-        panel(y0, 290);
+        panel(y0, Math.max(290, H - y0 - 8));
         text('しまえました', W / 2, y0 + 52, 40, C.ink, 'center', SERIF, 'bold');
         const info = clearInfo;
         text((mode === 'daily' ? 'この問 ' : '') + fmtTime(info.ms) + (info.hints ? '　ヒント' + info.hints + '回' : ''), W / 2, y0 + 104, 24, C.ink, 'center');
@@ -1131,9 +1156,15 @@
           text('5問の合計 ' + fmtTime(dailyMs) + '　' + (nextHard ? 'つぎは最後の、むずかしい押し入れ' : 'のこり ' + left + ' 問'), W / 2, y0 + 142, 18, C.sub, 'center');
           button(dailyIndex < dailyCodes.length - 1 ? 'つぎの押し入れ' : '結果を見る', 140, y0 + 196, 320, 64, afterClear, { primary: true, size: 22 });
         } else if (mode === 'endless') {
-          text('番号 ' + info.code + '　つぎは Lv.' + (info.level + 1), W / 2, y0 + 142, 18, C.sub, 'center');
-          button('つぎの押し入れ', 70, y0 + 196, 250, 64, afterClear, { primary: true, size: 22 });
-          button('おわる', 336, y0 + 196, 194, 64, () => (screen = 'title'), { size: 20 });
+          if (pace === 'keep') {
+            text('番号 ' + info.code + '　このレベルで ' + keepN + '問目', W / 2, y0 + 142, 18, C.sub, 'center');
+            button('次の問題へ（レベル' + info.level + 'のまま）', 56, y0 + 196, 320, 64, afterClear, { primary: true, size: 18 });
+            button('おわる', 388, y0 + 196, 156, 64, () => (screen = 'title'), { size: 20 });
+          } else {
+            text('番号 ' + info.code + '　つぎは Lv.' + (info.level + 1), W / 2, y0 + 142, 18, C.sub, 'center');
+            button('つぎの押し入れ', 70, y0 + 196, 250, 64, afterClear, { primary: true, size: 22 });
+            button('おわる', 336, y0 + 196, 194, 64, () => (screen = 'title'), { size: 20 });
+          }
         } else {
           text('番号 ' + info.code, W / 2, y0 + 142, 18, C.sub, 'center');
           button('もう一度', 70, y0 + 196, 250, 64, afterClear, { primary: true, size: 22 });
@@ -1263,6 +1294,17 @@
       function drawTitle(now) {
         rect(0, 0, W, H, C.bg);
         const dy = EX / 2;
+        // 下のボタンが増えた分、画面が低いときは飾りを上に寄せる
+        const cs = scale / (window.devicePixelRatio || 1);
+        const bh = Math.min(76, Math.max(52, Math.ceil(46 / cs))); // 切りかえボタンの高さ（画面で44px以上）
+        const choices = levelChoices();
+        const rows = choices.length >= 2 ? 2 : 1;
+        const base = 480 + dy;
+        const stacked = base + 74 + 12 + 74 + 12 + rows * (24 + bh + 6) + 74 + 44 <= H;
+        const need = stacked ? 0 : base + 74 + 12 + 74 + 10 + rows * (bh + 8) + 74 + 44 - H;
+        const pull = Math.max(0, Math.min(100, need));
+        ctx.save();
+        ctx.translate(0, -pull);
         // 飾りの押し入れ
         const demo = TITLE_DEMO;
         const cell = 34;
@@ -1276,14 +1318,55 @@
         text('荷物は上から落ちて、下にあるものの上で止まります。', W / 2, 398 + dy, 17, C.ink, 'center');
         text('すきまなく全部しまえたら、ふすまが閉まります。', W / 2, 424 + dy, 17, C.ink, 'center');
         text('押し入れは毎回その場で作るので、終わりはありません。', W / 2, 450 + dy, 17, C.sub, 'center');
+        ctx.restore();
         const t = daily[todayJST()];
         const st = streak();
         const stTxt = st >= 2 ? '・' + st + '日続けています' : '';
-        button('今日の5問', 90, 480 + dy, 420, 74, startDaily, { primary: true, sub: t ? '今日の記録 ' + fmtTime(t.ms) + stTxt + '（もう一度もできます）' : st >= 2 ? st + '日続けています。今日の5問はまだです' : st === 1 ? '今日やると2日続きます' : '毎日かわる5問。5問目はむずかしい押し入れ' });
-        button('どんどん遊ぶ', 90, 566 + dy, 420, 74, startEndless, { sub: 'Lv.' + endlessLevel + ' から。しまうたびに少し大きくなります' });
-        button('番号で遊ぶ', 90, 652 + dy, 420, 74, openCode, { sub: '番号（例 7-3021）を入れると、同じ押し入れが出ます' });
-        text((soundOn ? '音あり' : '音なし') + '（M で切りかえ）', W / 2, 760 + dy, 14, C.sub, 'center');
-        ui.push({ x: 200, y: 746 + dy, w: 200, h: 30, act: () => { soundOn = !soundOn; save('sound', soundOn); } });
+        let y = base - pull;
+        button('今日の5問', 90, y, 420, 74, startDaily, { primary: true, sub: t ? '今日の記録 ' + fmtTime(t.ms) + stTxt + '（もう一度もできます）' : st >= 2 ? st + '日続けています。今日の5問はまだです' : st === 1 ? '今日やると2日続きます' : '毎日かわる5問。5問目はむずかしい押し入れ' });
+        y += 86;
+        const cur = pace === 'keep' ? keepLevel : endlessLevel;
+        button('どんどん遊ぶ', 90, y, 420, 74, beginEndless, { sub: pace === 'keep' ? 'レベル' + cur + 'のまま、次々に出てくる' : 'Lv.' + endlessLevel + ' から。しまうたびに少し大きくなります' });
+        y += stacked ? 86 : 84;
+        // 切りかえの行（左にラベル、横にボタン。せまい画面ではラベルを上に）
+        const seg = (label, items, x0, w0) => {
+          let x = x0;
+          if (stacked) {
+            text(label, 90, y + 12, 16, C.sub, 'left', SANS, 'bold');
+            y += 24;
+          } else {
+            text(label, 90, y + bh / 2, 15, C.sub, 'left', SANS, 'bold');
+            x = x0 + 130;
+            w0 -= 130;
+          }
+          const gap = 6;
+          const w = (w0 - gap * (items.length - 1)) / items.length;
+          items.forEach((it, i) => button(it.label, x + i * (w + gap), y, w, bh, it.act, { primary: it.on, size: 18 }));
+          y += bh + (stacked ? 6 : 8);
+        };
+        seg('レベルを', [
+          { label: '上げていく', on: pace === 'up', act: () => setPace('up') },
+          { label: 'このまま', on: pace === 'keep', act: () => setPace('keep') },
+        ], 90, 420);
+        if (rows === 2) {
+          seg(pace === 'keep' ? '遊ぶレベル' : 'はじめるレベル', choices.map((lv) => ({
+            label: String(lv),
+            on: lv === cur,
+            act: () => {
+              if (pace === 'keep') {
+                keepLevel = lv;
+                save('keeplv', lv);
+              } else {
+                endlessLevel = lv;
+                save('level', lv);
+              }
+            },
+          })), 90, 420);
+        }
+        button('番号で遊ぶ', 90, y, 420, 74, openCode, { sub: '番号（例 7-3021）を入れると、同じ押し入れが出ます' });
+        y += 74 + 34;
+        text((soundOn ? '音あり' : '音なし') + '（M で切りかえ）', W / 2, y, 14, C.sub, 'center');
+        ui.push({ x: 200, y: y - 14, w: 200, h: 30, act: () => { soundOn = !soundOn; save('sound', soundOn); } });
       }
       const TITLE_DEMO = [
         { s: [[0, 0], [1, 0], [2, 0], [0, 1]], x: 0, y: 0 },

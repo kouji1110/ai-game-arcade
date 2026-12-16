@@ -113,3 +113,46 @@ export function plan(lives: readonly LifeState[], crossings: readonly Crossing[]
   );
   return { queue, finished: rows.filter((r) => r.ended), due, warnings };
 }
+
+/** One year line that names someone after the line where they died. */
+export interface AfterDeath {
+  who: string;
+  diedAt: number;
+  age: number;
+  line: string;
+}
+
+/** Words that mean the line is about someone who is gone (a memory, a grave, a keepsake). */
+const GONE = /亡くな|死ん|死な|墓|葬|命日|形見|遺|生きていたら|思い出|言っていた|だった|ていた|残した|もらった|のこと/;
+/** Family words in front of a name: 「祖母キヨ」→「キヨ」, 「祖父の甚八」→「甚八」. */
+const KIN = /^(?:.*?の)?(?:祖父|祖母|曾祖母|曾祖父|父|母|兄|姉|弟|妹|夫|妻|おじ|おば|叔父|叔母|伯父|伯母|いとこ)の?/;
+
+/**
+ * People who die in a life's year lines (「冬、父メオが亡くなる。」), and later lines that name them
+ * without a word of memory, so a writer can check they are not alive again. Family words alone
+ * (「祖母が亡くなる」) are skipped: they cannot be told apart from another grandmother.
+ */
+export function afterDeath(text: string): { deaths: { who: string; age: number }[]; suspects: AfterDeath[] } {
+  const block = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? '';
+  const lines: { age: number; line: string }[] = [];
+  let age = -1;
+  for (const raw of block.split(/\r?\n/)) {
+    const m = /^\s*- age: (\d+)\s*$/.exec(raw);
+    if (m) age = Number(m[1]);
+    else if (age >= 0 && /^\s*- "/.test(raw)) lines.push({ age, line: raw.trim().replace(/^- "|"$/g, '') });
+  }
+  const deaths: { who: string; age: number }[] = [];
+  for (const { age: a, line } of lines) {
+    for (const m of line.matchAll(/(?:^|[、。」])([^、。「」]{1,14}?)が(?:[^、。]{0,12}で)?亡くなる/g)) {
+      const who = m[1].replace(KIN, '').replace(/^\d+月、?/, '').trim();
+      if (who.length >= 2 && !deaths.some((d) => d.who === who)) deaths.push({ who, age: a });
+    }
+  }
+  const suspects: AfterDeath[] = [];
+  for (const d of deaths) {
+    for (const { age: a, line } of lines) {
+      if (a > d.age && line.includes(d.who) && !GONE.test(line)) suspects.push({ who: d.who, diedAt: d.age, age: a, line });
+    }
+  }
+  return { deaths, suspects };
+}

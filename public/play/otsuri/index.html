@@ -26,6 +26,17 @@
         <div class="menu">
           <button type="button" class="btn primary big" id="b-daily"><span>今日の5問</span><small id="daily-status"></small></button>
           <button type="button" class="btn big" id="b-endless"><span>どんどん遊ぶ</span><small id="endless-status"></small></button>
+          <div class="from" id="paceRow">
+            <span id="paceLabel">レベルを</span>
+            <div class="seg" role="group" aria-labelledby="paceLabel" id="paceSeg">
+              <button type="button" data-pace="up" aria-pressed="true">上げていく</button>
+              <button type="button" data-pace="keep" aria-pressed="false">このまま</button>
+            </div>
+          </div>
+          <div class="from" id="fromRow" hidden>
+            <span id="fromLabel">遊ぶレベル</span>
+            <div class="seg" role="group" aria-labelledby="fromLabel" id="fromSeg"></div>
+          </div>
         </div>
         <div class="foot">
           <button type="button" class="chip" id="b-sound-title"></button>

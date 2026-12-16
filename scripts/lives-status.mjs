@@ -1,7 +1,7 @@
 // いくつもの一生: who to write next, and what does not add up. Run with `npm run lives`.
 // Reads src/content/lives/ (public) and docs/lives/ (private notes, never deployed).
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { frontMatter, parseCrossings, plan, yearAges } from '../src/lib/lives-plan.ts';
+import { afterDeath, frontMatter, parseCrossings, plan, yearAges } from '../src/lib/lives-plan.ts';
 
 const PUB = 'src/content/lives';
 const NOTES = 'docs/lives';
@@ -12,6 +12,7 @@ const lives = [];
 const byCountry = new Map();
 const byDecade = new Map();
 const problems = [];
+const gone = [];
 for (const file of readdirSync(PUB).filter((f) => f.endsWith('.md'))) {
   const slug = file.replace(/\.md$/, '');
   const pub = frontMatter(readFileSync(`${PUB}/${file}`, 'utf8'));
@@ -23,7 +24,12 @@ for (const file of readdirSync(PUB).filter((f) => f.endsWith('.md'))) {
   }
   const noteText = readFileSync(notePath, 'utf8');
   const note = frontMatter(noteText);
-  const ages = yearAges(readFileSync(`${PUB}/${file}`, 'utf8'));
+  const pubText = readFileSync(`${PUB}/${file}`, 'utf8');
+  const ages = yearAges(pubText);
+  const dead = afterDeath(pubText);
+  if (dead.deaths.length) gone.push(`${pub.short}: ${dead.deaths.map((d) => `${d.who}（${d.age}歳の年）`).join('、')}`);
+  for (const s of dead.suspects)
+    problems.push(`${pub.short}: ${s.who}は${s.diedAt}歳の年に亡くなったのに、${s.age}歳の行に出てくる（思い出の行なら気にしない）「${s.line.slice(0, 40)}」`);
   const updated = new Date(String(pub.updatedAt));
   byCountry.set(String(pub.country), (byCountry.get(String(pub.country)) ?? 0) + 1);
   const d = Math.floor(Number(pub.born) / 10) * 10;
@@ -56,6 +62,10 @@ if (p.finished.length) console.log(`\n完結: ${p.finished.map((r) => `${r.short
 if (p.due.length) {
   console.log('\n時期が来たつながり');
   for (const c of p.due) console.log(`- ${c.year}年 ${c.a} × ${c.b}: ${c.where}（${c.status}）`);
+}
+if (gone.length) {
+  console.log('\n本文で亡くなった人（このあとの年に生きて出さない）');
+  for (const g of gone) console.log(`- ${g}`);
 }
 const all = [...problems, ...p.warnings];
 if (all.length) {

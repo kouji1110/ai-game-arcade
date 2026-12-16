@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { placesIn } from '../src/lib/lives';
 import { describe, expect, it } from 'vitest';
-import { frontMatter, parseCrossings, plan, yearAges, yearMentions, type LifeState } from '../src/lib/lives-plan';
+import { afterDeath, frontMatter, parseCrossings, plan, yearAges, yearMentions, type LifeState } from '../src/lib/lives-plan';
 
 const life = (slug: string, extra: Partial<LifeState> = {}): LifeState => ({
   slug,
@@ -79,6 +79,28 @@ describe('plan', () => {
   });
 });
 
+describe('afterDeath', () => {
+  const life = (...years: [number, string][]) =>
+    `---\nname: x\nyears:\n${years.map(([a, l]) => `  - age: ${a}\n    events:\n      - "${l}"`).join('\n')}\n---\n`;
+
+  it('finds who dies and a later line where they act alive', () => {
+    const r = afterDeath(
+      life([10, '祖母キヨが亡くなる。缶をもらう。'], [12, '冬、父の甚八が病院で亡くなる。'], [23, '祖母キヨの目が悪くなる。'], [30, 'キヨの言っていた歌を思い出す。']),
+    );
+    expect(r.deaths).toEqual([
+      { who: 'キヨ', age: 10 },
+      { who: '甚八', age: 12 },
+    ]);
+    expect(r.suspects.map((s) => [s.who, s.age])).toEqual([['キヨ', 23]]);
+  });
+
+  it('skips family words alone and lines before the death', () => {
+    const r = afterDeath(life([5, '祖母と市場へ行く。'], [21, '1月、祖母が亡くなる。'], [30, '祖母の畑を測る。']));
+    expect(r).toEqual({ deaths: [], suspects: [] });
+    expect(afterDeath('no front matter')).toEqual({ deaths: [], suspects: [] });
+  });
+});
+
 describe('the real notes', () => {
   const pub = 'src/content/lives';
   const people = readdirSync(pub)
@@ -98,6 +120,10 @@ describe('the real notes', () => {
       expect(Math.max(-1, ...ages), `${slug} written past diesAt`).toBeLessThanOrEqual(Number(n.diesAt));
       expect(p.ended === true, `${slug} ended`).toBe(ages.includes(Number(n.diesAt)));
     }
+  });
+
+  it('never bring back someone who died earlier in the same life', () => {
+    for (const slug of people) expect(afterDeath(read(slug)).suspects, slug).toEqual([]);
   });
 
   it('give every longer scene a year with its short lines', () => {

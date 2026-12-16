@@ -34,6 +34,9 @@
   let t0 = 0; // 考えはじめた時刻（今日の5問の時間をはかる）
   let clock = 0;
   let quitArmed = 0;
+  // 'up' = 解くたびにレベルが上がる / 'keep' = 選んだレベルのまま次々に出る
+  let pace = Store.load('pace', 'up') === 'keep' ? 'keep' : 'up';
+  let startLevel = 1;
 
   function show(name) {
     screen = name;
@@ -92,7 +95,17 @@
     else d = '毎日かわる5問。だれでも同じ問題';
     $('daily-status').textContent = d;
     const b = Store.best();
-    $('endless-status').textContent = b && b.score > 0 ? '最高 ぴったり' + b.score + '問（レベル' + b.level + '）' : '終わりなし。まちがいは' + LIVES + '回まで';
+    // 遊ぶレベル（そこまで進んだことがあるときだけ選べる）
+    const reached = b ? b.level : 1;
+    const opts = [1, 3, 6, 9, 12].filter((lv) => lv === 1 || reached >= lv);
+    if (opts.indexOf(startLevel) < 0) startLevel = 1;
+    if (pace === 'keep') $('endless-status').textContent = 'レベル' + startLevel + 'のまま、次々に出てくる';
+    else $('endless-status').textContent = b && b.score > 0 ? '最高 ぴったり' + b.score + '問（レベル' + b.level + '）' : '終わりなし。まちがいは' + LIVES + '回まで';
+    for (const x of $('paceSeg').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x.dataset.pace === pace));
+    $('fromRow').hidden = pace !== 'keep' || opts.length < 2;
+    $('fromSeg').innerHTML = opts
+      .map((lv) => '<button type="button" data-lv="' + lv + '" aria-pressed="' + (lv === startLevel) + '" aria-label="レベル' + lv + '">' + lv + '</button>')
+      .join('');
     renderSound();
   }
   function buildDemo() {
@@ -150,9 +163,14 @@
     } else {
       let lives = '';
       for (let k = 0; k < LIVES; k++) lives += '<span class="life' + (k < run.lives ? '' : ' lost') + '"></span>';
-      html = '<span>レベル' + run.level + '</span><span class="dots" role="img" aria-label="まちがえてよいのは あと' + run.lives + '回">' + lives + '</span><span class="time">' + run.score + '問</span>';
+      const head = 'レベル' + run.level + (run.keep ? '・' + (run.index + 1) + '問目' : '');
+      const dotsHtml = '<span class="dots" role="img" aria-label="' + (run.keep ? '続けてまちがえてよいのは あと' : 'まちがえてよいのは あと') + run.lives + '回">' + lives + '</span>';
+      html = run.keep
+        ? '<span class="kp-row"><span>どんどん遊ぶ</span> ' + dotsHtml + '</span><span class="kp-row"><span>' + head + '</span> <span class="time">' + run.score + '問</span></span>'
+        : '<span>' + head + '</span>' + dotsHtml + '<span class="time">' + run.score + '問</span>';
       $('b-hint').textContent = 'ヒント ' + run.hints;
     }
+    prog.classList.toggle('keep', run.mode === 'endless' && !!run.keep);
     if (prog.innerHTML !== html) prog.innerHTML = html;
   }
 
@@ -210,12 +228,15 @@
   function startEndless() {
     const count = (Store.load('runs', 0) || 0) + 1;
     Store.save('runs', count);
-    run = { mode: 'endless', seed: Date.now().toString(36) + '-' + count, index: 0, level: 1, up: 0, score: 0, lives: LIVES, hints: HINTS, tipFor: 1 };
+    const keep = pace === 'keep';
+    const lv = keep ? startLevel : 1;
+    run = { mode: 'endless', keep, seed: Date.now().toString(36) + '-' + count, index: 0, level: lv, up: 0, score: 0, lives: LIVES, hints: HINTS, tipFor: lv };
     show('play');
-    Play.load(L.generate(run.level, run.seed + '#0'), { tip: 'レベル1　' + LEVEL_TIPS[1] });
+    Play.load(L.generate(run.level, run.seed + '#0'), { tip: 'レベル' + lv + '　' + LEVEL_TIPS[lv] });
   }
   function saveBest() {
     const b = Store.best();
+    if (run.keep) return { isNew: false, before: b }; // このままの結果は、上げていく記録に混ぜない
     const isNew = run.score > 0 && (!b || run.score > b.score);
     if (isNew) Store.save('best', { score: run.score, level: run.level });
     return { isNew, before: b };
@@ -223,10 +244,24 @@
   function finishEndless() {
     const { isNew, before } = saveBest();
     Store.publishRecord();
-    Store.postResult(['おつりぴったり どんどん遊ぶ', 'ぴったり' + run.score + '問・レベル' + run.level + 'まで', ABOUT].join('\n'));
     $('f-head').textContent = 'どんどん遊ぶ・おしまい';
     const card = $('f-card');
     card.textContent = '';
+    if (run.keep) {
+      Store.postResult(['おつりぴったり レベル' + run.level + 'のまま', run.score + '問ぴったり', ABOUT].join('\n'));
+      card.appendChild(V.el('p', 'strong', 'レベル' + run.level + 'の' + (run.index + 1) + '問目で、' + LIVES + '回つづけてまちがい'));
+      const bigK = V.el('p', 'bigline');
+      bigK.innerHTML = 'ぴったり ' + run.score + '<small>問</small>';
+      card.appendChild(bigK);
+      card.appendChild(V.el('p', '', 'このレベルのまま ' + run.score + '問 解きました'));
+      $('f-main').textContent = 'もう一度（レベル' + run.level + 'のまま）';
+      $('f-main').onclick = startEndless;
+      $('f-sub').textContent = '今日の5問';
+      $('f-sub').onclick = startDaily;
+      show('final');
+      return;
+    }
+    Store.postResult(['おつりぴったり どんどん遊ぶ', 'ぴったり' + run.score + '問・レベル' + run.level + 'まで', ABOUT].join('\n'));
     const big = V.el('p', 'bigline');
     big.innerHTML = 'ぴったり ' + run.score + '<small>問</small>';
     card.appendChild(big);
@@ -271,7 +306,9 @@
       if (g === 0) {
         run.score++;
         run.up++;
-        if (run.up >= PER_LEVEL) {
+        if (run.keep) {
+          run.lives = LIVES; // このままのときは、続けてまちがえたときだけ数える
+        } else if (run.up >= PER_LEVEL) {
           run.level++;
           run.up = 0;
           info.note = 'レベル' + run.level + 'へ';
@@ -280,7 +317,7 @@
         }
       } else {
         run.lives--;
-        info.note = 'まちがい ' + (LIVES - run.lives) + '/' + LIVES;
+        info.note = (run.keep ? 'つづけてまちがい ' : 'まちがい ') + (LIVES - run.lives) + '/' + LIVES;
       }
       info.nextLabel = nextLabel();
       return info;
@@ -305,7 +342,8 @@
   };
   function nextLabel() {
     if (run.mode === 'daily') return run.grades.length >= 5 ? '結果を見る' : '次の問題';
-    return run.lives <= 0 ? '結果を見る' : '次の問題';
+    if (run.lives <= 0) return '結果を見る';
+    return run.keep ? '次の問題へ（レベル' + run.level + 'のまま）' : '次の問題';
   }
 
   // やめる: 2回押すと動く（うっかり押しても消えない）
@@ -396,6 +434,23 @@
   buildDemo();
   $('b-daily').addEventListener('click', startDaily);
   $('b-endless').addEventListener('click', startEndless);
+  $('paceSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    pace = b.dataset.pace === 'keep' ? 'keep' : 'up';
+    Store.save('pace', pace);
+    renderTitle();
+    const again = $('paceSeg').querySelector('[data-pace="' + pace + '"]');
+    if (again) again.focus();
+  });
+  $('fromSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    startLevel = Number(b.dataset.lv) || 1;
+    renderTitle();
+    const again = $('fromSeg').querySelector('[data-lv="' + startLevel + '"]');
+    if (again) again.focus();
+  });
   $('b-sound').addEventListener('click', toggleSound);
   $('b-sound-title').addEventListener('click', toggleSound);
   $('b-quit').addEventListener('click', quit);
