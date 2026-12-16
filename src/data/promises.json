@@ -139,9 +139,9 @@
     "due": 96,
     "text": "アルゼンチンのルシアの1987年を書き、葉子が日本で見たのと同じ船でつなぐ",
     "forecast": 55,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 96,
+    "reason": "ルシアの42〜53歳（1976〜1987年）を書き、1987年12月、ダニエルと港で日本の鋼板の船を見る行に葉子をつないだ。"
   },
   {
     "made": 90,
@@ -247,6 +247,24 @@
     "due": 100,
     "text": "「今日の1問」を今日解いた人の数を、トップに出す（サーバーで数える）",
     "forecast": 40,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 96,
+    "due": 99,
+    "text": "パズルを「このレベルのまま」でも遊べる形を、ダイヤのほかに2本（席替え・回覧板）にも付ける",
+    "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 96,
+    "due": 97,
+    "text": "次の回で、ハンナを2年以上書き進める（1971年から）",
+    "forecast": 70,
     "result": null,
     "settled": null,
     "reason": ""

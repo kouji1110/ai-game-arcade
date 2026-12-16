@@ -18,6 +18,11 @@
   let game = null;
   let cur = null;
   let startLevel = 1;
+  // 'up' = 解くたびにレベルが上がる / 'keep' = 選んだレベルのまま次々に出る
+  let pace = 'up';
+  try {
+    if (localStorage.getItem('daiya:pace') === 'keep') pace = 'keep';
+  } catch (e) {}
   let toastTimer = 0;
   let doneTimer = 0;
 
@@ -37,7 +42,8 @@
     return L.hash32(parseInt(ymd.replace(/-/g, ''), 10) + 0x4d49);
   }
   const dailyPuzzle = (i) => L.generate(L.hash32(game.base + 7919 * (i + 1)) % 1000003, DAILY_TIERS[i]);
-  const endlessPuzzle = (lv) => L.generate(L.hash32(game.base + 104729 * lv) % 1000003, tierOfLevel(lv));
+  // 同じレベルのままでも毎回ちがう問題になるよう、何問目かも種にまぜる
+  const endlessPuzzle = (lv, n) => L.generate(L.hash32(game.base + 104729 * lv + 15485863 * (n || 0)) % 1000003, tierOfLevel(lv));
 
   // ---------- 小さな道具 ----------
   function setScreen(name) {
@@ -78,12 +84,15 @@
     $('dailySub').textContent = sub;
     $('goDaily').classList.toggle('primary', !d.finished);
     $('goEndless').classList.toggle('primary', d.finished);
-    $('endlessSub').textContent = best > 0 ? 'さいこう レベル' + best + 'まで・どんどん大きくなる' : 'レベルがどんどん上がる';
-    const opts = [1, 3, 6].filter((lv) => lv === 1 || best >= lv);
+    if (pace === 'keep') $('endlessSub').textContent = 'レベル' + startLevel + 'のまま、次々に出てくる';
+    else $('endlessSub').textContent = best > 0 ? 'さいこう レベル' + best + 'まで・どんどん大きくなる' : 'レベルがどんどん上がる';
+    for (const b of $('paceSeg').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.pace === pace));
+    const opts = [1, 3, 6, 8, 10].filter((lv) => lv === 1 || best >= lv);
     if (opts.indexOf(startLevel) < 0) startLevel = 1;
+    $('fromLabel').textContent = pace === 'keep' ? '遊ぶレベル' : 'はじめるレベル';
     $('fromRow').hidden = opts.length < 2;
     $('fromSeg').innerHTML = opts
-      .map((lv) => '<button data-lv="' + lv + '" aria-pressed="' + (lv === startLevel) + '" aria-label="レベル' + lv + 'から">' + lv + '</button>')
+      .map((lv) => '<button data-lv="' + lv + '" aria-pressed="' + (lv === startLevel) + '" aria-label="レベル' + lv + (pace === 'keep' ? '' : 'から') + '">' + lv + '</button>')
       .join('');
     const days = K.loadDays();
     const st = K.currentStreak();
@@ -130,9 +139,9 @@
   }
   function startEndless() {
     const lv = startLevel;
-    game = { mode: 'endless', base: L.hash32((Date.now() / 1000) | 0), level: lv, from: lv, cleared: 0, prevBest: K.loadBest() };
+    game = { mode: 'endless', keep: pace === 'keep', base: L.hash32((Date.now() / 1000) | 0), level: lv, from: lv, cleared: 0, prevBest: K.loadBest() };
     S.close();
-    startPuzzle(endlessPuzzle(lv));
+    startPuzzle(endlessPuzzle(lv, 0));
   }
   function startTutorial(then) {
     game = { mode: 'tutorial', then: then || null, base: 1 };
@@ -161,7 +170,7 @@
       $('modeLabel').textContent = '今日の問題 ' + (g.idx + 1) + '/3';
       $('subLabel').textContent = sizeText(p.tier);
     } else if (g.mode === 'endless') {
-      $('modeLabel').textContent = 'どんどん遊ぶ レベル' + g.level;
+      $('modeLabel').textContent = 'どんどん遊ぶ レベル' + g.level + (g.keep ? '・' + (g.cleared + 1) + '問目' : '');
       $('subLabel').textContent = sizeText(p.tier);
     } else {
       $('modeLabel').textContent = 'れんしゅう';
@@ -448,7 +457,8 @@
       g.cleared++;
       K.saveBest(g.level);
       K.publishRecord();
-      K.postResult('ダイヤ どんどん遊ぶ レベル' + g.level + '（' + sizeText(cur.puzzle.tier) + '）まで完成\n' + g.cleared + '問つづけて、ダイヤを組みました');
+      if (g.keep) K.postResult('ダイヤ レベル' + g.level + '（' + sizeText(cur.puzzle.tier) + '）のまま\n' + g.cleared + '問つづけて、ダイヤを組みました');
+      else K.postResult('ダイヤ どんどん遊ぶ レベル' + g.level + '（' + sizeText(cur.puzzle.tier) + '）まで完成\n' + g.cleared + '問つづけて、ダイヤを組みました');
     }
     doneTimer = setTimeout(() => S.solved(result), 900);
   }
@@ -460,6 +470,7 @@
       g.idx++;
       return startPuzzle(dailyPuzzle(g.idx));
     }
+    if (g.keep) return startPuzzle(endlessPuzzle(g.level, g.cleared));
     g.level++;
     g.prevBest = Math.max(g.prevBest, g.level - 1);
     startPuzzle(endlessPuzzle(g.level));
@@ -559,6 +570,18 @@
   $('goEndless').addEventListener('click', () => begin('endless'));
   $('goTutorial').addEventListener('click', () => startTutorial(null));
   $('goHelp').addEventListener('click', () => S.help());
+  $('paceSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    pace = b.dataset.pace === 'keep' ? 'keep' : 'up';
+    try {
+      localStorage.setItem('daiya:pace', pace);
+    } catch (err) {}
+    K.sfx('pick');
+    renderTitle();
+    const again = $('paceSeg').querySelector('[data-pace="' + pace + '"]');
+    if (again) again.focus();
+  });
   $('fromSeg').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;

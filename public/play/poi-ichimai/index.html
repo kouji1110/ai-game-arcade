@@ -282,14 +282,28 @@
           y: ((e.clientY - rect.top) * dpr - offsetY) / scale,
         };
       }
+      // On touch, hold the poi about a finger's width above the finger so it and
+      // the fish stay visible. Near the bottom of the screen the gap shrinks, so
+      // the bottom of the tub can still be reached.
+      const TOUCH_LIFT_CSS = 64;
+      function touchLift(p) {
+        const rect = canvas.getBoundingClientRect();
+        const perCss = canvas.width / rect.width / scale; // logical units per CSS pixel
+        const full = TOUCH_LIFT_CSS * perCss;
+        const bottom = (canvas.height - offsetY) / scale; // logical y of the screen bottom
+        return clamp(Math.min(full, bottom - p.y), 0, full);
+      }
       function aimFrom(e) {
         const p = toLogical(e);
-        // On touch, hold the poi a little above the finger so it stays visible.
-        const lift = e.pointerType === 'touch' ? 56 : 0;
+        const lift = e.pointerType === 'mouse' ? 0 : touchLift(p);
         poi.tx = clamp(p.x, KIDS ? TUB.x + 14 : 0, KIDS ? TUB.x + TUB.w - 14 : W);
         poi.ty = clamp(p.y - lift, KIDS ? TUB.y + 14 : 0, KIDS ? TUB.y + TUB.h - 14 : H);
       }
       let activePointer = null;
+      // Touch has no hover: once fish are on the poi, putting a finger down only
+      // moves it (it never goes back into the water) until they are in the bowl.
+      let fingerCarry = false;
+      let usingTouch = false;
       canvas.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         ac();
@@ -306,11 +320,18 @@
         }
         if (state !== 'playing') return;
         usingKeys = false;
+        usingTouch = e.pointerType !== 'mouse';
         activePointer = e.pointerId;
         try {
           canvas.setPointerCapture(e.pointerId);
         } catch (err) {}
         aimFrom(e);
+        if (usingTouch && carried.length) {
+          // glide over to the finger; no dip
+          fingerCarry = true;
+          return;
+        }
+        fingerCarry = false;
         // jump the poi to the new spot while still above the water
         if (poi.depth === 0) {
           poi.x = poi.px = poi.tx;
@@ -327,6 +348,10 @@
       function endPointer(e) {
         if (activePointer !== e.pointerId) return;
         activePointer = null;
+        if (fingerCarry) {
+          fingerCarry = false;
+          return;
+        }
         if (state === 'playing') pressUp();
       }
       canvas.addEventListener('pointerup', endPointer);
@@ -1219,7 +1244,7 @@
         }
         drawHud();
 
-        if (!KIDS && state === 'playing' && time - startHintT < 7 && count === 0) {
+        if (!KIDS && state === 'playing' && time - startHintT < 7 && count === 0 && !carried.length) {
           ctx.fillStyle = 'rgba(20,14,14,0.6)';
           roundRect(TUB.x + 80, TUB.y + TUB.h - 64, TUB.w - 160, 44, 22);
           ctx.fill();
@@ -1227,6 +1252,16 @@
           ctx.textAlign = 'center';
           ctx.font = '15px "Hiragino Sans", "Noto Sans JP", sans-serif';
           ctx.fillText(usingKeys ? 'Space を押すと沈め、はなすとすくう' : '押すと沈め、はなすとすくう。おわんまで運ぶ', TUB.x + TUB.w / 2, TUB.y + TUB.h - 37);
+        }
+
+        if (!KIDS && state === 'playing' && usingTouch && carried.length && count < 2) {
+          ctx.fillStyle = 'rgba(20,14,14,0.6)';
+          roundRect(TUB.x + 60, TUB.y + 12, TUB.w - 120, 44, 22);
+          ctx.fill();
+          ctx.fillStyle = '#ffe3a0';
+          ctx.textAlign = 'center';
+          ctx.font = '700 17px "Hiragino Sans", "Noto Sans JP", sans-serif';
+          ctx.fillText('指でなぞって おわんへ（いまは沈みません）', TUB.x + TUB.w / 2, TUB.y + 40);
         }
 
         if (KIDS && state === 'playing' && time - startHintT < 6 && count === 0) {
@@ -1251,7 +1286,7 @@
               { t: '押して沈める → 金魚が上に来たら はなしてすくう → おわんへ', c: '#ffe3a0' },
               { t: '水の中で速く動かすと紙が弱る。濡れた紙は重みにも弱い。' },
               { t: 'ふちの近くですくうと、やぶれにくい。', c: 'rgba(246,233,214,0.65)' },
-              { t: '' },
+              { t: '指のときは、ポイが指の少し上に出ます。すくったあとは、なぞるだけで沈みません。', c: 'rgba(246,233,214,0.65)', f: '13px "Hiragino Sans", "Noto Sans JP", sans-serif' },
               { t: `さいこう ${save.best}点 ／ ${save.bestCount}匹`, c: 'rgba(246,233,214,0.55)', f: '14px "Hiragino Sans", "Noto Sans JP", sans-serif' },
             ],
             'タップ / Space ではじめる',

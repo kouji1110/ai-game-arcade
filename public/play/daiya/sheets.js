@@ -76,6 +76,15 @@ window.DaiyaSheets = function (api) {
       );
     }
     const fresh = g.level > g.prevBest;
+    if (g.keep) {
+      return show(
+        K.markHtml(mark) + '<h2 id="sheetTitle">レベル' + g.level + ' 完成</h2>' + statLine(result) + '<p class="strong">このレベルで ' + g.cleared + '問目</p>' +
+          '<div class="btns"><button class="btn primary" data-act="next">次の問題へ（レベル' + g.level + 'のまま）</button>' +
+          '<button class="btn plain" data-act="title">ここでやめる</button></div>',
+        { next: api.next, title: api.goTitle },
+        { clear: true },
+      );
+    }
     show(
       K.markHtml(mark) + '<h2 id="sheetTitle">レベル' + g.level + ' 完成</h2>' + statLine(result) + (fresh ? '<p class="strong">さいこう記録です</p>' : '') +
         '<div class="btns"><button class="btn primary" data-act="next">レベル' + (g.level + 1) + 'へ（' + api.sizeText(api.tierOfLevel(g.level + 1)) + '）</button>' +
