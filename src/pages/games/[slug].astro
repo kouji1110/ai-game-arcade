@@ -49,6 +49,7 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
       <div class="play-bar">
         <button type="button" id="play-close"><span aria-hidden="true">←</span> とじる</button>
         <span class="play-bar-title">{title}</span>
+        <span class="play-bar-here" data-here-mini hidden></span>
       </div>
       <div class="play-frame">
         <iframe
@@ -82,6 +83,18 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
     <a href={src} target="_blank" rel="noopener">新しいタブで開く</a>
     <RecordBadge slug={game.id} variant="detail" />
   </div>
+
+  {/* いま同じゲームを開いている人 (server/routes/here.ts). Stays hidden when the server is not there. */}
+  <section class="here" id="here" data-slug={game.id} aria-label="いま同じゲームを開いている人" hidden>
+    <div class="here-row">
+      <span class="here-dots" data-here-dots aria-hidden="true"><i class="here-me"></i></span>
+      <p class="here-line" data-here-line></p>
+    </div>
+    <div class="here-row">
+      <button type="button" class="btn btn-quiet here-knock" data-here-knock hidden>合図を送る</button>
+      <p class="here-said" data-here-said role="status"></p>
+    </div>
+  </section>
 
   <section class="game-info">
     <p>{description}</p>
@@ -120,9 +133,130 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
   import { DAILY_GAMES, dailyKey } from '../../lib/daily';
   import { jstDayKey } from '../../lib/artworks';
   import { postSolve, reportSolves, safeStorage } from '../../lib/solves';
+  import { KNOCK_GAP_MS, dotCount, hereLine, knockKind, newHereId, nextDelay, postHere, signalText, type HereSignal } from '../../lib/here';
+
+  /**
+   * いま同じゲームを開いている人: dots for the people here now, and 合図 (a knock) to send and
+   * answer. Calls the server every few seconds while the page is visible; says goodbye when hidden.
+   */
+  function startHere(signal: AbortSignal) {
+    const box = document.getElementById('here');
+    const slug = box?.dataset.slug ?? '';
+    const noop = { send: (_kind: HereSignal) => undefined };
+    if (!box || !slug) return noop;
+    const dots = box.querySelector<HTMLElement>('[data-here-dots]');
+    const line = box.querySelector<HTMLElement>('[data-here-line]');
+    const said = box.querySelector<HTMLElement>('[data-here-said]');
+    const knock = box.querySelector<HTMLButtonElement>('[data-here-knock]');
+    const mini = document.querySelector<HTMLElement>('[data-here-mini]');
+    const id = newHereId();
+    let after = 0;
+    let others = 0;
+    let lastKnockAt: number | null = null;
+    let sentAt = -Infinity;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let saidTimer: ReturnType<typeof setTimeout> | undefined;
+    let busy = false;
+
+    const paintKnock = () => {
+      if (!knock) return;
+      const now = Date.now();
+      knock.hidden = others === 0;
+      const waiting = now - sentAt < KNOCK_GAP_MS;
+      knock.disabled = waiting;
+      knock.textContent = waiting ? '送りました' : knockKind(lastKnockAt, now) === 'reply' ? '合図を返す' : '合図を送る';
+      knock.classList.toggle('btn-hi', !waiting && knockKind(lastKnockAt, now) === 'reply');
+      knock.classList.toggle('btn-quiet', waiting || knockKind(lastKnockAt, now) !== 'reply');
+    };
+    const paint = () => {
+      box.hidden = false;
+      if (line) line.textContent = hereLine(others);
+      if (dots) {
+        const { dots: n, more } = dotCount(others);
+        dots.replaceChildren(document.createElement('i'));
+        dots.firstElementChild?.classList.add('here-me');
+        for (let i = 0; i < n; i++) dots.append(document.createElement('i'));
+        if (more) {
+          const b = document.createElement('b');
+          b.textContent = `+${more}`;
+          dots.append(b);
+        }
+      }
+      if (mini) {
+        mini.hidden = others === 0;
+        mini.textContent = `ほかに${others}人`;
+      }
+      paintKnock();
+    };
+    const show = (kind: HereSignal) => {
+      const text = signalText(kind);
+      if (said) said.textContent = text;
+      if (mini) {
+        mini.hidden = false;
+        mini.textContent = text;
+      }
+      box.classList.remove('here-ping');
+      void box.offsetWidth;
+      box.classList.add('here-ping');
+      clearTimeout(saidTimer);
+      saidTimer = setTimeout(() => {
+        if (said?.textContent === text) said.textContent = '';
+        box.classList.remove('here-ping');
+        paint();
+      }, 12_000);
+    };
+    const call = async (kind?: HereSignal | 'leave') => {
+      const reply = await postHere({ slug, id, kind, after }, kind === 'leave' ? undefined : signal);
+      if (signal.aborted || kind === 'leave') return reply;
+      if (reply) {
+        others = reply.others;
+        after = Math.max(after, reply.last);
+        paint();
+        for (const e of reply.events) {
+          if (e.kind === 'knock') lastKnockAt = Date.now();
+          show(e.kind);
+        }
+        paintKnock();
+        if (reply.events.some((e) => e.kind === 'knock')) setTimeout(paintKnock, 20_100);
+      }
+      return reply;
+    };
+    const loop = async () => {
+      clearTimeout(timer);
+      if (document.hidden || signal.aborted) return;
+      busy = true;
+      const reply = await call();
+      busy = false;
+      if (!signal.aborted && !document.hidden) timer = setTimeout(loop, nextDelay(others, !reply));
+    };
+    knock?.addEventListener('click', () => {
+      const kind = knockKind(lastKnockAt, Date.now());
+      sentAt = Date.now();
+      lastKnockAt = null;
+      if (said) said.textContent = kind === 'reply' ? '合図を返しました' : '合図を送りました。返ってくるかな';
+      paintKnock();
+      setTimeout(paintKnock, KNOCK_GAP_MS + 50);
+      void call(kind);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        clearTimeout(timer);
+        void call('leave');
+      } else if (!busy) void loop();
+    }, { signal });
+    addEventListener('pagehide', () => void call('leave'), { signal });
+    signal.addEventListener('abort', () => {
+      clearTimeout(timer);
+      clearTimeout(saidTimer);
+      void call('leave');
+    });
+    void loop();
+    return { send: (kind: HereSignal) => void call(kind) };
+  }
 
   onPage('game-detail', (signal) => {
     if (!document.getElementById('player')) return;
+    const here = startHere(signal);
     // 今日の問題を解き終えたら（ゲームが arcade:daily:<slug> に日付を書いたら）、人数に数えてもらう
     const dailySlug = (document.getElementById('share-btn') as HTMLElement | null)?.dataset.slug ?? '';
     if (DAILY_GAMES.some((d) => d.slug === dailySlug)) {
@@ -130,7 +264,9 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
         'storage',
         (event) => {
           if (event.key !== dailyKey(dailySlug)) return;
-          void reportSolves([dailySlug], jstDayKey(new Date()), safeStorage(), (body) => postSolve(body, signal));
+          void reportSolves([dailySlug], jstDayKey(new Date()), safeStorage(), (body) => postSolve(body, signal)).then((sent) => {
+            if (sent > 0) here.send('solve');
+          });
         },
         { signal },
       );
@@ -310,6 +446,7 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
       if (!text) return;
       lastResult = text;
       refreshShare();
+      here.send('round');
     }, { signal });
     // Size the game so all of it, and the row of buttons under it, fits in the window
     // without scrolling. CSS alone cannot know how tall the header and title came out.

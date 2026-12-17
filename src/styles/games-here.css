@@ -1,0 +1,116 @@
+/*
+ * いま同じゲームを開いている人 (games/[slug].astro): a dot for you, a dot for each other
+ * person, and 合図 to knock and answer. The strip lights up yellow when a signal arrives.
+ */
+.here {
+  display: grid;
+  gap: 10px;
+  margin: -24px 0 40px;
+  padding: 16px 20px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  transition: background 0.3s;
+}
+
+.here[hidden] {
+  display: none;
+}
+
+.here.here-ping {
+  background: var(--hi-soft);
+}
+
+.here-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-width: 0;
+}
+
+.here-row:last-child:has(.here-knock[hidden]):has(.here-said:empty) {
+  display: none;
+}
+
+.here-dots {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.here-dots i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--muted);
+  opacity: 0.55;
+}
+
+.here-dots i.here-me {
+  background: var(--text);
+  opacity: 1;
+}
+
+.here-ping .here-dots i:not(.here-me) {
+  background: var(--hi);
+  opacity: 1;
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+
+.here-dots b {
+  font-family: var(--display);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+
+.here-line {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.here-knock {
+  min-height: 44px;
+}
+
+.here-knock.btn-quiet {
+  background: var(--bg);
+}
+
+.here-knock:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.here-said {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.play-bar-here {
+  flex: none;
+  margin-left: auto;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.play-bar-here[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .here {
+    transition: none;
+  }
+}
