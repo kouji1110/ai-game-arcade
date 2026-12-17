@@ -10,8 +10,13 @@
   --hi-soft: #fff7ad;
   --on-hi: #0f1014;
   --bam: #5f9b57;
+  --bam-node: #3f7539;
+  --bam-in: #e6edcf;
+  --water: #aad3dc;
   --noodle: #ffffff;
   --track: #dfe2e8;
+  --track-node: #cdd1d9;
+  --track-in: #eef0f3;
   --dim: rgba(15, 16, 20, 0.42);
 }
 @media (prefers-color-scheme: dark) {
@@ -23,9 +28,14 @@
     --line: #2a2c34;
     --soft: #23252c;
     --hi-soft: #3d3800;
-    --bam: #6aa862;
-    --noodle: #eef3ec;
+    --bam: #4f8a48;
+    --bam-node: #345f30;
+    --bam-in: #2f3a28;
+    --water: #2d5560;
+    --noodle: #f4f1e4;
     --track: #2a2c34;
+    --track-node: #23252c;
+    --track-in: #1c1d22;
     --dim: rgba(0, 0, 0, 0.6);
   }
 }
@@ -367,35 +377,76 @@ h1 {
   fill: var(--ink);
   text-anchor: middle;
 }
-.edge {
+.tube path {
   fill: none;
   stroke-linecap: round;
   transition: stroke 0.15s, stroke-width 0.15s;
 }
-.edge.empty {
-  stroke: var(--track);
-  stroke-width: 8;
-}
-.edge.live {
+.tube.live .edge {
   stroke: var(--bam);
 }
-.noodle {
-  fill: none;
-  stroke: var(--noodle);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-dasharray: 1 15;
-  animation: run 0.8s linear infinite;
+.tube.empty .edge {
+  stroke: var(--track);
 }
+/* 竹の節: 少し太い、濃い輪を一定の間隔で */
+.tube .knots {
+  stroke-linecap: butt;
+  stroke-dasharray: 3 44;
+  stroke-dashoffset: -20;
+}
+.tube.live .knots {
+  stroke: var(--bam-node);
+}
+.tube.empty .knots {
+  stroke: var(--track-node);
+}
+/* 割った竹の内側 */
+.tube.live .inner {
+  stroke: var(--bam-in);
+}
+.tube.empty .inner {
+  stroke: var(--track-in);
+}
+.tube .water {
+  stroke: var(--water);
+  stroke-dasharray: 18 10;
+  animation: run-water 1.2s linear infinite;
+}
+.tube.empty .water {
+  display: none;
+}
+@keyframes run-water {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+.noodle path {
+  stroke: var(--noodle);
+  stroke-width: 2.2;
+  stroke-dasharray: 26 22;
+  animation: run 0.9s linear infinite;
+}
+.noodle .s1 {
+  stroke-dashoffset: -9;
+  animation-duration: 1.05s;
+}
+.noodle .s2 {
+  stroke-dashoffset: -21;
+}
+.noodle .s0 {
+  stroke-dashoffset: -33;
+  animation-duration: 0.8s;
+}
+.noodle path.off,
 .noodle.off {
   display: none;
 }
-#board.solved .noodle {
+#board.solved .noodle path {
   animation-duration: 0.3s;
 }
 @keyframes run {
   to {
-    stroke-dashoffset: -16;
+    stroke-dashoffset: -48;
   }
 }
 .lbl rect {
@@ -479,6 +530,29 @@ h1 {
 .bowl .body {
   fill: var(--soft);
   transition: fill 0.2s;
+}
+.bowl .foot {
+  stroke: var(--sub);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.bowl .mouth {
+  fill: var(--water);
+}
+.bowl .coil path {
+  fill: none;
+  stroke: var(--noodle);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.bowl .coil path.over {
+  stroke: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .noodle path,
+  .tube .water {
+    animation: none;
+  }
 }
 .bowl .rim {
   stroke: var(--ink);

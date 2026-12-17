@@ -234,12 +234,20 @@ function buildBoard() {
       const y2 = b.y - (p.nodes[c].kind === 'b' ? 24 : 0);
       const ym = (y1 + y2) / 2;
       const d = 'M' + a.x + ' ' + y1 + 'C' + a.x + ' ' + ym + ' ' + b.x + ' ' + ym + ' ' + b.x + ' ' + y2;
-      const path = el('path', { class: 'edge empty', d }, gEdge);
-      const noodle = el('path', { class: 'noodle off', d }, gEdge);
+      // 竹の樋: 外の皮・節・内側・水・そうめん3本（流れていないときは乾いた竹）
+      const tube = el('g', { class: 'tube empty' }, gEdge);
+      const path = el('path', { class: 'edge', d }, tube);
+      const knots = el('path', { class: 'knots', d }, tube);
+      const inner = el('path', { class: 'inner', d }, tube);
+      const water = el('path', { class: 'water', d }, tube);
+      const noodle = el('g', { class: 'noodle off' }, tube);
+      const strands = [-1, 0, 1].map((k) =>
+        el('path', { class: 's' + (k + 1), d, transform: 'translate(' + k * 2.6 + ' 0)' }, noodle),
+      );
       const lbl = el('g', { class: 'lbl off', transform: 'translate(' + (a.x + b.x) / 2 + ' ' + (y1 + y2) / 2 + ')' }, gLbl);
       const rect = el('rect', { x: -13, y: -10, width: 26, height: 20, rx: 10 }, lbl);
       const text = el('text', { y: 4.5 }, lbl);
-      refs.edges.push({ id: nd.id, side, path, noodle, lbl, rect, text });
+      refs.edges.push({ id: nd.id, side, tube, path, knots, inner, water, noodle, strands, lbl, rect, text });
     });
   });
   // 流し口・分かれ目・合流点・お椀
@@ -276,12 +284,16 @@ function buildBoard() {
       el('circle', { r: 7 }, g);
     } else {
       const g = el('g', { class: 'bowl', transform: 'translate(' + x + ' ' + y + ')' }, gNode);
+      el('path', { class: 'foot', d: 'M-12 41H12' }, g);
       el('path', { class: 'body', d: 'M-31 -22H31V4A31 33 0 0 1 -31 4Z' }, g);
+      // お椀の口: 水の面と、届いたそうめんのとぐろ
+      el('ellipse', { class: 'mouth', cx: 0, cy: -22, rx: 31, ry: 6 }, g);
+      const coil = el('g', { class: 'coil' }, g);
       el('path', { class: 'rim', d: 'M-31 -22H31' }, g);
       const now = el('text', { class: 'now', y: 3 }, g);
       const want = el('text', { y: 20 }, g);
       want.textContent = 'ほしい ' + nd.order;
-      refs.bowl[nd.id] = { g, now };
+      refs.bowl[nd.id] = { g, now, coil, shown: -1 };
     }
     // 2本以上が合わさるノードには、合計を出す
     if (indeg[nd.id] >= 2 && nd.kind !== 'b') {
@@ -291,6 +303,19 @@ function buildBoard() {
       refs.tot[nd.id] = { g: t, text };
     }
   });
+}
+
+// お椀の口に見える、そうめんのすじ。本数が多いほど重なる（多すぎるときは5すじまで）
+function coilFor(n, order) {
+  if (n <= 0) return '';
+  const k = Math.min(5, n);
+  let out = '';
+  for (let i = 0; i < k; i++) {
+    const x = -20 + (40 * (i + 0.5)) / k;
+    const dy = i % 2 ? 1.5 : -1.5;
+    out += '<path d="M' + (x - 9).toFixed(1) + ' ' + (-22 + dy) + 'q4.5 -4 9 0t9 0"/>';
+  }
+  return out + (n > order ? '<path class="over" d="M22 -30l4 -5M26 -28l5 -3"/>' : '');
 }
 
 function iconFor(setting) {
@@ -307,9 +332,15 @@ function update(quiet) {
   refs.edges.forEach((e) => {
     const c = f.out[e.id][e.side];
     const live = c > 0;
-    e.path.setAttribute('class', 'edge ' + (live ? 'live' : 'empty'));
-    if (live) e.path.setAttribute('stroke-width', (8 + 10 * Math.sqrt(c / p.n)).toFixed(1));
-    else e.path.removeAttribute('stroke-width');
+    e.tube.setAttribute('class', 'tube ' + (live ? 'live' : 'empty'));
+    // 本数が多いほど太い樋に見える（外の皮・節・内側を同じ割合で）
+    const w = live ? 11 + 9 * Math.sqrt(c / p.n) : 10;
+    e.path.setAttribute('stroke-width', w.toFixed(1));
+    e.knots.setAttribute('stroke-width', (w + 3).toFixed(1));
+    e.inner.setAttribute('stroke-width', (w - 5).toFixed(1));
+    e.water.setAttribute('stroke-width', Math.max(2, w - 8).toFixed(1));
+    // そうめんは本数に合わせて1〜3すじ
+    e.strands.forEach((sp, k) => sp.classList.toggle('off', !live || k >= Math.min(3, c)));
     e.noodle.setAttribute('class', 'noodle' + (live ? '' : ' off'));
     e.lbl.setAttribute('class', 'lbl' + (live ? '' : ' off'));
     if (live) {
@@ -339,6 +370,10 @@ function update(quiet) {
     if (!ok) wrong++;
     r.g.classList.toggle('ok', ok);
     r.now.innerHTML = '<tspan>いま </tspan><tspan class="big">' + n + '</tspan>';
+    if (r.shown !== n) {
+      r.shown = n;
+      r.coil.innerHTML = coilFor(n, b.order);
+    }
     r.g.setAttribute('aria-label', 'お椀、いま' + n + '本、ほしい' + b.order + '本');
   });
   const st = $('status');
