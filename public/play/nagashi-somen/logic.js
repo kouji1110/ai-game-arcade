@@ -235,10 +235,12 @@ function indegrees(nodes) {
 }
 
 /** level のむずかしさの問題を、種 seed から作る。同じ (seed, level) なら、いつも同じ問題。 */
-export function generate(seed, level) {
+export function generate(seed, level, opts) {
   const pr = params(level);
   let best = null;
-  const MAX_TRIES = level >= 8 ? 9000 : level >= 6 ? 3000 : 300;
+  // 2026-12-17 までの「今日の問題」は、解答が複数のものを含めて当時のまま（legacy）。それ以降のレベル7以上は、かならず答え1つ
+  const strict = level >= 7 && !(opts && opts.legacy);
+  const MAX_TRIES = strict ? 400000 : level >= 8 ? 9000 : level >= 6 ? 3000 : 300;
   for (let t = 0; t < MAX_TRIES; t++) {
     const rnd = mulberry32(hash32((seed | 0) * 7919 + t * 104729 + level));
     const b = build(rnd, level, pr);
@@ -270,7 +272,7 @@ export function generate(seed, level) {
     if (start.every((s, i) => s === sol[i])) continue;
     p.start = start;
     p.solution = sol;
-    const cap = Math.max(pr.maxSolutions + 1, 12);
+    const cap = strict ? 2 : Math.max(pr.maxSolutions + 1, 12);
     const cnt = countSolutions(p, cap);
     p.nSolutions = cnt;
     if (!best || cnt < best.nSolutions) best = p;
@@ -279,7 +281,8 @@ export function generate(seed, level) {
       return finish(p);
     }
   }
-  return best ? finish(best) : fallback(seed, level);
+  // strict のときは、答えが1つのものだけを返す（作れなければ、かならず答え1つの小さな問題）
+  return best && (!strict || best.nSolutions === 1) ? finish(best) : fallback(seed, level);
 }
 function finish(p) {
   // 答えが複数あるときも、画面で使う solution は「ほんとうに解ける設定」
@@ -302,8 +305,10 @@ export const DAILY_LEVELS = [2, 5, 8];
 export function dailyBase(ymd) {
   return hash32(parseInt(ymd.replace(/-/g, ''), 10) + 0x50ee);
 }
+export const LEGACY_UNTIL = 20261217; // この日までの問題は、答えが複数のこともあった作り方のまま
 export function dailyPuzzle(ymd, i) {
-  return generate(hash32(dailyBase(ymd) + 7919 * (i + 1)) % 1000003, DAILY_LEVELS[i]);
+  const legacy = parseInt(ymd.replace(/-/g, ''), 10) <= LEGACY_UNTIL;
+  return generate(hash32(dailyBase(ymd) + 7919 * (i + 1)) % 1000003, DAILY_LEVELS[i], { legacy });
 }
 /** どんどん遊ぶ。同じレベルでも、n（何問目か）がちがえば別の問題。 */
 export function endlessPuzzle(base, level, n) {

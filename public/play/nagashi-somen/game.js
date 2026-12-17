@@ -629,5 +629,3 @@ window.addEventListener('resize', layout);
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 
 renderTitle();
-// 画面の確認や動作テストから触るための取っ手
-window.__somen = { get cur() { return cur; }, get game() { return game; }, tap: tapJunction, isSolved, dailyBase };

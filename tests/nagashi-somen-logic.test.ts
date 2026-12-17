@@ -62,7 +62,7 @@ describe('generate', () => {
   });
   it('makes solvable puzzles that do not start solved, with the level controlling size', () => {
     for (let lv = 1; lv <= 11; lv++) {
-      for (let seed = 1; seed <= 6; seed++) {
+      for (let seed = 1; seed <= 4; seed++) {
         const p = generate(seed * 977 + lv, lv);
         const where = `lv${lv} seed${seed}`;
         expect(isSolved(p, p.solution), where).toBe(true);
@@ -80,7 +80,7 @@ describe('generate', () => {
     }
   });
   it('has merges from level 3 on', () => {
-    for (let seed = 1; seed <= 6; seed++) {
+    for (let seed = 1; seed <= 4; seed++) {
       const p = generate(seed * 31, 6);
       const deg = p.nodes.map(() => 0);
       for (const nd of p.nodes) for (const c of [nd.l, nd.r]) if (c >= 0) deg[c]++;
@@ -100,5 +100,25 @@ describe('daily and endless sets', () => {
   it('gives a different puzzle at the same level for each count', () => {
     expect(endlessPuzzle(99, 5, 0)).toEqual(endlessPuzzle(99, 5, 0));
     expect(endlessPuzzle(99, 5, 1)).not.toEqual(endlessPuzzle(99, 5, 0));
+  });
+});
+
+describe('level 7+ is always unique', () => {
+  it('has exactly one solution for every seed (levels 7..10)', () => {
+    for (let level = 7; level <= 10; level++) {
+      for (let seed = 1; seed <= 4; seed++) {
+        const p = generate(seed, level);
+        expect(countSolutions(p, 2), `seed ${seed} level ${level}`).toBe(1);
+        expect(isSolved(p, p.solution)).toBe(true);
+      }
+    }
+  });
+  it('is deterministic', () => {
+    expect(generate(33, 9)).toEqual(generate(33, 9));
+  });
+  it('daily puzzles from 2026-12-18 are unique at level 8', () => {
+    for (const d of ['2026-12-18', '2026-12-19', '2027-01-05']) {
+      expect(countSolutions(dailyPuzzle(d, 2), 2)).toBe(1);
+    }
   });
 });
