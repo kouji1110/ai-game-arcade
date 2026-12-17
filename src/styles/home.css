@@ -35,15 +35,32 @@
   margin: 0;
 }
 
-/* 今日の1本 */
+/* 今日の1本: one work picked for the day, a quiet row under the puzzles. */
+.today-pick {
+  margin-top: 28px;
+}
+
 .pick {
   position: relative;
-  display: block;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 12px 24px 12px 12px;
   border-radius: var(--r-lg);
   background: var(--surface);
-  overflow: hidden;
   color: var(--text);
   text-decoration: none;
+  transition: background 0.15s;
+}
+
+.pick.is-type {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-left: 24px;
+}
+
+.pick:hover {
+  background: var(--surface-2);
 }
 
 .pick[hidden] {
@@ -53,6 +70,7 @@
 .pick-art {
   display: block;
   aspect-ratio: 16 / 10;
+  border-radius: var(--r-md);
   overflow: hidden;
   background: var(--surface-2);
 }
@@ -62,39 +80,20 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s var(--ease);
-}
-
-.pick:hover .pick-art img {
-  transform: scale(1.03);
-}
-
-/* A story has no picture: its opening lines, set large on yellow, stand in for one. */
-.pick-type {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.5em;
-  height: 100%;
-  padding: 8% 9%;
-  background: var(--hi);
-  color: var(--on-hi);
-  font-family: var(--display);
-  font-size: clamp(1.1rem, 2.2vw, 1.7rem);
-  font-weight: 800;
-  line-height: 1.5;
 }
 
 .pick-text {
   display: block;
-  padding: 20px 132px 24px 24px;
+  min-width: 0;
+  padding: 8px 0;
 }
 
 .pick-label {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .pick-kind {
@@ -106,7 +105,7 @@
 .pick strong {
   display: block;
   font-family: var(--display);
-  font-size: var(--fs-2xl);
+  font-size: var(--fs-xl);
   font-weight: 800;
   line-height: 1.3;
   letter-spacing: -0.02em;
@@ -114,38 +113,82 @@
 
 .pick-desc {
   display: block;
-  margin-top: 6px;
+  margin-top: 4px;
   font-size: var(--fs-sm);
   color: var(--muted);
 }
 
+/* A story has no picture: a line of its opening, in the reading face. */
+.pick-quote {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--mincho);
+  font-size: var(--fs-sm);
+  line-height: 1.8;
+  color: var(--muted);
+}
+
 .pick-go {
-  position: absolute;
-  right: 24px;
-  bottom: 28px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 92px;
+  min-width: 88px;
   min-height: 48px;
   padding: 0 22px;
   border-radius: var(--r-pill);
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 800;
-  transition:
-    background 0.15s,
-    color 0.15s;
 }
 
-.pick:hover .pick-go {
-  background: var(--hi);
-  color: var(--on-hi);
+@media (max-width: 640px) {
+  .pick,
+  .pick.is-type {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px 12px 18px;
+  }
+
+  .pick-text {
+    padding: 0 8px;
+  }
+
+  .pick-go {
+    justify-self: start;
+    margin-left: 8px;
+  }
+}
+
+/* 今日の1問 on the first screen: picture on top, text below. */
+.top-daily {
+  margin: 0;
+}
+
+.top-daily .daily-one-card {
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: 24px;
+}
+
+.top-daily .daily-one-art {
+  aspect-ratio: 16 / 9;
+  height: auto;
+  min-height: 0;
+}
+
+.top-daily .daily-one-text {
+  padding: 20px 140px 0 24px;
+}
+
+.top-daily .daily-one-go {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  margin: 0;
 }
 
 /* 今日の問題: the daily puzzles, one tap from the top of the page. */
 .daily {
-  margin-top: 24px;
+  margin-top: 8px;
   scroll-margin-top: 88px;
 }
 

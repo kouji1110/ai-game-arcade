@@ -230,20 +230,6 @@
     flex: 1 1 auto;
   }
 
-  .pick-text {
-    padding: 16px 18px 76px;
-  }
-
-  .pick-go {
-    left: 18px;
-    right: 18px;
-    bottom: 16px;
-  }
-
-  .pick strong {
-    font-size: var(--fs-xl);
-  }
-
   .daily-grid {
     grid-template-columns: 1fr;
     gap: 8px;
@@ -253,21 +239,22 @@
     width: 88px;
   }
 
-  .daily-one-card {
-    grid-template-columns: 1fr;
+  .daily-one-text,
+  .top-daily .daily-one-text {
+    padding: 16px 18px 0;
   }
 
-  .daily-one-art {
-    min-height: 0;
-    aspect-ratio: 16 / 10;
-  }
-
-  .daily-one-text {
-    padding: 18px;
-  }
-
-  .daily-one-go {
+  .daily-one-go,
+  .top-daily .daily-one-go {
+    position: static;
+    margin: 16px 18px 0;
     align-self: stretch;
+  }
+
+  .top-daily .daily-one-card {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 18px;
   }
 
   .ai {
