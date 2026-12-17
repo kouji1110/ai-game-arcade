@@ -43,14 +43,16 @@ export function markSent(sent: readonly string[], solves: readonly Solve[]): str
   return all.sort().slice(-MAX_SENT);
 }
 
+/** Below this many people, a count says more about the empty room than about the puzzle, so it stays hidden. */
+export const SHOW_FROM = 3;
+
 /**
- * The line under a daily puzzle. `mine`: this browser finished it today. `quiet`: a small tile,
- * which says nothing until someone has solved it.
+ * The line under a daily puzzle: empty until SHOW_FROM people have solved it today
+ * (the 2026-12-18 weekly review: 「人のいないことを、いちばん目立つ場所で見せている」).
+ * `mine` and `quiet` are kept for callers; the count itself decides.
  */
-export function solversLine(n: number, mine: boolean, quiet = false): string {
-  if (n <= 0) return mine || quiet ? '' : '今日はまだだれも解いていません';
-  if (n === 1 && mine) return '今日解いたのは、まだあなただけです';
-  return `今日 ${n}人が解きました`;
+export function solversLine(n: number, _mine = false, _quiet = false): string {
+  return n >= SHOW_FROM ? `今日 ${n}人が解きました` : '';
 }
 
 interface Store {
@@ -137,6 +139,6 @@ export async function postSolveCount(body: Solve & { solver: string }, signal?: 
 export function solvedNote(place: number | null, total: number): string {
   if (place === 1) return '今日いちばん先に解きました';
   if (place && place > 1) return `今日 ${place}人目に解きました`;
-  if (total > 1) return `今日 ${total}人が解きました`;
-  return '今日解いたのは、まだあなただけです';
+  if (total >= SHOW_FROM) return `今日 ${total}人が解きました`;
+  return '';
 }

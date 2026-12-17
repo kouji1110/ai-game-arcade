@@ -8,13 +8,19 @@ export interface OnajiPuzzle {
 }
 export const GAP: number;
 export const NO_REPEAT_DAYS: number;
+export const SCHEDULE_AHEAD: number;
+export const SCHEDULE_GAP: number;
+export interface OnajiDay { day: string; year: number; slugs: string[] }
+export function hideSelf(line: string, person: { name: string; short: string }): string;
+export function fromEntry(data: OnajiData, entry: OnajiDay | undefined): OnajiCandidate | null;
+export function extendSchedule(schedule: OnajiDay[], data: OnajiData, today: string, ahead?: number): OnajiDay[];
 export function hash32(n: number): number;
 export function dayNumber(ymd: string): number;
-export function bestFour(data: OnajiData, year: number): OnajiCandidate['set'] | null;
-export function candidates(data: OnajiData): OnajiCandidate[];
+export function bestFour(data: OnajiData, year: number, gap?: number): OnajiCandidate['set'] | null;
+export function candidates(data: OnajiData, gap?: number): OnajiCandidate[];
 export function cycleOrder(n: number, c: number, memo?: Map<number, number[]>): number[];
 export function dayIndex(n: number, ymd: string): number;
 export function makePuzzle(data: OnajiData, cand: OnajiCandidate, seed: number): OnajiPuzzle;
-export function dailyPuzzle(data: OnajiData, ymd: string): OnajiPuzzle | null;
+export function dailyPuzzle(data: OnajiData, ymd: string, schedule?: OnajiDay[]): OnajiPuzzle | null;
 export function practicePuzzle(data: OnajiData, seed: number): OnajiPuzzle | null;
 export function countRight(puzzle: OnajiPuzzle, guess: number[]): number;

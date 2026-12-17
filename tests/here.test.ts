@@ -8,7 +8,7 @@ import { openDb } from '../server/db.ts';
 import { createRateLimiter } from '../server/guard.ts';
 import { migrations } from '../server/migrations.ts';
 import { KNOCK_GAP_MS as SERVER_GAP, STAY_MS, createRooms, gameSlugsFromFile, hereRoute, parseHere } from '../server/routes/here.ts';
-import { KNOCK_GAP_MS, dotCount, signalsStat, hereLine, knockKind, newHereId, nextDelay, signalText } from '../src/lib/here';
+import { KNOCK_GAP_MS, dotCount, hereLine, knockKind, newHereId, nextDelay, signalText } from '../src/lib/here';
 
 const slugs = new Set(['daiya', 'otsuri']);
 const A = 'aaaaaaaaaaaaaaaaaaaa';
@@ -135,7 +135,7 @@ describe('here (browser side)', () => {
   });
 
   it('says how many are here and what happened', () => {
-    expect(hereLine(0)).toContain('あなただけ');
+    expect(hereLine(0)).toBe('');
     expect(hereLine(2)).toContain('2人');
     expect(signalText('knock')).toContain('合図');
     expect(signalText('reply')).toContain('返って');
@@ -143,12 +143,6 @@ describe('here (browser side)', () => {
     expect(signalText('round')).toContain('遊び終えました');
   });
 
-  it('reads yesterday\'s signals for the home page', () => {
-    expect(signalsStat({ knocks: 7, replies: 3 })).toEqual({ replies: 3, note: '送られたのは7回' });
-    expect(signalsStat({ knocks: 0, replies: 0 })?.note).toBe('だれも送らなかった');
-    expect(signalsStat({ knocks: '1', replies: 0 })).toBeNull();
-    expect(signalsStat(null)).toBeNull();
-  });
 
   it('draws at most a few dots', () => {
     expect(dotCount(3)).toEqual({ dots: 3, more: 0 });

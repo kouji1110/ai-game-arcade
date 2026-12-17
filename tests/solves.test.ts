@@ -89,11 +89,11 @@ describe('solves in the browser', () => {
   });
 
   it('words the count plainly', () => {
-    expect(solversLine(0, false)).toBe('今日はまだだれも解いていません');
-    expect(solversLine(0, true)).toBe('');
-    expect(solversLine(0, false, true)).toBe('');
+    // small numbers stay hidden: they only show an empty room
+    expect(solversLine(0, false)).toBe('');
+    expect(solversLine(1, true)).toBe('');
+    expect(solversLine(2, false, true)).toBe('');
     expect(solversLine(3, false, true)).toBe('今日 3人が解きました');
-    expect(solversLine(1, true)).toBe('今日解いたのは、まだあなただけです');
     expect(solversLine(5, true)).toBe('今日 5人が解きました');
   });
 
@@ -120,8 +120,8 @@ describe('solvedNote', () => {
     expect(solvedNote(1, 1)).toBe('今日いちばん先に解きました');
     expect(solvedNote(7, 7)).toBe('今日 7人目に解きました');
     expect(solvedNote(null, 4)).toBe('今日 4人が解きました');
-    expect(solvedNote(null, 1)).toBe('今日解いたのは、まだあなただけです');
-    expect(solvedNote(0, 0)).toBe('今日解いたのは、まだあなただけです');
+    expect(solvedNote(null, 2)).toBe('');
+    expect(solvedNote(0, 0)).toBe('');
   });
 });
 

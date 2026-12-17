@@ -173,6 +173,6 @@ export interface Tally {
 
 /** A plain line about visitors' predictions, e.g. 「見ている人の予想: 守れる 3人・守れない 1人」. */
 export function tallyLine(t: Tally | undefined): string {
-  if (!t || t.keep + t.break === 0) return 'まだ誰も予想していません';
+  if (!t || t.keep + t.break === 0) return '';
   return `見ている人の予想: 守れる ${t.keep}人・守れない ${t.break}人`;
 }

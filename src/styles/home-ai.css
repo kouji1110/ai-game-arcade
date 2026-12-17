@@ -45,7 +45,7 @@
 
 .ai-stats {
   display: grid;
-  grid-template-columns: repeat(5, auto);
+  grid-template-columns: repeat(4, auto);
   justify-content: start;
   gap: 16px 36px;
   margin: 0 0 36px;
@@ -62,17 +62,6 @@
   font-size: var(--fs-sm);
   font-weight: 700;
   white-space: nowrap;
-}
-
-.ai-stats small {
-  display: block;
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-  color: var(--muted);
-}
-
-.ai-signals[hidden] {
-  display: none;
 }
 
 .ai-stats b {

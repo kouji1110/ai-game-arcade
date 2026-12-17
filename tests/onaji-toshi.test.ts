@@ -1,9 +1,9 @@
 /** 同じ年の4人: 問題づくり（決まった問題・年れいのはなれ・同じ年がつづかない）と、data.js が古くないこと。 */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { GAP, NO_REPEAT_DAYS, candidates, countRight, cycleOrder, dailyPuzzle, dayIndex, dayNumber, practicePuzzle } from '../public/play/onaji-toshi/logic.js';
-import type { OnajiData } from '../public/play/onaji-toshi/logic.js';
-import { buildData, render } from '../scripts/onaji-toshi-data.mjs';
+import { GAP, NO_REPEAT_DAYS, SCHEDULE_GAP, candidates, countRight, cycleOrder, dailyPuzzle, dayIndex, dayNumber, extendSchedule, fromEntry, hideSelf, practicePuzzle } from '../public/play/onaji-toshi/logic.js';
+import type { OnajiData, OnajiDay } from '../public/play/onaji-toshi/logic.js';
+import { FIRST_DAY, buildData, readSchedule, render, renderSchedule } from '../scripts/onaji-toshi-data.mjs';
 
 const dataFile = 'public/play/onaji-toshi/data.js';
 const committed = readFileSync(dataFile, 'utf-8');
@@ -122,5 +122,56 @@ describe('れんしゅう', () => {
     for (let s = 0; s < 40; s++) years.add(practicePuzzle(data, s)!.year);
     expect(years.size).toBeGreaterThan(3);
     expect(practicePuzzle({ people: [] }, 1)).toBeNull();
+  });
+});
+
+describe('日わりの表（schedule.js）', () => {
+  const text = readFileSync('public/play/onaji-toshi/schedule.js', 'utf-8');
+  const table = readSchedule(text) as OnajiDay[];
+  it('書きだした形のまま（手で書きかえていない）', () => {
+    expect(renderSchedule(table)).toBe(text);
+  });
+  it('12/18 から1日ずつ、すき間なく並び、どの行も今のデータで4人がそろう', () => {
+    expect(table[0]).toEqual(FIRST_DAY);
+    table.forEach((e, i) => {
+      expect(e.day).toBe(shift(FIRST_DAY.day, i));
+      expect(fromEntry(data, e), e.day).not.toBeNull();
+      expect(new Set(e.slugs).size).toBe(4);
+    });
+  });
+  it('表にある日は、表の年と4人で出す', () => {
+    for (const e of table.slice(0, 10)) {
+      const p = dailyPuzzle(data, e.day, table)!;
+      expect(p.year).toBe(e.year);
+      expect(p.people.map((x) => x.slug)).toEqual(e.slugs);
+    }
+  });
+  it('のばしても、今日までの行は変わらない。データがふえても同じ', () => {
+    const d = fake(30);
+    const first = extendSchedule([], d, '2027-01-01', 10);
+    expect(first[0].day).toBe('2027-01-01');
+    expect(first).toHaveLength(11);
+    const more = fake(40);
+    const again = extendSchedule(first, more, '2027-01-05', 10);
+    expect(again.slice(0, 5)).toEqual(first.slice(0, 5));
+    expect(again[again.length - 1].day).toBe('2027-01-15');
+    for (let i = 1; i < again.length; i++) expect(again[i].day).toBe(shift(again[i - 1].day, 1));
+  });
+  it(`${SCHEDULE_GAP}日のうちに同じ年は出ず、まだ出ていない年が先に出る`, () => {
+    const t = extendSchedule([], fake(40), '2027-01-01', 60);
+    for (let i = 0; i + SCHEDULE_GAP <= t.length; i++) expect(new Set(t.slice(i, i + SCHEDULE_GAP).map((e) => e.year)).size).toBe(SCHEDULE_GAP);
+    expect(new Set(t.slice(0, 40).map((e) => e.year)).size).toBe(40);
+  });
+  it('表の行の文が足りなければ、計算で出す', () => {
+    const bad = [{ day: '2026-12-18', year: 1700, slugs: ['a', 'b', 'c', 'd'] }];
+    expect(dailyPuzzle(data, '2026-12-18', bad)).toEqual(dailyPuzzle(data, '2026-12-18'));
+  });
+});
+
+describe('本人の名前', () => {
+  it('文の中の本人の名前は「この人」になる', () => {
+    expect(hideSelf('ルシア・ベルティは局に入る。ルシアの兄。', { name: 'ルシア・ベルティ', short: 'ルシア' })).toBe('この人は局に入る。この人の兄。');
+    const p = dailyPuzzle(data, '2026-12-18')!;
+    for (const x of p.people) for (const l of x.lines) expect(l).not.toContain(x.short);
   });
 });

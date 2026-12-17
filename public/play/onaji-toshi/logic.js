@@ -2,7 +2,9 @@
 // 同じ日付なら、どの端末でも同じ問題になる（整数の計算だけを使う）。
 // data は data.js の ONAJI_TOSHI_DATA（{ people: [{ slug, name, short, born, bornPlace, country, hue, years }] }）。
 
-export const GAP = 6; // 4人の年齢は、どの2人も6才以上はなれている
+export const GAP = 5; // 4人の年齢は、どの2人も5才以上はなれている（12/18 に 6 から下げて、顔ぶれを広げた）
+export const SCHEDULE_AHEAD = 45; // 日わりの表は、今日から45日先まで決めておく
+export const SCHEDULE_GAP = 14; // 表では、同じ年を14日のうちに2回出さない
 export const NO_REPEAT_DAYS = 7; // 同じ年は7日のうちに2回出さない
 
 export function mulberry32(a) {
@@ -55,7 +57,7 @@ function scoreSet(set) {
 }
 
 /** ある年の、いちばんよい4人（年齢が GAP 以上はなれた組）。なければ null。決まった順で選ぶので、いつも同じ。 */
-export function bestFour(data, year) {
+export function bestFour(data, year, gap = GAP) {
   const list = data.people
     .map((p) => entryOf(p, year))
     .filter(Boolean)
@@ -73,7 +75,7 @@ export function bestFour(data, year) {
     }
     for (let i = start; i < list.length; i++) {
       const last = chosen[chosen.length - 1];
-      if (last && list[i].age - last.age < GAP) continue;
+      if (last && list[i].age - last.age < gap) continue;
       chosen.push(list[i]);
       pick(i + 1, chosen);
       chosen.pop();
@@ -84,12 +86,12 @@ export function bestFour(data, year) {
 }
 
 /** 出題できる年の一覧（古い順）。{ year, set } */
-export function candidates(data) {
+export function candidates(data, gap = GAP) {
   const years = new Set();
   for (const p of data.people) for (const y of p.years) years.add(p.born + y.age);
   return [...years]
     .sort((a, b) => a - b)
-    .map((year) => ({ year, set: bestFour(data, year) }))
+    .map((year) => ({ year, set: bestFour(data, year, gap) }))
     .filter((c) => c.set);
 }
 
@@ -130,6 +132,13 @@ const stripName = (data) => {
   return (s) => s.replace(/\{\{([a-z0-9-]+)\}\}/g, (_, slug) => short.get(slug) || slug);
 };
 
+/** 本人の名前は「この人」にする（名前が文に出ると、読まずに答えが決まるため）。 */
+export function hideSelf(line, person) {
+  let out = line;
+  for (const n of [person.name, person.short].filter(Boolean).sort((a, b) => b.length - a.length)) out = out.split(n).join('この人');
+  return out;
+}
+
 /** 年と4人から、画面に出す問題をつくる。seed で、文の並びが決まる。 */
 export function makePuzzle(data, cand, seed) {
   const fix = stripName(data);
@@ -142,7 +151,7 @@ export function makePuzzle(data, cand, seed) {
     country: e.person.country,
     hue: e.person.hue,
     age: e.age,
-    lines: e.events.map(fix),
+    lines: e.events.map(fix).map((l) => hideSelf(l, e.person)),
   })); // 年齢順
   const order = shuffled([0, 1, 2, 3], mulberry32(hash32(seed)));
   return {
@@ -152,11 +161,62 @@ export function makePuzzle(data, cand, seed) {
   };
 }
 
-/** その日の問題。 */
-export function dailyPuzzle(data, ymd) {
+/** 表の1行（{ day, year, slugs }）から、年と4人を組み立てる。文が足りなければ null。 */
+export function fromEntry(data, entry) {
+  if (!entry) return null;
+  const set = entry.slugs.map((slug) => {
+    const p = data.people.find((x) => x.slug === slug);
+    return p ? entryOf(p, entry.year) : null;
+  });
+  return set.every(Boolean) ? { year: entry.year, set } : null;
+}
+
+/**
+ * その日の問題。schedule（schedule.js の日わりの表）にその日があれば、その年と4人で出す。
+ * 表は、過ぎた日と今日の行を書きかえないので、一生に年を足しても、その日の問題は変わらない。
+ * 表にない日だけ、データから計算する。
+ */
+export function dailyPuzzle(data, ymd, schedule = []) {
+  const seed = hash32(dayNumber(ymd)) ^ 0x5bd1e995;
+  const fixed = fromEntry(data, schedule.find((e) => e.day === ymd));
+  if (fixed) return makePuzzle(data, fixed, seed);
   const cs = candidates(data);
   if (!cs.length) return null;
-  return makePuzzle(data, cs[dayIndex(cs.length, ymd)], hash32(dayNumber(ymd)) ^ 0x5bd1e995);
+  return makePuzzle(data, cs[dayIndex(cs.length, ymd)], seed);
+}
+
+const addDays = (ymd, n) => new Date(Date.parse(ymd + 'T00:00:00Z') + n * 86400e3).toISOString().slice(0, 10);
+
+/**
+ * 日わりの表をのばす。today 以前の行はそのまま残し、明日から today + ahead 日までを作りなおす
+ * （明日より先は、新しく書いた年も入るように、毎回えらびなおしてよい）。
+ * えらび方: 14日のうちに出た年はさけ、いちばん長く出ていない年（一度も出ていない年が先）を出す。
+ */
+export function extendSchedule(schedule, data, today, ahead = SCHEDULE_AHEAD) {
+  const kept = schedule.filter((e) => e.day <= today).sort((a, b) => a.day.localeCompare(b.day));
+  const cs = candidates(data);
+  if (!cs.length) return kept;
+  const lastUsed = new Map();
+  kept.forEach((e, i) => lastUsed.set(e.year, i));
+  const out = kept.slice();
+  let day = kept.length ? addDays(kept[kept.length - 1].day, 1) : today;
+  if (day <= today && kept.length) day = addDays(today, 1);
+  const end = addDays(today, ahead);
+  while (day <= end) {
+    const i = out.length;
+    const prev = out[out.length - 1];
+    const score = (c) => {
+      const u = lastUsed.has(c.year) ? lastUsed.get(c.year) : -1e6;
+      const recent = i - u < SCHEDULE_GAP ? 1e7 : 0;
+      const same = prev && c.set.every((e) => prev.slugs.includes(e.person.slug)) ? 5e6 : 0;
+      return recent + same + u * 1000 + (hash32(c.year * 31 + dayNumber(day)) % 1000);
+    };
+    const pick = cs.reduce((a, b) => (score(b) < score(a) ? b : a));
+    out.push({ day, year: pick.year, slugs: pick.set.map((e) => e.person.slug) });
+    lastUsed.set(pick.year, i);
+    day = addDays(day, 1);
+  }
+  return out;
 }
 
 /** れんしゅう用。seed が同じなら同じ問題。 */

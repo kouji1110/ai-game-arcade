@@ -511,5 +511,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 110,
+    "due": 166,
+    "text": "12月25日（金）の週のレビューで、デザインの点が 7.0 以上になる（いまは1週間 6.5 のまま）",
+    "forecast": 30,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

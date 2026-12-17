@@ -171,7 +171,8 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
       knock.classList.toggle('btn-quiet', waiting || knockKind(lastKnockAt, now) !== 'reply');
     };
     const paint = () => {
-      box.hidden = false;
+      // Shown only when someone else is here: alone, the box would only say so.
+      box.hidden = others === 0;
       if (line) line.textContent = hereLine(others);
       if (dots) {
         const { dots: n, more } = dotCount(others);
@@ -265,7 +266,7 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
     let solvedTimer: ReturnType<typeof setTimeout> | undefined;
     signal.addEventListener('abort', () => clearTimeout(solvedTimer));
     const showSolved = (text: string) => {
-      if (!solvedEl) return;
+      if (!solvedEl || !text) return;
       solvedEl.textContent = text;
       solvedEl.hidden = false;
       solvedEl.classList.remove('solved-out');

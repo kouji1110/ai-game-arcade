@@ -121,8 +121,8 @@ describe('predictions on promises', () => {
   });
 
   it('says plainly what visitors guessed', () => {
-    expect(tallyLine(undefined)).toBe('まだ誰も予想していません');
-    expect(tallyLine({ keep: 0, break: 0 })).toBe('まだ誰も予想していません');
+    expect(tallyLine(undefined)).toBe('');
+    expect(tallyLine({ keep: 0, break: 0 })).toBe('');
     expect(tallyLine({ keep: 3, break: 1 })).toBe('見ている人の予想: 守れる 3人・守れない 1人');
   });
 

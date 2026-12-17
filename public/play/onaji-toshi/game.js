@@ -3,6 +3,7 @@ import { dailyPuzzle, practicePuzzle, countRight } from './logic.js';
 
 const SLUG = 'onaji-toshi';
 const DATA = window.ONAJI_TOSHI_DATA;
+const SCHEDULE = Array.isArray(window.ONAJI_TOSHI_SCHEDULE) ? window.ONAJI_TOSHI_SCHEDULE : [];
 const MAX_WRONG = 3;
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -116,7 +117,7 @@ function renderTitle() {
 function start(mode) {
   const ymd = jstYmd();
   let puzzle;
-  if (mode === 'daily') puzzle = dailyPuzzle(DATA, ymd);
+  if (mode === 'daily') puzzle = dailyPuzzle(DATA, ymd, SCHEDULE);
   else puzzle = practicePuzzle(DATA, (Date.now() % 100000) * 7 + practiceN++);
   if (!puzzle) return;
   const d = loadDaily(ymd);
