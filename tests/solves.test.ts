@@ -8,7 +8,7 @@ import { openDb } from '../server/db.ts';
 import { createRateLimiter } from '../server/guard.ts';
 import { migrations } from '../server/migrations.ts';
 import { dailySlugsFromFile, jstYmd, parseSolve, solvesRoute } from '../server/routes/solves.ts';
-import { SOLVED_KEY, markSent, parseSent, reportSolves, solversLine, unsentSolves } from '../src/lib/solves';
+import { SOLVED_KEY, markSent, parseSent, postSolveCount, reportSolves, solvedNote, solversLine, unsentSolves } from '../src/lib/solves';
 import { VOTER_KEY } from '../src/lib/predictions';
 
 const dirs: string[] = [];
@@ -112,5 +112,38 @@ describe('solves in the browser', () => {
     expect(sent).toEqual(['daiya', 'otsuri', 'otsuri']);
     const broken = { getItem: () => { throw new Error('x'); }, setItem: () => undefined };
     expect(await reportSolves(['daiya'], '2026-12-17', broken, send)).toBe(0);
+  });
+});
+
+describe('solvedNote', () => {
+  it('names the place when just counted, else the day total', () => {
+    expect(solvedNote(1, 1)).toBe('今日いちばん先に解きました');
+    expect(solvedNote(7, 7)).toBe('今日 7人目に解きました');
+    expect(solvedNote(null, 4)).toBe('今日 4人が解きました');
+    expect(solvedNote(null, 1)).toBe('今日解いたのは、まだあなただけです');
+    expect(solvedNote(0, 0)).toBe('今日解いたのは、まだあなただけです');
+  });
+});
+
+describe('postSolveCount', () => {
+  const body = { day: '2026-12-17', slug: 'daiya', solver };
+  const stub = (res: Response) => {
+    const real = globalThis.fetch;
+    globalThis.fetch = (async () => res) as typeof fetch;
+    return () => {
+      globalThis.fetch = real;
+    };
+  };
+
+  it('returns the count from the server, or null when refused', async () => {
+    let undo = stub(new Response(JSON.stringify({ count: 3 }), { status: 200 }));
+    expect(await postSolveCount(body)).toBe(3);
+    undo();
+    undo = stub(new Response('{}', { status: 400 }));
+    expect(await postSolveCount(body)).toBeNull();
+    undo();
+    undo = stub(new Response('not json', { status: 200 }));
+    expect(await postSolveCount(body)).toBe(0);
+    undo();
   });
 });

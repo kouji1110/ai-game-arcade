@@ -109,11 +109,34 @@ export function safeStorage(): Store {
 
 /** Sends one solve; true when the server took it. */
 export async function postSolve(body: Solve & { solver: string }, signal?: AbortSignal): Promise<boolean> {
+  return (await postSolveCount(body, signal)) !== null;
+}
+
+/**
+ * Sends one solve and returns how many have solved that puzzle that day, counting this one,
+ * or null when the server did not take it. Right after a first solve this is the solver's place.
+ */
+export async function postSolveCount(body: Solve & { solver: string }, signal?: AbortSignal): Promise<number | null> {
   const res = await fetch('/api/solves', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
     signal,
   });
-  return res.ok;
+  if (!res.ok) return null;
+  const data = (await res.json().catch(() => null)) as { count?: unknown } | null;
+  const n = Number(data?.count);
+  return Number.isInteger(n) && n > 0 ? n : 0;
+}
+
+/**
+ * The note shown over a game right after its daily puzzle is finished.
+ * `place`: this browser's place today when it was just counted (null when it had been counted
+ * before, e.g. solved again in another tab). `total`: everyone who solved it today.
+ */
+export function solvedNote(place: number | null, total: number): string {
+  if (place === 1) return '今日いちばん先に解きました';
+  if (place && place > 1) return `今日 ${place}人目に解きました`;
+  if (total > 1) return `今日 ${total}人が解きました`;
+  return '今日解いたのは、まだあなただけです';
 }

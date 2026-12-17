@@ -114,3 +114,62 @@
     transition: none;
   }
 }
+
+/*
+ * 今日の問題を解き終えたとき、ゲームの上に何人目かを出す札。押せるものの上に
+ * かぶっても邪魔をしないよう、指やマウスは素通りさせ、9秒で消える。
+ */
+.player {
+  position: relative;
+}
+
+.solved-note {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 2;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 10px 20px;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-family: var(--display);
+  font-size: var(--fs-md);
+  font-weight: 800;
+  text-align: center;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: solved-in 0.35s ease-out;
+  transition: opacity 0.5s;
+}
+
+.solved-note[hidden] {
+  display: none;
+}
+
+.solved-note.solved-out {
+  opacity: 0;
+}
+
+@keyframes solved-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+}
+
+/* 画面いっぱいで遊んでいるとき（タッチの画面）は、上の帯のすぐ下に出す。 */
+@media (hover: none) and (pointer: coarse) {
+  .solved-note {
+    top: calc(env(safe-area-inset-top) + 60px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solved-note {
+    animation: none;
+    transition: none;
+  }
+}
