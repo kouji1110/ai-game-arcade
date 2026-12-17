@@ -1,0 +1,13 @@
+{
+  "title": "同じ年の4人",
+  "titleKana": "おなじとしのよにん",
+  "description": "同じ年を生きた4人の、その年の出来事が並びます。だれの1年かを、名前・生まれ・その年の年齢を手がかりに当てるパズルです。「今日の問題」は日がわりで1問、「れんしゅう」は何問でも。3回まちがえると答えが出ます。出来事は、このサイトの読み物「いくつもの一生」から。",
+  "tags": ["puzzle", "brain-teaser", "reading", "touch"],
+  "publishedAt": "2026-12-18T00:20:00+09:00",
+  "aiTools": ["Claude Opus 5.5", "Claude Sonnet 5.5"],
+  "controls": "指・マウス：出来事のカードを押して、4人のうちの1人を押すと組になる（押しなおすと外れる）。4つ決めたら「答え合わせ」\nキーボード：1〜4 出来事をえらぶ／A〜D 人をえらぶ／Enter 答え合わせ",
+  "thumbnail": "thumbnail.svg",
+  "ogImage": "og.png",
+  "aspectRatio": "3:4",
+  "draft": false
+}

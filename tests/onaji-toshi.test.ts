@@ -1,0 +1,126 @@
+/** 同じ年の4人: 問題づくり（決まった問題・年れいのはなれ・同じ年がつづかない）と、data.js が古くないこと。 */
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { GAP, NO_REPEAT_DAYS, candidates, countRight, cycleOrder, dailyPuzzle, dayIndex, dayNumber, practicePuzzle } from '../public/play/onaji-toshi/logic.js';
+import type { OnajiData } from '../public/play/onaji-toshi/logic.js';
+import { buildData, render } from '../scripts/onaji-toshi-data.mjs';
+
+const dataFile = 'public/play/onaji-toshi/data.js';
+const committed = readFileSync(dataFile, 'utf-8');
+const data = JSON.parse(committed.slice(committed.indexOf('{', committed.indexOf('ONAJI_TOSHI_DATA')), committed.lastIndexOf('}') + 1)) as OnajiData;
+const shift = (ymd: string, n: number) => new Date(Date.parse(`${ymd}T00:00:00Z`) + n * 86400e3).toISOString().slice(0, 10);
+
+const person = (slug: string, born: number, country: string, ages: number[]) => ({
+  slug, name: slug, short: slug, born, bornPlace: 'x', country, hue: 0,
+  years: ages.map((age) => ({ age, events: [`${slug}の${age}才`] })),
+});
+/** n 個の出題年がある、作りもののデータ（2000年からの n 年、4人がそろう）。 */
+function fake(n: number): OnajiData {
+  const ages = [0, 10, 20, 30];
+  const people = ages.map((a, i) => person(`p${i}`, 2000 - a, i % 2 ? 'A国' : 'B国', Array.from({ length: n }, (_, k) => a + k)));
+  return { people };
+}
+
+describe('data.js', () => {
+  it('人物の文章と同じ内容（古ければ npm run onaji-data）', () => {
+    expect(committed === render(buildData()), 'public/play/onaji-toshi/data.js が古い。npm run onaji-data を実行してください').toBe(true);
+  });
+});
+
+describe('出題できる年', () => {
+  const cs = candidates(data);
+  it('年がある', () => expect(cs.length).toBeGreaterThan(0));
+  it('どの年も、4人の年れいが GAP 以上はなれていて、その年の文がある', () => {
+    for (const c of cs) {
+      expect(c.set).toHaveLength(4);
+      const ages = c.set.map((e) => e.age).sort((a, b) => a - b);
+      for (let i = 1; i < 4; i++) expect(ages[i] - ages[i - 1]).toBeGreaterThanOrEqual(GAP);
+      for (const e of c.set) {
+        expect(e.person.born + e.age).toBe(c.year);
+        expect(e.events.length).toBeGreaterThan(0);
+      }
+      expect(new Set(c.set.map((e) => e.person.slug)).size).toBe(4);
+    }
+  });
+  it('4人がそろわない年は出さない', () => {
+    const lone = candidates({ people: [person('a', 1990, 'A', [0, 1]), person('b', 1991, 'B', [0])] });
+    expect(lone).toEqual([]);
+    const close = candidates({ people: [0, 2, 4, 6].map((a, i) => person(`p${i}`, 2000 - a, 'A', [a])) });
+    expect(close).toEqual([]);
+  });
+  it('国が多い組、年れいがはなれた組をえらぶ', () => {
+    const people = [0, 6, 12, 18, 40].map((a, i) => person(`p${i}`, 2000 - a, i === 2 ? 'X' : 'Y', [a]));
+    const c = candidates({ people })[0];
+    const ages = c.set.map((e) => e.age);
+    expect(ages).toContain(12);
+    expect(Math.max(...ages) - Math.min(...ages)).toBe(40);
+  });
+  it('ほかの人の名前が文に出る組は、さける', () => {
+    const people = [0, 10, 20, 30, 40].map((a, i) => person(`p${i}`, 2000 - a, 'Y', [a]));
+    people[0].years[0].events = ['{{p1}} {{p2}} {{p3}} {{p4}}'];
+    const c = candidates({ people })[0];
+    expect(c.set.map((e) => e.person.slug)).not.toContain('p0');
+  });
+});
+
+describe('日がわりの問題', () => {
+  it('同じ日付なら同じ問題', () => {
+    for (const d of ['2026-12-18', '2027-01-01', '2030-06-15']) {
+      expect(dailyPuzzle(data, d)).toEqual(dailyPuzzle(data, d));
+    }
+  });
+  it('出来事の {{...}} は名前になり、答えの番号は4人を指す', () => {
+    const p = dailyPuzzle(data, '2026-12-18')!;
+    expect(JSON.stringify(p)).not.toContain('{{');
+    expect(p.entries.map((e) => e.answer).sort()).toEqual([0, 1, 2, 3]);
+    expect(p.people.map((x) => x.age)).toEqual(p.people.map((x) => x.age).sort((a, b) => a - b));
+    expect(countRight(p, p.entries.map((e) => e.answer))).toBe(4);
+    expect(countRight(p, [-1, -1, -1, -1])).toBe(0);
+  });
+  it('出来事の並びは日によってかわる', () => {
+    const orders = new Set<string>();
+    for (let i = 0; i < 30; i++) orders.add(dailyPuzzle(data, shift('2026-12-18', i))!.entries.map((e) => e.answer).join(''));
+    expect(orders.size).toBeGreaterThan(5);
+  });
+  it('つづく7日に、同じ年が出ない（年が7つ以上あるとき）', () => {
+    for (const n of [7, 8, 11, 13, 26, 40]) {
+      const d = fake(n);
+      expect(candidates(d).length).toBe(Math.min(n, candidates(d).length));
+      const cn = candidates(d).length;
+      const years: number[] = [];
+      for (let i = 0; i < cn * 12; i++) years.push(candidates(d)[dayIndex(cn, shift('2026-12-01', i))].year);
+      for (let i = 0; i + NO_REPEAT_DAYS <= years.length; i++) {
+        expect(new Set(years.slice(i, i + NO_REPEAT_DAYS)).size, `n=${n} day ${i}`).toBe(NO_REPEAT_DAYS);
+      }
+    }
+  });
+  it('いまのデータでも、つづく7日に同じ年が出ない', () => {
+    const cs = candidates(data);
+    expect(cs.length).toBeGreaterThanOrEqual(NO_REPEAT_DAYS);
+    const years: number[] = [];
+    for (let i = 0; i < 400; i++) years.push(cs[dayIndex(cs.length, shift('2026-12-01', i))].year);
+    for (let i = 0; i + NO_REPEAT_DAYS <= years.length; i++) expect(new Set(years.slice(i, i + NO_REPEAT_DAYS)).size).toBe(NO_REPEAT_DAYS);
+  });
+  it('1周のうちは、すべての年が1回ずつ出る', () => {
+    const n = 26;
+    expect([...cycleOrder(n, 3)].sort((a, b) => a - b)).toEqual(Array.from({ length: n }, (_, i) => i));
+  });
+  it('年が少ないときも、あるものだけで回る', () => {
+    expect(dayIndex(1, '2026-12-20')).toBe(0);
+    expect(dailyPuzzle({ people: [] }, '2026-12-18')).toBeNull();
+    for (let i = 0; i < 20; i++) expect([0, 1, 2]).toContain(dayIndex(3, shift('2026-12-01', i)));
+  });
+  it('日付の数え方', () => {
+    expect(dayNumber('2020-01-02') - dayNumber('2020-01-01')).toBe(1);
+  });
+});
+
+describe('れんしゅう', () => {
+  it('種が同じなら同じ問題、ちがえばいろいろな年が出る', () => {
+    expect(practicePuzzle(data, 5)).toEqual(practicePuzzle(data, 5));
+    const years = new Set<number>();
+    for (let s = 0; s < 40; s++) years.add(practicePuzzle(data, s)!.year);
+    expect(years.size).toBeGreaterThan(3);
+    expect(practicePuzzle({ people: [] }, 1)).toBeNull();
+  });
+});

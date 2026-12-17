@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>同じ年の4人</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="data.js"></script>
+  </head>
+  <body>
+    <div id="app" data-screen="title">
+      <!-- タイトル -->
+      <section class="screen" id="title" aria-label="タイトル">
+        <div class="title-in">
+          <div class="hero" aria-hidden="true">
+            <span class="hero-year">1993</span>
+            <span class="hero-bars"><i style="--w: 30%"></i><i style="--w: 58%"></i><i style="--w: 82%"></i><i style="--w: 46%"></i></span>
+          </div>
+          <h1>同じ年の4人</h1>
+          <p class="lead">同じ年を生きた4人の、その年の出来事。<br />だれの1年かを当てよう。</p>
+          <ol class="how">
+            <li><b>1</b><span>出来事のカードを押して、4人のうちの1人を押す</span></li>
+            <li><b>2</b><span>ヒントは、その年の<em>年齢</em>。5歳の1年と50歳の1年はちがう</span></li>
+            <li><b>3</b><span>4つ決めたら「答え合わせ」。3回まちがえると答えが出る</span></li>
+          </ol>
+          <div class="menu">
+            <button class="big primary" id="goDaily">
+              <span class="big-t">今日の問題</span>
+              <span class="big-s" id="dailySub">1問・今日はだれでも同じ問題</span>
+            </button>
+            <button class="big" id="goPractice">
+              <span class="big-t">れんしゅう</span>
+              <span class="big-s">ちがう年が何問でも出る。記録はつきません</span>
+            </button>
+          </div>
+          <p class="streak" id="streakLine" hidden></p>
+          <p class="keys">キーボード：1〜4 出来事、A〜D 人、Enter 答え合わせ</p>
+        </div>
+      </section>
+
+      <!-- 遊ぶ画面 -->
+      <section class="screen" id="play" aria-label="同じ年の4人">
+        <header class="bar">
+          <button class="icon" id="btnHome" aria-label="タイトルへもどる">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg>
+          </button>
+          <div class="bar-mid">
+            <strong id="modeLabel"></strong>
+            <span id="subLabel"></span>
+          </div>
+        </header>
+        <div class="year-block">
+          <p class="year-num" id="yearNum"></p>
+          <p class="year-ask">この年の1年は、それぞれだれのもの？</p>
+        </div>
+        <div class="cols">
+          <div class="col-people">
+            <h2 class="sec">4人</h2>
+            <div class="people" id="people"></div>
+          </div>
+          <div class="col-entries">
+            <h2 class="sec">この年の出来事</h2>
+            <ol class="entries" id="entries"></ol>
+          </div>
+        </div>
+        <footer class="dock" id="dock">
+          <div class="chips" id="chips" role="group" aria-label="4人"></div>
+          <div class="check-row">
+            <p class="msg" id="msg" role="status" aria-live="polite"></p>
+            <button class="btn" id="btnCheck" disabled>答え合わせ</button>
+          </div>
+        </footer>
+      </section>
+
+      <!-- 結果 -->
+      <section class="screen" id="result" aria-label="結果">
+        <div class="result-in" id="resultIn"></div>
+      </section>
+    </div>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>
