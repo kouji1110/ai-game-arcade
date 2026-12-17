@@ -8,7 +8,7 @@ import { openDb } from '../server/db.ts';
 import { createRateLimiter } from '../server/guard.ts';
 import { migrations } from '../server/migrations.ts';
 import { KNOCK_GAP_MS as SERVER_GAP, STAY_MS, createRooms, gameSlugsFromFile, hereRoute, parseHere } from '../server/routes/here.ts';
-import { KNOCK_GAP_MS, dotCount, hereLine, knockKind, newHereId, nextDelay, signalText } from '../src/lib/here';
+import { KNOCK_GAP_MS, dotCount, signalsStat, hereLine, knockKind, newHereId, nextDelay, signalText } from '../src/lib/here';
 
 const slugs = new Set(['daiya', 'otsuri']);
 const A = 'aaaaaaaaaaaaaaaaaaaa';
@@ -111,6 +111,21 @@ describe('/api/here', () => {
     expect((await a.request('/api/here', post({ slug: 'zzz', id: A }))).status).toBe(400);
     expect((await a.request('/api/here', post('{'))).status).toBe(400);
   });
+
+  it('counts knocks and replies that were passed on, per Japan day', async () => {
+    const a = app();
+    // Alone: a knock has nobody to hear it and is not counted.
+    await a.request('/api/here', post({ slug: 'daiya', id: A, kind: 'knock' }));
+    await a.request('/api/here', post({ slug: 'daiya', id: B }));
+    await a.request('/api/here', post({ slug: 'daiya', id: A, kind: 'knock' }));
+    await a.request('/api/here', post({ slug: 'daiya', id: B, kind: 'reply' }));
+    // Too soon after the last one: not passed on, not counted.
+    await a.request('/api/here', post({ slug: 'daiya', id: B, kind: 'reply' }));
+    const day = new Date(1000 + 9 * 3_600_000).toISOString().slice(0, 10);
+    expect(await (await a.request(`/api/here/signals?day=${day}`)).json()).toEqual({ day, knocks: 1, replies: 1 });
+    const yesterday = (await (await a.request('/api/here/signals?day=bad')).json()) as { day: string; knocks: number };
+    expect(yesterday).toEqual({ day: '1969-12-31', knocks: 0, replies: 0 });
+  });
 });
 
 describe('here (browser side)', () => {
@@ -126,6 +141,13 @@ describe('here (browser side)', () => {
     expect(signalText('reply')).toContain('返って');
     expect(signalText('solve')).toContain('解きました');
     expect(signalText('round')).toContain('遊び終えました');
+  });
+
+  it('reads yesterday\'s signals for the home page', () => {
+    expect(signalsStat({ knocks: 7, replies: 3 })).toEqual({ replies: 3, note: '送られたのは7回' });
+    expect(signalsStat({ knocks: 0, replies: 0 })?.note).toBe('だれも送らなかった');
+    expect(signalsStat({ knocks: '1', replies: 0 })).toBeNull();
+    expect(signalsStat(null)).toBeNull();
   });
 
   it('draws at most a few dots', () => {

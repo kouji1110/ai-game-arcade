@@ -81,3 +81,11 @@ export async function postHere(
     return undefined;
   }
 }
+
+/** The home page's 「きのう返った合図」: the number, and a note about the knocks behind it. */
+export function signalsStat(data: unknown): { replies: number; note: string } | null {
+  if (!data || typeof data !== 'object') return null;
+  const { knocks, replies } = data as Record<string, unknown>;
+  if (typeof knocks !== 'number' || typeof replies !== 'number' || knocks < 0 || replies < 0) return null;
+  return { replies, note: knocks > 0 ? `送られたのは${knocks}回` : 'だれも送らなかった' };
+}

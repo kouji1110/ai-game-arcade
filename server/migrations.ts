@@ -30,4 +30,15 @@ export const migrations: readonly Migration[] = [
       primary key (day, slug, solver)
     )`,
   },
+  {
+    // 合図の回数: how many knocks were sent and sent back, per Japan date. Only the totals;
+    // nobody's id or game is kept.
+    id: '003-here-signals',
+    sql: `create table here_signals (
+      day text not null,
+      kind text not null check (kind in ('knock', 'reply')),
+      n integer not null default 0,
+      primary key (day, kind)
+    )`,
+  },
 ];

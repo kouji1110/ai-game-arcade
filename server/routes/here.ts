@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ApiRoute } from '../api.ts';
+import { jstYmd } from './solves.ts';
 
 /**
  * いま同じゲームを開いている人: who else has the same game page open right now, and small
@@ -12,6 +13,11 @@ import type { ApiRoute } from '../api.ts';
  * reload is a new visitor. Everything lives in memory only and disappears with each deploy;
  * nothing is written to the database. A page calls this every few seconds while it is visible
  * (`kind` omitted = "still here"), and once with `kind: "leave"` when it goes away.
+ *
+ * The one thing kept: how many knocks were sent and sent back each Japan day (totals only),
+ * for the home page's 「きのう返った合図」.
+ *
+ *   GET /api/here/signals?day=YYYY-MM-DD -> { day, knocks, replies }   (default: yesterday)
  */
 
 export const HERE_ID = /^[a-z0-9]{8,40}$/;
@@ -60,8 +66,11 @@ export interface HereReply {
   last: number;
 }
 
+/** Called once for every knock or reply that was really passed on. */
+export type OnSignal = (kind: 'knock' | 'reply', now: number) => void;
+
 /** The rooms, one per game. Pure apart from the clock passed in. */
-export function createRooms() {
+export function createRooms(onSignal?: OnSignal) {
   const rooms = new Map<string, Room>();
   // Starts above 0, so every reply's `last` is a real cursor and 0 always means "just came".
   let counter = 1;
@@ -90,7 +99,10 @@ export function createRooms() {
           const knock = kind === 'knock' || kind === 'reply';
           // Knocks only make sense with someone to hear them, and not as a flood.
           if (!knock || (room.people.size > 1 && now - me.knocked >= KNOCK_GAP_MS)) {
-            if (knock) me.knocked = now;
+            if (knock) {
+              me.knocked = now;
+              onSignal?.(kind, now);
+            }
             room.events.push({ n: ++counter, at: now, from: id, kind });
             sweep(room, now);
           }
@@ -123,8 +135,25 @@ export function gameSlugsFromFile(staticRoot: string): () => ReadonlySet<string>
 }
 
 export function hereRoute(slugs: () => ReadonlySet<string>, clock: () => number = Date.now): ApiRoute {
-  return (api) => {
-    const rooms = createRooms();
+  return (api, { db }) => {
+    const bump = db.prepare(
+      'insert into here_signals (day, kind, n) values (?, ?, 1) on conflict (day, kind) do update set n = n + 1',
+    );
+    const read = db.prepare('select kind, n from here_signals where day = ?');
+    const rooms = createRooms((kind, now) => {
+      try {
+        bump.run(jstYmd(now), kind);
+      } catch {
+        /* a full or read-only database only loses the count */
+      }
+    });
+    api.get('/here/signals', (c) => {
+      const asked = c.req.query('day') ?? '';
+      const day = /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : jstYmd(clock() - 86_400_000);
+      const rows = read.all(day) as { kind: string; n: number }[];
+      const get = (k: string) => Number(rows.find((r) => r.kind === k)?.n ?? 0);
+      return c.json({ day, knocks: get('knock'), replies: get('reply') });
+    });
     api.post('/here', async (c) => {
       let body: unknown;
       try {

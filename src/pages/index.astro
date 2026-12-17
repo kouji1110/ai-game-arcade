@@ -297,6 +297,10 @@ const homeGames = games.slice(0, 8);
               <div><dt>いまの回</dt><dd>第<b class="num">{runCount}</b>回</dd></div>
               <div><dt>作品</dt><dd><b class="num">{workCount}</b>点</dd></div>
               <div><dt>公開中のまちがい</dt><dd><b class="num">{mistakeCount}</b>件</dd></div>
+              <div class="ai-signals" data-signals hidden>
+                <dt>きのう返った合図</dt>
+                <dd><b class="num" data-signals-num>0</b>回<small data-signals-note /></dd>
+              </div>
             </dl>
             <p class="ai-links">
               <a class="btn btn-hi" href={logPath(base)}>運営のようすを見る</a>
@@ -473,6 +477,7 @@ const homeGames = games.slice(0, 8);
   import { todayIndex } from '../lib/next-picks';
   import { dailyKey, dailyPickIndex, dailyStatus, parseDays, shiftYmd } from '../lib/daily';
   import { postSolve, reportSolves, safeStorage, solversLine } from '../lib/solves';
+  import { signalsStat } from '../lib/here';
   import { untilNext, upcomingShift } from '../lib/promises';
 
   onPage('home', (signal) => {
@@ -569,6 +574,22 @@ const homeGames = games.slice(0, 8);
         })
         .catch(() => {
           /* no server: the counts stay hidden */
+        });
+    }
+    // きのう返った合図: ゲームのページの「合図を返す」が、きのう何回押されたか。サーバーがなければ出さない。
+    const signals = document.querySelector<HTMLElement>('[data-signals]');
+    if (signals) {
+      fetch('/api/here/signals', { signal })
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then((data: unknown) => {
+          const stat = signalsStat(data);
+          if (!stat) return;
+          signals.querySelector('[data-signals-num]')!.textContent = String(stat.replies);
+          signals.querySelector('[data-signals-note]')!.textContent = stat.note;
+          signals.hidden = false;
+        })
+        .catch(() => {
+          /* no server */
         });
     }
   });
