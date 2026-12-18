@@ -1,5 +1,6 @@
 // 流しそうめん: 画面の動きと保存。問題づくりと流れの計算は logic.js。
 import { DAILY_LEVELS, SETTINGS, bowls, dailyBase, dailyPuzzle, endlessPuzzle, flow, hash32, isSolved, split } from './logic.js';
+import * as snd from './sound.js';
 
 const SLUG = 'nagashi-somen';
 const $ = (id) => document.getElementById(id);
@@ -108,6 +109,7 @@ let doneTimer = 0;
 // ---------- 小さな道具 ----------
 const setScreen = (name) => {
   app.dataset.screen = name;
+  if (name !== 'play') snd.setFlow(0);
 };
 function el(tag, attrs, parent) {
   const e = document.createElementNS(NS, tag);
@@ -160,8 +162,24 @@ function goTitle() {
   setScreen('title');
 }
 
+// ---------- 音 ----------
+function renderSound() {
+  const b = $('btnSound');
+  const v = snd.soundOn();
+  b.setAttribute('aria-pressed', String(v));
+  b.setAttribute('aria-label', v ? '音を消す' : '音を出す');
+  b.classList.toggle('muted', !v);
+}
+function toggleSound() {
+  snd.setSound(!snd.soundOn());
+  renderSound();
+  if (snd.soundOn()) snd.knock();
+}
+renderSound();
+
 // ---------- 遊びはじめ ----------
 function startDaily() {
+  snd.wake();
   const ymd = jstYmd();
   const d = loadDaily(ymd);
   game = { mode: 'daily', date: ymd, idx: d.finished ? 0 : d.done.length, results: d.finished ? [] : d.done.slice(), replay: d.finished };
@@ -169,6 +187,7 @@ function startDaily() {
   startPuzzle(dailyPuzzle(ymd, game.idx));
 }
 function startEndless() {
+  snd.wake();
   const lv = pace === 'keep' ? keepLv : upLv;
   game = { mode: 'endless', keep: pace === 'keep', base: hash32((Date.now() / 1000) | 0), level: lv, cleared: 0, prevBest: loadBest() };
   closeSheet();
@@ -329,9 +348,11 @@ function iconFor(setting) {
 function update(quiet) {
   const p = cur.p;
   const f = flow(p, cur.settings);
+  let liveEdges = 0;
   refs.edges.forEach((e) => {
     const c = f.out[e.id][e.side];
     const live = c > 0;
+    if (live) liveEdges++;
     e.tube.setAttribute('class', 'tube ' + (live ? 'live' : 'empty'));
     // 本数が多いほど太い樋に見える（外の皮・節・内側を同じ割合で）
     const w = live ? 11 + 9 * Math.sqrt(c / p.n) : 10;
@@ -362,7 +383,9 @@ function update(quiet) {
     t.g.classList.toggle('off', f.inflow[id] === 0);
     t.text.textContent = '計 ' + f.inflow[id];
   });
+  snd.setFlow(refs.edges.length ? liveEdges / refs.edges.length : 0);
   let wrong = 0;
+  let heard = 0;
   bowls(p).forEach((b) => {
     const r = refs.bowl[b.id];
     const n = f.inflow[b.id];
@@ -371,6 +394,12 @@ function update(quiet) {
     r.g.classList.toggle('ok', ok);
     r.now.innerHTML = '<tspan>いま </tspan><tspan class="big">' + n + '</tspan>';
     if (r.shown !== n) {
+      // 最初の絵では鳴らさない。変わったお椀だけ、左から順に「ぽちゃ」
+      if (r.shown !== undefined) {
+        snd.plop(heard, n > r.shown);
+        if (ok) snd.fit(heard);
+        heard++;
+      }
       r.shown = n;
       r.coil.innerHTML = coilFor(n, b.order);
     }
@@ -411,6 +440,7 @@ function tapJunction(k) {
   cur.settings[k] = (cur.settings[k] + 1) % 3;
   cur.moves++;
   cur.sel = k;
+  snd.knock();
   update();
 }
 function undo() {
@@ -456,6 +486,7 @@ function solve() {
     postResult('流しそうめん ' + (g.keep ? 'Lv.' + g.level + 'のまま' : 'どんどん遊ぶ Lv.' + g.level + 'まで') + '\n' + g.cleared + '問、ぴったり分けました');
   }
   update(true);
+  snd.chime();
   doneTimer = setTimeout(() => showSolved(result), 1100);
 }
 function next() {
@@ -581,7 +612,8 @@ function help() {
       '<li>管についた数字は、いま流れている本数です。管が太いほど、たくさん流れています。</li>' +
       '<li>二つ以上の管が合わさるところでは、本数が足されます（「計」の数字）。</li>' +
       '<li>お椀の「いま」が「ほしい」と同じになると黄色くなります。全部のお椀をそろえたら完成です。</li>' +
-      '<li>キーボード：Tab か ←→↑↓ で分かれ目をえらぶ、Space か Enter で切りかえ、Z もどす、R 最初から。</li>' +
+      '<li>キーボード：Tab か ←→↑↓ で分かれ目をえらぶ、Space か Enter で切りかえ、Z もどす、R 最初から、M 音を消す・出す。</li>' +
+      '<li>上のスピーカーの印で、水とお椀の音を消せます。</li>' +
       '</ul><div class="btns"><button class="btn primary" data-act="ok">とじる</button></div>',
     { ok: closeSheet },
     { dismiss: () => {} },
@@ -593,6 +625,7 @@ $('btnUndo').addEventListener('click', undo);
 $('btnReset').addEventListener('click', resetAll);
 $('btnHome').addEventListener('click', leave);
 $('btnHelp').addEventListener('click', help);
+$('btnSound').addEventListener('click', toggleSound);
 $('goHelp').addEventListener('click', help);
 $('goDaily').addEventListener('click', startDaily);
 $('goEndless').addEventListener('click', startEndless);
@@ -632,6 +665,7 @@ window.addEventListener('keydown', (e) => {
   else if (key === 'ArrowLeft' || key === 'ArrowUp') moveFocus(-1);
   else if (key === 'z' || key === 'Z' || key === 'Backspace') undo();
   else if (key === 'r' || key === 'R') resetAll();
+  else if (key === 'm' || key === 'M') toggleSound();
   else if (key === 'Escape') leave();
 });
 
@@ -647,6 +681,7 @@ setInterval(() => {
 }, 250);
 document.addEventListener('visibilitychange', () => {
   lastTick = performance.now();
+  snd.pause(document.hidden);
 });
 
 // ---------- 大きさを窓に合わせる ----------

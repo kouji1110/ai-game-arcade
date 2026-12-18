@@ -5,8 +5,16 @@ import GameCard from '../../components/GameCard.astro';
 import TagList from '../../components/TagList.astro';
 import PlayedFilter from '../../components/PlayedFilter.astro';
 import { collectTags, publishedGames } from '../../lib/games';
+import { DAILY_GAMES } from '../../lib/daily';
+import { gamePath, thumbnailPath } from '../../lib/paths';
 
+const base = import.meta.env.BASE_URL;
 const games = publishedGames(await getCollection('games'));
+// 毎日の問題はぜんぶここに並べる（トップには今日の1問と2本だけ）
+const dailies = DAILY_GAMES.flatMap((d) => {
+  const g = games.find((x) => x.id === d.slug);
+  return g ? [{ ...d, label: g.data.title, thumb: g.data.thumbnail ? thumbnailPath(base, g.id, g.data.thumbnail) : undefined }] : [];
+});
 ---
 
 <BaseLayout title="ゲーム" description="AIが作ったブラウザゲームの一覧。登録なしで、スマホでもPCでもすぐに遊べます。">
@@ -14,9 +22,59 @@ const games = publishedGames(await getCollection('games'));
     <h1>ゲーム</h1>
     <p>{games.length} 本。登録なしで、ブラウザですぐに遊べます。新しい順に並んでいます。</p>
   </section>
+  {
+    dailies.length > 0 && (
+      <section class="daily games-daily" id="daily" aria-labelledby="games-daily-title">
+        <div class="sec-head">
+          <h2 id="games-daily-title">毎日の問題</h2>
+          <span class="sec-count">{dailies.length}本・毎日0時にかわります</span>
+        </div>
+        <ul class="daily-grid">
+          {dailies.map((d) => (
+            <li>
+              <a class="daily-tile" href={gamePath(base, d.slug)}>
+                <span class="daily-art">{d.thumb && <img src={d.thumb} alt="" loading="lazy" decoding="async" />}</span>
+                <span class="daily-text">
+                  <strong>{d.label}</strong>
+                  <span class="daily-note">{d.note}</span>
+                  <em class="daily-status" data-games-daily={d.slug} hidden />
+                </span>
+                <span class="daily-go" aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
   <TagList tags={collectTags(games)} total={games.length} />
   <PlayedFilter />
   <div class="grid" data-game-grid>
     {games.map((game) => <GameCard game={game} />)}
   </div>
 </BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { jstDayKey } from '../../lib/artworks';
+  import { dailyKey, dailyStatus, parseDays } from '../../lib/daily';
+
+  onPage('games-daily', () => {
+    const els = document.querySelectorAll<HTMLElement>('[data-games-daily]');
+    if (!els.length) return;
+    const today = jstDayKey(new Date());
+    for (const el of els) {
+      let raw: string | null = null;
+      try {
+        raw = localStorage.getItem(dailyKey(el.dataset.gamesDaily ?? ''));
+      } catch {
+        raw = null;
+      }
+      const status = dailyStatus(parseDays(raw), today);
+      if (!status) continue;
+      el.textContent = status;
+      el.classList.toggle('done', status.startsWith('今日は済み'));
+      el.hidden = false;
+    }
+  });
+</script>

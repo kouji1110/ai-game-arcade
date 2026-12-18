@@ -312,6 +312,10 @@
   list-style: none;
 }
 
+.daily-grid-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .daily-tile {
   display: flex;
   align-items: center;

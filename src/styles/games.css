@@ -744,3 +744,17 @@ ruby rt {
     margin-left: 0;
   }
 }
+
+/* /games/ の毎日の問題: ぜんぶの日がわりパズル（トップには3本だけ出す） */
+.games-daily {
+  margin: 8px 0 40px;
+}
+
+@media (max-width: 600px) {
+  .games-daily .daily-note {
+    display: none;
+  }
+  .games-daily .daily-art {
+    width: 72px;
+  }
+}

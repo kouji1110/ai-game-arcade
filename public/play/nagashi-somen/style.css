@@ -328,6 +328,16 @@ h1 {
   fill: currentColor;
   stroke: none;
 }
+.icon .slash,
+.icon.muted .wave {
+  display: none;
+}
+.icon.muted .slash {
+  display: inline;
+}
+.icon.muted {
+  color: var(--sub);
+}
 .icon:active {
   background: var(--soft);
 }
