@@ -26,6 +26,7 @@ export const DAILY_GAMES: readonly { slug: string; note: string; pillar?: true }
   { slug: 'oshiire', note: '荷物をすきまなくしまう、形のパズル' },
   { slug: 'jubako-zume', note: '札を重箱にならべる、カードのパズル' },
   { slug: 'nagashi-somen', note: '流れを分けて注文どおりにする、数のパズル' },
+  { slug: 'hinata-neko', note: 'ねこを1匹ずつ寝かせる、配置のパズル' },
   { slug: 'onaji-toshi', note: '同じ年の4人の1年を当てる、一生のパズル', pillar: true },
 ];
 const MAX_DAYS = 400;

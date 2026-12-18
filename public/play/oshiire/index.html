@@ -424,15 +424,16 @@
       // ---- 配置 ----
       let L = {};
       function layout() {
-        const roomH = 300 + Math.round(EX * 0.35);
-        const cell = Math.floor(Math.min(500 / P.w, roomH / P.h, 76));
+        // 縦長の画面（スマホ）では、押し入れを大きくする（2026-12-19 オーナー「操作性が悪い」: 押し入れが小さく、ねらいにくかった）
+        const roomH = 300 + Math.round(EX * 0.45);
+        const cell = Math.floor(Math.min(520 / P.w, roomH / P.h, 76 + Math.min(34, EX * 0.1)));
         const iw = cell * P.w;
         const ih = cell * P.h;
         // 押し入れが低いときは、あいた分を荷物置き場にまわす
         const bottom = 158 + Math.min(roomH, ih + 40 + Math.round(EX * 0.1));
         L = { cell, iw, ih, left: Math.round(W / 2 - iw / 2), top: bottom - ih, bottom };
-        L.msgY = bottom + 30;
-        const ty = bottom + 62;
+        L.msgY = bottom + 14 + Math.round(cell * 0.32);
+        const ty = L.msgY + 32;
         L.btnY = 712 + EX;
         L.tray = { x: 30, y: ty, w: 540, h: L.btnY - 10 - ty };
         layoutTray();
@@ -781,11 +782,12 @@
           return;
         }
         if (inCloset(p) && sel !== null) {
-          // 指: タップで回す／左右になぞって動かす／下へはらって落とす（落ちものパズルと同じ）
-          // マウス: のせて位置を決め、クリックで落とす（回すのは右クリックかホイール）
+          // 指もマウスも同じ: 押したところに影が出て、指を左右に動かすと影がついてくる。はなすとそこへ落ちる
+          // （2026-12-19 オーナー「操作性が悪い」。前の「タップで回す・下へはらって落とす」は見えない操作だったのでやめた）
+          // やめたいときは、押し入れの外まで指をずらしてからはなす
           const mouse = e.pointerType === 'mouse';
-          if (mouse) cursorX = aimAt(p);
-          press = { kind: 'closet', mouse, sx: p.x, sy: p.y, moved: false, swipe: false };
+          cursorX = aimAt(p);
+          press = { kind: 'closet', mouse, sx: p.x, sy: p.y, moved: false };
           return;
         }
         press = null;
@@ -805,17 +807,7 @@
           }
           if (press.moved && overCloset(p)) cursorX = aimDrag(p);
         } else if (press.kind === 'closet') {
-          if (press.mouse) {
-            if (inCloset(p)) cursorX = aimAt(p);
-            return;
-          }
-          const dx = p.x - press.sx;
-          const dy = p.y - press.sy;
-          // 下向きに大きく動いたら「落とす」つもり。そのあいだは横に動かさない
-          if (!press.moved && dy > 24 && dy > Math.abs(dx) * 1.2) press.swipe = true;
-          if (press.swipe) return;
-          if (!press.moved && Math.abs(dx) > 12) press.moved = true;
-          if (press.moved) cursorX = aimAt(p);
+          if (inCloset(p)) cursorX = aimAt(p);
         }
       });
       canvas.addEventListener('pointerleave', () => (pointer.inside = false));
@@ -828,24 +820,14 @@
           const b = hit(p);
           if (b && b.act && b.x === pr.b.x && b.y === pr.b.y && b.w === pr.b.w) b.act();
         } else if (pr.kind === 'piece') {
-          // 押し入れの上まで運んだ荷物は、そこで待たせる（回してから、下へはらって落とす）
+          // 荷物置き場の荷物: 押すと選ぶ、選んだものをもう一度押すと回す。押し入れの上まで運んではなすと、そこへ落ちる
           if (!pr.moved) {
             if (pr.was) turn();
             else select(pr.pid);
-          }
+          } else if (overCloset(p)) drop();
         } else if (pr.kind === 'closet') {
-          if (pr.mouse) {
-            if (inCloset(p)) drop();
-            return;
-          }
-          const dx = p.x - pr.sx;
-          const dy = p.y - pr.sy;
-          // はらいは短くても、ななめでも、下向きがはっきりしていれば落とす。足りないときは一言そえる
-          if (pr.swipe && dy > 40) drop();
-          else if (pr.moved && dy > 70 && dy > Math.abs(dx) * 0.8) drop();
-          else if (pr.swipe) say('もう少し長く、下へはらうと落ちます', 2.2);
-          else if (!pr.moved && Math.hypot(dx, dy) < 26) turn();
-          else if (!pr.moved) say('タップで回す・左右になぞって動かす・下へはらって落とす', 2.6);
+          // 押し入れの中ではなすと落ちる。外までずらしてはなしたら、なにもしない
+          if (inCloset(p)) drop();
         }
       }
       canvas.addEventListener('pointerup', endPress);
@@ -1161,10 +1143,12 @@
             // 長い文は2行に（画面の幅からはみ出さないように）
             const lines = message.text.split('\n');
             lines.forEach((ln, i) => fitText(ln, W / 2, L.msgY + (i - (lines.length - 1) / 2) * 22, 18, message.bad ? C.onHi : C.ink, message.bad ? C.hi : null));
+          } else if (press && press.kind === 'closet' && !press.mouse) {
+            fitText(inCloset(pointer) ? 'はなすと、影のところへ落ちます' : 'ここではなすと、落としません', W / 2, L.msgY, 20, C.ink);
           } else if (dragging()) {
-            fitText(overCloset(pointer) ? 'はなすと、そこで待ちます。回してから落とせます' : '押し入れの上まで運んでください', W / 2, L.msgY, 20, C.ink);
+            fitText(overCloset(pointer) ? 'はなすと、影のところへ落ちます' : '押し入れの上まで運んではなす', W / 2, L.msgY, 20, C.ink);
           } else if (placed.length < 3 && sel !== null) {
-            fitText(touchSeen ? 'タップで回す・左右になぞる・下へはらうと落ちる' : 'クリックで落とす・右クリックかホイールで回す', W / 2, L.msgY, 20, C.sub);
+            fitText(touchSeen ? '押し入れを押して、影の場所ではなすと落ちる' : 'クリックで落とす・右クリックかホイールで回す', W / 2, L.msgY, 20, C.sub);
           }
         }
         rrect(24, L.tray.y - 8, 552, L.tray.h + 8, 24, C.card);

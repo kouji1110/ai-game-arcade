@@ -601,5 +601,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 117,
+    "due": 122,
+    "text": "第122回までに、ひなたねこのヒントが「なぜそこに入るか」を一言で言えるようにする",
+    "forecast": 55,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

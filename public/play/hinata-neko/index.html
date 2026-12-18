@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>ひなたねこ</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app" data-screen="title">
+      <!-- タイトル -->
+      <section class="screen" id="title" aria-label="タイトル">
+        <div class="title-in">
+          <div class="hero" aria-hidden="true">
+            <svg viewBox="0 0 120 120">
+              <rect x="0" y="0" width="60" height="60" rx="14" fill="var(--r0)" />
+              <rect x="60" y="0" width="60" height="60" rx="14" fill="var(--r1)" />
+              <rect x="0" y="60" width="60" height="60" rx="14" fill="var(--r2)" />
+              <rect x="60" y="60" width="60" height="60" rx="14" fill="var(--r3)" />
+              <use href="#neko" x="66" y="8" width="48" height="48" fill="var(--cat)" />
+              <use href="#neko" x="6" y="66" width="48" height="48" fill="var(--cat)" />
+              <path d="M10 10l14 14M24 10 10 24" stroke="var(--cat)" stroke-width="3" stroke-linecap="round" opacity=".5" />
+              <path d="M96 96l14 14M110 96l-14 14" stroke="var(--cat)" stroke-width="3" stroke-linecap="round" opacity=".5" />
+            </svg>
+          </div>
+          <h1>ひなたねこ</h1>
+          <p class="lead">色のちがう<b>ひなた</b>に、ねこを1匹ずつ。<br />ねこどうしは、くっつくのがきらいです。</p>
+          <ol class="how">
+            <li><b>1</b>どの横の列・縦の列・色のひなたにも、ねこは1匹だけ</li>
+            <li><b>2</b>ねこどうしは、となりに置けない（ななめも）</li>
+            <li><b>3</b>1回押すと ×、2回で ねこ。なぞると × をまとめて付けられる</li>
+          </ol>
+          <div class="menu">
+            <button class="big primary" id="goDaily">
+              <span class="big-t">今日の問題</span>
+              <span class="big-s" id="dailySub">3問・今日はだれでも同じ問題</span>
+            </button>
+            <button class="big" id="goEndless">
+              <span class="big-t">どんどん遊ぶ</span>
+              <span class="big-s" id="endlessSub">盤がだんだん大きくなる</span>
+            </button>
+            <div class="from" id="paceRow">
+              <span id="paceLabel">レベルを</span>
+              <div class="seg" role="group" aria-labelledby="paceLabel" id="paceSeg">
+                <button data-pace="up" aria-pressed="true">上げていく</button>
+                <button data-pace="keep" aria-pressed="false">このまま</button>
+              </div>
+            </div>
+            <div class="from" id="fromRow" hidden>
+              <span id="fromLabel">はじめるレベル</span>
+              <div class="seg" role="group" aria-labelledby="fromLabel" id="fromSeg"></div>
+            </div>
+          </div>
+          <p class="streak" id="streakLine" hidden></p>
+          <div class="title-foot">
+            <button class="link" id="goHelp">見かた</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 遊ぶ画面 -->
+      <section class="screen" id="play" aria-label="ひなたねこ">
+        <header class="bar">
+          <button class="icon" id="btnHome" aria-label="はじめの画面へもどる">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg>
+          </button>
+          <div class="bar-mid">
+            <strong id="modeLabel"></strong>
+            <span id="subLabel"></span>
+          </div>
+          <span class="time" id="timeBox" aria-label="かかった時間">0:00</span>
+          <button class="icon" id="btnSound" aria-pressed="true" aria-label="音を消す">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="wave" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="slash" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg>
+          </button>
+          <button class="icon" id="btnHelp" aria-label="見かた">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 9.3a2.9 2.9 0 1 1 4.6 2.4c-1 .7-1.8 1.3-1.8 2.6" /><circle class="dot" cx="12" cy="17.6" r="1.1" /></svg>
+          </button>
+        </header>
+        <div class="boardwrap" id="boardwrap">
+          <svg id="board" role="grid" aria-label="ひなたの盤"></svg>
+        </div>
+        <p class="info" id="info" role="status" aria-live="polite"></p>
+        <footer class="actions">
+          <button class="mini" id="btnUndo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4.5 9l4 4" /><path d="M5 9h8.5a5 5 0 0 1 0 10H9" /></svg>
+            <span>もどす</span>
+          </button>
+          <button class="mini" id="btnReset">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12a6.5 6.5 0 1 0 2-4.7" /><path d="M5 4.5v3.5h3.5" /></svg>
+            <span>最初から</span>
+          </button>
+          <button class="mini" id="btnHint">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.5 10.9V15h7v-1.1A6 6 0 0 0 12 3z" /></svg>
+            <span>ヒント</span>
+          </button>
+          <div class="status" id="status"><span id="statusText"></span></div>
+        </footer>
+      </section>
+
+      <!-- 結果・確認の紙 -->
+      <div class="sheet" id="sheet" hidden>
+        <div class="sheet-card" id="sheetCard" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
+      </div>
+    </div>
+    <!-- ねこの形（丸くなって寝ている） -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="neko" viewBox="0 0 40 40">
+        <path d="M7.5 29.5c0-6.6 5.6-11.5 13-11.5 6.9 0 12 4.2 12 9.6 0 2.4-1.2 4.1-3 5H11.2c-2.2 0-3.7-1.2-3.7-3.1z" />
+        <path d="M6 24.6 7.3 15l5.2 4.6zM14.8 18.7l4.4-5.6 1.4 6.4z" />
+        <circle cx="13.2" cy="24" r="7" />
+        <path d="M31.6 30.8c3.2.3 4.9-1.9 3.9-4.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+      </symbol>
+    </svg>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>
