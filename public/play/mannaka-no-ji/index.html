@@ -5,14 +5,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
     <title>まんなかの字</title>
     <style>
+      /* まんなかの字: 白い地・ほぼ黒の太いゴシック・黄色は背景だけ・大きな角丸（サイトのデザインの決まりにそろえた 2026-12-18） */
       :root {
-        --ink: #2b2118;
-        --ink-soft: #6d5d47;
-        --paper: #f2ebd8;
-        --tile: #fbf7ea;
-        --tile-edge: #c9b88f;
-        --red: #b3261e;
-        --serif: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', 'Noto Serif CJK JP', serif;
+        --bg: #f3f4f6;
+        --card: #ffffff;
+        --ink: #0f1014;
+        --ink-soft: #5b5e6a;
+        --soft: #e6e8ec;
+        --soft-2: #dcdfe5;
+        --hi: #ffe500;
+        --hi-soft: #fff7ad;
+        --on-hi: #0f1014;
+        --on-ink: #ffffff;
+        --sans: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c0d10;
+          --card: #1c1d23;
+          --ink: #f3f4f6;
+          --ink-soft: #a2a5b1;
+          --soft: #23252c;
+          --soft-2: #2c2f37;
+          --hi-soft: #3d3800;
+          --on-ink: #0f1014;
+          color-scheme: dark;
+        }
       }
       [hidden] {
         display: none !important;
@@ -40,9 +58,9 @@
         margin: 0;
         height: 100%;
         overflow: hidden;
-        background: var(--paper);
+        background: var(--bg);
         color: var(--ink);
-        font-family: var(--serif);
+        font-family: var(--sans);
         touch-action: none;
         user-select: none;
         -webkit-user-select: none;
@@ -68,42 +86,45 @@
         padding: 0;
         border: 0;
         background: none;
+        touch-action: manipulation;
+      }
+      button:focus {
+        outline: none;
+      }
+      button:focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 3px;
       }
       .abs {
         position: absolute;
       }
+      .arrow {
+        stroke: var(--ink-soft);
+      }
 
-      /* ---- tiles ---- */
+      /* ---- 字の札 ---- */
       .cell,
       .tile {
         position: absolute;
         display: flex;
         align-items: center;
         justify-content: center;
-        background: var(--tile);
-        border: 1px solid var(--tile-edge);
-        border-radius: 7px;
-        box-shadow:
-          inset 0 1px 0 rgba(255, 255, 255, 0.9),
-          0 3px 0 #bcab80,
-          0 7px 12px rgba(70, 48, 14, 0.2);
+        background: var(--card);
+        border-radius: 20px;
+        font-weight: 800;
       }
       .cell {
         width: 88px;
         height: 88px;
-        font-size: 54px;
+        font-size: 50px;
         line-height: 1;
       }
       .cell.blank {
-        background: #e9dfc4;
-        border-color: #cfc09b;
-        box-shadow:
-          inset 0 3px 6px rgba(70, 48, 14, 0.28),
-          inset 0 -1px 0 rgba(255, 255, 255, 0.5);
+        background: var(--hi-soft);
         color: var(--ink);
       }
       .cell.pop {
-        animation: pop 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+        animation: pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
       }
       @keyframes pop {
         from {
@@ -116,7 +137,7 @@
         }
       }
       .cell.try {
-        color: var(--red);
+        color: var(--ink-soft);
         animation: shake 0.42s ease;
       }
       @keyframes shake {
@@ -134,153 +155,154 @@
           transform: translateX(-3px);
         }
       }
+      .cell.ink {
+        background: var(--hi);
+        color: var(--on-hi);
+      }
       .cell.ink span {
         display: block;
-        animation: ink 0.55s ease-out both;
+        animation: ink 0.4s ease-out both;
       }
       @keyframes ink {
         from {
           opacity: 0;
-          transform: scale(1.35);
-          filter: blur(5px);
+          transform: scale(1.3);
         }
         to {
           opacity: 1;
           transform: none;
-          filter: blur(0);
         }
       }
       .tile {
         width: 108px;
         height: 76px;
-        font-size: 46px;
+        font-size: 42px;
+        background: var(--card);
         transition:
           transform 0.08s,
-          box-shadow 0.08s;
-        animation: pop 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+          background 0.12s;
+        animation: pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+      }
+      @media (hover: hover) {
+        .tile:hover:not(.x):not(:disabled) {
+          background: var(--hi-soft);
+        }
       }
       .tile:active:not(.x):not(:disabled) {
-        transform: translateY(2px);
-        box-shadow:
-          inset 0 1px 0 rgba(255, 255, 255, 0.9),
-          0 1px 0 #bcab80,
-          0 3px 6px rgba(70, 48, 14, 0.2);
+        transform: scale(0.96);
+        background: var(--hi);
+        color: var(--on-hi);
       }
       .tile .k {
         position: absolute;
-        left: 7px;
-        top: 4px;
-        font-size: 11px;
-        color: #a6957a;
+        left: 10px;
+        top: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ink-soft);
       }
       .tile.focus {
-        outline: 2px solid var(--red);
+        outline: 3px solid var(--ink);
         outline-offset: 3px;
       }
       .tile.x {
-        color: #b9ad94;
-        background: #ece4cf;
-        box-shadow: inset 0 2px 4px rgba(70, 48, 14, 0.18);
+        color: var(--ink-soft);
+        background: var(--soft);
+        opacity: 0.55;
         cursor: default;
       }
       .tile.x::after {
         content: '';
         position: absolute;
-        left: 12px;
-        right: 12px;
+        left: 16px;
+        right: 16px;
         top: 50%;
-        height: 2px;
+        height: 3px;
         background: var(--ink);
-        opacity: 0.7;
-        transform: rotate(-24deg);
-        border-radius: 2px;
+        transform: rotate(-20deg);
+        border-radius: 3px;
       }
       .tile.shake {
         animation: shake 0.42s ease;
       }
 
-      /* ---- hanko ---- */
+      /* ---- 正解の印 ---- */
       #stamp {
         position: absolute;
-        left: 372px;
-        top: 70px;
-        width: 70px;
-        height: 70px;
-        border: 4px solid var(--red);
-        border-radius: 8px;
-        color: var(--red);
-        font-size: 46px;
-        font-weight: 700;
+        left: 366px;
+        top: 74px;
+        height: 44px;
+        padding: 0 18px;
+        border-radius: 999px;
+        background: var(--hi);
+        color: var(--on-hi);
+        font-size: 20px;
+        font-weight: 800;
         display: flex;
         align-items: center;
         justify-content: center;
-        mix-blend-mode: multiply;
-        filter: url(#rough);
         opacity: 0;
-        transform: rotate(-9deg);
         pointer-events: none;
       }
       #stamp.on {
-        animation: stamp 0.42s cubic-bezier(0.3, 0, 0.2, 1) both;
+        animation: stamp 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
       }
       @keyframes stamp {
         0% {
           opacity: 0;
-          transform: rotate(-9deg) scale(2.1);
-        }
-        65% {
-          opacity: 0.95;
-          transform: rotate(-9deg) scale(0.94);
+          transform: scale(0.6);
         }
         100% {
-          opacity: 0.88;
-          transform: rotate(-9deg) scale(1);
+          opacity: 1;
+          transform: scale(1);
         }
       }
 
-      /* ---- bar ---- */
+      /* ---- 上の帯 ---- */
       .bar {
         position: absolute;
         left: 0;
         right: 0;
         top: 0;
-        height: 56px;
+        height: 64px;
         display: flex;
         align-items: center;
-        padding: 0 18px;
+        padding: 0 14px;
         gap: 10px;
         font-size: 16px;
       }
       .bar .grow {
         flex: 1;
         text-align: center;
-        letter-spacing: 0.08em;
+        font-weight: 800;
       }
       .chip {
-        font-size: 14px;
-        color: var(--ink-soft);
-        padding: 6px 10px;
-        border-radius: 14px;
-        border: 1px solid #cdbf9d;
-        background: rgba(255, 252, 240, 0.6);
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--ink);
+        height: 44px;
+        padding: 0 16px;
+        border-radius: 999px;
+        background: var(--soft);
         min-width: 44px;
         text-align: center;
       }
       .chip:active {
-        background: #e9dfc4;
+        background: var(--soft-2);
       }
       #tm {
         min-width: 52px;
         text-align: right;
         font-variant-numeric: tabular-nums;
-        font-size: 17px;
+        font-size: 18px;
+        font-weight: 800;
       }
       #info {
         position: absolute;
         left: 40px;
         right: 40px;
-        top: 402px;
-        height: 36px;
+        top: 398px;
+        height: 44px;
         display: flex;
         align-items: center;
         gap: 12px;
@@ -289,41 +311,47 @@
       }
       #info .txt {
         flex: 1;
-        line-height: 1.3;
+        line-height: 1.35;
       }
       #info .txt b {
         color: var(--ink);
-        font-weight: 600;
+        font-weight: 800;
       }
 
-      /* ---- reveal ---- */
+      /* ---- 正解のあと ---- */
       #reveal {
         position: absolute;
-        left: 64px;
-        top: 440px;
-        width: 352px;
+        left: 48px;
+        top: 436px;
+        width: 384px;
         animation: pop 0.25s ease both;
+      }
+      #reveal .rows {
+        background: var(--card);
+        border-radius: 16px;
+        padding: 6px 14px;
       }
       #reveal .row {
         display: flex;
         align-items: baseline;
         height: 30px;
-        padding: 0 6px;
-        border-bottom: 1px dotted #c9b88f;
       }
       #reveal .w {
-        font-size: 24px;
+        font-size: 22px;
+        font-weight: 800;
         width: 100px;
-        letter-spacing: 0.06em;
       }
-      #reveal .w em {
+      #reveal .w em,
+      #result .list .a em {
         font-style: normal;
-        color: var(--red);
+        background: var(--hi);
+        color: var(--on-hi);
+        border-radius: 6px;
+        padding: 0 2px;
       }
       #reveal .y {
         font-size: 15px;
         color: var(--ink-soft);
-        letter-spacing: 0.1em;
       }
       .btn {
         display: flex;
@@ -332,76 +360,67 @@
         flex-direction: column;
         gap: 2px;
         width: 100%;
-        background: var(--tile);
-        border: 1px solid var(--tile-edge);
-        border-radius: 8px;
-        box-shadow:
-          inset 0 1px 0 rgba(255, 255, 255, 0.9),
-          0 3px 0 #bcab80,
-          0 7px 12px rgba(70, 48, 14, 0.18);
-        font-size: 20px;
-        letter-spacing: 0.1em;
+        background: var(--soft);
+        border-radius: 999px;
+        font-size: 19px;
+        font-weight: 800;
         transition: transform 0.08s;
       }
       .btn small {
         font-size: 12px;
-        letter-spacing: 0.04em;
+        font-weight: 500;
         color: var(--ink-soft);
       }
       .btn:active {
-        transform: translateY(2px);
+        transform: scale(0.98);
       }
       .btn.dark {
         background: var(--ink);
-        color: #f6efdc;
-        border-color: #120d08;
-        box-shadow:
-          0 3px 0 #0c0805,
-          0 7px 12px rgba(30, 20, 8, 0.3);
+        color: var(--on-ink);
       }
       .btn.dark small {
-        color: #cdbfa3;
+        color: var(--on-ink);
+        opacity: 0.72;
       }
       .btn.sel {
-        outline: 2px solid var(--red);
+        outline: 3px solid var(--ink);
         outline-offset: 3px;
       }
       #reveal .btn {
         margin-top: 12px;
-        height: 46px;
+        height: 52px;
       }
 
-      /* ---- title ---- */
+      /* ---- はじめの画面 ---- */
       #title h1 {
         position: absolute;
         left: 0;
         right: 0;
-        top: 64px;
+        top: 62px;
         margin: 0;
         text-align: center;
-        font-size: 58px;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-indent: 0.08em;
+        font-size: 54px;
+        font-weight: 800;
+        letter-spacing: 0.02em;
       }
       #title .date {
         position: absolute;
-        left: 0;
-        right: 0;
-        top: 36px;
+        left: 50%;
+        top: 26px;
+        transform: translateX(-50%);
+        height: 30px;
+        line-height: 30px;
+        padding: 0 14px;
+        border-radius: 999px;
+        background: var(--hi);
+        color: var(--on-hi);
         text-align: center;
         font-size: 14px;
-        letter-spacing: 0.2em;
-        color: var(--ink-soft);
+        font-weight: 800;
+        white-space: nowrap;
       }
       #title .rule {
-        position: absolute;
-        left: 160px;
-        width: 160px;
-        top: 142px;
-        height: 2px;
-        background: var(--red);
-        opacity: 0.8;
+        display: none;
       }
       #title .how {
         position: absolute;
@@ -410,14 +429,15 @@
         top: 380px;
         text-align: center;
         font-size: 16px;
-        line-height: 1.7;
+        font-weight: 600;
+        line-height: 1.6;
         color: var(--ink);
       }
       #title .btn {
         position: absolute;
-        left: 80px;
-        width: 320px;
-        height: 56px;
+        left: 70px;
+        width: 340px;
+        height: 58px;
       }
       #title .lvrow {
         position: absolute;
@@ -433,33 +453,29 @@
       }
       #title .lvrow .lab {
         width: 82px;
-        letter-spacing: 0.04em;
+        font-weight: 700;
       }
       #title .lvrow .chip {
         flex: 1;
-        height: 44px;
         padding: 0;
         font-size: 16px;
-        color: var(--ink);
       }
       #title .lvrow .chip[aria-pressed='true'] {
         background: var(--ink);
-        border-color: var(--ink);
-        color: var(--paper);
+        color: var(--on-ink);
       }
       #title .lvrow .chip.sel {
-        outline: 2px solid var(--red);
+        outline: 3px solid var(--ink);
         outline-offset: 2px;
       }
       #title .foot {
         position: absolute;
         left: 0;
         right: 0;
-        top: 622px;
+        top: 624px;
         text-align: center;
-        font-size: 12px;
+        font-size: 11px;
         color: var(--ink-soft);
-        letter-spacing: 0.06em;
       }
       #mini {
         position: absolute;
@@ -468,69 +484,42 @@
         transform-origin: 0 0;
       }
 
-      /* ---- result ---- */
+      /* ---- 結果 ---- */
       #result .lead {
         position: absolute;
         left: 0;
         right: 0;
-        top: 30px;
+        top: 26px;
         text-align: center;
         font-size: 14px;
-        letter-spacing: 0.2em;
+        font-weight: 700;
         color: var(--ink-soft);
       }
       #result .rank {
         position: absolute;
         left: 0;
         right: 0;
-        top: 56px;
+        top: 52px;
         text-align: center;
-        font-size: 60px;
-        font-weight: 700;
-        letter-spacing: 0.1em;
-        text-indent: 0.1em;
-        animation: ink 0.7s ease-out both;
+        font-size: 56px;
+        font-weight: 800;
+        animation: ink 0.5s ease-out both;
       }
       #result .rank-stamp {
         position: absolute;
-        left: 350px;
-        top: 92px;
-        width: 54px;
-        height: 54px;
-        border: 3px solid var(--red);
-        border-radius: 6px;
-        color: var(--red);
-        font-size: 34px;
-        font-weight: 700;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        mix-blend-mode: multiply;
-        filter: url(#rough);
-        transform: rotate(8deg);
-        animation: stamp2 0.45s 0.5s cubic-bezier(0.3, 0, 0.2, 1) both;
-      }
-      @keyframes stamp2 {
-        0% {
-          opacity: 0;
-          transform: rotate(8deg) scale(2.1);
-        }
-        65% {
-          opacity: 0.95;
-          transform: rotate(8deg) scale(0.94);
-        }
-        100% {
-          opacity: 0.88;
-          transform: rotate(8deg) scale(1);
-        }
+        left: 50%;
+        top: 128px;
+        transform: translateX(-50%);
+        display: none;
       }
       #result .score {
         position: absolute;
         left: 0;
         right: 0;
-        top: 150px;
+        top: 132px;
         text-align: center;
-        font-size: 44px;
+        font-size: 48px;
+        font-weight: 800;
         font-variant-numeric: tabular-nums;
       }
       #result .score small {
@@ -542,50 +531,59 @@
         position: absolute;
         left: 0;
         right: 0;
-        top: 214px;
+        top: 200px;
         text-align: center;
-        font-size: 34px;
-        letter-spacing: 0.22em;
-        text-indent: 0.22em;
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: 0.2em;
+        text-indent: 0.2em;
       }
       #rStreak {
         position: absolute;
-        left: 0;
-        right: 0;
-        top: 259px;
+        left: 50%;
+        top: 246px;
+        transform: translateX(-50%);
         text-align: center;
-        font-size: 12px;
-        color: var(--red);
-        letter-spacing: 0.08em;
+        font-size: 13px;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+      #rStreak:not(:empty) {
+        background: var(--hi);
+        color: var(--on-hi);
+        border-radius: 999px;
+        padding: 3px 12px;
       }
       #result .list {
         position: absolute;
-        left: 60px;
-        right: 60px;
-        top: 274px;
+        left: 44px;
+        right: 44px;
+        top: 278px;
+        background: var(--card);
+        border-radius: 18px;
+        padding: 4px 14px;
       }
       #result .list .row {
         display: flex;
-        align-items: baseline;
+        align-items: center;
         height: 38px;
-        border-bottom: 1px dotted #c9b88f;
-        padding: 0 6px;
-        font-size: 15px;
+        font-size: 14px;
         color: var(--ink-soft);
       }
+      #result .list .row + .row {
+        border-top: 1px solid var(--soft);
+      }
       #result .list .m {
-        width: 36px;
-        font-size: 20px;
+        width: 32px;
+        font-size: 18px;
+        font-weight: 800;
         color: var(--ink);
       }
       #result .list .a {
-        width: 120px;
-        font-size: 24px;
+        width: 112px;
+        font-size: 22px;
+        font-weight: 800;
         color: var(--ink);
-      }
-      #result .list .a em {
-        font-style: normal;
-        color: var(--red);
       }
       #result .list .t {
         flex: 1;
@@ -596,7 +594,7 @@
         position: absolute;
         left: 40px;
         right: 40px;
-        top: 476px;
+        top: 482px;
         text-align: center;
         font-size: 13px;
         color: var(--ink-soft);
@@ -608,79 +606,11 @@
         position: absolute;
         left: 70px;
         width: 340px;
-        height: 50px;
-      }
-      /* ---------- 暗い表示（端末の設定に合わせる） ---------- */
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --ink: #eee4cf;
-          --ink-soft: #b3a487;
-          --paper: #1b1712;
-          --tile: #2e271f;
-          --tile-edge: #54483a;
-          --red: #ff7a5c;
-          color-scheme: dark;
-        }
-        .tile,
-        .btn {
-          box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.08),
-            0 3px 0 #0d0a07,
-            0 7px 12px rgba(0, 0, 0, 0.4);
-        }
-        .tile:active:not(.x):not(:disabled) {
-          box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.08),
-            0 1px 0 #0d0a07,
-            0 3px 6px rgba(0, 0, 0, 0.4);
-        }
-        .cell.blank {
-          background: #14110d;
-          border-color: #3a3128;
-          box-shadow:
-            inset 0 3px 6px rgba(0, 0, 0, 0.5),
-            inset 0 -1px 0 rgba(255, 255, 255, 0.05);
-        }
-        .tile .k {
-          color: #7d6f5b;
-        }
-        .tile.x {
-          color: #5e5446;
-          background: #221d17;
-          box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
-        }
-        .chip {
-          border-color: #4a4033;
-          background: rgba(255, 255, 255, 0.04);
-        }
-        .chip:active {
-          background: #14110d;
-        }
-        #reveal .row,
-        #result .list .row {
-          border-bottom-color: #4a4033;
-        }
-        .btn.dark {
-          background: #eee4cf;
-          color: #1b1712;
-          border-color: #fff8e8;
-          box-shadow:
-            0 3px 0 #8a7c64,
-            0 7px 12px rgba(0, 0, 0, 0.4);
-        }
-        .btn.dark small {
-          color: #5a4d3c;
-        }
+        height: 52px;
       }
     </style>
   </head>
   <body>
-    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-      <filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="4" result="n" />
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="3" />
-      </filter>
-    </svg>
     <div id="live" class="sr" role="log" aria-live="polite" aria-relevant="additions"></div>
     <div id="stage">
       <!-- title -->
@@ -712,7 +642,7 @@
         </div>
         <div id="srClue" class="sr" tabindex="-1"></div>
         <div id="cross" aria-hidden="true" class="abs" style="left: 0; top: 0; width: 480px; height: 420px; pointer-events: none"></div>
-        <div id="stamp" aria-hidden="true">正</div>
+        <div id="stamp" aria-hidden="true">正解</div>
         <div id="info"></div>
         <div id="tiles"></div>
         <div id="reveal" hidden></div>
@@ -728,9 +658,9 @@
         <div id="rStreak"></div>
         <div class="list" id="rList"></div>
         <div id="copyMsg" role="status" aria-live="polite"></div>
-        <button class="btn dark" id="bCopy" style="top: 506px">結果をコピー</button>
-        <button class="btn" id="bR" style="top: 566px; width: 166px; left: 70px; height: 50px">れんしゅう (R)</button>
-        <button class="btn" id="bT" style="top: 566px; width: 166px; left: 244px; height: 50px">タイトルへ</button>
+        <button class="btn dark" id="bCopy" style="top: 508px">結果をコピー</button>
+        <button class="btn" id="bR" style="top: 570px; width: 166px; left: 70px">れんしゅう (R)</button>
+        <button class="btn" id="bT" style="top: 570px; width: 166px; left: 244px">はじめの画面へ</button>
       </section>
     </div>
 
@@ -844,36 +774,6 @@
       }
       const WD = ['日', '月', '火', '水', '木', '金', '土'];
 
-      // ---------- washi background ----------
-      (function paper() {
-        try {
-          const c = document.createElement('canvas');
-          c.width = c.height = 240;
-          const g = c.getContext('2d');
-          const dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
-          g.fillStyle = dark ? '#1b1712' : '#f2ebd8';
-          g.fillRect(0, 0, 240, 240);
-          const r = mulberry32(11);
-          for (let i = 0; i < 2600; i++) {
-            if (dark) g.fillStyle = r() < 0.5 ? 'rgba(0,0,0,' + (0.1 + r() * 0.15) + ')' : 'rgba(255,240,210,' + (0.02 + r() * 0.04) + ')';
-            else g.fillStyle = r() < 0.5 ? 'rgba(120,90,40,' + (0.02 + r() * 0.05) + ')' : 'rgba(255,255,250,' + (0.1 + r() * 0.2) + ')';
-            g.fillRect(r() * 240, r() * 240, 1 + r() * 1.5, 1 + r() * 1.5);
-          }
-          g.lineWidth = 0.6;
-          for (let i = 0; i < 160; i++) {
-            const x = r() * 240;
-            const y = r() * 240;
-            const a = r() * 6.28;
-            const l = 4 + r() * 12;
-            g.strokeStyle = dark ? (r() < 0.6 ? 'rgba(0,0,0,0.25)' : 'rgba(255,240,210,0.06)') : r() < 0.6 ? 'rgba(130,100,55,0.07)' : 'rgba(255,255,248,0.35)';
-            g.beginPath();
-            g.moveTo(x, y);
-            g.quadraticCurveTo(x + Math.cos(a) * l * 0.5 + 2, y + Math.sin(a) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l);
-            g.stroke();
-          }
-          document.body.style.backgroundImage = 'url(' + c.toDataURL('image/png') + ')';
-        } catch (e) {}
-      })();
 
       // ---------- stage scaling ----------
       function fit() {
@@ -938,7 +838,7 @@
         } catch (e) {}
       }
       function setMuteLabel() {
-        $('bMute').textContent = sound ? '音' : '消音';
+        $('bMute').textContent = sound ? '音 オン' : '音 オフ';
         $('bMute').setAttribute('aria-label', sound ? '音のオン・オフ。いまは入' : '音のオン・オフ。いまは切');
       }
       function toggleMute() {
@@ -1028,7 +928,7 @@
           hd.setAttribute('d', 'M' + pts[0][0] + ' ' + pts[0][1] + 'L' + pts[1][0] + ' ' + pts[1][1] + 'L' + pts[2][0] + ' ' + pts[2][1]);
           [line, hd].forEach((p) => {
             p.setAttribute('fill', 'none');
-            p.setAttribute('stroke', '#6d5d47');
+            p.setAttribute('class', 'arrow');
             p.setAttribute('stroke-width', '2.2');
             p.setAttribute('stroke-linecap', 'round');
             p.setAttribute('stroke-linejoin', 'round');
@@ -1341,7 +1241,7 @@
           const html = k === 'top' || k === 'left' ? w[0] + '<em>' + w[1] + '</em>' : '<em>' + w[0] + '</em>' + w[1];
           return '<div class="row"><div class="w">' + html + '</div><div class="y">' + cur.p[k][1] + '</div></div>';
         });
-        r.innerHTML = rows.join('');
+        r.innerHTML = '<div class="rows">' + rows.join('') + '</div>';
         const last = mode === 'daily' && session.idx === 4;
         const b = document.createElement('button');
         b.className = 'btn dark';
