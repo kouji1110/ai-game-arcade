@@ -1,5 +1,5 @@
 // 同じ年の4人: 画面の動きと保存。問題づくりは logic.js、材料は data.js（npm run onaji-data で作る）。
-import { dailyPuzzle, practicePuzzle, countRight } from './logic.js';
+import { dailyPuzzle, practicePuzzle, countRight, findCrossings } from './logic.js';
 
 const SLUG = 'onaji-toshi';
 const DATA = window.ONAJI_TOSHI_DATA;
@@ -274,6 +274,26 @@ function finish(revealed) {
   showResult(false);
 }
 
+/** 4人がおたがいの一生に出てくるところ（すれちがい）を、結果の下に出す。 */
+function crossingsHtml(p) {
+  const list = findCrossings(DATA, p);
+  const who = (slug) => p.people.find((x) => x.slug === slug);
+  if (!list.length) return '<div class="r-cross"><h3>すれちがい</h3><p class="r-cross-none">この4人は、まだおたがいの一生に出てきません。</p></div>';
+  const rows = list
+    .map((c) => {
+      const a = who(c.from);
+      const b = who(c.to);
+      const head = c.same ? 'この年' : c.year + '年';
+      return (
+        '<li class="hue" style="--hue:' + a.hue + '"><p><span class="r-cross-year">' + head + '</span>' +
+        esc(a.short) + 'の一生に、<b class="hue" style="--hue:' + b.hue + '">' + esc(b.short) + '</b>が出てきます</p>' +
+        '<a class="r-read" href="../../lives/' + encodeURIComponent(c.from) + '/#age-' + c.age + '" target="_top">' + esc(a.short) + 'の' + c.age + '歳を読む</a></li>'
+      );
+    })
+    .join('');
+  return '<div class="r-cross"><h3>すれちがい</h3><ul>' + rows + '</ul></div>';
+}
+
 function showResult(replay) {
   const p = g.puzzle;
   const mistakes = g.wrong;
@@ -291,10 +311,11 @@ function showResult(replay) {
     )
     .join('');
   const st = currentStreak();
+  const cross = crossingsHtml(p);
   const foot = daily ? '<p class="r-note">' + streakLine(st) + '・あしたは別の年です</p>' : '';
   $('resultIn').innerHTML =
     '<div class="r-head"><p class="r-year">' + p.year + '年</p><h2>' + title + '</h2><p>' + sub + '</p></div>' +
-    '<ol class="r-list">' + items + '</ol>' +
+    '<ol class="r-list">' + items + '</ol>' + cross +
     '<div class="r-btns"><button class="btn hi" id="rMore">' + (daily ? 'れんしゅうで もう1問' : 'もう1問') + '</button>' +
     '<button class="btn quiet" id="rHome">タイトルへ</button></div>' + foot;
   $('rMore').onclick = () => start('practice');

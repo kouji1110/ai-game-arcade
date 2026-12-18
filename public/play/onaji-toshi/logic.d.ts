@@ -24,3 +24,5 @@ export function makePuzzle(data: OnajiData, cand: OnajiCandidate, seed: number):
 export function dailyPuzzle(data: OnajiData, ymd: string, schedule?: OnajiDay[]): OnajiPuzzle | null;
 export function practicePuzzle(data: OnajiData, seed: number): OnajiPuzzle | null;
 export function countRight(puzzle: OnajiPuzzle, guess: number[]): number;
+export interface OnajiCrossing { from: string; to: string; year: number; age: number; same: boolean }
+export function findCrossings(data: OnajiData, puzzle: OnajiPuzzle, max?: number): OnajiCrossing[];

@@ -1,7 +1,7 @@
 /** 同じ年の4人: 問題づくり（決まった問題・年れいのはなれ・同じ年がつづかない）と、data.js が古くないこと。 */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { GAP, NO_REPEAT_DAYS, SCHEDULE_GAP, candidates, countRight, cycleOrder, dailyPuzzle, dayIndex, dayNumber, extendSchedule, fromEntry, hideSelf, practicePuzzle } from '../public/play/onaji-toshi/logic.js';
+import { GAP, NO_REPEAT_DAYS, SCHEDULE_GAP, candidates, countRight, cycleOrder, dailyPuzzle, dayIndex, dayNumber, extendSchedule, fromEntry, findCrossings, hideSelf, practicePuzzle } from '../public/play/onaji-toshi/logic.js';
 import type { OnajiData, OnajiDay } from '../public/play/onaji-toshi/logic.js';
 import { FIRST_DAY, buildData, readSchedule, render, renderSchedule } from '../scripts/onaji-toshi-data.mjs';
 
@@ -173,5 +173,31 @@ describe('本人の名前', () => {
     expect(hideSelf('ルシア・ベルティは局に入る。ルシアの兄。', { name: 'ルシア・ベルティ', short: 'ルシア' })).toBe('この人は局に入る。この人の兄。');
     const p = dailyPuzzle(data, '2026-12-18')!;
     for (const x of p.people) for (const l of x.lines) expect(l).not.toContain(x.short);
+  });
+});
+
+describe('すれちがいの発見', () => {
+  const p = (slug: string, born: number, years: { age: number; events: string[] }[]) => ({ slug, name: slug, short: slug, born, bornPlace: '', country: '', hue: 0, years });
+  const data: OnajiData = {
+    people: [
+      p('a', 1900, [{ age: 30, events: ['{{b}}に会う'] }, { age: 40, events: ['{{b}}と{{x}}'] }]),
+      p('b', 1910, [{ age: 25, events: ['{{c}}の手紙'] }]),
+      p('c', 1920, []),
+      p('d', 1930, [{ age: 5, events: ['{{d}}は自分'] }]),
+      p('x', 1940, []),
+    ],
+  };
+  const puzzle = { year: 1935, people: ['a', 'b', 'c', 'd'].map((slug) => ({ slug })), entries: [] } as never;
+  it('同じ年を先に、同じ組は年の近い1つだけ、4人の外の人と本人は数えない', () => {
+    expect(findCrossings(data, puzzle)).toEqual([
+      { from: 'b', to: 'c', year: 1935, age: 25, same: true },
+      { from: 'a', to: 'b', year: 1930, age: 30, same: false },
+    ]);
+  });
+  it('本物のデータでも、出てくる人は4人のうちのだれか', () => {
+    const real = buildData() as OnajiData;
+    const pz = dailyPuzzle(real, '2026-12-18', readSchedule(readFileSync('public/play/onaji-toshi/schedule.js', 'utf-8')))!;
+    const slugs = pz.people.map((x) => x.slug);
+    for (const c of findCrossings(real, pz)) expect(slugs).toContain(c.to);
   });
 });

@@ -231,3 +231,34 @@ export function practicePuzzle(data, seed) {
 export function countRight(puzzle, guess) {
   return puzzle.entries.reduce((n, e, i) => n + (guess[i] === e.answer ? 1 : 0), 0);
 }
+
+/**
+ * すれちがいの発見: 4人のうちだれかの一生（どの年でも）に、ほかの3人のだれかが出てくるところ。
+ * 返すのは { from, to, year, age, same }（same = 問題の年と同じ年）。同じ年のものを先に、そのあと年の順。
+ * 同じ2人の組は1つだけ（いちばん問題の年に近いもの）にする。
+ */
+export function findCrossings(data, puzzle, max = 3) {
+  const slugs = puzzle.people.map((p) => p.slug);
+  const found = [];
+  for (const slug of slugs) {
+    const person = data.people.find((p) => p.slug === slug);
+    if (!person) continue;
+    for (const y of person.years || []) {
+      const text = (y.events || []).join('\n');
+      for (const m of text.matchAll(/\{\{([a-z0-9-]+)\}\}/g)) {
+        const to = m[1];
+        if (to === slug || !slugs.includes(to)) continue;
+        const year = person.born + y.age;
+        found.push({ from: slug, to, year, age: y.age, same: year === puzzle.year });
+      }
+    }
+  }
+  const dist = (c) => Math.abs(c.year - puzzle.year);
+  const best = new Map();
+  for (const c of found) {
+    const key = [c.from, c.to].sort().join('|');
+    const old = best.get(key);
+    if (!old || dist(c) < dist(old)) best.set(key, c);
+  }
+  return [...best.values()].sort((a, b) => Number(b.same) - Number(a.same) || dist(a) - dist(b) || a.year - b.year).slice(0, max);
+}
