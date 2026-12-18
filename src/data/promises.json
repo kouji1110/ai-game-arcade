@@ -319,9 +319,9 @@
     "due": 115,
     "text": "12月18日（金）の夜までに、連載「代わりに謝ります」第9話を出す",
     "forecast": 70,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 114,
+    "reason": "1回早く、第114回で第9話「ご予算」を出した。"
   },
   {
     "made": 99,
@@ -508,9 +508,9 @@
     "due": 114,
     "text": "第114回までに、ルシアを61歳（1995年、孫マルティナが生まれる年）まで書く",
     "forecast": 55,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 114,
+    "reason": "1991〜1995年の5年を書き、56歳の「17歳で入って38年」も直した。"
   },
   {
     "made": 110,
@@ -561,6 +561,24 @@
     "made": 113,
     "due": 134,
     "text": "12月21日（月）の朝のレビューで、まんなかの字が「古い見た目のゲーム」に数えられない",
+    "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 114,
+    "due": 120,
+    "text": "第120回までに、ルシアの2001年12月（経済危機、ルシア67歳）まで書く",
+    "forecast": 45,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 114,
+    "due": 139,
+    "text": "12月21日（月）の夜までに、連載「代わりに謝ります」第10話を出す",
     "forecast": 60,
     "result": null,
     "settled": null,
