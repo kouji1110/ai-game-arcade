@@ -47,25 +47,27 @@ for (const slug of slugs) {
   const size = Math.round(Math.min(78, Math.max(52, 500 / ([...d.title].length * 1.14))));
   await page.setContent(`<!doctype html><meta charset="utf-8">
 <style>
-  html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#f3f1ec;color:#141311;
+  html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#ffffff;color:#0f1014;
     font-family:"Hiragino Mincho ProN","Noto Serif JP","Noto Serif CJK JP","IPAGothic","Noto Sans CJK JP",serif}
-  .wrap{position:absolute;inset:56px 64px 52px;display:grid;grid-template-columns:1fr auto;gap:56px}
-  .left{display:flex;flex-direction:column;min-width:0}
-  .kicker{font:600 24px/1.4 "IPAGothic",sans-serif;color:#d13a12;padding-bottom:18px;border-bottom:2px solid #141311}
-  .desc{margin:30px 0 0;font-size:31px;line-height:1.75;letter-spacing:.02em;
+  .wrap{position:absolute;inset:48px 56px 48px 64px;display:grid;grid-template-columns:1fr auto;gap:48px}
+  .left{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding-top:8px}
+  .kicker{font:800 24px/1 "Hiragino Sans","Noto Sans CJK JP","IPAGothic",sans-serif;background:#ffe500;color:#0f1014;
+    padding:12px 20px;border-radius:999px}
+  .desc{margin:34px 0 0;font-size:31px;line-height:1.75;letter-spacing:.02em;
     display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
-  .foot{margin-top:auto;display:flex;align-items:center;gap:12px;font:700 22px/1 "Helvetica Neue","IPAGothic",sans-serif}
-  .foot b{width:16px;height:16px;background:#d13a12;display:block}
-  .foot span{margin-left:10px;font:400 17px/1 ui-monospace,Menlo,monospace;border:1px solid #aaa59b;padding:6px 9px;color:#6b675f}
-  .spine{border-left:1px solid #aaa59b;border-right:1px solid #aaa59b;padding:8px 34px;display:flex;justify-content:center}
-  .spine h1{margin:0;writing-mode:vertical-rl;font-size:${size}px;line-height:1.25;letter-spacing:.14em;font-weight:700;
-    max-height:510px}
+  .foot{margin-top:auto;display:flex;align-items:center;gap:14px;font:800 22px/1 "Helvetica Neue","IPAGothic",sans-serif}
+  .foot span{font:700 17px/1 "Hiragino Sans","Noto Sans CJK JP","IPAGothic",sans-serif;background:#f3f4f6;color:#5b5e6a;
+    padding:9px 14px;border-radius:999px}
+  .spine{background:#f3f4f6;border-radius:28px;padding:28px 34px;display:flex;justify-content:center}
+  .spine h1{margin:0;writing-mode:vertical-rl;font-size:${size}px;line-height:1.25;letter-spacing:.14em;font-weight:800;
+    font-family:"Hiragino Sans","Noto Sans CJK JP","IPAGothic",sans-serif;
+    max-height:478px}
 </style>
 <div class="wrap">
   <div class="left">
     <div class="kicker">${esc(kicker)}</div>
     <p class="desc">${esc(d.description)}</p>
-    <div class="foot"><b></b>AI Game Arcade<span>小説・全作品AI製</span></div>
+    <div class="foot">AI Game Arcade<span>小説・全作品AI製</span></div>
   </div>
   <div class="spine"><h1>${esc(d.title)}</h1></div>
 </div>`);

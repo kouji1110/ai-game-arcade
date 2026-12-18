@@ -32,20 +32,18 @@ try {
     const svg = readFileSync(join(playDir, slug, game.thumbnail), 'utf8');
     await page.setContent(`<!doctype html><meta charset="utf-8">
       <style>
-        html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#f3f1ec;
-          font-family:"Hiragino Sans","Noto Sans CJK JP","Noto Sans JP",sans-serif;color:#141311}
-        .pic{position:absolute;left:0;top:0;width:1200px;height:482px;overflow:hidden;background:#d9d5cc}
+        html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#ffffff;
+          font-family:"Hiragino Sans","Noto Sans CJK JP","Noto Sans JP",sans-serif;color:#0f1014}
+        .pic{position:absolute;left:0;top:0;width:1200px;height:482px;overflow:hidden;background:#e8e9ee}
         .art,.back{position:absolute;inset:0}
         .art svg,.back svg{width:100%;height:100%;display:block}
         .back{filter:blur(28px) brightness(.92);transform:scale(1.15)}
-        .band{position:absolute;left:0;right:0;bottom:0;height:148px;box-sizing:border-box;padding:22px 48px 0;
-          border-top:3px solid #141311}
+        .band{position:absolute;left:0;right:0;bottom:0;height:148px;box-sizing:border-box;padding:22px 48px 0}
         h1{margin:0;font-size:60px;line-height:1.1;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
-        p{margin:14px 0 0;font-size:27px;line-height:1.3;color:#4a463f;white-space:nowrap;overflow:hidden;
+        p{margin:14px 0 0;font-size:27px;line-height:1.3;color:#5b5e6a;white-space:nowrap;overflow:hidden;
           text-overflow:ellipsis;max-width:850px}
-        .mark{position:absolute;right:48px;top:32px;display:flex;align-items:center;gap:10px;
-          font:700 22px/1 "Helvetica Neue",sans-serif;letter-spacing:-.01em}
-        .mark b{display:block;width:16px;height:16px;background:#b3300d}
+        .mark{position:absolute;right:48px;top:30px;padding:12px 20px;border-radius:999px;background:#ffe500;color:#0f1014;
+          font:800 22px/1 "Helvetica Neue",sans-serif;letter-spacing:-.01em}
       </style>
       <div class="pic">
         <div class="back">${svg.replace(/<\?xml[^>]*>/, '')}</div>
@@ -54,7 +52,7 @@ try {
       <div class="band">
         <h1>${esc(game.title)}</h1>
         <p>${esc(teaser(game.description ?? ''))}</p>
-        <div class="mark"><b></b>AI Game Arcade</div>
+        <div class="mark">AI Game Arcade</div>
       </div>`);
     // Shrink a long title until it fits beside the site mark.
     await page.evaluate(() => {

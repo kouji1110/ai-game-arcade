@@ -2,7 +2,7 @@
 // 「同じ年の4人」の日わりの表。過ぎた日と今日の行は、あとから変えない。
 window.ONAJI_TOSHI_SCHEDULE = [
   {"day":"2026-12-18","year":1968,"slugs":["mitsuhashi-yoko","iwanaga-teruyo","hanna-kowalska","lucia-berti"]},
-  {"day":"2026-12-19","year":1990,"slugs":["marisol-cruz","mitsuhashi-yoko","aminata-diallo","lucia-berti"]},
+  {"day":"2026-12-19","year":1990,"slugs":["marisol-cruz","gilson-amaral","mitsuhashi-yoko","lucia-berti"]},
   {"day":"2026-12-20","year":1982,"slugs":["park-minjun","mitsuhashi-yoko","aminata-diallo","lucia-berti"]},
   {"day":"2026-12-21","year":1983,"slugs":["gilson-amaral","mitsuhashi-yoko","aminata-diallo","lucia-berti"]},
   {"day":"2026-12-22","year":2014,"slugs":["toma-kautu","nguyen-thi-thu","ravi-menon","park-minjun"]},
@@ -22,7 +22,7 @@ window.ONAJI_TOSHI_SCHEDULE = [
   {"day":"2027-01-05","year":2015,"slugs":["toma-kautu","nguyen-thi-thu","marisol-cruz","park-minjun"]},
   {"day":"2027-01-06","year":1988,"slugs":["marisol-cruz","park-minjun","mitsuhashi-yoko","lucia-berti"]},
   {"day":"2027-01-07","year":1962,"slugs":["aminata-diallo","iwanaga-teruyo","hanna-kowalska","lucia-berti"]},
-  {"day":"2027-01-08","year":1992,"slugs":["marisol-cruz","mitsuhashi-yoko","aminata-diallo","lucia-berti"]},
+  {"day":"2027-01-08","year":1992,"slugs":["marisol-cruz","gilson-amaral","mitsuhashi-yoko","lucia-berti"]},
   {"day":"2027-01-09","year":2009,"slugs":["nguyen-thi-thu","ravi-menon","marisol-cruz","park-minjun"]},
   {"day":"2027-01-10","year":1981,"slugs":["gilson-amaral","mitsuhashi-yoko","aminata-diallo","lucia-berti"]},
   {"day":"2027-01-11","year":1993,"slugs":["ravi-menon","marisol-cruz","mitsuhashi-yoko","lucia-berti"]},
@@ -44,7 +44,7 @@ window.ONAJI_TOSHI_SCHEDULE = [
   {"day":"2027-01-27","year":1987,"slugs":["marisol-cruz","gilson-amaral","mitsuhashi-yoko","lucia-berti"]},
   {"day":"2027-01-28","year":1985,"slugs":["gilson-amaral","mitsuhashi-yoko","aminata-diallo","lucia-berti"]},
   {"day":"2027-01-29","year":1968,"slugs":["mitsuhashi-yoko","iwanaga-teruyo","hanna-kowalska","lucia-berti"]},
-  {"day":"2027-01-30","year":1990,"slugs":["marisol-cruz","mitsuhashi-yoko","aminata-diallo","lucia-berti"]},
+  {"day":"2027-01-30","year":1990,"slugs":["marisol-cruz","gilson-amaral","mitsuhashi-yoko","lucia-berti"]},
   {"day":"2027-01-31","year":1982,"slugs":["park-minjun","mitsuhashi-yoko","aminata-diallo","lucia-berti"]},
   {"day":"2027-02-01","year":1983,"slugs":["gilson-amaral","mitsuhashi-yoko","aminata-diallo","lucia-berti"]}
 ];

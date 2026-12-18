@@ -5,11 +5,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
     <title>押し入れにしまう</title>
     <style>
+      /* 押し入れにしまう: 白い地・ほぼ黒の太いゴシック・黄色は背景だけ・大きな角丸（サイトのデザインの決まりにそろえた 2026-12-18） */
+      :root {
+        --bg: #f3f4f6;
+        --card: #ffffff;
+        --ink: #0f1014;
+        --ink-soft: #5b5e6a;
+        --soft: #e6e8ec;
+        --soft-2: #dcdfe5;
+        --hi: #ffe500;
+        --on-hi: #0f1014;
+        --on-ink: #ffffff;
+        --sans: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c0d10;
+          --card: #1c1d23;
+          --ink: #f3f4f6;
+          --ink-soft: #a2a5b1;
+          --soft: #23252c;
+          --soft-2: #2c2f37;
+          --on-ink: #0f1014;
+          color-scheme: dark;
+        }
+      }
       html,
       body {
         margin: 0;
         height: 100%;
-        background: #ece5d3;
+        background: var(--bg);
         overflow: hidden;
         touch-action: none;
         user-select: none;
@@ -26,38 +51,49 @@
         display: none;
         align-items: center;
         justify-content: center;
-        background: rgba(38, 34, 29, 0.55);
-        font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+        background: rgba(15, 16, 20, 0.5);
+        font-family: var(--sans);
       }
       #codebox.open {
         display: flex;
       }
       #codebox form {
-        background: #f7f2e7;
-        color: #26221d;
-        border: 2px solid #26221d;
-        padding: 20px;
-        width: min(320px, 86vw);
+        background: var(--card);
+        color: var(--ink);
+        border-radius: 20px;
+        padding: 22px;
+        width: min(340px, 88vw);
         box-sizing: border-box;
       }
       #codebox label {
         display: block;
-        font-size: 17px;
-        margin-bottom: 4px;
+        font-size: 18px;
+        font-weight: 800;
+        margin-bottom: 6px;
       }
       #codebox p {
         font-size: 14px;
         margin: 0 0 12px;
-        color: #5a5246;
+        color: var(--ink-soft);
+        line-height: 1.5;
       }
       #codebox input {
         width: 100%;
         box-sizing: border-box;
+        height: 52px;
+        font: inherit;
         font-size: 22px;
-        padding: 8px;
-        border: 2px solid #26221d;
-        background: #fff;
+        font-weight: 800;
+        padding: 0 16px;
+        border: 0;
+        border-radius: 14px;
+        background: var(--soft);
+        color: var(--ink);
         font-variant-numeric: tabular-nums;
+      }
+      #codebox input:focus {
+        outline: 3px solid var(--ink);
+        outline-offset: 2px;
       }
       #codebox .row {
         display: flex;
@@ -66,22 +102,37 @@
       }
       #codebox button {
         flex: 1;
+        min-height: 48px;
         font: inherit;
         font-size: 17px;
-        padding: 10px;
-        border: 2px solid #26221d;
-        background: #f7f2e7;
-        color: #26221d;
+        font-weight: 800;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--soft);
+        color: var(--ink);
         cursor: pointer;
       }
+      #codebox button:focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 2px;
+      }
       #codebox button[type='submit'] {
-        background: #26221d;
-        color: #f7f2e7;
+        background: var(--ink);
+        color: var(--on-ink);
       }
       #codebox .err {
-        color: #b8402c;
+        color: var(--ink);
+        font-weight: 800;
         min-height: 1.2em;
         margin: 6px 0 0;
+      }
+      #codebox .err:not(:empty) {
+        display: inline-block;
+        background: var(--hi);
+        color: var(--on-hi);
+        border-radius: 8px;
+        padding: 2px 8px;
       }
     </style>
   </head>
@@ -131,25 +182,34 @@
       });
       resize();
 
-      const SERIF = '"Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif';
-      const SANS = '"Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif';
-      const C = {
-        bg: '#ece5d3',
-        paper: '#f7f2e7',
-        ink: '#26221d',
-        sub: '#5a5246',
-        red: '#b8402c',
-        wood: '#8a6440',
-        woodDark: '#5e4329',
-        inside: '#3a332b',
-        insideLine: '#4a4137',
-        fusuma: '#efe7d2',
-        fusumaLine: '#cdbf9f',
+      const SANS = '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif';
+      // 明るい表示と暗い表示で、色をまとめて切りかえる（canvas に描く色は、ここから読む）
+      const THEMES = {
+        light: {
+          bg: '#f3f4f6', card: '#ffffff', ink: '#0f1014', sub: '#5b5e6a', onInk: '#ffffff',
+          soft: '#e6e8ec', soft2: '#dcdfe5', hi: '#ffe500', hiSoft: '#fff7ad', onHi: '#0f1014',
+          frame: '#cdd1d9', inside: '#e9ebef', insideLine: '#d9dce2', fusuma: '#ffffff', fusumaIn: '#f0f1f4',
+          pieceLine: '#0f1014', dim: 'rgba(15,16,20,0.4)',
+          palette: ['#9db4d6', '#b9c9a3', '#e3b9a1', '#c3b1d9', '#8cc5be', '#e0c98a', '#b4b7c3', '#d9a3b0', '#7fa6c9', '#cbd391', '#d3b49a', '#9fc2a8'],
+        },
+        dark: {
+          bg: '#0c0d10', card: '#1c1d23', ink: '#f3f4f6', sub: '#a2a5b1', onInk: '#0f1014',
+          soft: '#23252c', soft2: '#2c2f37', hi: '#ffe500', hiSoft: '#3d3800', onHi: '#0f1014',
+          frame: '#3a3d46', inside: '#15161a', insideLine: '#23252c', fusuma: '#2c2f37', fusumaIn: '#23252c',
+          pieceLine: '#0c0d10', dim: 'rgba(0,0,0,0.55)',
+          palette: ['#8aa3c7', '#a9ba93', '#d3a891', '#b2a0c9', '#7bb5ae', '#d0b97a', '#a4a7b3', '#c993a0', '#6f95b9', '#bbc381', '#c3a48a', '#8fb298'],
+        },
       };
-      const PALETTE = [
-        '#d6ad78', '#e8e1cf', '#8ea2a6', '#b5604a', '#7f8f64', '#c9a64c',
-        '#757092', '#a87e5c', '#5f8b8b', '#d4917b', '#a19f8e', '#56738f',
-      ];
+      const C = Object.assign({}, THEMES.light);
+      let PALETTE = THEMES.light.palette;
+      const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      function applyTheme() {
+        const t = THEMES[darkQuery && darkQuery.matches ? 'dark' : 'light'];
+        Object.assign(C, t);
+        PALETTE = t.palette;
+      }
+      applyTheme();
+      if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener('change', applyTheme);
 
       // ---- 保存（この端末だけ） ----
       function load(key, fallback) {
@@ -813,6 +873,21 @@
         ctx.fillStyle = fill;
         ctx.fillRect(x, y, w, h);
       }
+      function rrPath(x, y, w, h, r) {
+        r = Math.max(0, Math.min(r, w / 2, h / 2));
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+      function rrect(x, y, w, h, r, fill) {
+        rrPath(x, y, w, h, r);
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
       function text(s, x, y, size, color, align, font, weight) {
         ctx.font = (weight || '') + ' ' + size + 'px ' + (font || SANS);
         ctx.fillStyle = color || C.ink;
@@ -821,27 +896,29 @@
         ctx.fillText(s, x, y);
       }
       // 幅に収まらない文は、字を小さくして収める
-      function fitText(s, x, y, size, color) {
+      function fitText(s, x, y, size, color, bg) {
         let sz = size;
-        ctx.font = 'bold ' + sz + 'px ' + SANS;
-        while (sz > 11 && ctx.measureText(s).width > W - 40) ctx.font = 'bold ' + --sz + 'px ' + SANS;
-        text(s, x, y, sz, color, 'center', SANS, 'bold');
+        ctx.font = '800 ' + sz + 'px ' + SANS;
+        while (sz > 11 && ctx.measureText(s).width > W - 40) ctx.font = '800 ' + --sz + 'px ' + SANS;
+        if (bg) {
+          const tw = ctx.measureText(s).width + 28;
+          rrect(x - tw / 2, y - sz * 0.9, tw, sz * 1.8, sz * 0.9, bg);
+        }
+        text(s, x, y, sz, color, 'center', SANS, '800');
       }
       function button(label, x, y, w, h, act, opts) {
         const o = opts || {};
         const down = press && press.kind === 'button' && press.b && press.b.x === x && press.b.y === y;
-        const fill = o.primary ? C.ink : o.warn ? C.red : C.paper;
-        rect(x, y + (down ? 2 : 0), w, h, fill);
-        ctx.strokeStyle = C.ink;
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x + 1, y + 1 + (down ? 2 : 0), w - 2, h - 2);
+        const fill = o.warn ? C.hi : o.primary ? C.ink : C.soft;
+        const fg = o.warn ? C.onHi : o.primary ? C.onInk : C.ink;
         if (o.disabled) {
           ctx.globalAlpha = 0.4;
         }
+        rrect(x, y + (down ? 2 : 0), w, h, h / 2, down && !o.primary && !o.warn ? C.soft2 : fill);
         if (o.sub) {
-          text(label, x + w / 2, y + h / 2 - 11 + (down ? 2 : 0), o.size || 21, o.primary ? C.paper : C.ink, 'center', SANS, 'bold');
-          text(o.sub, x + w / 2, y + h / 2 + 15 + (down ? 2 : 0), 15, o.primary ? '#d9d1bf' : C.sub, 'center');
-        } else text(label, x + w / 2, y + h / 2 + (down ? 2 : 0), o.size || 19, o.primary || o.warn ? C.paper : C.ink, 'center', SANS, 'bold');
+          text(label, x + w / 2, y + h / 2 - 11 + (down ? 2 : 0), o.size || 21, fg, 'center', SANS, '800');
+          text(o.sub, x + w / 2, y + h / 2 + 15 + (down ? 2 : 0), 15, fg, 'center', SANS, '500');
+        } else text(label, x + w / 2, y + h / 2 + (down ? 2 : 0), o.size || 19, fg, 'center', SANS, '800');
         ctx.globalAlpha = 1;
         ui.push({ x, y, w, h, act: o.disabled ? null : act });
       }
@@ -855,12 +932,10 @@
           const x = ox + cx * cell;
           const y = oy - (cy + 1) * cell;
           rect(x, y, cell, cell, color);
-          // 上の面に明るい線、下に影
-          if (!set.has(cx + ',' + (cy + 1))) rect(x, y, cell, Math.max(2, cell * 0.08), 'rgba(255,255,255,0.35)');
-          if (!set.has(cx + ',' + (cy - 1))) rect(x, y + cell - Math.max(2, cell * 0.08), cell, Math.max(2, cell * 0.08), 'rgba(0,0,0,0.18)');
         }
         // マスの数を数えやすいよう、中にうすい線
-        ctx.strokeStyle = 'rgba(38,34,29,0.22)';
+        ctx.strokeStyle = C.pieceLine;
+        ctx.globalAlpha = (o.alpha === undefined ? 1 : o.alpha) * 0.18;
         ctx.lineWidth = 1;
         ctx.beginPath();
         for (const [cx, cy] of shape) {
@@ -870,7 +945,8 @@
           if (set.has(cx + ',' + (cy + 1))) { ctx.moveTo(x + 2, y); ctx.lineTo(x + cell - 2, y); }
         }
         ctx.stroke();
-        ctx.strokeStyle = o.line || 'rgba(38,34,29,0.85)';
+        ctx.globalAlpha = o.alpha === undefined ? 1 : o.alpha;
+        ctx.strokeStyle = o.line || C.pieceLine;
         ctx.lineWidth = o.lineWidth || Math.max(1.5, cell * 0.05);
         ctx.beginPath();
         for (const [cx, cy] of shape) {
@@ -905,9 +981,8 @@
         const { cell, iw, ih, left, top, bottom } = L;
         const f = Math.max(10, cell * 0.22);
         // 枠
-        rect(left - f, top - f, iw + f * 2, ih + f * 2, C.wood);
-        rect(left - f, bottom, iw + f * 2, f, C.woodDark);
-        rect(left, top, iw, ih, C.inside);
+        rrect(left - f, top - f, iw + f * 2, ih + f * 2, 16, C.frame);
+        rrect(left, top, iw, ih, 4, C.inside);
         ctx.strokeStyle = C.insideLine;
         ctx.lineWidth = 1;
         for (let x = 1; x < P.w; x++) {
@@ -941,7 +1016,7 @@
             else if (covered) {
               const cx = left + x * cell;
               const cy = bottom - (y + 1) * cell;
-              ctx.strokeStyle = C.red;
+              ctx.strokeStyle = C.ink;
               ctx.lineWidth = 3;
               ctx.beginPath();
               ctx.moveTo(cx + cell * 0.25, cy + cell * 0.25);
@@ -968,20 +1043,11 @@
           w = w * 0.08 + 6;
           x = x < L.left ? L.left - L.cell * 0.22 - w : L.left + L.iw + L.cell * 0.22;
         }
-        rect(x, y, w, h, C.fusuma);
-        ctx.strokeStyle = C.woodDark;
-        ctx.lineWidth = 3;
-        ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
+        rrect(x, y, w, h, 14, C.fusuma);
         if (w > 30) {
-          ctx.strokeStyle = C.fusumaLine;
-          ctx.lineWidth = 1;
-          ctx.strokeRect(x + 10, y + 10, w - 20, h - 20);
+          rrect(x + 10, y + 10, w - 20, h - 20, 8, C.fusumaIn);
           // 引き手
-          ctx.beginPath();
-          ctx.arc(x + (x < L.left + L.iw / 2 ? w - 16 : 16), y + h / 2, 6, 0, Math.PI * 2);
-          ctx.strokeStyle = C.woodDark;
-          ctx.lineWidth = 2;
-          ctx.stroke();
+          rrect(x + (x < L.left + L.iw / 2 ? w - 24 : 16), y + h / 2 - 22, 8, 44, 4, C.sub);
         }
       }
 
@@ -997,10 +1063,7 @@
           const sh = S.h;
           const has = tray.includes(pid) && !(dragging() && press.pid === pid);
           if (pid === sel && has) {
-            rect(x + 3, y + 3, sw - 6, sh - 6, '#fffaf0');
-            ctx.strokeStyle = C.red;
-            ctx.lineWidth = 3;
-            ctx.strokeRect(x + 4.5, y + 4.5, sw - 9, sh - 9);
+            rrect(x + 3, y + 3, sw - 6, sh - 6, 16, C.hiSoft);
           }
           if (has) {
             const s = shapes[pid];
@@ -1011,31 +1074,27 @@
             drawPiece(s, x + sw / 2 - pw / 2, y + (sh - room) / 2 + ph / 2, cell, PALETTE[pid % PALETTE.length]);
             ui.push({ x, y, w: sw, h: sh, piece: pid });
           } else {
-            ctx.strokeStyle = 'rgba(38,34,29,0.18)';
-            ctx.lineWidth = 1;
-            ctx.setLineDash([4, 4]);
-            ctx.strokeRect(x + 10.5, y + 10.5, sw - 21, sh - 21);
-            ctx.setLineDash([]);
+            rrect(x + 10, y + 10, sw - 20, sh - 20, 14, C.soft);
           }
         });
 
       }
 
       function header(now) {
-        rect(0, 0, W, 64, C.paper);
-        rect(0, 64, W, 2, C.ink);
+        rect(0, 0, W, 64, C.card);
         let label;
         if (mode === 'daily') label = '今日の5問　' + (dailyIndex + 1) + ' / 5' + (dailyCodes[dailyIndex].hard ? '　むずかしい' : '');
         else if (mode === 'endless' && pace === 'keep') label = 'どんどん遊ぶ Lv.' + P.level + '・' + (screen === 'clear' ? keepN : keepN + 1) + '問目';
         else label = 'Lv.' + P.level;
-        text(label, 24, 33, 22, C.ink, 'left', SANS, 'bold');
-        text('番号 ' + P.code, 24 + ctx.measureText(label).width + 18, 34, 16, C.sub);
+        text(label, 24, 33, 22, C.ink, 'left', SANS, '800');
+        const lw = ctx.measureText(label).width;
+        text('番号 ' + P.code, 24 + lw + 18, 34, 16, C.sub, 'left', SANS, '500');
         // しまえたあとは elapsed がもう dailyMs に入っているので、二重に足さない
         const t = mode === 'daily' ? dailyMs + (running ? elapsed : 0) : elapsed;
         if (mode === 'daily') {
-          text(fmtClock(t), W - 24, 26, 24, C.ink, 'right', SANS, 'bold');
+          text(fmtClock(t), W - 24, 26, 24, C.ink, 'right', SANS, '800');
           text('5問の合計', W - 24, 50, 12, C.sub, 'right');
-        } else text(fmtClock(t), W - 24, 33, 26, C.ink, 'right', SANS, 'bold');
+        } else text(fmtClock(t), W - 24, 33, 26, C.ink, 'right', SANS, '800');
         const by = 76;
         const bw = 128;
         const gap = 12;
@@ -1078,7 +1137,7 @@
           const y = G.dropY(board, shape, cursorX);
           const { cell, left, top, bottom } = L;
           // 列の目印
-          ctx.fillStyle = 'rgba(184,64,44,0.9)';
+          ctx.fillStyle = C.ink;
           const mx = left + (cursorX + G.width(shape) / 2) * cell;
           ctx.beginPath();
           ctx.moveTo(mx - 9, top - cell * 0.22 - 18);
@@ -1087,12 +1146,12 @@
           ctx.fill();
           if (y !== null) {
             const pressing = dragging() && overCloset(pointer);
-            drawPiece(shape, left + cursorX * cell, bottom - y * cell, cell, PALETTE[sel % PALETTE.length], { alpha: pressing ? 0.85 : 0.55 });
-            ghost(shape, left + cursorX * cell, bottom - y * cell, cell, hint && hint.pid === sel ? '#f2c14e' : '#ffffff', !!(hint && hint.pid === sel));
+            drawPiece(shape, left + cursorX * cell, bottom - y * cell, cell, hint && hint.pid === sel ? C.hi : PALETTE[sel % PALETTE.length], { alpha: pressing ? 0.85 : hint && hint.pid === sel ? 0.9 : 0.55 });
+            ghost(shape, left + cursorX * cell, bottom - y * cell, cell, C.ink, !!(hint && hint.pid === sel));
           } else {
             const gy = Math.max(...[0, ...placed.map(() => 0)]);
             void gy;
-            if (dragging()) ghost(shape, left + cursorX * cell, top, cell, C.red, true);
+            if (dragging()) ghost(shape, left + cursorX * cell, top, cell, C.ink, true);
           }
         }
         ctx.restore();
@@ -1101,14 +1160,14 @@
           if (message && now < message.until) {
             // 長い文は2行に（画面の幅からはみ出さないように）
             const lines = message.text.split('\n');
-            lines.forEach((ln, i) => fitText(ln, W / 2, L.msgY + (i - (lines.length - 1) / 2) * 22, 18, message.bad ? C.red : C.ink));
+            lines.forEach((ln, i) => fitText(ln, W / 2, L.msgY + (i - (lines.length - 1) / 2) * 22, 18, message.bad ? C.onHi : C.ink, message.bad ? C.hi : null));
           } else if (dragging()) {
             fitText(overCloset(pointer) ? 'はなすと、そこで待ちます。回してから落とせます' : '押し入れの上まで運んでください', W / 2, L.msgY, 20, C.ink);
           } else if (placed.length < 3 && sel !== null) {
             fitText(touchSeen ? 'タップで回す・左右になぞる・下へはらうと落ちる' : 'クリックで落とす・右クリックかホイールで回す', W / 2, L.msgY, 20, C.sub);
           }
         }
-        rect(30, L.tray.y - 6, 540, 1, 'rgba(38,34,29,0.35)');
+        rrect(24, L.tray.y - 8, 552, L.tray.h + 8, 24, C.card);
         drawTray();
         const by = L.btnY;
         const off = sel === null || screen !== 'play';
@@ -1125,17 +1184,14 @@
           // 落ちる場所の影は、引っぱっている荷物に隠れないよう、上からもう一度
           const y = G.dropY(board, shape, cursorX);
           if (y !== null && overCloset(pointer)) {
-            ghost(shape, L.left + cursorX * c, L.bottom - y * c, c, '#ffffff', false, true);
+            ghost(shape, L.left + cursorX * c, L.bottom - y * c, c, C.ink, false, true);
           }
         }
         if (screen === 'clear') drawClear(now);
       }
 
       function panel(y, h) {
-        rect(40, y, W - 80, h, C.paper);
-        ctx.strokeStyle = C.ink;
-        ctx.lineWidth = 2;
-        ctx.strokeRect(41, y + 1, W - 82, h - 2);
+        rrect(32, y, W - 64, h, 28, C.card);
       }
       function drawClear(now) {
         const t = (now - clearAt) / 1000;
@@ -1144,10 +1200,10 @@
         // 閉まった押し入れが見えるよう、白い枠は荷物置き場の上に出す。
         // 押し入れが小さいときは画面の下にそろえ、「つぎの押し入れ」が毎回同じ場所に来るようにする
         const y0 = Math.max(L.bottom + 18, H - 330);
-        ctx.fillStyle = 'rgba(38,34,29,0.35)';
+        ctx.fillStyle = C.dim;
         ctx.fillRect(0, y0 - 18, W, H - y0 + 18);
         panel(y0, Math.max(290, H - y0 - 8));
-        text('しまえました', W / 2, y0 + 52, 40, C.ink, 'center', SERIF, 'bold');
+        text('しまえました', W / 2, y0 + 52, 40, C.ink, 'center', SANS, '800');
         const info = clearInfo;
         text((mode === 'daily' ? 'この問 ' : '') + fmtTime(info.ms) + (info.hints ? '　ヒント' + info.hints + '回' : ''), W / 2, y0 + 104, 24, C.ink, 'center');
         if (mode === 'daily') {
@@ -1175,19 +1231,19 @@
       function drawDailyDone() {
         rect(0, 0, W, H, C.bg);
         const dy = EX / 2;
-        text('今日の5問', W / 2, 72 + dy, 26, C.sub, 'center', SANS, 'bold');
-        text(fmtTime(dailyResult.ms), W / 2, 138 + dy, 64, C.ink, 'center', SERIF, 'bold');
+        text('今日の5問', W / 2, 72 + dy, 26, C.sub, 'center', SANS, '800');
+        text(fmtTime(dailyResult.ms), W / 2, 138 + dy, 64, C.ink, 'center', SANS, '800');
         text((dailyResult.hints ? 'ヒント ' + dailyResult.hints + ' 回（1回 +10秒をふくむ）' : 'ヒントなし') + (dailyResult.hardMs != null ? '　むずかしい5問目 ' + fmtTime(dailyResult.hardMs) : ''), W / 2, 196 + dy, 18, C.sub, 'center');
         const st = dailyResult.streak;
-        text(st >= 2 ? st + '日続けています' : '今日が1日目。あしたも来ると2日続きます', W / 2, 232 + dy, st >= 2 ? 26 : 19, C.ink, 'center', SANS, 'bold');
-        if (dailyResult.cmp) text(dailyResult.cmp, W / 2, 266 + dy, 22, C.red, 'center', SANS, 'bold');
+        text(st >= 2 ? st + '日続けています' : '今日が1日目。あしたも来ると2日続きます', W / 2, 232 + dy, st >= 2 ? 26 : 19, C.ink, 'center', SANS, '800');
+        if (dailyResult.cmp) fitText(dailyResult.cmp, W / 2, 266 + dy, 22, C.onHi, C.hi);
         if (dailyResult.again) text(dailyResult.better ? '今日の記録を更新しました' : '今日の記録は前のままです', W / 2, 296 + dy, 16, C.sub, 'center');
         drawMinis(60, 322 + dy, 480, 100, 12);
         drawWeek(452 + dy);
-        if (saveNote && performance.now() - saveNote.at < 4000) text(saveNote.text, W / 2, 700 + dy, 16, C.red, 'center', SANS, 'bold');
+        if (saveNote && performance.now() - saveNote.at < 4000) fitText(saveNote.text, W / 2, 692 + dy, 16, C.onHi, C.hi);
         button('画像を保存', 60, 716 + dy, 230, 60, saveImage, { size: 21 });
-        button('タイトルへ', 310, 716 + dy, 230, 60, () => (screen = 'title'), { primary: true, size: 21 });
-        text('S キーで画像を保存・Enter でタイトルへ', W / 2, 788 + dy, 13, C.sub, 'center');
+        button('はじめの画面へ', 310, 716 + dy, 230, 60, () => (screen = 'title'), { primary: true, size: 21 });
+        text('S キーで画像を保存・Enter ではじめの画面へ', W / 2, 788 + dy, 13, C.sub, 'center');
       }
       // しまい終わった5つの押し入れを、小さく横にならべる（x,y は左上、w は全体の幅、h は絵の高さ）
       function drawMinis(x, y, w, h, gap) {
@@ -1203,11 +1259,10 @@
           const ih = cell * sn.h;
           const left = x + i * (slot + gap) + (slot - iw) / 2;
           const bottom = base - 18 - f;
-          rect(left - f, bottom - ih - f, iw + f * 2, ih + f * 2, C.wood);
-          rect(left - f, bottom, iw + f * 2, f, C.woodDark);
+          rrect(left - f, bottom - ih - f, iw + f * 2, ih + f * 2, 6, C.frame);
           rect(left, bottom - ih, iw, ih, C.inside);
           for (const pl of sn.pieces) drawPiece(pl.shape, left + pl.x * cell, bottom - pl.y * cell, cell, PALETTE[pl.pid % PALETTE.length], { lineWidth: 1 });
-          if (sn.hard) text('むずかしい', left + iw / 2, base - 6, 14, C.red, 'center', SANS, 'bold');
+          if (sn.hard) text('むずかしい', left + iw / 2, base - 6, 14, C.ink, 'center', SANS, '800');
           else text((i + 1) + '問目', left + iw / 2, base - 6, 14, C.sub, 'center');
         }
       }
@@ -1221,14 +1276,12 @@
           cv.height = 630;
           ctx = cv.getContext('2d');
           rect(0, 0, 1200, 630, C.bg);
-          ctx.strokeStyle = C.ink;
-          ctx.lineWidth = 3;
-          ctx.strokeRect(24, 24, 1152, 582);
+          rrect(24, 24, 1152, 582, 40, C.card);
           const r = dailyResult;
           const md = r.date.slice(5).replace('-', '/').replace(/^0/, '');
-          text('押し入れにしまう　今日の5問', 600, 84, 40, C.ink, 'center', SERIF, 'bold');
-          text(md, 600, 134, 26, C.sub, 'center', SANS, 'bold');
-          text(fmtTime(r.ms), 600, 214, 88, C.ink, 'center', SERIF, 'bold');
+          text('押し入れにしまう　今日の5問', 600, 84, 40, C.ink, 'center', SANS, '800');
+          text(md, 600, 134, 26, C.sub, 'center', SANS, '800');
+          text(fmtTime(r.ms), 600, 214, 88, C.ink, 'center', SANS, '800');
           text((r.hints ? 'ヒント ' + r.hints + ' 回（1回 +10秒をふくむ）' : 'ヒントなし') + (r.hardMs != null ? '　むずかしい5問目 ' + fmtTime(r.hardMs) : ''), 600, 284, 24, C.sub, 'center');
           drawMinis(80, 330, 1040, 190, 24);
           const url = new URL('../../games/oshiire/', location.href).href;
@@ -1264,7 +1317,7 @@
       }
       // 7日ぶんの棒グラフ（短いほど速い）
       function drawWeek(y0) {
-        text('この1週間', 60, y0 + 10, 17, C.ink, 'left', SANS, 'bold');
+        text('この1週間', 60, y0 + 10, 17, C.ink, 'left', SANS, '800');
         text('○ はヒントなし', 540, y0 + 10, 14, C.sub, 'right');
         const days = [];
         for (let i = 6; i >= 0; i--) days.push(todayJST(-i));
@@ -1273,21 +1326,21 @@
         const bw = 56;
         const gap = (480 - bw * 7) / 6;
         const base = y0 + 190;
-        rect(60, base, 480, 2, C.ink);
+        rect(60, base, 480, 2, C.soft2);
         days.forEach((d, i) => {
           const x = 60 + i * (bw + gap);
           const v = vals[i];
           const label = i === 6 ? '今日' : i === 5 ? 'きのう' : Number(d.slice(8)) + '日';
-          text(label, x + bw / 2, base + 20, 15, i === 6 ? C.red : C.sub, 'center');
+          text(label, x + bw / 2, base + 20, 15, i === 6 ? C.ink : C.sub, 'center', SANS, i === 6 ? '800' : '500');
           if (v === null) {
             text('—', x + bw / 2, base - 14, 15, C.sub, 'center');
             return;
           }
           const h = Math.max(6, (v / max) * 130);
-          rect(x, base - h, bw, h, i === 6 ? C.red : '#a19a88');
+          rrect(x, base - h, bw, h, 10, i === 6 ? C.hi : C.soft2);
           text(fmtClock(v), x + bw / 2, base - h - 14, 15, C.ink, 'center');
           // ヒントなしの日は、棒に丸い印
-          if (!daily[d].hints) text('○', x + bw / 2, base - 14, 16, '#fff', 'center', SANS, 'bold');
+          if (!daily[d].hints) text('○', x + bw / 2, base - 14, 16, i === 6 ? C.onHi : C.ink, 'center', SANS, '800');
         });
       }
 
@@ -1310,11 +1363,11 @@
         const cell = 34;
         const left = W / 2 - (cell * 6) / 2;
         const bottom = 290 + dy;
-        rect(left - 10, bottom - cell * 4 - 10, cell * 6 + 20, cell * 4 + 20, C.wood);
-        rect(left, bottom - cell * 4, cell * 6, cell * 4, C.inside);
+        rrect(left - 12, bottom - cell * 4 - 12, cell * 6 + 24, cell * 4 + 24, 18, C.frame);
+        rrect(left, bottom - cell * 4, cell * 6, cell * 4, 4, C.inside);
         const k = Math.floor(now / 900) % (demo.length + 3);
         demo.slice(0, Math.min(k, demo.length)).forEach((d, i) => drawPiece(d.s, left + d.x * cell, bottom - d.y * cell, cell, PALETTE[(i * 5) % PALETTE.length]));
-        text('押し入れにしまう', W / 2, 348 + dy, 46, C.ink, 'center', SERIF, 'bold');
+        text('押し入れにしまう', W / 2, 348 + dy, 46, C.ink, 'center', SANS, '800');
         text('荷物は上から落ちて、下にあるものの上で止まります。', W / 2, 398 + dy, 17, C.ink, 'center');
         text('すきまなく全部しまえたら、ふすまが閉まります。', W / 2, 424 + dy, 17, C.ink, 'center');
         text('押し入れは毎回その場で作るので、終わりはありません。', W / 2, 450 + dy, 17, C.sub, 'center');
@@ -1332,10 +1385,10 @@
         const seg = (label, items, x0, w0) => {
           let x = x0;
           if (stacked) {
-            text(label, 90, y + 12, 16, C.sub, 'left', SANS, 'bold');
+            text(label, 90, y + 12, 16, C.sub, 'left', SANS, '800');
             y += 24;
           } else {
-            text(label, 90, y + bh / 2, 15, C.sub, 'left', SANS, 'bold');
+            text(label, 90, y + bh / 2, 15, C.sub, 'left', SANS, '800');
             x = x0 + 130;
             w0 -= 130;
           }
