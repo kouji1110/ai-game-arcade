@@ -5,11 +5,13 @@ import {
   bowlCounts,
   countSolutions,
   dailyPuzzle,
+  effortFloor,
   endlessPuzzle,
   findSolution,
   flow,
   generate,
   isSolved,
+  minMoves,
   params,
   split,
 } from '../public/play/nagashi-somen/logic.js';
@@ -120,5 +122,25 @@ describe('level 7+ is always unique', () => {
     for (const d of ['2026-12-18', '2026-12-19', '2027-01-05']) {
       expect(countSolutions(dailyPuzzle(d, 2), 2)).toBe(1);
     }
+  });
+});
+
+describe('low levels need more than one press (from 2026-12-20)', () => {
+  it('daily puzzle 1 (Lv.2) needs 3+ presses on 2+ junctions; earlier days stay as they were', () => {
+    for (let k = 0; k < 20; k++) {
+      const d = new Date(Date.UTC(2026, 11, 20 + k)).toISOString().slice(0, 10);
+      const p = dailyPuzzle(d, 0);
+      const m = minMoves(p);
+      expect(m.presses, d).toBeGreaterThanOrEqual(3);
+      expect(m.changed, d).toBeGreaterThanOrEqual(2);
+    }
+    expect(minMoves(dailyPuzzle('2026-12-19', 0)).presses).toBe(2);
+  });
+  it('endless levels 1..4 keep the floor', () => {
+    for (let level = 1; level <= 4; level++) {
+      const f = effortFloor(level)!;
+      for (let n = 0; n < 5; n++) expect(minMoves(endlessPuzzle(7, level, n)).presses).toBeGreaterThanOrEqual(f.presses);
+    }
+    expect(effortFloor(5)).toBeNull();
   });
 });

@@ -46,5 +46,6 @@ window.ONAJI_TOSHI_SCHEDULE = [
   {"day":"2027-01-29","year":1968,"slugs":["mitsuhashi-yoko","iwanaga-teruyo","hanna-kowalska","lucia-berti"]},
   {"day":"2027-01-30","year":1990,"slugs":["marisol-cruz","gilson-amaral","mitsuhashi-yoko","lucia-berti"]},
   {"day":"2027-01-31","year":1982,"slugs":["park-minjun","mitsuhashi-yoko","aminata-diallo","lucia-berti"]},
-  {"day":"2027-02-01","year":1983,"slugs":["gilson-amaral","mitsuhashi-yoko","aminata-diallo","lucia-berti"]}
+  {"day":"2027-02-01","year":1983,"slugs":["gilson-amaral","mitsuhashi-yoko","aminata-diallo","lucia-berti"]},
+  {"day":"2027-02-02","year":2014,"slugs":["toma-kautu","nguyen-thi-thu","ravi-menon","park-minjun"]}
 ];

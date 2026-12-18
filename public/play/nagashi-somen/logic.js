@@ -121,6 +121,43 @@ export function countSolutions(p, cap = 1e9) {
   return count;
 }
 
+/**
+ * さいしょの設定から、いちばん近い答えまでの手間。分かれ目は押すたびに 左→右→半分→左… と回る。
+ * presses = 押す回数のさいしょう、changed = 変える分かれ目の数のさいしょう（どちらも、答えのうちいちばん近いもの）。
+ */
+export function minMoves(p, start = p.start) {
+  const J = p.nodes.filter((nd) => nd.kind === 'j').length;
+  const total = 3 ** J;
+  const s = new Array(J).fill(0);
+  let presses = Infinity;
+  let changed = Infinity;
+  for (let k = 0; k < total; k++) {
+    let x = k;
+    for (let i = 0; i < J; i++) {
+      s[i] = x % 3;
+      x = (x - s[i]) / 3;
+    }
+    if (!isSolved(p, s)) continue;
+    let pr = 0;
+    let ch = 0;
+    for (let i = 0; i < J; i++) {
+      const d = (s[i] - start[i] + 3) % 3;
+      pr += d;
+      if (d) ch++;
+    }
+    presses = Math.min(presses, pr);
+    changed = Math.min(changed, ch);
+  }
+  return { presses, changed };
+}
+
+/** 低いレベルで、さいしょの形から答えまでに要る手間のさいしょう（2026-12-20 からの問題）。 */
+export function effortFloor(level) {
+  if (level <= 1) return { presses: 2, changed: 1 };
+  if (level <= 4) return { presses: 3, changed: 2 };
+  return null;
+}
+
 /** 答えを1つ見つける（なければ null）。 */
 export function findSolution(p) {
   const js = p.nodes.filter((nd) => nd.kind === 'j').length;
@@ -240,7 +277,7 @@ export function generate(seed, level, opts) {
   let best = null;
   // 2026-12-17 までの「今日の問題」は、解答が複数のものを含めて当時のまま（legacy）。それ以降のレベル7以上は、かならず答え1つ
   const strict = level >= 7 && !(opts && opts.legacy);
-  const MAX_TRIES = strict ? 400000 : level >= 8 ? 9000 : level >= 6 ? 3000 : 300;
+  const MAX_TRIES = strict ? 400000 : level >= 8 ? 9000 : level >= 6 ? 3000 : opts && opts.effort ? 3000 : 300;
   for (let t = 0; t < MAX_TRIES; t++) {
     const rnd = mulberry32(hash32((seed | 0) * 7919 + t * 104729 + level));
     const b = build(rnd, level, pr);
@@ -270,6 +307,12 @@ export function generate(seed, level, opts) {
     const start = Array.from({ length: J }, () => ri(rnd, 0, 2));
     if (isSolved(p, start)) continue;
     if (start.every((s, i) => s === sol[i])) continue;
+    // 1回押すだけで解けてしまう問題をさける（低いレベルだけ。2026-12-19 までの今日の問題は当時のまま）
+    const floor = opts && opts.effort ? effortFloor(level) : null;
+    if (floor) {
+      const mv = minMoves(p, start);
+      if (mv.presses < floor.presses || mv.changed < floor.changed) continue;
+    }
     p.start = start;
     p.solution = sol;
     const cap = strict ? 2 : Math.max(pr.maxSolutions + 1, 12);
@@ -306,11 +349,12 @@ export function dailyBase(ymd) {
   return hash32(parseInt(ymd.replace(/-/g, ''), 10) + 0x50ee);
 }
 export const LEGACY_UNTIL = 20261217; // この日までの問題は、答えが複数のこともあった作り方のまま
+export const EFFORT_FROM = 20261220; // この日からの問題は、低いレベルでも1回押すだけでは解けない
 export function dailyPuzzle(ymd, i) {
-  const legacy = parseInt(ymd.replace(/-/g, ''), 10) <= LEGACY_UNTIL;
-  return generate(hash32(dailyBase(ymd) + 7919 * (i + 1)) % 1000003, DAILY_LEVELS[i], { legacy });
+  const d = parseInt(ymd.replace(/-/g, ''), 10);
+  return generate(hash32(dailyBase(ymd) + 7919 * (i + 1)) % 1000003, DAILY_LEVELS[i], { legacy: d <= LEGACY_UNTIL, effort: d >= EFFORT_FROM });
 }
 /** どんどん遊ぶ。同じレベルでも、n（何問目か）がちがえば別の問題。 */
 export function endlessPuzzle(base, level, n) {
-  return generate(hash32(base + 104729 * level + 15485863 * (n || 0)) % 1000003, level);
+  return generate(hash32(base + 104729 * level + 15485863 * (n || 0)) % 1000003, level, { effort: true });
 }
