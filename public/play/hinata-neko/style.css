@@ -647,10 +647,32 @@ h1 {
   stroke-width: 3;
   stroke-dasharray: 5 4;
 }
+#board .hint-out {
+  fill: none;
+  stroke: var(--wall);
+  stroke-width: 9;
+}
 #board .hint {
   fill: none;
   stroke: var(--hi);
-  stroke-width: 6;
+  stroke-width: 5;
+  animation: hintpulse 0.9s ease-in-out 2;
+}
+@keyframes hintpulse {
+  50% {
+    stroke-width: 1;
+  }
+}
+#board .hintdim {
+  fill: var(--card);
+  opacity: 0.72;
+}
+#board .hintedge {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3.5;
+  stroke-dasharray: 6 4;
+  stroke-linecap: round;
 }
 #board .badline {
   fill: var(--warn);
@@ -734,8 +756,4 @@ h1 {
     padding: 0 12px;
     font-size: 14px;
   }
-}
-#board .hintarea {
-  fill: var(--hi);
-  opacity: 0.28;
 }

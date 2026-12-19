@@ -306,7 +306,7 @@ export function nextStep(p, marks) {
   const done = (u) => u.some((i) => cat[i]);
   const named = U.rows.map((u, r) => ({ u, name: '上から' + (r + 1) + '行目' }))
     .concat(U.cols.map((u, c) => ({ u, name: '左から' + (c + 1) + '列目' })))
-    .concat(U.regs.map((u) => ({ u, name: '光っているひなた', reg: true })));
+    .concat(U.regs.map((u) => ({ u, name: '囲んだひなた', reg: true })));
   // 段1: 置き場が1つだけ（ひなたを先に。いちばん目で見つけやすい）
   const order = named.filter((x) => x.reg).concat(named.filter((x) => !x.reg));
   for (const x of order) {
@@ -328,7 +328,7 @@ export function nextStep(p, marks) {
     const word = { reg: 'ひなた', row: '行', col: '列' };
     const cnt = (kind, k) => k + (kind === 'reg' ? 'つの' : '本の') + word[kind];
     const why =
-      '光っている' + cnt(f.a, f.k) + 'のねこは、' + cnt(f.b, f.k) + 'の中に入ります。だから、その' + word[f.b] + 'のほかのマスは ×';
+      '囲んだ' + cnt(f.a, f.k) + 'のねこは、' + cnt(f.b, f.k) + 'の中に入ります。だから、その' + word[f.b] + 'のほかのマスは ×';
     return { cell: f.elim[0], put: 'mark', area: f.group, why };
   }
   return null;

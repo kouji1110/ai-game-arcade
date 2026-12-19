@@ -338,8 +338,32 @@ function update() {
   }
   layers.marks.innerHTML = h;
   let t = '';
-  if (cur.hint >= 0 && cur.hintArea) for (const i of cur.hintArea) t += '<rect class="hintarea" x="' + (i % n) * CELL + '" y="' + ((i / n) | 0) * CELL + '" width="' + CELL + '" height="' + CELL + '"/>';
-  if (cur.hint >= 0) t += '<rect class="hint" x="' + ((cur.hint % n) * CELL + 3) + '" y="' + (((cur.hint / n) | 0) * CELL + 3) + '" width="' + (CELL - 6) + '" height="' + (CELL - 6) + '" rx="8"/>';
+  // ヒントが指す場所: 関わる範囲の外を暗くし、範囲を太い点線で囲み、手を置くマスに黒と黄色の輪（2026-12-19: 黄色をうすく塗るだけでは、黄色っぽいひなたとまざって見えなかった）
+  if (cur.hint >= 0 && cur.hintArea) {
+    const inA = new Set(cur.hintArea);
+    let edge = '';
+    for (let i = 0; i < n * n; i++) {
+      const x = (i % n) * CELL;
+      const y = ((i / n) | 0) * CELL;
+      if (!inA.has(i)) {
+        if (i !== cur.hint) t += '<rect class="hintdim" x="' + x + '" y="' + y + '" width="' + CELL + '" height="' + CELL + '"/>';
+        continue;
+      }
+      const r = (i / n) | 0;
+      const c = i % n;
+      if (r === 0 || !inA.has(i - n)) edge += 'M' + x + ' ' + y + 'h' + CELL;
+      if (r === n - 1 || !inA.has(i + n)) edge += 'M' + x + ' ' + (y + CELL) + 'h' + CELL;
+      if (c === 0 || !inA.has(i - 1)) edge += 'M' + x + ' ' + y + 'v' + CELL;
+      if (c === n - 1 || !inA.has(i + 1)) edge += 'M' + (x + CELL) + ' ' + y + 'v' + CELL;
+    }
+    t += '<path class="hintedge" d="' + edge + '"/>';
+  }
+  if (cur.hint >= 0) {
+    const hx = (cur.hint % n) * CELL;
+    const hy = ((cur.hint / n) | 0) * CELL;
+    t += '<rect class="hint-out" x="' + (hx + 2) + '" y="' + (hy + 2) + '" width="' + (CELL - 4) + '" height="' + (CELL - 4) + '" rx="9"/>';
+    t += '<rect class="hint" x="' + (hx + 2) + '" y="' + (hy + 2) + '" width="' + (CELL - 4) + '" height="' + (CELL - 4) + '" rx="9"/>';
+  }
   if (cur.focus >= 0 && !cur.solved) t += '<rect class="cursor" x="' + ((cur.focus % n) * CELL + 2) + '" y="' + (((cur.focus / n) | 0) * CELL + 2) + '" width="' + (CELL - 4) + '" height="' + (CELL - 4) + '" rx="8"/>';
   layers.top.innerHTML = t;
   cur.pop = -1;
