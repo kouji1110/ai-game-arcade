@@ -425,13 +425,20 @@
       let L = {};
       function layout() {
         // 縦長の画面（スマホ）では、押し入れを大きくする（2026-12-19 オーナー「操作性が悪い」: 押し入れが小さく、ねらいにくかった）
+        // 2026-12-19 第124回: 縦長では、上のボタンを高くし（見た目で44px）、押し入れの幅を広げ、
+        // ボタンと押し入れのあいだの空いた帯を半分ほどにつめる（あいた分は荷物置き場へ）
+        const tall = Math.max(0, Math.min(1, (EX - 120) / 280));
+        L.hbH = 52 + Math.round(16 * tall);
         const roomH = 300 + Math.round(EX * 0.45);
-        const cell = Math.floor(Math.min(520 / P.w, roomH / P.h, 76 + Math.min(34, EX * 0.1)));
+        const cell = Math.floor(Math.min((520 + 20 * tall) / P.w, roomH / P.h, 76 + Math.min(34, EX * 0.1) + 6 * tall));
         const iw = cell * P.w;
         const ih = cell * P.h;
         // 押し入れが低いときは、あいた分を荷物置き場にまわす
-        const bottom = 158 + Math.min(roomH, ih + 40 + Math.round(EX * 0.1));
-        L = { cell, iw, ih, left: Math.round(W / 2 - iw / 2), top: bottom - ih, bottom };
+        const oldTop = 158 + Math.min(roomH - ih, 40 + Math.round(EX * 0.1));
+        const snugTop = 70 + L.hbH + 34 + Math.round(Math.max(10, cell * 0.22));
+        const top = tall > 0 ? Math.min(oldTop, Math.max(snugTop, Math.round(oldTop - (oldTop - snugTop) * tall))) : oldTop;
+        const bottom = top + ih;
+        L = { cell, iw, ih, left: Math.round(W / 2 - iw / 2), top, bottom, hbH: L.hbH };
         L.msgY = bottom + 14 + Math.round(cell * 0.32);
         const ty = L.msgY + 32;
         L.btnY = 712 + EX;
@@ -740,7 +747,7 @@
       let touchSeen = matchMedia('(pointer: coarse)').matches;
       const pointer = { x: 0, y: 0, inside: false };
       function inCloset(p) {
-        return screen === 'play' && p.y > 120 && p.y < L.bottom + 20 && p.x > L.left - 40 && p.x < L.left + L.iw + 40;
+        return screen === 'play' && p.y > 70 + (L.hbH || 52) && p.y < L.bottom + 20 && p.x > L.left - 40 && p.x < L.left + L.iw + 40;
       }
       // 引っぱっている荷物を落とせる範囲（押し入れとその上）
       function overCloset(p) {
@@ -1090,11 +1097,11 @@
         const gap = 12;
         const bx = (W - (bw * 4 + gap * 3)) / 2;
         const armed = (name) => confirmAsk && confirmAsk.name === name && now < confirmAsk.until;
-        button('もどす', bx, by, bw, 52, undo, { size: 19, disabled: !placed.length });
-        button('ヒント', bx + (bw + gap), by, bw, 52, giveHint, { size: 19 });
+        button('もどす', bx, by, bw, L.hbH || 52, undo, { size: 19, disabled: !placed.length });
+        button('ヒント', bx + (bw + gap), by, bw, L.hbH || 52, giveHint, { size: 19 });
         // 「最初から」「やめる」は、まちがって押してもすぐには動かない（もう一度押すと動く）
-        button(armed('restart') ? 'もう一度押す' : '最初から', bx + (bw + gap) * 2, by, bw, 52, () => askThen('restart', restart), { size: 19, warn: armed('restart') });
-        button(armed('quit') ? 'もう一度押す' : 'やめる', bx + (bw + gap) * 3, by, bw, 52, () => askThen('quit', quit), { size: 19, warn: armed('quit') });
+        button(armed('restart') ? 'もう一度押す' : '最初から', bx + (bw + gap) * 2, by, bw, L.hbH || 52, () => askThen('restart', restart), { size: 19, warn: armed('restart') });
+        button(armed('quit') ? 'もう一度押す' : 'やめる', bx + (bw + gap) * 3, by, bw, L.hbH || 52, () => askThen('quit', quit), { size: 19, warn: armed('quit') });
       }
       let confirmAsk = null; // { name, until }
       function askThen(name, act) {
