@@ -1,5 +1,5 @@
 // ひなたねこ: 画面の動きと保存。問題づくりと答えの確かめは logic.js。
-import { DAILY_LEVELS, conflicts, dailyPuzzle, endlessPuzzle, hash32, params } from './logic.js';
+import { DAILY_LEVELS, conflicts, dailyPuzzle, endlessPuzzle, hash32, nextStep, params } from './logic.js';
 
 const SLUG = 'hinata-neko';
 const $ = (id) => document.getElementById(id);
@@ -337,6 +337,7 @@ function update() {
   }
   layers.marks.innerHTML = h;
   let t = '';
+  if (cur.hint >= 0 && cur.hintArea) for (const i of cur.hintArea) t += '<rect class="hintarea" x="' + (i % n) * CELL + '" y="' + ((i / n) | 0) * CELL + '" width="' + CELL + '" height="' + CELL + '"/>';
   if (cur.hint >= 0) t += '<rect class="hint" x="' + ((cur.hint % n) * CELL + 3) + '" y="' + (((cur.hint / n) | 0) * CELL + 3) + '" width="' + (CELL - 6) + '" height="' + (CELL - 6) + '" rx="8"/>';
   if (cur.focus >= 0 && !cur.solved) t += '<rect class="cursor" x="' + ((cur.focus % n) * CELL + 2) + '" y="' + (((cur.focus / n) | 0) * CELL + 2) + '" width="' + (CELL - 4) + '" height="' + (CELL - 4) + '" rx="8"/>';
   layers.top.innerHTML = t;
@@ -391,6 +392,7 @@ board.addEventListener('pointerdown', (e) => {
   snapshot();
   cur.note = '';
   cur.hint = -1;
+  cur.hintArea = null;
   cur.focus = -1;
   const m = cur.marks[i];
   // 空いているマスから始めたら × を付けていく。× から始めたら、なぞった × を消していく
@@ -455,6 +457,7 @@ function setCell(i, v) {
   snapshot();
   cur.note = '';
   cur.hint = -1;
+  cur.hintArea = null;
   cur.marks[i] = v;
   if (v === CAT) {
     cur.pop = i;
@@ -468,6 +471,7 @@ function undo() {
   cur.marks = cur.hist.pop();
   cur.note = '';
   cur.hint = -1;
+  cur.hintArea = null;
   update();
 }
 function resetAll() {
@@ -476,6 +480,7 @@ function resetAll() {
   cur.marks = cur.marks.map(() => EMPTY);
   cur.note = '';
   cur.hint = -1;
+  cur.hintArea = null;
   update();
 }
 // ヒント: まちがいがあればそれを教える。なければ、ねこが入るマスを1つ置く
@@ -485,6 +490,7 @@ function hint() {
   const n = p.n;
   const sol = new Set(p.solution);
   cur.hints++;
+  cur.hintArea = null;
   const extra = game.mode === 'daily' ? '（今日の問題では +10秒）' : '';
   if (game.mode === 'daily') cur.elapsed += HINT_PENALTY * 1000;
   const wrongCat = cur.marks.findIndex((m, i) => m === CAT && !sol.has(i));
@@ -497,6 +503,20 @@ function hint() {
   if (wrongMark >= 0) {
     cur.hint = wrongMark;
     cur.note = 'この × は、ちがいます。ここには ねこが入ります' + extra;
+    return update();
+  }
+  // 考え方で進める1手を、わけといっしょに出す（2026-12-19: 「なぜそこか」を言えるように）
+  const step = nextStep(p, cur.marks);
+  if (step) {
+    snapshot();
+    cur.marks[step.cell] = step.put === 'cat' ? CAT : MARK;
+    if (step.put === 'cat') {
+      cur.pop = step.cell;
+      sfx.cat();
+    }
+    cur.hint = step.cell;
+    cur.hintArea = step.area;
+    cur.note = step.why + extra;
     return update();
   }
   // まだ ねこのいないひなたのうち、空いているマスがいちばん少ないところ
@@ -545,6 +565,7 @@ function solve() {
   cur.solved = true;
   cur.focus = -1;
   cur.hint = -1;
+  cur.hintArea = null;
   cur.note = '';
   board.classList.add('solved');
   const t = Math.round(cur.elapsed / 1000);

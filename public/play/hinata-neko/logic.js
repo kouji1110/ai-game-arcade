@@ -236,13 +236,23 @@ export function logicSolve(p, maxTier = 3) {
   return { solved: placed === n, tier };
 }
 function pigeon(n, U, cand, cat) {
+  const f = pigeonFind(n, U, cand, cat);
+  if (!f) return false;
+  for (const i of f.elim) cand[i] = false;
+  return true;
+}
+/**
+ * 段3を1つ見つける（消すマスは変えない）。戻りは { elim, group, a, b } か null。
+ * group = 選んだ k 個の a（ひなた・行・列）のマス、a / b = 'reg' | 'row' | 'col'、k = 数。
+ */
+function pigeonFind(n, U, cand, cat) {
   const live = (u) => u.filter((i) => cand[i] && !cat[i]);
   const open = (list) => list.map((u, k) => ({ u, k })).filter((x) => !x.u.some((i) => cat[i]));
   const lines = [
-    { a: U.regs, b: U.rows, key: (i) => (i / n) | 0 },
-    { a: U.regs, b: U.cols, key: (i) => i % n },
-    { a: U.rows, b: U.regs, key: null },
-    { a: U.cols, b: U.regs, key: null },
+    { a: U.regs, b: U.rows, an: 'reg', bn: 'row', key: (i) => (i / n) | 0 },
+    { a: U.regs, b: U.cols, an: 'reg', bn: 'col', key: (i) => i % n },
+    { a: U.rows, b: U.regs, an: 'row', bn: 'reg', key: null },
+    { a: U.cols, b: U.regs, an: 'col', bn: 'reg', key: null },
   ];
   for (const L of lines) {
     const A = open(L.a);
@@ -257,21 +267,71 @@ function pigeon(n, U, cand, cat) {
             if (L.key) bs.add(L.key(i));
             else bs.add(U.regs.findIndex((g) => g.includes(i)));
           }
-          if (bs.size !== size) return false;
-          let did = false;
-          for (const b of bs) for (const i of L.b[b]) if (cand[i] && !cat[i] && !inSet.has(i)) {
-            cand[i] = false;
-            did = true;
-          }
-          return did;
+          if (bs.size !== size) return null;
+          const elim = [];
+          for (const b of bs) for (const i of L.b[b]) if (cand[i] && !cat[i] && !inSet.has(i)) elim.push(i);
+          if (!elim.length) return null;
+          return { elim, group: chosen.flatMap((x) => x.u), a: L.an, b: L.bn, k: size };
         }
-        for (let k = start; k < A.length; k++) if (pickRec(k + 1, chosen.concat(A[k]))) return true;
-        return false;
+        for (let k = start; k < A.length; k++) {
+          const r = pickRec(k + 1, chosen.concat(A[k]));
+          if (r) return r;
+        }
+        return null;
       };
-      if (pickRec(0, [])) return true;
+      const r = pickRec(0, []);
+      if (r) return r;
     }
   }
-  return false;
+  return null;
+}
+
+/**
+ * ヒントの1手と、そのわけ。marks は 0 空き・1 ×・2 ねこ（まちがった ねこ・× のない盤を渡す）。
+ * 戻りは { cell, put: 'cat' | 'mark', area: マスの配列, why: 文 } か null（考え方で進めないとき）。
+ */
+export function nextStep(p, marks) {
+  const n = p.n;
+  const U = units(p);
+  const cand = marks.map((m) => m === 0);
+  const cat = marks.map((m) => m === 2);
+  const peers = [];
+  for (let i = 0; i < n * n; i++) {
+    const s = new Set(seen(n, i));
+    for (const k of U.regs[p.regions[i]]) if (k !== i) s.add(k);
+    peers.push(s);
+  }
+  for (let i = 0; i < n * n; i++) if (cat[i]) for (const k of peers[i]) cand[k] = false;
+  const live = (u) => u.filter((i) => cand[i] && !cat[i]);
+  const done = (u) => u.some((i) => cat[i]);
+  const named = U.rows.map((u, r) => ({ u, name: '上から' + (r + 1) + '行目' }))
+    .concat(U.cols.map((u, c) => ({ u, name: '左から' + (c + 1) + '列目' })))
+    .concat(U.regs.map((u) => ({ u, name: '光っているひなた', reg: true })));
+  // 段1: 置き場が1つだけ（ひなたを先に。いちばん目で見つけやすい）
+  const order = named.filter((x) => x.reg).concat(named.filter((x) => !x.reg));
+  for (const x of order) {
+    if (done(x.u)) continue;
+    const l = live(x.u);
+    if (l.length === 1) return { cell: l[0], put: 'cat', area: x.u, why: (x.reg ? 'このひなた' : x.name) + 'で、ねこを置けるのはここだけです' };
+  }
+  // 段2: 置くと、どこかの列かひなたに置き場がなくなるマス
+  for (let i = 0; i < n * n; i++) {
+    if (!cand[i] || cat[i]) continue;
+    for (const x of named) {
+      if (done(x.u) || x.u.includes(i)) continue;
+      if (live(x.u).every((k) => peers[i].has(k))) return { cell: i, put: 'mark', area: x.u, why: 'ここに ねこを置くと、' + x.name + 'に置ける場所がなくなります。だから ×' };
+    }
+  }
+  // 段3
+  const f = pigeonFind(n, U, cand, cat);
+  if (f) {
+    const word = { reg: 'ひなた', row: '行', col: '列' };
+    const cnt = (kind, k) => k + (kind === 'reg' ? 'つの' : '本の') + word[kind];
+    const why =
+      '光っている' + cnt(f.a, f.k) + 'のねこは、' + cnt(f.b, f.k) + 'の中に入ります。だから、その' + word[f.b] + 'のほかのマスは ×';
+    return { cell: f.elim[0], put: 'mark', area: f.group, why };
+  }
+  return null;
 }
 
 // ---------- 問題づくり ----------

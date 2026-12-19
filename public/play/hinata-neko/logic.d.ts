@@ -20,3 +20,7 @@ export const DAILY_LEVELS: number[];
 export function dailyBase(ymd: string): number;
 export function dailyPuzzle(ymd: string, i: number): NekoPuzzle;
 export function endlessPuzzle(base: number, level: number, k?: number): NekoPuzzle;
+export function nextStep(
+  p: { n: number; regions: number[] },
+  marks: number[],
+): { cell: number; put: 'cat' | 'mark'; area: number[]; why: string } | null;

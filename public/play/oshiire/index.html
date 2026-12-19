@@ -515,6 +515,7 @@
       }
       function drop() {
         if (sel === null || screen !== 'play') return;
+        message = null; // 「影を動かしました」などの前の案内を消す
         const shape = shapes[sel];
         const y = G.dropY(board, shape, cursorX);
         if (y === null) {
@@ -785,9 +786,12 @@
           // 指もマウスも同じ: 押したところに影が出て、指を左右に動かすと影がついてくる。はなすとそこへ落ちる
           // （2026-12-19 オーナー「操作性が悪い」。前の「タップで回す・下へはらって落とす」は見えない操作だったのでやめた）
           // やめたいときは、押し入れの外まで指をずらしてからはなす
+          // 指で1回さわっただけでは落とさない（2026-12-19 レビュー: 空いたところにふれただけで荷物が落ちて決まってしまう）。
+          // 指は、影のある場所をもう一度さわるか、さわったまま左右になぞってはなすと落ちる
           const mouse = e.pointerType === 'mouse';
+          const before = cursorX;
           cursorX = aimAt(p);
-          press = { kind: 'closet', mouse, sx: p.x, sy: p.y, moved: false };
+          press = { kind: 'closet', mouse, sx: p.x, sy: p.y, moved: false, same: cursorX === before };
           return;
         }
         press = null;
@@ -807,6 +811,7 @@
           }
           if (press.moved && overCloset(p)) cursorX = aimDrag(p);
         } else if (press.kind === 'closet') {
+          if (!press.moved && Math.abs(p.x - press.sx) > L.cell * 0.6) press.moved = true;
           if (inCloset(p)) cursorX = aimAt(p);
         }
       });
@@ -827,7 +832,10 @@
           } else if (overCloset(p)) drop();
         } else if (pr.kind === 'closet') {
           // 押し入れの中ではなすと落ちる。外までずらしてはなしたら、なにもしない
-          if (inCloset(p)) drop();
+          // 指で1回さわっただけ（動かしていない・影の場所ではない）ときは、影を動かすだけ
+          if (!inCloset(p)) return;
+          if (pr.mouse || pr.moved || pr.same) drop();
+          else say('影を動かしました。もう一度さわると落ちます', 2.4);
         }
       }
       canvas.addEventListener('pointerup', endPress);
@@ -1077,16 +1085,16 @@
           text(fmtClock(t), W - 24, 26, 24, C.ink, 'right', SANS, '800');
           text('5問の合計', W - 24, 50, 12, C.sub, 'right');
         } else text(fmtClock(t), W - 24, 33, 26, C.ink, 'right', SANS, '800');
-        const by = 76;
+        const by = 70;
         const bw = 128;
         const gap = 12;
         const bx = (W - (bw * 4 + gap * 3)) / 2;
         const armed = (name) => confirmAsk && confirmAsk.name === name && now < confirmAsk.until;
-        button('もどす', bx, by, bw, 44, undo, { size: 17, disabled: !placed.length });
-        button('ヒント', bx + (bw + gap), by, bw, 44, giveHint, { size: 17 });
+        button('もどす', bx, by, bw, 52, undo, { size: 19, disabled: !placed.length });
+        button('ヒント', bx + (bw + gap), by, bw, 52, giveHint, { size: 19 });
         // 「最初から」「やめる」は、まちがって押してもすぐには動かない（もう一度押すと動く）
-        button(armed('restart') ? 'もう一度押す' : '最初から', bx + (bw + gap) * 2, by, bw, 44, () => askThen('restart', restart), { size: 17, warn: armed('restart') });
-        button(armed('quit') ? 'もう一度押す' : 'やめる', bx + (bw + gap) * 3, by, bw, 44, () => askThen('quit', quit), { size: 17, warn: armed('quit') });
+        button(armed('restart') ? 'もう一度押す' : '最初から', bx + (bw + gap) * 2, by, bw, 52, () => askThen('restart', restart), { size: 19, warn: armed('restart') });
+        button(armed('quit') ? 'もう一度押す' : 'やめる', bx + (bw + gap) * 3, by, bw, 52, () => askThen('quit', quit), { size: 19, warn: armed('quit') });
       }
       let confirmAsk = null; // { name, until }
       function askThen(name, act) {
@@ -1144,11 +1152,12 @@
             const lines = message.text.split('\n');
             lines.forEach((ln, i) => fitText(ln, W / 2, L.msgY + (i - (lines.length - 1) / 2) * 22, 18, message.bad ? C.onHi : C.ink, message.bad ? C.hi : null));
           } else if (press && press.kind === 'closet' && !press.mouse) {
-            fitText(inCloset(pointer) ? 'はなすと、影のところへ落ちます' : 'ここではなすと、落としません', W / 2, L.msgY, 20, C.ink);
+            const willDrop = press.moved || press.same;
+            fitText(!inCloset(pointer) ? 'ここではなすと、落としません' : willDrop ? 'はなすと、影のところへ落ちます' : 'はなすと、影がここへ動きます', W / 2, L.msgY, 20, C.ink);
           } else if (dragging()) {
             fitText(overCloset(pointer) ? 'はなすと、影のところへ落ちます' : '押し入れの上まで運んではなす', W / 2, L.msgY, 20, C.ink);
           } else if (placed.length < 3 && sel !== null) {
-            fitText(touchSeen ? '押し入れを押して、影の場所ではなすと落ちる' : 'クリックで落とす・右クリックかホイールで回す', W / 2, L.msgY, 20, C.sub);
+            fitText(touchSeen ? '影の場所をさわると落ちる・ほかをさわると影が動く' : 'クリックで落とす・右クリックかホイールで回す', W / 2, L.msgY, 20, C.sub);
           }
         }
         rrect(24, L.tray.y - 8, 552, L.tray.h + 8, 24, C.card);

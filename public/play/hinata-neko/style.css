@@ -734,3 +734,7 @@ h1 {
     font-size: 14px;
   }
 }
+#board .hintarea {
+  fill: var(--hi);
+  opacity: 0.28;
+}

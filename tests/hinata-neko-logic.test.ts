@@ -9,6 +9,7 @@ import {
   generate,
   isSolved,
   logicSolve,
+  nextStep,
   otherSolution,
   params,
 } from '../public/play/hinata-neko/logic.js';
@@ -86,5 +87,33 @@ describe('daily and endless', () => {
   });
   it('gives a different puzzle for each count', () => {
     expect(endlessPuzzle(5, 3, 1)).not.toEqual(endlessPuzzle(5, 3, 0));
+  });
+});
+
+describe('ヒントの1手とわけ (nextStep)', () => {
+  // ヒントだけを押しつづけても、まちがった手を出さずに最後まで解ける（どの段の問題でも）
+  const cases = [
+    ...['2026-12-19', '2026-12-20', '2026-12-21'].flatMap((d) => [0, 1, 2].map((i) => dailyPuzzle(d, i))),
+    ...[1, 3, 5, 7, 9].map((lv) => endlessPuzzle(12345, lv, 0)),
+  ];
+  it.each(cases.map((p, k) => [k, p] as const))('問題 %i', (_k, p) => {
+    const sol = new Set(p.solution);
+    const marks = new Array(p.n * p.n).fill(0);
+    for (let guard = 0; guard < p.n * p.n; guard++) {
+      const step = nextStep(p, marks);
+      if (!step) break;
+      expect(marks[step.cell]).toBe(0);
+      expect(sol.has(step.cell)).toBe(step.put === 'cat');
+      expect(step.why.length).toBeGreaterThan(8);
+      expect(step.area.length).toBeGreaterThan(0);
+      marks[step.cell] = step.put === 'cat' ? 2 : 1;
+    }
+    const cats = marks.flatMap((m, i) => (m === 2 ? [i] : []));
+    expect(isSolved(p, cats)).toBe(true);
+  });
+  it('わけには、行・列・ひなたの名前が入る', () => {
+    const p = dailyPuzzle('2026-12-19', 0);
+    const step = nextStep(p, new Array(p.n * p.n).fill(0));
+    expect(step?.why).toMatch(/行目|列目|ひなた/);
   });
 });
