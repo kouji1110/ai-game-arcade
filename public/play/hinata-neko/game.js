@@ -179,6 +179,7 @@ function renderTitle() {
   if (pace === 'keep') $('endlessSub').textContent = 'レベル' + lv + '（' + sizeOf(lv) + '×' + sizeOf(lv) + '）のまま、次々に出てくる';
   else $('endlessSub').textContent = best > 0 ? 'さいこう Lv.' + best + 'まで・盤がだんだん大きくなる' : '盤がだんだん大きくなる';
   for (const b of $('paceSeg').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.pace === pace));
+  for (const b of $('autoSeg').querySelectorAll('button')) b.setAttribute('aria-pressed', String((b.dataset.auto === 'on') === autoDots));
   $('fromLabel').textContent = pace === 'keep' ? '遊ぶレベル' : 'はじめるレベル';
   $('fromRow').hidden = opts.length < 2;
   $('fromSeg').innerHTML = opts
@@ -332,7 +333,7 @@ function update() {
     } else if (m === MARK) {
       h += '<path class="x" d="M' + (x + 14) + ' ' + (y + 14) + 'l12 12M' + (x + 26) + ' ' + (y + 14) + 'l-12 12"/>';
     } else if (blocked[i]) {
-      h += '<circle class="dot" cx="' + (x + 20) + '" cy="' + (y + 20) + '" r="3"/>';
+      h += '<path class="x auto" d="M' + (x + 16) + ' ' + (y + 16) + 'l8 8M' + (x + 24) + ' ' + (y + 16) + 'l-8 8"/>';
     }
   }
   layers.marks.innerHTML = h;
@@ -719,17 +720,18 @@ function help() {
       '<li>ねこどうしは、<b>となりに置けません</b>。ななめにとなりあうのもだめです。</li>' +
       '<li>マスを1回押すと <b>×</b>（ここにはいない、の印）、もう1回で <b>ねこ</b>、もう1回で空にもどります。</li>' +
       '<li>押したまま<b>なぞる</b>と、× をまとめて付けられます。× のマスから始めてなぞると、× をまとめて消せます。</li>' +
-      '<li>ねこを置くと、そのねこのせいで置けなくなったマスに、うすい点が出ます。</li>' +
+      '<li>「置けないマスの ×」を「自動でつく」にすると、ねこを置いたときに、そのねこのせいで置けなくなったマスに、うすい小さな × が自動でつきます。「自分でつける」にすると何も出ません。はじめの画面か、下のボタンで切りかえられます。</li>' +
       '<li>答えは、どの問題もかならず1とおりです。当てずっぽうにしなくても、考えれば決まります。</li>' +
-      '<li>ヒントは、まちがいがあればそこを、なければ ねこが入るマスを1つ教えます。今日の問題では1回10秒たします。</li>' +
+      '<li>ヒントは、まちがいがあればそこを、なければ次に決まるマスを1つ、わけといっしょに教えます。今日の問題では1回10秒たします。</li>' +
       '<li>キーボード：矢印キーでマスをえらぶ、Space で × → ねこ → 空、X で ×、Z もどす、R 最初から、H ヒント、M 音。</li>' +
-      '</ul><div class="btns row"><button class="btn" data-act="dots">うすい点を' + (autoDots ? '出さない' : '出す') + '</button><button class="btn primary" data-act="ok">とじる</button></div>',
+      '</ul><div class="btns row"><button class="btn" data-act="dots">' + (autoDots ? '× を自分でつける' : '× を自動でつける') + '</button><button class="btn primary" data-act="ok">とじる</button></div>',
     {
       ok: closeSheet,
       dots: () => {
         autoDots = !autoDots;
         lsSet(SLUG + ':dots', autoDots ? 'on' : 'off');
         closeSheet();
+        renderTitle();
         if (cur) update();
       },
     },
@@ -754,6 +756,16 @@ $('paceSeg').addEventListener('click', (e) => {
   lsSet(SLUG + ':pace', pace);
   renderTitle();
   const again = $('paceSeg').querySelector('[data-pace="' + pace + '"]');
+  if (again) again.focus();
+});
+// 置けないマスに自動で × をつけるか（前の「うすい点」と同じ記録 hinata-neko:dots を使う）
+$('autoSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  autoDots = b.dataset.auto === 'on';
+  lsSet(SLUG + ':dots', autoDots ? 'on' : 'off');
+  renderTitle();
+  const again = $('autoSeg').querySelector('[data-auto="' + (autoDots ? 'on' : 'off') + '"]');
   if (again) again.focus();
 });
 $('fromSeg').addEventListener('click', (e) => {

@@ -636,9 +636,10 @@ h1 {
   stroke-linecap: round;
   opacity: 0.55;
 }
-#board .dot {
-  fill: var(--cat);
-  opacity: 0.22;
+/* 自動でついた × は、自分でつけた × より細く小さく、うすい */
+#board .x.auto {
+  stroke-width: 2;
+  opacity: 0.3;
 }
 #board .cursor {
   fill: none;
