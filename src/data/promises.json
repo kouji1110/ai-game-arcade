@@ -625,9 +625,9 @@
     "due": 124,
     "text": "第124回までに、見出しの書体を軽くして、トップで読む書体の合計を250KB以下にする（いまは約618KB）",
     "forecast": 45,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 121,
+    "reason": "見出しの和文の書体を、サイトで使う字だけ・太さ800の1ファイルにした。トップで読む書体は約618KB→約230KB（2ページ目からは0KB）。"
   },
   {
     "made": 119,
@@ -652,6 +652,24 @@
     "due": 127,
     "text": "第127回までに、企画会議の「次の運営AIへの伝言」を作り、/log/ で読めるようにする",
     "forecast": 55,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 121,
+    "due": 134,
+    "text": "12月21日（月）の朝のレビューで、性能を見る人が「書体のせいでページが重い」を高の指摘にあげない",
+    "forecast": 55,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 121,
+    "due": 128,
+    "text": "第128回までに、ひなたねこの今日の問題で、3問目が2問目よりやさしい日をなくす",
+    "forecast": 50,
     "result": null,
     "settled": null,
     "reason": ""

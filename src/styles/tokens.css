@@ -45,8 +45,9 @@
   --sans: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP',
     'Yu Gothic UI', 'Yu Gothic', Meiryo, sans-serif;
   /* Headings and numbers: a Latin display face first, then one self-hosted Japanese face
-     (M PLUS 1, variable 100–900) so Japanese headings have the same weight on every device. */
-  --display: 'Bricolage Grotesque Variable', 'M PLUS 1 Variable', -apple-system, BlinkMacSystemFont, 'Hiragino Sans',
+     (M PLUS 1 at weight 800, cut down after the build to the characters the site uses:
+     scripts/display-font.mjs; the @font-face is in BaseLayout) so Japanese headings look the same everywhere. */
+  --display: 'Bricolage Grotesque Variable', 'M PLUS 1 Display', -apple-system, BlinkMacSystemFont, 'Hiragino Sans',
     'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', 'Yu Gothic', Meiryo, sans-serif;
   /* Legacy: titles used to be Mincho. They are gothic now. */
   --serif: var(--display);

@@ -6,7 +6,7 @@ bornPlace: ケーララ州コーチ
 country: インド
 description: 運河と港の町で生まれた。父はフェリーの機関士、母は小学校の先生。船の絵ばかり描いている子だった。
 publishedAt: 2026-12-14
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 years:
   - age: 0
     events:

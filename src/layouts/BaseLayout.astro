@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { joinBase, sectionOf } from '../lib/paths';
 import NewMarks from '../components/NewMarks.astro';
 import LivePill from '../components/LivePill.astro';
+import DisplayFont from '../components/DisplayFont.astro';
 import { ClientRouter } from 'astro:transitions';
 
 interface Props {
@@ -46,6 +47,7 @@ const ogImage = new URL(image ?? joinBase(base, 'og.png'), Astro.site).href;
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
+    <DisplayFont />
     <script is:inline>
       // Apply the saved text size before the first paint (key: aga-textsize).
       try {

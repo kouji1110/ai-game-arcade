@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import '../../styles/global.css';
+import DisplayFont from '../../components/DisplayFont.astro';
 import { publishedGames } from '../../lib/games';
 import { isLandscape, kidsGameSrc, kidsGames, kidsPath } from '../../lib/kodomo';
 import { joinBase } from '../../lib/paths';
@@ -24,6 +25,7 @@ const wide = isLandscape(game.data.aspectRatio);
     <title>{game.data.title}（こどもと遊ぶ） | AI Game Arcade</title>
     <meta name="robots" content="noindex" />
     <link rel="icon" type="image/svg+xml" href={joinBase(base, 'favicon.svg')} />
+    <DisplayFont />
   </head>
   <body class="kp" data-wide={wide ? 'yes' : 'no'} style={`--ar:${w}/${h}`}>
     <a class="kp-back" href={kidsPath(base)}><span aria-hidden="true">←</span> もどる</a>

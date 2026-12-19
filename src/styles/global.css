@@ -3,7 +3,6 @@
  * type scale and radii that every other file uses.
  */
 @import '@fontsource-variable/bricolage-grotesque/wght.css';
-@import '@fontsource-variable/m-plus-1/wght.css';
 @import './tokens.css';
 @import './base.css';
 @import './layout.css';
