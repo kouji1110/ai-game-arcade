@@ -492,12 +492,22 @@ export function generate(seed, level) {
 }
 
 // ---------- 今日の問題・どんどん遊ぶ ----------
-export const DAILY_LEVELS = [2, 5, 8];
+/**
+ * 今日の問題3問のレベル。2問目は段2まで（段3は使わない）、3問目はかならず段3が要る。
+ * 前は [2, 5, 8] で、2問目に段3、3問目が段2までの日が、40日のうち7日あった（3問目のほうがやさしい）。
+ */
+export const DAILY_LEVELS = [2, 4, 9];
+/** この日より前は、前のレベルのまま（もう解いた人の問題を変えない）。大きさ（6・7・9）は同じ。 */
+export const DAILY_LEVELS_FROM = '2026-12-21';
+const OLD_DAILY_LEVELS = [2, 5, 8];
+export function dailyLevels(ymd) {
+  return ymd < DAILY_LEVELS_FROM ? OLD_DAILY_LEVELS : DAILY_LEVELS;
+}
 export function dailyBase(ymd) {
   return hash32(parseInt(ymd.replace(/-/g, ''), 10) + 0x4e4b);
 }
 export function dailyPuzzle(ymd, i) {
-  return generate(hash32(dailyBase(ymd) + 7919 * (i + 1)) % 1000003, DAILY_LEVELS[i]);
+  return generate(hash32(dailyBase(ymd) + 7919 * (i + 1)) % 1000003, dailyLevels(ymd)[i]);
 }
 export function endlessPuzzle(base, level, k) {
   return generate(hash32(base + 104729 * level + 15485863 * (k || 0)) % 1000003, level);

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
-<rect width="800" height="500" fill="#f3f4f6"/>
-<rect x="202" y="24" width="452" height="452" rx="36" fill="#dcdfe5"/>
+<rect width="800" height="500" fill="#d23a2f"/>
+<rect x="202" y="24" width="452" height="452" rx="36" fill="#0f1014"/>
 <rect x="218" y="40" width="104" height="104" rx="16" fill="#ffffff"/>
 <rect x="222" y="44" width="96" height="96" rx="14" fill="#fbe3df"/>
 <ellipse cx="258.5" cy="91.0" rx="8.6" ry="6.7" fill="#d4645a"/>

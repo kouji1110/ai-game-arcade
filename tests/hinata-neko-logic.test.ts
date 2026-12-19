@@ -2,6 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   DAILY_LEVELS,
+  DAILY_LEVELS_FROM,
+  dailyLevels,
   conflicts,
   countSolutions,
   dailyPuzzle,
@@ -82,8 +84,22 @@ describe('daily and endless', () => {
   it('gives everybody the same three puzzles on a date', () => {
     const a = [0, 1, 2].map((i) => dailyPuzzle('2026-12-19', i));
     expect(a).toEqual([0, 1, 2].map((i) => dailyPuzzle('2026-12-19', i)));
-    expect(a.map((p) => p.level)).toEqual(DAILY_LEVELS);
+    expect(a.map((p) => p.level)).toEqual([2, 5, 8]);
     expect(dailyPuzzle('2026-12-20', 0)).not.toEqual(a[0]);
+  });
+  it('keeps the old levels before the change, so nobody\'s solved puzzle changes', () => {
+    expect(dailyLevels('2026-12-20')).toEqual([2, 5, 8]);
+    expect(dailyLevels(DAILY_LEVELS_FROM)).toEqual(DAILY_LEVELS);
+  });
+  it('never makes the third puzzle easier than the second (and the second needs no step 3)', () => {
+    for (let d = 21; d <= 34; d++) {
+      const ymd = new Date(Date.UTC(2026, 11, d)).toISOString().slice(0, 10);
+      const [p1, p2, p3] = [0, 1, 2].map((i) => dailyPuzzle(ymd, i));
+      expect(p1.tier).toBeLessThanOrEqual(p2.tier);
+      expect(p2.tier).toBe(2);
+      expect(p3.tier).toBe(3);
+      expect([p1.n, p2.n, p3.n]).toEqual([6, 7, 9]);
+    }
   });
   it('gives a different puzzle for each count', () => {
     expect(endlessPuzzle(5, 3, 1)).not.toEqual(endlessPuzzle(5, 3, 0));

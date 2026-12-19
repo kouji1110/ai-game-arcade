@@ -17,6 +17,8 @@ export function conflicts(p: { n: number; regions: number[] }, cats: number[]): 
 export function logicSolve(p: { n: number; regions: number[] }, maxTier?: number): { solved: boolean; tier: number };
 export function generate(seed: number, level: number): NekoPuzzle | null;
 export const DAILY_LEVELS: number[];
+export const DAILY_LEVELS_FROM: string;
+export function dailyLevels(ymd: string): number[];
 export function dailyBase(ymd: string): number;
 export function dailyPuzzle(ymd: string, i: number): NekoPuzzle;
 export function endlessPuzzle(base: number, level: number, k?: number): NekoPuzzle;

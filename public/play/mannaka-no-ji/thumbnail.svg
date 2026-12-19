@@ -1,25 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
-  <rect width="640" height="400" fill="#f3f4f6"/>
-  <g font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="800">
-    <rect x="56" y="118" width="150" height="40" rx="20" fill="#ffe500"/>
-    <text x="131" y="145" text-anchor="middle" font-size="20" fill="#0f1014">今日の5問</text>
-    <text x="56" y="222" font-size="56" fill="#0f1014">まんなか</text>
-    <text x="56" y="290" font-size="56" fill="#0f1014">の字</text>
-    <g stroke="#5b5e6a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M462 130V152M455 145l7 7 7-7"/>
-      <path d="M462 248V270M455 263l7 7 7-7"/>
-      <path d="M400 200H412M405 193l7 7-7 7"/>
-      <path d="M512 200H524M517 193l7 7-7 7"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <rect width="800" height="500" fill="#6a4cff"/>
+  <g font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="800" text-anchor="middle">
+    <g stroke="#ffffff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M400 150V178M390 168l10 10 10-10"/>
+      <path d="M400 322V350M390 340l10 10 10-10"/>
+      <path d="M302 250H330M320 240l10 10-10 10"/>
+      <path d="M470 250H498M488 240l10 10-10 10"/>
     </g>
-    <rect x="422" y="44" width="80" height="80" rx="20" fill="#ffffff"/>
-    <text x="462" y="102" text-anchor="middle" font-size="48" fill="#0f1014">名</text>
-    <rect x="314" y="160" width="80" height="80" rx="20" fill="#ffffff"/>
-    <text x="354" y="218" text-anchor="middle" font-size="48" fill="#0f1014">友</text>
-    <rect x="422" y="160" width="80" height="80" rx="20" fill="#ffe500"/>
-    <text x="462" y="218" text-anchor="middle" font-size="48" fill="#0f1014">人</text>
-    <rect x="530" y="160" width="80" height="80" rx="20" fill="#ffffff"/>
-    <text x="570" y="218" text-anchor="middle" font-size="48" fill="#0f1014">間</text>
-    <rect x="422" y="276" width="80" height="80" rx="20" fill="#ffffff"/>
-    <text x="462" y="334" text-anchor="middle" font-size="48" fill="#0f1014">気</text>
+    <rect x="345" y="30" width="110" height="110" rx="28" fill="#ffffff"/>
+    <text x="400" y="110" font-size="68" fill="#0f1014">名</text>
+    <rect x="182" y="195" width="110" height="110" rx="28" fill="#ffffff"/>
+    <text x="237" y="275" font-size="68" fill="#0f1014">友</text>
+    <rect x="337" y="187" width="126" height="126" rx="32" fill="#ffe500"/>
+    <text x="400" y="276" font-size="80" fill="#0f1014">人</text>
+    <rect x="508" y="195" width="110" height="110" rx="28" fill="#ffffff"/>
+    <text x="563" y="275" font-size="68" fill="#0f1014">間</text>
+    <rect x="345" y="360" width="110" height="110" rx="28" fill="#ffffff"/>
+    <text x="400" y="440" font-size="68" fill="#0f1014">気</text>
   </g>
 </svg>
