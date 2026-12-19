@@ -91,8 +91,23 @@
     line-height: 2;
   }
 
+  /* 場面は年表の列から出て、画面の幅いっぱいで読む（年齢の列 62px＋線のぶん 23px＋ページの余白 16px） */
+  .ly-scene {
+    margin-inline: calc(-85px - 16px) -16px;
+    border-radius: 0;
+  }
+
+  .ly-scene summary {
+    padding-inline: 20px;
+  }
+
+  /* 場面を開いているあいだは「とぶ」の列を上に貼りつけない（本文の上を隠さない） */
+  .hue:has(.ly-scene[open]) .life-jump {
+    position: static;
+  }
+
   .scene-box {
-    padding: 4px 18px 22px;
+    padding: 4px 20px 28px;
   }
 
   .scene-text {

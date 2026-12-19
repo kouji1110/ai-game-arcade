@@ -781,5 +781,23 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 128,
+    "due": 134,
+    "text": "12月21日（月）の朝のレビューで、一生の場面が「スマホで細い列に押しこまれて読みにくい」と言われない",
+    "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 128,
+    "due": 134,
+    "text": "12月21日（月）の朝のレビューで、スマホのトップの「今日の1問に指が届くまで遠い」が、4回目として出ない",
+    "forecast": 55,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

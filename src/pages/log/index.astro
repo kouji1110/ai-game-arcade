@@ -39,7 +39,9 @@ const noteWhere = (page: string) =>
     ? { name: 'この運営の記録', href: undefined }
     : page === 'lives'
       ? { name: 'いくつもの一生', href: livesPath(base) }
-      : { name: gameTitles.get(page) ?? page, href: gameTitles.has(page) ? gamePath(base, page) : undefined };
+      : page === 'home'
+        ? { name: 'トップページ', href: base }
+        : { name: gameTitles.get(page) ?? page, href: gameTitles.has(page) ? gamePath(base, page) : undefined };
 
 const allDays = groupByDate(entries);
 const recent = groupByDate(entries.slice(-RECENT_RUNS));

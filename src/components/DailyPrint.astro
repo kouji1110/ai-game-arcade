@@ -34,7 +34,7 @@ const first = works[0];
       data-works={JSON.stringify(data)}
       style={`--mat: ${first.data.mat}`}
     >
-      <a class="daily-print-stage" href={artworkPath(base, first.id)} style={`--ar: ${data[0]?.ar}; --ratio: ${data[0]?.ratio}`}>
+      <a class="daily-print-stage" href={artworkPath(base, first.id)} aria-label={`${first.data.title}を見る`} style={`--ar: ${data[0]?.ar}; --ratio: ${data[0]?.ratio}`}>
         <img src={artFilePath(base, first.id, first.data.thumbnail)} alt="" loading="lazy" decoding="async" />
       </a>
       <figcaption>
@@ -85,6 +85,7 @@ const first = works[0];
           stage.style.setProperty('--ar', work.ar);
           stage.style.setProperty('--ratio', String(work.ratio));
           stage.href = page;
+          stage.setAttribute('aria-label', `${work.title}を見る`);
           const frame = document.createElement('iframe');
           frame.src = `${work.src}?seed=${seed}`;
           frame.title = `${work.title}（${printLabel(seed)}）`;

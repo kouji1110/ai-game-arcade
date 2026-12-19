@@ -248,6 +248,10 @@
   margin-bottom: 4px;
 }
 
+.daily-one-hint span {
+  display: inline-block;
+}
+
 .daily-one-hint {
   font-size: var(--fs-xs);
   font-weight: 700;

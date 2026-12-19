@@ -216,14 +216,55 @@
 }
 
 @media (max-width: 640px) {
+  /* スマホの最初の画面: 見出しのすぐ下に今日の1問。説明とボタンはそのあと */
   .top {
-    padding: 28px 0 24px;
-    gap: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 20px 0 24px;
+    gap: 0;
+  }
+
+  .top-copy {
+    display: contents;
+  }
+
+  .top-copy[hidden] {
+    display: none;
+  }
+
+  .top-copy .eyebrow {
+    order: 0;
+    align-self: flex-start;
+  }
+
+  .top-title {
+    order: 1;
+    margin-bottom: 18px;
+    font-size: clamp(1.5rem, 7vw, 2rem);
+  }
+
+  .top-daily {
+    order: 2;
+  }
+
+  .top .you {
+    order: 3;
+    margin-top: 28px;
   }
 
   .top-lead {
+    order: 4;
+    margin: 24px 0 16px;
     font-size: var(--fs-base);
-    margin-bottom: 20px;
+  }
+
+  .top-copy > .top-cta {
+    order: 5;
+  }
+
+  .top-daily .daily-one-art {
+    aspect-ratio: 2 / 1;
   }
 
   .top-cta .btn {
