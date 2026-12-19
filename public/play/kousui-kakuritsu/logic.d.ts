@@ -1,0 +1,29 @@
+export interface Obs {
+  id: string;
+  s: number;
+}
+export interface Day {
+  obs: Obs[];
+  rained: boolean;
+  chance: number;
+}
+export const PRIOR: number;
+export const RAIN_IF_FRONT: number;
+export const RAIN_IF_CLEAR: number;
+export const SIGNS_PER_DAY: number;
+export const SIGNS: { id: string; name: string; states: { text: string; f: number; n: number }[] }[];
+export const DAILY_DAYS: number;
+export const FREE_DAYS: number;
+export function mulberry32(a: number): () => number;
+export function hashStr(s: string): number;
+export function trueChance(obs: Obs[]): number;
+export function makeDay(rng: () => number): Day;
+export function makeRound(seed: number, n: number): Day[];
+export function dailyRound(ymd: string): Day[];
+export function dayScore(p: number, rained: boolean): number;
+export function snap(p: unknown): number;
+export function effectWord(id: string, s: number): { word: string; dir: number };
+export function signText(id: string, s: number): { name: string; text: string };
+export function cleanHist(raw: unknown): Record<string, [number, number]>;
+export function addHist(hist: unknown, p: number, rained: boolean): Record<string, [number, number]>;
+export function histRows(hist: unknown): { p: number; n: number; wet: number; rate: number }[];

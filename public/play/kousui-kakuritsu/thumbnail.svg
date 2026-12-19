@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#f3f4f6"/>
+  <g>
+    <clipPath id="c"><rect x="40" y="40" width="420" height="420" rx="36"/></clipPath>
+    <g clip-path="url(#c)">
+      <rect x="40" y="40" width="420" height="420" fill="#26304a"/>
+      <rect x="40" y="215" width="420" height="245" fill="#344062"/>
+      <path d="M40 225H270Q160 290 40 300z" fill="#f6b26b"/>
+      <path d="M40 270H330V360H40z" fill="#ef8a55"/>
+      <circle cx="385" cy="130" r="62" fill="none" stroke="#f4efd9" stroke-width="6" opacity=".45"/>
+      <circle cx="385" cy="130" r="24" fill="#f4efd9"/>
+      <path d="M70 90L300 160" stroke="#d9dde8" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+      <path d="M40 330L100 255L150 305L215 235L290 315L370 265L460 320V460H40z" fill="#3b4766"/>
+      <path d="M48 460L183 205L345 460z" fill="#1c2235"/>
+      <ellipse cx="183" cy="198" rx="48" ry="12" fill="#d9dde8"/>
+      <ellipse cx="183" cy="186" rx="30" ry="8" fill="#d9dde8" opacity=".7"/>
+      <path d="M250 420V392l14-11l14 11V420zM300 420V384l16-12l16 12V420zM352 420V396l12-9l12 9V420zM392 420V380l18-12l18 12V420z" fill="#12161f"/>
+      <rect x="259" y="398" width="10" height="10" rx="2" fill="#ffe500"/>
+      <rect x="319" y="392" width="10" height="10" rx="2" fill="#ffe500"/>
+      <rect x="405" y="388" width="10" height="10" rx="2" fill="#ffe500"/>
+      <rect x="40" y="420" width="420" height="40" fill="#12161f"/>
+    </g>
+  </g>
+  <g font-family="'Hiragino Sans','Noto Sans JP',sans-serif" fill="#0f1014">
+    <text x="500" y="170" font-size="50" font-weight="800">あしたの</text>
+    <text x="500" y="236" font-size="50" font-weight="800">降水確率</text>
+    <rect x="500" y="276" width="250" height="124" rx="30" fill="#ffe500"/>
+    <text x="625" y="372" font-size="92" font-weight="800" text-anchor="middle">70<tspan font-size="46">%</tspan></text>
+  </g>
+</svg>

@@ -598,9 +598,9 @@
     "due": 123,
     "text": "第123回までに、場面がまだ1つのミンジュンとラヴィに、長めの場面をもう1つずつ書く",
     "forecast": 55,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 122,
+    "reason": "ラヴィは第121回に「去年の紙」、ミンジュンは第122回に「面の中の火」（父の目で）を書いた。"
   },
   {
     "made": 117,
@@ -670,6 +670,24 @@
     "due": 128,
     "text": "第128回までに、ひなたねこの今日の問題で、3問目が2問目よりやさしい日をなくす",
     "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 122,
+    "due": 134,
+    "text": "12月21日（月）の朝のレビューで、新作「降水確率」が「よくある型」ではなく「ほかで見ない」の側に数えられる",
+    "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 122,
+    "due": 127,
+    "text": "第127回までに、トマを22歳（2035年）から2年ぶん以上書き、長めの場面を1つ足す",
+    "forecast": 55,
     "result": null,
     "settled": null,
     "reason": ""
