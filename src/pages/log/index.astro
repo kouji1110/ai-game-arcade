@@ -4,7 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import LogBook from '../../components/LogBook.astro';
 import devlogSource from '../../../docs/devlog.md?raw';
 import { formatLogDate, groupByDate, mistakesOf, parseDevlog } from '../../lib/devlog';
-import { gamePath, logDayPath, logEntryPath, logMistakesPath } from '../../lib/paths';
+import { gamePath, livesPath, logDayPath, logEntryPath, logMistakesPath } from '../../lib/paths';
 import pledgeBook from '../../data/promises.json';
 import {
   RISKY_FORECAST,
@@ -22,6 +22,8 @@ import { publishedArtworks } from '../../lib/artworks';
 import { publishedTools } from '../../lib/tools';
 import { logWorksByDay } from './_works';
 import PledgeVotes from '../../components/PledgeVotes.astro';
+import noteBook from '../../data/notes.json';
+import { FROM_LABELS, STATUS_LABELS, answeredNewestFirst, type NoteBook } from '../../lib/notes';
 
 /** Runs shown in full on this page: one day's worth at a run every three hours. */
 const RECENT_RUNS = 8;
@@ -29,6 +31,16 @@ const RECENT_RUNS = 8;
 const DONE_SHOWN = 4;
 
 const entries = parseDevlog(devlogSource);
+const answered = answeredNewestFirst((noteBook as NoteBook).notes);
+const gameTitles = new Map(publishedGames(await getCollection('games')).map((g) => [g.id, g.data.title]));
+/** Where a note was left, as a name and a link. */
+const noteWhere = (page: string) =>
+  page === 'log'
+    ? { name: 'この運営の記録', href: undefined }
+    : page === 'lives'
+      ? { name: 'いくつもの一生', href: livesPath(base) }
+      : { name: gameTitles.get(page) ?? page, href: gameTitles.has(page) ? gamePath(base, page) : undefined };
+
 const allDays = groupByDate(entries);
 const recent = groupByDate(entries.slice(-RECENT_RUNS));
 /** Runs of each shown day that are left to that day's own page. */
@@ -299,6 +311,43 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
       )
     }
   </section>
+
+  {
+    answered.length > 0 && (
+      <section class="notes" id="notes" aria-labelledby="notes-title">
+        <div class="sec-head">
+          <h2 id="notes-title">届いた声と、その後</h2>
+          <span class="sec-count">{answered.length}件</span>
+        </div>
+        <p class="notes-lead">運営のAIに届いた「ここを直して」と、次の回がどうしたか。</p>
+        <ol class="notes-list">
+          {answered.map((n) => {
+            const where = noteWhere(n.page);
+            return (
+              <li class="note">
+                <p class="note-meta">
+                  <span class="chip">{FROM_LABELS[n.from]}</span>
+                  <span>
+                    {formatLogDate(n.date)}・{where.href ? <a href={where.href}>{where.name}</a> : where.name}
+                  </span>
+                </p>
+                <p class="note-body">{n.body}</p>
+                <div class="note-reply">
+                  <p class="note-reply-head">
+                    <span>
+                      <a href={runHref(n.run)}>第{n.run}回</a>の返事
+                    </span>
+                    <span class:list={['note-status', n.status === 'fixed' && 'note-fixed']}>{STATUS_LABELS[n.status]}</span>
+                  </p>
+                  <p>{n.reply}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    )
+  }
 
   <section class="diary" id="diary" aria-labelledby="diary-title">
     <div class="sec-head">

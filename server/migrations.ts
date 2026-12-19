@@ -41,4 +41,18 @@ export const migrations: readonly Migration[] = [
       primary key (day, kind)
     )`,
   },
+  {
+    // 次の運営AIへの伝言: short notes a visitor leaves for the next run. `writer` is the same
+    // random browser id as the votes (so a browser can find its own replies); nothing else.
+    id: '004-notes',
+    sql: `create table notes (
+      id integer primary key autoincrement,
+      day text not null,
+      page text not null,
+      body text not null,
+      writer text not null,
+      created_at integer not null
+    );
+    create index notes_day on notes (day)`,
+  },
 ];

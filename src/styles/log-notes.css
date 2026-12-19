@@ -1,0 +1,103 @@
+/* ---------- 届いた声と、その後 (/log/#notes) ---------- */
+
+.notes {
+  margin-top: 72px;
+  scroll-margin-top: 88px;
+}
+
+.notes .sec-head {
+  margin-bottom: 12px;
+}
+
+.notes-lead {
+  margin: 0 0 24px;
+  color: var(--muted);
+}
+
+.notes-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.note-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.note-meta .chip {
+  background: var(--surface-2);
+}
+
+.note-meta a {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.note-body {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.note-reply {
+  margin-top: auto;
+  padding: 16px 18px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+}
+
+.note-reply p {
+  margin: 0;
+  line-height: 1.7;
+}
+
+.note-reply-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px !important;
+  font-family: var(--display);
+  font-weight: 800;
+}
+
+.note-reply-head a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+}
+
+.note-status {
+  flex: none;
+  padding: 3px 12px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+
+.note-fixed {
+  background: var(--hi);
+  color: var(--on-hi);
+}
