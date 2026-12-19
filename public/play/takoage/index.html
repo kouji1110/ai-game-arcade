@@ -129,7 +129,16 @@
 
       const W = 800;
       const H = 600;
-      const SERIF = '"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP","Source Han Serif",serif';
+      const SERIF = '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif';
+      // 案内画面（タイトル・結果）の色。明るい表示と暗い表示で切りかえる
+      const UI_THEMES = {
+        light: { card: '#ffffff', ink: '#0f1014', sub: '#5b5e6a', onInk: '#ffffff', soft: '#e6e8ec', hi: '#ffe14d', onHi: '#0f1014', dim: 'rgba(15,16,20,0.38)' },
+        dark: { card: '#1c1d23', ink: '#f3f4f6', sub: '#a2a5b1', onInk: '#0f1014', soft: '#2c2f37', hi: '#ffe14d', onHi: '#0f1014', dim: 'rgba(0,0,0,0.5)' },
+      };
+      const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      function UI() {
+        return UI_THEMES[darkQuery && darkQuery.matches ? 'dark' : 'light'];
+      }
       const canvas = document.getElementById('game');
       const ctx = canvas.getContext('2d');
       let scale = 1;
@@ -264,7 +273,7 @@
         const dpr = canvas.width / rect.width;
         const x = ((e.clientX - rect.left) * dpr - offsetX) / scale;
         const y = ((e.clientY - rect.top) * dpr - offsetY) / scale;
-        return x > W - 52 && y < 52;
+        return x > W - 68 && y < 68;
       }
       canvas.addEventListener('pointerdown', (e) => {
         e.preventDefault();
@@ -1061,7 +1070,7 @@
         const halo = d > 0.6 ? 'rgba(30,30,50,0.55)' : 'rgba(245,240,224,0.7)';
         ctx.textAlign = 'left';
         ctx.lineJoin = 'round';
-        ctx.font = `bold 44px ${SERIF}`;
+        ctx.font = `800 44px ${SERIF}`;
         ctx.lineWidth = 6;
         ctx.strokeStyle = halo;
         const s = 'たかさ ' + Math.round(g.alt) + ' メートル';
@@ -1079,7 +1088,7 @@
         ctx.textBaseline = 'alphabetic';
         ctx.lineJoin = 'round';
         function label(s, x, y, size, bold) {
-          ctx.font = `${bold ? 'bold ' : ''}${size}px ${SERIF}`;
+          ctx.font = `${bold ? '800 ' : ''}${size}px ${SERIF}`;
           ctx.lineWidth = 4;
           ctx.strokeStyle = halo;
           ctx.strokeText(s, x, y);
@@ -1088,7 +1097,7 @@
         }
         label(dayName, 20, 38, 24, true);
         const left = Math.max(0, Math.ceil(DAY_LEN - g.t));
-        label('のこり ' + left + '秒', 78, 38, 14);
+        label('のこり ' + left + '秒', 84, 38, 16);
         // sun path timeline
         const p = Math.min(1, g.t / DAY_LEN);
         ctx.strokeStyle = ink;
@@ -1117,7 +1126,7 @@
           ctx.lineTo(W - 4, y);
           ctx.stroke();
           ctx.globalAlpha = 1;
-          if (m < 100) label(m + 'm', W - 18, y + 4, 11);
+          if (m < 100) label(m + 'm', W - 18, y + 4, 13);
         }
         ctx.textAlign = 'left';
         // tension meter near the hand
@@ -1135,7 +1144,7 @@
         ctx.strokeRect(mx - 0.5, my - 0.5, 10, mh + 1);
         ctx.fillStyle = '#c0392b';
         ctx.fillRect(mx - 4, my - 1, 17, 2);
-        ctx.font = `11px ${SERIF}`;
+        ctx.font = `13px ${SERIF}`;
         ctx.fillStyle = ink;
         ctx.fillText('糸', mx + 14, my + 10);
         // hold hint
@@ -1143,16 +1152,19 @@
       }
 
       function drawMuteIcon() {
-        const x = W - 34;
-        const y = 24;
+        const mx0 = W - 36;
+        const my0 = 34;
         ctx.save();
-        ctx.globalAlpha = 0.85;
-        ctx.fillStyle = 'rgba(245,240,224,0.8)';
+        ctx.translate(mx0, my0);
+        ctx.scale(1.3, 1.3);
+        const x = 0;
+        const y = 0;
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
         ctx.beginPath();
-        ctx.arc(x, y, 15, 0, 6.3);
+        ctx.arc(x, y, 16, 0, 6.3);
         ctx.fill();
-        ctx.fillStyle = '#26304d';
-        ctx.strokeStyle = '#26304d';
+        ctx.fillStyle = '#0f1014';
+        ctx.strokeStyle = '#0f1014';
         ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.moveTo(x - 7, y - 3);
@@ -1181,20 +1193,40 @@
         ctx.restore();
       }
 
+      // 案内画面の部品: 丸いカード・黒い丸ボタン・黄色のラベル（枠線・影なし）
       function panel(x, y, w, h) {
-        ctx.fillStyle = 'rgba(0,0,0,0.12)';
-        ctx.fillRect(x + 4, y + 5, w, h);
-        ctx.fillStyle = '#f4ecd8';
-        ctx.fillRect(x, y, w, h);
-        ctx.strokeStyle = '#2b3a6c';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x + 8, y + 8, w - 16, h - 16);
+        const u = UI();
+        ctx.fillStyle = u.dim;
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = u.card;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 44);
+        ctx.fill();
       }
       function center(s, y, size, color, bold) {
-        ctx.font = `${bold ? 'bold ' : ''}${size}px ${SERIF}`;
+        ctx.font = `${bold ? '800 ' : ''}${size}px ${SERIF}`;
         ctx.fillStyle = color;
         ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
         ctx.fillText(s, W / 2, y);
+      }
+      function pillButton(label, cy, w, h, size) {
+        const u = UI();
+        ctx.fillStyle = u.ink;
+        ctx.beginPath();
+        ctx.roundRect(W / 2 - w / 2, cy - h / 2, w, h, h / 2);
+        ctx.fill();
+        center(label, cy + size * 0.35, size, u.onInk, true);
+      }
+      function hiChip(label, cy, size, h) {
+        const u = UI();
+        ctx.font = `800 ${size}px ${SERIF}`;
+        const w = ctx.measureText(label).width + h * 1.1;
+        ctx.fillStyle = u.hi;
+        ctx.beginPath();
+        ctx.roundRect(W / 2 - w / 2, cy - h / 2, w, h, h / 2);
+        ctx.fill();
+        center(label, cy + size * 0.35, size, u.onHi, true);
       }
 
       function drawBanner() {
@@ -1204,11 +1236,11 @@
         ctx.globalAlpha = a;
         ctx.textAlign = 'center';
         ctx.lineJoin = 'round';
-        ctx.font = `bold 64px ${SERIF}`;
+        ctx.font = `800 64px ${SERIF}`;
         ctx.lineWidth = 8;
         ctx.strokeStyle = 'rgba(245,240,224,0.75)';
         ctx.strokeText(DAYS[dayIndex].name, W / 2, 240);
-        ctx.fillStyle = '#b6392c';
+        ctx.fillStyle = '#26304d';
         ctx.fillText(DAYS[dayIndex].name, W / 2, 240);
         ctx.font = `18px ${SERIF}`;
         ctx.lineWidth = 5;
@@ -1224,101 +1256,89 @@
         const msg = KIDS ? 'おしまい！' : g.over === 'snap' ? '糸が切れた' : g.over === 'fall' ? '落ちた' : '日が暮れた';
         ctx.globalAlpha = a;
         ctx.textAlign = 'center';
-        ctx.font = `bold 52px ${SERIF}`;
+        ctx.font = `800 52px ${SERIF}`;
         ctx.lineJoin = 'round';
         ctx.lineWidth = 8;
         ctx.strokeStyle = 'rgba(245,240,224,0.8)';
         ctx.strokeText(msg, W / 2, 250);
-        ctx.fillStyle = g.over ? '#b6392c' : '#4a3f6a';
+        ctx.fillStyle = '#26304d';
         ctx.fillText(msg, W / 2, 250);
         ctx.globalAlpha = 1;
       }
 
       function kidsButton(label, y, w) {
-        const sc = 1 + Math.sin(clock * 4) * 0.04;
+        const sc = 1 + Math.sin(clock * 4) * 0.03;
         ctx.save();
         ctx.translate(W / 2, y);
         ctx.scale(sc, sc);
-        ctx.fillStyle = '#b6392c';
-        ctx.beginPath();
-        ctx.roundRect(-w / 2, -42, w, 84, 42);
-        ctx.fill();
-        ctx.fillStyle = '#fff6e0';
-        ctx.font = `bold 48px ${SERIF}`;
-        ctx.textAlign = 'center';
-        ctx.fillText(label, 0, 17);
+        ctx.translate(-W / 2, -y);
+        pillButton(label, y, w, 92, 42);
         ctx.restore();
       }
       function drawKidsTitle() {
-        panel(110, 90, 580, 420);
-        center('たこあげ', 218, 110, '#b6392c', true);
-        center('おして たかく あげよう', 304, 38, '#26304d', true);
-        kidsButton('さわって はじめる', 424, 470);
+        const u = UI();
+        panel(90, 70, 620, 460);
+        center('たこあげ', 218, 110, u.ink, true);
+        center('おして たかく あげよう', 304, 38, u.sub, true);
+        kidsButton('さわって はじめる', 424, 480);
       }
       function drawKidsResult() {
-        panel(110, 70, 580, 460);
-        center('いちばん たかく あがった', 146, 36, '#6b5a3c', true);
-        center(String(Math.round(maxAlt)), 290, 150, '#b6392c', true);
-        center('メートル', 346, 44, '#26304d', true);
-        center('じょうずに あがったね！', 418, 40, '#2b3a6c', true);
-        if (stateT > 0.9) kidsButton('もういちど', 484, 380);
+        const u = UI();
+        panel(90, 50, 620, 500);
+        center('いちばん たかく あがった', 140, 34, u.sub, true);
+        center(String(Math.round(maxAlt)), 285, 150, u.ink, true);
+        center('メートル', 346, 44, u.ink, true);
+        hiChip('じょうずに あがったね！', 408, 36, 66);
+        if (stateT > 0.9) kidsButton('もういちど', 490, 400);
       }
 
       function drawTitle() {
         if (KIDS) return drawKidsTitle();
-        panel(150, 120, 500, 330);
-        center('凧あげ', 205, 68, '#b6392c', true);
-        ctx.font = `13px ${SERIF}`;
-        center('三が日、枯れた田んぼで', 232, 14, '#6b5a3c', false);
+        const u = UI();
+        panel(70, 40, 660, 520);
+        center('凧あげ', 140, 88, u.ink, true);
+        center('三が日、枯れた田んぼで', 184, 22, u.sub, false);
         const lines = ['おしているあいだ、糸を引く。はなすと、ゆるむ。', '突風の前にはゆるめて、風が止んだら引く。', '稲わら・旗・煙・カラスで風を読もう。', '小刻みに何度も引くと、糸が張りつめる。'];
-        lines.forEach((s, i) => center(s, 276 + i * 27, 17, '#26304d', false));
-        const blink = 0.775 + 0.225 * Math.sin(clock * 3);
-        ctx.globalAlpha = blink;
-        center('タップ / Space / Enter ではじめる', 396, 18, '#2b3a6c', true);
-        ctx.globalAlpha = 1;
-        if (best > 0) center('さいこう　' + best + '点', 428, 14, '#6b5a3c', false);
+        lines.forEach((s, i) => center(s, 240 + i * 34, 21, u.ink, false));
+        if (best > 0) hiChip('さいこう　' + best + '点', 388, 20, 40);
+        pillButton('はじめる', 456, 340, 76, 32);
+        center('タップ / Space / Enter', 520, 16, u.sub, false);
       }
       function drawResult() {
         if (KIDS) return drawKidsResult();
-        panel(130, 70, 540, 460);
-        center('三が日のおわり', 118, 20, '#6b5a3c', false);
+        const u = UI();
+        panel(90, 24, 620, 552);
+        center('三が日のおわり', 78, 22, u.sub, true);
         for (let i = 0; i < 3; i++) {
-          const y = 168 + i * 38;
+          const y = 132 + i * 44;
+          ctx.textBaseline = 'alphabetic';
           ctx.textAlign = 'left';
-          ctx.font = `bold 22px ${SERIF}`;
-          ctx.fillStyle = '#26304d';
-          ctx.fillText(DAYS[i].name, 190, y);
+          ctx.font = `800 26px ${SERIF}`;
+          ctx.fillStyle = u.ink;
+          ctx.fillText(DAYS[i].name, 150, y);
           const o = dayOutcome[i];
-          ctx.font = `14px ${SERIF}`;
-          ctx.fillStyle = o === 'dusk' ? '#4a6a4a' : '#b6392c';
-          ctx.fillText(o === 'dusk' ? '日暮れまで' : o === 'snap' ? '糸が切れた' : '落ちた', 262, y);
+          ctx.font = `18px ${SERIF}`;
+          ctx.fillStyle = u.sub;
+          ctx.fillText(o === 'dusk' ? '日暮れまで' : o === 'snap' ? '糸が切れた' : '落ちた', 252, y);
           ctx.textAlign = 'right';
-          ctx.font = `bold 22px ${SERIF}`;
-          ctx.fillStyle = '#26304d';
-          ctx.fillText((dayScores[i] ?? 0) + '点', 610, y);
+          ctx.font = `800 26px ${SERIF}`;
+          ctx.fillStyle = u.ink;
+          ctx.fillText((dayScores[i] ?? 0) + '点', 650, y);
         }
-        ctx.strokeStyle = '#2b3a6c';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(190, 292);
-        ctx.lineTo(610, 292);
-        ctx.stroke();
+        ctx.fillStyle = u.soft;
+        ctx.fillRect(150, 258, 500, 2);
         ctx.textAlign = 'left';
-        ctx.font = `16px ${SERIF}`;
-        ctx.fillStyle = '#6b5a3c';
-        ctx.fillText('合計', 190, 326);
+        ctx.font = `18px ${SERIF}`;
+        ctx.fillStyle = u.sub;
+        ctx.fillText('合計', 150, 306);
         ctx.textAlign = 'right';
-        ctx.font = `bold 38px ${SERIF}`;
-        ctx.fillStyle = '#b6392c';
-        ctx.fillText(total + '点', 610, 332);
-        center(titleFor(total), 396, 40, '#2b3a6c', true);
-        center(resultRemark, 456, 14, '#6b5a3c', false);
-        center(isNewBest ? 'さいこう記録！' : 'さいこう　' + best + '点', 428, 15, isNewBest ? '#b6392c' : '#6b5a3c', isNewBest);
-        if (stateT > 0.9) {
-          ctx.globalAlpha = 0.775 + 0.225 * Math.sin(clock * 3);
-          center('タップ / Space / Enter でもう一度', 480, 17, '#2b3a6c', true);
-          ctx.globalAlpha = 1;
-        }
+        ctx.font = `800 54px ${SERIF}`;
+        ctx.fillStyle = u.ink;
+        ctx.fillText(total + '点', 650, 310);
+        hiChip(titleFor(total), 372, 34, 60);
+        center(resultRemark, 438, 18, u.sub, false);
+        center(isNewBest ? 'さいこう記録！' : 'さいこう　' + best + '点', 472, 18, u.ink, true);
+        if (stateT > 0.9) pillButton('もう一度', 524, 300, 64, 28);
       }
 
       function draw() {

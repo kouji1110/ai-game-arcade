@@ -529,3 +529,14 @@
 .pl-more .pl-rows {
   margin-top: 8px;
 }
+
+/* "第N回" links in small meta lines: the text stays small, but the finger
+   target grows to about 44px tall without moving the layout. */
+.pl-from a,
+.pl-row-meta a {
+  display: inline-block;
+  padding: 14px 6px;
+  margin: -14px -6px;
+  font-weight: 700;
+  color: var(--text);
+}

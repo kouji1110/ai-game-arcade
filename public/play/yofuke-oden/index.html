@@ -279,7 +279,14 @@
       window.addEventListener('resize', resize);
       resize();
 
-      const FONT = '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP", serif';
+      const FONT = '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif';
+      // 明るい表示と暗い表示で、カードの色を切りかえる
+      const darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      function UI() {
+        return darkMq && darkMq.matches
+          ? { card: '#1c1d22', ink: '#f4f5f7', sub: '#aeb1bb', soft: '#2e3038', onSoft: '#f4f5f7', btn: '#f4f5f7', onBtn: '#0f1014', rule: '#2e3038', hi: '#ffe14d', onHi: '#0f1014' }
+          : { card: '#ffffff', ink: '#0f1014', sub: '#565965', soft: '#e6e8ec', onSoft: '#0f1014', btn: '#0f1014', onBtn: '#ffffff', rule: '#e6e8ec', hi: '#ffe14d', onHi: '#0f1014' };
+      }
       function load(key, fallback) {
         try {
           const v = JSON.parse(localStorage.getItem(key));
@@ -770,7 +777,7 @@
         ctx.closePath();
       }
       function text(str, x, y, size, color, align, weight) {
-        ctx.font = `${weight || 'bold'} ${size}px ${FONT}`;
+        ctx.font = `${(weight || 'bold') === 'bold' ? 800 : 500} ${size}px ${FONT}`;
         ctx.fillStyle = color;
         ctx.textAlign = align || 'center';
         ctx.textBaseline = 'middle';
@@ -1424,23 +1431,18 @@
       }
 
       function button(r, label, enabled, color, size) {
-        ctx.fillStyle = 'rgba(0,0,0,0.35)';
-        rr(r.x + 2, r.y + 4, r.w, r.h, 5);
+        const hl = color === 'hi';
+        ctx.fillStyle = !enabled ? 'rgba(255,255,255,0.12)' : hl ? '#ffe14d' : '#e6e8ec';
+        rr(r.x, r.y, r.w, r.h, r.h / 2);
         ctx.fill();
-        ctx.fillStyle = enabled ? color : '#3a322a';
-        rr(r.x, r.y, r.w, r.h, 5);
-        ctx.fill();
-        ctx.strokeStyle = enabled ? 'rgba(255,230,180,0.5)' : 'rgba(255,255,255,0.1)';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        text(label, r.x + r.w / 2, r.y + r.h / 2 + 1, size || 20, enabled ? '#fbeed2' : '#7a6e5c');
+        text(label, r.x + r.w / 2, r.y + r.h / 2 + 1, size || 20, !enabled ? '#9a9ca6' : '#0f1014');
       }
 
       function drawBottom(tm) {
-        button(BTN_DISC, '捨てる', selCard >= 0, '#6a3a2a', 20);
-        button(BTN_MUTE, muted ? '音なし' : '音あり', true, '#3f3a34', 16);
+        button(BTN_DISC, '捨てる', selCard >= 0, '', 20);
+        button(BTN_MUTE, muted ? '音なし' : '音あり', true, '', 16);
         const pulse = S.seats.every((c) => !c) && S.pot.every((p) => !p) ? 0 : 0;
-        button(BTN_END, '30分すすめる →', true, '#a2342a', 23);
+        button(BTN_END, '30分すすめる', true, 'hi', 22);
       }
 
       // ---- first-night guide: what to do next, until the first dish is served ----
@@ -1564,19 +1566,30 @@
         ctx.fillStyle = 'rgba(8,5,12,0.55)';
         ctx.fillRect(0, 0, W, H);
       }
+      function pill(x, y, w, h, fill, label, size, color) {
+        ctx.fillStyle = fill;
+        rr(x, y, w, h, h / 2);
+        ctx.fill();
+        text(label, x + w / 2, y + h / 2 + 1, size, color);
+      }
       function drawTitle(tm, dt) {
         drawBackground(tm);
         drawNoren();
         // big lantern
         ctx.save();
-        ctx.translate(300, 150);
-        ctx.scale(3.4, 3.4);
-        ctx.translate(-300, -150);
-        drawLantern(300, 150, true, tm);
+        ctx.translate(300, 140);
+        ctx.scale(3, 3);
+        ctx.translate(-300, -140);
+        drawLantern(300, 140, true, tm);
         ctx.restore();
-        text('おでん', 300, 150, 24, '#fff1d6', 'center');
-        text('夜更けのおでん', 300, 300, 56, '#f6e3b4');
-        text('よふけのおでん', 300, 342, 16, '#bfa982', 'center', 'normal');
+        text('おでん', 300, 140, 22, '#fff1d6', 'center');
+        drawSteamTitle(tm, dt);
+        const u = UI();
+        ctx.fillStyle = u.card;
+        rr(36, 250, 528, 520, 40);
+        ctx.fill();
+        text('夜更けのおでん', 300, 306, 50, u.ink);
+        text('よふけのおでん', 300, 346, 16, u.sub, 'center', 'normal');
         const lines = [
           '具の札を鍋の仕切りに入れて、ほどよく煮る。',
           '煮えごろの具をタップして、お客の皿へ。',
@@ -1584,11 +1597,15 @@
           '「30分すすめる」で時間が進む。',
           'ちょうちんが3つ消えたら店じまい。',
         ];
-        lines.forEach((l, i) => text(l, 300, 400 + i * 34, 20, '#efdfbd', 'center', 'normal'));
-        if (best.yen) text('さいこう　' + best.yen + '円', 300, 596, 20, '#f0c070');
-        if (Math.sin(tm * 3) > -0.4) text('タップ / Enter ではじめる', 300, 660, 26, '#ffe0a0');
-        text('M キーで音のオン・オフ', 300, 756, 16, 'rgba(220,200,170,0.85)', 'center', 'normal');
-        drawSteamTitle(tm, dt);
+        lines.forEach((l, i) => text(l, 300, 396 + i * 30, 19, u.ink, 'center', 'normal'));
+        if (best.yen) {
+          ctx.font = `800 18px ${FONT}`;
+          const bw = ctx.measureText('さいこう　' + best.yen + '円').width + 36;
+          pill(300 - bw / 2, 538, bw, 34, u.hi, 'さいこう　' + best.yen + '円', 18, u.onHi);
+        }
+        pill(110, 594, 380, 68, u.btn, 'はじめる', 28, u.onBtn);
+        text('タップ / Enter', 300, 686, 15, u.sub, 'center', 'normal');
+        text('M キーで音のオン・オフ', 300, 734, 15, u.sub, 'center', 'normal');
       }
       function drawSteamTitle(tm, dt) {
         drawSteam(tm, dt);
@@ -1601,45 +1618,42 @@
       }
       function drawEnd(tm) {
         sceneBackdrop(tm);
-        const x = 60;
-        const y = 120;
-        const w = 480;
-        const h = 560;
-        ctx.fillStyle = '#e9dcbc';
-        rr(x, y, w, h, 3);
+        const u = UI();
+        const x = 40;
+        const y = 90;
+        const w = 520;
+        const h = 640;
+        ctx.fillStyle = u.card;
+        rr(x, y, w, h, 40);
         ctx.fill();
-        ctx.strokeStyle = '#7a5a30';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.strokeStyle = 'rgba(122,90,48,0.5)';
-        ctx.lineWidth = 1;
-        rr(x + 8, y + 8, w - 16, h - 16, 2);
-        ctx.stroke();
-        const ink = '#2e1c0e';
-        text(S.endReason === 'lanterns' ? 'ちょうちんが消えた夜' : '店じまい', 300, y + 54, 30, ink);
-        text('本日の売上', 300, y + 118, 18, '#6a5236', 'center', 'normal');
-        text('¥' + S.yen, 300, y + 170, 64, '#a2342a');
-        text(rankOf(S.yen), 300, y + 236, 30, ink);
-        if (newBest) text('さいこう記録！', 300, y + 276, 18, '#a2342a');
-        else text('さいこう　' + best.yen + '円', 300, y + 276, 17, '#6a5236', 'center', 'normal');
-        text(endRemark, 300, y + 308, 16, '#6a5236', 'center', 'normal');
+        text(S.endReason === 'lanterns' ? 'ちょうちんが消えた夜' : '店じまい', 300, y + 50, 28, u.ink);
+        text('本日の売上', 300, y + 100, 17, u.sub, 'center', 'normal');
+        ctx.font = `800 62px ${FONT}`;
+        const yenText = '¥' + S.yen;
+        const yw = ctx.measureText(yenText).width + 48;
+        ctx.fillStyle = u.hi;
+        rr(300 - yw / 2, y + 128, yw, 84, 42);
+        ctx.fill();
+        text(yenText, 300, y + 172, 62, u.onHi);
+        text(rankOf(S.yen), 300, y + 246, 28, u.ink);
+        if (newBest) text('さいこう記録', 300, y + 284, 18, u.ink);
+        else text('さいこう　' + best.yen + '円', 300, y + 284, 17, u.sub, 'center', 'normal');
+        text(endRemark, 300, y + 314, 16, u.sub, 'center', 'normal');
         const rows = [
           ['お客さん', S.served + ' 人'],
           ['いちばん', S.peaks + ' 品'],
           ['のこったちょうちん', S.lanterns + ' / 3'],
         ];
         rows.forEach((r, i) => {
-          const ry = y + 330 + i * 40;
-          text(r[0], x + 70, ry, 20, ink, 'left', 'normal');
-          text(r[1], x + w - 70, ry, 22, ink, 'right');
-          ctx.strokeStyle = 'rgba(122,90,48,0.35)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(x + 60, ry + 20);
-          ctx.lineTo(x + w - 60, ry + 20);
-          ctx.stroke();
+          const ry = y + 354 + i * 44;
+          text(r[0], x + 56, ry, 19, u.ink, 'left', 'normal');
+          text(r[1], x + w - 56, ry, 22, u.ink, 'right');
+          ctx.fillStyle = u.rule;
+          ctx.fillRect(x + 48, ry + 22, w - 96, 2);
         });
-        if (now() - modeT > 0.9 && Math.sin(tm * 3) > -0.4) text('もう一晩　（タップ / Enter）', 300, y + h - 62, 24, '#a2342a');
+        const ready = now() - modeT > 0.9;
+        pill(110, y + h - 118, 380, 68, ready ? u.btn : u.soft, 'もう一晩', 26, ready ? u.onBtn : u.sub);
+        text('タップ / Enter', 300, y + h - 28, 15, u.sub, 'center', 'normal');
       }
 
       // ============================================================
