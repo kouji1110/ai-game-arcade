@@ -125,6 +125,18 @@
   background: #2a2c34;
 }
 
+/* On the dark page a black pill vanished into the header: lift it onto the lighter surface. */
+@media (prefers-color-scheme: dark) {
+  .live {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .live:hover {
+    background: #3a3d48;
+  }
+}
+
 .live-dot {
   position: relative;
   width: 8px;

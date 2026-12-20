@@ -65,11 +65,12 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0c0d10;
-    --surface: #17181d;
-    --surface-2: #23252c;
+    /* Surfaces step up clearly from the ground (they read as one grey before). */
+    --surface: #1b1d23;
+    --surface-2: #2b2e37;
     --text: #f3f4f6;
     --muted: #a2a5b1;
-    --line: #2a2c34;
+    --line: #31343d;
     --line-strong: #f3f4f6;
     --accent: #f3f4f6;
     --accent-2: #f3f4f6;
