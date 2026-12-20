@@ -1,10 +1,6 @@
 /* ---------- One person ---------- */
 
 .life-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 24px 48px;
-  align-items: end;
   margin: 16px 0 0;
   padding: 40px 44px;
   border-radius: var(--r-lg);
@@ -52,15 +48,43 @@
   line-height: 1.8;
 }
 
-.life-head-side {
+/* One bar per written year; years with a longer scene stand taller. */
+.life-strip {
+  margin-top: 28px;
+}
+
+.life-bars {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-  min-width: 15em;
+  align-items: flex-end;
+  gap: 2px;
+  height: 44px;
+  max-width: 760px;
+  margin: 0 0 10px;
+}
+
+.life-bars i {
+  flex: 1 1 0;
+  min-width: 1px;
+  max-width: 14px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--pc-mid);
+}
+
+.life-bars i.d {
+  margin-left: 6px;
+}
+
+.life-bars i.s {
+  height: 44px;
+  background: var(--pc);
 }
 
 .life-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 4px;
   margin: 0;
   font-size: var(--fs-sm);
   font-weight: 700;
@@ -68,19 +92,61 @@
 }
 
 .life-now b {
-  display: block;
   font-family: var(--display);
-  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-size: var(--fs-2xl);
   font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
-.life-now b small {
-  margin-left: 4px;
-  font-size: 0.36em;
-  letter-spacing: 0;
+.life-now span {
+  margin-left: 12px;
+  color: var(--pc-ink);
+}
+
+/* The longer scenes, straight from the head: the best way into a life. */
+.life-scenes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.life-scenes a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 18px 0 8px;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.life-scenes a span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--pc);
+  color: #fff;
+  font-family: var(--display);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.life-scenes a:hover {
+  background: var(--pc);
+  color: #fff;
+}
+
+.life-head .life-back-note {
+  margin-top: 18px;
 }
 
 /* しおり: 「前は12歳まで読みました」 with a button to carry on. */
@@ -134,14 +200,6 @@
 
 .life-jump::-webkit-scrollbar {
   display: none;
-}
-
-.life-jump-label {
-  flex: none;
-  margin-right: 6px;
-  font-size: var(--fs-xs);
-  font-weight: 800;
-  color: var(--muted);
 }
 
 .life-jump a {
@@ -312,6 +370,7 @@
 }
 
 .ly-scene {
+  scroll-margin-top: calc(var(--header-h, 60px) + 76px);
   margin: 14px 0 4px;
   border-radius: 18px;
   background: var(--pc-soft);

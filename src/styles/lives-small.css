@@ -6,16 +6,7 @@
   }
 
   .life-head {
-    grid-template-columns: 1fr;
     padding: 28px 24px;
-  }
-
-  .life-head-side {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 24px;
-    min-width: 0;
   }
 }
 
@@ -54,6 +45,15 @@
   .life-head {
     margin-inline: -8px;
     padding: 20px 18px 24px;
+  }
+
+  .life-now span {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .life-bars i.d {
+    margin-left: 3px;
   }
 
   .life-head .back {

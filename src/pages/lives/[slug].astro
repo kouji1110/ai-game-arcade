@@ -36,42 +36,55 @@ const who = new Map(people.map((p) => [p.id, { short: p.data.short, born: p.data
 const links = backlinks(people);
 const others = people.filter((p) => p.id !== person.id).toSorted((a, b) => a.data.born - b.data.born);
 const stops = ageStops(entries.map((e) => e.age));
+const sceneList = entries.filter((e) => e.scene);
 ---
 
 <BaseLayout title={`${name}（いくつもの一生）`} description={`${born}年、${bornPlace}（${country}）生まれ。${description}`}>
   <div class="hue" style={`--hue:${hue}`}>
     <header class="life-head">
-      <div>
-        <p class="back"><a href={livesPath(base)}>&larr; いくつもの一生</a></p>
-        <p class="life-born">{born}年・{bornPlace}（{country}）生まれ</p>
-        <h1>{name}</h1>
-        <p class="life-desc">{description}</p>
-      </div>
-      <div class="life-head-side">
-        {
-          upTo >= 0 && (
-            <p class="life-now">
-              <b>
-                {upTo}
-                <small>歳まで</small>
-              </b>
-              {ended ? `${born + upTo}年・この一生は終わりました` : `${born + upTo}年まで書きました`}
+      <p class="back"><a href={livesPath(base)}>&larr; いくつもの一生</a></p>
+      <p class="life-born">{born}年・{bornPlace}（{country}）生まれ</p>
+      <h1>{name}</h1>
+      <p class="life-desc">{description}</p>
+      {
+        upTo >= 0 && (
+          <div class="life-strip">
+            <p class="life-bars" aria-hidden="true">
+              {entries.map((e, i) => (
+                <i class:list={{ s: !!e.scene, d: i > 0 && decadeOf(e.year) !== decadeOf(entries[i - 1].year) }} />
+              ))}
             </p>
-          )
-        }
-        <p class="life-back-note" data-life-note hidden>
-          <span data-life-note-text></span>
-          <a data-life-note-link href="#"></a>
-        </p>
-      </div>
+            <p class="life-now">
+              <b>{upTo}</b>歳（{born + upTo}年）
+              {ended ? 'で、この一生は終わりました' : 'まで書きました'}
+              {sceneList.length > 0 && <span>長めの場面 {sceneList.length}つ</span>}
+            </p>
+          </div>
+        )
+      }
+      {
+        sceneList.length > 0 && (
+          <nav class="life-scenes" aria-label="長めの場面">
+            {sceneList.map((e) => (
+              <a href={`#scene-${e.age}`} data-scene-link>
+                <span>{e.age}歳</span>
+                {e.scene!.data.title}
+              </a>
+            ))}
+          </nav>
+        )
+      }
+      <p class="life-back-note" data-life-note hidden>
+        <span data-life-note-text></span>
+        <a data-life-note-link href="#"></a>
+      </p>
     </header>
 
     {
       stops.length > 1 && (
         <nav class="life-jump" aria-label="年齢でとぶ">
-          <span class="life-jump-label">とぶ</span>
           {stops.map((age) => (
-            <a href={`#age-${age}`}>{age}歳</a>
+            <a href={`#age-${age}`}>{age}歳〜</a>
           ))}
           <a class="life-jump-tl" href={lifeTimelinePath(base, born)}>
             年表で読む
@@ -123,7 +136,7 @@ const stops = ageStops(entries.map((e) => e.age));
                     </p>
                   ))}
                   {e.scene && Scene && (
-                    <details class="ly-scene">
+                    <details class="ly-scene" id={`scene-${e.age}`}>
                       <summary>
                         「{e.scene.data.title}」
                         {e.scene.data.told && <span>{e.scene.data.told}</span>}
@@ -180,6 +193,27 @@ const stops = ageStops(entries.map((e) => e.age));
 
 <script>
   import { onPage } from '../../lib/page-life';
+
+  /** The scene chips in the head open the scene they point to (and a shared #scene-N link does too). */
+  onPage('life-scenes', (signal) => {
+    if (!document.querySelector('.ly-scene')) return;
+    const open = (hash: string) => {
+      if (!/^#scene-\d+$/.test(hash)) return;
+      const box = document.querySelector<HTMLDetailsElement>(hash);
+      if (box) box.open = true;
+      return box;
+    };
+    open(location.hash)?.scrollIntoView();
+    document.addEventListener(
+      'click',
+      (ev) => {
+        const a = (ev.target as Element | null)?.closest<HTMLAnchorElement>('a[data-scene-link]');
+        if (a) open(a.hash);
+      },
+      { signal },
+    );
+    window.addEventListener('hashchange', () => open(location.hash), { signal });
+  });
   import { LIFE_SHIORI_KEY, lifeNews, markLife, nextAge, parseLifeShiori } from '../../lib/life-shiori';
 
   /**
