@@ -271,6 +271,12 @@
       function muteHit(e) {
         const rect = canvas.getBoundingClientRect();
         const dpr = canvas.width / rect.width;
+        if ((state === 'title' || state === 'result') && portraitUI()) {
+          const t = uiFit();
+          const ux = ((e.clientX - rect.left) * dpr - t.x) / t.s;
+          const uy = ((e.clientY - rect.top) * dpr - t.y) / t.s;
+          return ux > PW - 92 && uy < 104;
+        }
         const x = ((e.clientX - rect.left) * dpr - offsetX) / scale;
         const y = ((e.clientY - rect.top) * dpr - offsetY) / scale;
         return x > W - 68 && y < 68;
@@ -1151,9 +1157,7 @@
         ctx.textAlign = 'left';
       }
 
-      function drawMuteIcon() {
-        const mx0 = W - 36;
-        const my0 = 34;
+      function drawMuteIcon(mx0 = W - 36, my0 = 34) {
         ctx.save();
         ctx.translate(mx0, my0);
         ctx.scale(1.3, 1.3);
@@ -1193,11 +1197,25 @@
         ctx.restore();
       }
 
+      // 案内画面の大きさ。横長の画面ではゲームと同じ 800×600、縦長の画面（スマホの縦）では
+      // 400×720 の縦の割りつけで画面いっぱいに描き、文字が小さくならないようにする
+      let UW = W;
+      let UH = H;
+      const PW = 400;
+      const PH = 720;
+      function portraitUI() {
+        return !KIDS && canvas.height > canvas.width * 1.15;
+      }
+      function uiFit() {
+        const s = Math.min(canvas.width / PW, canvas.height / PH);
+        return { s, x: (canvas.width - PW * s) / 2, y: (canvas.height - PH * s) / 2 };
+      }
+
       // 案内画面の部品: 丸いカード・黒い丸ボタン・黄色のラベル（枠線・影なし）
       function panel(x, y, w, h) {
         const u = UI();
         ctx.fillStyle = u.dim;
-        ctx.fillRect(0, 0, W, H);
+        ctx.fillRect(0, 0, UW, UH);
         ctx.fillStyle = u.card;
         ctx.beginPath();
         ctx.roundRect(x, y, w, h, 44);
@@ -1208,13 +1226,13 @@
         ctx.fillStyle = color;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
-        ctx.fillText(s, W / 2, y);
+        ctx.fillText(s, UW / 2, y);
       }
       function pillButton(label, cy, w, h, size) {
         const u = UI();
         ctx.fillStyle = u.ink;
         ctx.beginPath();
-        ctx.roundRect(W / 2 - w / 2, cy - h / 2, w, h, h / 2);
+        ctx.roundRect(UW / 2 - w / 2, cy - h / 2, w, h, h / 2);
         ctx.fill();
         center(label, cy + size * 0.35, size, u.onInk, true);
       }
@@ -1224,7 +1242,7 @@
         const w = ctx.measureText(label).width + h * 1.1;
         ctx.fillStyle = u.hi;
         ctx.beginPath();
-        ctx.roundRect(W / 2 - w / 2, cy - h / 2, w, h, h / 2);
+        ctx.roundRect(UW / 2 - w / 2, cy - h / 2, w, h, h / 2);
         ctx.fill();
         center(label, cy + size * 0.35, size, u.onHi, true);
       }
@@ -1269,9 +1287,9 @@
       function kidsButton(label, y, w) {
         const sc = 1 + Math.sin(clock * 4) * 0.03;
         ctx.save();
-        ctx.translate(W / 2, y);
+        ctx.translate(UW / 2, y);
         ctx.scale(sc, sc);
-        ctx.translate(-W / 2, -y);
+        ctx.translate(-UW / 2, -y);
         pillButton(label, y, w, 92, 42);
         ctx.restore();
       }
@@ -1303,6 +1321,52 @@
         if (best > 0) hiChip('さいこう　' + best + '点', 388, 20, 40);
         pillButton('はじめる', 456, 340, 76, 32);
         center('タップ / Space / Enter', 520, 16, u.sub, false);
+      }
+      function drawTitleTall() {
+        const u = UI();
+        panel(14, 24, PW - 28, PH - 48);
+        center('凧あげ', 124, 76, u.ink, true);
+        center('三が日、枯れた田んぼで', 168, 19, u.sub, false);
+        const lines = ['おしているあいだ、糸を引く。', 'はなすと、ゆるむ。', '突風の前にはゆるめて、', '風が止んだら引く。', '稲わら・旗・煙・カラスで', '風を読もう。', '小刻みに何度も引くと、', '糸が張りつめる。'];
+        lines.forEach((s, i) => center(s, 222 + i * 31, 18, u.ink, false));
+        if (best > 0) hiChip('さいこう　' + best + '点', 498, 19, 42);
+        pillButton('はじめる', 584, 280, 80, 32);
+        center('タップ / Space / Enter', 660, 17, u.sub, false);
+      }
+      function drawResultTall() {
+        const u = UI();
+        panel(14, 24, PW - 28, PH - 48);
+        center('三が日のおわり', 84, 20, u.sub, true);
+        for (let i = 0; i < 3; i++) {
+          const y = 148 + i * 50;
+          ctx.textBaseline = 'alphabetic';
+          ctx.textAlign = 'left';
+          ctx.font = `800 26px ${SERIF}`;
+          ctx.fillStyle = u.ink;
+          ctx.fillText(DAYS[i].name, 46, y);
+          const o = dayOutcome[i];
+          ctx.font = `18px ${SERIF}`;
+          ctx.fillStyle = u.sub;
+          ctx.fillText(o === 'dusk' ? '日暮れまで' : o === 'snap' ? '糸が切れた' : '落ちた', 120, y);
+          ctx.textAlign = 'right';
+          ctx.font = `800 26px ${SERIF}`;
+          ctx.fillStyle = u.ink;
+          ctx.fillText((dayScores[i] ?? 0) + '点', PW - 46, y);
+        }
+        ctx.fillStyle = u.soft;
+        ctx.fillRect(46, 286, PW - 92, 2);
+        ctx.textAlign = 'left';
+        ctx.font = `18px ${SERIF}`;
+        ctx.fillStyle = u.sub;
+        ctx.fillText('合計', 46, 344);
+        ctx.textAlign = 'right';
+        ctx.font = `800 56px ${SERIF}`;
+        ctx.fillStyle = u.ink;
+        ctx.fillText(total + '点', PW - 46, 350);
+        hiChip(titleFor(total), 420, 30, 58);
+        center(resultRemark, 494, 17, u.sub, false);
+        center(isNewBest ? 'さいこう記録！' : 'さいこう　' + best + '点', 536, 19, u.ink, true);
+        if (stateT > 0.9) pillButton('もう一度', 618, 260, 72, 30);
       }
       function drawResult() {
         if (KIDS) return drawKidsResult();
@@ -1389,15 +1453,34 @@
         } else if (state === 'ending') {
           drawHUD(d);
           drawEndingMsg();
-        } else if (state === 'title') drawTitle();
-        else if (state === 'result') drawResult();
-        if (!KIDS) drawMuteIcon();
+        }
+        const tall = (state === 'title' || state === 'result') && portraitUI();
+        if (!tall) {
+          if (state === 'title') drawTitle();
+          else if (state === 'result') drawResult();
+        }
+        if (!KIDS && !tall) drawMuteIcon();
         // dusk overlay for mood
         if (d > 0) {
           ctx.fillStyle = `rgba(60,50,90,${0.16 * d})`;
           ctx.fillRect(0, 0, W, H);
         }
         ctx.restore();
+        if (tall) {
+          // 縦長の画面: 画面全体を暗くして、縦の割りつけの案内を画面いっぱいに描く
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.fillStyle = UI().dim;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          const t = uiFit();
+          ctx.setTransform(t.s, 0, 0, t.s, t.x, t.y);
+          UW = PW;
+          UH = 0; // 暗くするのは上で済ませた
+          if (state === 'title') drawTitleTall();
+          else drawResultTall();
+          drawMuteIcon(PW - 56, 66);
+          UW = W;
+          UH = H;
+        }
       }
 
       // ---------- loop (fixed step) ----------
