@@ -210,6 +210,8 @@ const youLives = lifePeople.map((p) => ({
             <thead><tr>{['日', '月', '火', '水', '木', '金', '土'].map((d) => <th scope="col">{d}</th>)}</tr></thead>
             <tbody></tbody>
           </table>
+          <p class="you-key"><span class="you-key-done" aria-hidden="true"></span>今日の問題を1本でも解いた日<span class="you-key-today" aria-hidden="true"></span>今日</p>
+          <p class="you-key">1日だけあいても、続きは切れません</p>
         </div>
       </div>
       <a class="you-life hue" data-you-life hidden href={livesPath(base)}>
@@ -219,7 +221,7 @@ const youLives = lifePeople.map((p) => ({
       </a>
       <p class="top-cta">
         <a class="btn btn-quiet" href={`${gamesPath(base)}#daily`}>毎日の問題を全部見る</a>
-        <button type="button" class="btn btn-quiet" data-you-hide>はじめての人むけの画面にする</button>
+        <button type="button" class="btn btn-quiet" data-you-hide>今日はこの欄を出さない</button>
       </p>
       <script type="application/json" data-you-data set:html={JSON.stringify({ titles: dailies.map((d) => [d.slug, d.label]), lives: youLives }).replace(/</g, '\\u003c')} />
     </section>

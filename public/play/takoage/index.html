@@ -1101,8 +1101,9 @@
           ctx.fillStyle = ink;
           ctx.fillText(s, x, y);
         }
-        label(dayName, 20, 38, 24, true);
         const left = Math.max(0, Math.ceil(DAY_LEN - g.t));
+        if (!tallHUD()) {
+        label(dayName, 20, 38, 24, true);
         label('のこり ' + left + '秒', 84, 38, 16);
         // sun path timeline
         const p = Math.min(1, g.t / DAY_LEN);
@@ -1120,6 +1121,7 @@
         ctx.fill();
         label(Math.floor(state === 'ending' ? dayScores[dayIndex] : g.score) + '点', 20, 84, 22, true);
         label(Math.round(g.alt) + 'm', 20, 112, 18);
+        }
         // altitude ticks
         ctx.textAlign = 'right';
         for (let m = 20; m <= 100; m += 20) {
@@ -1405,6 +1407,48 @@
         if (stateT > 0.9) pillButton('もう一度', 524, 300, 64, 28);
       }
 
+      // スマホの縦の画面: 遊ぶ場面は横長のまま小さく描かれ、上と下が空く。
+      // のこり秒・点・高さは、その上の空いたところに大きく描く（場面の中の小さな字はやめる）
+      function tallHUD() {
+        if (KIDS || !portraitUI()) return false;
+        const s = canvas.width / PW;
+        return offsetY / s >= 96;
+      }
+      function drawHUDTall() {
+        const s = canvas.width / PW;
+        const top = offsetY / s - 96; // 場面のすぐ上に 96 の高さで置く
+        ctx.setTransform(s, 0, 0, s, 0, 0);
+        const ink = '#f5ecd8';
+        const sub = 'rgba(245,236,216,0.62)';
+        const left = Math.max(0, Math.ceil(DAY_LEN - g.t));
+        const p = Math.min(1, g.t / DAY_LEN);
+        ctx.textBaseline = 'alphabetic';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = ink;
+        ctx.font = `800 22px ${SERIF}`;
+        ctx.fillText(DAYS[dayIndex].name, 18, top + 30);
+        ctx.fillStyle = sub;
+        ctx.font = `17px ${SERIF}`;
+        ctx.fillText('のこり ' + left + '秒', 18, top + 56);
+        ctx.strokeStyle = sub;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(18, top + 74);
+        ctx.lineTo(150, top + 74);
+        ctx.stroke();
+        ctx.fillStyle = '#f3b574';
+        ctx.beginPath();
+        ctx.arc(18 + 132 * p, top + 74, 6, 0, 6.3);
+        ctx.fill();
+        ctx.textAlign = 'right';
+        ctx.fillStyle = ink;
+        ctx.font = `800 40px ${SERIF}`;
+        ctx.fillText(Math.floor(state === 'ending' ? dayScores[dayIndex] : g.score) + '点', PW - 18, top + 44);
+        ctx.font = `800 22px ${SERIF}`;
+        ctx.fillText('たかさ ' + Math.round(g.alt) + 'm', PW - 18, top + 76);
+        ctx.textAlign = 'left';
+      }
+
       function draw() {
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.fillStyle = '#1f2433';
@@ -1466,6 +1510,7 @@
           ctx.fillRect(0, 0, W, H);
         }
         ctx.restore();
+        if ((state === 'playing' || state === 'ending') && tallHUD()) drawHUDTall();
         if (tall) {
           // 縦長の画面: 画面全体を暗くして、縦の割りつけの案内を画面いっぱいに描く
           ctx.setTransform(1, 0, 0, 1, 0, 0);

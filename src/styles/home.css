@@ -580,7 +580,8 @@
 .you-days td {
   height: 26px;
   border-radius: 7px;
-  background: var(--bg);
+  color: var(--muted);
+  background: transparent;
 }
 
 .you-days td:empty {
@@ -589,7 +590,7 @@
 
 .you-days td.is-future {
   color: var(--muted);
-  background: transparent;
+  opacity: 0.45;
 }
 
 .you-days td.is-done {
@@ -599,6 +600,35 @@
 }
 
 .you-days td.is-today {
+  color: var(--text);
+  font-weight: 800;
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+
+/* 凡例: which square means what (a returning visitor asked, 2026-12-20). */
+.you-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  font-size: var(--fs-2xs);
+  color: var(--muted);
+}
+
+.you-key span {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.you-key-done {
+  background: var(--hi);
+}
+
+.you-key-today {
+  margin-left: 10px;
   box-shadow: inset 0 0 0 2px var(--text);
 }
 
