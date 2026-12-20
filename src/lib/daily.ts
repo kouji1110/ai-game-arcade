@@ -28,7 +28,7 @@ export const DAILY_GAMES: readonly { slug: string; note: string; pillar?: true }
   { slug: 'nagashi-somen', note: '流れを分けて注文どおりにする、数のパズル' },
   { slug: 'hinata-neko', note: 'ねこを1匹ずつ寝かせる、配置のパズル' },
   { slug: 'kousui-kakuritsu', note: '空のしるしを読んで、あしたの雨を%で言う' },
-  { slug: 'onaji-toshi', note: '同じ年の4人の1年を当てる、一生のパズル', pillar: true },
+  { slug: 'nansai-no-toki', note: '1人の一生の5つの年を、何歳のときか当てる', pillar: true },
 ];
 const MAX_DAYS = 400;
 const YMD = /^\d{4}-\d{2}-\d{2}$/;

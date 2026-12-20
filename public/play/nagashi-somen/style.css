@@ -621,6 +621,24 @@ h1 {
   font-size: 14px;
   font-weight: 800;
 }
+.mini span,
+.status {
+  white-space: nowrap;
+}
+@media (max-width: 380px) {
+  .actions {
+    gap: 6px;
+  }
+  .mini {
+    padding: 0 12px 0 8px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .status {
+    padding: 0 12px;
+    font-size: 14px;
+  }
+}
 .mini.off {
   opacity: 0.4;
 }

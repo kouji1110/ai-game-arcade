@@ -66,6 +66,21 @@ export function render(data = buildData()) {
 
 export { outFile };
 
+// 「何歳のときの話？」（public/play/nansai-no-toki/）も同じ材料を使う。
+export const nansaiFile = join(root, 'public/play/nansai-no-toki/data.js');
+export const nansaiScheduleFile = join(root, 'public/play/nansai-no-toki/schedule.js');
+export function renderNansai(data = buildData()) {
+  return `// 自動で作られるファイル。直接は書きかえない: npm run onaji-data\nwindow.NANSAI_DATA = ${JSON.stringify(data)};\n`;
+}
+export function renderNansaiSchedule(list) {
+  const rows = list.map((e) => '  ' + JSON.stringify(e)).join(',\n');
+  return `// 自動で作られるファイル。直接は書きかえない: npm run onaji-data\n// 「何歳のときの話？」の日わりの表。過ぎた日と今日の行は、あとから変えない。\nwindow.NANSAI_SCHEDULE = [\n${rows}\n];\n`;
+}
+export function readNansaiSchedule(text) {
+  if (!text) return [];
+  return JSON.parse(text.slice(text.indexOf('['), text.lastIndexOf(']') + 1));
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const data = buildData();
   writeFileSync(outFile, render(data));
@@ -75,4 +90,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const next = extendSchedule(old, data, jstToday());
   writeFileSync(scheduleFile, renderSchedule(next));
   console.log(`wrote ${scheduleFile} (${next[0].day} - ${next[next.length - 1].day})`);
+
+  writeFileSync(nansaiFile, renderNansai(data));
+  const nansai = await import('../public/play/nansai-no-toki/logic.js');
+  const oldN = readNansaiSchedule(existsSync(nansaiScheduleFile) ? readFileSync(nansaiScheduleFile, 'utf-8') : '');
+  const nextN = nansai.extendSchedule(oldN, data, jstToday());
+  writeFileSync(nansaiScheduleFile, renderNansaiSchedule(nextN));
+  console.log(`wrote ${nansaiFile} and schedule (${nextN[0].day} - ${nextN[nextN.length - 1].day})`);
 }

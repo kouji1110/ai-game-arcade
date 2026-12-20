@@ -413,6 +413,7 @@ function finish() {
   const luck = mine - rd.mine;
   let say = '';
   if (rd.mine < rd.half) say = '運を抜くと「いつも50%」より低い点。言い切りすぎた日が、点をけずっています。';
+  else if (rd.mine === rd.half) say = '運を抜くと「いつも50%」と同じ点。しるしを読んで、50%から一歩ふみ出すと点が動きます。';
   else if (rd.gap <= 6) say = '計算した%とほとんど同じ。この町の空が読めています。';
   else say = '運を抜くと「いつも50%」には勝っています（' + gapWord(rd.gap) + '）。どのしるしが効くかが分かると、まだ伸びます。';
   // 見たしるしの効きめ（強い順）
