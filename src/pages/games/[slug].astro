@@ -130,6 +130,7 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
 
 <script>
   import { onPage } from '../../lib/page-life';
+  import { shutOutside } from '../../lib/modal';
   import { parseRecord, recordKey } from '../../lib/records';
   import { parseResultMessage, shareBody, shareLabel, sharePreview, shareText } from '../../lib/share';
   import { DAILY_GAMES, dailyKey, parseDays } from '../../lib/daily';
@@ -390,8 +391,16 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
     };
     // Where the page was when the game opened: it is put back there on closing.
     let pageTop = 0;
+    // While the game covers the screen it is a dialog: Tab and screen readers stay inside it.
+    const layer = player?.querySelector<HTMLElement>('.play-layer');
+    let reopenPage: (() => void) | null = null;
     const closeGame = (refocus = true) => {
       if (!player?.classList.contains('playing')) return;
+      reopenPage?.();
+      reopenPage = null;
+      layer?.removeAttribute('role');
+      layer?.removeAttribute('aria-modal');
+      layer?.removeAttribute('aria-label');
       player.classList.remove('playing');
       root.classList.remove('game-open');
       scrollTo({ top: pageTop, behavior: 'instant' });
@@ -404,6 +413,13 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
       loadGame();
       player.classList.add('playing');
       root.classList.add('game-open');
+      if (layer) {
+        layer.setAttribute('role', 'dialog');
+        layer.setAttribute('aria-modal', 'true');
+        layer.setAttribute('aria-label', iframe?.title ?? 'ゲーム');
+        reopenPage?.();
+        reopenPage = shutOutside(layer);
+      }
       const label = cover?.querySelector('[data-play-label]');
       if (label) label.textContent = 'つづきを遊ぶ';
       iframe?.focus({ preventScroll: true });
@@ -422,7 +438,11 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
       loadGame();
     };
     touchMode.addEventListener('change', onMode, { signal });
-    signal.addEventListener('abort', () => root.classList.remove('game-open'));
+    signal.addEventListener('abort', () => {
+      root.classList.remove('game-open');
+      reopenPage?.();
+      reopenPage = null;
+    });
     onMode();
 
     if (!player || !button || !document.fullscreenEnabled) {
@@ -513,10 +533,17 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
     fit();
     addEventListener('resize', fit, { signal });
     touchMode.addEventListener('change', fit, { signal });
+    // In fullscreen, Tab would otherwise walk out of the game to the hidden page behind it.
+    let reopenAfterFull: (() => void) | null = null;
     document.addEventListener('fullscreenchange', () => {
-      if (document.fullscreenElement) player?.style.removeProperty('width');
-      else fit();
+      reopenAfterFull?.();
+      reopenAfterFull = null;
+      if (document.fullscreenElement) {
+        player?.style.removeProperty('width');
+        if (player && document.fullscreenElement === player) reopenAfterFull = shutOutside(player);
+      } else fit();
     }, { signal });
+    signal.addEventListener('abort', () => reopenAfterFull?.());
     fitSideways();
     try {
       if (iframe?.contentDocument?.readyState === 'complete') onReady();
