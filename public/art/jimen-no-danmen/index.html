@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>となりの地面</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="町の一区画の地面を、3メートルまで縦に切った断面"></canvas>
+<script>
+(() => {
+  'use strict';
+  const W = 1200, H = 900;
+  const params = new URLSearchParams(location.search);
+  const seedRaw = Number(params.get('seed'));
+  // The number is a lot along one street, counted from the west end.
+  const LOT = Number.isInteger(seedRaw) && seedRaw >= 1 && seedRaw <= 9999 ? seedRaw : 1 + Math.floor(Math.random() * 9999);
+  const GX0 = (LOT - 1) * W; // global x of this lot's left edge: neighbours join up
+
+  function mulberry32(a) {
+    return () => {
+      a |= 0; a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function hash(n, salt) {
+    let h = Math.imul((n | 0) ^ Math.imul(salt, 0x27d4eb2d), 0x85ebca6b);
+    h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+  /** Smooth 1D noise in [-1, 1] along the whole street. */
+  function noise(gx, scale, salt) {
+    const p = gx / scale, i = Math.floor(p), f = p - i;
+    const u = f * f * (3 - 2 * f);
+    const a = hash(i, salt) * 2 - 1, b = hash(i + 1, salt) * 2 - 1;
+    return a + (b - a) * u;
+  }
+  const n2 = (gx, scale, salt) => noise(gx, scale, salt) * 0.7 + noise(gx, scale / 3.7, salt + 91) * 0.3;
+
+  const canvas = document.getElementById('c');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const SANS = '"Hiragino Sans", "Yu Gothic", "YuGothic", "Noto Sans JP", sans-serif';
+
+  const rnd = mulberry32(LOT * 2654435 + 7);
+  const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
+
+  // ---- what stands on this lot today ----
+  const LOT_KINDS = ['house', 'house', 'house', 'parking', 'garden', 'vacant', 'shop', 'house'];
+  const kind = LOT_KINDS[Math.floor(hash(LOT, 5) * LOT_KINDS.length)];
+  const KIND_JA = { house: '木造の家', parking: '月ぎめ駐車場', garden: '小さな畑', vacant: '空き地', shop: 'たばこ屋だった店' };
+  const paved = kind === 'parking' || kind === 'shop';
+
+  // ---- the ground ----
+  const SURFACE = 190;               // y of the ground at depth 0
+  const PX_PER_M = 236;              // 3 m fits under the surface
+  const STEP = 4;
+  const xs = [];
+  for (let x = 0; x <= W; x += STEP) xs.push(x);
+
+  // Layers from the top. thick(gx) returns the thickness in px (<= 0 means absent here).
+  const LAYERS = [
+    { id: 'top', name: paved ? 'アスファルトと砕石' : '庭の土', year: paved ? '1988年' : 'いま',
+      base: paved ? '#3a3835' : '#5b4634', dot: paved ? '#77736c' : '#3d2e22', pat: paved ? 'gravel' : 'roots',
+      thick: () => (paved ? 40 : 34) },
+    { id: 'fill', name: '盛り土（がれきまじり）', year: '1964年の造成', base: '#8d7a62', dot: '#5f5142', pat: 'mix',
+      thick: (g) => 118 + 26 * n2(g, 2600, 11) },
+    { id: 'burnt', name: '焼けた土', year: '1945年', base: '#3b302b', dot: '#a4542f', pat: 'ash',
+      thick: (g) => { const v = n2(g, 3100, 23); return Math.max(0, 16 * (v + 0.3)); } },
+    { id: 'paddy2', name: '田んぼの土', year: '大正〜昭和のはじめ', base: '#7b7d74', dot: '#5c5e56', pat: 'clay',
+      thick: (g) => 70 + 18 * n2(g, 1900, 31) },
+    { id: 'flood', name: '洪水で運ばれた砂', year: '1910年', base: '#c8b48a', dot: '#9c8761', pat: 'sand',
+      thick: (g) => Math.max(4, 22 + 16 * n2(g, 1400, 41)) },
+    { id: 'paddy1', name: '田んぼの土', year: '江戸のころ', base: '#686c66', dot: '#4f524c', pat: 'clay',
+      thick: (g) => 88 + 22 * n2(g, 2200, 53) },
+    { id: 'black', name: '黒い土', year: '千年より前', base: '#2f2a26', dot: '#4a423b', pat: 'fine',
+      thick: (g) => 78 + 24 * n2(g, 3000, 61) },
+    { id: 'shell', name: '貝がら（だれかが捨てた）', year: '四千年ほど前', base: '#d9d2c3', dot: '#a59c8a', pat: 'shell',
+      thick: (g) => Math.max(0, 70 * n2(g, 5200, 73) - 18) },
+    { id: 'loam', name: '赤い土', year: '何万年も前', base: '#9a5b3a', dot: '#7a4429', pat: 'fine',
+      thick: (g) => 150 + 30 * n2(g, 4100, 83) },
+    { id: 'pumice', name: '白い軽石（遠くの山の噴火）', year: 'もっと前', base: '#e4ddcb', dot: '#b9ae95', pat: 'gravel',
+      thick: (g) => 16 + 6 * n2(g, 2700, 89) },
+    { id: 'loam2', name: '赤い土', year: 'さらに前', base: '#8f5233', dot: '#723f25', pat: 'fine',
+      thick: () => 9999 },
+  ];
+
+  // Boundaries at each column: tops[i][k] is the y where layer i starts at xs[k].
+  const tops = LAYERS.map(() => []);
+  const bots = LAYERS.map(() => []);
+  for (let k = 0; k < xs.length; k++) {
+    const g = GX0 + xs[k];
+    let y = SURFACE + (paved ? 0 : 2 * noise(g, 300, 3));
+    for (let i = 0; i < LAYERS.length; i++) {
+      const t = Math.max(0, LAYERS[i].thick(g));
+      tops[i][k] = y;
+      y = Math.min(H + 40, y + t);
+      bots[i][k] = y;
+    }
+  }
+
+  // ---- textures (24px tiles; 1200 is a multiple, so lots join without seams) ----
+  function makePattern(L) {
+    const s = 24, c = document.createElement('canvas');
+    c.width = s; c.height = s;
+    const p = c.getContext('2d');
+    const r = mulberry32(L.id.length * 977 + L.id.charCodeAt(0));
+    p.fillStyle = L.base; p.fillRect(0, 0, s, s);
+    p.fillStyle = L.dot; p.strokeStyle = L.dot;
+    if (L.pat === 'gravel') for (let i = 0; i < 7; i++) { p.beginPath(); p.arc(r() * s, r() * s, 1.2 + r() * 2.2, 0, 7); p.fill(); }
+    else if (L.pat === 'sand') for (let i = 0; i < 26; i++) p.fillRect(r() * s, r() * s, 1, 1);
+    else if (L.pat === 'clay') { p.lineWidth = 1; for (let i = 0; i < 3; i++) { const y = r() * s, x = r() * s; p.beginPath(); p.moveTo(x, y); p.lineTo(x + 5 + r() * 6, y); p.stroke(); } }
+    else if (L.pat === 'ash') for (let i = 0; i < 6; i++) p.fillRect(r() * s, r() * s, 2, 1);
+    else if (L.pat === 'mix') for (let i = 0; i < 6; i++) { p.save(); p.translate(r() * s, r() * s); p.rotate(r() * 3); p.fillRect(-2, -1, 3 + r() * 3, 2); p.restore(); }
+    else if (L.pat === 'shell') { p.lineWidth = 1; for (let i = 0; i < 3; i++) { p.beginPath(); p.arc(r() * s, r() * s, 2 + r() * 2.5, Math.PI, 0); p.stroke(); } }
+    else if (L.pat === 'roots') { p.lineWidth = 0.8; for (let i = 0; i < 2; i++) { const x = r() * s; p.beginPath(); p.moveTo(x, 0); p.lineTo(x + r() * 6 - 3, s); p.stroke(); } }
+    else for (let i = 0; i < 10; i++) p.fillRect(r() * s, r() * s, 1, 1);
+    return ctx.createPattern(c, 'repeat');
+  }
+
+  function layerPath(i) {
+    ctx.beginPath();
+    ctx.moveTo(xs[0], tops[i][0]);
+    for (let k = 1; k < xs.length; k++) ctx.lineTo(xs[k], tops[i][k]);
+    for (let k = xs.length - 1; k >= 0; k--) ctx.lineTo(xs[k], bots[i][k]);
+    ctx.closePath();
+  }
+
+  // ---- sky and what stands on the lot ----
+  function drawAbove() {
+    ctx.fillStyle = '#e9e6de'; ctx.fillRect(0, 0, W, SURFACE + 2);
+    // the overhead wire runs along the whole street
+    ctx.strokeStyle = '#6d6a63'; ctx.lineWidth = 1.4;
+    for (const off of [0, 9]) {
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 20) { const g = GX0 + x, ph = ((g % 3600) + 3600) % 3600 / 3600; const y = 34 + off + 26 * 4 * ph * (1 - ph); x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+      ctx.stroke();
+    }
+    // poles every 3600 px of street (every third lot)
+    for (let g = Math.floor(GX0 / 3600) * 3600; g <= GX0 + W; g += 3600) {
+      const x = g - GX0;
+      if (x < -20 || x > W + 20) continue;
+      ctx.fillStyle = '#7d786f'; ctx.fillRect(x - 6, 22, 12, SURFACE - 22);
+      ctx.fillRect(x - 26, 40, 52, 5);
+    }
+    const ink = '#4b4740', light = '#d6d1c5', mid = '#b9b2a4';
+    const left = 170 + Math.floor(hash(LOT, 9) * 160);
+    if (kind === 'house' || kind === 'shop') {
+      const w = 560 + Math.floor(hash(LOT, 10) * 220), h = kind === 'shop' ? 120 : 140;
+      const x0 = Math.min(left, W - w - 60), top = SURFACE - h;
+      ctx.fillStyle = mid; ctx.fillRect(x0, top, w, h);
+      ctx.fillStyle = ink; // roof
+      ctx.beginPath(); ctx.moveTo(x0 - 18, top + 6); ctx.lineTo(x0 + w / 2, top - 46); ctx.lineTo(x0 + w + 18, top + 6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = light;
+      const wins = 2 + Math.floor(hash(LOT, 12) * 3);
+      for (let i = 0; i < wins; i++) ctx.fillRect(x0 + 40 + i * ((w - 120) / wins), top + 30, 64, 44);
+      ctx.fillStyle = ink; ctx.fillRect(x0 + w - 90, top + 40, 50, h - 40);
+      if (kind === 'shop') { ctx.fillStyle = light; ctx.fillRect(x0 + 30, top + 84, 150, 30); ctx.fillStyle = ink; ctx.font = `700 18px ${SANS}`; ctx.fillText('たばこ', x0 + 74, top + 106); }
+      // the foundation goes into the ground
+      ctx.fillStyle = '#a7a299'; ctx.fillRect(x0 - 6, SURFACE - 4, w + 12, 52);
+    } else if (kind === 'parking') {
+      for (let i = 0; i < 3; i++) { const x = 140 + i * 330; ctx.fillStyle = '#f3f0e8'; ctx.fillRect(x, SURFACE - 2, 6, 3); ctx.fillStyle = '#b05d3b'; ctx.fillRect(x + 60, SURFACE - 14, 120, 12); }
+      if (hash(LOT, 14) < 0.6) { const x = 420; ctx.fillStyle = ink; ctx.beginPath(); ctx.roundRect(x, SURFACE - 70, 260, 52, 14); ctx.fill(); ctx.beginPath(); ctx.roundRect(x + 50, SURFACE - 108, 150, 46, 12); ctx.fill(); ctx.fillStyle = light; ctx.fillRect(x + 64, SURFACE - 100, 54, 28); ctx.fillRect(x + 128, SURFACE - 100, 58, 28); ctx.fillStyle = '#26241f'; for (const wx of [x + 50, x + 210]) { ctx.beginPath(); ctx.arc(wx, SURFACE - 16, 20, 0, 7); ctx.fill(); } }
+    } else if (kind === 'garden') {
+      ctx.strokeStyle = '#5e6b48'; ctx.lineWidth = 3;
+      for (let x = 120; x < W - 120; x += 46) { const h = 26 + 30 * hash(LOT * 31 + x, 15); ctx.beginPath(); ctx.moveTo(x, SURFACE); ctx.lineTo(x, SURFACE - h); ctx.stroke(); ctx.fillStyle = '#6f7d55'; ctx.beginPath(); ctx.ellipse(x, SURFACE - h, 14, 8, 0, 0, 7); ctx.fill(); }
+    } else {
+      ctx.strokeStyle = '#7f8a64'; ctx.lineWidth = 1.5;
+      for (let x = 10; x < W; x += 9) { const h = 8 + 26 * hash(LOT * 77 + x, 16); ctx.beginPath(); ctx.moveTo(x, SURFACE); ctx.lineTo(x + 4 * (hash(x, 17) - 0.5), SURFACE - h); ctx.stroke(); }
+      ctx.fillStyle = light; ctx.fillRect(840, SURFACE - 120, 6, 120); ctx.fillRect(760, SURFACE - 150, 170, 44);
+      ctx.fillStyle = ink; ctx.font = `700 17px ${SANS}`; ctx.fillText('売地', 822, SURFACE - 121);
+    }
+  }
+
+  // ---- things in the ground ----
+  const FINDS = {
+    top: [['王冠', 'cap'], ['ビニールの切れはし', 'scrap'], ['十円玉', 'coin']],
+    fill: [['ラムネのびん', 'bottle'], ['牛乳びん', 'bottle'], ['茶わんのかけら', 'shard'], ['ビー玉', 'marble'], ['ブリキの自動車', 'car'], ['めんこ', 'card'], ['かわら', 'tile'], ['乾電池', 'battery'], ['歯ブラシ', 'stick'], ['家の鍵', 'key'], ['レンガ', 'tile']],
+    burnt: [['溶けたガラス', 'blob'], ['焼けたかわら', 'tile'], ['炭になった柱', 'stick']],
+    paddy2: [['下駄', 'geta'], ['木の杭', 'stake'], ['稲の株のあと', 'stub']],
+    flood: [['流れてきた枝', 'stick'], ['川の小石', 'pebble']],
+    paddy1: [['穴のあいた銭', 'coin'], ['木の杭', 'stake'], ['わらじのきれはし', 'scrap'], ['すり鉢のかけら', 'shard']],
+    black: [['土器のかけら', 'shard'], ['炭のつぶ', 'blob']],
+    shell: [['ハマグリ', 'clam'], ['カキのから', 'clam'], ['骨の釣り針', 'hook'], ['縄の跡がある土器', 'shard']],
+    loam: [['黒くて光る石のかけら', 'flake']],
+  };
+  const RARE = [
+    { at: 'fill', name: 'お菓子の缶（中に手紙）', shape: 'tin', year: '1985年に埋めた' },
+    { at: 'fill', name: '首輪の鈴', shape: 'bell', year: '1970年代' },
+    { at: 'paddy1', name: '欠けた仏さまの石', shape: 'stone', year: '江戸のころ' },
+    { at: 'loam', name: '石のナイフ', shape: 'flake', year: '何万年も前' },
+  ];
+
+  function colAt(x) { return Math.max(0, Math.min(xs.length - 1, Math.round(x / STEP))); }
+  function layerSpan(id, x) {
+    const i = LAYERS.findIndex((l) => l.id === id), k = colAt(x);
+    return [tops[i][k], Math.min(bots[i][k], H - 10)];
+  }
+
+  const finds = [];
+  const n = 3 + Math.floor(rnd() * 3);
+  const slots = [0, 1, 2, 3, 4, 5].sort(() => rnd() - 0.5);
+  const order = ['fill', 'fill', 'top', 'burnt', 'paddy2', 'flood', 'paddy1', 'paddy1', 'black', 'shell', 'loam'];
+  const used = new Set();
+  for (let j = 0; j < n; j++) {
+    const x = 440 + slots[j] * 120 + rnd() * 40;
+    let id = null;
+    for (let tries = 0; tries < 12 && !id; tries++) {
+      const cand = order[Math.floor(rnd() * order.length)];
+      const [a, b] = layerSpan(cand, x);
+      if (b - a >= 14 && (cand !== 'loam' || rnd() < 0.25)) id = cand;
+    }
+    if (!id) continue;
+    const L = LAYERS.find((l) => l.id === id);
+    const pool = FINDS[id].filter((f) => !used.has(f[0]));
+    if (!pool.length) continue;
+    const [name, shape] = pick(pool);
+    used.add(name);
+    const [a, b] = layerSpan(id, x);
+    finds.push({ x, y: a + (b - a) * (0.3 + rnd() * 0.4), name, shape, year: L.year, rot: rnd() * 2 - 1 });
+  }
+  if (hash(LOT, 99) < 0.12) {
+    const r = RARE[Math.floor(hash(LOT, 98) * RARE.length)];
+    const x = 1080 - rnd() * 40, [a, b] = layerSpan(r.at, x);
+    if (b - a >= 16) finds.push({ x, y: (a + b) / 2, name: r.name, shape: r.shape, year: r.year, rot: 0, rare: true });
+  }
+
+  function drawFind(f) {
+    ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot * 0.6);
+    const ink = '#1f1d1a';
+    ctx.lineWidth = 1.5; ctx.strokeStyle = ink;
+    switch (f.shape) {
+      case 'bottle': ctx.fillStyle = '#8fb7a8'; ctx.beginPath(); ctx.roundRect(-22, -8, 32, 16, 6); ctx.fill(); ctx.stroke(); ctx.fillRect(10, -4, 12, 8); ctx.strokeRect(10, -4, 12, 8); break;
+      case 'marble': ctx.fillStyle = '#9cc3d6'; ctx.beginPath(); ctx.arc(0, 0, 6, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e8a24b'; ctx.fillRect(-1, -4, 2, 8); break;
+      case 'car': ctx.fillStyle = '#c4553c'; ctx.fillRect(-18, -6, 36, 10); ctx.fillRect(-9, -12, 18, 7); ctx.strokeRect(-18, -6, 36, 10); ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(-10, 5, 4, 0, 7); ctx.arc(10, 5, 4, 0, 7); ctx.fill(); break;
+      case 'card': ctx.fillStyle = '#e0c46a'; ctx.beginPath(); ctx.arc(0, 0, 11, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, 6, 0, 7); ctx.stroke(); break;
+      case 'tile': ctx.fillStyle = '#56595c'; ctx.beginPath(); ctx.moveTo(-20, -6); ctx.quadraticCurveTo(0, -14, 20, -6); ctx.lineTo(18, 6); ctx.quadraticCurveTo(0, -2, -18, 6); ctx.closePath(); ctx.fill(); ctx.stroke(); break;
+      case 'battery': ctx.fillStyle = '#3d4a6b'; ctx.fillRect(-14, -5, 26, 10); ctx.strokeRect(-14, -5, 26, 10); ctx.fillStyle = '#c9c1ad'; ctx.fillRect(12, -2, 4, 4); break;
+      case 'stick': ctx.strokeStyle = '#3a2c20'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-26, 3); ctx.lineTo(26, -3); ctx.stroke(); break;
+      case 'key': ctx.strokeStyle = '#b99a4c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(-10, 0, 6, 0, 7); ctx.moveTo(-4, 0); ctx.lineTo(16, 0); ctx.lineTo(16, 5); ctx.moveTo(10, 0); ctx.lineTo(10, 4); ctx.stroke(); break;
+      case 'blob': ctx.fillStyle = '#4d6b62'; ctx.beginPath(); ctx.ellipse(0, 0, 11, 7, 0.4, 0, 7); ctx.fill(); break;
+      case 'geta': ctx.fillStyle = '#a2794b'; ctx.fillRect(-20, -5, 40, 6); ctx.fillRect(-14, 1, 5, 7); ctx.fillRect(9, 1, 5, 7); ctx.strokeRect(-20, -5, 40, 6); break;
+      case 'stake': ctx.fillStyle = '#5a4430'; ctx.beginPath(); ctx.moveTo(-5, -36); ctx.lineTo(5, -36); ctx.lineTo(5, 18); ctx.lineTo(0, 30); ctx.lineTo(-5, 18); ctx.closePath(); ctx.fill(); break;
+      case 'stub': ctx.strokeStyle = '#3e3a2e'; ctx.lineWidth = 1.2; for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(i * 2, 6); ctx.lineTo(i * 3, -10); ctx.stroke(); } break;
+      case 'pebble': ctx.fillStyle = '#9a9690'; ctx.beginPath(); ctx.ellipse(0, 0, 9, 6, 0, 0, 7); ctx.fill(); ctx.stroke(); break;
+      case 'coin': ctx.fillStyle = f.name === '十円玉' ? '#b4774a' : '#6f6a55'; ctx.beginPath(); ctx.arc(0, 0, 8, 0, 7); ctx.fill(); ctx.stroke(); if (f.name !== '十円玉') { ctx.fillStyle = '#c8b48a'; ctx.fillRect(-2.5, -2.5, 5, 5); } break;
+      case 'cap': ctx.fillStyle = '#c9b26a'; ctx.beginPath(); ctx.arc(0, 0, 7, 0, 7); ctx.fill(); ctx.stroke(); break;
+      case 'scrap': ctx.fillStyle = '#c9c4b6'; ctx.beginPath(); ctx.moveTo(-12, -4); ctx.lineTo(10, -7); ctx.lineTo(13, 4); ctx.lineTo(-9, 6); ctx.closePath(); ctx.fill(); break;
+      case 'shard': ctx.fillStyle = f.year.includes('年前') ? '#8a5a3a' : '#e7e2d6'; ctx.beginPath(); ctx.moveTo(-14, -6); ctx.lineTo(12, -9); ctx.lineTo(8, 8); ctx.lineTo(-10, 5); ctx.closePath(); ctx.fill(); ctx.stroke(); if (!f.year.includes('年前')) { ctx.strokeStyle = '#3d5f8c'; ctx.beginPath(); ctx.moveTo(-8, -1); ctx.lineTo(6, -3); ctx.stroke(); } break;
+      case 'clam': ctx.fillStyle = '#f1ece1'; ctx.beginPath(); ctx.arc(0, 4, 10, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); break;
+      case 'hook': ctx.strokeStyle = '#efe7d4'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(0, 4); ctx.arc(-5, 4, 5, 0, Math.PI); ctx.stroke(); break;
+      case 'flake': ctx.fillStyle = '#1c1c22'; ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(0, -6); ctx.lineTo(14, 1); ctx.lineTo(0, 5); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#7d8190'; ctx.stroke(); break;
+      case 'tin': ctx.fillStyle = '#c1443a'; ctx.fillRect(-20, -13, 40, 26); ctx.strokeRect(-20, -13, 40, 26); ctx.fillStyle = '#e8d28a'; ctx.fillRect(-20, -4, 40, 6); break;
+      case 'bell': ctx.fillStyle = '#d2a948'; ctx.beginPath(); ctx.arc(0, 0, 7, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-5, 2); ctx.lineTo(5, 2); ctx.stroke(); break;
+      case 'stone': ctx.fillStyle = '#8e8d86'; ctx.beginPath(); ctx.ellipse(0, -4, 10, 16, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(0, -12, 3, 0, 7); ctx.stroke(); break;
+      default: ctx.fillStyle = '#ccc'; ctx.fillRect(-5, -5, 10, 10);
+    }
+    ctx.restore();
+  }
+
+  const labelBoxes = [];
+  function overlaps(b) { return labelBoxes.some((o) => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y); }
+  function tag(x, y, title, sub, anchorX, anchorY, strong, alignRight, fixed) {
+    ctx.font = `700 ${strong ? 21 : 19}px ${SANS}`;
+    const w1 = ctx.measureText(title).width;
+    ctx.font = `400 15px ${SANS}`;
+    const w2 = sub ? ctx.measureText(sub).width : 0;
+    const w = Math.max(w1, w2) + 22, h = sub ? 54 : 32;
+    let bx = Math.max(8, Math.min(W - w - 8, alignRight ? x - w : x)), by = Math.max(SURFACE + 8, Math.min(H - h - 8, y));
+    const y0 = by;
+    if (fixed && overlaps({ x: bx, y: by, w, h })) return false;
+    for (let t = 0; t < 10 && overlaps({ x: bx, y: by, w, h }); t++) by = Math.max(SURFACE + 8, Math.min(H - h - 8, y0 + (t % 2 ? -1 : 1) * (Math.floor(t / 2) + 1) * 30));
+    labelBoxes.push({ x: bx, y: by, w, h });
+    if (anchorX != null) {
+      ctx.strokeStyle = 'rgba(245,242,234,0.9)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(anchorX, anchorY); ctx.lineTo(bx + (anchorX < bx ? 0 : w), by + h / 2); ctx.stroke();
+      ctx.fillStyle = '#f5f2ea'; ctx.beginPath(); ctx.arc(anchorX, anchorY, 2.5, 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = strong ? '#f2d64b' : 'rgba(245,242,234,0.94)';
+    ctx.beginPath(); ctx.roundRect(bx, by, w, h, 8); ctx.fill();
+    ctx.fillStyle = '#1f1d1a';
+    ctx.font = `700 ${strong ? 21 : 19}px ${SANS}`; ctx.fillText(title, bx + 11, by + 23);
+    if (sub) { ctx.font = `400 15px ${SANS}`; ctx.fillStyle = '#4a463f'; ctx.fillText(sub, bx + 11, by + 44); }
+  }
+
+  // ---- draw ----
+  drawAbove();
+  for (let i = LAYERS.length - 1; i >= 0; i--) {
+    layerPath(i);
+    ctx.fillStyle = makePattern(LAYERS[i]); ctx.fill();
+  }
+  // boundary lines
+  ctx.strokeStyle = 'rgba(20,18,16,0.45)'; ctx.lineWidth = 1;
+  for (let i = 1; i < LAYERS.length; i++) {
+    ctx.beginPath();
+    let on = false;
+    for (let k = 0; k < xs.length; k++) {
+      const y = tops[i][k];
+      if (y >= H) { on = false; continue; }
+      on ? ctx.lineTo(xs[k], y) : ctx.moveTo(xs[k], y); on = true;
+    }
+    ctx.stroke();
+  }
+
+  // the water main runs along the street at 1.1 m (laid 1968); a joint every 2 m
+  const pipeY = SURFACE + 1.1 * PX_PER_M;
+  ctx.fillStyle = '#4b5563'; ctx.fillRect(0, pipeY - 11, W, 22);
+  ctx.fillStyle = '#6b7484'; ctx.fillRect(0, pipeY - 11, W, 5);
+  const JOINT = 2 * PX_PER_M;
+  for (let g = Math.ceil(GX0 / JOINT) * JOINT; g < GX0 + W; g += JOINT) { ctx.fillStyle = '#353c47'; ctx.fillRect(g - GX0 - 7, pipeY - 14, 14, 28); }
+  // the gas pipe, newer and shallower, only from lot 1200 eastwards
+  const gasY = LOT >= 1200 ? SURFACE + 0.62 * PX_PER_M : null;
+  if (gasY) { ctx.fillStyle = '#c9a63a'; ctx.fillRect(0, gasY - 6, W, 12); }
+
+  // the water table: the ground below it is wet
+  const wet = (g) => SURFACE + 2.35 * PX_PER_M + 14 * n2(g, 5000, 97);
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(0, H);
+  for (let k = 0; k < xs.length; k++) ctx.lineTo(xs[k], wet(GX0 + xs[k]));
+  ctx.lineTo(W, H); ctx.closePath();
+  ctx.fillStyle = 'rgba(30,45,70,0.22)'; ctx.fill();
+  ctx.setLineDash([10, 8]); ctx.strokeStyle = 'rgba(200,220,240,0.85)'; ctx.lineWidth = 2;
+  ctx.beginPath(); for (let k = 0; k < xs.length; k++) { const y = wet(GX0 + xs[k]); k ? ctx.lineTo(xs[k], y) : ctx.moveTo(xs[k], y); } ctx.stroke();
+  ctx.restore();
+
+  for (const f of finds) drawFind(f);
+
+  // depth ruler
+  ctx.fillStyle = 'rgba(20,18,16,0.55)'; ctx.fillRect(0, SURFACE, 54, H - SURFACE);
+  ctx.fillStyle = '#f5f2ea'; ctx.strokeStyle = '#f5f2ea'; ctx.lineWidth = 1.4;
+  ctx.font = `700 14px ${SANS}`;
+  for (let m = 0; m <= 3; m += 0.5) {
+    const y = SURFACE + m * PX_PER_M;
+    if (y > H - 4) break;
+    ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(54, y); ctx.stroke();
+    if (Number.isInteger(m)) ctx.fillText(`${m}m`, 8, Math.max(y + 5, SURFACE + 16));
+  }
+
+  // layer labels: one per layer, where it is thick enough
+  const labelX = 66;
+  LAYERS.forEach((L, i) => {
+    let best = -1, bestT = 0;
+    for (let k = colAt(labelX); k < colAt(labelX + 220); k++) { const t = Math.min(bots[i][k], H) - tops[i][k]; if (t > bestT) { bestT = t; best = k; } }
+    if (best < 0 || bestT < 10) return;
+    const midY = (tops[i][best] + Math.min(bots[i][best], H)) / 2;
+    if (midY > H - 20) return;
+    if (tag(labelX, midY - 27, L.name, L.year, null, null, false, false, true) === false) tag(labelX + 250, midY - 27, L.name, L.year, null, null, false, false, true);
+  });
+  // the finds
+  for (const f of finds) {
+    const right = f.x < W / 2;
+    tag(right ? f.x + 34 : f.x - 34, f.y - 27, f.name, f.year, f.x, f.y, !!f.rare, !right);
+  }
+  if (!overlaps({ x: 320, y: pipeY - 27, w: 100, h: 54 })) tag(320, pipeY - 27, '水道管', '1968年', null, null, false);
+  if (gasY && !overlaps({ x: 320, y: gasY - 27, w: 100, h: 54 })) tag(320, gasY - 27, 'ガス管', '1990年', null, null, false);
+  { const y = wet(GX0 + 300); if (!overlaps({ x: 360, y: y + 6, w: 290, h: 54 })) tag(360, y + 6, 'ここから下は水がしみ出す', '地下水', null, null, false); }
+
+  // the lot's plate
+  ctx.fillStyle = '#1f1d1a'; ctx.beginPath(); ctx.roundRect(18, 16, 250, 64, 12); ctx.fill();
+  ctx.fillStyle = '#f5f2ea'; ctx.font = `800 26px ${SANS}`; ctx.fillText(`${LOT}番の区画`, 34, 46);
+  ctx.font = `400 16px ${SANS}`; ctx.fillStyle = '#d9d4c8'; ctx.fillText(`いま：${KIND_JA[kind]}`, 34, 69);
+})();
+</script>
+</body>
+</html>

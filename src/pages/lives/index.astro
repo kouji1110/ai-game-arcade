@@ -17,11 +17,13 @@ import {
   writtenUpTo,
 } from '../../lib/lives';
 import { jstDay } from '../../lib/dates';
+import { jstYear } from '../../lib/lives';
 import { lifePath, lifeTimelinePath } from '../../lib/paths';
 
 const people = publishedPeople(await getCollection('people'));
 const chapters = await getCollection('chapters');
 const base = import.meta.env.BASE_URL;
+const thisYear = jstYear(new Date());
 const hues = lifeHues(people);
 const shelf = people
   .map((p) => {
@@ -77,6 +79,24 @@ const chartRows = shelf
       <a class="btn" href="#people">1人を選んで読む</a>
       <a class="btn btn-quiet" href={lifeTimelinePath(base)}>年表で読む（同じ年を、みんなの目で）</a>
     </p>
+  </section>
+
+  <section class="narabe" aria-labelledby="narabe-title" data-narabe data-src={`${base}lives/narabe.json`} data-this-year={thisYear}>
+    <h2 id="narabe-title">あなたの一生と並べる</h2>
+    <p class="narabe-lead">生まれた年を入れると、あなたが生まれた年にみんなが何をしていたか、いまのあなたと同じ年齢のときに何があったかが並びます。</p>
+    <form class="narabe-form" data-narabe-form>
+      <label for="narabe-year">生まれた年</label>
+      <input id="narabe-year" name="year" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="例 1990" required />
+      <button class="btn" type="submit">並べる</button>
+    </form>
+    <p class="narabe-msg" data-narabe-msg hidden></p>
+    <div class="narabe-out" data-narabe-out hidden>
+      <h3 data-narabe-h1></h3>
+      <ol class="narabe-list" data-narabe-born></ol>
+      <h3 data-narabe-h2></h3>
+      <ol class="narabe-list" data-narabe-age></ol>
+      <p class="narabe-foot">生まれた年は、このブラウザの中にだけ残ります（サーバーには送りません）。<button type="button" class="btn btn-quiet" data-narabe-clear>消す</button></p>
+    </div>
   </section>
 
   {
@@ -187,6 +207,109 @@ const chartRows = shelf
 
 <script>
   import { onPage } from '../../lib/page-life';
+  import { BORN_KEY, alongside, parseBorn, type NarabePerson, type NarabeRow } from '../../lib/lives-narabe';
+
+  /** 「あなたの一生と並べる」: the lives lined up against the visitor's birth year. */
+  onPage('lives-narabe', (signal) => {
+    const box = document.querySelector<HTMLElement>('[data-narabe]');
+    const form = box?.querySelector<HTMLFormElement>('[data-narabe-form]');
+    const input = form?.querySelector<HTMLInputElement>('input');
+    const out = box?.querySelector<HTMLElement>('[data-narabe-out]');
+    const msg = box?.querySelector<HTMLElement>('[data-narabe-msg]');
+    if (!box || !form || !input || !out || !msg) return;
+    const thisYear = Number(box.dataset.thisYear) || new Date().getFullYear();
+    let data: NarabePerson[] | undefined;
+    const load = async () => {
+      if (data) return data;
+      const res = await fetch(box.dataset.src ?? '', { signal });
+      if (!res.ok) throw new Error(String(res.status));
+      data = (await res.json()) as NarabePerson[];
+      return data;
+    };
+    const lifeHref = (r: NarabeRow) => `${box.dataset.src?.replace(/narabe\.json$/, '') ?? ''}${r.id}/#age-${r.age}`;
+    const fill = (list: HTMLElement, rows: NarabeRow[], empty: string, withYear: boolean) => {
+      list.replaceChildren();
+      if (!rows.length) {
+        const li = document.createElement('li');
+        li.className = 'narabe-empty';
+        li.textContent = empty;
+        list.append(li);
+        return;
+      }
+      for (const r of rows) {
+        const li = document.createElement('li');
+        li.className = 'hue';
+        li.style.setProperty('--hue', String(r.hue));
+        const a = document.createElement('a');
+        a.href = lifeHref(r);
+        const who = document.createElement('span');
+        who.className = 'narabe-who';
+        who.textContent = `${r.short}・${r.age}歳`;
+        const line = document.createElement('span');
+        line.className = 'narabe-line';
+        line.textContent = r.line;
+        const when = document.createElement('span');
+        when.className = 'narabe-when';
+        when.textContent = `${r.year}年`;
+        a.append(who, line);
+        if (withYear) a.append(when);
+        li.append(a);
+        list.append(li);
+      }
+    };
+    const show = async (born: number, save: boolean) => {
+      msg.hidden = true;
+      let people: NarabePerson[];
+      try {
+        people = await load();
+      } catch {
+        if (signal.aborted) return;
+        msg.textContent = '読みこめませんでした。少しあとで、もう一度押してください。';
+        msg.hidden = false;
+        return;
+      }
+      const r = alongside(people, born, thisYear);
+      box.querySelector('[data-narabe-h1]')!.textContent = `あなたが生まれた${born}年`;
+      box.querySelector('[data-narabe-h2]')!.textContent = `いまのあなたと同じ${r.age}歳のとき`;
+      fill(box.querySelector('[data-narabe-born]')!, r.bornYear, `${born}年は、まだだれの一生にも書かれていません。`, false);
+      fill(box.querySelector('[data-narabe-age]')!, r.sameAge, `${r.age}歳まで書かれた人は、まだいません。`, true);
+      out.hidden = false;
+      input.value = String(born);
+      if (save) {
+        try {
+          localStorage.setItem(BORN_KEY, String(born));
+        } catch {
+          /* private mode: still shown, just not kept */
+        }
+      }
+    };
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const born = parseBorn(input.value, thisYear);
+      if (born === undefined) {
+        msg.textContent = `西暦の4けたで入れてください（1920〜${thisYear}）。`;
+        msg.hidden = false;
+        return;
+      }
+      void show(born, true);
+    });
+    box.querySelector('[data-narabe-clear]')?.addEventListener('click', () => {
+      try {
+        localStorage.removeItem(BORN_KEY);
+      } catch {
+        /* nothing to remove */
+      }
+      out.hidden = true;
+      input.value = '';
+    });
+    let stored: number | undefined;
+    try {
+      stored = parseBorn(localStorage.getItem(BORN_KEY), thisYear);
+    } catch {
+      stored = undefined;
+    }
+    if (stored !== undefined) void show(stored, false);
+  });
   import { LIFE_SHIORI_KEY, lifeNews, newsLabel, nextAge, parseLifeShiori } from '../../lib/life-shiori';
 
   /** 「前に来たときから2年ぶん増えました」 on the cards, and a 続きから row for returning readers. */

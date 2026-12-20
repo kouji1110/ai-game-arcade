@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest';
+import { alongside, parseBorn, type NarabePerson } from '../src/lib/lives-narabe';
+
+const a: NarabePerson = { id: 'a', short: 'A', born: 1934, hue: 10, lines: { '56': 'A56', '36': 'A36' } };
+const b: NarabePerson = { id: 'b', short: 'B', born: 1977, hue: 20, lines: { '13': 'B13', '36': 'B36' } };
+const c: NarabePerson = { id: 'c', short: 'C', born: 1995, hue: 30, lines: { '0': 'C0' } };
+
+describe('parseBorn', () => {
+  it('takes a four-digit year between 1920 and this year, full-width digits too', () => {
+    expect(parseBorn('1990', 2026)).toBe(1990);
+    expect(parseBorn(' １９９０ ', 2026)).toBe(1990);
+    expect(parseBorn('2026', 2026)).toBe(2026);
+  });
+  it('rejects the rest', () => {
+    for (const raw of [null, undefined, '', '90', '1919', '2027', '1990年', 'abcd']) expect(parseBorn(raw, 2026)).toBeUndefined();
+  });
+});
+
+describe('alongside', () => {
+  it('lines up the birth year and the same age', () => {
+    const r = alongside([a, b, c], 1990, 2026);
+    expect(r.age).toBe(36);
+    expect(r.bornYear.map((x) => [x.id, x.age, x.year, x.line])).toEqual([
+      ['a', 56, 1990, 'A56'],
+      ['b', 13, 1990, 'B13'],
+    ]);
+    expect(r.sameAge.map((x) => [x.id, x.year])).toEqual([
+      ['a', 1970],
+      ['b', 2013],
+    ]);
+  });
+  it('skips people not yet born or not written that far', () => {
+    const r = alongside([c], 1990, 2026);
+    expect(r.bornYear).toEqual([]);
+    expect(r.sameAge).toEqual([]);
+  });
+});
