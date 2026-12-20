@@ -31,6 +31,7 @@
   let dailyLog = load('daily', {}); // { 'YYYY-MM-DD': { ms, hints, t: [ms, ms, ms] } }
   if (!dailyLog || typeof dailyLog !== 'object' || Array.isArray(dailyLog)) dailyLog = {};
   let pace = load('pace', 'up') === 'keep' ? 'keep' : 'up'; // up = レベルを上げていく / keep = このまま
+  let levelChosen = false; // 上げていくとき、自分で選ぶまでは、いちばん上のレベルから始める
   let keepN = 0; // このままのとき、同じレベルの何問目か（0から）
   let seen = load('seen', []);
   if (!Array.isArray(seen)) seen = [];
@@ -478,6 +479,7 @@
     SND.win();
     if (mode === 'endless') {
       const first = level > best;
+      if (first) levelChosen = false;
       best = Math.max(best, level);
       save('best', best);
       if (pace === 'keep') {
@@ -686,6 +688,7 @@
     }
     week.hidden = !days.length;
     level = Math.max(1, Math.min(level, best + 1));
+    if (pace === 'up' && !levelChosen) level = best + 1;
     renderLevel();
     renderSound();
     startDemo();
@@ -719,10 +722,12 @@
   $('btnEndless').addEventListener('click', () => startEndless(level));
   $('lvDown').addEventListener('click', () => {
     if (level > 1) level--;
+    levelChosen = true;
     renderLevel();
   });
   $('lvUp').addEventListener('click', () => {
     if (level < best + 1) level++;
+    levelChosen = true;
     renderLevel();
   });
   $('btnHelp').addEventListener('click', helpSheet);
@@ -739,6 +744,7 @@
     if (!b) return;
     pace = b.dataset.pace === 'keep' ? 'keep' : 'up';
     save('pace', pace);
+    if (pace === 'up' && !levelChosen) level = best + 1;
     renderLevel();
   });
 

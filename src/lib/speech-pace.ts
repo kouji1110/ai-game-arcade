@@ -3,13 +3,14 @@
  * ブラウザにも依存しない純粋な関数だけを置く（画面は src/pages/tools/koe-no-jikan.astro）。
  */
 
-export type SpeedId = 'slow' | 'normal' | 'fast';
+export type SpeedId = 'slow' | 'normal' | 'fast' | 'rapid';
 
-/** 1分あたりに読む文字数。 */
+/** 1分あたりに読む文字数。はやめは、使った人の「はやめでも遅い」の声で 350 から 400 に上げ、早口を足した（2026-12-21）。 */
 export const SPEEDS: Record<SpeedId, { label: string; cpm: number }> = {
   slow: { label: 'ゆっくり', cpm: 250 },
   normal: { label: 'ふつう', cpm: 300 },
-  fast: { label: 'はやめ', cpm: 350 },
+  fast: { label: 'はやめ', cpm: 400 },
+  rapid: { label: '早口', cpm: 480 },
 };
 
 /** 間（秒）。空行は、行の終わりの 0.5 秒に 0.5 秒を足して合計 1 秒になる。 */

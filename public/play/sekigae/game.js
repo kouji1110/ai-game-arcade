@@ -19,6 +19,8 @@
   let game = null; // いまの遊び方（今日の問題・どんどん・れんしゅう）
   let cur = null; // いまの1問
   let startLevel = 1;
+  let upLv = 1;
+  let upLvChosen = false; // 自分で選ぶまでは、たどり着いた一番上のレベルから始める
   // 'up' = 解くたびにレベルが上がる / 'keep' = 選んだレベルのまま次々に出る
   let pace = 'up';
   try {
@@ -111,14 +113,17 @@
     $('goEndless').classList.toggle('primary', d.finished);
     // はじめるレベル（そこまでクリアしたことがあるときだけ選べる）
     const opts = [1, 3, 6, 8, 10].filter((lv) => lv === 1 || best >= lv);
+    if (best > opts[opts.length - 1]) opts.push(best); // さいこう記録のレベルも選べる
     if (opts.indexOf(startLevel) < 0) startLevel = 1;
+    if (!upLvChosen || opts.indexOf(upLv) < 0) upLv = opts[opts.length - 1];
+    const shown = pace === 'keep' ? startLevel : upLv;
     if (pace === 'keep') $('endlessSub').textContent = 'レベル' + startLevel + 'のまま、次々に出てくる';
     else $('endlessSub').textContent = best > 0 ? 'さいこう レベル' + best + 'クリア・まちがい3回まで' : 'レベルが上がる・まちがい3回まで';
     for (const b of $('paceSeg').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.pace === pace));
     $('fromLabel').textContent = pace === 'keep' ? '遊ぶレベル' : 'はじめるレベル';
     $('fromRow').hidden = opts.length < 2;
     $('fromSeg').innerHTML = opts
-      .map((lv) => '<button data-lv="' + lv + '" aria-pressed="' + (lv === startLevel) + '" aria-label="レベル' + lv + (pace === 'keep' ? '' : 'から') + '">' + lv + '</button>')
+      .map((lv) => '<button data-lv="' + lv + '" aria-pressed="' + (lv === shown) + '" aria-label="レベル' + lv + (pace === 'keep' ? '' : 'から') + '">' + lv + '</button>')
       .join('');
     const days = K.loadDays();
     const st = K.currentStreak();
@@ -177,7 +182,8 @@
   }
   function startEndless() {
     const base = L.hash32((Date.now() ^ Math.floor(performance.now() * 1000)) >>> 0);
-    game = { mode: 'endless', keep: pace === 'keep', base, roster: L.makeRoster(base), level: startLevel, misses: 0, cleared: 0, from: startLevel, prevBest: K.loadBest() };
+    const lv0 = pace === 'keep' ? startLevel : upLv;
+    game = { mode: 'endless', keep: pace === 'keep', base, roster: L.makeRoster(base), level: lv0, misses: 0, cleared: 0, from: lv0, prevBest: K.loadBest() };
     startPuzzle(endlessPuzzle(game.level, 0));
   }
 
@@ -539,6 +545,7 @@
     }
     if (g.mode === 'endless') {
       g.cleared++;
+      if (g.level > K.loadBest()) upLvChosen = false;
       K.saveBest(g.level);
       K.publishRecord();
     }
@@ -676,9 +683,14 @@
   $('fromSeg').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    startLevel = +b.dataset.lv;
+    const lv = +b.dataset.lv;
+    if (pace === 'keep') startLevel = lv;
+    else {
+      upLv = lv;
+      upLvChosen = true;
+    }
     renderTitle();
-    const again = $('fromSeg').querySelector('[data-lv="' + startLevel + '"]');
+    const again = $('fromSeg').querySelector('[data-lv="' + lv + '"]');
     if (again) again.focus();
   });
 

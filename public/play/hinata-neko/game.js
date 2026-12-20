@@ -77,7 +77,10 @@ function loadBest() {
   return n > 0 && n < 100000 ? n : 0;
 }
 function saveBest(level) {
-  if (level > loadBest()) lsSet(SLUG + ':best', String(level));
+  if (level > loadBest()) {
+    lsSet(SLUG + ':best', String(level));
+    upLvChosen = false;
+  }
 }
 /** サイトの「あなたの記録」に出す短い文（40字まで）。 */
 function publishRecord() {
@@ -143,6 +146,7 @@ let game = null;
 let cur = null;
 let pace = lsGet(SLUG + ':pace') === 'keep' ? 'keep' : 'up';
 let upLv = 1;
+let upLvChosen = false; // 自分で選ぶまでは、たどり着いた一番上のレベルから始める
 let keepLv = Math.max(1, parseInt(lsGet(SLUG + ':keeplv') || '1', 10) || 1);
 let autoDots = lsGet(SLUG + ':dots') !== 'off';
 let doneTimer = 0;
@@ -159,7 +163,9 @@ function el(tag, attrs, parent) {
 // ---------- タイトル ----------
 function levelOptions() {
   const best = loadBest();
-  return [1, 3, 5, 7, 9].filter((lv) => lv === 1 || best >= lv);
+  const opts = [1, 3, 5, 7, 9].filter((lv) => lv === 1 || best >= lv);
+  if (best > opts[opts.length - 1]) opts.push(best); // さいこう記録のレベルも選べる
+  return opts;
 }
 const sizeOf = (lv) => params(lv).n;
 function renderTitle() {
@@ -173,7 +179,7 @@ function renderTitle() {
   $('goDaily').classList.toggle('primary', !d.finished);
   $('goEndless').classList.toggle('primary', d.finished);
   const opts = levelOptions();
-  if (opts.indexOf(upLv) < 0) upLv = 1;
+  if (!upLvChosen || opts.indexOf(upLv) < 0) upLv = opts[opts.length - 1];
   if (opts.indexOf(keepLv) < 0) keepLv = 1;
   const lv = pace === 'keep' ? keepLv : upLv;
   if (pace === 'keep') $('endlessSub').textContent = 'レベル' + lv + '（' + sizeOf(lv) + '×' + sizeOf(lv) + '）のまま、次々に出てくる';
@@ -799,7 +805,10 @@ $('fromSeg').addEventListener('click', (e) => {
   if (pace === 'keep') {
     keepLv = lv;
     lsSet(SLUG + ':keeplv', String(lv));
-  } else upLv = lv;
+  } else {
+    upLv = lv;
+    upLvChosen = true;
+  }
   renderTitle();
   const again = $('fromSeg').querySelector('[data-lv="' + lv + '"]');
   if (again) again.focus();

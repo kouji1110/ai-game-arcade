@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  SPEEDS,
   buildTimeline,
   charCount,
   clock,
@@ -45,6 +46,8 @@ describe('estimateSeconds', () => {
     const t = 'あいうえお、かきくけこ。';
     expect(estimateSeconds(t, 250)).toBeGreaterThan(estimateSeconds(t, 300));
     expect(estimateSeconds(t, 350)).toBeLessThan(estimateSeconds(t, 300));
+    expect(SPEEDS.rapid.cpm).toBeGreaterThan(SPEEDS.fast.cpm);
+    expect(SPEEDS.fast.cpm).toBeGreaterThanOrEqual(400);
   });
 });
 

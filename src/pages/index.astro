@@ -1,4 +1,5 @@
 ---
+import FavStrip from '../components/FavStrip.astro';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import GameCard from '../components/GameCard.astro';
@@ -246,6 +247,8 @@ const youLives = lifePeople.map((p) => ({
       )
     }
   </section>
+
+  <FavStrip games={games} />
 
   {
     dailies.length > 0 && (
@@ -515,7 +518,7 @@ const youLives = lifePeople.map((p) => ({
   import { jstDayKey } from '../lib/artworks';
   import { todayIndex } from '../lib/next-picks';
   import { dailyKey, dailyPickIndex, dailyStatus, homeDailyOthers, parseDays, shiftYmd } from '../lib/daily';
-  import { postSolve, reportSolves, safeStorage, solversLine } from '../lib/solves';
+  import { SHOW_PEOPLE_COUNTS, postSolve, reportSolves, safeStorage, solversLine } from '../lib/solves';
   import { untilNext, upcomingShift } from '../lib/promises';
   import { YOU_HIDE_KEY, anyDays, monthCalendar, runFigure, streakNote, welcome, type LifeInfo, type SolvedDays } from '../lib/streak';
   import { LIFE_SHIORI_KEY, parseLifeShiori } from '../lib/life-shiori';
@@ -687,7 +690,7 @@ const youLives = lifePeople.map((p) => ({
     // 今日 ○人が解きました: 済んだ日をサーバーに1回だけ知らせてから、今日の人数を読む。
     // サーバーがないとき（astro dev など）は何も出さない。
     const solverEls = [...document.querySelectorAll<HTMLElement>('[data-solvers]')];
-    if (solverEls.length) {
+    if (SHOW_PEOPLE_COUNTS && solverEls.length) {
       const slugs = [...new Set(solverEls.map((el) => el.dataset.solvers ?? ''))];
       const mine = (slug: string) => {
         try {

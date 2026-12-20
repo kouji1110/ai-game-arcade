@@ -103,6 +103,7 @@ let game = null;
 let cur = null;
 let pace = lsGet(SLUG + ':pace') === 'keep' ? 'keep' : 'up';
 let upLv = 1;
+let upLvChosen = false; // 自分で選ぶまでは、たどり着いた一番上のレベルから始める
 let keepLv = Math.max(1, parseInt(lsGet(SLUG + ':keeplv') || '1', 10) || 1);
 let doneTimer = 0;
 
@@ -121,7 +122,9 @@ function el(tag, attrs, parent) {
 // ---------- タイトル ----------
 function levelOptions() {
   const best = loadBest();
-  return [1, 3, 6, 8, 10].filter((lv) => lv === 1 || best >= lv);
+  const opts = [1, 3, 6, 8, 10].filter((lv) => lv === 1 || best >= lv);
+  if (best > opts[opts.length - 1]) opts.push(best); // さいこう記録のレベルも選べる
+  return opts;
 }
 function renderTitle() {
   const ymd = jstYmd();
@@ -134,7 +137,7 @@ function renderTitle() {
   $('goDaily').classList.toggle('primary', !d.finished);
   $('goEndless').classList.toggle('primary', d.finished);
   const opts = levelOptions();
-  if (opts.indexOf(upLv) < 0) upLv = 1;
+  if (!upLvChosen || opts.indexOf(upLv) < 0) upLv = opts[opts.length - 1];
   if (opts.indexOf(keepLv) < 0) keepLv = 1;
   const lv = pace === 'keep' ? keepLv : upLv;
   if (pace === 'keep') $('endlessSub').textContent = 'レベル' + lv + 'のまま、次々に出てくる';
@@ -481,6 +484,7 @@ function solve() {
     }
   } else {
     g.cleared++;
+    if (g.level > loadBest()) upLvChosen = false;
     saveBest(g.level);
     publishRecord();
     postResult('流しそうめん ' + (g.keep ? 'Lv.' + g.level + 'のまま' : 'どんどん遊ぶ Lv.' + g.level + 'まで') + '\n' + g.cleared + '問、ぴったり分けました');
@@ -645,7 +649,10 @@ $('fromSeg').addEventListener('click', (e) => {
   if (pace === 'keep') {
     keepLv = lv;
     lsSet(SLUG + ':keeplv', String(lv));
-  } else upLv = lv;
+  } else {
+    upLv = lv;
+    upLvChosen = true;
+  }
   renderTitle();
   const again = $('fromSeg').querySelector('[data-lv="' + lv + '"]');
   if (again) again.focus();

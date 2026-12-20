@@ -1,0 +1,80 @@
+/* お気に入り: the button on a game's page and the strip on the home page and the game list. */
+.fav-btn {
+  min-height: 44px;
+  padding: 0 18px 0 14px;
+  font-size: var(--fs-sm);
+}
+
+.fav-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.fav-btn[aria-pressed='true'] {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.fav-btn[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+
+.fav-strip {
+  margin: 28px 0 44px;
+}
+
+.fav-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fav-tile {
+  display: grid;
+  gap: 8px;
+  padding: 8px 8px 12px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.fav-tile:hover {
+  background: var(--surface-2);
+}
+
+.fav-art {
+  display: block;
+  aspect-ratio: 16 / 10;
+  border-radius: calc(var(--r-md) - 4px);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.fav-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fav-tile strong {
+  padding: 0 4px;
+  font-family: var(--display);
+  font-size: var(--fs-base);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+@media (max-width: 560px) {
+  .fav-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

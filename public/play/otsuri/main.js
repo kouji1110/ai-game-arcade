@@ -37,6 +37,8 @@
   // 'up' = 解くたびにレベルが上がる / 'keep' = 選んだレベルのまま次々に出る
   let pace = Store.load('pace', 'up') === 'keep' ? 'keep' : 'up';
   let startLevel = 1;
+  let upLv = 1;
+  let upLvChosen = false; // 自分で選ぶまでは、たどり着いた一番上のレベルから始める
 
   function show(name) {
     screen = name;
@@ -98,13 +100,17 @@
     // 遊ぶレベル（そこまで進んだことがあるときだけ選べる）
     const reached = b ? b.level : 1;
     const opts = [1, 3, 6, 9, 12].filter((lv) => lv === 1 || reached >= lv);
+    if (reached > opts[opts.length - 1]) opts.push(reached); // さいこう記録のレベルも選べる
     if (opts.indexOf(startLevel) < 0) startLevel = 1;
+    if (!upLvChosen || opts.indexOf(upLv) < 0) upLv = opts[opts.length - 1];
+    const shown = pace === 'keep' ? startLevel : upLv;
     if (pace === 'keep') $('endless-status').textContent = 'レベル' + startLevel + 'のまま、次々に出てくる';
     else $('endless-status').textContent = b && b.score > 0 ? '最高 ぴったり' + b.score + '問（レベル' + b.level + '）' : '終わりなし。まちがいは' + LIVES + '回まで';
     for (const x of $('paceSeg').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x.dataset.pace === pace));
-    $('fromRow').hidden = pace !== 'keep' || opts.length < 2;
+    $('fromLabel').textContent = pace === 'keep' ? '遊ぶレベル' : 'はじめるレベル';
+    $('fromRow').hidden = opts.length < 2;
     $('fromSeg').innerHTML = opts
-      .map((lv) => '<button type="button" data-lv="' + lv + '" aria-pressed="' + (lv === startLevel) + '" aria-label="レベル' + lv + '">' + lv + '</button>')
+      .map((lv) => '<button type="button" data-lv="' + lv + '" aria-pressed="' + (lv === shown) + '" aria-label="レベル' + lv + (pace === 'keep' ? '' : 'から') + '">' + lv + '</button>')
       .join('');
     renderSound();
   }
@@ -229,16 +235,19 @@
     const count = (Store.load('runs', 0) || 0) + 1;
     Store.save('runs', count);
     const keep = pace === 'keep';
-    const lv = keep ? startLevel : 1;
+    const lv = keep ? startLevel : upLv;
     run = { mode: 'endless', keep, seed: Date.now().toString(36) + '-' + count, index: 0, level: lv, up: 0, score: 0, lives: LIVES, hints: HINTS, tipFor: lv };
     show('play');
-    Play.load(L.generate(run.level, run.seed + '#0'), { tip: 'レベル' + lv + '　' + LEVEL_TIPS[lv] });
+    Play.load(L.generate(run.level, run.seed + '#0'), { tip: 'レベル' + lv + (LEVEL_TIPS[lv] ? '　' + LEVEL_TIPS[lv] : '') });
   }
   function saveBest() {
     const b = Store.best();
     if (run.keep) return { isNew: false, before: b }; // このままの結果は、上げていく記録に混ぜない
     const isNew = run.score > 0 && (!b || run.score > b.score);
-    if (isNew) Store.save('best', { score: run.score, level: run.level });
+    if (isNew) {
+      Store.save('best', { score: run.score, level: run.level });
+      upLvChosen = false;
+    }
     return { isNew, before: b };
   }
   function finishEndless() {
@@ -446,9 +455,14 @@
   $('fromSeg').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    startLevel = Number(b.dataset.lv) || 1;
+    const lv = Number(b.dataset.lv) || 1;
+    if (pace === 'keep') startLevel = lv;
+    else {
+      upLv = lv;
+      upLvChosen = true;
+    }
     renderTitle();
-    const again = $('fromSeg').querySelector('[data-lv="' + startLevel + '"]');
+    const again = $('fromSeg').querySelector('[data-lv="' + lv + '"]');
     if (again) again.focus();
   });
   $('b-sound').addEventListener('click', toggleSound);

@@ -988,5 +988,23 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 135,
+    "due": 141,
+    "text": "第141回までに、「同じ年の4人」を作りかえるか、やめるかを決めて、どちらかを実行する（「全く面白くない」という声が届いた）",
+    "forecast": 55,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 135,
+    "due": 146,
+    "text": "第146回までに、展示室に新しい作品を1つ出す（12月13日から増えていない、という声が届いた）",
+    "forecast": 65,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

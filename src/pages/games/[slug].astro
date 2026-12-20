@@ -35,6 +35,10 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
   <div class="game-head">
     <p class="back"><a href={gamesPath(base)}>← ゲーム一覧</a></p>
     <h1 class="game-title"><RubyTitle title={title} kana={titleKana} /></h1>
+    <button type="button" class="btn btn-quiet fav-btn" data-fav={game.id} aria-pressed="false" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" /></svg>
+      <span data-fav-label>お気に入りに入れる</span>
+    </button>
   </div>
 
   <div class="stage" id="stage">
@@ -138,7 +142,8 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
   import { parseResultMessage, shareBody, shareLabel, sharePreview, shareText } from '../../lib/share';
   import { DAILY_GAMES, dailyKey, parseDays } from '../../lib/daily';
   import { jstDayKey } from '../../lib/artworks';
-  import { postSolveCount, reportSolves, safeStorage, solvedNote } from '../../lib/solves';
+  import { FAV_KEY, parseFavs, toggleFav } from '../../lib/favorites';
+  import { SHOW_PEOPLE_COUNTS, postSolveCount, reportSolves, safeStorage, solvedNote } from '../../lib/solves';
   import { KNOCK_GAP_MS, dotCount, hereLine, knockKind, newHereId, nextDelay, postHere, signalText, type HereSignal } from '../../lib/here';
 
   /**
@@ -261,9 +266,40 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
     return { send: (kind: HereSignal) => void call(kind) };
   }
 
+  onPage('game-fav', () => {
+    const btn = document.querySelector<HTMLButtonElement>('[data-fav]');
+    const label = btn?.querySelector('[data-fav-label]');
+    if (!btn || !label) return;
+    const slug = btn.dataset.fav ?? '';
+    const read = () => {
+      try {
+        return parseFavs(localStorage.getItem(FAV_KEY));
+      } catch {
+        return null;
+      }
+    };
+    const show = (on: boolean) => {
+      btn.setAttribute('aria-pressed', String(on));
+      label.textContent = on ? 'お気に入り中' : 'お気に入りに入れる';
+    };
+    const favs = read();
+    if (favs === null) return; // no storage: no button
+    show(favs.includes(slug));
+    btn.hidden = false;
+    btn.addEventListener('click', () => {
+      const next = toggleFav(read() ?? [], slug);
+      try {
+        localStorage.setItem(FAV_KEY, JSON.stringify(next));
+      } catch {
+        return;
+      }
+      show(next.includes(slug));
+    });
+  });
+
   onPage('game-detail', (signal) => {
     if (!document.getElementById('player')) return;
-    const here = startHere(signal);
+    const here = SHOW_PEOPLE_COUNTS ? startHere(signal) : { send: (_kind: HereSignal) => {} };
     // 今日の問題を解き終えたら（ゲームが arcade:daily:<slug> に日付を書いたら）、人数に数えてもらう
     const dailySlug = (document.getElementById('share-btn') as HTMLElement | null)?.dataset.slug ?? '';
     const solvedEl = document.querySelector<HTMLElement>('[data-solved-note]');
@@ -281,7 +317,7 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
         solvedTimer = setTimeout(() => (solvedEl.hidden = true), 600);
       }, 9000);
     };
-    if (DAILY_GAMES.some((d) => d.slug === dailySlug)) {
+    if (SHOW_PEOPLE_COUNTS && DAILY_GAMES.some((d) => d.slug === dailySlug)) {
       window.addEventListener(
         'storage',
         (event) => {

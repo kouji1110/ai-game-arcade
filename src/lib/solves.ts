@@ -8,6 +8,13 @@
 import { dailyKey, parseDays, shiftYmd } from './daily';
 import { VOTER_KEY, newVoterId } from './predictions';
 
+/**
+ * 人数を見せるもの（今日 ○人が解きました・○人目・いま同じゲームを開いている人と合図）を出すか。
+ * 2026-12-21、使った人の声「人が少ないので、何人目とかは不要」で止めた。止めているあいだは
+ * サーバーにも送らない。サーバーの API と表は残してあるので、人が増えたら true に戻せる。
+ */
+export const SHOW_PEOPLE_COUNTS = false;
+
 export const SOLVED_KEY = 'aga-solved';
 const MAX_SENT = 60;
 
