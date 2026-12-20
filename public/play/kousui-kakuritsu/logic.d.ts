@@ -27,3 +27,9 @@ export function signText(id: string, s: number): { name: string; text: string };
 export function cleanHist(raw: unknown): Record<string, [number, number]>;
 export function addHist(hist: unknown, p: number, rained: boolean): Record<string, [number, number]>;
 export function histRows(hist: unknown): { p: number; n: number; wet: number; rate: number }[];
+export function expectedScore(p: number, c: number): number;
+export function readSummary(
+  ps: number[],
+  days: { chance: number }[],
+): { mine: number; half: number; best: number; gap: number };
+export function gapWord(gap: number): string;

@@ -8,6 +8,9 @@ import {
   dailyRound,
   dayScore,
   effectWord,
+  expectedScore,
+  gapWord,
+  readSummary,
   histRows,
   makeRound,
   mulberry32,
@@ -107,5 +110,33 @@ describe('kousui-kakuritsu score and record', () => {
       { p: 70, n: 2, wet: 1, rate: 50 },
     ]);
     expect(cleanHist({ '70': [2, 9], '35': [1, 1], '10': 'x' })).toEqual({ '70': [2, 2] });
+  });
+});
+
+describe('kousui-kakuritsu luck-free score', () => {
+  it('is the average of the two outcomes and peaks at the true chance', () => {
+    expect(expectedScore(70, 0.7)).toBeCloseTo(0.7 * dayScore(70, true) + 0.3 * dayScore(70, false), 0);
+    expect(expectedScore(50, 0.2)).toBe(75);
+    expect(expectedScore(20, 0.2)).toBeGreaterThan(expectedScore(30, 0.2));
+    expect(expectedScore(20, 0.2)).toBeGreaterThan(expectedScore(10, 0.2));
+  });
+
+  it('does not change with the weather, and the calculated % is never beaten', () => {
+    const days = dailyRound('2026-12-20');
+    const calc = days.map((d) => Math.round(d.chance * 100));
+    const r = readSummary(calc, days);
+    expect(r.gap).toBe(0);
+    expect(r.mine).toBe(r.best);
+    expect(r.best).toBeGreaterThanOrEqual(r.half);
+    const flipped = days.map((d) => ({ ...d, rained: !d.rained }));
+    const ps = days.map(() => 80);
+    expect(readSummary(ps, flipped)).toEqual(readSummary(ps, days));
+    expect(readSummary(ps, days).mine).toBeLessThanOrEqual(r.best);
+  });
+
+  it('puts the average gap into plain words', () => {
+    expect(gapWord(0)).toBe('この町の空が読めています');
+    expect(gapWord(30)).toBe('まだ当てずっぽうに近い');
+    expect(readSummary([], []).gap).toBe(0);
   });
 });

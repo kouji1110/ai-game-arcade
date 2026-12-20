@@ -847,3 +847,31 @@ h3 {
     height: 40px;
   }
 }
+.luck {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.luck p {
+  margin: 0;
+  padding: 10px 8px;
+  border-radius: 16px;
+  background: var(--card);
+  text-align: center;
+  display: grid;
+  gap: 2px;
+}
+.luck span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sub);
+}
+.luck b {
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.luck b.minus {
+  color: var(--sub);
+}

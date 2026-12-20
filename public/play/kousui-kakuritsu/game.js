@@ -6,6 +6,8 @@ import {
   dailyRound,
   dayScore,
   effectWord,
+  gapWord,
+  readSummary,
   histRows,
   makeRound,
   signText,
@@ -66,7 +68,7 @@ function currentStreak() {
   }
   return n;
 }
-/** 今日の7日の結果 { date, score, half, calc } */
+/** 今日の7日の結果 { date, score, half, calc, gap } */
 function loadToday() {
   const o = readJson(SLUG + ':today');
   if (o && o.date === jstYmd() && typeof o.score === 'number') return o;
@@ -81,7 +83,7 @@ function publishRecord() {
   const today = loadToday();
   const best = loadBest();
   let label = '';
-  if (today) label = '今日の7日 ' + today.score + '点';
+  if (today) label = '今日の7日 ' + today.score + '点' + (typeof today.gap === 'number' ? '・ずれ' + today.gap + '%' : '');
   else if (best) label = '14日 さいこう ' + best + '点';
   else return;
   const st = currentStreak();
@@ -397,21 +399,22 @@ function finish() {
   const half = S.days.reduce((a, d) => a + dayScore(50, d.rained), 0);
   const calc = S.days.reduce((a, d) => a + dayScore(Math.round(d.chance * 100), d.rained), 0);
   const max = n * 100;
+  const rd = readSummary(S.ps, S.days);
   let headline = '';
   if (S.mode === 'daily') {
     const first = !loadToday();
-    if (first) lsSet(SLUG + ':today', JSON.stringify({ date: S.ymd, score: mine, half, calc }));
+    if (first) lsSet(SLUG + ':today', JSON.stringify({ date: S.ymd, score: mine, half, calc, gap: rd.gap }));
     addDay(S.ymd);
   } else if (mine > loadBest()) {
     lsSet(SLUG + ':best', String(mine));
     headline = '<p class="badge">14日の、さいこうの点です</p>';
   }
   publishRecord();
-  const diffHalf = mine - half;
+  const luck = mine - rd.mine;
   let say = '';
-  if (diffHalf < 0) say = '「いつも50%」より低い点でした。言い切りすぎた日が、点をけずっています。';
-  else if (mine >= calc - 15) say = '計算した%で言う人と、ほぼ同じ点。この町の空が読めています。';
-  else say = '「いつも50%」には勝ちました。どのしるしが効くかが分かると、まだ伸びます。';
+  if (rd.mine < rd.half) say = '運を抜くと「いつも50%」より低い点。言い切りすぎた日が、点をけずっています。';
+  else if (rd.gap <= 6) say = '計算した%とほとんど同じ。この町の空が読めています。';
+  else say = '運を抜くと「いつも50%」には勝っています（' + gapWord(rd.gap) + '）。どのしるしが効くかが分かると、まだ伸びます。';
   // 見たしるしの効きめ（強い順）
   const seen = new Map();
   S.days.forEach((d) =>
@@ -440,12 +443,20 @@ function finish() {
     <p class="eyebrow">${S.mode === 'daily' ? S.ymd.slice(5).replace('-', '月') + '日の、今日の7日' : '14日つづける'}</p>
     <h2 class="score"><b>${mine}</b>点<small>／${max}</small></h2>
     ${headline}
-    <p class="say">${say}</p>
-    <div class="cmps">
-      ${bar('あなた', mine, max, 'me')}
-      ${bar('いつも50%と言う人', half, max)}
-      ${bar('しるしから計算した%で言う人', calc, max)}
+    <div class="luck">
+      <p><span>運を抜くと</span><b>${rd.mine}点</b></p>
+      <p><span>空の運</span><b class="${luck < 0 ? 'minus' : 'plus'}">${luck < 0 ? '−' + -luck : '＋' + luck}点</b></p>
+      <p><span>計算とのずれ</span><b>平均 ${rd.gap}%</b></p>
     </div>
+    <p class="say">${say}</p>
+    <p class="note">「運を抜いた点」は、その日ほんとうに降る確率のもとで、あなたの%が平均して取れる点です。降ったかどうかに左右されないので、読みのうまさだけが出ます。</p>
+    <h3>運を抜いた点でくらべる</h3>
+    <div class="cmps">
+      ${bar('あなた', rd.mine, max, 'me')}
+      ${bar('いつも50%と言う人', rd.half, max)}
+      ${bar('しるしから計算した%で言う人', rd.best, max)}
+    </div>
+    <p class="note">本当の点では「いつも50%」は${half}点、「計算した%」は${calc}点でした。</p>
     ${S.mode === 'daily' ? `<p class="streak">${st >= 2 ? st + '日続けています' : '今日が1日目。あしたは別の空です'}</p>` : ''}
     <h3>放送した日</h3>
     <ol class="days">${dayRows}</ol>
@@ -465,9 +476,11 @@ function finish() {
     (S.mode === 'daily' ? '降水確率 ' + S.ymd.slice(5).replace('-', '/') + ' 今日の7日' : '降水確率 14日') +
       '\n' +
       mine +
-      '点（いつも50%なら' +
-      half +
-      '点）\n' +
+      '点（運を抜くと' +
+      rd.mine +
+      '点・ずれ平均' +
+      rd.gap +
+      '%）\n' +
       S.ps.join(' ') +
       '\n' +
       strip,
@@ -512,6 +525,7 @@ function helpHtml() {
   </tbody></table>
   <p><b>50%はいつも75点</b>。言い切ると、当たれば少し増え、外れると大きく減ります。だから「本当にそう思う%」をそのまま言うのが、いちばん点が伸びます。</p>
   <p>町の空には決まりがあります。効くしるしと、何の関係もないしるしがまじっています。1回終わると、見たしるしの効きめが分かります。</p>
+  <p>7日だけだと、たまたま外れる日もあります。終わりの画面の<b>「運を抜いた点」</b>は、その日ほんとうに降る確率のもとで、あなたの%が平均して取れる点です。降ったかどうかに左右されないので、読みのうまさだけが出ます。</p>
   <p class="small">操作: ＋−のボタン、下の目もりを押す・なぞる。キーボードは ←→ で10%ずつ、数字キーで 0〜90%、Enter で放送。</p>`;
 }
 

@@ -253,3 +253,46 @@ export function histRows(hist) {
     .sort((a, b) => a - b)
     .map((p) => ({ p, n: h[p][0], wet: h[p][1], rate: Math.round((100 * h[p][1]) / h[p][0]) }));
 }
+
+/**
+ * 運を抜いた点（見込みの点）。その日に本当に降る確率 c（0〜1）のもとで、p% と言ったときに平均して取れる点。
+ * 降ったか降らなかったかに左右されない。p が c に近いほど高い。
+ */
+export function expectedScore(p, c) {
+  const q = p / 100;
+  return 100 * (1 - (c * (q - 1) * (q - 1) + (1 - c) * q * q));
+}
+
+/**
+ * 1回分の読み: ps（言った%）と days（その日の chance）から、
+ * 見込みの点（あなた・いつも50%・計算どおり）と、計算した%からの平均のずれ（%）。
+ */
+export function readSummary(ps, days) {
+  let mine = 0;
+  let half = 0;
+  let best = 0;
+  let gap = 0;
+  const n = Math.min(ps.length, days.length);
+  for (let i = 0; i < n; i++) {
+    const c = days[i].chance;
+    const calc = Math.round(c * 100);
+    mine += expectedScore(ps[i], c);
+    half += expectedScore(50, c);
+    best += expectedScore(calc, c);
+    gap += Math.abs(ps[i] - calc);
+  }
+  return {
+    mine: Math.round(mine),
+    half: Math.round(half),
+    best: Math.round(best),
+    gap: n ? Math.round(gap / n) : 0,
+  };
+}
+
+/** 平均のずれ（%）を、ふつうの言葉で。 */
+export function gapWord(gap) {
+  if (gap <= 6) return 'この町の空が読めています';
+  if (gap <= 12) return 'かなり読めています';
+  if (gap <= 20) return '半分くらい読めています';
+  return 'まだ当てずっぽうに近い';
+}
