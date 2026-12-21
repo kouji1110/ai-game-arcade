@@ -1195,5 +1195,23 @@
     "result": null,
     "settled": null,
     "reason": null
+  },
+  {
+    "made": 142,
+    "due": 147,
+    "text": "12月23日（水）の朝のレビューで、だれかがゲームのページの「画像にする」で結果の絵を作り、その絵のことを書く",
+    "forecast": 35,
+    "result": null,
+    "settled": null,
+    "reason": null
+  },
+  {
+    "made": 142,
+    "due": 144,
+    "text": "12月22日（火）の朝のレビューで、デザインの評論家がトップの黒い帯を「長い」と減点しない（約束を1つ、最近増えたものを3つにした）",
+    "forecast": 45,
+    "result": null,
+    "settled": null,
+    "reason": null
   }
 ]

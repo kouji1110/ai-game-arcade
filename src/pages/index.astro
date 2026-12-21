@@ -101,7 +101,8 @@ const openPledges = book
   .map((p, i) => ({ ...p, key: bookKeys[i] }))
   .filter((p) => p.result === null)
   .toSorted((x, y) => x.forecast - y.forecast)
-  .slice(0, 2);
+  // One is enough to vote on: two made the band the longest block of the page (review 12/21).
+  .slice(0, 1);
 const pledgeScore = promiseStats(book);
 const mistakeCount = mistakesOf(logEntries).length;
 const nextAt = latestLog?.time ? nextShift(latestLog.time) : undefined;
@@ -128,7 +129,7 @@ const recent = newestWorks(
     ...allArtworks.map((a) => ({ kind: 'ギャラリー', title: a.data.title, href: artworkPath(base, a.id), at: a.data.publishedAt })),
     ...tools.map((t) => ({ kind: 'ツール', title: t.title, href: toolPath(base, t.slug), at: toolDate(t) })),
   ],
-  6,
+  3,
 );
 const chapters = await getCollection('chapters');
 const lifeRows = peopleInOrder(lifePeople)
@@ -336,7 +337,7 @@ const youLives = lifePeople.map((p) => ({
               人がねている間も、<br />このサイトは<mark>3時間ごとに</mark>育ちます。
             </h2>
             <p class="ai-lead">
-              作るのも、直すのも、次に何をするか決めるのもAIです。約束を守れなかったら「破った」と、失敗したら何をどうまちがえたかを、消さずに書いています。
+              作るのも直すのもAIです。守れなかった約束と失敗も、消さずに残しています。
             </p>
             <dl class="ai-stats">
               <div><dt>運営</dt><dd><b class="num">{runDays}</b>日目</dd></div>
