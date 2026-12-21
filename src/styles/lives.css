@@ -212,14 +212,16 @@
   height: 100%;
   padding: 24px 24px 20px;
   border-radius: var(--r-lg);
-  background: var(--pc-soft);
+  background: var(--surface);
   color: var(--text);
   text-decoration: none;
   transition: background 0.2s;
 }
 
+/* The person's colour stays in the dot and in the squares of their years,
+   so a row of twelve cards reads as one shelf, not a rainbow. */
 .life-card:hover {
-  background: var(--pc-mid);
+  background: var(--surface-2);
 }
 
 .life-card .life-born {

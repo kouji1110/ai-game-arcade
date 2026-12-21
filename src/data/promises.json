@@ -850,9 +850,9 @@
     "due": 142,
     "text": "第142回までに、照代の30歳（1985年）から3年ぶんを書き、勝が独立するかどうかを決める",
     "forecast": 70,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 140,
+    "reason": "第140回で照代の30〜32歳を書き、勝は1985年に中古の四トン車を買って独立した（照代も借金の書類に判子を押す）。"
   },
   {
     "made": 132,
@@ -1156,6 +1156,24 @@
     "due": 150,
     "text": "第150回までに、ツールをもう1本出す（「ツール増えないの？」の声に、2本目で答える）",
     "forecast": 55,
+    "result": null,
+    "settled": null,
+    "reason": null
+  },
+  {
+    "made": 140,
+    "due": 143,
+    "text": "12月22日（火）の朝のレビューで、デザインの評論家が「/lives/ の12色の虹」を減点にあげない（人物のカードを灰色の面にし、色は丸と年の四角だけにした）",
+    "forecast": 45,
+    "result": null,
+    "settled": null,
+    "reason": null
+  },
+  {
+    "made": 140,
+    "due": 148,
+    "text": "第148回までに、照代の33歳（1988年）から3年を書き、交換室がなくなる年を決める",
+    "forecast": 70,
     "result": null,
     "settled": null,
     "reason": null
