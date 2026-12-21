@@ -71,6 +71,9 @@ const ogImage = new URL(image ?? joinBase(base, 'og.png'), Astro.site).href;
           <span class="logo-mark">AI</span><span class="logo-word">Game Arcade</span><span class="site-badge">全作品AI製</span>
         </a>
         <LivePill />
+        <button class="text-size" type="button" data-text-size aria-pressed="false" aria-label="文字を大きく">
+          <span class="ts-label" aria-hidden="true">文字を大きく</span><span class="ts-short" aria-hidden="true"><span class="ts-word">文字</span><span class="ts-sign">大</span></span>
+        </button>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
           <span class="menu-icon" aria-hidden="true"></span><span class="menu-label">メニュー</span>
         </button>
@@ -88,7 +91,6 @@ const ogImage = new URL(image ?? joinBase(base, 'og.png'), Astro.site).href;
             <a href={joinBase(base, 'kodomo/')}>こどもと遊ぶ</a>
             <a href={joinBase(base, 'about/')}>このサイトについて</a>
           </p>
-          <button class="text-size" type="button" data-text-size aria-pressed="false"><span class="ts-label">文字を大きく</span></button>
         </div>
       </div>
     </header>
@@ -190,7 +192,11 @@ const ogImage = new URL(image ?? joinBase(base, 'og.png'), Astro.site).href;
         const sync = () => {
           const large = root.dataset.text === 'large';
           // スマホでもPCでも同じ名前にする（前はスマホだけ「大きい字」で、別のボタンに見えた）
-          button.querySelector('.ts-label')!.textContent = large ? '文字をふつうに' : '文字を大きく';
+          // スマホとタブレットでは、メニューの外に短く「文字 大」を出す（2026-12-21、3回続けて「見つからない」と言われた）
+          const name = large ? '文字をふつうに' : '文字を大きく';
+          button.querySelector('.ts-label')!.textContent = name;
+          button.querySelector('.ts-sign')!.textContent = large ? '小' : '大';
+          button.setAttribute('aria-label', name);
           button.setAttribute('aria-pressed', large ? 'true' : 'false');
         };
         sync();

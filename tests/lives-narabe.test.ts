@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alongside, parseBorn, type NarabePerson } from '../src/lib/lives-narabe';
+import { alongside, nearestPeer, parseBorn, type NarabePerson } from '../src/lib/lives-narabe';
 
 const a: NarabePerson = { id: 'a', short: 'A', born: 1934, hue: 10, lines: { '56': 'A56', '36': 'A36' } };
 const b: NarabePerson = { id: 'b', short: 'B', born: 1977, hue: 20, lines: { '13': 'B13', '36': 'B36' } };
@@ -33,5 +33,17 @@ describe('alongside', () => {
     const r = alongside([c], 1990, 2026);
     expect(r.bornYear).toEqual([]);
     expect(r.sameAge).toEqual([]);
+  });
+});
+
+describe('nearestPeer', () => {
+  it('finds the person born closest to the visitor and says how far', () => {
+    expect(nearestPeer([a, b, c], 1990)).toMatchObject({ id: 'c', label: 'あなたより5歳下' });
+    expect(nearestPeer([a, b, c], 1977)).toMatchObject({ id: 'b', label: '同じ年の生まれ' });
+    expect(nearestPeer([a, b, c], 1940)).toMatchObject({ id: 'a', born: 1934, label: 'あなたより6歳上' });
+  });
+  it('breaks a tie toward the older person and handles an empty cast', () => {
+    expect(nearestPeer([c, b], 1986)?.id).toBe('b');
+    expect(nearestPeer([], 1990)).toBeUndefined();
   });
 });

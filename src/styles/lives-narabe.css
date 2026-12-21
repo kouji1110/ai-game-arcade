@@ -1,13 +1,13 @@
 /* いくつもの一生: 「あなたの一生と並べる」 (the lives lined up against the visitor's birth year). */
 .narabe {
-  margin: 8px 0 48px;
+  margin: 0 0 40px;
   padding: clamp(20px, 4vw, 36px);
   border-radius: var(--r-lg);
   background: var(--hi-soft);
 }
 
 .narabe h2 {
-  margin: 0 0 8px;
+  margin: 0 0 16px;
   font-family: var(--display);
   font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
   font-weight: 800;
@@ -121,4 +121,67 @@
   margin: 20px 0 0;
   color: var(--muted);
   font-size: var(--fs-sm);
+}
+
+/* The person born closest to the visitor: the first one to read. */
+.narabe-peer {
+  display: grid;
+  gap: 6px;
+  margin: 24px 0 0;
+  padding: 18px 22px;
+  border-radius: var(--r-md);
+  background: var(--pc-soft);
+  color: var(--pc-ink);
+  text-decoration: none;
+}
+
+.narabe-peer[hidden] {
+  display: none;
+}
+
+.narabe-peer-k {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.narabe-peer-name {
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.narabe-peer-meta {
+  font-weight: 700;
+}
+
+.narabe-peer-go {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  background: var(--pc);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.narabe-peer:hover .narabe-peer-meta {
+  font-weight: 700;
+}
+
+.narabe-peer-go {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* The numbers and the two ways in, under the birth-year box. */
+.lives-about {
+  margin: 0 0 56px;
+}
+
+.lives-about .lives-stats {
+  margin-top: 0;
 }

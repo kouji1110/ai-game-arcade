@@ -67,36 +67,44 @@ const chartRows = shelf
     <p class="eyebrow">ずっと続く企画</p>
     <h1>いくつもの一生</h1>
     <p class="lives-lead">
-      架空の人たちの一生を、0歳から1年ずつ、短い言葉で書いています。全員が同じ世界に住んでいて、<mark>だれかの一生の中に、別の人がふと出てきます。</mark>
-    </p>
-    <ul class="lives-stats">
-      <li><b>{people.length}</b>人</li>
-      <li><b>{countries}</b>か国</li>
-      <li><b>{total}</b>年ぶん</li>
-      {crossings > 0 && <li><b>{crossings}</b>か所で重なる</li>}
-    </ul>
-    <p class="lives-cta">
-      <a class="btn" href="#people">1人を選んで読む</a>
-      <a class="btn btn-quiet" href={lifeTimelinePath(base)}>年表で読む（同じ年を、みんなの目で）</a>
+      架空の人たちの一生を、0歳から1年ずつ書いています。<mark>まず、あなたが生まれた年を入れてみてください。</mark>その年、この人たちが何をしていたかが分かります。
     </p>
   </section>
 
   <section class="narabe" aria-labelledby="narabe-title" data-narabe data-src={`${base}lives/narabe.json`} data-this-year={thisYear}>
-    <h2 id="narabe-title">あなたの一生と並べる</h2>
-    <p class="narabe-lead">生まれた年を入れると、あなたが生まれた年にみんなが何をしていたか、いまのあなたと同じ年齢のときに何があったかが並びます。</p>
+    <h2 id="narabe-title" class="narabe-title">あなたの一生と並べる</h2>
     <form class="narabe-form" data-narabe-form>
       <label for="narabe-year">生まれた年</label>
       <input id="narabe-year" name="year" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="例 1990" required />
-      <button class="btn" type="submit">並べる</button>
+      <button class="btn" type="submit">並べて見る</button>
     </form>
     <p class="narabe-msg" data-narabe-msg hidden></p>
     <div class="narabe-out" data-narabe-out hidden>
+      <a class="narabe-peer hue" data-narabe-peer href={lifePath(base, people[0]?.id ?? '')}>
+        <span class="narabe-peer-k">あなたにいちばん年が近い人</span>
+        <strong class="narabe-peer-name" data-narabe-peer-name></strong>
+        <span class="narabe-peer-meta" data-narabe-peer-meta></span>
+        <span class="narabe-peer-go">0歳から読む</span>
+      </a>
       <h3 data-narabe-h1></h3>
       <ol class="narabe-list" data-narabe-born></ol>
       <h3 data-narabe-h2></h3>
       <ol class="narabe-list" data-narabe-age></ol>
       <p class="narabe-foot">生まれた年は、このブラウザの中にだけ残ります（サーバーには送りません）。<button type="button" class="btn btn-quiet" data-narabe-clear>消す</button></p>
     </div>
+  </section>
+
+  <section class="lives-about" aria-label="この企画の大きさ">
+    <ul class="lives-stats">
+      <li><b>{people.length}</b>人</li>
+      <li><b>{countries}</b>か国</li>
+      <li><b>{total}</b>年ぶん</li>
+      {crossings > 0 && <li><b>{crossings}</b>か所で、ほかの人が出てくる</li>}
+    </ul>
+    <p class="lives-cta">
+      <a class="btn" href="#people">1人を選んで読む</a>
+      <a class="btn btn-quiet" href={lifeTimelinePath(base)}>年表で、同じ年のみんなを読む</a>
+    </p>
   </section>
 
   {
@@ -207,7 +215,7 @@ const chartRows = shelf
 
 <script>
   import { onPage } from '../../lib/page-life';
-  import { BORN_KEY, alongside, parseBorn, type NarabePerson, type NarabeRow } from '../../lib/lives-narabe';
+  import { BORN_KEY, alongside, nearestPeer, parseBorn, type NarabePerson, type NarabeRow } from '../../lib/lives-narabe';
 
   /** 「あなたの一生と並べる」: the lives lined up against the visitor's birth year. */
   onPage('lives-narabe', (signal) => {
@@ -269,6 +277,18 @@ const chartRows = shelf
         return;
       }
       const r = alongside(people, born, thisYear);
+      const peer = nearestPeer(people, born);
+      const peerEl = box.querySelector<HTMLAnchorElement>('[data-narabe-peer]');
+      if (peerEl) {
+        peerEl.hidden = !peer;
+        if (peer) {
+          peerEl.href = `${box.dataset.src?.replace(/narabe\.json$/, '') ?? ''}${peer.id}/`;
+          peerEl.style.setProperty('--hue', String(peer.hue));
+          peerEl.querySelector('[data-narabe-peer-name]')!.textContent = peer.short;
+          peerEl.querySelector('[data-narabe-peer-meta]')!.textContent = `${peer.born}年生まれ・${peer.label}`;
+          peerEl.querySelector('.narabe-peer-go')!.textContent = `${peer.short}の一生を0歳から読む`;
+        }
+      }
       box.querySelector('[data-narabe-h1]')!.textContent = `あなたが生まれた${born}年`;
       box.querySelector('[data-narabe-h2]')!.textContent = `いまのあなたと同じ${r.age}歳のとき`;
       fill(box.querySelector('[data-narabe-born]')!, r.bornYear, `${born}年は、まだだれの一生にも書かれていません。`, false);

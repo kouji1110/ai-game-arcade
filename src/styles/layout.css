@@ -194,6 +194,10 @@
   color: var(--on-hi);
 }
 
+.ts-short {
+  display: none;
+}
+
 @media (min-width: 1181px) {
   .live {
     order: 2;
@@ -378,16 +382,54 @@
     text-decoration: none;
   }
 
+  /* 文字を大きく: outside the menu, next to it, as a short 「文字 大」 (the full name is the aria-label). */
   .text-size {
-    min-height: 44px;
-    padding: 0 16px;
-    font-size: var(--fs-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 40px;
+    padding: 0 10px;
+    border: 0;
+    background: var(--surface);
+    font-family: var(--display);
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .ts-label {
+    display: none;
+  }
+
+  .ts-short {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+  }
+
+  .ts-word {
+    font-size: var(--fs-xs);
+  }
+
+  .ts-sign {
+    font-size: var(--fs-lg);
   }
 }
 
 @media (max-width: 420px) {
   .site-badge {
     display: none;
+  }
+
+  /* Phones: the yellow 「AI」 mark stands for the site name, so the row has room for 「文字 大」
+     (the name is still read out). */
+  .logo-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 
   .live-run {

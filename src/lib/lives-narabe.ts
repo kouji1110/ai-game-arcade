@@ -57,3 +57,33 @@ export function alongside(people: readonly NarabePerson[], born: number, thisYea
     people.map((p) => row(p, f(p))).filter((r): r is NarabeRow => r !== undefined);
   return { bornYear: pick((p) => born - p.born), sameAge: pick(() => age), age };
 }
+
+export interface Peer {
+  id: string;
+  short: string;
+  hue: number;
+  born: number;
+  /** 「同じ年の生まれ」「あなたより3歳上」「あなたより2歳下」 */
+  label: string;
+}
+
+/**
+ * The person born closest to the visitor: the one to start reading from (a stranger becomes
+ * someone who is roughly your age). Ties go to the older person, then to the order of `people`.
+ */
+export function nearestPeer(people: readonly NarabePerson[], born: number): Peer | undefined {
+  let best: NarabePerson | undefined;
+  for (const p of people) {
+    if (!best) {
+      best = p;
+      continue;
+    }
+    const d = Math.abs(p.born - born);
+    const bd = Math.abs(best.born - born);
+    if (d < bd || (d === bd && p.born < best.born)) best = p;
+  }
+  if (!best) return undefined;
+  const diff = born - best.born;
+  const label = diff === 0 ? '同じ年の生まれ' : diff > 0 ? `あなたより${diff}歳上` : `あなたより${-diff}歳下`;
+  return { id: best.id, short: best.short, hue: best.hue, born: best.born, label };
+}
