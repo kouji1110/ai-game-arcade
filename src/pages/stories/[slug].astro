@@ -441,6 +441,12 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
         bar.querySelector('[data-shiori-close]')?.addEventListener('click', () => {
           bar.hidden = true;
         });
+        // Came from 「続きから読む」 on the stories list: go straight to the bookmark.
+        if (location.hash === '#tsuzuki') {
+          bar.hidden = true;
+          history.replaceState(history.state, '', location.pathname + location.search);
+          window.setTimeout(() => goTo(resume), 150);
+        }
       }
       window.addEventListener('scroll', onScroll, { passive: true, signal });
       scroller?.addEventListener('scroll', onScroll, { passive: true });

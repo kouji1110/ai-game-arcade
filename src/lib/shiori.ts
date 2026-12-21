@@ -69,3 +69,33 @@ export function resumePosition(entry: ShioriEntry | undefined): number | undefin
   if (!entry || entry.p < RESUME_FROM || entry.p >= DONE_AT) return undefined;
   return entry.p;
 }
+
+/** One readable thing on the stories shelf, in shelf order. `next` is the following episode. */
+export interface ShelfItem {
+  id: string;
+  next?: string;
+}
+
+/**
+ * What the 「続きから」 bar on the stories list should offer: the most recently touched story the
+ * visitor has not finished (`resume`), or, when they finished an episode, the next one they have
+ * not finished (`next`). Undefined when there is nothing to come back to.
+ */
+export function continueTarget(
+  shiori: Shiori,
+  items: readonly ShelfItem[],
+): { id: string; kind: 'resume' | 'next' } | undefined {
+  const byId = new Map(items.map((i) => [i.id, i]));
+  const touched = Object.entries(shiori)
+    .filter(([id]) => byId.has(id))
+    .toSorted((a, b) => b[1].at - a[1].at);
+  for (const [id, entry] of touched) {
+    const state = shioriState(entry);
+    if (state === 'reading') return { id, kind: 'resume' };
+    if (state !== 'done') continue;
+    const next = byId.get(id)?.next;
+    if (next && shioriState(shiori[next]) !== 'done') return { id: next, kind: 'next' };
+    // Finished and nothing follows: an older unfinished story may still be worth offering.
+  }
+  return undefined;
+}

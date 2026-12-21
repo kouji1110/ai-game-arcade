@@ -13,6 +13,17 @@ const shorts = shelf.filter((e) => e.kind === 'story');
 const base = import.meta.env.BASE_URL;
 const people = publishedPeople(await getCollection('people'));
 const lifeYears = people.reduce((n, p) => n + p.data.years.length, 0);
+/** For the 「続きから」 bar: every readable item in shelf order, with the episode that follows. */
+const shelfData = shelf.flatMap((entry) =>
+  entry.kind === 'story'
+    ? [{ id: entry.story.id, title: entry.story.data.title, href: storyPath(base, entry.story.id) }]
+    : entry.episodes.map((e, i) => ({
+        id: e.id,
+        title: `${entry.series} 第${e.data.episode ?? i + 1}話「${e.data.title}」`,
+        href: storyPath(base, e.id),
+        next: entry.episodes[i + 1]?.id,
+      })),
+);
 const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
 ---
 
@@ -23,18 +34,55 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
   </section>
   {
     stories.length > 0 && (
-      <nav class="tag-list story-jump" aria-label="このページの中">
-        {serials.length > 0 && (
-          <a href="#rensai">
-            連載 <small>{serials.length}</small>
+      <section class="bookshelf" aria-label="本棚" data-shelf={JSON.stringify(shelfData)}>
+        <div class="shelf-continue" data-continue hidden>
+          <p class="shelf-continue-text">
+            <span class="eyebrow" data-continue-kind>読みかけ</span>
+            <span class="shelf-continue-title" data-continue-title />
+          </p>
+          <a class="btn btn-hi" data-continue-go href={storyPath(base, stories[0].id)}>
+            続きから読む
           </a>
-        )}
-        {shorts.length > 0 && (
-          <a href="#yomikiri">
-            読み切り <small>{shorts.length}</small>
-          </a>
-        )}
-      </nav>
+        </div>
+        <ol class="books">
+          {shelf.map((entry) => {
+            const isSeries = entry.kind === 'series';
+            const head = isSeries ? entry.episodes[0] : entry.story;
+            const title = isSeries ? entry.series : entry.story.data.title;
+            const parts = isSeries ? entry.episodes : [entry.story];
+            const minutes = readingMinutes(parts.reduce((n, e) => n + countChars(e.body ?? ''), 0));
+            const kicker = isSeries ? (entry.complete ? `完結・全${parts.length}話` : `連載中・${parts.length}話`) : '読み切り';
+            return (
+              <li>
+                <a
+                  class:list={['book', { 'book-series': isSeries }]}
+                  href={storyPath(base, head.id)}
+                  data-new-id={parts.map((e) => `s:${e.id}`).join(' ')}
+                >
+                  <span class="book-cover">
+                    <span class="book-kicker">{kicker}</span>
+                    <span class:list={['book-title', { 'book-title-long': [...title].length >= 8 }]}>{title}</span>
+                    <span class="book-foot">
+                      約<span class="num">{minutes}</span>分
+                    </span>
+                  </span>
+                  <span
+                    class="book-cap"
+                    data-mark-for={isSeries ? undefined : head.id}
+                    data-mark-series={isSeries ? JSON.stringify(parts.map((e) => e.id)) : undefined}
+                  >
+                    <span class="chip new-chip">新着</span>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+        <p class="shelf-more">
+          {serials.length > 0 && <a href="#rensai">連載のくわしい一覧</a>}
+          {shorts.length > 0 && <a href="#yomikiri">読み切りのくわしい一覧</a>}
+        </p>
+      </section>
     )
   }
   {
@@ -163,6 +211,33 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
 <script>
   import { onPage } from '../../lib/page-life';
   import { BANDS, HOURS_KEY, parseHours } from '../../lib/hourly';
+  import { SHIORI_KEY, continueTarget, parseShiori } from '../../lib/shiori';
+
+  /** 「読みかけ」 bar over the shelf: the story to come back to, from this browser's しおり. */
+  onPage('stories-continue', () => {
+    const shelf = document.querySelector<HTMLElement>('[data-shelf]');
+    const bar = shelf?.querySelector<HTMLElement>('[data-continue]');
+    if (!shelf || !bar) return;
+    let items: { id: string; title: string; href: string; next?: string }[] = [];
+    let target: ReturnType<typeof continueTarget>;
+    try {
+      items = JSON.parse(shelf.dataset.shelf ?? '[]');
+      target = continueTarget(parseShiori(localStorage.getItem(SHIORI_KEY)), items);
+    } catch {
+      return;
+    }
+    const item = target && items.find((i) => i.id === target.id);
+    if (!target || !item) return;
+    const kind = bar.querySelector('[data-continue-kind]');
+    const title = bar.querySelector('[data-continue-title]');
+    const go = bar.querySelector<HTMLAnchorElement>('[data-continue-go]');
+    if (!kind || !title || !go) return;
+    kind.textContent = target.kind === 'resume' ? '読みかけ' : '次の話';
+    title.textContent = item.title;
+    go.href = target.kind === 'resume' ? `${item.href}#tsuzuki` : item.href;
+    go.textContent = target.kind === 'resume' ? '続きから読む' : '次の話を読む';
+    bar.hidden = false;
+  });
 
   /** 「6つのうち2つ読みました（まだ: 夕方・夜）」 under stories that open by the clock. */
   onPage('stories-hours', () => {

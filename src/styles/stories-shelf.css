@@ -1,0 +1,163 @@
+/* The bookshelf at the top of /stories/: one cover per serial or story, and the 「続きから」 bar. */
+
+.bookshelf {
+  margin-bottom: 40px;
+}
+
+.shelf-continue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 20px;
+  padding: 16px 20px;
+  border-radius: var(--r-lg);
+  background: var(--hi-soft);
+}
+
+.shelf-continue[hidden] {
+  display: none;
+}
+
+.shelf-continue-text {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  min-width: 0;
+}
+
+.shelf-continue-title {
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.books {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 20px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.book {
+  display: grid;
+  gap: 8px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.book-cover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 5 / 9;
+  container-type: inline-size;
+  padding: 10px 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  overflow: hidden;
+  transition: transform 0.15s ease;
+}
+
+/* Serials are the dark books: black in the light theme, near-white in the dark one. */
+.book-series .book-cover {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.book:hover .book-cover {
+  transform: translateY(-3px);
+}
+
+.book:focus-visible {
+  outline: none;
+}
+
+.book:focus-visible .book-cover {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.book-kicker {
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+  line-height: 1.3;
+  opacity: 0.75;
+}
+
+.book-title {
+  flex: 1;
+  align-self: center;
+  margin: 8px 0 6px;
+  writing-mode: vertical-rl;
+  font-family: var(--display);
+  /* cqw, not cqi: in vertical text the inline axis is the height. */
+  font-size: min(18cqw, var(--fs-xl));
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+}
+
+/* Eight characters or more: one column still, a size down. */
+.book-title-long {
+  font-size: min(15cqw, var(--fs-lg));
+}
+
+.book-foot {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  opacity: 0.75;
+}
+
+.book-series .book-foot::before {
+  content: '';
+  display: block;
+  width: 24px;
+  height: 4px;
+  margin-bottom: 6px;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+}
+
+.book-cap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 22px;
+}
+
+.shelf-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 20px 0 0;
+}
+
+.shelf-more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+@media (min-width: 720px) {
+  .books {
+    grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+    gap: 24px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-cover {
+    transition: none;
+  }
+}
+
+.book.is-new > .book-cap .new-chip {
+  display: inline-flex;
+}
