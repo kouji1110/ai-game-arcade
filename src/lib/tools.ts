@@ -45,6 +45,14 @@ export const TOOLS: Tool[] = [
     draft: false,
     aiTools: ['Claude Opus 5.5'],
   },
+  {
+    slug: 'warikan',
+    title: 'もめない割り勘',
+    summary: '飲んだ人・飲まない人、多めに出す人がいても、合計がぴったり合う割り勘。一人ずつの「なぜこの金額か」と、トークに貼る文が出ます。',
+    publishedAt: '2026-12-22',
+    draft: false,
+    aiTools: ['Claude Opus 5.5', 'Claude Sonnet 5.5'],
+  },
 ];
 
 /** 下書きをのぞき、新しい順（同じ日はタイトル順）。新しい配列を返す。 */

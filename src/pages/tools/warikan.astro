@@ -1,0 +1,332 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import { TOOLS } from '../../lib/tools';
+import { toolsPath } from '../../lib/paths';
+
+const tool = TOOLS.find((t) => t.slug === 'warikan')!;
+const base = import.meta.env.BASE_URL;
+const units = [1, 10, 100, 500];
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <header class="tool-head">
+    <p class="back"><a href={toolsPath(base)}>← ツール一覧</a></p>
+    <h1>{tool.title}</h1>
+    <p>飲んだ人も飲まない人も、多めに出す人がいても、合計がぴったり合います。一人ずつ「なぜこの金額か」も出ます。</p>
+  </header>
+
+  <div class="tool wk" data-warikan>
+    <div class="bench">
+      <section class="pane" aria-label="入力">
+        <div class="field">
+          <label class="field-label" for="wk-total">合計金額</label>
+          <div class="wk-money"><input id="wk-total" type="text" inputmode="numeric" autocomplete="off" placeholder="12340" /></div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="wk-drinks">そのうちお酒の代金<small>レシートで分かれば。分からなければ空のまま</small></label>
+          <div class="wk-money"><input id="wk-drinks" type="text" inputmode="numeric" autocomplete="off" placeholder="0" /></div>
+        </div>
+
+        <div class="field">
+          <span class="field-label" id="wk-people-label">人</span>
+          <ul class="wk-people" data-people aria-labelledby="wk-people-label"></ul>
+          <p class="tool-picks">
+            <button type="button" class="tool-pick" data-add>人を足す</button>
+            <button type="button" class="tool-pick" data-example>例を入れて試す</button>
+          </p>
+        </div>
+
+        <fieldset class="tool-seg wk-units-box" style="grid-template-columns: minmax(0, 1fr)">
+          <legend>まるめ単位</legend>
+          <div class="wk-units">
+            {units.map((u) => (
+              <label class="wk-chip">
+                <input type="radio" name="wk-unit" value={u} checked={u === 100} />
+                <span>{u}円</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <p class="tool-note">端数は、幹事がいれば幹事が持ちます。いなければ「多め」の人、それもいなければ先頭の人です。</p>
+      </section>
+
+      <div class="out">
+        <div class="tool-result is-waiting" aria-live="polite" data-result>
+          <p class="tool-label">合計</p>
+          <p class="wk-total"><span class="wk-total-num" data-total-num>金額を入れてください</span><span class="wk-total-ok" data-total-ok></span></p>
+          <p class="wk-error" data-error hidden></p>
+        </div>
+
+        <section class="pane" aria-labelledby="wk-list-title" data-list-pane hidden>
+          <h2 class="wk-pane-head" id="wk-list-title">ひとり分</h2>
+          <ol class="wk-list" data-list></ol>
+        </section>
+
+        <section class="pane" aria-labelledby="wk-msg-title" data-msg-pane hidden>
+          <h2 class="wk-pane-head" id="wk-msg-title">トークに貼る文</h2>
+          <pre class="wk-msg" data-msg></pre>
+          <p class="tool-picks"><button type="button" class="btn" data-copy>コピーする</button></p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <section class="tool-about">
+    <div class="tool-about-block">
+      <h2>しくみ</h2>
+      <p>
+        お酒の代金は飲んだ人だけで分け、残りは全員で分けます。「多め」は1.3倍、「少なめ」は0.7倍です。それぞれ、まるめ単位で切り下げて、足りない分（端数）を1人が持つので、合計は1円もずれません。お酒を飲んだ人がいなければ、お酒の代金も全員で分けます。
+      </p>
+      <p>入れた内容は、この端末の中だけで計算され、どこにも送られず、保存もされません。このツールも、このサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
+    </div>
+  </section>
+  <NextPicks current="tool:warikan" intro />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import {
+    EXAMPLE,
+    MAX_PEOPLE,
+    UNITS,
+    calculate,
+    chatMessage,
+    displayName,
+    yen,
+    type Person,
+    type Share,
+    type Unit,
+  } from '../../lib/warikan';
+
+  interface Row extends Person {
+    id: number;
+  }
+
+  /** 全角の数字やカンマが混じっていても読む。数字でなければ NaN。 */
+  const toInt = (text: string): number => {
+    const t = text.normalize('NFKC').replace(/[,\s円]/g, '');
+    if (t === '') return 0;
+    return /^\d+$/.test(t) ? Number(t) : NaN;
+  };
+
+  onPage('warikan', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-warikan]');
+    if (!root) return;
+    const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const totalEl = q<HTMLInputElement>('#wk-total');
+    const drinksEl = q<HTMLInputElement>('#wk-drinks');
+    const peopleEl = q('[data-people]');
+    const result = q('[data-result]');
+    const totalNum = q('[data-total-num]');
+    const totalOk = q('[data-total-ok]');
+    const errorEl = q('[data-error]');
+    const listPane = q('[data-list-pane]');
+    const list = q('[data-list]');
+    const msgPane = q('[data-msg-pane]');
+    const msgEl = q('[data-msg]');
+    const copyBtn = q<HTMLButtonElement>('[data-copy]');
+    const addBtn = q<HTMLButtonElement>('[data-add]');
+
+    let nextId = 1;
+    let rows: Row[] = [];
+    let organizerId = -1;
+    let unit: Unit = 100;
+    let message = '';
+
+    const newRow = (p?: Partial<Person>): Row => ({ id: nextId++, name: '', drank: false, share: 'normal', ...p });
+
+    const chip = (type: 'checkbox' | 'radio', name: string, label: string, checked: boolean, data: string) => {
+      const l = document.createElement('label');
+      l.className = 'wk-chip';
+      const i = document.createElement('input');
+      i.type = type;
+      i.name = name;
+      i.checked = checked;
+      i.dataset.f = data;
+      const s = document.createElement('span');
+      s.textContent = label;
+      l.append(i, s);
+      return { l, i };
+    };
+
+    const buildRows = () => {
+      peopleEl.replaceChildren();
+      rows.forEach((r, idx) => {
+        const li = document.createElement('li');
+        li.className = 'wk-row';
+        li.dataset.id = String(r.id);
+        const top = document.createElement('div');
+        top.className = 'wk-row-top';
+        const name = document.createElement('input');
+        name.type = 'text';
+        name.maxLength = 20;
+        name.value = r.name;
+        name.placeholder = displayName('', idx);
+        name.setAttribute('aria-label', `${idx + 1}人目の名前`);
+        name.dataset.f = 'name';
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'tool-pick tool-pick-quiet wk-remove';
+        rm.dataset.f = 'remove';
+        rm.textContent = '消す';
+        rm.disabled = rows.length <= 1;
+        rm.setAttribute('aria-label', `${displayName(r.name, idx)}を消す`);
+        top.append(name, rm);
+
+        const flags = document.createElement('div');
+        flags.className = 'wk-row-flags';
+        flags.append(chip('checkbox', `wk-d-${r.id}`, 'お酒を飲んだ', r.drank, 'drank').l);
+        flags.append(chip('radio', 'wk-org', '幹事', organizerId === r.id, 'org').l);
+
+        const seg = document.createElement('div');
+        seg.className = 'wk-seg';
+        seg.setAttribute('role', 'group');
+        seg.setAttribute('aria-label', `${displayName(r.name, idx)}の出す量`);
+        for (const [v, label] of [['more', '多め'], ['normal', 'ふつう'], ['less', '少なめ']] as const) {
+          const c = chip('radio', `wk-s-${r.id}`, label, r.share === v, 'share');
+          c.i.value = v;
+          seg.append(c.l);
+        }
+        li.append(top, flags, seg);
+        peopleEl.append(li);
+      });
+      addBtn.disabled = rows.length >= MAX_PEOPLE;
+    };
+
+    const render = () => {
+      const total = toInt(totalEl.value);
+      const drinks = toInt(drinksEl.value);
+      const organizer = rows.findIndex((r) => r.id === organizerId);
+      const waiting = (text: string, err = false) => {
+        result.classList.add('is-waiting');
+        totalNum.textContent = text;
+        totalOk.textContent = '';
+        errorEl.hidden = !err;
+        listPane.hidden = msgPane.hidden = true;
+        message = '';
+      };
+      if (totalEl.value.trim() === '') return waiting('金額を入れてください');
+      const res = calculate({ total, drinks, people: rows, organizer, unit });
+      if (typeof res === 'string') {
+        waiting('入力を直してください', true);
+        errorEl.textContent = res;
+        return;
+      }
+      result.classList.remove('is-waiting');
+      errorEl.hidden = true;
+      totalNum.textContent = yen(res.total);
+      totalOk.textContent = 'ぴったり';
+      list.replaceChildren();
+      res.lines.forEach((l) => {
+        const li = document.createElement('li');
+        li.className = 'wk-item';
+        const n = document.createElement('span');
+        n.className = 'wk-name';
+        n.textContent = l.name;
+        const a = document.createElement('span');
+        a.className = 'wk-amount';
+        a.textContent = yen(l.amount);
+        const why = document.createElement('span');
+        why.className = 'wk-reason';
+        why.textContent = l.reason;
+        li.append(n, a, why);
+        list.append(li);
+      });
+      message = chatMessage(res, rows);
+      msgEl.textContent = message;
+      listPane.hidden = msgPane.hidden = false;
+    };
+
+    const syncRowFromEvent = (target: HTMLElement) => {
+      const li = target.closest<HTMLElement>('.wk-row');
+      const r = rows.find((x) => x.id === Number(li?.dataset.id));
+      const f = (target as HTMLInputElement).dataset.f;
+      if (!li || !r || !f) return false;
+      const inp = target as HTMLInputElement;
+      if (f === 'name') r.name = inp.value;
+      else if (f === 'drank') r.drank = inp.checked;
+      else if (f === 'org') organizerId = inp.checked ? r.id : -1;
+      else if (f === 'share') r.share = inp.value as Share;
+      else return false;
+      return true;
+    };
+
+    peopleEl.addEventListener('input', (e) => {
+      if (syncRowFromEvent(e.target as HTMLElement)) render();
+    });
+    peopleEl.addEventListener('change', (e) => {
+      if (syncRowFromEvent(e.target as HTMLElement)) render();
+    });
+    // 幹事は、もう一度押すと外れる。
+    peopleEl.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const btn = t.closest<HTMLButtonElement>('[data-f="remove"]');
+      if (btn) {
+        const id = Number(btn.closest<HTMLElement>('.wk-row')?.dataset.id);
+        if (rows.length > 1) {
+          rows = rows.filter((r) => r.id !== id);
+          if (organizerId === id) organizerId = -1;
+          buildRows();
+          render();
+        }
+        return;
+      }
+      const inp = t as HTMLInputElement;
+      if (inp.dataset?.f === 'org' && inp.type === 'radio') {
+        const id = Number(inp.closest<HTMLElement>('.wk-row')?.dataset.id);
+        if (wasOrganizer === id) {
+          organizerId = -1;
+          inp.checked = false;
+          render();
+        }
+      }
+    });
+    let wasOrganizer = -1;
+    peopleEl.addEventListener('pointerdown', () => (wasOrganizer = organizerId));
+    peopleEl.addEventListener('keydown', () => (wasOrganizer = -1));
+
+    addBtn.addEventListener('click', () => {
+      if (rows.length >= MAX_PEOPLE) return;
+      rows.push(newRow());
+      buildRows();
+      render();
+    });
+    q('[data-example]').addEventListener('click', () => {
+      totalEl.value = String(EXAMPLE.total);
+      drinksEl.value = String(EXAMPLE.drinks);
+      rows = EXAMPLE.people.map((p) => newRow(p));
+      organizerId = rows[EXAMPLE.organizer]?.id ?? -1;
+      unit = EXAMPLE.unit;
+      for (const r of root.querySelectorAll<HTMLInputElement>('input[name="wk-unit"]')) r.checked = Number(r.value) === unit;
+      buildRows();
+      render();
+    });
+    for (const el of [totalEl, drinksEl]) el.addEventListener('input', render);
+    for (const r of root.querySelectorAll<HTMLInputElement>('input[name="wk-unit"]')) {
+      r.addEventListener('change', () => {
+        const u = Number(r.value);
+        if ((UNITS as readonly number[]).includes(u)) unit = u as Unit;
+        render();
+      });
+    }
+
+    let copyTimer = 0;
+    copyBtn.addEventListener('click', async () => {
+      if (!message) return;
+      try {
+        await navigator.clipboard.writeText(message);
+        copyBtn.textContent = 'コピーしました';
+      } catch {
+        window.prompt('この文をコピーしてください', message);
+      }
+      window.clearTimeout(copyTimer);
+      copyTimer = window.setTimeout(() => (copyBtn.textContent = 'コピーする'), 2000);
+    });
+    signal.addEventListener('abort', () => window.clearTimeout(copyTimer));
+
+    rows = [newRow(), newRow(), newRow()];
+    buildRows();
+    render();
+  });
+</script>

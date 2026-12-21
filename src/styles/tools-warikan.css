@@ -1,0 +1,214 @@
+/* ---------- もめない割り勘 ----------
+ * Every selector starts with .wk. The rows are made by the page script, so these are global.
+ */
+
+.wk-money {
+  position: relative;
+}
+.wk-money input {
+  padding-right: 48px !important;
+  font-family: var(--display);
+  font-size: var(--fs-xl) !important;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.wk-money::after {
+  content: '円';
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  font-weight: 800;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.wk-people {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wk-row {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+}
+.wk-row-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.wk .wk-row input[type='text'] {
+  background: var(--surface);
+}
+.wk-row-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Toggle chips: a checkbox or radio drawn as a 44px pill. */
+.wk-chip {
+  position: relative;
+  display: block;
+}
+.wk-chip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.wk-chip span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.wk-chip input:checked + span {
+  background: var(--text);
+  color: var(--bg);
+}
+.wk-chip input:focus-visible + span {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--hi);
+}
+@media (hover: hover) {
+  .wk-chip:hover input:not(:checked) + span {
+    background: var(--hi-soft);
+  }
+}
+
+.wk-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.wk-seg .wk-chip span {
+  padding: 0 8px;
+}
+.wk-units {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.wk-units .wk-chip span {
+  min-height: 52px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  font-size: var(--fs-base);
+}
+
+.wk-remove {
+  min-width: 44px;
+  justify-content: center;
+}
+
+/* ---- Result ---- */
+
+.wk-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.wk-total-num {
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 5vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.wk-total-ok {
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+.wk-error {
+  margin-top: 6px !important;
+  font-weight: 800;
+}
+
+.wk-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wk-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  align-items: baseline;
+  padding: 14px 18px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+}
+.wk-name {
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.wk-amount {
+  grid-row: span 2;
+  align-self: center;
+  font-family: var(--display);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wk-reason {
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--muted);
+  word-break: auto-phrase;
+}
+
+.wk-msg {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  font: inherit;
+  font-size: var(--fs-md);
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.wk-pane-head {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+}
+
+@media (max-width: 900px) {
+  .wk .bench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  .wk .pane {
+    padding: 18px;
+  }
+  .wk-amount {
+    font-size: var(--fs-xl);
+  }
+}
