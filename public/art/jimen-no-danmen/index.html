@@ -12,8 +12,8 @@
 <body>
 <canvas id="c" aria-label="町の一区画の地面を、3メートルまで縦に切った断面"></canvas>
 <script>
-(() => {
-  'use strict';
+'use strict';
+function render() {
   const W = 1200, H = 900;
   const params = new URLSearchParams(location.search);
   const seedRaw = Number(params.get('seed'));
@@ -47,6 +47,8 @@
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
   const SANS = '"Hiragino Sans", "Yu Gothic", "YuGothic", "Noto Sans JP", sans-serif';
+  const LS = labelScale();          // label size: 1 on a wide screen, up to ~2 on a phone
+  const PS = Math.min(LS, 1.6);     // the lot's plate grows a little less
 
   const rnd = mulberry32(LOT * 2654435 + 7);
   const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
@@ -203,6 +205,73 @@
     return [tops[i][k], Math.min(bots[i][k], H - 10)];
   }
 
+  // ---- big things that lie across lots (placed along the whole street, so neighbours agree) ----
+  // The layer's middle depth at a street position, ignoring what stands on each lot.
+  function layerMidAt(id, g) {
+    let y = SURFACE;
+    for (const L of LAYERS) {
+      const t = L.id === 'top' ? 37 : Math.max(0, L.thick(g));
+      if (L.id === id) return y + Math.min(t, 60) / 2;
+      y += t;
+    }
+    return y;
+  }
+  const BIG = [
+    { shape: 'canoe', layer: 'black', seg: 9600, p: 0.5, min: 1500, max: 2200, name: '丸木舟', year: '三千年ほど前', salt: 201 },
+    { shape: 'trunk', layer: 'flood', seg: 7200, p: 0.55, min: 900, max: 2700, name: '流れてきた大木', year: '1910年の洪水', salt: 211 },
+    { shape: 'trough', layer: 'paddy1', seg: 14400, p: 0.5, min: 3000, max: 6600, name: '田んぼに水を引いた木のとい', year: '江戸のころ', salt: 221 },
+  ];
+  const bigs = [];
+  for (const B of BIG) {
+    for (let sIdx = Math.floor(GX0 / B.seg); sIdx <= Math.floor((GX0 + W) / B.seg); sIdx++) {
+      if (sIdx < 0 || hash(sIdx, B.salt) >= B.p) continue;
+      const len = B.min + hash(sIdx, B.salt + 1) * (B.max - B.min);
+      const start = sIdx * B.seg + 300 + hash(sIdx, B.salt + 2) * (B.seg - len - 600);
+      const end = start + len;
+      if (end < GX0 || start > GX0 + W) continue;
+      const mid = (start + end) / 2;
+      const y0 = B.shape === 'canoe' ? layerMidAt(B.layer, mid) : layerMidAt(B.layer, start);
+      const y1 = B.shape === 'canoe' ? y0 : layerMidAt(B.layer, end);
+      bigs.push({ ...B, start, end, len, y0, y1, xa: start - GX0, xb: end - GX0 });
+    }
+  }
+  const bigY = (b, x) => b.y0 + (b.y1 - b.y0) * ((x - b.xa) / (b.xb - b.xa));
+
+  function drawBig(b) {
+    ctx.save();
+    if (b.shape === 'canoe') {
+      const y = b.y0;
+      ctx.fillStyle = '#86603a'; ctx.strokeStyle = '#1b130b'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(b.xa, y - 18, b.len, 36, 18); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#4a321d'; ctx.beginPath(); ctx.roundRect(b.xa + 60, y - 12, b.len - 120, 12, 6); ctx.fill();
+      ctx.strokeStyle = 'rgba(20,14,8,0.6)'; ctx.lineWidth = 1.2;
+      for (let g = Math.ceil(b.start / 140) * 140; g < b.end - 40; g += 140) { const x = g - GX0; if (x > b.xa + 40) { ctx.beginPath(); ctx.moveTo(x, y + 4); ctx.lineTo(x + 60, y + 6); ctx.stroke(); } }
+    } else if (b.shape === 'trunk') {
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#1b130b'; ctx.lineWidth = 30;
+      ctx.beginPath(); ctx.moveTo(b.xa, b.y0); ctx.lineTo(b.xb, b.y1); ctx.stroke();
+      ctx.strokeStyle = '#6e5236'; ctx.lineWidth = 26;
+      ctx.beginPath(); ctx.moveTo(b.xa, b.y0); ctx.lineTo(b.xb, b.y1); ctx.stroke();
+      ctx.strokeStyle = '#8f7150'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(b.xa + 20, b.y0 - 5); ctx.lineTo(b.xb - 20, b.y1 - 5); ctx.stroke();
+      // roots at the west end, broken branches along it (placed by street position)
+      ctx.strokeStyle = '#6e5236'; ctx.lineWidth = 5;
+      for (let i = 0; i < 6; i++) { const a = -1.2 + i * 0.5; ctx.beginPath(); ctx.moveTo(b.xa, b.y0); ctx.lineTo(b.xa - 40 * Math.cos(a), b.y0 + 40 * Math.sin(a)); ctx.stroke(); }
+      for (let g = Math.ceil(b.start / 380) * 380 + 190; g < b.end - 100; g += 380) {
+        const x = g - GX0, y = bigY(b, x), up = hash(g, 213) < 0.5 ? -1 : 1;
+        ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 34, y + up * 30); ctx.stroke();
+      }
+    } else {
+      ctx.fillStyle = '#9a7a50'; ctx.strokeStyle = '#2a241d'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(b.xa, b.y0 - 13); ctx.lineTo(b.xb, b.y1 - 13); ctx.lineTo(b.xb, b.y1 + 13); ctx.lineTo(b.xa, b.y0 + 13); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#3b3328'; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(b.xa, b.y0 - 4); ctx.lineTo(b.xb, b.y1 - 4); ctx.stroke();
+      ctx.strokeStyle = '#2a241d'; ctx.lineWidth = 3;
+      for (let g = Math.ceil(b.start / 900) * 900; g < b.end; g += 900) { const x = g - GX0, y = bigY(b, x); ctx.beginPath(); ctx.moveTo(x, y - 12); ctx.lineTo(x, y + 12); ctx.stroke(); }
+    }
+    ctx.restore();
+  }
+
   const finds = [];
   const n = 3 + Math.floor(rnd() * 3);
   const slots = [0, 1, 2, 3, 4, 5].sort(() => rnd() - 0.5);
@@ -267,15 +336,19 @@
   const labelBoxes = [];
   function overlaps(b) { return labelBoxes.some((o) => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y); }
   function tag(x, y, title, sub, anchorX, anchorY, strong, alignRight, fixed) {
-    ctx.font = `700 ${strong ? 21 : 19}px ${SANS}`;
+    const f1 = (strong ? 21 : 19) * LS, f2 = 15 * LS;
+    ctx.font = `700 ${f1}px ${SANS}`;
     const w1 = ctx.measureText(title).width;
-    ctx.font = `400 15px ${SANS}`;
+    ctx.font = `400 ${f2}px ${SANS}`;
     const w2 = sub ? ctx.measureText(sub).width : 0;
-    const w = Math.max(w1, w2) + 22, h = sub ? 54 : 32;
+    const w = Math.max(w1, w2) + 22 * LS, h = (sub ? 54 : 32) * LS;
+    y += 27 - h / 2; // callers pass the label's centre minus 27
     let bx = Math.max(8, Math.min(W - w - 8, alignRight ? x - w : x)), by = Math.max(SURFACE + 8, Math.min(H - h - 8, y));
     const y0 = by;
     if (fixed && overlaps({ x: bx, y: by, w, h })) return false;
     for (let t = 0; t < 10 && overlaps({ x: bx, y: by, w, h }); t++) by = Math.max(SURFACE + 8, Math.min(H - h - 8, y0 + (t % 2 ? -1 : 1) * (Math.floor(t / 2) + 1) * 30));
+    // with big labels (phone) a crowded label is left out rather than piled on another
+    if (LS > 1.2 && overlaps({ x: bx, y: by, w, h })) return false;
     labelBoxes.push({ x: bx, y: by, w, h });
     if (anchorX != null) {
       ctx.strokeStyle = 'rgba(245,242,234,0.9)'; ctx.lineWidth = 1.2;
@@ -283,10 +356,11 @@
       ctx.fillStyle = '#f5f2ea'; ctx.beginPath(); ctx.arc(anchorX, anchorY, 2.5, 0, 7); ctx.fill();
     }
     ctx.fillStyle = strong ? '#f2d64b' : 'rgba(245,242,234,0.94)';
-    ctx.beginPath(); ctx.roundRect(bx, by, w, h, 8); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(bx, by, w, h, 8 * LS); ctx.fill();
     ctx.fillStyle = '#1f1d1a';
-    ctx.font = `700 ${strong ? 21 : 19}px ${SANS}`; ctx.fillText(title, bx + 11, by + 23);
-    if (sub) { ctx.font = `400 15px ${SANS}`; ctx.fillStyle = '#4a463f'; ctx.fillText(sub, bx + 11, by + 44); }
+    ctx.font = `700 ${f1}px ${SANS}`; ctx.fillText(title, bx + 11 * LS, by + 23 * LS);
+    if (sub) { ctx.font = `400 ${f2}px ${SANS}`; ctx.fillStyle = '#4a463f'; ctx.fillText(sub, bx + 11 * LS, by + 44 * LS); }
+    return true;
   }
 
   // ---- draw ----
@@ -329,6 +403,7 @@
   ctx.beginPath(); for (let k = 0; k < xs.length; k++) { const y = wet(GX0 + xs[k]); k ? ctx.lineTo(xs[k], y) : ctx.moveTo(xs[k], y); } ctx.stroke();
   ctx.restore();
 
+  for (const b of bigs) drawBig(b);
   for (const f of finds) drawFind(f);
 
   // depth ruler
@@ -342,6 +417,23 @@
     if (Number.isInteger(m)) ctx.fillText(`${m}m`, 8, Math.max(y + 5, SURFACE + 16));
   }
 
+  // the big things first: they are what this lot shares with its neighbours
+  for (const b of bigs) {
+    const va = Math.max(0, b.xa), vb = Math.min(W, b.xb);
+    if (vb - va < 40) continue;
+    const left = b.xa < 0, right = b.xb > W;
+    const where = left && right ? '両どなりへ続く' : right ? '東どなりへ続く →' : left ? '← 西どなりから続く' : 'この区画に収まっている';
+    const cx = Math.max(90, Math.min(W - 120, (va + vb) / 2)), cy = bigY(b, cx);
+    tag(cx - 60, cy + 9 + 27 * LS, `${b.name}（長さ${(b.len / PX_PER_M).toFixed(1)}m）`, `${b.year}・${where}`, cx, cy, false, false);
+  }
+  // the finds
+  for (const f of finds) {
+    const right = f.x < W / 2;
+    tag(right ? f.x + 34 : f.x - 34, f.y - 27, f.name, f.year, f.x, f.y, !!f.rare, !right);
+  }
+  tag(320, pipeY - 27, '水道管', '1968年', null, null, false, false, true);
+  if (gasY) tag(320, gasY - 27, 'ガス管', '1990年', null, null, false, false, true);
+  { const y = wet(GX0 + 300); tag(360, y + 6 + 27 * (LS - 1), 'ここから下は水がしみ出す', '地下水', null, null, false, false, true); }
   // layer labels: one per layer, where it is thick enough
   const labelX = 66;
   LAYERS.forEach((L, i) => {
@@ -352,20 +444,25 @@
     if (midY > H - 20) return;
     if (tag(labelX, midY - 27, L.name, L.year, null, null, false, false, true) === false) tag(labelX + 250, midY - 27, L.name, L.year, null, null, false, false, true);
   });
-  // the finds
-  for (const f of finds) {
-    const right = f.x < W / 2;
-    tag(right ? f.x + 34 : f.x - 34, f.y - 27, f.name, f.year, f.x, f.y, !!f.rare, !right);
-  }
-  if (!overlaps({ x: 320, y: pipeY - 27, w: 100, h: 54 })) tag(320, pipeY - 27, '水道管', '1968年', null, null, false);
-  if (gasY && !overlaps({ x: 320, y: gasY - 27, w: 100, h: 54 })) tag(320, gasY - 27, 'ガス管', '1990年', null, null, false);
-  { const y = wet(GX0 + 300); if (!overlaps({ x: 360, y: y + 6, w: 290, h: 54 })) tag(360, y + 6, 'ここから下は水がしみ出す', '地下水', null, null, false); }
 
   // the lot's plate
-  ctx.fillStyle = '#1f1d1a'; ctx.beginPath(); ctx.roundRect(18, 16, 250, 64, 12); ctx.fill();
-  ctx.fillStyle = '#f5f2ea'; ctx.font = `800 26px ${SANS}`; ctx.fillText(`${LOT}番の区画`, 34, 46);
-  ctx.font = `400 16px ${SANS}`; ctx.fillStyle = '#d9d4c8'; ctx.fillText(`いま：${KIND_JA[kind]}`, 34, 69);
-})();
+  ctx.fillStyle = '#1f1d1a'; ctx.beginPath(); ctx.roundRect(18, 16, 250 * PS, 64 * PS, 12); ctx.fill();
+  ctx.fillStyle = '#f5f2ea'; ctx.font = `800 ${26 * PS}px ${SANS}`; ctx.fillText(`${LOT}番の区画`, 34, 16 + 30 * PS);
+  ctx.font = `400 ${16 * PS}px ${SANS}`; ctx.fillStyle = '#d9d4c8'; ctx.fillText(`いま：${KIND_JA[kind]}`, 34, 16 + 53 * PS);
+}
+render();
+// On a phone the picture is shown about a third of its size; labels are drawn larger there,
+// so redraw when the frame changes size (e.g. fullscreen).
+let lastLS = 0, timer = 0;
+function labelScale() {
+  const s = Math.min(innerWidth / 1200, innerHeight / 900);
+  return s > 0 ? Math.max(1, Math.min(1.8, 12.5 / (19 * s))) : 1;
+}
+lastLS = labelScale();
+addEventListener('resize', () => {
+  clearTimeout(timer);
+  timer = setTimeout(() => { const ls = labelScale(); if (Math.abs(ls - lastLS) > 0.05) { lastLS = ls; render(); } }, 150);
+});
 </script>
 </body>
 </html>

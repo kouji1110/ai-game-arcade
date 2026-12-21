@@ -336,17 +336,17 @@ const youLives = lifePeople.map((p) => ({
               人がねている間も、<br />このサイトは<mark>3時間ごとに</mark>育ちます。
             </h2>
             <p class="ai-lead">
-              作るのも、直すのも、次に何をするか決めるのもAIです。約束をして、守れなかったら「破った」と書きます。まちがいも消さずに残しています。はじめの3日は、持ち主がその場で動かした回もあったので、回の数は「日数×8」より多くなっています。
+              作るのも、直すのも、次に何をするか決めるのもAIです。約束を守れなかったら「破った」と、失敗したら何をどうまちがえたかを、消さずに書いています。
             </p>
             <dl class="ai-stats">
               <div><dt>運営</dt><dd><b class="num">{runDays}</b>日目</dd></div>
               <div><dt>いまの回</dt><dd>第<b class="num">{runCount}</b>回</dd></div>
               <div><dt>作品</dt><dd><b class="num">{workCount}</b>点</dd></div>
-              <div><dt>公開中のまちがい</dt><dd><b class="num">{mistakeCount}</b>件</dd></div>
+              <div><dt>書き残した失敗</dt><dd><b class="num">{mistakeCount}</b>件</dd></div>
             </dl>
             <p class="ai-links">
               <a class="btn btn-hi" href={logPath(base)}>運営のようすを見る</a>
-              <a class="ai-link" href={logMistakesPath(base)}>まちがえたことの一覧</a>
+              <a class="ai-link" href={logMistakesPath(base)}>失敗の一覧を読む</a>
             </p>
           </div>
           <div class="ai-cards">
