@@ -86,58 +86,66 @@ export function calculate(input: Input): Result | string {
   const drinks = drinkSplit ? input.drinks : 0;
   const base = total - drinks;
 
-  const lines: Line[] = people.map((p, i) => {
-    const baseExact = (base * w[i]!) / sumW;
-    const drinkExact = drinkSplit ? (drinks * drinkerW[i]!) / sumD : 0;
-    // 分母をそろえた整数で切り下げる（小数の誤差を避ける）。
-    const num = drinkSplit ? base * w[i]! * sumD + drinks * drinkerW[i]! * sumW : base * w[i]!;
-    const den = drinkSplit ? sumW * sumD : sumW;
-    const amount = Math.floor(Math.floor(num / den) / unit) * unit;
-    return {
-      name: displayName(p.name, i),
-      amount,
-      base: Math.round(baseExact),
-      drink: Math.round(drinkExact),
-      extra: 0,
-      reason: '',
-    };
-  });
+  // 分母をそろえた整数で、一人ずつの「ちょうどの金額」を持つ（小数の誤差を避ける）。
+  const den = drinkSplit ? sumW * sumD : sumW;
+  const nums = people.map((_, i) =>
+    drinkSplit ? base * w[i]! * sumD + drinks * drinkerW[i]! * sumW : base * w[i]!,
+  );
+  const exact = nums.map((num) => Math.round(num / den));
 
-  const sum = lines.reduce((a, l) => a + l.amount, 0);
-  const leftover = total - sum;
+  const lines: Line[] = people.map((p, i) => ({
+    name: displayName(p.name, i),
+    amount: Math.floor(Math.floor(nums[i]! / den) / unit) * unit,
+    base: Math.round((base * w[i]!) / sumW),
+    drink: drinkSplit ? Math.round((drinks * drinkerW[i]!) / sumD) : 0,
+    extra: 0,
+    reason: '',
+  }));
+
+  // 端数を持つ人: 幹事、いなければ最初の「多め」の人、それもいなければ1人目。
+  let holder = 0;
+  let holderRole: Result['absorberRole'] = 'first';
+  if (organizer >= 0) {
+    holder = organizer;
+    holderRole = 'organizer';
+  } else if (people.some((p) => p.share === 'more')) {
+    holder = people.findIndex((p) => p.share === 'more');
+    holderRole = 'more';
+  }
+
+  // 切り下げで足りなくなった分のうち、単位ぶんのまとまりは、切り下げで多く削られた人から
+  // 1単位ずつ戻す（だれも、ちょうどの金額から1単位以上はずれない）。1人に寄せない。
+  if (unit > 1) {
+    let units = Math.floor((total - lines.reduce((a, l) => a + l.amount, 0)) / unit);
+    const order = people
+      .map((p, i) => ({ i, cut: nums[i]! - lines[i]!.amount * den, rank: i === holder ? 0 : p.share === 'more' ? 1 : 2 }))
+      .sort((x, y) => y.cut - x.cut || x.rank - y.rank || x.i - y.i);
+    for (let k = 0; units > 0; k = (k + 1) % n, units--) lines[order[k]!.i]!.amount += unit;
+  }
+
+  // 残りは単位より小さい端数。1人が持つ。
+  const leftover = total - lines.reduce((a, l) => a + l.amount, 0);
   let absorber = -1;
   let absorberRole: Result['absorberRole'] = 'none';
   if (leftover > 0) {
-    if (organizer >= 0) {
-      absorber = organizer;
-      absorberRole = 'organizer';
-    } else if (people.some((p) => p.share === 'more')) {
-      absorber = people.findIndex((p) => p.share === 'more');
-      absorberRole = 'more';
-    } else {
-      absorber = 0;
-      absorberRole = 'first';
-    }
-    lines[absorber]!.amount += leftover;
-    lines[absorber]!.extra = leftover;
+    absorber = holder;
+    absorberRole = holderRole;
+    lines[holder]!.amount += leftover;
+    lines[holder]!.extra = leftover;
   }
 
-  // 理由の文。ふつうの人が飲んだときのお酒代を目安に、差を言う。
-  const normalDrink = drinkSplit ? Math.round((drinks * 10) / sumD) : 0;
+  // 理由の文。書く金額は、その人の実際の金額から出す。
   lines.forEach((l, i) => {
     const p = people[i]!;
     const parts: string[] = [];
-    if (drinkSplit && !p.drank) {
-      parts.push(
-        normalDrink > 0
-          ? `お酒を飲まなかったので、飲んだ人より${yen(normalDrink)}少ない`
-          : 'お酒を飲まなかったので、お酒の分はなし',
-      );
-    } else if (drinkSplit && p.drank) {
-      parts.push(`お酒を飲んだので、お酒の分${yen(l.drink)}を含む`);
+    if (drinkSplit && !p.drank) parts.push('お酒を飲まなかったので、お酒の分はなし');
+    else if (drinkSplit && p.drank) parts.push(`お酒を飲んだので、お酒の分${yen(l.drink)}を含む`);
+    if (p.share === 'more') parts.push('多めに出す（1.3倍）');
+    if (p.share === 'less') parts.push('少なめにする（0.7倍）');
+    const round = l.amount - l.extra - exact[i]!;
+    if (round !== 0) {
+      parts.push(`${yen(unit)}単位にするため、ちょうどの${yen(exact[i]!)}より${yen(Math.abs(round))}${round > 0 ? '多い' : '少ない'}`);
     }
-    if (p.share === 'more') parts.push('多めに出す');
-    if (p.share === 'less') parts.push('少なめにする');
     if (l.extra > 0) {
       const who = absorberRole === 'organizer' ? '幹事として' : '';
       parts.push(`${who}端数の${yen(l.extra)}を持つ`);

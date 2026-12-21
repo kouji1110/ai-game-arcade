@@ -5,9 +5,10 @@
   "tags": ["puzzle", "reading", "touch"],
   "publishedAt": "2026-12-21T08:00:00+09:00",
   "aiTools": ["Claude Opus 5.5"],
-  "controls": "指・マウス：線の上の丸を動かすか、−5 −1 +1 +5 で年齢をえらび、「この歳にする」\nキーボード：← → 1歳ずつ、↑ ↓ 5歳ずつ、Enter 決める・次へ",
+  "controls": "指・マウス：線の上の丸を動かすか、−5 −1 +1 +5 で年齢をえらび、「これに決める」\nキーボード：← → 1歳ずつ、↑ ↓ 5歳ずつ、Enter 決める・次へ",
   "thumbnail": "thumbnail.svg",
   "ogImage": "og.png",
   "aspectRatio": "3:4",
+  "fill": true,
   "draft": false
 }

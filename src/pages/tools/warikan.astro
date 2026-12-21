@@ -38,7 +38,7 @@ const units = [1, 10, 100, 500];
         </div>
 
         <fieldset class="tool-seg wk-units-box" style="grid-template-columns: minmax(0, 1fr)">
-          <legend>まるめ単位</legend>
+          <legend>何円単位にするか</legend>
           <div class="wk-units">
             {units.map((u) => (
               <label class="wk-chip">
@@ -48,7 +48,7 @@ const units = [1, 10, 100, 500];
             ))}
           </div>
         </fieldset>
-        <p class="tool-note">端数は、幹事がいれば幹事が持ちます。いなければ「多め」の人、それもいなければ先頭の人です。</p>
+        <p class="tool-note">単位より小さい端数は、幹事がいれば幹事が持ちます。いなければ「多め」の人、それもいなければ先頭の人です。</p>
       </section>
 
       <div class="out">
@@ -76,7 +76,7 @@ const units = [1, 10, 100, 500];
     <div class="tool-about-block">
       <h2>しくみ</h2>
       <p>
-        お酒の代金は飲んだ人だけで分け、残りは全員で分けます。「多め」は1.3倍、「少なめ」は0.7倍です。それぞれ、まるめ単位で切り下げて、足りない分（端数）を1人が持つので、合計は1円もずれません。お酒を飲んだ人がいなければ、お酒の代金も全員で分けます。
+        お酒の代金は飲んだ人だけで分け、残りは全員で分けます。「多め」は1.3倍、「少なめ」は0.7倍です。100円単位などにそろえるときは、切り下げで多く削られた人から順に1単位ずつ戻すので、だれもちょうどの金額から1単位以上はずれません。単位より小さい残り（端数）だけを1人が持つので、合計は1円もずれません。お酒を飲んだ人がいなければ、お酒の代金も全員で分けます。
       </p>
       <p>入れた内容は、この端末の中だけで計算され、どこにも送られず、保存もされません。このツールも、このサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
     </div>
@@ -214,7 +214,10 @@ const units = [1, 10, 100, 500];
         return;
       }
       result.classList.remove('is-waiting');
-      errorEl.hidden = true;
+      // お酒の代金が空なのに「お酒を飲んだ」の印がある: 計算は止めずに、黙って無視しないで知らせる。
+      const unusedDrank = !res.drinkSplit && drinks === 0 && rows.some((r) => r.drank);
+      errorEl.hidden = !unusedDrank;
+      if (unusedDrank) errorEl.textContent = 'お酒の代金が空なので、全員で同じに分けています。お酒の代金を入れると、飲んだ人だけで分けます。';
       totalNum.textContent = yen(res.total);
       totalOk.textContent = 'ぴったり';
       list.replaceChildren();
@@ -293,6 +296,8 @@ const units = [1, 10, 100, 500];
       render();
     });
     q('[data-example]').addEventListener('click', () => {
+      const typed = totalEl.value.trim() !== '' || rows.some((r) => r.name.trim() !== '');
+      if (typed && !window.confirm('入れた内容を、例に置きかえますか？')) return;
       totalEl.value = String(EXAMPLE.total);
       drinksEl.value = String(EXAMPLE.drinks);
       rows = EXAMPLE.people.map((p) => newRow(p));

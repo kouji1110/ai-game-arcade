@@ -223,3 +223,9 @@
     font-size: var(--fs-xl);
   }
 }
+
+/* A phrase that must not break in the middle (「あなたが生／まれた」のような折れを防ぐ). */
+.nw {
+  display: inline-block;
+  white-space: nowrap;
+}

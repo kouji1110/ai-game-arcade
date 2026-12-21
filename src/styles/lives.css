@@ -96,8 +96,13 @@
   line-height: 1.9;
 }
 
+/* 強調の一文は1つの面にする（行の途中で2本の帯に割れないように）。 */
 .lives-lead mark {
-  padding: 0.1em 0.2em;
+  display: block;
+  width: fit-content;
+  margin: 2px 0;
+  padding: 0.1em 0.4em;
+  border-radius: 6px;
   background: var(--hi);
   color: var(--on-hi);
   font-weight: 700;

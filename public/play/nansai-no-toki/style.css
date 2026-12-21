@@ -403,8 +403,9 @@ h1 {
 }
 
 /* 年齢をえらぶ */
+/* 年齢をえらぶ部分は下の帯の中。話が長くても、線と ±ボタンと「決める」がいつも画面に残る。 */
 .pick {
-  margin-top: 14px;
+  margin: 0;
 }
 .readout {
   display: flex;
@@ -591,7 +592,7 @@ h1 {
 .dock {
   position: sticky;
   bottom: 0;
-  margin: 14px -16px 0;
+  margin: auto -16px 0;
   padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
   background: var(--bg);
   display: flex;
@@ -777,4 +778,19 @@ h1 {
   .story {
     font-size: 18px;
   }
+}
+
+/* 語の途中で折らない（「2006／年」「別／の人」のような折れを防ぐ）。 */
+h1,
+.lead,
+.how span,
+.big-s,
+.btn,
+.r-note {
+  word-break: auto-phrase;
+  text-wrap: balance;
+}
+.r-age span,
+.how em {
+  white-space: nowrap;
 }

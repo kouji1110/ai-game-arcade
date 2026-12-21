@@ -35,14 +35,14 @@ describe('basics', () => {
     expect(displayName(' たろう ', 0)).toBe('たろう');
   });
 
-  it('splits evenly and gives the leftover to the first person', () => {
-    const r = ok(make({}));
-    expect(r.lines.map((l) => l.amount)).toEqual([3400, 3300, 3300]);
-    expect(r.leftover).toBe(100);
+  it('splits evenly and gives the part under one unit to the first person', () => {
+    const r = ok(make({ total: 10050 }));
+    expect(r.lines.map((l) => l.amount)).toEqual([3450, 3300, 3300]);
+    expect(r.leftover).toBe(50);
     expect(r.absorber).toBe(0);
     expect(r.absorberRole).toBe('first');
-    expect(r.lines[0]!.reason).toContain('端数の100円を持つ');
-    expect(r.lines[1]!.reason).toBe('みんなと同じ');
+    expect(r.lines[0]!.reason).toContain('端数の50円を持つ');
+    expect(r.lines[1]!.reason).toBe('100円単位にするため、ちょうどの3,350円より50円少ない');
   });
 
   it('exact split has no leftover', () => {
@@ -56,16 +56,17 @@ describe('basics', () => {
 describe('absorber', () => {
   it('prefers the organizer, then the first "more", then the first person', () => {
     const people = [P('a'), P('b', false, 'more'), P('c', false, 'more')];
-    expect(ok(make({ people, organizer: 2 })).absorber).toBe(2);
-    expect(ok(make({ people, organizer: 2 })).absorberRole).toBe('organizer');
-    expect(ok(make({ people })).absorber).toBe(1);
-    expect(ok(make({ people })).absorberRole).toBe('more');
-    expect(ok(make({ people: [P('a'), P('b'), P('c')] })).absorber).toBe(0);
+    const t = { total: 10007, unit: 1 as const };
+    expect(ok(make({ ...t, people, organizer: 2 })).absorber).toBe(2);
+    expect(ok(make({ ...t, people, organizer: 2 })).absorberRole).toBe('organizer');
+    expect(ok(make({ ...t, people })).absorber).toBe(1);
+    expect(ok(make({ ...t, people })).absorberRole).toBe('more');
+    expect(ok(make({ ...t, people: [P('a'), P('b'), P('c')] })).absorber).toBe(0);
   });
   it('says so in the reason and the message', () => {
-    const r = ok(make({ organizer: 1 }));
-    expect(r.lines[1]!.reason).toContain('幹事として端数');
-    expect(chatMessage(r, make({}).people)).toContain('端数の100円は、幹事のbが持ちます');
+    const r = ok(make({ total: 10050, organizer: 1 }));
+    expect(r.lines[1]!.reason).toContain('幹事として端数の50円');
+    expect(chatMessage(r, make({}).people)).toContain('端数の50円は、幹事のbが持ちます');
   });
 });
 
@@ -77,7 +78,7 @@ describe('drinks', () => {
     expect(r.lines.map((l) => l.amount)).toEqual([5000, 2000, 5000]);
     expect(r.lines[0]!.drink).toBe(3000);
     expect(r.lines[1]!.drink).toBe(0);
-    expect(r.lines[1]!.reason).toContain('飲んだ人より3,000円少ない');
+    expect(r.lines[1]!.reason).toBe('お酒を飲まなかったので、お酒の分はなし');
     expect(r.lines[0]!.reason).toContain('お酒の分3,000円');
   });
   it('treats drinks as normal when nobody drank', () => {
@@ -89,7 +90,7 @@ describe('drinks', () => {
     const people = [P('a', true), P('b', false)];
     const r = ok(make({ total: 5000, drinks: 5000, people, unit: 100 }));
     expect(r.lines.map((l) => l.amount)).toEqual([5000, 0]);
-    expect(r.lines[1]!.reason).toBe('お酒を飲まなかったので、飲んだ人より5,000円少ない');
+    expect(r.lines[1]!.reason).toBe('お酒を飲まなかったので、お酒の分はなし');
   });
   it('shows "no drink share" when drinks are 0 yen but flagged', () => {
     const r = ok(make({ drinks: 0, people: [P('a', true), P('b')] }));
@@ -135,6 +136,48 @@ describe('edge cases', () => {
         expect(r.lines.every((l) => l.amount >= 0)).toBe(true);
         expect(r.leftover).toBe(r.lines.reduce((a, l) => a + l.extra, 0));
       }
+    }
+  });
+});
+
+describe('rounding to a unit (review 2026-12-22)', () => {
+  const sum = (r: Result) => r.lines.reduce((a, l) => a + l.amount, 0);
+  it('does not pile whole units on one person', () => {
+    const people = Array.from({ length: 20 }, (_, i) => P(String(i)));
+    const r = ok(make({ total: 19999, people, unit: 500, organizer: 0 }));
+    expect(sum(r)).toBe(19999);
+    // 19,999円 / 20人 = 999.95円。500円単位なら 1,000円の人と 500円の人がほぼ半々、幹事だけ端数を足す。
+    const amounts = r.lines.map((l) => l.amount);
+    expect(Math.max(...amounts)).toBeLessThan(1500);
+    expect(r.leftover).toBeLessThan(500);
+  });
+  it('3,000円・4人・500円単位は 1,000円と500円が2人ずつ', () => {
+    const r = ok(make({ total: 3000, people: [P('a'), P('b'), P('c'), P('d')], unit: 500, organizer: 0 }));
+    expect(r.lines.map((l) => l.amount).sort()).toEqual([1000, 1000, 500, 500]);
+    expect(r.lines[0]!.amount).toBe(1000);
+  });
+  it('keeps everyone within one unit of the exact share', () => {
+    for (const unit of [10, 100, 500] as const) {
+      for (let total = 1000; total < 40000; total += 911) {
+        const people = [P('a', true, 'more'), P('b'), P('c', true), P('d', false, 'less'), P('e')];
+        const r = ok(make({ total, drinks: Math.floor(total / 4), people, unit, organizer: -1 }));
+        expect(sum(r)).toBe(total);
+        r.lines.forEach((l) => expect((l.amount - l.extra) % unit).toBe(0));
+        // b と e は同じ条件。ちがっても1単位まで。
+        const [b, e] = [r.lines[1]!, r.lines[4]!];
+        expect(Math.abs(b.amount - b.extra - (e.amount - e.extra))).toBeLessThanOrEqual(unit);
+        expect(r.leftover).toBeLessThan(unit);
+      }
+    }
+  });
+  it('never says an amount that does not match the result', () => {
+    const r = ok({ ...EXAMPLE });
+    for (const l of r.lines) {
+      const m = l.reason.match(/ちょうどの([\d,]+)円より([\d,]+)円(多い|少ない)/);
+      if (!m) continue;
+      const exact = Number(m[1]!.replace(/,/g, ''));
+      const d = Number(m[2]!.replace(/,/g, ''));
+      expect(l.amount - l.extra).toBe(m[3] === '多い' ? exact + d : exact - d);
     }
   });
 });

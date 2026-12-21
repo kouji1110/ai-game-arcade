@@ -53,6 +53,14 @@ const uses: Record<string, string> = {
                     <i>あと149日</i>
                   </span>
                 )}
+                {tool.slug === 'warikan' && (
+                  <span class="demo-wari">
+                    <span><em>けん</em><b>5,900円</b></span>
+                    <span><em>はなこ</em><b>2,800円</b><i>お酒なし</i></span>
+                    <span><em>ミキ</em><b>1,900円</b><i>少なめ</i></span>
+                    <small>合計は1円もずれない</small>
+                  </span>
+                )}
                 {tool.slug === 'tsumetaku-mienai' && (
                   <span class="demo-kado">
                     <span class="demo-bubble">なんで連絡くれなかったの？<br /><mark>別にいいけど。</mark></span>
@@ -219,6 +227,51 @@ const uses: Record<string, string> = {
     background: var(--ink);
     color: var(--on-ink);
     letter-spacing: 0;
+  }
+  .demo-wari {
+    display: grid;
+    width: min(100%, 300px);
+    padding: 12px 20px 14px;
+    border-radius: 18px;
+    background: var(--surface);
+    font-weight: 800;
+  }
+  .demo-wari > span {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 5px 0;
+  }
+  .demo-wari > span + span {
+    border-top: 1.5px solid var(--surface-2);
+  }
+  .demo-wari em {
+    min-width: 3.5em;
+    font-size: var(--fs-sm);
+    font-style: normal;
+  }
+  .demo-wari b {
+    font-family: var(--display);
+    font-size: var(--fs-xl);
+    font-variant-numeric: tabular-nums;
+  }
+  .demo-wari i {
+    margin-left: auto;
+    padding: 2px 10px;
+    border-radius: var(--r-pill);
+    background: var(--hi);
+    color: var(--on-hi);
+    font-size: var(--fs-2xs);
+    font-style: normal;
+  }
+  .demo-wari small {
+    justify-self: start;
+    margin-top: 8px;
+    padding: 4px 12px;
+    border-radius: var(--r-pill);
+    background: var(--ink);
+    color: var(--on-ink);
+    font-size: var(--fs-xs);
   }
   .demo-kado {
     gap: 12px;

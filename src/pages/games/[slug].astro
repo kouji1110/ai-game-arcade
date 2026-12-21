@@ -19,7 +19,7 @@ interface Props {
 }
 
 const { game } = Astro.props;
-const { title, titleKana, description, tags, publishedAt, aiTools, controls, thumbnail, ogImage: ogFile, aspectRatio } = game.data;
+const { title, titleKana, description, tags, publishedAt, aiTools, controls, thumbnail, ogImage: ogFile, aspectRatio, fill } = game.data;
 const base = import.meta.env.BASE_URL;
 const src = playPath(base, game.id);
 const [w, h] = aspectRatio.split(':');
@@ -46,7 +46,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
   </div>
 
   <div class="stage" id="stage">
-  <div class="player" id="player" transition:name={`game-${game.id}`} data-wide={String(isWide)} style={`--ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
+  <div class="player" id="player" transition:name={`game-${game.id}`} data-wide={String(isWide)} data-fill={fill ? 'true' : undefined} style={`--ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
     {/* Phones and tablets: a picture and a button. The game opens over the whole screen,
         so a finger scrolling the page never lands on the game (see .play-layer in games.css). */}
     <a class="play-cover" id="play-cover" href={src}>
@@ -71,7 +71,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       </div>
       {/* 今日の問題を解き終えた直後に、何人目かをゲームの上に出す (see onPage below). */}
       <p class="solved-note" data-solved-note role="status" hidden></p>
-      {isWide && <p class="play-turn">スマホを横向きにすると、大きく遊べます。</p>}
+      {isWide && !fill && <p class="play-turn">スマホを横向きにすると、大きく遊べます。</p>}
     </div>
   </div>
   </div>

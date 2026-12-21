@@ -530,6 +530,13 @@ ruby rt {
     aspect-ratio: var(--ar, 4 / 3);
   }
 
+  /* A game that lays itself out (game.json "fill") gets the whole space. */
+  .player[data-fill='true'] .play-frame iframe {
+    width: 100cqw;
+    height: 100cqh;
+    aspect-ratio: auto;
+  }
+
   .play-turn {
     display: none;
     flex: none;

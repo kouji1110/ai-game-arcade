@@ -28,6 +28,11 @@ export const gameSchema = z.object({
   /** Raster share image (1200×750 works best); falls back to a raster thumbnail. */
   ogImage: z.string().regex(OG_IMAGE_PATTERN).refine((f) => !f.includes('..')).optional(),
   aspectRatio: z.enum(ASPECT_RATIOS).default('4:3'),
+  /**
+   * The game lays itself out to any size (a page, not a fixed canvas). On touch screens its
+   * full-screen layer then gives it the whole screen instead of keeping aspectRatio.
+   */
+  fill: z.boolean().default(false),
   draft: z.boolean().default(false),
 });
 

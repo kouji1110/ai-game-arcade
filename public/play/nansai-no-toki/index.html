@@ -21,7 +21,7 @@
           <h1>何歳のときの話？</h1>
           <p class="lead">ある人の一生から、5つの年。<br />読んで、何歳のときの話かを当てよう。</p>
           <ol class="how">
-            <li><b>1</b><span>線の上で年齢をえらんで「この歳にする」</span></li>
+            <li><b>1</b><span>線の上で年齢をえらんで「これに決める」</span></li>
             <li><b>2</b><span>答えが出た年は線に残る。<em>前後の年</em>から絞れる</span></li>
             <li><b>3</b><span>ぴったりで100点。1年ずれるごとに7点へる</span></li>
           </ol>
@@ -60,26 +60,25 @@
 
         <article class="story" id="story" aria-live="polite"></article>
 
-        <div class="pick" id="pick">
-          <p class="readout"><b id="readAge">0</b><span class="ra-u">歳</span><span class="ra-y" id="readYear"></span></p>
-          <div class="line-wrap hue" id="lineWrap">
-            <div class="track" id="track">
-              <div class="marks" id="marks"></div>
-              <input type="range" id="range" min="0" max="80" step="1" value="40" aria-label="年齢" />
-            </div>
-            <div class="ticks" id="ticks" aria-hidden="true"></div>
-          </div>
-          <div class="step">
-            <button class="sbtn" data-d="-5" aria-label="5歳下げる">−5</button>
-            <button class="sbtn" data-d="-1" aria-label="1歳下げる">−1</button>
-            <button class="sbtn" data-d="1" aria-label="1歳上げる">+1</button>
-            <button class="sbtn" data-d="5" aria-label="5歳上げる">+5</button>
-          </div>
-        </div>
-
         <footer class="dock">
+          <div class="pick" id="pick">
+            <p class="readout"><b id="readAge">0</b><span class="ra-u">歳</span><span class="ra-y" id="readYear"></span></p>
+            <div class="line-wrap hue" id="lineWrap">
+              <div class="track" id="track">
+                <div class="marks" id="marks"></div>
+                <input type="range" id="range" min="0" max="80" step="1" value="40" aria-label="年齢" />
+              </div>
+              <div class="ticks" id="ticks" aria-hidden="true"></div>
+            </div>
+            <div class="step">
+              <button class="sbtn" data-d="-5" aria-label="5歳下げる">−5</button>
+              <button class="sbtn" data-d="-1" aria-label="1歳下げる">−1</button>
+              <button class="sbtn" data-d="1" aria-label="1歳上げる">+1</button>
+              <button class="sbtn" data-d="5" aria-label="5歳上げる">+5</button>
+            </div>
+          </div>
           <div class="answer" id="answer" hidden></div>
-          <button class="btn hi" id="btnGo">この歳にする</button>
+          <button class="btn hi" id="btnGo">これに決める</button>
         </footer>
       </section>
 

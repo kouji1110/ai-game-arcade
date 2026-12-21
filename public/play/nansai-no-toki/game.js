@@ -147,7 +147,7 @@ function showRound() {
   $('answer').hidden = true;
   $('pick').classList.remove('done');
   $('range').disabled = false;
-  $('btnGo').textContent = 'この歳にする';
+  $('btnGo').textContent = 'これに決める';
   renderPick();
   renderScore();
 }
@@ -240,7 +240,7 @@ function showResult() {
   const person = p.person;
   const total = totalOf(p, g.guesses);
   const daily = g.mode === 'daily';
-  const head = total >= 450 ? 'この人を、よく知っている' : total >= 350 ? 'だいたい分かってきた' : total >= 200 ? 'まだ知らないところがある' : 'はじめて会った人';
+  const head = total >= 450 ? 'この人を、よく知っている' : total >= 350 ? 'だいたい分かってきた' : total >= 200 ? 'まだ知らないところがある' : 'この人のことは、まだ知らない';
   const order = p.rounds.map((r, k) => ({ r, k })).sort((a, b) => a.r.age - b.r.age);
   const items = order
     .map(({ r, k }) => {
