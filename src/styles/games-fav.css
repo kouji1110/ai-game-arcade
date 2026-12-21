@@ -78,3 +78,20 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Where the game plays inside the page (mouse screens), the game's own title screen is the big
+ * title, so the page title steps down to a label above it instead of saying the name twice. */
+@media not ((hover: none) and (pointer: coarse)) {
+  .game-head .game-title {
+    font-size: var(--fs-xl);
+  }
+}
+
+/* Narrow screens: 「← ゲーム一覧」 goes first on its own line, then the title and the star together. */
+@media (max-width: 640px) {
+  .game-head .back {
+    order: -1;
+    flex-basis: 100%;
+    margin: 0;
+  }
+}

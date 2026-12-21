@@ -595,9 +595,9 @@ ruby rt {
   color: var(--bg);
 }
 
-.player-actions > a {
-  padding: 0 6px;
-  font-weight: 700;
+.player-actions > a.btn {
+  min-height: 44px;
+  font-size: var(--fs-sm);
 }
 
 .share-note {

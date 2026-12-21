@@ -37,6 +37,14 @@ export const TOOLS: Tool[] = [
     draft: false,
     aiTools: ['Claude Opus 5.5'],
   },
+  {
+    slug: 'kiriban',
+    title: 'キリのいい日さがし',
+    summary: '誕生日や記念日を入れると、そこから1万日・10億秒・100回目の満月など、次に来るキリのいい日が分かります。ふたりの誕生日から「年を足して100歳の日」も。',
+    publishedAt: '2026-12-21',
+    draft: false,
+    aiTools: ['Claude Opus 5.5'],
+  },
 ];
 
 /** 下書きをのぞき、新しい順（同じ日はタイトル順）。新しい配列を返す。 */

@@ -89,7 +89,7 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
     <button type="button" id="share-btn" class="share-btn" data-slug={game.id} data-title={title} hidden aria-describedby="share-preview">結果をコピー</button>
     <span id="share-note" class="share-note" role="status"></span>
     <span id="share-preview" class="share-preview" hidden></span>
-    <a href={src} target="_blank" rel="noopener">新しいタブで開く</a>
+    <a class="btn btn-quiet" href={src} target="_blank" rel="noopener">新しいタブで開く</a>
     <RecordBadge slug={game.id} variant="detail" />
   </div>
 
