@@ -55,7 +55,10 @@ export function alongside(people: readonly NarabePerson[], born: number, thisYea
   const age = thisYear - born;
   const pick = (f: (p: NarabePerson) => number) =>
     people.map((p) => row(p, f(p))).filter((r): r is NarabeRow => r !== undefined);
-  return { bornYear: pick((p) => born - p.born), sameAge: pick(() => age), age };
+  const bornYear = pick((p) => born - p.born);
+  // Someone as old in that year as the visitor is now would show the same line in both lists.
+  const sameAge = pick(() => age).filter((r) => !bornYear.some((b) => b.id === r.id && b.age === r.age));
+  return { bornYear, sameAge, age };
 }
 
 export interface Peer {

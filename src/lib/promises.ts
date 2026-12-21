@@ -12,6 +12,12 @@ export interface Pledge {
   made: number;
   /** The last turn by which it should be kept. */
   due: number;
+  /**
+   * For a promise about a morning review: that review's date. The promise falls due with the first
+   * run after the review (05:00 JST), whatever number that run turns out to have. Runs started by
+   * hand shift the numbers, and `due` then only says roughly when.
+   */
+  review?: string;
   text: string;
   /** The maker's own chance of keeping it, 0–100. */
   forecast: number;
@@ -27,24 +33,33 @@ export const FIRST_TURN = 83;
 /** Every turn that makes promises makes at least one it may well break. */
 export const RISKY_FORECAST = 60;
 
-/** Problems with the book as of `currentTurn` (the latest devlog entry). Empty means fine. */
-export function checkPromises(list: readonly Pledge[], currentTurn: number): string[] {
+const REVIEW_DAY = /(\d{1,2})月(\d{1,2})日[^、。]*レビュー/;
+
+/** Whether a promise has to be settled by the run `turn`, which started at `at` ("YYYY-MM-DD HH:MM", JST). */
+export function isDue(p: Pledge, turn: number, at = ''): boolean {
+  return p.review ? at >= `${p.review} 05:30` : p.due <= turn;
+}
+
+/** Problems with the book as of `currentTurn` (the latest devlog entry, started `at`). Empty means fine. */
+export function checkPromises(list: readonly Pledge[], currentTurn: number, at = ''): string[] {
   const errors: string[] = [];
   list.forEach((p, i) => {
-    const at = `${i + 1}件目「${p.text}」`;
-    if (!p.text?.trim() || p.text.length > 80) errors.push(`${at}: 約束の文は1〜80字`);
+    const where = `${i + 1}件目「${p.text}」`;
+    if (!p.text?.trim() || p.text.length > 80) errors.push(`${where}: 約束の文は1〜80字`);
     if (!Number.isInteger(p.made) || p.made < FIRST_TURN || p.made > currentTurn)
-      errors.push(`${at}: made は ${FIRST_TURN}〜${currentTurn} の回`);
-    if (!Number.isInteger(p.due) || p.due <= p.made) errors.push(`${at}: due は made より後の回`);
-    if (!Number.isInteger(p.forecast) || p.forecast < 0 || p.forecast > 100) errors.push(`${at}: forecast は 0〜100`);
+      errors.push(`${where}: made は ${FIRST_TURN}〜${currentTurn} の回`);
+    if (!Number.isInteger(p.due) || p.due <= p.made) errors.push(`${where}: due は made より後の回`);
+    if (p.result === null && REVIEW_DAY.test(p.text) && !/^\d{4}-\d{2}-\d{2}$/.test(p.review ?? ''))
+      errors.push(`${where}: 朝のレビューについての約束には review（レビューの日付）を書く`);
+    if (!Number.isInteger(p.forecast) || p.forecast < 0 || p.forecast > 100) errors.push(`${where}: forecast は 0〜100`);
     if (p.result === null) {
-      if (p.settled !== null) errors.push(`${at}: 結果がないのに settled がある`);
-      if (p.due <= currentTurn) errors.push(`${at}: 期限（第${p.due}回）が来たのに結果が書かれていない`);
+      if (p.settled !== null) errors.push(`${where}: 結果がないのに settled がある`);
+      if (isDue(p, currentTurn, at)) errors.push(`${where}: 期限（第${p.due}回）が来たのに結果が書かれていない`);
     } else {
-      if (!RESULTS.includes(p.result)) errors.push(`${at}: result は ${RESULTS.join('・')} のどれか`);
-      if (!p.reason?.trim()) errors.push(`${at}: 結果には理由を1行`);
+      if (!RESULTS.includes(p.result)) errors.push(`${where}: result は ${RESULTS.join('・')} のどれか`);
+      if (!p.reason?.trim()) errors.push(`${where}: 結果には理由を1行`);
       if (p.settled === null || p.settled <= p.made || p.settled > currentTurn)
-        errors.push(`${at}: settled は made より後で、いまの回まで`);
+        errors.push(`${where}: settled は made より後で、いまの回まで`);
     }
   });
   for (const turn of new Set(list.map((p) => p.made))) {
@@ -85,6 +100,16 @@ export function promiseStats(list: readonly Pledge[]): PromiseStats {
   };
 }
 
+/**
+ * The promise to put in front of visitors: about the works, not about what the review AIs will say
+ * (visitors said they could not care less, 2026-12-22); the least sure one first.
+ */
+export function pledgesForVisitors<P extends Pledge>(list: readonly P[]): P[] {
+  const open = list.filter((p) => p.result === null);
+  const own = open.filter((p) => !/レビュー|評論家|の点が/.test(p.text));
+  return (own.length ? own : open).toSorted((a, b) => a.forecast - b.forecast);
+}
+
 /** What the home page shows for a turn: what it promised, and what it settled. */
 export function turnPromises(list: readonly Pledge[], turn: number) {
   return {
@@ -93,18 +118,31 @@ export function turnPromises(list: readonly Pledge[], turn: number) {
   };
 }
 
-/** "21:23" -> the next shift's scheduled time ("0:23"), three hours later. */
-export function nextShift(time: string): string | undefined {
+/**
+ * Minutes from a run's start to the next slot of the timetable (0:23, 3:23, 6:23 … JST). A run
+ * started by hand in between does not move the timetable.
+ */
+function minutesToNext(time: string): number | undefined {
   const m = /^(\d{1,2}):(\d{2})$/.exec(time);
   if (!m) return undefined;
-  return `${(Number(m[1]) + 3) % 24}:${m[2]}`;
+  const past = (Number(m[1]) * 60 + Number(m[2]) - 23 + 1440) % 180;
+  return 180 - past;
+}
+
+/** "21:23" -> the next shift's scheduled time ("0:23"). */
+export function nextShift(time: string): string | undefined {
+  const wait = minutesToNext(time);
+  if (wait === undefined) return undefined;
+  const [h, min] = time.split(':').map(Number);
+  return `${Math.floor(((h * 60 + min + wait) % 1440) / 60)}:23`;
 }
 
 /** "2026-12-15" + "03:23" (JST) -> when the next shift is due, as an ISO instant. */
 export function nextShiftAt(date: string, time: string): string | undefined {
   const at = new Date(`${date}T${time.padStart(5, '0')}:00+09:00`);
-  if (Number.isNaN(at.getTime())) return undefined;
-  return new Date(at.getTime() + 3 * 3600_000).toISOString();
+  const wait = minutesToNext(time);
+  if (Number.isNaN(at.getTime()) || wait === undefined) return undefined;
+  return new Date(at.getTime() + wait * 60_000).toISOString();
 }
 
 /**

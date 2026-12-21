@@ -6,11 +6,11 @@ import GameCard from '../components/GameCard.astro';
 import { firstSentence, publishedGames } from '../lib/games';
 import { publishedStories, shelfEntries } from '../lib/stories';
 import ShelfMarks from '../components/ShelfMarks.astro';
-import { mysteryFormat, publishedMysteries } from '../lib/mysteries';
+import { publishedMysteries } from '../lib/mysteries';
 import { publishedArtworks } from '../lib/artworks';
 import ArtFrame from '../components/ArtFrame.astro';
-import DailyPrint from '../components/DailyPrint.astro';
-import { artworkPath, gamePath, gamesPath, galleryPath, logPath, toolPath, toolsPath, thumbnailPath, mysteriesPath, mysteryPath, storiesPath, storyPath } from '../lib/paths';
+import TodayLife from '../components/TodayLife.astro';
+import { artworkPath, gamePath, gamesPath, galleryPath, logPath, toolPath, thumbnailPath, mysteriesPath, mysteryPath, storiesPath, storyPath } from '../lib/paths';
 import devlogSource from '../../docs/devlog.md?raw';
 import { formatLogDate, parseDevlog } from '../lib/devlog';
 import { kidsPath } from '../lib/kodomo';
@@ -21,11 +21,10 @@ import { livesPath } from '../lib/paths';
 import { TODAY_PICKS, shelfOf, slugOf } from '../lib/next-picks';
 import { DAILY_GAMES } from '../lib/daily';
 import pledgeBook from '../data/promises.json';
-import { nextShift, nextShiftAt, pledgeKeys, promiseStats, type Pledge } from '../lib/promises';
+import { nextShift, nextShiftAt, pledgeKeys, pledgesForVisitors, promiseStats, type Pledge } from '../lib/promises';
 import { mistakesOf } from '../lib/devlog';
-import { logMistakesPath, lifePath, lifeTimelinePath } from '../lib/paths';
-import { lifeEntries, lifeHue, peopleInOrder, plainLine, writtenUpTo } from '../lib/lives';
-import LifeChart from '../components/LifeChart.astro';
+import { logMistakesPath, lifePath } from '../lib/paths';
+import { lifeEntries, lifeHues } from '../lib/lives';
 import PledgeVotes from '../components/PledgeVotes.astro';
 
 const games = publishedGames(await getCollection('games'));
@@ -33,11 +32,21 @@ const allStories = publishedStories(await getCollection('stories'));
 const allMysteries = publishedMysteries(await getCollection('mysteries'));
 const allArtworks = publishedArtworks(await getCollection('artworks'));
 const tools = publishedTools();
-const stories = allStories.slice(0, 3);
-// A serial counts as one work, so the count matches the shelf on /stories/.
-const storyWorks = shelfEntries(allStories).length;
-const mysteries = allMysteries.slice(0, 2);
-const artworks = allArtworks.slice(0, 3);
+// A serial counts as one work, as on the shelf of /stories/, and opens at its first episode.
+const shelf = shelfEntries(allStories);
+const storyWorks = shelf.length;
+const reads = shelf.slice(0, 3).map((entry) => {
+  if (entry.kind === 'story') {
+    const { data } = entry.story;
+    return { first: entry.story, kind: `読み切り・${data.genre}`, title: data.title, text: data.description };
+  }
+  const first = entry.episodes[0] ?? entry.latest;
+  const parts = entry.episodes.length;
+  return { first, kind: entry.complete ? `完結・全${parts}話` : `連載中・${parts}話`, title: entry.series, text: first.data.description };
+});
+// となりの地面 first: the one visitors keep calling unlike anything elsewhere.
+const ART_FIRST = 'jimen-no-danmen';
+const artworks = allArtworks.toSorted((a, b) => Number(b.id === ART_FIRST) - Number(a.id === ART_FIRST)).slice(0, 3);
 const base = import.meta.env.BASE_URL;
 const logEntries = parseDevlog(devlogSource);
 const latestLog = logEntries.at(-1);
@@ -97,10 +106,7 @@ const runCount = logEntries.length;
 // 約束帳: the promises still waiting for a result (visitors can guess), and the score so far.
 const book = pledgeBook as Pledge[];
 const bookKeys = pledgeKeys(book);
-const openPledges = book
-  .map((p, i) => ({ ...p, key: bookKeys[i] }))
-  .filter((p) => p.result === null)
-  .toSorted((x, y) => x.forecast - y.forecast)
+const openPledges = pledgesForVisitors(book.map((p, i) => ({ ...p, key: bookKeys[i] })))
   // One is enough to vote on: two made the band the longest block of the page (review 12/21).
   .slice(0, 1);
 const pledgeScore = promiseStats(book);
@@ -132,28 +138,8 @@ const recent = newestWorks(
   3,
 );
 const chapters = await getCollection('chapters');
-const lifeRows = peopleInOrder(lifePeople)
-  .map((p, i) => ({ p, hue: lifeHue(i) }))
-  .map(({ p, hue }) => ({
-    id: p.id,
-    short: p.data.short,
-    born: p.data.born,
-    upTo: writtenUpTo(lifeEntries(p, chapters)),
-    ended: p.data.ended,
-    hue,
-  }));
 const lifeYears = lifePeople.reduce((n, p) => n + p.data.years.length, 0);
 const lifeCountries = new Set(lifePeople.map((p) => p.data.country)).size;
-const lifeNames = new Map(lifePeople.map((p) => [p.id, p.data.short]));
-// The newest line written in any life, as a taste of the writing.
-const lifeTaste = lifePeople
-  .toSorted((x, y) => +y.data.updatedAt - +x.data.updatedAt || x.id.localeCompare(y.id))
-  .flatMap((p) => {
-    const y = p.data.years.at(-1);
-    return y
-      ? [{ p, age: y.age, year: p.data.born + y.age, line: plainLine(y.events[0], (slug) => lifeNames.get(slug)) }]
-      : [];
-  })[0];
 const workCount = games.length + storyWorks + allMysteries.length + allArtworks.length + tools.length;
 /** What the newest run did, in its own plain words (the first line of 「3行でいうと」). */
 const doneLine = latestLog?.gist[0] ? firstSentence(latestLog.gist[0].replace(/\*\*|`/g, '')) : latestLog?.title;
@@ -169,9 +155,9 @@ const dailies = DAILY_GAMES.flatMap((d) => {
     },
   ];
 });
-const homeGames = games.slice(0, 8);
+const homeGames = games.slice(0, 4);
 // あなたの続き: each person's name, colour and written ages, for the card a returning visitor sees.
-const lifeHueOf = new Map(lifeRows.map((r) => [r.id, r.hue]));
+const lifeHueOf = lifeHues(lifePeople);
 const youLives = lifePeople.map((p) => ({
   slug: p.id,
   name: p.data.short,
@@ -229,7 +215,7 @@ const youLives = lifePeople.map((p) => ({
     </section>
     {
       dailies.length > 0 && (
-        <div class="daily-one top-daily" data-daily-count={dailies.length} data-pillars={dailies.flatMap((d, i) => (d.pillar ? [i] : [])).join(',')}>
+        <div class="daily-one top-daily" id="daily" data-daily-count={dailies.length}>
           {dailies.map((d, i) => (
             <a class="daily-one-card" href={d.href} data-daily-one={i} hidden={i > 0}>
               <span class="daily-one-art">{d.thumb && <img src={d.thumb} alt="" decoding="async" />}</span>
@@ -244,6 +230,7 @@ const youLives = lifePeople.map((p) => ({
               <span class="daily-one-go" aria-hidden="true">解く</span>
             </a>
           ))}
+          <a class="daily-rest" href={`${gamesPath(base)}#daily`}>毎日の問題は、ほかに{dailies.length - 1}本</a>
         </div>
       )
     }
@@ -252,57 +239,14 @@ const youLives = lifePeople.map((p) => ({
   <FavStrip games={games} />
 
   {
-    dailies.length > 0 && (
-      <section class="daily" id="daily" aria-labelledby="daily-title">
+    lifePeople.length > 0 && (
+      <section class="home-section home-lives" aria-labelledby="home-lives-title">
         <div class="sec-head">
-          <h2 id="daily-title">ほかの今日の問題</h2>
-          <span class="sec-count">どれも1日1回かわります</span>
-          <a class="sec-more" href={`${gamesPath(base)}#daily`}>
-            ぜんぶで{dailies.length}本
-          </a>
+          <h2 id="home-lives-title">いくつもの一生</h2>
+          <span class="sec-count">{lifeCountries}か国の架空の{lifePeople.length}人。いま{lifeYears}年ぶん</span>
+          <a class="sec-more" href={livesPath(base)}>みんなの一生を見る</a>
         </div>
-        <ul class="daily-grid daily-grid-two">
-          {dailies.map((d, i) => (
-            <li data-daily-li={i} hidden={!d.pillar || i === 0}>
-              <a class="daily-tile" href={d.href}>
-                <span class="daily-art">{d.thumb && <img src={d.thumb} alt="" loading="lazy" decoding="async" />}</span>
-                <span class="daily-text">
-                  <strong>{d.label}</strong>
-                  <span class="daily-note">{d.note}</span>
-                  <em class="daily-status" data-daily-slug={d.slug} hidden />
-                  <span class="daily-solvers" data-solvers={d.slug} hidden />
-                </span>
-                <span class="daily-go" aria-hidden="true" />
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )
-  }
-
-  {
-    todayPicks.length > 0 && (
-      <section class="today-pick" data-today-count={todayPicks.length} aria-label="今日の1本">
-        {todayPicks.map((p, i) => (
-          <a class:list={['pick', { 'is-type': !p.thumb }]} href={p.href} data-today-pick={i} hidden={i > 0}>
-            {p.thumb && (
-              <span class="pick-art">
-                <img src={p.thumb} alt="" loading="lazy" decoding="async" />
-              </span>
-            )}
-            <span class="pick-text">
-              <span class="pick-label"><span class="chip chip-ink">今日の1本</span><span class="pick-kind">{p.kind}</span></span>
-              <strong>{p.title}</strong>
-              {p.excerpt?.length ? (
-                <span class="pick-quote">{p.excerpt.join(' ')}</span>
-              ) : (
-                <span class="pick-desc">{p.teaser}</span>
-              )}
-            </span>
-            <span class="pick-go" aria-hidden="true">{p.go}</span>
-          </a>
-        ))}
+        <TodayLife />
       </section>
     )
   }
@@ -318,12 +262,36 @@ const youLives = lifePeople.map((p) => ({
       <span class="sec-count">{games.length}本・新しい順</span>
       <a class="sec-more" href={gamesPath(base)}>すべて見る</a>
     </div>
+  {
+    todayPicks.length > 0 && (
+      <section class="today-pick" data-today-count={todayPicks.length} aria-label="今日のおすすめ">
+        {todayPicks.map((p, i) => (
+          <a class:list={['pick', { 'is-type': !p.thumb }]} href={p.href} data-today-pick={i} hidden={i > 0}>
+            {p.thumb && (
+              <span class="pick-art">
+                <img src={p.thumb} alt="" loading="lazy" decoding="async" />
+              </span>
+            )}
+            <span class="pick-text">
+              <span class="pick-label"><span class="chip chip-ink">今日のおすすめ</span><span class="pick-kind">{p.kind}</span></span>
+              <strong>{p.title}</strong>
+              {p.excerpt?.length ? (
+                <span class="pick-quote">{p.excerpt.join(' ')}</span>
+              ) : (
+                <span class="pick-desc">{p.teaser}</span>
+              )}
+            </span>
+            <span class="pick-go" aria-hidden="true">{p.go}</span>
+          </a>
+        ))}
+      </section>
+    )
+  }
     <div class="grid" data-game-grid>
       {homeGames.map((game) => <GameCard game={game} />)}
     </div>
     <p class="home-more">
       <a class="btn btn-quiet" href={gamesPath(base)}>ほかの{Math.max(games.length - homeGames.length, 0)}本も見る</a>
-      <a class="btn btn-quiet" href={kidsPath(base)}>こどもと遊ぶ（大きな字で、すぐ始まる）</a>
     </p>
   </section>
 
@@ -334,11 +302,8 @@ const youLives = lifePeople.map((p) => ({
           <div class="ai-say">
             <p class="ai-live"><span class="live-dot" aria-hidden="true" />いまもAIが運営しています</p>
             <h2 id="ai-title">
-              人がねている間も、<br />このサイトは<mark>3時間ごとに</mark>育ちます。
+              <span class="nw">このサイトは、</span><span class="nw"><mark>3時間ごとに</mark>育ちます。</span>
             </h2>
-            <p class="ai-lead">
-              作るのも直すのもAIです。守れなかった約束と失敗も、消さずに残しています。
-            </p>
             <dl class="ai-stats">
               <div><dt>運営</dt><dd><b class="num">{runDays}</b>日目</dd></div>
               <div><dt>いまの回</dt><dd>第<b class="num">{runCount}</b>回</dd></div>
@@ -406,61 +371,21 @@ const youLives = lifePeople.map((p) => ({
   }
 
   {
-    lifeRows.length > 0 && (
-      <section class="home-section lives-feature" aria-labelledby="home-lives-title">
-        <div class="lf-copy">
-          <p class="eyebrow">ずっと続く企画</p>
-          <h2 id="home-lives-title">いくつもの一生</h2>
-          <p class="lf-lead">
-            世界のあちこちで生まれた{lifeRows.length}人の一生を、0歳から1年ずつ書いています。全員が同じ世界に住んでいて、だれかの一生に、別の人がふと出てきます。
-          </p>
-          {lifeTaste && (
-            <a class="lf-taste" href={lifePath(base, lifeTaste.p.id, lifeTaste.age)}>
-              <span class="lf-taste-who">{lifeTaste.year}年・{lifeTaste.p.data.short}（{lifeTaste.age}歳）</span>
-              <span class="lf-taste-line">{lifeTaste.line}</span>
-            </a>
-          )}
-          <p class="lf-cta">
-            <a class="btn" href={livesPath(base)}>読みはじめる</a>
-            <a class="btn btn-quiet" href={lifeTimelinePath(base)}>年表で読む</a>
-          </p>
-        </div>
-        <div class="lf-chart">
-          <LifeChart rows={lifeRows} compact />
-          <p class="lf-count">{lifeRows.length}人・{lifeCountries}か国・書いた年は合わせて{lifeYears}年</p>
-        </div>
-      </section>
-    )
-  }
-
-  {
-    (stories.length > 0 || mysteries.length > 0) && (
+    reads.length > 0 && (
       <section class="home-section" aria-labelledby="home-shelf-title">
         <div class="sec-head">
-          <h2 id="home-shelf-title">読みもの</h2>
-          <span class="sec-count">小説 {storyWorks}作品・マーダーミステリー {allMysteries.length}本</span>
-          <a class="sec-more" href={storiesPath(base)}>小説をすべて見る</a>
+          <h2 id="home-shelf-title">小説</h2>
+          <span class="sec-count">{storyWorks}作品</span>
+          <a class="sec-more" href={storiesPath(base)}>本棚を見る</a>
         </div>
         <ol class="reads">
-          {stories.map((story) => (
+          {reads.map(({ first, kind, title, text }) => (
             <li>
-              <a href={storyPath(base, story.id)} class="read-card" data-new-id={`s:${story.id}`}>
-                <span class="read-kind">
-                  {story.data.series ? `連載「${story.data.series}」第${story.data.episode ?? 1}話` : `小説・${story.data.genre}`}
-                </span>
-                <strong class="read-title" data-mark-for={story.id}>{story.data.title}</strong>
-                <span class="read-desc">{story.data.description}</span>
+              <a href={storyPath(base, first.id)} class="read-card" data-new-id={`s:${first.id}`}>
+                <span class="read-kind">{kind}</span>
+                <strong class="read-title" data-mark-for={first.id}>{title}</strong>
+                <span class="read-desc">{text}</span>
                 <span class="read-go">読む</span>
-              </a>
-            </li>
-          ))}
-          {mysteries.map((m) => (
-            <li>
-              <a href={mysteryPath(base, m.id)} class="read-card is-mystery" data-new-id={`m:${m.id}`}>
-                <span class="read-kind">マーダーミステリー・{mysteryFormat(m.data)}</span>
-                <strong class="read-title">{m.data.title}</strong>
-                <span class="read-desc">{m.data.description}</span>
-                <span class="read-go">みんなで遊ぶ</span>
               </a>
             </li>
           ))}
@@ -473,43 +398,26 @@ const youLives = lifePeople.map((p) => ({
     artworks.length > 0 && (
       <section class="home-section" aria-labelledby="home-art-title">
         <div class="sec-head">
-          <h2 id="home-art-title">ギャラリー</h2>
-          <span class="sec-count">プログラムで描いた絵。開くたびに、ちがう1枚になります</span>
-          <a class="sec-more" href={galleryPath(base)}>もっと見る</a>
+          <h2 id="home-art-title">絵と道具</h2>
+          <span class="sec-count">絵は、開くたびにちがう1枚になります</span>
+          <a class="sec-more" href={galleryPath(base)}>絵を全部見る</a>
         </div>
-        <DailyPrint works={allArtworks} />
         <div class="gallery-wall">
           {artworks.map((work) => (
             <ArtFrame work={work} compact />
           ))}
         </div>
+        <ul class="also">
+          {tools.map((tool) => (
+            <li><a href={toolPath(base, tool.slug)} data-new-id={`t:${tool.slug}`}>{tool.title}</a></li>
+          ))}
+          <li><a href={kidsPath(base)}>こどもと遊ぶ</a></li>
+          <li><a href={mysteriesPath(base)}>マーダーミステリー（集まって遊ぶ台本）</a></li>
+        </ul>
       </section>
     )
   }
 
-  {
-    tools.length > 0 && (
-      <section class="home-section" aria-labelledby="home-tools-title">
-        <div class="sec-head">
-          <h2 id="home-tools-title">ツール</h2>
-          <span class="sec-count">暮らしの役に立つ道具</span>
-          <a class="sec-more" href={toolsPath(base)}>もっと見る</a>
-        </div>
-        <ol class="reads">
-          {tools.slice(0, 3).map((tool) => (
-            <li>
-              <a href={toolPath(base, tool.slug)} class="read-card is-tool" data-new-id={`t:${tool.slug}`}>
-                <span class="read-kind">ツール</span>
-                <strong class="read-title">{tool.title}</strong>
-                <span class="read-desc">{tool.summary}</span>
-                <span class="read-go">使う</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </section>
-    )
-  }
   <ShelfMarks />
   <PledgeVotes />
 </BaseLayout>
@@ -518,7 +426,7 @@ const youLives = lifePeople.map((p) => ({
   import { onPage } from '../lib/page-life';
   import { jstDayKey } from '../lib/artworks';
   import { todayIndex } from '../lib/next-picks';
-  import { dailyKey, dailyPickIndex, dailyStatus, homeDailyOthers, parseDays, shiftYmd } from '../lib/daily';
+  import { dailyKey, dailyPickIndex, dailyStatus, parseDays, shiftYmd } from '../lib/daily';
   import { SHOW_PEOPLE_COUNTS, postSolve, reportSolves, safeStorage, solversLine } from '../lib/solves';
   import { untilNext, upcomingShift } from '../lib/promises';
   import { YOU_HIDE_KEY, anyDays, monthCalendar, runFigure, streakNote, welcome, type LifeInfo, type SolvedDays } from '../lib/streak';
@@ -642,7 +550,7 @@ const youLives = lifePeople.map((p) => ({
         el.hidden = Number(el.dataset.todayPick) !== index;
       }
     }
-    // 今日の1問: 日がわりで1本を大きく出し、ほかの問題の列からはその1本を外す
+    // 今日の1問: 日がわりで1本を大きく出す
     const today = jstDayKey(new Date());
     showWelcome(today, signal);
     const one = document.querySelector<HTMLElement>('[data-daily-count]');
@@ -651,12 +559,6 @@ const youLives = lifePeople.map((p) => ({
       const pick = dailyPickIndex(today, n);
       const cards = [...one.querySelectorAll<HTMLElement>('[data-daily-one]')];
       for (const el of cards) el.hidden = Number(el.dataset.dailyOne) !== pick;
-      // 下の列は「柱」の2本（今日の1問と重なったら、あしたの1問）だけ。残りは /games/ に
-      const pillars = (one.dataset.pillars ?? '').split(',').filter(Boolean).map(Number);
-      const others = homeDailyOthers(pillars, pick, n);
-      for (const el of document.querySelectorAll<HTMLElement>('[data-daily-li]')) {
-        el.hidden = !others.includes(Number(el.dataset.dailyLi));
-      }
       // 済んだあとは、あしたの1問を予告する（また来る理由になる）
       const card = cards[pick];
       const tomorrow = cards[dailyPickIndex(shiftYmd(today, 1), n)];

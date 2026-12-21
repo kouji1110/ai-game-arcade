@@ -36,6 +36,16 @@ describe('alongside', () => {
   });
 });
 
+describe('alongside without repeats', () => {
+  it('does not show the same year of the same person in both lists', () => {
+    // Born 1934; a visitor born in 1980 turns 46 in 2026, and Lucia was 46 in 1980.
+    const lucia = { id: 'lucia', short: 'ルシア', born: 1934, hue: 1, lines: { '46': '店をひらく。' } };
+    const r = alongside([lucia], 1980, 2026);
+    expect(r.bornYear).toHaveLength(1);
+    expect(r.sameAge).toEqual([]);
+  });
+});
+
 describe('nearestPeer', () => {
   it('finds the person born closest to the visitor and says how far', () => {
     expect(nearestPeer([a, b, c], 1990)).toMatchObject({ id: 'c', label: 'あなたより5歳下' });

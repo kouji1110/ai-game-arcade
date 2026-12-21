@@ -13,12 +13,10 @@ export const DAILY_PREFIX = 'arcade:daily:';
 /**
  * Games that have a daily puzzle, in the order the home page shows them. `note` is the one
  * line under the title. A slug with no published game is skipped by the pages.
- * `pillar` games are always offered on the home page next to 今日の1問 (weekly review
- * 2026-12-18: nine equal cards left nobody sure which one was "today's"); the rest wait
- * for their turn as 今日の1問 and are all listed on /games/.
+ * The home page shows one of them a day as 今日の1問; all of them are listed on /games/.
  */
-export const DAILY_GAMES: readonly { slug: string; note: string; pillar?: true }[] = [
-  { slug: 'daiya', note: '線を動かして乗りかえをつなぐ、時刻表のパズル', pillar: true },
+export const DAILY_GAMES: readonly { slug: string; note: string }[] = [
+  { slug: 'daiya', note: '線を動かして乗りかえをつなぐ、時刻表のパズル' },
   { slug: 'otsuri', note: 'レジで小銭を減らす、払い方のパズル' },
   { slug: 'sekigae', note: 'ヒントから席を決める、推理のパズル' },
   { slug: 'kairanban', note: '全部の家を1回ずつ回る、道のパズル' },
@@ -28,7 +26,7 @@ export const DAILY_GAMES: readonly { slug: string; note: string; pillar?: true }
   { slug: 'nagashi-somen', note: '流れを分けて注文どおりにする、数のパズル' },
   { slug: 'hinata-neko', note: 'ねこを1匹ずつ寝かせる、配置のパズル' },
   { slug: 'kousui-kakuritsu', note: '空のしるしを読んで、あしたの雨を%で言う' },
-  { slug: 'nansai-no-toki', note: '1人の一生の5つの年を、何歳のときか当てる', pillar: true },
+  { slug: 'nansai-no-toki', note: '1人の一生の5つの年を、何歳のときか当てる' },
 ];
 const MAX_DAYS = 400;
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
@@ -110,18 +108,4 @@ export function dailyPickIndex(ymd: string, n: number): number {
   if (n <= 0 || !YMD.test(ymd)) return 0;
   const day = Math.floor(Date.parse(`${ymd}T00:00:00Z`) / 86_400_000);
   return ((day % n) + n) % n;
-}
-
-/**
- * The daily games the home page lists under 今日の1問 (indices into the list): the pillars
- * that are not today's one, then tomorrow's and later ones in rotation order, at most `max`.
- */
-export function homeDailyOthers(pillars: readonly number[], pick: number, n: number, max = 2): number[] {
-  const out: number[] = [];
-  const add = (i: number) => {
-    if (out.length < max && i >= 0 && i < n && i !== pick && !out.includes(i)) out.push(i);
-  };
-  for (const i of pillars) add(i);
-  for (let k = 1; k < n; k++) add((pick + k) % n);
-  return out;
 }

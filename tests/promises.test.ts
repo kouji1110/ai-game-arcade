@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseDevlog } from '../src/lib/devlog';
-import { calibrationNote, checkPromises, nextShift, nextShiftAt, promiseStats, turnPromises, untilNext, upcomingShift, pledgeKeys, openPledgeKeys, tallyLine, type Pledge } from '../src/lib/promises';
+import { calibrationNote, checkPromises, nextShift, nextShiftAt, pledgesForVisitors, promiseStats, turnPromises, untilNext, upcomingShift, pledgeKeys, openPledgeKeys, tallyLine, type Pledge } from '../src/lib/promises';
 import book from '../src/data/promises.json';
 
 const p = (over: Partial<Pledge>): Pledge => ({
@@ -17,8 +17,9 @@ const p = (over: Partial<Pledge>): Pledge => ({
 
 describe('the real book', () => {
   it('is in order as of the latest devlog entry', () => {
-    const turn = parseDevlog(readFileSync('docs/devlog.md', 'utf8')).length;
-    expect(checkPromises(book as Pledge[], turn)).toEqual([]);
+    const entries = parseDevlog(readFileSync('docs/devlog.md', 'utf8'));
+    const last = entries.at(-1)!;
+    expect(checkPromises(book as Pledge[], entries.length, `${last.date} ${last.time}`)).toEqual([]);
   });
 });
 
@@ -31,6 +32,14 @@ describe('checkPromises', () => {
     expect(checkPromises([p({}), p({ made: 84, due: 85 })], 84).join()).toMatch(/結果が書かれていない/);
     const noReason = checkPromises([p({ result: '守った', settled: 84 }), p({ made: 84, due: 85 })], 84);
     expect(noReason.join()).toMatch(/理由/);
+  });
+
+  it('ties a promise about a review to the review, not to the number of the run', () => {
+    const about = p({ due: 84, review: '2026-12-23', text: '12月23日の朝のレビューで、ほめられる' });
+    const later = p({ made: 90, due: 99 });
+    expect(checkPromises([about, later], 90, '2026-12-23 03:23')).toEqual([]);
+    expect(checkPromises([about, later], 90, '2026-12-23 06:23').join()).toMatch(/結果が書かれていない/);
+    expect(checkPromises([{ ...about, review: undefined }], 83).join()).toMatch(/review/);
   });
 
   it('requires a risky promise per turn and a promise from the current turn', () => {
@@ -69,10 +78,22 @@ describe('promiseStats and turnPromises', () => {
   });
 });
 
+describe('pledgesForVisitors', () => {
+  it('leaves out promises about reviews while there is another one', () => {
+    const review = p({ text: '朝のレビューでほめられる', forecast: 10 });
+    const work = p({ text: '新しい話を出す', forecast: 60 });
+    const sure = p({ text: '年表を足す', forecast: 80 });
+    expect(pledgesForVisitors([review, sure, work])).toEqual([work, sure]);
+    expect(pledgesForVisitors([review, p({ result: '守った' })])).toEqual([review]);
+  });
+});
+
 describe('nextShift', () => {
   it('adds three hours and wraps at midnight', () => {
     expect(nextShift('21:23')).toBe('0:23');
     expect(nextShift('09:23')).toBe('12:23');
+    expect(nextShift('07:25')).toBe('9:23');
+    expect(nextShift('00:10')).toBe('0:23');
     expect(nextShift('x')).toBeUndefined();
   });
 });
@@ -81,6 +102,7 @@ describe('nextShiftAt and calibrationNote', () => {
   it('adds three hours in Japan time', () => {
     expect(nextShiftAt('2026-12-15', '03:23')).toBe('2026-12-14T21:23:00.000Z');
     expect(nextShiftAt('2026-12-14', '21:23')).toBe('2026-12-14T15:23:00.000Z');
+    expect(nextShiftAt('2026-12-22', '07:25')).toBe('2026-12-22T00:23:00.000Z');
     expect(nextShiftAt('x', 'y')).toBeUndefined();
   });
   it('speaks up only when forecasts and results drift apart', () => {

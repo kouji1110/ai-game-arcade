@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync } from 'node:fs';
-import { DAILY_GAMES, addDay, currentStreak, dailyKey, dailyPickIndex, dailyStatus, homeDailyOthers, parseDays, shiftYmd, streakLine } from '../src/lib/daily';
+import { DAILY_GAMES, addDay, currentStreak, dailyKey, dailyPickIndex, dailyStatus, parseDays, shiftYmd, streakLine } from '../src/lib/daily';
 
 describe('daily', () => {
   it('builds the key', () => {
@@ -88,22 +88,5 @@ describe('dailyPickIndex', () => {
   it('falls back to 0 for no games or a bad date', () => {
     expect(dailyPickIndex('2026-12-16', 0)).toBe(0);
     expect(dailyPickIndex('nope', 5)).toBe(0);
-  });
-});
-
-describe('homeDailyOthers', () => {
-  it('lists the pillars that are not today, then tomorrow', () => {
-    expect(homeDailyOthers([0, 8], 3, 9)).toEqual([0, 8]);
-    expect(homeDailyOthers([0, 8], 0, 9)).toEqual([8, 1]);
-    expect(homeDailyOthers([0, 8], 8, 9)).toEqual([0, 1]);
-  });
-
-  it('never exceeds the games there are', () => {
-    expect(homeDailyOthers([0], 0, 1)).toEqual([]);
-    expect(homeDailyOthers([5], 0, 2)).toEqual([1]);
-  });
-
-  it('keeps two pillars in the list', () => {
-    expect(DAILY_GAMES.filter((g) => g.pillar).length).toBe(2);
   });
 });

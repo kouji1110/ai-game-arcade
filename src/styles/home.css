@@ -36,9 +36,9 @@
   margin: 0;
 }
 
-/* 今日の1本: one work picked for the day, a quiet row under the puzzles. */
+/* 今日のおすすめ: one work picked for the day, a quiet row above the newest games. */
 .today-pick {
-  margin-top: 28px;
+  margin-bottom: 20px;
 }
 
 .pick {
@@ -187,6 +187,31 @@
   margin: 0;
 }
 
+/* The way to the rest of the daily puzzles, under the day's one. */
+.daily-rest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  margin-top: 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.daily-rest::after {
+  content: '→';
+}
+
+.daily-rest:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
 /* 今日の問題: the daily puzzles, one tap from the top of the page. */
 .daily {
   margin-top: 8px;
@@ -315,10 +340,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.daily-grid-two {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .daily-tile {

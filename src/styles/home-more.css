@@ -1,71 +1,30 @@
-/* ---------- いくつもの一生 on the home page ---------- */
+/* ---------- 絵と道具: the tools as one row of names ---------- */
 
-.lives-feature {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: 32px 56px;
-  align-items: center;
-}
-
-.lives-feature h2 {
-  margin: 0 0 14px;
-  font-size: clamp(2rem, 4.4vw, 3rem);
-  letter-spacing: -0.03em;
-}
-
-.lf-lead {
-  margin: 0 0 20px;
-  max-width: 30em;
-  color: var(--muted);
-}
-
-.lf-taste {
-  display: block;
-  margin: 0 0 24px;
-  padding: 16px 20px;
-  border-radius: var(--r-md);
-  background: var(--surface);
-  text-decoration: none;
-  transition: background 0.15s;
-}
-
-.lf-taste:hover {
-  background: var(--hi-soft);
-}
-
-.lf-taste-who {
-  display: block;
-  margin-bottom: 4px;
-  font-size: var(--fs-xs);
-  font-weight: 800;
-}
-
-.lf-taste-line {
-  display: block;
-  font-family: var(--mincho);
-  font-size: var(--fs-lg);
-  line-height: 1.8;
-}
-
-.lf-cta {
+.also {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin: 0;
+  gap: 8px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.lf-chart {
-  padding: 24px 28px 20px;
-  border-radius: var(--r-lg);
+.also a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: var(--r-pill);
   background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  text-decoration: none;
 }
 
-.lf-count {
-  margin: 14px 0 0;
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--muted);
-  text-align: right;
+.also a:hover {
+  background: var(--hi);
+  color: var(--on-hi);
 }
 
 /* ---------- 読みもの・ツール: cards made of words ---------- */
@@ -81,10 +40,6 @@
 
 .reads li {
   grid-column: span 2;
-}
-
-.reads li:has(.is-mystery) {
-  grid-column: span 3;
 }
 
 .read-card {
@@ -107,24 +62,11 @@
   background: var(--surface-2);
 }
 
-.read-card.is-mystery {
-  background: var(--ink);
-  color: var(--on-ink);
-}
-
-.read-card.is-mystery:hover {
-  background: #23252c;
-}
-
 .read-kind {
   margin-bottom: 10px;
   font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--muted);
-}
-
-.is-mystery .read-kind {
-  color: var(--hi);
 }
 
 .read-title {
@@ -147,10 +89,6 @@
   color: var(--muted);
 }
 
-.is-mystery .read-desc {
-  color: #a2a5b1;
-}
-
 .read-go {
   align-self: flex-start;
   margin-top: auto;
@@ -171,11 +109,6 @@
   color: var(--on-hi);
 }
 
-.is-mystery .read-go {
-  background: var(--hi);
-  color: var(--on-hi);
-}
-
 /* 読了・読みかけ (ShelfMarks) */
 .read-title .shelf-mark {
   display: inline-block;
@@ -192,8 +125,7 @@
 
 @media (max-width: 1000px) {
   .top,
-  .ai-in,
-  .lives-feature {
+  .ai-in {
     grid-template-columns: 1fr;
   }
 
@@ -209,8 +141,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .reads li,
-  .reads li:has(.is-mystery) {
+  .reads li {
     grid-column: span 3;
   }
 }
@@ -280,6 +211,10 @@
     width: 88px;
   }
 
+  .top .daily-rest {
+    align-self: stretch;
+  }
+
   .daily-one-text,
   .top-daily .daily-one-text {
     padding: 16px 18px 0;
@@ -321,16 +256,11 @@
     grid-template-columns: 1fr;
   }
 
-  .lf-chart {
-    padding: 18px 16px 14px;
-  }
-
   .reads {
     grid-template-columns: 1fr;
   }
 
-  .reads li,
-  .reads li:has(.is-mystery) {
+  .reads li {
     grid-column: auto;
   }
 

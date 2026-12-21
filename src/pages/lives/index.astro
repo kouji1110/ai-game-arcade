@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LifeChart from '../../components/LifeChart.astro';
+import TodayLife from '../../components/TodayLife.astro';
 import LifeLine from '../../components/LifeLine.astro';
 import {
   chapterPerson,
@@ -67,12 +68,17 @@ const chartRows = shelf
     <p class="eyebrow">ずっと続く企画</p>
     <h1>いくつもの一生</h1>
     <p class="lives-lead">
-      架空の人たちの一生を、0歳から1年ずつ書いています。<mark><span class="nw">まず、</span><span class="nw">あなたが生まれた年を</span><span class="nw">入れてみてください。</span></mark>その年、この人たちが何をしていたかが分かります。
+      架空の人たちの一生を、0歳から1年ずつ書いています。全員が同じ世界に住んでいて、ときどき、だれかの一生に別の人が出てきます。
     </p>
+  </section>
+
+  <section class="lives-today" aria-label="今日の1人">
+    <TodayLife />
   </section>
 
   <section class="narabe" aria-labelledby="narabe-title" data-narabe data-src={`${base}lives/narabe.json`} data-this-year={thisYear}>
     <h2 id="narabe-title" class="narabe-title">あなたの一生と並べる</h2>
+    <p class="narabe-lead">生まれた年を入れると、その年にこの人たちが何をしていたかが出ます。</p>
     <form class="narabe-form" data-narabe-form>
       <label for="narabe-year">生まれた年</label>
       <input id="narabe-year" name="year" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="例 1990" required />
@@ -292,7 +298,8 @@ const chartRows = shelf
       box.querySelector('[data-narabe-h1]')!.textContent = `あなたが生まれた${born}年`;
       box.querySelector('[data-narabe-h2]')!.textContent = `いまのあなたと同じ${r.age}歳のとき`;
       fill(box.querySelector('[data-narabe-born]')!, r.bornYear, `${born}年は、まだだれの一生にも書かれていません。`, false);
-      fill(box.querySelector('[data-narabe-age]')!, r.sameAge, `${r.age}歳まで書かれた人は、まだいません。`, true);
+      const above = r.bornYear.some((x) => x.age === r.age) ? '上の人のほかには、' : '';
+      fill(box.querySelector('[data-narabe-age]')!, r.sameAge, `${r.age}歳まで書かれた人は、${above}まだいません。`, true);
       out.hidden = false;
       input.value = String(born);
       if (save) {

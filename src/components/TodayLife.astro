@@ -1,0 +1,137 @@
+---
+import { getCollection } from 'astro:content';
+import { shiftYmd } from '../lib/daily';
+import { jstDay } from '../lib/dates';
+import { chapterYear, chaptersOf, lifeHues, publishedPeople } from '../lib/lives';
+import { todayLife } from '../lib/lives-today';
+import { lifePath } from '../lib/paths';
+
+/**
+ * 今日の1人: a year of someone's life without the name; pick who it was, then read on from there.
+ * The site is rebuilt several times a day, so today and the next two days are in the page and the
+ * browser shows the one for its date. Without JavaScript each name is a link to that year.
+ */
+const base = import.meta.env.BASE_URL;
+const people = publishedPeople(await getCollection('people'));
+const chapters = await getCollection('chapters');
+const hues = lifeHues(people);
+const today = jstDay(new Date());
+const days = [0, 1, 2].flatMap((n) => {
+  const t = todayLife(people, shiftYmd(today, n));
+  if (!t) return [];
+  const [, m, d] = t.ymd.split('-').map(Number);
+  return [{ ...t, date: `${m}月${d}日`, scene: chaptersOf(chapters, t.person.id).find((c) => c.data.age === t.age) }];
+});
+---
+
+{
+  days.length > 0 && (
+    <div class="tl" data-tl-set>
+      {days.map(({ ymd, date, person, age, choices, scene }, i) => {
+        const p = person.data;
+        const lines = choices.find((c) => c.right)?.lines ?? [];
+        return (
+          <article class="tl-day hue" style={`--hue:${hues.get(person.id) ?? 0}`} data-tl={ymd} hidden={i > 0} aria-labelledby={`tl-q-${ymd}`}>
+            <div class="tl-year">
+              <p class="tl-label"><span class="chip chip-hi">今日の1人</span>{date}</p>
+              <p class="tl-age"><b class="num">{age}</b>歳の1年</p>
+              <div class="tl-lines">{lines.map((line) => <p>{line}</p>)}</div>
+            </div>
+            <div class="tl-side">
+              <div data-tl-ask>
+                <h3 class="tl-q" id={`tl-q-${ymd}`}>だれの{age}歳だと思いますか？</h3>
+                <p class="tl-hint"><span class="nw">生まれた年と場所が</span><span class="nw">手がかりです。</span></p>
+                <ul class="tl-picks">
+                  {choices.map((c) => (
+                    <li class="hue" style={`--hue:${hues.get(c.person.id) ?? 0}`}>
+                      <a href={lifePath(base, c.person.id, age)} data-tl-pick={c.person.id} data-right={c.right ? '' : undefined}>
+                        <strong>{c.person.data.short}</strong>
+                        <span>{c.person.data.born}年、{c.person.data.country}生まれ</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div class="tl-open" data-tl-open hidden tabindex="-1">
+                <p class="tl-verdict" data-tl-verdict />
+                <p class="tl-name">{p.name}</p>
+                <p class="tl-when">{p.born}年、{p.bornPlace}生まれ。この1年は{chapterYear(p.born, age)}年のこと</p>
+                <p class="tl-desc">{p.description}</p>
+                {choices.filter((c) => !c.right).map((c) => (
+                  <p class="tl-other hue" style={`--hue:${hues.get(c.person.id) ?? 0}`} data-tl-other={c.person.id} hidden>
+                    <strong>{c.person.data.short}の{age}歳（{chapterYear(c.person.data.born, age)}年）は、こうでした。</strong>
+                    {c.lines[0]}
+                  </p>
+                ))}
+                <p class="tl-go">
+                  <a class="btn" href={lifePath(base, person.id, age)}>{scene ? `場面「${scene.data.title}」を読む` : `${age}歳から読む`}</a>
+                  <a class="btn btn-quiet" href={lifePath(base, person.id)}>0歳から読む</a>
+                </p>
+                <p class="tl-next">明日は、別の人の1年が出ます。</p>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  )
+}
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { jstDayKey } from '../lib/artworks';
+  import { TODAY_LIFE_KEY, chosenToday } from '../lib/lives-today';
+
+  onPage('today-life', (signal) => {
+    const set = document.querySelector<HTMLElement>('[data-tl-set]');
+    if (!set) return;
+    const today = jstDayKey(new Date());
+    const cards = [...set.querySelectorAll<HTMLElement>('[data-tl]')];
+    // A page older than its three days keeps showing the last one.
+    const card = cards.find((c) => c.dataset.tl === today) ?? cards.at(-1);
+    if (!card) return;
+    for (const c of cards) c.hidden = c !== card;
+    const day = card.dataset.tl ?? today;
+    const picks = [...card.querySelectorAll<HTMLAnchorElement>('[data-tl-pick]')];
+    const ask = card.querySelector<HTMLElement>('[data-tl-ask]');
+    const answer = card.querySelector<HTMLElement>('[data-tl-open]');
+    const verdict = card.querySelector<HTMLElement>('[data-tl-verdict]');
+    if (!ask || !answer || !verdict) return;
+
+    const open = (slug: string) => {
+      const pick = picks.find((a) => a.dataset.tlPick === slug);
+      if (!pick) return;
+      verdict.textContent = pick.dataset.right !== undefined ? '当たりです。この人でした。' : 'ちがいました。この人でした。';
+      for (const el of card.querySelectorAll<HTMLElement>('[data-tl-other]')) el.hidden = el.dataset.tlOther !== slug;
+      ask.hidden = true;
+      answer.hidden = false;
+      card.classList.add('is-open');
+    };
+
+    for (const a of picks) {
+      a.addEventListener(
+        'click',
+        (e) => {
+          // Opening the link in a new tab still works as a link.
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          const slug = a.dataset.tlPick ?? '';
+          open(slug);
+          answer.focus({ preventScroll: true });
+          try {
+            localStorage.setItem(TODAY_LIFE_KEY, `${day}:${slug}`);
+          } catch {
+            /* private mode: it just asks again next time */
+          }
+        },
+        { signal },
+      );
+    }
+    try {
+      const before = chosenToday(localStorage.getItem(TODAY_LIFE_KEY), day);
+      if (before) open(before);
+    } catch {
+      /* nothing kept */
+    }
+  });
+</script>
