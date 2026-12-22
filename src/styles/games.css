@@ -446,6 +446,15 @@ ruby rt {
     object-fit: cover;
   }
 
+  /* A tablet on its side: the button has to be on the first screen, under a lower picture. */
+  @media (orientation: landscape) and (min-width: 900px) {
+    .play-cover img {
+      aspect-ratio: auto;
+      height: max(240px, calc(100svh - 400px));
+      object-fit: contain;
+    }
+  }
+
   .play-cover-row {
     display: flex;
     align-items: center;

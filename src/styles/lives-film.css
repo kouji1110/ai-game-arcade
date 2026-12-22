@@ -138,6 +138,35 @@
   padding: 16px 40px;
 }
 
+/* Full screen has no bar: a button of its own to leave. */
+.film-close {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  right: calc(12px + env(safe-area-inset-right));
+  display: none;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--ink) 80%, transparent);
+  color: #f3f4f6;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.film:fullscreen .film-close {
+  display: block;
+}
+
+/* A phone on its side: the picture and the bar fill the screen together. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .film {
+    max-height: calc(100svh - 88px);
+    scroll-margin-top: 8px;
+  }
+}
+
 .film-start:focus-visible {
   outline: 4px solid var(--hi);
   outline-offset: -8px;

@@ -11,13 +11,16 @@ import { publishedArtworks } from '../lib/artworks';
 import ArtFrame from '../components/ArtFrame.astro';
 import FilmLink from '../components/FilmLink.astro';
 import RadioLink from '../components/RadioLink.astro';
+import UsoLink from '../components/UsoLink.astro';
+import { publishedUso } from '../data/uso';
 import TodayLife from '../components/TodayLife.astro';
-import { artworkPath, gamePath, gamesPath, galleryPath, logPath, toolPath, thumbnailPath, mysteriesPath, mysteryPath, storiesPath, storyPath } from '../lib/paths';
+import { artworkPath, gamePath, gamesPath, galleryPath, logPath, toolPath, thumbnailPath, mysteriesPath, mysteryPath, usoPath, storiesPath, storyPath } from '../lib/paths';
 import devlogSource from '../../docs/devlog.md?raw';
 import { formatLogDate, parseDevlog } from '../lib/devlog';
 import { kidsPath } from '../lib/kodomo';
 import { publishedTools, toolDate } from '../lib/tools';
 import { newestWorks, shortDate } from '../lib/recent';
+import { jstDayStart } from '../lib/feed';
 import { publishedPeople } from '../lib/lives';
 import { livesPath, radioPath } from '../lib/paths';
 import { TODAY_PICKS, shelfOf, slugOf } from '../lib/next-picks';
@@ -135,6 +138,7 @@ const recent = newestWorks(
     })),
     ...allMysteries.map((m) => ({ kind: 'マーダーミステリー', title: m.data.title, href: mysteryPath(base, m.id), at: m.data.publishedAt })),
     ...allArtworks.map((a) => ({ kind: 'ギャラリー', title: a.data.title, href: artworkPath(base, a.id), at: a.data.publishedAt })),
+    ...publishedUso().map((u) => ({ kind: 'うそさがし', title: u.title, href: usoPath(base, u.slug), at: jstDayStart(u.publishedAt) })),
     { kind: 'ラジオ', title: 'となり町ラジオ', href: radioPath(base), at: new Date('2026-12-22T15:30:00+09:00') },
     ...tools.map((t) => ({ kind: 'ツール', title: t.title, href: toolPath(base, t.slug), at: toolDate(t) })),
   ],
@@ -143,7 +147,7 @@ const recent = newestWorks(
 const chapters = await getCollection('chapters');
 const lifeYears = lifePeople.reduce((n, p) => n + p.data.years.length, 0);
 const lifeCountries = new Set(lifePeople.map((p) => p.data.country)).size;
-const workCount = games.length + storyWorks + allMysteries.length + allArtworks.length + tools.length;
+const workCount = games.length + storyWorks + allMysteries.length + publishedUso().length + allArtworks.length + tools.length;
 /** What the newest run did, in its own plain words (the first line of 「3行でいうと」). */
 const doneLine = latestLog?.gist[0] ? firstSentence(latestLog.gist[0].replace(/\*\*|`/g, '')) : latestLog?.title;
 const dailies = DAILY_GAMES.flatMap((d) => {
@@ -255,6 +259,10 @@ const youLives = lifePeople.map((p) => ({
       </section>
     )
   }
+
+  <section class="home-section" aria-label="ひとりで解くミステリー">
+    {publishedUso().slice(0, 1).map((item) => <UsoLink item={item} />)}
+  </section>
 
   <section class="since-last" data-since-last hidden aria-labelledby="since-last-title">
     <h2 id="since-last-title">前回来たときから増えたもの <span class="since-count"><span data-since-count></span>件</span></h2>
@@ -417,7 +425,7 @@ const youLives = lifePeople.map((p) => ({
             <li><a href={toolPath(base, tool.slug)} data-new-id={`t:${tool.slug}`}>{tool.title}</a></li>
           ))}
           <li><a href={kidsPath(base)}>こどもと遊ぶ</a></li>
-          <li><a href={mysteriesPath(base)}>マーダーミステリー（集まって遊ぶ台本）</a></li>
+          <li><a href={mysteriesPath(base)}>ミステリー</a></li>
         </ul>
       </section>
     )

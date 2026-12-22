@@ -1,0 +1,216 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import BuchoTruth from '../../../components/BuchoTruth.astro';
+import SealedContent from '../../../components/SealedContent.astro';
+import UsoArt from '../../../components/UsoArt.astro';
+import { publishedUso } from '../../../data/uso';
+import { mysteriesPath } from '../../../lib/paths';
+import type { UsoCase } from '../../../lib/uso';
+
+/** うそさがし: read the documents, then pick the lie and the line that breaks it. */
+export const getStaticPaths = (() =>
+  publishedUso().map((c) => ({ params: { slug: c.slug }, props: { item: c } }))) satisfies GetStaticPaths;
+
+interface Props {
+  item: UsoCase;
+}
+const { item } = Astro.props;
+const base = import.meta.env.BASE_URL;
+// The answer and what really happened are shipped sealed. One component per case.
+const TRUTHS: Record<string, typeof BuchoTruth> = { bucho: BuchoTruth };
+const Truth = TRUTHS[item.slug];
+const answer = JSON.stringify(item.answer);
+---
+
+<BaseLayout title={`うそさがし「${item.title}」`} description={`${item.summary}ひとりで読んで解ける、約${item.minutes}分のミステリー。`}>
+  <article class="uso" data-uso={item.slug} data-title={item.title}>
+    <p class="back"><a href={mysteriesPath(base)}>&larr; ミステリー</a></p>
+    <header class="uso-head">
+      <div>
+        <p class="uso-kind"><span class="chip chip-hi">うそさがし</span>ひとりで・約{item.minutes}分</p>
+        <h1>{item.title}</h1>
+        {item.intro.map((p) => <p>{p}</p>)}
+      </div>
+      <UsoArt />
+    </header>
+
+    <section class="uso-rule" aria-labelledby="uso-rule-title">
+      <div>
+        <h2 id="uso-rule-title">うそは、1行だけ</h2>
+        <p>5つの記録から、<strong>食いちがう2行</strong>を押してください。「うその行」と、「それがうそだと分かる行」です。順番はどちらからでも。</p>
+        <p>知らずに言ったことは、まちがいでも、うそではありません。</p>
+      </div>
+      <div>
+        <h3>この町で、知っておくこと</h3>
+        <ul>{item.quirks.map((q) => <li>{q}</li>)}</ul>
+      </div>
+    </section>
+
+    <div class="uso-desk">
+    <div class="uso-docs">
+      {item.docs.map((doc, i) => (
+        <section class:list={['uso-doc', `is-${doc.kind}`]} aria-labelledby={`uso-doc-${i}`}>
+          <p class="uso-doc-from">{doc.from}</p>
+          <h2 id={`uso-doc-${i}`}>{doc.title}</h2>
+          <ul>
+            {doc.lines.map((line, n) => (
+              <li>
+                {line.who && line.who !== doc.lines[n - 1]?.who && <p class="uso-who">{line.who}</p>}
+                <button type="button" class="uso-line" data-line={line.id} aria-pressed="false">
+                  {line.at !== undefined && <span class="uso-at">{line.at}</span>}
+                  <span class="uso-text">{line.text}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+
+    <div class="uso-bar" data-uso-bar>
+      <div class="uso-say" role="status" data-uso-say></div>
+      <div class="uso-bar-row">
+        <p class="uso-picked" data-uso-picked>食いちがう2行を押してください</p>
+        <button type="button" class="btn btn-quiet" data-uso-hint>ヒント</button>
+        <button type="button" class="btn btn-hi" data-uso-check disabled>この2行で答える</button>
+      </div>
+    </div>
+    </div>
+
+    <section class="uso-open" data-uso-open hidden tabindex="-1" aria-labelledby="uso-open-title">
+      <p class="uso-kind"><span class="chip chip-hi" data-uso-how></span></p>
+      <h2 id="uso-open-title">うそは、この1行</h2>
+      <blockquote data-uso-lie></blockquote>
+      <div data-uso-truth></div>
+      <p class="uso-go">
+        <button type="button" class="btn" data-uso-share hidden>結果をコピー</button>
+        <button type="button" class="btn btn-quiet" data-uso-again>はじめから読む</button>
+        <a class="btn btn-quiet" href={mysteriesPath(base)}>ほかのミステリー</a>
+      </p>
+    </section>
+    <p class="uso-made">作ったAI: {item.aiTools.join('、')}。町も人も、カメも架空です。</p>
+    <SealedContent id="uso-answer"><Fragment set:html={answer} /></SealedContent>
+    <SealedContent id="uso-truth"><Truth /></SealedContent>
+  </article>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../../lib/page-life';
+  import { decodeSealed } from '../../../lib/sealed';
+  import { USO_KEY, judge, parseUso, usoResult, type UsoAnswer, type UsoState } from '../../../lib/uso';
+
+  onPage('uso', () => {
+    const root = document.querySelector<HTMLElement>('[data-uso]');
+    if (!root) return;
+    const slug = root.dataset.uso!;
+    const $ = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-uso-${name}]`)!;
+    const unseal = (id: string) => decodeSealed(document.getElementById(id)!.textContent ?? '');
+    const answer = JSON.parse(unseal('uso-answer')) as UsoAnswer;
+    const lines = [...root.querySelectorAll<HTMLButtonElement>('[data-line]')];
+    const textOf = (id: string) => lines.find((l) => l.dataset.line === id)?.querySelector('.uso-text')?.textContent ?? '';
+    const [bar, say, picked, open, share] = ['bar', 'say', 'picked', 'open', 'share'].map((n) => $(n));
+    const check = $<HTMLButtonElement>('check');
+    const hint = $<HTMLButtonElement>('hint');
+    let picks: string[] = [];
+    const load = () => {
+      try {
+        return parseUso(localStorage.getItem(USO_KEY));
+      } catch {
+        return {};
+      }
+    };
+    let state: UsoState = load()[slug] ?? { tries: 0, hints: 0, done: '' };
+    const save = () => {
+      try {
+        localStorage.setItem(USO_KEY, JSON.stringify({ ...load(), [slug]: state }));
+      } catch {
+        // Private windows: the page still works, it only forgets.
+      }
+    };
+
+    const tell = (label: string, text: string[]) => {
+      say.replaceChildren(
+        ...[label, ...text].map((t, i) => Object.assign(document.createElement(i ? 'p' : 'strong'), { textContent: t })),
+      );
+    };
+    const showPicks = () => {
+      for (const l of lines) l.setAttribute('aria-pressed', String(picks.includes(l.dataset.line!)));
+      check.disabled = picks.length < 2;
+      picked.textContent = picks.length ? picks.map((id) => `「${textOf(id)}」`).join(' と ') : '食いちがう2行を押してください';
+      picked.classList.toggle('has', picks.length > 0);
+    };
+    const hintLabel = () => {
+      hint.textContent = state.hints >= answer.hints.length ? '答えを見る' : state.hints ? `ヒント ${state.hints + 1}` : 'ヒント';
+    };
+    const reveal = (move: boolean) => {
+      picks = [answer.lie, answer.proofs[0]];
+      showPicks();
+      root.classList.add('is-done');
+      bar.hidden = true;
+      $('how').textContent = state.done === 'found' ? `${state.tries}回目で見つけました` : '答えを見ました';
+      $('lie').textContent = textOf(answer.lie);
+      $('truth').innerHTML = unseal('uso-truth');
+      share.hidden = state.done !== 'found';
+      open.hidden = false;
+      if (move) {
+        open.focus({ preventScroll: true });
+        open.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
+    };
+
+    for (const l of lines) {
+      l.addEventListener('click', () => {
+        if (state.done) return;
+        const id = l.dataset.line!;
+        // A third line takes the place of the older one.
+        picks = picks.includes(id) ? picks.filter((p) => p !== id) : [...picks, id].slice(-2);
+        say.replaceChildren();
+        showPicks();
+      });
+    }
+    check.addEventListener('click', () => {
+      if (picks.length < 2 || state.done) return;
+      const verdict = judge(answer, picks[0], picks[1]);
+      state = { ...state, tries: state.tries + 1, done: verdict.solved ? 'found' : '' };
+      save();
+      if (verdict.solved) reveal(true);
+      else tell('まだ、くずせません', verdict.say);
+    });
+    hint.addEventListener('click', () => {
+      if (state.hints >= answer.hints.length) {
+        state = { ...state, done: 'shown' };
+        save();
+        reveal(true);
+        return;
+      }
+      tell(`ヒント ${state.hints + 1}`, [answer.hints[state.hints]]);
+      state = { ...state, hints: state.hints + 1 };
+      save();
+      hintLabel();
+    });
+    $('again').addEventListener('click', () => {
+      state = { tries: 0, hints: 0, done: '' };
+      save();
+      picks = [];
+      root.classList.remove('is-done');
+      open.hidden = true;
+      bar.hidden = false;
+      say.replaceChildren();
+      showPicks();
+      hintLabel();
+      root.scrollIntoView();
+    });
+    share.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(`${usoResult(root.dataset.title!, state)}\n${location.origin}${location.pathname}`);
+        share.textContent = 'コピーしました';
+      } catch {
+        share.textContent = 'コピーできませんでした';
+      }
+    });
+    hintLabel();
+    showPicks();
+    if (state.done) reveal(false);
+  });
+</script>

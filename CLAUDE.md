@@ -141,6 +141,12 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - Secret handouts: `src/content/mysteries/<slug>/<part>.md` with `kind: character` (one per player, `players` in the intro must match) or `kind: gm` (exactly one). They render at `/mysteries/<slug>/<part>/` behind a "sealed envelope" button and with `noindex`. The body is shipped only as an encoded payload (`src/lib/sealed.ts`, `SealedContent.astro`) and decoded when the seal is broken, so reader view and find-in-page cannot reach it.
 - Keep the culprit, solution and evidence cards only in the GM handout; the intro and `profile` fields are read by everyone.
 
+## Adding a うそさがし (ひとりで解くミステリー)
+
+- Case data: `src/data/uso/<slug>.ts` (types in `src/lib/uso.ts`), listed in `src/data/uso/index.ts`; what really happened is a component in `TRUTHS` of `src/pages/mysteries/uso/[slug].astro`. Both ship sealed. Set in the となり町 of the radio; keep its facts. Never made from the people of いくつもの一生.
+- Exactly one line is a lie its speaker knows to be false; everything else is true or an honest mistake. Every other line needs a note. Before publishing, have an agent that has not seen the answer solve it from the documents alone and look for a second contradiction.
+- Share image: `node scripts/page-og.mjs /mysteries/uso/<slug>/` with the site running.
+
 ## Writing a life (いくつもの一生)
 
 - Each year of a life is 1–4 short lines in the person's front matter (`years:` in `src/content/lives/<slug>.md`, `personSchema` in `src/lib/life-schema.ts`). Quote every line. Bump `updatedAt` to the JST date when you add years. Only important years get a longer scene, `src/content/lives/<slug>/<NN>.md` (NN = age); the year must also have its short lines.

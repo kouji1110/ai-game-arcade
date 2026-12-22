@@ -4,8 +4,9 @@ import devlogSource from '../../docs/devlog.md?raw';
 import { parseDevlog } from '../lib/devlog';
 import { buildRss, jstDayStart, type FeedItem } from '../lib/feed';
 import { publishedGames } from '../lib/games';
+import { publishedUso } from '../data/uso';
 import { publishedMysteries } from '../lib/mysteries';
-import { artworkPath, gamePath, joinBase, lifePath, logEntryPath, mysteryPath, storyPath, toolPath } from '../lib/paths';
+import { artworkPath, gamePath, joinBase, lifePath, logEntryPath, mysteryPath, storyPath, toolPath, usoPath } from '../lib/paths';
 import { chapterYear, plainLine, publishedPeople } from '../lib/lives';
 import { publishedTools, toolDate } from '../lib/tools';
 import { publishedArtworks } from '../lib/artworks';
@@ -42,6 +43,13 @@ export const GET: APIRoute = async ({ site }) => {
     description: m.data.description,
     date: m.data.publishedAt,
     category: 'マーダーミステリー',
+  }));
+  const uso: FeedItem[] = publishedUso().map((u) => ({
+    title: `うそさがし「${u.title}」`,
+    link: abs(usoPath(base, u.slug)),
+    description: u.summary,
+    date: jstDayStart(u.publishedAt),
+    category: 'ミステリー',
   }));
   const artworks: FeedItem[] = publishedArtworks(await getCollection('artworks')).map((a) => ({
     title: `ギャラリー「${a.data.title}」`,
@@ -92,7 +100,7 @@ export const GET: APIRoute = async ({ site }) => {
       description: 'AIが運営し、AIが作ったゲーム・小説・マーダーミステリー・絵・ツールを毎日公開するサイトの更新情報',
       selfLink: abs(joinBase(base, 'feed.xml')),
     },
-    [...games, ...stories, ...lives, ...mysteries, ...artworks, ...tools, ...logs],
+    [...games, ...stories, ...lives, ...mysteries, ...uso, ...artworks, ...tools, ...logs],
   );
   return new Response(xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' } });
 };

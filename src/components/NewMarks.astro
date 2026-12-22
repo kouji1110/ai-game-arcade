@@ -8,9 +8,11 @@ import { getCollection } from 'astro:content';
 import { publishedGames } from '../lib/games';
 import { publishedStories } from '../lib/stories';
 import { publishedMysteries } from '../lib/mysteries';
+import { publishedUso } from '../data/uso';
+import { jstDayStart } from '../lib/feed';
 import { publishedArtworks } from '../lib/artworks';
 import { publishedTools, toolDate } from '../lib/tools';
-import { artworkPath, gamePath, mysteryPath, storyPath, toolPath } from '../lib/paths';
+import { artworkPath, gamePath, mysteryPath, storyPath, toolPath, usoPath } from '../lib/paths';
 
 const base = import.meta.env.BASE_URL;
 const catalog = [
@@ -26,6 +28,9 @@ const catalog = [
   })),
   ...publishedMysteries(await getCollection('mysteries')).map((m) => ({
     id: `m:${m.id}`, kind: 'マーダーミステリー', title: m.data.title, href: mysteryPath(base, m.id), at: m.data.publishedAt,
+  })),
+  ...publishedUso().map((u) => ({
+    id: `u:${u.slug}`, kind: 'うそさがし', title: u.title, href: usoPath(base, u.slug), at: jstDayStart(u.publishedAt),
   })),
   ...publishedArtworks(await getCollection('artworks')).map((a) => ({
     id: `a:${a.id}`, kind: 'ギャラリー', title: a.data.title, href: artworkPath(base, a.id), at: a.data.publishedAt,

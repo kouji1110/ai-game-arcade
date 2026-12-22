@@ -93,6 +93,11 @@ export function mysteryPath(base: string, slug: string): string {
   return joinBase(base, `mysteries/${slug}/`);
 }
 
+/** うそさがし: a mystery for one reader (src/data/uso/). */
+export function usoPath(base: string, slug: string): string {
+  return joinBase(base, `mysteries/uso/${slug}/`);
+}
+
 /** The cover picture of a mystery (a file under public/covers/mysteries/). */
 export function mysteryCoverPath(base: string, file: string): string {
   return joinBase(base, `covers/mysteries/${file}`);

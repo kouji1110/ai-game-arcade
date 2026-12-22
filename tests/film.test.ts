@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { filmPlace, parseFilmMemory } from '../src/lib/film/memory';
 import { describe, expect, it } from 'vitest';
 import { FILMS } from '../src/lib/film';
 import { POINTS, ageAt, clock, drawFilm, filmLength, flow, mix, phrases, resample, shotAt, shotStarts, type Pt } from '../src/lib/film/engine';
@@ -158,5 +159,18 @@ describe('みんなの一生、早送り', () => {
     const plucks = (year: number) => notes.filter((n) => n.kind === 'pluck' && n.at >= timeOfYear(parade, year) && n.at < timeOfYear(parade, year + 1)).length;
     expect(plucks(1955)).toBe(1);
     expect(plucks(1980)).toBe(2);
+  });
+});
+
+describe('what a film page remembers', () => {
+  it('goes on a little before the stop, and from the start when hardly begun or nearly over', () => {
+    expect(filmPlace(60, 178)).toBe(58);
+    expect(filmPlace(3, 178)).toBe(0);
+    expect(filmPlace(175, 178)).toBe(0);
+  });
+
+  it('reads back what was kept, and survives rubbish', () => {
+    expect(parseFilmMemory('{"muted":true,"at":{"a":12.5,"b":0,"c":"x"}}')).toEqual({ muted: true, at: { a: 12.5 } });
+    for (const raw of [null, '', 'null', '3', '{']) expect(parseFilmMemory(raw)).toEqual({ muted: false, at: {} });
   });
 });

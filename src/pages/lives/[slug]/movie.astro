@@ -101,6 +101,7 @@ const last = Math.max(...person.data.years.map((y) => y.age));
     const grain = ctx.createPattern(tile, 'repeat');
 
     const player = mountPlayer(stage, {
+      id: film.slug,
       length: filmLength(film),
       notes: film.notes,
       signal,

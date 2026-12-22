@@ -1,5 +1,6 @@
 import { clock, phrases, type Note } from './engine';
 import { FilmSound } from './sound';
+import { FILM_KEY, filmPlace, parseFilmMemory, type FilmMemory } from './memory';
 
 /** The controls shared by every film page: play, seek, mute, full screen. The page draws the frames. */
 export interface PlayerOptions {
@@ -9,10 +10,12 @@ export interface PlayerOptions {
   paint: (t: number, started: boolean, canvas: HTMLCanvasElement) => void;
   /** Playing began or stopped at `t`. */
   onChange?: (playing: boolean, t: number) => void;
+  /** The name the place is remembered under. */
+  id: string;
   signal: AbortSignal;
 }
 
-export function mountPlayer(stage: HTMLElement, { length, notes, paint: draw, onChange, signal }: PlayerOptions) {
+export function mountPlayer(stage: HTMLElement, { length, notes, paint: draw, onChange, id, signal }: PlayerOptions) {
   const $ = <T extends HTMLElement>(name: string) => document.querySelector<T>(`[data-film-${name}]`)!;
   const canvas = $<HTMLCanvasElement>('canvas');
   const startBtn = $('start');
@@ -25,7 +28,24 @@ export function mountPlayer(stage: HTMLElement, { length, notes, paint: draw, on
   let t = 0;
   let started = false;
   let playing = false;
-  let muted = false;
+  const memory = () => {
+    try {
+      return parseFilmMemory(localStorage.getItem(FILM_KEY));
+    } catch {
+      return parseFilmMemory(null);
+    }
+  };
+  const remember = (change: Partial<FilmMemory>) => {
+    try {
+      localStorage.setItem(FILM_KEY, JSON.stringify({ ...memory(), ...change }));
+    } catch {
+      // Private windows: the film still plays, it only forgets.
+    }
+  };
+  const rememberPlace = () => {
+    if (started) remember({ at: { ...memory().at, [id]: filmPlace(t, length) } });
+  };
+  let muted = memory().muted;
   let frame = 0;
   let before = 0;
 
@@ -50,6 +70,7 @@ export function mountPlayer(stage: HTMLElement, { length, notes, paint: draw, on
     cancelAnimationFrame(frame);
     if (t < length) sound.pause();
     play.textContent = t >= length ? 'もう一度見る' : '再生';
+    rememberPlace();
     onChange?.(false, t);
   };
   const go = () => {
@@ -89,15 +110,36 @@ export function mountPlayer(stage: HTMLElement, { length, notes, paint: draw, on
   play.addEventListener('click', () => (playing ? stop() : go()));
   canvas.addEventListener('click', () => (playing ? stop() : go()));
   seek.addEventListener('input', () => jump(Number(seek.value)));
+  const showMute = () => {
+    mute.setAttribute('aria-pressed', String(muted));
+    mute.textContent = muted ? '音を出す' : '音を消す';
+  };
   mute.addEventListener('click', () => {
     muted = !muted;
     sound.mute(muted);
-    mute.setAttribute('aria-pressed', String(muted));
-    mute.textContent = muted ? '音を出す' : '音を消す';
+    showMute();
+    remember({ muted });
   });
+  showMute();
+  // Space stops and starts the film wherever the focus is, unless it is on something that uses Space.
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key !== ' ' || !started || e.ctrlKey || e.metaKey || e.altKey) return;
+      if ((e.target as Element | null)?.closest('button, a, input, summary, textarea, select')) return;
+      e.preventDefault();
+      if (playing) stop();
+      else go();
+    },
+    { signal },
+  );
   if (document.fullscreenEnabled) {
     full.hidden = false;
     full.addEventListener('click', () => void stage.requestFullscreen().then(go, () => undefined));
+    // Only seen in full screen, where the bar under the film is out of sight.
+    const close = Object.assign(document.createElement('button'), { type: 'button', className: 'film-close', textContent: 'とじる' });
+    close.addEventListener('click', () => void document.exitFullscreen());
+    stage.append(close);
   }
   document.addEventListener('visibilitychange', () => document.hidden && playing && stop(), { signal });
   const watch = new ResizeObserver(fit);
@@ -107,6 +149,17 @@ export function mountPlayer(stage: HTMLElement, { length, notes, paint: draw, on
     watch.disconnect();
     sound.close();
   });
+  const place = memory().at[id] ?? 0;
+  if (place > 0 && place < length) {
+    t = place;
+    const label = startBtn.querySelector('.btn');
+    const note = startBtn.querySelector('.film-length');
+    if (label) label.textContent = '続きから見る';
+    if (note) note.textContent = `${clock(place)}から${muted ? '' : '・音が出ます'}`;
+  } else if (muted) {
+    const note = startBtn.querySelector('.film-length');
+    if (note) note.textContent = clock(length);
+  }
   fit();
   return { go, jump, repaint: paint };
 }

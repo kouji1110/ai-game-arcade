@@ -1,0 +1,57 @@
+---
+import { radioPath } from '../lib/paths';
+/** What really happened in 「部長が、橋のむこうにいた」. Rendered into a sealed payload. */
+const base = import.meta.env.BASE_URL;
+---
+
+<section class="uso-sum" aria-label="数字の答え合わせ">
+  <ol>
+    <li><span>銭湯の体重計</span><b class="num">62</b><small>かばんをさげて</small></li>
+    <li><span>直すと</span><b class="num">64</b><small>2キロ軽く出る</small></li>
+    <li><span>けさの健診</span><b class="num">60</b><small>かばんなし</small></li>
+  </ol>
+  <div class="uso-bag">
+    <svg viewBox="0 0 240 200" role="img" aria-label="かばんの口があいて、カメが顔を出す">
+      <path d="M78 74q0-44 42-44t42 44" fill="none" stroke="#3a3c46" stroke-width="10"></path>
+      <g class="uso-bag-kame">
+        <path d="M150 74q8-34 30-30 18 4 10 24-6 14-34 18z" fill="#8d9d48"></path><circle cx="180" cy="57" r="4" fill="#22222b"></circle>
+        <path d="M58 104q6-60 62-60t62 60z" fill="#6b4a24"></path>
+        <path d="M88 100 100 66h40l12 34M100 66l12-20M140 66l-12-20" stroke="#a87a3e" stroke-width="5" fill="none"></path>
+      </g>
+      <path d="M34 84h172l12 100q0 10-10 10H32q-10 0-10-10z" fill="#c9793a"></path>
+      <path d="M34 84h172l3 26H31z" fill="#a85f28"></path><path d="M106 100h28v24h-28z" fill="#f2c14e"></path>
+    </svg>
+    <p>かばんの中身は、<strong><b class="num">4</b>キロ</strong>。<br />部長の重さと、同じです。</p>
+  </div>
+</section>
+
+<section class="uso-truth">
+  <h2>その日の、ほんとうのこと</h2>
+  <div class="uso-truth-text">
+    <p>部長を橋のむこうへ運んだのは、大江さんでした。</p>
+    <p>9月30日は、大江さんが会社をやめて、ちょうど1年の日です。橋のむこうの古い建物が、その会社でした。去年いっしょに閉まって、いまはだれもいません。</p>
+    <p>となりの庭からは、毎朝「部長」と呼ぶ声がします。呼ばれているのはカメだと分かっていても、大江さんは窓をあけて、返事をしてしまいます。</p>
+    <p>「部長が会社に行かなくなって、もう1年になるでしょう。一度くらい、連れていってやろうと思いまして」</p>
+    <p>4時すぎ、垣根ごしに抱きあげて、かばんに入れました。出勤の前なので、いつもの湯に寄りました。体重計には、うっかり、かばんのまま乗りました。</p>
+    <p>会社の前に部長をおろして、角の自動販売機へ行きました。缶コーヒーを、2本買いました。もどると、部長は先に帰っていました。</p>
+    <p>「2本とも、わたしが飲みました」</p>
+    <p>すぐに言うつもりだったそうです。でも帰り道、はり紙がありました。子どもの字で、大きく「名前は部長」。さがしています、と書いてありました。</p>
+    <p>「それを読んだら、どうしてか、言えなくなりました」</p>
+  </div>
+  <div class="uso-after">
+    <div class="uso-doc is-poster">
+      <p class="uso-doc-from">となりの垣根のはり紙・10月1日</p>
+      <p class="uso-after-note">大江さんへ。<br />つれていくときは、言ってください。<br />部長は、火曜と木曜が、ひまです。<br />そら</p>
+    </div>
+    <div class="uso-doc is-machine">
+      <p class="uso-doc-from">観測小屋の記録・10月2日（木曜日）</p>
+      <dl>
+        <div><dt>16:58</dt><dd>1人、橋を青から緑へ。かばん1。かばんの口から、カメの首1。</dd></div>
+        <div><dt>17:22</dt><dd>古い建物の前に、1人、カメ1。缶コーヒー1、小松菜1。</dd></div>
+        <div><dt>17:40</dt><dd>まだ、いる。</dd></div>
+      </dl>
+    </div>
+  </div>
+  <p class="uso-end">橋の柵は、つけないことになりました。</p>
+  <p class="uso-town">この町の話は、<a href={radioPath(base)}>となり町ラジオ</a>でも毎日流れています。部長も、時計も、鼻歌も出てきます。</p>
+</section>

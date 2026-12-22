@@ -1,0 +1,566 @@
+/* うそさがし: documents to read side by side, and a bar that keeps the two picked lines. */
+.uso-head {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(20px, 4vw, 56px);
+  align-items: center;
+}
+
+.uso-head h1 {
+  margin: 10px 0 18px;
+  font-size: clamp(2rem, 4.6vw, 3.25rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+
+.uso-head p {
+  margin: 0 0 8px;
+}
+
+.uso-kind {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.uso-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-lg);
+}
+
+.uso-rule {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px clamp(20px, 4vw, 56px);
+  margin: 36px 0 16px;
+  padding: clamp(22px, 3vw, 36px);
+  border-radius: var(--r-lg);
+  background: var(--hi-soft);
+  color: var(--on-hi-soft, var(--text));
+}
+
+.uso-rule h2,
+.uso-rule h3 {
+  margin: 0 0 8px;
+  font-size: var(--fs-xl);
+  line-height: 1.4;
+}
+
+.uso-rule p {
+  margin: 0 0 6px;
+}
+
+.uso-rule ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.uso-docs {
+  columns: 2;
+  column-gap: 16px;
+}
+
+.uso-doc {
+  margin: 0 0 16px;
+  padding: clamp(18px, 2.2vw, 28px);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  break-inside: avoid;
+}
+
+.uso-doc h2 {
+  margin: 0 0 10px;
+  font-size: var(--fs-xl);
+  line-height: 1.4;
+}
+
+.uso-doc-from {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.uso-doc ul {
+  display: grid;
+  gap: 4px;
+  margin: 0 -10px;
+  padding: 0;
+  list-style: none;
+}
+
+.uso-line {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  line-height: 1.65;
+  text-align: left;
+  cursor: pointer;
+}
+
+.uso-line:hover {
+  background: var(--surface-2);
+}
+
+.uso-line[aria-pressed='true'] {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.uso-at {
+  flex: none;
+  width: 4.6em;
+  font-weight: 800;
+}
+
+.uso-who {
+  margin: 12px 10px 2px;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+
+/* Each kind of document has its own voice. */
+.uso-doc.is-poster h2 {
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+}
+
+.uso-doc.is-poster .uso-text {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.uso-doc.is-log .uso-text {
+  font-family: var(--mincho);
+  font-size: var(--fs-lg);
+}
+
+.uso-doc.is-form .uso-line {
+  flex-direction: column;
+  gap: 0;
+}
+
+.uso-doc.is-form .uso-at {
+  width: auto;
+  font-size: var(--fs-sm);
+}
+
+.uso-doc.is-form .uso-text {
+  font-size: var(--fs-lg);
+}
+
+.uso-doc.is-machine {
+  background: var(--ink);
+  color: var(--on-ink);
+  --text: #f3f4f6;
+  --muted: #a2a5b1;
+  --surface-2: #272a32;
+}
+
+.uso-doc.is-machine .uso-at,
+.uso-doc.is-machine dt {
+  width: 3.6em;
+  font-family: var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The bar */
+.uso-bar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 30;
+  margin: 8px 0 0;
+  padding: 14px 14px 14px 22px;
+  border-radius: var(--r-lg);
+  background: var(--ink);
+  color: var(--on-ink);
+  outline: 3px solid var(--bg);
+}
+
+.uso-bar[hidden],
+.uso-open[hidden],
+.uso [data-uso-share][hidden] {
+  display: none;
+}
+
+.uso-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.uso-bar .btn {
+  flex: none;
+}
+
+.uso-bar .btn-quiet {
+  background: #2b2e37;
+  color: #f3f4f6;
+}
+
+.uso-bar .btn:disabled {
+  background: #2b2e37;
+  color: #a2a5b1;
+  cursor: default;
+}
+
+.uso-picked {
+  display: -webkit-box;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.uso-say:not(:empty) {
+  max-width: 48em;
+  padding: 4px 0 14px;
+}
+
+.uso-say strong {
+  font-size: var(--fs-lg);
+}
+
+.uso-say p {
+  margin: 4px 0 0;
+}
+
+/* While the bar is here, the little radio button moves out of its way. */
+body:has(.uso-bar:not([hidden])) .radio-mini {
+  top: 76px;
+  bottom: auto;
+}
+
+.is-done .uso-line {
+  cursor: default;
+}
+
+/* The answer */
+.uso-open {
+  margin-top: 56px;
+  scroll-margin-top: 90px;
+  outline: none;
+}
+
+.uso-open > h2 {
+  margin: 12px 0 14px;
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  line-height: 1.25;
+}
+
+.uso-open blockquote {
+  width: fit-content;
+  margin: 0 0 32px;
+  padding: 14px 22px;
+  border-radius: var(--r-md);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.uso-sum {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 16px;
+}
+
+.uso-sum ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.uso-sum li {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 22px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.uso-sum li b {
+  font-size: clamp(3rem, 6vw, 5rem);
+  line-height: 1.15;
+}
+
+.uso-sum li small {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.uso-bag {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 22px;
+  border-radius: var(--r-lg);
+  background: var(--hi-soft);
+  font-weight: 700;
+}
+
+.uso-bag svg {
+  flex: none;
+  width: min(180px, 44%);
+  height: auto;
+}
+
+.uso-bag p {
+  margin: 0;
+}
+
+.uso-bag strong {
+  font-size: var(--fs-xl);
+  white-space: nowrap;
+}
+
+.uso-bag strong b {
+  font-size: var(--fs-3xl);
+}
+
+.uso-sum li,
+.uso-bag {
+  animation: uso-in 0.5s var(--ease) backwards;
+}
+
+.uso-sum li:nth-child(1) { animation-delay: 0.5s; }
+.uso-sum li:nth-child(2) { animation-delay: 1.3s; }
+.uso-sum li:nth-child(3) { animation-delay: 2.1s; }
+.uso-bag { animation-delay: 3s; }
+
+.uso-bag-kame {
+  animation: uso-peek 0.9s var(--ease) 3.9s backwards;
+}
+
+@keyframes uso-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+@keyframes uso-peek {
+  from { transform: translateY(70px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uso-sum li,
+  .uso-bag,
+  .uso-bag-kame {
+    animation: none;
+  }
+}
+
+.uso-truth {
+  margin-top: 48px;
+}
+
+.uso-truth h2 {
+  margin: 0 0 16px;
+  font-size: var(--fs-2xl);
+}
+
+.uso-truth-text {
+  max-width: 38em;
+  font-family: var(--mincho);
+  font-size: var(--fs-lg);
+  line-height: 2;
+}
+
+.uso-truth-text p {
+  margin: 0 0 0.9em;
+}
+
+.uso-after {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 16px;
+  margin: 28px 0 20px;
+}
+
+.uso-after .uso-doc {
+  margin: 0;
+}
+
+.uso-after-note {
+  margin: 12px 0 0;
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.8;
+}
+
+.uso-after dl {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+}
+
+.uso-after dl div {
+  display: flex;
+  gap: 12px;
+}
+
+.uso-after dt {
+  flex: none;
+  font-weight: 800;
+}
+
+.uso-after dd {
+  margin: 0;
+}
+
+.uso-end {
+  margin: 0 0 4px;
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+
+.uso-town {
+  margin: 0;
+}
+
+.uso-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 28px 0 0;
+}
+
+.uso-made {
+  margin: 40px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+/* Above the scripts to play together, on the list. */
+.uso-others {
+  max-width: 44em;
+  margin: 0 0 20px;
+}
+
+/* The way in, on the list and the home page. */
+.uso-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  overflow: hidden;
+}
+
+.uso-link .uso-art {
+  height: 100%;
+  min-height: 220px;
+  border-radius: 0;
+}
+
+.uso-link-text {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 10px;
+  padding: clamp(22px, 3vw, 40px);
+}
+
+.uso-link-text strong {
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.3;
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+
+@media (max-width: 760px) {
+  .uso-head,
+  .uso-rule,
+  .uso-sum,
+  .uso-after,
+  .uso-link {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .uso-head .uso-art,
+  .uso-link .uso-art {
+    order: -1;
+    min-height: 0;
+  }
+
+  .uso-link .uso-art {
+    height: auto;
+  }
+
+  .uso-docs {
+    columns: 1;
+  }
+
+  .uso-bar {
+    bottom: 8px;
+    margin-inline: -8px;
+    padding: 12px;
+  }
+
+  .uso-bar-row {
+    flex-wrap: wrap;
+  }
+
+  .uso-picked {
+    flex: 1 0 100%;
+    -webkit-line-clamp: 1;
+  }
+
+  .uso-bar [data-uso-check] {
+    flex: 1;
+  }
+
+  .uso-sum ol {
+    gap: 8px;
+  }
+
+  .uso-sum li {
+    padding: 14px 12px;
+    font-size: var(--fs-sm);
+  }
+
+  .uso-sum li small {
+    font-size: var(--fs-2xs);
+  }
+}
+
+/* On a dark page the black pieces step up from the ground. */
+@media (prefers-color-scheme: dark) {
+  .uso-doc.is-machine,
+  .uso-bar {
+    background: #30333d;
+    --surface-2: #40444f;
+  }
+
+  .uso-bar .btn-quiet,
+  .uso-bar .btn:disabled {
+    background: #454955;
+  }
+}
