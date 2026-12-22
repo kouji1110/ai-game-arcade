@@ -104,6 +104,26 @@ const SWING: Readonly<Record<string, number>> = { yama: 13, jinja: -12, gakkou: 
 /** Districts whose lower houses have a lane of their own in front. */
 const LANES: Record<Shape, readonly string[]> = { wide: ['yama', 'jinja', 'gakkou', 'ie', 'danchi', 'akichi', 'shotengai', 'sento', 'eki'], tall: ['yama', 'gakkou', 'danchi', 'shotengai', 'sento', 'eki'] };
 
+/** The road from the top of the map to the bottom, near `x`: a little to one side past the lower houses. */
+function roadDown(shape: Shape, x: number): Pt[] {
+  const { h } = origins(shape);
+  return smooth(Array.from({ length: Math.round((h * 4) / TH) + 1 }, (_, i): Pt => {
+    const tile = Math.floor(i / 4);
+    const still = i % 4 !== 3 || tile === 0 || i > (h * 4) / TH - 6;
+    return [x + (still ? 0 : tile % 2 ? 13 : -13), (i * TH) / 4];
+  }));
+}
+const roads = new Map<string, Pt[]>();
+/** The middle of that road at a height, for what drives on it. */
+export function roadX(shape: Shape, x: number, y: number): number {
+  const key = `${shape}${x}`;
+  const road = roads.get(key) ?? roadDown(shape, x);
+  roads.set(key, road);
+  const i = Math.max(1, road.findIndex((p) => p[1] >= y));
+  const [a, b] = [road[i - 1], road[i]];
+  return a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1] || 1);
+}
+
 export function drawGround(shape: Shape): { svg: string; w: number; h: number } {
   const { at, w, h } = origins(shape);
   const out: string[] = [];
@@ -148,12 +168,7 @@ export function drawGround(shape: Shape): { svg: string; w: number; h: number } 
       return [[p.x + (p.x ? 0 : -40), y + 270], [p.x + 130, y + 270 + s * 0.8], [p.x + 242, y + 270 + s], [p.x + 420, y + 270 + s * 0.4], [p.x + 600, y + 270 - s * 0.3]];
     }).concat([[w + 40, y + 270]])));
   }
-  const down = columns.map((x) => smooth(Array.from({ length: Math.round((h * 4) / TH) + 1 }, (_, i): Pt => {
-    // Straight past the crossings, a little to one side past the lower houses.
-    const tile = Math.floor(i / 4);
-    const still = i % 4 !== 3 || tile === 0 || i > (h * 4) / TH - 6;
-    return [x + (still ? 0 : tile % 2 ? 13 : -13), (i * TH) / 4];
-  })));
+  const down = columns.map((x) => roadDown(shape, x));
   const lanes = LANES[shape].map((id): Pt[] => {
     const [x, y] = at[id];
     const bend = id.length % 2 ? 7 : -7;

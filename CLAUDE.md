@@ -161,6 +161,11 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - Before drawing a building call `at('game:<slug>')`, after it `at()`: 「町ができるまで」 (`/machi/dekiru-made/`, `src/lib/machi-history.ts`) raises each building in the run whose devlog entry first names the work, so write new works' titles in the devlog as they are.
 - The tortoise 部長 is somewhere else every hour (`tortoiseAt`) and only moves while nobody looks. Why he is at the bridge on Tuesdays and Thursdays is the answer of a うそさがし: never say it there. `/machi/?at=2026-12-24T17:10` shows another moment (Japan time).
 
+## 3番バス (`/machi/bus/`)
+
+- One bus round the town by the clock (`src/lib/bus/route.ts`: 14 stops of 28 seconds), on the map and seen from the side. The street is cut out of `machi-art.ts` building by building, so a new place on the map also stands there.
+- A new rider needs words in `src/lib/bus/riders.ts` (someone of となり町; `on`/`off` ≤34 letters, `say` ≤40; never a hint for a うそさがし, the telephone story or the newspaper) and a body in `people.ts`, told apart by shape and by what they carry. In dev and on the site, `/machi/bus/?at=2026-12-24T21:03` starts at another moment.
+
 ## Adding a murder mystery (事件簿)
 
 - Public intro (no spoilers): `src/content/mysteries/<slug>.md` (schema `mysterySchema` in `src/lib/mystery-schema.ts`, `draft: true` hides it).

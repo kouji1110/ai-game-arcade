@@ -1,24 +1,24 @@
 ---
 import { PLACES, TILE } from '../lib/machi';
 import { drawDistrict } from '../lib/machi-art';
-import { machiPath } from '../lib/paths';
+import { joinBase, machiPath } from '../lib/paths';
 
 /** The way into 町の地図, with the picture of the square in front of the station. */
 const art = drawDistrict('eki');
 ---
 
-<a class="machi-link machi is-winter" data-machi-light data-time="day" href={machiPath(import.meta.env.BASE_URL)}>
+<div class="machi-link machi is-winter" data-machi-light data-time="day">
   <span class="machi-link-text">
     <strong>町の地図から、えらぶ</strong>
-    <span>ゲームも小説も絵も、ひとつの町の{PLACES.length}か所に建っています。カメの「部長」も、どこかにいます。</span>
-    <span class="btn">町へ行く</span>
+    <span>ゲームも小説も絵も、ひとつの町の{PLACES.length}か所に建っています。3番バスに乗って、気になる所でおりることもできます。</span>
+    <span class="machi-link-go"><a class="btn" href={machiPath(import.meta.env.BASE_URL)}>町へ行く</a><a class="btn btn-quiet" href={joinBase(import.meta.env.BASE_URL, 'machi/bus/')}>バスに乗る</a></span>
   </span>
   <svg viewBox={`0 0 ${TILE.w} 400`} preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">
     <g class="machi-base" set:html={art.base} />
     <rect class="machi-dusk" width="720" height="560" />
     <g class="machi-lights" set:html={art.lights} />
   </svg>
-</a>
+</div>
 
 <script>
   import { jstParts, timeOfDay } from '../lib/machi';

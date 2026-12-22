@@ -5,6 +5,7 @@ import { drawDistrict } from '../../lib/machi-art';
 import { drawGround } from '../../lib/machi-ground';
 import { machiWorks } from '../../lib/machi-works';
 import { joinBase } from '../../lib/paths';
+import { BUS, busBody, busInside, busWheels } from '../../lib/bus/people';
 
 const base = import.meta.env.BASE_URL;
 const works = await machiWorks(base);
@@ -32,6 +33,7 @@ const newcomers = [...works].filter(([ref]) => !housed.has(ref)).map(([, w]) => 
 const kinds = ['遊ぶ', '読む', '見る', '使う'] as const;
 const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(2)}%`;
 const start = tortoiseAt(Date.now());
+const inside = busInside();
 const spots = Object.fromEntries(districts.flatMap((d) => d.places.map((p) => [p.ref, { id: p.id, spot: p.spot, title: p.title, near: d.name }])));
 ---
 
@@ -53,8 +55,12 @@ const spots = Object.fromEntries(districts.flatMap((d) => d.places.map((p) => [p
       <span data-kame-say>カメの「部長」が、地図のどこかにいます。</span>
       <a class="btn btn-quiet" href={`#${spots[start.ref].id}`} data-kame-go>見に行く</a>
     </p>
+    <p class="machi-kame machi-busline">
+      <span data-bus-say>3番バスが、町を回っています。</span>
+      <a class="btn btn-quiet" href={joinBase(base, 'machi/bus/')}>バスに乗る</a>
+    </p>
 
-    <div class="machi-map">
+    <div class="machi-map" data-map>
       {grounds.map((g) => <svg class={`machi-ground is-${g.shape}`} viewBox={`0 0 ${g.w} ${g.h}`} aria-hidden="true" focusable="false" set:html={g.svg} />)}
       <div class="machi-dusk"></div>
       {
@@ -82,6 +88,21 @@ const spots = Object.fromEntries(districts.flatMap((d) => d.places.map((p) => [p
           </section>
         ))
       }
+      <a class="machi-bus" data-machi-bus data-to="left" href={joinBase(base, 'machi/bus/')} aria-label="3番バスに乗る" hidden>
+        <svg data-face="side" viewBox={`0 0 ${BUS.w} ${BUS.h}`} aria-hidden="true" set:html={busBody() + busWheels() + inside.back + inside.front} />
+        {(['front', 'back'] as const).map((face) => (
+          <svg data-face={face} viewBox="0 0 80 84" aria-hidden="true">
+            <ellipse cx="40" cy="80" rx="38" ry="4" fill="#1c2430" opacity=".22" />
+            <path d="M12 68h12v13H12zM56 68h12v13H56z" fill="#23262f" />
+            <rect x="6" y="6" width="68" height="68" rx="9" fill="#ffd21e" />
+            <rect x="6" y="48" width="68" height="26" rx="6" fill="#f4f1e6" />
+            <rect x="12" y="17" width="56" height="28" rx="4" fill="#a9cfe0" />
+            {face === 'front' ? (
+              <><rect x="24" y="6" width="32" height="11" rx="3" fill="#23262f" /><path d="M33 11.5h14" stroke="#ffe500" stroke-width="4" /><circle cx="54" cy="33" r="7" fill="#e4b48c" /><path d="M46 31a8 7 0 0 1 16 0z" fill="#22365a" /><path d="M45 45q0-7 9-7t9 7z" fill="#2f4d6e" /><circle cx="15" cy="60" r="5" fill="#fff3b0" /><circle cx="65" cy="60" r="5" fill="#fff3b0" /></>
+            ) : <path d="M10 54h9v10h-9zM61 54h9v10h-9z" fill="#d9483b" />}
+          </svg>
+        ))}
+      </a>
       <button type="button" class="kame" data-kame hidden aria-label="カメの部長">
         <svg viewBox="0 0 64 44" aria-hidden="true">
           <path d="M44 28q4-15 13-13 7 3 3 11-4 7-14 8z" fill="#8d9d48" />
@@ -112,6 +133,7 @@ const spots = Object.fromEntries(districts.flatMap((d) => d.places.map((p) => [p
 
 <script>
   import { onPage } from '../../lib/page-life';
+  import { STAND, STOPS, busAt, mapAt, nextStop } from '../../lib/bus/route';
   import { MACHI_KEY, jstParts, parseBeen, timeOfDay, tortoiseAt, type Tortoise } from '../../lib/machi';
 
   onPage('machi', (signal) => {
@@ -161,6 +183,34 @@ const spots = Object.fromEntries(districts.flatMap((d) => d.places.map((p) => [p
     };
     place();
     document.addEventListener('visibilitychange', () => { if (!document.hidden) place(); }, { signal });
+
+    // 3番バス, by the clock. It is moved only while the map is on the screen.
+    const map = root.querySelector<HTMLElement>('[data-map]')!;
+    const bus = root.querySelector<HTMLElement>('[data-machi-bus]')!;
+    const busSay = root.querySelector<HTMLElement>('[data-bus-say]')!;
+    const tall = matchMedia('(max-width: 720px)');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const opened = Date.now();
+    let frame = 0;
+    const drive = () => {
+      const state = busAt(now() + (Number.isFinite(fixed) ? Date.now() - opened : 0));
+      if (calm) state.way = 0;
+      const shape = tall.matches ? 'tall' : 'wide';
+      const { x, y, to } = mapAt(shape, state);
+      const [w, h] = shape === 'tall' ? [720, 548 * 14] : [1440, 548 * 7];
+      bus.style.transform = `translate(${((x / w) * map.clientWidth).toFixed(1)}px, ${((y / h) * map.clientHeight).toFixed(1)}px)`;
+      bus.dataset.to = to;
+      const words = state.t < STAND ? `3番バスは、いま「${STOPS[state.stop].name}」にとまっています。` : `3番バスは、「${STOPS[nextStop(state.stop)].name}」へむかっています。`;
+      if (busSay.textContent !== words) busSay.textContent = words;
+      frame = requestAnimationFrame(drive);
+    };
+    bus.hidden = false;
+    const near = new IntersectionObserver((seen) => {
+      cancelAnimationFrame(frame);
+      if (seen.at(-1)?.isIntersecting) drive();
+    }, { rootMargin: '200px' });
+    near.observe(map);
+    signal.addEventListener('abort', () => { near.disconnect(); cancelAnimationFrame(frame); });
 
     const showBubble = () => {
       if (!at) return;

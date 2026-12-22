@@ -779,6 +779,24 @@ export function drawDistrict(id: string, alone = true): Art {
   return { base: joined(base), lights: joined(lights) };
 }
 
+const MARK = /^<\/g><g(?: data-b="([^"]*)")?>$/;
+/** The buildings of a district one by one, by their refs, still where they stand in its picture. For the bus. */
+export function housesOf(id: string): Map<string, Art> {
+  drawDistrict(id);
+  const cut = (pieces: readonly string[]) => {
+    const own = new Map<string, string>();
+    let ref = '';
+    for (const s of pieces) {
+      const mark = MARK.exec(s);
+      if (mark) ref = mark[1] ?? '';
+      else if (ref) own.set(ref, (own.get(ref) ?? '') + s);
+    }
+    return own;
+  };
+  const glow = cut(lights);
+  return new Map([...cut(base)].map(([ref, art]) => [ref, { base: art, lights: glow.get(ref) ?? '' }]));
+}
+
 const ON_WATER = new Set(['uso:bucho', 'art:mumeito-sokuryozu']);
 /** Empty plots, one for each place on land: four stakes and a rope. For /machi/dekiru-made/. */
 export const lotsOf = (places: readonly { ref: string; x: number; y: number }[]): string =>

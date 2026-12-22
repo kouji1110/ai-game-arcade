@@ -21,6 +21,15 @@ const all = [
   ...names('src/data/uso', '.ts').map((s) => `/mysteries/uso/${s}/`),
   '/machi/',
   '/machi/dekiru-made/',
+  '/machi/bus/',
+  '/games/',
+  '/kodomo/',
+  '/tools/',
+  '/gallery/',
+  '/mysteries/',
+  '/stories/',
+  '/lives/',
+  '/about/',
   '/sagasu/',
   '/shinbun/',
   '/radio/tsuzuki/',
@@ -79,11 +88,11 @@ const logCard = (d) => `<style>${base}
 </style><div class="card">${mark}<h1>${d.head}</h1><ul>${d.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
 
 /** 町の地図: the town at dusk, with its name on it. */
-const mapCard = (d, shot) => `<style>${base}
+const mapCard = (d, shot, say = 'ゲームも小説も絵も、この町のどこかにあります') => `<style>${base}
   img{position:absolute;inset:0;width:1200px}
   .card{position:absolute;left:0;right:0;bottom:0;padding:26px 48px 30px;background:#0f1014;color:#fff;display:flex;align-items:center;justify-content:space-between}
   h1{font-size:72px;font-weight:900;line-height:1.2} .say{font-size:27px;font-weight:700;line-height:1.5}
-</style><img src="${shot}"><div class="card"><div><h1>${esc(d.title)}</h1><p class="say">ゲームも小説も絵も、この町のどこかにあります</p></div>${mark}</div>`;
+</style><img src="${shot}"><div class="card"><div><h1>${esc(d.title)}</h1><p class="say">${say}</p></div>${mark}</div>`;
 
 const mistakes = JSON.parse(readFileSync('src/data/mistakes.json', 'utf8'));
 mkdirSync(outDir, { recursive: true });
@@ -122,6 +131,19 @@ for (const path of paths) {
     const shot = await wide.screenshot({ fullPage: true, clip: { x: box.x, y: box.y, width: box.width * 2, height: box.width * 2 * 0.4 } });
     await wide.close();
     html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`);
+  } else if (path === '/machi/bus/') {
+    const wide = await browser.newPage({ viewport: { width: 1248, height: 1000 }, colorScheme: 'light' });
+    // The shopping street at noon, with the bus standing in front of it.
+    await wide.addInitScript(() => {
+      const [real, from] = [Date.now, Date.now()];
+      const lap = Math.ceil(Date.parse('2026-12-23T12:00:00+09:00') / 392000) * 392000;
+      Date.now = () => lap + 5 * 28000 + 4000 + real() - from;
+    });
+    await wide.goto(site + path);
+    await wide.waitForTimeout(3500);
+    const shot = await wide.locator('[data-stage]').screenshot();
+    await wide.close();
+    html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`, '羊も、荷物も乗ってきます。気になる所でおりられます');
   } else {
     await phone.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
     const shot = `data:image/png;base64,${(await phone.screenshot()).toString('base64')}`;
