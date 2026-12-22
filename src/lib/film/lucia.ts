@@ -839,4 +839,15 @@ function score(): Note[] {
   return notes.toSorted((a, b) => a.at - b.at);
 }
 
-export const lucia: Film = { slug: 'lucia-berti', title: 'ルシアの85年', pitch: '電話の線でたどる、交換手の一生。ベルの数を覚えていてください。', born: 1934, shots, notes: score() };
+export const lucia: Film = { slug: 'lucia-berti', title: 'ルシアの85年', pitch: '電話の線でたどる、交換手の一生。ベルの数を覚えていてください。', born: 1934, shots, notes: score(),
+  // Where the picture shows the river, the snow or the exchange. Where rings are counted there are no relays.
+  air: {
+    bridge: { river: 1 },
+    board: { hum: 1, relays: 1 },
+    two: { hum: 0.8, relays: 0.4 },
+    osaka: { hum: 0.55 },
+    twelve: { hum: 0.55 },
+    snow: { snow: 1 },
+    again: { river: 1 },
+  },
+};

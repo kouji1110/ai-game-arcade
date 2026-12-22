@@ -113,14 +113,6 @@
 
 /* ---------- Stories: list ---------- */
 
-.story-jump {
-  margin-bottom: 24px;
-}
-
-.story-jump a {
-  min-height: 44px;
-}
-
 /* The way in to 「いくつもの一生」 */
 .lives-door {
   display: flex;
@@ -170,7 +162,6 @@
 }
 
 .door-go,
-.go-pill,
 .slip-go {
   display: inline-flex;
   align-items: center;
@@ -188,14 +179,12 @@
 }
 
 .door-go::after,
-.go-pill::after,
 .slip-go::after {
   content: '→';
   transition: transform 0.2s var(--ease);
 }
 
 a:hover > .door-go::after,
-a:hover .go-pill::after,
 a:hover > .slip-go::after {
   transform: translateX(3px);
 }
@@ -208,6 +197,10 @@ a:hover > .slip-go::after {
   background: var(--hi);
   color: var(--on-hi);
   font-size: var(--fs-base);
+}
+
+.story-section + .lives-door {
+  margin-top: 64px;
 }
 
 .story-section {
@@ -234,273 +227,6 @@ a:hover > .slip-go::after {
   font-size: var(--fs-xs);
 }
 
-/* 連載: one wide card for each, with every episode beside it. */
-.serials {
-  display: grid;
-  gap: 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.serial {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: 32px 48px;
-  align-items: start;
-  padding: 36px;
-  border-radius: var(--r-lg);
-  background: var(--surface);
-}
-
-.serial-main {
-  display: grid;
-  gap: 14px;
-}
-
-.serial-title {
-  margin: 0;
-  font-size: clamp(2rem, 1rem + 3vw, 3.25rem);
-  line-height: 1.2;
-  letter-spacing: -0.03em;
-}
-
-.serial-desc {
-  margin: 0;
-  line-height: 1.85;
-}
-
-.serial-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 6px 0 0;
-}
-
-.serial-actions .btn-quiet {
-  background: var(--bg);
-}
-
-.serial-actions .btn-quiet:hover {
-  background: var(--hi);
-}
-
-.serial-meta {
-  margin: 0;
-  font-size: var(--fs-xs);
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.shelf-episodes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.shelf-episodes a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 6px 12px 6px 16px;
-  border-radius: var(--r-md);
-  background: var(--bg);
-  color: var(--text);
-  text-decoration: none;
-  transition: background 0.15s;
-}
-
-.shelf-episodes a:hover {
-  background: var(--hi);
-  color: var(--on-hi);
-}
-
-.shelf-episodes .ep-no {
-  flex: none;
-  min-width: 3.4em;
-  font-family: var(--display);
-  font-size: var(--fs-xs);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-}
-
-.shelf-episodes a:hover .ep-no {
-  color: inherit;
-}
-
-.shelf-episodes .ep-title {
-  min-width: 0;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.shelf-episodes .ep-mark {
-  flex: none;
-  margin-left: auto;
-}
-
-/* Episodes already read step back, so the next one to read stands out. */
-.shelf-episodes a:has(.ep-mark[data-state='done']):not(:hover) .ep-title {
-  font-weight: 500;
-  color: var(--muted);
-}
-
-/* 読み切り: the title is the picture. */
-.shorts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* The newest one takes the space left over, so the last row is always full. */
-.shorts li:first-child:nth-last-child(3n + 2) {
-  grid-column: span 2;
-}
-
-.shorts li:first-child:nth-last-child(3n + 1) {
-  grid-column: span 3;
-}
-
-.short-card {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  height: 100%;
-  padding: 28px;
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  color: var(--text);
-  text-decoration: none;
-  transition:
-    background 0.15s,
-    transform 0.2s var(--ease);
-}
-
-.short-card:hover {
-  background: var(--surface-2);
-  transform: translateY(-3px);
-}
-
-.read-time {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 3px;
-  color: var(--text);
-}
-
-.read-time .num {
-  font-size: var(--fs-xl);
-  line-height: 1;
-}
-
-.short-title {
-  font-family: var(--display);
-  font-size: clamp(1.75rem, 1.1rem + 1.5vw, 2.25rem);
-  font-weight: 800;
-  line-height: 1.25;
-  letter-spacing: -0.03em;
-  word-break: auto-phrase;
-  text-wrap: balance;
-}
-
-.short-body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.short-special {
-  white-space: normal;
-}
-
-.short-desc {
-  font-size: var(--fs-sm);
-  line-height: 1.8;
-  color: var(--muted);
-}
-
-.short-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  align-self: stretch;
-  gap: 8px 14px;
-  margin-top: auto;
-  padding-top: 8px;
-}
-
-.go-pill {
-  background: var(--bg);
-  color: var(--text);
-}
-
-.short-card:hover .go-pill {
-  background: var(--hi);
-  color: var(--on-hi);
-}
-
-.short-meta {
-  font-size: var(--fs-2xs);
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-@media (min-width: 1001px) {
-  /* The card across the whole row: title on the left, the rest on the right. */
-  .shorts li:first-child:nth-last-child(3n + 1) .short-card {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    grid-template-rows: auto 1fr;
-    gap: 16px 48px;
-    padding: 36px;
-  }
-
-  .shorts li:first-child:nth-last-child(3n + 1) .short-title {
-    grid-column: 1;
-    font-size: clamp(2rem, 1rem + 3vw, 3.25rem);
-    line-height: 1.2;
-  }
-
-  .shorts li:first-child:nth-last-child(3n + 1) .short-body {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-
-  .shorts li:first-child:nth-last-child(3n + 1) .short-desc {
-    font-size: var(--fs-base);
-    color: var(--text);
-  }
-}
-
-@media (max-width: 1000px) {
-  .serial {
-    grid-template-columns: 1fr;
-    padding: 28px;
-  }
-
-  .shorts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .shorts li:first-child:nth-last-child(n) {
-    grid-column: auto;
-  }
-
-  .shorts li:first-child:nth-last-child(odd) {
-    grid-column: span 2;
-  }
-}
-
 @media (max-width: 640px) {
   .lives-door {
     flex-direction: column;
@@ -517,40 +243,5 @@ a:hover > .slip-go::after {
 
   .story-section {
     margin-top: 48px;
-  }
-
-  .serial {
-    gap: 24px;
-    padding: 24px 16px 16px;
-  }
-
-  .serial-main {
-    padding: 0 4px;
-  }
-
-  .serial-actions .btn {
-    flex: 1 1 auto;
-  }
-
-  .shelf-episodes {
-    grid-template-columns: 1fr;
-  }
-
-  .shelf-episodes a {
-    min-height: 48px;
-  }
-
-  .shorts {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .shorts li:first-child:nth-last-child(n) {
-    grid-column: auto;
-  }
-
-  .short-card {
-    gap: 12px;
-    padding: 24px 20px;
   }
 }

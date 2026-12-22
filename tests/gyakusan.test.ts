@@ -5,6 +5,7 @@ import {
   clockText,
   deadlineFor,
   observation,
+  parseMins,
   progress,
   readRun,
   remember,
@@ -70,5 +71,17 @@ describe('the live run', () => {
     expect(readRun(saved, at(23, 9, 0))).toMatchObject(run);
     expect(readRun(saved, at(25, 9, 0))).toBeNull();
     expect(readRun({ steps: 'x' }, 0)).toBeNull();
+  });
+});
+
+describe('parseMins', () => {
+  it('reads digits, full-width ones and a trailing 分', () => {
+    expect(parseMins('15')).toBe(15);
+    expect(parseMins('１５分')).toBe(15);
+    expect(parseMins('0')).toBe(0);
+  });
+
+  it('says it cannot read anything else, instead of 0', () => {
+    for (const text of ['abc', '', '1a', '-5', '分']) expect(parseMins(text)).toBeNull();
   });
 });

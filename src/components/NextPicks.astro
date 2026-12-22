@@ -4,6 +4,7 @@ import { firstSentence, publishedGames } from '../lib/games';
 import { publishedStories } from '../lib/stories';
 import { publishedArtworks } from '../lib/artworks';
 import { publishedTools, TOOLS } from '../lib/tools';
+import BookCover from './BookCover.astro';
 import { nextPicks, slugOf, type Ref, type Shelf } from '../lib/next-picks';
 import { artFilePath, joinBase, storyPath, thumbnailPath, toolPath, gamePath, artworkPath } from '../lib/paths';
 
@@ -27,6 +28,8 @@ interface Item {
   summary: string;
   href: string;
   thumb?: string;
+  /** A story: its cover from the shelf, stood on the 16:10 surface. */
+  cover?: { id: string; title: string };
 }
 const items = new Map<Ref, Item>();
 for (const g of games) {
@@ -39,11 +42,17 @@ for (const g of games) {
   });
 }
 for (const s of stories) {
+  // A serial has one cover, drawn under its first episode and carrying the series' name.
+  const series = s.data.series;
+  const first = series
+    ? stories.filter((x) => x.data.series === series).toSorted((a, b) => (a.data.episode ?? 0) - (b.data.episode ?? 0))[0]
+    : s;
   items.set(`story:${s.id}`, {
     shelf: '小説',
     title: s.data.title,
     summary: firstSentence(s.data.description),
     href: storyPath(base, s.id),
+    cover: { id: first.id, title: series ?? s.data.title },
   });
 }
 for (const a of works) {
@@ -61,6 +70,8 @@ for (const t of tools) {
     title: t.title,
     summary: firstSentence(t.summary),
     href: toolPath(base, t.slug),
+    // A sample of what the tool gives back (node scripts/tool-thumbs.mjs).
+    thumb: joinBase(base, `tools/thumbs/${t.slug}.jpg`),
   });
 }
 
@@ -85,12 +96,12 @@ const headingId = `next-picks-${current.replace(/[^a-z0-9]+/gi, '-')}`;
         {picks.map((p) => (
           <li>
             <a class="next-item" href={p.href}>
-              {p.thumb ? (
-                <img class="next-thumb" src={p.thumb} alt="" loading="lazy" width="96" height="60" />
-              ) : (
-                <span class:list={['next-thumb', 'next-type', { 'is-story': p.shelf === '小説' }]} aria-hidden="true">
-                  <span>{p.title}</span>
+              {p.cover ? (
+                <span class="next-thumb next-book" aria-hidden="true">
+                  <BookCover id={p.cover.id} title={p.cover.title} />
                 </span>
+              ) : (
+                <img class="next-thumb" src={p.thumb ?? joinBase(base, 'og.png')} alt="" loading="lazy" width="96" height="60" />
               )}
               <span class="next-text">
                 <span class="next-shelf chip">{p.shelf}</span>
@@ -155,26 +166,21 @@ const headingId = `next-picks-${current.replace(/[^a-z0-9]+/gi, '-')}`;
   .next-item:hover img.next-thumb {
     transform: scale(1.03);
   }
-  /* Works without a picture: the title, set large, stands in for it. */
-  .next-type {
+  /* A story: its book from the shelf, standing on the surface. */
+  .next-book {
     display: flex;
-    align-items: flex-end;
-    padding: 20px;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
-    font-family: var(--display);
-    font-size: clamp(1.25rem, 0.8rem + 1.4vw, 1.75rem);
-    font-weight: 800;
-    line-height: 1.3;
-    letter-spacing: -0.02em;
-    word-break: auto-phrase;
-    transition: background 0.15s;
   }
-  .next-type:not(.is-story) {
-    background: var(--hi-soft);
+  .next-book :global(.book-cover) {
+    height: 88%;
+    flex: none;
+    border-radius: 6px;
+    transition: transform 0.4s var(--ease);
   }
-  .next-item:hover .next-type {
-    background: var(--hi);
-    color: var(--on-hi);
+  .next-item:hover .next-book :global(.book-cover) {
+    transform: scale(1.03);
   }
   .next-text {
     display: flex;
@@ -228,14 +234,6 @@ const headingId = `next-picks-${current.replace(/[^a-z0-9]+/gi, '-')}`;
     .next-thumb {
       width: 112px;
       border-radius: var(--r-sm);
-      background: var(--bg);
-    }
-    .next-type {
-      padding: 8px;
-      font-size: var(--fs-xs);
-      line-height: 1.35;
-    }
-    .next-type.is-story {
       background: var(--bg);
     }
     .next-text {

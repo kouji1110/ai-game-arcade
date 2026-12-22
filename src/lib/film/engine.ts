@@ -9,6 +9,8 @@
  * Coordinates: (0,0) is the middle, and at least ±500 is visible both ways. Captions sit at the
  * bottom, so pictures keep to about y -400…230.
  */
+import type { AirMix } from './ambience';
+
 export type Pt = readonly [number, number];
 export type Rgb = readonly [number, number, number];
 
@@ -61,6 +63,8 @@ export interface Note {
 }
 
 export interface Film {
+  /** The air of the place in a shot, by the shot's id (ambience.ts). */
+  air?: Readonly<Record<string, AirMix>>;
   slug: string;
   title: string;
   /** One line for the card that leads to the film. */

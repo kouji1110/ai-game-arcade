@@ -89,6 +89,12 @@ export const isPresetId = (v: unknown): v is PresetId => PRESET_IDS.includes(v a
 
 export const clampMins = (n: number): number => (Number.isFinite(n) ? Math.min(MAX_MINS, Math.max(0, Math.round(n))) : 0);
 
+/** 分の欄に打たれた文字。数字（全角も、うしろの「分」も可）でなければ null。 */
+export function parseMins(text: string): number | null {
+  const t = text.normalize('NFKC').trim().replace(/\s*分$/, '');
+  return /^\d+$/.test(t) ? clampMins(Number(t)) : null;
+}
+
 /** "09:30" → 570。読めなければ null。 */
 export function parseClock(text: string): number | null {
   const m = /^(\d{1,2}):(\d{2})/.exec(text);

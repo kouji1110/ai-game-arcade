@@ -563,8 +563,40 @@ ruby rt {
 }
 
 /* /games/ の毎日の問題: ぜんぶの日がわりパズル（トップには3本だけ出す） */
+.games-daily[hidden],
+.games-daily li[hidden] {
+  display: none;
+}
+
+.daily-new {
+  display: none;
+  margin-left: 8px;
+  background: var(--text);
+  color: var(--bg);
+  vertical-align: middle;
+}
+
+.daily-tile.is-new .daily-new {
+  display: inline-flex;
+}
+
 .games-daily {
   margin: 8px 0 40px;
+}
+
+/* A phone: the tags are one row to swipe along, not five rows before the games. */
+@media (max-width: 600px) {
+  .tag-list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -16px 16px;
+    padding: 4px 16px;
+    scrollbar-width: none;
+  }
+
+  .tag-list a {
+    flex: none;
+  }
 }
 
 @media (max-width: 600px) {

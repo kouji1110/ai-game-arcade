@@ -113,6 +113,7 @@ const base = import.meta.env.BASE_URL;
     PRESET_IDS,
     actuals,
     clampMins,
+    parseMins,
     clockText,
     deadlineFor,
     isPresetId,
@@ -291,11 +292,30 @@ const base = import.meta.env.BASE_URL;
         order.append(up, down);
         const bottom = el('div', 'gy-row-bottom');
         bottom.append(amount, order);
-        li.append(top, bottom, el('div', 'gy-usual'));
+        const error = el('p', 'gy-error');
+        error.id = `gy-mins-error-${i}`;
+        error.setAttribute('role', 'alert');
+        error.hidden = true;
+        li.append(top, bottom, error, el('div', 'gy-usual'));
         rowsEl.append(li);
       });
       addBtn.disabled = steps.length >= MAX_STEPS;
       renderHints();
+    };
+
+    /** Says so beside a minutes field that holds something that is not a number. */
+    const setMinsError = (row: Element, message: string) => {
+      const input = row.querySelector<HTMLInputElement>('[data-f="mins"]')!;
+      const error = row.querySelector<HTMLElement>('.gy-error')!;
+      error.textContent = message;
+      error.hidden = !message;
+      if (message) {
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-describedby', error.id);
+      } else {
+        input.removeAttribute('aria-invalid');
+        input.removeAttribute('aria-describedby');
+      }
     };
 
     const showPreset = () => {
@@ -334,14 +354,21 @@ const base = import.meta.env.BASE_URL;
       const step = list().steps[Number(input.closest<HTMLElement>('.gy-row')?.dataset.i)];
       if (!step) return;
       if (input.dataset.f === 'name') step.name = input.value;
-      else step.mins = clampMins(Number(input.value.normalize('NFKC').replace(/\D/g, '')));
+      else {
+        const mins = parseMins(input.value);
+        const bad = mins === null && input.value.trim() !== '';
+        setMinsError(input.closest('.gy-row')!, bad ? `数字で入れてください。いまは${step.mins}分のままです。` : '');
+        if (mins === null) return;
+        step.mins = mins;
+      }
       changed();
     });
     // 打ち終わったら、実際に使っている数にそろえる。
     rowsEl.addEventListener('change', (e) => {
       const input = e.target as HTMLInputElement;
       const step = list().steps[Number(input.closest<HTMLElement>('.gy-row')?.dataset.i)];
-      if (step && input.dataset.f === 'mins') input.value = String(step.mins);
+      // 数字でないものは、直せるように残しておく（下に注意が出ている）。
+      if (step && input.dataset.f === 'mins' && !input.hasAttribute('aria-invalid')) input.value = String(step.mins);
     });
     rowsEl.addEventListener('click', (e) => {
       const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-act]');
@@ -355,6 +382,7 @@ const base = import.meta.env.BASE_URL;
       if (act === 'less' || act === 'more' || act === 'usual') {
         step.mins = clampMins(act === 'usual' ? (usual(history, step.name) ?? step.mins) : step.mins + (act === 'more' ? 5 : -5));
         row.querySelector<HTMLInputElement>('[data-f="mins"]')!.value = String(step.mins);
+        setMinsError(row, '');
         changed();
         return;
       }

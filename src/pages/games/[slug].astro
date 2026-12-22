@@ -160,7 +160,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
   import { onPage } from '../../lib/page-life';
   import { shutOutside } from '../../lib/modal';
   import { parseRecord, recordKey } from '../../lib/records';
-  import { parseResultImage, parseResultMessage, shareBody, shareLabel, sharePreview, shareText } from '../../lib/share';
+  import { parseResultImage, parseResultMessage, startsNextRound, shareBody, shareLabel, sharePreview, shareText } from '../../lib/share';
   import { CARD_H, CARD_W, cardBody, cardFileName, drawShareCard } from '../../lib/share-card';
   import { DAILY_GAMES, dailyKey, parseDays } from '../../lib/daily';
   import { jstDayKey } from '../../lib/artworks';
@@ -644,6 +644,14 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       !el || el === document.body || el === document.documentElement || el.id === 'main';
     const GAME_KEYS = new Set([' ', 'Spacebar', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter']);
     let wired = false;
+    // 「結果を送る」 goes away when the next round starts: the first press inside the game a
+    // little while after the result came. The page's own share buttons still send it.
+    let resultAt = 0;
+    let resultDoc: Document | null = null;
+    const nextRound = (event: Event) => {
+      if (!playSend || playSend.hidden) return;
+      if (startsNextRound(resultAt, performance.now(), (event as KeyboardEvent).key)) playSend.hidden = true;
+    };
     /** The visitor has clicked the game or pressed a game key. */
     let handedOver = false;
     let readyAt = Infinity;
@@ -667,6 +675,8 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       if (!win || wired) return;
       try {
         win.addEventListener('pointerdown', focusGame, true);
+        win.addEventListener('pointerdown', nextRound, { capture: true, signal });
+        win.addEventListener('keydown', nextRound, { capture: true, signal });
         win.addEventListener('touchstart', focusGame, { capture: true, passive: true });
         wired = true;
       } catch {
@@ -676,6 +686,12 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
     const onReady = () => {
       wired = false;
       wireGame();
+      // The frame was loaded again: the result on the button belongs to the game that is gone.
+      if (playSend && resultDoc && resultDoc !== iframe?.contentDocument) {
+        closeSheet();
+        playSend.hidden = true;
+        resultDoc = null;
+      }
       const opened = player?.classList.contains('playing') || document.fullscreenElement === player;
       if (opened && idle(document.activeElement)) focusGame();
       // Some games focus their own first button while loading, which pulls the page's focus in with it.
@@ -691,6 +707,8 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       lastImage = parseResultImage(event.data);
       refreshShare();
       if (playSend) playSend.hidden = false;
+      resultAt = performance.now();
+      resultDoc = iframe?.contentDocument ?? null;
       here.send('round');
     }, { signal });
     // Games made of HTML are drawn larger on tablets and with 「文字を大きく」 (src/lib/game-zoom.ts).

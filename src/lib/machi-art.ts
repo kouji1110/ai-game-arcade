@@ -3,7 +3,11 @@
  * every picture left and right at y 270, and up and down at x 242, so the grid can be two
  * columns on a wide screen and one on a phone. The pass (touge) is one picture of 1440, two
  * such halves side by side. `lights` is drawn on top after dark.
+ * The map itself asks for the buildings only (`bare`): there the land is one picture for the
+ * whole town (machi-ground.ts), and trees that would stand in its stream are marked.
  */
+import { wet, type Shape } from './machi-ground';
+
 export interface Art {
   base: string;
   lights: string;
@@ -19,7 +23,22 @@ const GLOW = '#ffd45c';
 let base: string[] = [];
 let lights: string[] = [];
 
+/** The district being drawn without its land, or ''. */
+let bare = '';
+
 const put = (s: string) => void base.push(s);
+/** Land: only for a picture that stands alone. */
+const land = (s: string) => void (bare || base.push(s));
+/** Classes that take a tree or a lamp out of the water, on either shape of the map. */
+function dry(x: number, y: number, draw: () => void) {
+  const off = bare ? (['wide', 'tall'] as Shape[]).filter((s) => wet(s, bare, x, y)).map((s) => `off-${s}`) : [];
+  if (off.length === 2) return;
+  const [from, glow] = [base.length, lights.length];
+  draw();
+  if (!off.length) return;
+  for (const [list, i] of [[base, from], [lights, glow]] as const)
+    if (list.length > i) list.splice(i, list.length, `<g class="${off[0]}">${list.slice(i).join('')}</g>`);
+}
 /**
  * What is drawn next belongs to these places (the refs of machi.ts), until the next call. The
  * pages that show the town being built (/machi/dekiru-made/) hide and raise these groups.
@@ -62,14 +81,18 @@ function shade(x: number, y: number, w: number) {
   put(`<ellipse cx="${x + 6}" cy="${y}" rx="${w / 2 + 10}" ry="9" fill="#1c2430" opacity=".13"/>`);
 }
 function tree(x: number, y: number, s = 1, f = '#6f9a5a') {
-  put(rect(x - 3 * s, y - 18 * s, 6 * s, 18 * s, '#7a5b41'));
-  put(circ(x, y - 34 * s, 20 * s, f) + circ(x - 8 * s, y - 40 * s, 8 * s, '#ffffff22'));
-  put(`<path class="yuki" d="M${x - 17 * s} ${y - 43 * s}a20 20 0 0 1 ${34 * s} 0q-${9 * s} ${7 * s}-${17 * s} 1t-${17 * s}-1Z" fill="${SNOW}"/>`);
+  dry(x, y, () => {
+    put(rect(x - 3 * s, y - 18 * s, 6 * s, 18 * s, '#7a5b41'));
+    put(circ(x, y - 34 * s, 20 * s, f) + circ(x - 8 * s, y - 40 * s, 8 * s, '#ffffff22'));
+    put(`<path class="yuki" d="M${x - 17 * s} ${y - 43 * s}a20 20 0 0 1 ${34 * s} 0q-${9 * s} ${7 * s}-${17 * s} 1t-${17 * s}-1Z" fill="${SNOW}"/>`);
+  });
 }
 function pine(x: number, y: number, s = 1, f = '#4f7a5d') {
-  put(rect(x - 3 * s, y - 10 * s, 6 * s, 10 * s, '#6b4f3a'));
-  put(path(`M${x - 22 * s} ${y - 8 * s}L${x} ${y - 46 * s}L${x + 22 * s} ${y - 8 * s}Z`, f) + path(`M${x - 16 * s} ${y - 32 * s}L${x} ${y - 66 * s}L${x + 16 * s} ${y - 32 * s}Z`, f));
-  put(`<path class="yuki" d="M${x - 10 * s} ${y - 46 * s}L${x} ${y - 66 * s}L${x + 10 * s} ${y - 46 * s}q-5 5-10 0t-10 0Z" fill="${SNOW}"/>`);
+  dry(x, y, () => {
+    put(rect(x - 3 * s, y - 10 * s, 6 * s, 10 * s, '#6b4f3a'));
+    put(path(`M${x - 22 * s} ${y - 8 * s}L${x} ${y - 46 * s}L${x + 22 * s} ${y - 8 * s}Z`, f) + path(`M${x - 16 * s} ${y - 32 * s}L${x} ${y - 66 * s}L${x + 16 * s} ${y - 32 * s}Z`, f));
+    put(`<path class="yuki" d="M${x - 10 * s} ${y - 46 * s}L${x} ${y - 66 * s}L${x + 10 * s} ${y - 46 * s}q-5 5-10 0t-10 0Z" fill="${SNOW}"/>`);
+  });
 }
 /** An ordinary house: wall, roof, a door and a window. Returns nothing: it is drawn. */
 function house(x: number, y: number, w: number, h: number, wall: string, roof: string, open: 'door' | 'none' = 'door') {
@@ -117,14 +140,17 @@ function block(x: number, y: number, w: number, floors: number, cols: number, wa
 
 /** Ground and roads, the same at every edge. */
 function ground(f: string, down: string = ROAD) {
+  if (bare) return;
   put(rect(0, 0, 720, 560, f));
   put(`<rect class="yuki" width="720" height="560" fill="#ffffff" opacity=".45"/>`);
   put(rect(226, 0, 32, 560, down) + rect(0, 252, 720, 36, ROAD));
   put(line('M12 270H708', '#d9d1bf', 2, ' stroke-dasharray="14 16"'));
 }
 function lamp(x: number, y: number) {
-  put(line(`M${x} ${y}V${y - 58}h14`, '#5d6470', 4) + rect(x + 8, y - 60, 14, 6, '#5d6470', 3));
-  lights.push(path(`M${x + 9} ${y - 54}h12l16 56H${x - 8}Z`, '#ffe08a3d') + rect(x + 8, y - 56, 14, 5, GLOW, 2));
+  dry(x, y, () => {
+    put(line(`M${x} ${y}V${y - 58}h14`, '#5d6470', 4) + rect(x + 8, y - 60, 14, 6, '#5d6470', 3));
+    lights.push(path(`M${x + 9} ${y - 54}h12l16 56H${x - 8}Z`, '#ffe08a3d') + rect(x + 8, y - 56, 14, 5, GLOW, 2));
+  });
 }
 
 /** A small car in the queue, facing left, with its brake lights on. */
@@ -142,14 +168,16 @@ function sheep(x: number, y: number, s = 1) {
 const DRAW: Record<string, () => void> = {
   touge() {
     ground('#b7d09f');
-    put(rect(720, 0, 720, 560, '#b7d09f') + `<rect class="yuki" x="720" width="720" height="560" fill="#ffffff" opacity=".45"/>`);
-    put(rect(720, 252, 720, 36, ROAD) + line('M720 270H1428', '#d9d1bf', 2, ' stroke-dasharray="14 16"'));
-    // 遠い山なみ
+    land(rect(720, 0, 720, 560, '#b7d09f') + `<rect class="yuki" x="720" width="720" height="560" fill="#ffffff" opacity=".45"/>`);
+    land(rect(720, 252, 720, 36, ROAD) + line('M720 270H1428', '#d9d1bf', 2, ' stroke-dasharray="14 16"'));
+    // 遠い山なみ（スマホの地図では、右半分は下につづくので、山を消す）
+    put('<g class="yamanami">');
     put(path('M0 0H1440V70L1360 34 1270 92 1170 40 1066 86 900 18 790 78 660 30 560 88 440 36 330 96 190 28 96 84 0 44Z', '#8fae8d'));
     put(path('M0 0H1440V30L1360 8 1270 52 1170 12 1066 46 900 0 790 40 660 6 560 50 440 10 330 52 190 2 96 44 0 14Z', '#769877'));
     for (const [x, y] of [[190, 28], [900, 18], [1360, 34]] as const) put(`<path class="yuki" d="M${x - 34} ${y + 20}L${x} ${y}L${x + 34} ${y + 18}q-12 6-20-2t-20 2-18-2Z" fill="${SNOW}"/>`);
+    put('</g>');
     // 峠をこえる道（縦の道は、山のむこうへ）
-    put(rect(226, 0, 32, 560, ROAD) + rect(946, 0, 32, 560, ROAD));
+    put(rect(226, 0, 32, bare ? 130 : 560, ROAD) + rect(946, 0, 32, bare ? 130 : 560, ROAD));
     // つづら折り
     put(line('M242 232H80C40 232 40 190 80 190H164C204 190 204 146 164 146H96C62 146 62 112 96 112H150', ROAD, 17));
 at('game:jutai-wo-kesu');
@@ -245,10 +273,10 @@ at('game:jutai-wo-kesu');
   },
   yama() {
     ground('#c3d9ab');
-    put(path('M0 0H720V96Q660 40 590 74T450 40 330 78 214 34 96 72 0 40Z', '#93b38a'));
-    put(path('M0 0H720V52Q640 6 560 34T400 8 250 36 90 10 0 26Z', '#7d9f7c'));
+    land(path('M0 0H720V96Q660 40 590 74T450 40 330 78 214 34 96 72 0 40Z', '#93b38a'));
+    land(path('M0 0H720V52Q640 6 560 34T400 8 250 36 90 10 0 26Z', '#7d9f7c'));
     // 峠へのぼる道
-    put(rect(226, 0, 32, 120, ROAD));
+    land(rect(226, 0, 32, 120, ROAD));
     for (const [x, y, s] of [[30, 118, 0.9], [214, 96, 0.8], [464, 104, 0.9], [500, 122, 0.7], [700, 110, 0.9], [36, 396, 0.9], [290, 350, 0.9], [662, 356, 1.1], [322, 372, 0.7], [690, 528, 0.9], [300, 528, 0.8]] as const) pine(x, y, s);
     // 観測小屋
     at('game:kousui-kakuritsu');
@@ -284,7 +312,7 @@ at('game:jutai-wo-kesu');
   },
   jinja() {
     ground('#cbdcae');
-    put(path('M0 0V96Q120 88 210 0Z', '#93b38a') + path('M0 0V52Q70 44 116 0Z', '#7d9f7c'));
+    land(path('M0 0V96Q120 88 210 0Z', '#93b38a') + path('M0 0V52Q70 44 116 0Z', '#7d9f7c'));
     // 夜店
     at('game:poi-ichimai');
     shade(122, 196, 120);
@@ -414,11 +442,11 @@ at('game:jutai-wo-kesu');
     put(line('M548 448Q600 400 672 380', '#cbd8e2', 5));
     put(circ(664, 432, 17, '#fff') + circ(664, 408, 12, '#fff') + circ(660, 406, 1.8, INK) + circ(668, 406, 1.8, INK) + path('M664 410l11 2-11 3Z', '#ee7a2f') + rect(653, 392, 22, 7, '#d9483b', 2));
     at();
-    tree(470, 206, 0.9); tree(22, 420, 0.9); tree(300, 528, 0.8); lamp(206, 460); lamp(478, 460);
+    tree(470, 206, 0.9); tree(22, 420, 0.9); lamp(206, 460); lamp(478, 460);
   },
   danchi() {
     ground(PAVE);
-    put(rect(0, 56, 226, 152, '#cfe0b4') + rect(258, 56, 462, 152, '#cfe0b4'));
+    land(rect(0, 56, 226, 152, '#cfe0b4') + rect(258, 56, 462, 152, '#cfe0b4'));
     at('game:oyasumi-danchi');
     block(122, 196, 156, 5, 3, '#e8e2d2', '1');
     at('art:danchi-monohoshi');
@@ -591,8 +619,8 @@ at('game:jutai-wo-kesu');
   kawa() {
     ground('#cbdcae');
     // 川: 右から来て、下へ
-    put(path('M720 20V214Q628 214 604 268 580 352 596 410 604 480 560 560H290Q318 470 372 432 430 392 440 316 452 210 520 110 584 30 720 20Z', '#8fc0d8'));
-    put(line('M690 70Q600 84 560 158M700 150Q640 154 598 212M486 300q-8 62-46 104M540 330q-2 70 6 110M356 500q22-28 48-40M500 540q22-30 24-60', '#b9dcea', 4));
+    land(path('M720 20V214Q628 214 604 268 580 352 596 410 604 480 560 560H290Q318 470 372 432 430 392 440 316 452 210 520 110 584 30 720 20Z', '#8fc0d8'));
+    land(line('M690 70Q600 84 560 158M700 150Q640 154 598 212M486 300q-8 62-46 104M540 330q-2 70 6 110M356 500q22-28 48-40M500 540q22-30 24-60', '#b9dcea', 4));
     // 橋: 青と緑
     at('uso:bucho');
     put(rect(424, 246, 196, 48, '#cfd3da') + line('M424 270h196', '#ffffff', 3, ' stroke-dasharray="12 12"'));
@@ -603,11 +631,12 @@ at('game:jutai-wo-kesu');
     for (const y of [332, 358]) for (const x of [644, 666, 686]) put(rect(x, y, 12, 16, '#8d9aa3', 1));
     // 運営の小屋
     at('page:log/');
-    shade(242, 196, 360);
+    shade(122, 196, 152);
     put(rect(46, 110, 152, 86, '#24262f', 4)); flatRoof(122, 110, 152, '#5b5e6a');
     for (let r = 0; r < 3; r++) { put(rect(58, 122 + r * 22, 74, 16, '#3b3e4b', 2)); for (let i = 0; i < 5; i++) { put(circ(66 + i * 11, 130 + r * 22, 2.6, (r + i) % 3 ? '#7ee0a0' : '#ffe500')); lights.push(circ(66 + i * 11, 130 + r * 22, 3, (r + i) % 3 ? '#7ee0a0' : '#ffe500')); } }
     put(rect(146, 138, 36, 58, '#ffe500', 2) + words(164, 172, 'AI', 19, INK)); lights.push(rect(146, 138, 36, 58, '#ffe500', 2) + words(164, 172, 'AI', 19, INK));
     at('game:hikitsugi-memo');
+    shade(362, 190, 120);
     put(rect(302, 110, 120, 80, '#e8e9ee', 3)); flatRoof(362, 110, 120, '#5b5e6a');
     pane(314, 122, 44, 34); put(rect(372, 142, 28, 48, '#5b5e6a', 2) + rect(318, 126, 14, 14, '#fff8b8') + rect(336, 130, 14, 14, '#ffd0d0') + rect(324, 142, 14, 12, '#d6f0d6'));
     put(rect(198, 150, 104, 12, '#5b5e6a'));
@@ -641,16 +670,16 @@ at('game:jutai-wo-kesu');
   },
   yokocho() {
     ground('#c8d9ab');
-    put(rect(720, 0, 720, 560, '#c8d9ab') + `<rect class="yuki" x="720" width="720" height="560" fill="#ffffff" opacity=".45"/>`);
-    put(rect(720, 252, 720, 36, ROAD) + rect(946, 0, 32, 560, ROAD) + line('M720 270H1428', '#d9d1bf', 2, ' stroke-dasharray="14 16"'));
+    land(rect(720, 0, 720, 560, '#c8d9ab') + `<rect class="yuki" x="720" width="720" height="560" fill="#ffffff" opacity=".45"/>`);
+    land(rect(720, 252, 720, 36, ROAD) + rect(946, 0, 32, 560, ROAD) + line('M720 270H1428', '#d9d1bf', 2, ' stroke-dasharray="14 16"'));
     // 上の「川と橋」から来た川は、右へ抜ける
-    put('<g class="yoko-kawa">' + path('M1010 0H1280Q1310 26 1440 24V82Q1260 92 1140 74 1030 56 1010 0Z', '#8fc0d8') + line('M1080 30q60 30 140 28M1300 56h90', '#b9dcea', 4) + '</g>');
+    land('<g class="yoko-kawa">' + path('M1010 0H1280Q1310 26 1440 24V82Q1260 92 1140 74 1030 56 1010 0Z', '#8fc0d8') + line('M1080 30q60 30 140 28M1300 56h90', '#b9dcea', 4) + '</g>');
     // 「町ができるまで」は4列で並べるので、左右に半分ずつ景色をのばす（地図では見えない）
-    for (const x of [-720, 1440]) {
+    for (const x of bare ? [] : [-720, 1440]) {
       put(rect(x, 0, 720, 560, '#c8d9ab') + `<rect class="yuki" x="${x}" width="720" height="560" fill="#ffffff" opacity=".45"/>`);
       put(rect(x + 226, 0, 32, 560, ROAD) + rect(x, 252, 720, 36, ROAD) + line(`M${x + 12} 270h696`, '#d9d1bf', 2, ' stroke-dasharray="14 16"'));
     }
-    put(path('M1730 0H2000Q2020 60 2160 80V180Q1960 170 1860 130 1750 90 1730 0Z', '#8fc0d8'));
+    land(path('M1730 0H2000Q2020 60 2160 80V180Q1960 170 1860 130 1750 90 1730 0Z', '#8fc0d8'));
     for (const [x, y] of [[-660, 190], [-600, 420], [-540, 180], [-380, 400], [-200, 210], [-120, 440], [-60, 190], [1500, 420], [1580, 210], [1800, 390], [1900, 220], [2040, 440], [2100, 230]] as const) pine(x, y);
     for (let x = -714; x < 2160; x += 24) if ((x < 0 || x > 1440) && !(x > -506 && x < -456) && !(x > 1654 && x < 1704)) put(rect(x, 498, 8, 26, '#7a5b41'));
     // 線路と踏切
@@ -739,12 +768,14 @@ at('game:jutai-wo-kesu');
 /** How far a picture goes on past each side, for /machi/dekiru-made/ where it has a row to itself. */
 export const BLEED: Readonly<Record<string, number>> = { yokocho: 720 };
 
-export function drawDistrict(id: string): Art {
+export function drawDistrict(id: string, alone = true): Art {
   const draw = DRAW[id];
   if (!draw) throw new Error(`町の地図: 絵のない区画 ${id}`);
   base = [];
   lights = [];
+  bare = alone ? '' : id;
   draw();
+  bare = '';
   return { base: joined(base), lights: joined(lights) };
 }
 

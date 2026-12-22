@@ -9,6 +9,8 @@ import ShelfMarks from '../../components/ShelfMarks.astro';
 
 const stories = publishedStories(await getCollection('stories'));
 const shelf = shelfEntries(stories);
+// Each work appears once on this page: serials in their own row (they need the episode list),
+// standalone stories on the shelf of covers.
 const serials = shelf.filter((e) => e.kind === 'series');
 const shorts = shelf.filter((e) => e.kind === 'story');
 const base = import.meta.env.BASE_URL;
@@ -35,7 +37,7 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
   </section>
   {
     stories.length > 0 && (
-      <section class="bookshelf" aria-label="本棚" data-shelf={JSON.stringify(shelfData)}>
+      <div class="bookshelf" data-shelf={JSON.stringify(shelfData)}>
         <div class="shelf-continue" data-continue hidden>
           <p class="shelf-continue-text">
             <span class="eyebrow" data-continue-kind>読みかけ</span>
@@ -45,42 +47,116 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
             続きから読む
           </a>
         </div>
-        <ol class="books">
-          {shelf.map((entry) => {
-            const isSeries = entry.kind === 'series';
-            const head = isSeries ? entry.episodes[0] : entry.story;
-            const title = isSeries ? entry.series : entry.story.data.title;
-            const parts = isSeries ? entry.episodes : [entry.story];
-            const minutes = readingMinutes(parts.reduce((n, e) => n + countChars(e.body ?? ''), 0));
-            const kicker = isSeries ? (entry.complete ? `完結・全${parts.length}話` : `連載中・${parts.length}話`) : '読み切り';
+      </div>
+    )
+  }
+  {stories.length === 0 && <p class="empty">まだ作品はありません。</p>}
+  {
+    serials.length > 0 && (
+      <section class="story-section" id="rensai" aria-labelledby="rensai-title">
+        <div class="sec-head">
+          <h2 id="rensai-title">連載</h2>
+          <span class="sec-count">{serials.length}作品</span>
+        </div>
+        <ol class="serials">
+          {serials.map(({ latest, episodes, complete, series }) => {
+            const first = episodes[0];
+            const total = episodes.reduce((n, e) => n + countChars(e.body ?? ''), 0);
+            const lastNo = latest.data.episode ?? episodes.length;
+            const note = !complete && latest.data.nextAt ? nextEpisodeNote(latest.data.nextAt, new Date()) : undefined;
+            return (
+              <li class="serial" data-new-id={episodes.map((e) => `s:${e.id}`).join(' ')}>
+                <a class="book serial-book" href={storyPath(base, first.id)} tabindex="-1" aria-hidden="true">
+                  <BookCover id={first.id} title={series} />
+                </a>
+                <div class="serial-main">
+                  <p class="story-flags" data-mark-series={JSON.stringify(episodes.map((e) => e.id))}>
+                    <span class:list={['chip', complete ? 'chip-ink' : 'chip-hi']}>{complete ? '完結' : '連載中'}</span>
+                    <span class="chip new-chip">新着</span>
+                    <span>
+                      {complete ? `全${episodes.length}話` : `第${lastNo}話まで`}・約{readingMinutes(total)}分
+                    </span>
+                  </p>
+                  <h3 class="serial-title">{series}</h3>
+                  <p class="serial-desc">
+                    {complete ? first.data.description : `最新話「${latest.data.title}」。${latest.data.description}`}
+                  </p>
+                  {note && <p class:list={['shelf-next', { late: note.late }]}>{note.text}</p>}
+                </div>
+                <p class="serial-actions">
+                  <a class="btn" href={storyPath(base, first.id)}>
+                    第1話から読む
+                  </a>
+                  {!complete && episodes.length > 1 && (
+                    <a class="btn btn-quiet" href={storyPath(base, latest.id)}>
+                      最新の第{lastNo}話を読む
+                    </a>
+                  )}
+                </p>
+                <details class="serial-eps">
+                  <summary>
+                    全{episodes.length}話の一覧
+                    <small>
+                      <time datetime={latest.data.publishedAt.toISOString()}>{fmt(latest.data.publishedAt)}</time>更新
+                    </small>
+                  </summary>
+                  <ol class="shelf-episodes" aria-label={`「${series}」の各話`}>
+                    {episodes.map((e) => (
+                      <li>
+                        <a href={storyPath(base, e.id)} data-mark-for={e.id} data-new-id={`s:${e.id}`}>
+                          <span class="ep-no">第{e.data.episode}話</span>
+                          <span class="ep-title">{e.data.title}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </details>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    )
+  }
+  {
+    shorts.length > 0 && (
+      <section class="story-section" id="yomikiri" aria-labelledby="yomikiri-title">
+        <div class="sec-head">
+          <h2 id="yomikiri-title">読み切り</h2>
+          <span class="sec-count">1話で終わる話・{shorts.length}作品</span>
+          <button type="button" class="btn btn-quiet shelf-view" data-shelf-view aria-pressed="false" hidden>
+            あらすじも見る
+          </button>
+        </div>
+        <ol class="books" data-books>
+          {shorts.map(({ story }) => {
+            const chars = countChars(story.body ?? '');
             return (
               <li>
-                <a
-                  class="book"
-                  href={storyPath(base, head.id)}
-                  data-new-id={parts.map((e) => `s:${e.id}`).join(' ')}
-                >
-                  <BookCover id={head.id} title={title} />
-                  <span class="book-info">
-                    <b>{kicker}</b>
-                    <span>約{minutes}分</span>
-                  </span>
-                  <span
-                    class="book-cap"
-                    data-mark-for={isSeries ? undefined : head.id}
-                    data-mark-series={isSeries ? JSON.stringify(parts.map((e) => e.id)) : undefined}
-                  >
-                    <span class="chip new-chip">新着</span>
+                <a class="book" href={storyPath(base, story.id)} data-new-id={`s:${story.id}`}>
+                  <BookCover id={story.id} title={story.data.title} />
+                  <span class="book-side">
+                    <span class="book-title-text">{story.data.title}</span>
+                    <span class="book-info">
+                      <b>{readingMinutes(chars)}分</b>
+                      <span>{story.data.genre}</span>
+                    </span>
+                    {story.data.hourly && <span class="chip chip-hi book-special">時刻で変わる</span>}
+                    <span class="book-desc">{story.data.description}</span>
+                    <span class="book-date">
+                      <time datetime={story.data.publishedAt.toISOString()}>{fmt(story.data.publishedAt)}</time>
+                      ・約{chars.toLocaleString('ja-JP')}字
+                    </span>
+                    {story.data.hourly && <span class="shelf-next" data-hours-for={story.id} hidden />}
+                    <span class="book-cap" data-mark-for={story.id}>
+                      <span class="chip new-chip">新着</span>
+                    </span>
                   </span>
                 </a>
               </li>
             );
           })}
         </ol>
-        <p class="shelf-more">
-          {serials.length > 0 && <a href="#rensai">連載のくわしい一覧</a>}
-          {shorts.length > 0 && <a href="#yomikiri">読み切りのくわしい一覧</a>}
-        </p>
       </section>
     )
   }
@@ -100,108 +176,6 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
           読みにいく
         </span>
       </a>
-    )
-  }
-  {stories.length === 0 && <p class="empty">まだ作品はありません。</p>}
-  {
-    serials.length > 0 && (
-      <section class="story-section" id="rensai" aria-labelledby="rensai-title">
-        <div class="sec-head">
-          <h2 id="rensai-title">連載</h2>
-          <span class="sec-count">1話ずつ増えていく話・{serials.length}作品</span>
-        </div>
-        <ol class="serials">
-          {serials.map(({ latest, episodes, complete, series }) => {
-            const first = episodes[0];
-            const total = episodes.reduce((n, e) => n + countChars(e.body ?? ''), 0);
-            const lastNo = latest.data.episode ?? episodes.length;
-            const note = !complete && latest.data.nextAt ? nextEpisodeNote(latest.data.nextAt, new Date()) : undefined;
-            return (
-              <li class="serial" data-new-id={episodes.map((e) => `s:${e.id}`).join(' ')}>
-                <div class="serial-main">
-                  <p class="story-flags" data-mark-series={JSON.stringify(episodes.map((e) => e.id))}>
-                    <span class:list={['chip', complete ? 'chip-ink' : 'chip-hi']}>{complete ? '完結' : '連載中'}</span>
-                    <span class="chip new-chip">新着</span>
-                    <span class="flag-plain">
-                      {complete ? `全${episodes.length}話` : `第${lastNo}話まで`}・全部で約{readingMinutes(total)}分
-                    </span>
-                  </p>
-                  <h3 class="serial-title">{series}</h3>
-                  <p class="serial-desc">
-                    {complete ? `第1話「${first.data.title}」から。` : `最新話「${latest.data.title}」。`}
-                    {(complete ? first : latest).data.description}
-                  </p>
-                  {note && <p class:list={['shelf-next', { late: note.late }]}>{note.text}</p>}
-                  <p class="serial-actions">
-                    <a class="btn" href={storyPath(base, first.id)}>
-                      第1話から読む
-                    </a>
-                    {!complete && episodes.length > 1 && (
-                      <a class="btn btn-quiet" href={storyPath(base, latest.id)}>
-                        最新の第{lastNo}話を読む
-                      </a>
-                    )}
-                  </p>
-                  <p class="serial-meta">
-                    <time datetime={latest.data.publishedAt.toISOString()}>{fmt(latest.data.publishedAt)}</time>
-                    更新・全{episodes.length}話で約{total.toLocaleString('ja-JP')}字
-                  </p>
-                </div>
-                <ol class="shelf-episodes" aria-label={`「${series}」の各話`}>
-                  {episodes.map((e) => (
-                    <li>
-                      <a href={storyPath(base, e.id)} data-mark-for={e.id} data-new-id={`s:${e.id}`}>
-                        <span class="ep-no">第{e.data.episode}話</span>
-                        <span class="ep-title">{e.data.title}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ol>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-    )
-  }
-  {
-    shorts.length > 0 && (
-      <section class="story-section" id="yomikiri" aria-labelledby="yomikiri-title">
-        <div class="sec-head">
-          <h2 id="yomikiri-title">読み切り</h2>
-          <span class="sec-count">1話で終わる話・{shorts.length}作品</span>
-        </div>
-        <ol class="shorts">
-          {shorts.map(({ story }) => {
-            const chars = countChars(story.body ?? '');
-            return (
-              <li>
-                <a href={storyPath(base, story.id)} class="short-card" data-new-id={`s:${story.id}`}>
-                  <span class="story-flags" data-mark-for={story.id}>
-                    <span class="read-time">
-                      <span class="num">{readingMinutes(chars)}</span>分で読める
-                    </span>
-                    <span class="chip new-chip">新着</span>
-                  </span>
-                  <span class="short-title">{story.data.title}</span>
-                  <span class="short-body">
-                    {story.data.hourly && <span class="chip chip-hi short-special">開いた時刻で読める部分が変わる</span>}
-                    <span class="short-desc">{story.data.description}</span>
-                    {story.data.hourly && <span class="shelf-next" data-hours-for={story.id} hidden />}
-                    <span class="short-foot">
-                      <span class="go-pill">読む</span>
-                      <span class="short-meta">
-                        {story.data.genre}・<time datetime={story.data.publishedAt.toISOString()}>{fmt(story.data.publishedAt)}</time>
-                        ・約{chars.toLocaleString('ja-JP')}字
-                      </span>
-                    </span>
-                  </span>
-                </a>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
     )
   }
   <ShelfMarks />
@@ -236,6 +210,23 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
     go.href = target.kind === 'resume' ? `${item.href}#tsuzuki` : item.href;
     go.textContent = target.kind === 'resume' ? '続きから読む' : '次の話を読む';
     bar.hidden = false;
+  });
+
+  /** 「あらすじも見る」: the same shelf, one book to a row with what it is about. */
+  onPage('stories-view', (signal) => {
+    const books = document.querySelector<HTMLElement>('[data-books]');
+    const button = document.querySelector<HTMLButtonElement>('[data-shelf-view]');
+    if (!books || !button) return;
+    button.hidden = false;
+    button.addEventListener(
+      'click',
+      () => {
+        const list = books.classList.toggle('is-list');
+        button.setAttribute('aria-pressed', String(list));
+        button.textContent = list ? '表紙だけにする' : 'あらすじも見る';
+      },
+      { signal },
+    );
   });
 
   /** 「6つのうち2つ読みました（まだ: 夕方・夜）」 under stories that open by the clock. */

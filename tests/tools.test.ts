@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { TOOLS, publishedTools, toolDate, type Tool } from '../src/lib/tools';
 import { sectionOf, toolPath, toolsPath } from '../src/lib/paths';
@@ -34,5 +35,12 @@ describe('the tool catalogue', () => {
   });
   it('has unique slugs', () => {
     expect(new Set(TOOLS.map((t) => t.slug)).size).toBe(TOOLS.length);
+  });
+});
+
+describe('tool pictures', () => {
+  it('has one for every published tool (node scripts/tool-thumbs.mjs)', () => {
+    const missing = publishedTools().filter((t) => !existsSync(`public/tools/thumbs/${t.slug}.jpg`));
+    expect(missing.map((t) => t.slug)).toEqual([]);
   });
 });

@@ -46,6 +46,8 @@
   margin: 12px 0 20px;
 }
 .machi-map {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: 1fr 1fr;
   overflow: hidden;
@@ -68,21 +70,53 @@
   width: 100%;
   height: auto;
 }
+/* From the back: the land, the buildings, the light of the hour, lit windows, names. */
+.machi-ground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.machi-ground.is-tall,
+.machi .off-wide {
+  display: none;
+}
+div.machi-dusk {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: #ffffff;
+  pointer-events: none;
+}
+.machi-pane > .machi-lights {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+}
 .machi-tile h2 {
   position: absolute;
-  top: 10px;
+  /* Under the names of works: those are what one presses. */
+  z-index: 2;
+  top: 4px;
   left: 14px;
   margin: 0;
-  padding: 2px 10px;
-  border-radius: var(--r-pill);
-  background: #0f1014;
+  color: #23382a;
+  font-family: var(--display);
+  font-size: clamp(1.125rem, 0.95rem + 0.7vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  --halo: #f3f7ec;
+  text-shadow: 2px 0 var(--halo), -2px 0 var(--halo), 0 2px var(--halo), 0 -2px var(--halo), 1.5px 1.5px var(--halo), -1.5px 1.5px var(--halo), 1.5px -1.5px var(--halo), -1.5px -1.5px var(--halo);
+}
+.machi[data-time='night'] .machi-tile h2 {
   color: #ffffff;
-  font-size: var(--fs-xs);
-  line-height: 1.6;
+  --halo: #232b48;
 }
 .machi-tile ul {
   position: absolute;
-  z-index: 1;
+  z-index: 3;
   inset: 0;
   margin: 0;
   padding: 0;
@@ -123,6 +157,14 @@
   word-break: auto-phrase;
   transition: background 0.15s;
 }
+.machi-name span {
+  display: inline-block;
+}
+/* The ways into a whole shelf (games are single houses): the few names to see first. */
+.machi-tile li.is-main .machi-name {
+  background: #0f1014;
+  color: #ffffff;
+}
 .machi-tile li a:hover .machi-name,
 .machi-tile li a:focus-visible .machi-name {
   background: #0f1014;
@@ -156,15 +198,18 @@
 }
 .machi[data-time='morning'] .machi-dusk {
   fill: #ffeedd;
+  background: #ffeedd;
 }
 .machi[data-time='evening'] .machi-dusk {
   fill: #f6cdaa;
+  background: #f6cdaa;
 }
 .machi[data-time='evening'] .machi-lights {
   opacity: 0.8;
 }
 .machi[data-time='night'] .machi-dusk {
   fill: #55649c;
+  background: #55649c;
 }
 .machi[data-time='night'] .machi-lights {
   opacity: 1;
@@ -201,7 +246,7 @@
 /* カメの部長 */
 .kame {
   position: absolute;
-  z-index: 2;
+  z-index: 4;
   width: 56px;
   height: 44px;
   margin: -34px 0 0 18px;
@@ -330,7 +375,21 @@
   min-height: 240px;
 }
 
+/* Neighbours are about 200 of 720 apart, so a name must stay narrower than that. */
+@media (max-width: 1000px) {
+  .machi-tile li a {
+    width: 13vw;
+  }
+  .machi-name {
+    overflow-wrap: anywhere;
+    padding: 3px 5px;
+    font-size: var(--fs-xs);
+  }
+}
 @media (max-width: 720px) {
+  .machi-pane:nth-child(2) .yamanami {
+    display: none;
+  }
   .machi-map,
   .machi-tile.is-wide {
     grid-template-columns: 1fr;
@@ -338,20 +397,22 @@
   .machi-map {
     margin-inline: -8px;
   }
+  .machi-ground.is-wide,
+  .machi .off-tall {
+    display: none;
+  }
+  .machi-ground.is-tall,
+  .machi .off-wide {
+    display: inline;
+  }
   .machi-kinds {
     gap: 4px;
   }
   .machi-kinds button {
     padding: 0 13px;
   }
-  /* Neighbours are about 200 of 720 apart, so a name must stay narrower than that. */
   .machi-tile li a {
     width: min(112px, 25.5vw);
-  }
-  .machi-name {
-    overflow-wrap: anywhere;
-    padding: 3px 5px;
-    font-size: var(--fs-xs);
   }
   .machi-link {
     grid-template-columns: 1fr;
@@ -365,5 +426,11 @@
   }
   .machi-link svg {
     order: -1;
+  }
+}
+@media (max-width: 350px) {
+  .machi-tile h2 {
+    top: 16px;
+    font-size: var(--fs-sm);
   }
 }

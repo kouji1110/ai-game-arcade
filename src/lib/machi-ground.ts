@@ -1,0 +1,191 @@
+/**
+ * The land under 町の地図, drawn as one picture for the whole map, so that the town reads as one
+ * place and not as a table of tiles: a stream comes down from the pass and winds to the big river,
+ * roads run on across districts, and grass turns into paving along curves. Two shapes: `wide` has
+ * two columns, `tall` (phones) one. The buildings of machi-art.ts stand on it, tile by tile.
+ */
+import { DISTRICTS, TILE } from './machi';
+
+export type Shape = 'wide' | 'tall';
+type Pt = readonly [number, number];
+
+const { w: TW, h: TH } = TILE;
+const ROAD = '#f7f3ea';
+const DASH = '#d9d1bf';
+const WATER = '#8fc0d8';
+const FOAM = '#b9dcea';
+const BANK = '#a9c594';
+const PAVE = '#dcd6c6';
+
+/** Where the left half of each district's picture stands, in the units of the whole map. */
+export function origins(shape: Shape): { at: Record<string, Pt>; w: number; h: number } {
+  const at: Record<string, Pt> = {};
+  let n = 0;
+  for (const d of DISTRICTS) {
+    at[d.id] = shape === 'tall' ? [0, n * TH] : [(n % 2) * TW, Math.floor(n / 2) * TH];
+    n += d.wide ? 2 : 1;
+  }
+  return { at, w: shape === 'tall' ? TW : TW * 2, h: (shape === 'tall' ? n : n / 2) * TH };
+}
+
+/** A smooth line through the points, as many short steps. */
+function smooth(pts: readonly Pt[], steps = 10): Pt[] {
+  const out: Pt[] = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [a, b, c, d] = [pts[Math.max(0, i - 1)], pts[i], pts[i + 1], pts[Math.min(pts.length - 1, i + 2)]];
+    for (let s = 0; s < steps; s++) {
+      const t = s / steps;
+      const at = (k: 0 | 1) =>
+        0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t ** 3);
+      out.push([at(0), at(1)]);
+    }
+  }
+  return [...out, pts.at(-1)!];
+}
+const to = (pts: readonly Pt[]) => pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L');
+const line = (d: string, s: string, w: number, extra = '') => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${extra}/>`;
+const fill = (d: string, f: string) => `<path d="${d}" fill="${f}"/>`;
+const area = (pts: readonly Pt[], f: string) => fill(`M${to(smooth([...pts, pts[0]]))}Z`, f);
+
+/** The stream, from the pass to the big river. It bends in the free strips between two rows of houses. */
+const STREAM: Record<Shape, readonly Pt[]> = {
+  wide: [
+    [712, 40], [728, 130], [718, 260], [712, 330], [730, 430], [716, 500],
+    [770, 580], [730, 670], [722, 800], [716, 890], [694, 990], [700, 1050],
+    [664, 1130], [716, 1216], [722, 1350], [738, 1430], [728, 1540],
+    [772, 1660], [728, 1740], [718, 1880], [722, 1990], [730, 2090],
+    [680, 2200], [720, 2290], [720, 2440], [736, 2540], [722, 2640],
+    [772, 2752], [728, 2830], [728, 3010], [742, 3090], [742, 3190], [800, 3266], [930, 3286], [1080, 3280],
+  ],
+  // On a phone it runs along one edge, and crosses to the other between two districts.
+  tall: [
+    [712, 16], [708, 300], [716, 560], [714, 960], [690, 1050], [560, 1090], [360, 1104], [150, 1116], [30, 1150], [4, 1260],
+    [6, 1500], [2, 1800], [8, 2060], [40, 2130], [180, 2178], [380, 2196], [580, 2212], [690, 2250], [714, 2350],
+    [712, 2700], [716, 3150], [690, 3230], [560, 3274], [360, 3290], [150, 3304], [30, 3340], [4, 3440],
+    [6, 3800], [4, 4240], [40, 4326], [180, 4370], [380, 4388], [580, 4402], [690, 4440], [714, 4540],
+    [714, 5000], [712, 5600], [716, 6000], [700, 6110],
+  ],
+};
+const WIDTH: Record<Shape, Pt> = { wide: [26, 48], tall: [34, 52] };
+const spine = { wide: smooth(STREAM.wide), tall: smooth(STREAM.tall) };
+const widthAt = (shape: Shape, i: number) => WIDTH[shape][0] + ((WIDTH[shape][1] - WIDTH[shape][0]) * i) / spine[shape].length;
+
+function band(shape: Shape, more: number): string {
+  const pts = spine[shape];
+  const side = (sign: 1 | -1): Pt[] =>
+    pts.map(([x, y], i) => {
+      const [a, b] = [pts[Math.max(0, i - 1)], pts[Math.min(pts.length - 1, i + 1)]];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const half = (widthAt(shape, i) + more) / 2 + Math.sin(i / 4 + sign) * 2;
+      return [x - (sign * (b[1] - a[1]) * half) / len, y + (sign * (b[0] - a[0]) * half) / len];
+    });
+  return `M${to(side(1))}L${to(side(-1).toReversed())}Z`;
+}
+
+/** The big river under the green and blue bridge. On the wide map it leaves at the lower right through 横丁. */
+const RIVER: Record<Shape, string> = {
+  wide: 'M720 20V214Q628 214 604 268 580 352 596 410 600 500 566 550 640 578 720 572V630Q540 640 420 622 310 604 290 560 318 470 372 432 430 392 440 316 452 210 520 110 584 30 720 20Z',
+  tall: 'M720 20V214Q628 214 604 268 580 352 606 398 640 440 720 446V540Q560 560 420 544 330 520 372 432 430 392 440 316 452 210 520 110 584 30 720 20Z',
+};
+const RIVER_LIGHT = 'M690 70Q600 84 560 158M700 150Q640 154 598 212M486 300q-8 62-46 104M540 330q-2 70 6 110';
+
+/** Does a tree standing here (in a district's own picture) stand in water or on its bank? */
+export function wet(shape: Shape, district: string, x: number, y: number): boolean {
+  const [ox, oy] = origins(shape).at[district];
+  const right = shape === 'tall' && x >= TW;
+  const px = ox + x - (right ? TW : 0);
+  const py = oy + y + (right ? TH : 0);
+  if (shape === 'tall' && district === 'kawa' && x > 330 && y > 440) return true;
+  return spine[shape].some(([sx, sy], i) => Math.hypot(sx - px, sy - py) < widthAt(shape, i) / 2 + 13);
+}
+
+/** How far the road through a row of houses swings from the straight, by district. Straight where things stand on it. */
+const SWING: Readonly<Record<string, number>> = { yama: 13, jinja: -12, gakkou: 12, ie: -13, danchi: 12, akichi: -12 };
+/** Districts whose lower houses have a lane of their own in front. */
+const LANES: Record<Shape, readonly string[]> = { wide: ['yama', 'jinja', 'gakkou', 'ie', 'danchi', 'akichi', 'shotengai', 'sento', 'eki'], tall: ['yama', 'gakkou', 'danchi', 'shotengai', 'sento', 'eki'] };
+
+export function drawGround(shape: Shape): { svg: string; w: number; h: number } {
+  const { at, w, h } = origins(shape);
+  const out: string[] = [];
+  const row = (id: string) => at[id][1];
+  const halves = DISTRICTS.flatMap((d) => (d.wide ? [0, 1] : [0]).map((i) => ({
+    id: d.id, x: shape === 'wide' ? at[d.id][0] + i * TW : 0, y: at[d.id][1] + (shape === 'tall' ? i * TH : 0),
+  })));
+
+  // Grass: darker towards the mountains, lighter by the fields and the gardens.
+  out.push(`<rect width="${w}" height="${h}" fill="#cbdcae"/>`);
+  const wood = row('gakkou') - 40;
+  out.push(area([[-80, -80], [w + 80, -80], [w + 80, wood - 420], [w * 0.8, wood - 300], [w * 0.55, wood - 360], [w * 0.36, wood - 120], [w * 0.14, wood - 40], [-80, wood - 90]], '#b9d2a1'));
+  for (const id of ['ie', 'akichi', 'jinja']) {
+    const [x, y] = at[id];
+    out.push(area([[x + 60, y + 50], [x + 380, y + 10], [x + 690, y + 80], [x + 740, y + 300], [x + 660, y + 500], [x + 330, y + 545], [x + 50, y + 480], [x + 20, y + 260]], '#d8e5c1'));
+  }
+  // Paving: one town centre, not one box a district.
+  if (shape === 'wide') {
+    const [a, b, c] = [row('danchi'), row('shotengai'), row('eki')];
+    out.push(area([[-60, a + 40], [200, a - 6], [470, a + 22], [690, a + 10], [716, a + 260], [760, b + 10], [1040, b - 26], [1330, b + 14], [1520, b + 40], [1520, b + 480], [1300, c - 14], [1010, c + 4], [800, c + 30], [724, c + 250], [720, c + 470], [520, c + 530], [230, c + 500], [-60, c + 530]], PAVE));
+  } else
+    for (const [from, till] of [['danchi', 'danchi'], ['shotengai', 'eki']] as const) {
+      const [a, b] = [row(from) + 30, row(till) + 520];
+      out.push(area([[-60, a + 20], [200, a - 20], [480, a + 22], [780, a - 6], [790, (a + b) / 2], [780, b], [500, b + 24], [240, b - 16], [-60, b + 14], [-70, (a + b) / 2]], PAVE));
+    }
+  out.push(`<rect class="yuki" width="${w}" height="${h}" fill="#ffffff" opacity=".42"/>`);
+
+  // Water, with a bank.
+  const [kx, ky] = at.kawa;
+  out.push(fill(band(shape, 18), BANK) + `<g transform="translate(${kx} ${ky})">${line(RIVER[shape], BANK, 18)}</g>`);
+  out.push(fill(band(shape, 0), WATER) + `<g transform="translate(${kx} ${ky})">${fill(RIVER[shape], WATER)}${line(RIVER_LIGHT, FOAM, 4)}</g>`);
+  const mid = spine[shape];
+  for (let i = 6; i < mid.length - 8; i += 9) out.push(line(`M${to(mid.slice(i, i + 4).map(([x, y], k) => [x + (i % 2 ? 6 : -6), y + k] as const))}`, FOAM, 3));
+
+  // Roads. First all lines, then the crossings, then the bridges.
+  const across: Pt[][] = [];
+  const columns = shape === 'wide' ? [242, 242 + TW] : [242];
+  for (const y of new Set(halves.map((p) => p.y))) {
+    const cells = halves.filter((p) => p.y === y).toSorted((a, b) => a.x - b.x);
+    across.push(smooth(cells.flatMap((p): Pt[] => {
+      const s = SWING[p.id] ?? 0;
+      return [[p.x + (p.x ? 0 : -40), y + 270], [p.x + 130, y + 270 + s * 0.8], [p.x + 242, y + 270 + s], [p.x + 420, y + 270 + s * 0.4], [p.x + 600, y + 270 - s * 0.3]];
+    }).concat([[w + 40, y + 270]])));
+  }
+  const down = columns.map((x) => smooth(Array.from({ length: Math.round((h * 4) / TH) + 1 }, (_, i): Pt => {
+    // Straight past the crossings, a little to one side past the lower houses.
+    const tile = Math.floor(i / 4);
+    const still = i % 4 !== 3 || tile === 0 || i > (h * 4) / TH - 6;
+    return [x + (still ? 0 : tile % 2 ? 13 : -13), (i * TH) / 4];
+  })));
+  const lanes = LANES[shape].map((id): Pt[] => {
+    const [x, y] = at[id];
+    const bend = id.length % 2 ? 7 : -7;
+    return smooth([[x - (x ? 0 : 30), y + 528], [x + 130, y + 528 + bend], [x + 300, y + 530], [x + 470, y + 528 - bend], [x + TW, y + 528]]);
+  });
+  for (const l of lanes) out.push(line(`M${to(l)}`, ROAD, 15));
+  for (const l of down) out.push(line(`M${to(l)}`, ROAD, 32));
+  for (const l of across) out.push(line(`M${to(l)}`, ROAD, 36));
+  for (const l of across) out.push(line(`M${to(l)}`, DASH, 2, ' stroke-dasharray="14 16"'));
+
+  // A wooden bridge wherever a road meets the stream.
+  const rails = (road: readonly Pt[], half: number) => {
+    const hit = road.map((p) => {
+      const i = mid.findIndex(([x, y], k) => Math.hypot(x - p[0], y - p[1]) < widthAt(shape, k) / 2 + 5);
+      return i >= 0;
+    });
+    for (let i = 0; i < road.length; i++) {
+      if (!hit[i] || hit[i - 1]) continue;
+      let j = i;
+      while (hit[j + 1]) j++;
+      const part = road.slice(Math.max(0, i - 1), j + 2);
+      if (part.length < 2) continue;
+      const [a, b] = [part[0], part.at(-1)!];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const [nx, ny] = [(-(b[1] - a[1]) * half) / len, ((b[0] - a[0]) * half) / len];
+      out.push(line(`M${to(part)}`, '#e3cfa8', half * 2 - 2, ' style="stroke-linecap:butt"'));
+      for (const s of [1, -1]) out.push(line(`M${to(part.map(([x, y]) => [x + nx * s, y + ny * s]))}`, '#8a5a3c', 6));
+    }
+  };
+  const fine = (road: Pt[]) => road.slice(0, -1).flatMap((p, i): Pt[] => [0, 1, 2, 3, 4, 5].map((k) => [p[0] + ((road[i + 1][0] - p[0]) * k) / 6, p[1] + ((road[i + 1][1] - p[1]) * k) / 6]));
+  for (const l of lanes) rails(fine(l), 8);
+  for (const l of down) rails(fine(l), 17);
+  for (const l of across) rails(fine(l), 19);
+  return { svg: out.join(''), w, h };
+}

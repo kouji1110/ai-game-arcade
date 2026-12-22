@@ -1,11 +1,14 @@
 import { clock, phrases, type Note } from './engine';
 import { FilmSound } from './sound';
+import type { AirPlan } from './ambience';
 import { FILM_KEY, filmPlace, parseFilmMemory, type FilmMemory } from './memory';
 
 /** The controls shared by every film page: play, seek, mute, full screen. The page draws the frames. */
 export interface PlayerOptions {
   length: number;
   notes: readonly Note[];
+  /** The air of the places, if the film has any. */
+  air?: AirPlan;
   /** Draws the film at `t`; before the first play `started` is false and a still is wanted. */
   paint: (t: number, started: boolean, canvas: HTMLCanvasElement) => void;
   /** Playing began or stopped at `t`. */
@@ -15,7 +18,7 @@ export interface PlayerOptions {
   signal: AbortSignal;
 }
 
-export function mountPlayer(stage: HTMLElement, { length, notes, paint: draw, onChange, id, signal }: PlayerOptions) {
+export function mountPlayer(stage: HTMLElement, { length, notes, air, paint: draw, onChange, id, signal }: PlayerOptions) {
   const $ = <T extends HTMLElement>(name: string) => document.querySelector<T>(`[data-film-${name}]`)!;
   const canvas = $<HTMLCanvasElement>('canvas');
   const startBtn = $('start');
@@ -24,7 +27,7 @@ export function mountPlayer(stage: HTMLElement, { length, notes, paint: draw, on
   const time = $('clock');
   const mute = $('mute');
   const full = $('full');
-  const sound = new FilmSound({ notes });
+  const sound = new FilmSound({ notes, air });
   let t = 0;
   let started = false;
   let playing = false;
@@ -69,6 +72,7 @@ export function mountPlayer(stage: HTMLElement, { length, notes, paint: draw, on
     playing = false;
     cancelAnimationFrame(frame);
     if (t < length) sound.pause();
+    else sound.hush();
     play.textContent = t >= length ? 'もう一度見る' : '再生';
     rememberPlace();
     onChange?.(false, t);

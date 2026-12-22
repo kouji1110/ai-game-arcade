@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseResultImage, parseResultMessage, shareLabel, sharePreview, shareText } from '../src/lib/share';
+import { SAME_ROUND_MS, startsNextRound, parseResultImage, parseResultMessage, shareLabel, sharePreview, shareText } from '../src/lib/share';
 
 describe('share', () => {
   it('accepts a result message for this game only', () => {
@@ -36,5 +36,17 @@ describe('share', () => {
     expect(sharePreview('押し入れ\n0:55\n3日続けています')).toBe('押し入れ / 0:55 / 3日続けています');
     expect(sharePreview('あ'.repeat(80), 10)).toBe('あ'.repeat(9) + '…');
     expect(sharePreview(null)).toBe('');
+  });
+});
+
+describe('startsNextRound', () => {
+  it('ignores presses right after the result, so the button can still be seen and pressed', () => {
+    expect(startsNextRound(1000, 1000 + SAME_ROUND_MS - 1)).toBe(false);
+    expect(startsNextRound(1000, 1000 + SAME_ROUND_MS)).toBe(true);
+  });
+
+  it('does not count keys that only move focus or close', () => {
+    for (const key of ['Tab', 'Escape', 'Shift']) expect(startsNextRound(0, 10_000, key)).toBe(false);
+    expect(startsNextRound(0, 10_000, ' ')).toBe(true);
   });
 });

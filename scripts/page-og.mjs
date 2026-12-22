@@ -118,7 +118,7 @@ for (const path of paths) {
   else if (path === '/machi/') {
     const wide = await browser.newPage({ viewport: { width: 1240, height: 900 }, colorScheme: 'light' });
     await wide.goto(`${site}/machi/?at=2026-12-24T18:30`);
-    const box = await wide.locator('.machi-tile:nth-of-type(7)').boundingBox();
+    const box = await wide.locator('[aria-labelledby="d-eki"]').boundingBox();
     const shot = await wide.screenshot({ fullPage: true, clip: { x: box.x, y: box.y, width: box.width * 2, height: box.width * 2 * 0.4 } });
     await wide.close();
     html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`);

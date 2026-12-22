@@ -75,3 +75,15 @@ export function sharePreview(body: string | null, max = 60): string {
   const line = body.replace(/\s*\n\s*/g, ' / ').trim();
   return line.length > max ? line.slice(0, max - 1) + '…' : line;
 }
+
+/** A press this soon after the result is still the end of that round (a last tap, key repeat). */
+export const SAME_ROUND_MS = 1500;
+
+/**
+ * Whether a press inside the game starts the next round, so the button that sends the last
+ * result should go. `key` is set for key presses; moving focus or closing is not playing.
+ */
+export function startsNextRound(resultAt: number, now: number, key?: string): boolean {
+  if (key === 'Tab' || key === 'Escape' || key === 'Shift') return false;
+  return now - resultAt >= SAME_ROUND_MS;
+}

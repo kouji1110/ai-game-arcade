@@ -159,14 +159,6 @@
   display: block;
 }
 
-/* A phone on its side: the picture and the bar fill the screen together. */
-@media (max-height: 500px) and (orientation: landscape) {
-  .film {
-    max-height: calc(100svh - 88px);
-    scroll-margin-top: 8px;
-  }
-}
-
 .film-start:focus-visible {
   outline: 4px solid var(--hi);
   outline-offset: -8px;
@@ -338,10 +330,41 @@
   }
 }
 
-/* A phone on its side: the picture first, the rest by scrolling. */
-@media (max-height: 500px) {
+/* A phone on its side: the way back and the title share one row, so the whole picture and
+   「再生する」 are on the first screen. The bar is a short scroll below. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .film-page {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 16px;
+  }
+
+  .film-page > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .film-page > .back {
+    grid-column: 1;
+    margin: 0 0 8px;
+  }
+
+  .film-page > h1 {
+    grid-column: 2;
+    margin: 0 0 8px;
+  }
+
+  .film-page > h1 {
+    font-size: var(--fs-xl);
+  }
+
   .film {
-    max-height: calc(100svh - 76px);
+    aspect-ratio: 16 / 9;
+    width: min(100%, calc((100svh - 136px) * 16 / 9));
+    max-height: calc(100svh - 136px);
+    justify-self: center;
+    scroll-margin-top: 8px;
   }
 }
 

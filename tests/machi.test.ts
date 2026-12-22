@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DISTRICTS, MACHI_KEY, PLACES, TILE, addBeen, parseBeen, placeId, placeOf, timeOfDay, tortoiseAt } from '../src/lib/machi';
 import { drawDistrict } from '../src/lib/machi-art';
+import { drawGround, origins, wet } from '../src/lib/machi-ground';
 import { siteStorage } from '../src/lib/site-storage';
 
 const jst = (s: string) => Date.parse(`${s}:00+09:00`);
@@ -49,6 +50,21 @@ describe('町の地図', () => {
       expect(base + lights).not.toMatch(/NaN|undefined|Infinity/);
     }
     expect(() => drawDistrict('nai')).toThrow('nai');
+  });
+
+  it('draws the land once for the whole map, and keeps the stream clear of houses', () => {
+    for (const shape of ['wide', 'tall'] as const) {
+      const { svg, w, h } = drawGround(shape);
+      expect(svg).not.toMatch(/NaN|undefined|Infinity/);
+      expect(h / TILE.h).toBe(shape === 'wide' ? 7 : 14);
+      expect(w).toBe(shape === 'wide' ? 1440 : 720);
+      expect(Object.keys(origins(shape).at)).toEqual(DISTRICTS.map((d) => d.id));
+      // The boat is the one place that belongs on water.
+      for (const p of PLACES.filter((q) => q.ref !== 'art:mumeito-sokuryozu'))
+        for (const dy of [0, -40, -80]) expect(wet(shape, p.district.id, p.x, p.y + dy), `${shape} ${p.ref}`).toBe(false);
+    }
+    // On the map a district brings its houses only.
+    expect(drawDistrict('ie', false).base).not.toContain('height="560"');
   });
 
   it('tells the time of day', () => {

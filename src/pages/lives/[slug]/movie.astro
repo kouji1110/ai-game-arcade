@@ -74,6 +74,7 @@ const last = Math.max(...person.data.years.map((y) => y.age));
   import { onPage } from '../../../lib/page-life';
   import { FILMS } from '../../../lib/film';
   import { FLOW, ageAt, drawFilm, filmLength, shotAt } from '../../../lib/film/engine';
+  import { airPlan } from '../../../lib/film/ambience';
   import { mountPlayer, setCaption } from '../../../lib/film/player';
 
   onPage('life-film', (signal) => {
@@ -104,6 +105,7 @@ const last = Math.max(...person.data.years.map((y) => y.age));
       id: film.slug,
       length: filmLength(film),
       notes: film.notes,
+      air: airPlan(film),
       signal,
       paint: (t, started, canvas) => {
         drawFilm(ctx, film, started ? t : poster, canvas.width, canvas.height, grain);

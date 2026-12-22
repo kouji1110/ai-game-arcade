@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { DISTRICTS, PLACES, TILE, placeId, tortoiseAt } from '../../lib/machi';
 import { drawDistrict } from '../../lib/machi-art';
+import { drawGround } from '../../lib/machi-ground';
 import { machiWorks } from '../../lib/machi-works';
 import { joinBase } from '../../lib/paths';
 
@@ -9,7 +10,7 @@ const base = import.meta.env.BASE_URL;
 const works = await machiWorks(base);
 const districts = DISTRICTS.map((d) => ({
   ...d,
-  art: drawDistrict(d.id),
+  art: drawDistrict(d.id, false),
   panes: d.wide ? [0, 1] : [0],
   places: d.places.flatMap((p) => {
     const work = works.get(p.ref);
@@ -24,6 +25,7 @@ const districts = DISTRICTS.map((d) => ({
     }];
   }),
 }));
+const grounds = (['wide', 'tall'] as const).map((shape) => ({ shape, ...drawGround(shape) }));
 const count = districts.reduce((n, d) => n + d.places.length, 0);
 const housed = new Set(PLACES.map((p) => p.ref));
 const newcomers = [...works].filter(([ref]) => !housed.has(ref)).map(([, w]) => w);
@@ -53,6 +55,8 @@ const spots = Object.fromEntries(districts.flatMap((d) => d.places.map((p) => [p
     </p>
 
     <div class="machi-map">
+      {grounds.map((g) => <svg class={`machi-ground is-${g.shape}`} viewBox={`0 0 ${g.w} ${g.h}`} aria-hidden="true" focusable="false" set:html={g.svg} />)}
+      <div class="machi-dusk"></div>
       {
         districts.map((d) => (
           <section class:list={['machi-tile', { 'is-wide': d.wide }]} aria-labelledby={`d-${d.id}`}>
@@ -60,14 +64,13 @@ const spots = Object.fromEntries(districts.flatMap((d) => d.places.map((p) => [p
               <div class="machi-pane">
                 <svg viewBox={`${i * TILE.w} 0 ${TILE.w} ${TILE.h}`} aria-hidden="true" focusable="false">
                   <g class="machi-base" set:html={d.art.base} />
-                  <rect class="machi-dusk" x={i * TILE.w} width="720" height="560" />
-                  <g class="machi-lights" set:html={d.art.lights} />
                 </svg>
+                <svg class="machi-lights" viewBox={`${i * TILE.w} 0 ${TILE.w} ${TILE.h}`} aria-hidden="true" focusable="false" set:html={d.art.lights} />
                 <ul>
                   {d.places.filter((p) => Math.floor(p.x / TILE.w) === i).map((p) => (
-                    <li id={p.id} data-place={p.ref} data-place-kind={p.kind} style={`left:${pct(p.x % TILE.w, TILE.w)};top:${pct(p.y, TILE.h)}`}>
+                    <li id={p.id} data-place={p.ref} data-place-kind={p.kind} class:list={{ 'is-main': p.ref.startsWith('page:') }} style={`left:${pct(p.x % TILE.w, TILE.w)};top:${pct(p.y, TILE.h)}`}>
                       <a href={p.href} title={`${p.spot}（${p.kind}）`}>
-                        <span class="machi-name">{p.title}</span>
+                        <span class="machi-name">{p.title.startsWith('となり町') ? <><span>となり町</span><span>{p.title.slice(4)}</span></> : p.title}</span>
                         <span class="sr-only">（{p.spot}・{p.kind}）</span>
                       </a>
                     </li>
@@ -174,11 +177,22 @@ const spots = Object.fromEntries(districts.flatMap((d) => d.places.map((p) => [p
 
     // 遊ぶ・読む・見る・使う
     const buttons = root.querySelectorAll<HTMLButtonElement>('[data-kind]');
+    const only = (kind: string) => {
+      for (const o of buttons) o.setAttribute('aria-pressed', String(o.dataset.kind === kind));
+      for (const li of root.querySelectorAll<HTMLElement>('[data-place-kind]')) li.classList.toggle('is-off', !!kind && li.dataset.placeKind !== kind);
+    };
     for (const b of buttons)
       b.addEventListener('click', () => {
-        for (const o of buttons) o.setAttribute('aria-pressed', String(o === b));
-        for (const li of root.querySelectorAll<HTMLElement>('[data-place-kind]')) li.classList.toggle('is-off', !!b.dataset.kind && li.dataset.placeKind !== b.dataset.kind);
+        const kind = b.dataset.kind ?? '';
+        only(kind);
+        // Kept in the address, so coming back from a work finds the map as it was.
+        const url = new URL(location.href);
+        if (kind) url.searchParams.set('kind', kind);
+        else url.searchParams.delete('kind');
+        history.replaceState(history.state, '', url);
       }, { signal });
+    const kept = new URLSearchParams(location.search).get('kind') ?? '';
+    if ([...buttons].some((b) => b.dataset.kind === kept)) only(kept);
 
     // 行ったところ
     let been = new Set<string>();
