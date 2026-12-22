@@ -1,0 +1,27 @@
+---
+import { FILMS } from '../lib/film';
+import { clock, filmLength } from '../lib/film/engine';
+import { filmPath, filmPosterPath } from '../lib/paths';
+
+/** The way into a life's film, with its poster. Renders nothing for a life without one. */
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+const film = FILMS[slug];
+const base = import.meta.env.BASE_URL;
+---
+
+{
+  film && (
+    <a class="film-link" href={filmPath(base, slug)}>
+      <img src={filmPosterPath(base, slug)} alt="" width="1200" height="675" loading="lazy" decoding="async" />
+      <span class="film-link-text">
+        <span class="chip chip-hi">ムービー・{clock(filmLength(film))}</span>
+        <strong>{film.title}</strong>
+        <span>生まれてから亡くなるまでを、1本の線が描いていきます。見ているだけで進みます。</span>
+        <span class="btn btn-hi">見る</span>
+      </span>
+    </a>
+  )
+}

@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LifeChart from '../../components/LifeChart.astro';
+import FilmLink from '../../components/FilmLink.astro';
 import TodayLife from '../../components/TodayLife.astro';
 import LifeLine from '../../components/LifeLine.astro';
 import {
@@ -71,6 +72,8 @@ const chartRows = shelf
       架空の人たちの一生を、0歳から1年ずつ書いています。全員が同じ世界に住んでいて、ときどき、だれかの一生に別の人が出てきます。
     </p>
   </section>
+
+  <FilmLink slug="aminata-diallo" />
 
   <section class="lives-today" aria-label="今日の1人">
     <TodayLife />

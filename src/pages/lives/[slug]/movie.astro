@@ -1,0 +1,216 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { FILMS } from '../../../lib/film';
+import { clock, filmLength, shotStarts } from '../../../lib/film/engine';
+import { lifeHues, publishedPeople } from '../../../lib/lives';
+import { filmPosterPath, lifePath, livesPath } from '../../../lib/paths';
+
+/** 一生のムービー: a finished life as a film that plays by itself (src/lib/film/). */
+export const getStaticPaths = (async () => {
+  const people = publishedPeople(await getCollection('people'));
+  const hues = lifeHues(people);
+  return people
+    .filter((p) => p.data.ended && FILMS[p.id])
+    .map((person) => ({ params: { slug: person.id }, props: { person, hue: hues.get(person.id) ?? 0 } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  person: CollectionEntry<'people'>;
+  hue: number;
+}
+const { person, hue } = Astro.props;
+const { name, short, born, bornPlace, country } = person.data;
+const film = FILMS[person.id];
+const base = import.meta.env.BASE_URL;
+const length = filmLength(film);
+const starts = shotStarts(film);
+const last = Math.max(...person.data.years.map((y) => y.age));
+---
+
+<BaseLayout title={`${film.title}（ムービー）`} description={`${bornPlace}（${country}）で生まれた${short}の一生を、1本の線で描く${clock(length)}のムービー。見ているだけで進みます。`} image={filmPosterPath(base, person.id)}>
+  <div class="hue film-page" style={`--hue:${hue}`}>
+    <p class="back"><a href={livesPath(base)}>&larr; いくつもの一生</a></p>
+    <h1>{film.title}</h1>
+    <div class="film" data-film={person.id}>
+      <canvas data-film-canvas role="img" aria-label={`${short}の一生を描いたアニメーション。文は画面の下に出ます。`}></canvas>
+      <div class="film-text" aria-hidden="true">
+        <p class="film-age" data-film-age hidden><b data-film-n></b>歳<span data-film-year></span></p>
+        <p class="film-caption" data-film-caption></p>
+        <p class="film-card" data-film-card hidden><strong>{name}</strong><span data-film-card-line data-open={`${born}年、${bornPlace}`} data-close={`${born}年 – ${born + last}年`}></span></p>
+      </div>
+      <button type="button" class="film-start" data-film-start>
+        <span class="btn btn-hi">再生する</span>
+        <span class="film-length">{clock(length)}・音が出ます</span>
+      </button>
+    </div>
+    <div class="film-bar">
+      <button type="button" class="btn btn-quiet" data-film-play>再生</button>
+      <input type="range" min="0" max={length} step="0.1" value="0" aria-label="見る場所" data-film-seek />
+      <span class="num film-clock" data-film-clock>0:00</span>
+      <button type="button" class="btn btn-quiet" data-film-mute aria-pressed="false">音を消す</button>
+      <button type="button" class="btn btn-quiet" data-film-full hidden>全画面</button>
+    </div>
+    <p class="film-go">
+      <a class="btn" href={lifePath(base, person.id)}>{short}の一生を文章で読む</a>
+    </p>
+    <details class="film-words">
+      <summary>ムービーに出てくる文を読む</summary>
+      <ol>
+        {film.shots.filter((s) => s.caption).map((s) => (
+          <li><button type="button" data-film-to={starts[film.shots.indexOf(s)] + 1.9}>{s.age}歳</button><span>{s.caption.replace('\n', '')}</span></li>
+        ))}
+      </ol>
+    </details>
+    <p class="film-note">絵も音も、AIが書いたプログラムがその場で描いて鳴らしています。{short}は架空の人です。</p>
+  </div>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../../lib/page-life';
+  import { FILMS } from '../../../lib/film';
+  import { FLOW, ageAt, clock, drawFilm, filmLength, shotAt } from '../../../lib/film/engine';
+  import { FilmSound } from '../../../lib/film/sound';
+
+  onPage('life-film', (signal) => {
+    const stage = document.querySelector<HTMLElement>('[data-film]');
+    const film = FILMS[stage?.dataset.film ?? ''];
+    const canvas = stage?.querySelector<HTMLCanvasElement>('[data-film-canvas]');
+    const ctx = canvas?.getContext('2d');
+    if (!stage || !film || !canvas || !ctx) return;
+    const $ = <T extends HTMLElement>(name: string) => document.querySelector<T>(`[data-film-${name}]`)!;
+    const [age, n, year, caption, card, cardLine] = ['age', 'n', 'year', 'caption', 'card', 'card-line'].map((x) => $(x));
+    const startBtn = $('start');
+    const play = $('play');
+    const seek = $<HTMLInputElement>('seek');
+    const time = $('clock');
+    const mute = $('mute');
+    const full = $('full');
+    const length = filmLength(film);
+    /** The still behind 「再生する」; ?t= picks another (used for the share image). */
+    const asked = Number(new URLSearchParams(location.search).get('t'));
+    const poster = asked > 0 ? asked : 12.5;
+    const sound = new FilmSound(film);
+    // A tile of paper texture, made once.
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = 256;
+    const tx = tile.getContext('2d');
+    if (tx) {
+      const px = tx.createImageData(256, 256);
+      for (let i = 0; i < px.data.length; i += 4) {
+        const v = Math.random() < 0.5 ? 0 : 255;
+        px.data.set([v, v, v, Math.random() * 20], i);
+      }
+      tx.putImageData(px, 0, 0);
+    }
+    const grain = ctx.createPattern(tile, 'repeat');
+    let t = 0;
+    let started = false;
+    let playing = false;
+    let muted = false;
+    let frame = 0;
+    let before = 0;
+
+    const paint = () => {
+      drawFilm(ctx, film, started ? t : poster, canvas.width, canvas.height, grain);
+      const { index, local } = shotAt(film, t);
+      const shot = film.shots[index];
+      const a = started ? ageAt(film, t) : undefined;
+      age.hidden = a === undefined;
+      if (a !== undefined) {
+        n.textContent = String(a);
+        year.textContent = `${film.born + a}年`;
+      }
+      const showing = Math.min(1, Math.max(0, (local - FLOW * 0.6) / 0.6), Math.max(0, (shot.dur - local) / 0.4));
+      if (caption.textContent !== shot.caption) caption.textContent = shot.caption;
+      caption.hidden = !shot.caption;
+      caption.style.opacity = started ? String(showing) : '0';
+      const isCard = started && !shot.caption;
+      card.hidden = !isCard;
+      if (isCard) {
+        const end = index > 0;
+        card.style.opacity = String(end ? Math.min(1, Math.max(0, (local - 3) / 1.5)) : showing);
+        cardLine.textContent = (end ? cardLine.dataset.close : cardLine.dataset.open) ?? '';
+      }
+      seek.value = String(t);
+      seek.setAttribute('aria-valuetext', clock(t));
+      time.textContent = `${clock(t)} / ${clock(length)}`;
+    };
+    const step = (now: number) => {
+      const dt = Math.min(0.1, (now - before) / 1000);
+      before = now;
+      const next = Math.min(length, t + dt);
+      sound.play(t, next);
+      t = next;
+      paint();
+      if (t >= length) stop();
+      else if (playing) frame = requestAnimationFrame(step);
+    };
+    const stop = () => {
+      playing = false;
+      cancelAnimationFrame(frame);
+      if (t < length) sound.pause();
+      play.textContent = t >= length ? 'もう一度見る' : '再生';
+    };
+    const go = () => {
+      if (playing) return;
+      if (t >= length) t = 0;
+      started = true;
+      playing = true;
+      startBtn.hidden = true;
+      play.textContent = '止める';
+      sound.start(muted);
+      before = performance.now();
+      frame = requestAnimationFrame(step);
+    };
+    const jump = (to: number) => {
+      t = Math.min(length, Math.max(0, to));
+      started = true;
+      startBtn.hidden = true;
+      if (!playing) play.textContent = t >= length ? 'もう一度見る' : '再生';
+      paint();
+    };
+    const fit = () => {
+      const box = stage.getBoundingClientRect();
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      canvas.width = Math.round(box.width * dpr);
+      canvas.height = Math.round(box.height * dpr);
+      paint();
+    };
+
+    startBtn.addEventListener('click', () => {
+      go();
+      play.focus({ preventScroll: true });
+    });
+    play.addEventListener('click', () => (playing ? stop() : go()));
+    canvas.addEventListener('click', () => (playing ? stop() : go()));
+    seek.addEventListener('input', () => jump(Number(seek.value)));
+    mute.addEventListener('click', () => {
+      muted = !muted;
+      sound.mute(muted);
+      mute.setAttribute('aria-pressed', String(muted));
+      mute.textContent = muted ? '音を出す' : '音を消す';
+    });
+    if (document.fullscreenEnabled) {
+      full.hidden = false;
+      full.addEventListener('click', () => void stage.requestFullscreen().then(go, () => undefined));
+    }
+    for (const b of document.querySelectorAll<HTMLElement>('[data-film-to]')) {
+      b.addEventListener('click', () => {
+        jump(Number(b.dataset.filmTo));
+        stage.scrollIntoView({ block: 'center' });
+        go();
+      });
+    }
+    document.addEventListener('visibilitychange', () => document.hidden && playing && stop(), { signal });
+    const watch = new ResizeObserver(fit);
+    watch.observe(stage);
+    signal.addEventListener('abort', () => {
+      stop();
+      watch.disconnect();
+      sound.close();
+    });
+    fit();
+  });
+</script>

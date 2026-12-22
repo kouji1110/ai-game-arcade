@@ -1,0 +1,289 @@
+/**
+ * 「一生のムービー」: a finished life as a short film that plays by itself (owner, 2026-12-22: nobody
+ * wants to be quizzed about a stranger's life, but they may like to watch one).
+ *
+ * One line runs through the whole film. Each shot gives the line a shape, and between shots the line
+ * flows from one shape into the next, so the life reads as one unbroken stroke. Everything here is a
+ * pure function of the film's time: seeking, pausing and the poster all draw the same picture.
+ *
+ * Coordinates: (0,0) is the middle, and at least ±500 is visible both ways. Captions sit at the
+ * bottom, so pictures keep to about y -400…230.
+ */
+export type Pt = readonly [number, number];
+export type Rgb = readonly [number, number, number];
+
+export interface View {
+  /** Half the visible width and height, 500 or more. */
+  hw: number;
+  hh: number;
+}
+
+export interface Cam {
+  x: number;
+  y: number;
+  zoom: number;
+}
+
+export interface Shot {
+  id: string;
+  /** Age in this shot; the counter runs from the shot before. Title and end cards have none. */
+  age?: number;
+  /** Seconds, including the flow from the shot before. */
+  dur: number;
+  caption: string;
+  /** Sky, ground colour and where the ground starts (y). */
+  sky: string;
+  ground: string;
+  groundY: number;
+  /** Where the camera looks; it closes in slowly when not given. */
+  cam?: (t: number, view: View) => Cam;
+  /** Where the light comes from. */
+  glow?: { x: number; y: number; r: number; colour: string; a: number };
+  /** The line's colour and width. */
+  ink: string;
+  width: number;
+  /** The line's shape `t` seconds into the shot. */
+  line: (t: number, view: View) => Pt[];
+  /** A gap in the line, as [middle 0–1, half width 0–1]. */
+  gap?: (t: number) => readonly [number, number] | undefined;
+  /** What is drawn under and over the line; `a` fades it in and out. */
+  under?: (ctx: CanvasRenderingContext2D, t: number, a: number, view: View) => void;
+  over?: (ctx: CanvasRenderingContext2D, t: number, a: number, view: View) => void;
+}
+
+export interface Note {
+  /** Film time in seconds. */
+  at: number;
+  kind: 'pluck' | 'hum' | 'pip' | 'cut';
+  hz: number;
+  len: number;
+  gain: number;
+}
+
+export interface Film {
+  slug: string;
+  title: string;
+  born: number;
+  shots: readonly Shot[];
+  notes: readonly Note[];
+}
+
+/** Seconds the line takes to flow into a new shape. */
+export const FLOW = 1.8;
+/** Points in the line. */
+export const POINTS = 640;
+/** How far past the edges scenes are drawn, for the camera to move in. */
+export const MARGIN = 420;
+
+export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+export const ease = (x: number) => {
+  const c = clamp01(x);
+  return c * c * (3 - 2 * c);
+};
+/** 0→1 between seconds `from` and `to`, eased. */
+export const ramp = (t: number, from: number, to: number) => ease((t - from) / (to - from));
+export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+
+/** The same number for the same seed, 0–1. */
+export function rand(seed: number): number {
+  const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+export function rgb(hex: string): Rgb {
+  const n = Number.parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+export function mix(a: string, b: string, k: number): string {
+  const [p, q] = [rgb(a), rgb(b)];
+  return `rgb(${p.map((v, i) => Math.round(lerp(v, q[i], k))).join(',')})`;
+}
+
+/** `n` points evenly spaced along a path, so any two shapes can flow into each other. */
+export function resample(path: readonly Pt[], n = POINTS): Pt[] {
+  const at = [0];
+  for (let i = 1; i < path.length; i++) at.push(at[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
+  const total = at[at.length - 1];
+  const out: Pt[] = [];
+  let j = 1;
+  for (let i = 0; i < n; i++) {
+    const d = (total * i) / (n - 1);
+    while (j < path.length - 1 && at[j] < d) j++;
+    const span = at[j] - at[j - 1] || 1;
+    const k = clamp01((d - at[j - 1]) / span);
+    out.push([lerp(path[j - 1][0], path[j][0], k), lerp(path[j - 1][1], path[j][1], k)]);
+  }
+  return out;
+}
+
+/** From shape `a` to shape `b`; the change runs along the line from its start to its end. */
+export function flow(a: readonly Pt[], b: readonly Pt[], k: number): Pt[] {
+  if (k >= 1) return [...b];
+  const n = b.length;
+  return b.map((p, i) => {
+    const e = ease(k * 1.7 - (i / n) * 0.7);
+    return [lerp(a[i][0], p[0], e), lerp(a[i][1], p[1], e)] as Pt;
+  });
+}
+
+export const filmLength = (film: Film) => film.shots.reduce((n, s) => n + s.dur, 0);
+
+/** Which shot is on at film time `t`, and how far into it. */
+export function shotAt(film: Film, t: number): { index: number; local: number } {
+  let left = Math.max(0, t);
+  for (let i = 0; i < film.shots.length - 1; i++) {
+    if (left < film.shots[i].dur) return { index: i, local: left };
+    left -= film.shots[i].dur;
+  }
+  const index = film.shots.length - 1;
+  return { index, local: Math.min(left, film.shots[index].dur) };
+}
+
+/** Film time at which each shot starts. */
+export function shotStarts(film: Film): number[] {
+  let at = 0;
+  return film.shots.map((s) => (at += s.dur) - s.dur);
+}
+
+/** The age on the counter: it runs up while the line flows. Undefined on the title and end cards. */
+export function ageAt(film: Film, t: number): number | undefined {
+  const { index, local } = shotAt(film, t);
+  const age = film.shots[index].age;
+  if (age === undefined) return undefined;
+  const before = film.shots.slice(0, index).findLast((s) => s.age !== undefined)?.age ?? age;
+  return Math.round(lerp(before, age, ramp(local, 0, FLOW)));
+}
+
+/** "1:52" */
+export function clock(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function strokeLine(ctx: CanvasRenderingContext2D, pts: readonly Pt[], from: number, to: number) {
+  ctx.beginPath();
+  for (let i = from; i <= to; i++) {
+    if (i === from) ctx.moveTo(pts[i][0], pts[i][1]);
+    else ctx.lineTo(pts[i][0], pts[i][1]);
+  }
+  ctx.stroke();
+}
+
+const camOf = (shot: Shot, t: number, view: View): Cam => shot.cam?.(t, view) ?? { x: 0, y: 0, zoom: 1.02 + 0.07 * ease(t / shot.dur) };
+/** Fades a colour out to nothing without passing through grey. */
+export const clear = (hex: string, a: number) => `rgba(${rgb(hex).join(',')},${a})`;
+
+/** Draws the film at time `t` on a canvas of `w`×`h` pixels. `grain` is a tile of paper texture. */
+export function drawFilm(ctx: CanvasRenderingContext2D, film: Film, t: number, w: number, h: number, grain?: CanvasPattern | null): void {
+  const { index, local } = shotAt(film, t);
+  const shot = film.shots[index];
+  const prev = film.shots[index - 1];
+  const scale = Math.min(w, h) / 1000;
+  const view: View = { hw: w / 2 / scale, hh: h / 2 / scale };
+  const k = prev ? clamp01(local / FLOW) : 1;
+  const c = ease(k);
+  const from = prev ?? shot;
+  const fromT = prev ? prev.dur + local : local;
+  // The camera travels along the line: the old scene leaves to the left, the new one comes from the right.
+  const slide = 420;
+  const camA = camOf(from, fromT, view);
+  const camB = camOf(shot, local, view);
+  const place = (cam: Cam, dx: number) => {
+    const z = scale * cam.zoom;
+    ctx.setTransform(z, 0, 0, z, w / 2 - (cam.x - dx) * z, h / 2 - cam.y * z);
+  };
+  const cam: Cam = { x: lerp(camA.x, camB.x, c), y: lerp(camA.y, camB.y, c), zoom: lerp(camA.zoom, camB.zoom, c) };
+
+  ctx.globalAlpha = 1;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  place(cam, 0);
+  const X = view.hw + MARGIN;
+  const Y = view.hh + MARGIN;
+  const gy = lerp(from.groundY, shot.groundY, c);
+  const sky = ctx.createLinearGradient(0, -view.hh, 0, gy);
+  sky.addColorStop(0, mix(from.sky, shot.sky, c).replace(/\d+/g, (n) => String(Math.round(Number(n) * 0.84))));
+  sky.addColorStop(1, mix(from.sky, shot.sky, c));
+  ctx.fillStyle = sky;
+  ctx.fillRect(-X, -Y, X * 2, Y * 2);
+  const glow = (s: Shot, a: number, dx: number) => {
+    if (!s.glow || a <= 0) return;
+    const { x, y, r, colour } = s.glow;
+    const g = ctx.createRadialGradient(x + dx, y, 0, x + dx, y, r);
+    g.addColorStop(0, clear(colour, s.glow.a * a));
+    g.addColorStop(1, clear(colour, 0));
+    ctx.fillStyle = g;
+    ctx.fillRect(x + dx - r, y - r, r * 2, r * 2);
+  };
+  if (prev) glow(prev, 1 - c, -c * slide);
+  glow(shot, prev ? c : 1, (1 - c) * slide);
+  const soil = ctx.createLinearGradient(0, gy, 0, view.hh);
+  soil.addColorStop(0, mix(from.ground, shot.ground, c));
+  soil.addColorStop(1, mix(from.ground, shot.ground, c).replace(/\d+/g, (n) => String(Math.round(Number(n) * 0.72))));
+  ctx.fillStyle = soil;
+  ctx.fillRect(-X, gy, X * 2, Y * 2);
+
+  const out = prev ? 1 - ramp(local, 0.1, 1.1) : 0;
+  const inn = prev ? ramp(local, 0.7, FLOW + 0.2) : ramp(local, 0.2, 1.4);
+  const layer = (name: 'under' | 'over') => {
+    for (const [s, at, a, eye, dx] of [[prev, fromT, out, camA, -c * slide], [shot, local, inn, camB, prev ? (1 - c) * slide : 0]] as const) {
+      if (!s?.[name] || a <= 0) continue;
+      ctx.save();
+      place(eye, dx);
+      ctx.globalAlpha = a;
+      s[name]!(ctx, at, a, view);
+      ctx.restore();
+    }
+  };
+  layer('under');
+
+  place(cam, 0);
+  const shape = resample(shot.line(local, view));
+  const pts = prev && k < 1 ? flow(resample(prev.line(fromT, view)), shape, k) : shape;
+  ctx.globalAlpha = 1;
+  const width = lerp(from.width, shot.width, c);
+  const gap = shot.gap?.(local);
+  const draw = () => {
+    if (gap && gap[1] > 0) {
+      ctx.lineCap = 'butt';
+      strokeLine(ctx, pts, 0, Math.max(1, Math.floor((gap[0] - gap[1]) * (POINTS - 1))));
+      strokeLine(ctx, pts, Math.min(POINTS - 2, Math.ceil((gap[0] + gap[1]) * (POINTS - 1))), POINTS - 1);
+    } else strokeLine(ctx, pts, 0, POINTS - 1);
+  };
+  // A soft shadow under the tape, then the tape, then the light along it when it is seen close.
+  ctx.save();
+  ctx.translate(width * 0.12, width * 0.3 + 3);
+  ctx.strokeStyle = 'rgba(20,8,20,0.16)';
+  ctx.lineWidth = width * 1.05;
+  draw();
+  ctx.restore();
+  ctx.strokeStyle = mix(from.ink, shot.ink, c);
+  ctx.lineWidth = width;
+  draw();
+  if (width > 24) {
+    ctx.save();
+    ctx.translate(0, -width * 0.22);
+    ctx.strokeStyle = 'rgba(255,225,180,0.2)';
+    ctx.lineWidth = width * 0.16;
+    draw();
+    ctx.restore();
+  }
+  layer('over');
+
+  // The lens: darker corners and a paper grain that shimmers a few times a second.
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  const v = ctx.createRadialGradient(w / 2, h * 0.46, Math.min(w, h) * 0.45, w / 2, h / 2, Math.hypot(w, h) * 0.56);
+  v.addColorStop(0, 'rgba(24,8,24,0)');
+  v.addColorStop(1, 'rgba(24,8,24,0.34)');
+  ctx.fillStyle = v;
+  ctx.fillRect(0, 0, w, h);
+  if (grain) {
+    const tick = Math.floor(t * 8);
+    ctx.save();
+    ctx.translate(-rand(tick) * 200, -rand(tick + 0.5) * 200);
+    ctx.fillStyle = grain;
+    ctx.fillRect(0, 0, w + 200, h + 200);
+    ctx.restore();
+  }
+}

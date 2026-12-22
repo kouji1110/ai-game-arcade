@@ -1,0 +1,5 @@
+import { aminata } from './aminata';
+import type { Film } from './engine';
+
+/** Films of finished lives, by person. Only a life marked `ended: true` gets one. */
+export const FILMS: Readonly<Record<string, Film>> = { [aminata.slug]: aminata };

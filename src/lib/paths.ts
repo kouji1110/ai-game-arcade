@@ -128,6 +128,14 @@ export function lifePath(base: string, slug: string, age?: number): string {
   return joinBase(base, `lives/${slug}/${age === undefined ? '' : `#age-${age}`}`);
 }
 
+/** The film of a finished life, and its poster (made by scripts/film-poster.mjs). */
+export function filmPath(base: string, slug: string): string {
+  return joinBase(base, `lives/${slug}/movie/`);
+}
+export function filmPosterPath(base: string, slug: string): string {
+  return joinBase(base, `films/${slug}.jpg`);
+}
+
 /** The 年表: the list of decades, or the decade page with one year's row. */
 export function lifeTimelinePath(base: string, year?: number, decade?: number): string {
   const d = decade ?? (year === undefined ? undefined : decadeOf(year));

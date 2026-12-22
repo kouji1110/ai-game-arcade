@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import FilmLink from '../../components/FilmLink.astro';
 import LifeLine from '../../components/LifeLine.astro';
 import { ageStops, backlinks, decadeOf, isFuture, lifeEntries, lifeHues, publishedPeople, writtenUpTo } from '../../lib/lives';
 import { lifePath, lifeTimelinePath, livesPath } from '../../lib/paths';
@@ -79,6 +80,8 @@ const sceneList = entries.filter((e) => e.scene);
         <a data-life-note-link href="#"></a>
       </p>
     </header>
+
+    <FilmLink slug={person.id} />
 
     {
       stops.length > 1 && (

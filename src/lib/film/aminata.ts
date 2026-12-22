@@ -1,0 +1,565 @@
+import { MARGIN, clamp01, ease, lerp, ramp, rand, shotStarts, type Film, type Note, type Pt, type Shot, type View } from './engine';
+import { person } from './figures';
+
+/**
+ * アミナタ・ジャロ (1962–2003), a radio voice. The line of her film is recording tape: it is the river
+ * she was born on, the record, the wave of her voice, the splice, and in the end the river again.
+ */
+const SAND = '#f3e2c4';
+const CLAY = '#d98a5b';
+const RUST = '#b9532f';
+const INDIGO = '#24387f';
+const DEEP = '#16225a';
+const NIGHT = '#0d1436';
+const CREAM = '#fbf1dc';
+const BROWN = '#3d2417';
+const SUN = '#ffb52e';
+const SPLICE = '#fffdf6';
+
+type Ctx = CanvasRenderingContext2D;
+const TAU = Math.PI * 2;
+
+function disc(ctx: Ctx, x: number, y: number, r: number, fill: string) {
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  ctx.arc(x, y, Math.max(0, r), 0, TAU);
+  ctx.fill();
+}
+function box(ctx: Ctx, x: number, y: number, w: number, h: number, r: number, fill: string) {
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+  ctx.fill();
+}
+function poly(ctx: Ctx, pts: readonly Pt[], fill: string) {
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.closePath();
+  ctx.fill();
+}
+/** Points along an arc of an ellipse, angles in turns. */
+function arc(x: number, y: number, rx: number, ry: number, from: number, to: number, n = 40): Pt[] {
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const a = lerp(from, to, i / n) * TAU;
+    return [x + Math.cos(a) * rx, y + Math.sin(a) * ry] as Pt;
+  });
+}
+/** The line comes in from the left edge, makes a figure, and leaves at the right edge. */
+const through = (view: View, y: number, figure: readonly Pt[]): Pt[] => [[-view.hw - MARGIN, y], ...figure, [view.hw + MARGIN, y]];
+/** A wave across the whole screen; `f` gives the height at x. */
+const across = (view: View, f: (x: number) => number): Pt[] =>
+  Array.from({ length: 301 }, (_, i) => {
+    const x = lerp(-view.hw - MARGIN, view.hw + MARGIN, i / 300);
+    return [x, f(x)] as Pt;
+  });
+const river = (t: number, view: View) => across(view, (x) => 130 + Math.sin(x / 90 + t * 0.9) * 9 + Math.sin(x / 37 - t * 1.3) * 4);
+/** A voice: small waves inside slow swells. */
+const voice = (x: number, t: number, size: number) =>
+  Math.sin(x / 13 + t * 9) * size * (0.35 + 0.65 * Math.abs(Math.sin(x / 120 - t * 1.6) * Math.sin(x / 47 + t * 0.7)));
+
+function stars(ctx: Ctx, t: number, a: number, view: View, bottom = 60) {
+  for (let i = 0; i < 90; i++) {
+    const x = lerp(-view.hw - 80, view.hw + 80, rand(i));
+    const y = lerp(-view.hh, bottom, rand(i + 200));
+    ctx.globalAlpha = a * (0.35 + 0.5 * Math.abs(Math.sin(t * 0.8 + i)));
+    disc(ctx, x, y, 1.2 + rand(i + 400) * 2, CREAM);
+  }
+  ctx.globalAlpha = a;
+}
+function sunrise(ctx: Ctx, t: number, a: number, view: View, y: number) {
+  ctx.globalAlpha = a;
+  ctx.beginPath();
+  ctx.rect(-view.hw - MARGIN, -view.hh - MARGIN, (view.hw + MARGIN) * 2, view.hh + MARGIN + 130);
+  ctx.clip();
+  disc(ctx, 0, y, 170, SUN);
+}
+function glints(ctx: Ctx, t: number, a: number, colour: string) {
+  ctx.strokeStyle = colour;
+  ctx.lineWidth = 5;
+  for (let i = 0; i < 9; i++) {
+    const w = (150 - i * 13) * (0.75 + 0.25 * Math.sin(t * 1.4 + i * 1.7));
+    ctx.globalAlpha = a * (0.75 - i * 0.07);
+    ctx.beginPath();
+    ctx.moveTo(-w, 165 + i * 24);
+    ctx.lineTo(w, 165 + i * 24);
+    ctx.stroke();
+  }
+}
+function reel(ctx: Ctx, x: number, y: number, r: number, turn: number, tape: number, ink: string, hub: string) {
+  disc(ctx, x, y, tape, ink);
+  disc(ctx, x, y, r, hub);
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = r * 0.26;
+  for (let i = 0; i < 6; i++) {
+    const g = turn + (i / 6) * TAU;
+    ctx.beginPath();
+    ctx.moveTo(x + Math.cos(g) * r * 0.62, y + Math.sin(g) * r * 0.62);
+    ctx.lineTo(x + Math.cos(g) * r * 0.98, y + Math.sin(g) * r * 0.98);
+    ctx.stroke();
+  }
+}
+/** A splice: the white patch that holds two ends of tape. */
+function splice(ctx: Ctx, x: number, y: number, w: number, h: number) {
+  box(ctx, x - w / 2, y - h / 2, w, h, 3, SPLICE);
+}
+
+const CARD = { x: -300, y: -330, w: 600, h: 400 };
+const card = (x: number, y: number, w: number, h: number): Pt[] => [
+  [x, y + h],
+  [x, y],
+  [x + w, y],
+  [x + w, y + h],
+  [x, y + h],
+  [x + w, y + h],
+];
+/** The dress on the washing line, one half; mirrored for the other. */
+const HALF: Pt[] = [
+  [-48, -300],
+  [-125, -290],
+  [-370, -50],
+  [-330, 45],
+  [-262, 25],
+  [-158, -70],
+  [-232, 205],
+  [-115, 224],
+  [0, 218],
+];
+const dress = (t: number): Pt[] => {
+  const pts = [...HALF, ...HALF.slice(0, -1).toReversed().map(([x, y]) => [-x, y] as Pt)];
+  return pts.map(([x, y]) => [x * 0.66 + Math.sin(t * 1.3 + y / 160) * ((y + 300) / 500) * 22, -300 + (y + 300) * 0.66] as Pt);
+};
+
+const LETTERS = Array.from({ length: 7 }, (_, i) => ({ x: (i - 3) * 122, y: -110 + Math.abs(i - 3) ** 2 * 11, r: (i - 3) * 0.075 }));
+const TOTAL = 214;
+const HUM_AT = 2.4;
+
+const shots: Shot[] = [
+  {
+    id: 'title', dur: 7, caption: '',
+    sky: SAND, ground: CLAY, groundY: 130, ink: BROWN, width: 7,
+    glow: { x: 0, y: 40, r: 620, colour: '#fff0c8', a: 0.7 },
+    line: river,
+    under: (ctx, t, a, v) => { ctx.save(); sunrise(ctx, t, a, v, lerp(330, 40, ramp(t, 0, 6))); ctx.restore(); glints(ctx, t, a * ramp(t, 2, 5), SAND); },
+  },
+  {
+    id: 'bridge', age: 0, dur: 7.5, caption: '川の河口の、島の町に生まれる。\n国が独立して2年目だった。',
+    sky: SAND, ground: '#4f8fa8', groundY: 130, ink: BROWN, width: 8,
+    glow: { x: 0, y: 0, r: 620, colour: '#fff0c8', a: 0.7 },
+    line: (_, v) => {
+      const n = Math.ceil((v.hw + MARGIN) / 200) * 2;
+      return Array.from({ length: n }, (__, i) => arc((i - n / 2 + 0.5) * 200, 20, 100, 125, 0.5, 1, 24)).flat();
+    },
+    under: (ctx, t, a, v) => {
+      ctx.save(); sunrise(ctx, t, a, v, 0); ctx.restore();
+      ctx.globalAlpha = a;
+      for (let x = -Math.ceil((v.hw + MARGIN) / 200) * 200; x <= v.hw + MARGIN; x += 200) {
+        box(ctx, x - 15, 20, 30, 130, 4, BROWN);
+        for (let i = 1; i < 4; i++) { const h = Math.sin((i / 4) * Math.PI) * 125; ctx.fillStyle = BROWN; ctx.fillRect(x + i * 50 - 2, 20 - h, 4, h); }
+      }
+      ctx.fillStyle = BROWN;
+      ctx.fillRect(-v.hw - MARGIN, 16, (v.hw + MARGIN) * 2, 14);
+      glints(ctx, t, a, SAND);
+    },
+    over: (ctx, t) => {
+      // Her mother carries her home across the bridge.
+      person(ctx, { x: lerp(-330, 250, t / 7.5), y: 18, h: 215, face: 1, robe: INDIGO, trim: SUN, pattern: 'dots', head: 'wrap', cloth: RUST, walk: t * 3.4, baby: 'back', t });
+    },
+  },
+  {
+    id: 'vat', age: 1, dur: 7, caption: '母の染め場の、藍のおけのそばで\n昼寝をするのが、いちばん機嫌がよかった。',
+    sky: '#f0d3a4', ground: CLAY, groundY: 190, ink: BROWN, width: 9,
+    line: (_, v) => through(v, 190, [...arc(-90, -60, 250, 250, 0.5, 0.25, 30), ...arc(-90, -60, 250, 250, 0.25, 0, 30), ...arc(-90, -60, 250, 42, 0, -1, 60), [160, 20], [200, 190]]),
+    under: (ctx, t, a) => {
+      ctx.globalAlpha = a;
+      poly(ctx, arc(-90, -60, 250, 250, 0, 0.5, 40), '#8c4a2a');
+      ctx.fillStyle = INDIGO; ctx.beginPath(); ctx.ellipse(-90, -60, 250, 42, 0, 0, TAU); ctx.fill();
+      // The cloth goes down pale and comes up blue.
+      const dip = (1 - Math.cos(t * 1.25)) / 2;
+      const top = lerp(-390, -230, dip);
+      const wave = (y: number) => Math.sin(y / 40 + t * 2) * 9;
+      const cloth: Pt[] = [];
+      for (let y = top; y <= -55; y += 15) cloth.push([-190 + wave(y), y]);
+      for (let y = -55; y >= top; y -= 15) cloth.push([10 + wave(y + 30), y]);
+      const g = ctx.createLinearGradient(0, top, 0, -55);
+      g.addColorStop(0, CREAM); g.addColorStop(clamp01(0.75 - ramp(t, 1.5, 6) * 0.7), CREAM); g.addColorStop(1, INDIGO);
+      ctx.fillStyle = g; ctx.beginPath(); cloth.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill();
+    },
+    over: (ctx, t, a) => {
+      ctx.globalAlpha = a;
+      const breath = Math.sin(t * 1.8) * 4;
+      ctx.fillStyle = CREAM; ctx.beginPath(); ctx.ellipse(330, 158 - breath / 2, 105, 42 + breath, 0, 0, TAU); ctx.fill();
+      disc(ctx, 245, 138, 32, '#6b3d28');
+      ctx.strokeStyle = CREAM; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(238, 137, 8, 0.2, Math.PI - 0.2); ctx.stroke();
+    },
+  },
+  {
+    id: 'snow', age: 5, dur: 7, caption: '宛先の分からない絵はがきを、父が持ち帰る。\n家の壁に、知らない国の雪がはられた。',
+    sky: CLAY, ground: RUST, groundY: 200, ink: BROWN, width: 8,
+    glow: { x: 0, y: -130, r: 620, colour: '#ffd9a0', a: 0.4 },
+    line: (_, v) => through(v, 70, card(CARD.x, CARD.y, CARD.w, CARD.h)),
+    under: (ctx, t, a) => {
+      ctx.globalAlpha = a;
+      box(ctx, CARD.x, CARD.y, CARD.w, CARD.h, 0, '#a9c4d8');
+      ctx.beginPath(); ctx.rect(CARD.x, CARD.y, CARD.w, CARD.h); ctx.clip();
+      ctx.fillStyle = SPLICE; ctx.beginPath(); ctx.ellipse(-120, 110, 380, 170, 0, 0, TAU); ctx.ellipse(260, 120, 300, 130, 0, 0, TAU); ctx.fill();
+      for (const [x, y, s] of [[-190, -40, 1], [-110, -20, 0.75], [190, 5, 1.1]] as const) {
+        for (let i = 0; i < 3; i++) poly(ctx, [[x - (34 + i * 13) * s, y + i * 32 * s], [x, y + (i * 32 - 62) * s], [x + (34 + i * 13) * s, y + i * 32 * s]], '#2f5a53');
+      }
+      box(ctx, 30, -30, 90, 62, 0, RUST);
+      poly(ctx, [[18, -30], [75, -82], [132, -30]], SPLICE);
+      box(ctx, 63, -8, 24, 22, 2, SUN);
+      for (let i = 0; i < 70; i++) {
+        const y = CARD.y + ((rand(i) * CARD.h + t * (34 + rand(i + 9) * 40)) % CARD.h);
+        disc(ctx, CARD.x + rand(i + 50) * CARD.w + Math.sin(t + i) * 12, y, 3 + rand(i + 90) * 4, SPLICE);
+      }
+    },
+    over: (ctx, _, a) => { ctx.globalAlpha = a; disc(ctx, 0, CARD.y + 18, 11, SUN); },
+  },
+  {
+    id: 'moon', age: 7, dur: 7, caption: '人が月に着いたと、ラジオが言った。\nアミナタは、月からの声も聞こえるのかと思った。',
+    sky: NIGHT, ground: DEEP, groundY: 170, ink: CREAM, width: 7,
+    glow: { x: 130, y: -190, r: 480, colour: '#b9c6ff', a: 0.4 },
+    line: (_, v) => through(v, 170, [[-250, 170], [-60, -30], ...arc(130, -190, 150, 150, 0.4, 1.4, 70), [190, 170]]),
+    under: (ctx, t, a, v) => {
+      stars(ctx, t, a, v, 160);
+      disc(ctx, 130, -190, 150, '#f4e3b8');
+      for (const [x, y, r] of [[80, -240, 28], [175, -160, 38], [115, -120, 18], [195, -255, 16]] as const) disc(ctx, x, y, r, '#e2cc98');
+      ctx.strokeStyle = SUN; ctx.lineWidth = 5;
+      for (let i = 0; i < 4; i++) {
+        const p = (t * 0.45 + i / 4) % 1;
+        ctx.globalAlpha = a * (1 - p) * 0.9;
+        ctx.beginPath(); ctx.arc(-330, 90, 60 + p * 420, -1.15, -0.25); ctx.stroke();
+      }
+    },
+    over: (ctx, t, a) => {
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = CREAM; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-280, 60); ctx.lineTo(-225, -40); ctx.stroke();
+      box(ctx, -430, 60, 200, 118, 16, RUST);
+      disc(ctx, -382, 119, 36, '#6e2b18');
+      box(ctx, -330, 84, 80, 24, 5, SUN);
+      disc(ctx, -270, 142, 14, CREAM);
+      person(ctx, { x: -120, y: 180, h: 235, grown: 0.15, face: 1, robe: SUN, trim: RUST, pattern: 'bands', head: 'puffs', sit: true, nod: -0.32, shut: 0, smile: 1, near: [17, -20], tone: NIGHT, dim: 0.18, t });
+    },
+  },
+  {
+    id: 'record', age: 12, dur: 7, caption: 'ダカールのおばの家に、\nレコードプレーヤーがあった。',
+    sky: '#e9a04c', ground: RUST, groundY: 260, ink: '#efe0c0', width: 5,
+    line: (t, v) => {
+      const arms = Array.from({ length: 361 }, (_, i) => {
+        const k = Math.abs(i / 180 - 1);
+        const r = 105 + k * 195 + Math.sin(i / 9 - t * 5) * 1.6;
+        const g = (i / 360) * TAU * 8.5 + Math.PI;
+        return [Math.cos(g) * r, -90 + Math.sin(g) * r] as Pt;
+      });
+      return [[-v.hw - MARGIN, -90], ...arms, [v.hw + MARGIN, -90]];
+    },
+    under: (ctx, t, a) => {
+      ctx.globalAlpha = a;
+      disc(ctx, 0, -90, 322, '#241712');
+      // Light catches the grooves as it turns.
+      ctx.fillStyle = 'rgba(255,240,210,0.13)';
+      for (const q of [0, Math.PI]) { ctx.beginPath(); ctx.moveTo(0, -90); ctx.arc(0, -90, 318, q + t * 2.6, q + t * 2.6 + 0.5); ctx.closePath(); ctx.fill(); }
+      disc(ctx, 0, -90, 88, INDIGO);
+      ctx.save(); ctx.translate(0, -90); ctx.rotate(t * 2.6);
+      box(ctx, -52, -34, 104, 12, 6, SUN); box(ctx, -34, 24, 68, 9, 4, CREAM); ctx.restore();
+      disc(ctx, 0, -90, 9, CREAM);
+    },
+    over: (ctx, t, a) => {
+      ctx.globalAlpha = a; ctx.strokeStyle = CREAM; ctx.lineWidth = 16;
+      const g = lerp(0.12, -0.02, ramp(t, 1.6, 3)) + t * 0.006;
+      ctx.translate(400, -370); ctx.rotate(g);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-60, 210); ctx.lineTo(-165, 300); ctx.stroke();
+      disc(ctx, 0, 0, 34, BROWN); box(ctx, -192, 282, 48, 34, 6, BROWN);
+    },
+  },
+  {
+    id: 'dress', age: 17, dur: 8, caption: '藍の染め方を教えると言われ、ことわる。\n四日目、母はだまって、アミナタの服だけを濃い藍に染めなおした。',
+    sky: SAND, ground: CLAY, groundY: 240, ink: BROWN, width: 8,
+    line: (t, v) => through(v, -300, dress(t)),
+    under: (ctx, t, a, v) => {
+      ctx.globalAlpha = a;
+      disc(ctx, v.hw * 0.62, -230, 90, SUN);
+      const d = dress(t);
+      poly(ctx, d, CREAM);
+      ctx.save(); ctx.beginPath(); d.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.clip();
+      const top = lerp(70, -330, ramp(t, 2.2, 6.4));
+      const surf: Pt[] = [[-400, 260]];
+      for (let x = -400; x <= 400; x += 20) surf.push([x, top + Math.sin(x / 40 + t * 2.4) * 11]);
+      surf.push([400, 260]);
+      poly(ctx, surf, INDIGO);
+      // The undyed dots her mother ties into the cloth.
+      ctx.globalAlpha = a * ramp(t, 4.4, 6.8);
+      for (let r = 0; r < 8; r++) for (let i = -5; i <= 5; i++) disc(ctx, i * 44 + (r % 2) * 22, -268 + r * 42, 5, '#c9d6f2');
+      ctx.restore();
+    },
+    over: (ctx, t) => {
+      // Her mother says nothing; Aminata comes and stops.
+      person(ctx, { x: -285, y: 262, h: 430, face: 1, robe: RUST, trim: SUN, pattern: 'bands', head: 'wrap', cloth: INDIGO, near: [22, -66], smile: -0.4, t });
+      const walking = t < 4.6;
+      person(ctx, { x: lerp(640, 285, ramp(t, 1.8, 4.6)), y: 268, h: 415, grown: 0.85, face: -1, robe: CREAM, trim: CLAY, head: 'braids', lit: 1, walk: walking && t > 1.8 ? t * 5 : undefined, nod: walking ? 0 : -0.1, smile: 0.1, t: t + 1 });
+    },
+  },
+  {
+    id: 'cassette', age: 18, dur: 7, caption: 'ダカールの市場で、カセットを売る。\n客の鼻歌を聞いて、どの曲か当てるのが仕事になった。',
+    sky: SUN, ground: CLAY, groundY: 230, ink: BROWN, width: 9,
+    line: (_, v) => through(v, 130, card(-330, -330, 660, 460)),
+    under: (ctx, t, a) => {
+      ctx.globalAlpha = a;
+      box(ctx, -330, -330, 660, 460, 0, CREAM);
+      box(ctx, -290, -292, 580, 250, 14, RUST);
+      box(ctx, -262, -268, 524, 60, 6, CREAM);
+      ctx.strokeStyle = INDIGO; ctx.lineWidth = 6; ctx.beginPath();
+      for (let i = 0; i <= 90 * ramp(t, 1.8, 4.5); i++) { const x = -235 + i * 4.8; const y = -238 + Math.sin(i * 0.9) * 9 * (1 + Math.sin(i * 0.23)); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+      ctx.stroke();
+      box(ctx, -205, -185, 410, 116, 58, BROWN);
+      const k = clamp01(t / 7);
+      reel(ctx, -130, -127, 34, -t * 3, 52 - k * 14, '#241712', CREAM);
+      reel(ctx, 130, -127, 34, -t * 3, 38 + k * 14, '#241712', CREAM);
+      poly(ctx, [[-215, 130], [-185, 10], [185, 10], [215, 130]], '#d9c39a');
+      disc(ctx, -120, 85, 15, BROWN); disc(ctx, 120, 85, 15, BROWN);
+    },
+  },
+  {
+    id: 'cut', age: 20, dur: 7.5, caption: 'かみそりでテープを切って、つなぐのを覚える。\n指を切った日のテープも、その夜そのまま放送された。',
+    sky: CREAM, ground: '#e4c99a', groundY: 40, ink: '#5a3421', width: 46,
+    line: (t, v) => across(v, (x) => -90 + Math.sin(x / 260 + t * 0.5) * 5),
+    gap: (t) => [0.5, 0.035 * ramp(t, 3, 3.5) * (1 - ramp(t, 4.4, 5.3))],
+    under: (ctx, _, a) => { ctx.globalAlpha = a; box(ctx, -420, -165, 840, 150, 16, '#b8b2a6'); box(ctx, -5, -165, 10, 150, 0, '#8d877c'); },
+    over: (ctx, t, a) => {
+      ctx.globalAlpha = a;
+      const y = lerp(-520, -190, ramp(t, 2.1, 2.9)) + 95 * ramp(t, 2.9, 3.05) - 520 * ramp(t, 3.6, 4.4);
+      ctx.save(); ctx.translate(0, y);
+      box(ctx, -80, -110, 160, 104, 8, '#dfe5ea'); box(ctx, -80, -12, 160, 10, 0, '#ffffff'); box(ctx, -45, -70, 90, 16, 8, '#8d99a3');
+      ctx.restore();
+      const p = ramp(t, 5.2, 5.8);
+      if (p > 0) { ctx.globalAlpha = a * p; ctx.save(); ctx.translate(0, lerp(-170, -90, p)); ctx.rotate(0.06); splice(ctx, 0, 0, 92, 54); ctx.restore(); disc(ctx, 66, -62, 7 * ramp(t, 5.8, 6.2), '#c3271b'); }
+    },
+  },
+  {
+    id: 'hum', age: 21, dur: 9, caption: '録音室のマイクが、切れていなかった。\nアミナタの鼻歌が、十二秒流れる。',
+    sky: DEEP, ground: NIGHT, groundY: 230, ink: SUN, width: 7,
+    glow: { x: 0, y: -330, r: 520, colour: '#ff5a3c', a: 0.22 },
+    line: (t, v) => across(v, (x) => -90 + voice(x, t, 95 * ramp(t, HUM_AT - 0.4, HUM_AT + 0.8) * (1 - ramp(t, 7.8, 8.8))) * Math.exp(-(((x - 190) / 330) ** 2))),
+    under: (ctx, t, a) => {
+      ctx.globalAlpha = a;
+      const on = 0.75 + 0.25 * Math.sin(t * 3);
+      disc(ctx, 0, -330, 92, `rgba(255,70,40,${0.18 * on})`);
+      box(ctx, -105, -368, 210, 76, 38, '#e2391f');
+      ctx.fillStyle = CREAM; ctx.font = '800 34px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('放送中', 0, -329);
+      for (let i = 0; i < 12; i++) disc(ctx, 40 + i * 34, 130, i < (t - HUM_AT) * 2.1 ? 10 : 5, i < (t - HUM_AT) * 2.1 ? SUN : '#5b6cae');
+    },
+    over: (ctx, t, a) => {
+      const singing = ramp(t, HUM_AT - 0.2, HUM_AT + 0.3) * (1 - ramp(t, 7.9, 8.4));
+      person(ctx, { x: -300, y: 330, h: 470, face: 1, robe: RUST, trim: SUN, pattern: 'dots', head: 'wrap', cloth: SUN, headphones: true, sit: true, near: [27, -34], far: [22, -30], shut: singing, smile: 0.9, nod: Math.sin(t * 2.6) * 0.05 * singing, lean: 0.03 + Math.sin(t * 1.3) * 0.03 * singing, tone: DEEP, dim: 0.12, t });
+      // The microphone nobody switched off.
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = '#0a1030'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(-60, 260); ctx.lineTo(-60, 60); ctx.lineTo(-105, 20); ctx.stroke();
+      ctx.save(); ctx.translate(-120, 4); ctx.rotate(-0.8); box(ctx, -24, -46, 48, 84, 24, '#8d99a3'); box(ctx, -24, 2, 48, 9, 0, SUN); ctx.restore();
+    },
+  },
+  {
+    id: 'sea', age: 23, dur: 8, caption: '番組が、夜のあいだ短波でも流れる。\nマルセイユで聞いた、という船乗りの手紙が来た。',
+    sky: NIGHT, ground: INDIGO, groundY: 120, ink: CREAM, width: 6,
+    glow: { x: -330, y: -250, r: 560, colour: '#ffb52e', a: 0.22 },
+    line: (t, v) => across(v, (x) => 120 + Math.sin(x / 70 + t * 1.4) * 14 + Math.sin(x / 29 - t) * 4),
+    under: (ctx, t, a, v) => {
+      stars(ctx, t, a, v, 80);
+      const x = -330;
+      ctx.lineWidth = 6; ctx.strokeStyle = SUN;
+      for (let i = 0; i < 6; i++) {
+        const p = (t * 0.22 + i / 6) % 1;
+        ctx.globalAlpha = a * (1 - p) * 0.85;
+        ctx.beginPath(); ctx.arc(x, -250, 30 + p * 900, -0.75, 0.62); ctx.stroke();
+      }
+      ctx.globalAlpha = a; ctx.strokeStyle = CREAM; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(x - 75, 125); ctx.lineTo(x, -250); ctx.lineTo(x + 75, 125);
+      for (let i = 1; i < 6; i++) { const w = 75 * (i / 6); const y = -250 + 375 * (i / 6); ctx.moveTo(x - w, y); ctx.lineTo(x + w, y); }
+      ctx.stroke();
+      disc(ctx, x, -256, 14, Math.sin(t * 4) > 0 ? '#ff5b3a' : '#7c2414');
+      const sx = lerp(v.hw + 80, 270, ramp(t, 0.6, 6)); const sy = Math.sin(t * 1.2) * 7;
+      ctx.translate(sx, 112 + sy); ctx.rotate(Math.sin(t) * 0.02);
+      poly(ctx, [[-150, -45], [160, -45], [125, 25], [-125, 25]], RUST);
+      box(ctx, 20, -120, 95, 78, 4, CREAM); box(ctx, 62, -165, 28, 48, 2, SUN);
+      const lit = ramp(t, 4.8, 5.4); disc(ctx, 50, -84, 34 * lit, 'rgba(255,196,70,0.4)'); disc(ctx, 50, -84, 13, lit > 0.2 ? SUN : '#6e6650');
+    },
+  },
+  {
+    id: 'letters', age: 24, dur: 9, caption: '父の机の引き出しから、番組あての手紙の下書きが七通見つかる。\n名前も字の形も、一通ずつちがっていた。',
+    sky: '#c9d3cf', ground: '#8d6b4a', groundY: 190, ink: BROWN, width: 7,
+    glow: { x: 0, y: -60, r: 600, colour: '#fff3d0', a: 0.6 },
+    line: (_, v) => through(v, 190, [[-460, 190], [-430, 120], [430, 120], [460, 190]]),
+    over: (ctx, t, a) => {
+      LETTERS.forEach((l, i) => {
+        const p = ramp(t, 1.4 + i * 0.5, 2.3 + i * 0.5);
+        if (p <= 0) return;
+        ctx.save(); ctx.globalAlpha = a * p;
+        ctx.translate(lerp(0, l.x, p), lerp(150, l.y, p)); ctx.rotate(l.r * p);
+        box(ctx, -68, -112, 136, 210, 4, i % 2 ? SPLICE : '#fbeccb');
+        ctx.strokeStyle = [INDIGO, BROWN, RUST, '#2f5a53', DEEP, '#7b2f55', BROWN][i]; ctx.lineWidth = [4, 3, 5, 3, 6, 3, 4][i];
+        const written = ramp(t, 2.2 + i * 0.5, 4.4 + i * 0.5) * 6;
+        for (let r = 0; r < 6; r++) {
+          const k = clamp01(written - r); if (k <= 0) break;
+          ctx.beginPath();
+          const wide = r === 5 ? 50 : 100;
+          for (let x = 0; x <= wide * k; x += 2) {
+            const y = -82 + r * 31 + [Math.sin(x * 0.5) * 6, Math.sin(x * 0.9) * 4, Math.abs(Math.sin(x * 0.28)) * -11, Math.sin(x * 0.35) * Math.sin(x * 0.1) * 11, (x % 14 < 7 ? 5 : -5), Math.sin(x * 0.7 + r) * 7 + x * 0.05, Math.sign(Math.sin(x * 0.45)) * 5][i];
+            if (x) ctx.lineTo(-50 + x, y); else ctx.moveTo(-50, y);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+    },
+  },
+  {
+    id: 'cry', age: 28, dur: 7.5, caption: '娘のファトゥが生まれる。泣き声が生放送に入った。\nその週、手紙がいつもの三倍来た。',
+    sky: '#f2b5a0', ground: RUST, groundY: 240, ink: DEEP, width: 8,
+    line: (t, v) => across(v, (x) => {
+      const cry = Math.max(0, Math.sin(t * 2.6)) ** 0.5 * 190;
+      return 20 + voice(x, t, 26) * Math.exp(-((x / 700) ** 2)) + (Math.abs((((x + 1000) / 22) % 2) - 1) - 0.5) * 2 * cry * Math.exp(-((x / 170) ** 2));
+    }),
+    under: (ctx, t, a, v) => {
+      for (let i = 0; i < 36; i++) {
+        const p = clamp01((t - 2 - rand(i) * 2.6) / 3.4); if (p <= 0) continue;
+        const x = lerp(rand(i + 7) < 0.5 ? -v.hw - 60 : v.hw + 60, (rand(i + 20) - 0.5) * v.hw * 1.5, ease(p));
+        const y = lerp(-300 - rand(i + 30) * 200, 215 - rand(i + 40) * 60, ease(p)) - Math.sin(p * Math.PI) * 150;
+        ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate((rand(i + 60) - 0.5) * 1.2);
+        box(ctx, -42, -28, 84, 56, 4, i % 3 ? CREAM : '#ffd98a'); ctx.strokeStyle = BROWN; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-40, -26); ctx.lineTo(0, 6); ctx.lineTo(40, -26); ctx.stroke(); ctx.restore();
+      }
+    },
+  },
+  {
+    id: 'shelf', age: 38, dur: 9, caption: '路地を回り、おばあさんたちが台所でうたう歌を録る。\n集めたテープは、二百十四本になった。',
+    sky: '#7d3b26', ground: BROWN, groundY: 215, ink: CREAM, width: 9,
+    line: (_, v) => through(v, 215, [[-300, 215], [300, 215]]),
+    under: (ctx, t, a, v) => {
+      const cols = v.hw > 760 ? 27 : 17; const rows = Math.ceil(TOTAL / cols);
+      const w = Math.min(54, (v.hw * 2 - 70) / cols); const h = Math.min(66, 560 / rows);
+      const n = Math.floor(TOTAL * ramp(t, 1, 7));
+      for (let i = 0; i < n; i++) {
+        const x = (i % cols - cols / 2) * w; const y = 208 - (Math.floor(i / cols) + 1) * h;
+        ctx.globalAlpha = a;
+        box(ctx, x + 2, y + 2, w - 4, h - 4, 3, [CREAM, SUN, CLAY, '#8fa6d8', INDIGO, '#e9d2a6'][Math.floor(rand(i) * 6)]);
+        box(ctx, x + w / 2 - 7, y + 10, 14, h - 24, 2, 'rgba(40,20,12,0.42)');
+      }
+    },
+  },
+  {
+    id: 'window', age: 40, dur: 7, caption: '遠い国の大会で、国の代表が勝ちすすむ。\nアミナタは窓を開けて、通りの音を録音した。',
+    sky: DEEP, ground: NIGHT, groundY: 200, ink: CREAM, width: 10,
+    line: (_, v) => through(v, 100, card(-260, -390, 520, 490)),
+    under: (ctx, t, a) => {
+      ctx.globalAlpha = a;
+      const open = ramp(t, 1.4, 3);
+      ctx.save(); ctx.beginPath(); ctx.rect(-260, -390, 520, 490); ctx.clip();
+      ctx.fillStyle = '#f08a3c'; ctx.fillRect(-260, -390, 520, 490);
+      for (let i = 0; i < 7; i++) { const h = 110 + rand(i + 3) * 150; box(ctx, -270 + i * 78, 100 - h, 74, h, 0, i % 2 ? '#a7452a' : '#8a3522'); for (let j = 0; j < 3; j++) box(ctx, -252 + i * 78, 118 - h + j * 42, 16, 20, 1, SUN); }
+      for (let i = 0; i < 80; i++) {
+        const y = 110 - Math.abs(Math.sin(t * (1.5 + rand(i)) + i)) * (60 + rand(i + 5) * 330) * open;
+        disc(ctx, -250 + rand(i + 11) * 500, y, 6 + rand(i + 21) * 5, ['#1c8f4e', SUN, '#e2391f'][i % 3]);
+      }
+      ctx.restore();
+      ctx.fillStyle = '#5d2a1b';
+      ctx.fillRect(-260, -390, 260 * (1 - open * 0.86), 490); ctx.fillRect(260 - 260 * (1 - open * 0.86), -390, 260 * (1 - open * 0.86), 490);
+    },
+  },
+  {
+    id: 'hands', age: 41, dur: 10, caption: '夏。ファトゥに、テープのつなぎ方を教える。\n「どっちが前で、どっちが後ろか、まちがえないこと」',
+    sky: '#2a1c33', ground: '#1c1224', groundY: 140, ink: '#c78a55', width: 46,
+    line: (t, v) => across(v, (x) => -60 + Math.sin(x / 300 + t * 0.4) * 5),
+    gap: (t) => [0.5, 0.16 * (1 - ramp(t, 2.6, 5.4))],
+    under: (ctx, t, a) => {
+      ctx.globalAlpha = a;
+      const g = ctx.createRadialGradient(0, -120, 30, 0, -120, 560);
+      g.addColorStop(0, `rgba(255,196,110,${0.62 + Math.sin(t * 1.2) * 0.03})`); g.addColorStop(1, 'rgba(255,196,110,0)');
+      ctx.fillStyle = g; ctx.fillRect(-600, -700, 1200, 1200);
+    },
+    over: (ctx, t, a) => {
+      const p = ramp(t, 5.6, 6.3);
+      if (p > 0) { ctx.globalAlpha = a * p; splice(ctx, 0, lerp(-150, -60, p), 104, 56); }
+      ctx.globalAlpha = a;
+      // Two hands: a child's from the left, her mother's from the right, on top.
+      const x = lerp(230, 52, ramp(t, 2.6, 5.4));
+      const press = ramp(t, 6.4, 7) * 14;
+      const finger = (fx: number, fy: number, w: number, len: number, tilt: number, skin: string, nail: string) => {
+        ctx.save(); ctx.translate(fx, fy); ctx.rotate(tilt);
+        box(ctx, -w * 0.85, w * 4.4, w * 1.7, len, w * 0.7, skin);
+        box(ctx, -w * 1.25, w * 2.3, w * 2.5, w * 2.9, w * 0.9, skin);
+        // The other fingers, folded away from the tape.
+        for (let i = 0; i < 3; i++) disc(ctx, (tilt > 0 ? -1 : 1) * w * (0.25 + i * 0.42), w * (2.35 + i * 0.32), w * 0.44, skin);
+        box(ctx, -w / 2, 0, w, w * 3.4, w / 2, skin); box(ctx, -w * 0.28, 9, w * 0.56, w * 0.6, w * 0.26, nail); ctx.restore();
+      };
+      finger(-x, -52 + press * 0.3, 50, 560, 0.5, '#7b4a31', '#d59a7c');
+      finger(x - 26, -62 + press, 66, 640, -0.42, '#5d3422', '#bd8063');
+    },
+  },
+  {
+    id: 'night', age: 41, dur: 11, caption: '9月、ダカールで亡くなる。\n日曜の夜、二十年分のテープから、つなぎ目の多い一本が流れた。',
+    sky: NIGHT, ground: '#080c22', groundY: 170, ink: SUN, width: 6,
+    glow: { x: 0, y: 170, r: 900, colour: '#5a3f8f', a: 0.5 },
+    line: (t, v) => across(v, (x) => -200 + voice(x, t, 70 * ramp(t, 1.5, 3))),
+    under: (ctx, t, a, v) => {
+      stars(ctx, t, a, v, 0);
+      const n = Math.ceil((v.hw + MARGIN) / 48);
+      for (let i = -n; i < n; i++) {
+        const h = 90 + rand(i + 77) * 190;
+        ctx.globalAlpha = a; box(ctx, i * 48, 172 - h, 46, h + 4, 0, '#1b2759');
+        // One window after another turns its radio on.
+        for (let j = 0; j < Math.floor(h / 46); j++) {
+          const on = ramp(t, 2 + rand(i * 9 + j) * 6.5, 2.4 + rand(i * 9 + j) * 6.5);
+          box(ctx, i * 48 + 14, 186 - h + j * 44, 17, 22, 2, on > 0.5 ? SUN : '#0f183f');
+        }
+      }
+    },
+    over: (ctx, t, a, v) => {
+      // The splices go by, each a small jump in the sound.
+      ctx.globalAlpha = a;
+      for (let i = 0; i < 9; i++) { const span = v.hw * 2 + 200; const x = ((i * span) / 9 - t * 110 + span * 4) % span - span / 2; splice(ctx, x, -200, 18, 44); }
+    },
+  },
+  {
+    id: 'end', dur: 9, caption: '',
+    sky: SAND, ground: CLAY, groundY: 130, ink: BROWN, width: 7,
+    glow: { x: 0, y: 40, r: 620, colour: '#fff0c8', a: 0.7 },
+    line: river,
+    under: (ctx, t, a, v) => { ctx.save(); sunrise(ctx, t, a, v, 40); ctx.restore(); glints(ctx, t, a, SAND); },
+    over: (ctx, t, a, v) => {
+      // Forty-one splices on the line: one for each year.
+      const y = (x: number) => 130 + Math.sin(x / 90 + t * 0.9) * 9 + Math.sin(x / 37 - t * 1.3) * 4;
+      for (let i = 0; i < 41; i++) { const p = ramp(t, 1.8 + i * 0.09, 2.2 + i * 0.09); if (p <= 0) continue; ctx.globalAlpha = a * p; const x = (i - 20) * Math.min(38, (v.hw * 2 - 60) / 41); splice(ctx, x, y(x), 8, 24 * p); }
+    },
+  },
+];
+
+/** Five notes to the octave from G; the hum is the tune the whole film is picked from. */
+const tone = (step: number) => {
+  const five = [0, 3, 5, 7, 10];
+  const oct = Math.floor(step / 5);
+  return 196 * 2 ** (oct + five[((step % 5) + 5) % 5] / 12);
+};
+const HUM = [4, 5, 7, 5, 4, 2, 4, 3, 2, 0] as const;
+
+function score(): Note[] {
+  const starts = shotStarts({ slug: '', title: '', born: 0, shots, notes: [] });
+  const at = (id: string) => starts[shots.findIndex((s) => s.id === id)];
+  const notes: Note[] = [];
+  const end = starts[starts.length - 1] + shots[shots.length - 1].dur;
+  // A soft picked pattern under everything, thinner where a voice or a cut should be heard.
+  const quiet = ['cut', 'hum', 'hands', 'night'].map((id) => [at(id), at(id) + shots.find((s) => s.id === id)!.dur] as const);
+  for (let i = 0; i * 0.42 < end - 3; i++) {
+    const t = 0.6 + i * 0.42;
+    const hush = quiet.some(([a, b]) => t >= a && t < b);
+    if (hush ? i % 8 !== 0 : rand(i + 5) < 0.28) continue;
+    const step = i % 8 === 0 ? [-5, -3, -2, -3][Math.floor(i / 8) % 4] : HUM[Math.floor(i / 2) % HUM.length] + (i % 2 ? 0 : -3) + (rand(i) < 0.2 ? 5 : 0);
+    notes.push({ at: t, kind: 'pluck', hz: tone(step), len: 1.6, gain: i % 8 === 0 ? 0.2 : 0.11 });
+  }
+  const sing = (from: number, pace: number, gain: number) => HUM.forEach((s, i) => notes.push({ at: from + i * pace, kind: 'hum', hz: tone(s), len: pace * (i === HUM.length - 1 ? 2 : 1.05), gain }));
+  sing(at('hum') + HUM_AT, 0.54, 0.2);
+  sing(at('night') + 2.6, 0.72, 0.16);
+  notes.push({ at: at('cut') + 3, kind: 'cut', hz: 2400, len: 0.09, gain: 0.25 });
+  notes.push({ at: at('moon') + 1.6, kind: 'pip', hz: 880, len: 0.12, gain: 0.08 }, { at: at('moon') + 2.6, kind: 'pip', hz: 880, len: 0.12, gain: 0.08 }, { at: at('moon') + 3.6, kind: 'pip', hz: 1760, len: 0.5, gain: 0.07 });
+  return notes.toSorted((a, b) => a.at - b.at);
+}
+
+export const aminata: Film = { slug: 'aminata-diallo', title: 'アミナタの41年', born: 1962, shots, notes: score() };

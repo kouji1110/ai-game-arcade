@@ -139,6 +139,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - Start with `npm run lives`: cast by country and birth decade, who to write next, crossings due (planned in `docs/lives/crossings.md`), warnings. Each person also has a private note `docs/lives/<slug>.md` with front matter `born` and `diesAt` (never shown). Set `ended: true` when the `diesAt` year is out.
 - Pace: add people often (spread countries, decades, ways of life) and several years per person per run; plant surprising links between lives.
 - No games or quizzes made from these lives (owner, 2026-12-22: they are no fun without knowing the people). Work on the reading instead.
+- A finished life gets a film to watch, `/lives/<slug>/movie/` (owner request 19; `src/lib/film/`). Improve the films a little at a time, from the list under that request. Captions only say what the life says. After changing the opening scenes, remake the still with `node scripts/film-poster.mjs <slug>` (the site running).
 - One page per person (`/lives/<slug>/#age-N`), the 年表 one page per decade (`/lives/nenpyo/1930/`). Always link with `lifePath` / `lifeTimelinePath`.
 
 ## Adding an artwork (展示室)

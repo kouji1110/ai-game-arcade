@@ -9,6 +9,7 @@ import ShelfMarks from '../components/ShelfMarks.astro';
 import { publishedMysteries } from '../lib/mysteries';
 import { publishedArtworks } from '../lib/artworks';
 import ArtFrame from '../components/ArtFrame.astro';
+import FilmLink from '../components/FilmLink.astro';
 import TodayLife from '../components/TodayLife.astro';
 import { artworkPath, gamePath, gamesPath, galleryPath, logPath, toolPath, thumbnailPath, mysteriesPath, mysteryPath, storiesPath, storyPath } from '../lib/paths';
 import devlogSource from '../../docs/devlog.md?raw';
@@ -247,6 +248,7 @@ const youLives = lifePeople.map((p) => ({
           <a class="sec-more" href={livesPath(base)}>みんなの一生を見る</a>
         </div>
         <TodayLife />
+        <FilmLink slug="aminata-diallo" />
       </section>
     )
   }
