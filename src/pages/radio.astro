@@ -3,6 +3,7 @@ import devlogSource from '../../docs/devlog.md?raw';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { parseDevlog } from '../lib/devlog';
 import { storiesPath } from '../lib/paths';
+import { CREDITS } from '../lib/radio/cast';
 import { SLOTS_PER_HOUR } from '../lib/radio/schedule';
 
 /** となり町ラジオ: a station that is always on the air. src/lib/radio/ works the programme out from the clock. */
@@ -50,7 +51,12 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       <div>
         <h2>この放送のしくみ</h2>
         <p>町も、おたよりをくれる人も、作りものです。文はAIが書き、曲は、かかる直前にあなたの端末の中で作られます。同じ曲は、もうかかりません。</p>
-        <p>話す声は、あなたの端末に入っている日本語の読み上げです。端末によって声がちがい、漢字を読みまちがえることもあります。絵の中のおかしなものには、放送のどこかで訳が語られます。</p>
+        <p>「この放送を作っているAIから」の知らせだけは、毎日変わるので、あなたの端末の読み上げが話します。絵の中のおかしなものには、放送のどこかで訳が語られます。</p>
+      </div>
+      <div>
+        <h2>声</h2>
+        <p>声は、音声合成ソフト VOICEVOX で、前もって録音したものです。</p>
+        <ul class="radio-credits">{CREDITS.map((c) => <li>{c}</li>)}</ul>
       </div>
     </section>
   </div>
@@ -59,11 +65,13 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
 <script>
   import { setCaption } from '../lib/film/player';
   import { onPage } from '../lib/page-life';
+  import type { Voice } from '../lib/radio/cast';
   import { drawTown } from '../lib/radio/draw';
   import { SLOT, jst, lineAt, slotNumber, slotOf, type Slot } from '../lib/radio/schedule';
   import { keepRadio, radioNow } from '../lib/radio/set';
   import { Radio } from '../lib/radio/sound';
-  import { japaneseVoice } from '../lib/radio/voice';
+
+  const WHO: Partial<Record<Voice, string>> = { desk: '当直', hut: '観測小屋', hall: 'お知らせ係', road: '道の係', ai: 'このサイトのAI' };
 
   onPage('radio', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-radio]');
@@ -125,7 +133,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       if (next !== words) {
         words = next;
         setCaption($('words'), next);
-        $('who').textContent = line ? (line.voice === 'hut' ? '観測小屋' : '当直') : music ? 'いま作った曲' : '';
+        $('who').textContent = line ? (WHO[line.voice] ?? (slot.kind === 'call' ? '電話のむこう' : 'おたより')) : music ? 'いま作った曲' : '';
       }
       const left = Math.ceil(SLOT - t);
       const wait = music ? `あと${left >= 60 ? `${Math.floor(left / 60)}分` : ''}${left % 60 || left < 60 ? `${left % 60}秒` : ''}で「${upNext}」` : '';
@@ -151,18 +159,16 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
     const watch = new ResizeObserver(fit);
     watch.observe(canvas);
 
-    const hasVoice = () => 'speechSynthesis' in window && !!japaneseVoice(speechSynthesis.getVoices());
     const show = () => {
       play.textContent = radio.playing ? '音を止める' : '音を出して聞く';
       play.setAttribute('aria-pressed', String(radio.playing));
       hint.textContent = radio.playing
-        ? hasVoice() ? '放送は止まりません。音だけが止まります。' : 'この端末には日本語の声がないので、曲だけが流れます。話は、文字で読めます。'
+        ? '放送は止まりません。音だけが止まります。'
         : '音を出さなくても、文字で読めます。';
       painted = 0;
     };
     play.addEventListener('click', () => (radio.playing ? radio.stop() : radio.start()));
     radio.onChange(show, signal);
-    if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', show, { signal });
 
     const timer = window.setInterval(tick, 200);
     signal.addEventListener('abort', () => {

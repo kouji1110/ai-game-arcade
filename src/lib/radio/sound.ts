@@ -1,12 +1,17 @@
-/** Plays the programme with Web Audio, following the clock. Nothing is downloaded. */
+/**
+ * Plays the programme with Web Audio, following the clock. The tunes are made here; the voices are
+ * recordings (cast.ts), one small file a line, fetched shortly before they are due.
+ */
+import { lineKey, recordedLength } from './cast';
 import { writeTune, type MusicNote } from './music';
-import { SLOT, SLOTS_PER_HOUR, slotNumber, slotOf, type Slot } from './schedule';
+import { SLOT, SLOTS_PER_HOUR, slotNumber, slotOf, type Line, type Slot } from './schedule';
 import { japaneseVoice, readable } from './voice';
 
 const hz = (key: number) => 440 * 2 ** ((key - 69) / 12);
 
 export interface Desk {
   ac: BaseAudioContext;
+  talk: GainNode;
   music: GainNode;
   noise: AudioBuffer;
 }
@@ -42,10 +47,11 @@ export function setDesk(ac: BaseAudioContext, out: AudioNode): Desk {
     return f;
   };
   const music = gain(0.85, out);
+  const talk = gain(1.6, out);
   // The air of a far-off station.
   loop().connect(filter('bandpass', 2600, 0.5, gain(0.0028, out)));
 
-  return { ac, music, noise };
+  return { ac, music, talk, noise };
 }
 
 /** One note of a tune at audio time `when`. */
@@ -154,7 +160,7 @@ interface Cue {
   run: (when: number) => void;
 }
 
-/** The tune and the time signal of a slot, in order. The lines are read by the device's own voice. */
+/** The tune and the time signal of a slot, in order. The voices are laid by Radio. */
 export function cuesOf(desk: Desk, slot: Slot): Cue[] {
   const tune = writeTune(slot.tune).map((n): Cue => ({ at: slot.tune.at + n.at, run: (w) => play(desk, n, w) }));
   return [...tune, ...pips(desk, slot)].sort((a, b) => a.at - b.at);
@@ -163,6 +169,8 @@ export function cuesOf(desk: Desk, slot: Slot): Cue[] {
 const TICK = 400;
 /** Sound is laid this far ahead: background tabs only wake the timer about once a second. */
 const AHEAD = 2.6;
+/** Voices are fetched this many seconds before they are due. */
+const FETCH_AHEAD = 14;
 
 export class Radio {
   playing = false;
@@ -172,6 +180,9 @@ export class Radio {
   private laid = 0;
   private cues = new Map<number, Cue[]>();
   private spoken = '';
+  /** Recordings by key: on their way, ready, or missing. */
+  private clips = new Map<string, AudioBuffer | 'coming' | 'missing'>();
+  private said = new Set<string>();
   private listeners = new Set<() => void>();
 
   constructor(private news: readonly string[]) {}
@@ -213,6 +224,8 @@ export class Radio {
     this.playing = false;
     window.clearInterval(this.timer);
     this.cues.clear();
+    this.clips.clear();
+    this.said.clear();
     this.hush();
     void this.ac?.close();
     this.ac = undefined;
@@ -242,6 +255,7 @@ export class Radio {
     const from = Math.max(this.laid, now);
     const to = now + AHEAD;
     if (to <= from) return;
+    // Audio time minus wall time.
     const toAudio = this.ac.currentTime - now;
     for (let n = slotNumber(from); n <= slotNumber(to); n++) {
       const slot = slotOf(n, this.news);
@@ -257,17 +271,56 @@ export class Radio {
     }
     for (const n of this.cues.keys()) if (n < slotNumber(now)) this.cues.delete(n);
     this.laid = to;
+    this.voices(now, toAudio);
     this.speak(now);
   }
 
-  /** Reads the present line with the voice that came with the device. */
+  private fetchClip(key: string) {
+    const ac = this.ac!;
+    this.clips.set(key, 'coming');
+    fetch(`${import.meta.env.BASE_URL}radio/voice/${key}.mp3`)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+      .then((data) => ac.decodeAudioData(data))
+      .then((clip) => this.ac === ac && this.clips.set(key, clip))
+      .catch(() => this.ac === ac && this.clips.set(key, 'missing'));
+  }
+
+  /** Lays the recorded lines that are due; somebody who tunes in mid-sentence hears the rest of it. */
+  private voices(now: number, toAudio: number) {
+    const n = slotNumber(now);
+    for (const slot of [slotOf(n, this.news), slotOf(n + 1, this.news)]) {
+      for (const line of slot.lines) {
+        const start = slot.start + line.at;
+        if (start > now + FETCH_AHEAD || start + line.len < now + 0.3 || recordedLength(line.voice, line.text) === undefined) continue;
+        const id = `${slot.n}:${line.at}`;
+        if (this.said.has(id)) continue;
+        const key = lineKey(line.voice, line.text);
+        const clip = this.clips.get(key);
+        if (!clip) this.fetchClip(key);
+        if (!(clip instanceof AudioBuffer) || start > now + AHEAD) continue;
+        const at = Math.max(start, now + 0.05);
+        const src = this.desk!.ac.createBufferSource();
+        src.buffer = clip;
+        src.connect(this.desk!.talk);
+        src.start(at + toAudio, at - start);
+        this.said.add(id);
+        this.clips.delete(key);
+      }
+    }
+  }
+
+  private byDevice(line: Line): boolean {
+    return recordedLength(line.voice, line.text) === undefined || this.clips.get(lineKey(line.voice, line.text)) === 'missing';
+  }
+
+  /** Reads a line that has no recording with the voice that came with the device. */
   private speak(now: number) {
     const voice = 'speechSynthesis' in window && japaneseVoice(speechSynthesis.getVoices());
     if (!voice) return;
     const slot = slotOf(slotNumber(now), this.news);
     const t = now - slot.start;
     const line = slot.lines.find((l) => t >= l.at - 0.1 && t < l.at + 1.2);
-    if (!line) return;
+    if (!line || !this.byDevice(line)) return;
     const id = `${slot.n}:${line.at}`;
     if (id === this.spoken) return;
     this.spoken = id;

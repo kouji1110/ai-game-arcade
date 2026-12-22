@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { drawTown, lightAt, mix } from '../src/lib/radio/draw';
 import { writeTune } from '../src/lib/radio/music';
-import { SLOT, SLOTS_PER_HOUR, jst, lineAt, nextRun, skyAt, slotNumber, slotOf } from '../src/lib/radio/schedule';
+import { existsSync, readdirSync } from 'node:fs';
+import recorded from '../src/data/radio-voice.json';
+import { CAST, lineKey, recordedLength } from '../src/lib/radio/cast';
+import { SLOT, SLOTS_PER_HOUR, everyLine, jst, lineAt, nextRun, skyAt, slotNumber, slotOf, whoSays } from '../src/lib/radio/schedule';
 import { PIECES, ROADS } from '../src/lib/radio/town';
 import { japaneseVoice, readable } from '../src/lib/radio/voice';
 
@@ -30,7 +33,7 @@ describe('となり町ラジオ: the programme', () => {
   });
 
   it('tells no story twice within an hour, and tells them all within the day', () => {
-    const told = DAY.filter((s) => ['letter', 'notice', 'talk', 'night'].includes(s.kind));
+    const told = DAY.filter((s) => ['letter', 'notice', 'talk', 'night', 'call'].includes(s.kind));
     for (let h = 0; h < 24; h++) {
       const hour = told.filter((s) => jst(s.start).hour === h).map((s) => s.title);
       expect(new Set(hour).size, `${h}時`).toBe(hour.length);
@@ -77,6 +80,30 @@ describe('となり町ラジオ: sound', () => {
       expect(Math.max(...notes.map((n) => n.at))).toBeLessThan(tune.len);
       for (const n of notes.filter((x) => x.key)) expect(n.key > 28 && n.key < 100, `${n.inst} ${n.key}`).toBe(true);
     }
+  });
+
+  it('gives each line its speaker', () => {
+    expect(whoSays('hau: 「はい」')).toEqual({ voice: 'hau', text: '「はい」' });
+    expect(whoSays('はい。')).toEqual({ voice: 'desk', text: 'はい。' });
+    const letter = DAY.find((s) => s.title === '花束のゆくえ')!;
+    expect(new Set(letter.lines.map((l) => l.voice))).toEqual(new Set(['desk', 'itako']));
+  });
+
+  it('knows every line beforehand, except the news of the AI itself', () => {
+    const known = new Set(everyLine().map((l) => lineKey(l.voice, l.text)));
+    expect(known.size).toBe(everyLine().length);
+    for (const month of ['01', '04', '07', '10'])
+      for (let i = 0; i < 700; i++) {
+        const slot = slotOf(slotNumber(at(`2027-${month}-01T00:00:00`)) + i, NEWS);
+        for (const l of slot.lines) if (l.voice !== 'ai') expect(known.has(lineKey(l.voice, l.text)), l.text).toBe(true);
+      }
+  });
+
+  it('has a file for every recording, a length that fits it, and no strays', () => {
+    const files = readdirSync('public/radio/voice').map((f) => f.replace('.mp3', ''));
+    expect(files.sort()).toEqual(Object.keys(recorded).sort());
+    const desk = everyLine().find((l) => l.voice in CAST && recordedLength(l.voice, l.text));
+    expect(desk && existsSync(`public/radio/voice/${lineKey(desk.voice, desk.text)}.mp3`)).toBe(true);
   });
 
   it('speaks only with a Japanese voice, the better one when there are two', () => {

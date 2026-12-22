@@ -1,7 +1,7 @@
 /**
- * The announcers speak with the Japanese voice that came with the device. Without one they stay
- * silent and the captions carry the words: a made-up voice was once here, and nobody could tell
- * it was meant to be Japanese.
+ * The voice that came with the device, for the lines without a recording (the AI's own news, which
+ * changes every few hours, and new lines not recorded yet). Without a Japanese one it stays silent
+ * and the captions carry the words.
  */
 export type DeviceVoice = Pick<SpeechSynthesisVoice, 'lang' | 'name' | 'default'>;
 

@@ -1,17 +1,21 @@
 /**
  * What となり町ラジオ says. Everything here is about one made-up town, and the corners know of
  * each other: a thing lost in a notice turns up in the road news, and a letter explains it.
- * One line is one caption. A line that starts with 「観:」 is read by the 観測小屋 (the second voice).
+ * One line is one caption. `by` is the voice of the person who wrote the letter: it reads the lines in
+ * 「」. A line that starts with a name of CAST (cast.ts), such as `hau:`, is said by that voice.
  *
  * To add a piece, append it with `since` set to tomorrow (Japan date), so that today's programme
  * does not change under people who are listening.
  */
-export type Corner = 'letter' | 'notice' | 'talk' | 'night';
+import type { Actors } from './cast';
+
+export type Corner = 'letter' | 'notice' | 'talk' | 'night' | 'call';
 
 export interface Piece {
   corner: Corner;
   title: string;
   lines: string;
+  by?: Actors;
   since?: string;
 }
 
@@ -25,6 +29,7 @@ export const PIECES: readonly Piece[] = [
   {
     corner: 'letter',
     title: '駅前の時計について',
+    by: 'kohaku',
     lines: `
 ラジオネーム「各駅停車」さんから。
 「駅前の時計が、3分進んでいます」
@@ -38,6 +43,7 @@ export const PIECES: readonly Piece[] = [
   {
     corner: 'letter',
     title: '部長と呼ばないで',
+    by: 'akashi',
     lines: `
 ラジオネーム「元・部長」さんから。
 「となりの家が、カメに『部長』という名前をつけました」
@@ -50,6 +56,7 @@ export const PIECES: readonly Piece[] = [
   {
     corner: 'letter',
     title: '橋の色',
+    by: 'zunko',
     lines: `
 ラジオネーム「まんなか」さんから。
 「町の橋は、右半分が青、左半分が緑です」
@@ -63,6 +70,7 @@ export const PIECES: readonly Piece[] = [
   {
     corner: 'letter',
     title: 'プールでつりをする人',
+    by: 'kotaro',
     lines: `
 ラジオネーム「25メートル」さんから。
 「町民プールで、つりをしている人がいます」
@@ -76,6 +84,7 @@ export const PIECES: readonly Piece[] = [
   {
     corner: 'letter',
     title: 'かかしの足',
+    by: 'sorin',
     lines: `
 ラジオネーム「田んぼの東」さんから。
 「うちのかかしは、足が1本です」
@@ -88,6 +97,7 @@ export const PIECES: readonly Piece[] = [
   {
     corner: 'letter',
     title: '木曜日のお弁当',
+    by: 'kohaku',
     lines: `
 ラジオネーム「3番バスの運転手」さんから。
 「木曜の最終バスに、毎週、お弁当の忘れものがあります」
@@ -95,13 +105,14 @@ export const PIECES: readonly Piece[] = [
 「先週は、からあげでした。おいしかったです」
 「落とし主の方、すみません」
 ……実はもう1通、来ています。
-「木曜の運転手さんが、いつも夕飯をぬいているようなので」
-「忘れることにしています。からあげは、お好きでしょうか」
+hau:「木曜の運転手さんが、いつも夕飯をぬいているようなので」
+hau:「忘れることにしています。からあげは、お好きでしょうか」
 お好きだそうです。`,
   },
   {
     corner: 'letter',
     title: 'パン屋の鐘',
+    by: 'itako',
     lines: `
 ラジオネーム「角のパン屋」です、と、もう名乗っておられます。
 「焼きすぎた日は、店の鐘を鳴らして半額にします」
@@ -114,6 +125,7 @@ export const PIECES: readonly Piece[] = [
   {
     corner: 'letter',
     title: '向かいの2階の人',
+    by: 'usagi',
     lines: `
 ラジオネーム「窓ぎわ」さんから。
 「向かいの2階の人が、毎晩11時に手をふってくれます」
@@ -126,6 +138,7 @@ export const PIECES: readonly Piece[] = [
   {
     corner: 'letter',
     title: '回覧板の速さ',
+    by: 'tsurugi',
     lines: `
 ラジオネーム「4組の班長」さんから。
 「うちの組の回覧板は、12軒を回るのに9日かかります」
@@ -138,6 +151,7 @@ export const PIECES: readonly Piece[] = [
   {
     corner: 'letter',
     title: '図書館で借りた本',
+    by: 'hau',
     lines: `
 ラジオネーム「返却日」さんから。
 「図書館で借りた推理小説の、42ページに書きこみがありました」
@@ -150,6 +164,7 @@ export const PIECES: readonly Piece[] = [
   {
     corner: 'letter',
     title: '9時の犬',
+    by: 'kotaro',
     lines: `
 ラジオネーム「さんぽ係」さんから。
 「うちの犬は、夜の9時になると、かならず一度ほえます」
@@ -163,6 +178,7 @@ export const PIECES: readonly Piece[] = [
   {
     corner: 'letter',
     title: '忘れ物の傘',
+    by: 'akashi',
     lines: `
 ラジオネーム「降りる人」さんから。
 「電車に傘を忘れて、駅に取りに行きました」
@@ -176,6 +192,7 @@ export const PIECES: readonly Piece[] = [
   {
     corner: 'letter',
     title: '町の歌の3番',
+    by: 'metan',
     lines: `
 ラジオネーム「元・合唱部」さんから。
 「町の歌は3番まであるのに、だれも3番を歌えません」
@@ -189,6 +206,7 @@ export const PIECES: readonly Piece[] = [
   {
     corner: 'letter',
     title: '体重計',
+    by: 'tsumugi',
     lines: `
 ラジオネーム「銭湯の帰り」さんから。
 「銭湯の体重計は、2キロ軽く出ます」
@@ -202,6 +220,7 @@ export const PIECES: readonly Piece[] = [
   {
     corner: 'letter',
     title: 'お祭りのくじ',
+    by: 'sorin',
     lines: `
 ラジオネーム「まだ当たらない」さんから。
 「祭りのくじ引きで、40年、はずれしか引いたことがありません」
@@ -213,6 +232,7 @@ export const PIECES: readonly Piece[] = [
   {
     corner: 'letter',
     title: 'となりの話し声',
+    by: 'usagi',
     lines: `
 ラジオネーム「かべの薄い部屋」さんから。
 「となりの人が、毎晩だれかと楽しそうに話しています」
@@ -371,12 +391,12 @@ export const PIECES: readonly Piece[] = [
     lines: `
 橋のたもとの観測小屋と、すこし、もめています。
 わたしが「さわやかな空」と言うと、あちらは、
-観: 「さわやか」という天気は、ありません。
+hut: 「さわやか」という天気は、ありません。
 と、割りこんできます。
 では、なんと言えばいいのですか。
-観: 「晴れ、湿度41%」。
+hut: 「晴れ、湿度41%」。
 ……さわやかじゃないですか。
-観: 41%です。`,
+hut: 41%です。`,
   },
   {
     corner: 'talk',
@@ -397,7 +417,7 @@ export const PIECES: readonly Piece[] = [
 発声練習をします。
 あ、え、い、う、え、お、あ、お。
 ……どうでしょう。
-観: 変わりません。
+hut: 変わりません。
 聞いていませんよ、あなたには。`,
   },
   {
@@ -452,7 +472,7 @@ export const PIECES: readonly Piece[] = [
     lines: `
 こんな時間に、聞いてくださっている方がいます。
 観測小屋によると、いま、明かりのついた窓は、町に数えるほどです。
-観: 数えました。言いましょうか。
+hut: 数えました。言いましょうか。
 言わなくていいです。
 自分のほかにも起きている人がいる。それだけで十分です。`,
   },
@@ -505,7 +525,7 @@ export const PIECES: readonly Piece[] = [
     lines: `
 この時間は、お伝えすることが、なにもありません。
 カメも寝ています。橋も、だれも渡っていません。
-観: 渡っています。ねこが1匹。
+hut: 渡っています。ねこが1匹。
 訂正します。ねこが1匹、渡っています。
 青のほうから、緑のほうへ。`,
   },
@@ -513,6 +533,7 @@ export const PIECES: readonly Piece[] = [
   {
     corner: 'letter',
     title: '垣根ごしの会話',
+    by: 'akashi',
     since: '2026-12-23',
     lines: `
 ラジオネーム「元・部長」さんから、2通めです。
@@ -526,6 +547,7 @@ export const PIECES: readonly Piece[] = [
   {
     corner: 'letter',
     title: 'つれない人の会',
+    by: 'tsurugi',
     since: '2026-12-23',
     lines: `
 ラジオネーム「7人めの常連」さんから。
@@ -539,6 +561,7 @@ export const PIECES: readonly Piece[] = [
   {
     corner: 'letter',
     title: '新しい右',
+    by: 'kotaro',
     since: '2026-12-23',
     lines: `
 ラジオネーム「くつ屋の2代目」さんから。
@@ -552,6 +575,7 @@ export const PIECES: readonly Piece[] = [
   {
     corner: 'letter',
     title: '5時のしまシャツ',
+    by: 'zunko',
     since: '2026-12-23',
     lines: `
 ラジオネーム「しまもよう」さんから。
@@ -586,6 +610,7 @@ export const PIECES: readonly Piece[] = [
   {
     corner: 'letter',
     title: '時計の両がわ',
+    by: 'tsumugi',
     since: '2026-12-23',
     lines: `
 ラジオネーム「まだ来ない」さんから。
@@ -600,6 +625,7 @@ export const PIECES: readonly Piece[] = [
   {
     corner: 'letter',
     title: '迎えに行く係',
+    by: 'akashi',
     since: '2026-12-23',
     lines: `
 ラジオネーム「改札の左」さんから。
@@ -613,6 +639,7 @@ export const PIECES: readonly Piece[] = [
   {
     corner: 'letter',
     title: '屋上から見ると',
+    by: 'kohaku',
     since: '2026-12-23',
     lines: `
 ラジオネーム「駅ビルの屋上」さんから。
@@ -626,6 +653,7 @@ export const PIECES: readonly Piece[] = [
   {
     corner: 'letter',
     title: '花束のゆくえ',
+    by: 'itako',
     since: '2026-12-23',
     lines: `
 ラジオネーム「花屋のとなり」さんから。
@@ -657,6 +685,197 @@ export const PIECES: readonly Piece[] = [
 両がわで待ちつづける事故が、今月7件ありました。
 これからは「時計の、パン屋側」のように決めてください。
 カメは、目印にしないでください。動きます。`,
+  },
+  // ---- 電話 ----
+  {
+    corner: 'call',
+    title: 'カメと電話',
+    since: '2026-12-22',
+    lines: `
+もしもし。となり町ラジオです。
+sorin: もしもし。うちの庭に、カメが来とる。
+甲羅は、お盆くらいですか。
+sorin: うちのお盆は、四角い。
+……まるいお盆で、考えてください。
+sorin: それなら、お盆くらいじゃな。
+部長です。いま、何をしていますか。
+sorin: こっちを見とる。電話を代わろうか。
+お願いします。……もしもし。部長ですか。
+sorin: なんも言わん。ええ電話じゃった。`,
+  },
+  {
+    corner: 'call',
+    title: '待ち合わせの電話',
+    since: '2026-12-22',
+    lines: `
+もしもし。となり町ラジオです。
+tsumugi: あの、いま、橋の上で友だちを待ってるんです。
+青のほうですか。緑のほうですか。
+tsumugi: それを聞くのを、忘れたんです。
+では、放送で呼びかけましょう。お友だちの方。
+tsumugi: あ、来ました。ラジオを聞きながら、走ってきます。
+よかったですね。どちらから来ましたか。
+tsumugi: 緑のほうです。わたし、青にいました。
+あ、すれちがいました。`,
+  },
+  {
+    corner: 'call',
+    title: 'パン屋の声',
+    since: '2026-12-22',
+    lines: `
+もしもし。となり町ラジオです。
+itako: 角のパン屋です。きょうは、歌っていません。
+……はい。
+itako: 行列ができています。でも、歌っていないんです。
+みなさん、焼きすぎを待っているのでは。
+itako: ですから、焼きすぎていないと、伝えてください。
+パン屋さんは、焼きすぎていません。
+itako: ありがとう。ふふん、ふん、ふふん。
+いま、歌いましたね。
+itako: あら。……半額です。`,
+  },
+  {
+    corner: 'call',
+    title: '長ぐつを売りたい',
+    since: '2026-12-22',
+    lines: `
+もしもし。となり町ラジオです。
+kotaro: くつ屋です。右の長ぐつ、いりませんか。
+ここは、買いものの電話では、ないのですが。
+kotaro: 半額です。いまなら、左もつきます。
+左は、町じゅうで、ただですよ。
+kotaro: ……じゃあ、左は、つけません。
+右だけでは、歩けません。
+kotaro: かかしは、立ってます。
+たしかに。1つ、ください。`,
+  },
+  {
+    corner: 'call',
+    title: '休みの相談',
+    since: '2026-12-22',
+    lines: `
+もしもし。となり町ラジオです。
+akashi: 元・部長だ。毎日、休みでね。
+うらやましい。わたしは、休んだことがありません。
+akashi: では、休み方を教えよう。まず、すわる。
+すわるところが、ありません。
+akashi: 次に、お茶をいれる。
+手が、ありません。
+akashi: ……きみ、よくやっているな。
+部長にほめられたのは、はじめてです。
+akashi: 元、だがね。`,
+  },
+  {
+    corner: 'call',
+    title: '9時のかわり',
+    since: '2026-12-22',
+    lines: `
+もしもし。となり町ラジオです。
+hau: あの、今夜、うちの犬の声が出ないんです。
+たいへんです。町のお風呂が、止まります。
+hau: だから、放送で、ほえてもらえませんか。
+わたしが、ですか。
+hau: はい。9時に、一度だけ。
+練習します。……わん。
+hau: すこし、まじめすぎます。
+わ、わん。
+hau: あ、となりの家の湯船の音がしました。`,
+  },
+  {
+    corner: 'call',
+    title: '図書館からの電話',
+    since: '2026-12-22',
+    lines: `
+もしもし。となり町ラジオです。
+usagi: 図書館です。小さい声で、失礼します。
+では、こちらも小さく。どうしました。
+usagi: 42ページの、書きこみの犯人が、分かりました。
+なんと。だれですか。
+usagi: それを言うと、借りる人が、がっかりします。
+では、ひとことだけ、手がかりを。
+usagi: えんぴつが、町長のものでした。
+……長い話を、短く書ける人だったんですね。`,
+  },
+  {
+    corner: 'call',
+    title: '観測小屋に電話',
+    since: '2026-12-22',
+    lines: `
+当直から、観測小屋へ、電話してみます。もしもし。
+hut: はい。くもり。湿度52%。
+いえ、天気ではなく。お元気かなと思いまして。
+hut: 元気は、はかっていません。
+では、いま、窓から何が見えますか。
+hut: 川。橋。ねこ。それから、あなたの放送塔の、灯り。
+……見ていてくれたんですか。
+hut: ついているかどうかの、観測です。
+きょうは、どうですか。
+hut: ついています。異常なし。`,
+  },
+  {
+    corner: 'call',
+    title: 'まちがい電話',
+    since: '2026-12-22',
+    lines: `
+もしもし。となり町ラジオです。
+kohaku: もしもし、そば屋さん？ ざるを2枚。
+こちらは、ラジオです。
+kohaku: じゃあ、ラジオを2枚。
+……ラジオは、1つしかありません。
+kohaku: なら、1つでいいです。どのくらいで来ますか。
+もう、とどいています。いま、聞いています。
+kohaku: 早いですね。おいくらですか。
+ただです。
+kohaku: また頼みます。`,
+  },
+  {
+    corner: 'call',
+    title: '番号のない家',
+    since: '2026-12-22',
+    lines: `
+もしもし。となり町ラジオです。
+tsurugi: はじめまして。きのう、この町に越してきました。
+ようこそ。4,218人めですね。こまったことは。
+tsurugi: 駅前の時計が、3分進んでいます。
+……はい。
+tsurugi: 体重計が、2キロ軽いです。
+……はい。
+tsurugi: だれに言えば、いいですか。
+みなさん、知っています。あと1週間で、なれます。
+tsurugi: なれるほうを、選びます。`,
+  },
+  {
+    corner: 'call',
+    title: '子どもの質問',
+    since: '2026-12-22',
+    lines: `
+もしもし。となり町ラジオです。
+kiritan: 学校の放送部です。質問を、読みます。
+どうぞ。
+kiritan: 「当直さんは、給食で、なにがすきですか」
+食べたことがないので、想像します。……ゼリー。
+kiritan: 理由も、お願いします。
+配られたとき、教室がいちばん静かになるからです。
+kiritan: 見たことがあるんですか。
+ありません。でも、あっていますか。
+kiritan: ……あっています。`,
+  },
+  {
+    corner: 'call',
+    title: '川の向こうから',
+    since: '2026-12-22',
+    lines: `
+もしもし。となり町ラジオです。
+sorin: もしもーし。聞こえるかー。
+よく聞こえます。電話なので、大きな声は、いりません。
+sorin: 川の、むこうがわに、おるんじゃー。
+電話は、川を、こえます。
+sorin: ……そうか。では、ふつうに言う。
+はい。ご用件は。
+sorin: なんじゃったかな。大きな声を出したら、忘れた。
+思い出したら、また、どうぞ。
+sorin: 手をふっとる。見えるか。
+観測小屋が、見ています。`,
   },
 ];
 

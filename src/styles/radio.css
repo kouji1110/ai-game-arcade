@@ -189,6 +189,26 @@
   margin: 0 0 12px;
 }
 
+.radio-about > :last-child {
+  grid-column: 1 / -1;
+}
+
+.radio-credits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+}
+
+.radio-credits li {
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+}
+
 /* On every other page while it plays. */
 .radio-mini {
   position: fixed;

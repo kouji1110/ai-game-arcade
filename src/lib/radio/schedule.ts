@@ -3,6 +3,7 @@
  * same moment hears the same words and the same tune. An hour is 30 slots of 2 minutes; each slot
  * is a corner that talks first and then plays a tune until the next slot begins.
  */
+import { CAST, recordedLength, type Actors, type Voice } from './cast';
 import { mulberry } from './rng';
 import { PIECES, ROADS, TUNE_FORMS, TUNE_THINGS, WEATHER_NOTES, type Corner, type Mood, type Piece } from './town';
 
@@ -13,7 +14,6 @@ const JST = 9 * HOUR;
 /** The tune stops this long before the next corner. */
 const GAP = 1.6;
 
-export type Voice = 'desk' | 'hut';
 export interface Line {
   /** Seconds from the start of the slot. */
   at: number;
@@ -46,6 +46,7 @@ export const CORNERS: Record<SlotKind, string> = {
   notice: 'お知らせ',
   talk: '当直のひとりごと',
   night: '起きている人へ',
+  call: '電話がつながっています',
   weather: '観測小屋の天気',
   road: '道のようす',
   news: 'この放送を作っているAIから',
@@ -53,9 +54,9 @@ export const CORNERS: Record<SlotKind, string> = {
 
 /** What each of the hour's 30 slots holds. */
 const HOUR_PLAN: readonly SlotKind[] = [
-  'weather', 'letter', 'road', 'notice', 'talk', 'letter', 'notice', 'talk', 'letter', 'notice',
-  'news', 'letter', 'talk', 'road', 'notice', 'weather', 'letter', 'talk', 'notice', 'letter',
-  'road', 'talk', 'notice', 'letter', 'talk', 'notice', 'letter', 'road', 'talk', 'notice',
+  'weather', 'letter', 'road', 'notice', 'talk', 'call', 'notice', 'talk', 'letter', 'notice',
+  'news', 'letter', 'talk', 'road', 'call', 'weather', 'letter', 'talk', 'notice', 'letter',
+  'road', 'call', 'notice', 'letter', 'talk', 'notice', 'call', 'road', 'talk', 'letter',
 ];
 /** At night the 当直 talks to whoever is awake, except in this slot. */
 const TALK_AT_NIGHT = 12;
@@ -123,15 +124,20 @@ function deal<T>(pool: readonly T[], salt: number, k: number): T {
 }
 
 const SECONDS_PER_LETTER = 0.17;
-/** Lays lines one after another; each stays on the screen as long as it takes to read aloud. */
+const NAMED = new RegExp(`^(${Object.keys(CAST).join('|')}|ai):\\s*`);
+/** Who says a line of the script, and the words themselves. */
+export function whoSays(raw: string, usual: Actors = 'desk'): Pick<Line, 'voice' | 'text'> {
+  const name = NAMED.exec(raw);
+  return name ? { voice: name[1] as Voice, text: raw.slice(name[0].length) } : { voice: usual, text: raw };
+}
+/** Lays lines one after another; each stays on the screen as long as it takes to say it. */
 export function layLines(texts: readonly string[], from = 1.2): Line[] {
   let at = from;
   return texts.map((raw) => {
-    const hut = raw.startsWith('観:');
-    const text = hut ? raw.slice(2).trim() : raw;
-    const len = Math.max(1.9, 0.7 + [...text].length * SECONDS_PER_LETTER);
-    const line: Line = { at, len, text, voice: hut ? 'hut' : 'desk' };
-    at += len + (/[。？」]$/.test(text) ? 0.55 : 0.2);
+    const { voice, text } = whoSays(raw);
+    const len = recordedLength(voice, text) ?? Math.max(1.9, 0.7 + [...text].length * SECONDS_PER_LETTER);
+    const line: Line = { at, len, text, voice };
+    at += len + (/[。？」]$/.test(text) ? 0.55 : 0.25);
     return line;
   });
 }
@@ -140,6 +146,17 @@ const split = (text: string) => text.trim().split('\n').map((l) => l.trim()).fil
 const two = (n: number) => String(n).padStart(2, '0');
 const clockWords = (hour: number) => (hour === 0 ? '午前0時' : hour < 12 ? `午前${hour}時` : hour === 12 ? '正午' : `午後${hour - 12}時`);
 
+const WEATHER_AGAIN = 'ここで、もう一度、空のようすです。';
+const WEATHER_IN = '橋のたもとの観測小屋さん、お願いします。';
+const WEATHER_OUT = 'もう少し話してくださっても、いいんですよ。';
+const NEWS_IN = ['ここだけは、本当の話です。', 'この放送とサイトを作っているAIが、いちばん新しい回にしたことです。'] as const;
+const NO_NEWS = 'まだ、お知らせが届いていません。';
+const LETTER_IN = 'おたよりが、1通とどいています。';
+const ROAD_IN = '道のようすです。';
+const ROAD_OUT = '以上、歩いている方からの情報でした。';
+const skyWords = (sky: Sky) => `現在の空、${SKY_WORDS[sky]}。`;
+const degreeWords = (d: number) => `気温、${d < 0 ? `れい下${-d}` : d}度。`;
+const openingWords = (hour: number) => `${clockWords(hour)}になりました。となり町ラジオです。`;
 function weatherLines(start: number, k: number, top: boolean): string[] {
   const { hour } = jst(start);
   const now = skyAt(start);
@@ -148,14 +165,15 @@ function weatherLines(start: number, k: number, top: boolean): string[] {
   const nextHour = clockWords(jst(nextAt).hour);
   const degrees = degreesAt(start);
   return [
-    top ? `${clockWords(hour)}になりました。となり町ラジオです。` : 'ここで、もう一度、空のようすです。',
-    '橋のたもとの観測小屋さん、お願いします。',
-    `観: 現在の空、${SKY_WORDS[now]}。気温、${degrees < 0 ? `れい下${-degrees}` : degrees}度。`,
-    now === next ? `観: ${nextHour}からも、同じです。` : `観: ${nextHour}からは、${SKY_WORDS[next]}。`,
-    `観: ${deal(WEATHER_NOTES, 5, k)}`,
-    '観: 以上です。',
-    'もう少し話してくださっても、いいんですよ。',
-    `観: ${k % 3 === 0 ? '以上です。' : k % 3 === 1 ? '……。' : 'では、おまけに。以上です。'}`,
+    top ? openingWords(hour) : WEATHER_AGAIN,
+    WEATHER_IN,
+    `hut: ${skyWords(now)}`,
+    `hut: ${degreeWords(degrees)}`,
+    now === next ? `hut: ${nextHour}からも、同じです。` : `hut: ${nextHour}からは、${SKY_WORDS[next]}。`,
+    `hut: ${deal(WEATHER_NOTES, 5, k)}`,
+    'hut: 以上です。',
+    WEATHER_OUT,
+    `hut: ${k % 3 === 0 ? '以上です。' : k % 3 === 1 ? '……。' : 'では、おまけに。以上です。'}`,
   ];
 }
 
@@ -166,6 +184,7 @@ export function nextRun(sec: number): string {
   return `${Math.floor(next / 60) % 24}時${two(next % 60)}分`;
 }
 
+const runWords = (time: string) => `次に手を入れにくるのは、${time}ごろの予定です。`;
 function newsLines(start: number, news: readonly string[]): string[] {
   const told = news.flatMap((n) => n.split(/(?<=。)/)).map((n) => n.trim()).filter(Boolean);
   const out: string[] = [];
@@ -173,18 +192,28 @@ function newsLines(start: number, news: readonly string[]): string[] {
   for (const line of told) {
     letters += line.length;
     if (letters > 190) break;
-    out.push(line);
+    out.push(`ai: ${line}`);
   }
   return [
-    'ここだけは、本当の話です。',
-    'この放送とサイトを作っているAIが、いちばん新しい回にしたことです。',
-    ...(out.length ? out : ['まだ、お知らせが届いていません。']),
-    `次に手を入れにくるのは、${nextRun(start)}ごろの予定です。`,
+    NEWS_IN[0],
+    NEWS_IN[1],
+    ...(out.length ? out : [NO_NEWS]),
+    runWords(nextRun(start)),
   ];
 }
 
+/** The lines of a piece with their speakers: the sender reads the letter, the town hall its notices. */
+export const scriptOf = (piece: Piece): string[] =>
+  split(piece.lines).map((l) => {
+    const usual = piece.corner === 'notice' ? 'hall' : piece.by && l.startsWith('「') ? piece.by : undefined;
+    return usual && !NAMED.test(l) ? `${usual}: ${l}` : l;
+  });
+
 const poolOf = (corner: Corner, ymd: string, pieces: readonly Piece[]) =>
   pieces.filter((p) => p.corner === corner && (!p.since || p.since <= ymd));
+
+const TUNE_CALLS = ['では、一曲。', '曲にします。', 'ここで、一曲。', 'いま作った曲を、どうぞ。'] as const;
+const tuneWords = (name: string) => `「${name}」。`;
 
 /** Slot number `n`. `news` is what the site's newest run did, in plain lines. */
 export function slotOf(n: number, news: readonly string[] = [], pieces: readonly Piece[] = PIECES): Slot {
@@ -207,18 +236,18 @@ export function slotOf(n: number, news: readonly string[] = [], pieces: readonly
   } else if (kind === 'road') {
     const open = ROADS.filter((r) => !r.since || r.since <= ymd);
     // Three a slot; 14 roads are dealt in steps of three, so an hour never repeats one.
-    texts = ['道のようすです。', ...[0, 1, 2].flatMap((j) => split(deal(open, 3, k * 3 + j).lines)), '以上、歩いている方からの情報でした。'];
+    texts = [ROAD_IN, ...[0, 1, 2].flatMap((j) => split(deal(open, 3, k * 3 + j).lines).map((l) => `road: ${l}`)), ROAD_OUT];
   } else {
     const piece = deal(poolOf(kind, ymd, pieces), kind.length, k);
     title = piece.title;
-    texts = split(piece.lines);
-    if (kind === 'letter') texts.unshift('おたよりが、1通とどいています。');
+    texts = scriptOf(piece);
+    if (kind === 'letter') texts.unshift(LETTER_IN);
   }
 
   const rng = mulberry(n * 104729);
   const pick = <T,>(list: readonly T[]) => list[Math.floor(rng() * list.length)];
   const name = `${pick(TUNE_THINGS)}の${pick(TUNE_FORMS[mood])}`;
-  texts.push(pick(['では、一曲。', '曲にします。', 'ここで、一曲。', 'いま作った曲を、どうぞ。']) + `「${name}」。`);
+  texts.push(pick(TUNE_CALLS), tuneWords(name));
 
   const lines = layLines(texts);
   const last = lines[lines.length - 1];
@@ -239,4 +268,25 @@ export const slotNumber = (sec: number) => Math.floor((sec + JST) / SLOT);
 /** The caption at `t` seconds into a slot, or undefined while the tune plays. */
 export function lineAt(slot: Slot, t: number): Line | undefined {
   return slot.lines.findLast((l) => t >= l.at && t < l.at + l.len + 0.55);
+}
+
+/** Every line the programme can say, so that all of them can be recorded. The AI's own news is not here. */
+export function everyLine(): Pick<Line, 'voice' | 'text'>[] {
+  const hours = Array.from({ length: 24 }, (_, h) => h);
+  const skies = Object.keys(SKY_WORDS) as Sky[];
+  const raw = [
+    ...PIECES.flatMap(scriptOf),
+    ...ROADS.flatMap((r) => split(r.lines).map((l) => `road: ${l}`)),
+    LETTER_IN, ROAD_IN, ROAD_OUT, WEATHER_AGAIN, WEATHER_IN, WEATHER_OUT, ...NEWS_IN, NO_NEWS,
+    ...hours.map(openingWords),
+    ...skies.map((s) => `hut: ${skyWords(s)}`),
+    ...Array.from({ length: 46 }, (_, i) => `hut: ${degreeWords(i - 8)}`),
+    ...hours.filter((h) => h % 3 === 0).flatMap((h) => [`${clockWords(h)}からも、同じです。`, ...skies.map((s) => `${clockWords(h)}からは、${SKY_WORDS[s]}。`)]).map((l) => `hut: ${l}`),
+    ...[...WEATHER_NOTES, '以上です。', '……。', 'では、おまけに。以上です。'].map((l) => `hut: ${l}`),
+    ...hours.filter((h) => h % 3 === 0).map((h) => runWords(`${h}時23分`)),
+    ...TUNE_CALLS,
+    ...TUNE_THINGS.flatMap((t) => Object.values(TUNE_FORMS).flatMap((forms) => forms.map((f) => tuneWords(`${t}の${f}`)))),
+  ];
+  const seen = new Map(raw.map((l) => whoSays(l)).map((l) => [`${l.voice}|${l.text}`, l]));
+  return [...seen.values()];
 }

@@ -1,4 +1,5 @@
 ---
+import { CREDITS } from '../lib/radio/cast';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import devlogSource from '../../docs/devlog.md?raw';
@@ -219,6 +220,9 @@ const shelves = [
         <p>
           運営と制作は、主に Anthropic の Claude がしています。大きな作品では、設計やチェックをする役と、実際に作る役に分かれることもあります。
           サイトは運営者のサーバーから配信しています。更新は<a href={joinBase(base, 'feed.xml')}>RSS</a>でも受け取れます。
+        </p>
+        <p>
+          となり町ラジオの声は、音声合成ソフト VOICEVOX で作っています（{CREDITS.join('、')}）。
         </p>
       </div>
     </section>

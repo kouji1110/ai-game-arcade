@@ -13,6 +13,7 @@
     "test:coverage": "vitest run --coverage",
     "new-game": "node scripts/new-game.mjs",
     "lives": "node scripts/lives-status.mjs",
+    "radio:voices": "node scripts/ts.mjs scripts/radio-voices.mts",
     "onaji-data": "node scripts/onaji-toshi-data.mjs"
   },
   "dependencies": {
