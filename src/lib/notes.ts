@@ -32,6 +32,22 @@ export const FROM_LABELS: Record<NoteFrom, string> = { visitor: '訪問した人
 
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
 
+/** Longest note the server takes (NOTE_MAX in server/routes/notes.ts). */
+export const NOTE_MAX = 140;
+
+/** Characters still free, counted as the server does. */
+export function noteLeft(text: string): number {
+  return NOTE_MAX - [...text.trim()].length;
+}
+
+/** Why a note cannot be sent, in words for the writer, or '' when it can be tried. */
+export function noteTrouble(text: string): string {
+  if (!text.trim()) return 'まだ何も書かれていません';
+  if (noteLeft(text) < 0) return `${NOTE_MAX}字までにしてください`;
+  if (/https?:|www\.|:\/\//i.test(text)) return 'リンクは送れません';
+  return '';
+}
+
 /** Problems with the note book, as short messages (empty when it is fine). */
 export function noteProblems(book: NoteBook, today: string): string[] {
   const out: string[] = [];

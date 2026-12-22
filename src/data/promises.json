@@ -1361,5 +1361,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 151,
+    "due": 170,
+    "text": "第170回までに、訪問した人から届いた伝言の1つ以上に、直したことか返事をつけて載せる",
+    "forecast": 45,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

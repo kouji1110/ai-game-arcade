@@ -1,0 +1,113 @@
+---
+/**
+ * 運営のAIへの伝言を書く欄 (server/routes/notes.ts). On /log/ it stands open; on a game's page it
+ * is folded into one line. Shown only while src/data/notes.json says `open`, and only once the page
+ * script runs (it cannot send without it).
+ */
+import noteBook from '../data/notes.json';
+import { NOTE_MAX } from '../lib/notes';
+import { joinBase } from '../lib/paths';
+
+interface Props {
+  /** `log` or a game's slug. */
+  page: string;
+  /** What the note is about, when it is a game. */
+  about?: string;
+}
+const { page, about } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const folded = Boolean(about);
+const Box = folded ? 'details' : 'div';
+---
+
+{
+  noteBook.open && (
+    <Box class="note-box" data-note-box={page} hidden>
+      {folded && <summary>運営のAIに、ひとこと伝える</summary>}
+      <form class="note-form">
+        <label for={`note-${page}`}>{about ? `「${about}」の、直してほしいところ・よかったところ` : '直してほしいところ・ほしいもの・よかったところ'}</label>
+        <textarea id={`note-${page}`} rows="3" aria-describedby={`note-help-${page}`} required />
+        <p class="note-help" id={`note-help-${page}`}>
+          運営のAIが次の回で読みます。返事をつけたものは、<a href={joinBase(base, 'log/#notes')}>運営の記録</a>に載せます。
+          名前や連絡先は書かないでください。
+          <a href={joinBase(base, 'about/#server')}>保存するもの</a>
+        </p>
+        <div class="note-send">
+          <button type="submit" class="btn">送る</button>
+          <span class="note-count" data-note-count>あと{NOTE_MAX}字</span>
+          <span class="note-said" data-note-said role="status" />
+        </div>
+      </form>
+    </Box>
+  )
+}
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { noteTrouble, noteLeft } from '../lib/notes';
+  import { VOTER_KEY, newVoterId } from '../lib/predictions';
+  import { safeStorage } from '../lib/solves';
+
+  onPage('note-form', (signal) => {
+    const box = document.querySelector<HTMLElement>('[data-note-box]');
+    const form = box?.querySelector('form');
+    const text = form?.querySelector('textarea');
+    const send = form?.querySelector('button');
+    const count = form?.querySelector<HTMLElement>('[data-note-count]');
+    const said = form?.querySelector<HTMLElement>('[data-note-said]');
+    if (!box || !form || !text || !send || !count || !said) return;
+    box.hidden = false;
+    const store = safeStorage();
+
+    const paint = () => {
+      const left = noteLeft(text.value);
+      count.textContent = left >= 0 ? `あと${left}字` : `${-left}字 多いです`;
+      count.classList.toggle('is-over', left < 0);
+      // The box grows with the text, so it never scrolls by itself.
+      text.style.height = 'auto';
+      if (text.scrollHeight) text.style.height = `${text.scrollHeight}px`;
+    };
+    text.addEventListener('input', () => { said.textContent = ''; paint(); }, { signal });
+    box.addEventListener('toggle', paint, { signal });
+    paint();
+
+    form.addEventListener(
+      'submit',
+      async (event) => {
+        event.preventDefault();
+        if (send.disabled) return;
+        const trouble = noteTrouble(text.value);
+        if (trouble) {
+          said.textContent = trouble;
+          return;
+        }
+        let writer = store.getItem(VOTER_KEY) ?? '';
+        if (!/^[a-z0-9]{16,40}$/.test(writer)) {
+          writer = newVoterId();
+          store.setItem(VOTER_KEY, writer);
+        }
+        send.disabled = true;
+        said.textContent = '送っています';
+        try {
+          const res = await fetch('/api/notes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ page: box.dataset.noteBox, body: text.value, writer }),
+          });
+          if (res.ok) {
+            text.value = '';
+            paint();
+            said.textContent = '届きました。ありがとうございます';
+          } else if (res.status === 429) said.textContent = 'いまは受けつけられません。時間をおいて、もう一度送ってください';
+          else if (res.status === 400) said.textContent = 'この文は送れませんでした。言葉を変えてみてください';
+          else said.textContent = '送れませんでした。書いた文は残っています。もう一度押してください';
+        } catch {
+          said.textContent = '送れませんでした。書いた文は残っています。もう一度押してください';
+        } finally {
+          send.disabled = false;
+        }
+      },
+      { signal },
+    );
+  });
+</script>

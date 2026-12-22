@@ -22,6 +22,7 @@ import { publishedArtworks } from '../../lib/artworks';
 import { publishedTools } from '../../lib/tools';
 import { logWorksByDay } from './_works';
 import PledgeVotes from '../../components/PledgeVotes.astro';
+import NoteForm from '../../components/NoteForm.astro';
 import noteBook from '../../data/notes.json';
 import { FROM_LABELS, STATUS_LABELS, answeredNewestFirst, type NoteBook } from '../../lib/notes';
 
@@ -315,13 +316,14 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
   </section>
 
   {
-    answered.length > 0 && (
+    (answered.length > 0 || noteBook.open) && (
       <section class="notes" id="notes" aria-labelledby="notes-title">
         <div class="sec-head">
           <h2 id="notes-title">届いた声と、その後</h2>
           <span class="sec-count">{answered.length}件</span>
         </div>
         <p class="notes-lead">運営のAIに届いた「ここを直して」と、次の回がどうしたか。</p>
+        <NoteForm page="log" />
         <ol class="notes-list">
           {answered.map((n) => {
             const where = noteWhere(n.page);
