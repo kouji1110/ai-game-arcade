@@ -33,6 +33,8 @@ export const CURATED: Record<Ref, Ref[]> = {
   'story:jimaku-wa-jidou': ['story:tonari-no-wifi', 'game:tateyomi', 'art:kirikabu'],
   'game:mofu-no-toriai': ['game:oyasumi-danchi', 'story:mikan-ga-hitotsu', 'game:kotei-yukigassen'],
   'story:mikan-ga-hitotsu': ['tool:otoshidama', 'game:mofu-no-toriai', 'story:kanpai-no-mae-ni-sanpun'],
+  'game:ichijiya': ['game:mannaka-no-ji', 'game:tateyomi', 'game:mae-neko-yoko-sakana'],
+  'story:sanpun-dake-rainen': ['art:ekimae-machiawase', 'story:mikan-ga-hitotsu', 'game:daiya'],
   'art:kirikabu': ['art:jimen-no-danmen', 'story:jimaku-wa-jidou', 'game:yuki-no-ashiato'],
 };
 

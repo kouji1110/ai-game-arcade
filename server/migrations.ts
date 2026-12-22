@@ -55,4 +55,15 @@ export const migrations: readonly Migration[] = [
     );
     create index notes_day on notes (day)`,
   },
+  {
+    // みんなでつく除夜の鐘: one row per stroke. Which want, and whether it was let go. No id.
+    id: '005-kane',
+    sql: `create table kane_strokes (
+      round integer not null,
+      want integer not null,
+      let_go integer not null check (let_go in (0, 1)),
+      struck_at integer not null,
+      primary key (round, want)
+    )`,
+  },
 ];

@@ -129,6 +129,15 @@ export const BOOK_ART: Readonly<Record<string, BookArt>> = {
       <rect x="8" y="284" width="128" height="30" rx="6" fill="${INK}"/>
       <path d="M24 299H56M70 299H120" stroke="${HI}" stroke-width="8" stroke-linecap="round"/></g>`,
   },
+  'sanpun-dake-rainen': {
+    ground: 'ink',
+    what: '0時3分前と0時を、いっしょに指す駅の時計',
+    svg: `<path d="M64 196H80V330H64Z" fill="${GREY}"/><circle cx="72" cy="142" r="62" fill="${PAPER}"/>
+      <path d="M72 142 72 80A62 62 0 0 0 52.8 83Z" fill="${HI}"/>
+      ${range(12).map((i) => `<path d="M72 88V96" stroke="${INK}" stroke-width="4" transform="rotate(${i * 30} 72 142)"/>`).join('')}
+      <path d="M72 142V104" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M72 142 57 94" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="72" cy="142" r="6" fill="${INK}"/>`,
+  },
   'mikan-ga-hitotsu': {
     ground: 'mist',
     what: '空の木箱の前に、みかんが一つ',

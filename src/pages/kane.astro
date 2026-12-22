@@ -1,0 +1,395 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DESIRES, STROKES } from '../lib/kane';
+import { storyPath } from '../lib/paths';
+
+const base = import.meta.env.BASE_URL;
+
+// Places in the 1200×600 picture, the same for everybody. Stars keep clear of the bell house on the right.
+const mix = (n: number) => {
+  const x = Math.sin(n * 127.1 + 11.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+const stars = Array.from({ length: STROKES }, (_, i) => {
+  // From the bell outwards, so that a phone, which shows the right part, sees the first ones.
+  const col = 17 - Math.floor(i / 6);
+  const row = (i * 5) % 6;
+  return { x: 26 + col * 45 + mix(i) * 34, y: 24 + row * 44 + mix(i + 200) * 34, r: 1.8 + mix(i + 400) * 2.4 };
+});
+// Windows: 18 houses along the foot of the mountain, six windows each.
+const houses = Array.from({ length: 18 }, (_, i) => ({ x: 14 + i * 44 + (i % 3) * 3, h: 50 + mix(i + 70) * 22 }));
+const windows = Array.from({ length: STROKES }, (_, i) => {
+  const h = houses[17 - ((i * 7) % 18)];
+  const k = Math.floor(i / 18);
+  return { x: h.x + 5 + (k % 3) * 10, y: 600 - h.h + 10 + Math.floor(k / 3) * 15 };
+});
+---
+
+<BaseLayout
+  title="みんなでつく除夜の鐘"
+  description="鐘を1回つくと、「最後の1個の唐揚げを、見つめる」のような小さな煩悩が1つ出てきます。手ばなすか、まだ持っておくか。来た人みんなで108回をつき、残った煩悩が一覧になります。"
+>
+  <section class="kn" data-kane data-wants={JSON.stringify(DESIRES)}>
+    <header class="kn-head">
+      <h1><span class="nw">みんなでつく</span><span class="nw">除夜の鐘</span></h1>
+      <p>1回つくと、だれかの煩悩が1つ出てきます。手ばなせば星に、持っておけば町の明かりになります。</p>
+    </header>
+
+    <div class="kn-stage">
+      <svg class="kn-pic" viewBox="0 0 1200 600" preserveAspectRatio="xMaxYMax slice" role="img" aria-label="雪の夜の山寺。鐘つき堂の下に、大きな鐘と、つるした丸太がある">
+        <rect width="1200" height="600" fill="#141a30"></rect>
+        <g data-stars>
+          {stars.map((s) => <circle cx={s.x.toFixed(1)} cy={s.y.toFixed(1)} r={s.r.toFixed(1)} />)}
+        </g>
+        <path d="M0 420 150 318 270 396 430 268 610 410 720 352 900 470 1200 400V600H0Z" fill="#1f2846"></path>
+        <path d="M430 268 384 307l24-4 18 14 20-16 28 6ZM150 318l-34 24 22-3 14 10 16-12 14 2Z" fill="#3a4872"></path>
+        <path d="M0 520q300-60 620-20t580-60v160H0Z" fill="#2b3557"></path>
+        <g fill="#10142a">
+          {houses.map((h) => <path d={`M${h.x - 4} ${600 - h.h}l21-15 21 15h-4v${h.h}h-34v-${h.h}Z`} />)}
+        </g>
+        <g data-windows>
+          {windows.map((w) => <rect x={w.x} y={w.y} width="7" height="9" />)}
+        </g>
+        <!-- 鐘つき堂 -->
+        <path d="M800 600V566q200-26 400 0v34Z" fill="#dfe6f2"></path>
+        <g fill="#0d1022">
+          <path d="M828 570h372v24H828Z"></path>
+          <path d="M852 196h20v376h-20ZM1150 196h20v376h-20Z"></path>
+          <path d="M846 232h330v16H846Z"></path>
+          <path d="M786 208q90-20 146-108h160q42 74 108 98v18H786Z"></path>
+        </g>
+        <path d="M786 208q90-20 146-108h160q42 74 108 98l-30-4q-60-26-86-70H944q-50 66-120 84Z" fill="#dfe6f2"></path>
+        <g data-rings fill="none" stroke="#ffe500" stroke-width="3"></g>
+        <g data-bell>
+          <path d="M1042 246v26" stroke="#0d1022" stroke-width="8"></path>
+          <path d="M1026 278q0-18 16-18t16 18" fill="none" stroke="#5f8f82" stroke-width="9"></path>
+          <path d="M982 470q6-90 12-140 6-52 48-52t48 52q6 50 12 140Z" fill="#5f8f82"></path>
+          <path d="M976 466h132v18H976Z" fill="#456d63"></path>
+          <path d="M993 336h98M988 392h108M985 432h114M1024 336v96M1060 336v96" stroke="#456d63" stroke-width="4" fill="none"></path>
+          <path d="M1003 312h.1M1018 306h.1M1034 304h.1M1050 304h.1M1066 306h.1M1081 312h.1" stroke="#83b3a5" stroke-width="8" stroke-linecap="round"></path>
+          <circle cx="1003" cy="412" r="11" fill="#c9a34a"></circle>
+        </g>
+        <g data-log>
+          <path d="M858 248V406M944 248V406" stroke="#cbb890" stroke-width="4"></path>
+          <rect x="826" y="396" width="150" height="26" rx="8" fill="#b98350"></rect>
+          <path d="M966 396h6q4 0 4 5v16q0 5-4 5h-6Z" fill="#8a5a30"></path>
+          <path d="M852 396h12v26h-12ZM938 396h12v26h-12Z" fill="#dfe6f2"></path>
+        </g>
+      </svg>
+
+      <div class="kn-say" aria-live="polite">
+        <p class="kn-no" data-no></p>
+        <p class="kn-want" data-want></p>
+      </div>
+    </div>
+
+    <div class="kn-ctl">
+      <p class="kn-line" data-line>押しつづけると丸太を引き、はなすとつきます</p>
+      <div class="kn-btns">
+        <button type="button" class="btn btn-hi kn-pull" data-pull><span data-pull-word>鐘をつく</span></button>
+        <button type="button" class="btn kn-go" data-let hidden>手ばなす</button>
+        <button type="button" class="btn kn-stay" data-stay hidden>持っておく</button>
+        <button type="button" class="btn btn-hi" data-round hidden>次の108回を始める</button>
+      </div>
+      <noscript><p>鐘をつくには JavaScript が必要です。</p></noscript>
+    </div>
+  </section>
+
+  <section class="kn-list" data-kept-sec hidden aria-labelledby="kn-kept">
+    <div class="sec-head"><h2 id="kn-kept">まだ持っておくことになったもの</h2><span class="sec-count" data-kept-n></span></div>
+    <ul data-kept></ul>
+  </section>
+  <section class="kn-list" data-gone-sec hidden aria-labelledby="kn-gone">
+    <div class="sec-head"><h2 id="kn-gone">手ばなしたもの</h2><span class="sec-count" data-gone-n></span></div>
+    <ul data-gone></ul>
+  </section>
+  <section class="kn-list" data-before-sec hidden aria-labelledby="kn-before">
+    <div class="sec-head"><h2 id="kn-before">前の108回で、最後まで残ったもの</h2><span class="sec-count" data-before-n></span></div>
+    <ul data-before></ul>
+  </section>
+
+  <section class="kn-about">
+    <p>鐘は1つだけで、来た人みんなでつきます。前の人がついた続きから始まり、108回になると、残ったものを書きのこして、また1回目にもどります。何回ついてもかまいません。</p>
+    <p>サーバーに残すのは「どの煩悩を、手ばなしたか、持っておいたか」と時刻だけです。</p>
+    <p class="kn-links"><a class="btn btn-quiet" href={storyPath(base, 'mikan-ga-hitotsu')}>この鐘つき堂の話「みかんが一つ足りない」を読む</a></p>
+  </section>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { EMPTY, STROKES, daysToEve, keptOf, nextWant, parseState, strike, type KaneState } from '../lib/kane';
+
+  onPage('kane', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-kane]');
+    if (!root) return;
+    const $ = <T extends Element = HTMLElement>(name: string) => document.querySelector<T>(`[data-${name}]`)!;
+    const wants = JSON.parse(root.dataset.wants ?? '[]') as string[];
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pull = $<HTMLButtonElement>('pull');
+    const letGo = $<HTMLButtonElement>('let');
+    const stay = $<HTMLButtonElement>('stay');
+    const again = $<HTMLButtonElement>('round');
+    const log = $<SVGGElement>('log');
+    const bell = $<SVGGElement>('bell');
+    const rings = $<SVGGElement>('rings');
+    const starEls = [...$('stars').children];
+    const windowEls = [...$('windows').children];
+
+    let state: KaneState = EMPTY;
+    let alone = false; // the server did not answer
+    let ready = false;
+    let want: number | undefined;
+    let raf = 0;
+    signal.addEventListener('abort', () => {
+      cancelAnimationFrame(raf);
+      void ac?.close();
+    });
+
+    /* ---- the picture ---- */
+    function show() {
+      starEls.forEach((el, i) => el.classList.toggle('on', state.strokes[i]?.[1] === 1));
+      windowEls.forEach((el, i) => el.classList.toggle('on', state.strokes[i]?.[1] === 0));
+      const kept = keptOf(state);
+      const gone = state.strokes.filter((s) => s[1] === 1).map((s) => s[0]);
+      fill('kept', kept);
+      fill('gone', gone);
+      fill('before', state.before);
+    }
+    function fill(name: string, ids: number[]) {
+      $(`${name}-sec`).hidden = !ids.length;
+      $(`${name}-n`).textContent = `${ids.length}個`;
+      $(name).replaceChildren(
+        ...[...ids].reverse().map((id) => {
+          const li = document.createElement('li');
+          li.textContent = wants[id];
+          return li;
+        }),
+      );
+    }
+    function idle(line?: string) {
+      const n = state.strokes.length;
+      const full = n >= STROKES;
+      pull.hidden = full;
+      again.hidden = !full;
+      letGo.hidden = stay.hidden = true;
+      $('no').textContent = full ? `${STROKES}回` : n ? `${n}回目まで、つきました` : 'まだ、だれもついていません';
+      $('want').textContent = full ? `残ったのは、${keptOf(state).length}個` : '';
+      if (line) $('line').textContent = line;
+      if (full) $('line').textContent = '108回つき終わりました。残ったものは、下に書いてあります';
+      show();
+    }
+
+    /* ---- the sound: a low note, a slow beat, and the metal on top ---- */
+    let ac: AudioContext | undefined;
+    function ring(power: number) {
+      try {
+        ac ??= new AudioContext();
+        void ac.resume();
+        const t = ac.currentTime + 0.01;
+        const out = ac.createGain();
+        out.gain.value = 0.16 + power * 0.2;
+        out.connect(ac.destination);
+        const parts: [number, number, number][] = [
+          [98, 0.5, 7], [98.9, 0.42, 7], [196.4, 0.34, 4.2], [237, 0.26, 3], [294, 0.16, 2.2], [411, 0.12, 1.3], [603, 0.08, 0.7], [890, 0.06, 0.35],
+        ];
+        for (const [f, v, len] of parts) {
+          const o = ac.createOscillator();
+          const g = ac.createGain();
+          o.frequency.value = f;
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(v, t + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0005, t + len * (0.7 + power * 0.4));
+          o.connect(g).connect(out);
+          o.start(t);
+          o.stop(t + len * 1.2);
+        }
+      } catch {
+        /* the bell still swings */
+      }
+    }
+
+    /* ---- pulling the log back, and letting it go ---- */
+    const BACK = 78; // how far the log goes back
+    let pulled = 0;
+    let holding = false;
+    let busy = false;
+    const setLog = (x: number) => log.setAttribute('transform', `translate(${x.toFixed(1)} ${(-Math.abs(x) * 0.09).toFixed(1)})`);
+    function hold() {
+      if (busy || holding || !ready) return;
+      holding = true;
+      const from = performance.now();
+      const step = (now: number) => {
+        if (!holding) return;
+        pulled = 1 - Math.exp(-(now - from) / 420);
+        setLog(-BACK * pulled);
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }
+    function release(cancelled = false) {
+      if (!holding) return;
+      holding = false;
+      cancelAnimationFrame(raf);
+      if (cancelled) {
+        pulled = 0;
+        setLog(0);
+        return;
+      }
+      busy = true;
+      const power = Math.max(0.35, pulled);
+      const from = performance.now();
+      const start = -BACK * pulled;
+      let hit = false;
+      let hitAt = 0;
+      const step = (now: number) => {
+        const t = now - from;
+        if (!hit) {
+          // A light tap first draws back by itself.
+          const x = pulled < 0.35 && t < 240 ? start - (BACK * 0.35 + start) * Math.sin((t / 240) * (Math.PI / 2)) : (pulled < 0.35 ? -BACK * 0.35 : start) * (1 - ((t - (pulled < 0.35 ? 240 : 0)) / 170) ** 2) + 0;
+          if (t >= (pulled < 0.35 ? 410 : 170)) {
+            hit = true;
+            hitAt = now;
+            struck(power);
+          } else setLog(x);
+        }
+        if (hit) {
+          const s = (now - hitAt) / 1000;
+          setLog(-BACK * 0.42 * power * Math.abs(Math.sin(s * 3.4)) * Math.exp(-s * 1.7));
+          bell.setAttribute('transform', `rotate(${(calm ? 0 : -3.2 * power * Math.sin(s * 5) * Math.exp(-s * 1.1)).toFixed(2)} 1042 250)`);
+          if (!calm) {
+            rings.innerHTML = [0, 0.35, 0.7]
+              .map((d) => s - d)
+              .filter((a) => a > 0 && a < 2.4)
+              .map((a) => `<circle cx="1042" cy="400" r="${(60 + a * 260).toFixed(0)}" opacity="${((1 - a / 2.4) * 0.7 * power).toFixed(2)}"/>`)
+              .join('');
+          }
+          if (s > 3.4) {
+            rings.innerHTML = '';
+            setLog(0);
+            bell.removeAttribute('transform');
+            return;
+          }
+        }
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }
+    function struck(power: number) {
+      pulled = 0;
+      ring(power);
+      navigator.vibrate?.(Math.round(40 * power));
+      want = nextWant(state, Math.random());
+      if (want === undefined) {
+        busy = false;
+        idle();
+        return;
+      }
+      $('no').textContent = `${state.strokes.length + 1}回目`;
+      $('want').textContent = wants[want];
+      const box = $('want');
+      box.classList.remove('in');
+      void box.offsetWidth;
+      box.classList.add('in');
+      $('line').textContent = 'この煩悩を、どうしますか';
+      pull.hidden = true;
+      letGo.hidden = stay.hidden = false;
+      letGo.focus({ preventScroll: true });
+    }
+
+    async function decide(go: boolean) {
+      if (want === undefined) return;
+      const id = want;
+      want = undefined;
+      letGo.disabled = stay.disabled = true;
+      let taken = true;
+      if (!alone) {
+        try {
+          const res = await fetch('/api/kane', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ round: state.round, want: id, letGo: go }),
+            signal: AbortSignal.any([signal, AbortSignal.timeout(6000)]),
+          });
+          if (res.status === 429) {
+            letGo.disabled = stay.disabled = false;
+            want = id;
+            $('line').textContent = '少し間をおいてから、もう一度えらんでください';
+            return;
+          }
+          const data = (await res.json()) as { taken?: boolean };
+          const next = res.ok ? parseState(data) : undefined;
+          if (!next) throw new Error('no state');
+          taken = data.taken !== false;
+          state = next;
+        } catch {
+          if (signal.aborted) return;
+          alone = true;
+        }
+      }
+      if (alone) state = strike(state, id, go);
+      letGo.disabled = stay.disabled = false;
+      busy = false;
+      const focus = state.strokes.length >= STROKES ? again : pull;
+      idle(
+        !taken
+          ? 'ちょうど同じときに、ほかの人がつきました。もう一度どうぞ'
+          : alone
+            ? `${go ? '手ばなしました' : '持っておきます'}。いまはサーバーにつながらないので、この画面の中だけの鐘です`
+            : go
+              ? '手ばなしました。空に星が1つふえました'
+              : '持っておきます。町の窓に明かりが1つつきました',
+      );
+      focus.focus({ preventScroll: true });
+    }
+
+    async function load() {
+      ready = false;
+      try {
+        const res = await fetch('/api/kane', { signal: AbortSignal.any([signal, AbortSignal.timeout(6000)]) });
+        const next = res.ok ? parseState(await res.json()) : undefined;
+        if (!next) throw new Error('no state');
+        state = next;
+        alone = false;
+      } catch {
+        if (signal.aborted) return;
+        alone = true;
+        state = { ...EMPTY };
+      }
+      ready = true;
+      const jst = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
+      const days = daysToEve(jst);
+      idle(`${days === 0 ? '今夜は大みそか。' : days <= 31 ? `大みそかまで、あと${days}日。` : ''}押しつづけると丸太を引き、はなすとつきます`);
+    }
+
+    pull.addEventListener('pointerdown', (e) => {
+      if (e.button === 0) hold();
+    });
+    window.addEventListener('pointerup', () => release(), { signal });
+    window.addEventListener('pointercancel', () => release(true), { signal });
+    pull.addEventListener('contextmenu', (e) => e.preventDefault());
+    pull.addEventListener('keydown', (e) => {
+      if (e.key !== ' ' && e.key !== 'Enter') return;
+      e.preventDefault();
+      if (!e.repeat) hold();
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.key === ' ' || e.key === 'Enter') release();
+    }, { signal });
+    // Screen readers press without pointer or key events.
+    pull.addEventListener('click', () => {
+      if (!busy && !holding) {
+        hold();
+        release();
+      }
+    });
+    letGo.addEventListener('click', () => void decide(true));
+    stay.addEventListener('click', () => void decide(false));
+    again.addEventListener('click', () => {
+      if (alone) {
+        state = { round: state.round + 1, strokes: [], before: keptOf(state) };
+        idle('また1回目から始まります');
+      } else void load();
+    });
+    void load();
+  });
+</script>

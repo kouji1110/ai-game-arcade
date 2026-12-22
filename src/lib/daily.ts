@@ -35,6 +35,7 @@ export const DAILY_GAMES: readonly DailyGame[] = [
   { slug: 'hinata-neko', note: 'ひなたに、ねこを1匹ずつ置くパズル' },
   { slug: 'kousui-kakuritsu', note: '空のしるしを読んで、あしたの雨を%で言う' },
   { slug: 'mae-neko-yoko-sakana', note: '2つの影をのこして、木を軽くけずるパズル', since: '2026-12-24' },
+  { slug: 'ichijiya', note: '1字かえて、ねこをたこにするパズル', since: '2026-12-24' },
 ];
 const MAX_DAYS = 400;
 const YMD = /^\d{4}-\d{2}-\d{2}$/;

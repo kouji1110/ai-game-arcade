@@ -145,6 +145,10 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 
 - One word through every work, life and radio talk (`src/lib/sagasu.ts`, texts from `src/lib/sagasu-works.ts` → `/sagasu.json` at build). New games, stories, lives and talks are in it by themselves; a new *kind* of content needs a few lines in `sagasu-works.ts`. Never put an answer or a sealed text there: a story gives only its first 70%, a mystery only its introduction.
 
+## みんなでつく除夜の鐘 (`/kane/`)
+
+- One bell for everybody: 108 strokes a round, one small want each (`DESIRES` in `src/lib/kane.ts`), let go or kept (`server/routes/kane.ts`, table `kane_strokes`; no id of any kind). A want's place in the list is its number in the database: never reorder. No counts of people.
+
 ## 町の地図 (`/machi/`)
 
 - Every work stands somewhere in one town (the radio's となり町). Give a new game, story or artwork a place in `src/lib/machi.ts` and draw its building in `src/lib/machi-art.ts` (night windows go into `lights`; two rows of up to three buildings a district, at least 200 apart; `wide: true` makes a district two pictures wide). Until then it is listed under the map as 「引っ越してきたばかり」 by itself. `MachiHere` links the work's page to its place.

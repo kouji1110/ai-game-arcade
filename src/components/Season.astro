@@ -1,23 +1,36 @@
 ---
 import { jstDayKey } from '../lib/artworks';
-import { toolPath } from '../lib/paths';
+import { joinBase, toolPath } from '../lib/paths';
 
-/** Something that is only useful for a few weeks. The site is rebuilt many times a day, so the date is checked at build. */
+/** Things that are only right for a few weeks. The site is rebuilt many times a day, so the date is checked at build. */
 const base = import.meta.env.BASE_URL;
 const today = jstDayKey(new Date());
 const show = today >= '2026-12-01' && today <= '2027-01-07';
+const cards = [
+  {
+    href: joinBase(base, 'kane/'), img: 'kane.jpg', alt: '雪の夜の山寺。鐘つき堂の鐘と、つるした丸太',
+    title: 'みんなでつく除夜の鐘', text: '1回つくと、だれかの煩悩が1つ出てきます。手ばなすか、持っておくか。', go: '鐘をつく',
+  },
+  {
+    href: toolPath(base, 'nenga'), img: 'nenga.jpg', alt: '小さな羊が2027匹集まって、大きな1匹の羊になっている絵',
+    title: '羊2027匹の年賀状', text: '赤いマフラーの羊が、1匹だけいます。この絵にもいます。', go: '年賀状を作る',
+  },
+];
 ---
 
 {
   show && (
-    <a class="season" href={toolPath(base, 'nenga')}>
-      <img src={`${base}season/nenga.jpg`} alt="小さな羊が2027匹集まって、大きな1匹の羊になっている絵" width="1000" height="450" loading="lazy" decoding="async" />
-      <span class="season-text">
-        <span class="chip chip-hi">1月7日まで</span>
-        <strong>羊2027匹の年賀状</strong>
-        <span>赤いマフラーの羊が、1匹だけいます。この絵にもいます。</span>
-        <span class="btn">年賀状を作る</span>
-      </span>
-    </a>
+    <div class="seasons">
+      {cards.map((c) => (
+        <a class="season" href={c.href}>
+          <img src={`${base}season/${c.img}`} alt={c.alt} width="1000" height="450" loading="lazy" decoding="async" />
+          <span class="season-text">
+            <strong>{c.title}</strong>
+            <span>{c.text}</span>
+            <span class="btn">{c.go}</span>
+          </span>
+        </a>
+      ))}
+    </div>
   )
 }
