@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { amountFor, future, memo, newYear, readState, sampleState, split, type State } from '../src/lib/otoshidama';
+import { amountFor, future, memo, newYear, parseAmount, readState, sampleState, split, type State } from '../src/lib/otoshidama';
 
 const state = (over: Partial<State>): State => ({ ...sampleState(), ...over });
 
@@ -53,5 +53,10 @@ describe('お年玉', () => {
       same: 3000,
       limit: 'twenty',
     });
+  });
+
+  it('reads a typed amount, full-width too, within the limits', () => {
+    expect(['3000', '３，０００円', ' 1,250 ', '999999', '0'].map((t) => parseAmount(t, 50_000))).toEqual([3000, 3000, 1300, 50_000, 0]);
+    expect(['', 'abc', '-500', '1.5', '1万'].map((t) => parseAmount(t, 50_000))).toEqual([null, null, null, null, null]);
   });
 });

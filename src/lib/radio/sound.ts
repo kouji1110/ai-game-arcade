@@ -5,6 +5,7 @@
 import { lineKey, recordedLength } from './cast';
 import { writeTune, type MusicNote } from './music';
 import { SLOT, SLOTS_PER_HOUR, slotNumber, slotOf, type Line, type Slot } from './schedule';
+import { KNOCK_EVERY, isKnock, knocksIn } from './serial';
 import { japaneseVoice, readable } from './voice';
 
 const hz = (key: number) => 440 * 2 ** ((key - 69) / 12);
@@ -154,7 +155,16 @@ function pips(desk: Desk, slot: Slot): Cue[] {
   }));
 }
 
-interface Cue {
+/** Somebody's knuckles on a floor, a storey away. */
+export const knocks = (desk: Desk, lines: readonly Line[]): Cue[] =>
+  lines.filter((l) => isKnock(l.text)).flatMap((l) =>
+    Array.from({ length: knocksIn(l.text) }, (_, i) => {
+      const at = l.at + 0.15 + i * KNOCK_EVERY;
+      return { at, run: (when: number) => play(desk, { at, key: 0, len: 0.24, gain: 0.7, inst: 'thump' }, when) };
+    }),
+  );
+
+export interface Cue {
   /** Seconds from the start of the slot. */
   at: number;
   run: (when: number) => void;
@@ -163,7 +173,7 @@ interface Cue {
 /** The tune and the time signal of a slot, in order. The voices are laid by Radio. */
 export function cuesOf(desk: Desk, slot: Slot): Cue[] {
   const tune = writeTune(slot.tune).map((n): Cue => ({ at: slot.tune.at + n.at, run: (w) => play(desk, n, w) }));
-  return [...tune, ...pips(desk, slot)].sort((a, b) => a.at - b.at);
+  return [...tune, ...knocks(desk, slot.lines), ...pips(desk, slot)].sort((a, b) => a.at - b.at);
 }
 
 const TICK = 400;
@@ -310,6 +320,7 @@ export class Radio {
   }
 
   private byDevice(line: Line): boolean {
+    if (isKnock(line.text)) return false;
     return recordedLength(line.voice, line.text) === undefined || this.clips.get(lineKey(line.voice, line.text)) === 'missing';
   }
 

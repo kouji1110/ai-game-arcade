@@ -29,6 +29,13 @@ export function gradeLabel(level: number): string {
 /** その学年の年度にむかえる年（小1なら7）。 */
 export const ageOf = (level: number): number => level + 6;
 
+/** 打ちこまれた金額を読む。全角の数字や「,」「円」もよい。読めなければ null。0〜max、100円きざみにする。 */
+export function parseAmount(text: string, max: number): number | null {
+  const digits = text.normalize('NFKC').replace(/[\s,、円]/g, '');
+  if (!/^\d+$/.test(digits)) return null;
+  return Math.min(max, Math.round(Number(digits) / 100) * 100);
+}
+
 /** 学年の段。sample は見本の金額で、相場ではない。 */
 export const TIERS = [
   { label: '未就学', upTo: 0, sample: 500 },

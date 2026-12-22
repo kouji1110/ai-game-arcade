@@ -2,7 +2,7 @@
 import devlogSource from '../../docs/devlog.md?raw';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { parseDevlog } from '../lib/devlog';
-import { storiesPath } from '../lib/paths';
+import { storiesPath, tsuzukiPath } from '../lib/paths';
 import { CREDITS } from '../lib/radio/cast';
 import { SLOTS_PER_HOUR } from '../lib/radio/schedule';
 
@@ -45,6 +45,14 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       <span data-radio-kame>だれかが見ているあいだは動かないカメを、みんなで目をつぶって応援します。</span>
     </p>
 
+    <div class="radio-serial" data-radio-serial hidden>
+      <p>
+        <strong data-radio-serial-name>つづきの電話「上の階がうるさい」</strong>
+        <span data-radio-serial-when></span>
+      </p>
+      <a class="btn" href={tsuzukiPath(base)} data-radio-serial-go>この話のページ</a>
+    </div>
+
     <section class="radio-next" aria-labelledby="radio-next-title">
       <div class="sec-head"><h2 id="radio-next-title">このあとの放送</h2></div>
       <ol data-radio-next></ol>
@@ -73,15 +81,16 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
 <script>
   import { setCaption } from '../lib/film/player';
   import { onPage } from '../lib/page-life';
-  import type { Voice } from '../lib/radio/cast';
   import { drawTown } from '../lib/radio/draw';
   import { drawLive } from '../lib/radio/draw-live';
+  import { drawSerial } from '../lib/radio/draw-serial';
   import { EYES_SHUT, LAP, LIVE_FROM, cmWords, nextLive, walkedBy } from '../lib/radio/live';
   import { SLOT, jst, lineAt, slotNumber, slotOf, type Slot } from '../lib/radio/schedule';
   import { keepRadio, radioNow } from '../lib/radio/set';
+  import { EPISODES, SERIAL_TITLE, SERIAL_FROM, episodeOn, isKnock } from '../lib/radio/serial';
   import { Radio } from '../lib/radio/sound';
+  import { nameOf } from '../lib/radio/who';
 
-  const WHO: Partial<Record<Voice, string>> = { desk: '当直', hut: '観測小屋', hall: 'お知らせ係', road: '道の係', anc: '実況', ancw: '実況（小声）', akashi: '解説・元部長', ai: 'このサイトのAI' };
 
   onPage('radio', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-radio]');
@@ -143,8 +152,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       if (next !== words) {
         words = next;
         setCaption($('words'), next);
-        const guest = line?.voice === 'akashi' && slot.kind !== 'live' && slot.kind !== 'night';
-        $('who').textContent = line?.text === EYES_SHUT ? '目をつぶっています' : line ? ((guest ? undefined : WHO[line.voice]) ?? (slot.kind === 'call' ? '電話のむこう' : 'おたより')) : music ? 'いま作った曲' : '';
+        $('who').textContent = line?.text === EYES_SHUT ? '目をつぶっています' : line ? (isKnock(line.text) ? '電話のむこう' : nameOf(line.voice, slot.kind)) : music ? 'いま作った曲' : '';
       }
       const left = Math.ceil(SLOT - t);
       const wait = music ? `あと${left >= 60 ? `${Math.floor(left / 60)}分` : ''}${left % 60 || left < 60 ? `${left % 60}秒` : ''}で「${upNext}」` : '';
@@ -152,6 +160,13 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       peek.hidden = !slot.live || music;
       const kame = kameWords(sec);
       if ($('kame').textContent !== kame) $('kame').textContent = kame;
+      const { ymd } = jst(sec);
+      const today = episodeOn(ymd);
+      $('serial-name').textContent = `${today ? '毎時48分は、' : ''}つづきの電話「${SERIAL_TITLE}」`;
+      const story = today ? `きょうは第${today}回。1日1回、1分ほど、${EPISODES.length}回で終わります。` : ymd < SERIAL_FROM ? 'あすの0時から、1日1回、10日で終わる話です。' : '全10回、ぜんぶ聞けます。';
+      if ($('serial-when').textContent !== story) $('serial-when').textContent = story;
+      if (ymd >= SERIAL_FROM) $('serial-go').textContent = 'はじめから聞く';
+      $('serial').hidden = false;
       needle.style.left = `${((sec % 3600) / 3600) * 100}%`;
     };
 
@@ -181,7 +196,12 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       painted = now;
       const { live } = slot;
       if (live && clock() - slot.start < slot.tune.at) drawLive(ctx, canvas.width, canvas.height, clock(), { ...slot, live }, peeking, calm.matches);
-      else drawTown(ctx, canvas.width, canvas.height, clock(), slot, radio.playing, calm.matches);
+      else if (slot.episode && clock() - slot.start < slot.tune.at) {
+        const t = clock() - slot.start;
+        const said = slot.lines.findLastIndex((l) => t >= l.at);
+        const line = slot.lines[said];
+        drawSerial(ctx, canvas.width, canvas.height, clock(), { n: slot.episode, said, since: line ? t - line.at : 9, ...(line && t < line.at + line.len && { voice: line.voice }) }, calm.matches);
+      } else drawTown(ctx, canvas.width, canvas.height, clock(), slot, radio.playing, calm.matches);
     };
     const fit = () => {
       const dpr = Math.min(2, devicePixelRatio || 1);

@@ -4,6 +4,7 @@ export const READINGS: readonly (readonly [RegExp, string])[] = [
   // A person is かた; 夕方, 片方 and 休み方 stay as they are.
   [/(?<![夕片両み])方/g, 'かた'],
   [/つり人/g, 'つりびと'],
+  [/空き部屋/g, 'あきべや'],
   [/柵/g, 'さく'],
   [/助けよう/g, 'たすけよう'],
   [/大なわとび/g, 'おおなわとび'],

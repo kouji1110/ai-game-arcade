@@ -4,9 +4,10 @@ import { publishedArtworks } from './artworks';
 import { publishedGames, tagLabel } from './games';
 import { chaptersOf, lifeHues, plainLine, publishedPeople } from './lives';
 import { publishedMysteries } from './mysteries';
-import { artworkPath, gamePath, lifePath, mysteryPath, radioPath, storyPath, toolPath, usoPath } from './paths';
+import { artworkPath, gamePath, lifePath, mysteryPath, radioPath, storyPath, toolPath, tsuzukiPath, usoPath } from './paths';
 import { PIECES } from './radio/town';
-import { scriptOf } from './radio/schedule';
+import { scriptOf, whoSays } from './radio/schedule';
+import { EPISODES, SERIAL_TITLE, episodeScript, episodesOut } from './radio/serial';
 import { beforeTheEnd, plainLines, type SagasuWork } from './sagasu';
 import { publishedStories } from './stories';
 import { publishedTools } from './tools';
@@ -44,6 +45,9 @@ export async function sagasuWorks(base: string): Promise<SagasuWork[]> {
     ...said.map((p): SagasuWork => ({
       k: 'ラジオ', t: p.title, h: radioPath(base),
       l: scriptOf(p).map((s) => line(s.replace(/^[a-z0-9]+:\s*/, ''))),
+    })),
+    ...EPISODES.slice(0, episodesOut(Date.now() / 1000)).map((e, i): SagasuWork => ({
+      k: 'ラジオ', t: `${SERIAL_TITLE} 第${i + 1}回「${e.name}」`, h: tsuzukiPath(base), l: episodeScript(i + 1).map((s) => line(whoSays(s).text)),
     })),
     ...publishedArtworks(await getCollection('artworks')).map((a): SagasuWork => ({
       k: '絵', t: a.data.title, h: artworkPath(base, a.id), l: [a.data.description, ...a.data.note].map(line),

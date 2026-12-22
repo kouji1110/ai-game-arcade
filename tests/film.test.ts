@@ -101,9 +101,9 @@ describe.each(Object.entries(FILMS))('film of %s', (slug, film) => {
   });
 });
 
-describe('captions of 「ルシアの85年」', () => {
+describe.each(Object.entries(FILMS))('captions of the film of %s', (_, film) => {
   it('stay long enough to be read: at most six letters a second', () => {
-    for (const s of FILMS['lucia-berti'].shots) expect([...s.caption.replace('\n', '')].length / s.dur, s.id).toBeLessThanOrEqual(6);
+    for (const s of film.shots) expect([...s.caption.replace('\n', '')].length / s.dur, s.id).toBeLessThanOrEqual(6);
   });
 });
 

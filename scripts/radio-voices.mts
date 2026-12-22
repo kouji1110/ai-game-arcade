@@ -13,6 +13,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFile
 import { join } from 'node:path';
 import { CAST, lineKey, type Actors } from '../src/lib/radio/cast';
 import { everyLine } from '../src/lib/radio/schedule';
+import { isKnock } from '../src/lib/radio/serial';
 import { READINGS } from './radio-readings';
 
 const URL_ = process.env.VOICEVOX_URL ?? 'http://127.0.0.1:50021';
@@ -23,7 +24,7 @@ const RATE = 24_000;
 const LOUD = 0.085;
 
 const lengths = JSON.parse(readFileSync(LIST, 'utf8')) as Record<string, number>;
-const lines = everyLine().filter((l) => /[^…。、]/.test(l.text));
+const lines = everyLine().filter((l) => /[^…。、]/.test(l.text) && !isKnock(l.text));
 const fileOf = (key: string) => join(DIR, `${key}.mp3`);
 const missing = lines.filter((l) => !lengths[lineKey(l.voice, l.text)] || !existsSync(fileOf(lineKey(l.voice, l.text))));
 

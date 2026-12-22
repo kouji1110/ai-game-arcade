@@ -164,7 +164,7 @@
 }
 .od-steps li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 44px 5.2em 44px;
+  grid-template-columns: minmax(0, 1fr) 44px 6.4em 44px;
   align-items: center;
   gap: 6px;
   padding: 4px 4px 4px 14px;
@@ -172,11 +172,30 @@
   background: var(--bg);
   font-weight: 800;
 }
-.od-steps b {
+.od-yen {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 44px;
+}
+.od .od-yen input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
   font-family: var(--display);
   font-size: var(--fs-lg);
-  text-align: center;
+  font-weight: 800;
+  text-align: right;
   font-variant-numeric: tabular-nums;
+}
+.od-yen i {
+  font-style: normal;
 }
 .od-sq {
   min-width: 44px;
@@ -222,6 +241,32 @@
   padding: 8px 8px 8px 12px;
   border-radius: var(--r-md);
   background: var(--bg);
+}
+.od-gone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 8px 8px 14px;
+  border-radius: var(--r-md);
+  background: var(--hi-soft);
+  font-weight: 800;
+}
+.od-gone span {
+  min-width: 0;
+  word-break: auto-phrase;
+}
+.od-gone .btn {
+  flex: none;
+}
+.od-send p {
+  margin: 0 0 6px;
+}
+.od .od-sent {
+  font-weight: 800;
+}
+.od-sent:empty {
+  display: none;
 }
 .od .od-kid input[type='text'],
 .od .od-kid select {
@@ -474,5 +519,16 @@
   html[data-text='large'] .od-kid .od-remove {
     grid-column: 3;
     grid-row: 1;
+  }
+}
+/* いちばん細い画面も、学年の名前は上の段に。 */
+@media (max-width: 359px) {
+  .od-steps li {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    padding: 6px;
+  }
+  .od-steps span {
+    grid-column: 1 / -1;
+    padding-left: 8px;
   }
 }

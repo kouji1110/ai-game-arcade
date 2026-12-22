@@ -1,0 +1,210 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { radioPath } from '../../lib/paths';
+import { jst } from '../../lib/radio/schedule';
+import { EPISODES, SERIAL_TITLE, opensAt } from '../../lib/radio/serial';
+
+/** つづきの電話: the radio's story, one episode a day. Here the ones that are out can be heard again. */
+const base = import.meta.env.BASE_URL;
+const days = EPISODES.map((_, i) => jst(opensAt(i + 1)));
+---
+
+<BaseLayout
+  title={`${SERIAL_TITLE}（つづきの電話）`}
+  description="ラジオ局に、苦情の電話がかかってきました。「上の階が、あんたの放送を、うるさく流してる」。1日1回、1分ほど、10日で終わる、声と絵の話です。"
+>
+  <article class="tsuzuki" data-tsuzuki>
+    <a class="back" href={radioPath(base)}>となり町ラジオ</a>
+    <header class="radio-head">
+      <h1>{SERIAL_TITLE}</h1>
+      <p>ラジオ局にかかってくる、苦情の電話の話。1日1回、1分ほど、10日で終わります。</p>
+    </header>
+    <noscript><p>この話を聞くには JavaScript が必要です。</p></noscript>
+    <nav class="tsu-days" aria-label="回をえらぶ">
+      {days.map((d, i) => (
+        <button type="button" data-tsu-day={i + 1} disabled><span class="num">{i + 1}</span><small>{d.month}/{d.date}</small></button>
+      ))}
+    </nav>
+    <div class="radio-set">
+      <div class="radio-view"><canvas data-tsu-canvas role="img" aria-label="電話をかけている人の部屋と、放送局の机"></canvas></div>
+      <div class="radio-say">
+        <p class="radio-corner"><span data-tsu-no></span></p>
+        <p class="radio-line"><span class="radio-who" data-tsu-who></span><span data-tsu-words></span></p>
+        <div class="radio-keys">
+          <button type="button" class="btn btn-hi" data-tsu-play hidden>聞く</button>
+          <button type="button" class="btn tsu-again" data-tsu-next hidden>次の回へ</button>
+        </div>
+        <p class="radio-hint" data-tsu-hint></p>
+      </div>
+    </div>
+    <details class="tsu-text" data-tsu-text hidden>
+      <summary>この回を文字で読む</summary>
+      <dl data-tsu-lines></dl>
+    </details>
+    <p class="tsu-foot">ラジオでは、その日の回を毎時48分に流しています。声は VOICEVOX（剣崎雌雄・黒沢冴白・四国めたん・麒ヶ島宗麟・ナースロボ＿タイプＴ・九州そら）です。</p>
+  </article>
+</BaseLayout>
+
+<script>
+  import { setCaption } from '../../lib/film/player';
+  import { onPage } from '../../lib/page-life';
+  import { drawSerial, lastMoment, type SerialMoment } from '../../lib/radio/draw-serial';
+  import { EpisodePlayer } from '../../lib/radio/episode';
+  import { jst, layLines } from '../../lib/radio/schedule';
+  import { EPISODES, HEARD_KEY, SERIAL_TITLE, episodeScript, episodesOut, isKnock, opensAt, startAt } from '../../lib/radio/serial';
+  import { radioNow } from '../../lib/radio/set';
+  import { nameOf } from '../../lib/radio/who';
+
+  onPage('tsuzuki', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-tsuzuki]');
+    const $ = <T extends HTMLElement>(name: string) => root!.querySelector<T>(`[data-tsu-${name}]`)!;
+    const canvas = root?.querySelector<HTMLCanvasElement>('[data-tsu-canvas]');
+    const ctx = canvas?.getContext('2d');
+    if (!root || !canvas || !ctx) return;
+    // In dev only, /radio/tsuzuki/?at=2026-12-30T09:00 opens a later day.
+    const asked = import.meta.env.DEV ? Date.parse(`${new URLSearchParams(location.search).get('at')}:00+09:00`) : NaN;
+    const shift = Number.isFinite(asked) ? asked / 1000 - Date.now() / 1000 : 0;
+    const clock = () => Date.now() / 1000 + shift;
+    const play = $<HTMLButtonElement>('play');
+    const next = $<HTMLButtonElement>('next');
+    const text = $<HTMLDetailsElement>('text');
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-tsu-day]')];
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    let out = 0;
+    let n = 0;
+    let player: EpisodePlayer | undefined;
+    let ended = false;
+    let shown = '';
+
+    const heard = () => {
+      try {
+        return localStorage.getItem(HEARD_KEY);
+      } catch {
+        return null;
+      }
+    };
+    const remember = () => {
+      try {
+        if (n > Number(heard())) localStorage.setItem(HEARD_KEY, String(n));
+      } catch {
+        // Private windows: the page opens at the first episode again.
+      }
+    };
+    const dayWords = (i: number) => {
+      const d = jst(opensAt(i));
+      const today = jst(clock()).day;
+      return `${d.day === today + 1 ? 'あす' : d.day === today + 2 ? 'あさって' : `${d.month}月${d.date}日`}の0時`;
+    };
+    const say = (who: string, words: string) => {
+      if (shown === who + words) return;
+      shown = who + words;
+      $('who').textContent = who;
+      setCaption($('words'), words);
+    };
+    const keys = () => {
+      play.hidden = !n;
+      play.textContent = player?.playing ? '止める' : ended ? 'もう一度聞く' : player && player.t > 0 ? '続きを聞く' : 'この回を聞く';
+      next.hidden = !(ended && n < out);
+      $('hint').textContent = !n
+        ? '1回は1分ほど。出た回は、いつでも聞けます。'
+        : ended && n === out && n < EPISODES.length
+          ? `第${n + 1}回は、${dayWords(n + 1)}に出ます。`
+          : '音が出せないときは、下の「文字で読む」をどうぞ。';
+    };
+    const open = (i: number) => {
+      player?.close();
+      n = i;
+      player = i ? new EpisodePlayer(i) : undefined;
+      ended = false;
+      buttons.forEach((b, k) => (k + 1 === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+      $('no').textContent = i ? `第${i}回　${EPISODES[i - 1].name}` : 'まもなく';
+      say(i ? '' : 'つづきの電話', i ? `「${SERIAL_TITLE}」${i === 1 ? 'のはじまりです。' : 'のつづきです。'}` : `第1回は、${dayWords(1)}に出ます。`);
+      text.hidden = !i;
+      text.open = false;
+      if (i) {
+        $('lines').replaceChildren(
+          ...layLines(episodeScript(i)).flatMap((l) => {
+            const who = Object.assign(document.createElement('dt'), { textContent: isKnock(l.text) ? '' : nameOf(l.voice, 'serial') });
+            const words = Object.assign(document.createElement('dd'), { textContent: l.text });
+            return [who, words];
+          }),
+        );
+      }
+      keys();
+    };
+    const newDay = () => {
+      const now = episodesOut(clock());
+      if (now === out && n + out > 0) return;
+      const first = out === 0;
+      out = now;
+      buttons.forEach((b, k) => (b.disabled = k >= out));
+      if (first) open(startAt(heard(), out));
+      else keys();
+    };
+
+    let busy = false;
+    play.addEventListener('click', async () => {
+      if (!player || busy) return;
+      if (player.playing) player.pause();
+      else {
+        radioNow()?.stop();
+        if (ended) open(n);
+        busy = true;
+        play.textContent = '声を取りよせています';
+        await player.play();
+        busy = false;
+        if (signal.aborted) return;
+      }
+      keys();
+    });
+    next.addEventListener('click', () => {
+      open(n + 1);
+      play.click();
+    });
+    buttons.forEach((b, k) => b.addEventListener('click', () => open(k + 1)));
+
+    let frame = 0;
+    let painted = 0;
+    const paint = (now: number) => {
+      frame = requestAnimationFrame(paint);
+      if (now - painted < (calm.matches && !player?.playing ? 2000 : 32)) return;
+      painted = now;
+      let m: SerialMoment = { n: n || 1, said: -1, since: 9 };
+      if (player && ended) m = lastMoment(n);
+      else if (player) {
+        const t = player.t;
+        const said = player.lines.findLastIndex((l) => t >= l.at);
+        const line = player.lines[said];
+        if (line) {
+          const talking = t < line.at + line.len;
+          m = { n, said, since: t - line.at, ...(talking && player.playing && { voice: line.voice }) };
+          say(isKnock(line.text) ? '' : nameOf(line.voice, 'serial'), line.text);
+        }
+        if (player.playing && t >= player.length) {
+          player.close();
+          ended = true;
+          remember();
+          keys();
+        }
+      }
+      drawSerial(ctx, canvas.width, canvas.height, clock(), m, calm.matches);
+    };
+    const watch = new ResizeObserver(() => {
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      canvas.width = Math.round(canvas.clientWidth * dpr);
+      canvas.height = Math.round(canvas.clientHeight * dpr);
+      painted = 0;
+    });
+    watch.observe(canvas);
+    const timer = window.setInterval(newDay, 5000);
+    signal.addEventListener('abort', () => {
+      window.clearInterval(timer);
+      cancelAnimationFrame(frame);
+      watch.disconnect();
+      player?.close();
+    });
+    newDay();
+    if (!out) open(0);
+    frame = requestAnimationFrame(paint);
+  });
+</script>

@@ -23,6 +23,7 @@ const all = [
   '/machi/dekiru-made/',
   '/sagasu/',
   '/shinbun/',
+  '/radio/tsuzuki/',
   '/log/',
   '/log/mistakes/',
   '/log/mae-ato/',

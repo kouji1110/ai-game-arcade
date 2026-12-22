@@ -1,0 +1,124 @@
+/* つづきの電話: the day buttons, the words of an episode, and the way in from the radio. */
+.tsu-days {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 16px;
+}
+
+.tsu-days button {
+  min-height: 52px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text);
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.tsu-days small {
+  display: block;
+  font-size: var(--fs-2xs);
+}
+
+.tsu-days button:disabled {
+  background: none;
+  color: var(--muted);
+  cursor: default;
+}
+
+.tsu-days button[aria-current] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.tsu-days button:not(:disabled, [aria-current]):hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.tsuzuki [hidden] {
+  display: none;
+}
+
+.tsu-again {
+  background: #2a2c36;
+  color: #ffffff;
+}
+
+.tsu-text {
+  margin: 20px 0 0;
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.tsu-text summary {
+  padding: 14px 20px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tsu-text dl {
+  display: grid;
+  grid-template-columns: 7em minmax(0, 1fr);
+  gap: 10px 16px;
+  max-width: 44em;
+  margin: 0;
+  padding: 4px 20px 24px;
+}
+
+.tsu-text dt {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.9;
+}
+
+.tsu-text dd {
+  margin: 0;
+}
+
+.tsu-foot {
+  margin: 24px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.radio-serial {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  margin: 12px 0 0;
+  padding: 16px 20px;
+  border-radius: var(--r-md);
+  background: var(--hi-soft);
+}
+
+.radio-serial p {
+  flex: 1 1 18em;
+  margin: 0;
+  word-break: auto-phrase;
+}
+
+.radio-serial strong {
+  display: block;
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+
+@media (max-width: 820px) {
+  .tsu-days {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .tsu-text dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .tsu-text dd {
+    margin: 0 0 12px;
+  }
+}

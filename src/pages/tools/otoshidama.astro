@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
 import { TOOLS } from '../../lib/tools';
 import { toolsPath } from '../../lib/paths';
-import { MONEY, TIERS, YEAR, moneyName } from '../../lib/otoshidama';
+import { MAX_AMOUNT, MAX_PER_AGE, MONEY, TIERS, YEAR, moneyName, yen } from '../../lib/otoshidama';
 
 const tool = TOOLS.find((t) => t.slug === 'otoshidama')!;
 const base = import.meta.env.BASE_URL;
@@ -45,7 +45,13 @@ const limits = [
         <section class="pane od-memo" aria-label="袋に入れる額" data-memo-pane>
           <ol class="od-bags-list" data-envelopes></ol>
           <p><button type="button" class="btn" data-copy>メモをコピー</button></p>
+          <p class="tool-note">メモには、子どもの名前と金額が入ります。</p>
           <p class="tool-note">銀行の窓口は、年内は12月30日（水）まで。窓口や両替の決まりは銀行ごとにちがいます。</p>
+        </section>
+        <section class="od-send" aria-label="このページを送る">
+          <p><button type="button" class="btn btn-quiet" data-send data-title={tool.title}>このページを送る</button></p>
+          <p class="tool-note">送るのは、ページの題名とアドレスだけ。名前や金額は入りません。</p>
+          <p class="od-sent" role="status" data-sent></p>
         </section>
       </div>
 
@@ -69,7 +75,10 @@ const limits = [
                 <li data-step={i}>
                   <span>{t.label}</span>
                   <button type="button" class="od-sq" data-by="-500" aria-label={`${t.label}を500円へらす`}>−</button>
-                  <b></b>
+                  <label class="od-yen">
+                    <input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-label={`${t.label}の金額（円）`} />
+                    <i>円</i>
+                  </label>
                   <button type="button" class="od-sq" data-by="500" aria-label={`${t.label}を500円ふやす`}>＋</button>
                 </li>
               ))}
@@ -81,7 +90,10 @@ const limits = [
               <li data-step="same">
                 <span>ひとり</span>
                 <button type="button" class="od-sq" data-by="-500" aria-label="500円へらす">−</button>
-                <b></b>
+                <label class="od-yen">
+                  <input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-label="ひとり分の金額（円）" />
+                  <i>円</i>
+                </label>
                 <button type="button" class="od-sq" data-by="500" aria-label="500円ふやす">＋</button>
               </li>
             </ul>
@@ -91,12 +103,16 @@ const limits = [
               <li data-step="perAge">
                 <span>年齢×</span>
                 <button type="button" class="od-sq" data-by="-100" aria-label="100円へらす">−</button>
-                <b></b>
+                <label class="od-yen">
+                  <input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-label="年齢にかける金額（円）" />
+                  <i>円</i>
+                </label>
                 <button type="button" class="od-sq" data-by="100" aria-label="100円ふやす">＋</button>
               </li>
             </ul>
             <p class="tool-note">年齢は、その学年でむかえる年で数えます（小1は7歳）。</p>
           </div>
+          <p class="tool-note">金額は数字を打っても直せます。100円きざみで、{yen(MAX_AMOUNT)}まで（年齢×は{yen(MAX_PER_AGE)}まで）。</p>
           <p class="od-live" data-live></p>
         </section>
 
@@ -164,9 +180,11 @@ const limits = [
     kidName,
     memo,
     newYear,
+    parseAmount,
     readState,
     sampleState,
     yen,
+    type Kid,
     type Limit,
     type Mode,
     type State,
@@ -249,7 +267,7 @@ const limits = [
       q('[data-sum]').replaceChildren(
         line(f.years.length > 1 ? `あと${f.years.length}年。` : '今年が最後。', 'ぜんぶで', [yen(f.total)]),
         line('いちばん多い年は', `${f.max.year}年の`, [yen(f.max.total)]),
-        line('最後の1枚は', `${f.last.year}年、`, [f.last.shares.map((x) => x.name).join('と')]),
+        line('最後にあげるお年玉は', `${f.last.year}年の元日、`, [`${f.last.shares.map((x) => x.name).join('と')}へ`]),
       );
 
       if (!f.years.some((y) => y.year === picked)) picked = YEAR;
@@ -319,7 +337,7 @@ const limits = [
       for (const li of all('[data-step]')) {
         const id = li.dataset.step!;
         const value = id === 'same' ? state.same : id === 'perAge' ? state.perAge : state.tiers[Number(id)]!;
-        li.querySelector('b')!.textContent = yen(value);
+        li.querySelector('input')!.value = value.toLocaleString('ja-JP');
         const [less, more] = li.querySelectorAll('button');
         less!.disabled = value <= 0;
         more!.disabled = value >= (id === 'perAge' ? MAX_PER_AGE : MAX_AMOUNT);
@@ -336,9 +354,26 @@ const limits = [
       render();
     };
 
+    /** ×で消したばかりの行。次に子どもの一覧が変わるまで、もどせる。 */
+    let gone: { kid: Kid; index: number } | null = null;
+    const forget = () => {
+      gone = null;
+      kidsEl.querySelector('.od-gone')?.remove();
+    };
+    const goneRow = ({ kid, index }: NonNullable<typeof gone>) => {
+      const li = el('li', 'od-gone');
+      const who = `${kidName(kid, index)}（${gradeLabel(kid.level)}）`;
+      const text = el('span', '', `${who}の行を消しました`);
+      text.setAttribute('role', 'status');
+      const undo = el('button', 'btn btn-hi', 'もどす');
+      undo.type = 'button';
+      undo.setAttribute('aria-label', `${who}の行をもどす`);
+      li.append(text, undo);
+      return li;
+    };
+
     const buildKids = () => {
-      kidsEl.replaceChildren(
-        ...state.kids.map((k, i) => {
+      const rows: HTMLLIElement[] = state.kids.map((k, i) => {
           const li = el('li', 'od-kid');
           li.dataset.i = String(i);
           const name = el('input');
@@ -360,8 +395,9 @@ const limits = [
           remove.setAttribute('aria-label', `${i + 1}人目を消す`);
           li.append(el('i', `od-dot ${tone(i)}`), name, grade, remove);
           return li;
-        }),
-      );
+        });
+      if (gone) rows.splice(gone.index, 0, goneRow(gone));
+      kidsEl.replaceChildren(...rows);
       addBtn.disabled = state.kids.length >= MAX_KIDS;
     };
 
@@ -375,22 +411,35 @@ const limits = [
       const t = e.target as HTMLInputElement | HTMLSelectElement;
       const kid = state.kids[Number(t.closest<HTMLElement>('.od-kid')?.dataset.i)];
       if (!kid) return;
+      forget();
       if (t instanceof HTMLSelectElement) kid.level = Number(t.value);
       else kid.name = t.value;
       changed();
     });
     kidsEl.addEventListener('click', (e) => {
-      const btn = (e.target as HTMLElement).closest('.od-remove');
+      const target = e.target as HTMLElement;
+      const rowRemove = (i: number) => kidsEl.querySelector<HTMLElement>(`.od-kid[data-i="${i}"] .od-remove`);
+      if (target.closest('.od-gone button') && gone) {
+        const { kid, index } = gone;
+        gone = null;
+        state.kids.splice(index, 0, kid);
+        buildKids();
+        changed();
+        rowRemove(index)?.focus();
+        return;
+      }
+      const btn = target.closest('.od-remove');
       if (!btn) return;
       const i = Number(btn.closest<HTMLElement>('.od-kid')!.dataset.i);
-      state.kids.splice(i, 1);
+      gone = { kid: state.kids.splice(i, 1)[0]!, index: i };
       buildKids();
       changed();
-      (kidsEl.children[Math.min(i, state.kids.length - 1)]?.querySelector<HTMLElement>('.od-remove') ?? addBtn).focus();
+      kidsEl.querySelector<HTMLElement>('.od-gone button')?.focus();
     });
     addBtn.addEventListener('click', () => {
       if (state.kids.length >= MAX_KIDS) return;
       state.kids.push({ name: '', level: 1 });
+      gone = null;
       buildKids();
       changed();
       kidsEl.lastElementChild?.querySelector('input')?.focus();
@@ -398,6 +447,7 @@ const limits = [
     q('[data-reset]').addEventListener('click', () => {
       if (!window.confirm('入れた子どもと金額を、はじめの見本にもどしますか？')) return;
       state = sampleState();
+      gone = null;
       picked = YEAR;
       buildKids();
       setControls();
@@ -410,15 +460,30 @@ const limits = [
       });
     }
     for (const li of all('[data-step]')) {
+      const id = li.dataset.step!;
+      const max = id === 'perAge' ? MAX_PER_AGE : MAX_AMOUNT;
+      const input = li.querySelector('input')!;
+      const current = () => (id === 'same' ? state.same : id === 'perAge' ? state.perAge : state.tiers[Number(id)]!);
+      const set = (v: number) => {
+        if (id === 'same') state.same = v;
+        else if (id === 'perAge') state.perAge = v;
+        else state.tiers[Number(id)] = v;
+        changed();
+      };
+      /** 打った数を決める。読めないときは、前の金額にもどす。 */
+      const commit = () => {
+        const v = parseAmount(input.value, max);
+        if (v !== null && v !== current()) set(v);
+        else input.value = current().toLocaleString('ja-JP');
+      };
+      input.addEventListener('focus', () => input.select());
+      input.addEventListener('blur', commit);
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.isComposing) input.blur();
+      });
       li.addEventListener('click', (e) => {
         const by = Number((e.target as HTMLElement).closest<HTMLElement>('[data-by]')?.dataset.by);
-        if (!by) return;
-        const id = li.dataset.step!;
-        const next = (v: number) => Math.min(id === 'perAge' ? MAX_PER_AGE : MAX_AMOUNT, Math.max(0, v + by));
-        if (id === 'same') state.same = next(state.same);
-        else if (id === 'perAge') state.perAge = next(state.perAge);
-        else state.tiers[Number(id)] = next(state.tiers[Number(id)]!);
-        changed();
+        if (by) set(Math.min(max, Math.max(0, current() + by)));
       });
     }
     q('[data-thousand]').addEventListener('click', () => {
@@ -453,6 +518,29 @@ const limits = [
       copyTimer = window.setTimeout(() => (copyBtn.textContent = 'メモをコピー'), 2000);
     });
     signal.addEventListener('abort', () => window.clearTimeout(copyTimer));
+
+    const sendBtn = q<HTMLButtonElement>('[data-send]');
+    sendBtn.addEventListener('click', async () => {
+      // 送るのは題名とアドレスだけ。入れた名前や金額は、どこにも足さない。
+      const title = sendBtn.dataset.title!;
+      const url = `${location.origin}${location.pathname}`;
+      const said = q('[data-sent]');
+      said.textContent = '';
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        try {
+          await navigator.share({ title, url });
+          return;
+        } catch (e) {
+          if ((e as Error).name === 'AbortError') return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        said.textContent = 'このページのアドレスをコピーしました。LINEなどに貼れます。';
+      } catch {
+        window.prompt('このアドレスをコピーしてください', url);
+      }
+    });
 
     buildKids();
     setControls();

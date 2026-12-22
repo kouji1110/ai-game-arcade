@@ -32,6 +32,8 @@ body {
   inset: 0;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
+  /* 長いボタンの列があっても、画面より広げない。 */
+  grid-template-columns: minmax(0, 1fr);
 }
 #bar { grid-row: 1; }
 #room {
@@ -324,7 +326,13 @@ h1 span { display: inline-block; }
   line-height: 1.25;
   font-weight: 900;
 }
-.r-text { margin: 0 0 6px; font-weight: 600; white-space: pre-line; }
+.r-text { margin: 0 0 6px; font-weight: 600; white-space: pre-line; word-break: auto-phrase; }
+/* 細い画面: つぎへ進むボタンは、下の段に大きく。3つは横に並びきらない。 */
+@media (max-width: 439px) {
+  #result .row { flex-wrap: wrap; }
+  #result .row .btn { flex: 1 1 40%; }
+  #result .row .btn.main { flex-basis: 100%; }
+}
 
 #sheet {
   position: absolute;

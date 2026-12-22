@@ -171,6 +171,11 @@ export function radioPath(base: string): string {
   return joinBase(base, 'radio/');
 }
 
+/** つづきの電話, the radio's story in episodes. */
+export function tsuzukiPath(base: string): string {
+  return joinBase(base, 'radio/tsuzuki/');
+}
+
 /** 町の地図; with a place's element id, the place on it. */
 export function machiPath(base: string, id?: string): string {
   return joinBase(base, id ? `machi/#${id}` : 'machi/');

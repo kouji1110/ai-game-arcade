@@ -6,6 +6,7 @@
 import { CAST, recordedLength, type Actors, type Voice } from './cast';
 import { EYES_SHUT, LIVE_FROM, LIVE_SLOT, liveAt, liveLines, type Live } from './live';
 import { mulberry } from './rng';
+import { EPISODES, KNOCK_EVERY, SERIAL_SLOT, SERIAL_TITLE, episodeOn, episodeScript, isKnock, knocksIn } from './serial';
 import { PIECES, ROADS, TUNE_FORMS, TUNE_THINGS, WEATHER_NOTES, type Corner, type Mood, type Piece } from './town';
 
 export const SLOT = 120;
@@ -29,7 +30,7 @@ export interface Tune {
   mood: Mood;
   seed: number;
 }
-export type SlotKind = Corner | 'weather' | 'road' | 'news' | 'live';
+export type SlotKind = Corner | 'weather' | 'road' | 'news' | 'live' | 'serial';
 export interface Slot {
   /** Slots since 1970 in Japan time; also the seed of its tune. */
   n: number;
@@ -42,6 +43,8 @@ export interface Slot {
   tune: Tune;
   /** The tortoise's broadcast, when this slot is one. */
   live?: Live;
+  /** The episode of つづきの電話, when this slot is one. */
+  episode?: number;
 }
 
 export const CORNERS: Record<SlotKind, string> = {
@@ -54,6 +57,7 @@ export const CORNERS: Record<SlotKind, string> = {
   road: '道のようす',
   news: 'この放送を作っているAIから',
   live: '部長の実況中継',
+  serial: 'つづきの電話',
 };
 
 /** What each of the hour's 30 slots holds. */
@@ -62,7 +66,8 @@ const HOUR_PLAN: readonly SlotKind[] = [
   'news', 'letter', 'talk', 'road', 'call', 'weather', 'letter', 'talk', 'notice', 'letter',
   'road', 'call', 'notice', 'letter', 'talk', 'notice', 'call', 'road', 'talk', 'letter',
 ];
-const planOf = (ymd: string) => (ymd < LIVE_FROM ? HOUR_PLAN : HOUR_PLAN.map((k, i): SlotKind => (i === LIVE_SLOT ? 'live' : k)));
+const planOf = (ymd: string) =>
+  HOUR_PLAN.map((k, i): SlotKind => (i === LIVE_SLOT && ymd >= LIVE_FROM ? 'live' : i === SERIAL_SLOT && episodeOn(ymd) ? 'serial' : k));
 /** At night the 当直 talks to whoever is awake, except in this slot. */
 const TALK_AT_NIGHT = 12;
 
@@ -137,14 +142,21 @@ export function whoSays(raw: string, usual: Actors = 'desk'): Pick<Line, 'voice'
   const name = NAMED.exec(raw);
   return name ? { voice: name[1] as Voice, text: raw.slice(name[0].length) } : { voice: usual, text: raw };
 }
+const TUNE_CALLS = ['では、一曲。', '曲にします。', 'ここで、一曲。', 'いま作った曲を、どうぞ。'] as const;
+/** A breath before somebody lost for words answers, and time to laugh before the tune. */
+function breathBefore(next: string | undefined): number {
+  if (!next) return 0;
+  if ((TUNE_CALLS as readonly string[]).includes(next)) return 1.3;
+  return whoSays(next).text.startsWith('……') ? 0.5 : 0;
+}
 /** Lays lines one after another; each stays on the screen as long as it takes to say it. */
 export function layLines(texts: readonly string[], from = 1.2): Line[] {
   let at = from;
-  return texts.map((raw) => {
+  return texts.map((raw, i) => {
     const { voice, text } = whoSays(raw);
-    const len = text === EYES_SHUT ? SHUT_FOR : recordedLength(voice, text) ?? Math.max(1.9, 0.7 + [...text].length * SECONDS_PER_LETTER);
+    const len = text === EYES_SHUT ? SHUT_FOR : isKnock(text) ? knocksIn(text) * KNOCK_EVERY + 0.3 : recordedLength(voice, text) ?? Math.max(1.9, 0.7 + [...text].length * SECONDS_PER_LETTER);
     const line: Line = { at, len, text, voice };
-    at += len + (/[。？」]$/.test(text) ? 0.55 : 0.25);
+    at += len + (/[。？」]$/.test(text) ? 0.55 : 0.25) + breathBefore(texts[i + 1]);
     return line;
   });
 }
@@ -219,7 +231,6 @@ export const scriptOf = (piece: Piece): string[] =>
 const poolOf = (corner: Corner, ymd: string, pieces: readonly Piece[]) =>
   pieces.filter((p) => p.corner === corner && (!p.since || p.since <= ymd));
 
-const TUNE_CALLS = ['では、一曲。', '曲にします。', 'ここで、一曲。', 'いま作った曲を、どうぞ。'] as const;
 const tuneWords = (name: string) => `「${name}」。`;
 
 /** Slot number `n`. `news` is what the site's newest run did, in plain lines. */
@@ -237,11 +248,16 @@ export function slotOf(n: number, news: readonly string[] = [], pieces: readonly
   let title = '';
   let texts: string[];
   let live: Live | undefined;
+  let episode = 0;
   if (kind === 'weather') {
     texts = weatherLines(start, k, i === 0);
   } else if (kind === 'live') {
     live = liveAt(start - i * SLOT, skyAt(start));
     texts = [...live.script];
+  } else if (kind === 'serial') {
+    episode = episodeOn(ymd);
+    title = `${SERIAL_TITLE}（${episode}）`;
+    texts = episodeScript(episode);
   } else if (kind === 'news') {
     texts = newsLines(start, news);
   } else if (kind === 'road') {
@@ -272,6 +288,7 @@ export function slotOf(n: number, news: readonly string[] = [], pieces: readonly
     lines,
     tune: { title: name, at, len: SLOT - GAP - at, mood, seed: n },
     ...(live && { live }),
+    ...(episode && { episode }),
   };
 }
 
@@ -311,6 +328,7 @@ export function everyLine(): Pick<Line, 'voice' | 'text'>[] {
   const raw = [
     ...PIECES.flatMap(scriptOf),
     ...liveLines(),
+    ...EPISODES.flatMap((_, i) => episodeScript(i + 1)),
     ...ROADS.flatMap((r) => split(r.lines).map((l) => `road: ${l}`)),
     LETTER_IN, ROAD_IN, ROAD_OUT, WEATHER_AGAIN, WEATHER_IN, WEATHER_OUT, ...NEWS_IN, NO_NEWS,
     ...hours.map(openingWords),
