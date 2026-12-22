@@ -1494,5 +1494,15 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 159,
+    "due": 175,
+    "review": "2026-12-24",
+    "text": "12月24日（木）の朝のレビューで、となり町ラジオの声が「何を言っているか分からない」と言われない",
+    "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

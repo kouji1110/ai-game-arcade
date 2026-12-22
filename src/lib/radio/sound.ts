@@ -1,30 +1,14 @@
 /** Plays the programme with Web Audio, following the clock. Nothing is downloaded. */
 import { writeTune, type MusicNote } from './music';
-import { SLOT, SLOTS_PER_HOUR, slotNumber, slotOf, type Slot, type Voice } from './schedule';
-import { sayLine, type Mora } from './voice';
-
-/** Centres of the two lowest resonances of the mouth for each vowel. */
-const FORMANTS: Record<string, readonly [number, number]> = {
-  a: [760, 1250], i: [300, 2150], u: [330, 1250], e: [480, 1850], o: [480, 850], n: [260, 1100],
-};
-const PITCH: Record<Voice, number> = { desk: 128, hut: 205 };
+import { SLOT, SLOTS_PER_HOUR, slotNumber, slotOf, type Slot } from './schedule';
+import { japaneseVoice, readable } from './voice';
 
 const hz = (key: number) => 440 * 2 ** ((key - 69) / 12);
-
-interface Mouth {
-  osc: OscillatorNode;
-  f1: BiquadFilterNode;
-  f2: BiquadFilterNode;
-  voice: GainNode;
-  breath: GainNode;
-}
 
 export interface Desk {
   ac: BaseAudioContext;
   music: GainNode;
-  talk: GainNode;
   noise: AudioBuffer;
-  mouths: Record<Voice, Mouth>;
 }
 
 /** The nodes every sound goes through. */
@@ -58,51 +42,10 @@ export function setDesk(ac: BaseAudioContext, out: AudioNode): Desk {
     return f;
   };
   const music = gain(0.85, out);
-  // The wall between the listener and the radio.
-  const talk = gain(1.5, filter('lowpass', 1700, 0.4, out));
   // The air of a far-off station.
   loop().connect(filter('bandpass', 2600, 0.5, gain(0.0028, out)));
 
-  const mouth = (voice: Voice): Mouth => {
-    const osc = ac.createOscillator();
-    osc.type = 'sawtooth';
-    osc.frequency.value = PITCH[voice];
-    const level = gain(0, talk);
-    const f1 = filter('bandpass', 500, 5, level);
-    const f2 = filter('bandpass', 1200, 7, level);
-    const chest = filter('lowpass', 260, 0.7, gain(0.25, level));
-    osc.connect(f1);
-    osc.connect(f2);
-    osc.connect(chest);
-    osc.start();
-    const breath = gain(0, talk);
-    loop().connect(filter('bandpass', 1500, 0.8, breath));
-    return { osc, f1, f2, voice: level, breath };
-  };
-  return { ac, music, talk, noise, mouths: { desk: mouth('desk'), hut: mouth('hut') } };
-}
-
-/** One sound of the announcer at audio time `when`. */
-function say(desk: Desk, who: Voice, m: Mora, when: number) {
-  const { osc, f1, f2, voice, breath } = desk.mouths[who];
-  if (!m.vowel) {
-    voice.gain.setTargetAtTime(0, when, 0.02);
-    return;
-  }
-  const [a, b] = FORMANTS[m.vowel];
-  const soft = m.hiss * Math.min(0.035, m.len * 0.35);
-  osc.frequency.setTargetAtTime(PITCH[who] * m.pitch, when, 0.03);
-  f1.frequency.setTargetAtTime(a, when, 0.018);
-  f2.frequency.setTargetAtTime(b, when, 0.018);
-  if (soft) {
-    voice.gain.setTargetAtTime(0.03, when, 0.008);
-    breath.gain.setTargetAtTime(0.05, when, 0.005);
-    breath.gain.setTargetAtTime(0, when + soft, 0.008);
-  }
-  voice.gain.setTargetAtTime(m.vowel === 'n' ? 0.28 : 0.5, when + soft, 0.012);
-  // The mouth closes a little between sounds, and fully if nothing follows.
-  voice.gain.setTargetAtTime(0.2, when + m.len * 0.86, 0.012);
-  voice.gain.setTargetAtTime(0, when + m.len + 0.04, 0.03);
+  return { ac, music, noise };
 }
 
 /** One note of a tune at audio time `when`. */
@@ -211,16 +154,11 @@ interface Cue {
   run: (when: number) => void;
 }
 
-/** Everything that sounds in a slot, in order. `voice` off leaves the lines to the device's own voice. */
-export function cuesOf(desk: Desk, slot: Slot, voice: boolean): Cue[] {
-  const spoken = voice
-    ? slot.lines.flatMap((l) => sayLine(l).map((m): Cue => ({ at: l.at + m.at, run: (w) => say(desk, l.voice, m, w) })))
-    : [];
+/** The tune and the time signal of a slot, in order. The lines are read by the device's own voice. */
+export function cuesOf(desk: Desk, slot: Slot): Cue[] {
   const tune = writeTune(slot.tune).map((n): Cue => ({ at: slot.tune.at + n.at, run: (w) => play(desk, n, w) }));
-  return [...spoken, ...tune, ...pips(desk, slot)].sort((a, b) => a.at - b.at);
+  return [...tune, ...pips(desk, slot)].sort((a, b) => a.at - b.at);
 }
-
-export type VoiceKind = 'wall' | 'device';
 
 const TICK = 400;
 /** Sound is laid this far ahead: background tabs only wake the timer about once a second. */
@@ -228,7 +166,6 @@ const AHEAD = 2.6;
 
 export class Radio {
   playing = false;
-  voice: VoiceKind = 'wall';
   private ac: AudioContext | undefined;
   private desk: Desk | undefined;
   private timer = 0;
@@ -258,6 +195,12 @@ export class Radio {
     master.connect(this.ac.destination);
     this.desk = setDesk(this.ac, master);
     void this.ac.resume();
+    // iPhones only let a page speak later if it has spoken once inside the click.
+    if ('speechSynthesis' in window) {
+      const first = new SpeechSynthesisUtterance(' ');
+      first.volume = 0;
+      speechSynthesis.speak(first);
+    }
     this.playing = true;
     this.laid = Date.now() / 1000 + 0.1;
     this.timer = window.setInterval(() => this.lay(), TICK);
@@ -274,13 +217,6 @@ export class Radio {
     void this.ac?.close();
     this.ac = undefined;
     this.desk = undefined;
-    this.tell();
-  }
-
-  setVoice(kind: VoiceKind) {
-    this.voice = kind;
-    this.cues.clear();
-    if (kind === 'wall') this.hush();
     this.tell();
   }
 
@@ -311,7 +247,7 @@ export class Radio {
       const slot = slotOf(n, this.news);
       let cues = this.cues.get(n);
       if (!cues) {
-        cues = cuesOf(this.desk, slot, this.voice === 'wall');
+        cues = cuesOf(this.desk, slot);
         this.cues.set(n, cues);
       }
       for (const cue of cues) {
@@ -321,11 +257,13 @@ export class Radio {
     }
     for (const n of this.cues.keys()) if (n < slotNumber(now)) this.cues.delete(n);
     this.laid = to;
-    if (this.voice === 'device') this.speak(now);
+    this.speak(now);
   }
 
   /** Reads the present line with the voice that came with the device. */
   private speak(now: number) {
+    const voice = 'speechSynthesis' in window && japaneseVoice(speechSynthesis.getVoices());
+    if (!voice) return;
     const slot = slotOf(slotNumber(now), this.news);
     const t = now - slot.start;
     const line = slot.lines.find((l) => t >= l.at - 0.1 && t < l.at + 1.2);
@@ -333,8 +271,11 @@ export class Radio {
     const id = `${slot.n}:${line.at}`;
     if (id === this.spoken) return;
     this.spoken = id;
-    const words = new SpeechSynthesisUtterance(line.text.replace(/[「」『』]/g, ' '));
-    words.lang = 'ja-JP';
+    const words = new SpeechSynthesisUtterance(readable(line.text));
+    // A slow voice must not fall further and further behind the captions.
+    if (speechSynthesis.pending) speechSynthesis.cancel();
+    words.voice = voice;
+    words.lang = voice.lang;
     words.rate = 1.15;
     words.pitch = line.voice === 'hut' ? 1.4 : 0.95;
     speechSynthesis.speak(words);

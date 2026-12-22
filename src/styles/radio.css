@@ -98,11 +98,6 @@
   color: var(--on-hi);
 }
 
-.radio-voice {
-  background: #2b2e37;
-  color: #f3f4f6;
-}
-
 .radio-hint {
   color: #a2a5b1;
   font-size: var(--fs-sm);

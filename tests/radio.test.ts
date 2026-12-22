@@ -3,7 +3,7 @@ import { drawTown, lightAt, mix } from '../src/lib/radio/draw';
 import { writeTune } from '../src/lib/radio/music';
 import { SLOT, SLOTS_PER_HOUR, jst, lineAt, nextRun, skyAt, slotNumber, slotOf } from '../src/lib/radio/schedule';
 import { PIECES, ROADS } from '../src/lib/radio/town';
-import { sayLine, soundsOf } from '../src/lib/radio/voice';
+import { japaneseVoice, readable } from '../src/lib/radio/voice';
 
 const at = (iso: string) => Date.parse(`${iso}+09:00`) / 1000;
 const NEWS = ['新しいパズルを出しました。雪の足あとから、通った順を当てます。', 'ラジオを始めました。', '3つめの話です。'];
@@ -79,18 +79,12 @@ describe('となり町ラジオ: sound', () => {
     }
   });
 
-  it('turns words into sounds, and stops at a comma', () => {
-    expect(soundsOf('カメ、きゃん').map((s) => s.vowel)).toEqual(['a', 'e', undefined, 'a', 'n']);
-    expect(soundsOf('町')).toHaveLength(2);
-    expect(sayLine({ text: '…', len: 2 }).every((m) => !m.vowel)).toBe(true);
-    expect(sayLine({ text: '', len: 2 })).toEqual([]);
-  });
-
-  it('says every line before its caption goes', () => {
-    for (const l of DAY.slice(0, 60).flatMap((s) => s.lines)) {
-      const last = sayLine(l).at(-1);
-      expect((last?.at ?? 0) + (last?.len ?? 0)).toBeLessThanOrEqual(l.len + 0.01);
-    }
+  it('speaks only with a Japanese voice, the better one when there are two', () => {
+    const v = (name: string, lang: string, isDefault = false) => ({ name, lang, default: isDefault });
+    expect(japaneseVoice([v('Samantha', 'en-US', true), v('Jan', 'jav-ID')])).toBeUndefined();
+    expect(japaneseVoice([v('Samantha', 'en-US', true), v('Kyoko', 'ja_JP')])?.name).toBe('Kyoko');
+    expect(japaneseVoice([v('Kyoko', 'ja-JP', true), v('Nanami Online (Natural)', 'ja-JP')])?.name).toContain('Nanami');
+    expect(readable('「はい」と言いました')).toBe('はい と言いました');
   });
 });
 

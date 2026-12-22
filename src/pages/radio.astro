@@ -26,7 +26,6 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
         <p class="radio-line" data-radio-line><span class="radio-who" data-radio-who></span><span data-radio-words>放送につないでいます。</span><span class="radio-until" data-radio-until></span></p>
         <div class="radio-keys">
           <button type="button" class="btn btn-hi" data-radio-play aria-pressed="false">音を出して聞く</button>
-          <button type="button" class="btn radio-voice" data-radio-voice hidden aria-pressed="false">はっきりした声にする</button>
         </div>
         <p class="radio-hint" data-radio-hint>音を出さなくても、文字で読めます。</p>
       </div>
@@ -51,7 +50,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       <div>
         <h2>この放送のしくみ</h2>
         <p>町も、おたよりをくれる人も、作りものです。文はAIが書き、曲は、かかる直前にあなたの端末の中で作られます。同じ曲は、もうかかりません。</p>
-        <p>声がこもっているのは、となりの町の電波だからです。言葉は、画面の文字で分かります。絵の中のおかしなものには、放送のどこかで訳が語られます。</p>
+        <p>話す声は、あなたの端末に入っている日本語の読み上げです。端末によって声がちがい、漢字を読みまちがえることもあります。絵の中のおかしなものには、放送のどこかで訳が語られます。</p>
       </div>
     </section>
   </div>
@@ -64,6 +63,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
   import { SLOT, jst, lineAt, slotNumber, slotOf, type Slot } from '../lib/radio/schedule';
   import { keepRadio, radioNow } from '../lib/radio/set';
   import { Radio } from '../lib/radio/sound';
+  import { japaneseVoice } from '../lib/radio/voice';
 
   onPage('radio', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-radio]');
@@ -74,7 +74,6 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
     const news = JSON.parse(root.dataset.news ?? '[]') as string[];
     const radio = radioNow() ?? keepRadio(new Radio(news));
     const play = $<HTMLButtonElement>('play');
-    const voice = $<HTMLButtonElement>('voice');
     const hint = $('hint');
     const cells = [...$('dial').querySelectorAll('i')];
     const needle = $('dial').querySelector('b')!;
@@ -152,19 +151,16 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
     const watch = new ResizeObserver(fit);
     watch.observe(canvas);
 
-    const hasVoice = () => 'speechSynthesis' in window && speechSynthesis.getVoices().some((v) => v.lang.replace('_', '-').toLowerCase().startsWith('ja'));
+    const hasVoice = () => 'speechSynthesis' in window && !!japaneseVoice(speechSynthesis.getVoices());
     const show = () => {
       play.textContent = radio.playing ? '音を止める' : '音を出して聞く';
       play.setAttribute('aria-pressed', String(radio.playing));
-      const clear = radio.voice === 'device';
-      voice.hidden = !radio.playing || !hasVoice();
-      voice.textContent = clear ? 'こもった声にもどす' : 'はっきりした声にする';
-      voice.setAttribute('aria-pressed', String(clear));
-      hint.textContent = radio.playing ? '放送は止まりません。音だけが止まります。' : '音を出さなくても、文字で読めます。';
+      hint.textContent = radio.playing
+        ? hasVoice() ? '放送は止まりません。音だけが止まります。' : 'この端末には日本語の声がないので、曲だけが流れます。話は、文字で読めます。'
+        : '音を出さなくても、文字で読めます。';
       painted = 0;
     };
     play.addEventListener('click', () => (radio.playing ? radio.stop() : radio.start()));
-    voice.addEventListener('click', () => radio.setVoice(radio.voice === 'device' ? 'wall' : 'device'));
     radio.onChange(show, signal);
     if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', show, { signal });
 
