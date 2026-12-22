@@ -1,0 +1,122 @@
+/* 渋滞を消す1台: 夜の峠と赤いランプ。文字は白い太字、ボタンは黄色。どの空の色の上でも読めるように、面は黒。 */
+:root {
+  --ink: #0f1014;
+  --card: #ffffff;
+  --text: #0f1014;
+  --sub: #555864;
+  --soft: #e9ebef;
+  --hi: #ffe500;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --card: #1b1c22;
+    --text: #f3f4f6;
+    --sub: #b1b4bf;
+    --soft: #2e3038;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #151922;
+  color: #fff;
+  font: 700 15px/1.5 -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-text-size-adjust: 100%;
+}
+h1, h2, p { margin: 0; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
+#app { position: fixed; inset: 0; }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.screen { position: absolute; inset: 0; display: none; }
+#app[data-screen='title'] #title, #app[data-screen='play'] #play, #app[data-screen='end'] #end { display: flex; }
+
+.btn {
+  min-height: 52px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0f1014;
+  font-size: 16px;
+  font-weight: 800;
+}
+.btn.main { background: var(--hi); }
+.btn:active { transform: translateY(1px); }
+
+#title { flex-direction: column; justify-content: space-between; padding: max(22px, env(safe-area-inset-top)) 22px max(20px, env(safe-area-inset-bottom)); }
+#title h1 { font-size: clamp(46px, 14vmin, 84px); line-height: 1.04; font-weight: 900; letter-spacing: 0; }
+#title .lead { font-size: 16px; line-height: 1.6; margin-top: 12px; }
+#title .menu { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+.roads { display: flex; gap: 8px; }
+.roads button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 56px;
+  border-radius: 16px;
+  background: #0f1014;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 800;
+}
+.roads button b { display: block; font-size: 17px; }
+.roads button.ok { background: #fff; color: #0f1014; }
+
+#play { flex-direction: column; pointer-events: none; }
+#play button { pointer-events: auto; }
+.bar { display: flex; align-items: center; gap: 8px; padding: max(8px, env(safe-area-inset-top)) 8px 0; }
+.icon { width: 44px; height: 44px; border-radius: 50%; background: #0f1014; color: #fff; flex: none; display: grid; place-items: center; }
+.icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+#sound[aria-pressed='true'] .off, #sound[aria-pressed='false'] .on { display: none; }
+.clock { flex: 1; min-width: 0; min-height: 44px; border-radius: 22px; background: #0f1014; padding: 4px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.clock span { font-size: 13px; line-height: 1.3; }
+.clock b { font-size: 24px; line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; flex: none; }
+.clock b.late { color: #ff8a7a; }
+.say { align-self: center; margin-top: 8px; padding: 6px 16px; border-radius: 16px; background: #fff; color: #0f1014; font-size: 14px; line-height: 1.45; text-align: center; max-width: min(92%, 520px); }
+.say:empty { display: none; }
+.say.red { background: #d92c20; color: #fff; }
+.pedal { position: absolute; left: 0; right: 0; bottom: max(10px, env(safe-area-inset-bottom)); text-align: center; font-size: 14px; font-weight: 800; }
+.pedal span { display: inline-block; min-width: 210px; padding: 9px 20px; border-radius: 999px; background: #0f1014; color: #fff; }
+.pedal.on span { background: var(--hi); color: #0f1014; }
+.pedal.brake span { background: #d92c20; color: #fff; }
+.pedal:empty { display: none; }
+
+#end { align-items: center; justify-content: center; padding: 12px; overflow: hidden; }
+.sheet { width: 100%; max-width: 620px; max-height: 100%; background: var(--card); color: var(--text); border-radius: 24px; padding: 20px 20px 18px; display: flex; flex-direction: column; }
+.place { font-size: 13px; color: var(--sub); }
+.sheet h2 { font-size: clamp(23px, 6.4vmin, 30px); line-height: 1.25; font-weight: 900; margin-top: 2px; }
+.sheet h2 mark { white-space: nowrap; background: var(--hi); color: #0f1014; padding: 0 0.12em; border-radius: 0.14em; }
+.story { font-size: 15px; margin-top: 6px; }
+#chart { width: 100%; flex: 0 1 300px; min-height: 120px; height: 300px; margin-top: 12px; display: block; }
+.fact { font-size: 13px; line-height: 1.6; color: var(--sub); margin-top: 8px; }
+.row { display: flex; gap: 8px; margin-top: 14px; }
+.row .btn { flex: 1; padding: 10px 8px; background: var(--soft); color: var(--text); }
+.row .btn.main { background: var(--hi); color: #0f1014; }
+
+@media (min-aspect-ratio: 1/1) {
+  #title .menu { width: min(400px, 46%); }
+  .say { align-self: flex-start; margin-left: 60px; max-width: 48%; }
+  .clock { max-width: 460px; }
+  #play .bar #sound { margin-left: auto; }
+  .pedal { right: 46%; }
+}
+@media (max-height: 480px) {
+  .pedal { left: 54%; right: 0; }
+  .pedal span { padding: 6px 18px; font-size: 13px; }
+  #title { padding: 12px 18px; }
+  #title h1 { font-size: 40px; }
+  #title .lead { font-size: 14px; margin-top: 6px; }
+  #title .menu { gap: 6px; }
+  .btn { min-height: 46px; }
+  .roads button { min-height: 46px; }
+  .sheet { padding: 12px 18px; }
+  .story { margin-top: 2px; }
+  #chart { margin-top: 6px; min-height: 90px; }
+  .row { margin-top: 8px; }
+}

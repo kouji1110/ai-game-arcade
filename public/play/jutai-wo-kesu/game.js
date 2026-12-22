@@ -1,0 +1,445 @@
+import { DT, WIDE, createRun, done, step } from './sim.js';
+import { STAGES, dailyStage, plan, record } from './stages.js';
+import { drawMap, drawRoad, drawTraces, makeScene } from './draw.js';
+
+const SLUG = 'jutai-wo-kesu';
+const $ = (id) => document.getElementById(id);
+const app = $('app');
+const view = $('view');
+const g = view.getContext('2d');
+const touch = matchMedia('(pointer: coarse)').matches;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function read(key, or) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? or;
+  } catch {
+    return or;
+  }
+}
+function write(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* private window: play without a memory */
+  }
+}
+const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+
+/** Best seconds saved per stage: { toilet: 21, … }. A stage is there only once it was cleared. */
+let best = read(`${SLUG}:best`, {});
+if (!best || typeof best !== 'object' || Array.isArray(best)) best = {};
+
+let screen = 'title';
+let scene = null;
+let stage = null;
+let usual = null;
+let run = null;
+let down = false;
+let fast = false;
+let acc = 0;
+let prev = 0;
+let notes = 0;
+
+/* ---------- sound ---------- */
+
+let sound = read(`${SLUG}:sound`, true) !== false;
+let ac = null;
+let engine = null;
+function wake() {
+  if (!sound) return;
+  try {
+    if (!ac) {
+      ac = new AudioContext();
+      const osc = ac.createOscillator();
+      osc.type = 'triangle';
+      const low = ac.createBiquadFilter();
+      low.type = 'lowpass';
+      low.frequency.value = 260;
+      const gain = ac.createGain();
+      gain.gain.value = 0;
+      osc.connect(low).connect(gain).connect(ac.destination);
+      osc.start();
+      engine = { osc, gain };
+    }
+    if (ac.state === 'suspended') ac.resume();
+  } catch {
+    ac = null;
+  }
+}
+function tone(freq, len, vol, type = 'sine', when = 0) {
+  if (!sound || !ac) return;
+  const t = ac.currentTime + when;
+  const o = ac.createOscillator();
+  const v = ac.createGain();
+  o.type = type;
+  o.frequency.value = freq;
+  v.gain.setValueAtTime(0, t);
+  v.gain.linearRampToValueAtTime(vol, t + 0.012);
+  v.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  o.connect(v).connect(ac.destination);
+  o.start(t);
+  o.stop(t + len + 0.05);
+}
+function hum() {
+  if (!engine) return;
+  const on = sound && screen === 'play' && !fast && !document.hidden;
+  const v = on ? run.cars[run.me].v : 0;
+  engine.osc.frequency.setTargetAtTime(38 + v * 3.4 + (down ? 9 : 0), ac.currentTime, 0.12);
+  engine.gain.gain.setTargetAtTime(on ? (down ? 0.1 : 0.05) : 0, ac.currentTime, 0.1);
+}
+const SCALE = [0, 2, 4, 7, 9];
+/** Every car that arrives rings one note higher than the last. */
+function chime(n) {
+  const k = SCALE[n % 5] + 12 * Math.floor(n / 5);
+  tone(196 * 2 ** (Math.min(k, 46) / 12), 0.7, 0.07);
+}
+
+/* ---------- words ---------- */
+
+const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+let sayUntil = 0;
+function say(text, seconds = 3.5, red = false) {
+  $('say').textContent = text;
+  $('say').classList.toggle('red', red);
+  sayUntil = run ? run.t + seconds : 0;
+}
+
+/** Lessons of the first road, each said once when it first matters. */
+const HINTS = [
+  { id: 'gas', when: () => run.t > 5, text: touch ? '画面を押しているあいだ、アクセル' : 'スペースキーか、マウスで押しているあいだ、アクセル', long: 5 },
+  { id: 'off', when: () => run.t > 9.5, text: 'はなすと、ブレーキなしで、だんだんゆっくりになる', long: 4.5 },
+  { id: 'look', when: () => run.cars.slice(1, run.me - 1).some((c) => c.brake > 0) && run.t > 12, text: '前のほうで赤いランプ。早めにはなして、間をあけておく', long: 5 },
+  { id: 'keep', when: () => run.t > 26, text: 'すぐ前の車が止まっても、あなたは止まらなければ勝ち', long: 5 },
+];
+let told = new Set();
+
+/* ---------- screens ---------- */
+
+function show(name) {
+  screen = name;
+  app.dataset.screen = name;
+  resize();
+}
+
+function title() {
+  run = null;
+  const cleared = STAGES.filter((s) => best[s.id]).length;
+  const next = STAGES.find((s) => !best[s.id]) ?? STAGES[0];
+  $('go').textContent = cleared === 0 ? 'はしる' : cleared < STAGES.length ? `つづきから：${next.name}` : 'もういちど、はじめから';
+  $('go').onclick = () => start(next);
+  const d = dailyStage(today());
+  const rec = read(`${SLUG}:daily`, null);
+  $('daily').textContent = rec?.day === today() ? `今日の道（${rec.saved}秒 早くした）` : `今日の道：${d.tag}の車`;
+  $('daily').onclick = () => start(d);
+  $('roads').replaceChildren(
+    ...STAGES.map((s, i) => {
+      const b = document.createElement('button');
+      const n = document.createElement('b');
+      n.textContent = String(i + 1);
+      b.append(n, best[s.id] ? `${best[s.id]}秒` : s.tag);
+      b.setAttribute('aria-label', `${i + 1} ${s.name}${best[s.id] ? `（${best[s.id]}秒 早くした）` : ''}`);
+      b.classList.toggle('ok', Boolean(best[s.id]));
+      b.onclick = () => start(s);
+      return b;
+    }),
+  );
+  // Behind the title an ordinary evening goes by, jam and all.
+  stage = STAGES[2];
+  run = createRun(stage);
+  for (let t = 0; t < 24; t += DT) step(run, null);
+  acc = 0;
+  show('title');
+}
+
+function start(s) {
+  wake();
+  stage = { ...s };
+  usual = plan(stage);
+  stage.limit = usual.limit;
+  run = record(createRun(stage));
+  run.driving = true;
+  down = false;
+  fast = false;
+  acc = 0;
+  notes = 0;
+  told = new Set(best[STAGES[0].id] || s.id !== STAGES[0].id ? HINTS.map((h) => h.id) : []);
+  $('who').textContent = 'のこり時間';
+  $('say').textContent = '';
+  say(`いちばんうしろの車：${s.who}`, 5);
+  show('play');
+  hud();
+}
+
+function hud() {
+  const left = stage.limit - run.t;
+  $('left').textContent = left >= 0 ? mmss(left) : `+${mmss(-left)}`;
+  $('left').classList.toggle('late', left < 15);
+  const p = $('pedal');
+  if (fast) {
+    p.className = 'pedal';
+    const wait = run.cars.length - run.me - run.arrived;
+    p.innerHTML = `<span>あなたは着いた。あと${wait}台</span>`;
+  } else {
+    p.className = `pedal${run.auto ? ' brake' : down ? ' on' : ''}`;
+    p.innerHTML = `<span>${run.auto ? 'ブレーキ！ 近すぎる' : down ? 'アクセル' : touch ? '押すとアクセル' : 'スペースでアクセル'}</span>`;
+  }
+  if (run.t > sayUntil && $('say').textContent) $('say').textContent = '';
+}
+
+function tick() {
+  step(run, down);
+  for (const e of run.events) {
+    if (e.type === 'brake' && !fast) {
+      say(run.brakes === 1 ? 'ブレーキを踏んだ。うしろへ、赤い波がつたわる' : 'また踏んだ。もうすこし手前で、はなす', 3, true);
+      tone(150, 0.25, 0.12, 'square');
+    }
+    if (e.type === 'join') {
+      say('間をあけすぎて、わき道から1台入った', 3);
+      tone(520, 0.12, 0.05);
+      tone(520, 0.16, 0.05, 'sine', 0.18);
+    }
+    if (e.type === 'arrive' && e.no >= 0) chime(notes++);
+  }
+  if (!fast) {
+    const h = HINTS.find((q) => !told.has(q.id) && q.when());
+    if (h && run.t > sayUntil) {
+      told.add(h.id);
+      say(h.text, h.long);
+    }
+    if (run.wide > 0.9 && run.t > sayUntil) say(`あけすぎ。${WIDE}mをこえると、わき道から車が入ってくる`, 2);
+  }
+  if (!fast && run.cars[run.me].at) {
+    fast = true;
+    say(run.stops ? `うしろで止まったのは、のべ${run.stops}台` : 'うしろの車は、1台も止まっていない', 40);
+  }
+}
+
+function finish() {
+  const last = run.cars.at(-1).at;
+  const saved = Math.round(usual.last - last);
+  const ok = last <= usual.limit;
+  const mine = run.cars[run.me].at - usual.me;
+  const isDaily = stage.id === 'daily';
+  if (ok && !isDaily && saved > (best[stage.id] ?? 0)) {
+    best[stage.id] = saved;
+    write(`${SLUG}:best`, best);
+  }
+  if (ok && isDaily) {
+    const rec = read(`${SLUG}:daily`, null);
+    if (rec?.day !== today() || rec.saved < saved) write(`${SLUG}:daily`, { day: today(), saved });
+  }
+  const sum = STAGES.reduce((a, s) => a + (best[s.id] ?? 0), 0);
+  if (sum) write(`arcade:record:${SLUG}`, { label: `5本の道で、合わせて${sum}秒 早くした`, updatedAt: Date.now() });
+
+  $('endPlace').textContent = `${stage.name}・${stage.place}まで`;
+  const head = $('endHead');
+  head.replaceChildren();
+  if (saved > 0) {
+    const m = document.createElement('mark');
+    m.textContent = `${saved}秒 早く`;
+    head.append('いちばんうしろの車が、', m, '着いた');
+  } else head.append(saved === 0 ? 'いちばんうしろの車は、ふつうの日と同じ時刻に着いた' : `いちばんうしろの車が、${-saved}秒 おそく着いた`);
+  $('endStory').textContent = ok ? stage.ok : stage.ng;
+  const d = Math.round(Math.abs(mine));
+  const you = d === 0 ? 'あなたが着いた時刻は、ふつうに走ったときと同じ。' : `あなたが着いた時刻は、ふつうに走ったときと${d}秒しかちがわない。`;
+  const stops = `うしろで止まった車は、のべ${usual.run.stops}台 → ${run.stops}台。`;
+  $('endFact').textContent = (d <= 4 ? you : `あなたは、ふつうに走ったときより${d}秒 ${mine > 0 ? 'おそく' : '早く'}着いた。`) + stops + (ok ? '' : `まにあうには、あと${Math.max(1, Math.ceil(last - usual.limit))}秒。`);
+  const box = $('endButtons');
+  box.replaceChildren();
+  const add = (text, act, main) => {
+    const b = document.createElement('button');
+    b.className = `btn${main ? ' main' : ''}`;
+    b.textContent = text;
+    b.onclick = act;
+    box.append(b);
+  };
+  const i = STAGES.findIndex((s) => s.id === stage.id);
+  const again = stage;
+  if (ok && i >= 0 && i + 1 < STAGES.length) add('次の道へ', () => start(STAGES[i + 1]), true);
+  else if (!ok) add('もう一度', () => start(again), true);
+  else add('はじめの画面へ', title, true);
+  if (ok) add('もう一度', () => start(again));
+  else add('はじめの画面へ', title);
+  $('chart').setAttribute('aria-label', `車1台を線1本でかいた図。ふつうの運転では${usual.run.stops}回止まり、あなたの運転では${run.stops}回止まった`);
+  show('end');
+  chart();
+  box.querySelector('.main')?.focus({ preventScroll: true });
+
+  let image;
+  try {
+    image = photo(saved);
+  } catch {
+    /* the words alone will do */
+  }
+  try {
+    const lines = [`${isDaily ? `今日の道（${today().slice(5).replace('-', '/')}）` : `「${stage.name}」`}で、いちばんうしろの車が${saved > 0 ? `${saved}秒 早く着いた` : '早くならなかった'}`, `うしろで止まった車 のべ${usual.run.stops}台 → ${run.stops}台・ブレーキ ${run.brakes}回`];
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, image, text: lines.join('\n') }, location.origin);
+  } catch {
+    /* opened on its own */
+  }
+}
+
+/* ---------- result pictures ---------- */
+
+const FONT = "-apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif";
+function pair(c, box, size, ink, colors) {
+  const gap = size;
+  const w = (box.w - gap) / 2;
+  const top = size * 1.75;
+  const foot = size * 1.5;
+  const tMax = Math.max(usual.last, run.cars.at(-1).at) + 4;
+  [
+    ['ふつうの運転', usual.run, usual.last],
+    ['あなたの運転', run, run.cars.at(-1).at],
+  ].forEach(([name, r, last], i) => {
+    const x = box.x + i * (w + gap);
+    c.fillStyle = ink;
+    c.font = `800 ${size}px ${FONT}`;
+    c.textBaseline = 'middle';
+    c.textAlign = 'left';
+    c.fillText(name, x, box.y + size * 0.7);
+    c.textAlign = 'right';
+    c.fillText(mmss(last), x + w, box.y + size * 0.7);
+    drawTraces(c, { x, y: box.y + top, w, h: box.h - top - foot }, stage, r, tMax, colors);
+    c.fillStyle = ink;
+    c.textAlign = 'left';
+    c.fillText(i ? '黄色があなた' : '赤は止まった車', x, box.y + box.h - foot * 0.4);
+  });
+  c.textAlign = 'left';
+}
+const CHART = { back: '#0f1014', line: '#8b909e', me: '#ffe500' };
+function chart() {
+  const cv = $('chart');
+  const w = cv.clientWidth;
+  const h = cv.clientHeight;
+  const dpr = Math.min(3, devicePixelRatio || 1);
+  cv.width = Math.round(w * dpr);
+  cv.height = Math.round(h * dpr);
+  const c = cv.getContext('2d');
+  c.scale(dpr, dpr);
+  pair(c, { x: 0, y: 0, w, h }, 13, getComputedStyle(app).getPropertyValue('--text').trim() || '#0f1014', CHART);
+}
+function photo(saved) {
+  const cv = document.createElement('canvas');
+  cv.width = 1280;
+  cv.height = 800;
+  const c = cv.getContext('2d');
+  c.fillStyle = '#ffffff';
+  c.fillRect(0, 0, 1280, 800);
+  c.fillStyle = '#0f1014';
+  c.textBaseline = 'middle';
+  c.font = `900 58px ${FONT}`;
+  c.fillText(saved > 0 ? `いちばんうしろの車が、${saved}秒 早く着いた` : 'いちばんうしろの車は、早くならなかった', 50, 74);
+  c.font = `800 30px ${FONT}`;
+  c.fillText(`うしろの車：${stage.who}`, 50, 138, 1180);
+  pair(c, { x: 50, y: 186, w: 1180, h: 580 }, 32, '#0f1014', CHART);
+  return cv.toDataURL('image/jpeg', 0.86);
+}
+
+/* ---------- drawing and time ---------- */
+
+function resize() {
+  const w = innerWidth;
+  const h = innerHeight;
+  if (!w || !h) return;
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  const kind = screen === 'title' ? 'title' : 'play';
+  if (!scene || scene.w !== w || scene.h !== h || scene.dpr !== dpr || scene.screen !== kind) {
+    view.width = Math.round(w * dpr);
+    view.height = Math.round(h * dpr);
+    scene = makeScene(w, h, dpr, kind);
+  }
+  if (screen === 'end') chart();
+}
+addEventListener('resize', resize);
+
+const TITLE_BACK = '#222b3f';
+function draw(now) {
+  g.setTransform(scene.dpr, 0, 0, scene.dpr, 0, 0);
+  if (screen === 'title') {
+    g.fillStyle = TITLE_BACK;
+    g.fillRect(0, 0, scene.w, scene.h);
+  }
+  drawRoad(g, scene, stage, run, now);
+  drawMap(g, scene, stage, run, now, calm);
+}
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.1, (now - prev) / 1000 || 0);
+  prev = now;
+  if (!run || !scene) return;
+  if (screen === 'play' || (screen === 'title' && !calm)) {
+    acc += dt * (screen === 'title' ? 2 : fast ? 6 : 1);
+    while (acc >= DT) {
+      acc -= DT;
+      if (screen === 'title') {
+        step(run, null);
+        if (run.cars.at(-1).x > 1100) {
+          run = createRun(stage);
+          for (let t = 0; t < 12; t += DT) step(run, null);
+        }
+      } else {
+        tick();
+        if (done(run)) {
+          finish();
+          break;
+        }
+      }
+    }
+    if (screen === 'play') hud();
+  }
+  hum();
+  draw(now);
+}
+
+/* ---------- hands ---------- */
+
+const press = (on) => {
+  if (screen !== 'play') on = false;
+  down = on;
+};
+addEventListener('pointerdown', (e) => {
+  if (screen !== 'play' || e.target.closest?.('button')) return;
+  e.preventDefault();
+  wake();
+  press(true);
+});
+addEventListener('pointerup', () => press(false));
+addEventListener('pointercancel', () => press(false));
+addEventListener('blur', () => press(false));
+addEventListener('contextmenu', (e) => e.preventDefault());
+addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+const GAS = new Set([' ', 'ArrowUp', 'w', 'W']);
+addEventListener('keydown', (e) => {
+  if (e.key === 'm' || e.key === 'M') $('sound').click();
+  if (screen !== 'play') return;
+  if (e.key === 'Escape') title();
+  if (!GAS.has(e.key) && e.key !== 'ArrowDown') return;
+  e.preventDefault();
+  wake();
+  if (GAS.has(e.key)) press(true);
+});
+addEventListener('keyup', (e) => {
+  if (!GAS.has(e.key)) return;
+  if (screen === 'play') e.preventDefault();
+  press(false);
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) press(false);
+  hum();
+});
+$('quit').onclick = title;
+$('sound').onclick = () => {
+  sound = !sound;
+  $('sound').setAttribute('aria-pressed', String(sound));
+  write(`${SLUG}:sound`, sound);
+  wake();
+};
+$('sound').setAttribute('aria-pressed', String(sound));
+
+title();
+requestAnimationFrame(frame);
+/** For tests with a browser: lets a script take the wheel. */
+window.__jam = { get run() { return run; }, press, skip: (policy) => { while (screen === 'play') { down = policy(run); tick(); if (done(run)) finish(); } } };

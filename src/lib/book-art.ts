@@ -119,4 +119,14 @@ export const BOOK_ART: Readonly<Record<string, BookArt>> = {
       <path d="M8 206H136V306H8Z" fill="${GREY}"/>
       ${range(6).map((i) => `<rect x="${20 + (i % 3) * 38}" y="${218 + Math.floor(i / 3) * 42}" width="28" height="28" fill="${i === 1 ? DARK : PAPER}"/>`).join('')}`,
   },
+  'jimaku-wa-jidou': {
+    ground: 'grey',
+    what: '古い引き戸と、その下に出た字幕',
+    svg: `<g transform="translate(0 -22)"><path d="M14 116H130V276H14Z" fill="${INK}"/>
+      <path d="M22 124H70V268H22Z" fill="${PAPER}"/><path d="M76 124H122V268H76Z" fill="${PAPER}" transform="rotate(2.5 99 196)"/>
+      <path d="M22 160H70M22 196H70M22 232H70M46 124V268" stroke="${INK}" stroke-width="3"/>
+      <path d="M76 160H122M76 196H122M76 232H122M99 124V268" stroke="${INK}" stroke-width="3" transform="rotate(2.5 99 196)"/>
+      <rect x="8" y="284" width="128" height="30" rx="6" fill="${INK}"/>
+      <path d="M24 299H56M70 299H120" stroke="${HI}" stroke-width="8" stroke-linecap="round"/></g>`,
+  },
 };

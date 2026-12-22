@@ -1,0 +1,171 @@
+/**
+ * One lane, one queue of cars. Pure: no drawing, no clock, no Math.random, so the same stage
+ * driven the same way always ends the same (tests/jutai-wo-kesu.test.ts).
+ *
+ * Ordinary drivers follow the car in front (the intelligent driver model) with two human habits:
+ * they brake a little too hard when they see brake lights, and after a full stop they need a
+ * moment to notice that they may go. Those two make a small slowdown grow as it travels back.
+ */
+export const DT = 1 / 30;
+export const CAR = 5;
+export const FRONT = 7;
+/** Speed limit, m/s (72 km/h). */
+export const VMAX = 20;
+
+const S0 = 2.6;
+const HEAD = 1.05;
+/** Ticks before a driver sees what the car in front just did. */
+const REACT = 16;
+const ACC = 1.1;
+const DEC = 2.0;
+
+export function rng(seed) {
+  let s = (seed % 2147483646) + 1;
+  return () => (s = (s * 48271) % 2147483647) / 2147483647;
+}
+
+/** Seconds between two entries of run.log. */
+export const LOG = 0.5;
+
+/** What a driver wants to do now, m/s². */
+function follow(v, vl, gap, head) {
+  const want = S0 + Math.max(0, v * head + (v * (v - vl)) / (2 * Math.sqrt(ACC * DEC)));
+  return ACC * (1 - (v / VMAX) ** 4 - (want / Math.max(gap, 0.5)) ** 2);
+}
+
+/**
+ * stage: { seed, behind, start, goal, gap, v, dips: [[t, seconds, speed], …], join?: [metres, …] }
+ * cars[me] is the player; lower numbers are ahead. cars[0] is the pace car.
+ */
+export function createRun(stage) {
+  const r = rng(stage.seed);
+  const cars = [];
+  const n = FRONT + 1 + stage.behind;
+  for (let i = 0; i < n; i++) {
+    cars.push({
+      x: stage.start + (FRONT - i) * (stage.gap + CAR),
+      v: stage.v,
+      a: 0,
+      head: HEAD * (0.88 + r() * 0.24),
+      lag: 0.5 + r() * 0.8,
+      wait: 0,
+      seen: [],
+      k: 0,
+      stopped: false,
+      stops: 0,
+      brake: 0,
+      at: 0,
+      no: i - FRONT,
+    });
+  }
+  return { stage, cars, me: FRONT, t: 0, stops: 0, brakes: 0, joined: 0, wide: 0, arrived: 0, events: [] };
+}
+
+/** Speed the pace car is aiming for at time t. */
+function paceAt(stage, t) {
+  for (const [from, len, v] of stage.dips) if (t >= from && t < from + len) return v;
+  return stage.v + 2.5;
+}
+
+/**
+ * One tick. pedal: true = on the accelerator, false = off it (the car slows by itself, no brake
+ * lights), null = let an ordinary driver have the wheel (the comparison run).
+ */
+export function step(run, pedal) {
+  const { cars, stage } = run;
+  run.t += DT;
+  run.events.length = 0;
+  let lx = 0;
+  let lv = 0;
+  for (let i = 0; i < cars.length; i++) {
+    const c = cars[i];
+    const { x, v } = c;
+    let a;
+    if (i === 0) {
+      a = Math.max(-4.5, Math.min(1.8, (paceAt(stage, run.t) - v) * 1.5));
+    } else {
+      const gap = lx - x - CAR;
+      if (i === run.me && pedal !== null) a = mine(run, c, v, lv, gap, pedal);
+      else {
+        const seen = c.seen[(c.k = (c.k + 1) % REACT)] ?? [gap, lv];
+        c.seen[c.k] = [gap, lv];
+        a = follow(v, seen[1], seen[0], c.head);
+        if (a < -0.8) a *= 1.2;
+        if (v < 0.3 && c.stopped) {
+          // Slow to start: the gap must open, and the driver must notice.
+          if (gap > 6 && lv > 0.6) c.wait += DT;
+          if (c.wait < c.lag) a = Math.min(a, 0);
+        }
+      }
+      a = Math.max(-7.5, Math.min(i === run.me ? 2.4 : 1.7, a));
+      // Never into the car in front, whatever the driver does.
+      const safe = Math.max(0, (gap - 1.2) * 1.6 + lv * 0.4);
+      if (v + a * DT > safe) a = Math.max(-9, (safe - v) / DT);
+    }
+    lx = x;
+    lv = v;
+    const nv = Math.max(0, v + a * DT);
+    c.x = x + ((v + nv) / 2) * DT;
+    c.v = nv;
+    c.a = a;
+    c.brake = a < -1.3 || nv < 0.25 ? 0.35 : Math.max(0, c.brake - DT);
+    if (nv < 0.25 && !c.stopped) {
+      c.stopped = true;
+      c.wait = 0;
+      c.stops++;
+      if (i > run.me) run.stops++;
+    } else if (nv > 2) c.stopped = false;
+    if (!c.at && c.x >= stage.goal) {
+      c.at = run.t;
+      if (i >= run.me) run.arrived++;
+      run.events.push({ type: 'arrive', no: c.no });
+    }
+  }
+  merge(run);
+  if (run.log && run.t >= run.log.length * LOG) run.log.push(cars.map((c) => [c.no, c.x, c.v]));
+  return run;
+}
+
+/** The player's car. It brakes by itself when it is too close: safe, but the brake lights come on. */
+function mine(run, c, v, lv, gap, pedal) {
+  const need = v > lv ? (v - lv) ** 2 / (2 * Math.max(0.5, gap - 3.5)) : 0;
+  const near = 3 + v * 0.45;
+  if (need > 2 || (gap < near && v > lv - 0.3 && v > 0.4)) run.hold = 0.4;
+  else run.hold = Math.max(0, (run.hold ?? 0) - DT);
+  const was = run.auto;
+  run.auto = run.hold > 0;
+  if (run.auto) {
+    if (!was && run.t - (run.last ?? -9) > 1.5) {
+      run.brakes++;
+      run.events.push({ type: 'brake' });
+    }
+    run.last = run.t;
+    return -Math.max(1.8, need * 1.3);
+  }
+  if (pedal) return v >= VMAX ? 0 : 2.1 * (1 - (v / (VMAX + 1.5)) ** 3);
+  return v < 0.4 ? -0.4 : -(0.55 + v * 0.045);
+}
+
+/** Leave too much room for too long and somebody from the side road takes it. */
+export const WIDE = 95;
+function merge(run) {
+  const me = run.cars[run.me];
+  const front = run.cars[run.me - 1];
+  const gap = front.x - me.x - CAR;
+  run.wide = gap > WIDE ? run.wide + DT : Math.max(0, run.wide - DT * 2);
+  if (run.wide < 2.2 || me.x > run.stage.goal - 60) return;
+  run.wide = 0;
+  run.joined++;
+  const v = Math.min(me.v + 1, front.v);
+  run.cars.splice(run.me, 0, { ...front, x: me.x + gap * 0.42 + CAR, v, a: 0, seen: [], k: 0, at: 0, stops: 0, stopped: false, wait: 0, head: HEAD, lag: 1.2, no: -99 - run.joined });
+  run.me++;
+  run.events.push({ type: 'join' });
+}
+
+export const done = (run) => run.cars.every((c) => c.at);
+
+/** The same evening with an ordinary driver in the player's place. */
+export function ordinary(stage, run = createRun(stage)) {
+  while (!done(run) && run.t < 600) step(run, null);
+  return run;
+}

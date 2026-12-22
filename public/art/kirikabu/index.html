@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>切り株の日記</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="真上から見た切り株。年輪の一本一本が、この木の一年です"></canvas>
+<script>
+'use strict';
+(() => {
+  const S = 1200, N = 480, TAU = Math.PI * 2, CUT = 2026;
+  const SANS = '"Hiragino Sans", "Yu Gothic", "YuGothic", "Noto Sans JP", sans-serif';
+  const q = Number(new URLSearchParams(location.search).get('seed'));
+  const SEED = Number.isInteger(q) && q >= 1 && q <= 9999 ? q : 1 + Math.floor(Math.random() * 9999);
+
+  function mulberry32(a) {
+    return () => {
+      a |= 0; a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const rnd = mulberry32(Math.imul(SEED, 2654435761) ^ 0x5eed);
+  for (let i = 0; i < 8; i++) rnd();
+  const rr = (a, b) => a + (b - a) * rnd();
+  const ri = (a, b) => Math.floor(rr(a, b + 1));
+  const gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(TAU * rnd());
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const smooth = (e0, e1, x) => { const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+  const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; };
+
+  // ---------- species ----------
+  // early: earlywood, late: latewood line, heart: multiply colour of the heartwood
+  const SPECIES = [
+    { name: 'スギ', early: [226, 188, 142], late: [128, 72, 44], heart: [212, 140, 108], ray: 0.10, pores: 0, lateW: 1.0, bark: [88, 58, 44], inner: [164, 112, 80] },
+    { name: 'ヒノキ', early: [236, 212, 170], late: [174, 128, 82], heart: [232, 188, 158], ray: 0.08, pores: 0, lateW: 0.72, bark: [110, 74, 56], inner: [184, 136, 98] },
+    { name: 'ケヤキ', early: [211, 164, 108], late: [126, 80, 46], heart: [214, 166, 122], ray: 0.34, pores: 1, lateW: 0.8, bark: [106, 100, 90], inner: [150, 108, 72] },
+    { name: 'クリ', early: [214, 192, 154], late: [104, 82, 58], heart: [204, 182, 154], ray: 0.20, pores: 1, lateW: 0.9, bark: [78, 70, 60], inner: [140, 112, 82] },
+    { name: 'イチョウ', early: [232, 206, 128], late: [170, 132, 66], heart: [232, 208, 150], ray: 0.12, pores: 0, lateW: 0.55, bark: [128, 112, 88], inner: [180, 148, 94] },
+  ];
+  const SP = SPECIES[Math.floor(rnd() * SPECIES.length)];
+
+  // ---------- history ----------
+  const AGE = ri(62, 215);
+  const BIRTH = CUT - AGE + 1;
+  const yr = [];
+  for (let i = 0; i < AGE; i++) yr.push({ w: 1, text: '', big: false, kind: 'plain' });
+  const busy = new Uint8Array(AGE);
+  function place(len, lo, hi) {
+    lo = Math.max(2, lo); hi = Math.min(AGE - 2, hi);
+    for (let t = 0; t < 60 && hi > lo; t++) {
+      const s = ri(lo, hi);
+      let ok = true;
+      for (let k = s - 3; k < s + len + 3; k++) if (busy[k]) { ok = false; break; }
+      if (ok) { for (let k = s; k < Math.min(AGE, s + len); k++) busy[k] = 1; return s; }
+    }
+    return -1;
+  }
+  function say(i, text, big, kind) { if (i < 0 || i >= AGE) return; yr[i].text = text; yr[i].big = !!big; yr[i].kind = kind || 'event'; }
+  function run(s, len, pool) {
+    const p = shuffle(pool.slice());
+    for (let k = 1; k < len && s + k < AGE - 1; k++) if (!yr[s + k].text) say(s + k, p[(k - 1) % p.length], false, 'run');
+  }
+  const pick = (a) => a[Math.floor(rnd() * a.length)];
+
+  const leans = [], scars = [], knots = [], things = [];
+  function addLean() {
+    const s = place(12, AGE * 0.12, AGE * 0.7);
+    if (s < 0) return;
+    const l = { s, len: ri(26, 55), dir: rnd() * TAU, amp: rr(0.42, 0.68) };
+    leans.push(l);
+    say(s, pick(['大雪の重みで、幹がかしいだ。', '斜面の土がずれて、幹が傾いた。', '重い雪に押されて、斜めになった。']), true);
+    run(s, 12, ['傾いたまま、片側を太らせた。', '倒れないように、片側でふんばる。', '少しずつ、まっすぐに戻ろうとする。', '年輪がかたよる。まだ斜め。', '斜めの暮らしにも、なれてきた。', '片方だけ、せっせと太る。', '起き上がる途中。']);
+  }
+  function addLight() {
+    const len = ri(9, 15);
+    const s = place(len, 8, AGE - 12);
+    if (s < 0) return;
+    for (let k = 0; k < len && s + k < AGE; k++) yr[s + k].w *= 1 + 1.6 * Math.exp(-k / 9);
+    say(s, pick(['秋の台風で、となりの木が倒れた。', '上の大きな木が倒れて、空が開いた。', 'となりの木が切られて、日が当たった。']), true);
+    run(s, Math.min(len, 9), ['日が当たって、よく太った。', '広くなった空へ、枝をのばした。', 'まだまだ日当たりがいい。', '朝から夕方まで、日なた。', '太るのがいそがしい年。', '倒れた木に、きのこが出た。', 'となりの切り株が、くずれていく。', '光を、ひとりじめ。']);
+  }
+  function addShade() {
+    const len = ri(10, 17);
+    const s = place(len + 1, 6, AGE - 10);
+    if (s < 0) return;
+    for (let k = 0; k < len && s + k < AGE; k++) yr[s + k].w *= 0.3 + 0.012 * k;
+    say(s, pick(['となりの大きな木が、枝を広げて日陰になった。', '上の木がのびて、日が当たらなくなった。']), true);
+    run(s, len, ['日陰で、ほとんど太れない。', '葉っぱが少ない。じっと待つ。', '昼でも薄暗い。', 'こもれびを、少しだけもらう。', 'まだ日陰。細い年輪。', '背のびする元気もない。', '上ばかり見ていた。', '細く、細く、生きのびた。']);
+    if (s + len < AGE - 1 && !yr[s + len].text) say(s + len, '上の枝が折れて、また日が差した。', true);
+  }
+  function addScar(type) {
+    const young = type === 'deer';
+    const s = place(9, young ? 7 : AGE * 0.18, young ? Math.min(28, AGE * 0.4) : AGE - 14);
+    if (s < 0) return;
+    const sc = {
+      fire: { half: rr(0.34, 0.6), close: ri(16, 28), color: '28,22,18', t: '山火事。片側の皮が焼けこげた。' },
+      bolt: { half: rr(0.1, 0.16), close: ri(10, 18), color: '44,28,18', t: '雷が落ちて、幹に筋が走った。' },
+      deer: { half: rr(0.5, 0.75), close: ri(7, 11), color: '84,48,28', t: '鹿に皮をかじられた。' },
+      rock: { half: rr(0.18, 0.3), close: ri(10, 16), color: '66,44,30', t: '上から落石。幹がえぐれた。' },
+    }[type];
+    const o = { s, type, ang: rnd() * TAU, half: sc.half, close: sc.close, color: sc.color };
+    scars.push(o);
+    yr[s].w *= 0.75;
+    say(s, sc.t, true);
+    run(s, Math.min(sc.close, 8), ['傷口を、少しずつ巻いている。', '傷のふちが、もりあがってきた。', '虫がのぞきに来た。傷はまだ開いている。', '治るまで、まだかかる。', '左右から、そっと傷をふさぐ。', '傷に、こけがついた。', 'りすが、傷の穴に木の実をかくした。']);
+    if (s + sc.close < AGE - 1 && !yr[s + sc.close].text) say(s + sc.close, '傷が、やっとふさがった。', true);
+  }
+  function addKnot() {
+    const s = place(3, 14, AGE - 5);
+    if (s < 0) return;
+    knots.push({ s, ang: rnd() * TAU, half: rr(0.055, 0.085) });
+    say(s, pick(['下の枝を一本、自分で落とした。', '山の人が、下の枝を打った。', '雪で太い枝が一本折れた。']), true);
+    say(s + 1, '枝のあとが、節になって残る。', false, 'run');
+    say(s + 2, '節の上を、皮がおおっていく。', false, 'run');
+  }
+  function addThing(type) {
+    const s = place(3, 16, AGE - 8);
+    if (s < 0) return;
+    things.push({ s, type, ang: rnd() * TAU });
+    const t = {
+      nail: ['だれかが巣箱を、くぎで打ちつけた。', '巣箱に、しじゅうからが入った。', 'くぎが、幹に飲みこまれていく。'],
+      wire: ['だれかが針金を巻いて、忘れて帰った。', '針金が食いこむ。ちょっと苦しい。', '針金は、もう見えなくなった。'],
+      stake: ['さかい目の古い杭が、幹に押しつけられた。', '杭ごと、少しずつ包んでいく。', '杭は、木の一部になった。'],
+      sickle: ['草刈りの人が、鎌の先を折って残した。', '鎌のかけらが、さびていく。', 'かけらは、幹の中で眠る。'],
+    }[type];
+    say(s, t[0], true); say(s + 1, t[1], false, 'run'); say(s + 2, t[2], false, 'run');
+  }
+  function addStarve() {
+    const s = place(2, 10, AGE - 6);
+    if (s < 0) return;
+    yr[s].w *= 0.14;
+    say(s, pick(['春の遅霜で若葉が全部やられた。', '毛虫が大発生。葉を食べつくされた。', '夏じゅう雨がなく、ほとんど太れない。']), true);
+    say(s + 1, 'ゆっくり、元気を取りもどす。', false, 'run'); yr[s + 1].w *= 0.65;
+  }
+
+  // every stump gets light or shade, a scar, a branch and something swallowed
+  const order = shuffle(['lean', 'light', 'shade', 'scar', 'knot', 'thing']);
+  const scarTypes = shuffle(['fire', 'bolt', 'deer', 'rock']);
+  const thingTypes = shuffle(['nail', 'wire', 'stake', 'sickle']);
+  for (const e of order) {
+    if (e === 'lean') { if (rnd() < 0.6) addLean(); }
+    else if (e === 'light') addLight();
+    else if (e === 'shade') { if (rnd() < 0.75) addShade(); }
+    else if (e === 'scar') addScar(scarTypes[0]);
+    else if (e === 'knot') addKnot();
+    else addThing(thingTypes[0]);
+  }
+  if (AGE > 100) { addScar(scarTypes[1]); addKnot(); if (rnd() < 0.6) addLight(); }
+  if (AGE > 150) { addThing(thingTypes[1]); if (rnd() < 0.5) addShade(); }
+  addStarve();
+  if (rnd() < 0.5) addStarve();
+
+  // weather and everyday years
+  const DRY = ['雨が少なかった。', 'から梅雨。沢の水も細った。', '暑い夏で、のどがかわいた。', '日照りで、下草がしおれた。', '井戸の水も減るほどの夏。', '夕立が、ちっとも来ない。'];
+  const COLD = ['寒い夏だった。', '長雨で、日があまり出なかった。', '春が遅く、芽ぶきも遅れた。', '霧の多い夏だった。'];
+  const GOOD = ['よく晴れて、よく降った。いい年。', '雨も日ざしも、ちょうどいい。', '暖かい年。枝がぐんとのびた。', '夏が長くて、たくさん太った。', '雪解けの水が、たっぷりあった。'];
+  const YOUNG = ['まだ草と同じ高さ。', 'うさぎより少し背が高くなった。', '冬は雪の下で寝ていた。', 'ささに囲まれて、空が狭い。', '幹はまだ、鉛筆くらい。', '蝶が一匹、てっぺんで休んだ。', '子ぎつねが、根もとで昼寝した。'];
+  const LIFE = [
+    '子どもが幹に背をくらべて、印をつけた。', '背くらべをした子が、大人になって通った。', 'だれかがここで弁当を食べた。', '根もとに、おにぎりの包みが落ちていた。',
+    '迷子の犬の綱が、しばらく引っかかっていた。', 'きこりが一服して、背中をあずけた。', '旅の人が、道を聞く相手もなく休んだ。', 'くまが背中をかいていった。',
+    'ふくろうが、ひと冬かよった。', 'きつつきが来て、すぐ飽きて帰った。', 'ありの行列が、毎日のぼった。', 'せみの抜けがらが、七つ付いた。',
+    '手ぬぐいを、枝に忘れた人がいる。', '根もとで、きのこがよく採れた。', 'かくれんぼの鬼が、ここで数を数えた。', '道しるべの赤い布を結ばれた。',
+    'やまがらが、実をかくして忘れた。', 'むささびの着地に使われた。', '雨やどりの人が、歌を一曲うたった。', 'けんかした二人が、ここで仲直りした。',
+    '片方だけの軍手が、枝にかかっていた。', '山の学校の写生で、一度だけ描かれた。', 'いのししが、泥の体をこすりつけた。', 'くもの巣に、朝露が光った。',
+    '測量の人が、番号の札をつけた。', '古い番号札が、いつのまにか落ちた。', 'たぬきの通り道になった。', 'だれかの帽子が、風で引っかかった。',
+    '郵便の人が、近道して通った。', 'ひとりで泣きに来た人がいた。', '水筒のふたを、根もとに忘れた人がいる。', '蛇が皮をぬいでいった。',
+    'かぶと虫のとり合いがあった。', '遠足の列が、下を通った。', 'とんびが、てっぺんから村を見た。', '落ち葉で、焼きいもの相談がまとまった。',
+    'こうもりが、皮のすきまに住んだ。', '祖父が孫に、木の名前を教えた。', 'ひぐらしが、夕方ずっと鳴いた。', 'やぎが一頭、逃げてきて葉を食べた。',
+  ];
+  const DULL = [
+    'とくに何もない年。', '何もなかった。それでいい。', 'いつも通り、一回り太った。', '春に芽が出て、秋に葉が落ちた。', '風の話くらいしかない年。',
+    '記録することがない。', '静かな一年。', 'たぶん、平和だった。', '冬が来て、冬が行った。', '立っていた。それだけ。',
+    '去年と、ほとんど同じ。', '鳥が来て、鳥が帰った。', '雪がふって、とけた。', 'ふつうの夏だった。', 'どんぐりが多いと、りすが言っていた気がする。',
+  ];
+  const bags = {};
+  const draw = (name, list) => { if (!bags[name] || !bags[name].length) bags[name] = shuffle(list.slice()); return bags[name].pop(); };
+  const lifeBag = shuffle(LIFE.slice());
+  let noise = 0;
+  for (let i = 0; i < AGE; i++) {
+    const y = yr[i];
+    noise = noise * 0.3 + gauss() * 0.04;
+    let f = Math.exp(Math.max(-0.1, Math.min(0.1, noise)));
+    if (!y.text) {
+      const u = rnd();
+      if (i < 6) { y.text = draw('young', YOUNG); y.kind = 'plain'; }
+      else if (u < 0.08) { f *= 0.5; y.text = draw('dry', DRY); y.kind = 'dry'; }
+      else if (u < 0.12) { f *= 0.66; y.text = draw('cold', COLD); y.kind = 'cold'; }
+      else if (u < 0.21) { f *= 1.5; y.text = draw('good', GOOD); y.kind = 'good'; }
+      else if (u < 0.56 && lifeBag.length && (i > 12)) y.text = lifeBag.pop();
+      else y.text = draw('dull', DULL);
+    }
+    y.w *= f;
+  }
+  say(0, 'この山に、芽を出した。', true);
+  say(AGE - 1, 'この冬、切りたおされた。日記はここまで。', true);
+
+  // ---------- geometry: each ring = previous ring + a positive width, so rings never cross ----------
+  const R = [];
+  const harm = [];
+  for (let k = 2; k <= 13; k++) harm.push({ k, a: gauss() / Math.pow(k, 1.45), b: gauss() / Math.pow(k, 1.45) });
+  let prev = new Float32Array(N).fill(1.2);
+  const widthF = [];
+  const tau = AGE * 0.42;
+  for (let i = 0; i < AGE; i++) {
+    for (const h of harm) { h.a = h.a * 0.93 + gauss() * 0.13 / Math.pow(h.k, 1.45); h.b = h.b * 0.93 + gauss() * 0.13 / Math.pow(h.k, 1.45); }
+    const base = (0.62 + 1.5 * Math.exp(-i / tau)) * yr[i].w;
+    let ex = 0, ey = 0;
+    for (const l of leans) {
+      const k = i - l.s;
+      if (k < 0 || k > l.len) continue;
+      const m = l.amp * smooth(-1, 5, k) * (1 - smooth(l.len * 0.55, l.len, k));
+      ex += m * Math.cos(l.dir); ey += m * Math.sin(l.dir);
+    }
+    const cur = new Float32Array(N), wf = new Float32Array(N);
+    for (let j = 0; j < N; j++) {
+      const a = j / N * TAU;
+      let n = 0;
+      for (const h of harm) n += h.a * Math.cos(h.k * a) + h.b * Math.sin(h.k * a);
+      let f = Math.exp(Math.max(-0.36, Math.min(0.36, n * 0.55))) * Math.max(0.2, 1 + ex * Math.cos(a) + ey * Math.sin(a));
+      for (const s of scars) {
+        const k = i - s.s;
+        if (k < 0 || k > s.close + 14) continue;
+        const d = Math.abs(angDiff(a, s.ang));
+        if (k < s.close) {
+          const h = s.half * (1 - Math.pow(k / s.close, 1.5));
+          const open = smooth(h * 0.72, h + 0.07, d);
+          f *= open * (1 + 1.1 * Math.exp(-(((d - h - 0.1) / 0.09) ** 2)));
+        } else {
+          // closed: the hollow fills in little by little
+          f *= 1 + 0.55 * (1 - (k - s.close) / 15) * Math.exp(-((d / (s.half * 0.6)) ** 2));
+        }
+      }
+      for (const kn of knots) {
+        const k = i - kn.s;
+        if (k >= 0 && k < 14) f *= 1 + 0.9 * (1 - k / 14) * Math.exp(-((angDiff(a, kn.ang) / (kn.half * 1.6)) ** 2));
+      }
+      for (const th of things) {
+        const k = i - th.s;
+        if (k < 0 || k > 9) continue;
+        const d = angDiff(a, th.ang) / 0.09;
+        if (k === 0) f *= 1 - 0.7 * Math.exp(-d * d);
+        else f *= 1 + 0.7 * (1 - k / 10) * Math.exp(-d * d * 0.5);
+      }
+      wf[j] = base * f;
+      cur[j] = prev[j] + wf[j];
+    }
+    R.push(cur); widthF.push(wf); prev = cur;
+  }
+  // bark thickness varies around the trunk
+  const barkNoise = new Float32Array(N);
+  {
+    const hs = [];
+    for (let k = 3; k < 60; k += 2) hs.push({ k, a: gauss() / Math.pow(k, 0.75), p: rnd() * TAU });
+    for (let j = 0; j < N; j++) { let n = 0; for (const h of hs) n += h.a * Math.cos(h.k * j / N * TAU + h.p); barkNoise[j] = n; }
+  }
+  // fit everything into the frame
+  const BARK = rr(30, 40);
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  const cos = new Float32Array(N), sin = new Float32Array(N);
+  for (let j = 0; j < N; j++) {
+    cos[j] = Math.cos(j / N * TAU); sin[j] = Math.sin(j / N * TAU);
+    const r = R[AGE - 1][j];
+    x0 = Math.min(x0, r * cos[j]); x1 = Math.max(x1, r * cos[j]);
+    y0 = Math.min(y0, r * sin[j]); y1 = Math.max(y1, r * sin[j]);
+  }
+  const SCALE = (1090 - BARK * 2.2) / Math.max(x1 - x0, y1 - y0);
+  for (const ring of R) for (let j = 0; j < N; j++) ring[j] *= SCALE;
+  for (const w of widthF) for (let j = 0; j < N; j++) w[j] *= SCALE;
+  const PX = 600 - (x0 + x1) / 2 * SCALE, PY = 600 - (y0 + y1) / 2 * SCALE;
+  const last = R[AGE - 1];
+  const barkOut = new Float32Array(N);
+  for (let j = 0; j < N; j++) barkOut[j] = last[j] + BARK * Math.max(0.55, 1 + 0.4 * barkNoise[j]);
+
+  const idx = (a) => ((Math.round(a / TAU * N) % N) + N) % N;
+  const at = (arr, a) => { let p = (a / TAU * N) % N; if (p < 0) p += N; const j = Math.floor(p), f = p - j; return arr[j % N] * (1 - f) + arr[(j + 1) % N] * f; };
+  const P = (a, r) => [PX + Math.cos(a) * r, PY + Math.sin(a) * r];
+  function loop(ctx, arr, off, rev) {
+    for (let n = 0; n <= N; n++) {
+      const j = rev ? (N - n) % N : n % N;
+      const r = arr[j] + (off ? off[j] : 0);
+      const x = PX + cos[j] * r, y = PY + sin[j] * r;
+      n ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.closePath();
+  }
+  function poly(ctx, pts) { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); }
+
+  // ---------- the still picture ----------
+  const rgb = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a == null ? 1 : a})`;
+  const mix = (c, d, t) => c.map((v, i) => v + (d[i] - v) * t);
+  const stat = document.createElement('canvas');
+  stat.width = stat.height = S;
+  const g = stat.getContext('2d');
+  const snowy = rnd() < 0.5;
+
+  function ground() {
+    g.fillStyle = snowy ? '#dfe2e1' : '#4d4438';
+    g.fillRect(0, 0, S, S);
+    if (snowy) {
+      for (let i = 0; i < 5000; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,0.7)' : 'rgba(130,142,150,0.18)'; g.fillRect(rnd() * S, rnd() * S, 2 + rnd() * 2, 2 + rnd() * 2); }
+      // twigs and a short line of bird tracks
+      g.strokeStyle = 'rgba(86,70,56,0.6)'; g.lineCap = 'round';
+      for (let i = 0; i < 26; i++) { const x = rnd() * S, y = rnd() * S, a = rnd() * TAU, l = rr(10, 46); g.lineWidth = rr(1.5, 3); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.lineTo(x + Math.cos(a + 0.4) * l * 1.5, y + Math.sin(a + 0.4) * l * 1.5); g.stroke(); }
+      const corner = ri(0, 3), tx = corner & 1 ? 1120 : 80, ty = corner & 2 ? 1150 : 50;
+      g.strokeStyle = 'rgba(110,122,134,0.55)'; g.lineWidth = 3;
+      for (let i = 0; i < 7; i++) {
+        const x = tx + (corner & 1 ? -1 : 1) * i * 30 + (i % 2) * 8, y = ty + (corner & 2 ? -1 : 1) * i * 8 + (i % 2) * 18;
+        for (const d of [-0.6, 0, 0.6]) { const a = (corner & 1 ? Math.PI : 0) + d; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 13, y + Math.sin(a) * 13); g.stroke(); }
+      }
+    } else {
+      for (let i = 0; i < 4000; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(30,24,18,0.4)' : 'rgba(150,126,92,0.3)'; g.fillRect(rnd() * S, rnd() * S, 3, 3); }
+      const cols = ['#7b5a36', '#8a6b3c', '#6d4a30', '#96783f', '#5f5036', '#7a4c2e'];
+      for (let i = 0; i < 520; i++) {
+        const x = rnd() * S, y = rnd() * S, a = rnd() * TAU, l = rr(16, 40);
+        if (Math.hypot(x - 600, y - 600) < 440) continue;
+        g.save(); g.translate(x, y); g.rotate(a);
+        g.fillStyle = pick(cols);
+        g.beginPath(); g.moveTo(-l, 0); g.quadraticCurveTo(0, -l * 0.62, l, 0); g.quadraticCurveTo(0, l * 0.55, -l, 0); g.fill();
+        g.strokeStyle = 'rgba(40,28,18,0.45)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-l * 1.25, 0); g.lineTo(l * 0.8, 0); g.stroke();
+        g.restore();
+      }
+    }
+    // wood chips and sawdust, thrown mostly to one side
+    const dir = rnd() * TAU;
+    for (let i = 0; i < 1500; i++) {
+      const a = dir + gauss() * 0.6, r = at(barkOut, a) + Math.abs(gauss()) * 70 + 4;
+      const [x, y] = P(a, r);
+      g.fillStyle = rgb(mix(SP.early, [255, 240, 210], rnd() * 0.5), 0.9);
+      const s = rr(1.5, 4.5);
+      g.fillRect(x, y, s, s * rr(0.6, 1.4));
+    }
+    for (let i = 0; i < 24; i++) {
+      const a = dir + gauss() * 0.9, r = at(barkOut, a) + rr(14, 140);
+      const [x, y] = P(a, r), t = rnd() * TAU, l = rr(9, 26), w = l * rr(0.3, 0.6);
+      const c = Math.cos(t), s = Math.sin(t);
+      const pt = (u, v) => [x + u * c - v * s, y + u * s + v * c];
+      poly(g, [pt(-l, -w * 0.3), pt(-l * 0.4, -w), pt(l * 0.8, -w * 0.6), pt(l, w * 0.4), pt(-l * 0.5, w * 0.8)]);
+      g.fillStyle = rgb(mix(SP.early, SP.late, rnd() * 0.18)); g.fill();
+      g.strokeStyle = rgb(SP.late, 0.6); g.lineWidth = 1.2; g.stroke();
+      g.beginPath(); g.moveTo(...pt(-l * 0.6, 0)); g.lineTo(...pt(l * 0.7, 0)); g.stroke();
+    }
+  }
+
+  function bark() {
+    g.beginPath(); loop(g, barkOut);
+    g.fillStyle = rgb(SP.bark); g.fill();
+    g.save(); g.clip();
+    for (let i = 0; i < 2600; i++) {
+      const a = rnd() * TAU, r = rr(at(last, a) + 6, at(barkOut, a) + 3), l = rr(0.01, 0.035);
+      g.strokeStyle = rnd() < 0.62 ? rgb(mix(SP.bark, [0, 0, 0], 0.55), 0.75) : rgb(mix(SP.bark, [225, 205, 180], 0.35), 0.55);
+      g.lineWidth = rr(1.2, 4);
+      g.beginPath(); g.moveTo(...P(a, r)); g.quadraticCurveTo(...P(a + l / 2, r + rr(-5, 5)), ...P(a + l, r + rr(-3, 3))); g.stroke();
+    }
+    g.restore();
+    // deep furrows
+    g.strokeStyle = rgb(mix(SP.bark, [0, 0, 0], 0.72));
+    for (let i = 0; i < 46; i++) {
+      const a = rnd() * TAU, ro = at(barkOut, a) + 2;
+      poly(g, [P(a - 0.008, ro), P(a + rr(-0.008, 0.008), ro - rr(10, BARK * 0.75)), P(a + 0.008, ro)]);
+      g.fillStyle = rgb(mix(SP.bark, [0, 0, 0], 0.65)); g.fill();
+    }
+    // inner bark
+    const inner = new Float32Array(N).fill(8);
+    g.beginPath(); loop(g, last, inner); g.fillStyle = rgb(SP.inner); g.fill();
+  }
+
+  function rings() {
+    const tone = [];
+    for (let i = 0; i < AGE; i++) tone.push(rr(-1, 1));
+    for (let i = AGE - 1; i >= 0; i--) {
+      const y = yr[i];
+      let c = SP.early;
+      c = tone[i] > 0 ? mix(c, [255, 236, 204], tone[i] * 0.14) : mix(c, SP.late, -tone[i] * 0.1);
+      if (y.kind === 'dry') c = mix(c, SP.late, 0.12);
+      g.beginPath(); loop(g, R[i]); g.fillStyle = rgb(c); g.fill();
+      const w = widthF[i];
+      const band = (frac, min, max, alpha, color) => {
+        const off = new Float32Array(N);
+        for (let j = 0; j < N; j++) off[j] = -Math.min(w[j] * 0.92, Math.max(min, Math.min(max, w[j] * frac)));
+        g.beginPath(); loop(g, R[i]); loop(g, R[i], off, true);
+        g.fillStyle = rgb(color, alpha); g.fill('evenodd');
+      };
+      band(0.62, 0.8, 14, 0.17, SP.late);
+      band(0.36, 0.7, 8, 0.3 * SP.lateW, SP.late);
+      band(0.19 * SP.lateW, 0.85, 4.6, 0.72 + 0.26 * Math.abs(tone[i]), SP.late);
+      if (SP.pores && i > 1) {
+        // ring-porous wood: a row of vessels where spring growth begins
+        g.fillStyle = rgb(mix(SP.late, [40, 24, 12], 0.4), 0.72);
+        g.beginPath();
+        const inR = R[i - 1];
+        for (let a = rnd() * 0.02; a < TAU; ) {
+          const r0 = at(inR, a), wd = at(w, a);
+          const s = Math.min(2.4, Math.max(0.7, wd * 0.2));
+          if (wd > 1.6) { const [x, yy] = P(a, r0 + s + rnd() * Math.min(2, wd * 0.2)); g.moveTo(x + s, yy); g.arc(x, yy, s * rr(0.6, 1), 0, TAU); }
+          a += (s * 2.3 + rnd() * 2) / Math.max(12, r0);
+        }
+        g.fill();
+      }
+    }
+    // heartwood: stains a little unevenly, mostly following one ring
+    const sap = ri(18, 30);
+    const h = Math.max(4, AGE - sap);
+    const heart = new Float32Array(N);
+    const ph = [rnd() * TAU, rnd() * TAU, rnd() * TAU];
+    for (let j = 0; j < N; j++) {
+      const a = j / N * TAU;
+      heart[j] = R[h][j] * (1 + 0.022 * Math.sin(3 * a + ph[0]) + 0.014 * Math.sin(7 * a + ph[1]) + 0.007 * Math.sin(19 * a + ph[2]));
+      heart[j] = Math.min(heart[j], last[j] - 8);
+    }
+    g.globalCompositeOperation = 'multiply';
+    g.beginPath(); loop(g, heart); g.fillStyle = rgb(SP.heart); g.fill();
+    g.beginPath(); loop(g, heart.map((v) => v * 0.9)); g.fillStyle = rgb(mix(SP.heart, [255, 255, 255], 0.78)); g.fill();
+    g.strokeStyle = rgb(SP.heart, 0.35); g.lineWidth = 5; g.beginPath(); loop(g, heart); g.stroke();
+    g.globalCompositeOperation = 'source-over';
+    // pith
+    g.fillStyle = rgb(mix(SP.late, [30, 16, 8], 0.45));
+    g.beginPath(); for (let k = 0; k < 9; k++) { const [x, y] = P(k / 9 * TAU, rr(2.5, 6)); k ? g.lineTo(x, y) : g.moveTo(x, y); } g.fill();
+  }
+
+  function rays() {
+    const n = SP.ray > 0.25 ? 1100 : 800;
+    g.lineCap = 'butt';
+    for (let i = 0; i < n; i++) {
+      const a = rnd() * TAU, end = at(last, a), r = Math.sqrt(rnd()) * end * 0.96, len = rr(10, SP.ray > 0.25 ? 74 : 46);
+      const light = rnd() < 0.65;
+      g.strokeStyle = light ? `rgba(255,240,212,${SP.ray * rr(0.5, 1.4)})` : rgb(SP.late, SP.ray);
+      g.lineWidth = rr(0.6, SP.ray > 0.25 ? 2.2 : 1.3);
+      g.beginPath(); g.moveTo(...P(a, r)); g.lineTo(...P(a + rr(-0.003, 0.003), Math.min(end - 2, r + len))); g.stroke();
+    }
+  }
+
+  function drawScars() {
+    for (const s of scars) {
+      const base = s.s > 0 ? R[s.s - 1] : R[0];
+      const endI = Math.min(AGE - 1, s.s + s.close);
+      // faint stain reaching inward from the wound
+      g.globalCompositeOperation = 'multiply';
+      const r0 = at(base, s.ang);
+      for (let n = 0; n < 7; n++) {
+        const reach = 0.975 - n * 0.022, wide = 0.98 - n * 0.09, st = [];
+        for (let k = 0; k <= 16; k++) { const d = -1 + k / 8, a = s.ang + d * s.half * wide; st.push(P(a, at(base, a))); }
+        for (let k = 16; k >= 0; k--) {
+          const d = -1 + k / 8, a = s.ang + d * s.half * wide * 0.8;
+          const t = 1 - (1 - reach) * (1 - d * d) - (1 - d * d) * rr(0, 0.05);
+          st.push(P(a, at(base, a) * t));
+        }
+        poly(g, st); g.fillStyle = `rgba(${s.color},${s.type === 'fire' ? 0.085 : 0.06})`; g.fill();
+      }
+      g.globalCompositeOperation = 'source-over';
+      // the dead face, thickest in the middle
+      const th = s.type === 'fire' ? 15 : s.type === 'bolt' ? 9 : 8;
+      const out = [], back = [];
+      for (let k = 0; k <= 40; k++) {
+        const d = -1 + k / 20, a = s.ang + d * s.half * 0.97, r = at(base, a), t = th * Math.pow(1 - d * d, 0.6) * (0.7 + 0.5 * rnd());
+        out.push(P(a, r + t * 0.75 + 1)); back.push(P(a, r - t * 0.45));
+      }
+      poly(g, out.concat(back.reverse())); g.fillStyle = `rgb(${s.color})`; g.fill();
+      // bark caught in the seam as the two lips met (or the open mouth, if not closed yet)
+      const closed = s.s + s.close < AGE;
+      const rEnd = closed ? at(R[endI], s.ang) : at(barkOut, s.ang) + 4;
+      const rStart = at(base, s.ang);
+      if (closed) {
+        const L = [], Rr = [];
+        for (let k = 0; k <= 10; k++) {
+          const t = k / 10, r = rStart + (rEnd - rStart) * t, hw = (5.5 * (1 - t) + 1) / Math.max(20, r);
+          const wob = rr(-2.5, 2.5) / Math.max(20, r);
+          L.push(P(s.ang + wob - hw, r)); Rr.push(P(s.ang + wob + hw, r));
+        }
+        poly(g, L.concat(Rr.reverse())); g.fillStyle = `rgba(${s.color},0.95)`; g.fill();
+      } else {
+        const lips = [];
+        const h = s.half * (1 - Math.pow((AGE - 1 - s.s) / s.close, 1.5)) * 0.8;
+        for (let k = 0; k <= 12; k++) { const a = s.ang - h + h * k / 6; lips.push(P(a, at(barkOut, a) + 6)); }
+        lips.push(P(s.ang + h * 0.5, rStart), P(s.ang - h * 0.5, rStart));
+        poly(g, lips); g.fillStyle = snowy ? '#cfd3d2' : '#3a3128'; g.fill();
+        g.strokeStyle = `rgb(${s.color})`; g.lineWidth = 4; g.stroke();
+      }
+      if (s.type === 'fire') {
+        g.fillStyle = 'rgba(20,14,10,0.75)';
+        for (let k = 0; k < 260; k++) { const a = s.ang + gauss() * s.half * 0.45; const [x, y] = P(a, at(base, a) + gauss() * 8); const z = rr(1, 3.5); g.fillRect(x, y, z, z); }
+      }
+      if (s.type === 'bolt') {
+        g.strokeStyle = `rgba(${s.color},0.85)`; g.lineWidth = 2.4;
+        let a = s.ang, r = r0; g.beginPath(); g.moveTo(...P(a, r));
+        while (r > r0 * 0.35) { r -= rr(10, 22); a = s.ang + rr(-9, 9) / Math.max(30, r); g.lineTo(...P(a, r)); }
+        g.stroke();
+      }
+    }
+  }
+
+  function drawKnots() {
+    const dark = mix(SP.late, [38, 18, 8], 0.55);
+    for (const k of knots) {
+      const re = at(R[k.s], k.ang), rs = re * 0.3;
+      const wid = Math.max(6, Math.min(19, re * k.half * 0.62));
+      const c = Math.cos(k.ang), s = Math.sin(k.ang);
+      const pt = (u, v) => [PX + c * u - s * v, PY + s * u + c * v];
+      const spur = (scale) => {
+        const up = [], down = [];
+        for (let n = 0; n <= 18; n++) {
+          const t = n / 18, u = rs + (re - rs) * t, hw = wid * scale * Math.pow(t, 0.8);
+          up.push(pt(u, -hw + rr(-1.2, 1.2))); down.push(pt(u, hw + rr(-1.2, 1.2)));
+        }
+        up.push(pt(re + wid * 0.6 * scale, 0));
+        poly(g, up.concat(down.reverse()));
+      };
+      const fade = (col, al) => {
+        const gr = g.createLinearGradient(...pt(rs, 0), ...pt(re, 0));
+        gr.addColorStop(0, rgb(col, 0)); gr.addColorStop(1, rgb(col, al));
+        return gr;
+      };
+      spur(1.55); g.fillStyle = fade(dark, 0.2); g.fill();
+      spur(1); g.fillStyle = fade(dark, 0.62); g.fill();
+      spur(0.3); g.fillStyle = fade(dark, 0.7); g.fill();
+      // the sawn end of the branch, buried now, with its own tiny rings
+      g.save(); g.translate(...pt(re - wid * 0.35, 0)); g.rotate(k.ang);
+      g.fillStyle = rgb(dark, 0.85); g.beginPath(); g.ellipse(0, 0, wid * 0.75, wid * 0.95, 0, 0, TAU); g.fill();
+      g.strokeStyle = rgb(mix(dark, SP.early, 0.5), 0.55); g.lineWidth = 1.2;
+      for (const q of [0.66, 0.36]) { g.beginPath(); g.ellipse(wid * 0.06, 0, wid * 0.75 * q, wid * 0.95 * q, 0, 0, TAU); g.stroke(); }
+      g.strokeStyle = rgb(mix(dark, [0, 0, 0], 0.5), 0.9); g.lineWidth = 1.8; g.beginPath(); g.moveTo(-wid * 0.4, rr(-2, 2)); g.lineTo(wid * 0.5, rr(-4, 4)); g.stroke();
+      g.restore();
+    }
+  }
+
+  function drawThings() {
+    for (const t of things) {
+      const r = (at(R[t.s], t.ang) + at(R[Math.max(0, t.s - 1)], t.ang)) / 2;
+      const [x, y] = P(t.ang, r);
+      g.save(); g.translate(x, y); g.rotate(t.ang);
+      // rust or rot stain, drawn out along the grain
+      g.globalCompositeOperation = 'multiply';
+      const col = t.type === 'stake' ? '128,108,88' : '112,96,100';
+      for (const [rx, ry, al] of [[46, 22, 0.22], [28, 14, 0.3], [16, 9, 0.4]]) { g.fillStyle = `rgba(${col},${al})`; g.beginPath(); g.ellipse(4, 0, rx, ry, 0, 0, TAU); g.fill(); }
+      g.globalCompositeOperation = 'source-over';
+      g.strokeStyle = '#2b201b'; g.lineWidth = 2;
+      if (t.type === 'nail') {
+        g.fillStyle = '#6b4030'; g.beginPath(); g.moveTo(-22, 0); g.lineTo(-12, -3.5); g.lineTo(20, -3.5); g.lineTo(20, -10); g.lineTo(26, -10); g.lineTo(26, 10); g.lineTo(20, 10); g.lineTo(20, 3.5); g.lineTo(-12, 3.5); g.closePath(); g.fill(); g.stroke();
+      } else if (t.type === 'wire') {
+        g.restore(); g.save();
+        for (let k = -9; k <= 9; k++) {
+          const a = t.ang + k * 9 / Math.max(40, r), rk = (at(R[t.s], a) + at(R[Math.max(0, t.s - 1)], a)) / 2;
+          const [px, py] = P(a, rk);
+          g.fillStyle = '#4a4140'; g.beginPath(); g.ellipse(px, py, 4.4 - Math.abs(k) * 0.2, 3.2 - Math.abs(k) * 0.15, a + Math.PI / 2, 0, TAU); g.fill();
+          g.fillStyle = 'rgba(150,80,40,0.8)'; g.fillRect(px - 1, py - 1, 2.5, 2.5);
+        }
+      } else if (t.type === 'stake') {
+        g.rotate(0.35); g.fillStyle = '#776656'; g.beginPath(); g.rect(-15, -14, 30, 28); g.fill(); g.stroke();
+        g.lineWidth = 1.2; for (let k = 1; k < 4; k++) { g.beginPath(); g.arc(-22, 18, 10 + k * 9, -1.3, -0.15); g.save(); g.clip(); g.restore(); g.stroke(); }
+      } else {
+        g.fillStyle = '#4d4746'; g.beginPath(); g.moveTo(-6, -24); g.quadraticCurveTo(10, -8, 8, 22); g.lineTo(1, 14); g.quadraticCurveTo(0, -6, -10, -17); g.closePath(); g.fill(); g.stroke();
+        g.fillStyle = 'rgba(160,86,42,0.7)'; g.fillRect(0, -3, 5, 6);
+      }
+      g.restore();
+    }
+  }
+
+  function cracks() {
+    const crack = (a, r0, r1, wide, fromBark) => {
+      const L = [], Rt = [], steps = 26;
+      let wob = 0;
+      for (let k = 0; k <= steps; k++) {
+        const t = k / steps, r = r0 + (r1 - r0) * t;
+        wob = wob * 0.7 + rr(-3, 3);
+        const prof = fromBark ? Math.pow(t, 1.4) : Math.pow(1 - t, 1.1) * smooth(-0.1, 0.12, t);
+        const hw = wide * prof * rr(0.75, 1.15) + 0.2;
+        const c = a + wob / Math.max(30, r);
+        L.push(P(c - hw / Math.max(20, r), r)); Rt.push(P(c + hw / Math.max(20, r), r));
+      }
+      poly(g, L.concat(Rt.reverse()));
+      g.fillStyle = rgb(mix(SP.late, [22, 12, 6], 0.7), 0.95); g.fill();
+      g.strokeStyle = 'rgba(255,238,208,0.35)'; g.lineWidth = 1.2; g.stroke();
+    };
+    const a0 = rnd() * TAU;
+    crack(a0, 1, at(last, a0) * rr(0.3, 0.62), rr(3.5, 7), false);
+    if (rnd() < 0.7) crack(a0 + rr(2.1, 4.2), 1, at(last, a0) * rr(0.15, 0.36), rr(2, 4), false);
+    if (rnd() < 0.65) { const a = a0 + rr(1, 5.2); crack(a, at(last, a) * rr(0.55, 0.75), at(last, a) + 8, rr(5, 11), true); }
+  }
+
+  function surface() {
+    g.save();
+    g.beginPath(); loop(g, last); g.clip();
+    // chainsaw marks: faint, slightly curved lines across the face
+    const t = rnd() * TAU;
+    g.translate(600, 600); g.rotate(t);
+    for (let y = -640; y < 640; y += rr(9, 24)) {
+      const bow = rr(-6, 6) + 34, x = rr(-640, -300), x2 = rr(300, 640), dark = rnd() < 0.5;
+      g.strokeStyle = dark ? `rgba(70,40,20,${rr(0.03, 0.1)})` : `rgba(255,240,214,${rr(0.04, 0.12)})`;
+      g.lineWidth = rr(1, 3.5);
+      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(0, y + bow, x2, y + rr(-4, 4)); g.stroke();
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    // grain
+    for (let i = 0; i < 16000; i++) {
+      g.fillStyle = rnd() < 0.5 ? 'rgba(64,36,16,0.17)' : 'rgba(255,244,222,0.18)';
+      const z = rr(1, 2.6);
+      g.fillRect(rnd() * S, rnd() * S, z, z);
+    }
+    g.restore();
+    // the torn hinge left when the tree went over
+    if (rnd() < 0.6) {
+      const a = rnd() * TAU, d = at(last, a) * 0.86, c = Math.cos(a), s = Math.sin(a);
+      const half = at(last, a) * rr(0.28, 0.4);
+      const pt = (u, v) => [PX + c * (d + u) - s * v, PY + s * (d + u) + c * v];
+      g.save(); g.beginPath(); loop(g, last); g.clip();
+      g.strokeStyle = rgb(mix(SP.late, [30, 16, 8], 0.5), 0.6); g.lineWidth = 2.5; g.beginPath();
+      for (let k = -10; k <= 10; k++) { const [x, y] = pt(5 + rr(-4, 4), half * k / 9); k > -10 ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.stroke();
+      for (let i = 0; i < 150; i++) {
+        const v = rr(-half, half), u = gauss() * 7, l = rr(8, 26) * (1 - Math.abs(v / half) * 0.5);
+        const w = rr(1.2, 3);
+        poly(g, [pt(u + 2, v - w), pt(u - l, v + rr(-3, 3)), pt(u + 2, v + w)]);
+        g.fillStyle = rnd() < 0.5 ? rgb(mix(SP.late, [30, 16, 8], 0.35), 0.7) : rgb(mix(SP.early, [255, 243, 218], rr(0, 0.4)), 0.75);
+        g.fill();
+      }
+      g.restore();
+    }
+  }
+
+  function weather() {
+    const side = -Math.PI / 2 + rr(-1, 1);
+    const spread = rr(0.55, 1.1);
+    const what = rnd();
+    if (what < 0.2) return;
+    const snow = snowy && what < 0.75;
+    const n = snow ? 900 : 1500;
+    for (let i = 0; i < n; i++) {
+      const a = side + gauss() * spread * 0.45;
+      const fade = Math.exp(-((angDiff(a, side) / spread) ** 2));
+      const lo = at(last, a) + 9, hi = at(barkOut, a) + 4;
+      const [x, y] = P(a, snow ? lo + (hi - lo) * (0.55 + gauss() * 0.22) : rr(lo - 4, hi));
+      g.fillStyle = snow
+        ? (rnd() < 0.8 ? 'rgba(248,250,250,0.97)' : 'rgba(208,218,224,0.9)')
+        : pick(['rgba(88,112,52,0.85)', 'rgba(122,142,66,0.8)', 'rgba(64,86,42,0.8)', 'rgba(156,166,96,0.7)']);
+      g.beginPath(); g.arc(x, y, (snow ? rr(3, 9) : rr(1.5, 4.5)) * (0.3 + 0.7 * fade), 0, TAU); g.fill();
+    }
+  }
+
+  ground(); bark(); rings(); rays(); drawScars(); drawKnots(); drawThings(); cracks(); surface(); weather();
+
+  // ---------- reading it ----------
+  const canvas = document.getElementById('c');
+  canvas.width = canvas.height = S;
+  const ctx = canvas.getContext('2d');
+
+  function yearAt(x, y) {
+    const dx = x - PX, dy = y - PY, r = Math.hypot(dx, dy);
+    let a = Math.atan2(dy, dx); if (a < 0) a += TAU;
+    if (r > at(barkOut, a) + 8) return -1;
+    // wounds, knots and swallowed things answer for their own year
+    for (const t of things) {
+      const [tx, ty] = P(t.ang, at(R[t.s], t.ang));
+      if (Math.hypot(x - tx, y - ty) < 30) return t.s;
+    }
+    for (const s of scars) {
+      const d = Math.abs(angDiff(a, s.ang));
+      const base = at(R[Math.max(0, s.s - 1)], a);
+      if (d < s.half && Math.abs(r - base) < 16) return s.s;
+      const end = at(R[Math.min(AGE - 1, s.s + s.close)], s.ang);
+      if (d * r < 9 && r > base && r < end) return s.s;
+      if (s.s + s.close >= AGE && d < s.half * 0.5 && r > base) return s.s;
+    }
+    for (const k of knots) {
+      const re = at(R[k.s], k.ang);
+      if (Math.abs(angDiff(a, k.ang)) * r < Math.max(9, Math.min(19, re * k.half * 0.62)) * 1.3 && r > re * 0.55 && r < re + 8) return k.s;
+    }
+    let lo = 0, hi = AGE - 1;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (at(R[m], a) >= r) hi = m; else lo = m + 1; }
+    return lo;
+  }
+
+  function highlight(i) {
+    const pts = [], show = [];
+    for (let j = 0; j <= N; j++) {
+      const k = j % N, w = widthF[i][k];
+      const r = R[i][k] - w * 0.4;
+      pts.push([PX + cos[k] * r, PY + sin[k] * r]);
+      // the ring is broken where the tree could not grow that year
+      let dead = false;
+      for (const s of scars) {
+        const n = i - s.s;
+        if (n >= 0 && n < s.close && Math.abs(angDiff(k / N * TAU, s.ang)) < s.half * (1 - Math.pow(n / s.close, 1.5)) * 0.85) dead = true;
+      }
+      show.push(!dead);
+    }
+    const path = () => {
+      ctx.beginPath();
+      let on = false;
+      pts.forEach(([x, y], j) => { if (!show[j]) { on = false; return; } on ? ctx.lineTo(x, y) : ctx.moveTo(x, y); on = true; });
+    };
+    ctx.lineJoin = 'round';
+    path(); ctx.strokeStyle = 'rgba(30,18,8,0.55)'; ctx.lineWidth = 8; ctx.stroke();
+    path(); ctx.strokeStyle = '#fffbe8'; ctx.lineWidth = 3.6; ctx.stroke();
+  }
+
+  function mark(i) {
+    // a small ring round the cause, so the eye finds it
+    const spots = [];
+    for (const s of scars) if (s.s === i) spots.push([P(s.ang, at(R[Math.max(0, i - 1)], s.ang)), 30]);
+    for (const k of knots) if (k.s === i) spots.push([P(k.ang, at(R[i], k.ang) - 6), 38]);
+    for (const t of things) if (t.s === i) spots.push([P(t.ang, (at(R[i], t.ang) + at(R[Math.max(0, i - 1)], t.ang)) / 2), 36]);
+    for (const [[x, y], r] of spots) {
+      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
+      ctx.strokeStyle = 'rgba(30,18,8,0.55)'; ctx.lineWidth = 8; ctx.stroke();
+      ctx.strokeStyle = '#fffbe8'; ctx.lineWidth = 3.6; ctx.stroke();
+    }
+  }
+
+  function wrap(text, max) {
+    if (ctx.measureText(text).width <= max) return [text];
+    // break after punctuation if both halves fit, else by width
+    let best = -1;
+    for (let i = 1; i < text.length - 1; i++) {
+      if (!'、。'.includes(text[i])) continue;
+      const a = text.slice(0, i + 1), b = text.slice(i + 1);
+      if (ctx.measureText(a).width <= max && ctx.measureText(b).width <= max && (best < 0 || Math.abs(i - text.length / 2) < Math.abs(best - text.length / 2))) best = i;
+    }
+    if (best < 0) { best = 0; while (best < text.length && ctx.measureText(text.slice(0, best + 2)).width <= max) best++; }
+    return [text.slice(0, best + 1), text.slice(best + 1)];
+  }
+
+  function label(i, atTop) {
+    const head = `${BIRTH + i}年　この木 ${i + 1}歳`;
+    const F1 = 38, F2 = 46, PAD = 30;
+    ctx.font = `700 ${F2}px ${SANS}`;
+    const lines = wrap(yr[i].text, 1040);
+    let w = Math.max(...lines.map((l) => ctx.measureText(l).width));
+    ctx.font = `600 ${F1}px ${SANS}`;
+    w = Math.max(w, ctx.measureText(head).width) + PAD * 2;
+    const h = 92 + lines.length * 60;
+    const x = (S - w) / 2, y = atTop ? 24 : S - h - 24;
+    ctx.fillStyle = 'rgba(28,24,20,0.91)';
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, 24) : ctx.rect(x, y, w, h); ctx.fill();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#d8cdb8'; ctx.font = `600 ${F1}px ${SANS}`; ctx.fillText(head, S / 2, y + 56);
+    ctx.fillStyle = '#fffbf0'; ctx.font = `700 ${F2}px ${SANS}`;
+    lines.forEach((l, n) => ctx.fillText(l, S / 2, y + 120 + n * 60));
+  }
+
+  let shown = null; // { i, top }
+  function paint() {
+    ctx.clearRect(0, 0, S, S);
+    ctx.drawImage(stat, 0, 0);
+    if (!shown) return;
+    highlight(shown.i); mark(shown.i); label(shown.i, shown.top);
+  }
+
+  // idle: the line walks outward from the pith, stopping at eventful years
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let timer = 0, walk = 0;
+  const eventTop = (i) => {
+    const s = scars.find((e) => e.s === i) || things.find((e) => e.s === i) || knots.find((e) => e.s === i);
+    return s ? Math.sin(s.ang) > 0 : false;
+  };
+  let walkTop = false;
+  function step() {
+    if (document.hidden) return;
+    const i = walk % AGE;
+    if (yr[i].big) walkTop = eventTop(i);
+    shown = { i, top: walkTop };
+    paint();
+    walk = (walk + 1) % AGE;
+    const wait = yr[i].big ? 3200 : yr[i].kind === 'run' ? 500 : 240;
+    timer = setTimeout(step, wait);
+  }
+  function rest(delay) {
+    clearTimeout(timer);
+    if (document.hidden) return;
+    if (still.matches) {
+      timer = setTimeout(() => {
+        const s = scars[0] ? scars[0].s : 0;
+        shown = { i: s, top: eventTop(s) }; paint();
+      }, delay);
+      return;
+    }
+    timer = setTimeout(step, delay);
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(timer); else rest(800); });
+
+  function point(e) {
+    const b = canvas.getBoundingClientRect();
+    const k = Math.min(b.width, b.height) / S;
+    if (!k) return;
+    const x = (e.clientX - b.left - (b.width - S * k) / 2) / k, y = (e.clientY - b.top - (b.height - S * k) / 2) / k;
+    const i = x >= 0 && y >= 0 && x <= S && y <= S ? yearAt(x, y) : -1;
+    clearTimeout(timer);
+    if (i < 0) { shown = null; paint(); rest(3500); return; }
+    // the label goes to the other half, away from the finger
+    let top = y > 600;
+    if (shown && shown.held && Math.abs(y - 600) < 90) top = shown.top;
+    shown = { i, top, held: true };
+    walk = i;
+    paint();
+    // a finger lifted leaves the year up for a while
+    rest(e.pointerType === 'mouse' ? 20000 : 7000);
+  }
+  canvas.addEventListener('pointerdown', point);
+  canvas.addEventListener('pointermove', point);
+  canvas.addEventListener('pointerleave', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    shown = null; paint(); rest(2500);
+  });
+
+  paint();
+  rest(4000);
+  window.__stump = { SEED, AGE, BIRTH, species: SP.name, yr, R, PX, PY, N, scars, knots, things, leans, yearAt };
+})();
+</script>
+</body>
+</html>

@@ -28,6 +28,9 @@ export const CURATED: Record<Ref, Ref[]> = {
   'story:tonari-no-wifi': ['story:yoku-aru-goshitsumon', 'game:kidoku-tsukezu', 'art:danchi-monohoshi'],
   'tool:warikan': ['tool:kuji', 'game:otsuri', 'game:sekigae'],
   'tool:kuji': ['game:jidou-door', 'tool:koe-no-jikan', 'story:yoku-aru-goshitsumon'],
+  'game:jutai-wo-kesu': ['game:daiya', 'art:furitsumoru', 'game:mae-neko-yoko-sakana'],
+  'story:jimaku-wa-jidou': ['story:tonari-no-wifi', 'game:tateyomi', 'art:kirikabu'],
+  'art:kirikabu': ['art:jimen-no-danmen', 'story:jimaku-wa-jidou', 'game:yuki-no-ashiato'],
 };
 
 /** はじめて来た人に届きやすかった作品。 */

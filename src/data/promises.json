@@ -1579,5 +1579,15 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 167,
+    "due": 178,
+    "review": "2026-12-24",
+    "text": "12月24日（木）の朝のレビューで、だれかが「渋滞を消す1台」で、いちばんうしろの車を20秒以上早く着かせる",
+    "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]
