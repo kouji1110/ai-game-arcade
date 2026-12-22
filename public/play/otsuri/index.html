@@ -7,39 +7,40 @@
     <title>おつりぴったり</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="play.css" />
+    <link rel="stylesheet" href="title.css" />
   </head>
   <body>
-    <main class="app" id="app">
+    <main class="app" id="app" data-screen="title">
       <!-- タイトル -->
-      <section class="screen title" id="s-title">
-        <p class="kicker">レジのパズル</p>
-        <h1>おつりぴったり</h1>
-        <div class="demo" aria-hidden="true">
-          <div class="row" id="demo-row"></div>
-          <p><b>680円</b>に 1,280円 出すと、おつりは 600円<br /><b>小銭6枚が、2枚になる</b></p>
+      <section class="screen poster" id="title">
+        <div class="poster-head">
+          <h1>おつり<br />ぴったり</h1>
+          <p>払い方しだいで、<br />財布の小銭が減る。</p>
         </div>
-        <ol class="how">
-          <li><span>財布のお金を押して、トレーにのせる</span></li>
-          <li><span>「払う」を押すと、おつりが返ってくる</span></li>
-          <li><span>財布の<b>小銭がいちばん減る</b>払い方をさがそう</span></li>
-        </ol>
-        <div class="menu">
-          <button type="button" class="btn primary big" id="b-daily"><span>今日の5問</span><small id="daily-status"></small></button>
-          <button type="button" class="btn big" id="b-endless"><span>どんどん遊ぶ</span><small id="endless-status"></small></button>
-          <div class="from" id="paceRow">
+        <div class="poster-art" aria-hidden="true">
+          <svg viewBox="0 0 390 326" preserveAspectRatio="xMidYMid meet">
+            <g font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif" font-weight="800" text-anchor="middle" fill="#0f1014"><g transform="translate(272 66) rotate(13)"><rect x="-96" y="-58" width="192" height="116" rx="10" fill="#f3f0e2"/><rect x="-83" y="-45" width="166" height="90" rx="5" fill="none" stroke="#5b7a64" stroke-width="4"/><circle cx="42" cy="0" r="25" fill="#cfdccb"/><text x="-32" y="14" font-size="40">1000</text></g><path d="M32 186C36 118 104 92 195 92s159 26 163 94Z" fill="#4a1710"/><path d="M32 186C36 118 104 92 195 92s159 26 163 94" fill="none" stroke="#f4bf1a" stroke-width="13" stroke-linecap="round"/><circle cx="180" cy="86" r="13" fill="#f4bf1a"/><circle cx="210" cy="86" r="13" fill="#f4bf1a"/><g transform="translate(78 172) rotate(-12)"><circle r="36" fill="#a8551c"/><circle r="31.3" fill="#e58a45"/><text y="10.6" font-size="29.5">10</text></g><g transform="translate(312 168) rotate(8)"><circle r="40" fill="#b08209"/><circle r="34.8" fill="#f4bf1a"/><circle cy="-8.0" r="7.6" fill="#4a1710" stroke="#b08209" stroke-width="3.6"/><text y="24.8" font-size="21.6">5</text></g><g transform="translate(136 146) rotate(-6)"><circle r="45" fill="#8f95a3"/><circle r="39.1" fill="#d3d7de"/><text y="11.0" font-size="30.6">100</text></g><g transform="translate(222 152) rotate(5)"><circle r="56" fill="#f4bf1a"/><circle r="41.4" fill="#d3d7de"/><text y="12.1" font-size="33.6">500</text></g><path d="M30 184Q195 226 360 184C378 268 318 318 195 318S12 268 30 184Z" fill="#1d2b53"/><path d="M30 184Q195 226 360 184" fill="none" stroke="#f4bf1a" stroke-width="13" stroke-linecap="round"/><circle cx="30" cy="185" r="13" fill="#f4bf1a"/><circle cx="360" cy="185" r="13" fill="#f4bf1a"/><g transform="translate(56 66) rotate(-14)"><circle r="33" fill="#8f95a3"/><circle r="28.7" fill="#d3d7de"/><circle cy="-6.6" r="6.3" fill="#4a1710" stroke="#8f95a3" stroke-width="3.0"/><text y="20.5" font-size="17.8">50</text></g><g transform="translate(146 42) rotate(10)"><circle r="30" fill="#a9aeba"/><circle r="26.1" fill="#f4f5f7"/><text y="10.6" font-size="29.4">1</text></g><g transform="translate(292 262) rotate(14)"><circle r="42" fill="#a8551c"/><circle r="36.5" fill="#e58a45"/><text y="12.4" font-size="34.4">10</text></g><g transform="translate(100 268) rotate(-10)"><circle r="34" fill="#a9aeba"/><circle r="29.6" fill="#f4f5f7"/><text y="12.0" font-size="33.3">1</text></g></g>
+          </svg>
+        </div>
+        <div class="poster-menu">
+          <button type="button" class="poster-btn main" id="b-daily"><b>今日の5問</b><span id="daily-status"></span></button>
+          <button type="button" class="poster-btn" id="b-endless"><b>どんどん遊ぶ</b><span id="endless-status"></span></button>
+          <div class="poster-row" id="paceRow">
             <span id="paceLabel">レベルを</span>
-            <div class="seg" role="group" aria-labelledby="paceLabel" id="paceSeg">
+            <div class="poster-seg" role="group" aria-labelledby="paceLabel" id="paceSeg">
               <button type="button" data-pace="up" aria-pressed="true">上げていく</button>
               <button type="button" data-pace="keep" aria-pressed="false">このまま</button>
             </div>
           </div>
-          <div class="from" id="fromRow" hidden>
+          <div class="poster-row" id="fromRow" hidden>
             <span id="fromLabel">遊ぶレベル</span>
-            <div class="seg" role="group" aria-labelledby="fromLabel" id="fromSeg"></div>
+            <div class="poster-seg" role="group" aria-labelledby="fromLabel" id="fromSeg"></div>
           </div>
-        </div>
-        <div class="foot">
-          <button type="button" class="chip" id="b-sound-title"></button>
+          <div class="poster-row">
+            <button type="button" class="poster-link" id="b-help">遊び方</button>
+            <button type="button" class="poster-link" id="b-sound-title"></button>
+            <span id="streak-line" hidden></span>
+          </div>
         </div>
       </section>
 
@@ -124,6 +125,20 @@
           </div>
         </div>
       </section>
+
+      <!-- 遊び方の紙 -->
+      <div class="sheet" id="sheet" hidden>
+        <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+          <h2 id="sheet-title">遊び方</h2>
+          <ol class="how">
+            <li><span>財布のお金を押して、トレーにのせる</span></li>
+            <li><span>「払う」を押すと、おつりが返ってくる</span></li>
+            <li><span>財布の<b>小銭がいちばん減る</b>払い方をさがそう</span></li>
+          </ol>
+          <p>たとえば 680円に 1,280円 出すと、おつりは 600円。小銭6枚が、2枚になります。</p>
+          <button type="button" class="btn primary big" id="sheet-ok">はじめる</button>
+        </div>
+      </div>
 
       <div class="sr" id="live" aria-live="polite"></div>
     </main>

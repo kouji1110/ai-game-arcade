@@ -20,11 +20,50 @@
         width: 100%;
         height: 100%;
       }
+      :root {
+        --world: transparent;
+        --world-ink: #0f1014;
+        --world-soft: rgba(255, 255, 255, 0.6);
+      }
     </style>
+    <link rel="stylesheet" href="poster.css" />
+    <link rel="stylesheet" href="title.css" />
   </head>
   <body>
     <canvas id="game"></canvas>
+    <div id="app" data-screen="title">
+      <section class="screen poster" id="title" aria-label="タイトル">
+        <div class="poster-head">
+          <h1>ポイ一枚</h1>
+          <p>紙は1枚。<br />やぶれたら、おしまい。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true"></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="goPlay"><b>はじめる</b><span id="goSub"></span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goHelp">遊び方</button>
+            <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
+          </div>
+        </div>
+      </section>
+      <div id="rules" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+        <div class="rules-card">
+          <h2 id="rulesTitle">遊び方</h2>
+          <ol>
+            <li>押して、ポイを水に沈める</li>
+            <li>金魚が上に来たら、指をはなしてすくう</li>
+            <li>なぞって、おわんまで運ぶ</li>
+          </ol>
+          <p>水の中で速く動かすと紙が弱る。濡れた紙は重さにも弱い。ふちの近くですくうと、やぶれにくい。</p>
+          <p>指では、ポイは指の少し上に出ます。すくったあとは、なぞっても沈みません。</p>
+          <p>点数: 小赤1・更紗2・黒出目金3・琉金5・山吹10</p>
+          <p>キーは矢印で動かす・Spaceで沈める（Shiftでゆっくり）・Mで音。</p>
+          <button class="rules-go" id="rulesGo">とじる</button>
+        </div>
+      </div>
+    </div>
     <script src="photo.js"></script>
+    <script src="poster.js"></script>
     <script>
       'use strict';
 
@@ -252,6 +291,23 @@
 
       window.addEventListener('resize', resize);
       resize();
+      // はじめの画面のボタンと「遊び方」（絵は下の drawPoster）
+      const poster = posterScreen({
+        slug: 'poi-ichimai',
+        off: KIDS,
+        start: () => {
+          ac();
+          startGame();
+        },
+        played: () => save.best > 0,
+        sound: () => {
+          save.muted = !save.muted;
+          persist();
+        },
+        refresh: () => {
+          document.getElementById('goSub').textContent = save.best > 0 ? `さいこう ${save.best}点` : '';
+        },
+      });
       // The tall tub has about two thirds of the water, so it holds fewer fish.
       const stock = () => (tall ? 11 : 15);
 
@@ -282,7 +338,9 @@
       const keys = new Set();
       let usingKeys = false;
       window.addEventListener('keydown', (e) => {
-        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+        const onButton = state === 'title' && e.target.closest && e.target.closest('button');
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) && !onButton) e.preventDefault();
+        if (!KIDS && state === 'title' && poster.key(e)) return;
         if (e.repeat) return;
         keys.add(e.code);
         if (e.code === 'KeyM') {
@@ -292,6 +350,10 @@
         }
         if (state === 'title' || state === 'over') {
           if (state === 'over' && stateT < 0.9) return;
+          if (!KIDS && state === 'title') {
+            if (['Space', 'Enter', 'KeyZ'].includes(e.code)) poster.play();
+            return;
+          }
           if (KIDS || ['Space', 'Enter', 'KeyZ'].includes(e.code)) startGame();
           return;
         }
@@ -344,6 +406,7 @@
         e.preventDefault();
         ac();
         const p = toLogical(e);
+        if (!KIDS && state === 'title') return;
         if (!KIDS && p.x > W - 60 && p.y < 56) {
           save.muted = !save.muted;
           persist();
@@ -1330,7 +1393,85 @@
         return 'すくい名人。店主が青ざめる';
       }
 
+      /** はじめの画面: 画面いっぱいの水の中に、大きなポイと金魚。 */
+      function drawPoster() {
+        const dpr = window.devicePixelRatio || 1;
+        const vw = canvas.width / dpr;
+        const vh = canvas.height / dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = '#8ad6ee';
+        ctx.fillRect(0, 0, vw, vh);
+        // 水のゆれる光と、舟のふち
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        for (let i = 0; 40 + i * 64 < vh; i++) {
+          ctx.beginPath();
+          for (let x = -10; x <= vw + 10; x += 14) {
+            const y = 40 + i * 64 + Math.sin(x * 0.022 + time * 0.9 + i * 1.7) * 9;
+            if (x === -10) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.strokeStyle = '#2d7cc0';
+        ctx.lineWidth = 14;
+        roundRect(3, 3, vw - 6, vh - 6, 30);
+        ctx.stroke();
+
+        const b = poster.box();
+        if (b.height < 40) return;
+        const k = Math.min(b.width / 390, b.height / 320);
+        ctx.save();
+        ctx.translate(b.x + b.width / 2 - 195 * k, b.y + b.height / 2 - 160 * k);
+        ctx.scale(k, k);
+        const bob = Math.sin(time * 1.4) * 4;
+        // ポイ: 赤いわくと柄、白い紙
+        ctx.save();
+        ctx.translate(232, 150 + bob);
+        ctx.fillStyle = 'rgba(14,70,110,0.16)';
+        ctx.beginPath();
+        ctx.arc(14, 20, 112, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.save();
+        ctx.rotate(0.72);
+        ctx.fillStyle = '#e8362b';
+        roundRect(100, -17, 210, 34, 17);
+        ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = '#fffdf4';
+        ctx.beginPath();
+        ctx.arc(0, 0, 108, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#e8362b';
+        ctx.lineWidth = 17;
+        ctx.stroke();
+        ctx.restore();
+        const fish = (kind, x, y, a, z, phase) => {
+          const kd = KINDS[kind];
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.fillStyle = 'rgba(14,70,110,0.18)';
+          ctx.beginPath();
+          ctx.ellipse(10, 18, kd.len * z * 0.42, kd.len * z * 0.14, a, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.scale(z, z);
+          drawFish({ k: kd, kind, phase: time * 4 + phase, patchSeed: 0.4 }, 0, 0, a, 1);
+          ctx.restore();
+        };
+        fish('ryukin', 222 + Math.sin(time * 0.9) * 5, 152 + bob, -0.42, 3.6, 0);
+        fish('kuro', 66 + Math.sin(time * 0.7) * 8, 52, 0.25, 1.9, 2);
+        fish('koaka', 74 + Math.sin(time * 0.6 + 2) * 8, 276, -0.7, 2.2, 4);
+        fish('sarasa', 344, 40 + Math.sin(time * 0.8) * 6, 2.5, 1.7, 1);
+        ctx.restore();
+      }
+
       function draw() {
+        poster.sync(state === 'title', save.muted);
+        if (!KIDS && state === 'title') {
+          drawPoster();
+          return;
+        }
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.fillStyle = '#14100f';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -1414,21 +1555,6 @@
           kidsPanel('きんぎょすくい', 84, [{ t: 'おして、はなして すくう', y: 270, s: 40 }], 'さわって はじめる', 520);
         } else if (KIDS && state === 'over') {
           kidsPanel('おしまい！', 60, [{ t: `${count}`, y: 330, s: 130, c: '#fff3dc' }, { t: 'ひき すくえたよ', y: 385, s: 38, c: '#fff3dc' }, { t: kidsCheer(), y: 430, s: 30 }], stateT > 0.9 ? 'もういちど' : '', 400);
-        } else if (tall && state === 'title') {
-          tallPanel(
-            'ポイ一枚',
-            [
-              { t: '紙は一枚。やぶれたら、おしまい。', s: 19 },
-              { t: '押して、ポイを水に沈める', s: 21, b: 1, c: '#ffe3a0', gap: 22 },
-              { t: '金魚が上に来たら、指をはなす', s: 21, b: 1, c: '#ffe3a0' },
-              { t: 'なぞって、おわんまで運ぶ', s: 21, b: 1, c: '#ffe3a0' },
-              { t: '水の中で速く動かすと、紙が弱る。', s: 17, gap: 22 },
-              { t: 'ふちの近くですくうと、やぶれにくい。', s: 17 },
-              { t: 'ポイは、指の少し上に出ます。', s: 17 },
-              { t: save.best ? `さいこう ${save.best}点・${save.bestCount}匹` : '', s: 17, gap: 18, c: 'rgba(246,233,214,0.75)' },
-            ],
-            'はじめる',
-          );
         } else if (tall && state === 'over') {
           tallPanel(
             'やぶれた',
@@ -1442,22 +1568,6 @@
             stateT > 0.9 ? 'もう一枚' : '',
           );
           if (bowl.length) drawBag(H - 190);
-        } else if (state === 'title') {
-          panel(
-            'ポイ一枚',
-            [
-              { t: '夜店の金魚すくい。紙はいちまい、やぶれたらおしまい。' },
-              { t: '押して沈める → 金魚が上に来たら はなしてすくう → おわんへ', c: '#ffe3a0' },
-              { t: '水の中で速く動かすと紙が弱る。濡れた紙は重みにも弱い。' },
-              { t: 'ふちの近くですくうと、やぶれにくい。', c: 'rgba(246,233,214,0.65)' },
-              { t: '指のときは、ポイが指の少し上に出ます。すくったあとは、なぞるだけで沈みません。', c: 'rgba(246,233,214,0.65)', f: '13px "Hiragino Sans", "Noto Sans JP", sans-serif' },
-              { t: `さいこう ${save.best}点 ／ ${save.bestCount}匹`, c: 'rgba(246,233,214,0.55)', f: '14px "Hiragino Sans", "Noto Sans JP", sans-serif' },
-            ],
-            'タップ / Space ではじめる',
-          );
-          ctx.fillStyle = 'rgba(246,233,214,0.45)';
-          ctx.font = '13px "Hiragino Sans", "Noto Sans JP", sans-serif';
-          ctx.fillText('マウス・指でポイを動かす／キーボードは矢印＋Space（Shiftでゆっくり）／M：音', W / 2, 575);
         } else if (state === 'over') {
           panel(
             'やぶれた',

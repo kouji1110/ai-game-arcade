@@ -6,54 +6,71 @@
     <meta name="color-scheme" content="light dark" />
     <title>流しそうめん</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="title.css" />
   </head>
   <body>
     <div id="app" data-screen="title">
       <!-- タイトル -->
-      <section class="screen" id="title" aria-label="タイトル">
-        <div class="title-in">
-          <div class="hero" aria-hidden="true">
-            <svg viewBox="0 0 220 120">
-              <path class="hf on" d="M110 14V40C110 56 60 52 60 72V92" />
-              <path class="hf on" d="M110 40C110 56 160 52 160 72V92" />
-              <path class="hf" d="M60 72V92" />
-              <circle class="hj" cx="110" cy="40" r="13" />
-              <path class="hi" d="M110 31v9M110 40l-6 7M110 40l6 7" />
-              <path class="hb on" d="M36 92h48v6a24 20 0 0 1-48 0z" />
-              <path class="hb" d="M136 92h48v6a24 20 0 0 1-48 0z" />
-            </svg>
-          </div>
+      <section class="screen poster" id="title" aria-label="タイトル">
+        <div class="poster-head">
           <h1>流しそうめん</h1>
-          <p class="lead">分かれ目をタップして、流れを切りかえます。<br />どのお椀にも、ほしい本数がぴったり届けば完成。</p>
-          <ol class="how">
-            <li><b>1</b>分かれ目を押すと「左へ全部」「右へ全部」「半分ずつ」が切りかわる</li>
-            <li><b>2</b>半分ずつで割りきれないときは、左に1本多く</li>
-            <li><b>3</b>合わさった流れは、本数が足される</li>
-          </ol>
-          <div class="menu">
-            <button class="big primary" id="goDaily">
-              <span class="big-t">今日の問題</span>
-              <span class="big-s" id="dailySub">3問・今日はだれでも同じ問題</span>
-            </button>
-            <button class="big" id="goEndless">
-              <span class="big-t">どんどん遊ぶ</span>
-              <span class="big-s" id="endlessSub">レベルがどんどん上がる</span>
-            </button>
-            <div class="from" id="paceRow">
-              <span id="paceLabel">レベルを</span>
-              <div class="seg" role="group" aria-labelledby="paceLabel" id="paceSeg">
-                <button data-pace="up" aria-pressed="true">上げていく</button>
-                <button data-pace="keep" aria-pressed="false">このまま</button>
-              </div>
-            </div>
-            <div class="from" id="fromRow" hidden>
-              <span id="fromLabel">はじめるレベル</span>
-              <div class="seg" role="group" aria-labelledby="fromLabel" id="fromSeg"></div>
+          <p>分かれ目を押して、<br />どのお椀にもぴったり。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true">
+          <svg viewBox="0 0 390 330" preserveAspectRatio="xMidYMid meet">
+            <!-- 割った竹の樋 -->
+            <g fill="none" stroke-linecap="round">
+              <g stroke="#3f7b39" stroke-width="66"><path d="M620 -40C400 0 250 20 205 118" /><path d="M205 118C192 150 96 148 92 228" /><path d="M205 118C218 150 302 148 298 228" /></g>
+              <g stroke="#6dab55" stroke-width="54"><path d="M620 -40C400 0 250 20 205 118" /><path d="M205 118C192 150 96 148 92 228" /><path d="M205 118C218 150 302 148 298 228" /></g>
+              <g stroke="#e9f1c8" stroke-width="38"><path d="M620 -40C400 0 250 20 205 118" /><path d="M205 118C192 150 96 148 92 228" /><path d="M205 118C218 150 302 148 298 228" /></g>
+              <g stroke="#7fcbdc" stroke-width="24"><path d="M620 -40C400 0 250 20 205 118" /><path d="M205 118C192 150 96 148 92 228" /><path d="M205 118C218 150 302 148 298 228" /></g>
+              <g stroke="#3f7b39" stroke-width="9"><path d="M370 -20 384 44M262 24 296 78M108 164 156 192M302 164 254 192" /></g>
+              <!-- そうめんの束 -->
+              <g stroke="#ffffff" stroke-width="5">
+                <path d="M520 -34C480 -27 456 -23 424 -17M514 -24C480 -18 458 -14 428 -8M350 -12C318 -3 296 5 274 18M346 0C320 7 302 15 282 26M344 -22C316 -15 292 -6 272 6" />
+                <path d="M152 147C128 157 104 176 97 204M162 153C134 165 112 182 106 210M142 143C118 155 94 174 88 194" />
+                <path d="M258 147C282 157 298 176 295 206M248 153C272 165 286 182 284 204M268 143C292 155 308 174 306 196" />
+              </g>
+              <path d="M356 -6C320 4 292 14 270 32" stroke="#f0608c" stroke-width="5" />
+              <path d="M143 158C122 170 108 188 101 214" stroke="#f0608c" stroke-width="5" />
+            </g>
+            <!-- 分かれ目 -->
+            <circle cx="205" cy="118" r="42" fill="#ffffff" />
+            <circle cx="205" cy="118" r="35" fill="#0f1014" />
+            <path d="M205 97V118L188 136M205 118L222 136" fill="none" stroke="#ffe500" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+            <g transform="translate(92 250)">
+              <path d="M-78 0H78C76 46 44 66 30 68V78H-30V68C-44 66-76 46-78 0Z" fill="#0f1014" />
+              <ellipse rx="78" ry="17" fill="#ffffff" />
+              <g fill="none" stroke="#a9b9bd" stroke-width="3.5" stroke-linecap="round"><path d="M-52 2C-30-10 24-9 50 0M-38 8C-8 0 26 1 40 7" /></g>
+              <path d="M-56-2C-30 12 6-12 30 2S52 4 58-2" fill="none" stroke="#f0608c" stroke-width="5" stroke-linecap="round" />
+              <path d="M-58 36C-22 50 22 50 58 36" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" />
+            </g>
+            <g transform="translate(298 250)">
+              <path d="M-78 0H78C76 46 44 66 30 68V78H-30V68C-44 66-76 46-78 0Z" fill="#0f1014" />
+              <ellipse rx="78" ry="17" fill="#ffffff" />
+              <g fill="none" stroke="#a9b9bd" stroke-width="3.5" stroke-linecap="round"><path d="M-52 2C-30-10 24-9 50 0M-38 8C-8 0 26 1 40 7" /></g>
+              <path d="M-56-2C-30 12 6-12 30 2S52 4 58-2" fill="none" stroke="#f0608c" stroke-width="5" stroke-linecap="round" />
+              <path d="M-58 36C-22 50 22 50 58 36" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" />
+            </g>
+          </svg>
+        </div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="goDaily"><b>今日の問題</b><span id="dailySub">3問・だれでも同じ問題</span></button>
+          <button class="poster-btn" id="goEndless"><b>どんどん遊ぶ</b><span id="endlessSub">レベルがどんどん上がる</span></button>
+          <div class="poster-row" id="paceRow">
+            <span id="paceLabel">レベルを</span>
+            <div class="poster-seg" role="group" aria-labelledby="paceLabel" id="paceSeg">
+              <button data-pace="up" aria-pressed="true">上げていく</button>
+              <button data-pace="keep" aria-pressed="false">このまま</button>
             </div>
           </div>
-          <p class="streak" id="streakLine" hidden></p>
-          <div class="title-foot">
-            <button class="link" id="goHelp">遊び方</button>
+          <div class="poster-row" id="fromRow" hidden>
+            <span id="fromLabel">レベル</span>
+            <div class="poster-seg" role="group" aria-labelledby="fromLabel" id="fromSeg"></div>
+          </div>
+          <div class="poster-row">
+            <button class="poster-link" id="goHelp">遊び方</button>
+            <span id="streakLine" hidden></span>
           </div>
         </div>
       </section>

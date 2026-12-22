@@ -153,6 +153,18 @@ window.DaiyaSheets = function (api) {
       { mid: true, dismiss: () => {} },
     );
   }
+  /** はじめての人にだけ、遊ぶ前に1回出す。 */
+  function firstRules(go, practice) {
+    show(
+      '<h2 id="sheetTitle">きまりは3つ</h2><ol class="how">' +
+        '<li><b>1</b><span>線を左右に動かして、発車の時刻をずらす（7:00〜7:30 のあいだ）</span></li>' +
+        '<li><b>2</b><span>黄色い帯の中に、次の電車の発車を入れる</span></li>' +
+        '<li><b>3</b><span>乗りかえが全部つながれば、ダイヤ完成</span></li>' +
+        '</ol><div class="btns"><button class="btn primary" data-act="go">はじめる</button><button class="btn plain" data-act="practice">れんしゅうの1問をしてから</button></div>',
+      { go: go, practice: practice },
+      { mid: true, dismiss: () => {} },
+    );
+  }
   function help() {
     show(
       '<h2 id="sheetTitle">遊び方</h2><ul class="words">' +
@@ -171,5 +183,5 @@ window.DaiyaSheets = function (api) {
     );
   }
 
-  return { close, dismiss, isOpen: () => open, solved, confirmHint, confirmLeave, help };
+  return { close, dismiss, isOpen: () => open, solved, confirmHint, confirmLeave, firstRules, help };
 };

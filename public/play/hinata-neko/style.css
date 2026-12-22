@@ -24,6 +24,10 @@
   --grid: rgba(15, 16, 20, 0.12);
   --wall: #1b1c22;
   --dim: rgba(15, 16, 20, 0.42);
+  /* はじめの画面: ひなた色 */
+  --world: #f4a340;
+  --world-ink: #0f1014;
+  --world-soft: #ffc474;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -105,180 +109,6 @@ svg {
 #app[data-screen='title'] #title,
 #app[data-screen='play'] #play {
   display: flex;
-}
-
-/* ---------- タイトル ---------- */
-#title {
-  align-items: center;
-  justify-content: center;
-  overflow-y: auto;
-  touch-action: pan-y;
-  padding: 12px 16px;
-}
-.title-in {
-  width: 100%;
-  min-width: 0;
-  max-width: 400px;
-  margin: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-}
-h1 {
-  margin: 10px 0 0;
-  font-size: 42px;
-  line-height: 1.15;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  text-align: center;
-}
-.lead {
-  margin: 6px 0 0;
-  text-align: center;
-  font-weight: 700;
-  font-size: 14.5px;
-  line-height: 1.6;
-}
-.how {
-  list-style: none;
-  margin: 12px 0 0;
-  padding: 10px 14px;
-  background: var(--card);
-  border-radius: 16px;
-  font-size: 13.5px;
-  font-weight: 600;
-  display: grid;
-  gap: 6px;
-}
-.how li {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-.how b {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--bg);
-  font-size: 12px;
-  font-weight: 800;
-  display: grid;
-  place-items: center;
-}
-.menu {
-  margin-top: 14px;
-  display: grid;
-  gap: 8px;
-}
-.big {
-  min-height: 62px;
-  border-radius: 31px;
-  background: var(--card);
-  border: 2px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 7px 20px;
-  transition: transform 0.12s;
-}
-.big:active {
-  transform: scale(0.97);
-}
-.big.primary {
-  background: var(--hi);
-  border-color: var(--hi);
-  color: var(--on-hi);
-}
-.big-t {
-  font-size: 18px;
-  font-weight: 800;
-  line-height: 1.25;
-}
-.big-s {
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.35;
-  color: var(--sub);
-}
-.big.primary .big-s {
-  color: #4a4500;
-}
-.from {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--sub);
-}
-.seg {
-  display: flex;
-  background: var(--card);
-  border: 2px solid var(--line);
-  border-radius: 24px;
-  padding: 2px;
-}
-.seg button {
-  min-width: 52px;
-  height: 44px;
-  padding: 0 14px;
-  white-space: nowrap;
-  border-radius: 20px;
-  font-weight: 800;
-  font-size: 14px;
-  color: var(--sub);
-}
-.seg button[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--bg);
-}
-/*
- * はじめるレベルは6つまで並ぶ。PCでは縦長の枠が細いので、横に名前と並べると
- * 名前が縦書きになり、列が枠の外へはみ出していた。名前を上に置き、ボタンは枠の幅で等分する。
- */
-#fromRow {
-  flex-direction: column;
-  gap: 6px;
-}
-#fromSeg {
-  width: 100%;
-  max-width: 340px;
-}
-#fromSeg button {
-  flex: 1 1 0;
-  min-width: 0;
-  padding: 0 4px;
-}
-.streak {
-  margin: 10px 0 0;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 700;
-}
-.streak small {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--sub);
-}
-.title-foot {
-  margin-top: 6px;
-  display: flex;
-  justify-content: center;
-}
-.link {
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: 22px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--sub);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 /* ---------- 遊ぶ画面 ---------- */
@@ -586,16 +416,6 @@ h1 {
   }
 }
 
-/* ---------- タイトルの絵 ---------- */
-.hero {
-  display: flex;
-  justify-content: center;
-  margin-top: 4px;
-}
-.hero svg {
-  width: 150px;
-  height: 150px;
-}
 /* ---------- 盤 ---------- */
 #board {
   display: block;
@@ -765,47 +585,70 @@ h1 {
     font-size: 14px;
   }
 }
-/* PCの枠（高さ 700〜820 ほど）でも、はじめの画面が枠の中でスクロールしないように絵を小さくする */
-@media (max-height: 820px) {
-  .hero svg {
-    width: 96px;
-    height: 96px;
-  }
-  h1 {
-    font-size: 38px;
-    margin-top: 6px;
-  }
-  .how {
-    margin-top: 10px;
-    padding: 8px 14px;
-  }
-  /* 2回目からの人（はじめるレベルが出る人）には遊び方の3行を省く。「見かた」でいつでも読める */
-  .title-in:has(#fromRow:not([hidden])) .how {
-    display: none;
-  }
-}
-@media (max-height: 720px) {
-  .hero {
-    display: none;
-  }
-}
-@media (max-height: 640px) {
-  h1 {
-    font-size: 34px;
-    margin-top: 6px;
-  }
-  .how,
-  .hero {
-    display: none;
-  }
-}
-
 /* Japanese lines break between words, and none is left with one or two letters. */
-.info, .lead, .how li { word-break: auto-phrase; text-wrap: balance; }
+.info { word-break: auto-phrase; text-wrap: balance; }
 
 /* 「文字を大きく」 leaves a phone about 345px: the row of buttons still fits with room at the edge. */
 @media (max-width: 352px) {
-  .lead { font-size: 13.5px; }
   .actions { gap: 5px; }
   .mini { padding: 0 11px 0 9px; }
+}
+
+/* はじめて遊ぶ人に、1回だけ出すきまり */
+.how {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: left;
+}
+.how li {
+  display: flex;
+  gap: 10px;
+}
+.how b {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+}
+.how span, .how li { word-break: auto-phrase; text-wrap: pretty; }
+
+/* はじめの画面: レベルは7つまで並ぶので、幅をつめる */
+#fromSeg button {
+  min-width: 44px;
+  padding: 0 6px;
+}
+
+/* 題名は1行で入る大きさにする */
+#title .poster-head h1 {
+  font-size: min(14.5vw, 14.5vmin, 88px);
+}
+@media (min-aspect-ratio: 1/1) {
+  #title .poster-head h1 {
+    font-size: min(7.4vw, 14.5vmin, 88px);
+  }
+}
+@media (max-height: 460px) {
+  #title .poster-head h1 {
+    font-size: 40px;
+  }
+}
+/* 横向きのスマホ: 2回目からの人は行が多いので、間をつめる */
+@media (max-height: 460px) {
+  #title.poster {
+    padding-block: 8px;
+  }
+  #title .poster-menu {
+    gap: 4px;
+  }
 }

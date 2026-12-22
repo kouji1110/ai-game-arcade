@@ -22,11 +22,48 @@
         height: 100%;
         touch-action: none;
       }
+      :root {
+        --world: transparent;
+        --world-ink: #0f1014;
+        --world-soft: rgba(255, 255, 255, 0.78);
+      }
     </style>
+    <link rel="stylesheet" href="poster.css" />
+    <link rel="stylesheet" href="title.css" />
   </head>
   <body>
     <canvas id="game"></canvas>
+    <div id="app" data-screen="title">
+      <section class="screen poster" id="title" aria-label="タイトル">
+        <div class="poster-head">
+          <h1>凧あげ</h1>
+          <p>風が来る前に、<br />糸をゆるめる。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true"></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="goPlay"><b>はじめる</b><span id="goSub"></span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goHelp">遊び方</button>
+            <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
+          </div>
+        </div>
+      </section>
+      <div id="rules" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+        <div class="rules-card">
+          <h2 id="rulesTitle">遊び方</h2>
+          <ol>
+            <li>おしているあいだ、糸を引く。はなすと、ゆるむ</li>
+            <li>突風の前にはゆるめて、風が止んだら引く</li>
+            <li>稲わら・旗・煙・カラスで、風を読む</li>
+          </ol>
+          <p>小刻みに何度も引くと、糸が張りつめる。元日・二日・三日の3回で、高く長くあげるほど点が入ります。</p>
+          <p>キーは Space か ↑ でおす。M で音。</p>
+          <button class="rules-go" id="rulesGo">とじる</button>
+        </div>
+      </div>
+    </div>
     <script src="photo.js"></script>
+    <script src="poster.js"></script>
     <script>
       'use strict';
 
@@ -165,6 +202,23 @@
       }
       window.addEventListener('resize', resize);
       resize();
+      // はじめの画面のボタンと「遊び方」（絵は下の drawPoster）。音や startRun は後ろにある
+      const poster = posterScreen({
+        slug: 'takoage',
+        off: KIDS,
+        start: () => {
+          initAudio();
+          startRun();
+        },
+        played: () => best > 0,
+        sound: () => {
+          initAudio();
+          setMuted(!muted);
+        },
+        refresh: () => {
+          document.getElementById('goSub').textContent = best > 0 ? `さいこう ${best}点` : '';
+        },
+      });
 
       // ---------- storage ----------
       let best = 0;
@@ -282,7 +336,7 @@
       function muteHit(e) {
         const rect = canvas.getBoundingClientRect();
         const dpr = canvas.width / rect.width;
-        if ((state === 'title' || state === 'result') && portraitUI()) {
+        if (state === 'result' && portraitUI()) {
           const t = uiFit();
           const ux = ((e.clientX - rect.left) * dpr - t.x) / t.s;
           const uy = ((e.clientY - rect.top) * dpr - t.y) / t.s;
@@ -295,6 +349,7 @@
       canvas.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         initAudio();
+        if (!KIDS && state === 'title') return;
         if (!KIDS && muteHit(e)) {
           setMuted(!muted);
           return;
@@ -321,6 +376,8 @@
         if (document.hidden) releaseAll();
       });
       window.addEventListener('keydown', (e) => {
+        // タイトルのボタンの上では、Space・Enter はそのボタンを押す
+        if (!KIDS && state === 'title' && poster.key(e)) return;
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
         if (KIDS && !e.repeat && (state === 'title' || state === 'result') && e.code !== 'KeyM') {
           initAudio();
@@ -364,7 +421,7 @@
       let tracks = []; // 3日ぶんの凧の通り道（送る絵に使う）[秒, 高さ]
 
       function press() {
-        if (state === 'title') startRun();
+        if (state === 'title') poster.play();
         else if (state === 'result' && stateT > 0.9) startRun();
       }
       function startRun() {
@@ -1333,27 +1390,7 @@
       }
 
       function drawTitle() {
-        if (KIDS) return drawKidsTitle();
-        const u = UI();
-        panel(70, 40, 660, 520);
-        center('凧あげ', 140, 88, u.ink, true);
-        center('三が日、枯れた田んぼで', 184, 22, u.sub, false);
-        const lines = ['おしているあいだ、糸を引く。はなすと、ゆるむ。', '突風の前にはゆるめて、風が止んだら引く。', '稲わら・旗・煙・カラスで風を読もう。', '小刻みに何度も引くと、糸が張りつめる。'];
-        lines.forEach((s, i) => center(s, 240 + i * 34, 21, u.ink, false));
-        if (best > 0) hiChip('さいこう　' + best + '点', 388, 20, 40);
-        pillButton('はじめる', 456, 340, 76, 32);
-        center('タップ / Space / Enter', 520, 16, u.sub, false);
-      }
-      function drawTitleTall() {
-        const u = UI();
-        panel(14, 24, PW - 28, PH - 48);
-        center('凧あげ', 124, 76, u.ink, true);
-        center('三が日、枯れた田んぼで', 168, 19, u.sub, false);
-        const lines = ['おしているあいだ、糸を引く。', 'はなすと、ゆるむ。', '突風の前にはゆるめて、', '風が止んだら引く。', '稲わら・旗・煙・カラスで', '風を読もう。', '小刻みに何度も引くと、', '糸が張りつめる。'];
-        lines.forEach((s, i) => center(s, 222 + i * 31, 18, u.ink, false));
-        if (best > 0) hiChip('さいこう　' + best + '点', 498, 19, 42);
-        pillButton('はじめる', 584, 280, 80, 32);
-        center('タップ / Space / Enter', 660, 17, u.sub, false);
+        if (KIDS) drawKidsTitle();
       }
       function drawResultTall() {
         const u = UI();
@@ -1470,7 +1507,102 @@
         ctx.textAlign = 'left';
       }
 
+      /** はじめの画面: 大きな凧と、糸を持つ子。冬の田んぼと空を画面いっぱいに描く。 */
+      function drawPoster() {
+        const dpr = window.devicePixelRatio || 1;
+        const vw = canvas.width / dpr;
+        const vh = canvas.height / dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const b = poster.box();
+        const k = Math.max(0.2, Math.min(b.width / 390, b.height / 330));
+        const feet = b.y + b.height - 6 * k;
+        const horizon = feet - 56 * k;
+        ctx.fillStyle = '#9fd6f5';
+        ctx.fillRect(0, 0, vw, vh);
+        // 雲
+        ctx.fillStyle = '#ffffff';
+        for (const [x, y, s] of [[0.08, 0.3, 1], [0.86, 0.1, 0.8], [0.7, 0.62, 0.7]]) {
+          const cx = ((x * vw + clock * 6) % (vw + 160)) - 80;
+          for (let i = 0; i < 4; i++) {
+            ctx.beginPath();
+            ctx.ellipse(cx + (i - 1.5) * 24 * s, y * vh - (i % 2) * 7 * s, 30 * s, 13 * s, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        // 山と田んぼ
+        const u = Math.max(k, vw / 700);
+        const hill = (color, step, high, off) => {
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(0, horizon + 2);
+          for (let i = 0; (i - 1) * step < vw; i++) ctx.lineTo(i * step + off, horizon - (i % 2 ? high : high * 0.35));
+          ctx.lineTo(vw, horizon + 2);
+          ctx.fill();
+        };
+        hill('#e8f4fb', 110 * u, 80 * u, -40 * u);
+        hill('#5f8f8a', 90 * u, 40 * u, -10 * u);
+        ctx.fillStyle = '#e2bc5c';
+        ctx.fillRect(0, horizon, vw, vh - horizon);
+        ctx.strokeStyle = '#b98f36';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        for (let j = 0, y = horizon + 18; y < vh; j++, y += 24) {
+          for (let x = (j % 2) * 17 + 8; x < vw; x += 34) {
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + 3 + Math.sin(clock * 2 + x) * 1.5, y - 9);
+            ctx.stroke();
+          }
+        }
+        // 凧・尾・糸
+        const z = 3.5 * k;
+        const kite = {
+          x: b.x + b.width * 0.62 + Math.sin(clock * 0.9) * 5,
+          y: Math.min(b.y + b.height * 0.42, feet - 190 * k) + Math.sin(clock * 1.6) * 4,
+          rot: 0.22 + Math.sin(clock * 1.3) * 0.05,
+        };
+        const cz = 2.3 * k;
+        const hand = { x: b.x + 70 * k + 5 * cz, y: feet - 40 * cz };
+        ctx.strokeStyle = '#2b3a6c';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(hand.x, hand.y);
+        ctx.quadraticCurveTo((hand.x + kite.x) / 2 + 20 * k, (hand.y + kite.y) / 2 + 40 * k, kite.x, kite.y + 6 * k);
+        ctx.stroke();
+        const foot = toWorld(kite, 0, 29 * z);
+        for (const side of [-1, 1]) {
+          const from = toWorld(kite, side * 16 * z, 29 * z);
+          for (let i = 1; i <= 7; i++) {
+            const x = from.x + i * 12 * k + Math.sin(clock * 4 - i * 0.8 + side) * 5 * k;
+            const y = from.y + i * 15 * k - i * i * 0.6 * k;
+            if (y > feet) break;
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(-0.65);
+            ctx.fillStyle = i % 2 ? '#d5382b' : '#ffffff';
+            ctx.fillRect(-9 * k, -4 * k, 18 * k, 9 * k);
+            ctx.restore();
+          }
+        }
+        ctx.fillStyle = '#2b3a6c';
+        ctx.beginPath();
+        ctx.arc(foot.x, foot.y, 2, 0, Math.PI * 2);
+        ctx.fill();
+        drawKiteShape(kite, z);
+        ctx.save();
+        ctx.translate(b.x + 70 * k, feet);
+        ctx.scale(cz, cz);
+        ctx.translate(-296, -527);
+        drawChild(0.6, false);
+        ctx.restore();
+      }
+
       function draw() {
+        poster.sync(state === 'title', muted);
+        if (!KIDS && state === 'title') {
+          drawPoster();
+          return;
+        }
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.fillStyle = '#1f2433';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -1527,7 +1659,7 @@
           drawHUD(d);
           drawEndingMsg();
         }
-        const tall = (state === 'title' || state === 'result') && portraitUI();
+        const tall = state === 'result' && portraitUI();
         if (!tall) {
           ctx.save();
           if (upright) {
@@ -1560,8 +1692,7 @@
           ctx.setTransform(t.s, 0, 0, t.s, t.x, t.y);
           UW = PW;
           UH = 0; // 暗くするのは上で済ませた
-          if (state === 'title') drawTitleTall();
-          else drawResultTall();
+          drawResultTall();
           drawMuteIcon(PW - 56, 66);
           UW = W;
           UH = H;

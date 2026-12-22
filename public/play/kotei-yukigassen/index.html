@@ -20,11 +20,82 @@
         width: 100%;
         height: 100%;
       }
+      :root {
+        --world: transparent;
+        --world-ink: #ffffff;
+        --world-soft: rgba(14, 24, 56, 0.85);
+      }
+      #title .stages {
+        width: 100%;
+        border-radius: 26px;
+        padding: 4px;
+        gap: 2px;
+      }
+      #title .stages button {
+        flex: 1;
+        min-width: 0;
+        min-height: 46px;
+        padding: 4px 0;
+        border-radius: 22px;
+        line-height: 1.3;
+      }
+      #title .stages small {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      #title .stages button[aria-pressed='true'] {
+        background: #ffffff;
+        color: #0f1014;
+      }
+      #title .stages button:disabled {
+        color: #aab4d0;
+        cursor: default;
+      }
+      #title .stages button:focus-visible {
+        outline-color: #ffe500;
+        outline-offset: -3px;
+      }
     </style>
+    <link rel="stylesheet" href="poster.css" />
+    <link rel="stylesheet" href="title.css" />
   </head>
   <body>
     <canvas id="game"></canvas>
+    <div id="app" data-screen="title">
+      <section class="screen poster" id="title" aria-label="タイトル">
+        <div class="poster-head">
+          <h1>校庭の雪合戦</h1>
+          <p>3人を順に動かして、<br />全員に当てる。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true"></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="goPlay"><b>はじめる</b><span id="goSub"></span></button>
+          <div class="poster-row">
+            <div class="poster-seg stages" role="group" aria-label="対戦をえらぶ" id="stageSeg"></div>
+          </div>
+          <div class="poster-row">
+            <button class="poster-link" id="goHelp">遊び方</button>
+            <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
+          </div>
+        </div>
+      </section>
+      <div id="rules" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+        <div class="rules-card">
+          <h2 id="rulesTitle">遊び方</h2>
+          <ol>
+            <li>白はちまきの3人を、順番に動かす</li>
+            <li>2マス歩いて、「投げる」などを1つ</li>
+            <li>2回当たるとアウト。全員倒せば勝ち</li>
+          </ol>
+          <p>斜線のマスは、次にねらわれる場所。日が暮れたら、元気の多い組の勝ち。</p>
+          <p>キーは矢印で選ぶ・Enterで決定・1〜4で行動・Nで次の子・Eで回を終える・Mで音。</p>
+          <button class="rules-go" id="rulesGo">とじる</button>
+        </div>
+      </div>
+    </div>
     <script src="photo.js"></script>
+    <script src="poster.js"></script>
     <script>
       'use strict';
 
@@ -83,6 +154,49 @@
       }
       window.addEventListener('resize', resize);
       resize();
+      // はじめの画面のボタンと「遊び方」（絵は下の drawPoster）。対戦などは後ろにある
+      const poster = posterScreen({
+        slug: 'kotei-yukigassen',
+        start: () => {
+          audio();
+          startStage(titleStage);
+        },
+        played: () => cleared > 0,
+        sound: () => {
+          muted = !muted;
+          save('muted', muted);
+        },
+        refresh: () => renderStages(),
+      });
+      /** 第一戦〜第五戦の並び。押すと、その対戦がはじまる。 */
+      function renderStages() {
+        document.getElementById('goSub').textContent = '第' + NUM[titleStage] + '戦　' + STAGES[titleStage].name;
+        const seg = document.getElementById('stageSeg');
+        if (!seg.children.length) {
+          STAGES.forEach((st, i) => {
+            const b = document.createElement('button');
+            b.addEventListener('click', () => {
+              titleStage = i;
+              renderStages();
+              poster.play(() => {
+                audio();
+                startStage(i);
+              });
+            });
+            seg.appendChild(b);
+          });
+        }
+        STAGES.forEach((st, i) => {
+          const b = seg.children[i];
+          const locked = i > cleared;
+          b.disabled = locked;
+          b.setAttribute('aria-pressed', String(i === titleStage));
+          b.textContent = '第' + NUM[i] + '戦';
+          const small = document.createElement('small');
+          small.textContent = locked ? 'まだ' : bestRounds[i] ? '最短' + bestRounds[i] + '回' : 'これから';
+          b.appendChild(small);
+        });
+      }
 
       // ---------- storage ----------
       function load(key, fallback) {
@@ -823,29 +937,7 @@
           }
         };
         const out = { x, w, cx, items, inner };
-        if (kind === 'title') {
-          y = 6;
-          text('放課後、雪のつもった校庭で', 14, 24, { color: '#666' });
-          y += 6;
-          text('校庭の雪合戦', 42, 50, { bold: true, mark: true });
-          y += 12;
-          for (const l of ['白はちまきの3人を、順番に動かす。', '2マス歩いて「投げる」などを1つ。', '2回当たるとアウト。全員倒せば勝ち。', '斜線のマスは、次にねらわれる場所。']) text(l, 15, 25);
-          y += 16;
-          out.start = { x: x + 24, y, w: w - 48, h: 52, label: cleared ? '第' + NUM[Math.min(cleared, 4)] + '戦をはじめる' : 'はじめる' };
-          y += 52 + 6;
-          text('対戦をえらぶ', 13, 22, { color: '#666' });
-          y += 8;
-          const gap = 6;
-          const bw = (w - 24 - gap * 4) / 5;
-          out.stages = STAGES.map((st, i) => ({ i, x: x + 12 + i * (bw + gap), y, w: bw, h: 58, locked: i > cleared }));
-          y += 58;
-          if (!touchOnly) {
-            y += 4;
-            text('矢印で選ぶ・Enterで決定・1〜4で行動', 11, 18, { color: '#666' });
-            text('Nで次の子・Eで回を終える・Mで音', 11, 16, { color: '#666' });
-          }
-          y += 16;
-        } else if (kind === 'intro') {
+        if (kind === 'intro') {
           y = 10;
           text('第' + NUM[stageIndex] + '戦', 16, 26, { bold: true, color: '#666' });
           y += 6;
@@ -898,7 +990,7 @@
         out.h = y;
         out.y = Math.max(view.tall ? 54 : 44, (view.h - y) / 2);
         for (const it of items) it.y += out.y;
-        for (const r of [out.start, out.quiet].concat(out.stages || [])) if (r) r.y += out.y;
+        for (const r of [out.start, out.quiet]) if (r) r.y += out.y;
         return out;
       }
       canvas.addEventListener('pointerdown', (e) => {
@@ -908,16 +1000,10 @@
         handleTap(toLogical(e));
       });
       function handleTap(p) {
+        if (state === 'title') return; // タイトルは上に重ねた HTML のボタンで
         if (inRect(p, topButtons().sound)) {
           muted = !muted;
           save('muted', muted);
-          return;
-        }
-        if (state === 'title') {
-          const l = panelLayout('title');
-          if (inRect(p, l.start)) return startStage(Math.min(cleared, STAGES.length - 1));
-          for (const b of l.stages) if (inRect(p, b) && !b.locked) return startStage(b.i);
-          if (p.y < l.start.y) return startStage(Math.min(cleared, STAGES.length - 1));
           return;
         }
         if (inRect(p, topButtons().back) && state !== 'ending') return toTitle();
@@ -958,6 +1044,8 @@
       }
       window.addEventListener('keydown', (e) => {
         const k = e.key;
+        // タイトルのボタンの上では、Space・Enter はそのボタンを押す
+        if (state === 'title' && poster.key(e)) return;
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(k)) e.preventDefault();
         audio();
         if (k === 'm' || k === 'M') {
@@ -968,7 +1056,8 @@
         if (state === 'title') {
           if (k === 'ArrowLeft') titleStage = Math.max(0, titleStage - 1);
           if (k === 'ArrowRight') titleStage = Math.min(cleared, STAGES.length - 1, titleStage + 1);
-          if (k === 'Enter' || k === ' ') startStage(titleStage);
+          if (k === 'Enter' || k === ' ') poster.play();
+          else renderStages();
           return;
         }
         if (state === 'intro') {
@@ -1530,23 +1619,6 @@
         }
         pill(l.start, '#111', '#fff', l.start.label, 18);
         if (l.quiet) pill(l.quiet, '#eee', '#111', l.quiet.label, 15);
-        for (const b of l.stages || []) {
-          const on = !b.locked;
-          const now = b.i === titleStage;
-          ctx.fillStyle = '#f1f1ef';
-          rr(b.x, b.y, b.w, b.h, 14);
-          ctx.fill();
-          if (now) {
-            ctx.strokeStyle = '#111';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-          }
-          ctx.fillStyle = on ? '#111' : '#999';
-          fitText('第' + NUM[b.i] + '戦', b.x + b.w / 2, b.y + 25, 14, b.w - 4, true);
-          ctx.fillStyle = on ? '#555' : '#999';
-          const best = bestRounds[b.i];
-          fitText(b.locked ? 'まだ' : best ? '最短' + best + '回' : 'これから', b.x + b.w / 2, b.y + 46, 13, b.w - 4, false);
-        }
         ctx.restore();
       }
       // falling snow over everything
@@ -1573,6 +1645,144 @@
         ctx.fillRect(BX - 6, BY - 6, COLS * CELL + 12, ROWS * CELL + 12);
         ctx.fillStyle = 'rgba(40,50,90,' + k * 0.12 + ')';
         ctx.fillRect(BX - 6, BY - 6, COLS * CELL + 12, ROWS * CELL + 12);
+      }
+
+      // ---------- はじめの画面の絵 ----------
+      /** 雪玉を投げる子（足もとが 0,0、右向き、背の高さ 200 ほど）。 */
+      function posterKid(x, y, z, flip, coat, band, swing) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(z * flip, z);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const line = (color, width, pts) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.beginPath();
+          pts.forEach(([px_, py_], i) => (i ? ctx.lineTo(px_, py_) : ctx.moveTo(px_, py_)));
+          ctx.stroke();
+        };
+        const dot = (color, cx, cy, r) => {
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fill();
+        };
+        ctx.fillStyle = 'rgba(70,100,150,0.2)';
+        ctx.beginPath();
+        ctx.ellipse(4, 0, 62, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // ふみこんだ足
+        line('#1b2340', 24, [[-6, -62], [-26, -34], [-40, -10]]);
+        line('#1b2340', 24, [[8, -62], [32, -38], [34, -10]]);
+        line('#0f1014', 20, [[-46, -8], [-32, -8]]);
+        line('#0f1014', 20, [[32, -8], [48, -8]]);
+        // 前にのばす腕
+        line(coat, 22, [[14, -116], [44, -100], [66, -112]]);
+        dot('#ffffff', 68, -113, 12);
+        // 体
+        ctx.fillStyle = coat;
+        ctx.beginPath();
+        ctx.moveTo(-18, -136);
+        ctx.quadraticCurveTo(2, -144, 22, -132);
+        ctx.lineTo(28, -58);
+        ctx.quadraticCurveTo(0, -48, -30, -60);
+        ctx.closePath();
+        ctx.fill();
+        // 頭と、はちまき
+        dot('#f4d3b4', 8, -170, 36);
+        ctx.fillStyle = '#26211f';
+        ctx.beginPath();
+        ctx.arc(8, -173, 37, Math.PI * 0.86, Math.PI * 1.96);
+        ctx.fill();
+        line(band, 13, [[-27, -182], [8, -188], [43, -181]]);
+        line(band, 9, [[-28, -182], [-52, -188 + swing]]);
+        line(band, 9, [[-28, -180], [-48, -166 + swing]]);
+        dot('#26211f', 18, -167, 4);
+        dot('#26211f', 34, -168, 4);
+        dot('#8a2e25', 28, -150, 6);
+        dot('rgba(232,110,100,0.55)', 8, -154, 6);
+        // ふりかぶる腕と雪玉
+        line(coat, 24, [[-10, -122], [-62, -134], [-80 - swing, -192]]);
+        dot('#ffffff', -81 - swing, -212, 21);
+        dot(coat, -79 - swing, -193, 13);
+        ctx.restore();
+      }
+      /** はじめの画面: 雪の校庭で、白はちまきと赤はちまきの投げあい。 */
+      function drawPoster(t) {
+        const dpr = window.devicePixelRatio || 1;
+        const vw = canvas.width / dpr;
+        const vh = canvas.height / dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const b = poster.box();
+        const k = Math.max(0.2, Math.min(b.width / 390, b.height / 300));
+        const ox = b.x + b.width / 2 - 195 * k;
+        const feet = b.y + b.height - Math.max(6, (b.height - 300 * k) * 0.3);
+        const horizon = feet - 120 * k;
+        ctx.fillStyle = '#2c57b4';
+        ctx.fillRect(0, 0, vw, vh);
+        // 松と、雪の地面
+        for (let i = 0, x = 20; x < vw + 40; i++, x += 74 * k + 20) {
+          const h = (44 + ((i * 29) % 34)) * k;
+          ctx.fillStyle = '#173a63';
+          ctx.beginPath();
+          ctx.moveTo(x - 26 * k, horizon + 4);
+          ctx.lineTo(x, horizon - h);
+          ctx.lineTo(x + 26 * k, horizon + 4);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#eef3fa';
+        ctx.beginPath();
+        ctx.moveTo(0, horizon + 6);
+        ctx.quadraticCurveTo(vw * 0.5, horizon - 16 * k, vw, horizon + 6);
+        ctx.lineTo(vw, vh);
+        ctx.lineTo(0, vh);
+        ctx.fill();
+        ctx.save();
+        ctx.translate(ox, feet - 300 * k);
+        ctx.scale(k, k);
+        const swing = Math.sin(t * 2.2) * 5;
+        posterKid(318, 244, 0.72, -1, '#c23a2c', '#ff5a48', -swing);
+        // 赤の前の雪の壁
+        ctx.fillStyle = '#c9d7ea';
+        roundR(274, 208, 118, 50, 22);
+        ctx.fillStyle = '#ffffff';
+        roundR(274, 202, 118, 40, 20);
+        posterKid(128, 296, 1.14, 1, '#1d2c5c', '#ffffff', swing);
+        // 飛んでいく雪玉
+        const bx = 252 + Math.sin(t * 1.6) * 8;
+        const by = 74 - Math.sin(t * 1.6) * 3;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (const [dx, dy, len] of [[-26, -8, 22], [-30, 10, 34], [-20, 27, 20]]) {
+          ctx.moveTo(bx + dx, by + dy);
+          ctx.lineTo(bx + dx - len, by + dy + len * 0.18);
+        }
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(bx, by, 21, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        // 雪（題名と文のまわりには降らせない）
+        const range = document.createRange();
+        range.selectNodeContents(document.querySelector('.poster-head'));
+        const words = [...range.getClientRects()];
+        for (const f of flakes) {
+          const x = f.x * vw;
+          const y = ((f.y + t * f.s * 0.02) % 1) * vh;
+          if (words.some((r) => x > r.left - 16 && x < r.right + 16 && y > r.top - 14 && y < r.bottom + 14)) continue;
+          ctx.fillStyle = 'rgba(255,255,255,0.85)';
+          ctx.beginPath();
+          ctx.arc(x, y, f.r * 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      function roundR(x, y, w, h, r) {
+        rr(x, y, w, h, r);
+        ctx.fill();
       }
 
       let time = 0;
@@ -1602,6 +1812,12 @@
         floaters = floaters.filter((f) => f.t < 1.1);
         for (const u of units) if (u.flash > 0) u.flash = Math.max(0, u.flash - dt * 2.5);
 
+        poster.sync(state === 'title', muted);
+        if (state === 'title') {
+          drawPoster(time);
+          requestAnimationFrame(loop);
+          return;
+        }
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.fillStyle = '#2b2f36';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -1623,8 +1839,7 @@
         ui();
         drawHud();
         drawSnowfall(dt, time);
-        if (state === 'title') drawPanel('title', 0.55);
-        else if (state === 'intro') drawPanel('intro', 0.45);
+        if (state === 'intro') drawPanel('intro', 0.45);
         else if (state === 'result') drawPanel('result', 0.5);
         else if (state === 'ending') drawPanel('ending', 0.6);
         requestAnimationFrame(loop);

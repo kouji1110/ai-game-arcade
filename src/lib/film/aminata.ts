@@ -1,6 +1,16 @@
 import { MARGIN, clamp01, ease, lerp, ramp, rand, shotStarts, type Film, type Note, type Pt, type Shot, type View } from './engine';
-import { person } from './figures';
+import { type Face, person } from './figures';
 import { TAU, across, arc, box, disc, poly, through, type Ctx } from './kit';
+
+/** One face each, so that people are known again from scene to scene. */
+const AMI_CHILD: Face = { wide: 1.03, jaw: 0.3, eyes: 'round', nose: 'round' };
+const AMI: Face = { wide: 0.98, long: 1.03, jaw: 0.25, eyes: 'round', brow: 1.2, nose: 'round', stout: 0.96 };
+const MOTHER: Face = { wide: 1.05, jaw: 0.6, eyes: 'narrow', brow: 1.6, nose: 'round', lines: 0.4, stout: 1.12 };
+const FATHER: Face = { wide: 0.92, long: 1.1, jaw: 0.75, eyes: 'droop', brow: 1.7, nose: 'long', beard: 'full', lines: 0.7 };
+const SHOPMAN: Face = { wide: 1.1, long: 0.97, jaw: 0.85, eyes: 'dot', brow: 1.6, nose: 'round', beard: 'moustache', stout: 1.22 };
+const ENGINEER: Face = { wide: 0.9, long: 1.08, jaw: 0.5, eyes: 'narrow', nose: 'long', glasses: '#e8dcc0', stout: 0.88 };
+const SINGER: Face = { wide: 1.12, long: 0.94, jaw: 0.35, eyes: 'droop', brow: 0.8, nose: 'round', lines: 0.95, stout: 1.2 };
+const FATOU: Face = { wide: 1.08, long: 0.96, jaw: 0.45, eyes: 'dot', brow: 1.5, nose: 'small' };
 
 /**
  * アミナタ・ジャロ (1962–2003), a radio voice. The line of her film is recording tape: it is the river
@@ -160,7 +170,7 @@ const shots: Shot[] = [
     },
     over: (ctx, t) => {
       // Her mother carries her home across the bridge.
-      person(ctx, { x: lerp(-330, 250, t / 7.5), y: 18, h: 215, face: 1, robe: INDIGO, trim: SUN, pattern: 'dots', head: 'wrap', cloth: RUST, walk: t * 3.4, baby: 'back', t });
+      person(ctx, { look: MOTHER, x: lerp(-330, 250, t / 7.5), y: 18, h: 215, face: 1, robe: INDIGO, trim: SUN, pattern: 'dots', head: 'wrap', cloth: RUST, walk: t * 3.4, baby: 'back', t });
     },
   },
   {
@@ -186,7 +196,7 @@ const shots: Shot[] = [
       // Her mother works the cloth: her hands go down and up with it.
       const dip = (1 - Math.cos(t * 1.25)) / 2;
       const hand = lerp(-92, -58, dip);
-      person(ctx, { x: -375, y: 262, h: 440, face: 1, robe: RUST, trim: SUN, pattern: 'bands', head: 'wrap', cloth: INDIGO, lean: 0.05 + dip * 0.12, nod: 0.12, near: [34, hand], far: [38, hand + 3], smile: 0.4, t });
+      person(ctx, { look: MOTHER, x: -375, y: 262, h: 440, face: 1, robe: RUST, trim: SUN, pattern: 'bands', head: 'wrap', cloth: INDIGO, lean: 0.05 + dip * 0.12, nod: 0.12, near: [34, hand], far: [38, hand + 3], smile: 0.4, t });
       ctx.globalAlpha = a;
       const breath = Math.sin(t * 1.8) * 4;
       ctx.fillStyle = CREAM; ctx.beginPath(); ctx.ellipse(330, 158 - breath / 2, 105, 42 + breath, 0, 0, TAU); ctx.fill();
@@ -240,7 +250,7 @@ const shots: Shot[] = [
       disc(ctx, -382, 119, 36, '#6e2b18');
       box(ctx, -330, 84, 80, 24, 5, SUN);
       disc(ctx, -270, 142, 14, CREAM);
-      person(ctx, { x: -120, y: 180, h: 235, grown: 0.15, face: 1, robe: SUN, trim: RUST, pattern: 'bands', head: 'puffs', sit: true, nod: -0.32, shut: 0, smile: 1, near: [17, -20], tone: NIGHT, dim: 0.18, t });
+      person(ctx, { look: AMI_CHILD, x: -120, y: 180, h: 235, grown: 0.15, face: 1, robe: SUN, trim: RUST, pattern: 'bands', head: 'puffs', sit: true, nod: -0.32, shut: 0, smile: 1, near: [17, -20], tone: NIGHT, dim: 0.18, t });
     },
   },
   {
@@ -274,7 +284,7 @@ const shots: Shot[] = [
       disc(ctx, 0, 0, 34, BROWN); box(ctx, -192, 282, 48, 34, 6, BROWN);
       ctx.rotate(-g); ctx.translate(-400, 370);
       // Twelve years old, following the grooves round.
-      person(ctx, { x: -345, y: 372, h: 400, grown: 0.5, face: 1, robe: SUN, trim: INDIGO, pattern: 'dots', head: 'braids', lean: 0.14, nod: -0.05 + Math.sin(t * 2.6) * 0.05, near: [27, -52], far: [30, -50], smile: 0.9, t });
+      person(ctx, { look: AMI_CHILD, x: -345, y: 372, h: 400, grown: 0.5, face: 1, robe: SUN, trim: INDIGO, pattern: 'dots', head: 'braids', lean: 0.14, nod: -0.05 + Math.sin(t * 2.6) * 0.05, near: [27, -52], far: [30, -50], smile: 0.9, t });
     },
   },
   {
@@ -299,9 +309,9 @@ const shots: Shot[] = [
     },
     over: (ctx, t) => {
       // Her mother says nothing; Aminata comes and stops.
-      person(ctx, { x: -285, y: 262, h: 430, face: 1, robe: RUST, trim: SUN, pattern: 'bands', head: 'wrap', cloth: INDIGO, near: [22, -66], smile: -0.4, t });
+      person(ctx, { look: MOTHER, x: -285, y: 262, h: 430, face: 1, robe: RUST, trim: SUN, pattern: 'bands', head: 'wrap', cloth: INDIGO, near: [22, -66], smile: -0.4, t });
       const walking = t < 4.6;
-      person(ctx, { x: lerp(640, 285, ramp(t, 1.8, 4.6)), y: 268, h: 415, grown: 0.85, face: -1, robe: CREAM, trim: CLAY, head: 'braids', lit: 1, walk: walking && t > 1.8 ? t * 5 : undefined, nod: walking ? 0 : -0.1, smile: 0.1, t: t + 1 });
+      person(ctx, { look: AMI, x: lerp(640, 285, ramp(t, 1.8, 4.6)), y: 268, h: 415, grown: 0.85, face: -1, robe: CREAM, trim: CLAY, head: 'braids', lit: 1, walk: walking && t > 1.8 ? t * 5 : undefined, nod: walking ? 0 : -0.1, smile: 0.1, t: t + 1 });
     },
   },
   {
@@ -326,8 +336,8 @@ const shots: Shot[] = [
     over: (ctx, t) => {
       // A customer hums; she lifts the right cassette.
       const knows = ramp(t, 3.4, 4.2);
-      person(ctx, { x: 330, y: 330, h: 430, face: -1, robe: INDIGO, trim: CREAM, pattern: 'bands', head: 'cap', cloth: CREAM, sing: t > 1.6 && t < 4 ? 0.5 + 0.5 * Math.sin(t * 7) : 0, nod: Math.sin(t * 3) * 0.05, smile: 0.6, t: t + 1 });
-      person(ctx, { x: -330, y: 330, h: 425, grown: 0.9, face: 1, robe: DEEP, trim: SUN, pattern: 'dots', head: 'wrap', cloth: SUN, near: [lerp(14, 30, knows), lerp(-48, -78, knows)], nod: -0.05 * knows, smile: 0.4 + 0.6 * knows, t });
+      person(ctx, { look: SHOPMAN, x: 330, y: 330, h: 430, face: -1, robe: INDIGO, trim: CREAM, pattern: 'bands', head: 'cap', cloth: CREAM, sing: t > 1.6 && t < 4 ? 0.5 + 0.5 * Math.sin(t * 7) : 0, nod: Math.sin(t * 3) * 0.05, smile: 0.6, t: t + 1 });
+      person(ctx, { look: AMI, x: -330, y: 330, h: 425, grown: 0.9, face: 1, robe: DEEP, trim: SUN, pattern: 'dots', head: 'wrap', cloth: SUN, near: [lerp(14, 30, knows), lerp(-48, -78, knows)], nod: -0.05 * knows, smile: 0.4 + 0.6 * knows, t });
     },
   },
   {
@@ -347,11 +357,11 @@ const shots: Shot[] = [
       }
     },
     over: (ctx, t, a) => {
-      person(ctx, { x: 330, y: 300, h: 500, face: -1, robe: '#e8dcc0', trim: INDIGO, head: 'cap', cloth: DEEP, near: [lerp(12, 34, ramp(t, 2.4, 3.4)), lerp(-44, -62, ramp(t, 2.4, 3.4))], smile: 0.5, t: t + 1 });
+      person(ctx, { look: ENGINEER, x: 330, y: 300, h: 500, face: -1, robe: '#e8dcc0', trim: INDIGO, head: 'cap', cloth: DEEP, near: [lerp(12, 34, ramp(t, 2.4, 3.4)), lerp(-44, -62, ramp(t, 2.4, 3.4))], smile: 0.5, t: t + 1 });
       const x = lerp(-470, -40, ramp(t, 0.8, 6.2));
       const going = t > 0.8 && t < 6;
       const lift = going ? Math.abs(Math.sin(t * 4.4)) * 7 : 0;
-      person(ctx, { x, y: 318, h: 460, face: 1, robe: DEEP, trim: SUN, pattern: 'dots', head: 'wrap', cloth: SUN, near: [24, -42], far: [27, -41], lean: -0.09, walk: going ? t * 4.4 : undefined, smile: 0.2, t });
+      person(ctx, { look: AMI, x, y: 318, h: 460, face: 1, robe: DEEP, trim: SUN, pattern: 'dots', head: 'wrap', cloth: SUN, near: [24, -42], far: [27, -41], lean: -0.09, walk: going ? t * 4.4 : undefined, smile: 0.2, t });
       // Six boxes, up to her eyes.
       ctx.globalAlpha = a;
       for (let i = 0; i < 6; i++) {
@@ -398,7 +408,7 @@ const shots: Shot[] = [
     },
     over: (ctx, t, a) => {
       const singing = ramp(t, HUM_AT - 0.2, HUM_AT + 0.3) * (1 - ramp(t, 7.9, 8.4));
-      person(ctx, { x: -300, y: 330, h: 470, face: 1, robe: RUST, trim: SUN, pattern: 'dots', head: 'wrap', cloth: SUN, headphones: true, sit: true, near: [27, -34], far: [22, -30], shut: singing, smile: 0.9, nod: Math.sin(t * 2.6) * 0.05 * singing, lean: 0.03 + Math.sin(t * 1.3) * 0.03 * singing, tone: DEEP, dim: 0.12, t });
+      person(ctx, { look: AMI, x: -300, y: 330, h: 470, face: 1, robe: RUST, trim: SUN, pattern: 'dots', head: 'wrap', cloth: SUN, headphones: true, sit: true, near: [27, -34], far: [22, -30], shut: singing, smile: 0.9, nod: Math.sin(t * 2.6) * 0.05 * singing, lean: 0.03 + Math.sin(t * 1.3) * 0.03 * singing, tone: DEEP, dim: 0.12, t });
       // The microphone nobody switched off.
       ctx.globalAlpha = a;
       ctx.strokeStyle = '#0a1030'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(-60, 260); ctx.lineTo(-60, 60); ctx.lineTo(-105, 20); ctx.stroke();
@@ -413,7 +423,7 @@ const shots: Shot[] = [
     over: (ctx, t, a) => {
       // Close to her face for the first time: she reads, puts the letter down, and sings.
       const song = ramp(t, 4.2, 4.8);
-      person(ctx, { x: -120, y: 640, h: 860, face: 1, robe: INDIGO, trim: SUN, pattern: 'dots', head: 'wrap', cloth: RUST, headphones: true, near: [24, lerp(-60, -46, song)], far: [19, lerp(-57, -44, song)], nod: lerp(0.16, -0.05, song) + Math.sin(t * 2.4) * 0.03 * song, sing: song * (0.5 + 0.4 * Math.sin(t * 4.6)), shut: song * 0.95, smile: 0.7, lean: 0.02 + Math.sin(t * 1.2) * 0.02 * song, tone: '#2c1230', dim: 0.1, t });
+      person(ctx, { look: AMI, x: -120, y: 640, h: 860, face: 1, robe: INDIGO, trim: SUN, pattern: 'dots', head: 'wrap', cloth: RUST, headphones: true, near: [24, lerp(-60, -46, song)], far: [19, lerp(-57, -44, song)], nod: lerp(0.16, -0.05, song) + Math.sin(t * 2.4) * 0.03 * song, sing: song * (0.5 + 0.4 * Math.sin(t * 4.6)), shut: song * 0.95, smile: 0.7, lean: 0.02 + Math.sin(t * 1.2) * 0.02 * song, tone: '#2c1230', dim: 0.1, t });
       ctx.globalAlpha = a;
       ctx.save(); ctx.translate(-120 + 27 * 8.6, 640 - lerp(61, 46, song) * 8.6); ctx.rotate(lerp(-0.12, 0.35, song));
       box(ctx, -70, -100, 165, 200, 4, '#fbeccb'); ctx.strokeStyle = INDIGO; ctx.lineWidth = 5;
@@ -498,7 +508,7 @@ const shots: Shot[] = [
     over: (ctx, t) => {
       // Her father hears his own song, and knows that she knows. His hand goes to his chest.
       const heard = ramp(t, 3.2, 5);
-      person(ctx, { x: 130, y: 345, h: 610, face: -1, skin: '#5a3223', robe: '#8fa6d8', trim: CREAM, pattern: 'bands', head: 'grey', sit: true, near: [lerp(25, 9, heard), lerp(-24, -36, heard)], far: [24, -20], shut: ramp(t, 4.6, 5.4), nod: lerp(-0.04, 0.2, heard) + Math.sin(t * 2.2) * 0.03 * heard, smile: lerp(-0.1, 0.8, ramp(t, 5, 6.4)), tone: '#141c33', dim: 0.18, t });
+      person(ctx, { look: FATHER, x: 130, y: 345, h: 610, face: -1, skin: '#5a3223', robe: '#8fa6d8', trim: CREAM, pattern: 'bands', head: 'grey', sit: true, near: [lerp(25, 9, heard), lerp(-24, -36, heard)], far: [24, -20], shut: ramp(t, 4.6, 5.4), nod: lerp(-0.04, 0.2, heard) + Math.sin(t * 2.2) * 0.03 * heard, smile: lerp(-0.1, 0.8, ramp(t, 5, 6.4)), tone: '#141c33', dim: 0.18, t });
     },
   },
   {
@@ -520,7 +530,7 @@ const shots: Shot[] = [
     over: (ctx, t) => {
       // On the air, with Fatou in her arms; she rocks her and does not stop the programme.
       const rock = Math.sin(t * 2.1) * 0.05;
-      person(ctx, { x: -40, y: 372, h: 500, face: 1, robe: INDIGO, trim: SUN, pattern: 'dots', head: 'wrap', cloth: SUN, baby: 'arms', near: [22, -56], far: [20, -66], lean: rock, nod: 0.16, smile: 1, t });
+      person(ctx, { look: AMI, x: -40, y: 372, h: 500, face: 1, robe: INDIGO, trim: SUN, pattern: 'dots', head: 'wrap', cloth: SUN, baby: 'arms', near: [22, -56], far: [20, -66], lean: rock, nod: 0.16, smile: 1, t });
     },
   },
   {
@@ -540,8 +550,8 @@ const shots: Shot[] = [
     },
     over: (ctx, t, a) => {
       // A grandmother sings in her kitchen; Aminata holds out the microphone.
-      person(ctx, { x: 235, y: 335, h: 440, face: -1, robe: '#2f5a53', trim: SUN, pattern: 'bands', head: 'grey', sit: true, near: [20, -22 + Math.sin(t * 3) * 3], far: [24, -20], sing: 0.45 + 0.45 * Math.sin(t * 5), shut: t % 5 > 2.6 ? 1 : 0, nod: Math.sin(t * 2.5) * 0.06, lit: -1, t: t + 2 });
-      person(ctx, { x: -175, y: 335, h: 440, face: 1, robe: INDIGO, trim: SUN, pattern: 'dots', head: 'wrap', cloth: RUST, headphones: true, sit: true, near: [35, -38], smile: 0.9, nod: Math.sin(t * 2.5) * 0.04, t });
+      person(ctx, { look: SINGER, x: 235, y: 335, h: 440, face: -1, robe: '#2f5a53', trim: SUN, pattern: 'bands', head: 'grey', sit: true, near: [20, -22 + Math.sin(t * 3) * 3], far: [24, -20], sing: 0.45 + 0.45 * Math.sin(t * 5), shut: t % 5 > 2.6 ? 1 : 0, nod: Math.sin(t * 2.5) * 0.06, lit: -1, t: t + 2 });
+      person(ctx, { look: AMI, x: -175, y: 335, h: 440, face: 1, robe: INDIGO, trim: SUN, pattern: 'dots', head: 'wrap', cloth: RUST, headphones: true, sit: true, near: [35, -38], smile: 0.9, nod: Math.sin(t * 2.5) * 0.04, t });
       ctx.globalAlpha = a;
       ctx.save(); ctx.translate(-175 + 37 * 4.4, 335 - 39 * 4.4); ctx.rotate(1.2); box(ctx, -7, -26, 14, 44, 5, '#1c1210'); box(ctx, -12, -54, 24, 34, 12, '#a9b3bc'); ctx.restore();
     },
@@ -566,7 +576,7 @@ const shots: Shot[] = [
     },
     over: (ctx, t, a) => {
       const out = ramp(t, 2.6, 3.8);
-      person(ctx, { x: -215, y: 330, h: 470, face: 1, robe: RUST, trim: SUN, pattern: 'dots', head: 'wrap', cloth: SUN, headphones: true, near: [lerp(15, 32, out), lerp(-46, -74, out)], shut: ramp(t, 4.2, 4.6), smile: 0.9, tone: DEEP, dim: 0.16, t });
+      person(ctx, { look: AMI, x: -215, y: 330, h: 470, face: 1, robe: RUST, trim: SUN, pattern: 'dots', head: 'wrap', cloth: SUN, headphones: true, near: [lerp(15, 32, out), lerp(-46, -74, out)], shut: ramp(t, 4.2, 4.6), smile: 0.9, tone: DEEP, dim: 0.16, t });
       // The microphone in her hand.
       ctx.globalAlpha = a * out;
       const [hx, hy] = [-215 + 33 * 4.7, 330 - 75 * 4.7];
@@ -580,8 +590,8 @@ const shots: Shot[] = [
     // The song, the small breath after it, and then the next song.
     line: (t, v) => across(v, (x) => -300 + voice(x, t * 0.4, 62) * ramp(x, -20, -150) + Math.sin(x * 0.55 + t * 5) * 7 * Math.exp(-(((x - 45) / 45) ** 2)) + voice(x + 300, t * 0.4, 62) * ramp(x, 125, 260) * ramp(t, 5, 6.6)),
     over: (ctx, t, a) => {
-      person(ctx, { x: 215, y: 640, h: 800, face: -1, robe: RUST, trim: SUN, pattern: 'dots', head: 'wrap', cloth: INDIGO, headphones: true, near: [21, -58], far: [16, -56], shut: ramp(t, 1.6, 2.2) * (1 - ramp(t, 6.4, 7)), nod: 0.1, smile: 0.5, tone: '#22132c', dim: 0.12, t });
-      person(ctx, { x: -265, y: 640, h: 640, grown: 0.5, face: 1, robe: SUN, trim: RUST, pattern: 'bands', head: 'braids', lean: 0.05, nod: -0.08 + ramp(t, 5.4, 6.4) * 0.12, smile: ramp(t, 5.4, 6.4), tone: '#22132c', dim: 0.12, t: t + 2 });
+      person(ctx, { look: AMI, x: 215, y: 640, h: 800, face: -1, robe: RUST, trim: SUN, pattern: 'dots', head: 'wrap', cloth: INDIGO, headphones: true, near: [21, -58], far: [16, -56], shut: ramp(t, 1.6, 2.2) * (1 - ramp(t, 6.4, 7)), nod: 0.1, smile: 0.5, tone: '#22132c', dim: 0.12, t });
+      person(ctx, { look: FATOU, x: -265, y: 640, h: 640, grown: 0.5, face: 1, robe: SUN, trim: RUST, pattern: 'bands', head: 'braids', lean: 0.05, nod: -0.08 + ramp(t, 5.4, 6.4) * 0.12, smile: ramp(t, 5.4, 6.4), tone: '#22132c', dim: 0.12, t: t + 2 });
       // Where to cut: just after the breath.
       const p = ramp(t, 3.2, 4);
       ctx.globalAlpha = a * p; ctx.strokeStyle = SPLICE; ctx.lineWidth = 5;

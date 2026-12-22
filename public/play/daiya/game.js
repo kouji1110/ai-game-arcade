@@ -78,16 +78,16 @@
     const ymd = K.jstYmd();
     const d = K.loadDaily(ymd);
     const best = K.loadBest();
-    let sub = '3問・今日はだれでも同じ問題';
+    let sub = '3問・だれでも同じ問題';
     if (d.finished) {
       const t = d.done.reduce((a, r) => a + r.t, 0);
-      sub = '今日は済み ' + d.done.map((r) => K.MARKS[K.markOf(r)]).join('') + '・' + K.fmtJa(t) + '（もう一度遊べます）';
+      sub = '今日は済み ' + d.done.map((r) => K.MARKS[K.markOf(r)]).join('') + '・' + K.fmtClock(t);
     } else if (d.done.length) sub = 'つづきから（' + (d.done.length + 1) + '問目）';
     $('dailySub').textContent = sub;
-    $('goDaily').classList.toggle('primary', !d.finished);
-    $('goEndless').classList.toggle('primary', d.finished);
-    if (pace === 'keep') $('endlessSub').textContent = 'レベル' + startLevel + 'のまま、次々に出てくる';
-    else $('endlessSub').textContent = best > 0 ? 'さいこう レベル' + best + 'まで・どんどん大きくなる' : 'レベルがどんどん上がる';
+    $('goDaily').classList.toggle('main', !d.finished);
+    $('goEndless').classList.toggle('main', d.finished);
+    if (pace === 'keep') $('endlessSub').textContent = 'レベル' + startLevel + 'のまま';
+    else $('endlessSub').textContent = best > 0 ? 'さいこう レベル' + best : 'レベルがどんどん上がる';
     for (const b of $('paceSeg').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.pace === pace));
     const opts = [1, 3, 6, 8, 10].filter((lv) => lv === 1 || best >= lv);
     if (best > opts[opts.length - 1]) opts.push(best); // さいこう記録のレベルも選べる
@@ -103,8 +103,8 @@
     const st = K.currentStreak();
     const line = $('streakLine');
     line.hidden = !days.length;
-    if (days.indexOf(ymd) >= 0) line.innerHTML = K.streakLine(st) + '<small>あしたの問題は0時にかわります</small>';
-    else if (st > 0) line.innerHTML = st + '日続けています<small>今日の問題は、まだです</small>';
+    if (days.indexOf(ymd) >= 0) line.textContent = st > 1 ? st + '日続いています' : '今日は済み';
+    else if (st > 0) line.textContent = st + '日続けています';
     else line.hidden = true;
     renderSound();
   }
@@ -132,8 +132,14 @@
 
   // ---------- 遊びはじめ ----------
   function begin(mode) {
-    if (mode === 'daily') return startDaily();
-    startEndless();
+    const go = mode === 'daily' ? startDaily : startEndless;
+    let seen = K.loadDays().length > 0;
+    try {
+      seen = seen || localStorage.getItem('daiya:rules') === '1';
+      localStorage.setItem('daiya:rules', '1');
+    } catch (err) {}
+    if (seen) return go();
+    S.firstRules(go, () => startTutorial(mode));
   }
   function startDaily() {
     const ymd = K.jstYmd();

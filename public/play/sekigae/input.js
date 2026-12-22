@@ -82,7 +82,7 @@ window.SekigaeInput = function (api) {
   }
   function firstFocus() {
     const sc = scopeEl();
-    return sc.querySelector('.primary') || (sc.id === 'play' ? trayEl.querySelector('button') || seatsEl.querySelector('button') : sc.querySelector('button'));
+    return sc.querySelector('.primary, .poster-btn.main') || (sc.id === 'play' ? trayEl.querySelector('button') || seatsEl.querySelector('button') : sc.querySelector('button'));
   }
   /** 矢印キー: いま選んでいるボタンから、その向きでいちばん近いボタンへ。 */
   function moveFocus(dx, dy) {

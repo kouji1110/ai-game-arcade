@@ -14,7 +14,29 @@ export function blend(a: string, b: string, k: number): string {
   return `#${p.map((v, i) => Math.round(lerp(v, q[i], clamp01(k))).toString(16).padStart(2, '0')).join('')}`;
 }
 
+/** What makes one face this person's and nobody else's. Without it, a plain face. */
+export interface Face {
+  /** Width and length of the head; 1 is plain. */
+  wide?: number;
+  long?: number;
+  /** 0 a pointed chin, 1 a square jaw. */
+  jaw?: number;
+  nose?: 'small' | 'long' | 'round' | 'hook';
+  eyes?: 'round' | 'narrow' | 'droop' | 'dot';
+  /** Thickness of the brows, 1 is plain. */
+  brow?: number;
+  /** Hair on the face, in the hair's colour. */
+  beard?: 'moustache' | 'stubble' | 'full';
+  glasses?: string;
+  /** Lines of age, 0–1. */
+  lines?: number;
+  mole?: boolean;
+  /** Build: 1 is plain. */
+  stout?: number;
+}
+
 export interface Figure {
+  look?: Face;
   x: number;
   y: number;
   /** Standing height. */
@@ -103,7 +125,8 @@ export function person(ctx: Ctx, f: Figure): void {
   const bob = f.walk === undefined ? Math.sin(f.t * 1.7) * 0.35 : -Math.abs(Math.cos(f.walk)) * 1.6;
   const headR = lerp(12.5, 7.6, grown);
   const shoulder = lerp(-63, -77, grown) + drop + bob;
-  const wide = lerp(9.5, 11, grown);
+  const look = f.look ?? {};
+  const wide = lerp(9.5, 11, grown) * (look.stout ?? 1);
   const reach = lerp(12.5, 17.5, grown);
   const cut = f.cut ?? 'robe';
   const legs = col(f.legs ?? '#2c2a33');
@@ -180,7 +203,7 @@ export function person(ctx: Ctx, f: Figure): void {
   upper(() => arm(f.far, -1));
 
   const sway = Math.sin(f.t * 1.5) * 0.8 + step * 2.2;
-  const hem = lerp(15, 17.5, grown);
+  const hem = lerp(15, 17.5, grown) * lerp(1, look.stout ?? 1, 0.8);
   const sx = Math.sin(f.lean ?? 0) * (-shoulder - 40 + drop);
   const body = () => {
     ctx.beginPath();
@@ -278,6 +301,8 @@ export function person(ctx: Ctx, f: Figure): void {
     ctx.save();
     ctx.translate(0.6, shoulder - 5);
     ctx.rotate(f.nod ?? 0);
+    ctx.scale(look.wide ?? 1, look.long ?? 1);
+    const jaw = look.jaw ?? 0.35;
     const cy = -headR * 1.02;
     const r = headR;
     const cloth = col(f.cloth ?? f.trim);
@@ -303,9 +328,24 @@ export function person(ctx: Ctx, f: Figure): void {
     ctx.moveTo(-r * 0.86, cy - r * 0.1);
     ctx.bezierCurveTo(-r * 0.9, cy - r * 1.25, r * 0.95, cy - r * 1.25, r * 0.9, cy - r * 0.12);
     ctx.quadraticCurveTo(r * 1.1, cy + r * 0.2, r * 0.93, cy + r * 0.26);
-    ctx.bezierCurveTo(r * 0.92, cy + r * 0.95, r * 0.42, cy + r * 1.16, r * 0.12, cy + r * 1.1);
-    ctx.bezierCurveTo(-r * 0.5, cy + r * 1.0, -r * 0.8, cy + r * 0.6, -r * 0.86, cy - r * 0.1);
+    const chin = lerp(-0.12, 0.23, jaw);
+    ctx.bezierCurveTo(r * (0.87 + chin * 0.22), cy + r * (0.87 + chin * 0.35), r * (0.4 + chin), cy + r * 1.16, r * 0.12, cy + r * 1.1);
+    ctx.bezierCurveTo(-r * (0.4 + chin * 1.2), cy + r * 1.02, -r * (0.77 + chin * 0.3), cy + r * (0.52 + chin), -r * 0.86, cy - r * 0.1);
     ctx.fill();
+    const beard = look.beard;
+    if (beard === 'full' || beard === 'stubble') {
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = beard === 'full' ? hair : blend(skinDark, hair, 0.35);
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.62, cy + r * 0.2);
+      ctx.quadraticCurveTo(-r * 0.3, cy + r * 0.62, r * 0.1, cy + r * 0.52);
+      ctx.quadraticCurveTo(r * 0.5, cy + r * 0.42, r * 1.1, cy + r * 0.55);
+      ctx.lineTo(r * 1.1, cy + r * 1.4);
+      ctx.lineTo(-r * 1.1, cy + r * 1.4);
+      ctx.fill();
+      ctx.restore();
+    }
     // Hair or headwrap.
     if (f.head === 'wrap') {
       ctx.fillStyle = cloth;
@@ -349,17 +389,55 @@ export function person(ctx: Ctx, f: Figure): void {
         ctx.arc(ex, ey - r * 0.05, r * 0.17 * w, 0.25, Math.PI - 0.25);
         ctx.stroke();
       } else {
-        ellipse(ctx, ex, ey, r * 0.16 * w, r * 0.19, col('#fff6e6'));
-        ellipse(ctx, ex + r * 0.05, ey, r * 0.1 * w, r * 0.14, brow);
+        const kind = look.eyes ?? 'round';
+        if (kind === 'dot') ellipse(ctx, ex + r * 0.03, ey, r * 0.1 * w, r * 0.13, brow);
+        else {
+          const tall = kind === 'narrow' ? 0.105 : kind === 'droop' ? 0.15 : 0.19;
+          ellipse(ctx, ex, ey, r * 0.17 * w, r * tall, col('#fff6e6'), kind === 'droop' ? 0.25 : 0);
+          ellipse(ctx, ex + r * 0.05, ey, r * 0.1 * w, r * Math.min(0.14, tall), brow);
+          // The lid, heavier for narrow and drooping eyes.
+          if (kind !== 'round') limb(ctx, [[ex - r * 0.2 * w, ey - r * (kind === 'droop' ? 0.13 : 0.07)], [ex, ey - r * tall * 0.95], [ex + r * 0.22 * w, ey + r * (kind === 'droop' ? 0.05 : -0.07)]], r * 0.08, brow);
+        }
       }
-      ctx.strokeStyle = brow;
-      ctx.lineWidth = r * 0.08;
+      ctx.strokeStyle = look.lines && f.hair ? blend(brow, hair, 0.7) : brow;
+      ctx.lineWidth = r * 0.08 * (look.brow ?? 1);
       ctx.beginPath();
       ctx.moveTo(ex - r * 0.2 * w, ey - r * 0.32);
-      ctx.quadraticCurveTo(ex, ey - r * 0.43, ex + r * 0.2 * w, ey - r * 0.32);
+      ctx.quadraticCurveTo(ex, ey - r * (look.eyes === 'narrow' ? 0.36 : 0.43), ex + r * 0.2 * w, ey - r * (look.eyes === 'droop' ? 0.25 : 0.32));
+      ctx.stroke();
+      if (look.lines) limb(ctx, [[ex - r * 0.13 * w, ey + r * 0.27], [ex + r * 0.12 * w, ey + r * 0.29]], r * 0.045, blend(skin, skinDark, look.lines));
+    }
+    if (look.lines) {
+      const age = blend(skin, skinDark, look.lines);
+      limb(ctx, [[r * 0.16, cy + r * 0.44], [r * 0.08, cy + r * 0.56], [r * 0.1, cy + r * 0.72]], r * 0.05, age);
+      limb(ctx, [[-r * 0.14, cy + r * 0.04], [-r * 0.24, cy + r * 0.0]], r * 0.045, age);
+      limb(ctx, [[-r * 0.14, cy + r * 0.14], [-r * 0.25, cy + r * 0.17]], r * 0.045, age);
+    }
+    const nose = look.nose ?? 'small';
+    if (nose === 'small') limb(ctx, [[r * 0.5, cy + r * 0.24], [r * 0.6, cy + r * 0.42], [r * 0.42, cy + r * 0.45]], r * 0.07, skinDark);
+    else if (nose === 'round') {
+      ellipse(ctx, r * 0.52, cy + r * 0.4, r * 0.18, r * 0.14, blend(skin, skinDark, 0.55));
+      ellipse(ctx, r * 0.55, cy + r * 0.36, r * 0.08, r * 0.06, skinLit);
+    } else limb(ctx, nose === 'long' ? [[r * 0.44, cy + r * 0.06], [r * 0.66, cy + r * 0.5], [r * 0.42, cy + r * 0.53]] : [[r * 0.42, cy + r * 0.04], [r * 0.64, cy + r * 0.2], [r * 0.7, cy + r * 0.5], [r * 0.46, cy + r * 0.47]], r * 0.085, skinDark);
+    if (look.mole) ellipse(ctx, r * 0.8, cy + r * 0.56, r * 0.055, r * 0.055, brow);
+    if (beard === 'moustache' || beard === 'full') {
+      ctx.strokeStyle = hair;
+      ctx.lineWidth = r * 0.17;
+      ctx.beginPath();
+      ctx.moveTo(r * 0.12, cy + r * 0.64);
+      ctx.quadraticCurveTo(r * 0.45, cy + r * 0.5, r * 0.78, cy + r * 0.62);
       ctx.stroke();
     }
-    limb(ctx, [[r * 0.5, cy + r * 0.24], [r * 0.6, cy + r * 0.42], [r * 0.42, cy + r * 0.45]], r * 0.07, skinDark);
+    if (look.glasses) {
+      ctx.strokeStyle = col(look.glasses);
+      ctx.lineWidth = r * 0.075;
+      for (const [ex, w] of [[r * 0.12, 1], [r * 0.7, 0.82]] as const) {
+        ctx.beginPath();
+        ctx.ellipse(ex, cy + r * 0.13, r * 0.27 * w, r * 0.26, 0, 0, TAU);
+        ctx.stroke();
+      }
+      limb(ctx, [[-r * 0.15, cy + r * 0.1], [-r * 0.45, cy + r * 0.04]], r * 0.07, col(look.glasses));
+    }
     const sing = f.sing ?? 0;
     if (sing > 0.08) ellipse(ctx, r * 0.42, cy + r * 0.73, r * (0.15 + sing * 0.05), r * (0.06 + sing * 0.17), '#4a1512');
     else {

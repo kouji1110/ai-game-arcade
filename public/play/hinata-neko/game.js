@@ -177,21 +177,21 @@ function renderTitle() {
   const ymd = jstYmd();
   const d = loadDaily(ymd);
   const best = loadBest();
-  let sub = '3問・今日はだれでも同じ問題';
-  if (d.finished) sub = '今日は済み・' + fmtClock(d.done.reduce((a, r) => a + r.t, 0)) + '（もう一度遊べます）';
+  let sub = '3問・だれでも同じ問題';
+  if (d.finished) sub = '今日は済み・' + fmtClock(d.done.reduce((a, r) => a + r.t, 0)) ;
   else if (d.done.length) sub = 'つづきから（' + (d.done.length + 1) + '問目）';
   $('dailySub').textContent = sub;
-  $('goDaily').classList.toggle('primary', !d.finished);
-  $('goEndless').classList.toggle('primary', d.finished);
+  $('goDaily').classList.toggle('main', !d.finished);
+  $('goEndless').classList.toggle('main', d.finished);
   const opts = levelOptions();
   if (!upLvChosen || opts.indexOf(upLv) < 0) upLv = opts[opts.length - 1];
   if (opts.indexOf(keepLv) < 0) keepLv = 1;
   const lv = pace === 'keep' ? keepLv : upLv;
   if (pace === 'keep') $('endlessSub').textContent = 'レベル' + lv + '（' + sizeOf(lv) + '×' + sizeOf(lv) + '）のまま、次々に出てくる';
-  else $('endlessSub').textContent = best > 0 ? 'さいこう Lv.' + best + 'まで・盤がだんだん大きくなる' : '盤がだんだん大きくなる';
+  else $('endlessSub').textContent = best > 0 ? 'さいこう Lv.' + best : '盤がだんだん大きくなる';
   for (const b of $('paceSeg').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.pace === pace));
   for (const b of $('autoSeg').querySelectorAll('button')) b.setAttribute('aria-pressed', String((b.dataset.auto === 'on') === autoDots));
-  $('fromLabel').textContent = pace === 'keep' ? '遊ぶレベル' : 'はじめるレベル';
+  $('fromLabel').textContent = 'レベル';
   $('fromRow').hidden = opts.length < 2;
   $('fromSeg').innerHTML = opts
     .map((n) => '<button data-lv="' + n + '" aria-pressed="' + (n === lv) + '" aria-label="レベル' + n + (pace === 'keep' ? '' : 'から') + '">' + n + '</button>')
@@ -200,8 +200,8 @@ function renderTitle() {
   const st = currentStreak();
   const line = $('streakLine');
   line.hidden = !days.length;
-  if (days.indexOf(ymd) >= 0) line.innerHTML = streakLine(st) + '<small>あしたの問題は0時にかわります</small>';
-  else if (st > 0) line.innerHTML = st + '日続けています<small>今日の問題は、まだです</small>';
+  if (days.indexOf(ymd) >= 0) line.textContent = st >= 2 ? st + '日続けています' : '今日が1日目';
+  else if (st > 0) line.textContent = st + '日続けています';
   else line.hidden = true;
 }
 function goTitle() {
@@ -232,6 +232,21 @@ function toggleSound() {
 renderSound();
 
 // ---------- 遊びはじめ ----------
+/** はじめての人にだけ、遊ぶ前にきまりを1回出す。 */
+function begin(go) {
+  const seen = lsGet(SLUG + ':rules') === '1' || loadDays().length > 0 || loadBest() > 0 || lsGet(SLUG + ':daily') !== null || lsGet('arcade:record:' + SLUG) !== null;
+  lsSet(SLUG + ':rules', '1');
+  if (seen) return go();
+  show(
+    '<h2 id="sheetTitle">きまりは3つ</h2><ol class="how">' +
+      '<li><b>1</b><span>横の列・縦の列・色のひなたに、ねこは1匹ずつ</span></li>' +
+      '<li><b>2</b><span>ねこどうしは、となりに置けない（ななめも）</span></li>' +
+      '<li><b>3</b><span>マスを1回押すと ×、2回で ねこ</span></li>' +
+      '</ol><div class="btns"><button class="btn primary" data-act="go">はじめる</button></div>',
+    { go },
+    { dismiss: () => {} },
+  );
+}
 function startDaily() {
   wake();
   const ymd = jstYmd();
@@ -786,8 +801,8 @@ $('btnHome').addEventListener('click', leave);
 $('btnHelp').addEventListener('click', help);
 $('btnSound').addEventListener('click', toggleSound);
 $('goHelp').addEventListener('click', help);
-$('goDaily').addEventListener('click', startDaily);
-$('goEndless').addEventListener('click', startEndless);
+$('goDaily').addEventListener('click', () => begin(startDaily));
+$('goEndless').addEventListener('click', () => begin(startEndless));
 $('paceSeg').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;

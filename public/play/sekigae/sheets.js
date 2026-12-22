@@ -196,7 +196,8 @@ window.SekigaeSheets = function (api) {
   }
   function help() {
     show(
-      '<h2 id="sheetTitle">ことばの意味</h2><ul class="words">' +
+      '<h2 id="sheetTitle">遊び方</h2><ul class="words">' +
+        '<li>生徒をえらんで席に座らせます。ヒントを全部まもれたら「これで決める」。</li>' +
         '<li>上が<b>黒板（前）</b>、左が<b>窓</b>、右が<b>廊下</b>。</li>' +
         '<li><b>となり</b>は、左右にくっついた席。前後やななめは、となりではありません。</li>' +
         '<li><b>すぐ前・すぐ後ろ</b>は、同じ縦の列で1つ前・1つ後ろ。</li>' +

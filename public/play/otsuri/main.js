@@ -42,7 +42,8 @@
 
   function show(name) {
     screen = name;
-    $('s-title').hidden = name !== 'title';
+    $('app').dataset.screen = name;
+    $('title').hidden = name !== 'title';
     $('s-play').hidden = name !== 'play';
     $('s-final').hidden = name !== 'final';
   }
@@ -68,7 +69,7 @@
     const on = Snd.isOn();
     $('b-sound').innerHTML = SPEAKER + (on ? '<path d="M15.5 9a4.2 4.2 0 010 6M18 6.5a7.8 7.8 0 010 11"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5"/>') + '</svg>';
     $('b-sound').setAttribute('aria-label', on ? '音を消す' : '音を出す');
-    $('b-sound-title').innerHTML = $('b-sound').innerHTML + '<span>' + (on ? '音 オン' : '音 オフ') + '</span>';
+    $('b-sound-title').textContent = on ? '音 入' : '音 切';
     $('b-sound-title').setAttribute('aria-pressed', on ? 'true' : 'false');
   }
   function toggleSound() {
@@ -90,11 +91,13 @@
     const streak = Store.streak();
     const days = Store.loadDays();
     let d;
-    if (rec) d = '今日は済み ' + marks(rec.g) + (streak >= 2 ? '・' + streak + '日続けています' : '');
+    if (rec) d = '今日は済み ' + marks(rec.g);
     else if (part) d = 'つづきから（' + (part.g.length + 1) + '問目）';
-    else if (streak === 1) d = '今日やると2日続きます';
-    else if (streak > 1) d = days.includes(Store.shiftYmd(today, -1)) ? streak + '日続けています。今日はまだ' : streak + '日続けています。今日やればつながります';
-    else d = '毎日かわる5問。だれでも同じ問題';
+    else if (streak === 1) d = '今日で2日続きます';
+    else if (streak > 1) d = days.includes(Store.shiftYmd(today, -1)) ? '今日はまだ' : '今日やればつながる';
+    else d = 'だれでも同じ問題';
+    $('streak-line').hidden = streak < 2;
+    $('streak-line').textContent = streak + '日続けています';
     $('daily-status').textContent = d;
     const b = Store.best();
     // 遊ぶレベル（そこまで進んだことがあるときだけ選べる）
@@ -104,8 +107,10 @@
     if (opts.indexOf(startLevel) < 0) startLevel = 1;
     if (!upLvChosen || opts.indexOf(upLv) < 0) upLv = opts[opts.length - 1];
     const shown = pace === 'keep' ? startLevel : upLv;
-    if (pace === 'keep') $('endless-status').textContent = 'レベル' + startLevel + 'のまま、次々に出てくる';
-    else $('endless-status').textContent = b && b.score > 0 ? '最高 ぴったり' + b.score + '問（レベル' + b.level + '）' : '終わりなし。まちがいは' + LIVES + '回まで';
+    $('b-daily').classList.toggle('main', !rec);
+    $('b-endless').classList.toggle('main', !!rec);
+    if (pace === 'keep') $('endless-status').textContent = 'レベル' + startLevel + 'のまま';
+    else $('endless-status').textContent = b && b.score > 0 ? '最高 ' + b.score + '問・レベル' + b.level : 'まちがいは' + LIVES + '回まで';
     for (const x of $('paceSeg').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x.dataset.pace === pace));
     $('fromLabel').textContent = pace === 'keep' ? '遊ぶレベル' : 'はじめるレベル';
     $('fromRow').hidden = opts.length < 2;
@@ -114,19 +119,25 @@
       .join('');
     renderSound();
   }
-  function buildDemo() {
-    const row = $('demo-row');
-    const grp = (list) => {
-      const g = V.el('span', 'grp');
-      list.forEach((i) => g.appendChild(V.piece(i)));
-      return g;
-    };
-    row.appendChild(grp([2]));
-    row.appendChild(grp([4, 4, 5, 6, 6, 6]));
-    const arrow = V.el('span', 'arrow');
-    arrow.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
-    row.appendChild(arrow);
-    row.appendChild(grp([3, 4]));
+  // ---- 遊び方の紙。はじめての人には、遊ぶ前に1回だけ出す ----
+  let sheetGo = null;
+  function openSheet(go) {
+    sheetGo = go || null;
+    $('sheet-ok').textContent = go ? 'はじめる' : 'とじる';
+    $('sheet').hidden = false;
+    $('sheet-ok').focus({ preventScroll: true });
+  }
+  function closeSheet(run) {
+    const go = sheetGo;
+    sheetGo = null;
+    $('sheet').hidden = true;
+    if (run && go) go();
+  }
+  function begin(go) {
+    const seen = Store.load('rules', 0) || Store.loadDays().length > 0 || Store.best() || Store.load('runs', 0) || Store.load('run', null) || Store.load('daily', null);
+    Store.save('rules', 1);
+    if (seen) return go();
+    openSheet(go);
   }
   function goTitle() {
     stopClock();
@@ -393,12 +404,21 @@
     if (isGo && chosenButton()) return; // ブラウザがそのボタンを押す
     if (k === ' ') e.preventDefault();
     if (e.repeat && isGo) return;
+    if (!$('sheet').hidden) {
+      if (arrows[k]) return;
+      if (k === 'Escape') closeSheet(false);
+      else if (isGo) {
+        e.preventDefault();
+        closeSheet(true);
+      }
+      return;
+    }
     if (k === 'm' || k === 'M') return toggleSound();
     if (screen === 'title') {
       if (arrows[k]) (document.activeElement === $('b-daily') ? $('b-endless') : $('b-daily')).focus();
       else if (isGo) {
         e.preventDefault();
-        startDaily();
+        begin(startDaily);
       }
       return;
     }
@@ -440,9 +460,10 @@
 
   // ---- はじめる ----
   Play.init(hooks);
-  buildDemo();
-  $('b-daily').addEventListener('click', startDaily);
-  $('b-endless').addEventListener('click', startEndless);
+  $('b-daily').addEventListener('click', () => begin(startDaily));
+  $('b-endless').addEventListener('click', () => begin(startEndless));
+  $('b-help').addEventListener('click', () => openSheet(null));
+  $('sheet-ok').addEventListener('click', () => closeSheet(true));
   $('paceSeg').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;

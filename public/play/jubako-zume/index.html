@@ -33,10 +33,354 @@
         width: 100%;
         height: 100%;
       }
+
+      /* はじめの画面（色と土台。形は title.css） */
+      :root {
+        --world: #8e1f1f;
+        --world-ink: #ffffff;
+        --world-soft: #a93b34;
+      }
+      #app {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+        line-height: 1.5;
+      }
+      #app #title {
+        position: absolute;
+        inset: 0;
+        box-sizing: border-box;
+        pointer-events: auto;
+      }
+      #title *,
+      .dlg * {
+        box-sizing: border-box;
+      }
+      :where(#title, .dlg) button {
+        background: none;
+        padding: 0;
+        color: inherit;
+        font-family: inherit;
+        border: 0;
+        margin: 0;
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #title [hidden],
+      .dlg[hidden] {
+        display: none !important;
+      }
+      .dlg {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
+        background: rgba(15, 16, 20, 0.55);
+        font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+      }
+      .dlg-card {
+        width: min(400px, 100%);
+        background: #ffffff;
+        color: #0f1014;
+        border-radius: 24px;
+        padding: 20px;
+      }
+      .dlg h2 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 800;
+      }
+      .how {
+        list-style: none;
+        margin: 12px 0 0;
+        padding: 0;
+        display: grid;
+        gap: 10px;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.5;
+      }
+      .how li {
+        display: flex;
+        gap: 10px;
+      }
+      .how b {
+        flex: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #0f1014;
+        color: #ffffff;
+        font-size: 13px;
+        display: grid;
+        place-items: center;
+      }
+      .dlg .btns {
+        display: grid;
+        gap: 8px;
+        margin-top: 16px;
+      }
+      .dlg .btns button {
+        min-height: 50px;
+        border-radius: 999px;
+        font-size: 16px;
+        font-weight: 800;
+        background: #e6e8ec;
+        color: #0f1014;
+      }
+      .dlg .btns button.go {
+        background: #ffe500;
+      }
+      .dlg button:focus-visible {
+        outline: 3px solid #0f1014;
+        outline-offset: 2px;
+      }
+      @media (prefers-color-scheme: dark) {
+        .dlg-card {
+          background: #17181d;
+          color: #f3f4f6;
+        }
+        .how b {
+          background: #f3f4f6;
+          color: #0f1014;
+        }
+        .dlg .btns button {
+          background: #23252c;
+          color: #f3f4f6;
+        }
+        .dlg .btns button.go {
+          background: #ffe500;
+          color: #0f1014;
+        }
+        .dlg button:focus-visible {
+          outline-color: #f3f4f6;
+        }
+      }
     </style>
+    <link rel="stylesheet" href="title.css" />
   </head>
   <body>
     <canvas id="game"></canvas>
+    <div id="app" data-screen="title">
+      <section class="poster" id="title" aria-label="タイトル">
+        <div class="poster-head">
+          <h1>重箱づめ</h1>
+          <p>おせちの札を4×4にならべて、<br />点を作る。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true">
+          <svg viewBox="0 0 390 330" preserveAspectRatio="xMidYMid meet">
+            <rect x="12" y="2" width="326" height="326" rx="34" fill="#0f1014"/>
+            <rect x="20" y="10" width="310" height="310" rx="28" fill="none" stroke="#e3b54a" stroke-width="3"/>
+            <rect x="30" y="20" width="142" height="142" rx="20" fill="#fbe3df"/>
+            <text x="50" y="51" font-size="25" font-weight="800" text-anchor="middle" fill="#0f1014">二</text>
+            <circle cx="150" cy="42" r="15" fill="#d4645a"/>
+            <text x="150" y="48" font-size="16" font-weight="800" text-anchor="middle" fill="#fff">紅</text>
+            <rect x="178" y="20" width="142" height="142" rx="20" fill="#faefcf"/>
+            <text x="198" y="51" font-size="25" font-weight="800" text-anchor="middle" fill="#0f1014">三</text>
+            <circle cx="298" cy="42" r="15" fill="#d1a03a"/>
+            <text x="298" y="48" font-size="16" font-weight="800" text-anchor="middle" fill="#0f1014">金</text>
+            <rect x="30" y="168" width="142" height="142" rx="20" fill="#e3e6ec"/>
+            <text x="50" y="199" font-size="25" font-weight="800" text-anchor="middle" fill="#0f1014">七</text>
+            <circle cx="150" cy="190" r="15" fill="#4b5468"/>
+            <text x="150" y="196" font-size="16" font-weight="800" text-anchor="middle" fill="#fff">黒</text>
+            <rect x="178" y="168" width="142" height="142" rx="20" fill="#dff0e3"/>
+            <text x="198" y="199" font-size="25" font-weight="800" text-anchor="middle" fill="#0f1014">四</text>
+            <circle cx="298" cy="190" r="15" fill="#5a9a6c"/>
+            <text x="298" y="196" font-size="16" font-weight="800" text-anchor="middle" fill="#fff">緑</text>
+            <g transform="translate(80 88) rotate(-18)">
+            <ellipse cx="-20.15" cy="-17.9716" rx="10" ry="11" fill="#c4483c" transform="rotate(221.73 -20.15 -17.9716)"/>
+            <ellipse cx="-26.8651" cy="-2.6955" rx="11.1667" ry="11" fill="#e8705f" transform="rotate(185.73 -26.8651 -2.6955)"/>
+            <ellipse cx="-23.3187" cy="13.6102" rx="12.3333" ry="11" fill="#c4483c" transform="rotate(149.73 -23.3187 13.6102)"/>
+            <ellipse cx="-10.8654" cy="24.7173" rx="13.5" ry="11" fill="#e8705f" transform="rotate(113.73 -10.8654 24.7173)"/>
+            <ellipse cx="5.7382" cy="26.3832" rx="14.6667" ry="11" fill="#c4483c" transform="rotate(77.7296 5.7382 26.3832)"/>
+            <ellipse cx="20.15" cy="17.9716" rx="15.8333" ry="11" fill="#e8705f" transform="rotate(41.7296 20.15 17.9716)"/>
+            <ellipse cx="26.8651" cy="2.6955" rx="17" ry="11" fill="#c4483c" transform="rotate(5.72958 26.8651 2.6955)"/>
+            <ellipse cx="-7.41419" cy="-20.4716" rx="5" ry="11" fill="#b23a30" transform="rotate(5 -7.41419 -20.4716)"/>
+            <ellipse cx="-13.15" cy="-23.9716" rx="5" ry="11" fill="#b23a30" transform="rotate(40 -13.15 -23.9716)"/>
+            <ellipse cx="-18.8857" cy="-20.4716" rx="5" ry="11" fill="#b23a30" transform="rotate(75 -18.8857 -20.4716)"/>
+            <ellipse cx="27" cy="-10" rx="14" ry="13" fill="#e8705f" transform="rotate(0 27 -10)"/>
+            <circle cx="31" cy="-13" r="3.5" fill="#0f1014"/>
+            <path d="M30 -22q14 -16 30 -6M24 -22q0 -18 16 -21" fill="none" stroke="#b23a30" stroke-width="3" stroke-linecap="round"/>
+            </g>
+            <g transform="translate(120 122) rotate(160)">
+            <ellipse cx="-20.15" cy="-17.9716" rx="10" ry="11" fill="#c4483c" transform="rotate(221.73 -20.15 -17.9716)"/>
+            <ellipse cx="-26.8651" cy="-2.6955" rx="11.1667" ry="11" fill="#e8705f" transform="rotate(185.73 -26.8651 -2.6955)"/>
+            <ellipse cx="-23.3187" cy="13.6102" rx="12.3333" ry="11" fill="#c4483c" transform="rotate(149.73 -23.3187 13.6102)"/>
+            <ellipse cx="-10.8654" cy="24.7173" rx="13.5" ry="11" fill="#e8705f" transform="rotate(113.73 -10.8654 24.7173)"/>
+            <ellipse cx="5.7382" cy="26.3832" rx="14.6667" ry="11" fill="#c4483c" transform="rotate(77.7296 5.7382 26.3832)"/>
+            <ellipse cx="20.15" cy="17.9716" rx="15.8333" ry="11" fill="#e8705f" transform="rotate(41.7296 20.15 17.9716)"/>
+            <ellipse cx="26.8651" cy="2.6955" rx="17" ry="11" fill="#c4483c" transform="rotate(5.72958 26.8651 2.6955)"/>
+            <ellipse cx="-7.41419" cy="-20.4716" rx="5" ry="11" fill="#b23a30" transform="rotate(5 -7.41419 -20.4716)"/>
+            <ellipse cx="-13.15" cy="-23.9716" rx="5" ry="11" fill="#b23a30" transform="rotate(40 -13.15 -23.9716)"/>
+            <ellipse cx="-18.8857" cy="-20.4716" rx="5" ry="11" fill="#b23a30" transform="rotate(75 -18.8857 -20.4716)"/>
+            <ellipse cx="27" cy="-10" rx="14" ry="13" fill="#e8705f" transform="rotate(0 27 -10)"/>
+            <circle cx="31" cy="-13" r="3.5" fill="#0f1014"/>
+            <path d="M30 -22q14 -16 30 -6M24 -22q0 -18 16 -21" fill="none" stroke="#b23a30" stroke-width="3" stroke-linecap="round"/>
+            </g>
+            <circle cx="254" cy="85" r="6.5" fill="#c98a1e"/>
+            <circle cx="251.869" cy="95.7151" r="6.5" fill="#c98a1e"/>
+            <circle cx="245.799" cy="104.799" r="6.5" fill="#c98a1e"/>
+            <circle cx="236.715" cy="110.869" r="6.5" fill="#c98a1e"/>
+            <circle cx="226" cy="113" r="6.5" fill="#c98a1e"/>
+            <circle cx="215.285" cy="110.869" r="6.5" fill="#c98a1e"/>
+            <circle cx="206.201" cy="104.799" r="6.5" fill="#c98a1e"/>
+            <circle cx="200.131" cy="95.7151" r="6.5" fill="#c98a1e"/>
+            <circle cx="198" cy="85" r="6.5" fill="#c98a1e"/>
+            <circle cx="200.131" cy="74.2849" r="6.5" fill="#c98a1e"/>
+            <circle cx="206.201" cy="65.201" r="6.5" fill="#c98a1e"/>
+            <circle cx="215.285" cy="59.1314" r="6.5" fill="#c98a1e"/>
+            <circle cx="226" cy="57" r="6.5" fill="#c98a1e"/>
+            <circle cx="236.715" cy="59.1314" r="6.5" fill="#c98a1e"/>
+            <circle cx="245.799" cy="65.201" r="6.5" fill="#c98a1e"/>
+            <circle cx="251.869" cy="74.2849" r="6.5" fill="#c98a1e"/>
+            <circle cx="226" cy="85" r="28" fill="#c98a1e"/>
+            <circle cx="226" cy="85" r="23" fill="#ffd75a"/>
+            <path d="M229.0 85.0L229.3 85.6L229.4 86.3L229.3 87.1L229.1 87.9L228.7 88.7L228.1 89.4L227.3 90.1L226.3 90.5L225.3 90.8L224.1 90.9L222.9 90.7L221.7 90.2L220.5 89.5L219.5 88.6L218.6 87.4L218.0 86.0L217.6 84.5L217.6 82.8L217.8 81.2L218.4 79.5L219.4 78.0L220.7 76.6L222.2 75.4L224.0 74.6L226.0 74.1L228.1 74.0L230.3 74.3L232.4 75.0L234.3 76.1L236.1 77.7L237.6 79.5L238.7 81.7L239.4 84.2L239.7 86.7L239.4 89.4L238.6 91.9L237.3 94.4L235.6 96.6L233.4 98.5L230.8 99.9L228.0 100.9L225.0 101.3L221.9 101.1L218.8 100.3L215.9 99.0L213.2 97.0L210.9 94.6L209.1 91.7L207.8 88.5L207.2 85.0L207.2 81.4L207.9 77.8L209.3 74.4L211.3 71.2L214.0 68.5L217.2 66.2L220.8 64.6L224.7 63.7L228.7 63.5L232.8 64.1" fill="none" stroke="#c98a1e" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="308" cy="87" r="6.5" fill="#c98a1e"/>
+            <circle cx="305.869" cy="97.7151" r="6.5" fill="#c98a1e"/>
+            <circle cx="299.799" cy="106.799" r="6.5" fill="#c98a1e"/>
+            <circle cx="290.715" cy="112.869" r="6.5" fill="#c98a1e"/>
+            <circle cx="280" cy="115" r="6.5" fill="#c98a1e"/>
+            <circle cx="269.285" cy="112.869" r="6.5" fill="#c98a1e"/>
+            <circle cx="260.201" cy="106.799" r="6.5" fill="#c98a1e"/>
+            <circle cx="254.131" cy="97.7151" r="6.5" fill="#c98a1e"/>
+            <circle cx="252" cy="87" r="6.5" fill="#c98a1e"/>
+            <circle cx="254.131" cy="76.2849" r="6.5" fill="#c98a1e"/>
+            <circle cx="260.201" cy="67.201" r="6.5" fill="#c98a1e"/>
+            <circle cx="269.285" cy="61.1314" r="6.5" fill="#c98a1e"/>
+            <circle cx="280" cy="59" r="6.5" fill="#c98a1e"/>
+            <circle cx="290.715" cy="61.1314" r="6.5" fill="#c98a1e"/>
+            <circle cx="299.799" cy="67.201" r="6.5" fill="#c98a1e"/>
+            <circle cx="305.869" cy="76.2849" r="6.5" fill="#c98a1e"/>
+            <circle cx="280" cy="87" r="28" fill="#c98a1e"/>
+            <circle cx="280" cy="87" r="23" fill="#ffd75a"/>
+            <path d="M283.0 87.0L283.3 87.6L283.4 88.3L283.3 89.1L283.1 89.9L282.7 90.7L282.1 91.4L281.3 92.1L280.3 92.5L279.3 92.8L278.1 92.9L276.9 92.7L275.7 92.2L274.5 91.5L273.5 90.6L272.6 89.4L272.0 88.0L271.6 86.5L271.6 84.8L271.8 83.2L272.4 81.5L273.4 80.0L274.7 78.6L276.2 77.4L278.0 76.6L280.0 76.1L282.1 76.0L284.3 76.3L286.4 77.0L288.3 78.1L290.1 79.7L291.6 81.5L292.7 83.7L293.4 86.2L293.7 88.7L293.4 91.4L292.6 93.9L291.3 96.4L289.6 98.6L287.4 100.5L284.8 101.9L282.0 102.9L279.0 103.3L275.9 103.1L272.8 102.3L269.9 101.0L267.2 99.0L264.9 96.6L263.1 93.7L261.8 90.5L261.2 87.0L261.2 83.4L261.9 79.8L263.3 76.4L265.3 73.2L268.0 70.5L271.2 68.2L274.8 66.6L278.7 65.7L282.7 65.5L286.8 66.1" fill="none" stroke="#c98a1e" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="280" cy="128" r="6.5" fill="#c98a1e"/>
+            <circle cx="277.869" cy="138.715" r="6.5" fill="#c98a1e"/>
+            <circle cx="271.799" cy="147.799" r="6.5" fill="#c98a1e"/>
+            <circle cx="262.715" cy="153.869" r="6.5" fill="#c98a1e"/>
+            <circle cx="252" cy="156" r="6.5" fill="#c98a1e"/>
+            <circle cx="241.285" cy="153.869" r="6.5" fill="#c98a1e"/>
+            <circle cx="232.201" cy="147.799" r="6.5" fill="#c98a1e"/>
+            <circle cx="226.131" cy="138.715" r="6.5" fill="#c98a1e"/>
+            <circle cx="224" cy="128" r="6.5" fill="#c98a1e"/>
+            <circle cx="226.131" cy="117.285" r="6.5" fill="#c98a1e"/>
+            <circle cx="232.201" cy="108.201" r="6.5" fill="#c98a1e"/>
+            <circle cx="241.285" cy="102.131" r="6.5" fill="#c98a1e"/>
+            <circle cx="252" cy="100" r="6.5" fill="#c98a1e"/>
+            <circle cx="262.715" cy="102.131" r="6.5" fill="#c98a1e"/>
+            <circle cx="271.799" cy="108.201" r="6.5" fill="#c98a1e"/>
+            <circle cx="277.869" cy="117.285" r="6.5" fill="#c98a1e"/>
+            <circle cx="252" cy="128" r="28" fill="#c98a1e"/>
+            <circle cx="252" cy="128" r="23" fill="#ffd75a"/>
+            <path d="M255.0 128.0L255.3 128.6L255.4 129.3L255.3 130.1L255.1 130.9L254.7 131.7L254.1 132.4L253.3 133.1L252.3 133.5L251.3 133.8L250.1 133.9L248.9 133.7L247.7 133.2L246.5 132.5L245.5 131.6L244.6 130.4L244.0 129.0L243.6 127.5L243.6 125.8L243.8 124.2L244.4 122.5L245.4 121.0L246.7 119.6L248.2 118.4L250.0 117.6L252.0 117.1L254.1 117.0L256.3 117.3L258.4 118.0L260.3 119.1L262.1 120.7L263.6 122.5L264.7 124.7L265.4 127.2L265.7 129.7L265.4 132.4L264.6 134.9L263.3 137.4L261.6 139.6L259.4 141.5L256.8 142.9L254.0 143.9L251.0 144.3L247.9 144.1L244.8 143.3L241.9 142.0L239.2 140.0L236.9 137.6L235.1 134.7L233.8 131.5L233.2 128.0L233.2 124.4L233.9 120.8L235.3 117.4L237.3 114.2L240.0 111.5L243.2 109.2L246.8 107.6L250.7 106.7L254.7 106.5L258.8 107.1" fill="none" stroke="#c98a1e" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="73" cy="232" r="18" fill="#211c2b"/>
+            <ellipse cx="67" cy="226" rx="5" ry="3.5" fill="#c9c3d8" transform="rotate(-35 67 226)"/>
+            <circle cx="109" cy="226" r="18" fill="#211c2b"/>
+            <ellipse cx="103" cy="220" rx="5" ry="3.5" fill="#c9c3d8" transform="rotate(-35 103 220)"/>
+            <circle cx="140" cy="244" r="18" fill="#211c2b"/>
+            <ellipse cx="134" cy="238" rx="5" ry="3.5" fill="#c9c3d8" transform="rotate(-35 134 238)"/>
+            <circle cx="62" cy="266" r="18" fill="#211c2b"/>
+            <ellipse cx="56" cy="260" rx="5" ry="3.5" fill="#c9c3d8" transform="rotate(-35 56 260)"/>
+            <circle cx="98" cy="262" r="18" fill="#211c2b"/>
+            <ellipse cx="92" cy="256" rx="5" ry="3.5" fill="#c9c3d8" transform="rotate(-35 92 256)"/>
+            <circle cx="127" cy="278" r="18" fill="#211c2b"/>
+            <ellipse cx="121" cy="272" rx="5" ry="3.5" fill="#c9c3d8" transform="rotate(-35 121 272)"/>
+            <circle cx="86" cy="292" r="18" fill="#211c2b"/>
+            <ellipse cx="80" cy="286" rx="5" ry="3.5" fill="#c9c3d8" transform="rotate(-35 80 286)"/>
+            <circle cx="253.442" cy="251.563" r="11" fill="#d8b98a"/>
+            <circle cx="243.446" cy="267.901" r="11" fill="#d8b98a"/>
+            <circle cx="225.287" cy="273.991" r="11" fill="#d8b98a"/>
+            <circle cx="207.462" cy="266.984" r="11" fill="#d8b98a"/>
+            <circle cx="198.311" cy="250.158" r="11" fill="#d8b98a"/>
+            <circle cx="202.116" cy="231.387" r="11" fill="#d8b98a"/>
+            <circle cx="217.097" cy="219.453" r="11" fill="#d8b98a"/>
+            <circle cx="236.243" cy="219.941" r="11" fill="#d8b98a"/>
+            <circle cx="250.597" cy="232.622" r="11" fill="#d8b98a"/>
+            <circle cx="226" cy="246" r="30" fill="#d8b98a"/>
+            <circle cx="253.442" cy="251.563" r="8" fill="#fdf3dc"/>
+            <circle cx="243.446" cy="267.901" r="8" fill="#fdf3dc"/>
+            <circle cx="225.287" cy="273.991" r="8" fill="#fdf3dc"/>
+            <circle cx="207.462" cy="266.984" r="8" fill="#fdf3dc"/>
+            <circle cx="198.311" cy="250.158" r="8" fill="#fdf3dc"/>
+            <circle cx="202.116" cy="231.387" r="8" fill="#fdf3dc"/>
+            <circle cx="217.097" cy="219.453" r="8" fill="#fdf3dc"/>
+            <circle cx="236.243" cy="219.941" r="8" fill="#fdf3dc"/>
+            <circle cx="250.597" cy="232.622" r="8" fill="#fdf3dc"/>
+            <circle cx="226" cy="246" r="25" fill="#fdf3dc"/>
+            <ellipse cx="243.406" cy="249.528" rx="7" ry="5.5" fill="#b58f58" transform="rotate(11.4592 243.406 249.528)"/>
+            <ellipse cx="231.647" cy="262.838" rx="7" ry="5.5" fill="#b58f58" transform="rotate(71.4592 231.647 262.838)"/>
+            <ellipse cx="214.241" cy="259.31" rx="7" ry="5.5" fill="#b58f58" transform="rotate(131.459 214.241 259.31)"/>
+            <ellipse cx="208.594" cy="242.472" rx="7" ry="5.5" fill="#b58f58" transform="rotate(191.459 208.594 242.472)"/>
+            <ellipse cx="220.353" cy="229.162" rx="7" ry="5.5" fill="#b58f58" transform="rotate(251.459 220.353 229.162)"/>
+            <ellipse cx="237.759" cy="232.69" rx="7" ry="5.5" fill="#b58f58" transform="rotate(311.459 237.759 232.69)"/>
+            <circle cx="226" cy="246" r="4" fill="#b58f58"/>
+            <circle cx="299.018" cy="286.113" r="11" fill="#d8b98a"/>
+            <circle cx="284.562" cy="297.607" r="11" fill="#d8b98a"/>
+            <circle cx="266.099" cy="297.119" r="11" fill="#d8b98a"/>
+            <circle cx="252.269" cy="284.878" r="11" fill="#d8b98a"/>
+            <circle cx="249.543" cy="266.611" r="11" fill="#d8b98a"/>
+            <circle cx="259.197" cy="250.866" r="11" fill="#d8b98a"/>
+            <circle cx="276.713" cy="245.009" r="11" fill="#d8b98a"/>
+            <circle cx="293.895" cy="251.782" r="11" fill="#d8b98a"/>
+            <circle cx="302.704" cy="268.015" r="11" fill="#d8b98a"/>
+            <circle cx="276" cy="272" r="29" fill="#d8b98a"/>
+            <circle cx="299.018" cy="286.113" r="8" fill="#fdf3dc"/>
+            <circle cx="284.562" cy="297.607" r="8" fill="#fdf3dc"/>
+            <circle cx="266.099" cy="297.119" r="8" fill="#fdf3dc"/>
+            <circle cx="252.269" cy="284.878" r="8" fill="#fdf3dc"/>
+            <circle cx="249.543" cy="266.611" r="8" fill="#fdf3dc"/>
+            <circle cx="259.197" cy="250.866" r="8" fill="#fdf3dc"/>
+            <circle cx="276.713" cy="245.009" r="8" fill="#fdf3dc"/>
+            <circle cx="293.895" cy="251.782" r="8" fill="#fdf3dc"/>
+            <circle cx="302.704" cy="268.015" r="8" fill="#fdf3dc"/>
+            <circle cx="276" cy="272" r="24" fill="#fdf3dc"/>
+            <ellipse cx="290.732" cy="281.032" rx="7" ry="5.5" fill="#b58f58" transform="rotate(31.5127 290.732 281.032)"/>
+            <ellipse cx="275.544" cy="289.274" rx="7" ry="5.5" fill="#b58f58" transform="rotate(91.5127 275.544 289.274)"/>
+            <ellipse cx="260.812" cy="280.242" rx="7" ry="5.5" fill="#b58f58" transform="rotate(151.513 260.812 280.242)"/>
+            <ellipse cx="261.268" cy="262.968" rx="7" ry="5.5" fill="#b58f58" transform="rotate(211.513 261.268 262.968)"/>
+            <ellipse cx="276.456" cy="254.726" rx="7" ry="5.5" fill="#b58f58" transform="rotate(271.513 276.456 254.726)"/>
+            <ellipse cx="291.188" cy="263.758" rx="7" ry="5.5" fill="#b58f58" transform="rotate(331.513 291.188 263.758)"/>
+            <circle cx="276" cy="272" r="4" fill="#b58f58"/>
+            <g transform="rotate(8 364 165)">
+            <path d="M353 8L358 322" fill="none" stroke="#f0d9a8" stroke-width="9" stroke-linecap="round"/>
+            <path d="M373 8L370 322" fill="none" stroke="#f0d9a8" stroke-width="9" stroke-linecap="round"/>
+            <rect x="345" y="70" width="37" height="66" rx="5" fill="#ffffff"/>
+            <rect x="345" y="96" width="37" height="12" rx="0" fill="#e3b54a"/>
+            </g>
+          </svg>
+        </div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="goDaily"><b>今日の重箱</b><span id="dailySub">みんな同じ札の順</span></button>
+          <button class="poster-btn" id="goFree"><b>ふだんの重箱</b><span id="freeSub">毎回ちがう札の順</span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goHelp">遊び方</button>
+            <button class="poster-link" id="goScores">得点表</button>
+            <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
+            <span id="streakLine" hidden></span>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="dlg" id="how" hidden>
+      <div class="dlg-card" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+        <h2 id="howTitle">きまりは3つ</h2>
+        <ol class="how">
+          <li><b>1</b><span>4×4の重箱に、おせちの札を1枚ずつ置く</span></li>
+          <li><b>2</b><span>縦や横の列で、数や色がそろうと点になる</span></li>
+          <li><b>3</b><span>取り皿を使うと、1手に1回だけ札を入れかえられる</span></li>
+        </ol>
+        <div class="btns">
+          <button type="button" class="go" id="howGo">はじめる</button>
+          <button type="button" id="howAlt" hidden></button>
+        </div>
+      </div>
+    </div>
     <script src="photo.js"></script>
     <script>
       'use strict';
@@ -996,8 +1340,12 @@
       window.addEventListener('keydown', (e) => {
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         const k = e.code;
-        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(k)) e.preventDefault();
+        const onButton = state === 'title' && k === 'Space' && e.target instanceof HTMLButtonElement;
+        if (!onButton && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(k)) e.preventDefault();
         if (e.repeat && (k === 'Enter' || k === 'Space')) return;
+        if (!howBox.hidden) return;
+        // はじめの画面のボタンは、Enter・Space を自分で受ける
+        if (state === 'title' && !showHelp && (k === 'Enter' || k === 'Space') && e.target instanceof HTMLButtonElement) return;
         ensureAudio();
         if (k === 'KeyM') return act('sound');
         if (k === 'KeyY') {
@@ -1010,11 +1358,15 @@
         }
         if (state === 'title') {
           if (k === 'Enter' || k === 'Space' || k === 'KeyD') {
-            kbActive = true;
-            startGame('daily');
+            withRules(() => {
+              kbActive = true;
+              startGame('daily');
+            });
           } else if (k === 'KeyN' || k === 'KeyF') {
-            kbActive = true;
-            startGame('free');
+            withRules(() => {
+              kbActive = true;
+              startGame('free');
+            });
           }
           return;
         }
@@ -1358,54 +1710,89 @@
         txt('閉じる', 210, 641, 19, C.onInk, 'center', 'bold');
         ctx.restore();
       }
-      function dailySub() {
+      // ---- はじめの画面（HTML） ----
+      // ---- きまり（初めての人に1回。あとは「遊び方」から） ----
+      const howBox = document.getElementById('how');
+      const howGo = document.getElementById('howGo');
+      const howAlt = document.getElementById('howAlt');
+      let howThen = null;
+      let howAltThen = null;
+      function openHow(then, altText, altThen) {
+        howThen = then;
+        howAltThen = altThen || null;
+        howGo.textContent = then ? 'はじめる' : 'とじる';
+        howAlt.hidden = !altThen;
+        howAlt.textContent = altText || '';
+        howBox.hidden = false;
+        howGo.focus({ preventScroll: true });
+      }
+      function closeHow() {
+        howBox.hidden = true;
+        if (document.activeElement) document.activeElement.blur();
+      }
+      howGo.addEventListener('click', () => {
+        const f = howThen;
+        closeHow();
+        if (f) f();
+      });
+      howAlt.addEventListener('click', () => {
+        const f = howAltThen;
+        closeHow();
+        if (f) f();
+      });
+      howBox.addEventListener('click', (e) => {
+        if (e.target === howBox) closeHow();
+      });
+      howBox.addEventListener('keydown', (e) => {
+        e.stopPropagation();
+        if (e.key === 'Escape') closeHow();
+      });
+      function withRules(go, altText, altThen) {
+        let seen = best > 0 || loadDays().length > 0 || dailyBest(jstToday().ymd) > 0;
+        try {
+          seen = seen || localStorage.getItem('jubako-zume:rules') === '1';
+          localStorage.setItem('jubako-zume:rules', '1');
+        } catch (e) {}
+        if (seen) return go();
+        openHow(go, altText, altThen);
+      }
+      const app = document.getElementById('app');
+      const $ = (id) => document.getElementById(id);
+      let titleAt = -1000; // 出た直後の押し間違い（前の画面のボタンを押した指）は受けない
+      function renderTitle() {
         const dd = dailyBest(jstToday().ymd);
-        return (dd ? `今日の記録 ${dd}点` : '今日の記録 まだありません') + (currentStreak() >= 2 ? `　${currentStreak()}日続けています` : '');
+        const st = currentStreak();
+        $('dailySub').textContent = dd ? `今日 ${dd}点` : 'みんな同じ札の順';
+        $('freeSub').textContent = best ? `さいこう ${best}点` : '毎回ちがう札の順';
+        $('titleSound').setAttribute('aria-pressed', String(sound));
+        $('titleSound').textContent = sound ? '音 入' : '音 切';
+        $('streakLine').hidden = st < 2;
+        $('streakLine').textContent = st >= 2 ? `${st}日続けています` : '';
       }
-      const SAMPLE = [
-        { n: 5, s: 0 },
-        { n: 3, s: 1 },
-        { n: 7, s: 2 },
-        { n: 4, s: 3 },
-      ];
-      function drawTallTitle() {
-        paper(8, 8, 404, H - 16);
-        const extra = H - TALL_MIN_H;
-        // 余った高さは、上・札のまわり・ボタンの前に分ける
-        let y = 8 + extra * 0.3;
-        txt('重箱づめ', 210, y + 90, 70, C.ink, 'center', 'bold');
-        ['4×4の重箱に、おせちの札を1枚ずつ詰めます。', '縦や横の列で数や色がそろうと点になります。', '取り皿を使うと、札を入れかえられます。'].forEach((l, i) =>
-          txt(l, 210, y + 134 + i * 30, 17, C.ink, 'center', 'normal', 380),
-        );
-        y += extra * 0.15;
-        SAMPLE.forEach((c, i) => drawCard(c, 33 + i * 91, y + 226, 82, { rot: (i - 1.5) * 0.04 }));
-        y += extra * 0.15;
-        // ボタンは画面の下のほう（指の届くところ）に
-        btn('daily', 30, y + 342, 360, 100, '今日の重箱', { primary: true, size: 32, sub: dailySub() });
-        btn('free', 30, y + 456, 360, 78, 'ふだんの重箱', { size: 24, sub: best ? `さいこう ${best}点` : '毎回ちがう配りで遊ぶ' });
-        btn('help', 30, y + 548, 174, 56, '得点表', { size: 18 });
-        btn('sound', 216, y + 548, 174, 56, sound ? '音 ON' : '音 OFF', { size: 18 });
-        if (!touchOnly) txt('Enter: 今日　N: ふだん　Y: 得点表', 210, y + 640, 15, C.sub, 'center', 'normal');
+      function syncScreen() {
+        // 得点表は canvas に描くので、その間ははじめの画面をしまう
+        const s = state === 'title' && showHelp ? 'help' : state;
+        if (app.dataset.screen === s && titleAt !== -1000) return;
+        app.dataset.screen = s;
+        if (s === 'title') {
+          titleAt = titleAt === -1000 ? -999 : performance.now();
+          renderTitle();
+        }
       }
-      function drawTitle() {
-        if (tall) return drawTallTitle();
-        paper(50, 80, 620, 800);
-        txt('重箱づめ', 360, 190, 92, C.ink, 'center', 'bold');
-        txt('おせちを詰める、ひとり用カードパズル', 360, 232, 22, C.sub, 'center', 'normal');
-        const lines = [
-          '重箱の4×4のすきまに、おせちの札を1枚ずつ詰めよう。',
-          '縦4列・横4列ごとに、そろい方で得点します。',
-          '同じ数・連続した数・同じ色を狙おう。4色そろえばボーナス。',
-          '「取り皿」で1手に1回だけ、札を取りかえられます。',
-        ];
-        lines.forEach((l, i) => txt(l, 360, 290 + i * 34, 20, C.ink, 'center', 'normal', 560));
-        btn('daily', 110, 440, 500, 92, '今日の重箱', { primary: true, size: 34, sub: dailySub() });
-        btn('free', 110, 548, 500, 78, 'ふだんの重箱', { size: 28, sub: best ? `さいこう ${best}点` : '毎回ちがう配りで遊ぶ' });
-        btn('help', 110, 642, 240, 60, '得点表', { size: 22 });
-        btn('sound', 370, 642, 240, 60, sound ? '音 ON' : '音 OFF', { size: 22 });
-        SAMPLE.forEach((c, i) => drawCard(c, 110 + i * 130, 726, 100, { rot: (i - 1.5) * 0.04 }));
-        if (!touchOnly) txt('Enter: 今日　N: ふだん　Y: 得点表', 360, 852, 16, C.sub, 'center', 'normal');
-      }
+      $('title').addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b || performance.now() - titleAt < 300) return;
+        ensureAudio();
+        if (b.id === 'goDaily') withRules(() => startGame('daily'));
+        else if (b.id === 'goFree') withRules(() => startGame('free'));
+        else if (b.id === 'goHelp') openHow(null);
+        else if (b.id === 'goScores') showHelp = true;
+        else if (b.id === 'titleSound') {
+          act('sound');
+          renderTitle();
+        }
+      });
+
       function drawResult() {
         const p = ease((t - resultAt) / 0.5);
         ctx.globalAlpha = p;
@@ -1581,7 +1968,8 @@
       function draw() {
         ui = [];
         ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.fillStyle = C.bg;
+        syncScreen();
+        ctx.fillStyle = state === 'title' ? '#8e1f1f' : C.bg;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         if (state !== 'title') {
           if (!bgCache) bgCache = buildBg();
@@ -1593,9 +1981,7 @@
         if (tall) ctx.rect(-offsetX / scale, 0, canvas.width / scale, H + 1);
         else ctx.rect(0, 0, W, H);
         ctx.clip();
-        if (state === 'title') {
-          drawTitle();
-        } else {
+        if (state !== 'title') {
           drawHeader();
           drawBoard();
           drawBottom();

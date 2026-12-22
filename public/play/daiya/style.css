@@ -15,10 +15,10 @@
   --win: #dbe6ff;
   --win-ink: #2f5bff;
   --dim: rgba(15, 16, 20, 0.42);
-  
-  
-  
-  
+  /* はじめの画面: 青い時刻表 */
+  --world: #1b46bf;
+  --world-ink: #ffffff;
+  --world-soft: #3a63d6;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -91,177 +91,6 @@ svg {
 #app[data-screen='title'] #title,
 #app[data-screen='play'] #play {
   display: flex;
-}
-
-/* ---------- タイトル ---------- */
-#title {
-  align-items: center;
-  justify-content: center;
-  overflow-y: auto;
-  touch-action: pan-y;
-  padding: 12px 16px;
-}
-.title-in {
-  width: 100%;
-  max-width: 400px;
-  margin: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-}
-.hero {
-  align-self: center;
-  display: grid;
-  grid-template-columns: repeat(3, 46px);
-  gap: 5px;
-  padding: 9px;
-  background: var(--card);
-  border-radius: 18px;
-}
-.hero svg {
-  width: 26px;
-  height: 26px;
-}
-h1 {
-  margin: 10px 0 0;
-  font-size: 46px;
-  line-height: 1.15;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  text-align: center;
-}
-.lead {
-  margin: 6px 0 0;
-  text-align: center;
-  font-weight: 700;
-  font-size: 14.5px;
-  line-height: 1.6;
-}
-.how {
-  list-style: none;
-  margin: 12px 0 0;
-  padding: 10px 14px;
-  background: var(--card);
-  border-radius: 16px;
-  font-size: 13.5px;
-  font-weight: 600;
-  display: grid;
-  gap: 5px;
-}
-.how li {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-.how b {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--bg);
-  font-size: 12px;
-  font-weight: 800;
-  display: grid;
-  place-items: center;
-}
-.menu {
-  margin-top: 14px;
-  display: grid;
-  gap: 8px;
-}
-.big {
-  min-height: 62px;
-  border-radius: 31px;
-  background: var(--card);
-  border: 2px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 7px 20px;
-  transition: transform 0.12s;
-}
-.big:active {
-  transform: scale(0.97);
-}
-.big.primary {
-  background: var(--yel);
-  border-color: var(--yel);
-  color: var(--on-yel);
-}
-.big-t {
-  font-size: 18px;
-  font-weight: 800;
-  line-height: 1.25;
-}
-.big-s {
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.35;
-  color: var(--sub);
-}
-.big.primary .big-s {
-  color: #4a4500;
-}
-.from {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--sub);
-}
-.seg {
-  display: flex;
-  background: var(--card);
-  border: 2px solid var(--line);
-  border-radius: 24px;
-  padding: 2px;
-}
-.seg button {
-  min-width: 52px;
-  height: 44px;
-  padding: 0 14px;
-  white-space: nowrap;
-  border-radius: 20px;
-  font-weight: 800;
-  font-size: 14px;
-  color: var(--sub);
-}
-.seg button[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--bg);
-}
-.streak {
-  margin: 10px 0 0;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 700;
-}
-.streak small {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--sub);
-}
-.title-foot {
-  margin-top: 6px;
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 2px 6px;
-}
-.link {
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: 22px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--sub);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 /* ---------- 結果・確認の紙 ---------- */
@@ -498,19 +327,6 @@ h1 {
     transition: none !important;
   }
 }
-@media (max-height: 560px) {
-  h1 {
-    font-size: 36px;
-    margin-top: 6px;
-  }
-  .how {
-    display: none;
-  }
-  .hero {
-    display: none;
-  }
-}
-
 /* ---------- ダイヤ: 線の色（白地でも暗い地でも読める） ---------- */
 :root {
   --l0: #2f6bff;
@@ -530,38 +346,30 @@ h1 {
     --tagink: #0f1014;
   }
 }
-.hero {
-  display: block;
-  padding: 10px 14px;
+
+/* はじめて遊ぶ人に、1回だけ出すきまり */
+.how {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
 }
-.hero svg {
-  width: 220px;
-  height: 112px;
+.how li {
+  display: flex;
+  gap: 10px;
 }
-.hero .hg path {
-  stroke: var(--line);
-  stroke-width: 1.5;
-}
-.hero .hy {
-  fill: var(--yel);
-}
-.hero .hl {
-  fill: none;
-  stroke-width: 4.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.hero .l0 {
-  stroke: var(--l0);
-}
-.hero .l1 {
-  stroke: var(--l1);
-}
-.hero .l2 {
-  stroke: var(--l2);
-}
-.hero .hd {
-  fill: var(--card);
-  stroke: var(--ink);
-  stroke-width: 3;
+.how b {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 13px;
+  display: grid;
+  place-items: center;
 }

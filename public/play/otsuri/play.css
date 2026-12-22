@@ -625,29 +625,6 @@
     max-width: 40rem;
     margin: 0 auto;
   }
-  /* タイトル: 左に説明、右にボタン */
-  .screen.title {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto auto auto;
-    align-content: center;
-    gap: 1rem 3.2rem;
-    max-width: 74rem;
-    margin: 0 auto;
-  }
-  .screen.title > * {
-    grid-column: 1;
-  }
-  .screen.title .menu {
-    grid-column: 2;
-    grid-row: 2 / 4;
-    align-self: center;
-  }
-  .screen.title .foot {
-    grid-column: 2;
-    grid-row: 4;
-    align-self: start;
-  }
   /* 財布: お札と硬貨をまんなかに寄せる */
   .play .wallet .head {
     margin-bottom: auto;
@@ -661,9 +638,6 @@
   }
   .play .coins {
     margin-bottom: auto;
-  }
-  h1 {
-    font-size: 4rem;
   }
 }
 

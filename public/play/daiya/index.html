@@ -7,55 +7,47 @@
     <title>ダイヤ</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="play.css" />
+    <link rel="stylesheet" href="title.css" />
   </head>
   <body>
     <div id="app" data-screen="title">
       <!-- タイトル -->
-      <section class="screen" id="title" aria-label="タイトル">
-        <div class="title-in">
-          <div class="hero" id="hero" aria-hidden="true">
-            <svg viewBox="0 0 220 112">
-              <g class="hg"><path d="M44 8v96M88 8v96M132 8v96M176 8v96" /></g>
-              <rect class="hy" x="92" y="53" width="38" height="14" rx="7" />
-              <path class="hl l1" d="M24 22 78 50 126 82 198 96" />
-              <path class="hl l2" d="M30 92 90 60 150 24 204 16" />
-              <path class="hl l0" d="M20 58 70 58 120 34 196 52" />
-              <circle class="hd" cx="110" cy="60" r="5" />
-            </svg>
-          </div>
+      <section class="screen poster" id="title" aria-label="タイトル">
+        <div class="poster-head">
           <h1>ダイヤ</h1>
-          <p class="lead">線を左右に動かして、発車の時刻を決めます。<br />乗りかえが全部まにあえばクリア。</p>
-          <ol class="how">
-            <li><b>1</b>線をドラッグして、発車の時刻をずらす（7:00〜7:30 のあいだ）</li>
-            <li><b>2</b>黄色い帯の中に、次の電車の発車を入れる</li>
-            <li><b>3</b>乗りかえが全部つながれば、ダイヤ完成</li>
-          </ol>
-          <div class="menu">
-            <button class="big primary" id="goDaily">
-              <span class="big-t">今日の問題</span>
-              <span class="big-s" id="dailySub">3問・今日はだれでも同じ問題</span>
-            </button>
-            <button class="big" id="goEndless">
-              <span class="big-t">どんどん遊ぶ</span>
-              <span class="big-s" id="endlessSub">レベルがどんどん上がる</span>
-            </button>
-            <div class="from" id="paceRow">
-              <span id="paceLabel">レベルを</span>
-              <div class="seg" role="group" aria-labelledby="paceLabel" id="paceSeg">
-                <button data-pace="up" aria-pressed="true">上げていく</button>
-                <button data-pace="keep" aria-pressed="false">このまま</button>
-              </div>
-            </div>
-            <div class="from" id="fromRow" hidden>
-              <span id="fromLabel">はじめるレベル</span>
-              <div class="seg" role="group" aria-labelledby="fromLabel" id="fromSeg"></div>
+          <p>線を左右に動かして、<br />乗りかえを全部まにあわせる。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true">
+          <svg style="clip-path: inset(0 -600px 0 0)" viewBox="0 0 390 330" preserveAspectRatio="xMidYMid meet" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 50H1290M22 128H1290M22 206H1290M22 284H1290" stroke="#3a63d6" stroke-width="3" />
+            <path d="M66 0V330M162 0V330M258 0V330M354 0V330" stroke="#3a63d6" stroke-width="2" />
+            <path d="M22 50 128 128 232 206 356 284 620 460" stroke="#fff" stroke-width="13" />
+            <path d="M22 284 146 206 232 128 330 50 620 -160" stroke="#ff6a4d" stroke-width="13" />
+            <rect x="222" y="184" width="116" height="44" rx="22" fill="#ffe500" />
+            <path d="M22 206H72L188 128 300 206 372 284 560 460" stroke="#0f1014" stroke-width="13" />
+            <g fill="#fff" stroke="#0f1014" stroke-width="7"><circle cx="232" cy="206" r="13" /><circle cx="300" cy="206" r="13" /></g>
+            <g fill="#1b46bf"><circle cx="146" cy="206" r="5" fill="#fff" /><circle cx="128" cy="128" r="5" /></g>
+          </svg>
+        </div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="goDaily"><b>今日の問題</b><span id="dailySub">3問・だれでも同じ問題</span></button>
+          <button class="poster-btn" id="goEndless"><b>どんどん遊ぶ</b><span id="endlessSub">レベルがどんどん上がる</span></button>
+          <div class="poster-row" id="paceRow">
+            <span id="paceLabel">レベルを</span>
+            <div class="poster-seg" role="group" aria-labelledby="paceLabel" id="paceSeg">
+              <button data-pace="up" aria-pressed="true">上げていく</button>
+              <button data-pace="keep" aria-pressed="false">このまま</button>
             </div>
           </div>
-          <p class="streak" id="streakLine" hidden></p>
-          <div class="title-foot">
-            <button class="link" id="goTutorial">れんしゅうの1問</button>
-            <button class="link" id="goHelp">遊び方</button>
-            <button class="link" id="titleSound" aria-pressed="true">音 入</button>
+          <div class="poster-row" id="fromRow" hidden>
+            <span id="fromLabel">はじめるレベル</span>
+            <div class="poster-seg" role="group" aria-labelledby="fromLabel" id="fromSeg"></div>
+          </div>
+          <div class="poster-row">
+            <button class="poster-link" id="goTutorial">れんしゅう</button>
+            <button class="poster-link" id="goHelp">遊び方</button>
+            <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
+            <span id="streakLine" hidden></span>
           </div>
         </div>
       </section>

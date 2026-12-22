@@ -18,17 +18,17 @@ export const RIVER = '#5b7f86';
 export const STEEL = '#33424c';
 export const SKIN = '#d9a27c';
 
-type Look = Pick<Figure, 'skin' | 'robe' | 'trim' | 'head' | 'hair' | 'cut' | 'legs' | 'cloth' | 'pattern' | 'grown' | 'bare'>;
+type Look = Pick<Figure, 'skin' | 'robe' | 'trim' | 'head' | 'hair' | 'cut' | 'legs' | 'cloth' | 'pattern' | 'grown' | 'bare' | 'look'>;
 export const LOOKS = {
-  meo: { skin: '#cf9870', robe: '#e8dfc8', trim: '#a78a62', head: 'flat', hair: '#3a2a22', cloth: '#5d5348', cut: 'trousers', legs: '#4a4d58' },
-  rosa: { skin: '#dba680', robe: '#7a4b62', trim: '#f0dcc0', head: 'bun', hair: '#33211c', cut: 'dress' },
-  child: { skin: SKIN, robe: '#d8a544', trim: '#fff4dc', head: 'bob', hair: '#3b2620', cut: 'dress', grown: 0.05, bare: true },
-  young: { skin: SKIN, robe: '#2f6f73', trim: '#f6ecd6', head: 'bob', hair: '#3b2620', cut: 'dress' },
-  mid: { skin: SKIN, robe: '#b5533c', trim: '#f6ecd6', head: 'bob', hair: '#4a332c', cut: 'dress' },
-  old: { skin: '#d3a083', robe: '#5a5f8c', trim: '#f6ecd6', head: 'bun', hair: '#d9d3cb', cut: 'dress' },
-  alberto: { skin: '#c99068', robe: '#9db4c0', trim: '#5f7683', head: 'short', hair: '#231a1a', cut: 'trousers', legs: '#3b3a45' },
-  tito: { skin: '#c99068', robe: '#5b5148', trim: '#d9cba8', head: 'grey', hair: '#cfc8bf', cut: 'trousers', legs: '#33313a' },
-  martina: { skin: '#cf9871', robe: '#e2b23f', trim: '#3a5f8a', head: 'tail', hair: '#2c1d1b', cut: 'trousers', legs: '#3a5f8a' },
+  meo: { skin: '#cf9870', robe: '#e8dfc8', trim: '#a78a62', head: 'flat', hair: '#3a2a22', cloth: '#5d5348', cut: 'trousers', legs: '#4a4d58', look: { wide: 0.92, long: 1.08, jaw: 0.85, nose: 'hook', eyes: 'narrow', brow: 1.9, beard: 'moustache', stout: 1.06 } },
+  rosa: { skin: '#dba680', robe: '#7a4b62', trim: '#f0dcc0', head: 'bun', hair: '#33211c', cut: 'dress', look: { wide: 1.08, long: 0.97, jaw: 0.5, nose: 'round', eyes: 'droop', brow: 0.9, stout: 1.14 } },
+  child: { skin: SKIN, robe: '#d8a544', trim: '#fff4dc', head: 'bob', hair: '#3b2620', cut: 'dress', grown: 0.05, bare: true, look: { jaw: 0.4, eyes: 'round', mole: true } },
+  young: { skin: SKIN, robe: '#2f6f73', trim: '#f6ecd6', head: 'bob', hair: '#3b2620', cut: 'dress', look: { wide: 0.96, long: 1.03, jaw: 0.15, nose: 'long', brow: 1.3, mole: true, stout: 0.92 } },
+  mid: { skin: SKIN, robe: '#b5533c', trim: '#f6ecd6', head: 'bob', hair: '#4a332c', cut: 'dress', look: { wide: 0.98, long: 1.04, jaw: 0.25, nose: 'long', brow: 1.3, mole: true, lines: 0.35 } },
+  old: { skin: '#d3a083', robe: '#5a5f8c', trim: '#f6ecd6', head: 'bun', hair: '#d9d3cb', cut: 'dress', look: { wide: 1.0, long: 1.02, jaw: 0.4, nose: 'long', brow: 1.2, mole: true, lines: 0.9, stout: 1.06 } },
+  alberto: { skin: '#c99068', robe: '#9db4c0', trim: '#5f7683', head: 'short', hair: '#231a1a', cut: 'trousers', legs: '#3b3a45', look: { wide: 1.05, jaw: 0.75, nose: 'round', eyes: 'dot', brow: 1.5, stout: 1.16 } },
+  tito: { skin: '#c99068', robe: '#5b5148', trim: '#d9cba8', head: 'grey', hair: '#cfc8bf', cut: 'trousers', legs: '#33313a', look: { wide: 0.92, long: 1.1, jaw: 0.8, nose: 'hook', eyes: 'narrow', brow: 1.9, beard: 'moustache', lines: 0.9 } },
+  martina: { skin: '#cf9871', robe: '#e2b23f', trim: '#3a5f8a', head: 'tail', hair: '#2c1d1b', cut: 'trousers', legs: '#3a5f8a', look: { wide: 1.04, long: 0.98, jaw: 0.55, eyes: 'narrow', brow: 1.7, nose: 'small' } },
 } as const satisfies Record<string, Look>;
 
 /** Corrugated tin: upright waves of light and dark. */

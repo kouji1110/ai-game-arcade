@@ -21,11 +21,93 @@
         width: 100%;
         height: 100%;
       }
+      :root {
+        --world: transparent;
+        --world-ink: #ffffff;
+        --world-soft: rgba(12, 20, 48, 0.82);
+      }
+      .offset {
+        display: grid;
+        grid-template-columns: 56px 1fr 56px;
+        gap: 8px 10px;
+        align-items: center;
+        margin-top: 12px;
+        text-align: center;
+      }
+      .offset span {
+        grid-column: 1 / -1;
+        font-weight: 500;
+        text-align: left;
+      }
+      #app .offset button {
+        min-height: 48px;
+        border-radius: 999px;
+        border: 2px solid currentColor;
+        color: inherit;
+        font-size: 22px;
+        font-weight: 900;
+      }
+      .offset output {
+        font-size: 18px;
+        font-weight: 900;
+      }
+      @media (max-height: 460px) {
+        .offset {
+          grid-template-columns: 1fr 56px 90px 56px;
+          margin-top: 6px;
+        }
+        .offset span {
+          grid-column: auto;
+          font-size: 13px;
+          line-height: 1.35;
+        }
+        #app .offset button {
+          min-height: 44px;
+        }
+      }
     </style>
+    <link rel="stylesheet" href="poster.css" />
+    <link rel="stylesheet" href="title.css" />
   </head>
   <body>
     <canvas id="game"></canvas>
+    <div id="app" data-screen="title">
+      <section class="screen poster" id="title" aria-label="タイトル">
+        <div class="poster-head">
+          <h1>夜回り</h1>
+          <p>おじさんが打ったとおりに、<br />打ち返す。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true"></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="goPlay"><b>はじめる</b><span id="goSub"></span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goHelp">遊び方</button>
+            <button class="poster-link" id="goOffset">音のずれ</button>
+            <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
+          </div>
+        </div>
+      </section>
+      <div id="rules" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+        <div class="rules-card">
+          <h2 id="rulesTitle">遊び方</h2>
+          <ol>
+            <li>おじさんが打ったら、次の番で同じように打ち返す</li>
+            <li>打つのは画面のどこでも。Space・Enterでも</li>
+            <li>ぴったりなら家に灯りがともる。まちがえると提灯の火が弱まり、四つ消えたら終わり</li>
+          </ol>
+          <p>Escで一時停止・Mで音。</p>
+          <div class="offset">
+            <span>音が遅れて聞こえるとき（イヤホンなど）は ＋。← →でも</span>
+            <button id="offMinus" aria-label="10ミリ秒はやく">−</button>
+            <output id="offValue">±0 ms</output>
+            <button id="offPlus" aria-label="10ミリ秒おそく">＋</button>
+          </div>
+          <button class="rules-go" id="rulesGo">とじる</button>
+        </div>
+      </div>
+    </div>
     <script src="photo.js"></script>
+    <script src="poster.js"></script>
     <script>
       'use strict';
 
@@ -59,6 +141,31 @@
       }
       window.addEventListener('resize', resize);
       resize();
+      // はじめの画面のボタンと「遊び方」（絵は下の drawPoster）。startGame などは後ろにある
+      const poster = posterScreen({
+        slug: 'yomawari',
+        off: KIDS,
+        start: () => startGame(),
+        played: () => save.best > 0,
+        sound: () => {
+          ensureAudio();
+          setMuted(!save.muted);
+        },
+        refresh: () => {
+          document.getElementById('goSub').textContent = save.best > 0 ? `さいこう ${save.best}点` : '';
+        },
+      });
+      if (!KIDS) {
+        document.getElementById('offMinus').addEventListener('click', () => {
+          ensureAudio();
+          adjustOffset(-10);
+        });
+        document.getElementById('offPlus').addEventListener('click', () => {
+          ensureAudio();
+          adjustOffset(10);
+        });
+        document.getElementById('goOffset').addEventListener('click', () => poster.open());
+      }
 
       // ---------- save ----------
       const save = { best: 0, cleared: false, bestCho: 0, offset: 0, muted: false };
@@ -410,7 +517,7 @@
 
       function tap() {
         if (state === 'title') {
-          startGame();
+          poster.play();
           return;
         }
         if (state === 'paused') {
@@ -628,6 +735,8 @@
       // ---------- input ----------
       const TAP_KEYS = ['Space', 'Enter', 'KeyZ', 'KeyX', 'KeyJ', 'KeyF', 'KeyK', 'KeyD'];
       window.addEventListener('keydown', (e) => {
+        // タイトルのボタンの上では、Space・Enter はそのボタンを押す
+        if (!KIDS && state === 'title' && poster.key(e)) return;
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Enter'].includes(e.code)) e.preventDefault();
         if (e.repeat) return;
         if (KIDS && (state === 'title' || state === 'over') && !['Escape', 'KeyP', 'KeyM'].includes(e.code)) {
@@ -662,12 +771,8 @@
       function hit(p, r) {
         return p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
       }
-      const BTN_MINUS = { x: 278, y: 452, w: 44, h: 40 };
-      const BTN_PLUS = { x: 478, y: 452, w: 44, h: 40 };
       const BTN_SOUND = { x: 712, y: 14, w: 74, h: 34 };
       function placeButtons() {
-        Object.assign(BTN_MINUS, tall ? { x: 96, y: H - 238, w: 64, h: 56 } : { x: 278, y: 452, w: 44, h: 40 });
-        Object.assign(BTN_PLUS, tall ? { x: W - 160, y: H - 238, w: 64, h: 56 } : { x: 478, y: 452, w: 44, h: 40 });
         Object.assign(BTN_SOUND, tall ? { x: W - 106, y: 12, w: 94, h: 54 } : { x: 712, y: 14, w: 74, h: 34 });
       }
       window.addEventListener('resize', placeButtons);
@@ -680,18 +785,21 @@
           setMuted(!save.muted);
           return;
         }
-        if (!KIDS && state === 'title') {
-          if (hit(p, BTN_MINUS)) return adjustOffset(-10);
-          if (hit(p, BTN_PLUS)) return adjustOffset(10);
-        }
+        if (!KIDS && state === 'title') return;
         if (!KIDS && state === 'playing' && p.x > W - (tall ? 76 : 64) && p.y < (tall ? 76 : 64)) {
           pause();
           return;
         }
         tap();
       });
+      function showOffset() {
+        const out = document.getElementById('offValue');
+        if (out) out.textContent = `${save.offset > 0 ? '＋' : save.offset < 0 ? '−' : '±'}${Math.abs(save.offset)} ms`;
+      }
+      showOffset();
       function adjustOffset(d) {
         save.offset = Math.max(-200, Math.min(300, save.offset + d));
+        showOffset();
         writeSave();
         if (ac) clack(ac.currentTime + 0.01, 'kid');
       }
@@ -966,10 +1074,9 @@
           ctx.stroke();
         }
         ctx.fillStyle = 'rgba(40,10,5,0.85)';
-        ctx.font = `bold 9px ${SERIF}`;
+        ctx.font = `bold 8.5px ${SERIF}`;
         ctx.textAlign = 'center';
-        ctx.fillText('火', x, y - 4);
-        ctx.fillText('用', x, y + 7);
+        [...'火の用心'].forEach((c, i) => ctx.fillText(c, x, y - 9.5 + i * 8.6));
       }
 
       function drawPerson(x, scaleP, coat, now, hitAge, isKid, beatPhase) {
@@ -1420,33 +1527,6 @@
         ctx.fill();
         say(label, y + 10, 28, '#2a211b', true);
       }
-      function drawTallTitle(now) {
-        shade(0.62);
-        const top = Math.max(120, H * 0.17);
-        say('夜 回 り', top, 72, '#efe6cf', true);
-        say('雪の町を、おじさんと拍子木で回る。', top + 56, 22, '#d6ccb2');
-        say('おじさんが打ったリズムを、', top + 116, 26, '#f0b860', true);
-        say('つぎの番で、同じように打つ。', top + 152, 26, '#f0b860', true);
-        say('打つのは、画面のどこでも。', top + 206, 21, '#d6ccb2');
-        say('まちがえると灯が弱り、四つ消えたら終わり。', top + 238, 21, '#d6ccb2');
-        if (save.best > 0) say(`さいこう ${save.best}点${save.cleared ? '（町内一周ずみ）' : ''}`, top + 284, 22);
-        say('音が遅れて聞こえるときは ＋', H - 256, 19, '#d6ccb2');
-        for (const [b, sign] of [
-          [BTN_MINUS, '−'],
-          [BTN_PLUS, '＋'],
-        ]) {
-          ctx.strokeStyle = 'rgba(233,226,207,0.6)';
-          ctx.lineWidth = 2;
-          roundRect(b.x, b.y, b.w, b.h, 10);
-          ctx.stroke();
-          ctx.fillStyle = '#efe6cf';
-          ctx.font = `bold 28px ${SERIF}`;
-          ctx.fillText(sign, b.x + b.w / 2, b.y + 38);
-        }
-        say(`${save.offset > 0 ? '＋' : save.offset < 0 ? '−' : '±'}${Math.abs(save.offset)} ms`, H - 201, 23, '#efe6cf', true);
-        tallButton('はじめる', H - 96);
-        soundButton();
-      }
       function drawTallOver(now) {
         shade(0.78);
         const o = over;
@@ -1464,57 +1544,81 @@
         soundButton();
       }
 
+      /** はじめの画面: 雪の夜道に、提灯を持った子と、おじさん。画面いっぱいに描く。 */
+      function drawPoster(now) {
+        const dpr = window.devicePixelRatio || 1;
+        const vw = canvas.width / dpr;
+        const vh = canvas.height / dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = '#263b78';
+        ctx.fillRect(0, 0, vw, vh);
+        const b = poster.box();
+        const k = Math.max(0.2, Math.min(b.width / 390, b.height / 330));
+        const cx = b.x + b.width / 2;
+        const feet = b.y + b.height - Math.max(6, (b.height - 320 * k) * 0.22);
+        // 月
+        ctx.fillStyle = '#f4ecc8';
+        ctx.beginPath();
+        ctx.arc(cx + 130 * k, Math.max(44, b.y + 34 * k), 30 * k, 0, Math.PI * 2);
+        ctx.fill();
+        // 家の並び（窓の灯り）
+        const u = Math.max(k, 0.55);
+        for (let i = 0, x = -30; x < vw; i++, x += 124 * u) {
+          const h = (86 + ((i * 37) % 30)) * u;
+          const top = feet - h;
+          ctx.fillStyle = '#16244f';
+          ctx.fillRect(x, top, 108 * u, h);
+          ctx.fillStyle = '#eef3fc';
+          ctx.beginPath();
+          ctx.moveTo(x - 10 * u, top + 12 * u);
+          ctx.lineTo(x + 14 * u, top - 14 * u);
+          ctx.lineTo(x + 94 * u, top - 14 * u);
+          ctx.lineTo(x + 118 * u, top + 12 * u);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = i % 3 === 1 ? '#0d1638' : '#ffd36b';
+          ctx.fillRect(x + 20 * u, top + 30 * u, 26 * u, 28 * u);
+          ctx.fillRect(x + 62 * u, top + 30 * u, 26 * u, 28 * u);
+        }
+        // 雪の道
+        ctx.fillStyle = '#dfe8f8';
+        ctx.fillRect(0, feet - 2, vw, vh - feet + 2);
+        ctx.fillStyle = '#c2d0ee';
+        for (let x = 30; x < vw; x += 64) {
+          ctx.beginPath();
+          ctx.ellipse(x, feet + 18 * u + ((x * 7) % 13), 9 * u, 4 * u, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // おじさんと子。おじさんが二つ打つと、子が二つ打ち返す
+        const t = now % 2.4;
+        const age = (at) => (t >= at ? t - at : 9);
+        const z = 2.1 * k;
+        ctx.save();
+        ctx.translate(cx + 4 * k, feet + 4 * k);
+        ctx.scale(z, z);
+        ctx.translate(-246, -(GROUND + 6));
+        const bp = (now * 1.3) % 1;
+        drawLantern(KID_X - 34, GROUND - 44 + Math.abs(Math.sin(bp * Math.PI * 2)) * 2, now);
+        drawPerson(KID_X, 0.86, '#5b86d6', now, Math.min(age(1.2), age(1.6)), true, bp);
+        drawPerson(LEAD_X, 1.06, '#b94a35', now, Math.min(age(0), age(0.4)), false, (bp + 0.5) % 1);
+        ctx.restore();
+        // 雪（題名と文のまわりには降らせない。点が濁点に見えるので）
+        const range = document.createRange();
+        range.selectNodeContents(document.querySelector('.poster-head'));
+        const words = [...range.getClientRects()];
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        for (const f of flakes) {
+          const x = (f.x / W) * vw;
+          const y = (f.y / H) * vh;
+          if (words.some((r) => x > r.left - 16 && x < r.right + 16 && y > r.top - 14 && y < r.bottom + 14)) continue;
+          ctx.beginPath();
+          ctx.arc(x, y, f.r * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
       function drawTitle(now) {
         if (KIDS) return drawKidsTitle(now);
-        if (tall) return drawTallTitle(now);
-        shade(0.58);
-        ctx.fillStyle = '#efe6cf';
-        ctx.textAlign = 'center';
-        ctx.font = `bold 64px ${SERIF}`;
-        ctx.fillText('夜 回 り', W / 2, 150);
-        ctx.font = `18px ${SERIF}`;
-        ctx.fillStyle = '#d6ccb2';
-        ctx.fillText('雪の町内を、おじさんと拍子木を打ってまわる。', W / 2, 200);
-        ctx.fillText('おじさんが一小節打ったら、つぎの一小節で同じように打ち返す。', W / 2, 228);
-        ctx.fillStyle = '#f0b860';
-        ctx.fillText('打つ：Space・Enter・タップ（画面のどこでも）', W / 2, 270);
-        ctx.fillStyle = '#d6ccb2';
-        ctx.font = `15px ${SERIF}`;
-        ctx.fillText('ぴったり打ち返せた家には灯りがともる。まちがえると提灯の火が弱まり、四つ消えたらおしまい。', W / 2, 300);
-        ctx.fillText('Esc で一時停止 ／ M で音のオン・オフ', W / 2, 324);
-        if (save.best > 0) {
-          ctx.fillStyle = '#efe6cf';
-          ctx.font = `16px ${SERIF}`;
-          ctx.fillText(`さいこう ${save.best}点${save.cleared ? '（町内一周ずみ）' : ''}`, W / 2, 360);
-        }
-        // offset
-        ctx.font = `15px ${SERIF}`;
-        ctx.fillStyle = '#b9b09a';
-        ctx.fillText('音と打つタイミングのずれ調整（ワイヤレスイヤホンなどで遅れるとき ＋）', W / 2, 432);
-        for (const [b, s] of [
-          [BTN_MINUS, '−'],
-          [BTN_PLUS, '＋'],
-        ]) {
-          ctx.strokeStyle = 'rgba(233,226,207,0.6)';
-          ctx.lineWidth = 1.5;
-          roundRect(b.x, b.y, b.w, b.h, 6);
-          ctx.stroke();
-          ctx.fillStyle = '#efe6cf';
-          ctx.font = `bold 22px ${SERIF}`;
-          ctx.fillText(s, b.x + b.w / 2, b.y + 28);
-        }
-        ctx.font = `bold 20px ${SERIF}`;
-        ctx.fillText(`${save.offset > 0 ? '＋' : save.offset < 0 ? '−' : '±'}${Math.abs(save.offset)} ms`, W / 2, 479);
-        ctx.font = `12px ${SERIF}`;
-        ctx.fillStyle = '#9b927e';
-        ctx.fillText('（← → キーでも）', W / 2, 508);
-        const pulse = 0.775 + Math.sin(now * 4) * 0.225;
-        ctx.globalAlpha = pulse;
-        ctx.fillStyle = '#efe6cf';
-        ctx.font = `bold 22px ${SERIF}`;
-        ctx.fillText('タップ ／ Space ではじめる', W / 2, 560);
-        ctx.globalAlpha = 1;
-        soundButton();
       }
 
       function drawOver(now) {
@@ -1560,6 +1664,11 @@
       }
 
       function draw() {
+        poster.sync(state === 'title', save.muted);
+        if (!KIDS && state === 'title') {
+          drawPoster(performance.now() / 1000);
+          return;
+        }
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.fillStyle = '#0b1020';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -1581,7 +1690,7 @@
         drawPerson(LEAD_X, 1.06, '#6a3027', now, now - lastLeadHit, false, (bp + 0.5) % 1);
         if (state === 'playing' || state === 'paused' || state === 'over') drawBubble(now);
         if (tall && state === 'title') {
-          // No board yet: the snowy road runs on to the bottom of the window.
+          // こども向けのタイトル: No board yet: the snowy road runs on to the bottom of the window.
           ctx.fillStyle = '#8e9bb6';
           ctx.fillRect(0, 469, W, H);
         }

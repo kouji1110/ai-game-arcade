@@ -391,99 +391,6 @@
         height: 52px;
       }
 
-      /* ---- はじめの画面 ---- */
-      #title h1 {
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: 62px;
-        margin: 0;
-        text-align: center;
-        font-size: 54px;
-        font-weight: 800;
-        letter-spacing: 0.02em;
-      }
-      #title .date {
-        position: absolute;
-        left: 50%;
-        top: 26px;
-        transform: translateX(-50%);
-        height: 30px;
-        line-height: 30px;
-        padding: 0 14px;
-        border-radius: 999px;
-        background: var(--hi);
-        color: var(--on-hi);
-        text-align: center;
-        font-size: 14px;
-        font-weight: 800;
-        white-space: nowrap;
-      }
-      #title .rule {
-        display: none;
-      }
-      #title .how {
-        position: absolute;
-        left: 40px;
-        right: 40px;
-        top: 380px;
-        text-align: center;
-        font-size: 16px;
-        font-weight: 600;
-        line-height: 1.6;
-        color: var(--ink);
-      }
-      #title .btn {
-        position: absolute;
-        left: 70px;
-        width: 340px;
-        height: 58px;
-      }
-      #title .lvrow {
-        position: absolute;
-        left: 40px;
-        right: 40px;
-        top: 574px;
-        height: 44px;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 14px;
-        color: var(--ink-soft);
-      }
-      #title .lvrow .lab {
-        width: 82px;
-        font-weight: 700;
-      }
-      #title .lvrow .chip {
-        flex: 1;
-        padding: 0;
-        font-size: 16px;
-      }
-      #title .lvrow .chip[aria-pressed='true'] {
-        background: var(--ink);
-        color: var(--on-ink);
-      }
-      #title .lvrow .chip.sel {
-        outline: 3px solid var(--ink);
-        outline-offset: 2px;
-      }
-      #title .foot {
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: 624px;
-        text-align: center;
-        font-size: 11px;
-        color: var(--ink-soft);
-      }
-      #mini {
-        position: absolute;
-        width: 348px;
-        height: 348px;
-        transform-origin: 0 0;
-      }
-
       /* ---- 結果 ---- */
       #result .lead {
         position: absolute;
@@ -608,29 +515,195 @@
         width: 340px;
         height: 52px;
       }
+
+      /* はじめの画面（色と土台。形は title.css） */
+      :root {
+        --world: #c6b4f0;
+        --world-ink: #0f1014;
+        --world-soft: #b49eea;
+      }
+      #app {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+        line-height: 1.5;
+      }
+      #app #title {
+        position: absolute;
+        inset: 0;
+        box-sizing: border-box;
+        pointer-events: auto;
+      }
+      #title *,
+      .dlg * {
+        box-sizing: border-box;
+      }
+      :where(#title, .dlg) button {
+        background: none;
+        padding: 0;
+        color: inherit;
+        font-family: inherit;
+        border: 0;
+        margin: 0;
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #title [hidden],
+      .dlg[hidden] {
+        display: none !important;
+      }
+      /* 横長の画面では、題の行が折れない大きさに */
+      @media (min-aspect-ratio: 1/1) and (min-height: 461px) {
+        #title .poster-head h1 {
+          font-size: clamp(40px, min(14.5vmin, 7.6vw), 88px);
+        }
+      }
+      .dlg {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
+        background: rgba(15, 16, 20, 0.55);
+        font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+      }
+      .dlg-card {
+        width: min(400px, 100%);
+        background: #ffffff;
+        color: #0f1014;
+        border-radius: 24px;
+        padding: 20px;
+      }
+      .dlg h2 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 800;
+      }
+      .how {
+        list-style: none;
+        margin: 12px 0 0;
+        padding: 0;
+        display: grid;
+        gap: 10px;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.5;
+      }
+      .how li {
+        display: flex;
+        gap: 10px;
+      }
+      .how b {
+        flex: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #0f1014;
+        color: #ffffff;
+        font-size: 13px;
+        display: grid;
+        place-items: center;
+      }
+      .dlg .btns {
+        display: grid;
+        gap: 8px;
+        margin-top: 16px;
+      }
+      .dlg .btns button {
+        min-height: 50px;
+        border-radius: 999px;
+        font-size: 16px;
+        font-weight: 800;
+        background: #e6e8ec;
+        color: #0f1014;
+      }
+      .dlg .btns button.go {
+        background: #ffe500;
+      }
+      .dlg button:focus-visible {
+        outline: 3px solid #0f1014;
+        outline-offset: 2px;
+      }
+      @media (prefers-color-scheme: dark) {
+        .dlg-card {
+          background: #17181d;
+          color: #f3f4f6;
+        }
+        .how b {
+          background: #f3f4f6;
+          color: #0f1014;
+        }
+        .dlg .btns button {
+          background: #23252c;
+          color: #f3f4f6;
+        }
+        .dlg .btns button.go {
+          background: #ffe500;
+          color: #0f1014;
+        }
+        .dlg button:focus-visible {
+          outline-color: #f3f4f6;
+        }
+      }
+      #app {
+        pointer-events: auto;
+      }
+      #app[data-screen='title'] #stage {
+        display: none;
+      }
+      #title button.sel {
+        outline: 3px solid var(--world-ink);
+        outline-offset: 3px;
+      }
     </style>
+    <link rel="stylesheet" href="title.css" />
   </head>
   <body>
     <div id="live" class="sr" role="log" aria-live="polite" aria-relevant="additions"></div>
-    <div id="stage">
+    <div id="app" data-screen="title">
       <!-- title -->
-      <section id="title" class="screen">
-        <div class="date" id="tDate"></div>
-        <h1>まんなかの字</h1>
-        <div class="rule"></div>
-        <div id="mini" aria-hidden="true"></div>
-        <div class="how">矢印の向きに読むと、<br />四つとも熟語になる字を選ぼう</div>
-        <button class="btn dark" id="bDaily" style="top: 446px"></button>
-        <button class="btn" id="bPractice" style="top: 510px"></button>
-        <div class="lvrow" role="group" aria-label="れんしゅうのむずかしさ">
-          <span class="lab" id="lvLab">むずかしさ</span>
-          <button class="chip" type="button" data-lv="mix" aria-pressed="true">まぜる</button>
-          <button class="chip" type="button" data-lv="1" aria-pressed="false">1</button>
-          <button class="chip" type="button" data-lv="2" aria-pressed="false">2</button>
-          <button class="chip" type="button" data-lv="3" aria-pressed="false">3</button>
+      <section class="poster" id="title" aria-label="タイトル">
+        <div class="poster-head">
+          <h1>まんなか<br />の字</h1>
+          <p>四つとも熟語になる、<br />まんなかの1字は？</p>
         </div>
-        <div class="foot" id="tFoot"></div>
+        <div class="poster-art" aria-hidden="true">
+          <svg viewBox="0 0 390 330" preserveAspectRatio="xMidYMid meet" text-anchor="middle" font-weight="800" fill="#0f1014">
+            <rect x="144" y="0" width="102" height="102" rx="24" fill="#ffffff"/>
+            <text x="195" y="76" font-size="70">名</text>
+            <rect x="22" y="114" width="102" height="102" rx="24" fill="#ffffff"/>
+            <text x="73" y="190" font-size="70">友</text>
+            <rect x="266" y="114" width="102" height="102" rx="24" fill="#ffffff"/>
+            <text x="317" y="190" font-size="70">間</text>
+            <rect x="144" y="228" width="102" height="102" rx="24" fill="#ffffff"/>
+            <text x="195" y="304" font-size="70">気</text>
+            <rect x="144" y="114" width="102" height="102" rx="24" fill="#ffe500"/>
+            <path d="M195 99v20M188 112l7 7 7-7M195 213v20M188 226l7 7 7-7M121 165h20M134 158l7 7-7 7M243 165h20M256 158l7 7-7 7" fill="none" stroke="#0f1014" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="bDaily" type="button"></button>
+          <button class="poster-btn" id="bPractice" type="button"></button>
+          <div class="poster-row lvrow">
+            <span id="lvLab">むずかしさ</span>
+            <div class="poster-seg" role="group" aria-labelledby="lvLab">
+              <button type="button" data-lv="mix" aria-pressed="true">まぜる</button>
+              <button type="button" data-lv="1" aria-pressed="false">1</button>
+              <button type="button" data-lv="2" aria-pressed="false">2</button>
+              <button type="button" data-lv="3" aria-pressed="false">3</button>
+            </div>
+          </div>
+          <div class="poster-row">
+            <button class="poster-link" id="bHow" type="button">遊び方</button>
+            <span id="tFoot"></span>
+          </div>
+        </div>
       </section>
+    <div id="stage">
 
       <!-- play -->
       <section id="play" class="screen" hidden>
@@ -662,6 +735,21 @@
         <button class="btn" id="bR" style="top: 570px; width: 166px; left: 70px">れんしゅう (R)</button>
         <button class="btn" id="bT" style="top: 570px; width: 166px; left: 244px">はじめの画面へ</button>
       </section>
+    </div>
+    </div>
+    <div class="dlg" id="how" hidden>
+      <div class="dlg-card" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+        <h2 id="howTitle">きまりは3つ</h2>
+        <ol class="how">
+          <li><b>1</b><span>まんなかの□に入る1字を、6つから選ぶ</span></li>
+          <li><b>2</b><span>矢印の向きに読むと、四つとも熟語になる</span></li>
+          <li><b>3</b><span>今日の5問は、はやく、まちがえずに答えるほど高い点</span></li>
+        </ol>
+        <div class="btns">
+          <button type="button" class="go" id="howGo">はじめる</button>
+          <button type="button" id="howAlt" hidden></button>
+        </div>
+      </div>
     </div>
 
     <script src="puzzles.js"></script>
@@ -959,21 +1047,6 @@
         return k === 'top' || k === 'left' ? p[k][0] + p.c : p.c + p[k][0];
       }
 
-      // ---------- title mini cross ----------
-      (function miniCross() {
-        const m = $('mini');
-        m.style.width = m.style.height = '348px';
-        const cells = buildCross(m, 174, 174);
-        cells.top.firstChild.textContent = '名';
-        cells.left.firstChild.textContent = '友';
-        cells.right.firstChild.textContent = '間';
-        cells.bottom.firstChild.textContent = '気';
-        const s = 0.6;
-        m.style.transform = 'scale(' + s + ')';
-        m.style.left = (480 - 348 * s) / 2 + 'px';
-        m.style.top = '168px';
-      })();
-
       // ---------- state ----------
       let state = 'title'; // title | play | result
       let mode = 'daily';
@@ -1011,6 +1084,7 @@
 
       function show(name) {
         state = name;
+        $('app').dataset.screen = name;
         ['title', 'play', 'result'].forEach((n) => ($(n).hidden = n !== name));
       }
 
@@ -1018,13 +1092,12 @@
       function toTitle(focus) {
         show('title');
         const td = jstToday();
-        $('tDate').textContent = td.m + '月' + td.day + '日 (' + WD[td.wd] + ')';
         const d = loadDaily(td.ymd);
-        $('bDaily').innerHTML = '今日の5問<small>' + (d ? '今日は済み　' + d.marks + '　' + d.score + '点' + (currentStreak() >= 2 ? '　' + currentStreak() + '日続けています' : '') : '毎日かわる・タイムを競う') + '</small>';
-        $('bPractice').innerHTML = 'れんしゅう<small>好きなだけ・ヒントあり' + (practiceLv === 'mix' ? '' : '・' + lvText(practiceLv)) + '</small>';
-        document.querySelectorAll('#title .lvrow .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lv === practiceLv)));
-        $('tFoot').textContent =
-          (best > 0 ? '今日の5問 さいこう ' + best + '点' : '') + (best > 0 && bestStreak > 0 ? '　／　' : '') + (bestStreak > 0 ? 'れんしゅう 最長 ' + bestStreak + '問連続' : '') || (TOUCH ? '' : 'キーボード: 1・2 または 矢印とEnter　L でむずかしさ　M で音');
+        const st = currentStreak();
+        $('bDaily').innerHTML = '<b>今日の5問</b><span>' + (d ? '今日は済み・' + d.score + '点' : td.m + '月' + td.day + '日の問題') + '</span>';
+        $('bPractice').innerHTML = '<b>れんしゅう</b><span>' + (practiceLv === 'mix' ? 'ヒントあり' : lvText(practiceLv)) + '</span>';
+        document.querySelectorAll('#title [data-lv]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lv === practiceLv)));
+        $('tFoot').textContent = st >= 2 ? st + '日続けています' : best > 0 ? 'さいこう ' + best + '点' : bestStreak > 0 ? '最長 ' + bestStreak + '問連続' : '';
         $('bDaily').classList.toggle('sel', kb && titleSel === 0);
         $('bPractice').classList.toggle('sel', kb && titleSel === 1);
         if (focus === true) focusEl($('bDaily'));
@@ -1338,15 +1411,66 @@
       }
 
       // ---------- wiring ----------
+      // ---- きまり（初めての人に1回。あとは「遊び方」から） ----
+      const howBox = document.getElementById('how');
+      const howGo = document.getElementById('howGo');
+      const howAlt = document.getElementById('howAlt');
+      let howThen = null;
+      let howAltThen = null;
+      function openHow(then, altText, altThen) {
+        howThen = then;
+        howAltThen = altThen || null;
+        howGo.textContent = then ? 'はじめる' : 'とじる';
+        howAlt.hidden = !altThen;
+        howAlt.textContent = altText || '';
+        howBox.hidden = false;
+        howGo.focus({ preventScroll: true });
+      }
+      function closeHow() {
+        howBox.hidden = true;
+        if (document.activeElement) document.activeElement.blur();
+      }
+      howGo.addEventListener('click', () => {
+        const f = howThen;
+        closeHow();
+        if (f) f();
+      });
+      howAlt.addEventListener('click', () => {
+        const f = howAltThen;
+        closeHow();
+        if (f) f();
+      });
+      howBox.addEventListener('click', (e) => {
+        if (e.target === howBox) closeHow();
+      });
+      howBox.addEventListener('keydown', (e) => {
+        e.stopPropagation();
+        if (e.key === 'Escape') closeHow();
+      });
+      function withRules(go, altText, altThen) {
+        let seen = best > 0 || bestStreak > 0 || loadDays().length > 0 || lsGet(SLUG + ':daily') !== null;
+        try {
+          seen = seen || localStorage.getItem('mannaka-no-ji:rules') === '1';
+          localStorage.setItem('mannaka-no-ji:rules', '1');
+        } catch (e) {}
+        if (seen) return go();
+        openHow(go, altText, altThen);
+      }
+      const playDaily = () => withRules(startDaily, 'れんしゅうをしてから', startPractice);
+      const playPractice = () => withRules(startPractice);
       $('bDaily').addEventListener('click', () => {
         sfx('tap');
-        startDaily();
+        playDaily();
       });
       $('bPractice').addEventListener('click', () => {
         sfx('tap');
-        startPractice();
+        playPractice();
       });
-      document.querySelectorAll('#title .lvrow .chip').forEach((b) =>
+      $('bHow').addEventListener('click', () => {
+        sfx('tap');
+        openHow(null);
+      });
+      document.querySelectorAll('#title [data-lv]').forEach((b) =>
         b.addEventListener('click', () => {
           sfx('tap');
           setPracticeLv(b.dataset.lv);
@@ -1374,6 +1498,7 @@
 
       window.addEventListener('keydown', (e) => {
         if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (!howBox.hidden) return;
         const k = e.key;
         // A focused button handles Enter/Space itself.
         if ((k === 'Enter' || k === ' ') && e.target instanceof HTMLButtonElement) return;
@@ -1388,8 +1513,8 @@
             sfx('tap');
             return setPracticeLv(LVS[(LVS.indexOf(practiceLv) + 1) % 4]);
           }
-          if (k === '1' || k === 'd' || k === 'D') return startDaily();
-          if (k === '2' || k === 'p' || k === 'P') return startPractice();
+          if (k === '1' || k === 'd' || k === 'D') return playDaily();
+          if (k === '2' || k === 'p' || k === 'P') return playPractice();
           if (k === 'ArrowUp' || k === 'ArrowDown') {
             kb = true;
             titleSel = 1 - titleSel;
@@ -1397,7 +1522,7 @@
             toTitle();
           } else if (k === 'Enter' || k === ' ') {
             sfx('tap');
-            titleSel === 0 ? startDaily() : startPractice();
+            titleSel === 0 ? playDaily() : playPractice();
           }
         } else if (state === 'play') {
           if (k === 'Escape') {

@@ -6,34 +6,44 @@
     <meta name="color-scheme" content="light dark" />
     <title>降水確率</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="title.css" />
   </head>
   <body>
     <div id="app" data-screen="title">
       <!-- タイトル -->
-      <section class="screen scroll" id="title" aria-label="タイトル">
-        <div class="col">
-          <div class="hero" aria-hidden="true" id="heroScene"></div>
+      <section class="screen poster" id="title" aria-label="タイトル">
+        <div class="poster-head">
           <h1>降水確率</h1>
-          <p class="lead">山の町の放送係になって、毎晩<br />「あしたの降水確率」を言います。</p>
-          <ol class="how">
-            <li><b>1</b><span>夕方の空と町のようすを見る</span></li>
-            <li><b>2</b><span>あした降る確率を、0〜100%で言う</span></li>
-            <li><b>3</b><span>当たれば高い点。<em>言い切って外す</em>と大きく減る</span></li>
-          </ol>
-          <div class="menu">
-            <button class="big primary" id="goDaily">
-              <span class="big-t">今日の7日</span>
-              <span class="big-s" id="dailySub">今日はだれでも同じ空</span>
-            </button>
-            <button class="big" id="goFree">
-              <span class="big-t">14日つづける</span>
-              <span class="big-s" id="freeSub">毎回ちがう空</span>
-            </button>
-          </div>
-          <p class="streak" id="streakLine" hidden></p>
-          <div class="title-foot">
-            <button class="link" id="goHelp">点のつき方</button>
-            <button class="link" id="goHonest" hidden>言った%と、降ったわりあい</button>
+          <p>夕方の空を見て、<br />あしたの雨を%で言う。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true">
+          <svg viewBox="0 0 390 330" preserveAspectRatio="xMidYMid meet">
+            <!-- 夕焼け -->
+            <path d="M0 300A195 195 0 0 1 390 300Z" fill="#6a5288" />
+            <path d="M32 300A163 163 0 0 1 358 300Z" fill="#ef8a55" />
+            <path d="M68 300A127 127 0 0 1 322 300Z" fill="#f6b26b" />
+            <!-- 暈のかかった月 -->
+            <circle cx="312" cy="66" r="52" fill="none" stroke="#f4efd9" stroke-width="9" opacity="0.4" />
+            <circle cx="312" cy="66" r="24" fill="#f4efd9" />
+            <!-- 山と笠雲 -->
+            <path d="M0 300C14 240 38 214 60 214L112 248 150 232V300ZM240 300L318 196 356 232 390 210 470 262 540 228 700 300Z" fill="#4a548c" />
+            <path d="M22 300 160 92Q174 74 188 92L352 300Z" fill="#151a38" />
+            <path d="M94 92C96 72 122 70 136 72C142 46 206 44 214 70C236 66 262 74 258 92C256 108 228 104 214 102C190 110 156 110 138 102C118 108 92 108 94 92Z" fill="#eef0f8" />
+            <path d="M118 52C124 36 152 38 160 36C170 22 202 24 208 38C228 36 240 46 232 54C200 62 150 62 118 52Z" fill="#eef0f8" />
+            <!-- 町（地面は画面の左右の端まで） -->
+            <path d="M-1400 292H1800V1600H-1400Z" fill="#0c0f24" />
+            <g fill="#0c0f24"><path d="M34 300V266l23-22 23 22V300Z" /><path d="M86 300V242l28-26 28 26V300Z" /><path d="M150 300V272l21-20 21 20V300Z" /><path d="M236 300V254l31-30 31 30V300Z" /><path d="M304 300V232l24-24 24 24V300Z" /><path d="M360 300V264l29-26 29 26V300Z" /><path d="M254 240h13v30h-13zM420 300v-44l26-18 26 18v44Z" /></g>
+            <path d="M262 232q-12-12 2-22t2-24" fill="none" stroke="#eef0f8" stroke-width="7" stroke-linecap="round" opacity="0.55" />
+            <g fill="#ffe500"><rect x="50" y="276" width="11" height="12" rx="2" /><rect x="100" y="254" width="11" height="12" rx="2" /><rect x="118" y="254" width="11" height="12" rx="2" /><rect x="100" y="278" width="11" height="12" rx="2" /><rect x="164" y="282" width="11" height="12" rx="2" /><rect x="252" y="264" width="11" height="12" rx="2" /><rect x="274" y="264" width="11" height="12" rx="2" /><rect x="320" y="244" width="11" height="12" rx="2" /><rect x="320" y="270" width="11" height="12" rx="2" /><rect x="378" y="276" width="11" height="12" rx="2" /><rect x="398" y="276" width="11" height="12" rx="2" /></g>
+          </svg>
+        </div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="goDaily"><b>今日の7日</b><span id="dailySub">今日はだれでも同じ空</span></button>
+          <button class="poster-btn" id="goFree"><b>14日つづける</b><span id="freeSub">毎回ちがう空</span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goHelp">点のつき方</button>
+            <button class="poster-link" id="goHonest" hidden>言った%のふり返り</button>
+            <span id="streakLine" hidden></span>
           </div>
         </div>
       </section>

@@ -495,20 +495,43 @@ function finish() {
 // ---------- タイトル ----------
 function toTitle() {
   const today = loadToday();
-  $('dailySub').textContent = today ? '今日は済み ' + today.score + '点・もう一度遊べます（点は最初の1回）' : '今日はだれでも同じ空';
+  $('dailySub').textContent = today ? '今日は済み ' + today.score + '点' : '今日はだれでも同じ空';
+  $('goDaily').classList.toggle('main', !today);
+  $('goFree').classList.toggle('main', !!today);
   const best = loadBest();
-  $('freeSub').textContent = best ? '毎回ちがう空・さいこう ' + best + '点' : '毎回ちがう空';
+  $('freeSub').textContent = best ? 'さいこう ' + best + '点' : '毎回ちがう空';
   const st = currentStreak();
   const sl = $('streakLine');
   sl.hidden = !loadDays().length;
-  sl.textContent = st >= 2 ? st + '日続けています' : '今日の7日を、' + loadDays().length + '日やりました';
+  sl.textContent = st >= 2 ? st + '日続けています' : '今日の7日を' + loadDays().length + '日';
   $('goHonest').hidden = !histRows(loadHist()).length;
   show('title');
 }
 
 // ---------- 紙（遊び方・正直さ） ----------
 let sheetBack = null;
+let sheetGo = null; // きまりを出している間だけ、Enter で始められる
+/** はじめての人にだけ、遊ぶ前にきまりを1回出す。 */
+function begin(mode) {
+  const seen = lsGet(SLUG + ':rules') === '1' || loadDays().length > 0 || loadBest() > 0 || loadHist() !== null || lsGet(SLUG + ':today') !== null || lsGet('arcade:record:' + SLUG) !== null;
+  lsSet(SLUG + ':rules', '1');
+  if (seen) return start(mode);
+  openSheet(
+    '<h2 id="sheetTitle">きまりは3つ</h2><ol class="how">' +
+    '<li><b>1</b><span>夕方の空と町のようすを見る</span></li>' +
+    '<li><b>2</b><span>あした降る確率を、0〜100%で言う</span></li>' +
+    '<li><b>3</b><span>当たれば高い点。<em>言い切って外す</em>と大きく減る</span></li>' +
+    '</ol><button class="go" id="sheetGo">はじめる</button>',
+  );
+  sheetGo = () => {
+    closeSheet();
+    start(mode);
+  };
+  $('sheetGo').addEventListener('click', sheetGo);
+  $('sheetGo').focus({ preventScroll: true });
+}
 function openSheet(html) {
+  sheetGo = null;
   sheetBack = document.activeElement;
   $('sheetCard').innerHTML = html + '<button class="go" id="sheetClose">とじる</button>';
   $('sheet').hidden = false;
@@ -565,8 +588,8 @@ function buildScale() {
 }
 
 // ---------- 入力 ----------
-$('goDaily').addEventListener('click', () => start('daily'));
-$('goFree').addEventListener('click', () => start('free'));
+$('goDaily').addEventListener('click', () => begin('daily'));
+$('goFree').addEventListener('click', () => begin('free'));
 $('goHelp').addEventListener('click', () => openSheet(helpHtml()));
 $('goHonest').addEventListener('click', () => openSheet('<h2 id="sheetTitle">言った%と、本当に降ったわりあい</h2>' + honestHtml()));
 $('btnHome').addEventListener('click', toTitle);
@@ -582,7 +605,8 @@ window.addEventListener('keydown', (e) => {
   if (!$('sheet').hidden) {
     if (e.key === 'Escape' || e.key === 'Enter') {
       e.preventDefault();
-      closeSheet();
+      if (e.key === 'Enter' && sheetGo && document.activeElement === $('sheetGo')) sheetGo();
+      else closeSheet();
     }
     return;
   }
@@ -610,16 +634,5 @@ window.addEventListener('keydown', (e) => {
 
 buildScale();
 setSound(soundOn);
-$('heroScene').innerHTML = sceneSvg(
-  [
-    { id: 'sunset', s: 0 },
-    { id: 'moon', s: 0 },
-    { id: 'kasagumo', s: 0 },
-    { id: 'wind', s: 0 },
-    { id: 'contrail', s: 0 },
-  ],
-  360,
-  150,
-);
 publishRecord();
 toTitle();

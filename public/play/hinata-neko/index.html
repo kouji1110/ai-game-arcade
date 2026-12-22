@@ -6,62 +6,78 @@
     <meta name="color-scheme" content="light dark" />
     <title>ひなたねこ</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="title.css" />
   </head>
   <body>
     <div id="app" data-screen="title">
       <!-- タイトル -->
-      <section class="screen" id="title" aria-label="タイトル">
-        <div class="title-in">
-          <div class="hero" aria-hidden="true">
-            <svg viewBox="0 0 120 120">
-              <rect x="0" y="0" width="60" height="60" rx="14" fill="var(--r0)" />
-              <rect x="60" y="0" width="60" height="60" rx="14" fill="var(--r1)" />
-              <rect x="0" y="60" width="60" height="60" rx="14" fill="var(--r2)" />
-              <rect x="60" y="60" width="60" height="60" rx="14" fill="var(--r3)" />
-              <use href="#neko" x="66" y="8" width="48" height="48" fill="var(--cat)" />
-              <use href="#neko" x="6" y="66" width="48" height="48" fill="var(--cat)" />
-              <path d="M10 10l14 14M24 10 10 24" stroke="var(--cat)" stroke-width="3" stroke-linecap="round" opacity=".5" />
-              <path d="M96 96l14 14M110 96l-14 14" stroke="var(--cat)" stroke-width="3" stroke-linecap="round" opacity=".5" />
-            </svg>
-          </div>
+      <section class="screen poster" id="title" aria-label="タイトル">
+        <div class="poster-head">
           <h1>ひなたねこ</h1>
-          <p class="lead">色のちがう<b>ひなた</b>に、ねこを1匹ずつ。<br />ねこどうしは、くっつくのがきらいです。</p>
-          <ol class="how">
-            <li><b>1</b>どの横の列・縦の列・色のひなたにも、ねこは1匹だけ</li>
-            <li><b>2</b>ねこどうしは、となりに置けない（ななめも）</li>
-            <li><b>3</b>1回押すと ×、2回で ねこ。な&#8288;ぞると × をまとめて付けられる</li>
-          </ol>
-          <div class="menu">
-            <button class="big primary" id="goDaily">
-              <span class="big-t">今日の問題</span>
-              <span class="big-s" id="dailySub">3問・今日はだれでも同じ問題</span>
-            </button>
-            <button class="big" id="goEndless">
-              <span class="big-t">どんどん遊ぶ</span>
-              <span class="big-s" id="endlessSub">盤がだんだん大きくなる</span>
-            </button>
-            <div class="from" id="paceRow">
-              <span id="paceLabel">レベルを</span>
-              <div class="seg" role="group" aria-labelledby="paceLabel" id="paceSeg">
-                <button data-pace="up" aria-pressed="true">上げていく</button>
-                <button data-pace="keep" aria-pressed="false">このまま</button>
-              </div>
-            </div>
-            <div class="from">
-              <span id="autoLabel">置けないマスの ×</span>
-              <div class="seg" role="group" aria-labelledby="autoLabel" id="autoSeg">
-                <button data-auto="on" aria-pressed="true">自動でつく</button>
-                <button data-auto="off" aria-pressed="false">自分でつける</button>
-              </div>
-            </div>
-            <div class="from" id="fromRow" hidden>
-              <span id="fromLabel">はじめるレベル</span>
-              <div class="seg" role="group" aria-labelledby="fromLabel" id="fromSeg"></div>
+          <p>色のちがうひなたに、<br />ねこを1匹ずつ。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true">
+          <svg viewBox="0 0 390 330" preserveAspectRatio="xMidYMid meet">
+            <!-- 窓からさした、色のちがうひなた -->
+            <path d="M74 14H232L210 134H52Z" fill="#ffd25c" />
+            <path d="M246 14H420L398 134H224Z" fill="#ffb3a1" />
+            <path d="M46 146H266L232 322H12Z" fill="#fff0bd" />
+            <path d="M280 146H440L406 322H246Z" fill="#ffd25c" />
+            <g fill="#0f1014">
+              <!-- すわっているねこ -->
+              <path d="M112 132C108 98 120 76 140 76S172 98 170 132Z" />
+              <path d="M118 46 121 14 138 34H144L161 14 164 46C166 66 156 78 141 78S116 66 118 46Z" />
+              <path d="M164 130C188 134 200 118 190 100" fill="none" stroke="#0f1014" stroke-width="11" stroke-linecap="round" />
+              <g fill="#ffd25c"><ellipse cx="131" cy="49" rx="5" ry="7" /><ellipse cx="152" cy="49" rx="5" ry="7" /></g>
+              <!-- おなかを見せてのびるねこ -->
+              <g transform="translate(320 74) rotate(-14)">
+                <ellipse cx="4" cy="6" rx="46" ry="23" />
+                <circle cx="-44" cy="0" r="23" />
+                <path d="M-64 -10-70 -36-48 -22ZM-36 -22-18 -36-22 -8Z" />
+                <g fill="none" stroke="#0f1014" stroke-width="11" stroke-linecap="round">
+                  <path d="M-12 -10-20 -38M10 -12 16 -40M34 -6 54 -28M44 14C66 20 76 8 74 -6" />
+                </g>
+                <path d="M-57 0q6 6 12 0M-39 0q6 6 12 0" fill="none" stroke="#ffb3a1" stroke-width="3.5" stroke-linecap="round" />
+              </g>
+              <!-- 大きく丸くなって寝るねこ -->
+              <path d="M62 262C62 204 108 170 160 170S246 212 244 260C243 290 222 304 190 304H96C74 304 62 288 62 262Z" />
+              <path d="M54 232 56 176 92 205C103 202 115 202 124 205L160 178 159 236C159 270 136 292 106 292S54 268 54 232Z" />
+              <g fill="none" stroke-linecap="round">
+                <path d="M54 250C50 280 72 296 106 294C132 292 152 280 159 252" stroke="#fff0bd" stroke-width="4" />
+                <path d="M236 270C232 300 196 306 138 303" stroke="#fff0bd" stroke-width="31" />
+                <path d="M236 270C232 300 196 306 138 303" stroke="#0f1014" stroke-width="23" />
+                <path d="M72 242q12 11 24 0M118 242q12 11 24 0" stroke="#fff0bd" stroke-width="5" />
+              </g>
+              <path d="M100 260h14l-7 8Z" fill="#ffb3a1" />
+              <g fill="none" stroke="#0f1014" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M258 204h22l-22 24h22" />
+                <path d="M292 170h16l-16 17h16" />
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="goDaily"><b>今日の問題</b><span id="dailySub">3問・だれでも同じ問題</span></button>
+          <button class="poster-btn" id="goEndless"><b>どんどん遊ぶ</b><span id="endlessSub">盤がだんだん大きくなる</span></button>
+          <div class="poster-row" id="paceRow">
+            <span id="paceLabel">レベルを</span>
+            <div class="poster-seg" role="group" aria-labelledby="paceLabel" id="paceSeg">
+              <button data-pace="up" aria-pressed="true">上げていく</button>
+              <button data-pace="keep" aria-pressed="false">このまま</button>
             </div>
           </div>
-          <p class="streak" id="streakLine" hidden></p>
-          <div class="title-foot">
-            <button class="link" id="goHelp">遊び方</button>
+          <div class="poster-row" id="fromRow" hidden>
+            <span id="fromLabel">レベル</span>
+            <div class="poster-seg" role="group" aria-labelledby="fromLabel" id="fromSeg"></div>
+          </div>
+          <div class="poster-row">
+            <span id="autoLabel">×を</span>
+            <div class="poster-seg" role="group" aria-labelledby="autoLabel" id="autoSeg">
+              <button data-auto="on" aria-pressed="true">自動で</button>
+              <button data-auto="off" aria-pressed="false">自分で</button>
+            </div>
+            <button class="poster-link" id="goHelp">遊び方</button>
+            <span id="streakLine" hidden></span>
           </div>
         </div>
       </section>

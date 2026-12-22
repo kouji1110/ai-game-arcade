@@ -108,7 +108,7 @@
   // ---- 音（sound.js） ----
   function renderSound() {
     const on = SND.isOn();
-    $('btnSound').innerHTML = SND.icon() + (on ? '音 オン' : '音 オフ');
+    $('btnSound').textContent = on ? '音 入' : '音 切';
     $('btnSound').setAttribute('aria-pressed', String(on));
     $('btnMute').innerHTML = SND.icon();
     $('btnMute').setAttribute('aria-label', on ? '音を消す（いまはオン）' : '音を出す（いまはオフ）');
@@ -310,7 +310,7 @@
   }
   function showPlay() {
     screen = 'play';
-    stopDemo();
+    $('app').dataset.screen = 'play';
     $('title').hidden = true;
     $('play').hidden = false;
   }
@@ -615,42 +615,13 @@
     closeSheet();
     if (act === 'title') showTitle();
     else if (act === 'endless') startEndless(level);
+    else if (act === 'daily') startDaily();
   });
 
   // ---- タイトル ----
-  let demoTimer = 0;
-  function stopDemo() {
-    clearInterval(demoTimer);
-    demoTimer = 0;
-  }
-  function startDemo() {
-    stopDemo();
-    const p = G.generate({ cols: 4, rows: 4, holes: 1, walls: 2, rounds: 2 }, 20261215);
-    const demo = B.create($('demo'), p);
-    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let len = still ? p.n : 1;
-    let wait = 0;
-    const draw = () => demo.update({ path: p.solution.slice(0, len), stranded: null, home: len - 1 >= p.half, hintCell: -1, badFrom: 0, solved: false });
-    draw();
-    if (still) return;
-    demoTimer = setInterval(() => {
-      if (wait > 0) {
-        if (--wait === 0) {
-          len = 1;
-          draw();
-        }
-        return;
-      }
-      len++;
-      draw();
-      if (len === p.n) {
-        demo.celebrate(p.solution);
-        wait = 7;
-      }
-    }, 300);
-  }
   function showTitle() {
     screen = 'title';
+    $('app').dataset.screen = 'title';
     stopClock();
     closeSheet();
     $('play').hidden = true;
@@ -660,29 +631,21 @@
     const done = days.includes(today);
     const st = streak();
     const rec = dailyLog[today];
-    let sub = '毎日かわる3つの町。だれでも同じ問題';
-    if (done) sub = '今日は済み' + (rec ? ' ' + fmtTime(rec.ms) : '') + (st >= 2 ? '・' + st + '日続けています' : '');
-    else if (st >= 2) sub = st + '日続けています。' + (days.includes(shiftYmd(today, -1)) ? '今日はまだ' : '今日やればつながります');
-    else if (st === 1) sub = '今日やると2日続きます';
+    let sub = 'だれでも同じ問題';
+    if (done) sub = '今日は済み' + (rec ? ' ' + fmtTime(rec.ms) : '');
+    else if (st >= 2) sub = st + '日続けています';
+    else if (st === 1) sub = '今日で2日続きます';
     $('dailySub').textContent = sub;
-    $('btnDaily').classList.toggle('done', done);
+    $('btnDaily').classList.toggle('main', !done);
+    $('btnEndless').classList.toggle('main', done);
     const week = $('week');
     week.innerHTML = '';
     if (days.length) {
-      const label = document.createElement('span');
-      label.textContent = 'この7日';
-      week.appendChild(label);
       for (let i = 6; i >= 0; i--) {
         const dot = document.createElement('i');
         if (days.includes(shiftYmd(today, -i))) dot.className = 'done';
         if (i === 0) dot.classList.add('today');
         week.appendChild(dot);
-      }
-      if (done) {
-        const note = document.createElement('span');
-        note.textContent = 'もう一度も遊べます';
-        note.className = 'note';
-        week.appendChild(note);
       }
       week.setAttribute('aria-label', 'この7日のうち、' + [0, 1, 2, 3, 4, 5, 6].filter((i) => days.includes(shiftYmd(today, -i))).length + '日遊びました');
     }
@@ -691,15 +654,14 @@
     if (pace === 'up' && !levelChosen) level = best + 1;
     renderLevel();
     renderSound();
-    startDemo();
     warm(() => {
       dailyPuzzle(today, 0);
       levelPuzzle(level);
     });
   }
   function renderLevel() {
-    if (pace === 'keep') $('endlessSub').textContent = 'Lv.' + level + 'のまま、次々に出てくる';
-    else $('endlessSub').textContent = best > 0 ? 'Lv.' + level + ' から（さいこう Lv.' + best + '）' : 'やさしい町から、だんだんむずかしく';
+    if (pace === 'keep') $('endlessSub').textContent = 'Lv.' + level + 'のまま';
+    else $('endlessSub').textContent = best > 0 ? 'さいこう Lv.' + best : 'だんだんむずかしく';
     for (const b of $('paceSeg').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.pace === pace));
     $('stepLabel').textContent = pace === 'keep' ? '遊ぶ町' : 'はじめる町';
     $('stepper').hidden = best < 1;
@@ -717,9 +679,28 @@
     showTitle();
   }
 
+  // ---- はじめての人には、今日の町へ行く前に、遊び方を1回だけ出す ----
+  // （どんどん遊ぶの Lv.1 は、町の中で教えるので出さない）
+  function beginDaily() {
+    const played = load('rules', 0) || loadDays().length > 0 || best > 0 || Object.keys(dailyLog).length > 0 || seen.length > 0;
+    save('rules', 1);
+    if (played) return startDaily();
+    openSheet(
+      '<h2>遊び方</h2>' +
+        '<ul class="rules">' +
+        '<li>' + B.icon('home') + '<div><b>黄色い丸の家から出発</b><span>となりの家へ指でなぞると、道がのびます。</span></div></li>' +
+        '<li>' + B.icon('house') + '<div><b>全部の家に1回ずつ</b><span>全部の家にとどけたら、できあがり。</span></div></li>' +
+        '</ul>' +
+        '<div class="actions"><button class="btn primary" type="button" data-act="daily">はじめる</button></div>',
+    );
+  }
+
   // ---- ボタン ----
-  $('btnDaily').addEventListener('click', startDaily);
-  $('btnEndless').addEventListener('click', () => startEndless(level));
+  $('btnDaily').addEventListener('click', beginDaily);
+  $('btnEndless').addEventListener('click', () => {
+    save('rules', 1);
+    startEndless(level);
+  });
   $('lvDown').addEventListener('click', () => {
     if (level > 1) level--;
     levelChosen = true;
@@ -810,7 +791,10 @@
       return;
     }
     if (screen === 'title') {
-      if (press) startDaily();
+      if (press) {
+        e.preventDefault();
+        beginDaily();
+      }
       return;
     }
     if (key in DIRS) return moveDir(DIRS[key]);

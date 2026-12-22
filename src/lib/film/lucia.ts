@@ -100,9 +100,9 @@ const plugs = (t: number) => {
   return a.map((p, j) => lerp(p, b[j], m) + (j % 2 ? Math.sin(m * Math.PI) * 60 : 0)) as [number, number, number, number];
 };
 const HAT: Pick<Figure, 'headphones'> = { headphones: true };
-const TERUYO = { skin: '#e3b48e', robe: '#33507d', trim: '#f0e3cd', head: 'bob', hair: '#17141a', cut: 'dress' } as const;
+const TERUYO = { skin: '#e3b48e', robe: '#33507d', trim: '#f0e3cd', head: 'bob', hair: '#17141a', cut: 'dress', look: { wide: 1.1, long: 0.96, jaw: 0.45, eyes: 'narrow', brow: 0.8, glasses: '#2a2630', stout: 0.94 } } as const;
 /** The young man with the brother's old number: an orange striped jumper, so that he is known again. */
-const EMILIO = { skin: '#bd8560', robe: '#e2702c', trim: '#fff4dc', pattern: 'bands', head: 'short', hair: '#1d1716', cut: 'trousers' } as const;
+const EMILIO = { skin: '#bd8560', robe: '#e2702c', trim: '#fff4dc', pattern: 'bands', head: 'short', hair: '#1d1716', cut: 'trousers', look: { wide: 0.9, long: 1.08, jaw: 0.3, nose: 'long', eyes: 'droop', brow: 2, beard: 'stubble', stout: 0.9 } } as const;
 /** His house is not the brother's: another wall, another frame. */
 const EMILIOS = { wall: '#3f6b62', frame: '#d9c79a' };
 /** A wall clock at `minutes` past eight. */
@@ -131,10 +131,11 @@ const HOME = { x: -440, y: -250, w: 250, h: 330 };
 const HIS = { x: 190, y: -250, w: 250, h: 330 };
 const between = (id: 'dark' | 'eight' | 'thursday' | undefined) => (t: number, v: View): Pt[] => {
   const mid = Array.from({ length: 81 }, (_, i) => {
-    const x = lerp(-170, 170, i / 80);
-    return [x, -60 + 4 * (i / 80) * (1 - i / 80) * 78 + (id ? pulse(id, t, x, -170, 170, 20) : Math.sin(x / 11 + t * 6) * 3 * Math.abs(Math.sin(t * 1.3)))] as Pt;
+    const x = lerp(-160, 160, i / 80);
+    return [x, -60 + 4 * (i / 80) * (1 - i / 80) * 78 + (id ? pulse(id, t, x, -160, 160, 20) : Math.sin(x / 11 + t * 6) * 3 * Math.abs(Math.sin(t * 1.3)))] as Pt;
   });
-  return [[-wide(v), 150], [-480, 150], [-480, -60], ...mid, [480, -60], [480, 150], [wide(v), 150]];
+  // Along the wall under the window and up beside it: a wire over the panes would strike the people through.
+  return [[-wide(v), 150], [-480, 150], [-480, 112], [-160, 112], [-160, -60], ...mid, [160, -60], [160, 112], [480, 112], [480, 150], [wide(v), 150]];
 };
 function twoWindows(ctx: Ctx, t: number, a: number, v: View, hers: string, his: string, him?: () => void, theirs = { wall: '#55606b', frame: '#2c2a2c' }, her?: () => void) {
   ctx.globalAlpha = a;
@@ -338,8 +339,8 @@ const shots: Shot[] = [
         ctx.globalAlpha = a * 0.25; disc(ctx, x, y + 14, 26, LAMP); ctx.globalAlpha = a; disc(ctx, x, y + 14, 9, '#fff0c4');
       }
       const singing = t > 2 && t < 8.4 ? Math.abs(Math.sin(t * 3.1)) * 0.9 : 0;
-      person(ctx, { ...LOOKS.tito, hair: '#2a1d1a', head: 'short', x: -400, y: 262, h: 390, face: 1, robe: '#2d2b36', trim: CREAM, near: [12, -46], smile: 0.8, t: t + 2 });
-      person(ctx, { ...LOOKS.rosa, x: -290, y: 266, h: 372, face: 1, robe: '#fbf6ea', trim: '#e3d6bd', head: 'bob', near: [14, -50], smile: 0.9, t: t + 1 });
+      person(ctx, { ...LOOKS.tito, look: { wide: 0.92, long: 1.1, jaw: 0.8, nose: 'hook', eyes: 'narrow', brow: 1.9 }, hair: '#2a1d1a', head: 'short', x: -400, y: 262, h: 390, face: 1, robe: '#2d2b36', trim: CREAM, near: [12, -46], smile: 0.8, t: t + 2 });
+      person(ctx, { ...LOOKS.rosa, look: { wide: 1.02, jaw: 0.1, eyes: 'round', brow: 0.7 }, x: -290, y: 266, h: 372, face: 1, robe: '#fbf6ea', trim: '#e3d6bd', head: 'bob', near: [14, -50], smile: 0.9, t: t + 1 });
       person(ctx, { ...LOOKS.rosa, x: 400, y: 262, h: 372, face: -1, near: [14, -52], far: [16, -52], nod: 0.05, smile: 0.5, t: t + 3 });
       person(ctx, { ...LOOKS.young, x: 285, y: 266, h: 378, face: -1, robe: '#c98a2e', near: [10, -50], smile: 0.3, t });
       box(ctx, -62, 226, 124, 44, 4, DARKWOOD);
