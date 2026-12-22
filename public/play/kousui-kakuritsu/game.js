@@ -501,7 +501,7 @@ function toTitle() {
   show('title');
 }
 
-// ---------- 紙（見かた・正直さ） ----------
+// ---------- 紙（遊び方・正直さ） ----------
 let sheetBack = null;
 function openSheet(html) {
   sheetBack = document.activeElement;

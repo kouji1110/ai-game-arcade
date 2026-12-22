@@ -20,7 +20,7 @@ interface Props {
 }
 
 const { game } = Astro.props;
-const { title, titleKana, description, tags, publishedAt, aiTools, controls, thumbnail, ogImage: ogFile, aspectRatio, fill } = game.data;
+const { title, titleKana, description, tags, publishedAt, aiTools, controls, thumbnail, ogImage: ogFile, aspectRatio, fill, zoom } = game.data;
 const base = import.meta.env.BASE_URL;
 const src = playPath(base, game.id);
 const [w, h] = aspectRatio.split(':');
@@ -47,9 +47,9 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
   </div>
 
   <div class="stage" id="stage">
-  <div class="player" id="player" transition:name={`game-${game.id}`} data-wide={String(isWide)} data-fill={fill ? 'true' : undefined} style={`--ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
+  <div class="player" id="player" transition:name={`game-${game.id}`} data-wide={String(isWide)} data-fill={fill ? 'true' : undefined} data-zoom={zoom ? 'true' : undefined} style={`--ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
     {/* Phones and tablets: a picture and a button. The game opens over the whole screen,
-        so a finger scrolling the page never lands on the game (see .play-layer in games.css). */}
+        so a finger scrolling the page never lands on the game (see .play-layer in game-play.css). */}
     <a class="play-cover" id="play-cover" href={src}>
       {thumbnail && <img src={thumbnailPath(base, game.id, thumbnail)} alt="" decoding="async" />}
       <span class="play-cover-row">
@@ -62,6 +62,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
         <button type="button" id="play-close"><span aria-hidden="true">←</span> とじる</button>
         <span class="play-bar-title">{title}</span>
         <span class="play-bar-here" data-here-mini hidden></span>
+        <button type="button" class="play-send" id="play-send" hidden>結果を送る</button>
       </div>
       <div class="play-frame">
         <iframe
@@ -72,6 +73,16 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       </div>
       {/* 今日の問題を解き終えた直後に、何人目かをゲームの上に出す (see onPage below). */}
       <p class="solved-note" data-solved-note role="status" hidden></p>
+      {/* 遊び終えたその画面から送る: the picture that will be sent, and what to do with it. */}
+      <div class="send-sheet" id="send-sheet" role="group" aria-label="結果を送る" hidden>
+        <canvas id="send-canvas" role="img"></canvas>
+        <p class="send-note" id="send-note" role="status"></p>
+        <div class="send-row">
+          <button type="button" class="btn btn-hi" id="send-image">画像で送る</button>
+          <button type="button" class="btn btn-quiet" id="send-text">文だけ送る</button>
+        </div>
+        <button type="button" class="btn btn-quiet" id="send-back">ゲームにもどる</button>
+      </div>
       {isWide && !fill && <p class="play-turn">スマホを横向きにすると、大きく遊べます。</p>}
     </div>
   </div>
@@ -151,6 +162,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
   import { CARD_H, CARD_W, cardBody, cardFileName, drawShareCard } from '../../lib/share-card';
   import { DAILY_GAMES, dailyKey, parseDays } from '../../lib/daily';
   import { jstDayKey } from '../../lib/artworks';
+  import { gameZoom } from '../../lib/game-zoom';
   import { FAV_KEY, parseFavs, toggleFav } from '../../lib/favorites';
   import { SHOW_PEOPLE_COUNTS, postSolveCount, reportSolves, safeStorage, solvedNote } from '../../lib/solves';
   import { KNOCK_GAP_MS, dotCount, hereLine, knockKind, newHereId, nextDelay, postHere, signalText, type HereSignal } from '../../lib/here';
@@ -382,12 +394,16 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
         sharePreviewEl.hidden = !preview;
       }
     };
+    const sendNote = document.getElementById('send-note');
+    // Said both on the page and on the sheet over the game: only one of them is on screen.
     const say = (text: string) => {
-      if (!shareNote) return;
-      shareNote.textContent = text;
-      setTimeout(() => {
-        if (shareNote.textContent === text) shareNote.textContent = '';
-      }, 2600);
+      for (const el of [shareNote, sendNote]) {
+        if (!el) continue;
+        el.textContent = text;
+        setTimeout(() => {
+          if (el.textContent === text) el.textContent = '';
+        }, 2600);
+      }
     };
     const copy = async (text: string) => {
       try {
@@ -411,7 +427,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
         return ok;
       }
     };
-    shareBtn?.addEventListener('click', async () => {
+    const sendText = async () => {
       const input = shareInput();
       const body = shareBody(input);
       const text = shareText(input);
@@ -426,7 +442,8 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
         }
       }
       say((await copy(text)) ? 'コピーしました。貼りつけて送れます' : 'コピーできませんでした');
-    });
+    };
+    shareBtn?.addEventListener('click', () => void sendText());
     // 画像にする: the same text drawn as one picture with the game's own art (src/lib/share-card.ts).
     const loadImage = (src: string) =>
       new Promise<HTMLImageElement | null>((resolve) => {
@@ -436,57 +453,97 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
         img.onerror = () => resolve(null);
         img.src = src;
       });
-    cardBtn?.addEventListener('click', async () => {
+    /** Draws the picture of the round just played (or the best record) on `canvas`. */
+    const paintCard = async (canvas: HTMLCanvasElement): Promise<File> => {
       const input = shareInput();
-      const body = shareBody(input);
-      if (!body || cardBtn.disabled) return;
+      const css = getComputedStyle(document.documentElement);
+      canvas.width = CARD_W;
+      canvas.height = CARD_H;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('no canvas');
+      await document.fonts?.ready;
+      const now = new Date();
+      drawShareCard(ctx, {
+        title: input.title,
+        body: cardBody(input.title, lastResult ?? `あなたの記録：${input.record ?? ''}`),
+        url: input.url,
+        now,
+        image: await loadImage(cardBtn?.dataset.img ?? ''),
+        display: css.getPropertyValue('--display').trim() || 'sans-serif',
+        sans: css.getPropertyValue('--sans').trim() || 'sans-serif',
+      });
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('no blob');
+      return new File([blob], cardFileName(shareSlug, now), { type: 'image/png' });
+    };
+    const sendImage = async (file: File) => {
+      // Phones: hand the picture to the share sheet. Elsewhere: save it.
+      if (shareSheet() && navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], text: shareInput().url });
+          return;
+        } catch (error) {
+          if ((error as DOMException)?.name === 'AbortError') return;
+        }
+      }
+      const url = URL.createObjectURL(file);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = file.name;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      say('画像を保存しました');
+    };
+    cardBtn?.addEventListener('click', async () => {
+      if (!shareBody(shareInput()) || cardBtn.disabled) return;
       cardBtn.disabled = true;
       try {
-        const css = getComputedStyle(document.documentElement);
-        const canvas = document.createElement('canvas');
-        canvas.width = CARD_W;
-        canvas.height = CARD_H;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) throw new Error('no canvas');
-        await document.fonts?.ready;
-        const now = new Date();
-        drawShareCard(ctx, {
-          title: input.title,
-          body: cardBody(input.title, lastResult ?? `あなたの記録：${input.record ?? ''}`),
-          url: input.url,
-          now,
-          image: await loadImage(cardBtn.dataset.img ?? ''),
-          display: css.getPropertyValue('--display').trim() || 'sans-serif',
-          sans: css.getPropertyValue('--sans').trim() || 'sans-serif',
-        });
-        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
-        if (!blob) throw new Error('no blob');
-        const name = cardFileName(shareSlug, now);
-        const file = new File([blob], name, { type: 'image/png' });
-        // Phones: hand the picture to the share sheet. Elsewhere: save it.
-        if (shareSheet() && navigator.canShare?.({ files: [file] })) {
-          try {
-            await navigator.share({ files: [file], text: input.url });
-            return;
-          } catch (error) {
-            if ((error as DOMException)?.name === 'AbortError') return;
-          }
-        }
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = name;
-        document.body.append(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-        say('画像を保存しました');
+        await sendImage(await paintCard(document.createElement('canvas')));
       } catch {
         say('画像にできませんでした');
       } finally {
         cardBtn.disabled = false;
       }
     });
+
+    // The same two over the open game, so a result can be sent from the screen it is on.
+    const playSend = document.getElementById('play-send') as HTMLButtonElement | null;
+    const sheet = document.getElementById('send-sheet');
+    const sendCanvas = document.getElementById('send-canvas') as HTMLCanvasElement | null;
+    const imageBtn = document.getElementById('send-image') as HTMLButtonElement | null;
+    const playFrame = document.querySelector<HTMLElement>('.play-frame');
+    let sheetFile: File | null = null;
+    const closeSheet = () => {
+      if (!sheet || sheet.hidden) return false;
+      sheet.hidden = true;
+      if (playFrame) playFrame.inert = false;
+      playSend?.focus({ preventScroll: true });
+      return true;
+    };
+    playSend?.addEventListener('click', async () => {
+      if (!sheet || !sendCanvas || !imageBtn) return;
+      if (closeSheet()) return;
+      sheetFile = null;
+      imageBtn.disabled = true;
+      sheet.hidden = false;
+      if (playFrame) playFrame.inert = true;
+      sendCanvas.setAttribute('aria-label', `送る画像：${sharePreview(lastResult, 200)}`);
+      // Drawn before the button is pressed: phones only open the share sheet right after a tap.
+      try {
+        sheetFile = await paintCard(sendCanvas);
+        imageBtn.disabled = false;
+        imageBtn.focus({ preventScroll: true });
+      } catch {
+        say('画像にできませんでした');
+      }
+    });
+    imageBtn?.addEventListener('click', () => {
+      if (sheetFile) void sendImage(sheetFile);
+    });
+    document.getElementById('send-text')?.addEventListener('click', () => void sendText());
+    document.getElementById('send-back')?.addEventListener('click', () => closeSheet());
     window.addEventListener('storage', refreshShare, { signal });
     refreshShare();
 
@@ -509,6 +566,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
     let reopenPage: (() => void) | null = null;
     const closeGame = (refocus = true) => {
       if (!player?.classList.contains('playing')) return;
+      closeSheet();
       reopenPage?.();
       reopenPage = null;
       layer?.removeAttribute('role');
@@ -543,7 +601,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
     });
     document.getElementById('play-close')?.addEventListener('click', () => closeGame());
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') closeGame();
+      if (event.key === 'Escape' && !closeSheet()) closeGame();
     }, { signal });
     const onMode = () => {
       if (touchMode.matches) return;
@@ -627,8 +685,30 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       if (!text) return;
       lastResult = text;
       refreshShare();
+      if (playSend) playSend.hidden = false;
       here.send('round');
     }, { signal });
+    // Games made of HTML are drawn larger on tablets and with 「文字を大きく」 (src/lib/game-zoom.ts).
+    const frameBox = () => (touchMode.matches ? playFrame : player);
+    const setZoom = () => {
+      if (player?.dataset.zoom !== 'true') return;
+      const box = frameBox();
+      if (!box) return;
+      const zoom = gameZoom(box.clientWidth, box.clientHeight, root.dataset.text === 'large');
+      player.style.setProperty('--gz', String(zoom));
+    };
+    if (player?.dataset.zoom === 'true') {
+      const sizes = new ResizeObserver(setZoom);
+      if (playFrame) sizes.observe(playFrame);
+      sizes.observe(player);
+      const textSize = new MutationObserver(setZoom);
+      textSize.observe(root, { attributes: true, attributeFilter: ['data-text'] });
+      signal.addEventListener('abort', () => {
+        sizes.disconnect();
+        textSize.disconnect();
+      });
+      setZoom();
+    }
     // Size the game so all of it, and the row of buttons under it, fits in the window
     // without scrolling. CSS alone cannot know how tall the header and title came out.
     const stage = document.getElementById('stage');

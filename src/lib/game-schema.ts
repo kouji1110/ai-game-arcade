@@ -33,6 +33,11 @@ export const gameSchema = z.object({
    * full-screen layer then gives it the whole screen instead of keeping aspectRatio.
    */
   fill: z.boolean().default(false),
+  /**
+   * The game's letters keep the same size in any window (HTML with px sizes). The page may then
+   * draw it larger on tablets and with 「文字を大きく」 (src/lib/game-zoom.ts).
+   */
+  zoom: z.boolean().default(false),
   draft: z.boolean().default(false),
 });
 

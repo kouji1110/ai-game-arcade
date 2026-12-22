@@ -21,6 +21,7 @@ export const MARKS: readonly MarkPlan[] = [
   { id: 'lucia-berti', age: 1, kind: 'gondola', label: '川の運搬橋', word: '運搬橋' },
   { id: 'hanna-kowalska', age: 2, kind: 'tram', label: '路面電車の工場', word: '路面電車' },
   { id: 'iwanaga-teruyo', age: 0, kind: 'lighthouse', label: '灯島の灯台', word: '灯台' },
+  { id: 'olafur-bjarnason', age: 22, kind: 'fissure', label: '町のすぐ東の噴火', word: '地面が裂け' },
   { id: 'hanna-kowalska', age: 21, kind: 'crane', label: '造船所のクレーン', word: 'クレーン' },
   { id: 'mitsuhashi-yoko', age: 0, kind: 'furnace', label: '八幡の製鉄所', word: '製鉄所' },
   { id: 'sevim-arslan', age: 12, kind: 'strait', label: '海峡のはじめての橋', word: 'ボスポラス海峡' },
@@ -179,6 +180,33 @@ const DRAW = {
     shape(ctx, [[-38, -342], [-10, -372], [18, -342]], l.shade('#3d4657'));
     dot(ctx, -10, -324, 11, '#fff8d2');
     return 380;
+  },
+  /** Fire in a row behind the last houses of the town. */
+  fissure: (ctx, l) => {
+    shape(ctx, [[-210, 10], [-150, -50], [-40, -92], [90, -84], [170, -40], [215, 10]], l.shade('#3a3338'));
+    const glow = ctx.createRadialGradient(20, -120, 10, 20, -120, 230);
+    glow.addColorStop(0, clear('#ff8a3c', 0.7));
+    glow.addColorStop(1, clear('#ff8a3c', 0));
+    ctx.fillStyle = glow;
+    ctx.fillRect(-210, -350, 460, 460);
+    [-88, -44, 0, 46, 92].forEach((x, i) => {
+      const h = 110 + [30, 84, 130, 96, 40][i] + Math.sin(l.t * 5 + i * 1.9) * 16;
+      const foot = -72 - [0, 14, 20, 16, 6][i];
+      const sway = Math.sin(l.t * 3 + i) * 6;
+      shape(ctx, [[x - 20, foot], [x - 11, foot - h * 0.55], [x + sway, foot - h], [x + 11, foot - h * 0.5], [x + 20, foot]], '#f0592b');
+      shape(ctx, [[x - 10, foot], [x + sway * 0.5, foot - h * 0.62], [x + 10, foot]], '#ffd45c');
+      for (let k = 0; k < 2; k++) {
+        const up = (l.t * 0.55 + i * 0.23 + k * 0.5) % 1;
+        dot(ctx, x + (i - 2) * 26 * up + sway, foot - h * 0.8 - 90 * up + 130 * up * up, 4.5, clear('#ffb347', 1 - up));
+      }
+    });
+    smoke(ctx, 40, -290, l);
+    [[-170, 0], [-112, 1], [118, 2], [172, 3]].forEach(([x, i]) => {
+      box(ctx, x - 24, -44, 48, 50, 3, l.shade(i % 2 ? '#ffffff' : l.colour));
+      shape(ctx, [[x - 30, -42], [x, -72], [x + 30, -42]], l.shade('#a8463a'));
+      box(ctx, x - 7, -30, 14, 14, 2, '#ffe9a0');
+    });
+    return 400;
   },
   crane: (ctx, l) => crane(ctx, l),
   furnace: (ctx, l) => {

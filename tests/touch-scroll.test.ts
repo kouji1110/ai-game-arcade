@@ -29,7 +29,7 @@ describe('swipes on a phone scroll the page', () => {
     expect(frame).not.toMatch(/\ssrc=/);
     expect(page).toContain('id="play-cover"');
     expect(page).toContain('id="play-close"');
-    const css = read('src/styles/games.css');
+    const css = read('src/styles/game-play.css');
     const touch = css.slice(css.indexOf('@media (hover: none) and (pointer: coarse)'));
     expect(touch).toMatch(/\.play-layer\s*\{[^}]*position:\s*fixed/);
     expect(touch).toMatch(/\.play-layer\s*\{[^}]*visibility:\s*hidden/);
@@ -54,7 +54,7 @@ describe('swipes on a phone scroll the page', () => {
   it('blocks touch gestures only on the open game layer', () => {
     for (const file of sources) {
       const found = [...read(file).matchAll(/touch-action:\s*none/g)].length;
-      expect(found, file).toBe(file === 'src/styles/games.css' ? 1 : 0);
+      expect(found, file).toBe(file === 'src/styles/game-play.css' ? 1 : 0);
     }
   });
 

@@ -41,6 +41,12 @@ describe.each(gameDirs)('game "%s"', (slug) => {
     if (w > h && !raw.draft) expect(raw.fill).toBe(true);
   });
 
+  it('fills the screen when the page may enlarge it', () => {
+    const raw = JSON.parse(readFileSync(join(dir, 'game.json'), 'utf8'));
+    // "zoom" changes the room the game gets, so the game has to fit any shape.
+    if (raw.zoom) expect(raw.fill).toBe(true);
+  });
+
   it('has its thumbnail and share image files when declared', () => {
     const raw = JSON.parse(readFileSync(join(dir, 'game.json'), 'utf8'));
     for (const file of [raw.thumbnail, raw.ogImage].filter(Boolean)) {

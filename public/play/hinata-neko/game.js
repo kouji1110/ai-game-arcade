@@ -388,7 +388,7 @@ function renderInfo(cats, bad) {
   if (cur.solved) info.textContent = 'みんな、ひなたで丸くなりました';
   else if (cur.note) info.textContent = cur.note;
   else if (bad.size) info.textContent = '同じ列かひなたに2匹いるか、となりあっています';
-  else if (!cats.length && cur.marks.every((m) => m === EMPTY)) info.textContent = '1回押すと ×、2回で ねこ。なぞると × をまとめて付けられます';
+  else if (!cats.length && cur.marks.every((m) => m === EMPTY)) info.textContent = '1回押すと ×、2回で ねこ。な\u2060ぞると × をまとめて付けられます';
   else info.textContent = '';
 }
 
@@ -637,7 +637,7 @@ function leave() {
   goTitle();
 }
 
-// ---------- 紙（結果・確認・見かた） ----------
+// ---------- 紙（結果・確認・遊び方） ----------
 const sheet = $('sheet');
 const card = $('sheetCard');
 let sheetOpen = false;
@@ -744,7 +744,7 @@ function confirmLeave() {
 }
 function help() {
   show(
-    '<h2 id="sheetTitle">見かた</h2><ul class="words">' +
+    '<h2 id="sheetTitle">遊び方</h2><ul class="words">' +
       '<li>盤は、色で分かれた<b>ひなた</b>でできています。ひなたの数と、横の列・縦の列の数は同じです。</li>' +
       '<li>ねこを、<b>どの横の列にも・どの縦の列にも・どの色のひなたにも、1匹ずつ</b>置きます。</li>' +
       '<li>ねこどうしは、<b>となりに置けません</b>。ななめにとなりあうのもだめです。</li>' +

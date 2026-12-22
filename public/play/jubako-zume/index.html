@@ -41,8 +41,38 @@
       'use strict';
       // 重箱づめ: 4x4 の重箱に36枚のおせち札を詰める、1人用カード配置パズル。
       const SLUG = 'jubako-zume';
-      const W = 720;
-      const H = 960;
+      // 2つの画面: 3:4 の固定の絵（PC など）と、縦長のスマホ用（幅420・高さは画面に合わせる）
+      let W = 720;
+      let H = 960;
+      let tall = false;
+      const TALL_W = 420;
+      const TALL_MIN_H = 680;
+      const touchOnly = !!(window.matchMedia && window.matchMedia('(hover: none)').matches);
+      // 盤と手元の置き場所。layout() が画面の形に合わせて決める
+      let CELL, PITCH, GX, GY, CUR, NXT, HOLD, BTN_HELP, BTN_SND, ROW_X, ROW_W, COL_Y, TAG_H, TRAY_Y;
+      function layout() {
+        if (!tall) {
+          CELL = 118; PITCH = 126; GX = 46; GY = 144; TRAY_Y = 742;
+          CUR = { x: 40, y: 772, s: 160 };
+          NXT = { x: 236, y: 808, s: 100 };
+          HOLD = { cx: 420, cy: 868, r: 62, s: 82 };
+          BTN_HELP = { x: 520, y: 800, w: 170, h: 60 };
+          BTN_SND = { x: 520, y: 868, w: 170, h: 60 };
+          return;
+        }
+        CELL = 77; PITCH = 82; GX = 14; ROW_X = 348; ROW_W = 66; TAG_H = 74;
+        const cur = Math.max(130, Math.min(170, H - 546));
+        TRAY_Y = H - cur - 66;
+        // 余った高さは、盤の上と下に分ける
+        GY = 74 + Math.max(0, Math.min(90, (TRAY_Y - 480) * 0.45));
+        COL_Y = GY + PITCH * 4 + 3 + TAG_H / 2;
+        const cy = TRAY_Y + 26;
+        CUR = { x: 210 - cur / 2, y: cy, s: cur };
+        NXT = { x: 22, y: cy + (cur - 84) / 2, s: 84 };
+        HOLD = { cx: 355, cy: cy + cur / 2, r: 57, s: 80 };
+        BTN_HELP = { x: 166, y: 8, w: 90, h: 54 };
+        BTN_SND = { x: 262, y: 8, w: 68, h: 54 };
+      }
       const SANS = '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif';
       // 明るい表示と暗い表示で、色をまとめて切りかえる（canvas に描く色は、ここから読む）
       const THEMES = {
@@ -88,7 +118,17 @@
         const dpr = window.devicePixelRatio || 1;
         canvas.width = Math.max(1, Math.round(window.innerWidth * dpr));
         canvas.height = Math.max(1, Math.round(window.innerHeight * dpr));
-        scale = Math.min(canvas.width / W, canvas.height / H);
+        tall = window.innerHeight > window.innerWidth * 1.4;
+        if (tall) {
+          W = TALL_W;
+          scale = Math.min(canvas.width / W, canvas.height / TALL_MIN_H);
+          H = canvas.height / scale;
+        } else {
+          W = 720;
+          H = 960;
+          scale = Math.min(canvas.width / W, canvas.height / H);
+        }
+        layout();
         offsetX = (canvas.width - W * scale) / 2;
         offsetY = (canvas.height - H * scale) / 2;
         bgCache = null;
@@ -369,16 +409,7 @@
       }
 
       // ---------- geometry ----------
-      const CELL = 118;
-      const PITCH = 126;
-      const GX = 46;
-      const GY = 144;
       const cellXY = (i) => ({ x: GX + (i & 3) * PITCH, y: GY + (i >> 2) * PITCH });
-      const CUR = { x: 40, y: 772, s: 160 };
-      const NXT = { x: 236, y: 808, s: 100 };
-      const HOLD = { cx: 420, cy: 868, r: 62, s: 82 };
-      const BTN_HELP = { x: 520, y: 800, w: 170, h: 60 };
-      const BTN_SND = { x: 520, y: 868, w: 170, h: 60 };
 
       // ---------- text / shape helpers ----------
       function rr(x, y, w, h, r) {
@@ -589,12 +620,18 @@
         lay.forEach((p, i) => {
           DISH[card.s](0.5 * s + p[0] * s, 0.58 * s + p[1] * 0.92 * s, R, hash(card.s * 97 + card.n * 13 + i * 7));
         });
-        txt(NUM[card.n], s * 0.075, s * 0.2, s * 0.19, C.ink, 'left', 'bold');
+        // 縦長の画面では、小さい札でも数と色の字が読める大きさにする
+        const nf = Math.max(s * 0.19, tall ? 17 : 0);
+        const kf = Math.max(s * 0.115, tall ? 15 : 0);
+        const kr = Math.max(s * 0.085, kf * 0.68);
+        const kx = s - Math.max(s * 0.13, kr + 2);
+        const ky = Math.max(s * 0.13, kr + 2);
+        txt(NUM[card.n], s * 0.075, Math.max(s * 0.2, nf), nf, C.ink, 'left', 'bold');
         ctx.fillStyle = SU.color;
         ctx.beginPath();
-        ctx.arc(s * 0.87, s * 0.13, s * 0.085, 0, Math.PI * 2);
+        ctx.arc(kx, ky, kr, 0, Math.PI * 2);
         ctx.fill();
-        txt(SUITS[card.s].kanji, s * 0.87, s * 0.13 + s * 0.05, s * 0.115, SU.on, 'center', 'bold');
+        txt(SUITS[card.s].kanji, kx, ky + kf * 0.38, kf, SU.on, 'center', 'bold');
         ctx.restore();
       }
 
@@ -615,11 +652,13 @@
         c.fillRect(0, 0, W, H);
         // 下の取り皿のあたり
         c.fillStyle = C.soft;
-        sub(c, 16, 742, 688, 194, 28);
+        if (tall) sub(c, 6, TRAY_Y - 4, W - 12, H - TRAY_Y - 2, 24);
+        else sub(c, 16, 742, 688, 194, 28);
         c.fill();
         // 重箱
         c.fillStyle = C.box;
-        sub(c, 20, 118, 548, 548, 30);
+        if (tall) sub(c, GX - 6, GY - 6, PITCH * 4 + 7, PITCH * 4 + 7, 20);
+        else sub(c, 20, 118, 548, 548, 30);
         c.fill();
         for (let i = 0; i < 16; i++) {
           const p = cellXY(i);
@@ -702,6 +741,11 @@
         state = 'playing';
       }
 
+      // 持ち上げた札の場所。縦長の画面では小さくして指の上に出し、置く仕切りが隠れないようにする
+      function dragRect(p) {
+        if (tall) return { x: p.x - 46, y: p.y - 116, s: 92 };
+        return { x: p.x - CUR.s / 2, y: p.y - CUR.s / 2, s: CUR.s };
+      }
       function fromRect(o) {
         return o || { x: CUR.x, y: CUR.y, s: CUR.s };
       }
@@ -756,6 +800,10 @@
         sfxSwap();
       }
       function lineCenter(li) {
+        if (tall) {
+          if (li < 4) return { x: ROW_X + ROW_W / 2, y: GY + li * PITCH + CELL / 2 };
+          return { x: GX + (li - 4) * PITCH + CELL / 2, y: COL_Y };
+        }
         if (li < 4) return { x: 640, y: GY + li * PITCH + CELL / 2 };
         return { x: GX + (li - 4) * PITCH + CELL / 2, y: 702 };
       }
@@ -805,7 +853,7 @@
       function copyResult() {
         const text = dailyBody() + (pageUrl() ? '\n' + pageUrl() : '');
         const ok = () => (toast = { text: 'コピーしました', until: t + 2 });
-        const ng = () => (toast = { text: 'コピーできませんでした', until: t + 2 });
+        const ng = () => (toast = { text: tall ? 'コピー失敗' : 'コピーできませんでした', until: t + 2 });
         try {
           navigator.clipboard.writeText(text).then(ok, () => {
             try {
@@ -897,7 +945,7 @@
             } else {
               // 指は1回目で仮に置き、同じ仕切りをもう一度さわると置く（さわった瞬間に置かれないように）
               pick = c;
-              if (!pickTold) {
+              if (!pickTold && !tall) {
                 pickTold = true;
                 toast = { text: 'もう一度タップで置く', until: t + 1.6 };
               }
@@ -930,7 +978,7 @@
           drag = null;
           if (d.moved) {
             const c = cellAt(p);
-            if (c >= 0 && !board[c]) place(c, { x: p.x - CUR.s / 2, y: p.y - CUR.s / 2, s: CUR.s });
+            if (c >= 0 && !board[c]) place(c, dragRect(p));
           }
         }
       });
@@ -1010,9 +1058,9 @@
         const col = o.primary ? C.onInk : C.ink;
         if (o.sub) {
           txt(label, x + w / 2, y + h / 2 - 2, o.size || 26, col, 'center', 'bold', w - 40);
-          txt(o.sub, x + w / 2, y + h / 2 + 22, 17, o.primary ? C.onInk : C.sub, 'center', 'normal', w - 40);
+          txt(o.sub, x + w / 2, y + h / 2 + 22, tall ? 16 : 17, o.primary ? C.onInk : C.sub, 'center', 'normal', w - (tall ? 24 : 40));
         } else {
-          txt(label, x + w / 2, y + h / 2 + (o.size || 26) * 0.35, o.size || 26, col, 'center', 'bold', w - 40);
+          txt(label, x + w / 2, y + h / 2 + (o.size || 26) * 0.35, o.size || 26, col, 'center', 'bold', w - (o.inner || 40));
         }
         ctx.restore();
       }
@@ -1020,6 +1068,37 @@
         ctx.fillStyle = C.card;
         rr(x, y, w, h, 32);
         ctx.fill();
+      }
+      // 縦長の画面の役の札: 名前は切れ目のよいところで2行にする
+      const NAME_LINES = { '四つぞろい': ['四つ', 'ぞろい'], '三つぞろい': ['三つ', 'ぞろい'], '二つぞろい×2': ['二つ', 'ぞろい×2'] };
+      function drawTallTag(cx, cy, w, lr) {
+        const sc = easeBack((t - lr.t0) / 0.5);
+        if (sc <= 0) return;
+        const res = lr.res;
+        const h = TAG_H;
+        const lines = NAME_LINES[res.name] || [res.name];
+        const fg = res.total >= 150 ? C.onHi : C.ink;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(sc, sc);
+        ctx.fillStyle = res.total >= 150 ? C.hi : res.total >= 50 ? C.hiSoft : C.card;
+        rr(-w / 2, -h / 2, w, h, 14);
+        ctx.fill();
+        const n = lines.length + 1 + (res.bonus ? 1 : 0);
+        let y = -((n - 1) * 17) / 2 + 5.5;
+        lines.forEach((l) => {
+          txt(l, 0, y, 15, res.total ? fg : C.sub, 'center', 'bold');
+          y += 17;
+        });
+        txt(`${res.total}点`, 0, y, 16, res.total ? fg : C.sub, 'center', 'bold');
+        if (res.bonus) {
+          y += 17;
+          ctx.fillStyle = C.ink;
+          rr(-20, y - 13, 40, 17, 8.5);
+          ctx.fill();
+          txt('四色', 0, y + 1, 14.5, C.onInk, 'center', 'bold');
+        }
+        ctx.restore();
       }
       function drawTag(cx, cy, w, h, lr, row) {
         const p = (t - lr.t0) / 0.5;
@@ -1047,6 +1126,20 @@
         ctx.restore();
       }
       function drawHeader() {
+        if (tall) {
+          txt(mode === 'daily' ? `今日の重箱 ${dayInfo.m}/${dayInfo.day}` : 'ふだんの重箱', 12, 28, 17, C.ink, 'left', 'bold', 148);
+          ctx.fillStyle = C.hi;
+          rr(10, 38, 118, 26, 13);
+          ctx.fill();
+          txt(`あと ${16 - placedN}か所`, 69, 57, 16, C.onHi, 'center', 'bold');
+          txt(`${Math.round(scoreShown)}`, 392, 50, 36, C.ink, 'right', 'bold', 58);
+          txt('点', 412, 50, 16, C.sub, 'right', 'bold');
+          if (state !== 'over') {
+            btn('help', BTN_HELP.x, BTN_HELP.y, BTN_HELP.w, BTN_HELP.h, '得点表', { size: 17 });
+            btn('sound', BTN_SND.x, BTN_SND.y, BTN_SND.w, BTN_SND.h, sound ? '音 ON' : '音 OFF', { size: 16, inner: 8 });
+          }
+          return;
+        }
         txt('重箱づめ', 28, 62, 46, C.ink, 'left', 'bold');
         const mtxt = mode === 'daily' ? `今日の重箱  ${dayInfo.m}月${dayInfo.day}日` : 'ふだんの重箱';
         txt(mtxt, 30, 98, 20, C.sub, 'left', 'normal');
@@ -1079,7 +1172,8 @@
           }
         }
         // カーソル・指を置いた仕切り: 空いたマスを黄色い面にする
-        const hi = kbActive && state === 'playing' ? cursor : pick >= 0 ? pick : hover;
+        const dc = tall && drag && drag.moved ? cellAt(drag) : -1;
+        const hi = dc >= 0 ? dc : kbActive && state === 'playing' ? cursor : pick >= 0 ? pick : hover;
         if (hi >= 0 && state === 'playing' && !board[hi]) {
           const c = cellXY(hi);
           ctx.fillStyle = C.hi;
@@ -1114,8 +1208,8 @@
           ctx.save();
           ctx.globalAlpha = (1 - p) * 0.55;
           ctx.fillStyle = C.hi;
-          if (row) rr(GX - 4, GY + li * PITCH - 4, PITCH * 4 - 4, CELL + 8, 20);
-          else rr(GX + (li - 4) * PITCH - 4, GY - 4, CELL + 8, PITCH * 4 - 4, 20);
+          if (row) rr(GX - 4, GY + li * PITCH - 4, PITCH * 4 + (tall ? 3 : -4), CELL + 8, tall ? 16 : 20);
+          else rr(GX + (li - 4) * PITCH - 4, GY - 4, CELL + 8, PITCH * 4 + (tall ? 3 : -4), tall ? 16 : 20);
           ctx.fill();
           ctx.restore();
         }
@@ -1124,11 +1218,12 @@
           const lr = lineRes[li];
           const row = li < 4;
           const c = lineCenter(li);
+          const w = tall ? (row ? ROW_W : CELL) : row ? 128 : 118;
+          const h = tall ? (row ? CELL : TAG_H) : row ? 62 : 52;
           if (lr) {
-            drawTag(c.x, c.y, row ? 128 : 118, row ? 62 : 52, lr, row);
+            if (tall) drawTallTag(c.x, c.y, w, lr);
+            else drawTag(c.x, c.y, w, h, lr, row);
           } else {
-            const w = row ? 128 : 118;
-            const h = row ? 62 : 52;
             ctx.fillStyle = C.soft;
             rr(c.x - w / 2, c.y - h / 2, w, h, 18);
             ctx.fill();
@@ -1145,9 +1240,17 @@
       }
       function drawBottom() {
         const lab = C.sub;
-        txt('いまの品', CUR.x + CUR.s / 2, 764, 20, lab, 'center', 'bold');
-        txt('つぎの品', NXT.x + NXT.s / 2, 792, 18, lab, 'center', 'bold');
-        txt('取り皿', HOLD.cx, 792, 18, lab, 'center', 'bold');
+        if (tall) {
+          if (state !== 'over') {
+            txt('いまの品', CUR.x + CUR.s / 2, TRAY_Y + 18, 16, C.ink, 'center', 'bold');
+            txt('つぎの品', NXT.x + NXT.s / 2, NXT.y - 9, 15, lab, 'center', 'bold');
+            txt('取り皿', HOLD.cx, HOLD.cy - HOLD.r - 8, 16, C.ink, 'center', 'bold');
+          }
+        } else {
+          txt('いまの品', CUR.x + CUR.s / 2, 764, 20, lab, 'center', 'bold');
+          txt('つぎの品', NXT.x + NXT.s / 2, 792, 18, lab, 'center', 'bold');
+          txt('取り皿', HOLD.cx, 792, 18, lab, 'center', 'bold');
+        }
         // current
         if (curCard) {
           const dragging = drag && drag.moved;
@@ -1157,7 +1260,8 @@
             ctx.globalAlpha = 0.25;
             drawCard(curCard, CUR.x, CUR.y, CUR.s, {});
             ctx.restore();
-            drawCard(curCard, drag.x - CUR.s / 2, drag.y - CUR.s / 2, CUR.s, { rot: 0.04 });
+            const d = dragRect(drag);
+            drawCard(curCard, d.x, d.y, d.s, { rot: 0.04 });
           } else {
             drawCard(curCard, CUR.x, CUR.y, CUR.s, { sc: 0.9 + pop * 0.1, alpha: 0.4 + 0.6 * pop });
           }
@@ -1171,7 +1275,10 @@
         const hp = easeBack((t - holdPopAt) / 0.3);
         drawPlateRing(HOLD.cx, HOLD.cy, HOLD.r);
         if (holdCard) drawCard(holdCard, HOLD.cx - HOLD.s / 2, HOLD.cy - HOLD.s / 2, HOLD.s, { sc: 0.8 + 0.2 * Math.min(1.1, hp) });
-        else txt('空', HOLD.cx, HOLD.cy + 8, 24, C.sub, 'center', 'normal');
+        else if (tall) {
+          txt('ここに', HOLD.cx, HOLD.cy - 4, 16, C.sub, 'center', 'bold');
+          txt('よける', HOLD.cx, HOLD.cy + 18, 16, C.sub, 'center', 'bold');
+        } else txt('空', HOLD.cx, HOLD.cy + 8, 24, C.sub, 'center', 'normal');
         if (state === 'playing' && !showHelp) {
           ui.push({ id: 'swap', x: HOLD.cx - HOLD.r, y: HOLD.cy - HOLD.r, w: HOLD.r * 2, h: HOLD.r * 2 });
           if (swapped) {
@@ -1179,18 +1286,22 @@
             ctx.beginPath();
             ctx.arc(HOLD.cx, HOLD.cy, HOLD.r, 0, Math.PI * 2);
             ctx.fill();
-            txt('交換ずみ', HOLD.cx, HOLD.cy + 6, 18, '#ffffff', 'center', 'bold');
+            txt('交換ずみ', HOLD.cx, HOLD.cy + 6, tall ? 17 : 18, '#ffffff', 'center', 'bold');
           }
+        }
+        if (tall) {
+          if (state === 'playing') txt(pick >= 0 ? 'もう一度タップで置く' : '仕切りをタップ、もう一度タップで置く', 210, H - 16, 16, C.sub, 'center', 'bold');
+          return;
         }
         btn('help', BTN_HELP.x, BTN_HELP.y, BTN_HELP.w, BTN_HELP.h, '得点表', { size: 22, onSoft: true });
         btn('sound', BTN_SND.x, BTN_SND.y, BTN_SND.w, BTN_SND.h, sound ? '音 ON' : '音 OFF', { size: 22, onSoft: true });
         txt(pick >= 0 ? 'もう一度タップで置く・ほかの仕切りで選びなおし' : '空いた仕切りを選ぶ（指は2回タップで置く）', 360, 953, 16, C.sub, 'center', 'normal');
       }
       function drawHelp() {
-        ctx.fillStyle = C.dim;
-        ctx.fillRect(0, 0, W, H);
+        dimAll();
         ui.length = 0;
-        ui.push({ id: 'closehelp', x: 0, y: 0, w: W, h: H });
+        ui.push({ id: 'closehelp', x: -W, y: 0, w: W * 3, h: H });
+        if (tall) return drawTallHelp();
         paper(50, 100, 620, 760);
         txt('得点表', 360, 170, 42, C.ink, 'center', 'bold');
         txt('縦4本・横4本、あわせて8本の列がそれぞれ得点します', 360, 205, 18, C.sub, 'center', 'normal', 560);
@@ -1207,9 +1318,70 @@
         txt('四色ボーナス +15', 104, yb - 2, 28, C.ink, 'left', 'bold');
         txt('4枚の色がすべて違うと、得点に足されます', 104, yb + 30, 18, C.sub, 'left', 'normal', 520);
         txt('順は 9→1 のつながりなし。ななめは数えません。', 360, 800, 18, C.sub, 'center', 'normal', 560);
-        txt('タップ / Y キーで閉じる', 360, 832, 16, C.sub, 'center', 'normal');
+        txt(touchOnly ? 'タップで閉じる' : 'タップ / Y キーで閉じる', 360, 832, 16, C.sub, 'center', 'normal');
+      }
+      function dimAll() {
+        ctx.fillStyle = C.dim;
+        const m = tall ? offsetX / scale + 1 : 0;
+        ctx.fillRect(-m, 0, W + m * 2, H + 1);
+      }
+      function drawTallHelp() {
+        paper(8, 8, 404, H - 16);
+        const y0 = Math.max(0, (H - TALL_MIN_H) / 2);
+        ctx.save();
+        ctx.translate(0, y0);
+        txt('得点表', 210, 48, 30, C.ink, 'center', 'bold');
+        txt('縦4本と横4本、8つの列がそれぞれ得点します', 210, 76, 16, C.sub, 'center', 'normal');
+        const row = (i, name, desc, pts, strong) => {
+          const y = 90 + i * 60;
+          ctx.fillStyle = strong ? C.hi : C.soft;
+          rr(20, y, 380, 55, 16);
+          ctx.fill();
+          txt(name, 34, y + 24, 19, strong ? C.onHi : C.ink, 'left', 'bold');
+          txt(desc, 34, y + 46, 15, strong ? C.onHi : C.sub, 'left', 'normal');
+          txt(pts, 386, y + 37, 26, strong ? C.onHi : C.ink, 'right', 'bold');
+        };
+        HANDS.forEach((h, i) => row(i, h.name, h.desc, `${h.pts}`, h.pts >= 150));
+        row(7, '四色ボーナス', '4枚の色がすべて違うと足されます', '+15', false);
+        txt('順は9から1へはつながりません。ななめは数えません。', 210, 590, 15, C.sub, 'center', 'normal');
+        ui.push({ id: 'closehelp', x: 60, y: y0 + 606, w: 300, h: 56 });
+        ctx.fillStyle = C.ink;
+        rr(60, 606, 300, 56, 28);
+        ctx.fill();
+        txt('閉じる', 210, 641, 19, C.onInk, 'center', 'bold');
+        ctx.restore();
+      }
+      function dailySub() {
+        const dd = dailyBest(jstToday().ymd);
+        return (dd ? `今日の記録 ${dd}点` : '今日の記録 まだありません') + (currentStreak() >= 2 ? `　${currentStreak()}日続けています` : '');
+      }
+      const SAMPLE = [
+        { n: 5, s: 0 },
+        { n: 3, s: 1 },
+        { n: 7, s: 2 },
+        { n: 4, s: 3 },
+      ];
+      function drawTallTitle() {
+        paper(8, 8, 404, H - 16);
+        const extra = H - TALL_MIN_H;
+        // 余った高さは、上・札のまわり・ボタンの前に分ける
+        let y = 8 + extra * 0.3;
+        txt('重箱づめ', 210, y + 90, 70, C.ink, 'center', 'bold');
+        ['4×4の重箱に、おせちの札を1枚ずつ詰めます。', '縦や横の列で数や色がそろうと点になります。', '取り皿を使うと、札を入れかえられます。'].forEach((l, i) =>
+          txt(l, 210, y + 134 + i * 30, 17, C.ink, 'center', 'normal', 380),
+        );
+        y += extra * 0.15;
+        SAMPLE.forEach((c, i) => drawCard(c, 33 + i * 91, y + 226, 82, { rot: (i - 1.5) * 0.04 }));
+        y += extra * 0.15;
+        // ボタンは画面の下のほう（指の届くところ）に
+        btn('daily', 30, y + 342, 360, 100, '今日の重箱', { primary: true, size: 32, sub: dailySub() });
+        btn('free', 30, y + 456, 360, 78, 'ふだんの重箱', { size: 24, sub: best ? `さいこう ${best}点` : '毎回ちがう配りで遊ぶ' });
+        btn('help', 30, y + 548, 174, 56, '得点表', { size: 18 });
+        btn('sound', 216, y + 548, 174, 56, sound ? '音 ON' : '音 OFF', { size: 18 });
+        if (!touchOnly) txt('Enter: 今日　N: ふだん　Y: 得点表', 210, y + 640, 15, C.sub, 'center', 'normal');
       }
       function drawTitle() {
+        if (tall) return drawTallTitle();
         paper(50, 80, 620, 800);
         txt('重箱づめ', 360, 190, 92, C.ink, 'center', 'bold');
         txt('おせちを詰める、ひとり用カードパズル', 360, 232, 22, C.sub, 'center', 'normal');
@@ -1220,26 +1392,19 @@
           '「取り皿」で1手に1回だけ、札を取りかえられます。',
         ];
         lines.forEach((l, i) => txt(l, 360, 290 + i * 34, 20, C.ink, 'center', 'normal', 560));
-        const dd = dailyBest(jstToday().ymd);
-        btn('daily', 110, 440, 500, 92, '今日の重箱', { primary: true, size: 34, sub: (dd ? `今日の記録 ${dd}点` : '今日の記録 まだありません') + (currentStreak() >= 2 ? `　${currentStreak()}日続けています` : '') });
+        btn('daily', 110, 440, 500, 92, '今日の重箱', { primary: true, size: 34, sub: dailySub() });
         btn('free', 110, 548, 500, 78, 'ふだんの重箱', { size: 28, sub: best ? `さいこう ${best}点` : '毎回ちがう配りで遊ぶ' });
         btn('help', 110, 642, 240, 60, '得点表', { size: 22 });
         btn('sound', 370, 642, 240, 60, sound ? '音 ON' : '音 OFF', { size: 22 });
-        const sample = [
-          { n: 5, s: 0 },
-          { n: 3, s: 1 },
-          { n: 7, s: 2 },
-          { n: 4, s: 3 },
-        ];
-        sample.forEach((c, i) => drawCard(c, 110 + i * 130, 726, 100, { rot: (i - 1.5) * 0.04 }));
-        txt('Enter: 今日　N: ふだん　Y: 得点表', 360, 852, 16, C.sub, 'center', 'normal');
+        SAMPLE.forEach((c, i) => drawCard(c, 110 + i * 130, 726, 100, { rot: (i - 1.5) * 0.04 }));
+        if (!touchOnly) txt('Enter: 今日　N: ふだん　Y: 得点表', 360, 852, 16, C.sub, 'center', 'normal');
       }
       function drawResult() {
         const p = ease((t - resultAt) / 0.5);
         ctx.globalAlpha = p;
-        ctx.fillStyle = C.dim;
-        ctx.fillRect(0, 0, W, H);
+        dimAll();
         ctx.globalAlpha = 1;
+        if (tall) return drawTallResult(p);
         if (hideResult) {
           btn('show', 60, 770, 280, 72, '結果を見る', { primary: true, size: 26 });
           btn('restart', 380, 770, 280, 72, 'もう一度', { size: 26, onSoft: true });
@@ -1306,6 +1471,68 @@
         if (mode === 'daily') btn('title', 370, 848, 270, 52, 'タイトルへ', { size: 20 });
         ctx.restore();
       }
+      function drawTallResult(p) {
+        if (hideResult) {
+          btn('show', 20, H - 76, 184, 60, '結果を見る', { primary: true, size: 19 });
+          btn('restart', 216, H - 76, 184, 60, 'もう一度', { size: 19, onSoft: true });
+          return;
+        }
+        ctx.save();
+        ctx.translate(0, (1 - p) * 40);
+        ctx.globalAlpha = p;
+        paper(8, 8, 404, H - 16);
+        const y0 = Math.max(0, (H - TALL_MIN_H) / 2);
+        ctx.translate(0, y0);
+        txt('できあがり', 210, 48, 30, C.ink, 'center', 'bold');
+        txt(mode === 'daily' ? `今日の重箱  ${dayInfo.m}月${dayInfo.day}日` : 'ふだんの重箱', 210, 73, 15, C.sub, 'center', 'normal');
+        ['横の列', '縦の列'].forEach((h, ci) => {
+          const x0 = ci ? 214 : 18;
+          txt(h, x0 + 8, 97, 15, C.sub, 'left', 'bold');
+          for (let k = 0; k < 4; k++) {
+            const res = evalLine(LINES[ci * 4 + k].map((i) => board[i]));
+            const y = 104 + k * 47;
+            ctx.fillStyle = C.soft;
+            rr(x0, y, 188, 43, 14);
+            ctx.fill();
+            const col = res.total ? C.ink : C.sub;
+            txt(res.name, x0 + 10, y + (res.bonus ? 19 : 27), 16, col, 'left', 'bold', 132);
+            if (res.bonus) txt('四色 +15', x0 + 10, y + 37, 14.5, C.sub, 'left', 'bold');
+            txt(`${res.total}`, x0 + 178, y + 28, 20, C.ink, 'right', 'bold');
+          }
+        });
+        const shown = Math.round(final.total * ease((t - resultAt - 0.3) / 1.0));
+        txt('合計', 74, 345, 20, C.sub, 'left', 'bold');
+        txt(`${shown}`, 312, 357, 66, C.ink, 'right', 'bold');
+        txt('点', 322, 357, 22, C.sub, 'left', 'bold');
+        const rp = easeBack((t - resultAt - 1.1) / 0.5);
+        if (rp > 0) {
+          ctx.save();
+          ctx.translate(210, 397);
+          ctx.scale(rp, rp);
+          ctx.fillStyle = C.hi;
+          rr(-180, -28, 360, 56, 28);
+          ctx.fill();
+          txt(RANKS[final.rank].name, 0, 10, 28, C.onHi, 'center', 'bold', 330);
+          ctx.restore();
+        }
+        txt(`さいこう ${best}点${final.newBest ? '（新記録！）' : ''}`, 210, 450, 17, C.ink, 'center', 'bold');
+        if (mode === 'daily') {
+          const st = currentStreak();
+          txt(`今日の記録 ${dailyBest(dayInfo.ymd)}点${st >= 2 ? `　${st}日続けています` : ''}`, 210, 476, 16, C.sub, 'center', 'normal', 370);
+          if (st < 2) txt('今日が1日目。あしたも来ると2日続きます', 210, 499, 15, C.sub, 'center', 'normal', 370);
+        }
+        // 押せる場所は、ずらした分を足して登録する
+        const b = (id, x, y, w, h, label, o) => {
+          btn(id, x, y, w, h, label, o);
+          ui[ui.length - 1].y += y0;
+        };
+        b('restart', 22, 516, 182, 58, 'もう一度', { primary: true, size: 20 });
+        if (mode === 'daily') b('copy', 216, 516, 182, 58, t < toast.until ? toast.text : '結果をコピー', { size: 18, inner: 16 });
+        else b('title', 216, 516, 182, 58, 'タイトルへ', { size: 18 });
+        b('hide', 22, 586, 182, 56, '盤面を見る', { size: 18 });
+        if (mode === 'daily') b('title', 216, 586, 182, 56, 'タイトルへ', { size: 18 });
+        ctx.restore();
+      }
       function drawParticles() {
         particles = particles.filter((q) => t - q.t0 < q.life);
         for (const q of particles) {
@@ -1356,7 +1583,8 @@
         ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
         ctx.save();
         ctx.beginPath();
-        ctx.rect(0, 0, W, H);
+        if (tall) ctx.rect(-offsetX / scale, 0, canvas.width / scale, H + 1);
+        else ctx.rect(0, 0, W, H);
         ctx.clip();
         if (state === 'title') {
           drawTitle();
@@ -1368,13 +1596,14 @@
           if (state === 'over') drawResult();
         }
         if (showHelp) drawHelp();
-        if (t < toast.until) {
+        if (t < toast.until && !(tall && state === 'over')) {
           const a = Math.min(1, (toast.until - t) * 3);
           ctx.globalAlpha = a;
           ctx.fillStyle = C.ink;
-          rr(180, 450, 360, 56, 28);
+          const ty = tall ? H * 0.42 : 450;
+          rr(W / 2 - (tall ? 140 : 180), ty, tall ? 280 : 360, 56, 28);
           ctx.fill();
-          txt(toast.text, 360, 486, 22, C.onInk, 'center', 'bold', 330);
+          txt(toast.text, W / 2, ty + 36, tall ? 18 : 22, C.onInk, 'center', 'bold', tall ? 260 : 330);
           ctx.globalAlpha = 1;
         }
         ctx.restore();

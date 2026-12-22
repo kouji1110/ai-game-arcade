@@ -510,7 +510,7 @@ function leave() {
   goTitle();
 }
 
-// ---------- 紙（結果・確認・見かた） ----------
+// ---------- 紙（結果・確認・遊び方） ----------
 const sheet = $('sheet');
 const card = $('sheetCard');
 let sheetOpen = false;
@@ -609,7 +609,7 @@ function confirmLeave() {
 }
 function help() {
   show(
-    '<h2 id="sheetTitle">見かた</h2><ul class="words">' +
+    '<h2 id="sheetTitle">遊び方</h2><ul class="words">' +
       '<li>上の流し口から、そうめんが流れてきます。<b>丸い分かれ目</b>をタップすると、流す向きが切りかわります。</li>' +
       '<li><b>左へ全部</b>：全部が左へ。<b>右へ全部</b>：全部が右へ。<b>半分ずつ</b>：半分ずつ分けます。</li>' +
       '<li>半分ずつで割りきれないときは、<b>左に1本多く</b>流れます。</li>' +

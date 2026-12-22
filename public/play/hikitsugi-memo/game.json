@@ -15,5 +15,7 @@
   "thumbnail": "thumbnail.svg",
   "ogImage": "og.png",
   "aspectRatio": "3:4",
+  "fill": true,
+  "zoom": true,
   "draft": false
 }

@@ -166,15 +166,24 @@
       let scale = 1;
       let offsetX = 0;
       let offsetY = 0;
+      let cs = 1; // 論理の1が、画面の何CSSピクセルか
+      let TALL = false; // スマホの縦持ち: 画面いっぱいを使う別の並べ方
       function resize() {
         const dpr = window.devicePixelRatio || 1;
         canvas.width = window.innerWidth * dpr;
         canvas.height = window.innerHeight * dpr;
-        H = Math.round(Math.max(800, Math.min(1300, (W * window.innerHeight) / Math.max(1, window.innerWidth))));
+        const ratio = window.innerHeight / Math.max(1, window.innerWidth);
+        TALL = ratio > 1.45;
+        H = Math.round(Math.max(800, Math.min(TALL ? 1500 : 1300, W * ratio)));
         EX = H - 800;
         scale = Math.min(canvas.width / W, canvas.height / H);
         offsetX = (canvas.width - W * scale) / 2;
         offsetY = (canvas.height - H * scale) / 2;
+        cs = scale / dpr;
+      }
+      // 画面で44px以上になる、ボタンの高さ
+      function tapH() {
+        return Math.ceil(45 / cs);
       }
       window.addEventListener('resize', () => {
         resize();
@@ -430,6 +439,7 @@
       // ---- 配置 ----
       let L = {};
       function layout() {
+        if (TALL) return layoutTall();
         // 縦長の画面（スマホ）では、押し入れを大きくする（2026-12-19 オーナー「操作性が悪い」: 押し入れが小さく、ねらいにくかった）
         // 2026-12-19 第124回: 縦長では、上のボタンを高くし（見た目で44px）、押し入れの幅を広げ、
         // ボタンと押し入れのあいだの空いた帯を半分ほどにつめる（あいた分は荷物置き場へ）
@@ -451,6 +461,31 @@
         L.tray = { x: 30, y: ty, w: 540, h: L.btnY - 10 - ty };
         layoutTray();
       }
+      // 縦長の画面: 上のボタン・押し入れ・案内・荷物置き場・下のボタンで、画面をすき間なく使う。
+      // 押し入れはできるだけ大きく、荷物が小さくなりすぎるときだけ少し縮める
+      function layoutTall() {
+        const hbH = tapH();
+        const btnH = tapH() + 8;
+        const btnY = H - btnH - 12;
+        const msgH = 100; // 案内は長いと3行になる
+        const headBottom = 70 + hbH;
+        // 350 は、しまえたあとの白い枠が押し入れにかぶらないための余り
+        let cell = Math.floor(Math.min(544 / P.w, (H - headBottom - 46 - 370) / P.h, 140));
+        for (;;) {
+          const f = Math.max(10, Math.min(20, Math.round(cell * 0.22)));
+          const top = headBottom + f + 24;
+          const iw = cell * P.w;
+          const ih = cell * P.h;
+          const bottom = top + ih;
+          const msgY = bottom + f + msgH / 2;
+          const ty = bottom + f + msgH + 6;
+          L = { cell, iw, ih, f, left: Math.round(W / 2 - iw / 2), top, bottom, hbH, msgY, btnY, btnH };
+          L.tray = { x: 24, y: ty, w: 552, h: btnY - 10 - ty };
+          layoutTray();
+          if (cell <= 36 || L.trayCell >= Math.min(cell * 0.55, 36)) break;
+          cell -= 2;
+        }
+      }
       // 荷物置き場: どの荷物も同じ大きさ（押し入れのマスと同じ比率）で並べる。
       // 回しても並びが動かないよう、どの向きでも入る正方形の場所を、荷物ごとに取る。
       function layoutTray() {
@@ -460,7 +495,7 @@
           const s = P.pieces[id].shape;
           return Math.max(G.width(s), G.height(s));
         });
-        const pad = 14;
+        const pad = TALL ? 8 : 14;
         function flow(cell) {
           const rows = [];
           let row = { items: [], w: 0, h: 0 };
@@ -477,7 +512,8 @@
           rows.push(row);
           return rows;
         }
-        let cell = L.cell; // できれば押し入れのマスと同じ大きさ
+        // できれば押し入れのマスと同じ大きさ（いちばん長い荷物が横にはみ出さないところまで）
+        let cell = Math.min(L.cell, Math.floor((T.w - pad * 2) / Math.max(...dims)));
         let rows = flow(cell);
         while (cell > 8 && rows.reduce((n, r) => n + r.h, 0) > T.h) rows = flow(--cell);
         const used = rows.reduce((n, r) => n + r.h, 0);
@@ -622,7 +658,11 @@
             dailyIndex++;
             const c = dailyCodes[dailyIndex];
             startPuzzle(c.level, c.seed);
-            if (c.hard) say('最後は、むずかしい押し入れ。\n最初に置ける ' + (c.good + c.traps) + ' か所のうち、最後までしまえるのは ' + c.good + ' か所', 6);
+            if (c.hard) {
+              const all = c.good + c.traps;
+              const how = TALL ? '置ける ' + all + ' か所のうち、正解は ' + c.good + ' か所' : '最初に置ける ' + all + ' か所のうち、最後までしまえるのは ' + c.good + ' か所';
+              say('最後は、むずかしい押し入れ。\n' + how, 6);
+            }
           } else finishDaily();
         } else if (mode === 'endless') startEndless();
         else startPuzzle(P.level, P.seed);
@@ -750,7 +790,8 @@
         return null;
       }
       let press = null;
-      let touchSeen = matchMedia('(pointer: coarse)').matches;
+      const noHover = matchMedia('(hover: none)').matches; // 指で遊ぶ画面では、キーボードの案内を出さない
+      let touchSeen = noHover || matchMedia('(pointer: coarse)').matches;
       const pointer = { x: 0, y: 0, inside: false };
       function inCloset(p) {
         return screen === 'play' && p.y > 70 + (L.hbH || 52) && p.y < L.bottom + 20 && p.x > L.left - 40 && p.x < L.left + L.iw + 40;
@@ -902,12 +943,27 @@
       function fitText(s, x, y, size, color, bg) {
         let sz = size;
         ctx.font = '800 ' + sz + 'px ' + SANS;
-        while (sz > 11 && ctx.measureText(s).width > W - 40) ctx.font = '800 ' + --sz + 'px ' + SANS;
+        while (sz > (TALL ? 20 : 11) && ctx.measureText(s).width > W - 40) ctx.font = '800 ' + --sz + 'px ' + SANS;
         if (bg) {
           const tw = ctx.measureText(s).width + 28;
           rrect(x - tw / 2, y - sz * 0.9, tw, sz * 1.8, sz * 0.9, bg);
         }
         text(s, x, y, sz, color, 'center', SANS, '800');
+      }
+      // 長い文を、区切りのよいところで分けながら、まんなかにそろえて描く（縦長の画面用）
+      function lines(s, x, y, size, color, bg, lh) {
+        ctx.font = '800 ' + size + 'px ' + SANS;
+        const out = [];
+        for (let ln of s.split('\n')) {
+          while (ctx.measureText(ln).width > W) {
+            const cut = Math.max(ln.lastIndexOf('（'), ln.lastIndexOf('、') + 1, ln.lastIndexOf('　'));
+            if (cut <= 0) break;
+            out.push(ln.slice(0, cut));
+            ln = ln.slice(cut).replace(/^　/, '');
+          }
+          out.push(ln);
+        }
+        out.forEach((ln, i) => fitText(ln, x, y + (i - (out.length - 1) / 2) * lh, size, color, bg));
       }
       function button(label, x, y, w, h, act, opts) {
         const o = opts || {};
@@ -919,8 +975,9 @@
         }
         rrect(x, y + (down ? 2 : 0), w, h, h / 2, down && !o.primary && !o.warn ? C.soft2 : fill);
         if (o.sub) {
-          text(label, x + w / 2, y + h / 2 - 11 + (down ? 2 : 0), o.size || 21, fg, 'center', SANS, '800');
-          text(o.sub, x + w / 2, y + h / 2 + 15 + (down ? 2 : 0), 15, fg, 'center', SANS, '500');
+          const big = o.subSize > 15;
+          text(label, x + w / 2, y + h / 2 - (big ? 15 : 11) + (down ? 2 : 0), o.size || 21, fg, 'center', SANS, '800');
+          text(o.sub, x + w / 2, y + h / 2 + (big ? 24 : 15) + (down ? 2 : 0), o.subSize || 15, fg, 'center', SANS, '500');
         } else text(label, x + w / 2, y + h / 2 + (down ? 2 : 0), o.size || 19, fg, 'center', SANS, '800');
         ctx.globalAlpha = 1;
         ui.push({ x, y, w, h, act: o.disabled ? null : act });
@@ -982,7 +1039,7 @@
 
       function drawCloset(now, closeT) {
         const { cell, iw, ih, left, top, bottom } = L;
-        const f = Math.max(10, cell * 0.22);
+        const f = L.f || Math.max(10, cell * 0.22);
         // 枠
         rrect(left - f, top - f, iw + f * 2, ih + f * 2, 16, C.frame);
         rrect(left, top, iw, ih, 4, C.inside);
@@ -1043,8 +1100,14 @@
       function drawFusuma(x, y, w, h, open) {
         if (open > 0.98) {
           // あいているときは細く見せる
-          w = w * 0.08 + 6;
-          x = x < L.left ? L.left - L.cell * 0.22 - w : L.left + L.iw + L.cell * 0.22;
+          if (TALL) {
+            // 画面の外に出ないよう、枠の中に細く見せる
+            w = L.f - 4;
+            x = x < L.left ? L.left - w - 2 : L.left + L.iw + 2;
+          } else {
+            w = w * 0.08 + 6;
+            x = x < L.left ? L.left - L.cell * 0.22 - w : L.left + L.iw + L.cell * 0.22;
+          }
         }
         rrect(x, y, w, h, 14, C.fusuma);
         if (w > 30) {
@@ -1089,25 +1152,32 @@
         if (mode === 'daily') label = '今日の5問　' + (dailyIndex + 1) + ' / 5' + (dailyCodes[dailyIndex].hard ? '　むずかしい' : '');
         else if (mode === 'endless' && pace === 'keep') label = 'どんどん遊ぶ Lv.' + P.level + '・' + (screen === 'clear' ? keepN : keepN + 1) + '問目';
         else label = 'Lv.' + P.level;
-        text(label, 24, 33, 22, C.ink, 'left', SANS, '800');
-        const lw = ctx.measureText(label).width;
-        text('番号 ' + P.code, 24 + lw + 18, 34, 16, C.sub, 'left', SANS, '500');
+        if (TALL) {
+          text(label, 24, 21, 25, C.ink, 'left', SANS, '800');
+          text('番号 ' + P.code, 24, 48, 21, C.sub, 'left', SANS, '500');
+        } else {
+          text(label, 24, 33, 22, C.ink, 'left', SANS, '800');
+          const lw = ctx.measureText(label).width;
+          text('番号 ' + P.code, 24 + lw + 18, 34, 16, C.sub, 'left', SANS, '500');
+        }
         // しまえたあとは elapsed がもう dailyMs に入っているので、二重に足さない
         const t = mode === 'daily' ? dailyMs + (running ? elapsed : 0) : elapsed;
         if (mode === 'daily') {
-          text(fmtClock(t), W - 24, 26, 24, C.ink, 'right', SANS, '800');
-          text('5問の合計', W - 24, 50, 12, C.sub, 'right');
-        } else text(fmtClock(t), W - 24, 33, 26, C.ink, 'right', SANS, '800');
+          text(fmtClock(t), W - 24, TALL ? 22 : 26, TALL ? 30 : 24, C.ink, 'right', SANS, '800');
+          text('5問の合計', W - 24, TALL ? 50 : 50, TALL ? 20 : 12, C.sub, 'right');
+        } else text(fmtClock(t), W - 24, 33, TALL ? 32 : 26, C.ink, 'right', SANS, '800');
         const by = 70;
-        const bw = 128;
-        const gap = 12;
+        const bw = TALL ? 135 : 128;
+        const gap = TALL ? 8 : 12;
         const bx = (W - (bw * 4 + gap * 3)) / 2;
         const armed = (name) => confirmAsk && confirmAsk.name === name && now < confirmAsk.until;
-        button('もどす', bx, by, bw, L.hbH || 52, undo, { size: 19, disabled: !placed.length });
-        button('ヒント', bx + (bw + gap), by, bw, L.hbH || 52, giveHint, { size: 19 });
+        const fs = TALL ? 24 : 19;
+        const afs = TALL ? 21 : 19;
+        button('もどす', bx, by, bw, L.hbH || 52, undo, { size: fs, disabled: !placed.length });
+        button('ヒント', bx + (bw + gap), by, bw, L.hbH || 52, giveHint, { size: fs });
         // 「最初から」「やめる」は、まちがって押してもすぐには動かない（もう一度押すと動く）
-        button(armed('restart') ? 'もう一度押す' : '最初から', bx + (bw + gap) * 2, by, bw, L.hbH || 52, () => askThen('restart', restart), { size: 19, warn: armed('restart') });
-        button(armed('quit') ? 'もう一度押す' : 'やめる', bx + (bw + gap) * 3, by, bw, L.hbH || 52, () => askThen('quit', quit), { size: 19, warn: armed('quit') });
+        button(armed('restart') ? 'もう一度押す' : '最初から', bx + (bw + gap) * 2, by, bw, L.hbH || 52, () => askThen('restart', restart), { size: armed('restart') ? afs : fs, warn: armed('restart') });
+        button(armed('quit') ? 'もう一度押す' : 'やめる', bx + (bw + gap) * 3, by, bw, L.hbH || 52, () => askThen('quit', quit), { size: armed('quit') ? afs : fs, warn: armed('quit') });
       }
       let confirmAsk = null; // { name, until }
       function askThen(name, act) {
@@ -1143,9 +1213,10 @@
           ctx.fillStyle = C.ink;
           const mx = left + (cursorX + G.width(shape) / 2) * cell;
           ctx.beginPath();
-          ctx.moveTo(mx - 9, top - cell * 0.22 - 18);
-          ctx.lineTo(mx + 9, top - cell * 0.22 - 18);
-          ctx.lineTo(mx, top - cell * 0.22 - 6);
+          const mf = L.f || cell * 0.22;
+          ctx.moveTo(mx - 9, top - mf - 18);
+          ctx.lineTo(mx + 9, top - mf - 18);
+          ctx.lineTo(mx, top - mf - 6);
           ctx.fill();
           if (y !== null) {
             const pressing = dragging() && overCloset(pointer);
@@ -1159,28 +1230,34 @@
         }
         ctx.restore();
         // 案内
+        const guide = (s, color) => (TALL ? lines(s, W / 2, L.msgY, 23, color, null, 32) : fitText(s, W / 2, L.msgY, 20, color));
         if (screen === 'play') {
-          if (message && now < message.until) {
+          if (message && now < message.until && TALL) {
+            lines(message.text, W / 2, L.msgY, 23, message.bad ? C.onHi : C.ink, message.bad ? C.hi : null, 32);
+          } else if (message && now < message.until) {
             // 長い文は2行に（画面の幅からはみ出さないように）
             const lines = message.text.split('\n');
             lines.forEach((ln, i) => fitText(ln, W / 2, L.msgY + (i - (lines.length - 1) / 2) * 22, 18, message.bad ? C.onHi : C.ink, message.bad ? C.hi : null));
           } else if (press && press.kind === 'closet' && !press.mouse) {
             const willDrop = press.moved || press.same;
-            fitText(!inCloset(pointer) ? 'ここではなすと、落としません' : willDrop ? 'はなすと、影のところへ落ちます' : 'はなすと、影がここへ動きます', W / 2, L.msgY, 20, C.ink);
+            guide(!inCloset(pointer) ? 'ここではなすと、落としません' : willDrop ? 'はなすと、影のところへ落ちます' : 'はなすと、影がここへ動きます', C.ink);
           } else if (dragging()) {
-            fitText(overCloset(pointer) ? 'はなすと、影のところへ落ちます' : '押し入れの上まで運んではなす', W / 2, L.msgY, 20, C.ink);
+            guide(overCloset(pointer) ? 'はなすと、影のところへ落ちます' : '押し入れの上まで運んではなす', C.ink);
           } else if (placed.length < 3 && sel !== null) {
-            fitText(touchSeen ? '影の場所をさわると落ちる・ほかをさわると影が動く' : 'クリックで落とす・右クリックかホイールで回す', W / 2, L.msgY, 20, C.sub);
+            const how = touchSeen ? '影の場所をさわると落ちる・ほかをさわると影が動く' : 'クリックで落とす・右クリックかホイールで回す';
+            guide(TALL && touchSeen ? '影の場所をさわると落ちます\nほかをさわると影が動きます' : how, C.sub);
           }
         }
         rrect(24, L.tray.y - 8, 552, L.tray.h + 8, 24, C.card);
         drawTray();
         const by = L.btnY;
         const off = sel === null || screen !== 'play';
-        button('◀', 30, by, 96, 64, () => move(-1), { size: 26, disabled: off });
-        button('▶', 136, by, 96, 64, () => move(1), { size: 26, disabled: off });
-        button('回す', 242, by, 140, 64, turn, { size: 24, disabled: off });
-        button('落とす', 392, by, 178, 64, drop, { size: 24, primary: true, disabled: off });
+        const bh = TALL ? L.btnH : 64;
+        const big = TALL ? 4 : 0;
+        button('◀', 30, by, 96, bh, () => move(-1), { size: 26 + big, disabled: off });
+        button('▶', 136, by, 96, bh, () => move(1), { size: 26 + big, disabled: off });
+        button('回す', 242, by, 140, bh, turn, { size: 24 + big, disabled: off });
+        button('落とす', 392, by, 178, bh, drop, { size: 24 + big, primary: true, disabled: off });
         // 引っぱっている荷物は、指の少し上に浮かせて描く（指で隠れないように）
         if (dragging() && sel !== null) {
           const shape = shapes[sel];
@@ -1203,6 +1280,7 @@
         const t = (now - clearAt) / 1000;
         if (t < 0.6) return;
         ui = [];
+        if (TALL) return drawClearTall();
         // 閉まった押し入れが見えるよう、白い枠は荷物置き場の上に出す。
         // 押し入れが小さいときは画面の下にそろえ、「つぎの押し入れ」が毎回同じ場所に来るようにする
         const y0 = Math.max(L.bottom + 18, H - 330);
@@ -1234,8 +1312,79 @@
         }
       }
 
+      function drawClearTall() {
+        const info = clearInfo;
+        const bh = tapH() + 8;
+        const toEnd = () => (screen = 'title');
+        let notes;
+        let main;
+        let sub = null;
+        if (mode === 'daily') {
+          const left = dailyCodes.length - 1 - dailyIndex;
+          const nextHard = left === 1 && dailyCodes[dailyIndex + 1].hard;
+          notes = ['5問の合計 ' + fmtTime(dailyMs), nextHard ? 'つぎは最後の、むずかしい押し入れ' : left ? 'のこり ' + left + ' 問' : 'これで5問おわりです'];
+          main = dailyIndex < dailyCodes.length - 1 ? 'つぎの押し入れ' : '結果を見る';
+        } else if (mode === 'endless') {
+          const keep = pace === 'keep';
+          notes = ['番号 ' + info.code, keep ? 'このレベルで ' + keepN + '問目' : 'つぎは Lv.' + (info.level + 1)];
+          main = keep ? '次の問題へ（レベル' + info.level + 'のまま）' : 'つぎの押し入れ';
+          sub = 'おわる';
+        } else {
+          notes = ['番号 ' + info.code];
+          main = 'もう一度';
+          sub = 'おわる';
+        }
+        const ph = 150 + notes.length * 32 + bh + (sub ? bh + 10 : 0) + 22;
+        const y0 = H - ph - 10;
+        ctx.fillStyle = C.dim;
+        ctx.fillRect(0, y0 - 14, W, H - y0 + 14);
+        rrect(16, y0, W - 32, ph, 28, C.card);
+        text('しまえました', W / 2, y0 + 46, 44, C.ink, 'center', SANS, '800');
+        text((mode === 'daily' ? 'この問 ' : '') + fmtTime(info.ms) + (info.hints ? '　ヒント' + info.hints + '回' : ''), W / 2, y0 + 100, 28, C.ink, 'center', SANS, '800');
+        notes.forEach((n, i) => text(n, W / 2, y0 + 138 + i * 32, 23, C.sub, 'center'));
+        const y = y0 + 150 + notes.length * 32;
+        button(main, 40, y, W - 80, bh, afterClear, { primary: true, size: 27 });
+        if (sub) button(sub, 40, y + bh + 10, W - 80, bh, toEnd, { size: 25 });
+      }
+
+      // 縦長の画面の、今日の5問の結果。上から順に並べ、あまった高さは間に分ける
+      function drawDailyDoneTall() {
+        const r = dailyResult;
+        const bh = tapH() + 8;
+        const weekH = 224;
+        const miniH = Math.max(110, Math.min(170, Math.round(H * 0.12)));
+        const info = [r.hints ? 'ヒント ' + r.hints + ' 回（1回 +10秒をふくむ）' : 'ヒントなし'];
+        if (r.hardMs != null) info.push('むずかしい5問目 ' + fmtTime(r.hardMs));
+        const st = r.streak;
+        const headH = 140 + info.length * 32;
+        const praiseH = 40 + (r.cmp ? 44 : 0) + (r.again ? 32 : 0);
+        const gap = Math.max(6, (H - 24 - headH - praiseH - miniH - weekH - bh) / 5);
+        let y = 12 + gap / 2;
+        text('今日の5問', W / 2, y + 16, 28, C.sub, 'center', SANS, '800');
+        text(fmtTime(r.ms), W / 2, y + 82, 72, C.ink, 'center', SANS, '800');
+        info.forEach((s, i) => text(s, W / 2, y + 140 + i * 32, 23, C.sub, 'center'));
+        y += headH + gap;
+        text(st >= 2 ? st + '日続けています' : '今日が1日目。あしたも来ると2日続きます', W / 2, y + 16, st >= 2 ? 30 : 24, C.ink, 'center', SANS, '800');
+        let py = y + 62;
+        if (r.cmp) {
+          fitText(r.cmp, W / 2, py, 26, C.onHi, C.hi);
+          py += 40;
+        }
+        if (r.again) text(r.better ? '今日の記録を更新しました' : '今日の記録は前のままです', W / 2, py, 22, C.sub, 'center');
+        y += praiseH + gap;
+        drawMinis(16, y, 568, miniH, 8, 20);
+        y += miniH + gap;
+        drawWeek(y, true);
+        y += weekH;
+        const by = H - bh - 12;
+        if (saveNote && performance.now() - saveNote.at < 4000) fitText(saveNote.text, W / 2, Math.min(by - 22, y + gap / 2), 22, C.onHi, C.hi);
+        button('画像を保存', 30, by, 260, bh, saveImage, { size: 26 });
+        button('はじめの画面へ', 310, by, 260, bh, () => (screen = 'title'), { primary: true, size: 26 });
+      }
+
       function drawDailyDone() {
         rect(0, 0, W, H, C.bg);
+        if (TALL) return drawDailyDoneTall();
         const dy = EX / 2;
         text('今日の5問', W / 2, 72 + dy, 26, C.sub, 'center', SANS, '800');
         text(fmtTime(dailyResult.ms), W / 2, 138 + dy, 64, C.ink, 'center', SANS, '800');
@@ -1249,10 +1398,11 @@
         if (saveNote && performance.now() - saveNote.at < 4000) fitText(saveNote.text, W / 2, 692 + dy, 16, C.onHi, C.hi);
         button('画像を保存', 60, 716 + dy, 230, 60, saveImage, { size: 21 });
         button('はじめの画面へ', 310, 716 + dy, 230, 60, () => (screen = 'title'), { primary: true, size: 21 });
-        if (!touchSeen) text('S キーで画像を保存・Enter ではじめの画面へ', W / 2, 788 + dy, 13, C.sub, 'center');
+        if (!touchSeen && !noHover) text('S キーで画像を保存・Enter ではじめの画面へ', W / 2, 788 + dy, 13, C.sub, 'center');
       }
       // しまい終わった5つの押し入れを、小さく横にならべる（x,y は左上、w は全体の幅、h は絵の高さ）
-      function drawMinis(x, y, w, h, gap) {
+      function drawMinis(x, y, w, h, gap, fs) {
+        const lab = fs ? fs + 8 : 18; // 下の文字の分
         const n = dailyCodes.length;
         const slot = (w - gap * (n - 1)) / n;
         const base = y + h;
@@ -1260,16 +1410,16 @@
           const sn = dailySnaps[i];
           if (!sn) continue;
           const f = 3;
-          const cell = Math.min((slot - f * 2) / sn.w, (h - 18 - f * 2) / sn.h);
+          const cell = Math.min((slot - f * 2) / sn.w, (h - lab - f * 2) / sn.h);
           const iw = cell * sn.w;
           const ih = cell * sn.h;
           const left = x + i * (slot + gap) + (slot - iw) / 2;
-          const bottom = base - 18 - f;
+          const bottom = base - lab - f;
           rrect(left - f, bottom - ih - f, iw + f * 2, ih + f * 2, 6, C.frame);
           rect(left, bottom - ih, iw, ih, C.inside);
           for (const pl of sn.pieces) drawPiece(pl.shape, left + pl.x * cell, bottom - pl.y * cell, cell, PALETTE[pl.pid % PALETTE.length], { lineWidth: 1 });
-          if (sn.hard) text('むずかしい', left + iw / 2, base - 6, 14, C.ink, 'center', SANS, '800');
-          else text((i + 1) + '問目', left + iw / 2, base - 6, 14, C.sub, 'center');
+          if (sn.hard) text('むずかしい', left + iw / 2, base - 6, fs || 14, C.ink, 'center', SANS, '800');
+          else text((i + 1) + '問目', left + iw / 2, base - 6, fs || 14, C.sub, 'center');
         }
       }
       // 結果を1まいの画像にして、共有か保存をする
@@ -1322,9 +1472,10 @@
         }
       }
       // 7日ぶんの棒グラフ（短いほど速い）
-      function drawWeek(y0) {
-        text('この1週間', 60, y0 + 10, 17, C.ink, 'left', SANS, '800');
-        text('○ はヒントなし', 540, y0 + 10, 14, C.sub, 'right');
+      function drawWeek(y0, big) {
+        const fs = big ? 20 : 15;
+        text('この1週間', 60, y0 + 10, big ? 23 : 17, C.ink, 'left', SANS, '800');
+        text('○ はヒントなし', 540, y0 + 10, big ? 20 : 14, C.sub, 'right');
         const days = [];
         for (let i = 6; i >= 0; i--) days.push(todayJST(-i));
         const vals = days.map((d) => (daily[d] ? daily[d].ms : null));
@@ -1337,24 +1488,97 @@
           const x = 60 + i * (bw + gap);
           const v = vals[i];
           const label = i === 6 ? '今日' : i === 5 ? 'きのう' : Number(d.slice(8)) + '日';
-          text(label, x + bw / 2, base + 20, 15, i === 6 ? C.ink : C.sub, 'center', SANS, i === 6 ? '800' : '500');
+          text(label, x + bw / 2, base + 20, fs, i === 6 ? C.ink : C.sub, 'center', SANS, i === 6 ? '800' : '500');
           if (v === null) {
-            text('—', x + bw / 2, base - 14, 15, C.sub, 'center');
+            text('—', x + bw / 2, base - 14, fs, C.sub, 'center');
             return;
           }
           const h = Math.max(6, (v / max) * 130);
           rrect(x, base - h, bw, h, 10, i === 6 ? C.hi : C.soft2);
-          text(fmtClock(v), x + bw / 2, base - h - 14, 15, C.ink, 'center');
+          text(fmtClock(v), x + bw / 2, base - h - 14, fs, C.ink, 'center');
           // ヒントなしの日は、棒に丸い印
           if (!daily[d].hints) text('○', x + bw / 2, base - 14, 16, i === 6 ? C.onHi : C.ink, 'center', SANS, '800');
         });
       }
 
+      // 縦長の画面の題の画面。絵を大きく、説明は2行。あまった高さは上下と間に分ける
+      function drawTitleTall(now) {
+        const bh = tapH() + 4;
+        const choices = levelChoices();
+        const rows = choices.length >= 2 ? 2 : 1;
+        const mainH = 118;
+        const midH = 104;
+        const text3 = 150; // 題と説明の2行
+        const fixed = text3 + mainH + midH + rows * (30 + bh) + midH + bh;
+        const gaps = 6 + rows;
+        const cell = Math.floor(Math.max(24, Math.min(78, (H - fixed - gaps * 14 - 24) / 4.4)));
+        const demoH = cell * 4 + 28;
+        const gap = Math.max(8, Math.min(34, (H - fixed - demoH) / gaps));
+        let y = Math.max(8, (H - fixed - demoH - gap * (gaps - 2)) / 2);
+        const left = W / 2 - cell * 3;
+        const bottom = y + 14 + cell * 4;
+        rrect(left - 14, y, cell * 6 + 28, demoH, 20, C.frame);
+        rrect(left, bottom - cell * 4, cell * 6, cell * 4, 4, C.inside);
+        const k = (Math.floor(now / 900) + TITLE_DEMO.length) % (TITLE_DEMO.length + 3); // 開いてすぐは、できあがりの絵
+        TITLE_DEMO.slice(0, Math.min(k, TITLE_DEMO.length)).forEach((d, i) => drawPiece(d.s, left + d.x * cell, bottom - d.y * cell, cell, PALETTE[(i * 5) % PALETTE.length]));
+        y += demoH + gap;
+        text('押し入れにしまう', W / 2, y + 30, 56, C.ink, 'center', SANS, '800');
+        text('荷物を落として、すきまなくしまうパズル。', W / 2, y + 96, 25, C.ink, 'center');
+        text('下の荷物で止まるので、順番が大事です。', W / 2, y + 132, 25, C.ink, 'center');
+        y += text3 + gap;
+        const t = daily[todayJST()];
+        const st = streak();
+        const days = st >= 2 ? st + '日続けています' : '';
+        button('今日の5問', 30, y, 540, mainH, startDaily, { primary: true, size: 36, subSize: 23, sub: t ? '今日の記録 ' + fmtTime(t.ms) + (days ? '・' + days : '') : days ? days + '。今日はまだです' : st === 1 ? '今日やると2日続きます' : '毎日かわる5問。最後はむずかしい' });
+        y += mainH + gap;
+        const cur = pace === 'keep' ? keepLevel : endlessLevel;
+        button('どんどん遊ぶ', 30, y, 540, midH, beginEndless, { size: 30, subSize: 22, sub: pace === 'keep' ? 'レベル' + cur + 'のまま、次々に出てきます' : 'Lv.' + endlessLevel + ' から。だんだん大きくなります' });
+        y += midH + gap;
+        const seg = (label, items) => {
+          text(label, 34, y + 12, 22, C.sub, 'left', SANS, '800');
+          y += 30;
+          const g = 8;
+          const w = (540 - g * (items.length - 1)) / items.length;
+          items.forEach((it, i) => button(it.label, 30 + i * (w + g), y, w, bh, it.act, { primary: it.on, size: 25 }));
+          y += bh + gap;
+        };
+        seg('レベルを', paceItems());
+        if (rows === 2) seg(pace === 'keep' ? '遊ぶレベル' : 'はじめるレベル', levelItems(choices, cur));
+        button('番号で遊ぶ', 30, y, 540, midH, openCode, { size: 30, subSize: 22, sub: '同じ番号で、同じ押し入れが出ます' });
+        y += midH + gap;
+        button((soundOn ? '音あり' : '音なし') + (touchSeen || noHover ? '（押して切りかえ）' : '（M で切りかえ）'), 150, Math.min(y, H - bh - 6), 300, bh, toggleSound, { size: 22 });
+      }
+      function paceItems() {
+        return [
+          { label: '上げていく', on: pace === 'up', act: () => setPace('up') },
+          { label: 'このまま', on: pace === 'keep', act: () => setPace('keep') },
+        ];
+      }
+      function levelItems(choices, cur) {
+        return choices.map((lv) => ({
+          label: String(lv),
+          on: lv === cur,
+          act: () => {
+            if (pace === 'keep') {
+              keepLevel = lv;
+              save('keeplv', lv);
+            } else {
+              endlessLevel = lv;
+              save('level', lv);
+            }
+          },
+        }));
+      }
+      function toggleSound() {
+        soundOn = !soundOn;
+        save('sound', soundOn);
+      }
+
       function drawTitle(now) {
         rect(0, 0, W, H, C.bg);
+        if (TALL) return drawTitleTall(now);
         const dy = EX / 2;
         // 下のボタンが増えた分、画面が低いときは飾りを上に寄せる
-        const cs = scale / (window.devicePixelRatio || 1);
         const bh = Math.min(76, Math.max(52, Math.ceil(46 / cs))); // 切りかえボタンの高さ（画面で44px以上）
         const choices = levelChoices();
         const rows = choices.length >= 2 ? 2 : 1;
@@ -1403,40 +1627,21 @@
           items.forEach((it, i) => button(it.label, x + i * (w + gap), y, w, bh, it.act, { primary: it.on, size: 18 }));
           y += bh + (stacked ? 6 : 8);
         };
-        seg('レベルを', [
-          { label: '上げていく', on: pace === 'up', act: () => setPace('up') },
-          { label: 'このまま', on: pace === 'keep', act: () => setPace('keep') },
-        ], 90, 420);
-        if (rows === 2) {
-          seg(pace === 'keep' ? '遊ぶレベル' : 'はじめるレベル', choices.map((lv) => ({
-            label: String(lv),
-            on: lv === cur,
-            act: () => {
-              if (pace === 'keep') {
-                keepLevel = lv;
-                save('keeplv', lv);
-              } else {
-                endlessLevel = lv;
-                save('level', lv);
-              }
-            },
-          })), 90, 420);
-        }
+        seg('レベルを', paceItems(), 90, 420);
+        if (rows === 2) seg(pace === 'keep' ? '遊ぶレベル' : 'はじめるレベル', levelItems(choices, cur), 90, 420);
         button('番号で遊ぶ', 90, y, 420, 74, openCode, { sub: '番号（例 7-3021）を入れると、同じ押し入れが出ます' });
         y += 74 + 34;
-        text((soundOn ? '音あり' : '音なし') + (touchSeen ? '（押して切りかえ）' : '（M で切りかえ）'), W / 2, y, 14, C.sub, 'center');
-        ui.push({ x: 200, y: y - 14, w: 200, h: 30, act: () => { soundOn = !soundOn; save('sound', soundOn); } });
+        text((soundOn ? '音あり' : '音なし') + (touchSeen || noHover ? '（押して切りかえ）' : '（M で切りかえ）'), W / 2, y, 14, C.sub, 'center');
+        ui.push({ x: 200, y: y - 14, w: 200, h: 30, act: toggleSound });
       }
+      // 題の画面の飾り（横6・縦4の押し入れに、すきまなくしまった形。下から順に入る）
       const TITLE_DEMO = [
         { s: [[0, 0], [1, 0], [2, 0], [0, 1]], x: 0, y: 0 },
         { s: [[0, 0], [1, 0], [2, 0], [2, 1]], x: 3, y: 0 },
-        { s: [[1, 0], [0, 1], [1, 1], [2, 1], [3, 1]], x: 1, y: 1 },
-        { s: [[0, 0], [0, 1], [0, 2]], x: 0, y: 1 },
-        { s: [[0, 0], [0, 1], [1, 1]], x: 5, y: 1 },
-        { s: [[0, 0], [1, 0], [2, 0], [3, 0], [2, 1]], x: 1, y: 2 },
-        { s: [[0, 0], [1, 0], [0, 1]], x: 4, y: 2 },
-        { s: [[0, 0], [1, 0], [2, 0]], x: 1, y: 3 },
-        { s: [[0, 0], [1, 0]], x: 4, y: 3 },
+        { s: [[0, 0], [1, 0], [2, 0], [3, 0], [1, 1]], x: 1, y: 1 },
+        { s: [[0, 0], [1, 0], [0, 1], [1, 1]], x: 0, y: 2 },
+        { s: [[0, 0], [1, 0], [2, 0], [2, 1]], x: 3, y: 2 },
+        { s: [[0, 0], [1, 0], [2, 0]], x: 2, y: 3 },
       ];
 
       let last = performance.now();

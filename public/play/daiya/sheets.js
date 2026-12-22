@@ -1,4 +1,4 @@
-// ダイヤ: 結果・確認・見かたを出す「紙」。game.js から呼ぶ。
+// ダイヤ: 結果・確認・遊び方を出す「紙」。game.js から呼ぶ。
 window.DaiyaSheets = function (api) {
   'use strict';
   const K = window.DaiyaKit;
@@ -155,7 +155,7 @@ window.DaiyaSheets = function (api) {
   }
   function help() {
     show(
-      '<h2 id="sheetTitle">見かた</h2><ul class="words">' +
+      '<h2 id="sheetTitle">遊び方</h2><ul class="words">' +
         '<li>横が<b>時刻</b>（7:00〜8:00）、縦が<b>駅</b>。斜めの線が、1本の電車の走りです。</li>' +
         '<li>線を<b>左右にドラッグ</b>すると、発車の時刻が1分ずつずれます。下の「−」「＋」でも動かせます。</li>' +
         '<li>始発の駅を出る時刻は、<b>7:00〜7:30</b> のあいだだけです。それより早くも遅くも出せません。この決まりも手がかりになります。</li>' +

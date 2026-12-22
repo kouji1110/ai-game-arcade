@@ -799,3 +799,13 @@ h1 {
     display: none;
   }
 }
+
+/* Japanese lines break between words, and none is left with one or two letters. */
+.info, .lead, .how li { word-break: auto-phrase; text-wrap: balance; }
+
+/* 「文字を大きく」 leaves a phone about 345px: the row of buttons still fits with room at the edge. */
+@media (max-width: 352px) {
+  .lead { font-size: 13.5px; }
+  .actions { gap: 5px; }
+  .mini { padding: 0 11px 0 9px; }
+}
