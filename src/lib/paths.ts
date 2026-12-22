@@ -68,6 +68,11 @@ export function logMistakesPath(base: string): string {
   return joinBase(base, 'log/mistakes/');
 }
 
+/** 「直す前、直した後」: eight of those mistakes as two pictures each. */
+export function logBeforeAfterPath(base: string): string {
+  return joinBase(base, 'log/mae-ato/');
+}
+
 export type Section = 'games' | 'stories' | 'lives' | 'mysteries' | 'gallery' | 'tools' | 'log' | 'machi';
 
 /** Which top-level section a page belongs to, for highlighting the site navigation. */

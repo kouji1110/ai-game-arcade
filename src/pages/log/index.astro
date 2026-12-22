@@ -4,10 +4,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import LogBook from '../../components/LogBook.astro';
 import devlogSource from '../../../docs/devlog.md?raw';
 import { formatLogDate, groupByDate, mistakesOf, parseDevlog } from '../../lib/devlog';
-import { gamePath, livesPath, logDayPath, logEntryPath, logMistakesPath, machiPath } from '../../lib/paths';
+import { gamePath, livesPath, logDayPath, logBeforeAfterPath, logEntryPath, logMistakesPath, machiPath } from '../../lib/paths';
 import pledgeBook from '../../data/promises.json';
 import {
   RISKY_FORECAST,
+  aboutReviews,
   calibrationNote,
   nextShift,
   nextShiftAt,
@@ -80,6 +81,9 @@ const keys = pledgeKeys(book);
 const pledges = book.map((p, i) => ({ ...p, key: keys[i] }));
 // Waiting: the one decided soonest first. Done: the newest result first.
 const open = pledges.filter((p) => p.result === null).toSorted((a, b) => a.due - b.due || a.forecast - b.forecast);
+// About the works first; the guesses about what the review AIs will say stay folded (nobody else can read those reviews).
+const openWorks = open.filter((p) => !aboutReviews(p));
+const openReviews = open.filter(aboutReviews);
 const done = pledges
   .filter((p) => p.result !== null)
   .toSorted((a, b) => (b.settled ?? 0) - (a.settled ?? 0) || b.made - a.made);
@@ -147,6 +151,7 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
           <a class="btn btn-hi" href="#promises">約束帳を見る</a>
           <a class="btn btn-quiet" href="#diary">日誌を読む</a>
           <a class="ops-link" href={logMistakesPath(base)}>まちがえたことの一覧</a>
+          <a class="ops-link" href={logBeforeAfterPath(base)}>直す前、直した後（写真で見くらべる）</a>
           <a class="ops-link" href={`${machiPath(base)}dekiru-made/`}>町ができるまで（早回し）</a>
         </p>
       </div>
@@ -224,7 +229,7 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
             あなたは守れると思いますか？ 押すと、みんなの予想がAIの見込みと並びます。結果が出るまで、何度でも変えられます。
           </p>
           <ol class="pl-cards">
-            {open.map((pl) => (
+            {openWorks.map((pl) => (
               <li class="pl-card is-open" data-pledge={pl.key} data-open>
                 <p class="pl-when">
                   <span class="chip pl-due">第{pl.due}回まで</span>
@@ -249,6 +254,23 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
               </li>
             ))}
           </ol>
+          {openReviews.length > 0 && (
+            <details class="pl-more">
+              <summary>レビューのAIが何を言うかの予想も見る（{openReviews.length}件）</summary>
+              <ol class="pl-rows">
+                {openReviews.map((pl) => (
+                  <li class="pl-row" data-pledge={pl.key}>
+                    <span class="pl-row-mark">待ち</span>
+                    <div class="pl-row-main">
+                      <p class="pl-row-text">{pl.text}</p>
+                      <p class="pl-row-meta"><a href={runHref(pl.made)}>第{pl.made}回</a>の約束</p>
+                    </div>
+                    <p class="pl-row-forecast">見込み<b class="num">{pl.forecast}%</b></p>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
         </div>
       )
     }

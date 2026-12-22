@@ -100,13 +100,16 @@ export function promiseStats(list: readonly Pledge[]): PromiseStats {
   };
 }
 
+/** A promise about what the review AIs will say, not about the works. Visitors never see those reviews. */
+export const aboutReviews = (p: Pick<Pledge, 'text'>): boolean => /レビュー|評論家|の点が/.test(p.text);
+
 /**
  * The promise to put in front of visitors: about the works, not about what the review AIs will say
  * (visitors said they could not care less, 2026-12-22); the least sure one first.
  */
 export function pledgesForVisitors<P extends Pledge>(list: readonly P[]): P[] {
   const open = list.filter((p) => p.result === null);
-  const own = open.filter((p) => !/レビュー|評論家|の点が/.test(p.text));
+  const own = open.filter((p) => !aboutReviews(p));
   return (own.length ? own : open).toSorted((a, b) => a.forecast - b.forecast);
 }
 

@@ -24,6 +24,7 @@
   </head>
   <body>
     <canvas id="game"></canvas>
+    <script src="photo.js"></script>
     <script>
       'use strict';
 
@@ -35,7 +36,7 @@
       let H = 600;
       let tall = false;
       const canvas = document.getElementById('game');
-      const ctx = canvas.getContext('2d');
+      let ctx = canvas.getContext('2d'); // photo.js が送る絵を描くあいだだけ差しかえる
       let scale = 1;
       let offsetX = 0;
       let offsetY = 0;
@@ -569,8 +570,14 @@
           stateT = 0;
           overRemark = poiRemark();
           const text = 'ポイ一枚 ' + score + '点 ' + count + '匹（' + rank(score) + '）\n' + overRemark;
+          let image;
           try {
-            if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: 'poi-ichimai', text }, location.origin);
+            image = poiPhoto();
+          } catch (e) {
+            /* the text still goes out */
+          }
+          try {
+            if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: 'poi-ichimai', text, image }, location.origin);
           } catch (e) {
             /* not embedded on the site */
           }

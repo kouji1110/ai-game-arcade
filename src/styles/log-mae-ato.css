@@ -1,0 +1,248 @@
+/* 「直す前、直した後」 (/log/mae-ato/) */
+.ma-head h1 {
+  margin-top: 20px;
+}
+
+.ma-list {
+  display: grid;
+  gap: clamp(72px, 10vw, 128px);
+  margin: 24px 0 40px;
+  padding: 0;
+  list-style: none;
+}
+
+.ma-item {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 24px clamp(32px, 5vw, 72px);
+  align-items: start;
+  scroll-margin-top: 96px;
+}
+
+.ma-item.is-wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ma-item.is-wide .ma-say {
+  max-width: 44em;
+}
+
+.ma-say h2 {
+  margin: 0 0 20px;
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  line-height: 1.35;
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+
+.ma-say > p:not(.ma-facts, .ma-links) {
+  margin: 0 0 14px;
+  line-height: 1.85;
+}
+
+.ma-say mark {
+  margin-right: 10px;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ma-say mark.is-after {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.ma-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 36px;
+  margin: 0 0 22px;
+}
+
+.ma-facts span {
+  display: grid;
+  gap: 2px;
+}
+
+.ma-facts small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.ma-facts b {
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.4;
+  word-break: auto-phrase;
+}
+
+.ma-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin: 0;
+}
+
+.ma-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+
+.ma-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ma-pair figure {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  margin: 0;
+}
+
+.ma-pair img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  outline: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  outline-offset: -1px;
+}
+
+.ma-pair figcaption {
+  order: -1;
+  justify-self: start;
+  padding: 5px 14px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+
+.ma-after figcaption {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.ma-flip {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .ma-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ma-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Both pictures in one cell; only one is seen. */
+  .can-flip .ma-pair {
+    justify-items: center;
+  }
+
+  .can-flip figure {
+    grid-area: 1 / 1;
+    width: 100%;
+    max-width: calc(68svh * var(--w) / var(--h));
+  }
+
+  .can-flip .ma-pair:not(.is-after) .ma-after,
+  .can-flip .ma-pair.is-after .ma-before {
+    visibility: hidden;
+  }
+
+  .can-flip figcaption {
+    justify-self: center;
+  }
+
+  .can-flip img {
+    cursor: pointer;
+  }
+
+  .can-flip .ma-flip {
+    display: inline-flex;
+    min-width: 220px;
+  }
+}
+
+/* The way in from the list of mistakes. */
+.ma-door {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 28px;
+  margin: 0 0 28px;
+  padding: 20px 28px;
+  border-radius: var(--r-lg);
+  background: var(--hi);
+  color: var(--on-hi);
+  text-decoration: none;
+}
+
+.ma-door b {
+  display: block;
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.ma-door span {
+  font-weight: 600;
+  word-break: auto-phrase;
+}
+
+.ma-door i {
+  display: flex;
+  gap: 8px;
+  font-style: normal;
+}
+
+.ma-door img {
+  display: block;
+  width: 108px;
+  height: 108px;
+  border-radius: var(--r-md);
+  object-fit: cover;
+  object-position: top;
+}
+
+.ma-door:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+}
+
+@media (max-width: 640px) {
+  .ma-door {
+    padding: 16px 18px;
+    gap: 8px 14px;
+  }
+
+  .ma-door b {
+    font-size: var(--fs-lg);
+  }
+
+  .ma-door span {
+    font-size: var(--fs-sm);
+  }
+
+  .ma-door img {
+    width: 56px;
+    height: 80px;
+    border-radius: 10px;
+  }
+}

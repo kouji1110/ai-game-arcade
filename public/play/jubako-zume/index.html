@@ -37,6 +37,7 @@
   </head>
   <body>
     <canvas id="game"></canvas>
+    <script src="photo.js"></script>
     <script>
       'use strict';
       // 重箱づめ: 4x4 の重箱に36枚のおせち札を詰める、1人用カード配置パズル。
@@ -106,7 +107,7 @@
         bgCache = null;
       }
       const canvas = document.getElementById('game');
-      const ctx = canvas.getContext('2d');
+      let ctx = canvas.getContext('2d'); // photo.js が絵をかく間だけ差しかえる
       let scale = 1;
       let offsetX = 0;
       let offsetY = 0;
@@ -274,8 +275,14 @@
         }
       }
       function postResult(text) {
+        const msg = { type: 'arcade:result', slug: SLUG, text };
         try {
-          parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
+          msg.image = jubakoPhoto();
+        } catch (e) {
+          /* 絵が描けなくても、文は送る */
+        }
+        try {
+          parent.postMessage(msg, location.origin);
         } catch (e) {}
       }
       function makeDeck(rand) {

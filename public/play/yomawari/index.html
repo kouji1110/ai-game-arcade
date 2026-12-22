@@ -25,6 +25,7 @@
   </head>
   <body>
     <canvas id="game"></canvas>
+    <script src="photo.js"></script>
     <script>
       'use strict';
 
@@ -38,7 +39,7 @@
       const SLUG = 'yomawari';
       const KIDS = new URLSearchParams(location.search).get('kodomo') === '1';
       const canvas = document.getElementById('game');
-      const ctx = canvas.getContext('2d');
+      let ctx = canvas.getContext('2d'); // photo.js が絵をかく間だけ差しかえる
       const SERIF = '"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP",serif';
       let scale = 1;
       let offsetX = 0;
@@ -588,7 +589,13 @@
         try {
           if (window.parent !== window) {
             const head = '夜回り ' + score + '点（' + (cleared ? rank : '提灯の火が消えた') + '）';
-            window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text: head + '\n' + over.remark }, location.origin);
+            const msg = { type: 'arcade:result', slug: SLUG, text: head + '\n' + over.remark };
+            try {
+              msg.image = yomawariPhoto();
+            } catch (e) {
+              /* 絵が描けなくても、文は送る */
+            }
+            window.parent.postMessage(msg, location.origin);
           }
         } catch (e) {
           /* not embedded on the site */

@@ -24,6 +24,7 @@
   </head>
   <body>
     <canvas id="game"></canvas>
+    <script src="photo.js"></script>
     <script>
       'use strict';
 
@@ -40,7 +41,7 @@
       const ROUND_LIMIT = 12;
 
       const canvas = document.getElementById('game');
-      const ctx = canvas.getContext('2d');
+      let ctx = canvas.getContext('2d'); // photo.js が送る絵を描くあいだだけ差しかえる
       const touchOnly = window.matchMedia('(hover: none)').matches;
       // Everything is laid out in "UI units". Upright phones: 1 unit = 1 CSS px and the
       // picture fills the window. Otherwise: a 400 x 533 (3:4) frame, letterboxed.
@@ -212,6 +213,8 @@
       let grid = [];
       let units = [];
       let marks = []; // footprints
+      let steps = []; // every footprint and
+      let landed = []; // every snowball of this match, for the picture
       let stageIndex = 0;
       let round = 1;
       function inB(x, y) {
@@ -235,6 +238,8 @@
         grid = [];
         units = [];
         marks = [];
+        steps = [];
+        landed = [];
         let our = 0;
         let their = 0;
         const names = THEIR_NAMES.slice().sort(() => Math.random() - 0.5);
@@ -465,6 +470,7 @@
           const sx = u.rx;
           const sy = u.ry;
           marks.push({ x: sx, y: sy, a: Math.atan2(p.y - sy, p.x - sx), team: u.team, age: 0 });
+          steps.push({ x: sx, y: sy, a: Math.atan2(p.y - sy, p.x - sx) });
           sfx.step();
           await tween(0.13, (k) => {
             u.rx = sx + (p.x - sx) * k;
@@ -492,6 +498,7 @@
         flying.splice(flying.indexOf(ball), 1);
         splash(tx + 0.5, ty + 0.5, 14);
         const target = unitAt(tx, ty);
+        landed.push({ x: tx, y: ty, kid: !!target });
         if (target) {
           target.hp--;
           target.flash = 1;
@@ -591,7 +598,13 @@
         try {
           if (window.parent !== window) {
             const text = '校庭の雪合戦「' + STAGES[stageIndex].name + '」' + (win ? round + '回目で勝ち' : '負け') + '\n' + resultRemark;
-            window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
+            let image;
+            try {
+              image = yukiPhoto(win);
+            } catch (e) {
+              /* the text still goes out */
+            }
+            window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text, image }, location.origin);
           }
         } catch (e) {
           /* not embedded on the site */
@@ -1072,90 +1085,89 @@
         }
       }
       function drawObstacles() {
-        for (let y = 0; y < ROWS; y++)
-          for (let x = 0; x < COLS; x++) {
-            const c = grid[y][x];
-            const cx = px(x) + CELL / 2;
-            const cy = py(y) + CELL / 2;
-            if (c.t === 'tree') {
-              ctx.fillStyle = 'rgba(80,100,120,0.18)';
+        for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) drawObstacle(grid[y][x], x, y);
+      }
+      function drawObstacle(c, x, y) {
+        const cx = px(x) + CELL / 2;
+        const cy = py(y) + CELL / 2;
+        if (c.t === 'tree') {
+          ctx.fillStyle = 'rgba(80,100,120,0.18)';
+          ctx.beginPath();
+          ctx.ellipse(cx + 8, cy + 10, 30, 22, 0, 0, Math.PI * 2);
+          ctx.fill();
+          for (let r = 3; r >= 1; r--) {
+            ctx.fillStyle = r === 3 ? C.pine : r === 2 ? '#3a5c49' : '#48705a';
+            ctx.beginPath();
+            const n = 9;
+            for (let i = 0; i <= n * 2; i++) {
+              const a = (i / (n * 2)) * Math.PI * 2 + r;
+              const rad = (i % 2 ? 0.62 : 1) * r * 10.5;
+              ctx.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
+            }
+            ctx.fill();
+          }
+          ctx.fillStyle = 'rgba(255,255,255,0.75)';
+          for (let i = 0; i < 5; i++) {
+            const a = i * 1.3 + c.v * 6;
+            ctx.beginPath();
+            ctx.arc(cx + Math.cos(a) * 14, cy + Math.sin(a) * 14, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (c.t === 'snowman') {
+          ctx.fillStyle = 'rgba(80,100,120,0.18)';
+          ctx.beginPath();
+          ctx.ellipse(cx + 6, cy + 10, 26, 18, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fbfcfb';
+          ctx.strokeStyle = C.shade;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy + 6, 22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx, cy - 12, 14, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = C.ink;
+          ctx.beginPath();
+          ctx.arc(cx - 5, cy - 14, 2, 0, Math.PI * 2);
+          ctx.arc(cx + 5, cy - 14, 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#d9822b';
+          ctx.beginPath();
+          ctx.moveTo(cx - 2, cy - 10);
+          ctx.lineTo(cx + 11, cy - 8);
+          ctx.lineTo(cx - 2, cy - 7);
+          ctx.fill();
+          // bucket hat
+          ctx.fillStyle = '#7b8a94';
+          ctx.fillRect(cx - 9, cy - 30, 18, 8);
+        } else if (c.t === 'wall') {
+          const tall = c.h >= 2;
+          ctx.fillStyle = 'rgba(80,100,120,0.22)';
+          rr(px(x) + 8, py(y) + 22, CELL - 8, CELL - 20, 16);
+          ctx.fill();
+          const top = tall ? 6 : 18;
+          ctx.fillStyle = '#d5dde2';
+          rr(px(x) + 4, py(y) + top + 8, CELL - 8, CELL - top - 12, 14);
+          ctx.fill();
+          ctx.fillStyle = '#fcfdfc';
+          rr(px(x) + 4, py(y) + top, CELL - 8, CELL - top - 18, 14);
+          ctx.fill();
+          // packed lumps
+          ctx.strokeStyle = 'rgba(150,170,185,0.55)';
+          ctx.lineWidth = 1.5;
+          const rows = tall ? 2 : 1;
+          for (let r = 0; r < rows; r++) {
+            const ly = py(y) + top + 6 + r * 20;
+            for (let i = 0; i < 3; i++) {
               ctx.beginPath();
-              ctx.ellipse(cx + 8, cy + 10, 30, 22, 0, 0, Math.PI * 2);
-              ctx.fill();
-              for (let r = 3; r >= 1; r--) {
-                ctx.fillStyle = r === 3 ? C.pine : r === 2 ? '#3a5c49' : '#48705a';
-                ctx.beginPath();
-                const n = 9;
-                for (let i = 0; i <= n * 2; i++) {
-                  const a = (i / (n * 2)) * Math.PI * 2 + r;
-                  const rad = (i % 2 ? 0.62 : 1) * r * 10.5;
-                  ctx.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
-                }
-                ctx.fill();
-              }
-              ctx.fillStyle = 'rgba(255,255,255,0.75)';
-              for (let i = 0; i < 5; i++) {
-                const a = i * 1.3 + c.v * 6;
-                ctx.beginPath();
-                ctx.arc(cx + Math.cos(a) * 14, cy + Math.sin(a) * 14, 3.5, 0, Math.PI * 2);
-                ctx.fill();
-              }
-            } else if (c.t === 'snowman') {
-              ctx.fillStyle = 'rgba(80,100,120,0.18)';
-              ctx.beginPath();
-              ctx.ellipse(cx + 6, cy + 10, 26, 18, 0, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.fillStyle = '#fbfcfb';
-              ctx.strokeStyle = C.shade;
-              ctx.lineWidth = 2;
-              ctx.beginPath();
-              ctx.arc(cx, cy + 6, 22, 0, Math.PI * 2);
-              ctx.fill();
+              ctx.arc(px(x) + 16 + i * 20 + (r % 2) * 8, ly + 8, 8, Math.PI * 0.1, Math.PI * 0.9);
               ctx.stroke();
-              ctx.beginPath();
-              ctx.arc(cx, cy - 12, 14, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.stroke();
-              ctx.fillStyle = C.ink;
-              ctx.beginPath();
-              ctx.arc(cx - 5, cy - 14, 2, 0, Math.PI * 2);
-              ctx.arc(cx + 5, cy - 14, 2, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.fillStyle = '#d9822b';
-              ctx.beginPath();
-              ctx.moveTo(cx - 2, cy - 10);
-              ctx.lineTo(cx + 11, cy - 8);
-              ctx.lineTo(cx - 2, cy - 7);
-              ctx.fill();
-              // bucket hat
-              ctx.fillStyle = '#7b8a94';
-              ctx.fillRect(cx - 9, cy - 30, 18, 8);
-            } else if (c.t === 'wall') {
-              const tall = c.h >= 2;
-              ctx.fillStyle = 'rgba(80,100,120,0.22)';
-              rr(px(x) + 8, py(y) + 22, CELL - 8, CELL - 20, 16);
-              ctx.fill();
-              const top = tall ? 6 : 18;
-              ctx.fillStyle = '#d5dde2';
-              rr(px(x) + 4, py(y) + top + 8, CELL - 8, CELL - top - 12, 14);
-              ctx.fill();
-              ctx.fillStyle = '#fcfdfc';
-              rr(px(x) + 4, py(y) + top, CELL - 8, CELL - top - 18, 14);
-              ctx.fill();
-              // packed lumps
-              ctx.strokeStyle = 'rgba(150,170,185,0.55)';
-              ctx.lineWidth = 1.5;
-              const rows = tall ? 2 : 1;
-              for (let r = 0; r < rows; r++) {
-                const ly = py(y) + top + 6 + r * 20;
-                for (let i = 0; i < 3; i++) {
-                  ctx.beginPath();
-                  ctx.arc(px(x) + 16 + i * 20 + (r % 2) * 8, ly + 8, 8, Math.PI * 0.1, Math.PI * 0.9);
-                  ctx.stroke();
-                }
-              }
             }
           }
+        }
       }
       function drawKid(u, time) {
         if (u.hp <= 0 && u.fade <= 0) return;
@@ -1217,7 +1229,7 @@
           ctx.fill();
         }
         ctx.restore();
-        if (u.hp <= 0) return;
+        if (u.hp <= 0 || u.photo) return;
         // stamina pips
         for (let i = 0; i < u.maxHp; i++) {
           const x = cx - (u.maxHp - 1) * 6 + i * 12;

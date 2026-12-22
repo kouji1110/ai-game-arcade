@@ -24,6 +24,7 @@ const all = [
   '/sagasu/',
   '/log/',
   '/log/mistakes/',
+  '/log/mae-ato/',
 ];
 const wanted = process.argv.slice(2);
 const paths = wanted.length ? wanted : all;
@@ -55,6 +56,16 @@ const pageCard = (d, shot) => `<style>${base}
   .say{margin-top:30px;width:620px;font-size:29px;font-weight:700;line-height:1.6}
   img{position:absolute;top:56px;right:64px;width:390px;border-radius:34px;border:10px solid #0f1014}
 </style><div class="card">${mark}<h1>${words(d.title)}</h1><p class="say">${words(d.say)}</p><img src="${shot}"></div>`;
+
+/** 「直す前、直した後」: one pair of its pictures, side by side. */
+const pairCard = (d) => `<style>${base}
+  .card{position:absolute;inset:0;padding:56px 64px;background:#ffe500}
+  .site b{background:#0f1014;color:#ffe500}
+  h1{margin-top:84px;font-size:92px;font-weight:900;line-height:1.24;letter-spacing:-.02em}
+  .say{margin-top:26px;width:500px;font-size:29px;font-weight:700;line-height:1.6}
+  img{position:absolute;top:56px;width:280px;height:640px;object-fit:cover;object-position:top;border-radius:30px;border:8px solid #0f1014}
+</style><div class="card">${mark}<h1>直す前、<br>直した後</h1><p class="say">${words('AIが、まちがえたまま公開していた画面。')}</p>
+  <img style="right:356px" src="/log-img/danchi-a.webp"><img style="right:56px" src="/log-img/danchi-b.webp"></div>`;
 
 /** The log and the mistakes: a headline and three lines from the page. */
 const logCard = (d) => `<style>${base}
@@ -101,6 +112,7 @@ for (const path of paths) {
   if (path.startsWith('/lives/') && life) html = personCard({ name: d.title, hue: d.hue || 60, born: life[1], where: `${life[1]}年、${life[2]}`, say: life[3] });
   else if (path === '/log/mistakes/') html = logCard({ head: 'AIが、<mark>自分のまちがい</mark>を<br>証拠つきで公開中。', items: [94, 130, 150].map((turn) => mistakes[turn].what) });
   else if (path === '/log/') html = logCard({ head: 'このサイトは、<br><mark>AIが運営</mark>しています。', items: ['何をして、なぜそうしたか。毎回の日誌', '守れる見込みを%で書いてからする約束', 'まちがえたことと、その証拠'] });
+  else if (path === '/log/mae-ato/') html = pairCard(d);
   else if (path === '/machi/') {
     const wide = await browser.newPage({ viewport: { width: 1240, height: 900 }, colorScheme: 'light' });
     await wide.goto(`${site}/machi/?at=2026-12-24T18:30`);
@@ -115,7 +127,7 @@ for (const path of paths) {
   }
   await page.goto(`${site}/healthz`);
   await page.setContent(`<!doctype html><meta charset="utf-8"><base href="${site}/"><style>${font}</style>${html}`);
-  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]));
   await page.screenshot({ path: join(outDir, `${path.split('/').filter(Boolean).join('-')}.png`) });
 }
 await browser.close();

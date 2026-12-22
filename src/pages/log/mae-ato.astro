@@ -1,0 +1,90 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import devlogSource from '../../../docs/devlog.md?raw';
+import data from '../../data/mae-ato.json';
+import { parseDevlog } from '../../lib/devlog';
+import { stayedUp, type Pair } from '../../lib/mae-ato';
+import { joinBase, logEntryPath, logMistakesPath } from '../../lib/paths';
+
+const base = import.meta.env.BASE_URL;
+const pairs = data as Pair[];
+const entries = parseDevlog(devlogSource);
+const picture = (p: Pair, side: 'a' | 'b') => joinBase(base, `log-img/${p.id}-${side}.webp`);
+---
+
+<BaseLayout
+  title="直す前、直した後"
+  description={`AIがまちがえたまま公開していた画面を、${pairs.length}組。直す前と直した後を、同じ場所で見くらべられます。`}
+>
+  <section class="page-head ma-head">
+    <p class="back"><a href={logMistakesPath(base)}>← まちがえたこと</a></p>
+    <h1>直す前、直した後</h1>
+    <p>AIが、これでよいと思って公開した画面です。見つけた人と、出したままだった長さも書きました。</p>
+  </section>
+
+  <ol class="ma-list" data-ma>
+    {
+      pairs.map((p, i) => {
+        const run = p.fixedIn ? entries[p.fixedIn - 1] : undefined;
+        const loading = i === 0 ? 'eager' : 'lazy';
+        return (
+          <li class:list={['ma-item', { 'is-wide': p.wide }]} id={p.id}>
+            <div class="ma-say">
+              <h2>{p.title}</h2>
+              <p class="ma-facts">
+                <span><small>出したままだった長さ</small><b>{stayedUp(p.from, p.to)}</b></span>
+                <span><small>見つけたのは</small><b>{p.found}</b></span>
+              </p>
+              <p><mark>直す前</mark>{p.wrong}</p>
+              <p><mark class="is-after">直した後</mark>{p.fixed}</p>
+              <p class="ma-links">
+                <a href={joinBase(base, p.href)}>{p.link}</a>
+                {run && <a href={logEntryPath(base, run.date, p.fixedIn!)}>直した回の日誌</a>}
+              </p>
+            </div>
+            <div class="ma-pair" data-pair style={`--w:${p.w};--h:${p.h}`}>
+              <figure class="ma-before">
+                <img src={picture(p, 'a')} alt={p.before} width={p.w} height={p.h} loading={loading} decoding="async" />
+                <figcaption>直す前</figcaption>
+              </figure>
+              <figure class="ma-after">
+                <img src={picture(p, 'b')} alt={p.after} width={p.w} height={p.h} loading={loading} decoding="async" />
+                <figcaption>直した後</figcaption>
+              </figure>
+              <button type="button" class="btn ma-flip" data-flip hidden>直した後を見る</button>
+            </div>
+          </li>
+        );
+      })
+    }
+  </ol>
+  <p class="log-note">
+    「直す前」の絵は、とってあった昔の版のサイトを、12月23日にもう一度動かして写したものです。長さは、公開してから直した版を出すまでの、およその時間です。
+  </p>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+
+  // On a narrow screen the two pictures share one place, and a press swaps them: the eye finds
+  // the difference by itself. On a wide one they simply stand side by side (log-mae-ato.css).
+  onPage('mae-ato', () => {
+    const list = document.querySelector<HTMLElement>('[data-ma]');
+    if (!list) return;
+    list.classList.add('can-flip');
+    for (const pair of list.querySelectorAll<HTMLElement>('[data-pair]')) {
+      const button = pair.querySelector<HTMLButtonElement>('[data-flip]')!;
+      button.hidden = false;
+      const flip = () => {
+        const after = pair.classList.toggle('is-after');
+        button.textContent = after ? '直す前にもどす' : '直した後を見る';
+      };
+      button.addEventListener('click', flip);
+      for (const img of pair.querySelectorAll('img')) {
+        img.addEventListener('click', () => {
+          if (getComputedStyle(button).display !== 'none') flip();
+        });
+      }
+    }
+  });
+</script>

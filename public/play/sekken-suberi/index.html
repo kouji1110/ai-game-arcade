@@ -24,6 +24,7 @@
   </head>
   <body>
     <canvas id="game"></canvas>
+    <script src="photo.js"></script>
     <script>
       'use strict';
 
@@ -32,7 +33,7 @@
       let H = 600;
       let tall = false;
       const canvas = document.getElementById('game');
-      const ctx = canvas.getContext('2d');
+      let ctx = canvas.getContext('2d'); // photo.js が送る絵を描くあいだだけ差しかえる
       let scale = 1;
       let offsetX = 0;
       let offsetY = 0;
@@ -293,6 +294,7 @@
       let soap = { x: 0, y: 0, mask: 0 };
       let moves = 0;
       let history = [];
+      let slid = []; // every slide of this round, for the picture (undo and reset keep them)
       let anim = null; // { path, pops, res, t, from, dur }
       let queued = -1;
       let selCursor = 0;
@@ -311,6 +313,7 @@
         soap = { x: L.start[0], y: L.start[1], mask: 0 };
         moves = 0;
         history = [];
+        slid = [];
         anim = null;
         queued = -1;
         trail = [];
@@ -332,6 +335,7 @@
           return;
         }
         history.push({ x: soap.x, y: soap.y, mask: soap.mask });
+        slid.push({ from: [soap.x, soap.y], path: r.path, res: r.res });
         moves++;
         const dur = Math.min(0.09 * r.path.length + 0.08, 0.6);
         anim = { from: [soap.x, soap.y], path: r.path, pops: r.pops.slice(), res: r.res, t: 0, dur, target: r };
@@ -351,7 +355,9 @@
 
       function reset() {
         if (state === 'play' || state === 'fell' || state === 'clear') {
+          const before = state === 'clear' ? [] : slid;
           loadLevel(cur);
+          slid = before;
           sfx.tick();
         }
       }
@@ -382,7 +388,13 @@
           try {
             if (window.parent !== window) {
               const text = 'せっけんすべり「' + LEVELS[cur].name + '」' + moves + '手 ' + '★'.repeat(clearInfo.stars) + '\n' + clearInfo.remark;
-              window.parent.postMessage({ type: 'arcade:result', slug: 'sekken-suberi', text }, location.origin);
+              let image;
+              try {
+                image = sekkenPhoto();
+              } catch (e) {
+                /* the text still goes out */
+              }
+              window.parent.postMessage({ type: 'arcade:result', slug: 'sekken-suberi', text, image }, location.origin);
             }
           } catch (e) {
             /* not embedded on the site */
