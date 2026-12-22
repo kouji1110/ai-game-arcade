@@ -138,6 +138,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - Another person in a line is written `{{slug}}`: it becomes their name, linked to the same year of their life, and their page shows 「この年、○○の一生にも出てきます」. One side is enough (they need not notice). Tests check that the person exists and is alive that year.
 - Start with `npm run lives`: cast by country and birth decade, who to write next, crossings due (planned in `docs/lives/crossings.md`), warnings. Each person also has a private note `docs/lives/<slug>.md` with front matter `born` and `diesAt` (never shown). Set `ended: true` when the `diesAt` year is out.
 - Pace: add people often (spread countries, decades, ways of life) and several years per person per run; plant surprising links between lives.
+- No games or quizzes made from these lives (owner, 2026-12-22: they are no fun without knowing the people). Work on the reading instead.
 - One page per person (`/lives/<slug>/#age-N`), the 年表 one page per decade (`/lives/nenpyo/1930/`). Always link with `lifePath` / `lifeTimelinePath`.
 
 ## Adding an artwork (展示室)

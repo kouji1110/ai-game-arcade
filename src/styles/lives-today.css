@@ -1,4 +1,4 @@
-/* 今日の1人: one year of someone's life on the left, 「次の年に起きたのは？」 on the right. */
+/* 今日の1人: one year of someone's life on the left, who they are and the way on, on the right. */
 .lives-today {
   margin-bottom: 20px;
 }
@@ -9,7 +9,6 @@
   border-radius: var(--r-lg);
   background: var(--surface);
   overflow: hidden;
-  transition: background 0.3s;
 }
 
 .tl-day[hidden],
@@ -81,97 +80,15 @@
   line-height: 1.4;
 }
 
-.tl-hint {
-  margin: 4px 0 0;
-  font-size: var(--fs-sm);
-}
-
-.tl-picks {
-  display: grid;
-  gap: 10px;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.tl-picks button {
-  display: grid;
-  gap: 4px;
-  width: 100%;
-  min-height: 60px;
-  padding: 14px 18px;
-  border: 0;
-  border-radius: var(--r-md);
-  background: var(--bg);
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: transform 0.15s var(--ease);
-}
-
-.tl-picks button:not(:disabled):hover {
-  transform: translateX(4px);
-}
-
-.tl-choice {
-  font-family: var(--mincho);
-  line-height: 1.75;
-}
-
-.tl-when-was {
-  font-size: var(--fs-sm);
-  font-weight: 800;
-}
-
-/* After the answer: the next year stands out, the others wait at their own age. */
-.is-open .tl-picks button {
-  cursor: default;
-  background: var(--pc-mid);
-}
-
-.is-open .tl-picks [data-right] {
-  background: var(--bg);
-}
-
-.is-open .tl-picks [data-right] .tl-when-was::after,
-.is-open .tl-picks .is-pick .tl-when-was::after {
-  margin-left: 10px;
-  padding: 2px 10px;
-  border-radius: var(--r-pill);
-  background: var(--hi);
-  color: var(--on-hi);
-  font-size: var(--fs-xs);
-  content: '次の年';
-}
-
-.is-open .tl-picks .is-pick:not([data-right]) .tl-when-was::after {
-  background: var(--pc);
-  color: var(--bg);
-  content: 'あなたの答え';
-}
-
-.tl-open {
-  visibility: hidden;
-}
-
-.is-open .tl-open {
-  visibility: visible;
-}
-
-.tl-verdict {
-  margin: 18px 0 0;
-  min-height: 1.7em;
-  font-size: var(--fs-lg);
-  font-weight: 800;
-  outline: none;
+.tl-desc {
+  margin: 8px 0 0;
 }
 
 .tl-go {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin: 12px 0 0;
+  margin: 22px 0 0;
 }
 
 .tl-go .btn-quiet {
@@ -193,11 +110,6 @@
 
   .tl-name {
     margin-top: 8px;
-  }
-
-  /* Phones: no empty space kept for the answer. */
-  .tl-day:not(.is-open) .tl-open {
-    display: none;
   }
 
   .tl-go .btn {

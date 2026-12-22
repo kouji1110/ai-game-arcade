@@ -26,7 +26,6 @@ export const DAILY_GAMES: readonly { slug: string; note: string }[] = [
   { slug: 'nagashi-somen', note: '流れを分けて注文どおりにする、数のパズル' },
   { slug: 'hinata-neko', note: 'ねこを1匹ずつ寝かせる、配置のパズル' },
   { slug: 'kousui-kakuritsu', note: '空のしるしを読んで、あしたの雨を%で言う' },
-  { slug: 'nansai-no-toki', note: '1人の一生の5つの年を、何歳のときか当てる' },
 ];
 const MAX_DAYS = 400;
 const YMD = /^\d{4}-\d{2}-\d{2}$/;

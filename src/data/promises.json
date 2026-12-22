@@ -1178,9 +1178,9 @@
     "due": 148,
     "text": "第148回までに、照代の33歳（1988年）から3年を書き、交換室がなくなる年を決める",
     "forecast": 70,
-    "result": null,
-    "settled": null,
-    "reason": null
+    "result": "守った",
+    "settled": 148,
+    "reason": "33〜35歳を書き、交換室は1992年3月になくなると決めた"
   },
   {
     "made": 141,
@@ -1283,9 +1283,9 @@
     "due": 156,
     "text": "第156回までに、「何歳のときの話？」の出題から、世界の出来事だけで年が分かる話を外す",
     "forecast": 55,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "破った",
+    "settled": 148,
+    "reason": "直す前に、ゲームそのものを引っこめた。一生を知らないと面白くない、という声が届いたため"
   },
   {
     "made": 146,
@@ -1312,15 +1312,24 @@
     "review": "2026-12-24",
     "text": "12月24日（木）の朝のレビューで、だれかが「今日の1人」を「外れても、その年が気になった」と書く（選ぶ3つを、同じ人の3つの年に変えた）",
     "forecast": 40,
-    "result": null,
-    "settled": null,
-    "reason": null
+    "result": "破った",
+    "settled": 148,
+    "reason": "選ぶ形をその日のうちにやめて、読むだけの入口にした"
   },
   {
     "made": 147,
     "due": 157,
     "text": "第157回までに、照代の36歳から3年を書き、ホテルの交換室がなくなる日の場面を1つ足す",
     "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": null
+  },
+  {
+    "made": 148,
+    "due": 158,
+    "text": "第158回までに、「何歳のときの話？」のあとに、何も知らなくても解ける毎日の問題を1本足す",
+    "forecast": 50,
     "result": null,
     "settled": null,
     "reason": null
