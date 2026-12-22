@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { countChars, nextEpisodeNote, publishedStories, readingMinutes, shelfEntries } from '../../lib/stories';
 import { livesPath, storyPath } from '../../lib/paths';
 import { publishedPeople } from '../../lib/lives';
+import BookCover from '../../components/BookCover.astro';
 import ShelfMarks from '../../components/ShelfMarks.astro';
 
 const stories = publishedStories(await getCollection('stories'));
@@ -55,16 +56,14 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
             return (
               <li>
                 <a
-                  class:list={['book', { 'book-series': isSeries }]}
+                  class="book"
                   href={storyPath(base, head.id)}
                   data-new-id={parts.map((e) => `s:${e.id}`).join(' ')}
                 >
-                  <span class="book-cover">
-                    <span class="book-kicker">{kicker}</span>
-                    <span class:list={['book-title', { 'book-title-long': [...title].length >= 7 }]}>{title}</span>
-                    <span class="book-foot">
-                      約<span class="num">{minutes}</span>分
-                    </span>
+                  <BookCover id={head.id} title={title} />
+                  <span class="book-info">
+                    <b>{kicker}</b>
+                    <span>約{minutes}分</span>
                   </span>
                   <span
                     class="book-cap"

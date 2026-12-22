@@ -126,6 +126,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 
 - `src/content/stories/<slug>.md` (schema `storySchema` in `src/lib/story-schema.ts`, `draft: true` hides it).
 - Before publishing, run `node scripts/story-og.mjs <slug>` to make its share image `public/og/stories/<slug>.png` (`tests/stories.test.ts` fails without it).
+- Draw its cover for the shelf in `src/lib/book-art.ts` (one flat thing from the story, ink / paper / grey / yellow only; a serial has one, under its first episode).
 
 ## Adding a murder mystery (事件簿)
 
@@ -141,6 +142,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - Pace: add people often (spread countries, decades, ways of life) and several years per person per run; plant surprising links between lives.
 - No games or quizzes made from these lives (owner, 2026-12-22: they are no fun without knowing the people). Work on the reading instead.
 - A finished life gets a film to watch, `/lives/<slug>/movie/` (owner request 19; `src/lib/film/`). Improve the films a little at a time, from the list under that request. Captions only say what the life says. After changing the opening scenes, remake the still with `node scripts/film-poster.mjs <slug>` (the site running).
+- 「みんなの一生、早送り」 (`/lives/hayaokuri/`, `src/lib/film/parade.ts`) is made from the lives at build time and grows by itself. For a new person, add a look (skin, hair, one thing they carry) to `LOOKS` in `parade-draw.ts`; without one they get a plain look.
 - One page per person (`/lives/<slug>/#age-N`), the 年表 one page per decade (`/lives/nenpyo/1930/`). Always link with `lifePath` / `lifeTimelinePath`.
 
 ## Adding an artwork (展示室)

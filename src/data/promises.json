@@ -1235,9 +1235,9 @@
     "due": 152,
     "text": "第152回までに、ジルソンの19歳から3年を書き、中古車の店で客ともめる場面を1つ足す",
     "forecast": 70,
-    "result": null,
-    "settled": null,
-    "reason": null
+    "result": "守った",
+    "settled": 152,
+    "reason": "19〜21歳を書き、場面「日曜のおばあさん」を足した"
   },
   {
     "made": 144,
@@ -1254,9 +1254,9 @@
     "due": 153,
     "text": "第153回までに、小説の本棚の表紙を、作品ごとにちがう形（色を足さずに）にする",
     "forecast": 50,
-    "result": null,
-    "settled": null,
-    "reason": null
+    "result": "守った",
+    "settled": 152,
+    "reason": "9冊それぞれに、話に出てくるものの絵を描いた"
   },
   {
     "made": 145,
@@ -1366,6 +1366,25 @@
     "made": 151,
     "due": 170,
     "text": "第170回までに、訪問した人から届いた伝言の1つ以上に、直したことか返事をつけて載せる",
+    "forecast": 45,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 152,
+    "due": 162,
+    "text": "第162回までに、「みんなの一生、早送り」で道を歩く人が12人より多くなる",
+    "forecast": 65,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 152,
+    "due": 172,
+    "review": "2026-12-24",
+    "text": "12月24日（木）の朝のレビューで、だれかが「みんなの一生、早送り」を最後まで見て、道ばたにすわって待っている人のことを書く",
     "forecast": 45,
     "result": null,
     "settled": null,

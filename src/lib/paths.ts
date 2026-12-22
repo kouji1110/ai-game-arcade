@@ -136,6 +136,11 @@ export function filmPosterPath(base: string, slug: string): string {
   return joinBase(base, `films/${slug}.jpg`);
 }
 
+/** 「みんなの一生、早送り」: every life on one road, as a film. */
+export function paradePath(base: string): string {
+  return joinBase(base, 'lives/hayaokuri/');
+}
+
 /** The 年表: the list of decades, or the decade page with one year's row. */
 export function lifeTimelinePath(base: string, year?: number, decade?: number): string {
   const d = decade ?? (year === undefined ? undefined : decadeOf(year));

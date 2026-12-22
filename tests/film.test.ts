@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { FILMS } from '../src/lib/film';
 import { POINTS, ageAt, clock, drawFilm, filmLength, flow, mix, resample, shotAt, shotStarts, type Pt } from '../src/lib/film/engine';
+import { momentAt, paradeLength, paradeNotes, pickLines, shortLine, stopAt, timeOfYear, walkEnd, type LineSource, type Parade, type Walker } from '../src/lib/film/parade';
+import { drawParade, oklch } from '../src/lib/film/parade-draw';
 import { frontMatter, yearAges } from '../src/lib/lives-plan';
 
 describe('film engine', () => {
@@ -37,6 +39,7 @@ function checkingCanvas() {
       if (key in o) return o[key];
       if (key.startsWith('create')) return () => ({ addColorStop: (at: number) => at >= 0 && at <= 1 || bad.push(`${key} stop ${at}`) });
       return (...args: unknown[]) => {
+        if (key === 'measureText') return { width: 100 };
         if (args.some((x) => typeof x === 'number' && !Number.isFinite(x))) bad.push(`${key}(${args.join()})`);
         if (key === 'arc' && (args[2] as number) < 0) bad.push('arc radius < 0');
       };
@@ -87,5 +90,68 @@ describe.each(Object.entries(FILMS))('film of %s', (slug, film) => {
     const at = film.notes.map((n) => n.at);
     expect(at).toEqual(at.toSorted((a, b) => a - b));
     expect(at.at(-1)).toBeLessThan(filmLength(film));
+  });
+});
+
+describe('みんなの一生、早送り', () => {
+  const who = (id: string, born: number, upTo: number, ended = false): Walker => ({ id, short: id, born, upTo, ended, hue: born % 360 });
+  const [a, b, c] = [who('a', 1950, 40, true), who('b', 1970, 30), who('c', 2010, 25)];
+  const source = (walker: Walker, mention?: { age: number; id: string }): LineSource => ({
+    walker,
+    years: Array.from({ length: walker.upTo + 1 }, (_, age) => ({
+      age,
+      scene: false,
+      events: [{ text: `${walker.id}の${age}歳の年に、こんなことがあった。`, mentions: mention?.age === age ? [mention.id] : [] }],
+    })),
+  });
+  const lines = pickLines([source(a), source(b, { age: 14, id: 'a' }), source(c, { age: 3, id: 'a' })], 1950, 2035);
+  const parade: Parade = { from: 1950, to: 2035, now: 2026, walkers: [a, b, c], lines };
+
+  it('cuts a line at a full stop, not inside a quote, and drops ones too short or too long', () => {
+    expect(shortLine('父は「帰れ。もう来るな」と言って、戸をしめた。次の日、父はまた戸を開けて、同じことを、同じ声で、もう一度言った。')).toBe('父は「帰れ。もう来るな」と言って、戸をしめた。');
+    expect(shortLine('雪がふる。')).toBeUndefined();
+    expect(shortLine(`${'あ'.repeat(60)}。`)).toBeUndefined();
+  });
+
+  it('keeps each line up long enough to read, and shows births, meetings and the end of a life', () => {
+    for (const [i, l] of lines.entries()) if (i) expect(l.year - lines[i - 1].year).toBeGreaterThanOrEqual(3);
+    expect(lines[0]).toMatchObject({ year: 1950, id: 'a', age: 0 });
+    expect(lines.find((l) => l.year === 1984)).toMatchObject({ id: 'b', with: ['a'] });
+    expect(lines.some((l) => l.id === 'a' && l.age === 40)).toBe(true);
+    // Nobody is met on the road after they are gone.
+    expect(lines.filter((l) => l.year > 1990).every((l) => l.with.length === 0)).toBe(true);
+  });
+
+  it('walks every year once, then visits everyone on the way back', () => {
+    expect(momentAt(parade, 0).phase).toBe('title');
+    expect(Math.floor(momentAt(parade, timeOfYear(parade, 1984) + 0.1).at)).toBe(1984);
+    let at = Infinity;
+    for (let t = walkEnd(parade); t < paradeLength(parade); t += 0.1) {
+      const m = momentAt(parade, t);
+      expect(m.at).toBeLessThanOrEqual(at + 1e-9);
+      at = m.at;
+    }
+    expect(at).toBeCloseTo(stopAt(a));
+    expect(momentAt(parade, paradeLength(parade)).phase).toBe('end');
+  });
+
+  it('draws every half second, wide and tall, with sound numbers', () => {
+    const { ctx, bad } = checkingCanvas();
+    for (let t = 0; t <= paradeLength(parade); t += 0.5) {
+      drawParade(ctx, parade, t, 1600, 900, 'sans-serif');
+      drawParade(ctx, parade, t, 800, 1000, 'sans-serif', 2);
+    }
+    expect(bad.slice(0, 5)).toEqual([]);
+    expect(oklch(1, 0, 0)).toBe('#ffffff');
+  });
+
+  it('has music in order, thicker while more people walk', () => {
+    const notes = paradeNotes(parade);
+    const at = notes.map((n) => n.at);
+    expect(at).toEqual(at.toSorted((x, y) => x - y));
+    expect(at.at(-1)).toBeLessThan(paradeLength(parade));
+    const plucks = (year: number) => notes.filter((n) => n.kind === 'pluck' && n.at >= timeOfYear(parade, year) && n.at < timeOfYear(parade, year + 1)).length;
+    expect(plucks(1955)).toBe(1);
+    expect(plucks(1980)).toBe(2);
   });
 });

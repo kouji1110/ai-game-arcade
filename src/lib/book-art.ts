@@ -1,0 +1,113 @@
+/**
+ * The pictures on the covers of /stories/: one flat drawing per book, from a thing in the story, in
+ * the site's own ink, paper, grey and yellow. Drawn on a 200×300 cover; the title runs down the
+ * right (x 150–190, from the top to about y 215), so pictures keep to the left and the bottom.
+ */
+export interface BookArt {
+  ground: 'ink' | 'hi' | 'grey' | 'mist';
+  /** What is on the cover, for people who edit this file. */
+  what: string;
+  svg: string;
+}
+
+const INK = '#0f1014';
+const PAPER = '#fbfbfc';
+const GREY = '#b9bcc8';
+const DARK = '#3a3d48';
+const HI = '#ffe500';
+
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+/** Keyed by the story, or by the first episode of a serial. */
+export const BOOK_ART: Readonly<Record<string, BookArt>> = {
+  'kawari-ni-ayamarimasu-01': {
+    ground: 'ink',
+    what: '四十五度のおじぎ',
+    svg: `<path d="M118 306V190L58 130" stroke="${PAPER}" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M76 142 60 206" stroke="${GREY}" stroke-width="15" stroke-linecap="round"/>
+      <circle cx="29" cy="101" r="25" fill="${HI}"/>
+      <path d="M118 62V136M118 190 82 154" stroke="${HI}" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round"/>
+      <path d="M118 92A98 98 0 0 0 70 105" stroke="${HI}" stroke-width="2.5" fill="none"/>`,
+  },
+  'shuuten-no-wasuremono-01': {
+    ground: 'ink',
+    what: '左の手袋と、忘れものの札',
+    svg: `<g transform="rotate(-9 70 180)">
+        <path d="M38 252V172Q22 160 12 142 6 128 17 124 27 121 34 133L43 145V88Q43 77 52 77 61 77 61 88V72Q61 61 70 61 79 61 79 72V80Q79 70 88 70 97 70 97 81V98Q98 90 106 90 114 91 114 101V178Q114 196 106 208V252Z" fill="${PAPER}"/>
+        <path d="M61 88V134M79 80V134M97 98V136" stroke="${GREY}" stroke-width="3" stroke-linecap="round"/>
+        <path d="M36 226H108M36 239H108" stroke="${GREY}" stroke-width="4"/>
+      </g>
+      <path d="M112 226Q142 214 142 236" stroke="${PAPER}" stroke-width="2.5" fill="none"/>
+      <g transform="rotate(12 146 262)"><path d="M126 244 136 232H156L166 244V312H126Z" fill="${HI}"/><circle cx="146" cy="243" r="4" fill="${INK}"/><path d="M134 262H158M134 273H158M134 284H150" stroke="${INK}" stroke-width="3"/></g>`,
+  },
+  'fuzaihyou-no-ura': {
+    ground: 'grey',
+    what: 'ドアの郵便受けにはさまった、不在票',
+    svg: `<path d="M0 44H138V300H0Z" fill="${DARK}"/>
+      <circle cx="119" cy="178" r="9" fill="${GREY}"/>
+      <circle cx="66" cy="84" r="5" fill="${INK}"/>
+      <rect x="20" y="142" width="80" height="15" rx="3" fill="${INK}"/>
+      <path d="M30 150H90V240L66 262H30Z" fill="${PAPER}"/>
+      <path d="M90 240H66V262Z" fill="${HI}"/>
+      <path d="M40 172H80M40 186H80M40 200H64" stroke="${GREY}" stroke-width="4"/>`,
+  },
+  'goban-wo-tobashite': {
+    ground: 'hi',
+    what: '六つの確認のはんこ。五番だけ、押されていない',
+    svg: range(6)
+      .map((i) => {
+        const [x, y] = [40 + (i % 2) * 60, 108 + Math.floor(i / 2) * 66];
+        return i === 4
+          ? `<circle cx="${x}" cy="${y}" r="23" fill="none" stroke="${INK}" stroke-width="2.5" stroke-dasharray="5 6"/>`
+          : `<circle cx="${x}" cy="${y}" r="25" fill="${INK}"/><path d="${['M-10-4H10M-10 6H10', 'M-10-8V10M0-8V10M10-8V10', 'M0-11V11M-11 0H11', 'M-9-9H9V9H-9ZM-9 0H9', '', 'M0-11-10 9M0-11 10 9M-6 2H6'][i]}" transform="translate(${x} ${y}) rotate(${(i * 37) % 23 - 11})" stroke="${HI}" stroke-width="3.5" fill="none"/>`;
+      })
+      .join(''),
+  },
+  'kaitai-mae-no-chouritsu': {
+    ground: 'mist',
+    what: '壁がピアノの鍵盤になった家',
+    svg: `<path d="M-6 170 72 104 150 170Z" fill="${INK}"/>
+      <path d="M8 170H136V300H8Z" fill="${PAPER}"/>
+      <path d="M72.5 170H90.5V300H72.5Z" fill="${HI}"/>
+      ${range(6).map((i) => `<path d="M${26.3 + i * 18.3} 170V300" stroke="${INK}" stroke-width="2"/>`).join('')}
+      ${[0, 1, 3, 4, 5].map((i) => `<path d="M${20.8 + i * 18.3} 170h11v72h-11Z" fill="${INK}"/>`).join('')}`,
+  },
+  'kanpai-no-mae-ni-sanpun': {
+    ground: 'mist',
+    what: 'グラスの中の、三分',
+    svg: `<path d="M72 206V272M36 276H108" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="72" cy="146" r="58" fill="${PAPER}"/>
+      <path d="M14 146A58 58 0 0 0 130 146Z" fill="${HI}"/>
+      <circle cx="72" cy="146" r="58" fill="none" stroke="${INK}" stroke-width="7"/>
+      <path d="M72 146V104M72 146 87 100" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="72" cy="146" r="6" fill="${INK}"/>
+      <circle cx="48" cy="172" r="4" fill="${PAPER}"/><circle cx="92" cy="182" r="5" fill="${PAPER}"/><circle cx="70" cy="190" r="3" fill="${PAPER}"/>`,
+  },
+  'keshita-kadouka': {
+    ground: 'ink',
+    what: '「消」に合わせた、コンロのつまみ',
+    svg: `<circle cx="76" cy="206" r="62" fill="${DARK}"/>
+      <circle cx="76" cy="206" r="46" fill="${GREY}"/>
+      <rect x="65" y="154" width="22" height="104" rx="11" fill="${PAPER}"/>
+      <path d="M76 162V196" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+      ${range(6).map((i) => `<circle cx="76" cy="126" r="${i ? 3 : 7}" fill="${i ? GREY : HI}" transform="rotate(${-i * 18} 76 206)"/>`).join('')}`,
+  },
+  'nijuuyojikan-eigyou': {
+    ground: 'grey',
+    what: '夜の店で回っている、乾燥機の丸い窓',
+    svg: `<rect x="8" y="122" width="132" height="190" rx="10" fill="${PAPER}"/>
+      <path d="M8 152H140" stroke="${GREY}" stroke-width="3"/>
+      <circle cx="28" cy="137" r="5" fill="${INK}"/><path d="M92 137H124" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="74" cy="220" r="54" fill="${INK}"/><circle cx="74" cy="220" r="41" fill="${HI}"/>
+      <path d="M35 232Q50 208 66 226T98 214 113 230A41 41 0 0 1 35 232Z" fill="${INK}"/>
+      <path d="M52 200Q62 184 80 190L88 204 70 212Z" fill="${PAPER}"/>`,
+  },
+  'yoku-aru-goshitsumon': {
+    ground: 'mist',
+    what: '頭にボタンのある、見守りスピーカー',
+    svg: `<rect x="56" y="122" width="32" height="20" rx="8" fill="${HI}" stroke="${INK}" stroke-width="5"/>
+      <path d="M16 262V194A56 56 0 0 1 128 194V262Q128 274 116 274H28Q16 274 16 262Z" fill="${INK}"/>
+      ${range(20).map((i) => `<circle cx="${42 + (i % 5) * 15}" cy="${186 + Math.floor(i / 5) * 15}" r="4" fill="${i === 13 ? HI : DARK}"/>`).join('')}
+      <path d="M46 104Q72 84 98 104M34 88Q72 58 110 88" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+  },
+};

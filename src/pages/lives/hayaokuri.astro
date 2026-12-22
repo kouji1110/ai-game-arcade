@@ -1,0 +1,170 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { clock } from '../../lib/film/engine';
+import { paradeLength, timeOfYear } from '../../lib/film/parade';
+import { jstYear } from '../../lib/lives';
+import { buildParade } from '../../lib/parade-data';
+import { filmPosterPath, lifePath, lifeTimelinePath, livesPath } from '../../lib/paths';
+
+/** 「みんなの一生、早送り」: every life on one road, made from the lives as they are written now. */
+const base = import.meta.env.BASE_URL;
+const parade = buildParade(await getCollection('people'), await getCollection('chapters'), jstYear(new Date()));
+const length = paradeLength(parade);
+const { walkers, from, to } = parade;
+const byId = new Map(walkers.map((w) => [w.id, w]));
+---
+
+<BaseLayout
+  title="みんなの一生、早送り"
+  description={`架空の${walkers.length}人が、${from}年から${to}年まで、同じ道を歩きながら生まれて、育って、年をとっていきます。${clock(length)}、見ているだけで進みます。`}
+  image={filmPosterPath(base, 'hayaokuri')}
+>
+  <div class="film-page">
+    <p class="back"><a href={livesPath(base)}>&larr; いくつもの一生</a></p>
+    <h1>みんなの一生、早送り</h1>
+    <div class="film" data-film data-parade={JSON.stringify(parade)}>
+      <canvas data-film-canvas role="img" aria-label={`${walkers.length}人が同じ道を歩きながら年をとっていくアニメーション。文は画面の下に出ます。`}></canvas>
+      <div class="film-text" aria-hidden="true">
+        <p class="film-age" data-parade-year hidden><b></b>年</p>
+        <p class="film-caption" data-parade-line hidden><span class="film-who hue"></span><span></span></p>
+        <p class="film-card film-card-light" data-parade-card hidden>
+          <strong></strong><span data-open={`${from}年から${to}年まで、1年を1.6秒で`} data-close="すわっている人の続きは、これから書きます"></span>
+        </p>
+      </div>
+      <button type="button" class="film-start" data-film-start>
+        <span class="btn btn-hi">再生する</span>
+        <span class="film-length">{clock(length)}・音が出ます</span>
+      </button>
+    </div>
+    <div class="film-bar">
+      <button type="button" class="btn btn-quiet" data-film-play>再生</button>
+      <input type="range" min="0" max={length} step="0.1" value="0" aria-label="見る場所" data-film-seek />
+      <span class="num film-clock" data-film-clock>0:00</span>
+      <button type="button" class="btn btn-quiet" data-film-mute aria-pressed="false">音を消す</button>
+      <button type="button" class="btn btn-quiet" data-film-full hidden>全画面</button>
+    </div>
+
+    <section class="parade-now" data-parade-now data-src={`${base}lives/narabe.json`} aria-labelledby="parade-now-title">
+      <h2 id="parade-now-title" data-parade-now-title>止めると、その年が読めます</h2>
+      <p data-parade-now-lead>気になったところで止めてください。画面の人たちがその年に何をしていたかが、ここに出ます。</p>
+      <ol class="narabe-list" data-parade-now-list></ol>
+    </section>
+
+    <details class="film-words">
+      <summary>画面に出てくる文を読む</summary>
+      <ol>
+        {parade.lines.map((l) => (
+          <li>
+            <button type="button" data-parade-to={timeOfYear(parade, l.year)}>{l.year}年</button>
+            <span><a href={lifePath(base, l.id, l.age)}>{byId.get(l.id)?.short}・{l.age}歳</a>　{l.text}</span>
+          </li>
+        ))}
+      </ol>
+    </details>
+    <p class="film-go">
+      <a class="btn" href={`${livesPath(base)}#people`}>1人を選んで読む</a>
+      <a class="btn btn-quiet" href={lifeTimelinePath(base)}>年表で読む</a>
+    </p>
+    <p class="film-note">絵も音も、AIが書いたプログラムがその場で描いて鳴らしています。道にいる人が1人ずつ音を持っていて、人がふえると曲がにぎやかになります。一生が書き足されると、この映像も長くなります。人物はすべて架空です。</p>
+  </div>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { mountPlayer } from '../../lib/film/player';
+  import { momentAt, paradeLength, paradeNotes, timeOfYear, type Parade } from '../../lib/film/parade';
+  import { drawParade, shownYear } from '../../lib/film/parade-draw';
+  import type { NarabePerson } from '../../lib/lives-narabe';
+
+  onPage('life-parade', (signal) => {
+    const stage = document.querySelector<HTMLElement>('[data-parade]');
+    const ctx = stage?.querySelector<HTMLCanvasElement>('[data-film-canvas]')?.getContext('2d');
+    const now = document.querySelector<HTMLElement>('[data-parade-now]');
+    if (!stage || !ctx || !now) return;
+    const parade = JSON.parse(stage.dataset.parade ?? '') as Parade;
+    const names = new Map(parade.walkers.map((w) => [w.id, w]));
+    const year = stage.querySelector<HTMLElement>('[data-parade-year]')!;
+    const caption = stage.querySelector<HTMLElement>('[data-parade-line]')!;
+    const [who, words] = caption.children as unknown as HTMLElement[];
+    const card = stage.querySelector<HTMLElement>('[data-parade-card]')!;
+    const [cardTitle, cardLine] = card.children as unknown as HTMLElement[];
+    const font = getComputedStyle(year).fontFamily;
+    const query = new URLSearchParams(location.search);
+    const asked = Number(query.get('t'));
+    /** The still behind 「再生する」: this many of them on the road is the picture to open with. */
+    const poster = asked > 0 ? asked : timeOfYear(parade, Math.min(1998, parade.to)) + 0.6;
+
+    let data: NarabePerson[] | undefined;
+    let wanted = 0;
+    /** The year the film was stopped at, to read: everyone alive and written that year. */
+    const read = async (at: number) => {
+      wanted = at;
+      try {
+        data ??= (await (await fetch(now.dataset.src ?? '', { signal })).json()) as NarabePerson[];
+      } catch {
+        return;
+      }
+      if (wanted !== at) return;
+      const rows = data.filter((p) => p.lines[String(at - p.born)]);
+      now.querySelector('[data-parade-now-title]')!.textContent = `${at}年`;
+      now.querySelector('[data-parade-now-lead]')!.textContent = `この年が書かれているのは${rows.length}人。押すと、その人のその年から読めます。`;
+      now.querySelector('ol')!.replaceChildren(
+        ...rows.map((p) => {
+          const li = document.createElement('li');
+          li.className = 'hue';
+          li.style.setProperty('--hue', String(p.hue));
+          const a = document.createElement('a');
+          a.href = `${now.dataset.src?.replace(/narabe\.json$/, '')}${p.id}/#age-${at - p.born}`;
+          const name = document.createElement('span');
+          name.className = 'narabe-who';
+          name.textContent = `${p.short}・${at - p.born}歳`;
+          const text = document.createElement('span');
+          text.className = 'narabe-line';
+          text.textContent = p.lines[String(at - p.born)];
+          a.append(name, text);
+          li.append(a);
+          return li;
+        }),
+      );
+    };
+
+    const player = mountPlayer(stage, {
+      length: paradeLength(parade),
+      notes: paradeNotes(parade),
+      signal,
+      paint: (t, started, canvas) => {
+        const m = drawParade(ctx, parade, started ? t : poster, canvas.width, canvas.height, font, canvas.width / (canvas.clientWidth || canvas.width));
+        year.hidden = !started || m.phase === 'title' || m.phase === 'end';
+        year.firstElementChild!.textContent = String(shownYear(parade, m));
+        const line = started ? m.line : undefined;
+        caption.hidden = !line;
+        if (line) {
+          const person = names.get(line.id);
+          who.textContent = `${person?.short}・${line.age}歳`;
+          who.style.setProperty('--hue', String(person?.hue ?? 0));
+          if (words.textContent !== line.text) words.textContent = line.text;
+          caption.style.opacity = String(Math.min(1, m.lineAge / 0.35, Math.max(0, (m.lineFor - m.lineAge) / 0.25)));
+        }
+        const carded = started && (m.phase === 'title' || m.phase === 'end');
+        card.hidden = !carded;
+        if (carded) {
+          cardTitle.textContent = m.phase === 'title' ? `${parade.walkers.length}人の一生` : 'つづく';
+          cardLine.textContent = (m.phase === 'title' ? cardLine.dataset.open : cardLine.dataset.close) ?? '';
+        }
+      },
+      onChange: (playing, t) => {
+        const m = momentAt(parade, t);
+        if (!playing && m.phase !== 'title') void read(m.phase === 'walk' ? shownYear(parade, m) : Math.min(parade.now, parade.to));
+      },
+    });
+    void document.fonts?.ready.then(() => !signal.aborted && player.repaint());
+    for (const b of document.querySelectorAll<HTMLElement>('[data-parade-to]')) {
+      b.addEventListener('click', () => {
+        player.jump(Number(b.dataset.paradeTo));
+        stage.scrollIntoView({ block: 'center' });
+        player.go();
+      });
+    }
+  });
+</script>

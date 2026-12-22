@@ -36,8 +36,8 @@
 
 .books {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 20px 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 12px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -50,23 +50,37 @@
   text-decoration: none;
 }
 
+/* A cover is a printed thing: its colours stay the same in the dark theme. */
 .book-cover {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  aspect-ratio: 5 / 9;
+  display: block;
+  aspect-ratio: 2 / 3;
   container-type: inline-size;
-  padding: 10px 10px 12px;
-  border-radius: var(--r-md);
-  background: var(--surface-2);
+  border-radius: var(--r-sm);
+  background: #dfe1e8;
+  color: #0f1014;
   overflow: hidden;
   transition: transform 0.15s ease;
 }
 
-/* Serials are the dark books: black in the light theme, near-white in the dark one. */
-.book-series .book-cover {
-  background: var(--text);
-  color: var(--bg);
+.book-ink {
+  background: #0f1014;
+  color: #fbfbfc;
+}
+
+.book-hi {
+  background: #ffe500;
+}
+
+.book-mist {
+  background: #c9ccd6;
+}
+
+.book-cover svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .book:hover .book-cover {
@@ -82,45 +96,34 @@
   outline-offset: 3px;
 }
 
-.book-kicker {
-  font-size: var(--fs-2xs);
-  font-weight: 800;
-  line-height: 1.3;
-  opacity: 0.75;
-}
-
 .book-title {
-  flex: 1;
-  align-self: center;
-  margin: 8px 0 6px;
+  position: absolute;
+  top: 7cqw;
+  right: 6cqw;
   writing-mode: vertical-rl;
+  white-space: nowrap;
   font-family: var(--display);
   /* cqw, not cqi: in vertical text the inline axis is the height. */
-  font-size: min(18cqw, var(--fs-xl));
+  font-size: 14.5cqw;
   font-weight: 800;
-  line-height: 1.25;
-  letter-spacing: 0.04em;
+  line-height: 1.15;
 }
 
-/* Seven characters or more: one column still, a size down. */
+/* Eight characters or more: one column still, a size down. */
 .book-title-long {
-  font-size: min(15cqw, var(--fs-lg));
+  font-size: 12.5cqw;
 }
 
-.book-foot {
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-  opacity: 0.75;
+.book-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
 }
 
-.book-series .book-foot::before {
-  content: '';
-  display: block;
-  width: 24px;
-  height: 4px;
-  margin-bottom: 6px;
-  border-radius: var(--r-pill);
-  background: var(--hi);
+.book-info span {
+  color: var(--muted);
 }
 
 .book-cap {
@@ -147,8 +150,22 @@
 
 @media (min-width: 720px) {
   .books {
-    grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
-    gap: 24px 18px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 28px 22px;
+  }
+
+  .book-cover {
+    border-radius: var(--r-md);
+  }
+
+  .book-info {
+    font-size: var(--fs-sm);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .book-ink {
+    box-shadow: inset 0 0 0 1px var(--line);
   }
 }
 

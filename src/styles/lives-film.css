@@ -162,7 +162,7 @@
   flex: 1;
   min-width: 0;
   height: 44px;
-  accent-color: var(--pc);
+  accent-color: var(--pc, var(--text));
 }
 
 .film-clock {
@@ -172,6 +172,9 @@
 }
 
 .film-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   margin: 28px 0 0;
 }
 
@@ -306,4 +309,42 @@
   height: 100vh;
   max-height: none;
   border-radius: 0;
+}
+
+/* みんなの一生、早送り. */
+.film-who {
+  display: block;
+  width: fit-content;
+  margin: 0 auto 0.3em;
+  padding: 0 0.9em;
+  border-radius: var(--r-pill);
+  background: oklch(0.45 0.16 var(--hue));
+  color: #ffffff;
+  font-family: var(--display);
+  font-size: 0.72em;
+  font-weight: 800;
+}
+
+.film-card-light {
+  bottom: 62cqh;
+  color: #ffffff;
+}
+
+.parade-now {
+  margin: 28px 0 0;
+}
+
+.parade-now h2 {
+  margin: 0 0 4px;
+}
+
+.parade-now p {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+
+.film-words a {
+  color: inherit;
+  font-family: var(--sans);
+  font-weight: 700;
 }

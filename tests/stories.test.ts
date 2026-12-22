@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { countChars, endMark, publishedStories, readingMinutes, seriesNeighbors, shelfEntries, otherReads, nextEpisodeNote } from '../src/lib/stories';
+import { BOOK_ART } from '../src/lib/book-art';
 import { sectionOf, storiesPath, storyOgPath, storyPath } from '../src/lib/paths';
 
 const story = (id: string, publishedAt: string, extra: { draft?: boolean; series?: string; episode?: number; final?: boolean } = {}) => ({
@@ -145,5 +146,17 @@ describe('nextEpisodeNote', () => {
   });
   it('ignores malformed days', () => {
     expect(nextEpisodeNote('soon', now)).toBeUndefined();
+  });
+});
+
+describe('book covers', () => {
+  it('has a picture for every book on the shelf (the first episode stands for a serial)', () => {
+    const dir = 'src/content/stories';
+    const books = readdirSync(dir).filter((f) => f.endsWith('.md')).flatMap((f) => {
+      const text = readFileSync(`${dir}/${f}`, 'utf8').split(/^---$/m)[1];
+      const later = /^episode: (\d+)/m.exec(text)?.[1];
+      return /^draft: true/m.test(text) || (later && later !== '1') ? [] : [f.replace(/\.md$/, '')];
+    });
+    expect(books.filter((id) => !BOOK_ART[id])).toEqual([]);
   });
 });

@@ -1,25 +1,42 @@
 ---
 import { FILMS } from '../lib/film';
 import { clock, filmLength } from '../lib/film/engine';
-import { filmPath, filmPosterPath } from '../lib/paths';
+import { filmPath, filmPosterPath, paradePath } from '../lib/paths';
 
-/** The way into a life's film, with its poster. Renders nothing for a life without one. */
+/** The way into a film, with its poster: one life's, or 「みんなの一生、早送り」 when no slug is given. */
 interface Props {
-  slug: string;
+  slug?: string;
 }
 const { slug } = Astro.props;
-const film = FILMS[slug];
+const film = slug ? FILMS[slug] : undefined;
 const base = import.meta.env.BASE_URL;
+const card = film
+  ? {
+      href: filmPath(base, film.slug),
+      poster: filmPosterPath(base, film.slug),
+      kind: `ムービー・${clock(filmLength(film))}`,
+      title: film.title,
+      text: '生まれてから亡くなるまでを、1本の線が描いていきます。見ているだけで進みます。',
+    }
+  : slug
+    ? undefined
+    : {
+        href: paradePath(base),
+        poster: filmPosterPath(base, 'hayaokuri'),
+        kind: 'ムービー・約3分',
+        title: 'みんなの一生、早送り',
+        text: '全員が同じ道を歩きながら、生まれて、育って、年をとっていきます。見ているだけで進みます。',
+      };
 ---
 
 {
-  film && (
-    <a class="film-link" href={filmPath(base, slug)}>
-      <img src={filmPosterPath(base, slug)} alt="" width="1200" height="675" loading="lazy" decoding="async" />
+  card && (
+    <a class="film-link" href={card.href}>
+      <img src={card.poster} alt="" width="1200" height="675" loading="lazy" decoding="async" />
       <span class="film-link-text">
-        <span class="chip chip-hi">ムービー・{clock(filmLength(film))}</span>
-        <strong>{film.title}</strong>
-        <span>生まれてから亡くなるまでを、1本の線が描いていきます。見ているだけで進みます。</span>
+        <span class="chip chip-hi">{card.kind}</span>
+        <strong>{card.title}</strong>
+        <span>{card.text}</span>
         <span class="btn btn-hi">見る</span>
       </span>
     </a>

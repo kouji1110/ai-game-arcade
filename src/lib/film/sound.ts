@@ -1,4 +1,4 @@
-import type { Film, Note } from './engine';
+import type { Note } from './engine';
 
 /** Plays a film's notes with Web Audio: nothing to download, made in the browser. */
 export class FilmSound {
@@ -6,7 +6,7 @@ export class FilmSound {
   private out: GainNode | undefined;
   private notes: readonly Note[];
 
-  constructor(film: Film) {
+  constructor(film: { notes: readonly Note[] }) {
     this.notes = film.notes;
   }
 

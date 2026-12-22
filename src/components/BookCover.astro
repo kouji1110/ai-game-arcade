@@ -1,0 +1,17 @@
+---
+/** One book on the shelf of /stories/: its picture (src/lib/book-art.ts) with the title down the right. */
+import { BOOK_ART } from '../lib/book-art';
+
+interface Props {
+  /** The story, or the first episode of a serial. */
+  id: string;
+  title: string;
+}
+const { id, title } = Astro.props;
+const art = BOOK_ART[id];
+---
+
+<span class:list={['book-cover', `book-${art?.ground ?? 'grey'}`]}>
+  {art && <svg viewBox="0 0 200 300" fill="none" aria-hidden="true" focusable="false" set:html={art.svg} />}
+  <span class:list={['book-title', { 'book-title-long': [...title].length >= 8 }]}>{title}</span>
+</span>
