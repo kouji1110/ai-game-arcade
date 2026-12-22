@@ -53,11 +53,17 @@
   overflow: clip;
   border-radius: var(--r-lg);
 }
-.machi-tile {
+.machi-tile,
+.machi-pane {
   position: relative;
   min-width: 0;
 }
-.machi-tile > svg {
+.machi-tile.is-wide {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.machi-pane > svg {
   display: block;
   width: 100%;
   height: auto;
@@ -131,7 +137,7 @@
 }
 
 /* The light of the hour, by Japan's clock: one wash of colour over the picture, windows on top. */
-.machi-tile > svg,
+.machi-pane > svg,
 .machi-link > svg {
   isolation: isolate;
 }
@@ -325,8 +331,11 @@
 }
 
 @media (max-width: 720px) {
-  .machi-map {
+  .machi-map,
+  .machi-tile.is-wide {
     grid-template-columns: 1fr;
+  }
+  .machi-map {
     margin-inline: -8px;
   }
   .machi-kinds {

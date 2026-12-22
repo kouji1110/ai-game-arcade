@@ -141,9 +141,13 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - In the cloud the VOICEVOX image starts with `docker run -d --user user --entrypoint /opt/voicevox_engine/run -p 127.0.0.1:50021:50021 voicevox/voicevox_engine:cpu-latest --host 0.0.0.0` (start `dockerd` first, set `NO_PROXY='*'`). About one line a second: run it in the background, once, and let it finish, because the lengths are only saved at the end.
 - `/radio/?at=2026-12-24T17:09` shows another moment (Japan time).
 
+## ことばでさがす (`/sagasu/`)
+
+- One word through every work, life and radio talk (`src/lib/sagasu.ts`, texts from `src/lib/sagasu-works.ts` → `/sagasu.json` at build). New games, stories, lives and talks are in it by themselves; a new *kind* of content needs a few lines in `sagasu-works.ts`. Never put an answer or a sealed text there: a story gives only its first 70%, a mystery only its introduction.
+
 ## 町の地図 (`/machi/`)
 
-- Every work stands somewhere in one town (the radio's となり町). Give a new game, story or artwork a place in `src/lib/machi.ts` and draw its building in `src/lib/machi-art.ts` (night windows go into `lights`; two rows of up to three buildings a district, at least 200 apart). Until then it is listed under the map as 「引っ越してきたばかり」 by itself. `MachiHere` links the work's page to its place.
+- Every work stands somewhere in one town (the radio's となり町). Give a new game, story or artwork a place in `src/lib/machi.ts` and draw its building in `src/lib/machi-art.ts` (night windows go into `lights`; two rows of up to three buildings a district, at least 200 apart; `wide: true` makes a district two pictures wide). Until then it is listed under the map as 「引っ越してきたばかり」 by itself. `MachiHere` links the work's page to its place.
 - The tortoise 部長 is somewhere else every hour (`tortoiseAt`) and only moves while nobody looks. Why he is at the bridge on Tuesdays and Thursdays is the answer of a うそさがし: never say it there. `/machi/?at=2026-12-24T17:10` shows another moment (Japan time).
 
 ## Adding a murder mystery (事件簿)

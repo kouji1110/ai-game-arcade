@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { beforeTheEnd, dotsOf, fold, plainLines, ranked, search, snippet, termsOf, textFragment, written, type SagasuWork } from '../src/lib/sagasu';
+
+const works: SagasuWork[] = [
+  { k: '小説', t: '傘が二本', h: '/stories/a/', l: [{ s: '雨は降っていない。' }] },
+  { k: '一生', t: 'ハンナ・コヴァルスカ', h: '/lives/h/', u: 1, b: 1945, l: [{ a: 1, s: '傘と地図をもらう。' }, { a: 22, s: '傘、また傘。' }, { a: 22, s: '地図をなくす。' }] },
+  { k: 'ゲーム', t: 'メモ', y: 'めも', h: '/games/m/', l: [{ s: 'ＡＩのメモ' }] },
+];
+
+describe('ことばでさがす', () => {
+  it('folds width, case and katakana without moving any letter', () => {
+    expect(fold('ＡＩのメモ')).toBe('aiのめも');
+    for (const t of ['㍿ＡBカ', 'İstanbul', '1月']) expect(fold(t)).toHaveLength(t.length);
+  });
+  it('leaves out one kana alone, but keeps one kanji', () => {
+    expect(termsOf('あ')).toEqual([]);
+    expect(termsOf('雪　めも')).toEqual(['雪', 'めも']);
+  });
+  it('counts, and puts a title before a text', () => {
+    const found = ranked(search(works, '傘'));
+    expect(found.map((f) => [f.work.t, f.count, f.titled])).toEqual([['傘が二本', 0, true], ['ハンナ・コヴァルスカ', 3, false]]);
+    expect(search(works, 'めも')[0].work.k).toBe('ゲーム');
+  });
+  it('needs every word, and prefers the line that has them all', () => {
+    const [only, ...rest] = search(works, '傘 地図');
+    expect(rest).toEqual([]);
+    expect(only.hits.map((h) => h.a)).toEqual([1]);
+  });
+  it('marks a year of a life once', () => {
+    expect(dotsOf(search(works, '傘')).map((d) => [d.year, d.age])).toEqual([[1946, 1], [1967, 22]]);
+  });
+  it('cuts a long line around the word and keeps every letter it shows', () => {
+    const s = `${'あ'.repeat(80)}。その日は雪だった。${'い'.repeat(80)}`;
+    const hit = search([{ k: '小説', t: '', h: '', l: [{ s }] }], '雪')[0].hits[0];
+    const parts = snippet(hit);
+    expect(parts.filter((p) => p.hit).map((p) => p.s)).toEqual(['雪']);
+    expect(parts.map((p) => p.s).join('')).toMatch(/^…その日は雪だった。い+…$/);
+    expect(decodeURIComponent(textFragment(hit))).toContain('雪だった');
+  });
+  it('turns kana into the usual writing', () => {
+    expect(written('でんわ')).toBe('電話');
+    expect(written('電話')).toBeUndefined();
+  });
+  it('reads a page as plain lines and stops before the end of a story', () => {
+    expect(plainLines('## 4月\n\n**名前**は<ruby>雪<rt>ゆき</rt></ruby>。\n\n---\n\n- 一つ')).toEqual(['4月', '名前は 雪 。', '一つ']);
+    expect(beforeTheEnd([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
+});

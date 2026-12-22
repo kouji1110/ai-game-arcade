@@ -23,6 +23,8 @@ export interface Place {
 export interface District {
   id: string;
   name: string;
+  /** Spans both columns of the wide map: a 1440 picture, shown as two halves on a phone. */
+  wide?: boolean;
   places: Place[];
 }
 
@@ -35,6 +37,15 @@ const UP = 196;
 const LOW = 462;
 
 export const DISTRICTS: readonly District[] = [
+  {
+    // The pass above 山のふもと, at the top of the map.
+    id: 'touge', name: '峠のあたり', wide: true, places: [
+      { ref: 'game:jutai-wo-kesu', spot: '峠の茶屋', x: 392, y: UP },
+      { ref: 'art:kirikabu', spot: '切り株の山', x: 494, y: LOW },
+      { ref: 'page:tools/nenga/', spot: '羊の牧場', x: TILE.w + L + 12, y: UP, label: '羊の年賀状', kind: '使う' },
+      { ref: 'story:jimaku-wa-jidou', spot: '引き戸の家', x: TILE.w + 450, y: LOW },
+    ],
+  },
   {
     id: 'yama', name: '山のふもと', places: [
       { ref: 'game:kousui-kakuritsu', spot: '観測小屋', x: L, y: UP - 14 },

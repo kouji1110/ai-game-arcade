@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { galleryPath, gamesPath, livesPath, logPath, storiesPath, toolsPath } from '../lib/paths';
+import { joinBase, galleryPath, gamesPath, livesPath, logPath, storiesPath, toolsPath } from '../lib/paths';
 
 const base = import.meta.env.BASE_URL;
 const more = [
+  { href: joinBase(base, 'sagasu/'), label: 'ことばでさがす' },
   { href: storiesPath(base), label: '小説' },
   { href: livesPath(base), label: 'いくつもの一生' },
   { href: galleryPath(base), label: 'ギャラリー' },

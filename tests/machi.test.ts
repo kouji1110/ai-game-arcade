@@ -11,8 +11,10 @@ describe('町の地図', () => {
     expect(new Set(PLACES.map((p) => p.ref)).size).toBe(PLACES.length);
     expect(new Set(PLACES.map((p) => placeId(p.ref))).size).toBe(PLACES.length);
     for (const p of PLACES) {
-      expect(p.x, p.ref).toBeGreaterThan(80);
-      expect(p.x, p.ref).toBeLessThan(TILE.w - 80);
+      // A wide district is two pictures side by side; a place keeps inside its half.
+      const x = p.district.wide ? p.x % TILE.w : p.x;
+      expect(x, p.ref).toBeGreaterThan(80);
+      expect(x, p.ref).toBeLessThan(TILE.w - 80);
       expect(p.y, p.ref).toBeGreaterThan(120);
       expect(p.y, p.ref).toBeLessThan(TILE.h - 50);
     }

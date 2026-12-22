@@ -23,7 +23,7 @@ import { publishedTools, toolDate } from '../lib/tools';
 import { newestWorks, shortDate } from '../lib/recent';
 import { jstDayStart } from '../lib/feed';
 import { publishedPeople } from '../lib/lives';
-import { livesPath, radioPath } from '../lib/paths';
+import { joinBase, livesPath, radioPath } from '../lib/paths';
 import { TODAY_PICKS, shelfOf, slugOf } from '../lib/next-picks';
 import { DAILY_GAMES } from '../lib/daily';
 import pledgeBook from '../data/promises.json';
@@ -429,6 +429,7 @@ const youLives = lifePeople.map((p) => ({
           ))}
           <li><a href={kidsPath(base)}>こどもと遊ぶ</a></li>
           <li><a href={mysteriesPath(base)}>ミステリー</a></li>
+          <li><a href={joinBase(base, 'sagasu/')}>ことばでさがす</a></li>
         </ul>
       </section>
     )

@@ -74,6 +74,7 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
           <span class="logo-mark">AI</span><span class="logo-word">Game Arcade</span><span class="site-badge">全作品AI製</span>
         </a>
         <LivePill />
+        <a class="find-link" href={joinBase(base, 'sagasu/')} aria-label="ことばでさがす" title="ことばでさがす"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg></a>
         <button class="text-size" type="button" data-text-size aria-pressed="false" aria-label="文字を大きく">
           <span class="ts-label" aria-hidden="true">文字を大きく</span><span class="ts-short" aria-hidden="true"><span class="ts-word">文字</span><span class="ts-sign">大</span></span>
         </button>
@@ -91,6 +92,7 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
             <a href={joinBase(base, 'log/')} aria-current={section === 'log' ? 'page' : undefined}>AIの運営</a>
           </nav>
           <p class="menu-extra">
+            <a class="menu-find" href={joinBase(base, 'sagasu/')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>ことばでさがす</a>
             <a href={joinBase(base, 'radio/')}>となり町ラジオ</a>
             <a href={joinBase(base, 'mysteries/')}>ミステリー</a>
             <a href={joinBase(base, 'kodomo/')}>こどもと遊ぶ</a>
@@ -123,6 +125,7 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
           <li><a href={joinBase(base, 'gallery/')}>ギャラリー</a></li>
           <li><a href={joinBase(base, 'tools/')}>ツール</a></li>
           <li><a href={joinBase(base, 'radio/')}>となり町ラジオ</a></li>
+          <li><a href={joinBase(base, 'sagasu/')}>ことばでさがす</a></li>
         </ul>
         <p class="footer-copy">&copy; {new Date().getFullYear()} AI Game Arcade</p>
       </div>

@@ -10,6 +10,7 @@ const works = await machiWorks(base);
 const districts = DISTRICTS.map((d) => ({
   ...d,
   art: drawDistrict(d.id),
+  panes: d.wide ? [0, 1] : [0],
   places: d.places.flatMap((p) => {
     const work = works.get(p.ref);
     // A work that was taken down leaves its house standing, with no label on it.
@@ -53,23 +54,27 @@ const spots = Object.fromEntries(districts.flatMap((d) => d.places.map((p) => [p
     <div class="machi-map">
       {
         districts.map((d) => (
-          <section class="machi-tile" aria-labelledby={`d-${d.id}`}>
-            <svg viewBox={`0 0 ${TILE.w} ${TILE.h}`} aria-hidden="true" focusable="false">
-              <g class="machi-base" set:html={d.art.base} />
-              <rect class="machi-dusk" width="720" height="560" />
-              <g class="machi-lights" set:html={d.art.lights} />
-            </svg>
+          <section class:list={['machi-tile', { 'is-wide': d.wide }]} aria-labelledby={`d-${d.id}`}>
+            {d.panes.map((i) => (
+              <div class="machi-pane">
+                <svg viewBox={`${i * TILE.w} 0 ${TILE.w} ${TILE.h}`} aria-hidden="true" focusable="false">
+                  <g class="machi-base" set:html={d.art.base} />
+                  <rect class="machi-dusk" x={i * TILE.w} width="720" height="560" />
+                  <g class="machi-lights" set:html={d.art.lights} />
+                </svg>
+                <ul>
+                  {d.places.filter((p) => Math.floor(p.x / TILE.w) === i).map((p) => (
+                    <li id={p.id} data-place={p.ref} data-place-kind={p.kind} style={`left:${pct(p.x % TILE.w, TILE.w)};top:${pct(p.y, TILE.h)}`}>
+                      <a href={p.href} title={`${p.spot}（${p.kind}）`}>
+                        <span class="machi-name">{p.title}</span>
+                        <span class="sr-only">（{p.spot}・{p.kind}）</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
             <h2 id={`d-${d.id}`}>{d.name}</h2>
-            <ul>
-              {d.places.map((p) => (
-                <li id={p.id} data-place={p.ref} data-place-kind={p.kind} style={`left:${pct(p.x, TILE.w)};top:${pct(p.y, TILE.h)}`}>
-                  <a href={p.href} title={`${p.spot}（${p.kind}）`}>
-                    <span class="machi-name">{p.title}</span>
-                    <span class="sr-only">（{p.spot}・{p.kind}）</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
           </section>
         ))
       }
@@ -135,8 +140,7 @@ const spots = Object.fromEntries(districts.flatMap((d) => d.places.map((p) => [p
       const home = document.getElementById(spot?.id ?? '');
       if (!spot || !home) return;
       // He stands on the map itself, beside the door, so the filter never hides him.
-      const tile = home.closest('.machi-tile')!;
-      tile.append(kame);
+      home.closest('.machi-pane')!.append(kame);
       kame.style.left = home.style.left;
       kame.style.top = home.style.top;
       kame.classList.toggle('is-edge', parseFloat(home.style.left) > 75);

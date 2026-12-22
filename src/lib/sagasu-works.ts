@@ -1,0 +1,53 @@
+import { getCollection } from 'astro:content';
+import { publishedUso } from '../data/uso';
+import { publishedArtworks } from './artworks';
+import { publishedGames, tagLabel } from './games';
+import { chaptersOf, lifeHues, plainLine, publishedPeople } from './lives';
+import { publishedMysteries } from './mysteries';
+import { artworkPath, gamePath, lifePath, mysteryPath, radioPath, storyPath, toolPath, usoPath } from './paths';
+import { PIECES } from './radio/town';
+import { scriptOf } from './radio/schedule';
+import { beforeTheEnd, plainLines, type SagasuWork } from './sagasu';
+import { publishedStories } from './stories';
+import { publishedTools } from './tools';
+
+const line = (s: string) => ({ s });
+
+/** Everything ことばでさがす may show. No answers: mysteries only by their public introduction. */
+export async function sagasuWorks(base: string): Promise<SagasuWork[]> {
+  const people = publishedPeople(await getCollection('people'));
+  const chapters = await getCollection('chapters');
+  const hues = lifeHues(people);
+  const names = new Map(people.map((p) => [p.id, p.data.short]));
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Tokyo' });
+  const said = PIECES.filter((p) => !p.since || p.since <= today);
+  return [
+    ...publishedGames(await getCollection('games')).map((g): SagasuWork => ({
+      k: 'ゲーム', t: g.data.title, y: g.data.titleKana, h: gamePath(base, g.id),
+      l: [line(g.data.description), line(g.data.tags.map(tagLabel).join('・'))],
+    })),
+    ...publishedStories(await getCollection('stories')).map((s): SagasuWork => ({
+      k: '小説', t: s.data.series ? `${s.data.series} 第${s.data.episode ?? 1}話「${s.data.title}」` : s.data.title, h: storyPath(base, s.id),
+      l: [s.data.description, ...beforeTheEnd(plainLines(s.body ?? ''))].map(line),
+    })),
+    ...people.map((p): SagasuWork => ({
+      k: '一生', t: p.data.name, h: lifePath(base, p.id), u: hues.get(p.id) ?? 0, b: p.data.born,
+      l: [
+        ...p.data.years.flatMap((y) => y.events.map((e) => ({ a: y.age, s: plainLine(e, (slug) => names.get(slug)) }))),
+        ...chaptersOf(chapters, p.id).flatMap((c) => [c.data.title, ...plainLines(c.body ?? '')].map((s) => ({ a: c.data.age, s }))),
+      ].toSorted((a, b) => a.a - b.a),
+    })),
+    ...said.map((p): SagasuWork => ({
+      k: 'ラジオ', t: p.title, h: radioPath(base),
+      l: scriptOf(p).map((s) => line(s.replace(/^[a-z0-9]+:\s*/, ''))),
+    })),
+    ...publishedArtworks(await getCollection('artworks')).map((a): SagasuWork => ({
+      k: '絵', t: a.data.title, h: artworkPath(base, a.id), l: [a.data.description, ...a.data.note].map(line),
+    })),
+    ...publishedTools().map((t): SagasuWork => ({ k: 'ツール', t: t.title, h: toolPath(base, t.slug), l: [line(t.summary)] })),
+    ...publishedUso().map((u): SagasuWork => ({ k: 'ミステリー', t: u.title, h: usoPath(base, u.slug), l: [u.summary, ...u.intro].map(line) })),
+    ...publishedMysteries(await getCollection('mysteries')).map((m): SagasuWork => ({
+      k: 'ミステリー', t: m.data.title, h: mysteryPath(base, m.id), l: [line(m.data.description)],
+    })),
+  ];
+}

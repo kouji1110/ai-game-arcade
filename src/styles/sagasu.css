@@ -1,0 +1,350 @@
+/* ---------- ことばでさがす (/sagasu/) ---------- */
+
+.sg-head {
+  padding-bottom: 24px;
+}
+
+.sg-form {
+  display: flex;
+  gap: 8px;
+  max-width: 760px;
+  padding: 8px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+}
+
+.sg-form:focus-within {
+  outline: 3px solid var(--hi);
+  outline-offset: 2px;
+}
+
+.sg-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  outline: 0;
+}
+
+.sg-form input::placeholder {
+  color: var(--muted);
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.sg-form .btn {
+  flex: none;
+  min-height: 56px;
+}
+
+.sg-words {
+  margin-top: 28px;
+}
+
+.sg-words h2 {
+  margin: 0 0 10px;
+  font-size: var(--fs-base);
+}
+
+.sg-words p {
+  margin: 10px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.sg-words ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sg-words a,
+.sg-kinds button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.sg-words a:hover,
+.sg-kinds button:hover {
+  background: var(--surface-2);
+}
+
+.sg-words a[aria-current],
+.sg-words a[aria-current] small {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.sg-words small,
+.sg-kinds small {
+  font-size: var(--fs-2xs);
+  color: var(--muted);
+}
+
+.sg-kinds button[aria-pressed='true'],
+.sg-kinds button[aria-pressed='true'] small {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.sg-out {
+  margin-top: 48px;
+  scroll-margin-top: 80px;
+}
+
+.sg-out [hidden] {
+  display: none;
+}
+
+.sg-sum {
+  margin: 0 0 20px;
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.sg-sum .nw {
+  max-width: 100%;
+  white-space: normal;
+}
+
+/* The word along the years: one mark a year, in the person's colour. */
+.sg-years {
+  margin-bottom: 20px;
+  padding: 18px 28px 14px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.sg-years-say {
+  margin: 0 0 12px;
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+
+.sg-line {
+  position: relative;
+  height: calc(var(--rows, 1) * 14px + 34px);
+}
+
+.sg-line::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 26px;
+  height: 2px;
+  background: var(--surface-2);
+}
+
+.sg-dot {
+  position: absolute;
+  bottom: calc(31px + var(--row, 0) * 14px);
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 4px;
+  background: var(--pc);
+}
+
+.sg-tick {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sg-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.sg-list {
+  display: grid;
+  gap: 32px;
+  max-width: 860px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sg-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0 0 6px;
+}
+
+.sg-title a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.sg-title a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.sg-work.hue .chip {
+  background: var(--pc-soft);
+  color: var(--pc-ink);
+}
+
+.sg-hits {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sg-hit {
+  display: block;
+  padding: 12px 18px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.sg-work.hue .sg-hit {
+  background: var(--pc-soft);
+}
+
+.sg-work a.sg-hit:hover {
+  background: var(--surface-2);
+}
+
+.sg-when {
+  display: block;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  color: var(--pc-ink);
+}
+
+.sg-text {
+  font-size: var(--fs-base);
+  line-height: 1.8;
+}
+
+.sg-text mark {
+  padding: 1px 2px;
+  border-radius: 3px;
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.sg-rest {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.sg-more {
+  margin-top: 28px;
+}
+
+/* The way here from the header (wide screens; on phones it is in the menu). */
+.find-link {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--text);
+}
+
+.find-link:hover {
+  background: var(--surface);
+}
+
+.find-link svg,
+.menu-find svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.menu-extra .menu-find {
+  gap: 8px;
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+@media (max-width: 1180px) {
+  .find-link {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .sg-form input {
+    min-height: 48px;
+    padding: 0 16px;
+    font-size: var(--fs-lg);
+  }
+
+  .sg-form .btn {
+    min-height: 48px;
+    padding: 0 20px;
+  }
+
+  .sg-years {
+    padding-inline: 22px;
+  }
+
+  /* A hundred years on a phone: one mark must not cover the next. */
+  .sg-dot {
+    width: 4px;
+    margin-left: -2px;
+    border-radius: 2px;
+  }
+
+  .sg-hit {
+    padding: 10px 14px;
+  }
+}

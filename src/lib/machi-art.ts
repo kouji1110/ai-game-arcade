@@ -1,7 +1,8 @@
 /**
- * The drawing of 町の地図: ten flat pictures of 720×560 that join at their edges. A road leaves
+ * The drawing of 町の地図: flat pictures of 720×560 that join at their edges. A road leaves
  * every picture left and right at y 270, and up and down at x 242, so the grid can be two
- * columns on a wide screen and one on a phone. `lights` is drawn on top after dark.
+ * columns on a wide screen and one on a phone. The pass (touge) is one picture of 1440, two
+ * such halves side by side. `lights` is drawn on top after dark.
  */
 export interface Art {
   base: string;
@@ -114,11 +115,99 @@ function lamp(x: number, y: number) {
   lights.push(path(`M${x + 9} ${y - 54}h12l16 56H${x - 8}Z`, '#ffe08a3d') + rect(x + 8, y - 56, 14, 5, GLOW, 2));
 }
 
+/** A small car in the queue, facing left, with its brake lights on. */
+function queued(x: number, y: number, f: string) {
+  put(rect(x, y - 15, 31, 11, f, 4) + path(`M${x + 8} ${y - 14}l5-8h11l4 8Z`, f) + path(`M${x + 12} ${y - 15}l3-5h7l2 5Z`, '#b9d3de'));
+  put(circ(x + 7, y - 3, 4, INK) + circ(x + 24, y - 3, 4, INK) + rect(x + 28, y - 13, 5, 7, '#e5352b', 1.5) + circ(x + 31, y - 10, 7, '#e5352b33'));
+  lights.push(circ(x + 31, y - 10, 7, '#ff3b2f55') + rect(x + 28, y - 13, 4, 6, '#ff5a45', 1.5));
+}
+function sheep(x: number, y: number, s = 1) {
+  put(line(`M${x - 9 * s} ${y + 8 * s}v${9 * s}M${x + 9 * s} ${y + 8 * s}v${9 * s}`, INK, 4 * s));
+  for (const [dx, dy, r] of [[-11, 1, 10], [0, -5, 12], [11, 1, 10], [0, 4, 11]] as const) put(circ(x + dx * s, y + dy * s, r * s, '#fffdf6'));
+  put(`<ellipse cx="${x - 20 * s}" cy="${y - 2 * s}" rx="${7 * s}" ry="${8 * s}" fill="#4a3f3a"/>` + circ(x - 17 * s, y - 10 * s, 4.5 * s, '#fffdf6') + circ(x - 22 * s, y - 3 * s, 1.4 * s, '#fff'));
+}
+
 const DRAW: Record<string, () => void> = {
+  touge() {
+    ground('#b7d09f');
+    put(rect(720, 0, 720, 560, '#b7d09f') + `<rect class="yuki" x="720" width="720" height="560" fill="#ffffff" opacity=".45"/>`);
+    put(rect(720, 252, 720, 36, ROAD) + line('M720 270H1428', '#d9d1bf', 2, ' stroke-dasharray="14 16"'));
+    // 遠い山なみ
+    put(path('M0 0H1440V70L1360 34 1270 92 1170 40 1066 86 900 18 790 78 660 30 560 88 440 36 330 96 190 28 96 84 0 44Z', '#8fae8d'));
+    put(path('M0 0H1440V30L1360 8 1270 52 1170 12 1066 46 900 0 790 40 660 6 560 50 440 10 330 52 190 2 96 44 0 14Z', '#769877'));
+    for (const [x, y] of [[190, 28], [900, 18], [1360, 34]] as const) put(`<path class="yuki" d="M${x - 34} ${y + 20}L${x} ${y}L${x + 34} ${y + 18}q-12 6-20-2t-20 2-18-2Z" fill="${SNOW}"/>`);
+    // 峠をこえる道（縦の道は、山のむこうへ）
+    put(rect(226, 0, 32, 560, ROAD) + rect(946, 0, 32, 560, ROAD));
+    // つづら折り
+    put(line('M242 232H80C40 232 40 190 80 190H164C204 190 204 146 164 146H96C62 146 62 112 96 112H150', ROAD, 17));
+    queued(92, 197, '#e76f51'); queued(130, 197, '#ffffff'); queued(108, 153, '#4a7fb5');
+    for (const [x, y, s] of [[36, 134, 0.8], [200, 120, 0.7], [30, 232, 0.9], [186, 236, 0.6], [128, 188, 0.55], [288, 118, 0.8], [554, 110, 0.75], [590, 128, 0.95], [636, 112, 0.7], [672, 140, 1.05], [706, 118, 0.75], [650, 208, 0.9]] as const) pine(x, y, s);
+    // 峠の茶屋
+    shade(392, 196, 170);
+    put(rect(322, 128, 116, 68, '#efe3cf'));
+    gable(380, 130, 116, 44, '#6b4f3a', 16);
+    put(rect(344, 92, 72, 24, '#fff8e6', 3) + words(380, 110, '茶屋', 18, INK));
+    put(rect(334, 142, 54, 54, '#5b4030', 2)); light(334, 142, 54, 54);
+    for (let i = 0; i < 3; i++) put(rect(334 + i * 18.5, 140, 17, 23, '#2f4d6e', 1));
+    pane(398, 146, 30, 28);
+    put(line('M304 196V104', '#7b8390', 4) + rect(280, 104, 23, 66, '#c8352a', 2) + words(291.5, 126, 'だ', 15, '#fff') + words(291.5, 144, 'ん', 15, '#fff') + words(291.5, 162, 'ご', 15, '#fff'));
+    put(line('M478 196V118', '#6b4f3a', 4) + path('M430 136Q478 92 526 136Z', '#d9483b') + line('M478 107 456 136M478 107 500 136', '#f3b0a6', 2));
+    put(rect(446, 170, 82, 11, '#c8352a', 3) + line('M454 181v15M520 181v15', '#6b4f3a', 5));
+    put(line('M488 167h28', '#a87a3e', 2) + circ(493, 165, 5, '#f3bfa8') + circ(502, 165, 5, '#fff') + circ(511, 165, 5, '#9dbb6a') + rect(459, 159, 11, 11, '#4f7a5d', 2));
+    lights.push(circ(291.5, 98, 8, '#ffb347'));
+    put(circ(291.5, 98, 8, '#e8743c'));
+    // 渋滞
+    const paint = ['#4a7fb5', '#ffffff', '#f2c14e', '#e76f51', '#5f7f5c', '#c7d6ee'];
+    [268, 303, 338, 372, 407, 443, 481, 522, 566, 616, 672].forEach((x, i) => queued(x, 286, i === 5 ? '#ffe500' : paint[i % paint.length]));
+    // 切り株の山
+    put(path('M322 482Q378 420 420 418H576Q626 424 678 482Z', '#8fae78') + `<path class="yuki" d="M356 455Q386 420 420 418H576Q614 422 646 455q-24 8-40-2t-44 4-46-4-46 6-44-4-30 0Z" fill="${SNOW}"/>`);
+    put(path('M420 372V430Q414 450 396 462Q430 458 444 448Q458 466 476 452Q496 470 520 452Q540 464 552 448Q570 460 600 462Q576 446 574 428V372Z', '#6b4a34'));
+    put(line('M440 394v40M462 404v34M498 406v38M532 400v36M556 392v36', '#543826', 4));
+    put(`<ellipse cx="497" cy="372" rx="77" ry="32" fill="#6b4a34"/><ellipse cx="497" cy="371" rx="70" ry="27" fill="#e8c48d"/>`);
+    for (const [rx, ry] of [[56, 21], [42, 15.5], [28, 10], [14, 5]] as const) put(`<ellipse cx="${497 - (56 - rx) * 0.12}" cy="371" rx="${rx}" ry="${ry}" fill="none" stroke="#b07c46" stroke-width="2.5"/>`);
+    put(line('M497 371l56 14', '#8a5a3c', 2.5));
+    put(`<path class="yuki" d="M434 359Q462 342 500 343T566 360q-14 3-24-3t-26 1-28-4-28 5-26 0Z" fill="${SNOW}"/>`);
+    put(line('M544 366 576 322', '#a87a3e', 6) + path('M533 356l18-6 8 17q-16 8-26-11Z', '#8b94a0'));
+    lights.push(`<ellipse cx="497" cy="371" rx="68" ry="26" fill="#ffd45c2e"/>`);
+    for (const [x, y, s] of [[34, 388, 1], [78, 368, 0.85], [132, 396, 1.1], [190, 376, 0.8], [54, 470, 0.9], [110, 508, 1.1], [184, 462, 1], [292, 372, 0.9], [318, 420, 0.7], [352, 362, 0.75], [634, 384, 1], [684, 410, 0.85], [660, 532, 0.9], [296, 524, 0.8], [200, 532, 0.7], [30, 540, 0.8]] as const) pine(x, y, s);
+    // 羊の牧場
+    put(`<rect x="756" y="108" width="178" height="100" rx="16" fill="#cfe3ac"/><rect class="yuki" x="756" y="108" width="178" height="100" rx="16" fill="#fff" opacity=".35"/>`);
+    put(rect(766, 92, 62, 46, '#efe3cf')); gable(797, 92, 62, 24, '#a4553c', 7);
+    put(rect(786, 108, 22, 30, '#6b3a2a', 2)); light(786, 108, 22, 30);
+    for (const [x, y] of [[882, 148], [830, 186], [902, 192]] as const) put(`<ellipse cx="${x}" cy="${y}" rx="24" ry="6" fill="#1c2430" opacity=".18"/>`);
+    lights.push(`<ellipse cx="850" cy="158" rx="86" ry="46" fill="#ffe9a53d"/>`);
+    sheep(882, 130, 0.95); sheep(830, 166, 1.1); sheep(902, 174, 0.9);
+    put(line('M756 190H934M756 202H934', '#a87a3e', 4));
+    for (let x = 758; x <= 934; x += 22) put(line(`M${x} 180v28`, '#8a5a3c', 5));
+    // 引き戸の家
+    shade(1170, 462, 200);
+    put(rect(1082, 376, 176, 86, '#e6d3b0') + rect(1082, 376, 176, 9, '#7a5b41') + line('M1085 376v86M1255 376v86', '#7a5b41', 6));
+    gable(1170, 378, 176, 46, '#4f5866', 22);
+    put(rect(1126, 396, 88, 66, '#6b4a34', 2));
+    for (const x of [1131, 1167]) { put(rect(x, 401, 34, 57, '#fbf3dc') + line(`M${x + 11} 401v57M${x + 23} 401v57M${x} 420h34M${x} 439h34`, '#8a5a3c', 2)); lights.push(rect(x, 401, 34, 57, '#ffd45caa') + line(`M${x + 11} 401v57M${x + 23} 401v57M${x} 420h34M${x} 439h34`, '#8a5a3c', 2)); }
+    pane(1094, 404, 24, 32); pane(1224, 404, 24, 32);
+    // しめ飾り
+    put('<g class="yuki">' + line('M1140 390q30 14 60 0', '#d6b25e', 7) + path('M1152 397l8 1-5 8 7 1-8 12 1-10-6-1ZM1182 398l8-1-3 9 7 0-9 12 2-10-6 0Z', '#ffffff') + circ(1171, 399, 8, '#f08a2c') + path('M1171 392q6-9 12-5-4 7-12 5Z', '#4f7a5d') + '</g>');
+    // 門松（12〜2月だけ）
+    for (const x of [1108, 1234]) put('<g class="yuki">' + path(`M${x - 9} 444v-30l7-7v37ZM${x - 2} 444v-42l7-7v49ZM${x + 5} 444v-24l7-7v31Z`, '#6f9a4a') + path(`M${x - 16} 436l8-18 4 16ZM${x + 18} 436l-7-20-4 18Z`, '#3f6b4c') + rect(x - 12, 440, 27, 22, '#c9a86a', 3) + line(`M${x - 12} 448h27M${x - 12} 455h27`, '#8a6a3a', 2) + '</g>');
+    // ビデオカメラと三脚
+    put(line('M1314 418l-20 46M1314 418l20 46M1314 418v48', INK, 4) + rect(1296, 394, 40, 25, '#3b3f4c', 5) + rect(1282, 398, 16, 17, INK, 3) + circ(1282, 406.5, 6, '#8fc4dd') + rect(1308, 387, 18, 8, INK, 2) + circ(1327, 401, 3.5, '#ff4a3d'));
+    lights.push(circ(1327, 401, 4.5, '#ff5a45'));
+    for (const [x, y, s] of [[1008, 122, 0.9], [1046, 140, 1.1], [1090, 116, 0.75], [1300, 126, 0.85], [1344, 148, 1.1], [1392, 122, 0.9], [1420, 200, 0.8], [756, 372, 0.8], [800, 396, 1.05], [860, 370, 0.75], [906, 404, 0.9], [1006, 370, 0.85], [1400, 380, 1], [1368, 510, 0.9], [770, 520, 0.9], [900, 532, 0.7], [1020, 530, 0.8]] as const) pine(x, y, s);
+    // 雪だるまと柿の木
+    put('<g class="yuki">' + circ(848, 444, 18, '#fff') + circ(848, 418, 12, '#fff') + circ(844, 416, 1.8, INK) + circ(852, 416, 1.8, INK) + path('M848 420l11 2-11 3Z', '#ee7a2f') + rect(836, 401, 24, 8, '#d9483b', 2) + line('M836 428q12 6 24 0', '#d9483b', 5) + '</g>');
+    for (const [x, y, s] of [[762, 462, 0.8], [916, 470, 0.95], [800, 492, 0.65]] as const) pine(x, y, s);
+    put(`<ellipse cx="1180" cy="168" rx="72" ry="30" fill="#a9c594"/>`);
+    tree(1180, 200, 1.2, '#8a9a52');
+    for (const [x, y] of [[1166, 156], [1192, 148], [1196, 172], [1174, 176], [1184, 160]] as const) put(circ(x, y, 4.5, '#ee7a2f'));
+    lamp(208, 250); lamp(656, 250); lamp(1010, 250); lamp(1330, 250);
+  },
   yama() {
     ground('#c3d9ab');
     put(path('M0 0H720V96Q660 40 590 74T450 40 330 78 214 34 96 72 0 40Z', '#93b38a'));
     put(path('M0 0H720V52Q640 6 560 34T400 8 250 36 90 10 0 26Z', '#7d9f7c'));
+    // 峠へのぼる道
+    put(rect(226, 0, 32, 120, ROAD));
     for (const [x, y, s] of [[30, 118, 0.9], [214, 96, 0.8], [464, 104, 0.9], [500, 122, 0.7], [700, 110, 0.9], [36, 396, 0.9], [290, 350, 0.9], [662, 356, 1.1], [322, 372, 0.7], [690, 528, 0.9], [300, 528, 0.8]] as const) pine(x, y, s);
     // 観測小屋
     shade(122, 182, 110);

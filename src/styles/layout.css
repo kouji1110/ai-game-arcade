@@ -199,6 +199,10 @@
 }
 
 @media (min-width: 1181px) {
+  .find-link {
+    order: 1;
+  }
+
   .live {
     order: 2;
   }

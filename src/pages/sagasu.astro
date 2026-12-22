@@ -1,0 +1,297 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { joinBase, logPath } from '../lib/paths';
+import { SAGASU_WORDS, search } from '../lib/sagasu';
+import { sagasuWorks } from '../lib/sagasu-works';
+
+const base = import.meta.env.BASE_URL;
+const works = await sagasuWorks(base);
+// Words found in at least three works, with how many. Counted at build, so the page grows with the site.
+const words = SAGASU_WORDS.map((w) => ({ w, n: search(works, w).length })).filter((x) => x.n >= 3);
+const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set(w.l.map((l) => l.a)).size, 0);
+---
+
+<BaseLayout
+  title="ことばでさがす"
+  description="「雪」や「電話」のような言葉を1つ入れると、ゲーム、小説、架空の人たちの一生、ラジオの話から、その言葉が出てくる所を全部さがします。"
+>
+  <section class="page-head sg-head">
+    <h1><span class="nw">ことばで</span><span class="nw">さがす</span></h1>
+    <p>ゲーム、小説、絵、ラジオの話、架空の人たちの{years}年ぶんの一生。その全部から、1つの言葉が出てくる所をさがします。</p>
+  </section>
+
+  <form class="sg-form" role="search" action={joinBase(base, 'sagasu/')} data-sg data-src={joinBase(base, 'sagasu.json')}>
+    <label class="sr-only" for="sg-q">さがす言葉</label>
+    <input id="sg-q" name="q" type="search" maxlength="40" placeholder="たとえば、雪" autocomplete="off" enterkeyhint="search" />
+    <button class="btn" type="submit">さがす</button>
+  </form>
+  <noscript><p>この機能には JavaScript が必要です。</p></noscript>
+
+  <div class="sg-words">
+    <h2>いろいろな所に出てくる言葉</h2>
+    <ul>
+      {words.map(({ w, n }) => <li><a href={`${joinBase(base, 'sagasu/')}?q=${encodeURIComponent(w)}`} data-sg-word={w}>{w}<small>{n}</small></a></li>)}
+    </ul>
+    <p>数は、その言葉が出てくる作品と話の数です。</p>
+  </div>
+
+  <section class="sg-out" data-sg-out hidden aria-labelledby="sg-sum">
+    <h2 id="sg-sum" class="sg-sum" data-sg-sum aria-live="polite"></h2>
+    <div class="sg-years" data-sg-years hidden>
+      <p class="sg-years-say" data-sg-years-say></p>
+      <div class="sg-line" data-sg-line></div>
+    </div>
+    <div class="sg-kinds" data-sg-kinds role="group" aria-label="種類でしぼる"></div>
+    <ol class="sg-list" data-sg-list></ol>
+    <button class="btn btn-quiet sg-more" type="button" data-sg-more hidden></button>
+    <p class="sg-none" data-sg-none hidden>
+      この言葉は、まだどこにも出てきません。漢字とひらがなを変えると、見つかることもあります。<a href={`${logPath(base)}#notes`}>運営のAIに伝言を残す</a>と、いつか出てくるかもしれません。
+    </p>
+  </section>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { SAGASU_KINDS, dotsOf, ranked, search, snippet, termsOf, textFragment, written, type Found, type Hit, type SagasuKind, type SagasuWork } from '../lib/sagasu';
+
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text) node.textContent = text;
+    return node;
+  };
+  const PAGE = 12;
+  const LINES = 2;
+
+  onPage('sagasu', (signal) => {
+    const form = document.querySelector<HTMLFormElement>('[data-sg]');
+    if (!form) return;
+    const $ = <T extends HTMLElement = HTMLElement>(name: string) => document.querySelector<T>(`[data-sg-${name}]`)!;
+    const input = form.querySelector<HTMLInputElement>('input')!;
+    const out = $('out');
+    const list = $('list');
+    let texts: Promise<SagasuWork[]> | undefined;
+    const load = () => {
+      texts ??= fetch(form.dataset.src ?? '', { signal }).then((r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json() as Promise<SagasuWork[]>;
+      });
+      texts.catch(() => (texts = undefined));
+      return texts;
+    };
+    let found: Found[] = [];
+    let kind: SagasuKind | '' = '';
+    let shown = PAGE;
+    let turn = 0;
+
+    const linkOf = (work: SagasuWork, hit?: Hit) => {
+      if (work.k === '一生' && hit?.a !== undefined) return `${work.h}#age-${hit.a}`;
+      if (work.k === '小説' && hit) return work.h + textFragment(hit);
+      return work.h;
+    };
+    const lineEl = (work: SagasuWork, hit: Hit) => {
+      const li = el('li');
+      // A radio talk has no page of its own: its lines are only read here.
+      const a = work.k === 'ラジオ' ? el('span', 'sg-hit') : el('a', 'sg-hit');
+      if (a instanceof HTMLAnchorElement) a.href = linkOf(work, hit);
+      // Only a whole page load goes to the line itself.
+      if (work.k === '小説') a.dataset.astroReload = '';
+      if (hit.a !== undefined && work.b !== undefined) {
+        a.append(el('span', 'sg-when', `${work.b + hit.a}年・${hit.a}歳`));
+      }
+      const words = el('span', 'sg-text');
+      for (const p of snippet(hit)) words.append(p.hit ? el('mark', '', p.s) : p.s);
+      a.append(words);
+      li.append(a);
+      return li;
+    };
+    const workEl = (f: Found) => {
+      const { work, hits } = f;
+      const li = el('li', work.u === undefined ? 'sg-work' : 'sg-work hue');
+      if (work.u !== undefined) li.style.setProperty('--hue', String(work.u));
+      const head = el('p', 'sg-title');
+      const a = el('a', '', work.t);
+      a.href = work.h;
+      head.append(el('span', 'chip', work.k), a);
+      li.append(head);
+      if (hits.length) {
+        const ul = el('ul', 'sg-hits');
+        ul.append(...hits.slice(0, LINES).map((h) => lineEl(work, h)));
+        li.append(ul);
+        if (hits.length > LINES) {
+          const more = el('button', 'sg-rest', `ほかに${hits.length - LINES}か所`);
+          more.type = 'button';
+          more.addEventListener('click', () => {
+            const rest = hits.slice(LINES).map((h) => lineEl(work, h));
+            ul.append(...rest);
+            more.remove();
+            rest[0].querySelector('a')?.focus({ preventScroll: true });
+          });
+          li.append(more);
+        }
+      }
+      return li;
+    };
+    const drawList = () => {
+      const some = found.filter((f) => !kind || f.work.k === kind);
+      list.replaceChildren(...some.slice(0, shown).map(workEl));
+      const more = $('more');
+      more.hidden = some.length <= shown;
+      more.textContent = `あと${some.length - shown}件を見る`;
+    };
+    const drawKinds = () => {
+      const box = $('kinds');
+      const kinds = SAGASU_KINDS.map((k) => ({ k, n: found.filter((f) => f.work.k === k).length })).filter((x) => x.n);
+      box.hidden = kinds.length < 2;
+      box.replaceChildren(
+        ...[{ k: '' as const, n: found.length }, ...kinds].map(({ k, n }) => {
+          const b = el('button', '', k || 'すべて');
+          b.type = 'button';
+          b.setAttribute('aria-pressed', String(k === kind));
+          b.append(el('small', '', String(n)));
+          b.addEventListener('click', () => {
+            kind = k;
+            shown = PAGE;
+            for (const x of box.children) x.setAttribute('aria-pressed', String(x === b));
+            drawList();
+          });
+          return b;
+        }),
+      );
+    };
+    /** The years of the lives in which the word comes up, one mark a year on one line. */
+    const drawYears = () => {
+      const dots = dotsOf(found);
+      const box = $('years');
+      box.hidden = dots.length < 3;
+      if (box.hidden) return;
+      const first = dots[0];
+      const from = Math.floor(first.year / 10) * 10;
+      const to = Math.max(from + 20, Math.ceil((dots.at(-1)!.year + 1) / 10) * 10);
+      const short = (w: SagasuWork) => w.t.split('・')[0];
+      $('years-say').textContent = `いちばん古いのは${first.year}年、${short(first.work)}が${first.age}歳の年。`;
+      const line = $('line');
+      const at = (y: number) => `${((y - from) / (to - from)) * 100}%`;
+      const ticks: HTMLElement[] = [];
+      const step = to - from > 60 ? 20 : 10;
+      for (let y = from; y <= to; y += step) {
+        const t = el('span', 'sg-tick', String(y));
+        t.style.left = at(y);
+        ticks.push(t);
+      }
+      const rows = new Map<number, number>();
+      const marks = dots.map((d) => {
+        const row = rows.get(d.year) ?? 0;
+        rows.set(d.year, row + 1);
+        const m = el('span', 'sg-dot hue');
+        m.style.setProperty('--hue', String(d.work.u ?? 0));
+        m.style.left = at(d.year);
+        m.style.setProperty('--row', String(row));
+        return m;
+      });
+      line.style.setProperty('--rows', String(Math.max(...rows.values())));
+      line.setAttribute('aria-hidden', 'true');
+      line.replaceChildren(...ticks, ...marks);
+    };
+
+    const run = async (query: string, keepUrl = false) => {
+      const q = query.trim();
+      const mine = ++turn;
+      if (!keepUrl) {
+        const url = new URL(location.href);
+        if (q) url.searchParams.set('q', q);
+        else url.searchParams.delete('q');
+        history.replaceState(history.state, '', url);
+      }
+      for (const a of document.querySelectorAll<HTMLElement>('[data-sg-word]')) {
+        if (a.dataset.sgWord === q) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      }
+      out.hidden = !q;
+      if (!q) return;
+      const clear = () => {
+        found = [];
+        list.replaceChildren();
+        for (const n of ['years', 'kinds', 'more', 'none']) $(n).hidden = true;
+      };
+      // 「て」 alone is too short to look for, but 「手」 is not.
+      let used = termsOf(q).length ? q : (written(q) ?? q);
+      if (!termsOf(used).length) {
+        clear();
+        $('sum').textContent = 'もう1文字入れてください';
+        return;
+      }
+      let works: SagasuWork[];
+      try {
+        works = await load();
+      } catch {
+        if (signal.aborted || mine !== turn) return;
+        clear();
+        $('sum').textContent = '読みこめませんでした。もう一度「さがす」を押してください';
+        return;
+      }
+      if (signal.aborted || mine !== turn) return;
+      found = ranked(search(works, used));
+      const kanji = written(used);
+      if (!found.length && kanji) {
+        used = kanji;
+        found = ranked(search(works, used));
+      }
+      kind = '';
+      shown = PAGE;
+      const count = found.reduce((n, f) => n + f.count, 0);
+      const sum = $('sum');
+      sum.replaceChildren();
+      if (!found.length) sum.textContent = `「${q}」は、0か所`;
+      else sum.append(el('span', 'nw', `「${used}」は、`), el('span', 'nw', count ? `${found.length}の作品と話に${count}回` : `${found.length}の題名に`));
+      $('none').hidden = found.length > 0;
+      drawKinds();
+      drawYears();
+      drawList();
+    };
+
+    let wait = 0;
+    let composing = false;
+    const soon = () => {
+      window.clearTimeout(wait);
+      wait = window.setTimeout(() => void run(input.value), 250);
+    };
+    signal.addEventListener('abort', () => window.clearTimeout(wait));
+    input.addEventListener('focus', () => void load().catch(() => undefined), { once: true });
+    input.addEventListener('compositionstart', () => (composing = true));
+    input.addEventListener('compositionend', () => {
+      composing = false;
+      soon();
+    });
+    input.addEventListener('input', () => {
+      if (!composing) soon();
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      window.clearTimeout(wait);
+      void run(input.value);
+      input.blur();
+    });
+    $('more').addEventListener('click', () => {
+      shown += PAGE;
+      drawList();
+    });
+    for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-sg-word]')) {
+      a.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        e.stopPropagation();
+        input.value = a.dataset.sgWord ?? '';
+        void run(input.value).then(() => {
+          // On a phone the results are below the words.
+          if (out.getBoundingClientRect().top > innerHeight * 0.6) out.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        });
+      });
+    }
+    const asked = new URLSearchParams(location.search).get('q')?.slice(0, 40) ?? '';
+    if (asked) {
+      input.value = asked;
+      void run(asked, true);
+    }
+  });
+</script>
