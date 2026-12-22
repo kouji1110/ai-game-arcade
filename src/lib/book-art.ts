@@ -129,6 +129,16 @@ export const BOOK_ART: Readonly<Record<string, BookArt>> = {
       <rect x="8" y="284" width="128" height="30" rx="6" fill="${INK}"/>
       <path d="M24 299H56M70 299H120" stroke="${HI}" stroke-width="8" stroke-linecap="round"/></g>`,
   },
+  'douzo-goyukkuri': {
+    ground: 'ink',
+    what: '暗い居間で、二本の懐中電灯が照らす、にせもののりんご',
+    svg: `<path d="M-10 60 96 168 60 236-10 190Z" fill="${DARK}"/><path d="M-10 306 60 236 104 214 60 320Z" fill="${DARK}"/>
+      <path d="M150 300 112 236 60 232 70 320Z" fill="${DARK}"/>
+      <circle cx="78" cy="204" r="50" fill="${HI}"/>
+      <path d="M78 176Q58 160 46 180 36 204 54 230 64 242 78 236 92 242 102 230 120 204 110 180 98 160 78 176Z" fill="${PAPER}"/>
+      <path d="M78 176Q76 162 84 154" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M100 176 124 158" stroke="${GREY}" stroke-width="2.5"/><g transform="rotate(20 130 160)"><path d="M118 150H146V172H118L112 161Z" fill="${GREY}"/><circle cx="118" cy="161" r="2.5" fill="${INK}"/></g>`,
+  },
   'sanpun-dake-rainen': {
     ground: 'ink',
     what: '0時3分前と0時を、いっしょに指す駅の時計',

@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ほどいて、編む</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+</style>
+</head>
+<body>
+<canvas width="1200" height="1200" role="img" aria-label="毛糸の編みもの。目にさわると、そこまでほどけて、ちがう柄で編みなおされます。"></canvas>
+<script src="patterns.js"></script>
+<script>
+(() => {
+  const { PALETTES, write } = window.KNIT_PATTERNS;
+  const S = 1200;
+  const COLS = 60, ROWS = 66, N = COLS * ROWS;
+  const W = 16, H = 12.5;
+  const X0 = 62, YB = 990, TOP = YB - ROWS * H;
+  const BALL = { x: 1092, y: 1082 };
+  const MAT = '#cfc5b2';
+
+  const q = new URLSearchParams(location.search).get('seed');
+  const n = Number(q);
+  const SEED = Number.isInteger(n) && n >= 1 && n <= 9999 ? n : 1 + Math.floor(Math.random() * 9999);
+  function mulberry(a) {
+    return () => {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const rnd = mulberry(SEED * 2654435761);
+  const pal = PALETTES[(SEED - 1 + Math.floor(rnd() * 3) * 7) % PALETTES.length];
+
+  const hex = (h) => { const v = parseInt(h.slice(1), 16); return [v >> 16, (v >> 8) & 255, v & 255]; };
+  const shade = (rgb, f, a = 1) => {
+    const t = f < 0 ? 0 : 255, k = Math.abs(f);
+    return `rgba(${rgb.map((v) => Math.round(v + (t - v) * k)).join(',')},${a})`;
+  };
+  const RGB = pal.map(hex);
+  const make = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+
+  // ---------- stitch sprites ----------
+  const SW = 24, SH = 28, OX = 4, OY = 7;
+  const VARIANTS = 7;
+
+  /** One strand of plied wool from (x1,y1) to (x2,y2). */
+  function leg(g, rgb, x1, y1, x2, y2, wd, r) {
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
+    g.save();
+    g.translate((x1 + x2) / 2, (y1 + y2) / 2);
+    g.rotate(a);
+    const hl = len / 2, hw = wd / 2;
+    const path = () => {
+      g.beginPath();
+      g.moveTo(-hl, 0);
+      g.bezierCurveTo(-hl * 1.04, -hw * 1.15, -hl * 0.5, -hw * 1.1, hl * 0.1, -hw * 1.05);
+      g.bezierCurveTo(hl * 0.8, -hw, hl * 1.08, -hw * 0.5, hl, 0.1 * hw);
+      g.bezierCurveTo(hl * 0.9, hw * 0.9, hl * 0.4, hw, -hl * 0.2, hw);
+      g.bezierCurveTo(-hl * 0.8, hw, -hl * 1.02, hw * 0.7, -hl, 0);
+      g.closePath();
+    };
+    g.save(); g.translate(0.5, 0.9); path(); g.fillStyle = shade(rgb, -0.55, 0.55); g.fill(); g.restore();
+    const grad = g.createLinearGradient(0, -hw, 0, hw);
+    grad.addColorStop(0, shade(rgb, -0.1));
+    grad.addColorStop(0.36, shade(rgb, 0.17));
+    grad.addColorStop(0.62, shade(rgb, 0.02));
+    grad.addColorStop(1, shade(rgb, -0.32));
+    path(); g.fillStyle = grad; g.fill();
+    g.save(); path(); g.clip();
+    g.lineCap = 'round';
+    // the twist of the plies
+    for (let x = -hl - 2 + r() * 2; x < hl + 3; x += 3.3) {
+      g.strokeStyle = shade(rgb, -0.38, 0.5); g.lineWidth = 0.95;
+      g.beginPath(); g.moveTo(x - 2.4, -hw - 1); g.quadraticCurveTo(x + 0.2, -0.3, x + 2.2, hw + 1); g.stroke();
+      g.strokeStyle = shade(rgb, 0.34, 0.38); g.lineWidth = 0.75;
+      g.beginPath(); g.moveTo(x - 1, -hw - 1); g.quadraticCurveTo(x + 1.4, -0.6, x + 3.4, hw); g.stroke();
+    }
+    g.restore();
+    g.restore();
+  }
+
+  function fuzz(g, rgb, r, count, cx, cy, sx, sy) {
+    g.lineCap = 'round';
+    for (let i = 0; i < count; i++) {
+      const x = cx + (r() - 0.5) * sx, y = cy + (r() - 0.5) * sy;
+      const a = r() * 7, l = 1.5 + r() * 3.6;
+      g.strokeStyle = shade(rgb, r() < 0.7 ? 0.3 + r() * 0.3 : -0.3, 0.2 + r() * 0.3);
+      g.lineWidth = 0.45 + r() * 0.35;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.quadraticCurveTo(x + Math.cos(a) * l * 0.5 + (r() - 0.5) * 2, y + Math.sin(a) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l);
+      g.stroke();
+    }
+  }
+
+  const SPRITES = RGB.map((rgb, ci) => [0, 1, 2].map((kind) => Array.from({ length: VARIANTS }, (_, v) => {
+    const [c, g] = make(SW, SH);
+    const r = mulberry(SEED * 97 + ci * 31 + kind * 7 + v * 1009 + 5);
+    const j = () => (r() - 0.5) * 0.9;
+    const tone = (r() - 0.5) * 0.09;
+    const y = rgb.map((u) => Math.round(u + ((tone > 0 ? 255 : 0) - u) * Math.abs(tone)));
+    if (kind === 0) {
+      leg(g, y, OX + 2.0 + j(), OY - 2.2 + j(), OX + 7.3 + j(), OY + 12.9 + j(), 6.7 + j() * 0.6, r);
+      g.save(); g.translate(2 * (OX + W / 2), 0); g.scale(-1, 1);
+      leg(g, y, OX + 2.0 + j(), OY - 2.2 + j(), OX + 7.3 + j(), OY + 12.9 + j(), 6.7 + j() * 0.6, r);
+      g.restore();
+    } else if (kind === 1) {
+      // purl ridge
+      leg(g, y, OX - 2, OY + 3 + j(), OX + 10, OY + 9 + j(), 8, r);
+      leg(g, y, OX + 6, OY + 9 + j(), OX + 18, OY + 2 + j(), 8, r);
+    } else {
+      // recessed purl column of the rib
+      g.fillStyle = shade(y, -0.42); g.fillRect(OX, OY, W, H);
+      leg(g, shade_rgb(y, -0.2), OX + 1, OY + 2, OX + 15, OY + 4 + j(), 6, r);
+      leg(g, shade_rgb(y, -0.26), OX + 1, OY + 9, OX + 15, OY + 8 + j(), 6, r);
+    }
+    fuzz(g, y, r, 8, OX + W / 2, OY + H / 2, W + 2, H + 6);
+    return c;
+  })));
+  function shade_rgb(rgb, f) { return rgb.map((v) => Math.round(v * (1 + f))); }
+
+  // ---------- the fabric ----------
+  const grid = new Uint8Array(N), kind = new Uint8Array(N);
+  const vari = new Uint8Array(N), jx = new Float32Array(N), jy = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    vari[i] = Math.floor(rnd() * VARIANTS);
+    jx[i] = (rnd() - 0.5) * 1.1;
+    jy[i] = (rnd() - 0.5) * 1.1;
+  }
+  const pstate = { used: new Set(), ranOut: false, oddDone: false };
+  const notes = [];
+  write(grid, kind, COLS, ROWS, 0, rnd, pal, pstate, notes);
+
+  // A dropped stitch, caught with a safety pin.
+  let pin = null;
+  if (rnd() < 0.3) pin = { col: 6 + Math.floor(rnd() * 46), row: 22 + Math.floor(rnd() * 34), len: 3 + Math.floor(rnd() * 3) };
+
+  // Columns and rows: knitting goes to the left on even rows, right on odd rows.
+  const colOf = (r, i) => (r % 2 === 0 ? COLS - 1 - i : i);
+  const idxOf = (r, c) => (r % 2 === 0 ? COLS - 1 - c : c);
+  const edge = Array.from({ length: ROWS }, () => [(rnd() - 0.5) * 2.6, (rnd() - 0.5) * 2.6]);
+  const SAG = new Float32Array(COLS);
+  for (let c = 0; c < COLS; c++) SAG[c] = Math.sin((Math.PI * (c + 0.5)) / COLS);
+  const sag = (r, c) => SAG[c] * 17 * (1 - r / ROWS) + Math.sin(c * 0.23 + r * 0.11 + SEED) * 0.9;
+  const sx = (r, c) => X0 + c * W + (c === 0 ? edge[r][0] : c === COLS - 1 ? edge[r][1] : 0) + Math.sin(r * 0.19 + SEED) * 2.2;
+  const rowY = (r) => YB - (r + 1) * H;
+  const cellY = (r, c) => rowY(r) + sag(r, c);
+
+  const PAD = 12, RH = 52, RTOP = 10;
+  const rows = Array.from({ length: ROWS }, () => make(COLS * W + PAD * 2, RH));
+  const rowN = new Int16Array(ROWS); // stitches present in each row
+
+  // the shadowed wool behind the loops, under every row so it never covers a neighbour
+  const bases = Array.from({ length: ROWS }, () => make(COLS * W + PAD * 2, RH));
+  function paintBase(r, have) {
+    const [cv, g] = bases[r];
+    g.clearRect(0, 0, cv.width, cv.height);
+    for (let i = 0; i < have; i++) {
+      const c = colOf(r, i);
+      g.fillStyle = shade(RGB[grid[r * COLS + c]], -0.34);
+      g.fillRect(sx(r, c) - X0 + PAD - 0.3, RTOP + sag(r, c) + 0.5, W + 0.6, H + 0.3);
+    }
+  }
+
+  function drawStitch(g, r, c) {
+    const k = r * COLS + c;
+    const x = sx(r, c) - X0 + PAD + jx[k] - OX;
+    const y = RTOP + sag(r, c) + jy[k] - OY;
+    if (pin && c === pin.col && r >= pin.row - pin.len && r < pin.row) {
+      // the ladder left by the dropped stitch
+      const bx = x + OX, by = y + OY, rgb = RGB[grid[k]];
+      g.fillStyle = shade(rgb, -0.66); g.fillRect(bx, by - 1, W, H + 2);
+      g.lineCap = 'round';
+      for (const [w, f] of [[4.6, -0.2], [2.4, 0.14]]) {
+        g.strokeStyle = shade(rgb, f); g.lineWidth = w;
+        g.beginPath(); g.moveTo(bx - 1, by + 6); g.quadraticCurveTo(bx + 8, by + 9 + jy[k] * 3, bx + 17, by + 5.5); g.stroke();
+      }
+      return;
+    }
+    g.drawImage(SPRITES[grid[k]][kind[k]][vari[k]], x, y);
+  }
+
+  function paintRow(r, have) {
+    const [cv, g] = rows[r];
+    const old = rowN[r];
+    if (have === old) return;
+    if (have > old) {
+      for (let i = old; i < have; i++) drawStitch(g, r, colOf(r, i));
+    } else if (have === 0) {
+      g.clearRect(0, 0, cv.width, cv.height);
+    } else {
+      const a = colOf(r, have), b = colOf(r, old - 1);
+      const lo = Math.min(a, b), hi = Math.max(a, b);
+      const x0 = PAD + lo * W, x1 = PAD + (hi + 1) * W;
+      g.save();
+      g.beginPath(); g.rect(lo === 0 ? 0 : x0, 0, (hi === COLS - 1 ? cv.width : x1) - (lo === 0 ? 0 : x0), RH); g.clip();
+      g.clearRect(0, 0, cv.width, RH);
+      for (const c of [lo - 1, hi + 1]) if (c >= 0 && c < COLS && idxOf(r, c) < have) drawStitch(g, r, c);
+      g.restore();
+    }
+    rowN[r] = have;
+    paintBase(r, have);
+  }
+
+  let count = N;
+  function syncRows() {
+    for (let r = 0; r < ROWS; r++) paintRow(r, Math.max(0, Math.min(COLS, count - r * COLS)));
+  }
+
+  // ---------- table ----------
+  const [bg, bgx] = make(S, S);
+  {
+    const r = mulberry(SEED + 11);
+    bgx.fillStyle = MAT; bgx.fillRect(0, 0, S, S);
+    for (let i = 0; i < 2600; i++) {
+      const x = r() * S, y = r() * S, l = 8 + r() * 46, h = i % 2;
+      bgx.strokeStyle = r() < 0.5 ? 'rgba(255,252,240,.13)' : 'rgba(95,80,55,.08)';
+      bgx.lineWidth = 0.6 + r();
+      bgx.beginPath(); bgx.moveTo(x, y); bgx.lineTo(x + (h ? l : 0), y + (h ? 0 : l)); bgx.stroke();
+    }
+    for (let i = 0; i < 9000; i++) {
+      bgx.fillStyle = r() < 0.5 ? 'rgba(80,66,44,.12)' : 'rgba(255,250,235,.2)';
+      bgx.fillRect(r() * S, r() * S, 1.5, 1.5);
+    }
+  }
+
+  // ---------- canvas ----------
+  const canvas = document.querySelector('canvas');
+  canvas.width = canvas.height = S;
+  const ctx = canvas.getContext('2d');
+
+  // ---------- yarn history, strand, ball ----------
+  const colourAt = (k) => grid[Math.max(0, Math.min(N - 1, k))];
+  const stitchPos = (k) => {
+    const r = Math.floor(Math.max(0, Math.min(N - 1, k)) / COLS), i = Math.max(0, Math.min(N - 1, k)) - r * COLS;
+    const c = colOf(r, i);
+    return { r, c, x: sx(r, c) + W / 2, y: cellY(r, c), d: r % 2 === 0 ? -1 : 1 };
+  };
+
+  const P = 56;
+  const px = new Float32Array(P), py = new Float32Array(P), ox = new Float32Array(P), oy = new Float32Array(P);
+  const hist = []; // colours of the yarn leaving the fabric, newest first
+  for (let i = 0; i < P; i++) hist.push(colourAt(N - 1 - i * 4));
+  let flow = 0; // how much yarn has gone past, for the crinkles to travel
+
+  const ballR = () => 62 + Math.sqrt((N - count) / N) * 40;
+  const wraps = [];
+  {
+    const r = mulberry(SEED + 77);
+    for (let i = 0; i < 230; i++) {
+      wraps.push({ a: r() * Math.PI, tilt: 0.15 + r() * 0.8, off: (r() - 0.5) * 0.9, col: 0 });
+    }
+    // the ball's own colour at rest is the yarn still in use
+    let col = grid[N - 1], left = 0;
+    for (let i = 0; i < 230; i++) {
+      if (left-- <= 0) { col = r() < 0.6 ? grid[N - 1] : grid[Math.floor(r() * N)]; left = 8 + r() * 16; }
+      wraps[i].col = col;
+    }
+  }
+  const [ballCv, bx] = make(240, 240);
+  let ballKey = '', ballAt = 0;
+  function paintBall() {
+    const shown = 50 + Math.floor(((N - count) / N) * 180);
+    const R = ballR();
+    const key = shown + ':' + Math.round(R) + ':' + wraps[shown - 1].col;
+    if (key === ballKey || (mode !== 'rest' && ballKey && performance.now() - ballAt < 160)) return;
+    ballKey = key;
+    ballAt = performance.now();
+    bx.clearRect(0, 0, 240, 240);
+    bx.save();
+    bx.translate(120, 120);
+    bx.beginPath(); bx.arc(0, 0, R - 2, 0, 7);
+    bx.fillStyle = shade(RGB[wraps[shown - 1].col], -0.16); bx.fill();
+    bx.save(); bx.clip();
+    bx.lineCap = 'round';
+    for (let i = Math.max(0, shown - 110); i < shown; i++) {
+      const w = wraps[i], rgb = RGB[w.col];
+      bx.save(); bx.rotate(Math.floor(i / 14) * 1.15 + w.a * 0.06 + SEED);
+      const y = (((i % 14) + 0.5) / 14 - 0.5) * R * 1.9 + w.off * 3;
+      const path = () => { bx.beginPath(); bx.moveTo(-R - 4, y * 0.5); bx.quadraticCurveTo(0, y * 0.5 + (w.tilt - 0.3) * R * 1.3, R + 4, y * 0.5); };
+      path(); bx.strokeStyle = shade(rgb, -0.4); bx.lineWidth = 11; bx.stroke();
+      path(); bx.strokeStyle = shade(rgb, 0); bx.lineWidth = 8.6; bx.stroke();
+      path(); bx.strokeStyle = shade(rgb, 0.3, 0.75); bx.lineWidth = 2; bx.setLineDash([3, 4.5]); bx.stroke(); bx.setLineDash([]);
+      bx.restore();
+    }
+    const gr = bx.createRadialGradient(-R * 0.35, -R * 0.4, R * 0.1, 0, 0, R * 1.05);
+    gr.addColorStop(0, 'rgba(255,245,220,.18)'); gr.addColorStop(0.6, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(35,22,8,.34)');
+    bx.fillStyle = gr; bx.fillRect(-R, -R, 2 * R, 2 * R);
+    bx.restore();
+    const r = mulberry(SEED + 3);
+    for (let i = 0; i < 90; i++) {
+      const a = r() * 7;
+      fuzz(bx, RGB[wraps[shown - 1 - (i % 30)].col], r, 1, Math.cos(a) * (R - 2), Math.sin(a) * (R - 2), 3, 3);
+    }
+    bx.restore();
+  }
+
+  // ---------- state ----------
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let mode = 'rest', target = 0, modeT = 0, acc = 0, gen = 0;
+  let finger = null; // {x, y, until}
+  let pluck = { x: 0, y: 0, dx: 0, dy: 0, a: 0, t: 0 };
+  let nextAuto = 0;
+  let awake = 0; // frames still to animate after the last change
+
+  const smooth = (a, b, k) => a + (b - a) * k;
+  const park = {
+    A: () => ({ tx: X0 - 24, ty: TOP - 1, kx: X0 + COLS * W + 70, ky: TOP - 5 }),
+    B: () => ({ tx: BALL.x - 14, ty: BALL.y + 6, kx: BALL.x + 72, ky: BALL.y - 215 }),
+    away: () => ({ tx: 130, ty: 70, kx: 800, ky: 42 }),
+  };
+  const needle = { A: park.A(), B: park.B() };
+
+  function needleGoal() {
+    if (mode === 'rest') return { A: park.A(), B: park.B() };
+    if (mode === 'unravel') return { A: park.away(), B: park.B() };
+    const p = stitchPos(count);
+    const rock = Math.sin(count * 1.9) * (calm.matches ? 1 : 5);
+    const y = p.y + 2;
+    // the tips cross at the working stitch; each knob stays on its own side
+    return {
+      A: { tx: p.x - 22 - rock, ty: y + 9 + rock, kx: X0 + COLS * W + 74, ky: y - 58 - rock * 2 },
+      B: { tx: p.x + 22 - rock, ty: y + 12, kx: X0 - 36, ky: y - 62 + rock * 2 },
+    };
+  }
+
+  function moveNeedles(k) {
+    const g = needleGoal();
+    let moved = 0;
+    for (const key of ['A', 'B']) {
+      for (const f of ['tx', 'ty', 'kx', 'ky']) {
+        const v = smooth(needle[key][f], g[key][f], k);
+        moved = Math.max(moved, Math.abs(v - needle[key][f]));
+        needle[key][f] = v;
+      }
+    }
+    return moved;
+  }
+
+  function anchor() {
+    if (mode === 'knit') { const p = stitchPos(count); return { x: p.x, y: p.y + 4 }; }
+    const p = stitchPos(count - 1);
+    return { x: p.x + (mode === 'rest' ? p.d * 6 : 0), y: p.y + 2 };
+  }
+
+  function simRope(dt) {
+    const a = anchor();
+    const end = { x: BALL.x - ballR() * 0.55, y: BALL.y - ballR() * 0.75 };
+    const pinIdx = Math.round(P * 0.45);
+    let len;
+    if (finger) len = Math.hypot(finger.x - a.x, finger.y - a.y) + Math.hypot(end.x - finger.x, end.y - finger.y);
+    // left alone, the yarn goes round by the right-hand margin so the picture stays in view
+    const bend = { x: 1190, y: a.y - 70 };
+    if (!finger) len = 0.86 * (Math.hypot(bend.x - a.x, bend.y - a.y) + Math.hypot(end.x - bend.x, end.y - bend.y));
+    const seg = (len * 1.05 + 40) / (P - 1);
+    const g = 900 * dt * dt;
+    let moved = 0;
+    for (let i = 1; i < P - 1; i++) {
+      const vx = (px[i] - ox[i]) * 0.93, vy = (py[i] - oy[i]) * 0.93;
+      ox[i] = px[i]; oy[i] = py[i];
+      px[i] += vx; py[i] += vy + g * (finger ? 0.4 : 0.15);
+      if (!finger) {
+        const t = i / (P - 1), u = 1 - t;
+        px[i] += (u * u * a.x + 2 * u * t * bend.x + t * t * end.x - px[i]) * 0.035;
+        py[i] += (u * u * a.y + 2 * u * t * bend.y + t * t * end.y - py[i]) * 0.035;
+      }
+    }
+    for (let it = 0; it < 14; it++) {
+      px[0] = a.x; py[0] = a.y; px[P - 1] = end.x; py[P - 1] = end.y;
+      if (finger) { px[pinIdx] = finger.x; py[pinIdx] = finger.y; }
+      for (let i = 0; i < P - 1; i++) {
+        const dx = px[i + 1] - px[i], dy = py[i + 1] - py[i];
+        const d = Math.hypot(dx, dy) || 1;
+        if (d <= seg) continue;
+        const f = ((d - seg) / d) * 0.5;
+        px[i] += dx * f; py[i] += dy * f; px[i + 1] -= dx * f; py[i + 1] -= dy * f;
+      }
+      for (let i = 1; i < P - 1; i++) { px[i] = Math.max(8, Math.min(S - 10, px[i])); py[i] = Math.max(10, Math.min(S - 10, py[i])); }
+    }
+    px[0] = a.x; py[0] = a.y; px[P - 1] = end.x; py[P - 1] = end.y;
+    for (let i = 1; i < P - 1; i++) moved = Math.max(moved, Math.abs(px[i] - ox[i]) + Math.abs(py[i] - oy[i]));
+    return moved;
+  }
+
+  function resetRope() {
+    const a = anchor();
+    for (let i = 0; i < P; i++) {
+      const t = i / (P - 1);
+      px[i] = ox[i] = a.x + (BALL.x - 40 - a.x) * t + Math.sin(t * Math.PI) * 130;
+      py[i] = oy[i] = a.y + (BALL.y - 40 - a.y) * t;
+    }
+    for (let i = 0; i < 420; i++) simRope(1 / 60);
+    ox.set(px); oy.set(py);
+  }
+
+  // ---------- drawing ----------
+  const fine = new Float32Array(P * 4 * 2 + 2);
+  let crinkle = 0.45;
+  function drawStrand() {
+    crinkle = mode === 'rest' && !gen ? 0.45 : mode === 'rest' ? 0.75 : 1;
+    let m = 0, s = 0;
+    for (let i = 0; i < P - 1; i++) {
+      const x1 = px[i], y1 = py[i], x2 = px[i + 1], y2 = py[i + 1];
+      const x0 = i ? px[i - 1] : x1, y0 = i ? py[i - 1] : y1;
+      const x3 = i < P - 2 ? px[i + 2] : x2, y3 = i < P - 2 ? py[i + 2] : y2;
+      const L = Math.hypot(x2 - x1, y2 - y1);
+      for (let j = 0; j < 4; j++) {
+        const t = j / 4, t2 = t * t, t3 = t2 * t;
+        const cr = (a, b, c, d) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (3 * b - a - 3 * c + d) * t3);
+        const x = cr(x0, x1, x2, x3), y = cr(y0, y1, y2, y3);
+        const u = s + L * t + flow;
+        const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy) || 1;
+        const ends = Math.min(1, (i * 4 + j) / 6, ((P - 1 - i) * 4 - j) / 6);
+        const w = (Math.sin(u * 0.27 + Math.sin(u * 0.049) * 2.4) * (3.8 + 1.8 * Math.sin(u * 0.083)) + Math.sin(u * 0.1 + 2) * 2) * ends * crinkle;
+        fine[m++] = x - (dy / d) * w; fine[m++] = y + (dx / d) * w;
+      }
+      s += L;
+    }
+    fine[m++] = px[P - 1]; fine[m++] = py[P - 1];
+    const pts = m / 2;
+    const path = (from, to, ox_ = 0, oy_ = 0) => {
+      ctx.beginPath(); ctx.moveTo(fine[from * 2] + ox_, fine[from * 2 + 1] + oy_);
+      for (let i = from + 1; i <= to; i++) ctx.lineTo(fine[i * 2] + ox_, fine[i * 2 + 1] + oy_);
+    };
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    path(0, pts - 1, 4, 8); ctx.strokeStyle = 'rgba(50,35,15,.2)'; ctx.lineWidth = 7; ctx.stroke();
+    const CH = 12;
+    for (let a = 0, ci = 0; a < pts - 1; a += CH, ci++) {
+      const b = Math.min(pts - 1, a + CH);
+      const rgb = RGB[hist[Math.min(hist.length - 1, Math.floor((a / pts) * hist.length))]];
+      path(a, b); ctx.strokeStyle = shade(rgb, -0.42); ctx.lineWidth = 8.6; ctx.stroke();
+      path(a, b); ctx.strokeStyle = shade(rgb, 0.02); ctx.lineWidth = 6.2; ctx.stroke();
+      path(a, b); ctx.strokeStyle = shade(rgb, 0.32, 0.8); ctx.lineWidth = 2.2; ctx.setLineDash([2.5, 4.5]); ctx.stroke(); ctx.setLineDash([]);
+      path(a, b); ctx.strokeStyle = shade(rgb, 0.2, 0.16); ctx.lineWidth = 12; ctx.stroke();
+    }
+  }
+
+  function drawNeedle(n) {
+    const dx = n.tx - n.kx, dy = n.ty - n.ky, L = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
+    ctx.save();
+    ctx.translate(n.kx, n.ky); ctx.rotate(a);
+    const body = () => {
+      ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(L - 30, -6); ctx.quadraticCurveTo(L - 8, -3.5, L, 0);
+      ctx.quadraticCurveTo(L - 8, 3.5, L - 30, 6); ctx.lineTo(0, 6); ctx.closePath();
+    };
+    ctx.save(); ctx.translate(2, 7); body(); ctx.fillStyle = 'rgba(50,35,15,.18)'; ctx.fill(); ctx.restore();
+    const g = ctx.createLinearGradient(0, -6, 0, 6);
+    g.addColorStop(0, '#a4743f'); g.addColorStop(0.3, '#e2bc83'); g.addColorStop(0.65, '#b9854b'); g.addColorStop(1, '#6f4a26');
+    body(); ctx.fillStyle = g; ctx.fill();
+    ctx.beginPath(); ctx.arc(-6, 0, 12, 0, 7);
+    const k = ctx.createRadialGradient(-10, -4, 2, -6, 0, 13);
+    k.addColorStop(0, '#d7ad74'); k.addColorStop(1, '#62401f');
+    ctx.fillStyle = k; ctx.fill();
+    ctx.restore();
+  }
+
+  /** The open loop on top of the highest stitch of a column. */
+  function loop(r, c, lift, front) {
+    const k = r * COLS + c, rgb = RGB[grid[k]];
+    const x = sx(r, c) + jx[k], y = cellY(r, c) + jy[k] + 1;
+    ctx.lineCap = 'round';
+    const path = () => {
+      ctx.beginPath();
+      if (front) { ctx.moveTo(x + 2.5, y + 1); ctx.quadraticCurveTo(x + 2, y - lift * 0.55, x + 4.4, y - lift * 0.8); }
+      else { ctx.moveTo(x + 3.5, y + 1); ctx.bezierCurveTo(x - 0.5, y - lift * 1.25, x + W + 0.5, y - lift * 1.25, x + W - 3.5, y + 1); }
+    };
+    path(); ctx.strokeStyle = shade(rgb, -0.42); ctx.lineWidth = 6.6; ctx.stroke();
+    path(); ctx.strokeStyle = shade(rgb, 0.04); ctx.lineWidth = 4.6; ctx.stroke();
+    path(); ctx.strokeStyle = shade(rgb, 0.3, 0.7); ctx.lineWidth = 1.4; ctx.stroke();
+  }
+
+  function eachLoop(front) {
+    for (let c = 0; c < COLS; c++) {
+      let r = Math.min(ROWS - 1, Math.floor(count / COLS));
+      while (r >= 0 && r * COLS + idxOf(r, c) >= count) r--;
+      if (r >= 0) loop(r, c, mode === 'unravel' ? 9 + (c % 3) : 10, front);
+    }
+  }
+
+  function drawShadow() {
+    const full = Math.ceil(count / COLS);
+    if (!full) return;
+    for (const [off, al] of [[4, 0.14], [9, 0.09], [15, 0.05]]) {
+      ctx.beginPath();
+      ctx.moveTo(sx(0, 0) + off, cellY(0, 0) + off);
+      for (let r = 0; r < full; r += 2) ctx.lineTo(sx(r, 0) - 3 + off, cellY(r, 0) + off);
+      for (let c = 0; c < COLS; c += 4) ctx.lineTo(X0 + c * W + off, cellY(full - 1, c) + off + 2);
+      for (let r = full - 1; r >= 0; r -= 2) ctx.lineTo(sx(r, COLS - 1) + W + 2 + off, cellY(r, COLS - 1) + off);
+      for (let c = COLS - 1; c >= 0; c -= 4) ctx.lineTo(X0 + c * W + off, cellY(0, c) + H + 3 + off);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(55,38,16,${al})`;
+      ctx.fill();
+    }
+  }
+
+  /** The cast-on edge under the first row. */
+  function drawCastOn() {
+    const rgb = RGB[grid[0]];
+    ctx.lineCap = 'round';
+    for (let c = 0; c < COLS; c++) {
+      if (c >= count && count < COLS && COLS - 1 - c >= count) continue;
+      const x = sx(0, c), y = cellY(0, c) + H + 1.5;
+      ctx.beginPath(); ctx.moveTo(x + 2, y - 1); ctx.quadraticCurveTo(x + 8, y + 5.5, x + W + 1, y + 0.5);
+      ctx.strokeStyle = shade(rgb, -0.45); ctx.lineWidth = 6; ctx.stroke();
+      ctx.strokeStyle = shade(rgb, 0.08); ctx.lineWidth = 4; ctx.stroke();
+    }
+  }
+
+  function drawFabric(now) {
+    let tx = 0, ty = 0, tux = 0, tuy = 0, amp = 0;
+    if (mode === 'unravel') {
+      const p = stitchPos(count - 1);
+      tux = p.x; tuy = p.y; ty = -6 - Math.sin(count * 2.1) * 2.5; tx = p.d * -3; amp = 1;
+    }
+    const dt = now - pluck.t;
+    let pk = 0;
+    if (pluck.a && dt < 900) pk = Math.exp(-dt / 190) * Math.cos(dt / 48) * pluck.a;
+    else pluck.a = 0;
+    for (let r = 0; r < ROWS; r++) if (rowN[r]) ctx.drawImage(bases[r][0], X0 - PAD, rowY(r) - RTOP);
+    for (let r = 0; r < ROWS; r++) {
+      if (!rowN[r]) continue;
+      const y = rowY(r) - RTOP;
+      const nearT = amp && Math.abs(rowY(r) - tuy) < 50;
+      const nearP = pk && Math.abs(rowY(r) - pluck.y) < 60;
+      if (!nearT && !nearP) { ctx.drawImage(rows[r][0], X0 - PAD, y); continue; }
+      const cw = rows[r][0].width;
+      for (let c = 0; c < COLS; c++) {
+        const s0 = c === 0 ? 0 : PAD + c * W, s1 = c === COLS - 1 ? cw : PAD + (c + 1) * W;
+        const cx = X0 + c * W + W / 2, cy = cellY(r, c);
+        let dx = 0, dy = 0;
+        if (nearT) { const g = Math.exp(-((cx - tux) ** 2 + (cy - tuy) ** 2) / 900); dx += tx * g; dy += ty * g; }
+        if (nearP) { const g = Math.exp(-((cx - pluck.x) ** 2 + (cy - pluck.y) ** 2) / 1400); dx += pluck.dx * pk * g; dy += pluck.dy * pk * g; }
+        ctx.drawImage(rows[r][0], s0, 0, s1 - s0, RH, X0 - PAD + s0 + dx, y + dy, s1 - s0, RH);
+      }
+    }
+  }
+
+  function drawPin() {
+    if (!pin) return;
+    if (count < pin.row * COLS + idxOf(pin.row, pin.col) + 1) return;
+    const x = sx(pin.row, pin.col) + W / 2, y = cellY(pin.row, pin.col) + H * 0.6;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(-0.22);
+    const path = () => {
+      ctx.beginPath();
+      ctx.moveTo(30, -7); ctx.lineTo(-24, -7); ctx.bezierCurveTo(-34, -9, -34, 9, -24, 7);
+      ctx.lineTo(28, 6);
+      ctx.moveTo(-24, 7); ctx.arc(-25, 2, 5, 1.4, 6.6);
+    };
+    ctx.lineCap = 'round';
+    ctx.save(); ctx.translate(3, 5); path(); ctx.strokeStyle = 'rgba(30,20,5,.35)'; ctx.lineWidth = 4; ctx.stroke(); ctx.restore();
+    path(); ctx.strokeStyle = '#77602e'; ctx.lineWidth = 4.2; ctx.stroke();
+    path(); ctx.strokeStyle = '#e6cf86'; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(24, -12, 17, 11, 5); ctx.fillStyle = '#c9ab5c'; ctx.fill(); ctx.strokeStyle = '#77602e'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.restore();
+  }
+
+  function draw(now) {
+    ctx.drawImage(bg, 0, 0);
+    drawShadow();
+    drawCastOn();
+    drawFabric(now);
+    drawPin();
+    eachLoop(false);
+    drawNeedle(needle.B);
+    drawNeedle(needle.A);
+    if (mode !== 'unravel') eachLoop(true);
+    // ball, over the resting needle's tip
+    paintBall();
+    const R = ballR();
+    ctx.fillStyle = 'rgba(50,34,12,.16)';
+    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(BALL.x + 6, BALL.y + 12, R + i * 3, R * 0.94 + i * 3, 0, 0, 7); ctx.fill(); }
+    ctx.drawImage(ballCv, BALL.x - 120, BALL.y - 120);
+    drawStrand();
+  }
+
+  // ---------- behaviour ----------
+  function rest(ms) {
+    nextAuto = calm.matches ? Infinity : performance.now() + ms;
+  }
+
+  function unravelTo(row) {
+    target = Math.max(5, row) * COLS;
+    if (target >= count) return;
+    if (mode !== 'unravel') { mode = 'unravel'; modeT = 0; acc = 0; }
+    wake();
+  }
+
+  function startKnit() {
+    // the rows above are written again, differently
+    gen++;
+    const r = Math.floor(count / COLS);
+    if (pin && r <= pin.row) pin = null;
+    pstate.ranOut = gen % 3 !== 0;
+    write(grid, kind, COLS, ROWS, r, mulberry(SEED * 7919 + gen * 104729 + r), pal, pstate, notes);
+    mode = 'knit'; modeT = -0.5; acc = 0;
+  }
+
+  function step(dt) {
+    modeT += dt;
+    if (mode === 'rest') return false;
+    const t = Math.max(0, modeT);
+    if (mode === 'unravel') {
+      const v = calm.matches ? 240 : Math.min(900, 16 + t * t * 120 + t * 30);
+      acc += v * dt;
+      let k = Math.min(Math.floor(acc), count - target);
+      acc -= Math.floor(acc);
+      for (; k > 0; k--) {
+        count--;
+        flow += 3.2;
+        if (count % 4 === 0) { hist.unshift(colourAt(count)); hist.length = P; }
+        if (count % 17 === 0) { wraps[50 + Math.floor(((N - count) / N) * 180) % 180].col = colourAt(count); }
+      }
+      syncRows();
+      if (count <= target) { mode = 'pause'; modeT = 0; }
+    } else if (mode === 'pause') {
+      if (modeT > 0.7) startKnit();
+    } else if (modeT > 0) {
+      const v = calm.matches ? 180 : Math.min(620, 9 + t * t * 26 + t * 8);
+      acc += v * dt;
+      let k = Math.min(Math.floor(acc), N - count);
+      acc -= Math.floor(acc);
+      for (; k > 0; k--) {
+        count++;
+        flow -= 3.2;
+        if (count % 4 === 0) { hist.unshift(colourAt(count)); hist.length = P; }
+      }
+      syncRows();
+      if (count >= N) { mode = 'rest'; rest(22000 + Math.random() * 16000); }
+    }
+    return true;
+  }
+
+  let raf = 0, last = 0;
+  const times = [];
+  function frame(now) {
+    raf = 0;
+    if (document.hidden) return;
+    const dt = Math.min(0.05, last ? (now - last) / 1000 : 1 / 60);
+    last = now;
+    const t0 = performance.now();
+    const busy = step(dt);
+    if (finger && finger.until < now) finger = null;
+    const m1 = moveNeedles(calm.matches ? 1 : 1 - Math.pow(0.0004, dt));
+    let m2 = 0;
+    if (calm.matches) { for (let i = 0; i < 8; i++) simRope(1 / 60); ox.set(px); oy.set(py); }
+    else m2 = simRope(Math.min(dt, 1 / 40));
+    draw(now);
+    times.push(performance.now() - t0);
+    if (times.length > 600) times.shift();
+    if (busy || finger || pluck.a || m1 > 0.3 || m2 > 0.25) awake = 30;
+    else awake--;
+    if (awake > 0) raf = requestAnimationFrame(frame);
+    else last = 0;
+  }
+  function wake() {
+    awake = 30;
+    if (!raf && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+
+  setInterval(() => {
+    if (document.hidden || mode !== 'rest' || performance.now() < nextAuto) return;
+    const depth = 6 + Math.floor(Math.random() * (Math.random() < 0.2 ? 44 : 18));
+    pluck = { x: X0 + COLS * W - 10, y: TOP + 8, dx: 10, dy: -8, a: 1, t: performance.now() };
+    unravelTo(ROWS - depth);
+  }, 500);
+
+  // ---------- touch ----------
+  function toLogical(e) {
+    const b = canvas.getBoundingClientRect();
+    const k = Math.min(b.width, b.height) / S;
+    return { x: (e.clientX - b.left - (b.width - S * k) / 2) / k, y: (e.clientY - b.top - (b.height - S * k) / 2) / k };
+  }
+
+  function stitchUnder(p) {
+    const c = Math.floor((p.x - X0) / W);
+    if (c < 0 || c >= COLS) return null;
+    for (let r = ROWS - 1; r >= 0; r--) {
+      const y = cellY(r, c);
+      if (p.y >= y - (r === ROWS - 1 ? 14 : 0) && p.y < y + H + (r === 0 ? 8 : 0)) return { r, c };
+    }
+    return null;
+  }
+
+  let down = false;
+  canvas.addEventListener('pointerdown', (e) => {
+    const p = toLogical(e);
+    down = true;
+    const now = performance.now();
+    finger = { x: p.x, y: p.y, until: now + 1400 };
+    const s = stitchUnder(p);
+    if (s && s.r * COLS + idxOf(s.r, s.c) < count) {
+      pluck = { x: p.x, y: p.y, dx: p.x < S / 2 ? -9 : 11, dy: -13, a: calm.matches ? 0 : 1, t: now };
+      // a touch can only take the fabric further down
+      if (mode !== 'unravel' || s.r * COLS < target) unravelTo(s.r);
+    }
+    rest(30000);
+    wake();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const p = toLogical(e);
+    const now = performance.now();
+    if (down) { finger = { x: p.x, y: p.y, until: now + 900 }; wake(); return; }
+    if (e.pointerType === 'mouse' && !calm.matches && !pluck.a) {
+      const s = stitchUnder(p);
+      if (s && s.r * COLS + idxOf(s.r, s.c) < count) {
+        pluck = { x: p.x, y: p.y, dx: Math.max(-3, Math.min(3, e.movementX / 3)), dy: -2.5, a: 1, t: now };
+        wake();
+      }
+    }
+  });
+  const up = () => { down = false; if (finger) finger.until = performance.now() + 500; };
+  canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointercancel', up);
+  window.addEventListener('pointerup', up);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = 0; wake(); } });
+
+  syncRows();
+  resetRope();
+  draw(performance.now());
+  rest(8000);
+
+  window.__knit = {
+    SEED, notes, times, pal,
+    get pin() { return pin; }, get count() { return count; }, get mode() { return mode; },
+    at: (c, r) => { const b = canvas.getBoundingClientRect(), k = Math.min(b.width, b.height) / S; return { x: b.left + (b.width - S * k) / 2 + (sx(r, c) + W / 2) * k, y: b.top + (b.height - S * k) / 2 + (cellY(r, c) + H / 2) * k }; },
+  };
+})();
+</script>
+</body>
+</html>

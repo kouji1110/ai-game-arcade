@@ -154,6 +154,9 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'story:sanpun-dake-rainen', spot: '3分早いホーム', x: 450, y: LOW },
       { ref: 'page:shinbun/', spot: '新聞社', x: TILE.w + 480, y: 228, label: 'となり町日報', kind: '読む' },
       { ref: 'game:ichijiya', spot: '一字屋', x: TILE.w + 430, y: LOW },
+      { ref: 'story:douzo-goyukkuri', spot: '明かりのついた家', x: 130, y: 204 },
+      { ref: 'game:ganjitsu-ichimai', spot: '柿の木の家', x: TILE.w + 134, y: 204 },
+      { ref: 'art:hodoite-amu', spot: '毛糸屋', x: TILE.w + 632, y: LOW },
     ],
   },
 ];
