@@ -1309,13 +1309,15 @@
         ctx.textAlign = 'center';
         ctx.fillStyle = '#ffd98a';
         ctx.font = `bold 130px ${SERIF}`;
-        ctx.fillText(String(over.litCount), W / 2, 230);
+        ctx.fillText(over.litCount + 'けん', W / 2, 230);
         ctx.fillStyle = '#efe6cf';
         ctx.font = `bold 44px ${SERIF}`;
-        ctx.fillText('けんの いえに あかりが ついた！', W / 2, 300);
+        ctx.fillText('あかりが ついた おうち', W / 2, 300);
         ctx.fillStyle = '#ffd98a';
         ctx.font = `bold 52px ${SERIF}`;
-        ctx.fillText('じょうず！ ありがとう', W / 2, 380);
+        // したことに合わせて言う（何もたたかなくても「じょうず」と言わない）
+        const hits = counts.good + counts.ok;
+        ctx.fillText(hits === 0 ? 'つぎは いっしょに たたこう' : hits < counts.miss ? `${hits}かい たたけたね！` : `${hits}かい たたけた！ じょうず！`, W / 2, 380);
         if (now - overAt > 0.8) {
           const s = 1 + Math.sin(now * 4) * 0.04;
           ctx.save();

@@ -16,6 +16,7 @@ export const DAILY_PREFIX = 'arcade:daily:';
  * The home page shows one of them a day as 今日の1問; all of them are listed on /games/.
  */
 export const DAILY_GAMES: readonly { slug: string; note: string }[] = [
+  { slug: 'yuki-no-ashiato', note: '雪の足あとの重なりから、通った順を当てる' },
   { slug: 'daiya', note: '線を動かして乗りかえをつなぐ、時刻表のパズル' },
   { slug: 'otsuri', note: 'レジで小銭を減らす、払い方のパズル' },
   { slug: 'sekigae', note: 'ヒントから席を決める、推理のパズル' },

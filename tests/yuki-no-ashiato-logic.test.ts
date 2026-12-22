@@ -1,0 +1,57 @@
+/** だれが先に通った？: 順番が1とおりに決まり、手がかりが絵の中で見えるか。 */
+import { describe, expect, it } from 'vitest';
+import { DAILY_LEVELS, H, MAX_LEVEL, SNOWMAN_R, W, along, broken, countOrders, dailyPuzzle, generate, hintFor, lengthOf, params, steps } from '../public/play/yuki-no-ashiato/logic.js';
+
+describe.each(Array.from({ length: MAX_LEVEL }, (_, i) => i + 1))('level %i', (level) => {
+  const puzzles = [11, 222, 3333].map((seed) => generate(seed, level));
+
+  it('has exactly one order, and says so for that order only', () => {
+    for (const p of puzzles) {
+      expect(p.order).toHaveLength(params(level).items);
+      expect([...p.cards].sort()).toEqual([...p.order].sort());
+      expect(countOrders(p)).toBe(1);
+      expect(broken(p, p.order)).toEqual([]);
+      expect(broken(p, [...p.order].reverse()).length).toBe(p.clues.length);
+    }
+  });
+
+  it('shows every crossing: inside the yard, apart from the others, with a print of both on it', () => {
+    for (const p of puzzles) {
+      const cross = p.clues.filter((c) => c.kind === 'cross');
+      cross.forEach((c, i) => {
+        expect(c.x > 20 && c.x < W - 20 && c.y > 20 && c.y < H - 20).toBe(true);
+        for (const o of cross.slice(i + 1)) expect(Math.hypot(o.x - c.x, o.y - c.y)).toBeGreaterThan(28);
+        for (const id of [c.before, c.after]) {
+          const w = p.walkers[id];
+          const near = steps(lengthOf(w.path), w.at, 20).filter((s) => s.pin).map((s) => along(w.path, s.s));
+          expect(Math.min(...near.map((q) => Math.hypot(q.x - c.x, q.y - c.y)))).toBeLessThan(1.5);
+        }
+      });
+    }
+  });
+
+  it('keeps later trails clear of the snowman, and one earlier trail under it', () => {
+    for (const p of puzzles) {
+      if (!p.man) continue;
+      const m = p.order.indexOf('daruma');
+      for (const [id, w] of Object.entries(p.walkers)) {
+        const d = Math.min(...w.path.map((q) => Math.hypot(q[0] - p.man![0], q[1] - p.man![1])));
+        if (p.order.indexOf(id) > m) expect(d).toBeGreaterThan(SNOWMAN_R);
+        if (p.order.indexOf(id) === m - 1) expect(d).toBeLessThan(10);
+      }
+    }
+  });
+});
+
+describe('play', () => {
+  it('gives everyone the same three puzzles on a day, others the next day', () => {
+    for (let i = 0; i < DAILY_LEVELS.length; i++) expect(dailyPuzzle('2026-12-24', i)).toEqual(dailyPuzzle('2026-12-24', i));
+    expect(dailyPuzzle('2026-12-24', 0).walkers).not.toEqual(dailyPuzzle('2026-12-25', 0).walkers);
+  });
+  it('hints at the first pair that is not settled yet, then nothing', () => {
+    const p = generate(5, 2);
+    expect(hintFor(p, [])).toMatchObject({ before: p.order[0], after: p.order[1] });
+    expect(hintFor(p, p.order.slice(0, 2))).toMatchObject({ before: p.order[1], after: p.order[2] });
+    expect(hintFor(p, p.order)).toBeNull();
+  });
+});

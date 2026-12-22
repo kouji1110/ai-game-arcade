@@ -10,7 +10,7 @@ window.ONAJI_TOSHI_SCHEDULE = [
   {"day":"2026-12-24","year":1966,"slugs":["sevim-arslan","iwanaga-teruyo","hanna-kowalska","lucia-berti"]},
   {"day":"2026-12-25","year":1971,"slugs":["mitsuhashi-yoko","sevim-arslan","hanna-kowalska","lucia-berti"]},
   {"day":"2026-12-26","year":1999,"slugs":["ravi-menon","marisol-cruz","mitsuhashi-yoko","lucia-berti"]},
-  {"day":"2026-12-27","year":2000,"slugs":["marisol-cruz","park-minjun","aminata-diallo","lucia-berti"]},
+  {"day":"2026-12-27","year":2000,"slugs":["marisol-cruz","park-minjun","mitsuhashi-yoko","lucia-berti"]},
   {"day":"2026-12-28","year":1961,"slugs":["sevim-arslan","iwanaga-teruyo","hanna-kowalska","lucia-berti"]},
   {"day":"2026-12-29","year":1991,"slugs":["ravi-menon","marisol-cruz","park-minjun","lucia-berti"]},
   {"day":"2026-12-30","year":1984,"slugs":["park-minjun","mitsuhashi-yoko","aminata-diallo","lucia-berti"]},

@@ -334,7 +334,7 @@
         else if (hours >= 60) remark = 'しずかな夜。よく ねむれました。';
         else if (hours >= 40) remark = 'ふつうの夜。ときどき にぎやか。';
         else remark = 'にぎやかな夜。みんな まだ ねむそう。';
-        if (KIDS) remark = 'みんな ぐっすり ねむれたよ。ありがとう。';
+        if (KIDS) remark = goodnights === 0 ? 'あくびの ひとを さわってみてね。' : goodnights < 10 ? goodnights + 'かい おやすみ できたね。' : 'たくさん ねむれたよ。ありがとう。';
         let isBest = false;
         if (!KIDS && hours > best) {
           best = hours;

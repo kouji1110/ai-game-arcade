@@ -186,6 +186,10 @@ const shots: Shot[] = [
       ctx.fillStyle = g; ctx.beginPath(); cloth.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill();
     },
     over: (ctx, t, a) => {
+      // Her mother works the cloth: her hands go down and up with it.
+      const dip = (1 - Math.cos(t * 1.25)) / 2;
+      const hand = lerp(-92, -58, dip);
+      person(ctx, { x: -375, y: 262, h: 440, face: 1, robe: RUST, trim: SUN, pattern: 'bands', head: 'wrap', cloth: INDIGO, lean: 0.05 + dip * 0.12, nod: 0.12, near: [34, hand], far: [38, hand + 3], smile: 0.4, t });
       ctx.globalAlpha = a;
       const breath = Math.sin(t * 1.8) * 4;
       ctx.fillStyle = CREAM; ctx.beginPath(); ctx.ellipse(330, 158 - breath / 2, 105, 42 + breath, 0, 0, TAU); ctx.fill();
@@ -271,6 +275,9 @@ const shots: Shot[] = [
       ctx.translate(400, -370); ctx.rotate(g);
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-60, 210); ctx.lineTo(-165, 300); ctx.stroke();
       disc(ctx, 0, 0, 34, BROWN); box(ctx, -192, 282, 48, 34, 6, BROWN);
+      ctx.rotate(-g); ctx.translate(-400, 370);
+      // Twelve years old, following the grooves round.
+      person(ctx, { x: -345, y: 372, h: 400, grown: 0.5, face: 1, robe: SUN, trim: INDIGO, pattern: 'dots', head: 'braids', lean: 0.14, nod: -0.05 + Math.sin(t * 2.6) * 0.05, near: [27, -52], far: [30, -50], smile: 0.9, t });
     },
   },
   {
@@ -318,6 +325,12 @@ const shots: Shot[] = [
       reel(ctx, 130, -127, 34, -t * 3, 38 + k * 14, '#241712', CREAM);
       poly(ctx, [[-215, 130], [-185, 10], [185, 10], [215, 130]], '#d9c39a');
       disc(ctx, -120, 85, 15, BROWN); disc(ctx, 120, 85, 15, BROWN);
+    },
+    over: (ctx, t) => {
+      // A customer hums; she lifts the right cassette.
+      const knows = ramp(t, 3.4, 4.2);
+      person(ctx, { x: 330, y: 330, h: 430, face: -1, robe: INDIGO, trim: CREAM, pattern: 'bands', head: 'cap', cloth: CREAM, sing: t > 1.6 && t < 4 ? 0.5 + 0.5 * Math.sin(t * 7) : 0, nod: Math.sin(t * 3) * 0.05, smile: 0.6, t: t + 1 });
+      person(ctx, { x: -330, y: 330, h: 425, grown: 0.9, face: 1, robe: DEEP, trim: SUN, pattern: 'dots', head: 'wrap', cloth: SUN, near: [lerp(14, 30, knows), lerp(-48, -78, knows)], nod: -0.05 * knows, smile: 0.4 + 0.6 * knows, t });
     },
   },
   {
@@ -428,6 +441,11 @@ const shots: Shot[] = [
         box(ctx, -42, -28, 84, 56, 4, i % 3 ? CREAM : '#ffd98a'); ctx.strokeStyle = BROWN; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-40, -26); ctx.lineTo(0, 6); ctx.lineTo(40, -26); ctx.stroke(); ctx.restore();
       }
     },
+    over: (ctx, t) => {
+      // On the air, with Fatou in her arms; she rocks her and does not stop the programme.
+      const rock = Math.sin(t * 2.1) * 0.05;
+      person(ctx, { x: -40, y: 372, h: 500, face: 1, robe: INDIGO, trim: SUN, pattern: 'dots', head: 'wrap', cloth: SUN, baby: 'arms', near: [22, -56], far: [20, -66], lean: rock, nod: 0.16, smile: 1, t });
+    },
   },
   {
     id: 'shelf', age: 38, dur: 9, caption: '路地を回り、おばあさんたちが台所でうたう歌を録る。\n集めたテープは、二百十四本になった。',
@@ -443,6 +461,13 @@ const shots: Shot[] = [
         box(ctx, x + 2, y + 2, w - 4, h - 4, 3, [CREAM, SUN, CLAY, '#8fa6d8', INDIGO, '#e9d2a6'][Math.floor(rand(i) * 6)]);
         box(ctx, x + w / 2 - 7, y + 10, 14, h - 24, 2, 'rgba(40,20,12,0.42)');
       }
+    },
+    over: (ctx, t, a) => {
+      // A grandmother sings in her kitchen; Aminata holds out the microphone.
+      person(ctx, { x: 235, y: 335, h: 440, face: -1, robe: '#2f5a53', trim: SUN, pattern: 'bands', head: 'grey', sit: true, near: [20, -22 + Math.sin(t * 3) * 3], far: [24, -20], sing: 0.45 + 0.45 * Math.sin(t * 5), shut: t % 5 > 2.6 ? 1 : 0, nod: Math.sin(t * 2.5) * 0.06, lit: -1, t: t + 2 });
+      person(ctx, { x: -175, y: 335, h: 440, face: 1, robe: INDIGO, trim: SUN, pattern: 'dots', head: 'wrap', cloth: RUST, headphones: true, sit: true, near: [35, -38], smile: 0.9, nod: Math.sin(t * 2.5) * 0.04, t });
+      ctx.globalAlpha = a;
+      ctx.save(); ctx.translate(-175 + 37 * 4.4, 335 - 39 * 4.4); ctx.rotate(1.2); box(ctx, -7, -26, 14, 44, 5, '#1c1210'); box(ctx, -12, -54, 24, 34, 12, '#a9b3bc'); ctx.restore();
     },
   },
   {
@@ -462,6 +487,14 @@ const shots: Shot[] = [
       ctx.restore();
       ctx.fillStyle = '#5d2a1b';
       ctx.fillRect(-260, -390, 260 * (1 - open * 0.86), 490); ctx.fillRect(260 - 260 * (1 - open * 0.86), -390, 260 * (1 - open * 0.86), 490);
+    },
+    over: (ctx, t, a) => {
+      const out = ramp(t, 2.6, 3.8);
+      person(ctx, { x: -215, y: 330, h: 470, face: 1, robe: RUST, trim: SUN, pattern: 'dots', head: 'wrap', cloth: SUN, headphones: true, near: [lerp(15, 32, out), lerp(-46, -74, out)], shut: ramp(t, 4.2, 4.6), smile: 0.9, tone: DEEP, dim: 0.16, t });
+      // The microphone in her hand.
+      ctx.globalAlpha = a * out;
+      const [hx, hy] = [-215 + 33 * 4.7, 330 - 75 * 4.7];
+      ctx.save(); ctx.translate(hx, hy); ctx.rotate(0.5); box(ctx, -7, -30, 14, 46, 5, BROWN); box(ctx, -12, -58, 24, 34, 12, '#8d99a3'); ctx.restore();
     },
   },
   {

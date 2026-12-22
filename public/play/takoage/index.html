@@ -1308,7 +1308,7 @@
         center('いちばん たかく あがった', 140, 34, u.sub, true);
         center(String(Math.round(maxAlt)), 285, 150, u.ink, true);
         center('メートル', 346, 44, u.ink, true);
-        hiChip('じょうずに あがったね！', 408, 36, 66);
+        hiChip(maxAlt < 25 ? 'おしていると たかく あがるよ' : maxAlt < 60 ? 'あがったね！ もっと いけるかな' : 'じょうずに あがったね！', 408, 36, 66);
         if (stateT > 0.9) kidsButton('もういちど', 490, 400);
       }
 
