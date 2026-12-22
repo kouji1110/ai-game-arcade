@@ -16,31 +16,57 @@ export interface SagasuWork {
   /** Lives: the person's colour and year of birth. */
   u?: number;
   b?: number;
-  /** Texts. For a life, `a` is the age. */
-  l: { a?: number; s: string }[];
+  /** Texts. For a life, `a` is the age. `off`: why the line is not to be read on the page as it opens (a word for the label). */
+  l: { a?: number; s: string; off?: string }[];
 }
 
-/** One letter in, one letter out, so that a place in the folded text is a place in the text. */
+/** One letter in, one letter out, so that a place in the folded text is a place in the text. Kana stay as written. */
 export function fold(text: string): string {
   let out = '';
   for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    let f = c.normalize('NFKC').toLowerCase();
-    if (f.length !== 1) f = c;
-    const n = f.charCodeAt(0);
-    out += n >= 0x30a1 && n <= 0x30f6 ? String.fromCharCode(n - 0x60) : f;
+    const f = text[i].normalize('NFKC').toLowerCase();
+    out += f.length === 1 ? f : text[i];
   }
   return out;
 }
 
+const KANA = /^[\u3041-\u309fー]+$/;
+const KATA = /^[\u30a1-\u30faー]+$/;
+const isKata = (c: string | undefined) => !!c && /[\u30a1-\u30faー]/.test(c);
+const isKanji = (c: string | undefined) => !!c && /[一-龥々]/.test(c);
+
 /** The words asked for. One kana alone would match nearly everything, so it is left out. */
 export function termsOf(query: string): string[] {
   const words = fold(query).split(/\s+/).filter(Boolean);
-  return [...new Set(words)].filter((w) => w.length > 1 || !/^[\u3041-\u309fー]$/.test(w)).slice(0, 4);
+  return [...new Set(words)].filter((w) => w.length > 1 || !/^[\u3041-\u309f\u30a1-\u30faー]$/.test(w)).slice(0, 4);
+}
+
+/** The same thing written in more than one way on this site: asking for one asks for all. */
+const SAME: readonly (readonly string[])[] = [
+  ['カメ', '亀'], ['猫', 'ねこ', 'ネコ'], ['犬', 'いぬ', 'イヌ'], ['長ぐつ', '長靴', 'ながぐつ'], ['みかん', 'ミカン', '蜜柑'], ['羊', 'ひつじ', 'ヒツジ'],
+  ['手袋', '手ぶくろ', 'てぶくろ'], ['かぎ', '鍵'], ['布団', 'ふとん'], ['お年玉', 'おとしだま'], ['割り勘', '割りかん', 'わりかん'], ['部長', 'ぶちょう'],
+  ['子ども', 'こども', '子供'], ['おばあさん', 'おばあちゃん', '祖母'], ['おじいさん', 'おじいちゃん', '祖父'], ['金魚', 'きんぎょ'], ['卵', '玉子', 'たまご'],
+];
+export const sameAs = (term: string): readonly string[] =>
+  SAME.find((g) => g.includes(term)) ?? (term === 'かめ' ? sameAs('カメ') : [term]);
+
+/**
+ * Where a word is in a text, as a word: 「カメ」 is not in 「カメラ」, 「かめ」 not in 「確かめる」
+ * (a kana word right after a kanji is nearly always the tail of that kanji's own word).
+ */
+function wordAt(text: string, term: string, loose: boolean): number[] {
+  const at: number[] = [];
+  const [kana, kata] = [KANA.test(term), KATA.test(term)];
+  for (let i = text.indexOf(term); i !== -1; i = text.indexOf(term, i + term.length)) {
+    const [before, after] = [text[i - 1], text[i + term.length]];
+    if (loose || !((kana && isKanji(before)) || (kata && (isKata(before) || isKata(after))))) at.push(i);
+  }
+  return at;
 }
 
 export interface Hit {
   a?: number;
+  off?: string;
   s: string;
   /** Where the words are: [from, to) */
   at: [number, number][];
@@ -54,11 +80,9 @@ export interface Found {
   count: number;
 }
 
-export function placesOf(folded: string, terms: readonly string[]): [number, number][] {
-  const at: [number, number][] = [];
-  for (const term of terms) {
-    for (let i = folded.indexOf(term); i !== -1; i = folded.indexOf(term, i + term.length)) at.push([i, i + term.length]);
-  }
+/** Each term is a list of ways to write it. */
+export function placesOf(folded: string, terms: readonly (readonly string[])[], loose = false): [number, number][] {
+  const at = terms.flatMap((ways) => ways.flatMap((w) => wordAt(folded, w, loose).map((i): [number, number] => [i, i + w.length])));
   at.sort((a, b) => a[0] - b[0]);
   // 「雪 雪国」 and the like: overlapping places become one.
   return at.reduce<[number, number][]>((all, p) => {
@@ -70,18 +94,25 @@ export function placesOf(folded: string, terms: readonly string[]): [number, num
 }
 
 /** Works that have every word somewhere. Lines with all the words are preferred to lines with one. */
-export function search(works: readonly SagasuWork[], query: string): Found[] {
-  const terms = termsOf(query);
-  if (!terms.length) return [];
+function find(works: readonly SagasuWork[], terms: readonly (readonly string[])[], loose: boolean): Found[] {
+  const has = (text: string, ways: readonly string[]) => ways.some((w) => wordAt(text, w, loose).length > 0);
   return works.flatMap((work): Found[] => {
     const head = fold(`${work.t} ${work.y ?? ''}`);
     const lines = work.l.map((line) => ({ line, f: fold(line.s) }));
-    if (!terms.every((t) => head.includes(t) || lines.some((l) => l.f.includes(t)))) return [];
-    const full = lines.filter((l) => terms.every((t) => l.f.includes(t)));
-    const some = full.length ? full : lines.filter((l) => terms.some((t) => l.f.includes(t)));
-    const hits = some.map(({ line, f }) => ({ ...line, at: placesOf(f, terms) }));
-    return [{ work, titled: terms.every((t) => head.includes(t)), hits, count: hits.reduce((n, h) => n + h.at.length, 0) }];
+    if (!terms.every((t) => has(head, t) || lines.some((l) => has(l.f, t)))) return [];
+    const full = lines.filter((l) => terms.every((t) => has(l.f, t)));
+    const some = full.length ? full : lines.filter((l) => terms.some((t) => has(l.f, t)));
+    const hits = some.map(({ line, f }) => ({ ...line, at: placesOf(f, terms, loose) }));
+    return [{ work, titled: terms.every((t) => has(head, t)), hits, count: hits.reduce((n, h) => n + h.at.length, 0) }];
   });
+}
+
+/** Whole words first; only when there are none, any place where the letters stand in a row. */
+export function search(works: readonly SagasuWork[], query: string): Found[] {
+  const terms = termsOf(query).map(sameAs);
+  if (!terms.length) return [];
+  const found = find(works, terms, false);
+  return found.length ? found : find(works, terms, true);
 }
 
 /** Titles first, then the works where the word comes up most. */
@@ -116,11 +147,18 @@ export function snippet(hit: Hit, around = 34): Piece[] {
   return out;
 }
 
-/** `#:~:text=` for a line of a story: the browser opens the page at that line. */
+/**
+ * `#:~:text=` for a line of a story: the browser opens the page at that line. Browsers only find a
+ * text that begins and ends where words do, so it is cut at the marks around the word, not by length.
+ */
 export function textFragment(hit: Hit): string {
-  const [from] = hit.at[0] ?? [0];
-  const around = hit.s.slice(Math.max(0, from - 4), from + 14).trim();
-  return `#:~:text=${encodeURIComponent(around).replace(/-/g, '%2D')}`;
+  if (hit.off) return '';
+  const stop = /[、。「」『』（）！？…―\s]/;
+  const [from, to] = hit.at[0] ?? [0, 0];
+  let [a, b] = [from, to];
+  while (a > 0 && !stop.test(hit.s[a - 1])) a--;
+  while (b < hit.s.length && !stop.test(hit.s[b])) b++;
+  return a < b ? `#:~:text=${encodeURIComponent(hit.s.slice(a, b)).replace(/-/g, '%2D')}` : '';
 }
 
 export interface Dot {
@@ -156,18 +194,20 @@ export const SAGASU_WORDS = [
   '雪', '電話', '長ぐつ', '地図', 'カメ', '橋', '鍵', '船', 'ラジオ', '魚', '数える', 'パン', '傘', '窓', '時計', '手紙', '切符', '猫', '布団', 'みかん', '靴', '線', '先生', '名前',
 ] as const;
 
-/** Common words typed in kana. When the kana finds nothing, the page looks for the usual writing instead. */
+/** Common words typed in kana: the page looks for the usual writing first (「はし」 as it is would find 「はしる」). */
 const WRITTEN: Readonly<Record<string, string>> = {
-  ゆき: '雪', でんわ: '電話', ちず: '地図', はし: '橋', かぎ: '鍵', ふね: '船', さかな: '魚', かぞえる: '数える', かさ: '傘', まど: '窓',
-  とけい: '時計', てがみ: '手紙', きっぷ: '切符', ねこ: '猫', いぬ: '犬', ひつじ: '羊', ふとん: '布団', くつ: '靴', せん: '線', せんせい: '先生',
-  なまえ: '名前', ながぐつ: '長ぐつ', えき: '駅', うみ: '海', やま: '山', かわ: '川', そら: '空', ほし: '星', つき: '月', あめ: '雨', かぜ: '風',
+  ゆき: '雪', でんわ: '電話', ちず: '地図', はし: '橋', ふね: '船', さかな: '魚', かぞえる: '数える', かさ: '傘', まど: '窓',
+  とけい: '時計', てがみ: '手紙', きっぷ: '切符', くつ: '靴', せん: '線', せんせい: '先生',
+  なまえ: '名前', えき: '駅', うみ: '海', やま: '山', かわ: '川', そら: '空', ほし: '星', つき: '月', あめ: '雨', かぜ: '風',
   はる: '春', なつ: '夏', あき: '秋', ふゆ: '冬', よる: '夜', あさ: '朝', はは: '母', ちち: '父', そぼ: '祖母', そふ: '祖父', むすめ: '娘', むすこ: '息子',
   いもうと: '妹', おとうと: '弟', あに: '兄', あね: '姉', がっこう: '学校', うた: '歌', おと: '音', こえ: '声', いろ: '色', て: '手', かお: '顔', みみ: '耳',
   じしん: '地震', しゃしん: '写真', でんしゃ: '電車', みせ: '店', まち: '町', いえ: '家', にわ: '庭', ゆび: '指', ゆめ: '夢', しま: '島', みなと: '港',
+  ねんがじょう: '年賀状', てんき: '天気', かね: '鐘', もうふ: '毛布', りょうり: '料理', しごと: '仕事', やくそく: '約束', おかね: 'お金', かぞく: '家族', でんき: '電気',
 };
+const hira = (w: string) => (KATA.test(w) ? [...w].map((c) => (c === 'ー' ? c : String.fromCharCode(c.charCodeAt(0) - 0x60))).join('') : w);
 /** The query with its kana words in their usual writing, or undefined when nothing changes. */
 export function written(query: string): string | undefined {
   const words = query.trim().split(/\s+/);
-  const next = words.map((w) => WRITTEN[fold(w)] ?? w);
+  const next = words.map((w) => WRITTEN[hira(fold(w))] ?? w);
   return next.some((w, i) => w !== words[i]) ? next.join(' ') : undefined;
 }

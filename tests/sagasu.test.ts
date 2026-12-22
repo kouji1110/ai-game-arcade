@@ -8,8 +8,8 @@ const works: SagasuWork[] = [
 ];
 
 describe('ことばでさがす', () => {
-  it('folds width, case and katakana without moving any letter', () => {
-    expect(fold('ＡＩのメモ')).toBe('aiのめも');
+  it('folds width and case without moving any letter', () => {
+    expect(fold('ＡＩのメモ')).toBe('aiのメモ');
     for (const t of ['㍿ＡBカ', 'İstanbul', '1月']) expect(fold(t)).toHaveLength(t.length);
   });
   it('leaves out one kana alone, but keeps one kanji', () => {
@@ -35,7 +35,15 @@ describe('ことばでさがす', () => {
     const parts = snippet(hit);
     expect(parts.filter((p) => p.hit).map((p) => p.s)).toEqual(['雪']);
     expect(parts.map((p) => p.s).join('')).toMatch(/^…その日は雪だった。い+…$/);
-    expect(decodeURIComponent(textFragment(hit))).toContain('雪だった');
+    expect(decodeURIComponent(textFragment(hit))).toBe('#:~:text=その日は雪だった');
+    expect(textFragment({ s: '雪の話', at: [[0, 1]], off: '紹介文' })).toBe('');
+  });
+  it('finds words, not letters in a row', () => {
+    const one = (s: string): SagasuWork => ({ k: '小説', t: s, h: '', l: [{ s }] });
+    const texts = [one('鍵を確かめる'), one('カメラを買う'), one('カメの部長'), one('亀が鳴く')];
+    for (const q of ['カメ', '亀', 'かめ']) expect(search(texts, q).map((f) => f.work.t), q).toEqual(['カメの部長', '亀が鳴く']);
+    // Nothing as a word: the letters in a row are better than nothing.
+    expect(search(texts, 'メラ').map((f) => f.work.t)).toEqual(['カメラを買う']);
   });
   it('turns kana into the usual writing', () => {
     expect(written('でんわ')).toBe('電話');

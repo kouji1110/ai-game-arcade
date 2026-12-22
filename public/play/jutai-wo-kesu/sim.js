@@ -58,7 +58,7 @@ export function createRun(stage) {
       no: i - FRONT,
     });
   }
-  return { stage, cars, me: FRONT, t: 0, stops: 0, brakes: 0, joined: 0, wide: 0, arrived: 0, events: [] };
+  return { stage, cars, me: FRONT, t: 0, stops: 0, brakes: 0, joined: 0, wide: 0, push: 0, arrived: 0, events: [] };
 }
 
 /** Speed the pace car is aiming for at time t. */
@@ -140,6 +140,7 @@ function mine(run, c, v, lv, gap, pedal) {
       run.events.push({ type: 'brake' });
     }
     run.last = run.t;
+    if (pedal) run.push += DT;
     return -Math.max(1.8, need * 1.3);
   }
   if (pedal) return v >= VMAX ? 0 : 2.1 * (1 - (v / (VMAX + 1.5)) ** 3);
@@ -163,6 +164,13 @@ function merge(run) {
 }
 
 export const done = (run) => run.cars.every((c) => c.at);
+
+/**
+ * Seconds a run may spend with the pedal down while the car is braking by itself. Without this,
+ * one long wait at the start and then holding the pedal to the end cleared most roads (20 to 35 s
+ * of it, where somebody who looks ahead has none).
+ */
+export const PUSH = 6;
 
 /** The same evening with an ordinary driver in the player's place. */
 export function ordinary(stage, run = createRun(stage)) {

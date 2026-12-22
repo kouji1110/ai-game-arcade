@@ -237,6 +237,11 @@ a.tag:hover {
 }
 
 /* Furigana on titles of games marked こどもも */
+/* A long reading must not pull the letters of the title apart (「渋 滞を消す1 台」). */
+ruby {
+  ruby-align: center;
+}
+
 ruby rt {
   font-family: var(--sans);
   font-size: 0.45em;
@@ -287,8 +292,17 @@ ruby rt {
   font-weight: 800;
 }
 
+/* Under a narrow card a long record takes several lines: the label goes above it. */
 .record-card {
+  flex-wrap: wrap;
+  gap: 0 8px;
   margin-top: 10px;
+  border-radius: var(--r-md);
+}
+
+.record-card .record-value {
+  text-wrap: pretty;
+  word-break: auto-phrase;
 }
 
 .record-detail {

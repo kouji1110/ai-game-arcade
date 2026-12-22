@@ -28,7 +28,11 @@ export async function sagasuWorks(base: string): Promise<SagasuWork[]> {
     })),
     ...publishedStories(await getCollection('stories')).map((s): SagasuWork => ({
       k: '小説', t: s.data.series ? `${s.data.series} 第${s.data.episode ?? 1}話「${s.data.title}」` : s.data.title, h: storyPath(base, s.id),
-      l: [s.data.description, ...beforeTheEnd(plainLines(s.body ?? ''))].map(line),
+      l: [
+        { s: s.data.description, off: '紹介文' },
+        // 「二十四時間営業」 shows only the part for the hour it is opened in.
+        ...beforeTheEnd(plainLines(s.body ?? '')).map((t) => (s.data.hourly ? { s: t, off: '読める時間が決まっている所' } : line(t))),
+      ],
     })),
     ...people.map((p): SagasuWork => ({
       k: '一生', t: p.data.name, h: lifePath(base, p.id), u: hues.get(p.id) ?? 0, b: p.data.born,

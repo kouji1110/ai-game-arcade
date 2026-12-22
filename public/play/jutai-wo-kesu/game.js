@@ -1,4 +1,4 @@
-import { DT, WIDE, createRun, done, step } from './sim.js';
+import { DT, PUSH, WIDE, createRun, done, step } from './sim.js';
 import { STAGES, dailyStage, plan, record } from './stages.js';
 import { drawMap, drawRoad, drawTraces, makeScene } from './draw.js';
 
@@ -182,9 +182,19 @@ function hud() {
     p.innerHTML = `<span>あなたは着いた。あと${wait}台</span>`;
   } else {
     p.className = `pedal${run.auto ? ' brake' : down ? ' on' : ''}`;
-    p.innerHTML = `<span>${run.auto ? 'ブレーキ！ 近すぎる' : down ? 'アクセル' : touch ? '押すとアクセル' : 'スペースでアクセル'}</span>`;
+    p.innerHTML = `<span>${run.auto ? (down ? `はなして！ あと${Math.max(1, Math.ceil(PUSH - run.push))}秒` : 'ブレーキ！ 近すぎる') : down ? 'アクセル' : touch ? '押すとアクセル' : 'スペースでアクセル'}</span>`;
   }
   if (run.t > sayUntil && $('say').textContent) $('say').textContent = '';
+}
+
+/** Seconds past the limit after which a car still on the road is not waited for. */
+const LATE = 20;
+/** Ends a run that cannot be won any more; an ordinary driver brings everybody home, for the drawing. */
+function giveUp(why) {
+  run.over = why;
+  while (!done(run) && run.t < 900) step(run, null);
+  tone(150, 0.5, 0.14, 'square');
+  press(false);
 }
 
 function tick() {
@@ -209,6 +219,10 @@ function tick() {
     }
     if (run.wide > 0.9 && run.t > sayUntil) say(`あけすぎ。${WIDE}mをこえると、わき道から車が入ってくる`, 2);
   }
+  if (!fast && !run.cars[run.me].at) {
+    if (run.push >= PUSH) return giveUp('close');
+    if (run.t > stage.limit + LATE) return giveUp('late');
+  }
   if (!fast && run.cars[run.me].at) {
     fast = true;
     say(run.stops ? `うしろで止まったのは、のべ${run.stops}台` : 'うしろの車は、1台も止まっていない', 40);
@@ -218,7 +232,7 @@ function tick() {
 function finish() {
   const last = run.cars.at(-1).at;
   const saved = Math.round(usual.last - last);
-  const ok = last <= usual.limit;
+  const ok = !run.over && last <= usual.limit;
   const mine = run.cars[run.me].at - usual.me;
   const isDaily = stage.id === 'daily';
   if (ok && !isDaily && saved > (best[stage.id] ?? 0)) {
@@ -235,7 +249,8 @@ function finish() {
   $('endPlace').textContent = `${stage.name}・${stage.place}まで`;
   const head = $('endHead');
   head.replaceChildren();
-  if (saved > 0) {
+  if (run.over) head.append(run.over === 'close' ? 'ブレーキの踏みすぎ' : '時間ぎれ');
+  else if (saved > 0) {
     const m = document.createElement('mark');
     m.textContent = `${saved}秒 早く`;
     head.append('いちばんうしろの車が、', m, '着いた');
@@ -245,6 +260,8 @@ function finish() {
   const you = d === 0 ? 'あなたが着いた時刻は、ふつうに走ったときと同じ。' : `あなたが着いた時刻は、ふつうに走ったときと${d}秒しかちがわない。`;
   const stops = `うしろで止まった車は、のべ${usual.run.stops}台 → ${run.stops}台。`;
   $('endFact').textContent = (d <= 4 ? you : `あなたは、ふつうに走ったときより${d}秒 ${mine > 0 ? 'おそく' : '早く'}着いた。`) + stops + (ok ? '' : `まにあうには、あと${Math.max(1, Math.ceil(last - usual.limit))}秒。`);
+  if (run.over === 'close') $('endFact').textContent = `赤くなったまま押していられるのは、1本の道で合わせて${PUSH}秒まで。前の車が近づいてきたら、赤くなる前にはなす。`;
+  if (run.over === 'late') $('endFact').textContent = `${touch ? '画面' : 'スペースキーかマウス'}を押しているあいだだけ、アクセルになる。前の車とのあいだは、50mくらいがちょうどいい。`;
   const box = $('endButtons');
   box.replaceChildren();
   const add = (text, act, main) => {
@@ -268,12 +285,12 @@ function finish() {
 
   let image;
   try {
-    image = photo(saved);
+    image = photo(run.over ? 0 : saved);
   } catch {
     /* the words alone will do */
   }
   try {
-    const lines = [`${isDaily ? `今日の道（${today().slice(5).replace('-', '/')}）` : `「${stage.name}」`}で、いちばんうしろの車が${saved > 0 ? `${saved}秒 早く着いた` : '早くならなかった'}`, `うしろで止まった車 のべ${usual.run.stops}台 → ${run.stops}台・ブレーキ ${run.brakes}回`];
+    const lines = [`${isDaily ? `今日の道（${today().slice(5).replace('-', '/')}）` : `「${stage.name}」`}で、いちばんうしろの車が${run.over ? 'まにあわなかった' : saved > 0 ? `${saved}秒 早く着いた` : '早くならなかった'}`, `うしろで止まった車 のべ${usual.run.stops}台 → ${run.stops}台・ブレーキ ${run.brakes}回`];
     parent.postMessage({ type: 'arcade:result', slug: SLUG, image, text: lines.join('\n') }, location.origin);
   } catch {
     /* opened on its own */
@@ -300,7 +317,7 @@ function pair(c, box, size, ink, colors) {
     c.textAlign = 'left';
     c.fillText(name, x, box.y + size * 0.7);
     c.textAlign = 'right';
-    c.fillText(mmss(last), x + w, box.y + size * 0.7);
+    c.fillText(i && run.over ? '×' : mmss(last), x + w, box.y + size * 0.7);
     drawTraces(c, { x, y: box.y + top, w, h: box.h - top - foot }, stage, r, tMax, colors);
     c.fillStyle = ink;
     c.textAlign = 'left';

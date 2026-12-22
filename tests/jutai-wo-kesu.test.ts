@@ -32,6 +32,17 @@ describe('渋滞を消す1台', () => {
     for (const r of [good, floor]) expect(r.closest).toBeGreaterThan(0);
   });
 
+  it('cannot be won by one wait and then holding the pedal down', () => {
+    for (const stage of [...STAGES.slice(0, 4), dailyStage('2026-12-25')]) {
+      expect(drive(stage, careful).run.push).toBeLessThan(1);
+      const limit = plan(stage).limit;
+      for (const wait of [7, 9, 11, 13]) {
+        const lazy = drive(stage, (run) => run.t > wait);
+        expect(lazy.last > limit || lazy.run.push > sim.PUSH * 2, `${stage.id} ${wait}s`).toBe(true);
+      }
+    }
+  });
+
   it('gives a road worth driving every day', () => {
     for (let i = 0; i < 45; i++) {
       const day = new Date(Date.UTC(2026, 11, 23 + i)).toISOString().slice(0, 10);

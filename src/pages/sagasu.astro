@@ -102,6 +102,7 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
       if (hit.a !== undefined && work.b !== undefined) {
         a.append(el('span', 'sg-when', `${work.b + hit.a}年・${hit.a}歳`));
       }
+      if (hit.off) a.append(el('span', 'sg-when', hit.off));
       const words = el('span', 'sg-text');
       for (const p of snippet(hit)) words.append(p.hit ? el('mark', '', p.s) : p.s);
       a.append(words);
@@ -219,8 +220,9 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
         list.replaceChildren();
         for (const n of ['years', 'kinds', 'more', 'none']) $(n).hidden = true;
       };
-      // 「て」 alone is too short to look for, but 「手」 is not.
-      let used = termsOf(q).length ? q : (written(q) ?? q);
+      // Kana for a common word is looked up in its usual writing; 「て」 alone is too short, but 「手」 is not.
+      const kanji = written(q);
+      let used = kanji ?? q;
       if (!termsOf(used).length) {
         clear();
         $('sum').textContent = 'もう1文字入れてください';
@@ -237,9 +239,8 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
       }
       if (signal.aborted || mine !== turn) return;
       found = ranked(search(works, used));
-      const kanji = written(used);
-      if (!found.length && kanji) {
-        used = kanji;
+      if (!found.length && kanji && termsOf(q).length) {
+        used = q;
         found = ranked(search(works, used));
       }
       if (found.some((f) => f.work.k === 'ラジオ')) {
@@ -282,7 +283,8 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
       e.preventDefault();
       window.clearTimeout(wait);
       void run(input.value);
-      input.blur();
+      // Puts a phone's keyboard away; with a real keyboard the place in the page is kept.
+      if (matchMedia('(pointer: coarse)').matches) input.blur();
     });
     $('more').addEventListener('click', () => {
       shown += PAGE;
