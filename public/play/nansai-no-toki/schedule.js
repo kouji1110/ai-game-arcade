@@ -9,7 +9,7 @@ window.NANSAI_SCHEDULE = [
   {"day":"2026-12-26","slug":"hanna-kowalska","ages":[3,10,20,26,43]},
   {"day":"2026-12-27","slug":"olafur-bjarnason","ages":[0,10,14,19,22]},
   {"day":"2026-12-28","slug":"lucia-berti","ages":[13,23,43,44,62]},
-  {"day":"2026-12-29","slug":"toma-kautu","ages":[0,8,10,17,18]},
+  {"day":"2026-12-29","slug":"toma-kautu","ages":[0,9,11,19,20]},
   {"day":"2026-12-30","slug":"marisol-cruz","ages":[1,6,12,19,29]},
   {"day":"2026-12-31","slug":"ravi-menon","ages":[2,13,17,21,22]},
   {"day":"2027-01-01","slug":"gilson-amaral","ages":[3,6,10,15,20]},
@@ -22,7 +22,7 @@ window.NANSAI_SCHEDULE = [
   {"day":"2027-01-08","slug":"hanna-kowalska","ages":[4,10,24,27,41]},
   {"day":"2027-01-09","slug":"olafur-bjarnason","ages":[0,10,15,19,23]},
   {"day":"2027-01-10","slug":"lucia-berti","ages":[5,20,41,55,73]},
-  {"day":"2027-01-11","slug":"toma-kautu","ages":[0,7,10,14,20]},
+  {"day":"2027-01-11","slug":"toma-kautu","ages":[0,8,11,16,25]},
   {"day":"2027-01-12","slug":"marisol-cruz","ages":[1,9,12,21,31]},
   {"day":"2027-01-13","slug":"ravi-menon","ages":[4,12,14,21,26]},
   {"day":"2027-01-14","slug":"gilson-amaral","ages":[0,6,10,15,19]},
@@ -35,7 +35,7 @@ window.NANSAI_SCHEDULE = [
   {"day":"2027-01-21","slug":"hanna-kowalska","ages":[4,11,20,31,35]},
   {"day":"2027-01-22","slug":"olafur-bjarnason","ages":[2,8,12,19,23]},
   {"day":"2027-01-23","slug":"lucia-berti","ages":[4,16,42,51,72]},
-  {"day":"2027-01-24","slug":"toma-kautu","ages":[3,8,10,15,19]},
+  {"day":"2027-01-24","slug":"toma-kautu","ages":[4,9,12,17,21]},
   {"day":"2027-01-25","slug":"marisol-cruz","ages":[4,11,15,23,24]},
   {"day":"2027-01-26","slug":"ravi-menon","ages":[4,8,17,18,26]},
   {"day":"2027-01-27","slug":"gilson-amaral","ages":[3,5,8,13,19]},
@@ -48,5 +48,5 @@ window.NANSAI_SCHEDULE = [
   {"day":"2027-02-03","slug":"hanna-kowalska","ages":[2,12,25,32,41]},
   {"day":"2027-02-04","slug":"olafur-bjarnason","ages":[0,8,15,17,22]},
   {"day":"2027-02-05","slug":"lucia-berti","ages":[7,26,32,58,83]},
-  {"day":"2027-02-06","slug":"toma-kautu","ages":[1,7,12,15,20]}
+  {"day":"2027-02-06","slug":"toma-kautu","ages":[1,8,14,17,25]}
 ];

@@ -45,6 +45,7 @@ const spots = Object.fromEntries(districts.flatMap((d) => d.places.map((p) => [p
         {kinds.map((k) => <button type="button" data-kind={k} aria-pressed="false">{k}</button>)}
       </div>
       <p class="machi-been" data-machi-been hidden><b class="num" data-machi-count></b> / {count}か所に行きました</p>
+      <a class="btn btn-quiet" href={joinBase(base, 'machi/dekiru-made/')}>町ができるまでを見る</a>
     </div>
     <p class="machi-kame" data-kame-line>
       <span data-kame-say>カメの「部長」が、地図のどこかにいます。</span>

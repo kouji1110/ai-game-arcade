@@ -348,3 +348,13 @@
     padding: 10px 14px;
   }
 }
+/* When a radio talk is heard next. */
+.sg-air {
+  width: fit-content;
+  margin: 0 0 4px;
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  background: var(--hi-soft);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}

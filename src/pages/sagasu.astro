@@ -81,6 +81,9 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
     };
     let found: Found[] = [];
     let kind: SagasuKind | '' = '';
+    /** The radio's timetable, fetched only when a radio talk is among the results. */
+    let radio: typeof import('../lib/radio/schedule') | undefined;
+    let airings: Map<string, number> | undefined;
     let shown = PAGE;
     let turn = 0;
 
@@ -114,6 +117,8 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
       a.href = work.h;
       head.append(el('span', 'chip', work.k), a);
       li.append(head);
+      const start = work.k === 'ラジオ' ? airings?.get(work.t) : undefined;
+      if (start !== undefined) li.append(el('p', 'sg-air', radio!.airingWords(start, Date.now() / 1000)));
       if (hits.length) {
         const ul = el('ul', 'sg-hits');
         ul.append(...hits.slice(0, LINES).map((h) => lineEl(work, h)));
@@ -236,6 +241,13 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
       if (!found.length && kanji) {
         used = kanji;
         found = ranked(search(works, used));
+      }
+      if (found.some((f) => f.work.k === 'ラジオ')) {
+        try {
+          radio ??= await import('../lib/radio/schedule');
+          airings = radio.nextAirings(Date.now() / 1000);
+        } catch { /* the talks can still be read here */ }
+        if (signal.aborted || mine !== turn) return;
       }
       kind = '';
       shown = PAGE;

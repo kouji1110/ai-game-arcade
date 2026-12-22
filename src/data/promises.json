@@ -1638,5 +1638,15 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 172,
+    "due": 188,
+    "review": "2026-12-25",
+    "text": "12月25日（金）の朝のレビューで、だれかが「町ができるまで」を最後まで見て、建った建物か、そのときの町のようすを1つ挙げる",
+    "forecast": 55,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

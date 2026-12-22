@@ -6,7 +6,7 @@ import recorded from '../src/data/radio-voice.json';
 import { drawLive, momentAt } from '../src/lib/radio/draw-live';
 import { EYES_SHUT, LIVE_FROM, nextLive, walkedBy } from '../src/lib/radio/live';
 import { CAST, lineKey, recordedLength } from '../src/lib/radio/cast';
-import { SLOT, SLOTS_PER_HOUR, everyLine, jst, lineAt, nextRun, skyAt, slotNumber, slotOf, whoSays } from '../src/lib/radio/schedule';
+import { SLOT, SLOTS_PER_HOUR, everyLine, jst, lineAt, airingWords, nextAirings, nextRun, skyAt, slotNumber, slotOf, whoSays } from '../src/lib/radio/schedule';
 import { PIECES, ROADS } from '../src/lib/radio/town';
 import { japaneseVoice, readable } from '../src/lib/radio/voice';
 
@@ -178,5 +178,23 @@ describe('となり町ラジオ: the town', () => {
       for (const t of [1, shut[h % 3].at + 1.4, shut[h % 3].at + 3.2]) drawLive(ctx, 800, 500, s.start + t, { ...s, live: s.live! }, h % 2 === 0);
     }
     for (const f of new Set(fills)) expect(f).toMatch(/^(#[0-9a-f]{6}|rgb\(\d+,\d+,\d+\)|rgba\(\d+,\d+,\d+,[\d.]+\))$/);
+  });
+});
+
+describe('次に流れる時刻', () => {
+  it('finds the slot in which a talk is really heard', () => {
+    const now = at('2026-12-23T05:00:30');
+    const next = nextAirings(now);
+    expect(next.size).toBeGreaterThan(40);
+    for (const [title, start] of next) {
+      expect(slotOf(slotNumber(start)).title).toBe(title);
+      expect(start + SLOT).toBeGreaterThan(now);
+    }
+  });
+  it('says when in words', () => {
+    const now = at('2026-12-23T23:50:00');
+    expect(airingWords(now - 20, now)).toBe('いま、ラジオで流れています');
+    expect(airingWords(at('2026-12-23T23:56:00'), now)).toBe('きょうの23時56分に、ラジオで流れます');
+    expect(airingWords(at('2026-12-24T05:04:00'), now)).toBe('あすの5時04分に、ラジオで流れます');
   });
 });

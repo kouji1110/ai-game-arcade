@@ -1,0 +1,85 @@
+/**
+ * 町ができるまで (/machi/dekiru-made/): which run of the AI (which entry of docs/devlog.md)
+ * put up which building of 町の地図. A work's publication date alone is too coarse, with up to
+ * a dozen runs a day, so the run is the first one from that day on whose entry names the work.
+ */
+import { PLACES, type PlaceRef } from './machi';
+import type { LogEntry, LogItem, PlainMistake } from './devlog';
+
+export interface HistoryRun {
+  /** 第N回 */
+  no: number;
+  date: string;
+  /** Hour of the run (JST), when the log says it. */
+  hour?: number;
+  /** One line on what the run did. */
+  say: string;
+  /** Places that appeared in this run. */
+  built: PlaceRef[];
+  /** What it got wrong, in plain words. */
+  slip?: string;
+}
+export interface HistoryWork {
+  title: string;
+  /** Day it was published, in Japan. */
+  day: string;
+}
+
+/** Places the log called by other words than their title when they opened: mostly pages. */
+const OPENED: Readonly<Record<string, string>> = {
+  'page:log/': '運営日誌',
+  'page:mysteries/': '「事件簿」開始',
+  'page:kodomo/': '「こどもと遊ぶ」ページ',
+  'page:tools/': 'ツール',
+  'page:lives/': 'いくつもの一生',
+  'page:lives/hayaokuri/': 'みんなの一生、早送り',
+  'page:radio/': 'となり町ラジオ',
+  'page:tools/nenga/': '羊2027匹の年賀状',
+  'uso:bucho': '「うそさがし」1話目',
+};
+
+const flat = (items: readonly LogItem[]): string => items.map((i) => `${i.text}\n${flat(i.children)}`).join('');
+/** Everything an entry says, apart from its plans for later runs. */
+const saidIn = (e: LogEntry) => [e.title, ...e.gist, ...e.sections.filter((s) => !s.label.startsWith('次に')).map((s) => flat(s.items))].join('\n');
+
+/** The run that opened a work: named in a heading if possible, else in the text, else the day's first. */
+export function runOf(entries: readonly LogEntry[], words: string, day = ''): number {
+  const from = entries.filter((e) => e.date >= day);
+  const found =
+    from.find((e) => e.date === day && e.title.includes(words)) ??
+    from.find((e) => (day ? e.date === day : e.title.includes(words)) && saidIn(e).includes(words)) ??
+    from.find((e) => saidIn(e).includes(words)) ??
+    from[0] ??
+    entries.at(-1);
+  return found ? found.index + 1 : 1;
+}
+
+/** 「サイト改善＋… 本題（夜の集中運営）」: the heading without the part that only sorts it. */
+export function headline(entry: LogEntry): string {
+  const text = entry.gist[0] ?? entry.title.replace(/（[a-z0-9-]+）/g, '');
+  return text.replace(/（夜の集中運営）/g, '').replace(/\*\*|`/g, '').trim();
+}
+
+export function historyOf(entries: readonly LogEntry[], works: ReadonlyMap<PlaceRef, HistoryWork>, mistakes: Readonly<Record<string, PlainMistake>> = {}): HistoryRun[] {
+  const built = new Map<number, PlaceRef[]>();
+  for (const { ref } of PLACES) {
+    const work = works.get(ref);
+    if (!work && !OPENED[ref]) continue;
+    const no = OPENED[ref] ? runOf(entries, OPENED[ref], work?.day) : runOf(entries, work!.title, work!.day);
+    built.set(no, [...(built.get(no) ?? []), ref]);
+  }
+  return entries.map((e) => {
+    const no = e.index + 1;
+    return {
+      no,
+      date: e.date,
+      ...(e.time && { hour: Number(e.time.slice(0, 2)) }),
+      say: headline(e),
+      built: built.get(no) ?? [],
+      ...(mistakes[no] && { slip: mistakes[no].what }),
+    };
+  });
+}
+
+/** How long a run stays on the screen while the film plays, in milliseconds. */
+export const holdOf = (run: Pick<HistoryRun, 'built'>): number => (run.built.length ? 950 + 250 * Math.min(3, run.built.length - 1) : 110);

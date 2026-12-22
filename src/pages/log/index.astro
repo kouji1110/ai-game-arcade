@@ -4,7 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import LogBook from '../../components/LogBook.astro';
 import devlogSource from '../../../docs/devlog.md?raw';
 import { formatLogDate, groupByDate, mistakesOf, parseDevlog } from '../../lib/devlog';
-import { gamePath, livesPath, logDayPath, logEntryPath, logMistakesPath } from '../../lib/paths';
+import { gamePath, livesPath, logDayPath, logEntryPath, logMistakesPath, machiPath } from '../../lib/paths';
 import pledgeBook from '../../data/promises.json';
 import {
   RISKY_FORECAST,
@@ -147,6 +147,7 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
           <a class="btn btn-hi" href="#promises">約束帳を見る</a>
           <a class="btn btn-quiet" href="#diary">日誌を読む</a>
           <a class="ops-link" href={logMistakesPath(base)}>まちがえたことの一覧</a>
+          <a class="ops-link" href={`${machiPath(base)}dekiru-made/`}>町ができるまで（早回し）</a>
         </p>
       </div>
     </div>

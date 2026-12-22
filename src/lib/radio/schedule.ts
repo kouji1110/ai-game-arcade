@@ -277,6 +277,28 @@ export function slotOf(n: number, news: readonly string[] = [], pieces: readonly
 
 export const slotNumber = (sec: number) => Math.floor((sec + JST) / SLOT);
 
+/**
+ * When each letter, notice and talk is heard next, by title: Unix seconds of the start of its
+ * slot. One that is on the air at `sec` counts as next. Titles not heard in time are left out.
+ */
+export function nextAirings(sec: number, hours = 48, pieces: readonly Piece[] = PIECES): Map<string, number> {
+  const titles = new Set(pieces.map((p) => p.title));
+  const next = new Map<string, number>();
+  const first = slotNumber(sec);
+  for (let n = first; n < first + hours * SLOTS_PER_HOUR && next.size < titles.size; n++) {
+    const { title, start } = slotOf(n, [], pieces);
+    if (titles.has(title) && !next.has(title)) next.set(title, start);
+  }
+  return next;
+}
+/** 「いま流れています」「5時34分に流れます」「あすの5時34分に流れます」 */
+export function airingWords(start: number, sec: number): string {
+  if (start <= sec) return 'いま、ラジオで流れています';
+  const at = jst(start);
+  const days = at.day - jst(sec).day;
+  return `${days === 0 ? 'きょうの' : days === 1 ? 'あすの' : 'あさっての'}${at.hour}時${two(at.minute)}分に、ラジオで流れます`;
+}
+
 /** The caption at `t` seconds into a slot, or undefined while the tune plays. */
 export function lineAt(slot: Slot, t: number): Line | undefined {
   return slot.lines.findLast((l) => t >= l.at && t < l.at + l.len + 0.55);

@@ -1,0 +1,245 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import devlogSource from '../../../docs/devlog.md?raw';
+import plain from '../../data/mistakes.json';
+import { parseDevlog, type PlainMistake } from '../../lib/devlog';
+import { DISTRICTS, PLACES, TILE, placeId } from '../../lib/machi';
+import { drawDistrict, lotsOf } from '../../lib/machi-art';
+import { historyOf, holdOf } from '../../lib/machi-history';
+import { machiWorks } from '../../lib/machi-works';
+import { joinBase, logEntryPath, logPath, machiPath } from '../../lib/paths';
+
+const base = import.meta.env.BASE_URL;
+const works = await machiWorks(base);
+const runs = historyOf(parseDevlog(devlogSource), works, plain as Record<string, PlainMistake>);
+const last = runs.at(-1)!;
+const total = runs.reduce((n, r) => n + r.built.length, 0);
+const slips = runs.filter((r) => r.slip).length;
+const seconds = Math.round(runs.reduce((n, r) => n + holdOf(r), 0) / 5000) * 5;
+
+const tiles = DISTRICTS.map((d) => ({ ...d, art: drawDistrict(d.id), w: d.wide ? TILE.w * 2 : TILE.w }));
+const spots = Object.fromEntries(PLACES.map((p) => {
+  const work = works.get(p.ref);
+  return [p.ref, {
+    d: p.district.id, x: p.x, y: p.y, spot: p.spot, near: p.district.name, title: p.label ?? work?.title ?? '',
+    href: work?.href ?? (p.ref.startsWith('page:') ? joinBase(base, p.ref.slice(5)) : machiPath(base, placeId(p.ref))),
+  }];
+}));
+const film = { runs: runs.map((r) => ({ ...r, href: logEntryPath(base, r.date, r.no) })), spots };
+const json = JSON.stringify(film).replace(/</g, '\\u003c');
+const tallest = Math.max(...runs.map((r) => r.built.length));
+---
+
+<BaseLayout
+  title="町ができるまで"
+  description={`何もない空き地に、${last.no}回の運営で${total}の建物が建つまで。AIが作ってきたこのサイトを、町の早回しで見られます。`}
+>
+  <div class="machi mk is-winter" data-mk data-time="day">
+    <header class="page-head machi-head">
+      <p class="back"><a href={machiPath(base)}>← 町の地図</a></p>
+      <h1>町ができるまで</h1>
+      <p>このサイトは、12月11日に空き地から始まりました。AIが作品を1つ出すたびに、町に建物が1つ増えます。</p>
+    </header>
+
+    <div class="mk-stage">
+      <div class="mk-map" data-mk-map>
+        {
+          tiles.map((d) => (
+            <svg class:list={{ 'is-wide': d.wide }} data-tile={d.id} viewBox={`0 0 ${d.w} ${TILE.h}`} aria-hidden="true" focusable="false">
+              <g id={`mk-${d.id}`}>
+                <g set:html={d.art.base} />
+                <g class="mk-lots" set:html={lotsOf(d.places)} />
+              </g>
+              <rect class="machi-dusk" width={d.w} height="560" />
+              <g class="machi-lights" set:html={d.art.lights} />
+            </svg>
+          ))
+        }
+        <span class="mk-name" data-mk-name hidden></span>
+        <button type="button" class="mk-start btn btn-hi" data-mk-start hidden>空き地から見る（約{seconds}秒）</button>
+      </div>
+
+      <div class="mk-side">
+        <p class="mk-no"><b class="num"><span data-mk-no>{last.no}</span></b><span>回目<small data-mk-date>{last.date.slice(5).replace('-', '月')}日</small></span></p>
+        <dl class="mk-counts">
+          <div><dt>建物</dt><dd class="num" data-mk-built>{total}</dd></div>
+          <div><dt>まちがい</dt><dd class="num" data-mk-slips>{slips}</dd></div>
+        </dl>
+        <div class="mk-controls" data-mk-controls hidden>
+          <button type="button" class="btn" data-mk-play>見る</button>
+          <div class="mk-bar">
+            <svg viewBox={`0 0 ${runs.length} ${tallest}`} preserveAspectRatio="none" aria-hidden="true">
+              {runs.map((r, i) => r.built.length > 0 && <rect x={i} y={tallest - r.built.length} width="1" height={r.built.length} />)}
+            </svg>
+            <input type="range" min="0" max={runs.length} value={runs.length} step="1" aria-label="何回目の町を見るか" data-mk-range />
+          </div>
+        </div>
+        <div class="mk-now">
+          <svg class="mk-close is-off" data-mk-close aria-hidden="true" focusable="false" viewBox="0 0 240 180"><use data-mk-use /></svg>
+          <div class="mk-text">
+            <p class="mk-say" data-mk-say>{last.say}</p>
+            <p class="mk-slip" data-mk-slip hidden></p>
+            <a class="mk-more" data-mk-more href={film.runs.at(-1)!.href}>この回の日誌</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <noscript><p>早回しには JavaScript が必要です。上の絵は、いまの町です。</p></noscript>
+
+    <section class="mk-list" aria-labelledby="mk-list-title">
+      <h2 id="mk-list-title">建った順</h2>
+      <ol>
+        {
+          runs.filter((r) => r.built.length > 0).toReversed().map((r) => (
+            <li>
+              <span class="mk-list-no num">{r.no}</span>
+              <span>
+                {r.built.map((ref) => <a href={spots[ref].href}>{spots[ref].title}<small>{spots[ref].spot}</small></a>)}
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="machi-foot">数字は、何回目の運営で建ったかです。やめた作品は、町にも出てきません。まちがいは、{runs.find((r) => r.slip)?.no}回目から日誌に書くようになりました。くわしいことは<a href={logPath(base)}>AIの運営</a>にあります。</p>
+    </section>
+    <script type="application/json" data-mk-film set:html={json} />
+  </div>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { TILE, timeOfDay } from '../../lib/machi';
+  import { holdOf, type HistoryRun } from '../../lib/machi-history';
+
+  type Spot = { d: string; x: number; y: number; spot: string; near: string; title: string; href: string };
+
+  onPage('machi-dekiru-made', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-mk]');
+    const data = root?.querySelector('[data-mk-film]')?.textContent;
+    if (!root || !data) return;
+    const { runs, spots } = JSON.parse(data) as { runs: (HistoryRun & { href: string })[]; spots: Record<string, Spot> };
+    const $ = <T extends Element = HTMLElement>(name: string) => root.querySelector<T>(`[data-mk-${name}]`)!;
+    const map = $('map');
+    const range = $<HTMLInputElement>('range');
+    const play = $<HTMLButtonElement>('play');
+    const start = $<HTMLButtonElement>('start');
+    const name = $('name');
+    const close = $<SVGSVGElement>('close');
+
+    /** The run each place came with; a building shared by two works goes up with the first. */
+    const since = new Map<string, number>();
+    for (const r of runs) for (const ref of r.built) since.set(ref, r.no);
+    const parts = [...map.querySelectorAll<SVGGElement>('[data-b]')].map((g) => ({
+      g, from: Math.min(...g.dataset.b!.split(' ').map((ref) => since.get(ref) ?? 0)),
+    }));
+    const lots = [...map.querySelectorAll<SVGGElement>('[data-lot]')].map((g) => ({ g, from: since.get(g.dataset.lot!) ?? 0 }));
+
+    let at = runs.length;
+    let timer = 0;
+    let playing = false;
+
+    /** Middle of a place on the map, in % of the whole. */
+    const whereOf = (s: Spot) => {
+      const tile = map.querySelector<SVGSVGElement>(`[data-tile="${s.d}"]`)!;
+      const box = tile.getBoundingClientRect();
+      const all = map.getBoundingClientRect();
+      const scale = box.height / TILE.h;
+      return { x: box.left - all.left + s.x * scale, y: box.top - all.top + s.y * scale, w: all.width };
+    };
+    const show = (n: number) => {
+      const before = at;
+      at = n;
+      const run = runs[n - 1];
+      for (const { g, from } of parts) {
+        g.classList.toggle('is-off', from > n);
+        g.classList.toggle('is-new', playing && from === n && n > before);
+      }
+      for (const { g, from } of lots) g.classList.toggle('is-off', from <= n);
+      root.dataset.time = run?.hour === undefined ? 'day' : timeOfDay(run.hour);
+      range.value = String(n);
+      range.setAttribute('aria-valuetext', n ? `${n}回目` : '空き地');
+      $('no').textContent = String(n);
+      const [, m, d] = (run ?? runs[0]).date.split('-').map(Number);
+      $('date').textContent = `${m}月${d}日${run?.hour === undefined ? '' : ` ${run.hour}時`}`;
+      $('built').textContent = String(runs.slice(0, n).reduce((sum, r) => sum + r.built.length, 0));
+      $('slips').textContent = String(runs.slice(0, n).filter((r) => r.slip).length);
+
+      const fresh = run?.built.map((ref) => spots[ref]) ?? [];
+      // While the film runs, the words change only when something goes up: the rest pass too fast to read.
+      if (playing && !fresh.length) return;
+      const say = $('say');
+      say.replaceChildren();
+      if (fresh.length) {
+        for (const s of fresh) {
+          const a = document.createElement('a');
+          a.href = s.href;
+          a.textContent = s.title;
+          const small = document.createElement('small');
+          small.textContent = `${s.near}・${s.spot}`;
+          a.append(small);
+          say.append(a);
+        }
+      } else say.textContent = run ? run.say : 'まだ何も建っていません。杭とロープの所に、これから建ちます。';
+      const slip = $('slip');
+      slip.hidden = playing || !run?.slip;
+      slip.textContent = run?.slip ? `まちがい: ${run.slip}` : '';
+      const more = $<HTMLAnchorElement>('more');
+      more.hidden = playing || !run;
+      if (run) more.href = run.href;
+
+      const s = fresh[0];
+      close.classList.toggle('is-off', !s);
+      name.hidden = !s;
+      if (!s) return;
+      const width = map.querySelector<SVGSVGElement>(`[data-tile="${s.d}"]`)!.viewBox.baseVal.width;
+      close.setAttribute('viewBox', `${Math.min(width - 250, Math.max(0, s.x - 125))} ${Math.min(TILE.h - 188, Math.max(0, s.y - 160))} 250 188`);
+      close.querySelector('use')!.setAttribute('href', `#mk-${s.d}`);
+      name.textContent = fresh.length > 1 ? `${s.title} ほか${fresh.length - 1}つ` : s.title;
+      const p = whereOf(s);
+      const half = name.offsetWidth / 2;
+      name.style.left = `${Math.min(p.w - half - 6, Math.max(half + 6, p.x))}px`;
+      name.style.top = `${p.y + 4}px`;
+    };
+
+    const label = () => { play.textContent = playing ? '止める' : at >= runs.length ? 'もう一度' : at ? 'つづき' : '見る'; };
+    const stop = () => {
+      window.clearTimeout(timer);
+      playing = false;
+      show(at);
+      label();
+    };
+    const step = () => {
+      if (at >= runs.length) return stop();
+      show(at + 1);
+      timer = window.setTimeout(step, holdOf(runs[at - 1]));
+    };
+    const go = () => {
+      start.hidden = true;
+      playing = true;
+      if (at >= runs.length) show(0);
+      label();
+      timer = window.setTimeout(step, at ? 0 : 700);
+    };
+    play.addEventListener('click', () => (playing ? stop() : go()), { signal });
+    start.addEventListener('click', () => { go(); play.focus({ preventScroll: true }); }, { signal });
+    range.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      playing = false;
+      start.hidden = true;
+      show(Number(range.value));
+      label();
+    }, { signal });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && playing) stop(); }, { signal });
+    window.addEventListener('resize', () => show(at), { signal });
+    signal.addEventListener('abort', () => window.clearTimeout(timer));
+
+    // ?kai=120 opens on one run.
+    const asked = Number(new URLSearchParams(location.search).get('kai'));
+    root.classList.add('is-ready');
+    $('controls').hidden = false;
+    const open = Number.isInteger(asked) && asked > 0 && asked <= runs.length;
+    show(open ? asked : 0);
+    start.hidden = open;
+    label();
+  });
+</script>

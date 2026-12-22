@@ -1,0 +1,272 @@
+/* 町ができるまで (/machi/dekiru-made/): the whole town in one picture, going up run by run. */
+.mk .page-head h1 {
+  margin-top: 16px;
+}
+/* Without the script the town stands complete: no empty plots. */
+.mk-lots {
+  display: none;
+}
+.mk.is-ready .mk-lots {
+  display: inline;
+}
+.mk-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 28px;
+  align-items: start;
+  margin-top: 24px;
+}
+.mk-map {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  overflow: clip;
+  border-radius: var(--r-lg);
+}
+.mk-map > svg {
+  display: block;
+  /* One pixel over its neighbour, so that no seam shows between the pictures. */
+  width: calc(100% + 1px);
+  height: auto;
+  isolation: isolate;
+}
+.mk-map > svg.is-wide {
+  grid-column: span 2;
+}
+.mk .is-off {
+  display: none;
+}
+.mk .machi-dusk {
+  transition: fill 0.5s;
+}
+.mk .machi-lights {
+  transition: opacity 0.5s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mk .is-new {
+    animation: mk-rise 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+}
+@keyframes mk-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+.mk-name {
+  position: absolute;
+  z-index: 1;
+  width: max-content;
+  max-width: 70%;
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: #ffe500;
+  color: #0f1014;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.4;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.mk-start {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+.mk-start[hidden],
+.mk-name[hidden],
+.mk-controls[hidden],
+
+.mk-more[hidden] {
+  display: none;
+}
+.mk-no {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.mk-no b {
+  min-width: 1.75em;
+  font-family: var(--display);
+  font-size: clamp(3.5rem, 2.6rem + 3vw, 5rem);
+  font-weight: 800;
+  line-height: 0.85;
+}
+.mk-no small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.mk-counts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 20px 0 0;
+}
+.mk-counts div {
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.mk-counts dt {
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+}
+.mk-counts dd {
+  margin: 0;
+  font-size: var(--fs-xl);
+  font-weight: 800;
+}
+.mk-controls {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+.mk-bar svg {
+  display: block;
+  width: calc(100% - 16px);
+  height: 26px;
+  margin: 0 8px;
+  fill: var(--text);
+}
+.mk-bar input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: -8px 0 0;
+  accent-color: var(--text);
+  cursor: pointer;
+}
+.mk-now {
+  min-height: 330px;
+}
+.mk-close {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-md);
+}
+.mk-text {
+  margin-top: 12px;
+}
+.mk-say {
+  margin: 0;
+  font-weight: 700;
+}
+.mk-say a {
+  display: block;
+  padding: 6px 0;
+}
+.mk-say small,
+.mk-list small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+.mk-slip {
+  margin: 8px 0 0;
+  font-size: var(--fs-sm);
+}
+.mk-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--fs-sm);
+}
+.mk-list {
+  margin-top: 56px;
+}
+.mk-list ol {
+  columns: 3 260px;
+  column-gap: 32px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.mk-list li {
+  display: grid;
+  grid-template-columns: 3.2rem 1fr;
+  padding: 6px 0;
+  break-inside: avoid;
+}
+.mk-list-no {
+  padding-top: 5px;
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+.mk-list a {
+  display: block;
+  min-height: 44px;
+  padding: 6px 0;
+  color: var(--text);
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .mk-stage {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .mk-side {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 12px 16px;
+    align-items: center;
+  }
+  .mk-counts,
+  .mk-controls {
+    margin: 0;
+  }
+  .mk-controls,
+  .mk-now {
+    grid-column: 1 / -1;
+  }
+  .mk-controls {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+  .mk-now {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 14px;
+    align-items: start;
+    min-height: 150px;
+  }
+  .mk-now:has(.mk-close.is-off) {
+    grid-template-columns: 1fr;
+  }
+  .mk-text {
+    margin: 0;
+  }
+}
+/* Upright phones: three pictures across, so the town is a square and the buildings are not specks. */
+@media (max-width: 720px) {
+  .mk-map {
+    grid-template-columns: repeat(3, 1fr);
+    margin-inline: -8px;
+  }
+  .mk-no {
+    gap: 6px;
+  }
+  .mk-no b {
+    font-size: var(--fs-3xl);
+  }
+  .mk-counts {
+    grid-template-columns: auto auto;
+  }
+  .mk-counts div {
+    padding: 8px 10px;
+  }
+  .mk-name {
+    font-size: var(--fs-xs);
+  }
+}

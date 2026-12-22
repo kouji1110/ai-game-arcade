@@ -148,6 +148,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 ## 町の地図 (`/machi/`)
 
 - Every work stands somewhere in one town (the radio's となり町). Give a new game, story or artwork a place in `src/lib/machi.ts` and draw its building in `src/lib/machi-art.ts` (night windows go into `lights`; two rows of up to three buildings a district, at least 200 apart; `wide: true` makes a district two pictures wide). Until then it is listed under the map as 「引っ越してきたばかり」 by itself. `MachiHere` links the work's page to its place.
+- Before drawing a building call `at('game:<slug>')`, after it `at()`: 「町ができるまで」 (`/machi/dekiru-made/`, `src/lib/machi-history.ts`) raises each building in the run whose devlog entry first names the work, so write new works' titles in the devlog as they are.
 - The tortoise 部長 is somewhere else every hour (`tortoiseAt`) and only moves while nobody looks. Why he is at the bridge on Tuesdays and Thursdays is the answer of a うそさがし: never say it there. `/machi/?at=2026-12-24T17:10` shows another moment (Japan time).
 
 ## Adding a murder mystery (事件簿)
