@@ -13,13 +13,18 @@ export interface YukiPuzzle {
   clues: Clue[];
   walkers: Record<string, { path: [number, number][]; at: number[] }>;
   man: [number, number] | null;
+  porch: number | null;
 }
 export const W: number;
 export const H: number;
 export const SNOWMAN_R: number;
 export const MAX_LEVEL: number;
 export const DAILY_LEVELS: number[];
-export function params(level: number): { trails: number; snow: boolean; man: boolean; items: number };
+export const BACK_FROM: string;
+export const HOMERS: string[];
+export function dailyLevels(ymd: string): number[];
+export function kindOf(id: string): string;
+export function params(level: number): { trails: number; snow: boolean; man: boolean; back: boolean; items: number };
 export function generate(seed: number, level: number): YukiPuzzle;
 export function broken(p: YukiPuzzle, order: string[]): Clue[];
 export function countOrders(p: YukiPuzzle, cap?: number): number;

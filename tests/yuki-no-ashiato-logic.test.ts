@@ -1,6 +1,6 @@
 /** だれが先に通った？: 順番が1とおりに決まり、手がかりが絵の中で見えるか。 */
 import { describe, expect, it } from 'vitest';
-import { DAILY_LEVELS, H, MAX_LEVEL, SNOWMAN_R, W, along, broken, countOrders, dailyPuzzle, generate, hintFor, lengthOf, params, steps } from '../public/play/yuki-no-ashiato/logic.js';
+import { BACK_FROM, H, MAX_LEVEL, SNOWMAN_R, W, along, broken, countOrders, dailyLevels, dailyPuzzle, generate, hintFor, lengthOf, params, steps } from '../public/play/yuki-no-ashiato/logic.js';
 
 describe.each(Array.from({ length: MAX_LEVEL }, (_, i) => i + 1))('level %i', (level) => {
   const puzzles = [11, 222, 3333].map((seed) => generate(seed, level));
@@ -45,8 +45,31 @@ describe.each(Array.from({ length: MAX_LEVEL }, (_, i) => i + 1))('level %i', (l
 
 describe('play', () => {
   it('gives everyone the same three puzzles on a day, others the next day', () => {
-    for (let i = 0; i < DAILY_LEVELS.length; i++) expect(dailyPuzzle('2026-12-24', i)).toEqual(dailyPuzzle('2026-12-24', i));
+    for (let i = 0; i < 3; i++) expect(dailyPuzzle('2026-12-24', i)).toEqual(dailyPuzzle('2026-12-24', i));
     expect(dailyPuzzle('2026-12-24', 0).walkers).not.toEqual(dailyPuzzle('2026-12-25', 0).walkers);
+  });
+  it('sends one walker out from the porch and home again, in that order, toes telling which is which', () => {
+    let seen = 0;
+    for (let level = 1; level <= MAX_LEVEL; level++) {
+      const p = generate(77, level);
+      const out = p.order.findIndex((x) => x.endsWith('-iku'));
+      expect(out >= 0).toBe(params(level).back);
+      if (out < 0) continue;
+      seen++;
+      const home = p.order.indexOf(p.order[out].replace('-iku', '-kaeri'));
+      expect(home).toBeGreaterThan(out);
+      const [from, to] = [p.walkers[p.order[out]].path[0], p.walkers[p.order[home]].path.at(-1)!];
+      for (const q of [from, to]) {
+        expect(Math.abs(q[0] - p.porch!)).toBeLessThan(40);
+        expect(q[1]).toBeGreaterThan(H - 40);
+      }
+    }
+    expect(seen).toBe(2);
+  });
+  it('leaves the puzzles of days already played as they were', () => {
+    expect(dailyLevels('2026-12-23')).toEqual([1, 3, 7]);
+    expect(dailyLevels(BACK_FROM).some((l) => params(l).back)).toBe(true);
+    expect(dailyPuzzle('2026-12-23', 2).order).toHaveLength(7);
   });
   it('hints at the first pair that is not settled yet, then nothing', () => {
     const p = generate(5, 2);

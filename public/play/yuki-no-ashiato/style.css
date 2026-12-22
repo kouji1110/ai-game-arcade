@@ -66,7 +66,8 @@ h1 { margin: 0; font-size: clamp(38px, 12.4vmin, 68px); line-height: 1.08; font-
 .icon.muted .slash { display: block; }
 .yardwrap { flex: 1; min-height: 0; display: grid; place-items: center; padding: 2px 8px 0; }
 #yard { display: block; border-radius: 16px; cursor: none; touch-action: none; }
-.info { margin: 0; min-height: 44px; padding: 5px 16px; display: grid; place-items: center; text-align: center; font-size: 14px; line-height: 1.4; font-weight: 600; text-wrap: balance; }
+.info {
+  white-space: pre-line; margin: 0; min-height: 44px; padding: 5px 16px; display: grid; place-items: center; text-align: center; font-size: 14px; line-height: 1.4; font-weight: 600; text-wrap: balance; }
 .info.warn { color: var(--ring); }
 @media (prefers-color-scheme: dark) { .info.warn { color: #ff8d7d; } }
 .cards { display: grid; gap: 6px; padding: 0 10px; }

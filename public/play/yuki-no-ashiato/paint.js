@@ -1,5 +1,5 @@
 // だれが先に通った？: 雪・足あと・歩く人の絵。足あとは起きた順に塗るので、重なりは絵がそのまま示す。
-import { H, SNOWMAN_R, W, along, lengthOf, mulberry32, steps } from './logic.js';
+import { H, SNOWMAN_R, W, along, kindOf, lengthOf, mulberry32, steps } from './logic.js';
 
 const TAU = Math.PI * 2;
 const SNOW = '#eef3fa';
@@ -18,6 +18,10 @@ export const NAMES = {
   yuki: '雪がふった',
   daruma: '雪だるま',
 };
+for (const who of ['nagagutsu', 'neko', 'inu']) {
+  NAMES[who + '-iku'] = NAMES[who] + '・行き';
+  NAMES[who + '-kaeri'] = NAMES[who] + '・帰り';
+}
 /** 歩幅、左右のずれ、歩く速さ。 */
 const GAIT = {
   nagagutsu: { stride: 24, side: 6.5 },
@@ -149,9 +153,10 @@ function groove(ctx, kind, path, upto) {
 
 /** できごと1つを塗る。upto は歩いた道のり（最後までなら省く）。 */
 export function paintItem(ctx, puzzle, id, upto = Infinity) {
-  if (id === 'yuki') return freshSnow(ctx, puzzle.seed, 1);
+  if (id === 'yuki') return freshSnow(ctx, puzzle.seed, 1), puzzle.porch && porch(ctx, puzzle.porch);
   if (id === 'daruma') return snowman(ctx, puzzle.man[0], puzzle.man[1], 1, false);
   const w = puzzle.walkers[id];
+  id = kindOf(id);
   if (id === 'jitensha' || id === 'sori') return groove(ctx, id, w.path, upto);
   const g = GAIT[id];
   let side = 1;
@@ -243,11 +248,13 @@ export function ground(ctx, puzzle) {
     ctx.fillStyle = s;
     ctx.fillRect(x - r, y - r, r * 2, r * 2);
   }
+  if (puzzle.porch) porch(ctx, puzzle.porch);
   const pts = Object.values(puzzle.walkers).flatMap((w) => w.path);
   const set = [];
   for (let i = 0; i < 160 && set.length < 4; i++) {
     const [x, y] = [18 + rnd() * (W - 36), 24 + rnd() * (H - 44)];
     if (pts.some((p) => Math.hypot(p[0] - x, p[1] - y) < 33) || (puzzle.man && Math.hypot(puzzle.man[0] - x, puzzle.man[1] - y) < 80)) continue;
+    if (puzzle.porch && y > H - 60 && Math.abs(x - puzzle.porch) < 90) continue;
     if (set.some((q) => Math.hypot(q[0] - x, q[1] - y) < 70)) continue;
     set.push([x, y]);
     prop(ctx, x, y, set.length % 2 ? 'bush' : 'stone', rnd);
@@ -273,6 +280,23 @@ function prop(ctx, x, y, kind, rnd) {
     dot(0, 1, 11, '#7c8596');
     dot(-1, -3, 9.4, '#f7fafe');
   }
+}
+/** 縁側と、くつぬぎの石。足あとの行きと帰りは、ここを向いているかで分かる。 */
+function porch(ctx, x) {
+  ctx.fillStyle = 'rgba(92,120,170,0.3)';
+  ctx.fillRect(x - 62, H - 20, 124, 6);
+  ctx.fillStyle = '#a9713f';
+  ctx.fillRect(x - 62, H - 16, 124, 20);
+  ctx.fillStyle = '#c08a55';
+  ctx.fillRect(x - 62, H - 16, 124, 3);
+  ctx.strokeStyle = '#8a5a30';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let k = -41; k < 60; k += 21) {
+    ctx.moveTo(x + k, H - 13);
+    ctx.lineTo(x + k, H);
+  }
+  ctx.stroke();
 }
 /** できごとを order の順に、count 個ぶん塗った庭。 */
 export function paintYard(ctx, puzzle, order = puzzle.order, count = order.length) {
@@ -305,6 +329,16 @@ export function cardArt(ctx, id, w, h) {
     }
     return;
   }
+  // 行きは縁側をうしろに、帰りは縁側へ向かう
+  const [base, way] = id.split('-');
+  if (way) {
+    ctx.fillStyle = '#a9713f';
+    ctx.fillRect(way === 'iku' ? 0 : w - 7, 0, 7, h);
+    ctx.fillStyle = '#c08a55';
+    ctx.fillRect(way === 'iku' ? 5 : w - 7, 0, 2, h);
+    ctx.translate(way === 'iku' ? 3 : -3, 0);
+  }
+  id = base;
   const path = Array.from({ length: Math.ceil(w / 8) + 6 }, (_, i) => [i * 8 - 16, h / 2]);
   if (id === 'jitensha' || id === 'sori') return groove(ctx, id, path, Infinity);
   const s = GAIT[id];
@@ -314,6 +348,7 @@ export function cardArt(ctx, id, w, h) {
 
 /** 歩いているところ。(x, y) は足もと。 */
 export function sprite(ctx, id, x, y, face, t) {
+  id = kindOf(id);
   ctx.save();
   ctx.translate(x, y);
   ctx.fillStyle = 'rgba(70,98,150,0.3)';

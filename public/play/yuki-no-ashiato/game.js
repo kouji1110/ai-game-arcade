@@ -1,5 +1,5 @@
 // だれが先に通った？: 画面の動きと保存。問題は logic.js、絵は paint.js。
-import { DAILY_LEVELS, H, MAX_LEVEL, W, along, broken, dailyPuzzle, endlessPuzzle, generate, hash32, hintFor, lengthOf, mulberry32, params } from './logic.js';
+import { H, MAX_LEVEL, W, along, broken, dailyLevels, dailyPuzzle, endlessPuzzle, generate, hash32, hintFor, lengthOf, mulberry32, params } from './logic.js';
 import { NAMES, cardArt, freshSnow, ground, paintItem, paintYard, snowman, sprite } from './paint.js';
 
 const SLUG = 'yuki-no-ashiato';
@@ -300,7 +300,7 @@ function begin(puzzle) {
   paintYard(ctx, puzzle);
   cur = { puzzle, art: c, order: puzzle.cards.slice(), set: 0, ms: 0, miss: 0, hints: 0, ring: null, done: false };
   const n = puzzle.order.length;
-  const lv = game.mode === 'daily' ? DAILY_LEVELS[game.idx] : game.level;
+  const lv = game.mode === 'daily' ? dailyLevels(game.date)[game.idx] : game.level;
   if (game.mode === 'daily') {
     const [, m, d] = game.date.split('-').map(Number);
     $('modeLabel').textContent = `今日の問題 ${game.idx + 1} / 3`;
@@ -311,7 +311,7 @@ function begin(puzzle) {
   }
   const p = params(lv);
   say(
-    p.snow && p.man ? 'とちゅうで雪だるまができて、雪もふりました' : p.snow ? 'とちゅうで、雪がもう一度ふりました。前の足あとは、うすくなっています' : p.man ? '雪だるまは、いつできたのでしょう。足あとと同じように、順番に入れます' : '庭にさわると、大きく見えます。カードは、通った順に押します',
+    p.back ? '同じ足あとが2本、行きと帰りです。\nつま先が縁側を向くほうが、帰り' : p.snow && p.man ? 'とちゅうで雪だるまができて、雪もふりました' : p.snow ? 'とちゅうで、雪がもう一度ふりました。前の足あとは、うすくなっています' : p.man ? '雪だるまは、いつできたのでしょう。足あとと同じように、順番に入れます' : '庭にさわると、大きく見えます。カードは、通った順に押します',
   );
   app.dataset.screen = 'play';
   buildCards();
@@ -714,6 +714,7 @@ function help() {
       '<li>下のカードを、<b>通った順に押す</b>と番号がつきます。もう一度押すとはずれます。横に動かして入れかえもできます。</li>' +
       '<li><b>雪がふった</b>：とちゅうでもう一度ふった雪です。前の足あとはうすく、あとの足あとははっきり見えます。</li>' +
       '<li><b>雪だるま</b>：下にもぐっている足あとは、できる前。よけて歩いた足あとは、できたあと。</li>' +
+      '<li><b>行き・帰り</b>：同じ足あとが2本あるときは、縁側から出かけて、帰ってきたあとです。つま先が縁側を向いているほうが、帰り。</li>' +
       '<li>答えはかならず1とおりです。</li>' +
       '<li>キーボード：矢印でむしめがね、Tab と Enter でカード、[ と ] で前後へ、H ヒント、M 音。</li>' +
       '</ul><div class="btns"><button class="primary" data-act="ok">とじる</button></div>',

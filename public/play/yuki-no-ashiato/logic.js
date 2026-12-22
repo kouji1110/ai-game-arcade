@@ -8,6 +8,11 @@ export const W = 400;
 export const H = 440;
 export const SNOWMAN_R = 23;
 export const WALKERS = ['nagagutsu', 'neko', 'jitensha', 'karasu', 'geta', 'inu', 'sori', 'kodomo'];
+/** 行って帰ってくるのは、つま先の向きが足あとで分かるものだけ。id は「neko-iku」「neko-kaeri」。 */
+export const HOMERS = ['nagagutsu', 'neko', 'inu'];
+export const kindOf = (id) => id.split('-')[0];
+/** 縁側（家の出入り口）。庭の下のはし。 */
+const PORCH = { half: 62, depth: 17 };
 let gapNow = 38; // 重なりどうしの間
 const EDGE = 30; // 重なりと庭のはしの間
 const STEP = 8; // 道すじの点の間
@@ -34,17 +39,17 @@ const LEVELS = [
   { trails: 5 },
   { trails: 5, snow: true },
   { trails: 5, man: true },
-  { trails: 6 },
+  { trails: 6, back: true },
   { trails: 6, snow: true },
   { trails: 6, man: true },
-  { trails: 6, snow: true, man: true },
+  { trails: 6, snow: true, back: true },
   { trails: 7, snow: true },
   { trails: 7, snow: true, man: true },
 ];
 export const MAX_LEVEL = LEVELS.length;
 export function params(level) {
   const p = LEVELS[Math.min(MAX_LEVEL, Math.max(1, level)) - 1];
-  return { trails: p.trails, snow: !!p.snow, man: !!p.man, items: p.trails + (p.snow ? 1 : 0) + (p.man ? 1 : 0) };
+  return { trails: p.trails, snow: !!p.snow, man: !!p.man, back: !!p.back, items: p.trails + (p.snow ? 1 : 0) + (p.man ? 1 : 0) };
 }
 
 /** 通る点をなめらかにつなぎ、同じ間かくの点にする。 */
@@ -114,6 +119,13 @@ function randomTrail(rnd, via) {
   const b = onEdge(other);
   const mid = via ? [via] : rnd() < 0.55 ? [[W * (0.2 + rnd() * 0.6), H * (0.2 + rnd() * 0.6)]] : [[W * (0.15 + rnd() * 0.7), H * (0.15 + rnd() * 0.7)], [W * (0.15 + rnd() * 0.7), H * (0.15 + rnd() * 0.7)]];
   return smooth([a, ...mid, b]);
+}
+/** 縁側から、庭のはしへ出ていく道すじ。帰りは、これを逆にたどる。 */
+function homeTrail(rnd, x) {
+  const side = Math.floor(rnd() * 3); // 上・右・左
+  const k = 0.1 + rnd() * 0.6;
+  const far = side === 0 ? [(0.1 + rnd() * 0.8) * W, -26] : side === 1 ? [W + 26, k * H] : [-26, k * H];
+  return smooth([[x, H - PORCH.depth - 4], [x + (rnd() - 0.5) * 30, H - 80], [W * (0.15 + rnd() * 0.7), H * (0.2 + rnd() * 0.45)], far]);
 }
 /** ぐにゃりと曲がりすぎず、自分の足あとを踏まないか。 */
 function tidy(t) {
@@ -189,10 +201,12 @@ function attempt(rnd, p) {
   const trails = [];
   const spots = [];
   let man = null;
-  const add = (t) => {
+  let porch = null;
+  const add = (t, first) => {
     if (!t || !tidy(t)) return false;
     const found = fits(t, trails, spots, trails.length > 1 ? man : null);
-    if (!found || (trails.length && !found.length)) return false;
+    if (!found || (trails.length && !found.length && !first)) return false;
+    if (porch && !first && t.some((q) => q[1] > H - 44 && Math.abs(q[0] - porch) < PORCH.half + 14)) return false;
     trails.push(t);
     spots.push(...found);
     return true;
@@ -206,6 +220,17 @@ function attempt(rnd, p) {
       if (t && t.every((q) => dist(q, man) > SNOWMAN_R + 9)) add(t);
     }
     if (trails.length < 2) return null;
+  }
+  let home = -1; // 行きの道の番号。次の番号が帰り
+  if (p.back) {
+    if (p.man && trails.some((t) => t.some((q) => q[1] > H - 44 && q[0] > 60 && q[0] < W - 60))) return null;
+    porch = W * (0.3 + rnd() * 0.4);
+    home = trails.length;
+    for (const dx of [-27, 27]) {
+      const want = trails.length + 1;
+      for (let i = 0; i < 60 && trails.length < want; i++) add(homeTrail(rnd, porch + dx), true);
+      if (trails.length < want) return null;
+    }
   }
   for (let i = 0; i < 140 && trails.length < p.trails; i++) add(randomTrail(rnd));
   if (trails.length < p.trails) return null;
@@ -222,12 +247,13 @@ function attempt(rnd, p) {
   let seq = chain(total, linked, rnd, (q) => {
     const m = q.indexOf(MAN);
     const s = q.indexOf(SNOW);
+    if (p.back && (q.indexOf(home) > q.indexOf(home + 1) || (p.man && q.indexOf(0) > q.indexOf(1)))) return false;
     return !(p.man && (m === 0 || m === total - 1)) && !(p.snow && (s < 2 || s > total - 2));
   });
   if (!seq) return null;
   if (p.man && seq.indexOf(0) > seq.indexOf(1)) seq = seq.reverse();
   if (p.snow && (seq.indexOf(SNOW) < 1 || seq.indexOf(SNOW) > total - 2)) return null;
-  return { trails, spots, man, seq, SNOW, MAN };
+  return { trails, spots, man, seq, SNOW, MAN, home, porch };
 }
 
 /** 種から問題を1つ。同じ種なら、いつも同じ問題。 */
@@ -238,6 +264,11 @@ export function generate(seed, level) {
     const r = attempt(rnd, p);
     if (!r) continue;
     const kinds = WALKERS.map((w) => [rnd(), w]).sort((a, b) => a[0] - b[0]).map((x) => x[1]).slice(0, p.trails);
+    if (p.back) {
+      const who = HOMERS[Math.floor(rnd() * HOMERS.length)];
+      const rest = WALKERS.map((w) => [rnd(), w]).sort((a, b) => a[0] - b[0]).map((x) => x[1]).filter((w) => w !== who);
+      for (let i = 0; i < kinds.length; i++) kinds[i] = i === r.home ? who + '-iku' : i === r.home + 1 ? who + '-kaeri' : rest.pop();
+    }
     const id = (i) => (i === r.SNOW ? 'yuki' : i === r.MAN ? 'daruma' : kinds[i]);
     const order = r.seq.map(id);
     const rank = Object.fromEntries(order.map((x, i) => [x, i]));
@@ -260,13 +291,13 @@ export function generate(seed, level) {
     const walkers = Object.fromEntries(
       kinds.map((w, i) => {
         const at = r.spots.flatMap((s) => (s.a === i ? [s.sa] : s.b === i ? [s.sb] : [])).sort((a, b) => a - b);
-        const back = rnd() < 0.5;
+        const back = p.back && (i === r.home || i === r.home + 1) ? i === r.home + 1 : rnd() < 0.5;
         const len = (r.trails[i].length - 1) * STEP;
         return [w, { path: back ? r.trails[i].toReversed() : r.trails[i], at: back ? at.map((s) => len - s).reverse() : at }];
       }),
     );
     const cards = order.map((x) => [rnd(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
-    return { seed, level, order, cards, clues, walkers, man: r.man };
+    return { seed, level, order, cards, clues, walkers, man: r.man, porch: r.porch };
   }
   throw new Error('no puzzle for seed ' + seed + ' level ' + level);
 }
@@ -326,5 +357,8 @@ export function along(path, s) {
 export const lengthOf = (path) => (path.length - 1) * STEP;
 
 export const DAILY_LEVELS = [1, 3, 7];
-export const dailyPuzzle = (ymd, i) => generate(hash32(Math.floor(Date.parse(ymd + 'T00:00:00Z') / 86400000) * 10 + i), DAILY_LEVELS[i]);
+/** 行って帰ってくる足あとは、12/24 から、1日おきに2問目か3問目に出る。 */
+export const BACK_FROM = '2026-12-24';
+export const dailyLevels = (ymd) => (ymd < BACK_FROM ? DAILY_LEVELS : Math.floor(Date.parse(ymd + 'T00:00:00Z') / 86400000) % 2 ? [1, 3, 8] : [1, 5, 7]);
+export const dailyPuzzle = (ymd, i) => generate(hash32(Math.floor(Date.parse(ymd + 'T00:00:00Z') / 86400000) * 10 + i), dailyLevels(ymd)[i]);
 export const endlessPuzzle = (base, level, k = 0) => generate(hash32(base + level * 1009 + k * 31), level);
