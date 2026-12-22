@@ -365,6 +365,12 @@
         tray = P.tray.slice();
         shapes = {};
         for (const p of P.pieces) shapes[p.id] = p.shape;
+        // 最初に選ばれているものは、回さずにそのまま入るものにする（最初の一押しを失敗にしない）
+        if (G.height(shapes[tray[0]]) > P.h) {
+          const fits = tray.find((id) => G.height(shapes[id]) <= P.h);
+          if (fits === undefined) shapes[tray[0]] = G.rotate(shapes[tray[0]]);
+          else tray = [fits, ...tray.filter((id) => id !== fits)];
+        }
         sel = tray[0];
         cursorX = clampX(Math.floor((P.w - G.width(shapes[sel])) / 2), sel);
         hints = 0;
@@ -540,7 +546,7 @@
           finish();
           return;
         }
-        sel = tray.length ? tray[0] : null;
+        sel = tray.length ? (tray.find((id) => G.height(shapes[id]) <= P.h) ?? tray[0]) : null;
         if (sel !== null) cursorX = clampX(cursorX, sel);
         if (G.countGaps(board) > 0) say('すきまができました。「もどす」で戻せます', 3.2, true);
       }
@@ -1243,7 +1249,7 @@
         if (saveNote && performance.now() - saveNote.at < 4000) fitText(saveNote.text, W / 2, 692 + dy, 16, C.onHi, C.hi);
         button('画像を保存', 60, 716 + dy, 230, 60, saveImage, { size: 21 });
         button('はじめの画面へ', 310, 716 + dy, 230, 60, () => (screen = 'title'), { primary: true, size: 21 });
-        text('S キーで画像を保存・Enter ではじめの画面へ', W / 2, 788 + dy, 13, C.sub, 'center');
+        if (!touchSeen) text('S キーで画像を保存・Enter ではじめの画面へ', W / 2, 788 + dy, 13, C.sub, 'center');
       }
       // しまい終わった5つの押し入れを、小さく横にならべる（x,y は左上、w は全体の幅、h は絵の高さ）
       function drawMinis(x, y, w, h, gap) {
@@ -1418,7 +1424,7 @@
         }
         button('番号で遊ぶ', 90, y, 420, 74, openCode, { sub: '番号（例 7-3021）を入れると、同じ押し入れが出ます' });
         y += 74 + 34;
-        text((soundOn ? '音あり' : '音なし') + '（M で切りかえ）', W / 2, y, 14, C.sub, 'center');
+        text((soundOn ? '音あり' : '音なし') + (touchSeen ? '（押して切りかえ）' : '（M で切りかえ）'), W / 2, y, 14, C.sub, 'center');
         ui.push({ x: 200, y: y - 14, w: 200, h: 30, act: () => { soundOn = !soundOn; save('sound', soundOn); } });
       }
       const TITLE_DEMO = [

@@ -3,7 +3,7 @@ import { filmPlace, parseFilmMemory } from '../src/lib/film/memory';
 import { describe, expect, it } from 'vitest';
 import { FILMS } from '../src/lib/film';
 import { POINTS, ageAt, clock, drawFilm, filmLength, flow, mix, phrases, resample, shotAt, shotStarts, type Pt } from '../src/lib/film/engine';
-import { momentAt, paradeLength, paradeNotes, pickLines, shortLine, stopAt, timeOfYear, walkEnd, type LineSource, type Parade, type Walker } from '../src/lib/film/parade';
+import { leadAt, momentAt, paradeLength, paradeNotes, pickLines, planLeads, shortLine, standsAlone, stopAt, timeOfYear, walkEnd, type LineSource, type Parade, type Walker } from '../src/lib/film/parade';
 import { drawParade, oklch } from '../src/lib/film/parade-draw';
 import { frontMatter, yearAges } from '../src/lib/lives-plan';
 
@@ -110,8 +110,8 @@ describe('みんなの一生、早送り', () => {
       events: [{ text: `${walker.id}の${age}歳の年に、こんなことがあった。`, mentions: mention?.age === age ? [mention.id] : [] }],
     })),
   });
-  const lines = pickLines([source(a), source(b, { age: 14, id: 'a' }), source(c, { age: 3, id: 'a' })], 1950, 2035);
-  const parade: Parade = { from: 1950, to: 2035, now: 2026, walkers: [a, b, c], lines };
+  const lines = pickLines([source(a), source(b, { age: 14, id: 'a' }), source(c, { age: 3, id: 'a' })], 1950, 2035, planLeads([a, b, c], 'a'));
+  const parade: Parade = { from: 1950, to: 2035, now: 2026, walkers: [a, b, c], leads: planLeads([a, b, c], 'a'), lines };
 
   it('cuts a line at a full stop, not inside a quote, and drops ones too short or too long', () => {
     expect(shortLine('父は「帰れ。もう来るな」と言って、戸をしめた。次の日、父はまた戸を開けて、同じことを、同じ声で、もう一度言った。')).toBe('父は「帰れ。もう来るな」と言って、戸をしめた。');
@@ -126,6 +126,23 @@ describe('みんなの一生、早送り', () => {
     expect(lines.some((l) => l.id === 'a' && l.age === 40)).toBe(true);
     // Nobody is met on the road after they are gone.
     expect(lines.filter((l) => l.year > 1990).every((l) => l.with.length === 0)).toBe(true);
+  });
+
+  it('gives someone to follow, and hands over when that life stops', () => {
+    expect(parade.leads.map((l) => l.id)).toEqual(['a', 'b']);
+    expect(planLeads([a, b, c], 'b').map((l) => l.id)).toEqual(['b']);
+    expect(leadAt(parade.leads, 1949)).toBeUndefined();
+    expect(leadAt(parade.leads, 1980)).toBe('a');
+    expect(leadAt(parade.leads, 1995)).toBe('b');
+    const led = lines.filter((l) => l.id === leadAt(parade.leads, l.year + 0.5) && l.year < 2001);
+    expect(led.length).toBeGreaterThanOrEqual(lines.filter((l) => l.year < 2001).length / 2 - 1);
+  });
+
+  it('leaves out lines that lean on the one before', () => {
+    expect(standsAlone('セヴィムはそれをまねて、子犬に名前をつける。')).toBe(false);
+    expect(standsAlone('同じ月、大きな橋がかかる。')).toBe(false);
+    expect(standsAlone('父が船を買う。その船で島へ渡る。')).toBe(true);
+    expect(standsAlone('母は「それはだめ」と言った。')).toBe(true);
   });
 
   it('walks every year once, then visits everyone on the way back', () => {

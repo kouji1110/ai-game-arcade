@@ -1,10 +1,10 @@
 import { chaptersOf, lifeEntries, lifeHues, mentionsIn, plainLine, publishedPeople, writtenUpTo, type ChapterLike, type PersonLike } from './lives';
-import { pickLines, type LineSource, type Parade, type Walker } from './film/parade';
+import { pickLines, planLeads, type LineSource, type Parade, type Walker } from './film/parade';
 
 type Person = PersonLike & { data: { publishedAt: Date } };
 
-/** 「みんなの一生、早送り」 from the lives as they are written now. */
-export function buildParade(all: readonly Person[], chapters: readonly ChapterLike[], now: number): Parade {
+/** 「みんなの一生、早送り」 from the lives as they are written now, following `lead` (the first one born if not given). */
+export function buildParade(all: readonly Person[], chapters: readonly ChapterLike[], now: number, lead?: string): Parade {
   const people = publishedPeople(all).filter((p) => p.data.years.length > 0);
   const hues = lifeHues(people);
   const names = new Map(people.map((p) => [p.id, p.data.short]));
@@ -28,5 +28,6 @@ export function buildParade(all: readonly Person[], chapters: readonly ChapterLi
   const walkers = sources.map((s) => s.walker);
   const from = Math.min(...walkers.map((w) => w.born));
   const to = Math.max(...walkers.map((w) => w.born + w.upTo));
-  return { from, to, now, walkers, lines: pickLines(sources, from, to) };
+  const leads = planLeads(walkers, lead ?? walkers.toSorted((a, b) => a.born - b.born || a.id.localeCompare(b.id))[0]?.id);
+  return { from, to, now, walkers, leads, lines: pickLines(sources, from, to, leads) };
 }

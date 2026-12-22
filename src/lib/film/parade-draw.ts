@@ -1,7 +1,7 @@
 /** Draws 「みんなの一生、早送り」 (the plan is in parade.ts). Flat shapes, one colour per person. */
 import { clamp01, clear, ease, lerp, rand, rgb, type Pt } from './engine';
 import { blend } from './figures';
-import { backEnd, bornAt, momentAt, stopAt, walkEnd, type Moment, type Parade, type Walker } from './parade';
+import { backEnd, bornAt, leadAt, momentAt, stopAt, walkEnd, type Moment, type Parade, type Walker } from './parade';
 
 type Ctx = CanvasRenderingContext2D;
 const TAU = Math.PI * 2;
@@ -265,11 +265,14 @@ function cart(ctx: Ctx, b: Body) {
   }
 }
 
-/** Where someone walks: sideways from the middle (−1…1) and how near (0 far, 1 near). */
+/**
+ * Where someone walks: sideways from the middle (−1…1) and how near (0 far, 1 near). The middle is
+ * kept free for the one to follow.
+ */
 export function placeOf(index: number, count: number): { side: number; near: number } {
-  // The first ones take the middle, later ones fill in on both sides.
-  const rank = Math.ceil(index / 2) * (index % 2 ? 1 : -1);
-  return { side: count > 1 ? (rank * 2) / count : 0, near: ((index * 2) % 3) / 2 };
+  const rank = Math.floor(index / 2) + 1;
+  const far = rank / Math.max(1, Math.ceil(count / 2));
+  return { side: (index % 2 ? 1 : -1) * (0.24 + 0.76 * far), near: (((index * 2) % 3) / 2) * 0.7 };
 }
 
 // The whole film is one day: dawn at the first birth, dusk about now, stars over the years to come.
@@ -431,11 +434,18 @@ export function drawParade(ctx: Ctx, p: Parade, t: number, w: number, h: number,
 
   // Everyone, far ones first.
   const back = m.phase === 'back' || m.phase === 'end';
+  const lead = leadAt(p.leads, m.time);
   const cast = p.walkers
-    .map((who, i) => ({ who, ...placeOf(i, p.walkers.length) }))
+    .map((who, i) => {
+      const { side, near } = placeOf(i, p.walkers.length);
+      const from = p.leads.find((l) => l.id === who.id)?.from;
+      // Whoever takes over the lead walks up to the middle, in front.
+      const k = from === undefined || m.time < from ? 0 : from === bornAt(who) ? 1 : ease((m.time - from) / 1.6);
+      return { who, side: side * (1 - k), near: lerp(near, 1, k) };
+    })
     .toSorted((a, b) => a.near - b.near);
   const heads = new Map<string, Pt>();
-  const tags: { who: Walker; x: number; y: number; text: string; a: number }[] = [];
+  const tags: { who: Walker; x: number; y: number; text: string; a: number; led: boolean }[] = [];
   for (const { who, side, near } of cast) {
     if (m.time < bornAt(who)) continue;
     const stopped = m.time >= stopAt(who);
@@ -476,9 +486,12 @@ export function drawParade(ctx: Ctx, p: Parade, t: number, w: number, h: number,
     heads.set(who.id, [x, head]);
     const speaking = m.line && (m.line.id === who.id || m.line.with.includes(who.id));
     const fresh = clamp01(3.4 - (m.time - bornAt(who)));
-    if (speaking || fresh > 0 || stopped) {
-      const text = stopped ? `${who.short} ${who.ended ? `${who.upTo}歳まで` : `${who.upTo}歳・つづく`}` : who.short;
-      tags.push({ who, x, y: head - small * 1.35, text, a: speaking || stopped ? 1 : fresh });
+    const led = !stopped && who.id === lead;
+    // Where there is room, everyone keeps their name on.
+    const plain = tall ? 0 : 0.72;
+    if (speaking || fresh > 0 || stopped || led || plain) {
+      const text = led ? `${who.short} ${Math.floor(age)}歳` : stopped ? `${who.short} ${who.ended ? `${who.upTo}歳まで` : `${who.upTo}歳・つづく`}` : who.short;
+      tags.push({ who, x, y: head - small * 1.35, text, a: speaking || stopped || led ? 1 : Math.max(plain, fresh), led });
     }
   }
   // A meeting: a thread between two of them.
@@ -505,17 +518,28 @@ export function drawParade(ctx: Ctx, p: Parade, t: number, w: number, h: number,
   // Name tags, kept off each other.
   const placed: { x: number; y: number; w: number }[] = [];
   const tagH = small * 1.6;
-  for (const tag of tags.toSorted((a, b) => b.y - a.y)) {
-    ctx.font = `800 ${small}px ${font}`;
-    const tw = ctx.measureText(tag.text).width + small * 1.2;
+  for (const tag of tags.toSorted((a, b) => Number(b.led) - Number(a.led) || b.y - a.y)) {
+    const size = tag.led ? small * 1.3 : small;
+    const th = size * 1.6;
+    ctx.font = `800 ${size}px ${font}`;
+    const tw = ctx.measureText(tag.text).width + size * 1.2;
     if (Math.abs(tag.x) > hw + 40) continue;
     const x = Math.min(hw - tw / 2 - 10, Math.max(tw / 2 + 10 - hw, tag.x));
     let y = tag.y;
     for (let tries = 0; tries < 8 && placed.some((o) => Math.abs(o.x - x) < (o.w + tw) / 2 + 6 && Math.abs(o.y - y) < tagH + 4); tries++) y -= tagH * 0.5;
     placed.push({ x, y, w: tw });
     ctx.globalAlpha = tag.a;
-    box(ctx, x - tw / 2, y - tagH / 2, tw, tagH, tagH / 2, oklch(0.45, 0.16, tag.who.hue));
-    word(tag.text, x, y + small * 0.05, small, '#ffffff');
+    if (tag.led) {
+      // The one to follow: a yellow flag that points down at them.
+      ctx.fillStyle = '#ffe500';
+      ctx.beginPath();
+      ctx.moveTo(x - size * 0.45, y + th * 0.4);
+      ctx.lineTo(x + size * 0.45, y + th * 0.4);
+      ctx.lineTo(x, y + th * 0.85);
+      ctx.fill();
+    }
+    box(ctx, x - tw / 2, y - th / 2, tw, th, th / 2, tag.led ? '#ffe500' : oklch(0.45, 0.16, tag.who.hue));
+    word(tag.text, x, y + size * 0.05, size, tag.led ? '#0f1014' : '#ffffff');
   }
   ctx.globalAlpha = 1;
   if (m.phase === 'title' || m.phase === 'end') {

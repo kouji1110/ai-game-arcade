@@ -13,6 +13,7 @@ const parade = buildParade(await getCollection('people'), await getCollection('c
 const length = paradeLength(parade);
 const { walkers, from, to } = parade;
 const byId = new Map(walkers.map((w) => [w.id, w]));
+const first = byId.get(parade.leads[0].id)!;
 ---
 
 <BaseLayout
@@ -29,7 +30,7 @@ const byId = new Map(walkers.map((w) => [w.id, w]));
         <p class="film-age" data-parade-year hidden><b></b>年</p>
         <p class="film-caption" data-parade-line hidden><span class="film-who hue"></span><span></span></p>
         <p class="film-card film-card-light" data-parade-card hidden>
-          <strong></strong><span data-open={`${from}年から${to}年まで、1年を1.6秒で`} data-close="すわっている人の続きは、これから書きます"></span>
+          <strong></strong><span data-close="すわっている人の続きは、これから書きます"></span>
         </p>
       </div>
       <button type="button" class="film-start" data-film-start>
@@ -45,6 +46,19 @@ const byId = new Map(walkers.map((w) => [w.id, w]));
       <button type="button" class="btn btn-quiet" data-film-full hidden>全画面</button>
     </div>
 
+    <section class="parade-lead" aria-labelledby="parade-lead-title">
+      <h2 id="parade-lead-title">だれと歩きますか</h2>
+      <p>いまは<b data-lead-name>{first.short}</b>について歩いています。ほかの人を押すと、その人が生まれるところから始まります。</p>
+      <div class="lead-list">
+        {walkers.toSorted((a, b) => a.born - b.born || a.id.localeCompare(b.id)).map((w) => (
+          <button type="button" class="hue" style={`--hue:${w.hue}`} data-lead={w.id} aria-pressed={w.id === first.id ? 'true' : 'false'}>
+            <b>{w.short}</b>
+            <span>{w.born}年生まれ</span>
+          </button>
+        ))}
+      </div>
+    </section>
+
     <section class="parade-now" data-parade-now data-src={`${base}lives/narabe.json`} aria-labelledby="parade-now-title">
       <h2 id="parade-now-title" data-parade-now-title>止めると、その年が読めます</h2>
       <p data-parade-now-lead>気になったところで止めてください。画面の人たちがその年に何をしていたかが、ここに出ます。</p>
@@ -53,7 +67,7 @@ const byId = new Map(walkers.map((w) => [w.id, w]));
 
     <details class="film-words">
       <summary>画面に出てくる文を読む</summary>
-      <ol>
+      <ol data-parade-words>
         {parade.lines.map((l) => (
           <li>
             <button type="button" data-parade-to={timeOfYear(parade, l.year)}>{l.year}年</button>
@@ -73,7 +87,7 @@ const byId = new Map(walkers.map((w) => [w.id, w]));
 <script>
   import { onPage } from '../../lib/page-life';
   import { mountPlayer, setCaption } from '../../lib/film/player';
-  import { momentAt, paradeLength, paradeNotes, timeOfYear, type Parade } from '../../lib/film/parade';
+  import { bornAt, momentAt, paradeLength, paradeNotes, timeOfYear, type Parade } from '../../lib/film/parade';
   import { drawParade, shownYear } from '../../lib/film/parade-draw';
   import type { NarabePerson } from '../../lib/lives-narabe';
 
@@ -82,7 +96,7 @@ const byId = new Map(walkers.map((w) => [w.id, w]));
     const ctx = stage?.querySelector<HTMLCanvasElement>('[data-film-canvas]')?.getContext('2d');
     const now = document.querySelector<HTMLElement>('[data-parade-now]');
     if (!stage || !ctx || !now) return;
-    const parade = JSON.parse(stage.dataset.parade ?? '') as Parade;
+    let parade = JSON.parse(stage.dataset.parade ?? '') as Parade;
     const names = new Map(parade.walkers.map((w) => [w.id, w]));
     const year = stage.querySelector<HTMLElement>('[data-parade-year]')!;
     const caption = stage.querySelector<HTMLElement>('[data-parade-line]')!;
@@ -95,6 +109,7 @@ const byId = new Map(walkers.map((w) => [w.id, w]));
     /** The still behind 「再生する」: this many of them on the road is the picture to open with. */
     const poster = asked > 0 ? asked : timeOfYear(parade, Math.min(1998, parade.to)) + 0.6;
 
+    const base = (now.dataset.src ?? '').replace(/narabe\.json$/, '');
     let data: NarabePerson[] | undefined;
     let wanted = 0;
     /** The year the film was stopped at, to read: everyone alive and written that year. */
@@ -115,7 +130,7 @@ const byId = new Map(walkers.map((w) => [w.id, w]));
           li.className = 'hue';
           li.style.setProperty('--hue', String(p.hue));
           const a = document.createElement('a');
-          a.href = `${now.dataset.src?.replace(/narabe\.json$/, '')}${p.id}/#age-${at - p.born}`;
+          a.href = `${base}${p.id}/#age-${at - p.born}`;
           const name = document.createElement('span');
           name.className = 'narabe-who';
           name.textContent = `${p.short}・${at - p.born}歳`;
@@ -142,7 +157,7 @@ const byId = new Map(walkers.map((w) => [w.id, w]));
         caption.hidden = !line;
         if (line) {
           const person = names.get(line.id);
-          who.textContent = `${person?.short}・${line.age}歳`;
+          who.textContent = `${line.year}年　${person?.short}・${line.age}歳`;
           who.style.setProperty('--hue', String(person?.hue ?? 0));
           if (words.textContent !== line.text) setCaption(words, line.text);
           caption.style.opacity = String(Math.min(1, m.lineAge / 0.35, Math.max(0, (m.lineFor - m.lineAge) / 0.25)));
@@ -151,7 +166,8 @@ const byId = new Map(walkers.map((w) => [w.id, w]));
         card.hidden = !carded;
         if (carded) {
           cardTitle.textContent = m.phase === 'title' ? `${parade.walkers.length}人の一生` : 'つづく';
-          cardLine.textContent = (m.phase === 'title' ? cardLine.dataset.open : cardLine.dataset.close) ?? '';
+          const led = names.get(parade.leads[0].id);
+          cardLine.textContent = (m.phase === 'title' ? `${led?.short}について歩きます。黄色い札が目じるし` : cardLine.dataset.close) ?? '';
         }
       },
       onChange: (playing, t) => {
@@ -160,12 +176,63 @@ const byId = new Map(walkers.map((w) => [w.id, w]));
       },
     });
     void document.fonts?.ready.then(() => !signal.aborted && player.repaint());
-    for (const b of document.querySelectorAll<HTMLElement>('[data-parade-to]')) {
-      b.addEventListener('click', () => {
-        player.jump(Number(b.dataset.paradeTo));
-        stage.scrollIntoView({ block: 'center' });
-        player.go();
+    const playFrom = (t: number) => {
+      player.jump(t);
+      stage.scrollIntoView({ block: 'center' });
+      player.go();
+    };
+    const list = document.querySelector<HTMLElement>('[data-parade-words]')!;
+    list.addEventListener('click', (e) => {
+      const to = (e.target as Element).closest<HTMLElement>('[data-parade-to]')?.dataset.paradeTo;
+      if (to) playFrom(Number(to));
+    });
+
+    // Following someone else: their lines come from a small file, the road stays the same.
+    const leadButtons = [...document.querySelectorAll<HTMLElement>('[data-lead]')];
+    let picked = parade.leads[0].id;
+    const follow = async (id: string): Promise<boolean> => {
+      picked = id;
+      let plan: Pick<Parade, 'leads' | 'lines'>;
+      try {
+        const res = await fetch(`${base}hayaokuri/${id}.json`, { signal });
+        if (!res.ok) return false;
+        plan = (await res.json()) as typeof plan;
+      } catch {
+        return false;
+      }
+      if (picked !== id) return false;
+      parade = { ...parade, ...plan };
+      for (const b of leadButtons) b.setAttribute('aria-pressed', String(b.dataset.lead === id));
+      document.querySelector('[data-lead-name]')!.textContent = names.get(id)?.short ?? '';
+      list.replaceChildren(
+        ...parade.lines.map((l) => {
+          const li = document.createElement('li');
+          const button = Object.assign(document.createElement('button'), { type: 'button', textContent: `${l.year}年` });
+          button.dataset.paradeTo = String(timeOfYear(parade, l.year));
+          const text = document.createElement('span');
+          text.append(Object.assign(document.createElement('a'), { href: `${base}${l.id}/#age-${l.age}`, textContent: `${names.get(l.id)?.short}・${l.age}歳` }), `　${l.text}`);
+          li.append(button, text);
+          return li;
+        }),
+      );
+      player.repaint();
+      return true;
+    };
+    /** A little before they are born, to see the house and the cart come out. */
+    const startOf = (id: string) => Math.max(0, timeOfYear(parade, bornAt(names.get(id)!)) - 1.2);
+    for (const b of leadButtons) {
+      b.addEventListener('click', async () => {
+        const id = b.dataset.lead!;
+        if (id !== parade.leads[0].id && !(await follow(id))) return;
+        const url = new URL(location.href);
+        url.searchParams.set('with', id);
+        history.replaceState(history.state, '', url);
+        playFrom(startOf(id));
       });
+    }
+    const wish = query.get('with');
+    if (wish && names.has(wish) && wish !== parade.leads[0].id) {
+      void follow(wish).then((ok) => ok && player.cue(startOf(wish), `${names.get(wish)!.short}と歩く`));
     }
   });
 </script>

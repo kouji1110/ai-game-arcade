@@ -161,7 +161,17 @@ export function mountPlayer(stage: HTMLElement, { length, notes, paint: draw, on
     if (note) note.textContent = clock(length);
   }
   fit();
-  return { go, jump, repaint: paint };
+  /** Before the first play: begin from here instead, with these words on the button. */
+  const cue = (to: number, words: string) => {
+    if (started) return;
+    t = Math.min(length, Math.max(0, to));
+    const label = startBtn.querySelector('.btn');
+    const note = startBtn.querySelector('.film-length');
+    if (label) label.textContent = words;
+    if (note) note.textContent = `${clock(t)}から${muted ? '' : '・音が出ます'}`;
+    paint();
+  };
+  return { go, jump, cue, repaint: paint };
 }
 
 /** Puts a caption on the screen so that lines only turn between phrases. */

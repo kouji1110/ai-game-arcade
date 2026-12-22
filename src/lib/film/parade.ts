@@ -27,11 +27,19 @@ export interface ParadeLine {
   with: string[];
 }
 
+/** The one to follow, from this moment on the road. */
+export interface Lead {
+  id: string;
+  from: number;
+}
+
 export interface Parade {
   from: number;
   to: number;
   walkers: Walker[];
   lines: ParadeLine[];
+  /** Who to follow: the one chosen, and whoever goes on when that life stops. */
+  leads: Lead[];
   /** The year it is now: after it, the road goes on into the night. */
   now: number;
 }
@@ -45,6 +53,8 @@ const HOLD = 3;
 const REACH = 3;
 const LINE_MAX = 46;
 const LINE_MIN = 14;
+/** Words that point back at a line the viewer has not seen. */
+const POINTING = /それ|その|そこ|あの|同じ|翌/;
 
 /** Where on the road someone appears and stops, in years. */
 export const bornAt = (w: Walker) => w.born + 0.12;
@@ -68,6 +78,25 @@ export function shortLine(text: string): string | undefined {
   return [...out].length >= LINE_MIN ? out : undefined;
 }
 
+/** Whether a short line can be understood without the ones before it. */
+export const standsAlone = (short: string) => !POINTING.test(short.split('。')[0].replace(/「[^」]*」?/g, ''));
+
+/** Who to follow all the way: when a life stops, the walker with the most road left takes over. */
+export function planLeads(walkers: readonly Walker[], chosen: string): Lead[] {
+  const leads: Lead[] = [];
+  let who = walkers.find((w) => w.id === chosen);
+  let from = who ? bornAt(who) : 0;
+  while (who) {
+    leads.push({ id: who.id, from });
+    const end = stopAt(who);
+    from = end;
+    who = walkers.filter((w) => bornAt(w) < end && stopAt(w) > end + 2).toSorted((a, b) => stopAt(b) - stopAt(a) || a.id.localeCompare(b.id))[0];
+  }
+  return leads;
+}
+
+export const leadAt = (leads: readonly Lead[], time: number) => leads.findLast((l) => l.from <= time)?.id;
+
 export interface LineSource {
   walker: Walker;
   years: readonly { age: number; events: readonly { text: string; mentions: readonly string[] }[]; scene: boolean }[];
@@ -75,9 +104,9 @@ export interface LineSource {
 
 /**
  * One line every few years: meetings between two lives first, then births and the years that have a
- * longer scene, and not the same person over and over.
+ * longer scene. The one to follow gets about every other line, so that there is someone to remember.
  */
-export function pickLines(sources: readonly LineSource[], from: number, to: number): ParadeLine[] {
+export function pickLines(sources: readonly LineSource[], from: number, to: number, leads: readonly Lead[] = []): ParadeLine[] {
   const byId = new Map(sources.map((s) => [s.walker.id, s.walker]));
   const alive = (id: string, year: number) => {
     const w = byId.get(id);
@@ -91,6 +120,7 @@ export function pickLines(sources: readonly LineSource[], from: number, to: numb
         const year = walker.born + age;
         const others = mentions.filter((m) => m !== walker.id && alive(m, year));
         const last = walker.ended && age === walker.upTo;
+        if (!last && !standsAlone(short)) return [];
         // A life's last line goes up when it ends; otherwise lines with something said or going on.
         const end = last && i === events.length - 1 ? 20 : 0;
         const plain = /^(\d+月、)?(小学校|中学|高校|幼稚園|学校)に/.test(short) ? 2 : 0;
@@ -99,11 +129,17 @@ export function pickLines(sources: readonly LineSource[], from: number, to: numb
       }),
     ),
   );
+  const meetings = [...new Set(all.filter((c) => c.with.length > 0).map((c) => c.year))];
+  /** A line just before a meeting would still be up when the meeting comes. */
+  const covers = (year: number) => meetings.some((y) => y >= year && y < year + HOLD);
   const out: ParadeLine[] = [];
   const shown = new Map<string, number>();
   for (let year = from; year <= to; ) {
-    const value = (c: (typeof all)[number]) =>
-      c.score - (c.year - year) * 1.5 - (shown.get(c.id) ?? 0) * 0.8 - (out.at(-1)?.id === c.id ? 5 : 0) - (out.at(-2)?.id === c.id ? 2 : 0);
+    const value = (c: (typeof all)[number]) => {
+      const base = c.score - (c.year - year) * 1.5 - (out.at(-1)?.id === c.id && c.with.length === 0 ? 5 : 0) - (c.with.length === 0 && covers(c.year) ? 5 : 0);
+      if (c.id === leadAt(leads, c.year + 0.5)) return base + 4;
+      return base - (c.with.length > 0 ? 0 : (shown.get(c.id) ?? 0) * 0.8 + (out.at(-2)?.id === c.id ? 2 : 0));
+    };
     const best = all.filter((c) => c.year >= year && c.year < year + REACH).toSorted((a, b) => value(b) - value(a) || a.year - b.year)[0];
     if (!best) {
       year += REACH;
@@ -143,7 +179,7 @@ export function momentAt(p: Parade, t: number): Moment {
     const i = p.lines.findLastIndex((l) => l.year <= time);
     const line = t < INTRO ? undefined : p.lines[i];
     if (!line) return { phase: t < INTRO ? 'title' : 'walk', at: time, time, ...none };
-    const until = Math.min(line.year + 4.5, p.lines[i + 1]?.year ?? p.to + 1);
+    const until = Math.min(line.year + HOLD + 0.2, p.lines[i + 1]?.year ?? p.to + 1);
     if (time >= until) return { phase: 'walk', at: time, time, ...none };
     return { phase: 'walk', at: time, time, line, lineAge: (time - line.year) * YEAR, lineFor: (until - line.year) * YEAR };
   }
