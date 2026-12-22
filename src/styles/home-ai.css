@@ -73,6 +73,9 @@
 }
 
 .ai-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-size: var(--fs-sm);
   font-weight: 700;
 }

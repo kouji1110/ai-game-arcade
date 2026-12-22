@@ -6,88 +6,114 @@
 <title>既読をつけずに</title>
 <style>
   html, body { margin: 0; height: 100%; background: #14181f; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-  body { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', 'Meiryo', sans-serif; color: #23272b; }
+  body { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', 'Meiryo', sans-serif; color: #23272b; line-break: strict; }
   button { font-family: inherit; cursor: pointer; border: 0; padding: 0; margin: 0; }
-  #stage { position: absolute; left: 50%; top: 50%; width: 360px; height: 640px; margin: -320px 0 0 -180px; transform-origin: 50% 50%; overflow: hidden; background: #3f4d66; --sky: #3f4d66; --band: #b98a80; --ground: #232a38; }
+  /* The wallpaper fills any window; the phone itself is a centred column. */
+  #stage { position: fixed; inset: 0; overflow: hidden; background: #3f4d66; --sky: #3f4d66; --band: #b98a80; --ground: #232a38; }
   .layer { position: absolute; inset: 0; }
-  #wall svg { display: block; width: 360px; height: 640px; }
-  #wall .sky { fill: var(--sky); } #wall .band { fill: var(--band); } #wall .ground { fill: var(--ground); } #wall .hill { fill: #000; opacity: .18; } #wall .moon { fill: #ece3d4; opacity: .9; }
-  #status { position: absolute; left: 0; right: 0; top: 0; height: 34px; color: #fff; font-size: 13px; line-height: 34px; padding: 0 12px; z-index: 40; pointer-events: none; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
-  #status .st { position: absolute; left: 14px; top: 0; }
-  #mute { position: absolute; right: 8px; top: 5px; height: 24px; padding: 0 10px; border-radius: 12px; background: rgba(20,24,31,.32); color: #fff; font-size: 13px; pointer-events: auto; z-index: 41; }
-  #mute:hover { background: rgba(20,24,31,.5); }
-  #clock { position: absolute; left: 0; right: 0; top: 30px; text-align: center; font-size: 66px; font-weight: 200; letter-spacing: 1px; color: #f6f3ec; line-height: 66px; text-shadow: 0 1px 8px rgba(0,0,0,.18); }
-  #banners { position: absolute; left: 12px; right: 12px; top: 108px; display: flex; flex-direction: column; gap: 5px; }
-  .banner { position: relative; display: flex; gap: 9px; align-items: flex-start; background: rgba(244,243,238,.88); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-radius: 13px; padding: 8px 10px 9px 9px; color: #23272b; }
+  #wall svg { display: block; width: 100%; height: 100%; }
+  #wall .sky { fill: var(--sky); } #wall .band { fill: var(--band); } #wall .ground { fill: var(--ground); } #wall .hill { fill: #000; opacity: .18; }
+  #moon { position: absolute; right: 12%; top: 80%; width: 28px; height: 28px; border-radius: 50%; background: #ece3d4; opacity: .9; }
+  #app { position: absolute; top: 0; bottom: 0; left: 0; right: 0; max-width: 500px; margin: 0 auto; }
+  /* Shades cover the whole window, not only the column. */
+  #dim.layer, #result.layer { left: 50%; right: auto; width: 100vw; margin-left: -50vw; }
+  #status { position: absolute; left: 0; right: 0; top: 0; height: 44px; color: #fff; font-size: 14px; line-height: 44px; z-index: 40; pointer-events: none; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+  #status .st { position: absolute; left: 16px; top: 0; }
+  #mute { position: absolute; right: 8px; top: 0; height: 44px; min-width: 64px; background: none; color: #fff; font-size: 13px; z-index: 41; }
+  #mute span { display: inline-block; padding: 0 12px; line-height: 28px; border-radius: 14px; background: rgba(20,24,31,.34); }
+  #mute:hover span { background: rgba(20,24,31,.55); }
+  #chat:not(.hide) ~ #mute { color: #23272b; } #chat:not(.hide) ~ #mute span { background: #e2e4df; }
+  #lock { display: flex; flex-direction: column; }
+  #clock { flex: none; margin-top: 38px; margin-bottom: 14px; text-align: center; font-size: clamp(60px, 10vh, 92px); font-weight: 200; letter-spacing: 1px; color: #f6f3ec; line-height: 1.05; text-shadow: 0 1px 8px rgba(0,0,0,.18); }
+  #banners { flex: 1 1 0; min-height: 0; overflow: hidden; margin: 0 12px; display: flex; flex-direction: column; gap: 6px; }
+  .banner { flex: none; display: flex; gap: 10px; align-items: flex-start; background: rgba(244,243,238,.9); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-radius: 15px; padding: 8px 12px 9px 10px; color: #23272b; }
   .banner.in { animation: slidein .2s ease-out; }
   @keyframes slidein { from { transform: translateY(-34px); opacity: 0; } to { transform: none; opacity: 1; } }
-  .appicon { flex: none; width: 28px; height: 28px; border-radius: 7px; background: #7c8f86; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
-  .appicon svg { width: 18px; height: 18px; display: block; }
+  .appicon { flex: none; width: 30px; height: 30px; border-radius: 8px; background: #7c8f86; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+  .appicon svg { width: 19px; height: 19px; display: block; }
   .bbody { flex: 1; min-width: 0; }
   .bhead { display: flex; align-items: baseline; gap: 6px; font-size: 13px; line-height: 17px; }
   .bhead b { font-weight: 700; white-space: nowrap; }
   .bhead .grp { color: #4b5258; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-  .bhead .app { margin-left: auto; font-size: 11px; color: #858b90; white-space: nowrap; flex: none; }
-  .btext { font-size: 15px; line-height: 20px; word-break: break-all; }
-  .more { margin: 3px 0 0; text-align: center; font-size: 13px; color: #d4d8de; background: rgba(60,66,76,.5); border-radius: 10px; padding: 3px 0; align-self: center; width: 150px; }
-  #openbtn { position: absolute; left: 16px; right: 16px; bottom: 14px; height: 44px; border-radius: 22px; background: rgba(244,243,238,.9); color: #23272b; font-size: 17px; font-weight: 700; z-index: 20; }
-  #openbtn:hover { background: #fff; }
-  #titletext .keys { font-size: 12px; opacity: .7; }
-  @media (hover: none) and (pointer: coarse) { #titletext .keys { display: none; } }
-  #skiphint { position: absolute; left: 0; right: 0; bottom: 66px; text-align: center; font-size: 13px; color: rgba(244,243,238,.75); z-index: 20; pointer-events: none; }
-  #sheet { position: absolute; left: 10px; right: 10px; bottom: 66px; background: #f4f3ee; border-radius: 14px; padding: 8px 10px 10px; z-index: 19; transform: translateY(24px); opacity: 0; pointer-events: none; transition: transform .22s ease-out, opacity .22s; }
-  #sheet.show { transform: none; opacity: 1; pointer-events: auto; }
-  #sheet .q { font-size: 15px; font-weight: 700; line-height: 22px; margin-bottom: 5px; }
-  #sheet .ch { display: block; width: 100%; height: 34px; margin-top: 4px; border-radius: 8px; background: #fff; color: #23272b; font-size: 17px; text-align: left; padding: 0 12px; border: 1px solid #d3d5d0; }
+  .bhead .app { margin-left: auto; font-size: 13px; color: #6f757a; white-space: nowrap; flex: none; }
+  .btext { font-size: 15px; line-height: 21px; }
+  .btext, .bub, #q, .ch span, .card p, .card h2, .cmt, #verdict, .wrap { word-break: auto-phrase; overflow-wrap: anywhere; }
+  .kp { word-break: keep-all !important; }
+  .more { flex: none; margin: 1px 0 0; text-align: center; font-size: 13px; color: #e4e7eb; background: rgba(45,51,61,.6); border-radius: 11px; padding: 3px 14px; align-self: center; }
+  #dock { flex: none; padding: 8px 12px max(12px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; }
+  #openbtn { height: 48px; border-radius: 15px; background: rgba(20,24,31,.55); color: #f4f3ee; font-size: 16px; font-weight: 700; flex: none; }
+  #openbtn:hover { background: rgba(20,24,31,.75); }
+  #skiphint { text-align: center; font-size: 13px; color: rgba(244,243,238,.82); }
+  #sheet { background: #f4f3ee; border-radius: 17px; padding: 10px 10px 10px; animation: rise .22s ease-out; }
+  #sheet:not(.show) { display: none; }
+  @keyframes rise { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+  #sheet .q { font-size: 16px; font-weight: 700; line-height: 22px; margin: 0 2px 4px; }
+  #sheet .ch { display: flex; align-items: center; width: 100%; min-height: 44px; margin-top: 4px; border-radius: 11px; background: #fff; color: #23272b; font-size: 17px; text-align: left; padding: 4px 12px; box-sizing: border-box; border: 1px solid #d3d5d0; }
   #sheet .ch:hover { background: #ecf0ec; border-color: #7c8f86; }
-  #sheet .ch i { font-style: normal; color: #7c8f86; font-weight: 700; margin-right: 10px; }
+  #sheet .ch i { font-style: normal; color: #5f736a; font-weight: 700; margin-right: 12px; }
+  /* A short phone while answering: the clock moves up into the status line so every notification stays in sight. */
+  @media (max-height: 720px) {
+    #stage.asking #clock { margin: 0; font-size: 20px; font-weight: 500; line-height: 44px; }
+  }
+  @media (min-height: 700px) { .btext { font-size: 16px; line-height: 23px; } .banner { padding-top: 10px; padding-bottom: 11px; } #banners { gap: 8px; } }
+  @media (hover: none) { #sheet .ch:focus { outline: none; } }
+  /* ---- title: a live lock screen ---- */
+  #titlebox { background: #f4f3ee; border-radius: 20px; padding: 14px 14px 12px; }
+  #titlebox h1 { margin: 0; font-size: 31px; line-height: 40px; font-weight: 800; letter-spacing: .5px; }
+  #titletext { margin: 2px 0 10px; font-size: 15px; line-height: 23px; }
+  #titletext p { margin: 0; }
+  #titletext .keys { font-size: 13px; color: #6b665d; margin-top: 2px; }
+  #titlego { display: flex; align-items: center; justify-content: center; width: 100%; height: 54px; border-radius: 13px; background: #23272b; color: #fff; font-size: 18px; font-weight: 700; }
+  #titlego:hover { background: #3f4d66; }
+  #best { text-align: center; font-size: 13px; color: #6b665d; margin-top: 8px; }
+  #stage.intitle .banner { padding-top: 7px; padding-bottom: 8px; }
+  @media (max-height: 640px) {
+    #stage.intitle #clock { margin-top: 34px; margin-bottom: 8px; font-size: 48px; }
+    #titlebox h1 { font-size: 27px; line-height: 34px; }
+  }
+  /* ---- cards ---- */
   #dim { background: rgba(18,22,30,.62); z-index: 30; display: flex; align-items: center; justify-content: center; }
-  .card { width: 296px; background: #f4f1ea; color: #23272b; padding: 22px 22px 18px; border-radius: 4px; }
-  .card .no { font-size: 13px; color: #8a8174; letter-spacing: 1px; }
-  .card h2 { margin: 4px 0 12px; font-size: 24px; font-weight: 700; }
-  .card p { margin: 0; font-size: 16px; line-height: 25px; }
-  .card .go { margin-top: 18px; font-size: 14px; color: #6b665d; text-align: center; border-top: 1px solid #d9d3c6; padding-top: 12px; }
-  #titletext { position: absolute; left: 12px; right: 12px; top: 222px; padding: 12px 14px 6px; background: rgba(24,28,40,.62); border-radius: 12px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6), 0 0 10px rgba(0,0,0,.35); font-size: 16px; line-height: 26px; }
-  #titletext p { margin: 0 0 8px; }
-  #titlego { position: absolute; left: 0; right: 0; bottom: 70px; cursor: pointer; text-align: center; color: #fff; font-size: 18px; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.6); animation: blink 1.6s ease-in-out infinite; }
-  @keyframes blink { 50% { opacity: .45; } }
-  #best { position: absolute; left: 0; right: 0; bottom: 36px; text-align: center; color: #e8e6e0; font-size: 14px; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+  .card { width: min(360px, calc(100% - 36px)); box-sizing: border-box; background: #f4f1ea; color: #23272b; padding: 22px 22px 18px; border-radius: 18px; }
+  .card .no { font-size: 13px; color: #6f675a; letter-spacing: 1px; }
+  .card h2 { margin: 4px 0 12px; font-size: 24px; line-height: 32px; font-weight: 700; }
+  .card p { margin: 0; font-size: 16px; line-height: 26px; }
+  .card button.go { display: block; width: 100%; height: 50px; margin-top: 18px; border-radius: 13px; background: #23272b; color: #fff; font-size: 16px; font-weight: 700; }
+  /* ---- chat ---- */
   #chat { background: #e3e7e2; z-index: 10; display: flex; flex-direction: column; }
-  #chat header { flex: none; height: 44px; background: #f6f6f2; border-bottom: 1px solid #d3d6d1; display: flex; align-items: center; padding: 6px 80px 0 14px; font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box; padding-top: 8px; }
+  #chat header { flex: none; height: 44px; background: #f6f6f2; border-bottom: 1px solid #d3d6d1; line-height: 44px; padding: 0 84px 0 16px; font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #stage.inchat #st { display: none; }
-  #verdict { flex: none; padding: 7px 14px; font-size: 15px; font-weight: 700; line-height: 21px; }
+  #verdict { flex: none; padding: 9px 16px; font-size: 15px; font-weight: 700; line-height: 22px; }
   #verdict.ok { background: #d7e3da; color: #2f5a41; } #verdict.ng { background: #ecdcd6; color: #8c2f1d; } #verdict.read { background: #dcdcd6; color: #4b4f52; }
-  #msgs { flex: 1; overflow-y: auto; overflow-x: hidden; touch-action: pan-y; padding: 10px 12px 14px; scrollbar-width: thin; }
+  #msgs { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; touch-action: pan-y; padding: 12px 12px 14px; scrollbar-width: thin; }
   .m { display: flex; gap: 8px; margin-bottom: 9px; align-items: flex-start; }
   .m.new { animation: slidein .25s ease-out; }
   .av { flex: none; width: 32px; height: 32px; border-radius: 50%; color: #fff; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
   .mb { min-width: 0; }
   .nm { font-size: 13px; color: #5b6166; margin-bottom: 2px; }
-  .nm em { font-style: normal; color: #8b9094; margin-left: 6px; }
-  .bub { display: inline-block; max-width: 252px; background: #fff; border-radius: 4px 12px 12px 12px; padding: 7px 11px; font-size: 15px; line-height: 22px; word-break: break-all; }
+  .nm em { font-style: normal; color: #6f757a; margin-left: 6px; }
+  .bub { display: inline-block; max-width: min(340px, 100%); box-sizing: border-box; background: #fff; border-radius: 4px 14px 14px 14px; padding: 7px 12px; font-size: 15px; line-height: 23px; }
   .bub.key { border-left: 5px solid #d2452b; padding-left: 9px; }
-  .sys { text-align: center; font-size: 13px; color: #7d8387; margin: 0 0 9px; }
+  .sys { text-align: center; font-size: 13px; color: #666c70; margin: 0 0 9px; }
   .sys span { background: rgba(0,0,0,.07); border-radius: 10px; padding: 3px 10px; display: inline-block; }
-  .stk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #7d8387; }
+  .stk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #666c70; }
   .stk svg { width: 44px; height: 44px; display: block; }
-  .readmark { text-align: right; font-size: 12px; color: #868b8f; margin: -3px 2px 10px; }
+  .readmark { text-align: right; font-size: 13px; color: #6f757a; margin: -3px 2px 10px; }
   .note { text-align: center; font-size: 15px; font-weight: 700; color: #4b4f52; margin: 0 0 8px; }
-  #chatbar { flex: none; padding: 8px 16px 12px; background: #f6f6f2; border-top: 1px solid #d3d6d1; }
-  .big { display: block; width: 100%; height: 44px; border-radius: 22px; background: #3f4d66; color: #fff; font-size: 17px; font-weight: 700; }
+  #chatbar { flex: none; padding: 8px 16px max(12px, env(safe-area-inset-bottom)); background: #f6f6f2; border-top: 1px solid #d3d6d1; }
+  .big { display: block; width: 100%; height: 50px; border-radius: 13px; background: #3f4d66; color: #fff; font-size: 17px; font-weight: 700; }
   .big:hover { background: #4d5d7a; } .big[disabled] { opacity: .35; cursor: default; }
+  /* ---- result ---- */
   #result { z-index: 35; background: rgba(18,22,30,.68); display: flex; align-items: center; justify-content: center; }
-  #result .card { padding-bottom: 16px; }
+  #result .card { padding: 20px 20px 16px; }
   .score { font-size: 15px; line-height: 22px; }
-  .score b { display: block; font-size: 44px; line-height: 52px; font-weight: 300; margin-top: 2px; }
-  .cmt { margin: 8px 0 12px; font-size: 17px; font-weight: 700; }
-  .rows { font-size: 14px; line-height: 23px; border-top: 1px solid #d9d3c6; padding-top: 8px; margin-bottom: 14px; }
-  .rows div { display: flex; justify-content: space-between; }
-  .rows .r-ok { color: #2f5a41; font-weight: 700; } .rows .r-ng { color: #8c2f1d; font-weight: 700; } .rows .r-op { color: #7a7f83; }
+  .score b { display: block; font-size: 46px; line-height: 54px; font-weight: 300; }
+  .cmt { margin: 4px 0 12px; font-size: 17px; line-height: 25px; font-weight: 700; }
+  .rows { font-size: 15px; line-height: 27px; border-top: 1px solid #d9d3c6; padding-top: 8px; margin-bottom: 14px; }
+  .rows div { display: flex; justify-content: space-between; gap: 8px; }
+  .rows .r-ok { color: #2f5a41; font-weight: 700; } .rows .r-ng { color: #8c2f1d; font-weight: 700; } .rows .r-op { color: #62676b; }
+  @media (hover: none) { .kb, #titletext .keys { display: none; } }
   .hide { display: none !important; }
   .sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
-  #sheet:not(.show) { visibility: hidden; }
-  .card button.go { display: block; width: 100%; background: none; font-family: inherit; box-sizing: border-box; }
-  #titlego { background: none; border: 0; padding: 0; font-family: inherit; width: 100%; }
   #verdict:focus, .score:focus { outline: none; }
 </style>
 </head>
@@ -100,34 +126,39 @@
       <rect class="band" y="330" width="360" height="130"/>
       <rect class="ground" y="460" width="360" height="180"/>
       <path class="hill" d="M0 470 Q90 430 190 462 T360 450 V640 H0Z"/>
-      <circle class="moon" cx="292" cy="520" r="14"/>
     </svg>
+    <div id="moon"></div>
   </div>
+  <div id="app">
   <div id="status"><span class="st" id="st"></span></div>
-  <button id="mute" type="button">音あり</button>
   <div class="layer" id="lock">
     <div id="clock" aria-hidden="true">22:41</div>
     <div id="banners"></div>
-    <div id="titletext" class="hide">
-      <p>グループの通知が届きます。</p>
-      <p>開くと既読がつきます。通知だけで、答えを当ててください。</p>
-      <p>見えるのは最初の20文字と、新しい4件だけ。</p>
-      <p class="keys">キーボード: 1〜3 で答える／O で開く／M で音</p>
+    <div id="dock">
+      <div id="titlebox" class="hide">
+        <h1>既読をつけずに</h1>
+        <div id="titletext">
+          <p class="wrap">開くと既読。<wbr>通知だけで当てる、<wbr>全6話。</p>
+          <p class="keys">キーボード: 1〜3 で答える／O で開く／M で音</p>
+        </div>
+        <button id="titlego" type="button" aria-label="はじめる" aria-describedby="titletext">開かずに はじめる</button>
+        <div id="best" class="hide"></div>
+      </div>
+      <div id="sheet"><div class="q" id="q"></div><div id="chs"></div></div>
+      <div id="skiphint" class="hide">画面をタップ<span class="kb">／Space</span>で次の通知へ</div>
+      <button id="openbtn" type="button" class="hide">開いて読む（既読がつく）</button>
     </div>
-    <button id="titlego" class="hide" type="button" aria-label="はじめる" aria-describedby="titletext">タップ／Space ではじめる</button>
-    <div id="best" class="hide"></div>
-    <div id="sheet"><div class="q" id="q"></div><div id="chs"></div></div>
-    <div id="skiphint" class="hide">画面をタップ／Space で次の通知へ</div>
-    <button id="openbtn" type="button" class="hide">開いて読む（既読がつく）</button>
   </div>
   <div class="layer hide" id="dim"><div class="card" id="premise"></div></div>
   <div class="layer hide" id="chat">
     <header id="chead"></header>
     <div id="verdict" class="hide"></div>
     <div id="msgs"></div>
-    <div id="chatbar"><div class="note hide" id="chatnote">最後の通知だけは、開いて読んでいい。</div><button class="big" id="nextbtn" type="button">次へ</button></div>
+    <div id="chatbar"><div class="note hide" id="chatnote">最後の通知だけは、<wbr>開いて読んでいい。</div><button class="big" id="nextbtn" type="button">次へ</button></div>
   </div>
   <div class="layer hide" id="result"><div class="card" id="rcard"></div></div>
+  <button id="mute" type="button"><span>音あり</span></button>
+  </div>
 </div>
 <script>
 'use strict';
@@ -245,14 +276,6 @@ let muted = lsGet(SLUG + ':mute') === '1';
 let best = parseInt(lsGet(SLUG + ':best') || '0', 10) || 0;
 let hasBest = lsGet(SLUG + ':best') !== null;
 
-// ---- scale to fit ----
-function resize() {
-  const s = Math.min(window.innerWidth / 360, window.innerHeight / 640);
-  stage.style.transform = 'scale(' + s + ')';
-}
-window.addEventListener('resize', resize);
-resize();
-
 // ---- sound ----
 let actx = null;
 function ensureAudio() {
@@ -270,7 +293,7 @@ function pon() {
     o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.25);
   } catch (e) {}
 }
-function renderMute() { $('mute').textContent = muted ? '音なし' : '音あり'; }
+function renderMute() { $('mute').firstChild.textContent = muted ? '音なし' : '音あり'; }
 function toggleMute() { muted = !muted; lsSet(SLUG + ':mute', muted ? '1' : '0'); renderMute(); ensureAudio(); if (!muted) pon(); }
 renderMute();
 
@@ -282,11 +305,32 @@ function say(text) {
 }
 function focusEl(e) { try { e.focus({ preventScroll: true }); } catch (x) {} }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-function show(e, on) { e.classList.toggle('hide', !on); if (e.id === 'chat') stage.classList.toggle('inchat', on); }
+function show(e, on) { e.classList.toggle('hide', !on); if (e.id === 'chat') stage.classList.toggle('inchat', on); if (e.id === 'titlebox') stage.classList.toggle('intitle', on); }
+function showSheet(on) { $('sheet').classList.toggle('show', on); stage.classList.toggle('asking', on); }
 function keyOf(st, m) { return st.group === null ? !!m[3] : !!m[2]; }
 function groupOf(st, m) { return st.group === null ? m[2] : st.group; }
 function preview(text) { const a = Array.from(text); return a.length > 20 ? a.slice(0, 20).join('') + '…' : text; }
 function isSticker(t) { return t === STICKER; }
+// Line breaks only between phrases (Safari has no word-break: auto-phrase): a <wbr> before each
+// new word that is not a particle or an ending, and word-break: keep-all for the rest.
+const segmenter = (() => { try { return new Intl.Segmenter('ja', { granularity: 'word' }); } catch (e) { return null; } })();
+function phrases(text) {
+  if (!segmenter) return [text];
+  const out = []; let prev = '';
+  for (const { segment: w } of segmenter.segment(text)) {
+    const afterStop = /[、。！？…　 ）」／]$/.test(prev) && !/^[、。！？…）」]/.test(w);
+    const newWord = /^[一-鿿ァ-ヶA-Za-z0-9「（]/.test(w) && !/[一-鿿ァ-ヶーA-Za-z0-9「（]$/.test(prev) && !/(^|[^ぁ-ん])[おご]$/.test(prev);
+    if (!out.length || afterStop || newWord) out.push(w); else out[out.length - 1] += w;
+    prev = w;
+  }
+  return out;
+}
+function jp(node, text) {
+  const parts = phrases(text);
+  if (segmenter) node.classList.add('kp');
+  parts.forEach((p, i) => { if (i) node.appendChild(document.createElement('wbr')); node.appendChild(document.createTextNode(p)); });
+  return node;
+}
 const BUBBLE = '<svg aria-hidden="true" viewBox="0 0 18 18"><path d="M2 3.2Q2 2 3.2 2h11.6Q16 2 16 3.2v8.2q0 1.2-1.2 1.2H8.6L5 16v-3.4H3.2Q2 12.6 2 11.4z" fill="#f2f1ec"/></svg>';
 function mkBanner(grp, sender, text) {
   const b = el('div', 'banner');
@@ -296,7 +340,7 @@ function mkBanner(grp, sender, text) {
   head.appendChild(el('b', '', sender));
   if (grp) head.appendChild(el('span', 'grp', grp));
   head.appendChild(el('span', 'app', 'トーク'));
-  body.appendChild(head); body.appendChild(el('div', 'btext', text));
+  body.appendChild(head); body.appendChild(jp(el('div', 'btext'), text));
   b.appendChild(ic); b.appendChild(body);
   return b;
 }
@@ -311,6 +355,7 @@ let phase = 'title'; // title | premise | arrive | question | reveal | opened | 
 let run = 0;
 let si = 0, mi = 0;
 let results = [];
+let picks = [];
 let answered = false;
 let timers = [];
 let nextReady = false;
@@ -320,24 +365,44 @@ function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
 function setPalette(i) { const p = PALETTES[i % PALETTES.length]; stage.style.setProperty('--sky', p[0]); stage.style.setProperty('--band', p[1]); stage.style.setProperty('--ground', p[2]); }
 
+// The title is a lock screen that keeps receiving: these lines show the rules by happening.
+const DEMO = [
+  ['ユイ', 'ハル、起きてる？'],
+  ['ケン', '開いたら既読ついちゃうよ'],
+  ['ユイ', '通知で見えるのは最初の20文字だけだから、その先は想像してね'],
+  ['ケン', RETRACT],
+  ['ユイ', 'え、今なに消したの'],
+  ['ケン', STICKER],
+  ['ユイ', '開かずに、どこまで分かる？'],
+  ['ケン', 'とりあえず通知だけ見て当ててみて'],
+  ['ユイ', '既読つけたら負けね'],
+];
 function showTitle(focus) {
   run++; clearTimers();
   phase = 'title'; setPalette(0);
   $('clock').textContent = '22:41'; $('st').textContent = '';
-  const bn = $('banners'); bn.innerHTML = '';
-  bn.appendChild(mkBanner('', 'このゲーム', '既読をつけずに'));
-  bn.style.top = '108px';
-  show($('titletext'), true); show($('titlego'), true); show($('openbtn'), false);
-  $('sheet').classList.remove('show');
+  showSheet(false); show($('titlebox'), true); show($('openbtn'), false); show($('skiphint'), false);
   show($('dim'), false); show($('chat'), false); show($('result'), false);
   const b = $('best');
   if (hasBest) { b.textContent = 'ベスト　既読なしで ' + best + ' / 6'; show(b, true); } else show(b, false);
+  const box = $('banners'); box.innerHTML = '';
+  let n = 0;
+  const next = () => {
+    const [who, text] = DEMO[n % DEMO.length]; n++;
+    const node = mkBanner('いつもの', who, preview(text));
+    node.classList.add('in');
+    box.insertBefore(node, box.firstChild);
+    // Only whole notifications: the oldest leaves when the screen is full.
+    while (box.childNodes.length > 1 && (box.childNodes.length > 6 || box.scrollHeight > box.clientHeight + 1)) box.removeChild(box.lastChild);
+    later(n < 2 ? 700 : 1700, next);
+  };
+  next();
   if (focus) focusEl($('titlego'));
 }
 function startRound() {
   run++; clearTimers();
-  results = []; si = 0;
-  show($('titletext'), false); show($('titlego'), false); show($('best'), false);
+  results = []; picks = []; si = 0;
+  show($('titlebox'), false);
   show($('result'), false); show($('chat'), false);
   showPremise();
 }
@@ -345,13 +410,14 @@ function showPremise() {
   const st = STAGES[si];
   phase = 'premise'; setPalette(si);
   $('clock').textContent = st.time; $('st').textContent = (si + 1) + ' / 6';
-  $('banners').innerHTML = ''; $('sheet').classList.remove('show'); show($('openbtn'), false);
+  $('banners').innerHTML = ''; showSheet(false); show($('openbtn'), false); show($('skiphint'), false);
   show($('chat'), false);
   const c = $('premise'); c.innerHTML = '';
   c.appendChild(el('div', 'no', '第' + (si + 1) + '話'));
-  c.appendChild(el('h2', '', st.title));
-  c.appendChild(el('p', '', st.premise)).id = 'premisetext';
-  const go = el('button', 'go', 'タップ／Space ではじめる'); go.type = 'button';
+  c.appendChild(jp(el('h2'), st.title));
+  c.appendChild(jp(el('p'), st.premise)).id = 'premisetext';
+  const go = el('button', 'go', '通知を待つ'); go.type = 'button';
+  const kb = el('span', 'kb', '（Space）'); go.appendChild(kb);
   go.setAttribute('aria-label', '第' + (si + 1) + '話 ' + st.title + '、はじめる');
   go.setAttribute('aria-describedby', 'premisetext');
   go.addEventListener('click', (e) => { e.stopPropagation(); if (phase === 'premise') beginArrive(); });
@@ -401,15 +467,16 @@ function arrive() {
 function askQuestion() {
   const st = STAGES[si];
   phase = 'question';
-  $('q').textContent = st.q;
+  const q = $('q'); q.innerHTML = ''; jp(q, st.q);
   const chs = $('chs'); chs.innerHTML = '';
   st.choices.forEach((c, i) => {
     const b = el('button', 'ch'); b.type = 'button';
-    b.appendChild(el('i', '', String(i + 1))); b.appendChild(document.createTextNode(c));
+    b.appendChild(el('i', '', String(i + 1))); b.appendChild(jp(el('span'), c));
     b.addEventListener('click', (e) => { e.stopPropagation(); answer(i); });
     chs.appendChild(b);
   });
-  $('sheet').classList.add('show');
+  show($('skiphint'), false);
+  showSheet(true);
   say('通知は以上です。' + st.q + ' ' + st.choices.map((c, i) => (i + 1) + '、' + c).join('、'));
   focusEl(chs.firstChild);
 }
@@ -417,15 +484,15 @@ function answer(i) {
   if (phase !== 'question' || answered) return;
   answered = true; clearTimers();
   const st = STAGES[si]; const ok = i === st.answer;
-  results[si] = ok ? 'ok' : 'ng';
-  $('sheet').classList.remove('show');
+  results[si] = ok ? 'ok' : 'ng'; picks[si] = i;
+  showSheet(false);
   openChat(false, ok ? { cls: 'ok', text: '既読をつけずに分かった' } : { cls: 'ng', text: 'ちがった　こたえは「' + st.choices[st.answer] + '」' });
 }
 function openRead() {
   if (phase !== 'arrive' && phase !== 'question' && phase !== 'waitq') return;
   clearTimers(); answered = true; show($('skiphint'), false);
   results[si] = 'op';
-  $('sheet').classList.remove('show');
+  showSheet(false);
   openChat(true, { cls: 'read', text: '既読がつきました' });
 }
 function msgNode(st, m, key, isNew) {
@@ -438,7 +505,7 @@ function msgNode(st, m, key, isNew) {
   if (st.group === null) nm.appendChild(el('em', '', groupOf(st, m)));
   mb.appendChild(nm);
   if (isSticker(text)) { const s = el('div', 'stk'); s.innerHTML = STK_SVG; s.appendChild(el('span', '', 'スタンプ')); mb.appendChild(s); }
-  else mb.appendChild(el('div', 'bub' + (key ? ' key' : ''), text));
+  else mb.appendChild(jp(el('div', 'bub' + (key ? ' key' : '')), text));
   row.appendChild(mb);
   return row;
 }
@@ -449,7 +516,7 @@ function openChat(read, verdict) {
   phase = read ? 'opened' : 'reveal';
   show($('openbtn'), false); show($('chatnote'), false);
   $('chead').textContent = st.group === null ? '営業二課 ／ いつもの4人' : st.group;
-  const v = $('verdict'); v.tabIndex = -1; v.className = verdict.cls; v.textContent = verdict.text; show(v, true);
+  const v = $('verdict'); v.tabIndex = -1; v.className = verdict.cls; v.textContent = ''; jp(v, verdict.text); show(v, true);
   const box = $('msgs'); box.innerHTML = '';
   st.msgs.forEach((m) => box.appendChild(msgNode(st, m, keyOf(st, m), false)));
   show($('chat'), true);
@@ -499,6 +566,42 @@ function adv() {
   si++; showPremise();
 }
 function commentFor(n) { for (const [min, t] of COMMENTS) if (n >= min) return t; return COMMENTS[3][1]; }
+// The picture to send: this round as a stack of notifications. A right answer is never written out,
+// so the friend who receives it can still play; a wrong one shows what this player chose.
+function photo(n, comment) {
+  const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 800;
+  const c = cv.getContext('2d');
+  const F = "'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif";
+  const rect = (x, y, w, h, r, fill) => { c.fillStyle = fill; c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); c.fill(); };
+  const write = (t, x, y, size, color, weight = 700, max) => { c.fillStyle = color; c.font = weight + ' ' + size + 'px ' + F; c.fillText(t, x, y, max); };
+  const [sky, band, ground] = PALETTES[0];
+  c.fillStyle = sky; c.fillRect(0, 0, 1280, 800);
+  c.fillStyle = band; c.fillRect(0, 500, 1280, 130);
+  c.fillStyle = ground; c.fillRect(0, 630, 1280, 170);
+  c.textBaseline = 'alphabetic'; c.textAlign = 'center';
+  write('22:41', 250, 150, 112, '#f6f3ec', 200);
+  rect(40, 210, 420, 550, 30, '#f4f1ea');
+  write('既読をつけずに', 250, 280, 44, '#23272b', 800);
+  write(n + ' / 6', 250, 470, 140, '#23272b', 300);
+  write('開かずに分かった', 250, 525, 28, '#4b5258');
+  const lines = comment.indexOf('、') > 0 ? [comment.slice(0, comment.indexOf('、') + 1), comment.slice(comment.indexOf('、') + 1)] : [comment];
+  lines.forEach((t, i) => write(t, 250, 640 + i * 46, 30, '#23272b', 700, 380));
+  c.textAlign = 'left';
+  const opened = results.filter((r) => r === 'op').length;
+  STAGES.forEach((st, i) => {
+    const y = 40 + i * 122;
+    const r = results[i];
+    rect(500, y, 740, 108, 24, '#f4f3ee');
+    rect(522, y + 26, 56, 56, 14, r === 'ok' ? '#3f6b52' : r === 'ng' ? '#a0432f' : '#73797d');
+    c.textAlign = 'center';
+    write(r === 'ok' ? '○' : r === 'ng' ? '×' : '開', 550, y + 65, 32, '#fff', 800);
+    c.textAlign = 'left';
+    write('第' + (i + 1) + '話　' + st.title, 600, y + 45, 28, '#23272b', 700, 610);
+    write(r === 'ok' ? '既読をつけずに分かった' : r === 'ng' ? '「' + st.choices[picks[i]] + '」と答えて、はずれ' : '開いて読んだ（既読）', 600, y + 84, 26, r === 'ok' ? '#2f5a41' : r === 'ng' ? '#8c2f1d' : '#62676b', 500, 610);
+  });
+  if (!opened) { c.textAlign = 'center'; write('一度も開いていない', 250, 580, 26, '#2f5a41'); }
+  return cv.toDataURL('image/jpeg', 0.86);
+}
 function showResult() {
   phase = 'result';
   const n = results.filter((r) => r === 'ok').length;
@@ -508,12 +611,18 @@ function showResult() {
     lsSet(SLUG + ':best', String(best));
     try { localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label: '既読なしで ' + best + ' / 6', updatedAt: Date.now() })); } catch (e) {}
   }
-  try { if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text: '既読をつけずに分かったのは ' + n + ' / 6。\n' + cm + '\nあなたは、開かずに何通わかる？' }, location.origin); } catch (e) {}
+  try {
+    if (window.parent !== window) {
+      const msg = { type: 'arcade:result', slug: SLUG, text: '既読をつけずに分かったのは ' + n + ' / 6。\n' + cm + '\nあなたは、開かずに何通わかる？' };
+      try { msg.image = photo(n, cm); } catch (e) {}
+      window.parent.postMessage(msg, location.origin);
+    }
+  } catch (e) {}
   show($('chat'), false);
-  setPalette(0); $('clock').textContent = '22:41'; $('banners').innerHTML = ''; $('st').textContent = '';
+  setPalette(0); $('clock').textContent = '22:41'; $('banners').innerHTML = ''; $('st').textContent = ''; show($('openbtn'), false);
   const c = $('rcard'); c.innerHTML = '';
   const sc = el('div', 'score', '既読をつけずに分かったのは'); sc.tabIndex = -1; sc.appendChild(el('b', '', n + ' / 6')); c.appendChild(sc);
-  c.appendChild(el('div', 'cmt', cm));
+  c.appendChild(jp(el('div', 'cmt'), cm));
   const rows = el('div', 'rows');
   STAGES.forEach((s, i) => {
     const r = results[i];

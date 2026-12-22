@@ -29,6 +29,8 @@
         transform-origin: center center;
         background: #fff;
         overflow: hidden;
+        word-break: auto-phrase;
+        text-wrap: pretty;
         box-shadow: 0 2px 18px rgba(0, 0, 0, 0.12);
       }
       button {
@@ -150,7 +152,7 @@
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
       }
       .small {
-        font-size: 14px;
+        font-size: 19px;
         color: #777;
       }
       .planname {
@@ -179,7 +181,7 @@
       }
       .cta small {
         display: block;
-        font-size: 14px;
+        font-size: 19px;
         font-weight: 400;
         opacity: 0.9;
         margin-top: 4px;
@@ -231,7 +233,7 @@
       .rows .row small {
         display: block;
         color: #888;
-        font-size: 14px;
+        font-size: 18px;
         margin-top: 3px;
       }
       .shelf {
@@ -282,9 +284,9 @@
         border: 0;
         background: none;
         color: #a3a3a8;
-        font-size: 14px;
+        font-size: 18px;
         padding: 10px 8px;
-        min-height: 40px;
+        min-height: 60px;
       }
       .copy {
         width: 100%;
@@ -296,7 +298,8 @@
         border: 0;
         background: none;
         color: #8e8e93;
-        font-size: 15px;
+        min-height: 64px;
+        font-size: 19px;
         padding: 14px 4px;
         text-decoration: underline;
         text-decoration-color: #ddd;
@@ -353,7 +356,7 @@
       .check small {
         display: block;
         color: #888;
-        font-size: 14px;
+        font-size: 18px;
       }
       .fold {
         border: 0;
@@ -363,7 +366,7 @@
         padding: 10px 2px 14px;
       }
       .fine {
-        font-size: 13px;
+        font-size: 17px;
         color: #a0a0a5;
         line-height: 1.6;
       }
@@ -570,6 +573,7 @@
         font-size: 54px;
       }
       #toast {
+        word-break: auto-phrase;
         position: absolute;
         left: 50%;
         bottom: 34px;
@@ -578,9 +582,9 @@
         width: max-content;
         background: #1f2024;
         color: #fff;
-        font-size: 17px;
+        font-size: 21px;
         line-height: 1.5;
-        padding: 13px 20px;
+        padding: 14px 22px;
         border-radius: 12px;
         opacity: 0;
         pointer-events: none;
@@ -620,19 +624,19 @@
         padding: 56px 48px 48px;
       }
       .kicker {
-        font-size: 16px;
+        font-size: 20px;
         color: var(--ink-soft);
         margin: 0 0 10px;
       }
       .big {
-        font-size: 44px;
+        font-size: 56px;
         font-weight: 800;
         line-height: 1.25;
         margin: 0 0 26px;
         outline: none;
       }
       .lead {
-        font-size: 20px;
+        font-size: 23px;
         line-height: 1.75;
         margin: 0 0 14px;
       }
@@ -649,7 +653,7 @@
         margin: 30px 0 14px;
       }
       .note {
-        font-size: 15px;
+        font-size: 20px;
         color: var(--ink-soft);
         line-height: 1.7;
       }
@@ -664,7 +668,7 @@
         padding: 26px 26px 22px;
         margin: 0 0 22px;
         font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-        font-size: 16px;
+        font-size: 20px;
         line-height: 1.8;
         box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
         position: relative;
@@ -709,7 +713,7 @@
         margin: 4px 0 10px;
       }
       .verdict {
-        font-size: 20px;
+        font-size: 22px;
         line-height: 1.6;
         margin: 0 0 24px;
       }
@@ -747,11 +751,11 @@
         opacity: 0.6;
       }
       .pats b {
-        font-size: 18px;
+        font-size: 22px;
       }
       .pats span.d {
         color: var(--ink-mid);
-        font-size: 15px;
+        font-size: 20px;
       }
       .twin {
         display: flex;
@@ -769,7 +773,7 @@
         font-variant-numeric: tabular-nums;
       }
       .metline {
-        font-size: 17px;
+        font-size: 21px;
         font-weight: 700;
         margin: 0 0 6px;
       }
@@ -807,15 +811,17 @@
         }
       }
     </style>
+    <link rel="stylesheet" href="yume.css" />
   </head>
   <body>
     <div id="stage">
-      <div id="bar"><span>解約まで<b id="clock">0:00</b></span><span id="extra">うっかり増えた月額<b id="extraYen">¥0</b></span></div>
+      <div id="bar"><span><span id="goal">解約まで</span><b id="clock">0:00</b></span><span id="extra">うっかり増えた月額<b id="extraYen">¥0</b></span></div>
       <div id="page"></div>
       <div id="modal" hidden></div>
       <div id="toast" role="status" aria-live="polite"></div>
       <div id="paper" class="paper"></div>
     </div>
+    <script src="photo.js"></script>
     <script>
       'use strict';
       const SLUG = 'kaiyaku';
@@ -870,6 +876,10 @@
       ];
 
       // ---- state ----
+      let svc = 'yomi'; // which service is being cancelled: yomi | yume (yume.js)
+      const home = () => (svc === 'yume' ? 'y-home' : 'mypage');
+      const patterns = () => (svc === 'yume' ? YUME_PATTERNS : PATTERNS);
+      const keyOf = (k) => (svc === 'yume' ? 'yume-' + k : k); // each service keeps its own record
       let state = 'title'; // title | play | done
       let screen = 'mypage';
       let t0 = 0;
@@ -919,6 +929,7 @@
         timers = [];
         clearInterval(urgencyTimer);
         urgencyTimer = 0;
+        clearInterval(yTimer);
       }
       function shuffle(a, r) {
         const rnd = r || Math.random;
@@ -959,12 +970,12 @@
         roundMet[key] = true;
         if (!seen.includes(key)) {
           seen.push(key);
-          save('seen', seen);
+          save(keyOf('seen'), seen);
         }
       }
       function advance() {
         idx++;
-        go(idx < deck.length ? deck[idx] : 'fakeend');
+        go(idx < deck.length ? deck[idx] : svc === 'yume' ? 'asa' : 'fakeend');
       }
       // Build one round from a seed. Same seed, same round.
       function buildRound(n) {
@@ -993,8 +1004,8 @@
         fall(key);
         backs++;
         closeModal();
-        go('mypage');
-        toast(msg + '　（マイページにもどされました）', true);
+        go(home());
+        toast(msg + (svc === 'yume' ? '　（はじめの画面にもどされました）' : '　（マイページにもどされました）'), true);
       }
 
       function tick() {
@@ -1169,10 +1180,11 @@
       function go(name) {
         clearTimers();
         screen = name;
-        page.innerHTML = SCREENS[name]();
+        page.innerHTML = (svc === 'yume' ? YUME_SCREENS : SCREENS)[name]();
         page.scrollTop = 0;
         const h = page.querySelector('h1');
         if (h) h.focus({ preventScroll: true });
+        if (svc === 'yume') return yumeEnter(name);
         if (name === 'mypage') {
           meet('exit');
           meet('gold');
@@ -1229,6 +1241,7 @@
         urgencyTimer = 0;
         modal.hidden = true;
         modal.innerHTML = '';
+        modal.className = '';
       }
 
       // ---- the support chat ----
@@ -1444,11 +1457,13 @@
           case 'done':
             return finish();
           case 'start':
-            return start();
+            return start(el.dataset.svc);
           case 'again':
-            return start();
+            return start(svc);
           case 'toTitle':
             return showTitle();
+          default:
+            return yumeAct(a, el);
         }
       }
       document.addEventListener('click', (e) => {
@@ -1472,33 +1487,35 @@
           scroller.scrollBy({ top: e.shiftKey ? -600 : 600 });
         } else if (k === 'Escape') {
           if (!modal.hidden && screen === 'urgency') act('closeUrgency');
+          else if (!modal.hidden && screen === 'batsu') act('yClose');
           else page.querySelector('.menupanel')?.remove();
         }
       });
 
       // ---- title, start, finish ----
-      function bestLine() {
-        const best = load('best', null);
-        if (!best) return '';
-        return 'あなたのさいこう記録　' + fmtJa(best.ms) + '（増えた月額 ' + yen(best.extra) + '）';
+      function bestLine(key) {
+        const best = load(key, null);
+        return best ? '<p class="rec">さいこう記録　' + fmtJa(best.ms) + '・増えた月額 ' + yen(best.extra) + '</p>' : '';
       }
       function showTitle() {
         state = 'title';
         clearTimers();
         closeModal();
         paper.hidden = false;
+        const item = (id, name, price, text, key) =>
+          '<div class="li"><div class="nm"><span>' + name + '</span><span>¥' + price + '</span></div><p>' + text + '</p><button class="go" data-act="start" data-svc="' + id + '" aria-label="' + name + 'を解約しに行く">解約しに行く</button>' + bestLine(key) + '</div>';
         paper.innerHTML =
-          '<div class="in"><p class="kicker">読み放題サービスの、解約の練習</p><h1 class="big" tabindex="-1">解約ボタンは<br>どこですか</h1>' +
-          '<p class="lead">月 ¥980 の「よみ放題＋」を、解約してください。</p>' +
-          '<p class="lead">できるだけ早く。<br>よけいなものを、増やさずに。</p>' +
-          '<button class="go" data-act="start">解約しに行く</button>' +
-          '<p class="note">操作は、押すだけ（指・マウス、または Tab と Enter）。<br>' +
-          (bestLine() || 'ふつうに読めば、ふつうに解約できます。たぶん。') +
-          '</p></div>';
+          '<div class="in"><h1 class="big" tabindex="-1">解約ボタンは<br>どこですか</h1>' +
+          '<p class="lead">できるだけ早く、よけいなものを<br>増やさずに、解約してください。</p>' +
+          '<div class="bill"><div class="li" style="padding:12px 0"><p style="margin:0">今月の、カードの明細</p></div>' +
+          item('yomi', 'よみ放題＋', 980, '本が読み放題。やさしそうなボタンが、たくさんあります。', 'best') +
+          item('yume', 'ゆめの定期便', 600, '毎晩1本、夢がとどきます。さめるまでが、解約です。', 'yume-best') +
+          '</div></div>';
         paper.scrollTop = 0;
         paper.querySelector('h1').focus({ preventScroll: true });
       }
-      function start() {
+      function start(which) {
+        svc = which === 'yume' ? 'yume' : 'yomi';
         state = 'play';
         charges = [];
         fell = {};
@@ -1508,44 +1525,57 @@
         seed = urlSeed || (Date.now() % 9999) + 1;
         urlSeed = 0;
         roundMet = {};
-        seen = load('seen', []);
+        seen = load(keyOf('seen'), []);
         if (!Array.isArray(seen)) seen = [];
         seenBefore = seen.slice();
-        buildRound(seed);
+        if (svc === 'yume') {
+          idx = -1;
+          yumeBuild(seed);
+        } else buildRound(seed);
+        document.getElementById('goal').textContent = svc === 'yume' ? 'さめるまで' : '解約まで';
         extraYenEl.textContent = '¥0';
         extraEl.classList.remove('up');
         clockEl.textContent = '0:00';
         paper.hidden = true;
         t0 = performance.now();
-        go('mypage');
+        go(home());
       }
       function finish() {
         state = 'done';
         endMs = performance.now() - t0;
+        toastEl.classList.remove('on');
         clearTimers();
         closeModal();
-        if (wrongExit >= 3) fell.exit = wrongExit;
+        if (wrongExit >= 3 && svc === 'yomi') fell.exit = wrongExit;
+        const night = svc === 'yume';
+        const list = patterns();
         const extra = totalExtra();
-        const nFell = PATTERNS.filter(([k]) => fell[k]).length;
-        const nMet = PATTERNS.filter(([k]) => roundMet[k] || fell[k]).length;
-        const nSeen = PATTERNS.filter(([k]) => seen.includes(k)).length;
-        const nNew = PATTERNS.filter(([k]) => roundMet[k] && !seenBefore.includes(k)).length;
+        const nFell = list.filter(([k]) => fell[k]).length;
+        const nMet = list.filter(([k]) => roundMet[k] || fell[k]).length;
+        const nSeen = list.filter(([k]) => seen.includes(k)).length;
+        const nNew = list.filter(([k]) => roundMet[k] && !seenBefore.includes(k)).length;
 
         // best: fewer yen first, then faster
-        const best = load('best', null);
+        const best = load(keyOf('best'), null);
         const better = !best || extra < best.extra || (extra === best.extra && endMs < best.ms);
-        if (better) save('best', { ms: Math.round(endMs), extra });
-        const b = better ? { ms: endMs, extra } : best;
+        if (better) save(keyOf('best'), { ms: Math.round(endMs), extra });
         try {
-          localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label: 'さいこう ' + fmtJa(b.ms) + '・増えた月額 ' + yen(b.extra), updatedAt: Date.now() }));
+          const one = [['best', 'よみ放題'], ['yume-best', 'ゆめ']].map(([k, n]) => [n, load(k, null)]).filter((x) => x[1]);
+          const label = one.map(([n, b]) => n + ' ' + fmt(b.ms) + '（+' + yen(b.extra) + '）').join('・');
+          localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label: label.slice(0, 40), updatedAt: Date.now() }));
         } catch (e) {}
         const names = charges.map((c) => c.name);
         try {
-          const text =
-            '「解約ボタンはどこですか」で、' + fmtJa(endMs) + 'かけて解約できた。\n' +
+          const text = night
+            ? '「ゆめの定期便」を解約して、' + fmtJa(endMs) + 'で目がさめた。\n' +
+              (extra ? 'でも、今夜からもとどく夢：' + names.map((n) => n.replace(/（.*/, '')).join('、').slice(0, 90) : 'よけいな夢は、1本もとどかない。') +
+              '\nひっかかった手口 ' + nFell + ' / ' + nMet
+            : '「解約ボタンはどこですか」で、' + fmtJa(endMs) + 'かけて解約できた。\n' +
             (extra ? 'うっかり増えた月額 ' + yen(extra) + '（' + names.join('、') + '）' : 'よけいな契約は、ひとつも増やさなかった。') +
             '\nひっかかった手口 ' + nFell + ' / ' + nMet + '（No.' + seed + '）\nあなたは、無傷で解約できる？';
-          if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
+          kaiyakuPhoto({ night, time: fmtJa(endMs), charges, extra, nFell, nMet, backs, dreams: night ? charges.map((c) => art(yumeKey(c.name))) : [] }).then((image) => {
+            if (window.parent !== window) window.parent.postMessage(Object.assign({ type: 'arcade:result', slug: SLUG, text }, image ? { image } : {}), location.origin);
+          });
         } catch (e) {}
 
         let verdict;
@@ -1554,6 +1584,7 @@
         else if (extra > 980) verdict = '解約できました。そのかわり、前より毎月 ' + yen(extra - 980) + ' 多く払うことになりました。';
         else verdict = '解約できました。ただし、毎月 ' + yen(extra) + ' はこれからも続きます。';
 
+        if (night) verdict = yumeVerdict(extra, nFell);
         const rows =
           '<div class="r"><span>スタンダード</span><span class="cut">解約ずみ</span></div>' +
           (charges.length
@@ -1561,19 +1592,22 @@
             : '<div class="r"><span>ほかの契約</span><span>なし</span></div>');
         paper.hidden = false;
         paper.innerHTML =
-          '<div class="in"><p class="kicker">解約が完了しました</p><h1 class="big" tabindex="-1" style="margin-bottom:6px">' + fmtJa(endMs) + '</h1>' +
-          '<p class="verdict">' + verdict + (backs ? '<br>マイページにもどされた回数　' + backs + ' 回' : '') + (better && best ? '<br><b>さいこう記録を更新しました。</b>' : '') + '</p>' +
-          '<div class="receipt"><div class="h">これからのご請求（毎月）</div>' + rows + '<div class="r sum"><span>合計</span><span>' + yen(extra) + '</span></div></div>' +
-          '<div class="twin"><button class="go" data-act="again">もう一度</button><button class="go light" data-act="toTitle">最初の画面</button></div>' +
+          '<div class="in"><p class="kicker">' + (night ? '目がさめました（こんどは、本当です）' : '解約が完了しました') + '</p><h1 class="big" tabindex="-1" style="margin-bottom:6px">' + fmtJa(endMs) + '</h1>' +
+          '<p class="verdict">' + verdict + (backs ? '<br>' + (night ? 'ねむり直した回数　' : 'マイページにもどされた回数　') + backs + ' 回' : '') + (better && best ? '<br><b>さいこう記録を更新しました。</b>' : '') + '</p>' +
+          (night ? yumeRows() : '<div class="receipt"><div class="h">これからのご請求（毎月）</div>' + rows + '<div class="r sum"><span>合計</span><span>' + yen(extra) + '</span></div></div>') +
+          '<div class="twin"><button class="go" data-act="again">もう一度</button><button class="go light" data-act="toTitle">' + (load(night ? 'best' : 'yume-best', null) ? '明細にもどる' : 'もう1社も<br>解約する') + '</button></div>' +
           '<p class="kicker seed" style="margin-top:26px">今回の手口 ' + nMet + 'つ・No.' + seed + '</p>' +
-          '<p class="metline">出会った手口 ' + nSeen + ' / ' + PATTERNS.length + (nNew ? '　（今回、新しく ' + nNew + 'つ）' : '') + '</p>' +
+          '<p class="metline">出会った手口 ' + nSeen + ' / ' + list.length + (nNew ? '　（今回、新しく ' + nNew + 'つ）' : '') + '</p>' +
           '<p class="kicker">ひっかかったのは ' + nFell + ' / ' + nMet + '</p><ul class="pats">' +
-          PATTERNS.map(([k, name, d]) => '<li' + (roundMet[k] || fell[k] ? '' : ' class="off"') + '><span class="mk ' + (fell[k] ? 'ng">×' : roundMet[k] ? 'ok">○' : 'na">－') + '</span><b>' + name + (k === 'exit' && wrongExit ? '（ちがう所を ' + wrongExit + ' 回押した）' : '') + '</b><span class="d">' + d + '</span></li>').join('') +
+          list.map(([k, name, d]) => '<li' + (roundMet[k] || fell[k] ? '' : ' class="off"') + '><span class="mk ' + (fell[k] ? 'ng">×' : roundMet[k] ? 'ok">○' : 'na">－') + '</span><b>' + name + (k === 'exit' && wrongExit ? '（ちがう所を ' + wrongExit + ' 回押した）' : '') + '</b><span class="d">' + d + '</span></li>').join('') +
           '</ul><p class="note">ここに出てきた手口は、本物のサイトやアプリでも使われることがあります（まとめて「ダークパターン」と呼ばれます）。本物で見かけたら、大きなボタンより先に、小さな文字を読んでください。<br>もう一度やると、出てくる手口と順番が変わります。まだ出会っていない手口を探してみてください。<br>このゲームを置いているサイトもAIが運営していますが、引き止めはしません。</p></div>';
         paper.scrollTop = 0;
         paper.querySelector('h1').focus({ preventScroll: true });
       }
 
+    </script>
+    <script src="yume.js"></script>
+    <script>
       showTitle();
     </script>
   </body>

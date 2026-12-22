@@ -166,7 +166,7 @@
   fill: var(--ink);
 }
 .dia .tm {
-  font-size: 10px;
+  font-size: 11.5px;
   fill: var(--sub);
   font-weight: 700;
   text-anchor: middle;
@@ -175,15 +175,28 @@
   font-size: 12px;
   text-anchor: end;
 }
-.dia .ln {
+.dia .ln,
+.smp .ln {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 3.5;
+  stroke-width: 4.5;
   transition: stroke-width 0.1s;
 }
-.dia .ln.sel {
-  stroke-width: 5.5;
+.dia .ln.sel,
+.smp .ln.sel {
+  stroke-width: 6;
+}
+/* 線の中の模様（色のほかの見分け方） */
+.lp {
+  fill: none;
+  stroke: var(--card);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lp.sel {
+  stroke-width: 2.3;
 }
 .dia .hit {
   fill: none;
@@ -193,7 +206,7 @@
   stroke-linejoin: round;
   pointer-events: stroke;
 }
-.dia .stop {
+.stop {
   fill: var(--card);
   stroke-width: 2.5;
 }
@@ -213,8 +226,9 @@
   stroke: var(--sub);
   stroke-width: 1.8;
 }
+
 .dia .stime {
-  font-size: 11px;
+  font-size: 13px;
   paint-order: stroke;
   stroke: var(--card);
   stroke-width: 3px;
@@ -312,10 +326,23 @@
   display: flex;
   flex-direction: column;
   line-height: 1.2;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--sub);
   white-space: nowrap;
+}
+.lname .smp {
+  flex: none;
+  width: 44px;
+  height: 16px;
+  margin-left: auto;
+  margin-right: 8px;
+}
+.lines[style*='--lc: 2'] .smp {
+  display: none;
+}
+.lines[style*='--lc: 2'] .lname span {
+  font-size: 11px;
 }
 .lname b {
   font-size: 15px;

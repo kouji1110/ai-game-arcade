@@ -1,0 +1,86 @@
+/* 2社目「ゆめの定期便」: a night-coloured service. Sizes are for the 600-wide stage (0.65x on a phone). */
+.yume { background: #1d2340; color: #eceafc; min-height: 100%; box-sizing: border-box; position: relative; }
+.yume main { padding: 24px 28px 48px; }
+.yume h1 { font-size: 32px; font-weight: 800; margin: 4px 0 16px; line-height: 1.35; word-break: auto-phrase; overflow-wrap: anywhere; }
+.y-top { color: #eceafc; position: sticky; top: 0; z-index: 2; height: 68px; background: #161b33; display: flex; align-items: center; gap: 12px; padding: 0 22px; }
+.y-top b { font-size: 24px; font-weight: 800; }
+.y-top .moon { width: 30px; height: 30px; }
+.y-top time { margin-left: auto; font-size: 21px; color: #c5c3e4; font-variant-numeric: tabular-nums; }
+.y-card { background: #2a3158; border-radius: 22px; overflow: hidden; margin: 0 0 18px; }
+.y-card svg { display: block; width: 100%; height: auto; }
+.y-card .t { padding: 16px 22px 20px; font-size: 21px; line-height: 1.5; color: #c5c3e4; }
+.y-card .t b { display: block; font-size: 27px; color: #fff; }
+.y-btn { display: block; width: 100%; border: 0; border-radius: 40px; min-height: 80px; padding: 14px 24px; margin: 0 0 14px; background: #ffd873; color: #2b2300; font-size: 25px; font-weight: 800; line-height: 1.35; }
+.y-btn small { display: block; font-size: 20px; font-weight: 500; margin-top: 2px; }
+.y-btn:active { background: #f3c650; }
+.y-sub { display: block; width: 100%; min-height: 70px; border: 0; border-radius: 40px; background: #343c69; color: #d5d3ee; font-size: 22px; padding: 12px 22px; margin: 0 0 14px; }
+.y-links { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 26px; }
+.y-links button, .y-faint { border: 0; background: none; color: #9a9cc6; font-size: 20px; min-height: 68px; padding: 10px 14px; }
+.y-faint { color: #8488b8; display: block; margin: 0 auto; }
+.y-say { display: flex; align-items: center; gap: 14px; margin: 0 0 20px; }
+.y-say svg { width: 84px; height: 72px; flex: none; }
+.y-say p { margin: 0; background: #2a3158; border-radius: 20px; padding: 14px 20px; font-size: 21px; line-height: 1.55; color: #e4e2f7; word-break: auto-phrase; overflow-wrap: anywhere; }
+.y-dots { display: flex; gap: 8px; margin: 0 0 20px; }
+.y-dots span { flex: 1; height: 8px; border-radius: 4px; background: #343c69; }
+.y-dots span.on { background: #ffd873; }
+.y-fine { font-size: 20px; line-height: 1.6; color: #a9abd2; margin: 10px 0 16px; }
+
+/* buttons that turn over in their sleep */
+.y-swap { position: relative; height: 224px; margin-top: 26px; }
+.y-swap button { position: absolute; left: 0; top: 0; height: 100px; margin: 0; transition: transform 0.28s; font-size: 28px; }
+.y-swap button.low { transform: translateY(122px); }
+.y-swap .no { background: #ffd873; }
+.y-swap .ok { background: #ffd873; color: #2b2300; font-weight: 800; }
+
+/* the dark room */
+.y-room { position: relative; height: 470px; border-radius: 24px; background: #3a4374; overflow: hidden; touch-action: none; cursor: none; --x: 270px; --y: 90px; }
+.y-room .dark { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--x) var(--y), transparent 88px, #0b0e1d 90px); }
+.y-room button { position: absolute; width: 190px; height: 76px; border: 0; border-radius: 38px; background: #ffd873; color: #2b2300; font-size: 23px; font-weight: 800; cursor: none; }
+.y-room .bit { position: absolute; font-size: 20px; color: #dcdaf5; pointer-events: none; }
+
+.y-q { background: #2a3158; border-radius: 24px; padding: 40px 24px; min-height: 90px; display: grid; place-content: center; text-align: center; font-size: 30px; font-weight: 800; line-height: 1.5; margin: 0 0 22px; word-break: keep-all; }
+.y-yn { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.y-yn button { margin: 0; }
+.y-sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 70px; border: 0; background: #2a3158; color: #eceafc; font-size: 22px; padding: 8px 18px 8px 22px; margin: 0 0 8px; border-radius: 18px; text-align: left; }
+.y-sw i { font-style: normal; font-size: 20px; font-weight: 800; border-radius: 30px; padding: 9px 18px; background: #6d74a8; color: #fff; }
+.y-sw[aria-checked='false'] i { background: #141933; color: #a9abd2; }
+.y-num { font-size: 110px; font-weight: 800; text-align: center; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.y-num small { font-size: 26px; margin-left: 6px; }
+.y-news { text-align: center; font-size: 21px; min-height: 34px; color: #ffd873; margin: 4px 0 24px; }
+.y-four { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.y-four button { border: 0; padding: 0 0 12px; background: #2a3158; color: #fff; border-radius: 18px; overflow: hidden; font-size: 20px; line-height: 1.35; }
+.y-four svg { display: block; width: 100%; height: auto; margin-bottom: 10px; }
+
+#modal.night { background: #0b0e1df0; flex-direction: column; gap: 10px; }
+#modal .y-ad { position: relative; width: 500px; background: #fff; color: #222; border-radius: 26px; overflow: hidden; text-align: center; }
+#modal .y-ad svg { display: block; width: 100%; height: auto; }
+#modal .y-ad h2 { font-size: 29px; margin: 18px 0 4px; outline: none; }
+#modal .y-ad p { font-size: 20px; line-height: 1.5; margin: 0 24px 16px; color: #555; }
+#modal .y-ad .fx { position: absolute; right: 14px; top: 14px; width: 74px; height: 74px; border: 0; border-radius: 50%; background: #1d2340; color: #fff; font-size: 38px; line-height: 1; }
+#modal .y-ad .y-btn { width: 440px; margin: 0 auto 24px; }
+#modal .y-faint { color: #9a9cc6; }
+
+/* the false morning */
+.yume.asa { background: #fff3cf; color: #3b2f10; }
+.yume.asa .y-card { background: #fff; }
+.yume.asa .y-card .t { color: #6b5a2c; }
+.yume.asa .y-card .t b { color: #3b2f10; }
+.yume.asa .y-fine { color: #85703a; }
+.yume.asa .y-faint { color: #95804a; }
+.yume.asa .y-clock { font-size: 96px; font-weight: 800; line-height: 1; margin: 12px 0 8px; }
+
+/* bill on the title, dreams on the result */
+.bill { background: var(--card); border-radius: 24px; padding: 12px 26px; margin: 0 0 20px; }
+.bill .li { padding: 20px 0; border-bottom: 2px solid var(--line); }
+.bill .li:last-child { border: 0; }
+.bill .nm { display: flex; justify-content: space-between; align-items: baseline; font-size: 27px; font-weight: 800; }
+.bill .nm span:last-child { font-variant-numeric: tabular-nums; }
+.bill p { margin: 4px 0 14px; font-size: 20px; line-height: 1.55; color: var(--ink-mid); word-break: auto-phrase; overflow-wrap: anywhere; }
+.bill .go { margin: 0; border-radius: 40px; padding: 18px; }
+.bill .rec { margin: 12px 0 0; }
+.dreams { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 22px; }
+.dreams > div { background: #1d2340; color: #fff; border-radius: 18px; overflow: hidden; }
+.dreams svg { display: block; width: 100%; height: auto; }
+.dreams p { margin: 0; padding: 10px 14px 14px; font-size: 20px; line-height: 1.4; font-weight: 700; }
+.dreams p small { display: block; font-size: 20px; font-weight: 400; color: #c5c3e4; }
+.dreams > div:only-child { grid-column: span 2; }

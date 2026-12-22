@@ -30,26 +30,14 @@
 
       const SLUG = 'oyasumi-danchi';
       const KIDS = new URLSearchParams(location.search).get('kodomo') === '1';
-      const W = 360;
-      const H = 640;
-      const SERIF = '"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif';
+      let W = 360;
+      let H = 640;
       const SANS = '"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif';
 
       const canvas = document.getElementById('game');
-      const ctx = canvas.getContext('2d');
+      let ctx = canvas.getContext('2d');
       let scale = 1;
-      let offsetX = 0;
-      let offsetY = 0;
-      function resize() {
-        const dpr = window.devicePixelRatio || 1;
-        canvas.width = Math.max(1, Math.round(window.innerWidth * dpr));
-        canvas.height = Math.max(1, Math.round(window.innerHeight * dpr));
-        scale = Math.min(canvas.width / W, canvas.height / H);
-        offsetX = (canvas.width - W * scale) / 2;
-        offsetY = (canvas.height - H * scale) / 2;
-      }
-      window.addEventListener('resize', resize);
-      resize();
+      let cssK = 1;
 
       // ---- Storage (always inside try/catch) ----
       function load(key, fallback) {
@@ -123,27 +111,47 @@
         },
       };
 
-      // ---- Layout: a five-floor apartment block, three windows per floor ----
+      // ---- Layout: a five-floor apartment block, three flats per floor, plus a stairwell ----
+      // The logical size follows the window: a tall phone gets more sky and taller floors,
+      // a wide screen gets more town on both sides. Nothing is letterboxed.
       const COLS = 3;
       const ROWS = 5;
-      const WIN_W = 78;
-      const WIN_H = 60;
-      const BX = 22; // building left
-      const BW = W - BX * 2;
-      const BTOP = 150;
-      const GROUND = 598;
-      const PITCH_X = (BW - COLS * WIN_W) / (COLS + 1);
-      const PITCH_Y = 86;
-      function winRect(i) {
-        const c = i % COLS;
-        const r = Math.floor(i / COLS);
-        return {
-          x: BX + PITCH_X + c * (WIN_W + PITCH_X),
-          y: BTOP + 22 + r * PITCH_Y,
-          w: WIN_W,
-          h: WIN_H,
-        };
+      const CELL_W = 100;
+      const STAIR_W = 42;
+      const BW = STAIR_W + COLS * CELL_W + 8;
+      let BX, BTOP, GROUND, PY;
+      function layout(w, h) {
+        W = w;
+        H = h;
+        GROUND = H - 58;
+        PY = Math.max(74, Math.min(102, (GROUND - 122) / ROWS));
+        BTOP = GROUND - 12 - ROWS * PY;
+        BX = Math.round((W - BW) / 2);
       }
+      function cellRect(i) {
+        return { x: BX + STAIR_W + (i % COLS) * CELL_W, y: BTOP + 6 + Math.floor(i / COLS) * PY, w: CELL_W, h: PY };
+      }
+      function winRect(i) {
+        const c = cellRect(i);
+        return { x: c.x + 7, y: c.y + 7, w: CELL_W - 14, h: PY - 27 };
+      }
+      function resize() {
+        const dpr = window.devicePixelRatio || 1;
+        const cw = Math.max(1, window.innerWidth);
+        const ch = Math.max(1, window.innerHeight);
+        canvas.width = Math.round(cw * dpr);
+        canvas.height = Math.round(ch * dpr);
+        const tall = (ch / cw) * 360;
+        if (tall >= 560) layout(360, tall);
+        else layout((560 * cw) / ch, 560);
+        scale = canvas.width / W;
+        cssK = cw / W;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+      /** A letter size in logical units that never gets smaller than 13px on the screen. */
+      const fs = (n) => Math.max(n, 13 / cssK);
+      const touchOnly = window.matchMedia('(hover: none)').matches;
 
       // Who lives behind each curtain. `line` is what they say if you press too early.
       const PEOPLE = {
@@ -214,6 +222,8 @@
           seed: Math.random() * 10,
           shake: 0,
           crying: 0, // baby: seconds left before the neighbours wake
+          slept: 0, // hours, for the picture at the end
+          woken: 0, // times the player woke them
         }));
       }
 
@@ -236,9 +246,8 @@
       }
 
       function say(i, text, color) {
-        const r = winRect(i);
         bubbles = bubbles.filter((b) => b.i !== i);
-        bubbles.push({ i, text, x: r.x + r.w / 2, y: r.y - 2, age: 0, color: color || '#fffaf0' });
+        bubbles.push({ i, text, age: 0, color: color || '#fffaf0' });
       }
 
       function setBusy(w, len) {
@@ -296,6 +305,7 @@
             return;
           }
           wokeUp++;
+          w.woken++;
           chain = 0;
           sfx.wake();
           wake(w, w.who === 'cat' ? 'にゃ？' : w.who === 'baby' ? 'えーん' : '……なに？');
@@ -304,7 +314,7 @@
 
       function pressSky(x, y) {
         // Pressing the sky always does something: the moon blinks, or a star falls.
-        if (Math.hypot(x - (292 - nightK() * 30), y - (66 + nightK() * 30)) < 30) {
+        if (Math.hypot(x - moonPos().x, y - moonPos().y) < 30) {
           moonBlink = 0.5;
           sfx.star();
           return;
@@ -318,9 +328,8 @@
 
       function windowAt(x, y) {
         for (let i = 0; i < COLS * ROWS; i++) {
-          const r = winRect(i);
-          const pad = PITCH_X / 2;
-          if (x >= r.x - pad && x <= r.x + r.w + pad && y >= r.y - 12 && y <= r.y + r.h + 14) return i;
+          const c = cellRect(i);
+          if (x >= c.x && x < c.x + c.w && y >= c.y && y < c.y + c.h) return i;
         }
         return -1;
       }
@@ -351,15 +360,21 @@
         sfx.dawn();
         if (!KIDS) {
           try {
-            if (window.parent !== window)
+            if (window.parent !== window) {
+              let image;
+              try {
+                image = photo();
+              } catch (e) {}
               window.parent.postMessage(
                 {
+                  image,
                   type: 'arcade:result',
                   slug: SLUG,
                   text: `おやすみ団地 15人で ねむった時間 ${hours.toFixed(1)}時間（ひとり平均 ${(hours / 15).toFixed(1)}時間）\nおやすみ ${goodnights}回・おこしてしまった ${wokeUp}回\n${remark}\nあなたの団地は 何時間 ねむれる？`,
                 },
                 location.origin
               );
+            }
           } catch (e) {}
         }
       }
@@ -369,11 +384,10 @@
         const rect = canvas.getBoundingClientRect();
         const dpr = canvas.width / rect.width;
         return {
-          x: ((e.clientX - rect.left) * dpr - offsetX) / scale,
-          y: ((e.clientY - rect.top) * dpr - offsetY) / scale,
+          x: ((e.clientX - rect.left) * dpr) / scale,
+          y: ((e.clientY - rect.top) * dpr) / scale,
         };
       }
-      const BTN_SOUND = { x: W - 46, y: H - 38, w: 36, h: 30 };
       function inRect(p, r) {
         return p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
       }
@@ -388,12 +402,17 @@
         canvas.focus();
         const p = toLogical(e);
         showCursor = false;
-        if (inRect(p, BTN_SOUND)) {
+        if (state !== 'playing' && inRect(p, soundRect())) {
           toggleSound();
           return;
         }
         if (state === 'title') {
-          startGame();
+          if (inRect(p, startRect())) startGame();
+          else {
+            const i = windowAt(p.x, p.y);
+            if (i >= 0) pressTitle(i);
+            else if (p.y < BTOP) pressSky(p.x, p.y);
+          }
           return;
         }
         if (state === 'paused') {
@@ -485,6 +504,7 @@
           if (w.state === 'dark') {
             dark++;
             sleepHours += hoursPerSec * dt;
+            w.slept += hoursPerSec * dt;
             if (Math.random() < wakeRate() * dt) {
               const why = { cat: 'にゃ', baby: 'えーん', child: 'トイレ……', grandpa: 'のど かわいた', grandma: 'あら、目が さめた' }[w.who] || '';
               wake(w, why);
@@ -549,539 +569,916 @@
         return 'rgb(' + pa.map((v, i) => Math.round(v + (pb[i] - v) * k)).join(',') + ')';
       }
 
-      const STARS = Array.from({ length: 34 }, (_, i) => ({
-        x: (i * 97.3) % W,
-        y: 8 + ((i * 53.7) % 128),
-        r: i % 5 === 0 ? 1.4 : 0.8,
-        p: i * 0.7,
-      }));
+      function box(x, y, w, h, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, w, h);
+      }
+      function disc(x, y, r, color) {
+        if (color) ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      function poly(pts, color) {
+        if (color) ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(pts[0], pts[1]);
+        for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+        ctx.closePath();
+        ctx.fill();
+      }
+      function line(pts, color, width) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.moveTo(pts[0], pts[1]);
+        for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+        ctx.stroke();
+      }
+      function pill(x, y, w, h, color) {
+        const r = Math.min(h / 2, w / 2);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.fill();
+      }
+      function text(str, x, y, size, color, align, weight) {
+        ctx.font = `${weight || 800} ${size}px ${SANS}`;
+        ctx.textAlign = align || 'center';
+        ctx.fillStyle = color;
+        ctx.fillText(str, x, y);
+      }
+
+      // A long flat-bottomed cloud, drawn as one outline.
+      function cloud(x, y, w, color) {
+        const h = w * 0.2;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.bezierCurveTo(x + w * 0.02, y - h * 0.5, x + w * 0.18, y - h * 0.55, x + w * 0.26, y - h * 0.45);
+        ctx.bezierCurveTo(x + w * 0.32, y - h * 1.15, x + w * 0.55, y - h * 1.1, x + w * 0.6, y - h * 0.55);
+        ctx.bezierCurveTo(x + w * 0.72, y - h * 0.8, x + w * 0.86, y - h * 0.45, x + w * 0.84, y - h * 0.3);
+        ctx.quadraticCurveTo(x + w, y - h * 0.25, x + w * 1.08, y);
+        ctx.closePath();
+        ctx.fill();
+      }
 
       function drawSky(now) {
         const k = nightK();
         // Dawn colours only in the last tenth of the night (and on the results screen).
         const dawn = state === 'over' ? Math.min(1, (now - overAt) / 1600) : Math.max(0, (k - 0.9) * 10);
-        const g = ctx.createLinearGradient(0, 0, 0, GROUND);
-        g.addColorStop(0, lerpColor('#141a2b', '#5b6f93', dawn));
-        g.addColorStop(0.6, lerpColor('#1d2538', '#c89a86', dawn));
-        g.addColorStop(1, lerpColor('#262c3c', '#e9c49a', dawn));
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, W, H);
-        for (const s of STARS) {
-          const tw = 0.55 + 0.45 * Math.sin(now / 700 + s.p);
-          ctx.globalAlpha = tw * (1 - dawn);
-          ctx.fillStyle = '#f1ead8';
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-          ctx.fill();
+        box(0, 0, W, H, lerpColor('#17203a', '#8fa3c4', dawn));
+        box(0, GROUND - (GROUND - BTOP) * 0.45, W, H, lerpColor('#1e2946', '#e0a58c', dawn));
+        for (let i = 0; i < 46; i++) {
+          const x = (i * 97.3 + 11) % W;
+          const y = 8 + ((i * 53.7) % (BTOP + 80));
+          ctx.globalAlpha = (0.55 + 0.45 * Math.sin(now / 700 + i * 0.7)) * (1 - dawn);
+          disc(x, y, i % 5 === 0 ? 1.5 : 0.8, '#f1ead8');
         }
         ctx.globalAlpha = 1;
-        // Moon sinks across the night.
-        const mx = state === 'title' ? 312 : 292 - k * 30;
-        const my = state === 'title' ? 112 : 66 + k * 30;
+        const m = moonPos();
         ctx.globalAlpha = 1 - dawn * 0.7;
-        ctx.fillStyle = '#efe6cf';
         ctx.save();
         ctx.beginPath();
-        ctx.arc(mx, my, 22, 0, Math.PI * 2);
+        ctx.arc(m.x, m.y, 20, 0, Math.PI * 2);
         ctx.clip();
         ctx.beginPath();
-        ctx.rect(mx - 30, my - 30, 60, 60);
-        ctx.arc(mx + 9, my - 6, 19, 0, Math.PI * 2);
+        ctx.rect(m.x - 30, m.y - 30, 60, 60);
+        ctx.arc(m.x + 9, m.y - 5, 17, 0, Math.PI * 2);
+        ctx.fillStyle = '#f4e9c8';
         ctx.fill('evenodd');
         ctx.restore();
         if (moonBlink > 0 || wasAllDark) {
-          // A sleepy face on the crescent.
-          ctx.strokeStyle = '#7b6f58';
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.arc(mx - 12, my - 2, 3, 0.1 * Math.PI, 0.9 * Math.PI);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(mx - 10, my + 9, 2.5, 0, Math.PI);
-          ctx.stroke();
+          line([m.x - 14, m.y - 1, m.x - 11, m.y + 1, m.x - 8, m.y - 1], '#7b6f58', 1.4);
+          disc(m.x - 9, m.y + 9, 2, '#7b6f58');
         }
+        const drift = (now / 900) % (W + 200);
+        cloud((drift + W * 0.1) % (W + 200) - 140, BTOP - 34, 120, lerpColor('#2a3658', '#f3c7ae', dawn));
+        cloud((drift * 0.6 + W * 0.75) % (W + 200) - 140, BTOP + PY * 1.7, 150, lerpColor('#27335a', '#eeb8a2', dawn));
         ctx.globalAlpha = 1;
         if (shooting) {
           const t = shooting.age / 0.9;
           const x = shooting.x - t * 120;
           const y = shooting.y + t * 50;
-          const tail = ctx.createLinearGradient(x, y, x + 46, y - 19);
-          tail.addColorStop(0, 'rgba(255,250,232,' + (1 - t) + ')');
-          tail.addColorStop(1, 'rgba(255,250,232,0)');
-          ctx.strokeStyle = tail;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(x, y);
-          ctx.lineTo(x + 46, y - 19);
-          ctx.stroke();
+          ctx.globalAlpha = Math.max(0, 1 - t);
+          line([x, y, x + 36, y - 15], '#fffae8', 2);
         }
         for (const s of sparks) {
           ctx.globalAlpha = 1 - s.age / s.life;
-          ctx.fillStyle = '#fff6da';
-          ctx.fillRect(s.x - 1, s.y - 1, 2, 2);
+          box(s.x - 1.5, s.y - 1.5, 3, 3, '#fff6da');
         }
         ctx.globalAlpha = 1;
+        // Other blocks far away.
+        for (let x = -20, i = 0; x < W; x += 74, i++) {
+          const h = 60 + ((i * 47) % 70);
+          box(x, GROUND - h, 62, h, '#202b4a');
+          if (i % 2) box(x + 8, GROUND - h - 7, 16, 7, '#202b4a');
+          for (let j = 0; j < 6; j++)
+            if ((i * 7 + j * 5) % 11 < 3) box(x + 9 + (j % 3) * 17, GROUND - h + 10 + Math.floor(j / 3) * 16, 6, 5, '#8d7c5c');
+        }
       }
 
-      function drawBuilding() {
-        // Rooftop water tank and aerial: the shape of an old public housing block.
-        ctx.fillStyle = '#3b3f4a';
-        ctx.fillRect(BX + 30, BTOP - 26, 46, 26);
-        ctx.fillRect(BX + 36, BTOP - 34, 34, 8);
-        ctx.strokeStyle = '#3b3f4a';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(BX + BW - 50, BTOP);
-        ctx.lineTo(BX + BW - 50, BTOP - 40);
-        ctx.moveTo(BX + BW - 66, BTOP - 30);
-        ctx.lineTo(BX + BW - 34, BTOP - 30);
-        ctx.moveTo(BX + BW - 62, BTOP - 22);
-        ctx.lineTo(BX + BW - 38, BTOP - 22);
-        ctx.stroke();
-        ctx.fillStyle = '#4a4e58';
-        ctx.fillRect(BX, BTOP, BW, GROUND - BTOP);
-        ctx.fillStyle = '#545863';
-        ctx.fillRect(BX, BTOP, BW, 6);
-        // Floor slabs and balcony rails.
-        for (let r = 0; r < ROWS; r++) {
-          const y = BTOP + 22 + r * PITCH_Y + WIN_H + 6;
-          ctx.fillStyle = '#41454f';
-          ctx.fillRect(BX, y, BW, 12);
-          ctx.strokeStyle = '#5d616c';
-          ctx.lineWidth = 1;
-          for (let x = BX + 4; x < BX + BW; x += 7) {
-            ctx.beginPath();
-            ctx.moveTo(x + 0.5, y);
-            ctx.lineTo(x + 0.5, y + 12);
-            ctx.stroke();
-          }
-          ctx.fillStyle = '#62666f';
-          ctx.fillRect(BX, y, BW, 2);
-        }
-        // Block number painted on the side.
-        ctx.fillStyle = '#6b6f78';
-        ctx.font = `bold 13px ${SANS}`;
-        ctx.textAlign = 'left';
-        ctx.fillText('3号棟', BX + 8, BTOP + 18);
-        // Ground, a street lamp and a little bush.
-        ctx.fillStyle = '#20242d';
-        ctx.fillRect(0, GROUND, W, H - GROUND);
-        ctx.fillStyle = '#2b3029';
-        ctx.beginPath();
-        ctx.ellipse(52, GROUND, 34, 12, 0, Math.PI, 0);
-        ctx.fill();
-        ctx.fillStyle = '#383c46';
-        ctx.fillRect(BX + BW - 16, GROUND - 52, 3, 52);
-        ctx.fillStyle = 'rgba(255,226,170,0.85)';
-        ctx.beginPath();
-        ctx.arc(BX + BW - 14.5, GROUND - 54, 4, 0, Math.PI * 2);
-        ctx.fill();
+      function moonPos() {
+        const k = nightK();
+        if (state === 'title') return { x: W - 34, y: 34 };
+        return { x: W * 0.47 - k * 24, y: 30 + k * 16 };
       }
+
+      // A bare winter tree: forks, not balls.
+      function bareTree(x, y, len, angle, depth) {
+        const x2 = x + Math.sin(angle) * len;
+        const y2 = y - Math.cos(angle) * len;
+        line([x, y, x2, y2], '#0f1526', depth * 1.3);
+        if (depth <= 1) return;
+        bareTree(x2, y2, len * 0.74, angle - 0.48, depth - 1);
+        bareTree(x2, y2, len * 0.66, angle + 0.55, depth - 1);
+      }
+      function cedar(x, y, h) {
+        const pts = [x, y - h];
+        for (let i = 1; i <= 5; i++) {
+          const w = 5 + i * h * 0.045;
+          pts.push(x + w, y - h + (h * i) / 6 + 6, x + w * 0.45, y - h + (h * i) / 6 + 4);
+        }
+        pts.push(x + 3, y - 8, x + 3, y, x - 3, y, x - 3, y - 8);
+        for (let i = 5; i >= 1; i--) {
+          const w = 5 + i * h * 0.045;
+          pts.push(x - w * 0.45, y - h + (h * i) / 6 + 4, x - w, y - h + (h * i) / 6 + 6);
+        }
+        poly(pts, '#173033');
+      }
+      function hedge(x, y, w) {
+        const pts = [x, y];
+        for (let i = 0; i <= 12; i++) pts.push(x + (w * i) / 12, y - 9 - (i % 2 ? 7 : 2) - (i % 3) * 2);
+        pts.push(x + w, y);
+        poly(pts, '#1b3a36');
+      }
+
+      function streetlight(x) {
+        ctx.globalAlpha = 0.13;
+        poly([x - 17, GROUND - 76, x - 7, GROUND - 76, x + 14, GROUND + 14, x - 38, GROUND + 14], '#ffd98a');
+        ctx.globalAlpha = 1;
+        line([x, GROUND + 6, x, GROUND - 74, x - 3, GROUND - 81, x - 12, GROUND - 81], '#8089a0', 3);
+        poly([x - 18, GROUND - 76, x - 6, GROUND - 76, x - 9, GROUND - 83, x - 15, GROUND - 83], '#8089a0');
+        box(x - 16, GROUND - 76, 8, 3, '#ffe7a8');
+      }
+
+      function drawBuilding(now) {
+        const right = BX + BW;
+        // Roof: water tank on legs, aerial, a cat that sometimes looks down.
+        const tx = BX + STAIR_W + 196;
+        line([tx + 5, BTOP, tx + 5, BTOP - 12], '#69718a', 3);
+        line([tx + 47, BTOP, tx + 47, BTOP - 12], '#69718a', 3);
+        box(tx, BTOP - 34, 52, 22, '#8b93a8');
+        box(tx - 2, BTOP - 37, 56, 4, '#a5adbf');
+        box(tx + 13, BTOP - 34, 3, 22, '#737b92');
+        box(tx + 35, BTOP - 34, 3, 22, '#737b92');
+        const ax = BX + STAIR_W + 70;
+        line([ax, BTOP, ax, BTOP - 30], '#69718a', 2);
+        line([ax - 14, BTOP - 26, ax + 14, BTOP - 26], '#69718a', 2);
+        line([ax - 9, BTOP - 18, ax + 9, BTOP - 18], '#69718a', 2);
+        const catX = BX + STAIR_W + 140;
+        disc(catX, BTOP - 8, 7, '#10172a');
+        disc(catX + 7, BTOP - 15, 5, '#10172a');
+        poly([catX + 3, BTOP - 17, catX + 4, BTOP - 24, catX + 8, BTOP - 19], '#10172a');
+        poly([catX + 8, BTOP - 19, catX + 12, BTOP - 23, catX + 11, BTOP - 15], '#10172a');
+        line([catX - 5, BTOP - 4, catX - 14, BTOP - 6, catX - 16, BTOP - 15], '#10172a', 3);
+
+        box(BX, BTOP, BW, GROUND - BTOP, '#6b7188');
+        box(BX - 3, BTOP - 3, BW + 6, 8, '#9299ae');
+        // Stairwell tower with landing windows half a floor out of step.
+        box(BX, BTOP - 30, STAIR_W - 4, GROUND - BTOP + 30, '#565d77');
+        box(BX - 3, BTOP - 34, STAIR_W + 2, 6, '#9299ae');
+        text('3', BX + (STAIR_W - 4) / 2, BTOP + 6, 34, '#f1ead8');
+        text('号棟', BX + (STAIR_W - 4) / 2, BTOP + 22, 12, '#f1ead8');
+        for (let r = 0; r < ROWS - 1; r++) {
+          const y = BTOP + PY * (r + 0.55);
+          box(BX + 9, y + 4, 20, PY * 0.36, r === 2 ? '#3b425c' : '#c9d6c2');
+          line([BX + 9, y + 4 + PY * 0.36, BX + 29, y + 4], '#565d77', 2);
+        }
+        // The way in.
+        box(BX + 5, GROUND - 40, 28, 40, '#d8d3b4');
+        box(BX + 18, GROUND - 40, 2, 40, '#565d77');
+        box(BX + 2, GROUND - 46, 34, 6, '#c2604f');
+        // Drain pipe.
+        box(right - 5, BTOP + 4, 3, GROUND - BTOP - 4, '#4b526b');
+        box(BX + STAIR_W - 4, GROUND - 6, BW - STAIR_W + 4, 6, '#4b526b');
+      }
+
+      function drawGround() {
+        box(0, GROUND, W, H - GROUND, '#141a2c');
+        box(0, GROUND, W, 3, '#3a425c');
+        for (let x = 6; x < W; x += 46) box(x, GROUND + 30, 20, 2, '#222a42');
+        const right = BX + BW;
+        if (BX > 60) {
+          bareTree(BX * 0.45, GROUND, Math.min(70, BX * 0.4), 0.02, 6);
+          cedar(W - BX * 0.4, GROUND, 150);
+          cedar(W - BX * 0.4 + 34, GROUND, 110);
+          hedge(BX - 56, GROUND, 52);
+          streetlight(right + 44);
+        } else {
+          bareTree(-2, GROUND, 17, 0.2, 5);
+          hedge(BX + STAIR_W + 8, GROUND + 3, 64);
+          hedge(right - 92, GROUND + 3, 58);
+          streetlight(W - 2);
+        }
+      }
+
+      // ---- Fifteen households ----
+      // [curtain style, curtain colour, balcony thing, wall]
+      const HOMES = [
+        ['tied', '#c8574a', 'shirts', '#ffe9b8'],
+        ['blind', '#5d8f86', 'bike', '#f6e2c4'],
+        ['dots', '#4a6fa5', 'scope', '#ffdfae'],
+        ['slats', '#b9a78a', 'futon', '#f9e6ba'],
+        ['one', '#7a9a4e', 'pots', '#ffe3c0'],
+        ['scallop', '#d9798f', 'cage', '#f6e8c8'],
+        ['check', '#8a6bb0', 'daikon', '#ffe0a8'],
+        ['sudare', '#a7803f', 'chime', '#f3e3bd'],
+        ['stripes', '#3f8a9e', 'socks', '#ffeac4'],
+        ['shoji', '#8c6a4a', 'aircon', '#f4e7cc'],
+        ['lace', '#d0c7e0', 'sunflower', '#ffdca6'],
+        ['stars', '#39508a', 'umbrella', '#fbe6b6'],
+        ['two', '#d98a2b', 'lights', '#f7e4c2'],
+        ['noren', '#2f5f8f', 'boot', '#ffe6b4'],
+        ['patch', '#b5564e', 'bear', '#f9e0bc'],
+      ];
+
+      function curtain(style, col, x, y, w, h) {
+        const side = (cw, both) => {
+          poly([x, y, x + cw, y, x + cw * 0.45, y + h * 0.62, x + cw * 0.8, y + h, x, y + h], col);
+          if (both) poly([x + w, y, x + w - cw, y, x + w - cw * 0.45, y + h * 0.62, x + w - cw * 0.8, y + h, x + w, y + h], col);
+        };
+        switch (style) {
+          case 'tied':
+            side(22, true);
+            box(x, y + h * 0.6, 11, 3, '#f4d35e');
+            box(x + w - 11, y + h * 0.6, 11, 3, '#f4d35e');
+            break;
+          case 'blind':
+            box(x, y, w, h * 0.3, col);
+            box(x, y + h * 0.3, w, 2, '#33534e');
+            line([x + w - 12, y + h * 0.3, x + w - 12, y + h * 0.55], '#33534e', 1);
+            disc(x + w - 12, y + h * 0.55, 2.5, '#33534e');
+            break;
+          case 'dots':
+            box(x, y, 18, h, col);
+            box(x + w - 18, y, 18, h, col);
+            for (let j = 0; j < 8; j++) {
+              disc(x + 5 + (j % 2) * 8, y + 6 + j * (h / 8), 2.2, '#e8eefc');
+              disc(x + w - 13 + (j % 2) * 8, y + 6 + j * (h / 8), 2.2, '#e8eefc');
+            }
+            break;
+          case 'slats':
+            for (let j = y + 2; j < y + h * 0.45; j += 6) box(x, j, w, 3, col);
+            box(x, y + h * 0.45, w, 3, '#8d7b60');
+            break;
+          case 'one':
+            box(x, y, 30, h, col);
+            for (let j = 6; j < 30; j += 9) box(x + j, y, 3, h, '#628040');
+            break;
+          case 'scallop':
+            box(x, y, w, 9, col);
+            for (let j = 0; j < 7; j++) disc(x + 6 + j * (w - 12) / 6, y + 9, 5.5, col);
+            side(13, true);
+            break;
+          case 'check':
+            for (const bx of [x, x + w - 20]) {
+              box(bx, y, 20, h, col);
+              for (let j = 0; j < h - 5; j += 10) box(bx + ((j / 10) % 2) * 10, y + j, 10, 8, '#c3addc');
+            }
+            break;
+          case 'sudare':
+            for (let j = y; j < y + h * 0.55; j += 4) box(x, j, w * 0.55, 2.5, col);
+            box(x + 8, y, 2, h * 0.55, '#6d5025');
+            box(x + w * 0.55 - 10, y, 2, h * 0.55, '#6d5025');
+            break;
+          case 'stripes':
+            for (let j = 0; j < 4; j++) {
+              box(x + j * 6, y, 3, h, col);
+              box(x + w - 3 - j * 6, y, 3, h, col);
+            }
+            box(x, y, w, 5, col);
+            break;
+          case 'shoji':
+            box(x + w - 30, y, 30, h, '#f3f0e2');
+            for (let j = 0; j <= 30; j += 10) box(x + w - 30 + j - 1, y, 1.5, h, col);
+            for (let j = 0; j < h; j += 13) box(x + w - 30, y + j, 30, 1.5, col);
+            break;
+          case 'lace':
+            box(x, y + h * 0.55, w, h * 0.45, 'rgba(255,255,255,0.45)');
+            for (let j = 0; j < 9; j++) disc(x + 5 + j * (w - 10) / 8, y + h * 0.55, 4, 'rgba(255,255,255,0.45)');
+            side(17, true);
+            break;
+          case 'stars':
+            box(x, y, 17, h, col);
+            box(x + w - 17, y, 17, h, col);
+            for (let j = 0; j < 4; j++) {
+              const sx = j % 2 ? x + 6 : x + w - 9;
+              const sy = y + 8 + j * (h / 4.4);
+              poly([sx, sy - 5, sx + 2, sy, sx + 6, sy, sx + 2, sy + 2, sx, sy + 6, sx - 2, sy + 2, sx - 5, sy, sx - 2, sy], '#ffd96b');
+            }
+            break;
+          case 'two':
+            side(26, false);
+            poly([x + w, y, x + w - 14, y, x + w - 12, y + h, x + w, y + h], '#4f7f5c');
+            break;
+          case 'noren':
+            for (let j = 0; j < 4; j++) box(x + j * (w / 4) + 1, y, w / 4 - 2, h * 0.28, col);
+            disc(x + w / 2, y + h * 0.13, 4, '#f1ead8');
+            break;
+          case 'patch':
+            side(24, true);
+            box(x + 3, y + h * 0.2, 9, 9, '#efc46a');
+            box(x + w - 13, y + h * 0.45, 9, 9, '#6fa3b0');
+            break;
+        }
+      }
+
+      // Things on the balcony. `b` is the balcony floor, `l`/`r` its ends.
+      function balconyThing(kind, l, r, b, now) {
+        switch (kind) {
+          case 'shirts':
+            line([l + 2, b - 30, l + 46, b - 28], '#cfd4e2', 1.5);
+            poly([l + 6, b - 30, l + 11, b - 31, l + 17, b - 30, l + 21, b - 24, l + 17, b - 22, l + 17, b - 11, l + 7, b - 11, l + 7, b - 22, l + 3, b - 24], '#7fb7d9');
+            poly([l + 27, b - 29, l + 40, b - 29, l + 41, b - 12, l + 35, b - 12, l + 33.5, b - 21, l + 32, b - 12, l + 26, b - 12], '#e8806f');
+            break;
+          case 'bike':
+            ctx.strokeStyle = '#e4533f';
+            ctx.lineWidth = 2.2;
+            for (const x of [l + 9, l + 34]) {
+              ctx.beginPath();
+              ctx.arc(x, b - 8, 7.5, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+            line([l + 9, b - 8, l + 17, b - 18, l + 29, b - 18, l + 34, b - 8, l + 21, b - 8, l + 17, b - 18], '#e4533f', 2.2);
+            line([l + 29, b - 18, l + 27, b - 24, l + 32, b - 25], '#e4533f', 2.2);
+            line([l + 13, b - 20, l + 20, b - 20], '#1c2238', 3);
+            break;
+          case 'scope':
+            line([r - 20, b, r - 14, b - 17, r - 8, b], '#d5d9e6', 2);
+            line([r - 27, b - 11, r - 3, b - 29], '#d5d9e6', 6);
+            line([r - 8, b - 25, r - 2, b - 30], '#3d4a73', 8);
+            break;
+          case 'futon':
+            pill(l + 10, b - 21, 56, 17, '#f2d7de');
+            box(l + 10, b - 13, 56, 4, '#d9798f');
+            box(l + 18, b - 24, 5, 8, '#4f9a8a');
+            box(l + 54, b - 24, 5, 8, '#4f9a8a');
+            break;
+          case 'pots':
+            for (let j = 0; j < 3; j++) {
+              const x = l + 4 + j * 14;
+              poly([x, b - 9, x + 11, b - 9, x + 9, b, x + 2, b], '#c46b47');
+              const hh = 8 + j * 4;
+              poly([x + 5, b - 9, x - 1, b - 9 - hh * 0.6, x + 5, b - 9 - hh * 0.3, x + 6, b - 9 - hh, x + 8, b - 9 - hh * 0.3, x + 13, b - 9 - hh * 0.7, x + 7, b - 9], '#5fa45a');
+            }
+            break;
+          case 'cage':
+            ctx.strokeStyle = '#e8c65a';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(r - 15, b - 18, 10, Math.PI, 0);
+            ctx.lineTo(r - 5, b - 4);
+            ctx.lineTo(r - 25, b - 4);
+            ctx.closePath();
+            ctx.stroke();
+            for (let j = -5; j <= 5; j += 5) line([r - 15 + j, b - 26, r - 15 + j, b - 4], '#e8c65a', 1);
+            disc(r - 16, b - 12, 4, '#7fd0e8');
+            disc(r - 13, b - 16, 2.8, '#7fd0e8');
+            break;
+          case 'daikon':
+            line([l + 3, b - 29, l + 44, b - 29], '#8a6a45', 2);
+            for (let j = 0; j < 4; j++) {
+              const x = l + 7 + j * 10;
+              poly([x, b - 29, x - 4, b - 22, x + 4, b - 22], '#6fae5a');
+              poly([x - 3, b - 23, x + 3, b - 23, x + 1, b - 7 - (j % 2) * 4, x - 1, b - 7 - (j % 2) * 4], '#f4f0e0');
+            }
+            break;
+          case 'chime': {
+            const s = Math.sin(now / 600) * 3;
+            line([r - 14, b - 40, r - 14, b - 32], '#cfd4e2', 1);
+            disc(r - 14, b - 28, 6, '#9ad7de');
+            box(r - 17 + s, b - 20, 6, 11, '#e8806f');
+            line([l + 8, b, l + 16, b - 30], '#b58a52', 2.5);
+            poly([l + 3, b, l + 7, b - 9, l + 13, b - 7, l + 14, b], '#d9b25c');
+            break;
+          }
+          case 'socks':
+            pill(r - 42, b - 30, 36, 5, '#59b4c9');
+            line([r - 24, b - 30, r - 24, b - 36], '#59b4c9', 1.5);
+            ['#e8806f', '#f4d35e', '#f1ead8', '#8a6bb0'].forEach((c, j) => {
+              const x = r - 40 + j * 9;
+              box(x, b - 25, 4, 10, c);
+              box(x, b - 18, 7, 4, c);
+            });
+            break;
+          case 'aircon':
+            box(l + 4, b - 18, 30, 18, '#d9dce4');
+            disc(l + 15, b - 9, 6.5, '#8a90a4');
+            box(l + 24, b - 15, 7, 2, '#8a90a4');
+            box(l + 24, b - 10, 7, 2, '#8a90a4');
+            pill(l + 16, b - 31, 8, 14, '#4f9a5f');
+            pill(l + 11, b - 27, 6, 4, '#4f9a5f');
+            break;
+          case 'sunflower':
+            line([r - 13, b - 7, r - 14, b - 28], '#5fa45a', 2.5);
+            for (let j = 0; j < 8; j++) disc(r - 14 + Math.cos((j * Math.PI) / 4) * 6, b - 30 + Math.sin((j * Math.PI) / 4) * 6, 3, '#f4c43e');
+            disc(r - 14, b - 30, 4.5, '#6d4525');
+            box(r - 20, b - 8, 13, 8, '#5b86b8');
+            break;
+          case 'umbrella':
+            ctx.fillStyle = '#e4533f';
+            ctx.beginPath();
+            ctx.arc(l + 22, b - 8, 19, Math.PI, 0);
+            ctx.fill();
+            for (let j = -1; j <= 1; j++) line([l + 22, b - 27, l + 22 + j * 11, b - 8], '#a93a2c', 1);
+            line([l + 22, b - 8, l + 22, b - 1, l + 26, b - 1], '#f1ead8', 1.8);
+            break;
+          case 'lights':
+            line([l, b - 22, l + 22, b - 16, l + 43, b - 22, l + 64, b - 16, r, b - 22], '#2d6a4c', 1.5);
+            for (let j = 0; j < 8; j++)
+              disc(l + 7 + j * 11.5, b - 16 - Math.abs((j % 4) - 1.5) * 2, 2.6, ['#ff6b5e', '#ffd34d', '#6fd08c', '#6fb6ff'][(j + Math.floor(now / 700)) % 4]);
+            break;
+          case 'boot':
+            // Only ever the left one.
+            poly([r - 30, b - 22, r - 19, b - 22, r - 19, b - 8, r - 6, b - 7, r - 5, b, r - 30, b], '#e8b33f');
+            box(r - 31, b - 24, 13, 4, '#a87a1f');
+            break;
+          case 'bear':
+            disc(l + 20, b - 9, 9, '#b98556');
+            disc(l + 20, b - 23, 7.5, '#b98556');
+            disc(l + 14, b - 29, 3.5, '#b98556');
+            disc(l + 26, b - 29, 3.5, '#b98556');
+            disc(l + 20, b - 21, 3.5, '#ecd2ac');
+            box(l + 13, b - 17, 14, 4, '#c8574a');
+            break;
+        }
+      }
+
+      const INK = '#3b2a2c';
 
       function drawPerson(w, r, now) {
-        // Shadows on the curtain. Kept simple on purpose: a head, shoulders, one prop.
-        const cx = r.x + r.w / 2;
-        const base = r.y + r.h;
         const t = now / 1000 + w.seed;
         const sleepy = w.state === 'sleepy';
-        const droop = sleepy ? Math.sin(Math.min(1, w.age * 2) * Math.PI * 0.5) * 6 : 0;
-        let sx = w.shake > 0 ? Math.sin(w.shake * 60) * 3 : 0;
-        ctx.fillStyle = 'rgba(58,40,28,0.72)';
+        const k = Math.min(1.15, r.h / 56);
+        const cx = r.x + r.w / 2;
+        const base = r.y + r.h;
+        const droop = sleepy ? Math.sin(Math.min(1, w.age * 2) * Math.PI * 0.5) * 4 : 0;
+        const v = w.i % 3; // no two neighbours of the same kind look alike
+        let face = null;
         ctx.save();
-        ctx.translate(sx, 0);
+        ctx.translate(cx + (w.shake > 0 ? Math.sin(w.shake * 60) * 3 : 0), base);
+        ctx.scale(k, k);
         const head = (x, y, rad) => {
-          ctx.beginPath();
-          ctx.arc(x, y, rad, 0, Math.PI * 2);
-          ctx.fill();
+          disc(x, y, rad, INK);
+          face = { x, y, rad };
         };
-        const body = (x, y, bw, bh) => {
+        const body = (x, y, bw) => {
+          ctx.fillStyle = INK;
           ctx.beginPath();
-          ctx.moveTo(x - bw / 2, base);
+          ctx.moveTo(x - bw / 2, 0);
           ctx.quadraticCurveTo(x - bw / 2, y, x, y);
-          ctx.quadraticCurveTo(x + bw / 2, y, x + bw / 2, base);
+          ctx.quadraticCurveTo(x + bw / 2, y, x + bw / 2, 0);
           ctx.fill();
         };
         switch (w.who) {
           case 'grandpa': {
-            body(cx - 8, base - 22, 30, 22);
-            head(cx - 8 + droop * 0.4, base - 30 + droop, 8);
+            body(-8, -23, 32);
+            const y = -31 + droop;
+            head(-8, y, 10);
+            disc(-12, y - 7, 3, '#f4efe2'); // shine on the head
+            if (v === 1) box(-20, y - 11, 24, 4, INK); // flat cap
             if (!sleepy) {
               const lift = Math.sin(t * 1.3) * 1.5;
-              ctx.fillRect(cx + 2, base - 38 + lift, 26, 20);
+              box(5, -35 + lift, 24, 20, '#f4efe2');
+              for (let j = 0; j < 4; j++) box(8, -31 + lift + j * 4, 18, 1.5, '#8d877a');
+              box(16.5, -35 + lift, 1, 20, '#8d877a');
             }
             break;
           }
           case 'grandma': {
-            body(cx, base - 22, 30, 22);
-            head(cx + droop * 0.4, base - 30 + droop, 8);
-            head(cx + 4 + droop * 0.4, base - 39 + droop, 4); // hair bun
+            body(0, -23, 32);
+            const y = -31 + droop;
+            head(0, y, 9.5);
+            disc(v === 2 ? 0 : 7, y - 10, 5, INK);
+            if (v === 1) disc(-7, y - 10, 5, INK);
             if (!sleepy) {
-              ctx.strokeStyle = 'rgba(58,40,28,0.72)';
-              ctx.lineWidth = 1.5;
-              const k = Math.sin(t * 6) * 3;
-              ctx.beginPath();
-              ctx.moveTo(cx - 10, base - 10 + k);
-              ctx.lineTo(cx + 4, base - 20);
-              ctx.moveTo(cx + 10, base - 10 - k);
-              ctx.lineTo(cx - 4, base - 20);
-              ctx.stroke();
+              const s = Math.sin(t * 6) * 3;
+              disc(17, -6, 6, '#c8574a');
+              line([-12, -11 + s, 5, -21], '#f4efe2', 1.6);
+              line([12, -11 - s, -5, -21], '#f4efe2', 1.6);
             }
             break;
           }
           case 'child': {
             const hop = sleepy ? 0 : Math.abs(Math.sin(t * 5)) * 8;
-            body(cx, base - 16 - hop, 20, 16);
-            head(cx + droop * 0.3, base - 23 - hop + droop * 0.6, 6.5);
+            body(0, -18 - hop, 22);
+            const y = -27 - hop + droop * 0.6;
+            head(0, y, 9);
+            if (v === 0) {
+              disc(-11, y - 3, 4, INK);
+              disc(11, y - 3, 4, INK);
+            } else if (v === 1) line([0, y - 8, 3, y - 16, 8, y - 14], INK, 3);
+            else poly([-9, y - 4, 0, y - 17, 9, y - 4], INK);
             if (!sleepy) {
-              ctx.fillRect(cx - 16, base - 22 - hop - Math.sin(t * 5) * 4, 5, 10);
-              ctx.fillRect(cx + 11, base - 22 - hop + Math.sin(t * 5) * 4, 5, 10);
+              line([-8, -12 - hop, -18, -24 - hop - Math.sin(t * 5) * 5], INK, 4);
+              line([8, -12 - hop, 18, -24 - hop + Math.sin(t * 5) * 5], INK, 4);
             }
             break;
           }
           case 'student': {
-            body(cx - 10, base - 22, 26, 22);
-            head(cx - 8 + droop * 0.5, base - 30 + droop * 0.8, 7.5);
-            ctx.fillRect(cx - 4, base - 12, 34, 4); // desk
-            ctx.fillRect(cx + 20, base - 30, 2, 18); // lamp
-            ctx.beginPath();
-            ctx.moveTo(cx + 14, base - 30);
-            ctx.lineTo(cx + 28, base - 30);
-            ctx.lineTo(cx + 24, base - 36);
-            ctx.lineTo(cx + 18, base - 36);
-            ctx.fill();
-            if (!sleepy) ctx.fillRect(cx + 2 + Math.sin(t * 9) * 2, base - 18, 2, 7); // pencil
+            body(-9, -23, 27);
+            const y = -31 + droop * 0.8;
+            head(-7, y, 9);
+            if (v !== 0) {
+              line([-17, y, -16, y - 9, -7, y - 12, 2, y - 9, 3, y], INK, 3);
+              disc(-17, y + 1, 3.5, INK);
+              disc(3, y + 1, 3.5, INK);
+            } else line([-15, y - 3, -22, y + 8], INK, 5);
+            box(-4, -12, 36, 4, INK);
+            line([24, -12, 28, -26, 20, -34], INK, 2);
+            poly([14, -34, 24, -38, 25, -29], INK);
+            if (!sleepy) line([3 + Math.sin(t * 9) * 2, -13, 9, -20], '#f4efe2', 2);
             break;
           }
           case 'father': {
-            body(cx - 12, base - 20, 32, 20);
-            head(cx - 12 + droop * 0.3, base - 28 + droop, 8.5);
+            body(-9, -22, 36);
+            const y = -30 + droop;
+            head(-9, y, 10);
+            if (v === 1) box(-16, y - 13, 13, 4, INK);
+            if (v === 2) {
+              box(-16, y - 3, 6, 3, '#f4efe2');
+              box(-7, y - 3, 6, 3, '#f4efe2');
+            }
+            box(12, -28, 22, 17, INK); // the television, from behind
+            box(21, -11, 4, 11, INK);
+            line([23, -28, 17, -37], INK, 1.5);
             break;
           }
           case 'cat': {
             const sway = sleepy ? 0 : Math.sin(t * 3);
+            ctx.fillStyle = INK;
             ctx.beginPath();
-            ctx.ellipse(cx, base - 9, 13, 9, 0, 0, Math.PI * 2);
+            ctx.ellipse(-2, -10, v === 1 ? 18 : 14, 10, 0, 0, Math.PI * 2);
             ctx.fill();
-            head(cx + 10, base - 20 + droop * 0.6, 6.5);
-            ctx.beginPath();
-            ctx.moveTo(cx + 5, base - 24 + droop * 0.6);
-            ctx.lineTo(cx + 6, base - 32 + droop * 0.6);
-            ctx.lineTo(cx + 10, base - 26 + droop * 0.6);
-            ctx.moveTo(cx + 12, base - 26 + droop * 0.6);
-            ctx.lineTo(cx + 15, base - 32 + droop * 0.6);
-            ctx.lineTo(cx + 16, base - 23 + droop * 0.6);
-            ctx.fill();
-            ctx.strokeStyle = 'rgba(58,40,28,0.72)';
-            ctx.lineWidth = 3;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(cx - 12, base - 8);
-            ctx.quadraticCurveTo(cx - 24, base - 14 - sway * 6, cx - 20 + sway * 4, base - 26);
-            ctx.stroke();
-            ctx.lineCap = 'butt';
+            const y = -23 + droop * 0.6;
+            head(10, y, 8.5);
+            poly([3, y - 3, 3, y - 15, 10, y - 8], INK);
+            poly([11, y - 8, 17, y - 15, 18, y - 2], INK);
+            line([-15, -8, -27, -16 - sway * 6, -22 + sway * 4, -30], v === 2 ? '#8a5a34' : INK, 4);
+            if (!sleepy) {
+              disc(7, y - 1, 1.6, '#f4d35e');
+              disc(14, y - 1, 1.6, '#f4d35e');
+            }
             break;
           }
           case 'baby': {
-            // A parent rocking a baby.
             const rock = sleepy ? 0 : Math.sin(t * (w.crying > 0 ? 8 : 3)) * 3;
-            body(cx - 4 + rock, base - 22, 30, 22);
-            head(cx - 4 + rock + droop * 0.3, base - 30 + droop, 8);
+            body(-4 + rock, -23, 32);
+            head(-4 + rock, -32 + droop, 9.5);
+            disc(-12 + rock, -37 + droop, 4.5, INK);
+            ctx.fillStyle = '#f4efe2';
             ctx.beginPath();
-            ctx.ellipse(cx + 12 + rock, base - 22, 8, 5.5, -0.4, 0, Math.PI * 2);
+            ctx.ellipse(11 + rock, -18, 11, 7, -0.4, 0, Math.PI * 2);
             ctx.fill();
+            disc(18 + rock, -25, 5.5, INK);
             break;
           }
+        }
+        if (sleepy && face) {
+          // A big open yawn and shut eyes.
+          line([face.x - 6, face.y - 2, face.x - 2, face.y - 2], '#fff6d0', 1.6);
+          line([face.x + 2, face.y - 2, face.x + 6, face.y - 2], '#fff6d0', 1.6);
+          disc(face.x, face.y + 4, 3.2 + Math.sin(now / 140), '#ff8a70');
         }
         ctx.restore();
       }
 
-      function drawWindow(w, now) {
+      function drawFlat(w, now) {
+        const c = cellRect(w.i);
         const r = winRect(w.i);
-        // Frame.
-        ctx.fillStyle = '#2f323a';
-        ctx.fillRect(r.x - 3, r.y - 3, r.w + 6, r.h + 6);
+        const [style, col, thing, wall] = HOMES[w.i];
+        box(r.x - 3, r.y - 3, r.w + 6, r.h + 6, '#444b64');
+        const sleepy = w.state === 'sleepy';
         let light = 0;
-        if (w.state === 'busy') light = 1;
-        else if (w.state === 'sleepy') light = 0.82 + Math.sin(now / 90) * 0.05;
+        if (w.state === 'busy' || sleepy) light = 1;
         else if (w.state === 'fading') light = Math.max(0, w.t / FADE);
-        // Dark glass first, then the lit curtain over it.
-        ctx.fillStyle = '#1b1f2a';
-        ctx.fillRect(r.x, r.y, r.w, r.h);
-        if (light > 0) {
-          const tv = w.who === 'father' && w.state === 'busy';
-          ctx.globalAlpha = light;
-          const g = ctx.createLinearGradient(r.x, r.y, r.x, r.y + r.h);
-          if (w.state === 'sleepy') {
-            g.addColorStop(0, '#f2b766');
-            g.addColorStop(1, '#d98b4a');
-          } else if (tv) {
-            const f = 0.5 + 0.5 * Math.sin(now / 130 + w.seed * 3) * Math.sin(now / 47);
-            g.addColorStop(0, lerpColor('#cfe0f0', '#9fb8d8', f));
-            g.addColorStop(1, lerpColor('#e8d8b0', '#b8c8dc', f));
-          } else {
-            g.addColorStop(0, '#fbe3a6');
-            g.addColorStop(1, '#f0c27a');
-          }
-          ctx.fillStyle = g;
-          ctx.fillRect(r.x, r.y, r.w, r.h);
-          drawPerson(w, r, now);
-          // Curtain folds.
-          ctx.fillStyle = 'rgba(120,70,30,0.12)';
-          for (let x = r.x + 9; x < r.x + r.w; x += 13) ctx.fillRect(x, r.y, 3, r.h);
-          ctx.globalAlpha = 1;
-          // Light spills onto the balcony.
-          ctx.fillStyle = `rgba(255,214,140,${0.12 * light})`;
-          ctx.fillRect(r.x - 6, r.y + r.h + 6, r.w + 12, 12);
-        } else if (w.state === 'dark') {
-          // Moonlight on the glass, and a slow "z" now and then.
-          ctx.fillStyle = 'rgba(160,175,205,0.08)';
+        const room = (lit) => {
+          ctx.save();
           ctx.beginPath();
-          ctx.moveTo(r.x + 8, r.y + r.h);
-          ctx.lineTo(r.x + 30, r.y);
-          ctx.lineTo(r.x + 40, r.y);
-          ctx.lineTo(r.x + 18, r.y + r.h);
-          ctx.fill();
+          ctx.rect(r.x, r.y, r.w, r.h);
+          ctx.clip();
+          if (lit) {
+            const tv = w.who === 'father' && w.state === 'busy';
+            box(r.x, r.y, r.w, r.h, sleepy ? '#ffe566' : tv ? (Math.sin(now / 130 + w.seed) > 0.3 ? '#bcd0e4' : '#d5dccf') : wall);
+            drawPerson(w, r, now);
+          }
+          curtain(style, col, r.x, r.y, r.w, r.h);
+          ctx.restore();
+        };
+        // The dark room first: the curtain stays, blue with night.
+        room(false);
+        box(r.x, r.y, r.w, r.h, 'rgba(19,25,47,0.84)');
+        if (light > 0) {
+          ctx.globalAlpha = light;
+          room(true);
+          // Windows that are only busy sit back, so a yawn stands out.
+          if (w.state === 'busy') box(r.x, r.y, r.w, r.h, 'rgba(60,45,70,0.2)');
+          ctx.globalAlpha = 1;
+        } else if (!w.noZ) {
+          poly([r.x + 10, r.y + r.h, r.x + 30, r.y, r.x + 38, r.y, r.x + 18, r.y + r.h], 'rgba(170,190,230,0.1)');
           const zt = (now / 1000 + w.seed) % 4;
           if (zt < 1.6) {
-            ctx.globalAlpha = Math.sin((zt / 1.6) * Math.PI) * 0.55;
-            ctx.fillStyle = '#b9c4dc';
-            ctx.font = `12px ${SANS}`;
-            ctx.textAlign = 'center';
-            ctx.fillText('z', r.x + r.w - 14 + zt * 4, r.y + 22 - zt * 8);
+            ctx.globalAlpha = Math.sin((zt / 1.6) * Math.PI) * 0.8;
+            text('z', r.x + r.w - 24 + zt * 4, r.y + 24 - zt * 8, 15, '#c3cdea');
             ctx.globalAlpha = 1;
           }
         }
-        // Window bars.
-        ctx.fillStyle = '#2f323a';
-        ctx.fillRect(r.x + r.w / 2 - 1, r.y, 2, r.h);
-        // The yawn: a little "ふぁ〜" and a shrinking line under the window that shows how long it lasts.
+        box(r.x + r.w / 2 - 1, r.y, 2, r.h, 'rgba(68,75,100,0.8)');
+        // Balcony: floor slab, the household's things, then the rail.
+        const b = c.y + c.h - 5;
+        const rail = b - 15;
+        balconyThing(thing, c.x + 5, c.x + c.w - 5, b, now);
+        box(c.x + 3, rail, c.w - 6, 2.5, '#b7bdcf');
+        for (let x = c.x + 6; x < c.x + c.w - 4; x += 11) box(x, rail, 1.2, b - rail, 'rgba(183,189,207,0.65)');
+        box(c.x, b, c.w, 5, '#9299ae');
+      }
+
+      /** Drawn after every flat, so that nothing covers the one who is yawning. */
+      function drawYawn(w, now) {
+        const r = winRect(w.i);
         if (w.state === 'sleepy') {
           const left = Math.max(0, w.t / SLEEPY_TIME);
-          ctx.fillStyle = '#fff3dc';
-          ctx.font = `bold ${KIDS ? 16 : 14}px ${SANS}`;
-          ctx.textAlign = 'center';
-          ctx.fillText('ふぁ〜', r.x + r.w / 2 + Math.sin(now / 200) * 2, r.y + 17);
-          ctx.fillStyle = '#ffcf7a';
-          ctx.fillRect(r.x, r.y + r.h + 4, r.w * left, 3);
-          ctx.strokeStyle = 'rgba(255,207,122,0.9)';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(r.x - 4.5, r.y - 4.5, r.w + 9, r.h + 9);
+          const p = 5 + Math.sin(now / 110) * 1.2;
+          ctx.strokeStyle = '#fff04a';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(r.x - p, r.y - p, r.w + p * 2, r.h + p * 2);
+          const size = fs(KIDS ? 16 : 15);
+          const x = r.x + r.w / 2 + Math.sin(now / 200) * 2;
+          pill(x - size * 2.1, r.y - p - size * 0.8, size * 4.2, size * 1.45, '#fff04a');
+          text('ふぁ〜', x, r.y - p + size * 0.28, size, '#1b2038');
+          box(r.x - 4, r.y + r.h + p + 2, r.w + 8, 7, '#1b2038');
+          box(r.x - 2, r.y + r.h + p + 3.5, (r.w + 4) * left, 4, '#fff04a');
         }
         if (w.who === 'baby' && w.crying > 0 && w.state !== 'fading') {
-          ctx.fillStyle = '#ffb59b';
-          ctx.font = `bold 12px ${SANS}`;
-          ctx.textAlign = 'left';
-          ctx.fillText('♪', r.x + r.w - 12 + Math.sin(now / 80) * 2, r.y + 14);
+          const x = r.x + r.w - 14 + Math.sin(now / 80) * 2;
+          disc(x, r.y + 12, 10, '#ff7a5c');
+          text('♪', x, r.y + 17, 14, '#fff');
         }
       }
 
+      function drawScene(list, now) {
+        drawSky(now);
+        drawBuilding(now);
+        for (const w of list) drawFlat(w, now);
+        drawGround();
+        for (const w of list) drawYawn(w, now);
+      }
+
       function drawBubbles() {
-        ctx.textAlign = 'center';
         for (const b of bubbles) {
           const k = b.age / 1.3;
           ctx.globalAlpha = k < 0.75 ? 1 : 1 - (k - 0.75) / 0.25;
-          ctx.font = `bold ${KIDS ? 15 : 13}px ${SANS}`;
-          const tw = ctx.measureText(b.text).width + 14;
-          const x = Math.min(W - tw / 2 - 4, Math.max(tw / 2 + 4, b.x));
-          const y = b.y - k * 10;
-          ctx.fillStyle = 'rgba(24,24,30,0.82)';
-          ctx.fillRect(x - tw / 2, y - 18, tw, 22);
-          ctx.fillStyle = b.color;
-          ctx.fillText(b.text, x, y - 2);
+          const size = fs(KIDS ? 15 : 13);
+          ctx.font = `800 ${size}px ${SANS}`;
+          const tw = ctx.measureText(b.text).width + 16;
+          const r = winRect(b.i);
+          const x = Math.min(W - tw / 2 - 4, Math.max(tw / 2 + 4, r.x + r.w / 2));
+          const y = r.y + r.h * 0.55 - k * 10;
+          pill(x - tw / 2, y - size, tw, size * 1.6, b.color);
+          text(b.text, x, y + size * 0.2, size, '#1b2038');
         }
         ctx.globalAlpha = 1;
       }
 
       function drawCursor() {
         if (!showCursor || state !== 'playing') return;
-        const r = winRect(cursor);
+        const c = cellRect(cursor);
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([5, 4]);
-        ctx.strokeRect(r.x - 8, r.y - 8, r.w + 16, r.h + 16);
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(c.x + 1, c.y + 1, c.w - 2, c.h - 3);
         ctx.setLineDash([]);
       }
 
       function drawHud() {
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#efe6cf';
-        ctx.font = `600 34px ${SERIF}`;
-        ctx.fillText(clockText(), 18, 50);
-        ctx.font = `13px ${SANS}`;
-        ctx.fillStyle = '#c9cfdd';
-        ctx.fillText(KIDS ? 'あさの 6じ まで' : 'あさ 6:00 まで', 20, 72);
-        ctx.fillStyle = '#efe6cf';
-        ctx.font = `13px ${SANS}`;
-        ctx.fillText(KIDS ? 'おやすみ' : 'みんなの ねむった時間', 20, 100);
-        ctx.font = `600 22px ${SERIF}`;
-        ctx.fillText(KIDS ? `${goodnights}かい` : `${sleepHours.toFixed(1)}時間`, 20, 126);
-        // Night progress along the top edge.
-        ctx.fillStyle = 'rgba(239,230,207,0.18)';
-        ctx.fillRect(0, 0, W, 3);
-        ctx.fillStyle = '#efe6cf';
-        ctx.fillRect(0, 0, (W * elapsed) / NIGHT_SECONDS, 3);
+        text(clockText(), 14, 40, 34, '#f4efe2', 'left');
+        text(KIDS ? 'あさの 6じ まで' : 'あさ6時まで', 15, 60, fs(13), '#c3cbe0', 'left', 600);
+        text(KIDS ? 'おやすみ' : 'みんなの ねむり', W - 14, 22, fs(13), '#c3cbe0', 'right', 600);
+        text(KIDS ? `${goodnights}かい` : `${sleepHours.toFixed(1)}時間`, W - 14, 54, 30, '#fff04a', 'right');
+        box(0, 0, W, 4, '#3a425c');
+        box(0, 0, (W * elapsed) / NIGHT_SECONDS, 4, '#f4efe2');
+      }
+
+      // ---- Buttons (logical rectangles, never under 44px on the screen) ----
+      function soundRect() {
+        const s = Math.max(46 / cssK, 46);
+        return { x: W - s - 6, y: H - s - 5, w: s, h: s };
+      }
+      function startRect() {
+        if (W >= 640) return { x: Math.max(16, BX / 2 - 100), y: H * 0.56, w: 200, h: 64 };
+        return { x: W / 2 - 96, y: GROUND + 3, w: 192, h: 52 };
       }
 
       function drawSoundButton() {
-        const b = BTN_SOUND;
-        ctx.strokeStyle = 'rgba(239,230,207,0.55)';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
-        ctx.fillStyle = '#efe6cf';
-        ctx.font = `12px ${SANS}`;
-        ctx.textAlign = 'center';
-        ctx.fillText(soundOn ? '音 あり' : '音 なし', b.x + b.w / 2, b.y + 19);
+        const b = soundRect();
+        pill(b.x, b.y, b.w, b.h, '#2a334f');
+        const x = b.x + b.w / 2 - 6;
+        const y = b.y + b.h / 2;
+        poly([x - 8, y - 4, x - 3, y - 4, x + 4, y - 10, x + 4, y + 10, x - 3, y + 4, x - 8, y + 4], '#f4efe2');
+        if (soundOn) {
+          ctx.strokeStyle = '#f4efe2';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(x + 5, y, 7, -0.9, 0.9);
+          ctx.stroke();
+        } else {
+          line([x + 8, y - 5, x + 17, y + 5], '#f4efe2', 2);
+          line([x + 17, y - 5, x + 8, y + 5], '#f4efe2', 2);
+        }
       }
 
-      function panel(y, h) {
-        ctx.fillStyle = 'rgba(18,20,28,0.9)';
-        ctx.fillRect(20, y, W - 40, h);
-        ctx.strokeStyle = 'rgba(239,230,207,0.35)';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(20.5, y + 0.5, W - 41, h - 1);
+      function drawTitle() {
+        const wide = W >= 640;
+        const lit = titleWins[TITLE_WIN].state !== 'sleepy';
+        const s = startRect();
+        const hint = lit ? 'やった。これで ねむれた' : 'あくびの まどを おす';
+        const bestText = !KIDS && best > 0 ? `さいこう ${best.toFixed(1)}時間` : '';
+        if (wide) {
+          const cx = s.x + s.w / 2;
+          text('おやすみ', cx, H * 0.26, 52, '#f4efe2');
+          text('団地', cx, H * 0.26 + 62, 60, '#fff04a');
+          text(hint, cx, H * 0.26 + 100, fs(16), '#f4efe2');
+          if (bestText) text(bestText, cx, s.y + s.h + 30, fs(14), '#c3cbe0');
+        } else if (BTOP >= 170) {
+          const y = Math.max(62, (BTOP - 40) * 0.42);
+          text('おやすみ', 18, y, 46, '#f4efe2', 'left');
+          text('団地', 18, y + 56, 56, '#fff04a', 'left');
+          text(hint, 18, y + 82, fs(15), '#f4efe2', 'left');
+          if (bestText) text(bestText, W - 14, y + 56, fs(13), '#c3cbe0', 'right');
+        } else {
+          ctx.font = `800 36px ${SANS}`;
+          const a = ctx.measureText('おやすみ').width;
+          text('おやすみ', 14, 44, 36, '#f4efe2', 'left');
+          text('団地', 14 + a, 44, 36, '#fff04a', 'left');
+          text(hint, 16, 68, fs(14), '#f4efe2', 'left');
+          if (bestText && BTOP >= 130) text(bestText, 16, 90, fs(13), '#c3cbe0', 'left');
+        }
+        pill(s.x, s.y, s.w, s.h, '#fff04a');
+        text('はじめる', s.x + s.w / 2, s.y + s.h / 2 + 8, 22, '#1b2038');
       }
 
-      function drawTitle(now) {
-        // Title with furigana over 団地.
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#efe6cf';
-        ctx.font = `700 40px ${SERIF}`;
-        const full = ctx.measureText('おやすみ団地').width;
-        const kanji = ctx.measureText('団地').width;
-        ctx.fillText('おやすみ団地', W / 2, 70);
-        ctx.font = `12px ${SANS}`;
-        ctx.fillText('だんち', W / 2 + full / 2 - kanji / 2, 30);
-        if (KIDS) {
-          panel(330, 170);
-          ctx.fillStyle = '#efe6cf';
-          ctx.font = `bold 22px ${SANS}`;
-          ctx.fillText('あくびを したら', W / 2, 376);
-          ctx.fillText('まどを トン！', W / 2, 408);
-          ctx.font = `15px ${SANS}`;
-          ctx.fillText('でんきを けして ねかせてあげよう', W / 2, 440);
-          ctx.font = `bold 20px ${SANS}`;
-          ctx.fillStyle = '#ffcf7a';
-          ctx.fillText('さわって はじめる', W / 2, 482 + Math.sin(now / 300) * 2);
-          return;
-        }
-        panel(300, 236);
-        ctx.fillStyle = '#efe6cf';
-        ctx.font = `14px ${SANS}`;
-        const lines = [
-          '夜の9時。団地の15部屋を ねかせます。',
-          'あくびをした人の窓を押すと、',
-          '電気が消えます。早すぎると「まだ！」。',
-          'ねている人を押すと、おこしてしまいます。',
-          '赤ちゃんが泣きつづけると、となりも起きます。',
-        ];
-        lines.forEach((l, i) => ctx.fillText(l, W / 2, 334 + i * 24));
-        ctx.font = `12px ${SANS}`;
-        ctx.fillStyle = '#c9cfdd';
-        ctx.fillText('朝6時までに、15人が合わせて何時間ねむれたかが点数です', W / 2, 462);
-        ctx.fillText('キーボード: 矢印で選んで Space ／ P で休む', W / 2, 482);
-        ctx.font = `bold 18px ${SANS}`;
-        ctx.fillStyle = '#ffcf7a';
-        ctx.globalAlpha = 0.75 + 0.25 * Math.sin(now / 350);
-        ctx.fillText('押して はじめる', W / 2, 520);
-        ctx.globalAlpha = 1;
-        if (best > 0) {
-          ctx.font = `13px ${SANS}`;
-          ctx.fillStyle = '#c9cfdd';
-          ctx.fillText(`さいこう ${best.toFixed(1)}時間`, W / 2, 98);
-        }
+      function card(h) {
+        box(0, 0, W, H, 'rgba(12,16,32,0.45)');
+        const w = Math.min(320, W - 32);
+        const y = Math.max(8, (H - h) / 2);
+        ctx.fillStyle = '#f7f3e8';
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect((W - w) / 2, y, w, h, 24) : ctx.rect((W - w) / 2, y, w, h);
+        ctx.fill();
+        return y;
       }
 
       function drawOver(now) {
-        const k = Math.min(1, (now - overAt) / 600);
-        ctx.globalAlpha = k;
-        panel(190, 290);
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#efe6cf';
-        ctx.font = `700 30px ${SERIF}`;
-        ctx.fillText(KIDS ? 'あさです' : '朝です', W / 2, 236);
+        ctx.globalAlpha = Math.min(1, (now - overAt) / 600);
+        const y = card(KIDS ? 260 : 340);
+        const cx = W / 2;
+        const ink = '#1b2038';
+        const sub = '#565d77';
+        text(KIDS ? 'あさです' : '朝です', cx, y + 44, 28, ink);
         if (KIDS) {
-          ctx.font = `bold 20px ${SANS}`;
-          ctx.fillText(`おやすみ ${goodnights}かい`, W / 2, 292);
-          ctx.font = `15px ${SANS}`;
-          ctx.fillText(overInfo.remark, W / 2, 336);
+          text(`おやすみ ${goodnights}かい`, cx, y + 102, 26, ink);
+          text(overInfo.remark, cx, y + 144, fs(14), sub, 'center', 600);
         } else {
-          ctx.font = `13px ${SANS}`;
-          ctx.fillStyle = '#c9cfdd';
-          ctx.fillText(overInfo.isBest ? 'みんなの ねむった時間（さいこう記録）' : 'みんなの ねむった時間', W / 2, 270);
-          ctx.fillStyle = overInfo.isBest ? '#ff8a5c' : '#efe6cf';
-          ctx.font = `700 40px ${SERIF}`;
-          ctx.fillText(`${overInfo.hours.toFixed(1)}時間`, W / 2, 314);
-          ctx.fillStyle = '#c9cfdd';
-          ctx.font = `12px ${SANS}`;
-          // 15 people × 9 hours (21:00–6:00) is the most anyone can sleep.
-          ctx.fillText(`15人の合計・ひとり平均 ${(overInfo.hours / 15).toFixed(1)}時間`, W / 2, 336);
-          ctx.fillStyle = '#efe6cf';
-          ctx.font = `14px ${SANS}`;
-          ctx.fillText(`おやすみ ${goodnights}回　おこしてしまった ${wokeUp}回`, W / 2, 364);
-          ctx.fillText(`つづけて おやすみ さいこう ${bestChain}回`, W / 2, 386);
-          if (darkMoments > 0) ctx.fillText(`団地が まっくらに なった ${darkMoments}回`, W / 2, 408);
-          ctx.font = `15px ${SANS}`;
-          ctx.fillText(overInfo.remark, W / 2, 436);
+          text(overInfo.isBest ? 'みんなの ねむり・新記録' : 'みんなの ねむり', cx, y + 76, fs(13), sub, 'center', 600);
+          if (overInfo.isBest) pill(cx - 100, y + 88, 200, 50, '#fff04a');
+          text(`${overInfo.hours.toFixed(1)}時間`, cx, y + 127, 40, ink);
+          text(`15人の合計・ひとり平均 ${(overInfo.hours / 15).toFixed(1)}時間`, cx, y + 160, fs(13), sub, 'center', 600);
+          text(`おやすみ ${goodnights}回　おこした ${wokeUp}回`, cx, y + 192, fs(14), ink);
+          text(`つづけて おやすみ さいこう ${bestChain}回`, cx, y + 214, fs(14), ink);
+          if (darkMoments > 0) text(`団地が まっくらに なった ${darkMoments}回`, cx, y + 236, fs(14), ink);
+          text(overInfo.remark, cx, y + 262, fs(14), sub, 'center', 600);
         }
         if (now - overAt > 1200) {
-          ctx.fillStyle = '#ffcf7a';
-          ctx.font = `bold 16px ${SANS}`;
-          ctx.fillText(KIDS ? 'さわって もういちど' : 'もう一晩（押す / Space）', W / 2, 466);
+          const by = y + (KIDS ? 176 : 280);
+          pill(cx - 100, by, 200, 48, ink);
+          text(KIDS ? 'もういちど' : 'もう一晩', cx, by + 31, 20, '#fff');
         }
         ctx.globalAlpha = 1;
       }
 
       function drawPaused() {
-        panel(260, 110);
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#efe6cf';
-        ctx.font = `700 24px ${SERIF}`;
-        ctx.fillText(KIDS ? 'ちょっと まってね' : 'ひと休み', W / 2, 304);
-        ctx.font = `14px ${SANS}`;
-        ctx.fillText(KIDS ? 'さわって つづける' : '押す / Space でつづける', W / 2, 340);
+        const y = card(120);
+        text(KIDS ? 'ちょっと まってね' : 'ひと休み', W / 2, y + 52, 24, '#1b2038');
+        const how = touchOnly ? (KIDS ? 'さわって つづける' : '画面を押して つづける') : '押す・Spaceで つづける';
+        text(how, W / 2, y + 90, fs(14), '#565d77', 'center', 600);
       }
 
-      // The title screen shows the block lit up, with people yawning now and then.
+      // ---- The picture to send: the block at six in the morning, as this night left it ----
+      function photo() {
+        const keep = { ctx, W, H, state, cssK, overAt, bubbles, sparks, shooting, wasAllDark, moonBlink };
+        const cv = document.createElement('canvas');
+        cv.width = 1280;
+        cv.height = 800;
+        try {
+          ctx = cv.getContext('2d');
+          state = 'over';
+          overAt = -1e9;
+          cssK = 1;
+          sparks = [];
+          shooting = null;
+          wasAllDark = false;
+          moonBlink = 0;
+          const k = 800 / 580;
+          layout(500, 580);
+          ctx.save();
+          ctx.scale(k, k);
+          ctx.beginPath();
+          ctx.rect(0, 0, W, H);
+          ctx.clip();
+          drawScene(wins.map((w) => ({ ...w, noZ: true, shake: 0, crying: 0, t: 1, age: 1, state: w.state === 'dark' || w.state === 'fading' ? 'dark' : 'busy' })), 500);
+          for (const w of wins) {
+            const r = winRect(w.i);
+            const label = `${w.slept.toFixed(1)}時間`;
+            pill(r.x + r.w / 2 - 30, r.y - 5, 60, 19, '#f7f3e8');
+            text(label, r.x + r.w / 2, r.y + 9, 12.5, '#1b2038');
+            if (w.woken > 0) {
+              pill(r.x + r.w / 2 - 32, r.y + r.h - 12, 64, 18, '#ff6b4f');
+              text(w.woken > 1 ? `起こされた×${w.woken}` : '起こされた', r.x + r.w / 2, r.y + r.h + 1, 11, '#fff');
+            }
+          }
+          ctx.restore();
+          const x0 = 500 * k;
+          box(x0, 0, 1280 - x0, 800, '#f7f3e8');
+          const cx = x0 + (1280 - x0) / 2;
+          const ink = '#1b2038';
+          const sub = '#565d77';
+          text('おやすみ団地', cx, 100, 56, ink);
+          text('3号棟の 朝6時', cx, 148, 28, sub, 'center', 600);
+          text('15人が ねむった時間', cx, 250, 28, sub, 'center', 600);
+          pill(cx - 250, 275, 500, 130, '#fff04a');
+          text(`${overInfo.hours.toFixed(1)}時間`, cx, 370, 88, ink);
+          text(`ひとり平均 ${(overInfo.hours / 15).toFixed(1)}時間`, cx, 455, 30, sub, 'center', 600);
+          text(`おやすみ ${goodnights}回`, cx, 535, 40, ink);
+          text(wokeUp ? `おこしてしまった ${wokeUp}回` : 'だれも おこさなかった', cx, 592, 40, ink);
+          const up = wins.filter((w) => w.state !== 'dark' && w.state !== 'fading').length;
+          text(up ? `朝まで おきていた部屋 ${up}` : '全部の部屋が まっくら', cx, 649, 32, ink);
+          text(overInfo.remark, cx, 730, 27, sub, 'center', 600);
+          return cv.toDataURL('image/jpeg', 0.9);
+        } finally {
+          ({ ctx, state, cssK, overAt, bubbles, sparks, shooting, wasAllDark, moonBlink } = keep);
+          layout(keep.W, keep.H);
+        }
+      }
+
+      // The title screen shows the block lit up, with one window waiting to be tried.
+      const TITLE_WIN = 7;
       let titleWins = makeWindows();
+      function resetTitle() {
+        titleWins[TITLE_WIN].state = 'sleepy';
+        titleWins[TITLE_WIN].t = SLEEPY_TIME;
+        titleWins[TITLE_WIN].age = 0;
+      }
+      resetTitle();
       function titleTick(dt) {
         for (const w of titleWins) {
           w.age += dt;
-          w.t -= dt;
-          if (w.t <= 0) {
-            if (w.state === 'busy') {
-              w.state = 'sleepy';
-              w.t = 1.6;
-              w.age = 0;
-            } else {
-              w.state = 'busy';
-              w.t = rand(2, 6);
-              w.age = 0;
-            }
+          if (w.shake > 0) w.shake -= dt;
+          if (w.state === 'fading') {
+            w.t -= dt;
+            if (w.t <= 0) w.state = 'dark';
           }
+        }
+        titleWins[TITLE_WIN].t = SLEEPY_TIME; // this one waits for you
+      }
+      function pressTitle(i) {
+        const w = titleWins[i];
+        if (w.state === 'sleepy') {
+          w.state = 'fading';
+          w.t = FADE;
+          say(i, 'おやすみ', '#fff6d6');
+          sfx.off(0);
+        } else if (w.state === 'busy') {
+          w.shake = 0.35;
+          say(i, KIDS ? PEOPLE[w.who].kid : 'まだ！', '#ffe1cf');
+          sfx.no();
         }
       }
 
       function draw(now) {
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.fillStyle = '#10141f';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(0, 0, W, H);
-        ctx.clip();
-        drawSky(now);
-        drawBuilding();
-        const list = state === 'title' ? titleWins : wins;
-        for (const w of list) drawWindow(w, now);
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        drawScene(state === 'title' ? titleWins : wins, now);
         drawBubbles();
         drawCursor();
-        if (state === 'title') drawTitle(now);
-        else drawHud();
+        if (state === 'title') drawTitle();
+        else if (state !== 'over') drawHud();
         if (state === 'paused') drawPaused();
         if (state === 'over') drawOver(now);
         if (state !== 'playing') drawSoundButton();
-        ctx.restore();
       }
 
       let last = performance.now();

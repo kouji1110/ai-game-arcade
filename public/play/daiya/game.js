@@ -277,6 +277,27 @@
     });
   }
 
+  // ---------- 色のほかの見分け方 ----------
+  // 線の中の模様と、駅の印の形。色の区別がつきにくくても、線を目で追えるように
+  const PAT = ['', '7 6', 'solid', '0.1 7', '16 7'];
+  function pattern(k, d, sel) {
+    const v = PAT[k % PAT.length];
+    if (!v) return '';
+    return '<path class="lp' + (sel ? ' sel' : '') + '"' + (v === 'solid' ? '' : ' stroke-dasharray="' + v + '"') + ' d="' + d + '"/>';
+  }
+  function mark(k, x, y, r) {
+    const at = ' class="stop" style="stroke:var(--l' + k + ')"';
+    const f = (n) => n.toFixed(1);
+    if (k === 1) return '<rect' + at + ' x="' + f(x - r) + '" y="' + f(y - r) + '" width="' + r * 2 + '" height="' + r * 2 + '"/>';
+    if (k === 2) return '<path' + at + ' d="M' + f(x) + ' ' + f(y - r * 1.4) + 'L' + f(x + r * 1.35) + ' ' + f(y + r) + 'H' + f(x - r * 1.35) + 'z"/>';
+    if (k === 3) return '<path' + at + ' d="M' + f(x) + ' ' + f(y - r * 1.45) + 'l' + f(r * 1.45) + ' ' + f(r * 1.45) + 'l' + f(-r * 1.45) + ' ' + f(r * 1.45) + 'l' + f(-r * 1.45) + ' ' + f(-r * 1.45) + 'z"/>';
+    if (k === 4) return '<rect' + at + ' x="' + f(x - r * 1.5) + '" y="' + f(y - r * 0.75) + '" width="' + r * 3 + '" height="' + r * 1.5 + '" rx="' + r * 0.75 + '"/>';
+    return '<circle' + at + ' cx="' + f(x) + '" cy="' + f(y) + '" r="' + r + '"/>';
+  }
+  function sample(k) {
+    return '<svg class="smp" viewBox="0 0 44 16" aria-hidden="true"><path class="ln sel" style="stroke:var(--l' + k + ')" d="M4 8H40"/>' + pattern(k, 'M4 8H40', true) + mark(k, 22, 8, 4) + '</svg>';
+  }
+
   // ---------- 線ごとの行 ----------
   function buildLines() {
     const p = cur.puzzle;
@@ -284,7 +305,7 @@
     linesEl.innerHTML = p.lines
       .map((ln, k) =>
         '<div class="lrow" data-k="' + k + '" style="--c:var(--l' + k + ')">' +
-          '<button class="lname" data-k="' + k + '" aria-label="' + ln.name + 'をえらぶ"><i>' + ln.name.charAt(0) + '</i><span>' + ln.name + ' 発車<b data-t></b></span></button>' +
+          '<button class="lname" data-k="' + k + '" aria-label="' + ln.name + 'をえらぶ"><i>' + ln.name.charAt(0) + '</i><span>' + ln.name + ' 発車<b data-t></b></span>' + sample(k) + '</button>' +
           '<span class="lockmark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg><span>固定</span></span>' +
           '<button class="st" data-k="' + k + '" data-d="-1" aria-label="' + ln.name + 'を1分はやく"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>' +
           '<button class="st" data-k="' + k + '" data-d="1" aria-label="' + ln.name + 'を1分おそく"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>' +
@@ -306,7 +327,7 @@
     for (let m = 0; m <= L.SPAN; m += 5) {
       const big = m % 10 === 0;
       o += '<line class="gl' + (big ? '' : ' m') + '" x1="' + gx(m) + '" x2="' + gx(m) + '" y1="' + (TOP - 8) + '" y2="' + (H - 12) + '"/>';
-      if (big) o += '<text class="tm" x="' + gx(m) + '" y="13">' + L.clock(m) + '</text>';
+      if (big) o += '<text class="tm" x="' + Math.min(gx(m), VW - 17) + '" y="13">' + L.clock(m) + '</text>';
     }
     for (let i = 0; i < S_; i++) {
       o += '<line class="gl h" x1="' + (PL - 4) + '" x2="' + gx(L.SPAN) + '" y1="' + gy(i) + '" y2="' + gy(i) + '"/>';
@@ -354,10 +375,10 @@
       const pts = ln.stops.map((s) => gx(cur.starts[k] + s.off).toFixed(1) + ' ' + gy(s.st));
       const d = 'M' + pts.join(' L');
       const sel = k === cur.sel;
-      o += '<path class="ln' + (sel ? ' sel' : '') + '" style="stroke:var(--l' + k + ')" d="' + d + '"/>';
+      o += '<path class="ln' + (sel ? ' sel' : '') + '" style="stroke:var(--l' + k + ')" d="' + d + '"/>' + pattern(k, d, sel);
       ln.stops.forEach((s, i) => {
         if (i === 0) return;
-        o += '<circle class="stop" style="stroke:var(--l' + k + ')" cx="' + gx(cur.starts[k] + s.off) + '" cy="' + gy(s.st) + '" r="' + (sel ? 4 : 3.4) + '"/>';
+        o += mark(k, gx(cur.starts[k] + s.off), gy(s.st), sel ? 4.2 : 3.6);
       });
       const sx = gx(cur.starts[k]);
       const sy = gy(ln.stops[0].st);

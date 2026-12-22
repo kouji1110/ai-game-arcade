@@ -169,8 +169,8 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 32px;
-  margin: 0 0 4px;
+  min-height: 44px;
+  margin: -8px 0 0;
   font-size: var(--fs-sm);
   font-weight: 800;
   color: var(--text);

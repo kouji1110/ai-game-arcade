@@ -218,6 +218,15 @@
   white-space: nowrap;
 }
 
+/* On touch screens a tag is a button: tall enough for a finger. */
+@media (hover: none) {
+  a.tag {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: var(--fs-sm);
+  }
+}
+
 a.tag:hover {
   background: var(--hi);
   color: var(--on-hi);

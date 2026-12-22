@@ -22,6 +22,7 @@
 .logo {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 9px;
   flex: none;
   font-family: var(--display);
@@ -243,8 +244,16 @@
   }
 
   .live {
-    min-height: 32px;
+    position: relative;
+    min-height: 36px;
     padding: 0 11px 0 10px;
+  }
+
+  /* The mark stays slim; the finger gets 44px. */
+  .live::after {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
   }
 
   .live-next {
