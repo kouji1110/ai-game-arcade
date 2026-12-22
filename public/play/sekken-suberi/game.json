@@ -8,5 +8,6 @@
   "thumbnail": "thumbnail.svg",
   "ogImage": "og.png",
   "aspectRatio": "4:3",
+  "fill": true,
   "draft": false
 }

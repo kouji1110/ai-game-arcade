@@ -29,8 +29,11 @@
 
       const KIDS = new URLSearchParams(location.search).get('kodomo') === '1';
       const KIDS_SECONDS = 60;
-      const W = 800;
-      const H = 600;
+      // Two layouts: 800×600 for a wide window, and a tall one for a phone held upright,
+      // where the tub fills the width and the bowl and the price board sit under it.
+      let W = 800;
+      let H = 600;
+      let tall = false;
       const canvas = document.getElementById('game');
       const ctx = canvas.getContext('2d');
       let scale = 1;
@@ -41,18 +44,45 @@
         const dpr = window.devicePixelRatio || 1;
         canvas.width = window.innerWidth * dpr;
         canvas.height = window.innerHeight * dpr;
+        layout();
         scale = Math.min(canvas.width / W, canvas.height / H);
         offsetX = (canvas.width - W * scale) / 2;
         offsetY = (canvas.height - H * scale) / 2;
       }
-      window.addEventListener('resize', resize);
-      resize();
 
       // ---------- layout ----------
       const TUB = { x: 18, y: 70, w: 624, h: 512, r: 34 };
       const BOWL = { x: 722, y: 470, r: 54 };
       const POI_R = 44;
+      function layout() {
+        const old = { ...TUB };
+        tall = window.innerHeight > window.innerWidth * 1.15;
+        if (tall) {
+          W = 420;
+          H = Math.round(Math.min(900, Math.max(600, (W * window.innerHeight) / window.innerWidth)));
+          Object.assign(TUB, { x: 16, y: 92, w: W - 32, h: H - 92 - 172 });
+          Object.assign(BOWL, { x: KIDS ? W / 2 : W - 74, y: H - 92, r: 54 });
+        } else {
+          W = 800;
+          H = 600;
+          Object.assign(TUB, { x: 18, y: 70, w: 624, h: 512 });
+          Object.assign(BOWL, { x: 722, y: 470, r: 54 });
+        }
+        // Turning the phone in the middle of a game keeps everything where it was in the tub.
+        if (old.w === TUB.w && old.h === TUB.h) return;
+        const mx = (x) => TUB.x + ((x - old.x) / old.w) * TUB.w;
+        const my = (y) => TUB.y + ((y - old.y) / old.h) * TUB.h;
+        for (const o of [...fishes, ...ripples]) {
+          o.x = mx(o.x);
+          o.y = my(o.y);
+        }
+        for (const [x, y] of [['x', 'y'], ['tx', 'ty'], ['px', 'py']]) {
+          poi[x] = mx(poi[x]);
+          poi[y] = my(poi[y]);
+        }
+      }
 
+      const SANS = '"Hiragino Sans", "Noto Sans JP", sans-serif';
       const rand = (a, b) => a + Math.random() * (b - a);
       const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
       const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
@@ -219,6 +249,11 @@
         stillT: 0,
       };
 
+      window.addEventListener('resize', resize);
+      resize();
+      // The tall tub has about two thirds of the water, so it holds fewer fish.
+      const stock = () => (tall ? 11 : 15);
+
       function startGame() {
         state = 'playing';
         stateT = 0;
@@ -234,7 +269,7 @@
         lastCatchMsg = '';
         kidsLeft = KIDS_SECONDS;
         startHintT = time;
-        for (let i = 0; i < 15; i++) {
+        for (let i = 0; i < stock(); i++) {
           const f = makeFish(pickKind(), rand(TUB.x + 50, TUB.x + TUB.w - 50), rand(TUB.y + 50, TUB.y + TUB.h - 50));
           f.fade = 1;
           fishes.push(f);
@@ -642,7 +677,7 @@
 
         // the stall keeps the tub stocked
         refillT -= dt;
-        if (fishes.length < 11 && refillT <= 0) {
+        if (fishes.length < stock() - 4 && refillT <= 0) {
           refillT = 1.6;
           const edge = Math.floor(rand(0, 4));
           const x = edge === 0 ? TUB.x + 40 : edge === 1 ? TUB.x + TUB.w - 40 : rand(TUB.x + 60, TUB.x + TUB.w - 60);
@@ -868,7 +903,7 @@
         ctx.clip();
         ctx.strokeStyle = 'rgba(220,245,255,0.10)';
         ctx.lineWidth = 2;
-        for (let i = 0; i < 9; i++) {
+        for (let i = 0; i * 58 < TUB.h - 30; i++) {
           ctx.beginPath();
           const base = TUB.y + 30 + i * 58;
           for (let x = TUB.x; x <= TUB.x + TUB.w; x += 16) {
@@ -882,7 +917,7 @@
         ctx.fillStyle = 'rgba(255,205,140,0.10)';
         for (let i = 0; i < 3; i++) {
           ctx.beginPath();
-          ctx.ellipse(160 + i * 170, TUB.y + 40 + Math.sin(time + i) * 3, 46, 10, 0, 0, Math.PI * 2);
+          ctx.ellipse(TUB.x + TUB.w * (0.23 + i * 0.27), TUB.y + 40 + Math.sin(time + i) * 3, 46, 10, 0, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
@@ -1021,6 +1056,7 @@
 
       function drawSidePanel() {
         if (KIDS) return;
+        if (tall) return drawPriceStrip();
         // price board
         ctx.fillStyle = '#e9dfc8';
         roundRect(668, 78, 112, 290, 6);
@@ -1047,6 +1083,62 @@
         ctx.textAlign = 'center';
       }
 
+      /** The price board of the tall layout: a low sign to the left of the bowl. */
+      function drawPriceStrip() {
+        const x = 16;
+        const y = H - 152;
+        ctx.fillStyle = '#e9dfc8';
+        roundRect(x, y, 240, 134, 6);
+        ctx.fill();
+        KIND_ORDER.forEach((kind, i) => {
+          const k = KINDS[kind];
+          const cx = x + 14 + (i % 2) * 118;
+          const cy = y + 28 + Math.floor(i / 2) * 40;
+          drawFish({ k, kind, phase: time * 3 + i, patchSeed: 0.4 }, cx + 20, cy, 0, k.fancy ? 0.42 : 0.56);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#a53327';
+          ctx.font = `700 21px ${SANS}`;
+          ctx.fillText(`${k.pts}点`, cx + 46, cy + 8);
+        });
+        ctx.fillStyle = '#2b2321';
+        ctx.font = `600 14px ${SANS}`;
+        ctx.fillText('一匹の点数', x + 132, y + 114);
+        ctx.textAlign = 'center';
+      }
+
+      /** The top of the tall layout: points on the first row, the paper on the second. */
+      function drawTallHud() {
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        ctx.fillRect(0, 0, W, 78);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#f6e9d6';
+        ctx.font = `700 30px ${SANS}`;
+        ctx.fillText(`${score}`, 18, 38);
+        const sw = ctx.measureText(`${score}`).width;
+        ctx.font = `600 16px ${SANS}`;
+        ctx.fillText(`点　${count}匹`, 23 + sw, 37);
+        ctx.fillStyle = 'rgba(246,233,214,0.75)';
+        ctx.textAlign = 'right';
+        ctx.font = `15px ${SANS}`;
+        ctx.fillText(`さいこう ${save.best}点`, W - 76, 36);
+        ctx.fillText(save.muted ? '音 切' : '音 入', W - 16, 36);
+        ctx.textAlign = 'left';
+        ctx.font = `600 16px ${SANS}`;
+        ctx.fillText('ポイの紙', 18, 65);
+        const bx = 94;
+        const bwid = W - bx - 18;
+        ctx.fillStyle = 'rgba(255,255,255,0.14)';
+        roundRect(bx, 52, bwid, 14, 7);
+        ctx.fill();
+        const s = Math.max(0, poi.strength);
+        ctx.fillStyle = s > 0.5 ? '#f2ece0' : s > 0.25 ? '#f0c68a' : '#ef7f6a';
+        roundRect(bx, 52, Math.max(14, bwid * s), 14, 7);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(160,210,230,0.9)';
+        ctx.fillRect(bx, 69, bwid * poi.wet, 3);
+        ctx.textAlign = 'center';
+      }
+
       function drawKidsHud() {
         ctx.fillStyle = 'rgba(0,0,0,0.25)';
         ctx.fillRect(0, 0, W, 62);
@@ -1057,8 +1149,8 @@
         const cw = ctx.measureText(`${count}`).width;
         ctx.font = '700 28px "Hiragino Sans", "Noto Sans JP", sans-serif';
         ctx.fillText('ひき', 32 + cw, 48);
-        const bx = 330;
-        const bw = 400;
+        const bx = tall ? 170 : 330;
+        const bw = tall ? W - bx - 20 : 400;
         ctx.fillStyle = 'rgba(255,255,255,0.15)';
         roundRect(bx, 24, bw, 16, 8);
         ctx.fill();
@@ -1069,6 +1161,7 @@
 
       function drawHud() {
         if (KIDS) return drawKidsHud();
+        if (tall) return drawTallHud();
         ctx.fillStyle = 'rgba(0,0,0,0.25)';
         ctx.fillRect(0, 0, W, 54);
         // lantern string
@@ -1138,6 +1231,14 @@
         ctx.fillStyle = 'rgba(20,14,14,0.72)';
         ctx.fillRect(0, 0, W, H);
         ctx.textAlign = 'center';
+        if (tall) {
+          // The same words, centred in the tall window and small enough to fit its width.
+          ctx.save();
+          ctx.translate(W / 2, H / 2);
+          const k = (W - 24) / 640;
+          ctx.scale(k, k);
+          ctx.translate(-W / 2, -330);
+        }
         ctx.fillStyle = '#f6e9d6';
         ctx.font = `700 ${tsize}px "Hiragino Sans", "Noto Sans JP", sans-serif`;
         ctx.fillText(title, W / 2, 190);
@@ -1147,6 +1248,7 @@
           ctx.fillText(l.t, W / 2, l.y);
         }
         if (btn) kidsButton(btn, 505, btnW);
+        if (tall) ctx.restore();
       }
       function kidsCheer() {
         if (count >= 12) return 'すごい！ めいじん だね！';
@@ -1171,6 +1273,33 @@
           ctx.fillStyle = `rgba(255,227,160,${0.775 + 0.225 * Math.sin(time * 3)})`;
           ctx.font = '600 19px "Hiragino Sans", "Noto Sans JP", sans-serif';
           ctx.fillText(foot, W / 2, 530);
+        }
+      }
+
+      /** Title and result of the tall layout. Each line is short enough for a phone at a readable size. */
+      function tallPanel(title, lines, foot) {
+        ctx.fillStyle = 'rgba(20,14,14,0.78)';
+        ctx.fillRect(0, 0, W, H);
+        ctx.textAlign = 'center';
+        const height = lines.reduce((n, l) => n + (l.gap || 0) + l.s * 1.6, 0);
+        let y = Math.max(110, (H - height - 60) / 2);
+        ctx.fillStyle = '#f6e9d6';
+        ctx.font = '700 56px "Hiragino Mincho ProN", "Noto Serif JP", serif';
+        ctx.fillText(title, W / 2, y);
+        y += 20;
+        for (const l of lines) {
+          y += (l.gap || 0) + l.s * 1.6;
+          ctx.fillStyle = l.c || '#f6e9d6';
+          ctx.font = `${l.b ? 700 : 500} ${l.s}px ${SANS}`;
+          ctx.fillText(l.t, W / 2, y, W - 28);
+        }
+        if (foot) {
+          ctx.fillStyle = '#ffe3a0';
+          roundRect(W / 2 - 120, H - 108, 240, 60, 30);
+          ctx.fill();
+          ctx.fillStyle = '#3a2418';
+          ctx.font = `700 22px ${SANS}`;
+          ctx.fillText(foot, W / 2, H - 70);
         }
       }
 
@@ -1246,7 +1375,7 @@
 
         if (!KIDS && state === 'playing' && time - startHintT < 7 && count === 0 && !carried.length) {
           ctx.fillStyle = 'rgba(20,14,14,0.6)';
-          roundRect(TUB.x + 80, TUB.y + TUB.h - 64, TUB.w - 160, 44, 22);
+          roundRect(TUB.x + (tall ? 12 : 80), TUB.y + TUB.h - 64, TUB.w - (tall ? 24 : 160), 44, 22);
           ctx.fill();
           ctx.fillStyle = '#f6e9d6';
           ctx.textAlign = 'center';
@@ -1256,17 +1385,17 @@
 
         if (!KIDS && state === 'playing' && usingTouch && carried.length && count < 2) {
           ctx.fillStyle = 'rgba(20,14,14,0.6)';
-          roundRect(TUB.x + 60, TUB.y + 12, TUB.w - 120, 44, 22);
+          roundRect(TUB.x + (tall ? 8 : 60), TUB.y + 12, TUB.w - (tall ? 16 : 120), 44, 22);
           ctx.fill();
           ctx.fillStyle = '#ffe3a0';
           ctx.textAlign = 'center';
-          ctx.font = '700 17px "Hiragino Sans", "Noto Sans JP", sans-serif';
+          ctx.font = `700 17px ${SANS}`;
           ctx.fillText('指でなぞって おわんへ（いまは沈みません）', TUB.x + TUB.w / 2, TUB.y + 40);
         }
 
         if (KIDS && state === 'playing' && time - startHintT < 6 && count === 0) {
           ctx.fillStyle = 'rgba(20,14,14,0.6)';
-          roundRect(TUB.x + 60, TUB.y + TUB.h - 84, TUB.w - 120, 64, 32);
+          roundRect(TUB.x + (tall ? 8 : 60), TUB.y + TUB.h - 84, TUB.w - (tall ? 16 : 120), 64, 32);
           ctx.fill();
           ctx.fillStyle = '#f6e9d6';
           ctx.textAlign = 'center';
@@ -1278,6 +1407,34 @@
           kidsPanel('きんぎょすくい', 84, [{ t: 'おして、はなして すくう', y: 270, s: 40 }], 'さわって はじめる', 520);
         } else if (KIDS && state === 'over') {
           kidsPanel('おしまい！', 60, [{ t: `${count}`, y: 330, s: 130, c: '#fff3dc' }, { t: 'ひき すくえたよ', y: 385, s: 38, c: '#fff3dc' }, { t: kidsCheer(), y: 430, s: 30 }], stateT > 0.9 ? 'もういちど' : '', 400);
+        } else if (tall && state === 'title') {
+          tallPanel(
+            'ポイ一枚',
+            [
+              { t: '紙は一枚。やぶれたら、おしまい。', s: 19 },
+              { t: '押して、ポイを水に沈める', s: 21, b: 1, c: '#ffe3a0', gap: 22 },
+              { t: '金魚が上に来たら、指をはなす', s: 21, b: 1, c: '#ffe3a0' },
+              { t: 'なぞって、おわんまで運ぶ', s: 21, b: 1, c: '#ffe3a0' },
+              { t: '水の中で速く動かすと、紙が弱る。', s: 17, gap: 22 },
+              { t: 'ふちの近くですくうと、やぶれにくい。', s: 17 },
+              { t: 'ポイは、指の少し上に出ます。', s: 17 },
+              { t: save.best ? `さいこう ${save.best}点・${save.bestCount}匹` : '', s: 17, gap: 18, c: 'rgba(246,233,214,0.75)' },
+            ],
+            'はじめる',
+          );
+        } else if (tall && state === 'over') {
+          tallPanel(
+            'やぶれた',
+            [
+              { t: `${score}点　${count}匹`, s: 38, b: 1, c: '#fff3dc', gap: 8 },
+              { t: rank(score), s: 20, b: 1, c: '#ffe3a0', gap: 10 },
+              { t: overRemark, s: 16 },
+              { t: newBest ? 'さいこう記録！' : `さいこう ${save.best}点`, s: 17, c: newBest ? '#ffc0a6' : 'rgba(246,233,214,0.75)', gap: 8 },
+              { t: '', s: 90 },
+            ],
+            stateT > 0.9 ? 'もう一枚' : '',
+          );
+          if (bowl.length) drawBag(H - 190);
         } else if (state === 'title') {
           panel(
             'ポイ一枚',
@@ -1311,10 +1468,9 @@
         ctx.restore();
       }
 
-      function drawBag() {
+      function drawBag(y = 440) {
         // the take-home bag
         const x = W / 2;
-        const y = 440;
         ctx.fillStyle = 'rgba(200,230,245,0.22)';
         ctx.strokeStyle = 'rgba(230,245,255,0.5)';
         ctx.lineWidth = 2;

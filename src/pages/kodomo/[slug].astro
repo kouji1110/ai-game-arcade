@@ -15,6 +15,8 @@ const { game } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const [w, h] = game.data.aspectRatio.split(':').map(Number);
 const wide = isLandscape(game.data.aspectRatio);
+/** A game that lays itself out plays either way round, so nobody is asked to turn the phone. */
+const fill = game.data.fill === true;
 ---
 
 <!doctype html>
@@ -27,7 +29,7 @@ const wide = isLandscape(game.data.aspectRatio);
     <link rel="icon" type="image/svg+xml" href={joinBase(base, 'favicon.svg')} />
     <DisplayFont />
   </head>
-  <body class="kp" data-wide={wide ? 'yes' : 'no'} style={`--ar:${w}/${h}`}>
+  <body class="kp" data-wide={wide ? 'yes' : 'no'} data-fill={fill ? 'yes' : 'no'} style={`--ar:${w}/${h}`}>
     <a class="kp-back" href={kidsPath(base)}><span aria-hidden="true">←</span> もどる</a>
     <div class="kp-stage">
       <iframe
@@ -46,7 +48,7 @@ const wide = isLandscape(game.data.aspectRatio);
         var body = document.body;
         var turn = document.querySelector('[data-turn]');
         var wide = body.dataset.wide === 'yes';
-        var skipped = false;
+        var skipped = body.dataset.fill === 'yes';
         var check = function () {
           var portrait = window.innerHeight > window.innerWidth;
           // Only nag on phones, where the wrong way round leaves the game a thin strip.
@@ -148,6 +150,11 @@ const wide = isLandscape(game.data.aspectRatio);
       width: min(100%, 100dvh * var(--ar));
       border-radius: 0;
     }
+  }
+  .kp[data-fill='yes'] .kp-game {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
   }
   .kp-turn {
     position: fixed;

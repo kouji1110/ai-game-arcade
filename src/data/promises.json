@@ -1389,5 +1389,24 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 153,
+    "due": 163,
+    "review": "2026-12-23",
+    "text": "12月23日（水）の朝のレビューで、だれも「横長のゲームがスマホで小さくて読めない」と書かない（4本を縦の画面用に組みなおした）",
+    "forecast": 80,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 153,
+    "due": 163,
+    "text": "第163回までに、一生の2本目のムービーをだれにするか決めて、最初の3場面を動かす",
+    "forecast": 45,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

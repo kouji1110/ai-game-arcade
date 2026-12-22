@@ -144,13 +144,23 @@
       let scale = 1;
       let offsetX = 0;
       let offsetY = 0;
+      // On a phone held upright the scene is drawn larger: only the middle 610 of its 800 are shown,
+      // and the sky and the field run on above and below it. LX, RX: the visible edges; CX: the middle.
+      let upright = false;
+      let LX = 0;
+      let RX = W;
+      let CX = W / 2;
       function resize() {
         const dpr = window.devicePixelRatio || 1;
         canvas.width = Math.max(1, Math.round(window.innerWidth * dpr));
         canvas.height = Math.max(1, Math.round(window.innerHeight * dpr));
-        scale = Math.min(canvas.width / W, canvas.height / H);
-        offsetX = (canvas.width - W * scale) / 2;
-        offsetY = (canvas.height - H * scale) / 2;
+        upright = canvas.height > canvas.width * 1.15;
+        LX = upright ? 45 : 0;
+        RX = upright ? 655 : W;
+        CX = (LX + RX) / 2;
+        scale = Math.min(canvas.width / (RX - LX), canvas.height / H);
+        offsetX = (canvas.width - (RX - LX) * scale) / 2 - LX * scale;
+        offsetY = (canvas.height - H * scale) * (upright ? 0.8 : 0.5);
       }
       window.addEventListener('resize', resize);
       resize();
@@ -279,7 +289,7 @@
         }
         const x = ((e.clientX - rect.left) * dpr - offsetX) / scale;
         const y = ((e.clientY - rect.top) * dpr - offsetY) / scale;
-        return x > W - 68 && y < 68;
+        return upright ? x > RX - 90 && y < 100 - offsetY / scale : x > W - 68 && y < 68;
       }
       canvas.addEventListener('pointerdown', (e) => {
         e.preventDefault();
@@ -1080,9 +1090,10 @@
         ctx.lineWidth = 6;
         ctx.strokeStyle = halo;
         const s = 'たかさ ' + Math.round(g.alt) + ' メートル';
-        ctx.strokeText(s, 20, 56);
+        const y = upright ? 90 - offsetY / scale : 56;
+        ctx.strokeText(s, LX + 20, y);
         ctx.fillStyle = ink;
-        ctx.fillText(s, 20, 56);
+        ctx.fillText(s, LX + 20, y);
       }
 
       function drawHUD(d) {
@@ -1130,11 +1141,11 @@
           ctx.strokeStyle = ink;
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.moveTo(W - 14, y);
-          ctx.lineTo(W - 4, y);
+          ctx.moveTo(RX - 14, y);
+          ctx.lineTo(RX - 4, y);
           ctx.stroke();
           ctx.globalAlpha = 1;
-          if (m < 100) label(m + 'm', W - 18, y + 4, 13);
+          if (m < 100) label(m + 'm', RX - 18, y + 5, upright ? 20 : 13);
         }
         ctx.textAlign = 'left';
         // tension meter near the hand
@@ -1152,9 +1163,9 @@
         ctx.strokeRect(mx - 0.5, my - 0.5, 10, mh + 1);
         ctx.fillStyle = '#c0392b';
         ctx.fillRect(mx - 4, my - 1, 17, 2);
-        ctx.font = `13px ${SERIF}`;
+        ctx.font = `${upright ? 20 : 13}px ${SERIF}`;
         ctx.fillStyle = ink;
-        ctx.fillText('糸', mx + 14, my + 10);
+        ctx.fillText('糸', mx + 14, my + (upright ? 18 : 10));
         // hold hint
         ctx.textAlign = 'left';
       }
@@ -1206,7 +1217,7 @@
       const PW = 400;
       const PH = 720;
       function portraitUI() {
-        return !KIDS && canvas.height > canvas.width * 1.15;
+        return !KIDS && upright;
       }
       function uiFit() {
         const s = Math.min(canvas.width / PW, canvas.height / PH);
@@ -1217,7 +1228,7 @@
       function panel(x, y, w, h) {
         const u = UI();
         ctx.fillStyle = u.dim;
-        ctx.fillRect(0, 0, UW, UH);
+        ctx.fillRect(-W, -H, UW * 3, UH * 4);
         ctx.fillStyle = u.card;
         ctx.beginPath();
         ctx.roundRect(x, y, w, h, 44);
@@ -1259,15 +1270,15 @@
         ctx.font = `800 64px ${SERIF}`;
         ctx.lineWidth = 8;
         ctx.strokeStyle = 'rgba(245,240,224,0.75)';
-        ctx.strokeText(DAYS[dayIndex].name, W / 2, 240);
+        ctx.strokeText(DAYS[dayIndex].name, CX, 240);
         ctx.fillStyle = '#26304d';
-        ctx.fillText(DAYS[dayIndex].name, W / 2, 240);
-        ctx.font = `18px ${SERIF}`;
+        ctx.fillText(DAYS[dayIndex].name, CX, 240);
+        ctx.font = `${upright ? '800 28' : '18'}px ${SERIF}`;
         ctx.lineWidth = 5;
         const sub = KIDS ? 'おすと たかく あがるよ' : lostLast ? '新しい凧を張った' : dayIndex === 0 ? 'おしているあいだ、糸を引く' : '日の出から日暮れまで';
-        ctx.strokeText(sub, W / 2, 274);
+        ctx.strokeText(sub, CX, upright ? 290 : 274);
         ctx.fillStyle = '#26304d';
-        ctx.fillText(sub, W / 2, 274);
+        ctx.fillText(sub, CX, upright ? 290 : 274);
         ctx.globalAlpha = 1;
       }
       function drawEndingMsg() {
@@ -1280,9 +1291,9 @@
         ctx.lineJoin = 'round';
         ctx.lineWidth = 8;
         ctx.strokeStyle = 'rgba(245,240,224,0.8)';
-        ctx.strokeText(msg, W / 2, 250);
+        ctx.strokeText(msg, CX, 250);
         ctx.fillStyle = '#26304d';
-        ctx.fillText(msg, W / 2, 250);
+        ctx.fillText(msg, CX, 250);
         ctx.globalAlpha = 1;
       }
 
@@ -1407,19 +1418,19 @@
         if (stateT > 0.9) pillButton('もう一度', 524, 300, 64, 28);
       }
 
-      // スマホの縦の画面: 遊ぶ場面は横長のまま小さく描かれ、上と下が空く。
-      // のこり秒・点・高さは、その上の空いたところに大きく描く（場面の中の小さな字はやめる）
+      // スマホの縦の画面: 場面のまんなかを大きく描き、上には空、下には田んぼが続く。
+      // のこり秒・点・高さは、空の上のほうに大きく描く（場面の中の小さな字はやめる）
       function tallHUD() {
         if (KIDS || !portraitUI()) return false;
-        const s = canvas.width / PW;
-        return offsetY / s >= 96;
+        return offsetY / (canvas.width / PW) >= 96;
       }
       function drawHUDTall() {
         const s = canvas.width / PW;
-        const top = offsetY / s - 96; // 場面のすぐ上に 96 の高さで置く
+        const top = 8; // 空のいちばん上
         ctx.setTransform(s, 0, 0, s, 0, 0);
-        const ink = '#f5ecd8';
-        const sub = 'rgba(245,236,216,0.62)';
+        const dusk = duskAmount() > 0.6;
+        const ink = dusk ? '#f5ecd8' : '#26304d';
+        const sub = dusk ? 'rgba(245,236,216,0.8)' : '#3d4866';
         const left = Math.max(0, Math.ceil(DAY_LEN - g.t));
         const p = Math.min(1, g.t / DAY_LEN);
         ctx.textBaseline = 'alphabetic';
@@ -1443,9 +1454,10 @@
         ctx.textAlign = 'right';
         ctx.fillStyle = ink;
         ctx.font = `800 40px ${SERIF}`;
-        ctx.fillText(Math.floor(state === 'ending' ? dayScores[dayIndex] : g.score) + '点', PW - 18, top + 44);
+        // 右上は音のボタンなので、点と高さはその左に
+        ctx.fillText(Math.floor(state === 'ending' ? dayScores[dayIndex] : g.score) + '点', PW - 66, top + 44);
         ctx.font = `800 22px ${SERIF}`;
-        ctx.fillText('たかさ ' + Math.round(g.alt) + 'm', PW - 18, top + 76);
+        ctx.fillText('たかさ ' + Math.round(g.alt) + 'm', PW - 66, top + 76);
         ctx.textAlign = 'left';
       }
 
@@ -1455,10 +1467,18 @@
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
         ctx.save();
-        ctx.beginPath();
-        ctx.rect(0, 0, W, H);
-        ctx.clip();
         const d = duskAmount();
+        if (upright) {
+          // More sky above the scene and more field below it, in the colours the scene ends with.
+          ctx.fillStyle = mix('#8db6cf', '#4c5a82', d);
+          ctx.fillRect(0, -offsetY / scale - 1, W, offsetY / scale + 2);
+          ctx.fillStyle = mix('#b79b57', '#8c7459', d);
+          ctx.fillRect(0, H - 1, W, canvas.height / scale);
+        } else {
+          ctx.beginPath();
+          ctx.rect(0, 0, W, H);
+          ctx.clip();
+        }
         drawSky(d);
         drawMountains(d);
         drawGround(d);
@@ -1500,14 +1520,25 @@
         }
         const tall = (state === 'title' || state === 'result') && portraitUI();
         if (!tall) {
+          ctx.save();
+          if (upright) {
+            // The kids' cards are 620 wide around x = 400; bring them into the narrower view.
+            ctx.translate(CX, H * 0.45);
+            ctx.scale(0.93, 0.93);
+            ctx.translate(-W / 2, -H / 2);
+          }
           if (state === 'title') drawTitle();
           else if (state === 'result') drawResult();
+          ctx.restore();
         }
-        if (!KIDS && !tall) drawMuteIcon();
+        if (!KIDS && !tall) {
+          if (upright) drawMuteIcon(RX - 42, 56 - offsetY / scale);
+          else drawMuteIcon();
+        }
         // dusk overlay for mood
         if (d > 0) {
           ctx.fillStyle = `rgba(60,50,90,${0.16 * d})`;
-          ctx.fillRect(0, 0, W, H);
+          ctx.fillRect(0, -offsetY / scale - 1, W, canvas.height / scale + 2);
         }
         ctx.restore();
         if ((state === 'playing' || state === 'ending') && tallHUD()) drawHUDTall();

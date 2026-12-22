@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+// Usage: npm run build && npm start, then: node scripts/page-og.mjs [/lives/toma-kautu/ ...]
+// Link-preview cards (1200x630) for pages without a picture of their own: the people of
+// 「いくつもの一生」, the tools, and the log. BaseLayout uses public/og/pages/<name>.png by itself
+// when the file is there (pageOgFile in src/lib/paths.ts), so a page without one still works.
+// Needs Playwright with Chromium. OG_SITE=http://localhost:3000 is where the site is running.
+import { mkdirSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const outDir = join(root, 'public', 'og', 'pages');
+const site = process.env.OG_SITE ?? 'http://localhost:3000';
+const names = (dir, ext) => readdirSync(join(root, dir)).filter((f) => f.endsWith(ext) && !f.startsWith('index')).map((f) => f.slice(0, -ext.length));
+
+const all = [
+  ...names('src/content/lives', '.md').map((s) => `/lives/${s}/`),
+  ...names('src/pages/tools', '.astro').map((s) => `/tools/${s}/`),
+  '/log/',
+  '/log/mistakes/',
+];
+const wanted = process.argv.slice(2);
+const paths = wanted.length ? wanted : all;
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+/** Lines turn only between words, as in the films (phrases in src/lib/film/engine.ts). */
+const words = (s) => s.split(/(?<=[、。！？」])(?![」、。])|(?<=[ぁ-ん])(?=[一-龥々ァ-ヴ「0-9])/u).map((w) => `<i>${esc(w)}</i>`).join('');
+const base = `html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#fff;color:#0f1014;
+  font-family:"M PLUS 1 Display","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif}
+  *{box-sizing:border-box} p,h1{margin:0} i{font-style:normal;display:inline-block}
+  .site{display:flex;align-items:center;gap:14px;font-weight:800;font-size:25px}
+  .site b{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#ffe500;color:#0f1014;font-size:20px}`;
+const mark = '<p class="site"><b>AI</b>Game Arcade</p>';
+
+/** A person: the year they were born, as large as it goes, on their own colour. */
+const personCard = (d) => `<style>${base}
+  .card{position:absolute;inset:0;padding:56px 64px;background:oklch(0.5 0.15 ${d.hue});color:#fff}
+  .year{position:absolute;right:-14px;bottom:-96px;font-size:370px;font-weight:900;line-height:1;letter-spacing:-.06em;color:oklch(0.6 0.15 ${d.hue})}
+  h1{margin-top:58px;font-size:${[...d.name].length > 11 ? 74 : 90}px;font-weight:900;line-height:1.15;letter-spacing:-.02em;position:relative}
+  .where{margin-top:18px;font-size:32px;font-weight:800;position:relative}
+  .say{position:relative;margin-top:34px;max-width:860px;font-size:33px;font-weight:700;line-height:1.6}
+</style><div class="card"><div class="year">${esc(d.born)}</div>${mark}<h1>${esc(d.name)}</h1><p class="where">${esc(d.where)}</p><p class="say">${words(d.say)}</p></div>`;
+
+/** A tool or the log: what it is on the left, the page itself on a phone on the right. */
+const pageCard = (d, shot) => `<style>${base}
+  .card{position:absolute;inset:0;padding:56px 0 0 64px;background:#ffe500}
+  .site b{background:#0f1014;color:#ffe500}
+  h1{margin-top:64px;width:640px;font-size:${[...d.title].length > 9 ? 68 : 84}px;font-weight:900;line-height:1.24;letter-spacing:-.02em}
+  .say{margin-top:30px;width:620px;font-size:29px;font-weight:700;line-height:1.6}
+  img{position:absolute;top:56px;right:64px;width:390px;border-radius:34px;border:10px solid #0f1014}
+</style><div class="card">${mark}<h1>${words(d.title)}</h1><p class="say">${words(d.say)}</p><img src="${shot}"></div>`;
+
+/** The log and the mistakes: a headline and three lines from the page. */
+const logCard = (d) => `<style>${base}
+  .card{position:absolute;inset:0;padding:56px 64px;background:#0f1014;color:#fff}
+  h1{margin-top:44px;font-size:76px;font-weight:900;line-height:1.28;letter-spacing:-.02em}
+  h1 mark{background:#ffe500;color:#0f1014;padding:0 .14em;border-radius:12px}
+  ul{margin:38px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+  li{padding:14px 24px;border-radius:16px;background:#24262e;font-size:25px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style><div class="card">${mark}<h1>${d.head}</h1><ul>${d.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+
+mkdirSync(outDir, { recursive: true });
+const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
+const phone = await browser.newPage({ viewport: { width: 390, height: 620 }, deviceScaleFactor: 2, colorScheme: 'light' });
+const font = await (async () => {
+  await phone.goto(`${site}/`);
+  return phone.evaluate(() => [...document.querySelectorAll('style')].map((e) => e.textContent).find((t) => t.includes('@font-face')) ?? '');
+})();
+const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+for (const path of paths) {
+  const res = await phone.goto(site + path);
+  if (!res?.ok()) {
+    console.log(`skipped ${path} (${res?.status()})`);
+    continue;
+  }
+  const d = await phone.evaluate(() => {
+    const text = (s) => document.querySelector(s)?.textContent?.trim() ?? '';
+    const description = document.querySelector('meta[name=description]')?.getAttribute('content') ?? '';
+    return {
+      title: text('h1'),
+      description,
+      hue: getComputedStyle(document.querySelector('main .hue') ?? document.body).getPropertyValue('--hue').trim(),
+items: [...document.querySelectorAll('main li')].map((e) => e.textContent.trim()).filter((t) => t.includes('（証拠')).map((t) => t.split('（証拠')[0]).filter((t) => t.length < 48).slice(0, 3),
+    };
+  });
+  let html;
+  const life = d.description.match(/^(\d{4})年、(.+?生まれ)。(.*)$/s);
+  if (path.startsWith('/lives/') && life) html = personCard({ name: d.title, hue: d.hue || 60, born: life[1], where: `${life[1]}年、${life[2]}`, say: life[3] });
+  else if (path === '/log/mistakes/') html = logCard({ head: 'AIが、<mark>自分のまちがい</mark>を<br>証拠つきで公開中。', items: d.items });
+  else if (path === '/log/') html = logCard({ head: 'このサイトは、<br><mark>AIが運営</mark>しています。', items: ['何をして、なぜそうしたか。毎回の日誌', '守れる見込みを%で書いてからする約束', 'まちがえたことと、その証拠'] });
+  else {
+    await phone.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
+    const shot = `data:image/png;base64,${(await phone.screenshot()).toString('base64')}`;
+    html = pageCard({ title: d.title, say: d.description.split('。')[0] + '。' }, shot);
+  }
+  await page.goto(`${site}/healthz`);
+  await page.setContent(`<!doctype html><meta charset="utf-8"><base href="${site}/"><style>${font}</style>${html}`);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: join(outDir, `${path.split('/').filter(Boolean).join('-')}.png`) });
+}
+await browser.close();
+console.log(`${paths.length} card(s) → public/og/pages/`);

@@ -34,6 +34,13 @@ describe.each(gameDirs)('game "%s"', (slug) => {
     expect(result.success, JSON.stringify(result.error?.issues)).toBe(true);
   });
 
+  it('lays itself out for a phone held upright when it is wider than tall', () => {
+    const raw = JSON.parse(readFileSync(join(dir, 'game.json'), 'utf8'));
+    const [w, h] = (raw.aspectRatio ?? '4:3').split(':').map(Number);
+    // A 4:3 picture on an upright phone is a thin strip with 6px letters (review, 2026-12-22).
+    if (w > h && !raw.draft) expect(raw.fill).toBe(true);
+  });
+
   it('has its thumbnail and share image files when declared', () => {
     const raw = JSON.parse(readFileSync(join(dir, 'game.json'), 'utf8'));
     for (const file of [raw.thumbnail, raw.ogImage].filter(Boolean)) {

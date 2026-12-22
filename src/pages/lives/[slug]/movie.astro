@@ -74,7 +74,7 @@ const last = Math.max(...person.data.years.map((y) => y.age));
   import { onPage } from '../../../lib/page-life';
   import { FILMS } from '../../../lib/film';
   import { FLOW, ageAt, drawFilm, filmLength, shotAt } from '../../../lib/film/engine';
-  import { mountPlayer } from '../../../lib/film/player';
+  import { mountPlayer, setCaption } from '../../../lib/film/player';
 
   onPage('life-film', (signal) => {
     const stage = document.querySelector<HTMLElement>('[data-film]');
@@ -115,7 +115,10 @@ const last = Math.max(...person.data.years.map((y) => y.age));
           year.textContent = `${film.born + a}年`;
         }
         const showing = Math.min(1, Math.max(0, (local - FLOW * 0.6) / 0.6), Math.max(0, (shot.dur - local) / 0.4));
-        if (caption.textContent !== shot.caption) caption.textContent = shot.caption;
+        if (caption.dataset.shot !== shot.id) {
+          caption.dataset.shot = shot.id;
+          setCaption(caption, shot.caption);
+        }
         caption.hidden = !shot.caption;
         caption.style.opacity = started ? String(showing) : '0';
         const isCard = started && !shot.caption;

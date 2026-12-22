@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { FILMS } from '../src/lib/film';
-import { POINTS, ageAt, clock, drawFilm, filmLength, flow, mix, resample, shotAt, shotStarts, type Pt } from '../src/lib/film/engine';
+import { POINTS, ageAt, clock, drawFilm, filmLength, flow, mix, phrases, resample, shotAt, shotStarts, type Pt } from '../src/lib/film/engine';
 import { momentAt, paradeLength, paradeNotes, pickLines, shortLine, stopAt, timeOfYear, walkEnd, type LineSource, type Parade, type Walker } from '../src/lib/film/parade';
 import { drawParade, oklch } from '../src/lib/film/parade-draw';
 import { frontMatter, yearAges } from '../src/lib/lives-plan';
@@ -22,6 +22,11 @@ describe('film engine', () => {
     expect(flow(a, b, 1)).toEqual(b);
     const half = flow(a, b, 0.5);
     expect(half[0][1]).toBeGreaterThan(half[2][1]);
+  });
+
+  it('breaks captions between words only', () => {
+    expect(phrases('宛先の分からない絵はがきを、父が持ち帰る。')).toEqual(['宛先の', '分からない', '絵はがきを、', '父が', '持ち', '帰る。']);
+    expect(phrases('「どっちが前で、どっちが後ろか」')).toEqual(['「どっちが', '前で、', 'どっちが', '後ろか」']);
   });
 
   it('mixes colours and writes times', () => {

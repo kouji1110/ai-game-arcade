@@ -1,4 +1,4 @@
-import { clock, type Note } from './engine';
+import { clock, phrases, type Note } from './engine';
 import { FilmSound } from './sound';
 
 /** The controls shared by every film page: play, seek, mute, full screen. The page draws the frames. */
@@ -109,4 +109,12 @@ export function mountPlayer(stage: HTMLElement, { length, notes, paint: draw, on
   });
   fit();
   return { go, jump, repaint: paint };
+}
+
+/** Puts a caption on the screen so that lines only turn between phrases. */
+export function setCaption(el: HTMLElement, text: string): void {
+  el.replaceChildren(...text.split('\n').flatMap((line, i) => [
+    ...(i ? [document.createElement('br')] : []),
+    ...phrases(line).map((p) => Object.assign(document.createElement('span'), { className: 'film-phrase', textContent: p })),
+  ]));
 }

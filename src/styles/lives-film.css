@@ -8,7 +8,8 @@
 .film {
   position: relative;
   aspect-ratio: 16 / 9;
-  max-height: calc(100svh - 190px);
+  /* The heading above and the buttons below stay on the same screen. */
+  max-height: calc(100svh - 300px);
   margin: 0 auto;
   border-radius: var(--r-lg);
   background: var(--ink);
@@ -84,6 +85,10 @@
   text-wrap: balance;
   word-break: auto-phrase;
   white-space: pre-line;
+}
+
+.film-phrase {
+  display: inline-block;
 }
 
 .film-card {
@@ -301,6 +306,13 @@
 
   .film-link {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A phone on its side: the picture first, the rest by scrolling. */
+@media (max-height: 500px) {
+  .film {
+    max-height: calc(100svh - 76px);
   }
 }
 

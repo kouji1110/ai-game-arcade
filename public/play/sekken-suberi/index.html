@@ -27,8 +27,10 @@
     <script>
       'use strict';
 
-      const W = 800;
-      const H = 600;
+      // Two layouts: 800×600 for a wide window, and a tall one for a phone held upright.
+      let W = 800;
+      let H = 600;
+      let tall = false;
       const canvas = document.getElementById('game');
       const ctx = canvas.getContext('2d');
       let scale = 1;
@@ -39,13 +41,14 @@
         const dpr = window.devicePixelRatio || 1;
         canvas.width = window.innerWidth * dpr;
         canvas.height = window.innerHeight * dpr;
+        tall = window.innerHeight > window.innerWidth * 1.15;
+        W = tall ? 440 : 800;
+        H = tall ? Math.round(Math.min(960, Math.max(640, (W * window.innerHeight) / window.innerWidth))) : 600;
+        place();
         scale = Math.min(canvas.width / W, canvas.height / H);
         offsetX = (canvas.width - W * scale) / 2;
         offsetY = (canvas.height - H * scale) / 2;
       }
-      window.addEventListener('resize', resize);
-      resize();
-
       const SERIF = '"Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif';
       const SANS = '"Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif';
       const C = {
@@ -418,7 +421,8 @@
       let bx = 0;
       let by = 0;
       function layout() {
-        cell = Math.floor(Math.min(BOARD.w / L.w, BOARD.h / L.h, 72));
+        // On a phone the outer wall may run off the sides, so the floor itself is as large as it can be.
+        cell = Math.floor(Math.min(tall ? W / (L.w - 1.3) : BOARD.w / L.w, BOARD.h / L.h, 72));
         bx = Math.round(BOARD.x + (BOARD.w - cell * L.w) / 2);
         by = Math.round(BOARD.y + (BOARD.h - cell * L.h) / 2);
       }
@@ -431,10 +435,22 @@
         { id: 'menu', label: '札にもどる', key: 'Esc', x: 500, y: 552, w: 150, h: 40 },
       ];
       const SOUND_BTN = { x: 742, y: 14, w: 44, h: 32 };
+      /** Where the board and the buttons go; the window decides (see resize). */
+      function place() {
+        Object.assign(BOARD, tall ? { x: 8, y: 148, w: W - 16, h: H - 148 - 104 } : { x: 16, y: 96, w: 768, h: 440 });
+        BUTTONS.forEach((b, i) => Object.assign(b, tall ? { x: 12 + i * 141, y: H - 84, w: 134, h: 60 } : { x: 150 + i * 175, y: 552, w: 150, h: 40 }));
+        Object.assign(SOUND_BTN, tall ? { x: W - 60, y: 12, w: 48, h: 44 } : { x: 742, y: 14, w: 44, h: 32 });
+      }
+      window.addEventListener('resize', resize);
+      resize();
       const inRect = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
 
       // select screen: 5 x 3 shoe-locker keys
       function keyRect(i) {
+        if (tall) {
+          const step = Math.min(128, (H - 210) / 5);
+          return { x: 34 + (i % 3) * 134, y: 126 + Math.floor(i / 3) * step, w: 104, h: Math.min(104, step - 16) };
+        }
         const col = i % 5;
         const row = Math.floor(i / 5);
         return { x: 130 + col * 112, y: 170 + row * 122, w: 92, h: 104 };
@@ -574,7 +590,7 @@
               return;
             }
           }
-          if (p.y > 540) action('back');
+          if (p.y > H - 60) action('back');
           return;
         }
         if (state === 'play' || state === 'fell' || state === 'clear') {
@@ -916,6 +932,11 @@
         ctx.fill();
         ctx.fillStyle = active ? C.ink : '#8d8878';
         ctx.textAlign = 'center';
+        if (tall) {
+          ctx.font = `bold 20px ${SANS}`;
+          ctx.fillText(b.label, b.x + b.w / 2, b.y + 38);
+          return;
+        }
         ctx.font = `bold 17px ${SANS}`;
         ctx.fillText(b.label, b.x + b.w / 2 - 12, b.y + 26);
         ctx.font = `12px ${SANS}`;
@@ -924,9 +945,9 @@
       }
 
       function soundIcon() {
-        const b = SOUND_BTN;
+        const b = tall ? { ...SOUND_BTN, x: SOUND_BTN.x + 2, y: SOUND_BTN.y + 6 } : SOUND_BTN;
         ctx.fillStyle = 'rgba(247,242,231,0.85)';
-        rr(b.x, b.y, b.w, b.h, 6);
+        rr(SOUND_BTN.x, SOUND_BTN.y, b.w, b.h, 6);
         ctx.fill();
         ctx.fillStyle = C.ink;
         ctx.beginPath();
@@ -970,8 +991,28 @@
       }
 
       // ---- Screens ----
+      /** One centred line of the tall layout. */
+      function say(text, y, size, colour = C.ink, face = SANS, bold = true) {
+        ctx.fillStyle = colour;
+        ctx.textAlign = 'center';
+        ctx.font = `${bold ? 'bold ' : ''}${size}px ${face}`;
+        ctx.fillText(text, W / 2, y, W - 44);
+      }
+      function tallButton(label, y) {
+        ctx.fillStyle = C.red;
+        rr(W / 2 - 120, y - 32, 240, 64, 32);
+        ctx.fill();
+        say(label, y + 8, 24, C.paper);
+      }
+
       function drawTitle() {
         drawMural(0, 0, W, H, true);
+        ctx.save();
+        if (tall) {
+          // The curtain is drawn 460 wide around x = 400; bring it to the middle of the tall window.
+          ctx.translate(W / 2 - 400 * 0.92, 0);
+          ctx.scale(0.92, 0.92);
+        }
         // noren (shop curtain)
         const cols = ['#21425a', '#21425a', '#21425a'];
         for (let i = 0; i < 3; i++) {
@@ -1008,6 +1049,19 @@
           ctx.stroke();
         }
 
+        ctx.restore();
+        if (tall) {
+          const y = Math.min(250, H - 440);
+          card(12, y, W - 24, 350);
+          say('せっけんすべり', y + 74, 46, C.ink, SERIF);
+          say('ぬれた床で、石けんは止まらない。', y + 122, 19);
+          say('かべや桶にぶつけて止め、', y + 154, 19);
+          say('石けん置きへ。', y + 184, 19);
+          say('黒い排水口には、落ちないように。', y + 222, 19);
+          tallButton('はじめる', y + 288);
+          drawSoap(W / 2 + Math.sin(time * 0.9) * 110, y + 392, 1.4, Math.sin(time * 0.9 + 1.2) * 0.1, 1);
+          return;
+        }
         card(170, 300, 460, 220);
         ctx.fillStyle = C.ink;
         ctx.textAlign = 'center';
@@ -1039,9 +1093,9 @@
         ctx.fillStyle = C.paper;
         ctx.textAlign = 'center';
         ctx.font = `bold 34px ${SERIF}`;
-        ctx.fillText('下足札をえらぶ', 400, 70);
-        ctx.font = `16px ${SANS}`;
-        ctx.fillText(`あつめた星 ${totalStars()} / ${LEVELS.length * 3}`, 400, 104);
+        ctx.fillText('下足札をえらぶ', W / 2, tall ? 52 : 70);
+        ctx.font = `${tall ? 19 : 16}px ${SANS}`;
+        ctx.fillText(`あつめた星 ${totalStars()} / ${LEVELS.length * 3}`, W / 2, tall ? 88 : 104);
         for (let i = 0; i < LEVELS.length; i++) {
           const r = keyRect(i);
           const open = unlocked(i);
@@ -1062,29 +1116,33 @@
           // wooden key tag
           const kx = r.x + r.w / 2;
           ctx.fillStyle = open ? '#f1e6cc' : '#b49c74';
-          rr(kx - 24, r.y + 10, 48, 62, 4);
+          rr(kx - 24, r.y + (r.h < 90 ? 3 : 10), 48, r.h < 90 ? 50 : 62, 4);
           ctx.fill();
           ctx.strokeStyle = '#6b4a2c';
           ctx.lineWidth = 1.5;
           ctx.stroke();
           ctx.fillStyle = open ? C.ink : '#7a6648';
           ctx.font = `bold 28px ${SERIF}`;
-          ctx.fillText(open ? String(i + 1) : '錠', kx, r.y + 52);
-          if (open) stars(kx, r.y + 88, starsFor(i, best[i]), 16);
+          ctx.fillText(open ? String(i + 1) : '錠', kx, r.y + (r.h < 90 ? 38 : 52));
+          if (open) stars(kx, r.y + (r.h < 90 ? r.h - 11 : 88), starsFor(i, best[i]), 16);
         }
         ctx.fillStyle = C.paper;
         ctx.font = `15px ${SANS}`;
-        ctx.fillText('矢印キーでえらんでスペース / タップで入る　Esc：タイトル', 400, 572);
+        if (tall) {
+          ctx.font = `bold 20px ${SANS}`;
+          ctx.fillText('← タイトルにもどる', W / 2, H - 26);
+        } else ctx.fillText('矢印キーでえらんでスペース / タップで入る　Esc：タイトル', 400, 572);
         soundIcon();
       }
 
       function drawPlay() {
         layout();
-        drawMural(0, 0, W, 88, false);
+        const wall = tall ? 134 : 90;
+        drawMural(0, 0, W, wall - 2, false);
         ctx.fillStyle = '#5a3b22';
-        ctx.fillRect(0, 86, W, 4);
+        ctx.fillRect(0, wall - 4, W, 4);
         // wall tiles behind board
-        drawTileWall(0, 90, W, H - 90);
+        drawTileWall(0, wall, W, H - wall);
         // board
         ctx.save();
         if (shake > 0) ctx.translate((Math.random() - 0.5) * shake * 16, (Math.random() - 0.5) * shake * 16);
@@ -1116,6 +1174,42 @@
         for (const p of particles) drawBubble(p.x, p.y, p.r, Math.min(1, p.life * 1.5));
         ctx.restore();
 
+        if (tall) drawTallHud();
+        else drawWideHud();
+        soundIcon();
+
+        for (const b of BUTTONS) button(b, b.id !== 'undo' || history.length > 0);
+
+        if (cur === 0 && moves === 0 && state === 'play') {
+          hint(tall ? 'すべらせたい向きに、指をはらう' : 'スワイプ・矢印キー・タップで石けんをすべらせよう');
+        } else if (cur === 3 && moves === 0 && state === 'play') {
+          hint('排水口（黒い丸）に入ると流れてしまう');
+        } else if (cur === 5 && moves === 0 && state === 'play') {
+          hint('緑のマットの上では、すべらずに止まる');
+        } else if (cur === 7 && moves === 0 && state === 'play') {
+          hint('泡をぜんぶ集めないと石けん置きに入れない');
+        }
+
+        if (state === 'fell') {
+          if (tall) {
+            card(20, H - 236, W - 40, 132);
+            say(message, H - 182, 28, C.ink, SERIF);
+            say('タップで、ひとつ前にもどる', H - 138, 19);
+            return;
+          }
+          card(220, 420, 360, 112);
+          ctx.fillStyle = C.ink;
+          ctx.textAlign = 'center';
+          ctx.font = `bold 28px ${SERIF}`;
+          ctx.fillText(message, 400, 468);
+          ctx.font = `16px ${SANS}`;
+          ctx.fillText('タップ / Z でひとつ戻る　R で最初から', 400, 506);
+        } else if (state === 'clear') {
+          drawClear();
+        }
+      }
+
+      function drawWideHud() {
         // HUD over mural
         ctx.fillStyle = 'rgba(247,242,231,0.92)';
         rr(14, 12, 300, 62, 6);
@@ -1139,50 +1233,58 @@
         ctx.font = `13px ${SANS}`;
         ctx.fillText(`最短 ${PAR[cur]} 手 ／ さいこう ${best[cur] || '—'}`, 646, 34);
         stars(646, 56, starsFor(cur, best[cur]), 20);
-        soundIcon();
+      }
 
-        for (const b of BUTTONS) button(b, b.id !== 'undo' || history.length > 0);
-
-        if (cur === 0 && moves === 0 && state === 'play') {
-          hint('スワイプ・矢印キー・タップで石けんをすべらせよう');
-        } else if (cur === 3 && moves === 0 && state === 'play') {
-          hint('排水口（黒い丸）に入ると流れてしまう');
-        } else if (cur === 5 && moves === 0 && state === 'play') {
-          hint('緑のマットの上では、すべらずに止まる');
-        } else if (cur === 7 && moves === 0 && state === 'play') {
-          hint('泡をぜんぶ集めないと石けん置きに入れない');
-        }
-
-        if (state === 'fell') {
-          card(220, 420, 360, 112);
-          ctx.fillStyle = C.ink;
-          ctx.textAlign = 'center';
-          ctx.font = `bold 28px ${SERIF}`;
-          ctx.fillText(message, 400, 468);
-          ctx.font = `16px ${SANS}`;
-          ctx.fillText('タップ / Z でひとつ戻る　R で最初から', 400, 506);
-        } else if (state === 'clear') {
-          drawClear();
-        }
+      function drawTallHud() {
+        ctx.fillStyle = 'rgba(247,242,231,0.94)';
+        rr(12, 12, W - 84, 106, 8);
+        ctx.fill();
+        ctx.fillStyle = C.ink;
+        ctx.textAlign = 'left';
+        ctx.font = `bold 28px ${SERIF}`;
+        ctx.fillText(`${cur + 1}　${LEVELS[cur].name}`, 28, 52);
+        ctx.font = `17px ${SANS}`;
+        ctx.fillText(`最短 ${PAR[cur]}手　さいこう ${best[cur] ? best[cur] + '手' : 'まだ'}`, 28, 86);
+        stars(72, 104, starsFor(cur, best[cur]), 17);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = C.ink;
+        ctx.font = `bold 40px ${SANS}`;
+        ctx.fillText(String(moves), W - 122, 58);
+        ctx.font = `bold 18px ${SANS}`;
+        ctx.fillText('手', W - 94, 57);
       }
 
       function hint(text) {
-        ctx.font = `bold 16px ${SANS}`;
+        ctx.font = `bold ${tall ? 18 : 16}px ${SANS}`;
         const w = ctx.measureText(text).width + 32;
         ctx.fillStyle = 'rgba(47,59,61,0.88)';
-        rr(400 - w / 2, 100, w, 32, 16);
+        const y = tall ? 144 : 100;
+        rr(W / 2 - w / 2, y, w, tall ? 38 : 32, tall ? 19 : 16);
         ctx.fill();
         ctx.fillStyle = C.paper;
         ctx.textAlign = 'center';
-        ctx.fillText(text, 400, 122);
+        ctx.fillText(text, W / 2, y + (tall ? 26 : 22));
       }
 
       function drawClear() {
         const t = Math.min(time - (clearInfo.at || (clearInfo.at = time)), 0.3) / 0.3;
         const y = 190 + (1 - t) * 40;
         ctx.fillStyle = `rgba(30,40,42,${0.35 * t})`;
-        ctx.fillRect(0, 90, W, 455);
+        ctx.fillRect(0, tall ? 134 : 90, W, tall ? H - 134 : 455);
         ctx.globalAlpha = t;
+        if (tall) {
+          const top = H / 2 - 150 + (1 - t) * 40;
+          const least = PAR[cur];
+          card(16, top, W - 32, 340);
+          say('ぴかぴか！', top + 70, 44, C.red, SERIF);
+          stars(W / 2, top + 112, clearInfo.stars, 44);
+          say(`${clearInfo.moves}手でクリア`, top + 168, 24);
+          say((clearInfo.moves <= least ? '最短手数！' : `最短は ${least}手`) + (clearInfo.improved ? '　さいこう記録！' : ''), top + 198, 18);
+          say(clearInfo.remark || '', top + 228, 17, '#6a6459', SANS, false);
+          tallButton(cur + 1 < LEVELS.length ? '次の札へ' : 'つぎへ', top + 282);
+          ctx.globalAlpha = 1;
+          return;
+        }
         card(220, y, 360, 230);
         ctx.fillStyle = C.red;
         ctx.textAlign = 'center';
@@ -1209,6 +1311,17 @@
 
       function drawEnding() {
         drawMural(0, 0, W, H, true);
+        if (tall) {
+          const y = H / 2 - 190;
+          card(12, y, W - 24, 360);
+          say('いいお湯でした', y + 78, 42, C.ink, SERIF);
+          say('ぜんぶの石けんを石けん置きへ。', y + 126, 19);
+          say(`あつめた星 ${totalStars()} / ${LEVELS.length * 3}`, y + 162, 20);
+          stars(W / 2, y + 200, Math.round((totalStars() / (LEVELS.length * 3)) * 3), 38);
+          say(totalStars() < LEVELS.length * 3 ? '星が足りない札は、最短をねらおう' : 'すべて最短。おみごと。', y + 252, 17, '#6a6459');
+          tallButton('札にもどる', y + 304);
+          return;
+        }
         card(170, 150, 460, 300);
         ctx.fillStyle = C.ink;
         ctx.textAlign = 'center';

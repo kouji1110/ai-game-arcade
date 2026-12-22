@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gamePath, gamesPath, joinBase, playPath, tagPath, thumbnailPath } from '../src/lib/paths';
+import { gamePath, gamesPath, joinBase, pageOgFile, playPath, tagPath, thumbnailPath } from '../src/lib/paths';
 
 describe('joinBase', () => {
   it.each([
@@ -33,4 +33,10 @@ describe('path helpers', () => {
   it('builds a tag path', () => {
     expect(tagPath(base, 'action')).toBe('/ai-game-arcade/tags/action/');
   });
+});
+
+it('names the share card of a page after its address', () => {
+  expect(pageOgFile('/', '/lives/toma-kautu/')).toBe('og/pages/lives-toma-kautu.png');
+  expect(pageOgFile('/x', '/x/log/mistakes/')).toBe('og/pages/log-mistakes.png');
+  expect(pageOgFile('/', '/')).toBe('og/pages/home.png');
 });

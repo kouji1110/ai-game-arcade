@@ -42,6 +42,13 @@ export function storyOgPath(base: string, slug: string): string {
   return joinBase(base, `og/stories/${slug}.png`);
 }
 
+/** The share card made for a page by scripts/page-og.mjs: "/lives/toma-kautu/" → "og/pages/lives-toma-kautu.png". */
+export function pageOgFile(base: string, pathname: string): string {
+  const head = base.endsWith('/') ? base : `${base}/`;
+  const rest = pathname.startsWith(head) ? pathname.slice(head.length) : pathname;
+  return `og/pages/${rest.split('/').filter(Boolean).join('-') || 'home'}.png`;
+}
+
 export function logPath(base: string): string {
   return joinBase(base, 'log/');
 }

@@ -1,6 +1,7 @@
 ---
+import { existsSync } from 'node:fs';
 import '../styles/global.css';
-import { joinBase, sectionOf } from '../lib/paths';
+import { joinBase, pageOgFile, sectionOf } from '../lib/paths';
 import NewMarks from '../components/NewMarks.astro';
 import LivePill from '../components/LivePill.astro';
 import DisplayFont from '../components/DisplayFont.astro';
@@ -25,8 +26,9 @@ const base = import.meta.env.BASE_URL;
 const section = sectionOf(base, Astro.url.pathname);
 const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-// Pages without their own picture share the site card (public/og.png).
-const ogImage = new URL(image ?? joinBase(base, 'og.png'), Astro.site).href;
+// A page's own picture, or the card made for its address (scripts/page-og.mjs), or the site card.
+const pageCard = pageOgFile(base, Astro.url.pathname);
+const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`) ? pageCard : 'og.png'), Astro.site).href;
 ---
 
 <!doctype html>

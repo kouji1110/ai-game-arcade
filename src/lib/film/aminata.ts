@@ -334,6 +334,36 @@ const shots: Shot[] = [
     },
   },
   {
+    id: 'boxes', age: 19, dur: 7.5, caption: '店に来るラジオ局の技師が、試しに一日来いと言う。\n仕事は、重いテープの箱を運ぶことだった。',
+    sky: '#c7b08a', ground: '#7a5138', groundY: 250, ink: BROWN, width: 9,
+    glow: { x: 260, y: -60, r: 520, colour: '#fff3cf', a: 0.6 },
+    line: (_, v) => through(v, 250, [[150, 250], [150, -310], [410, -310], [410, 250]]),
+    under: (ctx, t, a, v) => {
+      ctx.globalAlpha = a;
+      // The open door of the studio, the lamp over it, and tapes along the corridor wall.
+      box(ctx, 150, -310, 260, 560, 0, '#ffe9b0');
+      box(ctx, 205, -390, 150, 50, 25, t > 5.4 ? '#e2391f' : '#7c3a2c');
+      for (let row = 0; row < 3; row++) {
+        const y = -250 + row * 125;
+        for (let i = 0; i * 50 < v.hw; i++) box(ctx, 90 - (i + 1) * 50, y - 84 + rand(i + row * 40) * 12, 44, 90, 3, [CREAM, RUST, INDIGO, SUN, CLAY][Math.floor(rand(i * 3 + row) * 5)]);
+        box(ctx, -v.hw - MARGIN, y + 6, v.hw + MARGIN + 100, 12, 0, '#5a3a26');
+      }
+    },
+    over: (ctx, t, a) => {
+      person(ctx, { x: 330, y: 300, h: 500, face: -1, robe: '#e8dcc0', trim: INDIGO, head: 'cap', cloth: DEEP, near: [lerp(12, 34, ramp(t, 2.4, 3.4)), lerp(-44, -62, ramp(t, 2.4, 3.4))], smile: 0.5, t: t + 1 });
+      const x = lerp(-470, -40, ramp(t, 0.8, 6.2));
+      const going = t > 0.8 && t < 6;
+      const lift = going ? Math.abs(Math.sin(t * 4.4)) * 7 : 0;
+      person(ctx, { x, y: 318, h: 460, face: 1, robe: DEEP, trim: SUN, pattern: 'dots', head: 'wrap', cloth: SUN, near: [24, -42], far: [27, -41], lean: -0.09, walk: going ? t * 4.4 : undefined, smile: 0.2, t });
+      // Six boxes, up to her eyes.
+      ctx.globalAlpha = a;
+      for (let i = 0; i < 6; i++) {
+        ctx.save(); ctx.translate(x + 124 + Math.sin(t * 4.4 + i * 0.5) * i * (going ? 1.1 : 0), 318 - 200 - i * 36 - lift);
+        box(ctx, -62, -34, 124, 33, 4, [CREAM, CLAY, SUN, '#8fa6d8', CREAM, RUST][i]); box(ctx, -20, -26, 40, 16, 2, 'rgba(40,20,12,0.35)'); ctx.restore();
+      }
+    },
+  },
+  {
     id: 'cut', age: 20, dur: 7.5, caption: 'かみそりでテープを切って、つなぐのを覚える。\n指を切った日のテープも、その夜そのまま放送された。',
     sky: CREAM, ground: '#e4c99a', groundY: 40, ink: '#5a3421', width: 46,
     line: (t, v) => across(v, (x) => -90 + Math.sin(x / 260 + t * 0.5) * 5),
@@ -369,6 +399,25 @@ const shots: Shot[] = [
       ctx.globalAlpha = a;
       ctx.strokeStyle = '#0a1030'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(-60, 260); ctx.lineTo(-60, 60); ctx.lineTo(-105, 20); ctx.stroke();
       ctx.save(); ctx.translate(-120, 4); ctx.rotate(-0.8); box(ctx, -24, -46, 48, 84, 24, '#8d99a3'); box(ctx, -24, 2, 48, 9, 0, SUN); ctx.restore();
+    },
+  },
+  {
+    id: 'sunday', age: 22, dur: 8.5, caption: '日曜の夜おそく、十五分の番組をもらう。\n手紙を読んで、返事のかわりに一曲うたう。',
+    sky: '#4a2140', ground: '#2c1230', groundY: 260, ink: SUN, width: 7,
+    glow: { x: -60, y: -120, r: 620, colour: '#ffb04a', a: 0.38 },
+    line: (t, v) => across(v, (x) => -250 + voice(x, t, 60 * ramp(t, 4.4, 5.4)) * clamp01((x + 60) / 200)),
+    over: (ctx, t, a) => {
+      // Close to her face for the first time: she reads, puts the letter down, and sings.
+      const song = ramp(t, 4.2, 4.8);
+      person(ctx, { x: -120, y: 640, h: 860, face: 1, robe: INDIGO, trim: SUN, pattern: 'dots', head: 'wrap', cloth: RUST, headphones: true, near: [24, lerp(-60, -46, song)], far: [19, lerp(-57, -44, song)], nod: lerp(0.16, -0.05, song) + Math.sin(t * 2.4) * 0.03 * song, sing: song * (0.5 + 0.4 * Math.sin(t * 4.6)), shut: song * 0.95, smile: 0.7, lean: 0.02 + Math.sin(t * 1.2) * 0.02 * song, tone: '#2c1230', dim: 0.1, t });
+      ctx.globalAlpha = a;
+      ctx.save(); ctx.translate(-120 + 27 * 8.6, 640 - lerp(61, 46, song) * 8.6); ctx.rotate(lerp(-0.12, 0.35, song));
+      box(ctx, -70, -100, 165, 200, 4, '#fbeccb'); ctx.strokeStyle = INDIGO; ctx.lineWidth = 5;
+      for (let i = 0; i < 6; i++) { ctx.beginPath(); for (let x = 0; x <= (i === 5 ? 60 : 125); x += 3) { const y = -72 + i * 29 + Math.sin(x * 0.45 + i) * 5; if (x) ctx.lineTo(-50 + x, y); else ctx.moveTo(-50, y); } ctx.stroke(); }
+      ctx.restore();
+      // The microphone hangs between her and us.
+      ctx.strokeStyle = '#1b0a1e'; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(430, -480); ctx.lineTo(330, -190); ctx.lineTo(235, -120); ctx.stroke();
+      ctx.save(); ctx.translate(205, -100); ctx.rotate(1.05); box(ctx, -38, -62, 76, 124, 38, '#a9b3bc'); box(ctx, -38, 4, 76, 13, 0, SUN); ctx.restore();
     },
   },
   {
@@ -426,6 +475,29 @@ const shots: Shot[] = [
     },
   },
   {
+    id: 'reply', age: 24, dur: 9, caption: 'アミナタは、父に何も聞かなかった。\n次の日曜、最初の曲を、父の好きな古い歌にした。',
+    sky: '#1d2a4a', ground: '#141c33', groundY: 240, ink: SUN, width: 6,
+    glow: { x: -190, y: 40, r: 560, colour: '#ffb52e', a: 0.4 },
+    line: (t, v) => across(v, (x) => -210 + voice(x, t, 66 * ramp(t, 2.2, 3.4)) * Math.exp(-(((x + 40) / 420) ** 2))),
+    under: (ctx, t, a) => {
+      ctx.globalAlpha = a;
+      // His table at home: the radio, the ink, and a pen laid down.
+      box(ctx, -400, 110, 330, 20, 3, '#6b4630'); box(ctx, -380, 130, 20, 180, 0, '#54351f'); box(ctx, -110, 130, 20, 180, 0, '#54351f');
+      box(ctx, -385, -20, 220, 130, 16, RUST); disc(ctx, -328, 46, 42, '#6e2b18');
+      const on = ramp(t, 1.4, 2.2);
+      box(ctx, -272, 8, 88, 28, 5, on > 0.4 ? SUN : '#5d3a24'); disc(ctx, -228, 72, 15, CREAM);
+      ctx.strokeStyle = SUN; ctx.lineWidth = 5;
+      for (let i = 0; i < 3; i++) { const q = (t * 0.4 + i / 3) % 1; ctx.globalAlpha = a * on * (1 - q) * 0.7; ctx.beginPath(); ctx.arc(-328, 46, 50 + q * 200, -1.2, 0.35); ctx.stroke(); }
+      ctx.globalAlpha = a;
+      box(ctx, -140, 78, 34, 32, 5, '#22346f'); ctx.strokeStyle = CREAM; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-100, 104); ctx.lineTo(-76, 106); ctx.stroke();
+    },
+    over: (ctx, t) => {
+      // Her father hears his own song, and knows that she knows. His hand goes to his chest.
+      const heard = ramp(t, 3.2, 5);
+      person(ctx, { x: 130, y: 345, h: 610, face: -1, skin: '#5a3223', robe: '#8fa6d8', trim: CREAM, pattern: 'bands', head: 'grey', sit: true, near: [lerp(25, 9, heard), lerp(-24, -36, heard)], far: [24, -20], shut: ramp(t, 4.6, 5.4), nod: lerp(-0.04, 0.2, heard) + Math.sin(t * 2.2) * 0.03 * heard, smile: lerp(-0.1, 0.8, ramp(t, 5, 6.4)), tone: '#141c33', dim: 0.18, t });
+    },
+  },
+  {
     id: 'cry', age: 28, dur: 7.5, caption: '娘のファトゥが生まれる。泣き声が生放送に入った。\nその週、手紙がいつもの三倍来た。',
     sky: '#f2b5a0', ground: RUST, groundY: 240, ink: DEEP, width: 8,
     line: (t, v) => across(v, (x) => {
@@ -471,7 +543,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'window', age: 40, dur: 7, caption: '遠い国の大会で、国の代表が勝ちすすむ。\nアミナタは窓を開けて、通りの音を録音した。',
+    id: 'window', age: 40, dur: 7, caption: '遠い国のサッカーの大会で、国の代表が勝ちすすむ。\nアミナタは窓を開けて、通りの音を録音した。',
     sky: DEEP, ground: NIGHT, groundY: 200, ink: CREAM, width: 10,
     line: (_, v) => through(v, 100, card(-260, -390, 520, 490)),
     under: (ctx, t, a) => {
@@ -498,7 +570,22 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'hands', age: 41, dur: 10, caption: '夏。ファトゥに、テープのつなぎ方を教える。\n「どっちが前で、どっちが後ろか、まちがえないこと」',
+    id: 'breath', age: 41, dur: 9, caption: '「息のあとで切ると、歌がつながって聞こえる。\n息の前で切ると、人がいなくなったみたいに聞こえる」',
+    sky: '#3a2140', ground: '#22132c', groundY: 250, ink: SUN, width: 7,
+    glow: { x: 40, y: -60, r: 640, colour: '#ffc46e', a: 0.42 },
+    // The song, the small breath after it, and then the next song.
+    line: (t, v) => across(v, (x) => -300 + voice(x, t * 0.4, 62) * ramp(x, -20, -150) + Math.sin(x * 0.55 + t * 5) * 7 * Math.exp(-(((x - 45) / 45) ** 2)) + voice(x + 300, t * 0.4, 62) * ramp(x, 125, 260) * ramp(t, 5, 6.6)),
+    over: (ctx, t, a) => {
+      person(ctx, { x: 215, y: 640, h: 800, face: -1, robe: RUST, trim: SUN, pattern: 'dots', head: 'wrap', cloth: INDIGO, headphones: true, near: [21, -58], far: [16, -56], shut: ramp(t, 1.6, 2.2) * (1 - ramp(t, 6.4, 7)), nod: 0.1, smile: 0.5, tone: '#22132c', dim: 0.12, t });
+      person(ctx, { x: -265, y: 640, h: 640, grown: 0.5, face: 1, robe: SUN, trim: RUST, pattern: 'bands', head: 'braids', lean: 0.05, nod: -0.08 + ramp(t, 5.4, 6.4) * 0.12, smile: ramp(t, 5.4, 6.4), tone: '#22132c', dim: 0.12, t: t + 2 });
+      // Where to cut: just after the breath.
+      const p = ramp(t, 3.2, 4);
+      ctx.globalAlpha = a * p; ctx.strokeStyle = SPLICE; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(108, -300 - 92 * p); ctx.lineTo(108, -300 + 62 * p); ctx.stroke();
+    },
+  },
+  {
+    id: 'hands', age: 41, dur: 10, caption: '夏の終わり。ファトゥに、テープのつなぎ方を教える。\n「どっちが前で、どっちが後ろか、まちがえないこと」',
     sky: '#2a1c33', ground: '#1c1224', groundY: 140, ink: '#c78a55', width: 46,
     line: (t, v) => across(v, (x) => -60 + Math.sin(x / 300 + t * 0.4) * 5),
     gap: (t) => [0.5, 0.16 * (1 - ramp(t, 2.6, 5.4))],
@@ -579,7 +666,7 @@ function score(): Note[] {
   const notes: Note[] = [];
   const end = starts[starts.length - 1] + shots[shots.length - 1].dur;
   // A soft picked pattern under everything, thinner where a voice or a cut should be heard.
-  const quiet = ['cut', 'hum', 'hands', 'night'].map((id) => [at(id), at(id) + shots.find((s) => s.id === id)!.dur] as const);
+  const quiet = ['cut', 'hum', 'sunday', 'reply', 'breath', 'hands', 'night'].map((id) => [at(id), at(id) + shots.find((s) => s.id === id)!.dur] as const);
   for (let i = 0; i * 0.42 < end - 3; i++) {
     const t = 0.6 + i * 0.42;
     const hush = quiet.some(([a, b]) => t >= a && t < b);
@@ -589,6 +676,8 @@ function score(): Note[] {
   }
   const sing = (from: number, pace: number, gain: number) => HUM.forEach((s, i) => notes.push({ at: from + i * pace, kind: 'hum', hz: tone(s), len: pace * (i === HUM.length - 1 ? 2 : 1.05), gain }));
   sing(at('hum') + HUM_AT, 0.54, 0.2);
+  sing(at('sunday') + 4.4, 0.38, 0.17);
+  sing(at('reply') + 2.4, 0.6, 0.17);
   sing(at('night') + 2.6, 0.72, 0.16);
   notes.push({ at: at('cut') + 3, kind: 'cut', hz: 2400, len: 0.09, gain: 0.25 });
   notes.push({ at: at('moon') + 1.6, kind: 'pip', hz: 880, len: 0.12, gain: 0.08 }, { at: at('moon') + 2.6, kind: 'pip', hz: 880, len: 0.12, gain: 0.08 }, { at: at('moon') + 3.6, kind: 'pip', hz: 1760, len: 0.5, gain: 0.07 });
