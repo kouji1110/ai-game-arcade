@@ -289,10 +289,17 @@ export function readSummary(ps, days) {
   };
 }
 
-/** 平均のずれ（%）を、ふつうの言葉で。 */
-export function gapWord(gap) {
-  if (gap <= 6) return 'この町の空が読めています';
-  if (gap <= 12) return 'かなり読めています';
-  if (gap <= 20) return '半分くらい読めています';
-  return 'まだ当てずっぽうに近い';
+/**
+ * 読みのうまさを、ふつうの言葉で。「いつも50%」を0、計算どおりを1としたときの、どこまで来たかで決める。
+ * 読まずに50%を続けた人を、わずかな差でほめない。
+ */
+export function readWord(ps, rd) {
+  const same = ps.filter((p) => p === 50).length;
+  if (ps.length && same * 2 > ps.length) return `${ps.length}日のうち${same}日が50%でした。空のしるしを1つ選んで、10%でも動かすと、当たり外れが見えてきます。`;
+  const got = rd.best > rd.half ? (rd.mine - rd.half) / (rd.best - rd.half) : 0;
+  if (got < 0) return '毎日50%と言うより低い点です。強く言い切って外れた日が、点を大きくけずりました。';
+  if (got < 0.25) return '毎日50%と言うのと、ほとんど同じ点です。下の「しるしの強さ」で、大きく動かしてよいしるしが分かります。';
+  if (got < 0.6) return '毎日50%と言うよりは、はっきり上です。まだ半分くらいは読みのがしています。';
+  if (got < 0.9) return 'よく読めています。あとは、言い切ってよい日とそうでない日の差です。';
+  return '計算した%とほとんど同じです。この町の空が読めています。';
 }

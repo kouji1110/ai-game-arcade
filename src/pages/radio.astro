@@ -1,0 +1,182 @@
+---
+import devlogSource from '../../docs/devlog.md?raw';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { parseDevlog } from '../lib/devlog';
+import { storiesPath } from '../lib/paths';
+import { SLOTS_PER_HOUR } from '../lib/radio/schedule';
+
+/** となり町ラジオ: a station that is always on the air. src/lib/radio/ works the programme out from the clock. */
+const base = import.meta.env.BASE_URL;
+const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace(/\*\*|`/g, ''));
+---
+
+<BaseLayout
+  title="となり町ラジオ"
+  description="どこにもない町の、24時間とまらないラジオ。だれが開いても同じ時刻に同じ放送で、巻き戻しはできません。話すのも、曲を作るのもAIです。"
+>
+  <div class="radio" data-radio data-news={JSON.stringify(news)}>
+    <header class="radio-head">
+      <h1>となり町ラジオ</h1>
+      <p>どこにもない町の、24時間放送。だれが開いても、同じ時刻に同じ話が流れます。</p>
+    </header>
+    <div class="radio-set">
+      <canvas data-radio-town role="img" aria-label="放送している町の、いまの景色"></canvas>
+      <div class="radio-say">
+        <p class="radio-corner"><span class="live-dot" aria-hidden="true"></span><span data-radio-clock class="num"></span><span data-radio-corner></span></p>
+        <p class="radio-line" data-radio-line><span class="radio-who" data-radio-who></span><span data-radio-words>放送につないでいます。</span><span class="radio-until" data-radio-until></span></p>
+        <div class="radio-keys">
+          <button type="button" class="btn btn-hi" data-radio-play aria-pressed="false">音を出して聞く</button>
+          <button type="button" class="btn radio-voice" data-radio-voice hidden aria-pressed="false">はっきりした声にする</button>
+        </div>
+        <p class="radio-hint" data-radio-hint>音を出さなくても、文字で読めます。</p>
+      </div>
+    </div>
+
+    <div class="radio-dial" data-radio-dial aria-hidden="true">
+      {Array.from({ length: SLOTS_PER_HOUR }, () => <i />)}
+      <b></b>
+    </div>
+
+    <section class="radio-next" aria-labelledby="radio-next-title">
+      <div class="sec-head"><h2 id="radio-next-title">このあとの放送</h2></div>
+      <ol data-radio-next></ol>
+    </section>
+
+    <section class="radio-about">
+      <div>
+        <h2>聞きながら、ほかのページへ</h2>
+        <p>音を出したまま、小説やゲームのページへ移れます。止めるボタンは、画面の下についてきます。</p>
+        <p><a class="btn btn-quiet" href={storiesPath(base)}>小説を読みながら聞く</a></p>
+      </div>
+      <div>
+        <h2>この放送のしくみ</h2>
+        <p>町も、おたよりをくれる人も、作りものです。文はAIが書き、曲は、かかる直前にあなたの端末の中で作られます。同じ曲は、もうかかりません。</p>
+        <p>声がこもっているのは、となりの町の電波だからです。言葉は、画面の文字で分かります。絵の中のおかしなものには、放送のどこかで訳が語られます。</p>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { setCaption } from '../lib/film/player';
+  import { onPage } from '../lib/page-life';
+  import { drawTown } from '../lib/radio/draw';
+  import { SLOT, jst, lineAt, slotNumber, slotOf, type Slot } from '../lib/radio/schedule';
+  import { keepRadio, radioNow } from '../lib/radio/set';
+  import { Radio } from '../lib/radio/sound';
+
+  onPage('radio', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-radio]');
+    const canvas = root?.querySelector<HTMLCanvasElement>('[data-radio-town]');
+    const ctx = canvas?.getContext('2d');
+    if (!root || !canvas || !ctx) return;
+    const $ = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-radio-${name}]`)!;
+    const news = JSON.parse(root.dataset.news ?? '[]') as string[];
+    const radio = radioNow() ?? keepRadio(new Radio(news));
+    const play = $<HTMLButtonElement>('play');
+    const voice = $<HTMLButtonElement>('voice');
+    const hint = $('hint');
+    const cells = [...$('dial').querySelectorAll('i')];
+    const needle = $('dial').querySelector('b')!;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    // For looking at another moment: /radio/?at=2026-12-22T21:05 (Japan time). Silent.
+    const asked = Date.parse(`${new URLSearchParams(location.search).get('at')}:00+09:00`);
+    const shift = Number.isFinite(asked) ? asked / 1000 - Date.now() / 1000 : 0;
+    const clock = () => Date.now() / 1000 + shift;
+
+    let slot: Slot | undefined;
+    let words = '';
+    let upNext = '';
+    const two = (n: number) => String(n).padStart(2, '0');
+    const timeOf = (sec: number) => `${jst(sec).hour}:${two(jst(sec).minute)}`;
+
+    const programme = (s: Slot) => {
+      $('next').replaceChildren(
+        ...[1, 2, 3, 4, 5, 6].map((i) => {
+          const next = slotOf(s.n + i, news);
+          const li = document.createElement('li');
+          const at = Object.assign(document.createElement('time'), { className: 'num', textContent: timeOf(next.start) });
+          const what = document.createElement('span');
+          const name = Object.assign(document.createElement('strong'), { textContent: next.title });
+          const tune = Object.assign(document.createElement('small'), { textContent: `${next.title === next.corner ? '' : `${next.corner}・`}曲「${next.tune.title}」` });
+          what.append(name, tune);
+          li.append(at, what);
+          return li;
+        }),
+      );
+      const here = s.n % cells.length;
+      cells.forEach((c, i) => {
+        c.className = i === here ? 'on' : i < here ? 'gone' : '';
+      });
+    };
+
+    const tick = () => {
+      const sec = clock();
+      if (!slot || slotNumber(sec) !== slot.n) {
+        slot = slotOf(slotNumber(sec), news);
+        programme(slot);
+        upNext = slotOf(slot.n + 1, news).title;
+      }
+      const t = sec - slot.start;
+      const line = lineAt(slot, t);
+      const music = t >= slot.tune.at;
+      $('clock').textContent = timeOf(sec);
+      $('corner').textContent = music ? '曲' : slot.corner;
+      const next = line?.text ?? (music ? `「${slot.tune.title}」` : t < slot.lines[0].at ? slot.title : words);
+      if (next !== words) {
+        words = next;
+        setCaption($('words'), next);
+        $('who').textContent = line ? (line.voice === 'hut' ? '観測小屋' : '当直') : music ? 'いま作った曲' : '';
+      }
+      const left = Math.ceil(SLOT - t);
+      const wait = music ? `あと${left >= 60 ? `${Math.floor(left / 60)}分` : ''}${left % 60 || left < 60 ? `${left % 60}秒` : ''}で「${upNext}」` : '';
+      if ($('until').textContent !== wait) $('until').textContent = wait;
+      needle.style.left = `${((sec % 3600) / 3600) * 100}%`;
+    };
+
+    let frame = 0;
+    let painted = 0;
+    const paint = (now: number) => {
+      frame = requestAnimationFrame(paint);
+      // 30 pictures a second are plenty for a town; one every ten seconds when motion is not wanted.
+      if (now - painted < (calm.matches ? 10_000 : 32) || !slot) return;
+      painted = now;
+      drawTown(ctx, canvas.width, canvas.height, clock(), slot, radio.playing, calm.matches);
+    };
+    const fit = () => {
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      canvas.width = Math.round(canvas.clientWidth * dpr);
+      canvas.height = Math.round(canvas.clientHeight * dpr);
+      painted = 0;
+    };
+    const watch = new ResizeObserver(fit);
+    watch.observe(canvas);
+
+    const hasVoice = () => 'speechSynthesis' in window && speechSynthesis.getVoices().some((v) => v.lang.replace('_', '-').toLowerCase().startsWith('ja'));
+    const show = () => {
+      play.textContent = radio.playing ? '音を止める' : '音を出して聞く';
+      play.setAttribute('aria-pressed', String(radio.playing));
+      const clear = radio.voice === 'device';
+      voice.hidden = !radio.playing || !hasVoice();
+      voice.textContent = clear ? 'こもった声にもどす' : 'はっきりした声にする';
+      voice.setAttribute('aria-pressed', String(clear));
+      hint.textContent = radio.playing ? '放送は止まりません。音だけが止まります。' : '音を出さなくても、文字で読めます。';
+      painted = 0;
+    };
+    play.addEventListener('click', () => (radio.playing ? radio.stop() : radio.start()));
+    voice.addEventListener('click', () => radio.setVoice(radio.voice === 'device' ? 'wall' : 'device'));
+    radio.onChange(show, signal);
+    if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', show, { signal });
+
+    const timer = window.setInterval(tick, 200);
+    signal.addEventListener('abort', () => {
+      window.clearInterval(timer);
+      cancelAnimationFrame(frame);
+      watch.disconnect();
+    });
+    fit();
+    tick();
+    show();
+    frame = requestAnimationFrame(paint);
+  });
+</script>

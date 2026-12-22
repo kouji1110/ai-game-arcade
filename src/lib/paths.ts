@@ -154,3 +154,8 @@ export function lifeTimelinePath(base: string, year?: number, decade?: number): 
   if (d === undefined) return joinBase(base, 'lives/nenpyo/');
   return joinBase(base, `lives/nenpyo/${d}/${year === undefined ? '' : `#y${year}`}`);
 }
+
+/** となり町ラジオ. */
+export function radioPath(base: string): string {
+  return joinBase(base, 'radio/');
+}

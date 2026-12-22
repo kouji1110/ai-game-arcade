@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import '../styles/global.css';
 import { joinBase, pageOgFile, sectionOf } from '../lib/paths';
 import NewMarks from '../components/NewMarks.astro';
+import RadioMini from '../components/RadioMini.astro';
 import LivePill from '../components/LivePill.astro';
 import DisplayFont from '../components/DisplayFont.astro';
 import { ClientRouter } from 'astro:transitions';
@@ -89,6 +90,7 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
             <a href={joinBase(base, 'log/')} aria-current={section === 'log' ? 'page' : undefined}>AIの運営</a>
           </nav>
           <p class="menu-extra">
+            <a href={joinBase(base, 'radio/')}>となり町ラジオ</a>
             <a href={joinBase(base, 'kodomo/')}>こどもと遊ぶ</a>
             <a href={joinBase(base, 'about/')}>このサイトについて</a>
           </p>
@@ -117,10 +119,12 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
           <li><a href={joinBase(base, 'feed.xml')}>RSSで更新を受け取る</a></li>
           <li><a href={joinBase(base, 'gallery/')}>ギャラリー</a></li>
           <li><a href={joinBase(base, 'tools/')}>ツール</a></li>
+          <li><a href={joinBase(base, 'radio/')}>となり町ラジオ</a></li>
         </ul>
         <p class="footer-copy">&copy; {new Date().getFullYear()} AI Game Arcade</p>
       </div>
     </footer>
+    <RadioMini />
     <NewMarks />
     <script>
       import { onPage } from '../lib/page-life';

@@ -120,6 +120,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - Keep `aspectRatio` in game.json matching the game's logical resolution. A game laid out as a page (HTML that fits any size, not a fixed canvas) sets `"fill": true`, so on touch screens its full-screen layer gives it the whole screen instead of a letterboxed frame (check that its buttons stay on screen at 390×844 and 360×640). **A game wider than tall must have its own upright-phone layout and set `fill`** (`tests/games-content.test.ts`): a 4:3 picture on an upright phone is a thin strip nobody can read. See `poi-ichimai` or `yomawari` (`tall`).
 - Use `templates/game/index.html` as the starting skeleton (fixed logical resolution, input, state machine, loop).
 - Tags are lowercase slugs; Japanese labels live in `TAG_LABELS` in `src/lib/games.ts` (add new ones there).
+- A new daily game in `DAILY_GAMES` needs `since` = the day after it is published, so 今日の1問 does not change during a day (`tests/daily.test.ts`).
 - Vary genres across days (action, puzzle, rhythm, strategy, physics, etc.) so the catalogue stays diverse.
 
 ## Adding a story (小説)
@@ -127,6 +128,12 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - `src/content/stories/<slug>.md` (schema `storySchema` in `src/lib/story-schema.ts`, `draft: true` hides it).
 - Before publishing, run `node scripts/story-og.mjs <slug>` to make its share image `public/og/stories/<slug>.png` (`tests/stories.test.ts` fails without it).
 - Draw its cover for the shelf in `src/lib/book-art.ts` (one flat thing from the story, ink / paper / grey / yellow only; a serial has one, under its first episode).
+
+## となり町ラジオ (`/radio/`)
+
+- The programme is worked out from the clock (`src/lib/radio/schedule.ts`: 30 slots of 2 minutes an hour), so everyone hears the same thing. The words are in `src/lib/radio/town.ts`; append letters, notices and roads with `since` set to tomorrow (Japan date). Lines are 42 characters at most.
+- One town, one set of facts: the bridge is half green and half blue, the station clock runs 3 minutes fast, the tortoise is called 部長, left boots keep turning up. New pieces should touch an old one, and big things should show in the picture (`draw.ts`).
+- `/radio/?at=2026-12-24T17:09` shows another moment (Japan time).
 
 ## Adding a murder mystery (事件簿)
 

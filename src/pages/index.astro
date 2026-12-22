@@ -10,6 +10,7 @@ import { publishedMysteries } from '../lib/mysteries';
 import { publishedArtworks } from '../lib/artworks';
 import ArtFrame from '../components/ArtFrame.astro';
 import FilmLink from '../components/FilmLink.astro';
+import RadioLink from '../components/RadioLink.astro';
 import TodayLife from '../components/TodayLife.astro';
 import { artworkPath, gamePath, gamesPath, galleryPath, logPath, toolPath, thumbnailPath, mysteriesPath, mysteryPath, storiesPath, storyPath } from '../lib/paths';
 import devlogSource from '../../docs/devlog.md?raw';
@@ -18,7 +19,7 @@ import { kidsPath } from '../lib/kodomo';
 import { publishedTools, toolDate } from '../lib/tools';
 import { newestWorks, shortDate } from '../lib/recent';
 import { publishedPeople } from '../lib/lives';
-import { livesPath } from '../lib/paths';
+import { livesPath, radioPath } from '../lib/paths';
 import { TODAY_PICKS, shelfOf, slugOf } from '../lib/next-picks';
 import { DAILY_GAMES } from '../lib/daily';
 import pledgeBook from '../data/promises.json';
@@ -134,6 +135,7 @@ const recent = newestWorks(
     })),
     ...allMysteries.map((m) => ({ kind: 'マーダーミステリー', title: m.data.title, href: mysteryPath(base, m.id), at: m.data.publishedAt })),
     ...allArtworks.map((a) => ({ kind: 'ギャラリー', title: a.data.title, href: artworkPath(base, a.id), at: a.data.publishedAt })),
+    { kind: 'ラジオ', title: 'となり町ラジオ', href: radioPath(base), at: new Date('2026-12-22T15:30:00+09:00') },
     ...tools.map((t) => ({ kind: 'ツール', title: t.title, href: toolPath(base, t.slug), at: toolDate(t) })),
   ],
   3,
@@ -216,9 +218,9 @@ const youLives = lifePeople.map((p) => ({
     </section>
     {
       dailies.length > 0 && (
-        <div class="daily-one top-daily" id="daily" data-daily-count={dailies.length}>
+        <div class="daily-one top-daily" id="daily" data-daily-count>
           {dailies.map((d, i) => (
-            <a class="daily-one-card" href={d.href} data-daily-one={i} hidden={i > 0}>
+            <a class="daily-one-card" href={d.href} data-daily-one={d.slug} hidden={i > 0}>
               <span class="daily-one-art">{d.thumb && <img src={d.thumb} alt="" decoding="async" />}</span>
               <span class="daily-one-text">
                 <span class="daily-one-label"><span class="chip chip-hi">今日の1問</span><span class="daily-one-hint"><span>毎日0時にかわります・</span><span>だれでも同じ問題</span></span></span>
@@ -238,6 +240,7 @@ const youLives = lifePeople.map((p) => ({
   </section>
 
   <FavStrip games={games} />
+  <RadioLink />
 
   {
     lifePeople.length > 0 && (
@@ -428,7 +431,7 @@ const youLives = lifePeople.map((p) => ({
   import { onPage } from '../lib/page-life';
   import { jstDayKey } from '../lib/artworks';
   import { todayIndex } from '../lib/next-picks';
-  import { dailyKey, dailyPickIndex, dailyStatus, parseDays, shiftYmd } from '../lib/daily';
+  import { DAILY_GAMES, dailyKey, dailyPick, dailyStatus, parseDays, shiftYmd } from '../lib/daily';
   import { SHOW_PEOPLE_COUNTS, postSolve, reportSolves, safeStorage, solversLine } from '../lib/solves';
   import { untilNext, upcomingShift } from '../lib/promises';
   import { YOU_HIDE_KEY, anyDays, monthCalendar, runFigure, streakNote, welcome, type LifeInfo, type SolvedDays } from '../lib/streak';
@@ -557,13 +560,15 @@ const youLives = lifePeople.map((p) => ({
     showWelcome(today, signal);
     const one = document.querySelector<HTMLElement>('[data-daily-count]');
     if (one) {
-      const n = Number(one.dataset.dailyCount ?? 0);
-      const pick = dailyPickIndex(today, n);
       const cards = [...one.querySelectorAll<HTMLElement>('[data-daily-one]')];
-      for (const el of cards) el.hidden = Number(el.dataset.dailyOne) !== pick;
+      const cardOf = (ymd: string) => {
+        const slug = dailyPick(ymd, DAILY_GAMES);
+        return cards.find((el) => el.dataset.dailyOne === slug) ?? cards[0];
+      };
+      const card = cardOf(today);
+      for (const el of cards) el.hidden = el !== card;
       // 済んだあとは、あしたの1問を予告する（また来る理由になる）
-      const card = cards[pick];
-      const tomorrow = cards[dailyPickIndex(shiftYmd(today, 1), n)];
+      const tomorrow = cardOf(shiftYmd(today, 1));
       const next = card?.querySelector<HTMLElement>('[data-daily-next]');
       let done = false;
       try {

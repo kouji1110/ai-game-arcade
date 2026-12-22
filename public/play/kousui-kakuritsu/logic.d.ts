@@ -32,4 +32,4 @@ export function readSummary(
   ps: number[],
   days: { chance: number }[],
 ): { mine: number; half: number; best: number; gap: number };
-export function gapWord(gap: number): string;
+export function readWord(ps: number[], rd: { mine: number; half: number; best: number; gap: number }): string;

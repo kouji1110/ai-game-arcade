@@ -6,7 +6,7 @@ import {
   dailyRound,
   dayScore,
   effectWord,
-  gapWord,
+  readWord,
   readSummary,
   histRows,
   makeRound,
@@ -411,11 +411,7 @@ function finish() {
   }
   publishRecord();
   const luck = mine - rd.mine;
-  let say = '';
-  if (rd.mine < rd.half) say = '運を抜くと「いつも50%」より低い点。言い切りすぎた日が、点をけずっています。';
-  else if (rd.mine === rd.half) say = '運を抜くと「いつも50%」と同じ点。しるしを読んで、50%から一歩ふみ出すと点が動きます。';
-  else if (rd.gap <= 6) say = '計算した%とほとんど同じ。この町の空が読めています。';
-  else say = '運を抜くと「いつも50%」には勝っています（' + gapWord(rd.gap) + '）。どのしるしが効くかが分かると、まだ伸びます。';
+  const say = readWord(S.ps, rd);
   // 見たしるしの効きめ（強い順）
   const seen = new Map();
   S.days.forEach((d) =>
@@ -445,26 +441,26 @@ function finish() {
     <h2 class="score"><b>${mine}</b>点<small>／${max}</small></h2>
     ${headline}
     <div class="luck">
-      <p><span>運を抜くと</span><b>${rd.mine}点</b></p>
-      <p><span>空の運</span><b class="${luck < 0 ? 'minus' : 'plus'}">${luck < 0 ? '−' + -luck : '＋' + luck}点</b></p>
-      <p><span>計算とのずれ</span><b>平均 ${rd.gap}%</b></p>
+      <p><span>読みの点</span><b>${rd.mine}点</b></p>
+      <p><span>運で動いた点</span><b class="${luck < 0 ? 'minus' : 'plus'}">${luck < 0 ? '−' + -luck : '＋' + luck}点</b></p>
+      <p><span>計算した%との差</span><b>1日 ${rd.gap}%</b></p>
     </div>
     <p class="say">${say}</p>
-    <p class="note">「運を抜いた点」は、その日ほんとうに降る確率のもとで、あなたの%が平均して取れる点です。降ったかどうかに左右されないので、読みのうまさだけが出ます。</p>
-    <h3>運を抜いた点でくらべる</h3>
+    <p class="note">「読みの点」は、同じ空の日が何百回もあったら平均で何点になるか、です。たまたま降った・降らなかったは入りません。</p>
+    <h3>読みの点でくらべる</h3>
     <div class="cmps">
       ${bar('あなた', rd.mine, max, 'me')}
       ${bar('いつも50%と言う人', rd.half, max)}
       ${bar('しるしから計算した%で言う人', rd.best, max)}
     </div>
-    <p class="note">本当の点では「いつも50%」は${half}点、「計算した%」は${calc}点でした。</p>
+    <p class="note">降った・降らなかったを入れた点では、「いつも50%」は${half}点、「計算した%」は${calc}点でした。</p>
     ${S.mode === 'daily' ? `<p class="streak">${st >= 2 ? st + '日続けています' : '今日が1日目。あしたは別の空です'}</p>` : ''}
     <h3>放送した日</h3>
     <ol class="days">${dayRows}</ol>
-    <h3>しるしの効きめ（今回見たもの）</h3>
+    <h3>しるしの強さ（今回見たもの）</h3>
     <p class="note">この町の決まりです。ねこや茶柱には、何の関係もありません。</p>
     <ul class="effects">${eff}</ul>
-    <h3>あなたの%の正直さ</h3>
+    <h3>言った%と、本当に降ったわりあい</h3>
     ${honestHtml()}
     <div class="menu">
       <button class="big primary" id="again"><span class="big-t">14日つづける</span><span class="big-s">毎回ちがう空</span></button>
@@ -477,9 +473,9 @@ function finish() {
     (S.mode === 'daily' ? '降水確率 ' + S.ymd.slice(5).replace('-', '/') + ' 今日の7日' : '降水確率 14日') +
       '\n' +
       mine +
-      '点（運を抜くと' +
+      '点（読みの点' +
       rd.mine +
-      '点・ずれ平均' +
+      '点・計算との差' +
       rd.gap +
       '%）\n' +
       S.ps.join(' ') +
@@ -525,8 +521,8 @@ function helpHtml() {
   ${[0, 20, 50, 80, 100].map((p) => `<tr><td>${p}%</td><td>${dayScore(p, true)}点</td><td>${dayScore(p, false)}点</td></tr>`).join('')}
   </tbody></table>
   <p><b>50%はいつも75点</b>。言い切ると、当たれば少し増え、外れると大きく減ります。だから「本当にそう思う%」をそのまま言うのが、いちばん点が伸びます。</p>
-  <p>町の空には決まりがあります。効くしるしと、何の関係もないしるしがまじっています。1回終わると、見たしるしの効きめが分かります。</p>
-  <p>7日だけだと、たまたま外れる日もあります。終わりの画面の<b>「運を抜いた点」</b>は、その日ほんとうに降る確率のもとで、あなたの%が平均して取れる点です。降ったかどうかに左右されないので、読みのうまさだけが出ます。</p>
+  <p>町の空には決まりがあります。効くしるしと、何の関係もないしるしがまじっています。1回終わると、見たしるしの強さが分かります。</p>
+  <p>7日だけだと、たまたま外れる日もあります。終わりの画面の<b>「読みの点」</b>は、同じ空の日が何百回もあったら平均で何点になるか、です。たまたま降った・降らなかったは入りません。</p>
   <p class="small">操作: ＋−のボタン、下の目もりを押す・なぞる。キーボードは ←→ で10%ずつ、数字キーで 0〜90%、Enter で放送。</p>`;
 }
 
@@ -567,7 +563,7 @@ function buildScale() {
 $('goDaily').addEventListener('click', () => start('daily'));
 $('goFree').addEventListener('click', () => start('free'));
 $('goHelp').addEventListener('click', () => openSheet(helpHtml()));
-$('goHonest').addEventListener('click', () => openSheet('<h2 id="sheetTitle">あなたの%の正直さ</h2>' + honestHtml()));
+$('goHonest').addEventListener('click', () => openSheet('<h2 id="sheetTitle">言った%と、本当に降ったわりあい</h2>' + honestHtml()));
 $('btnHome').addEventListener('click', toTitle);
 $('btnSound').addEventListener('click', () => setSound(!soundOn));
 $('minus').addEventListener('click', () => setPct(S.pct - 10));

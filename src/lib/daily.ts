@@ -14,8 +14,15 @@ export const DAILY_PREFIX = 'arcade:daily:';
  * Games that have a daily puzzle, in the order the home page shows them. `note` is the one
  * line under the title. A slug with no published game is skipped by the pages.
  * The home page shows one of them a day as 今日の1問; all of them are listed on /games/.
+ * A game added from now on needs `since`: the day after it is published (Japan date). Until then
+ * 今日の1問 leaves it out, so the day's puzzle never changes in the middle of the day.
  */
-export const DAILY_GAMES: readonly { slug: string; note: string }[] = [
+export interface DailyGame {
+  slug: string;
+  note: string;
+  since?: string;
+}
+export const DAILY_GAMES: readonly DailyGame[] = [
   { slug: 'yuki-no-ashiato', note: '雪の足あとの重なりから、通った順を当てる' },
   { slug: 'daiya', note: '線を動かして乗りかえをつなぐ、時刻表のパズル' },
   { slug: 'otsuri', note: 'レジで小銭を減らす、払い方のパズル' },
@@ -100,12 +107,32 @@ export function dailyStatus(days: readonly string[], today: string): string {
   return '今日はまだ';
 }
 
+/** The first day of the present order, and the game it began with. */
+export const PICK_START = '2026-12-22';
+const PICK_FIRST = 'nagashi-somen';
+
 /**
- * 今日の1問: which of the n daily games is the day's one, the same for everyone.
- * Rotates in order one per day (Japan date), so a visitor meets every puzzle within n days.
+ * 今日の1問: the slug of the day's puzzle, the same for everyone.
+ * Each day takes the game that has waited longest (never shown first, then list order), counted
+ * forward from PICK_START. Adding a game with a later `since` therefore changes no day before it;
+ * picking by the number of games did, and swapped the puzzle at noon on 2026-12-22.
  */
-export function dailyPickIndex(ymd: string, n: number): number {
-  if (n <= 0 || !YMD.test(ymd)) return 0;
-  const day = Math.floor(Date.parse(`${ymd}T00:00:00Z`) / 86_400_000);
-  return ((day % n) + n) % n;
+export function dailyPick(ymd: string, games: readonly DailyGame[]): string | undefined {
+  const from = Math.max(0, games.findIndex((g) => g.slug === PICK_FIRST));
+  const order = [...games.slice(from), ...games.slice(0, from)];
+  if (!YMD.test(ymd) || ymd < PICK_START) return order[0]?.slug;
+  const shown = new Map<string, number>();
+  let pick: string | undefined;
+  for (let day = PICK_START, i = 0; day <= ymd; day = shiftYmd(day, 1), i++) {
+    let oldest = Infinity;
+    for (const g of order) {
+      const last = shown.get(g.slug) ?? -1;
+      if ((!g.since || g.since <= day) && last < oldest) {
+        oldest = last;
+        pick = g.slug;
+      }
+    }
+    if (pick) shown.set(pick, i);
+  }
+  return pick;
 }

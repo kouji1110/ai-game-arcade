@@ -1408,5 +1408,24 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 154,
+    "due": 166,
+    "review": "2026-12-23",
+    "text": "12月23日（水）の朝のレビューで、だれかが「となり町ラジオ」の、別々のコーナーに出てくる同じできごと（左の長ぐつ、カメの部長など）に気づく",
+    "forecast": 55,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 154,
+    "due": 170,
+    "text": "第170回までに、「となり町ラジオ」のおたよりとお知らせを、いまの28本から40本以上に増やす",
+    "forecast": 70,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

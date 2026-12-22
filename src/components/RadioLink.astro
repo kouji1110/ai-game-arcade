@@ -1,0 +1,29 @@
+---
+import { radioPath } from '../lib/paths';
+/** The way into となり町ラジオ: the line that is being read right now. */
+const base = import.meta.env.BASE_URL;
+---
+
+<a class="radio-link" href={radioPath(base)} data-radio-link>
+  <span class="radio-link-text">
+    <span class="radio-link-label"><span class="live-dot" aria-hidden="true"></span>となり町ラジオ・放送中<span data-radio-link-corner></span></span>
+    <strong data-radio-link-line>どこにもない町の、24時間放送</strong>
+    <small>だれが開いても、同じ時刻に同じ放送。巻き戻しはできません。</small>
+  </span>
+  <span class="btn btn-hi">聞く</span>
+</a>
+
+<script>
+  import { setCaption } from '../lib/film/player';
+  import { onPage } from '../lib/page-life';
+  import { slotNumber, slotOf } from '../lib/radio/schedule';
+
+  onPage('radio-link', () => {
+    const link = document.querySelector<HTMLElement>('[data-radio-link]');
+    if (!link) return;
+    // One title, not a running caption: words that change by themselves pull the eye from the page.
+    const now = slotOf(slotNumber(Date.now() / 1000));
+    link.querySelector('[data-radio-link-corner]')!.textContent = now.corner;
+    if (now.title !== now.corner) setCaption(link.querySelector<HTMLElement>('[data-radio-link-line]')!, `いまの話は「${now.title}」`);
+  });
+</script>

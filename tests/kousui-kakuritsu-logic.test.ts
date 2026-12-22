@@ -9,7 +9,7 @@ import {
   dayScore,
   effectWord,
   expectedScore,
-  gapWord,
+  readWord,
   readSummary,
   histRows,
   makeRound,
@@ -134,9 +134,15 @@ describe('kousui-kakuritsu luck-free score', () => {
     expect(readSummary(ps, days).mine).toBeLessThanOrEqual(r.best);
   });
 
-  it('puts the average gap into plain words', () => {
-    expect(gapWord(0)).toBe('この町の空が読めています');
-    expect(gapWord(30)).toBe('まだ当てずっぽうに近い');
+  it('says how well the sky was read, and does not praise a run of 50%', () => {
+    const rd = { mine: 528, half: 525, best: 600, gap: 26 };
+    expect(readWord([50, 50, 50, 50, 50, 50, 70], rd)).toContain('7日のうち6日が50%');
+    const ps = [10, 80, 60, 30, 20, 90, 40];
+    expect(readWord(ps, rd)).toContain('ほとんど同じ点');
+    expect(readWord(ps, { ...rd, mine: 480 })).toContain('低い点');
+    expect(readWord(ps, { ...rd, mine: 560 })).toContain('はっきり上');
+    expect(readWord(ps, { ...rd, mine: 585 })).toContain('よく読めています');
+    expect(readWord(ps, { ...rd, mine: 600 })).toContain('この町の空が読めています');
     expect(readSummary([], []).gap).toBe(0);
   });
 });
