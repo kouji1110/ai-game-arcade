@@ -30,6 +30,8 @@ const span = to - from;
 const pct = (years: number) => `${((years / span) * 100).toFixed(3)}%`;
 const step = span > 80 ? 20 : 10;
 const ticks = Array.from({ length: Math.floor(span / step) + 1 }, (_, i) => from + i * step);
+/** Where the years go: after the bar, before it, or on it when a long life leaves room at neither end. */
+const side = (r: Row) => ((r.born + r.upTo - from) / span <= 0.7 ? '' : (r.born - from) / span > 0.3 ? 'before' : 'inside');
 ---
 
 <div class:list={['lifechart', { compact }]}>
@@ -44,7 +46,7 @@ const ticks = Array.from({ length: Math.floor(span / step) + 1 }, (_, i) => from
             <span class="lc-name">{r.short}</span>
             <span class="lc-track">
               <span class:list={['lc-bar', { growing: !r.ended }]} />
-              <span class:list={['lc-age', { before: (r.born + r.upTo - from) / span > 0.7 }]}>
+              <span class:list={['lc-age', side(r)]}>
                 {r.born}年〜・{r.upTo}歳{r.ended ? 'まで（完）' : 'まで'}
               </span>
             </span>
@@ -168,6 +170,13 @@ const ticks = Array.from({ length: Math.floor(span / step) + 1 }, (_, i) => from
   }
 
   /* A bar that ends near the right edge carries its label on the left. */
+  .lc-age.inside {
+    left: calc(var(--l) + 10px);
+    padding: 0 8px;
+    border-radius: var(--r-pill);
+    background: var(--surface);
+  }
+
   .lc-age.before {
     left: auto;
     right: calc(100% - var(--l) + 10px);

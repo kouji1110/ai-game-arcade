@@ -1,4 +1,5 @@
 ---
+import MachiHere from '../../components/MachiHere.astro';
 import type { GetStaticPaths } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -114,6 +115,8 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
       </section>
     )
   }
+
+  <MachiHere current={`art:${work.id}`} />
 
   {
     others.length > 0 && (

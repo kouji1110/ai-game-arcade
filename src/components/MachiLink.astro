@@ -1,0 +1,34 @@
+---
+import { PLACES, TILE } from '../lib/machi';
+import { drawDistrict } from '../lib/machi-art';
+import { machiPath } from '../lib/paths';
+
+/** The way into 町の地図, with the picture of the square in front of the station. */
+const art = drawDistrict('eki');
+---
+
+<a class="machi-link machi is-winter" data-machi-light data-time="day" href={machiPath(import.meta.env.BASE_URL)}>
+  <span class="machi-link-text">
+    <strong>町の地図から、えらぶ</strong>
+    <span>ゲームも小説も絵も、ひとつの町の{PLACES.length}か所に建っています。カメの「部長」も、どこかにいます。</span>
+    <span class="btn">町へ行く</span>
+  </span>
+  <svg viewBox={`0 0 ${TILE.w} 400`} preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">
+    <g class="machi-base" set:html={art.base} />
+    <rect class="machi-dusk" width="720" height="560" />
+    <g class="machi-lights" set:html={art.lights} />
+  </svg>
+</a>
+
+<script>
+  import { jstParts, timeOfDay } from '../lib/machi';
+  import { onPage } from '../lib/page-life';
+
+  onPage('machi-link', () => {
+    const link = document.querySelector<HTMLElement>('[data-machi-light]');
+    if (!link) return;
+    const { hour, month } = jstParts(Date.now());
+    link.dataset.time = timeOfDay(hour);
+    link.classList.toggle('is-winter', month === 12 || month <= 2);
+  });
+</script>

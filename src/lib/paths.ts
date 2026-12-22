@@ -68,7 +68,7 @@ export function logMistakesPath(base: string): string {
   return joinBase(base, 'log/mistakes/');
 }
 
-export type Section = 'games' | 'stories' | 'lives' | 'mysteries' | 'gallery' | 'tools' | 'log';
+export type Section = 'games' | 'stories' | 'lives' | 'mysteries' | 'gallery' | 'tools' | 'log' | 'machi';
 
 /** Which top-level section a page belongs to, for highlighting the site navigation. */
 export function sectionOf(base: string, pathname: string): Section | undefined {
@@ -79,6 +79,7 @@ export function sectionOf(base: string, pathname: string): Section | undefined {
   if (path.startsWith(joinBase(base, 'gallery/'))) return 'gallery';
   if (path.startsWith(joinBase(base, 'tools/'))) return 'tools';
   if (path.startsWith(joinBase(base, 'log/'))) return 'log';
+  if (path.startsWith(joinBase(base, 'machi/'))) return 'machi';
   if (path.startsWith(joinBase(base, 'games/')) || path.startsWith(joinBase(base, 'tags/'))) {
     return 'games';
   }
@@ -163,4 +164,9 @@ export function lifeTimelinePath(base: string, year?: number, decade?: number): 
 /** となり町ラジオ. */
 export function radioPath(base: string): string {
   return joinBase(base, 'radio/');
+}
+
+/** 町の地図; with a place's element id, the place on it. */
+export function machiPath(base: string, id?: string): string {
+  return joinBase(base, id ? `machi/#${id}` : 'machi/');
 }

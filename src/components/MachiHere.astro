@@ -1,0 +1,19 @@
+---
+import { placeId, placeOf } from '../lib/machi';
+import { machiPath } from '../lib/paths';
+
+/** On a work's own page: where it stands in the town. Nothing for a work without a place yet. */
+interface Props {
+  current: string;
+}
+const place = placeOf(Astro.props.current);
+---
+
+{
+  place && (
+    <p class="machi-here">
+      <span>町の地図では、{place.district.name}の「{place.spot}」です。</span>
+      <a class="btn btn-quiet" href={machiPath(import.meta.env.BASE_URL, placeId(place.ref))}>地図で、近くを見る</a>
+    </p>
+  )
+}

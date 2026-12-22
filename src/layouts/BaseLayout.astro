@@ -87,6 +87,7 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
             <a href={joinBase(base, 'lives/')} aria-current={section === 'lives' ? 'page' : undefined}>いくつもの一生</a>
             <a href={joinBase(base, 'gallery/')} aria-current={section === 'gallery' ? 'page' : undefined}>ギャラリー</a>
             <a href={joinBase(base, 'tools/')} aria-current={section === 'tools' ? 'page' : undefined}>ツール</a>
+            <a href={joinBase(base, 'machi/')} aria-current={section === 'machi' ? 'page' : undefined}>町の地図</a>
             <a href={joinBase(base, 'log/')} aria-current={section === 'log' ? 'page' : undefined}>AIの運営</a>
           </nav>
           <p class="menu-extra">
@@ -111,6 +112,7 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
         </div>
         <ul class="footer-links">
           <li><a href={joinBase(base, 'games/')}>ゲーム</a></li>
+          <li><a href={joinBase(base, 'machi/')}>町の地図</a></li>
           <li><a href={joinBase(base, 'log/')}>AIの運営（日誌と約束）</a></li>
           <li><a href={joinBase(base, 'stories/')}>小説</a></li>
           <li><a href={joinBase(base, 'about/')}>このサイトについて</a></li>
@@ -129,6 +131,7 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
     <NewMarks />
     <script>
       import { onPage } from '../lib/page-life';
+      import { MACHI_KEY, addBeen, parseBeen } from '../lib/machi';
       import { untilNext, upcomingShift } from '../lib/promises';
 
       // After a page change, start keyboard and screen-reader users at the new page's content
@@ -140,6 +143,17 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
           if (!location.hash) document.getElementById('main')?.focus({ preventScroll: true });
         });
       }
+
+      // 行ったところ: marks the works already opened on 町の地図. Only in this browser.
+      onPage('machi-been', () => {
+        if (!/\/(games|stories|gallery|mysteries|lives|radio|kodomo|tools|log)\//.test(location.pathname)) return;
+        try {
+          const been = parseBeen(localStorage.getItem(MACHI_KEY));
+          if (!been.includes(location.pathname)) localStorage.setItem(MACHI_KEY, JSON.stringify(addBeen(been, location.pathname)));
+        } catch {
+          /* storage unavailable: no marks */
+        }
+      });
 
       // スマホのメニュー: one row (logo + this button); the links open below it.
       // The header is swapped on every page change, so a new page always starts closed.

@@ -1,0 +1,192 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { DISTRICTS, PLACES, TILE, placeId, tortoiseAt } from '../../lib/machi';
+import { drawDistrict } from '../../lib/machi-art';
+import { machiWorks } from '../../lib/machi-works';
+import { joinBase } from '../../lib/paths';
+
+const base = import.meta.env.BASE_URL;
+const works = await machiWorks(base);
+const districts = DISTRICTS.map((d) => ({
+  ...d,
+  art: drawDistrict(d.id),
+  places: d.places.flatMap((p) => {
+    const work = works.get(p.ref);
+    // A work that was taken down leaves its house standing, with no label on it.
+    if (!work && !p.ref.startsWith('page:')) return [];
+    return [{
+      ...p,
+      id: placeId(p.ref),
+      title: p.label ?? work!.title,
+      kind: work?.kind ?? p.kind!,
+      href: work?.href ?? joinBase(base, p.ref.slice('page:'.length)),
+    }];
+  }),
+}));
+const count = districts.reduce((n, d) => n + d.places.length, 0);
+const housed = new Set(PLACES.map((p) => p.ref));
+const newcomers = [...works].filter(([ref]) => !housed.has(ref)).map(([, w]) => w);
+const kinds = ['遊ぶ', '読む', '見る', '使う'] as const;
+const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(2)}%`;
+const start = tortoiseAt(Date.now());
+const spots = Object.fromEntries(districts.flatMap((d) => d.places.map((p) => [p.ref, { id: p.id, spot: p.spot, title: p.title, near: d.name }])));
+---
+
+<BaseLayout title="町の地図" description="このサイトのゲーム、小説、絵が、ひとつの町の中に建っています。歩いてえらべる地図です。カメの「部長」も、どこかにいます。">
+  <div class="machi" data-machi data-time="day">
+    <header class="page-head machi-head">
+      <h1>町の地図</h1>
+      <p>ここの作品は、ぜんぶこの町のどこかにあります。気になる建物を押すと、入れます。</p>
+    </header>
+    <div class="machi-bar">
+      <div class="machi-kinds" role="group" aria-label="地図に出すもの">
+        <button type="button" data-kind="" aria-pressed="true">ぜんぶ</button>
+        {kinds.map((k) => <button type="button" data-kind={k} aria-pressed="false">{k}</button>)}
+      </div>
+      <p class="machi-been" data-machi-been hidden><b class="num" data-machi-count></b> / {count}か所に行きました</p>
+    </div>
+    <p class="machi-kame" data-kame-line>
+      <span data-kame-say>カメの「部長」が、地図のどこかにいます。</span>
+      <a class="btn btn-quiet" href={`#${spots[start.ref].id}`} data-kame-go>見に行く</a>
+    </p>
+
+    <div class="machi-map">
+      {
+        districts.map((d) => (
+          <section class="machi-tile" aria-labelledby={`d-${d.id}`}>
+            <svg viewBox={`0 0 ${TILE.w} ${TILE.h}`} aria-hidden="true" focusable="false">
+              <g class="machi-base" set:html={d.art.base} />
+              <rect class="machi-dusk" width="720" height="560" />
+              <g class="machi-lights" set:html={d.art.lights} />
+            </svg>
+            <h2 id={`d-${d.id}`}>{d.name}</h2>
+            <ul>
+              {d.places.map((p) => (
+                <li id={p.id} data-place={p.ref} data-place-kind={p.kind} style={`left:${pct(p.x, TILE.w)};top:${pct(p.y, TILE.h)}`}>
+                  <a href={p.href} title={`${p.spot}（${p.kind}）`}>
+                    <span class="machi-name">{p.title}</span>
+                    <span class="sr-only">（{p.spot}・{p.kind}）</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+      <button type="button" class="kame" data-kame hidden aria-label="カメの部長">
+        <svg viewBox="0 0 64 44" aria-hidden="true">
+          <path d="M44 28q4-15 13-13 7 3 3 11-4 7-14 8z" fill="#8d9d48" />
+          <circle cx="55" cy="20" r="2" fill="#22222b" />
+          <path d="M12 32h10v9H13zM38 32h10v9H39zM10 32 3 37l8 1z" fill="#8d9d48" />
+          <path d="M8 34Q10 6 29 6t21 28z" fill="#7a5530" />
+          <path d="M19 32l5-13h11l5 13M24 19l-6-6M35 19l5-6" stroke="#b98a4a" stroke-width="2.5" fill="none" />
+        </svg>
+        <span class="kame-say" data-kame-bubble hidden></span>
+      </button>
+    </div>
+
+    {
+      newcomers.length > 0 && (
+        <section class="machi-new" aria-labelledby="machi-new-title">
+          <h2 id="machi-new-title">引っ越してきたばかり</h2>
+          <p>まだ家が決まっていない、新しい作品です。</p>
+          <ul>
+            {newcomers.map((w) => <li><a href={w.href}><span class="chip">{w.kind}</span>{w.title}</a></li>)}
+          </ul>
+        </section>
+      )
+    }
+    <p class="machi-foot">昼は明るく、夜は窓に明かりがつきます（日本時間）。行ったところの名前には、黄色い印がつきます。印は、このブラウザの中だけに残ります。</p>
+    <script type="application/json" data-machi-spots set:html={JSON.stringify(spots).replace(/</g, '\\u003c')} />
+  </div>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { MACHI_KEY, jstParts, parseBeen, timeOfDay, tortoiseAt, type Tortoise } from '../../lib/machi';
+
+  onPage('machi', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-machi]');
+    const spotsEl = root?.querySelector('[data-machi-spots]');
+    const kame = root?.querySelector<HTMLButtonElement>('[data-kame]');
+    if (!root || !spotsEl || !kame) return;
+    const spots = JSON.parse(spotsEl.textContent ?? '{}') as Record<string, { id: string; spot: string; title: string; near: string }>;
+    const say = root.querySelector<HTMLElement>('[data-kame-say]')!;
+    const go = root.querySelector<HTMLAnchorElement>('[data-kame-go]')!;
+    const bubble = root.querySelector<HTMLElement>('[data-kame-bubble]')!;
+    // ?at=2026-12-24T17:09 shows another moment, as on the radio's page.
+    const asked = new URLSearchParams(location.search).get('at');
+    const fixed = asked && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(asked) ? Date.parse(`${asked}:00+09:00`) : NaN;
+    const now = () => (Number.isFinite(fixed) ? fixed : Date.now());
+
+    let at: Tortoise | undefined;
+    const lines = (t: Tortoise, name: string) =>
+      t.mood === 'asleep' ? 'すう……。朝の7時まで、寝ています。'
+      : t.mood === 'office' ? 'だれかを、待っているようです。'
+      : `${name}の前にいます。見ているあいだは、動きません。`;
+    /** He only moves while nobody is looking: when the page opens, or when its tab comes back. */
+    const place = () => {
+      const ms = now();
+      const { hour, month } = jstParts(ms);
+      root.dataset.time = timeOfDay(hour);
+      root.classList.toggle('is-winter', month === 12 || month <= 2);
+      at = tortoiseAt(ms);
+      const spot = spots[at.ref];
+      const home = document.getElementById(spot?.id ?? '');
+      if (!spot || !home) return;
+      // He stands on the map itself, beside the door, so the filter never hides him.
+      const tile = home.closest('.machi-tile')!;
+      tile.append(kame);
+      kame.style.left = home.style.left;
+      kame.style.top = home.style.top;
+      kame.classList.toggle('is-edge', parseFloat(home.style.left) > 75);
+      kame.classList.toggle('is-right', parseFloat(home.style.left) > 45);
+      kame.classList.toggle('is-low', parseFloat(home.style.top) > 50);
+      kame.classList.toggle('is-asleep', at.mood === 'asleep');
+      kame.hidden = false;
+      bubble.hidden = true;
+      go.href = `#${spot.id}`;
+      say.textContent =
+        at.mood === 'asleep' ? `カメの「部長」は、${spot.near}の${spot.spot}で寝ています。`
+        : at.mood === 'office' ? 'カメの「部長」は、橋のところにいます。火曜と木曜の夕方は、いつもここです。'
+        : `カメの「部長」が、さっき${spot.near}で見つかりました。`;
+    };
+    place();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) place(); }, { signal });
+
+    const showBubble = () => {
+      if (!at) return;
+      bubble.textContent = lines(at, spots[at.ref].spot);
+      bubble.hidden = false;
+    };
+    kame.addEventListener('click', () => { if (bubble.hidden) showBubble(); else bubble.hidden = true; }, { signal });
+    go.addEventListener('click', (e) => {
+      e.preventDefault();
+      kame.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      kame.focus({ preventScroll: true });
+      showBubble();
+    }, { signal });
+
+    // 遊ぶ・読む・見る・使う
+    const buttons = root.querySelectorAll<HTMLButtonElement>('[data-kind]');
+    for (const b of buttons)
+      b.addEventListener('click', () => {
+        for (const o of buttons) o.setAttribute('aria-pressed', String(o === b));
+        for (const li of root.querySelectorAll<HTMLElement>('[data-place-kind]')) li.classList.toggle('is-off', !!b.dataset.kind && li.dataset.placeKind !== b.dataset.kind);
+      }, { signal });
+
+    // 行ったところ
+    let been = new Set<string>();
+    try { been = new Set(parseBeen(localStorage.getItem(MACHI_KEY))); } catch { /* storage unavailable */ }
+    let n = 0;
+    for (const li of root.querySelectorAll<HTMLElement>('[data-place]')) {
+      if (!been.has(new URL(li.querySelector('a')!.href).pathname)) continue;
+      li.classList.add('is-been');
+      n++;
+    }
+    if (n) {
+      root.querySelector('[data-machi-count]')!.textContent = String(n);
+      root.querySelector<HTMLElement>('[data-machi-been]')!.hidden = false;
+    }
+  });
+</script>

@@ -138,6 +138,11 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - The voices are recordings made with VOICEVOX (owner, 2026-12-22), one mp3 a line in `public/radio/voice/`. Who speaks is in `src/lib/radio/cast.ts` (only voices free to use with a credit; the credits must stay on the radio page). A line starting `hau:` is said by that voice; a letter's `by` reads its 「」. After changing words, `npm run radio:voices -- --list` shows lines without a recording: they fall back to the device's own voice, so words may be published first. Recording needs a VOICEVOX engine on this machine and ffmpeg (`scripts/radio-voices.mts`; read `--kana` first and fix misreadings in `scripts/radio-readings.ts`). In the cloud the engine came from the image `voicevox/voicevox_engine`, run as an unprivileged user on 127.0.0.1; if starting it is refused, do not work around it: leave the lines unrecorded and say so in the devlog.
 - `/radio/?at=2026-12-24T17:09` shows another moment (Japan time).
 
+## 町の地図 (`/machi/`)
+
+- Every work stands somewhere in one town (the radio's となり町). Give a new game, story or artwork a place in `src/lib/machi.ts` and draw its building in `src/lib/machi-art.ts` (night windows go into `lights`; two rows of up to three buildings a district, at least 200 apart). Until then it is listed under the map as 「引っ越してきたばかり」 by itself. `MachiHere` links the work's page to its place.
+- The tortoise 部長 is somewhere else every hour (`tortoiseAt`) and only moves while nobody looks. Why he is at the bridge on Tuesdays and Thursdays is the answer of a うそさがし: never say it there. `/machi/?at=2026-12-24T17:10` shows another moment (Japan time).
+
 ## Adding a murder mystery (事件簿)
 
 - Public intro (no spoilers): `src/content/mysteries/<slug>.md` (schema `mysterySchema` in `src/lib/mystery-schema.ts`, `draft: true` hides it).

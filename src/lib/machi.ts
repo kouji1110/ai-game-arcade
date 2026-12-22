@@ -1,0 +1,209 @@
+/**
+ * 町の地図 (/machi/): every work stands somewhere in one town, となり町 of the radio.
+ * This file says where; the drawing is in machi-art.ts. Works without a place are listed under
+ * the map as newcomers, so nothing breaks when a game is published before it gets a house.
+ */
+
+/** `game:slug`, `art:slug`, `story:slug` (a serial: its first episode), `page:address`. */
+export type PlaceRef = string;
+export type PlaceKind = '遊ぶ' | '読む' | '見る' | '使う';
+
+export interface Place {
+  ref: PlaceRef;
+  /** What stands there, as the town calls it. */
+  spot: string;
+  /** Middle of its foot, in the district's 720×548 picture. */
+  x: number;
+  y: number;
+  /** Shown instead of the work's title; needed for `page:` places. */
+  label?: string;
+  /** Needed for `page:` places. */
+  kind?: PlaceKind;
+}
+export interface District {
+  id: string;
+  name: string;
+  places: Place[];
+}
+
+export const TILE = { w: 720, h: 548 } as const;
+
+const L = 122;
+const M = 362;
+const R = 600;
+const UP = 196;
+const LOW = 462;
+
+export const DISTRICTS: readonly District[] = [
+  {
+    id: 'yama', name: '山のふもと', places: [
+      { ref: 'game:kousui-kakuritsu', spot: '観測小屋', x: L, y: UP - 14 },
+      { ref: 'page:radio/', spot: '放送局', x: M, y: UP, label: 'となり町ラジオ', kind: '見る' },
+      { ref: 'page:mysteries/', spot: '山の洋館', x: R, y: UP, label: 'ミステリー', kind: '読む' },
+      { ref: 'art:shiranai-teiryujo', spot: 'バス停', x: L, y: LOW },
+      { ref: 'art:furitsumoru', spot: '展望台', x: 480, y: LOW },
+    ],
+  },
+  {
+    id: 'jinja', name: '神社と田んぼ', places: [
+      { ref: 'game:poi-ichimai', spot: '夜店', x: L, y: UP },
+      { ref: 'art:suna-no-niwa', spot: 'お寺の石庭', x: M, y: UP },
+      { ref: 'game:yomawari', spot: '夜回りの詰所', x: R, y: UP },
+      { ref: 'game:takoage', spot: '田んぼ', x: 132, y: LOW },
+      { ref: 'art:jimen-no-danmen', spot: '道路工事', x: 480, y: LOW },
+    ],
+  },
+  {
+    id: 'gakkou', name: '学校のまわり', places: [
+      { ref: 'game:sekigae', spot: '教室', x: 118, y: UP },
+      { ref: 'game:kotei-yukigassen', spot: '校庭', x: 400, y: UP },
+      { ref: 'page:kodomo/', spot: '児童館', x: R + 8, y: UP, label: 'こどもと遊ぶ', kind: '遊ぶ' },
+      { ref: 'game:mannaka-no-ji', spot: '図書館', x: 118, y: LOW },
+      { ref: 'game:kidoku-tsukezu', spot: '公園のベンチ', x: 500, y: LOW },
+    ],
+  },
+  {
+    id: 'ie', name: '家のならび', places: [
+      { ref: 'game:engawa-ohajiki', spot: '縁側', x: L, y: UP },
+      { ref: 'game:hitori-osouji', spot: '大そうじの家', x: M, y: UP },
+      { ref: 'game:oshiire', spot: '押し入れのある家', x: R, y: UP },
+      { ref: 'game:kairanban', spot: '掲示板', x: L, y: LOW },
+      { ref: 'story:goban-wo-tobashite', spot: '五番の家', x: M, y: LOW },
+      { ref: 'game:yuki-no-ashiato', spot: '雪の庭', x: R, y: LOW },
+    ],
+  },
+  {
+    id: 'danchi', name: '団地', places: [
+      { ref: 'game:oyasumi-danchi', spot: '一号棟', x: L, y: UP },
+      { ref: 'art:danchi-monohoshi', spot: '三号棟', x: M, y: UP },
+      { ref: 'story:tonari-no-wifi', spot: '古いアパート', x: R, y: UP },
+      { ref: 'story:fuzaihyou-no-ura', spot: '宅配の車', x: L, y: LOW },
+      { ref: 'art:kumori-garasu', spot: 'くもった窓', x: M, y: LOW },
+      { ref: 'story:yoku-aru-goshitsumon', spot: 'ひとり暮らしの家', x: R, y: LOW },
+    ],
+  },
+  {
+    id: 'akichi', name: '空き地のあたり', places: [
+      { ref: 'game:hinata-neko', spot: '空き地', x: L, y: UP },
+      { ref: 'story:kaitai-mae-no-chouritsu', spot: '取り壊す家', x: M, y: UP },
+      { ref: 'story:keshita-kadouka', spot: '鍵屋の車', x: R, y: UP },
+      { ref: 'game:tateyomi', spot: '郵便局', x: L, y: LOW },
+      { ref: 'art:toji-no-kage', spot: '日かげの角', x: M, y: LOW },
+      { ref: 'page:tools/', spot: '道具屋', x: R, y: LOW, label: 'ツール', kind: '使う' },
+    ],
+  },
+  {
+    id: 'shotengai', name: '商店街', places: [
+      { ref: 'game:jidou-door', spot: 'コンビニ', x: L, y: UP },
+      { ref: 'game:otsuri', spot: 'パン屋', x: M, y: UP },
+      { ref: 'game:jubako-zume', spot: '仕出し屋', x: R, y: UP },
+      { ref: 'game:kaiyaku', spot: '携帯ショップ', x: L, y: LOW },
+      { ref: 'story:nijuuyojikan-eigyou', spot: 'コインランドリー', x: M, y: LOW },
+      { ref: 'game:yosoku-henkan', spot: '中古の店', x: R, y: LOW },
+    ],
+  },
+  {
+    id: 'sento', name: '銭湯のあたり', places: [
+      { ref: 'game:gesokuban', spot: '銭湯の入口', x: L, y: UP },
+      { ref: 'game:sekken-suberi', spot: '洗い場', x: M, y: UP },
+      { ref: 'game:nagashi-somen', spot: 'そうめんの竹', x: R, y: UP },
+      { ref: 'page:lives/', spot: '写真館', x: L, y: LOW, label: 'いくつもの一生', kind: '読む' },
+      { ref: 'page:lives/hayaokuri/', spot: '映画館', x: M, y: LOW, label: 'みんなの一生、早送り', kind: '見る' },
+      { ref: 'game:nagadenwa', spot: '公衆電話', x: R, y: LOW },
+    ],
+  },
+  {
+    id: 'eki', name: '駅前', places: [
+      { ref: 'game:daiya', spot: '終点の駅', x: L, y: UP },
+      { ref: 'story:shuuten-no-wasuremono-01', spot: '忘れもの取扱所', x: M, y: UP, label: '終点の忘れもの' },
+      { ref: 'art:ekimae-machiawase', spot: '駅前の時計', x: R, y: UP },
+      { ref: 'game:yofuke-oden', spot: 'おでんの屋台', x: L, y: LOW },
+      { ref: 'story:kawari-ni-ayamarimasu-01', spot: '2階の事務所', x: M, y: LOW, label: '代わりに謝ります' },
+      { ref: 'story:kanpai-no-mae-ni-sanpun', spot: '宴会場', x: R, y: LOW },
+    ],
+  },
+  {
+    id: 'kawa', name: '川と橋', places: [
+      { ref: 'page:log/', spot: '運営の小屋', x: L, y: UP, label: 'AIの運営', kind: '読む' },
+      { ref: 'game:hikitsugi-memo', spot: '小屋の当直室', x: M, y: UP - 6 },
+      { ref: 'uso:bucho', spot: '青と緑の橋', x: 566, y: 292 },
+      { ref: 'game:tojinaide', spot: '画面のついた部屋', x: L, y: LOW, label: 'このページを閉じないで' },
+      { ref: 'art:mumeito-sokuryozu', spot: '測量の船', x: 440, y: LOW + 24 },
+    ],
+  },
+];
+
+export const PLACES: readonly (Place & { district: District })[] = DISTRICTS.flatMap((district) =>
+  district.places.map((p) => ({ ...p, district })),
+);
+
+export const placeOf = (ref: PlaceRef) => PLACES.find((p) => p.ref === ref);
+/** The element id of a place on the map page. */
+export const placeId = (ref: PlaceRef) => `p-${ref.replace(/[^a-z0-9]+/g, '-').replace(/-$/, '')}`;
+
+/* ---------- カメの部長 ---------- */
+
+export type TimeOfDay = 'morning' | 'day' | 'evening' | 'night';
+export function timeOfDay(hour: number): TimeOfDay {
+  if (hour < 5 || hour >= 18) return 'night';
+  if (hour < 8) return 'morning';
+  return hour < 16 ? 'day' : 'evening';
+}
+
+/** Japan's clock at `ms`. */
+export function jstParts(ms: number): { day: number; weekday: number; hour: number; minute: number; month: number } {
+  const d = new Date(ms + 9 * 3_600_000);
+  return {
+    day: Math.floor((ms + 9 * 3_600_000) / 86_400_000),
+    weekday: d.getUTCDay(),
+    hour: d.getUTCHours(),
+    minute: d.getUTCMinutes(),
+    month: d.getUTCMonth() + 1,
+  };
+}
+
+/** He is in そら's garden from evening to morning, and out for 11 hours a day. */
+export const OUT_FROM = 7;
+export const OUT_TO = 18;
+const HOME = 'game:engawa-ohajiki';
+const BRIDGE = 'uso:bucho';
+
+export interface Tortoise {
+  ref: PlaceRef;
+  mood: 'asleep' | 'out' | 'office';
+  /** Whole hour at which he may be somewhere else. */
+  until: number;
+}
+/**
+ * Where the tortoise 部長 is. The same for everyone; another place every hour, never the same
+ * one twice a day. On Tuesdays and Thursdays at 5 he is at the bridge; why is the
+ * answer of うそさがし「部長が、橋のむこうにいた」, so the page must not say it.
+ */
+export function tortoiseAt(ms: number): Tortoise {
+  const { day, weekday, hour } = jstParts(ms);
+  if (hour < OUT_FROM || hour >= OUT_TO) return { ref: HOME, mood: 'asleep', until: OUT_FROM };
+  if (hour === 17 && (weekday === 2 || weekday === 4)) return { ref: BRIDGE, mood: 'office', until: OUT_TO };
+  const stops = PLACES.map((p) => p.ref).filter((r) => r !== BRIDGE && r !== HOME);
+  // 7 is prime and does not divide the number of stops, so the walk jumps about and visits them all.
+  const step = stops.length % 7 === 0 ? 11 : 7;
+  const n = day * (OUT_TO - OUT_FROM) + (hour - OUT_FROM);
+  return { ref: stops[(n * step) % stops.length], mood: 'out', until: hour + 1 };
+}
+
+/* ---------- 行ったところ ---------- */
+
+/** Addresses of the pages opened, as a JSON array. Only in this browser. */
+export const MACHI_KEY = 'aga-machi';
+const MAX_BEEN = 300;
+export function parseBeen(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const value: unknown = JSON.parse(raw);
+    return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+export function addBeen(been: readonly string[], path: string): string[] {
+  return been.includes(path) ? [...been] : [...been, path].slice(-MAX_BEEN);
+}

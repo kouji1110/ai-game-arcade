@@ -5,6 +5,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { countChars, endMark, otherReads, publishedStories, nextEpisodeNote, readingMinutes, seriesNeighbors } from '../../lib/stories';
 import ShelfMarks from '../../components/ShelfMarks.astro';
 import { storiesPath, storyOgPath, storyPath } from '../../lib/paths';
+import MachiHere from '../../components/MachiHere.astro';
 import { needsFirstIndent } from '../../lib/story-indent';
 import { BANDS, bandRange } from '../../lib/hourly';
 
@@ -191,6 +192,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
       <dd><time datetime={publishedAt.toISOString()}>{dateLabel}</time></dd>
     </div>
   </dl>
+  <MachiHere current={`story:${series ? (all.find((s) => s.data.series === series && (s.data.episode ?? 1) === 1)?.id ?? story.id) : story.id}`} />
   <ShelfMarks />
 </BaseLayout>
 

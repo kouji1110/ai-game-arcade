@@ -11,7 +11,7 @@ import { publishedArtworks } from '../lib/artworks';
 import ArtFrame from '../components/ArtFrame.astro';
 import FilmLink from '../components/FilmLink.astro';
 import RadioLink from '../components/RadioLink.astro';
-import UsoLink from '../components/UsoLink.astro';
+import MachiLink from '../components/MachiLink.astro';
 import { publishedUso } from '../data/uso';
 import TodayLife from '../components/TodayLife.astro';
 import { artworkPath, gamePath, gamesPath, galleryPath, logPath, toolPath, thumbnailPath, mysteriesPath, mysteryPath, usoPath, storiesPath, storyPath } from '../lib/paths';
@@ -260,8 +260,8 @@ const youLives = lifePeople.map((p) => ({
     )
   }
 
-  <section class="home-section" aria-label="ひとりで解くミステリー">
-    {publishedUso().slice(0, 1).map((item) => <UsoLink item={item} />)}
+  <section class="home-section" aria-label="町の地図">
+    <MachiLink />
   </section>
 
   <section class="since-last" data-since-last hidden aria-labelledby="since-last-title">

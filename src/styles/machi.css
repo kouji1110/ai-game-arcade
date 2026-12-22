@@ -1,0 +1,327 @@
+/* 町の地図 (/machi/): a town of flat pictures, with HTML labels so the letters stay readable. */
+.machi-head {
+  padding-bottom: 0;
+}
+.machi-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin: 20px 0 0;
+}
+.machi-kinds {
+  display: flex;
+  gap: 6px;
+}
+.machi-kinds button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+.machi-kinds button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.machi-been {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.machi-been b {
+  font-size: var(--fs-xl);
+}
+.machi-kame {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 12px 0 20px;
+}
+.machi-map {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  /* clip: jumping to a place must never scroll the map inside its own frame. */
+  overflow: clip;
+  border-radius: var(--r-lg);
+}
+.machi-tile {
+  position: relative;
+  min-width: 0;
+}
+.machi-tile > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.machi-tile h2 {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  margin: 0;
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  background: #0f1014;
+  color: #ffffff;
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+}
+.machi-tile ul {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.machi-tile li {
+  position: absolute;
+  width: 0;
+  height: 0;
+  scroll-margin-top: 40vh;
+}
+/* The whole building is the button: the link reaches up over the picture, the name sits at its foot. */
+.machi-tile li a {
+  position: absolute;
+  bottom: -46px;
+  left: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: clamp(112px, 15vw, 190px);
+  height: clamp(106px, 13vw, 170px);
+  transform: translateX(-50%);
+  text-decoration: none;
+}
+.machi-name {
+  position: absolute;
+  top: calc(100% - 42px);
+  max-width: 100%;
+  padding: 4px 9px;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #0f1014;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+  word-break: auto-phrase;
+  transition: background 0.15s;
+}
+.machi-tile li a:hover .machi-name,
+.machi-tile li a:focus-visible .machi-name {
+  background: #0f1014;
+  color: #ffffff;
+}
+.machi-tile li.is-been .machi-name {
+  background: #ffe500;
+  color: #0f1014;
+}
+.machi-tile li.is-off {
+  visibility: hidden;
+}
+
+/* The light of the hour, by Japan's clock: one wash of colour over the picture, windows on top. */
+.machi-tile > svg,
+.machi-link > svg {
+  isolation: isolate;
+}
+.machi-dusk {
+  mix-blend-mode: multiply;
+  fill: #ffffff;
+}
+.machi-lights {
+  opacity: 0;
+}
+.machi .yuki {
+  display: none;
+}
+.machi.is-winter .yuki {
+  display: inline;
+}
+.machi[data-time='morning'] .machi-dusk {
+  fill: #ffeedd;
+}
+.machi[data-time='evening'] .machi-dusk {
+  fill: #f6cdaa;
+}
+.machi[data-time='evening'] .machi-lights {
+  opacity: 0.8;
+}
+.machi[data-time='night'] .machi-dusk {
+  fill: #55649c;
+}
+.machi[data-time='night'] .machi-lights {
+  opacity: 1;
+}
+
+/* カメの部長 */
+.kame {
+  position: absolute;
+  z-index: 2;
+  width: 56px;
+  height: 44px;
+  margin: -34px 0 0 18px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.kame[hidden],
+.kame-say[hidden] {
+  display: none;
+}
+.kame svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.kame.is-asleep path:first-child,
+.kame.is-asleep circle {
+  display: none;
+}
+/* In the right-hand column he stands on the other side of the door, inside the frame. */
+.kame.is-edge {
+  margin-left: -78px;
+}
+.kame.is-edge svg {
+  transform: scaleX(-1);
+}
+.kame-say {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 184px;
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  background: #0f1014;
+  color: #ffffff;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: left;
+}
+/* The words open towards the middle of the picture. */
+.kame.is-right .kame-say {
+  right: 0;
+  left: auto;
+}
+.kame.is-low .kame-say {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.machi-new {
+  margin-top: 40px;
+}
+.machi-new h2 {
+  margin: 0;
+}
+.machi-new p {
+  margin: 4px 0 12px;
+  color: var(--muted);
+}
+.machi-new ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.machi-new a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+.machi-foot {
+  margin: 20px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+/* The way to the map from a work's page. */
+.machi-here {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 24px 0 0;
+}
+
+/* The way in from the home page. */
+.machi-link {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+.machi-link-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px;
+}
+.machi-link-text strong {
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.25;
+}
+.machi-link svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+}
+
+@media (max-width: 720px) {
+  .machi-map {
+    grid-template-columns: 1fr;
+    margin-inline: -8px;
+  }
+  .machi-kinds {
+    gap: 4px;
+  }
+  .machi-kinds button {
+    padding: 0 13px;
+  }
+  .machi-name {
+    padding: 3px 7px;
+    font-size: var(--fs-xs);
+  }
+  .machi-link {
+    grid-template-columns: 1fr;
+  }
+  .machi-link svg {
+    min-height: 0;
+    aspect-ratio: 720 / 400;
+  }
+  .machi-link-text {
+    padding: 22px 20px 24px;
+  }
+  .machi-link svg {
+    order: -1;
+  }
+}

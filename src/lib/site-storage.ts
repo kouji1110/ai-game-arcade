@@ -11,6 +11,7 @@ import { BORN_KEY } from './lives-narabe';
 import { TODAY_LIFE_KEY } from './lives-today';
 import { USO_KEY } from './uso';
 import { FILM_KEY } from './film/memory';
+import { MACHI_KEY } from './machi';
 
 /**
  * What this site keeps in the visitor's browser.
@@ -23,7 +24,7 @@ import { FILM_KEY } from './film/memory';
  * - tools: what a tool keeps, such as a draft text or the steps and measured times of 「何時に始めればいい？」 (`tool:<slug>:<name>`)
  * - votes: 約束帳の予想 (`aga-voter`, `aga-votes`) and the daily puzzles already counted (`aga-solved`)
  * - reader: the reading settings and しおり of 小説 (`aga-reader`, `aga-shiori`), the
- *   list behind the 新着 marks (`aga-seen`), the parts of time-of-day stories already read (`aga-hours`), the しおり of いくつもの一生 (`aga-lives`) and the site-wide text size (`aga-textsize`) the day the home page's 「あなたの続き」 was put away (`aga-you-hide`) and the favourite games (`aga-favs`) and the birth year given to いくつもの一生's 「あなたの一生と並べる」 (`aga-born`), and the answer picked in 今日の1人 (`aga-today-life`), and how far each うそさがし was solved (`aga-uso`), and where a film was left (`aga-film`)
+ *   list behind the 新着 marks (`aga-seen`), the parts of time-of-day stories already read (`aga-hours`), the しおり of いくつもの一生 (`aga-lives`) and the site-wide text size (`aga-textsize`) the day the home page's 「あなたの続き」 was put away (`aga-you-hide`) and the favourite games (`aga-favs`) and the birth year given to いくつもの一生's 「あなたの一生と並べる」 (`aga-born`), and the answer picked in 今日の1人 (`aga-today-life`), and how far each うそさがし was solved (`aga-uso`), and where a film was left (`aga-film`), and the pages opened, for the marks on 町の地図 (`aga-machi`)
  */
 export const READER_KEY = 'aga-reader';
 /** Set to `large` by the 「文字を大きく」 button in the header. */
@@ -46,7 +47,7 @@ export function siteStorage(keys: readonly string[], slugs: readonly string[]): 
     if (key.startsWith(RECORD_PREFIX)) result.records.push(key);
     else if (key.startsWith(TOOL_PREFIX)) result.tools.push(key);
     else if (key === VOTER_KEY || key === VOTES_KEY || key === SOLVED_KEY) result.votes.push(key);
-    else if (key === READER_KEY || key === TEXT_SIZE_KEY || key === SHIORI_KEY || key === SEEN_KEY || key === HOURS_KEY || key === LIFE_SHIORI_KEY || key === YOU_HIDE_KEY || key === FAV_KEY || key === BORN_KEY || key === TODAY_LIFE_KEY || key === USO_KEY || key === FILM_KEY) result.reader.push(key);
+    else if (key === READER_KEY || key === TEXT_SIZE_KEY || key === SHIORI_KEY || key === SEEN_KEY || key === HOURS_KEY || key === LIFE_SHIORI_KEY || key === YOU_HIDE_KEY || key === FAV_KEY || key === BORN_KEY || key === TODAY_LIFE_KEY || key === USO_KEY || key === FILM_KEY || key === MACHI_KEY) result.reader.push(key);
     else if (slugs.some((slug) => key.startsWith(`${slug}:`) || key.startsWith(`${slug}-`))) result.saves.push(key);
   }
   return result;

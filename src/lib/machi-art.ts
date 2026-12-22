@@ -1,0 +1,428 @@
+/**
+ * The drawing of 町の地図: ten flat pictures of 720×560 that join at their edges. A road leaves
+ * every picture left and right at y 270, and up and down at x 242, so the grid can be two
+ * columns on a wide screen and one on a phone. `lights` is drawn on top after dark.
+ */
+export interface Art {
+  base: string;
+  lights: string;
+}
+
+const INK = '#2a2c36';
+const SNOW = '#ffffff';
+const GRASS = '#cfe0b4';
+const PAVE = '#dcd6c6';
+const ROAD = '#f7f3ea';
+const GLOW = '#ffd45c';
+
+let base: string[] = [];
+let lights: string[] = [];
+
+const put = (s: string) => void base.push(s);
+const rect = (x: number, y: number, w: number, h: number, f: string, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}"${r ? ` rx="${r}"` : ''} fill="${f}"/>`;
+const circ = (x: number, y: number, r: number, f: string) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const path = (d: string, f: string) => `<path d="${d}" fill="${f}"/>`;
+const line = (d: string, s: string, w: number, extra = '') => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${extra}/>`;
+const words = (x: number, y: number, t: string, size: number, f: string) => `<text x="${x}" y="${y}" font-size="${size}" fill="${f}" text-anchor="middle" font-weight="800">${t}</text>`;
+const light = (x: number, y: number, w: number, h: number, r = 2) => void lights.push(rect(x, y, w, h, GLOW, r));
+
+function pane(x: number, y: number, w: number, h: number, lit = true) {
+  put(rect(x, y, w, h, '#7f9db0', 2));
+  put(rect(x, y, w, h * 0.45, '#a9c4d2', 2));
+  if (lit) light(x, y, w, h);
+}
+/** Roof ridge along the front, with a cap of snow in winter. */
+function gable(x: number, y: number, w: number, rise: number, f: string, over = 10) {
+  put(path(`M${x - w / 2 - over} ${y}L${x - w / 2 + rise * 0.7} ${y - rise}H${x + w / 2 - rise * 0.7}L${x + w / 2 + over} ${y}Z`, f));
+  const top = [x - w / 2 + rise * 0.7, x + w / 2 - rise * 0.7];
+  const low = [x - w / 2 + rise * 0.24, x + w / 2 - rise * 0.24];
+  const n = Math.max(3, Math.round((low[1] - low[0]) / 24));
+  const step = (low[0] - low[1]) / n;
+  const drips = Array.from({ length: n }, (_, i) => `q${step / 2} ${i % 2 ? 7 : 15} ${step} 0`).join('');
+  put(`<path class="yuki" d="M${low[0]} ${y - rise * 0.62}L${top[0]} ${y - rise}H${top[1]}L${low[1]} ${y - rise * 0.62}${drips}Z" fill="${SNOW}"/>`);
+}
+function flatRoof(x: number, y: number, w: number, f: string) {
+  put(rect(x - w / 2 - 4, y - 8, w + 8, 10, f, 2));
+  put(`<rect class="yuki" x="${x - w / 2 - 2}" y="${y - 13}" width="${w + 4}" height="7" rx="3.5" fill="${SNOW}"/>`);
+}
+function shade(x: number, y: number, w: number) {
+  put(`<ellipse cx="${x + 6}" cy="${y}" rx="${w / 2 + 10}" ry="9" fill="#1c2430" opacity=".13"/>`);
+}
+function tree(x: number, y: number, s = 1, f = '#6f9a5a') {
+  put(rect(x - 3 * s, y - 18 * s, 6 * s, 18 * s, '#7a5b41'));
+  put(circ(x, y - 34 * s, 20 * s, f) + circ(x - 8 * s, y - 40 * s, 8 * s, '#ffffff22'));
+  put(`<path class="yuki" d="M${x - 17 * s} ${y - 43 * s}a20 20 0 0 1 ${34 * s} 0q-${9 * s} ${7 * s}-${17 * s} 1t-${17 * s}-1Z" fill="${SNOW}"/>`);
+}
+function pine(x: number, y: number, s = 1, f = '#4f7a5d') {
+  put(rect(x - 3 * s, y - 10 * s, 6 * s, 10 * s, '#6b4f3a'));
+  put(path(`M${x - 22 * s} ${y - 8 * s}L${x} ${y - 46 * s}L${x + 22 * s} ${y - 8 * s}Z`, f) + path(`M${x - 16 * s} ${y - 32 * s}L${x} ${y - 66 * s}L${x + 16 * s} ${y - 32 * s}Z`, f));
+  put(`<path class="yuki" d="M${x - 10 * s} ${y - 46 * s}L${x} ${y - 66 * s}L${x + 10 * s} ${y - 46 * s}q-5 5-10 0t-10 0Z" fill="${SNOW}"/>`);
+}
+/** An ordinary house: wall, roof, a door and a window. Returns nothing: it is drawn. */
+function house(x: number, y: number, w: number, h: number, wall: string, roof: string, open: 'door' | 'none' = 'door') {
+  shade(x, y, w);
+  put(rect(x - w / 2, y - h, w, h, wall));
+  gable(x, y - h, w, 34, roof);
+  if (open === 'door') {
+    put(rect(x - w / 2 + 14, y - 44, 26, 44, '#8a5a3c', 2) + circ(x - w / 2 + 34, y - 22, 2, '#f1d9a0'));
+    pane(x + 4, y - h + 18, w / 2 - 20, 30);
+  }
+}
+function shop(x: number, y: number, w: number, h: number, wall: string, stripe: string, sign: string) {
+  shade(x, y, w);
+  put(rect(x - w / 2, y - h, w, h, wall));
+  flatRoof(x, y - h, w, INK);
+  put(rect(x - w / 2 + 8, y - h + 8, w - 16, 26, stripe, 3) + words(x, y - h + 27, sign, 17, '#ffffff'));
+  pane(x - w / 2 + 10, y - 58, w * 0.52, 44, false);
+  lights.push(`<rect x="${x - w / 2 + 10}" y="${y - 58}" width="${w * 0.52}" height="44" rx="2" fill="${GLOW}" opacity=".72"/>`);
+  put(rect(x + w / 2 - 42, y - 58, 30, 58, '#9db7c4', 2));
+  light(x + w / 2 - 42, y - 58, 30, 58);
+}
+function car(x: number, y: number, f: string, sign: string) {
+  shade(x, y, 124);
+  put(rect(x - 62, y - 66, 82, 56, f, 5) + path(`M${x + 20} ${y - 48}h22q6 0 9 7l9 17v14H${x + 20}Z`, f));
+  put(path(`M${x + 27} ${y - 42}h13q4 0 6 5l5 12H${x + 27}Z`, '#b9d3de') + words(x - 21, y - 31, sign, 19, '#ffffff'));
+  for (const w of [x - 38, x + 36]) put(circ(w, y - 9, 11, INK) + circ(w, y - 9, 4.5, '#cfd3da'));
+  lights.push(path(`M${x + 60} ${y - 22}l58-16v40Z`, '#ffe9a566') + circ(x + 58, y - 20, 4, GLOW));
+}
+function block(x: number, y: number, w: number, floors: number, cols: number, wall: string, no: string, wash = false) {
+  const h = floors * 27 + 14;
+  shade(x, y, w);
+  put(rect(x - w / 2, y - h, w, h, wall));
+  flatRoof(x, y - h, w, '#8b94a0');
+  const cw = (w - 34) / cols;
+  for (let f = 0; f < floors; f++)
+    for (let c = 0; c < cols; c++) {
+      const px = x - w / 2 + 8 + c * cw;
+      const py = y - h + 11 + f * 27;
+      pane(px, py, cw - 6, 13, (f * 3 + c * 5) % 4 !== 0);
+      put(rect(px - 1, py + 13, cw - 4, 7, '#ffffffaa'));
+      if (wash) for (let i = 0; i < 3; i++) put(rect(px + 2 + i * 8, py + 6, 6, 10, ['#e76f51', '#ffffff', '#4a7fb5', '#f2c14e', '#7a9e5f'][(f + c * 2 + i) % 5], 1));
+    }
+  put(rect(x + w / 2 - 22, y - h + 8, 15, h - 8, '#00000012') + words(x + w / 2 - 14, y - h + 30, no, 17, INK));
+}
+
+/** Ground and roads, the same at every edge. */
+function ground(f: string, down: string = ROAD) {
+  put(rect(0, 0, 720, 560, f));
+  put(`<rect class="yuki" width="720" height="560" fill="#ffffff" opacity=".45"/>`);
+  put(rect(226, 0, 32, 560, down) + rect(0, 252, 720, 36, ROAD));
+  put(line('M12 270H708', '#d9d1bf', 2, ' stroke-dasharray="14 16"'));
+}
+function lamp(x: number, y: number) {
+  put(line(`M${x} ${y}V${y - 58}h14`, '#5d6470', 4) + rect(x + 8, y - 60, 14, 6, '#5d6470', 3));
+  lights.push(path(`M${x + 9} ${y - 54}h12l16 56H${x - 8}Z`, '#ffe08a3d') + rect(x + 8, y - 56, 14, 5, GLOW, 2));
+}
+
+const DRAW: Record<string, () => void> = {
+  yama() {
+    ground('#c3d9ab');
+    put(path('M0 0H720V96Q660 40 590 74T450 40 330 78 214 34 96 72 0 40Z', '#93b38a'));
+    put(path('M0 0H720V52Q640 6 560 34T400 8 250 36 90 10 0 26Z', '#7d9f7c'));
+    for (const [x, y, s] of [[30, 118, 0.9], [214, 96, 0.8], [464, 104, 0.9], [500, 122, 0.7], [700, 110, 0.9], [36, 396, 0.9], [290, 350, 0.9], [662, 356, 1.1], [322, 372, 0.7], [690, 528, 0.9], [300, 528, 0.8]] as const) pine(x, y, s);
+    // 観測小屋
+    shade(122, 182, 110);
+    put(rect(78, 112, 88, 70, '#f3ede0') + rect(110, 142, 24, 40, '#a4553c', 2));
+    pane(140, 128, 18, 18);
+    gable(122, 112, 88, 30, '#a4553c');
+    put(line('M150 88V40', '#5d6470', 4) + line('M136 46h28', '#5d6470', 3) + circ(136, 46, 6, '#d9483b') + circ(164, 46, 6, '#d9483b') + path('M150 40l26-9v18Z', '#f2c14e'));
+    // 放送局
+    shop(350, 196, 112, 98, '#e9ecef', '#2f4d6e', 'ラジオ');
+    put(line('M420 196 436 34 452 196M426 140h20M423 168h26M430 104h12', '#d9483b', 5));
+    put(line('M450 34q14 -12 0 -26M422 34q-14 -12 0 -26', '#5d6470', 3));
+    lights.push(circ(436, 32, 6, '#ff6a50'));
+    // 洋館
+    shade(600, 196, 140);
+    put(rect(536, 110, 128, 86, '#7c6a78') + rect(584, 80, 32, 116, '#8d7a89') + path('M576 82 600 34 624 82Z', '#3c3444') + rect(588, 156, 24, 40, '#3c3444', 12));
+    gable(556, 110, 40, 30, '#3c3444', 6);
+    gable(644, 110, 40, 30, '#3c3444', 6);
+    for (const x of [546, 566, 626, 646]) pane(x, 126, 12, 24, x !== 566);
+    pane(593, 98, 14, 20);
+    // バス停
+    put(rect(84, 398, 76, 5, '#8a5a3c') + rect(90, 403, 5, 14, INK) + rect(150, 403, 5, 14, INK) + rect(60, 352, 108, 8, '#4a7fb5', 3) + line('M66 360v98M162 360v98', '#7b8390', 4) + rect(84, 424, 62, 7, '#8a5a3c', 2) + line('M92 431v27M138 431v27', '#6b4f3a', 4));
+    put(line('M190 460V384', '#7b8390', 4) + circ(190, 376, 17, '#d9483b') + circ(190, 376, 11, '#ffffff') + rect(178, 398, 24, 30, '#ffffff', 2) + line('M182 406h16M182 413h16M182 420h10', '#9aa0ab', 2));
+    // 展望台
+    put(path('M330 482Q410 392 480 392T640 482Z', '#a9c594') + `<path class="yuki" d="M380 438Q430 392 480 392T586 438q-30 10-56-2t-54 4-50-4-46 2Z" fill="#fff"/>`);
+    put(rect(436, 356, 88, 8, '#8a5a3c', 2) + line('M446 364v36M514 364v36M446 356v-20h68v20M468 336v20M492 336v20', '#8a5a3c', 4) + line('M480 336v-14', INK, 4) + line('M466 326l34-12', INK, 8));
+    lamp(556, 432);
+  },
+  jinja() {
+    ground('#cbdcae');
+    put(path('M0 0V96Q120 88 210 0Z', '#93b38a') + path('M0 0V52Q70 44 116 0Z', '#7d9f7c'));
+    // 夜店
+    shade(122, 196, 120);
+    put(rect(66, 146, 112, 50, '#d9483b') + rect(62, 108, 120, 8, '#8a5a3c') + line('M70 112v84M174 112v84', '#8a5a3c', 5));
+    for (let i = 0; i < 8; i++) put(path(`M${58 + i * 16} 84h16v26q-8 9-16 0Z`, i % 2 ? '#ffffff' : '#d9483b'));
+    put(rect(76, 150, 92, 14, '#8fc4dd', 3) + path('M96 157q7-5 13 0-6 5-13 0l-5-4v8Z', '#f07030') + path('M134 157q7-5 13 0-6 5-13 0l-5-4v8Z', '#f07030') + words(122, 187, '金魚', 18, '#fff'));
+    for (const x of [74, 98, 122, 146, 170]) { put(circ(x, 126, 7, '#e8743c')); lights.push(circ(x, 126, 8, '#ffb347')); }
+    // 鳥居とお寺
+    put(line('M196 236v-62M288 236v-62', '#c8452f', 9) + line('M186 176h112', '#c8452f', 10) + line('M196 196h92', '#c8452f', 6));
+    put(rect(300, 118, 124, 78, '#f0eadc', 4) + rect(306, 124, 112, 66, '#faf7ee', 3));
+    for (let i = 0; i < 6; i++) put(line(`M310 ${132 + i * 10}h104`, '#dcd5c2', 2));
+    for (const [x, y, r] of [[336, 152, 9], [350, 158, 6], [390, 172, 8]] as const) put(`<circle cx="${x}" cy="${y}" r="${r + 7}" fill="#faf7ee" stroke="#dcd5c2" stroke-width="2"/>` + circ(x, y, r, '#8b8f94'));
+    put(rect(322, 82, 80, 36, '#f3ede0')); gable(362, 86, 88, 34, '#4f5866', 16);
+    pane(350, 94, 24, 24);
+    pine(446, 122, 0.8); pine(290, 118, 0.7); tree(488, 208, 0.9);
+    // 詰所
+    house(600, 196, 104, 64, '#efe3cf', '#4f5866');
+    put(line('M664 196V72', '#7b8390', 5) + rect(652, 58, 26, 7, '#7b8390') + path('M656 66h18l3 20h-24Z', '#c9a13b'));
+    put(circ(560, 150, 10, '#d9483b')); lights.push(circ(560, 150, 11, '#ff8a5c'));
+    // 田んぼと凧
+    for (const [x, y, w] of [[16, 326, 92], [116, 326, 98], [16, 392, 92], [116, 392, 98]] as const) {
+      put(rect(x, y, w, 58, '#c9b87f', 4));
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) put(line(`M${x + 14 + i * 21} ${y + 16 + j * 16}v-7`, '#9a8650', 3));
+    }
+    put(line('M160 424Q190 372 176 330', INK, 1.5) + path('M156 296h40v38h-40Z', '#ffffff') + rect(156, 296, 40, 10, '#d9483b') + rect(156, 324, 40, 10, '#4a7fb5') + circ(176, 315, 5, '#d9483b') + line('M166 334q-6 14 2 26M186 334q8 12 0 26', '#d9483b', 3));
+    put(circ(160, 418, 7, '#f0c8a0') + rect(152, 425, 16, 24, '#2f6f8f', 5));
+    // かかし
+    put(line('M62 452v-62M38 408h48', '#8a5a3c', 5) + circ(62, 386, 10, '#f6e7c8') + path('M44 382h36l-18-18Z', '#d0a24c'));
+    // 道路工事
+    put(path('M392 372h176v40l-14 50H408l-16-50Z', '#7d5a3e') + rect(392, 372, 176, 14, '#5e6470') + rect(392, 386, 176, 10, '#b59a72') + path('M398 418h164l-6 18H404Z', '#a37a52'));
+    put(circ(436, 408, 7, '#e9e4d8') + path('M500 424h26l-4 14h-18Z', '#c97b4a') + line('M462 444h40', '#e9e4d8', 5));
+    for (const x of [372, 588]) put(path(`M${x - 14} 398h28l-9-40h-10Z`, '#ee7a2f') + rect(x - 10, 376, 20, 8, '#fff'));
+    put(rect(410, 330, 140, 18, '#f2c14e', 3) + line('M420 348v24M540 348v24', '#5d6470', 4));
+    for (let i = 0; i < 6; i++) put(path(`M${416 + i * 23} 348l10-18h10l-10 18Z`, INK));
+    lights.push(circ(372, 352, 6, '#ff6a50') + circ(588, 352, 6, '#ff6a50'));
+    tree(664, 420, 1.1); tree(640, 528, 0.8); tree(318, 372, 1);
+  },
+  gakkou() {
+    ground('#cfe0b4');
+    shade(118, 196, 200);
+    put(rect(20, 84, 196, 112, '#f1ead8') + rect(94, 58, 48, 138, '#e6dcc4'));
+    flatRoof(118, 58, 48, '#6b7f8c');
+    put(circ(118, 82, 15, '#ffffff') + line('M118 82v-9M118 82h7', INK, 3));
+    for (let f = 0; f < 3; f++) for (const x of [28, 58, 152, 182]) pane(x, 94 + f * 33, 25, 20, f === 1 && x === 152);
+    put(rect(104, 158, 28, 38, '#7a5b41', 2));
+    // 校庭
+    put(rect(270, 70, 256, 132, '#ddcfae', 10) + `<rect class="yuki" x="270" y="70" width="256" height="132" rx="10" fill="#fff" opacity=".85"/>`);
+    put(`<ellipse cx="398" cy="136" rx="106" ry="50" fill="none" stroke="#ffffff" stroke-width="4"/>`);
+    for (const [x, y, f] of [[328, 130, '#ffffff'], [346, 164, '#ffffff'], [456, 122, '#d9483b'], [470, 158, '#d9483b']] as const) put(rect(x - 8, y - 2, 16, 24, '#3f6fa3', 5) + circ(x, y - 9, 9, '#f0c8a0') + rect(x - 9, y - 14, 18, 5, f));
+    put(circ(388, 116, 5, '#fff') + circ(410, 138, 5, '#fff') + rect(370, 168, 34, 16, '#f7fafc', 6) + line('M388 116q-14-6-26 0', '#b8c7d4', 2));
+    put(line('M282 82V44M510 82V44', '#7b8390', 4) + line('M282 50H510M282 62H510', '#7b8390', 1.5));
+    // 児童館
+    shade(612, 196, 124);
+    put(rect(556, 122, 112, 74, '#f7d9a8') + rect(598, 154, 28, 42, '#4a7fb5', 14));
+    gable(612, 122, 112, 36, '#e76f51');
+    put(circ(576, 150, 13, '#8fc4dd') + circ(648, 150, 13, '#8fc4dd')); lights.push(circ(576, 150, 13, GLOW) + circ(648, 150, 13, GLOW));
+    put(circ(552, 196, 10, '#d9483b') + rect(676, 176, 20, 20, '#7a9e5f', 2) + rect(680, 158, 16, 18, '#f2c14e', 2));
+    // 図書館
+    shade(118, 462, 176);
+    put(rect(34, 374, 168, 88, '#c98a6a') + path('M24 376 118 324 212 376Z', '#8f4f3a') + words(118, 366, '図書館', 17, '#fff'));
+    put(`<path class="yuki" d="M66 353 118 324 170 353q-14 6-26-1t-26 1-26-1-26 1Z" fill="#fff"/>`);
+    for (const x of [46, 78, 142, 172]) { put(rect(x - 3, 384, 5, 78, '#f3ede0')); }
+    pane(54, 392, 20, 40); pane(148, 392, 20, 40);
+    put(rect(100, 408, 36, 54, '#6b3a2a', 2));
+    // 公園
+    put(`<ellipse cx="500" cy="428" rx="186" ry="84" fill="#b5d197"/>` + rect(440, 424, 120, 9, '#a87a3e', 3) + rect(440, 406, 120, 8, '#a87a3e', 3) + line('M452 433v24M548 433v24', '#6b4f3a', 5));
+    for (const [x, f, g] of [[468, '#e76f51', INK], [500, '#4a7fb5', '#6b4a24'], [532, '#f2c14e', INK]] as const) put(rect(x - 10, 398, 20, 28, f, 6) + circ(x, 388, 10, '#f0c8a0') + path(`M${x - 11} 388a11 11 0 0 1 22 0Z`, g) + rect(x - 4, 408, 8, 12, '#1f2530', 1));
+    for (const x of [468, 500, 532]) lights.push(rect(x - 4, 408, 8, 12, '#bfe6ff', 1));
+    put(line('M342 440v-62h64v62M362 378v44M386 378v44M358 424h32', '#4a7fb5', 5));
+    put(path('M600 456 640 384h14v72Z', '#e8743c') + line('M654 384v72', '#5d6470', 4));
+    lamp(424, 460); tree(690, 400, 1.1); tree(300, 392, 1); tree(28, 356, 0.8);
+  },
+  ie() {
+    ground('#d5e2bd');
+    // 縁側
+    shade(122, 196, 170);
+    put(rect(42, 116, 160, 80, '#f1e6d2')); gable(122, 116, 160, 44, '#4f5866');
+    for (const x of [52, 88, 124, 160]) { put(rect(x, 126, 33, 52, '#fbf7ec') + line(`M${x + 16} 126v52M${x} 152h33`, '#c9b68f', 2)); if (x !== 160) light(x, 126, 33, 52); }
+    put(rect(38, 178, 168, 9, '#b98a55', 2) + circ(70, 175, 4, '#4a7fb5') + circ(84, 176, 4, '#d9483b') + circ(98, 175, 4, '#5f9f6b'));
+    // 大そうじの家
+    house(362, 196, 122, 82, '#f4efe6', '#3f5f7a');
+    put(line('M432 194 414 140', '#a87a3e', 4) + path('M426 178h16l5 20h-22Z', '#e0c36a') + rect(286, 150, 9, 44, '#a87a3e') + rect(274, 158, 34, 26, '#f7f7f2', 2));
+    // 押し入れの家
+    house(600, 196, 128, 90, '#e7d3bd', '#6b4b5e', 'none');
+    put(rect(548, 118, 104, 66, '#6b4a34', 2) + rect(548, 148, 104, 5, '#b98a55'));
+    put(rect(554, 132, 30, 16, '#4a7fb5', 3) + rect(586, 124, 24, 24, '#e76f51', 2) + rect(614, 134, 32, 14, '#f2c14e', 3) + rect(554, 160, 22, 24, '#7a9e5f', 2) + rect(580, 168, 38, 16, '#f7f7f2', 3) + rect(622, 156, 24, 28, '#c79a5b', 2));
+    lights.push(rect(548, 118, 104, 66, '#ffd45c55', 2));
+    // 掲示板
+    put(line('M66 462v-86M178 462v-86', '#7a5b41', 7) + rect(56, 352, 132, 78, '#7a5b41', 3) + rect(63, 359, 118, 64, '#8db596', 2));
+    put(rect(70, 366, 30, 40, '#fff', 1) + rect(106, 364, 34, 26, '#fff', 1) + rect(146, 368, 28, 36, '#fff8b8', 1) + line('M75 374h20M75 381h20M75 388h12M111 372h24M111 379h16', '#9aa0ab', 2) + words(160, 392, 'カメ', 11, INK) + rect(108, 396, 30, 22, '#f2c14e', 1));
+    gable(122, 352, 132, 16, '#4f5866', 8);
+    // 五番の家
+    house(362, 462, 116, 78, '#dfe3e6', '#8a4a3a');
+    put(rect(424, 420, 20, 14, '#d9483b', 2) + line('M434 434v28', '#7a5b41', 4) + rect(374, 442, 22, 18, '#fff', 2) + words(385, 456, '5', 14, INK));
+    // 雪の庭
+    put(rect(508, 340, 188, 122, '#f4f8fb', 12) + line('M508 352h188', '#a87a3e', 4));
+    for (let i = 0; i < 12; i++) put(line(`M${514 + i * 16} 340v22`, '#a87a3e', 4));
+    for (let i = 0; i < 9; i++) put(`<ellipse cx="${530 + i * 18}" cy="${398 + (i % 2) * 12}" rx="4" ry="7" fill="#b9c9d6" transform="rotate(70 ${530 + i * 18} ${398 + (i % 2) * 12})"/>`);
+    put(line('M548 448Q600 400 672 380', '#cbd8e2', 5));
+    put(circ(664, 432, 17, '#fff') + circ(664, 408, 12, '#fff') + circ(660, 406, 1.8, INK) + circ(668, 406, 1.8, INK) + path('M664 410l11 2-11 3Z', '#ee7a2f') + rect(653, 392, 22, 7, '#d9483b', 2));
+    tree(470, 206, 0.9); tree(22, 420, 0.9); tree(300, 528, 0.8); lamp(206, 460); lamp(478, 460);
+  },
+  danchi() {
+    ground(PAVE);
+    put(rect(0, 56, 226, 152, '#cfe0b4') + rect(258, 56, 462, 152, '#cfe0b4'));
+    block(122, 196, 156, 5, 3, '#e8e2d2', '1');
+    block(362, 196, 156, 5, 4, '#dfe6e8', '3', true);
+    // アパート
+    shade(600, 196, 150);
+    put(rect(526, 100, 148, 96, '#e6d2b3')); gable(600, 100, 148, 28, '#5b5f6b');
+    for (const y of [110, 156]) for (const x of [536, 582, 628]) { put(rect(x, y, 16, 36, '#7d8f6b', 1)); pane(x + 18, y + 4, 17, 18, !(y === 110 && x === 582)); }
+    put(rect(526, 146, 148, 5, '#8b94a0') + line('M676 196 700 148', '#8b94a0', 6));
+    for (const [x, y] of [[560, 66], [606, 60], [652, 66]] as const) put(line(`M${x - 10} ${y}q10 -10 20 0M${x - 5} ${y + 7}q5 -5 10 0`, '#4a7fb5', 3.5) + circ(x, y + 13, 2.6, '#4a7fb5'));
+    // 宅配
+    car(122, 462, '#3f6fa3', '荷物');
+    put(rect(64, 380, 28, 22, '#c79a5b', 2) + line('M78 380v22', '#e9d3a8', 4));
+    // くもった窓
+    house(362, 462, 124, 92, '#cfd8d2', '#3f4a63', 'none');
+    put(rect(318, 382, 88, 62, '#7a5b41', 3) + rect(324, 388, 76, 50, '#c4d3da') + line('M336 420q8-22 20-8t20-10', '#7f9db0', 5) + circ(384, 418, 6, '#7f9db0'));
+    lights.push(rect(324, 388, 76, 50, '#f4cf82') + line('M336 420q8-22 20-8t20-10', '#fff2c4', 5));
+    // ひとり暮らしの家
+    house(600, 462, 116, 74, '#f1e6d2', '#6b4b5e');
+    put(circ(664, 408, 17, '#fff') + path('M650 418l-10 12 18-6Z', '#fff') + words(664, 414, '？', 18, INK));
+    tree(470, 208, 0.9, '#7fa565'); tree(700, 420, 0.8); tree(28, 372, 0.8); tree(470, 372, 0.9); lamp(214, 460); lamp(494, 460);
+  },
+  akichi() {
+    ground('#d5e2bd');
+    // 空き地とねこ
+    put(rect(26, 82, 190, 114, '#dcc99a', 12));
+    for (const [x, y, w, h, f] of [[36, 92, 78, 46, '#f7d48a'], [118, 92, 88, 60, '#c9e2b8'], [36, 142, 78, 46, '#f3bfa8'], [118, 156, 88, 32, '#c7d6ee']] as const) put(rect(x, y, w, h, f, 8));
+    for (const [x, y, f] of [[74, 118, INK], [166, 126, '#e8923c'], [72, 170, '#ffffff']] as const) put(`<ellipse cx="${x}" cy="${y}" rx="17" ry="10" fill="${f}"/>` + circ(x - 14, y - 6, 8, f) + path(`M${x - 21} ${y - 9}l2-9 6 5ZM${x - 13} ${y - 13}l6-5 1 9Z`, f) + line(`M${x + 15} ${y}q10-2 5-12`, f, 4));
+    put(rect(150, 164, 46, 18, '#aeb4bb', 9) + rect(160, 150, 40, 16, '#c3c8ce', 8));
+    // 取り壊す家
+    house(362, 196, 118, 78, '#d9cfc0', '#77706a', 'none');
+    put(rect(326, 136, 72, 60, '#4b443e', 2) + rect(336, 156, 52, 32, INK, 2) + rect(334, 172, 56, 7, '#fff') + line('M341 172v5M349 172v5M357 172v5M365 172v5M373 172v5M381 172v5', INK, 2));
+    put(line('M296 196v-58M428 196v-58', '#8b94a0', 5) + line('M296 146H326M398 146H428', '#f2c14e', 7, ' stroke-dasharray="8 8"'));
+    lights.push(rect(326, 136, 72, 60, '#ffd45c44', 2));
+    car(600, 196, '#5f7f5c', '鍵');
+    // 郵便局
+    shop(110, 462, 136, 92, '#f6efe4', '#c8352a', '郵便局');
+    put(rect(188, 418, 24, 30, '#d9372c', 4) + rect(193, 426, 14, 4, INK) + rect(196, 448, 8, 14, '#a82a20'));
+    // 日かげの角
+    put(path('M300 462V360h70v102Z', '#dcd3c4') + path('M370 462V336h60v126Z', '#c8b9a6') + path('M300 462h130l58-34h-58Z', '#1c243033') + `<path class="yuki" d="M372 462h58l44-26h-44Z" fill="#fff"/>`);
+    flatRoof(335, 360, 70, '#6b7f8c'); flatRoof(400, 336, 60, '#8a4a3a');
+    for (const y of [376, 414]) { pane(312, y, 18, 20); pane(340, y, 18, 20, y === 414); pane(390, y - 16, 20, 22, y === 376); }
+    put(circ(470, 356, 16, '#f2b632') + line('M470 330v-8M470 382v8M444 356h-8M496 356h8', '#f2b632', 4));
+    // 道具屋
+    shop(600, 462, 136, 96, '#efdcbf', '#6b4a34', '道具屋');
+    put(line('M676 460 690 404', '#a87a3e', 5) + rect(682, 392, 20, 16, '#8b94a0', 3) + circ(524, 446, 14, '#8b94a0') + circ(524, 446, 7, '#d5e2bd') + line('M520 400v28', '#e8743c', 6));
+    tree(470, 210, 0.9); tree(28, 356, 0.8); lamp(500, 462);
+  },
+  shotengai() {
+    ground(PAVE);
+    for (let i = 0; i < 15; i++) put(rect(i * 48, 252, 24, 36, '#efe5d2'));
+    shop(122, 196, 156, 92, '#f7f7f4', '#2f8f6b', 'コンビニ');
+    put(rect(64, 104, 116, 5, '#e8743c'));
+    shop(362, 196, 140, 96, '#f6e3c5', '#c9793a', 'パン');
+    put(line('M432 118h18v12', '#6b4f3a', 4) + path('M442 130h16l4 16h-24Z', '#c9a13b') + `<ellipse cx="322" cy="162" rx="12" ry="7" fill="#c98a4a"/><ellipse cx="346" cy="162" rx="10" ry="7" fill="#dba765"/><ellipse cx="334" cy="176" rx="14" ry="6" fill="#b87436"/>`);
+    // 仕出し屋
+    shop(600, 196, 140, 96, '#efe3cf', '#8f2f2a', '仕出し');
+    put(rect(544, 152, 44, 12, '#2a1d1a', 2) + rect(544, 166, 44, 12, '#a8342c', 2) + rect(550, 146, 32, 6, '#c9a13b', 2));
+    // 携帯ショップ
+    shop(122, 462, 150, 100, '#ffffff', '#d23b78', '０円！');
+    put(rect(196, 392, 9, 66, '#7b8390') + rect(186, 374, 28, 62, '#ffdf3a', 2) + words(200, 398, '特', 17, '#d23b78') + words(200, 422, '価', 17, '#d23b78'));
+    // コインランドリー
+    shop(362, 462, 150, 98, '#dcebf0', '#3a7ca5', '洗濯・24h');
+    for (const x of [310, 336]) put(circ(x, 426, 11, '#ffffff') + circ(x, 426, 7, '#5f8aa3'));
+    // 中古の店
+    shop(600, 462, 144, 96, '#e2d6c0', '#5a5f9c', '中古');
+    put(rect(542, 412, 16, 28, INK, 3) + rect(545, 416, 10, 18, '#8fc4dd') + rect(566, 418, 26, 20, '#6b4a34', 2) + circ(579, 428, 6, '#c9a13b'));
+    for (const x of [30, 206, 278, 458, 510, 694]) lamp(x, 250);
+    for (let i = 0; i < 12; i++) put(path(`M${10 + i * 62} 300h34l-17 17Z`, ['#d9483b', '#f2c14e', '#4a7fb5', '#5f9f6b'][i % 4]));
+    put(line('M0 300H720', '#8b94a0', 2));
+  },
+  sento() {
+    ground('#dfdccd');
+    // 銭湯
+    put(rect(438, 20, 26, 176, '#c9c3b6') + rect(434, 14, 34, 9, '#8b94a0', 2) + words(451, 82, 'ゆ', 20, INK) + `<g class="kemuri">${circ(456, 0, 13, '#ffffffcc')}${circ(474, -14, 17, '#ffffff99')}</g>`);
+    shade(238, 196, 400);
+    put(rect(42, 104, 400, 92, '#f1e6d2') + rect(42, 170, 400, 26, '#8f9da6'));
+    put(rect(226, 104, 32, 92, '#e2d4bb'));
+    gable(122, 104, 164, 46, '#4f5866', 14);
+    gable(350, 104, 184, 34, '#4f5866', 6);
+    put(rect(82, 124, 80, 72, '#5b4030', 2)); light(82, 124, 80, 72);
+    for (const [x, t, f] of [[84, '男', '#2f5f9c'], [124, '女', '#b5384a']] as const) { const s = rect(x, 120, 36, 36, f, 2) + words(x + 18, 146, t, 20, '#fff'); put(s); lights.push(s); }
+    for (const [x, f] of [[60, '#d9483b'], [70, INK], [172, '#4a7fb5'], [184, '#7a9e5f']] as const) put(rect(x - 4, 189, 8, 6, f, 2));
+    for (const x of [276, 330, 384]) pane(x, 116, 42, 26);
+    put(circ(300, 184, 9, '#f2c14e') + rect(352, 178, 22, 12, '#fff', 5) + circ(392, 180, 5, '#ffffffcc') + circ(402, 186, 4, '#ffffffcc') + circ(384, 188, 3, '#ffffffcc'));
+    // 流しそうめん
+    put(line('M530 122 684 176', '#7fa84f', 15) + line('M530 118 684 172', '#c5dfa0', 6) + line('M548 128v68M612 150v46M676 176v20', '#6b8a3f', 6));
+    put(line('M556 128q20 2 34 12M610 146q18 2 30 12', '#fff', 3) + rect(676, 178, 26, 18, '#4a7fb5', 5) + circ(520, 112, 9, '#8fc4dd'));
+    // 写真館
+    shop(122, 462, 146, 104, '#efe6e8', '#6b4b5e', '写真館');
+    for (const [x, f] of [[60, '#f3bfa8'], [88, '#c7d6ee'], [116, '#c9e2b8']] as const) put(rect(x - 1, 408, 20, 28, '#fff', 1) + rect(x + 2, 411, 14, 18, f) + circ(x + 9, 419, 4, INK) + path(`M${x + 3} 429a6 6 0 0 1 12 0Z`, INK));
+    // 映画館
+    shade(362, 462, 160);
+    put(rect(284, 366, 156, 96, '#33364a') + rect(296, 338, 132, 34, '#c8352a', 4) + words(362, 361, '早送り', 20, '#fff'));
+    for (let i = 0; i < 12; i++) { put(circ(290 + i * 13, 380, 4, '#f6e7c8')); lights.push(circ(290 + i * 13, 380, 4.5, GLOW)); }
+    put(rect(296, 394, 38, 46, '#f7d48a', 2) + rect(390, 394, 38, 46, '#8fc4dd', 2) + rect(344, 398, 36, 64, '#5b4030', 2) + circ(315, 414, 8, INK) + path('M398 432q10-26 22 0Z', '#3f6fa3')); light(344, 398, 36, 64);
+    // 公衆電話
+    shade(600, 462, 66);
+    put(rect(566, 350, 68, 112, '#c4dfe6', 4) + rect(562, 342, 76, 14, '#4f8f6b', 3) + line('M566 356v104M634 356v104M600 356v24', '#7b8390', 4) + rect(584, 382, 32, 38, '#4f9f5f', 4) + rect(588, 386, 10, 24, '#1f3d28', 3) + circ(606, 402, 7, '#dfe6e8') + line('M593 410q-4 22 14 18', INK, 2));
+    lights.push(rect(568, 358, 64, 102, '#ffe9a577', 2));
+    tree(694, 412, 0.9, '#7fa565'); tree(518, 420, 0.9); tree(26, 372, 0.8); lamp(478, 462);
+  },
+  eki() {
+    ground(PAVE);
+    // 線路は、ここで終わり
+    put(rect(0, 40, 250, 34, '#b9b2a4') + line('M0 48H236M0 66H236', '#7b8390', 4));
+    for (let i = 0; i < 12; i++) put(rect(6 + i * 20, 42, 6, 30, '#8a6f55'));
+    put(rect(236, 38, 12, 38, '#d9483b', 3) + rect(84, 18, 146, 44, '#f3b23c', 8) + rect(84, 44, 146, 8, '#fff') + circ(110, 64, 7, INK) + circ(206, 64, 7, INK));
+    for (let i = 0; i < 4; i++) pane(96 + i * 32, 26, 24, 14);
+    shade(122, 196, 180);
+    put(rect(34, 112, 176, 84, '#f1e6d2')); gable(122, 112, 176, 32, '#8a4a3a');
+    put(rect(74, 116, 96, 22, '#fff', 3) + words(122, 133, '柚ノ木', 17, INK) + rect(92, 146, 60, 50, '#5b4030', 2)); light(92, 146, 60, 50);
+    pane(46, 146, 32, 28); pane(166, 146, 32, 28);
+    // 忘れもの取扱所
+    shop(362, 196, 136, 98, '#dfe3e6', '#3f5f7a', '忘れもの');
+    put(line('M306 178v-18q0-6 6-6t6 6', INK, 4) + rect(330, 164, 14, 16, '#d9483b', 4) + rect(341, 168, 6, 9, '#d9483b', 3));
+    // 時計
+    put(`<ellipse cx="600" cy="172" rx="96" ry="34" fill="#dcd5c4"/>` + rect(593, 82, 14, 92, '#5d6470', 3) + circ(600, 66, 30, INK) + circ(600, 66, 24, '#ffffff') + line('M600 66V50M600 66l11 6', INK, 4));
+    lights.push(circ(600, 66, 24, '#fff3c4') + line('M600 66V50M600 66l11 6', INK, 4));
+    for (const [x, f, d] of [[546, '#e76f51', -1], [654, '#3f6fa3', 1]] as const) put(path(`M${x} 184q${20 * d} -4 ${36 * d} 12l${-10 * d} 6Z`, '#1c243044') + rect(x - 8, 158, 16, 28, f, 5) + circ(x, 150, 8.5, '#f0c8a0'));
+    // 屋台
+    shade(122, 462, 140);
+    put(rect(62, 412, 116, 42, '#a87a3e', 3) + line('M68 412v-50M172 412v-50', '#7a5b41', 5) + path('M46 364 60 338H184L198 364Z', '#4f5866') + circ(84, 456, 10, INK) + circ(160, 456, 10, INK));
+    put(rect(66, 366, 108, 24, '#b5384a') + words(120, 385, 'おでん', 18, '#fff') + `<g class="kemuri">${circ(116, 402, 6, '#ffffffcc')}${circ(126, 396, 7, '#ffffff88')}</g>`);
+    put(`<ellipse cx="196" cy="400" rx="11" ry="15" fill="#e8743c"/>`); lights.push(`<ellipse cx="196" cy="400" rx="12" ry="16" fill="#ffb347"/>` + rect(68, 390, 104, 22, '#ffd45c88'));
+    // 2階の事務所
+    shade(362, 462, 110);
+    put(rect(310, 344, 104, 118, '#d9c7b4') + rect(322, 412, 80, 50, '#6d7682', 2)); flatRoof(362, 344, 104, '#6b4b5e');
+    for (let i = 0; i < 5; i++) put(line(`M322 ${420 + i * 9}h80`, '#7f8995', 2));
+    pane(324, 360, 76, 34); put(words(362, 384, '代理', 20, INK)); lights.push(words(362, 384, '代理', 20, INK));
+    // 宴会場
+    shop(600, 462, 150, 104, '#e9dcc8', '#2f4d4a', '宴会場');
+    put(path('M546 410h14l-2 14h-10Z', '#f2c14e') + path('M566 410h14l-2 14h-10Z', '#f2c14e') + rect(545, 406, 16, 5, '#fff', 2) + rect(565, 406, 16, 5, '#fff', 2));
+    tree(476, 210, 0.9, '#7fa565'); tree(696, 208, 0.8, '#7fa565'); tree(28, 380, 0.7); lamp(476, 462); lamp(214, 462);
+  },
+  kawa() {
+    ground('#cbdcae');
+    // 川: 右から来て、下へ
+    put(path('M720 20V214Q628 214 604 268 580 352 596 410 604 480 560 560H290Q318 470 372 432 430 392 440 316 452 210 520 110 584 30 720 20Z', '#8fc0d8'));
+    put(line('M690 70Q600 84 560 158M700 150Q640 154 598 212M486 300q-8 62-46 104M540 330q-2 70 6 110M356 500q22-28 48-40M500 540q22-30 24-60', '#b9dcea', 4));
+    // 橋: 青と緑
+    put(rect(424, 246, 196, 48, '#cfd3da') + line('M424 270h196', '#ffffff', 3, ' stroke-dasharray="12 12"'));
+    put(line('M424 250Q474 170 522 170M440 250v-22M462 250v-44M484 250v-62M506 250v-76M424 250h98', '#2f62c4', 7) + line('M522 170Q570 170 620 250M538 250v-76M560 250v-64M582 250v-46M604 250v-22M522 250h98', '#3d9a5b', 7));
+    put(line('M424 294h98', '#2f62c4', 8) + line('M522 294h98', '#3d9a5b', 8));
+    // むこう岸の、古い会社
+    put(rect(636, 318, 66, 108, '#b4a79a') + rect(660, 386, 20, 40, '#5e554d')); flatRoof(669, 318, 66, '#77706a');
+    for (const y of [332, 358]) for (const x of [644, 666, 686]) put(rect(x, y, 12, 16, '#8d9aa3', 1));
+    // 運営の小屋
+    shade(242, 196, 360);
+    put(rect(46, 110, 152, 86, '#24262f', 4)); flatRoof(122, 110, 152, '#5b5e6a');
+    for (let r = 0; r < 3; r++) { put(rect(58, 122 + r * 22, 74, 16, '#3b3e4b', 2)); for (let i = 0; i < 5; i++) { put(circ(66 + i * 11, 130 + r * 22, 2.6, (r + i) % 3 ? '#7ee0a0' : '#ffe500')); lights.push(circ(66 + i * 11, 130 + r * 22, 3, (r + i) % 3 ? '#7ee0a0' : '#ffe500')); } }
+    put(rect(146, 138, 36, 58, '#ffe500', 2) + words(164, 172, 'AI', 19, INK)); lights.push(rect(146, 138, 36, 58, '#ffe500', 2) + words(164, 172, 'AI', 19, INK));
+    put(rect(302, 110, 120, 80, '#e8e9ee', 3)); flatRoof(362, 110, 120, '#5b5e6a');
+    pane(314, 122, 44, 34); put(rect(372, 142, 28, 48, '#5b5e6a', 2) + rect(318, 126, 14, 14, '#fff8b8') + rect(336, 130, 14, 14, '#ffd0d0') + rect(324, 142, 14, 12, '#d6f0d6'));
+    put(rect(198, 150, 104, 12, '#5b5e6a'));
+    // 画面のついた部屋
+    house(122, 462, 128, 92, '#3f4a63', '#2a2f40', 'none');
+    put(rect(82, 384, 82, 56, INK, 4) + rect(88, 390, 70, 42, '#dfe9f5', 2) + line('M98 402h40M98 411h28M98 420h34', '#7f8da0', 3) + circ(150, 394, 2.6, '#d9483b') + rect(112, 440, 22, 8, INK));
+    lights.push(rect(88, 390, 70, 42, '#eef6ff', 2) + line('M98 402h40M98 411h28M98 420h34', '#7f8da0', 3));
+    // 測量の船
+    put(path('M388 446h108l-16 30H404Z', '#d9483b') + rect(412, 424, 48, 22, '#fff', 3) + line('M470 446v-62', '#7a5b41', 4) + path('M470 386l28 9-28 10Z', '#f2c14e') + line('M380 480q12-8 24 0t24 0 24 0 24 0 24 0', '#e6f3f8', 4));
+    pane(418, 429, 14, 11); pane(438, 429, 14, 11);
+    put(line('M398 440l-22 20', '#7b8390', 3) + circ(376, 462, 4, '#5d6470'));
+    tree(28, 380, 0.9); tree(290, 366, 1); tree(324, 330, 0.8); tree(700, 506, 1); tree(652, 526, 0.8); lamp(208, 250); lamp(640, 250);
+  },
+};
+
+export function drawDistrict(id: string): Art {
+  const draw = DRAW[id];
+  if (!draw) throw new Error(`町の地図: 絵のない区画 ${id}`);
+  base = [];
+  lights = [];
+  draw();
+  return { base: base.join(''), lights: lights.join('') };
+}

@@ -1,0 +1,93 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { DISTRICTS, MACHI_KEY, PLACES, TILE, addBeen, parseBeen, placeId, placeOf, timeOfDay, tortoiseAt } from '../src/lib/machi';
+import { drawDistrict } from '../src/lib/machi-art';
+import { siteStorage } from '../src/lib/site-storage';
+
+const jst = (s: string) => Date.parse(`${s}:00+09:00`);
+
+describe('町の地図', () => {
+  it('gives each place one id and keeps it inside its picture', () => {
+    expect(new Set(PLACES.map((p) => p.ref)).size).toBe(PLACES.length);
+    expect(new Set(PLACES.map((p) => placeId(p.ref))).size).toBe(PLACES.length);
+    for (const p of PLACES) {
+      expect(p.x, p.ref).toBeGreaterThan(80);
+      expect(p.x, p.ref).toBeLessThan(TILE.w - 80);
+      expect(p.y, p.ref).toBeGreaterThan(120);
+      expect(p.y, p.ref).toBeLessThan(TILE.h - 50);
+    }
+  });
+
+  it('keeps the buildings of a district apart, so their buttons do not overlap', () => {
+    for (const d of DISTRICTS)
+      for (const a of d.places)
+        for (const b of d.places) if (a !== b && Math.abs(a.y - b.y) < 90) expect(Math.abs(a.x - b.x), `${a.ref} ${b.ref}`).toBeGreaterThan(200);
+  });
+
+  it('points only at works that exist, and names the pages', () => {
+    const has = {
+      game: readdirSync('public/play'),
+      art: readdirSync('public/art'),
+      story: readdirSync('src/content/stories').map((f) => f.replace(/\.md$/, '')),
+      uso: readdirSync('src/data/uso').map((f) => f.replace(/\.ts$/, '')),
+    };
+    for (const p of PLACES) {
+      const [shelf, slug] = p.ref.split(':') as [keyof typeof has | 'page', string];
+      if (shelf === 'page') expect(p.label && p.kind, p.ref).toBeTruthy();
+      else expect(has[shelf], p.ref).toContain(slug);
+    }
+    expect(placeOf('game:nai')).toBeUndefined();
+  });
+
+  it('draws every district with sound numbers', () => {
+    for (const d of DISTRICTS) {
+      const { base, lights } = drawDistrict(d.id);
+      expect(base).toContain('<rect');
+      expect(lights).not.toBe('');
+      expect(base + lights).not.toMatch(/NaN|undefined|Infinity/);
+    }
+    expect(() => drawDistrict('nai')).toThrow('nai');
+  });
+
+  it('tells the time of day', () => {
+    expect([4, 6, 12, 17, 18].map(timeOfDay)).toEqual(['night', 'morning', 'day', 'evening', 'night']);
+  });
+});
+
+describe('カメの部長', () => {
+  it('sleeps at home at night and moves every hour of the day', () => {
+    expect(tortoiseAt(jst('2026-12-23T03:00'))).toEqual({ ref: 'game:engawa-ohajiki', mood: 'asleep', until: 7 });
+    expect(tortoiseAt(jst('2026-12-23T18:00')).mood).toBe('asleep');
+    const day = Array.from({ length: 11 }, (_, i) => tortoiseAt(jst(`2026-12-23T${String(7 + i).padStart(2, '0')}:30`)).ref);
+    expect(new Set(day).size).toBe(11);
+    expect(tortoiseAt(jst('2026-12-23T09:01'))).toEqual(tortoiseAt(jst('2026-12-23T09:59')));
+  });
+
+  it('is at the bridge at 5 on Tuesdays and Thursdays only', () => {
+    expect(tortoiseAt(jst('2026-12-22T17:10')).ref).toBe('uso:bucho');
+    expect(tortoiseAt(jst('2026-12-24T17:10')).mood).toBe('office');
+    expect(tortoiseAt(jst('2026-12-23T17:10')).mood).toBe('out');
+  });
+
+  it('gets to every place in the end', () => {
+    const seen = new Set<string>();
+    for (let h = 0; h < 24 * 14; h++) seen.add(tortoiseAt(jst('2026-12-23T00:10') + h * 3_600_000).ref);
+    expect(seen.size).toBe(PLACES.length);
+  });
+
+  it('never lets the page give away the answer of うそさがし', () => {
+    expect(readFileSync('src/pages/machi/index.astro', 'utf8')).not.toContain('大江');
+  });
+});
+
+describe('行ったところ', () => {
+  it('keeps a list of addresses, once each, and survives bad data', () => {
+    expect(parseBeen(null)).toEqual([]);
+    expect(parseBeen('{')).toEqual([]);
+    expect(parseBeen('{"a":1}')).toEqual([]);
+    expect(parseBeen('["/a/",3]')).toEqual(['/a/']);
+    expect(addBeen(['/a/'], '/a/')).toEqual(['/a/']);
+    expect(addBeen(['/a/'], '/b/')).toEqual(['/a/', '/b/']);
+    expect(siteStorage([MACHI_KEY], []).reader).toEqual([MACHI_KEY]);
+  });
+});

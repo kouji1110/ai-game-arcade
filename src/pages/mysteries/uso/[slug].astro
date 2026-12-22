@@ -1,4 +1,5 @@
 ---
+import MachiHere from '../../../components/MachiHere.astro';
 import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import BuchoTruth from '../../../components/BuchoTruth.astro';
@@ -89,6 +90,7 @@ const answer = JSON.stringify(item.answer);
         <a class="btn btn-quiet" href={mysteriesPath(base)}>ほかのミステリー</a>
       </p>
     </section>
+    <MachiHere current={`uso:${item.slug}`} />
     <p class="uso-made">作ったAI: {item.aiTools.join('、')}。町も人も、カメも架空です。</p>
     <SealedContent id="uso-answer"><Fragment set:html={answer} /></SealedContent>
     <SealedContent id="uso-truth"><Truth /></SealedContent>

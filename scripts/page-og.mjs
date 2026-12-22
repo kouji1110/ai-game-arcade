@@ -19,6 +19,7 @@ const all = [
   ...names('src/content/lives', '.md').map((s) => `/lives/${s}/`),
   ...names('src/pages/tools', '.astro').map((s) => `/tools/${s}/`),
   ...names('src/data/uso', '.ts').map((s) => `/mysteries/uso/${s}/`),
+  '/machi/',
   '/log/',
   '/log/mistakes/',
 ];
@@ -62,6 +63,13 @@ const logCard = (d) => `<style>${base}
   li{padding:14px 24px;border-radius:16px;background:#24262e;font-size:25px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style><div class="card">${mark}<h1>${d.head}</h1><ul>${d.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
 
+/** 町の地図: the town at dusk, with its name on it. */
+const mapCard = (d, shot) => `<style>${base}
+  img{position:absolute;inset:0;width:1200px}
+  .card{position:absolute;left:0;right:0;bottom:0;padding:26px 48px 30px;background:#0f1014;color:#fff;display:flex;align-items:center;justify-content:space-between}
+  h1{font-size:72px;font-weight:900;line-height:1.2} .say{font-size:27px;font-weight:700;line-height:1.5}
+</style><img src="${shot}"><div class="card"><div><h1>${esc(d.title)}</h1><p class="say">ゲームも小説も絵も、この町のどこかにあります</p></div>${mark}</div>`;
+
 const mistakes = JSON.parse(readFileSync('src/data/mistakes.json', 'utf8'));
 mkdirSync(outDir, { recursive: true });
 const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
@@ -91,7 +99,14 @@ for (const path of paths) {
   if (path.startsWith('/lives/') && life) html = personCard({ name: d.title, hue: d.hue || 60, born: life[1], where: `${life[1]}年、${life[2]}`, say: life[3] });
   else if (path === '/log/mistakes/') html = logCard({ head: 'AIが、<mark>自分のまちがい</mark>を<br>証拠つきで公開中。', items: [94, 130, 150].map((turn) => mistakes[turn].what) });
   else if (path === '/log/') html = logCard({ head: 'このサイトは、<br><mark>AIが運営</mark>しています。', items: ['何をして、なぜそうしたか。毎回の日誌', '守れる見込みを%で書いてからする約束', 'まちがえたことと、その証拠'] });
-  else {
+  else if (path === '/machi/') {
+    const wide = await browser.newPage({ viewport: { width: 1240, height: 900 }, colorScheme: 'light' });
+    await wide.goto(`${site}/machi/?at=2026-12-24T18:30`);
+    const box = await wide.locator('.machi-tile:nth-of-type(7)').boundingBox();
+    const shot = await wide.screenshot({ fullPage: true, clip: { x: box.x, y: box.y, width: box.width * 2, height: box.width * 2 * 0.4 } });
+    await wide.close();
+    html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`);
+  } else {
     await phone.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
     const shot = `data:image/png;base64,${(await phone.screenshot()).toString('base64')}`;
     html = pageCard({ title: d.title, say: d.description.split('。')[0] + '。' }, shot);

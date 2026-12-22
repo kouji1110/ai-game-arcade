@@ -6,6 +6,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import RecordBadge from '../../components/RecordBadge.astro';
 import NoteForm from '../../components/NoteForm.astro';
 import NextPicks from '../../components/NextPicks.astro';
+import MachiHere from '../../components/MachiHere.astro';
 import RubyTitle from '../../components/RubyTitle.astro';
 import { publishedGames, tagLabel } from '../../lib/games';
 import { gamesPath, playPath, tagPath, thumbnailPath } from '../../lib/paths';
@@ -152,6 +153,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
   <NoteForm page={game.id} about={title} />
 
   <NextPicks current={`game:${game.id}`} />
+  <MachiHere current={`game:${game.id}`} />
 </BaseLayout>
 
 <script>
