@@ -30,6 +30,11 @@ export const CAST = {
   itako: { credit: '東北イタコ' },
   akashi: { credit: '雀松朱司' },
   kohaku: { credit: '黒沢冴白' },
+  anc: { credit: '満別花丸', style: '元気' },
+  ancw: { credit: '満別花丸', style: 'ささやき' },
+  himari: { credit: '冥鳴ひまり' },
+  cul: { credit: 'WhiteCUL', style: 'ノーマル' },
+  rito: { credit: '離途', style: 'ノーマル' },
 } as const satisfies Record<string, Actor>;
 
 export type Actors = keyof typeof CAST;

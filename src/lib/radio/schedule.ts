@@ -4,6 +4,7 @@
  * is a corner that talks first and then plays a tune until the next slot begins.
  */
 import { CAST, recordedLength, type Actors, type Voice } from './cast';
+import { EYES_SHUT, LIVE_FROM, LIVE_SLOT, liveAt, liveLines, type Live } from './live';
 import { mulberry } from './rng';
 import { PIECES, ROADS, TUNE_FORMS, TUNE_THINGS, WEATHER_NOTES, type Corner, type Mood, type Piece } from './town';
 
@@ -28,7 +29,7 @@ export interface Tune {
   mood: Mood;
   seed: number;
 }
-export type SlotKind = Corner | 'weather' | 'road' | 'news';
+export type SlotKind = Corner | 'weather' | 'road' | 'news' | 'live';
 export interface Slot {
   /** Slots since 1970 in Japan time; also the seed of its tune. */
   n: number;
@@ -39,6 +40,8 @@ export interface Slot {
   title: string;
   lines: Line[];
   tune: Tune;
+  /** The tortoise's broadcast, when this slot is one. */
+  live?: Live;
 }
 
 export const CORNERS: Record<SlotKind, string> = {
@@ -50,6 +53,7 @@ export const CORNERS: Record<SlotKind, string> = {
   weather: '観測小屋の天気',
   road: '道のようす',
   news: 'この放送を作っているAIから',
+  live: '部長の実況中継',
 };
 
 /** What each of the hour's 30 slots holds. */
@@ -58,6 +62,7 @@ const HOUR_PLAN: readonly SlotKind[] = [
   'news', 'letter', 'talk', 'road', 'call', 'weather', 'letter', 'talk', 'notice', 'letter',
   'road', 'call', 'notice', 'letter', 'talk', 'notice', 'call', 'road', 'talk', 'letter',
 ];
+const planOf = (ymd: string) => (ymd < LIVE_FROM ? HOUR_PLAN : HOUR_PLAN.map((k, i): SlotKind => (i === LIVE_SLOT ? 'live' : k)));
 /** At night the 当直 talks to whoever is awake, except in this slot. */
 const TALK_AT_NIGHT = 12;
 
@@ -124,6 +129,8 @@ function deal<T>(pool: readonly T[], salt: number, k: number): T {
 }
 
 const SECONDS_PER_LETTER = 0.17;
+/** How long everybody's eyes stay shut in the tortoise's broadcast. */
+const SHUT_FOR = 2.8;
 const NAMED = new RegExp(`^(${Object.keys(CAST).join('|')}|ai):\\s*`);
 /** Who says a line of the script, and the words themselves. */
 export function whoSays(raw: string, usual: Actors = 'desk'): Pick<Line, 'voice' | 'text'> {
@@ -135,7 +142,7 @@ export function layLines(texts: readonly string[], from = 1.2): Line[] {
   let at = from;
   return texts.map((raw) => {
     const { voice, text } = whoSays(raw);
-    const len = recordedLength(voice, text) ?? Math.max(1.9, 0.7 + [...text].length * SECONDS_PER_LETTER);
+    const len = text === EYES_SHUT ? SHUT_FOR : recordedLength(voice, text) ?? Math.max(1.9, 0.7 + [...text].length * SECONDS_PER_LETTER);
     const line: Line = { at, len, text, voice };
     at += len + (/[。？」]$/.test(text) ? 0.55 : 0.25);
     return line;
@@ -221,7 +228,7 @@ export function slotOf(n: number, news: readonly string[] = [], pieces: readonly
   const { hour, day, ymd } = jst(start);
   const i = ((n % SLOTS_PER_HOUR) + SLOTS_PER_HOUR) % SLOTS_PER_HOUR;
   const mood = moodAt(hour);
-  const plan = HOUR_PLAN.map((k, at) => (k === 'talk' && mood === 'night' && at !== TALK_AT_NIGHT ? 'night' : k));
+  const plan = planOf(ymd).map((k, at) => (k === 'talk' && mood === 'night' && at !== TALK_AT_NIGHT ? 'night' : k));
   const kind = plan[i];
   // How many slots of this kind have gone by, so that a pool is dealt right through.
   const before = (list: readonly SlotKind[]) => list.filter((x) => x === kind).length;
@@ -229,8 +236,12 @@ export function slotOf(n: number, news: readonly string[] = [], pieces: readonly
 
   let title = '';
   let texts: string[];
+  let live: Live | undefined;
   if (kind === 'weather') {
     texts = weatherLines(start, k, i === 0);
+  } else if (kind === 'live') {
+    live = liveAt(start - i * SLOT, skyAt(start));
+    texts = [...live.script];
   } else if (kind === 'news') {
     texts = newsLines(start, news);
   } else if (kind === 'road') {
@@ -260,6 +271,7 @@ export function slotOf(n: number, news: readonly string[] = [], pieces: readonly
     title: title || CORNERS[kind],
     lines,
     tune: { title: name, at, len: SLOT - GAP - at, mood, seed: n },
+    ...(live && { live }),
   };
 }
 
@@ -276,6 +288,7 @@ export function everyLine(): Pick<Line, 'voice' | 'text'>[] {
   const skies = Object.keys(SKY_WORDS) as Sky[];
   const raw = [
     ...PIECES.flatMap(scriptOf),
+    ...liveLines(),
     ...ROADS.flatMap((r) => split(r.lines).map((l) => `road: ${l}`)),
     LETTER_IN, ROAD_IN, ROAD_OUT, WEATHER_AGAIN, WEATHER_IN, WEATHER_OUT, ...NEWS_IN, NO_NEWS,
     ...hours.map(openingWords),

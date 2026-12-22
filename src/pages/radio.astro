@@ -21,7 +21,10 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       <p>どこにもない町の、24時間放送。だれが開いても、同じ時刻に同じ話が流れます。</p>
     </header>
     <div class="radio-set">
-      <canvas data-radio-town role="img" aria-label="放送している町の、いまの景色"></canvas>
+      <div class="radio-view">
+        <canvas data-radio-town role="img" aria-label="放送している町の、いまの景色"></canvas>
+        <button type="button" class="btn radio-peek" data-radio-peek aria-pressed="false" hidden>うす目をあける</button>
+      </div>
       <div class="radio-say">
         <p class="radio-corner"><span class="live-dot" aria-hidden="true"></span><span data-radio-clock class="num"></span><span data-radio-corner></span></p>
         <p class="radio-line" data-radio-line><span class="radio-who" data-radio-who></span><span data-radio-words>放送につないでいます。</span><span class="radio-until" data-radio-until></span></p>
@@ -36,6 +39,11 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       {Array.from({ length: SLOTS_PER_HOUR }, () => <i />)}
       <b></b>
     </div>
+
+    <p class="radio-kame">
+      <strong>毎時18分は、カメの「部長」の実況中継</strong>
+      <span data-radio-kame>だれかが見ているあいだは動かないカメを、みんなで目をつぶって応援します。</span>
+    </p>
 
     <section class="radio-next" aria-labelledby="radio-next-title">
       <div class="sec-head"><h2 id="radio-next-title">このあとの放送</h2></div>
@@ -67,11 +75,13 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
   import { onPage } from '../lib/page-life';
   import type { Voice } from '../lib/radio/cast';
   import { drawTown } from '../lib/radio/draw';
+  import { drawLive } from '../lib/radio/draw-live';
+  import { EYES_SHUT, LAP, LIVE_FROM, cmWords, nextLive, walkedBy } from '../lib/radio/live';
   import { SLOT, jst, lineAt, slotNumber, slotOf, type Slot } from '../lib/radio/schedule';
   import { keepRadio, radioNow } from '../lib/radio/set';
   import { Radio } from '../lib/radio/sound';
 
-  const WHO: Partial<Record<Voice, string>> = { desk: '当直', hut: '観測小屋', hall: 'お知らせ係', road: '道の係', ai: 'このサイトのAI' };
+  const WHO: Partial<Record<Voice, string>> = { desk: '当直', hut: '観測小屋', hall: 'お知らせ係', road: '道の係', anc: '実況', ancw: '実況（小声）', akashi: '解説・元部長', ai: 'このサイトのAI' };
 
   onPage('radio', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-radio]');
@@ -133,13 +143,34 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       if (next !== words) {
         words = next;
         setCaption($('words'), next);
-        $('who').textContent = line ? (WHO[line.voice] ?? (slot.kind === 'call' ? '電話のむこう' : 'おたより')) : music ? 'いま作った曲' : '';
+        const guest = line?.voice === 'akashi' && slot.kind !== 'live' && slot.kind !== 'night';
+        $('who').textContent = line?.text === EYES_SHUT ? '目をつぶっています' : line ? ((guest ? undefined : WHO[line.voice]) ?? (slot.kind === 'call' ? '電話のむこう' : 'おたより')) : music ? 'いま作った曲' : '';
       }
       const left = Math.ceil(SLOT - t);
       const wait = music ? `あと${left >= 60 ? `${Math.floor(left / 60)}分` : ''}${left % 60 || left < 60 ? `${left % 60}秒` : ''}で「${upNext}」` : '';
       if ($('until').textContent !== wait) $('until').textContent = wait;
+      peek.hidden = !slot.live || music;
+      const kame = kameWords(sec);
+      if ($('kame').textContent !== kame) $('kame').textContent = kame;
       needle.style.left = `${((sec % 3600) / 3600) * 100}%`;
     };
+
+    const peek = $<HTMLButtonElement>('peek');
+    const kameWords = (now: number) => {
+      const at = nextLive(now);
+      const first = Date.parse(`${LIVE_FROM}T00:00:00+09:00`) / 1000 > now;
+      const wait = Math.ceil((at - now) / 60);
+      const when = wait <= 0 ? 'いま、放送しています。' : first ? `はじめての放送は、12月24日の${timeOf(at)}です。` : `次は${timeOf(at)}、あと${wait}分です。`;
+      const cm = walkedBy(now);
+      return first ? when : `${when}放送で進んだのは、合わせて${cmWords(cm)}。町1周まで、あと${Math.ceil((LAP - (cm % LAP)) / 100)}メートル。`;
+    };
+    let peeking = false;
+    peek.addEventListener('click', () => {
+      peeking = !peeking;
+      peek.setAttribute('aria-pressed', String(peeking));
+      peek.textContent = peeking ? 'ちゃんとつぶる' : 'うす目をあける';
+      painted = 0;
+    });
 
     let frame = 0;
     let painted = 0;
@@ -148,7 +179,9 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       // 30 pictures a second are plenty for a town; one every ten seconds when motion is not wanted.
       if (now - painted < (calm.matches ? 10_000 : 32) || !slot) return;
       painted = now;
-      drawTown(ctx, canvas.width, canvas.height, clock(), slot, radio.playing, calm.matches);
+      const { live } = slot;
+      if (live && clock() - slot.start < slot.tune.at) drawLive(ctx, canvas.width, canvas.height, clock(), { ...slot, live }, peeking, calm.matches);
+      else drawTown(ctx, canvas.width, canvas.height, clock(), slot, radio.playing, calm.matches);
     };
     const fit = () => {
       const dpr = Math.min(2, devicePixelRatio || 1);

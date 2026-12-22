@@ -50,6 +50,39 @@ function glints(ctx: Ctx, t: number, a: number, colour: string) {
     ctx.stroke();
   }
 }
+/** A finger pointing at the tape, tip at (fx, fy), with the hand behind it. */
+function finger(ctx: Ctx, fx: number, fy: number, w: number, len: number, tilt: number, skin: string, nail: string) {
+  ctx.save(); ctx.translate(fx, fy); ctx.rotate(tilt);
+  box(ctx, -w * 0.85, w * 4.4, w * 1.7, len, w * 0.7, skin);
+  box(ctx, -w * 1.25, w * 2.3, w * 2.5, w * 2.9, w * 0.9, skin);
+  // The other fingers, folded away from the tape.
+  for (let i = 0; i < 3; i++) disc(ctx, (tilt > 0 ? -1 : 1) * w * (0.25 + i * 0.42), w * (2.35 + i * 0.32), w * 0.44, skin);
+  box(ctx, -w / 2, 0, w, w * 3.4, w / 2, skin); box(ctx, -w * 0.28, 9, w * 0.56, w * 0.6, w * 0.26, nail); ctx.restore();
+}
+const SKIN = '#5d3422';
+const SKIN_BACK = '#4a281a';
+const NAIL = '#bd8063';
+/** The hand that holds the razor blade from above; (0, 0) is the middle of the blade's upper edge. */
+function bladeHand(ctx: Ctx, part: 'behind' | 'front') {
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const stroke = (pts: readonly Pt[], w: number, colour: string) => {
+    ctx.strokeStyle = colour; ctx.lineWidth = w; ctx.beginPath();
+    pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+  };
+  if (part === 'behind') {
+    // Sleeve, wrist, the back of the hand and the forefinger behind the blade.
+    stroke([[196, -196], [330, -400]], 92, SKIN);
+    stroke([[262, -300], [520, -690]], 150, RUST); stroke([[236, -318], [322, -262]], 20, SUN);
+    stroke([[112, -118], [186, -186]], 112, SKIN);
+    stroke([[96, -132], [34, -84], [22, 10]], 44, SKIN_BACK);
+  } else {
+    // Three fingers folded into the palm, then the thumb on this side.
+    for (let i = 0; i < 3; i++) stroke([[128 + i * 30, -92 - i * 20], [104 + i * 34, -48 - i * 24]], 40, i % 2 ? SKIN : '#54301f');
+    stroke([[140, -150], [92, -70], [46, 6]], 46, SKIN);
+    ctx.translate(41, 12); ctx.rotate(0.62); box(ctx, -12, -16, 24, 30, 11, NAIL);
+  }
+  ctx.restore();
+}
 function reel(ctx: Ctx, x: number, y: number, r: number, turn: number, tape: number, ink: string, hub: string) {
   disc(ctx, x, y, tape, ink);
   disc(ctx, x, y, r, hub);
@@ -336,11 +369,18 @@ const shots: Shot[] = [
     over: (ctx, t, a) => {
       ctx.globalAlpha = a;
       const y = lerp(-520, -190, ramp(t, 2.1, 2.9)) + 95 * ramp(t, 2.9, 3.05) - 520 * ramp(t, 3.6, 4.4);
+      // The other hand keeps the tape down, well away from the groove.
+      finger(ctx, lerp(-420, -236, ramp(t, 0.6, 1.5)), lerp(120, -72, ramp(t, 0.6, 1.5)) + 8 * ramp(t, 1.5, 1.8), 50, 560, 0.42, SKIN, NAIL);
       ctx.save(); ctx.translate(0, y);
+      ctx.translate(34, -110); bladeHand(ctx, 'behind'); ctx.translate(-34, 110);
       box(ctx, -80, -110, 160, 104, 8, '#dfe5ea'); box(ctx, -80, -12, 160, 10, 0, '#ffffff'); box(ctx, -45, -70, 90, 16, 8, '#8d99a3');
+      ctx.translate(34, -110); bladeHand(ctx, 'front');
       ctx.restore();
       const p = ramp(t, 5.2, 5.8);
-      if (p > 0) { ctx.globalAlpha = a * p; ctx.save(); ctx.translate(0, lerp(-170, -90, p)); ctx.rotate(0.06); splice(ctx, 0, 0, 92, 54); ctx.restore(); disc(ctx, 66, -62, 7 * ramp(t, 5.8, 6.2), '#c3271b'); }
+      if (p > 0) { ctx.globalAlpha = a * p; ctx.save(); ctx.translate(0, lerp(-170, -90, p)); ctx.rotate(0.06); splice(ctx, 0, 0, 92, 54); ctx.restore(); }
+      // The finger that presses the splice is the one she cut.
+      const q = ramp(t, 5.4, 6);
+      if (q > 0) { ctx.globalAlpha = a; finger(ctx, lerp(330, 74, q), lerp(330, -58, q), 50, 560, -0.42, SKIN, NAIL); disc(ctx, lerp(330, 74, q) + 27, lerp(330, -58, q) + 62, 8 * ramp(t, 6, 6.5), '#c3271b'); }
     },
   },
   {
@@ -566,16 +606,8 @@ const shots: Shot[] = [
       // Two hands: a child's from the left, her mother's from the right, on top.
       const x = lerp(230, 52, ramp(t, 2.6, 5.4));
       const press = ramp(t, 6.4, 7) * 14;
-      const finger = (fx: number, fy: number, w: number, len: number, tilt: number, skin: string, nail: string) => {
-        ctx.save(); ctx.translate(fx, fy); ctx.rotate(tilt);
-        box(ctx, -w * 0.85, w * 4.4, w * 1.7, len, w * 0.7, skin);
-        box(ctx, -w * 1.25, w * 2.3, w * 2.5, w * 2.9, w * 0.9, skin);
-        // The other fingers, folded away from the tape.
-        for (let i = 0; i < 3; i++) disc(ctx, (tilt > 0 ? -1 : 1) * w * (0.25 + i * 0.42), w * (2.35 + i * 0.32), w * 0.44, skin);
-        box(ctx, -w / 2, 0, w, w * 3.4, w / 2, skin); box(ctx, -w * 0.28, 9, w * 0.56, w * 0.6, w * 0.26, nail); ctx.restore();
-      };
-      finger(-x, -52 + press * 0.3, 50, 560, 0.5, '#7b4a31', '#d59a7c');
-      finger(x - 26, -62 + press, 66, 640, -0.42, '#5d3422', '#bd8063');
+      finger(ctx, -x, -52 + press * 0.3, 50, 560, 0.5, '#7b4a31', '#d59a7c');
+      finger(ctx, x - 26, -62 + press, 66, 640, -0.42, '#5d3422', '#bd8063');
     },
   },
   {

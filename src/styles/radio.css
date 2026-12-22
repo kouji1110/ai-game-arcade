@@ -28,9 +28,11 @@
 }
 
 .radio-set canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: clamp(400px, 54vh, 520px);
+  height: 100%;
 }
 
 .radio-say {
@@ -96,6 +98,48 @@
 .radio-set .btn-hi:hover {
   background: #ffffff;
   color: var(--on-hi);
+}
+
+.radio-view {
+  position: relative;
+  min-height: clamp(400px, 54vh, 520px);
+}
+
+.radio-peek[hidden] {
+  display: none;
+}
+
+.radio-peek {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  background: #2a2c36;
+  color: #ffffff;
+}
+
+.radio-peek[aria-pressed='true'] {
+  background: #ffffff;
+  color: #0f1014;
+}
+
+/* When the tortoise is on next, and how far he has got. */
+.radio-kame {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 20px 0 0;
+  padding: 16px 20px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.radio-kame strong {
+  font-family: var(--display);
+  font-weight: 800;
+}
+
+.radio-kame span {
+  word-break: auto-phrase;
 }
 
 .radio-hint {
@@ -313,8 +357,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .radio-set canvas {
-    height: min(36svh, 78vw);
+  .radio-view {
+    min-height: min(36svh, 78vw);
   }
 
   .radio-line {

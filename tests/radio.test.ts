@@ -3,6 +3,8 @@ import { drawTown, lightAt, mix } from '../src/lib/radio/draw';
 import { writeTune } from '../src/lib/radio/music';
 import { existsSync, readdirSync } from 'node:fs';
 import recorded from '../src/data/radio-voice.json';
+import { drawLive, momentAt } from '../src/lib/radio/draw-live';
+import { EYES_SHUT, LIVE_FROM, nextLive, walkedBy } from '../src/lib/radio/live';
 import { CAST, lineKey, recordedLength } from '../src/lib/radio/cast';
 import { SLOT, SLOTS_PER_HOUR, everyLine, jst, lineAt, nextRun, skyAt, slotNumber, slotOf, whoSays } from '../src/lib/radio/schedule';
 import { PIECES, ROADS } from '../src/lib/radio/town';
@@ -10,7 +12,7 @@ import { japaneseVoice, readable } from '../src/lib/radio/voice';
 
 const at = (iso: string) => Date.parse(`${iso}+09:00`) / 1000;
 const NEWS = ['新しいパズルを出しました。雪の足あとから、通った順を当てます。', 'ラジオを始めました。', '3つめの話です。'];
-const DAY = Array.from({ length: SLOTS_PER_HOUR * 24 }, (_, i) => slotOf(slotNumber(at('2026-12-23T00:00:00')) + i, NEWS));
+const DAY = Array.from({ length: SLOTS_PER_HOUR * 24 }, (_, i) => slotOf(slotNumber(at('2026-12-24T00:00:00')) + i, NEWS));
 
 describe('となり町ラジオ: the programme', () => {
   it('starts each hour with the time and the weather', () => {
@@ -26,7 +28,7 @@ describe('となり町ラジオ: the programme', () => {
 
   it('leaves every slot room for its words and a tune, all day long', () => {
     for (const slot of DAY) {
-      expect(slot.tune.len, `${slot.title}: too many words`).toBeGreaterThan(40);
+      expect(slot.tune.len, `${slot.title}: too many words`).toBeGreaterThan(slot.live ? 30 : 40);
       slot.lines.forEach((l, i) => i && expect(l.at).toBeGreaterThanOrEqual(slot.lines[i - 1].at + slot.lines[i - 1].len));
       expect(slot.tune.at + slot.tune.len).toBeLessThan(SLOT);
     }
@@ -42,7 +44,7 @@ describe('となり町ラジオ: the programme', () => {
   });
 
   it('keeps a piece off the air until its first day', () => {
-    const more = [...PIECES, { corner: 'letter' as const, title: '新入り', lines: 'こんにちは。', since: '2026-12-24' }];
+    const more = [...PIECES, { corner: 'letter' as const, title: '新入り', lines: 'こんにちは。', since: '2026-12-25' }];
     for (const slot of DAY) expect(slotOf(slot.n, NEWS, more)).toEqual(slot);
     const next = DAY.map((s) => slotOf(s.n + DAY.length, NEWS, more).title);
     expect(next).toContain('新入り');
@@ -72,6 +74,42 @@ describe('となり町ラジオ: the programme', () => {
   });
 });
 
+describe('となり町ラジオ: 部長の実況中継', () => {
+  const lives = Array.from({ length: 24 * 21 }, (_, h) => slotOf(slotNumber(at(`${LIVE_FROM}T00:18:00`)) + h * SLOTS_PER_HOUR));
+
+  it('comes at 18 past every hour from its first day', () => {
+    for (const s of lives) expect(s.live, new Date(s.start * 1000).toISOString()).toBeDefined();
+    expect(slotOf(slotNumber(at('2026-12-23T23:18:00'))).kind).toBe('notice');
+    expect(nextLive(at('2026-12-24T10:19:00'))).toBe(at('2026-12-24T10:18:00'));
+    expect(nextLive(at('2026-12-24T10:20:00'))).toBe(at('2026-12-24T11:18:00'));
+  });
+
+  it('leaves room for a tune, gets somewhere by day, and names what the tape says', () => {
+    for (const { live, lines, tune } of lives) {
+      expect(tune.len).toBeGreaterThan(30);
+      expect(lines.filter((l) => l.text === EYES_SHUT)).toHaveLength(3);
+      if (!live!.night) expect(live!.rounds.some((r) => r.cm > 0)).toBe(true);
+      expect(live!.rounds.at(-1)!.to).toBe(live!.total);
+    }
+  });
+
+  it('moves him only while the eyes are shut', () => {
+    const s = lives[10];
+    const shut = s.lines.filter((l) => l.text === EYES_SHUT);
+    expect(momentAt(s, shut[0].at - 0.1)).toEqual({ done: 0, shut: 0 });
+    expect(momentAt(s, shut[0].at + 1).shut).toBe(1);
+    expect(momentAt(s, shut[0].at + shut[0].len + 0.1)).toEqual({ done: 1, shut: 0 });
+  });
+
+  it('adds a broadcast to the way he has gone only when it is over', () => {
+    const [a, b] = lives;
+    expect(walkedBy(a.start + 60)).toBe(0);
+    expect(walkedBy(a.start + 130)).toBe(a.live!.total);
+    expect(walkedBy(b.start + 130)).toBe(a.live!.total + b.live!.total);
+    expect(walkedBy(a.start)).toBe(0);
+  });
+});
+
 describe('となり町ラジオ: sound', () => {
   it('writes tunes that fit their time and stay in a playable range', () => {
     for (const { tune } of DAY.filter((_, i) => i % 7 === 0)) {
@@ -95,7 +133,7 @@ describe('となり町ラジオ: sound', () => {
     for (const month of ['01', '04', '07', '10'])
       for (let i = 0; i < 700; i++) {
         const slot = slotOf(slotNumber(at(`2027-${month}-01T00:00:00`)) + i, NEWS);
-        for (const l of slot.lines) if (l.voice !== 'ai') expect(known.has(lineKey(l.voice, l.text)), l.text).toBe(true);
+        for (const l of slot.lines) if (l.voice !== 'ai' && l.text !== EYES_SHUT) expect(known.has(lineKey(l.voice, l.text)), l.text).toBe(true);
       }
   });
 
@@ -124,9 +162,9 @@ describe('となり町ラジオ: the town', () => {
   });
 
   it('draws at any hour, with colours a canvas accepts', () => {
-    const fills: unknown[] = [];
+    const fills: string[] = [];
     const ctx = new Proxy({} as Record<string, unknown>, {
-      get: (_, key) => (key === 'createLinearGradient' ? () => ({ addColorStop: (_n: number, c: string) => fills.push(c) }) : () => undefined),
+      get: (_, key) => (String(key).endsWith('Gradient') ? () => ({ addColorStop: (_n: number, c: string) => fills.push(c) }) : () => undefined),
       set: (_, key, value) => {
         if ((key === 'fillStyle' || key === 'strokeStyle') && typeof value === 'string') fills.push(value);
         return true;
@@ -135,7 +173,10 @@ describe('となり町ラジオ: the town', () => {
     for (let h = 0; h < 72; h++) {
       const sec = at('2026-12-23T00:10:00') + h * 3600;
       drawTown(ctx, 800, 500, sec, slotOf(slotNumber(sec)), h % 2 === 0);
+      const s = slotOf(slotNumber(at('2026-12-24T00:18:00')) + h * SLOTS_PER_HOUR);
+      const shut = s.lines.filter((l) => l.text === EYES_SHUT);
+      for (const t of [1, shut[h % 3].at + 1.4, shut[h % 3].at + 3.2]) drawLive(ctx, 800, 500, s.start + t, { ...s, live: s.live! }, h % 2 === 0);
     }
-    for (const f of new Set(fills)) expect(f).toMatch(/^(#[0-9a-f]{6}|rgb\(\d+,\d+,\d+\))$/);
+    for (const f of new Set(fills)) expect(f).toMatch(/^(#[0-9a-f]{6}|rgb\(\d+,\d+,\d+\)|rgba\(\d+,\d+,\d+,[\d.]+\))$/);
   });
 });
