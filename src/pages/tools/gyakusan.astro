@@ -1,0 +1,575 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import { TOOLS } from '../../lib/tools';
+import { PRESETS, PRESET_IDS } from '../../lib/gyakusan';
+import { toolsPath } from '../../lib/paths';
+
+const tool = TOOLS.find((t) => t.slug === 'gyakusan')!;
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <header class="tool-head gy-head">
+    <p class="back"><a href={toolsPath(base)}>← ツール一覧</a></p>
+    <h1>{tool.title}</h1>
+    <p>着きたい時刻と、それまでにすることを入れると、逆に数えて出します。</p>
+  </header>
+
+  <div class="tool gy" data-gyakusan>
+    <div class="gy-bench" data-plan>
+      <div class="gy-col">
+        <section class="pane gy-when" aria-label="何の準備か、何時か">
+          <div class="gy-presets" role="group" aria-label="見本">
+            {PRESET_IDS.map((id) => (
+              <button type="button" class="gy-preset" data-preset={id} aria-pressed={id === 'go'}>
+                {PRESETS[id].label}
+              </button>
+            ))}
+          </div>
+          <div class="gy-time">
+            <label class="field-label" for="gy-time" data-ask>{PRESETS.go.ask}</label>
+            <input id="gy-time" type="time" value={PRESETS.go.time} />
+          </div>
+        </section>
+
+        <section class="pane gy-edit" aria-labelledby="gy-edit-title">
+          <h2 class="gy-h2" id="gy-edit-title">それまでにすること</h2>
+          <p class="gy-all" data-all-box hidden><button type="button" class="btn btn-hi" data-all>ぜんぶ、いつもの時間にする</button></p>
+          <ol class="gy-rows" data-rows></ol>
+          <p class="tool-picks">
+            <button type="button" class="tool-pick" data-add>手順を足す</button>
+            <button type="button" class="tool-pick tool-pick-quiet" data-reset>見本にもどす</button>
+          </p>
+          <p class="tool-note">入れたことは、このブラウザの中だけに保存します。どこにも送りません。</p>
+        </section>
+      </div>
+
+      <div class="gy-col gy-col-out">
+        <div class="tool-result gy-answer" aria-live="polite" data-answer>
+          <p class="tool-label" data-answer-label></p>
+          <p class="gy-answer-time"><span class="gy-answer-day" data-answer-day></span><b data-answer-time></b><span data-answer-verb></span></p>
+          <p class="gy-answer-total" data-answer-total></p>
+          <p class="gy-go"><button type="button" class="btn" data-start>いまから始める</button><span>ほんとうは何分かかるか、計れます</span></p>
+        </div>
+        <section class="pane gy-line-pane" aria-labelledby="gy-line-title" data-line-pane>
+          <h2 class="gy-h2" id="gy-line-title">時間の順</h2>
+          <ol class="gy-line" data-line></ol>
+        </section>
+      </div>
+    </div>
+
+    <section class="gy-live" aria-label="いま計っています" data-live hidden>
+      <p class="gy-status" role="status" data-status></p>
+      <div class="gy-now">
+        <p class="gy-count" data-count></p>
+        <h2 class="gy-now-name" data-now-name tabindex="-1"></h2>
+        <p class="gy-left" data-left></p>
+        <p class="gy-next" data-next></p>
+      </div>
+      <button type="button" class="btn gy-done" data-done>終わった、つぎへ</button>
+      <p class="gy-live-sub">
+        <button type="button" class="btn btn-quiet" data-back>1つもどる</button>
+        <button type="button" class="btn btn-quiet" data-quit>やめる</button>
+      </p>
+    </section>
+
+    <section class="gy-result" aria-labelledby="gy-obs" data-result hidden>
+      <div class="tool-result">
+        <p class="tool-label">計ってみた結果</p>
+        <h2 class="gy-obs" id="gy-obs" data-obs tabindex="-1"></h2>
+        <p class="gy-sum" data-sum></p>
+      </div>
+      <div class="pane">
+        <ol class="gy-compare" data-compare></ol>
+        <p class="gy-result-actions">
+          <button type="button" class="btn btn-hi" data-result-all>ぜんぶ、いつもの時間にする</button>
+          <button type="button" class="btn" data-close>とじる</button>
+          <button type="button" class="btn btn-quiet" data-result-back>1つもどる</button>
+        </p>
+        <p class="tool-note">かかった時間は、このブラウザに手順の名前ごとに5回まで覚えます。「いつもの時間」は、その真ん中の値です。</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="tool-about">
+    <div class="tool-about-block">
+      <h2>しくみ</h2>
+      <p>
+        着きたい時刻から、下の手順の分数を順に引いて、それぞれを始める時刻を出します。0時をまたぐときは「前の日の」と出します。「いまから始める」を押すと、時計の時刻をもとに計るので、とちゅうでページを閉じても続きから始まります。
+      </p>
+      <p>入れたことと計った時間は、このブラウザの中だけに保存され、どこにも送られません。このツールも、このサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
+    </div>
+  </section>
+  <NextPicks current="tool:gyakusan" intro />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import {
+    MAX_NAME,
+    MAX_STEPS,
+    PRESETS,
+    PRESET_IDS,
+    actuals,
+    clampMins,
+    clockText,
+    deadlineFor,
+    isPresetId,
+    move,
+    observation,
+    parseClock,
+    progress,
+    readHistory,
+    readRun,
+    readSteps,
+    remember,
+    schedule,
+    spanText,
+    startVerb,
+    totalMins,
+    usual,
+    type History,
+    type PresetId,
+    type PresetList,
+    type Run,
+  } from '../../lib/gyakusan';
+
+  onPage('tool-gyakusan', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-gyakusan]');
+    if (!root) return;
+    const LIST_KEY = 'tool:gyakusan:list';
+    const HISTORY_KEY = 'tool:gyakusan:times';
+    const RUN_KEY = 'tool:gyakusan:run';
+    const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const timeEl = q<HTMLInputElement>('#gy-time');
+    const rowsEl = q('[data-rows]');
+    const addBtn = q<HTMLButtonElement>('[data-add]');
+
+    const load = (key: string): unknown => {
+      try {
+        return JSON.parse(localStorage.getItem(key) ?? 'null');
+      } catch {
+        return null;
+      }
+    };
+    const store = (key: string, value: unknown) => {
+      try {
+        if (value === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        /* 保存できなくても、開いているあいだは使える */
+      }
+    };
+
+    const sample = (id: PresetId): PresetList => ({ time: PRESETS[id].time, steps: PRESETS[id].steps.map((s) => ({ ...s })) });
+    const lists = { go: sample('go'), cook: sample('cook'), clean: sample('clean') };
+    let preset: PresetId = 'go';
+    const saved = load(LIST_KEY) as { preset?: unknown; lists?: Record<string, { time?: unknown; steps?: unknown }> } | null;
+    if (saved) {
+      if (isPresetId(saved.preset)) preset = saved.preset;
+      for (const id of PRESET_IDS) {
+        const l = saved.lists?.[id];
+        const steps = readSteps(l?.steps);
+        if (steps) lists[id] = { time: typeof l?.time === 'string' ? l.time : PRESETS[id].time, steps };
+      }
+    }
+    let history: History = readHistory(load(HISTORY_KEY));
+    let run: Run | null = readRun(load(RUN_KEY), Date.now());
+
+    const list = () => lists[preset];
+    const save = () => store(LIST_KEY, { preset, lists });
+    const saveRun = () => store(RUN_KEY, run);
+
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text) node.textContent = text;
+      return node;
+    };
+    const button = (cls: string, text: string, act: string, label?: string) => {
+      const b = el('button', cls, text);
+      b.type = 'button';
+      b.dataset.act = act;
+      if (label) b.setAttribute('aria-label', label);
+      return b;
+    };
+    const nameOf = (name: string) => name.trim() || '（名前なし）';
+
+    // ---- 予定 ----
+
+    const renderHints = () => {
+      let differs = false;
+      list().steps.forEach((s, i) => {
+        const box = rowsEl.children[i]?.querySelector<HTMLElement>('.gy-usual');
+        if (!box) return;
+        const u = usual(history, s.name);
+        box.hidden = u === null;
+        box.replaceChildren();
+        if (u === null) return;
+        box.append(el('span', '', `いつもは ${u}分`));
+        if (u !== s.mins) {
+          differs = true;
+          box.append(button('tool-pick', `${u}分にする`, 'usual'));
+        }
+      });
+      q('[data-all-box]').hidden = !differs;
+    };
+
+    const renderAnswer = () => {
+      const { steps, time } = list();
+      const target = parseClock(time);
+      const info = PRESETS[preset];
+      const card = q('[data-answer]');
+      const line = q('[data-line]');
+      line.replaceChildren();
+      const ready = target !== null && steps.length > 0;
+      card.classList.toggle('is-waiting', !ready);
+      q('[data-line-pane]').hidden = !ready;
+      q<HTMLButtonElement>('[data-start]').disabled = !ready;
+      if (!ready) {
+        q('[data-answer-label]').textContent = target === null ? '時刻を入れてください' : '手順を足してください';
+        for (const s of ['day', 'time', 'verb', 'total']) q(`[data-answer-${s}]`).textContent = '';
+        return;
+      }
+      const starts = schedule(target, steps);
+      const first = clockText(starts[0]!);
+      q('[data-answer-label]').textContent = `${clockText(target).time} に${info.toBe}`;
+      q('[data-answer-day]').textContent = first.day;
+      q('[data-answer-time]').textContent = first.time;
+      q('[data-answer-verb]').textContent = `に${startVerb(steps)}`;
+      q('[data-answer-total]').textContent = `ぜんぶで ${spanText(totalMins(steps))}`;
+
+      const item = (min: number, name: string, mins: string) => {
+        const li = el('li');
+        const c = clockText(min);
+        const when = el('span', 'gy-at');
+        if (c.day) when.append(el('small', '', c.day));
+        when.append(document.createTextNode(c.time));
+        const what = el('span', 'gy-what', name);
+        if (mins) what.append(el('small', '', mins));
+        li.append(when, what);
+        return li;
+      };
+      steps.forEach((s, i) => line.append(item(starts[i]!, nameOf(s.name), `${s.mins}分`)));
+      const end = item(target, info.done, '');
+      end.className = 'is-end';
+      line.append(end);
+    };
+
+    const buildRows = () => {
+      const { steps } = list();
+      rowsEl.replaceChildren();
+      steps.forEach((s, i) => {
+        const li = el('li', 'gy-row');
+        li.dataset.i = String(i);
+        const name = el('input');
+        name.type = 'text';
+        name.maxLength = MAX_NAME;
+        name.value = s.name;
+        name.placeholder = 'すること';
+        name.dataset.f = 'name';
+        name.setAttribute('aria-label', `${i + 1}番目にすること`);
+        const mins = el('input', 'gy-mins-in');
+        mins.type = 'text';
+        mins.inputMode = 'numeric';
+        mins.maxLength = 3;
+        mins.value = String(s.mins);
+        mins.dataset.f = 'mins';
+        mins.setAttribute('aria-label', `${i + 1}番目にかかる分`);
+        const box = el('label', 'gy-mins');
+        box.append(mins, el('span', '', '分'));
+        const top = el('div', 'gy-row-top');
+        top.append(name, button('gy-sq gy-quiet', '×', 'remove', `${i + 1}番目を消す`));
+        const up = button('gy-sq gy-quiet', '↑', 'up', `${i + 1}番目を前にする`);
+        up.disabled = i === 0;
+        const down = button('gy-sq gy-quiet', '↓', 'down', `${i + 1}番目を後にする`);
+        down.disabled = i === steps.length - 1;
+        const amount = el('div', 'gy-amount');
+        amount.append(button('gy-sq', '−5', 'less', '5分へらす'), box, button('gy-sq', '＋5', 'more', '5分ふやす'));
+        const order = el('div', 'gy-order');
+        order.append(up, down);
+        const bottom = el('div', 'gy-row-bottom');
+        bottom.append(amount, order);
+        li.append(top, bottom, el('div', 'gy-usual'));
+        rowsEl.append(li);
+      });
+      addBtn.disabled = steps.length >= MAX_STEPS;
+      renderHints();
+    };
+
+    const showPreset = () => {
+      for (const b of root.querySelectorAll<HTMLButtonElement>('[data-preset]')) {
+        b.setAttribute('aria-pressed', String(b.dataset.preset === preset));
+      }
+      q('[data-ask]').textContent = PRESETS[preset].ask;
+      timeEl.value = list().time;
+      buildRows();
+      renderAnswer();
+    };
+
+    const changed = () => {
+      save();
+      renderHints();
+      renderAnswer();
+    };
+
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-preset]')) {
+      b.addEventListener('click', () => {
+        if (!isPresetId(b.dataset.preset)) return;
+        preset = b.dataset.preset;
+        save();
+        showPreset();
+      });
+    }
+    for (const type of ['input', 'change']) {
+      timeEl.addEventListener(type, () => {
+        list().time = timeEl.value;
+        save();
+        renderAnswer();
+      });
+    }
+    rowsEl.addEventListener('input', (e) => {
+      const input = e.target as HTMLInputElement;
+      const step = list().steps[Number(input.closest<HTMLElement>('.gy-row')?.dataset.i)];
+      if (!step) return;
+      if (input.dataset.f === 'name') step.name = input.value;
+      else step.mins = clampMins(Number(input.value.normalize('NFKC').replace(/\D/g, '')));
+      changed();
+    });
+    // 打ち終わったら、実際に使っている数にそろえる。
+    rowsEl.addEventListener('change', (e) => {
+      const input = e.target as HTMLInputElement;
+      const step = list().steps[Number(input.closest<HTMLElement>('.gy-row')?.dataset.i)];
+      if (step && input.dataset.f === 'mins') input.value = String(step.mins);
+    });
+    rowsEl.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-act]');
+      const row = btn?.closest<HTMLElement>('.gy-row');
+      if (!btn || !row) return;
+      const i = Number(row.dataset.i);
+      const l = list();
+      const step = l.steps[i];
+      if (!step) return;
+      const act = btn.dataset.act!;
+      if (act === 'less' || act === 'more' || act === 'usual') {
+        step.mins = clampMins(act === 'usual' ? (usual(history, step.name) ?? step.mins) : step.mins + (act === 'more' ? 5 : -5));
+        row.querySelector<HTMLInputElement>('[data-f="mins"]')!.value = String(step.mins);
+        changed();
+        return;
+      }
+      if (act === 'remove') l.steps.splice(i, 1);
+      else l.steps = move(l.steps, i, act === 'up' ? -1 : 1);
+      save();
+      buildRows();
+      renderAnswer();
+      // 並べかえたあとも、同じ手順のボタンを押しつづけられるように。
+      if (act !== 'remove') {
+        const moved = rowsEl.children[i + (act === 'up' ? -1 : 1)];
+        const same = moved?.querySelector<HTMLButtonElement>(`[data-act="${act}"]`);
+        (same && !same.disabled ? same : moved?.querySelector<HTMLButtonElement>(`[data-act="${act === 'up' ? 'down' : 'up'}"]`))?.focus();
+      }
+    });
+    addBtn.addEventListener('click', () => {
+      if (list().steps.length >= MAX_STEPS) return;
+      list().steps.push({ name: '', mins: 10 });
+      save();
+      buildRows();
+      renderAnswer();
+      rowsEl.lastElementChild?.querySelector<HTMLInputElement>('[data-f="name"]')?.focus();
+    });
+    q('[data-reset]').addEventListener('click', () => {
+      if (!window.confirm(`「${PRESETS[preset].label}」の手順を、はじめの見本にもどしますか？`)) return;
+      lists[preset] = sample(preset);
+      save();
+      showPreset();
+    });
+    const useUsual = (id: PresetId) => {
+      for (const s of lists[id].steps) s.mins = clampMins(usual(history, s.name) ?? s.mins);
+      save();
+      showPreset();
+    };
+    q('[data-all]').addEventListener('click', () => useUsual(preset));
+
+    // ---- 計る ----
+
+    let timer = 0;
+    const stop = () => {
+      window.clearInterval(timer);
+      timer = 0;
+    };
+    signal.addEventListener('abort', stop);
+
+    const clockAt = (ms: number) => {
+      const d = new Date(ms);
+      return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+    };
+    const secText = (sec: number) => {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      return `${h ? `${h}時間` : ''}${h || m ? `${m}分` : ''}${h ? '' : `${String(sec % 60).padStart(m ? 2 : 1, '0')}秒`}`;
+    };
+
+    const tick = () => {
+      if (!run) return;
+      const p = progress(run, Date.now());
+      if (p.finished) return;
+      const done = PRESETS[run.preset].done;
+      const status = q('[data-status]');
+      const text =
+        p.lateMin > 0
+          ? `いま${spanText(p.lateMin)}おくれ。このままだと ${clockAt(p.arriveAt)} に${done}`
+          : p.lateMin < 0
+            ? `いま${spanText(-p.lateMin)}の余裕。このままだと ${clockAt(p.arriveAt)} に${done}`
+            : `ちょうど間に合います。このままだと ${clockAt(p.arriveAt)} に${done}`;
+      if (status.textContent !== text) status.textContent = text;
+      status.classList.toggle('is-late', p.lateMin > 0);
+      const over = p.leftMs < 0;
+      const left = q('[data-left]');
+      left.classList.toggle('is-over', over);
+      left.replaceChildren(
+        el('small', '', over ? '予定より' : 'のこり'),
+        el('b', '', secText(over ? Math.floor(-p.leftMs / 1000) : Math.ceil(p.leftMs / 1000))),
+        el('small', '', over ? 'すぎました' : ''),
+      );
+    };
+
+    const renderResult = (r: Run) => {
+      const rows = actuals(r);
+      q('[data-obs]').textContent = observation(rows);
+      const p = progress(r, Date.now());
+      const goal = clockAt(r.deadline);
+      const gap =
+        p.lateMin > 0 ? `${goal} より${spanText(p.lateMin)}おくれです` : p.lateMin < 0 ? `${goal} より${spanText(-p.lateMin)}早く終わりました` : `${goal} ちょうどです`;
+      q('[data-sum]').replaceChildren(el('span', '', `終わったのは ${clockAt(p.arriveAt)}。`), el('span', '', `${gap}。`));
+      const max = Math.max(1, ...rows.flatMap((a) => [a.planned, a.actual]));
+      const bar = (label: string, mins: number, cls: string) => {
+        const line = el('span', `gy-bar ${cls}`);
+        const track = el('span', 'gy-track');
+        const fill = el('i');
+        fill.style.width = `${(mins / max) * 100}%`;
+        track.append(fill);
+        line.append(el('span', '', label), track, el('b', '', `${mins}分`));
+        return line;
+      };
+      q('[data-compare]').replaceChildren(
+        ...rows.map((a) => {
+          const li = el('li');
+          const d = a.actual - a.planned;
+          const word = !a.counted ? '計れていません' : d > 0 ? `${d}分長い` : d < 0 ? `${-d}分早い` : 'ぴったり';
+          const head = el('p');
+          head.append(el('strong', '', nameOf(a.name)), el('span', d > 0 && a.counted ? 'gy-diff is-long' : 'gy-diff', word));
+          li.append(head, bar('予定', a.planned, 'is-plan'), bar('実際', a.actual, 'is-real'));
+          return li;
+        }),
+      );
+      q('[data-result-all]').hidden = !lists[r.preset].steps.some((s) => {
+        const u = usual(history, s.name);
+        return u !== null && u !== s.mins;
+      });
+    };
+
+    const headText = document.querySelector<HTMLElement>('.gy-head > p:last-child');
+    const show = (focus = false) => {
+      stop();
+      const p = run ? progress(run, Date.now()) : null;
+      const live = !!p && !p.finished;
+      const result = !!p && p.finished;
+      q('[data-plan]').hidden = !!run;
+      q('[data-live]').hidden = !live;
+      q('[data-result]').hidden = !result;
+      if (headText) headText.hidden = !!run;
+      if (run && p && live) {
+        const step = run.steps[p.index]!;
+        const next = run.steps[p.index + 1];
+        q('[data-count]').textContent = `${run.steps.length}こ中の${p.index + 1}こめ`;
+        q('[data-now-name]').textContent = nameOf(step.name);
+        q('[data-next]').textContent = next ? `次は「${nameOf(next.name)}」 ${next.mins}分` : 'これで最後です';
+        q('[data-done]').textContent = next ? '終わった、つぎへ' : '終わった';
+        q<HTMLButtonElement>('[data-back]').disabled = p.index === 0;
+        tick();
+        timer = window.setInterval(tick, 250);
+      } else if (run && result) renderResult(run);
+      else {
+        renderHints();
+        renderAnswer();
+      }
+      if (focus) {
+        const target = live ? q('[data-now-name]') : result ? q('[data-obs]') : null;
+        target?.focus({ preventScroll: true });
+        document.querySelector('.gy-head')?.scrollIntoView({ block: 'start' });
+      }
+    };
+
+    q('[data-start]').addEventListener('click', () => {
+      const { steps, time } = list();
+      const target = parseClock(time);
+      if (target === null || !steps.length) return;
+      const now = Date.now();
+      run = {
+        preset,
+        steps: steps.map((s) => ({ ...s })),
+        startedAt: now,
+        deadline: deadlineFor(now, target, totalMins(steps)),
+        stamps: [],
+      };
+      saveRun();
+      show(true);
+    });
+    let lastTap = 0;
+    q('[data-done]').addEventListener('click', () => {
+      // 二度押しで2つ進まないように。
+      if (!run || Date.now() - lastTap < 600 || progress(run, Date.now()).finished) return;
+      lastTap = Date.now();
+      run.stamps.push(lastTap);
+      const finished = progress(run, lastTap).finished;
+      if (finished) {
+        run.before = history;
+        history = remember(history, actuals(run));
+        store(HISTORY_KEY, history);
+      }
+      saveRun();
+      show(finished);
+    });
+    const back = () => {
+      if (!run?.stamps.length) return;
+      if (run.before) {
+        history = run.before;
+        delete run.before;
+        store(HISTORY_KEY, history);
+      }
+      run.stamps.pop();
+      saveRun();
+      show(true);
+    };
+    q('[data-back]').addEventListener('click', back);
+    q('[data-result-back]').addEventListener('click', back);
+    q('[data-quit]').addEventListener('click', () => {
+      if (!run || !window.confirm('計るのをやめますか？')) return;
+      // 終わったぶんは、ほんとうの時間なので覚えておく。
+      if (run.stamps.length) {
+        history = remember(history, actuals(run));
+        store(HISTORY_KEY, history);
+      }
+      run = null;
+      saveRun();
+      show(true);
+    });
+    const close = () => {
+      run = null;
+      saveRun();
+      show(true);
+    };
+    q('[data-close]').addEventListener('click', close);
+    q('[data-result-all]').addEventListener('click', () => {
+      if (!run) return;
+      preset = run.preset;
+      useUsual(preset);
+      close();
+    });
+    document.addEventListener('visibilitychange', () => tick(), { signal });
+
+    showPreset();
+    show();
+  });
+</script>

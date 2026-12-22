@@ -1523,5 +1523,15 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 161,
+    "due": 170,
+    "review": "2026-12-24",
+    "text": "12月24日（木）の朝のレビューで、だれかが「ひとりで大そうじ」を3部屋以上きれいにして、茶の間に集まる自分たちのことを書く",
+    "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

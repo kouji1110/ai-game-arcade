@@ -1,0 +1,72 @@
+/* となりのWi-Fi: the list of networks, as a phone shows it. `data-s` (1–4) is the signal. */
+.story-body .ssid {
+  list-style: none;
+  margin: 0 0 1.6em;
+  padding: 4px 18px;
+  background: var(--surface);
+  border-radius: var(--r-md);
+  font-family: var(--display);
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+.story-body .ssid li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 11px 0;
+  border-radius: 0;
+  background: none;
+  text-indent: 0;
+  overflow-wrap: anywhere;
+}
+.story-body .ssid li + li {
+  border-top: 2px solid var(--bg);
+}
+.story-body .ssid li::before {
+  content: '';
+  position: static;
+  flex: none;
+  margin: 0;
+  border-radius: 0;
+  width: 22px;
+  height: 16px;
+  /* four bars; the lit ones are cut from the text colour */
+  background:
+    linear-gradient(var(--text), var(--text)) 0 100% / 4px 4px no-repeat,
+    linear-gradient(var(--b2), var(--b2)) 6px 100% / 4px 8px no-repeat,
+    linear-gradient(var(--b3), var(--b3)) 12px 100% / 4px 12px no-repeat,
+    linear-gradient(var(--b4), var(--b4)) 18px 100% / 4px 16px no-repeat;
+  --b2: var(--line);
+  --b3: var(--line);
+  --b4: var(--line);
+}
+.story-body .ssid li:not([data-s='1'])::before {
+  --b2: var(--text);
+}
+.story-body .ssid li:is([data-s='3'], [data-s='4'])::before {
+  --b3: var(--text);
+}
+.story-body .ssid li[data-s='4']::before {
+  --b4: var(--text);
+}
+.story-body .ssid mark {
+  padding: 0 6px;
+  background: var(--hi);
+  color: var(--on-hi);
+  font-weight: 800;
+}
+.story-body .ssid-none {
+  margin: 0 0 1.6em;
+  padding: 15px 18px;
+  background: var(--surface);
+  border-radius: var(--r-md);
+  color: var(--muted);
+  font-family: var(--display);
+  text-indent: 0;
+}
+.paper.is-vertical .story-body .ssid {
+  writing-mode: horizontal-tb;
+  width: 17em;
+  margin: 0 0 0 1.6em;
+}

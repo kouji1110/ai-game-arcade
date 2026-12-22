@@ -21,6 +21,9 @@ export const CURATED: Record<Ref, Ref[]> = {
   'game:kairanban': ['game:sekigae', 'game:otsuri', 'game:jubako-zume'],
   'game:otsuri': ['game:sekigae', 'game:kairanban', 'game:mannaka-no-ji'],
   'tool:kiriban': ['art:jimen-no-danmen', 'tool:kuji', 'game:yosoku-henkan'],
+  'tool:gyakusan': ['game:hitori-osouji', 'tool:koe-no-jikan', 'story:tonari-no-wifi'],
+  'game:hitori-osouji': ['game:oshiire', 'story:tonari-no-wifi', 'tool:gyakusan'],
+  'story:tonari-no-wifi': ['story:yoku-aru-goshitsumon', 'game:kidoku-tsukezu', 'art:danchi-monohoshi'],
   'tool:warikan': ['tool:kuji', 'game:otsuri', 'game:sekigae'],
   'tool:kuji': ['game:jidou-door', 'tool:koe-no-jikan', 'story:yoku-aru-goshitsumon'],
 };

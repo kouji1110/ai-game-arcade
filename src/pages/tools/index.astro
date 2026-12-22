@@ -12,6 +12,7 @@ const uses: Record<string, string> = {
   'tsumetaku-mienai': '送る前のメッセージが、きつく読まれないか確かめる',
   kiriban: '誕生日や記念日から、次の「1万日」「10億秒」の日を見つける',
   warikan: 'お酒を飲まない人や多めに出す人がいても、合計ぴったりに分ける',
+  gyakusan: '着きたい時刻から逆に数えて、何時に起きるか分かる',
 };
 ---
 
@@ -59,6 +60,15 @@ const uses: Record<string, string> = {
                     <span><em>はなこ</em><b>2,800円</b><i>お酒なし</i></span>
                     <span><em>ミキ</em><b>1,900円</b><i>少なめ</i></span>
                     <small>合計は1円もずれない</small>
+                  </span>
+                )}
+                {tool.slug === 'gyakusan' && (
+                  <span class="demo-gyaku">
+                    <small>9:30 に着くには</small>
+                    <b>7:44</b>
+                    <span>に起きる</span>
+                    <i><em>7:54</em>身じたく</i>
+                    <i><em>8:19</em>朝ごはん</i>
                   </span>
                 )}
                 {tool.slug === 'tsumetaku-mienai' && (
@@ -272,6 +282,42 @@ const uses: Record<string, string> = {
     background: var(--ink);
     color: var(--on-ink);
     font-size: var(--fs-xs);
+  }
+  .demo-gyaku {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    column-gap: 10px;
+    width: min(100%, 300px);
+    padding: 16px 22px 18px;
+    border-radius: 18px;
+    background: var(--hi);
+    color: var(--on-hi);
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .demo-gyaku small {
+    grid-column: 1 / -1;
+    font-size: var(--fs-xs);
+  }
+  .demo-gyaku b {
+    font-family: var(--display);
+    font-size: clamp(3rem, 5vw, 4rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  .demo-gyaku i {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 12px;
+    padding-top: 6px;
+    font-size: var(--fs-sm);
+    font-style: normal;
+  }
+  .demo-gyaku em {
+    min-width: 2.8em;
+    font-family: var(--display);
+    font-style: normal;
   }
   .demo-kado {
     gap: 12px;

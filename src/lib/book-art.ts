@@ -110,4 +110,13 @@ export const BOOK_ART: Readonly<Record<string, BookArt>> = {
       ${range(20).map((i) => `<circle cx="${42 + (i % 5) * 15}" cy="${186 + Math.floor(i / 5) * 15}" r="4" fill="${i === 13 ? HI : DARK}"/>`).join('')}
       <path d="M46 104Q72 84 98 104M34 88Q72 58 110 88" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
   },
+  'tonari-no-wifi': {
+    ground: 'ink',
+    what: '電波の印。その下に、となりあう窓',
+    svg: `<path d="M20 128Q72 74 124 128" stroke="${HI}" stroke-width="13" fill="none" stroke-linecap="round"/>
+      <path d="M41 150Q72 119 103 150" stroke="${HI}" stroke-width="13" fill="none" stroke-linecap="round"/>
+      <circle cx="72" cy="174" r="10" fill="${HI}"/>
+      <path d="M8 206H136V306H8Z" fill="${GREY}"/>
+      ${range(6).map((i) => `<rect x="${20 + (i % 3) * 38}" y="${218 + Math.floor(i / 3) * 42}" width="28" height="28" fill="${i === 1 ? DARK : PAPER}"/>`).join('')}`,
+  },
 };

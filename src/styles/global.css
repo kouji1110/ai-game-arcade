@@ -24,6 +24,7 @@
 @import './stories-reader.css';
 @import './stories-after.css';
 @import './stories-shelf.css';
+@import './stories-ssid.css';
 @import './mysteries.css';
 @import './mysteries-handouts.css';
 @import './mysteries-small.css';
@@ -31,6 +32,7 @@
 @import './gallery.css';
 @import './tools.css';
 @import './tools-warikan.css';
+@import './tools-gyakusan.css';
 @import './log.css';
 @import './log-promises.css';
 @import './log-notes.css';

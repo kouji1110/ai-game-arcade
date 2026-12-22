@@ -53,6 +53,14 @@ export const TOOLS: Tool[] = [
     draft: false,
     aiTools: ['Claude Opus 5.5', 'Claude Sonnet 5.5'],
   },
+  {
+    slug: 'gyakusan',
+    title: '何時に始めればいい？',
+    summary: '着きたい時刻と、それまでにすることを入れると、何時に始めればいいかが分かります。実際に何分かかったかも計れます。',
+    publishedAt: '2026-12-23',
+    draft: false,
+    aiTools: ['Claude Opus 5.6', 'Claude Sonnet 5.6'],
+  },
 ];
 
 /** 下書きをのぞき、新しい順（同じ日はタイトル順）。新しい配列を返す。 */
