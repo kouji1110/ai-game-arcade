@@ -1,4 +1,5 @@
 // ひなたねこ: 画面の動きと保存。問題づくりと答えの確かめは logic.js。
+import { photoOfBoard, photoOfDay } from './photo.js';
 import { DAILY_LEVELS, conflicts, dailyPuzzle, endlessPuzzle, hash32, nextStep, params } from './logic.js';
 
 const SLUG = 'hinata-neko';
@@ -98,9 +99,13 @@ function publishRecord() {
   } catch (e) {}
 }
 /** 1回終わるごとに、ページの「いまの結果を送る」へ知らせる（200字・4行まで）。 */
-function postResult(text) {
+function postResult(text, draw) {
+  let image;
   try {
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: text }, location.origin);
+    image = draw && draw();
+  } catch (e) {} // 絵がなくても、文は送れる
+  try {
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: text, image: image }, location.origin);
   } catch (e) {}
 }
 const fmtClock = (sec) => Math.floor(Math.max(0, sec) / 60) + ':' + String(Math.floor(Math.max(0, sec)) % 60).padStart(2, '0');
@@ -604,6 +609,7 @@ function solve() {
   const g = game;
   if (g.mode === 'daily') {
     g.results.push(result);
+    (g.boards = g.boards || []).push(cur.p);
     if (!g.replay) {
       const fin = g.results.length >= 3;
       lsSet(SLUG + ':daily', JSON.stringify({ date: g.date, done: g.results.slice(), finished: fin }));
@@ -612,9 +618,12 @@ function solve() {
     }
   } else {
     g.cleared++;
+    g.asleep = (g.asleep || 0) + cur.p.n;
     saveBest(g.level);
     publishRecord();
-    postResult('ひなたねこ ' + (g.keep ? 'Lv.' + g.level + 'のまま' : 'どんどん遊ぶ Lv.' + g.level + 'まで') + '\n' + g.cleared + '問、ねこを寝かせました');
+    postResult('ひなたねこ ' + (g.keep ? 'Lv.' + g.level + 'のまま' : 'どんどん遊ぶ Lv.' + g.level + 'まで') + '\n' + g.cleared + '問、ねこを寝かせました', () =>
+      photoOfBoard(cur.p, cur.marks.flatMap((m, i) => (m === CAT ? [i] : [])), g.asleep),
+    );
   }
   update();
   sfx.done();
@@ -719,7 +728,7 @@ function dailyDone() {
   const streak = currentStreak();
   const md = parseInt(g.date.slice(5, 7), 10) + '/' + parseInt(g.date.slice(8, 10), 10);
   const hs = sum(rec, 'h');
-  postResult('ひなたねこ ' + md + ' 今日の問題\n3問解きました・' + fmtClock(sum(rec, 't')) + (hs ? '・ヒント' + hs + '回' : '・ヒントなし') + (streak >= 2 ? '\n' + streak + '日続けています' : ''));
+  postResult('ひなたねこ ' + md + ' 今日の問題\n3問解きました・' + fmtClock(sum(rec, 't')) + (hs ? '・ヒント' + hs + '回' : '・ヒントなし') + (streak >= 2 ? '\n' + streak + '日続けています' : ''), g.boards && g.boards.length === shown.length ? () => photoOfDay(g.boards, shown, fmtClock) : null);
   const tiles = shown
     .map((r, i) => {
       const n = sizeOf(DAILY_LEVELS[i]);

@@ -30,11 +30,13 @@
       // 下足番: 銭湯の下足番になって、どの箱にだれの靴を入れたか覚えておく記憶ゲーム。
       const SLUG = 'gesokuban';
       const W = 720;
-      const H = 960;
+      let H = 960; // 縦長の画面（スマホ）では、画面の形に合わせてのばす
+      let TALL = false;
+      const TOUCH = matchMedia('(hover: none) and (pointer: coarse)').matches;
       const SERIF = '"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","IPAMincho",serif';
       const SANS = '"Hiragino Sans","Yu Gothic","Noto Sans JP","IPAGothic",sans-serif';
       const canvas = document.getElementById('game');
-      const ctx = canvas.getContext('2d');
+      let ctx = canvas.getContext('2d'); // 送る絵を描くときだけ、別の canvas に差しかえる
       let scale = 1;
       let offsetX = 0;
       let offsetY = 0;
@@ -43,6 +45,9 @@
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.max(1, Math.round(window.innerWidth * dpr));
         canvas.height = Math.max(1, Math.round(window.innerHeight * dpr));
+        const ratio = window.innerHeight / Math.max(1, window.innerWidth);
+        TALL = ratio >= 1.45;
+        H = TALL ? Math.round(Math.min(W * ratio, 1700)) : 960;
         scale = Math.min(canvas.width / W, canvas.height / H);
         offsetX = (canvas.width - W * scale) / 2;
         offsetY = (canvas.height - H * scale) / 2;
@@ -277,9 +282,10 @@
         { t: 0.625, cols: 4, rows: 4, n: 16 },
       ];
       const DUR = 270; // 16:00 -> 24:00 in real seconds
-      const SLOT_X = [492, 592, 664];
+      let SLOT_X = [492, 592, 664];
       const SLOT_S = [1, 0.74, 0.58];
-      const BASE_Y = 352;
+      let BASE_Y = 352; // お客の立つ床
+      let PS = 1; // お客の大きさ
       const CURTAIN_X = 376;
       const STAND_X = 210;
       function boxCell(n) {
@@ -287,6 +293,41 @@
         if (i < 9) return { col: i % 3, row: Math.floor(i / 3) };
         if (i < 12) return { col: 3, row: i - 9 };
         return { col: i - 12, row: 3 };
+      }
+
+      // 下足箱の場所。横長は今までどおり、縦長は画面の下半分いっぱいに
+      let cab = { x: BX0, y: BY0, w: CW, h: CH, rows: 3, cols: 3 };
+      function layout() {
+        const cap = state !== 'title' && G ? capacity() : CAPS[0];
+        const c = { rows: cap.rows, cols: cap.cols, x: BX0, y: BY0, w: CW, h: CH };
+        if (!TALL) {
+          PS = 1;
+          BASE_Y = 352;
+          SLOT_X = [492, 592, 664];
+        } else {
+          let areaH;
+          if (state === 'title' || !G) {
+            BASE_Y = Math.round(H * 0.36);
+            areaH = H - BASE_Y - 60 - 236; // 下に説明とボタン
+          } else {
+            areaH = Math.min(Math.round(H * 0.57), 750);
+            BASE_Y = H - areaH - 76;
+          }
+          PS = clamp((BASE_Y - 130) / 240, 1, 1.5);
+          SLOT_X = [480, 596, 672];
+          c.x = 18;
+          c.w = 684 / c.cols;
+          c.h = Math.min(areaH / c.rows, c.w * 1.1);
+          c.y = state === 'title' || !G ? BASE_Y + 60 + (areaH - c.h * c.rows) / 2 : H - 14 - c.h * c.rows;
+        }
+        cab = c;
+        if (G) for (const b of G.boxes) placeBox(b);
+      }
+      function placeBox(b) {
+        b.x = cab.x + b.col * cab.w;
+        b.y = cab.y + b.row * cab.h;
+        b.w = cab.w;
+        b.h = cab.h;
       }
 
       // ---------- game state ----------
@@ -307,6 +348,8 @@
           row: cell.row,
           x: BX0 + cell.col * CW,
           y: BY0 + cell.row * CH,
+          w: CW,
+          h: CH,
           active: false,
           appear: 0,
           occ: null,
@@ -352,8 +395,13 @@
           shake: 0,
           curtainSway: 0,
           comboPop: 0,
+          hint: null,
+          hinted: {},
+          misses: [], // 送る絵のための、まちがいと待たせすぎの記録
+          returned: [], // 返せた靴
         };
         state = 'playing';
+        layout();
         res = null;
         cursor.on = false;
         cursor.col = 0;
@@ -440,6 +488,7 @@
         b.occ = c;
         G.customers.push(c);
         G.arrival = { c, b, t: 0, opened: false, closed: false, shoeT: 0 };
+        hintOnce('in', '靴がどの箱に入るか、覚えて', 3.6);
         return true;
       }
 
@@ -518,7 +567,15 @@
       }
 
       // ---------- main update ----------
+      // 遊び方は、そのときに1度だけ出す
+      function hintOnce(key, str, life) {
+        if (G.hinted[key]) return;
+        G.hinted[key] = true;
+        G.hint = { s: str, t: 0, life: life || 3.2 };
+      }
+
       function update(dt) {
+        layout();
         titleT += dt;
         if (state === 'over') overT += dt;
         if (!G) return;
@@ -542,6 +599,7 @@
         G.comboPop = Math.max(0, G.comboPop - dt * 3);
         for (let i = 0; i < 3; i++) G.tokenAnim[i] = Math.max(0, G.tokenAnim[i] - dt * 1.5);
         G.notice.t += dt;
+        if (G.hint) G.hint.t += dt;
         for (const e of G.exiting) {
           e.t += dt;
           e.c.walk += dt;
@@ -597,7 +655,8 @@
               c.emerge = 0;
               c.mood = 'neutral';
               G.queue.push(c);
-              puff(CURTAIN_X + 10, BASE_Y - 130, 6, 'rgba(255,255,255,0.7)', 20, 40);
+              hintOnce('out', 'この人の靴の箱を開けて');
+              puff(CURTAIN_X + 10, BASE_Y - 130 * PS, 6, 'rgba(255,255,255,0.7)', 20, 40);
               sfxPing();
               G.curtainSway = 1;
             }
@@ -685,6 +744,7 @@
         const pts = Math.round(base * mult);
         G.score += pts;
         G.served++;
+        G.returned.push(c.shoe);
         G.comboPop = 1;
         b.occ = null;
         const idx = G.customers.indexOf(c);
@@ -700,9 +760,9 @@
         G.hold = 0.95;
         c.mood = 'happy';
         c.walk = 0;
-        floater('+' + pts, b.x + CW / 2, b.y + CH * 0.42, '#fff1c0', 40, 1.2, -30);
-        if (mult > 1.05) floater('×' + mult.toFixed(1), b.x + CW / 2 + 46, b.y + CH * 0.66, '#ffd89a', 24, 1.0, -24);
-        sparks(b.x + CW / 2, b.y + CH / 2, 14, '#ffd36a');
+        floater('+' + pts, b.x + b.w / 2, b.y + b.h * 0.42, '#fff1c0', 40, 1.2, -30);
+        if (mult > 1.05) floater('×' + mult.toFixed(1), b.x + b.w / 2 + 46, b.y + b.h * 0.66, '#ffd89a', 24, 1.0, -24);
+        sparks(b.x + b.w / 2, b.y + b.h / 2, 14, '#ffd36a');
       }
 
       function wrong(c, b) {
@@ -714,6 +774,8 @@
         c.say = pick(['ん？ ちがうよ', 'それじゃない', 'おいおい…']);
         c.sayT = 1.3;
         const type = b.occ ? b.occ.shoe : null;
+        G.misses.push({ kind: 'wrong', c: snap(c), want: c.box ? c.box.n : 0, opened: b.n, gave: type });
+        hintOnce('lose', '湯札が3枚なくなると店じまい');
         openBox(b, { type, t: 0, mode: 'wrong' }, 1.1);
         b.glow = 1.2;
         b.glowCol = '#e0503a';
@@ -722,7 +784,7 @@
         setTimeout(sfxThud, 90);
         loseToken();
         G.shake = 0.6;
-        floater(type ? 'ちがう' : 'からっぽ', b.x + CW / 2, b.y + CH * 0.45, '#ffd7cc', 30, 1.0, -24);
+        floater(type ? 'ちがう' : 'からっぽ', b.x + b.w / 2, b.y + b.h * 0.45, '#ffd7cc', 30, 1.0, -24);
         if (c.pat <= 0) timeoutCustomer(c);
       }
 
@@ -731,6 +793,8 @@
         if (i < 0) return;
         G.queue.splice(i, 1);
         G.timeouts++;
+        G.misses.push({ kind: 'late', c: snap(c), want: c.box ? c.box.n : 0 });
+        hintOnce('lose', '湯札が3枚なくなると店じまい');
         G.combo = 0;
         const b = c.box;
         if (b) b.occ = null;
@@ -739,10 +803,14 @@
         c.mood = 'angry';
         G.exiting.push({ c, t: 0, life: 1.6, kind: 'angry', say: '怒って帰った', fromX: c.x });
         G.hold = 0.7;
-        floater('苦情', c.x, BASE_Y - 200 * c.sc, '#ffb4a0', 36, 1.2);
+        floater('苦情', c.x, BASE_Y - 200 * c.sc * PS, '#ffb4a0', 36, 1.2);
         sfxThud();
         G.shake = 0.7;
         loseToken();
+      }
+
+      function snap(c) {
+        return { coat: c.coat, head: c.head, item: c.item, shoe: c.shoe };
       }
 
       function loseToken() {
@@ -793,10 +861,23 @@
         res = { cleared, score: G.score, bonus, total, isNew, rank: rankFor(total), served: G.served, mistakes: G.mistakes, timeouts: G.timeouts, maxCombo: G.maxCombo };
         state = 'over';
         overT = 0;
+        res.pic = null;
+        try {
+          res.pic = makePicture();
+        } catch (e) {
+          /* 絵が描けなくても、文は送る */
+        }
         try {
           if (window.parent !== window) {
             const text = '下足番 ' + total + '点（' + RANKS[res.rank].name + '）\n' + gesoRemark(res);
-            window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
+            const msg = { type: 'arcade:result', slug: SLUG, text };
+            try {
+              if (res.pic) {
+                const url = res.pic.toDataURL('image/jpeg', 0.85);
+                if (url.length < 800000) msg.image = url;
+              }
+            } catch (e) {}
+            window.parent.postMessage(msg, location.origin);
           }
         } catch (e) {
           /* not embedded on the site */
@@ -805,13 +886,125 @@
         for (const b of G.boxes) closeBox(b);
       }
 
+      // ---------- 送る絵（その回に起きたこと） ----------
+      function bigShoes(type, x, y, k) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(k, k);
+        ctx.fillStyle = 'rgba(25,14,6,0.3)';
+        ell(2, 1, 42, 6);
+        ctx.fill();
+        shoePair(type, 1);
+        ctx.restore();
+      }
+      function speech(str, x, y, size) {
+        ctx.font = '800 ' + size + 'px ' + SANS;
+        const w = ctx.measureText(str).width + size * 1.4;
+        rr(x, y, w, size * 2, size * 0.7);
+        fillC('#fbf3de');
+        ctx.beginPath();
+        ctx.moveTo(x + 6, y + size * 1.2);
+        ctx.lineTo(x - size * 0.9, y + size * 2.3);
+        ctx.lineTo(x + size * 1.3, y + size * 1.9);
+        fillC('#fbf3de');
+        text(str, x + w / 2, y + size + 2, size, '#3a2414', 'center', SANS, '800');
+      }
+      // 開いた下足箱の中の靴
+      function openShelf(x, y, w, h, n, type, k) {
+        rr(x - 18, y - 18, w + 36, h + 36, 14);
+        fillC('#6c4627');
+        rr(x, y, w, h, 6);
+        fillC('#2a1a0e');
+        ctx.fillStyle = '#5a3d22';
+        ctx.fillRect(x, y + h - 70, w, 70);
+        if (type) bigShoes(type, x + w / 2, y + h - 40, k);
+        rr(x + w / 2 - 70, y - 40, 140, 96, 8);
+        fillC('#e0bf85');
+        text(NUMS[n] || '', x + w / 2, y + 10, 60, '#2b190c', 'center', SERIF, '900');
+      }
+      function makePicture() {
+        const cv = document.createElement('canvas');
+        cv.width = 1280;
+        cv.height = 800;
+        const main = ctx;
+        ctx = cv.getContext('2d');
+        try {
+          // 玄関の壁と床
+          ctx.fillStyle = '#d3bd92';
+          ctx.fillRect(0, 0, 1280, 800);
+          ctx.fillStyle = '#6a4a2c';
+          ctx.fillRect(0, 440, 1280, 210);
+          ctx.strokeStyle = 'rgba(25,10,0,0.3)';
+          ctx.lineWidth = 3;
+          for (let x = 40; x < 1280; x += 84) {
+            ctx.beginPath();
+            ctx.moveTo(x, 446);
+            ctx.lineTo(x, 650);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#7d766a';
+          ctx.fillRect(0, 650, 1280, 150);
+          for (let i = 0; i < 8; i++) {
+            ctx.fillStyle = '#233a5c';
+            ctx.fillRect(i * 160 + 4, 0, 152, 66);
+            ctx.fillStyle = '#e8dcc0';
+            ctx.fillRect(i * 160 + 4, 58, 152, 6);
+          }
+          // いちばん最後の「ちがう靴」を主役に。なければ待たせた人
+          const wrongs = G.misses.filter((m) => m.kind === 'wrong');
+          const m = wrongs.filter((x) => x.gave && x.gave !== x.c.shoe).pop() || wrongs.pop() || G.misses[G.misses.length - 1];
+          const score = String(res.total);
+          if (m) {
+            const gave = m.kind === 'wrong' ? m.gave : null;
+            const c = { coat: m.c.coat, head: m.c.head, item: m.c.item, shoe: gave || m.c.shoe, shoesOn: !!gave };
+            const px = 260;
+            drawPerson(c, { x: px, y: 700, s: 2.7, mode: 'in', mood: m.kind === 'late' ? 'angry' : 'sad', walk: 0 });
+            // 足もとを大きく
+            if (gave) bigShoes(gave, px + 6, 708, 3.1);
+            const same = gave === m.c.shoe;
+            const words = m.kind === 'late' ? 'まだかい！' : gave ? (same ? '似てるけど、ちがう' : 'これ、わたしの…？') : 'わたしの靴は？';
+            speech(words, 372, 150, 38);
+            openShelf(850, 340, 330, 270, m.want, m.c.shoe, 4.2);
+            text('本当の靴はここ', 1015, 690, 40, '#fff6dc', 'center', SANS, '800');
+            if (m.kind === 'wrong') text((NUMS[m.opened] || '') + 'の箱を開けた', 640, 752, 36, '#fff6dc', 'center', SANS, '800');
+            else text('待たせすぎた', 640, 752, 36, '#fff6dc', 'center', SANS, '800');
+            text(score + '点', 660, 320, score.length > 4 ? 88 : 104, '#3a2414', 'center', SERIF, '900');
+          } else {
+            const list = G.returned.slice(-24);
+            const per = list.length > 12 ? Math.ceil(list.length / 2) : Math.max(1, list.length);
+            const rows = Math.ceil(list.length / per);
+            const step = Math.min(200, 1220 / per);
+            list.forEach((t, i) => {
+              const row = Math.floor(i / per);
+              const inRow = Math.min(per, list.length - row * per);
+              const x = 640 + ((i % per) - (inRow - 1) / 2) * step;
+              bigShoes(t, x, rows > 1 ? 560 + row * 160 : 690, Math.min(2.8, step / 66));
+            });
+            text(score + '点', 640, 205, 150, '#3a2414', 'center', SERIF, '900');
+            text(res.served + '足、ぜんぶ持ち主へ', 640, 340, 54, '#8c2f28', 'center', SERIF, '900');
+          }
+        } finally {
+          ctx = main;
+        }
+        return cv;
+      }
+
       // ---------- input ----------
       function btnRects() {
+        const mute = TALL ? { x: 644, y: 128, w: 60, h: 60 } : { x: 668, y: 134, w: 44, h: 44 };
+        if (TALL) {
+          return {
+            start: { x: 120, y: H - 138, w: 480, h: 110 },
+            mute,
+            again: { x: 80, y: H - 260, w: 560, h: 116 },
+            title: { x: 180, y: H - 128, w: 360, h: 96 },
+          };
+        }
         return {
-          start: { x: 210, y: 786, w: 300, h: 84 },
-          mute: { x: 668, y: 134, w: 44, h: 44 },
+          start: { x: 210, y: 892, w: 300, h: 60 },
+          mute,
           again: { x: 190, y: 700, w: 340, h: 84 },
-          title: { x: 250, y: 804, w: 220, h: 56 },
+          title: { x: 250, y: 804, w: 220, h: 62 },
         };
       }
       function inRect(p, r, pad) {
@@ -830,7 +1023,7 @@
         if (!G) return null;
         for (const b of G.boxes) {
           if (!b.active) continue;
-          if (p.x >= b.x && p.x < b.x + CW && p.y >= b.y && p.y < b.y + CH) return b;
+          if (p.x >= b.x && p.x < b.x + b.w && p.y >= b.y && p.y < b.y + b.h) return b;
         }
         return null;
       }
@@ -838,13 +1031,14 @@
         state = 'title';
         G = null;
         titleCust = null;
+        layout();
       }
       canvas.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         ensureAudio();
         const p = toLogical(e);
         const r = btnRects();
-        if ((state === 'title' || state === 'playing') && inRect(p, r.mute, 6)) {
+        if ((state === 'title' || state === 'playing') && inRect(p, r.mute, TALL ? 16 : 6)) {
           setMuted(!muted);
           if (!muted) sfxPing();
           return;
@@ -1598,7 +1792,7 @@
         const p = G ? progress() : 0.05;
         // wall
         ctx.fillStyle = '#d3bd92';
-        ctx.fillRect(0, 0, W, 960);
+        ctx.fillRect(0, 0, W, H);
         // plaster speckle (static pseudo-random)
         ctx.fillStyle = 'rgba(120,88,40,0.07)';
         let s = 17;
@@ -1606,54 +1800,56 @@
           s = (s * 9301 + 49297) % 233280;
           const x = (s / 233280) * W;
           s = (s * 9301 + 49297) % 233280;
-          const y = 118 + (s / 233280) * 800;
+          const y = 118 + (s / 233280) * (H - 160);
           ctx.fillRect(x, y, 3, 2);
         }
         // wainscot (lower wall panel) behind stage
+        const wy = BASE_Y - 90 * PS;
         ctx.fillStyle = '#6a4a2c';
-        ctx.fillRect(0, 262, W, 92);
+        ctx.fillRect(0, wy, W, BASE_Y + 2 - wy);
         ctx.fillStyle = '#7b5835';
-        ctx.fillRect(0, 262, W, 5);
+        ctx.fillRect(0, wy, W, 5);
         ctx.strokeStyle = 'rgba(25,10,0,0.28)';
         ctx.lineWidth = 2;
         for (let x = 30; x < W; x += 52) {
           ctx.beginPath();
-          ctx.moveTo(x, 267);
-          ctx.lineTo(x, 354);
+          ctx.moveTo(x, wy + 5);
+          ctx.lineTo(x, BASE_Y + 2);
           ctx.stroke();
         }
         // stone floor strip
+        const fy = BASE_Y + 2;
         ctx.fillStyle = '#7d766a';
-        ctx.fillRect(0, 354, W, 42);
+        ctx.fillRect(0, fy, W, 42);
         ctx.fillStyle = 'rgba(0,0,0,0.12)';
-        ctx.fillRect(0, 354, W, 4);
+        ctx.fillRect(0, fy, W, 4);
         ctx.strokeStyle = 'rgba(30,24,14,0.22)';
         ctx.lineWidth = 2;
         for (let x = 20; x < W; x += 74) {
           ctx.beginPath();
-          ctx.moveTo(x, 358);
-          ctx.lineTo(x - 10, 394);
+          ctx.moveTo(x, fy + 4);
+          ctx.lineTo(x - 10, fy + 40);
           ctx.stroke();
         }
-        // lantern glow
-        for (const lx of [150, 560]) {
-          const g = ctx.createRadialGradient(lx, 150, 6, lx, 150, 190);
+        // paper lanterns
+        const ly = TALL ? Math.max(176, BASE_Y - 205 * PS) : 168;
+        const lk = TALL ? 1.25 : 1;
+        for (const lx of [TALL ? 100 : 150, 560]) {
+          const g = ctx.createRadialGradient(lx, ly - 18, 6, lx, ly - 18, 190);
           g.addColorStop(0, 'rgba(255,214,130,0.55)');
           g.addColorStop(1, 'rgba(255,214,130,0)');
           ctx.fillStyle = g;
-          ctx.fillRect(lx - 200, 0, 400, 360);
-        }
-        // paper lanterns
-        for (const lx of [150, 560]) {
+          ctx.fillRect(lx - 200, ly - 170, 400, 360);
           const sw = Math.sin(titleT * 1.3 + lx) * 1.5;
           ctx.strokeStyle = '#3a2a1c';
           ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.moveTo(lx, 118);
-          ctx.lineTo(lx + sw, 140);
+          ctx.lineTo(lx + sw, ly - 28);
           ctx.stroke();
           ctx.save();
-          ctx.translate(lx + sw, 168);
+          ctx.translate(lx + sw, ly);
+          ctx.scale(lk, lk);
           ell(0, 0, 21, 27);
           fillC('#f1c98b');
           ctx.strokeStyle = 'rgba(150,70,30,0.55)';
@@ -1668,6 +1864,11 @@
           rr(-10, 24, 20, 6, 2);
           fillC('#3a2a1c');
           ctx.restore();
+        }
+        if (TALL) {
+          // 天井が高いときは、壁の時計
+          if (BASE_Y - 232 * PS > 250) drawWallClock(377, (130 + BASE_Y - 232 * PS) / 2);
+          return;
         }
         // floor of the cabinet area (below)
         const cap = G ? capacity() : CAPS[0];
@@ -1686,6 +1887,32 @@
         }
         void floorTop;
         void p;
+      }
+
+      function drawWallClock(x, y) {
+        const m = 960 + (G && state !== 'title' ? progress() * 480 : 0);
+        ell(x, y, 58, 58);
+        fillC('#3b2616');
+        ell(x, y, 48, 48);
+        fillC('#f4ead0');
+        ctx.strokeStyle = '#3a2414';
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(x + Math.sin(a) * 39, y - Math.cos(a) * 39);
+          ctx.lineTo(x + Math.sin(a) * 44, y - Math.cos(a) * 44);
+          ctx.stroke();
+        }
+        [[((m / 60) % 12) / 12, 24, 6], [(m % 60) / 60, 36, 4]].forEach((hand) => {
+          const a = hand[0] * Math.PI * 2;
+          ctx.lineWidth = hand[2];
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + Math.sin(a) * hand[1], y - Math.cos(a) * hand[1]);
+          ctx.stroke();
+        });
       }
 
       function drawWallDecor(fx) {
@@ -1780,6 +2007,10 @@
         const sway = G ? G.curtainSway : 0;
         const x0 = 336;
         const w = 82;
+        ctx.save();
+        ctx.translate(x0 + w / 2, BASE_Y + 2);
+        ctx.scale(PS, PS);
+        ctx.translate(-(x0 + w / 2), -354);
         // frame
         ctx.fillStyle = '#2a1a0e';
         ctx.fillRect(x0 - 10, 126, w + 20, 232);
@@ -1809,15 +2040,14 @@
         ctx.arc(x0 + w / 2, 190, 21, 0, Math.PI * 2);
         fillC('#f3ead2');
         text('ゆ', x0 + w / 2, 192, 30, '#8f2f28', 'center', SERIF);
-        // steam from top
+        ctx.restore();
       }
 
       function drawCabinetFrame() {
-        const cap = G ? capacity() : CAPS[0];
-        const x = 24;
-        const y = 392;
-        const w = cap.cols * CW + 48;
-        const h = cap.rows * CH + 28;
+        const x = TALL ? 6 : 24;
+        const y = cab.y - (TALL ? 16 : 20);
+        const w = TALL ? 708 : cab.cols * CW + 48;
+        const h = cab.rows * cab.h + (TALL ? 26 : 28);
         ctx.fillStyle = 'rgba(0,0,0,0.25)';
         rr(x + 4, y + 8, w, h, 10);
         ctx.fill();
@@ -1838,11 +2068,16 @@
         const a = easeOutBack(b.appear);
         if (b.appear <= 0.01) return;
         const sh = b.shake > 0 ? Math.sin(b.shake * 40) * 4 * b.shake : 0;
-        const bx = b.x + 5 + sh;
-        const by = b.y + 5;
-        const w = CW - 10;
-        const h = CH - 10;
+        // 中身は 156×126 くらいの寸法で描いて、箱の大きさに合わせて拡大する
+        const k = Math.min(b.w / CW, b.h / CH);
+        const bx = 5 + sh;
+        const by = 5;
+        const w = b.w / k - 10;
+        const h = b.h / k - 10;
+        const big = TALL ? 1.4 : 0.95; // 靴の大きさ
         ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.scale(k, k);
         ctx.globalAlpha = clamp(b.appear * 1.4, 0, 1);
         if (b.appear < 1) {
           ctx.translate(bx + w / 2, by + h / 2);
@@ -1881,7 +2116,7 @@
           ctx.fillStyle = 'rgba(255,220,170,0.12)';
           ctx.fillRect(bx, by + h - 24, w, 2);
           const r = b.reveal;
-          const fx = bx + w * 0.3;
+          const fx = bx + w * (TALL ? 0.36 : 0.3);
           const sx = bx + w * 0.3 + 40;
           if (r) {
             if (r.mode === 'in') {
@@ -1889,8 +2124,8 @@
               const yy = by + h - 14 - (1 - dt) * 70;
               ctx.save();
               ctx.globalAlpha *= clamp((r.t - 0.05) / 0.12, 0, 1);
-              ctx.translate(fx + 22, yy);
-              shoePair(r.type, 0.95);
+              ctx.translate(fx + (TALL ? 30 : 22), yy);
+              shoePair(r.type, big);
               ctx.restore();
               if (r.cust) {
                 // little portrait card
@@ -1915,7 +2150,7 @@
               ctx.save();
               ctx.globalAlpha *= 1 - easeInOut((r.t - 0.35) / 0.45);
               ctx.translate(fx + 40, by + h - 14 - easeOut(k) * 26);
-              shoePair(r.type, 0.95);
+              shoePair(r.type, big);
               ctx.restore();
             } else if (r.mode === 'wrong') {
               if (r.type) {
@@ -1923,11 +2158,11 @@
                 ctx.save();
                 ctx.translate(fx + 40, by + h - 14);
                 ctx.scale(0.4 + 0.6 * k, 0.4 + 0.6 * k);
-                shoePair(r.type, 0.95);
+                shoePair(r.type, big);
                 ctx.restore();
               } else {
-                ctx.fillStyle = 'rgba(255,220,170,0.35)';
-                ctx.font = '700 15px ' + SANS;
+                ctx.fillStyle = 'rgba(255,220,170,0.5)';
+                ctx.font = '700 ' + (TALL ? 24 : 15) + 'px ' + SANS;
                 ctx.textAlign = 'center';
                 ctx.fillText('からっぽ', bx + w / 2 + 14, by + h / 2 + 6);
               }
@@ -1966,6 +2201,12 @@
           // wooden tag
           const tx = w / 2;
           const ty = 44;
+          if (TALL) {
+            // 木札を大きく
+            ctx.translate(tx, 8);
+            ctx.scale(1.35, 1.35);
+            ctx.translate(-tx, -8);
+          }
           ctx.strokeStyle = '#8f3326';
           ctx.lineWidth = 2;
           ctx.beginPath();
@@ -2029,9 +2270,10 @@
       }
 
       function drawBubble(str, x, y, color) {
-        ctx.font = '700 20px ' + SANS;
+        const fs = TALL ? 28 : 20;
+        ctx.font = '700 ' + fs + 'px ' + SANS;
         const w = ctx.measureText(str).width + 28;
-        const h = 36;
+        const h = fs + 16;
         const bx = clamp(x - w / 2, 8, W - w - 8);
         ctx.fillStyle = 'rgba(40,20,8,0.25)';
         rr(bx + 2, y + 3, w, h, 12);
@@ -2041,13 +2283,13 @@
         ctx.strokeStyle = color || '#6a4a2a';
         ctx.lineWidth = 2;
         ctx.stroke();
-        text(str, bx + w / 2, y + h / 2 + 1, 20, color || '#3a2414', 'center');
+        text(str, bx + w / 2, y + h / 2 + 1, fs, color || '#3a2414', 'center');
       }
 
       function drawPatience(c, x, s, idx) {
-        const w = [90, 64, 48][idx] || 48;
-        const h = 12;
-        const y = 368;
+        const w = ([90, 64, 48][idx] || 48) * (TALL ? 1.2 : 1);
+        const h = TALL ? 16 : 12;
+        const y = BASE_Y + 16;
         const bx = x - w / 2;
         const frac = clamp(c.pat / c.patMax, 0, 1);
         ctx.fillStyle = 'rgba(0,0,0,0.35)';
@@ -2083,7 +2325,7 @@
         if (a && a.opened && !a.closed) {
           const b = a.b;
           const sx = a.c.x;
-          const ex = b.x + CW / 2;
+          const ex = b.x + b.w / 2;
           const ey = b.y + 8;
           ctx.save();
           ctx.setLineDash([6, 8]);
@@ -2092,7 +2334,7 @@
           ctx.lineWidth = 3.5;
           ctx.beginPath();
           ctx.moveTo(sx, BASE_Y + 8);
-          ctx.quadraticCurveTo((sx + ex) / 2, 392, ex, ey);
+          ctx.quadraticCurveTo((sx + ex) / 2, BASE_Y + 40, ex, ey);
           ctx.stroke();
           ctx.restore();
         }
@@ -2103,22 +2345,22 @@
           if (G.arrival.opened && G.arrival.t < 2.2) glow = 1;
           if (glow) {
             ctx.save();
-            const g = ctx.createRadialGradient(c.x, BASE_Y - 90, 10, c.x, BASE_Y - 90, 130);
+            const g = ctx.createRadialGradient(c.x, BASE_Y - 90 * PS, 10, c.x, BASE_Y - 90 * PS, 130 * PS);
             g.addColorStop(0, 'rgba(255,214,130,0.55)');
             g.addColorStop(1, 'rgba(255,214,130,0)');
             ctx.fillStyle = g;
-            ctx.fillRect(c.x - 140, BASE_Y - 230, 280, 260);
+            ctx.fillRect(c.x - 140 * PS, BASE_Y - 230 * PS, 280 * PS, 260 * PS);
             ctx.restore();
           }
-          drawPerson(c, { x: c.x, y: BASE_Y, s: 1, mode: 'in', mood: 'neutral', walk: c.walk, alpha: 1 });
+          drawPerson(c, { x: c.x, y: BASE_Y, s: PS, mode: 'in', mood: 'neutral', walk: c.walk, alpha: 1 });
         }
         // queue (back to front so the front one overlaps)
         for (let i = G.queue.length - 1; i >= 0; i--) {
           const c = G.queue[i];
           const bowAnim = 0;
-          drawPerson(c, { x: c.x, y: BASE_Y, s: c.sc, mode: 'out', mood: c.mood, bow: bowAnim, walk: c.walk, alpha: clamp(c.emerge * 1.5, 0, 1) });
+          drawPerson(c, { x: c.x, y: BASE_Y, s: c.sc * PS, mode: 'out', mood: c.mood, bow: bowAnim, walk: c.walk, alpha: clamp(c.emerge * 1.5, 0, 1) });
           drawPatience(c, c.x, c.sc, i);
-          if (c.sayT > 0) drawBubble(c.say, c.x + 20, BASE_Y - 224 * c.sc, '#a2362a');
+          if (c.sayT > 0) drawBubble(c.say, c.x + 20, BASE_Y - 224 * c.sc * PS, '#a2362a');
         }
         // exiting: they step down toward the viewer and fade, drawn in front of the queue
         for (const e of G.exiting) {
@@ -2148,8 +2390,8 @@
             al = 1 - easeInOut(Math.max(0, m - 0.4) / 0.6);
             wk = e.t * 1.6;
           }
-          drawPerson(c, { x, y, s: sc, mode: 'out', mood: e.kind === 'happy' ? 'happy' : 'angry', bow, walk: wk, alpha: al });
-          if (e.t < 1.3) drawBubble(e.say, x + 12, y - 224 * sc, e.kind === 'happy' ? '#3a2414' : '#a2362a');
+          drawPerson(c, { x, y, s: sc * PS, mode: 'out', mood: e.kind === 'happy' ? 'happy' : 'angry', bow, walk: wk, alpha: al });
+          if (e.t < 1.3) drawBubble(e.say, x + 12, y - 224 * sc * PS, e.kind === 'happy' ? '#3a2414' : '#a2362a');
         }
         if (G.queue.length === 0 && G.t > 6) {
           // empty counter hint
@@ -2162,10 +2404,11 @@
           ctx.globalAlpha = 0.5 + pulse * 0.5;
           ctx.fillStyle = '#a2362a';
           const ax = f.x;
+          const ay = BASE_Y - 205 * f.sc * PS;
           ctx.beginPath();
-          ctx.moveTo(ax - 9, 130 + pulse * 3);
-          ctx.lineTo(ax + 9, 130 + pulse * 3);
-          ctx.lineTo(ax, 142 + pulse * 3);
+          ctx.moveTo(ax - 12, ay + pulse * 3);
+          ctx.lineTo(ax + 12, ay + pulse * 3);
+          ctx.lineTo(ax, ay + 15 + pulse * 3);
           ctx.closePath();
           ctx.fill();
           ctx.restore();
@@ -2240,7 +2483,7 @@
         const clockStr = hh + ':' + (mm < 10 ? '0' : '') + mm;
         text(clockStr, 112, 52, 46, cream, 'center', SERIF, '700');
         const phase = p < 0.25 ? '夕方' : p < 0.625 ? '宵' : '夜ふけ';
-        text(phase, 112, 88, 18, '#c8d4e6', 'center', SERIF);
+        text(phase, 112, 88, TALL ? 26 : 18, '#c8d4e6', 'center', SERIF);
         // score
         text('' + G.score, 360, 50, 44, cream, 'center', SERIF, '700');
         if (G.combo >= 2) {
@@ -2248,10 +2491,10 @@
           ctx.save();
           ctx.translate(360, 90);
           ctx.scale(pop, pop);
-          text(G.combo + '連続  ×' + (1 + Math.min(G.combo - 1, 10) * 0.1).toFixed(1), 0, 0, 20, '#ffd48a', 'center', SANS, '800');
+          text(G.combo + '連続  ×' + (1 + Math.min(G.combo - 1, 10) * 0.1).toFixed(1), 0, 0, TALL ? 28 : 20, '#ffd48a', 'center', SANS, '800');
           ctx.restore();
         } else {
-          text('点', 360, 88, 16, '#c8d4e6', 'center', SERIF);
+          text('点', 360, 88, TALL ? 26 : 16, '#c8d4e6', 'center', SERIF);
         }
         // tokens
         for (let i = 0; i < 3; i++) {
@@ -2321,6 +2564,10 @@
         const r = btnRects().mute;
         const cx = r.x + r.w / 2;
         const cy = r.y + r.h / 2;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(r.w / 44, r.w / 44);
+        ctx.translate(-cx, -cy);
         ctx.beginPath();
         ctx.arc(cx, cy, 20, 0, Math.PI * 2);
         fillC('rgba(58,36,20,0.85)');
@@ -2336,6 +2583,7 @@
           ctx.lineTo(cx + 14, cy - 14);
           ctx.stroke();
         }
+        ctx.restore();
       }
 
       function drawNotice() {
@@ -2346,8 +2594,9 @@
         const outK = k > 0.8 ? 1 - (k - 0.8) / 0.2 : 1;
         ctx.save();
         ctx.globalAlpha = clamp(outK, 0, 1);
-        ctx.translate(W / 2, 250);
-        ctx.scale(inK, inK);
+        ctx.translate(W / 2, TALL ? (130 + BASE_Y) / 2 + 20 : 250);
+        const ns = TALL ? 1.3 : 1;
+        ctx.scale(inK * ns, inK * ns);
         ctx.fillStyle = 'rgba(30,14,4,0.35)';
         rr(-186 + 4, -44 + 6, 372, 96, 6);
         ctx.fill();
@@ -2358,7 +2607,7 @@
         rr(-178, -36, 356, 80, 4);
         ctx.stroke();
         text(n.text, 0, -8, 40, '#7a2a1c', 'center', SERIF, '900');
-        text(n.sub, 0, 26, 18, '#3a2414', 'center', SERIF);
+        text(n.sub, 0, 26, TALL ? 22 : 18, '#3a2414', 'center', SERIF);
         ctx.restore();
       }
 
@@ -2367,7 +2616,23 @@
         const a = clamp((p - 0.1) / 0.9, 0, 1) * 0.26;
         if (a <= 0.005) return;
         ctx.fillStyle = 'rgba(14,22,52,' + a + ')';
-        ctx.fillRect(0, 120, W, 840);
+        ctx.fillRect(0, 120, W, H - 120);
+      }
+
+      function drawHint() {
+        const h = G.hint;
+        if (!h || h.t > h.life || state !== 'playing') return;
+        const fs = TALL ? 30 : 21;
+        ctx.save();
+        ctx.globalAlpha = clamp(Math.min(h.t * 4, (h.life - h.t) * 3), 0, 1);
+        ctx.font = '800 ' + fs + 'px ' + SANS;
+        const w = ctx.measureText(h.s).width + fs * 1.6;
+        const y = TALL ? 156 : 148;
+        const x = TALL ? W / 2 : 200; // 横長では右の吹き出しをよける
+        rr(x - w / 2, y - fs, w, fs * 2, fs);
+        fillC('rgba(30,14,4,0.88)');
+        text(h.s, x, y + 1, fs, '#fff1c0', 'center', SANS, '800');
+        ctx.restore();
       }
 
       // ---------- screens ----------
@@ -2403,10 +2668,12 @@
         }
         const tb = window.__titleBoxes;
         tb.forEach((b, i) => {
-          const ph = (titleT * 0.35 + i * 0.37) % 6;
-          b.open = ph < 0.4 ? Math.sin((ph / 0.4) * Math.PI) * 0.9 : 0;
-          b.reveal = ph < 0.4 ? { type: SHOES[i % SHOES.length], t: 0.6, mode: 'wrong' } : null;
+          // いくつかの扉が開いて、中の靴が見える
+          const ph = (titleT * 0.45 + ((i * 4) % 9) * 0.45) % 4;
+          b.open = i === 4 ? 1 : ph < 1.8 ? clamp(Math.min(ph / 0.25, (1.8 - ph) / 0.25), 0, 1) : 0;
+          b.reveal = b.open > 0 ? { type: SHOES[i % SHOES.length], t: 1, mode: 'wrong' } : null;
           b.target = 0;
+          placeBox(b);
           drawBox(b);
         });
         // title customer
@@ -2421,55 +2688,92 @@
           titleCust.shoe = pick(SHOES);
           titleCust.lastSwap = titleT;
         }
-        drawPerson(titleCust, { x: 200, y: BASE_Y, s: 1, mode: 'in', mood: 'happy', walk: 0, bow: Math.max(0, Math.sin(titleT * 1.5)) * 0.1 });
-        drawPerson(titleCust, { x: 560, y: BASE_Y, s: 0.9, mode: 'out', mood: 'happy', walk: 0 });
+        drawPerson(titleCust, { x: TALL ? 180 : 200, y: BASE_Y, s: PS, mode: 'in', mood: 'happy', walk: 0, bow: Math.max(0, Math.sin(titleT * 1.5)) * 0.1 });
+        drawPerson(titleCust, { x: 560, y: BASE_Y, s: 0.9 * PS, mode: 'out', mood: 'happy', walk: 0 });
         nightOverlayTitle();
         drawNoren();
         // title plate over noren
-        text('下 足 番', W / 2, 62, 58, '#f4ecd4', 'center', SERIF, '900');
-        text('げ そ く ば ん', W / 2, 98, 18, '#c8d4e6', 'center', SERIF);
-        // explanation card
-        const cx = 60;
-        const cy = 430;
-        const cw = W - 120;
-        const ch = 320;
-        ctx.fillStyle = 'rgba(25,12,4,0.45)';
-        rr(cx + 5, cy + 8, cw, ch, 8);
-        ctx.fill();
-        rr(cx, cy, cw, ch, 8);
-        fillC('#f4ead0');
-        ctx.strokeStyle = '#8c2f28';
-        ctx.lineWidth = 3;
-        rr(cx + 9, cy + 9, cw - 18, ch - 18, 5);
-        ctx.stroke();
-        text('十六時から零時まで、ひと晩の番台', W / 2, cy + 44, 24, '#8c2f28', 'center', SERIF, '900');
-        const lines = ['入ってきたお客の靴が、どの箱に入ったか', '覚えておこう。湯から上がったお客が来たら、', 'その箱をタップ。'];
-        lines.forEach((l, i) => text(l, W / 2, cy + 90 + i * 34, 22, '#3a2414', 'center', SANS, '700'));
-        const ly = cy + 90 + lines.length * 34 + 22;
-        text('まちがい・待たせすぎは湯札を一枚なくす。', W / 2, ly, 19, '#6b4a2a', 'center', SANS, '700');
-        text('湯札三枚で店じまい。', W / 2, ly + 28, 19, '#6b4a2a', 'center', SANS, '700');
-        text(best > 0 ? 'さいこう ' + best + ' 点' : 'まだ記録なし', W / 2, cy + ch - 36, 26, '#8c2f28', 'center', SERIF, '900');
+        text('下 足 番', W / 2, TALL ? 58 : 62, TALL ? 68 : 58, '#f4ecd4', 'center', SERIF, '900');
+        text('げ そ く ば ん', W / 2, 101, TALL ? 24 : 18, '#c8d4e6', 'center', SERIF);
         const r = btnRects();
+        const fs = TALL ? 32 : 23;
+        const ty = TALL ? r.start.y - 70 : 846;
+        outlined('お客の靴が入った箱を覚えて、', W / 2, ty - (TALL ? 22 : 16), fs, '#fff6dc', 'rgba(30,14,4,0.9)', SANS);
+        outlined('湯上がりには、その箱を開ける。', W / 2, ty + (TALL ? 22 : 16), fs, '#fff6dc', 'rgba(30,14,4,0.9)', SANS);
+        if (best > 0) {
+          if (TALL) {
+            // 玄関の床の札
+            rr(W / 2 - 130, BASE_Y + 6, 260, 40, 8);
+            fillC('#f4ead0');
+            text('さいこう ' + best + '点', W / 2, BASE_Y + 27, 28, '#8c2f28', 'center', SERIF, '900');
+          } else {
+            rr(562, 700, 136, 76, 8);
+            fillC('#f4ead0');
+            text('さいこう', 630, 722, 20, '#3a2414', 'center', SERIF, '900');
+            text(best + '点', 630, 753, 28, '#8c2f28', 'center', SERIF, '900');
+          }
+        }
         const pulse = 1 + Math.sin(titleT * 3.2) * 0.012;
         ctx.save();
         ctx.translate(r.start.x + r.start.w / 2, r.start.y + r.start.h / 2);
         ctx.scale(pulse, pulse);
         ctx.translate(-(r.start.x + r.start.w / 2), -(r.start.y + r.start.h / 2));
-        drawButton(r.start, 'はじめる', 38, '#8c2f28', '#e3c48a', '#f6ecd4');
+        drawButton(r.start, 'はじめる', TALL ? 52 : 36, '#8c2f28', '#e3c48a', '#f6ecd4');
         ctx.restore();
-        outlined('Enter / Space / タップ', W / 2, 900, 18, '#f4ecd4', 'rgba(30,14,4,0.8)', SANS);
-        outlined('1〜9・0 数字キーか矢印キー+Enter で箱を開ける   M 音', W / 2, 928, 16, '#e8dcc0', 'rgba(30,14,4,0.8)', SANS);
+        if (!TOUCH && !TALL) {
+          outlined('Enter で開始', 626, 916, 17, '#f4ecd4', 'rgba(30,14,4,0.8)', SANS);
+          outlined('M で音', 626, 940, 17, '#f4ecd4', 'rgba(30,14,4,0.8)', SANS);
+        }
         drawMuteButton();
       }
       function nightOverlayTitle() {
         ctx.fillStyle = 'rgba(14,22,52,0.12)';
-        ctx.fillRect(0, 120, W, 840);
+        ctx.fillRect(0, 120, W, H - 120);
+      }
+
+      function drawOverTall(k) {
+        const r = res;
+        const rk = RANKS[r.rank];
+        const top = 24;
+        const b = btnRects();
+        ctx.save();
+        ctx.globalAlpha = k;
+        rr(24, top, W - 48, H - top - 20, 20);
+        fillC('#f4ead0');
+        // 上から順に。あまった高さは絵に使う
+        const detail = 'お客 ' + r.served + '人・最長 ' + r.maxCombo + '連続';
+        const detail2 = 'まちがい ' + r.mistakes + '・待たせた ' + r.timeouts + (r.cleared && r.bonus > 0 ? '・湯札 +' + r.bonus : '');
+        const upper = 370;
+        const lower = 92;
+        const room = b.again.y - top - upper - lower - 36;
+        const ph = r.pic ? clamp(room, 0, 390) : 0;
+        const pad = Math.max(0, room - ph) / 2;
+        let y = top + pad;
+        text(r.cleared ? 'しまい湯' : '店じまい', W / 2, y + 62, 60, r.cleared ? '#8c2f28' : '#3a2e26', 'center', SERIF, '900');
+        text(r.cleared ? '零時、湯の火を落とした' : '湯札がなくなった', W / 2, y + 115, 28, '#6b4a2a', 'center', SERIF);
+        text(r.total + '点', W / 2, y + 200, 128, '#3a2414', 'center', SERIF, '900');
+        text(r.isNew ? 'さいこう記録！' : 'さいこう ' + best + '点', W / 2, y + 284, 30, '#8c2f28', 'center', SERIF, '900');
+        text(rk.name, W / 2, y + 340, 46, '#3a2414', 'center', SERIF, '900');
+        y += upper + 8;
+        if (ph > 150) {
+          const pw = ph * 1.6;
+          ctx.drawImage(r.pic, W / 2 - pw / 2, y, pw, ph);
+          y += ph;
+        } else y += Math.max(0, ph);
+        text(detail, W / 2, y + 38 + pad, 28, '#3a2414', 'center', SANS, '700');
+        text(detail2, W / 2, y + 76 + pad, 28, '#3a2414', 'center', SANS, '700');
+        ctx.restore();
+        if (overT > 0.5) {
+          drawButton(b.again, 'もう一度', 54, '#8c2f28', '#e3c48a', '#f6ecd4');
+          drawButton(b.title, 'タイトルへ', 34, '#4a3220', '#a57e44', '#f4ecd4');
+        }
       }
 
       function drawOver() {
         const k = easeOut(overT / 0.6);
         ctx.fillStyle = 'rgba(14,8,2,' + 0.62 * k + ')';
         ctx.fillRect(0, 0, W, H);
+        if (TALL) return drawOverTall(k);
         const r = res;
         const cx = 70;
         const cw = W - 140;
@@ -2512,7 +2816,7 @@
           const b = btnRects();
           drawButton(b.again, 'もう一度', 38, '#8c2f28', '#e3c48a', '#f6ecd4');
           drawButton(b.title, 'タイトルへ', 24, '#4a3220', '#a57e44', '#f4ecd4');
-          outlined('Enter / Space  もう一度     Esc  タイトル', W / 2, 900, 18, '#f4ecd4', 'rgba(30,14,4,0.85)', SANS);
+          if (!TOUCH) outlined('Enter / Space  もう一度     Esc  タイトル', W / 2, 900, 18, '#f4ecd4', 'rgba(30,14,4,0.85)', SANS);
         }
       }
 
@@ -2526,6 +2830,7 @@
         nightOverlay();
         drawHUD();
         drawNotice();
+        drawHint();
         // combo ring on queue? (kept minimal)
         if (G.queue.length === 0 && G.t > 1 && !G.arrival) {
           // quiet hint at the counter
@@ -2533,6 +2838,7 @@
       }
 
       function draw() {
+        layout();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.fillStyle = '#1c130c';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -2580,6 +2886,7 @@
           if (b) tapBox(b);
         },
         start: startGame,
+        picture: () => res && res.pic && res.pic.toDataURL('image/jpeg', 0.85),
         DUR,
       };
     </script>

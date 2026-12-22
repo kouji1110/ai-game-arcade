@@ -3,7 +3,7 @@ export interface Clue {
   after: string;
   x: number;
   y: number;
-  kind: 'cross' | 'under' | 'round' | 'faint' | 'clear';
+  kind: 'cross' | 'under' | 'round' | 'faint' | 'clear' | 'on' | 'stepped';
 }
 export interface YukiPuzzle {
   seed: number;
@@ -14,6 +14,7 @@ export interface YukiPuzzle {
   walkers: Record<string, { path: [number, number][]; at: number[] }>;
   man: [number, number] | null;
   porch: number | null;
+  glove: { x: number; y: number; turn: number } | null;
 }
 export const W: number;
 export const H: number;
@@ -21,10 +22,11 @@ export const SNOWMAN_R: number;
 export const MAX_LEVEL: number;
 export const DAILY_LEVELS: number[];
 export const BACK_FROM: string;
+export const GLOVE_FROM: string;
 export const HOMERS: string[];
 export function dailyLevels(ymd: string): number[];
 export function kindOf(id: string): string;
-export function params(level: number): { trails: number; snow: boolean; man: boolean; back: boolean; items: number };
+export function params(level: number): { trails: number; snow: boolean; man: boolean; back: boolean; glove: boolean; items: number };
 export function generate(seed: number, level: number): YukiPuzzle;
 export function broken(p: YukiPuzzle, order: string[]): Clue[];
 export function countOrders(p: YukiPuzzle, cap?: number): number;

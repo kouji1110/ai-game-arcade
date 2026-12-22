@@ -597,3 +597,62 @@ export function drawRest(c, W, H, n, time, night, all) {
   });
   draws.sort((a, b) => a.z - b.z).forEach((d) => d.f());
 }
+
+/** The picture to send: the clean room on the wall side, everyone who did it lined up in front, all of them me. */
+export function drawPhoto(c, W, H, room, state, { floor, used }) {
+  c.fillStyle = '#f3ead8';
+  c.fillRect(0, 0, W, H);
+  c.fillStyle = '#c98d55';
+  c.fillRect(0, H * 0.74, W, H * 0.26);
+  c.fillStyle = '#a56c3b';
+  c.fillRect(0, H * 0.74, W, 8);
+  // the room, framed like a photograph of itself
+  const s = Math.min((W * 0.8) / room.w, (H * 0.62) / room.h);
+  const w = s * room.w;
+  const h = s * room.h;
+  const ox = (W - w) / 2;
+  const oy = H * 0.05;
+  c.save();
+  rr(c, ox, oy, w, h, 18);
+  c.clip();
+  drawRoom(c, { s, ox, oy, W }, room, state, state, 1, { floor, time: 0, doorOpen: new Map(), strained: [], bumped: [], people: [], puffs: [], says: [] });
+  c.restore();
+  // sparkle on the clean floor
+  c.fillStyle = '#fffdf6';
+  for (let i = 0; i < room.wall.length; i++) {
+    if (room.wall[i] || (i * 7) % 5 !== 0) continue;
+    if (room.pieces.some((p, q) => p.off.some((o) => state.pieces[q] + o === i))) continue;
+    const x = ox + ((i % room.w) + 0.5) * s;
+    const y = oy + (Math.floor(i / room.w) + 0.5) * s;
+    c.beginPath();
+    for (let k = 0; k < 8; k++) {
+      const r = k % 2 ? s * 0.05 : s * 0.2;
+      c.lineTo(x + Math.cos((k * Math.PI) / 4) * r, y + Math.sin((k * Math.PI) / 4) * r);
+    }
+    c.fill();
+  }
+  const size = 300;
+  const gap = Math.min(230, (W - 200) / used);
+  const words = ['わたし', 'わたしも', '同じく', 'わたしです', '右に同じ'];
+  for (let i = 0; i < used; i++) {
+    const x = W / 2 + (i - (used - 1) / 2) * gap;
+    const y = H * 0.945;
+    drawMe(c, x, y, size, { color: COLORS[i % 5], face: 'D', happy: i % 2 === 0, num: 0 });
+    c.font = "900 34px 'Hiragino Sans', 'Noto Sans JP', sans-serif";
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    const t = used === 1 ? 'ぜんぶ、わたし' : words[i % 5];
+    const tw = c.measureText(t).width + 40;
+    const by = y - size * 0.98 - (i % 2) * 14;
+    c.fillStyle = '#0f1014';
+    rr(c, x - tw / 2, by - 30, tw, 60, 30);
+    c.fill();
+    c.beginPath();
+    c.moveTo(x - 12, by + 26);
+    c.lineTo(x + 12, by + 26);
+    c.lineTo(x, by + 46);
+    c.fill();
+    c.fillStyle = '#fffdf6';
+    c.fillText(t, x, by + 2);
+  }
+}

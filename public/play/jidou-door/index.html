@@ -36,16 +36,29 @@
       let offsetX = 0;
       let offsetY = 0;
 
+      // 画面に見えている範囲（論理座標）。世界は 540×960 で、足りない分は背景を広げる
+      let VH = H; // 見えている高さ
+      let VX = 0; // 左の端（横に広い画面では負の数）
+      let VW = W;
+      let OY = 0; // 縦に長い画面で、店から下を下げて、上に看板と夜空を入れる
+      let TALL = false;
+
       function resize() {
         const dpr = window.devicePixelRatio || 1;
         canvas.width = window.innerWidth * dpr;
         canvas.height = window.innerHeight * dpr;
-        scale = Math.min(canvas.width / W, canvas.height / H);
-        offsetX = (canvas.width - W * scale) / 2;
-        offsetY = (canvas.height - H * scale) / 2;
+        TALL = window.innerHeight / Math.max(1, window.innerWidth) > 1.45;
+        scale = Math.min(canvas.width / W, canvas.height / (TALL ? 860 : H));
+        VW = canvas.width / scale;
+        VH = canvas.height / scale;
+        VX = -(VW - W) / 2;
+        offsetX = -VX * scale;
+        offsetY = 0;
+        OY = TALL ? Math.max(0, Math.round((VH - H) * 0.85)) : 0;
       }
       window.addEventListener('resize', resize);
       resize();
+      const noHover = matchMedia('(hover: none) and (pointer: coarse)').matches; // 指の画面ではキーの案内を出さない
 
       // ---- Storage ----
       function load(key, fallback) {
@@ -128,6 +141,7 @@
       let keyHeld = new Set();
       let needRelease = false;
       const HOLD_KEYS = ['Space', 'Enter', 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'KeyJ', 'KeyF', 'KeyD', 'KeyK'];
+      let tryHold = false; // はじめの画面で、ドアを試している
       window.addEventListener('keydown', (e) => {
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Enter'].includes(e.code)) e.preventDefault();
         if (e.code === 'KeyM') {
@@ -140,6 +154,12 @@
           return;
         }
         if (e.repeat) return;
+        if (state === 'title' && HOLD_KEYS.includes(e.code) && e.code !== 'Space' && e.code !== 'Enter') {
+          keyHeld.add(e.code);
+          audio();
+          tryHold = true;
+          return;
+        }
         if (HOLD_KEYS.includes(e.code)) {
           keyHeld.add(e.code);
           press();
@@ -154,14 +174,41 @@
         e.preventDefault();
         pointerDown = true;
         const p = toLogical(e);
-        // sound toggle in the corner
-        if (state !== 'playing' && p.x > W - 90 && p.y > H - 70) {
-          soundOn = !soundOn;
-          save('sound', soundOn);
+        if (state === 'title') {
+          if (inRect(p, soundRect())) toggleSound();
+          else if (inRect(p, startRect())) {
+            audio();
+            startGame();
+            needRelease = true;
+          } else {
+            audio();
+            tryHold = true;
+          }
+          return;
+        }
+        if (state === 'over') {
+          if (inRect(p, soundRect())) toggleSound();
+          else if (inRect(p, retryRect())) press();
           return;
         }
         press();
       });
+      function toggleSound() {
+        soundOn = !soundOn;
+        save('sound', soundOn);
+      }
+      function inRect(p, r) {
+        return p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+      }
+      function startRect() {
+        return { x: 60, y: VH - 116, w: 420, h: 92 };
+      }
+      function retryRect() {
+        return { x: 60, y: VH - 184, w: 420, h: 92 };
+      }
+      function soundRect() {
+        return state === 'over' ? { x: 210, y: VH - 80, w: 120, h: 68 } : { x: 414, y: 14, w: 112, h: 68 };
+      }
       function up() {
         pointerDown = false;
         if (keyHeld.size === 0) release();
@@ -198,6 +245,7 @@
       }
       function release() {
         holding = false;
+        tryHold = false;
         needRelease = false;
       }
 
@@ -233,6 +281,10 @@
       let bubble = null; // manager's speech
       let hints = {};
       let hint = null;
+      let bumped = []; // ぶつかった人（待たせた長さは e.blocked）
+      let lastGuest = null; // さいごに通った人
+      let coldHint = 0;
+      let sendPhoto = null; // 防犯カメラの1枚
 
       const COATS = ['#3b5b7a', '#7a3b3b', '#4c6b47', '#6b5a3e', '#2f2f36', '#8a6d9a', '#a2643a', '#356d70', '#5d5f66'];
       const HAIRS = ['#1d1a18', '#2b2420', '#4a3a2c', '#8c8780', '#1d1a18'];
@@ -424,6 +476,10 @@
         bubble = null;
         hints = {};
         hint = null;
+        bumped = [];
+        lastGuest = null;
+        coldHint = 0;
+        sendPhoto = null;
         schedule = buildSchedule();
       }
 
@@ -460,8 +516,16 @@
           '「わたしは自動ドア」' + score + '点（' + where + '）\n' +
           'ぴったり ' + perfect + '回・ぶつけた ' + bumps + '回・入れたハト ' + pigeonsIn + '羽\n' +
           '店長「' + managerWord() + '」';
+        const message = { type: 'arcade:result', slug: SLUG, text };
         try {
-          if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
+          sendPhoto = makePhoto();
+          const image = sendPhoto.toDataURL('image/jpeg', 0.85);
+          if (image.length < 800000) message.image = image;
+        } catch (e) {
+          /* 絵が作れなくても、文は送る */
+        }
+        try {
+          if (window.parent !== window) window.parent.postMessage(message, location.origin);
         } catch (e) {
           /* not embedded on the site */
         }
@@ -484,6 +548,7 @@
         updateCars(dt);
         if (state !== 'playing') {
           door = Math.max(0, door - dt * 2.2);
+          if (state === 'title') updateTitle(dt);
           return;
         }
         t += dt;
@@ -543,6 +608,8 @@
           if (bubble.time <= 0) bubble = null;
         }
         updateHints();
+        if (!hint && coldHint === 0 && passes >= 1) coldHint = t + 4;
+        if (!hint && t < coldHint) hint = { text: '開けっぱなしは、店が冷えます' };
 
         if (temp <= TEMP_MIN) endGame('cold');
         else if (bumps >= 3) endGame('bumps');
@@ -646,6 +713,8 @@
                 e.bumped = true;
                 e.angry = 2;
                 bumps++;
+                e.bumpClock = clockText();
+                bumped.push(e);
                 score -= 5;
                 sfx.bump();
                 float(e.x, e.y - 30, 'ゴン', '#ff8a6a');
@@ -726,6 +795,7 @@
         } else if (!bubble && Math.random() < 0.4) say('ありがとうございましたー', 1.4);
         score += e.bumped ? 3 : gain;
         e.inside = !e.inside;
+        if (!e.bumped) lastGuest = { coat: e.coat, hair: e.hair, kind: e.kind, clock: clockText() };
       }
 
       function finishPath(e) {
@@ -759,42 +829,99 @@
       function updateCars(dt) {
         if (Math.random() < dt * 0.25) {
           const left = Math.random() < 0.5;
-          cars.push({ x: left ? -120 : W + 120, y: left ? 905 : 865, v: (left ? 1 : -1) * rnd(260, 380), color: pick(['#2b3440', '#5a2626', '#e2e2e2', '#3c4a3a']) });
+          const low = VH - OY > 925;
+          cars.push({ x: left ? VX - 120 : VX + VW + 120, y: left && low ? 905 : 864, v: (left ? 1 : -1) * rnd(260, 380), color: pick(['#2b3440', '#5a2626', '#e2e2e2', '#3c4a3a']) });
         }
         for (const c of cars) c.x += c.v * dt;
-        cars = cars.filter((c) => c.x > -200 && c.x < W + 200);
+        cars = cars.filter((c) => c.x > VX - 200 && c.x < VX + VW + 200);
       }
 
       // ---- Draw ----
+      const SANS = 'system-ui, sans-serif';
+      const SKY = '#141a30';
+      function write(g, s, x, y, size, color, align, weight) {
+        g.font = (weight || 800) + ' ' + size + 'px ' + SANS;
+        g.textAlign = align || 'center';
+        g.textBaseline = 'alphabetic';
+        g.fillStyle = color;
+        g.fillText(s, x, y);
+      }
+      function fit(g, s, x, y, size, max, color) {
+        g.font = '800 ' + size + 'px ' + SANS;
+        while (size > 20 && g.measureText(s).width > max) g.font = '800 ' + --size + 'px ' + SANS;
+        g.textAlign = 'center';
+        g.fillStyle = color;
+        g.fillText(s, x, y);
+      }
+      function box(g, x, y, w, h, r, color) {
+        g.fillStyle = color;
+        g.beginPath();
+        g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h);
+        g.fill();
+      }
+      function disc(g, x, y, rx, ry, color) {
+        g.fillStyle = color;
+        g.beginPath();
+        g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+        g.fill();
+      }
+
       function draw() {
         ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.fillStyle = '#14161a';
+        ctx.fillStyle = SKY;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
+        if (state === 'title') {
+          drawTitle();
+          return;
+        }
         ctx.save();
-        ctx.beginPath();
-        ctx.rect(0, 0, W, H);
-        ctx.clip();
+        ctx.translate(0, OY);
         drawWorld();
         ctx.restore();
-        if (state === 'title') drawTitle();
-        else if (state === 'over') drawOver();
+        if (state === 'over') drawOver();
         else drawHud();
       }
 
+      function drawSky(g, x, y, w, h) {
+        g.fillStyle = SKY;
+        g.fillRect(x, y, w, h);
+        for (let i = 0; i < 60; i++) {
+          const sx = x + ((i * 137.5) % w);
+          const sy = y + ((i * 71.3) % h);
+          g.fillStyle = i % 7 ? '#59607e' : '#c9cce0';
+          g.fillRect(sx, sy, i % 7 ? 2 : 3, i % 7 ? 2 : 3);
+        }
+      }
+      // 店の看板（このゲームだけのお店）
+      function drawSign(g, x, y, w, h) {
+        g.fillStyle = '#f3efe2';
+        g.fillRect(x, y, w, h);
+        g.fillStyle = '#f2d34b';
+        g.fillRect(x, y + h - h * 0.14, w, h * 0.14);
+        const mx = x + w / 2;
+        const size = Math.min(34, h * 0.5);
+        disc(g, mx - size * 3.4, y + h * 0.43, size * 0.45, size * 0.45, '#f2b91f');
+        disc(g, mx - size * 3.4 + size * 0.2, y + h * 0.43 - size * 0.14, size * 0.38, size * 0.38, '#f3efe2');
+        write(g, 'よなかマート', mx + size * 0.3, y + h * 0.43 + size * 0.36, size, '#23263a');
+      }
+
       function drawWorld() {
+        const L = VX;
+        const R = VX + VW;
+        const bottom = Math.max(H, VH - OY);
         // outside: sidewalk
         ctx.fillStyle = '#2a2d33';
-        ctx.fillRect(0, 412, W, 418);
+        ctx.fillRect(L, 412, VW, 418);
         ctx.strokeStyle = 'rgba(255,255,255,0.04)';
         ctx.lineWidth = 2;
         for (let y = 470; y < 830; y += 60) {
           ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(W, y);
+          ctx.moveTo(L, y);
+          ctx.lineTo(R, y);
           ctx.stroke();
         }
-        for (let x = 30; x < W; x += 60) {
+        for (let x = 30 - Math.ceil((30 - L) / 60) * 60; x < R; x += 60) {
           ctx.beginPath();
           ctx.moveTo(x, 412);
           ctx.lineTo(x, 830);
@@ -802,11 +929,11 @@
         }
         // curb and road
         ctx.fillStyle = '#3a3d44';
-        ctx.fillRect(0, 822, W, 12);
+        ctx.fillRect(L, 822, VW, 12);
         ctx.fillStyle = '#17191d';
-        ctx.fillRect(0, 834, W, 126);
+        ctx.fillRect(L, 834, VW, bottom - 834);
         ctx.fillStyle = '#4a4a3a';
-        for (let x = -20; x < W; x += 80) ctx.fillRect(x, 884, 40, 4);
+        for (let x = -20 - Math.ceil(-L / 80) * 80; x < R; x += 80) ctx.fillRect(x, 884, 40, 4);
         for (const c of cars) drawCar(c);
 
         // light from the store window
@@ -815,13 +942,13 @@
         g.addColorStop(0, 'rgba(255,236,190,' + 0.22 * glow + ')');
         g.addColorStop(1, 'rgba(255,236,190,0)');
         ctx.fillStyle = g;
-        ctx.fillRect(0, 412, W, 228);
+        ctx.fillRect(L, 412, VW, 228);
         if (door > 0) {
           const rg = ctx.createRadialGradient(DOOR_X, 412, 10, DOOR_X, 412, 120 + 120 * door);
           rg.addColorStop(0, 'rgba(255,230,170,' + 0.35 * door + ')');
           rg.addColorStop(1, 'rgba(255,230,170,0)');
           ctx.fillStyle = rg;
-          ctx.fillRect(0, 412, W, 320);
+          ctx.fillRect(L, 412, VW, 320);
         }
         // door mat
         ctx.fillStyle = '#3d3a36';
@@ -830,11 +957,17 @@
         ctx.lineWidth = 2;
         ctx.strokeRect(DOOR_X - 60, 414, 120, 40);
 
+        // 上: 夜空と看板
+        if (OY > 0) {
+          drawSky(ctx, L, -OY, VW, OY + 84);
+          const top = Math.max(84 - OY, 20);
+          if (84 - top >= 30) drawSign(ctx, L, top, VW, 84 - top);
+        }
         // inside
         ctx.fillStyle = '#efe8d6';
-        ctx.fillRect(0, 84, W, 316);
+        ctx.fillRect(L, 84, VW, 316);
         ctx.strokeStyle = 'rgba(0,0,0,0.05)';
-        for (let x = 0; x < W; x += 36) {
+        for (let x = -Math.ceil(-L / 36) * 36; x < R; x += 36) {
           ctx.beginPath();
           ctx.moveTo(x, 84);
           ctx.lineTo(x, 400);
@@ -842,17 +975,21 @@
         }
         // shelves
         const shelfColors = ['#d24a3a', '#e7b83f', '#4f8a5b', '#3e6fa3', '#f0ede5', '#a65b9b'];
-        for (const s of [
+        const shelves = [
           { x: 70, y: 140, w: 34, h: 170 },
           { x: 150, y: 140, w: 34, h: 170 },
           { x: 230, y: 140, w: 34, h: 130 },
-        ]) {
+        ];
+        for (let x = -60; x > L - 34; x -= 80) shelves.push({ x, y: 140, w: 34, h: 170 });
+        for (let x = 570; x < R; x += 80) shelves.push({ x, y: 140, w: 34, h: 170 });
+        for (const s of shelves) {
           ctx.fillStyle = '#b9b2a2';
           ctx.fillRect(s.x, s.y, s.w, s.h);
           for (let i = 0; i < s.h / 14 - 1; i++) {
-            ctx.fillStyle = shelfColors[(i + s.x) % shelfColors.length];
+            const k = Math.abs(s.x);
+            ctx.fillStyle = shelfColors[(i + k) % shelfColors.length];
             ctx.fillRect(s.x + 3, s.y + 4 + i * 14, 12, 9);
-            ctx.fillStyle = shelfColors[(i * 3 + s.x + 2) % shelfColors.length];
+            ctx.fillStyle = shelfColors[(i * 3 + k + 2) % shelfColors.length];
             ctx.fillRect(s.x + 19, s.y + 4 + i * 14, 12, 9);
           }
         }
@@ -868,21 +1005,20 @@
         ctx.fillRect(400, 150, 30, 150);
         ctx.fillStyle = '#2d2a26';
         ctx.fillRect(404, 190, 22, 16);
-        drawHuman({ x: 470, y: 220, heading: Math.PI, coat: '#2f6d4e', hair: '#2b2420', size: 1.05, walk: 0, lookAt: bubble ? { x: DOOR_X, y: DOOR_Y } : null, kind: 'staff' });
+        drawEntity({ x: 470, y: 220, heading: Math.PI, coat: '#2f6d4e', hair: '#2b2420', size: 1.05, walk: 0, lookAt: bubble ? { x: DOOR_X, y: DOOR_Y } : null, kind: 'staff' });
         // pigeons and people (inside first, so the wall covers them nicely)
         const sorted = entities.slice().sort((a, b) => a.y - b.y);
         for (const e of sorted) if (e.y < DOOR_Y) drawEntity(e);
 
         // wall + glass
         ctx.fillStyle = '#1e2126';
-        ctx.fillRect(0, 398, W, 14);
+        ctx.fillRect(L, 398, VW, 14);
         ctx.fillStyle = 'rgba(190,220,235,0.55)';
-        ctx.fillRect(0, 402, DOOR_X - 2 * GAP, 6);
-        ctx.fillRect(DOOR_X + 2 * GAP, 402, W - DOOR_X - 2 * GAP, 6);
+        ctx.fillRect(L, 402, DOOR_X - 2 * GAP - L, 6);
+        ctx.fillRect(DOOR_X + 2 * GAP, 402, R - DOOR_X - 2 * GAP, 6);
         // poster on the glass
         ctx.fillStyle = '#f2d34b';
         ctx.fillRect(DOOR_X - 118, 399, 40, 12);
-        ctx.fillStyle = '#f2d34b';
         ctx.fillRect(DOOR_X + 78, 399, 40, 12);
         // door frame track
         ctx.fillStyle = '#0f1114';
@@ -898,29 +1034,25 @@
         // sensor lamp
         ctx.fillStyle = holding ? '#ff6b3d' : '#4a2a22';
         ctx.beginPath();
-        ctx.arc(DOOR_X, 394, 4, 0, Math.PI * 2);
+        ctx.arc(DOOR_X, 394, TALL ? 6 : 4, 0, Math.PI * 2);
         ctx.fill();
 
         for (const e of sorted) if (e.y >= DOOR_Y) drawEntity(e);
 
         // warm air leaving
-        for (const w of wisps) {
-          ctx.fillStyle = 'rgba(255,240,210,' + 0.18 * w.life + ')';
-          ctx.beginPath();
-          ctx.arc(w.x, w.y, 6 + (1 - w.life) * 10, 0, Math.PI * 2);
-          ctx.fill();
-        }
+        for (const w of wisps) disc(ctx, w.x, w.y, 6 + (1 - w.life) * 10, 6 + (1 - w.life) * 10, 'rgba(255,240,210,' + Math.max(0, 0.18 * w.life) + ')');
 
         // floaters
         ctx.textAlign = 'center';
         for (const f of floaters) {
           ctx.globalAlpha = Math.min(1, f.life * 1.5);
-          ctx.font = 'bold 26px sans-serif';
+          ctx.font = 'bold 28px sans-serif';
           ctx.lineWidth = 5;
           ctx.strokeStyle = 'rgba(0,0,0,0.6)';
-          ctx.strokeText(f.text, f.x, f.y);
+          const fx = Math.max(80, Math.min(W - 80, f.x));
+          ctx.strokeText(f.text, fx, f.y);
           ctx.fillStyle = f.color;
-          ctx.fillText(f.text, f.x, f.y);
+          ctx.fillText(f.text, fx, f.y);
         }
         ctx.globalAlpha = 1;
 
@@ -930,20 +1062,16 @@
           const tw = ctx.measureText(bubble.text).width;
           const bx = Math.min(W - tw / 2 - 18, 455);
           const by = 140;
+          box(ctx, bx - tw / 2 - 14, by - 24, tw + 28, 38, 19, '#fff');
           ctx.fillStyle = '#fff';
-          ctx.strokeStyle = '#1c1a17';
-          ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.rect(bx - tw / 2 - 12, by - 22, tw + 24, 36);
-          ctx.fill();
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(462, by + 14);
+          ctx.moveTo(462, by + 12);
           ctx.lineTo(468, by + 30);
-          ctx.lineTo(476, by + 14);
+          ctx.lineTo(478, by + 12);
           ctx.fill();
+          ctx.textAlign = 'center';
           ctx.fillStyle = '#1c1a17';
-          ctx.fillText(bubble.text, bx, by + 4);
+          ctx.fillText(bubble.text, bx, by + 3);
         }
       }
 
@@ -967,14 +1095,25 @@
       }
 
       function drawEntity(e) {
-        if (e.kind === 'pigeon') return drawPigeon(e);
-        drawHuman(e);
-        if (e.angry > 0) {
-          ctx.fillStyle = '#ff8a6a';
-          ctx.font = 'bold 22px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('！', e.x + 18, e.y - 22);
+        ctx.save();
+        // 横に広い画面では、店の間口の外から少しずつ現れる
+        if (VX < -1 && e.kind !== 'staff') ctx.globalAlpha = Math.max(0, Math.min(1, Math.min(e.x + 30, W + 30 - e.x) / 60));
+        if (TALL) {
+          ctx.translate(e.x, e.y);
+          ctx.scale(1.25, 1.25);
+          ctx.translate(-e.x, -e.y);
         }
+        if (e.kind === 'pigeon') drawPigeon(e);
+        else {
+          drawHuman(e);
+          if (e.angry > 0) {
+            ctx.fillStyle = '#ff8a6a';
+            ctx.font = 'bold 24px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('！', e.x + 18, e.y - 22);
+          }
+        }
+        ctx.restore();
       }
 
       function drawHuman(e) {
@@ -1074,157 +1213,497 @@
       }
 
       function drawHud() {
-        ctx.fillStyle = '#14161a';
-        ctx.fillRect(0, 0, W, 84);
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#f3efe6';
-        ctx.font = 'bold 34px sans-serif';
-        ctx.fillText(clockText(), 20, 52);
-        ctx.font = '18px sans-serif';
-        ctx.fillStyle = '#b9b4aa';
-        ctx.fillText('朝6時まで', 22, 76);
+        ctx.fillStyle = 'rgba(16,19,34,0.94)';
+        ctx.fillRect(VX, 0, VW, 84);
+        write(ctx, clockText(), 20, 50, 36, '#f3efe6', 'left');
+        write(ctx, '朝6時まで', 20, 76, 21, '#c2bdb3', 'left', 500);
         // temperature
-        const tx = 150;
-        ctx.font = 'bold 24px sans-serif';
-        ctx.fillStyle = temp < 17.5 ? '#ff8a6a' : '#f3efe6';
-        ctx.fillText('店内 ' + temp.toFixed(1) + '℃', tx, 44);
-        ctx.fillStyle = '#33363d';
-        ctx.fillRect(tx, 56, 150, 10);
-        ctx.fillStyle = temp < 17.5 ? '#ff6b3d' : '#f0b24a';
-        ctx.fillRect(tx, 56, (150 * (temp - TEMP_MIN)) / (TEMP_START - TEMP_MIN), 10);
-        // bumps
-        ctx.font = 'bold 24px sans-serif';
-        ctx.textAlign = 'right';
-        ctx.fillStyle = '#f3efe6';
-        ctx.fillText(Math.max(0, Math.round(score)) + '点', W - 20, 44);
-        ctx.font = '18px sans-serif';
-        ctx.fillStyle = bumps > 0 ? '#ff8a6a' : '#b9b4aa';
-        ctx.fillText('ぶつけた ' + bumps + ' / 3', W - 20, 72);
+        const tx = 160;
+        const cold = temp < 17.5;
+        write(ctx, '店内 ' + temp.toFixed(1) + '℃', tx, 44, 25, cold ? '#ff8a6a' : '#f3efe6', 'left');
+        box(ctx, tx, 56, 160, 12, 6, '#3a3e4e');
+        const tw = (160 * (temp - TEMP_MIN)) / (TEMP_START - TEMP_MIN);
+        if (tw > 2) box(ctx, tx, 56, tw, 12, 6, cold ? '#ff6b3d' : '#f0b24a');
+        write(ctx, Math.max(0, Math.round(score)) + '点', W - 20, 44, 28, '#f3efe6', 'right');
+        write(ctx, 'ぶつけた ' + bumps + ' / 3', W - 20, 74, 21, bumps > 0 ? '#ff8a6a' : '#c2bdb3', 'right', 500);
 
         // hint at the bottom
         if (hint) {
           const e = hint.target;
-          ctx.strokeStyle = '#ffe08a';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(e.x, e.y, 30 + Math.sin(t * 6) * 3, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.fillStyle = 'rgba(20,22,26,0.92)';
-          ctx.fillRect(0, 846, W, 70);
-          ctx.fillStyle = '#ffe08a';
-          ctx.font = 'bold 26px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(hint.text, W / 2, 890);
+          if (e) {
+            ctx.strokeStyle = '#ffe08a';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(e.x, e.y + OY, (TALL ? 36 : 30) + Math.sin(t * 6) * 3, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          box(ctx, 16, VH - 134, W - 32, 62, 31, 'rgba(16,19,34,0.94)');
+          fit(ctx, hint.text, W / 2, VH - 94, 26, W - 60, '#ffe08a');
         }
         // the button
-        ctx.textAlign = 'center';
-        ctx.font = 'bold 20px sans-serif';
-        ctx.fillStyle = holding ? '#ff8a6a' : 'rgba(243,239,230,0.75)';
-        ctx.fillText(holding ? 'ひらいています' : '押しているあいだ ひらく', W / 2, 946);
+        box(ctx, 90, VH - 62, W - 180, 50, 25, holding ? '#ffe08a' : 'rgba(243,239,230,0.16)');
+        write(ctx, holding ? 'ひらいています' : '押しているあいだ ひらく', W / 2, VH - 29, 22, holding ? '#1c1a17' : '#f3efe6');
       }
 
-      function panel(y, h) {
-        ctx.fillStyle = 'rgba(16,17,20,0.9)';
-        ctx.fillRect(30, y, W - 60, h);
-        ctx.strokeStyle = '#f3efe6';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(30, y, W - 60, h);
-      }
-
-      function drawTitle() {
-        ctx.fillStyle = 'rgba(16,17,20,0.55)';
-        ctx.fillRect(0, 0, W, H);
-        panel(150, 560);
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#f3efe6';
-        ctx.font = 'bold 26px sans-serif';
-        ctx.fillText('深夜のコンビニ', W / 2, 210);
-        ctx.font = 'bold 52px sans-serif';
-        ctx.fillText('わたしは自動ドア', W / 2, 276);
-        ctx.fillStyle = '#ff6b3d';
-        ctx.fillRect(W / 2 - 30, 298, 60, 4);
-        ctx.fillStyle = '#f3efe6';
-        ctx.font = '25px sans-serif';
-        const lines = [
-          'あなたはお店の自動ドア。',
-          '夜10時から朝6時まで働きます。',
-          '押しているあいだ、ドアが開きます。',
-          '',
-          'お店に入る人・出る人が来たら開ける。',
-          'おそいと、お客さんがガラスにぶつかる。',
-          '早く開けすぎると、店の中が冷える。',
-          '通りすぎる人と、ハトには開けない。',
-        ];
-        lines.forEach((l, i) => ctx.fillText(l, W / 2, 346 + i * 37));
-        ctx.font = 'bold 28px sans-serif';
-        ctx.fillStyle = '#ffe08a';
-        if (Math.sin(stateTime * 4) > -0.6) ctx.fillText('タップ／Space ではじめる', W / 2, 650);
-        if (best > 0) {
-          ctx.font = '20px sans-serif';
-          ctx.fillStyle = '#d9d3c7';
-          ctx.fillText('さいこう ' + best + '点', W / 2, 688);
+      // ---- 正面から見た人とハト（はじめの画面と、防犯カメラの絵で使う） ----
+      // o: { coat, hair, kind, face: 'wait' | 'happy' | 'squish' }
+      function frontPerson(g, x, feet, h, o) {
+        const u = h / 100;
+        const face = o.face || 'wait';
+        const sq = face === 'squish';
+        g.save();
+        g.translate(x, feet);
+        g.scale(u, u);
+        disc(g, 0, 0, 26, 4, 'rgba(0,0,0,0.3)');
+        box(g, -13, -30, 11, 30, 3, '#20222b');
+        box(g, 2, -30, 11, 30, 3, '#20222b');
+        box(g, -20, -68, 40, 44, 13, o.coat);
+        const skin = o.kind === 'drunk' ? '#e9a38e' : '#eccbaa';
+        const hair = o.kind === 'slow' ? '#d8d4cc' : o.hair;
+        // 腕
+        g.strokeStyle = o.coat;
+        g.lineCap = 'round';
+        g.lineWidth = 10;
+        g.beginPath();
+        if (sq) {
+          g.moveTo(-16, -60);
+          g.lineTo(-34, -70);
+          g.moveTo(16, -60);
+          g.lineTo(34, -70);
+        } else {
+          g.moveTo(-17, -60);
+          g.lineTo(-24, -34);
+          g.moveTo(17, -60);
+          g.lineTo(24, -34);
         }
+        g.stroke();
+        if (sq) {
+          // ガラスに開いた手のひら
+          for (const d of [-1, 1]) {
+            disc(g, d * 36, -74, 8, 9, skin);
+            for (let i = -2; i <= 2; i++) disc(g, d * 36 + i * 3.8, -84 + Math.abs(i), 2.2, 4.5, skin);
+          }
+        }
+        disc(g, 0, -83, sq ? 19 : 16, sq ? 16 : 17, skin);
+        g.fillStyle = hair;
+        g.beginPath();
+        g.ellipse(0, -87, sq ? 20 : 17, 15, 0, Math.PI * 1.02, Math.PI * 1.98);
+        g.fill();
+        g.strokeStyle = '#2a211c';
+        g.lineWidth = 2;
+        if (sq) {
+          // つぶれた顔
+          g.beginPath();
+          g.moveTo(-11, -87);
+          g.lineTo(-5, -83);
+          g.lineTo(-11, -80);
+          g.moveTo(11, -87);
+          g.lineTo(5, -83);
+          g.lineTo(11, -80);
+          g.stroke();
+          disc(g, 1, -77, 7, 5, '#e3a48c');
+          disc(g, -1, -77, 1.3, 1.8, '#7a4a3a');
+          disc(g, 3.5, -77, 1.3, 1.8, '#7a4a3a');
+          disc(g, -2, -70, 6, 2.6, '#8a3b32');
+          disc(g, -13, -76, 4, 2.5, 'rgba(220,90,70,0.6)');
+          disc(g, 13, -76, 4, 2.5, 'rgba(220,90,70,0.6)');
+        } else if (face === 'happy') {
+          g.beginPath();
+          g.arc(-6, -81, 3, Math.PI, 0);
+          g.moveTo(9, -81);
+          g.arc(6, -81, 3, 0, Math.PI, true);
+          g.moveTo(-5, -74);
+          g.quadraticCurveTo(0, -69, 5, -74);
+          g.stroke();
+        } else {
+          disc(g, -6, -82, 2.2, 2.2, '#2a211c');
+          disc(g, 6, -82, 2.2, 2.2, '#2a211c');
+          g.beginPath();
+          g.moveTo(-3, -73);
+          g.lineTo(3, -73);
+          g.stroke();
+        }
+        if (o.kind === 'boxes') {
+          box(g, -24, -60, 48, 34, 2, '#b98a52');
+          g.fillStyle = '#d8b27a';
+          g.fillRect(-4, -60, 8, 34);
+          disc(g, -24, -42, 5, 6, skin);
+          disc(g, 24, -42, 5, 6, skin);
+        } else if (o.bag) {
+          box(g, 17, -36, 18, 22, 4, '#f4f4f0');
+        }
+        g.restore();
+      }
+      function frontPigeon(g, x, feet, h, flip) {
+        const u = h / 60;
+        g.save();
+        g.translate(x, feet);
+        g.scale(flip ? -u : u, u);
+        disc(g, 0, 0, 22, 4, 'rgba(0,0,0,0.25)');
+        g.strokeStyle = '#d9804a';
+        g.lineWidth = 3;
+        g.beginPath();
+        g.moveTo(-6, -12);
+        g.lineTo(-7, 0);
+        g.moveTo(8, -12);
+        g.lineTo(9, 0);
+        g.stroke();
+        disc(g, 0, -24, 22, 16, '#9499a6');
+        disc(g, -9, -23, 15, 9, '#6c7280');
+        disc(g, 8, -37, 11, 14, '#5f8280');
+        disc(g, 10, -48, 11, 10, '#8e94a2');
+        disc(g, 6, -50, 3.6, 3.6, '#f29b32');
+        disc(g, 15, -50, 3.6, 3.6, '#f29b32');
+        disc(g, 6, -50, 1.6, 1.6, '#17171a');
+        disc(g, 15, -50, 1.6, 1.6, '#17171a');
+        g.fillStyle = '#e8b13a';
+        g.beginPath();
+        g.moveTo(8, -47);
+        g.lineTo(14, -47);
+        g.lineTo(11, -40);
+        g.fill();
+        g.restore();
+      }
+
+      // ---- はじめの画面: お店の正面。長押しで、ほんとうに開く ----
+      const tv = { n: 0, door: 0, phase: 'wait', p: 0, tried: false };
+      const TITLE_GUESTS = [
+        { coat: '#3b5b7a', hair: '#1d1a18', kind: 'enter' },
+        { pigeon: true },
+        { coat: '#c9542b', hair: '#4a3a2c', kind: 'runner' },
+        { coat: '#6b5a3e', hair: '#d8d4cc', kind: 'slow' },
+      ];
+      function updateTitle(dt) {
+        tv.door = tryHold ? Math.min(1, tv.door + dt * 3.4) : Math.max(0, tv.door - dt * 2.3);
+        if (tryHold) tv.tried = true;
+        if (tv.phase === 'wait' && tv.door >= 0.75) {
+          tv.phase = 'in';
+          tv.p = 0;
+          if (TITLE_GUESTS[tv.n % TITLE_GUESTS.length].pigeon) sfx.coo();
+          else sfx.hello();
+        } else if (tv.phase === 'in') {
+          tv.p += dt / 1.4;
+          if (tv.p >= 1) {
+            tv.phase = 'come';
+            tv.p = 0;
+            tv.n++;
+          }
+        } else if (tv.phase === 'come') {
+          tv.p += dt / 0.9;
+          if (tv.p >= 1) tv.phase = 'wait';
+        }
+      }
+      function drawTitle() {
+        const L = VX;
+        const F = VH - 212; // 店の床（歩道との境）
+        const dh = Math.min(390, F - 312);
+        const top = F - dh;
+        const dw = 150; // 扉1枚の幅
+        const cx = W / 2;
+        drawSky(ctx, L, 0, VW, top);
+        disc(ctx, 62, 56, 22, 22, '#f2e6b0');
+        disc(ctx, 72, 49, 19, 19, SKY);
+        write(ctx, '深夜のコンビニ', cx, 60, 24, '#f2d34b');
+        write(ctx, 'わたしは自動ドア', cx, 126, 56, '#f7f3ea');
+        write(ctx, 'あなたは、お店の自動ドア。', cx, 170, 24, '#e4e1ee', 'center', 500);
+        write(ctx, 'お客さんに開ける。ハトには開けない。', cx, 204, 24, '#e4e1ee', 'center', 500);
+
+        const sh = Math.min(84, top - 238);
+        // 店の壁
+        ctx.fillStyle = '#343846';
+        ctx.fillRect(L, top - 14, VW, F - top + 14);
+        drawSign(ctx, L, top - 12 - sh, VW, sh);
+        // 左右の窓と棚
+        const colors = ['#d24a3a', '#e7b83f', '#4f8a5b', '#3e6fa3', '#f0ede5', '#a65b9b'];
+        const side = cx - dw - 14 - L;
+        for (const x0 of [L, cx + dw + 14]) {
+          ctx.fillStyle = '#efe8d6';
+          ctx.fillRect(x0, top + 10, side, dh - 66);
+          for (let row = 0; row < 4; row++) {
+            const y = top + 10 + ((dh - 66) / 4) * (row + 1) - 8;
+            ctx.fillStyle = '#b9b2a2';
+            ctx.fillRect(x0, y, side, 5);
+            let k = 0;
+            for (let x = x0 + 6; x < x0 + side - 12; x += 17) {
+              const hh = 22 + ((k * 7 + row * 5) % 16);
+              box(ctx, x, y - hh, 12, hh, 3, colors[(k + row * 2) % colors.length]);
+              k++;
+            }
+          }
+          ctx.fillStyle = 'rgba(190,220,240,0.18)';
+          ctx.fillRect(x0, top + 10, side, dh - 66);
+        }
+        // 出入口の中
+        ctx.fillStyle = '#fbf3da';
+        ctx.fillRect(cx - dw, top, dw * 2, dh);
+        ctx.fillStyle = '#d9cfb4';
+        ctx.fillRect(cx - dw, F - dh * 0.24, dw * 2, dh * 0.24);
+        for (const x of [cx - 118, cx - 66]) {
+          box(ctx, x, top + dh * 0.34, 40, dh * 0.44, 3, '#b9b2a2');
+          for (let i = 0; i < 5; i++) {
+            ctx.fillStyle = colors[(i + (x > cx - 90 ? 2 : 0)) % colors.length];
+            ctx.fillRect(x + 4, top + dh * 0.36 + (i * dh * 0.4) / 5, 32, dh * 0.05);
+          }
+        }
+        // レジと店長
+        frontPerson(ctx, cx + 84, F - dh * 0.2, dh * 0.45, { coat: '#2f6d4e', hair: '#2b2420', face: tv.phase === 'in' ? 'happy' : 'wait' });
+        box(ctx, cx + 36, F - dh * 0.36, 100, dh * 0.18, 4, '#7b6a52');
+
+        const g = TITLE_GUESTS[tv.n % TITLE_GUESTS.length];
+        const guest = (x, feet, k) => {
+          if (g.pigeon) frontPigeon(ctx, x, feet, 76 * k);
+          else frontPerson(ctx, x, feet, Math.min(230, dh * 0.62) * k, g);
+        };
+        const inK = tv.phase === 'in' ? Math.min(1, tv.p) : 0;
+        const past = inK > 0.45; // ドアより奥へ入った
+        if (past) {
+          ctx.globalAlpha = Math.max(0, 1 - (inK - 0.45) * 1.9);
+          guest(cx - 8, F + 30 - inK * 96, 1 - inK * 0.45);
+          ctx.globalAlpha = 1;
+        }
+        // 扉
+        const slide = tv.door * (dw - 16);
+        for (const d of [-1, 1]) {
+          const x = d < 0 ? cx - dw - slide : cx + slide;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(cx - dw, top, dw * 2, dh);
+          ctx.clip();
+          ctx.fillStyle = 'rgba(150,200,228,0.34)';
+          ctx.fillRect(x, top, dw, dh);
+          ctx.strokeStyle = '#aab3bd';
+          ctx.lineWidth = 10;
+          ctx.strokeRect(x + 5, top + 5, dw - 10, dh - 10);
+          ctx.fillStyle = 'rgba(255,255,255,0.45)';
+          ctx.beginPath();
+          ctx.moveTo(x + 24, top + dh * 0.62);
+          ctx.lineTo(x + 76, top + 20);
+          ctx.lineTo(x + 96, top + 20);
+          ctx.lineTo(x + 44, top + dh * 0.62);
+          ctx.fill();
+          box(ctx, x + 20, top + dh * 0.5, dw - 40, 10, 5, '#f2d34b');
+          ctx.restore();
+        }
+        ctx.strokeStyle = '#1b1e28';
+        ctx.lineWidth = 12;
+        ctx.strokeRect(cx - dw - 6, top - 6, dw * 2 + 12, dh + 6);
+        box(ctx, cx - 28, top - 12, 56, 16, 8, '#0f1114');
+        disc(ctx, cx, top - 4, 5, 5, tryHold ? '#ff6b3d' : '#7a3626');
+        // 歩道と道路
+        ctx.fillStyle = '#2a2d33';
+        ctx.fillRect(L, F, VW, VH - F);
+        ctx.fillStyle = 'rgba(255,236,190,' + (0.1 + 0.16 * tv.door) + ')';
+        ctx.beginPath();
+        ctx.moveTo(cx - dw, F);
+        ctx.lineTo(cx + dw, F);
+        ctx.lineTo(cx + dw + 80, VH);
+        ctx.lineTo(cx - dw - 80, VH);
+        ctx.fill();
+        if (!past) {
+          const come = tv.phase === 'come' ? 1 - Math.min(1, tv.p) : 0;
+          guest(cx - 8 - come * come * (VW / 2 + 90), F + 30 - inK * 96, 1 - inK * 0.45);
+        }
+        let say2 = null;
+        if (tv.phase === 'in') say2 = g.pigeon ? 'ハトは入れないで！' : 'いらっしゃいませー';
+        if (say2) {
+          ctx.font = '800 24px ' + SANS;
+          const w = ctx.measureText(say2).width + 36;
+          box(ctx, W - w - 14, top + 26, w, 46, 23, '#fff');
+          write(ctx, say2, W - 14 - w / 2, top + 58, 24, '#1c1a17');
+        }
+        const how = tv.tried ? '開けるのは、来たときだけ' : noHover ? 'ドアを長押しすると開きます' : '長押し（クリック）で開きます';
+        ctx.font = '800 22px ' + SANS;
+        const hw = ctx.measureText(how).width + 40;
+        box(ctx, cx - hw / 2, F + 44, hw, 40, 20, 'rgba(16,19,34,0.9)');
+        write(ctx, how, cx, F + 72, 22, '#f7f3ea');
+
+        const b = startRect();
+        box(ctx, b.x, b.y, b.w, b.h, b.h / 2, '#f2d34b');
+        if (best > 0) {
+          write(ctx, '夜勤をはじめる', cx, b.y + 44, 32, '#1c1a17');
+          write(ctx, 'さいこう ' + best + '点', cx, b.y + 76, 21, '#1c1a17', 'center', 500);
+        } else write(ctx, '夜勤をはじめる', cx, b.y + 57, 32, '#1c1a17');
         drawSoundToggle();
       }
 
+      // ---- 防犯カメラの1枚（店の中から、出入口を写す） ----
+      function makePhoto() {
+        const c = document.createElement('canvas');
+        c.width = 1280;
+        c.height = 800;
+        const g = c.getContext('2d');
+        const worst = bumped.reduce((a, b) => (!a || b.blocked > a.blocked ? b : a), null);
+        const cold = ended === 'cold';
+        const open = !worst && (cold || (!pigeonsIn && lastGuest));
+        const floor = 560;
+        // 外は夜
+        drawSky(g, 0, 0, 1280, floor);
+        g.fillStyle = '#2a2d33';
+        g.fillRect(0, 450, 1280, floor - 450);
+        g.fillStyle = '#f2e6b0';
+        g.fillRect(130, 130, 10, 320);
+        disc(g, 135, 126, 26, 14, '#f2e6b0');
+        const dl = 380;
+        const dr = 900;
+        const dt = 110;
+        const dw = (dr - dl) / 2;
+        // ドアの向こうの人
+        if (worst) frontPerson(g, 510, floor - 4, 400, { coat: worst.coat, hair: worst.hair, kind: worst.kind, bag: worst.bag, face: 'squish' });
+        // 扉
+        for (const d of [-1, 1]) {
+          const x = open ? (d < 0 ? dl - dw + 40 : dr - 40) : d < 0 ? dl : dl + dw;
+          g.fillStyle = 'rgba(160,205,230,0.2)';
+          g.fillRect(x, dt, dw, floor - dt);
+          g.strokeStyle = '#aab3bd';
+          g.lineWidth = 16;
+          g.strokeRect(x + 8, dt + 8, dw - 16, floor - dt - 16);
+        }
+        if (worst) {
+          // ガラスの跡
+          g.strokeStyle = 'rgba(255,255,255,0.75)';
+          g.lineWidth = 7;
+          g.lineCap = 'round';
+          for (let i = 0; i < 10; i++) {
+            if (i === 2 || i === 3) continue;
+            const a = (i / 10) * Math.PI * 2;
+            g.beginPath();
+            g.moveTo(510 + Math.cos(a) * 100, 226 + Math.sin(a) * 80);
+            g.lineTo(510 + Math.cos(a) * 140, 226 + Math.sin(a) * 112);
+            g.stroke();
+          }
+          disc(g, 520, 270, 34, 14, 'rgba(255,255,255,0.25)');
+          write(g, 'ゴン', 750, 230, 92, '#ff8a6a');
+        }
+        // 壁と柱
+        g.fillStyle = '#e6dfcc';
+        g.fillRect(0, 0, 1280, 96);
+        g.fillStyle = '#3a3e4c';
+        g.fillRect(0, 96, 1280, 14);
+        g.fillRect(dl - 24, 96, 20, floor - 96);
+        g.fillRect(dr + 4, 96, 20, floor - 96);
+        box(g, 604, 86, 72, 30, 14, '#0f1114');
+        disc(g, 640, 101, 8, 8, open ? '#ff6b3d' : '#7a3626');
+        // 棚
+        const colors = ['#d24a3a', '#e7b83f', '#4f8a5b', '#3e6fa3', '#f0ede5', '#a65b9b'];
+        g.fillStyle = '#b9b2a2';
+        g.fillRect(0, 290, 250, 340);
+        for (let row = 0; row < 4; row++)
+          for (let i = 0; i < 6; i++) box(g, 14 + i * 39, 306 + row * 80, 30, 62, 5, colors[(i + row * 2) % colors.length]);
+        // 床
+        g.fillStyle = '#d8d2c1';
+        g.fillRect(0, floor, 1280, 800 - floor);
+        g.strokeStyle = 'rgba(0,0,0,0.12)';
+        g.lineWidth = 3;
+        for (let i = -6; i <= 6; i++) {
+          g.beginPath();
+          g.moveTo(640 + i * 150, floor);
+          g.lineTo(640 + i * 320, 800);
+          g.stroke();
+        }
+        for (const y of [610, 690]) {
+          g.beginPath();
+          g.moveTo(0, y);
+          g.lineTo(1280, y);
+          g.stroke();
+        }
+        g.fillStyle = '#4b4743';
+        g.fillRect(dl + 40, floor + 8, dr - dl - 80, 46);
+        if (open && !cold) frontPerson(g, 640, floor + 60, 430, { coat: lastGuest.coat, hair: lastGuest.hair, kind: lastGuest.kind, bag: true, face: 'happy' });
+        // 店長
+        const sx = 1070;
+        frontPerson(g, sx, 738, 340, { coat: '#2f6d4e', hair: '#2b2420', face: !worst && !pigeonsIn && !cold ? 'happy' : 'wait' });
+        if (cold) {
+          box(g, sx - 82, 505, 164, 170, 40, '#b0493c');
+          g.strokeStyle = '#e8b9a4';
+          g.lineWidth = 8;
+          for (let y = 545; y < 660; y += 40) {
+            g.beginPath();
+            g.moveTo(sx - 74, y);
+            g.lineTo(sx + 74, y);
+            g.stroke();
+          }
+          g.strokeStyle = '#3e6fa3';
+          g.lineWidth = 7;
+          for (const d of [-1, 1])
+            for (let i = 0; i < 2; i++) {
+              g.beginPath();
+              g.arc(sx + d * (80 + i * 26), 440, 34, d < 0 ? Math.PI * 0.8 : -Math.PI * 0.2, d < 0 ? Math.PI * 1.2 : Math.PI * 0.2);
+              g.stroke();
+            }
+          for (let i = 0; i < 46; i++) disc(g, 250 + ((i * 311) % 790), 130 + ((i * 197) % 610), 3 + (i % 4) * 2, 3 + (i % 4) * 2, '#f4f7ff');
+        }
+        box(g, 930, 640, 350, 160, 10, '#7b6a52');
+        box(g, 960, 600, 80, 44, 8, '#2d2a26');
+        // ハト（入れてしまった数だけ）
+        const spots = [[330, 700, 150], [610, 650, 100], [840, 690, 120], [180, 650, 90], [760, 775, 140], [480, 640, 80]];
+        const n = Math.min(spots.length, pigeonsIn);
+        if (n === 1 && !worst) frontPigeon(g, 620, 770, 300);
+        else for (let i = 0; i < n; i++) frontPigeon(g, spots[i][0], spots[i][1], spots[i][2], i % 2 === 1);
+        // カメラの走査線と文字
+        g.fillStyle = 'rgba(10,20,30,0.12)';
+        for (let y = 0; y < 800; y += 6) g.fillRect(0, y, 1280, 2);
+        const stamp = worst ? worst.bumpClock : !open && pigeonsIn ? clockText() : cold ? clockText() : lastGuest ? lastGuest.clock : clockText();
+        box(g, 20, 18, 380, 62, 10, 'rgba(0,0,0,0.7)');
+        disc(g, 52, 49, 13, 13, '#ff5a45');
+        write(g, 'カメラ1　' + stamp, 78, 62, 38, '#fff', 'left');
+        const caption = worst
+          ? worst.blocked < 0.5
+            ? 'もう少し早く、開けるべきでした'
+            : worst.blocked.toFixed(1) + '秒 お待たせしました'
+          : cold
+            ? 'ドアは開いています'
+            : pigeonsIn
+              ? 'ご来店のハト ' + pigeonsIn + '羽'
+              : ended === 'morning'
+                ? '朝まで、だれもぶつけなかった'
+                : 'お買い上げ、ありがとうございます';
+        g.font = '800 44px ' + SANS;
+        box(g, 20, 712, g.measureText(caption).width + 48, 70, 12, 'rgba(0,0,0,0.75)');
+        write(g, caption, 44, 763, 44, '#fff', 'left');
+        const pts = Math.round(score) + '点';
+        g.font = '800 92px ' + SANS;
+        const pw = g.measureText(pts).width + 50;
+        box(g, 1260 - pw, 18, pw, 116, 18, '#f2d34b');
+        write(g, pts, 1260 - pw / 2, 108, 92, '#1c1a17');
+        return c;
+      }
+
       function drawOver() {
-        ctx.fillStyle = 'rgba(16,17,20,0.6)';
-        ctx.fillRect(0, 0, W, H);
-        panel(170, 560);
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#f3efe6';
-        ctx.font = 'bold 30px sans-serif';
+        ctx.fillStyle = 'rgba(16,19,34,0.93)';
+        ctx.fillRect(VX, 0, VW, VH);
+        const o = Math.max(0, (VH - 860) * 0.4);
         const head = ended === 'morning' ? '朝6時。交代の時間です' : ended === 'cold' ? clockText() + '　店の中が冷えきった' : clockText() + '　3人がぶつかった';
-        ctx.fillText(head, W / 2, 232);
-        ctx.font = 'bold 64px sans-serif';
-        ctx.fillText(Math.round(score) + '点', W / 2, 318);
+        write(ctx, head, W / 2, o + 54, 28, '#e4e1ee');
+        write(ctx, Math.round(score) + '点', W / 2, o + 156, 100, '#f7f3ea');
         if (newBest) {
-          ctx.font = 'bold 22px sans-serif';
-          ctx.fillStyle = '#ffe08a';
-          ctx.fillText('さいこう記録！', W / 2, 352);
+          box(ctx, W / 2 - 110, o + 170, 220, 38, 19, '#f2d34b');
+          write(ctx, 'さいこう記録！', W / 2, o + 198, 23, '#1c1a17');
         }
-        ctx.font = '24px sans-serif';
-        ctx.fillStyle = '#e9e4da';
-        const rows = [
-          ['通したお客さん', passes + '人'],
-          ['ぴったりで開けた', perfect + '回'],
-          ['ぶつけた', bumps + '回'],
-          ['入れてしまったハト', pigeonsIn + '羽'],
-          ['むだに開けていた', waste.toFixed(1) + '秒'],
-        ];
-        rows.forEach((r, i) => {
-          ctx.textAlign = 'left';
-          ctx.fillText(r[0], 80, 406 + i * 38);
-          ctx.textAlign = 'right';
-          ctx.fillText(r[1], W - 80, 406 + i * 38);
-        });
-        ctx.textAlign = 'center';
-        ctx.font = '18px sans-serif';
-        ctx.fillStyle = '#bdb6a8';
-        ctx.fillText('店長のひとこと', W / 2, 612);
-        // Shrink the remark until it fits inside the panel with room on both sides.
-        const remark = '「' + managerWord() + '」';
-        let size = 24;
-        ctx.font = 'bold ' + size + 'px sans-serif';
-        while (size > 16 && ctx.measureText(remark).width > W - 140) {
-          size -= 1;
-          ctx.font = 'bold ' + size + 'px sans-serif';
+        // 写真
+        const py = o + 222;
+        if (sendPhoto) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect ? ctx.roundRect(34, py, 472, 295, 18) : ctx.rect(34, py, 472, 295);
+          ctx.clip();
+          ctx.drawImage(sendPhoto, 34, py, 472, 295);
+          ctx.restore();
         }
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(remark, W / 2, 646);
-        if (stateTime > 1.0) {
-          ctx.font = 'bold 24px sans-serif';
-          ctx.fillStyle = '#ffe08a';
-          ctx.fillText('タップ／Space でもう一度', W / 2, 700);
-        }
+        fit(ctx, '店長「' + managerWord() + '」', W / 2, py + 340, 28, W - 36, '#ffe08a');
+        write(ctx, 'お客さん ' + passes + '人・ぴったり ' + perfect + '回・ぶつけた ' + bumps + '回', W / 2, py + 382, 22, '#e4e1ee', 'center', 500);
+        write(ctx, 'ハト ' + pigeonsIn + '羽・むだに開けた ' + waste.toFixed(1) + '秒', W / 2, py + 414, 22, '#e4e1ee', 'center', 500);
+        const b = retryRect();
+        ctx.globalAlpha = stateTime > 1.0 ? 1 : 0.4;
+        box(ctx, b.x, b.y, b.w, b.h, b.h / 2, '#f2d34b');
+        write(ctx, 'もう一度', W / 2, b.y + 58, 34, '#1c1a17');
+        ctx.globalAlpha = 1;
         drawSoundToggle();
       }
 
       function drawSoundToggle() {
-        ctx.textAlign = 'right';
-        ctx.font = '20px sans-serif';
-        ctx.fillStyle = '#d9d3c7';
-        ctx.fillText(soundOn ? '音 あり' : '音 なし', W - 20, H - 26);
+        const r = soundRect();
+        box(ctx, r.x + 4, r.y + 8, r.w - 8, r.h - 16, (r.h - 16) / 2, 'rgba(243,239,230,0.16)');
+        write(ctx, soundOn ? '音 あり' : '音 なし', r.x + r.w / 2, r.y + r.h / 2 + 8, 22, '#f3efe6');
       }
 
       let last = performance.now();

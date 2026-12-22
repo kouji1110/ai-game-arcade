@@ -25,7 +25,7 @@ function paint(tones, t) {
   return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * t)).join(' ')})`;
 }
 
-export function createView(canvas) {
+export function createView(canvas, biggest = 58) {
   const g = canvas.getContext('2d');
   const view = { yaw: 0, pitch: 0.5, w: 0, h: 0, faces: [], falling: [], chips: [], lay: null, top: 0, bottom: 0 };
   let block = null;
@@ -75,7 +75,7 @@ export function createView(canvas) {
     const ph = q * rows;
     const gap = wide ? m * 1.3 : (w - pw * 2) / 3;
     const tall = block.h * Math.cos(0.5) + n * Math.SQRT2 * Math.sin(0.5);
-    const s = Math.min(area.w / (n * Math.SQRT2 + 1.4), area.h / (tall + 1.7), 58);
+    const s = Math.min(area.w / (n * Math.SQRT2 + 1.4), area.h / (tall + 1.7), biggest);
     view.lay = {
       q, pw, ph, wide, label, s, n,
       left: { x: gap, y: y0 },

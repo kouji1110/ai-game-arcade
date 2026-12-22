@@ -1,4 +1,5 @@
 // 降水確率: 画面の動きと保存。天気の決まりは logic.js。
+import { photo } from './photo.js';
 import {
   DAILY_DAYS,
   FREE_DAYS,
@@ -94,8 +95,12 @@ function publishRecord() {
   } catch (e) {}
 }
 function postResult(text) {
+  let image;
   try {
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: text }, location.origin);
+    image = photo(S.days, S.ps, S.days.map((d, i) => dayScore(S.ps[i], d.rained)));
+  } catch (e) {} // 絵がなくても、文は送れる
+  try {
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: text, image: image }, location.origin);
   } catch (e) {}
 }
 

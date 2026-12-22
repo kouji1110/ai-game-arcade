@@ -3,6 +3,8 @@
  *
  * A game may tell the page about the round that just ended:
  *   parent.postMessage({ type: 'arcade:result', slug: '<slug>', text: '…' }, location.origin)
+ * It may add `image`: a picture of that one round (1280×800, a data: URL), which 画像にする puts
+ * on top of the card in place of the game's usual picture. A daily puzzle must not show its answer there.
  * Games that do not post anything still get a share text from the player's
  * best record (see records.ts).
  */
@@ -23,6 +25,17 @@ export function parseResultMessage(data: unknown, slug: string): string | null {
     .join('\n');
   if (!clean || [...clean].length > MAX_RESULT) return null;
   return clean;
+}
+
+/** Longest data: URL taken from a game (about 900KB of picture). */
+const MAX_IMAGE = 1_200_000;
+
+/** The picture of the round from the same message, or null. Only a raster data: URL made by the game itself. */
+export function parseResultImage(data: unknown): string | null {
+  if (!data || typeof data !== 'object') return null;
+  const { image } = data as Record<string, unknown>;
+  if (typeof image !== 'string' || image.length > MAX_IMAGE) return null;
+  return /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(image) ? image : null;
 }
 
 export interface ShareInput {

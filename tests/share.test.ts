@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseResultMessage, shareLabel, sharePreview, shareText } from '../src/lib/share';
+import { parseResultImage, parseResultMessage, shareLabel, sharePreview, shareText } from '../src/lib/share';
 
 describe('share', () => {
   it('accepts a result message for this game only', () => {
@@ -16,6 +16,15 @@ describe('share', () => {
     expect(shareText({ title: 'X', url, result: '120点', record: 'さいこう 300点' })).toBe(`120点\n${url}`);
     expect(shareText({ title: 'X', url, record: 'さいこう 300点' })).toBe(`「X」あなたの記録：さいこう 300点\n${url}`);
     expect(shareText({ title: 'X', url })).toBeNull();
+  });
+
+  it('takes a picture of the round only as a small raster data: URL', () => {
+    const image = 'data:image/jpeg;base64,/9j/4AAQ==';
+    expect(parseResultImage({ image })).toBe(image);
+    for (const bad of [undefined, 3, 'https://example.com/a.png', 'data:image/svg+xml;base64,AAAA', 'data:image/png;base64,<b>', 'data:image/png;base64,' + 'A'.repeat(1_200_001)]) {
+      expect(parseResultImage({ image: bad })).toBeNull();
+    }
+    expect(parseResultImage(null)).toBeNull();
   });
 
   it('says where the text goes', () => {

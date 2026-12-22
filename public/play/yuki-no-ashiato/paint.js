@@ -17,6 +17,7 @@ export const NAMES = {
   kodomo: '小さい靴',
   yuki: '雪がふった',
   daruma: '雪だるま',
+  tebukuro: '手ぶくろ',
 };
 for (const who of ['nagagutsu', 'neko', 'inu']) {
   NAMES[who + '-iku'] = NAMES[who] + '・行き';
@@ -155,6 +156,7 @@ function groove(ctx, kind, path, upto) {
 export function paintItem(ctx, puzzle, id, upto = Infinity) {
   if (id === 'yuki') return freshSnow(ctx, puzzle.seed, 1), puzzle.porch && porch(ctx, puzzle.porch);
   if (id === 'daruma') return snowman(ctx, puzzle.man[0], puzzle.man[1], 1, false);
+  if (id === 'tebukuro') return mitten(ctx, puzzle.glove.x, puzzle.glove.y, puzzle.glove.turn, 1);
   const w = puzzle.walkers[id];
   id = kindOf(id);
   if (id === 'jitensha' || id === 'sori') return groove(ctx, id, w.path, upto);
@@ -229,6 +231,40 @@ export function snowman(ctx, x, y, k, cap) {
       ctx.fill();
     }
   }
+  ctx.restore();
+}
+
+/** 落ちた手ぶくろ。lift は、地面からの高さ（落ちてくるところ）。 */
+export function mitten(ctx, x, y, turn, k, lift = 0) {
+  ctx.save();
+  ctx.translate(x + 2 + lift * 0.4, y + 2.5 + lift * 0.2);
+  ctx.rotate(turn);
+  ctx.scale(k, k);
+  const body = new Path2D();
+  body.roundRect(-15, -8, 25, 16, [5, 8, 8, 5]);
+  body.ellipse(0, 9, 7, 4.2, 0.5, 0, TAU);
+  ctx.fillStyle = 'rgba(70,98,150,0.38)';
+  ctx.fill(body);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(x, y - lift);
+  ctx.rotate(turn);
+  ctx.scale(k, k);
+  ctx.fillStyle = '#d3402f';
+  ctx.fill(body);
+  ctx.fillStyle = '#fbf3e2';
+  ctx.beginPath();
+  ctx.roundRect(-17, -9, 7, 18, 2.5);
+  ctx.fill();
+  ctx.strokeStyle = '#fbf3e2';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  for (const q of [-4, 0, 4]) {
+    ctx.moveTo(-3, q - 2);
+    ctx.lineTo(0, q + 2);
+    ctx.lineTo(3, q - 2);
+  }
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -314,6 +350,7 @@ export function cardArt(ctx, id, w, h) {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
   if (id === 'daruma') return (ctx.translate(w / 2, h / 2 + 6), ctx.scale(0.52, 0.52), snowman(ctx, 0, 0, 1, false));
+  if (id === 'tebukuro') return mitten(ctx, w / 2 + 2, h / 2 - 1, -0.5, 1);
   if (id === 'yuki') {
     ctx.strokeStyle = DEEP;
     ctx.lineWidth = 1.5;

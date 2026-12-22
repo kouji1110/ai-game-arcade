@@ -1,6 +1,6 @@
 /** だれが先に通った？: 順番が1とおりに決まり、手がかりが絵の中で見えるか。 */
 import { describe, expect, it } from 'vitest';
-import { BACK_FROM, H, MAX_LEVEL, SNOWMAN_R, W, along, broken, countOrders, dailyLevels, dailyPuzzle, generate, hintFor, lengthOf, params, steps } from '../public/play/yuki-no-ashiato/logic.js';
+import { BACK_FROM, GLOVE_FROM, H, MAX_LEVEL, SNOWMAN_R, W, along, broken, countOrders, dailyLevels, dailyPuzzle, generate, hintFor, lengthOf, params, steps } from '../public/play/yuki-no-ashiato/logic.js';
 
 describe.each(Array.from({ length: MAX_LEVEL }, (_, i) => i + 1))('level %i', (level) => {
   const puzzles = [11, 222, 3333].map((seed) => generate(seed, level));
@@ -65,6 +65,18 @@ describe('play', () => {
       }
     }
     expect(seen).toBe(2);
+  });
+  it('drops a mitten between two walkers who passed one after the other, where both can be seen', () => {
+    for (let level = 1; level <= MAX_LEVEL; level++) {
+      const p = generate(91, level);
+      expect(p.order.includes('tebukuro')).toBe(params(level).glove);
+      if (!p.glove) continue;
+      const i = p.order.indexOf('tebukuro');
+      for (const id of [p.order[i - 1], p.order[i + 1]]) {
+        expect(Math.min(...p.walkers[id].path.map((q) => Math.hypot(q[0] - p.glove!.x, q[1] - p.glove!.y)))).toBeLessThan(8);
+      }
+    }
+    expect(['2026-12-25', '2026-12-26', '2026-12-27'].filter((d) => dailyLevels(d).some((l) => params(l).glove))).toEqual([GLOVE_FROM, '2026-12-27']);
   });
   it('leaves the puzzles of days already played as they were', () => {
     expect(dailyLevels('2026-12-23')).toEqual([1, 3, 7]);

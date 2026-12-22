@@ -1,6 +1,6 @@
 import { parseRoom, run, openDoors } from './logic.js';
 import { ROOMS } from './rooms.js';
-import { COLORS, drawRoom, drawRest } from './draw.js';
+import { COLORS, drawRoom, drawRest, drawPhoto } from './draw.js';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -266,12 +266,28 @@ function won() {
   else if (roomNo + 1 < ROOMS.length) button(box, `次は「${ROOMS[roomNo + 1].name}」`, () => load(roomNo + 1), true);
   else button(box, '茶の間へもどる', () => title(false), true);
   button(box, used > R.need ? `${R.need}人でやってみる` : 'もう一度この部屋を', () => load(roomNo));
+  let image;
   try {
-    parent.postMessage({ type: 'arcade:result', slug: 'hitori-osouji', text: `「${R.name}」を、${used}人の自分で大そうじ（${ticks}歩）\nきれいにした部屋 ${doneCount()}/${ROOMS.length}・のべ${helpers()}人の自分` }, location.origin);
+    image = photo(used);
+  } catch {
+    /* the words alone will do */
+  }
+  try {
+    parent.postMessage({ type: 'arcade:result', slug: 'hitori-osouji', image, text: `「${R.name}」を、${used}人の自分で大そうじ（${ticks}歩）\nきれいにした部屋 ${doneCount()}/${ROOMS.length}・のべ${helpers()}人の自分` }, location.origin);
   } catch {
     /* opened on its own */
   }
   ui();
+}
+
+/** The picture to send: the clean room, and everyone who did it (all of them me) lined up. */
+function photo(used) {
+  const cv = document.createElement('canvas');
+  cv.width = 1280;
+  cv.height = 800;
+  const end = { people: [], pieces: sim.states[sim.states.length - 1].pieces, dust: new Set() };
+  drawPhoto(cv.getContext('2d'), 1280, 800, parsed, end, { floor: R.floor, used });
+  return cv.toDataURL('image/jpeg', 0.85);
 }
 
 // ---------- the screen round the room ----------

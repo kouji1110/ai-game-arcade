@@ -1,7 +1,7 @@
 // だれが先に通った？: 問題づくりと答えの確かめ。画面のことは game.js。
 //
 // 庭に何本かの道すじ（足あと）を引き、重なったところで「上にあるほうが、あと」。
-// もう一度ふった雪と雪だるまも、足あとと同じ「できごと」として順番に入る。
+// もう一度ふった雪と雪だるまと、落ちた手ぶくろも、足あとと同じ「できごと」として順番に入る。
 // となりあう2つのできごとに、かならず見える手がかりがあるので、順番は1とおりに決まる。
 
 export const W = 400;
@@ -36,20 +36,20 @@ const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 /** レベルごとの、足あとの数と、雪・雪だるまがあるか。 */
 const LEVELS = [
   { trails: 4 },
-  { trails: 5 },
+  { trails: 5, glove: true },
   { trails: 5, snow: true },
   { trails: 5, man: true },
   { trails: 6, back: true },
   { trails: 6, snow: true },
   { trails: 6, man: true },
   { trails: 6, snow: true, back: true },
-  { trails: 7, snow: true },
+  { trails: 7, snow: true, glove: true },
   { trails: 7, snow: true, man: true },
 ];
 export const MAX_LEVEL = LEVELS.length;
 export function params(level) {
   const p = LEVELS[Math.min(MAX_LEVEL, Math.max(1, level)) - 1];
-  return { trails: p.trails, snow: !!p.snow, man: !!p.man, back: !!p.back, items: p.trails + (p.snow ? 1 : 0) + (p.man ? 1 : 0) };
+  return { trails: p.trails, snow: !!p.snow, man: !!p.man, back: !!p.back, glove: !!p.glove, items: p.trails + (p.snow ? 1 : 0) + (p.man ? 1 : 0) + (p.glove ? 1 : 0) };
 }
 
 /** 通る点をなめらかにつなぎ、同じ間かくの点にする。 */
@@ -238,7 +238,7 @@ function attempt(rnd, p) {
   const n = p.trails;
   const SNOW = p.snow ? n : -1;
   const MAN = p.man ? n + (p.snow ? 1 : 0) : -1;
-  const total = p.items;
+  const total = p.items - (p.glove ? 1 : 0); // 手ぶくろは、並びが決まってから足す
   const linked = (a, b) => {
     if (a === MAN || b === MAN) return (a === MAN ? b : a) <= 1;
     if (a === SNOW || b === SNOW) return true;
@@ -282,6 +282,18 @@ export function generate(seed, level) {
       clues.push({ before: kinds[0], after: 'daruma', x: r.man[0], y: r.man[1], kind: 'under' });
       clues.push({ before: 'daruma', after: kinds[1], x: near[0], y: near[1], kind: 'round' });
     }
+    // 手ぶくろ: 続けて通った2つの足あとの重なりに落とす。先の足あとの上、あとの足あとの下
+    let glove = null;
+    if (p.glove) {
+      const near = clues.filter((c) => c.kind === 'cross' && rank[c.after] === rank[c.before] + 1);
+      if (!near.length) continue;
+      const { before, after, x, y } = near[Math.floor(rnd() * near.length)];
+      glove = { x, y, turn: rnd() * 6.28 };
+      order.splice(rank[after], 0, 'tebukuro');
+      order.forEach((q, i) => (rank[q] = i));
+      clues.push({ before, after: 'tebukuro', x, y, kind: 'on' }, { before: 'tebukuro', after, x, y, kind: 'stepped' });
+      if (p.snow) clues.push(rank.tebukuro < rank.yuki ? { before: 'tebukuro', after: 'yuki', x, y, kind: 'faint' } : { before: 'yuki', after: 'tebukuro', x, y, kind: 'clear' });
+    }
     if (p.snow) {
       kinds.forEach((w, i) => {
         const mid = r.trails[i][Math.floor(r.trails[i].length * 0.5)];
@@ -297,7 +309,7 @@ export function generate(seed, level) {
       }),
     );
     const cards = order.map((x) => [rnd(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
-    return { seed, level, order, cards, clues, walkers, man: r.man, porch: r.porch };
+    return { seed, level, order, cards, clues, walkers, man: r.man, porch: r.porch, glove };
   }
   throw new Error('no puzzle for seed ' + seed + ' level ' + level);
 }
@@ -359,6 +371,13 @@ export const lengthOf = (path) => (path.length - 1) * STEP;
 export const DAILY_LEVELS = [1, 3, 7];
 /** 行って帰ってくる足あとは、12/24 から、1日おきに2問目か3問目に出る。 */
 export const BACK_FROM = '2026-12-24';
-export const dailyLevels = (ymd) => (ymd < BACK_FROM ? DAILY_LEVELS : Math.floor(Date.parse(ymd + 'T00:00:00Z') / 86400000) % 2 ? [1, 3, 8] : [1, 5, 7]);
+/** 落ちた手ぶくろは、12/25 から、3日に2回出る。 */
+export const GLOVE_FROM = '2026-12-25';
+export const dailyLevels = (ymd) => {
+  const day = Math.floor(Date.parse(ymd + 'T00:00:00Z') / 86400000);
+  if (ymd < BACK_FROM) return DAILY_LEVELS;
+  if (ymd < GLOVE_FROM) return day % 2 ? [1, 3, 8] : [1, 5, 7];
+  return [[1, 2, 7], [1, 3, 8], [1, 5, 9]][(day - Date.parse(GLOVE_FROM + 'T00:00:00Z') / 86400000) % 3];
+};
 export const dailyPuzzle = (ymd, i) => generate(hash32(Math.floor(Date.parse(ymd + 'T00:00:00Z') / 86400000) * 10 + i), dailyLevels(ymd)[i]);
 export const endlessPuzzle = (base, level, k = 0) => generate(hash32(base + level * 1009 + k * 31), level);

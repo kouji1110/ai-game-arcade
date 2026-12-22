@@ -1,6 +1,6 @@
 // だれが先に通った？: 画面の動きと保存。問題は logic.js、絵は paint.js。
 import { H, MAX_LEVEL, W, along, broken, dailyLevels, dailyPuzzle, endlessPuzzle, generate, hash32, hintFor, lengthOf, mulberry32, params } from './logic.js';
-import { NAMES, cardArt, freshSnow, ground, paintItem, paintYard, snowman, sprite } from './paint.js';
+import { NAMES, cardArt, freshSnow, ground, paintItem, paintYard, snowman, sprite, mitten } from './paint.js';
 
 const SLUG = 'yuki-no-ashiato';
 const $ = (id) => document.getElementById(id);
@@ -66,9 +66,51 @@ function publishRecord() {
   if (st >= 2) label += '・' + st + '日続けています';
   lsSet('arcade:record:' + SLUG, JSON.stringify({ label: label.slice(0, 40), updatedAt: Date.now() }));
 }
+/** 送る絵: いちばんあとに解いた庭と、混ぜたカード。順番は書かないので、もらった人も解ける。 */
+function photo() {
+  const { c, ctx } = yardCanvas(1);
+  c.width = 1280;
+  c.height = 800;
+  ctx.fillStyle = '#0f1014';
+  ctx.fillRect(0, 0, 1280, 800);
+  ctx.drawImage(cur.art, 24, 24, (752 * W) / H, 752);
+  const left = 48 + (752 * W) / H;
+  const ids = cur.puzzle.cards;
+  const cols = 2;
+  const rows = Math.ceil(ids.length / cols);
+  const [w, h] = [(1256 - left - 16) / cols, (752 - 16 * (rows - 1)) / rows];
+  ids.forEach((id, i) => {
+    ctx.save();
+    ctx.translate(left + (i % cols) * (w + 16), 24 + Math.floor(i / cols) * (h + 16));
+    ctx.beginPath();
+    ctx.roundRect(0, 0, w, h, 18);
+    ctx.clip();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+    const art = h - 52;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, w, art);
+    ctx.clip();
+    const k = art / 38;
+    ctx.scale(k, k);
+    cardArt(ctx, id, w / k, 38);
+    ctx.restore();
+    ctx.fillStyle = '#0f1014';
+    ctx.font = "800 30px 'Hiragino Sans', 'Noto Sans JP', sans-serif";
+    ctx.textAlign = 'center';
+    ctx.fillText(NAMES[id], w / 2, h - 15);
+    ctx.restore();
+  });
+  return c.toDataURL('image/jpeg', 0.85);
+}
 function postResult(text) {
+  let image;
   try {
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
+    image = photo();
+  } catch (e) {} // 絵がなくても、文は送れる
+  try {
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text, image }, location.origin);
   } catch (e) {}
 }
 const fmtClock = (sec) => Math.floor(sec / 60) + ':' + String(Math.floor(sec) % 60).padStart(2, '0');
@@ -172,6 +214,7 @@ function replayOf(puzzle, scale, pace) {
           const p = along(w.path, len * k);
           sprite(live.ctx, s.id, p.x, p.y, Math.cos(p.turn) >= 0 ? 1 : -1, t);
         } else if (s.id === 'daruma') snowman(live.ctx, puzzle.man[0], puzzle.man[1], Math.max(0.05, k), false);
+        else if (s.id === 'tebukuro') mitten(live.ctx, puzzle.glove.x, puzzle.glove.y, puzzle.glove.turn + (1 - Math.min(1, k * 2)) * 2.4, 1 + (1 - Math.min(1, k * 2)) * 0.5, (1 - Math.min(1, k * 2) ** 2) * 90);
         else {
           freshSnow(live.ctx, puzzle.seed, k);
           const rnd = mulberry32(9);
@@ -311,7 +354,7 @@ function begin(puzzle) {
   }
   const p = params(lv);
   say(
-    p.back ? '同じ足あとが2本、行きと帰りです。\nつま先が縁側を向くほうが、帰り' : p.snow && p.man ? 'とちゅうで雪だるまができて、雪もふりました' : p.snow ? 'とちゅうで、雪がもう一度ふりました。前の足あとは、うすくなっています' : p.man ? '雪だるまは、いつできたのでしょう。足あとと同じように、順番に入れます' : '庭にさわると、大きく見えます。カードは、通った順に押します',
+    p.back ? '同じ足あとが2本、行きと帰りです。\nつま先が縁側を向くほうが、帰り' : p.glove ? (p.snow ? '手ぶくろが落ちて、雪もふりました。\n手ぶくろの下と上の足あとを、見てみてください' : '手ぶくろが落ちています。下になった足あとと、\n上からふんだ足あとを、さがしてください') : p.snow && p.man ? 'とちゅうで雪だるまができて、雪もふりました' : p.snow ? 'とちゅうで、雪がもう一度ふりました。前の足あとは、うすくなっています' : p.man ? '雪だるまは、いつできたのでしょう。足あとと同じように、順番に入れます' : '庭にさわると、大きく見えます。カードは、通った順に押します',
   );
   app.dataset.screen = 'play';
   buildCards();
@@ -558,8 +601,10 @@ const LOOK = {
   cross: '丸のところで、どちらの足あとが上にあるか、見てみてください',
   under: '雪だるまの下に、入りこんでいる足あとがあります',
   round: '雪だるまを、よけて歩いた足あとがあります',
-  faint: 'この足あとには、上から雪がつもっています',
-  clear: 'この足あとには、雪がつもっていません',
+  faint: 'ここには、上から雪がつもっています',
+  clear: 'ここには、雪がつもっていません',
+  on: '手ぶくろは、この足あとの上に落ちています',
+  stepped: '手ぶくろを、上からふんだ足あとがあります',
 };
 function point(c, lead) {
   cur.ring = { x: c.x, y: c.y };
@@ -714,6 +759,7 @@ function help() {
       '<li>下のカードを、<b>通った順に押す</b>と番号がつきます。もう一度押すとはずれます。横に動かして入れかえもできます。</li>' +
       '<li><b>雪がふった</b>：とちゅうでもう一度ふった雪です。前の足あとはうすく、あとの足あとははっきり見えます。</li>' +
       '<li><b>雪だるま</b>：下にもぐっている足あとは、できる前。よけて歩いた足あとは、できたあと。</li>' +
+      '<li><b>手ぶくろ</b>：下になった足あとは、落ちる前。上からふんだ足あとは、落ちたあと。</li>' +
       '<li><b>行き・帰り</b>：同じ足あとが2本あるときは、縁側から出かけて、帰ってきたあとです。つま先が縁側を向いているほうが、帰り。</li>' +
       '<li>答えはかならず1とおりです。</li>' +
       '<li>キーボード：矢印でむしめがね、Tab と Enter でカード、[ と ] で前後へ、H ヒント、M 音。</li>' +

@@ -4,9 +4,10 @@
   "tags": ["one-button", "action", "touch"],
   "publishedAt": "2026-12-12T12:20:00+09:00",
   "aiTools": ["Claude Opus 5.5"],
-  "controls": "指・マウス：画面を押しているあいだ、ドアが開く\nキーボード：Space・Enter・矢印キーを押しているあいだ、ドアが開く\nその他：Esc タイトルへ／M 音のオン・オフ",
+  "controls": "指・マウス：画面を押しているあいだ、ドアが開く（はじめるときは「夜勤をはじめる」）\nキーボード：Space・Enter・矢印キーを押しているあいだ、ドアが開く\nその他：Esc タイトルへ／M 音のオン・オフ",
   "thumbnail": "thumbnail.svg",
   "ogImage": "og.png",
   "aspectRatio": "9:16",
+  "fill": true,
   "draft": false
 }

@@ -303,8 +303,12 @@
         } catch (e) {}
       }
       function postResult(text) {
+        let image;
         try {
-          parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
+          image = photo();
+        } catch (e) {} // 絵がなくても、文は送れる
+        try {
+          parent.postMessage({ type: 'arcade:result', slug: SLUG, text, image }, location.origin);
         } catch (e) {}
       }
 
@@ -1420,6 +1424,51 @@
           for (const pl of sn.pieces) drawPiece(pl.shape, left + pl.x * cell, bottom - pl.y * cell, cell, PALETTE[pl.pid % PALETTE.length], { lineWidth: 1 });
           if (sn.hard) text('むずかしい', left + iw / 2, base - 6, fs || 14, C.ink, 'center', SANS, '800');
           else text((i + 1) + '問目', left + iw / 2, base - 6, fs || 14, C.sub, 'center');
+        }
+      }
+      // ページの「画像で送る」の絵（1280×800）。1問だけの回は、いましまった押し入れ。
+      // 今日の5問は、まだ解いていない人にも送るので、ふすまをほとんど閉めて中を見せない。
+      function photo() {
+        const main = ctx;
+        const cv = document.createElement('canvas');
+        cv.width = 1280;
+        cv.height = 800;
+        ctx = cv.getContext('2d');
+        try {
+          const today = mode === 'daily';
+          const list = today ? dailySnaps : [{ w: P.w, h: P.h, pieces: placed.map((pl) => ({ shape: pl.shape, x: pl.x, y: pl.y, pid: pl.pid })) }];
+          rect(0, 0, 1280, 800, '#f1e6d0');
+          rect(0, 690, 1280, 110, '#b9bd7c');
+          rect(0, 684, 1280, 12, '#8a6a48');
+          const n = list.length;
+          const slot = 1200 / n;
+          list.forEach((sn, i) => {
+            const cell = Math.min((slot - 44) / sn.w, 560 / sn.h);
+            const iw = cell * sn.w;
+            const ih = cell * sn.h;
+            const left = 40 + slot * i + (slot - iw) / 2;
+            const bottom = 676;
+            rrect(left - 12, bottom - ih - 12, iw + 24, ih + 24, 8, '#6d4c39');
+            rect(left, bottom - ih, iw, ih, '#3b2c22');
+            for (const pl of sn.pieces) drawPiece(pl.shape, left + pl.x * cell, bottom - pl.y * cell, cell, THEMES.light.palette[pl.pid % 12], { line: '#0f1014' });
+            if (today) {
+              const w = iw * 0.46;
+              for (const x of [left, left + iw - w]) {
+                rect(x, bottom - ih, w, ih, '#fffaf0');
+                rect(x, bottom - ih, 5, ih, '#6d4c39');
+                rect(x + w - 5, bottom - ih, 5, ih, '#6d4c39');
+                rrect(x === left ? w + x - 24 : x + 14, bottom - ih / 2 - 16, 10, 32, 5, '#0f1014');
+              }
+              text(i + 1 + '', left + iw / 2, 742, 46, '#0f1014', 'center', SANS, '800');
+            }
+          });
+          if (today) {
+            text(fmtTime(dailyMs), 640, 150, 170, '#0f1014', 'center', SANS, '800');
+            text('ぜんぶ、ふすまが閉まりました', 640, 300, 50, '#0f1014', 'center', SANS, '800');
+          } else text(fmtTime(elapsed), 1230, 742, 72, '#0f1014', 'right', SANS, '800');
+          return cv.toDataURL('image/jpeg', 0.85);
+        } finally {
+          ctx = main;
         }
       }
       // 結果を1まいの画像にして、共有か保存をする

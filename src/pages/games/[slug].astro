@@ -160,7 +160,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
   import { onPage } from '../../lib/page-life';
   import { shutOutside } from '../../lib/modal';
   import { parseRecord, recordKey } from '../../lib/records';
-  import { parseResultMessage, shareBody, shareLabel, sharePreview, shareText } from '../../lib/share';
+  import { parseResultImage, parseResultMessage, shareBody, shareLabel, sharePreview, shareText } from '../../lib/share';
   import { CARD_H, CARD_W, cardBody, cardFileName, drawShareCard } from '../../lib/share-card';
   import { DAILY_GAMES, dailyKey, parseDays } from '../../lib/daily';
   import { jstDayKey } from '../../lib/artworks';
@@ -370,6 +370,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
     const shareSlug = shareBtn?.dataset.slug ?? '';
     const shareTitle = shareBtn?.dataset.title ?? '';
     let lastResult: string | null = null;
+    let lastImage: string | null = null;
     const currentRecord = () => {
       try {
         return parseRecord(localStorage.getItem(recordKey(shareSlug)))?.label ?? null;
@@ -470,7 +471,8 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
         body: cardBody(input.title, lastResult ?? `あなたの記録：${input.record ?? ''}`),
         url: input.url,
         now,
-        image: await loadImage(cardBtn?.dataset.img ?? ''),
+        // The round's own picture when the game sent one; the best record alone gets the game's usual picture.
+        image: (lastResult && lastImage && (await loadImage(lastImage))) || (await loadImage(cardBtn?.dataset.img ?? '')),
         display: css.getPropertyValue('--display').trim() || 'sans-serif',
         sans: css.getPropertyValue('--sans').trim() || 'sans-serif',
       });
@@ -686,6 +688,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       const text = parseResultMessage(event.data, shareSlug);
       if (!text) return;
       lastResult = text;
+      lastImage = parseResultImage(event.data);
       refreshShare();
       if (playSend) playSend.hidden = false;
       here.send('round');

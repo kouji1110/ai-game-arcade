@@ -250,6 +250,19 @@ function stopDrill() {
   drill = null;
 }
 
+/* ---------- 送る絵: いまけずった形と、2つの影 ---------- */
+function photo() {
+  const cv = document.createElement('canvas');
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  cv.getBoundingClientRect = () => ({ width: 1280 / dpr, height: 800 / dpr });
+  const v = createView(cv, 200);
+  v.setBlock(block);
+  v.pitch = 0.5;
+  v.resize();
+  v.draw({ solid, holes: { front: [], side: [] }, aim: null, time: 0, still: true, names: null });
+  return cv.toDataURL('image/jpeg', 0.85);
+}
+
 /* ---------- できあがり ---------- */
 function finish() {
   if (!work || open) return;
@@ -270,9 +283,15 @@ function finish() {
   $('rNext').textContent = work.daily ? '作品をえらぶ' : work.no < STAGES.length - 1 ? 'つぎの作品' : '一覧へもどる';
   $('rAi').textContent = 'AIの形を見る';
   record();
+  let image;
+  try {
+    image = photo();
+  } catch {
+    /* 絵がなくても、文は送れる */
+  }
   try {
     const head = work.daily ? `今日の1つ（${Number(work.daily.slice(5, 7))}/${Number(work.daily.slice(8))}）` : '';
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `前は${nameOf(work.front)}、横は${nameOf(work.side)}\n${head}${n}個まで軽くした（AIは${work.best}個）` }, location.origin);
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, image, text: `前は${nameOf(work.front)}、横は${nameOf(work.side)}\n${head}${n}個まで軽くした（AIは${work.best}個）` }, location.origin);
   } catch {
     /* 枠の外でもそのまま遊べる */
   }
