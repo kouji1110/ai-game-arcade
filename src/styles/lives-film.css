@@ -348,3 +348,7 @@
   font-family: var(--sans);
   font-weight: 700;
 }
+
+.film-next {
+  margin: 36px 0 14px;
+}

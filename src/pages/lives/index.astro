@@ -20,7 +20,7 @@ import {
 } from '../../lib/lives';
 import { jstDay } from '../../lib/dates';
 import { jstYear } from '../../lib/lives';
-import { lifePath, lifeTimelinePath } from '../../lib/paths';
+import { filmPosterPath, lifePath, lifeTimelinePath } from '../../lib/paths';
 
 const people = publishedPeople(await getCollection('people'));
 const chapters = await getCollection('chapters');
@@ -64,6 +64,7 @@ const chartRows = shelf
 <BaseLayout
   title="いくつもの一生"
   description="架空の人たちの一生を、1年ずつ短く書いていく企画。全員が同じ世界に住んでいて、思わぬところでつながります。年表で同じ年をみんなの目で読めます。"
+  image={filmPosterPath(base, 'hayaokuri')}
 >
   <section class="lives-hero">
     <p class="eyebrow">ずっと続く企画</p>
