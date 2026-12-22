@@ -27,6 +27,8 @@
   display: block;
   /* One pixel over its neighbour, so that no seam shows between the pictures. */
   width: calc(100% + 1px);
+  max-width: none;
+  margin-bottom: -1px;
   height: auto;
   isolation: isolate;
 }
