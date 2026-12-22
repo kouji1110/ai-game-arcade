@@ -1,6 +1,8 @@
-import { readFileSync } from 'node:fs';
 import { filmPlace, parseFilmMemory } from '../src/lib/film/memory';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
+import { MARK_GAP, MARKS, planMarks } from '../src/lib/film/parade-marks';
 import { FILMS } from '../src/lib/film';
 import { POINTS, ageAt, clock, drawFilm, filmLength, flow, mix, phrases, resample, shotAt, shotStarts, type Pt } from '../src/lib/film/engine';
 import { leadAt, momentAt, paradeLength, paradeNotes, pickLines, planLeads, shortLine, standsAlone, stopAt, timeOfYear, walkEnd, type LineSource, type Parade, type Walker } from '../src/lib/film/parade';
@@ -111,7 +113,9 @@ describe('みんなの一生、早送り', () => {
     })),
   });
   const lines = pickLines([source(a), source(b, { age: 14, id: 'a' }), source(c, { age: 3, id: 'a' })], 1950, 2035, planLeads([a, b, c], 'a'));
-  const parade: Parade = { from: 1950, to: 2035, now: 2026, walkers: [a, b, c], leads: planLeads([a, b, c], 'a'), lines };
+  // Every kind of picture, all in one life.
+  const stand = [...new Set(MARKS.map((m) => m.kind))].map((kind, i) => ({ id: 'a', age: i * 2, kind, label: kind, word: '' }));
+  const parade: Parade = { from: 1950, to: 2035, now: 2026, walkers: [a, b, c], leads: planLeads([a, b, c], 'a'), marks: planMarks([a, b, c], stand), lines };
 
   it('cuts a line at a full stop, not inside a quote, and drops ones too short or too long', () => {
     expect(shortLine('父は「帰れ。もう来るな」と言って、戸をしめた。次の日、父はまた戸を開けて、同じことを、同じ声で、もう一度言った。')).toBe('父は「帰れ。もう来るな」と言って、戸をしめた。');
@@ -166,6 +170,20 @@ describe('みんなの一生、早送り', () => {
     }
     expect(bad.slice(0, 5)).toEqual([]);
     expect(oklch(1, 0, 0)).toBe('#ffffff');
+  });
+
+  it('only stands up things that are written in that year of the life', () => {
+    for (const m of MARKS) {
+      const person = parse(readFileSync(`src/content/lives/${m.id}.md`, 'utf8').split(/^---$/m)[1]) as { years: { age: number; events: string[] }[] };
+      expect(person.years.find((y) => y.age === m.age)?.events.join(''), `${m.id} ${m.age}`).toContain(m.word);
+    }
+  });
+
+  it('keeps things apart, and leaves out years that are not written yet', () => {
+    const plan = (id: string, age: number) => ({ id, age, kind: 'crane' as const, label: 'x', word: '' });
+    const marks = planMarks([a, b], [plan('b', 1), plan('a', 20), plan('a', 21), plan('b', 31), plan('nobody', 1)]);
+    expect(marks.map((m) => [m.id, m.age])).toEqual([['a', 20], ['a', 21], ['b', 1]]);
+    for (const [i, m] of marks.entries()) if (i) expect(m.at - marks[i - 1].at).toBeGreaterThanOrEqual(MARK_GAP - 1e-9);
   });
 
   it('has music in order, thicker while more people walk', () => {

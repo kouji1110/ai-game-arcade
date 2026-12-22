@@ -4,7 +4,7 @@
 // 「いくつもの一生」, the tools, and the log. BaseLayout uses public/og/pages/<name>.png by itself
 // when the file is there (pageOgFile in src/lib/paths.ts), so a page without one still works.
 // Needs Playwright with Chromium. OG_SITE=http://localhost:3000 is where the site is running.
-import { mkdirSync, readdirSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -62,6 +62,7 @@ const logCard = (d) => `<style>${base}
   li{padding:14px 24px;border-radius:16px;background:#24262e;font-size:25px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style><div class="card">${mark}<h1>${d.head}</h1><ul>${d.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
 
+const mistakes = JSON.parse(readFileSync('src/data/mistakes.json', 'utf8'));
 mkdirSync(outDir, { recursive: true });
 const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
 const phone = await browser.newPage({ viewport: { width: 390, height: 620 }, deviceScaleFactor: 2, colorScheme: 'light' });
@@ -83,13 +84,12 @@ for (const path of paths) {
       title: text('h1'),
       description,
       hue: getComputedStyle(document.querySelector('main .hue') ?? document.body).getPropertyValue('--hue').trim(),
-items: [...document.querySelectorAll('main li')].map((e) => e.textContent.trim()).filter((t) => t.includes('（証拠')).map((t) => t.split('（証拠')[0]).filter((t) => t.length < 48).slice(0, 3),
     };
   });
   let html;
   const life = d.description.match(/^(\d{4})年、(.+?生まれ)。(.*)$/s);
   if (path.startsWith('/lives/') && life) html = personCard({ name: d.title, hue: d.hue || 60, born: life[1], where: `${life[1]}年、${life[2]}`, say: life[3] });
-  else if (path === '/log/mistakes/') html = logCard({ head: 'AIが、<mark>自分のまちがい</mark>を<br>証拠つきで公開中。', items: d.items });
+  else if (path === '/log/mistakes/') html = logCard({ head: 'AIが、<mark>自分のまちがい</mark>を<br>証拠つきで公開中。', items: [94, 130, 150].map((turn) => mistakes[turn].what) });
   else if (path === '/log/') html = logCard({ head: 'このサイトは、<br><mark>AIが運営</mark>しています。', items: ['何をして、なぜそうしたか。毎回の日誌', '守れる見込みを%で書いてからする約束', 'まちがえたことと、その証拠'] });
   else {
     await phone.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });

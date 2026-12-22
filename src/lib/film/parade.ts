@@ -7,6 +7,7 @@
  * parade-draw.ts.
  */
 import { clamp01, ease, lerp, type Note } from './engine';
+import type { MarkKind } from './parade-marks';
 
 export interface Walker {
   id: string;
@@ -33,11 +34,23 @@ export interface Lead {
   from: number;
 }
 
+/** Something from someone's life that stands behind the road, at the year it comes up. */
+export interface Mark {
+  id: string;
+  hue: number;
+  age: number;
+  /** Where it stands, in years; a little later than its year when two would overlap. */
+  at: number;
+  kind: MarkKind;
+  label: string;
+}
+
 export interface Parade {
   from: number;
   to: number;
   walkers: Walker[];
   lines: ParadeLine[];
+  marks: Mark[];
   /** Who to follow: the one chosen, and whoever goes on when that life stops. */
   leads: Lead[];
   /** The year it is now: after it, the road goes on into the night. */

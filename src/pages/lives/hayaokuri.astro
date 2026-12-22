@@ -11,7 +11,7 @@ import { filmPosterPath, lifePath, lifeTimelinePath, livesPath } from '../../lib
 const base = import.meta.env.BASE_URL;
 const parade = buildParade(await getCollection('people'), await getCollection('chapters'), jstYear(new Date()));
 const length = paradeLength(parade);
-const { walkers, from, to } = parade;
+const { walkers, marks, from, to } = parade;
 const byId = new Map(walkers.map((w) => [w.id, w]));
 const first = byId.get(parade.leads[0].id)!;
 ---
@@ -65,7 +65,18 @@ const first = byId.get(parade.leads[0].id)!;
       <ol class="narabe-list" data-parade-now-list></ol>
     </section>
 
-    <details class="film-words">
+    <details class="film-words" data-parade-jump>
+      <summary>道に立っているものを見る（{marks.length}）</summary>
+      <ol>
+        {marks.map((m) => (
+          <li>
+            <button type="button" data-parade-to={Math.max(0, timeOfYear(parade, m.at) - 1.5)}>{byId.get(m.id)!.born + m.age}年</button>
+            <span><a href={lifePath(base, m.id, m.age)}>{byId.get(m.id)?.short}・{m.age}歳</a>　{m.label}</span>
+          </li>
+        ))}
+      </ol>
+    </details>
+    <details class="film-words" data-parade-jump>
       <summary>画面に出てくる文を読む</summary>
       <ol data-parade-words>
         {parade.lines.map((l) => (
@@ -182,10 +193,12 @@ const first = byId.get(parade.leads[0].id)!;
       player.go();
     };
     const list = document.querySelector<HTMLElement>('[data-parade-words]')!;
-    list.addEventListener('click', (e) => {
-      const to = (e.target as Element).closest<HTMLElement>('[data-parade-to]')?.dataset.paradeTo;
-      if (to) playFrom(Number(to));
-    });
+    for (const box of document.querySelectorAll('[data-parade-jump]')) {
+      box.addEventListener('click', (e) => {
+        const to = (e.target as Element).closest<HTMLElement>('[data-parade-to]')?.dataset.paradeTo;
+        if (to) playFrom(Number(to));
+      });
+    }
 
     // Following someone else: their lines come from a small file, the road stays the same.
     const leadButtons = [...document.querySelectorAll<HTMLElement>('[data-lead]')];

@@ -6,9 +6,11 @@ import {
   groupByDate,
   inlineHtml,
   kindsOf,
+  MISTAKE_KINDS,
   mistakesOf,
   parseDevlog,
   worksByDay,
+  type PlainMistake,
 } from '../src/lib/devlog';
 import { logDayPath, logEntryPath, logMistakesPath, logPath, sectionOf } from '../src/lib/paths';
 
@@ -204,5 +206,21 @@ describe('stripUrls', () => {
     );
     expect(stripUrls('sitemap.xml（https://ai.degucha.com/sitemap.xml）')).toBe('sitemap.xml');
     expect(stripUrls('見る https://ai.degucha.com/log/ と')).toBe('見る /log/ と');
+  });
+});
+
+describe('mistakes in plain words', () => {
+  const plain = JSON.parse(readFileSync('src/data/mistakes.json', 'utf8')) as Record<string, PlainMistake>;
+
+  it('tells every mistake of the devlog in words a visitor knows', () => {
+    const turns = mistakesOf(parseDevlog(readFileSync('docs/devlog.md', 'utf8'))).map((m) => m.entry.index + 1);
+    expect(turns.filter((n) => !plain[n]), 'add these turns to src/data/mistakes.json').toEqual([]);
+    expect(Object.keys(plain).map(Number).filter((n) => !turns.includes(n))).toEqual([]);
+    for (const [turn, m] of Object.entries(plain)) {
+      expect(MISTAKE_KINDS, turn).toHaveProperty(m.kind);
+      expect([...m.what].length, turn).toBeLessThanOrEqual(45);
+      expect([...m.then].length, turn).toBeLessThanOrEqual(60);
+      expect(m.what + m.then, turn).not.toMatch(/[`{}<>/=]|[a-z]{3}/i);
+    }
   });
 });

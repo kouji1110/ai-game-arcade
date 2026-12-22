@@ -1,12 +1,14 @@
 /** Draws 「みんなの一生、早送り」 (the plan is in parade.ts). Flat shapes, one colour per person. */
 import { clamp01, clear, ease, lerp, rand, rgb, type Pt } from './engine';
 import { blend } from './figures';
+import { drawMark } from './parade-marks';
+import { box, dot, line, TAU, type Ctx } from './shapes';
 import { backEnd, bornAt, leadAt, momentAt, stopAt, walkEnd, type Moment, type Parade, type Walker } from './parade';
 
-type Ctx = CanvasRenderingContext2D;
-const TAU = Math.PI * 2;
 /** Road length of one year. */
 export const YEAR_W = 380;
+/** How fast the things standing behind the road pass, next to the road itself. */
+export const MARK_DEPTH = 0.7;
 
 /** An oklch colour as hex, so scenes can shade it (canvas in older browsers does not know oklch). */
 export function oklch(l: number, c: number, h: number): string {
@@ -54,31 +56,6 @@ export function heightAt(age: number): number {
   if (i <= 0) return i ? steps[steps.length - 1][1] : steps[0][1];
   const [a, b] = [steps[i - 1], steps[i]];
   return lerp(a[1], b[1], (age - a[0]) / (b[0] - a[0]));
-}
-
-function dot(ctx: Ctx, x: number, y: number, r: number, fill: string) {
-  ctx.fillStyle = fill;
-  ctx.beginPath();
-  ctx.arc(x, y, Math.max(0, r), 0, TAU);
-  ctx.fill();
-}
-function line(ctx: Ctx, pts: readonly Pt[], w: number, colour: string) {
-  ctx.strokeStyle = colour;
-  ctx.lineWidth = w;
-  ctx.beginPath();
-  pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-  ctx.stroke();
-}
-function box(ctx: Ctx, x: number, y: number, w: number, h: number, r: number, fill: string) {
-  ctx.fillStyle = fill;
-  ctx.beginPath();
-  const q = Math.min(r, w / 2, h / 2);
-  ctx.moveTo(x + q, y);
-  ctx.arcTo(x + w, y, x + w, y + h, q);
-  ctx.arcTo(x + w, y + h, x, y + h, q);
-  ctx.arcTo(x, y + h, x, y, q);
-  ctx.arcTo(x, y, x + w, y, q);
-  ctx.fill();
 }
 
 interface Body {
@@ -384,6 +361,20 @@ export function drawParade(ctx: Ctx, p: Parade, t: number, w: number, h: number,
     if (i % 3 === 0) dot(ctx, x + 9, y - 34, 6, shade(['#ffe500', '#ffffff', '#f3b3c4'][((i % 9) + 9) % 9 / 3]));
   }
 
+  // What stands in their lives, further off than the trees: it passes slower than the road.
+  const colourAt = (hue: number) => oklch(0.62, 0.19, hue);
+  const signs: { name: string; text: string; hue: number; x: number; y: number }[] = [];
+  const names = new Map(p.walkers.map((who) => [who.id, who.short]));
+  for (const mark of p.marks) {
+    const x = (mark.at - m.at) * YEAR_W * MARK_DEPTH;
+    if (Math.abs(x) > hw + 420) continue;
+    ctx.save();
+    ctx.translate(x, ground + 12);
+    const top = drawMark(ctx, mark.kind, { t, night, shade: (c) => blend(shade(c), low, 0.12), colour: colourAt(mark.hue) });
+    ctx.restore();
+    signs.push({ name: names.get(mark.id) ?? '', text: mark.label, hue: mark.hue, x, y: ground + 12 - top });
+  }
+
   // Trees, houses where people were born, and a post for every year.
   const first = Math.floor(yearAtX(-hw - 240));
   const last = Math.ceil(yearAtX(hw + 240));
@@ -399,6 +390,8 @@ export function drawParade(ctx: Ctx, p: Parade, t: number, w: number, h: number,
   for (let y = first; y <= last; y++) {
     for (let i = 0; i < 4; i++) {
       const at = y + 0.125 + i * 0.25 + (rand(y * 4 + i) - 0.5) * 0.1;
+      // No trees in front of what stands there.
+      if (p.marks.some((mark) => Math.abs(mark.at - at) < 0.5)) continue;
       const x = X(at);
       const size = 0.8 + rand(y * 4 + i + 77) * 0.5;
       const base = ground + 16 + rand(y * 9 + i) * 26;
@@ -416,7 +409,7 @@ export function drawParade(ctx: Ctx, p: Parade, t: number, w: number, h: number,
       word(String(y), x, top + size * 0.04, size, ten ? '#ffe500' : shade('#0f1014'));
     }
   }
-  const colourOf = (who: Walker) => oklch(0.62, 0.19, who.hue);
+  const colourOf = (who: Walker) => colourAt(who.hue);
   for (const who of p.walkers) {
     const x = X(bornAt(who)) - 96;
     if (Math.abs(x) > hw + 200) continue;
@@ -430,6 +423,15 @@ export function drawParade(ctx: Ctx, p: Parade, t: number, w: number, h: number,
     ctx.fill();
     box(ctx, x + 8, roadTop - 60, 34, 64, 4, shade('#3a3d48'));
     box(ctx, x - 42, roadTop - 66, 32, 30, 3, '#ffe9a0');
+  }
+
+  for (const { name, text, hue, x, y } of signs) {
+    ctx.font = `800 ${small}px ${font}`;
+    const own = ctx.measureText(name).width + small * 0.5;
+    const tw = own + ctx.measureText(text).width;
+    box(ctx, x - tw / 2 - small * 0.55, y - small * 2.1, tw + small * 1.1, small * 1.6, small * 0.35, shade('#ffffff'));
+    word(name, x - tw / 2, y - small * 1.27, small, oklch(0.45, 0.16, hue), 'left');
+    word(text, x - tw / 2 + own, y - small * 1.27, small, shade('#0f1014'), 'left');
   }
 
   // Everyone, far ones first.

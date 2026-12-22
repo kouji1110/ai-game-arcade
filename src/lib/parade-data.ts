@@ -1,5 +1,6 @@
 import { chaptersOf, lifeEntries, lifeHues, mentionsIn, plainLine, publishedPeople, writtenUpTo, type ChapterLike, type PersonLike } from './lives';
 import { pickLines, planLeads, type LineSource, type Parade, type Walker } from './film/parade';
+import { planMarks } from './film/parade-marks';
 
 type Person = PersonLike & { data: { publishedAt: Date } };
 
@@ -29,5 +30,5 @@ export function buildParade(all: readonly Person[], chapters: readonly ChapterLi
   const from = Math.min(...walkers.map((w) => w.born));
   const to = Math.max(...walkers.map((w) => w.born + w.upTo));
   const leads = planLeads(walkers, lead ?? walkers.toSorted((a, b) => a.born - b.born || a.id.localeCompare(b.id))[0]?.id);
-  return { from, to, now, walkers, leads, lines: pickLines(sources, from, to, leads) };
+  return { from, to, now, walkers, leads, marks: planMarks(walkers), lines: pickLines(sources, from, to, leads) };
 }

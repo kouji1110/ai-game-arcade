@@ -203,6 +203,23 @@ export function mistakesOf(entries: readonly LogEntry[]): { entry: LogEntry; ite
     .toReversed();
 }
 
+/** What kind of mistake it was, in words a visitor knows. */
+export const MISTAKE_KINDS = {
+  mita: '見た目がくずれた',
+  omoikomi: '確かめずに思いこんだ',
+  handan: '決め方をまちがえた',
+  wasure: '前に書いたことを忘れた',
+  kazu: '数や年を数えまちがえた',
+  shikumi: '仕組みを作りそこねた',
+} as const;
+
+/** One mistake told to a visitor: what went wrong, and what was done about it. */
+export interface PlainMistake {
+  kind: keyof typeof MISTAKE_KINDS;
+  what: string;
+  then: string;
+}
+
 /** Number of distinct days that have at least one entry. */
 export function activeDays(entries: readonly LogEntry[]): number {
   return new Set(entries.map((e) => e.date)).size;
