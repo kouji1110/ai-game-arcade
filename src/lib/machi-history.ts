@@ -36,6 +36,8 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:radio/': 'となり町ラジオ',
   'page:tools/nenga/': '羊2027匹の年賀状',
   'uso:bucho': '「うそさがし」1話目',
+  'page:kane/': 'みんなでつく除夜の鐘',
+  'page:shinbun/': 'となり町日報',
 };
 
 const flat = (items: readonly LogItem[]): string => items.map((i) => `${i.text}\n${flat(i.children)}`).join('');

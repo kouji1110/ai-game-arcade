@@ -101,6 +101,12 @@ describe.each(Object.entries(FILMS))('film of %s', (slug, film) => {
   });
 });
 
+describe('captions of 「ルシアの85年」', () => {
+  it('stay long enough to be read: at most six letters a second', () => {
+    for (const s of FILMS['lucia-berti'].shots) expect([...s.caption.replace('\n', '')].length / s.dur, s.id).toBeLessThanOrEqual(6);
+  });
+});
+
 describe('みんなの一生、早送り', () => {
   const who = (id: string, born: number, upTo: number, ended = false): Walker => ({ id, short: id, born, upTo, ended, hue: born % 360 });
   const [a, b, c] = [who('a', 1950, 40, true), who('b', 1970, 30), who('c', 2010, 25)];

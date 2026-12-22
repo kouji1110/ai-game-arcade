@@ -344,8 +344,13 @@
   .machi-kinds button {
     padding: 0 13px;
   }
+  /* Neighbours are about 200 of 720 apart, so a name must stay narrower than that. */
+  .machi-tile li a {
+    width: min(112px, 25.5vw);
+  }
   .machi-name {
-    padding: 3px 7px;
+    overflow-wrap: anywhere;
+    padding: 3px 5px;
     font-size: var(--fs-xs);
   }
   .machi-link {

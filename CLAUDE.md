@@ -149,6 +149,10 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 
 - One bell for everybody: 108 strokes a round, one small want each (`DESIRES` in `src/lib/kane.ts`), let go or kept (`server/routes/kane.ts`, table `kane_strokes`; no id of any kind). A want's place in the list is its number in the database: never reorder. No counts of people.
 
+## となり町日報 (`/shinbun/`)
+
+- Ten front pages, 2026-12-23 to 2027-01-01, one a day at midnight (`src/lib/shinbun/issues.ts`). Readers vote on what happens next; the next page is written for either answer, and even votes go to the tortoise (`bucho`). Never show how many voted. Do not change an issue that is already out. In dev, `/shinbun/?at=2026-12-28T09:00` opens a later one.
+
 ## 町の地図 (`/machi/`)
 
 - Every work stands somewhere in one town (the radio's となり町). Give a new game, story or artwork a place in `src/lib/machi.ts` and draw its building in `src/lib/machi-art.ts` (night windows go into `lights`; two rows of up to three buildings a district, at least 200 apart; `wide: true` makes a district two pictures wide). Until then it is listed under the map as 「引っ越してきたばかり」 by itself. `MachiHere` links the work's page to its place.

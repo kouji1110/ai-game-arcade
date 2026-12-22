@@ -64,7 +64,9 @@ export const RINGS = {
   osaka: { from: 2.1, gap: 0.46, n: 12 },
   twelve: { from: 2.1, gap: 0.6, n: 12 },
   pot: { from: 2, gap: 0.55, n: 12 },
+  eight: { from: 1.8, gap: 0.8, n: 7 },
   dark: { from: 1.9, gap: 0.52, n: 12 },
+  thursday: { from: 1.6, gap: 0.6, n: 7 },
   seven: { from: 2.4, gap: 0.98, n: 7 },
 } as const;
 const count = (id: keyof typeof RINGS, t: number) => clamp01((t - RINGS[id].from) / (RINGS[id].gap * RINGS[id].n)) * RINGS[id].n;
@@ -99,29 +101,50 @@ const plugs = (t: number) => {
 };
 const HAT: Pick<Figure, 'headphones'> = { headphones: true };
 const TERUYO = { skin: '#e3b48e', robe: '#33507d', trim: '#f0e3cd', head: 'bob', hair: '#17141a', cut: 'dress' } as const;
-const EMILIO = { skin: '#bd8560', robe: '#7f9c57', trim: '#e9e2c9', head: 'short', hair: '#1d1716', cut: 'trousers' } as const;
+/** The young man with the brother's old number: an orange striped jumper, so that he is known again. */
+const EMILIO = { skin: '#bd8560', robe: '#e2702c', trim: '#fff4dc', pattern: 'bands', head: 'short', hair: '#1d1716', cut: 'trousers' } as const;
+/** His house is not the brother's: another wall, another frame. */
+const EMILIOS = { wall: '#3f6b62', frame: '#d9c79a' };
+/** A wall clock at `minutes` past eight. */
+function eightOClock(ctx: Ctx, x: number, y: number, r: number, minutes = 0) {
+  disc(ctx, x, y, r + 5, DARKWOOD);
+  disc(ctx, x, y, r, CREAM);
+  ctx.strokeStyle = SOOT;
+  for (const [turn, len, w] of [[(8 + minutes / 60) / 12, 0.55, 0.17], [minutes / 60, 0.82, 0.1]] as const) {
+    const g = turn * TAU;
+    ctx.lineWidth = r * w;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.sin(g) * r * len, y - Math.cos(g) * r * len);
+    ctx.stroke();
+  }
+}
+/** Emilio in his window, the receiver at his ear once `holding`. */
+function emilio(ctx: Ctx, t: number, holding: boolean, minutes: number, talking = 0) {
+  eightOClock(ctx, HIS.x + 202, HIS.y + 48, 30, minutes);
+  person(ctx, { ...EMILIO, x: HIS.x + 125, y: HIS.y + 500, h: 420, face: -1, near: holding ? [-1, -86] : [12, -52], call: holding, sing: talking, smile: 0.3, t });
+}
 const MARTINA_10 = { ...LOOKS.martina, grown: 0.4 } as const;
 
 /** The two windows of the evening calls: hers on the left, her brother's on the right. */
 const HOME = { x: -440, y: -250, w: 250, h: 330 };
 const HIS = { x: 190, y: -250, w: 250, h: 330 };
-const between = (id: 'dark' | undefined) => (t: number, v: View): Pt[] => {
+const between = (id: 'dark' | 'eight' | 'thursday' | undefined) => (t: number, v: View): Pt[] => {
   const mid = Array.from({ length: 81 }, (_, i) => {
     const x = lerp(-170, 170, i / 80);
     return [x, -60 + 4 * (i / 80) * (1 - i / 80) * 78 + (id ? pulse(id, t, x, -170, 170, 20) : Math.sin(x / 11 + t * 6) * 3 * Math.abs(Math.sin(t * 1.3)))] as Pt;
   });
   return [[-wide(v), 150], [-480, 150], [-480, -60], ...mid, [480, -60], [480, 150], [wide(v), 150]];
 };
-function twoWindows(ctx: Ctx, t: number, a: number, v: View, hers: string, his: string, him?: () => void, extra?: () => void) {
+function twoWindows(ctx: Ctx, t: number, a: number, v: View, hers: string, his: string, him?: () => void, theirs = { wall: '#55606b', frame: '#2c2a2c' }, her?: () => void) {
   ctx.globalAlpha = a;
   // Two houses at the two ends of the town, with the low roofs between.
   city(ctx, v, a, 180, '#1b2d4b', (n) => (n < 0.12 ? 0.6 : 0), 110, 9);
-  for (const w of [HOME, HIS]) box(ctx, w.x - 60, w.y - 90, w.w + 120, 700, 0, w === HOME ? '#6d5a4c' : '#55606b');
-  pane(ctx, HOME.x, HOME.y, HOME.w, HOME.h, hers, DARKWOOD, () => {
+  for (const w of [HOME, HIS]) box(ctx, w.x - 60, w.y - 90, w.w + 120, 700, 0, w === HOME ? '#6d5a4c' : theirs.wall);
+  pane(ctx, HOME.x, HOME.y, HOME.w, HOME.h, hers, DARKWOOD, her ?? (() => {
     person(ctx, { ...LOOKS.old, x: HOME.x + 105, y: HOME.y + 480, h: 400, face: 1, near: [-1, -85], call: true, nod: 0.04, smile: 0.2, t });
-  });
-  pane(ctx, HIS.x, HIS.y, HIS.w, HIS.h, his, '#2c2a2c', him);
-  extra?.();
+  }));
+  pane(ctx, HIS.x, HIS.y, HIS.w, HIS.h, his, theirs.frame, him);
 }
 const held = (ctx: Ctx, x: number, y: number, side: 1 | -1) => {
   ctx.strokeStyle = CORD;
@@ -161,9 +184,21 @@ const BLUE = '#3f74b5';
 const SOOT = '#2a2528';
 
 const wallLine = (t: number, v: View) => hung(t, v, -270, 470, 46);
+/** A brass circle round the seventh of `total` rings: the one he answers on. */
+function seventh(ctx: Ctx, a: number, total: number) {
+  ctx.strokeStyle = BRASS;
+  ctx.lineWidth = 3.5;
+  ctx.globalAlpha = a;
+  ctx.beginPath();
+  ctx.arc((6 - (total - 1) / 2) * 40, -330, 21, 0, TAU);
+  ctx.stroke();
+}
+/** When the seventh ring is picked up, seconds into its scene. */
+const answered = (id: 'eight' | 'thursday') => RINGS[id].from + RINGS[id].gap * 6 + 0.4;
+
 const shots: Shot[] = [
   {
-    id: 'title', dur: 7, caption: '',
+    id: 'title', dur: 9, caption: '',
     sky: '#b7b2a6', ground: '#d9c29a', groundY: 190, ink: CORD, width: 8,
     glow: { x: 0, y: -80, r: 700, colour: '#ffe3ad', a: 0.4 },
     line: (t, v) => hung(t, v, -230, 560, 110),
@@ -185,7 +220,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'wall', age: 0, dur: 8, caption: '川ぞいの長屋で生まれる。\n部屋の壁は、船のペンキの残りで、半分が緑、半分が赤。',
+    id: 'wall', age: 0, dur: 7, caption: '川ぞいの長屋で生まれる。\n部屋の壁は、船のペンキの残りで、半分が緑、半分が赤。',
     sky: '#b7b2a6', ground: '#a9764c', groundY: 200, ink: CORD, width: 6,
     line: wallLine,
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; twoColours(ctx, v, 200, ramp(t, 0.6, 5.6)); },
@@ -206,7 +241,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'bridge', age: 1, dur: 8, caption: '日曜日、父の肩にのって、川の運搬橋で\n向こう岸まで行って帰ってくる。用事は何もなかった。',
+    id: 'bridge', age: 1, dur: 7.5, caption: '日曜日、父の肩にのって、川の運搬橋で\n向こう岸まで行って帰ってくる。用事は何もなかった。',
     sky: '#f2d3a0', ground: RIVER, groundY: 130, ink: CORD, width: 6,
     glow: { x: 120, y: 20, r: 620, colour: '#fff1c4', a: 0.75 },
     cam: (t) => ({ x: gondolaX(ferry(t)) * 0.4 * ease(t / 4), y: lerp(-20, -10, ease(t / 4)), zoom: lerp(1.02, 1.4, ease((t - 0.6) / 4)) }),
@@ -228,7 +263,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'board', age: 18, dur: 8.5, caption: '電話局の交換手になる。\n最初の給料で、母にミシンの針を1箱買った。',
+    id: 'board', age: 18, dur: 7, caption: '電話局の交換手になる。\n最初の給料で、母にミシンの針を1箱買った。',
     sky: '#5d4030', ground: DARKWOOD, groundY: 90, ink: RED, width: 11,
     cam: (t) => ({ x: lerp(-60, 20, ease(t / 8.5)), y: -20, zoom: lerp(1.12, 1.02, ease(t / 8.5)) }),
     glow: { x: 180, y: -260, r: 560, colour: '#ffcf87', a: 0.35 },
@@ -261,7 +296,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'two', age: 19, dur: 8.5, caption: '毎晩2時すぎ、港の倉庫から病院へ、電話をかける男の人がいた。\n声だけで覚え、顔は一度も見なかった。',
+    id: 'two', age: 19, dur: 8, caption: '毎晩2時すぎ、港の倉庫から病院へ、電話をかける男の人がいた。\n声だけで覚え、顔は一度も見なかった。',
     sky: NIGHT, ground: DEEP, groundY: 180, ink: LAMP, width: 6,
     glow: { x: 0, y: 0, r: 520, colour: '#456a96', a: 0.55 },
     line: (t, v) => across(v, (x) => {
@@ -312,7 +347,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'stairs', age: 30, dur: 7.5, caption: '盤を直しに来た技師の、アルベルトと結婚する。\n3階の部屋まで、階段は54段あった。',
+    id: 'stairs', age: 30, dur: 7.5, caption: '交換台を直しに来た技師の、アルベルトと結婚する。\n3階の部屋まで、階段は54段あった。',
     sky: '#d9b98a', ground: '#7a4c35', groundY: 236, ink: DARKWOOD, width: 7,
     glow: { x: 330, y: -380, r: 620, colour: '#fff0c8', a: 0.7 },
     line: (_, v) => stairs(v),
@@ -345,7 +380,7 @@ const shots: Shot[] = [
     over: (ctx, t, a) => { ctx.globalAlpha = a; phone(ctx, 0, 176, 1.18, { apart: ramp(t, 1.4, 4.6) }); },
   },
   {
-    id: 'osaka', age: 41, dur: 9, caption: '日本の大阪のホテルへ、電話をつなぐ。言葉の通じない\n向こうの交換手と、12回の呼び出しを切らずに待った。',
+    id: 'osaka', age: 41, dur: 8.5, caption: '日本の大阪のホテルへ、電話をつなぐ。言葉の通じない\n向こうの交換手と、12回の呼び出しを切らずに待った。',
     sky: '#3f5f86', ground: '#234062', groundY: 520, ink: CREAM, width: 6,
     line: (t, v) => {
       const pts = arc(0, 400, 470, 560, 0.565, 0.935, 120).map(([x, y]) => [x, y + pulse('osaka', t, x, -400, 400, 22)] as Pt);
@@ -375,7 +410,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'boat', age: 42, dur: 8, caption: '息子のダニエルと、友だちのパブロが、\n台所の机で、同じ船を左と右から描く。',
+    id: 'boat', age: 42, dur: 7, caption: '息子のダニエルと、友だちのパブロが、\n台所の机で、同じ船を左と右から描く。',
     sky: PLASTER, ground: WOOD, groundY: 130, ink: CORD, width: 6,
     glow: { x: 0, y: -260, r: 620, colour: '#fff4d2', a: 0.8 },
     line: (_, v) => across(v, () => 96),
@@ -395,7 +430,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'twelve', age: 43, dur: 11, caption: '8月の夜、いなくなったパブロの家へ、外国から電話が来る。\n12回鳴らして、だれも出なかった。家を知っているとは、言わなかった。',
+    id: 'twelve', age: 43, dur: 11, caption: 'パブロが、いなくなる。8月の夜勤で、その家へ外国から電話が来た。\n12回鳴らしても出ない。家を知っているとは、言わなかった。',
     sky: DEEP, ground: '#070d1a', groundY: 190, ink: '#8fa6bf', width: 6,
     glow: { x: 230, y: 60, r: 420, colour: '#31507a', a: 0.6 },
     cam: (t) => ({ x: lerp(-20, 40, ease(t / 11)), y: -20, zoom: lerp(1, 1.12, ease(t / 11)) }),
@@ -406,12 +441,12 @@ const shots: Shot[] = [
       rings(ctx, a, -330, 12, count('twelve', t), '#b9cbe0', 'rgba(130,150,180,0.25)');
     },
     over: (ctx, t, a, v) => {
-      person(ctx, { ...LOOKS.mid, ...HAT, x: -330, y: 440, h: 540, face: 1, near: [15, -82], nod: lerp(0, 0.2, ramp(t, 8.6, 10)), smile: -0.6, tone: DEEP, dim: 0.42, t });
+      person(ctx, { ...LOOKS.mid, ...HAT, x: -285, y: 440, h: 540, face: 1, near: [15, -82], nod: lerp(0, 0.2, ramp(t, 8.6, 10)), smile: -0.6, tone: DEEP, dim: 0.42, t });
       ctx.globalAlpha = a; table(ctx, v, 236, '#161c2c');
     },
   },
   {
-    id: 'screws', age: 53, dur: 7.5, caption: 'アルベルトが、心臓の病気で亡くなる。\n最後に分解しかけた電話機は、ねじが3本外れたまま、机の上に残った。',
+    id: 'screws', age: 53, dur: 7.5, caption: 'アルベルトが、心臓の病気で亡くなる。\n分解しかけの電話機は、ねじが3本外れたまま残った。',
     sky: '#8f8579', ground: '#5c4334', groundY: 170, ink: CORD, width: 7,
     glow: { x: -380, y: -260, r: 520, colour: '#ffe6b8', a: 0.45 },
     line: (t, v) => [[-wide(v), 236], [-330, 236], ...coil([-330, 236], [-190, 244], 5, 13, 6), [-160, 246], [-140, 240 + Math.sin(t) * 0.6]],
@@ -432,7 +467,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'genoa', age: 55, dur: 9, caption: '父の生まれたジェノヴァで、父の歌の、知らなかった3番を教わる。\n紙のテーブルクロスに書いてもらって、持ち帰った。',
+    id: 'genoa', age: 55, dur: 8.5, caption: '父の生まれたジェノヴァで、父の歌の、知らなかった3番を\n教わる。紙のテーブルクロスに書いてもらった。',
     sky: '#a9d0d6', ground: '#3f7f8f', groundY: -40, ink: '#26407a', width: 4,
     glow: { x: 0, y: -260, r: 600, colour: '#fff4d2', a: 0.6 },
     cam: (t) => ({ x: 0, y: lerp(-30, 50, ease(t / 9)), zoom: lerp(1, 1.16, ease(t / 9)) }),
@@ -467,7 +502,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'pot', age: 67, dur: 9.5, caption: '年末、お金が引き出せなくなる。夜、通りじゅうで鍋をたたく音がした。\nルシアも、父の木づちで、いちばん古い鍋を12回たたいた。',
+    id: 'pot', age: 67, dur: 9.5, caption: '年末、お金が引き出せなくなる。通りじゅうで鍋の音がした。\nルシアも父の木づちで、古い鍋を12回たたいた。',
     sky: '#2a2440', ground: '#1a1628', groundY: 250, ink: BRASS, width: 6,
     glow: { x: 0, y: -40, r: 520, colour: '#ff9d4a', a: 0.35 },
     line: (t, v) => { const p = beat('pot', t); return across(v, (x) => 128 + Math.sin(Math.abs(x) / 15 - (1 - p) * 16) * 24 * p * p * Math.exp(-Math.abs(x) / 420)); },
@@ -503,6 +538,21 @@ const shots: Shot[] = [
     },
   },
   {
+    id: 'eight', age: 69, dur: 8.5, caption: '兄が階段で転び、腰を痛める。ルシアは毎晩8時に電話をかけた。\n兄は、いつも7回目で出る。',
+    sky: NIGHT, ground: DEEP, groundY: 180, ink: LAMP, width: 6,
+    line: between('eight'),
+    under: (ctx, t, a, v) => {
+      const on = t > answered('eight');
+      twoWindows(ctx, t, a, v, '#ffd894', on ? '#ffd894' : '#16243b', on ? () => {
+        person(ctx, { ...LOOKS.tito, x: HIS.x + 140, y: HIS.y + 490, h: 420, face: -1, near: [-1, -86], call: true, smile: 0.5, t: t + 1 });
+      } : undefined);
+      ctx.globalAlpha = a;
+      rings(ctx, a, -330, 7, count('eight', t), LAMP, 'rgba(130,150,180,0.3)');
+      if (on) seventh(ctx, a, 7);
+    },
+    over: (ctx, t, a) => { ctx.globalAlpha = a; held(ctx, HOME.x + 91, HOME.y + 126, 1); if (t > answered('eight')) held(ctx, HIS.x + 154, HIS.y + 122, -1); },
+  },
+  {
     id: 'build', age: 71, dur: 9, caption: '10歳の孫のマルティナが、電話機を組み立てる。\n足りない4本目のねじは、ルシアが18年、だまって持っていた。',
     sky: PLASTER, ground: WOOD, groundY: 170, ink: CORD, width: 7,
     glow: { x: 0, y: -330, r: 640, colour: '#fff4d2', a: 0.8 },
@@ -523,7 +573,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'snow', age: 73, dur: 8.5, caption: 'ブエノスアイレスに、89年ぶりの雪が降る。兄から電話が来た。\n「降ってるか」「降ってる」。二人とも、長いこと切らなかった。',
+    id: 'snow', age: 73, dur: 8.5, caption: '89年ぶりの雪の日、兄から電話が来た。\n「降ってるか」「降ってる」。二人は長いこと切らなかった。',
     sky: '#4a6384', ground: '#dfe6ec', groundY: 180, ink: CREAM, width: 6,
     line: between(undefined),
     under: (ctx, t, a, v) => twoWindows(ctx, t, a, v, '#ffd894', '#ffd894', () => person(ctx, { ...LOOKS.tito, x: HIS.x + 140, y: HIS.y + 490, h: 420, face: -1, near: [-1, -86], call: true, nod: -0.05, smile: 0.4, t: t + 1 })),
@@ -538,7 +588,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'known', age: 77, dur: 9.5, caption: '記録を集める役所へ、ひとりで行く。\n「その家を、知っていました」。34年たって、はじめて人に言った。',
+    id: 'known', age: 77, dur: 8.5, caption: '記録を集める役所へ、ひとりで行く。\n「その家を、知っていました」。34年たって、はじめて人に言った。',
     sky: '#c3cbc6', ground: '#7c8b86', groundY: 200, ink: CORD, width: 5,
     glow: { x: -60, y: -260, r: 560, colour: '#ffffff', a: 0.5 },
     line: (t, v) => {
@@ -568,18 +618,29 @@ const shots: Shot[] = [
       twoWindows(ctx, t, a, v, '#c99f63', '#16243b');
       ctx.globalAlpha = a;
       rings(ctx, a, -330, 12, count('dark', t), '#b9cbe0', 'rgba(130,150,180,0.25)');
-      ctx.strokeStyle = BRASS; ctx.lineWidth = 3.5; ctx.globalAlpha = a * ramp(t, 1.4, 2); ctx.beginPath(); ctx.arc((6 - 5.5) * 40, -330, 20, 0, TAU); ctx.stroke();
+      seventh(ctx, a * ramp(t, 1.4, 2), 12);
     },
     over: (ctx, _, a) => { ctx.globalAlpha = a; held(ctx, HOME.x + 91, HOME.y + 126, 1); },
   },
   {
-    id: 'check', age: 80, dur: 8.5, caption: '一年たって、兄の番号に、知らない若い男が出る。\n「回線の点検です」とうそをつき、つぎの木曜の8時にも、点検をした。',
+    id: 'check', age: 80, dur: 7, caption: '兄の番号を一年ぶりにまわすと、若い男が出た。\n「回線の点検です」と、うそをついた。',
     sky: '#1d3153', ground: DEEP, groundY: 180, ink: LAMP, width: 6,
     line: between(undefined),
-    under: (ctx, t, a, v) => twoWindows(ctx, t, a, v, '#ffd894', t > 2 ? '#ffe2a8' : '#16243b', t > 2 ? () => {
-      person(ctx, { ...EMILIO, x: HIS.x + 140, y: HIS.y + 500, h: 430, face: -1, near: [-1, -86], call: true, nod: Math.sin(t * 2.2) * 0.06, sing: t > 5 ? Math.abs(Math.sin(t * 6)) * 0.5 : 0, smile: 0.5, t });
-    } : undefined),
-    over: (ctx, t, a) => { ctx.globalAlpha = a; held(ctx, HOME.x + 91, HOME.y + 126, 1); if (t > 2) held(ctx, HIS.x + 154, HIS.y + 126, -1); },
+    under: (ctx, t, a, v) => twoWindows(ctx, t, a, v, '#ffd894', t > 2 ? '#ffe2a8' : '#16243b', t > 2 ? () => emilio(ctx, t, true, 0, t < 4 ? Math.abs(Math.sin(t * 6)) * 0.5 : 0) : undefined, EMILIOS),
+    over: (ctx, t, a) => { ctx.globalAlpha = a; held(ctx, HOME.x + 91, HOME.y + 126, 1); if (t > 2) held(ctx, HIS.x + 139, HIS.y + 122, -1); },
+  },
+  {
+    id: 'thursday', age: 80, dur: 7.5, caption: 'つぎの木曜も8時に点検した。3回目には、\n若い男エミリオが、7回鳴るまで待ってから出た。',
+    sky: '#1d3153', ground: DEEP, groundY: 180, ink: LAMP, width: 6,
+    line: between('thursday'),
+    under: (ctx, t, a, v) => {
+      // His window is lit from the start: he sits and lets it ring.
+      twoWindows(ctx, t, a, v, '#ffd894', '#ffe2a8', () => emilio(ctx, t, t > answered('thursday'), 0), EMILIOS);
+      ctx.globalAlpha = a;
+      rings(ctx, a, -330, 7, count('thursday', t), LAMP, 'rgba(130,150,180,0.3)');
+      if (t > answered('thursday')) seventh(ctx, a, 7);
+    },
+    over: (ctx, t, a) => { ctx.globalAlpha = a; held(ctx, HOME.x + 91, HOME.y + 126, 1); if (t > answered('thursday')) held(ctx, HIS.x + 139, HIS.y + 122, -1); },
   },
   {
     id: 'again', age: 83, dur: 8.5, caption: '運搬橋が、57年ぶりに動きだす。マルティナと乗った。\nまんなかで、父の肩の上で聞いた運賃を、思い出した。',
@@ -602,7 +663,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'seven', age: 85, dur: 11.5, caption: '10月の朝、眠ったまま亡くなる。木曜の夜、黒い電話機が鳴る。\nマルティナは、7回鳴るまで待ってから、受話器をとった。',
+    id: 'seven', age: 85, dur: 11, caption: '10月の朝、ルシアは眠ったまま亡くなる。木曜の夜、8時15分に\n電話が鳴る。マルティナは、7回鳴るまで待ってから、とった。',
     sky: PLASTER, ground: WOOD, groundY: 170, ink: CORD, width: 7,
     glow: { x: 0, y: -330, r: 640, colour: '#ffe9b4', a: 0.8 },
     cam: (t) => ({ x: 0, y: lerp(-10, 6, ease(t / 11)), zoom: lerp(1, 1.14, ease(t / 11)) }),
@@ -613,7 +674,15 @@ const shots: Shot[] = [
     },
     under: (ctx, t, a, v) => {
       ctx.globalAlpha = a; lampOver(ctx, v);
-      pane(ctx, 300, -350, 170, 240, NIGHT, GREEN, () => { for (let i = 0; i < 9; i++) box(ctx, 308 + rand(i) * 140, -250 + rand(i + 20) * 130, 9, 13, 1, LAMP); bars(ctx, 300, -350, 170, 240, GREEN); });
+      eightOClock(ctx, -385, -285, 44, 15);
+      // At the other end of the line, the young man waits.
+      box(ctx, 166, -372, 260, 312, 6, EMILIOS.wall);
+      pane(ctx, 186, -352, 220, 272, '#ffe2a8', EMILIOS.frame, () => {
+        eightOClock(ctx, 370, -316, 24, 15);
+        person(ctx, { ...EMILIO, x: 275, y: 120, h: 420, face: -1, near: [-1, -86], call: true, smile: -0.2, t });
+        held(ctx, 289, -258, -1);
+      });
+      ctx.globalAlpha = a;
       const up = ramp(t, 9.3, 10.2);
       behind(ctx, 150, { ...LOOKS.martina, x: -235, y: 0, h: 480, face: 1, near: [lerp(32, 45, up), lerp(-65, -93, up)], nod: lerp(0.16, -0.02, up), smile: lerp(-0.4, 0.2, up), t });
       ctx.globalAlpha = a; table(ctx, v, 150);
@@ -625,7 +694,17 @@ const shots: Shot[] = [
     over: (ctx, t, a) => { const b = beat('seven', t); ctx.globalAlpha = a; phone(ctx, 0, 176, 1.18, { shake: b > 0.4 ? Math.sin(t * 85) : 0, lift: ramp(t, 9.3, 10.2) }); },
   },
   {
-    id: 'end', dur: 9.5, caption: '',
+    id: 'voice', age: 85, dur: 7.5, caption: 'エミリオの声。「八時に、点検がなくて」\n「おまちください」と、マルティナは言った。',
+    sky: '#1d3153', ground: DEEP, groundY: 180, ink: LAMP, width: 6,
+    line: between(undefined),
+    under: (ctx, t, a, v) => twoWindows(ctx, t, a, v, '#e9cf96', '#ffe2a8', () => emilio(ctx, t, true, 15, t > 1.2 && t < 4 ? Math.abs(Math.sin(t * 6)) * 0.6 : 0), EMILIOS, () => {
+      eightOClock(ctx, HOME.x + 205, HOME.y + 48, 30, 15);
+      person(ctx, { ...LOOKS.martina, x: HOME.x + 105, y: HOME.y + 480, h: 410, face: 1, near: [-1, -86], call: true, sing: t > 4.6 && t < 6.2 ? Math.abs(Math.sin(t * 6)) * 0.6 : 0, t });
+    }),
+    over: (ctx, _, a) => { ctx.globalAlpha = a; held(ctx, HOME.x + 91, HOME.y + 126, 1); held(ctx, HIS.x + 139, HIS.y + 122, -1); },
+  },
+  {
+    id: 'end', dur: 9, caption: '',
     sky: '#b7b2a6', ground: '#d9c29a', groundY: 190, ink: CORD, width: 8,
     glow: { x: 0, y: -80, r: 700, colour: '#ffe3ad', a: 0.4 },
     line: (t, v) => hung(t, v, -270, 560, 70),
@@ -712,8 +791,8 @@ function score(): Note[] {
   const notes: Note[] = [];
   const end = starts[starts.length - 1] + shots[shots.length - 1].dur;
   const span = (id: string) => [at(id), at(id) + shots.find((s) => s.id === id)!.dur] as const;
-  const still = ['twelve', 'dark', 'seven', 'pot'].map(span);
-  const thin = ['two', 'osaka', 'screws', 'snow', 'check', 'known'].map(span);
+  const still = ['twelve', 'eight', 'dark', 'thursday', 'seven', 'pot'].map(span);
+  const thin = ['two', 'osaka', 'screws', 'snow', 'check', 'known', 'voice'].map(span);
   const sung = ['song', 'genoa'].map(span);
   const during = (list: readonly (readonly [number, number])[], t: number) => list.some(([a, b]) => t >= a && t < b);
   const BEAT = 0.46;
@@ -750,7 +829,9 @@ function score(): Note[] {
   each('osaka', () => ({ kind: 'pip', hz: 425, len: 0.22, gain: 0.07 }));
   each('osaka', () => ({ kind: 'knock', hz: 190, len: 0.05, gain: 0.03 }));
   each('twelve', () => ({ kind: 'pip', hz: 425, len: 0.32, gain: 0.08 }));
+  each('eight', () => ({ kind: 'pip', hz: 425, len: 0.36, gain: 0.08 }));
   each('dark', () => ({ kind: 'pip', hz: 425, len: 0.28, gain: 0.08 }));
+  each('thursday', () => ({ kind: 'pip', hz: 425, len: 0.3, gain: 0.08 }));
   each('pot', (i) => ({ kind: 'knock', hz: 520 + rand(i) * 40, len: 0.22, gain: 0.13 }));
   for (let i = 0; i < 40; i++) notes.push({ at: at('pot') + 3 + rand(i + 5) * 5.6, kind: 'knock', hz: 380 + rand(i) * 620, len: 0.12, gain: 0.025 });
   each('seven', () => ({ kind: 'bell', hz: 880, len: 0.55, gain: 0.13 }));

@@ -3,6 +3,7 @@ import { gameSlugsFromFile, hereRoute } from './here.ts';
 import { kaneRoute } from './kane.ts';
 import { notesRoute } from './notes.ts';
 import { openKeysFromFile, predictionsRoute } from './predictions.ts';
+import { shinbunRoute } from './shinbun.ts';
 import { dailySlugsFromFile, solvesRoute } from './solves.ts';
 
 const staticRoot = process.env.STATIC_ROOT ?? './dist';
@@ -19,5 +20,6 @@ export const routes: readonly ApiRoute[] = [
   solvesRoute(dailySlugsFromFile(staticRoot)),
   hereRoute(gameSlugsFromFile(staticRoot)),
   kaneRoute(),
+  shinbunRoute(),
   notesRoute(notePages(gameSlugsFromFile(staticRoot))),
 ];

@@ -4,7 +4,7 @@ import devlogSource from '../../../docs/devlog.md?raw';
 import plain from '../../data/mistakes.json';
 import { parseDevlog, type PlainMistake } from '../../lib/devlog';
 import { DISTRICTS, PLACES, TILE, placeId } from '../../lib/machi';
-import { drawDistrict, lotsOf } from '../../lib/machi-art';
+import { BLEED, drawDistrict, lotsOf } from '../../lib/machi-art';
 import { historyOf, holdOf } from '../../lib/machi-history';
 import { machiWorks } from '../../lib/machi-works';
 import { joinBase, logEntryPath, logPath, machiPath } from '../../lib/paths';
@@ -17,7 +17,7 @@ const total = runs.reduce((n, r) => n + r.built.length, 0);
 const slips = runs.filter((r) => r.slip).length;
 const seconds = Math.round(runs.reduce((n, r) => n + holdOf(r), 0) / 5000) * 5;
 
-const tiles = DISTRICTS.map((d) => ({ ...d, art: drawDistrict(d.id), w: d.wide ? TILE.w * 2 : TILE.w }));
+const tiles = DISTRICTS.map((d) => ({ ...d, art: drawDistrict(d.id), w: d.wide ? TILE.w * 2 : TILE.w, bleed: BLEED[d.id] ?? 0 }));
 const spots = Object.fromEntries(PLACES.map((p) => {
   const work = works.get(p.ref);
   return [p.ref, {
@@ -45,12 +45,12 @@ const tallest = Math.max(...runs.map((r) => r.built.length));
       <div class="mk-map" data-mk-map>
         {
           tiles.map((d) => (
-            <svg class:list={{ 'is-wide': d.wide }} data-tile={d.id} viewBox={`0 0 ${d.w} ${TILE.h}`} aria-hidden="true" focusable="false">
+            <svg class:list={{ 'is-wide': d.wide, 'is-row': d.bleed }} data-tile={d.id} viewBox={`${-d.bleed} 0 ${d.w + d.bleed * 2} ${TILE.h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
               <g id={`mk-${d.id}`}>
                 <g set:html={d.art.base} />
                 <g class="mk-lots" set:html={lotsOf(d.places)} />
               </g>
-              <rect class="machi-dusk" width={d.w} height="560" />
+              <rect class="machi-dusk" x={-d.bleed} width={d.w + d.bleed * 2} height="560" />
               <g class="machi-lights" set:html={d.art.lights} />
             </svg>
           ))
@@ -144,7 +144,9 @@ const tallest = Math.max(...runs.map((r) => r.built.length));
       const box = tile.getBoundingClientRect();
       const all = map.getBoundingClientRect();
       const scale = box.height / TILE.h;
-      return { x: box.left - all.left + s.x * scale, y: box.top - all.top + s.y * scale, w: all.width };
+      // Each picture is centred in its box (a wide one may be cut at both sides).
+      const view = tile.viewBox.baseVal;
+      return { x: box.left - all.left + box.width / 2 + (s.x - view.x - view.width / 2) * scale, y: box.top - all.top + s.y * scale, w: all.width };
     };
     const show = (n: number) => {
       const before = at;
@@ -191,7 +193,8 @@ const tallest = Math.max(...runs.map((r) => r.built.length));
       close.classList.toggle('is-off', !s);
       name.hidden = !s;
       if (!s) return;
-      const width = map.querySelector<SVGSVGElement>(`[data-tile="${s.d}"]`)!.viewBox.baseVal.width;
+      const view = map.querySelector<SVGSVGElement>(`[data-tile="${s.d}"]`)!.viewBox.baseVal;
+      const width = view.x + view.width;
       close.setAttribute('viewBox', `${Math.min(width - 250, Math.max(0, s.x - 125))} ${Math.min(TILE.h - 188, Math.max(0, s.y - 160))} 250 188`);
       close.querySelector('use')!.setAttribute('href', `#mk-${s.d}`);
       name.textContent = fresh.length > 1 ? `${s.title} ほか${fresh.length - 1}つ` : s.title;

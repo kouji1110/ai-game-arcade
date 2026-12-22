@@ -66,4 +66,16 @@ export const migrations: readonly Migration[] = [
       primary key (round, want)
     )`,
   },
+  {
+    // となり町日報: one row per question and browser. `voter` is the same random browser id as the
+    // promise votes; it only stops one browser from voting twice.
+    id: '006-shinbun-votes',
+    sql: `create table shinbun_votes (
+      issue integer not null,
+      voter text not null,
+      choice text not null check (choice in ('a', 'b')),
+      voted_at integer not null,
+      primary key (issue, voter)
+    )`,
+  },
 ];

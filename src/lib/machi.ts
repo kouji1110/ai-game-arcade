@@ -147,6 +147,15 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'art:mumeito-sokuryozu', spot: '測量の船', x: 440, y: LOW + 24 },
     ],
   },
+  {
+    // Under 駅前 and 川と橋, at the bottom of the map.
+    id: 'yokocho', name: '横丁のあたり', wide: true, places: [
+      { ref: 'page:kane/', spot: '鐘をつく人の列', x: 490, y: 230, label: 'みんなでつく除夜の鐘', kind: '遊ぶ' },
+      { ref: 'story:sanpun-dake-rainen', spot: '3分早いホーム', x: 450, y: LOW },
+      { ref: 'page:shinbun/', spot: '新聞社', x: TILE.w + 480, y: 228, label: 'となり町日報', kind: '読む' },
+      { ref: 'game:ichijiya', spot: '一字屋', x: TILE.w + 430, y: LOW },
+    ],
+  },
 ];
 
 export const PLACES: readonly (Place & { district: District })[] = DISTRICTS.flatMap((district) =>

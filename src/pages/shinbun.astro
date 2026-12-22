@@ -1,0 +1,229 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { artworkPath, gamePath, joinBase, storyPath, toolPath, usoPath } from '../lib/paths';
+import { DAYS, dayOf } from '../lib/shinbun';
+import { ISSUES } from '../lib/shinbun/issues';
+
+/** となり町日報: ten front pages, one a day; the script shows the newest that is out. */
+const base = import.meta.env.BASE_URL;
+const hrefOf = (ref: string) => {
+  const [kind, id] = [ref.slice(0, ref.indexOf(':')), ref.slice(ref.indexOf(':') + 1)];
+  if (kind === 'game') return gamePath(base, id);
+  if (kind === 'story') return storyPath(base, id);
+  if (kind === 'art') return artworkPath(base, id);
+  if (kind === 'tool') return toolPath(base, id);
+  if (kind === 'uso') return usoPath(base, id);
+  return joinBase(base, id);
+};
+const links = ISSUES.map((i) => hrefOf(i.ad.ref));
+const games = new Set((await getCollection('games')).map((g) => g.id));
+for (const { ad } of ISSUES) if (ad.ref.startsWith('game:') && !games.has(ad.ref.slice(5))) throw new Error(`となり町日報: no game ${ad.ref}`);
+const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
+---
+
+<BaseLayout
+  title="となり町日報"
+  description="12月23日から元日まで、1日1号だけ出る、どこにもない町の新聞。一面の続きは、読んだ人の投票で決まります。はじまりは、町で初めて見つかった右の長ぐつ。"
+>
+  <article class="nippo" data-nippo data-links={JSON.stringify(links)}>
+    <header class="np-head">
+      <h1>となり町日報</h1>
+      <p>1日1号、元日まで。あしたの一面は、読んだ人の投票で決まります。</p>
+    </header>
+    <nav class="np-days" aria-label="号をえらぶ">
+      {days.map((d, i) => (
+        <button type="button" data-np-day={i + 1} disabled>
+          <span class="num">{d.month}/{d.date}</span><small>{d.week}</small>
+        </button>
+      ))}
+    </nav>
+    <noscript><p>この新聞を開くには JavaScript が必要です。</p></noscript>
+
+    <div class="np-page" data-np-page tabindex="-1" hidden>
+      <div class="np-lead">
+        <p class="np-no"><span class="chip chip-ink" data-np-no></span><span data-np-date></span></p>
+        <h2 data-np-head></h2>
+        <p class="np-deck" data-np-deck></p>
+        <p class="np-why" data-np-why hidden></p>
+        <div class="np-pic" data-np-pic></div>
+        <div class="np-body" data-np-body></div>
+        <section class="np-ten" data-np-ten hidden aria-labelledby="np-ten-h">
+          <h3 id="np-ten-h">10日間で決まったこと</h3>
+          <ol data-np-list></ol>
+        </section>
+      </div>
+      <div class="np-side">
+        <section class="np-ask" data-np-ask aria-labelledby="np-ask-h">
+          <p class="np-ask-when" data-np-when></p>
+          <h3 id="np-ask-h" data-np-q></h3>
+          <div class="np-opts">
+            <button type="button" class="btn" data-np-opt="a" aria-pressed="false"></button>
+            <button type="button" class="btn" data-np-opt="b" aria-pressed="false"></button>
+          </div>
+          <p class="np-say" data-np-say aria-live="polite"></p>
+          <p class="np-goto" data-np-goto hidden><button type="button" class="btn" data-np-next>次の号を読む</button></p>
+        </section>
+        <section class="np-fix">
+          <h3>訂正</h3>
+          <p data-np-fix></p>
+        </section>
+        <section>
+          <h3>町の天気</h3>
+          <p><strong data-np-sky></strong></p>
+          <p data-np-hut></p>
+        </section>
+        <section class="np-ads">
+          <h3>3行広告</h3>
+          <ul data-np-ads></ul>
+          <a class="np-ad" data-np-ad href={base}><span data-np-ad-text></span><strong data-np-ad-go></strong></a>
+        </section>
+      </div>
+    </div>
+    <section class="np-about">
+      <p>投票は、毎晩0時にしめきります。票が同じときは、カメの部長の前に小松菜を2枚ならべ、先に食べたほうに決めます。</p>
+      <p><a class="btn btn-quiet" href={joinBase(base, 'radio/')}>同じ町のラジオを聞く</a> <a class="btn btn-quiet" href={joinBase(base, 'machi/')}>町の地図を見る</a></p>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { DAYS, SHINBUN_KEY, closesAt, dayOf, newest, parseMine, type Decision } from '../lib/shinbun';
+  import { loadDecisions } from '../lib/shinbun/load';
+  import { drawIssue } from '../lib/shinbun/draw';
+  import { ISSUES, type Pick } from '../lib/shinbun/issues';
+  import { VOTER_KEY, newVoterId } from '../lib/predictions';
+
+  onPage('shinbun', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-nippo]');
+    if (!root) return;
+    const $ = <T extends HTMLElement = HTMLElement>(name: string) => root.querySelector<T>(`[data-np-${name}]`)!;
+    const links = JSON.parse(root.dataset.links ?? '[]') as string[];
+    const days = [...root.querySelectorAll<HTMLButtonElement>('[data-np-day]')];
+    const opts = [...root.querySelectorAll<HTMLButtonElement>('[data-np-opt]')];
+    const store = {
+      get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } },
+      set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* the vote still goes out */ } },
+    };
+    // `?at=` shows another moment while building; on the live site it cannot reach a day that has not come.
+    const asked = Date.parse(`${new URLSearchParams(location.search).get('at')}:00+09:00`);
+    const skew = Number.isNaN(asked) || (!import.meta.env.DEV && asked > Date.now()) ? 0 : asked - Date.now();
+    const clock = () => Date.now() + skew;
+
+    let decisions: Decision[] = [];
+    let online = true;
+    let shown = 0;
+    let last = 0;
+    let mine = parseMine(store.get(SHINBUN_KEY));
+    let voter = store.get(VOTER_KEY) ?? '';
+
+    const text = (name: string, s: string) => { $(name).textContent = s; };
+    const items = (name: string, list: string[]) => $(name).replaceChildren(...list.map((s) => Object.assign(document.createElement('li'), { textContent: s })));
+    const optOf = (n: number, pick: Pick) => ISSUES[n - 1].ask![pick];
+
+    function show(n: number) {
+      shown = n;
+      const issue = ISSUES[n - 1];
+      const picks = decisions.map((d) => d.pick);
+      const lead = issue.lead(picks);
+      const d = dayOf(n);
+      text('no', `第${n}号`);
+      text('date', `${d.month}月${d.date}日（${d.week}）`);
+      text('head', lead.head);
+      text('deck', lead.deck);
+      $('why').hidden = n === 1;
+      if (n > 1) {
+        const w = decisions[n - 2];
+        text('why', `${w.byBucho ? (online ? '投票が同じ数だったので、カメの部長が' : 'いまは投票の結果が届かないので、カメの部長に合わせて') : '読んだ人の投票で、'}「${optOf(n - 1, w.pick)}」に決まりました`);
+      }
+      $('pic').innerHTML = drawIssue(n, picks);
+      $('body').replaceChildren(...lead.body.map((s) => Object.assign(document.createElement('p'), { textContent: s })));
+      text('fix', issue.fix(picks));
+      text('sky', issue.sky.word);
+      text('hut', `観測小屋「${issue.sky.hut(picks)}」`);
+      items('ads', issue.ads);
+      text('ad-text', issue.ad.text);
+      text('ad-go', `→ ${issue.ad.go}`);
+      $<HTMLAnchorElement>('ad').href = links[n - 1];
+      $('ten').hidden = n !== DAYS;
+      if (n === DAYS) items('list', decisions.map((w, i) => `${optOf(i + 1, w.pick)}${w.byBucho ? '（部長）' : ''}`));
+      for (const [i, b] of days.entries()) {
+        b.disabled = i + 1 > last;
+        if (i + 1 === n) b.setAttribute('aria-current', 'page');
+        else b.removeAttribute('aria-current');
+      }
+      question();
+      $('page').hidden = false;
+      const now = days[n - 1];
+      now.parentElement!.scrollLeft = now.offsetLeft - now.parentElement!.clientWidth / 2 + now.offsetWidth / 2;
+    }
+
+    function question(say?: string) {
+      const { ask } = ISSUES[shown - 1];
+      $('ask').hidden = !ask;
+      if (!ask) return;
+      const open = clock() < closesAt(shown);
+      const own = mine[shown];
+      text('when', open ? 'あしたの一面を決める' : 'この日の問い');
+      text('q', ask.q);
+      for (const b of opts) {
+        const pick = b.dataset.npOpt as Pick;
+        b.textContent = ask[pick];
+        b.disabled = !open;
+        const on = open ? own === pick : decisions[shown - 1].pick === pick;
+        b.setAttribute('aria-pressed', String(on));
+      }
+      const d = dayOf(shown + 1);
+      const when = shown === DAYS - 1 ? '今夜' : `${d.month}月${d.date}日の0時`;
+      text('say', say ?? (open
+        ? own ? `投票しました。結果は、${when}に出る次の号で。しめきりまでは、変えられます。` : ask.note ?? `次の号は、${when}に出ます。`
+        : `「${optOf(shown, decisions[shown - 1].pick)}」に決まりました。${own ? (own === decisions[shown - 1].pick ? 'あなたの投票と同じです。' : 'あなたは、もう1つのほうでした。') : ''}`));
+      $('goto').hidden = shown >= last;
+    }
+
+    async function vote(pick: Pick) {
+      const n = shown;
+      if (!/^[a-z0-9]{16,40}$/.test(voter)) {
+        voter = newVoterId();
+        store.set(VOTER_KEY, voter);
+      }
+      for (const b of opts) b.disabled = true;
+      try {
+        const res = await fetch('/api/shinbun', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ issue: n, voter, choice: pick }),
+          signal: AbortSignal.any([signal, AbortSignal.timeout(6000)]),
+        });
+        if (res.status === 409) return void refresh();
+        if (!res.ok) throw new Error(String(res.status));
+        mine = { ...mine, [n]: pick };
+        store.set(SHINBUN_KEY, JSON.stringify(mine));
+        if (shown === n) question();
+      } catch {
+        if (!signal.aborted && shown === n) question('いまは投票がとどきませんでした。少ししてから、もう一度押してください。');
+      }
+    }
+
+    async function refresh() {
+      const got = await loadDecisions(signal);
+      if (signal.aborted) return;
+      ({ decisions, online } = got);
+      last = Math.max(1, newest(clock(), decisions));
+      const wanted = Number(location.hash.replace('#n', ''));
+      show(wanted >= 1 && wanted <= last ? wanted : last);
+    }
+    const go = (n: number) => {
+      history.replaceState(history.state, '', `#n${n}`);
+      show(n);
+    };
+    for (const [i, b] of days.entries()) b.addEventListener('click', () => go(i + 1));
+    for (const b of opts) b.addEventListener('click', () => void vote(b.dataset.npOpt as Pick));
+    $('next').addEventListener('click', () => {
+      go(shown + 1);
+      $('page').focus({ preventScroll: true });
+      root.scrollIntoView();
+    });
+    void refresh();
+  });
+</script>

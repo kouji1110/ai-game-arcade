@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CURATED, TODAY_PICKS, nextPicks, shelfOf, todayIndex, type Ref } from '../src/lib/next-picks';
+import { CURATED, HOME_PICKS, TODAY_PICKS, nextPicks, shelfOf, todayIndex, type Ref } from '../src/lib/next-picks';
 
 const all: Ref[] = [
   'game:oshiire', 'game:mannaka-no-ji', 'game:tateyomi', 'game:jidou-door', 'game:yosoku-henkan',
@@ -50,7 +50,7 @@ describe('todayIndex', () => {
 
   it('only lists works that exist as game folders or story files', async () => {
     const { existsSync } = await import('node:fs');
-    for (const ref of TODAY_PICKS) {
+    for (const ref of [...TODAY_PICKS, ...HOME_PICKS.map((p): Ref => `game:${p.slug}`)]) {
       const slug = ref.slice(ref.indexOf(':') + 1);
       const path = shelfOf(ref) === 'game' ? `public/play/${slug}/game.json` : `src/content/stories/${slug}.md`;
       expect(existsSync(path), ref).toBe(true);

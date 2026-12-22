@@ -112,6 +112,14 @@ export const TODAY_PICKS: Ref[] = [
   'game:kidoku-tsukezu',
 ];
 
+/** トップの「はじめてなら、この4本」。レビューで「この日いちばん」と言われたもの。4本の相手と長さが重ならないようにする。 */
+export const HOME_PICKS: readonly { slug: string; how: string }[] = [
+  { slug: 'yuki-no-ashiato', how: 'ひとりで・3分から' },
+  { slug: 'kaiyaku', how: 'ひとりで・10分' },
+  { slug: 'mofu-no-toriai', how: 'ふたりで・5分' },
+  { slug: 'hitori-osouji', how: 'ひとりで・1部屋2分' },
+];
+
 /** `YYYY-MM-DD`（日本時間の日付）から、n 個の候補のうち今日の番号。1日ずつ順に回る。 */
 export function todayIndex(dayKey: string, n: number): number {
   if (n <= 0) return 0;

@@ -11,6 +11,7 @@ import { publishedArtworks } from '../lib/artworks';
 import ArtFrame from '../components/ArtFrame.astro';
 import FilmRow from '../components/FilmRow.astro';
 import Season from '../components/Season.astro';
+import ShinbunLink from '../components/ShinbunLink.astro';
 import RadioLink from '../components/RadioLink.astro';
 import MachiLink from '../components/MachiLink.astro';
 import { publishedUso } from '../data/uso';
@@ -24,7 +25,7 @@ import { newestWorks, shortDate } from '../lib/recent';
 import { jstDayStart } from '../lib/feed';
 import { publishedPeople } from '../lib/lives';
 import { joinBase, livesPath, radioPath } from '../lib/paths';
-import { TODAY_PICKS, shelfOf, slugOf } from '../lib/next-picks';
+import { HOME_PICKS, TODAY_PICKS, shelfOf, slugOf } from '../lib/next-picks';
 import { DAILY_GAMES } from '../lib/daily';
 import pledgeBook from '../data/promises.json';
 import { nextShift, nextShiftAt, pledgeKeys, pledgesForVisitors, promiseStats, type Pledge } from '../lib/promises';
@@ -163,7 +164,10 @@ const dailies = DAILY_GAMES.flatMap((d) => {
     },
   ];
 });
-const homeGames = games.slice(0, 4);
+const homeGames = HOME_PICKS.flatMap(({ slug, how }) => {
+  const game = games.find((g) => g.id === slug);
+  return game ? [{ game, how }] : [];
+});
 // あなたの続き: each person's name, colour and written ages, for the card a returning visitor sees.
 const lifeHueOf = lifeHues(lifePeople);
 const youLives = lifePeople.map((p) => ({
@@ -245,6 +249,7 @@ const youLives = lifePeople.map((p) => ({
   </section>
 
   <FavStrip games={games} />
+  <ShinbunLink />
   <RadioLink />
 
   {
@@ -274,7 +279,7 @@ const youLives = lifePeople.map((p) => ({
   <section class="home-section" id="games" aria-labelledby="home-games-title">
     <div class="sec-head">
       <h2 id="home-games-title">ゲーム</h2>
-      <span class="sec-count">{games.length}本・新しい順</span>
+      <span class="sec-count">はじめてなら、この4本</span>
       <a class="sec-more" href={gamesPath(base)}>すべて見る</a>
     </div>
   {
@@ -302,8 +307,8 @@ const youLives = lifePeople.map((p) => ({
       </section>
     )
   }
-    <div class="grid" data-game-grid>
-      {homeGames.map((game) => <GameCard game={game} />)}
+    <div class="grid">
+      {homeGames.map(({ game, how }) => <GameCard game={game} how={how} />)}
     </div>
     <p class="home-more">
       <a class="btn btn-quiet" href={gamesPath(base)}>ほかの{Math.max(games.length - homeGames.length, 0)}本も見る</a>

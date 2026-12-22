@@ -1,0 +1,79 @@
+import { Hono } from 'hono';
+import { describe, expect, it } from 'vitest';
+import { createApi } from '../server/api.ts';
+import { openDb } from '../server/db.ts';
+import { createRateLimiter } from '../server/guard.ts';
+import { migrations } from '../server/migrations.ts';
+import * as server from '../server/routes/shinbun.ts';
+import { DAYS, FIRST_DAY, closesAt, dayOf, decide, newest, opensAt, parseMine, parseResults } from '../src/lib/shinbun';
+import { drawIssue } from '../src/lib/shinbun/draw';
+import { ISSUES, type Pick } from '../src/lib/shinbun/issues';
+
+const jst = (s: string) => Date.parse(`${s}:00+09:00`);
+
+describe('となり町日報', () => {
+  it('has a whole page and a sound picture for every way the votes can go', () => {
+    for (let bits = 0; bits < 2 ** (DAYS - 1); bits++) {
+      const picks = Array.from({ length: DAYS - 1 }, (_, i): Pick => ((bits >> i) & 1 ? 'b' : 'a'));
+      ISSUES.forEach((issue, i) => {
+        const lead = issue.lead(picks);
+        const all = [lead.head, lead.deck, ...lead.body, issue.fix(picks), issue.sky.hut(picks)].join('\n');
+        if (/undefined|\[object|\$\{/.test(all) || lead.body.length < 2 || lead.head.length > 22) throw new Error(`第${i + 1}号 ${all}`);
+        if (/NaN|undefined/.test(drawIssue(i + 1, picks))) throw new Error(`picture ${i + 1} ${picks}`);
+      });
+    }
+    expect(ISSUES.every((issue, i) => Boolean(issue.ask) === i < DAYS - 1)).toBe(true);
+  });
+
+  it('comes out at midnight in Japan, and the last one by the clock that won', () => {
+    const early = decide({ 8: 'a' });
+    const right = decide({ 8: 'b' });
+    expect(newest(jst('2026-12-22T23:59'), early)).toBe(0);
+    expect(newest(jst('2026-12-23T00:00'), early)).toBe(1);
+    expect(newest(jst('2026-12-31T23:57'), early)).toBe(DAYS);
+    expect(newest(jst('2026-12-31T23:59'), right)).toBe(DAYS - 1);
+    expect(opensAt(DAYS, right)).toBe(jst('2027-01-01T00:00'));
+    expect(newest(jst('2027-03-01T00:00'), right)).toBe(DAYS);
+    expect(dayOf(1)).toEqual({ month: 12, date: 23, week: '水' });
+    expect(dayOf(DAYS)).toEqual({ month: 1, date: 1, week: '金' });
+  });
+
+  it('lets the tortoise choose when the votes are even', () => {
+    const d = decide(parseResults({ results: { 1: 'a', 2: 'tie', x: 'b' } })!);
+    expect(d[0]).toEqual({ pick: 'a', byBucho: false });
+    expect(d[1]).toEqual({ pick: ISSUES[1].bucho, byBucho: true });
+    expect(parseResults({})).toBeUndefined();
+    expect(parseMine('{"1":"a","2":"c"}')).toEqual({ 1: 'a' });
+    expect(parseMine('nope')).toEqual({});
+  });
+});
+
+describe('/api/shinbun', () => {
+  const voter = (n: number) => `voter${String(n).padStart(16, '0')}`;
+  const post = (body: unknown) => ({
+    method: 'POST', body: JSON.stringify(body),
+    headers: { 'Content-Type': 'application/json', Origin: 'http://localhost', Host: 'localhost' },
+  });
+
+  it('keeps the same calendar as the page', () => {
+    expect(server.FIRST_DAY).toBe(FIRST_DAY);
+    expect(server.QUESTIONS).toBe(DAYS - 1);
+    for (let n = 1; n < DAYS; n++) expect(server.closesAt(n)).toBe(closesAt(n));
+  });
+
+  it('takes one changeable vote a browser, only for the open question, and tells only outcomes', async () => {
+    let now = jst('2026-12-23T12:00');
+    const limiter = createRateLimiter({ limit: 1000, windowMs: 60_000 });
+    const a = new Hono().route('/api', createApi({ db: openDb(null, migrations), limiter }, [server.shinbunRoute(() => now)]));
+    const send = async (issue: number, v: number, choice: string) => (await a.request('/api/shinbun', post({ issue, voter: voter(v), choice }))).status;
+    const results = async () => ((await (await a.request('/api/shinbun')).json()) as { results: unknown }).results;
+    expect([await send(1, 1, 'a'), await send(1, 1, 'b'), await send(1, 2, 'b'), await send(1, 3, 'a')]).toEqual([200, 200, 200, 200]);
+    expect([await send(2, 1, 'a'), await send(1, 1, 'c'), await send(10, 1, 'a')]).toEqual([409, 400, 400]);
+    expect(await results()).toEqual({});
+    now = jst('2026-12-24T00:00');
+    expect(await send(1, 4, 'a')).toBe(409);
+    expect(await results()).toEqual({ 1: 'b' });
+    now = jst('2026-12-25T00:00');
+    expect(await results()).toEqual({ 1: 'b', 2: 'tie' });
+  });
+});

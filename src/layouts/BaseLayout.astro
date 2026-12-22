@@ -93,6 +93,7 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
           </nav>
           <p class="menu-extra">
             <a class="menu-find" href={joinBase(base, 'sagasu/')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>ことばでさがす</a>
+            <a href={joinBase(base, 'shinbun/')}>となり町日報</a>
             <a href={joinBase(base, 'radio/')}>となり町ラジオ</a>
             <a href={joinBase(base, 'mysteries/')}>ミステリー</a>
             <a href={joinBase(base, 'kodomo/')}>こどもと遊ぶ</a>
@@ -126,6 +127,7 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
           <li><a href={joinBase(base, 'gallery/')}>ギャラリー</a></li>
           <li><a href={joinBase(base, 'tools/')}>ツール</a></li>
           <li><a href={joinBase(base, 'radio/')}>となり町ラジオ</a></li>
+          <li><a href={joinBase(base, 'shinbun/')}>となり町日報</a></li>
           <li><a href={joinBase(base, 'sagasu/')}>ことばでさがす</a></li>
         </ul>
         <p class="footer-copy">&copy; {new Date().getFullYear()} AI Game Arcade</p>

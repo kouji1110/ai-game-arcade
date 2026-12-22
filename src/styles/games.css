@@ -569,7 +569,8 @@ ruby rt {
 
 @media (max-width: 600px) {
   .games-daily .daily-note {
-    display: none;
+    font-size: var(--fs-xs);
+    line-height: 1.45;
   }
   .games-daily .daily-art {
     width: 72px;

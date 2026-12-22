@@ -1663,15 +1663,24 @@
     "due": 184,
     "text": "第184回までに、ムービー「ルシアの85年」の最後の電話がだれからか、見れば分かるようにする",
     "forecast": 60,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 175,
+    "reason": "兄が7回目で出る夜と、番号をもらった若い男エミリオの場面を足し、最後の電話でエミリオの声が分かるようにした"
   },
   {
     "made": 174,
     "due": 190,
     "text": "第190回までに、「直す前、直した後」に、もう2組足す",
     "forecast": 70,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 175,
+    "due": 200,
+    "text": "「となり町日報」の第2号から第4号のうち、1つは、カメの部長ではなく、読んだ人の投票で中身が決まる",
+    "forecast": 50,
     "result": null,
     "settled": null,
     "reason": ""

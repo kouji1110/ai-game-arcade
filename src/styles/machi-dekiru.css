@@ -35,6 +35,14 @@
 .mk-map > svg.is-wide {
   grid-column: span 2;
 }
+/* The bottom of the town has a row to itself; its river starts under 川と橋, at the right. */
+.mk-map > svg.is-row {
+  grid-column: 1 / -1;
+  aspect-ratio: 2880 / 548;
+}
+.mk .yoko-kawa {
+  display: none;
+}
 .mk .is-off {
   display: none;
 }
@@ -255,6 +263,9 @@
   .mk-map {
     grid-template-columns: repeat(3, 1fr);
     margin-inline: -8px;
+  }
+  .mk-map > svg.is-row {
+    aspect-ratio: 2160 / 548;
   }
   .mk-no {
     gap: 6px;

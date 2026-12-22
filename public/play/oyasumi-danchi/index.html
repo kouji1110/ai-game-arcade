@@ -525,7 +525,9 @@
               }
             }
             if (w.t <= 0) {
-              if (w.state === 'busy') {
+              if (KIDS && w.state === 'busy' && wins.filter((o) => o.state === 'sleepy').length >= 3) {
+                w.t = rand(0.5, 2); // never more than three yawns at once, so there is one to look for
+              } else if (w.state === 'busy') {
                 w.state = 'sleepy';
                 w.t = SLEEPY_TIME;
                 w.age = 0;
