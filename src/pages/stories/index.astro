@@ -61,7 +61,7 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
                 >
                   <span class="book-cover">
                     <span class="book-kicker">{kicker}</span>
-                    <span class:list={['book-title', { 'book-title-long': [...title].length >= 8 }]}>{title}</span>
+                    <span class:list={['book-title', { 'book-title-long': [...title].length >= 7 }]}>{title}</span>
                     <span class="book-foot">
                       約<span class="num">{minutes}</span>分
                     </span>

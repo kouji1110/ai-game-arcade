@@ -570,15 +570,29 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
         );
       });
     }
-    // Keyboard focus belongs to the game, or arrow keys and Space scroll the page instead.
-    // The iframe may finish loading before this script runs, and games call preventDefault
-    // on pointerdown (which stops the browser from moving focus), so hand focus over explicitly.
+    // Opening the page leaves focus on the page, so Tab and screen readers start at the top. The game
+    // gets the keyboard once it is clicked, opened, or a game key is pressed (see the keydown below).
+    // Games call preventDefault on pointerdown (which stops the browser from moving focus), so hand
+    // focus over explicitly.
     // Nothing in particular has focus: the page itself, or <main> after a page change.
     const idle = (el: Element | null) =>
       !el || el === document.body || el === document.documentElement || el.id === 'main';
     const GAME_KEYS = new Set([' ', 'Spacebar', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter']);
     let wired = false;
+    /** The visitor has clicked the game or pressed a game key. */
+    let handedOver = false;
+    let readyAt = Infinity;
+    const keepFocus = () => {
+      const opened = player?.classList.contains('playing') || document.fullscreenElement === player;
+      if (!opened && !handedOver && performance.now() - readyAt < 3000 && document.activeElement === iframe) iframe?.blur();
+    };
+    // Some do it a moment after loading. Tab is the visitor's own way in, so it is never undone.
+    window.addEventListener('blur', () => setTimeout(keepFocus), { signal });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Tab') handedOver = true;
+    }, { signal });
     const focusGame = () => {
+      handedOver = true;
       iframe?.contentWindow?.focus();
       // Without preventScroll the browser scrolls the page to the frame it is focusing.
       iframe?.focus({ preventScroll: true });
@@ -597,7 +611,11 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
     const onReady = () => {
       wired = false;
       wireGame();
-      if (idle(document.activeElement)) focusGame();
+      const opened = player?.classList.contains('playing') || document.fullscreenElement === player;
+      if (opened && idle(document.activeElement)) focusGame();
+      // Some games focus their own first button while loading, which pulls the page's focus in with it.
+      readyAt = performance.now();
+      keepFocus();
     };
     iframe?.addEventListener('load', onReady);
     window.addEventListener('message', (event) => {

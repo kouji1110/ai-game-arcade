@@ -1,7 +1,7 @@
 // いくつもの一生: who to write next, and what does not add up. Run with `npm run lives`.
 // Reads src/content/lives/ (public) and docs/lives/ (private notes, never deployed).
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { afterDeath, frontMatter, parseCrossings, plan, yearAges } from '../src/lib/lives-plan.ts';
+import { afterDeath, birthMonth, frontMatter, parseCrossings, plan, yearAges, yearSuspects } from '../src/lib/lives-plan.ts';
 
 const PUB = 'src/content/lives';
 const NOTES = 'docs/lives';
@@ -30,6 +30,7 @@ for (const file of readdirSync(PUB).filter((f) => f.endsWith('.md'))) {
   if (dead.deaths.length) gone.push(`${pub.short}: ${dead.deaths.map((d) => `${d.who}（${d.age}歳の年）`).join('、')}`);
   for (const s of dead.suspects)
     problems.push(`${pub.short}: ${s.who}は${s.diedAt}歳の年に亡くなったのに、${s.age}歳の行に出てくる（思い出の行なら気にしない）「${s.line.slice(0, 40)}」`);
+  for (const s of yearSuspects(pubText, String(pub.country), birthMonth(noteText))) problems.push(`${pub.short}: ${s}`);
   const updated = new Date(String(pub.updatedAt));
   byCountry.set(String(pub.country), (byCountry.get(String(pub.country)) ?? 0) + 1);
   const d = Math.floor(Number(pub.born) / 10) * 10;

@@ -4,6 +4,9 @@ export interface RubyPart {
   rt?: string;
 }
 
+/** Katakana as hiragana, so 「メモ」 in a title meets 「めも」 in its reading. */
+const hira = (t: string) => t.replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+
 const KANA_RUN = /[\u3041-\u309f\u30a0-\u30ffー]+/g;
 
 /**
@@ -22,8 +25,8 @@ function anchoredParts(title: string, kana: string): RubyPart[] | null {
   if (last < title.length) runs.push({ text: title.slice(last), kana: false });
   if (!runs.some((r) => r.kana) || !runs.some((r) => !r.kana)) return null;
   const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const re = new RegExp('^' + runs.map((r) => (r.kana ? esc(r.text) : '(.+?)')).join('') + '$');
-  const m = re.exec(kana);
+  const re = new RegExp('^' + runs.map((r) => (r.kana ? esc(hira(r.text)) : '(.+?)')).join('') + '$');
+  const m = re.exec(hira(kana));
   if (!m) return null;
   let g = 1;
   return runs.map((r) => (r.kana ? { text: r.text } : { text: r.text, rt: m[g++] }));
@@ -35,6 +38,8 @@ function anchoredParts(title: string, kana: string): RubyPart[] | null {
  * Falls back to one ruby over the whole title when nothing lines up.
  */
 export function rubyParts(title: string, kana: string): RubyPart[] {
+  // Kana needs no reading, katakana included (「ダイヤ」).
+  if (hira(title) === hira(kana)) return [{ text: title }];
   const anchored = anchoredParts(title, kana);
   if (anchored) return anchored;
   let head = 0;

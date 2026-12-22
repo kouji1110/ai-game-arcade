@@ -102,7 +102,7 @@
   letter-spacing: 0.04em;
 }
 
-/* Eight characters or more: one column still, a size down. */
+/* Seven characters or more: one column still, a size down. */
 .book-title-long {
   font-size: min(15cqw, var(--fs-lg));
 }

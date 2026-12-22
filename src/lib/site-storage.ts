@@ -21,7 +21,7 @@ import { TODAY_LIFE_KEY } from './lives-today';
  * - tools: what a tool keeps, such as a draft text (`tool:<slug>:<name>`)
  * - votes: 約束帳の予想 (`aga-voter`, `aga-votes`) and the daily puzzles already counted (`aga-solved`)
  * - reader: the reading settings and しおり of 小説 (`aga-reader`, `aga-shiori`), the
- *   list behind the 新着 marks (`aga-seen`), the parts of time-of-day stories already read (`aga-hours`), the しおり of いくつもの一生 (`aga-lives`) and the site-wide text size (`aga-textsize`) the day the home page's 「あなたの続き」 was put away (`aga-you-hide`) and the favourite games (`aga-favs`) and the birth year given to いくつもの一生's 「あなたの一生と並べる」 (`aga-born`), and the name picked in 今日の1人 (`aga-today-life`)
+ *   list behind the 新着 marks (`aga-seen`), the parts of time-of-day stories already read (`aga-hours`), the しおり of いくつもの一生 (`aga-lives`) and the site-wide text size (`aga-textsize`) the day the home page's 「あなたの続き」 was put away (`aga-you-hide`) and the favourite games (`aga-favs`) and the birth year given to いくつもの一生's 「あなたの一生と並べる」 (`aga-born`), and the answer picked in 今日の1人 (`aga-today-life`)
  */
 export const READER_KEY = 'aga-reader';
 /** Set to `large` by the 「文字を大きく」 button in the header. */

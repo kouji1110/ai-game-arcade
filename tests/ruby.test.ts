@@ -21,6 +21,14 @@ describe('rubyParts', () => {
     expect(rubyParts('星ひろい', 'ほしあつめ')).toEqual([{ text: '星ひろい', rt: 'ほしあつめ' }]);
   });
 
+  it('never puts a reading over katakana', () => {
+    expect(rubyParts('ダイヤ', 'だいや')).toEqual([{ text: 'ダイヤ' }]);
+    expect(rubyParts('引き継ぎメモ', 'ひきつぎめも').filter((p) => p.rt)).toEqual([
+      { text: '引', rt: 'ひ' },
+      { text: '継', rt: 'つ' },
+    ]);
+  });
+
   it('falls back to plain text when the reading adds nothing', () => {
     expect(rubyParts('おはじき', 'おはじき')).toEqual([{ text: 'おはじき' }]);
   });

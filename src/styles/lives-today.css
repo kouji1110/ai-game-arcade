@@ -1,11 +1,11 @@
-/* 今日の1人: one year of someone's life on the left, the question (then the answer) on the right. */
+/* 今日の1人: one year of someone's life on the left, 「次の年に起きたのは？」 on the right. */
 .lives-today {
   margin-bottom: 20px;
 }
 
 .tl-day {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   border-radius: var(--r-lg);
   background: var(--surface);
   overflow: hidden;
@@ -17,12 +17,12 @@
   display: none;
 }
 
-/* The answer brings the person's colour. */
-.tl-day.is-open {
+/* The person's colour, all along: they are named from the start. */
+.tl-day {
   background: var(--pc-soft);
 }
 
-.tl-year {
+.tl-told {
   align-self: start;
   padding: clamp(24px, 3.4vw, 44px);
 }
@@ -36,21 +36,25 @@
   font-weight: 700;
 }
 
-.tl-age {
-  margin: 14px 0 18px;
+.tl-name {
+  margin: 14px 0 0;
   font-family: var(--display);
-  font-size: var(--fs-xl);
+  font-size: var(--fs-2xl);
   font-weight: 800;
+  line-height: 1.2;
 }
 
-.tl-age b {
-  margin-right: 4px;
+.tl-name b {
+  margin: 0 4px 0 14px;
   font-size: clamp(3.5rem, 8vw, 5.5rem);
   line-height: 1;
+  color: var(--pc-ink);
 }
 
-.is-open .tl-age b {
-  color: var(--pc-ink);
+.tl-when {
+  margin: 4px 0 18px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
 }
 
 .tl-lines p {
@@ -78,108 +82,100 @@
 }
 
 .tl-hint {
-  margin: 4px 0 16px;
+  margin: 4px 0 0;
   font-size: var(--fs-sm);
-  color: var(--muted);
 }
 
 .tl-picks {
   display: grid;
   gap: 10px;
-  margin: 0;
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.tl-picks a {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 14px;
+.tl-picks button {
+  display: grid;
+  gap: 4px;
+  width: 100%;
   min-height: 60px;
-  padding: 16px 20px;
+  padding: 14px 18px;
+  border: 0;
   border-radius: var(--r-md);
-  background: var(--pc-mid);
+  background: var(--bg);
   color: var(--text);
-  text-decoration: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   transition: transform 0.15s var(--ease);
 }
 
-.tl-picks a:hover {
+.tl-picks button:not(:disabled):hover {
   transform: translateX(4px);
 }
 
-.tl-picks strong {
-  font-family: var(--display);
-  font-size: var(--fs-lg);
+.tl-choice {
+  font-family: var(--mincho);
+  line-height: 1.75;
+}
+
+.tl-when-was {
+  font-size: var(--fs-sm);
   font-weight: 800;
 }
 
-.tl-picks span {
-  font-size: var(--fs-sm);
-  font-weight: 600;
+/* After the answer: the next year stands out, the others wait at their own age. */
+.is-open .tl-picks button {
+  cursor: default;
+  background: var(--pc-mid);
+}
+
+.is-open .tl-picks [data-right] {
+  background: var(--bg);
+}
+
+.is-open .tl-picks [data-right] .tl-when-was::after,
+.is-open .tl-picks .is-pick .tl-when-was::after {
+  margin-left: 10px;
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-size: var(--fs-xs);
+  content: '次の年';
+}
+
+.is-open .tl-picks .is-pick:not([data-right]) .tl-when-was::after {
+  background: var(--pc);
+  color: var(--bg);
+  content: 'あなたの答え';
 }
 
 .tl-open {
-  outline: none;
+  visibility: hidden;
 }
 
-.tl-open p {
-  margin: 0;
+.is-open .tl-open {
+  visibility: visible;
 }
 
 .tl-verdict {
+  margin: 18px 0 0;
+  min-height: 1.7em;
+  font-size: var(--fs-lg);
   font-weight: 800;
+  outline: none;
 }
 
-.tl-open .tl-name {
-  margin-top: 6px;
-  font-family: var(--display);
-  font-size: clamp(1.75rem, 3vw, 2.4rem);
-  font-weight: 800;
-  line-height: 1.25;
-  color: var(--pc-ink);
-}
-
-.tl-when {
-  font-size: var(--fs-sm);
-  font-weight: 700;
-}
-
-.tl-open .tl-desc {
-  margin-top: 10px;
-}
-
-.tl-open .tl-other {
-  margin-top: 14px;
-  padding: 14px 18px;
-  border-radius: var(--r-md);
-  background: var(--pc-mid);
-  font-family: var(--mincho);
-  line-height: 1.8;
-}
-
-.tl-other strong {
-  display: block;
-  font-family: var(--sans);
-  font-size: var(--fs-sm);
-}
-
-.tl-open .tl-go {
+.tl-go {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 20px;
+  margin: 12px 0 0;
 }
 
 .tl-go .btn-quiet {
   background: var(--bg);
-}
-
-.tl-open .tl-next {
-  margin-top: 12px;
-  font-size: var(--fs-sm);
-  color: var(--muted);
 }
 
 @media (max-width: 800px) {
@@ -187,7 +183,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .tl-year {
+  .tl-told {
     padding: 20px 20px 0;
   }
 
@@ -195,8 +191,13 @@
     padding: 22px 20px 20px;
   }
 
-  .tl-age {
-    margin: 8px 0 12px;
+  .tl-name {
+    margin-top: 8px;
+  }
+
+  /* Phones: no empty space kept for the answer. */
+  .tl-day:not(.is-open) .tl-open {
+    display: none;
   }
 
   .tl-go .btn {

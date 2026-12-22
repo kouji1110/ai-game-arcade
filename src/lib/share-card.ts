@@ -7,7 +7,8 @@
  */
 
 export const CARD_W = 1080;
-export const CARD_H = 1350;
+/** Tall enough for a two-line title and five lines of result, so the address is never cut off. */
+export const CARD_H = 1520;
 const PAD = 64;
 const INNER = CARD_W - PAD * 2;
 

@@ -14,9 +14,9 @@
   --bam-in: #e6edcf;
   --water: #aad3dc;
   --noodle: #ffffff;
-  --track: #dfe2e8;
-  --track-node: #cdd1d9;
-  --track-in: #eef0f3;
+  --track: #858b98;
+  --track-node: #6d7380;
+  --track-in: #e3e6eb;
   --dim: rgba(15, 16, 20, 0.42);
 }
 @media (prefers-color-scheme: dark) {
@@ -33,9 +33,9 @@
     --bam-in: #2f3a28;
     --water: #2d5560;
     --noodle: #f4f1e4;
-    --track: #2a2c34;
-    --track-node: #23252c;
-    --track-in: #1c1d22;
+    --track: #767b89;
+    --track-node: #8f94a2;
+    --track-in: #2f323b;
     --dim: rgba(0, 0, 0, 0.6);
   }
 }

@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { placesIn } from '../src/lib/lives';
 import { describe, expect, it } from 'vitest';
-import { afterDeath, frontMatter, parseCrossings, plan, yearAges, yearMentions, type LifeState } from '../src/lib/lives-plan';
+import { afterDeath, birthMonth, frontMatter, parseCrossings, plan, yearAges, yearMentions, yearSuspects, type LifeState } from '../src/lib/lives-plan';
 
 const life = (slug: string, extra: Partial<LifeState> = {}): LifeState => ({
   slug,
@@ -101,6 +101,32 @@ describe('afterDeath', () => {
   });
 });
 
+describe('yearSuspects', () => {
+  const life = (...years: [number, ...string[]][]) =>
+    `---\nname: x\nyears:\n${years.map(([a, ...ls]) => `  - age: ${a}\n    events:\n${ls.map((l) => `      - "${l}"`).join('\n')}`).join('\n')}\n---\n`;
+
+  it('knows the Japanese school year for the birth month', () => {
+    const june = life([7, '小学校に入る。'], [12, '中学に入る。'], [16, '4月、高校に入る。'], [20, '成人式に、振袖を着る。']);
+    expect(yearSuspects(june, '日本', 6).map((s) => s.split(':')[0])).toEqual(['12歳', '20歳']);
+    const march = life([6, '島の小学校に入る。'], [12, '島の中学校に入る。'], [15, '春、高校に入る。']);
+    expect(yearSuspects(march, '日本', 3)).toEqual([]);
+  });
+
+  it('leaves other countries and other people alone', () => {
+    expect(yearSuspects(life([11, '中学に入る。']), 'メキシコ', 2)).toEqual([]);
+    expect(yearSuspects(life([33, '4月、晴美が小学校に入る。'], [9, '兄が中学に入る。']), '日本', 3)).toEqual([]);
+  });
+
+  it('finds months that run backwards inside a year', () => {
+    expect(yearSuspects(life([5, '10月、雨。', '雪。', '3月、晴れ。'], [6, '1月、雪。']), 'ポーランド')).toEqual(['5歳: 10月の行のあとに3月の行「3月、晴れ。」']);
+  });
+
+  it('reads the birth month from a note', () => {
+    expect(birthMonth('- 生まれ: 1968年6月3日、北九州。')).toBe(6);
+    expect(birthMonth('- 家族: 父')).toBeUndefined();
+  });
+});
+
 describe('the real notes', () => {
   const pub = 'src/content/lives';
   const people = readdirSync(pub)
@@ -119,6 +145,14 @@ describe('the real notes', () => {
       expect(new Set(ages).size, `${slug} repeats a year`).toBe(ages.length);
       expect(Math.max(-1, ...ages), `${slug} written past diesAt`).toBeLessThanOrEqual(Number(n.diesAt));
       expect(p.ended === true, `${slug} ended`).toBe(ages.includes(Number(n.diesAt)));
+    }
+  });
+
+  it('keep school years, 成人式 and months in the right order', () => {
+    for (const slug of people) {
+      const month = birthMonth(readFileSync(`docs/lives/${slug}.md`, 'utf8'));
+      expect(month, `${slug} birth month`).toBeDefined();
+      expect(yearSuspects(read(slug), String(frontMatter(read(slug)).country), month), slug).toEqual([]);
     }
   });
 

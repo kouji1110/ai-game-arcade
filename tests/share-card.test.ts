@@ -53,19 +53,19 @@ describe('share card layout', () => {
     expect(texts.join('')).toContain('3問解きました');
     expect(texts).toContain('ai.degucha.com/games/hinata-neko/');
     expect(CARD_W).toBe(1080);
-    expect(CARD_H).toBe(1350);
+    expect(CARD_H).toBe(1520);
   });
 });
 
 describe('share card height', () => {
-  it('grows with the text but stays within 4:5', () => {
+  it('grows with the text but is never cut off', () => {
     const ctx = { font: '', measureText: (s: string) => ({ width: [...s].length * 44 }) } as unknown as CanvasRenderingContext2D;
     const base = { title: 'あ', url: 'https://x/', now: new Date(), display: 'a', sans: 'a' };
     const short = planCard(ctx, { ...base, body: '1行' });
     const long = planCard(ctx, { ...base, body: 'あ'.repeat(200) });
     expect(short.height).toBeLessThan(long.height);
     expect(long.bodyLines).toHaveLength(5);
-    expect(long.height).toBeLessThanOrEqual(1350);
+    expect(long.height).toBeLessThan(CARD_H);
   });
 });
 

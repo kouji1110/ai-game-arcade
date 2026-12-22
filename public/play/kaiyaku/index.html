@@ -832,6 +832,8 @@
 
       function fit() {
         const s = Math.min(window.innerWidth / W, window.innerHeight / H);
+        // Tall phones: use the height instead of leaving bands above and below.
+        stage.style.height = Math.min(1320, Math.max(H, Math.floor(window.innerHeight / s))) + 'px';
         stage.style.transform = 'scale(' + s + ')';
       }
       window.addEventListener('resize', fit);

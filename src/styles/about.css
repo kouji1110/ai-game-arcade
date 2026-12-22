@@ -482,5 +482,8 @@
     grid-row: auto;
     justify-self: start;
     margin-top: 8px;
+    white-space: normal;
+    padding: 8px 18px;
+    text-align: left;
   }
 }

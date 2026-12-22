@@ -156,3 +156,55 @@ export function afterDeath(text: string): { deaths: { who: string; age: number }
   }
   return { deaths, suspects };
 }
+
+/** School years in Japan start in April: the year someone born in `month` turns this age, by step. */
+const JAPAN_STEPS: { step: string; pattern: RegExp; at: number }[] = [
+  { step: '小学校の入学', pattern: /小学校に(?:入る|入学|上がる)/, at: 6 },
+  { step: '中学の入学', pattern: /中学(?:校)?に(?:入る|入学|上がる|進む)/, at: 12 },
+  { step: '高校の入学', pattern: /高校に(?:入る|入学|上がる|進む)/, at: 15 },
+];
+
+/**
+ * Year lines of a life whose date does not add up, for a writer to fix:
+ * - in Japan, a school entry or 成人式 in the wrong year for the birth month (only the person's own
+ *   lines: ones that start with someone else are skipped);
+ * - months that run backwards inside one year.
+ * `birthMonth` comes from the private note (「生まれ: 1968年6月3日」).
+ */
+export function yearSuspects(text: string, country: string, birthMonth?: number): string[] {
+  const block = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? '';
+  const out: string[] = [];
+  let age = -1;
+  let month = 0;
+  for (const raw of block.split(/\r?\n/)) {
+    const m = /^\s*- age: (\d+)\s*$/.exec(raw);
+    if (m) {
+      age = Number(m[1]);
+      month = 0;
+      continue;
+    }
+    if (age < 0 || !/^\s*- "/.test(raw)) continue;
+    const line = raw.trim().replace(/^- "|"$/g, '');
+    const now = Number(/^(\d{1,2})月/.exec(line)?.[1] ?? 0);
+    if (now && now < month) out.push(`${age}歳: ${month}月の行のあとに${now}月の行「${line.slice(0, 24)}」`);
+    if (now) month = now;
+    if (country !== '日本' || !birthMonth) continue;
+    // Born January to March: a school year ahead of the rest of the same calendar year.
+    const late = birthMonth <= 3 ? 0 : 1;
+    const own = line.replace(/^(?:\d{1,2}月|春|秋|冬|夏)、/, '');
+    for (const s of JAPAN_STEPS) {
+      const at = s.at + late;
+      if (age !== at && age <= 20 && new RegExp(`^(?:島の|町の|地元の|近くの|市立の|県立の)?${s.pattern.source}`).test(own))
+        out.push(`${age}歳: ${birthMonth}月生まれの${s.step}は${at}歳の年「${line.slice(0, 24)}」`);
+    }
+    // From 1949 to 1999 the ceremony was on 15 January, for those who had turned 20 by then.
+    if (/成人式/.test(own) && age !== 21 && age < 25) out.push(`${age}歳: 成人式は1月なので21歳の年「${line.slice(0, 24)}」`);
+  }
+  return out;
+}
+
+/** The birth month in a private note: 「- 生まれ: 1968年6月3日、…」. */
+export function birthMonth(note: string): number | undefined {
+  const m = /生まれ[:：]\s*\d{4}年(\d{1,2})月/.exec(note);
+  return m ? Number(m[1]) : undefined;
+}
