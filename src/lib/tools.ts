@@ -61,6 +61,14 @@ export const TOOLS: Tool[] = [
     draft: false,
     aiTools: ['Claude Opus 5.6', 'Claude Sonnet 5.6'],
   },
+  {
+    slug: 'nenga',
+    title: '羊2027匹の年賀状',
+    summary: 'ほんとうに2027匹いる年賀状。1匹だけようすのちがう羊を、もらった人がさがして遊べます。名前を入れると、かくれる場所が1人ずつ変わります。',
+    publishedAt: '2026-12-23',
+    draft: false,
+    aiTools: ['Claude Opus 5.6'],
+  },
 ];
 
 /** 下書きをのぞき、新しい順（同じ日はタイトル順）。新しい配列を返す。 */

@@ -13,6 +13,7 @@ const uses: Record<string, string> = {
   kiriban: '誕生日や記念日から、次の「1万日」「10億秒」の日を見つける',
   warikan: 'お酒を飲まない人や多めに出す人がいても、合計ぴったりに分ける',
   gyakusan: '着きたい時刻から逆に数えて、何時に起きるか分かる',
+  nenga: 'もらった人がさがして遊べる、2027年の年賀状を作る',
 };
 ---
 
@@ -71,6 +72,7 @@ const uses: Record<string, string> = {
                     <i><em>8:19</em>朝ごはん</i>
                   </span>
                 )}
+                {tool.slug === 'nenga' && <img class="demo-nenga" src={`${base}tools/nenga.jpg`} alt="" width="800" height="440" loading="lazy" />}
                 {tool.slug === 'tsumetaku-mienai' && (
                   <span class="demo-kado">
                     <span class="demo-bubble">なんで連絡くれなかったの？<br /><mark>別にいいけど。</mark></span>
@@ -318,6 +320,14 @@ const uses: Record<string, string> = {
     min-width: 2.8em;
     font-family: var(--display);
     font-style: normal;
+  }
+  .tool-demo:has(.demo-nenga) {
+    padding: 0;
+  }
+  .demo-nenga {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
   }
   .demo-kado {
     gap: 12px;

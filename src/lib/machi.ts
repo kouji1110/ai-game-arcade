@@ -59,7 +59,8 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'game:kotei-yukigassen', spot: '校庭', x: 400, y: UP },
       { ref: 'page:kodomo/', spot: '児童館', x: R + 8, y: UP, label: 'こどもと遊ぶ', kind: '遊ぶ' },
       { ref: 'game:mannaka-no-ji', spot: '図書館', x: 118, y: LOW },
-      { ref: 'game:kidoku-tsukezu', spot: '公園のベンチ', x: 500, y: LOW },
+      { ref: 'game:mae-neko-yoko-sakana', spot: '彫刻の小屋', x: 319, y: LOW },
+      { ref: 'game:kidoku-tsukezu', spot: '公園のベンチ', x: 521, y: LOW },
     ],
   },
   {

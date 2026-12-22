@@ -17,5 +17,5 @@ const { item } = Astro.props;
     <span>{item.summary}</span>
     <span class="btn">読んで、さがす</span>
   </span>
-  <UsoArt />
+  <UsoArt slug={item.slug} />
 </a>

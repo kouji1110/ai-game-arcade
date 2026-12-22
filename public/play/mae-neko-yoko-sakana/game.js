@@ -1,0 +1,565 @@
+import { makeBlock, holes, chip, canGlue, count, grade, limitFor, pack, unpack, pieces, index, cellOf, jstYmd, dailyIndex } from './logic.js';
+import { PICTURES } from './pictures.js';
+import { STAGES, DAILY } from './forms.js';
+import { createView } from './view.js';
+import { play, setSound, wake } from './sound.js';
+
+const SLUG = 'mae-neko-yoko-sakana';
+const $ = (id) => document.getElementById(id);
+const app = $('app');
+const canvas = $('room');
+const view = createView(canvas);
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const GRADES = ['', '軽い', 'とても軽い', 'AIと同じ', 'AIより軽い'];
+const nameOf = (id) => PICTURES[id].name;
+
+/* ---------- 保存 ---------- */
+const read = (key, or) => {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? or;
+  } catch {
+    return or;
+  }
+};
+const write = (key, value) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* 保存できなくても遊べる */
+  }
+};
+const saved = read(`${SLUG}:best`, {});
+const best = saved && typeof saved === 'object' ? saved : {};
+const keyOf = (w) => `${w.front}:${w.side}`;
+
+/* ---------- いまの状態 ---------- */
+let screen = 'title';
+let work = null; // { front, side, best, form, daily, no }
+let block = null;
+let solid = null;
+let open = null;
+let past = [];
+let tool = 'chip';
+let aim = null;
+let celebrated = 0;
+let showing = 'mine';
+let yawTo = 0;
+let dirty = true;
+let time = 0;
+
+const todays = () => {
+  const day = jstYmd(Date.now());
+  return { ...DAILY[dailyIndex(day, DAILY.length)], daily: day };
+};
+
+function go(name) {
+  screen = name;
+  app.dataset.screen = name;
+  fit();
+  requestAnimationFrame(fit);
+}
+function fit() {
+  view.top = screen === 'title' ? document.querySelector('.t-head').getBoundingClientRect().bottom + 6 : 0;
+  view.bottom = screen === 'title' ? innerHeight - document.querySelector('.t-menu').getBoundingClientRect().top : 0;
+  view.resize();
+  dirty = true;
+}
+function setWork(w) {
+  work = w;
+  block = makeBlock(w.front, w.side);
+  view.setBlock(block);
+  view.yaw = 0;
+  yawTo = 0;
+  view.pitch = 0.5;
+  open = null;
+  aim = null;
+}
+
+function title() {
+  setWork(STAGES.find((s) => s.front === 'neko' && s.side === 'sakana'));
+  solid = unpack(work.form, block.size);
+  const t = todays();
+  const mine = best[keyOf(t)];
+  $('dailySub').textContent = mine ? `${mine.n}個・${GRADES[grade(mine.n, t.best)] || 'とちゅう'}` : `${nameOf(t.front)}と${nameOf(t.side)}`;
+  const got = STAGES.filter((s) => best[keyOf(s)] && grade(best[keyOf(s)].n, s.best) > 0).length;
+  $('listSub').textContent = got ? `${got}／${STAGES.length} できた` : `${STAGES.length}作`;
+  go('title');
+}
+
+function list() {
+  const pic = (id) => {
+    const rows = PICTURES[id].rows;
+    const n = rows.length;
+    const d = rows.map((r, y) => [...r].map((c, x) => (c === '#' ? `M${x} ${y}h1.03v1.03h-1.03z` : '')).join('')).join('');
+    return `<svg viewBox="-1 -1 ${n + 2} ${n + 2}" aria-hidden="true"><path d="${d}"/></svg>`;
+  };
+  $('cards').replaceChildren(
+    ...STAGES.map((s, i) => {
+      const b = document.createElement('button');
+      const mine = best[keyOf(s)];
+      const g = mine ? grade(mine.n, s.best) : 0;
+      if (g) b.className = 'got';
+      b.innerHTML = `<span class="pics">${pic(s.front)}${pic(s.side)}</span><b>${nameOf(s.front)}と${nameOf(s.side)}</b><small>${mine ? `${mine.n}個 ${GRADES[g]}` : `AIは${s.best}個`}</small>`;
+      b.addEventListener('click', () => start({ ...s, no: i }));
+      return b;
+    }),
+  );
+  go('list');
+}
+
+function start(w) {
+  wake();
+  setWork(w);
+  const kept = read(`${SLUG}:work`, null);
+  solid = new Uint8Array(block.hull);
+  if (kept && kept.key === keyOf(w) && typeof kept.form === 'string') {
+    const form = unpack(kept.form, block.size);
+    // Only a solid that could have been cut here; anything else starts afresh.
+    if (count(form) && form.every((v, i) => !v || block.hull[i]) && pieces(block, form).length === 1) solid = form;
+  }
+  past = [];
+  celebrated = Infinity;
+  pickTool('chip');
+  $('name').textContent = `前は${nameOf(w.front)}、横は${nameOf(w.side)}`;
+  $('marks').innerHTML = [1, 2, 3].map((g) => `<li data-g="${g}">${GRADES[g]}<b>${limitFor(g, w.best)}個</b></li>`).join('');
+  go('play');
+  update();
+  say(count(solid) < count(block.hull) ? 'つづきから始めます' : '押すと1個、長く押すと奥までけずれます');
+}
+
+let sayTimer = 0;
+function say(text, warn = false) {
+  clearTimeout(sayTimer);
+  $('msg').textContent = text;
+  $('msg').classList.toggle('warn', warn);
+}
+
+function update() {
+  const now = holes(block, solid);
+  open = now.total ? now : null;
+  const n = count(solid);
+  const g = open ? 0 : grade(n, work.best);
+  $('n').textContent = n;
+  for (const li of $('marks').children) li.classList.toggle('on', Number(li.dataset.g) <= g);
+  $('undo').disabled = !past.length;
+  $('undo').classList.toggle('call', !!open);
+  $('reset').disabled = n === count(block.hull);
+  $('done').disabled = !g;
+  write(`${SLUG}:work`, { key: keyOf(work), form: pack(solid) });
+  dirty = true;
+  return g;
+}
+
+/* ---------- けずる・足す ---------- */
+const MAX_PAST = 400;
+function change(next, group) {
+  past.push({ solid, group });
+  if (past.length > MAX_PAST) past.shift();
+  solid = next;
+}
+function cut(i, group = 0) {
+  const was = open?.total ?? 0;
+  const r = chip(block, solid, i);
+  if (!r || !count(r.solid)) return;
+  change(r.solid, group);
+  view.burst(i, false);
+  if (r.fallen.length) {
+    view.drop(r.fallen);
+    r.fallen.slice(0, 12).forEach((c) => view.burst(c, true));
+    setTimeout(() => play('thud', r.fallen.length), 420);
+  }
+  play('chip');
+  const g = update();
+  const now = open?.total ?? 0;
+  if (now > was) {
+    play('hole');
+    say('影に穴があきました。もどすか、足して直せます', true);
+  } else if (now) say('まだ、影に穴があいています', true);
+  else if (r.fallen.length) say(`つながりの切れた${r.fallen.length}個が、まとめて落ちました`);
+  else say('');
+  if (!now && g >= 3 && count(solid) < celebrated) {
+    stopDrill();
+    setTimeout(() => screen === 'play' && !open && finish(), r.fallen.length ? 1000 : 500);
+  }
+}
+/** Would this cube's going open a hole? */
+const needed = (i) => {
+  const r = chip(block, solid, i);
+  return !r || !count(r.solid) || holes(block, r.solid).total > (open?.total ?? 0);
+};
+function glue(face) {
+  const i = glueSpot(face);
+  if (i < 0) {
+    play('no');
+    say('そこに足すと、影の形からはみ出します', true);
+    return;
+  }
+  const next = new Uint8Array(solid);
+  next[i] = 1;
+  change(next, 0);
+  play('glue');
+  update();
+  say(open ? 'まだ、影に穴があいています' : '', !!open);
+}
+function glueSpot(face) {
+  const c = cellOf(block, face.i);
+  const x = c.x + face.n[0];
+  const y = c.y + face.n[1];
+  const z = c.z + face.n[2];
+  if (x < 0 || y < 0 || z < 0 || x >= block.w || y >= block.d || z >= block.h) return -1;
+  const i = index(block, x, y, z);
+  return canGlue(block, solid, i) ? i : -1;
+}
+function undo() {
+  const last = past.pop();
+  if (!last) return;
+  solid = last.solid;
+  while (last.group && past.at(-1)?.group === last.group) solid = past.pop().solid;
+  view.falling = [];
+  play('undo');
+  update();
+  say(open ? 'まだ、影に穴があいています' : '', !!open);
+}
+
+let drill = null;
+let groups = 0;
+function startDrill(face) {
+  const { n } = face;
+  drill = { at: cellOf(block, face.i), n, group: ++groups, cut: 0 };
+  const step = () => {
+    if (!drill || screen !== 'play') return;
+    const { at } = drill;
+    const inside = at.x >= 0 && at.y >= 0 && at.z >= 0 && at.x < block.w && at.y < block.d && at.z < block.h;
+    const i = inside ? index(block, at.x, at.y, at.z) : -1;
+    if (i < 0 || !solid[i]) return stopDrill();
+    if (needed(i)) {
+      say(drill.cut ? '影に要る木の手前で、止まりました' : 'この木は、影に要ります', !drill.cut);
+      if (!drill.cut) play('no');
+      return stopDrill();
+    }
+    drill.cut++;
+    cut(i, drill.group);
+    if (!drill) return;
+    drill.at = { x: at.x - n[0], y: at.y - n[1], z: at.z - n[2] };
+    drill.timer = setTimeout(step, 120);
+  };
+  step();
+}
+function stopDrill() {
+  if (drill) clearTimeout(drill.timer);
+  drill = null;
+}
+
+/* ---------- できあがり ---------- */
+function finish() {
+  if (!work || open) return;
+  const n = count(solid);
+  const g = grade(n, work.best);
+  if (!g) return;
+  celebrated = Math.min(celebrated, n);
+  const key = keyOf(work);
+  const first = !best[key] || n < best[key].n;
+  if (first) best[key] = { n, form: pack(solid) };
+  write(`${SLUG}:best`, best);
+  aim = null;
+  showing = 'mine';
+  $('rGrade').textContent = g === 4 ? `${n}個。AIより軽い！` : g === 3 ? `${n}個。AIと同じ軽さ` : `${n}個。${GRADES[g]}`;
+  let text = g === 4 ? `AIの${work.best}個を、${work.best - n}個ぬきました。\nこの形は、AIには見つけられませんでした。` : g === 3 ? 'AIが見つけた、いちばん軽い形とならびました。' : `AIは${work.best}個。あと${n - work.best}個、けずれます。`;
+  if (work.daily) text += `\n${keepDay(work.daily)}`;
+  $('rText').textContent = text;
+  $('rNext').textContent = work.daily ? '作品をえらぶ' : work.no < STAGES.length - 1 ? 'つぎの作品' : '一覧へもどる';
+  $('rAi').textContent = 'AIの形を見る';
+  record();
+  try {
+    const head = work.daily ? `今日の1つ（${Number(work.daily.slice(5, 7))}/${Number(work.daily.slice(8))}）` : '';
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `前は${nameOf(work.front)}、横は${nameOf(work.side)}\n${head}${n}個まで軽くした（AIは${work.best}個）` }, location.origin);
+  } catch {
+    /* 枠の外でもそのまま遊べる */
+  }
+  play(g >= 3 ? 'great' : 'done');
+  go('result');
+}
+function keepDay(day) {
+  const key = `arcade:daily:${SLUG}`;
+  const old = read(key, []);
+  const days = [...new Set([...(Array.isArray(old) ? old : []), day])].filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().slice(-400);
+  write(key, days);
+  const back = (d, k) => new Date(Date.parse(`${d}T00:00:00Z`) - k * 86400e3).toISOString().slice(0, 10);
+  const set = new Set(days);
+  let d = day;
+  let n = 0;
+  while (set.has(d)) {
+    n++;
+    d = set.has(back(d, 1)) ? back(d, 1) : back(d, 2);
+  }
+  return n >= 2 ? `${n}日続けています` : '今日が1日目。あしたも来ると2日続きます';
+}
+function record() {
+  const all = [...STAGES, ...DAILY];
+  const seen = new Set();
+  let made = 0;
+  let same = 0;
+  for (const s of all) {
+    const k = keyOf(s);
+    if (seen.has(k) || !best[k]) continue;
+    seen.add(k);
+    const g = grade(best[k].n, s.best);
+    if (g) made++;
+    if (g >= 3) same++;
+  }
+  write(`arcade:record:${SLUG}`, { label: `${made}作できた${same ? `・AIと同じか軽い ${same}作` : ''}`, updatedAt: Date.now() });
+}
+
+/* ---------- 台を回す ---------- */
+const QUARTER = Math.PI / 2;
+function turnBy(k) {
+  yawTo = (Math.round(yawTo / QUARTER) + k) * QUARTER;
+  if (calm.matches) view.yaw = yawTo;
+  aim = null;
+  dirty = true;
+  play('turn');
+}
+
+let press = null;
+const local = (e) => {
+  const r = canvas.getBoundingClientRect();
+  return [e.clientX - r.left, e.clientY - r.top];
+};
+function aimAt(face) {
+  aim = face ? { cell: face.i, face, glue: tool === 'glue' ? glueSpot(face) : undefined } : null;
+  canvas.classList.toggle('aim', !!face);
+  dirty = true;
+}
+canvas.addEventListener('pointerdown', (e) => {
+  if (screen === 'list' || press) return;
+  wake();
+  const [x, y] = local(e);
+  const face = screen === 'play' ? view.pick(x, y) : null;
+  press = { id: e.pointerId, x, y, yaw: view.yaw, pitch: view.pitch, face, moved: false };
+  try {
+    canvas.setPointerCapture(e.pointerId);
+  } catch {
+    /* 作りものの操作では捕まえられない */
+  }
+  aimAt(face);
+  if (face && tool === 'chip')
+    press.hold = setTimeout(() => {
+      if (!press || press.moved) return;
+      press.held = true;
+      aimAt(null);
+      startDrill(face);
+    }, 330);
+});
+canvas.addEventListener('pointermove', (e) => {
+  const [x, y] = local(e);
+  if (!press) {
+    if (screen === 'play' && e.pointerType === 'mouse') aimAt(view.pick(x, y));
+    return;
+  }
+  if (e.pointerId !== press.id || press.held) return;
+  const dx = x - press.x;
+  const dy = y - press.y;
+  if (!press.moved && Math.hypot(dx, dy) > 9) {
+    press.moved = true;
+    clearTimeout(press.hold);
+    aimAt(null);
+  }
+  if (press.moved) {
+    view.yaw = press.yaw + (dx / Math.min(420, view.w)) * Math.PI;
+    yawTo = view.yaw;
+    view.pitch = Math.max(0.16, Math.min(1.05, press.pitch + dy / 260));
+    dirty = true;
+  }
+});
+function release(e, cancelled) {
+  if (!press || e.pointerId !== press.id) return;
+  const p = press;
+  press = null;
+  clearTimeout(p.hold);
+  stopDrill();
+  if (p.moved) yawTo = Math.round(view.yaw / QUARTER) * QUARTER;
+  else if (p.face && !p.held && !cancelled && screen === 'play') {
+    if (tool === 'glue') glue(p.face);
+    else if (solid[p.face.i]) cut(p.face.i);
+  }
+  if (e.pointerType !== 'mouse') aimAt(null);
+  else aim = null;
+  dirty = true;
+}
+canvas.addEventListener('pointerup', (e) => release(e, false));
+canvas.addEventListener('pointercancel', (e) => release(e, true));
+canvas.addEventListener('pointerleave', () => !press && aimAt(null));
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+/* ---------- キーボード ---------- */
+function moveAim(dx, dy) {
+  // One face for each cube that can be seen: the one drawn last.
+  const faces = new Map();
+  for (const f of view.faces) {
+    const [x, y] = view.middle(f);
+    if (view.pick(x, y)?.i === f.i) faces.set(f.i, f);
+  }
+  if (!faces.size) return;
+  if (!aim || !faces.has(aim.cell)) {
+    aimAt([...faces.values()].at(-1));
+    return;
+  }
+  const [ax, ay] = view.middle(faces.get(aim.cell));
+  let next = null;
+  let score = Infinity;
+  for (const f of faces.values()) {
+    const [x, y] = view.middle(f);
+    const along = (x - ax) * dx + (y - ay) * dy;
+    const off = Math.abs((x - ax) * dy) + Math.abs((y - ay) * dx);
+    if (f.i !== aim.cell && along > 2 && along + off * 2.2 < score) {
+      score = along + off * 2.2;
+      next = f;
+    }
+  }
+  if (next) aimAt(next);
+}
+const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+window.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!$('sheet').hidden) {
+    if (e.key === 'Escape') help(false);
+    return;
+  }
+  if (screen === 'list') return;
+  const k = e.key.toLowerCase();
+  if (ARROWS[e.key] && screen === 'play') {
+    e.preventDefault();
+    canvas.focus({ preventScroll: true });
+    moveAim(...ARROWS[e.key]);
+  } else if (e.key === ' ' && screen === 'play' && (document.activeElement === canvas || document.activeElement === document.body)) {
+    e.preventDefault();
+    if (!aim) moveAim(0, 0);
+    else if (tool === 'glue') glue(aim.face);
+    else {
+      const i = aim.cell;
+      cut(i);
+      aim = null;
+      drawNow();
+      const near = view.faces.filter((f) => solid[f.i]).sort((a, b) => Math.abs(a.i - i) - Math.abs(b.i - i))[0];
+      if (near && screen === 'play') aimAt(near);
+    }
+  } else if (k === 'q') turnBy(-1);
+  else if (k === 'e') turnBy(1);
+  else if (screen !== 'play') return;
+  else if (k === 'z') undo();
+  else if (k === 'g') pickTool(tool === 'chip' ? 'glue' : 'chip');
+  else if (k === 'm') $('sound').click();
+  else if (k === 'f') finish();
+});
+
+/* ---------- ボタン ---------- */
+function pickTool(t) {
+  tool = t;
+  $('toolChip').setAttribute('aria-pressed', String(t === 'chip'));
+  $('toolGlue').setAttribute('aria-pressed', String(t === 'glue'));
+  if (screen === 'play') say(t === 'glue' ? '木の面を押すと、そこに1個つきます' : '押すと1個、長く押すと奥までけずれます');
+  aimAt(null);
+}
+function help(on) {
+  $('sheet').hidden = !on;
+  if (on) $('hClose').focus();
+  else $('help').focus();
+}
+$('goDaily').addEventListener('click', () => start(todays()));
+$('goList').addEventListener('click', list);
+for (const b of document.querySelectorAll('[data-home]')) b.addEventListener('click', title);
+$('turnL').addEventListener('click', () => turnBy(-1));
+$('turnR').addEventListener('click', () => turnBy(1));
+$('toolChip').addEventListener('click', () => pickTool('chip'));
+$('toolGlue').addEventListener('click', () => pickTool('glue'));
+$('undo').addEventListener('click', undo);
+$('reset').addEventListener('click', () => {
+  change(new Uint8Array(block.hull), 0);
+  update();
+  play('undo');
+  say('はじめの形にしました。「もどす」で取り消せます');
+});
+$('done').addEventListener('click', finish);
+$('help').addEventListener('click', () => help(true));
+$('hClose').addEventListener('click', () => help(false));
+$('sheet').addEventListener('click', (e) => e.target === $('sheet') && help(false));
+$('rMore').addEventListener('click', () => {
+  yawTo = Math.round(yawTo / QUARTER) * QUARTER;
+  solid = unpack(best[keyOf(work)].form, block.size);
+  if (showing === 'mine' && lastMine) solid = lastMine;
+  lastMine = null;
+  go('play');
+  update();
+  say('つづきから始めます');
+});
+let lastMine = null;
+$('rAi').addEventListener('click', () => {
+  if (showing === 'mine') {
+    lastMine = solid;
+    solid = unpack(work.form, block.size);
+    showing = 'ai';
+  } else {
+    solid = lastMine;
+    showing = 'mine';
+  }
+  $('rAi').textContent = showing === 'ai' ? '自分の形を見る' : 'AIの形を見る';
+  play('turn');
+  dirty = true;
+});
+$('rNext').addEventListener('click', () => {
+  lastMine = null;
+  if (work.daily || work.no >= STAGES.length - 1) list();
+  else start({ ...STAGES[work.no + 1], no: work.no + 1 });
+});
+const showSound = (on) => $('sound').setAttribute('aria-pressed', String(on));
+showSound(setSound(read(`${SLUG}:sound`, true) !== false));
+$('sound').addEventListener('click', () => {
+  const on = $('sound').getAttribute('aria-pressed') !== 'true';
+  showSound(setSound(on));
+  write(`${SLUG}:sound`, on);
+  if (on) play('chip');
+});
+
+/* ---------- 動かす ---------- */
+function drawNow() {
+  view.draw({ solid, holes: open, aim, time, still: calm.matches, names: screen === 'title' ? null : nameOf });
+}
+let last = 0;
+let hold = 0;
+function frame(t) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (t - last) / 1000 || 0);
+  last = t;
+  time = t;
+  if (screen === 'list' || !block) return;
+  const showOff = (screen === 'title' || screen === 'result') && !press && !calm.matches;
+  if (showOff) {
+    // Stands square for a moment at every quarter turn, so the pictures can be read.
+    if (hold > 0) hold -= dt;
+    else {
+      const to = (Math.floor(view.yaw / QUARTER + 1e-3) + 1) * QUARTER;
+      const part = 1 - (to - view.yaw) / QUARTER;
+      view.yaw = Math.min(to, view.yaw + dt * (0.25 + 1.9 * Math.sin(Math.PI * Math.min(0.96, Math.max(0.04, part)))));
+      if (view.yaw >= to - 1e-3) {
+        view.yaw = to;
+        hold = 1.5;
+      }
+      yawTo = view.yaw;
+    }
+    dirty = true;
+  } else if (!press?.moved && Math.abs(yawTo - view.yaw) > 1e-3) {
+    view.yaw += (yawTo - view.yaw) * Math.min(1, dt * 11);
+    if (Math.abs(yawTo - view.yaw) < 0.004) view.yaw = yawTo;
+    dirty = true;
+  }
+  if (view.step(dt)) dirty = true;
+  if (open && !calm.matches) dirty = true;
+  if (!dirty) return;
+  dirty = false;
+  drawNow();
+}
+new ResizeObserver(fit).observe(canvas);
+
+canvas.tabIndex = 0;
+title();
+requestAnimationFrame(frame);

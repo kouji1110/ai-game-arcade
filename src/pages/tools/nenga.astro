@@ -1,0 +1,232 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import { TOOLS } from '../../lib/tools';
+import { ODDS, SHAPES } from '../../lib/nenga';
+import { COLORS, GREETINGS } from '../../lib/nenga-draw';
+import { toolsPath } from '../../lib/paths';
+
+const tool = TOOLS.find((t) => t.slug === 'nenga')!;
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <header class="tool-head">
+    <p class="back"><a href={toolsPath(base)}>← ツール一覧</a></p>
+    <h1>{tool.title}</h1>
+    <p>ちゃんと2027匹います。1匹だけ、ようすがちがいます。もらった人がさがして遊べる、2027年（ひつじ年）の年賀状です。</p>
+  </header>
+
+  <div class="tool bench ng" data-nenga>
+    <section class="ng-out bench-stick" aria-label="できあがり">
+      <div class="ng-card" data-card>
+        <canvas data-canvas role="img" aria-label="2027匹の羊が集まって、大きな1匹の羊に見える年賀状"></canvas>
+        <span class="ng-ring" data-ring hidden></span>
+      </div>
+      <p class="ng-say" role="status" data-say>絵を押して、さがしてみてください</p>
+      <div class="ng-who" data-who hidden>
+        <button type="button" class="btn btn-quiet" data-prev aria-label="前の人">←</button>
+        <b data-who-name></b>
+        <button type="button" class="btn btn-quiet" data-next aria-label="次の人">→</button>
+      </div>
+      <div class="ng-acts">
+        <button type="button" class="btn btn-hi" data-save>画像を保存</button>
+        <button type="button" class="btn" data-share hidden>送る</button>
+        <button type="button" class="btn btn-quiet" data-answer aria-pressed="false">答えを見る</button>
+        <button type="button" class="btn btn-quiet" data-move>別の場所にかくす</button>
+      </div>
+    </section>
+
+    <section class="pane ng-in" aria-label="年賀状の中身">
+      <fieldset class="tool-seg">
+        <legend>かくすもの</legend>
+        {Object.entries(ODDS).map(([id, o], i) => (
+          <label><input type="radio" name="ng-odd" value={id} checked={i === 0} /><span>{o.label}<small>{o.note}</small></span></label>
+        ))}
+      </fieldset>
+      <fieldset class="tool-seg">
+        <legend>形</legend>
+        {Object.entries(SHAPES).map(([id, s], i) => (
+          <label><input type="radio" name="ng-shape" value={id} checked={i === 0} /><span>{s.label}<small>{s.note}</small></span></label>
+        ))}
+      </fieldset>
+      <fieldset class="tool-seg ng-colors">
+        <legend>色</legend>
+        {Object.entries(COLORS).map(([id, c], i) => (
+          <label><input type="radio" name="ng-color" value={id} checked={i === 0} /><span><i style={`background:${c.ground}`}><b style={`background:${c.wool}`}></b></i>{c.label}</span></label>
+        ))}
+      </fieldset>
+      <div class="field">
+        <label class="field-label" for="ng-greeting">あいさつ</label>
+        <select id="ng-greeting">{GREETINGS.map((t) => <option>{t}</option>)}</select>
+      </div>
+      <div class="field">
+        <label class="field-label" for="ng-message">ひとこと<small>30字まで</small></label>
+        <input type="text" id="ng-message" maxlength="30" value="今年もよろしくお願いします" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label class="field-label" for="ng-from">あなたの名前<small>なくてもよい</small></label>
+        <input type="text" id="ng-from" maxlength="20" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label class="field-label" for="ng-to">送る人<small>1行に1人。なくてもよい</small></label>
+        <textarea id="ng-to" rows="3" placeholder={'おばあちゃん\n田中さん'}></textarea>
+        <p class="tool-note">名前を入れると「○○へ」と書き、かくす場所を1人ずつ変えます。となりの人の答えを聞いても、見つかりません。</p>
+      </div>
+      <p class="tool-note">書いたことは、どこにも送らず、保存もしません。はがきの大きさは 100×148mm、400dpi です。</p>
+    </section>
+  </div>
+
+  <section class="tool-about">
+    <div class="tool-about-block">
+      <h2>しくみ</h2>
+      <p>
+        はがきの上に、2027匹が立てる場所を計算して、1匹ずつかいています。下絵の「大きな羊」に重なる羊だけ、毛の色を白くします。だから、遠くからは1匹、近くで見ると2027匹です。
+      </p>
+      <p>この道具も絵も、{tool.aiTools.join('と')}が作りました。できた年賀状は、印刷しても、送っても、自由に使えます。</p>
+    </div>
+  </section>
+  <NextPicks current="tool:nenga" intro />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { MAX_TO, SHAPES, fileName, isFound, makeFlock, parseNames, seedFor, type Flock, type OddId, type ShapeId } from '../../lib/nenga';
+  import { drawCard, type ColorId } from '../../lib/nenga-draw';
+
+  onPage('tool-nenga', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-nenga]');
+    if (!root) return;
+    const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const canvas = q<HTMLCanvasElement>('[data-canvas]');
+    const ring = q('[data-ring]');
+    const answerBtn = q<HTMLButtonElement>('[data-answer]');
+    const picked = (name: string) => q<HTMLInputElement>(`input[name="${name}"]:checked`).value;
+    const css = getComputedStyle(document.documentElement);
+    const display = css.getPropertyValue('--display').trim() || 'sans-serif';
+    const sans = css.getPropertyValue('--sans').trim() || 'sans-serif';
+    const SCALE = 1.575; // 400dpi on a postcard
+
+    let turn = 1;
+    let who = 0;
+    let flock: Flock | null = null;
+    let flockKey = '';
+    let misses = 0;
+    const names = () => parseNames(q<HTMLTextAreaElement>('#ng-to').value);
+    const say = (text: string) => (q('[data-say]').textContent = text);
+
+    const showAnswer = (on: boolean) => {
+      ring.hidden = !on;
+      answerBtn.setAttribute('aria-pressed', String(on));
+      answerBtn.textContent = on ? '答えをかくす' : '答えを見る';
+      if (!on || !flock) return;
+      const { w, h } = SHAPES[picked('ng-shape') as ShapeId];
+      const o = flock.animals[flock.odd];
+      ring.style.left = `${(o.x / w) * 100}%`;
+      ring.style.top = `${(o.y / h) * 100}%`;
+    };
+
+    const paint = () => {
+      const list = names();
+      who = Math.min(who, Math.max(0, list.length - 1));
+      const name = list[who] ?? '';
+      const shape = picked('ng-shape') as ShapeId;
+      const key = `${shape}/${name}/${turn}`;
+      if (key !== flockKey) {
+        flock = makeFlock(shape, seedFor(name, turn));
+        flockKey = key;
+        misses = 0;
+        showAnswer(false);
+      }
+      const { w, h } = SHAPES[shape];
+      q('[data-card]').style.aspectRatio = `${w} / ${h}`;
+      root.dataset.shape = shape;
+      drawCard(canvas, {
+        shape,
+        color: picked('ng-color') as ColorId,
+        odd: picked('ng-odd') as OddId,
+        flock: flock!,
+        greeting: q<HTMLSelectElement>('#ng-greeting').value,
+        to: name ? `${name}へ` : '',
+        message: q<HTMLInputElement>('#ng-message').value.trim(),
+        from: q<HTMLInputElement>('#ng-from').value.trim(),
+        display,
+        sans,
+      }, SCALE);
+      q('[data-who]').hidden = !list.length;
+      q('[data-who-name]').textContent = `${name}へ（${who + 1}／${list.length}${list.length === MAX_TO ? '、ここまで' : ''}）`;
+      q<HTMLButtonElement>('[data-prev]').disabled = who === 0;
+      q<HTMLButtonElement>('[data-next]').disabled = who >= list.length - 1;
+    };
+    let timer = 0;
+    const soon = () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(paint, 180);
+    };
+    signal.addEventListener('abort', () => clearTimeout(timer));
+
+    root.addEventListener('input', (e) => ((e.target as HTMLInputElement).type === 'radio' ? paint() : soon()));
+    const step = (n: number) => {
+      who += n;
+      paint();
+      say('絵を押して、さがしてみてください');
+    };
+    q('[data-prev]').addEventListener('click', () => step(-1));
+    q('[data-next]').addEventListener('click', () => step(1));
+    q('[data-move]').addEventListener('click', () => {
+      turn++;
+      paint();
+      say('かくす場所を変えました');
+    });
+    answerBtn.addEventListener('click', () => showAnswer(answerBtn.getAttribute('aria-pressed') !== 'true'));
+    canvas.addEventListener('click', (e) => {
+      if (!flock) return;
+      const r = canvas.getBoundingClientRect();
+      const { w, h } = SHAPES[picked('ng-shape') as ShapeId];
+      // A fingertip is wider than a sheep on a phone.
+      const slack = Math.max(1, (14 / r.width) * (w / flock.size));
+      if (isFound(flock, ((e.clientX - r.left) / r.width) * w, ((e.clientY - r.top) / r.height) * h, slack)) {
+        showAnswer(true);
+        say('見つけた！ この1匹です');
+      } else {
+        misses++;
+        say(misses < 5 ? 'ちがう羊でした' : 'まだ見つかりません。「答えを見る」でも分かります');
+      }
+    });
+
+    const file = async () => {
+      paint();
+      const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'));
+      if (!blob) throw new Error('no blob');
+      return new File([blob], fileName(names()[who] ?? ''), { type: 'image/png' });
+    };
+    q('[data-save]').addEventListener('click', async () => {
+      try {
+        const f = await file();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(f);
+        a.download = f.name;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        say('画像を保存しました（丸の印は入りません）');
+      } catch {
+        say('保存できませんでした');
+      }
+    });
+    const shareBtn = q('[data-share]');
+    const probe = new File([''], 'a.png', { type: 'image/png' });
+    shareBtn.hidden = !(matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [probe] }));
+    shareBtn.addEventListener('click', async () => {
+      try {
+        await navigator.share({ files: [await file()] });
+      } catch (error) {
+        if ((error as DOMException)?.name !== 'AbortError') say('送れませんでした。「画像を保存」を使ってください');
+      }
+    });
+
+    paint();
+    document.fonts?.ready.then(() => !signal.aborted && paint());
+  });
+</script>

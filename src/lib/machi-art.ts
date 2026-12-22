@@ -216,9 +216,17 @@ const DRAW: Record<string, () => void> = {
     put(`<ellipse cx="500" cy="428" rx="186" ry="84" fill="#b5d197"/>` + rect(440, 424, 120, 9, '#a87a3e', 3) + rect(440, 406, 120, 8, '#a87a3e', 3) + line('M452 433v24M548 433v24', '#6b4f3a', 5));
     for (const [x, f, g] of [[468, '#e76f51', INK], [500, '#4a7fb5', '#6b4a24'], [532, '#f2c14e', INK]] as const) put(rect(x - 10, 398, 20, 28, f, 6) + circ(x, 388, 10, '#f0c8a0') + path(`M${x - 11} 388a11 11 0 0 1 22 0Z`, g) + rect(x - 4, 408, 8, 12, '#1f2530', 1));
     for (const x of [468, 500, 532]) lights.push(rect(x - 4, 408, 8, 12, '#bfe6ff', 1));
-    put(line('M342 440v-62h64v62M362 378v44M386 378v44M358 424h32', '#4a7fb5', 5));
+    // 彫刻の小屋: one block of wood, a cat and a fish on the paper windows
+    shade(319, 462, 124);
+    put(rect(259, 380, 120, 82, '#8a6248'));
+    gable(319, 380, 120, 32, '#4f5866');
+    for (const [x, d] of [[268, 'M5 6v22h22V6l-7 7h-8Z'], [336, 'M4 10v14l6-4q12 10 19-3-7-13-19-3Z']] as const) {
+      const w = rect(x, 392, 34, 34, '#fbeccb', 2) + `<path transform="translate(${x} 393)" d="${d}" fill="${INK}"/>`;
+      put(w); lights.push(w);
+    }
+    put(rect(305, 398, 28, 64, '#5b4030', 2) + rect(272, 442, 18, 20, '#d69c58') + rect(272, 442, 18, 7, '#f0c886') + rect(348, 448, 14, 14, '#d69c58') + rect(348, 448, 14, 5, '#f0c886'));
     put(path('M600 456 640 384h14v72Z', '#e8743c') + line('M654 384v72', '#5d6470', 4));
-    lamp(424, 460); tree(690, 400, 1.1); tree(300, 392, 1); tree(28, 356, 0.8);
+    lamp(424, 460); tree(690, 400, 1.1); tree(28, 356, 0.8);
   },
   ie() {
     ground('#d5e2bd');

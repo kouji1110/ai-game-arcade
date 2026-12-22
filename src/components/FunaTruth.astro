@@ -1,0 +1,49 @@
+---
+import { radioPath } from '../lib/paths';
+/** What really happened in 「プールに、魚が1匹いた」. Rendered into a sealed payload. */
+const base = import.meta.env.BASE_URL;
+---
+
+<section class="uso-sum uso-funa" aria-label="色の答え合わせ">
+  <ol>
+    <li><span>橋の、駅の側</span><b class="uso-color" style="background:#2457c5"></b><small>塗っていない</small></li>
+    <li><span>むこう岸の側</span><b class="uso-color" style="background:#1f8a55"></b><small>けさ、塗りたて</small></li>
+    <li><span>2代目の手</span><b class="uso-color" style="background:#1f8a55"></b><small>昼から落ちない</small></li>
+  </ol>
+  <div class="uso-bag">
+    <svg viewBox="0 0 240 200" role="img" aria-label="緑の手すりに残った手のあと。わきにバケツと、フナが1匹">
+      <path d="M0 58h240v34H0z" fill="#1f8a55"></path><path d="M24 92h14v108H24zM196 92h14v108h-14z" fill="#1f8a55"></path>
+      <g fill="#8fc9a8"><path d="M96 74q0-10 12-10h20q12 0 12 12v14H96z"></path><path d="M97 66l-5-24q-1-7 5-8 6 0 7 7l3 24zM108 64l-2-30q0-7 6-7t6 7l1 30zM121 64l3-28q1-7 7-6 6 1 5 8l-5 27zM133 68l8-20q3-6 8-4t3 8l-9 22zM98 86 82 74q-5-5-1-9t10 0l12 11z"></path></g>
+      <path d="M78 122h84l-9 70H87z" fill="#d5dbe3"></path><path d="M78 122h84l-2 14H80z" fill="#6fb1d6"></path>
+      <path d="M80 122q40-42 80 0" fill="none" stroke="#7b8390" stroke-width="5"></path>
+      <path d="M98 128q18-15 38-2l12-8-2 18-12-6q-18 10-36-2z" fill="#59606c"></path><circle cx="106" cy="126" r="2.4" fill="#fff"></circle>
+    </svg>
+    <p>町で緑のペンキがあったのは、<strong>橋のむこう半分だけ</strong>。</p>
+  </div>
+</section>
+
+<section class="uso-truth">
+  <h2>その日の、ほんとうのこと</h2>
+  <div class="uso-truth-text">
+    <p>フナを放したのは、くつ屋の2代目でした。</p>
+    <p>会でいちばん新しい2代目は、いちばん古い吉岡さんの、となりの席です。先月、つりざおの持ちかたを教わりました。41年やって1匹もつれていない人から、です。</p>
+    <p>「あと1日しかないと聞いて、店の長ぐつを見ていたら、水のことばかり考えてしまって」</p>
+    <p>昼に店をしめて、橋を渡りました。いちばんおとなしいフナを1匹。帰りに、バケツを左手から右手に持ちかえて、空いた手を手すりにつきました。受付の引き出しからかぎを出し、フナを放して、またかぎをかけました。</p>
+    <p>「放したと言えば、吉岡さんに知れます。つれたのは魚のおかげじゃなくて、くつ屋のおかげだ、ということになります」</p>
+    <p>3時ごろ、吉岡さんのうきが、すっとしずみました。みんなはみかんをむいていて、見ていません。吉岡さんは、帽子をとりました。水の中で、針のさきのものを、しばらく見ていました。</p>
+    <p>それから、口の針をはずして、頭を下げました。</p>
+    <p>1匹でもつった人は、その日で会をやめます。その日は、どのみち、最後の日でした。</p>
+  </div>
+  <div class="uso-after">
+    <div class="uso-doc is-poster">
+      <p class="uso-doc-from">2代目に届いた手紙・引っこし先から</p>
+      <p class="uso-after-note">着きました。こちらにもプールがあります。<br />魚はいないそうです。安心しました。<br />つりざおは、左手で持つものです。<br />あの日、きみは右手で持っていましたね。<br />ペンキは、サラダ油でよく落ちますよ。<br />吉岡</p>
+    </div>
+    <div class="uso-doc is-poster">
+      <p class="uso-doc-from">「つれない会」の決まり・書きたし</p>
+      <p class="uso-after-note">一、会長の席は、あけておきます。<br />一、放した魚は、放した人が返しに行きます。<br />　　バケツは、会のものを使ってよい。</p>
+    </div>
+  </div>
+  <p class="uso-end">排水口の工事は、しないことになりました。</p>
+  <p class="uso-town">この町の話は、<a href={radioPath(base)}>となり町ラジオ</a>でも毎日流れています。プールのつり人も、くつ屋の2代目も出てきます。</p>
+</section>

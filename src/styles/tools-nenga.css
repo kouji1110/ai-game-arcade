@@ -1,0 +1,74 @@
+/* ---------- 羊2027匹の年賀状 ---------- the card first, what to write beside it. */
+.bench.ng {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+}
+.ng-out {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  min-width: 0;
+}
+.ng-card {
+  position: relative;
+  width: min(100%, 460px);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #7db268;
+  aspect-ratio: 1000 / 1480;
+}
+.ng[data-shape='yoko'] .ng-card,
+.ng[data-shape='mashikaku'] .ng-card {
+  width: 100%;
+}
+.ng-card canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+.ng-ring {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border: 5px solid #d8321f;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #fff;
+  pointer-events: none;
+}
+.ng-say {
+  margin: 0;
+  font-weight: 800;
+}
+.ng-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ng-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.ng-colors {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.ng-colors i {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 24px;
+  margin: 0 auto 4px;
+  border-radius: 6px;
+}
+.ng-colors b {
+  width: 14px;
+  height: 10px;
+  border-radius: 6px;
+}
+@media (max-width: 900px) {
+  .bench.ng {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
