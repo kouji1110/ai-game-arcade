@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import FilmLink from '../../../components/FilmLink.astro';
+import FilmRow from '../../../components/FilmRow.astro';
 import { FILMS } from '../../../lib/film';
 import { clock, filmLength, shotStarts } from '../../../lib/film/engine';
 import { lifeHues, publishedPeople } from '../../../lib/lives';
@@ -57,7 +57,7 @@ const last = Math.max(...person.data.years.map((y) => y.age));
       <a class="btn" href={lifePath(base, person.id)}>{short}の一生を文章で読む</a>
     </p>
     <h2 class="film-next">次に見るもの</h2>
-    <FilmLink />
+    <FilmRow />
     <details class="film-words">
       <summary>ムービーに出てくる文を読む</summary>
       <ol>

@@ -9,7 +9,8 @@ import ShelfMarks from '../components/ShelfMarks.astro';
 import { publishedMysteries } from '../lib/mysteries';
 import { publishedArtworks } from '../lib/artworks';
 import ArtFrame from '../components/ArtFrame.astro';
-import FilmLink from '../components/FilmLink.astro';
+import FilmRow from '../components/FilmRow.astro';
+import Season from '../components/Season.astro';
 import RadioLink from '../components/RadioLink.astro';
 import MachiLink from '../components/MachiLink.astro';
 import { publishedUso } from '../data/uso';
@@ -255,7 +256,8 @@ const youLives = lifePeople.map((p) => ({
           <a class="sec-more" href={livesPath(base)}>みんなの一生を見る</a>
         </div>
         <TodayLife />
-        <FilmLink />
+        <h3 class="film-row-title">一生のムービー</h3>
+        <FilmRow />
       </section>
     )
   }
@@ -415,6 +417,7 @@ const youLives = lifePeople.map((p) => ({
           <span class="sec-count">絵は、開くたびにちがう1枚になります</span>
           <a class="sec-more" href={galleryPath(base)}>絵を全部見る</a>
         </div>
+        <Season />
         <div class="gallery-wall">
           {artworks.map((work) => (
             <ArtFrame work={work} compact />

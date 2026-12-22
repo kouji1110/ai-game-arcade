@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LifeChart from '../../components/LifeChart.astro';
-import FilmLink from '../../components/FilmLink.astro';
+import FilmRow from '../../components/FilmRow.astro';
 import TodayLife from '../../components/TodayLife.astro';
 import LifeLine from '../../components/LifeLine.astro';
 import {
@@ -74,7 +74,11 @@ const chartRows = shelf
     </p>
   </section>
 
-  <FilmLink />
+  <div class="sec-head">
+    <h2>ムービーで見る</h2>
+    <span class="sec-count">再生したら、見ているだけで進みます</span>
+  </div>
+  <FilmRow />
 
   <section class="lives-today" aria-label="今日の1人">
     <TodayLife />
@@ -158,8 +162,6 @@ const chartRows = shelf
       </section>
     )
   }
-
-  <FilmLink slug="aminata-diallo" />
 
   <section id="people" aria-labelledby="people-title">
     <div class="sec-head">

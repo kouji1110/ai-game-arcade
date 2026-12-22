@@ -1,0 +1,23 @@
+---
+import { jstDayKey } from '../lib/artworks';
+import { toolPath } from '../lib/paths';
+
+/** Something that is only useful for a few weeks. The site is rebuilt many times a day, so the date is checked at build. */
+const base = import.meta.env.BASE_URL;
+const today = jstDayKey(new Date());
+const show = today >= '2026-12-01' && today <= '2027-01-07';
+---
+
+{
+  show && (
+    <a class="season" href={toolPath(base, 'nenga')}>
+      <img src={`${base}season/nenga.jpg`} alt="小さな羊が2027匹集まって、大きな1匹の羊になっている絵" width="1000" height="450" loading="lazy" decoding="async" />
+      <span class="season-text">
+        <span class="chip chip-hi">1月7日まで</span>
+        <strong>羊2027匹の年賀状</strong>
+        <span>赤いマフラーの羊が、1匹だけいます。この絵にもいます。</span>
+        <span class="btn">年賀状を作る</span>
+      </span>
+    </a>
+  )
+}

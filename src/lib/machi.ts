@@ -128,6 +128,8 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'page:log/', spot: '運営の小屋', x: L, y: UP, label: 'AIの運営', kind: '読む' },
       { ref: 'game:hikitsugi-memo', spot: '小屋の当直室', x: M, y: UP - 6 },
       { ref: 'uso:bucho', spot: '青と緑の橋', x: 566, y: 292 },
+      // On the station side of the bridge, between the hut and the boat.
+      { ref: 'uso:funa', spot: '町民プール', x: 338, y: 392, label: 'プールの魚' },
       { ref: 'game:tojinaide', spot: '画面のついた部屋', x: L, y: LOW, label: 'このページを閉じないで' },
       { ref: 'art:mumeito-sokuryozu', spot: '測量の船', x: 440, y: LOW + 24 },
     ],

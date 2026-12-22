@@ -1,5 +1,6 @@
 import { MARGIN, clamp01, ease, lerp, ramp, rand, shotStarts, type Film, type Note, type Pt, type Shot, type View } from './engine';
 import { person } from './figures';
+import { TAU, across, arc, box, disc, poly, through, type Ctx } from './kit';
 
 /**
  * アミナタ・ジャロ (1962–2003), a radio voice. The line of her film is recording tape: it is the river
@@ -16,43 +17,6 @@ const BROWN = '#3d2417';
 const SUN = '#ffb52e';
 const SPLICE = '#fffdf6';
 
-type Ctx = CanvasRenderingContext2D;
-const TAU = Math.PI * 2;
-
-function disc(ctx: Ctx, x: number, y: number, r: number, fill: string) {
-  ctx.fillStyle = fill;
-  ctx.beginPath();
-  ctx.arc(x, y, Math.max(0, r), 0, TAU);
-  ctx.fill();
-}
-function box(ctx: Ctx, x: number, y: number, w: number, h: number, r: number, fill: string) {
-  ctx.fillStyle = fill;
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
-  ctx.fill();
-}
-function poly(ctx: Ctx, pts: readonly Pt[], fill: string) {
-  ctx.fillStyle = fill;
-  ctx.beginPath();
-  pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-  ctx.closePath();
-  ctx.fill();
-}
-/** Points along an arc of an ellipse, angles in turns. */
-function arc(x: number, y: number, rx: number, ry: number, from: number, to: number, n = 40): Pt[] {
-  return Array.from({ length: n + 1 }, (_, i) => {
-    const a = lerp(from, to, i / n) * TAU;
-    return [x + Math.cos(a) * rx, y + Math.sin(a) * ry] as Pt;
-  });
-}
-/** The line comes in from the left edge, makes a figure, and leaves at the right edge. */
-const through = (view: View, y: number, figure: readonly Pt[]): Pt[] => [[-view.hw - MARGIN, y], ...figure, [view.hw + MARGIN, y]];
-/** A wave across the whole screen; `f` gives the height at x. */
-const across = (view: View, f: (x: number) => number): Pt[] =>
-  Array.from({ length: 301 }, (_, i) => {
-    const x = lerp(-view.hw - MARGIN, view.hw + MARGIN, i / 300);
-    return [x, f(x)] as Pt;
-  });
 const river = (t: number, view: View) => across(view, (x) => 130 + Math.sin(x / 90 + t * 0.9) * 9 + Math.sin(x / 37 - t * 1.3) * 4);
 /** A voice: small waves inside slow swells. */
 const voice = (x: number, t: number, size: number) =>
@@ -661,7 +625,7 @@ const tone = (step: number) => {
 const HUM = [4, 5, 7, 5, 4, 2, 4, 3, 2, 0] as const;
 
 function score(): Note[] {
-  const starts = shotStarts({ slug: '', title: '', born: 0, shots, notes: [] });
+  const starts = shotStarts({ slug: '', title: '', pitch: '', born: 0, shots, notes: [] });
   const at = (id: string) => starts[shots.findIndex((s) => s.id === id)];
   const notes: Note[] = [];
   const end = starts[starts.length - 1] + shots[shots.length - 1].dur;
@@ -684,4 +648,4 @@ function score(): Note[] {
   return notes.toSorted((a, b) => a.at - b.at);
 }
 
-export const aminata: Film = { slug: 'aminata-diallo', title: 'アミナタの41年', born: 1962, shots, notes: score() };
+export const aminata: Film = { slug: 'aminata-diallo', title: 'アミナタの41年', pitch: '録音テープの線でたどる、ラジオの人の一生。', born: 1962, shots, notes: score() };

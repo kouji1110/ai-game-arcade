@@ -75,6 +75,35 @@ export class FilmSound {
       env.gain.linearRampToValueAtTime(n.gain, now + 0.1);
       env.gain.setValueAtTime(n.gain, now + n.len * 0.7);
       env.gain.linearRampToValueAtTime(0.0001, now + n.len + 0.1);
+    } else if (n.kind === 'bell') {
+      // A bell with a hammer: two metal tones struck about twenty times a second.
+      osc.type = 'triangle';
+      const high = ac.createOscillator();
+      high.type = 'sine';
+      high.frequency.value = n.hz * 2.76;
+      const thin = ac.createGain();
+      thin.gain.value = 0.35;
+      high.connect(thin).connect(env);
+      const hits = Math.max(1, Math.round(n.len * 20));
+      for (let i = 0; i < hits; i++) {
+        env.gain.setValueAtTime(n.gain, now + i / 20);
+        env.gain.exponentialRampToValueAtTime(n.gain * 0.45, now + (i + 0.9) / 20);
+      }
+      env.gain.setValueAtTime(n.gain * 0.45, now + hits / 20);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + hits / 20 + 0.5);
+      osc.connect(env);
+      for (const o of [osc, high]) {
+        o.start(now);
+        o.stop(now + hits / 20 + 0.6);
+      }
+      return;
+    } else if (n.kind === 'knock') {
+      // Something struck once: the pitch drops at the start, then it is gone.
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(n.hz * 1.6, now);
+      osc.frequency.exponentialRampToValueAtTime(n.hz, now + 0.03);
+      env.gain.exponentialRampToValueAtTime(n.gain, now + 0.004);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + n.len);
     } else {
       osc.type = n.kind === 'cut' ? 'square' : 'sine';
       if (n.kind === 'cut') osc.frequency.exponentialRampToValueAtTime(300, now + n.len);

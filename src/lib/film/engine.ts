@@ -54,7 +54,7 @@ export interface Shot {
 export interface Note {
   /** Film time in seconds. */
   at: number;
-  kind: 'pluck' | 'hum' | 'pip' | 'cut';
+  kind: 'pluck' | 'hum' | 'pip' | 'cut' | 'bell' | 'knock';
   hz: number;
   len: number;
   gain: number;
@@ -63,6 +63,8 @@ export interface Note {
 export interface Film {
   slug: string;
   title: string;
+  /** One line for the card that leads to the film. */
+  pitch: string;
   born: number;
   shots: readonly Shot[];
   notes: readonly Note[];

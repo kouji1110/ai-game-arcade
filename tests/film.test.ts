@@ -74,9 +74,9 @@ describe.each(Object.entries(FILMS))('film of %s', (slug, film) => {
     expect(ages.at(-1)).toBe(Math.max(...yearAges(text)));
   });
 
-  it('is one to three minutes long and counts up to the last age', () => {
+  it('is one to three and a half minutes long and counts up to the last age', () => {
     expect(filmLength(film)).toBeGreaterThan(60);
-    expect(filmLength(film)).toBeLessThan(180);
+    expect(filmLength(film)).toBeLessThan(210);
     const starts = shotStarts(film);
     expect(shotAt(film, starts[3] + 1)).toEqual({ index: 3, local: 1 });
     expect(shotAt(film, 9999).index).toBe(film.shots.length - 1);

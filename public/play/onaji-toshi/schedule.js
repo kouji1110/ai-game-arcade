@@ -19,7 +19,7 @@ window.ONAJI_TOSHI_SCHEDULE = [
   {"day":"2027-01-02","year":1963,"slugs":["aminata-diallo","iwanaga-teruyo","hanna-kowalska","lucia-berti"]},
   {"day":"2027-01-03","year":2010,"slugs":["nguyen-thi-thu","ravi-menon","marisol-cruz","lucia-berti"]},
   {"day":"2027-01-04","year":1976,"slugs":["mitsuhashi-yoko","aminata-diallo","hanna-kowalska","lucia-berti"]},
-  {"day":"2027-01-05","year":2015,"slugs":["toma-kautu","nguyen-thi-thu","marisol-cruz","lucia-berti"]},
+  {"day":"2027-01-05","year":2015,"slugs":["toma-kautu","nguyen-thi-thu","ravi-menon","lucia-berti"]},
   {"day":"2027-01-06","year":1988,"slugs":["marisol-cruz","park-minjun","mitsuhashi-yoko","lucia-berti"]},
   {"day":"2027-01-07","year":1962,"slugs":["aminata-diallo","iwanaga-teruyo","hanna-kowalska","lucia-berti"]},
   {"day":"2027-01-08","year":1970,"slugs":["mitsuhashi-yoko","aminata-diallo","olafur-bjarnason","lucia-berti"]},

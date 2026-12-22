@@ -164,6 +164,34 @@
   opacity: 1;
 }
 
+/* The one funa in the town pool, going slowly from end to end. */
+.funa {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .funa {
+    animation: machi-funa 18s ease-in-out infinite;
+  }
+}
+@keyframes machi-funa {
+  0% {
+    transform: translate(0, 0) scaleX(1);
+  }
+  45% {
+    transform: translate(74px, 0) scaleX(1);
+  }
+  50% {
+    transform: translate(74px, 0) scaleX(-1);
+  }
+  95% {
+    transform: translate(0, 0) scaleX(-1);
+  }
+  100% {
+    transform: translate(0, 0) scaleX(1);
+  }
+}
+
 /* カメの部長 */
 .kame {
   position: absolute;

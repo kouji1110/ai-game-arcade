@@ -1,7 +1,7 @@
 import { clamp01, lerp, rgb, type Pt } from './engine';
 
 /**
- * People for the films: jointed figures in long robes, drawn from a pose. Sizes are in hundredths of
+ * People for the films: jointed figures in long robes, dresses or trousers, drawn from a pose. Sizes are in hundredths of
  * the person's height, with (0,0) between the feet, so a child is not just a small adult: `grown`
  * changes the proportions.
  */
@@ -27,7 +27,13 @@ export interface Figure {
   /** Second colour: hem band and pattern. */
   trim: string;
   pattern?: 'dots' | 'bands' | 'plain';
-  head: 'wrap' | 'puffs' | 'braids' | 'cap' | 'short' | 'grey';
+  head: 'wrap' | 'puffs' | 'braids' | 'cap' | 'short' | 'grey' | 'bob' | 'bun' | 'tail' | 'flat';
+  hair?: string;
+  /** What they wear: a robe to the ground, a dress to the knee, or a shirt and trousers in `legs`. */
+  cut?: 'robe' | 'dress' | 'trousers';
+  legs?: string;
+  /** Short sleeves show the forearm. */
+  bare?: boolean;
   cloth?: string;
   sit?: boolean;
   /** Walking phase in radians; undefined stands still. */
@@ -38,6 +44,8 @@ export interface Figure {
   /** Where the hands are, in the figure's units, forward positive. */
   near?: Pt;
   far?: Pt;
+  /** The near hand holds something to the ear, elbow down, so the face stays free. */
+  call?: boolean;
   /** Mouth open 0–1, eyes shut 0–1, smile -1–1. */
   sing?: number;
   shut?: number;
@@ -97,6 +105,9 @@ export function person(ctx: Ctx, f: Figure): void {
   const shoulder = lerp(-63, -77, grown) + drop + bob;
   const wide = lerp(9.5, 11, grown);
   const reach = lerp(12.5, 17.5, grown);
+  const cut = f.cut ?? 'robe';
+  const legs = col(f.legs ?? '#2c2a33');
+  const shoe = col('#231c1e');
 
   ctx.save();
   ctx.lineCap = 'round';
@@ -117,12 +128,20 @@ export function person(ctx: Ctx, f: Figure): void {
     // side 1 is the arm nearer to us.
     const s: Pt = [side * -4.5, shoulder + 4.5];
     const swing = f.walk === undefined ? 0 : -side * step * 9;
-    const j = elbow(s, target ?? [side * -5 + swing + 3, shoulder + reach * 1.95], reach, reach, 1);
+    const j = f.call && side > 0 && target ? { elbow: [s[0] + 5, s[1] + 15] as Pt, hand: target } : elbow(s, target ?? [side * -5 + swing + 3, shoulder + reach * 1.95], reach, reach, 1);
     const cloth = side > 0 ? robe : robeDark;
     limb(ctx, [j.elbow, j.hand], lerp(5, 4.4, grown), side > 0 ? skin : skinDark);
     const a = Math.atan2(j.hand[1] - j.elbow[1], j.hand[0] - j.elbow[0]);
     ellipse(ctx, j.hand[0] + Math.cos(a) * 1.6, j.hand[1] + Math.sin(a) * 1.6, 3.5, 2.6, side > 0 ? skin : skinDark, a);
     limb(ctx, [[j.hand[0], j.hand[1]], [j.hand[0] + Math.cos(a - 0.7) * 3.6, j.hand[1] + Math.sin(a - 0.7) * 3.6]], 1.7, side > 0 ? skin : skinDark);
+    if (cut !== 'robe') {
+      const k = f.bare ? -0.35 : 0.78;
+      const cuff: Pt = k < 0 ? [lerp(j.elbow[0], s[0], -k), lerp(j.elbow[1], s[1], -k)] : [lerp(j.elbow[0], j.hand[0], k), lerp(j.elbow[1], j.hand[1], k)];
+      if (f.bare) limb(ctx, [s, j.elbow, j.hand], 4.6, side > 0 ? skin : skinDark);
+      limb(ctx, f.bare ? [s, cuff] : [s, j.elbow, cuff], lerp(6.4, 6.8, grown), cloth);
+      if (side > 0) limb(ctx, [[s[0] + 2.8, s[1] + 5], [s[0] + 3.4, s[1] + 11]], 0.7, robeDark);
+      return;
+    }
     // A loose sleeve that hangs from the forearm.
     const m: Pt = [lerp(j.elbow[0], j.hand[0], 0.32), lerp(j.elbow[1], j.hand[1], 0.32)];
     ctx.fillStyle = cloth;
@@ -142,7 +161,16 @@ export function person(ctx: Ctx, f: Figure): void {
   };
 
   // Feet, then the robe.
-  if (!f.sit) {
+  if (!f.sit && cut !== 'robe') {
+    for (const side of [-1, 1] as const) {
+      const dx = side * step * 13 + side * 3.4;
+      const lift = f.walk === undefined ? 0 : Math.max(0, side * Math.cos(f.walk)) * 4;
+      const knee: Pt = [lerp(side * 3, dx, 0.5) + lift * 1.1, -21 - lift * 0.4];
+      const tone2 = side > 0 ? 0 : 0.25;
+      limb(ctx, [[side * 3, -42], knee, [dx, -4 - lift]], cut === 'trousers' ? 8 : 4.6, cut === 'trousers' ? blend(legs, '#0c0810', tone2) : side > 0 ? skin : skinDark);
+      ellipse(ctx, dx + 2.4, -2 - lift, 5.6, 2.5, shoe);
+    }
+  } else if (!f.sit) {
     for (const side of [-1, 1] as const) {
       const dx = side * step * 8;
       const lift = f.walk === undefined ? 0 : Math.max(0, side * Math.cos(f.walk)) * 3;
@@ -162,6 +190,14 @@ export function person(ctx: Ctx, f: Figure): void {
       ctx.bezierCurveTo(-wide - 1, -16, -22, -14, -23, -1.5);
       ctx.quadraticCurveTo(0, 2.5, 29, -1.2);
       ctx.bezierCurveTo(34, -9, 24, -17, wide + 3, -18);
+    } else if (cut === 'dress') {
+      ctx.bezierCurveTo(-wide + 2.4, -52, -hem * 0.8, -44, -hem + 1 + sway * 0.7, -25);
+      ctx.quadraticCurveTo(sway, -22, hem - 1 + sway * 0.7, -25);
+      ctx.bezierCurveTo(hem * 0.8, -44, wide - 2 + sx * 0.4, -54, wide + sx * 0.8, shoulder + 14);
+    } else if (cut === 'trousers') {
+      ctx.lineTo(-wide - 0.4, -38);
+      ctx.quadraticCurveTo(0, -36, wide + 0.4, -38);
+      ctx.lineTo(sx + wide + 0.6, shoulder + 8);
     } else {
       ctx.bezierCurveTo(-wide - 1, -46, -hem + sway * 0.4, -26, -hem + sway, -4.4);
       ctx.quadraticCurveTo(sway, -1.2, hem + sway, -4.4);
@@ -198,7 +234,7 @@ export function person(ctx: Ctx, f: Figure): void {
   ctx.save();
   body();
   ctx.clip();
-  ctx.globalAlpha *= 0.4;
+  ctx.globalAlpha *= cut === 'trousers' ? 0 : 0.4;
   for (const [a, b] of (f.sit ? [[-3, -14], [5, 16]] : [[-6, -9], [1, 1], [6, 10]]) as [number, number][]) {
     ctx.strokeStyle = robeDark;
     ctx.lineWidth = 1.5;
@@ -208,7 +244,7 @@ export function person(ctx: Ctx, f: Figure): void {
     ctx.stroke();
   }
   ctx.restore();
-  if (!f.sit) {
+  if (!f.sit && cut === 'robe') {
     ctx.strokeStyle = trim;
     ctx.lineWidth = 2.2;
     ctx.beginPath();
@@ -216,6 +252,8 @@ export function person(ctx: Ctx, f: Figure): void {
     ctx.quadraticCurveTo(sway, -2.8, hem + sway - 0.8, -6);
     ctx.stroke();
   }
+
+  if (cut === 'dress' && !f.sit) limb(ctx, [[sx * 0.4 - wide + 2, -51], [sx * 0.4 + wide - 1.6, -51]], 2, trim);
 
   const infant = (x: number, y: number, cloth: string) => {
     ellipse(ctx, x, y + 4, 7.4, 9.5, blend(cloth, '#120a18', 0.12), 0.1);
@@ -243,7 +281,14 @@ export function person(ctx: Ctx, f: Figure): void {
     const cy = -headR * 1.02;
     const r = headR;
     const cloth = col(f.cloth ?? f.trim);
-    const hair = col('#1d1211');
+    const hair = col(f.hair ?? '#1d1211');
+    const brow = blend(col('#1d1211'), hair, 0.35);
+    if (f.head === 'bob') {
+      ellipse(ctx, -r * 0.42, cy + r * 0.12, r * 0.86, r * 1.02, hair);
+      ellipse(ctx, -r * 0.62, cy + r * 0.72, r * 0.52, r * 0.42, hair);
+    }
+    if (f.head === 'bun') ellipse(ctx, -r * 1.12, cy - r * 0.1, r * 0.46, r * 0.44, hair);
+    if (f.head === 'tail') limb(ctx, [[-r * 0.8, cy - r * 0.5], [-r * 1.45, cy + r * 0.1], [-r * 1.3 + Math.sin(f.t * 1.5) * 0.6, cy + r * 1.25]], r * 0.5, hair);
     if (f.head === 'puffs') for (const s of [-1, 1]) ellipse(ctx, s * r * 0.75 - 1, cy - r * 0.85, r * 0.48, r * 0.48, hair);
     if (f.head === 'braids') {
       for (let i = 0; i < 4; i++) limb(ctx, [[-r * 0.7 + i * 0.5, cy - r * 0.2], [-r * (1.02 - i * 0.12) + Math.sin(f.t * 1.6 + i) * 0.7, cy + r * (1.05 + i * 0.1)]], r * 0.2, hair);
@@ -280,33 +325,34 @@ export function person(ctx: Ctx, f: Figure): void {
         ctx.stroke();
       }
     } else {
-      ctx.fillStyle = f.head === 'grey' ? col('#b9b1aa') : f.head === 'cap' ? cloth : hair;
+      ctx.fillStyle = f.head === 'grey' && !f.hair ? col('#b9b1aa') : f.head === 'cap' || f.head === 'flat' ? cloth : hair;
       ctx.beginPath();
       ctx.moveTo(-r * 0.92, cy + r * 0.16);
       ctx.bezierCurveTo(-r * 1.12, cy - r * 1.42, r * 1.02, cy - r * 1.42, r * 0.92, cy - r * 0.34);
       ctx.quadraticCurveTo(r * 0.1, cy - r * 0.86, -r * 0.55, cy - r * 0.3);
       ctx.quadraticCurveTo(-r * 0.62, cy, -r * 0.92, cy + r * 0.16);
       ctx.fill();
+      if (f.head === 'flat') limb(ctx, [[r * 0.4, cy - r * 0.62], [r * 1.35, cy - r * 0.42]], r * 0.24, blend(cloth, '#120a18', 0.25));
     }
     // Ear and earring.
     ellipse(ctx, -r * 0.42, cy + r * 0.16, r * 0.17, r * 0.24, skinDark);
-    if (f.head !== 'cap' && f.head !== 'short' && f.head !== 'grey') ellipse(ctx, -r * 0.42, cy + r * 0.52, r * 0.13, r * 0.13, col('#ffb52e'));
+    if (f.head === 'wrap' || f.head === 'puffs' || f.head === 'braids') ellipse(ctx, -r * 0.42, cy + r * 0.52, r * 0.13, r * 0.13, col('#ffb52e'));
     // Eyes: two, turned a little away from us; they blink by themselves.
     const blinking = f.t % 3.7 < 0.13 ? 1 : 0;
     const shut = Math.max(f.shut ?? 0, blinking);
     for (const [ex, w] of [[r * 0.12, 1], [r * 0.68, 0.8]] as const) {
       const ey = cy + r * 0.12;
       if (shut > 0.5) {
-        ctx.strokeStyle = hair;
+        ctx.strokeStyle = brow;
         ctx.lineWidth = r * 0.1;
         ctx.beginPath();
         ctx.arc(ex, ey - r * 0.05, r * 0.17 * w, 0.25, Math.PI - 0.25);
         ctx.stroke();
       } else {
         ellipse(ctx, ex, ey, r * 0.16 * w, r * 0.19, col('#fff6e6'));
-        ellipse(ctx, ex + r * 0.05, ey, r * 0.1 * w, r * 0.14, hair);
+        ellipse(ctx, ex + r * 0.05, ey, r * 0.1 * w, r * 0.14, brow);
       }
-      ctx.strokeStyle = hair;
+      ctx.strokeStyle = brow;
       ctx.lineWidth = r * 0.08;
       ctx.beginPath();
       ctx.moveTo(ex - r * 0.2 * w, ey - r * 0.32);
@@ -328,7 +374,7 @@ export function person(ctx: Ctx, f: Figure): void {
       ctx.strokeStyle = col('#e8e2d6');
       ctx.lineWidth = r * 0.17;
       ctx.beginPath();
-      ctx.arc(-r * 0.05, cy - r * 0.35, r * 1.42, Math.PI * 1.02, Math.PI * 1.75);
+      ctx.arc(-r * 0.05, cy - r * (f.head === 'wrap' ? 0.35 : 0.1), r * (f.head === 'wrap' ? 1.42 : 1.12), Math.PI * 1.02, Math.PI * 1.75);
       ctx.stroke();
       ellipse(ctx, -r * 0.42, cy + r * 0.12, r * 0.38, r * 0.5, col('#b9532f'));
       ellipse(ctx, -r * 0.42, cy + r * 0.12, r * 0.2, r * 0.3, col('#6e2b18'));
