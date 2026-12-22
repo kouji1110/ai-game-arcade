@@ -21,7 +21,7 @@ import { MACHI_KEY } from './machi';
  * their own):
  * - records: `arcade:record:<slug>` (the "あなたの記録" labels)
  * - saves: a game's own keys, which start with `<slug>:` or `<slug>-`
- * - tools: what a tool keeps, such as a draft text or the steps and measured times of 「何時に始めればいい？」 (`tool:<slug>:<name>`)
+ * - tools: what a tool keeps, such as a draft text the steps and measured times of 「何時に始めればいい？」, or the children and amounts of 「お年玉、ぜんぶでいくら？」 (`tool:<slug>:<name>`)
  * - votes: 約束帳の予想 (`aga-voter`, `aga-votes`) and the daily puzzles already counted (`aga-solved`)
  * - reader: the reading settings and しおり of 小説 (`aga-reader`, `aga-shiori`), the
  *   list behind the 新着 marks (`aga-seen`), the parts of time-of-day stories already read (`aga-hours`), the しおり of いくつもの一生 (`aga-lives`) and the site-wide text size (`aga-textsize`) the day the home page's 「あなたの続き」 was put away (`aga-you-hide`) and the favourite games (`aga-favs`) and the birth year given to いくつもの一生's 「あなたの一生と並べる」 (`aga-born`), and the answer picked in 今日の1人 (`aga-today-life`), and how far each うそさがし was solved (`aga-uso`), and where a film was left (`aga-film`), and the pages opened, for the marks on 町の地図 (`aga-machi`)

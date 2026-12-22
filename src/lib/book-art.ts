@@ -129,4 +129,13 @@ export const BOOK_ART: Readonly<Record<string, BookArt>> = {
       <rect x="8" y="284" width="128" height="30" rx="6" fill="${INK}"/>
       <path d="M24 299H56M70 299H120" stroke="${HI}" stroke-width="8" stroke-linecap="round"/></g>`,
   },
+  'mikan-ga-hitotsu': {
+    ground: 'mist',
+    what: '空の木箱の前に、みかんが一つ',
+    svg: `<path d="M12 128H132V214H12Z" fill="${INK}"/><path d="M22 138H122V204H22Z" fill="${DARK}"/>
+      <path d="M8 206H136V262H8Z" fill="${GREY}"/><path d="M8 234H136" stroke="${INK}" stroke-width="3"/>
+      <ellipse cx="86" cy="276" rx="31" ry="27" fill="${HI}" stroke="${INK}" stroke-width="5"/>
+      <path d="M86 256 78 247M86 256 96 248M86 256V244" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+      ${range(3).map((i) => `<circle cx="${72 + i * 13}" cy="${282 + (i % 2) * 7}" r="2" fill="${INK}"/>`).join('')}`,
+  },
 };

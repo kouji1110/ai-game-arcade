@@ -1,0 +1,478 @@
+/* ---------- お年玉、ぜんぶでいくら？ ----------
+ * Every selector starts with .od. Rows and bars are made by the page script, so these are global.
+ * Wide: input on the left, this new year on the right. Narrow: answer first, then input.
+ * The years ahead run the full width underneath.
+ */
+
+.od-bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: 'in out';
+  gap: 20px;
+  align-items: start;
+}
+.od-in,
+.od-out {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.od-in {
+  grid-area: in;
+}
+.od-out {
+  grid-area: out;
+}
+.od p {
+  margin: 0;
+}
+.od-h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+}
+.od .pane {
+  gap: 14px;
+}
+
+/* ---- This new year ---- */
+
+.od-total {
+  font-family: var(--display);
+  font-size: clamp(3.25rem, 11vw, 6rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.od-bags {
+  font-size: var(--fs-xl);
+  font-weight: 800;
+}
+.od-money {
+  display: grid;
+  gap: 4px;
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+}
+.od-money li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 16px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 800;
+}
+.od-money li.is-zero {
+  color: var(--muted);
+  font-weight: 600;
+}
+.od-money b {
+  font-family: var(--display);
+  font-size: var(--fs-2xl);
+  font-variant-numeric: tabular-nums;
+}
+.od-thousand {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2px solid var(--on-hi);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--on-hi);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+.od-thousand[aria-pressed='true'] {
+  background: var(--on-hi);
+  color: var(--hi);
+}
+
+.od-bags-list,
+.od-year ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.od-bags-list li,
+.od-year li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  font-weight: 700;
+}
+.od-bags-list span,
+.od-year li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.od-bags-list b,
+.od-year li b {
+  margin-left: auto;
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  white-space: nowrap;
+}
+.od-dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+.od-tone-0 {
+  background: var(--text);
+}
+.od-tone-1 {
+  background: var(--hi);
+}
+.od-tone-2 {
+  background: color-mix(in srgb, var(--text) 55%, var(--surface));
+}
+.od-tone-3 {
+  background: color-mix(in srgb, var(--text) 25%, var(--surface));
+}
+
+/* ---- Rule and children ---- */
+
+.od .od-seg span {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  padding: 8px 4px;
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+.od-seg i {
+  font-style: normal;
+}
+.od-steps {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.od-steps li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px 5.2em 44px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 4px 14px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  font-weight: 800;
+}
+.od-steps b {
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.od-sq {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+}
+.od-sq:disabled {
+  opacity: 0.3;
+}
+.od-sq:active:not(:disabled) {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+.od .od-live {
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--hi-soft);
+  font-weight: 800;
+  word-break: auto-phrase;
+}
+.od-live:empty {
+  display: none;
+}
+.od-kids {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.od-kid {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) minmax(0, 7.5em) 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 12px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+}
+.od .od-kid input[type='text'],
+.od .od-kid select {
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 10px;
+  background-color: var(--surface);
+  font-weight: 700;
+}
+
+/* ---- The years ahead ---- */
+
+.od-future {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 20px;
+  padding: 24px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.od-future-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.od-future h2 {
+  margin: 0;
+  font-size: var(--fs-2xl);
+  line-height: 1.35;
+  word-break: auto-phrase;
+}
+.od-limit {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+}
+.od-limit button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+.od-limit button[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--bg);
+}
+.od-sum {
+  display: grid;
+  gap: 4px;
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.5;
+}
+.od-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.3em;
+}
+.od-line b {
+  padding: 0 0.25em;
+  border-radius: var(--r-sm);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-size: var(--fs-2xl);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* A short row that slides sideways; up and down still moves the page. */
+.od-chart {
+  display: flex;
+  overflow-x: auto;
+  padding: 8px 4px 4px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+}
+.od-col {
+  display: grid;
+  flex: 1 0 44px;
+  max-width: 88px;
+  gap: 6px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text);
+}
+.od-col[aria-pressed='true'] {
+  background: var(--surface-2);
+}
+.od-stack {
+  position: relative;
+  display: block;
+  height: 180px;
+  margin-top: 20px;
+}
+.od-bar {
+  display: flex;
+  flex-direction: column-reverse;
+  height: 100%;
+  width: 58%;
+  margin-inline: auto;
+}
+.od-bar i {
+  flex: none;
+  box-shadow: inset 0 -2px 0 var(--bg);
+}
+.od-bar i:last-child {
+  border-radius: 6px 6px 0 0;
+}
+.od-stack small {
+  position: absolute;
+  left: 0;
+  right: 0;
+  font-family: var(--display);
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+  line-height: 1.6;
+  text-align: center;
+  white-space: nowrap;
+}
+.od-col-year {
+  font-family: var(--display);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+.od-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.od-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.od-year {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 560px);
+}
+.od .od-year > p {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+}
+.od-table summary {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  cursor: pointer;
+}
+.od-table table {
+  width: min(100%, 720px);
+  margin-top: 10px;
+  border-collapse: separate;
+  border-spacing: 0 4px;
+  font-size: var(--fs-sm);
+  text-align: left;
+}
+.od-table thead th {
+  padding: 0 10px;
+  color: var(--muted);
+}
+.od-table tbody th,
+.od-table tbody td {
+  padding: 8px 10px;
+  background: var(--bg);
+  vertical-align: top;
+}
+.od-table tbody th {
+  border-radius: var(--r-sm) 0 0 var(--r-sm);
+  font-family: var(--display);
+}
+.od-table tbody td:last-child {
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  font-family: var(--display);
+  font-weight: 800;
+  text-align: right;
+  white-space: nowrap;
+}
+.od-table td .nw {
+  margin-right: 8px;
+}
+
+@media (max-width: 900px) {
+  .od-bench {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'out' 'in';
+    gap: 12px;
+  }
+  .od-future {
+    margin-top: 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .od-future {
+    padding: 18px 12px;
+  }
+  .od-future h2 {
+    font-size: var(--fs-xl);
+  }
+  .od-sum {
+    font-size: var(--fs-lg);
+  }
+}
+
+/* 文字を大きく on a phone: the label and the name each get their own line. */
+@media (max-width: 640px) {
+  html[data-text='large'] .od-steps li {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    padding: 6px;
+  }
+  html[data-text='large'] .od-steps span {
+    grid-column: 1 / -1;
+    padding-left: 8px;
+  }
+  html[data-text='large'] .od-kid {
+    grid-template-columns: 14px minmax(0, 1fr) 44px;
+  }
+  html[data-text='large'] .od-kid select {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  html[data-text='large'] .od-kid .od-remove {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}

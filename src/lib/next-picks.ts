@@ -23,6 +23,7 @@ export const CURATED: Record<Ref, Ref[]> = {
   'tool:kiriban': ['art:jimen-no-danmen', 'tool:kuji', 'game:yosoku-henkan'],
   'tool:nenga': ['game:hinata-neko', 'game:mae-neko-yoko-sakana', 'art:jimen-no-danmen'],
   'tool:gyakusan': ['game:hitori-osouji', 'tool:koe-no-jikan', 'story:tonari-no-wifi'],
+  'tool:otoshidama': ['tool:nenga', 'tool:warikan', 'game:otsuri'],
   'game:mae-neko-yoko-sakana': ['game:oshiire', 'art:ekimae-machiawase', 'game:hitori-osouji'],
   'game:hitori-osouji': ['game:oshiire', 'story:tonari-no-wifi', 'tool:gyakusan'],
   'story:tonari-no-wifi': ['story:yoku-aru-goshitsumon', 'game:kidoku-tsukezu', 'art:danchi-monohoshi'],
@@ -30,6 +31,8 @@ export const CURATED: Record<Ref, Ref[]> = {
   'tool:kuji': ['game:jidou-door', 'tool:koe-no-jikan', 'story:yoku-aru-goshitsumon'],
   'game:jutai-wo-kesu': ['game:daiya', 'art:furitsumoru', 'game:mae-neko-yoko-sakana'],
   'story:jimaku-wa-jidou': ['story:tonari-no-wifi', 'game:tateyomi', 'art:kirikabu'],
+  'game:mofu-no-toriai': ['game:oyasumi-danchi', 'story:mikan-ga-hitotsu', 'game:kotei-yukigassen'],
+  'story:mikan-ga-hitotsu': ['tool:otoshidama', 'game:mofu-no-toriai', 'story:kanpai-no-mae-ni-sanpun'],
   'art:kirikabu': ['art:jimen-no-danmen', 'story:jimaku-wa-jidou', 'game:yuki-no-ashiato'],
 };
 

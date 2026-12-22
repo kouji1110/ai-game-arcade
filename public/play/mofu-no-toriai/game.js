@@ -1,0 +1,595 @@
+import { ROWS, PULLS, HOURS, ROLL, PARTS, RIVALS, WORTH, rng, catRoute, newNight, isOver, hourOf, turnAt, turnOf, tryMove, play, moves, choose, pointsOf } from './logic.js';
+import { LOOKS, TOP, RH, FONT, drawBed, drawBells, face } from './draw.js';
+
+const SLUG = 'mofu-no-toriai';
+const $ = (id) => document.getElementById(id);
+const app = $('app');
+const bed = $('bed');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HOUR_NAMES = ['夜11時', '0時', '1時', '2時', '3時', '4時', '朝5時'];
+
+// ---------- what is remembered ----------
+const write = (key, v) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(v));
+  } catch {
+    /* private window: play on */
+  }
+};
+let save = { won: {}, sound: true, seen: false };
+try {
+  const raw = JSON.parse(localStorage.getItem(`${SLUG}:save`) || 'null');
+  if (raw && typeof raw === 'object') {
+    save.sound = raw.sound !== false;
+    save.seen = raw.seen === true;
+    for (const r of RIVALS) if (Number.isInteger(raw.won?.[r.id]) && raw.won[r.id] > 0) save.won[r.id] = raw.won[r.id];
+  }
+} catch {
+  /* start fresh */
+}
+
+// ---------- sound ----------
+let ac = null;
+function wake() {
+  if (!save.sound) return;
+  try {
+    ac ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+  } catch {
+    ac = null;
+  }
+}
+function tone(f, at, len, vol, type = 'sine', to = f) {
+  if (!save.sound || !ac) return;
+  try {
+    const t = ac.currentTime + at;
+    const o = ac.createOscillator();
+    const v = ac.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f, t);
+    o.frequency.exponentialRampToValueAtTime(to, t + len);
+    v.gain.setValueAtTime(vol, t);
+    v.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(v).connect(ac.destination);
+    o.start(t);
+    o.stop(t + len);
+  } catch {
+    /* no sound here */
+  }
+}
+function rustle(len = 0.28, vol = 0.3, f = 900) {
+  if (!save.sound || !ac) return;
+  try {
+    const n = Math.floor(ac.sampleRate * len);
+    const buf = ac.createBuffer(1, n, ac.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((Math.PI * i) / n) ** 2;
+    const s = ac.createBufferSource();
+    const b = ac.createBiquadFilter();
+    const v = ac.createGain();
+    s.buffer = buf;
+    b.type = 'bandpass';
+    b.frequency.value = f;
+    b.Q.value = 0.6;
+    v.gain.value = vol;
+    s.connect(b).connect(v).connect(ac.destination);
+    s.start();
+  } catch {
+    /* no sound here */
+  }
+}
+const gong = () => {
+  tone(196, 0, 1.6, 0.2);
+  tone(392.6, 0, 1.1, 0.07);
+  tone(587, 0, 0.7, 0.03);
+};
+const snore = () => {
+  tone(70, 0, 0.7, 0.16, 'sawtooth', 58);
+  tone(95, 0.8, 0.5, 0.05, 'triangle', 160);
+};
+const sneeze = () => {
+  tone(420, 0, 0.22, 0.09, 'triangle', 760);
+  setTimeout(() => rustle(0.24, 0.8, 2100), 260);
+  tone(300, 0.27, 0.2, 0.16, 'sawtooth', 120);
+};
+
+// ---------- state ----------
+let screen = 'title';
+let g = null;
+let rival = null; // null when two people play
+let looks = [LOOKS.me, LOOKS.souta];
+let rand = Math.random;
+let shown = Array(ROWS).fill(0); // the blanket on screen
+let speed = Array(ROWS).fill(0);
+let lag = Array(ROWS).fill(0);
+let catAt = -1;
+let hop = 0;
+let pops = [];
+let aim = null; // { row, ok, ghost }
+let busy = false;
+let night = 0; // counts games, so that old timers stop
+let moods = [0, 0];
+const faces = Object.fromEntries(Object.entries(LOOKS).map(([k, v]) => [k, face(v)]));
+
+const names = () => (rival ? ['あなた', rival.name] : ['左の人', '右の人']);
+const mine = () => !busy && g && !isOver(g) && (!rival || turnOf(g) === 0);
+const wait = (ms) => new Promise((r) => setTimeout(r, still ? ms * 0.7 : ms));
+const say = (t) => ($('msg').textContent = t);
+
+function show(name) {
+  screen = name;
+  app.dataset.screen = name;
+  resize();
+}
+
+function start(r) {
+  wake();
+  night++;
+  rival = r;
+  looks = [LOOKS.me, r ? LOOKS[r.id] : LOOKS.other];
+  rand = rng((Math.random() * 1e9) | 0);
+  g = newNight(catRoute(rand));
+  shown = Array(ROWS).fill(0);
+  speed = Array(ROWS).fill(0);
+  catAt = g.cat;
+  pops = [];
+  aim = null;
+  moods = [0, 0];
+  busy = false;
+  app.classList.remove('morning');
+  const [a, b] = names();
+  $('who0').querySelector('span').textContent = a;
+  $('who1').querySelector('span').textContent = b;
+  $('who0').querySelector('img').src = faces.me;
+  $('who1').querySelector('img').src = r ? faces[r.id] : faces.other;
+  show('play');
+  panel();
+  next();
+  if (!save.seen) {
+    save.seen = true;
+    write(`${SLUG}:save`, save);
+    openHelp();
+  }
+}
+
+const bellMark = document.createElement('li');
+bellMark.className = 'bell';
+bellMark.innerHTML = '<svg viewBox="0 0 24 24" role="img" aria-label="鐘が鳴る"><path d="M12 3a6 6 0 0 0-6 6v5l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM9.8 18.5a2.2 2.2 0 0 0 4.4 0z" /></svg>';
+
+function panel() {
+  $('who0').querySelector('b').textContent = g.score[0];
+  $('who1').querySelector('b').textContent = g.score[1];
+  $('clock').textContent = HOUR_NAMES[hourOf(g)];
+  const first = Math.floor(g.t / PULLS) * PULLS;
+  $('order').replaceChildren(
+    ...Array.from({ length: PULLS }, (_, i) => {
+      const li = document.createElement('li');
+      const img = document.createElement('img');
+      const w = turnAt(first + i);
+      img.src = w ? $('who1').querySelector('img').src : faces.me;
+      img.alt = names()[w];
+      li.append(img);
+      li.className = first + i === g.t ? 'now' : first + i > g.t ? 'next' : '';
+      return li;
+    }),
+    bellMark,
+  );
+  $('roll').disabled = !mine() || !Array.isArray(tryMove(g, ROLL));
+  // the button sits on the side of the one who may use it
+  $('roll').querySelector('small').textContent = g.roll[rival ? 0 : turnOf(g)] ? '1回だけ' : 'もう使った';
+}
+
+async function next() {
+  const id = night;
+  if (isOver(g)) return finish();
+  const who = turnOf(g);
+  const none = !moves(g).length;
+  if (none) {
+    busy = true;
+    panel();
+    say(`${names()[who]}が引ける所は、もうない。`);
+    await wait(1100);
+    if (id !== night) return;
+    return apply(null, id);
+  }
+  if (rival && who === 1) {
+    busy = true;
+    panel();
+    say(rival.id === 'bucho' ? '部長は、ねている。' : `${rival.name}の番。`);
+    const m = choose(g, rival, rand);
+    await wait(rival.id === 'bucho' ? 650 : 800);
+    if (id !== night) return;
+    if (m === null) {
+      say('お父さんは、いびきをかいている。引かない。');
+      snore();
+      await wait(1300);
+      if (id !== night) return;
+      return apply(null, id);
+    }
+    if (rival.id === 'bucho') return blinkMove(m, id);
+    return apply(m, id);
+  }
+  busy = false;
+  panel();
+  if (rival) say(g.t === 0 ? '毛布を押して、引く。' : 'あなたの番。');
+  else say(`${names()[who]}の番。`);
+}
+
+/** Nobody has ever seen the tortoise pull. */
+async function blinkMove(m, id) {
+  $('blink').classList.add('on');
+  rustle(0.2, 0.12, 500);
+  await wait(210);
+  if (id === night) shown = tryMove(g, m).slice();
+  $('blink').classList.remove('on');
+  if (id !== night) return;
+  await apply(m, id, true);
+}
+
+async function apply(m, id, silent = false) {
+  busy = true;
+  aim = null;
+  const who = turnOf(g);
+  const before = g;
+  g = play(g, m);
+  if (m !== null && !silent) {
+    lag = lag.map((_, i) => (m === ROLL ? 0 : Math.abs(i - m) * 0.045));
+    rustle(m === ROLL ? 0.5 : 0.26, m === ROLL ? 0.45 : 0.3, who ? 760 : 980);
+  }
+  if (m !== null) say(silent ? '毛布が、動いている。' : m === ROLL ? `${names()[who]}が寝返りをうった！` : `${names()[who]}が${PARTS[m]}を引いた。`);
+  panel();
+  if (g.t % PULLS === 0) {
+    await wait(620);
+    if (id !== night) return;
+    await bell(before, id);
+    if (id !== night) return;
+  } else await wait(m === null ? 200 : 460);
+  if (id !== night) return;
+  next();
+}
+
+async function bell(before, id) {
+  gong();
+  const pos = g.bells.at(-1);
+  pos.forEach((v, row) => {
+    if (v) pops.push({ side: v > 0 ? 0 : 1, row, text: `+${WORTH[row]}`, t: 0 });
+  });
+  const [a, b] = pointsOf(pos);
+  const [n0, n1] = names();
+  say(`ボーン。${n0}に${a}点、${n1}に${b}点。`);
+  const d = g.score[0] - g.score[1];
+  moods = [d > 2 ? 1 : d < -4 ? -1 : 0, d < -2 ? 1 : d > 4 ? -1 : 0];
+  panel();
+  await wait(1050);
+  if (id !== night || g.cat < 0) return;
+  // the cat gets up and lies down somewhere else
+  const from = before.cat;
+  const steps = still ? 1 : 22;
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps;
+    catAt = from + (g.cat - from) * t * t * (3 - 2 * t);
+    hop = Math.abs(Math.sin(t * Math.PI * Math.max(1, Math.abs(g.cat - from))));
+    await new Promise((r) => setTimeout(r, 18));
+    if (id !== night) return;
+  }
+  catAt = g.cat;
+  hop = 0;
+}
+
+function finish() {
+  const [a, b] = g.score;
+  const [n0, n1] = names();
+  const d = a - b;
+  busy = true;
+  catAt = g.route.at(-1);
+  moods = [Math.sign(d), -Math.sign(d)];
+  app.classList.add('morning');
+  $('clock').textContent = HOUR_NAMES[HOURS];
+  let head;
+  let text;
+  if (d === 0) {
+    head = '朝。2人とも、くしゃみ。';
+    text = '毛布は、ちょうどまんなかにあった。';
+  } else {
+    const loser = d > 0 ? n1 : n0;
+    head = `「ハクション！」${loser}が、かぜをひいた。`;
+    text = '';
+    if (rival) {
+      if (d > 0) {
+        save.won[rival.id] = (save.won[rival.id] || 0) + 1;
+        const i = RIVALS.indexOf(rival);
+        text += rival.id === 'bucho' ? '部長に毛布で勝った人は、あまりいない。' : save.won[RIVALS[i + 1].id] ? '' : `つぎは、${RIVALS[i + 1].name}。`;
+        write(`${SLUG}:save`, save);
+        const k = Object.keys(save.won).length;
+        write(`arcade:record:${SLUG}`, { label: k === RIVALS.length ? '家族ぜんいんと部長に勝った' : `${RIVALS.filter((r) => save.won[r.id]).at(-1).name}に勝った（${k}/${RIVALS.length}）`, updatedAt: Date.now() });
+      } else if (d >= -4) text += 'あと少しだった。';
+    }
+  }
+  $('rHead').replaceChildren(
+    ...head.split(/(?<=[」。、])/).map((t) => {
+      const s = document.createElement('span');
+      s.textContent = t;
+      return s;
+    }),
+  );
+  $('rText').textContent = text;
+  $('rText').hidden = !text;
+  if (d) sneeze();
+  show('result');
+  const cv = $('bells');
+  if (cv.clientWidth) {
+    const r = Math.min(3, devicePixelRatio || 1);
+    cv.width = cv.clientWidth * r;
+    cv.height = cv.clientHeight * r;
+    const c = cv.getContext('2d');
+    drawSmallBells(c, cv.width, cv.height, r);
+  }
+  $('rAgain').focus({ preventScroll: true });
+  report(head, `${n0} ${a} － ${b} ${n1}`);
+}
+
+function drawSmallBells(c, w, h, r) {
+  // six in a row, or three and three when there is room below
+  const rows = h / r > 120 ? 2 : 1;
+  const k = (14 * r) / 24; // the numbers are 24 units tall
+  c.scale(k, k);
+  const n = HOURS / rows;
+  for (let i = 0; i < rows; i++) drawBells(c, { x: 0, y: ((h / k) * i) / rows + 2, w: w / k, h: h / k / rows - 4 }, g.bells.slice(i * n, i * n + n), '#2b2320', '#f6ecd6');
+}
+
+function report(head, points) {
+  let image;
+  try {
+    const cv = document.createElement('canvas');
+    cv.width = 1280;
+    cv.height = 800;
+    const c = cv.getContext('2d');
+    c.fillStyle = '#e9c88f';
+    c.fillRect(0, 0, 1280, 800);
+    drawBed(c, { x: 20, y: 20, w: 620, h: 760 }, view(true));
+    c.fillStyle = '#2b2320';
+    c.textAlign = 'left';
+    c.textBaseline = 'alphabetic';
+    c.font = `900 50px ${FONT}`;
+    const at = head.search(/[」。]/) + 1;
+    c.fillText(head.slice(0, at), 660, 110, 590);
+    c.fillText(head.slice(at), 660, 178, 590);
+    c.font = `900 66px ${FONT}`;
+    c.fillText(points, 660, 290, 590);
+    c.font = `800 26px ${FONT}`;
+    c.fillText('夜の毛布（鐘が鳴ったとき）', 660, 372);
+    drawBells(c, { x: 655, y: 396, w: 600, h: 180 }, g.bells.slice(0, 3), '#2b2320', '#f6ecd6');
+    drawBells(c, { x: 655, y: 590, w: 600, h: 180 }, g.bells.slice(3), '#2b2320', '#f6ecd6');
+    image = cv.toDataURL('image/jpeg', 0.86);
+  } catch {
+    /* the words still go */
+  }
+  try {
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, image, text: `${head}\n${points}` }, location.origin);
+  } catch {
+    /* not in a frame */
+  }
+}
+
+// ---------- picture ----------
+let W = 0;
+let H = 0;
+let map = { k: 1, ox: 0, oy: 0 };
+function resize() {
+  const r = Math.min(3, devicePixelRatio || 1);
+  const b = bed.getBoundingClientRect();
+  W = b.width;
+  H = b.height;
+  bed.width = Math.max(1, Math.round(W * r));
+  bed.height = Math.max(1, Math.round(H * r));
+}
+addEventListener('resize', resize);
+
+function view(calm = false) {
+  return {
+    pos: calm && g ? g.pos : shown,
+    looks,
+    moods,
+    grip: g && screen !== 'title' ? g.grip : [-1, -1],
+    cat: catAt,
+    hop,
+    nextCat: g && screen === 'play' && hourOf(g) + 1 < HOURS ? g.route[hourOf(g) + 1] : -1,
+    aim: aim && { row: aim.row, ok: aim.ok },
+    ghost: aim?.ghost ?? null,
+    labels: screen === 'play',
+    morning: app.classList.contains('morning') ? 1 : 0,
+    time: calm ? 0.4 : performance.now() / 1000,
+    pops: calm ? [] : pops,
+    still: still || calm,
+  };
+}
+
+let last = performance.now();
+let dream = null; // the game behind the title, played by itself
+let dreamAt = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (screen === 'title') {
+    if (!dream || isOver(dream)) dream = newNight(catRoute(Math.random));
+    dreamAt += dt;
+    if (dreamAt > 1.6 && !still) {
+      dreamAt = 0;
+      dream = play(dream, choose(dream, RIVALS[1], Math.random));
+      if (dream.cat >= 0) catAt = dream.cat;
+    }
+    if (catAt < 0) catAt = dream.cat;
+  }
+  const goal = screen === 'title' ? dream.pos : g.pos;
+  // while a row is pressed, the cloth already gives a little
+  for (let i = 0; i < ROWS; i++) {
+    if (lag[i] > 0) {
+      lag[i] -= dt;
+      continue;
+    }
+    const to = aim?.ghost ? goal[i] + (aim.ghost[i] - goal[i]) * 0.3 : goal[i];
+    if (still) {
+      shown[i] = to;
+      continue;
+    }
+    speed[i] += ((to - shown[i]) * 210 - speed[i] * 19) * dt;
+    shown[i] += speed[i] * dt;
+  }
+  pops = pops.filter((p) => (p.t += dt) < 1.5);
+  const r = bed.width / Math.max(1, W);
+  const c = bed.getContext('2d');
+  c.setTransform(r, 0, 0, r, 0, 0);
+  c.clearRect(0, 0, W, H);
+  if (W > 10 && H > 10) map = drawBed(c, { x: 3, y: 3, w: W - 6, h: H - 6 }, view());
+  requestAnimationFrame(frame);
+}
+
+// ---------- hands ----------
+const WHY = { cat: 'ねこが寝ているので、動かない。', grip: '相手がにぎっている。', end: 'もう、いっぱいまで来ている。' };
+function rowAt(e) {
+  const b = bed.getBoundingClientRect();
+  const x = (e.clientX - b.left - map.ox) / map.k;
+  const y = (e.clientY - b.top - map.oy) / map.k;
+  if (x < -8 || x > 108) return -1;
+  const row = Math.floor((y - TOP) / RH);
+  return row >= 0 && row < ROWS ? row : -1;
+}
+function aimAt(row) {
+  if (row < 0 || !mine()) return (aim = null);
+  if (aim?.row === row) return;
+  const p = tryMove(g, row);
+  aim = Array.isArray(p) ? { row, ok: true, ghost: p } : { row, ok: false, why: p };
+}
+function pull() {
+  if (!aim || !mine()) return;
+  if (!aim.ok) {
+    say(WHY[aim.why]);
+    tone(170, 0, 0.12, 0.14, 'triangle', 130);
+    return;
+  }
+  apply(aim.row, night);
+}
+let held = null;
+bed.addEventListener('pointerdown', (e) => {
+  if (screen !== 'play' || held !== null) return;
+  wake();
+  held = e.pointerId;
+  try {
+    bed.setPointerCapture(e.pointerId);
+  } catch {
+    /* fine without */
+  }
+  aimAt(rowAt(e));
+});
+bed.addEventListener('pointermove', (e) => {
+  if (held === e.pointerId || (held === null && e.pointerType === 'mouse')) aimAt(rowAt(e));
+});
+bed.addEventListener('pointerup', (e) => {
+  if (held !== e.pointerId) return;
+  held = null;
+  pull();
+  if (e.pointerType !== 'mouse') aim = null;
+});
+bed.addEventListener('pointercancel', () => {
+  held = null;
+  aim = null;
+});
+bed.addEventListener('pointerleave', () => {
+  if (held === null) aim = null;
+});
+bed.addEventListener('contextmenu', (e) => e.preventDefault());
+
+function roll() {
+  if (mine() && Array.isArray(tryMove(g, ROLL))) apply(ROLL, night);
+}
+$('roll').addEventListener('click', roll);
+
+addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!$('sheet').hidden) {
+    if (e.key === 'Escape') closeHelp();
+    return;
+  }
+  if (['ArrowUp', 'ArrowDown', ' '].includes(e.key) && !(e.key === ' ' && e.target.closest?.('button'))) e.preventDefault();
+  if (e.key === 'm' || e.key === 'M') return toggleSound();
+  if (e.key === 'Escape' && screen !== 'title') return home();
+  if (screen !== 'play') return;
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    const d = e.key === 'ArrowUp' ? -1 : 1;
+    aimAt(aim ? Math.max(0, Math.min(ROWS - 1, aim.row + d)) : d > 0 ? 0 : ROWS - 1);
+    if (aim) say(aim.ok ? `${PARTS[aim.row]}を引く？（Enter）` : WHY[aim.why]);
+  } else if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && !e.target.closest?.('button')) pull();
+  else if (e.key === 'n' || e.key === 'N') roll();
+});
+
+function toggleSound() {
+  save.sound = !save.sound;
+  $('sound').setAttribute('aria-pressed', save.sound);
+  write(`${SLUG}:save`, save);
+  wake();
+}
+$('sound').addEventListener('click', toggleSound);
+$('sound').setAttribute('aria-pressed', save.sound);
+
+let back = null;
+function openHelp() {
+  back = document.activeElement;
+  $('sheet').hidden = false;
+  $('hClose').focus({ preventScroll: true });
+}
+function closeHelp() {
+  $('sheet').hidden = true;
+  back?.focus?.({ preventScroll: true });
+}
+$('help').addEventListener('click', openHelp);
+$('hClose').addEventListener('click', closeHelp);
+$('sheet').addEventListener('click', (e) => e.target === $('sheet') && closeHelp());
+
+function home() {
+  night++;
+  g = null;
+  aim = null;
+  pops = [];
+  hop = 0;
+  dream = null;
+  catAt = -1;
+  moods = [0, 0];
+  $('blink').classList.remove('on');
+  app.classList.remove('morning');
+  list();
+  show('title');
+}
+$('home').addEventListener('click', home);
+$('rHome').addEventListener('click', home);
+$('rAgain').addEventListener('click', () => start(rival));
+$('two').addEventListener('click', () => start(null));
+
+function list() {
+  $('rivals').replaceChildren(
+    ...RIVALS.map((r) => {
+      const b = document.createElement('button');
+      b.className = 'rival';
+      const img = document.createElement('img');
+      img.src = faces[r.id];
+      img.alt = '';
+      const s = document.createElement('span');
+      const name = document.createElement('b');
+      name.textContent = r.name;
+      const note = document.createElement('small');
+      note.textContent = r.note;
+      s.append(name, note);
+      b.append(img, s);
+      if (save.won[r.id]) {
+        const em = document.createElement('em');
+        em.textContent = `${save.won[r.id]}勝`;
+        b.append(em);
+      }
+      b.addEventListener('click', () => start(r));
+      return b;
+    }),
+  );
+}
+
+list();
+resize();
+requestAnimationFrame(frame);

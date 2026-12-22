@@ -1,0 +1,14 @@
+{
+  "title": "毛布の取り合い",
+  "titleKana": "もうふのとりあい",
+  "description": "1枚の毛布を、朝の5時まで取り合う対戦ゲーム。肩から足までの7か所のどこかを引くと、布なので、となりもついてきます。時計が鳴ったときに自分のほうへ来ている所が点。ねこが寝ている所は動きません。相手は、ねぼけた弟からカメの部長まで5人。スマホ1台で2人でも遊べます。",
+  "tags": ["strategy", "brain-teaser", "kodomo", "touch"],
+  "publishedAt": "2026-12-23T04:24:00+09:00",
+  "aiTools": ["Claude Opus 5.6"],
+  "controls": "指・マウス：毛布を押すと、そこを自分のほうへ引く。押したまま動かすと、引いたあとの形が見える\nキーボード：↑↓ で場所をえらぶ、Enter／Space で引く、N 寝返り、M 音、Esc やめる",
+  "thumbnail": "og.png",
+  "ogImage": "og.png",
+  "aspectRatio": "4:3",
+  "fill": true,
+  "draft": false
+}

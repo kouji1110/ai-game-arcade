@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>毛布の取り合い</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app" data-screen="title">
+      <canvas id="bed" tabindex="0" role="img" aria-label="ふとんで寝る2人と、1枚の毛布"></canvas>
+
+      <header id="bar">
+        <button class="icon" id="home" aria-label="やめて、はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+        <strong id="clock"></strong>
+        <ol id="order" aria-label="この1時間の、引く順番"></ol>
+        <button class="icon" id="sound" aria-pressed="true" aria-label="音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg></button>
+        <button class="icon" id="help" aria-label="遊び方"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 9.3a2.9 2.9 0 1 1 4.6 2.4c-1 .7-1.8 1.3-1.8 2.6" /><path d="M12 17.6v.1" /></svg></button>
+      </header>
+
+      <div class="who" id="who0"><img alt="" /><span></span><b>0</b></div>
+      <div class="who" id="who1"><b>0</b><span></span><img alt="" /></div>
+
+      <footer id="foot">
+        <p id="msg" role="status" aria-live="polite"></p>
+        <button class="btn" id="roll">寝返り<small>1回だけ</small></button>
+      </footer>
+
+      <section id="title" aria-label="はじめの画面">
+        <div class="t-head">
+          <h1>毛布の<br />取り合い</h1>
+          <p>朝の5時まで、寒いのはどっち？</p>
+        </div>
+        <div class="t-menu">
+          <div id="rivals" role="group" aria-label="今夜の相手"></div>
+          <button class="btn main" id="two">2人で遊ぶ<small>スマホ1台で、かわりばんこ</small></button>
+        </div>
+      </section>
+
+      <section id="result" aria-label="朝">
+        <p class="r-head" id="rHead"></p>
+        <p class="r-text" id="rText"></p>
+        <canvas id="bells" role="img" aria-label="1時間ごとの毛布の形"></canvas>
+        <div class="row">
+          <button class="btn" id="rHome">相手をえらぶ</button>
+          <button class="btn main" id="rAgain">もう一晩</button>
+        </div>
+      </section>
+
+      <div id="blink" aria-hidden="true"></div>
+
+      <div id="sheet" hidden>
+        <div class="card" role="dialog" aria-modal="true" aria-labelledby="hTitle">
+          <h2 id="hTitle">遊び方</h2>
+          <ul>
+            <li><b>毛布を押す</b>と、そこを自分のほうへ引きます。押したまま指を動かすと、引いたあとの形が見えます。ふとんの外ではなすと、やめられます。</li>
+            <li>布なので、<b>となりもついてきます</b>。</li>
+            <li>1時間に2回ずつ引いたら、時計が鳴ります。そのとき<b>毛布が自分のほうに来ている所</b>が点に。肩と足は2点。</li>
+            <li><b>ねこの下</b>は動きません。ねこは1時間ごとに、足あとの所へ移ります。</li>
+            <li><b>相手がにぎっている所</b>は、つぎに引くまで取れません。</li>
+            <li><b>寝返り</b>は、毛布ぜんぶを少しずつ引きます。一晩に1回だけ。</li>
+          </ul>
+          <button class="btn main" id="hClose">とじる</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>

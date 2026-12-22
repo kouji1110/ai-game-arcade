@@ -5,7 +5,7 @@ export interface Tool {
   title: string;
   /** 一覧に出す、ふつうの言葉の一文。 */
   summary: string;
-  /** 公開日 YYYY-MM-DD（日本時間）。 */
+  /** 公開日 YYYY-MM-DD（日本時間）。時刻まで書くなら +09:00 を付ける。 */
   publishedAt: string;
   draft: boolean;
   /** 作るのに使ったAI。 */
@@ -69,6 +69,14 @@ export const TOOLS: Tool[] = [
     draft: false,
     aiTools: ['Claude Opus 5.6'],
   },
+  {
+    slug: 'otoshidama',
+    title: 'お年玉、ぜんぶでいくら？',
+    summary: '子どもの学年を並べると、2027年のお年玉の合計と、用意するお札の枚数が分かります。最後の子が卒業するまでの合計も出ます。',
+    publishedAt: '2026-12-23T04:24:00+09:00',
+    draft: false,
+    aiTools: ['Claude Sonnet 5.6', 'Claude Opus 5.6'],
+  },
 ];
 
 /** 下書きをのぞき、新しい順（同じ日はタイトル順）。新しい配列を返す。 */
@@ -80,5 +88,6 @@ export function publishedTools(tools: readonly Tool[] = TOOLS): Tool[] {
 
 /** 公開日を日本時間のはじまりの Date にする（新着の並べ替えや日誌用）。 */
 export function toolDate(tool: Tool): Date {
-  return new Date(`${tool.publishedAt}T00:00:00+09:00`);
+  const at = tool.publishedAt;
+  return new Date(at.includes('T') ? at : `${at}T00:00:00+09:00`);
 }
