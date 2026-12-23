@@ -328,13 +328,12 @@
     const info = hooks.graded(g, e, st.retry) || {};
     const box = $('verdict');
     box.className = 'verdict g' + g;
-    $('v-mark').textContent = MARK[g];
     const moved = '小銭 <b>' + before + '</b>枚 → <b>' + e.coinsLeft + '</b>枚。';
     let title;
     let sub;
     if (g === 0) {
       title = st.retry ? 'できた！' : 'ぴったり！';
-      sub = moved + 'これがいちばん少ない払い方';
+      sub = moved + 'いちばん少ない払い方です';
     } else if (g === 1) {
       title = 'おしい！';
       sub = moved + 'あと<b>1</b>枚 減らせます';
@@ -343,6 +342,7 @@
       sub = moved + 'いちばん少なくて <b>' + p.best + '</b>枚';
     }
     $('v-title').textContent = title;
+    $('v-stamp').replaceChildren(V.stamped(g === 0 ? (st.retry ? 'できた' : 'ぴったり') : g === 1 ? 'おしい' : 'まだへる', g));
     $('v-sub').innerHTML = sub;
     $('v-sub').hidden = false;
     $('v-answer').hidden = true;

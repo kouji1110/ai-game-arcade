@@ -30,6 +30,24 @@
     return e;
   }
 
+  /**
+   * くぼみに1字ずつ、硬貨の字を置く（ポスターの題と同じ）。
+   * fit = 0 なら、くぼみにぴったり。1 は少し小さく、2 はずっと小さいので、くぼみの中でずれている。
+   */
+  const METAL = ['ag', 'cu', 'ag', 'au', 'cu'];
+  function stamped(text, fit) {
+    const box = el('span', 'stamped f' + (fit || 0));
+    [...text].forEach((ch, k) => {
+      const w = el('span', 'well');
+      w.style.setProperty('--k', String(k));
+      const c = el('span', 'medal ' + METAL[k % 5]);
+      c.appendChild(el('b', '', ch));
+      w.appendChild(c);
+      box.appendChild(w);
+    });
+    return box;
+  }
+
   // 財布の山（ボタン）を作る。中身は fillPile で入れる
   function pile(i) {
     const b = el('button', 'pile');
@@ -140,5 +158,5 @@
     return new Promise((res) => setTimeout(res, reduce.matches ? Math.min(ms, 60) : ms));
   }
 
-  root.OtsuriView = { yen, name, el, piece, pile, fillPile, front, fly, flyAway, restart, wait, reduced: () => reduce.matches };
+  root.OtsuriView = { yen, name, el, piece, stamped, pile, fillPile, front, fly, flyAway, restart, wait, reduced: () => reduce.matches };
 })(window);
