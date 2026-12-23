@@ -101,11 +101,11 @@ function open(next) {
   }
   begin();
 }
-/** 遊び方は、名前の形が新しくなる問題で、1行ずつ言う（例に出す動物は、その問題の答えではないもの）。 */
+/** 遊び方は、名前の形が新しくなる問題で、1つずつ言う（例に出す動物は、その問題の候補にいて、答えではないもの）。 */
 const LESSONS = {
-  0: '名前が、そのまま文です。「くわがた」が通ると、「くわ」が「た」に。では「うめ」にできるのは？',
-  6: '動物の下の小さな字が、その動物のすることです。どれが通れば「わし」になる？',
-  7: '「が」をはぶいた名前もいます。「いか」なら、「い」が「か」に。では「いくら」にできるのは？',
+  0: '「くわがた」が通ると、「くわ」が「た」になる。「うめ」にできるのは？',
+  6: '「わし」は、「が」をはぶいた名前。「わ」が「し」になる。',
+  7: '動物の下の小さな字が、その動物のすること。',
 };
 function begin() {
   line = [];
@@ -163,7 +163,7 @@ function draw(fresh = -1) {
 function drawHand() {
   const cols = game.hand.length <= 3 ? 3 : game.hand.length <= 6 && mode.kind !== 'free' ? 3 : 4;
   $('hand').style.setProperty('--cols', cols);
-  $('hand').innerHTML = game.hand.map((a) => `<button class="beast${line.includes(a) ? ' used' : ''}" data-a="${a}" aria-label="${a}。${how(a)}">${pic(a)}<b${a.length > 5 ? ' class="long"' : ''}>${a}</b><small>${tag(a)}</small></button>`).join('') + (mode.kind === 'free' ? '<button class="beast more" data-more><b>ほかの<br>動物</b></button>' : '');
+  $('hand').innerHTML = game.hand.map((a) => `<button class="beast${line.includes(a) ? ' used' : ''}" data-a="${a}" aria-label="${a}。${how(a)}">${pic(a)}<b${a.length > 5 ? ' class="long"' : ''}>${a}</b><small${tag(a).includes('\n') ? ' class="two"' : ''}>${tag(a)}</small></button>`).join('') + (mode.kind === 'free' ? '<button class="beast more" data-more><b>ほかの<br>動物</b></button>' : '');
 }
 /** 名前を通すとき: いまのことばに手を出せる動物を7ひき。 */
 function refill() {
