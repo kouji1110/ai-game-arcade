@@ -3,6 +3,9 @@ export const READINGS: readonly (readonly [RegExp, string])[] = [
   [/方針/g, 'ほうしん'],
   // A person is かた; 夕方, 片方 and 休み方 stay as they are.
   [/(?<![夕片両み])方/g, 'かた'],
+  [/大風/g, 'おおかぜ'],
+  [/いい色/g, 'いいいろ'],
+  [/持ち手/g, 'もちて'],
   [/つり人/g, 'つりびと'],
   [/空き部屋/g, 'あきべや'],
   [/柵/g, 'さく'],
