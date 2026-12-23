@@ -5,30 +5,52 @@
   line-height: 1.1;
 }
 
+/* One trick: the picture as large as the window allows, its title and the knob beside it (under it on a phone). */
 .dm {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
-  max-width: 980px;
-  margin: 0 auto;
+  gap: 24px;
 }
 
-.dm-head h1 {
-  margin: 12px 0 0;
-  font-size: clamp(1.75rem, 5vw, 3rem);
-  line-height: 1.2;
+.dm-hall {
+  --room: min(100svh - var(--header-h), 1100px);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 340px);
+  gap: clamp(28px, 3.5vw, 60px);
+  align-items: end;
+  justify-content: center;
+  min-height: var(--room);
+  margin-inline: calc(50% - 50vw);
+  padding: 32px;
+  background: var(--surface);
+}
+
+.dm-hall .back {
+  position: absolute;
+  top: 24px;
+  right: 32px;
+  margin: 0;
+}
+
+.dm-hall .back a {
+  background: var(--surface-2);
+}
+
+.dm-side h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+  line-height: 1.25;
   word-break: auto-phrase;
   --ph: 1;
 }
 
 .dm-pic {
   position: relative;
+  align-self: center;
+  width: min(100vw - 64px - 340px - clamp(28px, 3.5vw, 60px), (max(var(--room), 420px) - 64px) * 4 / 3);
   aspect-ratio: 4 / 3;
-  max-height: calc(max(100vh, 640px) - 384px);
-  margin-inline: auto;
-  width: 100%;
-  max-width: calc((max(100vh, 640px) - 384px) * 4 / 3);
-  border-radius: var(--r-lg);
+  border-radius: 6px;
   overflow: hidden;
 }
 
@@ -70,6 +92,7 @@
 
 .dm-play {
   display: flex;
+  margin-top: 20px;
 }
 
 .dm-play .btn {
@@ -90,16 +113,18 @@
 }
 
 .dm-knob {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0 18px;
+  margin-top: 28px;
 }
 
 .dm-knob label {
   font-family: var(--display);
-  font-size: var(--fs-xl);
+  font-size: var(--fs-lg);
   font-weight: 800;
+}
+
+.dm-knob .btn {
+  width: 100%;
+  margin-top: 18px;
 }
 
 .dm-knob input {
@@ -111,8 +136,8 @@
 }
 
 .dm-ends {
-  grid-column: 2;
   display: flex;
+  gap: 16px;
   justify-content: space-between;
   margin: 0;
   font-size: var(--fs-sm);
@@ -120,33 +145,91 @@
 }
 
 .dm-say {
-  margin: 0;
-  padding: 18px 22px;
-  border-radius: var(--r-md);
-  background: var(--surface);
+  margin: 14px 0 0;
   font-size: var(--fs-lg);
   font-weight: 700;
+  line-height: 1.7;
 }
 
+/* Told: the same words, marked. The place it takes stays the same. */
 .dm-say.is-true {
+  padding: 14px 16px;
+  border-radius: var(--r-md);
   background: var(--hi);
   color: var(--on-hi);
 }
 
-@media (max-width: 760px) {
+@media (max-width: 999px) {
+  .dm-hall {
+    grid-template-columns: minmax(0, 720px);
+    gap: 18px;
+    align-items: start;
+    min-height: 0;
+    padding: 0 24px 28px;
+  }
 
   .dm-pic {
-    max-width: none;
-    max-height: none;
+    justify-self: center;
+    width: min(100vw, (100svh - var(--header-h) - 230px) * 4 / 3);
+    margin-inline: -24px;
+    border-radius: 0;
+  }
+
+  .dm-hall .back {
+    position: static;
+    order: 2;
+  }
+}
+
+@media (max-width: 640px) {
+  .dm-hall {
+    padding-inline: 16px;
+  }
+
+  .dm-pic {
+    margin-inline: -16px;
+  }
+
+  /* Picture, name, what one sees and the knob: all on the first screen of a small phone, so that the words are seen to change. */
+  .dm-hall {
+    gap: 14px;
+  }
+
+  .dm-side h1 {
+    font-size: var(--fs-xl);
+  }
+
+  .dm-say {
+    margin-top: 4px;
+    min-height: 3.2em;
+    font-size: var(--fs-base);
+    line-height: 1.6;
+  }
+
+  .dm-say.is-true {
+    margin-inline: -8px;
+    padding: 6px 8px;
+  }
+
+  .dm-play {
+    margin-top: 10px;
   }
 
   .dm-knob {
+    display: grid;
     grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 14px;
+    margin-top: 6px;
+  }
+
+  .dm-ends {
+    grid-column: 2;
+    margin-top: -10px;
   }
 
   .dm-knob .btn {
     grid-column: 1 / -1;
-    grid-row: 3;
     margin-top: 10px;
   }
 }

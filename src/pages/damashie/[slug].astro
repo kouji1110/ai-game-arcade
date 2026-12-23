@@ -18,24 +18,26 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
 ---
 
 <BaseLayout title={`${trick.title}（だまし絵）`} description={`${trick.see} つまみを動かすと、しかけが見えます。`} image={pic}>
-  <article class="dm" data-dm={trick.slug} data-moves={trick.moves ? '1' : ''} data-solid={trick.solid && JSON.stringify([small(pic, 358, 700), small(joinBase(base, `damashie/${trick.slug}-tane.jpg`), 358, 700)])}>
-    <div class="dm-head">
+  <article class="dm" data-dm={trick.slug} data-moves={trick.moves ? '1' : ''} data-solid={trick.solid && JSON.stringify([small(pic, 390, 1100), small(joinBase(base, `damashie/${trick.slug}-tane.jpg`), 390, 1100)])}>
+    <div class="dm-hall">
+      <div class="dm-pic">
+        <img {...small(pic, 390, 1100)} alt={trick.solid ? trick.see : ''} width="960" height="720" />
+        {!trick.solid && <canvas data-canvas role="img" aria-label={trick.see}></canvas>}
+        {trick.solid && trick.moves && <button type="button" class="btn btn-hi dm-go" data-go hidden>動かす</button>}
+      </div>
       <p class="back"><a href={damashiePath(base)}>← だまし絵</a></p>
-      <h1>{trick.title}</h1>
+      <div class="dm-side">
+        <h1>{trick.title}</h1>
+        <p class="dm-say" role="status" data-say data-see={trick.see} data-truth={trick.truth}>{trick.see}</p>
+        {trick.sound && <div class="dm-play"><button type="button" class="btn" data-play aria-pressed="false">音を出す</button></div>}
+        <div class="dm-knob">
+          <label for="dm-tane">しかけ</label>
+          <input id="dm-tane" type="range" min="0" max="100" value="0" data-tane />
+          <p class="dm-ends" aria-hidden="true"><span>{trick.ends[0]}</span><span>{trick.ends[1]}</span></p>
+          <button type="button" class="btn btn-hi" data-tell>しかけを見る</button>
+        </div>
+      </div>
     </div>
-    <div class="dm-pic">
-      <img {...small(pic, 358, 700)} alt={trick.solid ? trick.see : ''} width="960" height="720" />
-      {!trick.solid && <canvas data-canvas role="img" aria-label={trick.see}></canvas>}
-      {trick.solid && trick.moves && <button type="button" class="btn btn-hi dm-go" data-go hidden>動かす</button>}
-    </div>
-    {trick.sound && <div class="dm-play"><button type="button" class="btn" data-play aria-pressed="false">音を出す</button></div>}
-    <div class="dm-knob">
-      <label for="dm-tane">しかけ</label>
-      <input id="dm-tane" type="range" min="0" max="100" value="0" data-tane />
-      <button type="button" class="btn btn-hi" data-tell>しかけを見る</button>
-      <p class="dm-ends" aria-hidden="true"><span>{trick.ends[0]}</span><span>{trick.ends[1]}</span></p>
-    </div>
-    <p class="dm-say" role="status" data-say data-see={trick.see} data-truth={trick.truth}>{trick.see}</p>
     <details class="lab-why">
       <summary>どうして、だまされる？</summary>
       <div><p>{trick.why}</p><p class="dm-known">名前：{trick.known} ここの絵は、同じしくみで、新しくかいたものです。</p></div>
