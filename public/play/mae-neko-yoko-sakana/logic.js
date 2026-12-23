@@ -61,6 +61,15 @@ export function pieces(b, solid) {
 }
 
 /** Cells of each picture that no cube darkens any more. */
+/**
+ * どちらの影の穴か。was は、けずる前の穴（なければ、いまある穴ぜんぶ）。
+ * @param {{ front: Uint8Array, side: Uint8Array }} now
+ * @param {{ front: Uint8Array, side: Uint8Array } | null} was
+ */
+export function holeSides(now, was = null) {
+  const more = (k) => count(now[k]) > (was ? count(was[k]) : 0);
+  return [more('front') && '前', more('side') && '横'].filter(Boolean).join('と');
+}
 export function holes(b, solid) {
   const front = new Uint8Array(b.front);
   const side = new Uint8Array(b.side);

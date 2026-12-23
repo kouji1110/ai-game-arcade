@@ -10,6 +10,7 @@ export const ERRANDS: Record<string, { say: string; ask: string; limit: number; 
 export function shuffle<T>(list: T[], rng: () => number): T[];
 export function makeNight(rng: () => number, people: number, self?: number): Round[];
 export function settle(round: Round, lifts: Lift[], people: number): { delta: number[]; out: number[]; how: string };
+export function stakes(round: Round, heard?: boolean): [string, number, string][];
 export function stay(t: number): number;
 export function plan(who: string, round: Round, went: number, rng: () => number): Plan;
 export function ranking(score: number[]): number[];

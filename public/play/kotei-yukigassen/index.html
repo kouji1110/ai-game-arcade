@@ -86,16 +86,17 @@
           <h2 id="rulesTitle">遊び方</h2>
           <ol>
             <li>白はちまきの3人を、順番に動かす</li>
-            <li>2マス歩いて、「投げる」などを1つ</li>
+            <li>2マス歩いて、「投げる」などを1つ。雪玉は4マスまで</li>
             <li>2回当たるとアウト。全員倒せば勝ち</li>
           </ol>
-          <p>斜線のマスは、次にねらわれる場所。日が暮れたら、元気の多い組の勝ち。</p>
+          <p>黄色いマスからは、相手に当てられる。斜線のマスは、次にねらわれる。日が暮れたら、元気の多い組の勝ち。</p>
           <p>キーは矢印で選ぶ・Enterで決定・1〜4で行動・Nで次の子・Eで回を終える・Mで音。</p>
           <button class="rules-go" id="rulesGo">とじる</button>
         </div>
       </div>
     </div>
     <script src="photo.js"></script>
+    <script src="why.js"></script>
     <script src="poster.js"></script>
     <script>
       'use strict';
@@ -127,6 +128,7 @@
         canvas.height = ih * dpr;
         // the site's 3:4 frame on a mouse screen keeps the framed layout
         view.tall = ih > iw * (touchOnly ? 1.15 : 1.4);
+        view.side = false;
         if (view.tall) {
           const z = Math.max(1, Math.min(iw / 390, ih / 760)); // tablets: enlarge
           view.w = iw / z;
@@ -141,6 +143,19 @@
           board.cell = Math.min((view.w - 12) / COLS, room / ROWS);
           board.x = (view.w - COLS * board.cell) / 2;
           board.y = view.head + Math.max(2, (room - ROWS * board.cell) * 0.35);
+        } else if (touchOnly && ih < 520 && iw > ih * 1.15) {
+          // 横向きのスマホ: 校庭を左いっぱいに、言葉とボタンを右に
+          view.side = true;
+          const z = Math.max(1, ih / 420);
+          view.w = iw / z;
+          view.h = ih / z;
+          view.k = dpr * z;
+          view.ox = view.oy = 0;
+          view.btnH = 50;
+          view.pad = 8;
+          board.cell = Math.min((view.h - 12) / ROWS, (view.w * 0.5 - 56) / COLS);
+          board.x = 56;
+          board.y = (view.h - ROWS * board.cell) / 2;
         } else {
           view.w = 400;
           view.h = 1600 / 3;
@@ -152,6 +167,9 @@
           board.y = BY / 1.5;
         }
         board.s = board.cell / CELL;
+        view.big = view.tall || view.side; // 文字とボタンを、指の大きさで
+        view.hx = view.side ? board.x + COLS * board.cell + 14 : 0; // 言葉とボタンの場所
+        view.hw = view.w - view.hx - (view.side ? 14 : 0);
       }
       window.addEventListener('resize', resize);
       resize();
@@ -777,14 +795,22 @@
         hint = '自分の組の子をえらぶ';
         if (alive(0).every((k) => k.done)) endPlayerTurn();
       }
+      /** 「投げる」で何が起きるか。届かないなら、そのわけ。 */
+      function throwWhy(u) {
+        const list = throwTargets(u);
+        const reach = list.filter((t) => t.unit).length;
+        const near = alive(1 - u.team).filter((o) => Math.hypot(o.x - u.x, o.y - u.y) <= RANGE + 0.01).length;
+        return yukiThrow({ ammo: u.ammo, reach, near, walls: list.length - reach });
+      }
       function actionButtons() {
         if (state !== 'play' || phase !== 'player') return [];
         if (sel && (sel.step === 'act' || sel.step === 'aim')) {
           const u = sel.u;
+          const t = throwWhy(u);
           return [
-            { id: 'throw', label: '投げる', sub: '雪玉 ' + u.ammo, on: throwTargets(u).length > 0, key: '1' },
-            { id: 'make', label: '雪玉を作る', sub: '＋2', on: u.ammo < u.maxAmmo, key: '2' },
-            { id: 'build', label: '壁を積む', sub: 'となり', on: buildTargets(u).length > 0, key: '3' },
+            { id: 'throw', label: '投げる', sub: t.sub, on: throwTargets(u).length > 0, key: '1', why: t.say },
+            { id: 'make', label: '雪玉を作る', sub: u.ammo < u.maxAmmo ? '＋2（いま' + u.ammo + '）' : 'もう持てない', on: u.ammo < u.maxAmmo, key: '2', why: '雪玉は' + u.maxAmmo + 'つまで。もう持てない' },
+            { id: 'build', label: '壁を積む', sub: buildTargets(u).length ? 'となり' : '場所がない', on: buildTargets(u).length > 0, key: '3', why: 'となりに、積める場所がない' },
             { id: 'wait', label: 'ようすを見る', sub: '', on: true, key: '4' },
           ];
         }
@@ -799,7 +825,7 @@
           sel.step = 'aim';
           sel.mode = 'throw';
           sel.targets = throwTargets(u);
-          hint = '当てる相手（か、くずす壁）をえらぶ';
+          hint = throwWhy(u).say;
         } else if (id === 'build' && buildTargets(u).length) {
           sel.step = 'aim';
           sel.mode = 'build';
@@ -883,12 +909,13 @@
       }
       function buttonRects() {
         const bs = actionButtons();
-        if (view.tall) {
+        if (view.big) {
           const h = view.btnH;
           const bottom = view.h - view.pad;
-          const m = 10;
-          if (bs.length === 1) return bs.map((b) => Object.assign({}, b, { x: m, y: bottom - h - 4, w: view.w - m * 2, h: h + 4 }));
-          const w = (view.w - m * 2 - 8) / 2;
+          const m = view.side ? view.hx : 10;
+          const all = view.side ? view.hw : view.w - 20;
+          if (bs.length === 1) return bs.map((b) => Object.assign({}, b, { x: m, y: bottom - h - 4, w: all, h: h + 4 }));
+          const w = (all - 8) / 2;
           return bs.map((b, i) => Object.assign({}, b, { x: m + (i % 2) * (w + 8), y: bottom - h * 2 - 8 + Math.floor(i / 2) * (h + 8), w, h }));
         }
         const y = 484;
@@ -899,7 +926,7 @@
         return bs.map((b, i) => Object.assign({}, b, { x: 16 + i * (w + gap), y, w, h }));
       }
       function topButtons() {
-        const n = view.tall ? 44 : 34;
+        const n = view.big ? 44 : 34;
         const y = view.tall ? 4 : 4;
         return { sound: { x: view.w - n - 6, y, w: n, h: n }, back: { x: 6, y, w: n, h: n } };
       }
@@ -989,7 +1016,7 @@
           y += 52 + 18;
         }
         out.h = y;
-        out.y = Math.max(view.tall ? 54 : 44, (view.h - y) / 2);
+        out.y = Math.max(view.tall ? 54 : view.side ? 6 : 44, (view.h - y) / 2);
         for (const it of items) it.y += out.y;
         for (const r of [out.start, out.quiet]) if (r) r.y += out.y;
         return out;
@@ -1012,7 +1039,7 @@
         if (state === 'result') return afterResult(inRect(p, panelLayout('result').quiet) ? 'title' : 'go');
         if (state === 'ending') return toTitle();
         if (state !== 'play') return;
-        for (const b of buttonRects()) if (inRect(p, b)) return b.on && pressButton(b.id);
+        for (const b of buttonRects()) if (inRect(p, b)) return void (b.on ? pressButton(b.id) : (hint = b.why));
         const gx = Math.floor((p.x - board.x) / board.cell);
         const gy = Math.floor((p.y - board.y) / board.cell);
         if (inB(gx, gy)) tapCell(gx, gy);
@@ -1106,7 +1133,7 @@
         }
         if (k === 'e' || k === 'E') return pressButton('end');
         const b = actionButtons().find((x) => x.key === k);
-        if (b && b.on) pressButton(b.id);
+        if (b) b.on ? pressButton(b.id) : (hint = b.why);
       });
 
       // ---------- drawing ----------
@@ -1362,10 +1389,13 @@
           for (const p of sel.moves) {
             u.x = p.x;
             u.y = p.y;
-            if (p.danger === undefined) p.danger = threats(0, p.x, p.y);
+            if (p.danger === undefined) {
+              p.danger = threats(0, p.x, p.y);
+              p.hit = throwTargets(u).some((t) => t.unit); // ここからなら、相手に当てられる
+            }
             u.x = ox;
             u.y = oy;
-            shadeCell(p.x, p.y, 'rgba(52,80,122,0.13)');
+            shadeCell(p.x, p.y, p.hit ? 'rgba(255,229,0,0.62)' : 'rgba(52,80,122,0.13)');
             ctx.strokeStyle = 'rgba(52,80,122,0.45)';
             ctx.lineWidth = 2;
             ctx.strokeRect(px(p.x) + 4, py(p.y) + 4, CELL - 8, CELL - 8);
@@ -1383,25 +1413,18 @@
                 ctx.stroke();
               }
               ctx.restore();
-              if (view.tall) {
-                // a number badge stays readable on a small cell
-                const r = 9.5 / board.s;
-                const bx = px(p.x) + CELL - r - 2;
-                const by = py(p.y) + r + 2;
-                ctx.fillStyle = '#c0362b';
-                ctx.beginPath();
-                ctx.arc(bx, by, r, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = '#fff';
-                ctx.font = '800 ' + 14 / board.s + 'px ' + FONT;
-                ctx.textAlign = 'center';
-                ctx.fillText(p.danger, bx, by + 5 / board.s);
-              } else {
-                ctx.fillStyle = C.accent;
-                ctx.font = 'bold 15px ' + FONT;
-                ctx.textAlign = 'right';
-                ctx.fillText('ねらわれ' + p.danger, px(p.x) + CELL - 4, py(p.y) + 18);
-              }
+              // the hint above says what the red number is
+              const r = 9.5 / board.s;
+              const bx = px(p.x) + CELL - r - 2;
+              const by = py(p.y) + r + 2;
+              ctx.fillStyle = '#c0362b';
+              ctx.beginPath();
+              ctx.arc(bx, by, r, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#fff';
+              ctx.font = '800 ' + 14 / board.s + 'px ' + FONT;
+              ctx.textAlign = 'center';
+              ctx.fillText(p.danger, bx, by + 5 / board.s);
             }
           }
         }
@@ -1416,12 +1439,15 @@
             ctx.stroke();
             ctx.setLineDash([]);
           }
-          if (sel.mode === 'throw') {
+        }
+        if (sel && sel.step !== 'move') {
+          // 雪玉の届く輪。「投げる」をえらぶ前から見せる
+          if (sel.step === 'act' || sel.mode === 'throw') {
             ctx.save();
             ctx.beginPath();
             ctx.rect(BX, BY, COLS * CELL, ROWS * CELL);
             ctx.clip();
-            ctx.strokeStyle = 'rgba(52,80,122,0.15)';
+            ctx.strokeStyle = 'rgba(52,80,122,0.34)';
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.arc(px(sel.u.x) + CELL / 2, py(sel.u.y) + CELL / 2, RANGE * CELL, 0, Math.PI * 2);
@@ -1480,7 +1506,7 @@
         ctx.textAlign = 'center';
         for (const f of floaters) {
           ctx.globalAlpha = Math.max(0, 1 - f.t / 1.1);
-          ctx.font = 'bold ' + Math.max(20, view.tall ? 15 / board.s : 0) + 'px ' + FONT;
+          ctx.font = 'bold ' + Math.max(20, view.big ? 15 / board.s : 0) + 'px ' + FONT;
           ctx.fillStyle = f.red ? C.accent : C.ink;
           const half = ctx.measureText(f.text).width / 2;
           const fx = Math.max(BX + half, Math.min(BX + COLS * CELL - half, px(f.x)));
@@ -1495,9 +1521,9 @@
         ctx.fillText(t, x, y);
       }
       function drawHud() {
-        const tall = view.tall;
-        const cx = view.w / 2;
-        const room = view.w - (tall ? 108 : 90);
+        const tall = view.big;
+        const cx = view.hx + view.hw / 2;
+        const room = view.hw - (tall ? 108 : 90);
         ctx.textAlign = 'center';
         ctx.fillStyle = '#fff';
         fitText('第' + NUM[stageIndex] + '戦　' + STAGES[stageIndex].name, cx, tall ? 21 : 14, tall ? 17 : 12.5, room, true);
@@ -1507,15 +1533,15 @@
         fitText((near ? '日暮れ近し　' : '') + round + '回目／' + ROUND_LIMIT + '回' + score, cx, tall ? 43 : 27, tall ? 14 : 10.5, room, false);
         if (state === 'play') {
           let t = hint;
-          if (tall && sel && sel.step === 'move' && phase === 'player') t = '動く場所をえらぶ　赤い数字＝ねらう敵';
+          if (sel && sel.step === 'move' && phase === 'player') t = yukiMove(sel.moves.some((p) => p.hit), sel.moves.some((p) => p.danger));
           const size = tall ? 15 : 10.5;
-          const y = tall ? (view.h < 760 ? 66 : 72) : 40;
+          const y = view.side ? 78 : tall ? (view.h < 760 ? 66 : 72) : 40;
           ctx.font = '800 ' + size + 'px ' + FONT;
-          const w = Math.min(view.w - 12, ctx.measureText(t).width + 12);
+          const w = Math.min(view.hw - 12, ctx.measureText(t).width + 12);
           ctx.fillStyle = '#ffe500';
           ctx.fillRect(cx - w / 2, y - size, w, size * 1.35);
           ctx.fillStyle = '#111';
-          fitText(t, cx, y, size, view.w - 20, true);
+          fitText(t, cx, y, size, view.hw - 20, true);
         }
         drawIcon('back');
         drawIcon('sound');
@@ -1526,12 +1552,14 @@
           rr(b.x, b.y, b.w, b.h, b.wide ? b.h / 2 : tall ? 18 : 12);
           ctx.fill();
           ctx.fillStyle = '#111';
+          ctx.globalAlpha = b.on ? 1 : 0.6;
           const mid = b.y + b.h / 2;
           const ls = tall ? 17 : 12;
           const ss = tall ? 13 : 9.5;
           fitText(b.label, b.x + b.w / 2, b.sub ? mid - 2 : mid + ls * 0.36, ls, b.w - 10, true);
           if (b.sub) {
-            ctx.fillStyle = '#555';
+            ctx.globalAlpha = 1; // 押せないわけは、読めるように
+            ctx.fillStyle = b.on ? '#555' : '#111';
             fitText(b.sub, b.x + b.w / 2, mid + ss + 5, ss, b.w - 10, false);
           }
           if (cursor.on) {
@@ -1546,11 +1574,11 @@
         if (state === 'play' && phase === 'enemy') {
           ctx.fillStyle = '#fff';
           ctx.font = '800 ' + (tall ? 18 : 12) + 'px ' + FONT;
-          ctx.fillText('相手の番……', cx, tall ? view.h - view.pad - view.btnH : 510);
+          ctx.fillText('相手の番……', cx, view.big ? view.h - view.pad - view.btnH : 510);
         }
         // a short key to the picture, only where there is room to spare
         if (tall && state === 'play') {
-          const top = board.y + ROWS * board.cell + 6;
+          const top = view.side ? 92 : board.y + ROWS * board.cell + 6;
           const space = view.h - view.pad - view.btnH * 2 - 8 - top;
           if (space >= 48) {
             ctx.fillStyle = '#c3c8cf';

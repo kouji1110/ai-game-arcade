@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ERRANDS, RIVALS, STOP, TELL, TOGETHER, makeNight, plan, ranking, settle, stay, type Lift, type Round } from '../public/play/kotatsu-kara/logic.js';
+import { ERRANDS, RIVALS, STOP, TELL, TOGETHER, makeNight, plan, ranking, settle, stakes, stay, type Lift, type Round } from '../public/play/kotatsu-kara/logic.js';
 
 function seeded(seed: number) {
   let a = seed * 7919 + 13;
@@ -95,5 +95,34 @@ describe('だれがこたつを出る？ の一晩', () => {
       for (const who of RIVALS) expect(plan(who, bell, 0, rng).go!).toBeGreaterThan(TELL.bell + 0.48);
     }
     expect(Object.values(ERRANDS).every((e) => e.limit >= 5)).toBe(true);
+  });
+});
+
+describe('テーブルに出す点', () => {
+  // The points were only in the rules, read once before nine turns (2026-12-24). What the table says is what settle() pays.
+  it('promises what is paid', () => {
+    for (const id of Object.keys(ERRANDS)) {
+      const round = need({ id });
+      const say = new Map(stakes(round).map(([word, n]) => [word, n]));
+      const one = settle(round, [{ p: 0, t: 2 }], 3).delta;
+      expect(say.get('残る人'), id).toBe(one[1]);
+      expect(say.get('行く人') ?? 0, id).toBe(one[0]);
+      expect(say.get('だれも行かない'), id).toBe(settle(round, [], 3).delta[0]);
+    }
+    for (const kind of ['bell', 'otoshi'] as const) for (const good of [true, false]) {
+      const round: Round = { kind, rings: good ? 2 : 1, real: good, limit: 4, cat: -1 };
+      const paid = settle(round, [{ p: 0, t: 2 }], 3).delta[0];
+      expect(stakes(round, true)).toHaveLength(1);
+      expect(stakes(round, true)[0]![1]).toBe(paid);
+      expect(stakes(round).map(([, n]) => n)[good ? 0 : 1]).toBe(paid);
+    }
+    const last: Round = { kind: 'last', comes: 9, limit: 9, cat: -1 };
+    expect(stakes(last)[0]![1]).toBe(settle(last, [], 2).delta[0]);
+  });
+
+  it('does not say, before it is heard, whether the good thing is real', () => {
+    const say = (r: Partial<Round>) => stakes({ kind: 'bell', limit: 4, cat: -1, ...r });
+    expect(say({ rings: 1 })).toEqual(say({ rings: 2 }));
+    expect(say({ kind: 'otoshi', real: true })).toEqual(say({ kind: 'otoshi', real: false }));
   });
 });

@@ -58,18 +58,18 @@ export function createView(canvas, biggest = 58) {
     // The first page keeps room above and below for its words.
     const h = view.h - view.bottom;
     const m = Math.max(10, Math.min(22, w * 0.03));
-    const label = 26;
+    const label = 32;
     let q;
     let y0;
     let area;
     if (wide) {
       q = Math.min((w * 0.29) / cols, (h * 0.52) / rows);
       y0 = Math.max(m, h * 0.09);
-      area = { x: q * cols * 0.98 + m, y: m + view.top * 0.5, w: w - 2 * (q * cols * 0.98 + m), h: h - view.top * 0.5 - m * 1.4 };
+      area = { x: q * cols * 0.98 + m, y: m + view.top * 0.5, w: w - 2 * (q * cols * 0.98 + m), h: h - view.top * 0.5 - m * 1.4 - (view.top || h > 420 ? 0 : 30) };
     } else {
       q = Math.min((w - 3 * m) / 2 / cols, ((h - view.top) * (h - view.top < 470 ? 0.29 : 0.34)) / rows);
       y0 = m + view.top;
-      area = { x: 0, y: y0 + q * rows + label + 6, w, h: h - (y0 + q * rows + label + 6) - 8 };
+      area = { x: 0, y: y0 + q * rows + label + 6, w, h: h - (y0 + q * rows + label + 6) - (view.top ? 8 : 34) }; // 遊ぶ画面では、下のひとことが、台の札にかからないように
     }
     const pw = q * cols;
     const ph = q * rows;
@@ -163,6 +163,28 @@ export function createView(canvas, biggest = 58) {
     }
   }
 
+  /** 「前」「横」の札。台のふちと、影の名前の横に、同じ形で出す。 */
+  function tag(x, y, word) {
+    const r = view.lay.wide ? 15 : 13;
+    g.fillStyle = ROOM.paper;
+    g.beginPath();
+    g.roundRect(x - r, y - r, r * 2, r * 2, r * 0.55);
+    g.fill();
+    g.fillStyle = '#20161a';
+    g.font = `800 ${r * 1.2}px ${FONT}`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(word, x, y + 1);
+  }
+  /** 台のどちらが前で、どちらが横か。札は、台といっしょに回る。 */
+  function sides() {
+    const { lay } = view;
+    const r = (lay.n * Math.SQRT2 * 0.5 + 0.45) * lay.s;
+    const c = Math.cos(view.yaw);
+    const s = Math.sin(view.yaw);
+    for (const [word, X, Y] of [['前', s, -c], ['横', c, s]]) tag(lay.cx + (X + Y) * HALF * r, lay.cy - (Y - X) * HALF * Math.sin(view.pitch) * r, word);
+  }
+
   function screen(at, axis, pic, solid, state) {
     const { q, pw, ph, n } = view.lay;
     const f = Math.max(5, q * 0.34);
@@ -237,22 +259,29 @@ export function createView(canvas, biggest = 58) {
     g.closePath();
   };
 
-  /** state: { solid, holes, aim, time, still, names, label } */
+  /** state: { solid, holes, aim, time, still, names, sides } */
   view.draw = (state) => {
     if (!block || !view.lay) return;
     const { solid } = state;
     room();
+    if (state.sides) sides();
     const pics = view.screens();
     screen(view.lay.left, 0, pics.left, solid, state);
     screen(view.lay.right, 1, pics.right, solid, state);
-    if (state.names) {
-      g.font = `800 ${view.lay.wide ? 17 : 15}px ${FONT}`;
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
+    if (state.sides) {
       g.globalAlpha = square();
-      g.fillStyle = '#fbeccb';
-      for (const [at, pic] of [[view.lay.left, pics.left], [view.lay.right, pics.right]])
-        g.fillText(state.names(pic.id), at.x + view.lay.pw / 2, at.y + view.lay.ph + (view.lay.wide ? 30 : 23));
+      for (const [at, pic] of [[view.lay.left, pics.left], [view.lay.right, pics.right]]) {
+        const name = state.names?.(pic.id) ?? '';
+        const [x, y] = [at.x + view.lay.pw / 2, at.y + view.lay.ph + (view.lay.wide ? 31 : 26)];
+        g.font = `800 ${view.lay.wide ? 17 : 15}px ${FONT}`;
+        const w = name ? g.measureText(name).width + 8 : 0;
+        g.textAlign = 'left';
+        g.textBaseline = 'middle';
+        g.fillStyle = '#fbeccb';
+        const r = view.lay.wide ? 15 : 13;
+        g.fillText(name, x - (w + r * 2) / 2 + r * 2 + 8, y + 1);
+        tag(x - w / 2, y, pic.cells === block.front ? '前' : '横');
+      }
       g.globalAlpha = 1;
     }
 

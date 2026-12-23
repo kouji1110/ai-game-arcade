@@ -1,4 +1,4 @@
-import { makeBlock, holes, chip, canGlue, count, grade, limitFor, pack, unpack, pieces, index, cellOf, jstYmd, dailyIndex } from './logic.js';
+import { makeBlock, holes, holeSides, chip, canGlue, count, grade, limitFor, pack, unpack, pieces, index, cellOf, jstYmd, dailyIndex } from './logic.js';
 import { PICTURES } from './pictures.js';
 import { STAGES, DAILY } from './forms.js';
 import { createView } from './view.js';
@@ -124,7 +124,7 @@ function start(w) {
   $('marks').innerHTML = [1, 2, 3].map((g) => `<li data-g="${g}">${GRADES[g]}<b>${limitFor(g, w.best)}個</b></li>`).join('');
   go('play');
   update();
-  say(count(solid) < count(block.hull) ? 'つづきから始めます' : '影の形はそのままで、木を減らす。長く押すと奥までけずれます');
+  say(count(solid) < count(block.hull) ? 'つづきから始めます' : '押すと、1個けずれます。影の形は、そのままで');
   if (!read(`${SLUG}:rules`, null)) {
     write(`${SLUG}:rules`, 1);
     help(true);
@@ -164,6 +164,7 @@ function change(next, group) {
   solid = next;
 }
 function cut(i, group = 0) {
+  const before = open;
   const was = open?.total ?? 0;
   const r = chip(block, solid, i);
   if (!r || !count(r.solid)) return;
@@ -179,8 +180,8 @@ function cut(i, group = 0) {
   const now = open?.total ?? 0;
   if (now > was) {
     play('hole');
-    say('影に穴があきました。もどすか、足して直せます', true);
-  } else if (now) say('まだ、影に穴があいています', true);
+    say(`${holeSides(open, before)}の影に穴。もどすか、のりで足して直せます`, true);
+  } else if (now) say(`まだ、${holeSides(open)}の影に穴があいています`, true);
   else if (r.fallen.length) say(`つながりの切れた${r.fallen.length}個が、まとめて落ちました`);
   else say('');
   if (!now && g >= 3 && count(solid) < celebrated) {
@@ -205,7 +206,7 @@ function glue(face) {
   change(next, 0);
   play('glue');
   update();
-  say(open ? 'まだ、影に穴があいています' : '', !!open);
+  say(open ? `まだ、${holeSides(open)}の影に穴があいています` : '', !!open);
 }
 function glueSpot(face) {
   const c = cellOf(block, face.i);
@@ -224,7 +225,7 @@ function undo() {
   view.falling = [];
   play('undo');
   update();
-  say(open ? 'まだ、影に穴があいています' : '', !!open);
+  say(open ? `まだ、${holeSides(open)}の影に穴があいています` : '', !!open);
 }
 
 let drill = null;
@@ -239,7 +240,9 @@ function startDrill(face) {
     const i = inside ? index(block, at.x, at.y, at.z) : -1;
     if (i < 0 || !solid[i]) return stopDrill();
     if (needed(i)) {
-      say(drill.cut ? '影に要る木の手前で、止まりました' : 'この木は、影に要ります', !drill.cut);
+      const after = chip(block, solid, i);
+      const side = after ? holeSides(holes(block, after.solid), open) : '';
+      say(drill.cut ? `${side ? `${side}の` : ''}影に要る木の手前で、止まりました` : `この木は、${side ? `${side}の` : ''}影に要ります`, !drill.cut);
       if (!drill.cut) play('no');
       return stopDrill();
     }
@@ -506,7 +509,7 @@ $('reset').addEventListener('click', () => {
 });
 $('done').addEventListener('click', () => {
   if ($('done').getAttribute('aria-disabled') === 'false') return finish();
-  if (open) return say('影に穴があいています。「もどす」か「のりで足す」でふさぎましょう', true);
+  if (open) return say(`${holeSides(open)}の影に穴があいています。「もどす」か「のりで足す」でふさぎましょう`, true);
   say(`${limitFor(1, work.best)}個まで減らすと「できた」になります。影の形は、そのままで`);
 });
 $('help').addEventListener('click', () => help(true));
@@ -551,7 +554,7 @@ $('sound').addEventListener('click', () => {
 
 /* ---------- 動かす ---------- */
 function drawNow() {
-  view.draw({ solid, holes: open, aim, time, still: calm.matches, names: screen === 'title' ? null : nameOf });
+  view.draw({ solid, holes: open, aim, time, still: calm.matches, sides: true, names: screen === 'title' ? null : nameOf });
 }
 let last = 0;
 let hold = 0;

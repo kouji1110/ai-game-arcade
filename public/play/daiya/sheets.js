@@ -157,10 +157,10 @@ window.DaiyaSheets = function (api) {
   function firstRules(go, practice) {
     show(
       '<h2 id="sheetTitle">きまりは3つ</h2><ol class="how">' +
-        '<li><b>1</b><span>線を左右に動かして、発車の時刻をずらす（7:00〜7:30 のあいだ）</span></li>' +
+        '<li><b>1</b><span>斜めの線は、電車1本ぶん。左右に動かすと、発車の時刻が変わる</span></li>' +
         '<li><b>2</b><span>乗りかえは、着いたすぐあとの「黄色い帯」の中で、次の電車が出るようにする</span></li>' +
         '<li><b>3</b><span>乗りかえが全部つながれば、ダイヤ完成</span></li>' +
-        '</ol><div class="btns"><button class="btn primary" data-act="go">はじめる</button><button class="btn plain" data-act="practice">れんしゅうの1問をしてから</button></div>',
+        '</ol><div class="btns"><button class="btn primary" data-act="practice">れんしゅうの1問から</button><button class="btn" data-act="go">れんしゅうなしで、はじめる</button></div>',
       { go: go, practice: practice },
       { mid: true, dismiss: () => {} },
     );

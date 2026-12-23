@@ -62,3 +62,23 @@ describe('daiya generator', () => {
     expect(Date.now() - t0).toBeLessThan(2000);
   });
 });
+
+describe('the sample train', () => {
+  it('stands at each station at the minute the line says, and waits before and after', () => {
+    // Nobody could tell that a slanting line is a train: until the first touch, one runs along it (2026-12-24).
+    const p = L.tutorial();
+    p.lines.forEach((line: { stops: { st: number; off: number }[] }, k: number) => {
+      const start = p.start[k];
+      line.stops.forEach((s, i) => {
+        const w = L.whereAt(line, start, start + s.off);
+        expect(w.at).toBe(s.st);
+        expect(w.out).toBe(i > 0);
+      });
+      const [a, b] = line.stops as [{ st: number; off: number }, { st: number; off: number }];
+      const half = L.whereAt(line, start, start + b.off / 2);
+      expect(half.at).toBeCloseTo((a.st + b.st) / 2);
+      expect(L.whereAt(line, start, start - 5)).toEqual({ at: a.st, out: false });
+      expect(L.whereAt(line, start, L.lineEnd(line, start) + 1)).toEqual({ at: line.stops.at(-1)!.st, out: false });
+    });
+  });
+});

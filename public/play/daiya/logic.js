@@ -61,6 +61,16 @@
     for (let i = 0; i < line.stops.length; i++) if (line.stops[i].st === st) return start + line.stops[i].off;
     return -1;
   }
+  /** 時刻 m に、電車がどこにいるか。at は駅の番号（駅のあいだなら小数）、out は走っているか。 */
+  function whereAt(line, start, m) {
+    const s = line.stops;
+    const t = m - start;
+    if (t <= 0) return { at: s[0].st, out: false };
+    for (let i = 1; i < s.length; i++) {
+      if (t <= s[i].off) return { at: s[i - 1].st + ((s[i].st - s[i - 1].st) * (t - s[i - 1].off)) / (s[i].off - s[i - 1].off), out: true };
+    }
+    return { at: s[s.length - 1].st, out: false };
+  }
   const lineEnd = (line, start) => start + line.stops[line.stops.length - 1].off;
 
   /** 乗りかえ t = { a, b, st, min, max } は、b が st を出る時刻 − a が st に着く時刻 が min〜max のとき満たされる。 */
@@ -332,7 +342,7 @@
   }
 
   const api = {
-    mulberry32, hash32, generate, tutorial, countSolutions, listSolutions, unmet, transferOk, transferGap, deadlineOk, timeAt, lineEnd,
+    mulberry32, hash32, generate, tutorial, countSolutions, listSolutions, unmet, transferOk, transferGap, deadlineOk, timeAt, lineEnd, whereAt,
     clock, transferText, deadlineText, TIERS, MAX_TIER, LINES, SPAN, RANGE,
   };
   root.DaiyaLogic = api;

@@ -1,4 +1,4 @@
-import { CHORES, ERRANDS, RIVALS, STOP, TELL, TOGETHER, makeNight, plan, ranking, settle, stay } from './logic.js';
+import { CHORES, ERRANDS, RIVALS, STOP, TELL, TOGETHER, makeNight, plan, ranking, settle, stakes, stay } from './logic.js';
 import { PEOPLE, head, kotatsu, layout, scene } from './draw.js';
 
 const SLUG = 'kotatsu-kara';
@@ -69,6 +69,7 @@ function newGame(solo) {
 }
 
 function phase(name) {
+  stake([]);
   S.phase = name;
   S.at = 0;
   S.beat = 0;
@@ -90,6 +91,7 @@ function begin() {
   S.lifts = [];
   S.plans = S.who.map((id, i) => (S.solo && i ? plan(id, r, S.went[i], rng) : null));
   S.motherHeard = false;
+  stake(stakes(r));
   if (r.kind === 'need') {
     const e = ERRANDS[r.id];
     say(e.say, e.ask, true);
@@ -120,10 +122,12 @@ function tickCall(dt) {
   if (every && S.at - S.beat * every > every) { S.beat++; if (r.id === 'yakan') sfx.kettle(Math.min(1, S.at / r.limit)); else sfx.ring(); }
   if (r.kind === 'bell' && !S.beat && S.at >= TELL.bell) {
     S.beat = 1;
+    stake(stakes(r, true));
     if (r.rings === 2) { sfx.bell(); say('ピンポーン、ピンポーン', '', true); } else say('ピンポーン', '1回だけ');
   }
   if (r.kind === 'otoshi' && !S.beat && S.at >= TELL.otoshi) {
     S.beat = 1;
+    stake(stakes(r, true));
     if (r.real) { sfx.good(); say('お年玉だよ！', '', true); } else say('お年玉は、まだ先でしょ', '');
   }
   // 1人用の3人
@@ -168,6 +172,7 @@ function tickLast() {
 function resolve() {
   const r = S.rounds[S.idx], res = settle(r, S.lifts, S.n);
   S.how = res.how;
+  stake([]);
   S.word.fill('');
   S.phase = 'out';
   S.at = 0;
@@ -183,9 +188,9 @@ function resolve() {
   (ok ? sfx.good : sfx.bad)();
   if (r.kind === 'need') {
     const e = ERRANDS[r.id], did = names.filter((_, k) => res.out[k] !== r.cat);
-    if (res.how === 'one') say(`行ったのは、${did[0]}`, e.back ?? '残った人は、ぬくぬく');
-    else if (res.how === 'both') say(did.length > 2 ? `${did.length}人で行った` : `${did.join('と')}が、いっしょに行った`, '1人で、よかったのに');
-    else if (res.how === 'none') say('だれも行かなかった', e.none);
+    if (res.how === 'one') say(`行ったのは、${did[0]}`, `${e.back ? `${e.back}。` : ''}残った人に＋2点`);
+    else if (res.how === 'both') say(did.length > 2 ? `${did.length}人で行った` : `${did.join('と')}が、いっしょに行った`, '1人でよかった。出た人は−1点');
+    else if (res.how === 'none') say('だれも行かなかった', `${e.none}。全員−2点`);
     else say('ねこが起きた', did.length ? `用事は、${did[0]}がすませた` : 'しかも、用事はそのまま');
     if (res.how === 'one' || res.how === 'both' || did.length) { if (r.id === 'mikan') { S.mikans = 3; S.item[res.out[0]] = '#e0892a'; } else S.item[res.out[0]] = { touyu: '#c23a2e' }[r.id] ?? null; } else if (r.id === 'mikan') S.mikans = 1;
   } else if (res.how === 'parcel') { say(`${first}が、いちばん`, '2回鳴らすのは、宅配便。カニが来た'); S.item[res.out[0]] = '#c79a5b'; }
@@ -267,6 +272,16 @@ function resize() {
     const y = b.y + b.h / 2 - 22;
     Object.assign($('home').style, { left: `${b.x - 51}px`, top: `${y}px` });
     Object.assign($('sound').style, { left: `${b.x + b.w + 7}px`, top: `${y}px` });
+  }
+}
+/** 何点になるかの札。入りきらないときは、上のひとことを引っこめ、言いかたを短くし、さいごに3つめをはずす。 */
+const TIGHT = ['tight', 'tiny', 'least'];
+function stake(list) {
+  for (const id of ['sayA', 'sayB']) {
+    const el = $(id);
+    el.querySelector('p').innerHTML = list.map(([word, n, short]) => `<i><s>${word}</s><em>${short}</em><u class="${n < 0 ? 'minus' : ''}">${n > 0 ? `＋${n}` : `−${-n}`}</u></i>`).join('');
+    el.classList.remove(...TIGHT);
+    if (list.length) requestAnimationFrame(() => { for (const k of TIGHT) if (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) el.classList.add(k); });
   }
 }
 function say(big, small, hot = false) {

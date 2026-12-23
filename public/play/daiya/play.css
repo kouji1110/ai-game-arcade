@@ -172,6 +172,40 @@
   font-weight: 700;
   text-anchor: middle;
 }
+.dia .ax {
+  font-size: 13px;
+  fill: var(--sub);
+}
+.dia .axl {
+  fill: none;
+  stroke: var(--sub);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* 見本: 時刻の線と、走る電車 */
+#run {
+  pointer-events: none;
+}
+.nowl {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+.nowb {
+  fill: var(--ink);
+}
+.dia .nowt {
+  fill: var(--bg);
+  font-size: 12.5px;
+  text-anchor: middle;
+}
+.car {
+  stroke: var(--card);
+  stroke-width: 1.6;
+}
+.carw {
+  fill: var(--card);
+}
 .dia .sn {
   font-size: 12px;
   text-anchor: end;
@@ -342,8 +376,15 @@
 .lines[style*='--lc: 2'] .smp {
   display: none;
 }
-.lines[style*='--lc: 2'] .lname span {
-  font-size: 11px;
+.lname em {
+  font-style: normal;
+}
+.lname u {
+  text-decoration: none;
+}
+/* 2列のときは、せまいスマホで「発車」がボタンにかくれるので、線の名前だけに */
+.lines[style*='--lc: 2'] .lname u {
+  display: none;
 }
 .lname b {
   font-size: 15px;
@@ -622,6 +663,26 @@
 #app.wide .tr-wrap {
   grid-area: tr;
   margin-top: 0;
+}
+#app.wide.short[data-screen='play'] #play {
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  grid-template-areas: 'bar bar' 'dia coach' 'dia lines' 'dia tr' 'dia actions';
+}
+#app.wide.short .left {
+  display: contents;
+}
+#app.wide.short .dia {
+  grid-area: dia;
+  align-self: start;
+}
+#app.wide.short .lines {
+  grid-area: lines;
+}
+#app.wide.short .coach {
+  min-height: 0;
+}
+#app.wide.short .tr-wrap {
+  margin-top: 6px;
 }
 #app.wide .toast {
   left: 28%;

@@ -107,6 +107,17 @@ export function settle(round, lifts, people) {
   return { delta, out, how: woke ? 'cat' : useful.length > 1 ? 'both' : 'one' };
 }
 
+/** その回に、だれが何点になるか。テーブルに出す [ひとこと, 点, せまいときのひとこと]。heard は、チャイムの数や「お年玉」のつづきが分かったあと。 */
+export function stakes(round, heard = false) {
+  if (round.kind === 'need') {
+    const { gift } = ERRANDS[round.id];
+    return [['残る人', 2, '残る'], ['だれも行かない', -2, '0人なら'], ...(gift ? [['行く人', gift, '行く']] : [])];
+  }
+  if (round.kind === 'last') return [['見つかる', -4, '見つかる']];
+  if (heard) return [(round.kind === 'bell' ? round.rings === 2 : round.real) ? ['いちばん早い人', 3, '早い人'] : ['出た人', -2, '出た人']];
+  return round.kind === 'bell' ? [['2回なら、早い人', 3, '2回'], ['1回なら、出た人', -2, '1回']] : [['ほんとうなら、早い人', 3, '本当'], ['うそなら、出た人', -2, 'うそ']];
+}
+
 /** 最後の回: いた時間の点。1.5秒で1点。 */
 export function stay(t) {
   return Math.min(9, Math.floor(Math.max(0, t) / 1.5));

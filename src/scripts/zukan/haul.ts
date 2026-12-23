@@ -21,6 +21,8 @@ export function haul(root: HTMLElement, signal: AbortSignal) {
     const eye = scrollY + innerHeight * 0.55;
     const text = list.reduce((sum, s) => sum + s.m * Math.max(0, Math.min(1, (eye - s.y) / s.h)), 0).toFixed(1);
     if (text !== shown) num.textContent = shown = text;
+    // The last ground tells the whole length in words: the small sign goes.
+    meter.classList.toggle('is-over', scrollY + innerHeight * 0.8 > grounds.at(-1)!.y);
     const now = grounds.findLast((g) => g.y <= scrollY + 40) ?? grounds[0]!;
     if (document.body.style.getPropertyValue('--mu-now') !== now.ground) document.body.style.setProperty('--mu-now', now.ground);
   };

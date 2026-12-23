@@ -526,6 +526,11 @@ html[data-text='large'] .live-next {
 }
 
 @media (max-width: 760px) {
+  /* 「ぜんぶAIが作りました」 says it. */
+  .footer-note {
+    display: none;
+  }
+
   .site-footer {
     padding: 40px 0 32px;
   }

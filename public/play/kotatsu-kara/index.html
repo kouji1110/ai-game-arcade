@@ -33,8 +33,8 @@
 
       <section id="play" aria-label="こたつ">
         <canvas id="room" role="img" aria-label="真上から見たこたつ"></canvas>
-        <div class="say" id="sayA"><b></b><span></span></div>
-        <div class="say far" id="sayB" aria-hidden="true"><b></b><span></span></div>
+        <div class="say" id="sayA"><b></b><span></span><p></p></div>
+        <div class="say far" id="sayB" aria-hidden="true"><b></b><span></span><p></p></div>
         <button class="icon" id="home" type="button" aria-label="やめて、はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
         <button class="icon" id="sound" type="button" aria-pressed="true" aria-label="音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg></button>
         <p id="live" role="status"></p>
@@ -54,10 +54,10 @@
         <div class="card" role="dialog" aria-modal="true" aria-labelledby="hTitle">
           <h2 id="hTitle">指を置いているあいだ、こたつの中</h2>
           <ul>
-            <li><b>用事</b>がきたら、<b>1人だけ</b>指をはなす。残った人は<i>＋2点</i>。だれも行かないと、全員<i>−2点</i>。</li>
-            <li><b>2人いっしょに</b>出てしまうと、出た人は<i>−1点</i>。</li>
-            <li><b>いいもの</b>がきたら、早い者勝ちで<i>＋3点</i>。ただし、いいものとは限りません。</li>
-            <li>1人10点から、ぜんぶで9回。最後は、<b>母さんの見まわり</b>。ねばるほど点。見つかると<i>−4点</i>。</li>
+            <li><b>用事</b>がきたら、<b>1人だけ</b>指をはなす。残った人が得。だれも行かないと、全員が損。</li>
+            <li><b>いいもの</b>がきたら、早い者勝ち。</li>
+            <li>ぜんぶで9回。最後は、<b>母さんの見まわり</b>。見つかる前に出る。</li>
+            <li>何点になるかは、そのたびにテーブルに出ます。</li>
           </ul>
           <p id="hKeys"></p>
           <button class="btn main" id="hClose" type="button">こたつに入る</button>

@@ -81,6 +81,8 @@
 
   .top-copy .top-lead,
   .home-books li:nth-child(n + 4),
+  .home-tools li:nth-child(n + 4),
+  .ai-recent,
   .td li small,
   .home-new i,
   .home-read .tl-lines p + p {
@@ -107,12 +109,41 @@
     display: -webkit-box;
     overflow: hidden;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 4;
+    -webkit-line-clamp: 3;
   }
 
   .home-read .tl-side {
     grid-column: 1 / -1;
     padding: 14px 16px 16px;
+  }
+
+  .big ~ .home-section {
+    margin-top: 44px;
+  }
+
+  /* Three tools in a row, like the posters and the books above them. */
+  .big ~ .home-section .home-tools {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .big ~ .home-section .home-tools a {
+    gap: 6px;
+  }
+
+  .big ~ .home-section .home-tools img {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--r-sm);
+  }
+
+  .big ~ .home-section .home-tools strong {
+    font-size: var(--fs-sm);
+  }
+
+  /* The map needs no heading of its own: the card says it. */
+  .home-find .sec-head {
+    display: none;
   }
 
   /* The map's card: the name on the left, a corner of the town on the right. */

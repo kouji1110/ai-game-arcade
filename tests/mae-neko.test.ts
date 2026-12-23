@@ -1,6 +1,6 @@
 /** 前はねこ、横はさかな: every work can be done as light as the page says, and pieces fall as they should. */
 import { describe, expect, it } from 'vitest';
-import { canGlue, chip, count, dailyIndex, grade, holes, index, limitFor, makeBlock, pack, pieces, unpack } from '../public/play/mae-neko-yoko-sakana/logic.js';
+import { canGlue, chip, count, dailyIndex, grade, holeSides, holes, index, limitFor, makeBlock, pack, pieces, unpack } from '../public/play/mae-neko-yoko-sakana/logic.js';
 import { DAILY, STAGES } from '../public/play/mae-neko-yoko-sakana/forms.js';
 
 interface Work { front: string; side: string; best: number; form: string }
@@ -41,5 +41,24 @@ describe('rules', () => {
   });
   it('the day picks a work, the first day the first one', () => {
     expect([dailyIndex('2026-12-23', 120), dailyIndex('2026-12-25', 120), dailyIndex('2027-04-22', 120)]).toEqual([0, 2, 0]);
+  });
+});
+
+describe('which shadow has the hole', () => {
+  it('names the front, the side or both, and only what the last cut opened', () => {
+    // 「影に穴」 did not say which of the two shadows, nor which side of the table is the front (2026-12-24).
+    const b = makeBlock('neko', 'sakana');
+    const none = holes(b, new Uint8Array(b.hull));
+    expect(holeSides(none)).toBe('');
+    const with1 = (key: 'front' | 'side', from = none) => {
+      const more = { front: new Uint8Array(from.front), side: new Uint8Array(from.side), total: from.total + 1 };
+      more[key][0] = 1;
+      return more;
+    };
+    const front = with1('front');
+    expect(holeSides(front)).toBe('前');
+    expect(holeSides(with1('side'))).toBe('横');
+    expect(holeSides(with1('side', front))).toBe('前と横');
+    expect(holeSides(with1('side', front), front)).toBe('横');
   });
 });

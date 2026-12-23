@@ -55,7 +55,7 @@
           <ol>
             <li>おしているあいだ、糸を引く。はなすと、ゆるむ</li>
             <li>突風の前にはゆるめて、風が止んだら引く</li>
-            <li>稲わら・旗・煙・カラスで、風を読む</li>
+            <li>風は、左から来る。煙や旗が動いたら、2秒くらいで凧に届く</li>
           </ol>
           <p>小刻みに何度も引くと、糸が張りつめる。元日・二日・三日の3回で、高く長くあげるほど点が入ります。</p>
           <p>キーは Space か ↑ でおす。M で音。</p>
@@ -121,6 +121,16 @@
           s += e.amp * (u < 0.3 ? smooth(u / 0.3) : smooth((1 - u) / 0.7));
         }
         return Math.max(0.05, s);
+      }
+      // はじめての元日だけ見せる手本: つぎに凧へ届く、ふだんとちがう風。
+      // wait は届くまでの秒（0 なら、いま吹いている）。左の景色ほど早く動くのは、この風が左から来るから。
+      function nextWind(w, t, ahead) {
+        for (const e of w.events) {
+          if (t < e.t0 - ahead) return null;
+          if (t < e.t0) return { gust: e.gust, wait: e.t0 - t };
+          if (t < e.t0 + e.dur * 0.7) return { gust: e.gust, wait: 0 };
+        }
+        return null;
       }
       function newKite() {
         return { alt: 14, v: 0, T: 0.1, overT: 0, score: 0, t: 0, over: null, h: false };
@@ -1327,6 +1337,41 @@
         center(label, cy + size * 0.35, size, u.onHi, true);
       }
 
+      function pillText(s, x, y, size, fill, ink) {
+        ctx.font = `800 ${size}px ${SERIF}`;
+        const w = ctx.measureText(s).width + size * 1.4;
+        const h = size * 1.8;
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2);
+        ctx.fill();
+        ctx.fillStyle = ink;
+        ctx.textAlign = 'center';
+        ctx.fillText(s, x, y + size * 0.36);
+      }
+      /** はじめての元日だけ: 左から来る風の先頭に札を付けて、凧に届く前に、することを言う。 */
+      function drawWindLesson() {
+        if (KIDS || best > 0 || dayIndex > 0 || state !== 'playing') return;
+        const n = nextWind(wind, g.t, 2.4);
+        const size = upright ? 25 : 20;
+        if (!n) return void (g.T > 0.74 && pillText('糸が、赤い線をこえると切れる', CX, 562, size, '#c0392b', '#ffffff'));
+        if (n.wait > 0) {
+          const x = X0 - n.wait * GUST_SPEED;
+          ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+          ctx.lineWidth = n.gust ? 5 : 3;
+          ctx.lineCap = 'round';
+          for (const [dy, len] of [[0, 60], [26, 84], [54, 52]]) {
+            ctx.beginPath();
+            ctx.moveTo(x - len, 398 + dy);
+            ctx.quadraticCurveTo(x - len / 2, 390 + dy, x, 398 + dy);
+            ctx.stroke();
+          }
+          ctx.lineCap = 'butt';
+          pillText(n.gust ? '強い風 →' : '弱い風 →', Math.max(LX + 70, x), 356, size, '#ffffff', '#26304d');
+        }
+        const say = n.wait > 0 ? (n.gust ? '左から、強い風。はなして待つ' : '左から、弱い風。おして引く') : n.gust ? 'いまは、はなす' : 'いま、おして引く';
+        pillText(say, CX, 562, upright ? 27 : 20, n.wait > 0 ? '#26304d' : '#ffe14d', n.wait > 0 ? '#ffffff' : '#0f1014');
+      }
       function drawBanner() {
         const t = stateT;
         if (state !== 'playing' || t > 2.6) return;
@@ -1361,7 +1406,7 @@
         ctx.strokeText(msg, CX, 250);
         ctx.fillStyle = '#26304d';
         ctx.fillText(msg, CX, 250);
-        const cause = KIDS ? '' : g.over === 'snap' ? '強く引きすぎました' : g.over === 'fall' ? '押して糸を引くと、上がります' : '';
+        const cause = KIDS ? '' : g.over === 'snap' ? '強い風の中で、引きすぎました' : g.over === 'fall' ? '押して糸を引くと、上がります' : '';
         if (cause) {
           ctx.font = `800 24px ${SERIF}`;
           ctx.strokeText(cause, CX, 294);
@@ -1570,6 +1615,7 @@
 
         if (state === 'playing') {
           drawHUD(d);
+          drawWindLesson();
           drawBanner();
         } else if (state === 'ending') {
           drawHUD(d);

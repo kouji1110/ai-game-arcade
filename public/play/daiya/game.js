@@ -32,7 +32,7 @@
   const VW = 360;
   const PL = 50;
   const PR = 12;
-  const TOP = 28;
+  const TOP = 44; // 上の2行は、軸の名前と、時刻の数字
   let RH = 46;
   const ppm = (VW - PL - PR) / L.SPAN;
   const gx = (m) => PL + m * ppm;
@@ -172,6 +172,8 @@
     layout();
     update();
     setScreen('play');
+    runAt = 0;
+    requestAnimationFrame(run);
   }
   function renderBar() {
     const g = game;
@@ -325,7 +327,7 @@
     linesEl.innerHTML = p.lines
       .map((ln, k) =>
         '<div class="lrow" data-k="' + k + '" style="--c:var(--l' + k + ')">' +
-          '<button class="lname" data-k="' + k + '" aria-label="' + ln.name + 'をえらぶ"><i>' + ln.name.charAt(0) + '</i><span>' + ln.name + ' 発車<b data-t></b></span>' + sample(k) + '</button>' +
+          '<button class="lname" data-k="' + k + '" aria-label="' + ln.name + 'をえらぶ"><i>' + ln.name.charAt(0) + '</i><span><em>' + ln.name + '<u> 発車</u></em><b data-t></b></span>' + sample(k) + '</button>' +
           '<span class="lockmark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg><span>固定</span></span>' +
           '<button class="st" data-k="' + k + '" data-d="-1" aria-label="' + ln.name + 'を1分はやく"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>' +
           '<button class="st" data-k="' + k + '" data-d="1" aria-label="' + ln.name + 'を1分おそく"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>' +
@@ -347,8 +349,10 @@
     for (let m = 0; m <= L.SPAN; m += 5) {
       const big = m % 10 === 0;
       o += '<line class="gl' + (big ? '' : ' m') + '" x1="' + gx(m) + '" x2="' + gx(m) + '" y1="' + (TOP - 8) + '" y2="' + (H - 12) + '"/>';
-      if (big) o += '<text class="tm" x="' + Math.min(gx(m), VW - 17) + '" y="13">' + L.clock(m) + '</text>';
+      if (big) o += '<text class="tm" x="' + Math.min(gx(m), VW - 17) + '" y="29">' + L.clock(m) + '</text>';
     }
+    // 軸の名前: 縦が駅、横が時刻
+    o += '<text class="ax" x="' + (PL - 26) + '" y="29" text-anchor="end">駅</text><text class="ax" x="' + (PL - 10) + '" y="13">時刻　右へ行くほど、あと</text><path class="axl" d="M' + (PL + 152) + ' 8.5H' + (VW - 22) + 'm-5 -4 5 4-5 4"/>';
     for (let i = 0; i < S_; i++) {
       o += '<line class="gl h" x1="' + (PL - 4) + '" x2="' + gx(L.SPAN) + '" y1="' + gy(i) + '" y2="' + gy(i) + '"/>';
       o += '<text class="sn" x="' + (PL - 8) + '" y="' + (gy(i) + 4.2) + '">' + esc(p.stations[i]) + '</text>';
@@ -423,8 +427,58 @@
       }
       hits += '<path class="hit" data-k="' + k + '" d="' + d + '"/>';
     });
-    o += badges + hits;
+    o += badges + times(p) + hits;
     svg.innerHTML = o;
+  }
+  /** れんしゅうの乗りかえと、一覧でえらんだ乗りかえに、「7:25着」「7:28発」と書く。 */
+  function times(p) {
+    const i = cur.focus >= 0 ? cur.focus : game.mode === 'tutorial' ? 0 : -1;
+    const t = p.transfers[i];
+    if (!t || cur.solved) return '';
+    const arr = L.timeAt(p.lines[t.a], cur.starts[t.a], t.st);
+    const dep = L.timeAt(p.lines[t.b], cur.starts[t.b], t.st);
+    const y = gy(t.st) + 27;
+    const one = (m, word, k, left) => '<text class="stime" style="fill:var(--l' + k + ')" x="' + (gx(m) + (left ? 9 : -9)) + '" y="' + y + '" text-anchor="' + (left ? 'end' : 'start') + '">' + L.clock(m) + word + '</text>';
+    return one(arr, '着', t.a, arr <= dep) + one(dep, '発', t.b, arr > dep);
+  }
+
+  // ---------- 見本: 電車が走る ----------
+  // まだ1問も解いていない人には、さわるまで、時刻の線と電車を左から右へ走らせる。斜めの線が電車だと分かるように
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let runAt = 0;
+  function place(k, m) {
+    const ln = cur.puzzle.lines[k];
+    const w = L.whereAt(ln, cur.starts[k], m);
+    return w.out ? [gx(m), gy(w.at)] : null;
+  }
+  function run(now) {
+    const on = cur && !cur.solved && !cur.moves && !drag && !calm && app.dataset.screen === 'play' && (game.mode === 'tutorial' || (!K.loadBest() && !K.loadDays().length));
+    let el = $('run');
+    if (!on) {
+      if (el) el.remove();
+      runAt = 0;
+      return;
+    }
+    requestAnimationFrame(run);
+    if (S.isOpen()) return;
+    if (!runAt) runAt = now + 500;
+    const last = Math.max(...cur.puzzle.lines.map((ln, k) => L.lineEnd(ln, cur.starts[k]))) + 3;
+    const m = Math.max(0, ((now - runAt) / 1000) * 7) % (last + 9);
+    if (!el) {
+      el = document.createElementNS(NS, 'g');
+      el.id = 'run';
+      svg.appendChild(el);
+    }
+    if (m > last) return void (el.style.opacity = 0);
+    el.style.opacity = 1;
+    const x = gx(m);
+    const bottom = gy(cur.puzzle.stations.length - 1) + 12;
+    const tx = Math.min(x, VW - 20);
+    el.innerHTML = '<path class="nowl" d="M' + x.toFixed(1) + ' ' + (TOP - 8) + 'V' + bottom + '"/><rect class="nowb" x="' + (tx - 19) + '" y="17" width="38" height="17" rx="8.5"/><text class="nowt" x="' + tx + '" y="29.5">' + L.clock(Math.floor(m)) + '</text>' +
+      cur.puzzle.lines.map((_, k) => {
+        const at = place(k, m);
+        return at && '<g transform="translate(' + at[0].toFixed(1) + ' ' + at[1].toFixed(1) + ')"><rect class="car" x="-10" y="-7" width="20" height="13" rx="3.5" style="fill:var(--l' + k + ')"/><path class="carw" d="M-6 -3h4v4h-4zM2 -3h4v4h-4z"/></g>';
+      }).filter(Boolean).join('');
   }
 
   function update(skipSolve) {
@@ -455,9 +509,9 @@
       p.transfers
         .map((t, i) => {
           const g = L.transferGap(p, t, cur.starts);
-          const now = ok[i] ? 'つながった' : g < 0 ? -g + '分前に出ている' : g < t.min ? (g ? g + '分では足りない' : '同時で乗れない') : g + '分は待ちすぎ';
+          const now = ok[i] ? 'つながった' : g < 0 ? p.lines[t.b].name + 'は、' + -g + '分前に出た' : g < t.min ? (g ? g + '分では足りない' : '同時で乗れない') : g + '分は待ちすぎ';
           return '<li data-i="' + i + '" class="' + (ok[i] ? 'ok' : '') + (cur.focus === i ? ' focus' : '') + '"><span class="num">' + (i + 1) + '</span><span class="tx">' +
-            esc(p.stations[t.st]) + 'で <em>' + p.lines[t.a].name + '→' + p.lines[t.b].name + '</em><br>乗りかえに ' + (t.min === t.max ? t.min + '分' : t.min + '〜' + t.max + '分') + '</span><span class="now">' + now + '</span></li>';
+            esc(p.stations[t.st]) + 'で <em>' + p.lines[t.a].name + '→' + p.lines[t.b].name + '</em><br>' + (t.min === t.max ? '乗りかえ ちょうど' + t.min + '分' : '乗りかえに ' + t.min + '〜' + t.max + '分') + '</span><span class="now">' + now + '</span></li>';
         })
         .join('') +
       p.deadlines
@@ -693,7 +747,10 @@
     const W = window.innerWidth;
     const H = window.innerHeight;
     const wide = W >= 680 && W / H >= 1.2;
+    // 横向きのスマホ: 図の下に線の行を置くと、下のボタンの下にもぐるので、右の列へ
+    const short = wide && H < 520;
     app.classList.toggle('wide', wide);
+    app.classList.toggle('short', short);
     if (!cur) return;
     const p = cur.puzzle;
     const colW = wide ? ((Math.min(W, 1000) - 48) * 1.15) / 2.15 : Math.min(W, 560) - 24;
@@ -701,12 +758,12 @@
     const linesH = rows * 50;
     const coach = game && game.mode === 'tutorial' ? 88 : 0;
     const scale = (colW - 8) / VW;
-    const byHeight = wide ? H - 48 - 70 - linesH - 20 - coach : H - 48 - 66 - linesH - 20 - coach - 190;
+    const byHeight = short ? H - 48 - 24 : wide ? H - 48 - 70 - linesH - 20 - coach : H - 48 - 66 - linesH - 20 - coach - 190;
     const dh = Math.max(170, Math.floor(Math.min(byHeight, wide ? 700 : 520)));
     // 縦に余裕があるときは、駅のあいだを広げて見やすくする
     const n = p.stations.length;
-    RH = Math.max(42, Math.min(80, (dh / scale - TOP - 24) / (n - 1)));
-    document.documentElement.style.setProperty('--dh', Math.round(vbH(n) * scale) + 'px');
+    RH = Math.max(42, Math.min(80, (dh / scale - TOP - 32) / (n - 1)));
+    document.documentElement.style.setProperty('--dh', Math.min(Math.round(vbH(n) * scale), short ? dh : 9999) + 'px');
     if (cur) update(true);
   }
   window.addEventListener('resize', layout);
