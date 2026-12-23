@@ -77,6 +77,22 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
 .pet b { display: block; font-size: 13px; line-height: 1.3; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pet small { font-size: 13px; font-weight: 700; }
 
+/* ステージ */
+#app[data-screen='stages'] #stages { display: flex; flex-direction: column; gap: 10px; }
+#quests { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 10px; padding-bottom: 12px; }
+#quests p { grid-column: 1 / -1; font-size: 15px; line-height: 1.5; font-weight: 700; }
+.quest { background: var(--paper); border-radius: 18px; padding: 0 0 12px; text-align: left; overflow: hidden; min-width: 0; display: flex; flex-direction: column; }
+.quest canvas { width: 100%; aspect-ratio: 16 / 9; display: block; }
+.quest b { font-size: 16px; font-weight: 900; margin: 8px 12px 0; }
+.quest small { font-size: 13px; line-height: 1.4; font-weight: 700; margin: 2px 12px 6px; flex: 1; }
+.stars { display: flex; margin: 0 10px; }
+.stars svg, .goals svg { width: 22px; height: 22px; display: block; flex: none; fill: #e8d9c9; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+.stars .on svg, .goals .on svg { fill: var(--hi); }
+.goals { list-style: none; padding: 8px 14px; border-radius: 18px; background: var(--world-soft); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; font-size: 14px; font-weight: 800; }
+.goals li { display: flex; align-items: center; gap: 4px; min-height: 28px; }
+.pet.new { display: grid; place-items: center; background: var(--world-soft); padding: 10px; }
+.pet.new b { white-space: normal; font-size: 14px; }
+
 #sheet { position: absolute; inset: 0; z-index: 5; background: rgb(29 27 34 / 55%); display: grid; place-items: center; padding: 16px; }
 #card { background: var(--paper); border-radius: 26px; padding: 22px 20px 18px; width: min(100%, 420px); max-height: 100%; overflow-y: auto; }
 #card h2 { font-size: 22px; font-weight: 900; margin-bottom: 12px; }
@@ -95,6 +111,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
   #tip { font-size: 14px; }
   #crayons button { height: 44px; }
   .btn { min-height: 44px; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .chip { flex: none; }
+  .goals { padding: 4px 12px; }
   .bar strong { font-size: 15px; }
   #meter b { font-size: 44px; }
   .places li { padding: 4px 14px; }
@@ -103,6 +122,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
 @media (max-height: 700px) and (max-aspect-ratio: 1/1) {
   .side, .panel { gap: 8px; }
   #tip { font-size: 14px; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -12px; padding-inline: 12px; }
+  .chip { flex: none; }
   .btn.big { min-height: 52px; }
   .places li { padding: 5px 14px; }
 }

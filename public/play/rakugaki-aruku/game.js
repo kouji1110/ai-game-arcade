@@ -3,7 +3,9 @@ import { ROUNDS, SHOWN, practice } from './practice.js';
 import { raceOf } from './race.js';
 import { RESIDENTS, genesOf } from './residents.js';
 import { MAX_STROKES, PAPER, buildRig, lengthOf } from './rig.js';
-import { COURSES, FPS, PRAISES, RUN, courseOf, createSim, geneLength, praiseOf, run } from './sim.js';
+import { COURSES, FPS, GOAL, PRAISES, RUN, courseOf, createSim, geneLength, praiseOf, run, secondsOf } from './sim.js';
+import { card, scene } from './stages-draw.js';
+import { STAGES } from './stages.js';
 
 const SLUG = 'rakugaki-aruku';
 const $ = (id) => document.getElementById(id);
@@ -24,13 +26,15 @@ function load() {
     /* 記録なしで遊べる */
   }
   const pets = (Array.isArray(d.pets) ? d.pets : []).filter((p) => p && okStrokes(p.strokes) && buildRig(p.strokes)).map((p) => ({ id: Number(p.id) || 1, name: String(p.name || '').slice(0, 10), strokes: p.strokes, learned: p.learned && typeof p.learned === 'object' ? p.learned : {} }));
-  return { pets: pets.slice(0, BARN), next: Number(d.next) || pets.length + 1, race: d.race && typeof d.race === 'object' ? d.race : {}, best: Number(d.best) || 0, mute: d.mute === true };
+  return { pets: pets.slice(0, BARN), next: Number(d.next) || pets.length + 1, race: d.race && typeof d.race === 'object' ? d.race : {}, best: Number(d.best) || 0, stages: d.stages && typeof d.stages === 'object' ? d.stages : {}, mute: d.mute === true };
 }
 const save = load();
+const starsOf = (id) => [0, 1, 2].map((i) => save.stages[id]?.stars?.[i] === true);
+const allStars = () => STAGES.reduce((sum, q) => sum + starsOf(q.id).filter(Boolean).length, 0);
 function keep() {
   try {
     localStorage.setItem(`${SLUG}:save`, JSON.stringify(save));
-    if (save.best > 0) localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: `10秒で ${save.best.toFixed(1)}m・小屋に ${save.pets.length}ひき`, updatedAt: Date.now() }));
+    if (save.best > 0) localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: `10秒で ${save.best.toFixed(1)}m・小屋に ${save.pets.length}ひき${allStars() ? `・星 ${allStars()}` : ''}`, updatedAt: Date.now() }));
   } catch {
     /* 同上 */
   }
@@ -73,7 +77,9 @@ function show(name) {
   app.dataset.screen = name;
   stopWork();
   mode = null;
+  if (name !== 'stage' && name !== 'draw') quest = null;
   if (name === 'title') refreshTitle();
+  if (name === 'stages') paintStages();
   if (name === 'draw') paintPaper();
   if (name === 'barn') paintBarn();
 }
@@ -85,6 +91,7 @@ function fit(canvas) {
 }
 function refreshTitle() {
   $('barnCount').textContent = save.pets.length ? ` ${save.pets.length}ひき` : '';
+  $('starNote').textContent = allStars() ? `星 ${allStars()} / ${STAGES.length * 3}` : `みぞ、川、落ちる板。${STAGES.length}つ`;
   const done = save.race[ymd()];
   $('raceNote').textContent = done ? `きょうは ${done.place}着` : `${raceOf(ymd()).course.name}・相手3人`;
 }
@@ -229,7 +236,16 @@ $('toStage').onclick = () => {
       const rig = buildRig(strokes);
       editing.strokes = strokes;
       // 関節の数が同じなら、覚えたことをたたき台にする。ちがえば、はじめから
-      for (const [k, v] of Object.entries(editing.learned)) if (v.g.length !== geneLength(rig)) delete editing.learned[k];
+      for (const [k, v] of Object.entries(editing.learned)) {
+        if (v.g.length !== geneLength(rig)) {
+          delete editing.learned[k];
+          continue;
+        }
+        // 体が変わると、同じ動きでも結果が変わる。はかりなおす
+        const [a, z] = k.split(':');
+        const now = run(rig, v.g, courseOf(z));
+        Object.assign(v, { r: now, s: now.bad ? -999 : praiseOf(a).of(now), m: praiseOf(a).show(now) });
+      }
       if (inBarn(editing)) keep();
     }
     openStage(editing);
@@ -245,11 +261,14 @@ let praise = PRAISES[0];
 let actors = []; // { rig, sim, ghost }
 let clock = 0;
 let work = null;
+let from = ''; // どの覚えた動きから始めたか（小屋に出す）
 let notes = [];
 let shownRound = 0;
 let bestShown = 0;
 let lastStats = null;
 let race = null;
+let quest = null; // いどんでいるステージ
+let ends = []; // 前の回に、だめだった所
 let blink = 0;
 const inBarn = (p) => save.pets.includes(p);
 const keyOf = () => `${praise.id}:${course.id}`;
@@ -299,8 +318,16 @@ function openStage(p) {
   pet = p;
   rig = buildRig(p.strokes);
   race = null;
+  ends = [];
+  if (quest) [course, praise] = [quest, GOAL];
+  else if (course.stage || praise === GOAL) [course, praise] = [COURSES[0], PRAISES[0]];
   idle();
 }
+let begin = ''; // はじめかた: 空ならつづき、new ならまっさら、ほかは手本にする覚えた動き
+const skill = (key) => {
+  const [a, z] = key.split(':');
+  return a === 'goal' ? `ステージ「${courseOf(z).name}」` : `${courseOf(z).name}の「${praiseOf(a).short}」`;
+};
 const learned = () => {
   const v = pet.learned[keyOf()];
   return v && Array.isArray(v.g) && v.g.length === geneLength(rig) ? v : null;
@@ -312,10 +339,22 @@ function idle() {
   $('where').textContent = pet.name || 'なまえは、まだない';
   $('big').textContent = '';
   $('small').textContent = '';
-  $('shout').textContent = known ? `「${praise.name}」を、この道で ${known.n}回練習しました。` : 'まだ、立ちかたしか知りません。何をしたら、ほめますか？';
+  if (quest) return questIdle(known);
+  $('shout').textContent = known ? `「${praise.name}」を、この道で ${known.n}回練習しました。` : Object.keys(pet.learned).length ? 'この組み合わせは、初めてです。何をしたら、ほめますか？' : 'まだ、立ちかたしか知りません。何をしたら、ほめますか？';
   const chips = (list, now, kind) => `<div class="chips" role="group">${list.map((x) => `<button class="chip" data-${kind}="${x.id}" aria-pressed="${x === now}">${x.name}</button>`).join('')}</div>`;
-  $('panel').innerHTML = `<h2>これをしたら、ほめる</h2>${chips(PRAISES, praise, 'praise')}<h2>練習する道</h2>${chips(COURSES, course, 'course')}
-    <button class="btn main big" id="train">${known ? 'もう30回、練習する' : '30回、練習する'}</button>`;
+  // ほかのほめかたや道で覚えた動きから、始めることもできる
+  const others = Object.entries(pet.learned).filter(([key, v]) => key !== keyOf() && Array.isArray(v?.g) && v.g.length === geneLength(rig)).sort((p, q) => q[1].n - p[1].n).slice(0, 3);
+  const starts = [...(known ? [{ id: '', name: 'つづきから' }] : []), { id: 'new', name: 'まっさらから' }, ...others.map(([key]) => ({ id: key, name: `${skill(key)}から` }))];
+  begin = starts.find((q) => q.id === begin) || starts[0];
+  const startWith = starts.length > 1 ? `<h2>はじめかた</h2>${chips(starts, begin, 'start')}` : '';
+  begin = begin.id;
+  $('panel').innerHTML = `<h2>これをしたら、ほめる</h2>${chips(PRAISES, praise, 'praise')}<h2>練習する道</h2>${chips(COURSES, course, 'course')}${startWith}
+    <button class="btn main big" id="train">${known && begin ? '30回、練習する（きょうだいが生まれる）' : known ? 'もう30回、練習する' : '30回、練習する'}</button>`;
+  $('panel').querySelectorAll('[data-start]').forEach((b) => (b.onclick = () => {
+    begin = b.dataset.start;
+    idle();
+    $('panel').querySelector(`[data-start="${begin}"]`).focus({ preventScroll: true });
+  }));
   $('panel').querySelectorAll('[data-praise]').forEach((b) => (b.onclick = () => {
     praise = praiseOf(b.dataset.praise);
     idle();
@@ -330,14 +369,23 @@ function idle() {
 }
 function train() {
   stopWork();
-  const known = learned();
+  let known = learned();
+  const model = !quest && begin && begin !== 'new' ? pet.learned[begin] : null;
+  if (!quest && begin && known) {
+    // 前に覚えたことは、もとの子に残す
+    pet = { id: 0, name: inBarn(pet) ? `${pet.name.slice(0, 8)}・2` : '', strokes: pet.strokes, learned: model ? { [begin]: model } : {} };
+    known = null;
+    $('where').textContent = pet.name || 'なまえは、まだない';
+  }
+  from = model ? begin : known?.from || '';
+  begin = '';
   notes = [];
   shownRound = 0;
   bestShown = 0;
   mode = 'train';
   // 練習のたびに、ちがうことを試す
   const seed = 1 + (known ? known.n : 0) * 131 + (pet.id || 1) * 17;
-  work = startWork({ strokes: pet.strokes, course: course.id, praise: praise.id, seed, from: known ? known.g : null }, (n) => notes.push(n));
+  work = startWork({ strokes: pet.strokes, course: course.id, praise: praise.id, seed, from: quest ? taught(known) : known ? known.g : model ? model.g : null }, (n) => notes.push(n));
   $('shout').textContent = '';
   $('panel').innerHTML = '<button class="btn" id="skip">とばして、本番へ</button>';
   let hurry = false;
@@ -348,24 +396,32 @@ function train() {
   actors = [];
   clock = 0;
   const base = known ? known.n : 0;
+  const look = quest ? 5 : 3.3;
   train.tick = () => {
     const end = notes.find((n) => n.round === ROUNDS);
-    if (end && (hurry || shownRound === ROUNDS) && (hurry || clock > 3.6)) return learn(end.best, base + ROUNDS);
-    const wait = clock > 3.3 || !actors.length;
-    const next = notes.find((n) => n.round > shownRound);
+    if (end && (hurry || shownRound === ROUNDS) && (hurry || clock > look + 0.3)) return learn(end.best, base + ROUNDS);
+    const wait = clock > look || !actors.length;
+    const next = notes.find((n) => n.round > shownRound && (!quest || QUEST_SHOWN.includes(n.round)));
     if (wait && next) {
       shownRound = next.round;
       const hero = createSim(rig, next.hero.genes, course);
       actors = [...next.ghosts.map((g) => ({ rig, sim: createSim(rig, g, course), ghost: true })), { rig, sim: hero, hero: true }];
       clock = 0;
       const got = praise.show(next.hero);
-      const rec = got > bestShown + 0.3;
+      const rec = got > bestShown + (quest ? 3 : 0.3);
       if (rec) bestShown = got;
       $('small').textContent = `${base + next.round}回目の練習`;
-      if (next.round === 1 && !base) $('shout').textContent = 'どうすれば進むのか、まだ何も分かりません。';
+      if (next.round === 1 && from && !base) $('shout').textContent = `${skill(from)}で覚えた動きから、始めます。`;
+      else if (next.round === 1 && !base) $('shout').textContent = 'どうすれば進むのか、まだ何も分かりません。';
       else $('shout').textContent = rec ? 'いままでで、いちばん！' : '';
+      if (quest) {
+        const won = next.all.filter((q) => q.state === 'clear').length;
+        const fell = next.all.filter((q) => q.state === 'fell').length;
+        ends = [...new Set(next.all.filter((q) => q.state !== 'clear').map((q) => Math.round(q.x / 25) * 25))];
+        $('shout').textContent = won ? `18ぴき中、${won}ぴきがクリア。` : fell ? `18ぴき中、${fell}ぴきが落ちました。` : `まだ、だれも着いていません。いちばん近い子で ${Math.round(got)}%。`;
+      }
       if (rec && next.round > 1) tone(660, 0, 0.14), tone(880, 0.09, 0.2);
-    } else if (clock > RUN && actors.length) {
+    } else if (clock > secondsOf(course) && actors.length) {
       actors = [];
     }
     $('big').textContent = actors.length ? `${base + shownRound}回目` : '…';
@@ -377,7 +433,7 @@ function learn(best, n) {
   stopWork();
   const before = learned();
   const better = !before || best.score >= before.s;
-  pet.learned[keyOf()] = { g: better ? best.genes : before.g, m: praise.show(better ? best : before.r), s: better ? best.score : before.s, n, r: better ? { m: best.m, up: best.up, air: best.air } : before.r };
+  pet.learned[keyOf()] = { g: better ? best.genes : before.g, m: praise.show(better ? best : before.r), s: better ? best.score : before.s, n, ...(from && { from }), r: better ? { m: best.m, up: best.up, air: best.air, ...(quest && { near: best.near, state: best.state, time: best.time }) } : before.r };
   if (!inBarn(pet)) {
     pet.full = save.pets.length >= BARN;
     if (!pet.full) {
@@ -396,8 +452,9 @@ function real() {
   mode = 'real';
   clock = -1.2;
   actors = [{ rig, sim: createSim(rig, known.g, course), hero: true }];
-  $('where').textContent = pet.name || 'なまえは、まだない';
-  $('shout').textContent = '本番です。10秒。';
+  $('where').textContent = quest ? `${quest.name}・${pet.name || 'らくがき'}` : pet.name || 'なまえは、まだない';
+  ends = [];
+  $('shout').textContent = quest ? '本番です。' : '本番です。10秒。';
   $('small').textContent = '';
   $('panel').innerHTML = '';
 }
@@ -413,6 +470,8 @@ function remark(r) {
 }
 function finish() {
   mode = 'done';
+  begin = '';
+  if (quest) return questDone();
   const r = lastStats;
   const v = praise.show(r);
   $('big').textContent = `${v.toFixed(1)}m`;
@@ -442,6 +501,81 @@ function finish() {
   const did = praise.id === 'jump' ? `${v.toFixed(1)}m とびました` : praise.id === 'back' ? `10秒で、うしろへ ${v.toFixed(1)}m` : `10秒で ${v.toFixed(1)}m 歩きました`;
   send(`「${title}」が、${did}\n（${course.name}・練習 ${n}回）`, () => photo(did, `練習 ${n}回・${course.name}`));
 }
+
+/* ---- ステージ ---- */
+const QUEST_SHOWN = [1, 6, 16, 30];
+/** ほかの道やほめかたで覚えた動きも、手本にする。 */
+function taught(known) {
+  const own = Object.values(pet.learned).filter((v) => v !== known && Array.isArray(v?.g) && v.g.length === geneLength(rig)).map((v) => v.g);
+  const list = [...(known ? [known.g] : []), ...own];
+  return list.length ? list : null;
+}
+const linesOf = (r) => r.ink.filter((q) => !q.deco).length;
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.100 1.200-6.400L2.800 9.500l6.400-.8z"/></svg>';
+const stars = (got) => `<span class="stars" role="img" aria-label="星 ${got.filter(Boolean).length}つ">${got.map((g) => `<i class="${g ? 'on' : ''}">${STAR}</i>`).join('')}</span>`;
+function paintStages() {
+  $('quests').innerHTML = `<p>着きかたは自由。ころがっても、頭で走っても、着けばクリアです。</p>${STAGES.map((q, i) => `<button class="quest" data-q="${q.id}"><canvas></canvas><b>${i + 1}. ${q.name}</b><small>${q.task}</small>${stars(starsOf(q.id))}</button>`).join('')}`;
+  $('quests').querySelectorAll('.quest').forEach((b) => {
+    const { c, w, h, r } = fit(b.querySelector('canvas'));
+    c.setTransform(r, 0, 0, r, 0, 0);
+    card(c, b.dataset.q, w, h);
+    b.onclick = () => openQuest(STAGES.find((q) => q.id === b.dataset.q));
+  });
+}
+function openQuest(q, runner = null) {
+  quest = q;
+  const p = runner || save.pets.find((x) => x.learned[`goal:${q.id}`]) || save.pets[save.pets.length - 1];
+  if (p) return openStage(p);
+  return openPaper();
+}
+const conditions = (q) => ['クリア', `線 ${q.few}本まで`, `${q.fast}秒まで`];
+function questIdle(known) {
+  $('where').textContent = `${quest.name}${inBarn(pet) ? `・${pet.name}` : ''}`;
+  $('big').textContent = '';
+  const got = starsOf(quest.id);
+  $('shout').textContent = `${quest.task}。`;
+  const others = save.pets.slice().reverse();
+  $('panel').innerHTML = `<ul class="goals">${conditions(quest).map((t, i) => `<li class="${got[i] ? 'on' : ''}">${STAR}${t}</li>`).join('')}</ul>
+    <div class="pick" role="group" aria-label="いどむ子"><button class="pet new" id="newPet"><b>この道のために、かく</b></button>${others.map((p) => petCard(p, p === pet)).join('')}</div>
+    ${known?.r?.state === 'clear' ? '<button class="btn" id="watch">クリアしたところを見る</button>' : ''}
+    <button class="btn main big" id="train">${known ? `もう30回、練習する` : '30回、練習する'}</button>`;
+  paintCards($('panel'));
+  $('newPet').onclick = () => openPaper();
+  $('panel').querySelectorAll('.pet[data-id]').forEach((b) => (b.onclick = () => openStage(save.pets.find((p) => p.id === Number(b.dataset.id)))));
+  if ($('watch')) $('watch').onclick = real;
+  $('train').onclick = train;
+}
+function questDone() {
+  const r = lastStats;
+  const won = r.state === 'clear';
+  const n = learned().n;
+  const lines = linesOf(rig);
+  const now = [won, won && lines <= quest.few, won && r.time <= quest.fast];
+  const before = starsOf(quest.id);
+  if (won) {
+    save.stages[quest.id] = { stars: before.map((b, i) => b || now[i]), time: Math.min(save.stages[quest.id]?.time ?? 99, r.time) };
+    keep();
+    cheer();
+  }
+  $('big').textContent = won ? 'クリア！' : `${Math.round(r.near * 100)}%`;
+  $('small').textContent = won ? `${r.time.toFixed(1)}秒・線 ${lines}本・練習 ${n}回` : `${r.state === 'fell' ? '落ちました' : 'あと少し'}・練習 ${n}回`;
+  if (!won && r.near < 0.8 && r.state !== 'fell') $('small').textContent = `ここまで来ました・練習 ${n}回`;
+  $('shout').textContent = won ? (r.up < 0.45 ? 'ほとんど立っていませんが、着いたので、クリアです。' : now.every(Boolean) ? '星、3つ。言うことがありません。' : `次の星は、${now[1] ? `${quest.fast}秒までに着くこと` : `線を${quest.few}本までにすること`}。`) : quest.hint;
+  const at = STAGES.indexOf(quest);
+  const next = STAGES[at + 1];
+  $('panel').innerHTML = `<ul class="goals">${conditions(quest).map((t, i) => `<li class="${now[i] || before[i] ? 'on' : ''}">${STAR}${t}</li>`).join('')}</ul>
+    <div class="grid"><button class="btn" id="again">もう一度見る</button><button class="btn" id="fix">絵を直す</button><button class="btn" id="swap">ほかの子にする</button><button class="btn" id="${won ? 'more' : 'list'}">${won ? 'もう30回、練習' : 'ほかのステージ'}</button></div>
+    <button class="btn main big" id="${won ? 'go' : 'more'}">${won ? (next ? `次は「${next.name}」` : 'ステージの一覧へ') : 'もう30回、練習する'}</button>`;
+  $('again').onclick = real;
+  $('fix').onclick = () => openPaper(pet);
+  $('swap').onclick = () => openStage(pet);
+  $('more').onclick = train;
+  if ($('list')) $('list').onclick = () => show('stages');
+  if ($('go')) $('go').onclick = () => (next ? openQuest(next, inBarn(pet) ? pet : null) : show('stages'));
+  const line = won ? `「${quest.name}」を ${r.time.toFixed(1)}秒でクリア` : `「${quest.name}」の ${Math.round(r.near * 100)}%まで`;
+  send(`${pet.name || 'らくがき'}が、${line}\n（線 ${lines}本・練習 ${n}回）`, () => photo(line, `線 ${lines}本・練習 ${n}回`));
+}
+$('goStages').onclick = () => show('stages');
 
 /* ---- 送る絵 ---- */
 function send(text, draw) {
@@ -499,6 +633,7 @@ function fastest(p, on) {
   return best;
 }
 function openRace(p = null) {
+  quest = null;
   show('stage');
   race = { ...raceOf(ymd()), day: ymd() };
   course = race.course;
@@ -548,8 +683,8 @@ function lineup(able) {
 }
 function practiceHere() {
   const [p, on] = [race.runner, course];
-  course = on;
   praise = PRAISES[0];
+  course = on;
   openStage(p);
   train();
 }
@@ -613,7 +748,8 @@ function paintBarn() {
     const p = save.pets.find((x) => x.id === Number(b.dataset.id));
     b.onclick = () => dialog(p.name, Object.entries(p.learned).map(([k, v]) => {
       const [a, z] = k.split(':');
-      return `${courseOf(z).name}・「${praiseOf(a).short}」 ${v.m.toFixed(1)}m（練習 ${v.n}回）`;
+      if (a === 'goal') return `ステージ「${courseOf(z).name}」 ${v.r?.state === 'clear' ? `${v.r.time.toFixed(1)}秒でクリア` : `${Math.round(v.m)}%`}（練習 ${v.n}回）`;
+      return `${courseOf(z).name}・「${praiseOf(a).short}」 ${v.m.toFixed(1)}m（練習 ${v.n}回${v.from ? `、${skill(v.from)}から` : ''}）`;
     }), [['練習する', () => openStage(p)], ['絵を直す', () => openPaper(p)], ['小屋から出す（消える）', () => {
       save.pets = save.pets.filter((x) => x !== p);
       keep();
@@ -639,11 +775,12 @@ function closeDialog() {
   opener?.focus?.();
 }
 $('sheet').onclick = (e) => e.target === $('sheet') && closeDialog();
-$('goHelp').onclick = () => dialog('遊び方', ['まるなど、閉じた形は「かたい体」。線は「曲がる足」になります。', '練習では、でたらめな動きを毎回18とおり試して、ほめられたものだけを残します。', 'あなたが決めるのは、何をほめるか。言っていないことは、覚えません。', '道が変わると、練習もやり直し。今日のかけっこの道で練習すると、勝ちやすくなります。'], [['かく', () => openPaper()]]);
+$('goHelp').onclick = () => dialog('遊び方', ['まるなど、閉じた形は「かたい体」。線は「曲がる足」になります。', '練習では、でたらめな動きを毎回18とおり試して、ほめられたものだけを残します。', 'あなたが決めるのは、何をほめるか。言っていないことは、覚えません。', '道が変わると、練習もやり直し。前に覚えた動きから始めることもできます。どちらが早いかは、やってみないと分かりません。', 'ステージは、ゴールに着けばクリア。だめなときは、練習をふやすより、絵を変えるほうが早いこともあります。'], [['かく', () => openPaper()]]);
 
 /* ---- もどる・音・キー ---- */
 document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => show(b.dataset.go)));
 $('leave').onclick = () => {
+  if (quest) return show('stages');
   if (race || inBarn(pet)) return show('title');
   editing = null;
   strokes = pet.strokes;
@@ -674,6 +811,7 @@ function paintStage() {
   c.fillStyle = '#ff9f7a';
   c.fillRect(0, 0, w, h);
   if (race) return paintRace(c, w, h);
+  if (course.stage) return paintQuest(c, w, h);
   const wide = w > h;
   const panel = $('panel').offsetHeight;
   // 地面の線は、下のボタンのすぐ上。横長では、絵を左に寄せる
@@ -699,6 +837,31 @@ function paintStage() {
     c.fillRect(-3, course.y(0), 6, 30);
   }
   for (const a of actors) creature(c, a.rig, a.sim, { ghost: a.ghost ? '#f28a62' : '', blink: blink > 0 });
+  c.restore();
+}
+let level = 0;
+function paintQuest(c, w, h) {
+  const wide = w > h;
+  const panel = $('panel').offsetHeight;
+  const floor = wide ? h * 0.78 : Math.max(h * 0.4, h - panel - Math.max(70, h * 0.12));
+  const top = $('shout').offsetTop + $('shout').offsetHeight;
+  const k = Math.max(0.3, Math.min(0.95, w / (wide ? 900 : 560), (floor - (wide ? 60 : top)) / (course.bell ? 370 : 300)));
+  const hero = actors.find((a) => !a.ghost);
+  const x = Math.min(hero ? hero.sim.center() : camera, (course.goal || 400) + 60);
+  const ahead = (wide ? 0 : 90);
+  camera = mode === 'idle' ? ahead + 60 : camera + (x + ahead - camera) * 0.12;
+  if (Math.abs(x + ahead - camera) > 420) camera = x + ahead;
+  // 穴や川では、地面の高さを追わない
+  const y = course.y(x);
+  if (y <= 0) level += (y - level) * 0.08;
+  const mid = wide && panel > 40 ? w * 0.3 : w * 0.5;
+  c.save();
+  c.translate(mid, floor);
+  c.scale(k, k);
+  c.translate(-camera, -level);
+  const view = { x0: camera - mid / k - 20, x1: camera + (w - mid) / k + 20 };
+  scene(c, course, { ...view, bottom: level + (h - floor) / k + 60, world: hero?.sim.world, ends: mode === 'train' ? ends : [], time: calm.matches ? 0 : performance.now() / 1000, rung: hero?.sim.state === 'clear' });
+  for (const a of actors) creature(c, a.rig, a.sim, { ghost: a.ghost ? '#f6b08f' : '', blink: blink > 0 });
   c.restore();
 }
 function paintRace(c, w, h) {
@@ -799,12 +962,18 @@ function frame(now) {
     due--;
     if (mode === 'train' || mode === 'real' || mode === 'race') clock += 1 / FPS;
     const going = mode === 'train' || ((mode === 'real' || mode === 'race') && clock >= 0);
-    if (going) for (const a of actors) if (!a.still && a.sim.frame < RUN * FPS) a.sim.step();
+    if (going) for (const a of actors) if (!a.still && a.sim.frame < secondsOf(race ? COURSES[0] : course) * FPS) a.sim.step();
     if (going) step();
   }
   if (mode === 'train') train.tick();
   else if (mode === 'real') {
     const s = actors[0].sim;
+    if (quest) {
+      $('big').textContent = clock < 0 ? 'よーい' : s.state === 'clear' ? 'クリア！' : `${s.t.toFixed(1)}秒`;
+      if (clock >= 0) $('shout').textContent = '';
+      if (s.state ? s.t > s.at + 1.1 : s.frame >= secondsOf(course) * FPS) finish();
+      return paintStage();
+    }
     const v = praise.id === 'jump' ? (real.air = Math.max(clock < 0.3 ? 0 : real.air || 0, s.gap() / 100)) : (praise.id === 'back' ? -1 : 1) * (s.distance() / 100);
     $('big').textContent = clock < 0 ? 'よーい' : `${v.toFixed(1)}m`;
     $('small').textContent = clock < 0 ? '' : `のこり ${Math.max(0, Math.ceil(RUN - clock))}秒`;
@@ -833,6 +1002,7 @@ function step() {
 addEventListener('resize', () => {
   if (app.dataset.screen === 'draw') paintPaper();
   if (app.dataset.screen === 'barn') paintBarn();
+  if (app.dataset.screen === 'stages') paintStages();
 });
 sound();
 refreshTitle();

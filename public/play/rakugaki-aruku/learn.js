@@ -38,11 +38,13 @@ function fresh(n, rnd) {
 export function createSchool(rig, course, seed, from = null, praise = PRAISES[0]) {
   const rnd = random(seed);
   const n = geneLength(rig);
-  let kids = [];
-  if (from && from.length === n) kids.push(from.slice());
-  while (kids.length < KIDS) kids.push(from && from.length === n && kids.length < KIDS - 5 ? vary(from, 0.25) : fresh(n, rnd));
-  const school = { round: 0, best: null, last: null, tryOne, done: [] };
   const bell = () => (rnd() + rnd() + rnd() - 1.5) * 1.3;
+  let kids = [];
+  // from が何とおりもあるときは、ほかで覚えた動きを順にためす（ステージ）
+  const known = (from && Array.isArray(from[0]) ? from : [from]).filter((g) => g && g.length === n).slice(0, 8);
+  for (const g of known) kids.push(g.slice());
+  while (kids.length < KIDS) kids.push(known.length && kids.length < KIDS - 5 ? vary(known[kids.length % known.length], 0.25) : fresh(n, rnd));
+  const school = { round: 0, best: null, last: null, tryOne, done: [] };
   function vary(g, size) {
     const out = g.slice();
     const rate = 0.15 + rnd() * 0.35;
@@ -52,7 +54,7 @@ export function createSchool(rig, course, seed, from = null, praise = PRAISES[0]
   }
   function mark(genes) {
     const r = run(rig, genes, course);
-    return { genes, m: r.m, up: r.up, air: r.air, score: r.bad ? -999 : praise.of(r) };
+    return { ...r, genes, score: r.bad ? -999 : praise.of(r) };
   }
   /** 1とおりだけ試す。18とおりそろったら、次の回へ。その回が終わったら true。 */
   function tryOne() {

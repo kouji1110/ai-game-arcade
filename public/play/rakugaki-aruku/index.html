@@ -17,6 +17,7 @@
         <div class="poster-art" aria-hidden="true"><canvas id="art"></canvas></div>
         <div class="poster-menu">
           <button class="poster-btn main" id="goDraw"><b>かく</b><span>まる1つと、線2本でいい</span></button>
+          <button class="poster-btn" id="goStages"><b>ステージ</b><span id="starNote"></span></button>
           <button class="poster-btn" id="goRace"><b>今日のかけっこ</b><span id="raceNote"></span></button>
           <div class="poster-row"><button class="poster-link" id="goBarn">小屋<span id="barnCount"></span></button><button class="poster-link" id="goHelp">遊び方</button></div>
         </div>
@@ -47,6 +48,14 @@
         <div id="meter" aria-hidden="true"><b id="big"></b><span id="small"></span></div>
         <p id="shout" role="status" aria-live="polite"></p>
         <div class="panel" id="panel"></div>
+      </main>
+
+      <main id="stages" aria-label="ステージ">
+        <header class="bar">
+          <button class="icon back" data-go="title" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <strong>ステージ</strong>
+        </header>
+        <div id="quests"></div>
       </main>
 
       <main id="barn" aria-label="小屋">

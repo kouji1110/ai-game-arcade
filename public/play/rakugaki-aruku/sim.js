@@ -3,6 +3,8 @@
  * （Math.sin などは、ブラウザによって最後の1けたがちがう）。
  * 100 で 1m。y は下向き。x は右向きが前。
  */
+import { STAGES, TIME, createWorld } from './stages.js';
+
 export const FPS = 60;
 export const RUN = 10; // 本番は10秒
 const SUB = 5;
@@ -43,7 +45,8 @@ export const COURSES = [
   { id: 'kaidan', name: '石段', mu: 1, y: (x) => (x < 160 ? 0 : -steps(x - 160, 120, 15)) },
   { id: 'kori', name: 'こおった池', mu: 0.16, y: () => 0 },
 ];
-export const courseOf = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
+export const courseOf = (id) => COURSES.find((c) => c.id === id) || STAGES.find((c) => c.id === id) || COURSES[0];
+export const secondsOf = (course) => (course.stage ? TIME : RUN);
 
 /** 動かしかた（遺伝子）: [テンポ, 関節ごとに 大きさ・ずれ・くせ] */
 export const geneLength = (rig) => 1 + rig.hinges.length * 3;
@@ -86,13 +89,106 @@ export function createSim(rig, genes, course) {
     const rest = atan2((x[a] - x[j]) * (y[b] - y[j]) - (y[a] - y[j]) * (x[b] - x[j]), (x[a] - x[j]) * (x[b] - x[j]) + (y[a] - y[j]) * (y[b] - y[j]));
     return { a, j, b, rest, amp: genes[1 + i * 3], phase: genes[2 + i * 3], bias: genes[3 + i * 3] };
   });
-  const sim = { x, y, bodies, t: 0, frame: 0, mid, low: low + 1, step, center, touching: new Uint8Array(n) };
+  const world = course.stage ? createWorld(course, mass) : null;
+  const floaty = new Uint8Array(n);
+  for (const ids of rig.bodies) for (const i of ids) floaty[i] = 1;
+  const sim = { world, state: '', far: 0, x, y, bodies, t: 0, frame: 0, mid, low: low + 1, step, center, touching: new Uint8Array(n) };
+
+  /** 風と水。 */
+  function push(i) {
+    if (course.wind) vx[i] -= course.wind * H * Math.max(0, -y[i] / 100);
+    const { water } = course;
+    if (!water || y[i] < water.y || x[i] < water.x0 || x[i] > water.x1) return;
+    // かたい体は浮き、線はゆっくり沈む
+    vy[i] -= G * H * (floaty[i] ? 1.7 : 0.75) * Math.min(1, (y[i] - water.y) / 24);
+    vx[i] *= 0.9975;
+    vy[i] *= 0.9925;
+  }
+  /** 水をかく: 線は、横向きに動くときだけ、水に強くあたる。 */
+  function paddle() {
+    const { water } = course;
+    for (const s of bones) {
+      const mx = (x[s.a] + x[s.b]) / 2;
+      if ((y[s.a] + y[s.b]) / 2 < water.y || mx < water.x0 || mx > water.x1) continue;
+      const nx = -(y[s.b] - y[s.a]) / s.len;
+      const ny = (x[s.b] - x[s.a]) / s.len;
+      const v = ((vx[s.a] + vx[s.b]) * nx + (vy[s.a] + vy[s.b]) * ny) / 2;
+      const k = v * 0.03;
+      vx[s.a] -= k * nx;
+      vy[s.a] -= k * ny;
+      vx[s.b] -= k * nx;
+      vy[s.b] -= k * ny;
+    }
+  }
+  /** ステージの地面・壁・天井。前の場所が外なら、壁は横に止める。 */
+  function collide(i) {
+    if (y[i] < world.top(x[i])) {
+      if (py[i] < world.top(px[i]) - 2 || world.top(px[i]) === -Infinity) x[i] = px[i];
+      if (y[i] < world.top(x[i])) y[i] = world.top(x[i]);
+    }
+    let floor = world.y(x[i]);
+    if (y[i] - floor > 12 && py[i] <= world.y(px[i]) + 3) {
+      x[i] = px[i];
+      floor = world.y(x[i]);
+    }
+    let deep = y[i] - floor;
+    if (deep <= 0) return;
+    const rise = world.y(x[i] + 1) - world.y(x[i] - 1);
+    const slope = Math.abs(rise) > 6 ? 0 : rise / 2;
+    const len = Math.sqrt(1 + slope * slope);
+    deep /= len;
+    x[i] += (slope / len) * deep;
+    y[i] -= deep / len;
+    const [tx, ty] = [1 / len, slope / len];
+    const slide = (x[i] - px[i]) * tx + (y[i] - py[i]) * ty;
+    const grip = course.mu * (deep + 0.004);
+    const back = slide > grip ? grip : slide < -grip ? -grip : slide;
+    x[i] -= tx * back;
+    y[i] -= ty * back;
+    sim.touching[i] = 1;
+    world.touch(x[i]);
+  }
+  /** 鈴までの近さ。線のとちゅうでも、さわれる。 */
+  function reach() {
+    const { bell } = course;
+    let min = Infinity;
+    const near = (px0, py0) => (min = Math.min(min, (px0 - bell.x) * (px0 - bell.x) + (py0 - bell.y) * (py0 - bell.y)));
+    for (let i = 0; i < n; i++) near(x[i], y[i]);
+    for (const s of bones) {
+      const [dx, dy] = [x[s.b] - x[s.a], y[s.b] - y[s.a]];
+      const u = Math.max(0, Math.min(1, ((bell.x - x[s.a]) * dx + (bell.y - y[s.a]) * dy) / (dx * dx + dy * dy + 1e-6)));
+      near(x[s.a] + dx * u, y[s.a] + dy * u);
+    }
+    return Math.sqrt(min);
+  }
+  /** 着いたか、落ちたか。far は、ゴールへの近さ（0〜1）のいちばん良かったもの。 */
+  function judge() {
+    if (sim.state) return;
+    if (course.bell) {
+      const d = reach();
+      sim.near0 ??= Math.max(60, d);
+      sim.far = Math.max(sim.far, Math.min(1, 1 - (d - course.bell.r) / sim.near0));
+      if (d <= course.bell.r) sim.state = 'clear';
+    } else {
+      const c = center();
+      sim.far = Math.max(sim.far, Math.min(1, c / course.goal));
+      if (c >= course.goal) sim.state = 'clear';
+      else {
+        let cy = 0;
+        for (let i = 0; i < n; i++) cy += y[i] / w[i];
+        if (cy / mass > 230) sim.state = 'fell';
+      }
+    }
+    if (sim.state) sim.at = sim.t;
+  }
 
   function sub(ease) {
+    if (course.water) paddle();
     for (let i = 0; i < n; i++) {
       px[i] = x[i];
       py[i] = y[i];
       vy[i] += G * H;
+      if (world) push(i);
       x[i] += vx[i] * H;
       y[i] += vy[i] * H;
     }
@@ -159,7 +255,8 @@ export function createSim(rig, genes, course) {
         }
       }
     }
-    for (let i = 0; i < n; i++) {
+    if (world) for (let i = 0; i < n; i++) collide(i);
+    else for (let i = 0; i < n; i++) {
       const ground = course.y(x[i]);
       let deep = y[i] - ground;
       if (deep > 0) {
@@ -189,6 +286,10 @@ export function createSim(rig, genes, course) {
     const ease = Math.min(1, sim.t * 2);
     for (let i = 0; i < SUB; i++) sub(ease);
     sim.frame++;
+    if (world) {
+      world.tick(SUB * H);
+      judge();
+    }
   }
   function center() {
     let c = 0;
@@ -213,7 +314,7 @@ export function createSim(rig, genes, course) {
 }
 
 /** 10秒歩かせて、ようすをはかる。m 進んだ長さ、up 頭の高さ（はじめを1とする平均）、air いちばん高くとんだ高さ（m）。 */
-export function run(rig, genes, course, seconds = RUN) {
+export function run(rig, genes, course, seconds = secondsOf(course)) {
   const sim = createSim(rig, genes, course);
   let up = 0;
   let air = 0;
@@ -223,9 +324,11 @@ export function run(rig, genes, course, seconds = RUN) {
     if (i % 3) continue;
     up += sim.headUp();
     if (i > 20) air = Math.max(air, sim.gap());
+    if (sim.state) break;
   }
   const m = sim.distance() / 100;
   if (!Number.isFinite(m) || Math.abs(m) > 200) return { m: 0, up: 0, air: 0, bad: true };
+  if (course.stage) return { m, up: up / (sim.frame / 3), air: air / 100, near: sim.far, state: sim.state, time: sim.at ?? seconds, x: Math.round(sim.center()) };
   return { m, up: up / (frames / 3), air: air / 100 };
 }
 
@@ -236,4 +339,6 @@ export const PRAISES = [
   { id: 'jump', name: '高くとんだら', short: '高く', of: (r) => r.air, show: (r) => r.air, unit: '高さ' },
   { id: 'back', name: 'うしろへ行ったら', short: 'うしろ', of: (r) => -r.m, show: (r) => -r.m, unit: 'うしろへ' },
 ];
-export const praiseOf = (id) => PRAISES.find((p) => p.id === id) || PRAISES[0];
+/** ステージでは、ゴールへ近づいた分だけほめる。着いたら大きくほめ、早いほど、もっと。 */
+export const GOAL = { id: 'goal', name: 'ゴールに近づいたら', short: 'ゴールへ', of: (r) => r.near * 10 + (r.state === 'clear' ? 5 + (TIME - r.time) / 2 : 0), show: (r) => r.near * 100, unit: 'ゴールまで' };
+export const praiseOf = (id) => (id === 'goal' ? GOAL : PRAISES.find((p) => p.id === id) || PRAISES[0]);

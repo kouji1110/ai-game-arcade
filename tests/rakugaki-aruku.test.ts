@@ -3,7 +3,8 @@ import { createSchool } from '../public/play/rakugaki-aruku/learn.js';
 import { raceOf } from '../public/play/rakugaki-aruku/race.js';
 import { RESIDENTS, genesOf } from '../public/play/rakugaki-aruku/residents.js';
 import { buildRig } from '../public/play/rakugaki-aruku/rig.js';
-import { COURSES, PRAISES, geneLength, praiseOf, run, wave } from '../public/play/rakugaki-aruku/sim.js';
+import { COURSES, GOAL, PRAISES, geneLength, praiseOf, run, wave } from '../public/play/rakugaki-aruku/sim.js';
+import { STAGES, createWorld } from '../public/play/rakugaki-aruku/stages.js';
 
 const ring = (x: number, y: number, r: number) => ({ c: 1, pts: Array.from({ length: 25 }, (_, i) => [Math.round(x + r * Math.cos((i / 24) * Math.PI * 2)), Math.round(y + r * Math.sin((i / 24) * Math.PI * 2))]) });
 const line = (...pts: number[][]) => ({ c: 0, pts });
@@ -54,11 +55,44 @@ describe('歩く練習', () => {
     else expect(got).toBeGreaterThan(least);
   });
 
+  it('goes on from what it knew, and from what it learned for another praise', { timeout: 30_000 }, () => {
+    const far = learn('far').best!;
+    for (const from of [far.genes, [far.genes, learn('jump').best!.genes]]) {
+      const school = createSchool(rig, COURSES[0], 9, from, praiseOf('far'));
+      while (!school.round) school.tryOne();
+      expect(school.best!.m).toBeGreaterThanOrEqual(far.m);
+    }
+  });
+
   it('walks the same way every time', { timeout: 30_000 }, () => {
     const { best } = learn('far');
     expect(run(rig, best!.genes, COURSES[0]).m).toBe(best!.m);
     for (const t of [0, 0.1, 0.25, 0.4, 0.6, 0.99]) expect(wave(t)).toBeCloseTo(Math.sin(t * Math.PI * 2), 5);
     expect(PRAISES).toHaveLength(4);
+  });
+});
+
+describe('ステージ', () => {
+  const LONG = [ring(180, 60, 26), line([175, 85], [120, 160], [100, 256]), line([188, 85], [240, 160], [262, 256])];
+
+  it('leaves somebody who only stands where they were', () => {
+    const rig = buildRig(LONG)!;
+    for (const q of STAGES) expect(run(rig, [1, ...Array(geneLength(rig) - 1).fill(0)], q).state, q.id).not.toBe('clear');
+  });
+
+  // 長い足の絵なら、この数回の練習で着く。ほかのステージに向く絵は、作るときに調べた（docs/devlog.md 第194回）
+  it.each([['mizo', 6], ['suzu', 7], ['kaze', 8]] as const)('%s can be cleared by practice', { timeout: 60_000 }, (id, rounds) => {
+    const q = STAGES.find((x) => x.id === id)!;
+    const rig = buildRig(LONG)!;
+    const school = createSchool(rig, q, 11, null, GOAL);
+    while (school.round < rounds) school.tryOne();
+    expect(school.best!.state).toBe('clear');
+    expect(run(rig, school.best!.genes, q)).toMatchObject({ state: 'clear', time: school.best!.time });
+  });
+
+  it('drops the planks under a heavy drawing sooner', () => {
+    const planks = STAGES.find((x) => x.id === 'ita')!;
+    expect(createWorld(planks, 12).hold).toBeLessThan(createWorld(planks, 5).hold);
   });
 });
 

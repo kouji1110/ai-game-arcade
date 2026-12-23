@@ -37,7 +37,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:jubako-zume', min: 5, feel: 'think', say: { hitori: 'おせちの札を、縦と横の役がそろうようにつめます。' } },
   { ref: 'game:yofuke-oden', min: 10, feel: 'think', say: { hitori: '出した具で、常連の思い出す話が変わります。1晩で6つまで。' } },
   { ref: 'game:kaiyaku', min: 10, feel: 'think', say: { hitori: '解約ボタンをさがすゲーム。980円を取りもどします。', futari: '1人が押して、1人が横から止めます。', minna: '大きい画面で。「そこじゃない」と言う係が多いほど楽しめます。' } },
-  { ref: 'game:rakugaki-aruku', min: 5, feel: 'action', say: { hitori: 'かいた線が足になって、ころびながら歩きかたを覚えます。', kodomo: '体は子どもが、足はおとながかきます。', futari: '1ぴきずつかいて、かけっこで勝負します。', minna: '1人1本ずつ線をたして、1ぴきにします。' } },
+  { ref: 'game:rakugaki-aruku', min: 5, feel: 'action', say: { hitori: 'かいた線が足になって、みぞや川をこえる動きを覚えます。', kodomo: '体は子どもが、足はおとながかきます。', futari: '1ぴきずつかいて、かけっこで勝負します。', minna: '1人1本ずつ線をたして、1ぴきにします。' } },
   // ---- ことばで遊ぶもの
   { ref: 'game:mannaka-no-ji', min: 4, feel: 'word', say: { hitori: 'まんなかに1字入れて、熟語を4つ作ります。', futari: '先に声に出したほうが、押せます。', minna: 'いちばん先に声に出した人に、1点。5問で勝負です。' } },
   { ref: 'game:tanuki-ga-tooru', min: 5, feel: 'word', say: { hitori: 'たぬきが通ると「わたし」が「わし」に。', kodomo: '子どもの名前を、好きな動物に通してもらいます。', futari: '次に通る動物を、「せーの」で指さします。', minna: '全員の名前を通して、いちばん変になった人の勝ち。' } },
