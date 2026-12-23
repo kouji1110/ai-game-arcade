@@ -6,28 +6,28 @@ const E = (x, y, rx, ry, f, t = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" 
 const P = (d, f) => `<path d="${d}" fill="${f}"/>`;
 const L = (d, s, w = 4) => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const R = (x, y, w, h, f, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
-const K = '#26242e'; // ほぼ黒
-const W = '#fffdf6';
-const RED = '#e2523d';
-const ORG = '#f08a3c';
-const YEL = '#f6c445';
-const GRN = '#4f9d5d';
-const LEAF = '#7dbb58';
-const BLU = '#3f86c6';
-const SKY = '#a9d6ec';
-const BRN = '#9a6238';
-const TAN = '#dba96d';
-const GRY = '#8d93a1';
-const LGR = '#cdd1da';
-const PNK = '#f2a3b0';
-const PUR = '#7b5aa6';
+const K = '#1a1a18'; // ほぼ黒
+const W = '#f8ecd4';
+const RED = '#d5432a';
+const ORG = '#e27a35';
+const YEL = '#ecb845';
+const GRN = '#8fae4a';
+const LEAF = '#b9c767';
+const BLU = '#4f86b8';
+const SKY = '#a9cfd8';
+const BRN = '#8e4a26';
+const TAN = '#dfb077';
+const GRY = '#8f9794';
+const LGR = '#d8d4c4';
+const PNK = '#ee9f8c';
+const PUR = '#7c3f5e';
 const eyes = (x1, x2, y, r = 3) => E(x1, y, r, r, K) + E(x2, y, r, r, K);
 const smile = (x, y, w = 6) => L(`M${x - w} ${y}q${w} ${w} ${w * 2} 0`, K, 2.5);
 
 export const WORDS = [
   ['いぬ', '「おて」をしてくれる', P('M22 30 38 20 44 40 26 56ZM78 30 62 20 56 40 74 56Z', BRN) + E(50, 52, 29, 28, TAN) + E(50, 63, 14, 11, W) + E(50, 57, 5, 4, K) + eyes(39, 61, 47) + smile(50, 65)],
-  ['ねこ', '魚が好きで、よく寝る', P('M22 16 44 32 24 54ZM78 16 56 32 76 54Z', '#f0a24f') + E(50, 53, 31, 27, '#f0a24f') + eyes(38, 62, 50, 4) + P('M46 58h8l-4 5Z', PNK) + L('M50 63v3M12 54l16 3M12 66l16-3M88 54l-16 3M88 66l-16-3', K, 2)],
-  ['たこ', '足が8本ある', E(50, 38, 25, 25, RED) + L('M34 56q-4 22-18 22M42 60q0 24-10 28M50 60v30M58 60q0 24 10 28M66 56q4 22 18 22', RED, 8) + eyes(42, 58, 40, 4) + E(50, 52, 5, 4, W)],
+  ['ねこ', '魚が好きで、よく寝る', P('M17 14 42 27h16L83 14 78 54Q80 80 64 88H36Q20 80 22 54Z', K) + P('M50 42Q48 64 26 66q2 12 24 14 22-2 24-14Q52 64 50 42Z', W) + E(35, 50, 9.5, 7, W, 14) + E(65, 50, 9.5, 7, W, -14) + E(37, 52, 2.6, 4, K) + E(63, 52, 2.6, 4, K) + P('M46 63h8l-4 5Z', RED) + L('M50 68v3M45 74q5-4 10 0', K, 2) + L('M38 27l-2 8M50 26v9M62 27l2 8M22 66 4 62M22 71 4 74M78 66l18-4M78 71l18 3', W, 1.8)],
+  ['たこ', '足が8本ある', E(50, 38, 25, 25, RED) + L('M34 56q-4 22-18 22M42 60q0 24-10 28M50 60v30M58 60q0 24 10 28M66 56q4 22 18 22', RED, 9) + L('M31 64l-1 4M26 73l-3 2M40 70l-1 5M50 68v5M50 79v5M60 70l1 5M69 64l1 4M74 73l3 2', W, 3) + E(41, 40, 7, 5.4, W, 12) + E(59, 40, 7, 5.4, W, -12) + E(42.5, 41, 2, 3, K) + E(57.5, 41, 2, 3, K) + E(50, 53, 4.6, 4, K)],
   ['いか', '白くて、足が10本ある', P('M50 6 74 34H26Z', W) + P('M36 28h28v34H36Z', W) + L('M39 62v24M46 62v28M54 62v28M61 62v24', W, 5) + L('M36 60q-14 8-14 26M64 60q14 8 14 26', W, 3) + eyes(43, 57, 52, 4)],
   ['かに', '横に歩く', L('M26 66 12 76M30 72 20 86M74 66l14 10M70 72l10 14M26 48 16 34M74 48l10-14', RED, 5) + E(50, 58, 28, 20, RED) + P('M4 26q8-14 18-6l-8 8 12 2q-8 12-20 6ZM96 26q-8-14-18-6l8 8-12 2q8 12 20 6Z', RED) + L('M42 42v-8M58 42v-8', RED, 3) + eyes(42, 58, 33, 4) + smile(50, 62)],
   ['わに', '口が大きくて、川にいる', P('M4 62q20-14 42-10l2-10h10l4 8q22 2 34 16-6 12-24 12H30Z', GRN) + P('M4 62l42 4-4 8H16Z', W) + L('M10 64l4 5 4-5 4 5 4-5 4 5 4-5', GRN, 2) + E(53, 47, 3, 3, K) + L('M52 78v8M76 77v8', GRN, 8)],

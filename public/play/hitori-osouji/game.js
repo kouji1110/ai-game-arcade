@@ -100,7 +100,7 @@ function load(n) {
   start();
   screen('play');
   $('roomName').textContent = R.name;
-  say(R.hint || `${R.need}人の自分で、きれいになります。`);
+  say(R.hint || `${R.need}人の自分で、きれいになる。`);
 }
 
 /** Begin a take from the first tick (or stand at the end of `cur` after going back). */
@@ -128,8 +128,9 @@ function settleDoors() {
   doorOpen = new Map(parsed.doors.map((d) => [d.cell, open.has(d.cell) ? 1 : 0]));
 }
 
-function say(text) {
-  $('msg').textContent = text;
+function say(text, big) {
+  $('msg').classList.toggle('big', !!big);
+  $('msg').innerHTML = big ? `<strong>${big}</strong><span>${text}</span>` : text;
 }
 
 function act(a) {
@@ -191,15 +192,15 @@ function choice() {
   say(
     more
       ? takes.length === 0 && roomNo === 0
-        ? `時間切れ。ほこりが、あと${n}つ。でも、いまの動きは残ります。もう1人の自分が、はじめからいっしょに動けます。`
-        : `時間切れ。ほこりが、あと${n}つ。`
-      : `時間切れ。ほこりが、あと${n}つ。この部屋は${maxTakes()}人まで。だれかの動きを変えましょう。`,
+        ? `時間切れ。ほこりがあと${n}つ。いまの動きは残るので、もう1人の自分が、はじめからいっしょに動ける。`
+        : `時間切れ。ほこりがあと${n}つ。`
+      : `時間切れ。ほこりがあと${n}つ。この部屋は${maxTakes()}人まで。だれかの動きを変えよう。`,
   );
   const box = $('choice');
   box.replaceChildren();
   if (more) button(box, `${takes.length + 2}人目の自分を呼ぶ`, nextSelf, true);
-  button(box, `${takes.length + 1}人目を、はじめからやり直す`, redo, !more);
-  if (takes.length) button(box, '1人目から、ぜんぶやり直す', () => load(roomNo));
+  button(box, `${takes.length + 1}人目をやり直す`, redo, !more);
+  if (takes.length) button(box, '1人目からやり直す', () => load(roomNo));
   ui();
 }
 function button(box, text, fn, main) {
@@ -216,23 +217,23 @@ function nextSelf() {
   start();
   say(
     takes.length === 1 && roomNo === 0
-      ? 'いまのあなたは2人目。1人目は、さっきと同じように動きます。右のほこりへ。'
+      ? 'いまは2人目。1人目は、さっきと同じように動く。右のほこりへ。'
       : roomNo > 2
         ? `${takes.length + 1}人目。`
-        : `${takes.length + 1}人目。ほかの自分は、あなたが1歩動くと1歩動きます。▶は、次に行く向き。`,
+        : `${takes.length + 1}人目。1歩動くと、ほかの自分も1歩動く。▶は、次に行く向き。`,
   );
 }
 function redo() {
   cur = '';
   start();
-  say(`${takes.length + 1}人目を、はじめから。`);
+  say(`${takes.length + 1}人目を、もう一度。`);
 }
 function undo() {
   if (mode === 'won' || mode === 'auto') return;
   if (cur.length) cur = cur.slice(0, -1);
   else if (takes.length) {
     cur = takes.pop().replace(/W+$/, '');
-    say(`${takes.length + 1}人目にもどりました。`);
+    say(`${takes.length + 1}人目にもどった。`);
   } else return;
   start();
 }
@@ -259,13 +260,13 @@ function won() {
   replayAt = -1.1;
   [0, 4, 7, 12].forEach((n, i) => tone(392 * 2 ** (n / 12), 0.35, 'triangle', 0.1, i * 0.09));
   const last = doneCount() === ROOMS.length;
-  say(used <= R.need ? `ピカピカ！ ${used}人で${ticks}歩。これがいちばん少ない人数です。` : `ピカピカ！ ${used}人で${ticks}歩。${R.need}人でもできるようです。`);
+  say(used <= R.need ? `${used}人で${ticks}歩。いちばん少ない人数です。` : `${used}人で${ticks}歩。${R.need}人でもできます。`, 'ピカピカ');
   const box = $('choice');
   box.replaceChildren();
-  if (last && first) button(box, 'ぜんぶ終わった。茶の間へ', () => title(true), true);
+  if (last && first) button(box, 'ぜんぶ終わった。茶の間へ', () => tea(true), true);
   else if (roomNo + 1 < ROOMS.length) button(box, `次は「${ROOMS[roomNo + 1].name}」`, () => load(roomNo + 1), true);
-  else button(box, '茶の間へもどる', () => title(false), true);
-  button(box, used > R.need ? `${R.need}人でやってみる` : 'もう一度この部屋を', () => load(roomNo));
+  else button(box, 'はじめの画面へ', () => title(), true);
+  button(box, used > R.need ? `${R.need}人でやってみる` : 'もう一度この部屋', () => load(roomNo));
   let image;
   try {
     image = photo(used);
@@ -286,7 +287,7 @@ function photo(used) {
   cv.width = 1280;
   cv.height = 800;
   const end = { people: [], pieces: sim.states[sim.states.length - 1].pieces, dust: new Set() };
-  drawPhoto(cv.getContext('2d'), 1280, 800, parsed, end, { floor: R.floor, used });
+  drawPhoto(cv.getContext('2d'), 1280, 800, parsed, end, { floor: R.floor, used, name: R.name, words: `${used}人で${sim.cleanAt}歩` });
   return cv.toDataURL('image/jpeg', 0.85);
 }
 
@@ -302,14 +303,14 @@ function ui() {
     row.className = i < list.length ? 'row' : 'row empty';
     const b = document.createElement('b');
     b.textContent = `${i + 1}人目`;
-    b.style.background = i < list.length ? COLORS[i] : 'transparent';
-    if (i >= list.length) b.style.color = 'var(--sub)';
+    row.style.setProperty('--k', COLORS[i]);
+    if (i < list.length) b.style.background = COLORS[i];
     row.append(b);
     for (let t = 0; t < R.steps; t++) {
       const c = document.createElement('i');
       c.textContent = ARROW[(list[i] || '')[t]] || '';
       if (t === now && i < list.length) c.className = 'now';
-      else if (t < now) c.className = 'gone';
+      else if (i < list.length && (t < now || (now < 0 && list[i][t]))) c.className = 'gone';
       row.append(c);
     }
     rows.push(row);
@@ -329,23 +330,31 @@ function screen(name) {
   app.dataset.screen = name;
   resize();
 }
-let ending = false;
-function title(end = false) {
-  ending = end;
-  const n = helpers();
+const nextRoom = () => ROOMS.findIndex((_, i) => !(i in save.best));
+function title() {
   const done = doneCount();
-  const next = ROOMS.findIndex((_, i) => !(i in save.best));
-  $('lead').textContent =
-    done === ROOMS.length
-      ? `年が明けました。\nのべ${n}人の自分、おつかれさま。`
-      : done
-        ? `${done}部屋おわりました。\nのべ${n}人の自分が休んでいます。`
-        : '手伝ってくれるのは、さっきの自分だけ。';
-  $('go').textContent = done === ROOMS.length ? 'もう一度「玄関」から' : done ? `つづき「${ROOMS[next].name}」` : 'はじめる';
+  const next = nextRoom();
+  $('lead').textContent = done ? '' : '手伝ってくれるのは、\nさっきの自分だけ。';
+  $('lead').hidden = !!done;
+  $('goText').textContent = done && next >= 0 ? 'つづき' : 'はじめる';
+  $('goSub').textContent = done ? ROOMS[Math.max(0, next)].name : '';
+  $('goSum').textContent = `${done} / ${ROOMS.length}`;
+  $('teaRow').hidden = !done;
+  $('goTea').textContent = `茶の間（のべ${helpers()}人が休憩中）`;
   $('go').onclick = () => load(next < 0 ? 0 : next);
-  if (end) [0, 1, 2].forEach((i) => tone(98, 2.4, 'sine', 0.35, i * 2.2));
   screen('title');
 }
+/** 茶の間: いままでの自分が、みんな大の字で休んでいる。ぜんぶ終わると年が明ける */
+let ending = false;
+function tea(end = false) {
+  ending = end;
+  const all = doneCount() === ROOMS.length;
+  $('teaSay').textContent = all ? `年が明けました。\nのべ${helpers()}人の自分、おつかれさま。` : `のべ${helpers()}人の自分が、大の字。`;
+  if (end) [0, 1, 2].forEach((i) => tone(98, 2.4, 'sine', 0.35, i * 2.2));
+  screen('tea');
+}
+/** その人数の「大」を、版を重ねて */
+const crew = (n) => Array.from({ length: n }, (_, i) => `<svg viewBox="-170 -145 340 360" aria-hidden="true"><path fill="${COLORS[i % 5]}" d="M41-97A41 41 0 1 1-41-97 41 41 0 1 1 41-97zM-28-72H28V-30H112Q128-32 138-58L166-46Q152 22 112 22H31Q44 118 136 162L104 212Q18 164 0 74-18 164-104 212L-136 162Q-44 118-31 22H-112Q-152 22-166-46L-138-58Q-128-32-112-30H-28z"/></svg>`).join('');
 function rooms() {
   const grid = $('roomGrid');
   grid.replaceChildren(
@@ -354,13 +363,14 @@ function rooms() {
       b.className = i in save.best ? 'room done' : 'room';
       b.textContent = r.name;
       const s = document.createElement('small');
-      s.textContent = i in save.best ? (save.best[i] <= r.need ? `${save.best[i]}人でできた` : `${save.best[i]}人でできた（${r.need}人でも）`) : `${r.need}人でできる`;
+      const n = save.best[i];
+      s.innerHTML = n ? `${crew(n)}<span>${n}人${n > r.need ? `（${r.need}人でも）` : 'でできた'}</span>` : `${r.need}人でできる`;
       b.append(s);
       b.addEventListener('click', () => load(i));
       return b;
     }),
   );
-  $('roomsSum').textContent = `${doneCount()} / ${ROOMS.length} 部屋`;
+  $('roomsSum').textContent = `${doneCount()} / ${ROOMS.length}`;
   screen('rooms');
 }
 
@@ -383,7 +393,7 @@ addEventListener('resize', resize);
 
 function frame(dt) {
   time += dt;
-  if (app.dataset.screen === 'title') {
+  if (app.dataset.screen === 'tea') {
     const dpr = +rest.dataset.dpr || 1;
     const c = rest.getContext('2d');
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -435,7 +445,7 @@ function frame(dt) {
   view.oy = up - Math.round(view.s * top * dpr) / dpr;
   c.save();
   c.beginPath();
-  c.roundRect(left, up, view.s * cw, view.s * ch, view.s * 0.22);
+  c.rect(left, up, view.s * cw, view.s * ch);
   c.clip();
   const list = all();
   const finished = mode === 'won' && !anim && shown >= sim.cleanAt;
@@ -465,7 +475,7 @@ function frame(dt) {
   });
   // the day goes by: morning light to lamplight
   const h = roomNo / Math.max(1, ROOMS.length - 1);
-  c.fillStyle = h < 0.5 ? `rgba(255,214,120,${0.02 + h * 0.2})` : `rgba(40,34,92,${(h - 0.5) * 0.36})`;
+  c.fillStyle = h < 0.5 ? `rgba(255,203,0,${h * 0.1})` : `rgba(42,78,156,${(h - 0.5) * 0.3})`;
   c.fillRect(0, 0, W, H);
   c.restore();
 }
@@ -545,6 +555,8 @@ $('again').addEventListener('click', redo);
 $('next').addEventListener('click', handOver);
 $('home').addEventListener('click', () => title());
 $('roomsBack').addEventListener('click', () => title());
+$('teaBack').addEventListener('click', () => title());
+$('goTea').addEventListener('click', () => tea());
 $('goRooms').addEventListener('click', rooms);
 $('sound').addEventListener('click', () => {
   save.sound = !save.sound;

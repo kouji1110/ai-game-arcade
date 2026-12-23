@@ -1,4 +1,5 @@
 import { DAILY_LEVEL, DICT, FIRST, LEVELS, daily, make, met, seedOf, solve, spelled, swap } from './logic.js';
+import { grip, leg } from './leg.js';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -102,12 +103,12 @@ function begin() {
   cheer('face', 'come');
   $('msg').textContent =
     mode.kind !== 'first'
-      ? '手の字と、品物の1字を入れかえます'
+      ? '赤い字と、品物の1字を入れかえる'
       : mode.n === 0
-        ? `「いぬ」の「ぬ」を押すと、手の「す」と入れかわります`
+        ? '「ぬ」を押すと、赤い「す」と入れかわる'
         : mode.n === 1
-          ? '1回ではできません。2回かけて変えます'
-          : 'ほしい字は、となりの品物の中にあります';
+          ? '2回かけて変える'
+          : 'ほしい字は、となりの品物の中にある';
   draw();
   shelf().querySelector('button')?.focus({ preventScroll: true });
 }
@@ -160,10 +161,28 @@ function draw(changed = -1) {
     }),
   );
   $('hand').textContent = state.hand;
+  hold();
   $('moves').textContent = `${past.length}手`;
   $('undo').disabled = !past.length;
   $('hint').textContent = hints === 0 ? 'ヒント' : hints === 1 ? 'もっと' : 'つぎの手';
 }
+/** 手の字の札を持つ、たこの足 */
+function hold() {
+  const box = $('counter').getBoundingClientRect();
+  const h = $('hand').offsetWidth ? $('hand').getBoundingClientRect() : null;
+  const k = Math.min(3, devicePixelRatio || 1);
+  const pair = ['leg', 'legtip'].map((id) => {
+    const c = $(id);
+    Object.assign(c, { width: Math.round(box.width * k), height: Math.round(box.height * k) });
+    const ctx = c.getContext('2d');
+    ctx.scale(k, k);
+    return ctx;
+  });
+  if (!h) return;
+  const s = $('hand').offsetWidth;
+  grip(...pair, h.left + h.width / 2 - box.left - s / 2, h.top + h.height / 2 - box.top - s / 2, s, box.height);
+}
+addEventListener('resize', () => app.dataset.screen === 'play' && hold());
 const tileAt = (i, p) => shelf().querySelector(`[data-at="${i}${p}"]`);
 
 function fly(from, to, text) {
@@ -192,11 +211,12 @@ function press(i, p) {
   const hand = $('hand').getBoundingClientRect();
   fly(hand, tile, state.hand);
   fly(tile, hand, old[p]);
-  past.push({ state, word });
+  past.push({ state, word, at: p });
   state = next;
   popSound();
   $('msg').textContent = `「${old}」が「${word}」になりました`;
   draw(i);
+  tileAt(i, p).classList.add('new');
   cheer(tileAt(i, p), 'pop');
   tileAt(i, p).focus({ preventScroll: true });
   if (met(state, game.wants)) finish();
@@ -251,10 +271,12 @@ function finish() {
     cheer('face', 'glad');
     $('handrow').hidden = $('msg').hidden = true;
     $('done').hidden = false;
-    $('score').textContent = best ? `${n}手。いちばん短い売り方です` : `${n}手で売れました（いちばん短くて${game.best}手）`;
-    const words = past.map((x) => x.word);
+    $('score').textContent = best ? `${n}手。いちばん短い売り方` : `${n}手で売れた（いちばん短くて${game.best}手）`;
+    $('leg').width = $('legtip').width = 0;
+    // 手の字を入れて変わった字だけ、朱に
+    const words = past.map((x) => ({ w: x.word, at: x.at }));
     // 長い道は、終わりの8つだけ絵にする。
-    $('trail').innerHTML = words.slice(-8).map((w) => `<li><span><span class="pic" style="display:block">${art(w)}</span>${w}</span></li>`).join('');
+    $('trail').innerHTML = words.slice(-8).map(({ w, at }) => `<li><span><span class="pic">${art(w)}</span><span class="word">${[...w].map((c, q) => `<i${q === at ? ' class="new"' : ''}>${c}</i>`).join('')}</span></span></li>`).join('');
     $('next').textContent = mode.kind === 'daily' ? 'ほかのお客' : mode.kind === 'first' && mode.n === 2 ? '今日のお客へ' : 'つぎのお客';
     $('next').focus({ preventScroll: true });
     report(n, best);
@@ -268,26 +290,65 @@ function next() {
 
 /* ---- 結果を送る ---- */
 /** 店の絵。はじめのたなだけを描くので、答えは分からない。 */
-function card(n) {
-  const kana = (t, x, y, s, f = '#fffdf6') => `<rect x="${x}" y="${y}" width="${s}" height="${s * 1.1}" rx="${s * 0.17}" fill="${f}"/><text x="${x + s / 2}" y="${y + s * 0.8}" font-size="${s * 0.68}" font-weight="900" text-anchor="middle" fill="#26242e" font-family="Hiragino Sans, Noto Sans JP, Yu Gothic UI, sans-serif">${t}</text>`;
-  const wide = 1280 / game.items.length;
-  const items = game.items.map((w, i) => {
-    const x = wide * (i + 0.5);
-    return `<svg x="${x - 120}" y="330" width="240" height="240" viewBox="0 0 100 100">${DICT.get(w).art}</svg><rect x="${x - wide / 2 + 12}" y="578" width="${wide - 24}" height="16" rx="4" fill="#a8683a"/>${kana(w[0], x - 108, 624, 100)}${kana(w[1], x + 8, 624, 100)}`;
+async function card(n) {
+  const c = Object.assign(document.createElement('canvas'), { width: 1280, height: 800 });
+  const x = c.getContext('2d');
+  await document.fonts?.load('400 60px Anti', '手').catch(() => {});
+  x.fillStyle = '#1f7f68';
+  x.fillRect(0, 0, 1280, 800);
+  // 板の彫りあと
+  x.fillStyle = 'rgba(8,40,30,0.13)';
+  for (let i = 0; i < 9000; i++) x.fillRect((i * 733.71) % 1280, (i * i * 0.137 + i * 97.3) % 800, 1.3, 4 + ((i * 7) % 12));
+  const tile = (t, X, Y, s, rot, color) => {
+    x.save();
+    x.translate(X, Y);
+    x.rotate(rot);
+    x.fillStyle = '#0e3f33';
+    x.fillRect(-s / 2 + s * 0.05, -s / 2 + s * 0.06, s, s);
+    x.fillStyle = '#f3e7cf';
+    x.fillRect(-s / 2, -s / 2, s, s);
+    x.fillStyle = color || '#1a1a18';
+    x.font = `400 ${s * 0.86}px Anti, 'Hiragino Mincho ProN', serif`;
+    x.textAlign = 'center';
+    const m = x.measureText(t);
+    x.fillText(t, 0, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+    x.restore();
+  };
+  const pic = async (w, X, Y, s) => {
+    const img = new Image();
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 100 100">${DICT.get(w).art}</svg>`)}`;
+    await img.decode();
+    x.drawImage(img, X - s / 2, Y - s / 2, s, s);
+  };
+  await pic(game.guest, 170, 190, 250);
+  // 「4手で売れた」を、木札で
+  [...`${n}手で売れた`].forEach((t, i, all) => {
+    const s = Math.min(120, 640 / all.length);
+    tile(t, 380 + i * (s + 10), 170 + (i % 2 ? 10 : 0), s, [0.03, -0.04, 0.02, -0.02][i % 4]);
   });
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800"><rect width="1280" height="800" fill="#6fa79a"/><rect y="300" width="1280" height="500" fill="#2f5c55"/><svg x="70" y="40" width="230" height="230" viewBox="0 0 100 100">${DICT.get(game.guest).art}</svg><rect x="350" y="60" width="600" height="190" rx="40" fill="#fffdf6"/><path d="M352 130 316 155l36 25Z" fill="#fffdf6"/><text x="650" y="186" font-size="84" font-weight="900" text-anchor="middle" fill="#26242e" font-family="Hiragino Sans, Noto Sans JP, Yu Gothic UI, sans-serif">${n}手で売れた</text>${kana(game.hand, 1020, 70, 156, '#ffe500')}${items.join('')}</svg>`;
+  const wide = 1280 / game.items.length;
+  for (const [i, w] of game.items.entries()) {
+    const X = wide * (i + 0.5);
+    await pic(w, X, 474, 230);
+    x.fillStyle = '#1a1a18';
+    x.fillRect(X - wide / 2 + 10, 592, wide - 20, 12);
+    tile(w[0], X - 62, 690, 112, -0.03);
+    tile(w[1], X + 62, 690, 112, 0.03);
+  }
+  // 手の字を持つ足
+  const over = Object.assign(document.createElement('canvas'), { width: 1280, height: 800 });
+  const o = over.getContext('2d');
+  leg(x, [[1330, 420], [1190, 400], [1190, 330], [1200, 270], [1206, 216], [1160, 220], [1090, 214], [1040, 208], [1040, 130], [1070, 122]], 44, 1);
+  tile(game.hand, 1140, 160, 150, 0.08, '#c03a22');
+  leg(o, [[1052, 150], [1050, 104], [1084, 90], [1110, 112]], 17, 0);
+  x.drawImage(over, 0, 0);
+  return c;
 }
 async function report(n, best) {
   const head = mode.kind === 'daily' ? `一字屋 ${Number(day.slice(5, 7))}/${Number(day.slice(8))}` : `一字屋（${LABEL()}）`;
   const msg = { type: 'arcade:result', slug: 'ichijiya', text: `${head}\nお客「${DICT.get(game.wants[0]).clue}」\n${n}手で売れた${best ? '。いちばん短い売り方' : ''}${hints ? `（ヒント${hints}回）` : ''}` };
   try {
-    const img = new Image();
-    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(card(n))}`;
-    await img.decode();
-    const c = document.createElement('canvas');
-    c.width = 1280;
-    c.height = 800;
-    c.getContext('2d').drawImage(img, 0, 0);
+    const c = await card(n);
     msg.image = c.toDataURL('image/jpeg', 0.85);
   } catch {
     /* 絵がなくても、文は送る */
@@ -300,28 +361,16 @@ async function report(n, best) {
 }
 
 /* ---- はじめの画面 ---- */
-const DEMO = ['ねこ', 'たこ', 'たき', 'かき', 'かめ', 'さめ', 'さら', 'とら', 'とり', 'くり', 'くつ', 'くま', 'こま', 'こめ', 'うめ', 'うし', 'すし', 'なし', 'なべ', 'かべ', 'かに', 'おに', 'うに', 'うま', 'かま', 'かい', 'たい', 'たね', 'ふね', 'はね', 'はこ', 'のこ'].filter((w) => DICT.has(w));
-let demo = 0;
-function drawDemo() {
-  const w = DEMO[demo % DEMO.length];
-  const old = DEMO[(demo + DEMO.length - 1) % DEMO.length];
-  $('demo').innerHTML = `<div class="pic pop">${art(w)}</div><div class="kana">${[...w].map((c, i) => `<span class="tile${c !== old[i] ? ' pop' : ''}">${c}</span>`).join('')}</div>`;
-}
-setInterval(() => {
-  if (app.dataset.screen !== 'title' || document.hidden || calm.matches) return;
-  demo++;
-  drawDemo();
-}, 1400);
 function title() {
   app.dataset.screen = 'title';
   const today = save.daily[ymd()];
-  $('dailyNote').textContent = today ? `売れました（${today.moves}手・いちばん短くて${today.best}手）` : '毎日ひとり来ます';
+  $('dailyNote').textContent = today ? `${today.moves}手で売れた` : '毎日ひとり来ます';
   $('goFirst').hidden = save.first;
   $('goDaily').classList.toggle('main', save.first);
+  $('goFirst').classList.toggle('main', !save.first);
   $('levels').replaceChildren(
     ...LEVELS.map((l, level) => {
       const b = document.createElement('button');
-      b.className = 'btn';
       b.innerHTML = `${l.name}<small>${save.sold[level] ? `${save.sold[level]}人に売った` : l.want > 1 ? '注文が2つ' : `${l.min}〜${l.max}手`}</small>`;
       b.addEventListener('click', () => open({ kind: 'level', level, n: save.sold[level] }));
       return b;
@@ -361,5 +410,5 @@ addEventListener('keydown', (e) => {
   }
   if (e.key.toLowerCase() === 'm') mute();
 });
-drawDemo();
 title();
+document.fonts?.ready.then(() => app.dataset.screen === 'play' && hold());
