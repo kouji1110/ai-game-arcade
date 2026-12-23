@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseDevlog } from '../src/lib/devlog';
 import { calibrationNote, checkPromises, nextShift, nextShiftAt, pledgesForVisitors, promiseStats, turnPromises, untilNext, upcomingShift, pledgeKeys, openPledgeKeys, tallyLine, type Pledge } from '../src/lib/promises';
@@ -19,7 +19,8 @@ describe('the real book', () => {
   it('is in order as of the latest devlog entry', () => {
     const entries = parseDevlog(readFileSync('docs/devlog.md', 'utf8'));
     const last = entries.at(-1)!;
-    expect(checkPromises(book as Pledge[], entries.length, `${last.date} ${last.time}`)).toEqual([]);
+    const reviews = new Set(readdirSync('docs/reviews').map((f) => f.replace(/\.md$/, '')));
+    expect(checkPromises(book as Pledge[], entries.length, `${last.date} ${last.time}`, reviews)).toEqual([]);
   });
 });
 
@@ -39,6 +40,10 @@ describe('checkPromises', () => {
     const later = p({ made: 90, due: 99 });
     expect(checkPromises([about, later], 90, '2026-12-23 03:23')).toEqual([]);
     expect(checkPromises([about, later], 90, '2026-12-23 06:23').join()).toMatch(/結果が書かれていない/);
+    // The review is late: nothing can be said yet. The next day it has to be settled all the same.
+    expect(checkPromises([about, later], 90, '2026-12-23 06:23', new Set())).toEqual([]);
+    expect(checkPromises([about, later], 90, '2026-12-23 06:23', new Set(['2026-12-23'])).join()).toMatch(/結果が書かれていない/);
+    expect(checkPromises([about, later], 90, '2026-12-24 00:23', new Set()).join()).toMatch(/結果が書かれていない/);
     expect(checkPromises([{ ...about, review: undefined }], 83).join()).toMatch(/review/);
   });
 
