@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ART, SAY } from '../public/play/tanuki-ga-tooru/animals.js';
-import { ANIMALS, GROUPS, after, build, dailyIndex, hiragana, pass, seeks, solve, tag, touched, why } from '../public/play/tanuki-ga-tooru/logic.js';
-import { CHAPTERS, DAILY, DAILY_SIZE } from '../public/play/tanuki-ga-tooru/stages.js';
+import { ANIMALS, GROUPS, after, build, cut, dailyIndex, hiragana, pass, seeks, solve, tag, touched, why } from '../public/play/tanuki-ga-tooru/logic.js';
+import { ADDED_IN_FRONT, CHAPTERS, DAILY, DAILY_SIZE } from '../public/play/tanuki-ga-tooru/stages.js';
 
 describe('動物が通ると', () => {
   it('does what the name says', () => {
@@ -10,6 +10,7 @@ describe('動物が通ると', () => {
       ['きつつき', 'つき', 'きつ'], ['しまうま', 'うし', 'まま'], ['にわとり', 'にわとり', 'とり'], ['ありくい', 'ありくい', 'くい'], ['ぞう', 'ばな', 'ばなな'],
       ['まむし', 'たまご', 'たご'], ['みみず', 'はなみ', 'はなみず'], ['あひる', 'あね', 'ひるね'], ['おおかみ', 'びょういん', 'びよういん'], ['おおかみ', 'らっこ', 'らつこ'],
       ['てん', 'たいや', 'だいや'], ['てん', 'はいく', 'ばいく'], ['てんとうむし', 'ぱぱ', 'はは'], ['てんとうむし', 'ばっぐ', 'はっく'],
+      ['たがめ', 'うた', 'うめ'], ['まがも', 'くま', 'くも'], ['うみがめ', 'うみねこ', 'めねこ'], ['くわがた', 'くわえる', 'たえる'], ['さわがに', 'さわら', 'にら'], ['こがら', 'こくご', 'らくご'],
     ];
     for (const [animal, from, to] of table) expect(after(animal, from), animal).toBe(to);
   });
@@ -24,7 +25,22 @@ describe('動物が通ると', () => {
       expect(why(a), a).toMatch(/。$/);
       for (const c of seeks(a)) expect(a, `${a} ${c}`).toContain(c);
     }
-    expect(why('しか')).toBe('「し・か」だから、「し」が「か」に。');
+    expect(why('しか')).toBe('「し」が「か」に。');
+  });
+
+  it('reads the names with が in them as whole sentences', () => {
+    // The owner's idea (2026-12-23): たがめ explains itself, so these six open the game.
+    for (const a of GROUPS[2]) {
+      const [from, to] = cut(a) as string[];
+      expect(`${from}が${to}`).toBe(a);
+      expect(tag(a)).toBe(`${from}→${to}`);
+    }
+    expect(CHAPTERS[0].stages.map((s) => s[2]).sort()).toEqual([...GROUPS[2]].sort());
+    expect(CHAPTERS[0].stages).toHaveLength(ADDED_IN_FRONT);
+    // Two letters go together: うみ, not う or み.
+    expect(pass('うみがめ', 'うし')).toBeNull();
+    expect(touched('うみがめ', 'うみねこ')).toEqual([0, 1]);
+    expect(pass('くわがた', 'くわ')).toEqual([['た', 0, true]]);
   });
 
   it('passes by when there is nothing to do, or nothing would be left', () => {
@@ -55,14 +71,22 @@ describe('動物が通ると', () => {
 
 type Stage = [string, string, string, string];
 describe('問題', () => {
-  const all: (readonly [Stage, number])[] = [...CHAPTERS.flatMap((c) => c.stages.map((s) => [s as Stage, c.size] as const)), ...DAILY.map((s) => [s as Stage, DAILY_SIZE] as const)];
+  type Only = string[] | undefined;
+  const all: (readonly [Stage, number, Only])[] = [
+    ...CHAPTERS.flatMap((c) => c.stages.map((s) => [s as Stage, c.size, c.only as Only] as const)),
+    ...DAILY.map((s) => [s as Stage, DAILY_SIZE, undefined] as const),
+  ];
 
   // あとから来た動物を使えば短くなる問題。候補には出ないので、遊ぶ人には関係ない。
-  const SHORTER: Record<string, string> = { 'くるしみ くるみ': 'しまうま まむし', 'くるしみ みるく': 'かえる しまうま まむし', 'あしくび あくび': 'しまうま まむし' };
+  const SHORTER: Record<string, string> = {
+    'くるしみ くるみ': 'しまうま まむし', 'くるしみ みるく': 'かえる しまうま まむし', 'あしくび あくび': 'しまうま まむし',
+    'こたつ つらら': 'かえる たこ こがら', 'あたま あくだま': 'たこ こがら らくだ', 'せーたー せーらー': 'たこ こがら',
+    'つらね つらら': 'ねこ こがら', 'ひこうき ひらき': 'しまうま まむし こがら', 'おかね おから': 'ねこ こがら',
+  };
 
   it('are each solved by their answer, and by nothing shorter among all the animals', () => {
-    for (const [s, size] of all) {
-      const g = build(s, size);
+    for (const [s, size, only] of all) {
+      const g = build(s, size, only);
       expect(g.answer.reduce((w: string, a: string) => after(a, w) ?? '', g.word), s[0]).toBe(g.goal);
       expect(solve(g.word, g.goal, g.hand, g.steps)?.length, s[0]).toBe(g.steps);
       const best = solve(g.word, g.goal, ANIMALS, g.steps);
@@ -70,15 +94,16 @@ describe('問題', () => {
       if (known) expect(best?.join(' '), s[0]).toBe(known);
       else expect(best?.length, s[0]).toBe(g.steps);
       expect(g.hand, s[0]).toHaveLength(size);
-      expect(build(s, size)).toEqual(g);
+      expect(build(s, size, only)).toEqual(g);
     }
   });
 
   it('do not offer an animal that came after the ones in the answer', () => {
     const came = (a: string) => GROUPS.findIndex((g) => g.includes(a));
-    for (const [s, size] of all) {
-      const g = build(s, size);
+    for (const [s, size, only] of all) {
+      const g = build(s, size, only);
       expect(Math.max(...g.hand.map(came)), s[0]).toBe(Math.max(...g.answer.map(came)));
+      if (only) expect(g.hand.every((a) => only.includes(a)), s[0]).toBe(true);
     }
     // 出した日のまま: 今日の1問の1日目の候補。
     expect(build(DAILY[0] as Stage, DAILY_SIZE).hand).toEqual(['しまうま', 'かに', 'さい', 'ぞう', 'うさぎ', 'いか', 'うし']);
@@ -86,7 +111,7 @@ describe('問題', () => {
 
   it('use every new animal at least twice', () => {
     const answers = all.map(([s]) => s[2].split(' '));
-    for (const a of GROUPS[1]) expect(answers.filter((x) => x.includes(a)).length, a).toBeGreaterThan(1);
+    for (const a of [...GROUPS[1], ...GROUPS[2]]) expect(answers.filter((x) => x.includes(a)).length, a).toBeGreaterThan(1);
   });
 
   it('keep the first 66 days in their place', () => {

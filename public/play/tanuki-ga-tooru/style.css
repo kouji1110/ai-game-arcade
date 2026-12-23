@@ -110,7 +110,7 @@ button.leaf { width: 100%; }
 .rules p { word-break: auto-phrase; --ph: 1; }
 .rules .row { grid-template-columns: 96px 1fr; align-items: center; gap: 14px; }
 .rules svg { width: 96px; height: 96px; }
-.rules .cut { display: flex; gap: 4px; margin-bottom: 4px; }
+.rules .cut { display: flex; align-items: center; gap: 5px; margin-bottom: 4px; }
 .rules .cut i { font-style: normal; font-weight: 900; font-size: 22px; line-height: 1; padding: 7px 9px; border-radius: 9px; background: var(--card); }
 .rules .cut i + i { background: var(--hi); }
 

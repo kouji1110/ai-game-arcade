@@ -1,6 +1,7 @@
 /**
  * 動物の名前が、そのまま仕事になる。
- *  ふつうの動物: 名前の1字目を見つけると、名前ののこりに変える（かに は「か」を「に」に、うさぎ は「う」を「さぎ」に）。
+ *  「が」の入った動物: 名前がそのまま文（たがめ は「た」が「め」に、うみがめ は「うみ」が「め」に）。オーナーの案（2026-12-23）。
+ *  ふつうの動物: 「が」をはぶいた名前。1字目を見つけると、名前ののこりに変える（かに は「か」を「に」に、うさぎ は「う」を「さぎ」に）。
  *  とくべつな動物: SPECIAL。map（字ごと）、each（字とその番号から）、all（ことば全体）のどれか。tag は、名前の下に出す読みかた。
  */
 const SMALL = 'ぁぃぅぇぉっゃゅょゎ';
@@ -24,26 +25,34 @@ const dots = (c, mark) => {
   return d.length === 1 ? d : c;
 };
 /**
- * 来た順の顔ぶれ（はじめの36ぴき、つぎの6ぴき）。問題の候補には、答えに出る動物と、それより前に来た動物だけを使う。
+ * 来た順の顔ぶれ（はじめの36ぴき、つぎの6ぴき、「が」の6ぴき）。問題の候補には、答えに出る動物と、それより前に来た動物だけを使う。
  * 新しい動物は、いつも新しい組にして末尾に足す。そうすれば、出した問題の候補は変わらない。
  */
 export const GROUPS = [
   ['たぬき', 'にわとり', 'ありくい', 'かえる', 'しまうま', 'きつつき', 'ぞう', 'かに', 'わに', 'うに', 'おに', 'うし', 'うま', 'くま', 'とら', 'さる', 'さい', 'しか', 'たこ', 'いか', 'かめ', 'さめ', 'りす', 'ねこ', 'いぬ', 'わし', 'はと', 'たか', 'つる', 'とかげ', 'いたち', 'きりん', 'こあら', 'らっこ', 'らくだ', 'うさぎ'],
   ['まむし', 'みみず', 'あひる', 'おおかみ', 'てん', 'てんとうむし'],
+  ['たがめ', 'まがも', 'くわがた', 'さわがに', 'うみがめ', 'こがら'],
 ];
 /** 図鑑のならび。 */
 export const ANIMALS = GROUPS.flat();
 export const MAX_LEN = 9;
 
+/** 「うみ・が・め」を ['うみ', 'め'] に。「が」のない名前は、1字目で切る。とくべつな動物は null。 */
+export function cut(name) {
+  if (SPECIAL[name]) return null;
+  const at = name.indexOf('が');
+  return at > 0 ? [name.slice(0, at), name.slice(at + 1)] : [name[0], name.slice(1)];
+}
 export function how(name) {
-  return SPECIAL[name]?.how ?? `「${name[0]}」を「${name.slice(1)}」にする`;
+  const [from, to] = cut(name) ?? [];
+  return SPECIAL[name]?.how ?? `「${from}」が「${to}」になる`;
 }
 /** 名前の下に、いつも出す読みかた。しか は「し→か」、たぬき は「た抜き」。 */
-export const tag = (name) => SPECIAL[name]?.tag ?? `${name[0]}→${name.slice(1)}`;
-/** 名前を2つに切ると、わけになる。 */
-export const why = (name) => (SPECIAL[name] ? `${SPECIAL[name].how}。` : `「${name[0]}・${name.slice(1)}」だから、「${name[0]}」が「${name.slice(1)}」に。`);
+export const tag = (name) => SPECIAL[name]?.tag ?? cut(name).join('→');
+/** 通ったあとに言うこと。名前と同じ形の文にする。 */
+export const why = (name) => (SPECIAL[name] ? `${SPECIAL[name].how}。` : `「${cut(name)[0]}」が「${cut(name)[1]}」に。`);
 /** その動物がさがす字。ことば全体を見る動物は []。 */
-export const seeks = (name) => (SPECIAL[name] ? Object.keys(SPECIAL[name].map ?? {}) : [name[0]]);
+export const seeks = (name) => (SPECIAL[name] ? Object.keys(SPECIAL[name].map ?? {}) : [cut(name)[0]]);
 
 /** 1ぴき通ったあとの字。[字, 前の字の番号, 変わったか]。通っても何も起きないときは null。 */
 export function pass(name, word) {
@@ -52,9 +61,16 @@ export function pass(name, word) {
   let out;
   if (sp?.all) out = sp.all(word).map(([c, from], i) => [c, from, i !== from]);
   else if (sp?.each) out = letters.flatMap((c, i) => [...sp.each(c, i)].map((d) => [d, i, d !== c]));
+  else if (sp) out = letters.flatMap((c, i) => (c in sp.map ? [...sp.map[c]].map((d) => [d, i, true]) : [[c, i, false]]));
   else {
-    const map = sp?.map ?? { [name[0]]: name.slice(1) };
-    out = letters.flatMap((c, i) => (c in map ? [...map[c]].map((d) => [d, i, true]) : [[c, i, false]]));
+    const [from, to] = cut(name);
+    out = [];
+    for (let i = 0; i < letters.length; i++) {
+      if (word.startsWith(from, i)) {
+        out.push(...[...to].map((d, k) => [d, i + Math.min(k, from.length - 1), true]));
+        i += from.length - 1;
+      } else out.push([letters[i], i, false]);
+    }
   }
   const next = out.map((x) => x[0]).join('');
   if (next === word || !next || out.length > MAX_LEN) return null;
@@ -117,13 +133,14 @@ export function shuffle(list, rand) {
  * 問題をひとつ組む。答えの動物に、まぎらわしい動物を足して size ひきにする。
  * 足すのは、とちゅうのことばに手を出せる動物を先に。近道ができる動物は足さない。
  */
-export function build([word, goal, answer, note], size) {
+export function build([word, goal, answer, note], size, only) {
   const path = answer.split(' ');
   const rand = rng(`${word}${goal}`);
   const chain = [word];
   for (const a of path) chain.push(after(a, chain[chain.length - 1]));
   const busy = (a) => chain.slice(0, -1).filter((w) => after(a, w)).length;
-  const pool = GROUPS.slice(0, 1 + Math.max(...path.map((a) => GROUPS.findIndex((g) => g.includes(a))))).flat();
+  // only: はじめの章は、「が」の動物だけで出す
+  const pool = only ?? GROUPS.slice(0, 1 + Math.max(...path.map((a) => GROUPS.findIndex((g) => g.includes(a))))).flat();
   const rest = shuffle(pool.filter((a) => !path.includes(a)), rand).sort((a, b) => Math.min(2, busy(b)) - Math.min(2, busy(a)));
   const hand = [...path];
   for (const a of rest) {

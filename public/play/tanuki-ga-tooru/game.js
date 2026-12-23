@@ -1,6 +1,6 @@
 import { ANIMALS, after, build, dailyIndex, hiragana, how, pass, rng, seeks, shuffle, solve, tag, touched, why } from './logic.js';
 import { ART, SAY } from './animals.js';
-import { CHAPTERS, DAILY, DAILY_SIZE } from './stages.js';
+import { ADDED_IN_FRONT, CHAPTERS, DAILY, DAILY_SIZE } from './stages.js';
 
 const $ = (id) => document.getElementById(id);
 const SLUG = 'tanuki-ga-tooru';
@@ -8,7 +8,7 @@ const app = $('app');
 const pic = (name) => `<svg viewBox="0 0 100 100" aria-hidden="true">${ART[name]}</svg>`;
 const ymd = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const STAGES = CHAPTERS.flatMap((c) => c.stages.map((s) => ({ s, size: c.size })));
+const STAGES = CHAPTERS.flatMap((c) => c.stages.map((s) => ({ s, size: c.size, only: c.only })));
 
 /* ---- 記録 ---- */
 const KEY = `${SLUG}:save`;
@@ -22,9 +22,11 @@ const save = (() => {
   const list = (v, ok) => (Array.isArray(v) ? [...new Set(v.filter(ok))] : []);
   return {
     met: list(d.met, (x) => ANIMALS.includes(x)),
-    solved: list(d.solved, (x) => Number.isInteger(x) && x >= 0 && x < STAGES.length),
+    v: 2,
+    // v のない記録は、はじめの章を前に足す前のもの
+    solved: list(Array.isArray(d.solved) && d.v !== 2 ? d.solved.map((x) => x + ADDED_IN_FRONT) : d.solved, (x) => Number.isInteger(x) && x >= 0 && x < STAGES.length),
     daily: list(d.daily, (x) => typeof x === 'string'),
-    rules: d.rules === 2, // 1 は、しか の読みかたを書いていなかったころの遊び方
+    rules: d.rules === 3 ? 3 : 0, // 遊び方を変えたら、番号を上げて、もう1回だけ出す
     mute: d.mute === true,
   };
 })();
@@ -89,7 +91,7 @@ const words = () => line.reduce((all, a) => [...all, after(a, all[all.length - 1
 
 function open(next) {
   mode = next;
-  if (mode.kind === 'stage') game = build(STAGES[mode.n].s, STAGES[mode.n].size);
+  if (mode.kind === 'stage') game = build(STAGES[mode.n].s, STAGES[mode.n].size, STAGES[mode.n].only);
   else if (mode.kind === 'daily') {
     day = ymd();
     game = build(DAILY[dailyIndex(day, DAILY.length)], DAILY_SIZE);
@@ -113,7 +115,7 @@ function begin() {
   $('hint').textContent = free ? 'できた' : 'ヒント';
   $('where').textContent = mode.kind === 'daily' ? `今日の1問 ${Number(day.slice(5, 7))}/${Number(day.slice(8))}` : free ? '名前を通す' : `${mode.n + 1}問目・${CHAPTERS[chapterOf(mode.n)].name}`;
   if (free) refill();
-  say(free ? '動物を押すと、上のことばを通ります' : mode.kind === 'stage' && mode.n === 0 ? 'どの動物が通れば「わし」になる？' : `「${game.word}」を「${game.goal}」に。${game.steps}ひき通ります`);
+  say(free ? '動物を押すと、上のことばを通ります' : mode.kind === 'stage' && game.steps === 1 ? `どの動物が通れば「${game.goal}」になる？` : `「${game.word}」を「${game.goal}」に。${game.steps}ひき通ります`);
   draw();
 }
 const chapterOf = (n) => {
@@ -366,7 +368,7 @@ function list(at = chapterOf(firstOpen())) {
   sheet(`<h2 id="cardTitle">${CHAPTERS[at].name}<small>${at + 1} / ${CHAPTERS.length}</small></h2><div class="list">${CHAPTERS[at].stages.map((s, i) => `<button data-stage="${from + i}" class="${save.solved.includes(from + i) ? 'solved' : ''}">${s[0]}<small>${save.solved.includes(from + i) ? `→ ${s[1]}` : `${from + i + 1}`}</small></button>`).join('')}</div>${turn('list', at, CHAPTERS.length)}`);
 }
 function rules() {
-  sheet(`<h2 id="cardTitle">遊び方</h2><div class="rules"><p>動物の名前を、2つに切って読みます。</p>${[['しか', ['し', 'か'], '「し」が「か」に変わる', 'いし → いか'], ['うさぎ', ['う', 'さぎ'], '「う」が「さぎ」に変わる', 'うし → さぎし'], ['たぬき', ['た', 'ぬき'], '「た」をぬく', 'わたし → わし']].map(([a, cut, does, eg]) => `<div class="row">${pic(a)}<p><b class="cut"><i>${cut[0]}</i><i>${cut[1]}</i></b>${does}。<br><strong>${eg}</strong></p></div>`).join('')}<p>することは、いつも動物の下に書いてあります。順番に通して、下の黒いことばにすれば、できあがり。</p></div><button class="btn main" data-close>わかった</button>`);
+  sheet(`<h2 id="cardTitle">遊び方</h2><div class="rules"><p>動物の名前が、そのまま文になっています。</p>${[['たがめ', ['た', 'が', 'め'], '「た」が「め」に変わる。', 'かた → かめ'], ['しか', ['し', '', 'か'], '「が」をはぶいた名前もいる。', 'いし → いか'], ['たぬき', ['た', '', 'ぬき'], '「た」をぬく。', 'わたし → わし']].map(([a, [from, ga, to], does, eg]) => `<div class="row">${pic(a)}<p><b class="cut"><i>${from}</i>${ga}<i>${to}</i></b>${does}<br><strong>${eg}</strong></p></div>`).join('')}<p>動物の下にも、いつも書いてあります。順番に通して、下の黒いことばにすれば、できあがり。</p></div><button class="btn main" data-close>わかった</button>`);
 }
 $('sheet').addEventListener('click', (e) => {
   const b = e.target.closest('button');
@@ -395,7 +397,7 @@ function title() {
 function start(what) {
   open(what);
   if (save.rules) return;
-  save.rules = 2;
+  save.rules = 3;
   keep();
   rules();
 }
