@@ -290,7 +290,10 @@ function render() {
 
   const finds = [];
   const n = 3 + Math.floor(rnd() * 3);
-  const slots = [0, 1, 2, 3, 4, 5].sort(() => rnd() - 0.5);
+  // Binary insertion with a coin, written out: `sort(() => rnd() - 0.5)` tosses another number of coins in every browser,
+  // and the same lot held other things on another phone. These are the steps Chrome took at the end of 2026.
+  const slots = [];
+  for (const v of [0, 1, 2, 3, 4, 5]) { let a = 0, b = slots.length; while (a < b) { const m = (a + b) >> 1; if (rnd() < 0.5) b = m; else a = m + 1; } slots.splice(a, 0, v); }
   const order = ['fill', 'fill', 'top', 'burnt', 'paddy2', 'flood', 'paddy1', 'paddy1', 'black', 'shell', 'loam'];
   const used = new Set();
   for (let j = 0; j < n; j++) {

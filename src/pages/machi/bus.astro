@@ -28,6 +28,7 @@ const plan = { starts, marks, length, widths: blocks.map((b) => b.w), spots: blo
 <BaseLayout title="3番バスに乗る" description="町の地図を1周する、小さなバスです。羊や、だれかの荷物が乗ってきます。気になる所で「とまります」を押すと、そこにあるゲームや小説の前でおりられます。">
   <div class="busp" data-bus data-plan={JSON.stringify(plan)}>
     <header class="page-head busp-head">
+      <p class="back"><a href={machiPath(base)}>← 町の地図</a></p>
       <h1>3番バスに乗る</h1>
       <p>「とまります」を押すと、次でおりられます。</p>
     </header>
@@ -71,7 +72,6 @@ const plan = { starts, marks, length, widths: blocks.map((b) => b.w), spots: blo
       <div class="bus-do">
         <button type="button" class="btn btn-hi bus-push" data-push>とまります</button>
         <button type="button" class="btn bus-push" data-run hidden>走って、バスに追いつく</button>
-        <a class="btn btn-quiet" href={machiPath(base)}>地図で見る</a>
       </div>
     </div>
     <noscript><p>バスが動くには、JavaScript が必要です。下の停留所から、作品へは行けます。</p></noscript>

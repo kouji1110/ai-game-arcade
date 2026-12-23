@@ -417,40 +417,42 @@
   }
 }
 
-/* ---- "This is only an example": above an answer that stands before its inputs, until something is changed ---- */
+/* ---- Whose answer it is: said inside the answer itself, until something is changed ---- */
 
-.tool-example {
+.tool-whose {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 800;
+}
+.tool-mine {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 4px 12px;
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--fs-sm);
+  margin: 6px 0 0;
   font-weight: 700;
 }
-.tool-example[hidden] {
+:is(.tool-whose, .tool-mine)[hidden] {
   display: none;
 }
-.tool-example a {
+.tool-mine a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 18px;
   border-radius: var(--r-pill);
-  background: var(--surface-2);
-  color: var(--text);
+  background: var(--ink);
+  color: var(--on-ink);
   font-weight: 800;
   text-decoration: none;
 }
 /* Beside each other the inputs are in sight already. */
 @media (min-width: 901px) {
-  .tool-example a {
+  .tool-mine a {
     display: none;
   }
 }
 /* Where its link lands: under the header that stays on top. */
-:is(.ft-pane, .tz-pane) h2 {
+:is(.ft-pane, .tz-pane, .od) h2 {
   scroll-margin-top: 80px;
 }

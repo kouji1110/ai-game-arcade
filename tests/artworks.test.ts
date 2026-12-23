@@ -82,6 +82,10 @@ describe.each(dirs)('artwork "%s"', (slug) => {
     expect(raw.touch ?? false).toBe(reacts);
   });
 
+  it('shuffles by its own steps, not by sort(): browsers toss a different number of coins there', () => {
+    for (const f of readdirSync(dir).filter((n) => /\.(js|html)$/.test(n))) expect(readFileSync(join(dir, f), 'utf8'), f).not.toMatch(/\.sort\(\(\) =>/);
+  });
+
   it('keeps the canvas inside the frame at any size, fullscreen included', () => {
     // A grid or flex body sizes its row to the canvas, so `height: 100%`
     // stops working and a wide screen pushes the picture off the bottom.

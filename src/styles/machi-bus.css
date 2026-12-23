@@ -323,16 +323,31 @@
   }
 }
 @media (max-width: 900px) {
+  /* The button stands beside the sign, so that it is on the first screen of a phone. */
   .bus-desk {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 10px;
-    margin-top: 12px;
+    margin-top: 10px;
   }
   .bus-sign {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    padding: 8px 16px;
+    padding: 8px 14px;
+  }
+  .bus-sign b {
+    min-width: 0;
+    font-size: var(--fs-lg);
+  }
+  .bus-do,
+  .bus-push {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+  }
+  .bus-push {
+    padding-inline: 10px;
+  }
+  .bus-say {
+    grid-column: 1 / -1;
+    order: 1;
   }
   .bus-here ul {
     grid-template-columns: 1fr 1fr;

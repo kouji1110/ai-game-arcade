@@ -7,486 +7,232 @@
 <style>
   html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
   canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+  /* The buttons are not in the picture, so that a saved picture is only the picture. */
+  .b {
+    position: absolute; box-sizing: border-box; margin: 0; padding: 0 0.4em; border: 0; border-radius: 99px;
+    background: #ffe500; color: #14161a; font: 800 16px/1.15 "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+    cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent;
+  }
+  .b.w { background: #fff; }
+  .b.k { background: #14161a; color: #fff; }
+  .b:focus-visible { outline: 3px solid #14161a; outline-offset: 2px; }
+  .b[hidden] { display: none; }
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="架空の町のバス停の時刻表"></canvas>
+<canvas id="c" role="img" aria-label="知らない町のバス停。道のむこうに停留所が立っている"></canvas>
+<button class="b" id="skip" type="button">早送り</button>
+<button class="b w" id="table" type="button">時刻表</button>
+<button class="b k" id="back" type="button" hidden>いまへもどる</button>
+<script src="lines.js"></script>
+<script src="kit.js"></script>
+<script src="places.js"></script>
+<script src="people.js"></script>
+<script src="scene.js"></script>
+<script src="light.js"></script>
+<script src="board.js"></script>
 <script>
 (() => {
   'use strict';
-  const W = 900, H = 1200;
+  const { stopOf, catAt, mulberry32 } = globalThis.TEIRYUJO;
+  const { mix, dark, SANS } = globalThis.TEIRYUJO_KIT;
+  const { build, sheet, W, FEET, POLE } = globalThis.TEIRYUJO_SCENE;
+  const { person, callOf, bus, SIZE } = globalThis.TEIRYUJO_PEOPLE;
+  const { painter, smooth } = globalThis.TEIRYUJO_LIGHT;
+  const { calendar, plan, drawBoard, hitBoard } = globalThis.TEIRYUJO_BOARD;
+  const H = 1200, SCENE = 960, MIN = 60000, DAY = 86400000;
+
   const params = new URLSearchParams(location.search);
   const seedRaw = Number(params.get('seed'));
   // The number is a stop. Numbers next to each other are stops next to each other on the same line.
   const SEED = Number.isInteger(seedRaw) && seedRaw >= 1 && seedRaw <= 9999 ? seedRaw : 1 + Math.floor(Math.random() * 9999);
+  const stop = stopOf(SEED), cat = catAt(SEED);
+  const SCALE = Number(params.get('scale')) || (Math.min(innerWidth, innerHeight * 0.75) * (window.devicePixelRatio || 1) > 700 ? 1.4 : 1.15);
 
-  function mulberry32(a) {
-    return () => {
-      a |= 0; a = (a + 0x6d2b79f5) | 0;
-      let t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
+  const canvas = document.getElementById('c');
+  canvas.width = W * SCALE; canvas.height = H * SCALE;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(SCALE, SCALE);
+  const $ = (id) => document.getElementById(id);
+
+  // ---- the clock: Japan's, moved when somebody asks for another bus ----
+  const asked = Date.parse(`${params.get('at') ?? ''}+09:00`);
+  const still = params.has('still');
+  let offset = Number.isFinite(asked) ? asked - Date.now() : 0, fly = null;
+  const now = () => (still && Number.isFinite(asked) ? asked : Date.now() + offset);
+
+  // While the sun races, a slow device gets a coarser sheet: five times less to paint.
+  const fine = painter(SCALE);
+  let scene, season, paint = fine, coarse = null, tone = null, litAt = 0;
+  function look(ms) {
+    const s = calendar.season(ms);
+    if (s !== season) { season = s; scene = build(stop, season, SCALE, cat); litAt = 0; }
   }
-  const pick = (r, list) => list[Math.floor(r() * list.length)];
-  const between = (r, a, b) => a + Math.floor(r() * (b - a + 1));
-  const SANS = '"Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", "Noto Sans CJK JP", sans-serif';
-  const SERIF = '"Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "Noto Serif CJK JP", serif';
-
-  // ---- places ----
-  const HEAD = ['桐', '柳', '梅', '杉', '萩', '栗', '榎', '葛', '藤', '鷺', '鶴', '亀', '若', '古', '新', '上', '下', '中', '大', '小', '北', '南', '東', '西', '三ツ', '五', '八', '石', '水', '芦', '鳩', '竹', '松', '白', '赤', '黒', '月', '日', '舟', '馬'];
-  const TAIL = ['ヶ谷', '原', '川', '沢', '田', '野', '台', '塚', '木', '坂', '町', '島', '浦', '瀬', '岡', '窪', '橋', '久保', '倉', '尾', '平', '畑', '森', '井'];
-  const placeName = (r) => {
-    let n = pick(r, HEAD) + pick(r, TAIL);
-    if (n.length < 2) n += '田';
-    return n;
-  };
-
-  // ---- the network: every line, in order, so that seeds walk along lines ----
-  const KINDS = {
-    city: { gap: [2, 3], name: '循環' },
-    suburb: { gap: [2, 4], name: '' },
-    mountain: { gap: [3, 7], name: '' },
-  };
-  const LINE_COLORS = ['#1f5e46', '#263f73', '#8a2f25', '#a8741a', '#1d6670', '#5a3d6b', '#3d4a2a'];
-  const lines = [];
-  {
-    const r = mulberry32(20261213);
-    let total = 0, city = null, cityLeft = 0;
-    while (total < 9999) {
-      if (cityLeft <= 0) {
-        const town = placeName(r);
-        city = {
-          town,
-          operator: pick(r, [`${town}市営バス`, `${town}町営バス`, `${town}交通`, `${town}乗合自動車`]),
-          color: pick(r, LINE_COLORS),
-          station: town + pick(r, ['駅', '駅', '駅前', '中央駅']),
-          numbers: [1, 2, 3, 5, 7, 8, 11, 12, 15, 21, 23, 31, 40, 52].sort(() => r() - 0.5),
-        };
-        cityLeft = between(r, 3, 7);
-      }
-      cityLeft--;
-      const kind = r() < 0.3 ? 'city' : r() < 0.62 ? 'suburb' : 'mountain';
-      const count = kind === 'mountain' ? between(r, 14, 30) : kind === 'city' ? between(r, 12, 22) : between(r, 15, 26);
-      lines.push({ start: total + 1, count, kind, city, no: city.numbers.pop() ?? between(r, 60, 99), seed: Math.floor(r() * 1e9) });
-      total += count;
-    }
+  function light(ms, force) {
+    look(ms);
+    if (!force && Math.abs(ms - litAt) < MIN && Math.floor(ms / MIN) === Math.floor(litAt / MIN)) return;
+    litAt = ms; tone = paint.relight(scene, season, ms, stop.line.seed);
   }
-  const lineIndex = lines.findIndex((l) => SEED >= l.start && SEED < l.start + l.count);
-  const LINE = lines[lineIndex];
-  const AT = SEED - LINE.start; // 0 = the first stop
 
-  // ---- the stops of this line ----
-  const lr = mulberry32(LINE.seed);
-  const SUFFIX_CITY = ['前', '一丁目', '二丁目', '三丁目', '四丁目', '本町', '市場前', '郵便局前', '公民館前', '市民病院前', '図書館前', '商店街', '小学校前', '中学校前', '高校前', '団地入口', '団地中央', '橋', '神社前', '寺前', '公園前', '市役所前', '消防署前', '銭湯前'];
-  const SUFFIX_FAR = ['入口', '口', '橋', '坂上', '坂下', '分校前', '集会所前', '診療所前', '農協前', '温泉', '峠', '上', '下', '中村', '辻', '火の見下', '製材所前', '発電所前', 'ダム入口', '大橋', '旧道'];
-  const stops = [];
-  {
-    const used = new Set([LINE.city.station]);
-    stops.push(LINE.city.station);
-    for (let i = 1; i < LINE.count - 1; i++) {
-      let name = '';
-      for (let tries = 0; tries < 20 && (!name || used.has(name)); tries++) {
-        const far = LINE.kind === 'mountain' ? i / LINE.count > 0.25 : LINE.kind === 'suburb' && i / LINE.count > 0.6;
-        const near = lr() < 0.45 ? LINE.city.town : placeName(lr);
-        name = near + pick(lr, far ? SUFFIX_FAR : SUFFIX_CITY);
-        if (lr() < 0.08) name = placeName(lr) + pick(lr, ['一丁目', '三丁目', '入口']);
-      }
-      used.add(name);
-      stops.push(name);
-    }
-    const end = LINE.kind === 'city'
-      ? LINE.city.station
-      : placeName(lr) + pick(lr, LINE.kind === 'mountain' ? ['車庫', '終点', '奥', '温泉', '分校跡'] : ['営業所', '車庫', '団地', 'ニュータウン', '工業団地']);
-    stops.push(end);
+  // ---- the buses ----
+  const timetable = plan(stop);
+  const calls = new Map();
+  function call(b) {
+    const key = b.at; if (!calls.has(key)) { if (calls.size > 40) calls.clear(); calls.set(key, callOf(stop, b.trip, b, season, scene.zone, stop.name)); }
+    return calls.get(key);
   }
-  const HERE = stops[AT];
-  const LAST = AT === LINE.count - 1;
-  const terminus = stops[LINE.count - 1];
-  // Minutes from the first stop to each stop.
-  const offsets = [0];
-  for (let i = 1; i < LINE.count; i++) offsets.push(offsets[i - 1] + between(lr, ...KINDS[LINE.kind].gap));
+  const COME = 6500, STAND = 7000, GO = 6000;
+  const small = stop.line.kind === 'mountain', size = small ? SIZE.small : SIZE.big, X0 = small ? POLE - 160 : POLE - 285;
+  const sign = stop.last ? '回送' : stop.line.kind === 'city' ? `${stop.line.city.town}循環` : stop.line.terminus;
 
-  // ---- the line's story: decided once per line, so every stop agrees ----
-  const ending = lr() < 0.16; // the line ends next spring
-  const revised = between(lr, 1996, 2025);
-  const shortTurn = 2 + Math.floor((LINE.count - 3) * (0.45 + lr() * 0.3)); // ◯ trips stop here
-  const schoolStop = stops.findIndex((s) => /学校|分校|高校/.test(s));
-  const winterCut = LINE.kind === 'mountain' && lr() < 0.5 ? Math.max(2, Math.floor(LINE.count * 0.6)) : -1;
-
-  // Departures from the first stop, in minutes after midnight, with marks.
-  function departures(day) {
-    const r = mulberry32(LINE.seed + day.length * 101 + day.charCodeAt(0));
+  function people(ms, near) {
     const out = [];
-    const add = (t, mark = '') => { if (t >= 300 && t < 24 * 60) out.push({ t, mark }); };
-    if (LINE.kind === 'mountain') {
-      const n = day === 'weekday' ? between(r, 4, 7) : day === 'sat' ? between(r, 2, 4) : between(r, 0, 3);
-      let t = between(r, 375, 420);
-      for (let i = 0; i < n; i++) {
-        add(t, r() < 0.2 ? 'short' : '');
-        t += Math.floor((1150 - 380) / Math.max(1, n - 1)) + between(r, -25, 25);
-      }
-      if (day === 'weekday' && schoolStop > 0) add(between(r, 410, 440) + between(r, 0, 1) * 480, 'school');
-    } else {
-      const busy = LINE.kind === 'city' ? 1 : 0.55;
-      let t = between(r, 330, 380);
-      const last = between(r, LINE.kind === 'city' ? 1330 : 1270, LINE.kind === 'city' ? 1395 : 1335);
-      while (t <= last) {
-        const h = t / 60;
-        const rush = day === 'weekday' && ((h >= 7 && h < 9) || (h >= 17 && h < 19));
-        let gap = rush ? 7 : h < 7 || h >= 20 ? 28 : 15;
-        if (day === 'sat') gap *= 1.35;
-        if (day === 'holiday') gap *= 1.7;
-        gap = Math.round(gap / busy + between(r, -3, 4));
-        add(t, r() < (LINE.kind === 'suburb' ? 0.22 : 0.12) ? 'short' : day === 'weekday' && schoolStop > 0 && rush && r() < 0.2 ? 'school' : '');
-        t += Math.max(6, gap);
-      }
+    for (const b of near) {
+      const c = call(b), t = ms - b.at;
+      c.on.forEach((p, i) => {
+        const spot = POLE + 54 + i * 45, start = -p.early * MIN, from = p.side < 0 ? -60 : W + 60, need = Math.abs(spot - from) / 0.075;
+        if (t < start || t > 2200) return;
+        const walked = Math.min(1, (t - start) / need), x = from + (spot - from) * walked;
+        out.push({ who: p, x, step: walked < 1 ? (t - start) * 0.0085 : 0, dir: walked < 1 ? -p.side : t > -14000 ? -1 : p.look });
+      });
+      c.off.forEach((p, i) => {
+        if (t < 3000) return;
+        const spot = X0 + size.w * 0.42 + i * 34, wait = COME * 0 + STAND + 900 + i * 700, d = Math.max(0, t - wait) * 0.075, x = spot + p.side * d;
+        if (x < -70 || x > W + 70) return;
+        out.push({ who: p, x, step: d ? d * 0.113 : 0, dir: p.side });
+      });
     }
-    out.sort((a, b) => a.t - b.t);
     return out;
   }
-  // The same departures, as seen from this stop.
-  function here(day) {
-    if (LAST) return [];
-    return departures(day)
-      .filter((d) => !(d.mark === 'short' && AT >= shortTurn))
-      .map((d) => ({ t: d.t + offsets[AT], mark: d.mark }))
-      .filter((d) => d.t < 24 * 60 + 30);
-  }
-  const DAYS = [
-    { id: 'weekday', name: '平日', list: here('weekday') },
-    { id: 'sat', name: '土曜', list: here('sat') },
-    { id: 'holiday', name: '日曜・祝日', list: here('holiday') },
-  ];
 
-  // ---- drawing ----
-  const canvas = document.getElementById('c');
-  canvas.width = W; canvas.height = H;
-  const ctx = canvas.getContext('2d');
-  const pr = mulberry32(SEED * 7907 + 3); // this plate's own wear
-  const age = Math.min(1, (2026 - revised) / 28);
-
-  function fitText(text, x, y, maxW, size, weight = 700, font = SANS, align = 'left') {
-    let s = size;
-    ctx.font = `${weight} ${s}px ${font}`;
-    while (ctx.measureText(text).width > maxW && s > 10) { s -= 1; ctx.font = `${weight} ${s}px ${font}`; }
-    ctx.textAlign = align;
-    ctx.fillText(text, x, y);
-    ctx.textAlign = 'left';
-    return s;
-  }
-  function vertical(text, x, y, size, maxH) {
-    const chars = [...text];
-    const step = Math.min(size * 1.05, maxH / chars.length);
-    ctx.textAlign = 'center';
-    chars.forEach((c, i) => {
-      const isLong = c === 'ー';
-      if (isLong) {
-        ctx.save(); ctx.translate(x, y + i * step - step * 0.35); ctx.rotate(Math.PI / 2); ctx.fillText(c, 0, 0); ctx.restore();
-      } else ctx.fillText(c, x, y + i * step);
-    });
-    ctx.textAlign = 'left';
-  }
-  const hhmm = (t) => `${Math.floor(t / 60) % 24}:${String(t % 60).padStart(2, '0')}`;
-
-  // Wall behind the plate.
-  ctx.fillStyle = '#2b2a27';
-  ctx.fillRect(0, 0, W, H);
-
-  // The plate.
-  const PX = 34, PY = 30, PW = W - 68, PH = H - 60;
-  const enamel = `rgb(${244 - age * 14}, ${241 - age * 18}, ${230 - age * 26})`;
-  ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
-  ctx.fillStyle = enamel;
-  ctx.fillRect(PX, PY, PW, PH);
-  ctx.restore();
-  ctx.strokeStyle = 'rgba(60,55,45,0.55)'; ctx.lineWidth = 3;
-  ctx.strokeRect(PX + 1.5, PY + 1.5, PW - 3, PH - 3);
-
-  // Band in the line colour, faded by the sun from the top left.
-  const BAND = 236;
-  ctx.fillStyle = LINE.city.color;
-  ctx.fillRect(PX, PY, PW, BAND);
-  const fade = ctx.createLinearGradient(PX, PY, PX + PW * 0.9, PY + BAND);
-  fade.addColorStop(0, `rgba(255,250,235,${0.12 + age * 0.3})`);
-  fade.addColorStop(1, 'rgba(255,250,235,0)');
-  ctx.fillStyle = fade;
-  ctx.fillRect(PX, PY, PW, BAND);
-
-  ctx.fillStyle = 'rgba(255,255,255,0.86)';
-  fitText(LINE.city.operator, PX + 32, PY + 44, 360, 22, 600);
-  ctx.textAlign = 'right';
-  ctx.font = `600 20px ${SANS}`;
-  ctx.fillText(LAST ? '降車専用' : `のりば ${1 + (SEED % 3)}`, PX + PW - 32, PY + 44);
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#fff';
-  fitText(HERE, PX + 32, PY + 128, PW - 64, 74, 800);
-  // Route badge and direction.
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(PX + 32, PY + 160, 74, 48);
-  ctx.fillStyle = LINE.city.color;
-  ctx.font = `800 32px ${SANS}`;
-  ctx.textAlign = 'center';
-  ctx.fillText(String(LINE.no), PX + 69, PY + 196);
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#fff';
-  const dirText = LAST ? '終点です。お忘れ物のないように' : LINE.kind === 'city' ? `${LINE.city.town}${KINDS.city.name}（${stops[Math.min(LINE.count - 2, AT + 3)]} 方面）` : `${terminus} 行`;
-  fitText(dirText, PX + 124, PY + 196, PW - 160, 34, 700);
-
-  // Route strip: two stops back, this one, four ahead.
-  const SY = PY + BAND + 26;
-  const from = Math.max(0, AT - 2), to = Math.min(LINE.count - 1, AT + 4);
-  const slots = 7, slotW = (PW - 120) / (slots - 1);
-  const sx = (i) => PX + 60 + (i - AT + 2) * slotW;
-  ctx.strokeStyle = LINE.city.color; ctx.lineWidth = 6;
-  ctx.beginPath(); ctx.moveTo(sx(from), SY + 12); ctx.lineTo(sx(to), SY + 12); ctx.stroke();
-  if (to < LINE.count - 1) {
-    ctx.setLineDash([6, 8]); ctx.beginPath(); ctx.moveTo(sx(to), SY + 12); ctx.lineTo(sx(to) + slotW * 0.6, SY + 12); ctx.stroke(); ctx.setLineDash([]);
-  }
-  for (let i = from; i <= to; i++) {
-    const x = sx(i);
-    ctx.beginPath(); ctx.arc(x, SY + 12, i === AT ? 13 : 8, 0, Math.PI * 2);
-    ctx.fillStyle = i === AT ? '#c43c22' : enamel; ctx.fill();
-    ctx.lineWidth = 4; ctx.strokeStyle = i === AT ? '#c43c22' : LINE.city.color; ctx.stroke();
-    ctx.fillStyle = i === AT ? '#c43c22' : '#2b2925';
-    ctx.font = `${i === AT ? 800 : 600} ${i === AT ? 19 : 17}px ${SANS}`;
-    vertical(stops[i], x, SY + 50, i === AT ? 19 : 17, 150);
-    if (i > AT && !LAST) {
-      ctx.fillStyle = '#6b665c'; ctx.font = `600 14px ${SANS}`; ctx.textAlign = 'center';
-      ctx.fillText(`${offsets[i] - offsets[AT]}分`, x, SY - 6);
-      ctx.textAlign = 'left';
+  const moving = sheet(SCALE), BAND = [440, 420];
+  let drawn = '';
+  function frame(ms) {
+    light(ms, !!fly);
+    // Where only a bus and people move, only their strip of the picture is painted again.
+    const key = `${litAt}|${season}`, strip = !fly && drawn === key && !scene.smoke && !(scene.snowy && tone.grey > 0.3); drawn = fly ? '' : key;
+    ctx.save(); if (strip) { ctx.beginPath(); ctx.rect(0, BAND[0], W, BAND[1] + 40); ctx.clip(); }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(paint.under.el, 0, 0, W, SCENE);
+    if (scene.smoke) puffs(ms);
+    const near = timetable.around(ms), folk = people(ms, near), m = moving.c;
+    let here = null;
+    for (const b of near) { const t = ms - b.at; if (t > -COME && t < STAND + GO) here = { b, t }; }
+    if (folk.length || here) {
+      m.clearRect(0, BAND[0], W, BAND[1]);
+      if (tone.direct > 0.05 && tone.ky > 0.05) for (const p of folk) { m.save(); m.globalAlpha = 0.3 * tone.direct; m.transform(1, 0, -tone.kx, -tone.ky, tone.kx * FEET, FEET * (1 + tone.ky)); m.fillStyle = '#141a2c'; m.beginPath(); m.ellipse(p.x, FEET - 66, 15, 66, 0, 0, 7); m.fill(); m.restore(); }
+      folk.sort((a, b) => a.x - b.x).forEach((p) => person(m, p.who, p.x, FEET + 1, p.step, p.dir));
+      let x = 0;
+      if (here) {
+        const { b, t } = here, c = call(b), rest = Array.from({ length: c.riders }, (_, i) => c.off[i] ?? { kind: ['work', 'granny', 'student', 'parent', 'music'][(b.trip + i * 3) % 5], seed: stop.line.seed + b.trip * 91 + i * 17 });
+        if (t < 0) { const q = 1 + t / COME; x = X0 - (X0 + size.w + 70) * (1 - q) * (1 - q); } else if (t < STAND) x = X0; else { const q = (t - STAND) / GO; x = X0 + (W - X0 + 90) * q * q; }
+        const inside = rest.filter((p) => !(c.off.includes(p) && t > 2400)); if (t > 2600) c.on.forEach((p, i) => { if (t > 2600 + i * 420) inside.push(p); });
+        bus(m, stop, x, 768, { riders: inside, driver: c.driver, night: tone.night, sign, turn: x / 30, wave: t > STAND - 1800 ? t / 130 : 0 });
+        // its own shadow and the light of its windows on the road
+      }
+      paint.lay(moving, ctx, ...BAND);
+      if (here && tone.night > 0.25) {
+        const a = smooth(0.25, 0.8, tone.night), top = 768 - size.h + 40, wh = size.h - 150, n = small ? 5 : 7, right = size.w - 74, gw = (right - 22) / n;
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a * 0.62; ctx.fillStyle = '#c9a565'; for (let i = 0; i < n; i++) ctx.fillRect(x + 24 + i * gw, top, gw - 12, wh); ctx.fillRect(x + right + 11, top, 48, wh); ctx.globalAlpha = a; ctx.fillStyle = '#8a4e10'; ctx.fillRect(x + (small ? 118 : 196), 768 - size.h + 8, 250, 28);
+        const beam = x + size.w; ctx.save(); ctx.translate(beam + 150, 772); ctx.scale(1, 0.2); const q = ctx.createRadialGradient(-110, 0, 6, 20, 0, 290); q.addColorStop(0, 'rgba(255,240,196,0.8)'); q.addColorStop(0.5, 'rgba(255,240,196,0.26)'); q.addColorStop(1, 'rgba(255,240,196,0)'); ctx.fillStyle = q; ctx.fillRect(-300, -300, 640, 600); ctx.restore(); const h = ctx.createRadialGradient(beam - 4, 712, 1, beam - 4, 712, 60); h.addColorStop(0, 'rgba(255,246,214,1)'); h.addColorStop(0.2, 'rgba(255,240,196,0.4)'); h.addColorStop(1, 'rgba(255,240,196,0)'); ctx.fillStyle = h; ctx.fillRect(beam - 64, 652, 120, 120);
+        const f = ctx.createRadialGradient(x + 2, 708, 1, x + 2, 708, 46); f.addColorStop(0, 'rgba(255,60,40,0.9)'); f.addColorStop(1, 'rgba(255,60,40,0)'); ctx.fillStyle = f; ctx.fillRect(x - 46, 660, 94, 96); ctx.restore();
+      }
     }
+    if (scene.snowy && tone.grey > 0.3) flakes(ms);
+    ctx.drawImage(paint.over.el, 0, 0, W, SCENE);
+    if (fly?.white) { ctx.globalAlpha = fly.white; ctx.fillStyle = mix('#dfe6e8', '#1b2747', tone.night); ctx.fillRect(0, 0, W, SCENE); ctx.globalAlpha = 1; }
+    ctx.restore(); fresh = !strip;
+    return !!here || folk.some((p) => p.step);
   }
 
-  // ---- timetable ----
-  const TY = SY + 206;
-  const TX = PX + 28, TW = PW - 56;
-  const HOURW = 64;
-  const colW = (TW - HOURW) / 3;
-  if (!LAST) {
-  ctx.fillStyle = '#2b2925';
-  ctx.fillRect(TX, TY, TW, 40);
-  ctx.fillStyle = enamel;
-  ctx.font = `700 19px ${SANS}`;
-  ctx.textAlign = 'center';
-  ctx.fillText('時', TX + HOURW / 2, TY + 27);
-  DAYS.forEach((d, i) => ctx.fillText(d.name, TX + HOURW + colW * (i + 0.5), TY + 27));
-  ctx.textAlign = 'left';
+  function puffs(ms) {
+    const { at: [x, y], wide } = scene.smoke, t = ms / 1000;
+    for (let i = 0; i < 9; i++) { const q = ((t * 0.09 + i / 9) % 1 + 1) % 1; ctx.globalAlpha = (1 - q) * (wide ? 0.42 : 0.3) * smooth(0, 0.12, q); ctx.fillStyle = mix('#f4f4f0', '#3a4468', tone.night * 0.8); ctx.beginPath(); ctx.arc(x + q * 74 + Math.sin(i * 2.1 + q * 4) * 11, y - q * 150, (wide ? 15 : 8) + q * 34, 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+  function flakes(ms) {
+    const r = mulberry32(5), t = ms / 1000; ctx.fillStyle = mix('#ffffff', '#aab4d6', tone.night * 0.6);
+    for (let i = 0; i < 90; i++) { const s = 0.5 + r() * 0.8, x = (r() * W + Math.sin(t * 0.6 + i) * 18 + t * 9 * s) % W, y = (r() * SCENE + t * 62 * s) % SCENE; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.arc(x, y, 1.4 + s * 1.9, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
   }
 
-  const allHours = new Set();
-  DAYS.forEach((d) => d.list.forEach((x) => allHours.add(Math.floor(x.t / 60))));
-  const hours = [...allHours].sort((a, b) => a - b);
-  const FOOT = 112;
-  const bodyTop = TY + 40, bodyH = PY + PH - FOOT - bodyTop;
-  const rowH = hours.length ? Math.min(58, bodyH / Math.max(hours.length, 6)) : 0;
-  const lastOf = DAYS.map((d) => d.list.length ? d.list[d.list.length - 1].t : -1);
-
-  if (LAST) {
-    ctx.fillStyle = '#2b2925';
-    ctx.font = `700 34px ${SERIF}`;
-    ctx.textAlign = 'center';
-    ctx.fillText('終点', TX + TW / 2, bodyTop + bodyH * 0.26);
-    ctx.font = `500 20px ${SANS}`;
-    ctx.fillStyle = '#4a463e';
-    ctx.fillText('このバス停から乗るバスはありません。', TX + TW / 2, bodyTop + bodyH * 0.26 + 50);
-    ctx.fillText(`${LINE.city.station}へ戻るバスは、道の向かい側から出ます。`, TX + TW / 2, bodyTop + bodyH * 0.26 + 84);
-    ctx.textAlign = 'left';
-  } else {
-    hours.forEach((h, row) => {
-      const y = bodyTop + row * rowH;
-      if (row % 2 === 1) { ctx.fillStyle = 'rgba(40,36,28,0.05)'; ctx.fillRect(TX, y, TW, rowH); }
-      ctx.fillStyle = '#2b2925';
-      ctx.font = `800 ${Math.min(24, rowH * 0.62)}px ${SANS}`;
-      ctx.textAlign = 'center';
-      ctx.fillText(String(h % 24), TX + HOURW / 2, y + rowH * 0.68);
-      ctx.textAlign = 'left';
-      DAYS.forEach((d, i) => {
-        const mins = d.list.filter((x) => Math.floor(x.t / 60) === h);
-        const size = Math.min(22, rowH * 0.56, (colW - 16) / Math.max(1, mins.length) / 1.55);
-        let x = TX + HOURW + colW * i + 10;
-        for (const m of mins) {
-          const isLast = m.t === lastOf[i];
-          ctx.fillStyle = isLast ? '#c43c22' : '#2b2925';
-          ctx.font = `${isLast ? 800 : 600} ${size}px ${SANS}`;
-          const label = String(m.t % 60).padStart(2, '0');
-          ctx.fillText(label, x, y + rowH * 0.68);
-          let w = ctx.measureText(label).width;
-          if (m.mark) {
-            ctx.font = `700 ${size * 0.55}px ${SANS}`;
-            ctx.fillText(m.mark === 'short' ? '◯' : '※', x + w + 1, y + rowH * 0.68 - size * 0.5);
-            w += size * 0.55;
-          }
-          x += w + size * 0.75;
-        }
-      });
-    });
-    DAYS.forEach((d, i) => {
-      if (d.list.length) return;
-      ctx.fillStyle = '#8a8478';
-      ctx.font = `600 20px ${SANS}`;
-      ctx.textAlign = 'center';
-      ctx.fillText('運休', TX + HOURW + colW * (i + 0.5), bodyTop + 36);
-      ctx.textAlign = 'left';
-    });
-    // Grid lines.
-    ctx.strokeStyle = 'rgba(43,41,37,0.55)'; ctx.lineWidth = 1.5;
-    const gridBottom = bodyTop + Math.max(hours.length, 1) * rowH;
-    for (let i = 0; i < 3; i++) {
-      const x = TX + HOURW + colW * i;
-      ctx.beginPath(); ctx.moveTo(x, TY); ctx.lineTo(x, gridBottom); ctx.stroke();
-    }
-    ctx.beginPath(); ctx.moveTo(TX, gridBottom); ctx.lineTo(TX + TW, gridBottom); ctx.stroke();
+  // ---- the plate under the picture: which stop, and how long still ----
+  const two = (n) => String(n).padStart(2, '0'), clock = (ms) => { const d = calendar.date(ms); return `${d.getUTCHours()}:${two(d.getUTCMinutes())}`; };
+  function fit(text, x, y, max, size, weight = 800) { let s = size; do ctx.font = `${weight} ${s}px ${SANS}`; while (ctx.measureText(text).width > max && (s -= 1) > 12); ctx.fillText(text, x, y); }
+  function plate(ms) {
+    const col = stop.line.city.color, c = ctx; c.globalAlpha = 1; c.fillStyle = col; c.fillRect(0, SCENE, W, H - SCENE); c.fillStyle = dark(col, 0.35); c.fillRect(0, SCENE, W, 6); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    c.fillStyle = '#fff'; fit(stop.name, 34, 1021, 500, 46); c.fillRect(34, 1040, 56, 36); c.fillStyle = col; c.textAlign = 'center'; fit(String(stop.line.no), 62, 1068, 50, 28); c.textAlign = 'left'; c.fillStyle = '#fff'; fit(stop.last ? '終点' : stop.line.kind === 'city' ? `${stop.line.city.town}循環` : `${stop.line.terminus} 行`, 104, 1068, 430, 30, 700);
+    const next = timetable.next(ms - STAND), wait = next ? next.at - ms : 0;
+    if (!next) { fit('もう、バスは来ません', 34, 1160, 520, 44); return; }
+    const d = calendar.date(next.at), sameDay = calendar.dayOf(next.at) === calendar.dayOf(ms), tomorrow = calendar.dayOf(next.at) - calendar.dayOf(ms) === 1;
+    const head = sameDay ? '' : tomorrow ? 'あした ' : `${d.getUTCMonth() + 1}月${d.getUTCDate()}日 `;
+    const m = Math.floor(wait / MIN), days = calendar.dayOf(next.at) - calendar.dayOf(ms);
+    const left = wait <= 0 ? 'いま、着きました' : wait < MIN ? 'まもなく来ます' : days > 1 ? `あと ${days}日` : m < 60 ? `あと ${m}分${two(Math.floor(wait / 1000) % 60)}秒` : `あと ${Math.floor(m / 60)}時間${m % 60}分`;
+    c.fillStyle = '#ffe500'; fit(`${head}${clock(next.at)}`, 34, 1143, 520, sameDay ? 66 : 54); const w = c.measureText(`${head}${clock(next.at)}`).width; c.fillStyle = '#fff'; if (w < 380) fit(stop.last ? '着' : '発', 34 + w + 12, 1143, 60, 30);
+    fit(left, 34, 1183, 520, 31, 700);
   }
 
-  // Footer: the marks and the revision date.
-  const FY = PY + PH - FOOT + 24;
-  ctx.fillStyle = '#3a362f';
-  ctx.font = `500 16px ${SANS}`;
-  const legend = [];
-  if (!LAST) {
-    if (DAYS.some((d) => d.list.some((x) => x.mark === 'short'))) legend.push(`◯印は ${stops[shortTurn]} 止まりです。`);
-    if (DAYS.some((d) => d.list.some((x) => x.mark === 'school'))) legend.push(`※印は ${stops[schoolStop]} の学校がある日だけ走ります。`);
-    legend.push('赤い字は最終のバスです。');
-  }
-  if (winterCut > 0 && AT >= winterCut) legend.push(`12月〜3月は ${stops[winterCut - 1]} までの運行です。`);
-  legend.slice(0, 3).forEach((t, i) => fitText(t, TX, FY + i * 24, TW - 230, 16, 500));
-  ctx.fillStyle = '#6b665c';
-  ctx.font = `500 15px ${SANS}`;
-  ctx.textAlign = 'right';
-  ctx.fillText(`${revised}年4月1日 改正`, TX + TW, FY);
-  ctx.fillText(`${LINE.city.operator}`, TX + TW, FY + 24);
-  ctx.fillText(`停留所番号 ${String(SEED).padStart(4, '0')}`, TX + TW, FY + 48);
-  ctx.textAlign = 'left';
-
-  // ---- wear: rust, scratches, bolts (kept on the plate) ----
-  ctx.save();
-  ctx.beginPath(); ctx.rect(PX, PY, PW, PH); ctx.clip();
-  for (const [bx, by] of [[PX + 16, PY + 16], [PX + PW - 16, PY + 16], [PX + 16, PY + PH - 16], [PX + PW - 16, PY + PH - 16]]) {
-    ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2); ctx.fillStyle = '#8d8a82'; ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 1.5; ctx.stroke();
-    const rust = ctx.createRadialGradient(bx, by + 6, 2, bx, by + 14, 30 + age * 40);
-    rust.addColorStop(0, `rgba(122,62,24,${0.25 + age * 0.4})`);
-    rust.addColorStop(1, 'rgba(122,62,24,0)');
-    ctx.fillStyle = rust; ctx.fillRect(bx - 40, by - 10, 80, 90);
-  }
-  const spots = Math.floor(8 + age * 40);
-  for (let i = 0; i < spots; i++) {
-    const edge = pr() < 0.7;
-    const x = edge ? (pr() < 0.5 ? PX + pr() * 30 : PX + PW - pr() * 30) : PX + pr() * PW;
-    const y = PY + pr() * PH;
-    const rr = 1 + pr() * (edge ? 6 : 3);
-    ctx.fillStyle = `rgba(${110 + pr() * 40},${55 + pr() * 20},${20},${0.15 + pr() * 0.35})`;
-    ctx.beginPath(); ctx.ellipse(x, y, rr, rr * (1 + pr() * 2), 0, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1;
-  for (let i = 0; i < 4 + age * 10; i++) {
-    const x = PX + pr() * PW, y = PY + pr() * PH, len = 20 + pr() * 90, a = -0.3 + pr() * 0.6;
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len); ctx.stroke();
-  }
-  ctx.restore();
-
-  // ---- papers taped on by people ----
-  function tape(x, y, angle) {
-    ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
-    ctx.fillStyle = 'rgba(238,232,205,0.72)'; ctx.fillRect(-26, -9, 52, 18);
-    ctx.restore();
-  }
-  function hand(text, x, y, size, color, r) {
-    ctx.fillStyle = color;
-    let cx = x;
-    for (const ch of text) {
-      ctx.save();
-      ctx.translate(cx, y + (r() - 0.5) * size * 0.12);
-      ctx.rotate((r() - 0.5) * 0.12);
-      ctx.font = `600 ${size * (0.94 + r() * 0.1)}px ${SERIF}`;
-      ctx.fillText(ch, 0, 0);
-      cx += ctx.measureText(ch).width * 0.98;
-      ctx.restore();
-    }
-  }
-  function paper(lines, opts) {
-    const { x, y, w, angle, color = '#fbf8ef', ink = '#26231e', size = 19, title, handwritten = false } = opts;
-    const r = mulberry32(SEED * 31 + Math.floor(x));
-    const pad = 18;
-    const h = pad * 2 + (title ? size * 1.7 : 0) + lines.length * size * 1.55;
-    ctx.save();
-    ctx.translate(x, y); ctx.rotate(angle);
-    ctx.shadowColor = 'rgba(0,0,0,0.25)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
-    ctx.fillStyle = color; ctx.fillRect(0, 0, w, h);
-    ctx.shadowColor = 'transparent';
-    let ty = pad + size;
-    if (title) {
-      ctx.fillStyle = ink; ctx.font = `800 ${size * 1.1}px ${SANS}`;
-      ctx.textAlign = 'center'; ctx.fillText(title, w / 2, ty); ctx.textAlign = 'left';
-      ty += size * 1.7;
-    }
-    for (const line of lines) {
-      if (handwritten) hand(line, pad, ty, size, ink, r);
-      else { ctx.fillStyle = ink; ctx.font = `500 ${size}px ${SANS}`; ctx.fillText(line, pad, ty); }
-      ty += size * 1.55;
-    }
-    ctx.restore();
-    // Tape at the top corners, in plate coordinates.
-    const ca = Math.cos(angle), sa = Math.sin(angle);
-    tape(x + 6 * ca, y + 6 * sa, angle - 0.6);
-    tape(x + w * ca - 6, y + w * sa + 6, angle + 0.6);
+  /** The day and the hour, small in the corner, like on a photograph. */
+  function stamp(ms) {
+    const d = calendar.date(ms), s = `${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${'日月火水木金土'[d.getUTCDay()]}） ${clock(ms)}`;
+    ctx.font = `700 30px ${SANS}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = tone.night > 0.5 ? 'rgba(14,20,42,0.6)' : 'rgba(60,96,140,0.55)'; ctx.strokeText(s, 34, 62); ctx.fillStyle = '#fff'; ctx.fillText(s, 34, 62);
   }
 
-  const nr = mulberry32(SEED * 131 + 7);
-  const notes = [];
-  if (ending) {
-    notes.push({ title: 'お知らせ', lines: [`${LINE.no}系統は、来年3月31日の`, '運行をもって廃止になります。', '長いあいだのご利用、', 'ありがとうございました。'] });
-    if (nr() < 0.45) {
-      notes.push({ handwritten: true, color: pick(nr, ['#fff7c2', '#e9f2ff', '#fde6e6']), ink: pick(nr, ['#1c3c8a', '#26231e', '#7a1d12']),
-        lines: pick(nr, [['毎朝のってました。', 'ありがとう'], ['42年間 おつかれさまでした'], [`運転手の${pick(nr, ['山本', '大石', '小池', '堀'])}さんへ`, 'いつも手をふってくれて', 'ありがとう'], ['さみしくなります。'], ['孫の送りむかえに', '使っていました。']]) });
-    }
+  // ---- flying to another bus ----
+  const tod = (ms) => ((ms + 9 * 3600000) % DAY + DAY) % DAY;
+  function flyTo(target) {
+    const from = now(), span = target - from; if (span <= 0) { offset = target - Date.now(); return; }
+    // Longer than a day: one turn of the sun is enough. Skies that flash are bad for the eyes.
+    const turn = ((tod(target) - tod(from)) % DAY + DAY) % DAY, sweep = span <= DAY ? span : turn + (turn < DAY * 0.35 ? DAY : 0);
+    fly = { from, target, sweep, span, start: performance.now(), seen: 0, slow: 0, dur: 2600 + Math.min(4200, (sweep / 3600000) * 330), swap: calendar.season(from) !== calendar.season(target), white: 0 };
+    wake();
   }
-  if (!ending || nr() < 0.3) {
-    const roll = nr();
-    if (roll < 0.12) notes.push({ title: '落とし物', lines: [`${pick(nr, ['赤い手袋（片方）', '子どもの青い長ぐつ（右）', '折りたたみ傘（紺）', '定期入れ', '毛糸の帽子', '老眼鏡'])}を`, 'あずかっています。', `${LINE.city.town}営業所まで`] });
-    else if (roll < 0.22) notes.push({ title: 'お願い', lines: ['バス停のまわりに', '自転車を止めないでください。'] });
-    else if (roll < 0.3 && !LAST) notes.push({ title: 'ご案内', lines: ['道路工事のため、', 'この停留所は 30m 先に', `移っています（${between(nr, 2, 11)}月末まで）。`] });
-    else if (roll < 0.37) notes.push({ handwritten: true, color: '#fff7c2', ink: '#26231e', lines: ['ねこを探しています', `${pick(nr, ['茶トラ', '黒', 'サバトラ', '三毛'])}・しっぽが短い`, '名前は「' + pick(nr, ['ちくわ', 'こむぎ', 'おもち', 'ぽんず', 'だいず']) + '」'] });
-    else if (roll < 0.43) notes.push({ handwritten: true, color: '#e9f2ff', ink: '#1c3c8a', lines: ['ベンチを置きました。', `${pick(nr, ['自治会', '近所の者', '商店会'])}`] });
-    else if (roll < 0.47 && winterCut > 0) notes.push({ title: '冬の運行', lines: ['雪の日は、', `${stops[winterCut - 1]} から先へは`, '行かないことがあります。'] });
+  function flying(t) {
+    const q = Math.min(1, (t - fly.start) / fly.dur), e = q * q * (3 - 2 * q);
+    if (q >= 1) { offset = fly.target - Date.now(); fly = null; return now(); }
+    const jump = fly.span - fly.sweep;
+    if (jump > 0) { if (fly.swap) fly.white = smooth(0.34, 0.5, q) * (1 - smooth(0.52, 0.72, q)); return fly.from + fly.sweep * e + (q > 0.5 ? jump : 0); }
+    return fly.from + fly.span * e;
   }
 
-  const spotsForNotes = [
-    { x: PX + PW * 0.56, y: TY + bodyH * 0.46, angle: 0.035 },
-    { x: PX + PW * 0.5, y: TY + bodyH * 0.08, angle: -0.04 },
-    { x: PX + PW * 0.2, y: TY + bodyH * 0.74, angle: -0.02 },
-  ];
-  if (LAST) spotsForNotes.unshift({ x: PX + PW * 0.3, y: TY + bodyH * 0.6, angle: 0.03 });
-  notes.slice(0, 3).forEach((n, i) => {
-    const s = LAST ? spotsForNotes[i] : spotsForNotes[(i + (SEED % 2)) % spotsForNotes.length];
-    const w = n.handwritten ? 300 : 330;
-    paper(n.lines, { ...n, x: Math.min(s.x, PX + PW - w - 20), y: s.y, w, angle: s.angle + (nr() - 0.5) * 0.04 });
-  });
-
-  // A sticker or two: the stop's small history.
-  if (pr() < 0.35) {
-    ctx.save();
-    ctx.translate(PX + PW - 120, PY + BAND + 6); ctx.rotate(0.2);
-    ctx.fillStyle = '#f3d23c'; ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#2b2925'; ctx.font = `800 14px ${SANS}`; ctx.textAlign = 'center';
-    ctx.fillText('ICカード', 0, -3); ctx.fillText('使えます', 0, 15); ctx.textAlign = 'left';
-    ctx.restore();
+  // ---- drawing only what has to be drawn ----
+  let board = null, timer = 0, raf = 0, seen = true, last = 0, fresh = true, told = 0;
+  function tick(t) {
+    raf = 0; if (!seen || document.hidden) return;
+    if (board) { drawBoard(ctx, stop, board, now(), timetable); again(1000); return; }
+    if (t - last < 30 && !still) { raf = requestAnimationFrame(tick); return; } last = t;
+    if (fly) { if (t - fly.seen > 60 && fly.seen) fly.slow++; fly.seen = t; if (fly.slow === 3 && paint === fine) paint = coarse ??= painter(0.6); }
+    const ms = fly ? flying(t) : now(); if (!fly && paint !== fine) { paint = fine; litAt = 0; }
+    const busy = frame(ms), second = Math.floor(ms / 1000); if (fresh) stamp(ms); if (fresh || second !== told) { told = second; plate(ms); buttons(); }
+    if (still) { document.documentElement.dataset.ready = '1'; return; }
+    if (fly || busy) raf = requestAnimationFrame(tick); else again(scene.smoke || (scene.snowy && tone.grey > 0.3) ? 110 : soon(ms) ? 200 : 1000 - (ms % 1000));
   }
+  const soon = (ms) => timetable.around(ms).some((b) => b.at - ms < 11 * MIN && ms - b.at < 30000);
+  function again(wait) { clearTimeout(timer); timer = setTimeout(() => { if (!raf) raf = requestAnimationFrame(tick); }, wait); }
+  function wake() { clearTimeout(timer); if (!raf) raf = requestAnimationFrame(tick); }
+  document.addEventListener('visibilitychange', wake);
+  if ('IntersectionObserver' in window) new IntersectionObserver((list) => { seen = list.at(-1).isIntersecting; if (seen) wake(); }).observe(canvas);
 
-  // Rain marks or dust, so the plate stays outside.
-  ctx.save();
-  ctx.beginPath(); ctx.rect(PX, PY, PW, PH); ctx.clip();
-  ctx.globalCompositeOperation = 'multiply';
-  for (let i = 0; i < 28; i++) {
-    const x = PX + pr() * PW, y = PY + BAND + pr() * (PH - BAND);
-    const g = ctx.createLinearGradient(x, y, x, y + 40 + pr() * 80);
-    g.addColorStop(0, `rgba(120,110,90,${0.03 + age * 0.05})`);
-    g.addColorStop(1, 'rgba(120,110,90,0)');
-    ctx.fillStyle = g; ctx.fillRect(x, y, 2 + pr() * 3, 120);
+  // ---- buttons ----
+  function buttons() {
+    const s = Math.min(innerWidth / W, innerHeight / H), x = (innerWidth - W * s) / 2, y = (innerHeight - H * s) / 2, ms = now();
+    const put = (el, a, b, w, h) => { el.style.left = `${x + a * s}px`; el.style.top = `${y + b * s}px`; el.style.width = `${w * s}px`; el.style.height = `${h * s}px`; el.style.fontSize = `${36 * s}px`; };
+    if (board) { put($('table'), 640, 30, 228, 104); $('table').textContent = 'とじる'; $('skip').hidden = $('back').hidden = true; $('table').hidden = false; return; }
+    put($('skip'), 570, 976, 298, 104); put($('table'), 570, 1088, 298, 104); put($('back'), 570, 24, 306, 104);
+    $('table').textContent = '時刻表'; $('table').hidden = stop.last; $('skip').hidden = still || !timetable.next(ms + 20000); $('skip').disabled = !!fly; $('back').hidden = still || !!fly || Math.abs(offset) < 2000 || Number.isFinite(asked);
+    if (still) $('table').hidden = true;
   }
-  ctx.restore();
+  $('skip').addEventListener('click', () => { const b = timetable.next(now() + 12000); if (b && !fly) flyTo(b.at - 9000); });
+  $('back').addEventListener('click', () => { offset = 0; litAt = 0; wake(); });
+  $('table').addEventListener('click', () => { board = board ? null : { pick: null }; drawn = ''; wake(); buttons(); });
+  const point = (e) => { const s = Math.min(innerWidth / W, innerHeight / H); return [(e.clientX - (innerWidth - W * s) / 2) / s, (e.clientY - (innerHeight - H * s) / 2) / s]; };
+  const pickAt = (e) => { const hit = hitBoard(stop, ...point(e)); if (hit?.key !== board.pick?.key) { board.pick = hit; wake(); } };
+  let down = false;
+  canvas.addEventListener('pointerdown', (e) => { if (!board) return; down = true; pickAt(e); });
+  canvas.addEventListener('pointermove', (e) => { if (board && (down || e.pointerType === 'mouse')) pickAt(e); });
+  addEventListener('pointerup', () => { if (!board || !down) return; down = false; const p = board.pick; if (!p) return; const b = timetable.nextOf(now(), p.day, p.trip); if (b) { board = null; drawn = ''; flyTo(b.at - 9000); buttons(); } });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && board) { board = null; drawn = ''; wake(); buttons(); } });
+  addEventListener('resize', () => { buttons(); wake(); });
+  wake();
 })();
 </script>
 </body>

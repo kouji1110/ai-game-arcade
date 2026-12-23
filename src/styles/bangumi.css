@@ -342,7 +342,15 @@ a.bg-show:hover {
   background: var(--surface);
 }
 
-.bg-show.is-over {
+/* 終わった番組: うすくせず、弱い字にするだけ（うすくすると読めなかった） */
+.bg-show.is-over,
+.bg-show.is-over .bg-title {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.bg-show.is-over svg,
+.bg-show.is-over img {
   opacity: 0.55;
 }
 

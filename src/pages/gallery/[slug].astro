@@ -34,6 +34,7 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
     <p class="back"><a href={galleryPath(base)}>&larr; ギャラリー</a></p>
   </div>
 
+  <div class:list={['art-show', w <= h && 'is-tall']}>
   <section class="art-room" style={`--mat: ${mat}; --ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
     <div class="art-stage" id="art-stage" style={`view-transition-name: art-${work.id}`}>
       {
@@ -98,6 +99,7 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
     </div>
   </div>
   {howTo && <p class="art-howto">{howTo}</p>}
+  </div>
 
   <section class="art-info">
     <div class="art-note">
@@ -168,6 +170,12 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
       touchBtn.setAttribute('aria-pressed', String(on));
       touchBtn.textContent = on ? 'さわるのをやめる' : '絵にさわる';
     });
+    // A tap on the resting picture says the same as the button; a swipe is no click, so it still scrolls.
+    if (matchMedia('(hover: none) and (pointer: coarse)').matches) {
+      stage?.addEventListener('click', () => {
+        if (!stage.classList.contains('touching')) touchBtn?.click();
+      });
+    }
 
     let seed = parseSeed(location.search) ?? seedFrom(Math.random());
     if (prints.length && !prints.some((p) => Number(p.dataset.seed) === seed)) seed = Number(prints[0]?.dataset.seed);

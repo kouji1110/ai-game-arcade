@@ -29,11 +29,12 @@ const dims = [
 
   <div class="tool tz" data-tsutsumi>
     <div class="tz-top">
-      <p class="tool-example" data-example><span class="nw">これは見本の箱と紙です</span><a href="#tz-box-title">自分の箱に直す</a></p>
       <div class="tz-answer" aria-live="polite" data-answer data-v="yoyu">
-        <p class="tz-tier" data-tier>余裕</p>
+        <p class="tool-whose" data-example>見本の箱と紙なら、</p>
+        <p class="tz-tier" data-tier>紙に余裕があります</p>
         <p class="tz-headline" data-headline><span class="nw">ななめなら、</span><span class="nw">包めます</span></p>
         <p class="tz-sub" data-sub>ふつうの包み方では足りない紙でも、箱を45度回せば包めます。</p>
+        <p class="tool-mine" data-example><a href="#tz-box-title">自分の箱に直す</a></p>
       </div>
       <div class="tz-ways" role="group" aria-label="包み方" data-ways hidden>
         <button type="button" data-way="straight" aria-pressed="false">ふつうの包み方</button>
@@ -180,7 +181,7 @@ const dims = [
       const both = !!(result.straight && result.diagonal);
       shown = (both && state.way !== 'auto' ? result[state.way] : result.best) ?? null;
 
-      q<HTMLElement>('[data-example]').hidden = toQuery(state) !== SAMPLE;
+      for (const e of root.querySelectorAll<HTMLElement>('[data-example]')) e.hidden = toQuery(state) !== SAMPLE;
       const answer = q<HTMLElement>('[data-answer]');
       const head = q('[data-headline]');
       const sub = q('[data-sub]');
@@ -198,7 +199,7 @@ const dims = [
         sub.textContent = `長さが少し足りません。別の紙を${shown.strip.across}×${shown.strip.along}cmの帯にして、裏のすきまをかくします。`;
       } else {
         answer.dataset.v = shown.tier;
-        tier.textContent = shown.tier === 'yoyu' ? '余裕' : 'ぎりぎり';
+        tier.textContent = shown.tier === 'yoyu' ? '紙に余裕があります' : 'ぎりぎり';
         if (shown.method === 'diagonal') chunks(head, 'ななめなら、', shown.tier === 'yoyu' ? '包めます' : 'ぎりぎり包めます');
         else chunks(head, shown.tier === 'yoyu' ? '包めます' : 'ぎりぎり包めます');
         const how =

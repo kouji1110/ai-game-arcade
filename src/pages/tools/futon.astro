@@ -27,11 +27,12 @@ const kinds: Kind[] = ['a', 'k', 'b'];
 
   <div class="tool ft" data-futon>
     <div class="ft-main">
-      <p class="tool-example" data-example><span class="nw">これは見本です（6畳に4人）</span><a href="#ft-people-title">自分の部屋に直す</a></p>
       <div class="ft-answer" aria-live="polite" data-answer>
+        <p class="tool-whose" data-example>見本の部屋なら、</p>
         <p class="ft-headline" data-headline><span class="nw">4人</span><span class="nw">ねられます</span></p>
         <p class="ft-sub" data-sub><span class="nw">6畳に、</span><span class="nw">おとな2・子ども2</span></p>
         <ul class="ft-tips" data-tips></ul>
+        <p class="tool-mine" data-example><a href="#ft-people-title">自分の部屋に直す</a></p>
       </div>
 
       <div class="ft-view">
@@ -233,7 +234,7 @@ const kinds: Kind[] = ['a', 'k', 'b'];
         }
         const on = state.restless === person.id;
         restless.setAttribute('aria-pressed', String(on));
-        restless.textContent = on ? `${person.name}はよく起きる ✓` : `${person.name}はよく起きる`;
+        restless.textContent = on ? `${person.name}は、よく起きる人 ✓` : `${person.name}を「よく起きる人」にする`;
       } else chunks(say, 'だれも', 'ねていません。');
       const done = !l || l.total <= solved.least;
       button.disabled = done && !fewer;
@@ -252,7 +253,7 @@ const kinds: Kind[] = ['a', 'k', 'b'];
       svg.innerHTML = picture();
       const seats = total(solved.counts);
       const want = total(state.counts);
-      q<HTMLElement>('[data-example]').hidden = toQuery(state) !== SAMPLE;
+      for (const e of root.querySelectorAll<HTMLElement>('[data-example]')) e.hidden = toQuery(state) !== SAMPLE;
       const answer = q<HTMLElement>('[data-answer]');
       answer.dataset.v = want && seats < want ? 'no' : 'ok';
       if (!want) chunks(q('[data-headline]'), 'だれが', 'ねますか？');
