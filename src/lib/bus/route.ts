@@ -4,7 +4,6 @@
  * (/machi/) shows it from above, /machi/bus/ from beside it, with the people who ride.
  */
 import { DISTRICTS, TILE, type Place } from '../machi';
-import { origins, roadX, type Shape } from '../machi-ground';
 
 export interface Stop {
   /** As the driver says it. */
@@ -75,18 +74,3 @@ export function placesAt(stop: number): readonly Place[] {
   return half === undefined ? all : all.filter((p) => Math.floor(p.x / TILE.w) === half);
 }
 export const stopOf = (ref: string): number => STOPS.findIndex((_, i) => placesAt(i).some((p) => p.ref === ref));
-
-/** Where a stop is on the whole map. */
-function onMap(shape: Shape, stop: number): readonly [number, number] {
-  const { district, half = 0 } = STOPS[stop];
-  const [x, y] = origins(shape).at[district];
-  return shape === 'wide' ? [x + half * TILE.w + 242, y + 270] : [242, y + half * TILE.h + 270];
-}
-export type Heading = 'up' | 'down' | 'left' | 'right';
-/** Its place on the map, and which way it faces. */
-export function mapAt(shape: Shape, { stop, way }: Pick<BusAt, 'stop' | 'way'>): { x: number; y: number; to: Heading } {
-  const [a, b] = [onMap(shape, stop), onMap(shape, nextStop(stop))];
-  const y = a[1] + (b[1] - a[1]) * way;
-  if (a[1] === b[1]) return { x: a[0] + (b[0] - a[0]) * way, y, to: b[0] < a[0] ? 'left' : 'right' };
-  return { x: roadX(shape, a[0], y), y, to: b[1] < a[1] ? 'up' : 'down' };
-}

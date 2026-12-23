@@ -146,7 +146,8 @@ const spots = Object.fromEntries(districts.flatMap((d) => d.places.map((p) => [p
 
 <script>
   import { onPage } from '../../lib/page-life';
-  import { STAND, STOPS, busAt, mapAt, nextStop } from '../../lib/bus/route';
+  import { mapAt } from '../../lib/bus/on-map';
+  import { STAND, STOPS, busAt, nextStop } from '../../lib/bus/route';
   import { MACHI_KEY, jstParts, parseBeen, timeOfDay, tortoiseAt, type Tortoise } from '../../lib/machi';
   import { findNames, type MachiName } from '../../lib/machi-search';
 
