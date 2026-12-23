@@ -1,165 +1,172 @@
-/* 一字屋: 青みどりの壁の、小さな店。黄色は背景だけ。 */
+/*
+ * 一字屋。ポスターと同じ木版画: 翡翠色の板に、墨・朱・生成り。字は木の札（anti.woff2。scripts/game-letters.mjs が切り出す）。
+ * 朱い字は、たこの足が持っている「手の字」と、そこから入れかわった字だけ。
+ */
+@font-face { font-family: Anti; font-weight: 100 900; src: url(anti.woff2) format('woff2'); font-display: swap; }
 :root {
-  --wall: #6fa79a;
-  --deep: #2f5c55;
-  --wood: #a8683a;
-  --wood2: #87502a;
-  --paper: #fffdf6;
-  --ink: #26242e;
-  --hi: #ffe500;
+  color-scheme: dark;
+  --jade: #1f7f68;
+  --deep: #135443;
+  --cream: #f3e7cf;
+  --ink: #1a1a18;
+  --red: #c03a22;
+  --leg: #d5432a;
+  --anti: Anti, 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  --world: var(--jade);
+  --world-ink: #ffffff;
+  --world-soft: var(--deep);
+  /* 木目 */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='g' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7 .06' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .02 0 0 0 0 .08 0 0 0 0 .06 0 0 0 1.2 -.5'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body {
-  margin: 0;
-  height: 100%;
-  overflow: hidden;
-  overscroll-behavior: none;
-  background: var(--wall);
-  color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
-  font-size: 15px;
-  line-height: 1.5;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--jade); color: var(--cream); font-family: var(--anti); font-size: 16px; line-height: 1.5; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 p { margin: 0; word-break: auto-phrase; --ph: 1; }
 [hidden] { display: none !important; }
 svg.art { display: block; width: 100%; height: 100%; }
 button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
 button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
-button:disabled { opacity: 0.4; cursor: default; }
-.btn { min-height: 52px; padding: 6px 20px; border-radius: 999px; background: var(--deep); color: var(--paper); font-size: 17px; font-weight: 800; line-height: 1.25; }
-.btn small { display: block; font-size: 13px; font-weight: 700; }
-.btn.main { background: var(--hi); color: var(--ink); }
-.btn.small { min-height: 48px; padding: 6px 16px; font-size: 15px; }
-.icon { width: 46px; height: 46px; padding: 0; border-radius: 999px; background: transparent; flex: none; }
-.icon svg { width: 26px; height: 26px; display: block; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+button:disabled { cursor: default; }
+/* ボタンも木の札 */
+.btn { min-height: 52px; padding: 6px 18px; border-radius: 5px; background: var(--cream); color: var(--ink); font-size: 20px; line-height: 1.25; }
+.btn.main { background: var(--red); color: #fff; }
+.btn.small { min-height: 50px; padding: 6px 8px; font-size: 19px; white-space: nowrap; }
+.btn:disabled { background: var(--deep); color: #b9d3c6; }
+.icon { width: 46px; height: 46px; padding: 0; border-radius: 5px; background: transparent; flex: none; }
+.icon svg { width: 27px; height: 27px; display: block; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
 #sound .off, #sound[aria-pressed='false'] .on { display: none; }
 #sound[aria-pressed='false'] .off { display: inline; }
 #app { position: fixed; inset: 0; }
+#app::after { content: ''; position: absolute; inset: 0; z-index: 8; background: var(--grain); opacity: 0.42; pointer-events: none; }
+[data-screen='title']::after { display: none; }
 
-/* はじめの画面 */
-#title { display: none; }
+/* ---- はじめの画面（形は title.css） ---- */
+#title { position: absolute; inset: 0; display: none; }
 [data-screen='title'] :is(#bar, #shop) { display: none; }
-[data-screen='title'] #title { height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: clamp(16px, 4vh, 36px) 20px 20px; }
-.t-head { display: grid; gap: 8px; }
-.t-head br { display: none; }
-.t-head h1 { margin: 0; font-size: clamp(60px, 27vw, 116px); white-space: nowrap; font-weight: 900; line-height: 1; letter-spacing: 0.02em; }
-.t-head p { font-size: 17px; font-weight: 800; }
-#demo { display: flex; align-items: center; gap: 16px; margin-top: clamp(4px, 2vh, 20px); }
-#demo .pic { width: clamp(96px, 23vh, 190px); aspect-ratio: 1; }
-#demo .kana { display: flex; gap: 6px; }
-.t-menu { display: grid; gap: 10px; width: 100%; max-width: 440px; }
-.t-label { margin-top: 2px; font-weight: 800; }
-#levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-#levels .btn { padding: 6px 4px; font-size: 15px; border-radius: 18px; }
+#title .poster-btn { border-radius: 5px; background: var(--cream); color: var(--ink); }
+#title .poster-btn.main { background: var(--red); color: #fff; }
+#title .poster-btn b { font-weight: 400; font-size: 23px; }
+#title .poster-btn span, #title .poster-head p { font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
+#levels { flex: 1 1 200px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+#levels button { min-height: 56px; padding: 5px 2px; border-radius: 5px; background: var(--deep); color: #fff; font-size: min(19px, 4.9vw); line-height: 1.2; white-space: nowrap; }
+#levels small { display: block; font: 700 13px/1.35 -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
+.t-label { font-family: var(--anti); font-weight: 400; font-size: 17px; line-height: 1.25; }
 
-/* 店 */
+/* ---- 店 ---- */
 #bar { display: flex; align-items: center; gap: 2px; height: 50px; padding: 2px 6px; }
-#where { flex: 1; font-size: 17px; font-weight: 800; }
-#moves { font-weight: 800; font-size: 17px; font-variant-numeric: tabular-nums; }
-#shop { height: calc(100% - 50px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-#guest { display: flex; align-items: center; gap: 14px; padding: 2px 16px 10px; max-width: 560px; }
+#where { flex: 1; font-size: 21px; font-weight: 400; }
+#moves { font-size: 23px; font-variant-numeric: tabular-nums; }
+#shop { height: calc(100% - 50px); display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+#guest { display: flex; align-items: center; gap: 16px; padding: 2px 16px 6px; max-width: 560px; }
 #face { flex: none; width: clamp(76px, 22vw, 110px); aspect-ratio: 1; }
 #face.come { animation: come 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
 #face.glad { animation: glad 0.36s 3; }
 @keyframes come { from { transform: translateX(-140%) rotate(-12deg); } }
 @keyframes glad { 40% { transform: translateY(-16px) rotate(5deg); } }
-#bubble { position: relative; flex: 1; min-width: 0; padding: 12px 14px; border-radius: 20px; background: var(--paper); }
-#bubble::before { content: ''; position: absolute; left: -9px; top: 50%; margin-top: -9px; border: solid transparent; border-width: 9px 12px 9px 0; border-right-color: var(--paper); }
-#say { font-size: 17px; font-weight: 800; line-height: 1.45; }
+#bubble { position: relative; flex: 1; min-width: 0; padding: 11px 15px; border-radius: 5px; background: var(--cream); color: var(--ink); }
+#bubble::before { content: ''; position: absolute; left: -12px; top: 50%; margin-top: -9px; border: solid transparent; border-width: 9px 13px 9px 0; border-right-color: var(--cream); }
+#say { font: 800 17px/1.45 -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; }
 #say span { display: block; }
-#say small { font-size: 14px; font-weight: 700; }
-#slots { display: flex; gap: 8px; margin-top: 6px; }
+#say small { font-size: 14px; }
+#slots { display: flex; gap: 10px; margin-top: 6px; }
 #slots:empty { display: none; }
-#slots div { display: flex; align-items: center; gap: 6px; font-size: 19px; font-weight: 900; }
-#slots .shade { width: 46px; height: 46px; }
-#slots .shade svg { filter: brightness(0) opacity(0.82); }
+#slots div { display: flex; align-items: center; gap: 6px; font-size: 23px; }
+#slots .shade { width: 50px; height: 50px; padding: 4px; border-radius: 5px; background: var(--jade); }
+#slots .shade svg { filter: brightness(0); }
 #slots .shade.clear svg { filter: none; }
 
-#shelf { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; padding: 0 10px; background: linear-gradient(var(--deep), var(--deep)) center / 100% 100%; }
-.item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; height: 100%; min-height: 0; padding: 10px 2px; }
-.item .pic { flex: 0 1 190px; min-height: 0; width: 100%; max-width: 190px; padding: 0 5px; }
-.item .plank { width: 104%; height: 10px; margin: 2px 0 14px; border-radius: 3px; background: var(--wood); box-shadow: 0 5px 0 var(--wood2); flex: none; }
-.item.want .plank { background: var(--hi); box-shadow: 0 5px 0 #cdb800; }
-.kana { display: flex; gap: 6px; flex: none; }
-.tile { display: grid; place-items: center; width: clamp(48px, 13.6vw, 74px); aspect-ratio: 1 / 1.12; padding: 0; border-radius: 12px; background: var(--paper); font-size: clamp(30px, 8.8vw, 46px); font-weight: 900; line-height: 1; box-shadow: 0 4px 0 #cfc9b8; }
-button.tile:disabled { opacity: 1; cursor: default; }
-button.tile:enabled:hover { background: #fff6b0; }
-button.tile:enabled:active { transform: translateY(3px); box-shadow: 0 1px 0 #cfc9b8; }
-.tile.tip { background: var(--hi); animation: tip 0.7s infinite alternate; }
+#shelf { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; padding: 0 10px; }
+.item { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; min-height: 0; padding: 10px 2px; }
+.item .pic { flex: 0 1 200px; min-height: 0; width: 100%; max-width: 200px; padding: 0 4px; }
+.item .plank { width: 104%; height: 9px; margin: 1px 0 15px; background: var(--ink); flex: none; }
+.item.want .plank { background: var(--leg); }
+.kana { display: flex; gap: 3px; flex: none; }
+.tile { position: relative; display: grid; place-items: center; width: clamp(44px, 12.6vw, 78px); aspect-ratio: 1; padding: 0 0 0.04em; border-radius: 4px; background: var(--cream); color: var(--ink); font-size: clamp(36px, 10.4vw, 64px); line-height: 1; /* 札のあつみ */ box-shadow: 3px 5px 0 #0e3f33; }
+.kana .tile:first-child { transform: rotate(-1.6deg); }
+.kana .tile:last-child { transform: rotate(1.4deg); }
+.item:nth-child(even) .tile:first-child { transform: rotate(1.2deg); }
+.item:nth-child(even) .tile:last-child { transform: rotate(-1.8deg); }
+button.tile:enabled:hover { background: #fff8e6; }
+button.tile:enabled:active { transform: translate(2px, 3px); }
+button.tile:enabled:active { box-shadow: none; }
+.tile.new { color: var(--red); }
+.tile.tip { outline: 5px solid var(--leg); animation: tip 0.7s infinite alternate; }
 @keyframes tip { to { transform: translateY(-6px); } }
 .pop { animation: pop 0.38s cubic-bezier(0.2, 1.6, 0.4, 1); }
 @keyframes pop { 0% { transform: scale(0.35, 1.25); } 60% { transform: scale(1.16, 0.9); } }
 .shake { animation: shake 0.3s; }
 @keyframes shake { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
 
-#counter { padding: 10px 14px 14px; background: var(--wood); }
-#msg { min-height: 46px; display: grid; place-items: center; text-align: center; color: var(--paper); font-weight: 800; font-size: 16px; line-height: 1.4; }
-#handrow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; max-width: 460px; margin: 4px auto 0; }
-#hold { text-align: center; color: var(--paper); }
-#hold small { font-size: 13px; font-weight: 800; }
-#hand { display: grid; place-items: center; width: 78px; height: 78px; border-radius: 18px; background: var(--hi); color: var(--ink); font-size: 50px; font-weight: 900; line-height: 1; }
+/* ---- 手もと: たこの足が、手の字の札を持っている ---- */
+#counter { position: relative; padding: 6px 14px 14px; }
+#leg, #legtip { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+#legtip { z-index: 3; }
+#msg { position: relative; z-index: 1; min-height: 46px; display: grid; place-items: center; text-align: center; font-size: 19px; line-height: 1.35; }
+#handrow { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 26px; max-width: 480px; margin: 2px auto 0; }
+#handrow .btn { z-index: 4; }
+#hold { position: relative; z-index: 2; padding-bottom: 20px; }
+#hand { display: grid; place-items: center; width: 84px; height: 84px; padding-bottom: 0.04em; border-radius: 4px; background: var(--cream); color: var(--red); font-size: 72px; line-height: 1; transform: rotate(4deg); }
+#hold small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .fly { position: fixed; z-index: 9; pointer-events: none; }
-#done { max-width: 520px; margin: 0 auto; color: var(--paper); }
-#score { font-size: 19px; font-weight: 900; text-align: center; }
-#trail { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 4px; margin: 6px 0 10px; padding: 0; }
-#trail li { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 800; text-align: center; }
-#trail li + li::before { content: '→'; margin-bottom: 18px; }
-#trail .pic { width: 42px; height: 42px; margin: 0 auto; }
+#done { position: relative; z-index: 4; max-width: 560px; margin: 0 auto; }
+#score { font-size: 24px; text-align: center; }
+/* 変わっていった品物。変わった字だけ朱 */
+#trail { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 5px; margin: 8px 0 14px; padding: 0; }
+#trail li { display: flex; align-items: center; gap: 5px; text-align: center; }
+#trail li + li::before { content: ''; margin-bottom: 26px; border: solid transparent; border-width: 6px 0 6px 9px; border-left-color: var(--cream); }
+#trail .pic { display: block; width: 54px; height: 54px; margin: 0 auto 2px; }
+#trail .word { display: flex; justify-content: center; gap: 2px; }
+#trail .word i { width: 25px; height: 26px; border-radius: 2px; background: var(--cream); color: var(--ink); font-style: normal; font-size: 21px; line-height: 25px; }
+#trail .word i.new { color: var(--red); }
 .row { display: flex; gap: 10px; }
-.row .btn { flex: 1; min-height: 50px; }
+.row .btn { flex: 1; }
 
-@media (max-height: 700px) {
-  #hand { width: 64px; height: 64px; font-size: 42px; }
-  #msg { min-height: 40px; font-size: 15px; }
-  #counter { padding: 6px 14px 10px; }
+@media (max-width: 375px) {
   #say { font-size: 16px; }
+  #msg { font-size: 17px; }
+  .btn.small { font-size: 17px; }
+  .t-label { flex: 1 0 100%; margin-bottom: -4px; }
+  .t-label br { display: none; }
+  #slots { gap: 8px; }
+  #slots div { gap: 5px; font-size: 19px; }
+  #slots .shade { width: 44px; height: 44px; }
+}
+@media (max-height: 700px) {
+  #hand { width: 70px; height: 70px; font-size: 60px; }
+  #hold { padding-bottom: 12px; }
+  #msg { min-height: 40px; font-size: 17px; }
+  #counter { padding: 4px 14px 10px; }
+  #say { font-size: 16px; }
+  #trail .pic { width: 42px; height: 42px; }
 }
 /* 横長の画面: 左にお客と手の字、右にたな */
 @media (min-aspect-ratio: 1/1) {
-  [data-screen='title'] #title { flex-direction: row; align-items: center; justify-content: center; gap: 7vw; }
-  .t-head h1 { font-size: clamp(56px, 12vw, 128px); }
-  #demo .pic { width: clamp(80px, 24vh, 190px); }
-  .t-menu { max-width: 380px; }
   #shop { grid-template: 'guest shelf' minmax(0, 1fr) 'counter shelf' auto / minmax(260px, 38%) minmax(0, 1fr); }
   #guest { grid-area: guest; flex-direction: column; justify-content: center; padding: 4px 18px 14px; }
   #face { width: clamp(70px, 26vh, 190px); }
   #bubble { flex: none; width: 100%; }
-  #bubble::before { left: 50%; top: -11px; margin: 0 0 0 -9px; border-width: 0 9px 12px; border-color: transparent transparent var(--paper); }
+  #bubble::before { left: 50%; top: -12px; margin: 0 0 0 -9px; border-width: 0 9px 13px; border-color: transparent transparent var(--cream); }
   #shelf { grid-area: shelf; }
   #counter { grid-area: counter; }
-  .tile { width: clamp(44px, 7vw, 76px); font-size: clamp(28px, 4.6vw, 48px); }
+  .tile { width: clamp(44px, 7vw, 84px); font-size: clamp(34px, 5.6vw, 68px); }
 }
 @media (min-aspect-ratio: 1/1) and (max-height: 460px) {
-  .t-menu { gap: 6px; }
-  .t-menu .btn { min-height: 46px; }
   #bar { height: 44px; }
   #shop { height: calc(100% - 44px); }
-  #guest { flex-direction: row; padding: 0 12px 6px; gap: 12px; }
+  #guest { flex-direction: row; padding: 0 12px 6px; gap: 14px; }
   #face { width: 72px; }
-  #bubble { flex: 1; padding: 8px 12px; }
-  #bubble::before { left: -9px; top: 50%; margin: -9px 0 0; border-width: 9px 12px 9px 0; border-color: transparent var(--paper) transparent transparent; }
-  #say { font-size: 14px; line-height: 1.35; }
+  #bubble { flex: 1; padding: 7px 12px; }
+  #bubble::before { left: -12px; top: 50%; margin: -9px 0 0; border-width: 9px 13px 9px 0; border-color: transparent var(--cream) transparent transparent; }
+  #say { font-size: 15px; line-height: 1.35; }
   #say small { font-size: 13px; }
   #slots { margin-top: 2px; }
-  #slots .shade { width: 32px; height: 32px; }
-  #slots div { font-size: 16px; }
-  #msg { min-height: 24px; font-size: 14px; }
-  #hand { width: 56px; height: 56px; font-size: 36px; }
-  #hold small { display: none; }
-  #trail .pic { width: 28px; height: 28px; }
-  #trail li + li::before { margin-bottom: 16px; }
-}
-/* せまいパソコンの窓で、ページの中の小さな枠に出るとき */
-@media (min-aspect-ratio: 1/1) and (max-width: 520px) {
-  .t-menu { gap: 5px; }
-  .t-menu .btn small { display: none; }
-  .t-menu .btn { min-height: 44px; font-size: 14px; }
-  #levels { gap: 4px; }
-  #levels .btn { padding: 4px 1px; font-size: 13px; line-height: 1.15; }
-  #demo .pic { width: 60px; }
+  #slots .shade { width: 34px; height: 34px; padding: 2px; }
+  #slots div { font-size: 18px; }
+  #msg { min-height: 24px; font-size: 16px; }
+  #hand { width: 60px; height: 60px; font-size: 50px; }
+  #trail { margin: 4px 0 8px; }
+  #trail .pic { width: 34px; height: 34px; }
+  .btn.small { min-height: 46px; font-size: 17px; }
+  #handrow { gap: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; } }
 
