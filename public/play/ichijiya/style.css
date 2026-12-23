@@ -47,7 +47,7 @@ button:disabled { cursor: default; }
 #title .poster-btn b { font-weight: 400; font-size: 23px; }
 #title .poster-btn span, #title .poster-head p { font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
 #levels { flex: 1 1 200px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-#levels button { min-height: 56px; padding: 5px 2px; border-radius: 5px; background: var(--deep); color: #fff; font-size: min(19px, 4.9vw); line-height: 1.2; white-space: nowrap; }
+#levels button { min-height: 56px; padding: 5px 2px; border-radius: 5px; background: var(--deep); color: #fff; font-size: clamp(14px, 4.1vw, 19px); line-height: 1.2; white-space: nowrap; }
 #levels small { display: block; font: 700 13px/1.35 -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
 .t-label { font-family: var(--anti); font-weight: 400; font-size: 17px; line-height: 1.25; }
 
