@@ -183,11 +183,6 @@ button:focus-visible {
   font-weight: 900;
   text-wrap: balance;
 }
-#card .day {
-  margin: 0 0 2px;
-  font-size: 14px;
-  font-weight: 800;
-}
 #card .things {
   margin: 0;
   padding: 0;
@@ -222,11 +217,6 @@ button:focus-visible {
   font-size: 14px;
   line-height: 1.45;
   font-weight: 700;
-}
-#how {
-  display: block;
-  width: 100%;
-  border-radius: 18px;
 }
 #card .note {
   margin: 10px 0;

@@ -47,7 +47,6 @@ button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
   font-weight: 800;
 }
 .btn.main { background: var(--hi); }
-.btn.quiet { background: #0f1014; color: #fff; }
 .btn:active { transform: translateY(1px); }
 
 .roads { display: flex; gap: 8px; }
