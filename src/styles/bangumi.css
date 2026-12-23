@@ -740,13 +740,13 @@ a.bg-show .bg-title,
   /* One shelf: now and next, the programme of the day, and the rest of what is worth a wait. */
   .bg-shelf {
     display: grid;
-    grid-template: 'top picks' 1fr 'lead picks' auto / minmax(0, 1fr) 23rem;
+    grid-template: 'top' auto 'lead' auto 'picks' auto / minmax(0, 1fr);
     gap: 0 22px;
     margin-top: 14px;
   }
 
   .is-today .bg-shelf {
-    grid-template: 'air top picks' auto 'lead top picks' 1fr / 19.5rem minmax(0, 1fr) 20rem;
+    grid-template: 'air top' auto 'lead top' 1fr 'picks picks' auto / 21rem minmax(0, 1fr);
   }
 
   .bg-shelf > :not(:first-child) {
@@ -769,6 +769,10 @@ a.bg-show .bg-title,
 
   .bg-now {
     min-height: 92px;
+  }
+
+  .bg-now strong {
+    font-size: var(--fs-lg);
   }
 
   .bg-lead {
@@ -797,24 +801,14 @@ a.bg-show .bg-title,
     grid-column: auto;
   }
 
-  .bg-picks {
+  .bg-shelf > .bg-picks {
     grid-area: picks;
-    display: block;
-    border-top: 0;
-    border-left: 1px solid var(--rule);
-    padding-left: 18px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 14px;
   }
 
   .bg-pick {
     padding: 7px 0 5px;
-  }
-
-  .bg-pick:first-child {
-    padding-top: 0;
-  }
-
-  .bg-pick:last-child {
-    border-bottom: 0;
   }
 
   .bg-pick h3 {
@@ -942,6 +936,7 @@ a.bg-show .bg-title,
 
   .bg-strip time {
     display: block;
+    margin-left: 4px;
     font-family: var(--display);
     font-size: var(--fs-xs);
     font-weight: 800;
@@ -970,5 +965,32 @@ a.bg-show .bg-title,
 
   .bg-strip .bg-mark {
     margin: 0 0 0.3em;
+  }
+}
+
+/* Wider still: the list has a column of its own, and the photograph keeps its shape beside it. */
+@media (min-width: 1280px) {
+  .bg-shelf {
+    grid-template: 'top picks' 1fr 'lead picks' auto / minmax(0, 1fr) 23rem;
+  }
+
+  .is-today .bg-shelf {
+    grid-template: 'air top picks' auto 'lead top picks' 1fr / 19.5rem minmax(0, 1fr) 20rem;
+  }
+
+  .bg-shelf > .bg-picks {
+    display: block;
+    margin: 0;
+    padding-left: 18px;
+    border-top: 0;
+    border-left: 1px solid var(--rule);
+  }
+
+  .bg-pick:first-child {
+    padding-top: 0;
+  }
+
+  .bg-pick:last-child {
+    border-bottom: 0;
   }
 }
