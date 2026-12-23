@@ -108,8 +108,9 @@ export const sfx = {
   up: () => gate('up', 90) && tone(440, 660, 0.1, 0.07, 'triangle'),
   /** 毎時、遠くの鐘 */
   hour: () => (tone(131, 0, 1.6, 0.05), tone(262, 0, 0.9, 0.02)),
-  win: (one) => {
-    const chord = one ? [0, 4, 7, 12, 16, 19, 24] : [0, 4, 7, 12, 16];
+  /** one: ひとあくびで全部、good: 少ないあくび。たくさんかかった夜は、短く低い */
+  win: (one, good = true) => {
+    const chord = one ? [0, 4, 7, 12, 16, 19, 24] : good ? [0, 4, 7, 12, 16] : [0, -5];
     chord.forEach((n, i) => box(hz(n), 0.1, 0.5 + i * (one ? 0.13 : 0.17)));
     breath(300, 520, 240, 1.9, 0.12);
   },
