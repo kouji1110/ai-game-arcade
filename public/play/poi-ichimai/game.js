@@ -1,3 +1,4 @@
+import { said } from './diary.js';
 import { BRUSH, INK, P, PAPER, RED, STAMP, SUMI, WATER, arrow, bowl, burst, canvasOf, cracks, fish, newSheet, newWater, outline, poi as drawPoi, poiShade, prepare, tag, water } from './draw.js';
 import { N, R, UNCLE, above, fishShare, fits, hint, isBig, kanji, open, scoop, seenBy, skin, step, stop, tip, uncle, weak } from './logic.js';
 import { hush, sfx, sound } from './sound.js';
@@ -683,6 +684,7 @@ function finish() {
   const n = g.got.length;
   if (KIDS) {
     ended = { n };
+    toDiary(said(g), kidsPicture);
     $('end').innerHTML = `<button class="btn main" data-do="again">${REDO}もういちど</button>`;
   } else {
     const first = save.plays === 0;
@@ -743,6 +745,37 @@ function photo() {
   strip(960, 66, 210, 650, t, Math.min(196, 580 / t.length), INK, 0.012);
   strip(1160, 66, 104, 470, g.lost ? `やぶれ${kanji(g.lost)}回` : 'やぶれなし', 74, g.lost ? RED : INK, -0.02);
   return q.toDataURL('image/jpeg', 0.86);
+}
+/** すくった金魚の おわんと、色のついた あとが のこった紙。 */
+function kidsPicture(c, w, h) {
+  c.fillStyle = WATER;
+  c.fillRect(0, 0, w, h);
+  water(c, w, h, 2.6, 2);
+  c.save();
+  c.translate(w * 0.33, h * 0.42);
+  c.rotate(-0.35);
+  c.scale(2.35, 2.35);
+  poiShade(c, sheet, 0, 0, 0.4);
+  drawPoi(c, sheet, 0, 0, 0);
+  c.restore();
+  bowl(c, w * 0.735, h * 0.64, h * 0.29, g.got, 1.2);
+}
+/** こどもの えにっき（/kodomo/）へ: この1回の絵と、1文。 */
+function toDiary(kids, paint) {
+  if (parent === window) return;
+  let image;
+  try {
+    const q = canvasOf(960, 720);
+    paint(q.getContext('2d'), 960, 720);
+    image = q.toDataURL('image/jpeg', 0.88);
+  } catch {
+    /* 絵が作れなくても、文は送る */
+  }
+  try {
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: kids, kids, image }, location.origin);
+  } catch {
+    /* サイトの外 */
+  }
 }
 function send() {
   if (parent === window) return;
