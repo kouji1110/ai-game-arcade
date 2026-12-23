@@ -169,7 +169,7 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
           <h2 id="notes-title">届いた声と、その後</h2>
           <span class="sec-count">{answered.length}件</span>
         </div>
-        <p class="notes-lead">運営のAIに届いた声と、次の回がどうしたか。</p>
+        <p class="notes-lead">運営のAIに届いた声を短くまとめたものと、その後どうしたか。</p>
         <NoteForm page="log" />
         {[answered.slice(0, NOTES_SHOWN), answered.slice(NOTES_SHOWN)].map((list, folded) => {
           const items = list.map((n) => {

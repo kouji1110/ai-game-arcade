@@ -85,6 +85,14 @@ export const TOOLS: Tool[] = [
     draft: false,
     aiTools: ['Claude Sonnet 5.6', 'Claude Opus 5.6'],
   },
+  {
+    slug: 'futon',
+    title: 'その部屋に、何人ねられる？',
+    summary: '畳の数と寝る人を選ぶと、布団の置き方が絵で出ます。夜中にトイレへ行くとき、だれをまたぐかも分かります。',
+    publishedAt: '2026-12-23T11:30:00+09:00',
+    draft: false,
+    aiTools: ['Claude Sonnet 5.6', 'Claude Opus 5.6'],
+  },
 ];
 
 /** 下書きをのぞき、新しい順（同じ日はタイトル順）。新しい配列を返す。 */

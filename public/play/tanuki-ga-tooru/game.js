@@ -1,0 +1,474 @@
+import { ANIMALS, after, build, dailyIndex, hiragana, how, pass, rng, shuffle, solve, touched } from './logic.js';
+import { ART, SAY } from './animals.js';
+import { CHAPTERS, DAILY, DAILY_SIZE } from './stages.js';
+
+const $ = (id) => document.getElementById(id);
+const SLUG = 'tanuki-ga-tooru';
+const app = $('app');
+const pic = (name) => `<svg viewBox="0 0 100 100" aria-hidden="true">${ART[name]}</svg>`;
+const ymd = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const STAGES = CHAPTERS.flatMap((c) => c.stages.map((s) => ({ s, size: c.size })));
+const esc = (t) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/* ---- 記録 ---- */
+const KEY = `${SLUG}:save`;
+const save = (() => {
+  let d = {};
+  try {
+    d = JSON.parse(localStorage.getItem(KEY)) ?? {};
+  } catch {
+    /* はじめから */
+  }
+  const list = (v, ok) => (Array.isArray(v) ? [...new Set(v.filter(ok))] : []);
+  return {
+    met: list(d.met, (x) => ANIMALS.includes(x)),
+    solved: list(d.solved, (x) => Number.isInteger(x) && x >= 0 && x < STAGES.length),
+    daily: list(d.daily, (x) => typeof x === 'string'),
+    rules: d.rules === true,
+    mute: d.mute === true,
+  };
+})();
+const keep = () => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(save));
+    const n = save.solved.length + save.daily.length;
+    if (n) localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: `${n}問・図鑑 ${save.met.length}/${ANIMALS.length}`, updatedAt: Date.now() }));
+  } catch {
+    /* 記録なしで遊べる */
+  }
+};
+const markDaily = (day) => {
+  try {
+    const key = `arcade:daily:${SLUG}`;
+    const list = JSON.parse(localStorage.getItem(key) ?? '[]');
+    localStorage.setItem(key, JSON.stringify([...new Set([...(Array.isArray(list) ? list : []), day])].sort().slice(-400)));
+  } catch {
+    /* 同上 */
+  }
+};
+
+/* ---- 音 ---- */
+let ac;
+const tone = (freq, at = 0, len = 0.12, type = 'triangle', vol = 0.15, to = freq) => {
+  if (save.mute) return;
+  try {
+    ac ??= new AudioContext();
+    if (ac.state === 'suspended') ac.resume();
+    const t = ac.currentTime + at;
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    o.frequency.exponentialRampToValueAtTime(to, t + len);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + len);
+    o.connect(g).connect(ac.destination);
+    o.start(t);
+    o.stop(t + len);
+  } catch {
+    /* 音なしで遊べる */
+  }
+};
+const SCALE = [392, 494, 587, 698, 784];
+/** 動物が乗る音と、字が変わる音。ぬけるときは下がる。 */
+const passSound = (n, shrink) => {
+  tone(150, 0, 0.09, 'sine', 0.25, 90);
+  tone(SCALE[n % 5], 0.16, 0.16, 'triangle', 0.15, shrink ? SCALE[n % 5] / 2 : SCALE[n % 5]);
+};
+const winSound = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.09, 0.3));
+
+/* ---- いまの問題 ---- */
+let mode; // { kind: 'stage', n } | { kind: 'daily' } | { kind: 'free' }
+let game; // { word, goal, note, steps, hand }
+let line = []; // 通った動物
+let hinted = 0;
+let over = false;
+let day = ymd();
+let page = 0;
+const words = () => line.reduce((all, a) => [...all, after(a, all[all.length - 1])], [game.word]);
+
+function open(next) {
+  mode = next;
+  if (mode.kind === 'stage') game = build(STAGES[mode.n].s, STAGES[mode.n].size);
+  else if (mode.kind === 'daily') {
+    day = ymd();
+    game = build(DAILY[dailyIndex(day, DAILY.length)], DAILY_SIZE);
+  } else {
+    game = { word: mode.word ?? 'たぬき', goal: '', steps: 5, hand: [] };
+    page = 0;
+  }
+  begin();
+}
+function begin() {
+  line = [];
+  hinted = 0;
+  over = false;
+  app.dataset.screen = 'play';
+  const free = mode.kind === 'free';
+  $('road').style.setProperty('--rows', free ? 6 : game.steps + 2);
+  $('ask').hidden = !free || !!mode.word;
+  $('aim').hidden = free;
+  $('done').hidden = true;
+  $('hand').hidden = $('msg').hidden = $('tools').hidden = false;
+  $('hint').textContent = free ? 'できた' : 'ヒント';
+  $('where').textContent = mode.kind === 'daily' ? `今日の1問 ${Number(day.slice(5, 7))}/${Number(day.slice(8))}` : free ? '名前を通す' : `${mode.n + 1}問目・${CHAPTERS[chapterOf(mode.n)].name}`;
+  if (free) refill();
+  say(free ? '動物を押すと、上のことばを通ります' : mode.kind === 'stage' && mode.n === 0 ? 'どの動物が通れば「わし」になる？' : `「${game.word}」を「${game.goal}」に。${game.steps}ひき通ります`);
+  draw();
+}
+const chapterOf = (n) => {
+  let i = 0;
+  for (let left = n; left >= CHAPTERS[i].stages.length; i++) left -= CHAPTERS[i].stages.length;
+  return i;
+};
+const say = (text) => ($('msg').textContent = text);
+
+const tiles = (list) => `<div class="word"${list.length > 5 ? ' data-long' : ''}>${list.map(([c, cls, i]) => `<span class="tile ${cls}" style="animation-delay:${0.16 + (i ?? 0) * 0.05}s">${c}</span>`).join('')}</div>`;
+
+function draw(fresh = -1) {
+  const all = words();
+  const rows = [];
+  for (let i = 0; i <= game.steps; i++) {
+    const a = line[i - 1];
+    if (i > line.length) {
+      if (mode.kind === 'free' && i > line.length + 1) break;
+      rows.push(`<li><span class="spot empty ${i === line.length + 1 && !over ? 'now' : ''}">${i}ぴき目</span><div class="word ghost"></div></li>`);
+      continue;
+    }
+    const made = i ? pass(a, all[i - 1]) : [...all[0]].map((c, k) => [c, k, false]);
+    const lost = line[i] ? touched(line[i], all[i]) : [];
+    const list = made.map(([c, , isNew], k) => [c, `${isNew ? 'new' : ''} ${isNew && i === fresh ? 'pop' : ''} ${lost.includes(k) ? 'gone' : ''}`, k]);
+    rows.push(`<li>${i ? `<button class="spot${i === fresh ? ' in' : ''}" data-back="${i}" ${over ? 'disabled' : ''} aria-label="${a}。ここから先をもどす">${pic(a)}</button>` : `<span class="spot start">この<br>ことばが</span>`}${tiles(list)}</li>`);
+  }
+  $('chain').innerHTML = rows.join('');
+  if (mode.kind !== 'free') {
+    $('aim').className = over ? 'won' : '';
+    $('aim').innerHTML = `<b>${over ? 'できた！' : 'これに<br>なれば'}</b>${tiles([...game.goal].map((c, i) => [c, over ? 'hop' : '', i]))}`;
+  }
+  // 名前を通すときは、もどしきったら、ことばを入れなおせる。
+  const retype = mode.kind === 'free' && !!mode.word && !line.length;
+  $('undo').textContent = retype ? 'べつのことば' : '1ぴきもどす';
+  $('undo').disabled = !line.length && !retype;
+  drawHand();
+}
+function drawHand() {
+  const cols = game.hand.length <= 3 ? 3 : game.hand.length <= 6 && mode.kind !== 'free' ? 3 : 4;
+  $('hand').style.setProperty('--cols', cols);
+  $('hand').innerHTML = game.hand.map((a) => `<button class="beast${line.includes(a) ? ' used' : ''}" data-a="${a}">${pic(a)}<b>${a}</b></button>`).join('') + (mode.kind === 'free' ? '<button class="beast more" data-more><b>ほかの<br>動物</b></button>' : '');
+}
+/** 名前を通すとき: いまのことばに手を出せる動物を7ひき。 */
+function refill() {
+  const all = words();
+  const word = all[all.length - 1];
+  const able = shuffle(ANIMALS.filter((a) => !line.includes(a) && after(a, word)), rng(`${word}${page}`));
+  // どのことばにもきく「かえる」「ぞう」ばかりにならないよう、うしろへ。
+  able.sort((a, b) => Number(['かえる', 'ぞう'].includes(a)) - Number(['かえる', 'ぞう'].includes(b)));
+  const at = able.length > 7 ? (page * 7) % able.length : 0;
+  game.hand = [...able.slice(at), ...able.slice(0, at)].slice(0, 7);
+}
+
+function press(name, from) {
+  if (over || line.includes(name)) return;
+  if (line.length >= game.steps) {
+    say(mode.kind === 'free' ? '5ひき通りました。「できた」で見せられます' : `${game.steps}ひき通っても「${game.goal}」になりません。通った動物を押すと、もどせます`);
+    return shake(from);
+  }
+  const word = words().at(-1);
+  if (!after(name, word)) {
+    tone(140, 0, 0.12, 'square', 0.05);
+    say(`${name}は、通りすぎました。「${word}」には、することがないようです`);
+    return shake(from);
+  }
+  const box = from.querySelector('svg').getBoundingClientRect();
+  const spot = $('chain').children[line.length + 1].firstElementChild.getBoundingClientRect();
+  line.push(name);
+  const now = words().at(-1);
+  passSound(line.length, [...now].length < [...word].length);
+  const first = !save.met.includes(name);
+  if (first) {
+    save.met.push(name);
+    keep();
+  }
+  say(first ? `図鑑にのりました。${name}：${how(name)}` : `「${word}」が「${now}」になりました`);
+  if (mode.kind === 'free') {
+    page = 0;
+    refill();
+  }
+  draw(line.length);
+  fly(name, box, spot);
+  if (mode.kind !== 'free' && now === game.goal) finish();
+  else if (mode.kind !== 'free' && line.length === game.steps && !first) say(`「${now}」になりました。ほしいのは「${game.goal}」。動物を押して、もどせます`);
+  $('hand').querySelector('.beast:not(.used)')?.focus({ preventScroll: true });
+}
+function fly(name, from, to) {
+  if (calm.matches || !from.width) return;
+  const node = document.createElement('span');
+  node.className = 'fly';
+  node.innerHTML = pic(name);
+  Object.assign(node.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` });
+  document.body.append(node);
+  const seat = $('chain').querySelector('.in svg');
+  if (seat) seat.style.opacity = '0';
+  const dx = to.left + to.width / 2 - from.left - from.width / 2;
+  const dy = to.top + to.height / 2 - from.top - from.height / 2;
+  node.animate([{ transform: 'none' }, { transform: `translate(${dx * 0.6}px, ${dy * 0.75 - 40}px) rotate(-8deg)` }, { transform: `translate(${dx}px, ${dy}px)` }], { duration: 260, easing: 'ease-out' }).finished.finally(() => {
+    node.remove();
+    if (seat) seat.style.opacity = '';
+  });
+}
+function shake(node) {
+  node.classList.remove('shake');
+  void node.offsetWidth;
+  node.classList.add('shake');
+}
+function back(to) {
+  if (over || !line.length) return;
+  line = line.slice(0, to);
+  tone(300, 0, 0.09, 'triangle', 0.12, 220);
+  if (mode.kind === 'free') refill();
+  say('もどしました');
+  draw();
+}
+function hint() {
+  if (mode.kind === 'free') return line.length ? finish() : say('まず、動物を1ぴき通してください');
+  const word = words().at(-1);
+  let path = solve(word, game.goal, game.hand.filter((a) => !line.includes(a)), game.steps - line.length);
+  if (!path) {
+    // 行きづまり: 正しい所までもどす。
+    let k = line.length;
+    while (!path) {
+      k--;
+      path = solve(words()[k], game.goal, game.hand.filter((a) => !line.slice(0, k).includes(a)), game.steps - k);
+    }
+    line = line.slice(0, k);
+    draw();
+    say(k ? `${k}ぴき目までは、合っています。その次を考えましょう` : '1ぴき目から、ちがうようです。はじめにもどしました');
+    return;
+  }
+  hinted++;
+  $('hand').querySelector(`[data-a="${path[0]}"]`).classList.add('tip');
+  say(`つぎは、${path[0]}`);
+}
+
+function finish() {
+  over = true;
+  const free = mode.kind === 'free';
+  if (mode.kind === 'stage' && !save.solved.includes(mode.n)) save.solved.push(mode.n);
+  if (mode.kind === 'daily') {
+    if (!save.daily.includes(day)) save.daily.push(day);
+    save.daily = save.daily.slice(-400);
+    markDaily(day);
+  }
+  keep();
+  $('undo').disabled = true;
+  setTimeout(() => {
+    if (!over) return;
+    draw();
+    winSound();
+    $('hand').hidden = $('msg').hidden = $('tools').hidden = true;
+    $('ask').hidden = true;
+    $('done').hidden = false;
+    const all = words();
+    $('note').textContent = free ? `「${all[0]}」は、${line.length}ひき通ると「${all.at(-1)}」です。` : game.note;
+    const last = mode.kind === 'stage' && mode.n === STAGES.length - 1;
+    if (last) $('note').insertAdjacentHTML('beforeend', `<small>${STAGES.length}問、ぜんぶ通りました。</small>`);
+    else if (mode.kind === 'daily') $('note').insertAdjacentHTML('beforeend', '<small>あしたは、べつのことばが通ります。</small>');
+    $('again').textContent = free ? 'べつのことば' : 'もう一度';
+    $('next').textContent = free || last || (mode.kind === 'daily' && save.solved.length === STAGES.length) ? 'はじめの画面へ' : mode.kind === 'daily' ? 'ほかの問題へ' : 'つぎの問題';
+    $('next').focus({ preventScroll: true });
+    report(all);
+  }, calm.matches ? 100 : 620);
+}
+const firstOpen = () => {
+  const i = STAGES.findIndex((_, n) => !save.solved.includes(n));
+  return i < 0 ? 0 : i;
+};
+function next() {
+  if (mode.kind === 'stage' && mode.n < STAGES.length - 1) open({ kind: 'stage', n: mode.n + 1 });
+  else if (mode.kind === 'daily' && save.solved.length < STAGES.length) open({ kind: 'stage', n: firstOpen() });
+  else title();
+}
+
+/* ---- 結果を送る ---- */
+function cardSvg(all) {
+  const free = mode.kind === 'free';
+  const font = 'font-family="Hiragino Sans, Noto Sans JP, Yu Gothic UI, sans-serif" font-weight="900" text-anchor="middle"';
+  const row = (word, y, s, bg, ink) => {
+    const n = [...word].length;
+    const w = Math.min(s, 1120 / n - 12);
+    const x0 = 640 - (n * (w + 12) - 12) / 2;
+    return [...word].map((c, i) => `<rect x="${x0 + i * (w + 12)}" y="${y}" width="${w}" height="${s}" rx="22" fill="${bg}"/><text x="${x0 + i * (w + 12) + w / 2}" y="${y + s * 0.71}" font-size="${Math.min(w, s) * 0.62}" fill="${ink}" ${font}>${c}</text>`).join('');
+  };
+  const k = line.length;
+  const size = Math.min(220, 1160 / k - 10);
+  // 今日の1問の答えは出さない。通った動物は、影だけ。
+  const beasts = line
+    .map((a, i) => {
+      const x = 640 - (k * (size + 10) - 10) / 2 + i * (size + 10);
+      return free ? `<svg x="${x}" y="${290 + (220 - size) / 2}" width="${size}" height="${size}" viewBox="0 0 100 100">${ART[a]}</svg>` : `<circle cx="${x + size / 2}" cy="400" r="${size * 0.44}" fill="#1d1b22"/><text x="${x + size / 2}" y="${400 + size * 0.17}" font-size="${size * 0.48}" fill="#ffe500" ${font}>？</text>`;
+    })
+    .join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800"><rect width="1280" height="800" fill="#8ccb72"/>${row(all[0], 80, 170, '#fffdf6', '#1d1b22')}${beasts}${row(all.at(-1), 550, 170, '#ffe500', '#1d1b22')}</svg>`;
+}
+async function report(all) {
+  const free = mode.kind === 'free';
+  const head = mode.kind === 'daily' ? `たぬきが通ると、たがぬける ${Number(day.slice(5, 7))}/${Number(day.slice(8))}` : 'たぬきが通ると、たがぬける';
+  const text = free ? `${head}\n「${all[0]}」は、${line.join('・')}が通ると「${all.at(-1)}」` : `${head}\n「${all[0]}」が「${all.at(-1)}」に。${line.length}ひき通った${hinted ? `（ヒント${hinted}回）` : ''}\nどの動物か、わかる？`;
+  const msg = { type: 'arcade:result', slug: SLUG, text };
+  try {
+    const img = new Image();
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(cardSvg(all))}`;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = 1280;
+    c.height = 800;
+    c.getContext('2d').drawImage(img, 0, 0);
+    msg.image = c.toDataURL('image/jpeg', 0.86);
+  } catch {
+    /* 絵がなくても、文は送る */
+  }
+  try {
+    parent.postMessage(msg, location.origin);
+  } catch {
+    /* 単独で開いているとき */
+  }
+}
+
+/* ---- 図鑑・問題の一覧・遊び方 ---- */
+let returnTo;
+function sheet(html) {
+  if ($('sheet').hidden) returnTo = document.activeElement;
+  $('card').innerHTML = html;
+  $('sheet').hidden = false;
+  $('title').inert = $('play').inert = true;
+  $('card').querySelector('[data-close]')?.focus({ preventScroll: true });
+}
+function close() {
+  $('sheet').hidden = true;
+  $('title').inert = $('play').inert = false;
+  returnTo?.focus?.({ preventScroll: true });
+}
+const turn = (name, at, count) => `<div class="turn"><button class="btn" data-${name}="${at - 1}" ${at ? '' : 'disabled'}>まえ</button><button class="btn main" data-close>とじる</button><button class="btn" data-${name}="${at + 1}" ${at < count - 1 ? '' : 'disabled'}>つぎ</button></div>`;
+let bookAt = 0;
+function book(at = 0) {
+  bookAt = at;
+  const per = matchMedia('(min-aspect-ratio: 1/1)').matches ? 12 : 9;
+  const list = ANIMALS.slice(at * per, at * per + per);
+  sheet(`<h2 id="cardTitle">図鑑<small>${save.met.length} / ${ANIMALS.length}</small></h2><div class="pages">${list.map((a) => (save.met.includes(a) ? `<button class="leaf" data-leaf="${a}">${pic(a)}<b>${a}</b><span>${how(a)}</span></button>` : `<div class="leaf dim">${pic(a)}<b>？</b><span>まだ通っていない</span></div>`)).join('')}</div>${turn('book', at, Math.ceil(ANIMALS.length / per))}`);
+}
+function leaf(a) {
+  sheet(`<h2 id="cardTitle">図鑑</h2><div class="pages"><div class="leaf open">${pic(a)}<b>${a}</b><span>${how(a)}</span><em>${SAY[a]}</em></div></div><div class="turn"><button class="btn" data-book="${bookAt}">もどる</button><button class="btn main" data-close>とじる</button><span></span></div>`);
+}
+function list(at = chapterOf(firstOpen())) {
+  const from = CHAPTERS.slice(0, at).reduce((n, c) => n + c.stages.length, 0);
+  sheet(`<h2 id="cardTitle">${CHAPTERS[at].name}<small>${at + 1} / ${CHAPTERS.length}</small></h2><div class="list">${CHAPTERS[at].stages.map((s, i) => `<button data-stage="${from + i}" class="${save.solved.includes(from + i) ? 'solved' : ''}">${s[0]}<small>${save.solved.includes(from + i) ? `→ ${s[1]}` : `${from + i + 1}`}</small></button>`).join('')}</div>${turn('list', at, CHAPTERS.length)}`);
+}
+function rules() {
+  sheet(`<h2 id="cardTitle">遊び方</h2><div class="rules"><div class="row">${pic('たぬき')}<p>「た」をぬく。<br>たわし → わし</p></div><div class="row">${pic('かに')}<p>「か」を「に」にする。<br>かかと → ににと</p></div><p>たぬき（た抜き）も、かに（か→に）も、名前のとおりのことをします。ほかの動物は？</p><p>順番に通して、下の黒いことばにすれば、できあがり。</p></div><button class="btn main" data-close>わかった</button>`);
+}
+$('sheet').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const d = b.dataset;
+  if ('close' in d) close();
+  else if (d.book) book(Number(d.book));
+  else if (d.list) list(Number(d.list));
+  else if (d.leaf) leaf(d.leaf);
+  else if (d.stage) {
+    close();
+    open({ kind: 'stage', n: Number(d.stage) });
+  }
+});
+
+/* ---- はじめの画面 ---- */
+$('art').innerHTML = (() => {
+  const t = (c, x, y, s, r, f = '#fffdf6') => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" rx="${s * 0.17}" fill="${f}"/><text y="${s * 0.23}" font-size="${s * 0.66}" font-weight="900" text-anchor="middle" fill="#1d1b22">${c}</text></g>`;
+  return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet"><path d="M-900 262h2200v400H-900z" fill="#5d9e4b"/>${t('わ', 52, 210, 92, -3)}${t('し', 352, 210, 92, 4)}<path d="M112 262h180" stroke="#3f7a35" stroke-width="10" stroke-linecap="round" stroke-dasharray="1 20"/><svg x="92" y="36" width="236" height="236" viewBox="0 0 100 100">${ART['たぬき']}</svg>${t('た', 212, 206, 78, -10, '#ffe500')}<ellipse cx="170" cy="212" rx="15" ry="12" fill="#5b3e2b"/><ellipse cx="253" cy="200" rx="15" ry="12" fill="#5b3e2b"/></svg>`;
+})();
+function title() {
+  app.dataset.screen = 'title';
+  const n = save.solved.length;
+  $('goName').textContent = n ? 'つづき' : 'はじめる';
+  $('goNote').textContent = n === STAGES.length ? 'ぜんぶ解きました' : n ? `${firstOpen() + 1}問目「${STAGES[firstOpen()].s[0]}」` : `${STAGES.length}問・1ぴきずつ`;
+  $('dailyNote').textContent = save.daily.includes(ymd()) ? '今日は済み' : `「${DAILY[dailyIndex(ymd(), DAILY.length)][0]}」を、何に？`;
+  $('bookCount').textContent = `${save.met.length}/${ANIMALS.length}`;
+}
+/** はじめて遊ぶ前に1回だけ、遊び方を出す。 */
+function start(what) {
+  open(what);
+  if (save.rules) return;
+  save.rules = true;
+  keep();
+  rules();
+}
+
+$('go').addEventListener('click', () => start({ kind: 'stage', n: firstOpen() }));
+$('goDaily').addEventListener('click', () => start({ kind: 'daily' }));
+function askName() {
+  open({ kind: 'free' });
+  $('name').value = '';
+  $('name').focus();
+}
+$('goFree').addEventListener('click', askName);
+$('goBook').addEventListener('click', () => book());
+$('goList').addEventListener('click', () => list());
+$('book').addEventListener('click', () => book());
+$('home').addEventListener('click', title);
+$('undo').addEventListener('click', () => (line.length ? back(line.length - 1) : askName()));
+$('hint').addEventListener('click', hint);
+$('again').addEventListener('click', () => {
+  if (mode.kind === 'free') askName();
+  else begin();
+});
+$('next').addEventListener('click', next);
+$('ask').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const word = hiragana($('name').value);
+  if (!word) return say($('name').value.trim() ? 'ひらがな・カタカナで、8字までにしてください' : '名前を入れてください');
+  $('name').blur();
+  open({ kind: 'free', word });
+});
+$('hand').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if ('more' in b.dataset) {
+    page++;
+    refill();
+    drawHand();
+  } else press(b.dataset.a, b);
+});
+$('chain').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-back]');
+  if (b) back(Number(b.dataset.back) - 1);
+});
+const mute = () => {
+  save.mute = !save.mute;
+  $('sound').setAttribute('aria-pressed', String(!save.mute));
+  keep();
+};
+$('sound').addEventListener('click', mute);
+$('sound').setAttribute('aria-pressed', String(!save.mute));
+addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target.id === 'name') return;
+  if (!$('sheet').hidden && e.key === 'Escape') return close();
+  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)) {
+    if (e.key !== ' ' || document.activeElement === document.body) e.preventDefault();
+    const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+    if (!step) return;
+    const area = !$('sheet').hidden ? '#card button' : app.dataset.screen === 'title' ? '#title button' : over ? '#done button' : '#hand button:not(.used)';
+    const all = [...document.querySelectorAll(area)].filter((b) => b.offsetParent && !b.disabled);
+    const at = all.indexOf(document.activeElement);
+    all[at < 0 ? 0 : (at + step + all.length) % all.length]?.focus();
+    return;
+  }
+  const k = e.key.toLowerCase();
+  if (k === 'm') mute();
+  if (app.dataset.screen !== 'play' || !$('sheet').hidden) return;
+  if (/^[1-8]$/.test(k) && !over) $('hand').children[Number(k) - 1]?.click();
+  else if (k === 'z' || e.key === 'Backspace') back(line.length - 1);
+  else if (k === 'h' && !over) hint();
+  else if (k === 'r') begin();
+  else if (e.key === 'Escape') title();
+});
+title();

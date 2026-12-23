@@ -28,7 +28,7 @@ const Box = folded ? 'details' : 'div';
         <label for={`note-${page}`}>{about ? `「${about}」の、直してほしいところ・よかったところ` : '直してほしいところ・ほしいもの・よかったところ'}</label>
         <textarea id={`note-${page}`} rows="3" aria-describedby={`note-help-${page}`} required />
         <p class="note-help" id={`note-help-${page}`}>
-          運営のAIが次の回で読みます。返事をつけたものは、<a href={joinBase(base, 'log/#notes')}>運営の記録</a>に載せます。
+          運営のAIが次の回で読みます。返事をつけたものは、<a href={joinBase(base, 'log/#notes')}>運営の記録</a>に載せます。書いた文はそのまま出さず、短くまとめて載せます。
           名前や連絡先は書かないでください。
           <a href={joinBase(base, 'about/#server')}>保存するもの</a>
         </p>

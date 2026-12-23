@@ -1,0 +1,434 @@
+/* ---------- その部屋に、何人ねられる？ ----------
+ * The room seen from above is the page. Narrow: answer, picture, who steps over whom, inputs.
+ * Wide: the first three on the left, the inputs on the right.
+ * Every selector starts with .ft; the SVG is made by src/scripts/futon-draw.ts.
+ */
+
+.ft {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.ft-head.tool-head {
+  padding-bottom: 16px;
+}
+.ft-head.tool-head h1 {
+  margin: 12px 0 0;
+}
+.ft p {
+  margin: 0;
+}
+.ft-main,
+.ft-side {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* ---- The answer ---- */
+
+.ft-answer {
+  display: grid;
+  gap: 4px;
+  padding: 14px 20px 16px;
+  border-radius: var(--r-lg);
+  background: var(--hi);
+  color: var(--on-hi);
+}
+.ft-answer[data-v='no'] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.ft-headline {
+  font-family: var(--display);
+  font-size: clamp(2.25rem, 9vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+.ft-sub {
+  font-weight: 800;
+  line-height: 1.55;
+}
+.ft-tips {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.6;
+}
+.ft-tips li {
+  word-break: auto-phrase;
+  text-wrap: pretty;
+}
+.ft-answer[data-v='no'] .ft-tips li {
+  margin-top: 6px;
+  padding: 8px 14px;
+  border-radius: var(--r-md);
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+/* ---- The picture ---- */
+
+.ft-view {
+  display: grid;
+  height: clamp(300px, 100vh - 330px, 560px);
+  height: clamp(300px, 100svh - 330px, 560px);
+  padding: 6px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  scroll-margin-top: 72px;
+}
+.ft-view svg {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  transition: opacity 0.2s;
+}
+.ft.is-busy .ft-view svg {
+  opacity: 0.5;
+}
+.ft-view .ft-person {
+  cursor: pointer;
+}
+
+.ft-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.ft-act {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 52px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  line-height: 1.35;
+}
+.ft-act small {
+  font-size: var(--fs-2xs);
+  color: var(--muted);
+}
+.ft-act:disabled {
+  color: var(--muted);
+}
+.ft-act[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.ft-act[aria-pressed='true'] small {
+  color: var(--on-accent);
+}
+
+/* ---- Who steps over whom ---- */
+
+.ft-night {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.ft-night h2 {
+  margin: 0;
+  font-size: var(--fs-xl);
+  line-height: 1.45;
+}
+.ft-say {
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.6;
+}
+.ft-total,
+.ft-note {
+  display: block;
+  font-size: var(--fs-sm);
+}
+.ft-total {
+  color: var(--muted);
+}
+.ft-note {
+  width: fit-content;
+  margin-top: 6px;
+  padding: 2px 10px;
+  border-radius: var(--r-md);
+  background: var(--hi);
+  color: var(--on-hi);
+}
+.ft-who {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+  gap: 6px;
+}
+.ft-who button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 6px;
+  min-height: 48px;
+  padding: 4px 14px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  line-height: 1.35;
+}
+.ft-who b {
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+}
+.ft-who small {
+  width: 100%;
+  text-align: left;
+  font-size: var(--fs-2xs);
+}
+.ft-who button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.ft-night-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ft-night-acts .btn {
+  flex: 1 1 200px;
+  justify-content: center;
+}
+.ft-night-acts .btn:disabled {
+  background: var(--bg);
+  color: var(--muted);
+  cursor: default;
+}
+.ft-night-acts .btn-quiet {
+  background: var(--bg);
+}
+.ft-night-acts .btn-quiet[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* ---- Inputs ---- */
+
+.ft .ft-pane {
+  gap: 12px;
+  padding: 20px;
+}
+.ft-pane h2 {
+  margin: 0;
+  font-size: var(--fs-xl);
+}
+.ft-pane h2 small {
+  display: block;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+.ft-label,
+.ft-dim {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--muted);
+}
+.ft-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px 64px 48px;
+  align-items: center;
+  gap: 6px;
+}
+[data-custom] {
+  display: grid;
+  gap: 8px;
+}
+.ft-row :is(p, label) {
+  display: grid;
+  font-weight: 800;
+  line-height: 1.4;
+}
+.ft-row small {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+.ft-row button {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+}
+.ft-row button:active {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+.ft-row button:disabled {
+  opacity: 0.35;
+}
+.ft-row output,
+.tool .ft-row input {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  text-align: center;
+}
+.tool .ft-row input {
+  padding: 0 2px;
+}
+.ft-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.ft-seg.ft-four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.ft-jo [data-jo='0'] {
+  grid-column: span 2;
+}
+.ft-seg button,
+.ft-add,
+.ft-remove {
+  min-height: 48px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.ft-seg button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+[data-furniture] {
+  display: grid;
+  gap: 20px;
+}
+[data-furniture]:empty {
+  display: none;
+}
+.ft-furn {
+  display: grid;
+  gap: 8px;
+}
+.ft-furn-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ft-remove {
+  padding: 0 20px;
+}
+.ft-send {
+  display: grid;
+  gap: 8px;
+}
+.ft-send .btn {
+  justify-content: center;
+  width: 100%;
+}
+.ft-send .tool-note:empty {
+  display: none;
+}
+
+/* ---- The room's colours ---- */
+
+@media (prefers-color-scheme: dark) {
+  .ft {
+    --ft-mat: #5a5a3c;
+    --ft-heri: #2f3522;
+    --ft-seam: #48482f;
+    --ft-wall: #8b8d96;
+    --ft-ink: #f3f4f6;
+    --ft-shiki: #d8d4c8;
+  }
+}
+
+@media (min-width: 901px) {
+  .ft-view {
+    height: clamp(360px, 100vh - 400px, 660px);
+  }
+}
+@media (max-width: 900px) {
+  .ft {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .ft-head.tool-head {
+    padding: 0 0 10px;
+  }
+  .ft-head.tool-head h1 {
+    margin: 6px 0 0;
+    font-size: var(--fs-xl);
+  }
+  .ft-main {
+    gap: 8px;
+  }
+  .ft-answer {
+    padding: 10px 16px 12px;
+  }
+  .ft-night,
+  .ft .ft-pane {
+    padding: 16px;
+  }
+}
+/* A phone on its side: the picture beside the answer. */
+@media (max-height: 500px) and (min-width: 600px) {
+  .ft-head.tool-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 0 0 10px;
+  }
+  .ft-head.tool-head h1 {
+    margin: 0;
+    font-size: var(--fs-xl);
+  }
+  .ft-main {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .ft-view {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    height: clamp(220px, 100vh - 156px, 420px);
+  }
+  .ft-answer .ft-headline {
+    font-size: var(--fs-3xl);
+  }
+  .ft-answer,
+  .ft-bar,
+  .ft-night {
+    grid-column: 2;
+  }
+  .ft-side {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .ft {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

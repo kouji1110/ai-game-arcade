@@ -41,6 +41,7 @@ export const DISTRICTS: readonly District[] = [
     // The pass above 山のふもと, at the top of the map.
     id: 'touge', name: '峠のあたり', wide: true, places: [
       { ref: 'game:jutai-wo-kesu', spot: '峠の茶屋', x: 392, y: UP },
+      { ref: 'game:tanuki-ga-tooru', spot: 'けもの道', x: 116, y: LOW },
       { ref: 'art:kirikabu', spot: '切り株の山', x: 494, y: LOW },
       { ref: 'page:tools/nenga/', spot: '羊の牧場', x: TILE.w + L + 12, y: UP, label: '羊の年賀状', kind: '使う' },
       { ref: 'game:yoyaku-gomei', spot: '峠の旅館', x: TILE.w + 350, y: UP },

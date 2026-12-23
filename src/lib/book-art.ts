@@ -139,6 +139,13 @@ export const BOOK_ART: Readonly<Record<string, BookArt>> = {
       <path d="M78 176Q76 162 84 154" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/>
       <path d="M100 176 124 158" stroke="${GREY}" stroke-width="2.5"/><g transform="rotate(20 130 160)"><path d="M118 150H146V172H118L112 161Z" fill="${GREY}"/><circle cx="118" cy="161" r="2.5" fill="${INK}"/></g>`,
   },
+  'hoshi-hitotsu': {
+    ground: 'mist',
+    what: 'ぐらぐらのいすの上の、星が1つ',
+    svg: `<path d="M72 60 87 96 126 99 96 124 106 162 72 141 38 162 48 124 18 99 57 96Z" fill="${HI}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+      <g transform="rotate(-7 72 240)"><path d="M20 182H124V200H20Z" fill="${INK}"/><path d="M34 200 26 290M110 200 118 278M52 200V262M92 200V262" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M30 244H114" stroke="${INK}" stroke-width="6"/></g>
+      <path d="M6 296H140" stroke="${GREY}" stroke-width="6" stroke-linecap="round"/><path d="M8 262Q2 274 8 286M132 254Q140 266 134 280" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+  },
   'sanpun-dake-rainen': {
     ground: 'ink',
     what: '0時3分前と0時を、いっしょに指す駅の時計',

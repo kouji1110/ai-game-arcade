@@ -39,6 +39,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:kaiyaku', min: 10, feel: 'think', say: { hitori: '解約ボタンをさがすゲーム。980円を取りもどします。', futari: '1人が押して、1人が横から止めます。', minna: '大きい画面で。「そこじゃない」と言う係が多いほど楽しめます。' } },
   // ---- ことばで遊ぶもの
   { ref: 'game:mannaka-no-ji', min: 4, feel: 'word', say: { hitori: 'まんなかに1字入れて、熟語を4つ作ります。', futari: '先に声に出したほうが、押せます。', minna: 'いちばん先に声に出した人に、1点。5問で勝負です。' } },
+  { ref: 'game:tanuki-ga-tooru', min: 5, feel: 'word', say: { hitori: 'たぬきが通ると「わたし」が「わし」に。', kodomo: '子どもの名前を、好きな動物に通してもらいます。', futari: '次に通る動物を、「せーの」で指さします。', minna: '全員の名前を通して、いちばん変になった人の勝ち。' } },
   { ref: 'game:ichijiya', min: 5, feel: 'word', say: { hitori: '「ねこ」の1字を入れかえて「たこ」に。たなの品物を作りかえます。', futari: '次の1手を、交代で決めます。', minna: '画面をまん中に置いて、次の1手を順番に言います。' } },
   { ref: 'game:tateyomi', min: 8, feel: 'word', say: { hitori: '1行の字数を変えると、手紙にかくれた本音が出てきます。' } },
   { ref: 'game:yosoku-henkan', min: 6, feel: 'word', say: { hitori: '前の持ち主の予測変換だけで、返事をします。', minna: '返事は全員で相談。送る前に、1人が声に出して読みます。' } },
@@ -56,6 +57,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'story:goban-wo-tobashite', min: 6, feel: 'read', say: { hitori: '回覧板に書きこまれた、一言だけの話。' } },
   { ref: 'story:kaitai-mae-no-chouritsu', min: 7, feel: 'read', say: { hitori: '来週こわす家のピアノを、調律してほしいという依頼。' } },
   { ref: 'story:keshita-kadouka', min: 8, feel: 'read', say: { hitori: '夜の11時、もうだれも住んでいない部屋を開ける仕事。' } },
+  { ref: 'story:hoshi-hitotsu', min: 4, feel: 'read', say: { hitori: '何にでも★1をつける男の投稿を、古い順に。', futari: '1人が投稿を、もう1人が店の返事を読みます。' } },
   { ref: 'story:douzo-goyukkuri', min: 9, feel: 'read', say: { hitori: 'よその家の居間で、とっさに「おかえり」と言ってしまった男の話。笑えます。', futari: '1人1役で、せりふを声に出して読みます。' } },
   { ref: 'story:jimaku-wa-jidou', min: 6, feel: 'read', say: { hitori: '機械がまちがえた字幕だけで読む、5年ぶんのお正月。', minna: '1人が、字幕のとおりに、まじめな声で読みあげます。' } },
   { ref: 'story:tonari-no-wifi', min: 12, feel: 'read', say: { hitori: '電波の名前しか出てこない小説。飲みものを用意して。' } },
@@ -79,6 +81,7 @@ export const IDEAS: readonly Idea[] = [
   // ---- 話の種になる道具
   { ref: 'tool:kiriban', min: 3, feel: 'talk', say: { hitori: '誕生日を入れると、次に来る「1万日目」のような日が出ます。', futari: '2人の誕生日を入れると、「年を足して100歳の日」が出ます。', minna: '次の「キリのいい日」がいちばん近い人を、さがします。' } },
   { ref: 'tool:nenga', min: 3, feel: 'talk', say: { hitori: '2027匹の羊の中に、1匹だけようすのちがう羊がいます。', kodomo: '1匹だけちがう羊を、いっしょにさがします。', futari: 'ちがう羊を先に見つけたほうが、初詣で甘酒をおごってもらえます。' } },
+  { ref: 'tool:futon', min: 3, feel: 'talk', say: { hitori: '帰省の前に、実家の6畳に何人ねられるかを見ます。', minna: 'だれが入口の近くにねるか、絵を見ながら決めます。' } },
   { ref: 'tool:kagu', min: 3, feel: 'talk', say: { hitori: 'ほしいソファの大きさを入れて、廊下の角をまがれるか見ます。', futari: '1人がメジャーで廊下をはかり、1人が数字を入れます。' } },
   { ref: 'tool:otoshidama', min: 3, feel: 'talk', say: { futari: '今年いくら包むかを、いま決めてしまいます。' } },
 ];

@@ -1,0 +1,561 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import { TOOLS } from '../../lib/tools';
+import { toolsPath } from '../../lib/paths';
+import { FUTON, JO, MAT, defaultState, roomOf, solve, walk, type Kind } from '../../lib/futon';
+import { drawRoom, viewBox } from '../../scripts/futon-draw';
+
+const tool = TOOLS.find((t) => t.slug === 'futon')!;
+const base = import.meta.env.BASE_URL;
+
+// はじめの絵は、ビルドのときに描いておく（スクリプトが動く前から見える）。
+const first = defaultState();
+const room = roomOf(first);
+const solved = solve({ room, counts: first.counts, overlap: false });
+const layout = solved.layouts[0]!;
+const pick = Math.max(0, layout.cross.indexOf(Math.max(...layout.cross)));
+const picture = drawRoom({ room, jo: first.jo, layout, people: solved.people, head: 0, selected: pick, walk: walk(room, layout.slots, pick) });
+const kinds: Kind[] = ['a', 'k', 'b'];
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <header class="tool-head ft-head">
+    <p class="back"><a href={toolsPath(base)}>← ツール一覧</a></p>
+    <h1><span class="nw">その部屋に、</span><span class="nw">何人ねられる？</span></h1>
+  </header>
+
+  <div class="tool ft" data-futon>
+    <div class="ft-main">
+      <div class="ft-answer" aria-live="polite" data-answer>
+        <p class="ft-headline" data-headline><span class="nw">4人</span><span class="nw">ねられます</span></p>
+        <p class="ft-sub" data-sub><span class="nw">6畳に、</span><span class="nw">おとな2・子ども2</span></p>
+        <ul class="ft-tips" data-tips></ul>
+      </div>
+
+      <div class="ft-view">
+        <svg data-svg role="img" aria-label="部屋に布団をしいて、人がねているところを上から見た絵" viewBox={viewBox(room)} preserveAspectRatio="xMidYMid meet" set:html={picture} />
+      </div>
+
+      <div class="ft-bar">
+        <button type="button" class="ft-act" data-alt>別の置き方<small data-alt-n></small></button>
+        <button type="button" class="ft-act" data-head>頭の向き<small data-head-n>おまかせ</small></button>
+        <button type="button" class="ft-act" data-overlap aria-pressed="false">少し重ねる<small>10cmまで</small></button>
+      </div>
+
+      <section class="ft-night" aria-labelledby="ft-night-title">
+        <h2 id="ft-night-title"><span class="nw">夜中にトイレへ行くと、</span><span class="nw">だれをまたぐ？</span></h2>
+        <p class="ft-say" data-say aria-live="polite">人を押すと、入口までの道が出ます。</p>
+        <div class="ft-who" data-who></div>
+        <div class="ft-night-acts">
+          <button type="button" class="btn btn-hi" data-fewer>またぐ人をへらす</button>
+          <button type="button" class="btn btn-quiet" data-restless aria-pressed="false" hidden></button>
+        </div>
+      </section>
+    </div>
+
+    <div class="ft-side">
+      <section class="pane ft-pane" aria-labelledby="ft-people-title">
+        <h2 id="ft-people-title">ねる人</h2>
+        {kinds.map((k) => (
+          <div class="ft-row" data-count={k}>
+            <p>{FUTON[k].name}<small>布団 {FUTON[k].w}×{FUTON[k].l}cm</small></p>
+            <button type="button" data-step="-1" aria-label={`${FUTON[k].name}を1人へらす`}>−</button>
+            <output>{first.counts[k]}</output>
+            <button type="button" data-step="1" aria-label={`${FUTON[k].name}を1人ふやす`}>＋</button>
+          </div>
+        ))}
+      </section>
+
+      <section class="pane ft-pane" aria-labelledby="ft-room-title">
+        <h2 id="ft-room-title">部屋の広さ</h2>
+        <div class="ft-seg ft-jo" role="group" aria-label="畳の数">
+          {JO.map((jo) => <button type="button" data-jo={jo} aria-pressed={jo === first.jo}>{jo}畳</button>)}
+          <button type="button" data-jo="0" aria-pressed="false">長さで入れる</button>
+        </div>
+        <div class="ft-seg" role="group" aria-label="畳の大きさ" data-mats>
+          {Object.entries(MAT).map(([id, m]) => <button type="button" data-mat={id} aria-pressed={id === first.mat}>{m.name}</button>)}
+        </div>
+        <div data-custom hidden>
+          {(['w', 'h'] as const).map((key) => (
+            <div class="ft-row">
+              <label for={`ft-${key}`}>{key === 'w' ? 'よこ' : 'たて'}<small>cm</small></label>
+              <button type="button" data-size={key} data-step="-10" aria-label={`${key === 'w' ? 'よこ' : 'たて'}を10cm小さく`}>−</button>
+              <input id={`ft-${key}`} data-input={key} type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" value={room[key]} />
+              <button type="button" data-size={key} data-step="10" aria-label={`${key === 'w' ? 'よこ' : 'たて'}を10cm大きく`}>＋</button>
+            </div>
+          ))}
+        </div>
+        <p class="ft-dim" data-dim>よこ{room.w}cm × たて{room.h}cm</p>
+      </section>
+
+      <section class="pane ft-pane" aria-labelledby="ft-door-title">
+        <h2 id="ft-door-title">入口（ふすま）</h2>
+        <p class="ft-label">絵のどの辺？</p>
+        <div class="ft-seg ft-four" role="group" aria-label="入口の辺" data-door-side></div>
+        <div class="ft-seg" role="group" aria-label="入口の位置" data-door-spot></div>
+      </section>
+
+      <section class="pane ft-pane" aria-labelledby="ft-furn-title">
+        <h2 id="ft-furn-title">よけるもの<small>たんす、テレビ台など</small></h2>
+        <div data-furniture></div>
+        <button type="button" class="ft-add" data-add>＋ 家具を足す</button>
+      </section>
+
+      <div class="ft-send">
+        <button type="button" class="btn" data-save>置き方の画像を保存</button>
+        <button type="button" class="btn btn-quiet" data-send>このページを送る</button>
+        <p class="tool-note" role="status" data-sent></p>
+        <p class="tool-note">布団の大きさはメーカーでちがいます。</p>
+      </div>
+    </div>
+  </div>
+
+  <NextPicks current="tool:futon" intro />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import {
+    FURN_D,
+    FURN_W,
+    LIMIT,
+    MOST,
+    SIDES,
+    SIDE_NAME,
+    SIZE,
+    STORE_KEY,
+    doorBlocked,
+    fits,
+    fromQuery,
+    roomOf,
+    solve,
+    tips,
+    toQuery,
+    total,
+    walk,
+    type HeadMode,
+    type Jo,
+    type Kind,
+    type MatType,
+    type Side,
+    type Solved,
+    type Spot,
+    type State,
+  } from '../../lib/futon';
+  import { drawRoom, viewBox } from '../../scripts/futon-draw';
+
+  onPage('tool-futon', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-futon]');
+    if (!root) return;
+    const q = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
+    const all = <T extends Element>(sel: string) => [...root.querySelectorAll<T>(sel)];
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text) node.textContent = text;
+      return node;
+    };
+    /** 語の途中で折り返さないように、かたまりに分けて入れる。 */
+    const chunks = (node: Element, ...parts: string[]) => node.replaceChildren(...parts.map((p) => el('span', 'nw', p)));
+
+    let saved = '';
+    try {
+      saved = localStorage.getItem(STORE_KEY) ?? '';
+    } catch {
+      /* 保存できない設定でも使える */
+    }
+    const state: State = fromQuery(new URLSearchParams(location.search).has('p') ? location.search : saved);
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const svg = q<SVGSVGElement>('[data-svg]');
+
+    let solved: Solved;
+    let fewer = false;
+    let alt = 0;
+    let picked = -1;
+    let note = '';
+    let timer = 0;
+    let later = 0;
+    signal.addEventListener('abort', () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(later);
+    });
+
+    const layout = () => solved.layouts[alt % Math.max(1, solved.layouts.length)];
+    const names = (c: State['counts']) => [c.a && `おとな${c.a}`, c.k && `子ども${c.k}`, c.b && `赤ちゃん${c.b}`].filter(Boolean).join('・');
+    const wanted = () => names(state.counts);
+    /** 入らなかった人 */
+    const left = () => names({ a: state.counts.a - solved.counts.a, k: state.counts.k - solved.counts.k, b: state.counts.b - solved.counts.b });
+    const roomName = () => (state.jo ? `${state.jo}畳` : 'この部屋');
+
+    const picture = () =>
+      drawRoom({
+        room: roomOf(state),
+        jo: state.jo,
+        layout: layout(),
+        people: solved.people,
+        head: state.head,
+        selected: picked,
+        walk: layout() && picked >= 0 ? walk(roomOf(state), layout()!.slots, picked) : null,
+        moving: !still,
+      });
+
+    const night = () => {
+      const l = layout();
+      const who = q<HTMLElement>('[data-who]');
+      const say = q<HTMLElement>('[data-say]');
+      const restless = q<HTMLButtonElement>('[data-restless]');
+      const button = q<HTMLButtonElement>('[data-fewer]');
+      who.replaceChildren(
+        ...solved.people.flatMap((p, i) => {
+          if (p.kind === 'b' || !l) return [];
+          const b = el('button');
+          b.type = 'button';
+          b.dataset.pick = String(i);
+          b.setAttribute('aria-pressed', String(i === picked));
+          b.append(el('span', '', p.name), el('b', '', `${l.cross[i]}人`));
+          if (p.id === state.restless) b.append(el('small', '', 'よく起きる'));
+          return [b];
+        }),
+      );
+      const person = solved.people[picked];
+      restless.hidden = !person || person.kind === 'b';
+      if (person && l) {
+        const way = walk(roomOf(state), l.slots, picked);
+        const names = (way?.over ?? []).map((i) => solved.people[i]!.name);
+        if (!way) chunks(say, `${person.name}は、`, '家具にふさがれて', '出られません。');
+        else if (!names.length) chunks(say, `${person.name}は、`, 'だれも', 'またがずに', '行けます。');
+        else {
+          const baby = way.over.some((i) => l.slots[i]!.kind === 'b');
+          chunks(say, `${person.name}は、`, `${names.length}人`, 'またぎます', `（${names.join('・')}）`, ...(baby ? ['赤ちゃんを', 'またぐので', '気をつけて。'] : []));
+        }
+        const on = state.restless === person.id;
+        restless.setAttribute('aria-pressed', String(on));
+        restless.textContent = on ? `${person.name}はよく起きる ✓` : `${person.name}はよく起きる`;
+      } else chunks(say, 'だれも', 'ねていません。');
+      const done = !l || l.total <= solved.least;
+      button.disabled = done && !fewer;
+      button.textContent = done ? (fewer ? 'ふつうの並べ方にもどす' : 'これがいちばん少ない置き方') : 'またぐ人をへらす';
+      if (l) {
+        const sum = el('span', 'ft-total', l.total ? `全員で、のべ${l.total}人またぎます。` : '全員、だれもまたぎません。');
+        say.append(sum);
+      }
+      if (note) say.append(el('strong', 'ft-note', note));
+    };
+
+    const render = () => {
+      const room = roomOf(state);
+      const l = layout();
+      svg.setAttribute('viewBox', viewBox(room));
+      svg.innerHTML = picture();
+      const seats = total(solved.counts);
+      const want = total(state.counts);
+      const answer = q<HTMLElement>('[data-answer]');
+      answer.dataset.v = want && seats < want ? 'no' : 'ok';
+      if (!want) chunks(q('[data-headline]'), 'だれが', 'ねますか？');
+      else if (seats === want) chunks(q('[data-headline]'), `${seats}人`, 'ねられます');
+      else if (!seats) chunks(q('[data-headline]'), '1人も', '入りません');
+      else chunks(q('[data-headline]'), `${seats}人`, 'ねられます');
+      if (want && seats === want) chunks(q('[data-sub]'), `${roomName()}に、`, wanted());
+      else if (want) chunks(q('[data-sub]'), `あと${want - seats}人は`, '入りません', `（${left()}）`);
+      else chunks(q('[data-sub]'), '下の「ねる人」で', '足してください');
+      if (want && doorBlocked(room)) chunks(q('[data-sub]'), '入口が', '家具で', 'ふさがれています');
+      q('[data-tips]').replaceChildren();
+
+      q('[data-alt-n]').textContent = solved.layouts.length > 1 ? `${(alt % solved.layouts.length) + 1}/${solved.layouts.length}` : 'ほかになし';
+      q<HTMLButtonElement>('[data-alt]').disabled = solved.layouts.length < 2;
+      q('[data-head-n]').textContent = ['おまかせ', 'ぎゃく向き', '左・上へ', '右・下へ'][state.head]!;
+      q('[data-overlap]').setAttribute('aria-pressed', String(state.overlap));
+      night();
+      if (!l) q('[data-who]').replaceChildren();
+
+      // あと何人入るか、どうすれば入るかは、絵を出したあとで調べる。
+      window.clearTimeout(later);
+      later = window.setTimeout(() => {
+        if (!want) return;
+        if (seats < want) {
+          q('[data-tips]').replaceChildren(
+            ...tips({ room, counts: state.counts, overlap: state.overlap }).map((t) => el('li', '', t)),
+          );
+        } else if (want < MOST && !doorBlocked(room)) {
+          const c = state.counts;
+          const more = c.a < LIMIT.a && fits(room, { ...c, a: c.a + 1 }, state.overlap) ? 'おとながあと1人' : c.k < LIMIT.k && fits(room, { ...c, k: c.k + 1 }, state.overlap) ? '子どもならあと1人' : '';
+          const li = el('li', '', more ? `${more}入ります。` : 'これでいっぱいです。');
+          q('[data-tips]').replaceChildren(li);
+        }
+      }, 60);
+    };
+
+    const fields = () => {
+      const room = roomOf(state);
+      for (const b of all<HTMLElement>('[data-jo]')) b.setAttribute('aria-pressed', String(Number(b.dataset.jo) === state.jo));
+      for (const b of all<HTMLElement>('[data-mat]')) b.setAttribute('aria-pressed', String(b.dataset.mat === state.mat));
+      q<HTMLElement>('[data-mats]').hidden = !state.jo;
+      q<HTMLElement>('[data-custom]').hidden = !!state.jo;
+      for (const input of all<HTMLInputElement>('[data-input]')) input.value = String(room[input.dataset.input as 'w' | 'h']);
+      q('[data-dim]').textContent = `よこ${room.w}cm × たて${room.h}cm`;
+      for (const row of all<HTMLElement>('[data-count]')) {
+        const k = row.dataset.count as Kind;
+        row.querySelector('output')!.textContent = String(state.counts[k]);
+        const [minus, plus] = row.querySelectorAll('button');
+        minus!.disabled = state.counts[k] <= 0;
+        plus!.disabled = state.counts[k] >= LIMIT[k] || total(state.counts) >= MOST;
+      }
+
+      const choice = (label: string, on: boolean, act: () => void) => {
+        const b = el('button', '', label);
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(on));
+        b.addEventListener('click', act);
+        return b;
+      };
+      const spots = (side: Side) => (side === 'top' || side === 'bottom' ? ['左', 'まん中', '右'] : ['上', 'まん中', '下']);
+      // 押したボタンを作り直すので、キーボードの位置を戻す。
+      const focused = document.activeElement instanceof HTMLButtonElement ? document.activeElement : null;
+      const key = focused?.closest<HTMLElement>('[data-door-side], [data-door-spot], [data-furniture]');
+      const index = key ? [...key.querySelectorAll('button')].indexOf(focused!) : -1;
+      q('[data-door-side]').replaceChildren(
+        ...SIDES.map((s) => choice(SIDE_NAME[s], state.door.side === s, () => ((state.door.side = s), changed()))),
+      );
+      q('[data-door-spot]').replaceChildren(
+        ...spots(state.door.side).map((name, i) => choice(name, state.door.spot === i, () => ((state.door.spot = i as Spot), changed()))),
+      );
+      q('[data-furniture]').replaceChildren(
+        ...state.furniture.map((f, n) => {
+          const box = el('div', 'ft-furn');
+          const head = el('div', 'ft-furn-head');
+          const remove = el('button', 'ft-remove', 'なくす');
+          remove.type = 'button';
+          remove.addEventListener('click', () => {
+            state.furniture.splice(n, 1);
+            changed();
+          });
+          head.append(el('strong', '', `家具${n + 1}`), remove);
+          const sides = el('div', 'ft-seg ft-four');
+          sides.setAttribute('role', 'group');
+          sides.setAttribute('aria-label', `家具${n + 1}を置く辺`);
+          sides.append(...SIDES.map((s) => choice(`${SIDE_NAME[s]}の壁`, f.side === s, () => ((f.side = s), changed()))));
+          const places = el('div', 'ft-seg');
+          places.setAttribute('role', 'group');
+          places.setAttribute('aria-label', `家具${n + 1}の位置`);
+          places.append(...spots(f.side).map((name, i) => choice(name, f.spot === i, () => ((f.spot = i as Spot), changed()))));
+          const size = (label: string, prop: 'w' | 'd', step: number, limit: { min: number; max: number }) => {
+            const row = el('div', 'ft-row');
+            const name = el('p', '', label);
+            name.append(el('small', '', 'cm'));
+            const press = (sign: number, text: string) => {
+              const b = el('button', '', text);
+              b.type = 'button';
+              b.setAttribute('aria-label', `家具${n + 1}の${label}を${step}cm${sign > 0 ? '大きく' : '小さく'}`);
+              b.addEventListener('click', () => {
+                f[prop] = Math.min(limit.max, Math.max(limit.min, f[prop] + sign * step));
+                changed();
+              });
+              return b;
+            };
+            row.append(name, press(-1, '−'), el('output', '', String(f[prop])), press(1, '＋'));
+            return row;
+          };
+          box.append(head, sides, places, size('幅', 'w', 10, FURN_W), size('出っぱり', 'd', 5, FURN_D));
+          return box;
+        }),
+      );
+      q<HTMLElement>('[data-add]').hidden = state.furniture.length >= 2;
+      if (key && index >= 0) key.querySelectorAll('button')[index]?.focus({ preventScroll: true });
+    };
+
+    const store = () => {
+      const query = toQuery(state);
+      try {
+        localStorage.setItem(STORE_KEY, query);
+      } catch {
+        /* 保存できなくてもよい */
+      }
+      history.replaceState(history.state, '', `${location.pathname}?${query}`);
+    };
+
+    const compute = () => {
+      solved = solve({ room: roomOf(state), counts: state.counts, overlap: state.overlap, restless: state.restless, fewer });
+      const l = layout();
+      const restless = solved.people.findIndex((p) => p.id === state.restless);
+      // はじめは、いちばん多くまたぐ人の道を出しておく。
+      if (restless >= 0) picked = restless;
+      else if (l) picked = Math.max(0, l.cross.findIndex((v, i) => solved.people[i]!.kind !== 'b' && v === Math.max(...l.cross.filter((_, j) => solved.people[j]!.kind !== 'b'))));
+      else picked = -1;
+      root.classList.remove('is-busy');
+      render();
+    };
+    const recompute = () => {
+      root.classList.add('is-busy');
+      window.clearTimeout(timer);
+      window.clearTimeout(later);
+      timer = window.setTimeout(compute, 40);
+    };
+    /** 入力が変わった */
+    function changed() {
+      alt = 0;
+      note = '';
+      if (state.restless && Number(state.restless.slice(1)) > state.counts[state.restless[0] as Kind]) state.restless = null;
+      fields();
+      store();
+      recompute();
+    }
+
+    root.addEventListener('click', (e) => {
+      const target = e.target as Element;
+      const hit = target.closest<HTMLElement>('[data-pick], [data-person]');
+      if (hit) {
+        picked = Number(hit.dataset.pick ?? hit.dataset.person);
+        note = '';
+        svg.innerHTML = picture();
+        night();
+        return;
+      }
+      const jo = target.closest<HTMLElement>('[data-jo]');
+      if (jo) {
+        const value = Number(jo.dataset.jo) as Jo | 0;
+        if (!value) Object.assign(state, { w: roomOf(state).w, h: roomOf(state).h });
+        state.jo = value;
+        changed();
+      }
+      const mat = target.closest<HTMLElement>('[data-mat]');
+      if (mat) {
+        state.mat = mat.dataset.mat as MatType;
+        changed();
+      }
+      const size = target.closest<HTMLElement>('[data-size]');
+      if (size) {
+        const key = size.dataset.size as 'w' | 'h';
+        state[key] = Math.min(SIZE.max, Math.max(SIZE.min, state[key] + Number(size.dataset.step)));
+        changed();
+      }
+      const step = target.closest<HTMLElement>('[data-count] [data-step]');
+      if (step) {
+        const k = step.closest<HTMLElement>('[data-count]')!.dataset.count as Kind;
+        state.counts = { ...state.counts, [k]: Math.min(LIMIT[k], Math.max(0, state.counts[k] + Number(step.dataset.step))) };
+        changed();
+      }
+    });
+    for (const input of all<HTMLInputElement>('[data-input]')) {
+      input.addEventListener('focus', () => input.select());
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.isComposing) input.blur();
+      });
+      input.addEventListener('change', () => {
+        const key = input.dataset.input as 'w' | 'h';
+        const value = Math.round(Number(input.value.normalize('NFKC').replace(/cm/i, '')));
+        if (Number.isFinite(value) && value > 0) state[key] = Math.min(SIZE.max, Math.max(SIZE.min, value));
+        changed();
+      });
+    }
+    q('[data-add]').addEventListener('click', () => {
+      const first = state.furniture.length === 0;
+      state.furniture.push(first ? { side: 'top', spot: 0, w: 100, d: 45 } : { side: 'left', spot: 2, w: 90, d: 40 });
+      changed();
+    });
+    q('[data-alt]').addEventListener('click', () => {
+      alt = (alt + 1) % Math.max(1, solved.layouts.length);
+      note = '';
+      render();
+    });
+    q('[data-head]').addEventListener('click', () => {
+      state.head = ((state.head + 1) % 4) as HeadMode;
+      store();
+      render();
+    });
+    q('[data-overlap]').addEventListener('click', () => {
+      state.overlap = !state.overlap;
+      changed();
+    });
+    q('[data-fewer]').addEventListener('click', () => {
+      const before = layout()?.total ?? 0;
+      // いまの置き方がもう最少のときは、ふつうの並べ方にもどす。
+      fewer = !(fewer && before <= solved.least);
+      alt = 0;
+      note = '';
+      compute();
+      const after = layout()?.total ?? 0;
+      if (fewer && after < before) {
+        note = `置き方と寝る場所を変えました：${before}人 → ${after}人`;
+        night();
+      }
+      q('.ft-view').scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
+    });
+    q('[data-restless]').addEventListener('click', () => {
+      const person = solved.people[picked];
+      if (!person) return;
+      state.restless = state.restless === person.id ? null : person.id;
+      alt = 0;
+      note = '';
+      store();
+      compute();
+      if (state.restless) {
+        note = 'この人を、入口へ出やすい布団にしました。';
+        night();
+      }
+    });
+
+    const url = () => `${location.origin}${location.pathname}?${toQuery(state)}`;
+    q('[data-send]').addEventListener('click', async () => {
+      const said = q('[data-sent]');
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        try {
+          await navigator.share({ title: 'その部屋に、何人ねられる？', url: url() });
+          return;
+        } catch (e) {
+          if ((e as Error).name === 'AbortError') return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(url());
+        said.textContent = 'アドレスをコピーしました。LINEなどに貼れます。';
+      } catch {
+        window.prompt('このアドレスをコピーしてください', url());
+      }
+    });
+
+    /** 1280×800 の画像。左に絵、右に答え。 */
+    const image = async (): Promise<Blob> => {
+      const room = roomOf(state);
+      const art = drawRoom({ room, jo: state.jo, layout: layout(), people: solved.people, head: state.head });
+      const seats = total(solved.counts);
+      const font = `font-family="'Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="800"`;
+      const lines = [`${roomName()}（${room.w}×${room.h}cm）`, ...names(solved.counts).split('・'), `またぐのは、のべ${layout()?.total ?? 0}人`];
+      if (seats < total(state.counts)) lines.push('入らない人', ...left().split('・').map((t) => `　${t}`));
+      const xml = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" ${font}><rect width="1280" height="800" fill="#ffffff"/><svg x="20" y="20" width="760" height="760" viewBox="${viewBox(room)}" ${font}>${art}</svg><rect x="800" y="40" width="440" height="200" rx="24" fill="#ffe500"/><text x="1020" y="138" text-anchor="middle" font-size="82" fill="#0f1014">${seats}人</text><text x="1020" y="206" text-anchor="middle" font-size="42" fill="#0f1014">ねられます</text>${lines.map((t, i) => `<text x="820" y="${320 + i * 54}" font-size="30" fill="#0f1014">${t}</text>`).join('')}<text x="820" y="720" font-size="26" fill="#0f1014">その部屋に、何人ねられる？</text><text x="820" y="760" font-size="22" fill="#5b5e6a">${location.host}/tools/futon/</text></svg>`;
+      const img = new Image();
+      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = 1280;
+      canvas.height = 800;
+      canvas.getContext('2d')!.drawImage(img, 0, 0);
+      return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('no image'))), 'image/png'));
+    };
+    q('[data-save]').addEventListener('click', async () => {
+      const said = q('[data-sent]');
+      try {
+        const file = new File([await image()], 'futon.png', { type: 'image/png' });
+        if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file] });
+            return;
+          } catch (e) {
+            if ((e as Error).name === 'AbortError') return;
+          }
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(file);
+        a.download = file.name;
+        a.click();
+        window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        said.textContent = '画像を保存しました。';
+      } catch {
+        said.textContent = '画像を作れませんでした。画面の写真（スクリーンショット）を使ってください。';
+      }
+    });
+
+    fields();
+    compute();
+  });
+</script>

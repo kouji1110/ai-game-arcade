@@ -16,6 +16,7 @@ const uses: Record<string, string> = {
   nenga: 'もらった人がさがして遊べる、2027年の年賀状を作る',
   otoshidama: '用意するお札の枚数と、この先のお年玉の合計が分かる',
   kagu: '買う前に、玄関や曲がり角を通るかを、動く絵で確かめる',
+  futon: '帰省の前に、布団が何枚しけるか、夜中にだれをまたぐかを確かめる',
 };
 ---
 
@@ -98,6 +99,33 @@ const uses: Record<string, string> = {
                       <path class="l" d="M46 13v62M46 35h15M46 55h15" />
                     </g>
                     <text x="112" y="44">入る</text>
+                  </svg>
+                )}
+                {tool.slug === 'futon' && (
+                  <svg class="demo-futon" viewBox="0 0 160 100">
+                    <rect class="mat" x="8" y="4" width="144" height="92" rx="6" />
+                    {[
+                      [14, 9, '#3f6fa8', '#2b211d', 'M8 12a7 7 0 0 1 14 0z'],
+                      [48, 9, '#d0624a', '#6b4a32', 'M7 19c-2-19 18-19 16 0z'],
+                      [82, 9, '#5b8a5a', '#1d1d24', 'M8 11L7 3l5 3 3-5 3 5 5-3-1 8z'],
+                    ].map(([x, y, color, hair, path]) => (
+                      <g transform={`translate(${x} ${y})`}>
+                        <rect class="shiki" width="30" height="56" rx="5" />
+                        <path d={String(path)} fill={String(hair)} />
+                        <circle cx="15" cy="14" r="6" fill="#f4cfae" />
+                        <path d="M11 14q1.5 1.5 3 0M16 14q1.5 1.5 3 0" fill="none" stroke="#3a2a22" />
+                        <rect x="2" y="21" width="26" height="33" rx="5" fill={String(color)} />
+                      </g>
+                    ))}
+                    <g transform="translate(14 68)">
+                      <rect class="shiki" width="64" height="25" rx="5" />
+                      <circle cx="10" cy="12.5" r="7" fill="#4a2f22" />
+                      <circle cx="12" cy="12.5" r="6" fill="#eec29c" />
+                      <rect x="20" y="2" width="42" height="21" rx="5" fill="#e2a33c" />
+                    </g>
+                    <path class="way" d="M29 46C50 70 92 60 108 78S134 88 134 98" />
+                    <text x="134" y="34">4人</text>
+                    <text x="134" y="52" class="small">またぐ?</text>
                   </svg>
                 )}
                 {tool.slug === 'nenga' && <img class="demo-nenga" src={`${base}tools/nenga.jpg`} alt="" width="800" height="440" loading="lazy" />}
@@ -187,6 +215,33 @@ const uses: Record<string, string> = {
     font-family: var(--display);
     font-size: 22px;
     font-weight: 800;
+  }
+  .demo-futon {
+    width: 100%;
+    max-width: 320px;
+  }
+  .demo-futon .mat {
+    fill: #dcd9ac;
+  }
+  .demo-futon .shiki {
+    fill: #fbf8f0;
+  }
+  .demo-futon .way {
+    fill: none;
+    stroke: #0f1014;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 0 8;
+  }
+  .demo-futon text {
+    fill: #0f1014;
+    font-family: var(--display);
+    font-size: 18px;
+    font-weight: 800;
+    text-anchor: middle;
+  }
+  .demo-futon .small {
+    font-size: 9px;
   }
   .tool-demo:empty {
     display: none;

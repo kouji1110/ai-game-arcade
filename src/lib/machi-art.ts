@@ -225,6 +225,17 @@ at('game:jutai-wo-kesu');
     sheep(882, 130, 0.95); sheep(830, 166, 1.1); sheep(902, 174, 0.9);
     put(line('M756 190H934M756 202H934', '#a87a3e', 4));
     for (let x = 758; x <= 934; x += 22) put(line(`M${x} 180v28`, '#8a5a3c', 5));
+    // けもの道: 木のあいだの細い道を、たぬきが「た」をかかえて通る
+    at('game:tanuki-ga-tooru');
+    put('<g transform="translate(-74 0)">');
+    shade(190, 462, 120);
+    put(path('M112 462q28-14 40-40t44-34l14 4q-22 18-26 40t26 30Z', '#d8c08c'));
+    put(line('M146 462v-46', '#7a5b41', 5) + rect(124, 402, 46, 24, '#fffdf6', 4) + words(147, 419, 'わ　し', 12, INK));
+    put(path('M206 452q16 2 17-14-1-9-9-9-8 8-12 16Z', '#6b4a33') + `<ellipse cx="192" cy="443" rx="17" ry="18" fill="#8a6244"/>` + path('M176 410l2-12 9 7ZM208 410l-2-12-9 7Z', '#5b3e2b') + `<ellipse cx="192" cy="416" rx="18" ry="14" fill="#8a6244"/><ellipse cx="184" cy="416" rx="7" ry="5" fill="#3b2a22"/><ellipse cx="200" cy="416" rx="7" ry="5" fill="#3b2a22"/>` + circ(185, 416, 2, '#fff') + circ(199, 416, 2, '#fff') + circ(192, 421, 2.4, INK));
+    put(rect(182, 432, 21, 21, '#ffe500', 4) + words(192.5, 448, 'た', 15, INK));
+    put('</g>');
+    lights.push(circ(111, 416, 2.6, '#fff3a8') + circ(125, 416, 2.6, '#fff3a8'));
+    at();
     // 引き戸の家
     at('story:jimaku-wa-jidou');
     shade(1170, 462, 200);
