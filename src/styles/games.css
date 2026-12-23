@@ -140,6 +140,13 @@
   margin: 0;
 }
 
+.game-info dd > a:not(.tag) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+
 .game-info .controls {
   width: 100%;
   border-collapse: collapse;
