@@ -448,10 +448,126 @@ html[data-text='large'] .live-next {
 
 /* ---------- Footer ---------- */
 
+/* The town at the end of a page and the footer are one ground: black by day, a shade lighter than the page by night. */
+:root {
+  --ground: var(--ink);
+  --far-town: #d3d5dc;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #1b1d23;
+    --far-town: #14151a;
+  }
+}
+
 .site-footer {
-  background: var(--ink);
+  background: var(--ground);
   color: var(--on-ink);
-  padding: 56px 0 40px;
+  padding: 32px 0 40px;
+}
+
+.town {
+  position: relative;
+  overflow: hidden;
+  color: var(--on-ink);
+}
+
+.town-row {
+  height: 0;
+  overflow: hidden;
+}
+
+.town.is-up .town-row {
+  height: auto;
+}
+
+.town-row svg {
+  display: block;
+}
+
+.town-row .far {
+  fill: var(--far-town);
+}
+
+.town-row .near {
+  fill: var(--ground);
+}
+
+.town-row path {
+  fill-rule: evenodd;
+}
+
+.town-row .lit {
+  fill: var(--hi);
+}
+
+/* The light of this very house goes on while one looks. */
+.town-row .is-own .lit {
+  animation: town-light 0.5s 0.9s both;
+}
+
+@keyframes town-light {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.2;
+  }
+}
+
+.town-ground.band-ink {
+  background: var(--ground);
+  padding-top: 28px;
+}
+
+.town-in {
+  width: var(--page);
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 28px;
+}
+
+.town-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.town-ground .town-go .btn {
+  background: #2b2e37;
+}
+
+.town-say {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.town-say b {
+  display: inline-block;
+}
+
+.town-say span {
+  display: inline-block;
+  margin-left: 0.8em;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  color: #a2a5b1;
+}
+
+.town-say .num {
+  color: var(--hi);
+  font-size: var(--fs-xl);
 }
 
 .footer-in {
@@ -459,29 +575,6 @@ html[data-text='large'] .live-next {
   margin: 0 auto;
   display: grid;
   gap: 40px;
-}
-
-.footer-say {
-  margin: 0;
-  font-family: var(--display);
-  font-size: var(--fs-xl);
-  font-weight: 800;
-  line-height: 1.5;
-  letter-spacing: -0.01em;
-}
-
-.footer-say mark {
-  background: var(--hi);
-  color: var(--on-hi);
-  padding: 0 0.2em;
-  border-radius: 4px;
-}
-
-.footer-note {
-  margin: 14px 0 0;
-  max-width: 34em;
-  font-size: var(--fs-sm);
-  color: #a2a5b1;
 }
 
 .footer-doors {
@@ -518,11 +611,37 @@ html[data-text='large'] .live-next {
   text-decoration-thickness: 2px;
 }
 
+.site-footer .footer-note {
+  --surface: #22252d;
+  max-width: 760px;
+  background: none;
+}
+
+.footer-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+
+.footer-say {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-md);
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.footer-say mark {
+  background: var(--hi);
+  color: var(--on-hi);
+  padding: 0 0.2em;
+  border-radius: 4px;
+}
+
 .footer-copy {
-  grid-column: 1 / -1;
-  margin: 8px 0 0;
-  padding-top: 20px;
-  border-top: 1px solid #2a2c34;
+  margin: 0;
   font-size: var(--fs-xs);
   color: #a2a5b1;
 }
@@ -552,9 +671,9 @@ html[data-text='large'] .live-next {
 }
 
 @media (max-width: 760px) {
-  /* 「ぜんぶAIが作りました」 says it. */
-  .footer-note {
-    display: none;
+  .town-say span {
+    display: block;
+    margin-left: 0;
   }
 
   .site-footer {

@@ -6,7 +6,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import RecordBadge from '../../components/RecordBadge.astro';
 import NoteForm from '../../components/NoteForm.astro';
 import NextPicks from '../../components/NextPicks.astro';
-import MachiHere from '../../components/MachiHere.astro';
 import RubyTitle from '../../components/RubyTitle.astro';
 import { publishedGames, tagLabel } from '../../lib/games';
 import { gamesPath, playPath, tagPath, thumbnailPath } from '../../lib/paths';
@@ -35,20 +34,11 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
 // The picture at the top of 「画像にする」: the thumbnail itself (SVG draws fine on a canvas).
 // og.png has the title printed on it, which the card already shows.
 const cardFile = thumbnail ?? shareFile;
-const poster = pic(thumbnailPath(base, game.id, 'poster.jpg'), 358);
+const poster = pic(thumbnailPath(base, game.id, 'poster.jpg'), 390);
 const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
 ---
 
 <BaseLayout title={title} description={description} image={ogImage}>
-  <div class="game-head">
-    <p class="back"><a href={gamesPath(base)}>← ゲーム</a></p>
-    <h1 class="game-title"><RubyTitle title={title} kana={titleKana} /></h1>
-    <button type="button" class="btn btn-quiet fav-btn" data-fav={game.id} aria-pressed="false" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" /></svg>
-      <span data-fav-label>お気に入りに入れる</span>
-    </button>
-  </div>
-
   <div class="stage" id="stage">
   <div class="player" id="player" data-wide={String(isWide)} data-fill={fill ? 'true' : undefined} data-zoom={zoom ? 'true' : undefined} style={`view-transition-name: game-${game.id}; --ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
     {/* Phones and tablets: a picture and a button. The game opens over the whole screen,
@@ -108,14 +98,22 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       </p>
     )
   }
-  <div class="player-actions">
-    <button type="button" id="fullscreen-btn">全画面で遊ぶ</button>
-    <button type="button" id="share-btn" class="share-btn" data-slug={game.id} data-title={title} hidden aria-describedby="share-preview">結果をコピー</button>
-    <button type="button" id="card-btn" class="card-btn" data-img={cardImage} hidden>画像にする</button>
-    <span id="share-note" class="share-note" role="status"></span>
-    <span id="share-preview" class="share-preview" hidden></span>
-    <a class="btn btn-quiet" href={src} target="_blank" rel="noopener">新しいタブで開く</a>
+  {/* Under the game, as the label under a picture: its name, and what one can do with it. */}
+  <div class="game-head">
+    <h1 class="game-title"><RubyTitle title={title} kana={titleKana} /></h1>
     <RecordBadge slug={game.id} variant="detail" />
+    <div class="player-actions">
+      <button type="button" id="share-btn" class="share-btn" data-slug={game.id} data-title={title} hidden aria-describedby="share-preview">結果をコピー</button>
+      <button type="button" id="card-btn" class="card-btn" data-img={cardImage} hidden>画像にする</button>
+      <span id="share-note" class="share-note" role="status"></span>
+      <span id="share-preview" class="share-preview" hidden></span>
+      <button type="button" id="fullscreen-btn">全画面で遊ぶ</button>
+      <button type="button" class="btn btn-quiet fav-btn" data-fav={game.id} aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" /></svg>
+        <span data-fav-label>お気に入りに入れる</span>
+      </button>
+    </div>
+    <p class="back"><a href={gamesPath(base)}>← ゲーム</a></p>
   </div>
 
   {/* いま同じゲームを開いている人 (server/routes/here.ts). Stays hidden when the server is not there. */}
@@ -156,13 +154,14 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       <dd><time datetime={publishedAt.toISOString()}>{dateLabel}</time></dd>
       <dt>タグ</dt>
       <dd>{tags.map((tag) => <a class={tag === 'kodomo' ? 'tag tag-kodomo' : 'tag'} href={tagPath(base, tag)}>{tagLabel(tag)}</a>)}</dd>
+      <dt>ゲームだけ</dt>
+      <dd><a href={src} target="_blank" rel="noopener">新しいタブで開く</a></dd>
     </dl>
   </section>
 
   <NoteForm page={game.id} about={title} />
 
   <NextPicks current={`game:${game.id}`} />
-  <MachiHere current={`game:${game.id}`} />
 </BaseLayout>
 
 <script>
@@ -174,6 +173,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
   import { DAILY_GAMES, dailyKey, parseDays } from '../../lib/daily';
   import { jstDayKey } from '../../lib/artworks';
   import { gameZoom } from '../../lib/game-zoom';
+  import { begins, isNewTo } from '../../lib/quick-start';
   import { FAV_KEY, parseFavs, toggleFav } from '../../lib/favorites';
   import { SHOW_PEOPLE_COUNTS, postSolveCount, reportSolves, safeStorage, solvedNote } from '../../lib/solves';
   import { KNOCK_GAP_MS, dotCount, hereLine, knockKind, newHereId, nextDelay, postHere, signalText, type HereSignal } from '../../lib/here';
@@ -591,9 +591,28 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       // Taking focus out of the frame gives the game a blur, so games that pause on blur pause.
       if (refocus) cover?.focus({ preventScroll: true });
     };
+    const slug = location.pathname.split('/').filter(Boolean).at(-1) ?? '';
+    const beginAtOnce = () => {
+      if (!iframe || !layer || iframe.getAttribute('src') || location.hash.length > 1) return;
+      try {
+        if (!isNewTo(slug, Object.keys(localStorage))) return;
+      } catch {
+        return;
+      }
+      // The poster is not shown a second time, not even for a moment.
+      layer.classList.add('is-beginning');
+      const show = () => layer.classList.remove('is-beginning');
+      iframe.addEventListener('load', () => {
+        const first = iframe.contentDocument?.querySelector<HTMLElement>(':is(.poster-menu, .title-menu) button:not([hidden])');
+        if (begins(first?.id)) first!.click();
+        requestAnimationFrame(show);
+      }, { once: true });
+      setTimeout(show, 4000);
+    };
     const openGame = () => {
       if (!player) return;
       pageTop = scrollY;
+      beginAtOnce();
       loadGame();
       player.classList.add('playing');
       root.classList.add('game-open');
@@ -755,6 +774,8 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
         player.style.removeProperty('width');
         return;
       }
+      // A game that fits any window gets the window (see .stage in game-play.css).
+      if (player.dataset.fill === 'true') return;
       const arw = Number(player.style.getPropertyValue('--arw')) || 4;
       const arh = Number(player.style.getPropertyValue('--arh')) || 3;
       const top = stage.getBoundingClientRect().top + scrollY;
@@ -834,5 +855,4 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
   @import '../../styles/games.css';
   @import '../../styles/game-play.css';
   @import '../../styles/games-here.css';
-  @import '../../styles/note-form.css';
 </style>

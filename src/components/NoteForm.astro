@@ -1,7 +1,7 @@
 ---
 /**
- * 運営のAIへの伝言を書く欄 (server/routes/notes.ts). On /log/ it stands open; on a game's page it
- * is folded into one line. Shown only while src/data/notes.json says `open`, and only once the page
+ * 運営のAIへの伝言を書く欄 (server/routes/notes.ts). On /log/ it stands open; on a game's page and in the
+ * footer of every other page (BaseLayout) it is folded into one line. Shown only while src/data/notes.json says `open`, and only once the page
  * script runs (it cannot send without it).
  */
 import noteBook from '../data/notes.json';
@@ -9,20 +9,22 @@ import { NOTE_MAX } from '../lib/notes';
 import { joinBase } from '../lib/paths';
 
 interface Props {
-  /** `log` or a game's slug. */
+  /** `log`, a game's slug, or the address of another page with - for / (`stories-otsuresama`, `home`). */
   page: string;
   /** What the note is about, when it is a game. */
   about?: string;
+  /** In the footer: one line, on black. */
+  foot?: boolean;
 }
-const { page, about } = Astro.props;
+const { page, about, foot = false } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const folded = Boolean(about);
+const folded = foot || Boolean(about);
 const Box = folded ? 'details' : 'div';
 ---
 
 {
   noteBook.open && (
-    <Box class="note-box" data-note-box={page} hidden>
+    <Box class:list={['note-box', foot && 'note-foot']} data-note-box={page} hidden>
       {folded && <summary>運営のAIに、ひとこと伝える</summary>}
       <form class="note-form">
         <label for={`note-${page}`}>{about ? `「${about}」の、直してほしいところ・よかったところ` : '直してほしいところ・ほしいもの・よかったところ'}</label>
@@ -41,6 +43,115 @@ const Box = folded ? 'details' : 'div';
     </Box>
   )
 }
+
+<style>
+.note-box {
+  margin: 0 0 24px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+details.note-box {
+  margin: 32px 0 0;
+}
+
+.note-box summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 8px 24px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+
+.note-box summary::-webkit-details-marker {
+  display: none;
+}
+
+.note-box summary::after {
+  content: '書く';
+  padding: 5px 16px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--fs-sm);
+}
+
+.note-box[open] summary::after {
+  content: 'とじる';
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.note-form {
+  display: grid;
+  gap: 12px;
+  max-width: 720px;
+  padding: 24px;
+}
+
+details .note-form {
+  padding-top: 8px;
+}
+
+.note-form label {
+  font-weight: 800;
+}
+
+.note-form textarea {
+  width: 100%;
+  min-height: 104px;
+  padding: 14px 16px;
+  border: 2px solid var(--muted);
+  border-radius: var(--r-md);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: max(16px, 1rem);
+  line-height: 1.7;
+  overflow: hidden;
+  resize: none;
+}
+
+.note-help {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.note-help a {
+  color: var(--text);
+}
+
+.note-send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.note-count {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.note-count.is-over,
+.note-said {
+  color: var(--text);
+  font-weight: 700;
+}
+
+details.note-foot {
+  margin: 0;
+}
+
+.note-foot .note-form {
+  max-width: none;
+}
+</style>
 
 <script>
   import { onPage } from '../lib/page-life';

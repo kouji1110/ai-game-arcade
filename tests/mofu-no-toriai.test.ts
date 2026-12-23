@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { HOURS, RIVALS, ROLL, WORTH, catRoute, choose, isOver, moves, newNight, play, pointsOf, rng, tryMove, turnAt } from '../public/play/mofu-no-toriai/logic.js';
+import { HOURS, RIVALS, ROLL, WORTH, because, catRoute, choose, isOver, moves, newNight, play, pointsOf, rng, tryMove, turnAt } from '../public/play/mofu-no-toriai/logic.js';
 
 const night = (route = [6, 0, 3, 1, 5, 2]) => newNight(route);
 
@@ -34,6 +34,28 @@ describe('the blanket', () => {
   });
 });
 
+describe('the reason at the end', () => {
+  it('is the row that made the difference, counted from the bells', () => {
+    // Feet: three hours to the right sleeper, one to the left. Belly: four hours to the left.
+    const bells = [[0, 0, 1, 0, 0, -1, -1], [0, 0, 1, 0, 0, -1, -2], [0, 0, 1, 0, 0, 0, 1], [0, 0, 1, 0, 0, -1, -1]];
+    expect(because(bells, 1)).toMatchObject({ row: 6, times: 3, points: 6 });
+    expect(because(bells, 0)).toMatchObject({ row: 2, times: 4, points: 4 });
+  });
+  it('never names a row that gave the winner nothing', () => {
+    for (let k = 0; k < 60; k++) {
+      const rand = rng(k * 31 + 5);
+      let g = newNight(catRoute(rand));
+      while (!isOver(g)) g = play(g, choose(g, RIVALS[k % 4], rand));
+      const d = g.score[0] - g.score[1];
+      if (!d) continue;
+      const side = d > 0 ? 0 : 1;
+      const why = because(g.bells, side);
+      expect(why.points, `${k}`).toBeGreaterThan(0);
+      expect(why.points, `${k}`).toBeLessThanOrEqual(g.score[side]);
+    }
+  });
+});
+
 describe('the opponents', () => {
   it('get harder from the brother to the tortoise', () => {
     const me = { depth: 2, slip: 0.15, love: WORTH };
@@ -58,7 +80,7 @@ describe('the first screen and the first night', () => {
 
   it('starts with one press, and no card of rules opens by itself', () => {
     const game = read('game.js');
-    const start = game.slice(game.indexOf('function start(r)'), game.indexOf('const bellMark'));
+    const start = game.slice(game.indexOf('function start(r)'), game.indexOf('const BELL'));
     expect(start).not.toMatch(/openHelp|sheet/);
     expect(game).toMatch(/\$\('go'\)\.onclick = \(\) => start\(r\)/);
   });
@@ -68,7 +90,7 @@ describe('the first screen and the first night', () => {
     expect(lessons[0]![0]).toBe(0);
     for (const [turn, line] of lessons) {
       expect(turnAt(turn), line).toBe(0);
-      expect(line.length).toBeLessThanOrEqual(30);
+      expect(line.replace(/<rt>.*?<\/rt>|<[^>]+>/g, '').length).toBeLessThanOrEqual(30);
     }
   });
 

@@ -1,8 +1,7 @@
 /*
- * 送る絵（1280×800）。詰め終えた重箱を、そのまま上から撮る。
- * 役のできた列には黄色い帯。箱と箸はおせちの格で変わる:
- * ふだんのお弁当はアルミの弁当箱と割りそこねた割り箸、家宝の重箱は黒塗りに金と祝い箸。
- * ゲームの皿の絵（DISH）を使うので、本体の ctx・C・tall を一時的に差しかえる。
+ * 送る絵（1280×800）。詰め終えた重箱を、そのまま上から撮る。役のできた列には、名前を書いた白木の札。
+ * 箱と箸と水引はおせちの格で変わる: ふだんのお弁当はアルミの弁当箱に輪ゴムと割りそこねた割り箸、
+ * 家宝の重箱は黒塗りに金と祝い箸。料理は urushi.js の絵（ctx と tall を一時的に差しかえる）。
  */
 'use strict';
 
@@ -10,27 +9,25 @@ function jubakoPhoto() {
   const cv = document.createElement('canvas');
   cv.width = 1280;
   cv.height = 800;
-  const keep = { ctx, tall, C: Object.assign({}, C) };
+  const keep = { ctx, tall };
   try {
     ctx = cv.getContext('2d');
     tall = false;
-    Object.assign(C, THEMES.light);
     jubakoScene();
     return cv.toDataURL('image/jpeg', 0.85);
   } finally {
     ctx = keep.ctx;
     tall = keep.tall;
-    Object.assign(C, keep.C);
   }
 }
 
 // 格ごとの、敷きもの・箱のふち・箱の中・仕切り
 const JUBAKO_LOOKS = [
-  { cloth: '#e3e9f2', rim: '#aeb6c2', inner: '#c9d0da', cell: '#eef1f5', line: '#8f98a6' },
-  { cloth: '#e6e8ec', rim: '#b98d58', inner: '#d6b07c', cell: '#f8ecd6', line: '#8a6437' },
-  { cloth: '#f3f4f6', rim: '#9e2f2a', inner: '#c0443b', cell: '#fff8f0', line: '#6f1f1c' },
-  { cloth: '#f3e9e7', rim: '#1d1a1f', inner: '#a5302b', cell: '#fffaf2', line: '#d1a03a' },
-  { cloth: '#a8302b', rim: '#141216', inner: '#211d22', cell: '#fffaf0', line: '#e3b54a' },
+  { cloth: '#cdd8e6', rim: '#aeb6c2', inner: '#8f98a6', cell: '#e4e8ee', line: '#e9edf3' },
+  { cloth: '#e9dfc8', rim: '#a87840', inner: '#7a5128', cell: '#d9b27a', line: '#c99b5d' },
+  { cloth: '#d9c8a4', rim: '#8e1218', inner: '#5e0b10', cell: '#c8262a', line: '#d8553f' },
+  { cloth: '#8e1218', rim: '#140d0c', inner: '#0d0807', cell: '#a8161c', line: '#d9a441' },
+  { cloth: '#140d0c', rim: '#0d0807', inner: '#0d0807', cell: '#a8161c', line: '#e9bb5a' },
 ];
 
 function jubakoScene() {
@@ -41,77 +38,74 @@ function jubakoScene() {
     rr(x, y, w, h, r);
     ctx.fill();
   };
+  const edge = (x, y, w, h, r, color, line) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = line;
+    rr(x, y, w, h, r);
+    ctx.stroke();
+  };
   ctx.fillStyle = look.cloth;
   ctx.fillRect(0, 0, 1280, 800);
   if (rank === 0) {
     // お弁当をつつむ、格子の布
-    ctx.fillStyle = 'rgba(75,100,140,0.14)';
+    ctx.fillStyle = 'rgba(75,100,140,0.16)';
     for (let x = 0; x < 1280; x += 80) ctx.fillRect(x, 0, 40, 800);
     for (let y = 0; y < 800; y += 80) ctx.fillRect(0, y, 1280, 40);
   }
 
-  const B = 36;
-  const SIZE = 674;
-  const round = rank === 0 ? 96 : 34;
+  const B = 30;
+  const SIZE = 684;
+  const round = rank === 0 ? 90 : 18;
   fill(B, B, SIZE, SIZE, round, look.rim);
-  if (rank >= 3) {
-    ctx.strokeStyle = look.line;
-    ctx.lineWidth = 4;
-    rr(B + 7, B + 7, SIZE - 14, SIZE - 14, round - 6);
-    ctx.stroke();
-  }
-  fill(B + 14, B + 14, SIZE - 28, SIZE - 28, round - 12, look.inner);
+  edge(B + 3, B + 3, SIZE - 6, SIZE - 6, round - 3, look.line, 5);
+  if (rank >= 3) edge(B + 13, B + 13, SIZE - 26, SIZE - 26, round - 8, look.line, 2);
+  fill(B + 20, B + 20, SIZE - 40, SIZE - 40, Math.max(6, round - 20), look.inner);
 
-  const cell = 148;
-  const pitch = 156;
+  const cell = 154;
+  const pitch = 160;
   const g = B + (SIZE - (pitch * 3 + cell)) / 2;
-
-  // 役のできた列は、箱の外まで黄色い帯
-  const res = LINES.map((l) => evalLine(l.map((i) => board[i])));
-  res.forEach((r, li) => {
-    if (!r.total) return;
-    const k = li % 4;
-    const thick = r.total >= 50 ? 64 : 30;
-    const at = g + k * pitch + cell / 2 - thick / 2;
-    if (li < 4) fill(B - 14, at, SIZE + 44, thick, thick / 2, '#ffe500');
-    else fill(at, B - 14, thick, SIZE + 38, thick / 2, '#ffe500');
-  });
-
   for (let i = 0; i < 16; i++) {
     const x = g + (i & 3) * pitch;
     const y = g + (i >> 2) * pitch;
-    fill(x, y, cell, cell, rank === 0 ? 34 : 18, look.cell);
-    // 今日の札はだれでも同じ。数を見せると詰め方の写しになるので、色ごとに料理を1つだけ盛る
-    const { s: suit, n } = board[i];
-    fill(x + 5, y + 5, cell - 10, cell - 10, rank === 0 ? 30 : 15, C.suits[suit].soft);
-    SU = C.suits[suit];
-    DISH[suit](x + cell / 2, y + cell / 2, cell * 0.27, hash(suit * 97 + n * 13));
+    const r = rank === 0 ? 30 : 8;
+    // 今日の札はだれでも同じ。数を見せると詰め方の写しになるので、料理だけをぎっしり詰める
+    ctx.save();
+    rr(x, y, cell, cell, r);
+    ctx.clip();
+    ctx.drawImage(uruPicture({ s: board[i].s, n: 0 }, i + 1), x, y, cell, cell);
+    ctx.restore();
+    edge(x, y, cell, cell, r, look.line, 3);
   }
 
-  // 役の名前（帯の先）
-  res.forEach((r, li) => {
+  // 役の名前を書いた札を、箱のふちに立てる
+  LINES.map((l) => evalLine(l.map((i) => board[i]))).forEach((r, li) => {
     if (!r.total) return;
     const name = r.pts ? r.name : '四色';
-    const k = li % 4;
-    const mid = g + k * pitch + cell / 2;
-    ctx.font = `800 24px ${SANS}`;
-    if (li < 4) {
-      const w = ctx.measureText(name).width + 28;
-      fill(B + SIZE + 12, mid - 22, w, 44, 22, '#ffe500');
-      txt(name, B + SIZE + 12 + w / 2, mid + 9, 24, '#0f1014', 'center');
-    } else {
-      fill(mid - 74, B + SIZE + 14, 148, 44, 22, '#ffe500');
-      txt(name, mid, B + SIZE + 45, 24, '#0f1014', 'center', 'bold', 134);
-    }
+    const mid = g + (li % 4) * pitch + cell / 2;
+    const [back, fg] = tagLook(r.total);
+    ctx.font = `800 27px ${KAI}`;
+    const w = li < 4 ? ctx.measureText(name).width + 34 : 150;
+    const [x, y] = li < 4 ? [B + SIZE - 12, mid - 26] : [mid - 75, B + SIZE - 12];
+    fill(x, y, w, 52, 4, back);
+    edge(x, y, w, 52, 4, r.total >= 150 ? '#d9a441' : '#140d0c', 2.5);
+    kai(name, x + w / 2, y + 36, 27, fg, 'center', w - 16);
   });
 
-  // 格の名前を、たての札に
+  // 右に、のし紙。格の名前と水引
   const name = RANKS[rank].name;
-  const step = Math.min(84, 640 / name.length);
-  const size = step * 0.9;
-  const top = 400 - (name.length * step) / 2;
-  fill(946, top - 34, 140, name.length * step + 68, 24, '#ffffff');
-  [...name].forEach((ch, i) => txt(ch, 1016, top + i * step + size * 0.88, size, '#0f1014', 'center'));
+  const [nx, nw] = [932, 180];
+  ctx.fillStyle = '#fbf4e4';
+  ctx.fillRect(nx, 30, nw, 740);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(nx, 30, nw, 740);
+  ctx.clip();
+  drawNoshi(nx, 30, nw, 228, rank, 1, 0.62);
+  ctx.restore();
+  kai(`${final.total}`, nx + nw / 2, 118, 78, '#b3151b', 'center', nw - 24);
+  const step = Math.min(82, 540 / name.length);
+  const top = 494 - (name.length * step) / 2;
+  [...name].forEach((ch, i) => kai(ch, nx + nw / 2, top + i * step + step * 0.82, step * 0.94, '#140d0c', 'center'));
 
   if (rank === 0) jubakoBrokenSticks(fill);
   else jubakoSticks(fill, rank);
@@ -120,7 +114,7 @@ function jubakoScene() {
 // 割りそこねた割り箸
 function jubakoBrokenSticks(fill) {
   ctx.save();
-  ctx.translate(1175, 400);
+  ctx.translate(1198, 400);
   ctx.rotate(0.14);
   ctx.fillStyle = '#d9b77f';
   ctx.beginPath();
@@ -148,7 +142,7 @@ function jubakoBrokenSticks(fill) {
 // 箸と箸袋。家宝の重箱は、紅白に金の祝い箸
 function jubakoSticks(fill, rank) {
   ctx.save();
-  ctx.translate(1175, 400);
+  ctx.translate(1198, 400);
   ctx.rotate(0.1);
   const wood = rank >= 3 ? '#f1dcae' : '#c99d62';
   for (const x of [-18, 8]) fill(x, -320, 12, 640, 6, wood);
@@ -156,7 +150,7 @@ function jubakoSticks(fill, rank) {
     fill(-40, -40, 80, 300, 8, '#ffffff');
     fill(-40, 66, 80, 26, 0, '#c23b32');
     fill(-40, 98, 80, rank >= 3 ? 12 : 6, 0, rank >= 3 ? '#d1a03a' : '#c23b32');
-    if (rank >= 3) txt('寿', 0, 40, 48, '#c23b32', 'center');
+    if (rank >= 3) kai('寿', 0, 42, 52, '#c23b32', 'center');
   }
   ctx.restore();
 }

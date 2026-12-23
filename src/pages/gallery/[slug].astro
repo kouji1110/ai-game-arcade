@@ -1,10 +1,9 @@
 ---
-import MachiHere from '../../components/MachiHere.astro';
 import type { GetStaticPaths } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
-import { printLabel, publishedArtworks } from '../../lib/artworks';
+import { darkMat, printLabel, publishedArtworks } from '../../lib/artworks';
 import { placeVisits, publishedPeople } from '../../lib/lives';
 import { artFilePath, galleryPath, lifePath, livesPath } from '../../lib/paths';
 import { pic } from '../../lib/pic';
@@ -29,13 +28,8 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
 ---
 
 <BaseLayout title={title} description={description} image={ogImage}>
-  <div class="art-head">
-    <h1 class="art-title">{title}</h1>
+  <section class:list={['hall', darkMat(mat) ? 'is-dark' : 'is-light']} style={`--mat: ${mat}; --ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
     <p class="back"><a href={galleryPath(base)}>&larr; ギャラリー</a></p>
-  </div>
-
-  <div class:list={['art-show', w <= h && 'is-tall']}>
-  <section class="art-room" style={`--mat: ${mat}; --ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
     <div class="art-stage" id="art-stage" style={`view-transition-name: art-${work.id}`}>
       {
         prints ? (
@@ -63,44 +57,37 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
       }
       <button type="button" class="btn art-exit" id="art-exit">とじる</button>
     </div>
-  </section>
 
-  <div class="art-bar">
-    <p class="art-no">
-      <span class="num" id="print-label" aria-live="polite">{prints ? printLabel(prints[0]!) : '準備中'}</span>
-      <span class="art-medium">{medium}</span>
-    </p>
-    <div class="art-actions">
-      {
-        touch && (
-          <button type="button" class="btn btn-hi art-touch" id="art-touch" aria-pressed="false">
-            絵にさわる
+    <div class="plate">
+      <h1>{title}</h1>
+      <p class="plate-line"><span class="num" id="print-label" aria-live="polite">{prints ? printLabel(prints[0]!) : '準備中'}</span>{medium}</p>
+      {howTo && <p class="art-howto">{howTo}</p>}
+      <div class="art-actions">
+        <button type="button" class="btn btn-hi art-open" id="art-open">{touch ? '画面いっぱいで、さわる' : '画面いっぱいで見る'}</button>
+        {(!prints || prints.length > 1) && (
+          <button type="button" class="btn" id="reprint">
+            {prints ? `ほかの1枚（ぜんぶで${prints.length}枚）` : '別の絵にする'}
           </button>
-        )
-      }
-      {(!prints || prints.length > 1) && (
-        <button type="button" class="btn" id="reprint">
-          {prints ? `ほかの1枚（ぜんぶで${prints.length}枚）` : '別の絵にする'}
-        </button>
-      )}
-      {
-        seedSteps && seedSteps.length > 0 && (
-          <span class="art-steps">
-            {seedSteps.map((step) => (
-              <button type="button" class="btn btn-quiet seed-step" data-by={step.by}>
-                {step.label}
-              </button>
-            ))}
-          </span>
-        )
-      }
-      <button type="button" class="btn btn-quiet" id="copy-link">リンクをコピー</button>
-      <button type="button" class="btn btn-quiet" id="save-image">画像を保存</button>
-      <button type="button" class="btn btn-quiet" id="art-fullscreen">全画面</button>
+        )}
+        {
+          seedSteps && seedSteps.length > 0 && (
+            <span class="art-steps">
+              {seedSteps.map((step) => (
+                <button type="button" class="btn btn-quiet seed-step" data-by={step.by}>
+                  {step.label}
+                </button>
+              ))}
+            </span>
+          )
+        }
+      </div>
+      <p class="art-take">
+        <button type="button" id="copy-link">リンクをコピー</button>
+        <button type="button" id="save-image">画像を保存</button>
+        <button type="button" id="art-fullscreen">全画面</button>
+      </p>
     </div>
-  </div>
-  {howTo && <p class="art-howto">{howTo}</p>}
-  </div>
+  </section>
 
   <section class="art-info">
     <div class="art-note">
@@ -141,12 +128,12 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
     )
   }
 
-  <MachiHere current={`art:${work.id}`} />
 
   <NextPicks current={`art:${work.id}`} all={{ href: galleryPath(base), label: 'ギャラリーを見る' }} />
 </BaseLayout>
 
 <script>
+  import { shutOutside } from '../../lib/modal';
   import { onPage } from '../../lib/page-life';
   import { parseSeed, printLabel, seedFrom, stepSeed } from '../../lib/artworks';
 
@@ -162,31 +149,89 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
     const save = document.getElementById('save-image') as HTMLButtonElement | null;
     const full = document.getElementById('art-fullscreen');
 
-    // Touch screens: the picture takes a finger only while 「絵にさわる」 is on, so a swipe
-    // over it scrolls the page (see .art-stage.touching in gallery.css).
-    const touchBtn = document.getElementById('art-touch');
-    touchBtn?.addEventListener('click', () => {
-      const on = !stage?.classList.contains('touching');
-      stage?.classList.toggle('touching', on);
-      touchBtn.setAttribute('aria-pressed', String(on));
-      touchBtn.textContent = on ? 'さわるのをやめる' : '絵にさわる';
-    });
-    // A tap on the resting picture says the same as the button; a swipe is no click, so it still scrolls.
-    if (matchMedia('(hover: none) and (pointer: coarse)').matches) {
-      stage?.addEventListener('click', (e) => {
-        if (stage.classList.contains('touching')) return;
-        touchBtn?.click();
-        // The tap that wakes the picture also does what it was meant for.
-        const doc = frame?.contentDocument;
-        const view = frame?.contentWindow as (Window & typeof globalThis) | null | undefined;
-        if (!doc || !view || !frame) return;
+    // Touch screens. In the page a swipe up or down always moves the page (`touch-action: pan-y` on the stage, and the
+    // frame itself takes no touches): only a tap and a stroke to the side are handed on to the work. For drawing
+    // freely the picture opens over the whole screen, as the games do.
+    const touchScreen = matchMedia('(hover: none) and (pointer: coarse)');
+    if (stage && frame) {
+      let from: PointerEvent | null = null;
+      let stroke = false;
+      const hand = (type: string, e: PointerEvent) => {
+        const doc = frame.contentDocument;
+        const view = frame.contentWindow as (Window & typeof globalThis) | null;
+        if (!doc || !view) return;
         const box = frame.getBoundingClientRect();
-        const at = { clientX: e.clientX - box.left, clientY: e.clientY - box.top, bubbles: true, pointerId: 1, pointerType: 'touch', isPrimary: true };
-        const el = doc.elementFromPoint(at.clientX, at.clientY);
-        for (const type of ['pointerdown', 'pointerup']) el?.dispatchEvent(new view.PointerEvent(type, at));
-        el?.dispatchEvent(new view.MouseEvent('click', at));
+        const at = { clientX: e.clientX - box.left, clientY: e.clientY - box.top, bubbles: true, cancelable: true, pointerId: 1, pointerType: 'touch', isPrimary: true, buttons: /up|cancel|click/.test(type) ? 0 : 1 };
+        const el = doc.elementFromPoint(at.clientX, at.clientY) ?? doc.body;
+        // A handed-on pointer cannot be captured; the works ask for it all the same.
+        const proto = view.Element.prototype as Element & { __calm?: boolean };
+        if (!proto.__calm) {
+          proto.__calm = true;
+          const capture = proto.setPointerCapture;
+          proto.setPointerCapture = function (this: Element, id: number) {
+            try {
+              capture.call(this, id);
+            } catch {
+              /* not a real pointer */
+            }
+          };
+        }
+        el.dispatchEvent(type === 'click' ? new view.MouseEvent('click', at) : new view.PointerEvent(type, at));
+      };
+      const inPage = (e: PointerEvent) => touchScreen.matches && e.isPrimary && !stage.classList.contains('is-open');
+      stage.addEventListener('pointerdown', (e) => {
+        if (!inPage(e) || (e.target as Element).closest('button')) return;
+        from = e;
+        stroke = false;
+      });
+      stage.addEventListener('pointermove', (e) => {
+        if (!from || !inPage(e)) return;
+        if (!stroke && Math.abs(e.clientX - from.clientX) > 8) {
+          stroke = true;
+          hand('pointerdown', from);
+        }
+        if (stroke) hand('pointermove', e);
+      });
+      stage.addEventListener('pointerup', (e) => {
+        if (!from || !inPage(e)) return;
+        if (!stroke) hand('pointerdown', from);
+        hand('pointerup', e);
+        if (!stroke) hand('click', e);
+        from = null;
+      });
+      // The browser has taken the finger for scrolling.
+      stage.addEventListener('pointercancel', (e) => {
+        if (from && stroke) hand('pointercancel', e);
+        from = null;
       });
     }
+    const root = document.documentElement;
+    let reopenPage: (() => void) | null = null;
+    let pageTop = 0;
+    const closeArt = () => {
+      if (!stage?.classList.contains('is-open')) return;
+      stage.classList.remove('is-open');
+      root.classList.remove('art-layer');
+      reopenPage?.();
+      reopenPage = null;
+      scrollTo({ top: pageTop, behavior: 'instant' });
+      document.getElementById('art-open')?.focus({ preventScroll: true });
+    };
+    document.getElementById('art-open')?.addEventListener('click', () => {
+      if (!stage) return;
+      pageTop = scrollY;
+      stage.classList.add('is-open');
+      root.classList.add('art-layer');
+      reopenPage = shutOutside(stage);
+      document.getElementById('art-exit')?.focus({ preventScroll: true });
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeArt();
+    }, { signal });
+    signal.addEventListener('abort', () => {
+      root.classList.remove('art-layer');
+      reopenPage?.();
+    });
 
     let seed = parseSeed(location.search) ?? seedFrom(Math.random());
     if (prints.length && !prints.some((p) => Number(p.dataset.seed) === seed)) seed = Number(prints[0]?.dataset.seed);
@@ -295,11 +340,12 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
           await turn.lock?.('landscape').catch(() => undefined);
         }
       });
-      document.getElementById('art-exit')?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        void document.exitFullscreen().catch(() => undefined);
-      });
     }
+    document.getElementById('art-exit')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeArt();
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+    });
   });
 </script>
 

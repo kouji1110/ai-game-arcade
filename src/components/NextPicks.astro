@@ -87,7 +87,7 @@ for (const t of tools) {
     title: t.title,
     summary: firstSentence(t.summary),
     href: toolPath(base, t.slug),
-    // A sample of what the tool gives back (node scripts/tool-thumbs.mjs).
+    // The sign of the tool (tool-signs/, node scripts/tool-signs.mjs).
     thumb: joinBase(base, `tools/thumbs/${t.slug}.jpg`),
   });
 }

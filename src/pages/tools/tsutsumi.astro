@@ -24,7 +24,7 @@ const dims = [
 <BaseLayout title={tool.title} description={tool.summary}>
   <header class="tool-head tz-head">
     <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
-    <h1><span class="nw">この紙で、</span><span class="nw">包める？</span></h1>
+    <h1><span class="nw">この紙で</span><span class="nw">包める？</span></h1>
   </header>
 
   <div class="tool tz" data-tsutsumi>
@@ -351,7 +351,7 @@ const dims = [
       const text = `${boxName()}の箱は、${paperName()}${how}。`;
       if (navigator.share && matchMedia('(pointer: coarse)').matches) {
         try {
-          await navigator.share({ title: 'この紙で、包める？', text, url });
+          await navigator.share({ title: 'この紙で包める？', text, url });
           return;
         } catch (e) {
           if ((e as Error).name === 'AbortError') return;

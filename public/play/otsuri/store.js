@@ -105,9 +105,13 @@
     } catch (e) {}
   }
   // 1回終わるごとに、サイトの「いまの結果を送る」ボタンへ（200字・4行まで）
-  function postResult(text) {
+  function postResult(text, picture) {
+    let image;
     try {
-      parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
+      image = root.OtsuriPhoto.draw(picture);
+    } catch (e) {} // 絵がなくても、文は送れる
+    try {
+      parent.postMessage(image ? { type: 'arcade:result', slug: SLUG, text, image } : { type: 'arcade:result', slug: SLUG, text }, location.origin);
     } catch (e) {}
   }
 

@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import NippoTitle from '../components/NippoTitle.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { artworkPath, gamePath, joinBase, storyPath, toolPath, usoPath } from '../lib/paths';
 import { DAYS, dayOf } from '../lib/shinbun';
@@ -27,66 +28,67 @@ const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
   description="12月23日から元日まで、1日1号だけ出る、どこにもない町の新聞。一面の続きは、読んだ人の投票で決まります。はじまりは、町で初めて見つかった右の長ぐつ。"
 >
   <article class="nippo" data-nippo data-links={JSON.stringify(links)}>
-    <header class="np-head">
-      <h1>となり町日報</h1>
-      <p>1日1号、元日まで。あしたの一面は、読んだ人の投票で決まります。</p>
-    </header>
-    <nav class="np-days" aria-label="号をえらぶ">
-      {days.map((d, i) => (
-        <button type="button" data-np-day={i + 1} disabled>
-          <span class="num">{d.month}/{d.date}</span><small>{d.week}</small>
-        </button>
-      ))}
-    </nav>
     <noscript><p>この新聞を開くには JavaScript が必要です。</p></noscript>
-
-    <div class="np-page" data-np-page tabindex="-1" hidden>
-      <div class="np-lead">
-        <p class="np-no"><span class="chip chip-ink" data-np-no></span><span data-np-date></span></p>
-        <h2 data-np-head></h2>
-        <p class="np-deck" data-np-deck></p>
-        <p class="np-why" data-np-why hidden></p>
-        <div class="np-pic" data-np-pic></div>
-        <div class="np-body" data-np-body></div>
-        <section class="np-ten" data-np-ten hidden aria-labelledby="np-ten-h">
-          <h3 id="np-ten-h">10日間で決まったこと</h3>
-          <ol data-np-list></ol>
-        </section>
+    <div class="nip-page" data-np-page tabindex="-1">
+      <header class="nip-mast">
+        <h1 aria-label="となり町日報"><NippoTitle /></h1>
+        <p><strong data-np-no></strong><span data-np-date></span><span data-np-week></span></p>
+      </header>
+      <h2 class="nip-head" data-np-head></h2>
+      <p class="nip-deck"><span data-np-deck></span></p>
+      <div class="nip-pic" data-np-pic></div>
+      <div class="nip-top">
+        <p>1日1号、元日まで。あしたの一面は、読んだ人の投票で決まります。</p>
+        <nav class="nip-days" aria-label="号をえらぶ">
+          {days.map((d, i) => (
+            <button type="button" data-np-day={i + 1} disabled>
+              <span>{d.month}/{d.date}</span><small>{d.week}</small>
+            </button>
+          ))}
+        </nav>
       </div>
-      <section class="np-small" data-np-small aria-label="町の小さな記事" hidden></section>
-      <div class="np-side">
-        <section class="np-ask" data-np-ask aria-labelledby="np-ask-h">
-          <p class="np-ask-when" data-np-when></p>
-          <h3 id="np-ask-h" data-np-q></h3>
-          <div class="np-opts">
-            <button type="button" class="btn" data-np-opt="a" aria-pressed="false"></button>
-            <button type="button" class="btn" data-np-opt="b" aria-pressed="false"></button>
-          </div>
-          <p class="np-say" data-np-say aria-live="polite"></p>
-          <p class="np-goto" data-np-goto hidden><button type="button" class="btn" data-np-next>次の号を読む</button></p>
+      <p class="nip-why" data-np-why hidden></p>
+      <p class="nip-call" data-np-call hidden><button type="button" data-np-jump><i aria-hidden="true"></i>あしたの一面を決める</button></p>
+      <div class="nip-body" data-np-body></div>
+      <section class="nip-ten" data-np-ten hidden aria-labelledby="np-ten-h">
+        <h3 id="np-ten-h">10日間で決まったこと</h3>
+        <ol data-np-list></ol>
+      </section>
+      <section class="nip-ask" data-np-ask aria-labelledby="np-ask-h">
+        <svg class="nip-cut" viewBox="0 0 34 20" aria-hidden="true"><path d="M12 7 33 15M12 13 33 5"></path><circle cx="7" cy="4.500" r="3.500"></circle><circle cx="7" cy="15.500" r="3.500"></circle></svg>
+        <p class="nip-when" data-np-when></p>
+        <h3 id="np-ask-h" data-np-q></h3>
+        <div class="nip-opts">
+          <button type="button" data-np-opt="a" aria-pressed="false"><i aria-hidden="true"></i><span></span></button>
+          <button type="button" data-np-opt="b" aria-pressed="false"><i aria-hidden="true"></i><span></span></button>
+        </div>
+        <p class="nip-say" data-np-say aria-live="polite"></p>
+        <p class="nip-goto" data-np-goto hidden><button type="button" data-np-next>次の号を読む</button></p>
+      </section>
+      <section class="nip-sky" data-np-skies>
+        <h3>町の天気</h3>
+        <p><svg class="nip-mark" viewBox="0 0 24 24" aria-hidden="true" data-np-mark></svg><strong data-np-sky></strong></p>
+        <p class="nip-hut" data-np-hut></p>
+      </section>
+      <div class="nip-low" data-np-low>
+        <div class="nip-small" data-np-small hidden></div>
+        <section class="nip-voice" data-np-voice hidden>
+          <h3>読者の声</h3>
+          <p data-np-said></p>
+          <p class="nip-by" data-np-by></p>
         </section>
-        <section class="np-fix">
+        <section class="nip-fix" data-np-fixes>
           <h3>訂正</h3>
           <p data-np-fix></p>
         </section>
-        <section class="np-voice" data-np-voice hidden>
-          <h3>読者の声</h3>
-          <p data-np-said></p>
-          <p class="np-by" data-np-by></p>
-        </section>
-        <section>
-          <h3>町の天気</h3>
-          <p><strong data-np-sky></strong></p>
-          <p data-np-hut></p>
-        </section>
-        <section class="np-ads">
-          <h3>3行広告</h3>
+        <section class="nip-lines" data-np-lines>
+          <h3>３行広告</h3>
           <ul data-np-ads></ul>
-          <a class="np-ad" data-np-ad href={base}><span data-np-ad-text></span><strong data-np-ad-go></strong></a>
         </section>
+        <a class="nip-ad" data-np-ad href={base}><span data-np-ad-text></span><strong data-np-ad-go></strong></a>
       </div>
     </div>
-    <section class="np-about">
+    <section class="nip-about">
       <p>投票は、毎晩0時にしめきります。票が同じときは、カメの部長の前に小松菜を2枚ならべ、先に食べたほうに決めます。</p>
       <p><a class="btn btn-quiet" href={joinBase(base, 'radio/')}>同じ町のラジオを聞く</a> <a class="btn btn-quiet" href={joinBase(base, 'machi/')}>町の地図を見る</a></p>
     </section>
@@ -97,8 +99,9 @@ const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
   import { onPage } from '../lib/page-life';
   import { DAYS, SHINBUN_KEY, closesAt, dayOf, newest, parseMine, type Decision } from '../lib/shinbun';
   import { loadDecisions } from '../lib/shinbun/load';
-  import { drawIssue } from '../lib/shinbun/draw';
+  import { hangIssue } from '../lib/shinbun/draw';
   import { ISSUES, type Pick } from '../lib/shinbun/issues';
+  import { put, setColumns, setHead } from '../lib/shinbun/set';
   import { INSIDE } from '../lib/shinbun/small';
   import { VOTER_KEY, newVoterId } from '../lib/predictions';
 
@@ -124,9 +127,17 @@ const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
     let last = 0;
     let mine = parseMine(store.get(SHINBUN_KEY));
     let voter = store.get(VOTER_KEY) ?? '';
+    let words = { head: '', body: [] as string[] };
+    let takeDown: (() => void) | undefined;
 
     const text = (name: string, s: string) => { $(name).textContent = s; };
-    const items = (name: string, list: string[]) => $(name).replaceChildren(...list.map((s) => Object.assign(document.createElement('li'), { textContent: s })));
+    /** The same, for lines that may stand upright. */
+    const set = (name: string, s: string) => put($(name), s);
+    const paragraph = (tag: string, s: string) => {
+      const el = document.createElement(tag);
+      put(el, s);
+      return el;
+    };
     const optOf = (n: number, pick: Pick) => ISSUES[n - 1].ask![pick];
 
     function show(n: number) {
@@ -136,46 +147,98 @@ const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
       const lead = issue.lead(picks);
       const d = dayOf(n);
       text('no', `第${n}号`);
-      text('date', `${d.month}月${d.date}日（${d.week}）`);
-      text('head', lead.head);
+      text('date', `${d.month}月${d.date}日`);
+      text('week', `（${d.week}）`);
+      words = { head: lead.head, body: lead.body };
       text('deck', lead.deck);
+      $('deck').style.setProperty('--letters', String(lead.deck.length));
       $('why').hidden = n === 1;
       if (n > 1) {
         const w = decisions[n - 2];
         text('why', `${w.byBucho ? (online ? '投票が同じ数だったので、カメの部長が' : 'いまは投票の結果が届かないので、カメの部長に合わせて') : '読んだ人の投票で、'}「${optOf(n - 1, w.pick)}」に決まりました`);
       }
-      $('pic').innerHTML = drawIssue(n, picks);
-      $('body').replaceChildren(...lead.body.map((s) => Object.assign(document.createElement('p'), { textContent: s })));
+      takeDown?.();
+      takeDown = hangIssue($('pic'), n, picks);
+      $('body').replaceChildren(...lead.body.map((s) => paragraph('p', s)));
       const inside = INSIDE[n];
       $('small').hidden = $('voice').hidden = !inside;
       if (inside) {
         $('small').replaceChildren(...inside.news(picks).map(({ head, body }) => {
           const el = document.createElement('article');
-          el.append(Object.assign(document.createElement('h3'), { textContent: head }), Object.assign(document.createElement('p'), { textContent: body }));
+          el.append(paragraph('h3', head), paragraph('p', body));
           return el;
         }));
         const voice = inside.voice(picks);
-        text('said', `「${voice.said}」`);
-        text('by', `${voice.by}${voice.desk ? `　——${voice.desk}（編集部）` : ''}`);
+        set('said', `「${voice.said}」`);
+        set('by', `${voice.by}${voice.desk ? `　——${voice.desk}（編集部）` : ''}`);
       }
-      text('fix', issue.fix(picks));
-      text('sky', issue.sky.word);
-      text('hut', `観測小屋「${issue.sky.hut(picks)}」`);
-      items('ads', issue.ads);
+      set('fix', issue.fix(picks));
+      set('sky', issue.sky.word);
+      $('mark').innerHTML = `<circle cx="12" cy="12" r="10"/>${/^晴/.test(issue.sky.word) ? '<path d="M12 2v20"/>' : /^雪/.test(issue.sky.word) ? '<path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17"/>' : '<circle cx="12" cy="12" r="5"/>'}`;
+      set('hut', `観測小屋「${issue.sky.hut(picks)}」`);
+      $('ads').replaceChildren(...issue.ads.map((s) => paragraph('li', s)));
       text('ad-text', issue.ad.text);
-      text('ad-go', `→ ${issue.ad.go}`);
+      $('ad-go').replaceChildren('→ ', ...issue.ad.go.split(/(?<=、)/).map((s) => Object.assign(document.createElement('span'), { textContent: s })));
       $<HTMLAnchorElement>('ad').href = links[n - 1];
       $('ten').hidden = n !== DAYS;
-      if (n === DAYS) items('list', decisions.map((w, i) => `${optOf(i + 1, w.pick)}${w.byBucho ? '（部長）' : ''}`));
+      if (n === DAYS) $('list').replaceChildren(...decisions.map((w, i) => Object.assign(document.createElement('li'), { textContent: `${optOf(i + 1, w.pick)}${w.byBucho ? '（部長）' : ''}` })));
       for (const [i, b] of days.entries()) {
         b.disabled = i + 1 > last;
         if (i + 1 === n) b.setAttribute('aria-current', 'page');
         else b.removeAttribute('aria-current');
       }
       question();
-      $('page').hidden = false;
+      $('page').classList.add('is-out');
+      layOut();
       const now = days[n - 1];
       now.parentElement!.scrollLeft = now.offsetLeft - now.parentElement!.clientWidth / 2 + now.offsetWidth / 2;
+    }
+
+    /** The size of the headline and the depth of the columns, from the room there is. The style sheet says how much that is. */
+    function layOut() {
+      const [head, body] = [$('head'), $('body')];
+      $('page').style.removeProperty('--took');
+      const { lines, size } = setHead(words.head, head.offsetWidth, head.offsetHeight * 0.985);
+      head.style.setProperty('--fs', `${size.toFixed(1)}px`);
+      $('page').style.setProperty('--took', `${Math.ceil(size * lines.length * 1.12)}px`);
+      head.replaceChildren(...lines.map((s) => paragraph('span', s)));
+      const large = matchMedia('(min-width: 1024px)').matches;
+      const line = parseFloat(getComputedStyle(body).lineHeight);
+      const page = $('page');
+      // On a wide screen the coupon and the weather stand beside it.
+      page.classList.remove('is-tall');
+      const coupon = large ? 23.5 * parseFloat(getComputedStyle(document.documentElement).fontSize) + 20 : 0;
+      let across = Math.floor((page.clientWidth - coupon - (large ? $('skies').offsetWidth + 20 : 0)) / line);
+      let set = setColumns(words.body, across, large ? 13 : 11, large ? 20 : 16);
+      if (large && set.rows > 1) {
+        // Two rows of columns: the weather goes under the coupon, and the story takes its place.
+        page.classList.add('is-tall');
+        across = Math.floor((page.clientWidth - coupon) / line);
+        set = setColumns(words.body, across, 11, 16);
+      }
+      const { rows, deep, used } = set;
+      body.style.setProperty('--rows', String(rows));
+      body.style.setProperty('--deep', String(deep));
+      // One row of columns takes only the lines it needs; the weather gets the rest.
+      body.style.width = large ? `${(rows === 1 ? Math.min(across, used) : across) * line}px` : '';
+      // A font whose letters stand wider apart than one em would run into what comes next: deeper, until it fits.
+      for (let more = 1; more <= 12 && body.scrollHeight > body.clientHeight + 4; more++) body.style.setProperty('--deep', String(deep + more));
+      // The small pieces: as many side by side as belong together, and just deep enough to fill the row.
+      const low = [...$('low').querySelectorAll<HTMLElement>(':scope > section:not([hidden]), article, :scope > a')];
+      const [voice, fix, lines3, ad] = ['voice', 'fixes', 'lines', 'ad'].map((n) => $(n));
+      const news = low.filter((el) => el.tagName === 'ARTICLE');
+      const sets = large ? [low] : matchMedia('(min-width: 641px)').matches ? [news, [voice, fix, lines3, ad]] : [...news.map((el) => [el]), [voice, fix], [lines3, ad]];
+      for (const all of sets) {
+        const group = all.filter((el) => !el.hidden);
+        const room = $('low').clientWidth;
+        for (let d = 9; group.length && d <= 26; d++) {
+          for (const el of group) el.style.setProperty('--deep', String(d));
+          for (const el of group) el.style.flex = 'none';
+          const wide = group.reduce((sum, el) => sum + el.getBoundingClientRect().width + parseFloat(getComputedStyle(el).marginLeft), 0);
+          for (const el of group) el.style.flex = '';
+          if (wide <= room - 2) break;
+        }
+      }
     }
 
     function question(say?: string) {
@@ -188,7 +251,7 @@ const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
       text('q', ask.q);
       for (const b of opts) {
         const pick = b.dataset.npOpt as Pick;
-        b.textContent = ask[pick];
+        b.querySelector('span')!.textContent = ask[pick];
         b.disabled = !open;
         const on = open ? own === pick : decisions[shown - 1].pick === pick;
         b.setAttribute('aria-pressed', String(on));
@@ -199,6 +262,7 @@ const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
         ? own ? `投票しました。結果は、${when}に出る次の号で。しめきりまでは、変えられます。` : ask.note ?? `次の号は、${when}に出ます。`
         : `「${optOf(shown, decisions[shown - 1].pick)}」に決まりました。${own ? (own === decisions[shown - 1].pick ? 'あなたの投票と同じです。' : 'あなたは、もう1つのほうでした。') : ''}`));
       $('goto').hidden = shown >= last;
+      $('call').hidden = !open || !!own;
     }
 
     async function vote(pick: Pick) {
@@ -243,6 +307,24 @@ const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
       $('page').focus({ preventScroll: true });
       root.scrollIntoView();
     });
+    $('jump').addEventListener('click', () => $('ask').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+    // Turned over, or the letters made larger: set again.
+    let wide = root.clientWidth;
+    const resized = new ResizeObserver(() => {
+      if (!shown || root.clientWidth === wide) return;
+      wide = root.clientWidth;
+      layOut();
+    });
+    resized.observe(root);
+    const letters = new MutationObserver(() => shown && layOut());
+    letters.observe(document.documentElement, { attributeFilter: ['data-text'] });
+    signal.addEventListener('abort', () => {
+      resized.disconnect();
+      letters.disconnect();
+      takeDown?.();
+    });
+    // The letters of an issue are only asked for when it is set, so their real widths come later.
+    document.fonts.addEventListener('loadingdone', () => shown && layOut(), { signal });
     void refresh();
   });
 </script>

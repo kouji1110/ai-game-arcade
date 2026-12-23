@@ -4,8 +4,7 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { endMark, publishedStories, nextEpisodeNote, seriesNeighbors, storyLength } from '../../lib/stories';
 import ShelfMarks from '../../components/ShelfMarks.astro';
-import { storiesPath, storyOgPath, storyPath, storyPicturePath } from '../../lib/paths';
-import MachiHere from '../../components/MachiHere.astro';
+import { coverPath, storiesPath, storyOgPath, storyPath, storyPicturePath } from '../../lib/paths';
 import NextPicks from '../../components/NextPicks.astro';
 import ShrinkStory from '../../components/ShrinkStory.astro';
 import StairStory from '../../components/StairStory.astro';
@@ -33,10 +32,12 @@ const { prev, next } = seriesNeighbors(story, all);
 const seriesEpisodes = series ? all.filter((s) => s.data.series === series) : [];
 const seriesTotal = seriesEpisodes.length;
 const seriesDone = seriesEpisodes.some((s) => s.data.final);
+/** A serial has one cover and one house in the town: those of its first episode. */
+const coverOf = seriesEpisodes.find((s) => (s.data.episode ?? 1) === 1)?.id ?? story.id;
 const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
 ---
 
-<BaseLayout title={title} description={description} image={storyOgPath(base, story.id)}>
+<BaseLayout town={`story:${coverOf}`} title={title} description={description} image={storyOgPath(base, story.id)}>
   <div class="reader-bar">
     <p class="back"><a href={storiesPath(base)}>&larr; 小説</a></p>
     {!pictures && <div class="reader-tools" role="group" aria-label="表示の設定">
@@ -80,6 +81,8 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
   <article class:list={['paper', { 'is-pictures': pictures, 'is-stairs': stairs }]} id="paper" data-story-id={story.id} data-hourly={hourly ? '' : undefined} data-own-place={shrink || stairs ? '' : undefined}>
     <div class="paper-scroll" id="paper-scroll">
       <header class="story-head">
+        <img class="story-cover" {...pic(coverPath(base, coverOf), 132, 236, 0)} alt="" width="400" height="600" />
+        <div class="story-names">
         <p class="story-genre">
           {series ? (
             <>
@@ -97,6 +100,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
         <p class="story-meta">
           <span class="num">{minutes}</span>分で読めます・{amount}
         </p>
+        </div>
       </header>
       {pictures ? (
         <ol class="story-pictures">
@@ -199,7 +203,6 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
       <dd><time datetime={publishedAt.toISOString()}>{dateLabel}</time></dd>
     </div>
   </dl>
-  <MachiHere current={`story:${series ? (all.find((s) => s.data.series === series && (s.data.episode ?? 1) === 1)?.id ?? story.id) : story.id}`} />
   <ShelfMarks />
 </BaseLayout>
 

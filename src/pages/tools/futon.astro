@@ -22,7 +22,7 @@ const kinds: Kind[] = ['a', 'k', 'b'];
 <BaseLayout title={tool.title} description={tool.summary}>
   <header class="tool-head ft-head">
     <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
-    <h1><span class="nw">その部屋に、</span><span class="nw">何人ねられる？</span></h1>
+    <h1><span class="nw">その部屋に</span><span class="nw">何人ねられる？</span></h1>
   </header>
 
   <div class="tool ft" data-futon>
@@ -504,7 +504,7 @@ const kinds: Kind[] = ['a', 'k', 'b'];
       const said = q('[data-sent]');
       if (navigator.share && matchMedia('(pointer: coarse)').matches) {
         try {
-          await navigator.share({ title: 'その部屋に、何人ねられる？', url: url() });
+          await navigator.share({ title: 'その部屋に何人ねられる？', url: url() });
           return;
         } catch (e) {
           if ((e as Error).name === 'AbortError') return;
@@ -526,7 +526,7 @@ const kinds: Kind[] = ['a', 'k', 'b'];
       const font = `font-family="'Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="800"`;
       const lines = [`${roomName()}（${room.w}×${room.h}cm）`, ...names(solved.counts).split('・'), `またぐのは、のべ${layout()?.total ?? 0}人`];
       if (seats < total(state.counts)) lines.push('入らない人', ...left().split('・').map((t) => `　${t}`));
-      const xml = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" ${font}><rect width="1280" height="800" fill="#ffffff"/><svg x="20" y="20" width="760" height="760" viewBox="${viewBox(room)}" ${font}>${art}</svg><rect x="800" y="40" width="440" height="200" rx="24" fill="#ffe500"/><text x="1020" y="138" text-anchor="middle" font-size="82" fill="#0f1014">${seats}人</text><text x="1020" y="206" text-anchor="middle" font-size="42" fill="#0f1014">ねられます</text>${lines.map((t, i) => `<text x="820" y="${320 + i * 54}" font-size="30" fill="#0f1014">${t}</text>`).join('')}<text x="820" y="720" font-size="26" fill="#0f1014">その部屋に、何人ねられる？</text><text x="820" y="760" font-size="22" fill="#5b5e6a">${location.host}/tools/futon/</text></svg>`;
+      const xml = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" ${font}><rect width="1280" height="800" fill="#ffffff"/><svg x="20" y="20" width="760" height="760" viewBox="${viewBox(room)}" ${font}>${art}</svg><rect x="800" y="40" width="440" height="200" rx="24" fill="#ffe500"/><text x="1020" y="138" text-anchor="middle" font-size="82" fill="#0f1014">${seats}人</text><text x="1020" y="206" text-anchor="middle" font-size="42" fill="#0f1014">ねられます</text>${lines.map((t, i) => `<text x="820" y="${320 + i * 54}" font-size="30" fill="#0f1014">${t}</text>`).join('')}<text x="820" y="720" font-size="26" fill="#0f1014">その部屋に何人ねられる？</text><text x="820" y="760" font-size="22" fill="#5b5e6a">${location.host}/tools/futon/</text></svg>`;
       const img = new Image();
       img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
       await img.decode();

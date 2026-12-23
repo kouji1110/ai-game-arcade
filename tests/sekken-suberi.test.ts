@@ -4,7 +4,8 @@ import { BATHS } from '../public/play/sekken-suberi/baths.js';
 import { BEST } from '../public/play/sekken-suberi/best.js';
 import { DAILY } from '../public/play/sekken-suberi/daily.js';
 import { dailyNo, make } from '../public/play/sekken-suberi/make.js';
-import { KINDS, L, SOAPS, W, canShoot, open as openBath, over, run as runBath, shoot, step, total } from '../public/play/sekken-suberi/sim.js';
+import * as sim from '../public/play/sekken-suberi/sim.js';
+import { KINDS, L, SOAPS, W, canShoot, goalOf, open as openBath, over, run as runBath, shoot, step, total } from '../public/play/sekken-suberi/sim.js';
 
 type Shot = { t: number; dx: number; dy: number };
 type Person = { kind: keyof typeof KINDS; at?: [number, number]; route?: [number, number][]; look: number };
@@ -17,13 +18,13 @@ interface World {
   people: { id: number; kind: string; st: string; x: number; y: number; vx: number; vy: number }[];
   events: { k: string }[];
 }
-const open = openBath as unknown as (bath: object) => World;
-const run = runBath as unknown as (bath: object, shots: Shot[]) => World;
+const open = openBath as unknown as (bath: object, turn?: number) => World;
+const run = runBath as unknown as (bath: object, shot: Shot, limit?: number, turn?: number) => World;
 const standing = (w: { people: { st: string }[] }) => w.people.filter((p) => ['walk', 'stand', 'sit'].includes(p.st)).length;
 
 describe('石けんを1つ、はじく', () => {
   it('gives the same result for the same shot, however often it is run', () => {
-    const shot: Shot[] = [{ t: 200, dx: 12, dy: 98 }];
+    const shot: Shot = { t: 200, dx: 12, dy: 98 };
     const a = run(BATHS[11], shot);
     const b = run(BATHS[11], shot);
     expect(b.t).toBe(a.t);
@@ -48,9 +49,9 @@ describe('石けんを1つ、はじく', () => {
   it('always comes to an end, keeps everybody on the floor and counts right', () => {
     for (const bath of BATHS)
       for (let i = 0; i < 12; i++) {
-        const w = run(bath, [0, 1, 2].map((k) => ({ t: 60 + i * 41 + k * 300, dx: ((i * 37 + k * 53) % 160) - 80, dy: 45 + ((i * 13) % 50) })));
+        const w = run(bath, { t: 60 + i * 41, dx: ((i * 37) % 160) - 80, dy: 45 + ((i * 13) % 50) }, undefined, i % 3);
         expect(w.busy, bath.name).toBe(false);
-        expect(w.t, bath.name).toBeLessThan(120 * 60);
+        expect(w.t, bath.name).toBeLessThan(120 * 20);
         expect(over(w), bath.name).toBe(true);
         expect(w.fallen + standing(w), bath.name).toBe(total(w));
         for (const p of w.people) {
@@ -91,17 +92,53 @@ describe('12軒の銭湯', () => {
     expect(new Set(BATHS.map((b) => b.name)).size).toBe(BATHS.length);
   });
 
-  it('can be won and can be lost', () => {
+  it('every bath can be done with one single soap, and none by a feeble one', () => {
     BATHS.forEach((b, i) => {
       const s = BEST[i];
-      const w = run(b, [s]);
       // best.js は計算とそろっている（変えたら scripts/sekken-best.mjs）
-      expect(w.fallen, b.name).toBe(s.n);
-      expect(s.n, b.name).toBeGreaterThanOrEqual(b.people.length - 1);
-      // 横へ弱くはじくだけでは、終わらない
-      expect(run(b, [0, 1, 2].map((k) => ({ t: 50 + k * 900, dx: 14, dy: 1 }))).fallen, b.name).toBeLessThan(b.people.length);
+      expect(run(b, s).fallen, b.name).toBe(s.n);
+      expect(s.n, b.name).toBe(b.people.length);
+      expect(run(b, { t: 50, dx: 14, dy: 1 }).fallen, b.name).toBeLessThan(goalOf(b));
     });
   });
+
+  it('gives one soap one chance: after it stops, nobody can add another', () => {
+    const w = run(BATHS[0], { t: 60, dx: 0, dy: 90 });
+    expect(over(w)).toBe(true);
+    expect(canShoot(w)).toBe(false);
+    expect(shoot(w, 0, 90)).toBe(false);
+  });
+
+  it('can say where the chain broke: between somebody lying and the nearest one still standing', () => {
+    const breakOf = sim.breakOf as unknown as (w: World) => { gap: number; x: number; y: number; tx: number; ty: number } | null;
+    expect(breakOf(run(BATHS[0], BEST[0]))).toBeNull();
+    const w = run(BATHS[0], { t: 60, dx: 0, dy: 90 });
+    const cut = breakOf(w)!;
+    expect(cut.gap).toBeGreaterThan(-1);
+    expect(w.people.some((p) => p.st !== 'down' && p.st !== 'bath' && p.x === cut.tx && p.y === cut.ty)).toBe(true);
+  });
+
+  it('has a goal that three soaps shot straight ahead without looking seldom reach', () => {
+    let reached = 0;
+    let rounds = 0;
+    BATHS.slice(1).forEach((b) => {
+      expect(goalOf(b)).toBeGreaterThan(b.people.length * 0.6);
+      expect(goalOf(b)).toBeLessThan(b.people.length);
+      for (let i = 0; i < 12; i++) {
+        const best = Math.max(...[0, 1, 2].map((k) => run(b, { t: 60 + i * 17 + k * 7, dx: ((i * 5 + k * 3) % 7) - 3, dy: 90 + ((i + k) % 10) }, undefined, k).fallen));
+        rounds++;
+        if (best >= goalOf(b)) reached++;
+      }
+    });
+    expect(reached / rounds).toBeLessThan(0.4);
+  }, 30000);
+
+  it('and in the two biggest baths a straight soap leaves a good part of the people standing', () => {
+    for (const b of BATHS.slice(-2)) {
+      const all = Array.from({ length: 30 }, (_, i) => run(b, { t: 60 + i * 13, dx: (i % 7) - 3, dy: 88 + (i % 12) }, undefined, i % 3).fallen).sort((x, y) => x - y);
+      expect(all[15], b.name).toBeLessThanOrEqual(b.people.length * 0.6);
+    }
+  }, 30000);
 });
 
 describe('今日の銭湯', () => {
@@ -112,7 +149,7 @@ describe('今日の銭湯', () => {
     for (const d of DAILY) {
       const bath = make(d.seed);
       expect(bath.people.length).toBeGreaterThanOrEqual(9);
-      const w = run(bath, [d]);
+      const w = run(bath, d);
       expect(w.fallen, String(d.seed)).toBe(bath.people.length);
       expect(w.shots).toHaveLength(1);
     }
@@ -125,5 +162,8 @@ describe('今日の銭湯', () => {
     expect(dailyNo('2027-02-22', 60)).toBe(0);
   });
 
-  it('gives three soaps', () => expect(SOAPS).toBe(3));
+  it('gives three soaps, and asks for four people out of five with one of them', () => {
+    expect(SOAPS).toBe(3);
+    expect(goalOf({ people: Array(12) } as never)).toBe(10);
+  });
 });

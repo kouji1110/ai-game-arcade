@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { SEATS, aboard, lineAt, scriptOf, tripsOf } from '../src/lib/bus/lap';
 import { DRAWN } from '../src/lib/bus/people';
 import { MEET, RIDERS } from '../src/lib/bus/riders';
-import { LAP, LEG, STAND, STOPS, busAt, mapAt, placesAt, stopOf } from '../src/lib/bus/route';
+import { mapAt, mapSize } from '../src/lib/bus/on-map';
+import { LAP, LAP_WORDS, LEG, STAND, STOPS, busAt, placesAt, stopOf } from '../src/lib/bus/route';
 import { blockAt, measure } from '../src/lib/bus/street';
 import { PLACES } from '../src/lib/machi';
 
@@ -28,6 +29,16 @@ describe('3番バス', () => {
   it('stops at every place of the map once', () => {
     expect(STOPS.flatMap((_, i) => placesAt(i)).length).toBe(PLACES.length);
     for (const p of PLACES) expect(stopOf(p.ref), p.ref).toBeGreaterThanOrEqual(0);
+  });
+
+  it('says how long a lap takes, on the bus as on the page', () => {
+    expect(LAP_WORDS).toBe('8分半');
+    // Somebody aboard says it too, and it went stale once when two stops were added.
+    expect(RIDERS.flatMap((r) => r.say).filter((s) => s.includes('1周')).every((s) => s.includes(LAP_WORDS))).toBe(true);
+    // 夜勤あけの人 wanted to get off at the stop after his own.
+    const yakin = RIDERS.find((r) => r.id === 'yakin')!;
+    expect(yakin.off).toContain(`${yakin.to - yakin.from - 1}個前`);
+    expect(mapSize('wide')).toEqual([1440, 548 * 9]);
   });
 
   it('has riders with a body, short lines and a way to go', () => {

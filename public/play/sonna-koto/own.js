@@ -4,7 +4,7 @@ import { ROUND, STEP, clean, progress, routeFor } from './nagasu.js';
 import { face } from './faces.js';
 import { makeBoard, unit } from './board.js';
 import { board, goal, relay, teller, trail } from './teller.js';
-import { PEOPLE, PLACES, VERBS, VERB_IDS } from './words.js';
+import { PEOPLE, PLACES, ROUTE, VERBS, VERB_IDS } from './words.js';
 import { readRun, report, writeRun } from './save.js';
 import { $, calm, esc, go, live, mode, mouth, openMouth, turnNow, wait, where } from './screen.js';
 import { play } from './sound.js';
@@ -19,7 +19,7 @@ let idea = Math.floor(Math.random() * IDEAS.length);
 const pick = (n) => Math.floor(Math.random() * n);
 const thing = (s) => { const w = words(s); return `${w.what}を${w.n}、${w.verb}`; };
 
-$('inPlace').innerHTML = PLACES.map((p, i) => `<option value="${i}"${i === 6 ? ' selected' : ''}>${p}</option>`).join('');
+$('inPlace').innerHTML = ROUTE.map((i) => `<option value="${i}"${i === 6 ? ' selected' : ''}>${PLACES[i]}</option>`).join('');
 $('hear').lastElementChild.textContent = `${ROUND}人ぶんを、つづけて`;
 $('inVerb').innerHTML = VERB_IDS.map((v) => `<option value="${v}">${VERBS[v][0][0]}</option>`).join('');
 

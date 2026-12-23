@@ -122,6 +122,7 @@
   }
   // ---- 遊び方の紙 ----
   function openSheet() {
+    First.example($('sheet-eg'));
     $('sheet').hidden = false;
     $('sheet-ok').focus({ preventScroll: true });
   }
@@ -201,6 +202,33 @@
     if (prog.shownHtml !== html) prog.innerHTML = prog.shownHtml = html;
   }
 
+  /**
+   * おわりの硬貨。ポスターのように、大きな1枚に数をきざみ、まわりに小さいのを置く。
+   * marks があれば、5つのくぼみに1問ずつ。ぴったりの問だけ、硬貨がすきまなくはまる。
+   */
+  function layCoins(n, marks, side) {
+    const box = $('f-coins');
+    box.textContent = '';
+    const big = V.el('span', 'medal ag giant');
+    big.append(V.el('i', '', 'ぴったり'), V.el('b', n > 99 ? 'long' : '', String(n)), V.el('i', '', '問'));
+    box.appendChild(big);
+    if (marks) {
+      marks.forEach((g, k) => {
+        const w = V.stamped(String(k + 1), g);
+        w.classList.add('at' + k);
+        w.querySelector('.medal').className = 'medal ' + ['cu', 'ag', 'cu', 'au', 'ag'][k];
+        box.appendChild(w);
+      });
+      return;
+    }
+    const lv = V.el('span', 'medal cu level');
+    lv.append(V.el('i', '', 'レベル'), V.el('b', '', String(side)));
+    const last = V.stamped('　', 0);
+    last.classList.add('spare');
+    last.querySelector('.medal').className = 'medal au';
+    box.append(lv, last);
+  }
+
   // ---- 今日の5問 ----
   function startDaily() {
     const ymd = Store.todayJST();
@@ -223,7 +251,8 @@
     const streak = Store.streak();
     const perfect = rec.g.filter((g) => g === 0).length;
     Store.postResult(
-      ['おつりぴったり ' + dateLabel(run.ymd) + 'の5問', marks(rec.g) + ' ぴったり' + perfect + '問・' + fmtTime(rec.ms), streak >= 2 ? streak + '日続けています' : ABOUT].join('\n')
+      ['おつりぴったり ' + dateLabel(run.ymd) + 'の5問', marks(rec.g) + ' ぴったり' + perfect + '問・' + fmtTime(rec.ms), streak >= 2 ? streak + '日続けています' : ABOUT].join('\n'),
+      { n: perfect, marks: rec.g }
     );
     // 画面
     const mine = run.grades;
@@ -231,18 +260,13 @@
     $('f-head').textContent = '今日の5問・' + dateLabel(run.ymd);
     const card = $('f-card');
     card.textContent = '';
-    const row = V.el('div', 'marks');
-    row.setAttribute('role', 'img');
-    row.setAttribute('aria-label', mine.map((g) => ['ぴったり', 'おしい', 'まだ減らせた'][g]).join('、'));
-    mine.forEach((g) => row.appendChild(V.el('span', 'dot g' + g, MARK[g])));
-    card.appendChild(row);
-    const big = V.el('p', 'bigline');
-    big.innerHTML = 'ぴったり ' + minePerfect + '<small>問</small>';
-    card.appendChild(big);
+    layCoins(minePerfect, mine);
+    card.appendChild(V.el('p', 'sr', '5問中 ぴったり' + minePerfect + '問。' + mine.map((g, k) => k + 1 + '問目 ' + ['ぴったり', 'おしい', 'まだ減らせた'][g]).join('、')));
+    if (minePerfect < mine.length) card.appendChild(V.el('p', '', 'はまっていない硬貨は、まだ小銭を減らせた問題です。'));
     card.appendChild(V.el('p', '', 'かかった時間 ' + fmtTime(run.ms) + (run.hints ? '・ヒント' + run.hints + '回' : '')));
     if (run.practice) card.appendChild(V.el('p', 'mutel', '記録は1回目のまま（' + marks(rec.g) + '・' + fmtTime(rec.ms) + '）'));
-    card.appendChild(V.el('p', 'strong', Store.streakLine(streak)));
-    card.appendChild(V.el('p', 'mutel', 'あしたの問題は0時にかわります'));
+    card.appendChild(V.el('p', '', Store.streakLine(streak) + '。'));
+    card.appendChild(V.el('p', '', 'あしたの問題は0時にかわります。'));
     $('f-main').textContent = 'どんどん遊ぶ';
     $('f-main').onclick = startEndless;
     $('f-sub').textContent = 'もう一度';
@@ -274,16 +298,13 @@
   function finishEndless() {
     const { isNew, before } = saveBest();
     Store.publishRecord();
-    $('f-head').textContent = 'どんどん遊ぶ・おしまい';
+    $('f-head').textContent = 'どんどん遊ぶ';
+    layCoins(run.score, null, run.level);
     const card = $('f-card');
     card.textContent = '';
     if (run.keep) {
-      Store.postResult(['おつりぴったり レベル' + run.level + 'のまま', run.score + '問ぴったり', ABOUT].join('\n'));
-      card.appendChild(V.el('p', 'strong', 'レベル' + run.level + 'の' + (run.index + 1) + '問目で、' + LIVES + '回つづけてまちがい'));
-      const bigK = V.el('p', 'bigline');
-      bigK.innerHTML = 'ぴったり ' + run.score + '<small>問</small>';
-      card.appendChild(bigK);
-      card.appendChild(V.el('p', '', 'このレベルのまま ' + run.score + '問 解きました'));
+      Store.postResult(['おつりぴったり レベル' + run.level + 'のまま', run.score + '問ぴったり', ABOUT].join('\n'), { n: run.score, small: ['レベル', String(run.level)] });
+      card.appendChild(V.el('p', '', 'レベル' + run.level + 'の' + (run.index + 1) + '問目で、' + LIVES + '回つづけてまちがい。ぴったりは' + run.score + '問でした。'));
       $('f-main').textContent = 'もう一度（レベル' + run.level + 'のまま）';
       $('f-main').onclick = startEndless;
       $('f-sub').textContent = '今日の5問';
@@ -291,17 +312,14 @@
       show('final');
       return;
     }
-    Store.postResult(['おつりぴったり どんどん遊ぶ', 'ぴったり' + run.score + '問・レベル' + run.level + 'まで', ABOUT].join('\n'));
-    const big = V.el('p', 'bigline');
-    big.innerHTML = 'ぴったり ' + run.score + '<small>問</small>';
-    card.appendChild(big);
-    card.appendChild(V.el('p', '', 'レベル' + run.level + 'まで進みました'));
+    Store.postResult(['おつりぴったり どんどん遊ぶ', 'ぴったり' + run.score + '問・レベル' + run.level + 'まで', ABOUT].join('\n'), { n: run.score, small: ['レベル', String(run.level)] });
+    card.appendChild(V.el('p', '', 'ぴったり' + run.score + '問、レベル' + run.level + 'まで進みました。'));
     if (isNew) {
       const p = V.el('p');
-      p.appendChild(V.el('span', 'newbest', before ? '新記録！（これまで ' + before.score + '問）' : 'はじめての記録'));
+      p.appendChild(V.el('span', 'newbest', before ? '新記録（これまでは' + before.score + '問）' : 'はじめての記録'));
       card.appendChild(p);
     } else if (before) {
-      card.appendChild(V.el('p', 'mutel', 'これまでの最高 ' + before.score + '問（レベル' + before.level + '）'));
+      card.appendChild(V.el('p', 'mutel', '最高は' + before.score + '問、レベル' + before.level + '。'));
     }
     $('f-main').textContent = 'もう一度';
     $('f-main').onclick = startEndless;

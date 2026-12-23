@@ -1,7 +1,7 @@
 /* 銭湯の玄関と、下駄箱の絵。大きさは CSS の画素で受けとる。 */
+import { NUMS } from './logic.js';
 import { brush, drawPerson, rr, shoePair } from './people.js';
 
-const NUMS = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五', '十六'];
 const SERIF = '"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif';
 export const SANS = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",sans-serif';
 const TAU = Math.PI * 2;
@@ -242,8 +242,37 @@ export function box(c, b, o) {
         label(c, s[0], iw / 2, ty + th * 0.3 + lift, tw * 0.48, '#2c1420', { font: SERIF });
         label(c, s[1], iw / 2, ty + th * 0.72 + lift, tw * 0.48, '#2c1420', { font: SERIF });
       } else label(c, s, iw / 2, ty + th * 0.53 + lift, tw * 0.74, '#2c1420', { font: SERIF });
+    } else if (b.self) {
+      // 客が自分で入れた箱。返すまで、紙が貼ってある
+      const q = Math.min(iw, ih) * 0.36;
+      c.save();
+      c.translate(iw / 2, ih * 0.44);
+      c.rotate(-0.07);
+      c.fillStyle = '#fbefd2';
+      c.fillRect(-q * 0.62, -q * 0.62, q * 1.24, q * 1.24);
+      label(c, '客', 0, q * 0.05, q * 0.86, '#c2331f', { font: SERIF });
+      c.restore();
     }
     c.restore();
+  }
+  if (b.eye > 0) {
+    // 待ちきれない客が、この箱を見ている。靴が、じわじわ入ってくる
+    const ks = Math.min(iw / 96, ih / 78);
+    c.save();
+    rr(0, 0, iw, ih, 6);
+    c.clip();
+    c.globalAlpha = 0.55 + 0.45 * b.eye;
+    c.translate(iw / 2, ih * (-0.05 + 0.92 * b.eye));
+    c.scale(ks, ks);
+    shoePair(b.eyeShoe, 1.05);
+    c.restore();
+    rr(0, 0, iw, ih, 6);
+    c.strokeStyle = '#ff5a3c';
+    c.lineWidth = 4;
+    c.setLineDash([9, 6]);
+    c.lineDashOffset = -(o.t || 0) * 26;
+    c.stroke();
+    c.setLineDash([]);
   }
   if (b.cursor) {
     rr(-2, -2, iw + 4, ih + 4, 8);
@@ -313,16 +342,20 @@ export function bubble(c, str, x, y, size, o = {}) {
   rr(bx, y - h / 2, w, h, h / 2);
   c.fillStyle = o.fill || '#ffffff';
   c.fill();
+  if (o.left !== undefined) {
+    // 待っていられる時間。ふきだしの色が、右から引いていく。残りが少ないと、赤く
+    const k = clamp(o.left, 0, 1);
+    c.save();
+    c.clip();
+    c.fillStyle = '#ffffff';
+    c.fillRect(bx, y - h / 2, w, h);
+    c.fillStyle = k < 0.3 ? '#ff7a55' : o.fill;
+    c.fillRect(bx, y - h / 2, w * k, h);
+    c.restore();
+    rr(bx, y - h / 2, w, h, h / 2);
+    c.strokeStyle = '#2c1420';
+    c.lineWidth = 1.6;
+    c.stroke();
+  }
   label(c, str, bx + w / 2, y + size * 0.05, size, o.color || '#2c1420');
-}
-
-export function meter(c, x, y, w, k) {
-  brush(c);
-  rr(x - w / 2, y, w, 8, 4);
-  c.fillStyle = 'rgba(30,10,20,0.45)';
-  c.fill();
-  if (k <= 0) return;
-  rr(x - w / 2 + 1.5, y + 1.5, Math.max(5, (w - 3) * k), 5, 2.5);
-  c.fillStyle = k > 0.5 ? '#ffd23f' : k > 0.25 ? '#ff9a3c' : '#ff4a2e';
-  c.fill();
 }

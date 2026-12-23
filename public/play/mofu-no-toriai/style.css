@@ -39,17 +39,21 @@ html, body {
 #who0 { grid-area: w0; }
 #who1 { grid-area: w1; grid-template: 'n f' auto 's f' auto / 1fr auto; text-align: right; }
 .who img { grid-area: f; width: 44px; height: 44px; border-radius: 99px; background: var(--soft); flex: none; }
-.who span { grid-area: n; white-space: nowrap; font-weight: 800; font-size: 13px; line-height: 1.25; }
+.who span { grid-area: n; white-space: nowrap; font-weight: 800; font-size: 15px; line-height: 1.25; }
 .who b { font-size: 30px; font-weight: 900; line-height: 1; grid-area: s; font-variant-numeric: tabular-nums; }
-#order { list-style: none; display: flex; align-items: center; gap: 3px; margin: 0 4px; padding: 0; }
-#order .bell { background: none; opacity: 1; }
-#order .bell svg { width: 24px; height: 24px; display: block; fill: var(--text); }
-#order li { width: 24px; height: 24px; border-radius: 99px; background: var(--soft); opacity: 0.35; }
-#order li img { width: 100%; height: 100%; display: block; }
-#order li.now { background: var(--hi); opacity: 1; width: 32px; height: 32px; }
-#order li.next { opacity: 1; }
+/* 点は、その人の色の札に。いま引く人の名前は、黄色 */
+.who b { justify-self: start; min-width: 46px; margin-top: 3px; padding: 2px 10px 3px; border-radius: 12px; background: var(--own); color: var(--on-hi); text-align: center; }
+#who1 b { justify-self: end; }
+.who span { justify-self: start; padding: 2px 9px; border-radius: 99px; }
+#who1 span { justify-self: end; }
+.who.now span { background: var(--hi); color: var(--on-hi); }
+#order { display: flex; align-items: center; gap: 5px; margin: 0 4px; font-size: 16px; font-weight: 800; line-height: 1; white-space: nowrap; }
+#order b { padding: 0 2px; font-size: 24px; font-weight: 900; }
+#order svg { width: 26px; height: 26px; display: block; fill: currentColor; }
+#order.ring svg { animation: ring 0.5s 3; }
+@keyframes ring { 25% { transform: rotate(16deg); } 75% { transform: rotate(-16deg); } }
 #foot { grid-area: foot; display: flex; align-items: center; gap: 10px; min-height: 68px; padding: 8px 12px 12px; }
-#msg { flex: 1; margin: 0; font-weight: 700; line-height: 1.45; }
+#msg { flex: 1; margin: 0; font-size: 17px; font-weight: 800; line-height: 1.4; }
 
 button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
 button:focus-visible { outline: 3px solid var(--hi); outline-offset: 2px; }
@@ -66,6 +70,8 @@ button:disabled { opacity: 0.4; cursor: default; }
 :is([data-screen='title'], [data-screen='pick']) :is(#bar, .who, #foot, #bed) { display: none; }
 [data-screen='title'] #title, [data-screen='pick'] #pick { grid-area: 1 / 1 / -1 / -1; }
 #title.poster { min-height: 0; }
+#title.poster .poster-head p { font-size: 20px; }
+@media (min-width: 700px) and (min-height: 700px) { #title.poster .poster-head p { font-size: 28px; } }
 #spot { position: fixed; pointer-events: none; visibility: hidden; }
 [data-screen='result'] #foot, [data-screen='result'] #order { display: none; }
 [data-screen='result'] #result { display: flex; grid-area: foot; }
@@ -88,7 +94,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 #result { flex-direction: column; gap: 6px; padding: 4px 16px 16px; }
 .r-head span { display: inline-block; }
 .r-head { margin: 0; font-size: 26px; font-weight: 900; line-height: 1.25; }
-.r-text { margin: 0; font-weight: 700; }
+.r-text { margin: 0; font-size: 18px; font-weight: 800; }
 #bells { width: 100%; height: 92px; }
 .row { display: flex; gap: 10px; }
 .row .btn { flex: 1; }
@@ -99,19 +105,21 @@ button:disabled { opacity: 0.4; cursor: default; }
 #sheet[hidden] { display: none; }
 .card { width: min(100%, 480px); padding: 20px; border-radius: 24px; background: var(--panel); color: var(--text); }
 .card h2 { margin: 0 0 8px; font-size: 20px; }
-.card ul { margin: 0 0 16px; padding: 0; list-style: none; display: grid; gap: 8px; line-height: 1.5; font-size: 14px; }
+.card ul { margin: 0 0 16px; padding: 0; list-style: none; display: grid; gap: 10px; line-height: 1.5; font-size: 17px; }
+rt { font-size: 0.6em; }
+#msg ruby { ruby-align: center; }
 .card .btn { width: 100%; }
 
 @media (max-height: 700px) and (max-aspect-ratio: 1/1) {
   .card { padding: 14px 16px; }
-  .card ul { gap: 5px; font-size: 13px; margin-bottom: 10px; }
+  .card ul { gap: 8px; font-size: 16px; margin-bottom: 12px; }
 }
 /* 大きな画面では、字も顔も大きく */
 @media (min-width: 700px) and (min-height: 700px) {
   #bar strong { font-size: 25px; }
-  #order li { width: 34px; height: 34px; }
-  #order li.now { width: 46px; height: 46px; }
-  #order .bell svg { width: 34px; height: 34px; }
+  #order { font-size: 23px; }
+  #order b { font-size: 36px; }
+  #order svg { width: 36px; height: 36px; }
   .who img { width: 64px; height: 64px; }
   .who span { font-size: 18px; }
   .who b { font-size: 46px; }
@@ -120,7 +128,10 @@ button:disabled { opacity: 0.4; cursor: default; }
   .btn { min-height: 64px; padding-inline: 28px; font-size: 20px; }
   .btn small { font-size: 15px; }
   .r-head { font-size: 36px; }
-  .r-text { font-size: 20px; }
+  .r-text { font-size: 25px; }
+  .card { width: min(100%, 640px); padding: 28px; }
+  .card h2 { font-size: 28px; }
+  .card ul { gap: 14px; margin-bottom: 24px; font-size: 22px; }
   #bells { height: 118px; }
   #pick h2 { font-size: 36px; }
   #rivals { width: min(100%, 720px); gap: 16px; grid-auto-rows: minmax(90px, 150px); }
@@ -141,6 +152,7 @@ button:disabled { opacity: 0.4; cursor: default; }
   #rivals { grid-template-columns: 1fr 1fr; width: min(100%, 960px); }
   [data-screen='result'] #result { grid-area: 3 / 1 / 4 / 2; padding: 12px 16px; gap: 10px; }
   .r-head { font-size: 23px; }
+  .r-text { font-size: 19px; }
   #msg { font-size: 18px; }
   #bells { height: 190px; }
   #result .row { flex-direction: column; margin-top: auto; }
@@ -156,7 +168,7 @@ button:disabled { opacity: 0.4; cursor: default; }
   .card ul { font-size: 13px; gap: 3px; margin-bottom: 8px; }
   .card { width: min(100%, 700px); padding: 12px 18px; }
 }
-@media (prefers-reduced-motion: reduce) { #app { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #app { transition: none; } #order.ring svg { animation: none; } }
 
 /* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
 body { word-break: auto-phrase; --ph: 1; }

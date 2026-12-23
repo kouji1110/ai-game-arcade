@@ -12,6 +12,8 @@ export const LIMIT = 0.84; // これより支えが弱いと、やぶれる
 const HOLD_IN = 0.45; // 体のこれだけが枠の中にないと、すべり落ちる（尾は枠にかけられる）
 const STAY = 0.26; // 紙が吸ったまま、もう動かない水
 const FLOW = 0.7; // 水が動く速さ
+const SPLASH = 8; // やぶって逃げる金魚のしぶきが、穴のまわり何ますまでぬらすか
+const SAG = 1; // 穴のぶんだけ、残りの紙もたるんで弱くなる
 export const KIDS_GOAL = 10; // こども向け: これだけすくったら、おしまい
 
 export function rng(seed) {
@@ -173,23 +175,25 @@ export function newPaper(seed) {
       way[y * N + x] = 0.35 + v * 1.15;
     }
   }
-  return { wet: new Float32Array(N * N), hole: new Uint8Array(N * N), way, flow: new Float32Array(N * N), moving: false, water: 0 };
+  return { wet: new Float32Array(N * N), hole: new Uint8Array(N * N), way, flow: new Float32Array(N * N), moving: false, slack: 0 };
 }
 /** 紙の強さ。かわいていれば1、しめると3割、ずぶぬれだと1割。穴は0。 */
 export const strength = (w) => (w < 0.05 ? 1 : 0.1 + Math.max(0, 1 - w) * 0.33);
+/** 穴があくと、紙ぜんたいの張りがなくなる。枠は、たるまない */
+const taut = (paper) => 1 - SAG * paper.slack;
 
 /** ここに、こうのせると、どれだけ支えられるか。 */
 export function hold(paper, laid) {
   const { cells, rest } = laid;
   const total = cells.length + rest;
-  let sum = rest;
+  let sum = 0;
   let gap = 0;
   for (const i of cells) {
     if (paper.hole[i]) gap++;
     else sum += strength(paper.wet[i]);
   }
   // 体のほとんどが穴の上なら、紙は素通りする
-  return { on: cells.length / total >= HOLD_IN && gap < cells.length * 0.55, hold: sum / total, share: cells.length / total };
+  return { on: cells.length / total >= HOLD_IN && gap < cells.length * 0.55, hold: (sum * taut(paper) + rest) / total, share: cells.length / total };
 }
 /** やぶれたわけ。いちばん多くかかっていたもの: 跡の上、にじんだ所、穴のふち */
 export function reason(paper, cells) {
@@ -256,8 +260,20 @@ export function tear(paper, cells) {
         }
     edge = next;
   }
-  // 裂け目は水を吸っている
-  for (const i of torn) for (const j of [i - 1, i + 1, i - N, i + N]) if (INSIDE[j] && !hole[j]) wet[j] = Math.max(wet[j], 0.85);
+  // 裂け目は水を吸っている。金魚があばれて、まわりにもしぶきがかかる（だから、やぶると高くつく）
+  const near = new Uint8Array(N * N);
+  let ring = torn;
+  for (let k = 0; k <= SPLASH && torn.length; k++) {
+    const next = [];
+    for (const i of ring)
+      for (const j of k % 2 ? [i - 1, i + 1, i - N, i + N, i - N - 1, i - N + 1, i + N - 1, i + N + 1] : [i - 1, i + 1, i - N, i + N]) {
+        if (near[j] || !INSIDE[j] || hole[j]) continue;
+        near[j] = 1;
+        wet[j] = Math.max(wet[j], k ? 0.62 - k * 0.025 : 0.85);
+        next.push(j);
+      }
+    ring = next;
+  }
   // 枠につながっているか
   const joined = new Uint8Array(N * N);
   const stack = [];
@@ -281,6 +297,7 @@ export function tear(paper, cells) {
   const fell = [];
   for (let i = 0; i < hole.length; i++) if (INSIDE[i] && !hole[i] && !joined[i]) fell.push(i);
   for (const i of fell) rip(i);
+  paper.slack = hole.reduce((a, b) => a + b, 0) / AREA;
   paper.moving = true;
   return { torn, fell };
 }
@@ -299,6 +316,7 @@ const MOLDS = Array.from({ length: 12 }, (_, i) => {
 });
 /** まだ、小さい金魚がのる所があるか（見つけた場所を返す）。 */
 export function room(paper, need = LIMIT + 0.02) {
+  const pull = taut(paper);
   const step = 6;
   for (let cy = step / 2; cy < N; cy += step)
     for (let cx = step / 2; cx < N; cx += step) {
@@ -313,7 +331,7 @@ export function room(paper, need = LIMIT + 0.02) {
           if (x < 0 || y < 0 || x >= N || y >= N || !INSIDE[i]) sum++;
           else {
             inn++;
-            if (!paper.hole[i]) sum += strength(paper.wet[i]);
+            if (!paper.hole[i]) sum += strength(paper.wet[i]) * pull;
           }
         }
         const n = MOLDS[m].length;
@@ -342,9 +360,9 @@ function hatch(g, kind, x, y, a) {
   return { id: g.ids++, kind, x, y, a, ta: a, bend: 0, phase: r() * 6, size: 0.95 + r() * 0.1, wag: 0.12, speed: KINDS[kind].speed, dart: 0, wait: 1 + r() * 2, look: Math.floor(r() * 1e6), state: 'swim', t: 0 };
 }
 /** 広さ w×h の舟。画面の形で変わる。 */
-export function open(seed, { w = 330, h = 620, kids = false } = {}) {
+export function open(seed, { w = 330, h = 620, kids = false, top = 8 } = {}) {
   const g = {
-    seed, kids, w, h, t: 0, ids: 1,
+    seed, kids, w, h, top, t: 0, ids: 1, // top: 画面の上の、おわんと数の下
     rand: rng(seed),
     paper: newPaper(seed),
     poi: { x: w / 2, y: h * 0.55, tx: w / 2, ty: h * 0.55, lift: 0, busy: 0 },
@@ -386,7 +404,7 @@ function swim(g, f, dt) {
   }
   const m = 34;
   const wx = f.x < m ? 1 : f.x > g.w - m ? -1 : 0;
-  const wy = f.y < m + 8 ? 1 : f.y > g.h - m ? -1 : 0;
+  const wy = f.y < g.top + m ? 1 : f.y > g.h - m ? -1 : 0;
   if (wx || wy) f.ta = Math.atan2(wy || Math.sin(f.a) * 0.4, wx || Math.cos(f.a) * 0.4);
   for (const o of g.fish) {
     if (o === f || o.state !== 'swim') continue;
@@ -429,6 +447,22 @@ export function above(g) {
     if (q.on) out.push({ f, laid, ...q, ok: g.kids || q.hold >= LIMIT });
   }
   return out;
+}
+/** この紙で、もう弱い所か（ぬれているか、穴） */
+export const weak = (paper, i) => paper.hole[i] > 0 || paper.wet[i] >= 0.05;
+/** この金魚が、紙のどこに来れば、のるか。いまの所にいちばん近い場所（紙のまん中から） */
+export function fits(g, f) {
+  const ox = f.x - g.poi.x;
+  const oy = f.y - g.poi.y;
+  for (let r = 10; r <= 140; r += 18)
+    for (let k = 0; k < 12; k++) {
+      const x = ox + Math.cos((k * Math.PI) / 6) * r;
+      const y = oy + Math.sin((k * Math.PI) / 6) * r;
+      if (x * x + y * y > 92 * 92) continue;
+      const q = hold(g.paper, lay({ ...f, x, y }, { x: 0, y: 0 }));
+      if (q.on && q.hold >= LIMIT + 0.05) return { x, y };
+    }
+  return null;
 }
 /** すくう。いま紙の上にいる金魚が、ぜんぶのってくる。 */
 export function scoop(g) {
@@ -553,11 +587,12 @@ function arrive(g) {
 export function fishShare(g) {
   return Math.round((g.got.reduce((s, q) => s + q.cells, 0) / AREA) * 100);
 }
-/** その人のすくい方。いちばん目立つものを1つ。 */
-export function habit(g) {
+/** 店のおじさんは、見ている。いちばん目立ったことを1つだけ言う。なければ null */
+export function seenBy(g) {
   const { got, scoops } = g;
-  if (!got.length) return null;
   const n = got.length;
+  if (g.lost >= 3 && g.lost >= n * 0.5) return `穴が${g.lost}つ。紙がたるんで、のらなくなったね`;
+  if (!n) return null;
   const rim = got.filter((q) => q.share < 0.86).length;
   const big = got.filter((q) => isBig(q.kind)).length;
   const packs = scoops.filter((s) => s.n > 1);
@@ -566,19 +601,16 @@ export function habit(g) {
   const time = got[n - 1].t;
   const mid = got.slice(0, 3).filter((q) => q.x * q.x + q.y * q.y < 38 * 38).length;
   const list = [
-    [g.lost >= 4 && g.lost >= n * 0.6, '穴をあけても、気にしない人', `やぶいた回数は${g.lost}回`],
-    [n >= 5 && most >= 3 && together >= n * 0.6, 'いっぺんに、すくう人', `いちばん多いときは、1回で${most}匹`],
-    [rim >= 4 && rim >= n * 0.5, 'ふちを使う、うまい人', `${n}匹のうち${rim}匹を、わくにかけてすくった`],
-    [g.lost === 0 && n >= 6, '一度も、やぶらない人', 'あいた穴は、0こ'],
-    [packs.length >= 2 && together >= n * 0.5, 'そろうまで、待てる人', `2匹いっぺんが、${packs.length}回`],
-    [big >= 3 && big >= n * 0.4, '大物が好きな人', `大きい金魚が${big}匹`],
-    [n >= 5 && time / n < 3.2, 'せっかちな人', `${Math.round(time)}秒で${n}匹`],
-    [n >= 4 && time / n > 9, 'じっくり待つ人', `1匹に、平均${Math.round(time / n)}秒`],
-    [mid >= 2, 'まんなかから使う人', 'はじめの3匹が、紙のまんなかを使った'],
-    [true, 'すなおに、すくう人', `${Math.round(time)}秒で${n}匹`],
+    [n >= 5 && most >= 3 && together >= n * 0.6, `いっぺんに${most}匹とは、よく待ったね`],
+    [rim >= 4 && rim >= n * 0.5, `${rim}匹も、わくに尾をかけていったね`],
+    [g.lost === 0 && n >= 6, `${n}匹で、穴が1つもないとはね`],
+    [packs.length >= 2 && together >= n * 0.5, `2匹そろうのを、${packs.length}回も待ったね`],
+    [big >= 3 && big >= n * 0.4, `大きいのを${big}匹。紙がよくもった`],
+    [n >= 5 && time / n < 3.2, `${Math.round(time)}秒で${n}匹。手が早いね`],
+    [n >= 4 && time / n > 9, `1匹に${Math.round(time / n)}秒。よく見ていたね`],
+    [mid >= 2, 'まんなかから使うと、早くなくなるよ'],
   ];
-  const [, name, why] = list.find(([ok]) => ok);
-  return { name, why };
+  return list.find(([ok]) => ok)?.[1] ?? null;
 }
 /** つぎに試すこと。まだ使っていない手を1つ。 */
 export function tip(g) {

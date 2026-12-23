@@ -1,4 +1,5 @@
 // ひなたねこ: 画面の動きと保存。問題づくりと答えの確かめは logic.js。
+import { FACE, LIGHTS, floor, meltOf } from './hinata.js';
 import { photoOfBoard, photoOfDay } from './photo.js';
 import { DAILY_LEVELS, conflicts, dailyPuzzle, endlessPuzzle, hash32, nextStep, params } from './logic.js';
 
@@ -275,6 +276,7 @@ function startPuzzle(p) {
   cur = { p, marks: new Array(n * n).fill(EMPTY), hist: [], elapsed: 0, hints: 0, solved: false, focus: -1, hint: -1, pop: -1, note: '' };
   $('timeBox').textContent = '0:00';
   board.classList.remove('solved');
+  delete app.dataset.done;
   board.setAttribute('viewBox', '-4 -4 ' + (n * CELL + 8) + ' ' + (n * CELL + 8));
   drawBase();
   renderBar();
@@ -310,7 +312,7 @@ function drawBase() {
   for (let i = 0; i < n * n; i++) {
     const r = (i / n) | 0;
     const c = i % n;
-    el('rect', { class: 'cell', x: c * CELL, y: r * CELL, width: CELL, height: CELL, fill: 'var(--r' + (p.regions[i] % 10) + ')' }, base);
+    el('rect', { class: 'cell', x: c * CELL, y: r * CELL, width: CELL, height: CELL, fill: LIGHTS[p.regions[i] % 10] }, base);
   }
   // ひなたの境目は太い線
   let d = '';
@@ -321,7 +323,7 @@ function drawBase() {
       if (r < n - 1 && p.regions[(r + 1) * n + c] !== g) d += 'M' + c * CELL + ' ' + (r + 1) * CELL + 'h' + CELL;
     }
   el('path', { class: 'wall', d }, base);
-  el('rect', { class: 'frame', x: 0, y: 0, width: n * CELL, height: n * CELL, rx: 6 }, base);
+  el('rect', { class: 'frame', x: 0, y: 0, width: n * CELL, height: n * CELL }, base);
   layers = { bad: el('g', {}, board), marks: el('g', {}, board), top: el('g', {}, board) };
 }
 function update() {
@@ -361,14 +363,18 @@ function update() {
   }
   layers.bad.innerHTML = hl;
   let h = '';
+  // 解けたら、どのねこも、自分のひなたの形いっぱいに伸びる
+  if (cur.solved) h += cats.map(melt).join('');
   for (let i = 0; i < n * n; i++) {
     const x = (i % n) * CELL;
     const y = ((i / n) | 0) * CELL;
     const m = cur.marks[i];
     if (m === CAT) {
       // 場所は外の g で決める。use の x・y で決めると、伸び縮みの中心が盤の左上になり、下の猫だけ大きくはねた（2026-12-23、訪問者の声）
-      h += '<g transform="translate(' + (x + 3) + ' ' + (y + 3) + ')"><use href="#neko" class="cat' + (bad.has(i) ? ' bad' : '') + (cur.pop === i ? ' pop' : '') + '" width="34" height="34"' + (cur.solved ? ' style="animation-delay:' + (-((i * 0.29) % 1.6)).toFixed(2) + 's"' : '') + '/></g>';
-      if (cur.solved) h += '<text class="zz" x="' + (x + 27) + '" y="' + (y + 11) + '" style="animation-delay:' + ((i * 0.37) % 2).toFixed(2) + 's">z</text>';
+      h += '<g transform="translate(' + (x + 1) + ' ' + (y + 1) + ')"><use href="#neko' + (cur.solved ? '-face' : bad.has(i) ? '-up' : '') + '" class="cat' + (bad.has(i) ? ' bad' : '') + (cur.pop === i ? ' pop' : '') + '" data-i="' + i + '" width="38" height="38"/></g>';
+      if (cur.solved) h += '<text class="zz" x="' + (x + 33) + '" y="' + (y + 14) + '" style="animation-delay:' + (0.8 + ((i * 0.37) % 2)).toFixed(2) + 's">z</text>';
+    } else if (cur.solved) {
+      continue;
     } else if (m === MARK) {
       h += '<path class="x" d="M' + (x + 14) + ' ' + (y + 14) + 'l12 12M' + (x + 26) + ' ' + (y + 14) + 'l-12 12"/>';
     } else if (blocked[i]) {
@@ -426,21 +432,33 @@ function update() {
   renderInfo(cats, bad);
   if (ok && !cur.solved) solve();
 }
+function melt(cell) {
+  const p = cur.p;
+  const at = (i) => [(i % p.n) * CELL + CELL / 2, ((i / p.n) | 0) * CELL + CELL / 2];
+  const m = meltOf(p.regions, p.n, cell);
+  const late = (d) => ' style="animation-delay:' + (0.1 + d * 0.09).toFixed(2) + 's"';
+  const [cx, cy] = at(cell);
+  let s = '<path class="fur" d="' + FACE.body + '" transform="translate(' + (cx - 19) + ' ' + (cy - 19) + ') scale(.95)"/>';
+  for (const [a, b, d] of m.line) s += '<path class="limb" pathLength="1" d="M' + at(a) + 'L' + at(b) + '"' + late(d) + '/>';
+  for (const [i, d] of m.fill) s += '<rect class="fur in" x="' + at(i)[0] + '" y="' + at(i)[1] + '" width="' + CELL + '" height="' + CELL + '"' + late(d) + '/>';
+  if (m.tail.length) s += '<path class="tail in" d="M' + m.tail.map((i) => at(i).map((v, k) => (k ? v + 7 : v))).join('L') + '"' + late(m.deep + 1) + '/>';
+  return '<g>' + s + '</g>';
+}
 /** ぶつかっている2匹の、わけを1つだけ言う。 */
 function whyBad(cats) {
   const n = cur.p.n;
   for (const [say, hit] of [
-    ['同じ色のひなたに、2匹います', (a, b) => cur.p.regions[a] === cur.p.regions[b]],
-    ['同じ横の列に、2匹います', (a, b) => ((a / n) | 0) === ((b / n) | 0)],
-    ['同じ縦の列に、2匹います', (a, b) => a % n === b % n],
-    ['となりあっています。ななめも、だめ', (a, b) => Math.abs(((a / n) | 0) - ((b / n) | 0)) <= 1 && Math.abs((a % n) - (b % n)) <= 1],
+    ['同じ色のひなたに2匹います', (a, b) => cur.p.regions[a] === cur.p.regions[b]],
+    ['同じ横の列に2匹います', (a, b) => ((a / n) | 0) === ((b / n) | 0)],
+    ['同じ縦の列に2匹います', (a, b) => a % n === b % n],
+    ['となりあっています。ななめもだめ', (a, b) => Math.abs(((a / n) | 0) - ((b / n) | 0)) <= 1 && Math.abs((a % n) - (b % n)) <= 1],
   ])
     if (cats.some((a, i) => cats.some((b, k) => k > i && hit(a, b)))) return say;
   return '';
 }
 function renderInfo(cats, bad) {
   const info = $('info');
-  if (cur.solved) info.textContent = 'みんな、ひなたで丸くなりました';
+  if (cur.solved) info.textContent = '';
   else if (cur.note) info.textContent = cur.note;
   else if (bad.size) info.textContent = whyBad(cats);
   else if (game.mode === 'first') info.textContent = lead().say;
@@ -655,6 +673,7 @@ function solve() {
   cur.hintArea = null;
   cur.note = '';
   board.classList.add('solved');
+  app.dataset.done = '';
   const t = Math.round(cur.elapsed / 1000);
   const result = { t, h: cur.hints };
   const g = game;
@@ -709,6 +728,7 @@ function closeSheet() {
   sheetOpen = false;
   onDismiss = null;
   sheet.hidden = true;
+  delete app.dataset.sheet;
   card.innerHTML = '';
   $('title').inert = false;
   $('play').inert = false;
@@ -716,7 +736,8 @@ function closeSheet() {
 function show(html, acts, opts) {
   const o = opts || {};
   card.innerHTML = html;
-  sheet.className = 'sheet' + (o.clear ? ' clear' : '');
+  sheet.className = 'sheet' + (o.clear ? ' clear' : '') + (o.cls ? ' ' + o.cls : '');
+  app.dataset.sheet = o.clear ? 'under' : 'full';
   sheet.hidden = false;
   card.scrollTop = 0;
   sheetOpen = true;
@@ -740,12 +761,13 @@ function dismiss() {
   closeSheet();
   f();
 }
-const statLine = (r) => '<p><span class="num">' + fmtClock(r.t) + '</span>' + (r.h ? '　ヒント' + r.h + '回' : '　ヒントなし') + '</p>';
+const statLine = (r) => '<p class="stat"><span class="num">' + fmtClock(r.t) + '</span>' + (r.h ? 'ヒント' + r.h + '回' : 'ヒントなし') + '</p>';
+const asleep = () => '<h2 id="sheetTitle">' + cur.p.n + '匹とも寝ました</h2>';
 function showSolved(result) {
   const g = game;
   if (g.mode === 'first')
     return show(
-      '<h2 id="sheetTitle">4匹とも、ねました</h2><p class="strong">どの列にも、どの色にも、1匹ずつ。<br />となりどうしは、だめ。</p><p>きまりは、これで全部です。</p>' +
+      asleep() + '<p class="strong">どの列にもどの色にも1匹ずつ。<br />となりどうしはだめ。きまりは、これで全部です。</p>' +
         '<div class="btns"><button class="btn primary" data-act="go">' + (g.go === startDaily ? '今日の問題へ' : '次の問題へ') + '</button></div>',
       { go: g.go },
       { clear: true },
@@ -754,7 +776,7 @@ function showSolved(result) {
     if (g.results.length >= 3) return dailyDone();
     const nx = sizeOf(DAILY_LEVELS[g.results.length]);
     return show(
-      '<h2 id="sheetTitle">解けました</h2>' + statLine(result) +
+      asleep() + statLine(result) +
         '<div class="btns"><button class="btn primary" data-act="next">次の問題へ（' + nx + '×' + nx + '）</button></div>',
       { next },
       { clear: true },
@@ -762,9 +784,8 @@ function showSolved(result) {
   }
   if (g.keep) {
     return show(
-      '<h2 id="sheetTitle">解けました</h2>' + statLine(result) + '<p class="strong">レベル' + g.level + 'で ' + g.cleared + '問目</p>' +
-        '<div class="btns"><button class="btn primary" data-act="next">次の問題へ（レベル' + g.level + 'のまま）</button>' +
-        '<button class="btn plain" data-act="title">ここでやめる</button></div>',
+      asleep() + statLine(result) + '<p class="strong">レベル' + g.level + 'で ' + g.cleared + '問目</p>' +
+        '<div class="btns row"><button class="btn" data-act="title">やめる</button><button class="btn primary" data-act="next">次の問題へ</button></div>',
       { next, title: goTitle },
       { clear: true },
     );
@@ -772,9 +793,8 @@ function showSolved(result) {
   const fresh = g.level > g.prevBest;
   const nx = sizeOf(g.level + 1);
   show(
-    '<h2 id="sheetTitle">Lv.' + g.level + ' 解けました</h2>' + statLine(result) + (fresh ? '<p class="strong">さいこう記録です</p>' : '') +
-      '<div class="btns"><button class="btn primary" data-act="next">Lv.' + (g.level + 1) + '（' + nx + '×' + nx + '）へ</button>' +
-      '<button class="btn plain" data-act="title">ここでやめる</button></div>',
+    asleep() + statLine(result) + '<p class="strong">Lv.' + g.level + (fresh ? '・さいこう記録です' : '') + '</p>' +
+      '<div class="btns row"><button class="btn" data-act="title">やめる</button><button class="btn primary" data-act="next">Lv.' + (g.level + 1) + 'へ（' + nx + '×' + nx + '）</button></div>',
     { next, title: goTitle },
     { clear: true },
   );
@@ -789,19 +809,27 @@ function dailyDone() {
   const md = parseInt(g.date.slice(5, 7), 10) + '/' + parseInt(g.date.slice(8, 10), 10);
   const hs = sum(rec, 'h');
   postResult('ひなたねこ ' + md + ' 今日の問題\n3問解きました・' + fmtClock(sum(rec, 't')) + (hs ? '・ヒント' + hs + '回' : '・ヒントなし') + (streak >= 2 ? '\n' + streak + '日続けています' : ''), g.boards && g.boards.length === shown.length ? () => photoOfDay(g.boards, shown, fmtClock) : null);
-  const tiles = shown
-    .map((r, i) => {
-      const n = sizeOf(DAILY_LEVELS[i]);
-      return '<div class="tile">' + n + '×' + n + '<b>' + fmtClock(r.t) + '</b>' + (r.h ? 'ヒント' + r.h + '回' : 'ヒントなし') + '</div>';
-    })
-    .join('');
   show(
-    '<h2 id="sheetTitle">今日の3問、解けました</h2><div class="tiles">' + tiles + '</div><p class="strong">合計 ' + fmtClock(sum(shown, 't')) + '</p>' +
-      (g.replay ? '<p>もう一度遊んだ結果です。記録は最初の1回のままです。</p>' : '') +
-      '<p class="strong">' + streakLine(streak) + '</p><p>あしたの問題は0時にかわります</p>' +
-      '<div class="btns"><button class="btn primary" data-act="endless">どんどん遊ぶ</button><button class="btn plain" data-act="title">はじめの画面へ</button></div>',
+    '<h2 id="sheetTitle">今日のねこは、みんな寝ました</h2>' + longCat(shown) + '<p class="sr">' + shown.map((r, i) => i + 1 + '問目 ' + fmtClock(r.t) + (r.h ? ' ヒント' + r.h + '回' : ' ヒントなし')).join('、') + '</p>' +
+      '<p class="stat"><span class="num">' + fmtClock(sum(shown, 't')) + '</span>3問の合計</p>' +
+      '<p>' + (g.replay ? 'もう一度遊んだ結果です。記録は最初の1回のままです。' : streakLine(streak) + '。') + '<br />あしたの問題は0時にかわります。</p>' +
+      '<div class="btns row"><button class="btn" data-act="title">はじめの画面へ</button><button class="btn primary" data-act="endless">どんどん遊ぶ</button></div>',
     { endless: startEndless, title: goTitle },
+    { cls: 'day' },
   );
+}
+/** 今日の終わり: 3枚の窓の光に、1匹の長いねこ。光の上に、1問ずつの時間。 */
+function longCat(shown) {
+  const pane = (r, i) => {
+    const x = i * 188;
+    const n = sizeOf(DAILY_LEVELS[i]);
+    return '<rect x="' + x + '" width="180" height="330" fill="' + LIGHTS[0] + '"/><path d="M' + x + ' 96h180M' + x + ' 206h180M' + x + ' 316h180" stroke="#f2a92e" stroke-width="4"/>' +
+      '<text x="' + (x + 90) + '" y="34" class="t-small">' + n + '×' + n + (r.h ? '・ヒント' + r.h : '') + '</text><text x="' + (x + 90) + '" y="86" class="t-big">' + fmtClock(r.t) + '</text>';
+  };
+  return '<svg class="longcat" viewBox="0 0 640 420" aria-hidden="true"><g transform="matrix(1 -.105 -.13 1 66 78)">' + shown.map(pane).join('') +
+    '<path class="fur" d="M44 150Q48 142 58 140L74 100 104 136H140L170 100 186 140H500Q546 140 546 186V270Q546 316 500 316H56Q10 316 10 270V190Q12 160 44 150Z"/><path class="pink" d="M72 128l6-15 13 17zM154 128l13-16 6 16z"/>' +
+    '<path class="line" stroke-width="5.500" d="M74 176q14 12 28 0M142 176q14 12 28 0"/><path class="pink" d="M114 194h16l-8 10z"/><path class="line" stroke-width="4" d="M122 204q-2 12-13 11M122 204q2 12 13 11M66 200l-38 3M68 212l-34 12M178 200l38 3M176 212l34 12"/>' +
+    '<path class="tail" stroke-width="6.500" d="M520 214Q524 292 470 294H250M214 262q30-10 60-3M388 262q28-9 56-3"/></g></svg>';
 }
 function confirmLeave() {
   show(
@@ -811,19 +839,32 @@ function confirmLeave() {
     { dismiss: () => {} },
   );
 }
+/** 遊び方の図: 1匹置くと、置けなくなるマス。 */
+function helpBoard() {
+  const R = [0, 0, 1, 1, 1, 0, 2, 2, 1, 3, 2, 2, 2, 3, 3, 4, 2, 4, 4, 3, 4, 4, 4, 4, 3];
+  const n = 5;
+  const cat = 11;
+  let s = '';
+  R.forEach((g, i) => (s += '<rect class="cell" x="' + (i % n) * CELL + '" y="' + ((i / n) | 0) * CELL + '" width="40" height="40" fill="' + LIGHTS[[0, 1, 3, 2, 5][g]] + '"/>'));
+  let d = '';
+  R.forEach((g, i) => {
+    const [x, y] = [(i % n) * CELL, ((i / n) | 0) * CELL];
+    if (i % n < n - 1 && R[i + 1] !== g) d += 'M' + (x + CELL) + ' ' + y + 'v40';
+    if (i < n * n - n && R[i + n] !== g) d += 'M' + x + ' ' + (y + CELL) + 'h40';
+    const [r, c, kr, kc] = [(i / n) | 0, i % n, (cat / n) | 0, cat % n];
+    if (i !== cat && (r === kr || c === kc || g === R[cat] || (Math.abs(r - kr) < 2 && Math.abs(c - kc) < 2))) s += '<path class="x" d="M' + (x + 14) + ' ' + (y + 14) + 'l12 12M' + (x + 26) + ' ' + (y + 14) + 'l-12 12"/>';
+  });
+  return '<svg class="board helpboard" viewBox="-3 -3 206 206" aria-hidden="true">' + s + '<path class="wall" d="' + d + '"/><rect class="frame" width="200" height="200"/><use href="#neko" class="cat" x="41" y="81" width="38" height="38"/></svg>';
+}
 function help() {
   show(
-    '<h2 id="sheetTitle">遊び方</h2><ul class="words">' +
-      '<li>盤は、色で分かれた<b>ひなた</b>でできています。ひなたの数と、横の列・縦の列の数は同じです。</li>' +
-      '<li>ねこを、<b>どの横の列にも・どの縦の列にも・どの色のひなたにも、1匹ずつ</b>置きます。</li>' +
-      '<li>ねこどうしは、<b>となりに置けません</b>。ななめにとなりあうのもだめです。</li>' +
-      '<li>マスを1回押すと <b>×</b>（ここにはいない、の印）、もう1回で <b>ねこ</b>、もう1回で空にもどります。</li>' +
-      '<li>押したまま<b>なぞる</b>と、× をまとめて付けられます。× のマスから始めてなぞると、× をまとめて消せます。</li>' +
-      '<li>「置けないマスの ×」を「自動でつく」にすると、ねこを置いたときに、そのねこのせいで置けなくなったマスに、うすい小さな × が自動でつきます。「自分でつける」にすると何も出ません。はじめの画面か、下のボタンで切りかえられます。</li>' +
-      '<li>答えは、どの問題もかならず1とおりです。当てずっぽうにしなくても、考えれば決まります。</li>' +
-      '<li>ヒントは、まちがいがあればそこを、なければ次に決まるマスを1つ、わけといっしょに教えます。今日の問題では1回10秒たします。</li>' +
-      '<li>キーボード：矢印キーでマスをえらぶ、Space で × → ねこ → 空、X で ×、Z もどす、R 最初から、H ヒント、M 音。</li>' +
-      '</ul><div class="btns row"><button class="btn" data-act="dots">' + (autoDots ? '× を自分でつける' : '× を自動でつける') + '</button><button class="btn primary" data-act="ok">とじる</button></div>',
+    '<h2 id="sheetTitle">遊び方</h2><div class="howto">' + helpBoard() + '<div><p class="strong">横の列にも、縦の列にも、色ちがいのひなたにも、ねこを1匹ずつ。</p><p class="strong">となりどうしはだめ。ななめもだめ。</p></div></div><ul class="words">' +
+      '<li><b>1回押す</b>×（ここにはいない印）</li><li><b>2回押す</b>ねこ。もう1回で空にもどる</li>' +
+      '<li><b>なぞる</b>× をまとめて付ける。× から始めると、まとめて消す</li>' +
+      '<li><b>× を自動で</b>ねこを置くと、置けなくなったマスにうすい × がつく</li>' +
+      '<li><b>ヒント</b>まちがいか、次に決まるマスを1つ、わけといっしょに。今日の問題では10秒たす</li>' +
+      '<li class="keys"><b>キーボード</b>矢印 マスをえらぶ、Space ×→ねこ→空、X ×、Z もどす、R 最初から、H ヒント、M 音</li>' +
+      '</ul><p>答えはかならず1とおり。考えれば決まります。</p><div class="btns row"><button class="btn" data-act="dots">' + (autoDots ? '× を自分でつける' : '× を自動でつける') + '</button><button class="btn primary" data-act="ok">とじる</button></div>',
     {
       ok: closeSheet,
       dots: () => {
@@ -834,7 +875,7 @@ function help() {
         if (cur) update();
       },
     },
-    { dismiss: () => {} },
+    { dismiss: () => {}, cls: 'long' },
   );
 }
 
@@ -914,6 +955,7 @@ setInterval(() => {
   lastTick = now;
   if (!cur || cur.solved || document.hidden || sheetOpen || app.dataset.screen !== 'play') return;
   cur.elapsed += Math.min(dt, 1000);
+  sunAt(cur.elapsed);
   $('timeBox').textContent = fmtClock(cur.elapsed / 1000);
   // 手が止まっていたら、指をもう一度出す
   if (game.mode === 'first' && !drag && !cur.nudged && cur.leadCats >= 2 && lead().cell >= 0) {
@@ -925,18 +967,41 @@ document.addEventListener('visibilitychange', () => {
   lastTick = performance.now();
 });
 
+// ---------- 板の間と、床を動いていく日ざし ----------
+/** 遊んでいるあいだに、日ざしが床を左から右へ動く。20分で、はしからはしまで。 */
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+function sunAt(ms) {
+  if (still.matches && ms) return;
+  const k = Math.min(1, ms / 1200000);
+  $('sun').style.transform = 'translateX(' + (-8 + k * 78).toFixed(2) + 'vw) skewX(' + (-24 + k * 40).toFixed(1) + 'deg)';
+}
+function paintFloor() {
+  const cv = $('floor');
+  const w = Math.min(1600, window.innerWidth);
+  const h = Math.min(1600, window.innerHeight);
+  if (cv.width === w && cv.height >= h) return;
+  cv.width = w;
+  cv.height = h;
+  floor(cv.getContext('2d'), w, h, Math.max(64, Math.min(110, w * 0.19)));
+}
+
 // ---------- 大きさを窓に合わせる ----------
 function layout() {
   if (!cur) return;
   const wrap = $('boardwrap');
-  const w = wrap.clientWidth - 16;
-  const h = wrap.clientHeight - 16;
+  const w = wrap.clientWidth;
+  const h = wrap.clientHeight - 8;
   if (w <= 0 || h <= 0) return;
-  const s = Math.min(w, h, 640);
+  const s = Math.min(w, h, 760);
   board.style.width = Math.floor(s) + 'px';
   board.style.height = Math.floor(s) + 'px';
 }
-window.addEventListener('resize', layout);
+window.addEventListener('resize', () => {
+  layout();
+  paintFloor();
+});
+paintFloor();
+sunAt(0);
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 renderTitle();
 publishRecord();

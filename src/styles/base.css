@@ -164,6 +164,11 @@ main:focus {
   }
 }
 
+/* While one page turns into the next, its picture lies over everything: a finger goes through it to the page. */
+::view-transition {
+  pointer-events: none;
+}
+
 /* The old page fades out first, then the new one fades in, so the two pages' text never sit on top
    of each other (a plain crossfade made the end of one chapter and the title of the next overlap). */
 ::view-transition-old(root) {

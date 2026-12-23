@@ -6,6 +6,7 @@ interface Paper {
   wet: Float32Array;
   hole: Uint8Array;
   moving: boolean;
+  slack: number;
 }
 interface Laid {
   cells: number[];
@@ -23,7 +24,7 @@ interface Game {
   spot: unknown;
   events: { k: string }[];
 }
-const { INSIDE, KIDS_GOAL, KINDS, LIMIT, N, dry, habit, kanji, soak, strength, tear, tip, uncle } = logic;
+const { INSIDE, KIDS_GOAL, KINDS, LIMIT, N, dry, kanji, seenBy, soak, strength, tear, tip, uncle } = logic;
 const newPaper = logic.newPaper as unknown as (seed: number) => Paper;
 const lay = logic.lay as unknown as (f: Fish, poi: { x: number; y: number }) => Laid;
 const hold = logic.hold as unknown as (p: Paper, l: Laid) => { on: boolean; hold: number; share: number };
@@ -94,6 +95,80 @@ describe('ぬれる紙', () => {
     const { fell } = tear(q, ring);
     expect(fell.length).toBeGreaterThan(1000);
   });
+});
+
+describe('やぶると、高くつく', () => {
+  it('the fish that gets away wets the paper round the hole, and the rest hangs slack', () => {
+    const p = newPaper(3);
+    const l = lay(koaka(), O);
+    soak(p, l.cells);
+    const wet = wetCells(p);
+    tear(p, l.cells);
+    expect(p.wet.every((w, i) => !p.hole[i] || w === 0)).toBe(true);
+    expect(wetCells(p)).toBeGreaterThan(wet * 1.5);
+    // はなれた、かわいた所も、穴のぶんだけ弱い。枠にかけた金魚は、あまり変わらない
+    const far = hold(p, lay(koaka({ y: 62 }), O)).hold;
+    expect(far).toBeCloseTo(1 - p.slack, 5);
+    expect(hold(p, lay(koaka({ x: 74, a: Math.PI, y: 40 }), O)).hold).toBeGreaterThan(far);
+  });
+
+  it('the dotted outline is a place where that very fish can be lifted, and near', () => {
+    const fits = logic.fits as unknown as (g: Game, f: Fish) => { x: number; y: number } | null;
+    const g = open(2);
+    put(g, {});
+    scoop(g);
+    run(g, 1.3);
+    put(g, { a: 0.4 });
+    expect(above(g)[0]!.ok).toBe(false);
+    const at = fits(g, g.fish[0]!)!;
+    expect(Math.hypot(at.x, at.y)).toBeLessThan(70);
+    put(g, { a: 0.4, ...at });
+    expect(above(g)[0]!.ok).toBe(true);
+    // もう、どこにものらない紙では、なにも出さない
+    g.paper.wet.fill(1);
+    expect(fits(g, g.fish[0]!)).toBeNull();
+  });
+
+  /** いちばん近い金魚の上へ行って、はなすだけ。「やぶれる」の札は見ない。 */
+  function careless(seed: number) {
+    const g = open(seed, { w: 326, h: 705 });
+    let wait = 0.8;
+    while (!g.over && g.t < 200) {
+      step(g, 1 / 20);
+      wait -= 1 / 20;
+      if (g.poi.busy > 0 || wait > 0) continue;
+      const d = (f: Fish) => Math.hypot(f.x - g.poi.x, f.y - g.poi.y);
+      const f = g.fish.filter((o) => o.state === 'swim').sort((a, b) => d(a) - d(b))[0];
+      g.poi.tx = f.x;
+      g.poi.ty = f.y;
+      if (d(f) > 14) continue;
+      scoop(g);
+      wait = 0.35;
+    }
+    return g;
+  }
+  /** 4秒に1匹、かわいた所だけに、小さい金魚をのせる。 */
+  function choosy(seed: number) {
+    const g = open(seed, { w: 326, h: 705 });
+    while (!g.over) {
+      const at = room(g.paper);
+      if (at) {
+        put(g, { ...at, size: 0.96, wag: 0 });
+        scoop(g);
+      }
+      run(g, 4);
+    }
+    return g;
+  }
+  it('letting go over whatever swims nearest gets less than half of what choosing dry spots gets', () => {
+    const middle = (list: Game[]) => list.map((g) => g.got.length).sort((a, b) => a - b)[Math.floor(list.length / 2)];
+    const rough = [1, 2, 3, 4, 5, 6, 7].map(careless);
+    const nice = [1, 2, 3, 4, 5].map(choosy);
+    expect(rough.every((g) => g.over && g.lost >= 3)).toBe(true);
+    expect(nice.reduce((a, g) => a + g.lost, 0)).toBeLessThanOrEqual(1);
+    expect(middle(rough)).toBeLessThanOrEqual(5);
+    expect(middle(nice)).toBeGreaterThanOrEqual(middle(rough) * 2);
+  }, 60000);
 });
 
 describe('のせる場所', () => {
@@ -207,12 +282,14 @@ describe('終わりのことば', () => {
   const game = (o: object) => ({ got: [], scoops: [], lost: 0, ...o }) as never;
   const one = (n: number) => got(n).map((q) => ({ t: q.t, n: 1, torn: 0 }));
 
-  it('names the way this sheet was used', () => {
-    expect(habit(game({}))).toBeNull();
-    expect(habit(game({ got: got(8, { share: 0.6 }), scoops: one(8) }))!.name).toContain('ふち');
-    expect(habit(game({ got: got(8), scoops: one(8), lost: 9 }))!.name).toContain('穴');
-    expect(habit(game({ got: got(8), scoops: one(8) }))!.name).toContain('やぶらない');
-    expect(habit(game({ got: got(6), scoops: [{ t: 1, n: 3, torn: 0 }, { t: 2, n: 3, torn: 0 }], lost: 1 }))!.name).toContain('いっぺん');
+  it('the man of the stall says one thing he really saw', () => {
+    expect(seenBy(game({}))).toBeNull();
+    expect(seenBy(game({ got: got(8, { share: 0.6 }), scoops: one(8) }))).toBe('8匹も、わくに尾をかけていったね');
+    expect(seenBy(game({ got: got(8), scoops: one(8), lost: 9 }))).toContain('穴が9つ');
+    expect(seenBy(game({ got: got(8), scoops: one(8) }))).toContain('穴が1つもない');
+    expect(seenBy(game({ got: got(6), scoops: [{ t: 1, n: 3, torn: 0 }, { t: 2, n: 3, torn: 0 }], lost: 1 }))).toContain('いっぺんに3匹');
+    // これといったことがなければ、だまっている（かわりに、数のことを言う）
+    expect(seenBy(game({ got: got(3), scoops: one(3), lost: 1 }))).toBeNull();
     for (const f of [tip(game({})), tip(game({ got: got(8), scoops: one(8) }))]) expect(f.length).toBeLessThan(40);
   });
 

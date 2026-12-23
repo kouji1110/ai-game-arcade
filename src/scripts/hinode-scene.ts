@@ -1,4 +1,4 @@
-/** The two pictures of 「初日の出を、2回見る」: what the eye sees, and the same moment from the side. */
+/** The two pictures of 「初日の出を2回見る」: what the eye sees, and the same moment from the side. */
 import { DIP, LIE, STAND, TOWER, WATCH, inLight, lightOf, topOf, type Run } from '../lib/hinode';
 
 const SKY = ['#23315c', '#46508a', '#8f6f93', '#d58d7b', '#f3b46d'];

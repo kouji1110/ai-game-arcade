@@ -33,14 +33,18 @@ describe('swipes on a phone scroll the page', () => {
     const touch = css.slice(css.indexOf('@media (hover: none) and (pointer: coarse)'));
     expect(touch).toMatch(/\.play-layer\s*\{[^}]*position:\s*fixed/);
     expect(touch).toMatch(/\.play-layer\s*\{[^}]*visibility:\s*hidden/);
+    // Closed, it does not lie over the page.
+    expect(touch).toMatch(/\.play-layer\s*\{[^}]*transform:\s*translateX\(-120vw\)/);
   });
 
-  it('lets a finger reach a gallery work only after 「絵にさわる」', () => {
+  it('keeps a gallery work from taking a swipe: the finger is its own only over the whole screen', () => {
     const css = read('src/styles/gallery.css');
     expect(css).toMatch(/\.daily-print-stage iframe\s*\{[^}]*pointer-events:\s*none/);
     const touch = css.slice(css.indexOf('@media (hover: none) and (pointer: coarse)'));
-    expect(touch).toMatch(/\.art-stage:not\(\.touching, :fullscreen\) iframe\s*\{[^}]*pointer-events:\s*none/);
-    expect(read('src/pages/gallery/[slug].astro')).toContain('id="art-touch"');
+    expect(touch).toMatch(/\.art-stage:not\(\.is-open, :fullscreen\) iframe\s*\{[^}]*pointer-events:\s*none/);
+    expect(touch).toMatch(/\.art-stage\s*\{[^}]*touch-action:\s*pan-y/);
+    expect(css).toMatch(/\.art-stage\.is-open\s*\{[^}]*position:\s*fixed/);
+    expect(read('src/pages/gallery/[slug].astro')).toContain('id="art-open"');
   });
 
   it('has no other box that scrolls up and down on its own', () => {
@@ -48,6 +52,14 @@ describe('swipes on a phone scroll the page', () => {
       const found = [...read(file).matchAll(/overflow(-y)?:\s*(auto|scroll)/g)].length;
       const allowed = OWN_SCROLL[file] ? 1 : 0;
       expect(found, `${file}: add it to OWN_SCROLL with the reason, or let the page scroll`).toBe(allowed);
+    }
+  });
+
+  it('lets a row that slides sideways slide sideways only', () => {
+    // Without `overflow-y`, the browser makes it `auto`: one pixel too much, and an iPhone keeps the swipe in the row.
+    for (const file of sources) {
+      const rows = [...read(file).matchAll(/overflow-x:\s*(?:auto|scroll);\s*([^;}]*)/g)].map((m) => m[1]);
+      expect(rows.filter((next) => !/^overflow-y:\s*hidden/.test(next!)), file).toEqual([]);
     }
   });
 

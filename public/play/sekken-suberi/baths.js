@@ -1,5 +1,6 @@
 /*
  * 銭湯の間取り。床は 300×450、奥（y=0）が湯船。
+ * goal: 石けん1個で、何人すべらせたら目標に届くか（scripts/sekken-goal.mjs で測って決めた）。
  * people: at（立っている所）か route（歩く道、はしで折りかえす。ring なら輪）。look は draw.js の LOOKS の番号。
  */
 const S = [150, 424];
@@ -7,7 +8,7 @@ const TUB = [[0, 0, 300, 64]];
 
 export const BATHS = [
   {
-    name: '朝湯', line: 'まだ、7人しかいない。', start: S, tubs: TUB,
+    name: '朝湯', goal: 5, line: 'まだ、7人しかいない。', start: S, tubs: TUB,
     people: [
       { kind: 'otona', at: [150, 300], look: 0 },
       { kind: 'otona', at: [112, 236], look: 1 },
@@ -19,7 +20,7 @@ export const BATHS = [
     ],
   },
   {
-    name: '桶の山', line: 'さわると、くずれる。', start: S, tubs: TUB, piles: [[150, 250, 8]],
+    name: '桶の山', goal: 6, line: 'さわると、くずれる。', start: S, tubs: TUB, piles: [[150, 250, 8]],
     people: [
       { kind: 'otona', at: [84, 312], look: 1 },
       { kind: 'otona', at: [216, 312], look: 7 },
@@ -32,7 +33,7 @@ export const BATHS = [
     ],
   },
   {
-    name: '走る子', line: '「走らない！」と、3回言われている。', start: S, tubs: TUB,
+    name: '走る子', goal: 7, line: '「走らない！」と、3回言われている。', start: S, tubs: TUB,
     people: [
       { kind: 'kodomo', route: [[50, 330], [250, 330], [250, 200], [50, 200]], ring: true, speed: 92, look: 8 },
       { kind: 'kodomo', route: [[250, 200], [50, 200], [50, 330], [250, 330]], ring: true, speed: 92, look: 9 },
@@ -46,7 +47,7 @@ export const BATHS = [
     ],
   },
   {
-    name: '桶を運ぶ人', line: 'いちどに5つ、運びたい。', start: S, tubs: TUB,
+    name: '桶を運ぶ人', goal: 8, line: 'いちどに5つ、運びたい。', start: S, tubs: TUB,
     people: [
       { kind: 'oke', route: [[40, 290], [260, 290]], speed: 40, look: 11 },
       { kind: 'otona', at: [150, 340], look: 7 },
@@ -60,7 +61,7 @@ export const BATHS = [
     ],
   },
   {
-    name: '湯船のふち', line: '落ちると、大きな波が立つ。', start: S, tubs: TUB,
+    name: '湯船のふち', goal: 8, line: '落ちると、大きな波が立つ。', start: S, tubs: TUB,
     people: [
       { kind: 'otona', at: [34, 96], look: 0 },
       { kind: 'otona', at: [82, 92], look: 6 },
@@ -74,7 +75,7 @@ export const BATHS = [
     ],
   },
   {
-    name: 'こぼれたシャンプー', line: '泡の上では、もっと速くなる。', start: S, tubs: TUB, awa: [[90, 250, 40], [214, 170, 40]],
+    name: 'こぼれたシャンプー', goal: 8, line: '泡の上では、もっと速くなる。', start: S, tubs: TUB, awa: [[90, 250, 40], [214, 170, 40]],
     people: [
       { kind: 'otona', at: [90, 332], look: 6 },
       { kind: 'kodomo', route: [[40, 200], [260, 300]], speed: 84, look: 8 },
@@ -89,7 +90,7 @@ export const BATHS = [
     ],
   },
   {
-    name: 'おすもうさん', line: '人がぶつかっても、びくともしない。', start: S, tubs: TUB,
+    name: 'おすもうさん', goal: 7, line: '人がぶつかっても、びくともしない。', start: S, tubs: TUB,
     people: [
       { kind: 'sumo', at: [150, 236], look: 10 },
       { kind: 'otona', at: [84, 324], look: 1 },
@@ -104,7 +105,7 @@ export const BATHS = [
     ],
   },
   {
-    name: '洗い場', line: 'しきりの向こうに、4人ずつ。', start: S, tubs: TUB, shikiri: [[0, 196, 74, 7], [0, 280, 74, 7], [226, 196, 74, 7], [226, 280, 74, 7]],
+    name: '洗い場', goal: 7, line: 'しきりの向こうに、4人ずつ。', start: S, tubs: TUB, shikiri: [[0, 196, 74, 7], [0, 280, 74, 7], [226, 196, 74, 7], [226, 280, 74, 7]],
     people: [
       { kind: 'otona', sit: 1, at: [24, 236], look: 0 },
       { kind: 'otona', sit: 1, at: [24, 320], look: 3 },
@@ -119,7 +120,7 @@ export const BATHS = [
     ],
   },
   {
-    name: '部長が来た日', line: 'カメは、すべらない。目をはなすと、動く。', start: S, tubs: TUB, kame: [[150, 300], [84, 210], [216, 180], [150, 130]], piles: [[56, 330, 6], [244, 330, 6]],
+    name: '部長が来た日', goal: 8, line: 'カメは、すべらない。目をはなすと、動く。', start: S, tubs: TUB, kame: [[150, 300], [84, 210], [216, 180], [150, 130]], piles: [[56, 330, 6], [244, 330, 6]],
     people: [
       { kind: 'otona', at: [100, 270], look: 13 },
       { kind: 'otona', at: [200, 270], look: 0 },
@@ -134,7 +135,7 @@ export const BATHS = [
     ],
   },
   {
-    name: '足ふきマット', line: 'マットの上では、すぐ止まる。', start: S, tubs: TUB, mats: [[120, 214, 60, 60]], posts: [[60, 280, 13], [240, 280, 13]],
+    name: '足ふきマット', goal: 7, line: 'マットの上では、すぐ止まる。', start: S, tubs: TUB, mats: [[120, 214, 60, 60]], posts: [[60, 280, 13], [240, 280, 13]],
     people: [
       { kind: 'otona', at: [150, 244], look: 0 },
       { kind: 'otona', at: [100, 330], look: 4 },
@@ -150,51 +151,53 @@ export const BATHS = [
     ],
   },
   {
-    name: '日曜の夕方5時', line: '18人。もう、入れない。', start: S, tubs: TUB, piles: [[150, 200, 7]],
+    // 板のしきりが、奥と手前を分ける。すきまは2つ
+    name: '日曜の夕方5時', goal: 13, line: '18人。もう、入れない。', start: S, tubs: TUB, piles: [[150, 228, 7]], shikiri: [[0, 184, 70, 7], [116, 184, 68, 7], [230, 184, 70, 7]],
     people: [
-      { kind: 'sumo', at: [226, 150], look: 10 },
+      { kind: 'sumo', at: [230, 148], look: 10 },
       { kind: 'otona', at: [40, 340], look: 0 },
-      { kind: 'otona', at: [100, 330], look: 1 },
-      { kind: 'otona', at: [204, 330], look: 13 },
+      { kind: 'otona', at: [100, 326], look: 1 },
+      { kind: 'otona', at: [204, 326], look: 13 },
       { kind: 'otona', at: [262, 340], look: 4 },
       { kind: 'kodomo', route: [[40, 290], [260, 290]], speed: 86, look: 8 },
-      { kind: 'kodomo', route: [[260, 254], [40, 254]], speed: 78, look: 9 },
-      { kind: 'toshiyori', at: [30, 210], look: 2 },
-      { kind: 'otona', at: [84, 206], look: 7 },
-      { kind: 'otona', at: [212, 216], look: 3 },
-      { kind: 'toshiyori', at: [272, 212], look: 5 },
+      { kind: 'kodomo', route: [[260, 258], [40, 258]], speed: 78, look: 9 },
+      { kind: 'toshiyori', at: [30, 222], look: 2 },
+      { kind: 'otona', at: [88, 222], look: 7 },
+      { kind: 'otona', at: [212, 222], look: 3 },
+      { kind: 'toshiyori', at: [270, 222], look: 5 },
       { kind: 'otona', at: [58, 150], look: 6 },
-      { kind: 'otona', at: [112, 146], look: 12 },
-      { kind: 'otona', at: [168, 146], look: 0 },
-      { kind: 'otona', at: [30, 98], look: 13 },
-      { kind: 'otona', at: [94, 94], look: 4 },
-      { kind: 'toshiyori', at: [152, 96], look: 2 },
-      { kind: 'otona', at: [270, 94], look: 1 },
+      { kind: 'otona', at: [112, 150], look: 12 },
+      { kind: 'otona', at: [168, 150], look: 0 },
+      { kind: 'otona', at: [30, 100], look: 13 },
+      { kind: 'otona', at: [94, 96], look: 4 },
+      { kind: 'toshiyori', at: [152, 98], look: 2 },
+      { kind: 'otona', at: [270, 96], look: 1 },
     ],
   },
   {
-    name: '大みそかの夜', line: '町じゅうが来ている。', start: S, tubs: TUB, piles: [[52, 296, 6], [248, 296, 6]], awa: [[150, 180, 38]], kame: [[150, 330], [110, 240], [200, 230], [150, 120]],
+    // 縦のしきりで、3つに分かれている。まっすぐ行くと、まん中の人しかすべらない
+    name: '大みそかの夜', goal: 15, line: '町じゅうが来ている。', start: S, tubs: TUB, piles: [[52, 322, 6], [248, 322, 6]], awa: [[150, 180, 38]], kame: [[150, 330], [146, 306], [156, 352]], shikiri: [[96, 124, 7, 176], [197, 124, 7, 176]],
     people: [
-      { kind: 'sumo', at: [84, 236], look: 10 },
-      { kind: 'sumo', at: [216, 236], look: 10 },
-      { kind: 'oke', route: [[40, 338], [120, 338]], speed: 26, look: 11 },
+      { kind: 'sumo', at: [48, 236], look: 10 },
+      { kind: 'sumo', at: [250, 138], look: 10 },
+      { kind: 'oke', route: [[118, 212], [182, 212]], speed: 20, look: 11 },
       { kind: 'otona', at: [200, 344], look: 0 },
-      { kind: 'otona', at: [262, 344], look: 1 },
-      { kind: 'otona', at: [106, 288], look: 13 },
-      { kind: 'otona', at: [194, 288], look: 4 },
+      { kind: 'otona', at: [274, 372], look: 1 },
+      { kind: 'otona', at: [100, 352], look: 13 },
+      { kind: 'otona', at: [24, 372], look: 4 },
       { kind: 'otona', at: [150, 262], look: 7 },
-      { kind: 'toshiyori', at: [28, 232], look: 2 },
-      { kind: 'toshiyori', at: [272, 232], look: 5 },
-      { kind: 'kodomo', route: [[34, 184], [266, 184]], speed: 84, look: 8 },
-      { kind: 'kodomo', route: [[266, 154], [34, 154]], speed: 74, look: 9 },
-      { kind: 'otona', at: [30, 128], look: 3 },
-      { kind: 'otona', at: [84, 124], look: 6 },
-      { kind: 'otona', at: [212, 124], look: 12 },
-      { kind: 'otona', at: [268, 124], look: 13 },
-      { kind: 'otona', at: [54, 92], look: 0 },
-      { kind: 'otona', at: [116, 92], look: 4 },
-      { kind: 'toshiyori', at: [182, 92], look: 5 },
-      { kind: 'otona', at: [242, 90], look: 7 },
+      { kind: 'toshiyori', at: [24, 284], look: 2 },
+      { kind: 'toshiyori', at: [276, 262], look: 5 },
+      { kind: 'kodomo', route: [[24, 90], [276, 90]], speed: 84, look: 8 },
+      { kind: 'kodomo', route: [[118, 166], [182, 166]], speed: 50, look: 9 },
+      { kind: 'otona', at: [26, 182], look: 3 },
+      { kind: 'otona', at: [74, 160], look: 6 },
+      { kind: 'otona', at: [222, 194], look: 12 },
+      { kind: 'otona', at: [276, 194], look: 13 },
+      { kind: 'otona', at: [32, 132], look: 0 },
+      { kind: 'otona', at: [122, 126], look: 4 },
+      { kind: 'toshiyori', at: [178, 126], look: 5 },
+      { kind: 'otona', at: [224, 254], look: 7 },
     ],
   },
 ];

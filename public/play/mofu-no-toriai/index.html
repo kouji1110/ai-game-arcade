@@ -16,7 +16,7 @@
       <header id="bar">
         <button class="icon" id="home" aria-label="やめて、はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
         <strong id="clock"></strong>
-        <ol id="order" aria-label="この1時間の、引く順番"></ol>
+        <p id="order"></p>
         <button class="icon" id="sound" aria-pressed="true" aria-label="音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg></button>
         <button class="icon" id="help" aria-label="遊び方"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 9.3a2.9 2.9 0 1 1 4.6 2.4c-1 .7-1.8 1.3-1.8 2.6" /><path d="M12 17.6v.1" /></svg></button>
       </header>
@@ -26,7 +26,7 @@
 
       <footer id="foot">
         <p id="msg" role="status" aria-live="polite"></p>
-        <button class="btn" id="roll">ねがえり<small>1回だけ</small></button>
+        <button class="btn" id="roll">ぜんぶ引く<small>1回だけ</small></button>
       </footer>
 
       <section class="poster hung" id="title" aria-label="はじめの画面" style="--sheet: #0f2a23; --sheet-ink: #ffffff">
@@ -39,7 +39,7 @@
           <button class="poster-btn main" id="go"><b>はじめる</b><span id="goNote"></span></button>
           <button class="poster-btn" id="two"><b>2人で</b><span>この1台で、かわりばんこ</span></button>
           <div class="poster-row">
-            <button class="poster-link" id="goPick">だれと寝る？</button>
+            <button class="poster-link" id="goPick">だれと ねる？</button>
             <button class="poster-link" id="goHelp">遊び方</button>
           </div>
         </div>
@@ -48,7 +48,7 @@
       <section id="pick" aria-labelledby="pTitle">
         <header>
           <button class="icon" id="pHome" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
-          <h2 id="pTitle">だれと寝る？</h2>
+          <h2 id="pTitle">だれと ねる？</h2>
         </header>
         <div id="rivals" role="group" aria-label="今夜いっしょに寝る人"></div>
       </section>
@@ -58,8 +58,8 @@
         <p class="r-text" id="rText"></p>
         <canvas id="bells" role="img" aria-label="1時間ごとの毛布の形"></canvas>
         <div class="row">
-          <button class="btn" id="rHome">ほかの人と寝る</button>
-          <button class="btn main" id="rAgain">もう一晩</button>
+          <button class="btn" id="rHome">ほかの人と</button>
+          <button class="btn main" id="rAgain">もう1回</button>
         </div>
       </section>
 
@@ -69,9 +69,10 @@
         <div class="card" role="dialog" aria-modal="true" aria-labelledby="hTitle">
           <h2 id="hTitle">遊び方</h2>
           <ul>
-            <li><b>毛布を押す</b>と、そこを自分のほうへ引きます。布なので、となりもついてきます。</li>
-            <li>2回ずつ引いたら、時計が鳴ります。そのときの<b>黄色い数字</b>が点になります。まんなかより少しでも来ていれば、もらえます。</li>
-            <li><b>ねこの下</b>と、<b>あいての手がある所</b>は、引けません。ねこは時計が鳴ると、足あとの所へ行きます。</li>
+            <li><ruby>毛布<rt>もうふ</rt></ruby>の<b>おした所</b>を、引く。となりもついてくる。</li>
+            <li>2回ずつ引くと、時計が鳴る。自分のほうへ来ている所が、<b>自分の点</b>。</li>
+            <li><b>ねこの所</b>と、<b>あいての手がある所</b>は、引けない。</li>
+            <li>朝の5時に、点の多いほうが勝ち。</li>
           </ul>
           <button class="btn main" id="hClose">とじる</button>
         </div>

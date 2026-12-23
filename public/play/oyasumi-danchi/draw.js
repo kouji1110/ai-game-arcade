@@ -358,13 +358,24 @@ function face(c, who, mood, open, t, r, cut) {
     }
     c.stroke();
   } else {
-    const blink = Math.sin(t * 1.3) > 0.985;
-    const big = who === 'eiga' || mood === 'gaman' ? 4 : 2.7;
+    const blink = mood !== 'alert' && Math.sin(t * 1.3) > 0.985;
+    const big = mood === 'alert' ? 5.2 : who === 'eiga' || mood === 'gaman' ? 4 : 2.7;
     for (const q of [-1, 1]) {
       c.moveTo(q * ex + big, -1);
       c.ellipse(q * ex, -1, big, blink ? 0.6 : big, 0, 0, 7);
     }
     c.fill();
+    if (mood === 'alert') {
+      // まんまるの目
+      c.fillStyle = NAVY;
+      c.beginPath();
+      for (const q of [-1, 1]) {
+        c.moveTo(q * ex + 2.3, -1.6);
+        c.arc(q * ex, -1.6, 2.3, 0, 7);
+      }
+      c.fill();
+      c.fillStyle = cut;
+    }
   }
   if (who === 'jii') {
     c.lineWidth = 1.5;
@@ -389,6 +400,10 @@ function face(c, who, mood, open, t, r, cut) {
     c.moveTo(-5, 7);
     for (let i = 1; i <= 4; i++) c.lineTo(-5 + i * 2.5, i % 2 ? 5 : 8);
     c.stroke();
+  } else if (mood === 'alert' && who !== 'baby') {
+    c.beginPath();
+    c.ellipse(0, 9, 2.6, 1.2, 0, 0, 7);
+    c.fill();
   } else if (who === 'baby') {
     c.lineWidth = 2;
     c.beginPath();
@@ -580,7 +595,7 @@ export function pane(c, g, L, i, clock, U = {}) {
   const d = drowse(g, i);
   const yawning = q.state === 'yawn';
   let light = LIT;
-  if (yawning) light = FLASH;
+  if (yawning || d.alert) light = FLASH;
   else if (d.dozy) light = q.who !== 'neko' && d.left < 0.2 && Math.sin(clock * 24) > 0 ? '#ffc466' : DOZE; // もうすぐ、はっとする
   c.fillStyle = light;
   c.fillRect(w.x, w.y, w.w, w.h);
@@ -611,7 +626,7 @@ export function pane(c, g, L, i, clock, U = {}) {
   mullion(c, w, yawning ? '#e8b04a' : d.dozy ? '#b7600d' : '#d9b05a');
   c.fillStyle = d.dozy && !yawning ? '#c76a10' : '#e9c36a';
   c.fillRect(left ? w.x : w.x + w.w - (w.w * cur) / 100, w.y, (w.w * cur) / 100, w.h);
-  const mood = yawning ? 'yawn' : U.gaman > 0 ? 'gaman' : d.dozy ? 'doze' : 'up';
+  const mood = yawning ? 'yawn' : U.gaman > 0 ? 'gaman' : d.dozy ? 'doze' : d.alert ? 'alert' : 'up';
   lights(c, w, q, mood, yawning ? U.yawn ?? 0 : 0, clock, light);
   if (q.state === 'sleep') {
     // 明かりが落ちる
@@ -751,6 +766,28 @@ export function knot(c, L, i, n, root, big = 1) {
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   c.fillText(String(n), 0, r * 0.06);
+  c.restore();
+}
+
+/** 暗い部屋の、さえた目。ときどき、まばたき */
+export function awake(c, L, i, t) {
+  const w = windowOf(L, i);
+  if ((t * 0.37 + i * 0.61) % 1 > 0.93) return;
+  const s = w.s;
+  const look = Math.sin(t * 0.7 + i * 2) * 1.4;
+  c.save();
+  c.translate(w.cx, w.y + w.h * 0.84);
+  c.scale(s * 1.45, s * 1.45);
+  for (const q of [-7.5, 7.5]) {
+    c.fillStyle = CREAM;
+    c.beginPath();
+    c.arc(q, 0, 5.6, 0, 7);
+    c.fill();
+    c.fillStyle = NAVY;
+    c.beginPath();
+    c.arc(q + look, 0.6, 2.5, 0, 7);
+    c.fill();
+  }
   c.restore();
 }
 

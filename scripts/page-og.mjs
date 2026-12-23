@@ -9,6 +9,8 @@ import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { printSheets } from './lib/sheets.mjs';
 import { TANPEN, tanpenId } from '../src/lib/tanpen.ts';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -107,6 +109,18 @@ const pageCard = (d, shot) => `<style>${base}
   img{position:absolute;top:56px;right:64px;width:390px;border-radius:34px;border:10px solid #0f1014}
 </style><div class="card">${mark}<h1>${words(d.title)}</h1><p class="say">${words(d.say)}</p><img src="${shot}"></div>`;
 
+/**
+ * A tool: its painted sign (tool-signs/) as large as the card, its ground carried on to the left under the title.
+ * The sheep of 年賀状 fill their whole sign, so there the title gets a plate of its own.
+ */
+const signCard = (d, sign) => `<style>${base}
+  canvas{position:absolute;inset:0}
+  .card{position:absolute;inset:0;width:520px;padding:52px 0 0 60px;color:var(--c)}
+  h1{margin-top:64px;width:448px;font-size:84px;font-weight:900;line-height:1.26;letter-spacing:-.02em;word-break:auto-phrase}
+  .plate .card{background:#fff3dc}
+</style><canvas width="1200" height="630"></canvas><div class="card" lang="ja">${mark}<h1 data-fit>${d.lines ? d.lines.map((l) => `<span style="display:block;white-space:nowrap">${esc(l)}</span>`).join('') : esc(d.title)}</h1></div>
+<img hidden data-sign="${d.full ? 'full' : ''}" src="${sign}">`;
+
 /** 「直す前、直した後」: one pair of its pictures, side by side. */
 const pairCard = (d) => `<style>${base}
   .card{position:absolute;inset:0;padding:56px 64px;background:#ffe500}
@@ -150,6 +164,15 @@ const font = await (async () => {
   return phone.evaluate(() => document.querySelector('link[rel=stylesheet][href*="/_astro/mp/"]')?.outerHTML ?? '');
 })();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+/** Titles the browser turns in the middle of a word. */
+const LINES = { futon: ['その部屋に', '何人', 'ねられる？'], kuji: ['ずるが', 'できない', 'くじ引き'], tegami: ['本音を', 'たてに', 'かくす手紙'] };
+/** The signs of the tools, printed at the size of the card. */
+const signs = new Map();
+const asked = names('tool-signs', '.html').filter((s) => paths.includes(`/tools/${s}/`));
+if (asked.length) {
+  await printSheets({ folder: 'tool-signs', names: asked, width: 640, height: 400, outs: (s) => [{ file: join(tmpdir(), `sign-${s}.jpg`), width: 1008, height: 630, quality: 0.95 }] });
+  for (const s of asked) signs.set(s, `data:image/jpeg;base64,${readFileSync(join(tmpdir(), `sign-${s}.jpg`)).toString('base64')}`);
+}
 for (const path of paths) {
   const res = await phone.goto(site + path);
   if (!res?.ok()) {
@@ -260,6 +283,8 @@ for (const path of paths) {
     const shot = await wide.screenshot();
     await wide.close();
     html = mapCard({ title: 'マニアック図鑑 ミクロ' }, `data:image/png;base64,${shot.toString('base64')}`, '下へ送ると、小さくなります。足もとは、髪の毛1本');
+  } else if (path.startsWith('/tools/') && signs.has(path.split('/')[2])) {
+    html = signCard({ title: d.title, lines: LINES[path.split('/')[2]], full: path === '/tools/nenga/' }, signs.get(path.split('/')[2]));
   } else {
     await phone.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
     const shot = `data:image/png;base64,${(await phone.screenshot()).toString('base64')}`;
@@ -268,6 +293,22 @@ for (const path of paths) {
   await page.goto(`${site}/healthz`);
   await page.setContent(`<!doctype html><meta charset="utf-8"><base href="${site}/">${font}${html}`);
   await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]));
+  await page.evaluate(() => {
+    const img = document.querySelector('[data-sign]');
+    if (!img) return;
+    const p = document.querySelector('canvas').getContext('2d');
+    const [w, full] = [1008, !!img.dataset.sign];
+    const x = full ? 1200 - w : 1200 - w + 186;
+    // The edge of the sign drawn out to the left: a floor or a horizon goes on.
+    p.drawImage(img, 1, 0, 1, img.naturalHeight, 0, 0, x + 2, 630);
+    p.drawImage(img, x, 0, w, 630);
+    const [r, g, b] = p.getImageData(6, 200, 1, 1).data;
+    // As large as its longest phrase allows, in four lines at most.
+    const h1 = document.querySelector('[data-fit]');
+    for (let size = 84; size > 44 && (h1.scrollWidth > h1.clientWidth || h1.clientHeight > size * 1.26 * 4 + 4); size -= 2) h1.style.fontSize = `${size}px`;
+    document.body.classList.toggle('plate', full);
+    document.body.style.setProperty('--c', full || r * 0.3 + g * 0.59 + b * 0.11 > 125 ? '#1d1c2a' : '#fff3dc');
+  });
   // A mystery's words stand on a pale shade of its own poster.
   await page.evaluate(() => {
     const img = document.querySelector('[data-tint]');

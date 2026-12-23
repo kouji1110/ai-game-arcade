@@ -121,6 +121,19 @@
   font-size: var(--fs-sm);
 }
 
+/* Both rows on one line, where there is room for it. */
+@media (min-width: 1000px) {
+  .gf {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 36px;
+  }
+
+  .gf :is(.gf-new, .gf-two, .gf-none) {
+    flex: 1 0 100%;
+  }
+}
+
 @media (max-width: 640px) {
   .gf {
     margin-bottom: 24px;
@@ -140,6 +153,7 @@
   .tag-list {
     flex-wrap: nowrap;
     overflow-x: auto;
+    overflow-y: hidden;
     margin: 0 -16px 16px;
     padding: 4px 16px;
     scrollbar-width: none;

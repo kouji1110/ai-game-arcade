@@ -1,10 +1,9 @@
 /**
  * 3番バス: one bus that goes round the town of 町の地図 by the clock, so everyone sees it in the
- * same place. It stands at a stop, then runs to the next one; sixteen stops make a lap. The map
+ * same place. It stands at a stop, then runs to the next one; eighteen stops make a lap. The map
  * (/machi/) shows it from above, /machi/bus/ from beside it, with the people who ride.
  */
 import { DISTRICTS, TILE, type Place } from '../machi';
-import { origins, roadX, type Shape } from '../machi-ground';
 
 export interface Stop {
   /** As the driver says it. */
@@ -19,6 +18,7 @@ export const STOPS: readonly Stop[] = [
   { name: '峠の茶屋', district: 'touge', half: 0 },
   { name: '山のふもと', district: 'yama' },
   { name: '学校前', district: 'gakkou' },
+  { name: 'デパート前', district: 'saka', half: 0 },
   { name: '団地', district: 'danchi' },
   { name: '商店街', district: 'shotengai' },
   { name: '駅前', district: 'eki' },
@@ -29,6 +29,7 @@ export const STOPS: readonly Stop[] = [
   { name: '川と橋', district: 'kawa' },
   { name: '銭湯前', district: 'sento' },
   { name: '空き地', district: 'akichi' },
+  { name: '池のほとり', district: 'saka', half: 1 },
   { name: '家のならび', district: 'ie' },
   { name: '神社と田んぼ', district: 'jinja' },
 ];
@@ -38,6 +39,8 @@ export const STAND = 10;
 export const RUN = 18;
 export const LEG = STAND + RUN;
 export const LAP = LEG * STOPS.length;
+/** How long a lap takes, as one says it: to the half minute. */
+export const LAP_WORDS = `${Math.floor(LAP / 60 + 0.25)}分${Math.round(LAP / 30) % 2 ? '半' : ''}`;
 
 export interface BusAt {
   /** Number of the lap, counted from 1970. */
@@ -75,18 +78,3 @@ export function placesAt(stop: number): readonly Place[] {
   return half === undefined ? all : all.filter((p) => Math.floor(p.x / TILE.w) === half);
 }
 export const stopOf = (ref: string): number => STOPS.findIndex((_, i) => placesAt(i).some((p) => p.ref === ref));
-
-/** Where a stop is on the whole map. */
-function onMap(shape: Shape, stop: number): readonly [number, number] {
-  const { district, half = 0 } = STOPS[stop];
-  const [x, y] = origins(shape).at[district];
-  return shape === 'wide' ? [x + half * TILE.w + 242, y + 270] : [242, y + half * TILE.h + 270];
-}
-export type Heading = 'up' | 'down' | 'left' | 'right';
-/** Its place on the map, and which way it faces. */
-export function mapAt(shape: Shape, { stop, way }: Pick<BusAt, 'stop' | 'way'>): { x: number; y: number; to: Heading } {
-  const [a, b] = [onMap(shape, stop), onMap(shape, nextStop(stop))];
-  const y = a[1] + (b[1] - a[1]) * way;
-  if (a[1] === b[1]) return { x: a[0] + (b[0] - a[0]) * way, y, to: b[0] < a[0] ? 'left' : 'right' };
-  return { x: roadX(shape, a[0], y), y, to: b[1] < a[1] ? 'up' : 'down' };
-}

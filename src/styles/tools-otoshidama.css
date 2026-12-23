@@ -1,4 +1,4 @@
-/* ---------- お年玉、ぜんぶでいくら？ ----------
+/* ---------- お年玉は全部でいくら？ ----------
  * Every selector starts with .od. Rows and bars are made by the page script, so these are global.
  * Wide: input on the left, this new year on the right. Narrow: answer first, then input.
  * The years ahead run the full width underneath.
@@ -352,6 +352,7 @@
 .od-chart {
   display: flex;
   overflow-x: auto;
+  overflow-y: hidden;
   padding: 8px 4px 4px;
   border-radius: var(--r-md);
   background: var(--bg);
