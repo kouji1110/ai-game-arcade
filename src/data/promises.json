@@ -2600,23 +2600,32 @@
     "due": 277,
     "text": "第277回までに、「夜回り」で、目をつぶって同じ間隔でたたく人より、よく見る人のほうが、点も高くなるようにする",
     "forecast": 60,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 270,
+    "reason": "目をつぶって打つと、いちばん良くて750点。よく見る人は、2000点から6000点になった"
   },
   {
     "made": 268,
     "due": 278,
     "text": "第278回までに、「三号棟の物干し」の雨の日の番号でも、暮らしが見える絵にする",
     "forecast": 60,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 270,
+    "reason": "雨と雪の日は夕方の絵にした。窓の中の人、部屋干し、かさ、てるてる坊主が見える"
   },
   {
     "made": 269,
     "due": 275,
     "text": "第275回までに、どのゲームの、どの画面も、iPhoneの低い画面で切れたり動かせなかったりしないようにする",
+    "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 270,
+    "due": 279,
+    "text": "第279回までに、「降水確率」で、いつも50%と言う人は、ほとんど点が取れないようにする",
     "forecast": 60,
     "result": null,
     "settled": null,
