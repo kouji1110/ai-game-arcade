@@ -921,6 +921,12 @@ const DRAW: Record<string, () => void> = {
     put(circ(462, 410, 8, '#e5482f') + line('M458 417l-4 11M466 417l4 11', INK, 2.5) + circ(460, 408, 1.5, '#fff') + circ(465, 408, 1.5, '#fff'));
     put(`<ellipse cx="640" cy="462" rx="58" ry="9" fill="#dfeef4"/>` + path('M588 460Q604 430 626 436 640 404 660 430 684 436 692 460Z', '#7dbb57') + path('M640 412q6-8 14 6l-6 6Z', '#ffffff') + line('M612 448l-3 9M618 448l3 9', INK, 2) + circ(615, 443, 6, '#2f6fde'));
     lights.push(circ(440, 374, 4, GLOW) + circ(440, 374, 12, '#ffd45c55'));
+    // 小さな島に、刈りこんだ木が1本。「木」のとなりで「人」が寝ている
+    at('game:ki-no-tonari');
+    put(`<ellipse cx="880" cy="472" rx="82" ry="10" fill="#dfeef4"/>` + path('M806 470Q822 446 846 448 880 438 916 448 942 448 954 470Z', '#7dbb57'));
+    put(rect(886, 352, 15, 98, '#2f7f41', 4) + rect(848, 376, 90, 14, '#2f7f41', 5) + circ(936, 380, 11, '#2f7f41') + path('M888 388Q874 420 846 438L842 428Q864 412 874 388Z', '#2f7f41') + path('M898 388Q912 420 938 436L944 426Q922 410 912 388Z', '#2f7f41') + circ(940, 429, 9, '#2f7f41'));
+    put([[892, 362], [896, 372], [860, 382], [876, 380], [918, 382], [936, 377], [868, 404], [856, 424], [918, 404], [932, 424], [892, 404], [896, 424], [891, 440]].map(([x, y]) => circ(x!, y!, 2.6, '#8fcf4f')).join(''));
+    put(path('M836 398l10 3Q846 424 824 452L819 448Q836 424 836 398Z', INK) + path('M841 418Q846 440 862 448L856 453Q842 446 836 426Z', INK) + words(812, 396, 'ぐう', 15, INK));
     // 窓ぎわの喫茶店: 屋根の上に、大きなコップとレモン
     at('art:asa-no-mizu');
     shade(838, 196, 136);
@@ -991,7 +997,7 @@ export function housesOf(id: string): Map<string, Art> {
   return new Map([...cut(base)].map(([ref, art]) => [ref, { base: art, lights: glow.get(ref) ?? '' }]));
 }
 
-const ON_WATER = new Set(['uso:bucho', 'art:mumeito-sokuryozu', 'game:ichiman-nen', 'art:oki-no-asa']);
+const ON_WATER = new Set(['uso:bucho', 'art:mumeito-sokuryozu', 'game:ichiman-nen', 'game:ki-no-tonari', 'art:oki-no-asa']);
 /** Empty plots, one for each place on land: four stakes and a rope. For /machi/dekiru-made/. */
 export const lotsOf = (places: readonly { ref: string; x: number; y: number }[]): string =>
   places

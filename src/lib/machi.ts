@@ -175,6 +175,7 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'page:zukan/', spot: '海べの博物館', x: 600, y: UP, label: 'マニアック図鑑', kind: '読む' },
       { ref: 'story:teiin-9mei', spot: '海べの8階建て', x: 126, y: 408 },
       { ref: 'game:ichiman-nen', spot: '島へ渡る船', x: 446, y: LOW + 14 },
+      { ref: 'game:ki-no-tonari', spot: '木が1本の島', x: TILE.w + 160, y: LOW + 8, label: '木のとなりに' },
       { ref: 'art:asa-no-mizu', spot: '窓ぎわの喫茶店', x: TILE.w + 118, y: UP },
       { ref: 'art:ameagari-nijuniji', spot: '雨あがりの小路', x: TILE.w + 362, y: UP },
       { ref: 'art:kotatsu-no-mikan', spot: 'みかんの売店', x: TILE.w + 600, y: UP },
