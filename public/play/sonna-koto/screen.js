@@ -1,4 +1,4 @@
-/* どの画面でも使うもの。画面の切りかえ、読み上げの1行、大口、歯の絵。 */
+/* どの画面でも使うもの。画面の切りかえ、読み上げの1行、歯の絵、大口。 */
 import { sound, play } from './sound.js';
 import { keep, save } from './save.js';
 
@@ -14,7 +14,6 @@ let turn = 0;
 export function go(name) {
   turn++;
   app.dataset.screen = name;
-  $('shout').hidden = true;
   return turn;
 }
 export const turnNow = () => turn;
@@ -41,27 +40,22 @@ export function tooth(kind, number = '') {
 }
 export const award = (kind, number) => `<svg class="ha" viewBox="0 0 100 100" role="img" aria-label="${kind === 'gold' ? '金歯' : '歯'}"><path d="M0 8Q50-8 100 8V24Q50 12 0 24z" fill="#d61f2c"/><g class="tooth" transform="translate(9 12) scale(.82)">${tooth(kind, number)}</g></svg>`;
 
-/** 「そんなこと、言ってない！」。ポスターの大口が、画面いっぱいに開く。 */
-export async function shout() {
-  const box = $('shout');
-  box.innerHTML = '<img src="poster.jpg" alt="" />';
-  box.hidden = false;
-  live('そんなこと、言ってない！');
+/** 大口の絵。画面はふさがない。floor があれば、その高さ（ボタンの上）までいっぱいに開いてから、その場所におさまる。 */
+export const mouth = (alt = '') => `<img class="mouth" src="poster.jpg" alt="${alt}" />`;
+export function openMouth(img, floor = 0) {
+  const big = floor > 0;
   play('shout');
-  const img = box.firstChild;
-  const me = turn;
-  if (calm()) await wait(900);
-  else {
-    const frames = [
-      { transform: 'scale(1.1, 0.05)', offset: 0 },
-      { transform: 'scale(0.94, 1.1)', offset: 0.17 },
-      { transform: 'scale(1.03, 0.97) rotate(-1.5deg)', offset: 0.27 },
-      ...[0.36, 0.44, 0.52, 0.6, 0.68].map((offset, i) => ({ transform: `scale(1, ${i % 2 ? 0.98 : 1.02}) rotate(${i % 2 ? -1.6 : 1.6}deg)`, offset })),
-      { transform: 'none', offset: 0.78 },
-      { transform: 'none', offset: 1 },
-    ];
-    await Promise.race([img.animate(frames, { duration: 1500, easing: 'ease-out' }).finished.catch(() => {}), wait(1700)]);
-  }
-  if (me === turn) box.hidden = true;
-  return me === turn;
+  if (calm()) return;
+  const wide = big ? Math.max(1, Math.min(innerWidth / img.offsetWidth, (floor - 12) / (img.offsetHeight * 1.08))) : 1;
+  const box = img.getBoundingClientRect();
+  const at = big ? `translate(${innerWidth / 2 - box.x - box.width / 2}px, ${floor / 2 - box.y - box.height / 2}px) ` : '';
+  const s = (x, y, turn = 0) => `${at}scale(${x * wide}, ${y * wide}) rotate(${turn}deg)`;
+  img.animate(
+    [
+      { transform: s(1.1, 0.05), offset: 0 }, { transform: s(0.94, 1.08), offset: 0.14 }, { transform: s(1.03, 0.97, -1.5), offset: 0.22 },
+      ...[0.29, 0.36, 0.43, 0.5, 0.57].map((offset, i) => ({ transform: s(1, i % 2 ? 0.98 : 1.02, i % 2 ? -1.6 : 1.6), offset })),
+      { transform: s(1, 1), offset: 0.7 }, { transform: 'none', offset: 1 },
+    ],
+    { duration: big ? 1500 : 1100, easing: 'ease-out' },
+  );
 }

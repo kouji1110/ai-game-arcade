@@ -34,13 +34,13 @@
         <header class="bar">
           <button class="icon" id="home" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
           <strong id="where"></strong>
+          <ol id="path" aria-hidden="true"></ol>
           <span id="count"></span>
           <button class="icon" id="sound" aria-pressed="true" aria-label="音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="wave" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="slash" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg></button>
         </header>
         <div id="left">
           <section id="goal" aria-label="町で言われていること">
-            <h2 id="goalHead">町では、こう言われている</h2>
-            <p id="goalText"></p>
+            <h2 id="goalHead">町では</h2>
           </section>
           <section id="now" aria-label="いまの一言">
             <div id="teller"><span id="tellerFace"></span><b id="tellerName"></b><span id="tellerPre"></span></div>
@@ -50,11 +50,10 @@
         </div>
         <div id="right">
           <div id="folk">
-            <p id="tip"></p>
             <div id="faces" role="group" aria-label="話す相手"></div>
             <div id="tools">
               <button class="btn" id="undo">1人もどす</button>
-              <ol id="path" aria-hidden="true"></ol>
+              <p id="tip"></p>
               <button class="btn" id="reset">はじめから</button>
             </div>
           </div>
@@ -78,7 +77,7 @@
           </div>
           <button class="btn dice" type="button" id="dice">思いつかないとき</button>
           <button class="btn main" id="hear" type="submit"><b>いま聞く</b><span>10人ぶんを、つづけて</span></button>
-          <button class="btn" id="leave" type="button"><b>町に流しておく</b><span id="leaveNote">3時間ほどで帰ってくる</span></button>
+          <button class="btn" id="leave" type="button"><b>町に流しておく</b><span id="leaveNote">3時間20分で帰ってくる</span></button>
           <p class="small">書いた言葉は、この端末の外へは送られません。</p>
         </form>
         <div id="away" hidden></div>
@@ -91,7 +90,7 @@
         <header class="bar"><button class="icon" data-home aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button><strong>32問</strong><span id="listCount"></span></header>
         <div id="teeth"></div>
       </section>
-      <div id="shout" aria-hidden="true" hidden></div>
+      <section id="end" class="page" aria-label="おわり"></section>
       <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle"></div></div>
     </div>
     <script type="module" src="game.js"></script>

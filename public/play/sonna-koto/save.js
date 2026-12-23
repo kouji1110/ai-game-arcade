@@ -42,7 +42,8 @@ export const save = {
   day: { on: typeof d.day?.on === 'string' ? d.day.on : '', n: count(d.day?.n) },
   mute: d.mute === true,
 };
-export const isGold = (i) => save.best[i] === STAGES[i].best;
+/** 前より長い問題に入れかわることがあるので、「いちばん短い人数より少ない」も金歯のまま。 */
+export const isGold = (i) => save.best[i] > 0 && save.best[i] <= STAGES[i].best;
 export const solved = () => save.best.filter(Boolean).length;
 export const golds = () => STAGES.filter((_, i) => isGold(i)).length;
 /** つぎに解く番号。全部解いていたら -1。 */
