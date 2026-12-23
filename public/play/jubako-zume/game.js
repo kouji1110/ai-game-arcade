@@ -1002,7 +1002,7 @@ function drawBoard() {
       }
     }
   }
-  // カーソル・指を置いた仕切り: 空いたマスを黄色い面にする
+  // カーソル・指を置いた仕切り: 空いたマスを金の面にする
   const dc = tall && drag && drag.moved ? cellAt(drag) : -1;
   const hi = dc >= 0 ? dc : kbActive && state === 'playing' ? cursor : pick >= 0 ? pick : hover;
   if (hi >= 0 && state === 'playing' && !board[hi]) {
