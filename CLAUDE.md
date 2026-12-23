@@ -267,7 +267,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 
 ## Adding an artwork (展示室)
 
-- Folder `public/art/<slug>/`: `index.html` (the work, self-contained like a game), `work.json` (schema `artworkSchema` in `src/lib/artwork-schema.ts`, `draft: true` hides it) and a raster `thumbnail` (jpg/png; it is also the og:image).
+- Folder `public/art/<slug>/`: `index.html` (the work, self-contained like a game), `work.json` (schema `artworkSchema` in `src/lib/artwork-schema.ts`, `draft: true` hides it; `hook` is the line under its title in the list, at most 18 letters: what one sees or can do) and a raster `thumbnail` (jpg/png; it is also the og:image, and fills a 4:3 tile, so what matters stands in its middle).
 - If the work reacts to a finger or the mouse (pointer, touch or mouse listeners), set `"touch": true` in `work.json`. On touch screens the detail page then shows 「絵にさわる」 and hands swipes to the work only while it is on (`tests/artworks.test.ts` checks the flag).
 - Works are generative: read `?seed=N` (1–9999) from `location.search`, fall back to a random seed, and draw the same picture for the same seed. The detail page `/gallery/<slug>/` picks the seed, shows it as 「No.0042」, and offers 別の絵にする / link / 画像を保存 (it reads the first `<canvas>` in the work) / 全画面.
 - Draw at a fixed logical size matching `aspectRatio`, scale with `object-fit: contain`, keep the page background transparent (the detail page paints `mat` around it).

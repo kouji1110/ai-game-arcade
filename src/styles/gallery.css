@@ -34,33 +34,14 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.gallery-wall.is-large .art-tile {
-  padding: 0 0 18px;
-  overflow: hidden;
-}
-
-.gallery-wall.is-large .art-tile-pic {
-  display: block;
-  aspect-ratio: 4 / 3;
-}
-
-.gallery-wall.is-large .art-tile-pic img {
-  width: 100%;
-  height: 100%;
-  border-radius: 0;
-}
-
-.gallery-wall.is-large .art-tile-text {
-  padding-left: 20px;
-}
-
 .art-tile {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 20px 20px 18px;
+  gap: 14px;
+  padding: 0 0 18px;
   border-radius: var(--r-lg);
+  overflow: hidden;
   background: var(--mat);
   color: var(--on-mat);
   text-decoration: none;
@@ -71,20 +52,17 @@
   transform: translateY(-3px);
 }
 
-/* The picture keeps its own shape and fills the box by width or by height. */
+/* The picture fills its part of the tile, whatever its own shape. */
 .art-tile-pic {
-  container-type: size;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 6 / 5;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
 }
 
 .art-tile-pic img {
   display: block;
-  width: min(100cqw, 100cqh * var(--ratio, 1.333));
-  height: auto;
-  aspect-ratio: var(--ar, 4 / 3);
-  border-radius: 6px;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   transition: transform 0.4s var(--ease);
 }
@@ -98,7 +76,7 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  padding-right: 48px;
+  padding: 0 60px 0 20px;
 }
 
 .art-tile-title {
@@ -138,6 +116,15 @@
   color: var(--on-hi);
 }
 
+/* This one answers to a finger. */
+.art-tile-touch {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
 /* 新着 (only when new since the last visit, see NewMarks) */
 .art-tile .art-tile-new {
   display: none;
@@ -148,20 +135,6 @@
 
 .art-tile.is-new .art-tile-new {
   display: inline-flex;
-}
-
-.art-tile.compact {
-  gap: 14px;
-  padding: 16px 16px 14px;
-}
-
-.art-tile.compact .art-tile-pic {
-  aspect-ratio: 3 / 2;
-}
-
-.art-tile.compact::after {
-  right: 14px;
-  bottom: 14px;
 }
 
 /* ---------- Home: today's print ---------- */
@@ -553,57 +526,34 @@
     gap: 8px;
   }
 
-  .gallery-wall:has(.compact) {
-    grid-template-columns: 1fr;
-  }
-
-  /* Two to a row: the picture and its name. An odd one at the end takes the whole row. */
-  .art-tile:not(.compact) {
-    gap: 10px;
-    padding: 12px;
+  /* Two to a row: the picture, its name, and what one can do with it. An odd one at the end takes the whole row. */
+  .art-tile {
+    gap: 8px;
+    padding-bottom: 12px;
     border-radius: 18px;
   }
 
-  .art-tile:not(.compact)::after,
-  .art-tile:not(.compact) .art-tile-meta {
+  .art-tile::after {
     display: none;
   }
 
-  .art-tile:not(.compact) .art-tile-text {
-    padding-right: 0;
+  .art-tile-text {
+    padding: 0 12px;
   }
 
-  .art-tile:not(.compact) .art-tile-title {
+  .art-tile-title {
     font-size: var(--fs-base);
     word-break: auto-phrase;
     --ph: 1;
   }
 
-  .art-tile:not(.compact):last-child:nth-child(odd) {
+  .art-tile-meta {
+    word-break: auto-phrase;
+    --ph: 1;
+  }
+
+  .art-tile:last-child:nth-child(odd) {
     grid-column: 1 / -1;
-  }
-
-  /* Small tiles (home, ほかの作品) become rows on a phone: picture on the left, name beside it. */
-  .art-tile.compact {
-    flex-direction: row;
-    align-items: center;
-    padding: 12px;
-    border-radius: 18px;
-  }
-
-  .art-tile.compact .art-tile-pic {
-    flex: none;
-    width: 96px;
-    aspect-ratio: 1;
-  }
-
-  .art-tile.compact .art-tile-text {
-    flex: 1;
-  }
-
-  .art-tile.compact::after {
-    top: calc(50% - 18px);
-    bottom: auto;
   }
 
   .daily-print {

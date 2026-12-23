@@ -1,13 +1,12 @@
 {
   "title": "雨あがり、22時",
   "description": "雨がやんだばかりの、店のならぶ細い通り。ぬれた道に、看板の明かりがうつります。写真でも、画像生成でもありません。",
+  "hook": "ぬれた道に、看板がうつる",
   "medium": "光を1本ずつ追って描いた絵",
   "photo": true,
   "prints": [3, 8, 6],
   "publishedAt": "2026-12-23T15:00:00+09:00",
-  "aiTools": [
-    "Claude Opus 5.6"
-  ],
+  "aiTools": ["Claude Opus 5.6"],
   "thumbnail": "thumbnail.jpg",
   "aspectRatio": "4:3",
   "mat": "#15151b",

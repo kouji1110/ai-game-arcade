@@ -5,39 +5,35 @@ import { pic } from '../lib/pic';
 
 interface Props {
   work: CollectionEntry<'artworks'>;
-  /** Shorter tiles, for the home page and 「ほかの作品」. */
-  compact?: boolean;
 }
 
-const { work, compact = false } = Astro.props;
-const { title, medium, thumbnail, aspectRatio, mat } = work.data;
+const { work } = Astro.props;
+const { title, hook, thumbnail, mat, photo, touch, crop } = work.data;
 const base = import.meta.env.BASE_URL;
-// A wide picture stands alone in its row on a phone.
-const [w = 4, h = 3] = aspectRatio.split(':').map(Number);
 // The tile is painted in the work's own colour: dark mats take light words, light mats dark ones.
 const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => parseInt(mat.slice(i, i + 2), 16));
-const wide = !compact && w / h > 1.4;
 const dark = r * 0.299 + g * 0.587 + b * 0.114 < 140;
 ---
 
 <a
-  class:list={['art-tile', dark ? 'on-dark' : 'on-light', { compact }]}
+  class:list={['art-tile', dark ? 'on-dark' : 'on-light']}
   href={artworkPath(base, work.id)}
   data-new-id={`a:${work.id}`}
-  style={`--mat: ${mat}; --ar: ${w} / ${h}; --ratio: ${w / h}`}
+  style={`--mat: ${mat}`}
 >
   <span class="art-tile-pic">
     <img
-      {...pic(artFilePath(base, work.id, thumbnail), wide ? 358 : 170, compact ? 240 : 420)}
+      {...pic(artFilePath(base, work.id, thumbnail), 174, photo ? 612 : 404)}
       alt=""
       loading="lazy"
       decoding="async"
-      style={`view-transition-name: art-${work.id}`}
+      style={`view-transition-name: art-${work.id}; object-position: 50% ${{ top: 0, middle: 42, bottom: 94 }[crop]}%`}
     />
   </span>
   <span class="art-tile-text">
     <span class="art-tile-title">{title}</span>
-    <span class="art-tile-meta">{medium}</span>
+    <span class="art-tile-meta">{hook}</span>
   </span>
+  {touch && <span class="chip art-tile-touch">さわれる</span>}
   <span class="chip chip-hi art-tile-new">新着</span>
 </a>

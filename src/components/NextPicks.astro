@@ -76,7 +76,7 @@ for (const a of works) {
   items.set(`art:${a.id}`, {
     shelf: 'ギャラリー',
     title: a.data.title,
-    summary: firstSentence(a.data.description),
+    summary: a.data.hook,
     href: artworkPath(base, a.id),
     thumb: artFilePath(base, a.id, a.data.thumbnail),
   });

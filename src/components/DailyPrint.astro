@@ -17,7 +17,7 @@ const isDark = (mat: string) => {
 };
 const data = works.map((w) => ({
   title: w.data.title,
-  medium: w.data.medium,
+  hook: w.data.hook,
   mat: w.data.mat,
   dark: isDark(w.data.mat),
   ar: w.data.aspectRatio.replace(':', ' / '),
@@ -43,7 +43,7 @@ const first = works[0];
       <figcaption>
         <span class="chip chip-hi daily-print-date" data-daily-date>今日のおすすめ作品</span>
         <strong data-daily-title>{first.data.title}</strong>
-        <span class="daily-print-meta" data-daily-meta>{first.data.medium}</span>
+        <span class="daily-print-meta" data-daily-meta>{first.data.hook}</span>
         <span class="daily-print-note">
           今日のおすすめは毎日かわります。明日は別の作品が出ます。
         </span>
@@ -60,7 +60,7 @@ const first = works[0];
   onPage('daily-print', () => {
     interface Work {
       title: string;
-      medium: string;
+      hook: string;
       mat: string;
       dark: boolean;
       ar: string;
@@ -111,7 +111,7 @@ const first = works[0];
         };
         set('[data-daily-date]', `${m}月${d}日のおすすめ作品`);
         set('[data-daily-title]', work.title);
-        set('[data-daily-meta]', `${printLabel(seed)}・${work.medium}`);
+        set('[data-daily-meta]', `${work.hook}（${printLabel(seed)}）`);
         const link = fig.querySelector<HTMLAnchorElement>('[data-daily-link]');
         if (link) link.href = page;
       }

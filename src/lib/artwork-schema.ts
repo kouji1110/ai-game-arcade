@@ -10,6 +10,8 @@ export const artworkSchema = z.object({
   title: z.string().min(1).max(40),
   /** One sentence for lists and the museum label. */
   description: z.string().min(1).max(160),
+  /** What one sees or can do, in a few words, under the title in the list (never the whole trick). */
+  hook: z.string().min(1).max(18),
   /** Medium shown on the label, e.g. "動く絵・さわれる（番号ごとに変わる）". */
   medium: z.string().min(1).max(40),
   /** The artist's note: a few short paragraphs shown under the work. */
@@ -40,6 +42,8 @@ export const artworkSchema = z.object({
   aiTools: z.array(z.string().min(1)).min(1),
   thumbnail: z.string().regex(THUMBNAIL_PATTERN).refine((f) => !f.includes('..')),
   aspectRatio: z.enum(ART_ASPECT_RATIOS).default('4:3'),
+  /** A tall picture in a 4:3 tile: which part of it shows. */
+  crop: z.enum(['top', 'middle', 'bottom']).default('middle'),
   /** Wall and mat colour around the work on the detail page. */
   mat: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#f3efe6'),
   draft: z.boolean().default(false),

@@ -1,16 +1,12 @@
 {
   "title": "沖の朝",
   "description": "朝日と、雲と、うねる海。空の色も、太陽の光が空気にちらばる量から計算しています。",
+  "hook": "うねる海に、ひとすじの朝日",
   "medium": "光を1本ずつ追って描いた絵",
   "photo": true,
-  "prints": [
-    12,
-    21
-  ],
+  "prints": [12, 4, 21],
   "publishedAt": "2026-12-23T15:00:00+09:00",
-  "aiTools": [
-    "Claude Opus 5.6"
-  ],
+  "aiTools": ["Claude Opus 5.6"],
   "thumbnail": "thumbnail.jpg",
   "aspectRatio": "16:10",
   "mat": "#1c2126",
