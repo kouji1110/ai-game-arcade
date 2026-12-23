@@ -246,6 +246,12 @@ function lesson(k) {
   write(keyOf('first'), ui.told);
   return `<p class="mind">${nb(U.teach[k] ?? U.hint[k])}</p>`;
 }
+/** はじめての人の役の説明は、はじめの画面ではなく、その役をつかうときに1回だけ */
+function power() {
+  if (!ui.told || ui.used || g.roles[YOU] === 'tanuki') return '';
+  ui.used = true;
+  return `<p>${nb(U.role[g.roles[YOU]].body)}</p>`;
+}
 /** today: 今日の宴会（みんな同じ顔ぶれ）。言いまわしも同じになるように、おぼえているものは使わない */
 function begin(today = null) {
   const last = read('seed', 0);
@@ -265,7 +271,7 @@ function begin(today = null) {
   if (role !== 'nose') L.firstNight(g);
   show({
     stage: D.hallScene(YOU, { mood: role === 'tanuki' ? 'glad' : 'calm' }), fact: false,
-    words: `<h2>${U.role[role].title}</h2>${told && role !== 'tanuki' ? `<p>${nb(U.teach.open)}</p>` : ''}${told && role === 'plain' ? '' : `<p>${U.role[role].body}</p>`}${role === 'tanuki' ? `<p>なかまは、<b>${san(pal)}</b>です。</p>` : ''}`,
+    words: `<h2>${U.role[role].title}</h2>${told && role !== 'tanuki' ? `<p>${nb(U.teach.open)}</p>` : ''}${told && role !== 'tanuki' ? '' : `<p>${U.role[role].body}</p>`}${role === 'tanuki' ? `<p>なかまは、<b>${san(pal)}</b>です。</p>` : ''}`,
     foot: role === 'nose' ? go('ok', U.firstGo) : go('ok', U.openGo),
     on: { ok: role === 'nose' ? () => nightPick(true) : day },
   });
@@ -474,7 +480,7 @@ function nightPick(first) {
   ui.phase = 'night';
   show({
     stage: D.night(g.alive), fact: false, strip: false,
-    words: `<h2>${U.pickQ[role]}</h2>${first || role === 'tanuki' ? '' : lesson('night')}${tip !== null ? `<p>${san(pal)}「${san(tip)}が、いいと思う」</p>` : ''}${picks(list)}`,
+    words: `<h2>${U.pickQ[role]}</h2>${power()}${first || role === 'tanuki' ? '' : lesson('night')}${tip !== null ? `<p>${san(pal)}「${san(tip)}が、いいと思う」</p>` : ''}${picks(list)}`,
     foot: `<button class="go" data-act="ok" disabled>${U.pickGo[role]}</button>`,
     on: {
       pick: (b) => { ui.pick = Number(b.dataset.i); for (const o of view.querySelectorAll('.pick button')) o.setAttribute('aria-pressed', String(o === b)); view.querySelector('.foot .go').disabled = false; },
