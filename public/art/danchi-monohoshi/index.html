@@ -180,21 +180,40 @@
   }
 
   // ---- drawing helpers ----
-  let shade = false;
+  const KEY = '#2b2624';
+  // The day's wind: everything on every pole leans the same way.
+  const WIND = (mulberry32(DAY * 271 + 3)() - 0.42) * (WEATHER === 'sunny' ? 0.34 : WEATHER === 'cloudy' ? 0.26 : 0.08);
+  let shade = false, folds = null;
+  /** Cloth: a cast shadow on a fine day, the colour, folds that hang from the top, and a printed outline. */
   function fillBase(color) {
     if (shade) {
-      ctx.shadowColor = 'rgba(60, 45, 30, 0.2)';
-      ctx.shadowOffsetX = 8; ctx.shadowOffsetY = 10; ctx.shadowBlur = 3;
+      ctx.shadowColor = 'rgba(52, 38, 30, 0.34)';
+      ctx.shadowOffsetX = 9; ctx.shadowOffsetY = 12; ctx.shadowBlur = 2;
     }
     ctx.fillStyle = color;
     ctx.fill();
     ctx.shadowColor = 'transparent';
-    ctx.lineWidth = 0.8;
-    ctx.strokeStyle = 'rgba(30, 25, 20, 0.28)';
+    if (folds) {
+      const [x, y, w, h] = folds;
+      ctx.save(); ctx.clip();
+      const n = Math.max(2, Math.round(w / 9));
+      for (let k = 0; k < n; k++) {
+        const fx = x + ((k + 0.3) * w) / n, fw = w / n / 2.2;
+        const g = ctx.createLinearGradient(fx, 0, fx + fw * 1.7, 0);
+        g.addColorStop(0, 'rgba(24,18,30,0)'); g.addColorStop(0.5, 'rgba(24,18,30,.2)'); g.addColorStop(1, 'rgba(24,18,30,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.moveTo(fx + fw * 0.6, y + h * 0.16); ctx.lineTo(fx + fw * 1.7, y + h); ctx.lineTo(fx, y + h); ctx.closePath(); ctx.fill();
+      }
+      const l = ctx.createLinearGradient(x, 0, x + w, 0); l.addColorStop(0, 'rgba(255,250,236,.32)'); l.addColorStop(0.35, 'rgba(255,250,236,0)'); l.addColorStop(1, 'rgba(20,14,26,.16)');
+      ctx.fillStyle = l; ctx.fillRect(x - 12, y - 4, w + 24, h + 12);
+      ctx.restore();
+    }
+    ctx.lineWidth = 1.15; ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(43, 36, 34, 0.86)';
     ctx.stroke();
   }
   function hanger(cx, top, w) {
-    ctx.strokeStyle = '#7c7f84'; ctx.lineWidth = 1.2;
+    ctx.strokeStyle = '#4d5058'; ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.arc(cx, top - 3, 3, Math.PI * 0.9, Math.PI * 2.2);
     ctx.moveTo(cx, top); ctx.lineTo(cx - w * 0.44, top + 6);
@@ -286,7 +305,7 @@
         it.smalls.forEach((col, i) => {
           const x = cx - w / 2 + 4 + (i + 0.5) * ((w - 8) / n);
           ctx.beginPath();
-          if (i % 3 === 1) ctx.rect(x - 4, top + 11, 8, 14); // a sock
+          if (i % 3 === 1) { ctx.moveTo(x - 4, top + 11); ctx.lineTo(x + 3, top + 11); ctx.lineTo(x + 3, top + 21); ctx.quadraticCurveTo(x + 9, top + 23, x + 8, top + 27); ctx.lineTo(x - 2, top + 27); ctx.quadraticCurveTo(x - 4, top + 26, x - 4, top + 22); ctx.closePath(); } // a sock
           else if (i % 3 === 2) { ctx.moveTo(x - 5, top + 11); ctx.lineTo(x + 5, top + 11); ctx.lineTo(x + 3, top + 21); ctx.lineTo(x - 3, top + 21); ctx.closePath(); }
           else ctx.rect(x - 5, top + 11, 10, 11);
           fillBase(col);
@@ -300,106 +319,135 @@
   const BX0 = 70, BX1 = 1130, ROOF = 96, FTOP = 118, FH = 138, GROUND = FTOP + FLOORS * FH;
   const UW = (BX1 - BX0) / COLS;
   const years = (DAY - 1) / Y;
+  const wetDay = WEATHER === 'rain' || WEATHER === 'snow', fine = WEATHER === 'sunny';
+  const area = (color, draw, line = 1.6) => { ctx.beginPath(); draw(ctx); ctx.fillStyle = color; ctx.fill(); if (line) { ctx.strokeStyle = KEY; ctx.lineWidth = line; ctx.lineJoin = 'round'; ctx.stroke(); } };
+  const slab = (x, y, w, h, color, line = 1.6) => area(color, (c) => c.rect(x, y, w, h), line);
+  const wash = (x, y, w, h, ...stops) => { const g = ctx.createLinearGradient(0, y, 0, y + h); stops.forEach(([o, c]) => g.addColorStop(o, c)); ctx.fillStyle = g; ctx.fillRect(x, y, w, h); };
 
   function sky() {
-    const g = ctx.createLinearGradient(0, 0, 0, GROUND);
-    const tops = { sunny: winter ? '#b9cfdf' : '#a9c8e0', cloudy: '#c9ccce', rain: '#9da3a8', snow: '#c4c8cc' };
-    const bottoms = { sunny: '#e9eef0', cloudy: '#e3e3df', rain: '#c3c6c6', snow: '#e8eae9' };
-    g.addColorStop(0, tops[WEATHER]); g.addColorStop(1, bottoms[WEATHER]);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    if (WEATHER === 'cloudy' || WEATHER === 'sunny') {
-      const r = mulberry32(DAY * 31 + 1);
-      ctx.fillStyle = WEATHER === 'sunny' ? 'rgba(255,255,255,0.55)' : 'rgba(250,250,248,0.5)';
-      for (let i = 0, n = WEATHER === 'sunny' ? 3 : 7; i < n; i++) {
-        const x = r() * W, y = 10 + r() * 70, s = 30 + r() * 50;
-        ctx.beginPath();
-        for (let k = 0; k < 5; k++) ctx.arc(x + k * s * 0.5, y + Math.sin(k * 2) * 6, s * (0.4 + r() * 0.3), 0, Math.PI * 2);
-        ctx.fill();
+    const tops = { sunny: winter ? '#6f9fc4' : summer ? '#4f93c9' : '#6aa6cf', cloudy: '#9fb0b8', rain: '#6f7f8b', snow: '#93a3b0' };
+    const bottoms = { sunny: '#f4ecd8', cloudy: '#dfe0d8', rain: '#aab4b6', snow: '#e2e7e8' };
+    wash(0, 0, W, GROUND, [0, tops[WEATHER]], [1, bottoms[WEATHER]]);
+    const r = mulberry32(DAY * 31 + 1);
+    if (WEATHER === 'cloudy' || fine) {
+      for (let i = 0, n = fine ? 4 : 8; i < n; i++) {
+        const x = r() * W - 60, y = 16 + r() * 74, s = 26 + r() * 40;
+        for (const [dy, col] of [[5, fine ? '#c9dbe4' : '#a9b6ba'], [0, fine ? '#ffffff' : '#cfd6d4']]) {
+          ctx.fillStyle = col; ctx.beginPath();
+          for (let k = 0; k < 6; k++) { const big = 0.3 + 0.5 * Math.sin((Math.PI * (k + 0.6)) / 6.2), cx = x + k * s * 0.56, cy = y + dy - s * big * 0.34 + Math.sin(k * 1.9 + i) * 3; ctx.moveTo(cx + s * big, cy); ctx.ellipse(cx, cy, s * big, s * big * 0.72, 0, 0, Math.PI * 2); }
+          ctx.roundRect(x - s * 0.3, y + dy - s * 0.16, s * 3.4, s * 0.32, s * 0.16);
+          ctx.fill();
+        }
       }
     }
+    // the other blocks of the estate, left and right behind this one
+    for (const [x, w, no] of [[-60, 118, '2'], [1142, 130, '4']]) {
+      const c = wetDay ? '#98a3a8' : '#a9b7bb';
+      ctx.fillStyle = c; ctx.fillRect(x, 210, w, GROUND - 210);
+      ctx.fillStyle = 'rgba(50,64,74,.28)'; for (let f = 0; f < 5; f++) for (let k = 0; k < 4; k++) ctx.fillRect(x + 8 + k * 30, 232 + f * 112, 20, 44);
+      ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.font = '800 34px "Hiragino Sans","Noto Sans JP",sans-serif'; ctx.textAlign = 'center'; ctx.fillText(no, no === '2' ? 34 : 1168, 204 + 44);
+    }
+    // on the roof: the tank and the aerials
+    slab(560, 46, 92, 52, wetDay ? '#b9bfc0' : '#d5d8d2'); ctx.strokeStyle = 'rgba(43,38,36,.4)'; ctx.lineWidth = 1; for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.moveTo(560 + k * 23, 46); ctx.lineTo(560 + k * 23, 98); ctx.stroke(); }
+    ctx.fillStyle = '#3f5f86'; ctx.font = '800 34px "Hiragino Sans","Noto Sans JP",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('3', 606, 74);
+    for (const x of [170, 398, 822, 1010]) { ctx.strokeStyle = KEY; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(x, 98); ctx.lineTo(x, 44); for (let k = 0; k < 4; k++) { ctx.moveTo(x - 15 + k * 2, 48 + k * 7); ctx.lineTo(x + 15 - k * 2, 48 + k * 7); } ctx.stroke(); }
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
   }
 
   function tree(x, side) {
     const r = mulberry32(side === 'l' ? 71 : 73);
     const grow = Math.min(1, 0.25 + years / 14);
     const h = 120 + grow * 420, crown = 50 + grow * 150;
-    const base = H - 30;
-    ctx.strokeStyle = '#5b4a3c'; ctx.lineWidth = 6 + grow * 14; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x + (side === 'l' ? 6 : -6), base - h * 0.7); ctx.stroke();
-    // branches
-    ctx.lineWidth = 2 + grow * 4;
-    const tips = [];
+    const base = H - 30, lean = side === 'l' ? 6 : -6, tw = 6 + grow * 14;
+    const tips = [], arms = [];
     for (let i = 0; i < 9; i++) {
       const a = -Math.PI / 2 + (r() - 0.5) * 2.2, l = crown * (0.6 + r() * 0.6);
       const sx = x, sy = base - h * (0.45 + r() * 0.3);
       const tx = sx + Math.cos(a) * l, ty = sy + Math.sin(a) * l * 0.9;
-      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(tx, ty); ctx.stroke();
-      tips.push([tx, ty]);
+      arms.push([sx, sy, tx, ty]); tips.push([tx, ty]);
     }
+    ctx.lineCap = 'round';
+    for (const [add, col] of [[3.4, KEY], [0, '#6b5444']]) {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = tw + add; ctx.beginPath(); ctx.moveTo(x, base); ctx.quadraticCurveTo(x + lean * 2, base - h * 0.4, x + lean, base - h * 0.7); ctx.stroke();
+      ctx.lineWidth = 2 + grow * 4 + add; for (const [a, b, c, d] of arms) { ctx.beginPath(); ctx.moveTo(a, b); ctx.quadraticCurveTo((a + c) / 2, b - 10, c, d); ctx.stroke(); }
+    }
+    ctx.strokeStyle = 'rgba(255,236,206,.25)'; ctx.lineWidth = tw * 0.26; ctx.beginPath(); ctx.moveTo(x - tw * 0.22, base); ctx.quadraticCurveTo(x + lean * 2 - tw * 0.22, base - h * 0.4, x + lean - tw * 0.22, base - h * 0.7); ctx.stroke();
     ctx.lineCap = 'butt';
     const bare = MONTH === 12 || MONTH <= 2 || (MONTH === 3 && DATE < 25);
     const blossom = (MONTH === 3 && DATE >= 25) || (MONTH === 4 && DATE <= 10);
-    if (bare) return;
-    const col = blossom ? ['#f2cfd6', '#ecc0c9', '#f7e0e4'] : MONTH === 11 ? ['#c8742f', '#d99a3b', '#a95a2a'] : MONTH === 10 ? ['#8c9a45', '#b9973d', '#7d8c40'] : ['#4f7a45', '#5f8a4e', '#3f6a3c'];
+    if (bare) { if (WEATHER === 'snow') { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4; for (const [a, b, c, d] of arms) { ctx.beginPath(); ctx.moveTo(a, b - 4); ctx.quadraticCurveTo((a + c) / 2, b - 14, c, d - 3); ctx.stroke(); } } return; }
+    const [dark, mid, light] = blossom ? ['#dd9fb1', '#f0c3cd', '#fdeaee'] : MONTH === 11 ? ['#97481f', '#cf7a30', '#eab04e'] : MONTH === 10 ? ['#66722f', '#9a9a42', '#cdb04c'] : MONTH <= 5 ? ['#3f7440', '#6ba353', '#a5cf74'] : ['#2f5b38', '#4d7f45', '#7ba85a'];
     const leaf = mulberry32(side === 'l' ? 81 : 83);
-    for (let i = 0; i < 70; i++) {
-      const [tx, ty] = tips[i % tips.length];
-      ctx.fillStyle = col[i % 3];
-      ctx.globalAlpha = 0.85;
-      ctx.beginPath();
-      ctx.arc(tx + (leaf() - 0.5) * crown * 0.7, ty + (leaf() - 0.5) * crown * 0.5, 10 + grow * 22 * leaf(), 0, Math.PI * 2);
+    const balls = Array.from({ length: 70 }, (_, i) => { const [tx, ty] = tips[i % tips.length]; return [tx + (leaf() - 0.5) * crown * 0.7, ty + (leaf() - 0.5) * crown * 0.5, 10 + grow * 22 * leaf()]; });
+    ctx.fillStyle = dark; for (const [a, b, c] of balls) { ctx.beginPath(); ctx.arc(a + 3, b + 6, c, 0, 7); ctx.fill(); }
+    // leaves and petals one by one, the lit ones up and to the left
+    for (const [col, dx, dy, n] of [[mid, 0, 0, 9], [light, -0.3, -0.4, 5]]) {
+      ctx.fillStyle = col; ctx.beginPath();
+      for (const [a, b, c] of balls) for (let k = 0; k < n; k++) { const t = leaf() * 6.283, d = Math.sqrt(leaf()) * c, px = a + dx * c + Math.cos(t) * d, py = b + dy * c + Math.sin(t) * d, s = 2.6 + leaf() * 3, q = leaf() * 3; ctx.moveTo(px + s * Math.cos(q), py + s * Math.sin(q)); ctx.ellipse(px, py, s, s * 0.6, q, 0, 7); }
       ctx.fill();
     }
-    ctx.globalAlpha = 1;
+    if (blossom) { ctx.fillStyle = '#f7d3db'; for (let i = 0; i < 26; i++) { ctx.beginPath(); ctx.ellipse(x + (leaf() - 0.5) * 360, base - leaf() * h * 0.8, 3.2, 1.9, leaf() * 3, 0, 7); ctx.fill(); } }
   }
+
+  // plaster: the same small roughness everywhere, made once
+  const plaster = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const k = c.getContext('2d'), r = mulberry32(977);
+    for (let i = 0; i < 1500; i++) { k.fillStyle = r() < 0.5 ? 'rgba(40,30,20,.07)' : 'rgba(255,255,255,.12)'; k.fillRect(r() * 128, r() * 128, 1 + r() * 2.2, 1 + r() * 1.6); }
+    return ctx.createPattern(c, 'repeat');
+  })();
 
   function building() {
-    const wall = repainted ? '#ddd3c2' : '#cfcbc3';
-    const rail = repainted ? '#e9e2d4' : '#dedad2';
-    ctx.fillStyle = wall; ctx.fillRect(BX0, ROOF, BX1 - BX0, GROUND - ROOF);
-    ctx.fillStyle = repainted ? '#b9a88e' : '#b4b0a8'; ctx.fillRect(BX0 - 6, ROOF, BX1 - BX0 + 12, FTOP - ROOF);
-    if (repainted) { ctx.fillStyle = '#8f6f55'; ctx.fillRect(BX0 - 6, FTOP - 6, BX1 - BX0 + 12, 4); }
-    // rain stains grow with the years since the last paint
-    const age = repainted ? (DAY - REPAIR_TO) / Y : years;
-    const st = mulberry32(4242);
-    ctx.fillStyle = 'rgba(70, 66, 60, 1)';
-    for (let i = 0; i < 40; i++) {
-      const x = BX0 + st() * (BX1 - BX0), y = ROOF + st() * (GROUND - ROOF - 60), len = 30 + st() * 120;
-      ctx.globalAlpha = Math.min(0.16, age * 0.012) * (0.5 + st());
-      ctx.fillRect(x, y, 2 + st() * 3, len);
-    }
-    ctx.globalAlpha = 1;
-    return { wall, rail };
+    const wall = repainted ? '#efdcb8' : '#d6cfc0', rail = repainted ? '#f7ead0' : '#e4ded0', trim = repainted ? '#a2624a' : '#a8a294';
+    // its own shadow on whatever stands behind
+    ctx.fillStyle = 'rgba(30,34,44,.18)'; ctx.fillRect(BX1, ROOF + 26, 14, GROUND - ROOF - 26);
+    slab(BX0, ROOF, BX1 - BX0, GROUND - ROOF, wall, 2.2);
+    ctx.fillStyle = plaster; ctx.fillRect(BX0, ROOF, BX1 - BX0, GROUND - ROOF);
+    slab(BX0 - 8, ROOF - 2, BX1 - BX0 + 16, FTOP - ROOF, trim, 2.2);
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(BX0 - 6, ROOF, BX1 - BX0 + 12, 4);
+    return { wall, rail, trim, age: repainted ? (DAY - REPAIR_TO) / Y : years };
   }
 
+  const flying = [];
   function unit(u, colors) {
     const f = Math.floor(u / COLS), col = u % COLS;
     const x = BX0 + col * UW, y = FTOP + (FLOORS - 1 - f) * FH;
     const ten = tenantOn(u, DAY);
     const living = ten && ten.people.some((p) => DAY >= p.born && DAY < p.until);
+    const own = mulberry32(u * 613 + 9);
+    // the back of the balcony lies in the shade of the floor above
+    ctx.fillStyle = repainted ? '#d9c39c' : '#bfb7a7'; ctx.fillRect(x, y, UW, FH - 40);
     // window / sliding door
     const gx = x + 16, gy = y + 14, gw = UW - 32, gh = FH - 40;
-    ctx.fillStyle = WEATHER === 'sunny' ? '#56636c' : '#4b545a';
-    ctx.fillRect(gx, gy, gw, gh);
-    ctx.fillStyle = 'rgba(255,255,255,0.08)';
-    ctx.beginPath(); ctx.moveTo(gx + gw * 0.55, gy); ctx.lineTo(gx + gw * 0.8, gy); ctx.lineTo(gx + gw * 0.45, gy + gh); ctx.lineTo(gx + gw * 0.2, gy + gh); ctx.fill();
+    const lit = living && !repairing && (wetDay || WEATHER === 'cloudy') && mulberry32(DAY * 41 + u * 7)() < (wetDay ? 0.62 : 0.3);
+    if (lit) wash(gx, gy, gw, gh, [0, '#ffe2a0'], [1, '#f2b862']);
+    else wash(gx, gy, gw, gh, [0, fine ? '#3f5566' : '#3c464e'], [0.6, fine ? '#6d8794' : '#58646b'], [1, fine ? '#8fa5a9' : '#6d777a']);
     if (living) {
       const open = mulberry32(DAY * 17 + u)();
-      ctx.fillStyle = ten.curtain;
       const cw = gw * (0.22 + open * 0.2);
-      ctx.fillRect(gx, gy, cw, gh); ctx.fillRect(gx + gw - cw, gy, cw, gh);
-      ctx.fillStyle = 'rgba(0,0,0,0.07)';
-      for (let k = 6; k < cw; k += 7) { ctx.fillRect(gx + k, gy, 2, gh); ctx.fillRect(gx + gw - k, gy, 2, gh); }
+      ctx.fillStyle = ten.curtain; ctx.fillRect(gx, gy, cw, gh); ctx.fillRect(gx + gw - cw, gy, cw, gh);
+      for (let k = 0; k < cw; k += 8) for (const px of [gx + k, gx + gw - cw + k]) { const g = ctx.createLinearGradient(px, 0, px + 8, 0); g.addColorStop(0, 'rgba(40,28,24,.26)'); g.addColorStop(0.45, 'rgba(255,250,240,.2)'); g.addColorStop(1, 'rgba(40,28,24,.05)'); ctx.fillStyle = g; ctx.fillRect(px, gy, Math.min(8, cw - k), gh); }
+      ctx.strokeStyle = 'rgba(43,38,36,.7)'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(gx + cw, gy); ctx.lineTo(gx + cw, gy + gh); ctx.moveTo(gx + gw - cw, gy); ctx.lineTo(gx + gw - cw, gy + gh); ctx.stroke();
+      if (lit) { ctx.fillStyle = 'rgba(255,214,130,.3)'; ctx.fillRect(gx, gy, gw, gh); }
+    } else if (!repairing) { // nobody: the bare room behind the glass
+      ctx.fillStyle = 'rgba(20,26,32,.28)'; ctx.fillRect(gx + 8, gy + 10, gw / 2 - 16, gh); ctx.fillRect(gx + gw / 2 + 8, gy + 10, gw / 2 - 16, gh);
     }
-    ctx.strokeStyle = '#8b8e90'; ctx.lineWidth = 3;
-    ctx.strokeRect(gx, gy, gw, gh);
-    stripe(gx + gw / 2, gy, gx + gw / 2, gy + gh, '#8b8e90', 3);
+    ctx.save(); ctx.beginPath(); ctx.rect(gx, gy, gw, gh); ctx.clip();
+    ctx.fillStyle = lit ? 'rgba(255,255,255,.1)' : 'rgba(255,255,255,.17)';
+    for (const [a, b] of [[0.08, 0.2], [0.24, 0.28], [0.6, 0.76]]) { ctx.beginPath(); ctx.moveTo(gx + gw * (a + 0.16), gy); ctx.lineTo(gx + gw * (b + 0.16), gy); ctx.lineTo(gx + gw * (b - 0.08), gy + gh); ctx.lineTo(gx + gw * (a - 0.08), gy + gh); ctx.fill(); }
+    ctx.restore();
+    for (const [w, c] of [[5, KEY], [3, '#c4c8c8']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.strokeRect(gx, gy, gw, gh); stripe(gx + gw / 2, gy, gx + gw / 2, gy + gh, c, w); }
+    // an air conditioner on the floor of the balcony: some homes have one, more as the years go by
+    if (own() < Math.min(0.9, 0.35 + years * 0.03)) { const ax = own() < 0.5 ? x + 14 : x + UW - 58; slab(ax, y + FH - 78, 44, 34, '#e9e7de', 1.4); area('#9aa0a0', (c) => c.arc(ax + 17, y + FH - 62, 12, 0, 7), 1.2); stripe(ax + 5, y + FH - 62, ax + 29, y + FH - 62, KEY, 0.8); stripe(ax + 17, y + FH - 74, ax + 17, y + FH - 50, KEY, 0.8); }
+    // the light comes from the upper left; the slab above throws its edge across the back wall
+    const g = ctx.createLinearGradient(0, y, 0, y + 46); g.addColorStop(0, 'rgba(22,20,34,.62)'); g.addColorStop(0.55, 'rgba(22,20,34,.34)'); g.addColorStop(1, 'rgba(22,20,34,0)'); ctx.fillStyle = g; ctx.fillRect(x, y, UW, 46);
+    if (fine) { ctx.fillStyle = 'rgba(22,20,34,.2)'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + UW, y); ctx.lineTo(x + UW, y + 34); ctx.lineTo(x + 34, y + 34); ctx.lineTo(x + 34, y + FH); ctx.lineTo(x, y + FH); ctx.closePath(); ctx.fill(); }
     // partition to the next home
-    if (col > 0) { ctx.fillStyle = '#bdb7ab'; ctx.fillRect(x - 2, y + 30, 4, FH - 40); }
+    if (col > 0) { slab(x - 4, y, 8, FH, repainted ? '#f3e4c6' : '#dcd5c6', 1.4); ctx.fillStyle = 'rgba(22,20,34,.2)'; ctx.fillRect(x + 0.5, y, 3, FH); }
     // pole
     const poleY = y + 28;
-    ctx.fillStyle = '#9a9ca0'; ctx.fillRect(x + 10, poleY - 4, 4, 8); ctx.fillRect(x + UW - 14, poleY - 4, 4, 8);
-    stripe(x + 8, poleY, x + UW - 8, poleY, '#a8acb2', 2.4);
+    for (const px of [x + 12, x + UW - 12]) { stripe(px, y, px, poleY + 5, KEY, 5); stripe(px, y, px, poleY + 4, '#c9cccc', 2.6); }
+    stripe(x + 6, poleY, x + UW - 6, poleY, KEY, 4.4); stripe(x + 7, poleY - 0.4, x + UW - 7, poleY - 0.4, '#dfe3e4', 2.4);
 
     let hung = 0;
     if (living && !repairing) {
@@ -420,90 +468,132 @@
           cx += it.w + 6;
         }
         const slack = (x + UW - 12 - cx) * r();
-        shade = WEATHER === 'sunny';
-        for (const [it, px] of place) drawItem(it, px + slack, poleY);
+        shade = fine;
+        ctx.save(); ctx.beginPath(); ctx.rect(x - 2, y, UW + 4, FH); ctx.clip();
+        place.forEach(([it, px], i) => {
+          // each thing swings from the pole, a little more or less than its neighbour
+          const sway = WIND * (0.72 + 0.5 * Math.abs(Math.sin(i * 2.1 + u)));
+          ctx.save(); ctx.translate(px + slack, poleY); ctx.transform(1, 0, -sway, 1, 0, 0);
+          const tall = { shirt: 63, uniform: 57, tee: it.h + 5, sweat: it.h + 9, gym: 35, jersey: 55, smock: 35, under: 41, apron: it.h + 5, onesie: 36, pants: it.h + 2, towel: it.w === 30 ? 48 : 32, sheet: 62, pinch: 26 }[it.kind];
+          folds = it.kind === 'pinch' ? null : [-it.w / 2, 2, it.w, tall];
+          drawItem(it, 0, 0);
+          folds = null;
+          ctx.restore();
+        });
+        ctx.restore();
         shade = false;
         hung = place.length;
       }
       // plants grow with the years the family has lived here
       if (ten.plants) {
-        const g = Math.min(1, (DAY - ten.start) / 1500);
+        const grown = Math.min(1, (DAY - ten.start) / 1500);
         const pr = mulberry32(u * 7 + ten.start);
         for (let k = 0; k < ten.plants; k++) {
-          const px = x + 20 + pr() * (UW - 40), size = 6 + g * 18;
-          ctx.fillStyle = winter ? '#6f7a5a' : ['#4e7a46', '#638c4c', '#3f6a3e'][k % 3];
-          ctx.beginPath();
-          ctx.arc(px, y + FH - 52, size, Math.PI, 0);
-          ctx.arc(px + size * 0.7, y + FH - 50, size * 0.6, Math.PI, 0);
-          ctx.fill();
+          const px = x + 20 + pr() * (UW - 40), size = 6 + grown * 18, top = y + FH - 52;
+          const [dark, light] = winter ? ['#5d6a4c', '#8b9668'] : [['#35603a', '#6a9a52'], ['#4a7a40', '#8db85e'], ['#2f5a40', '#5f9270']][k % 3];
+          const lr = mulberry32(u * 31 + k * 7 + 1);
+          for (let q = 0; q < 8 + size; q++) { const a = -Math.PI * lr(), d = size * (0.35 + 0.75 * lr()); area(q % 3 ? dark : light, (c) => c.ellipse(px + Math.cos(a) * d * 0.9, top + Math.sin(a) * d, 5.4, 2.8, a, 0, 7), 0.7); }
+          if (!winter && k === 0 && grown > 0.3) for (let q = 0; q < 4; q++) area(['#d94f5c', '#f0c84a', '#e98fb0'][u % 3], (c) => c.arc(px + (lr() - 0.5) * size * 1.6, top - lr() * size, 2.8, 0, 7), 0.8);
         }
       }
     }
     // parapet in front
     const py = y + FH - 50;
-    ctx.fillStyle = colors.rail; ctx.fillRect(x, py, UW, 50);
-    ctx.fillStyle = 'rgba(0,0,0,0.08)'; ctx.fillRect(x, py, UW, 3);
-    ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.fillRect(x, y + FH - 4, UW, 4);
-    if (repainted) { ctx.fillStyle = '#8f6f55'; ctx.fillRect(x, py + 40, UW, 3); }
+    slab(x, py, UW, 50, colors.rail, 0);
+    ctx.fillStyle = plaster; ctx.fillRect(x, py, UW, 50);
+    // a row of slots, as they were cast in those years
+    for (let k = 0; k < 7; k++) { const sx = x + 22 + k * ((UW - 44) / 6.4); ctx.fillStyle = 'rgba(40,34,40,.42)'; ctx.fillRect(sx, py + 16, 6, 21); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(sx + 6, py + 16, 1.6, 21); }
+    slab(x - 1, py - 5, UW + 2, 8, colors.rail, 1.4); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(x, py - 4, UW, 2.4);
+    slab(x - 1, y + FH - 7, UW + 2, 7, colors.trim, 1.4);
+    ctx.strokeStyle = 'rgba(43,38,36,.55)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, py); ctx.lineTo(x, py + 43); ctx.stroke();
+    // what the rain has drawn on it since the last coat of paint
+    for (let k = 0; k < 5; k++) { const sx = x + 6 + own() * (UW - 12), l = 12 + own() * 30, a = Math.min(0.3, colors.age * 0.024) * (0.4 + own()); const s = ctx.createLinearGradient(0, py + 3, 0, py + 3 + l); s.addColorStop(0, `rgba(66,56,48,${a})`); s.addColorStop(1, 'rgba(66,56,48,0)'); ctx.fillStyle = s; ctx.fillRect(sx, py + 3, 3 + own() * 6, l); }
+    if (WEATHER === 'snow') { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(x, py - 4); for (let k = 0; k <= 8; k++) ctx.lineTo(x + (k * UW) / 8, py - 10 - 3 * Math.sin(k * 1.7 + u)); ctx.lineTo(x + UW, py - 4); ctx.fill(); }
     if (!living || repairing) return { hung: 0, living };
     const r2 = mulberry32(DAY * 89 + u * 3);
     // futons over the rail on fine weekends
-    if (WEATHER === 'sunny' && holiday && r2() < 0.45) {
+    if (fine && holiday && r2() < 0.45) {
       const fw = 70 + r2() * 30, fx = x + 10 + r2() * (UW - fw - 20);
-      shade = true;
-      ctx.beginPath(); ctx.rect(fx, py - 8, fw, 46); fillBase(ten.futon);
+      shade = true; folds = null;
+      ctx.beginPath(); ctx.roundRect(fx, py - 10, fw, 50, 6); fillBase(ten.futon);
       shade = false;
-      ctx.fillStyle = 'rgba(255,255,255,0.25)';
-      for (let k = 0; k < 4; k++) ctx.fillRect(fx + 6 + k * (fw / 4), py, fw / 9, 30);
-      ctx.fillStyle = '#d6532f'; ctx.fillRect(fx + 12, py - 11, 5, 9); ctx.fillRect(fx + fw - 17, py - 11, 5, 9);
+      ctx.save(); ctx.beginPath(); ctx.roundRect(fx, py - 10, fw, 50, 6); ctx.clip();
+      ctx.fillStyle = 'rgba(255,255,255,.34)'; for (let k = 0; k < 4; k++) ctx.fillRect(fx + 6 + k * (fw / 4), py - 10, fw / 9, 50);
+      const s = ctx.createLinearGradient(0, py - 10, 0, py + 40); s.addColorStop(0, 'rgba(255,255,255,.5)'); s.addColorStop(0.2, 'rgba(255,255,255,0)'); s.addColorStop(1, 'rgba(40,26,40,.2)'); ctx.fillStyle = s; ctx.fillRect(fx, py - 10, fw, 50);
+      ctx.restore();
+      for (const px of [fx + 11, fx + fw - 19]) slab(px, py - 15, 8, 14, '#d6532f', 1.2);
       hung++;
     }
     // carp streamers in spring, while there is a small child
     const kid = ten.people.some((p) => DAY >= p.born && (DAY - p.born) / Y < 7 && DAY < p.until);
-    if (kid && ten.carp && ((MONTH === 4 && DATE >= 15) || (MONTH === 5 && DATE <= 5))) {
-      const sx = x + UW - 24, sy = py;
-      stripe(sx, sy + 20, sx + 26, sy - 60, '#6b5a48', 2);
+    // (drawn after all the homes: they fly in front of the neighbour's window)
+    if (kid && ten.carp && ((MONTH === 4 && DATE >= 15) || (MONTH === 5 && DATE <= 5))) flying.push(() => {
+      const sx = x + UW - 30, sy = py;
+      stripe(sx, sy + 22, sx + 24, sy - 66, KEY, 4.4); stripe(sx, sy + 22, sx + 24, sy - 66, '#d9b66c', 2.4);
       ['#2f4f7a', '#c4442a', '#e3a14a'].forEach((c, k) => {
-        const fx = sx + 22 - k * 3, fy = sy - 50 + k * 15;
-        ctx.fillStyle = c;
-        ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + 30 - k * 5, fy + 2); ctx.lineTo(fx + 24 - k * 5, fy + 6); ctx.lineTo(fx + 30 - k * 5, fy + 10); ctx.lineTo(fx, fy + 10); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(fx + 4, fy + 5, 1.6, 0, Math.PI * 2); ctx.fill();
+        const fx = sx + 23 - k * 4, fy = sy - 58 + k * 18, l = 44 - k * 6, d = WIND * 30;
+        area(c, (q) => { q.moveTo(fx, fy); q.bezierCurveTo(fx + l * 0.4, fy - 4 + d * 0.3, fx + l * 0.7, fy + 2 + d, fx + l, fy - 1 + d); q.lineTo(fx + l * 0.84, fy + 7 + d); q.lineTo(fx + l, fy + 15 + d); q.bezierCurveTo(fx + l * 0.7, fy + 12 + d, fx + l * 0.4, fy + 16 + d * 0.3, fx, fy + 13); q.closePath(); }, 1.2);
+        area('#ffffff', (q) => q.arc(fx + 6, fy + 5, 3, 0, 7), 0.9); area(KEY, (q) => q.arc(fx + 6, fy + 5, 1.2, 0, 7), 0);
+        ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.1; for (let s = 0; s < 3; s++) { ctx.beginPath(); ctx.arc(fx + 13 + s * 7, fy + 7 + d * 0.3 * s, 4, -1.2, 1.2); ctx.stroke(); }
       });
-    }
+    });
     // a wind chime in summer
     if (ten.chime && (MONTH === 7 || MONTH === 8)) {
       const cx = x + UW * 0.5 + 30;
-      stripe(cx, y + 14, cx, y + 22, '#777', 1);
-      ctx.fillStyle = 'rgba(190, 220, 235, 0.9)';
-      ctx.beginPath(); ctx.arc(cx, y + 28, 6, Math.PI, 0); ctx.lineTo(cx + 6, y + 30); ctx.lineTo(cx - 6, y + 30); ctx.fill();
-      stripe(cx, y + 30, cx, y + 40, '#777', 0.8);
-      ctx.fillStyle = '#f3efe2'; ctx.fillRect(cx - 3, y + 40, 6, 10);
+      stripe(cx, y + 2, cx, y + 12, KEY, 1);
+      area('rgba(206, 234, 244, .92)', (c) => { c.arc(cx, y + 20, 8, Math.PI * 0.9, Math.PI * 0.1); c.closePath(); }, 1.2);
+      area('#d2442f', (c) => c.arc(cx - 2, y + 18, 2.2, 0, 7), 0);
+      stripe(cx, y + 22, cx + WIND * 30, y + 36, KEY, 0.9);
+      ctx.save(); ctx.translate(cx + WIND * 30, y + 36); ctx.rotate(-WIND * 2); slab(-4, 0, 8, 15, '#fbf6e4', 1.1); ctx.restore();
     }
     return { hung, living };
   }
 
   function net() {
     // scaffolding and a mesh sheet over the whole front
-    ctx.fillStyle = 'rgba(70, 110, 140, 0.82)';
+    ctx.fillStyle = 'rgba(58, 104, 140, 0.84)';
     ctx.fillRect(BX0 - 20, ROOF - 14, BX1 - BX0 + 40, GROUND - ROOF + 14);
     ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1;
     for (let x = BX0 - 20; x < BX1 + 20; x += 6) { ctx.beginPath(); ctx.moveTo(x, ROOF - 14); ctx.lineTo(x, GROUND); ctx.stroke(); }
-    ctx.strokeStyle = 'rgba(20, 30, 40, 0.35)'; ctx.lineWidth = 2;
-    for (let y = ROOF + 20; y < GROUND; y += FH / 2) { ctx.beginPath(); ctx.moveTo(BX0 - 20, y); ctx.lineTo(BX1 + 20, y); ctx.stroke(); }
-    ctx.fillStyle = '#f2efe6'; ctx.fillRect(W / 2 - 150, ROOF + 40, 300, 50);
-    ctx.fillStyle = '#2a2a2a'; ctx.font = `600 22px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('外壁改修工事中', W / 2, ROOF + 65);
+    for (let x = BX0 - 20, k = 0; x < BX1 + 20; x += 110, k++) { const g = ctx.createLinearGradient(x, 0, x + 110, 0); g.addColorStop(0, 'rgba(10,20,40,.34)'); g.addColorStop(0.3, 'rgba(255,255,255,.1)'); g.addColorStop(1, 'rgba(10,20,40,.12)'); ctx.fillStyle = g; ctx.fillRect(x, ROOF - 14, 110, GROUND - ROOF + 14); }
+    for (const [w, c] of [[5, KEY], [2.6, '#c9cfd2']]) { ctx.strokeStyle = c; ctx.lineWidth = w; for (let y = ROOF + 20; y < GROUND; y += FH / 2) { ctx.beginPath(); ctx.moveTo(BX0 - 26, y); ctx.lineTo(BX1 + 26, y); ctx.stroke(); } for (let x = BX0 - 20; x <= BX1 + 20; x += 220) { ctx.beginPath(); ctx.moveTo(x, ROOF - 24); ctx.lineTo(x, GROUND); ctx.stroke(); } }
+    slab(W / 2 - 170, ROOF + 40, 340, 58, '#fdf8ea', 2.4);
+    ctx.fillStyle = '#c4442a'; ctx.font = '800 28px "Hiragino Sans","Noto Sans JP",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('外壁改修工事中', W / 2, ROOF + 70);
+  }
+
+  function ground() {
+    const snow = WEATHER === 'snow', g = mulberry32(515);
+    wash(0, GROUND, W, H - GROUND, [0, snow ? '#dfe7ec' : wetDay ? '#767d83' : '#b7ae9c'], [1, snow ? '#f6f8f9' : wetDay ? '#5f676f' : '#9d9482']);
+    if (!snow) for (let i = 0; i < 240; i++) { ctx.fillStyle = i % 2 ? 'rgba(40,34,30,.16)' : 'rgba(255,250,236,.2)'; ctx.fillRect(g() * W, GROUND + 22 + g() * 70, 2 + g() * 3, 1.5); }
+    if (WEATHER === 'rain') for (const [x, y, w] of [[300, 872, 90], [640, 858, 120], [470, 886, 60]]) { ctx.fillStyle = 'rgba(196,214,222,.62)'; ctx.beginPath(); ctx.ellipse(x, y, w, 8, 0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1; for (const k of [0.2, 0.45]) { ctx.beginPath(); ctx.ellipse(x + w * 0.2, y, w * k * 0.5, 3.6 * k * 2, 0, 0, 7); ctx.stroke(); } }
+    // the building stands in its own shadow
+    ctx.fillStyle = 'rgba(28,24,34,.26)'; ctx.fillRect(BX0 - 4, GROUND, BX1 - BX0 + 14, 18);
+    // the hedge
+    const [dark, mid, light] = snow ? ['#5f7364', '#dfe8e6', '#ffffff'] : winter ? ['#4c5a3e', '#6f7c52', '#98a26a'] : ['#2f5636', '#4f8046', '#86b05e'];
+    area(dark, (c) => { c.moveTo(BX0 + 4, GROUND + 22); for (let x = BX0 + 4; x < BX1 - 6; x += 24) c.quadraticCurveTo(x + 2, GROUND - 22 - 4 * Math.sin(x), x + 24, GROUND - 14); c.lineTo(BX1 - 4, GROUND + 22); c.closePath(); }, 1.8);
+    for (const [col, n, up] of [[mid, 900, 0], [light, 420, 5]]) { ctx.fillStyle = col; ctx.beginPath(); for (let i = 0; i < n; i++) { const x = BX0 + 10 + g() * (BX1 - BX0 - 24), y = GROUND + 16 - g() ** 0.8 * 32 - up * g(), q = g() * 3; ctx.moveTo(x + 4 * Math.cos(q), y + 4 * Math.sin(q)); ctx.ellipse(x, y, 4, 2.2, q, 0, 7); } ctx.fill(); }
+    if (MONTH === 6 && !snow) for (let i = 0; i < 26; i++) { const x = BX0 + 30 + g() * (BX1 - BX0 - 60), y = GROUND - 4 - g() * 14; for (let k = 0; k < 7; k++) { ctx.fillStyle = ['#7f8fd0', '#a99be0', '#c9b6ea'][k % 3]; ctx.beginPath(); ctx.arc(x + Math.cos(k) * 5, y + Math.sin(k) * 4, 3.4, 0, 7); ctx.fill(); } }
+    // bicycles by the door, more of them on a dry day
+    for (let i = 0; i < (wetDay ? 2 : 5); i++) {
+      const x = 236 + i * 58 + g() * 10, y = 884, c = ['#3f6fa3', '#c4442a', '#3f7a58', '#8a8f94', '#d9a32e'][i];
+      for (const wx of [x, x + 36]) { ctx.strokeStyle = KEY; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(wx, y, 12, 0, 7); ctx.stroke(); ctx.strokeStyle = 'rgba(43,38,36,.4)'; ctx.lineWidth = 0.7; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(wx - 12 * Math.cos(k * 0.785), y - 12 * Math.sin(k * 0.785)); ctx.lineTo(wx + 12 * Math.cos(k * 0.785), y + 12 * Math.sin(k * 0.785)); ctx.stroke(); } }
+      for (const [w, col] of [[4.6, KEY], [2.6, c]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 12, y - 19); ctx.lineTo(x + 30, y - 19); ctx.lineTo(x + 17, y); ctx.lineTo(x, y); ctx.moveTo(x + 17, y); ctx.lineTo(x + 11, y - 24); ctx.moveTo(x + 36, y); ctx.lineTo(x + 29, y - 27); ctx.lineTo(x + 23, y - 28); ctx.stroke(); ctx.lineCap = 'butt'; }
+      area(KEY, (q) => q.ellipse(x + 10, y - 26, 6, 2.6, 0, 0, 7), 0); slab(x + 31, y - 28, 13, 10, '#d8d4c8', 1.1);
+    }
   }
 
   function weatherFx() {
     if (WEATHER === 'rain') {
+      wash(0, 0, W, H, [0, 'rgba(60,76,92,.26)'], [1, 'rgba(60,76,92,.1)']);
       const r = mulberry32(DAY * 3 + 2);
-      ctx.strokeStyle = 'rgba(80, 90, 100, 0.35)'; ctx.lineWidth = 1;
-      for (let i = 0; i < 260; i++) { const x = r() * W, y = r() * H; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 4, y + 18); ctx.stroke(); }
+      for (let i = 0; i < 320; i++) { const x = r() * W, y = r() * H, l = 16 + r() * 22; ctx.strokeStyle = i % 3 ? 'rgba(236,244,248,.42)' : 'rgba(44,58,72,.34)'; ctx.lineWidth = i % 3 ? 1 : 1.3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - l * (0.12 + WIND), y + l); ctx.stroke(); }
     } else if (WEATHER === 'snow') {
       const r = mulberry32(DAY * 3 + 5);
-      ctx.fillStyle = 'rgba(255,255,255,0.9)';
-      for (let i = 0; i < 220; i++) { ctx.beginPath(); ctx.arc(r() * W, r() * H, 1 + r() * 2.4, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = 'rgba(255,255,255,.95)';
+      for (let i = 0; i < 300; i++) { const s = 1.2 + r() ** 2 * 4.4; ctx.beginPath(); ctx.ellipse(r() * W, r() * H, s, s * 0.8, r() * 3, 0, Math.PI * 2); ctx.fill(); }
+    } else if (fine) { // the warm side of a fine morning
+      const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, 'rgba(255,226,160,.22)'); g.addColorStop(0.5, 'rgba(255,226,160,.04)'); g.addColorStop(1, 'rgba(60,50,100,.12)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     }
   }
 
@@ -516,19 +606,16 @@
     if (res.living) homes++;
     if (res.hung) hungHomes++;
   }
+  for (const draw of flying) draw();
   if (repairing) net();
-  // ground
-  ctx.fillStyle = WEATHER === 'snow' ? '#e9ebea' : '#a7a49c'; ctx.fillRect(0, GROUND, W, H - GROUND);
-  ctx.fillStyle = WEATHER === 'snow' ? '#dfe3e1' : winter ? '#6d7559' : '#5d7d4c';
-  for (let x = BX0; x < BX1; x += 26) { ctx.beginPath(); ctx.arc(x + 13, GROUND + 6, 16, Math.PI, 0); ctx.fill(); }
+  ground();
   tree(34, 'l');
   tree(W - 34, 'r');
   weatherFx();
 
   // the label card
   const cardW = 360, cardH = 62, cx = W - cardW - 24, cy = H - cardH - 10;
-  ctx.fillStyle = 'rgba(246, 243, 236, 0.94)'; ctx.fillRect(cx, cy, cardW, cardH);
-  ctx.strokeStyle = 'rgba(40, 35, 30, 0.5)'; ctx.lineWidth = 1; ctx.strokeRect(cx + 0.5, cy + 0.5, cardW - 1, cardH - 1);
+  slab(cx, cy, cardW, cardH, '#fdf8ea', 2);
   ctx.fillStyle = '#26221e'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   ctx.font = `600 19px ${SERIF}`;
   ctx.fillText(`${today.getUTCFullYear()}年${MONTH}月${DATE}日（${WEEK[WEEKDAY]}）  ${WEATHER_JA}`, cx + 14, cy + 26);

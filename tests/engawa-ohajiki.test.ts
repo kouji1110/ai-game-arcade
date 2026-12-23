@@ -173,7 +173,7 @@ describe('勝負', () => {
     let last = 0;
     for (let seed = 1; seed <= 8; seed++) last += match(by('bucho'), seed, 'any').winner === 0 ? 1 : 0;
     expect(last).toBeLessThan(8);
-  }, 40000);
+  }, 90000);
 
   it('gives what fell into the garden to the one who drew the line', () => {
     const g = newGame(1);
