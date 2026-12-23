@@ -1,12 +1,10 @@
 /* ---------- Shared pieces used on every page ---------- */
 
 /* Page heading: a small label, a large title, one or two quiet lines. */
-.hero,
 .page-head {
   padding: 56px 0 32px;
 }
 
-.hero h1,
 .page-head h1 {
   margin: 0 0 14px;
   max-width: 20em;
@@ -15,7 +13,6 @@
   letter-spacing: -0.02em;
 }
 
-.hero p:not(.eyebrow),
 .page-head p:not(.eyebrow) {
   margin: 0;
   max-width: 40em;
@@ -63,8 +60,7 @@
   color: var(--muted);
 }
 
-.sec-more,
-.more-link {
+.sec-more {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -81,20 +77,17 @@
   transition: background 0.15s;
 }
 
-.sec-more::after,
-.more-link::after {
+.sec-more::after {
   content: '→';
   transition: transform 0.2s var(--ease);
 }
 
-.sec-more:hover,
-.more-link:hover {
+.sec-more:hover {
   background: var(--hi);
   color: var(--on-hi);
 }
 
-.sec-more:hover::after,
-.more-link:hover::after {
+.sec-more:hover::after {
   transform: translateX(3px);
 }
 
@@ -169,11 +162,6 @@
   color: var(--on-ink);
 }
 
-.chip-ok {
-  background: color-mix(in srgb, var(--ok) 14%, transparent);
-  color: var(--ok);
-}
-
 /* Numbers set in the display face. */
 .num {
   font-family: var(--display);
@@ -201,16 +189,11 @@
   --on-accent: #0f1014;
 }
 
-.band-soft {
-  background: var(--surface);
-}
-
 .home-section {
   margin-top: 80px;
 }
 
 @media (max-width: 640px) {
-  .hero,
   .page-head {
     padding: 36px 0 24px;
   }
@@ -236,12 +219,119 @@
   white-space: nowrap;
 }
 
+/* One phrase of a spoken line, put in by script (src/lib/film/caption.ts: the films and the radio). */
+.film-phrase {
+  display: inline-block;
+}
+
 /* 2行になるときは、言葉の切れ目で折り返す（「お気に入りを消｜す」にしない） */
 .btn,
-.read-title,
 .storage-group button,
 .note-box summary {
   text-wrap: balance;
   word-break: auto-phrase;
   --ph: 1;
+}
+
+/* The way to the map from a work's page. */
+.machi-here {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 24px 0 0;
+}
+
+.life-pic {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  border-radius: 6px;
+  background: var(--pc-soft);
+  object-fit: cover;
+}
+
+.log-note code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  font-family: var(--mono);
+  font-size: 0.86em;
+  word-break: break-all;
+}
+
+.log-note {
+  margin: 0;
+  max-width: 46em;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+/* Furigana on titles of games marked こどもも */
+/* A long reading must not pull the letters of the title apart (「渋 滞を消す1 台」). */
+ruby {
+  ruby-align: center;
+}
+
+ruby rt {
+  font-family: var(--sans);
+  font-size: 0.45em;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  /* A little air between the reading and the title, so the two don't stick together. */
+  padding-bottom: 0.3em;
+}
+
+/* A plain link back to the list above a detail page. */
+.back {
+  margin: 20px 0 0;
+  font-size: var(--fs-sm);
+}
+
+.back a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.back a:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+/* ジャンルのラベル */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* On touch screens a tag is a button: tall enough for a finger. */
+@media (hover: none) {
+  a.tag {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: var(--fs-sm);
+  }
+}
+
+a.tag:hover {
+  background: var(--hi);
+  color: var(--on-hi);
 }

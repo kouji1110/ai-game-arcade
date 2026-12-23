@@ -6,7 +6,7 @@
   "publishedAt": "2026-12-23T01:30:00+09:00",
   "aiTools": ["Claude Opus 5.6"],
   "controls": "指：矢印のボタンで1歩、まんなかで「待つ」。部屋の絵を、行きたいほうへなぞっても歩ける。「次の自分へ」で、残りの時間はその場で待つ\nキーボード：矢印キー／WASD 歩く、Space 待つ、Z 1歩もどす、R この回をやり直す、N 次の自分、M 音",
-  "thumbnail": "og.png",
+  "thumbnail": "thumbnail.jpg",
   "ogImage": "og.png",
   "aspectRatio": "4:3",
   "fill": true,

@@ -1,5 +1,43 @@
 /* ---------- まちがえたこと ---------- */
 
+.mis-text ul {
+  margin: 0;
+  padding-left: 1.3em;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+
+.mis-text > ul {
+  padding-left: 0;
+  list-style: none;
+}
+
+.mis-text code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  font-family: var(--mono);
+  font-size: 0.86em;
+  word-break: break-all;
+}
+
+.mis-head {
+  padding-top: 20px;
+}
+
+.page-head.mis-head .back {
+  margin: 0 0 28px;
+}
+
+.mis-go a::after {
+  content: '→';
+  transition: transform 0.2s var(--ease);
+}
+
+.mis-go a:hover::after {
+  transform: translateX(3px);
+}
+
 .mis-head {
   display: flex;
   flex-wrap: wrap;
@@ -225,5 +263,90 @@
 
   .mis-kinds button {
     flex: none;
+  }
+}
+
+@media (max-width: 1000px) {
+  .mis-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-head.mis-head .mis-count {
+    justify-items: start;
+  }
+
+  .mis-card {
+    padding: 20px 18px 10px;
+  }
+}
+
+/* The way in from the list of mistakes. */
+.ma-door {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 28px;
+  margin: 0 0 28px;
+  padding: 20px 28px;
+  border-radius: var(--r-lg);
+  background: var(--hi);
+  color: var(--on-hi);
+  text-decoration: none;
+}
+
+.ma-door b {
+  display: block;
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.ma-door span {
+  font-weight: 600;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.ma-door i {
+  display: flex;
+  gap: 8px;
+  font-style: normal;
+}
+
+.ma-door img {
+  display: block;
+  width: 108px;
+  height: 108px;
+  border-radius: var(--r-md);
+  object-fit: cover;
+  object-position: top;
+}
+
+.ma-door:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+}
+
+@media (max-width: 640px) {
+  .ma-door {
+    padding: 16px 18px;
+    gap: 8px 14px;
+  }
+
+  .ma-door b {
+    font-size: var(--fs-lg);
+  }
+
+  .ma-door span {
+    font-size: var(--fs-sm);
+  }
+
+  .ma-door img {
+    width: 56px;
+    height: 80px;
+    border-radius: 10px;
   }
 }

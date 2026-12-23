@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import LabCards from './LabCards.astro';
+import NextPicks from './NextPicks.astro';
 import { EXPERIMENTS, experimentOf } from '../lib/lab/list';
 import { joinBase } from '../lib/paths';
 
@@ -12,7 +12,7 @@ const { slug } = Astro.props;
 const it = experimentOf(slug)!;
 const base = import.meta.env.BASE_URL;
 const at = EXPERIMENTS.indexOf(it);
-const next = [1, 2, 3].map((n) => EXPERIMENTS[(at + n) % EXPERIMENTS.length]!);
+const next = EXPERIMENTS[(at + 1) % EXPERIMENTS.length]!;
 ---
 
 <BaseLayout title={`${it.title}（${it.known}）`} description={it.summary}>
@@ -42,14 +42,9 @@ const next = [1, 2, 3].map((n) => EXPERIMENTS[(at + n) % EXPERIMENTS.length]!);
       <summary>どうして、そうなる？</summary>
       <div><slot name="why" /></div>
     </details>
-    <section class="lab-next" aria-labelledby="lab-next-title">
-      <div class="sec-head">
-        <h2 id="lab-next-title">つぎの問題</h2>
-        <span class="sec-count" data-lab-count></span>
-        <a class="sec-more" href={joinBase(base, 'lab/')}>ぜんぶ見る</a>
-      </div>
-      <LabCards list={next} />
-    </section>
+    <NextPicks current={`lab:${slug}`} first={`lab:${next.slug}`} all={{ href: joinBase(base, 'lab/'), label: '問題をぜんぶ見る' }}>
+      <span slot="count" class="sec-count" data-lab-count></span>
+    </NextPicks>
   </div>
 </BaseLayout>
 

@@ -186,13 +186,6 @@
   color: var(--on-hi);
 }
 
-.daily-more {
-  margin: 0 0 12px;
-  font-size: var(--fs-base);
-  font-weight: 800;
-  color: var(--muted);
-}
-
 .daily-status {
   align-self: flex-start;
   margin-top: 4px;
@@ -212,22 +205,6 @@
 
 .daily-status.done::before {
   content: '✓ ';
-}
-
-.daily-go {
-  flex: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--bg);
-  display: grid;
-  place-items: center;
-}
-
-.daily-go::before {
-  content: '→';
-  font-weight: 800;
-  color: var(--text);
 }
 
 /* 前回来たときから増えたもの (filled by NewMarks; hidden on a first visit) */

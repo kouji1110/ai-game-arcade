@@ -4,6 +4,14 @@ import { firstSentence, publishedGames } from '../lib/games';
 import { publishedStories } from '../lib/stories';
 import { publishedArtworks } from '../lib/artworks';
 import { publishedTools, TOOLS } from '../lib/tools';
+import { publishedUso } from '../data/uso';
+import { TRICKS, damashiePath } from '../lib/damashie/list';
+import { labArt } from '../lib/lab/art';
+import { EXPERIMENTS, labPath } from '../lib/lab/list';
+import { filmPosterPath, mysteryCoverPath, tanpenPath, usoPath } from '../lib/paths';
+import { ITEMS as SPACE, zukanPath } from '../lib/zukan/items';
+import { MICRO, microPath } from '../lib/zukan/mikuro';
+import { SEA, seaPath } from '../lib/zukan/umi';
 import BookCover from './BookCover.astro';
 import { nextPicks, slugOf, type Ref, type Shelf } from '../lib/next-picks';
 import { artFilePath, joinBase, storyPath, thumbnailPath, toolPath, gamePath, artworkPath } from '../lib/paths';
@@ -13,9 +21,13 @@ interface Props {
   current: Ref;
   /** ツールのページ用: リンクから直接来た人への一行。 */
   intro?: boolean;
+  /** 順に見ていくものの、つぎの1つ。先頭に出る。 */
+  first?: Ref;
+  /** その部屋の一覧へ。 */
+  all?: { href: string; label: string };
 }
 
-const { current, intro = false } = Astro.props;
+const { current, intro = false, first, all } = Astro.props;
 const base = import.meta.env.BASE_URL;
 
 const games = publishedGames(await getCollection('games'));
@@ -31,6 +43,9 @@ interface Item {
   thumb?: string;
   /** A story: its cover from the shelf, stood on the 16:10 surface. */
   cover?: { id: string; title: string };
+  /** An upright picture (a poster), stood there in the same way. */
+  poster?: string;
+  svg?: string;
 }
 const items = new Map<Ref, Item>();
 for (const g of games) {
@@ -76,7 +91,16 @@ for (const t of tools) {
   });
 }
 
-const picks = nextPicks(current, new Set(items.keys()))
+for (const e of EXPERIMENTS) items.set(`lab:${e.slug}`, { shelf: '実験室', title: e.title, summary: firstSentence(e.summary), href: labPath(base, e.slug), svg: labArt(e.slug) });
+for (const t of TRICKS) items.set(`trick:${t.slug}`, { shelf: 'だまし絵', title: t.title, summary: firstSentence(t.see), href: damashiePath(base, t.slug), thumb: joinBase(base, `damashie/${t.slug}.jpg`) });
+for (const u of publishedUso()) items.set(`uso:${u.slug}`, { shelf: 'うそさがし', title: u.title, summary: firstSentence(u.summary), href: usoPath(base, u.slug), poster: mysteryCoverPath(base, u.slug) });
+const volume = (title: string, n: number, summary: string, href: string, slug: string): Item => ({ shelf: '図鑑', title, summary: `${summary}${n}点。`, href, thumb: joinBase(base, slug) });
+items.set('zukan:uchu', volume('マニアック図鑑 宇宙', SPACE.length, '取りよせられない、本当にある物。', zukanPath(base), 'zukan/miranda.jpg'));
+items.set('zukan:umi', volume('マニアック図鑑 深海', SEA.length, '下へ読むと、深くもぐります。', seaPath(base), 'zukan/umi/kushikurage.jpg'));
+items.set('zukan:mikuro', volume('マニアック図鑑 ミクロ', MICRO.length, '下へ読むと、小さくなります。', microPath(base), 'zukan/mikuro/kumamushi.jpg'));
+items.set('life:tanpen', { shelf: 'いくつもの一生', title: '1編だけ読むなら', summary: 'だれも知らなくても読める、10の場面。', href: tanpenPath(base), thumb: filmPosterPath(base, 'hayaokuri') });
+
+const picks = nextPicks(current, new Set(items.keys()), 3, first)
   .map((ref) => items.get(ref))
   .filter((i): i is Item => !!i);
 const headingId = `next-picks-${current.replace(/[^a-z0-9]+/gi, '-')}`;
@@ -87,6 +111,8 @@ const headingId = `next-picks-${current.replace(/[^a-z0-9]+/gi, '-')}`;
     <section class="next-picks" aria-labelledby={headingId}>
       <div class="sec-head">
         <h2 id={headingId}>次はこれ</h2>
+        <slot name="count" />
+        {all && <a class="sec-more" href={all.href}>{all.label}</a>}
       </div>
       {intro && (
         <p class="next-intro">
@@ -101,6 +127,12 @@ const headingId = `next-picks-${current.replace(/[^a-z0-9]+/gi, '-')}`;
                 <span class="next-thumb next-book" aria-hidden="true">
                   <BookCover id={p.cover.id} />
                 </span>
+              ) : p.poster ? (
+                <span class="next-thumb next-book" aria-hidden="true">
+                  <img class="next-poster" {...pic(p.poster, 60, 100)} alt="" loading="lazy" width="600" height="800" />
+                </span>
+              ) : p.svg ? (
+                <svg class="next-thumb" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" set:html={p.svg} />
               ) : (
                 <img class="next-thumb" {...pic(p.thumb ?? joinBase(base, 'og.png'), 130, 200)} alt="" loading="lazy" width="96" height="60" />
               )}
@@ -179,6 +211,11 @@ const headingId = `next-picks-${current.replace(/[^a-z0-9]+/gi, '-')}`;
     flex: none;
     border-radius: 6px;
     transition: transform 0.4s var(--ease);
+  }
+  .next-poster {
+    width: auto;
+    height: 88%;
+    border-radius: 6px;
   }
   .next-item:hover .next-book :global(.book-cover) {
     transform: scale(1.03);

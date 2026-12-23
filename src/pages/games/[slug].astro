@@ -50,7 +50,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
   </div>
 
   <div class="stage" id="stage">
-  <div class="player" id="player" transition:name={`game-${game.id}`} data-wide={String(isWide)} data-fill={fill ? 'true' : undefined} data-zoom={zoom ? 'true' : undefined} style={`--ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
+  <div class="player" id="player" data-wide={String(isWide)} data-fill={fill ? 'true' : undefined} data-zoom={zoom ? 'true' : undefined} style={`view-transition-name: game-${game.id}; --ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
     {/* Phones and tablets: a picture and a button. The game opens over the whole screen,
         so a finger scrolling the page never lands on the game (see .play-layer in game-play.css). */}
     <a class="play-cover" id="play-cover" href={src}>
@@ -828,3 +828,11 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
     }, { signal });
   });
 </script>
+
+<style is:global>
+  @import '../../styles/records.css';
+  @import '../../styles/games.css';
+  @import '../../styles/game-play.css';
+  @import '../../styles/games-here.css';
+  @import '../../styles/note-form.css';
+</style>

@@ -1,0 +1,53 @@
+/* あなたの記録 (filled from localStorage by RecordBadge) */
+.record[hidden] {
+  display: none;
+}
+
+.record {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  background: var(--hi-soft);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.record-label {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.record-value {
+  font-weight: 800;
+}
+
+/* Under a narrow card a long record takes several lines: the label goes above it. */
+.record-card {
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin-top: 10px;
+  border-radius: var(--r-md);
+}
+
+.record-card .record-value {
+  text-wrap: pretty;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.record-detail {
+  margin-left: auto;
+  padding: 8px 16px;
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 760px) {
+  .record-detail {
+    margin-left: 0;
+  }
+}

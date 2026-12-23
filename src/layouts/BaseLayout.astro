@@ -1,6 +1,6 @@
 ---
 import { existsSync } from 'node:fs';
-import '../styles/global.css';
+import globalCss from '../styles/global.css?url';
 import { joinBase, pageOgFile } from '../lib/paths';
 import { ALL_DOORS, DOORS, FIND, doorOf, roomsOn } from '../lib/doors';
 import NewMarks from '../components/NewMarks.astro';
@@ -54,6 +54,8 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
+    {/* First of all styles, always: those of the page and its parts come after it. */}
+    <link rel="stylesheet" href={globalCss} />
     <DisplayFont />
     <script is:inline>
       // Apply the saved text size before the first paint (key: aga-textsize).
@@ -122,7 +124,8 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
     <NewMarks />
     <script>
       import { onPage } from '../lib/page-life';
-      import { MACHI_KEY, addBeen, parseBeen } from '../lib/machi';
+      import { keepStyleOrder } from '../lib/page-styles';
+      import { MACHI_KEY, addBeen, parseBeen } from '../lib/machi-been';
       import { untilNext, upcomingShift } from '../lib/promises';
 
       // Lines that turn between phrases, where the browser does not know how to (Safari).
@@ -136,6 +139,7 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
       const w = window as Window & { __agaFocusMain?: boolean };
       if (!w.__agaFocusMain) {
         w.__agaFocusMain = true;
+        keepStyleOrder();
         document.addEventListener('astro:after-swap', () => {
           if (!location.hash) document.getElementById('main')?.focus({ preventScroll: true });
         });

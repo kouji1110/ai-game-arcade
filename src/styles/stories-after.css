@@ -4,20 +4,6 @@
   margin-top: 40px;
 }
 
-.after-label {
-  margin: 0 0 12px;
-  font-family: var(--display);
-  font-size: var(--fs-lg);
-  font-weight: 800;
-  letter-spacing: -0.01em;
-}
-
-.slip-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
 .read-slip {
   position: relative;
   display: flex;
@@ -80,10 +66,6 @@
 
 .slip-desc + .slip-go {
   margin-top: 8px;
-}
-
-.slip-row .slip-go {
-  margin-top: auto;
 }
 
 .read-slip:hover .slip-go {
@@ -329,10 +311,6 @@
 }
 
 @media (max-width: 640px) {
-  .slip-row {
-    grid-template-columns: 1fr;
-  }
-
   .read-slip,
   .read-slip.is-next {
     padding: 24px 20px;
@@ -356,4 +334,29 @@
     align-items: center;
     margin-left: 0;
   }
+}
+
+.slip-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  font-family: var(--sans);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.slip-go::after {
+  content: '→';
+  transition: transform 0.2s var(--ease);
+}
+
+a:hover > .slip-go::after {
+  transform: translateX(3px);
 }

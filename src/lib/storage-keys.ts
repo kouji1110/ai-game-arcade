@@ -1,0 +1,31 @@
+/**
+ * The names under which the site keeps things in the visitor's browser, all in one small file: a page that
+ * needs only a name (the list on /about/, the bars on every page) does not load the feature behind it.
+ * What each of them holds is written in its own module, and in site-storage.ts.
+ */
+export const TODAY_LIFE_KEY = 'aga-today-life';
+export const SHINBUN_KEY = 'aga-shinbun';
+export const FILM_KEY = 'aga-film';
+export const SOLVED_KEY = 'aga-solved';
+export const YOU_HIDE_KEY = 'aga-you-hide';
+export const NIKKI_KEY = 'aga-nikki';
+/** sessionStorage: a plan of 「いま、何分ありますか」 under way. */
+export const PLAN_KEY = 'aga-nanpun';
+export const HEAVY_KEY = 'aga-heavy';
+export const LAB_KEY = 'aga-lab';
+export const USO_KEY = 'aga-uso';
+export const MACHI_KEY = 'aga-machi';
+export const SHIORI_KEY = 'aga-shiori';
+export const SHRINK_KEY = 'aga-shrink';
+export const FAV_KEY = 'aga-favs';
+export const TANPEN_KEY = 'aga-tanpen';
+export const BORN_KEY = 'aga-born';
+export const LIFE_SHIORI_KEY = 'aga-lives';
+export const HOURS_KEY = 'aga-hours';
+export const BOX_KEY = 'aga-hako';
+export const HEARD_KEY = 'aga-tsuzuki';
+export const VOTER_KEY = 'aga-voter';
+export const VOTES_KEY = 'aga-votes';
+export const SEEN_KEY = 'aga-seen';
+/** sessionStorage: the seen list as it was when this visit began. */
+export const SEEN_BASE_KEY = 'aga-seen-base';

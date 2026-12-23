@@ -1,22 +1,4 @@
-/* ---------- いくつもの一生 ----------
-   Every person has a colour of their own (--hue, from lifeHues). Put class "hue" and
-   style="--hue: N" on an element to get the three tones below. */
-
-.hue {
-  --pc: oklch(0.62 0.19 var(--hue));
-  --pc-soft: oklch(0.955 0.035 var(--hue));
-  --pc-mid: oklch(0.89 0.07 var(--hue));
-  --pc-ink: oklch(0.42 0.15 var(--hue));
-}
-
-@media (prefers-color-scheme: dark) {
-  .hue {
-    --pc: oklch(0.74 0.17 var(--hue));
-    --pc-soft: oklch(0.25 0.045 var(--hue));
-    --pc-mid: oklch(0.34 0.08 var(--hue));
-    --pc-ink: oklch(0.86 0.1 var(--hue));
-  }
-}
+/* ---------- いくつもの一生 ---------- (the colour of a person, .hue, is in tokens.css) */
 
 /* A person named inside a line of someone else's life. */
 .life-mention {
@@ -162,15 +144,6 @@
   opacity: 0.8;
 }
 
-.life-name {
-  margin: 10px 0 8px;
-  font-family: var(--display);
-  font-size: var(--fs-xl);
-  font-weight: 800;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-}
-
 .life-news {
   position: absolute;
   top: 16px;
@@ -251,4 +224,36 @@
 .lives-new-date {
   color: var(--muted);
   font-size: var(--fs-xs);
+}
+
+.scene-text {
+  font-family: var(--mincho);
+  font-size: var(--fs-lg);
+  line-height: 2.1;
+}
+
+.scene-text p {
+  margin: 0;
+  text-indent: 1em;
+}
+
+.scene-text hr {
+  width: 3em;
+  margin: 1.6em auto;
+  border: 0;
+  border-top: 2px solid var(--pc-mid);
+}
+
+@media (max-width: 640px) {
+  .lives-hero {
+    padding: 32px 0 28px;
+  }
+
+  .lives-lead {
+    font-size: var(--fs-base);
+  }
+
+  .scene-text {
+    font-size: var(--fs-base);
+  }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CURATED, HOME_PICKS, nextPicks, shelfOf, type Ref } from '../src/lib/next-picks';
+import { CURATED, FIRST_TIMERS, HOME_PICKS, nextPicks, shelfOf, type Ref } from '../src/lib/next-picks';
 
 const all: Ref[] = [
   'game:oshiire', 'game:mannaka-no-ji', 'game:tateyomi', 'game:jidou-door', 'game:yosoku-henkan',
@@ -20,12 +20,42 @@ describe('nextPicks', () => {
     expect(picks.slice(0, 2)).toEqual(['game:oshiire', 'story:nijuuyojikan-eigyou']);
   });
 
-  it('is deterministic, has no duplicates and mixes shelves when filling', () => {
+  it('is deterministic, has no duplicates, and goes to shelves not seen yet', () => {
     const a = nextPicks('game:zzz-a', all);
     expect(nextPicks('game:zzz-a', new Set(all))).toEqual(a);
     expect(new Set(a).size).toBe(a.length);
-    expect(a).not.toContain('game:zzz-a');
-    expect(new Set(a.map(shelfOf)).size).toBeGreaterThanOrEqual(2);
+    expect(a.map(shelfOf).toSorted()).toEqual(['art', 'story', 'tool']);
+  });
+
+  it('puts the next one of a row first', () => {
+    const labs: Ref[] = [...all, 'lab:a', 'lab:b', 'trick:tama'];
+    const picks = nextPicks('lab:a', labs, 3, 'lab:b');
+    expect(picks[0]).toBe('lab:b');
+    expect(picks.slice(1).map(shelfOf)).not.toContain('lab');
+    expect(nextPicks('lab:a', all, 3, 'lab:gone')).not.toContain('lab:gone');
+  });
+
+  it('names only things that exist', async () => {
+    const { existsSync } = await import('node:fs');
+    const { EXPERIMENTS } = await import('../src/lib/lab/list');
+    const { TRICKS } = await import('../src/lib/damashie/list');
+    const { USO_CASES } = await import('../src/data/uso');
+    const { TOOLS } = await import('../src/lib/tools');
+    const there = (ref: Ref) => {
+      const slug = ref.slice(ref.indexOf(':') + 1);
+      switch (shelfOf(ref)) {
+        case 'game': return existsSync(`public/play/${slug}/game.json`);
+        case 'story': return existsSync(`src/content/stories/${slug}.md`);
+        case 'art': return existsSync(`public/art/${slug}/work.json`);
+        case 'tool': return TOOLS.some((t) => t.slug === slug);
+        case 'lab': return EXPERIMENTS.some((e) => e.slug === slug);
+        case 'trick': return TRICKS.some((t) => t.slug === slug);
+        case 'uso': return USO_CASES.some((c) => c.slug === slug);
+        case 'zukan': return ['uchu', 'umi', 'mikuro'].includes(slug);
+        case 'life': return slug === 'tanpen';
+      }
+    };
+    for (const ref of [...FIRST_TIMERS, ...Object.keys(CURATED) as Ref[], ...Object.values(CURATED).flat()]) expect(there(ref), ref).toBe(true);
   });
 
   it('returns fewer picks when little is available', () => {

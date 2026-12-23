@@ -4,8 +4,7 @@
  *   It says nothing about the visitor and is listed (and deletable) on the about page.
  * - `aga-votes`: this browser's own guesses, `{ "<made>-<n>": "keep" | "break" }`.
  */
-export const VOTER_KEY = 'aga-voter';
-export const VOTES_KEY = 'aga-votes';
+export { VOTER_KEY, VOTES_KEY } from './storage-keys';
 
 export type Choice = 'keep' | 'break';
 

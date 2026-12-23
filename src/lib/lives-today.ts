@@ -10,7 +10,7 @@ import { shiftYmd } from './daily';
  * people during the day hardly ever moves the pick (highest hash wins, instead of "day mod n").
  */
 /** Kept only so visitors can still clear the answer older versions stored. */
-export const TODAY_LIFE_KEY = 'aga-today-life';
+export { TODAY_LIFE_KEY } from './storage-keys';
 
 /** The first day the page had a 今日の1人; the run of people is worked out from here. */
 export const TODAY_LIFE_START = '2026-12-22';

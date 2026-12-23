@@ -1,5 +1,4 @@
 ---
-import '../../styles/calendar.css';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
@@ -64,7 +63,7 @@ const list = shelves.flatMap((s) => s.items);
           </div>
         </fieldset>
         <div class="cal-out">
-          <button type="button" class="btn btn-hi cal-make" data-make>12か月ぶんを作る</button>
+          <button type="button" class="btn btn-hi" data-make>12か月ぶんを作る</button>
           <div class="cal-row" data-ready hidden>
             <button type="button" class="btn btn-hi" data-print>印刷する</button>
             <button type="button" class="btn" data-pdf>PDFで保存</button>
@@ -134,3 +133,8 @@ const list = shelves.flatMap((s) => s.items);
     if (box) void import('../../scripts/calendar/page').then(({ calendar }) => !signal.aborted && calendar(box, signal));
   });
 </script>
+
+<style is:global>
+  @import '../../styles/tools.css';
+  @import '../../styles/calendar.css';
+</style>

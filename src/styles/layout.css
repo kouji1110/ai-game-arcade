@@ -495,3 +495,11 @@
     --header-h: 50px;
   }
 }
+
+@media print {
+  .site-header,
+  .site-footer,
+  .back {
+    display: none !important;
+  }
+}

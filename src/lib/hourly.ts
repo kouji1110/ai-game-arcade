@@ -4,7 +4,7 @@
  * The text is split into six parts, one per band of the reader's own clock. A part opens while
  * its band is current, and stays open on this device once read (`aga-hours`).
  */
-export const HOURS_KEY = 'aga-hours';
+export { HOURS_KEY } from './storage-keys';
 
 export interface HourBand {
   id: string;

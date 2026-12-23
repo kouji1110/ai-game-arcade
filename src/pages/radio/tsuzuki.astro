@@ -46,7 +46,7 @@ const days = EPISODES.map((_, i) => jst(opensAt(i + 1)));
 </BaseLayout>
 
 <script>
-  import { setCaption } from '../../lib/film/player';
+  import { setCaption } from '../../lib/film/caption';
   import { onPage } from '../../lib/page-life';
   import { drawSerial, lastMoment, type SerialMoment } from '../../lib/radio/draw-serial';
   import { EpisodePlayer } from '../../lib/radio/episode';
@@ -208,3 +208,8 @@ const days = EPISODES.map((_, i) => jst(opensAt(i + 1)));
     frame = requestAnimationFrame(paint);
   });
 </script>
+
+<style is:global>
+  @import '../../styles/radio.css';
+  @import '../../styles/radio-tsuzuki.css';
+</style>

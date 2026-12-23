@@ -53,7 +53,7 @@ export interface UsoCase {
   answer: UsoAnswer;
 }
 
-export const USO_KEY = 'aga-uso';
+export { USO_KEY } from './storage-keys';
 
 export function pairKey(a: string, b: string): string {
   return [a, b].toSorted().join('+');

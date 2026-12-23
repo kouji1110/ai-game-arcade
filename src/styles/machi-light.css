@@ -1,0 +1,77 @@
+/* What the pictures of the town need wherever they stand: the light of the hour, by Japan's clock, the snow, the funa. */
+
+.machi-dusk {
+  mix-blend-mode: multiply;
+  fill: #ffffff;
+}
+
+.machi-lights {
+  opacity: 0;
+}
+
+.machi .yuki {
+  display: none;
+}
+
+.machi.is-winter .yuki {
+  display: inline;
+}
+
+.machi[data-time='morning'] .machi-dusk {
+  fill: #ffeedd;
+  background: #ffeedd;
+}
+
+.machi[data-time='evening'] .machi-dusk {
+  fill: #f6cdaa;
+  background: #f6cdaa;
+}
+
+.machi[data-time='evening'] .machi-lights {
+  opacity: 0.8;
+}
+
+.machi[data-time='night'] .machi-dusk {
+  fill: #55649c;
+  background: #55649c;
+}
+
+.machi[data-time='night'] .machi-lights {
+  opacity: 1;
+}
+
+/* The one funa in the town pool, going slowly from end to end. */
+.funa {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .funa {
+    animation: machi-funa 18s ease-in-out infinite;
+  }
+}
+@keyframes machi-funa {
+  0% {
+    transform: translate(0, 0) scaleX(1);
+  }
+  45% {
+    transform: translate(74px, 0) scaleX(1);
+  }
+  50% {
+    transform: translate(74px, 0) scaleX(-1);
+  }
+  95% {
+    transform: translate(0, 0) scaleX(-1);
+  }
+  100% {
+    transform: translate(0, 0) scaleX(1);
+  }
+}
+
+/* The line under the map and under the bus. */
+.machi-foot {
+  margin: 20px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}

@@ -9,12 +9,15 @@
  */
 import { DAILY_GAMES, dailyPick, shiftYmd } from './daily';
 import { BANDS } from './hourly';
+import { icsOf, midnight } from './ics';
 import { BOX_FROM, BOX_HOURS, BOX_SLOT, BOX_TITLE, PARTS } from './radio/box';
 import { LIVE_FROM, LIVE_SLOT, liveAt } from './radio/live';
 import { mulberry } from './radio/rng';
 import { SLOTS_PER_HOUR, skyAt, slotNumber, slotOf, type Sky } from './radio/schedule';
 import { EPISODES, SERIAL_SLOT, SERIAL_TITLE, episodeOn } from './radio/serial';
 import { DAYS, FIRST_DAY } from './shinbun';
+
+export { icsOf };
 
 /** The one-letter marks of a television page. */
 export const MARKS = { 新: 'はじまる日', 終: '最終回', 生: '生放送' } as const;
@@ -53,7 +56,6 @@ const at = (h: number, m = 0) => h * 60 + m;
 const weekday = (ymd: string) => new Date(`${ymd}T00:00:00Z`).getUTCDay();
 const WEEK = '日月火水木金土';
 export const dayWords = (ymd: string) => ({ month: Number(ymd.slice(5, 7)), date: Number(ymd.slice(8)), week: WEEK[weekday(ymd)] });
-const midnight = (ymd: string) => Date.parse(`${ymd}T00:00:00+09:00`) / 1000;
 /** The Japan date and the minute of the day at `ms`. */
 export function nowIn(ms: number): { ymd: string; min: number } {
   const d = new Date(ms + 9 * 3_600_000);
@@ -209,21 +211,6 @@ const BOASTS = [
 export const boastOf = (ymd: string): string => BOASTS[Math.floor(mulberry(midnight(ymd) / 86_400)() * BOASTS.length)];
 
 export const clock = (min: number): string => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`;
-
-/** One timed event for the visitor's own calendar, with a reminder when it begins. */
-export function icsOf(ymd: string, show: Show, site: string, stamp: number): string {
-  const utc = (ms: number) => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, '');
-  const start = midnight(ymd) * 1000 + show.min * 60_000;
-  const text = (s: string) => s.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\n/g, '\\n');
-  return [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ai.degucha.com//bangumi//JA', 'BEGIN:VEVENT',
-    `UID:bangumi-${ymd}-${show.min}-${show.ch}@ai.degucha.com`, `DTSTAMP:${utc(stamp)}`,
-    `DTSTART:${utc(start)}`, `DTEND:${utc(start + Math.min(show.len, 30) * 60_000)}`,
-    `SUMMARY:${text(show.title)}`, ...(show.note ? [`DESCRIPTION:${text(show.note)}`] : []), `URL:${new URL(show.href ?? '/', site).href}`,
-    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${text(show.title)}`, 'TRIGGER:PT0M', 'END:VALARM',
-    'END:VEVENT', 'END:VCALENDAR', '',
-  ].join('\r\n');
-}
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const markOf = (m?: Mark) => (m ? `<abbr class="bg-mark" title="${MARKS[m]}">${m}</abbr>` : '');

@@ -1,5 +1,5 @@
 /** What a film page remembers in the browser: whether the sound is off, and where each film was left. */
-export const FILM_KEY = 'aga-film';
+export { FILM_KEY } from '../storage-keys';
 
 export interface FilmMemory {
   muted: boolean;

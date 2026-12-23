@@ -1,0 +1,87 @@
+/* ---------- Marks added by scripts, on the shelf and on the home page ---------- */
+
+/* 読みかけ・読了 (ShelfMarks) */
+.shelf-mark,
+.ep-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 9px;
+  border-radius: var(--r-pill);
+  font-family: var(--sans);
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: 0;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.shelf-mark[data-state='reading'],
+.ep-mark[data-state='reading'] {
+  background: var(--hi);
+  color: var(--on-hi);
+  box-shadow: inset 0 0 0 1.5px var(--on-hi);
+}
+
+/* A small bookmark ribbon. */
+.shelf-mark[data-state='reading']::before,
+.ep-mark[data-state='reading']::before {
+  content: '';
+  width: 7px;
+  height: 10px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%);
+}
+
+.shelf-mark[data-state='done'],
+.ep-mark[data-state='done'] {
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  color: var(--ok);
+}
+
+/* A check. */
+.shelf-mark[data-state='done']::before,
+.ep-mark[data-state='done']::before {
+  content: '';
+  width: 9px;
+  height: 5px;
+  margin-top: -3px;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+/* 新着 (NewMarks): only on works added since the last visit. */
+.new-chip {
+  display: none;
+  background: var(--text);
+  color: var(--bg);
+}
+
+.is-new > .story-flags .new-chip,
+.is-new > .serial-main .new-chip {
+  display: inline-flex;
+}
+
+.shelf-episodes a.is-new .ep-title::after {
+  content: '新着';
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 9px;
+  border-radius: var(--r-pill);
+  background: var(--text);
+  color: var(--bg);
+  font-family: var(--sans);
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+
+.story-flags .shelf-mark {
+  margin-left: auto;
+  padding: 5px 12px 5px 11px;
+  font-size: var(--fs-xs);
+}

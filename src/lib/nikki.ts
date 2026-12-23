@@ -7,7 +7,7 @@
  */
 import { edgeAt, midnightOf } from './hinode';
 
-export const NIKKI_KEY = 'aga-nikki';
+export { NIKKI_KEY } from './storage-keys';
 export const PAGE_COUNT = 14;
 const FAST = 3 * 60_000;
 const HOUR = 3_600_000;

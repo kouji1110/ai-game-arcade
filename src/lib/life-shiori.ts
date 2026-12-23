@@ -6,7 +6,7 @@
  * - seen: the newest written age when they last opened the page
  * - at: last update time (ms)
  */
-export const LIFE_SHIORI_KEY = 'aga-lives';
+export { LIFE_SHIORI_KEY } from './storage-keys';
 
 const MAX_ENTRIES = 300;
 

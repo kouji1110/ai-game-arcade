@@ -1,17 +1,16 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { TRICKS, damashiePath } from '../../lib/damashie/list';
-import { galleryPath, joinBase } from '../../lib/paths';
+import { joinBase } from '../../lib/paths';
 import { pic } from '../../lib/pic';
 
 const base = import.meta.env.BASE_URL;
 ---
 
-<BaseLayout title="だまし絵" description="玉は、何色ある？　ありえない三角、こっちを向きつづけるねこなど、つまみを動かすと「たね」が見えるだまし絵と、耳をだます音。">
+<BaseLayout title="だまし絵" description="玉は、何色ある？　ありえない三角、こっちを向きつづけるねこなど、つまみを動かすと「しかけ」が見えるだまし絵と、耳をだます音。">
   <section class="page-head dm-top">
-    <p class="back"><a href={galleryPath(base)}>← ギャラリー</a></p>
     <h1><span class="nw">見たものを、</span><span class="nw">信じないこと。</span></h1>
-    <p>どの絵にも「たね」のつまみが付いています。右へ動かすと、本当のことが少しずつ見えてきます。さいごの2つは、耳をだます音です。</p>
+    <p>どの絵にも「しかけ」のつまみが付いています。右へ動かすと、本当のことが少しずつ見えてきます。さいごの2つは、耳をだます音です。</p>
   </section>
   <ol class="dm-grid">
     {
@@ -26,3 +25,8 @@ const base = import.meta.env.BASE_URL;
     }
   </ol>
 </BaseLayout>
+
+<style is:global>
+  @import '../../styles/damashie-grid.css';
+  @import '../../styles/damashie.css';
+</style>

@@ -10,6 +10,8 @@ export type Minutes = (typeof MINUTES)[number];
 export const minutesFor = (who: Who): readonly Minutes[] => (who === 'kodomo' ? [5, 15, 30] : MINUTES);
 
 export type Feel = 'action' | 'think' | 'word' | 'solve' | 'read' | 'watch' | 'touch' | 'talk';
+/** The three buttons over the wall of games: drawing something and watching it live is done with the hands too. */
+export const gameFeel = (feel: Feel): 'action' | 'think' | 'word' => (feel === 'think' || feel === 'word' ? feel : feel === 'solve' ? 'think' : 'action');
 export interface Idea {
   /** `game:slug`, `story:slug`, `art:slug`, `tool:slug`, `uso:slug`, `mystery:slug`, `film:slug` or `page:path`. */
   ref: string;
@@ -167,7 +169,7 @@ export function clockAt(ms: number, add = 0): string {
 
 /* ---------- The plan under way, kept in this tab only (sessionStorage) ---------- */
 
-export const PLAN_KEY = 'aga-nanpun';
+export { PLAN_KEY } from './storage-keys';
 export interface Running {
   who: Who;
   minutes: Minutes;

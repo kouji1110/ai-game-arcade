@@ -12,12 +12,16 @@ const home = joinBase(import.meta.env.BASE_URL, 'nanpun/');
 
 <script>
   import { onPage } from '../lib/page-life';
-  import { PLAN_KEY, clockAt, parseRunning, planEnd, whereIn } from '../lib/nanpun';
+  import { PLAN_KEY } from '../lib/storage-keys';
 
-  onPage('nanpun-bar', () => {
+  onPage('nanpun-bar', async (signal) => {
     const bar = document.querySelector<HTMLElement>('[data-np-bar]');
     if (!bar) return;
     try {
+      // Only somebody with a plan needs what reads it.
+      if (!sessionStorage.getItem(PLAN_KEY)) return;
+      const { clockAt, parseRunning, planEnd, whereIn } = await import('../lib/nanpun');
+      if (signal.aborted) return;
       const run = parseRunning(sessionStorage.getItem(PLAN_KEY), Date.now());
       const here = run && whereIn(run, location.pathname);
       if (!run || !here) return;

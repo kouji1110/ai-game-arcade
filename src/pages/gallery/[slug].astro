@@ -3,7 +3,7 @@ import MachiHere from '../../components/MachiHere.astro';
 import type { GetStaticPaths } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ArtFrame from '../../components/ArtFrame.astro';
+import NextPicks from '../../components/NextPicks.astro';
 import { printLabel, publishedArtworks } from '../../lib/artworks';
 import { placeVisits, publishedPeople } from '../../lib/lives';
 import { artFilePath, galleryPath, lifePath, livesPath } from '../../lib/paths';
@@ -11,15 +11,14 @@ import { pic } from '../../lib/pic';
 
 export const getStaticPaths = (async () => {
   const works = publishedArtworks(await getCollection('artworks'));
-  return works.map((work) => ({ params: { slug: work.id }, props: { work, others: works.filter((o) => o.id !== work.id) } }));
+  return works.map((work) => ({ params: { slug: work.id }, props: { work } }));
 }) satisfies GetStaticPaths;
 
 interface Props {
   work: CollectionEntry<'artworks'>;
-  others: CollectionEntry<'artworks'>[];
 }
 
-const { work, others } = Astro.props;
+const { work } = Astro.props;
 const { title, description, medium, note, howTo, touch, seedSteps, prints, publishedAt, aiTools, thumbnail, aspectRatio, mat } = work.data;
 const base = import.meta.env.BASE_URL;
 const [w, h] = aspectRatio.split(':');
@@ -36,7 +35,7 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
   </div>
 
   <section class="art-room" style={`--mat: ${mat}; --ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
-    <div class="art-stage" id="art-stage" transition:name={`art-${work.id}`}>
+    <div class="art-stage" id="art-stage" style={`view-transition-name: art-${work.id}`}>
       {
         prints ? (
           prints.map((seed, i) => (
@@ -141,20 +140,7 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
 
   <MachiHere current={`art:${work.id}`} />
 
-  {
-    others.length > 0 && (
-      <section class="art-others" aria-labelledby="art-others-title">
-        <div class="sec-head">
-          <h2 id="art-others-title">ほかの作品</h2>
-        </div>
-        <div class="gallery-wall">
-          {others.map((o) => (
-            <ArtFrame work={o} compact />
-          ))}
-        </div>
-      </section>
-    )
-  }
+  <NextPicks current={`art:${work.id}`} all={{ href: galleryPath(base), label: 'ギャラリーを見る' }} />
 </BaseLayout>
 
 <script>
@@ -270,3 +256,7 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
     else full.addEventListener('click', () => stage.requestFullscreen().catch(() => undefined));
   });
 </script>
+
+<style is:global>
+  @import '../../styles/gallery.css';
+</style>

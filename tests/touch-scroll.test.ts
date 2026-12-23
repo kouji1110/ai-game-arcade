@@ -18,7 +18,7 @@ const sources = ['src/styles', 'src/pages', 'src/components', 'src/layouts']
 /** Boxes that scroll up and down on their own, each with the reason it is allowed. */
 const OWN_SCROLL: Record<string, string> = {
   // The practice screen of 「声の時間」 covers the whole window while it is open.
-  'src/styles/tools.css': '.practice-text',
+  'src/styles/tools-koe.css': '.practice-text',
 };
 
 describe('swipes on a phone scroll the page', () => {

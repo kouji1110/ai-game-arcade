@@ -383,15 +383,6 @@
 .machi-bus[data-to='right'] svg {
   transform: scaleX(-1);
 }
-
-.machi-link-go {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.machi-link-go .btn-quiet {
-  background: var(--bg);
-}
 @media (max-width: 720px) {
   .machi-kame {
     flex-wrap: nowrap;

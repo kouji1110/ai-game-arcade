@@ -6,7 +6,7 @@
  * - done: reached the end at least once (stays true when they scroll back up)
  * - at: last update time (ms), used to keep only the newest entries
  */
-export const SHIORI_KEY = 'aga-shiori';
+export { SHIORI_KEY } from './storage-keys';
 
 /** Positions at or past this count as finished. */
 export const DONE_AT = 0.95;

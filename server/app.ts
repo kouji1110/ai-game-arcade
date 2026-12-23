@@ -16,7 +16,7 @@ export interface AppOptions {
   readonly limiter?: RateLimiter;
 }
 
-/** Hashed file names under /_astro/ never change, nor does a small picture asked for with its version (`?v=`), so they may be kept for a year. */
+/** Hashed file names under /_astro/ never change, nor do a small picture and the list of works asked for with their version (`?v=`), so they may be kept for a year. */
 export function cacheControl(path: string, contentType: string | null, versioned = false): string {
   if (path.startsWith('/_astro/') || versioned) return 'public, max-age=31536000, immutable';
   // Pages change every few hours (the site is updated every three hours).
@@ -79,7 +79,7 @@ export function createApp(options: AppOptions): Hono {
     c.res.headers.set('X-Content-Type-Options', 'nosniff');
     c.res.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
     if (c.res.status === 200 && !c.res.headers.has('Cache-Control')) {
-      c.res.headers.set('Cache-Control', cacheControl(c.req.path, c.res.headers.get('Content-Type'), c.req.path.startsWith('/_img/') && c.req.query('v') !== undefined));
+      c.res.headers.set('Cache-Control', cacheControl(c.req.path, c.res.headers.get('Content-Type'), /^\/(_img\/|catalog)/.test(c.req.path) && c.req.query('v') !== undefined));
     }
   });
 

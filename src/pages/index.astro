@@ -211,6 +211,7 @@ const youLives = lifePeople.map((p) => ({
     }
   </section>
 
+  <NanpunLink />
   <FavStrip games={games} />
 
   <section class="since-last" data-since-last hidden aria-labelledby="since-last-title">
@@ -285,10 +286,7 @@ const youLives = lifePeople.map((p) => ({
       <h2 id="home-find-title">まよったら</h2>
       <a class="sec-more" href={joinBase(base, 'sagasu/')}>ことばでさがす</a>
     </div>
-    <div class="home-two">
-      <NanpunLink />
-      <MachiLink />
-    </div>
+    <MachiLink />
   </section>
 
   {
@@ -559,3 +557,24 @@ const youLives = lifePeople.map((p) => ({
     }
   });
 </script>
+
+<style is:global>
+  @import '../styles/home.css';
+  @import '../styles/home-ai.css';
+  @import '../styles/home-more.css';
+  @import '../styles/home-doors.css';
+  @import '../styles/records.css';
+  @import '../styles/games-wall.css';
+  @import '../styles/games-fav.css';
+  @import '../styles/lives-today.css';
+  @import '../styles/film-row.css';
+  @import '../styles/marks.css';
+  @import '../styles/books.css';
+  @import '../styles/machi-light.css';
+  @import '../styles/machi-link.css';
+  @import '../styles/nanpun-link.css';
+  @import '../styles/home-shelf.css';
+  @import '../styles/home-big.css';
+  @import '../styles/home-today.css';
+  @import '../styles/home-new.css';
+</style>

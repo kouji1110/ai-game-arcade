@@ -7,6 +7,7 @@
  */
 import { dailyKey, parseDays, shiftYmd } from './daily';
 import { VOTER_KEY, newVoterId } from './predictions';
+import { SOLVED_KEY } from './storage-keys';
 
 /**
  * 人数を見せるもの（今日 ○人が解きました・○人目・いま同じゲームを開いている人と合図）を出すか。
@@ -15,7 +16,7 @@ import { VOTER_KEY, newVoterId } from './predictions';
  */
 export const SHOW_PEOPLE_COUNTS = false;
 
-export const SOLVED_KEY = 'aga-solved';
+export { SOLVED_KEY };
 const MAX_SENT = 60;
 
 export interface Solve {

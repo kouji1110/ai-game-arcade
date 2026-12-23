@@ -1,0 +1,99 @@
+/* The shelf of covers (/stories/ and the home page). The cover alone is BookCover.astro. */
+
+.book-title-text .nw {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.books {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.book {
+  display: grid;
+  gap: 8px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .book:hover .book-cover {
+    transform: translateY(-3px);
+  }
+}
+
+.book:focus-visible {
+  outline: none;
+}
+
+.book:focus-visible .book-cover {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.book-side {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-width: 0;
+}
+
+.book-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.book-info span {
+  color: var(--muted);
+}
+
+.book-title-text {
+  font-family: var(--display);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  line-height: 1.4;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.book-cap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+@media (min-width: 720px) {
+  .books {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 28px 22px;
+  }
+
+  .book-info {
+    font-size: var(--fs-sm);
+  }
+}
+
+/* Six to a row on a wide screen: the standalone stories do not leave one cover alone. */
+@media (min-width: 1100px) {
+  .books:not(.is-list) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.book.is-new .book-cap .new-chip {
+  display: inline-flex;
+}
+
+.book-side .chip {
+  white-space: nowrap;
+}

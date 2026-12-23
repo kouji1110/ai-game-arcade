@@ -100,3 +100,26 @@ html[data-text='large'] {
     --muted: #c9ccd6;
   }
 }
+
+/* いくつもの一生: every person has a colour of their own (--hue, from lifeHues). Put class "hue" and
+   style="--hue: N" on an element to get these tones. */
+.hue {
+  --pc: oklch(0.62 0.19 var(--hue));
+  --pc-soft: oklch(0.955 0.035 var(--hue));
+  --pc-mid: oklch(0.89 0.07 var(--hue));
+  --pc-ink: oklch(0.42 0.15 var(--hue));
+}
+
+@media (prefers-color-scheme: dark) {
+  .hue {
+    --pc: oklch(0.74 0.17 var(--hue));
+    --pc-soft: oklch(0.25 0.045 var(--hue));
+    --pc-mid: oklch(0.34 0.08 var(--hue));
+    --pc-ink: oklch(0.86 0.1 var(--hue));
+  }
+}
+
+:root {
+  /* Width of the reading column: about 38 full-width characters of body text. */
+  --read-col: 43rem;
+}

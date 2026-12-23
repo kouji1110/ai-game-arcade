@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import '../../styles/global.css';
+import globalCss from '../../styles/global.css?url';
 import DisplayFont from '../../components/DisplayFont.astro';
 import { publishedGames } from '../../lib/games';
 import { isLandscape, kidsGameSrc, kidsGames, kidsPath } from '../../lib/kodomo';
@@ -27,6 +27,7 @@ const fill = game.data.fill === true;
     <title>{game.data.title}（こどもと遊ぶ） | AI Game Arcade</title>
     <meta name="robots" content="noindex" />
     <link rel="icon" type="image/svg+xml" href={joinBase(base, 'favicon.svg')} />
+    <link rel="stylesheet" href={globalCss} />
     <DisplayFont />
   </head>
   <body class="kp" data-wide={wide ? 'yes' : 'no'} data-fill={fill ? 'yes' : 'no'} style={`--ar:${w}/${h}`}>

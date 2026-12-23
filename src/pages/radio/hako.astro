@@ -74,7 +74,7 @@ const linesOf = (lines: string) =>
 </BaseLayout>
 
 <script>
-  import { setCaption } from '../../lib/film/player';
+  import { setCaption } from '../../lib/film/caption';
   import { onPage } from '../../lib/page-life';
   import { BOX_KEY, LETTERS, PARTS, boxName, boxScript } from '../../lib/radio/box';
   import { boxMoment, drawBox } from '../../lib/radio/draw-box';
@@ -240,3 +240,9 @@ const linesOf = (lines: string) =>
     frame = requestAnimationFrame(paint);
   });
 </script>
+
+<style is:global>
+  @import '../../styles/radio.css';
+  @import '../../styles/radio-tsuzuki.css';
+  @import '../../styles/radio-hako.css';
+</style>

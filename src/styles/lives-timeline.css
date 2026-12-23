@@ -263,3 +263,20 @@
   background: var(--hi);
   color: var(--on-hi);
 }
+
+@media (max-width: 640px) {
+  .tl-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 18px 0;
+  }
+
+  .tl-year {
+    position: static;
+    font-size: var(--fs-2xl);
+  }
+
+  .tl-cells {
+    grid-template-columns: 1fr;
+  }
+}

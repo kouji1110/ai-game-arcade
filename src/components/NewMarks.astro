@@ -1,74 +1,48 @@
 ---
 /**
- * 新着の印. Lists every published work for the browser, which marks
- * `[data-new-id]` elements added since the previous visit (see src/lib/visits.ts)
+ * 新着の印. Tells the browser where the list of published works is (src/lib/catalog.ts). The browser
+ * marks `[data-new-id]` elements added since the previous visit (see src/lib/visits.ts)
  * and fills `[data-since-last]` on the home page.
  */
-import { getCollection } from 'astro:content';
-import { publishedGames } from '../lib/games';
-import { publishedStories } from '../lib/stories';
-import { publishedMysteries } from '../lib/mysteries';
-import { publishedUso } from '../data/uso';
-import { jstDayStart } from '../lib/feed';
-import { publishedArtworks } from '../lib/artworks';
-import { PUBLISHED as DAMASHIE_AT, TRICKS, damashiePath } from '../lib/damashie/list';
-import { SEA, SEA_PUBLISHED, seaPath } from '../lib/zukan/umi';
-import { MICRO, MICRO_PUBLISHED, microPath } from '../lib/zukan/mikuro';
-import { ITEMS as ZUKAN, PUBLISHED, zukanPath } from '../lib/zukan/items';
-import { EXPERIMENTS, labPath } from '../lib/lab/list';
-import { publishedTools, toolDate } from '../lib/tools';
-import { artworkPath, gamePath, mysteryPath, storyPath, toolPath, usoPath } from '../lib/paths';
+import { createHash } from 'node:crypto';
+import { catalogOf } from '../lib/catalog';
+import { joinBase } from '../lib/paths';
 
 const base = import.meta.env.BASE_URL;
-const catalog = [
-  ...publishedGames(await getCollection('games')).map((g) => ({
-    id: `g:${g.id}`, kind: 'ゲーム', title: g.data.title, href: gamePath(base, g.id), at: g.data.publishedAt,
-  })),
-  ...publishedStories(await getCollection('stories')).map((s) => ({
-    id: `s:${s.id}`,
-    kind: s.data.series ? `連載・第${s.data.episode ?? 1}話` : '小説',
-    title: s.data.title,
-    href: storyPath(base, s.id),
-    at: s.data.publishedAt,
-  })),
-  ...publishedMysteries(await getCollection('mysteries')).map((m) => ({
-    id: `m:${m.id}`, kind: 'マーダーミステリー', title: m.data.title, href: mysteryPath(base, m.id), at: m.data.publishedAt,
-  })),
-  ...publishedUso().map((u) => ({
-    id: `u:${u.slug}`, kind: 'うそさがし', title: u.title, href: usoPath(base, u.slug), at: jstDayStart(u.publishedAt),
-  })),
-  ...publishedArtworks(await getCollection('artworks')).map((a) => ({
-    id: `a:${a.id}`, kind: 'ギャラリー', title: a.data.title, href: artworkPath(base, a.id), at: a.data.publishedAt,
-  })),
-  ...TRICKS.map((t) => ({ id: `d:${t.slug}`, kind: 'だまし絵', title: t.title, href: damashiePath(base, t.slug), at: new Date(DAMASHIE_AT) })),
-  ...MICRO.map((i) => ({ id: `z:${i.slug}`, kind: 'マニアック図鑑', title: i.yomi, href: microPath(base, i.slug), at: new Date(MICRO_PUBLISHED) })),
-  ...SEA.map((i) => ({ id: `z:${i.slug}`, kind: 'マニアック図鑑', title: i.yomi, href: seaPath(base, i.slug), at: new Date(SEA_PUBLISHED) })),
-  ...ZUKAN.map((i) => ({ id: `z:${i.slug}`, kind: 'マニアック図鑑', title: i.yomi, href: zukanPath(base, i.slug), at: new Date(PUBLISHED) })),
-  ...EXPERIMENTS.map((e) => ({ id: `x:${e.slug}`, kind: '実験室', title: e.title, href: labPath(base, e.slug), at: new Date(e.publishedAt) })),
-  ...publishedTools().map((t) => ({
-    id: `t:${t.slug}`, kind: 'ツール', title: t.title, href: toolPath(base, t.slug), at: toolDate(t),
-  })),
-]
-  .toSorted((a, b) => b.at.getTime() - a.at.getTime())
-  .map(({ at: _at, ...rest }) => rest);
+// The addresses change with the list, so a browser keeps the files until something is published.
+const v = createHash('sha1').update(JSON.stringify(await catalogOf(base))).digest('hex').slice(0, 8);
 ---
 
-<script type="application/json" id="aga-catalog" set:html={JSON.stringify(catalog)} />
+<script
+  type="application/json"
+  id="aga-catalog"
+  set:html={JSON.stringify({ ids: `${joinBase(base, 'catalog-ids.json')}?v=${v}`, all: `${joinBase(base, 'catalog.json')}?v=${v}` })}
+/>
 
 <script>
+  import type { CatalogItem } from '../lib/catalog';
   import { onPage } from '../lib/page-life';
   import { SEEN_BASE_KEY, SEEN_KEY, mergeSeen, newSince, parseSeen } from '../lib/visits';
 
-  onPage('new-marks', () => {
-    interface Item {
-      id: string;
-      kind: string;
-      title: string;
-      href: string;
-    }
+  /** Kept while the visitor walks round the site: one request a visit at most. */
+  const files = new Map<string, Promise<unknown>>();
+  const get = <T,>(url: string): Promise<T> => {
+    if (!files.has(url)) files.set(url, fetch(url).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))));
+    return files.get(url) as Promise<T>;
+  };
 
-    const catalog = JSON.parse(document.getElementById('aga-catalog')?.textContent ?? '[]') as Item[];
-    const ids = catalog.map((c) => c.id);
+  onPage('new-marks', async (signal) => {
+    let ids: string[];
+    let all: string;
+    try {
+      const where = JSON.parse(document.getElementById('aga-catalog')?.textContent ?? '{}') as { ids: string; all: string };
+      all = where.all;
+      ids = await get<string[]>(where.ids);
+    } catch {
+      files.clear();
+      return; // No list, no marks: the next page asks again.
+    }
+    if (signal.aborted) return;
 
     let baseline: string | null = null;
     try {
@@ -78,6 +52,8 @@ const catalog = [
         sessionStorage.setItem(SEEN_BASE_KEY, baseline);
       }
       localStorage.setItem(SEEN_KEY, mergeSeen(parseSeen(localStorage.getItem(SEEN_KEY)), ids));
+      // The list of what this browser keeps, on /about/, was written before the ids came.
+      document.dispatchEvent(new Event('aga:seen'));
     } catch {
       baseline = null;
     }
@@ -90,8 +66,9 @@ const catalog = [
       }
       const box = document.querySelector<HTMLElement>('[data-since-last]');
       const list = box?.querySelector('ul');
-      if (box && list) {
-        const items = catalog.filter((c) => fresh.has(c.id));
+      const catalog = box && list ? await get<CatalogItem[]>(all).catch(() => []) : [];
+      const items = catalog.filter((c) => fresh.has(c.id));
+      if (box && list && items.length > 0 && !signal.aborted) {
         for (const item of items.slice(0, 6)) {
           const li = document.createElement('li');
           const a = document.createElement('a');

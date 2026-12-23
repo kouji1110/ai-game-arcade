@@ -276,69 +276,9 @@ div.machi-dusk {
   outline: 6px solid var(--hi);
 }
 
-/* The light of the hour, by Japan's clock: one wash of colour over the picture, windows on top. */
-.machi-pane > svg,
-.machi-link > svg {
+/* The light of the hour is one wash of colour over this picture (machi-light.css). */
+.machi-pane > svg {
   isolation: isolate;
-}
-.machi-dusk {
-  mix-blend-mode: multiply;
-  fill: #ffffff;
-}
-.machi-lights {
-  opacity: 0;
-}
-.machi .yuki {
-  display: none;
-}
-.machi.is-winter .yuki {
-  display: inline;
-}
-.machi[data-time='morning'] .machi-dusk {
-  fill: #ffeedd;
-  background: #ffeedd;
-}
-.machi[data-time='evening'] .machi-dusk {
-  fill: #f6cdaa;
-  background: #f6cdaa;
-}
-.machi[data-time='evening'] .machi-lights {
-  opacity: 0.8;
-}
-.machi[data-time='night'] .machi-dusk {
-  fill: #55649c;
-  background: #55649c;
-}
-.machi[data-time='night'] .machi-lights {
-  opacity: 1;
-}
-
-/* The one funa in the town pool, going slowly from end to end. */
-.funa {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .funa {
-    animation: machi-funa 18s ease-in-out infinite;
-  }
-}
-@keyframes machi-funa {
-  0% {
-    transform: translate(0, 0) scaleX(1);
-  }
-  45% {
-    transform: translate(74px, 0) scaleX(1);
-  }
-  50% {
-    transform: translate(74px, 0) scaleX(-1);
-  }
-  95% {
-    transform: translate(0, 0) scaleX(-1);
-  }
-  100% {
-    transform: translate(0, 0) scaleX(1);
-  }
 }
 
 /* カメの部長 */
@@ -427,51 +367,6 @@ div.machi-dusk {
   font-weight: 700;
   text-decoration: none;
 }
-.machi-foot {
-  margin: 20px 0 0;
-  color: var(--muted);
-  font-size: var(--fs-sm);
-}
-
-/* The way to the map from a work's page. */
-.machi-here {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  margin: 24px 0 0;
-}
-
-/* The way in from the home page. */
-.machi-link {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  overflow: hidden;
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  color: var(--text);
-  text-decoration: none;
-}
-.machi-link-text {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 10px;
-  padding: 32px;
-}
-.machi-link-text strong {
-  font-family: var(--display);
-  font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.25;
-}
-.machi-link svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 240px;
-}
 
 /* Neighbours are about 200 of 720 apart, so a name must stay narrower than that. */
 @media (max-width: 1000px) {
@@ -512,19 +407,6 @@ div.machi-dusk {
   .machi-tile li a {
     width: min(112px, 25.5vw);
   }
-  .machi-link {
-    grid-template-columns: 1fr;
-  }
-  .machi-link svg {
-    min-height: 0;
-    aspect-ratio: 720 / 400;
-  }
-  .machi-link-text {
-    padding: 22px 20px 24px;
-  }
-  .machi-link svg {
-    order: -1;
-  }
 }
 @media (max-width: 350px) {
   .machi-tile h2 {
@@ -558,10 +440,4 @@ div.machi-dusk {
   .machi-tile li a {
     width: 88px;
   }
-}
-
-.machi-link-text strong {
-  text-wrap: balance;
-  word-break: auto-phrase;
-  --ph: 1;
 }

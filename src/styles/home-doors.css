@@ -1,4 +1,4 @@
-/* The home page follows the doors of the header: 遊ぶ・読む・見る・使う・きょう, then まよったら. */
+/* The home page follows the doors of the header: 遊ぶ・読む・見る・使う・きょう, then the town's map for who is still undecided. */
 .home-two {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -9,7 +9,7 @@
   min-width: 0;
 }
 
-.home-two > :is(.npn-link, .tl) {
+.home-two > .tl {
   margin: 0;
 }
 
@@ -67,32 +67,6 @@
   display: none;
 }
 
-/* まよったら: how long there is, or where to go. */
-.home-two .npn-link {
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: center;
-  padding: 28px;
-}
-
-.home-two .npn-link h3 {
-  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.1rem);
-}
-
-.home-two .npn-link p {
-  flex: none;
-}
-
-.home-two .machi-link-text {
-  padding: 24px;
-}
-
-.home-two .machi-link-text strong {
-  font-size: var(--fs-xl);
-  word-break: auto-phrase;
-  --ph: 1;
-}
-
 @media (max-width: 1000px) {
   .home-two {
     grid-template-columns: minmax(0, 1fr);
@@ -109,7 +83,6 @@
   .home-books li:nth-child(n + 4),
   .td li small,
   .home-new i,
-  .home-two .machi-link-text > span:not(.machi-link-go),
   .home-read .tl-lines p + p {
     display: none;
   }
@@ -142,22 +115,23 @@
     padding: 14px 16px 16px;
   }
 
-  .home-two .npn-link {
-    padding: 20px;
-  }
-
-  .home-two .machi-link {
+  /* The map's card: the name on the left, a corner of the town on the right. */
+  .big ~ .home-section .machi-link {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  .home-two .machi-link svg {
+  .big ~ .home-section .machi-link svg {
     order: 1;
     height: 100%;
     aspect-ratio: auto;
   }
 
-  .home-two .machi-link-text {
+  .big ~ .home-section .machi-link-text {
     padding: 18px;
+  }
+
+  .big ~ .home-section .machi-link-text > span:not(.machi-link-go) {
+    display: none;
   }
 }
 

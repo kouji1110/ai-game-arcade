@@ -3,6 +3,7 @@
  * This file says where; the drawing is in machi-art.ts. Works without a place are listed under
  * the map as newcomers, so nothing breaks when a game is published before it gets a house.
  */
+import { jstParts } from './machi-time';
 
 /** `game:slug`, `art:slug`, `story:slug` (a serial: its first episode), `page:address`. */
 export type PlaceRef = string;
@@ -195,24 +196,7 @@ export const placeId = (ref: PlaceRef) => `p-${ref.replace(/[^a-z0-9]+/g, '-').r
 
 /* ---------- カメの部長 ---------- */
 
-export type TimeOfDay = 'morning' | 'day' | 'evening' | 'night';
-export function timeOfDay(hour: number): TimeOfDay {
-  if (hour < 5 || hour >= 18) return 'night';
-  if (hour < 8) return 'morning';
-  return hour < 16 ? 'day' : 'evening';
-}
-
-/** Japan's clock at `ms`. */
-export function jstParts(ms: number): { day: number; weekday: number; hour: number; minute: number; month: number } {
-  const d = new Date(ms + 9 * 3_600_000);
-  return {
-    day: Math.floor((ms + 9 * 3_600_000) / 86_400_000),
-    weekday: d.getUTCDay(),
-    hour: d.getUTCHours(),
-    minute: d.getUTCMinutes(),
-    month: d.getUTCMonth() + 1,
-  };
-}
+export { jstParts, timeOfDay, type TimeOfDay } from './machi-time';
 
 /** He is in そら's garden from evening to morning, and out for 11 hours a day. */
 export const OUT_FROM = 7;
@@ -244,18 +228,4 @@ export function tortoiseAt(ms: number): Tortoise {
 
 /* ---------- 行ったところ ---------- */
 
-/** Addresses of the pages opened, as a JSON array. Only in this browser. */
-export const MACHI_KEY = 'aga-machi';
-const MAX_BEEN = 300;
-export function parseBeen(raw: string | null | undefined): string[] {
-  if (!raw) return [];
-  try {
-    const value: unknown = JSON.parse(raw);
-    return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
-  } catch {
-    return [];
-  }
-}
-export function addBeen(been: readonly string[], path: string): string[] {
-  return been.includes(path) ? [...been] : [...been, path].slice(-MAX_BEEN);
-}
+export { MACHI_KEY, addBeen, parseBeen } from './machi-been';

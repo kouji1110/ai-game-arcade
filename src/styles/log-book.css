@@ -1,5 +1,102 @@
 /* ---------- 日誌 ---------- */
 
+.diary .sec-head {
+  margin-bottom: 12px;
+}
+
+.log-why summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 20px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+  transition: background 0.15s;
+}
+
+.log-why summary::-webkit-details-marker,
+.log-entry summary::-webkit-details-marker,
+.log-added-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.log-why summary:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.log-why summary::after,
+.log-open::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.2s var(--ease);
+}
+
+.log-why[open] summary::after,
+.log-entry[open] .log-open::after {
+  margin-top: 4px;
+  transform: rotate(-135deg);
+}
+
+.log-open-opened,
+.log-entry[open] .log-open-closed {
+  display: none;
+}
+
+.log-entry[open] .log-open-opened {
+  display: inline;
+}
+
+.log-rest span::after {
+  content: '→';
+  transition: transform 0.2s var(--ease);
+}
+
+.log-rest:hover span::after {
+  transform: translateX(3px);
+}
+
+.log-daystats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 36px;
+  margin: 0 0 32px;
+}
+
+.log-daystats dt {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.log-daystats dd {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.log-daystats b {
+  margin-right: 2px;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.1;
+}
+
+.diary {
+  overflow-wrap: anywhere;
+}
+
 .diary {
   margin-top: 88px;
   scroll-margin-top: 88px;
@@ -350,16 +447,14 @@
   color: var(--bg);
 }
 
-.log-section ul,
-.mis-text ul {
+.log-section ul {
   margin: 0;
   padding-left: 1.3em;
   line-height: 1.85;
   overflow-wrap: anywhere;
 }
 
-.log-part > ul,
-.mis-text > ul {
+.log-part > ul {
   padding-left: 0;
   list-style: none;
 }
@@ -383,9 +478,7 @@
   margin-top: 8px;
 }
 
-.log-entry code,
-.mis-text code,
-.log-note code {
+.log-entry code {
   padding: 1px 5px;
   border-radius: 5px;
   background: var(--surface-2);
@@ -528,23 +621,14 @@
   border-radius: 0 0 var(--r-md) var(--r-md);
 }
 
-.log-note {
-  margin: 0;
-  max-width: 46em;
-  font-size: var(--fs-sm);
-  color: var(--muted);
-}
-
 /* ---------- One day of the log ---------- */
 
-.log-head-day,
-.mis-head {
+.log-head-day {
   padding-top: 20px;
 }
 
 /* Three classes: ui.css sets the margin of every plain line in a page head. */
-.page-head.log-head-day .back,
-.page-head.mis-head .back {
+.page-head.log-head-day .back {
   margin: 0 0 28px;
 }
 
@@ -598,4 +682,90 @@
 
 .log-daynav .is-next span::after {
   content: ' →';
+}
+
+@media (max-width: 1000px) {
+  .log-day {
+    grid-template-columns: 1fr;
+  }
+
+  .log-side {
+    position: static;
+  }
+
+  .log-day-count {
+    margin-bottom: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .diary,
+  .log-days {
+    margin-top: 60px;
+  }
+
+  .log-toggle {
+    flex: 1 1 100%;
+  }
+
+  .logbook {
+    gap: 44px;
+  }
+
+  .log-entry > summary {
+    padding: 20px 18px;
+  }
+
+  .log-title {
+    font-size: var(--fs-base);
+  }
+
+  .log-open {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  /* On a phone a closed card shows the start of each line; opening it shows all of it. */
+  .log-entry:not([open]) .log-gist-line {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+
+  .log-body {
+    gap: 8px;
+    padding: 0 10px 10px;
+  }
+
+  .log-section {
+    padding: 16px;
+  }
+
+  .log-days ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .log-days a {
+    padding: 16px;
+  }
+
+  .log-daystats {
+    gap: 12px 28px;
+  }
+
+  .log-daynav {
+    gap: 8px;
+    margin-top: 40px;
+  }
+
+  .log-daynav a {
+    padding: 16px;
+  }
+
+  .log-daynav a span {
+    font-size: var(--fs-base);
+  }
 }

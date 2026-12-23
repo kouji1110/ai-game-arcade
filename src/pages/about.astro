@@ -242,7 +242,7 @@ const shelves = [
   import { siteStorage, slugOfKey } from '../lib/site-storage';
   import { parseRecord } from '../lib/records';
 
-  onPage('about', () => {
+  onPage('about', (signal) => {
     type Group = 'records' | 'saves' | 'tools' | 'votes' | 'reader';
     const LABELS: Record<Group, string> = {
       records: 'あなたの記録',
@@ -331,6 +331,11 @@ const shelves = [
       });
 
       render();
+      document.addEventListener('aga:seen', render, { signal });
     }
   });
 </script>
+
+<style is:global>
+  @import '../styles/about.css';
+</style>

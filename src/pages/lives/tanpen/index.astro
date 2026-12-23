@@ -20,3 +20,8 @@ const all = (await getCollection('chapters')).filter((c) => !c.data.draft).lengt
   <TanpenPile />
   <p class="tp-foot">人物も出来事も、すべて架空です。<a href={storiesPath(base)}>短編小説は、小説のページにあります。</a></p>
 </BaseLayout>
+
+<style is:global>
+  @import '../../../styles/tanpen-pile.css';
+  @import '../../../styles/lives-tanpen.css';
+</style>

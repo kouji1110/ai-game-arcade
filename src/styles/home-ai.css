@@ -312,3 +312,7 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.ai-card {
+  overflow-wrap: anywhere;
+}

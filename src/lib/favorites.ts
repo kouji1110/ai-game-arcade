@@ -3,7 +3,7 @@
  * (newest first). The game page toggles it; the home page and the game list show it.
  * Nothing is sent to the server.
  */
-export const FAV_KEY = 'aga-favs';
+export { FAV_KEY } from './storage-keys';
 export const MAX_FAVS = 40;
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

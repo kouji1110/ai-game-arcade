@@ -1,0 +1,31 @@
+/* 「なぜ」, folded: the experiments and the だまし絵. */
+.lab-why {
+  padding: 4px 24px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.lab-why summary {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.lab-why summary::before {
+  content: '＋';
+}
+
+.lab-why[open] summary::before {
+  content: '−';
+}
+
+.lab-why div {
+  max-width: 40em;
+  padding-bottom: 12px;
+  line-height: 1.95;
+}

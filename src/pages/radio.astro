@@ -88,7 +88,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
 </BaseLayout>
 
 <script>
-  import { setCaption } from '../lib/film/player';
+  import { setCaption } from '../lib/film/caption';
   import { onPage } from '../lib/page-life';
   import { drawTown } from '../lib/radio/draw';
   import { BOX_FROM } from '../lib/radio/box';
@@ -251,3 +251,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
     frame = requestAnimationFrame(paint);
   });
 </script>
+
+<style is:global>
+  @import '../styles/radio.css';
+</style>

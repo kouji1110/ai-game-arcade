@@ -1,0 +1,20 @@
+/**
+ * 行ったところ: the addresses of the pages opened, as a JSON array, for the marks on 町の地図. Only in this browser.
+ * Apart from machi.ts, because every page writes its own address here and only the map needs the town.
+ */
+export { MACHI_KEY } from './storage-keys';
+const MAX_BEEN = 300;
+
+export function parseBeen(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const value: unknown = JSON.parse(raw);
+    return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function addBeen(been: readonly string[], path: string): string[] {
+  return been.includes(path) ? [...been] : [...been, path].slice(-MAX_BEEN);
+}

@@ -1,0 +1,86 @@
+/* ---- 負ける遊びを2つ (/lab/make-make/) ---- */
+.mm-rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px 32px;
+}
+
+.mm-rules p {
+  margin: 4px 0 0;
+}
+
+.mm-rules .mm-coin {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.mm-coin b {
+  font-family: var(--display);
+  font-size: var(--fs-3xl);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.mm-coin small {
+  font-size: var(--fs-lg);
+}
+
+.mm-own {
+  display: grid;
+  gap: 14px;
+  padding-top: 12px;
+}
+
+.mm-own[hidden] {
+  display: none;
+}
+
+.mm-order {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 52px;
+  margin: 0;
+  font-weight: 700;
+}
+
+.mm-order b {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 2px solid var(--text);
+  border-radius: 50%;
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+}
+
+.mm-order b.is-b {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.mm-best {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.mm-best li {
+  display: flex;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+}
+
+.mm-chart {
+  height: clamp(280px, 44vh, 420px);
+}

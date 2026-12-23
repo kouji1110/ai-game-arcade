@@ -19,22 +19,6 @@
   .pl-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .log-day {
-    grid-template-columns: 1fr;
-  }
-
-  .log-side {
-    position: static;
-  }
-
-  .log-day-count {
-    margin-bottom: 14px;
-  }
-
-  .mis-list {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (max-width: 640px) {
@@ -132,83 +116,5 @@
 
   .pl-row-forecast b {
     font-size: var(--fs-lg);
-  }
-
-  .diary,
-  .log-days {
-    margin-top: 60px;
-  }
-
-  .log-toggle {
-    flex: 1 1 100%;
-  }
-
-  .logbook {
-    gap: 44px;
-  }
-
-  .log-entry > summary {
-    padding: 20px 18px;
-  }
-
-  .log-title {
-    font-size: var(--fs-base);
-  }
-
-  .log-open {
-    flex: 1 1 100%;
-    justify-content: center;
-  }
-
-  /* On a phone a closed card shows the start of each line; opening it shows all of it. */
-  .log-entry:not([open]) .log-gist-line {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    overflow: hidden;
-  }
-
-  .log-body {
-    gap: 8px;
-    padding: 0 10px 10px;
-  }
-
-  .log-section {
-    padding: 16px;
-  }
-
-  .log-days ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .log-days a {
-    padding: 16px;
-  }
-
-  .log-daystats {
-    gap: 12px 28px;
-  }
-
-  .log-daynav {
-    gap: 8px;
-    margin-top: 40px;
-  }
-
-  .log-daynav a {
-    padding: 16px;
-  }
-
-  .log-daynav a span {
-    font-size: var(--fs-base);
-  }
-
-  .page-head.mis-head .mis-count {
-    justify-items: start;
-  }
-
-  .mis-card {
-    padding: 20px 18px 10px;
   }
 }

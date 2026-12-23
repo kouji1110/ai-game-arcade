@@ -1,25 +1,28 @@
 import { RECORD_PREFIX } from './records';
-import { SHIORI_KEY } from './shiori';
-import { SEEN_KEY } from './visits';
-import { HOURS_KEY } from './hourly';
-import { SHRINK_KEY } from './shrink';
-import { LIFE_SHIORI_KEY } from './life-shiori';
-import { VOTER_KEY, VOTES_KEY } from './predictions';
-import { SOLVED_KEY } from './solves';
-import { YOU_HIDE_KEY } from './streak';
-import { FAV_KEY } from './favorites';
-import { BORN_KEY } from './lives-narabe';
-import { TODAY_LIFE_KEY } from './lives-today';
-import { USO_KEY } from './uso';
-import { FILM_KEY } from './film/memory';
-import { MACHI_KEY } from './machi';
-import { BOX_KEY } from './radio/box';
-import { HEARD_KEY } from './radio/serial';
-import { SHINBUN_KEY } from './shinbun';
-import { LAB_KEY } from './lab/guess';
-import { HEAVY_KEY } from './gl-guard';
-import { TANPEN_KEY } from './tanpen';
-import { NIKKI_KEY } from './nikki';
+import {
+  BORN_KEY,
+  BOX_KEY,
+  FAV_KEY,
+  FILM_KEY,
+  HEAVY_KEY,
+  HEARD_KEY,
+  HOURS_KEY,
+  LAB_KEY,
+  LIFE_SHIORI_KEY,
+  MACHI_KEY,
+  NIKKI_KEY,
+  SEEN_KEY,
+  SHINBUN_KEY,
+  SHIORI_KEY,
+  SHRINK_KEY,
+  SOLVED_KEY,
+  TANPEN_KEY,
+  TODAY_LIFE_KEY,
+  USO_KEY,
+  VOTER_KEY,
+  VOTES_KEY,
+  YOU_HIDE_KEY,
+} from './storage-keys';
 
 /**
  * What this site keeps in the visitor's browser.

@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PosterWall from '../../components/PosterWall.astro';
 import TagList from '../../components/TagList.astro';
-import PlayedFilter from '../../components/PlayedFilter.astro';
+import GameFilter from '../../components/GameFilter.astro';
 import FavStrip from '../../components/FavStrip.astro';
 import { collectTags, publishedGames } from '../../lib/games';
 import { DAILY_GAMES } from '../../lib/daily';
@@ -21,8 +21,7 @@ const others = games.filter((g) => !isDaily(g.id));
     <p>ぜんぶで{games.length}本。気になったポスターを押すと、登録なしですぐ遊べます。</p>
   </section>
   <FavStrip games={games} />
-  <TagList tags={collectTags(games)} total={games.length} />
-  <PlayedFilter />
+  <GameFilter slugs={games.map((g) => g.id)} />
   <section aria-labelledby="games-any-title" data-game-section>
     <div class="sec-head">
       <h2 id="games-any-title">いつでも遊べるゲーム</h2>
@@ -41,6 +40,10 @@ const others = games.filter((g) => !isDaily(g.id));
       </section>
     )
   }
+  <section class="games-kinds" aria-labelledby="games-kinds-title">
+    <h2 id="games-kinds-title">種類の名前でさがす</h2>
+    <TagList tags={collectTags(games)} total={games.length} />
+  </section>
 </BaseLayout>
 
 <script>
@@ -67,3 +70,9 @@ const others = games.filter((g) => !isDaily(g.id));
     }
   });
 </script>
+
+<style is:global>
+  @import '../../styles/records.css';
+  @import '../../styles/games-wall.css';
+  @import '../../styles/games-fav.css';
+</style>

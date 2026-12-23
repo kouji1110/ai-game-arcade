@@ -3,7 +3,7 @@
  * lives are lined up against theirs — what each person was doing the year the visitor was born, and
  * at the age the visitor is now. The year stays in the visitor's browser (`aga-born`).
  */
-export const BORN_KEY = 'aga-born';
+export { BORN_KEY } from './storage-keys';
 
 /** One person, as the page's data file ships it: the first line of every written year. */
 export interface NarabePerson {

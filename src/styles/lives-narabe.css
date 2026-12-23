@@ -176,12 +176,3 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-
-/* The numbers and the two ways in, under the birth-year box. */
-.lives-about {
-  margin: 0 0 56px;
-}
-
-.lives-about .lives-stats {
-  margin-top: 0;
-}

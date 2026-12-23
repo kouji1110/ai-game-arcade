@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import NextPicks from '../../../components/NextPicks.astro';
 import { SEA, byLift, onHand, pressure, seaCode, seaPath, type Sea } from '../../../lib/zukan/umi';
 import { microPath } from '../../../lib/zukan/mikuro';
 import { joinBase } from '../../../lib/paths';
@@ -77,6 +78,7 @@ const lift = byLift(item.m);
       {up ? <a href={seaPath(base, up.slug)}><small>上へ {up.m.toLocaleString('ja-JP')}m</small>{up.yomi}</a> : <a href={seaPath(base)}><small>0m</small>海面</a>}
       {down ? <a href={seaPath(base, down.slug)}><small>もっと下へ {down.m.toLocaleString('ja-JP')}m</small>{down.yomi}</a> : <a href={microPath(base)}><small>第3巻</small>小さくなる</a>}
     </nav>
+    <NextPicks current="zukan:umi" all={{ href: seaPath(base), label: 'この巻をぜんぶ見る' }} />
   </article>
 </BaseLayout>
 
@@ -130,3 +132,7 @@ const lift = byLift(item.m);
     });
   });
 </script>
+
+<style is:global>
+  @import '../../../styles/zukan.css';
+</style>

@@ -3,7 +3,7 @@
  * The lines are the paragraphs of the story file; `gone` says which line goes at each new reading
  * (numbers from 1, in the order of the whole text), and the one line that is never named stays.
  */
-export const SHRINK_KEY = 'aga-shrink';
+export { SHRINK_KEY } from './storage-keys';
 
 /** The numbers (from 1) of the lines still there at the n-th reading. */
 export function linesAt(gone: readonly number[], reading: number): number[] {

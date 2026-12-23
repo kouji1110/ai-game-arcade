@@ -234,12 +234,9 @@
 }
 
 @media print {
-  .site-header,
-  .site-footer,
-  .back,
   .seal,
-  .handout-close,
-  .handout-bar {
+.handout-close,
+.handout-bar {
     display: none !important;
   }
 

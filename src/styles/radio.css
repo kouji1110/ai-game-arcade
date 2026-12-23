@@ -91,8 +91,7 @@
   gap: 10px;
 }
 
-.radio-keys [hidden],
-.radio-mini[hidden] {
+.radio-keys [hidden] {
   display: none;
 }
 
@@ -255,60 +254,6 @@
   background: var(--surface);
 }
 
-/* On every other page while it plays. */
-.radio-mini {
-  position: fixed;
-  bottom: calc(14px + env(safe-area-inset-bottom));
-  left: 16px;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: min(420px, calc(100vw - 32px));
-  padding: 6px 6px 6px 20px;
-  border-radius: var(--r-pill);
-  background: #0f1014;
-  color: #f3f4f6;
-  outline: 2px solid var(--bg);
-}
-
-.radio-mini a {
-  display: grid;
-  align-content: center;
-  min-width: 0;
-  min-height: 44px;
-  color: inherit;
-  font-weight: 700;
-  line-height: 1.35;
-  text-decoration: none;
-}
-
-.radio-mini small {
-  color: #a2a5b1;
-  font-size: var(--fs-2xs);
-}
-
-.radio-mini span {
-  overflow: hidden;
-  font-size: var(--fs-sm);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.radio-mini button {
-  flex: none;
-  min-height: 44px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: var(--hi);
-  color: var(--on-hi);
-  font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: 800;
-  cursor: pointer;
-}
-
 /* The way in, on the home page. */
 @media (max-width: 820px) {
   .radio-head {
@@ -353,4 +298,29 @@
     min-height: 5em;
     font-size: var(--fs-lg);
   }
+}
+
+.radio-serial {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  margin: 12px 0 0;
+  padding: 16px 20px;
+  border-radius: var(--r-md);
+  background: var(--hi-soft);
+}
+
+.radio-serial p {
+  flex: 1 1 18em;
+  margin: 0;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.radio-serial strong {
+  display: block;
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
 }

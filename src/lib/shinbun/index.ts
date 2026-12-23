@@ -55,7 +55,7 @@ export function dayOf(n: number): { month: number; date: number; week: string } 
 }
 
 /** This browser's own votes, `{ "3": "a" }`. */
-export const SHINBUN_KEY = 'aga-shinbun';
+export { SHINBUN_KEY } from '../storage-keys';
 export function parseMine(raw: string | null): Record<string, Pick> {
   try {
     const data = JSON.parse(raw ?? '{}') as unknown;

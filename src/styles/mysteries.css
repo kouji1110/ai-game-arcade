@@ -1,7 +1,15 @@
 /* ---------- マーダーミステリー ---------- */
 
-[hidden] {
-  display: none !important;
+.content-note {
+  display: inline-block;
+  justify-self: start;
+  margin: 6px 0 0;
+  padding: 2px 10px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  color: var(--muted);
 }
 
 /* 人数・進行役・時間: the three things people ask first, set large. */

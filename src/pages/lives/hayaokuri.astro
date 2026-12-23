@@ -97,7 +97,8 @@ const first = byId.get(parade.leads[0].id)!;
 
 <script>
   import { onPage } from '../../lib/page-life';
-  import { mountPlayer, setCaption } from '../../lib/film/player';
+  import { setCaption } from '../../lib/film/caption';
+  import { mountPlayer } from '../../lib/film/player';
   import { bornAt, momentAt, paradeLength, paradeNotes, timeOfYear, type Parade } from '../../lib/film/parade';
   import { drawParade, shownYear } from '../../lib/film/parade-draw';
   import type { NarabePerson } from '../../lib/lives-narabe';
@@ -249,3 +250,8 @@ const first = byId.get(parade.leads[0].id)!;
     }
   });
 </script>
+
+<style is:global>
+  @import '../../styles/lives-narabe.css';
+  @import '../../styles/lives-film.css';
+</style>

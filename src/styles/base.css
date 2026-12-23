@@ -146,7 +146,19 @@ main:focus {
 }
 
 /* Page changes (ClientRouter): a short crossfade; thumbnails named game-* / art-* grow into
-   the detail page. People who ask for less motion get an instant swap. */
+   the detail page. People who ask for less motion get an instant swap.
+   Those pictures carry their name in `style`: with Astro's own `transition:name` each of them would add
+   2KB of styles to the page. This is the fade it writes, once for all. */
+@layer astro {
+  ::view-transition-old(*) {
+    animation: 180ms cubic-bezier(0.76, 0, 0.24, 1) both astroFadeOut;
+  }
+
+  ::view-transition-new(*) {
+    animation: 180ms cubic-bezier(0.76, 0, 0.24, 1) both astroFadeIn;
+  }
+}
+
 /* The old page fades out first, then the new one fades in, so the two pages' text never sit on top
    of each other (a plain crossfade made the end of one chapter and the title of the next overlap). */
 ::view-transition-old(root) {
@@ -175,4 +187,8 @@ main:focus {
   ::view-transition-new(*) {
     animation: none !important;
   }
+}
+
+[hidden] {
+  display: none !important;
 }

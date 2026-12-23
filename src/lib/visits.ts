@@ -6,9 +6,7 @@
  * so the marks stay put while the visitor walks around the site, and disappear next time.
  * A first visit has no baseline and marks nothing: everything is new then.
  */
-export const SEEN_KEY = 'aga-seen';
-/** Kept in sessionStorage: the seen list as it was when this visit began. */
-export const SEEN_BASE_KEY = 'aga-seen-base';
+export { SEEN_BASE_KEY, SEEN_KEY } from './storage-keys';
 const MAX_SEEN = 1000;
 
 /** The stored id list, or null when there is none (first visit) or it is unreadable. */

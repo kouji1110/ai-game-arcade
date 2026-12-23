@@ -1,0 +1,131 @@
+/* ---- ライフゲーム (/lab/life/) ---- */
+.lf-world {
+  scroll-margin-top: 80px;
+}
+
+.lf-world {
+  display: block;
+  width: 100vw;
+  height: min(58vh, 560px);
+  margin-inline: calc(50% - 50vw);
+  image-rendering: pixelated;
+  cursor: crosshair;
+}
+
+.lf-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 40px;
+  align-items: start;
+  padding-block: 20px 28px;
+}
+
+.lf-bar p {
+  margin: 0;
+}
+
+.lf-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.lf-count b {
+  font-family: var(--display);
+  font-size: var(--fs-2xl);
+  color: var(--text);
+}
+
+.lf-twin,
+.lf-seeds,
+.lf-law {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.lf-twin p:not(.lab-result),
+.lf-seeds p,
+.lf-law p {
+  font-size: var(--fs-md);
+  color: var(--muted);
+}
+
+.lf-word {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lf-word label,
+.lf-seeds > span {
+  flex-basis: 100%;
+  font-weight: 700;
+}
+
+.lf-word input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-base);
+}
+
+.lf [aria-pressed='true'].btn,
+.lf .lf-nums button[aria-pressed='true'] {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.lf-law summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lf-nums {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 44px));
+  gap: 4px;
+  width: 100%;
+  margin: 10px 0;
+}
+
+.lf-nums span {
+  grid-column: 1 / -1;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.lf-nums button {
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.lf .btn[disabled] {
+  opacity: 0.4;
+}
+
+@media (max-width: 760px) {
+  .lf-bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lf-world {
+    height: 46vh;
+  }
+}

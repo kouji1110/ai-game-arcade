@@ -1,5 +1,6 @@
 ---
 import MachiHere from '../../../components/MachiHere.astro';
+import NextPicks from '../../../components/NextPicks.astro';
 import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import BuchoTruth from '../../../components/BuchoTruth.astro';
@@ -24,6 +25,8 @@ const base = import.meta.env.BASE_URL;
 const TRUTHS: Record<string, typeof BuchoTruth> = { bucho: BuchoTruth, funa: FunaTruth, yukidaruma: YukidarumaTruth };
 const Truth = TRUTHS[item.slug];
 const answer = JSON.stringify(item.answer);
+const cases = publishedUso();
+const nextCase = cases[(cases.findIndex((c) => c.slug === item.slug) + 1) % cases.length]!;
 ---
 
 <BaseLayout title={`うそさがし「${item.title}」`} description={`${item.summary}ひとりで読んで解ける、約${item.minutes}分のミステリー。`}>
@@ -94,6 +97,7 @@ const answer = JSON.stringify(item.answer);
     </section>
     <MachiHere current={`uso:${item.slug}`} />
     <p class="uso-made">作ったAI: {item.aiTools.join('、')}。町も人も、カメも架空です。</p>
+    <NextPicks current={`uso:${item.slug}`} first={`uso:${nextCase.slug}`} all={{ href: mysteriesPath(base), label: 'ミステリーを見る' }} />
     <SealedContent id="uso-answer"><Fragment set:html={answer} /></SealedContent>
     <SealedContent id="uso-truth"><Truth /></SealedContent>
   </article>
@@ -218,3 +222,7 @@ const answer = JSON.stringify(item.answer);
     if (state.done) reveal(false);
   });
 </script>
+
+<style is:global>
+  @import '../../../styles/uso.css';
+</style>

@@ -28,6 +28,10 @@ body:has(.zk) .rooms {
   color: var(--text);
 }
 
+.zk .next-picks {
+  --bg: #000;
+}
+
 .zk-head {
   padding: 56px 0 40px;
 }

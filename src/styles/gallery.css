@@ -523,10 +523,6 @@
   display: inline-flex;
 }
 
-.art-others {
-  margin-top: 72px;
-}
-
 @media (max-width: 960px) {
   .gallery-wall {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -653,8 +649,7 @@
     font-size: var(--fs-base);
   }
 
-  .art-lives,
-  .art-others {
+  .art-lives {
     margin-top: 48px;
   }
 }

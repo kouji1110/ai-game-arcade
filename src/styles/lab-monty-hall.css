@@ -1,0 +1,139 @@
+/* ---- モンティ・ホール (/lab/monty-hall/) ---- */
+.mh-doors {
+  --mh-wall: #0f1014;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 150px));
+  justify-content: center;
+  gap: clamp(12px, 4vw, 36px);
+  padding: 54px 12px 0;
+  border-radius: var(--r-md);
+  border-bottom: 14px solid #0f1014;
+  background: var(--hi);
+  perspective: 2600px;
+  overflow: hidden;
+}
+
+.mh-door {
+  position: relative;
+  aspect-ratio: 5 / 9;
+  padding: 0;
+  border: 0;
+  background: var(--mh-wall);
+  color: var(--hi);
+  cursor: pointer;
+}
+
+.mh-in {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+
+.mh-car {
+  display: grid;
+  place-items: center;
+}
+
+.mh-door.is-open .mh-in {
+  padding-left: 22%;
+}
+
+.mh-in svg {
+  width: 82%;
+}
+
+.mh-in [data-miss] {
+  color: #a2a5b1;
+}
+
+.mh-in [hidden] {
+  display: none;
+}
+
+.mh-leaf {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #0f1014;
+  transform-origin: left;
+  transition: transform 0.6s var(--ease);
+}
+
+.mh-leaf::after {
+  content: '';
+  position: absolute;
+  right: 9%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #0f1014;
+}
+
+.mh-leaf b {
+  font-family: var(--display);
+  font-size: clamp(2rem, 9vw, 3.75rem);
+}
+
+.mh-door.is-mine .mh-leaf {
+  background: #0f1014;
+  color: var(--hi);
+}
+
+.mh-door.is-mine .mh-leaf::after {
+  background: var(--hi);
+}
+
+.mh-door.is-mine {
+  outline: 4px solid #0f1014;
+  outline-offset: 5px;
+}
+
+.mh-door.is-open .mh-leaf {
+  transform: rotateY(-76deg);
+}
+
+.mh-door.is-open .mh-leaf b,
+.mh-door.is-open .mh-leaf::after {
+  visibility: hidden;
+}
+
+.mh-door.is-mine::before {
+  content: 'あなた';
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 13px);
+  translate: -50% 0;
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  background: #0f1014;
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.mh-halves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4%;
+}
+
+.mh-halves h3 {
+  margin: 0;
+  font-size: var(--fs-base);
+}
+
+.mh-crowd {
+  aspect-ratio: 2.6 / 1;
+}
+
+@media (max-width: 760px) {
+  .mh-crowd {
+    aspect-ratio: 1.15 / 1;
+  }
+}

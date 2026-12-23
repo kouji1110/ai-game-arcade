@@ -5,8 +5,7 @@
   scroll-margin-top: 88px;
 }
 
-.pl .sec-head,
-.diary .sec-head {
+.pl .sec-head {
   margin-bottom: 12px;
 }
 
@@ -463,8 +462,7 @@
   margin-top: 8px;
 }
 
-.pl-more summary,
-.log-why summary {
+.pl-more summary {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -480,23 +478,17 @@
   transition: background 0.15s;
 }
 
-.pl-more summary::-webkit-details-marker,
-.log-why summary::-webkit-details-marker,
-.log-entry summary::-webkit-details-marker,
-.log-added-more summary::-webkit-details-marker {
+.pl-more summary::-webkit-details-marker {
   display: none;
 }
 
-.pl-more summary:hover,
-.log-why summary:hover {
+.pl-more summary:hover {
   background: var(--hi);
   color: var(--on-hi);
 }
 
 /* A small chevron that turns over when its box is open. */
-.pl-more summary::after,
-.log-why summary::after,
-.log-open::after {
+.pl-more summary::after {
   content: '';
   width: 8px;
   height: 8px;
@@ -507,22 +499,17 @@
   transition: transform 0.2s var(--ease);
 }
 
-.pl-more[open] summary::after,
-.log-why[open] summary::after,
-.log-entry[open] .log-open::after {
+.pl-more[open] summary::after {
   margin-top: 4px;
   transform: rotate(-135deg);
 }
 
 .pl-more-opened,
-.pl-more[open] .pl-more-closed,
-.log-open-opened,
-.log-entry[open] .log-open-closed {
+.pl-more[open] .pl-more-closed {
   display: none;
 }
 
-.pl-more[open] .pl-more-opened,
-.log-entry[open] .log-open-opened {
+.pl-more[open] .pl-more-opened {
   display: inline;
 }
 

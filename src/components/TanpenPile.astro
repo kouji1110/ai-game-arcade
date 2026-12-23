@@ -52,11 +52,12 @@ const books = TANPEN.map((t, i) => {
 
 <script>
   import { onPage } from '../lib/page-life';
-  import { TANPEN_KEY, parseRead } from '../lib/tanpen';
+  import { TANPEN_KEY } from '../lib/storage-keys';
 
   onPage('tanpen-pile', () => {
-    let read: string[] = [];
-    try { read = parseRead(localStorage.getItem(TANPEN_KEY)); } catch { /* no marks */ }
+    let read: unknown;
+    try { read = JSON.parse(localStorage.getItem(TANPEN_KEY) ?? '[]'); } catch { /* no marks */ }
+    if (!Array.isArray(read)) return;
     for (const a of document.querySelectorAll<HTMLElement>('[data-tanpen-id]')) a.querySelector('i')!.hidden = !read.includes(a.dataset.tanpenId!);
   });
 </script>

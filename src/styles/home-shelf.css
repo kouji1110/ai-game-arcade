@@ -1,4 +1,4 @@
-/* Home: the newest covers, the tools as pictures; /stories/: what fills the end of the shelf. */
+/* Home: the newest covers, and the tools as pictures. */
 
 .home-books {
   margin-bottom: 24px;
@@ -40,45 +40,6 @@
   --ph: 1;
 }
 
-.book-ask {
-  grid-column: span var(--w3);
-}
-
-.book-ask a {
-  display: grid;
-  align-content: center;
-  gap: 8px;
-  height: calc(100% - 28px);
-  min-height: 120px;
-  padding: 16px clamp(16px, 3vw, 40px);
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  color: var(--text);
-  text-decoration: none;
-}
-
-.book-ask a:hover {
-  background: var(--hi);
-  color: var(--on-hi);
-}
-
-.book-ask strong {
-  font-family: var(--display);
-  font-size: var(--fs-lg);
-  line-height: 1.4;
-  word-break: auto-phrase;
-  --ph: 1;
-}
-
-.book-ask span {
-  font-size: var(--fs-sm);
-  line-height: 1.6;
-}
-
-.books.is-list .book-ask a {
-  height: 100%;
-}
-
 @media (max-width: 800px) {
   .home-tools {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -90,38 +51,10 @@
   }
 }
 
-/* As narrow as one cover: the question alone. */
-@media (max-width: 719px) {
-  .is-slim a {
-    padding: 12px;
-  }
-
-  .is-slim strong {
-    font-size: var(--fs-base);
-  }
-
-  .books:not(.is-list) .is-slim span {
-    display: none;
-  }
-}
-
 @media (min-width: 720px) {
-  .book-ask {
-    grid-column: span var(--w5);
-  }
 
   .home-books {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 20px 16px;
   }
-}
-
-@media (min-width: 1100px) {
-  .book-ask {
-    grid-column: span var(--w6);
-  }
-}
-
-.books.is-list .book-ask {
-  grid-column: auto;
 }

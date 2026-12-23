@@ -4,7 +4,7 @@
  */
 import type { Experiment } from './list';
 
-export const LAB_KEY = 'aga-lab';
+export { LAB_KEY } from '../storage-keys';
 
 export interface Guess {
   /** Which choice was picked, or -1: the experiment was watched without a guess. */

@@ -128,7 +128,7 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
 
 <script>
   import { onPage } from '../../lib/page-life';
-  import { icsOf } from '../../lib/bangumi';
+  import { icsOf } from '../../lib/ics';
   import {
     LIE, LIFT_SPEED, STAND, TOWER, climb, defaultDay, earthFrom, eyeOf, farOf, gapOf, inLight, lastFloor, midnightOf, morningOf, placeOf, riseAt, stairs, startRun, step, sunAt,
     type Run, type SceneId,
@@ -456,3 +456,8 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
     reset('beach');
   });
 </script>
+
+<style is:global>
+  @import '../../styles/tools.css';
+  @import '../../styles/tools-hinode.css';
+</style>

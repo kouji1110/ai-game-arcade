@@ -31,7 +31,7 @@ export const tanpenId = (t: Pick<Tanpen, 'slug' | 'age'>) => `${t.slug}-${t.age}
 export const tanpenChapter = (t: Pick<Tanpen, 'slug' | 'age'>) => `${t.slug}/${String(t.age).padStart(2, '0')}`;
 
 /** Which of them have been read to the end, in this browser only. */
-export const TANPEN_KEY = 'aga-tanpen';
+export { TANPEN_KEY } from './storage-keys.ts';
 export function parseRead(raw: string | null): string[] {
   try {
     const list: unknown = JSON.parse(raw ?? '[]');

@@ -1,5 +1,137 @@
 /* ---------- ポスターの壁 (/games/, /tags/) ---------- */
 
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 20px;
+}
+
+.tag-list a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.tag-list a:hover {
+  background: var(--surface-2);
+}
+
+.tag-list a small {
+  font-family: var(--display);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.tag-list a[aria-current='page'] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.tag-list a[aria-current='page'] small {
+  color: inherit;
+  opacity: 0.7;
+}
+
+.games-kinds {
+  margin-top: 72px;
+}
+
+/* With whom, and what one feels like: two rows, one press each. */
+.gf {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin: 0 0 32px;
+}
+
+.gf[hidden],
+.gf [hidden] {
+  display: none;
+}
+
+.gf p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.gf button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.gf button:hover {
+  background: var(--surface-2);
+}
+
+.gf button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.gf .gf-new button[aria-pressed='true'] {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.gf span {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 640px) {
+  .gf {
+    margin-bottom: 24px;
+  }
+
+  .gf button {
+    padding: 0 9px;
+  }
+
+  .gf .gf-new span {
+    display: none;
+  }
+}
+
+/* A phone: the tags are one row to swipe along, not five rows before the games. */
+@media (max-width: 600px) {
+  .tag-list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -16px 16px;
+    padding: 4px 16px;
+    scrollbar-width: none;
+  }
+
+  .tag-list a {
+    flex: none;
+  }
+}
+
 .pw {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -97,8 +229,7 @@
   line-height: 1.4;
 }
 
-.pw .nw,
-.book-title-text .nw {
+.pw .nw {
   display: inline-block;
   max-width: 100%;
   white-space: normal;
@@ -198,8 +329,8 @@
   font-weight: 800;
 }
 
-.is-filtered .pw-ask {
-  grid-column: span 1;
+.pw.is-filtered .pw-ask {
+  display: none;
 }
 
 .games-daily {

@@ -446,24 +446,6 @@
   color: var(--pc-ink);
 }
 
-.scene-text {
-  font-family: var(--mincho);
-  font-size: var(--fs-lg);
-  line-height: 2.1;
-}
-
-.scene-text p {
-  margin: 0;
-  text-indent: 1em;
-}
-
-.scene-text hr {
-  width: 3em;
-  margin: 1.6em auto;
-  border: 0;
-  border-top: 2px solid var(--pc-mid);
-}
-
 .decade-mark,
 .future-line {
   display: grid;
@@ -555,4 +537,140 @@
 .life-others li strong {
   font-family: var(--display);
   font-weight: 800;
+}
+
+.film-link {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  margin: 0 0 20px;
+  border-radius: var(--r-lg);
+  background: var(--ink);
+  color: var(--on-ink);
+  text-decoration: none;
+  overflow: hidden;
+}
+
+.film-link img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.film-link-text {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: clamp(20px, 3vw, 44px);
+}
+
+.film-link strong {
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.film-link .btn {
+  margin-top: 6px;
+}
+
+@media (max-width: 700px) {
+  .film-link {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .life-head {
+    padding: 28px 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .life-head {
+    margin-inline: -8px;
+    padding: 20px 18px 24px;
+  }
+
+  .life-now span {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .life-bars i.d {
+    margin-left: 3px;
+  }
+
+  .life-head .back {
+    margin-bottom: 20px;
+  }
+
+  .life-head .life-desc {
+    font-size: var(--fs-base);
+  }
+
+  .ly,
+  .decade-mark,
+  .future-line {
+    grid-template-columns: 62px minmax(0, 1fr);
+  }
+
+  .ly-when {
+    padding: 18px 12px 0 0;
+  }
+
+  .ly-when b {
+    font-size: var(--fs-xl);
+  }
+
+  .ly-what {
+    padding: 18px 0 20px 20px;
+  }
+
+  .decade-mark span {
+    padding-left: 20px;
+  }
+
+  .ly-what > p {
+    font-size: var(--fs-base);
+    line-height: 2;
+  }
+
+  /* 場面は年表の列から出て、画面の幅いっぱいで読む（年齢の列 62px＋線のぶん 23px＋ページの余白 16px） */
+  .ly-scene {
+    margin-inline: calc(-85px - 16px) -16px;
+    border-radius: 0;
+  }
+
+  .ly-scene summary {
+    padding-inline: 20px;
+  }
+
+  /* 場面を開いているあいだは「とぶ」の列を上に貼りつけない（本文の上を隠さない） */
+  .hue:has(.ly-scene[open]) .life-jump {
+    position: static;
+  }
+
+  .scene-box {
+    padding: 4px 20px 28px;
+  }
+}
+
+/* ふたりの目で: the way from a year to its two pictures. */
+.ly-futari a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-family: var(--sans);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-decoration: none;
 }

@@ -1,15 +1,5 @@
 /* ---------- いくつもの一生: everybody by their print (portraits/<slug>.html) ---------- */
 
-.life-pic {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 4;
-  border-radius: 6px;
-  background: var(--pc-soft);
-  object-fit: cover;
-}
-
 #people {
   margin-top: 56px;
 }

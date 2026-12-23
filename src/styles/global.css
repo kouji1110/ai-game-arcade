@@ -1,77 +1,13 @@
 /*
- * Entry point. Each file below covers one area of the site; tokens.css holds the colours,
- * type scale and radii that every other file uses.
+ * What every page needs, and nothing else: BaseLayout sends this file with each page (about 5KB).
+ * The styles of one area or one part are listed at the end of the pages that use them:
+ *   <style is:global>
+ *     @import '../styles/games.css';
+ *   </style>
+ * See 「スタイルの置き場所」 in CLAUDE.md; tests/page-styles.test.ts checks it.
  */
 @import './tokens.css';
 @import './base.css';
 @import './layout.css';
 @import './ui.css';
-@import './home.css';
-@import './home-ai.css';
-@import './home-more.css';
-@import './home-doors.css';
-@import './games.css';
-@import './games-wall.css';
-@import './game-play.css';
-@import './games-here.css';
-@import './games-fav.css';
-@import './lives.css';
-@import './lives-person.css';
-@import './lives-timeline.css';
-@import './lives-narabe.css';
-@import './lives-today.css';
-@import './lives-film.css';
-@import './lives-futari.css';
-@import './lives-tanpen.css';
-@import './lives-people.css';
-@import './lives-small.css';
-@import './stories.css';
-@import './stories-reader.css';
-@import './stories-after.css';
-@import './stories-shelf.css';
-@import './stories-ssid.css';
-@import './stories-cap.css';
-@import './stories-receipt.css';
-@import './mysteries.css';
-@import './mysteries-handouts.css';
-@import './mysteries-small.css';
-@import './uso.css';
-@import './gallery.css';
-@import './tools.css';
-@import './tools-warikan.css';
-@import './tools-gyakusan.css';
-@import './tools-nenga.css';
-@import './tools-otoshidama.css';
-@import './tools-kagu.css';
-@import './tools-futon.css';
-@import './tools-tegami.css';
-@import './tools-tsutsumi.css';
-@import './tools-cake.css';
-@import './tools-hinode.css';
-@import './log.css';
-@import './log-promises.css';
-@import './log-notes.css';
-@import './log-book.css';
-@import './log-mistakes.css';
-@import './log-mae-ato.css';
-@import './log-small.css';
-@import './radio.css';
-@import './radio-tsuzuki.css';
-@import './machi.css';
-@import './machi-dekiru.css';
-@import './machi-bus.css';
-@import './sagasu.css';
-@import './kane.css';
-@import './shinbun.css';
-@import './nikki.css';
-@import './nanpun.css';
-@import './bangumi.css';
-@import './home-shelf.css';
-@import './home-big.css';
-@import './home-today.css';
-@import './home-new.css';
-@import './lab.css';
-@import './zukan.css';
-@import './zukan-mikuro.css';
-@import './damashie.css';
-@import './about.css';
+@import './bars.css';

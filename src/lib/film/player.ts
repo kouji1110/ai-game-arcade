@@ -1,4 +1,4 @@
-import { clock, phrases, type Note } from './engine';
+import { clock, type Note } from './engine';
 import { FilmSound } from './sound';
 import type { AirPlan } from './ambience';
 import { FILM_KEY, filmPlace, parseFilmMemory, type FilmMemory } from './memory';
@@ -176,12 +176,4 @@ export function mountPlayer(stage: HTMLElement, { length, notes, air, paint: dra
     paint();
   };
   return { go, jump, cue, repaint: paint };
-}
-
-/** Puts a caption on the screen so that lines only turn between phrases. */
-export function setCaption(el: HTMLElement, text: string): void {
-  el.replaceChildren(...text.split('\n').flatMap((line, i) => [
-    ...(i ? [document.createElement('br')] : []),
-    ...phrases(line).map((p) => Object.assign(document.createElement('span'), { className: 'film-phrase', textContent: p })),
-  ]));
 }

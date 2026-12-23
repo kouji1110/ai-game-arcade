@@ -34,7 +34,7 @@ const open = (columns: number) => columns - (places % columns);
       return (
         <li class:list={{ 'pw-big': big }} data-game={game.id}>
           <a href={gamePath(base, game.id)} data-new-id={`g:${game.id}`}>
-            <span class="pw-sheet" transition:name={`game-${game.id}`}>
+            <span class="pw-sheet" style={`view-transition-name: game-${game.id}`}>
               <img
                 {...pic(joinBase(base, `play/${game.id}/poster.jpg`), big ? 236 : 113, big ? 480 : row ? 190 : 230)}
                 alt=""

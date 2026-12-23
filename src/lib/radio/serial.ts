@@ -252,7 +252,7 @@ export function sceneAt(n: number, said: number): { knob: number; stage: Stage; 
 }
 
 /** The highest episode this browser has heard to the end. */
-export const HEARD_KEY = 'aga-tsuzuki';
+export { HEARD_KEY } from '../storage-keys';
 /** The episode to open: the first one not heard yet, so nobody who comes late starts at the end. */
 export function startAt(heard: string | null, out: number): number {
   const n = Number(heard);

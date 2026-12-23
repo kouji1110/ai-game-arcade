@@ -123,26 +123,8 @@
   }
 }
 
-
 /* Phones: the home page was eight and a half screens long. Rows instead of tall cards; every link stays. */
 @media (max-width: 640px) {
-
-  .pick:not(.is-type) {
-    grid-template-columns: 112px minmax(0, 1fr);
-    align-items: start;
-    gap: 14px;
-    padding: 12px;
-  }
-
-  .pick:not(.is-type) .pick-text {
-    padding: 0;
-  }
-
-  .pick:not(.is-type) .pick-go {
-    grid-column: 1 / -1;
-    justify-self: stretch;
-    margin: 0;
-  }
 
   .ai-stats {
     grid-template-columns: repeat(4, auto);

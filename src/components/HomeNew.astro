@@ -17,7 +17,7 @@ const base = import.meta.env.BASE_URL;
 const corners = [
   { href: zukanPath(base), title: 'マニアック図鑑', say: '半分だけ黒い月、頭がすけた魚、細菌に着陸するウイルス。取りよせられない物の、カタログ。', count: `${ITEMS.length + SEA.length + MICRO.length}点`, pic: joinBase(base, 'zukan/umi/kushikurage.jpg') },
   { href: labPath(base), title: '実験室', say: '同じ票なのに、勝つ人が変わる。信じられないことを、千回やってみる。', count: `${EXPERIMENTS.length}つ`, svg: labArt('monty-hall') },
-  { href: damashiePath(base), title: 'だまし絵', say: 'この玉、何色に見えますか？　つまみを動かすと、たねが見えます。', count: `${TRICKS.length}点`, pic: joinBase(base, 'damashie/tama.jpg') },
+  { href: damashiePath(base), title: 'だまし絵', say: 'この玉、何色に見えますか？　つまみを動かすと、しかけが見えます。', count: `${TRICKS.length}点`, pic: joinBase(base, 'damashie/tama.jpg') },
   { href: galleryPath(base), title: 'ギャラリー', say: '写真に見えて、写真ではない絵。さわると動く絵。開くたびに、ちがう1枚になります。', count: `${artworks}点`, pic: joinBase(base, 'art/kotatsu-no-mikan/thumbnail.jpg') },
 ];
 ---

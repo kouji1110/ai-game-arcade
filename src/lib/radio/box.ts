@@ -14,7 +14,7 @@ export const BOX_FROM = '2026-12-24';
 export const BOX_HOURS: readonly number[] = [12, 21];
 export const BOX_SLOT = 10;
 /** The part last heard on its own page. */
-export const BOX_KEY = 'aga-hako';
+export { BOX_KEY } from '../storage-keys';
 
 /** Whoever wrote more than once: a name for the list and the thing drawn on the envelope. */
 export const SENDERS = {

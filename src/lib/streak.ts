@@ -10,7 +10,7 @@ import { currentStreak } from './daily';
 import { lifeNews, nextAge, type LifeShiori } from './life-shiori';
 
 /** The date (YYYY-MM-DD) the visitor chose the first-time screen instead; the card stays away that day. */
-export const YOU_HIDE_KEY = 'aga-you-hide';
+export { YOU_HIDE_KEY } from './storage-keys';
 
 /** Solved days per daily game slug. */
 export type SolvedDays = Record<string, readonly string[]>;

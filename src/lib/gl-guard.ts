@@ -30,7 +30,7 @@ export function nextWidth(ms: number, width: number, most: number): number | nul
 }
 
 /** What a device could not do is remembered on it: the names of the pictures, and after two different ones, all of them. */
-export const HEAVY_KEY = 'aga-heavy';
+export { HEAVY_KEY } from './storage-keys';
 export function heavyList(raw: string | null): string[] {
   try {
     const list: unknown = JSON.parse(raw ?? '[]');

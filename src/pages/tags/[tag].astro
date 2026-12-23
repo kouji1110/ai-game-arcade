@@ -36,6 +36,11 @@ const games = all.filter((g) => g.data.tags.includes(tag));
   <PosterWall games={games} />
 </BaseLayout>
 
+<style is:global>
+  @import '../../styles/records.css';
+  @import '../../styles/games-wall.css';
+</style>
+
 <style>
   .tag-head h1 {
     display: flex;

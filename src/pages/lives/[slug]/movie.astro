@@ -75,7 +75,8 @@ const last = Math.max(...person.data.years.map((y) => y.age));
   import { FILMS } from '../../../lib/film';
   import { FLOW, ageAt, drawFilm, filmLength, shotAt } from '../../../lib/film/engine';
   import { airPlan } from '../../../lib/film/ambience';
-  import { mountPlayer, setCaption } from '../../../lib/film/player';
+  import { setCaption } from '../../../lib/film/caption';
+  import { mountPlayer } from '../../../lib/film/player';
 
   onPage('life-film', (signal) => {
     const stage = document.querySelector<HTMLElement>('[data-film]');
@@ -142,3 +143,8 @@ const last = Math.max(...person.data.years.map((y) => y.age));
     }
   });
 </script>
+
+<style is:global>
+  @import '../../../styles/film-row.css';
+  @import '../../../styles/lives-film.css';
+</style>

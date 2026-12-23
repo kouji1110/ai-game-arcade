@@ -1,25 +1,5 @@
 /* ---------- ふたりの目で (/lives/futari/) ---------- */
 
-/* Each picture is printed in its viewer's own hue, the same by day and by night; only the
-   thing the two people share is yellow. */
-.fu-art {
-  --w: #fffdf6;
-  --y: #ffe500;
-  --y2: #e0b800;
-  --a0: oklch(0.24 0.06 var(--hue));
-  --a1: oklch(0.42 0.115 var(--hue));
-  --a2: oklch(0.64 0.13 var(--hue));
-  --a3: oklch(0.81 0.085 var(--hue));
-  --a4: oklch(0.93 0.035 var(--hue));
-  --s1: oklch(0.87 0.055 65);
-  --s2: oklch(0.76 0.085 62);
-  --s3: oklch(0.5 0.085 48);
-  display: block;
-  width: 100%;
-  height: auto;
-  font-family: var(--sans);
-}
-
 .fu-list {
   display: grid;
   gap: 88px;
@@ -277,67 +257,4 @@
   .fu-flip {
     display: none;
   }
-}
-
-/* The way in, on いくつもの一生: the same moment twice, side by side. */
-.fu-door {
-  display: grid;
-  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 16px 36px;
-  margin: 40px 0 56px;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.fu-door-pics {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  overflow: hidden;
-  border-radius: var(--r-lg);
-}
-
-.fu-door strong {
-  display: block;
-  margin-bottom: 8px;
-  font-family: var(--display);
-  font-size: var(--fs-2xl);
-  font-weight: 800;
-  line-height: 1.3;
-}
-
-.fu-door-text > span:not(.btn) {
-  display: block;
-  margin-bottom: 16px;
-  line-height: 1.8;
-}
-
-.fu-door:hover .btn {
-  background: var(--hi);
-  color: var(--on-hi);
-}
-
-@media (max-width: 800px) {
-  .fu-door {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .fu-door strong {
-    font-size: var(--fs-xl);
-  }
-}
-
-.ly-futari a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: var(--r-pill);
-  background: var(--hi);
-  color: var(--on-hi);
-  font-family: var(--sans);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  text-decoration: none;
 }

@@ -1,0 +1,107 @@
+---
+import { WHO, gameFeel } from '../lib/nanpun';
+import { IDEAS } from '../lib/nanpun-ideas';
+/**
+ * Two presses and the wall shows only what fits: with whom, and what one feels like doing. Whom a game suits and what
+ * kind it is come from the plans of 「いま、何分ありますか」 (nanpun-ideas.ts). Somebody with records can also hide what
+ * they have played. It works on every `[data-game-grid]` of the page; without scripts all games just stay.
+ */
+interface Props {
+  slugs: readonly string[];
+}
+const ideas = IDEAS.flatMap((i) => (i.ref.startsWith('game:') ? [{ slug: i.ref.slice(5), who: WHO.filter((w) => i.say[w]), feel: gameFeel(i.feel) }] : []));
+const kinds = Object.fromEntries(ideas.filter((i) => Astro.props.slugs.includes(i.slug)).map((i) => [i.slug, [...i.who, i.feel]]));
+const rows = [
+  { id: 'who', label: 'だれと', all: 'だれとでも', of: [['hitori', 'ひとり'], ['kodomo', 'こども'], ['futari', 'ふたり'], ['minna', 'みんな']] },
+  { id: 'feel', label: 'どんなゲーム', all: 'なんでも', of: [['action', '手を動かす'], ['think', '考える'], ['word', 'ことば']] },
+];
+---
+
+<div class="gf" data-game-filter data-kinds={JSON.stringify(kinds)} hidden>
+  {
+    rows.map((r) => (
+      <p role="group" aria-label={r.label} data-gf={r.id}>
+        <button type="button" value="" aria-pressed="true">{r.all}</button>
+        {r.of.map(([value, label]) => <button type="button" value={value} aria-pressed="false">{label}</button>)}
+      </p>
+    ))
+  }
+  <p class="gf-new" data-gf-new hidden><button type="button" aria-pressed="false" data-gf-fresh>まだ遊んでいないもの</button><span data-gf-note></span></p>
+  <p class="gf-none" data-gf-none hidden>ぴったりのゲームが、まだありません。<button type="button" data-gf-clear>もとにもどす</button></p>
+</div>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { splitPlayed } from '../lib/records';
+
+  onPage('game-filter', (signal) => {
+    const box = document.querySelector<HTMLElement>('[data-game-filter]');
+    if (!box) return;
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-game-grid] [data-game]')];
+    const kinds = JSON.parse(box.dataset.kinds ?? '{}') as Record<string, string[]>;
+    const picked: Record<string, string> = { who: '', feel: '' };
+    const $ = (name: string) => box.querySelector<HTMLElement>(`[data-gf-${name}]`)!;
+    let fresh = false;
+    // What was chosen stays in the address, so that the way back from a game finds the same wall.
+    const asked = new URLSearchParams(location.search);
+    for (const row of box.querySelectorAll<HTMLElement>('[data-gf]')) {
+      const id = row.dataset.gf!;
+      const buttons = [...row.querySelectorAll('button')];
+      if (buttons.some((b) => b.value && b.value === asked.get(id))) picked[id] = asked.get(id)!;
+      for (const b of buttons)
+        b.addEventListener('click', () => {
+          picked[id] = b.value;
+          update();
+          keep();
+        });
+    }
+    const keep = () => {
+      const q = new URLSearchParams(Object.entries(picked).filter(([, v]) => v)).toString();
+      history.replaceState(history.state, '', `${location.pathname}${q ? `?${q}` : ''}${location.hash}`);
+    };
+    const update = () => {
+      let played: Set<string>;
+      try {
+        played = new Set(splitPlayed(cards.map((c) => c.dataset.game ?? ''), (key) => localStorage.getItem(key)).played);
+      } catch {
+        played = new Set();
+      }
+      $('new').hidden = !played.size;
+      $('note').textContent = `${cards.length}本のうち${played.size}本に記録があります`;
+      if (!played.size) fresh = false;
+      $('fresh').setAttribute('aria-pressed', String(fresh));
+      let left = 0;
+      for (const card of cards) {
+        const slug = card.dataset.game ?? '';
+        const fits = Object.values(picked).every((v) => !v || kinds[slug]?.includes(v)) && !(fresh && played.has(slug));
+        card.hidden = !fits;
+        if (fits) left++;
+      }
+      const on = fresh || Object.values(picked).some(Boolean);
+      for (const grid of document.querySelectorAll('[data-game-grid]')) grid.classList.toggle('is-filtered', on);
+      for (const row of box.querySelectorAll<HTMLElement>('[data-gf]')) for (const b of row.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.value === picked[row.dataset.gf!]));
+      // Each heading counts what is under it now; a section with nothing left goes away.
+      for (const section of document.querySelectorAll<HTMLElement>('[data-game-section]')) {
+        const shown = section.querySelectorAll('[data-game]:not([hidden])').length;
+        const count = section.querySelector('[data-game-count]');
+        if (count) count.textContent = String(shown);
+        section.hidden = shown === 0;
+      }
+      $('none').hidden = left > 0;
+    };
+    $('fresh').addEventListener('click', () => {
+      fresh = !fresh;
+      update();
+    });
+    $('clear').addEventListener('click', () => {
+      picked.who = picked.feel = '';
+      fresh = false;
+      update();
+      keep();
+    });
+    update();
+    box.hidden = false;
+    window.addEventListener('storage', update, { signal });
+    window.addEventListener('pageshow', update, { signal });
+  });
+</script>

@@ -165,44 +165,36 @@
   color: var(--hi);
 }
 
-.ops-did-go::after,
-.log-rest span::after,
-.mis-go a::after {
+.ops-did-go::after {
   content: '→';
   transition: transform 0.2s var(--ease);
 }
 
-.ops-did:hover .ops-did-go::after,
-.log-rest:hover span::after,
-.mis-go a:hover::after {
+.ops-did:hover .ops-did-go::after {
   transform: translateX(3px);
 }
 
-.ops-stats,
-.log-daystats {
+.ops-stats {
   display: flex;
   flex-wrap: wrap;
   gap: 16px 36px;
   margin: 0 0 32px;
 }
 
-.ops-stats dt,
-.log-daystats dt {
+.ops-stats dt {
   font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--muted);
 }
 
-.ops-stats dd,
-.log-daystats dd {
+.ops-stats dd {
   margin: 0;
   font-size: var(--fs-sm);
   font-weight: 700;
   white-space: nowrap;
 }
 
-.ops-stats b,
-.log-daystats b {
+.ops-stats b {
   margin-right: 2px;
   font-size: clamp(2rem, 4vw, 3rem);
   line-height: 1.1;
@@ -227,8 +219,6 @@
 
 /* Long unbroken words (an address, a file path) wrap instead of pushing a phone sideways. */
 .ops,
-.pl,
-.diary,
-.ai-card {
+.pl {
   overflow-wrap: anywhere;
 }
