@@ -3,7 +3,7 @@ import { cleanSpecies } from './helpers/ichiman-names';
 import { HUES, PLACE, SAYS, TAILS, isFit, mended, nameFor } from '../public/play/ichiman-nen/names.js';
 
 /** Every name the island can give: a colour or a place (or nothing), a mark, an ending. */
-const fronts = ['', 'クロ', 'シロ', 'ハイイロ', ...HUES.map(([, word]: [number, string]) => word), ...Object.values<string>(PLACE)];
+const fronts = ['', 'クロ', 'シロ', 'ハイイロ', ...HUES.map((q) => String(q[1])), ...Object.values<string>(PLACE)];
 const marks = Object.values<string[]>(SAYS).flat();
 const tails = [...new Set(Object.values<string[]>(TAILS).flat())];
 
