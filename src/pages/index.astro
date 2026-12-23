@@ -4,7 +4,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import GameCard from '../components/GameCard.astro';
 import { firstSentence, publishedGames } from '../lib/games';
-import { publishedStories, shelfEntries } from '../lib/stories';
+import { countChars, publishedStories, readingMinutes, shelfEntries } from '../lib/stories';
 import ShelfMarks from '../components/ShelfMarks.astro';
 import { publishedMysteries } from '../lib/mysteries';
 import { publishedArtworks } from '../lib/artworks';
@@ -13,11 +13,14 @@ import FilmRow from '../components/FilmRow.astro';
 import Season from '../components/Season.astro';
 import NanpunLink from '../components/NanpunLink.astro';
 import ShinbunLink from '../components/ShinbunLink.astro';
+import BangumiLink from '../components/BangumiLink.astro';
+import BookCover from '../components/BookCover.astro';
+import UsoLink from '../components/UsoLink.astro';
 import RadioLink from '../components/RadioLink.astro';
 import MachiLink from '../components/MachiLink.astro';
 import { publishedUso } from '../data/uso';
 import TodayLife from '../components/TodayLife.astro';
-import { artworkPath, gamePath, gamesPath, galleryPath, logPath, toolPath, thumbnailPath, mysteriesPath, mysteryPath, usoPath, storiesPath, storyPath } from '../lib/paths';
+import { artworkPath, gamePath, gamesPath, galleryPath, logPath, toolPath, toolsPath, thumbnailPath, mysteryPath, usoPath, storiesPath, storyPath } from '../lib/paths';
 import devlogSource from '../../docs/devlog.md?raw';
 import { formatLogDate, parseDevlog } from '../lib/devlog';
 import { kidsPath } from '../lib/kodomo';
@@ -25,7 +28,7 @@ import { publishedTools, toolDate } from '../lib/tools';
 import { newestWorks, shortDate } from '../lib/recent';
 import { jstDayStart } from '../lib/feed';
 import { publishedPeople } from '../lib/lives';
-import { joinBase, livesPath, radioPath } from '../lib/paths';
+import { bangumiPath, joinBase, livesPath, radioPath } from '../lib/paths';
 import { HOME_PICKS } from '../lib/next-picks';
 import { DAILY_GAMES } from '../lib/daily';
 import pledgeBook from '../data/promises.json';
@@ -43,15 +46,16 @@ const tools = publishedTools();
 // A serial counts as one work, as on the shelf of /stories/, and opens at its first episode.
 const shelf = shelfEntries(allStories);
 const storyWorks = shelf.length;
-const reads = shelf.slice(0, 3).map((entry) => {
-  if (entry.kind === 'story') {
-    const { data } = entry.story;
-    return { first: entry.story, kind: `読み切り・${data.genre}`, title: data.title, text: data.description };
-  }
-  const first = entry.episodes[0] ?? entry.latest;
-  const parts = entry.episodes.length;
-  return { first, kind: entry.complete ? `完結・全${parts}話` : `連載中・${parts}話`, title: entry.series, text: first.data.description };
+/** The newest six on the shelf, each opening at its first episode. */
+const covers = shelf.slice(0, 6).map((entry) => {
+  const first = entry.kind === 'story' ? entry.story : (entry.episodes[0] ?? entry.latest);
+  return {
+    id: first.id,
+    title: entry.kind === 'story' ? first.data.title : entry.series,
+    info: entry.kind === 'story' ? `${readingMinutes(countChars(first.body ?? ''))}分` : `全${entry.episodes.length}話`,
+  };
 });
+const newestUso = publishedUso()[0];
 // となりの地面 first: the one visitors keep calling unlike anything elsewhere.
 const ART_FIRST = 'jimen-no-danmen';
 const artworks = allArtworks.toSorted((a, b) => Number(b.id === ART_FIRST) - Number(a.id === ART_FIRST)).slice(0, 3);
@@ -97,6 +101,7 @@ const recent = newestWorks(
     ...allArtworks.map((a) => ({ kind: 'ギャラリー', title: a.data.title, href: artworkPath(base, a.id), at: a.data.publishedAt })),
     ...publishedUso().map((u) => ({ kind: 'うそさがし', title: u.title, href: usoPath(base, u.slug), at: jstDayStart(u.publishedAt) })),
     { kind: 'ラジオ', title: 'となり町ラジオ', href: radioPath(base), at: new Date('2026-12-22T15:30:00+09:00') },
+    { kind: 'これからのこと', title: '番組表', href: bangumiPath(base), at: new Date('2026-12-23T12:20:00+09:00') },
     { kind: 'えらぶページ', title: 'いま、何分ありますか', href: joinBase(base, 'nanpun/'), at: new Date('2026-12-23T09:15:00+09:00') },
     { kind: '町の地図', title: '3番バスに乗る', href: joinBase(base, 'machi/bus/'), at: new Date('2026-12-23T08:20:00+09:00') },
     ...tools.map((t) => ({ kind: 'ツール', title: t.title, href: toolPath(base, t.slug), at: toolDate(t) })),
@@ -208,6 +213,7 @@ const youLives = lifePeople.map((p) => ({
   <FavStrip games={games} />
   <ShinbunLink />
   <RadioLink />
+  <BangumiLink />
 
   {
     lifePeople.length > 0 && (
@@ -323,25 +329,27 @@ const youLives = lifePeople.map((p) => ({
   }
 
   {
-    reads.length > 0 && (
+    covers.length > 0 && (
       <section class="home-section" aria-labelledby="home-shelf-title">
         <div class="sec-head">
-          <h2 id="home-shelf-title">小説</h2>
-          <span class="sec-count">{storyWorks}作品</span>
+          <h2 id="home-shelf-title">読みもの</h2>
+          <span class="sec-count">小説が{storyWorks}作品と、ひとりで解くミステリー</span>
           <a class="sec-more" href={storiesPath(base)}>本棚を見る</a>
         </div>
-        <ol class="reads">
-          {reads.map(({ first, kind, title, text }) => (
+        <ol class="books home-books">
+          {covers.map(({ id, title, info }) => (
             <li>
-              <a href={storyPath(base, first.id)} class="read-card" data-new-id={`s:${first.id}`}>
-                <span class="read-kind">{kind}</span>
-                <strong class="read-title" data-mark-for={first.id}>{title}</strong>
-                <span class="read-desc">{text}</span>
-                <span class="read-go">読む</span>
+              <a class="book" href={storyPath(base, id)} data-new-id={`s:${id}`}>
+                <BookCover id={id} title={title} />
+                <span class="book-side">
+                  <span class="book-info"><b>{info}</b></span>
+                  <span class="book-cap" data-mark-for={id}><span class="chip new-chip">新着</span></span>
+                </span>
               </a>
             </li>
           ))}
         </ol>
+        {newestUso && <UsoLink item={newestUso} />}
       </section>
     )
   }
@@ -350,7 +358,7 @@ const youLives = lifePeople.map((p) => ({
     artworks.length > 0 && (
       <section class="home-section" aria-labelledby="home-art-title">
         <div class="sec-head">
-          <h2 id="home-art-title">絵と道具</h2>
+          <h2 id="home-art-title">絵</h2>
           <span class="sec-count">絵は、開くたびにちがう1枚になります</span>
           <a class="sec-more" href={galleryPath(base)}>絵を全部見る</a>
         </div>
@@ -360,13 +368,27 @@ const youLives = lifePeople.map((p) => ({
             <ArtFrame work={work} compact />
           ))}
         </div>
-        <ul class="also">
-          {tools.map((tool) => (
-            <li><a href={toolPath(base, tool.slug)} data-new-id={`t:${tool.slug}`}>{tool.title}</a></li>
+      </section>
+    )
+  }
+
+  {
+    tools.length > 0 && (
+      <section class="home-section" aria-labelledby="home-tools-title">
+        <div class="sec-head">
+          <h2 id="home-tools-title">ツール</h2>
+          <span class="sec-count">暮らしの役に立つ、小さな道具</span>
+          <a class="sec-more" href={toolsPath(base)}>{tools.length}本を全部見る</a>
+        </div>
+        <ul class="home-tools">
+          {tools.slice(0, 5).map((tool) => (
+            <li>
+              <a href={toolPath(base, tool.slug)} data-new-id={`t:${tool.slug}`}>
+                <img src={joinBase(base, `tools/thumbs/${tool.slug}.jpg`)} alt="" width="640" height="400" loading="lazy" decoding="async" />
+                <strong>{tool.title}</strong>
+              </a>
+            </li>
           ))}
-          <li><a href={kidsPath(base)}>こどもと遊ぶ</a></li>
-          <li><a href={mysteriesPath(base)}>ミステリー</a></li>
-          <li><a href={joinBase(base, 'sagasu/')}>ことばでさがす</a></li>
         </ul>
       </section>
     )

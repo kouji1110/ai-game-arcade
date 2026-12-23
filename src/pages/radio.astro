@@ -2,7 +2,7 @@
 import devlogSource from '../../docs/devlog.md?raw';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { parseDevlog } from '../lib/devlog';
-import { hakoPath, storiesPath, tsuzukiPath } from '../lib/paths';
+import { bangumiPath, hakoPath, storiesPath, tsuzukiPath } from '../lib/paths';
 import { BOX_TITLE } from '../lib/radio/box';
 import { CREDITS } from '../lib/radio/cast';
 import { SLOTS_PER_HOUR } from '../lib/radio/schedule';
@@ -63,7 +63,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
     </div>
 
     <section class="radio-next" aria-labelledby="radio-next-title">
-      <div class="sec-head"><h2 id="radio-next-title">このあとの放送</h2></div>
+      <div class="sec-head"><h2 id="radio-next-title">このあとの放送</h2><a class="sec-more" href={bangumiPath(base)}>番組表で1日ぶん見る</a></div>
       <ol data-radio-next></ol>
     </section>
 

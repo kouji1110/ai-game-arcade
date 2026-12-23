@@ -1,0 +1,158 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CHANNELS, MARKS, boastOf, dayWords, hoursHtml, nowIn, picksHtml, picksOf, showsOf, skiesOf } from '../lib/bangumi';
+import { guideOf } from '../lib/bangumi-guide';
+
+/** 番組表: the site's hours like the television page of a newspaper. Built for today; the script moves it on. */
+const guide = await guideOf(import.meta.env.BASE_URL);
+const { ymd } = nowIn(Date.now());
+const shows = showsOf(ymd, guide);
+const d = dayWords(ymd);
+---
+
+<BaseLayout title="番組表" description="このサイトで、今日と、これから10日のあいだに起きること。ラジオの話も、日がわりの問題も、AIがサイトに手を入れる時刻も、新聞のテレビ欄のように1時間ごとに読めます。">
+  <article class="bg" data-bangumi data-guide={JSON.stringify(guide)}>
+    <header class="page-head bg-head">
+      <h1>番組表</h1>
+      <p>このサイトで、これから起きることの一覧です。見のがしたくないものは、カレンダーに入れておけます。</p>
+    </header>
+
+    <nav class="bg-days" aria-label="日をえらぶ" data-days></nav>
+
+    <section class="bg-day" aria-labelledby="bg-date">
+      <div class="bg-date">
+        <h2 id="bg-date" data-date tabindex="-1"><b class="num">{d.month}/{d.date}</b>{d.week}曜日</h2>
+        <p class="bg-boast" data-boast>{boastOf(ymd)}</p>
+        <dl class="bg-sky" data-sky aria-label="となり町の天気">
+          {skiesOf(ymd).map((s) => <div><dt>{s.name}</dt><dd>{s.sky}</dd></div>)}
+        </dl>
+      </div>
+      <ul class="bg-picks" data-picks set:html={picksHtml(picksOf(shows))} />
+    </section>
+
+    <section class="bg-table" aria-labelledby="bg-table-title">
+      <div class="sec-head">
+        <h2 id="bg-table-title">1時間ごと</h2>
+        <span class="sec-count" data-from></span>
+        <button type="button" class="btn btn-quiet bg-all" data-all hidden>すぎた時間も見る</button>
+      </div>
+      <ol class="bg-hours" data-hours set:html={hoursHtml(shows)} />
+      <p class="bg-legend">
+        {Object.entries(MARKS).map(([m, words]) => <span><abbr class="bg-mark" title={words}>{m}</abbr>{words}</span>)}
+        {Object.entries(CHANNELS).map(([ch, words]) => <span class="bg-ch" data-ch={ch}>{words}</span>)}
+      </p>
+      <p class="bg-small">時刻は日本時間です。先の日の番組は、AIが作品を足すと変わることがあります。</p>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  import { boastOf, dayWords, hoursHtml, icsOf, nowIn, picksHtml, picksOf, showsOf, skiesOf, type Guide, type Show } from '../lib/bangumi';
+  import { shiftYmd } from '../lib/daily';
+  import { onPage } from '../lib/page-life';
+
+  onPage('bangumi', (signal) => {
+    const page = document.querySelector<HTMLElement>('[data-bangumi]');
+    if (!page) return;
+    const q = <T extends HTMLElement>(sel: string) => page.querySelector<T>(sel)!;
+    const guide = JSON.parse(page.dataset.guide ?? '{}') as Guide;
+    const params = new URLSearchParams(location.search);
+    // /bangumi/?at=2026-12-31T23:40 shows another moment (Japan time), as on the radio's page.
+    const asked = Date.parse(`${params.get('at') ?? ''}:00+09:00`);
+    const shift = Number.isFinite(asked) ? asked - Date.now() : 0;
+    const clockNow = () => nowIn(Date.now() + shift);
+    const days = (today: string) => Array.from({ length: 11 }, (_, i) => shiftYmd(today, i));
+
+    let { ymd: today, min } = clockNow();
+    const wanted = params.get('d') ?? '';
+    let day = days(today).includes(wanted) ? wanted : today;
+    let all = false;
+    let shows: Show[] = [];
+    let picks: Show[] = [];
+
+    const drawDays = () => {
+      q('[data-days]').innerHTML = days(today)
+        .map((ymd, i) => {
+          const d = dayWords(ymd);
+          const name = i === 0 ? '今日' : i === 1 ? 'あした' : `${d.week}`;
+          return `<button type="button" data-day="${ymd}" aria-pressed="${ymd === day}"${d.week === '日' ? ' class="is-sun"' : ''}><small>${name}</small><b class="num">${d.month}/${d.date}</b></button>`;
+        })
+        .join('');
+    };
+    const drawHours = () => {
+      const now = day === today ? min : undefined;
+      q('[data-hours]').innerHTML = hoursHtml(shows, now, all);
+      const past = now !== undefined && now >= 60;
+      const button = q<HTMLButtonElement>('[data-all]');
+      button.hidden = !past;
+      button.textContent = all ? 'これからだけ見る' : 'すぎた時間も見る';
+      q('[data-from]').textContent = past && !all ? `いま${Math.floor(min / 60)}時台` : '0時から24時まで';
+    };
+    const drawPicks = () => {
+      picks = picksOf(shows, day === today ? min : 0);
+      q('[data-picks]').innerHTML = picksHtml(picks, day === today ? min : undefined);
+    };
+    const drawDay = () => {
+      shows = showsOf(day, guide);
+      const d = dayWords(day);
+      q('[data-date]').innerHTML = `<b class="num">${d.month}/${d.date}</b>${d.week}曜日`;
+      q('[data-boast]').textContent = boastOf(day);
+      q('[data-sky]').innerHTML = skiesOf(day).map((s) => `<div><dt>${s.name}</dt><dd>${s.sky}</dd></div>`).join('');
+      drawPicks();
+      drawHours();
+    };
+    drawDays();
+    drawDay();
+    const chosen = () => q('[data-days] [aria-pressed="true"]');
+    const strip = q('[data-days]');
+    strip.scrollLeft = chosen().offsetLeft - strip.offsetLeft - 60;
+
+    strip.addEventListener('click', (e) => {
+      const button = (e.target as Element).closest<HTMLElement>('[data-day]');
+      if (!button) return;
+      day = button.dataset.day!;
+      all = false;
+      for (const b of strip.querySelectorAll<HTMLElement>('[data-day]')) b.setAttribute('aria-pressed', String(b === button));
+      const url = new URL(location.href);
+      if (day === today) url.searchParams.delete('d');
+      else url.searchParams.set('d', day);
+      history.replaceState(history.state, '', url);
+      drawDay();
+    });
+    q('[data-all]').addEventListener('click', () => {
+      all = !all;
+      drawHours();
+    });
+    q('[data-picks]').addEventListener('click', (e) => {
+      const button = (e.target as Element).closest<HTMLElement>('[data-ics]');
+      const show = button && picks[Number(button.dataset.ics)];
+      if (!button || !show) return;
+      const url = URL.createObjectURL(new Blob([icsOf(day, show, location.origin, Date.now())], { type: 'text/calendar' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `bangumi-${day}.ics`;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    // The minute moves on; at midnight the day does too.
+    const timer = window.setInterval(() => {
+      const now = clockNow();
+      if (now.min === min && now.ymd === today) return;
+      const follow = day === today;
+      const turned = now.ymd !== today;
+      ({ ymd: today, min } = now);
+      if (turned) {
+        if (follow || day < today) day = today;
+        drawDays();
+        drawDay();
+      } else if (day === today && !page.querySelector('[data-hours] a:focus, [data-picks] :focus')) {
+        drawPicks();
+        drawHours();
+      }
+    }, 5000);
+    signal.addEventListener('abort', () => window.clearInterval(timer));
+  });
+</script>

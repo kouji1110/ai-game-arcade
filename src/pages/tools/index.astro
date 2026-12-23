@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { publishedTools } from '../../lib/tools';
-import { toolPath } from '../../lib/paths';
+import { joinBase, toolPath } from '../../lib/paths';
 
 const tools = publishedTools();
 const base = import.meta.env.BASE_URL;
@@ -35,6 +35,8 @@ const uses: Record<string, string> = {
         {tools.map((tool) => (
           <li>
             <a href={toolPath(base, tool.slug)} class="tool-card" data-new-id={`t:${tool.slug}`}>
+              {/* スマホでは、小さな絵と題名の行にする */}
+              <img class="tool-thumb" src={joinBase(base, `tools/thumbs/${tool.slug}.jpg`)} alt="" width="640" height="400" loading="lazy" decoding="async" />
               {/* こんな結果が出る、という見本の絵 */}
               <span class="tool-demo" aria-hidden="true">
                 {tool.slug === 'koe-no-jikan' && (
@@ -187,6 +189,14 @@ const uses: Record<string, string> = {
   .tool-card:hover {
     background: var(--surface-2);
     transform: translateY(-3px);
+  }
+
+  .tool-thumb {
+    display: none;
+    width: 100%;
+    height: auto;
+    border-radius: var(--r-sm);
+    object-fit: cover;
   }
 
   /* The picture: a sample of what the tool gives back. */
@@ -599,14 +609,32 @@ const uses: Record<string, string> = {
   @media (max-width: 640px) {
     .tool-cards {
       grid-template-columns: minmax(0, 1fr);
-      gap: 12px;
+      gap: 8px;
     }
-    .tool-demo {
-      min-height: 190px;
-      padding: 20px;
+    .tool-card {
+      display: grid;
+      grid-template-columns: 128px minmax(0, 1fr);
+      align-items: center;
+      gap: 14px;
+      border-radius: var(--r-md);
+    }
+    .tool-demo,
+    .tool-card-go {
+      display: none;
+    }
+    .tool-thumb {
+      display: block;
+    }
+    .tool-card-body {
+      padding: 0;
+    }
+    .tool-card-use {
+      margin: 4px 0 0;
+      font-size: var(--fs-sm);
+      line-height: 1.6;
     }
     .tool-card-title {
-      font-size: var(--fs-xl);
+      font-size: var(--fs-lg);
     }
   }
 </style>

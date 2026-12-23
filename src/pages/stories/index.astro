@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { countChars, nextEpisodeNote, publishedStories, readingMinutes, shelfEntries } from '../../lib/stories';
-import { livesPath, storyPath } from '../../lib/paths';
+import { joinBase, livesPath, storyPath } from '../../lib/paths';
 import { publishedPeople } from '../../lib/lives';
 import BookCover from '../../components/BookCover.astro';
 import ShelfMarks from '../../components/ShelfMarks.astro';
@@ -156,6 +156,12 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
               </li>
             );
           })}
+          <li class="book-ask" style={`--w3: ${3 - (shorts.length % 3)}; --w5: ${5 - (shorts.length % 5)}; --w6: ${6 - (shorts.length % 6)}`}>
+            <a href={joinBase(base, 'nanpun/?min=5')}>
+              <strong>どれにするか迷ったら</strong>
+              <span>5分で読めるものや遊べるものを、代わりにえらびます。</span>
+            </a>
+          </li>
         </ol>
       </section>
     )

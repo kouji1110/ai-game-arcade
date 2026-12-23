@@ -510,8 +510,36 @@
 
 @media (max-width: 640px) {
   .gallery-wall {
+    gap: 8px;
+  }
+
+  .gallery-wall:has(.compact) {
     grid-template-columns: 1fr;
-    gap: 12px;
+  }
+
+  /* Two to a row: the picture and its name. An odd one at the end takes the whole row. */
+  .art-tile:not(.compact) {
+    gap: 10px;
+    padding: 12px;
+    border-radius: 18px;
+  }
+
+  .art-tile:not(.compact)::after,
+  .art-tile:not(.compact) .art-tile-meta {
+    display: none;
+  }
+
+  .art-tile:not(.compact) .art-tile-text {
+    padding-right: 0;
+  }
+
+  .art-tile:not(.compact) .art-tile-title {
+    font-size: var(--fs-base);
+    word-break: auto-phrase;
+  }
+
+  .art-tile:not(.compact):last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   /* Small tiles (home, ほかの作品) become rows on a phone: picture on the left, name beside it. */

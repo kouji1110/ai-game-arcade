@@ -190,3 +190,8 @@ export function hakoPath(base: string): string {
 export function machiPath(base: string, id?: string): string {
   return joinBase(base, id ? `machi/#${id}` : 'machi/');
 }
+
+/** 番組表; with a Japan date, that day's page. */
+export function bangumiPath(base: string, ymd?: string): string {
+  return joinBase(base, `bangumi/${ymd ? `?d=${ymd}` : ''}`);
+}

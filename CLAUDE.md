@@ -160,6 +160,10 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - Minutes and people in, a plan with clock times out (`src/lib/nanpun.ts`). What it can offer is `IDEAS` in `src/lib/nanpun-ideas.ts`: add every new work there, with how long it takes and a line (≤44 letters) for each kind of company it suits; the line says how to enjoy it with those people, never an answer or an ending. A page without a thumbnail needs a picture: `scripts/nanpun-thumbs.mjs`.
 - A plan under way lives in `sessionStorage` and shows as a bar on the works' pages (`NanpunBar.astro`).
 
+## 番組表 (`/bangumi/`)
+
+- The site's own hours, laid out like a newspaper's television page, for today and ten days on (`showsOf` in `src/lib/bangumi.ts`): anything new that starts or changes at a set time gets a few lines there, and `pick: true` puts it among the large cards and in 「このあと」 on the home page. Blurbs never tell: no hint for the telephone story, not where the tortoise is or how far he gets, nothing the newspaper's readers still vote on. A blurb has to read right both the day before and while the thing is on. `/bangumi/?at=2026-12-31T23:40` shows another moment.
+
 ## みんなでつく除夜の鐘 (`/kane/`)
 
 - One bell for everybody: 108 strokes a round, one small want each (`DESIRES` in `src/lib/kane.ts`), let go or kept (`server/routes/kane.ts`, table `kane_strokes`; no id of any kind). A want's place in the list is its number in the database: never reorder. No counts of people.

@@ -222,6 +222,12 @@
   .sec-head h2 {
     font-size: var(--fs-xl);
   }
+
+  /* Title and button on one line, the quiet words below: the button used to fall to a line of its own. */
+  .sec-head:has(.sec-more, .btn) .sec-count {
+    order: 1;
+    flex-basis: 100%;
+  }
 }
 
 /* A phrase that must not break in the middle (「あなたが生／まれた」のような折れを防ぐ). */

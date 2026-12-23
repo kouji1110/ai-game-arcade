@@ -1,0 +1,504 @@
+/* 番組表 (/bangumi/): the television page of a newspaper. */
+
+.bg-head {
+  padding-bottom: 20px;
+}
+
+.bg-days {
+  display: flex;
+  gap: 6px;
+  min-height: 64px;
+  margin-inline: calc(50% - 50vw);
+  padding: 0 calc(50vw - 50%) 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.bg-days button {
+  flex: 1 0 74px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-height: 60px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.bg-days small {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.bg-days b {
+  font-size: var(--fs-lg);
+}
+
+.bg-days button:hover {
+  background: var(--surface-2);
+}
+
+.bg-days [aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.bg-day {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 28px;
+  margin-top: 28px;
+}
+
+.bg-date h2 {
+  display: grid;
+  margin: 0;
+  font-size: var(--fs-lg);
+  line-height: 1.3;
+}
+
+.bg-date h2 b {
+  font-size: clamp(3.5rem, 8vw, 5.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+
+.bg-boast,
+.bg-pick .bg-note {
+  word-break: auto-phrase;
+}
+
+.bg-boast {
+  margin: 14px 0 0;
+  font-weight: 700;
+}
+
+.bg-sky {
+  display: flex;
+  gap: 6px;
+  margin: 18px 0 0;
+}
+
+.bg-sky div {
+  flex: 1;
+  padding: 8px 0;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  text-align: center;
+  line-height: 1.4;
+}
+
+.bg-sky dt {
+  color: var(--muted);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+}
+
+.bg-sky dd {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.bg-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bg-pick {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 18px 20px 12px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.bg-pick:first-child {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.bg-pick:hover {
+  background: var(--surface-2);
+}
+
+.bg-pick:first-child:hover {
+  background: var(--hi);
+}
+
+.bg-when {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.bg-when b {
+  font-family: var(--display);
+  font-size: var(--fs-2xl);
+  line-height: 1.2;
+}
+
+.bg-pick h3 {
+  margin: 6px 0 0;
+  font-size: var(--fs-lg);
+  line-height: 1.45;
+  word-break: auto-phrase;
+}
+
+.bg-pick h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The whole card opens it; the calendar button stays above. */
+.bg-pick h3 a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-lg);
+}
+
+.bg-pick h3 a:focus-visible {
+  outline: none;
+}
+
+.bg-pick h3 a:focus-visible::before {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.bg-pick .bg-note {
+  margin: 6px 0 8px;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.bg-ics {
+  position: relative;
+  min-height: 44px;
+  margin: auto 0 0 -2px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.bg-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.45em;
+  height: 1.45em;
+  margin-right: 0.35em;
+  border-radius: 0.25em;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--display);
+  font-size: 0.8em;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  vertical-align: 0.05em;
+}
+
+.bg-pick:first-child .bg-mark {
+  background: var(--on-hi);
+  color: var(--hi);
+}
+
+.bg-table {
+  margin-top: 56px;
+}
+
+.bg-all {
+  margin-left: auto;
+  min-height: 44px;
+}
+
+/* Read down each column, then across, as in the paper. */
+.bg-hours {
+  columns: 4 260px;
+  column-gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bg-hour {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 0 14px;
+  break-inside: avoid;
+}
+
+.bg-hour h3 {
+  align-self: start;
+  margin: 0;
+  padding: 7px 0 6px;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  font-size: var(--fs-xl);
+  line-height: 1;
+  text-align: center;
+}
+
+.bg-hour h3 small {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-2xs);
+  letter-spacing: 0;
+}
+
+.bg-hour.is-now h3 {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.bg-hour ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bg-show {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.bg-show time {
+  color: var(--muted);
+}
+
+.bg-show .bg-note {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.bg-title {
+  margin-right: 0.4em;
+}
+
+a.bg-show {
+  min-height: 44px;
+  align-items: baseline;
+  align-content: center;
+}
+
+a.bg-show .bg-title {
+  font-weight: 800;
+}
+
+a.bg-show:hover {
+  background: var(--surface-2);
+}
+
+.bg-show.is-pick {
+  background: var(--surface);
+}
+
+.bg-show.is-over {
+  opacity: 0.55;
+}
+
+.bg-show.is-on {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.bg-show.is-on time,
+.bg-show.is-on .bg-note {
+  color: var(--on-hi);
+}
+
+.bg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 20px 0 0;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.bg-ch {
+  display: none;
+}
+
+.bg-small {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+/* このあと: the next three, on the home page under the radio. */
+.bg-next {
+  margin: 12px 0 0;
+  padding: 18px clamp(18px, 3vw, 36px) 10px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.bg-next-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bg-next h2 {
+  margin: 0;
+  font-size: var(--fs-xl);
+}
+
+.bg-next .sec-more {
+  background: var(--bg);
+}
+
+.bg-next .sec-more:hover {
+  background: var(--hi);
+}
+
+.bg-next ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 24px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bg-next li a {
+  display: grid;
+  align-content: center;
+  min-height: 60px;
+  padding: 8px 0;
+  color: var(--text);
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.bg-next time {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.bg-next time b {
+  margin-left: 4px;
+  font-size: var(--fs-xl);
+}
+
+.bg-next strong {
+  font-size: var(--fs-md);
+  word-break: auto-phrase;
+}
+
+.bg-next li a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 860px) {
+  .bg-day {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .bg-date {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    gap: 0 20px;
+  }
+
+  .bg-date h2 b {
+    font-size: clamp(3.25rem, 17vw, 5rem);
+  }
+
+  .bg-sky {
+    grid-column: 1 / -1;
+    margin-top: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .bg-picks {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .bg-pick {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 0 12px;
+    padding: 14px 16px 6px;
+  }
+
+  .bg-when {
+    grid-row: 1 / 4;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .bg-when b {
+    font-size: var(--fs-xl);
+  }
+
+  .bg-pick h3 {
+    margin: 0;
+    font-size: var(--fs-base);
+  }
+
+  .bg-pick .bg-note {
+    margin: 2px 0 0;
+  }
+
+  .bg-pick:not(:has(.bg-ics)) {
+    padding-bottom: 14px;
+  }
+
+  .bg-ics {
+    justify-self: start;
+  }
+
+  .bg-table {
+    margin-top: 40px;
+  }
+
+  .bg-next ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bg-next li a {
+    grid-template-columns: 108px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+  }
+}

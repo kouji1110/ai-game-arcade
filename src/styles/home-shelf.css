@@ -1,0 +1,144 @@
+/* Home: the newest covers, the tools as pictures; /stories/: what fills the end of the shelf. */
+
+.home-books {
+  margin-bottom: 24px;
+}
+
+.home-tools {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-tools a {
+  display: grid;
+  gap: 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.home-tools img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-md);
+  transition: transform 0.2s var(--ease);
+}
+
+.home-tools a:hover img {
+  transform: translateY(-3px);
+}
+
+.home-tools strong {
+  font-family: var(--display);
+  font-weight: 800;
+  line-height: 1.45;
+  word-break: auto-phrase;
+}
+
+.book-ask {
+  grid-column: span var(--w3);
+}
+
+.book-ask a {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  height: calc(100% - 28px);
+  min-height: 120px;
+  padding: 16px clamp(16px, 3vw, 40px);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.book-ask a:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.book-ask strong {
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  line-height: 1.4;
+  word-break: auto-phrase;
+}
+
+.book-ask span {
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+
+.books.is-list .book-ask a {
+  height: 100%;
+}
+
+@media (max-width: 800px) {
+  .home-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 10px;
+  }
+
+  .home-tools li:nth-child(5) {
+    display: none;
+  }
+}
+
+@media (min-width: 720px) {
+  .book-ask {
+    grid-column: span var(--w5);
+  }
+
+  .home-books {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 20px 16px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .book-ask {
+    grid-column: span var(--w6);
+  }
+}
+
+.books.is-list .book-ask {
+  grid-column: auto;
+}
+
+@media (max-width: 640px) {
+  /* Three pictures side by side: rows of them made this the longest part of the page. */
+  [aria-labelledby='home-art-title'] .gallery-wall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  [aria-labelledby='home-art-title'] .art-tile.compact {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 8px 8px 10px;
+  }
+
+  [aria-labelledby='home-art-title'] .art-tile .art-tile-pic {
+    width: auto;
+  }
+
+  [aria-labelledby='home-art-title'] .art-tile .art-tile-text {
+    padding: 0;
+  }
+
+  [aria-labelledby='home-art-title'] .art-tile .art-tile-title {
+    font-size: var(--fs-xs);
+    word-break: auto-phrase;
+  }
+
+  [aria-labelledby='home-art-title'] .art-tile::after,
+  [aria-labelledby='home-art-title'] .art-tile .art-tile-meta {
+    display: none;
+  }
+}
