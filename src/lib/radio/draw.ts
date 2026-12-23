@@ -5,7 +5,8 @@
  */
 import { clamp01, lerp, rgb } from '../film/engine';
 import { mulberry } from './rng';
-import { jst, skyAt, type Slot } from './schedule';
+import { jst } from './clock';
+import type { Slot } from './schedule';
 
 const W = 1600;
 const H = 900;
@@ -74,11 +75,11 @@ const isLit = (hour: number, w: { bed: number; up: number }) => {
   return (late >= 16.6 && late < w.bed) || (hour >= w.up && hour < 7.2);
 };
 
-export function drawTown(ctx: CanvasRenderingContext2D, width: number, height: number, sec: number, slot: Slot, on: boolean, still = false): void {
+export function drawTown(ctx: CanvasRenderingContext2D, width: number, height: number, sec: number, slot: Pick<Slot, 'title' | 'start' | 'sky' | 'lines'>, on: boolean, still = false): void {
   const { hour: hh, minute } = jst(sec);
   const hour = hh + minute / 60;
   const light = lightAt(hour);
-  const sky = skyAt(sec);
+  const { sky } = slot;
   const grey = sky === 'clear' || sky === 'wind' ? 0 : 0.55;
   const top = mix(light.sky, light.dark > 0.5 ? '#1c2233' : '#a9b2bc', grey);
   const low = mix(light.low, light.dark > 0.5 ? '#2c3346' : '#d3d8dc', grey);

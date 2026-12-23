@@ -37,7 +37,15 @@ window.DaiyaLead = function (api) {
     const say = g < 0 ? 'もう出た' : g < t.min && m >= dep ? 'まにあわない' : g > t.max && m > arr + t.max + 0.5 ? '待ちすぎ' : '';
     return { at: t.st, aboard: false, say };
   }
-  const car = (at, k) => '<g transform="translate(' + f1(at[0]) + ' ' + f1(at[1]) + ')"><rect class="car" x="-10" y="-7" width="20" height="13" rx="3.5" style="fill:var(--l' + k + ')"/><path class="carw" d="M-6 -3h4v4h-4zM2 -3h4v4h-4z"/></g>';
+  /** 赤い電車。線の向きにかたむく */
+  const car = (cur, k, m) => {
+    const at = train(cur, k, m);
+    if (!at) return '';
+    const near = train(cur, k, m - 0.3) || train(cur, k, m + 0.3) || [at[0], at[1] + 1];
+    const s = near[0] > at[0] ? -1 : 1;
+    const deg = (Math.atan2((at[1] - near[1]) * s, (at[0] - near[0]) * s) * 180) / Math.PI;
+    return '<g transform="translate(' + f1(at[0]) + ' ' + f1(at[1]) + ') rotate(' + f1(deg) + ')"><rect class="car" x="-15" y="-7" width="30" height="14" rx="3.5"/><path class="carw" d="M-11 -3.5h5v5h-5zM-3.5 -3.5h5v5h-5zM4 -3.5h5l2 5h-7z"/></g>';
+  };
   function person(x, y, no, say, big) {
     return '<g transform="translate(' + f1(x) + ' ' + f1(y) + ')' + (big ? ' scale(1.35)' : '') + '"><path class="pb" d="M-5.5 0V-6a5.5 5.5 0 0 1 11 0V0z"/><circle class="ph" cy="-15" r="7"/><text class="pn" y="-11.7">' + no + '</text>' +
       (say ? '<text class="ps" x="12" y="-10">' + say + '</text>' : '') + '</g>';
@@ -47,8 +55,9 @@ window.DaiyaLead = function (api) {
     const x = gx(m);
     const tx = Math.min(x, VW - 20);
     const line = '<path class="nowl" d="M' + f1(x) + ' ' + (TOP - 8) + 'V' + (gy(p.stations.length - 1) + 12) + '"/>';
-    const badge = '<rect class="nowb" x="' + f1(tx - 19) + '" y="17" width="38" height="17" rx="8.5"/><text class="nowt" x="' + f1(tx) + '" y="29.5">' + L.clock(Math.floor(m)) + '</text>';
-    const cars = p.lines.map((_, k) => train(cur, k, m));
+    const badge = '<rect class="nowb" x="' + f1(tx - 21) + '" y="15" width="42" height="20" rx="3"/><text class="nowt" x="' + f1(tx) + '" y="30">' + L.clock(Math.floor(m)) + '</text>';
+    const cars = p.lines.map((_, k) => car(cur, k, m)).join('');
+    if (cur.solved && !big) return cars;
     const people = p.transfers.map((t) => rider(cur, t, m));
     // 同じ所に立つ人は、横にずらす
     const stood = {};
@@ -59,7 +68,7 @@ window.DaiyaLead = function (api) {
       return person(x + n * 13, gy(w.at) - (w.aboard ? 1 : 0), i + 1, w.say, big);
     });
     const at = (aboard) => people.map((w, i) => (w && w.aboard === aboard ? put[i] : '')).join('');
-    return line + at(true) + cars.map((c, k) => (c ? car(c, k) : '')).join('') + at(false) + badge;
+    return line + at(true) + cars + at(false) + badge;
   }
   /** いま、図の上を走らせる時刻。走らせないときは -1 */
   function clockOf(now, cur, first) {
@@ -89,9 +98,9 @@ window.DaiyaLead = function (api) {
     return '<g transform="translate(' + f1(x) + ' ' + f1(y + (down ? 0 : 6)) + ') scale(1.5)">' + (down ? '<circle class="tap" r="9"/>' : '') + '<g class="hand back">' + HAND + '</g><g class="hand">' + HAND + '</g></g>';
   }
   function word(x, y, text) {
-    const w = text.length * 15.5 + 22;
+    const w = text.length * 16.5 + 20;
     const cx = Math.max(w / 2 + 4, Math.min(VW - w / 2 - 4, x));
-    return '<rect class="wb" x="' + f1(cx - w / 2) + '" y="' + f1(y - 16) + '" width="' + f1(w) + '" height="32" rx="16"/><text class="wt" x="' + f1(cx) + '" y="' + f1(y + 5.4) + '">' + text + '</text>';
+    return '<rect class="wb" x="' + f1(cx - w / 2) + '" y="' + f1(y - 16) + '" width="' + f1(w) + '" height="32" rx="3"/><text class="wt" x="' + f1(cx) + '" y="' + f1(y + 5.4) + '">' + text + '</text>';
   }
   function arrow(x, y, d) {
     const s = 'M' + f1(x) + ' ' + y + 'H' + f1(x + d) + 'm' + (d < 0 ? 9 : -9) + ' -7l' + (d < 0 ? -9 : 9) + ' 7 ' + (d < 0 ? 9 : -9) + ' 7';
@@ -132,7 +141,7 @@ window.DaiyaLead = function (api) {
     const { cur } = s;
     const first = s.first && !!cur;
     // 1問も解いていない人には、さわるまで走らせる。はじめの1問では、動かしたあとも、そのたびに走らせる
-    const on = cur && s.playing && (first || (!cur.solved && !cur.moves && !K.loadBest() && !K.loadDays().length));
+    const on = cur && s.playing && (first || cur.solved || (!cur.moves && !K.loadBest() && !K.loadDays().length));
     if (!on) {
       layer('run', '');
       layer('guide', '');
@@ -141,7 +150,7 @@ window.DaiyaLead = function (api) {
       return;
     }
     requestAnimationFrame(frame);
-    if (s.paused) return;
+    if (s.paused && !cur.solved) return;
     if (s.dragging) runAt = 0;
     const m = (calm && !first) || s.dragging ? -1 : clockOf(now, cur, first);
     layer('run', m < 0 ? '' : scene(cur, m, first));

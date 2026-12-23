@@ -64,7 +64,7 @@ function fit() {
 }
 function begin() {
   if (g) return;
-  g = createGarden({ w: canvas.clientWidth / u, h: canvas.clientHeight / u, had: found });
+  g = createGarden({ w: canvas.clientWidth / u, h: canvas.clientHeight / u, had: found, bag: unlocked });
   g.onFound = (ch) => {
     found.push(ch);
     cards.push({ ch });
@@ -292,7 +292,7 @@ const SHAPES = {
 const sum = (r) => `<span class="sum" aria-hidden="true">${kao(r.a[0])}<i>＋</i><em>？</em></span>`;
 const shape = (how) => `<svg class="shape" viewBox="0 0 40 40" aria-hidden="true">${SHAPES[how]}</svg>`;
 /** なぞは、だれでも知っている字から。 */
-const EASY = '林森東杏岩畑炎男';
+const EASY = '林森出東果杏岩畑炎男';
 const HOW = { L: '左と右', T: '上と下', O: '外と内', X: '重なる', 3: '3つ' };
 /** いまある字で、作れるのに、まだ見つけていない字。 */
 function within() {

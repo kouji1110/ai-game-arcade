@@ -1,0 +1,96 @@
+/*
+ * What the pages of the town's newspaper share: the front page (shinbun.css) and the programmes (bangumi.css). Black, white
+ * and the highlighter; thin rules instead of boxes; nothing round; no paper is imitated. In the dark theme ink and ground
+ * change places. The words are set by src/lib/shinbun/set.ts, the photographs by src/lib/shinbun/photo/.
+ */
+.press {
+  --rule: color-mix(in srgb, var(--text) 38%, transparent);
+}
+
+/* Two digits side by side in the space of one letter. */
+.nip-side2 {
+  -webkit-text-combine: horizontal;
+  text-combine-upright: all;
+}
+
+/* The signs of the weather maps: a line for fine, a ring for cloudy, a star for snow. */
+.nip-mark {
+  width: 1.7rem;
+  height: 1.7rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.2;
+  vertical-align: middle;
+}
+
+/* Tonight's moon: its dark part, and what is lit. */
+.nip-dark {
+  fill: var(--ink);
+  stroke: none;
+}
+
+.nip-lit {
+  fill: #fff;
+  stroke: none;
+}
+
+/* The row of days. */
+.nip-days {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.nip-days button {
+  flex: 1 0 52px;
+  min-height: 48px;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--display);
+  font-size: var(--fs-base);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.nip-days small {
+  display: block;
+  font-family: var(--sans);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+}
+
+.nip-days button + button {
+  border-left: 1px solid var(--rule);
+}
+
+.nip-days button:disabled {
+  color: var(--muted);
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+.nip-days button[aria-current] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.nip-days button:not(:disabled, [aria-current]):hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+/* A photograph fills the frame it is given. */
+.nip-pic {
+  position: relative;
+}
+
+.nip-pic canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}

@@ -106,6 +106,7 @@ svg, canvas { display: block; }
 #pct { font-family: var(--num); font-weight: 400; font-size: calc(var(--u) * 0.2); line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #pct small { font-size: 0.5em; margin-left: 0.06em; }
 #pct.long { font-size: calc(var(--u) * 0.165); }
+#app[data-phase='morning'] #pct.long { font-size: calc(var(--u) * 0.14); }
 #app[data-phase='morning'] #pct small { font-family: var(--kaku); font-weight: 900; font-size: 0.4em; }
 .evening .if, .nums p { position: absolute; top: 0; margin: 0; display: grid; font-size: 13px; font-weight: 800; line-height: 1.3; pointer-events: none; }
 .if.dry, .nums .mine { left: 0; }
@@ -144,37 +145,35 @@ svg, canvas { display: block; }
 .grand canvas { width: 100%; height: 100%; }
 .grand p { position: absolute; left: 50%; top: 50%; width: 35%; aspect-ratio: 1; margin: 0; transform: translate(-50%, -50%); border-radius: 50%; background: var(--night); display: flex; align-items: center; justify-content: center; align-items: baseline; align-content: center; flex-wrap: wrap; font-family: var(--kaku); font-weight: 900; font-size: 17px; }
 .grand p b { font-family: var(--num); font-weight: 400; font-size: clamp(48px, 15.5vw, 84px); line-height: 1; margin-right: 3px; }
+.grand p.long b { font-size: clamp(38px, 12vw, 64px); }
 .badge { margin: 4px auto 0; font-family: var(--kaku); font-weight: 900; font-size: 20px; color: var(--gold); }
 .note { margin: 6px 0 0; font-size: 14px; font-weight: 600; color: var(--sub); }
-.note.mid { text-align: center; }
+.note.mid { text-align: center; text-wrap: balance; }
 .note b { color: #fff; }
-.luck { margin-top: 16px; display: grid; grid-template-columns: repeat(3, 1fr); }
-.luck p { margin: 0; padding: 0 10px; display: grid; gap: 2px; }
-.luck p:first-child { padding-left: 0; }
-.luck p + p { border-left: 2px solid var(--line); }
-.luck span { font-size: 13px; font-weight: 700; color: var(--sub); }
-.luck b { font-family: var(--num); font-weight: 400; font-size: 34px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .say { margin: 16px 0 0; font-weight: 800; font-size: 17px; line-height: 1.55; }
 h3 { margin: 30px 0 8px; font-family: var(--kaku); font-size: 21px; font-weight: 900; line-height: 1.3; color: var(--gold); }
 /* 3人の点は、3本の骨 */
-.cmps { display: grid; gap: 14px; }
+.cmps { display: grid; gap: 14px; margin-top: 18px; }
 .cmp { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 6px 10px; font-size: 14px; font-weight: 700; }
 .cmp b { font-family: var(--num); font-weight: 400; font-size: 24px; line-height: 1; }
 .cmp small { font-family: var(--kaku); font-weight: 900; font-size: 13px; margin-left: 2px; }
-.track { grid-column: 1 / -1; height: 4px; background: #24346f; }
-.track i { position: relative; display: block; height: 100%; background: var(--sub); }
+.track { position: relative; grid-column: 1 / -1; height: 4px; margin: 0 6px 6px; background: #24346f; }
+.track i { position: absolute; height: 100%; background: var(--sub); }
 .track i::after { content: ''; position: absolute; right: -6px; top: -4px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+.cmp.under .track i::after { right: auto; left: -6px; }
 .cmp.me .track i { background: var(--gold); height: 8px; margin-top: -2px; }
 .cmp.me .track i::after { top: -2px; }
+/* 0点の線は、3本とも同じ所 */
+.track s { position: absolute; top: -8px; bottom: -8px; width: 2px; margin-left: -1px; background: var(--sub); }
 .streak { margin: 14px 0 0; font-size: 16px; font-weight: 800; }
 .days, .effects, .honest { list-style: none; margin: 0; padding: 0; }
 .days li, .effects li, .honest li { padding: 8px 0; border-top: 1.5px solid var(--line); }
 .mini { width: 26px; height: 26px; }
-.days li { display: grid; grid-template-columns: 3.4em 28px 3em 2.2em 3.4em 1fr; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; }
+.days li { display: grid; grid-template-columns: 2.9em 28px 3em 2.2em 4.2em 1fr; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; }
 .days li span, .days li small { color: var(--sub); font-size: 13px; }
 .days li small { text-align: right; }
 .days b, .days i { font-family: var(--num); font-weight: 400; font-style: normal; font-size: 19px; }
-.days i { font-family: var(--num); }
+.days i, .days small { white-space: nowrap; }
 .days em { font-style: normal; text-align: center; font-family: var(--kaku); font-weight: 900; border-radius: 4px; }
 .days li.wet em { background: var(--wet); }
 .days li.dry em { background: var(--gold); color: var(--night); }

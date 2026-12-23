@@ -1,378 +1,125 @@
-/* ひとりで大そうじ: 木と畳の部屋に、色ちがいの自分が何人も。まわりは白い地・黒い太字・黄色のボタン。 */
+/*
+ * ひとりで大そうじ。ポスターと同じ、生成りの紙に、藍・桃・黄の版を重ねた刷りもの。自分1人が、版1枚。
+ * 字と壁とたんすは、版がぜんぶ重なった黒。版が少しずれた字は、題と「ピカピカ」とおもなボタンだけ。
+ * 字は kaku.woff2（scripts/game-letters.mjs が切り出す）。
+ */
+@font-face { font-family: Kaku; font-weight: 100 900; src: url(kaku.woff2) format('woff2'); font-display: swap; }
 :root {
-  --bg: #f3f4f6;
-  --card: #ffffff;
-  --ink: #0f1014;
-  --sub: #555864;
-  --soft: #e4e6eb;
-  --hi: #ffe500;
-  --on-hi: #0f1014;
+  color-scheme: light;
+  --paper: #f5edd9;
+  --card: #fffaf0;
+  --ink: #17140f;
+  --c: #00a3dc;
+  --m: #f04d96;
+  --y: #ffcb00;
+  --kaku: Kaku, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+  --world: var(--paper);
+  --world-ink: #0f1014;
+  --world-soft: #e6dabd;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0c0d10;
-    --card: #1b1c22;
-    --ink: #f3f4f6;
-    --sub: #a9acb8;
-    --soft: #2a2c34;
-  }
-}
-* {
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
-}
-html,
-body {
-  margin: 0;
-  height: 100%;
-  overflow: hidden;
-  background: var(--bg);
-  color: var(--ink);
-  font: 700 15px/1.5 -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-text-size-adjust: 100%;
-}
-button {
-  font: inherit;
-  color: inherit;
-  border: 0;
-  background: none;
-  padding: 0;
-  margin: 0;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-button:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 2px;
-}
-button:disabled {
-  opacity: 0.38;
-  cursor: default;
-}
-[hidden] {
-  display: none !important;
-}
-#app {
-  position: fixed;
-  inset: 0;
-}
-.screen {
-  position: absolute;
-  inset: 0;
-  display: none;
-}
-#app[data-screen='title'] #title,
-#app[data-screen='rooms'] #rooms,
-#app[data-screen='play'] #play {
-  display: flex;
-  flex-direction: column;
-}
-.btn {
-  min-height: 48px;
-  padding: 8px 18px;
-  border-radius: 999px;
-  background: var(--soft);
-  font-weight: 800;
-  line-height: 1.25;
-}
-.btn.main {
-  background: var(--hi);
-  color: var(--on-hi);
-}
-.btn:active:not(:disabled),
-.pad button:active {
-  transform: scale(0.96);
-}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); font: 700 15px/1.5 -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-text-size-adjust: 100%; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+button:disabled { cursor: default; }
+[hidden] { display: none !important; }
+#app { position: fixed; inset: 0; }
+.screen { position: absolute; inset: 0; display: none; }
+#app[data-screen='rooms'] #rooms, #app[data-screen='play'] #play, #app[data-screen='tea'] #tea { display: flex; flex-direction: column; }
+.btn { min-height: 50px; padding: 8px 16px; border-radius: 2px; background: var(--card); box-shadow: inset 0 0 0 2.5px var(--ink); font-family: var(--kaku); font-size: 17px; font-weight: 900; line-height: 1.25; }
+/* 版のずれ: 藍は左、桃は上、黄は右下 */
+.btn.main, #title .poster-btn.main { background: var(--ink); color: var(--paper); box-shadow: -4px 3px 0 var(--c), 3px -3px 0 var(--m), 5px 5px 0 var(--y); font-size: 20px; }
+.btn:active:not(:disabled), .pad button:active { transform: scale(0.96); }
+.btn:disabled { background: none; box-shadow: inset 0 0 0 2px #b9ad92; color: #756b57; }
 
-/* はじめの画面: 茶の間の絵の上に題 */
-#title {
-  justify-content: space-between;
-  background: #3a2c22;
-  color: #fff;
-}
-#rest {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.title-top,
-.title-menu {
-  position: relative;
-  padding: max(20px, env(safe-area-inset-top)) 22px 0;
-}
-h1 {
-  margin: 0;
-  font-size: clamp(44px, 14vmin, 84px);
-  line-height: 1.08;
-  font-weight: 900;
-  letter-spacing: 0.01em;
-}
-.lead {
-  margin: 10px 0 0;
-  max-width: 21em;
-  white-space: pre-line;
-  font-size: 16px;
-  line-height: 1.6;
-}
-.title-menu {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding-bottom: max(22px, env(safe-area-inset-bottom));
-}
-.title-menu .btn {
-  font-size: 17px;
-  min-height: 56px;
-  padding: 8px 26px;
-  background: #fff;
-  color: #0f1014;
-}
-.title-menu .btn.main {
-  background: var(--hi);
-}
+/* ---- はじめの画面（形は title.css） ---- */
+#title .poster-head p { white-space: pre-line; }
+#title .poster-btn { border-radius: 2px; }
+#title .poster-btn:not(.main) { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 2.5px var(--ink); }
+#title .poster-btn.main { margin-bottom: 4px; }
+#title .poster-btn b { font-family: var(--kaku); font-size: 21px; }
+#title .poster-link { border-radius: 2px; }
 
-.bar {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 52px;
-  padding: 4px 8px;
-}
-.bar strong {
-  font-size: 18px;
-  font-weight: 900;
-}
-.bar-r {
-  margin-left: auto;
-  color: var(--sub);
-  font-size: 14px;
-}
-.icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-}
-.icon svg,
-.pad svg {
-  display: block;
-  width: 24px;
-  height: 24px;
-  margin: auto;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-#sound[aria-pressed='true'] .off,
-#sound[aria-pressed='false'] .on {
-  display: none;
-}
+/* ---- 茶の間 ---- */
+#tea { justify-content: space-between; }
+#rest { position: absolute; inset: 0; width: 100%; height: 100%; }
+#tea .bar { position: relative; }
+#teaSay { position: relative; margin: 0 14px 14px; align-self: flex-start; padding: 8px 14px; background: var(--ink); color: var(--paper); font-family: var(--kaku); font-weight: 900; font-size: 19px; white-space: pre-line; line-height: 1.4; }
 
-/* 部屋えらび */
-#rooms {
-  overflow-y: auto;
-  touch-action: pan-y;
-}
-.room-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 8px;
-  padding: 8px 16px 24px;
-  width: 100%;
-  max-width: 760px;
-  margin: 0 auto;
-}
-.room {
-  min-height: 64px;
-  padding: 8px 14px;
-  border-radius: 16px;
-  background: var(--card);
-  text-align: left;
-  font-weight: 800;
-}
-.room small {
-  display: block;
-  color: var(--sub);
-  font-size: 13px;
-  font-weight: 700;
-}
-.room.done {
-  background: var(--soft);
-}
+.bar { flex: none; display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 4px 8px; }
+.bar strong { font-family: var(--kaku); font-size: 24px; font-weight: 900; }
+.bar-r { margin-left: auto; font-family: var(--kaku); font-weight: 900; font-size: 20px; }
+.icon { width: 44px; height: 44px; }
+.icon svg, .pad svg { display: block; width: 26px; height: 26px; margin: auto; fill: none; stroke: currentColor; stroke-width: 3.4; }
+#sound[aria-pressed='true'] .off, #sound[aria-pressed='false'] .on { display: none; }
 
-/* そうじ中 */
-.stage {
-  flex: 1 1 0;
-  min-height: 0;
-  min-width: 0;
-  position: relative;
-}
-#board {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.side {
-  flex: none;
-  padding: 0 12px max(12px, env(safe-area-inset-bottom));
-}
-.sheet {
-  display: grid;
-  gap: 3px;
-}
-.row {
-  display: flex;
-  gap: 2px;
-  align-items: center;
-}
-.row b {
-  flex: none;
-  width: 42px;
-  height: 20px;
-  border-radius: 6px;
-  color: #fff;
-  font-size: 12px;
-  line-height: 20px;
-  text-align: center;
-}
-.row i {
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: 30px;
-  height: 20px;
-  border-radius: 5px;
-  background: var(--card);
-  font: 800 13px/20px sans-serif;
-  text-align: center;
-}
-.row i.now {
-  background: var(--hi);
-  color: var(--on-hi);
-}
-.row i.gone {
-  opacity: 0.45;
-}
-.row.empty i {
-  background: var(--soft);
-  opacity: 0.6;
-}
-.msg {
-  margin: 8px 0;
-  min-height: 3em;
-  display: flex;
-  align-items: center;
-  font-size: 15px;
-}
-.ctrl {
-  display: flex;
-  gap: 14px;
-  align-items: stretch;
-  height: 176px;
-}
-.pad {
-  flex: none;
-  display: grid;
-  grid-template: repeat(3, 1fr) / repeat(3, 58px);
-  grid-template-areas: '. u .' 'l w r' '. d .';
-  gap: 4px;
-}
-.pad button {
-  border-radius: 16px;
-  background: var(--card);
-}
-.pad .u {
-  grid-area: u;
-}
-.pad .l {
-  grid-area: l;
-}
-.pad .r {
-  grid-area: r;
-}
-.pad .d {
-  grid-area: d;
-}
-.pad .w {
-  grid-area: w;
-  background: var(--soft);
-  font-size: 14px;
-}
-.acts {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  gap: 6px;
-}
-.acts .btn {
-  padding: 4px 10px;
-  font-size: 14px;
-}
-.choice {
-  flex-direction: column;
-  gap: 8px;
-}
-.choice .btn {
-  flex: 1 1 0;
-  font-size: 16px;
-}
+/* ---- 部屋えらび: おわった部屋は、何人で刷ったか ---- */
+#rooms { overflow-y: auto; touch-action: pan-y; }
+.room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 9px; padding: 8px 14px 24px; width: 100%; max-width: 760px; margin: 0 auto; }
+.room { min-height: 68px; padding: 8px 12px; border-radius: 2px; background: var(--card); box-shadow: inset 0 0 0 2.5px var(--ink); text-align: left; font-family: var(--kaku); font-weight: 900; font-size: 18px; line-height: 1.3; }
+.room small { display: flex; align-items: center; gap: 1px; min-height: 24px; font: 700 13px/1.3 -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
+.room small svg { flex: none; width: 25px; height: 26px; margin-right: -7px; mix-blend-mode: multiply; }
+.room small span { min-width: 0; margin-left: 11px; line-height: 1.2; }
+.room.done { background: var(--ink); color: var(--paper); }
+.room.done small { margin-top: 3px; padding: 0 6px 0 3px; background: var(--paper); color: var(--ink); width: fit-content; max-width: 100%; isolation: isolate; }
+
+/* ---- そうじ中 ---- */
+.stage { flex: 1 1 0; min-height: 0; min-width: 0; position: relative; }
+#board { position: absolute; inset: 0; width: 100%; height: 100%; }
+.side { flex: none; padding: 0 12px max(14px, env(safe-area-inset-bottom)); }
+/* 1歩すすむごとに、その自分の色で刷られていく */
+.sheet { display: grid; gap: 4px; }
+.row { display: flex; gap: 2px; align-items: center; }
+.row b { flex: none; width: 46px; height: 24px; font: 900 14px/24px var(--kaku); text-align: center; }
+.row i { flex: 1 1 0; min-width: 0; max-width: 32px; height: 24px; background: var(--card); font: 900 14px/24px var(--kaku); text-align: center; }
+.row i.now { background: var(--ink); color: var(--paper); }
+.row i.gone { background: var(--k); }
+.row.empty b { color: #756b57; }
+.row.empty i { background: none; box-shadow: inset 0 0 0 1.5px #cfc3a6; }
+.msg { margin: 8px 0; min-height: 3em; display: flex; align-items: center; font-size: 16px; line-height: 1.5; }
+.msg.big { flex-wrap: wrap; column-gap: 12px; font-size: 16px; }
+.msg.big strong { font: 900 42px/1.15 var(--kaku); text-shadow: -3px 2px 0 var(--c), 2px -2px 0 var(--m), 4px 4px 0 var(--y); }
+.ctrl { display: flex; gap: 14px; align-items: stretch; height: 178px; }
+.pad { flex: none; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 58px); grid-template-areas: '. u .' 'l w r' '. d .'; gap: 4px; }
+.pad button { border-radius: 2px; background: var(--ink); color: var(--paper); }
+.pad .u { grid-area: u; }
+.pad .l { grid-area: l; }
+.pad .r { grid-area: r; }
+.pad .d { grid-area: d; }
+.pad .w { grid-area: w; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 2.5px var(--ink); font: 900 16px/1 var(--kaku); }
+.acts { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.acts .btn { padding: 4px 8px; font-size: 16px; }
+.choice { flex-direction: column; gap: 10px; padding: 4px 6px 0 5px; }
+.choice .btn { flex: 1 1 0; }
 @media (max-height: 700px) and (orientation: portrait) {
-  .ctrl {
-    height: 152px;
-  }
-  .msg {
-    margin: 4px 0;
-    font-size: 14px;
-  }
-  .row b,
-  .row i {
-    height: 17px;
-    line-height: 17px;
-  }
+  .ctrl { height: 154px; }
+  .msg { margin: 5px 0; font-size: 15px; line-height: 1.4; }
+  .msg.big strong { font-size: 32px; }
+  .row b, .row i { height: 20px; line-height: 20px; font-size: 13px; }
 }
 @media (min-aspect-ratio: 1/1) {
-  #app[data-screen='play'] #play {
-    display: grid;
-    grid-template: auto 1fr / minmax(0, 1fr) minmax(290px, 36%);
-  }
-  .bar {
-    grid-column: 1 / -1;
-  }
-  .side {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding-right: 16px;
-  }
-  .msg {
-    min-height: 5em;
-  }
-  .ctrl {
-    height: auto;
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .pad {
-    grid-template-rows: repeat(3, 50px);
-    justify-content: center;
-  }
-  .acts {
-    flex: none;
-    grid-template-columns: 1fr 1fr;
-  }
-  .acts #next {
-    grid-column: 1 / -1;
-  }
-  .choice .btn {
-    flex: none;
-    min-height: 60px;
-  }
+  #app[data-screen='play'] #play { display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(290px, 36%); }
+  .bar { grid-column: 1 / -1; }
+  .side { display: flex; flex-direction: column; justify-content: center; padding-right: 16px; }
+  .msg { min-height: 4.5em; }
+  .ctrl { height: auto; flex-direction: column; align-items: stretch; }
+  .pad { grid-template-rows: repeat(3, 50px); justify-content: center; }
+  .acts { flex: none; grid-template-columns: 1fr 1fr; }
+  .acts #next { grid-column: 1 / -1; }
+  .choice .btn { flex: none; min-height: 60px; }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 460px) {
+  .side { justify-content: flex-start; }
+  .bar { min-height: 46px; padding-block: 1px; }
+  .row b, .row i { height: 18px; line-height: 18px; font-size: 13px; }
+  .msg { min-height: 0; margin: 4px 0; font-size: 14px; line-height: 1.35; }
+  .msg.big strong { font-size: 28px; }
+  .ctrl { flex-direction: row; gap: 10px; }
+  .pad { grid-template-rows: repeat(3, 44px); grid-template-columns: repeat(3, 46px); }
+  .acts { flex: 1; grid-template-columns: 1fr; }
+  .acts .btn { min-height: 0; font-size: 14px; }
+  .choice { flex-direction: column; }
+  .choice .btn { min-height: 46px; }
 }
 
 /* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */

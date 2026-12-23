@@ -1,5 +1,5 @@
 // 降水確率: 画面の動きと保存。天気の決まりは logic.js。
-import { badge, days as umbrellaOfDays, dial, icon, rng } from './kasa.js';
+import { badge, cloth, days as umbrellaOfDays, dial, icon, rng } from './kasa.js';
 import { photo } from './photo.js';
 import {
   DAILY_DAYS,
@@ -9,11 +9,14 @@ import {
   dayScore,
   effectTag,
   effectWord,
-  readWord,
-  readSummary,
+  fromOldScore,
   histRows,
   makeRound,
+  minus,
+  review,
+  reviewWord,
   signText,
+  signed,
   snap,
 } from './logic.js';
 
@@ -71,22 +74,29 @@ function currentStreak() {
   }
   return n;
 }
-/** 今日の7日の結果 { date, score, half, calc, gap } */
+// 点の決まりを変えた（50%が75点から0点に）。前の決まりの記録は、読むときにいまの点へ直す
+/** 今日の7日の結果 { date, score } */
 function loadToday() {
-  const o = readJson(SLUG + ':today');
-  if (o && o.date === jstYmd() && typeof o.score === 'number') return o;
+  const now = readJson(SLUG + ':today2');
+  if (now && now.date === jstYmd() && typeof now.score === 'number') return now;
+  const old = readJson(SLUG + ':today');
+  if (old && old.date === jstYmd() && typeof old.score === 'number') return { date: old.date, score: fromOldScore(old.score, DAILY_DAYS) };
   return null;
 }
-function loadBest() {
+const oldBest = () => {
   const n = parseInt(lsGet(SLUG + ':best') || '0', 10);
-  return n > 0 && n <= FREE_DAYS * 100 ? n : 0;
+  return n > 0 && n <= FREE_DAYS * 100 ? Math.max(0, fromOldScore(n, FREE_DAYS)) : 0;
+};
+function loadBest() {
+  const n = parseInt(lsGet(SLUG + ':best2') || '0', 10);
+  return Math.max(oldBest(), n > 0 && n <= FREE_DAYS * 100 ? n : 0);
 }
 const loadHist = () => readJson(SLUG + ':hist');
 function publishRecord() {
   const today = loadToday();
   const best = loadBest();
   let label = '';
-  if (today) label = '今日の7日 ' + today.score + '点' + (typeof today.gap === 'number' ? '・ずれ' + today.gap + '%' : '');
+  if (today) label = '今日の7日 ' + minus(today.score) + '点';
   else if (best) label = '14日 さいこう ' + best + '点';
   else return;
   const st = currentStreak();
@@ -346,8 +356,8 @@ function setPct(v, silent) {
   sc.setAttribute('aria-valuetext', n + '%');
   U.marks = null;
   wetTo(n, 180);
-  $('ifWet').textContent = dayScore(n, true) + '点';
-  $('ifDry').textContent = dayScore(n, false) + '点';
+  $('ifWet').textContent = signed(dayScore(n, true)) + '点';
+  $('ifDry').textContent = signed(dayScore(n, false)) + '点';
   $('minus').disabled = n <= 0;
   $('plus').disabled = n >= 100;
 }
@@ -388,7 +398,7 @@ function renderDay() {
   phase('evening');
   $('modeLabel').textContent = S.mode === 'daily' ? '今日の7日' : '14日つづける';
   $('dayLabel').textContent = S.i + 1 + '日目の夕方';
-  $('totalBox').textContent = total() + '点';
+  $('totalBox').textContent = minus(total()) + '点';
   $('scene').innerHTML = sceneSvg(d.obs, 360, viewH());
   const ul = $('signs');
   ul.innerHTML = '';
@@ -435,24 +445,24 @@ function send() {
   app.dataset.sky = d.rained ? 'wet' : 'dry';
   $('scene').innerHTML = morningSvg(d.rained, 360, viewH());
   // 降れば傘ぜんぶがぬれ、降らなければぜんぶかわく。言った%と計算した%は、骨で残す
-  $('pct').innerHTML = mine + '<small>点</small>';
-  $('pct').className = mine === 100 ? 'long' : '';
+  $('pct').innerHTML = signed(mine) + '<small>点</small>';
+  $('pct').className = signed(mine).length > 3 ? 'long' : '';
   U.marks = [{ p: calc, color: '#ff9e3d', dash: true }, { p, color: '#ffffff' }];
   wetTo(d.rained ? 100 : 0, 900);
   $('mineP').textContent = p + '%';
-  $('mineS').textContent = mine + '点';
+  $('mineS').textContent = signed(mine) + '点';
   $('calcP').textContent = calc + '%';
-  $('calcS').textContent = calcScore + '点';
+  $('calcS').textContent = signed(calcScore) + '点';
   let key = 'mid';
   if (p >= 60) key = d.rained ? 'wetHigh' : 'dryHigh';
   else if (p <= 40) key = d.rained ? 'wetLow' : 'dryLow';
   $('voice').textContent = VOICES[key][S.i % 2];
   // 点の決まりは、はじめて点が付いたここで言う
-  if (S.teach && !S.i) $('voice').textContent = p === 50 ? '50%なら、どちらでも75点。言い切るほど、当たれば高く、外すと大きく減ります。' : (d.rained ? p : 100 - p) > 50 ? '当たり。もっと言い切れば、もっと高い点。外すと、大きく減ります。' : 'はずれ。言い切って外すほど、大きく減ります。迷う日は、50%の近くへ。';
+  if (S.teach && !S.i) $('voice').textContent = p === 50 ? '50%は何も言わないのと同じで、0点です。言い切るほど、当たれば増え、外すと大きく減ります。' : (d.rained ? p : 100 - p) > 50 ? '当たり。もっと言い切れば、もっと高い点。外すと、大きく減ります。' : 'はずれ。言い切って外すほど、大きく減ります。迷う日は、50%の近くへ。';
   $('next').textContent = S.i + 1 >= S.days.length ? '結果を見る' : '次の夕方へ';
   if (!$('signs').querySelector('em')) tagSigns();
   lead('');
-  $('totalBox').textContent = total() + '点';
+  $('totalBox').textContent = minus(total()) + '点';
   renderStrip();
   chime();
   setTimeout(() => (d.rained ? rainSound() : sunSound()), 700);
@@ -478,9 +488,14 @@ function start(mode) {
   renderDay();
 }
 
-function bar(label, value, max, cls) {
-  const w = Math.max(2, Math.round((100 * value) / max));
-  return `<div class="cmp ${cls || ''}"><span>${label}</span><b>${value}<small>点</small></b><div class="track"><i style="width:${w}%"></i></div></div>`;
+/** 3人の点を、同じ0点の線からのばした骨で。rows: [[名前, 点, クラス]] */
+function bars(rows) {
+  const lo = Math.min(0, ...rows.map((r) => r[1]));
+  const hi = Math.max(100, ...rows.map((r) => r[1]));
+  const at = (v) => (100 * (v - lo)) / (hi - lo);
+  return rows
+    .map(([label, v, cls]) => `<div class="cmp ${cls || ''}${v < 0 ? ' under' : ''}"><span>${label}</span><b>${minus(v)}<small>点</small></b><div class="track"><s style="left:${at(0)}%"></s><i style="left:${at(Math.min(0, v))}%;width:${at(Math.abs(v) + lo)}%"></i></div></div>`)
+    .join('');
 }
 
 function honestHtml() {
@@ -501,24 +516,18 @@ function honestHtml() {
 }
 
 function finish() {
-  const n = S.days.length;
   const mine = total();
-  const half = S.days.reduce((a, d) => a + dayScore(50, d.rained), 0);
-  const calc = S.days.reduce((a, d) => a + dayScore(Math.round(d.chance * 100), d.rained), 0);
-  const max = n * 100;
-  const rd = readSummary(S.ps, S.days);
+  const rv = review(S.ps, S.days);
   let headline = '';
   if (S.mode === 'daily') {
     const first = !loadToday();
-    if (first) lsSet(SLUG + ':today', JSON.stringify({ date: S.ymd, score: mine, half, calc, gap: rd.gap }));
+    if (first) lsSet(SLUG + ':today2', JSON.stringify({ date: S.ymd, score: mine }));
     addDay(S.ymd);
   } else if (mine > loadBest()) {
-    lsSet(SLUG + ':best', String(mine));
+    lsSet(SLUG + ':best2', String(mine));
     headline = '<p class="badge">14日のさいこうの点です</p>';
   }
   publishRecord();
-  const luck = mine - rd.mine;
-  const say = readWord(S.ps, rd);
   // 見たしるしの効きめ（強い順）
   const seen = new Map();
   S.days.forEach((d) =>
@@ -539,29 +548,19 @@ function finish() {
   const dayRows = S.days
     .map((d, i) => {
       const p = S.ps[i];
-      return `<li class="${d.rained ? 'wet' : 'dry'}"><span>${i + 1}日目</span>${icon(p)}<b>${p}%</b><em>${d.rained ? '雨' : '晴'}</em><i>${dayScore(p, d.rained)}点</i><small>計算 ${Math.round(d.chance * 100)}%</small></li>`;
+      return `<li class="${d.rained ? 'wet' : 'dry'}"><span>${i + 1}日目</span>${icon(p)}<b>${p}%</b><em>${d.rained ? '雨' : '晴'}</em><i>${signed(dayScore(p, d.rained))}点</i><small>計算 ${Math.round(d.chance * 100)}%</small></li>`;
     })
     .join('');
   const st = currentStreak();
   $('resultIn').innerHTML = `
     <h2 class="eyebrow">${S.mode === 'daily' ? Number(S.ymd.slice(5, 7)) + '月' + Number(S.ymd.slice(8)) + '日の7日' : '14日'}</h2>
-    <div class="grand" role="img" aria-label="${mine}点。${max}点まで"><canvas id="grand"></canvas><p><b>${mine}</b>点</p></div>
-    <p class="note mid">布1まいが1日。青は降った日、長さはその日の点。</p>
+    <div class="grand" role="img" aria-label="${minus(mine)}点"><canvas id="grand"></canvas><p class="${minus(mine).length > 3 ? 'long' : ''}"><b>${minus(mine)}</b>点</p></div>
+    <p class="note mid">布1まいが1日。青は雨。長いほど高い点です。</p>
     ${headline}
-    <div class="luck">
-      <p><span>読みの点</span><b>${rd.mine}</b></p>
-      <p><span>運で動いた点</span><b>${luck < 0 ? '−' + -luck : '+' + luck}</b></p>
-      <p><span>計算との差</span><b>${rd.gap}%</b></p>
-    </div>
-    <p class="say">${say}</p>
-    <p class="note">「読みの点」は、同じ空の日が何百回もあったら平均で何点になるか。たまたま降った・降らなかったは入りません。</p>
-    <h3>読みの点でくらべる</h3>
+    <p class="say">${reviewWord(S.ps, rv)}</p>
     <div class="cmps">
-      ${bar('あなた', rd.mine, max, 'me')}
-      ${bar('いつも50%と言う人', rd.half, max)}
-      ${bar('しるしから計算した%で言う人', rd.best, max)}
+      ${bars([['毎日50%と言う人', 0], ['あなた', mine, 'me'], ['しるしから計算した人', rv.calc]])}
     </div>
-    <p class="note">降った・降らなかったを入れると、「いつも50%」は${half}点、「計算した%」は${calc}点でした。</p>
     ${S.mode === 'daily' ? `<p class="streak">${st >= 2 ? st + '日続けています' : '今日が1日目。あしたは別の空です'}</p>` : ''}
     <h3>放送した日</h3>
     <ol class="days">${dayRows}</ol>
@@ -580,12 +579,8 @@ function finish() {
   postResult(
     (S.mode === 'daily' ? '降水確率 ' + S.ymd.slice(5).replace('-', '/') + ' 今日の7日' : '降水確率 14日') +
       '\n' +
-      mine +
-      '点（読みの点' +
-      rd.mine +
-      '点・計算との差' +
-      rd.gap +
-      '%）\n' +
+      minus(mine) +
+      '点（毎日50%と言うと0点）\n' +
       S.ps.join(' ') +
       // 今日の7日は、だれでも同じ空。降ったかどうかは言わない
       (S.mode === 'daily' ? '' : '\n' + strip),
@@ -605,7 +600,7 @@ function paintGrand() {
   g.width = g.height = Math.round(size * dpr);
   const c = g.getContext('2d');
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const list = S.days.map((d, i) => ({ wet: d.rained, R: 0.62 + (0.38 * dayScore(S.ps[i], d.rained)) / 100, text: S.ps[i] + '%' }));
+  const list = S.days.map((d, i) => ({ wet: d.rained, ...cloth(dayScore(S.ps[i], d.rained)), text: S.ps[i] + '%' }));
   umbrellaOfDays(c, size / 2, size / 2, size / 2 - 6, list, "Suuji, 'Arial Narrow', sans-serif");
 }
 window.addEventListener('resize', paintGrand);
@@ -614,7 +609,7 @@ document.fonts?.ready.then(paintGrand);
 // ---------- タイトル ----------
 function toTitle() {
   const today = loadToday();
-  $('dailySub').textContent = today ? '今日は済み ' + today.score + '点' : '今日はだれでも同じ空';
+  $('dailySub').textContent = today ? '今日は済み ' + minus(today.score) + '点' : '今日はだれでも同じ空';
   $('goDaily').classList.toggle('main', !today);
   $('goFree').classList.toggle('main', !!today);
   const best = loadBest();
@@ -650,11 +645,12 @@ function helpHtml() {
   return `<h2 id="sheetTitle">点のつき方</h2>
   <p>1日の点は、あなたの言った%と、本当に降ったかで決まります。</p>
   <table class="pts"><thead><tr><th>言った%</th><th>降った日</th><th>降らなかった日</th></tr></thead><tbody>
-  ${[0, 20, 50, 80, 100].map((p) => `<tr><td>${icon(p)}${p}%</td><td>${dayScore(p, true)}点</td><td>${dayScore(p, false)}点</td></tr>`).join('')}
+  ${[0, 20, 50, 80, 100].map((p) => `<tr><td>${icon(p)}${p}%</td><td>${signed(dayScore(p, true))}点</td><td>${signed(dayScore(p, false))}点</td></tr>`).join('')}
   </tbody></table>
-  <p><b>50%はいつも75点</b>。言い切ると、当たれば少し増え、外れると大きく減ります。だから「本当にそう思う%」をそのまま言うのが、いちばん点が伸びます。</p>
+  <p><b>50%はいつも0点</b>。何も言わないのと同じだからです。言い切ると、当たれば増え、外れると大きく減ります。本当にそう思う%をそのまま言うのが、いちばん点が伸びます。</p>
   <p>町の空には決まりがあります。効くしるしと、何の関係もないしるしがまじっています。どちらだったかは、あくる朝、しるしの札で分かります。</p>
-  <p>7日だけだと、たまたま外れる日もあります。終わりの画面の<b>「読みの点」</b>は、同じ空の日が何百回もあったら平均で何点になるか、です。たまたま降った・降らなかったは入りません。</p>
+  <p>しるしのとおりに言っても、たまたま外れる日はあります。運で大きく動いたときは、終わりにそう言います。</p>
+  ${oldBest() ? '<p>点の決まりが変わりました（前は50%が75点）。前の「さいこう」は、いまの点に直してあります。</p>' : ''}
   <p class="small">操作: 傘をなぞって回す。＋−のボタンでも。キーボードは ←→ で10%ずつ、数字キーで 0〜90%、Enter で放送。</p>`;
 }
 

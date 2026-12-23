@@ -6,6 +6,7 @@
 import { BOX_TITLE, PARTS, boxPartAt, boxScript } from './box';
 import { CAST, recordedLength, type Actors, type Voice } from './cast';
 import { EYES_SHUT, LIVE_FROM, LIVE_SLOT, liveAt, liveLines, type Live } from './live';
+import { JST, jst, type Sky } from './clock';
 import { mulberry } from './rng';
 import { KASA, herScript, type KasaSky } from './kasa/script';
 import { KNOCK_EVERY, SERIAL_SLOT, isKnock, knocksIn, type SerialId } from './serial';
@@ -15,7 +16,6 @@ import { PIECES, ROADS, TUNE_FORMS, TUNE_THINGS, WEATHER_NOTES, type Corner, typ
 export const SLOT = 120;
 export const SLOTS_PER_HOUR = 30;
 const HOUR = 3600;
-const JST = 9 * HOUR;
 /** The tune stops this long before the next corner. */
 const GAP = 1.6;
 
@@ -42,6 +42,8 @@ export interface Slot {
   kind: SlotKind;
   corner: string;
   title: string;
+  /** The town's weather; it never changes within a slot. */
+  sky: Sky;
   lines: Line[];
   tune: Tune;
   /** The tortoise's broadcast, when this slot is one. */
@@ -52,6 +54,8 @@ export interface Slot {
   /** The part of the long programme, when this slot is one. */
   part?: number;
 }
+
+export { jst, type Sky } from './clock';
 
 export const CORNERS: Record<SlotKind, string> = {
   letter: 'おたより',
@@ -78,30 +82,9 @@ const planOf = (ymd: string) =>
 /** At night the 当直 talks to whoever is awake, except in this slot. */
 const TALK_AT_NIGHT = 12;
 
-export type Sky = 'clear' | 'cloud' | 'rain' | 'snow' | 'fog' | 'wind';
 const SKY_WORDS: Record<Sky, string> = {
   clear: '晴れ', cloud: 'くもり', rain: '雨', snow: '雪', fog: '霧', wind: '晴れ、風が強い',
 };
-
-interface JstTime {
-  ymd: string;
-  month: number;
-  date: number;
-  hour: number;
-  minute: number;
-  day: number;
-}
-export function jst(sec: number): JstTime {
-  const d = new Date((sec + JST) * 1000);
-  return {
-    ymd: d.toISOString().slice(0, 10),
-    month: d.getUTCMonth() + 1,
-    date: d.getUTCDate(),
-    hour: d.getUTCHours(),
-    minute: d.getUTCMinutes(),
-    day: Math.floor((sec + JST) / 86400),
-  };
-}
 
 /** While 「傘を、お返しします」 is told, the town has the weather of its story. */
 const STORY_SKY: Record<KasaSky, Sky> = { clear: 'clear', cloud: 'cloud', snow: 'snow', wind: 'wind', sleet: 'snow' };
@@ -302,6 +285,7 @@ export function slotOf(n: number, news: readonly string[] = [], pieces: readonly
     kind,
     corner: CORNERS[kind],
     title: title || CORNERS[kind],
+    sky: skyAt(start),
     lines,
     tune: { title: name, at, len: SLOT - GAP - at, mood, seed: n },
     ...(live && { live }),

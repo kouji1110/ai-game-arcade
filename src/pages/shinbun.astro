@@ -27,7 +27,7 @@ const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
   title="となり町日報"
   description="12月23日から元日まで、1日1号だけ出る、どこにもない町の新聞。一面の続きは、読んだ人の投票で決まります。はじまりは、町で初めて見つかった右の長ぐつ。"
 >
-  <article class="nippo" data-nippo data-links={JSON.stringify(links)}>
+  <article class="press nippo" data-nippo data-links={JSON.stringify(links)}>
     <noscript><p>この新聞を開くには JavaScript が必要です。</p></noscript>
     <div class="nip-page" data-np-page tabindex="-1">
       <header class="nip-mast">
@@ -102,6 +102,7 @@ const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
   import { hangIssue } from '../lib/shinbun/draw';
   import { ISSUES, type Pick } from '../lib/shinbun/issues';
   import { put, setColumns, setHead } from '../lib/shinbun/set';
+  import { skySign } from '../lib/shinbun/signs';
   import { INSIDE } from '../lib/shinbun/small';
   import { VOTER_KEY, newVoterId } from '../lib/predictions';
 
@@ -174,7 +175,7 @@ const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
       }
       set('fix', issue.fix(picks));
       set('sky', issue.sky.word);
-      $('mark').innerHTML = `<circle cx="12" cy="12" r="10"/>${/^晴/.test(issue.sky.word) ? '<path d="M12 2v20"/>' : /^雪/.test(issue.sky.word) ? '<path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17"/>' : '<circle cx="12" cy="12" r="5"/>'}`;
+      $('mark').innerHTML = skySign(issue.sky.word);
       set('hut', `観測小屋「${issue.sky.hut(picks)}」`);
       $('ads').replaceChildren(...issue.ads.map((s) => paragraph('li', s)));
       text('ad-text', issue.ad.text);
@@ -330,5 +331,6 @@ const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
 </script>
 
 <style is:global>
+  @import '../styles/press.css';
   @import '../styles/shinbun.css';
 </style>

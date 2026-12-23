@@ -1,6 +1,7 @@
 // 送る絵（1280×800）。ポスターと同じ、夜の上の大きな傘。布1まいが1日。
 // 今日の7日は、だれでも同じ空なので、降ったかどうかは描かない（自分の言った%の分だけ、ぬらしてある）。
-import { NIGHT, days as umbrella, rng } from './kasa.js';
+import { NIGHT, cloth, days as umbrella, rng } from './kasa.js';
+import { minus } from './logic.js';
 
 const NUM = "Suuji, 'Arial Narrow', sans-serif";
 const KAKU = "Kaku, 'Hiragino Sans', 'Noto Sans JP', sans-serif";
@@ -25,7 +26,7 @@ export function photo(days, ps, points, secret) {
     }
   }
   const [X, Y, R] = [350, 400, 408];
-  umbrella(c, X, Y, R, days.map((d, i) => ({ wet: secret ? ps[i] / 100 : d.rained, R: secret ? 1 : 0.62 + points[i] * 0.0038, text: `${ps[i]}%` })), NUM, 0.42);
+  umbrella(c, X, Y, R, days.map((d, i) => ({ wet: secret ? ps[i] / 100 : d.rained, ...(secret ? { R: 1 } : cloth(points[i])), text: `${ps[i]}%` })), NUM, 0.42);
   c.fillStyle = NIGHT;
   c.beginPath();
   c.arc(X, Y, 34, 0, 7);
@@ -37,14 +38,16 @@ export function photo(days, ps, points, secret) {
   c.textBaseline = 'alphabetic';
   c.textAlign = 'right';
   const total = points.reduce((a, b) => a + b, 0);
+  const num = minus(total);
   c.font = `268px ${NUM}`;
-  c.fillText(String(total), 1168, 540);
+  c.font = `${Math.floor(268 * Math.min(1, 380 / c.measureText(num).width))}px ${NUM}`; // 4けたでも傘にかからない
+  c.fillText(num, 1168, 540);
   c.font = `900 64px ${KAKU}`;
   c.textAlign = 'left';
   c.fillText('点', 1180, 536);
   c.textAlign = 'right';
   c.fillStyle = '#f3d987';
-  c.font = `900 46px ${KAKU}`;
-  c.fillText(`${days.length}日ぶん・${days.length * 100}点まで`, 1236, 634);
+  c.font = `900 40px ${KAKU}`;
+  c.fillText(`${days.length}日ぶん・毎日50%なら0点`, 1236, 634);
   return cv.toDataURL('image/jpeg', 0.88);
 }
