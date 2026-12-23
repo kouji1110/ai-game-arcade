@@ -14,13 +14,16 @@ import { housesOf } from '../src/lib/machi-art';
 import { HIGH } from '../src/lib/bus/street';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
-const OUT = 'src/data/machi-kage.json';
+// `--fine file`: the same with rounder curves, for a large print (scripts/site-og.mjs).
+const fine = process.argv.indexOf('--fine');
+const OUT = fine > 0 ? process.argv[fine + 1]! : 'src/data/machi-kage.json';
+const EPS = fine > 0 ? 0.25 : 0.9;
 /** Half the width and the height that is looked at, in the map's units; the foot is at y = 0. */
 const HALF = 140;
 const UP = 198;
 const DOWN = 6;
 /** Canvas pixels to a unit. */
-const K = 2;
+const K = process.argv.includes('--fine') ? 6 : 2;
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: HALF * 2 * K, height: (UP + DOWN) * K } });
@@ -39,7 +42,7 @@ for (let stop = STOPS.length - 1; stop >= 0; stop--) {
     const p = { ref: at.ref, y: at.y, x: both.reduce((sum, q) => sum + q.x, 0) / both.length };
     const up = Math.min(UP, HIGH[p.ref] ?? UP);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${HALF * 2 * K}" height="${(UP + DOWN) * K}" viewBox="${p.x - HALF} ${p.y - UP} ${HALF * 2} ${UP + DOWN}"><clipPath id="c"><rect x="${p.x - HALF}" y="${p.y - up}" width="${HALF * 2}" height="${up + DOWN}"/></clipPath><g clip-path="url(#c)">${one.base}</g></svg>`;
-    const shape = await page.evaluate(trace, { svg, W: HALF * 2 * K, H: (UP + DOWN) * K, K, HALF, UP });
+    const shape = await page.evaluate(trace, { svg, W: HALF * 2 * K, H: (UP + DOWN) * K, K, HALF, UP, EPS, ONE: fine > 0 ? 10 : 1 });
     out.push({ id: both.map((q) => placeId(q.ref)).join(' '), l: shape.l, r: shape.r, d: shape.d, w: windows(one.lights, p.x, p.y, shape, up) || lamp(shape) });
   }
 }
@@ -69,7 +72,7 @@ function lamp({ l, r }: { l: number; r: number }): string {
 }
 
 /** In the page: paints the picture, takes everything that is not see-through, walks round its edge. */
-async function trace({ svg, W, H, K, HALF, UP }: { svg: string; W: number; H: number; K: number; HALF: number; UP: number }) {
+async function trace({ svg, W, H, K, HALF, UP, EPS, ONE }: { svg: string; W: number; H: number; K: number; HALF: number; UP: number; EPS: number; ONE: number }) {
   const img = new Image();
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   await img.decode();
@@ -114,12 +117,13 @@ async function trace({ svg, W, H, K, HALF, UP }: { svg: string; W: number; H: nu
       const far = ring.reduce((m, p, i) => (Math.hypot(p[0] - ring[0][0], p[1] - ring[0][1]) > Math.hypot(ring[m][0] - ring[0][0], ring[m][1] - ring[0][1]) ? i : m), 0);
       const pts = [...thin(ring.slice(0, far + 1)), ...thin([...ring.slice(far), ring[0]]).slice(1, -1)];
       for (const p of pts) [l, r] = [Math.min(l, p[0]), Math.max(r, p[0])];
-      let [a, b] = [Math.round(pts[0][0]), Math.round(pts[0][1])];
+      const whole = (v: number) => Math.round(v * ONE) / ONE;
+      let [a, b] = [whole(pts[0][0]), whole(pts[0][1])];
       d += `M${a} ${b}l`;
       for (const p of pts.slice(1)) {
-        const [e, f] = [Math.round(p[0]), Math.round(p[1])];
+        const [e, f] = [whole(p[0]), whole(p[1])];
         if (e === a && f === b) continue;
-        d += `${e - a}${f - b < 0 ? '' : ' '}${f - b}${' '}`;
+        d += `${whole(e - a)}${f - b < 0 ? '' : ' '}${whole(f - b)}${' '}`;
         [a, b] = [e, f];
       }
       d = d.trimEnd() + 'z';
@@ -136,6 +140,6 @@ async function trace({ svg, W, H, K, HALF, UP }: { svg: string; W: number; H: nu
       const off = Math.abs((b[0] - a[0]) * (a[1] - p[i][1]) - (a[0] - p[i][0]) * (b[1] - a[1])) / len;
       if (off > most) [m, most] = [i, off];
     }
-    return most > 0.9 ? [...thin(p.slice(0, m + 1)), ...thin(p.slice(m)).slice(1)] : [a, b];
+    return most > EPS ? [...thin(p.slice(0, m + 1)), ...thin(p.slice(m)).slice(1)] : [a, b];
   }
 }
