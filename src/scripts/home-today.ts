@@ -3,12 +3,25 @@ import { STAND, STOPS, busAt, nextStop } from '../lib/bus/route';
 import { STROKES, daysToEve, parseState } from '../lib/kane';
 import { NIKKI_KEY, parseBook, platformDay, waiting } from '../lib/nikki';
 import { drawTown } from '../lib/radio/draw';
-import { jst, slotNumber, slotOf } from '../lib/radio/schedule';
-import { airing } from '../lib/radio/serials';
+import { onAir, type NowList, type OnAir } from '../lib/radio/now';
 import { SHINBUN_KEY, closesAt, dayOf, newest, parseMine } from '../lib/shinbun';
 import { hangIssue } from '../lib/shinbun/draw';
 import { ISSUES } from '../lib/shinbun/issues';
 import { loadDecisions } from '../lib/shinbun/load';
+
+/** From the short list of the build; from the programme itself only when that list has run out. */
+async function onTheRadio(signal: AbortSignal): Promise<OnAir | undefined> {
+  const sec = Date.now() / 1000;
+  try {
+    const res = await fetch(`${import.meta.env.BASE_URL}radio-now.json`, { signal });
+    const now = res.ok ? onAir((await res.json()) as NowList, sec) : undefined;
+    if (now) return now;
+    const { slotNumber, slotOf } = await import('../lib/radio/schedule');
+    return slotOf(slotNumber(sec));
+  } catch {
+    return undefined;
+  }
+}
 
 /** 「毎日かわるもの」 on the home page: what is on now, on each of the four cards. */
 export function fillToday(signal: AbortSignal): void {
@@ -19,15 +32,13 @@ export function fillToday(signal: AbortSignal): void {
   };
 
   const radio = card('radio');
-  if (radio) {
-    const sec = Date.now() / 1000;
-    const now = slotOf(slotNumber(sec));
-    const story = airing(jst(sec).ymd);
-    put(radio, now.title === now.corner ? now.corner : now.title, story ? `毎時48分は「${story.serial.title}」第${story.n}回` : '放送中。だれが聞いても、同じ話');
+  if (radio) void onTheRadio(signal).then((now) => {
+    if (!now || signal.aborted) return;
+    put(radio, now.title, now.story ? `毎時48分は${now.story}` : '放送中。だれが聞いても、同じ話');
     const canvas = radio.querySelector<HTMLCanvasElement>('[data-td-town]')!;
     const ctx = canvas.getContext('2d');
-    if (ctx) drawTown(ctx, canvas.width, canvas.height, sec, now, false, true);
-  }
+    if (ctx) drawTown(ctx, canvas.width, canvas.height, Date.now() / 1000, { ...now, lines: [] }, false, true);
+  });
 
   const diary = card('diary');
   if (diary) {

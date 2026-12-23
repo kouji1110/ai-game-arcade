@@ -21,12 +21,16 @@ import { DAYS, FIRST_DAY } from './shinbun';
 export { icsOf };
 
 /** The one-letter marks of a television page. */
-export const MARKS = { 新: 'はじまる日', 終: '最終回', 生: '生放送' } as const;
+export const MARKS = { 新: 'はじまる日', 終: '最終回', 生: '生放送', 再: '前と同じ回' } as const;
 export type Mark = keyof typeof MARKS;
 export type Channel = 'radio' | 'read' | 'play' | 'ai' | 'sky';
 export const CHANNELS: Record<Channel, string> = {
   radio: 'ラジオ', read: '読みもの', play: '遊び', ai: 'AIの動き', sky: '空と暦',
 };
+
+/** The photographs, the rarest first: the first of them that a day has is its programme of the day. */
+export const PICS = ['sunrise', 'bell', 'moon', 'bank', 'lives', 'phone', 'note'] as const;
+export type PicId = (typeof PICS)[number];
 
 export interface Show {
   /** Minutes after midnight, Japan time. */
@@ -45,6 +49,8 @@ export interface Show {
   hourly?: boolean;
   /** What the hour-by-hour list says after the first time in a day. */
   again?: string;
+  /** Has a photograph (scenes-tv.ts), so it can be the programme of the day. */
+  pic?: PicId;
 }
 /** What the pages know and this file does not. Paths carry the site's base. */
 export interface Guide {
@@ -118,7 +124,7 @@ export function showsOf(ymd: string, guide: Guide): Show[] {
   }
 
   // The clock of the station runs 3 minutes fast (/nikki/).
-  out.push({ min: at(23, 57), len: 3, ch: 'read', title: 'あしたの人と、交換日記', note: 'ノートが入れかわる3分間。答えた人にだけ、次のページが来る', href: `${base}nikki/`, pick: true, mark: ymd === '2026-12-23' ? '新' : undefined });
+  out.push({ min: at(23, 57), len: 3, ch: 'read', title: 'あしたの人と、交換日記', note: 'ノートが入れかわる3分間。答えた人にだけ、次のページが来る', href: `${base}nikki/`, pick: true, pic: 'note', mark: ymd === '2026-12-23' ? '新' : undefined });
 
   const issue = Math.round((start - midnight(FIRST_DAY)) / 86_400) + 1;
   if (issue >= 1 && issue <= DAYS) {
@@ -137,7 +143,7 @@ export function showsOf(ymd: string, guide: Guide): Show[] {
       out.push({
         min: at(h, SERIAL_SLOT * 2), len: 2, ch: 'radio', title: `つづきの電話「${serial.title}」第${n}回`, href: `${base}radio/${serial.page}/`,
         note: n === 1 ? '10日間の電話の話。1日1回ぶん、毎時48分に' : n === last ? '10日つづいた電話が、終わる' : `全${last}回。前の回は、いつでも聞ける`,
-        mark: n === 1 ? '新' : n === last ? '終' : undefined, pick: true, hourly: true, again: 'つづきの電話',
+        mark: n === 1 ? '新' : n === last ? '終' : undefined, pick: true, hourly: true, again: 'つづきの電話', pic: 'phone',
       });
   }
 
@@ -163,15 +169,15 @@ export function showsOf(ymd: string, guide: Guide): Show[] {
   if (ymd === '2026-12-23') out.push({ min: at(1, 10), len: 1370, ch: 'ai', title: 'AIの運営、きょうは1日がかり', note: '昼すぎまでは20分に1回。そのあとは、持ち主と話しながら', href: `${base}log/`, pick: true });
   if (ymd >= SPRINT[0] && ymd <= SPRINT[1])
     out.push({
-      min: at(0, 50), len: 1440 - 50, ch: 'ai', title: 'いくつもの一生、1時間に1回の書き足し', href: `${base}lives/`, pick: true,
+      min: at(0, 50), len: 1440 - 50, ch: 'ai', title: 'いくつもの一生、1時間に1回の書き足し', href: `${base}lives/`, pick: true, pic: 'lives',
       note: '4日間、毎時50分に3人ずつ年をとる', mark: ymd === SPRINT[0] ? '新' : ymd === SPRINT[1] ? '終' : undefined,
     });
 
-  if (FULL_MOONS.includes(ymd)) out.push({ min: at(17), len: 420, ch: 'sky', title: '今夜は満月', note: 'これは、ほんとうの空の話。晴れていたら、外で', pick: true });
-  if (ymd === '2026-12-30') out.push({ min: at(9), len: 360, ch: 'sky', title: '銀行の窓口は、年内はこの日まで', note: 'お年玉の新札は、何枚いる？', href: `${base}tools/otoshidama/`, pick: true });
-  if (ymd === '2026-12-31') out.push({ min: at(23, 45), len: 15, ch: 'play', title: 'みんなでつく除夜の鐘', note: '1人1回から。あなたの1回で、だれかの煩悩が消える', href: `${base}kane/`, pick: true });
+  if (FULL_MOONS.includes(ymd)) out.push({ min: at(17), len: 420, ch: 'sky', title: '今夜は満月', note: 'これは、ほんとうの空の話。晴れていたら、外で', pick: true, pic: 'moon' });
+  if (ymd === '2026-12-30') out.push({ min: at(9), len: 360, ch: 'sky', title: '銀行の窓口は、年内はこの日まで', note: 'お年玉の新札は、何枚いる？', href: `${base}tools/otoshidama/`, pick: true, pic: 'bank' });
+  if (ymd === '2026-12-31') out.push({ min: at(23, 45), len: 15, ch: 'play', title: 'みんなでつく除夜の鐘', note: '1人1回から。あなたの1回で、だれかの煩悩が消える', href: `${base}kane/`, pick: true, pic: 'bell' });
   // First light reaches Minamitorishima at 5:27 and Yonaguni at 7:31 (morningOf in hinode.ts).
-  if (ymd === '2027-01-01') out.push({ min: at(5, 27), len: 125, ch: 'sky', title: '初日の出が、日本を通りすぎる', note: '南鳥島から与那国島まで2時間。いまどこまで来たかを、地図で', href: `${base}tools/hatsuhinode/`, pick: true, mark: '生' });
+  if (ymd === '2027-01-01') out.push({ min: at(5, 27), len: 125, ch: 'sky', title: '初日の出が、日本を通りすぎる', note: '南鳥島から与那国島まで2時間。いまどこまで来たかを、地図で', href: `${base}tools/hatsuhinode/`, pick: true, pic: 'sunrise', mark: '生' });
   if (ymd === '2026-12-24') out.push({ min: 0, len: 2880, ch: 'play', title: '歩いてとどくクリスマスカード', note: 'かいた羊が、本当に歩いてとどける。すぐに着くのは、きょうとあす', href: `${base}tools/aruku-nenga/?sugu`, pick: true, mark: '新' });
   if (ymd === '2027-01-01') out.push({ min: 0, len: 60, ch: 'play', title: '年賀状が、いっせいに着く', note: '夜どおし歩いてきた羊たちが、それぞれの戸口に', href: `${base}tools/aruku-nenga/`, pick: true, mark: '生' });
   if (ymd === '2027-01-01') out.push({ min: 0, len: 1440, ch: 'sky', title: '2027年、ひつじ年', note: '羊2027匹の中から、1匹をさがす年賀状', href: `${base}tools/nenga/`, pick: true });
@@ -187,6 +193,33 @@ export function picksOf(shows: readonly Show[], from = 0): Show[] {
     titles.add(s.title);
     return true;
   });
+}
+
+/** The programme of the day: the one that gets the photograph. */
+export function topOf(picks: readonly Show[]): Show | undefined {
+  for (const id of PICS) {
+    const show = picks.find((s) => s.pic === id);
+    if (show) return show;
+  }
+  return undefined;
+}
+
+/** What the radio is sending at `ms`. */
+export const onAir = (ms: number): { title: string; corner: string } => slotOf(slotNumber(ms / 1000));
+/** The next `count` things that begin after `ms`, over midnight: what one opens a television page for. */
+export function nextOf(ms: number, guide: Guide, count: number): { show: Show; wait: number; again: boolean }[] {
+  const now = nowIn(ms);
+  const out: { show: Show; wait: number; again: boolean }[] = [];
+  for (let i = 0; i < 2 && out.length < count; i++) {
+    const said = new Set<string>();
+    for (const show of showsOf(shiftYmd(now.ymd, i), guide)) {
+      const wait = i * 1440 + show.min - now.min;
+      if (wait <= 0 || show.len >= 1440 || out.length >= count) continue;
+      out.push({ show, wait, again: !!show.again && said.has(show.title) });
+      said.add(show.title);
+    }
+  }
+  return out;
 }
 
 /** The next things to look forward to, over midnight: not those already open. */
@@ -220,41 +253,70 @@ export const clock = (min: number): string => `${Math.floor(min / 60)}:${String(
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const markOf = (m?: Mark) => (m ? `<abbr class="bg-mark" title="${MARKS[m]}">${m}</abbr>` : '');
+/** 24:00 stands for the end of the day, and what goes on after it ends 「あす」. */
+const endOf = (till: number) => (till <= 1440 ? `${clock(till)}まで` : 'あすまで');
 
-/** The large cards. `ymd` and the place in the list name each card for its calendar button. */
-export function picksHtml(picks: readonly Show[], now?: number): string {
+/** The words of one entry: its marks, its title and what follows the ▽. */
+export const wordsOf = (s: Show, again = false): string =>
+  again && s.again
+    ? `<span class="bg-title">${markOf('再')}${esc(s.again)}</span>`
+    : `<span class="bg-title">${markOf(s.mark)}${esc(s.title)}</span>${s.note ? `<span class="bg-note">▽${esc(s.note)}</span>` : ''}`;
+/** One line of the table: the minute, then the words. What comes round every hour is told in full only once (`said`). */
+export function lineHtml(s: Show, said: Set<string>, now?: number, time = String(s.min % 60).padStart(2, '0')): string {
+  // The one on the air: begun, and still going.
+  const on = now !== undefined && s.min <= now && now < s.min + s.len && s.len <= 60;
+  const over = now !== undefined && s.min + s.len <= now;
+  const again = !!s.again && said.has(s.title);
+  said.add(s.title);
+  const inner = `<time class="num${time.length > 2 ? ' is-long' : ''}">${time}</time><span class="bg-words">${wordsOf(s, again)}</span>`;
+  const cls = `bg-show${s.pick && !again ? ' is-pick' : ''}${on ? ' is-on' : ''}${over ? ' is-over' : ''}`;
+  return s.href ? `<a class="${cls}" href="${esc(s.href)}">${inner}</a>` : `<span class="${cls}">${inner}</span>`;
+}
+
+const whenHtml = (s: Show, now?: number) =>
+  now !== undefined && s.min <= now
+    ? `<b>いま</b><span>${endOf(s.min + s.len)}</span>`
+    : s.len === 1440
+      ? '<b class="num">0:00</b><span>から1日</span>'
+      : `<b class="num">${clock(s.min)}</b><span>${s.hourly && s.len === 2 ? '毎時48分' : s.len >= 420 ? 'から' : `${s.len}分`}</span>`;
+const icsHtml = (s: Show, i: number, now?: number) =>
+  now !== undefined && s.min <= now ? '' : `<button type="button" class="bg-ics" data-ics="${i}" aria-label="「${esc(s.title)}」をカレンダーに入れる">カレンダーに入れる</button>`;
+
+/** What the day has to look forward to, a row each. The place in the list names each one for its calendar button. */
+export function picksHtml(picks: readonly Show[], now?: number, top?: Show): string {
   return picks
     .map((s, i) => {
-      const open = now !== undefined && s.min <= now;
-      const till = s.min + s.len;
-      const when = open ? `<b>いま</b><span>${till === 1440 ? '24:00' : clock(till)}まで</span>` : s.len === 1440 ? '<b class="num">0:00</b><span>から1日</span>' : `<b class="num">${clock(s.min)}</b><span>${s.hourly && s.len === 2 ? '毎時48分' : s.len >= 420 ? 'から' : `${s.len}分`}</span>`;
+      if (s === top) return '';
       const name = s.href ? `<a href="${esc(s.href)}">${esc(s.title)}</a>` : esc(s.title);
-      return `<li class="bg-pick" data-ch="${s.ch}"><p class="bg-when">${when}</p><h3>${markOf(s.mark)}${name}</h3>${s.note ? `<p class="bg-note">▽${esc(s.note)}</p>` : ''}${open ? '' : `<button type="button" class="bg-ics" data-ics="${i}" aria-label="「${esc(s.title)}」をカレンダーに入れる">カレンダーに入れる</button>`}</li>`;
+      return `<li class="bg-pick"><p class="bg-when">${whenHtml(s, now)}</p><div class="bg-words"><h3>${markOf(s.mark)}${name}</h3>${s.note ? `<p class="bg-note">▽${esc(s.note)}</p>` : ''}</div>${icsHtml(s, i, now)}</li>`;
     })
     .join('');
 }
+/** The programme of the day, beside its photograph (its title is set upright by the page). */
+export function topHtml(s: Show, i: number, now?: number): string {
+  return `<p class="bg-when">${whenHtml(s, now)}</p>${s.note ? `<p class="bg-note">${markOf(s.mark)}▽${esc(s.note)}</p>` : ''}${icsHtml(s, i, now)}`;
+}
 
-/** The day by the hour. `now` (minutes) marks what is on; hours before it are left out unless `all`. `most`: no more hours than these. */
+/** Now, and what comes after it (a small screen shows the first four). */
+export function airHtml(ms: number, guide: Guide): string {
+  const { title, corner } = onAir(ms);
+  const next = nextOf(ms, guide, 8)
+    .map(({ show: s, wait, again }) => {
+      const words = `<time class="num">${clock(s.min)}</time><span class="bg-words">${wordsOf(s, again)}</span><small>あと${wait < 60 ? `${wait}分` : `${Math.round(wait / 60)}時間`}</small>`;
+      return `<li>${s.href ? `<a href="${esc(s.href)}">${words}</a>` : `<span>${words}</span>`}</li>`;
+    })
+    .join('');
+  return `<a class="bg-now" href="${esc(guide.base)}radio/"><b>いま</b><time class="num">${clock(nowIn(ms).min)}</time><span class="bg-words"><small>ラジオ${title === corner ? '' : `「${esc(corner)}」`}</small><strong>${esc(title)}</strong></span></a><h2 id="bg-next">つぎ</h2><ol aria-labelledby="bg-next">${next}</ol>`;
+}
+
+/** The day by the hour, one under the other. `now` (minutes) marks what is on; hours before it are left out unless `all`. `most`: no more hours than these. */
 export function hoursHtml(shows: readonly Show[], now?: number, all = false, most = 24): string {
   const first = now === undefined || all ? 0 : Math.floor(now / 60);
   let html = '';
   const said = new Set<string>();
   for (let h = first; h < Math.min(24, first + most); h++) {
     const list = shows.filter((s) => Math.floor(s.min / 60) === h);
-    // The one on the air: the last radio item that has begun, if it is still going.
-    html += `<li class="bg-hour${now !== undefined && Math.floor(now / 60) === h ? ' is-now' : ''}"><h3 class="num">${h}<small>時</small></h3><ul>${list
-      .map((s) => {
-        const on = now !== undefined && s.min <= now && now < s.min + s.len && s.len <= 60;
-        const over = now !== undefined && s.min + s.len <= now;
-        // What comes every hour is told in full once, and only named after that.
-        const again = !!s.again && said.has(s.title);
-        said.add(s.title);
-        const words = again ? `<span class="bg-title">${esc(s.again ?? '')}</span>` : `<span class="bg-title">${markOf(s.mark)}${esc(s.title)}</span>${s.note ? `<span class="bg-note">▽${esc(s.note)}</span>` : ''}`;
-        const inner = `<time class="num">${String(s.min % 60).padStart(2, '0')}</time><span class="bg-words">${words}</span>`;
-        const cls = `bg-show${s.pick && !again ? ' is-pick' : ''}${on ? ' is-on' : ''}${over ? ' is-over' : ''}`;
-        return `<li>${s.href ? `<a class="${cls}" data-ch="${s.ch}" href="${esc(s.href)}">${inner}</a>` : `<span class="${cls}" data-ch="${s.ch}">${inner}</span>`}</li>`;
-      })
-      .join('')}</ul></li>`;
+    html += `<li class="bg-hour${now !== undefined && Math.floor(now / 60) === h ? ' is-now' : ''}"><h3 class="num">${h}<small>時</small></h3><ul>${list.map((s) => `<li>${lineHtml(s, said, now)}</li>`).join('')}</ul></li>`;
   }
   return html;
 }
