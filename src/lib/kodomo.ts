@@ -18,8 +18,8 @@ export interface KidsGuide {
 export const KIDS_GUIDES: Readonly<Record<string, KidsGuide>> = {
   yomawari: { howto: 'カチ！と たたくと、まどに あかりが ついて、だれかが でてくるよ。', gesture: 'tap2', gestureLabel: 'トン トン' },
   takoage: { howto: 'おすと たこが あがるよ。あかくなったら はなそう。', gesture: 'hold', gestureLabel: 'おしたまま' },
-  'poi-ichimai': { howto: 'ゆびで ポイを しずめて、はなすと きんぎょを すくえるよ。', gesture: 'dip', gestureLabel: 'しずめて はなす' },
-  'oyasumi-danchi': { howto: 'あくびを した まどを トンと おすと、でんきが きえるよ。', gesture: 'tap2', gestureLabel: 'あくびしたら トン' },
+  'poi-ichimai': { howto: 'きんぎょを おして、はなすと すくえるよ。かみに きんぎょの あとが つくよ。', gesture: 'dip', gestureLabel: 'おして はなす' },
+  'oyasumi-danchi': { howto: 'まどを トンと おすと、あくびが となりに うつって、ねむるよ。', gesture: 'tap2', gestureLabel: 'トン' },
   'engawa-ohajiki': { howto: 'おはじきを うしろへ ひっぱって、はなすと とんでいくよ。', gesture: 'pull', gestureLabel: 'ひっぱって はなす' },
 };
 

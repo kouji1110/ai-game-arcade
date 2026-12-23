@@ -247,6 +247,7 @@
 }
 
 .art-stage {
+  scroll-margin-top: 128px;
   width: min(100%, calc(max(240px, 100svh - 300px) * var(--arw) / var(--arh)));
   aspect-ratio: var(--ar);
   border-radius: 8px;

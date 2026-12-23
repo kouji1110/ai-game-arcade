@@ -59,7 +59,7 @@
     if (cols.some((d) => d.list.some((b) => b.mark === 'school'))) legend.push('※印は、学校がある日だけ走ります。');
     if (stop.line.winterCut > 0 && stop.at >= stop.line.winterCut) legend.push('12月〜3月は、すべて運休します。');
     legend.push('12月30日〜1月3日は、日曜・祝日と同じです。');
-    const foot = 44 + legend.length * 36, most = cols.map((d) => Math.max(2.2, ...hours.map((h) => d.list.filter((b) => Math.floor(b.t / 60) === h).length))), sum = most.reduce((a, b) => a + b, 0);
+    const foot = 50 + legend.length * 38, most = cols.map((d) => Math.max(2.2, ...hours.map((h) => d.list.filter((b) => Math.floor(b.t / 60) === h).length))), sum = most.reduce((a, b) => a + b, 0);
     const width = W - X * 2 - HOUR, rowH = Math.min(92, (H - TOP - 56 - foot) / Math.max(1, hours.length)); let x = X + HOUR; const cells = [];
     cols.forEach((d, i) => { d.x = x; d.w = (width * most[i]) / sum; x += d.w; d.size = Math.min(38, rowH * 0.72, (d.w - 10) / Math.ceil(most[i]) / 1.42); hours.forEach((h, row) => { d.list.filter((b) => Math.floor(b.t / 60) === h).forEach((b, k, all) => { const step = Math.min(d.size * 1.95, (d.w - 8) / all.length); cells.push({ key: `${d.id}-${b.trip}`, day: d.id, name: d.name, trip: b.trip, t: b.t, mark: b.mark, x: d.x + 8 + step * (k + 0.42), y: TOP + 56 + rowH * (row + 0.5), size: d.size, last: b === d.list.at(-1) }); }); }); });
     return (stop.layout = { cols, hours, legend, foot, rowH, cells });
@@ -91,21 +91,21 @@
       if (on || coming) { c.fillStyle = on ? '#ffe500' : 'rgba(0,0,0,0)'; c.strokeStyle = on ? '#14161a' : red; c.lineWidth = 3; c.beginPath(); c.arc(q.x, q.y, q.size * 0.86, 0, 7); c.fill(); c.stroke(); }
       text(String(q.t % 60).padStart(2, '0'), q.x, q.y + q.size * 0.36, q.size, q.last ? red : ink, q.last ? 800 : 600, 'center'); if (q.mark) text(q.mark === 'short' ? '○' : '※', q.x + q.size * 0.58, q.y - q.size * 0.08, q.size * 0.62, ink, 700);
     }
-    legend.concat(`赤い字は最終。${stop.line.revised}年4月1日 改正`).slice(-4).forEach((t, i) => text(t, X + 4, H - foot + 34 + i * 34, 25, '#4a463e', 500, 'left', W - X * 2));
-    papers(c, stop, bottom, foot);
+    legend.concat(`赤い字は最終。${stop.line.revised}年4月1日 改正`).slice(-4).forEach((t, i) => text(t, X + 4, H - foot + 38 + i * 38, 30, '#4a463e', 500, 'left', W - X * 2));
   }
 
-  /** Papers taped on, where no number is under them. */
-  function papers(c, stop, bottom, foot) {
-    const room = H - foot - bottom; if (room < 150 || !stop.notes.length) return;
-    const r = mulberry32(stop.number * 31), k = Math.min(1, room / 250), n = Math.min(stop.notes.length, 2);
+  /** The papers taped to the plate, large enough to be read. */
+  function drawPapers(c, stop) {
+    const r = mulberry32(stop.number * 31), n = Math.min(stop.notes.length, 3);
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = stop.line.city.color; c.fillRect(0, 0, W, H); c.fillStyle = '#e4dfd0'; c.fillRect(24, 156, W - 48, H - 180); c.fillStyle = 'rgba(40,36,28,0.06)'; for (let i = 0; i < 9; i++) c.fillRect(24, 200 + i * 108, W - 48, 54);
+    c.fillStyle = '#fff'; c.font = `800 46px ${SANS}`; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(stop.name, 34, 98, 580);
     stop.notes.slice(0, n).forEach((q, i) => {
-      const size = 27, w = Math.min(420, Math.max(...q.lines.map((l) => [...l].length)) * size + 44), h = 40 + (q.title ? 46 : 0) + q.lines.length * 39; c.save(); c.translate(W * (n === 1 ? 0.5 : i ? 0.74 : 0.27), bottom + room / 2); c.rotate((r() - 0.5) * 0.1); c.scale(k, k); c.translate(-w / 2, -h / 2);
+      const size = 27, w = Math.min(420, Math.max(...q.lines.map((l) => [...l].length)) * size + 44), h = 40 + (q.title ? 46 : 0) + q.lines.length * 39; c.save(); const k = Math.min(2, 780 / w, (900 / n) / h); c.translate(W / 2 + (n > 1 ? (i % 2 ? 24 : -24) : 0), 156 + (H - 180) * ((i + 0.5) / n)); c.rotate((i % 2 ? 1 : -1) * (0.012 + r() * 0.03)); c.scale(k, k); c.translate(-w / 2, -h / 2);
       c.fillStyle = 'rgba(20,18,12,0.16)'; c.fillRect(4, 6, w, h); c.fillStyle = q.color ?? '#fdfaf1'; c.fillRect(0, 0, w, h); c.fillStyle = q.ink ?? '#26231e'; c.textAlign = 'left'; let y = 46; if (q.title) { c.font = `800 30px ${SANS}`; c.textAlign = 'center'; c.fillText(q.title, w / 2, y); c.textAlign = 'left'; y += 44; }
       for (const l of q.lines) { if (q.handwritten) { let x = 22; for (const ch of l) { c.save(); c.translate(x, y + (r() - 0.5) * 4); c.rotate((r() - 0.5) * 0.14); c.font = `600 ${size * (0.94 + r() * 0.12)}px "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif`; c.fillText(ch, 0, 0); x += c.measureText(ch).width; c.restore(); } } else { c.font = `500 ${size}px ${SANS}`; c.fillText(l, 22, y, w - 40); } y += 39; }
       c.fillStyle = 'rgba(222,212,176,0.8)'; for (const [x, a] of [[6, -0.7], [w - 6, 0.7]]) { c.save(); c.translate(x, 6); c.rotate(a); c.fillRect(-28, -10, 56, 20); c.restore(); } c.restore();
     });
   }
 
-  globalThis.TEIRYUJO_BOARD = { calendar, plan, drawBoard, hitBoard, layout };
+  globalThis.TEIRYUJO_BOARD = { calendar, plan, drawBoard, drawPapers, hitBoard, layout };
 })();

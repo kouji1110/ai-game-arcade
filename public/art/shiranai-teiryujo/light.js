@@ -63,7 +63,7 @@
       const g = c.createLinearGradient(0, 0, 0, HORIZON + 10); g.addColorStop(0, top); g.addColorStop(0.55, mid); g.addColorStop(1, low); c.fillStyle = g; c.fillRect(0, 0, W, H);
       const dim = smooth(-5, -13, sun.alt) * (1 - grey);
       if (dim > 0.02) { const s = mulberry32(77); for (let i = 0; i < 230; i++) { const x = s() * W, y = Math.pow(s(), 1.3) * 520, m = Math.pow(s(), 3); c.globalAlpha = dim * (0.25 + m * 0.75); c.fillStyle = s() < 0.2 ? '#ffe9c9' : '#eef3ff'; c.beginPath(); c.arc(x, y, 0.7 + m * 1.5, 0, 7); c.fill(); } c.globalAlpha = 1; }
-      const at = (o) => [W / 2 + (o.az / 90) * 540, HORIZON - o.alt * 8.6];
+      const at = (o) => [W / 2 + (o.az / 90) * 540, HORIZON - 470 * (o.alt > 0 ? 1 - Math.exp(-o.alt / 38) : o.alt / 38)];
       if (sun.alt > -6 && Math.abs(sun.az) < 120) {
         const [x, y] = at(sun), low2 = 1 - smooth(4, 30, sun.alt), q = c.createRadialGradient(x, y, 0, x, y, 420), hot = mix('#fff6dc', '#ffb066', low2);
         q.addColorStop(0, hot); q.addColorStop(0.16, hot + '88'); q.addColorStop(1, hot + '00'); c.globalAlpha = (0.35 + low2 * 0.4) * (1 - grey) * smooth(-6, 0, sun.alt); c.fillStyle = q; c.fillRect(0, 0, W, H); c.globalAlpha = 1 - grey * 0.85; c.fillStyle = mix('#fffdf2', '#ffdf9e', low2); c.beginPath(); c.arc(x, y, 23, 0, 7); c.fill(); c.globalAlpha = 1;

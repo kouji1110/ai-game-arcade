@@ -172,8 +172,18 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
     });
     // A tap on the resting picture says the same as the button; a swipe is no click, so it still scrolls.
     if (matchMedia('(hover: none) and (pointer: coarse)').matches) {
-      stage?.addEventListener('click', () => {
-        if (!stage.classList.contains('touching')) touchBtn?.click();
+      stage?.addEventListener('click', (e) => {
+        if (stage.classList.contains('touching')) return;
+        touchBtn?.click();
+        // The tap that wakes the picture also does what it was meant for.
+        const doc = frame?.contentDocument;
+        const view = frame?.contentWindow as (Window & typeof globalThis) | null | undefined;
+        if (!doc || !view || !frame) return;
+        const box = frame.getBoundingClientRect();
+        const at = { clientX: e.clientX - box.left, clientY: e.clientY - box.top, bubbles: true, pointerId: 1, pointerType: 'touch', isPrimary: true };
+        const el = doc.elementFromPoint(at.clientX, at.clientY);
+        for (const type of ['pointerdown', 'pointerup']) el?.dispatchEvent(new view.PointerEvent(type, at));
+        el?.dispatchEvent(new view.MouseEvent('click', at));
       });
     }
 
@@ -209,9 +219,19 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
     }
 
     show(seed, false);
-    reprint?.addEventListener('click', () => show(another(), true));
+    /** On a phone the buttons stand below the picture: go back up to see what has changed. */
+    const look = () => {
+      if (stage && stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    reprint?.addEventListener('click', () => {
+      show(another(), true);
+      look();
+    });
     for (const button of document.querySelectorAll<HTMLButtonElement>('.seed-step')) {
-      button.addEventListener('click', () => show(stepSeed(seed, Number(button.dataset.by)), true));
+      button.addEventListener('click', () => {
+        show(stepSeed(seed, Number(button.dataset.by)), true);
+        look();
+      });
     }
     for (const link of document.querySelectorAll<HTMLAnchorElement>('.art-lives-seed')) {
       link.addEventListener('click', (e) => {

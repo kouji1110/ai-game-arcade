@@ -24,6 +24,7 @@
 <button class="b" id="skip" type="button">早送り</button>
 <button class="b w" id="table" type="button">時刻表</button>
 <button class="b k" id="back" type="button" hidden>いまへもどる</button>
+<button class="b w" id="paper" type="button" hidden>はり紙を読む</button>
 <script src="lines.js"></script>
 <script src="kit.js"></script>
 <script src="places.js"></script>
@@ -39,7 +40,7 @@
   const { build, sheet, W, FEET, POLE } = globalThis.TEIRYUJO_SCENE;
   const { person, callOf, bus, SIZE } = globalThis.TEIRYUJO_PEOPLE;
   const { painter, smooth } = globalThis.TEIRYUJO_LIGHT;
-  const { calendar, plan, drawBoard, hitBoard } = globalThis.TEIRYUJO_BOARD;
+  const { calendar, plan, drawBoard, drawPapers, hitBoard } = globalThis.TEIRYUJO_BOARD;
   const H = 1200, SCENE = 960, MIN = 60000, DAY = 86400000;
 
   const params = new URLSearchParams(location.search);
@@ -198,7 +199,7 @@
   let board = null, timer = 0, raf = 0, seen = true, last = 0, fresh = true, told = 0;
   function tick(t) {
     raf = 0; if (!seen || document.hidden) return;
-    if (board) { drawBoard(ctx, stop, board, now(), timetable); again(1000); return; }
+    if (board) { if (board.papers) drawPapers(ctx, stop); else { drawBoard(ctx, stop, board, now(), timetable); again(1000); } return; }
     if (t - last < 30 && !still) { raf = requestAnimationFrame(tick); return; } last = t;
     if (fly) { if (t - fly.seen > 60 && fly.seen) fly.slow++; fly.seen = t; if (fly.slow === 3 && paint === fine) paint = coarse ??= painter(0.6); }
     const ms = fly ? flying(t) : now(); if (!fly && paint !== fine) { paint = fine; litAt = 0; }
@@ -216,19 +217,21 @@
   function buttons() {
     const s = Math.min(innerWidth / W, innerHeight / H), x = (innerWidth - W * s) / 2, y = (innerHeight - H * s) / 2, ms = now();
     const put = (el, a, b, w, h) => { el.style.left = `${x + a * s}px`; el.style.top = `${y + b * s}px`; el.style.width = `${w * s}px`; el.style.height = `${h * s}px`; el.style.fontSize = `${36 * s}px`; };
-    if (board) { put($('table'), 640, 30, 228, 104); $('table').textContent = 'とじる'; $('skip').hidden = $('back').hidden = true; $('table').hidden = false; return; }
+    if (board) { put($('table'), 640, 30, 228, 104); $('table').textContent = 'とじる'; $('skip').hidden = $('back').hidden = $('paper').hidden = true; $('table').hidden = false; return; }
     put($('skip'), 570, 976, 298, 104); put($('table'), 570, 1088, 298, 104); put($('back'), 570, 24, 306, 104);
     $('table').textContent = '時刻表'; $('table').hidden = stop.last; $('skip').hidden = still || !timetable.next(ms + 20000); $('skip').disabled = !!fly; $('back').hidden = still || !!fly || Math.abs(offset) < 2000 || Number.isFinite(asked);
+    put($('paper'), 34, 88, 270, 104); $('paper').hidden = still || !!fly || !stop.notes.length;
     if (still) $('table').hidden = true;
   }
   $('skip').addEventListener('click', () => { const b = timetable.next(now() + 12000); if (b && !fly) flyTo(b.at - 9000); });
   $('back').addEventListener('click', () => { offset = 0; litAt = 0; wake(); });
+  $('paper').addEventListener('click', () => { board = { papers: true }; drawn = ''; wake(); buttons(); });
   $('table').addEventListener('click', () => { board = board ? null : { pick: null }; drawn = ''; wake(); buttons(); });
   const point = (e) => { const s = Math.min(innerWidth / W, innerHeight / H); return [(e.clientX - (innerWidth - W * s) / 2) / s, (e.clientY - (innerHeight - H * s) / 2) / s]; };
   const pickAt = (e) => { const hit = hitBoard(stop, ...point(e)); if (hit?.key !== board.pick?.key) { board.pick = hit; wake(); } };
   let down = false;
-  canvas.addEventListener('pointerdown', (e) => { if (!board) return; down = true; pickAt(e); });
-  canvas.addEventListener('pointermove', (e) => { if (board && (down || e.pointerType === 'mouse')) pickAt(e); });
+  canvas.addEventListener('pointerdown', (e) => { if (!board || board.papers) return; down = true; pickAt(e); });
+  canvas.addEventListener('pointermove', (e) => { if (board && !board.papers && (down || e.pointerType === 'mouse')) pickAt(e); });
   addEventListener('pointerup', () => { if (!board || !down) return; down = false; const p = board.pick; if (!p) return; const b = timetable.nextOf(now(), p.day, p.trip); if (b) { board = null; drawn = ''; flyTo(b.at - 9000); buttons(); } });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && board) { board = null; drawn = ''; wake(); buttons(); } });
   addEventListener('resize', () => { buttons(); wake(); });

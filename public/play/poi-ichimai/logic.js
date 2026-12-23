@@ -1,0 +1,611 @@
+/*
+ * 「ポイ一枚」の計算。画面のことは何も知らない。
+ * 紙は、金魚がのった形にぬれる。ぬれた所は弱く、水は繊維にそってにじんでいく。
+ * 弱い所に大きくかかってのった金魚は、自分の形に紙をやぶって逃げる。
+ * だから、1枚の紙に何匹のせられるかは、のせる場所と、向きと、急ぎ方で決まる。
+ */
+export const R = 100; // 紙の半径。長さはぜんぶ、これが基準
+export const RIM = 9; // 枠の太さ
+export const N = 128; // 紙のます目（1辺）
+export const CELL = (2 * R) / N;
+export const LIMIT = 0.84; // これより支えが弱いと、やぶれる
+const HOLD_IN = 0.45; // 体のこれだけが枠の中にないと、すべり落ちる（尾は枠にかけられる）
+const STAY = 0.26; // 紙が吸ったまま、もう動かない水
+const FLOW = 0.7; // 水が動く速さ
+export const KIDS_GOAL = 10; // こども向け: これだけすくったら、おしまい
+
+export function rng(seed) {
+  let a = (seed * 2654435761) >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+
+/* ---- 金魚 ---- */
+/** len: 口から尾の先まで、fat: 胴の半分の幅、tail: 尾の長さ（len のうち）、fan: 尾のひろがり、speed: 泳ぐ速さ */
+export const KINDS = {
+  koaka: { name: '小赤', len: 78, fat: 11.5, tail: 0.36, fan: 17, lobes: 2, speed: 30 },
+  sarasa: { name: '更紗', len: 88, fat: 13.5, tail: 0.38, fan: 21, lobes: 2, speed: 27 },
+  ryukin: { name: '琉金', len: 104, fat: 19, tail: 0.46, fan: 32, lobes: 4, speed: 20 },
+  demekin: { name: '出目金', len: 96, fat: 20, tail: 0.42, fan: 29, lobes: 4, speed: 17, eyes: true },
+  kin: { name: '山吹', len: 80, fat: 11.5, tail: 0.4, fan: 19, lobes: 2, speed: 46 },
+};
+export const isBig = (kind) => KINDS[kind].len > 90;
+const PROFILE = [0.3, 0.72, 0.94, 1, 0.97, 0.86, 0.68, 0.47, 0.3, 0.2]; // 口から尾のつけ根まで、胴の幅
+const FORK = [[0, -0.16], [0.3, -0.42], [0.68, -0.86], [1, -1], [0.84, -0.5], [0.62, 0], [0.84, 0.5], [1, 1], [0.68, 0.86], [0.3, 0.42], [0, 0.16]];
+const VEIL = [[0, -0.16], [0.18, -0.55], [0.5, -0.98], [0.86, -1], [0.72, -0.66], [0.98, -0.56], [0.96, -0.3], [0.68, 0], [0.96, 0.3], [0.98, 0.56], [0.72, 0.66], [0.86, 1], [0.5, 0.98], [0.18, 0.55], [0, 0.16]];
+
+/** 角をけずって、なめらかにする。 */
+function round(pts, times = 2) {
+  let p = pts;
+  for (let k = 0; k < times; k++) {
+    const q = [];
+    for (let i = 0; i < p.length; i++) {
+      const [ax, ay] = p[i];
+      const [bx, by] = p[(i + 1) % p.length];
+      q.push([ax * 0.75 + bx * 0.25, ay * 0.75 + by * 0.25], [ax * 0.25 + bx * 0.75, ay * 0.25 + by * 0.75]);
+    }
+    p = q;
+  }
+  return p;
+}
+/**
+ * いまの姿。胴は背骨にそって曲がり、尾は遅れてついてくる。
+ * かくときも、紙につく跡も、この同じ形を使う。
+ */
+export function skin(f) {
+  const k = KINDS[f.kind];
+  const L = k.len * f.size;
+  const bodyL = L * (1 - k.tail);
+  const tailL = L * k.tail;
+  const cos = Math.cos(f.a);
+  const sin = Math.sin(f.a);
+  const nose = bodyL * 0.56;
+  const wag = f.wag * L;
+  /** 背骨の上の点。d: 口からの長さ */
+  const spine = (d) => {
+    const u = d / L;
+    return -(wag * u * u * Math.sin(f.phase - u * 4.2) + f.bend * L * u * u);
+  };
+  const put = (d, side) => {
+    const e = 0.5;
+    const slope = (spine(d + e) - spine(d - e)) / (2 * e);
+    const n = 1 / Math.sqrt(1 + slope * slope);
+    const x = nose - d + side * slope * n;
+    const y = spine(d) + side * n;
+    return [f.x + x * cos - y * sin, f.y + x * sin + y * cos];
+  };
+  const fat = k.fat * f.size;
+  const left = [];
+  const right = [];
+  PROFILE.forEach((w, i) => {
+    const d = (i / (PROFILE.length - 1)) * bodyL;
+    left.push(put(d, -w * fat));
+    right.push(put(d, w * fat));
+  });
+  const tail = (k.lobes > 2 ? VEIL : FORK).map(([u, v]) => put(bodyL * 0.94 + u * (tailL + bodyL * 0.06), v * k.fan * f.size * (1 + 0.06 * Math.sin(f.phase * 0.5 + v))));
+  const flap = 0.16 * Math.sin(f.phase * 0.8);
+  const fin = (s, d, reach) => [put(bodyL * d, s * fat * 0.7), put(bodyL * (d + 0.06), s * (fat + reach * (0.72 + flap))), put(bodyL * (d + 0.2), s * (fat + reach * (0.98 + flap))), put(bodyL * (d + 0.24), s * (fat + reach * 0.5)), put(bodyL * (d + 0.17), s * fat * 0.7)];
+  const reach = fat * 0.95;
+  const eye = (s) => {
+    const [x, y] = put(bodyL * (k.eyes ? 0.17 : 0.14), s * fat * (k.eyes ? 1.02 : 0.68));
+    return { x, y, r: fat * (k.eyes ? 0.34 : 0.17) };
+  };
+  return {
+    body: round([...left, ...right.reverse()]),
+    tail: round(tail),
+    fins: [round(fin(-1, 0.26, reach)), round(fin(1, 0.26, reach))],
+    eyes: [eye(-1), eye(1)],
+    put: (u, v) => put(u * bodyL, v * fat), // 模様をつける所（口から尾へ0〜1、横は胴の幅で−1〜1）
+    ray: (u, v) => put(bodyL * 0.94 + u * tailL, v * k.fan * f.size),
+    fat,
+  };
+}
+const circle = (e) => Array.from({ length: 8 }, (_, i) => [e.x + Math.cos(i * 0.785) * e.r, e.y + Math.sin(i * 0.785) * e.r]);
+
+const seen = new Int32Array(N * N * 9); // 紙のまわり3枚ぶんのます目。枠にかかった尾も数える
+let pass = 0;
+/** 金魚が、紙のどのます目にのっているか。cells: 紙の上、rest: 枠にのっているか、外へ出ている数 */
+export function lay(f, poi) {
+  const s = skin(f);
+  const polys = [s.body, s.tail, ...s.fins];
+  if (KINDS[f.kind].eyes) polys.push(circle(s.eyes[0]), circle(s.eyes[1]));
+  pass++;
+  const cells = [];
+  let rest = 0;
+  const W = N * 3;
+  for (const p of polys) {
+    let y0 = Infinity;
+    let y1 = -Infinity;
+    const q = p.map(([x, y]) => {
+      const a = (x - poi.x + R * 3) / CELL - 0.5;
+      const b = (y - poi.y + R * 3) / CELL - 0.5;
+      if (b < y0) y0 = b;
+      if (b > y1) y1 = b;
+      return [a, b];
+    });
+    for (let y = Math.max(0, Math.ceil(y0)); y <= Math.min(W - 1, y1); y++) {
+      const xs = [];
+      for (let i = 0; i < q.length; i++) {
+        const [ax, ay] = q[i];
+        const [bx, by] = q[(i + 1) % q.length];
+        if (ay <= y !== by <= y) xs.push(ax + ((y - ay) / (by - ay)) * (bx - ax));
+      }
+      xs.sort((a, b) => a - b);
+      for (let i = 0; i + 1 < xs.length; i += 2)
+        for (let x = Math.max(0, Math.ceil(xs[i])); x <= Math.min(W - 1, xs[i + 1]); x++) {
+          const at = y * W + x;
+          if (seen[at] === pass) continue;
+          seen[at] = pass;
+          const cx = x - N;
+          const cy = y - N;
+          if (cx >= 0 && cy >= 0 && cx < N && cy < N && INSIDE[cy * N + cx]) cells.push(cy * N + cx);
+          else rest++;
+        }
+    }
+  }
+  return { cells, rest, skin: s };
+}
+
+/* ---- 紙 ---- */
+export const INSIDE = new Uint8Array(N * N);
+for (let y = 0; y < N; y++)
+  for (let x = 0; x < N; x++) {
+    const dx = (x + 0.5) * CELL - R;
+    const dy = (y + 0.5) * CELL - R;
+    INSIDE[y * N + x] = dx * dx + dy * dy < R * R ? 1 : 0;
+  }
+const AREA = INSIDE.reduce((a, b) => a + b, 0);
+
+export function newPaper(seed) {
+  const r = rng(seed + 5);
+  // 繊維: 横に長く、すじごとに水の通りやすさがちがう
+  const way = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) {
+    let v = r();
+    for (let x = 0; x < N; x++) {
+      if (r() < 0.07) v = r();
+      way[y * N + x] = 0.35 + v * 1.15;
+    }
+  }
+  return { wet: new Float32Array(N * N), hole: new Uint8Array(N * N), way, flow: new Float32Array(N * N), moving: false, water: 0 };
+}
+/** 紙の強さ。かわいていれば1、しめると3割、ずぶぬれだと1割。穴は0。 */
+export const strength = (w) => (w < 0.05 ? 1 : 0.1 + Math.max(0, 1 - w) * 0.33);
+
+/** ここに、こうのせると、どれだけ支えられるか。 */
+export function hold(paper, laid) {
+  const { cells, rest } = laid;
+  const total = cells.length + rest;
+  let sum = rest;
+  let gap = 0;
+  for (const i of cells) {
+    if (paper.hole[i]) gap++;
+    else sum += strength(paper.wet[i]);
+  }
+  // 体のほとんどが穴の上なら、紙は素通りする
+  return { on: cells.length / total >= HOLD_IN && gap < cells.length * 0.55, hold: sum / total, share: cells.length / total };
+}
+/** やぶれたわけ。いちばん多くかかっていたもの: 跡の上、にじんだ所、穴のふち */
+export function reason(paper, cells) {
+  const n = { ato: 0, mizu: 0, ana: 0 };
+  for (const i of cells) {
+    if (paper.hole[i]) n.ana++;
+    else if (paper.wet[i] >= 0.55) n.ato++;
+    else if (paper.wet[i] >= 0.05) n.mizu++;
+  }
+  return Object.entries(n).sort((a, b) => b[1] - a[1])[0][0];
+}
+/** 金魚の形に、ぬらす。 */
+export function soak(paper, cells) {
+  for (const i of cells) if (!paper.hole[i]) paper.wet[i] = 1;
+  paper.moving = true;
+}
+/** にじむ。水はふえもへりもしない。繊維にそった横のほうが、よく進む。 */
+export function seep(paper, dt) {
+  if (!paper.moving) return;
+  const { wet, hole, way, flow } = paper;
+  flow.fill(0);
+  let moved = 0;
+  const give = (i, j, k) => {
+    if (!INSIDE[j] || hole[j] || hole[i]) return;
+    const d = wet[i] - wet[j];
+    const from = d > 0 ? i : j;
+    const to = d > 0 ? j : i;
+    const free = wet[from] - STAY;
+    if (free <= 0.004) return;
+    const q = Math.min(Math.abs(d) * 0.24, free * 0.24, k * dt * free * way[from] * (0.4 + way[to]));
+    flow[from] -= q;
+    flow[to] += q;
+    moved += q;
+  };
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      const i = y * N + x;
+      if (!INSIDE[i]) continue;
+      if (x + 1 < N) give(i, i + 1, FLOW * 1.5);
+      if (y + 1 < N) give(i, i + N, FLOW * 0.75);
+    }
+  for (let i = 0; i < wet.length; i++) wet[i] += flow[i];
+  paper.moving = moved > 0.02;
+}
+/** 金魚の形に、やぶる。まわりのずぶぬれの所も、いっしょに裂ける。枠から切りはなされた紙は落ちる。 */
+export function tear(paper, cells) {
+  const { wet, hole } = paper;
+  const torn = [];
+  const rip = (i) => {
+    if (hole[i] || !INSIDE[i]) return;
+    hole[i] = 1;
+    wet[i] = 0;
+    torn.push(i);
+  };
+  for (const i of cells) rip(i);
+  let edge = torn.slice();
+  for (let k = 0; k < 4; k++) {
+    const next = [];
+    for (const i of edge)
+      for (const j of [i - 1, i + 1, i - N, i + N])
+        if (INSIDE[j] && !hole[j] && wet[j] > 0.72) {
+          rip(j);
+          next.push(j);
+        }
+    edge = next;
+  }
+  // 裂け目は水を吸っている
+  for (const i of torn) for (const j of [i - 1, i + 1, i - N, i + N]) if (INSIDE[j] && !hole[j]) wet[j] = Math.max(wet[j], 0.85);
+  // 枠につながっているか
+  const joined = new Uint8Array(N * N);
+  const stack = [];
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      const i = y * N + x;
+      if (!INSIDE[i] || hole[i]) continue;
+      if (x === 0 || y === 0 || x === N - 1 || y === N - 1 || !INSIDE[i - 1] || !INSIDE[i + 1] || !INSIDE[i - N] || !INSIDE[i + N]) {
+        joined[i] = 1;
+        stack.push(i);
+      }
+    }
+  while (stack.length) {
+    const i = stack.pop();
+    for (const j of [i - 1, i + 1, i - N, i + N])
+      if (INSIDE[j] && !hole[j] && !joined[j]) {
+        joined[j] = 1;
+        stack.push(j);
+      }
+  }
+  const fell = [];
+  for (let i = 0; i < hole.length; i++) if (INSIDE[i] && !hole[i] && !joined[i]) fell.push(i);
+  for (const i of fell) rip(i);
+  paper.moving = true;
+  return { torn, fell };
+}
+/** かわいている紙の割合。 */
+export function dry(paper) {
+  let n = 0;
+  for (let i = 0; i < N * N; i++) if (INSIDE[i] && !paper.hole[i] && paper.wet[i] < 0.05) n++;
+  return n / AREA;
+}
+
+/* いちばん小さい金魚を、16の向きに寝かせた型。のる所が残っているかを調べるのに使う */
+const MOLDS = Array.from({ length: 12 }, (_, i) => {
+  const f = { kind: 'koaka', size: 0.96, x: 0, y: 0, a: (i * Math.PI) / 6, wag: 0, bend: 0, phase: 0 };
+  const { cells } = lay(f, { x: 0, y: 0 });
+  return cells.filter((_, k) => k % 7 === 0).map((c) => [(c % N) - N / 2, Math.floor(c / N) - N / 2]);
+});
+/** まだ、小さい金魚がのる所があるか（見つけた場所を返す）。 */
+export function room(paper, need = LIMIT + 0.02) {
+  const step = 6;
+  for (let cy = step / 2; cy < N; cy += step)
+    for (let cx = step / 2; cx < N; cx += step) {
+      if (!INSIDE[Math.floor(cy) * N + Math.floor(cx)]) continue;
+      for (let m = 0; m < MOLDS.length; m++) {
+        let sum = 0;
+        let inn = 0;
+        for (const [dx, dy] of MOLDS[m]) {
+          const x = Math.floor(cx + dx);
+          const y = Math.floor(cy + dy);
+          const i = y * N + x;
+          if (x < 0 || y < 0 || x >= N || y >= N || !INSIDE[i]) sum++;
+          else {
+            inn++;
+            if (!paper.hole[i]) sum += strength(paper.wet[i]);
+          }
+        }
+        const n = MOLDS[m].length;
+        if (inn / n >= HOLD_IN + 0.06 && sum / n >= need) return { x: (cx - N / 2) * CELL, y: (cy - N / 2) * CELL, a: (m * Math.PI) / 6 };
+      }
+    }
+  return null;
+}
+
+/* ---- 1枚ぶんの遊び ---- */
+const LIFT = 1.05; // すくってから、また水に入るまで
+const CREAK = 0.62; // みしっ、から、びりっ、まで
+const AFTER = 1.15; // やぶれたあと、穴を見る間
+const LEAP = 0.62; // おわんへ跳ぶまで
+
+/** 何匹すくったかで、舟に入ってくる金魚が変わる。 */
+export function nextKind(got, r) {
+  const p = r();
+  if (p < 0.05 && got >= 2) return 'kin';
+  if (got < 2) return p < 0.75 ? 'koaka' : 'sarasa';
+  if (got < 5) return p < 0.5 ? 'koaka' : p < 0.78 ? 'sarasa' : 'ryukin';
+  return p < 0.44 ? 'koaka' : p < 0.68 ? 'sarasa' : p < 0.85 ? 'ryukin' : 'demekin';
+}
+function hatch(g, kind, x, y, a) {
+  const r = g.rand;
+  return { id: g.ids++, kind, x, y, a, ta: a, bend: 0, phase: r() * 6, size: 0.95 + r() * 0.1, wag: 0.12, speed: KINDS[kind].speed, dart: 0, wait: 1 + r() * 2, look: Math.floor(r() * 1e6), state: 'swim', t: 0 };
+}
+/** 広さ w×h の舟。画面の形で変わる。 */
+export function open(seed, { w = 330, h = 620, kids = false } = {}) {
+  const g = {
+    seed, kids, w, h, t: 0, ids: 1,
+    rand: rng(seed),
+    paper: newPaper(seed),
+    poi: { x: w / 2, y: h * 0.55, tx: w / 2, ty: h * 0.55, lift: 0, busy: 0 },
+    fish: [],
+    got: [], // すくった金魚
+    lost: 0, // やぶって逃げた数
+    scoops: [], // { t, n, torn }
+    check: 0,
+    damp: 0,
+    spot: null, // 小さい金魚なら、まだここにのる
+    last: 0, // 前にすくった時
+    over: false,
+    events: [],
+  };
+  const n = stock(g);
+  const r = g.rand;
+  for (let i = 0; i < n; i++) {
+    // はじめは、紙のまわりを泳いでいる
+    const a = (i / n) * Math.PI * 2 + r();
+    const d = 120 + r() * Math.max(w, h) * 0.28;
+    g.fish.push(hatch(g, nextKind(0, r), clamp(w / 2 + Math.cos(a) * d, 20, w - 20), clamp(h * 0.55 + Math.sin(a) * d, 40, h - 20), r() * 6.28));
+  }
+  return g;
+}
+export const stock = (g) => clamp(Math.round((g.w * g.h) / (g.kids ? 26000 : 23000)), 6, 14);
+
+function swim(g, f, dt) {
+  const r = g.rand;
+  f.phase += dt * (4.4 + f.speed * 0.07 + f.dart * 9);
+  f.wait -= dt;
+  if (f.wait <= 0) {
+    f.wait = 1.2 + r() * 2.6;
+    f.ta = f.a + (r() - 0.5) * 2.2;
+    // 止まっているポイの上は、休むのにちょうどいい
+    const dx = g.poi.x - f.x;
+    const dy = g.poi.y - f.y;
+    const crowd = g.fish.filter((o) => o.state === 'swim' && far(o, g.poi) < 120 * 120).length;
+    if (r() < (g.kids ? 0.6 : 0.4) && crowd < 2 && dx * dx + dy * dy > 90 * 90) f.ta = Math.atan2(dy, dx) + (r() - 0.5) * 0.9;
+  }
+  const m = 34;
+  const wx = f.x < m ? 1 : f.x > g.w - m ? -1 : 0;
+  const wy = f.y < m + 8 ? 1 : f.y > g.h - m ? -1 : 0;
+  if (wx || wy) f.ta = Math.atan2(wy || Math.sin(f.a) * 0.4, wx || Math.cos(f.a) * 0.4);
+  for (const o of g.fish) {
+    if (o === f || o.state !== 'swim') continue;
+    const dx = f.x - o.x;
+    const dy = f.y - o.y;
+    const d = Math.sqrt(dx * dx + dy * dy);
+    const min = (KINDS[f.kind].len + KINDS[o.kind].len) * 0.36;
+    if (d < min && d > 0.1) {
+      f.x += (dx / d) * (min - d) * dt * 1.6;
+      f.y += (dy / d) * (min - d) * dt * 1.6;
+    }
+  }
+  const dt2 = turn(f.a, f.ta);
+  const rate = 1.25 + f.dart * 3;
+  const da = clamp(dt2, -rate * dt, rate * dt);
+  f.a += da;
+  f.bend += (clamp((da / Math.max(dt, 1e-4)) * 0.16, -0.3, 0.3) - f.bend) * Math.min(1, dt * 5);
+  f.dart = Math.max(0, f.dart - dt * 1.3);
+  f.wag += (0.1 + f.dart * 0.12 - f.wag) * Math.min(1, dt * 6);
+  const v = f.speed * (0.72 + 0.4 * Math.sin(f.phase * 0.23)) + f.dart * 210;
+  f.x = clamp(f.x + Math.cos(f.a) * v * dt, -30, g.w + 30);
+  f.y = clamp(f.y + Math.sin(f.a) * v * dt, -30, g.h + 30);
+}
+function scare(f, x, y, power) {
+  f.ta = Math.atan2(f.y - y, f.x - x);
+  f.a += turn(f.a, f.ta) * 0.5;
+  f.dart = Math.max(f.dart, power);
+  f.wait = 1.6;
+}
+/** 紙の上にいる金魚。ok: のせても、もつ */
+export function above(g) {
+  const out = [];
+  for (const f of g.fish) {
+    if (f.state !== 'swim') continue;
+    const dx = f.x - g.poi.x;
+    const dy = f.y - g.poi.y;
+    if (dx * dx + dy * dy > 165 * 165) continue;
+    const laid = lay(f, g.poi);
+    const q = hold(g.paper, laid);
+    if (q.on) out.push({ f, laid, ...q, ok: g.kids || q.hold >= LIMIT });
+  }
+  return out;
+}
+/** すくう。いま紙の上にいる金魚が、ぜんぶのってくる。 */
+export function scoop(g) {
+  if (g.over || g.poi.busy > 0) return null;
+  let on = above(g);
+  if (g.kids && !on.length) {
+    // こども向け: いちばん近い金魚が、とびのってくる
+    const near = g.fish.filter((f) => f.state === 'swim').sort((a, b) => far(a, g.poi) - far(b, g.poi))[0];
+    if (near) {
+      near.x = clamp(near.x, g.poi.x - 46, g.poi.x + 46);
+      near.y = clamp(near.y, g.poi.y - 46, g.poi.y + 46);
+      on = [{ f: near, laid: lay(near, g.poi), hold: 1, share: 1, ok: true }];
+    }
+  }
+  if (g.kids) on = on.slice(0, KIDS_GOAL - g.got.length);
+  g.poi.busy = LIFT;
+  g.spot = null;
+  const mark = { t: g.t, n: 0, torn: 0 };
+  g.scoops.push(mark);
+  let n = 0;
+  for (const q of on) {
+    const { f } = q;
+    f.state = q.ok ? 'on' : 'creak';
+    f.t = q.ok ? LEAP + n * 0.09 : CREAK;
+    f.ox = f.x - g.poi.x;
+    f.oy = f.y - g.poi.y;
+    f.laid = q.laid;
+    f.cells = q.laid.cells;
+    if (!q.ok) {
+      f.why = reason(g.paper, f.cells);
+      mark.torn++;
+      g.events.push({ k: 'creak', f });
+      continue;
+    }
+    n++;
+    g.last = g.t;
+    mark.n++;
+    if (!g.kids) soak(g.paper, q.laid.cells);
+    g.got.push({ kind: f.kind, t: g.t, x: f.ox, y: f.oy, a: f.a, hold: q.hold, share: q.share, cells: q.laid.cells.length, look: f.look });
+    g.events.push({ k: 'on', f, skin: q.laid.skin, n, tight: q.hold < LIMIT + 0.07, rim: q.share < 0.86 });
+  }
+  for (const f of g.fish) if (f.state === 'swim' && far(f, g.poi) < 175 * 175) scare(f, g.poi.x, g.poi.y, g.kids ? 0.3 : 0.75);
+  g.events.push({ k: 'scoop', n: mark.n, torn: mark.torn });
+  return mark;
+}
+const far = (f, p) => (f.x - p.x) * (f.x - p.x) + (f.y - p.y) * (f.y - p.y);
+
+export function step(g, dt) {
+  const { poi } = g;
+  g.t += dt;
+  const k = Math.min(1, dt * 15);
+  poi.x += (clamp(poi.tx, 0, g.w) - poi.x) * k;
+  poi.y += (clamp(poi.ty, 0, g.h) - poi.y) * k;
+  poi.busy = Math.max(0, poi.busy - dt);
+  poi.lift += ((poi.busy > 0.16 ? 1 : 0) - poi.lift) * Math.min(1, dt * 14);
+  for (const f of g.fish) {
+    if (f.state === 'swim') swim(g, f, dt);
+    else {
+      // 紙の上で、はねている
+      f.t -= dt;
+      f.phase += dt * 15;
+      f.wag = 0.2;
+      f.x = poi.x + f.ox;
+      f.y = poi.y + f.oy;
+      if (f.t > 0) continue;
+      if (f.state === 'on') {
+        f.state = 'gone';
+        g.events.push({ k: 'leap', f });
+      } else {
+        const { fell } = tear(g.paper, f.cells);
+        g.lost++;
+        poi.busy = Math.max(poi.busy, AFTER);
+        f.state = 'swim';
+        f.dart = 1;
+        f.wait = 1.4;
+        g.events.push({ k: 'tear', f, cells: f.cells, fell });
+      }
+    }
+  }
+  if (g.fish.some((f) => f.state === 'gone')) g.fish = g.fish.filter((f) => f.state !== 'gone');
+  if (g.fish.length < stock(g) && !g.over) arrive(g);
+  g.damp += dt;
+  if (g.damp >= 0.1) {
+    if (!g.kids) seep(g.paper, g.damp);
+    g.damp = 0;
+  }
+  if (g.over || poi.busy > 0) return;
+  if (g.kids) {
+    if (g.got.length >= KIDS_GOAL) finish(g);
+    return;
+  }
+  g.check -= dt;
+  if (g.check > 0 || !g.scoops.length) return;
+  g.check = 0.6;
+  g.spot = room(g.paper);
+  if (!g.spot) finish(g);
+}
+/** 残りの紙が少なくて、しばらくすくえていないときの助け。まだのる場所 */
+export const hint = (g) => (!g.kids && !g.over && g.spot && g.t - g.last > 8 && dry(g.paper) < 0.24 ? g.spot : null);
+/** まだのるけれど、自分でおしまいにする。 */
+export function stop(g) {
+  if (!g.over && g.poi.busy <= 0) finish(g, 'self');
+}
+function finish(g, by = 'paper') {
+  g.over = true;
+  g.events.push({ k: 'over', by });
+}
+function arrive(g) {
+  const r = g.rand;
+  const got = g.got.length;
+  let kind = nextKind(got, r);
+  // 小さいのが、いつも2匹はいる
+  if (g.fish.filter((f) => KINDS[f.kind].len < 82).length < 2) kind = 'koaka';
+  if (g.fish.filter((f) => isBig(f.kind)).length >= g.fish.length * 0.4 && isBig(kind)) kind = 'sarasa';
+  const side = Math.floor(r() * 4);
+  const x = side === 0 ? -28 : side === 1 ? g.w + 28 : 30 + r() * (g.w - 60);
+  const y = side === 2 ? -28 : side === 3 ? g.h + 28 : 60 + r() * (g.h - 100);
+  g.fish.push(hatch(g, kind, x, y, Math.atan2(g.h / 2 - y, g.w / 2 - x)));
+}
+
+/* ---- 終わりのことば ---- */
+export function fishShare(g) {
+  return Math.round((g.got.reduce((s, q) => s + q.cells, 0) / AREA) * 100);
+}
+/** その人のすくい方。いちばん目立つものを1つ。 */
+export function habit(g) {
+  const { got, scoops } = g;
+  if (!got.length) return null;
+  const n = got.length;
+  const rim = got.filter((q) => q.share < 0.86).length;
+  const big = got.filter((q) => isBig(q.kind)).length;
+  const packs = scoops.filter((s) => s.n > 1);
+  const most = Math.max(...scoops.map((s) => s.n));
+  const together = packs.reduce((a, s) => a + s.n, 0);
+  const time = got[n - 1].t;
+  const mid = got.slice(0, 3).filter((q) => q.x * q.x + q.y * q.y < 38 * 38).length;
+  const list = [
+    [g.lost >= 4 && g.lost >= n * 0.6, '穴をあけても、気にしない人', `やぶいた回数は${g.lost}回`],
+    [n >= 5 && most >= 3 && together >= n * 0.6, 'いっぺんに、すくう人', `いちばん多いときは、1回で${most}匹`],
+    [rim >= 4 && rim >= n * 0.5, 'ふちを使う、うまい人', `${n}匹のうち${rim}匹を、枠にかけてすくった`],
+    [g.lost === 0 && n >= 6, '一度も、やぶらない人', 'あいた穴は、0こ'],
+    [packs.length >= 2 && together >= n * 0.5, 'そろうまで、待てる人', `2匹いっぺんが、${packs.length}回`],
+    [big >= 3 && big >= n * 0.4, '大物が好きな人', `大きい金魚が${big}匹`],
+    [n >= 5 && time / n < 3.2, 'せっかちな人', `${Math.round(time)}秒で${n}匹`],
+    [n >= 4 && time / n > 9, 'じっくり待つ人', `1匹に、平均${Math.round(time / n)}秒`],
+    [mid >= 2, 'まんなかから使う人', 'はじめの3匹が、紙のまんなかを使った'],
+    [true, 'すなおに、すくう人', `${Math.round(time)}秒で${n}匹`],
+  ];
+  const [, name, why] = list.find(([ok]) => ok);
+  return { name, why };
+}
+/** つぎに試すこと。まだ使っていない手を1つ。 */
+export function tip(g) {
+  const { got, scoops, lost } = g;
+  const n = got.length;
+  if (lost >= 3 && lost >= n * 0.5) return '「やぶれる」の札が出ているときは、まだすくわない。';
+  if (n && got.filter((q) => q.share < 0.86).length < 2) return '尾を枠にかけると、紙をあまり使いません。';
+  if (n && !scoops.some((s) => s.n > 1)) return '2匹いっしょにのるまで待つと、にじむ前に使えます。';
+  if (n && got[n - 1].t / n > 7) return '水はにじんで広がります。早いほど、紙が残ります。';
+  if (n >= 4) return 'となりの跡と、同じ向きにならべると、すきまがへります。';
+  return '大きい金魚は、紙をたくさん使います。小さいのから。';
+}
+/** 店のおじさんが、1枚ですくう数（うまい人のまねをさせたプログラムの、まんなかの数）。 */
+export const UNCLE = 12;
+/** 店のおじさんのひとこと。 */
+export function uncle(n) {
+  if (n < 1) return 'ざんねん賞に、1匹あげるよ';
+  if (n < 5) return 'はい、おつかれさん';
+  if (n < 8) return 'なかなか、やるね';
+  if (n < 11) return '……うまいね';
+  if (n < 14) return '水そうが、さみしくなってきた';
+  if (n < 17) return 'もう、そのへんで';
+  return 'かんべんしてください';
+}
+const DIGITS = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+export function kanji(n) {
+  if (n <= 0) return '零';
+  const t = Math.floor(n / 10);
+  return `${t > 1 ? DIGITS[t] : ''}${t ? '十' : ''}${DIGITS[n % 10]}`;
+}
