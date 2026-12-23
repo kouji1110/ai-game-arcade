@@ -2,9 +2,10 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TanpenPile from '../../components/TanpenPile.astro';
-import { countChars, nextEpisodeNote, publishedStories, readingMinutes, shelfEntries } from '../../lib/stories';
+import { countChars, nextEpisodeNote, publishedStories, readingMinutes, shelfEntries, storyLength } from '../../lib/stories';
 import { joinBase, livesPath, storyPath, tanpenPath } from '../../lib/paths';
 import { publishedPeople } from '../../lib/lives';
+import { titleParts } from '../../lib/title-parts';
 import BookCover from '../../components/BookCover.astro';
 import ShelfMarks from '../../components/ShelfMarks.astro';
 
@@ -68,7 +69,7 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
             return (
               <li class="serial" data-new-id={episodes.map((e) => `s:${e.id}`).join(' ')}>
                 <a class="book serial-book" href={storyPath(base, first.id)} tabindex="-1" aria-hidden="true">
-                  <BookCover id={first.id} title={series} />
+                  <BookCover id={first.id} />
                 </a>
                 <div class="serial-main">
                   <p class="story-flags" data-mark-series={JSON.stringify(episodes.map((e) => e.id))}>
@@ -131,22 +132,22 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
         </div>
         <ol class="books" data-books>
           {shorts.map(({ story }) => {
-            const chars = countChars(story.body ?? '');
+            const { minutes, amount } = storyLength(story);
             return (
               <li>
                 <a class="book" href={storyPath(base, story.id)} data-new-id={`s:${story.id}`}>
-                  <BookCover id={story.id} title={story.data.title} />
+                  <BookCover id={story.id} />
                   <span class="book-side">
-                    <span class="book-title-text">{story.data.title}</span>
+                    <span class="book-title-text">{titleParts(story.data.title).map((part) => <span class="nw">{part}</span>)}</span>
                     <span class="book-info">
-                      <b>{readingMinutes(chars)}分</b>
+                      <b>{minutes}分</b>
                       <span>{story.data.genre}</span>
                     </span>
                     {story.data.hourly && <span class="chip chip-hi book-special">時刻で変わる</span>}
                     <span class="book-desc">{story.data.description}</span>
                     <span class="book-date">
                       <time datetime={story.data.publishedAt.toISOString()}>{fmt(story.data.publishedAt)}</time>
-                      ・約{chars.toLocaleString('ja-JP')}字
+                      ・{amount}
                     </span>
                     {story.data.hourly && <span class="shelf-next" data-hours-for={story.id} hidden />}
                     <span class="book-cap" data-mark-for={story.id}>

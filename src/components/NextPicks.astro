@@ -98,7 +98,7 @@ const headingId = `next-picks-${current.replace(/[^a-z0-9]+/gi, '-')}`;
             <a class="next-item" href={p.href}>
               {p.cover ? (
                 <span class="next-thumb next-book" aria-hidden="true">
-                  <BookCover id={p.cover.id} title={p.cover.title} />
+                  <BookCover id={p.cover.id} />
                 </span>
               ) : (
                 <img class="next-thumb" src={p.thumb ?? joinBase(base, 'og.png')} alt="" loading="lazy" width="96" height="60" />

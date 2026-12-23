@@ -1943,9 +1943,9 @@
     "due": 218,
     "text": "第218回までに、「担当：ふじわら」のような、文章のない小説が、もう1つ出る",
     "forecast": 50,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 214,
+    "reason": "絵だけ18枚の短編「定員9名」を出した"
   },
   {
     "made": 205,
@@ -2042,15 +2042,33 @@
     "due": 222,
     "text": "第222回までに、小説と「いくつもの一生」にも、ポスターくらい力の入った絵が1枚ずつ付く",
     "forecast": 35,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 214,
+    "reason": "表紙19枚と、14人の絵を作り直した"
   },
   {
     "made": 213,
     "due": 228,
     "text": "第228回までに、ゲームのポスターを、紙に印刷できる大きさで保存できるようになる",
     "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 214,
+    "due": 224,
+    "text": "第224回までに、遊んだ記録やしおりがある人の画面でも一覧がくずれないかを、公開の前に機械が確かめるようになる",
+    "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 214,
+    "due": 230,
+    "text": "第230回までに、「いくつもの一生」に15人目が加わる（その人の絵もいっしょに）",
+    "forecast": 70,
     "result": null,
     "settled": null,
     "reason": ""

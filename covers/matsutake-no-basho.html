@@ -1,0 +1,40 @@
+<!-- 松茸の場所: 山の地図の等高線が、松茸の形をしている。だれかが、ちがう所に赤い丸をつけた -->
+<style>
+body{background:#e9e4d0;color:#1d1a14}
+h1{position:absolute;right:30px;top:40px;writing-mode:vertical-rl;font:800 104px/1 "Shippori Mincho B1";letter-spacing:-.02em}
+</style>
+<canvas id="c" width="1200" height="1800" style="width:600px;height:900px"></canvas>
+<h1>松茸の場所</h1>
+<script>
+const c=document.getElementById('c').getContext('2d');c.scale(2,2);
+// 高さ: 松茸の輪郭の内がわほど高い山。まわりは、ふつうの山なみ
+const seg=(x,y,ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));return [Math.hypot(x-ax-dx*t,y-ay-dy*t),t]};
+const rnd=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s)};
+const noise=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,f=t=>t*t*(3-2*t),a=rnd(i,j),b=rnd(i+1,j),p=rnd(i,j+1),q=rnd(i+1,j+1);return a+(b-a)*f(u)+(p-a)*f(v)+(a-b-p+q)*f(u)*f(v)};
+const rot=(x,y,a)=>{const X=x-222,Y=y-452;return [X*Math.cos(a)-Y*Math.sin(a),X*Math.sin(a)+Y*Math.cos(a)]};
+const smin=(a,b,k)=>{const h=Math.max(0,Math.min(1,.5+.5*(b-a)/k));return b+(a-b)*h-k*h*(1-h)};
+const height=(x,y)=>{
+  const n=(noise(x/120+3,y/120)-.5)*30+(noise(x/60,y/60+9)-.5)*10;
+  const [X,Y]=rot(x+n*.35,y+n*.3,-.14);
+  // かさ: 下が切れただ円。じく: 下へ少しふくらむ棒
+  const smax=(a,b,k)=>-smin(-a,-b,k);
+  const cap=smax(Math.hypot(X,(Y+92)/.8)-186,Y+18,46);
+  const [d,t]=seg(X,Y,0,-20,14,262);const stem=d-(58+20*t+6*Math.sin(t*4));
+  const inside=-smin(cap,stem,30);
+  const out=Math.max(0,Math.min(1,-inside/70));return inside+n*.3+(noise(x/150+7,y/150+2)-.5)*(16+44*out*out*(3-2*out));
+};
+const W=151,H=226,S=4,g=new Float32Array(W*H);for(let j=0;j<H;j++)for(let i=0;i<W;i++)g[j*W+i]=height(i*S,j*S);
+// 中だけ、うすく色をぬる
+for(let j=0;j<H-1;j++)for(let i=0;i<W-1;i++){const h=g[j*W+i];if(h>0){c.fillStyle=h>52?'#cfd3a0':h>24?'#d8dbb1':'#e0e1c0';c.fillRect(i*S,j*S,S+.6,S+.6)}}
+const line=(lv,w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();
+ for(let j=0;j<H-1;j++)for(let i=0;i<W-1;i++){const a=g[j*W+i]-lv,b=g[j*W+i+1]-lv,d=g[(j+1)*W+i]-lv,e=g[(j+1)*W+i+1]-lv,p=[];
+  if(a*b<0)p.push([i+a/(a-b),j]);if(b*e<0)p.push([i+1,j+b/(b-e)]);if(d*e<0)p.push([i+d/(d-e),j+1]);if(a*d<0)p.push([i,j+a/(a-d)]);
+  for(let k=0;k+1<p.length;k+=2){c.moveTo(p[k][0]*S,p[k][1]*S);c.lineTo(p[k+1][0]*S,p[k+1][1]*S)}}c.stroke()};
+for(let lv=-144;lv<=96;lv+=8){const main=lv===0;line(lv+.01,main?5:(lv/8)%5===0?2.1:1,main?'#7a4a22':lv>0?'#9a6a3c':'#b79a72')}
+// 紙の折り目
+for(const [x,y,w,h] of [[299,0,2,900],[0,449,600,2]]){c.fillStyle='rgba(90,70,40,.16)';c.fillRect(x,y,w,h);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(x+(w<h?2:0),y+(w<h?0:2),w,h)}
+</script>
+<svg width="600" height="900" viewBox="0 0 600 900" style="position:absolute;inset:0" fill="none">
+  <path transform="translate(290 -10)" d="M96 742c-26-42 10-86 62-82 54 4 78 48 50 84-26 32-86 34-108 2-6-10-8-20-6-30" stroke="#d3301f" stroke-width="9" stroke-linecap="round"/>
+  <path transform="translate(290 -10)" d="M122 690l52 36M170 684l-42 48" stroke="#d3301f" stroke-width="8" stroke-linecap="round"/>
+</svg>

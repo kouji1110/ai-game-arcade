@@ -5,6 +5,7 @@ import { jstDay } from '../lib/dates';
 import { chapterYear, chaptersOf, lifeHues, publishedPeople } from '../lib/lives';
 import { todayLife } from '../lib/lives-today';
 import { lifePath } from '../lib/paths';
+import LifePicture from './LifePicture.astro';
 
 /**
  * 今日の1人: a year of someone's life to read, and the way on to the next year. The site is rebuilt
@@ -32,6 +33,9 @@ const days = [0, 1, 2].flatMap((n) => {
         const born = p.born;
         return (
           <article class="tl-day hue" style={`--hue:${hues.get(person.id) ?? 0}`} data-tl={ymd} hidden={i > 0} aria-labelledby={`tl-q-${ymd}`}>
+            <a class="tl-pic" href={lifePath(base, person.id)} tabindex="-1" aria-hidden="true">
+              <LifePicture slug={person.id} sizes="(max-width: 800px) 34vw, 360px" />
+            </a>
             <div class="tl-told">
               <p class="tl-label"><span class="chip chip-hi">今日の1人</span>{date}</p>
               <p class="tl-name">{p.short}<b class="num">{age}</b>歳</p>

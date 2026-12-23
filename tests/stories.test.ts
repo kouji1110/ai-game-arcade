@@ -1,8 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { countChars, endMark, publishedStories, readingMinutes, seriesNeighbors, shelfEntries, otherReads, nextEpisodeNote } from '../src/lib/stories';
-import { BOOK_ART } from '../src/lib/book-art';
-import { sectionOf, storiesPath, storyOgPath, storyPath } from '../src/lib/paths';
+import { countChars, endMark, publishedStories, readingMinutes, seriesNeighbors, shelfEntries, storyLength, otherReads, nextEpisodeNote } from '../src/lib/stories';
+import { sectionOf, storiesPath, storyOgPath, storyPath, storyPicturePath } from '../src/lib/paths';
 
 const story = (id: string, publishedAt: string, extra: { draft?: boolean; series?: string; episode?: number; final?: boolean } = {}) => ({
   id,
@@ -149,14 +148,35 @@ describe('nextEpisodeNote', () => {
   });
 });
 
+describe('stories told in pictures', () => {
+  it('counts pictures instead of letters', () => {
+    expect(storyLength({ body: '', data: { pictures: Array.from({ length: 18 }, () => 'え') } })).toEqual({ minutes: 3, amount: '絵18枚' });
+    expect(storyLength({ body: 'あ'.repeat(1200), data: {} })).toEqual({ minutes: 2, amount: '約1,200字' });
+    expect(storyPicturePath('/', 'x', 3)).toBe('/stories/x/03.jpg');
+    expect(storyPicturePath('/', 'x', 12, true)).toBe('/stories/x/12-s.jpg');
+  });
+
+  it('has every picture in both sizes, and no more pictures than descriptions', () => {
+    const dir = 'src/content/stories';
+    for (const f of readdirSync(dir).filter((n) => n.endsWith('.md'))) {
+      const head = readFileSync(`${dir}/${f}`, 'utf8').split(/^---$/m)[1];
+      const list = /^pictures:\n((?: {2}- .*\n)+)/m.exec(head)?.[1].trim().split('\n').length;
+      if (!list) continue;
+      const slug = f.replace(/\.md$/, '');
+      for (let n = 1; n <= list; n++) for (const small of [false, true]) expect(existsSync(`public${storyPicturePath('/', slug, n, small)}`), `${slug} ${n}`).toBe(true);
+      expect(existsSync(`public${storyPicturePath('/', slug, list + 1)}`), slug).toBe(false);
+    }
+  });
+});
+
 describe('book covers', () => {
-  it('has a picture for every book on the shelf (the first episode stands for a serial)', () => {
+  it('has a cover for every book on the shelf (the first episode stands for a serial)', () => {
     const dir = 'src/content/stories';
     const books = readdirSync(dir).filter((f) => f.endsWith('.md')).flatMap((f) => {
       const text = readFileSync(`${dir}/${f}`, 'utf8').split(/^---$/m)[1];
       const later = /^episode: (\d+)/m.exec(text)?.[1];
       return /^draft: true/m.test(text) || (later && later !== '1') ? [] : [f.replace(/\.md$/, '')];
     });
-    expect(books.filter((id) => !BOOK_ART[id])).toEqual([]);
+    for (const id of books) for (const file of [`covers/${id}.html`, `public/covers/${id}.jpg`, `public/covers/${id}-s.jpg`]) expect(existsSync(file), file).toBe(true);
   });
 });

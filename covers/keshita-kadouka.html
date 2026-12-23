@@ -1,0 +1,32 @@
+<!-- 消したかどうか: 鍵穴にも、ガスのつまみにも見える丸い鉄。「消」から、ほんの少しだけずれている -->
+<style>
+body{background:#17171a}
+canvas,svg{position:absolute;inset:0}
+</style>
+<canvas id="c" width="1200" height="1800" style="width:600px;height:900px"></canvas>
+<svg id="s" width="600" height="900" viewBox="0 0 600 900" font-family="Noto Serif JP" font-weight="900" text-anchor="middle"></svg>
+<script>
+const c=document.getElementById('c').getContext('2d');c.scale(2,2);let k=9;const r=()=>(k=(k*16807)%2147483647)/2147483647;
+const X=150,Y=594,T=9*Math.PI/180;
+c.fillStyle='#17171a';c.fillRect(0,0,600,900);
+for(let i=0;i<9000;i++){c.fillStyle=`rgba(${r()<.5?'255,255,255':'0,0,0'},${r()*.06})`;c.fillRect(r()*600,r()*900,1+r()*2,1+r()*2)}
+const disc=(R,cols)=>{const g=c.createConicGradient(-.9,X,Y);cols.forEach((v,i)=>g.addColorStop(i/(cols.length-1),v));c.fillStyle=g;c.beginPath();c.arc(X,Y,R,0,7);c.fill()};
+c.save();c.shadowColor='#000';c.shadowBlur=60;c.shadowOffsetY=30;disc(286,['#8d8f94','#55575c','#3b3c40','#6d6f74','#44464a','#2e2f33','#54565b','#8d8f94']);c.restore();
+const brush=(a,b,n)=>{for(let i=0;i<n;i++){const R=a+r()*(b-a),s=r()*6.3;c.strokeStyle=r()<.5?`rgba(255,255,255,${r()*.13})`:`rgba(0,0,0,${r()*.2})`;c.lineWidth=.4+r()*.9;c.beginPath();c.arc(X,Y,R,s,s+.2+r()*1.500);c.stroke()}};
+brush(196,284,1500);
+c.lineWidth=9;c.strokeStyle='#0e0e10';c.beginPath();c.arc(X,Y,192,0,7);c.stroke();
+disc(187,['#5a5c61','#7d7f85','#c2c4c8','#7b7d82','#4b4d52','#6d6f74','#a3a5aa','#5a5c61']);brush(4,186,1900);
+c.lineWidth=2;c.strokeStyle='rgba(255,255,255,.4)';c.beginPath();c.arc(X,Y,285,3.6,5.9);c.stroke();c.beginPath();c.arc(X,Y,186,3.6,5.9);c.stroke();
+c.translate(X,Y);c.rotate(T);
+// しるし
+c.fillStyle='#f1eee6';c.fillRect(-5,-280,10,78);
+// 鍵穴
+const slot=(w,h)=>{c.beginPath();c.moveTo(-w,-h);c.lineTo(w,-h);c.lineTo(w,-h*.35);c.lineTo(w*.35,-h*.22);c.lineTo(w*.35,h*.1);c.lineTo(w,h*.22);c.lineTo(w,h);c.lineTo(-w,h);c.closePath()};
+c.save();c.shadowColor='rgba(230,50,20,.9)';c.shadowBlur=70;slot(24,142);c.fillStyle='#b32310';c.fill();c.restore();
+slot(24,142);c.fillStyle='#1a0503';c.fill();c.save();c.clip();const g=c.createLinearGradient(0,-142,0,142);g.addColorStop(0,'#3a0a05');g.addColorStop(.75,'#c9280f');g.addColorStop(1,'#ff5a2b');c.fillStyle=g;c.fillRect(-16,-140,44,290);c.restore();
+c.lineWidth=3;c.strokeStyle='#2a2b2e';slot(24,142);c.stroke();
+for(let i=0;i<46;i++){const s=r()<.5?-1:1,y=(r()-.5)*250;c.strokeStyle=`rgba(255,255,255,${.1+r()*.35})`;c.lineWidth=.6+r();c.beginPath();c.moveTo(s*27,y);c.lineTo(s*(30+r()*50),y+(r()-.5)*50);c.stroke()}
+// 題: つまみの目盛り。真上の印と、つまみの線が合っていない
+c.setTransform(2,0,0,2,0,0);c.fillStyle='#e8391a';c.fillRect(X-5,Y-310,10,18);
+document.getElementById('s').innerHTML=[...'消したかどうか'].map((t,i)=>{const a=(i?6+i*19.3:0)*Math.PI/180,R=i?376:404,z=i?104:166;return `<text x="${X+R*Math.sin(a)}" y="${Y-R*Math.cos(a)+z*.36}" font-size="${z}" fill="${i?'#e9e5da':'#e8391a'}">${t}</text>`}).join('');
+</script>

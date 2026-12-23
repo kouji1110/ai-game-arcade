@@ -140,15 +140,6 @@
   height: 100%;
   border-radius: 0;
 }
-.npn-strip .book-cover svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.npn-strip .book-title {
-  display: none;
-}
 
 .npn-list {
   margin: 0;

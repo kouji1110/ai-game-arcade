@@ -315,11 +315,11 @@ export function quietLines<P extends PersonLike, C>(cells: readonly { person: P;
   ].filter(Boolean);
 }
 
-/** A one-line status for a person, e.g. 「いま12歳まで（1946年）」. */
+/** A one-line status for a person, e.g. 「12歳（1946年）まで」. */
 export function progressLabel(born: number, upTo: number, ended: boolean): string {
   if (upTo < 0) return 'まだ書いていません';
   const year = chapterYear(born, upTo);
-  return ended ? `${upTo}歳まで・完結（${year}年）` : `${upTo}歳まで書きました（${year}年）`;
+  return ended ? `${upTo}歳（${year}年）で完結` : `${upTo}歳（${year}年）まで`;
 }
 
 /**

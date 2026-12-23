@@ -1,0 +1,19 @@
+<!-- 値切り地蔵: 地蔵は六人、題は五文字。よだれかけに1字ずつ配ったら、一人ぶん、足りない -->
+<style>body{background:#eadfc4}</style>
+<svg id="s" width="600" height="900" viewBox="0 0 600 900" style="position:absolute;inset:0" stroke-linejoin="round" stroke-linecap="round"></svg>
+<script>
+const s=document.getElementById('s'),N='#f6ecd4',K='#2b2926';let h='';
+h+=`<defs>
+<filter id="st" x="-.1" y="-.1" width="1.2" height="1.2"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" seed="5" result="n"/><feDiffuseLighting in="n" surfaceScale="2.400" lighting-color="#fff" result="l"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting><feComposite in="l" in2="SourceGraphic" operator="in" result="m"/><feBlend in="SourceGraphic" in2="m" mode="multiply"/></filter>
+<filter id="cl" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9 .12" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 0  0 0 0 0 0  0 0 0 1.600 -.75"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>`;
+// 石の粉をふいた顔は、目と口の線だけ。みんな、横目で、もらえなかった一人を見ている
+const jizo=(x,y,c,o)=>{const {t=0,r=0,red='#c9281c',g='#b0aea5',d='#8c8a82',fx=0,fy=0,m='M-9 0Q0 4 9 0'}=o;
+ const bd='M-103 900V330C-112 190-96 110-40 62H40C96 110 112 190 103 330V900z';
+ h+=`<g transform="translate(${x} ${y})"><path d="${bd}" fill="none" stroke="${K}" stroke-width="9" opacity=".45"/><g filter="url(#st)"><path d="${bd}" fill="${d}"/></g><g transform="rotate(${t} 0 60)"><path d="M0-94C46-94 70-58 68-14 66 38 36 74 0 74S-66 38-68-14C-70-58-46-94 0-94z" fill="${K}" opacity=".3" transform="translate(6 8)"/><g filter="url(#st)"><path d="M-60-42q-24 4-20 44 4 36 26 42zM60-42q24 4 20 44-4 36-26 42z" fill="#76746c"/><path d="M0-94C46-94 70-58 68-14 66 38 36 74 0 74S-66 38-68-14C-70-58-46-94 0-94z" fill="${g}"/></g>`;
+ h+=`<g transform="translate(${fx} ${fy})" fill="none" stroke="${K}" stroke-width="5" opacity=".62"><path d="M-34-4Q-24 5-12-1M12-1Q24 5 34-4"/><path d="M-3 4Q-6 18 2 19" stroke-width="4"/><path d="${m}" transform="translate(0 36)"/></g></g>`;
+ const b='M-52 58Q0 92 52 58L88 126Q104 236 62 270 0 304-62 270-104 236-88 126z';
+ h+=`<g transform="rotate(${r} 0 60)"><path d="${b}" fill="${K}" opacity=".35" transform="translate(5 9)"/><path d="${b}" fill="${red}"/><path d="${b}" fill="${red}" filter="url(#cl)" opacity=".6"/><path d="M-78 138Q-90 228-54 258 0 286 54 258 90 228 78 138" fill="none" stroke="${N}" stroke-width="3" stroke-dasharray="10 7" opacity=".75"/><text y="236" text-anchor="middle" font-family="Reggae One" font-size="150" fill="${N}">${c}</text></g></g>`};
+jizo(103,122,'値',{t:3,r:1,fx:15,fy:10});jizo(300,106,'切',{t:2,r:-1.500,g:'#b9b7ad',fx:12,fy:12});jizo(497,124,'り',{t:-2,r:2,g:'#a9a79f',fx:2,fy:14});
+jizo(103,592,'地',{t:3,r:-1,g:'#b6b4ab',d:'#a09e95',fx:18,fy:4});jizo(300,580,'蔵',{t:5,r:1,g:'#adaba3',d:'#a09e95',fx:20,fy:6});jizo(497,598,'',{t:-9,red:'#d65f50',g:'#bcbab1',d:'#a09e95',fx:-6,fy:16,m:'M-13 4Q0-7 13 4'});
+s.innerHTML=h;
+</script>

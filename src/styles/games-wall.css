@@ -97,7 +97,8 @@
   line-height: 1.4;
 }
 
-.pw .nw {
+.pw .nw,
+.book-title-text .nw {
   display: inline-block;
   max-width: 100%;
   white-space: normal;

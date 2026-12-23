@@ -1,0 +1,40 @@
+<!-- 解体前の調律: 家をこわす重機の腕が、爪の先で、鍵盤を1つだけ、そっとおしている -->
+<style>
+body{background:#efe5cc}
+h1{position:absolute;right:38px;top:44px;writing-mode:vertical-rl;font:800 108px/1.08 "Shippori Mincho B1";color:#17130f;letter-spacing:-.02em}
+</style>
+<svg id="s" width="600" height="900" viewBox="0 0 600 900" style="position:absolute;inset:0" stroke-linejoin="round" stroke-linecap="round"></svg>
+<h1>解体前の<br>調律</h1>
+<script>
+const s=document.getElementById('s'),K='#17130f',Y='#f7b700',D='#d98f00',I='#fbf6e8';let h='';
+h+=`<defs><filter id="g" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" seed="9"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .2  0 0 0 0 .05  0 0 0 2.600 -1.560"/></filter>
+<filter id="w" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".11 .16" numOctaves="4" seed="21"/><feColorMatrix values="0 0 0 0 .09  0 0 0 0 .07  0 0 0 0 .06  0 0 0 16 -11"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>`;
+h+=`<rect y="560" width="600" height="340" fill="${K}"/>`;
+// 白鍵。1つだけ、沈んでいる
+const W=104,x0=-68;for(let i=0;i<7;i++){const d=i===2?18:0,x=x0+i*W;h+=`<path d="M${x+3} 566H${x+W-3}V${860+d}q0 10-10 10H${x+13}q-10 0-10-10z" fill="${d?'#eadfc2':I}"/>`;h+=d?`<path d="M${x+3} 566h9V${860+d}l-9-8zM${x+W-3} 566h-9V${860+d}l9-8z" fill="#c7b58c"/>`:`<path d="M${x+3} 842V860q0 10 10 10H${x+W-13}q10 0 10-10V842z" fill="#dccfae"/>`}
+for(const i of [1,2,4,5,6]){const x=x0+i*W;h+=`<path d="M${x-31} 560h62V734q0 9-9 9h-44q-9 0-9-9z" fill="${K}"/><path d="M${x-20} 566h40V712q0 5-5 5h-30q-5 0-5-5z" fill="#3a322a"/>`}
+h+=`<rect y="546" width="600" height="20" fill="${K}"/>`;
+// 腕: a から b へ、半分の幅 p → q
+const quad=(a,b,p,q)=>{const x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y),u=-y/l,v=x/l;return [[a[0]+u*p,a[1]+v*p],[b[0]+u*q,b[1]+v*q],[b[0]-u*q,b[1]-v*q],[a[0]-u*p,a[1]-v*p]]};
+const P=v=>'M'+v.map(p=>p.map(n=>n.toFixed(1)).join(' ')).join('L')+'z',O=`stroke="${K}" stroke-width="10"`;
+const A=[262,322],S=[300,236],B=[218,566];
+const cyl=(a,b,t,w)=>{const m=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];return `<path d="M${a}L${b}" stroke="${K}" stroke-width="${w*.62+14}"/><path d="M${a}L${b}" stroke="${I}" stroke-width="${w*.62}"/><path d="M${a}L${m}" stroke="${K}" stroke-width="${w+16}" stroke-linecap="butt"/><path d="M${a}L${m}" stroke="#4a4036" stroke-width="${w}" stroke-linecap="butt"/>`};
+const pin=(p,r)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${K}"/><circle cx="${p[0]}" cy="${p[1]}" r="${r*.42}" fill="${I}"/>`;
+h+=`<g fill="none">${cyl([40,-60],S,.6,30)}</g>`;
+h+=`<g fill="none">${cyl([330,312],[300,560],.55,24)}</g>`;
+// 爪のかげ
+h+=`<path d="M206 600L342 640 330 720 214 790 232 700z" fill="${K}" opacity=".22"/>`;
+// 爪
+const bucket='M184 560L262 540 312 566Q344 626 316 690 288 742 196 778 226 726 224 676 220 624 184 604z';
+h+=`<path d="${bucket}" fill="${Y}" ${O}/><path d="M300 566Q330 626 304 686 280 728 226 756L236 730Q276 706 288 668 300 622 276 560z" fill="${D}"/><path d="M196 778L252 754 240 716 221 712Q216 748 196 778z" fill="${I}" ${O}/>`;
+// 棒と、腕
+const st=[...quad(S,A,26,50).slice(0,2),...quad(A,B,50,30).slice(1,3),...quad(S,A,26,50).slice(2)];
+const end=(p,r)=>[`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${Y}" ${O}/>`,`<circle cx="${p[0]}" cy="${p[1]}" r="${r-5}" fill="${Y}"/>`];const [e1,e2]=end(B,31),[a1,a2]=end(A,47);
+h+=`${e1}<path d="${P(st)}" fill="${Y}" ${O}/>${e2}<path d="${P(quad([288,300],[238,540],16,7)).replace('z','')}z" fill="${D}" transform="translate(12 4)"/>`;
+const bm=quad([-70,-20],A,78,47);
+h+=`${a1}<path d="${P(bm)}" fill="${Y}" ${O}/>${a2}<path d="${P(quad([-90,46],[A[0]-12,A[1]+26],22,14))}" fill="${D}"/>`;
+h+=`<path d="${P(st)}${P(bm)}${bucket}" filter="url(#w)" opacity=".5"/>`;
+h+=pin(A,27)+pin(S,17)+pin(B,20)+pin([302,562],15);
+h+=`<rect width="600" height="900" filter="url(#g)" opacity=".5"/>`;
+s.innerHTML=h;
+</script>

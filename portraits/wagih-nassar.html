@@ -1,0 +1,43 @@
+<!-- ワギーフ: 写真屋が「動くな」と言った。いちばんいい顔をさがして動きつづけたので、顔が扇になって写っている -->
+<style>
+body{--h:oklch(0.6 0.15 6);--d:oklch(0.36 0.09 6);background:var(--h);color:#14181a}
+h1{position:absolute;right:34px;top:34px;writing-mode:vertical-rl;font:900 78px/1 "Zen Kaku Gothic New";letter-spacing:.01em}
+p{position:absolute;left:38px;bottom:18px;font:900 19px/1.5 "Zen Kaku Gothic New";color:#f3efe3}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <filter id="cut" x="-.05" y="-.05" width="1.1" height="1.1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/></filter>
+    <filter id="ink" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 1.6 -.92"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="wood" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".006 .3" numOctaves="2" seed="6"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 4 -2.200"/></filter>
+  </defs>
+  <g filter="url(#cut)">
+    <g id="fan"></g>
+    <!-- 立てたえりと上着 -->
+    <path d="M-20 820V742C40 716 100 704 150 698H320C400 704 520 722 620 764V820z" fill="#14181a"/>
+    <g transform="translate(20 -18)">
+    <path d="M160 640L232 700 306 640 300 820H164z" fill="#f3efe3"/><path d="M204 706H262L254 744 270 820H196L212 744z" fill="var(--h)" stroke="#14181a" stroke-width="7" stroke-linejoin="round"/>
+    <g fill="#14181a" stroke="#f3efe3" stroke-width="5" stroke-linejoin="round"><path d="M132 616C106 690 112 770 150 830L214 790C178 740 158 690 150 624z"/><path d="M334 616C360 690 354 770 316 830L252 790C288 740 308 690 316 624z"/></g>
+    <g fill="#f3efe3" stroke="#14181a" stroke-width="7" stroke-linejoin="round"><path d="M146 622L233 704 188 752C166 716 150 676 146 622z"/><path d="M320 622L233 704 278 752C300 716 316 676 320 622z"/></g>
+    </g>
+  </g>
+  <rect width="600" height="800" filter="url(#wood)" opacity=".12"/>
+  <rect width="600" height="800" fill="#f3efe3" filter="url(#ink)" opacity=".5"/>
+</svg>
+<h1>ワギーフ</h1><p>1944年<br>エジプト</p>
+<script>
+const I='#14181a',P='#f3efe3',
+// 口まわりの線は、顔ごとにちがう: [鼻の下〜あごの先の線, 目, まゆ, 口の中]
+faces={
+ noble:['L-84 -140L-95 -131 -79 -123 -91 -115 -77 -107 -90 -96 -84 -82 -66 -72','<path d="M-84 -186Q-68 -200 -50 -186 -66 -178 -84 -186z"/>','M-94 -204Q-74 -220 -44 -206',''],
+ scream:['L-84 -142L-96 -134 -60 -112 -84 -84 -88 -70 -78 -56 -56 -52','<path d="M-86 -184Q-66 -196 -50 -182" fill="none" stroke="#14181a" stroke-width="7"/>','M-96 -200Q-70 -206 -46 -222',''],
+ grin:['L-84 -142L-94 -134 -88 -112 -78 -106 -92 -94 -84 -80 -66 -72','<path d="M-84 -182Q-68 -196 -50 -182" fill="none" stroke="#14181a" stroke-width="6"/>','M-96 -210Q-74 -228 -46 -212','<path d="M-92 -132Q-66 -128 -46 -146 -52 -114 -84 -112z"/><path d="M-88 -128Q-68 -124 -54 -134 -60 -122 -84 -119z" fill="#f3efe3"/>'],
+ tongue:['L-84 -142L-95 -133 -66 -118 -96 -112 -114 -104 -108 -92 -90 -94 -88 -82 -66 -70','<path d="M-86 -186Q-70 -194 -52 -184" fill="none" stroke="#14181a" stroke-width="7"/>','M-96 -212Q-74 -224 -48 -208','<path d="M-70 -116L-96 -112" stroke="#14181a" stroke-width="6"/>'],
+ kiss:['L-82 -142L-90 -134 -112 -126 -100 -119 -111 -111 -84 -106 -90 -94 -82 -80 -64 -72','<circle cx="-70" cy="-186" r="9"/>','M-94 -214Q-74 -232 -48 -216',''],
+ };
+const head=(e,rot,skin)=>{const[m,eye,brow,mouth]=faces[e];return`<g transform="translate(252 664) scale(1.22) rotate(${rot})">
+<path d="M-76 -262L-86 -246 -96 -208 -87 -196 -92 -184 -124 -150 -116 -142 ${m} L-38 -58 -40 20H46L56 -120 80 -200 40 -290z" fill="${skin}" stroke="${I}" stroke-width="7" stroke-linejoin="round"/>
+<path d="M-74 -256C-108 -262 -124 -290 -104 -312 -84 -336 -20 -348 34 -330 88 -310 108 -258 98 -206 92 -170 78 -140 50 -104L26 -132 4 -146 -10 -152 -12 -226C-30 -246 -50 -252 -74 -256z" fill="${I}"/>
+<g fill="${I}">${eye}${mouth}</g><path d="${brow}" fill="none" stroke="${I}" stroke-width="10" stroke-linecap="round"/>
+<path d="M-92 -296C-70 -322 -20 -332 20 -320M-84 -282C-60 -304 -20 -312 14 -302" fill="none" stroke="${P}" stroke-width="5" stroke-linecap="round"/></g>`};
+fan.innerHTML=[['kiss',-104],['grin',-72],['scream',-40],['noble',-8],['tongue',24],['grin',56],['scream',88]].map(([e,a])=>head(e,a,P)).join('');
+</script>

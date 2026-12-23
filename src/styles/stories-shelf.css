@@ -46,41 +46,27 @@
   text-decoration: none;
 }
 
-/* A cover is a printed thing: its colours stay the same in the dark theme. */
+/* A cover is a printed thing (covers/<id>.html): its colours stay the same in the dark theme. */
 .book-cover {
-  position: relative;
   display: block;
   aspect-ratio: 2 / 3;
-  container-type: inline-size;
-  border-radius: var(--r-sm);
-  background: #dfe1e8;
-  color: #0f1014;
+  border-radius: 6px;
+  background: var(--surface-2);
   overflow: hidden;
   transition: transform 0.15s ease;
 }
 
-.book-ink {
-  background: #0f1014;
-  color: #fbfbfc;
-}
-
-.book-hi {
-  background: #ffe500;
-}
-
-.book-mist {
-  background: #c9ccd6;
-}
-
-.book-cover svg {
-  position: absolute;
-  inset: 0;
+.book-cover img {
+  display: block;
   width: 100%;
   height: 100%;
+  object-fit: cover;
 }
 
-.book:hover .book-cover {
-  transform: translateY(-3px);
+@media (hover: hover) {
+  .book:hover .book-cover {
+    transform: translateY(-3px);
+  }
 }
 
 .book:focus-visible {
@@ -90,24 +76,6 @@
 .book:focus-visible .book-cover {
   outline: 3px solid var(--text);
   outline-offset: 3px;
-}
-
-.book-title {
-  position: absolute;
-  top: 7cqw;
-  right: 6cqw;
-  writing-mode: vertical-rl;
-  white-space: nowrap;
-  font-family: var(--display);
-  /* cqw, not cqi: in vertical text the inline axis is the height. */
-  font-size: 14.5cqw;
-  font-weight: 800;
-  line-height: 1.15;
-}
-
-/* Eight characters or more: one column still, a size down. */
-.book-title-long {
-  font-size: 12.5cqw;
 }
 
 .book-side {
@@ -134,7 +102,14 @@
   white-space: normal;
 }
 
-.book-title-text,
+.book-title-text {
+  font-family: var(--display);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  line-height: 1.4;
+  word-break: auto-phrase;
+}
+
 .book-desc,
 .book-date {
   display: none;
@@ -178,16 +153,10 @@
 
 .books.is-list .book-cover {
   align-self: start;
-  border-radius: var(--r-sm);
 }
 
 .books.is-list .book-title-text {
-  display: block;
-  font-family: var(--display);
   font-size: var(--fs-lg);
-  font-weight: 800;
-  line-height: 1.35;
-  word-break: auto-phrase;
 }
 
 .books.is-list .book-desc {
@@ -410,12 +379,6 @@
 @media (min-width: 1100px) {
   .books:not(.is-list) {
     grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  .book-ink {
-    box-shadow: inset 0 0 0 1px var(--line);
   }
 }
 

@@ -33,6 +33,11 @@ export function storiesPath(base: string): string {
   return joinBase(base, 'stories/');
 }
 
+/** Picture `n` (from 1) of a story told in pictures only. */
+export function storyPicturePath(base: string, slug: string, n: number, small = false): string {
+  return joinBase(base, `stories/${slug}/${String(n).padStart(2, '0')}${small ? '-s' : ''}.jpg`);
+}
+
 export function storyPath(base: string, slug: string): string {
   return joinBase(base, `stories/${slug}/`);
 }
@@ -140,6 +145,16 @@ export function toolPath(base: string, slug: string): string {
 /** いくつもの一生: the list of people. */
 export function livesPath(base: string): string {
   return joinBase(base, 'lives/');
+}
+
+/** The picture of a person of いくつもの一生 (portraits/<slug>.html, scripts/life-portraits.mjs), 3:4. */
+export function portraitPath(base: string, slug: string, small = false): string {
+  return joinBase(base, `lives/${slug}${small ? '-s' : ''}.jpg`);
+}
+
+/** The cover of a story, or of a serial by its first episode (covers/<id>.html, scripts/book-covers.mjs), 2:3. */
+export function coverPath(base: string, id: string, small = false): string {
+  return joinBase(base, `covers/${id}${small ? '-s' : ''}.jpg`);
 }
 
 /** 1編だけ読むなら: scenes of the lives that stand by themselves; with an id, one of them. */

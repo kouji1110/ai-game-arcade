@@ -1,0 +1,52 @@
+<!-- トゥー: 市場の魚を量っていた子が、鉄をつなぐ人になる。魚のうろこを、溶接で1枚ずつ付けている -->
+<style>
+body{--h:oklch(0.6 0.15 123);--d:oklch(0.36 0.09 123);background:#14181a;color:#f3efe3}
+h1{position:absolute;right:34px;top:34px;writing-mode:vertical-rl;font:900 78px/1 "Zen Kaku Gothic New";letter-spacing:.01em}
+p{position:absolute;left:38px;bottom:34px;font:900 19px/1.5 "Zen Kaku Gothic New"}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <filter id="cut" x="-.05" y="-.05" width="1.1" height="1.1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6"/></filter>
+    <filter id="ink" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 1.6 -.92"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="wood" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".006 .3" numOctaves="2" seed="6"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 4 -2.200"/></filter>
+    <clipPath id="c"><path id="f" d="M-396 6C-376 -40 -330 -84 -240 -112 -150 -138 -30 -134 60 -108 150 -80 230 -40 312 -18 350 -40 390 -90 430 -130 408 -60 396 -20 396 4 396 40 410 80 434 136 390 100 350 50 312 24 230 52 150 90 60 118 -40 146 -160 146 -250 116 -330 88 -370 54 -388 30z"/></clipPath>
+  </defs>
+  <g filter="url(#cut)">
+    <g transform="translate(296 408) rotate(47) scale(1.06)">
+      <path d="M-150 -128C-130 -170 -110 -196 -84 -206 -60 -180 -30 -150 -6 -124zM10 -116C60 -140 90 -140 110 -132L270 -44 60 -100zM60 112C80 140 100 146 116 140L262 48z" fill="var(--d)"/>
+      <use href="#f" fill="var(--h)"/>
+      <g clip-path="url(#c)">
+        <path id="todo" fill="none" stroke="var(--d)" stroke-width="4"/><path id="bead" fill="none" stroke="#f3efe3" stroke-width="5" stroke-linecap="round"/>
+        <path d="M-420 -160H-236C-176 -90 -176 70 -246 160H-420z" fill="var(--h)"/><path d="M-236 -120C-176 -70 -176 70 -248 130" fill="none" stroke="#14181a" stroke-width="8"/><path d="M-272 -110C-222 -60 -222 60 -282 116" fill="none" stroke="#14181a" stroke-width="4"/>
+        <path d="M-400 20C-372 20 -350 30 -334 50" fill="none" stroke="#14181a" stroke-width="6"/>
+        <path id="tail" fill="#14181a"/>
+      </g>
+      <path d="M-176 34C-140 20 -80 40 -46 84 -100 92 -150 80 -180 58z" fill="var(--d)" stroke="#14181a" stroke-width="5"/>
+      <circle cx="-306" cy="-26" r="39" fill="#14181a"/><circle cx="-306" cy="-26" r="32" fill="#f3efe3"/><circle cx="-302" cy="-24" r="19" fill="#14181a"/>
+    </g>
+    <path id="star" fill="#f3efe3"/>
+    <!-- トーチと手ぶくろ -->
+    <path d="M364 412L390 380C402 366 416 360 436 362L640 372" fill="none" stroke="#f3efe3" stroke-width="44" stroke-linejoin="round"/>
+    <path d="M364 412L390 380C402 366 416 360 436 362L640 372" fill="none" stroke="#14181a" stroke-width="30" stroke-linejoin="round"/>
+    <path d="M372 384L394 402" stroke="#f3efe3" stroke-width="5"/>
+    <g fill="#f3efe3" stroke="#14181a" stroke-width="12" stroke-linejoin="round" paint-order="stroke">
+      <path d="M640 282L560 286C510 288 460 306 446 340 440 366 440 396 444 424 448 444 478 446 484 428 488 450 522 452 526 432 532 450 562 448 566 428 574 442 594 440 600 424L640 420z"/>
+      <path d="M560 300C520 286 450 306 414 332 398 346 404 366 424 366 456 364 500 356 536 346z"/>
+      <path d="M588 276L640 264V462L592 440C578 390 576 320 588 268z"/>
+    </g>
+    <path d="M485 372V430M526 366V434M566 362V430" stroke="#14181a" stroke-width="6" stroke-linecap="round"/><path id="glove" fill="#14181a"/>
+  </g>
+  <rect width="600" height="800" filter="url(#wood)" opacity=".12"/>
+  <rect width="600" height="800" fill="#f3efe3" filter="url(#ink)" opacity=".5"/>
+</svg>
+<h1>トゥー</h1><p>2006年<br>ベトナム</p>
+<script>
+let s=9;const r=()=>(s=s*16807%2147483647)/2147483647,$=(i,d)=>document.getElementById(i).setAttribute('d',d),
+g=(x,y,a,l,w)=>{const c=Math.cos(a),n=Math.sin(a),p=(u,v)=>(x+u*c-v*n).toFixed(1)+' '+(y+u*n+v*c).toFixed(1);return`M${p(0,0)}Q${p(l*.6,-w)} ${p(l,-w*.35)}L${p(l+w*.2,w*.3)}Q${p(l*.6,w)} ${p(0,0)}z`};
+// うろこ = 溶接のあと。腹から背へ、頭から尾へ。いまの列は、火花のところまで
+let d='',e='';for(let j=0;j<10;j++){const y=126-j*26,end=y>20?296:y>-6?46:-999;for(let i=0;i<32;i++){const x=-206+i*17+(j%2)*8;const a=`M${x} ${y-13}Q${x+17} ${y} ${x} ${y+13}`;if(x<end)d+=a;else if(i%2==0)e+=a}}
+$('bead',d);$('todo',e);
+d='';for(let i=0;i<30;i++){const a=i/30*6.283+r()*.1,u=16+r()*6,l=(i%2?50:104)+r()*56;d+=g(346+(u+l)*Math.cos(a),430+(u+l)*Math.sin(a),a+Math.PI,l,i%2?5:9)}d+='M346 392L362 412 386 422 372 440 366 466 344 456 318 462 320 438 306 418 330 412z';$('star',d);
+d='';for(let i=0;i<7;i++){d+=g(420,-90+i*8,2.5,40+r()*30,3)+g(424,100-i*8,3.700,40+r()*30,3)}$('tail',d);
+d='';for(let i=0;i<12;i++)d+=g(594+r()*3,284+i*13,-.05+r()*.1,24+r()*20,3);for(const[x,y]of[[464,392],[505,392],[546,388]])d+=g(x-9,y,.1,17,2.500)+g(x-8,y+8,.05,16,2.500);for(let i=0;i<5;i++)d+=g(452+i*17,342-i*4,-.8,12,2.500);$('glove',d);
+</script>

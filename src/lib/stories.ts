@@ -35,6 +35,14 @@ export function readingMinutes(chars: number): number {
   return Math.max(1, Math.round(chars / CHARS_PER_MINUTE));
 }
 
+/** How long a story takes and how much there is of it: letters, or pictures (about nine seconds each). */
+export function storyLength(story: { body?: string; data: { pictures?: readonly string[] } }): { minutes: number; amount: string } {
+  const pictures = story.data.pictures?.length;
+  if (pictures) return { minutes: Math.max(1, Math.round((pictures * 9) / 60)), amount: `絵${pictures}枚` };
+  const chars = countChars(story.body ?? '');
+  return { minutes: readingMinutes(chars), amount: `約${chars.toLocaleString('ja-JP')}字` };
+}
+
 /** Previous and next episode in the same series, ordered by episode number. */
 export function seriesNeighbors<T extends StoryLike>(
   story: T,

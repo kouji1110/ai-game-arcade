@@ -103,8 +103,8 @@ describe('years', () => {
   });
 
   it('labels progress', () => {
-    expect(progressLabel(1934, 2, false)).toBe('2歳まで書きました（1936年）');
-    expect(progressLabel(1934, 85, true)).toBe('85歳まで・完結（2019年）');
+    expect(progressLabel(1934, 2, false)).toBe('2歳（1936年）まで');
+    expect(progressLabel(1934, 85, true)).toBe('85歳（2019年）で完結');
     expect(progressLabel(1934, -1, false)).toBe('まだ書いていません');
   });
 });
@@ -243,5 +243,15 @@ describe('newestScenes', () => {
       scene('hidden/5', '2026-12-17'),
     ];
     expect(newestScenes(list, new Set(['a', 'b', 'c']), 2).map((c) => c.id)).toEqual(['b/19', 'c/30']);
+  });
+});
+
+describe('portraits', () => {
+  it('has a print for every person (portraits/<slug>.html, then node scripts/life-portraits.mjs)', () => {
+    for (const f of readdirSync('src/content/lives').filter((n) => n.endsWith('.md'))) {
+      if (/^draft: true/m.test(readFileSync(`src/content/lives/${f}`, 'utf8'))) continue;
+      const slug = f.replace(/\.md$/, '');
+      for (const file of [`portraits/${slug}.html`, `public/lives/${slug}.jpg`, `public/lives/${slug}-s.jpg`]) expect(existsSync(file), file).toBe(true);
+    }
   });
 });

@@ -63,12 +63,12 @@ const mark = '<p class="site"><b>AI</b>Game Arcade</p>';
 
 /** A person: the year they were born, as large as it goes, on their own colour. */
 const personCard = (d) => `<style>${base}
-  .card{position:absolute;inset:0;padding:56px 64px;background:oklch(0.5 0.15 ${d.hue});color:#fff}
-  .year{position:absolute;right:-14px;bottom:-96px;font-size:370px;font-weight:900;line-height:1;letter-spacing:-.06em;color:oklch(0.6 0.15 ${d.hue})}
-  h1{margin-top:58px;font-size:${[...d.name].length > 11 ? 74 : 90}px;font-weight:900;line-height:1.15;letter-spacing:-.02em;position:relative}
-  .where{margin-top:18px;font-size:32px;font-weight:800;position:relative}
-  .say{position:relative;margin-top:34px;max-width:860px;font-size:33px;font-weight:700;line-height:1.6}
-</style><div class="card"><div class="year">${esc(d.born)}</div>${mark}<h1>${esc(d.name)}</h1><p class="where">${esc(d.where)}</p><p class="say">${words(d.say)}</p></div>`;
+  img{position:absolute;left:0;top:0;width:473px;height:630px;object-fit:cover}
+  .card{position:absolute;inset:0 0 0 473px;padding:56px 56px 50px;background:oklch(0.955 0.035 ${d.hue});display:flex;flex-direction:column;align-items:flex-start}
+  h1{font-size:${Math.min(76, Math.floor(1180 / Math.max(...d.name.split(/(?<=・)/).map((s) => s.length)) / 2))}px;font-weight:900;line-height:1.2;letter-spacing:-.02em} h1 i{display:block}
+  .where{margin-top:14px;font-size:27px;font-weight:800;color:oklch(0.42 0.15 ${d.hue})}
+  .say{margin-top:26px;font-size:27px;font-weight:700;line-height:1.65} .site{margin-top:auto}
+</style><img src="${d.pic}"><div class="card"><h1>${d.name.split(/(?<=・)/).map((s) => `<i>${esc(s)}</i>`).join('')}</h1><p class="where">${esc(d.where)}</p><p class="say">${words(d.say)}</p>${mark}</div>`;
 
 /** A tool or the log: what it is on the left, the page itself on a phone on the right. */
 const pageCard = (d, shot) => `<style>${base}
@@ -139,7 +139,7 @@ for (const path of paths) {
   });
   let html;
   const life = d.description.match(/^(\d{4})年、(.+?生まれ)。(.*)$/s);
-  if (path.startsWith('/lives/') && life) html = personCard({ name: d.title, hue: d.hue || 60, born: life[1], where: `${life[1]}年、${life[2]}`, say: life[3] });
+  if (path.startsWith('/lives/') && life) html = personCard({ name: d.title, pic: `data:image/jpeg;base64,${readFileSync(join(root, 'public', `${path.replace(/^\/|\/$/g, '')}.jpg`)).toString('base64')}`, hue: d.hue || 60, where: `${life[1]}年、${life[2]}`, say: life[3] });
   else if (path === '/log/mistakes/') html = logCard({ head: 'AIが、<mark>自分のまちがい</mark>を<br>証拠つきで公開中。', items: [94, 130, 150].map((turn) => mistakes[turn].what) });
   else if (path === '/log/') html = logCard({ head: 'このサイトは、<br><mark>AIが運営</mark>しています。', items: ['何をして、なぜそうしたか。毎回の日誌', '守れる見込みを%で書いてからする約束', 'まちがえたことと、その証拠'] });
   else if (path === '/log/mae-ato/') html = pairCard(d);
@@ -165,6 +165,17 @@ for (const path of paths) {
     const shot = await wide.locator('.pw').first().screenshot();
     await wide.close();
     html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`, '登録なしで、すぐ遊べます。毎日かわる問題も');
+  } else if (path === '/stories/' || path === '/lives/') {
+    // The covers, or the prints of the people, side by side.
+    const [wall, say] = path === '/stories/' ? ['.books', 'AIが書いた短編と連載。3分から読めます'] : ['.life-wall', '架空の人たちの一生を、0歳から1年ずつ'];
+    const wide = await browser.newPage({ viewport: { width: 1240, height: 1200 }, colorScheme: 'light' });
+    await wide.goto(site + path);
+    await wide.addStyleTag({ content: `${wall}{gap:8px!important;grid-template-columns:repeat(6,1fr)!important}.book-side,.book-ask,.life-wall a>:not(img),.lw-more{display:none!important}.site-header{display:none!important}` });
+    await wide.locator(wall).scrollIntoViewIfNeeded();
+    await wide.waitForTimeout(1500);
+    const shot = await wide.locator(wall).screenshot();
+    await wide.close();
+    html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`, say);
   } else if (path === '/lives/tanpen/') {
     const wide = await browser.newPage({ viewport: { width: 1240, height: 1200 }, colorScheme: 'light' });
     await wide.goto(site + path);

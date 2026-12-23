@@ -1,0 +1,21 @@
+<!-- 定員9名: 壁にならぶ人のしるしを、真上から見たら。8人いて、9つめのますは、あいている -->
+<style>
+body{background:#1c4a43}
+svg{position:absolute;inset:0}
+h1{position:absolute;left:36px;right:36px;top:66px;margin:0;color:#f3e7c6;font:900 148px/1 "M PLUS 1";letter-spacing:-.07em;display:flex;justify-content:space-between}
+</style>
+<h1><span>定</span><span>員</span><span style="color:#ffb52e">9</span><span>名</span></h1>
+<svg id="s" width="600" height="900" viewBox="0 0 600 900"></svg>
+<script src="../pictures/teiin-9mei/people.js"></script>
+<script>
+const cell=178,left=33,top0=302,who=['jii','ko','boushi','hana','zura','dango','haitatsu','baa',null];
+let out='<defs><filter id="soft" x="-.3" y="-.3" width="1.6" height="1.6"><feGaussianBlur stdDeviation="9"/></filter><filter id="grain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .08  0 0 0 0 .05  0 0 0 .75 -.27"/></filter></defs>';
+out+=`<rect x="${left-8}" y="${top0-8}" width="${cell*3+16}" height="${cell*3+16}" fill="#c9a24a"/>`;
+who.forEach((id,i)=>{const x=left+(i%3)*cell,y=top0+Math.floor(i/3)*cell;out+=`<rect x="${x}" y="${y}" width="${cell}" height="${cell}" fill="${i%2?'#cdbb90':'#e9ddbd'}"/>`});
+who.forEach((id,i)=>{if(!id)return;const x=left+(i%3+.5)*cell,y=top0+(Math.floor(i/3)+.5)*cell-4;
+ const o={x,y,a:0,s:.92};
+ if(id==='boushi')o.turn=196;
+ out+=person(id,o)});
+out+='<rect width="600" height="900" filter="url(#grain)" opacity=".5"/>';
+document.getElementById('s').innerHTML=out;
+</script>

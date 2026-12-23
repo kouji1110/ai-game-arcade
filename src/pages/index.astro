@@ -9,9 +9,10 @@ import HomeBig from '../components/HomeBig.astro';
 import FavStrip from '../components/FavStrip.astro';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { titleParts } from '../lib/title-parts';
 import PosterWall from '../components/PosterWall.astro';
 import { firstSentence, publishedGames } from '../lib/games';
-import { countChars, publishedStories, readingMinutes, shelfEntries } from '../lib/stories';
+import { publishedStories, shelfEntries, storyLength } from '../lib/stories';
 import ShelfMarks from '../components/ShelfMarks.astro';
 import { publishedMysteries } from '../lib/mysteries';
 import { publishedArtworks } from '../lib/artworks';
@@ -56,7 +57,7 @@ const covers = shelf.slice(0, 6).map((entry) => {
   return {
     id: first.id,
     title: entry.kind === 'story' ? first.data.title : entry.series,
-    info: entry.kind === 'story' ? `${readingMinutes(countChars(first.body ?? ''))}分` : `全${entry.episodes.length}話`,
+    info: entry.kind === 'story' ? `${storyLength(first).minutes}分` : `全${entry.episodes.length}話`,
   };
 });
 const newestUso = publishedUso()[0];
@@ -341,8 +342,9 @@ const youLives = lifePeople.map((p) => ({
           {covers.map(({ id, title, info }) => (
             <li>
               <a class="book" href={storyPath(base, id)} data-new-id={`s:${id}`}>
-                <BookCover id={id} title={title} />
+                <BookCover id={id} />
                 <span class="book-side">
+                  <span class="book-title-text">{titleParts(title).map((part) => <span class="nw">{part}</span>)}</span>
                   <span class="book-info"><b>{info}</b></span>
                   <span class="book-cap" data-mark-for={id}><span class="chip new-chip">新着</span></span>
                 </span>

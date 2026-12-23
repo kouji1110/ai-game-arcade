@@ -40,6 +40,11 @@ export const storySchema = z.object({
    * parts they read before.
    */
   hourly: z.boolean().default(false),
+  /**
+   * A story told in pictures only (`pictures/<slug>/`, scripts/picture-story.mjs → `public/stories/<slug>/NN.jpg`):
+   * for each picture, what can be seen in it, for people who cannot see it. The file has no text then.
+   */
+  pictures: z.array(z.string().min(1).max(140)).min(2).max(60).optional(),
   draft: z.boolean().default(false),
 });
 

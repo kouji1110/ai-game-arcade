@@ -1,0 +1,52 @@
+<!-- ジルソン: 「前の持ち主は、日曜しか乗らなかったおばあさん」。そう言われた車が、値札のついたままの、つばの広い帽子をかぶっている -->
+<style>
+body{background:#14181a;color:#f3efe3;--h:oklch(0.6 0.15 313);--d:oklch(0.36 0.09 313)}
+h1{position:absolute;right:34px;top:34px;writing-mode:vertical-rl;font:900 78px/1 "Zen Kaku Gothic New";letter-spacing:.01em}
+p{position:absolute;left:36px;top:34px;font:900 19px/1.5 "Zen Kaku Gothic New"}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <filter id="cut" x="-.05" y="-.05" width="1.1" height="1.1"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="12" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7"/></filter>
+    <filter id="ink" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 1.6 -.92"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <!-- 板目: 刷った面に、木の目がうすく出る -->
+    <filter id="grain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".006 .42" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 14 -8.7"/></filter>
+  </defs>
+  <g filter="url(#cut)">
+    <!-- 道 -->
+    <path d="M-20 748H620V820H-20z" fill="var(--d)"/>
+    <!-- タイヤ -->
+    <path d="M52 700H134L142 806H62z M436 700H518L530 806H448z" fill="#14181a"/>
+    <g stroke="#f3efe3" stroke-width="4"><path d="M66 752H78M66 768H79M67 784H80M90 752H106M90 768H107M91 784H108M116 752H128M117 768H130M118 784H131M448 752H460M449 768H461M450 784H463M472 752H488M473 768H489M474 784H491M498 752H510M499 768H512M501 784H514"/></g>
+    <!-- 車 -->
+    <path d="M112 530L170 370H414L472 530z" fill="#f3efe3"/>
+    <path d="M144 516L186 400H398L440 516z" fill="#14181a"/>
+    <path d="M28 574C36 536 78 518 122 514H462C508 518 548 536 556 574L566 650V716C566 730 558 736 546 736H40C28 736 18 730 18 716V650z" fill="#f3efe3"/>
+    <path d="M452 516L520 500 516 520 458 530z" fill="#f3efe3"/><path d="M524 520C554 520 570 508 570 492 570 478 556 474 538 476 514 480 498 494 492 516z" fill="#f3efe3"/>
+    <path d="M38 602H546V682H38z" fill="#14181a"/>
+    <g fill="#f3efe3"><path d="M178 614H406V622H178zM178 632H406V640H178zM178 650H406V658H178zM178 668H406V675H178z"/><circle cx="104" cy="642" r="42"/><circle cx="480" cy="642" r="42"/></g>
+    <g fill="var(--h)"><circle cx="104" cy="642" r="32"/><circle cx="480" cy="642" r="32"/></g>
+    <path d="M71 642A33 33 0 0 1 137 634z M447 634A33 33 0 0 1 513 642z" fill="#14181a"/>
+    <path d="M26 698H558" stroke="#14181a" stroke-width="6"/><path d="M232 706H352V740H232z" fill="#14181a"/><path d="M240 713H344V732H240z" fill="var(--h)"/>
+    <!-- ボンネットの彫り -->
+    <g fill="#14181a" data-c="150 582 160 552 178 532 6;434 582 424 552 406 532 6;292 586 292 560 292 538 5;60 582 74 556 104 544 6;524 582 510 556 480 544 6"/>
+    <!-- 帽子 -->
+    <g transform="rotate(7 300 380)">
+      <ellipse cx="292" cy="398" rx="372" ry="70" fill="var(--d)"/>
+      <ellipse cx="292" cy="382" rx="372" ry="62" fill="var(--h)"/>
+      <path d="M152 380C146 290 156 206 214 176 250 158 268 186 292 186 316 186 334 158 370 176 428 206 438 290 428 380 380 406 200 406 152 380z" fill="var(--h)"/>
+      <path d="M149 322C220 350 360 350 431 322L430 384C370 412 210 412 150 384z" fill="#14181a"/>
+      <g fill="#f3efe3" data-c="180 300 176 236 214 200 9;204 306 200 256 226 224 8;292 206 286 246 292 292 9;400 300 404 236 366 200 9;376 306 380 256 354 224 8;-30 372 40 356 120 360 8;-10 398 70 416 150 420 8;40 382 80 380 128 390 6;460 356 540 362 610 380 8;440 420 520 414 590 396 8;470 384 520 384 560 382 6;210 432 290 440 380 432 7"/>
+      <g fill="var(--d)" data-c="256 214 270 250 262 290 9;328 214 314 250 322 290 9"/>
+    </g>
+    <!-- 値札 -->
+    <path d="M50 384Q62 408 58 432" fill="none" stroke="#f3efe3" stroke-width="3.500"/>
+    <g transform="translate(6 68) rotate(9 64 430) scale(.84)"><path d="M42 418H86L106 442V534H22V442z" fill="#f3efe3"/><circle cx="64" cy="438" r="7" fill="#14181a"/><path d="M36 468H92M36 486H92" stroke="#14181a" stroke-width="7"/><path d="M36 512H78" stroke="var(--h)" stroke-width="12"/><path d="M30 496L98 458" stroke="var(--h)" stroke-width="6"/></g>
+  </g>
+  <rect width="600" height="800" filter="url(#grain)" opacity=".12"/>
+  <rect width="600" height="800" fill="#f3efe3" filter="url(#ink)" opacity=".5"/>
+</svg>
+<h1>ジルソン</h1><p>1977年<br>ブラジル</p>
+<script>
+// 彫り: 細く入って、まん中が太く、細く抜ける（始点・曲がり・終点・太さ）
+document.querySelectorAll('[data-c]').forEach(g=>g.innerHTML=g.dataset.c.split(';').map(s=>{const[x,y,a,b,X,Y,w]=s.trim().split(/\s+/).map(Number),l=Math.hypot(X-x,Y-y),u=(y-Y)/l*w,v=(X-x)/l*w;return`<path d="M${x} ${y}Q${a+u} ${b+v} ${X} ${Y}Q${a-u} ${b-v} ${x} ${y}z"/>`}).join(''))
+</script>

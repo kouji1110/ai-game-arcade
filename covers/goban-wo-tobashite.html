@@ -1,0 +1,33 @@
+<!-- 五番をとばして: 一から六までならんだ紙から、五の段だけが定規で切りとられている。その切れ目に、題がある -->
+<style>
+body{background:#d63a1e}
+svg{position:absolute;inset:0}
+</style>
+<svg width="600" height="900" viewBox="0 0 600 900">
+  <defs>
+    <filter id="ink" x="-.02" y="-.02" width="1.04" height="1.04"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".09 .42" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9 6.700"/><feComposite in="d" operator="in"/></filter>
+    <filter id="sh" x="-.1" y="-.1" width="1.2" height="1.2"><feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#5a0d02" flood-opacity=".6"/></filter>
+    <filter id="pp" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9 .5" numOctaves="2" seed="2"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .25  0 0 0 .5 -.2"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <!-- 横の一画: 起筆と、うろこ -->
+    <path id="h" d="M0-17q8 5 26 5h410l26-24q8-6 15 1l43 40q6 8-6 10-20 3-60 3H24Q8 18-2 24-10 4 0-17z"/>
+  </defs>
+  <!-- 上の紙: 一〜四 -->
+  <g filter="url(#sh)"><path d="M-20-20h640v601L-20 585z" fill="#f5f0e3"/></g><path d="M-20-20h640v601L-20 585z" fill="#fff" filter="url(#pp)" opacity=".5"/>
+  <path d="M0 146h600M0 291h600M0 436h600" stroke="#d63a1e" stroke-width="2.500"/>
+  <g fill="#17130f" filter="url(#ink)">
+    <use href="#h" transform="translate(38 78)"/>
+    <use href="#h" transform="translate(104 188) scale(.75 .85)"/><use href="#h" transform="translate(38 258)"/>
+    <use href="#h" transform="translate(80 323) scale(.83 .72)"/><use href="#h" transform="translate(122 365) scale(.68 .68)"/><use href="#h" transform="translate(38 411) scale(1 .8)"/>
+    <!-- 四 -->
+    <path fill-rule="evenodd" d="M56 452q26 8 62 8h358l20-13q8-5 16 1l36 25q8 7 0 14l-9 8v72q0 9-12 11-20 3-38-1v-12H112v14q-18 7-42 2-8-2-8-11v-78q0-22-6-40zM112 484v58h377v-58H396v22q0 11 12 11h42q14 0 20-9 4 14 6 18-4 13-22 14-28 3-62 1-42-1-42-25v-32h-78q0 46-92 58-10-2-6-9 46-12 48-49z"/>
+  </g>
+  <!-- 下の紙: 六 -->
+  <g transform="rotate(-1.200 300 800)">
+    <g filter="url(#sh)"><path d="M-30 727h670v210H-30z" fill="#f5f0e3"/></g><path d="M-30 727h670v210H-30z" fill="#fff" filter="url(#pp)" opacity=".5"/>
+    <g fill="#17130f" filter="url(#ink)">
+      <path d="M254 740q66 4 88 20 13 13-4 23-20 9-36-3-14-16-50-30-6-7 2-10z"/><use href="#h" transform="translate(34 808)"/>
+      <path transform="translate(0 -7)" d="M190 838q46-2 62 8 7 8-7 15-50 28-174 36-10-4-2-12 90-16 121-47z"/><path transform="translate(0 -7)" d="M350 838q108 6 168 32 16 12 6 24-16 12-48 2-46-32-124-48-10-6-2-10z"/>
+    </g>
+  </g>
+  <text x="22" y="684" font-family="Noto Serif JP" font-weight="900" font-size="80" fill="#fffaf0" textLength="556">五番をとばして</text>
+</svg>

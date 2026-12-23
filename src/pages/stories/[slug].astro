@@ -2,9 +2,9 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { countChars, endMark, otherReads, publishedStories, nextEpisodeNote, readingMinutes, seriesNeighbors } from '../../lib/stories';
+import { endMark, otherReads, publishedStories, nextEpisodeNote, seriesNeighbors, storyLength } from '../../lib/stories';
 import ShelfMarks from '../../components/ShelfMarks.astro';
-import { storiesPath, storyOgPath, storyPath } from '../../lib/paths';
+import { storiesPath, storyOgPath, storyPath, storyPicturePath } from '../../lib/paths';
 import MachiHere from '../../components/MachiHere.astro';
 import { needsFirstIndent } from '../../lib/story-indent';
 import { BANDS, bandRange } from '../../lib/hourly';
@@ -20,11 +20,11 @@ interface Props {
 }
 
 const { story, all } = Astro.props;
-const { title, description, genre, publishedAt, aiTools, series, episode, undecided, decided, afterword, nextAt, hourly } = story.data;
+const { title, description, genre, publishedAt, aiTools, series, episode, undecided, decided, afterword, nextAt, hourly, pictures } = story.data;
 const nextNote = nextAt ? nextEpisodeNote(nextAt, new Date(), `第${(episode ?? 1) + 1}話`) : undefined;
 const { Content } = await render(story);
 const base = import.meta.env.BASE_URL;
-const chars = countChars(story.body ?? '');
+const { minutes, amount } = storyLength(story);
 const { prev, next } = seriesNeighbors(story, all);
 const others = next ? [] : otherReads(story, all);
 const seriesEpisodes = series ? all.filter((s) => s.data.series === series) : [];
@@ -36,7 +36,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
 <BaseLayout title={title} description={description} image={storyOgPath(base, story.id)}>
   <div class="reader-bar">
     <p class="back"><a href={storiesPath(base)}>&larr; 小説一覧へ</a></p>
-    <div class="reader-tools" role="group" aria-label="表示の設定">
+    {!pictures && <div class="reader-tools" role="group" aria-label="表示の設定">
       <button type="button" data-toggle="night" aria-pressed="false" aria-label="暗い背景（黒っぽい背景に明るい文字）">暗い背景</button>
       <button type="button" data-toggle="vertical" aria-pressed="false">縦書き</button>
       <span class="tools-size">
@@ -44,11 +44,11 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
         <button type="button" data-size="-1" aria-label="文字を小さく">小</button>
         <button type="button" data-size="1" aria-label="文字を大きく">大</button>
       </span>
-    </div>
+    </div>}
   </div>
 
   <p class="shiori" data-shiori hidden>
-    <span class="shiori-text">前回の続きがあります（<span data-shiori-pct></span>まで読みました）。</span>
+    <span class="shiori-text">前回の続きがあります（<span data-shiori-pct></span>まで{pictures ? '見ました' : '読みました'}）。</span>
     <button type="button" data-shiori-go>続きから読む</button>
     <button type="button" class="shiori-close" data-shiori-close aria-label="閉じて、はじめから読む">×</button>
   </p>
@@ -74,7 +74,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     )
   }
 
-  <article class="paper" id="paper" data-story-id={story.id} data-hourly={hourly ? '' : undefined}>
+  <article class:list={['paper', { 'is-pictures': pictures }]} id="paper" data-story-id={story.id} data-hourly={hourly ? '' : undefined}>
     <div class="paper-scroll" id="paper-scroll">
       <header class="story-head">
         <p class="story-genre">
@@ -92,12 +92,31 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
         </p>
         <h1 class="story-title">{title}</h1>
         <p class="story-meta">
-          <span class="num">{readingMinutes(chars)}</span>分で読めます・約{chars.toLocaleString('ja-JP')}字
+          <span class="num">{minutes}</span>分で読めます・{amount}
         </p>
       </header>
-      <div class:list={['story-body', { 'indent-first': needsFirstIndent(story.body ?? '') }]}>
-        <Content />
-      </div>
+      {pictures ? (
+        <ol class="story-pictures">
+          {pictures.map((alt, i) => (
+            <li>
+              <img
+                src={storyPicturePath(base, story.id, i + 1)}
+                srcset={`${storyPicturePath(base, story.id, i + 1, true)} 720w, ${storyPicturePath(base, story.id, i + 1)} 1200w`}
+                sizes="(max-width: 760px) 100vw, 740px"
+                alt={alt}
+                width="1200"
+                height="1200"
+                loading={i < 2 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <div class:list={['story-body', { 'indent-first': needsFirstIndent(story.body ?? '') }]}>
+          <Content />
+        </div>
+      )}
       <p class="story-end"><span>{endMark(story.data)}</span></p>
     </div>
   </article>
@@ -313,6 +332,9 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     } catch {
       // Storage may be unavailable; defaults are fine.
     }
+    // A story in pictures has no letters to set: it keeps the page's own colours and runs downwards.
+    const pictures = paper.classList.contains('is-pictures');
+    if (pictures) prefs.vertical = false;
     if (!prefs.nightSet) prefs.night = Boolean(darkQuery?.matches);
     darkQuery?.addEventListener?.('change', (e) => {
       if (prefs.nightSet) return;
@@ -321,7 +343,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     }, { signal });
 
     function apply(resetScroll = true) {
-      if (!paper || !scroller) return;
+      if (!paper || !scroller || pictures) return;
       prefs.size = Math.min(SIZES.length - 1, Math.max(0, Number(prefs.size) || 0));
       paper.classList.toggle('is-vertical', Boolean(prefs.vertical));
       paper.classList.toggle('is-night', Boolean(prefs.night));
@@ -370,7 +392,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     );
     apply();
     // Only animate changes the reader makes, not the first paint.
-    requestAnimationFrame(() => requestAnimationFrame(() => paper?.classList.add('is-ready')));
+    requestAnimationFrame(() => requestAnimationFrame(() => pictures || paper.classList.add('is-ready')));
 
     // ---- しおり: remember how far this story has been read ----
     const storyId = paper?.dataset.storyId;

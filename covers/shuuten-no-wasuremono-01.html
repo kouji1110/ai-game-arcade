@@ -1,0 +1,19 @@
+<!-- 終点の忘れもの: 路線図の線が、終点の駅で5本に分かれて、左手の手袋になる。手首の紙は、駅名の札 -->
+<style>
+body{background:#14234a}
+svg{position:absolute;inset:0}
+</style>
+<svg width="600" height="900" viewBox="0 0 600 900">
+  <defs><pattern id="y" width="26.670" height="19" patternUnits="userSpaceOnUse" x="58"><g fill="#c8e84a" stroke="#7da01c" stroke-width="1.600"><path id="v" d="M1-3Q12 0 13 13 13 21 12.500 24 1 18 0.500 6zM25.700-3Q14.700 0 13.700 13 13.700 21 14.200 24 25.700 18 26.200 6z"/><use href="#v" y="-19"/><use href="#v" y="19"/></g></pattern></defs>
+  <g id="l" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#y)"></g>
+  <g transform="translate(384 760) rotate(-5)"><path d="M-24-20h48v147h-48z" fill="#fff"/><text style="writing-mode:vertical-rl" x="0" y="25" font-family="Zen Maru Gothic" font-weight="900" font-size="24" fill="#14234a">あと五つ</text></g>
+  <g id="s"></g>
+  <g font-family="Zen Maru Gothic" font-weight="900" fill="#fff"><text x="26" y="138" font-size="134">終点の</text><text x="26" y="276" font-size="134">忘れもの</text></g>
+</svg>
+<script>
+// 小指・薬指・中指・人さし指・親指と、そこまで来た線
+const P=['M98 740V486','M178 740V398','M258 740V356','M338 740V394','M418 740V690L534 574V532','M178 740V816L128 866V960'],w=[76,76,76,76,76,40];
+document.getElementById('l').innerHTML=P.map((d,i)=>`<path d="${d}" stroke="#a5c832" stroke-width="${w[i]}"/><path d="${d}" stroke-width="${w[i]}"/>`).join('');
+const E=[[98,486],[178,398],[258,356],[338,394],[534,532]];
+document.getElementById('s').innerHTML=`<rect x="42" y="704" width="450" height="72" rx="36" fill="#fff" stroke="#14234a" stroke-width="12"/>`+E.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="21" fill="#fff" stroke="#14234a" stroke-width="9"/>`).join('');
+</script>

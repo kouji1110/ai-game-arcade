@@ -1,0 +1,30 @@
+<!-- ★1の人: 題の★が、腕を組んで足をふんばった本人。残りの☆4つは、その肩に列をつくって、ならんでいる -->
+<style>body{background:#2440d0}</style>
+<svg id="s" width="600" height="900" viewBox="0 0 600 900" style="position:absolute;inset:0" stroke-linejoin="round" stroke-linecap="round"></svg>
+<script>
+const s=document.getElementById('s'),G='#2440d0',B='#14207a',Yl='#ffd21f';let h='';
+const star=(x,y,R,q)=>{let d='';for(let i=0;i<10;i++){const a=(i*36-90)*Math.PI/180,l=i%2?R*q:R;d+=(i?'L':'M')+(x+Math.cos(a)*l).toFixed(1)+' '+(y+Math.sin(a)*l).toFixed(1)}return d+'z'};
+const S=star(286,346,332,.52);
+h+=`<defs><clipPath id="c"><path d="${star(286,346,364,.505)}"/></clipPath><clipPath id="e"><path d="${S}"/></clipPath>
+<filter id="g" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 3 -1.950"/></filter></defs>`;
+// 本人
+h+=`<path d="${S}" fill="${Yl}" stroke="${Yl}" stroke-width="30"/>`;
+// 網点のかげ: 右下ほど大きい
+let dots='';for(let j=0;j<90;j++)for(let i=0;i<64;i++){const u=i*10+(j%2)*5-20,v=j*8+10,w=(u-300)/300*.9+(v-330)/700,R=Math.min(4.700,w*5);if(R>.7)dots+=`<circle cx="${u}" cy="${v}" r="${R.toFixed(1)}"/>`}
+h+=`<g clip-path="url(#e)" fill="#f59a00">${dots}</g>`;
+// 腕組み。両わきの角が、ひじ
+const arm=(d,w)=>`<path d="${d}" fill="none" stroke="${B}" stroke-width="${w+20}"/><path d="${d}" fill="none" stroke="${Yl}" stroke-width="${w}"/>`;
+h+=`<g clip-path="url(#c)">${arm('M640 246Q500 372 340 366',74)}</g>`;
+h+=`<g clip-path="url(#c)">${arm('M-18 286Q130 400 372 338',74)}</g>`;
+h+=`<g fill="${Yl}" stroke="${B}" stroke-width="10"><rect x="352" y="286" width="82" height="30" rx="15" transform="rotate(-8 352 300)"/><rect x="360" y="312" width="86" height="30" rx="15" transform="rotate(-8 360 326)"/><rect x="362" y="338" width="78" height="28" rx="14" transform="rotate(-8 362 352)"/></g>`;
+h+=`<path d="${star(286,346,364,.505)}" fill="none" stroke="${Yl}" stroke-width="4"/>`;
+// くつした、つっかけ
+h+=`<g transform="translate(96 672)"><path d="M-36-64L34-52 26-6H-74q-2-28 24-32z" fill="#fff"/><path d="M-84-12H34V6H-84z" fill="${B}"/><path d="M-62-10q2-32 40-32l8 32z" fill="${B}"/></g>`;
+h+=`<g transform="translate(474 672) rotate(-13 -30 0)"><path d="M36-64L-34-52-26-6H74q2-28-24-32z" fill="#fff"/><path d="M84-12H-34V6H84z" fill="${B}"/><path d="M62-10q-2-32-40-32l-8 32z" fill="${B}"/></g>`;
+h+=`<path d="M560 628q9 13 8 28M575 612q13 20 11 46" fill="none" stroke="#fff" stroke-width="6"/>`;
+h+=`<text x="296" y="852" text-anchor="middle" font-family="Dela Gothic One" font-size="214" fill="#fff" letter-spacing="-8">1の人</text>`;
+// 列
+for(let i=0;i<4;i++){const x=426+i*48,y=152+i*8.500;h+=`<g fill="none" stroke="#fff" stroke-width="5"><path d="${star(x,y,23,.5)}"/><path d="M${x-8} ${y+16}v22h-7M${x+8} ${y+16}v23h-7"/></g>`}
+h+=`<rect width="600" height="900" filter="url(#g)" opacity=".5"/>`;
+s.innerHTML=h;
+</script>

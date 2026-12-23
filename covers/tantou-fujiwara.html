@@ -1,0 +1,24 @@
+<!-- 担当：ふじわら: なすを33本と打ったら、レシートが、なすの形にふくらんだ -->
+<style>body{background:#d3e584}</style>
+<svg id="s" width="600" height="900" viewBox="0 0 600 900" style="position:absolute;inset:0"></svg>
+<script>
+const s=document.getElementById('s'),N='#38205f',W='#fbfbf3',G='#7f9a2c',F='font-family="DotGothic16"';let h='';
+// なす33本: 段ごとの本数と、左右のずれ
+const rows=[3,3,4,4,5,5,5,4],off=[20,14,8,2,-2,-4,-2,4],w=96,H=54,y0=376,X=300;
+// 紙: まっすぐ来て、なすのところでふくらみ、またまっすぐ切れる
+const zb=882;let z='';for(let i=0;i<29;i++)z+=`L${532-i*16-8} ${zb-12}L${532-(i+1)*16} ${zb}`;
+const pd=`M532-30V300C532 400 588 470 588 610S532 790 532 ${zb}${z}C68 790 10 750 10 610S68 400 68 300V-30z`;
+h+=`<path d="${pd}" fill="#9cb743" transform="translate(16 12)"/><path d="${pd}" fill="${W}"/>`;
+h+=`<g fill="${N}" stroke="${N}"><text x="84" y="84" ${F} font-size="60" stroke-width="2.500">担当：</text><text x="300" y="194" ${F} font-size="114" text-anchor="middle" stroke-width="4.500">ふじわら</text></g><g fill="${N}">`;
+rows.forEach((n,j)=>{for(let i=0;i<n;i++){const x=X+off[j]+(i-n/2)*w,y=y0+j*H;h+=`<rect x="${x+1.500}" y="${y+1.500}" width="${w-3}" height="${H-3}"/><text x="${x+w/2}" y="${y+41}" ${F} font-size="42" text-anchor="middle" fill="${W}">なす</text>`}});
+h+=`<rect x="190" y="${y0-24}" width="252" height="25"/><rect x="160" y="${y0+8*H-1}" width="288" height="14"/></g>`;
+// へた
+const px=['......###....','.....##......','....######...','..#########..','.###########.','#############','##.####.####.','#...##...##..'],q=20;
+const cell=(f,g)=>px.forEach((l,j)=>[...l].forEach((c,i)=>{if(c==='#')h+=`<rect x="${X+16-6.5*q+i*q-g}" y="${y0+1-8*q+j*q-g}" width="${q+.5+2*g}" height="${q+.5+2*g}" fill="${f}"/>`}));
+cell(W,3);cell(G,0);
+h+=`<g fill="${N}"><text x="84" y="860" ${F} font-size="30">33点</text><text x="516" y="860" ${F} font-size="30" text-anchor="end">（取消）</text></g>`;
+// 感熱紙の、印字のかすれ
+h+=`<clipPath id="p"><path d="${pd}"/></clipPath><g clip-path="url(#p)">`;for(let y=20;y<870;y+=5)h+=`<path d="M0 ${y}H600" stroke="${W}" stroke-width="1" opacity=".16"/>`;
+h+=`<path d="M414 20V880" stroke="${W}" stroke-width="2.200"/></g>`;
+s.innerHTML=h;
+</script>

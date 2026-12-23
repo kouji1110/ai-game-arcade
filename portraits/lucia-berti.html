@@ -1,0 +1,42 @@
+<!-- ルシア: 言いたいことを、鍋の底に12回たたいた。裏返すとへこみが12、受話器をのせれば電話になる（もと電話局の交換手） -->
+<style>
+body{background:var(--h);color:#14181a;--h:oklch(0.6 0.15 71);--d:oklch(0.36 0.09 71)}
+h1{position:absolute;right:34px;top:34px;writing-mode:vertical-rl;font:900 78px/1 "Zen Kaku Gothic New";letter-spacing:.01em}
+p{position:absolute;left:36px;bottom:34px;font:900 19px/1.5 "Zen Kaku Gothic New"}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <filter id="cut" x="-.05" y="-.05" width="1.1" height="1.1"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="12" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7"/></filter>
+    <filter id="ink" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 1.6 -.92"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <!-- 板目: 刷った面に、木の目がうすく出る -->
+    <filter id="grain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".006 .42" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 14 -8.7"/></filter>
+    <g id="dent"><path d="M-21 -17Q-20 -22 -14 -22L16 -20Q22 -19 21 -13L20 15Q19 22 12 21L-15 20Q-22 19 -21 12z" fill="#14181a"/><path d="M-14 15Q14 18 15 -13Q10 10 -14 15z" fill="#f3efe3"/></g>
+  </defs>
+  <g filter="url(#cut)">
+    <!-- 鍋の柄（ねじが、ゆるい） -->
+    <g transform="rotate(43 246 488)"><path d="M471 462L546 468Q576 442 666 442L886 438V538L666 534Q576 534 546 508L471 514z" fill="#14181a"/>
+      <g fill="var(--h)" data-c="596 466 656 462 746 466 7;596 506 646 512 706 510 6"/></g>
+    <!-- 鍋を、底から -->
+    <circle cx="246" cy="488" r="254" fill="#14181a"/><circle cx="246" cy="488" r="245" fill="#f3efe3"/>
+    <circle cx="246" cy="488" r="228" fill="none" stroke="#14181a" stroke-width="6"/>
+    <path d="M227 594A108 108 0 0 1 209 387M231 381A108 108 0 0 1 300 394M329 419A108 108 0 0 1 300 582M184 562A96 96 0 0 1 156 455M294 405A96 96 0 0 1 339 463M176 680A204 204 0 0 1 45 523M42 481A204 204 0 0 1 79 371M423 386A204 204 0 0 1 419 596M40 429A214 214 0 0 1 139 303M447 561A214 214 0 0 1 353 673M128 445A126 126 0 0 1 176 384M364 531A126 126 0 0 1 259 613M286 488A40 40 0 1 1 232 450M233 511A26 26 0 1 1 270 479" fill="none" stroke="var(--h)" stroke-width="4"/>
+    <use href="#dent" transform="translate(297 646) rotate(76)"/><use href="#dent" transform="translate(215 651) rotate(108)"/><use href="#dent" transform="translate(141 616) rotate(138)"/><use href="#dent" transform="translate(92 550) rotate(171)"/><use href="#dent" transform="translate(81 468) rotate(194)"/><use href="#dent" transform="translate(111 391) rotate(228)"/><use href="#dent" transform="translate(174 338) rotate(230)"/><use href="#dent" transform="translate(255 322) rotate(272)"/><use href="#dent" transform="translate(334 347) rotate(315)"/><use href="#dent" transform="translate(391 406) rotate(335)"/><use href="#dent" transform="translate(412 486) rotate(371)"/><use href="#dent" transform="translate(393 566) rotate(376)"/>
+    <!-- 受話器 -->
+    <g transform="translate(-8 -22) rotate(-3 246 488)">
+      <path d="M40 262C60 96 440 96 462 262L402 262C380 196 122 196 100 262z" fill="#14181a"/>
+      <path d="M22 268Q34 226 78 230L128 262Q152 288 128 318L92 352Q64 372 36 348 6 318 22 268z" fill="#14181a"/>
+      <path d="M480 268Q468 226 424 230L374 262Q350 288 374 318L410 352Q438 372 466 348 496 318 480 268z" fill="#14181a"/>
+      <g fill="var(--h)" data-c="96 222 140 162 236 156 9;256 154 292 154 330 164 7;40 330 60 352 88 334 7;414 334 440 352 462 328 7;56 262 62 244 82 246 6"/>
+    </g>
+    <!-- 線とプラグ -->
+    <path d="M462 278C530 286 566 340 548 400 534 440 548 470 546 500" fill="none" stroke="#14181a" stroke-width="9"/>
+    <path d="M530 496H562L559 566H533z" fill="#14181a"/><path d="M539 566H553V612Q546 628 539 612z" fill="#f3efe3"/><path d="M538 582H554M538 597H554" stroke="#14181a" stroke-width="4"/>
+  </g>
+  <rect width="600" height="800" filter="url(#grain)" opacity=".12"/>
+  <rect width="600" height="800" fill="#f3efe3" filter="url(#ink)" opacity=".5"/>
+</svg>
+<h1>ルシア</h1><p>1934年<br>アルゼンチン</p>
+<script>
+// 彫り: 細く入って、まん中が太く、細く抜ける（始点・曲がり・終点・太さ）
+document.querySelectorAll('[data-c]').forEach(g=>g.innerHTML=g.dataset.c.split(';').map(s=>{const[x,y,a,b,X,Y,w]=s.trim().split(/\s+/).map(Number),l=Math.hypot(X-x,Y-y),u=(y-Y)/l*w,v=(X-x)/l*w;return`<path d="M${x} ${y}Q${a+u} ${b+v} ${X} ${Y}Q${a-u} ${b-v} ${x} ${y}z"/>`}).join(''))
+</script>

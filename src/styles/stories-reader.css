@@ -404,6 +404,51 @@
   font-weight: 800;
 }
 
+/* A story told in pictures only: one below the other, each as large as fits on the screen. */
+.paper.is-pictures {
+  max-width: min(740px, 92svh);
+}
+
+.paper.is-pictures .paper-scroll {
+  padding-inline: 0;
+}
+
+.paper.is-pictures .story-head {
+  margin-block-end: 1.5rem;
+}
+
+.story-pictures {
+  display: grid;
+  gap: clamp(10px, 2vw, 18px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.story-pictures img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-md);
+  background: #1d4a43;
+}
+
+/* On a phone the sheet runs from edge to edge, and so do the pictures. */
+@media (max-width: 720px) {
+  .is-pictures .story-head,
+  .is-pictures .story-end {
+    padding-inline: 16px;
+  }
+
+  .story-pictures {
+    gap: 8px;
+  }
+
+  .story-pictures img {
+    border-radius: 0;
+  }
+}
+
 /* 縦書き: the sheet becomes a box that scrolls sideways. */
 .paper.is-vertical {
   --paper: var(--surface);

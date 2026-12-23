@@ -1,0 +1,33 @@
+<!-- 乾杯の前に三分: ふれあう直前の二つのグラス。そのあいだのすきまが、砂時計になっている -->
+<style>
+body{background:#6d1020}
+svg,canvas{position:absolute;inset:0}
+b{position:absolute;writing-mode:vertical-rl;font:800 128px/1 "Kaisei Tokumin";color:#5a0b19;letter-spacing:.05em}
+</style>
+<canvas id="c" width="1200" height="1800" style="width:600px;height:900px"></canvas>
+<svg width="600" height="900" viewBox="0 0 600 900">
+  <defs>
+    <linearGradient id="a" x1="0" x2="1"><stop offset="0" stop-color="#f0a322"/><stop offset=".72" stop-color="#eb9615"/><stop offset="1" stop-color="#d9790a"/></linearGradient>
+    <g id="g">
+      <path d="M-20 130H152C168 250 291 330 291 455S168 670 152 800H-20z" fill="url(#a)"/>
+      <path d="M146 190c16 62 68 114 98 168" fill="none" stroke="#ffdc95" stroke-width="9" stroke-linecap="round"/><path d="M256 386l5 12" stroke="#ffdc95" stroke-width="9" stroke-linecap="round"/>
+      <path d="M-20 780H154l-3 34q-1 12-14 12H-20z" fill="#ffd27a"/>
+      <path d="M-20 60Q10 22 52 44q40-32 72 2 48-4 44 44 22 34-10 58-6 34-38 24-26 30-52 2-28 26-54 2-20 12-34-2z" fill="#fff3d9"/>
+      <g fill="none" stroke="#efd3a0" stroke-width="5" stroke-linecap="round"><path d="M132 150a30 30 0 0 0 26-22M78 166a28 28 0 0 0 40-4M22 164a26 26 0 0 0 36 2"/></g>
+      <g fill="#ffdc95"><circle cx="196" cy="600" r="5"/><circle cx="176" cy="655" r="4"/><circle cx="150" cy="712" r="6"/><circle cx="214" cy="560" r="3.500"/><circle cx="232" cy="500" r="5"/></g>
+    </g>
+  </defs>
+  <use href="#g"/><g transform="matrix(-1 0 0 1 600 0)"><use href="#g"/></g>
+</svg>
+<b style="right:17px;top:206px">乾杯の</b><b style="left:17px;top:206px">前に三分</b>
+<script>
+const c=document.getElementById('c').getContext('2d');c.scale(2,2);let k=5;const r=()=>(k=(k*16807)%2147483647)/2147483647;
+const edge=y=>{ // グラスの右のふち
+  const f=(p0,p1,p2,p3,t)=>p0*(1-t)**3+3*p1*(1-t)**2*t+3*p2*(1-t)*t*t+p3*t**3;let a=0,b=1;const lo=y<455,Y=t=>lo?f(130,250,330,455,t):f(455,580,670,800,t);
+  for(let i=0;i<20;i++){const m=(a+b)/2;Y(m)<y?a=m:b=m}return lo?f(152,168,291,291,a):f(291,291,168,152,a)};
+c.fillStyle='#4a0815';c.fillRect(0,812,600,88);
+c.fillStyle='#e9c98c';c.beginPath();for(let x=140;x<=460;x+=2){const d=Math.abs(x-300);c.lineTo(x,Math.max(642+d*.52+d*d*.0012,0))}c.lineTo(460,812);c.lineTo(140,812);c.fill();
+for(let i=0;i<150000;i++){const y=130+r()*690,e=edge(Math.min(799,y)),x=e+r()*(600-2*e),d=Math.abs(x-300);
+  const top=y<455&&y>300+34*Math.exp(-((d/46)**2))+r()*5,pile=y>640+d*.52+d*d*.0012+r()*5&&y<812,fall=y>=440&&y<700&&d<2+r()*3+Math.max(0,500-y)**2*.0034;
+  if(top||pile||fall){c.fillStyle=r()<.2?'#e9b45c':r()<.5?'#fff3d9':'#f8dfae';c.beginPath();c.arc(x,y,.6+r()*.8,0,7);c.fill()}}
+</script>

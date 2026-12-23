@@ -1,0 +1,32 @@
+<!-- となりのWi-Fi: 上から見たカレーの鍋が点、となりまでとどく匂いが弧。その波に、名前がのっている -->
+<style>
+body{background:#1f4ba3}
+svg{position:absolute;inset:0}
+</style>
+<svg width="600" height="900" viewBox="0 0 600 900">
+  <defs>
+    <filter id="w" filterUnits="userSpaceOnUse" x="-120" y="0" width="840" height="900"><feTurbulence type="fractalNoise" baseFrequency=".0075" numOctaves="1" seed="21" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="28" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <filter id="r" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .24  0 0 0 0 .56  0 0 0 2 -1.200"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <path id="q" d="M-240 794A540 540 0 0 1 840 794"/><path id="q2" d="M-39 794A339 339 0 0 1 639 794"/>
+    <clipPath id="k"><circle r="140"/></clipPath>
+    <!-- 具: じゃがいも、にんじん -->
+    <g id="j" stroke-linejoin="round"><path d="M-44 8L-34-28 6-40 42-20 44 16 12 38-28 34z" fill="#a8480c" stroke="#a8480c" stroke-width="12" transform="translate(4 8)"/><path d="M-44 8L-34-28 6-40 42-20 44 16 12 38-28 34z" fill="#ffd27c" stroke="#ffd27c" stroke-width="12"/><path d="M-34-28L6-40 42-20 4-6z" fill="#ffefc4" stroke="#ffefc4" stroke-width="10"/></g>
+    <g id="n"><path d="M-40 14A40 40 0 0 1 40 14q-40 14-80 0z" fill="#a8480c" stroke="#a8480c" stroke-width="8" stroke-linejoin="round" transform="translate(4 7)"/><path d="M-40 14A40 40 0 0 1 40 14q-40 14-80 0z" fill="#ec5212" stroke="#ec5212" stroke-width="8" stroke-linejoin="round"/><path d="M-20 13A20 20 0 0 1 20 13" fill="#ffa257"/></g>
+  </defs>
+  <g fill="none" stroke="#f8efdc" stroke-linecap="round" filter="url(#w)" transform="translate(-14 -14)">
+    <path d="M130 624A240 240 0 0 1 470 624" stroke-width="62"/>
+    <path d="M34 527A378 378 0 0 1 566 527" stroke-width="142"/>
+    <path d="M-150 425A582 582 0 0 1 750 425" stroke-width="180"/>
+  </g>
+  <g font-family="'M PLUS 1'" font-weight="900" fill="#1f4ba3" text-anchor="middle"><text font-size="138"><textPath href="#q" startOffset="50%">となりの</textPath></text><text font-size="130"><textPath href="#q2" startOffset="50%">Wi-Fi</textPath></text></g>
+  <!-- 鍋 -->
+  <g transform="translate(300 794)">
+    <path d="M-150-44h-42q-24 0-24 24v40q0 24 24 24h42M150-44h42q24 0 24 24v40q0 24-24 24h-42" fill="none" stroke="#f8efdc" stroke-width="28"/>
+    <circle r="168" fill="#f8efdc"/><circle r="144" fill="#a8480c"/>
+    <g clip-path="url(#k)"><circle r="140" cy="7" fill="#e08619"/>
+      <path d="M-120-20A122 122 0 0 1-40-108" stroke="#f6ab46" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <use href="#n" transform="translate(-4 -92) rotate(14)"/><use href="#j" transform="translate(-68 -26) rotate(-14)"/><use href="#j" transform="translate(66 -30) rotate(24)"/><use href="#n" transform="translate(-74 62) rotate(-40)"/><use href="#j" transform="translate(12 64) rotate(4)"/><use href="#n" transform="translate(98 52) rotate(62)"/>
+    </g>
+  </g>
+  <rect width="600" height="900" fill="#fff" filter="url(#r)" opacity=".5"/>
+</svg>

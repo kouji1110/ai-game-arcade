@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Usage: node scripts/story-og.mjs [slug ...]
 // Renders a link-preview card for each published story: public/og/stories/<slug>.png (1200x630).
-// The book as it stands on the shelf (src/lib/book-art.ts) on the left; the title, the episode and the
+// The book as it stands on the shelf (covers/, scripts/book-covers.mjs) on the left; the title, the episode and the
 // spoiler-free description beside it. Needs Playwright with Chromium, and for the letters of the site
 // the font M PLUS 1 from the place that scripts/game-posters.mjs tells about (else the system's own).
 // With no arguments, renders every story that is not a draft.
@@ -9,7 +9,6 @@ import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
-import { BOOK_ART } from '../src/lib/book-art.ts';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -47,18 +46,14 @@ for (const slug of slugs) {
   const d = frontmatter(join(storiesDir, `${slug}.md`));
   if (d.draft === 'true') continue;
   const kicker = d.series ? `連載「${d.series}」第${d.episode}話` : d.genre || '小説';
-  // The book itself, as it stands on the shelf of /stories/; every episode of a serial has the cover of the first.
-  const art = BOOK_ART[slug] ?? BOOK_ART[slug.replace(/-\d\d$/, '-01')];
-  const ground = { ink: ['#0f1014', '#fff'], hi: ['#ffe500', '#0f1014'], grey: ['#c9ccd8', '#0f1014'], mist: ['#dfe2ea', '#0f1014'] }[art?.ground ?? 'grey'];
-  const onCover = d.series ?? d.title;
-  const size = Math.round(Math.min(64, 560 / ([...onCover].length * 1.1)));
+  // The book itself; every episode of a serial has the cover of the first.
+  const cover = [slug, slug.replace(/-\d\d$/, '-01')].map((id) => join(root, 'public', 'covers', `${id}.jpg`)).find((f) => existsSync(f));
+  if (!cover) throw new Error(`${slug}: no cover yet (covers/${slug}.html, then node scripts/book-covers.mjs ${slug})`);
   await page.goto(pathToFileURL(join(root, 'templates', 'title.css')).href);
   await page.setContent(`<!doctype html><html lang="ja"><meta charset="utf-8">${faces}
 <style>
   html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#fff;color:#0f1014;font-family:"M PLUS 1","Hiragino Sans","Noto Sans CJK JP","IPAGothic",sans-serif}
-  .book{position:absolute;left:0;top:0;width:420px;height:630px;background:${ground[0]};color:${ground[1]};overflow:hidden}
-  .book svg{position:absolute;inset:0;width:420px;height:630px}
-  .book h1{position:absolute;right:26px;top:40px;margin:0;writing-mode:vertical-rl;font-size:${size}px;line-height:1.15;font-weight:800;white-space:nowrap}
+  .book{position:absolute;left:0;top:0;width:420px;height:630px;object-fit:cover}
   .side{position:absolute;left:484px;right:64px;top:56px;bottom:52px;display:flex;flex-direction:column;align-items:flex-start}
   .kicker{font-size:24px;font-weight:800;line-height:1;background:#ffe500;padding:12px 20px;border-radius:999px}
   .title{margin:30px 0 0;font-size:${Math.round(Math.min(64, 640 / [...d.title].length))}px;font-weight:800;line-height:1.25}
@@ -66,14 +61,14 @@ for (const slug of slugs) {
   .site{margin-top:auto;display:flex;align-items:center;gap:14px;font-size:25px;font-weight:800}
   .site b{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#ffe500;font-size:20px}
 </style>
-<div class="book"><svg viewBox="0 0 200 300" fill="none">${art?.svg ?? ''}</svg><h1>${esc(onCover)}</h1></div>
+<img class="book" src="${pathToFileURL(cover).href}">
 <div class="side">
   <div class="kicker">${esc(kicker)}</div>
   <div class="title">${esc(d.title)}</div>
   <p class="desc">${esc(d.description)}</p>
   <div class="site"><b>AI</b>Game Arcade</div>
 </div>`);
-  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => Promise.all([document.fonts.ready, document.images[0].decode()]));
   await page.waitForTimeout(150);
   await page.screenshot({ path: join(outDir, `${slug}.png`) });
   count++;

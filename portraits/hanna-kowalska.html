@@ -1,0 +1,36 @@
+<!-- ハンナ: 図面を引く人が、鳥の図鑑を描く。鷺の片足だけ、まだ寸法線 -->
+<style>
+body{background:#f3efe3;color:#14181a;--h:oklch(0.6 0.15 156);--d:oklch(0.36 0.09 156)}
+h1{position:absolute;right:34px;top:34px;writing-mode:vertical-rl;font:900 78px/1 "Zen Kaku Gothic New";letter-spacing:.01em}
+p{position:absolute;right:38px;bottom:34px;text-align:right;font:900 19px/1.5 "Zen Kaku Gothic New"}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <filter id="cut" x="-.05" y="-.05" width="1.1" height="1.1"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7"/></filter>
+    <filter id="ink" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 1.6 -.92"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="wood" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".006 .3" numOctaves="2" seed="6"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 4 -2.200"/></filter>
+  </defs>
+  <g filter="url(#cut)">
+    <!-- 水 -->
+    <path d="M-20 690H620V820H-20z" fill="var(--h)"/>
+    <g stroke="#f3efe3" stroke-width="5" stroke-linecap="round"><path d="M20 716h120M190 712h70M330 716h100M60 742h210M340 746h60M10 772h90M150 776h230"/></g>
+    <!-- 足（1本は、できている） -->
+    <path d="M286 560L276 648 282 706" fill="none" stroke="#14181a" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- 体と首 -->
+    <path d="M150 128C176 92 236 88 262 124 296 172 246 226 236 276 230 312 252 330 300 344 396 372 452 470 488 596 430 566 402 566 372 578 330 596 262 588 222 536 176 474 168 392 190 318 206 262 238 206 226 172 216 146 178 152 150 128z" fill="var(--h)"/>
+    <!-- 頭の冠とくちばし -->
+    <path d="M150 128C176 92 236 88 262 124 300 122 336 150 356 196 322 168 286 158 252 158 226 142 184 148 150 128z" fill="#14181a"/>
+    <path d="M176 116L-6 158 158 140z" fill="#14181a"/>
+    <circle cx="196" cy="121" r="8" fill="#f3efe3"/><circle cx="194" cy="121" r="3.500" fill="#14181a"/>
+    <!-- 羽の彫り -->
+    <g fill="none" stroke="#f3efe3" stroke-width="6" stroke-linecap="round"><path d="M230 392c34 8 84 40 118 84M222 432c40 10 92 46 126 92M226 476c34 12 76 42 106 78M330 398c40 34 78 88 100 138M372 430c30 34 52 72 66 104M250 516c18 12 34 22 50 30"/><path d="M214 216c-4 14-10 28-14 44M206 282c-4 16-6 30-6 46M224 238c-4 14-8 26-10 40"/></g>
+    <path d="M300 344C396 372 452 470 488 596L452 578C426 490 382 410 300 344z" fill="var(--d)"/>
+  </g>
+  <rect width="600" height="800" fill="#f3efe3" filter="url(#ink)" opacity=".5"/>
+  <rect width="600" height="800" filter="url(#wood)" opacity=".2"/>
+  <!-- もう1本の足は、図面のまま -->
+  <g fill="none" stroke="#14181a" stroke-width="2.500"><path d="M340 574L352 650 344 706" stroke-dasharray="13 6 3 6"/><path d="M328 575L340 650 332 706M352 573L364 650 356 706" stroke-width="1.500"/>
+   <path d="M372 572H424M364 706H424M412 572V706"/><path d="M412 572l-5 14h10zM412 706l-5-14h10z" fill="#14181a"/></g>
+  <text x="404" y="640" transform="rotate(-90 404 640)" text-anchor="middle" font-family="Zen Kaku Gothic New" font-weight="900" font-size="19" fill="#14181a">未</text>
+</svg>
+<h1>ハンナ</h1><p style="color:#f3efe3">1945年<br>ポーランド</p>

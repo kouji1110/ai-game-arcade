@@ -1,0 +1,57 @@
+<!-- ミンジュン: 海の底を掘る仕事をしながら、なんでも数えて手帳につける。海の底が、その手帳になっている。つめが、数えたしるしごと、ひとかじり掘り上げる -->
+<style>
+body{--h:oklch(0.6 0.15 261);--d:oklch(0.36 0.09 261);background:#14181a;color:#f3efe3}
+h1{position:absolute;right:34px;top:34px;writing-mode:vertical-rl;font:900 78px/1 "Zen Kaku Gothic New";letter-spacing:.01em}
+p{position:absolute;right:38px;bottom:26px;text-align:right;font:900 19px/1.5 "Zen Kaku Gothic New";color:#14181a}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <filter id="cut" x="-.05" y="-.05" width="1.1" height="1.1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6"/></filter>
+    <filter id="ink" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 1.6 -.92"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="wood" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".006 .3" numOctaves="2" seed="6"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 4 -2.200"/></filter>
+    <clipPath id="page"><path d="M34 572Q34 554 52 554H640V840H34z"/></clipPath>
+    <clipPath id="bit"><path id="b" d="M150 372L352 358 392 470 372 590 330 640 300 622 282 668 254 634 232 676 206 628 170 640 120 560 112 450z"/></clipPath>
+  </defs>
+  <g filter="url(#cut)">
+    <!-- 底は、手帳 -->
+    <g transform="rotate(-3 300 700)">
+      <path d="M34 572Q34 554 52 554H640V840H34z" fill="#f3efe3"/>
+      <g clip-path="url(#page)"><path d="M34 612H640M34 658H640M34 704H640M34 750H440" stroke="var(--h)" stroke-width="4"/><path id="t1" stroke="#14181a" stroke-width="7" stroke-linecap="round" fill="none"/></g>
+      <path id="ring" fill="none" stroke="var(--h)" stroke-width="7" stroke-linecap="round"/>
+    </g>
+    <!-- かじったあと -->
+    <path d="M60 520L84 612 130 672 160 716 196 704 226 744 262 716 298 738 336 700 372 690 410 620 432 520z" fill="#14181a"/>
+    <g transform="translate(6 -6) rotate(4 250 -200)">
+      <path d="M232 -60V70M268 -60V70" stroke="#f3efe3" stroke-width="7"/><path d="M222 14h20M258 14h20" stroke="var(--h)" stroke-width="12"/>
+      <!-- つかんだぶん -->
+      <use href="#b" fill="#f3efe3"/><g clip-path="url(#bit)"><path d="M100 424L400 414M100 470L400 460M100 516L400 506M100 562L400 552M100 608L400 598" stroke="var(--h)" stroke-width="4"/><path id="t2" stroke="#14181a" stroke-width="7" stroke-linecap="round" fill="none"/></g>
+      <!-- つめ -->
+      <path d="M178 150L96 262M322 150L404 262" stroke="#f3efe3" stroke-width="15"/><path d="M250 150V290" stroke="#f3efe3" stroke-width="22"/>
+      <g fill="var(--h)" stroke="#14181a" stroke-width="9" stroke-linejoin="round">
+        <path d="M250 262L98 226C-20 320 -24 560 128 650L226 672C160 610 122 540 124 470 126 400 176 352 250 344z"/>
+        <path d="M250 262L402 226C520 320 524 560 372 650L274 672C340 610 378 540 376 470 374 400 324 352 250 344z"/>
+      </g>
+      <path d="M118 646L228 674C190 636 172 614 158 590zM382 646L272 674C310 636 328 614 342 590z" fill="#f3efe3"/>
+      <path id="sh" fill="var(--d)"/><path id="w" fill="#f3efe3"/>
+      <circle cx="250" cy="302" r="30" fill="#f3efe3" stroke="#14181a" stroke-width="7"/><circle cx="250" cy="302" r="9" fill="#14181a"/><circle cx="100" cy="258" r="13" fill="#f3efe3"/><circle cx="400" cy="258" r="13" fill="#f3efe3"/>
+      <path d="M168 62H332L352 168H148z" fill="var(--h)"/><path id="hd" fill="var(--d)"/><g><circle cx="206" cy="114" r="32" fill="#f3efe3"/><circle cx="294" cy="114" r="32" fill="#f3efe3"/><circle cx="206" cy="114" r="12" fill="#14181a"/><circle cx="294" cy="114" r="12" fill="#14181a"/></g>
+    </g>
+    <path id="fall" stroke="#f3efe3" stroke-width="7" stroke-linecap="round" fill="none"/>
+  </g>
+  <rect width="600" height="800" filter="url(#wood)" opacity=".12"/>
+  <rect width="600" height="800" fill="#f3efe3" filter="url(#ink)" opacity=".5"/>
+</svg>
+<h1>ミンジュン</h1><p>1979年<br>韓国</p>
+<script>
+let s=9;const r=()=>(s=s*16807%2147483647)/2147483647,$=(i,d)=>document.getElementById(i).setAttribute('d',d),
+g=(x,y,a,l,w)=>{const c=Math.cos(a),n=Math.sin(a),p=(u,v)=>(x+u*c-v*n).toFixed(1)+' '+(y+u*n+v*c).toFixed(1);return`M${p(0,0)}Q${p(l*.6,-w)} ${p(l,-w*.35)}L${p(l+w*.2,w*.3)}Q${p(l*.6,w)} ${p(0,0)}z`},
+// 5つでひとつのしるし
+five=(x,y,n=5)=>{let u='';for(let i=0;i<Math.min(n,4);i++)u+=`M${x+i*10+r()*2} ${y-28+r()*3}l${r()*3-1.500} 23`;return n>4?u+`M${x-6} ${y-10}l42 -13`:u};
+let d='';for(let j=0;j<4;j++)for(let i=0;i<10;i++){const x=60+i*56,y=612+j*46;if(j==3&&i>5||j==2&&i>8)continue;d+=five(x,y)}$('t1',d);
+d='';for(let j=0;j<5;j++)for(let i=0;i<6;i++)d+=five(104+i*56+(j%2)*6,424+j*46-i*2);$('t2',d);
+d='';for(let i=0;i<5;i++)d+=`M44 ${586+i*46}C20 ${570+i*46} 0 ${580+i*46} 14 ${594+i*46}`;$('ring',d);
+$('fall','M206 690l6 22M238 686l-4 24M270 690l7 22');
+d='';for(let i=0;i<22;i++){const a=2.28+i*.065;d+=g(250+212*Math.cos(a),440+204*Math.sin(a),a+3.14159,26+r()*18,4.500)}$('w',d);
+d='';for(let i=0;i<21;i++){const a=.8-i*.065;d+=g(250+216*Math.cos(a),440+208*Math.sin(a),a+3.14159,36+r()*24,4.500)}$('sh',d);
+d='';for(let i=0;i<10;i++)d+=g(331+i*1.900,68+i*10,3.1,20-Math.abs(i-4.500)*3+r()*4,3);$('hd',d);
+</script>

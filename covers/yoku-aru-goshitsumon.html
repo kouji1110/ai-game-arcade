@@ -1,0 +1,19 @@
+<!-- よくあるご質問: 大きなQの中は、だれかを待つ部屋の明かり。Qのしっぽは電気のコードで、Aまで、あとすこし届かない -->
+<style>body{background:#b5dbea}</style>
+<svg id="s" width="600" height="900" viewBox="0 0 600 900" style="position:absolute;inset:0" stroke-linejoin="round" stroke-linecap="round"></svg>
+<script>
+const s=document.getElementById('s'),K='#3d2114',L='#ffd787',X=296,Y=348,F='font-family="Zen Kaku Gothic New" font-weight="900" text-anchor="middle"';let h='';
+h+=`<defs><filter id="g" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .9  0 0 0 0 .75  0 0 0 2.600 -1.560"/></filter></defs>`;
+h+=`<circle cx="${X}" cy="${Y}" r="320" fill="${L}" stroke="${K}" stroke-width="100"/>`;
+// 部屋: かさの明かり、ちゃぶ台。湯のみは2つ、1つは伏せてある
+h+=`<path d="M296 70V146" stroke="${K}" stroke-width="7"/><path d="M216 200Q222 140 296 140T376 200z" fill="${K}"/><path d="M256 200a40 30 0 0 0 80 0z" fill="#fff"/>`;
+h+=`<text x="296" y="346" ${F} font-size="120" fill="${K}">よくある</text><text x="296" y="468" ${F} font-size="124" fill="${K}">ご質問</text>`;
+h+=`<g transform="translate(-22 4)"><g fill="${K}"><rect x="180" y="552" width="236" height="17" rx="8"/><path d="M212 566l-10 60h16l16-60zM380 566l10 60h-16l-16-60z"/></g><path d="M226 512h44l-5 40h-34z" fill="#fff"/><path d="M322 552h46l-6-38h-34z" fill="#fff"/><path d="M232 503q-7-8 0-15M246 503q-7-8 0-15" stroke="#fff" stroke-width="5" fill="none"/></g>`;
+// しっぽ → コード → 差しこみ
+h+=`<path d="M456 536L584 692" stroke="${K}" stroke-width="100" stroke-linecap="butt" fill="none"/>`;
+h+=`<path d="M560 700C600 780 540 850 450 846 350 842 380 770 430 786 478 804 420 866 330 858 270 852 260 826 196 826" fill="none" stroke="${K}" stroke-width="14"/>`;
+h+=`<g fill="${K}"><path d="M206 800h-34q-12 0-12 12v28q0 12 12 12h34l14-18v-16z"/><path d="M164 812h-34v9h34zM164 832h-34v9h34z"/></g>`;
+h+=`<text x="62" y="862" ${F} font-size="100" fill="${K}">A</text>`;
+h+=`<rect width="600" height="900" filter="url(#g)" opacity=".5"/>`;
+s.innerHTML=h;
+</script>

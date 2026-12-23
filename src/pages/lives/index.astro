@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FutariArt from '../../components/FutariArt.astro';
 import FilmRow from '../../components/FilmRow.astro';
+import LifePicture from '../../components/LifePicture.astro';
 import TanpenPile from '../../components/TanpenPile.astro';
 import TodayLife from '../../components/TodayLife.astro';
 import {
@@ -41,10 +42,6 @@ const fresh = newestScenes(chapters, new Set(byId.keys()), 3).map((c) => {
   const [, m, d] = jstDay(c.data.publishedAt).split('-').map(Number);
   return { c, p, hue: hues.get(p.id) ?? 0, year: chapterYear(p.data.born, c.data.age), added: `${m}月${d}日` };
 });
-// One time axis for everybody's bar.
-const from = Math.floor(Math.min(...shelf.map((s) => s.p.data.born)) / 10) * 10;
-const to = Math.max(...shelf.map((s) => s.p.data.born + s.upTo)) + 2;
-const pct = (years: number) => `${((years / (to - from)) * 100).toFixed(2)}%`;
 const door = MOMENTS.find((m) => m.id === 'shunsetsusen')!;
 ---
 
@@ -101,33 +98,33 @@ const door = MOMENTS.find((m) => m.id === 'shunsetsusen')!;
     <div class="sec-head">
       <h2 id="people-title">1人を0歳から読む</h2>
       <span class="sec-count">{people.length}人・{countries}か国・{total}年ぶん</span>
-      <a class="sec-more" href={lifeTimelinePath(base)}>年表で、同じ年のみんなを読む</a>
     </div>
-    <ol class="life-rows">
+    <ol class="life-wall">
       {
-        shelf.map(({ p, entries, upTo, hue }) => (
-          <li class="hue" style={`--hue:${hue}`}>
-            <a href={lifePath(base, p.id)} data-life={p.id} data-ages={entries.map((e) => e.age).join(',')} data-name={p.data.short}>
-              <span class="lr-name">
+        shelf.map(({ p, entries, upTo, hue }) => {
+          const scenes = entries.filter((e) => e.scene).length;
+          return (
+            <li class="hue" style={`--hue:${hue}`}>
+              <a href={lifePath(base, p.id)} data-life={p.id} data-ages={entries.map((e) => e.age).join(',')} data-name={p.data.short}>
+                <LifePicture slug={p.id} sizes="(max-width: 700px) 46vw, 230px" />
                 <strong>{p.data.name}</strong>
-                <span>
-                  {p.data.born}年・{p.data.country}
-                </span>
-              </span>
-              <span class="lr-desc">{p.data.description}</span>
-              <span class="lr-when">
-                <span class="lr-track" aria-hidden="true">
-                  <i class:list={['lr-bar', { going: !p.data.ended }]} style={`left:${pct(p.data.born - from)};width:${pct(Math.max(upTo, 1))}`} />
-                </span>
-                <span class="lr-state">
+                <span class="lw-state">
                   {progressLabel(p.data.born, upTo, p.data.ended)}
                   <span class="life-news" hidden />
                 </span>
-              </span>
-            </a>
-          </li>
-        ))
+                <span class="lw-desc">{p.data.description}</span>
+                {scenes > 0 && <span class="lw-scenes">短編くらいの場面 {scenes}つ</span>}
+              </a>
+            </li>
+          );
+        })
       }
+      <li class="lw-more">
+        <a href={lifeTimelinePath(base)}>
+          <strong>同じ年に、みんなは何をしていた？</strong>
+          <span>年表で、1年ずつ横に読む</span>
+        </a>
+      </li>
     </ol>
   </section>
 

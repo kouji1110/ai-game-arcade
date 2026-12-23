@@ -1,103 +1,140 @@
-/* ---------- いくつもの一生: everybody, one row each, on one time axis ---------- */
+/* ---------- いくつもの一生: everybody by their print (portraits/<slug>.html) ---------- */
+
+.life-pic {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  border-radius: 6px;
+  background: var(--pc-soft);
+  object-fit: cover;
+}
 
 #people {
   margin-top: 56px;
 }
 
-.life-rows {
-  margin: 0 0 72px;
+.life-wall {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 36px 20px;
+  margin: 0 0 80px;
   padding: 0;
   list-style: none;
 }
 
-.life-rows a {
+.life-wall a {
   display: grid;
-  grid-template-columns: 15em minmax(0, 1.2fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 4px 28px;
-  margin-inline: -16px;
-  padding: 16px;
-  border-radius: var(--r-md);
+  align-content: start;
   color: var(--text);
   text-decoration: none;
 }
 
-.life-rows a:hover {
-  background: var(--pc-soft);
+.life-wall .life-pic {
+  transition: transform 0.25s var(--ease);
 }
 
-.lr-name strong {
-  display: block;
+@media (hover: hover) {
+  .life-wall a:hover .life-pic {
+    transform: rotate(-1.2deg) scale(1.03);
+  }
+}
+
+.life-wall a:focus-visible .life-pic {
+  transform: rotate(-1.2deg) scale(1.03);
+}
+
+.life-wall strong {
+  margin-top: 12px;
   font-family: var(--display);
-  font-size: var(--fs-lg);
+  font-size: var(--fs-base);
   font-weight: 800;
   line-height: 1.35;
 }
 
-.lr-name span,
-.lr-state {
+.lw-state,
+.lw-scenes {
   font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--pc-ink);
 }
 
-.lr-desc {
-  font-size: var(--fs-sm);
-  line-height: 1.75;
-}
-
-.lr-track {
-  position: relative;
-  display: block;
-  height: 14px;
-  margin-bottom: 4px;
-  border-radius: var(--r-pill);
-  background: var(--surface);
-}
-
-.life-rows a:hover .lr-track {
-  background: var(--pc-mid);
-}
-
-.lr-bar {
-  position: absolute;
-  inset-block: 0;
-  border-radius: var(--r-pill);
-  background: var(--pc);
-}
-
-/* Still being written: the tip is open. */
-.lr-bar.going {
-  border-start-end-radius: 0;
-  border-end-end-radius: 0;
-}
-
-.lr-state {
+.lw-state {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
+  gap: 2px 8px;
 }
 
-.lr-state .life-news {
+.lw-state .life-news {
   position: static;
 }
 
-@media (max-width: 900px) {
-  .life-rows {
+.lw-desc {
+  margin: 6px 0 4px;
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+}
+
+/* The last place on the wall: the way to read everybody side by side. */
+.life-wall .lw-more a {
+  align-content: end;
+  gap: 8px;
+  aspect-ratio: 3 / 4;
+  padding: 20px;
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.life-wall .lw-more a:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.life-wall .lw-more strong {
+  font-size: var(--fs-xl);
+  word-break: auto-phrase;
+}
+
+.lw-more span {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+@media (max-width: 1000px) {
+  .life-wall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .life-wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 12px;
     margin-bottom: 56px;
   }
 
-  .life-rows a {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-    padding-block: 14px;
+  /* Two abreast there is room for the picture and how far the life has come. */
+  .lw-desc {
+    display: none;
   }
 
-  .lr-name {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 12px;
+  .life-wall strong {
+    margin-top: 8px;
+  }
+
+  .life-wall .lw-more strong {
+    margin: 0;
+    font-size: var(--fs-lg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .life-wall .life-pic {
+    transition: none;
+  }
+
+  .life-wall a:hover .life-pic {
+    transform: none;
   }
 }

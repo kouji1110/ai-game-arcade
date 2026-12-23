@@ -1,0 +1,30 @@
+<!-- どうぞ、ごゆっくり: 玄関マットの上を、泥の靴が家の中へ。とちゅうから、つま先だけになっている -->
+<style>
+body{background:#1c4030}
+canvas{position:absolute;inset:0}
+</style>
+<canvas id="c" width="1200" height="1800" style="width:600px;height:900px"></canvas>
+<script>
+document.fonts.load('100px "Mochiy Pop One"','どうぞ、ごゆっくり').then(()=>{
+const mk=()=>{const e=document.createElement('canvas');e.width=600;e.height=900;return e.getContext('2d',{willReadFrequently:true})};
+let k=7;const r=()=>(k=(k*16807)%2147483647)/2147483647;
+// 織りの型紙
+const m=mk();m.fillStyle='#1d4c38';m.fillRect(0,0,600,900);
+m.strokeStyle='#f1e7cb';m.lineWidth=9;m.strokeRect(20,20,560,860);
+m.fillStyle='#f1e7cb';m.font='400 172px "Mochiy Pop One"';m.textAlign='center';m.textBaseline='middle';
+const col=(s,x,y,d)=>[...s].forEach(t=>{const v=t==='っ';m.save();m.translate(x+(v?26:t==='、'?56:0),y+(v?-26:t==='、'?-52:0));if(v)m.scale(.74,.7);m.fillText(t,0,0);m.restore();y+=v?d*.74:d});
+col('どうぞ、',464,132,164);col('ごゆっくり',138,134,174);
+// 泥の靴あと
+const f=mk();const sole=(x,y,a,s,toe)=>{f.save();f.translate(x,y);f.rotate(a);f.scale(s*1.12,1.12);
+  f.fillStyle='#fff';f.beginPath();f.moveTo(-6,-142);f.bezierCurveTo(40,-146,56,-100,52,-50);f.bezierCurveTo(50,-16,36,4,34,26);f.lineTo(-38,26);f.bezierCurveTo(-40,0,-58,-24,-58,-62);f.bezierCurveTo(-58,-112,-42,-140,-6,-142);f.fill();
+  if(!toe){f.beginPath();f.moveTo(-36,44);f.lineTo(34,44);f.bezierCurveTo(44,90,40,138,-2,138);f.bezierCurveTo(-44,138,-46,90,-36,44);f.fill()}
+  f.globalCompositeOperation='destination-out';f.lineWidth=5.500;for(let i=-6;i<7;i++){f.beginPath();for(let j=-4;j<=4;j++)f.lineTo(j*18,i*25+(j&1?11:0)+4);f.stroke()}
+  if(toe){const g=f.createLinearGradient(0,-40,0,20);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');f.fillStyle=g;f.fillRect(-70,-40,140,90)}f.restore()};
+sole(462,792,-.2,1,0);sole(288,604,-.12,-1,0);sole(338,408,.03,1,1);sole(270,206,-.03,-1,1);
+const M=m.getImageData(0,0,600,900).data,F=f.getImageData(0,0,600,900).data;
+const c=document.getElementById('c').getContext('2d');c.scale(2,2);c.fillStyle='#0f261b';c.fillRect(0,0,600,900);
+const W=4,H=5;for(let y=0;y<=180;y++)for(let x=0;x<=150;x++){const px=x*W+(y&1?W/2:0),py=y*H+2,q=(Math.min(899,py|0)*600+Math.min(599,px|0))*4;let R=M[q],G=M[q+1],B=M[q+2];
+  const n=.82+r()*.28;R*=n;G*=n;B*=n;const mud=F[q+3]/255;if(mud>.12+r()*.55){const t=.84+r()*.14,w=.72+r()*.42;R+=(196*w-R)*t;G+=(134*w-G)*t;B+=(44*w-B)*t}
+  c.save();c.translate(px,py);c.rotate((x&1?.5:-.5)+(r()-.5)*.3);c.fillStyle='rgba(0,0,0,.42)';c.fillRect(-1.300,-2.600,3.800,6.400);c.fillStyle=`rgb(${R},${G},${B})`;c.beginPath();c.ellipse(0,0,1.900,3.300,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.12)';c.fillRect(-1,-2.200,.9,3);c.restore()}
+});
+</script>

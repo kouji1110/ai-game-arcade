@@ -1,17 +1,18 @@
 ---
-/** One book on the shelf of /stories/: its picture (src/lib/book-art.ts) with the title down the right. */
-import { BOOK_ART } from '../lib/book-art';
+/** One book on the shelf of /stories/: its cover, title and all (covers/<id>.html). */
+import { coverPath } from '../lib/paths';
 
 interface Props {
   /** The story, or the first episode of a serial. */
   id: string;
-  title: string;
+  /** Said for the picture; leave it out where the title stands beside it. */
+  title?: string;
+  sizes?: string;
 }
-const { id, title } = Astro.props;
-const art = BOOK_ART[id];
+const { id, title = '', sizes = '(max-width: 720px) 32vw, 190px' } = Astro.props;
+const base = import.meta.env.BASE_URL;
 ---
 
-<span class:list={['book-cover', `book-${art?.ground ?? 'grey'}`]}>
-  {art && <svg viewBox="0 0 200 300" fill="none" aria-hidden="true" focusable="false" set:html={art.svg} />}
-  <span class:list={['book-title', { 'book-title-long': [...title].length >= 8 }]}>{title}</span>
+<span class="book-cover">
+  <img src={coverPath(base, id, true)} srcset={`${coverPath(base, id, true)} 400w, ${coverPath(base, id)} 800w`} sizes={sizes} alt={title} width="400" height="600" loading="lazy" decoding="async" />
 </span>

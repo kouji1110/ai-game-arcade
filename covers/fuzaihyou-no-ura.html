@@ -1,0 +1,38 @@
+<!-- 不在票の裏: 票の裏を見ているので、表に刷った「不在票」は裏返しに透けている。「の裏」だけが、こちらがわに書いた字 -->
+<style>
+body{background:#a3a8b1}
+#p{position:absolute;left:22px;top:44px;width:560px;height:900px;transform:rotate(-1.200deg)}
+/* 表の刷り: ぜんぶ裏返し */
+.f{position:absolute;inset:0;transform:scaleX(-1);color:#dd6473;font:900 0/1 "Zen Kaku Gothic New";filter:url(#sk)}
+.f>*{position:absolute;writing-mode:vertical-rl;white-space:nowrap}
+</style>
+<svg width="600" height="900" viewBox="0 0 600 900" style="position:absolute;inset:0"><defs>
+<filter id="sk" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".05 .18" numOctaves="4" seed="12"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.300 1.480" result="m"/><feGaussianBlur in="SourceGraphic" stdDeviation=".8"/><feComposite in2="m" operator="in"/></filter>
+<filter id="pa" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".04 .3" numOctaves="3" seed="31"/><feColorMatrix values="0 0 0 0 .75  0 0 0 0 .42  0 0 0 0 .42  0 0 0 1.400 -.72"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+<filter id="dr" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="2"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .32  0 0 0 0 .38  0 0 0 1.500 -.7"/></filter></defs>
+<rect width="600" height="900" fill="#a3a8b1"/><rect width="600" height="900" filter="url(#dr)" opacity=".6"/>
+<path d="M34 64L586 44 606 806 520 886 50 892z" fill="#3f4350" opacity=".5"/></svg>
+<div id="p">
+<svg width="560" height="900" viewBox="0 0 560 900" style="position:absolute;inset:0"><path id="pp" d="M0 0H560V738L470 828H0z" fill="#fbe0dc"/><path d="M0 0H560V738L470 828H0z" fill="#fbe0dc" filter="url(#pa)" opacity=".5"/></svg>
+<div class="f"><b style="left:42px;top:50px;font-size:228px;opacity:.86">不在票</b>
+<svg width="560" height="900" viewBox="0 0 560 900" style="writing-mode:horizontal-tb;inset:0;opacity:.42" fill="none" stroke="#dd6473" stroke-width="3"><path d="M298 34V830M298 34H534V830H298M452 34V830M376 34V830M298 560H534"/></svg></div>
+<svg id="s" width="560" height="900" viewBox="0 0 560 900" style="position:absolute;inset:0" stroke-linecap="round" stroke-linejoin="round"></svg>
+</div>
+<svg id="t2" width="600" height="900" viewBox="0 0 600 900" style="position:absolute;inset:0"></svg>
+<script>
+const s=document.getElementById('s'),I='#2032a0';let k=9,h='';const r=()=>(k=(k*16807)%2147483647)/2147483647;
+h+=`<defs><clipPath id="t"><text x="16" y="558" font-family="Yusei Magic" font-size="246">の</text><text x="16" y="806" font-family="Yusei Magic" font-size="246">裏</text></clipPath>
+<filter id="wb"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+<filter id="pc" x="-.1" y="-.1" width="1.2" height="1.2"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -6 4.300" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></defs>`;
+// ボールペンでぬりつぶした字
+let z='';for(let y=320;y<860;y+=3.600){let x=0;z+=`M${x} ${y+r()*6}`;while(x<290){x+=14+r()*16;z+=`L${x.toFixed(1)} ${(y-12+r()*5).toFixed(1)}L${(x+3).toFixed(1)} ${(y+8+r()*6).toFixed(1)}`}}
+h+=`<g filter="url(#wb)"><g clip-path="url(#t)"><rect y="300" width="300" height="560" fill="${I}" opacity=".55"/><path d="${z}" fill="none" stroke="${I}" stroke-width="2.400"/></g><g fill="none" stroke="${I}" stroke-width="5" font-family="Yusei Magic" font-size="246"><text x="16" y="558">の</text><text x="16" y="806">裏</text></g></g>`;
+// 受取人の返事(鉛筆、右上がり)
+h+=`<g filter="url(#pc)" fill="#4b4b52" stroke="#4b4b52" stroke-width=".8" font-family="New Tegomin" font-size="54" style="writing-mode:vertical-rl" transform="translate(0 40) skewY(-7)"><text x="196" y="52" letter-spacing="1">五回まで</text><text x="128" y="66" letter-spacing="1">なら怒り</text><text x="60" y="82" letter-spacing="1">ません。</text></g>`;
+// めくれた角: こちらは表の刷り
+h+=`<path d="M470 828L466 734 560 738z" fill="#5a2530" opacity=".3" transform="translate(-7 -6)"/><path d="M470 828Q474 780 466 732 514 742 560 738z" fill="#d9505f"/><path d="M482 798Q484 768 480 747 502 751 528 750" fill="none" stroke="#fbe0dc" stroke-width="4"/>`;
+s.innerHTML=h;
+// ドアにとめた、マスキングテープ
+const e=(x,y0,y1,q)=>{let d='',n=7;for(let i=0;i<=n;i++)d+=`L${x+(i%2?q:0)+r()*3} ${y0+(y1-y0)*i/n}`;return d};
+document.getElementById('t2').innerHTML=`<g transform="translate(300 52) rotate(-5)"><path d="M-104-30${e(106,-30,30,-7)}L-104 30${e(-104,30,-30,7)}z" fill="#3c404c" opacity=".25" transform="translate(2 4)"/><path d="M-104-30${e(106,-30,30,-7)}L-104 30${e(-104,30,-30,7)}z" fill="#f3ecd6" opacity=".93"/></g>`;
+</script>

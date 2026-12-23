@@ -1,0 +1,57 @@
+<!-- セヴィム: 結婚の判を押す前に、相手の足をふんだほうが強くなる。逃げる足首を、机の下からだれかの手がつかんでいる -->
+<style>
+body{--h:oklch(0.6 0.15 91);--d:oklch(0.36 0.09 91);background:var(--h);color:#14181a}
+h1{position:absolute;left:34px;top:34px;writing-mode:vertical-rl;font:900 78px/1 "Zen Kaku Gothic New";letter-spacing:.01em}
+p{position:absolute;left:38px;bottom:22px;font:900 19px/1.5 "Zen Kaku Gothic New";color:#f3efe3}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <filter id="cut" x="-.05" y="-.05" width="1.1" height="1.1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6"/></filter>
+    <filter id="ink" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 1.6 -.92"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="wood" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".3 .006" numOctaves="2" seed="6"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 4 -2.200"/></filter>
+  </defs>
+  <g filter="url(#cut)">
+    <path d="M-20 694H620V820H-20z" fill="var(--d)"/><path id="floor" fill="#14181a"/>
+    <path id="hit" fill="#f3efe3"/>
+    <!-- 逃げそこねた足 -->
+    <path d="M392 -20H534L522 540H384z" fill="#14181a"/>
+    <path d="M56 676C50 640 72 618 120 616L214 618C270 612 318 580 372 526L514 520C524 570 522 620 518 660L520 700H400L394 684C340 692 180 700 70 696 58 694 56 686 56 676z" fill="#14181a"/>
+    <path d="M58 676C160 690 300 682 392 662L520 658" fill="none" stroke="var(--h)" stroke-width="5"/>
+    <path d="M372 534L520 526" stroke="var(--h)" stroke-width="6"/>
+    <path id="shoe" fill="#f3efe3"/>
+    <!-- ふんだほう -->
+    <g transform="translate(84 620) rotate(-11) scale(1.12)">
+      <path d="M92 -66C140 -96 172 -136 190 -200L200 -420H300L282 -250C272 -200 262 -160 266 -112z" fill="#f3efe3"/>
+      <path d="M-4 -6C-2 -30 30 -54 92 -72 130 -66 170 -74 200 -92 226 -108 246 -122 268 -124 282 -96 280 -66 276 -46L268 2H244L236 -36C200 -44 160 -14 116 0H6C0 0 -4 -2 -4 -6z" fill="#f3efe3"/>
+      <path d="M92 -72C130 -66 170 -74 200 -92 226 -108 246 -122 268 -124" fill="none" stroke="#14181a" stroke-width="6"/>
+      <path d="M-4 -3H116C160 -14 200 -44 236 -36" fill="none" stroke="#14181a" stroke-width="5"/>
+      <path id="leg" fill="#14181a"/>
+    </g>
+    <!-- すそ -->
+    <path d="M196 -20H420L436 214Q418 250 396 220 378 256 354 224 334 258 310 226 290 258 268 226 248 256 228 222 206 246 178 212z" fill="#f3efe3"/>
+    <path id="hem" fill="#14181a"/>
+    <!-- だれかの手: そでから、指だけ -->
+    <g transform="translate(12 -46)">
+    <path d="M620 316H566C520 322 494 340 484 372L488 490C500 516 540 526 620 522z" fill="#14181a"/>
+    <g fill="#f3efe3" stroke="#14181a" stroke-width="13" stroke-linejoin="round" paint-order="stroke"><path d="M646 326H560C528 328 506 338 492 352L380 338C362 338 356 352 360 364 362 374 372 380 384 380L376 384C352 382 344 396 346 410 348 422 358 428 372 428 354 430 346 442 350 456 352 466 362 472 376 472 364 474 360 486 364 496 368 506 378 510 392 508L500 506C530 516 570 516 646 512z"/></g>
+    <path d="M384 382C420 384 460 390 506 388M372 428C420 430 460 434 508 430M376 472C420 474 460 474 508 468" fill="none" stroke="#14181a" stroke-width="6" stroke-linecap="round"/>
+    <path id="kn" fill="#14181a"/>
+    <path d="M640 294L574 306C556 350 552 470 570 532L640 544z" fill="var(--d)" stroke="#14181a" stroke-width="6"/>
+    <path id="slv" fill="#14181a"/>
+    </g>
+  </g>
+  <rect width="600" height="800" filter="url(#wood)" opacity=".12"/>
+  <rect width="600" height="800" fill="#f3efe3" filter="url(#ink)" opacity=".5"/>
+</svg>
+<h1>セヴィム</h1><p>1961年<br>トルコ</p>
+<script>
+let s=9;const r=()=>(s=s*16807%2147483647)/2147483647,$=(i,d)=>document.getElementById(i).setAttribute('d',d),
+g=(x,y,a,l,w)=>{const c=Math.cos(a),n=Math.sin(a),p=(u,v)=>(x+u*c-v*n).toFixed(1)+' '+(y+u*n+v*c).toFixed(1);return`M${p(0,0)}Q${p(l*.6,-w)} ${p(l,-w*.35)}L${p(l+w*.2,w*.3)}Q${p(l*.6,w)} ${p(0,0)}z`};
+let d='';for(let i=0;i<11;i++){const a=Math.PI-.06+i*.185,u=i%2?84:98;d+=g(108+u*Math.cos(a),632+u*Math.sin(a),a,i%2?34:66,7)}$('hit',d);
+d='';for(let i=0;i<40;i++)d+=g(r()*620,706+r()*90,0,30+r()*70,2.500);$('floor',d);
+d='';for(let i=0;i<13;i++)d+=g(398+i*9,636-i*1.500,-1.500+i*.02,18+r()*46,3.500);for(let i=0;i<9;i++)d+=g(84+i*17,636+i*1.500,.9-i*.04,14+r()*14,3.500);$('shoe',d);
+d='';for(let i=0;i<16;i++)d+=g(286-r()*10,-390+i*17,2.7,26+r()*22,3);$('leg',d);
+d='';[[228,222],[268,226],[310,226],[354,224],[396,220]].forEach(([x,y],i)=>{d+=g(x,y-2,-1.500+(i-2)*-.03,150+r()*60,6)+g(x+17,y-6+r()*8,-1.500,50+r()*40,4)+g(x+27,y-30,-1.520,30+r()*50,3)});d+=g(208,226,-1.480,90,5);$('hem',d);
+d='';for(const[x,y]of[[430,352],[426,398],[428,442],[432,482]])d+=g(x,y,1.45,16,3)+g(x+8,y+1,1.6,15,3);for(const y of[362,404,448,488])d+=g(528,y-8,1.2,18,4);$('kn',d);
+d='';for(let i=0;i<17;i++)d+=g(566+r()*10,320+i*13,-.05+r()*.2,26+r()*30,3);$('slv',d);
+</script>

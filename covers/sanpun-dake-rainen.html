@@ -1,0 +1,25 @@
+<!-- 三分だけ来年: 紙が1枚の時計。針と針のあいだ、三分ぶんの細い扇にだけ、来年の朝が来ている -->
+<style>
+body{background:#17265c}
+h1{position:absolute;inset:0;font:800 122px/1 "Shippori Mincho B1"}
+h1 span{position:absolute;top:58px;writing-mode:vertical-rl;letter-spacing:-.02em}
+</style>
+<svg id="s" width="600" height="900" viewBox="0 0 600 900" style="position:absolute;inset:0"></svg>
+<h1><span style="right:70px;color:#fff;font-size:128px">三分だけ</span><span style="left:178px;top:50px;color:#17265c;font-size:116px">来年</span></h1>
+<script>
+const s=document.getElementById('s'),X=318,Y=716,R=Math.PI/180;let h='',k=5;const r=()=>(k=(k*16807)%2147483647)/2147483647;
+const p=(a,d)=>[X+Math.sin(a*R)*d,Y-Math.cos(a*R)*d].map(v=>v.toFixed(1));
+// 紙のふちまでの長さ
+const edge=a=>{const x=Math.sin(a*R),y=-Math.cos(a*R);return Math.min(x>1e-6?(600-X)/x:x<-1e-6?-X/x:1e9,y<-1e-6?-Y/y:y>1e-6?(900-Y)/y:1e9)};
+h+=`<defs><filter id="g" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".012 .5" numOctaves="3" seed="8"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.500 -.72"/></filter></defs>`;
+h+=`<rect width="600" height="900" fill="#17265c"/><rect width="600" height="900" filter="url(#g)" opacity=".16"/>`;
+h+=`<path d="M${X} ${Y}L${p(-18,1200)}L${p(0,1200)}z" fill="#ffb79a"/>`;
+// 日の出が、針の軸
+h+=`<path d="M${X-60} ${Y+24}V${Y+8}a60 60 0 0 1 120 0V${Y+24}z" fill="#ff7f58"/>`;
+h+=`<path d="M${X-7} ${Y+24}L${X-3} -10h6L${X+7} ${Y+24}z" fill="#fff"/><path d="M${X-13} ${Y+24}L${X-9} ${Y-330}h18L${X+13} ${Y+24}z" fill="#fff"/>`;
+h+=`<path d="M0 ${Y+20}Q150 ${Y-10} 318 ${Y+4}T600 ${Y+2}V900H0z" fill="#fff"/>`;
+for(let m=0;m<60;m++){const a=m*6,big=m%5===0,e=edge(a),L=big?40:16,[x1,y1]=p(a,e-L),[x2,y2]=p(a,e+20),ink=(m>=57||(+y1>Y+14&&m>14&&m<46));if(m&&m!==57)h+=`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${ink?'#17265c':'#fff'}" stroke-width="${big?13:3.500}"/>`}
+// 雪の足あと。ぜんぶ、駅のほうを向いている
+for(let t=0;t<7;t++){const x0=60+t*82+(r()-.5)*30;for(let i=0;i<8;i++){const u=i/8+r()*.02,y=848-u*118,q=1-u*.72,x=x0+(X-x0)*u*.86+(i%2?7:-7)*q,a=Math.atan2(X-x0,560)/R;h+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)}) scale(${q.toFixed(2)})" fill="#17265c"><ellipse rx="4.600" ry="7.500"/><ellipse cy="12" rx="3.600" ry="3.600"/></g>`}}
+s.innerHTML=h;
+</script>

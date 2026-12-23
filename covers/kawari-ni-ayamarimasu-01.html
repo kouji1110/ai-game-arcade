@@ -1,0 +1,26 @@
+<!-- 代わりに謝ります: 背広の生地でできた題の1列が、腰から四十五度に折れて、おじぎをしている。影のほうは、まっすぐ立ったまま -->
+<style>body{background:#ea4a22}</style>
+<svg id="s" width="600" height="900" viewBox="0 0 600 900" style="position:absolute;inset:0">
+  <defs>
+    <!-- 背広の生地: 綾織りと、細い縞 -->
+    <pattern id="t" width="15" height="3" patternUnits="userSpaceOnUse"><rect width="15" height="3" fill="#121c4c"/><path d="M0 0L15 3M-7.500 0L7.500 3M7.500 0L22.500 3" stroke="#1e2c6b" stroke-width=".9"/><path d="M7.500 0v3" stroke="#7d8cc6" stroke-width="1.200"/></pattern>
+    <filter id="g" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .85  0 0 0 0 .7  0 0 0 3 -1.850"/></filter>
+  </defs>
+  <rect width="600" height="900" fill="#ea4a22"/>
+</svg>
+<script>
+const s=document.getElementById('s'),F='font-family="Zen Kaku Gothic New" font-weight="900" text-anchor="middle"';
+const Z=109,X=366,W=452,k=Math.SQRT1_2; // 字の大きさ、足の列の x、腰の高さ
+let h='';
+const ch=(c,x,y,r,f)=>h+=`<text transform="translate(${x} ${y}) rotate(${r})" y="${Z*.375}" ${F} font-size="${Z}" fill="${f}" ${f[0]==='u'?'stroke="#121c4c" stroke-width="2"':''}>${c}</text>`;
+// 影: まっすぐ立っている
+const Q=1;h+=`<g transform="translate(${X+128} ${W+4*Z}) scale(${Q})">`;[...'代わりに謝ります'].forEach((c,i)=>ch(c,0,(i-7.5)*Z,0,'#bf3212'));h+='</g>';
+// 足はまっすぐ、上半身は45度
+[...'謝ります'].forEach((c,i)=>ch(c,X,W+(i+.5)*Z,0,'url(#t)'));
+[...'にりわ代'].forEach((c,i)=>{const d=(i+.68)*Z;ch(c,X-6-d*k,W+4-d*k,-45,'url(#t)')});
+// 角度: もとの背すじの線と、弧
+const at=(a,r)=>[X-Math.sin(a*Math.PI/180)*r,W-Math.cos(a*Math.PI/180)*r].map(v=>v.toFixed(1)).join(' ');
+h+=`<g stroke="#fff" fill="none" stroke-width="6"><path d="M${X} 36V${W-88}" stroke-dasharray="16 11"/><path d="M${at(0,262)}A262 262 0 0 0 ${at(30,262)}"/></g><path d="M${at(34.500,262)}L${at(27.500,245)}L${at(28.500,280)}z" fill="#fff"/>`;
+h+=`<text x="${X-22}" y="${W-296}" ${F.replace('middle','end')} font-size="66" fill="#fff">45°</text><rect width="600" height="900" filter="url(#g)" opacity=".5"/>`;
+s.insertAdjacentHTML('beforeend',h);
+</script>

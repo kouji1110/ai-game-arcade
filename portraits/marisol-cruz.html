@@ -1,0 +1,47 @@
+<!-- マリソル: 巻き尺をせおった、かたつむり。同じ形の家がならぶ、名前のない通りを、1本ずつ測っていく -->
+<style>
+body{--h:oklch(0.6 0.15 208);--d:oklch(0.36 0.09 208);background:var(--h);color:#f3efe3}
+h1{position:absolute;left:34px;top:34px;writing-mode:vertical-rl;font:900 78px/1 "Zen Kaku Gothic New";letter-spacing:.01em}
+p{position:absolute;right:38px;bottom:22px;text-align:right;font:900 19px/1.5 "Zen Kaku Gothic New"}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <filter id="cut" x="-.05" y="-.05" width="1.1" height="1.1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6"/></filter>
+    <filter id="ink" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 1.6 -.92"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="wood" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".006 .3" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 4 -2.200"/></filter>
+  </defs>
+  <g filter="url(#cut)">
+    <!-- 同じ形の家 -->
+    <g id="homes"></g>
+    <path d="M-20 712H620V820H-20z" fill="#14181a"/>
+    <!-- 角の、朝の台 -->
+    <path d="M44 764H128V771H120V792H113V771H59V792H52V771H44zM64 744H108V763H64zM60 734H112V740H60zM68 718l5 0 -1 11 -5 0zM84 714l5 0 -1 15 -5 0zM100 718l5 0 -1 11 -5 0z" fill="#f3efe3"/>
+    <g transform="translate(0 -36)">
+    <!-- 体 -->
+    <path d="M58 522C40 548 40 600 76 634 96 654 130 660 170 660H640V560H300C240 560 214 552 196 520 176 486 150 470 118 474 88 478 70 500 58 522z" fill="#14181a"/>
+    <path d="M84 500C70 474 52 462 34 452M128 482C130 452 122 434 108 414" fill="none" stroke="#14181a" stroke-width="11" stroke-linecap="round"/>
+    <circle cx="32" cy="450" r="13" fill="#14181a"/><circle cx="106" cy="411" r="13" fill="#14181a"/><circle cx="29" cy="449" r="5" fill="#f3efe3"/><circle cx="103" cy="409" r="5" fill="#f3efe3"/>
+    <path id="skin" fill="#f3efe3"/>
+    <!-- 殻は、巻いた巻き尺 -->
+    <path id="rim" fill="none" stroke="#14181a" stroke-linecap="round"/><path id="tape" fill="none" stroke="#f3efe3"/><path id="tick" fill="none" stroke="#14181a"/>
+    <circle cx="384" cy="322" r="66" fill="#14181a"/><path d="M384 322L452 268" stroke="var(--h)" stroke-width="22" stroke-linecap="round"/><circle cx="384" cy="322" r="24" fill="var(--h)"/><circle cx="384" cy="322" r="8" fill="#14181a"/><circle cx="456" cy="265" r="25" fill="#14181a"/><circle cx="456" cy="265" r="16" fill="var(--h)"/>
+    </g>
+  </g>
+  <rect width="600" height="800" filter="url(#wood)" opacity=".12"/>
+  <rect width="600" height="800" fill="#f3efe3" filter="url(#ink)" opacity=".5"/>
+</svg>
+<h1>マリソル</h1><p>1986年<br>メキシコ</p>
+<script>
+let s=9;const r=()=>(s=s*16807%2147483647)/2147483647,$=(i,d)=>document.getElementById(i).setAttribute('d',d),
+g=(x,y,a,l,w)=>{const c=Math.cos(a),n=Math.sin(a),p=(u,v)=>(x+u*c-v*n).toFixed(1)+' '+(y+u*n+v*c).toFixed(1);return`M${p(0,0)}Q${p(l*.6,-w)} ${p(l,-w*.35)}L${p(l+w*.2,w*.3)}Q${p(l*.6,w)} ${p(0,0)}z`};
+// うずまき: 下から左、上、右へ巻きこむ
+const X=384,Y=322,R=238,P=58,W=44,at=(t,o=0)=>{const q=R-P*t/6.283+o;return[X+q*Math.cos(t+1.571),Y+q*Math.sin(t+1.571)]},n2=(p)=>p[0].toFixed(1)+' '+p[1].toFixed(1);
+const N=6.283*3.1;let d=`M640 ${Y+R}`;for(let t=0;t<N;t+=.05)d+='L'+n2(at(t));
+$('tape',d);$('rim',d);tape.style.strokeWidth=W;rim.style.strokeWidth=W+30;
+d='';let L=0,k=0;for(let t=0;t<N-.1;){const q=R-P*t/6.283;const big=k%5==0;d+=`M${n2(at(t,W/2))}L${n2(at(t,W/2-(big?32:17)))}`;t+=13/q;k++}
+for(let x=X+13;x<620;x+=13){k=Math.round((x-X)/13);d+=`M${x} ${Y+R+W/2}v${k%5?-17:-32}`}
+$('tick',d);tick.style.strokeWidth=4;
+d='';for(let i=0;i<30;i++)d+=g(96+i*17,646+r()*5,-1.9+r()*.3,12+r()*14,2.600);for(let i=0;i<12;i++)d+=g(70+i*11,520+r()*70,.9,14+r()*18,2.600);$('skin',d);
+let o='';for(let i=0;i<9;i++){const x=-14+i*70;o+=`<path d="M${x} 652h58v64h-58z" fill="#f3efe3"/><path d="M${x-3} 646h64v10h-64z" fill="var(--d)"/><path d="M${x+34} 626h18v22h-18z" fill="#14181a"/><path d="M${x+9} 670h15v15h-15zM${x+34} 674h14v42h-14z" fill="#14181a"/>`}
+homes.innerHTML=o;
+</script>
