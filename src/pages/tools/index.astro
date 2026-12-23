@@ -23,674 +23,89 @@ const uses: Record<string, string> = {
   futon: '帰省の前に、布団が何枚しけるか、夜中にだれをまたぐかを確かめる',
   tsutsumi: '手元の紙でプレゼントが包めるか、折り方といっしょに分かる',
   cake: '5人や7人でも、家にある物でケーキを同じ大きさに切れる',
+  'aruku-nenga': 'かいた羊が、本当に歩いて、元日にはがきをとどける',
+  calendar: '来年の12か月ぶん。よその家の予定が、もう書きこんである',
 };
 ---
 
 <BaseLayout title="ツール" description="AIが作った、暮らしや仕事で使える小さな道具。入力した内容はどこにも送られません。">
   <section class="page-head">
     <h1>ツール</h1>
-    <p>暮らしで使える小さな道具です。絵は、使うと出てくる答えの見本。入れた文や数字は、どこにも送りません。</p>
+    <p>暮らしで使える小さな道具です。入れた文や数字は、どこにも送りません。</p>
   </section>
   {
     groups.map((group) => (
-    <section class="tool-group">
-      <h2>{group.title}</h2>
-      <ol class="tool-cards" style={`--n:${group.tools.length}`}>
-        {group.tools.map((tool) => (
-          <li>
-            <a href={toolPath(base, tool.slug)} class="tool-card" data-new-id={`t:${tool.slug}`}>
-              {/* スマホでは、小さな絵と題名の行にする */}
-              <img class="tool-thumb" {...pic(joinBase(base, `tools/thumbs/${tool.slug}.jpg`), 125, 260)} alt="" width="640" height="400" loading="lazy" decoding="async" />
-              {/* こんな結果が出る、という見本の絵 */}
-              <span class="tool-demo" aria-hidden="true">
-                {tool.slug === 'koe-no-jikan' && (
-                  <span class="demo-koe">
-                    <small>読む時間の目安</small>
-                    <b>58秒</b>
-                    <i>目標 1分：あと2秒ぶん書けます</i>
-                  </span>
-                )}
-                {tool.slug === 'kuji' && (
-                  <span class="demo-kuji">
-                    <b><em>1番</em>はなこ</b>
-                    <span><em>2番</em>たろう</span>
-                    <span><em>3番</em>じろう</span>
-                  </span>
-                )}
-                {tool.slug === 'kiriban' && (
-                  <span class="demo-kiri">
-                    <small>次のキリのいい日</small>
-                    <b>2027年5月19日</b>
-                    <span>生まれてから1万日たつ日</span>
-                    <i>あと149日</i>
-                  </span>
-                )}
-                {tool.slug === 'warikan' && (
-                  <span class="demo-wari">
-                    <span><em>けん</em><b>5,900円</b></span>
-                    <span><em>はなこ</em><b>2,800円</b><i>お酒なし</i></span>
-                    <span><em>ミキ</em><b>1,900円</b><i>少なめ</i></span>
-                    <small>合計は1円もずれない</small>
-                  </span>
-                )}
-                {tool.slug === 'gyakusan' && (
-                  <span class="demo-gyaku">
-                    <small>9:30 に着くには</small>
-                    <b>7:44</b>
-                    <span>に起きる</span>
-                    <i><em>7:54</em>身じたく</i>
-                    <i><em>8:19</em>朝ごはん</i>
-                  </span>
-                )}
-                {tool.slug === 'otoshidama' && (
-                  <span class="demo-otoshi">
-                    <small>2027年の元日</small>
-                    <b>8,500円</b>
-                    <span>ポチ袋 3枚</span>
-                    <span class="demo-otoshi-bars">
-                      {[53, 62, 75, 75, 100, 80, 80].map((h) => (
-                        <i style={`height:${h}%`} />
-                      ))}
-                    </span>
-                  </span>
-                )}
-                {tool.slug === 'kagu' && (
-                  <svg class="demo-kagu" viewBox="0 0 160 100">
-                    <rect class="w" x="0" y="0" width="160" height="14" />
-                    <rect class="w" x="0" y="0" width="14" height="100" />
-                    <rect class="w" x="70" y="62" width="90" height="38" />
-                    <rect class="g" x="25" y="58" width="22" height="62" rx="4" />
-                    <rect class="g" x="24" y="35" width="22" height="62" rx="4" transform="rotate(26 35 66)" />
-                    <g transform="rotate(48 50 44)">
-                      <rect class="p" x="39" y="11" width="22" height="66" rx="4" />
-                      <path class="l" d="M46 13v62M46 35h15M46 55h15" />
-                    </g>
-                    <text x="112" y="44">入る</text>
-                  </svg>
-                )}
-                {tool.slug === 'tegami' && (
-                  <svg class="demo-tegami" viewBox="0 0 160 100">
-                    <rect class="sheet" x="8" y="2" width="144" height="96" rx="8" />
-                    <rect class="mark" x="128" y="7" width="18" height="69" rx="4" />
-                    {['わたしです。心配だ', 'からです。もったい', 'ないです。運動です', '。くせです。水はき', 'らいです。じゃ口の'].map((row, y) =>
-                      [...row].map((ch, x) => <text class={x === 8 && y < 4 ? 'on' : ''} x={21 + x * 14.5} y={20 + y * 17}>{ch}</text>),
-                    )}
-                  </svg>
-                )}
-                {tool.slug === 'hatsuhinode' && (
-                  <svg class="demo-hinode" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice">
-                    <rect width="160" height="60" fill="#46508a" /><rect y="30" width="160" height="30" fill="#8f6f93" /><rect y="45" width="160" height="15" fill="#d58d7b" />
-                    <circle cx="80" cy="126" r="82" fill="#ffe500" />
-                    <rect y="60" width="160" height="40" fill="#1f3d66" />
-                    <path d="M52 68h50M44 75h26M84 75h34M60 82h44" stroke="#ffe500" stroke-width="2" />
-                    <path d="M0 100V92Q80 84 160 91V100Z" fill="#e6c48f" />
-                    <rect x="50" y="83" width="26" height="9" rx="4" fill="#c23b32" /><rect x="74" y="85" width="26" height="6" rx="2" fill="#2c3f66" /><circle cx="46" cy="83" r="5" fill="#eebf98" /><path d="M41 82a5 5 0 0 1 10 0Z" fill="#ffffff" />
-                    <text x="80" y="22">2回目</text>
-                  </svg>
-                )}
-                {tool.slug === 'futon' && (
-                  <svg class="demo-futon" viewBox="0 0 160 100">
-                    <rect class="mat" x="8" y="4" width="144" height="92" rx="6" />
-                    {[
-                      [14, 9, '#3f6fa8', '#2b211d', 'M8 12a7 7 0 0 1 14 0z'],
-                      [48, 9, '#d0624a', '#6b4a32', 'M7 19c-2-19 18-19 16 0z'],
-                      [82, 9, '#5b8a5a', '#1d1d24', 'M8 11L7 3l5 3 3-5 3 5 5-3-1 8z'],
-                    ].map(([x, y, color, hair, path]) => (
-                      <g transform={`translate(${x} ${y})`}>
-                        <rect class="shiki" width="30" height="56" rx="5" />
-                        <path d={String(path)} fill={String(hair)} />
-                        <circle cx="15" cy="14" r="6" fill="#f4cfae" />
-                        <path d="M11 14q1.5 1.5 3 0M16 14q1.5 1.5 3 0" fill="none" stroke="#3a2a22" />
-                        <rect x="2" y="21" width="26" height="33" rx="5" fill={String(color)} />
-                      </g>
-                    ))}
-                    <g transform="translate(14 68)">
-                      <rect class="shiki" width="64" height="25" rx="5" />
-                      <circle cx="10" cy="12.5" r="7" fill="#4a2f22" />
-                      <circle cx="12" cy="12.5" r="6" fill="#eec29c" />
-                      <rect x="20" y="2" width="42" height="21" rx="5" fill="#e2a33c" />
-                    </g>
-                    <path class="way" d="M29 46C50 70 92 60 108 78S134 88 134 98" />
-                    <text x="134" y="34">4人</text>
-                    <text x="134" y="52" class="small">またぐ?</text>
-                  </svg>
-                )}
-                {tool.slug === 'tsutsumi' && (
-                  <svg class="demo-tsutsumi" viewBox="0 0 160 100">
-                    <path class="sheet" d="M34 24L54 4 100 50 80 70H34z" />
-                    <rect class="box" x="34" y="30" width="40" height="40" />
-                    <path class="flap" d="M34 70L54 50 74 70z" />
-                    <path class="flap" d="M34 30L54 50 34 70z" />
-                    <path class="fold" d="M34 30H74V70" />
-                    <text x="131" y="44">ななめで</text>
-                    <text x="131" y="66">包める</text>
-                  </svg>
-                )}
-                {tool.slug === 'cake' && (
-                  <svg class="demo-cake" viewBox="0 0 160 100">
-                    <circle class="plate" cx="54" cy="50" r="48" />
-                    <circle class="cream" cx="54" cy="50" r="43" />
-                    <path class="cut" d="M54 50V7M54 50L94.9 36.7M54 50L79.3 84.8M54 50L28.7 84.8M54 50L13.1 36.7" />
-                    {[
-                      [72, 26],
-                      [83, 59],
-                      [54, 80],
-                      [25, 59],
-                      [36, 26],
-                    ].map(([x, y], i) => (
-                      <g>
-                        <circle class="num" cx={x} cy={y} r="8" />
-                        <text class="in" x={x} y={Number(y) + 3.5}>{i + 1}</text>
-                      </g>
-                    ))}
-                    <text x="132" y="46">わりばし</text>
-                    <text x="132" y="68">8.8cm</text>
-                  </svg>
-                )}
-                {tool.slug === 'calendar' && <img class="demo-nenga" {...pic(`${base}tools/calendar.jpg`, 340, 400)} alt="" width="800" height="440" loading="lazy" />}
-                {tool.slug === 'nenga' && <img class="demo-nenga" {...pic(`${base}tools/nenga.jpg`, 340, 400)} alt="" width="800" height="440" loading="lazy" />}
-                {tool.slug === 'tsumetaku-mienai' && (
-                  <span class="demo-kado">
-                    <span class="demo-bubble">なんで連絡くれなかったの？<br /><mark>別にいいけど。</mark></span>
-                    <b>「冷たい……」</b>
-                  </span>
-                )}
-              </span>
-              <span class="tool-card-body">
-                <strong class="tool-card-title">
-                  <span>{tool.title.split(/(?<=、)/).map((part) => <span class="nw">{part}</span>)}</span>
-                  <span class="chip chip-ink tool-card-new">新着</span>
-                </strong>
-                <span class="tool-card-use">{uses[tool.slug] ?? tool.summary}</span>
-              </span>
-            </a>
-          </li>
-        ))}
-      </ol>
-    </section>
+      <section class="tool-group">
+        <h2>{group.title}</h2>
+        <ol class="tool-cards">
+          {group.tools.map((tool) => (
+            <li>
+              <a href={toolPath(base, tool.slug)} class="tool-card" data-new-id={`t:${tool.slug}`}>
+                <img {...pic(joinBase(base, `tools/thumbs/${tool.slug}.jpg`), 125, 400)} alt="" width="640" height="400" loading="lazy" decoding="async" />
+                <span class="tool-card-body">
+                  <strong class="tool-card-title">
+                    <span>{tool.title.split(/(?<=、)/).map((part) => <span class="nw">{part}</span>)}</span>
+                    <span class="chip chip-ink tool-card-new">新着</span>
+                  </strong>
+                  <span class="tool-card-use">{uses[tool.slug] ?? tool.summary}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
     ))
   }
 </BaseLayout>
 
 <style>
   .tool-group + .tool-group {
-    margin-top: 72px;
+    margin-top: 64px;
   }
   .tool-group h2 {
     margin: 0 0 20px;
     font-size: clamp(1.6rem, 3vw, 2.4rem);
     letter-spacing: -0.02em;
   }
-  /* A row for each occasion: four small ones or three larger ones, never a half-empty line. */
   .tool-cards {
-    list-style: none;
     display: grid;
-    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-    gap: 24px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 36px 24px;
     margin: 0;
     padding: 0;
-  }
-  /* Five: the first one lies down over two places, so that both rows are full. */
-  .tool-cards[style*='5'] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    list-style: none;
   }
   .tool-card {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
+    display: grid;
+    align-content: start;
+    gap: 14px;
     color: var(--text);
     text-decoration: none;
   }
-  .tool-card:hover .tool-demo {
-    background: var(--surface-2);
-  }
-
-  .tool-thumb {
-    display: none;
+  .tool-card img {
     width: 100%;
     height: auto;
-    border-radius: var(--r-sm);
-    object-fit: cover;
-  }
-
-  /* The picture: a sample of what the tool gives back. */
-  .tool-demo {
-    display: grid;
-    place-items: center;
-    height: 220px;
-    padding: 20px;
     border-radius: var(--r-lg);
     background: var(--surface);
-    overflow: hidden;
-    transition: background 0.15s;
+    transition: transform 0.4s var(--ease);
   }
-  .demo-kagu {
-    width: 100%;
-    max-width: 320px;
+  .tool-card:hover img {
+    transform: scale(1.02);
   }
-  .demo-kagu .w {
-    fill: var(--text);
-  }
-  .demo-kagu .g {
-    fill: none;
-    stroke: var(--muted);
-    stroke-dasharray: 4 3;
-  }
-  .demo-kagu .p {
-    fill: var(--hi);
-    stroke: var(--on-hi);
-    stroke-width: 2;
-  }
-  .demo-kagu .l {
-    fill: none;
-    stroke: var(--on-hi);
-  }
-  .demo-kagu text {
-    fill: var(--text);
-    font-family: var(--display);
-    font-size: 22px;
-    font-weight: 800;
-  }
-  .demo-tegami {
-    width: 100%;
-    max-width: 320px;
-  }
-  .demo-tegami .sheet {
-    fill: #ffffff;
-  }
-  .demo-tegami .mark {
-    fill: var(--hi);
-  }
-  .demo-tegami text {
-    fill: #0f1014;
-    font-family: var(--mincho);
-    font-size: 11px;
-    text-anchor: middle;
-  }
-  .demo-tegami .on {
-    font-size: 14px;
-    font-weight: 700;
-  }
-  .tool-demo:has(.demo-hinode) {
-    position: relative;
-  }
-  .demo-hinode {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-  .demo-hinode text {
-    font-family: var(--display);
-    font-size: 15px;
-    font-weight: 800;
-    text-anchor: middle;
-    fill: #fff;
-  }
-  .demo-futon {
-    width: 100%;
-    max-width: 320px;
-  }
-  .demo-futon .mat {
-    fill: #dcd9ac;
-  }
-  .demo-futon .shiki {
-    fill: #fbf8f0;
-  }
-  .demo-futon .way {
-    fill: none;
-    stroke: #0f1014;
-    stroke-width: 4;
-    stroke-linecap: round;
-    stroke-dasharray: 0 8;
-  }
-  .demo-futon text {
-    fill: #0f1014;
-    font-family: var(--display);
-    font-size: 18px;
-    font-weight: 800;
-    text-anchor: middle;
-  }
-  .demo-futon .small {
-    font-size: 9px;
-  }
-  .demo-tsutsumi {
-    width: 100%;
-    max-width: 320px;
-  }
-  .demo-tsutsumi .sheet {
-    fill: #fdfaf2;
-  }
-  .demo-tsutsumi .box {
-    fill: var(--hi);
-  }
-  .demo-tsutsumi .flap {
-    fill: #b8433a;
-    stroke: #f6d9cf;
-    stroke-width: 1.5;
-    stroke-linejoin: round;
-  }
-  .demo-tsutsumi .fold {
-    fill: none;
-    stroke: #0f1014;
-    stroke-width: 1.2;
-    stroke-dasharray: 4 3;
-  }
-  .demo-tsutsumi text {
-    fill: var(--text);
-    font-family: var(--display);
-    font-size: 13px;
-    font-weight: 800;
-    text-anchor: middle;
-  }
-  .demo-cake {
-    width: 100%;
-    max-width: 320px;
-  }
-  .demo-cake .plate {
-    fill: #d8dae1;
-  }
-  .demo-cake .cream {
-    fill: #fffdf7;
-  }
-  .demo-cake .cut {
-    stroke: #0f1014;
-    stroke-width: 2;
-    stroke-linecap: round;
-  }
-  .demo-cake .num {
-    fill: var(--hi);
-  }
-  .demo-cake text {
-    fill: var(--text);
-    font-family: var(--display);
-    font-size: 13px;
-    font-weight: 800;
-    text-anchor: middle;
-  }
-  .demo-cake .in {
-    fill: var(--on-hi);
-    font-size: 10px;
-  }
-  .tool-demo:empty {
-    display: none;
-  }
-  .demo-koe,
-  .demo-kiri,
-  .demo-kuji,
-  .demo-kado {
-    display: grid;
-    gap: 8px;
-    justify-items: start;
-    width: min(100%, 300px);
-    font-family: var(--display);
-    font-weight: 800;
-    line-height: 1.3;
-  }
-  .demo-koe {
-    padding: 18px 22px 20px;
-    border-radius: 18px;
-    background: var(--hi);
-    color: var(--on-hi);
-  }
-  .demo-koe small {
-    font-family: var(--sans);
-    font-size: var(--fs-xs);
-    font-weight: 800;
-  }
-  .demo-koe b {
-    font-size: clamp(3rem, 5vw, 4rem);
-    line-height: 1;
-    letter-spacing: -0.03em;
-  }
-  .demo-koe i {
-    margin-top: 4px;
-    padding: 4px 12px;
-    border-radius: var(--r-pill);
-    background: var(--ink);
-    color: var(--on-ink);
-    font-family: var(--sans);
-    font-size: var(--fs-xs);
-    font-style: normal;
-  }
-  .demo-kiri {
-    gap: 6px;
-    padding: 18px 22px 20px;
-    border-radius: 18px;
-    background: var(--hi);
-    color: var(--on-hi);
-  }
-  .demo-kiri small,
-  .demo-kiri span {
-    font-family: var(--sans);
-    font-size: var(--fs-sm);
-    font-weight: 800;
-  }
-  .demo-kiri small {
-    font-size: var(--fs-xs);
-  }
-  .demo-kiri b {
-    font-size: var(--fs-3xl);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-  }
-  .demo-kiri i {
-    margin-top: 6px;
-    padding: 4px 12px;
-    border-radius: var(--r-pill);
-    background: var(--ink);
-    color: var(--on-ink);
-    font-family: var(--sans);
-    font-size: var(--fs-xs);
-    font-style: normal;
-  }
-  .demo-kuji {
-    gap: 0;
-    padding: 10px 22px 12px;
-    border-radius: 18px;
-    background: var(--hi);
-    color: var(--on-hi);
-  }
-  .demo-kuji > * {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    width: 100%;
-    padding: 6px 0;
-    font-size: var(--fs-lg);
-  }
-  .demo-kuji > * + * {
-    border-top: 1.5px solid color-mix(in srgb, var(--on-hi) 18%, transparent);
-  }
-  .demo-kuji > b {
-    font-size: var(--fs-3xl);
-    letter-spacing: -0.02em;
-  }
-  .demo-kuji em {
-    min-width: 2.6em;
-    font-size: var(--fs-xs);
-    font-style: normal;
-  }
-  .demo-kuji b em {
-    min-width: 0;
-    padding: 3px 10px;
-    border-radius: var(--r-pill);
-    background: var(--ink);
-    color: var(--on-ink);
-    letter-spacing: 0;
-  }
-  .demo-wari {
-    display: grid;
-    width: min(100%, 300px);
-    padding: 12px 20px 14px;
-    border-radius: 18px;
-    background: var(--bg);
-    font-weight: 800;
-  }
-  .demo-wari > span {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    padding: 4px 0;
-    white-space: nowrap;
-  }
-  .demo-wari > span + span {
-    border-top: 1.5px solid var(--surface-2);
-  }
-  .demo-wari em {
-    min-width: 3.5em;
-    font-size: var(--fs-sm);
-    font-style: normal;
-  }
-  .demo-wari b {
-    font-family: var(--display);
-    font-size: var(--fs-lg);
-    font-variant-numeric: tabular-nums;
-  }
-  .demo-wari i {
-    margin-left: auto;
-    padding: 2px 10px;
-    border-radius: var(--r-pill);
-    background: var(--hi);
-    color: var(--on-hi);
-    font-size: var(--fs-2xs);
-    font-style: normal;
-  }
-  .demo-wari small {
-    justify-self: start;
-    margin-top: 6px;
-    padding: 3px 12px;
-    border-radius: var(--r-pill);
-    background: var(--ink);
-    color: var(--on-ink);
-    font-size: var(--fs-xs);
-  }
-  .demo-gyaku {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: baseline;
-    column-gap: 10px;
-    width: min(100%, 300px);
-    padding: 16px 22px 18px;
-    border-radius: 18px;
-    background: var(--hi);
-    color: var(--on-hi);
-    font-weight: 800;
-    line-height: 1.3;
-  }
-  .demo-gyaku small {
-    grid-column: 1 / -1;
-    font-size: var(--fs-xs);
-  }
-  .demo-gyaku b {
-    font-family: var(--display);
-    font-size: clamp(3rem, 5vw, 4rem);
-    line-height: 1.1;
-    letter-spacing: -0.03em;
-  }
-  .demo-gyaku i {
-    grid-column: 1 / -1;
-    display: flex;
-    gap: 12px;
-    padding-top: 6px;
-    font-size: var(--fs-sm);
-    font-style: normal;
-  }
-  .demo-gyaku em {
-    min-width: 2.8em;
-    font-family: var(--display);
-    font-style: normal;
-  }
-  .demo-otoshi {
-    display: grid;
-    width: min(100%, 300px);
-    padding: 16px 22px 18px;
-    border-radius: 18px;
-    background: var(--hi);
-    color: var(--on-hi);
-    font-weight: 800;
-    line-height: 1.3;
-  }
-  .demo-otoshi small {
-    font-size: var(--fs-xs);
-  }
-  .demo-otoshi b {
-    font-family: var(--display);
-    font-size: clamp(2.5rem, 3.4vw, 3rem);
-    line-height: 1.1;
-    letter-spacing: -0.03em;
-  }
-  .demo-otoshi > span {
-    font-size: var(--fs-sm);
-  }
-  .demo-otoshi-bars {
-    display: flex;
-    align-items: flex-end;
-    gap: 6px;
-    height: 44px;
-    margin-top: 10px;
-  }
-  .demo-otoshi-bars i {
-    flex: 1;
-    border-radius: 4px 4px 0 0;
-    background: var(--on-hi);
-  }
-  .tool-demo:has(.demo-nenga) {
-    padding: 0;
-  }
-  .demo-nenga {
-    width: 100%;
-    height: 220px;
-    object-fit: cover;
-  }
-  .demo-kado {
-    gap: 12px;
-    justify-items: end;
-  }
-  .demo-bubble {
-    padding: 10px 16px;
-    border-radius: 20px 20px 6px 20px;
-    background: var(--bg);
-    font-family: var(--sans);
-    font-size: var(--fs-base);
-    font-weight: 500;
-    line-height: 2;
-  }
-  .demo-bubble mark {
-    padding: 3px 2px;
-    border-radius: 4px;
-    background: var(--hi);
-    color: var(--on-hi);
-    font-weight: 700;
-  }
-  .demo-kado b {
-    justify-self: start;
-    font-size: var(--fs-xl);
-  }
-
   .tool-card-body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 16px 4px 0;
+    display: grid;
+    gap: 6px;
   }
   .tool-card-title {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 10px;
+    gap: 4px 10px;
     font-family: var(--display);
     font-size: var(--fs-xl);
     font-weight: 800;
     line-height: 1.35;
     letter-spacing: -0.02em;
-    word-break: auto-phrase;
-    --ph: 1;
-  }
-  /* A phrase longer than the whole line may turn (large letters on a phone). */
-  .tool-card-title .nw {
-    white-space: normal;
   }
   /* 新着: only for tools added since the last visit (NewMarks adds .is-new). */
   .tool-card-new {
@@ -702,77 +117,41 @@ const uses: Record<string, string> = {
     display: inline-flex;
   }
   .tool-card-use {
-    margin: 6px 0 0;
+    color: var(--muted);
     font-size: var(--fs-md);
     line-height: 1.7;
-    color: var(--muted);
     word-break: auto-phrase;
     --ph: 1;
-    text-wrap: pretty;
   }
 
-  /* The live samples need room; below that the same samples come as pictures, which shrink. */
-  @media (max-width: 1240px) {
-    .tool-demo {
-      display: none;
-    }
-    .tool-thumb {
-      display: block;
-      border-radius: var(--r-lg);
-    }
-  }
-  @media (max-width: 1000px) {
-    .tool-cards,
-    .tool-cards[style*='5'] {
+  @media (max-width: 900px) {
+    .tool-cards {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .tool-cards[style*='3'] {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
   }
-  @media (min-width: 641px) {
-    .tool-cards[style*='5'] li:first-child {
-      grid-column: span 2;
+
+  /* A phone: a row each, the picture on the left. */
+  @media (max-width: 600px) {
+    .tool-group + .tool-group {
+      margin-top: 44px;
     }
-    .tool-cards[style*='5'] li:first-child .tool-card {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      align-items: start;
-      gap: 24px;
-    }
-  }
-  @media (max-width: 640px) {
-    .tool-cards,
-    .tool-cards[style*='3'],
-    .tool-cards[style*='5'] {
+    .tool-cards {
       grid-template-columns: minmax(0, 1fr);
       gap: 14px;
     }
-    .tool-group + .tool-group {
-      margin-top: 48px;
-    }
-    .tool-group h2 {
-      margin-bottom: 14px;
-    }
     .tool-card {
-      display: grid;
-      grid-template-columns: 128px minmax(0, 1fr);
+      grid-template-columns: 125px minmax(0, 1fr);
       align-items: center;
-      gap: 14px;
     }
-    .tool-thumb {
+    .tool-card img {
       border-radius: var(--r-sm);
-    }
-    .tool-card-body {
-      padding: 0;
-    }
-    .tool-card-use {
-      margin: 4px 0 0;
-      font-size: var(--fs-sm);
-      line-height: 1.6;
     }
     .tool-card-title {
       font-size: var(--fs-lg);
+    }
+    .tool-card-use {
+      font-size: var(--fs-sm);
+      line-height: 1.6;
     }
   }
 </style>
