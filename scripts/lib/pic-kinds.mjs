@@ -11,6 +11,7 @@ export const PIC_KINDS = [
   [/^damashie\/[a-z0-9-]+\.jpg$/, [240, 480, 960]],
   [/^zukan\/(?:[a-z]+\/)?[a-z0-9-]+\.(jpg|webp)$/, [240, 480, 960]],
   [/^tools\/(?:thumbs\/)?[a-z0-9-]+\.jpg$/, [240, 480, 800]],
+  [/^nanpun\/[a-z0-9-]+\.jpg$/, [240, 480, 800]],
   [/^films\/[a-z0-9-]+\.jpg$/, [360, 720]],
 ];
 export const widthsOf = (path) => PIC_KINDS.find(([re]) => re.test(path))?.[1];

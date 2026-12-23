@@ -1,4 +1,5 @@
 import { jstDayKey } from '../lib/artworks';
+import { STAND, STOPS, busAt, nextStop } from '../lib/bus/route';
 import { STROKES, daysToEve, parseState } from '../lib/kane';
 import { NIKKI_KEY, parseBook, platformDay, waiting } from '../lib/nikki';
 import { drawTown } from '../lib/radio/draw';
@@ -60,6 +61,12 @@ export function fillToday(signal: AbortSignal): void {
       paper.querySelector('[data-td-pic]')!.innerHTML = drawIssue(n, picks);
       put(paper, lead(picks).head, ask && Date.now() < closesAt(n) ? (mine[n] ? '投票ずみ。続きは、あしたの0時' : `投票できます：${ask.q}`) : `第${n}号・${d.month}月${d.date}日`);
     });
+
+  const bus = card('bus');
+  if (bus) {
+    const at = busAt(Date.now());
+    put(bus, at.t < STAND ? `いま「${STOPS[at.stop].name}」に、とまっています` : `いま「${STOPS[nextStop(at.stop)].name}」へ、走っています`, 'だれが見ても、同じ所を走っています');
+  }
 
   const bell = card('bell');
   if (bell)
