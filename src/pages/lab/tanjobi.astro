@@ -5,9 +5,10 @@ import LabPage from '../../components/LabPage.astro';
 <LabPage slug="tanjobi">
   <section class="lab-stage" data-bd>
     <canvas class="bd-year" data-year role="img" aria-label="1年ぶんのカレンダー。部屋に入った人の誕生日に、印がつく"></canvas>
+    <h2 data-hist-name hidden>何人目で、かぶったか</h2>
+    <canvas class="bd-hist" data-hist role="img" aria-label="何人目でかぶったかのグラフ。棒が高いほど、そこで止まった部屋が多い" hidden></canvas>
     <p class="lab-say" role="status" data-say>空っぽの部屋に、1人ずつ入ってもらいます。誕生日がかぶったら、そこで止めます。</p>
     <div class="lab-row"><button type="button" class="btn btn-hi" data-one>1人ずつ、入ってもらう</button><button type="button" class="btn" data-many>1000部屋でやる</button></div>
-    <canvas class="bd-hist" data-hist role="img" aria-label="何人目でかぶったかの、部屋の数のグラフ" hidden></canvas>
   </section>
   <section class="lab-stage">
     <h2>あなたの集まりなら</h2>
@@ -35,10 +36,12 @@ import LabPage from '../../components/LabPage.astro';
     const year = root.querySelector<HTMLCanvasElement>('[data-year]')!;
     const hist = root.querySelector<HTMLCanvasElement>('[data-hist]')!;
     const say = root.querySelector<HTMLElement>('[data-say]')!;
+    const name = root.querySelector<HTMLElement>('[data-hist-name]')!;
     const rnd = fresh();
     let days: number[] = [];
     let inside = 0;
     const drawYear = () => {
+      if (year.hidden) return;
       const { c, w, h, t } = pen(year);
       const left = 40;
       const [cw, ch] = [(w - left) / 31, h / 12];
@@ -94,7 +97,13 @@ import LabPage from '../../components/LabPage.astro';
       say.textContent = `${inside}人目で、${m}月${d}日がかぶりました。`;
       return false;
     });
+    const show = (rooms: boolean) => {
+      hist.hidden = name.hidden = !rooms;
+      year.hidden = rooms;
+    };
     root.querySelector('[data-one]')!.addEventListener('click', () => {
+      pour.stop();
+      show(false);
       days = room(rnd);
       inside = 0;
       wait = 0;
@@ -135,7 +144,7 @@ import LabPage from '../../components/LabPage.astro';
       c.fillText('23人', x - bw / 2, h - 12);
       if (upto) {
         c.textAlign = 'left';
-        c.fillText(`ここまでに ${Math.round((sizes.slice(0, upto).filter((s) => s <= 23).length / upto) * 100)}% の部屋でかぶった`, Math.min(x + 10, w - 250), 20);
+        c.fillText(`23人までに、${Math.round((sizes.slice(0, upto).filter((s) => s <= 23).length / upto) * 100)}%の部屋でかぶった`, Math.min(x + 10, w - 250), 20);
       }
     };
     const pour = loop(signal, (dt) => {
@@ -150,7 +159,7 @@ import LabPage from '../../components/LabPage.astro';
     });
     root.querySelector('[data-many]')!.addEventListener('click', () => {
       enter.stop();
-      hist.hidden = false;
+      show(true);
       sizes = Array.from({ length: 1000 }, () => room(rnd).length);
       upto = 0;
       pour.start();

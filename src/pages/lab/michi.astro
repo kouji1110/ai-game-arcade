@@ -65,8 +65,13 @@ import LabPage from '../../components/LabPage.astro';
       const [slim, wide] = [w < 500 ? 11 : 14, w < 500 ? 26 : 34];
       road(N!, T!, wide, t.soft);
       road(S!, M!, wide, t.soft);
-      road(S!, N!, slim, t.soft);
-      road(M!, T!, slim, t.soft);
+      for (const [a, b, load] of [[S!, N!, flow.up + flow.cut], [M!, T!, flow.down + flow.cut]] as const) {
+        road(a, b, slim, t.soft);
+        // The fuller the road, the darker.
+        c.globalAlpha = Math.max(0, Math.min(1, (load - 1600) / 2400)) * 0.55;
+        road(a, b, slim, t.muted);
+        c.globalAlpha = 1;
+      }
       if (open) hiLine(c, t, slim, () => { c.moveTo(...N!); c.lineTo(...M!); });
       else {
         c.setLineDash([2, 12]);
@@ -77,8 +82,8 @@ import LabPage from '../../components/LabPage.astro';
       const m = minutes(flow);
       const first = (flow.up + flow.cut) / 100;
       const second = (flow.down + flow.cut) / 100;
-      // How long each piece takes decides where on it a car is.
-      const LEGS: Record<Way, number[]> = { up: [first, 45], down: [45, second], cut: [first, 1.2, second] };
+      // How long each piece takes decides where on it a car is (the short cut takes no time at all: here a little, or nobody would be seen on it).
+      const LEGS: Record<Way, number[]> = { up: [first, 45], down: [45, second], cut: [first, 6, second] };
       for (const car of cars) {
         const legs = LEGS[car.way];
         let left = car.at * legs.reduce((a, b) => a + b);

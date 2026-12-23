@@ -32,15 +32,14 @@ export function points(ballots: readonly Ballot[]): Count {
 }
 /** aが好きな人の数（bより）。 */
 export const over = (ballots: readonly Ballot[], a: number, b: number) => ballots.filter((v) => v.indexOf(a) < v.indexOf(b)).length;
-/** いちばん少ないものを外して、残り2つで決選。同じ数のときは決まらない。 */
+/** 半分より多ければ、それで決まり。なければ、いちばん少ないものを外して、残り2つで決選。同じ数のときは決まらない。 */
 export function runoff(ballots: readonly Ballot[]): Count & { out: number | null } {
   const { score } = most(ballots);
+  // More than half already: nobody has to be sent away.
+  const top = score.findIndex((s) => s * 2 > ballots.length);
+  if (top >= 0) return { win: [top], score, out: null };
   const low = score.flatMap((s, i) => (s === Math.min(...score) ? [i] : []));
-  if (low.length > 1) {
-    // Two empty ones: whoever is left has everything.
-    if (score.filter((s) => s === 0).length === 2) return { win: best(score), score, out: null };
-    return { win: [], score, out: null };
-  }
+  if (low.length > 1) return { win: [], score, out: null };
   const out = low[0]!;
   const [a, b] = [0, 1, 2].filter((i) => i !== out) as [number, number];
   const final: Count['score'] = [0, 0, 0];

@@ -116,7 +116,7 @@ button:focus-visible, #cake:focus-visible { outline: 3px solid var(--ink); outli
   .folk p { font-size: 13px; line-height: 1.25; }
   .folk svg { width: 36px; height: 36px; }
   #card h2 { font-size: 18px; }
-  .list { gap: 4px; }
+  .list { gap: 4px; grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .list button { gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) {

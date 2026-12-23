@@ -168,6 +168,12 @@ export function seatOf({ shape, seat }) {
   return [Math.max(-172, Math.min(172, ux * r)), Math.max(-180, Math.min(190, uy * r))];
 }
 
+/** はしのクリームの長さ。包丁で切った面には、クリームがない。 */
+export const creamOf = (p) => p.reduce((n, a, i) => {
+  const b = p[(i + 1) % p.length];
+  return a[2] ? n : n + Math.hypot(b[0] - a[0], b[1] - a[1]);
+}, 0);
+
 const seats = {};
 const size = {};
 const sizeOf = (shape) => (size[shape] ??= area(outline(shape)));
@@ -183,6 +189,7 @@ export function look(poly, cake) {
   return Object.defineProperties({ poly, g }, {
     berries: lazy('berries', () => round(cake.berries.reduce((n, b) => n + part(poly, { x: b[0], y: b[1] }, BERRY_DISC, BERRY), 0))),
     plate: lazy('plate', () => (cake.plate ? round(part(poly, { x: cake.plate[0], y: cake.plate[1], r: cake.plate[2] }, SLAB, 46)) : 0)),
+    cream: lazy('cream', () => creamOf(poly)),
     angle: lazy('angle', () => sharpest(poly)),
     far: lazy('far', () => (cake.seat === undefined ? 0 : distance(poly, ...(seats[`${cake.shape}${cake.seat}`] ??= seatOf(cake))))),
   });
@@ -212,12 +219,16 @@ export const PEOPLE = {
   ren: { name: 'お客さん', wish: 'えんりょ<br>で2番め', rule: '残っている中で、2番めに重い1切れを取ります。', take: (list) => [...list].sort((a, b) => b.g - a.g)[1] ?? list[0] },
   imouto: { name: 'いもうと', wish: 'とがって<br>るの！', rule: 'いちばんとがった角のある1切れ。大きさは気にしません。', take: most((p) => -p.angle) },
   bucho: { name: '部長', wish: 'いちばん<br>近いの', rule: 'カメなので、すわっている所からいちばん近い1切れです。', take: most((p) => -p.far) },
+  itoko: { name: 'いとこ', wish: 'はしの<br>クリーム', rule: 'はしのクリームがいちばん長くついた1切れ。スポンジの大きさは気にしません。', take: most((p) => p.cream) },
+  // 前の人のまねをするので、1番めには取らない（1人めになったら、重いの）
+  oba: { name: 'おばさん', wish: '前の人と<br>同じの', rule: 'すぐ前の人が取ったのと、重さがいちばん近い1切れ。大きくても小さくても、同じならいいのです。', take: (list, last) => most((p) => (last ? -Math.abs(p.g - last.g) : p.g))(list) },
 };
 /** だれが、どの1切れを取るか。さいごの1切れが、切った人のもの。 */
 export function serve(pieces, who) {
   const left = [...pieces];
+  let last;
   const taken = who.map((id) => {
-    const p = PEOPLE[id].take(left);
+    const p = (last = PEOPLE[id].take(left, last));
     left.splice(left.indexOf(p), 1);
     return p;
   });

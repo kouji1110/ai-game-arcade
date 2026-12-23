@@ -12,8 +12,8 @@ import { PRESETS } from '../../lib/lab/vote';
     <div class="vt-ballots" data-ballots></div>
     <div class="lab-row"><button type="button" class="btn btn-hi" data-run>4とおりに数える</button></div>
     <ol class="vt-ways" data-ways aria-live="polite">
-      <li data-way="most"><h2>1位の数だけ数える</h2><p class="vt-win">?</p><p class="vt-how">ふつうの多数決</p></li>
-      <li data-way="runoff"><h2>いちばん少ないものを外して、決選</h2><p class="vt-win">?</p><p class="vt-how">上位2つで、もう一度</p></li>
+      <li data-way="most"><h2>1位の数だけ</h2><p class="vt-win">?</p><p class="vt-how">ふつうの多数決</p></li>
+      <li data-way="runoff"><h2>最下位を外して、決選</h2><p class="vt-win">?</p><p class="vt-how">上位2つで、もう一度</p></li>
       <li data-way="points"><h2>1位は2点、2位は1点</h2><p class="vt-win">?</p><p class="vt-how">点数の合計</p></li>
       <li data-way="duels"><h2>1対1で、総当たり</h2><p class="vt-win">?</p><p class="vt-how">ほかの2つに勝ったもの</p></li>
     </ol>
@@ -49,7 +49,7 @@ import { PRESETS } from '../../lib/lab/vote';
       if (!out) return;
       const [a, b, c, d] = [most(ballots), runoff(ballots), points(ballots), duels(ballots)];
       tell('most', a, list(a, '票'), '引き分け');
-      tell('runoff', b, b.out === null ? (b.win.length ? list(b, '票') : 'いちばん少ないものが、決まりません') : `${FOODS[b.out]}を外して、${list(b, '票', b.out)}`, '決まらない');
+      tell('runoff', b, b.out === null ? (b.win.length ? `${list(b, '票')}。半分をこえたので、決選はなし` : 'いちばん少ないものが、決まりません') : `${FOODS[b.out]}を外して、${list(b, '票', b.out)}`, '決まらない');
       tell('points', c, list(c, '点'), '引き分け');
       tell('duels', d, d.win.length ? '2回とも勝ち' : `${list(d, '勝')}で、ぐるぐる回ります`, 'だれも勝てない');
       done(root);
@@ -81,6 +81,7 @@ import { PRESETS } from '../../lib/lab/vote';
     });
     root.querySelector('[data-run]')!.addEventListener('click', () => {
       out = true;
+      root.querySelector('[data-ways]')!.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       count();
     });
     draw();

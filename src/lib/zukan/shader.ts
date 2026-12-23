@@ -124,17 +124,24 @@ float map(vec3 p) {
 }
 vec3 look(vec3 p, vec3 n) { p = own(p); return vec3(0.150, 0.138, 0.128) * (0.75 + 0.5 * fbm(p * 9.0)) * 1.5; }
 ${PLAIN}${SOLID}`,
-  miranda: `${FACE}${OWN}
-float plate(vec3 p, vec3 c, out float r) { vec3 q = p - c; r = max(abs(dot(q, normalize(vec3(1.0, 0.6, 0.0)))), abs(dot(q, normalize(vec3(-0.6, 1.0, 0.3))))) + 0.02 * vn(p * 7.0); return smoothstep(0.42, 0.39, r); }
-float map(vec3 p) {
-  p = own(p); float d = length(p) - 0.94; if (d > 0.10) return d - 0.045; float r1, r2;
-  float a = plate(p, vec3(0.10, -0.10, 0.93), r1), b = plate(p, vec3(-0.85, 0.35, 0.10), r2);
-  float grooves = a * (0.0038 * sin(r1 * 80.0) - 0.010) + b * (0.0042 * sin(r2 * 66.0) - 0.012);
-  // The great cliff: the ground drops along one line. Drawn about three times too high, or it would not be seen from here.
-  float side = p.x * 0.8 + p.y * 0.6 - 0.52 + 0.05 * (fbm(p * 5.0) - 0.5), cliff = -0.062 * smoothstep(-0.006, 0.012, side) * smoothstep(0.42, 0.05, side) * smoothstep(0.1, 0.4, p.z);
-  return d - grooves - cliff - (1.0 - max(a, b)) * (0.045 * pits(p * 3.4, 3.0) + 0.02 * pits(p * 8.0, 9.0));
+  miranda: `#define FAR 4.6\n#define SUN vec3(-0.60, 0.42, 0.78)\n#define REACH 1.45\n${OWN}
+// A round piece cut out of the ground, 100 km across, with the cliff at its true height: 1 is 40 km, so 20 km is 0.5.
+float edge(vec2 u) { return u.y + 0.10 * sin(u.x * 2.1 + 0.6) + 0.10 * (vn(vec3(u * 2.6, 4.0)) - 0.5); }
+/** Everest beside it, 8.8 km from the sea to the top. */
+float everest(vec3 p) { vec3 q = p - vec3(0.52, -0.262, 0.62); float r = length(q.xz), a = atan(q.x, q.z), k = r * (1.0 + 0.20 * abs(sin(a * 1.5 + 0.4)) + 0.10 * abs(sin(a * 4.0 + r * 9.0)) * smoothstep(0.02, 0.12, r)) / 0.30; return (q.y - 0.221 * (1.0 - pow(min(k, 1.3), 0.72)) - 0.010 * (vn(q * 34.0) - 0.5)) * 0.40; }
+float land(vec2 u) {
+  float s = edge(u), flute = 0.040 * (vn(vec3(u.x * 6.5, 1.0, u.y * 2.0)) - 0.5) + 0.014 * (vn(vec3(u.x * 21.0, 2.0, u.y * 9.0)) - 0.5);
+  float drop = smoothstep(-0.075, 0.085, s + flute), top = 1.0 - drop;
+  float h = 0.25 - 0.5 * drop + 0.060 * exp(-pow((s - 0.13) / 0.075, 2.0)) * (0.6 + 0.8 * vn(vec3(u * 9.0, 3.0)));
+  float r = dot(u, normalize(vec2(0.35, 1.0))); h += top * smoothstep(-0.10, -0.24, s) * 0.020 * sin(r * 46.0 + 1.5 * vn(vec3(u * 3.0, 7.0))) * smoothstep(-0.95, -0.5, -abs(u.x + 0.25));
+  h += 0.030 * (fbm(vec3(u * 4.0, 5.0)) - 0.5) + 0.012 * (fbm(vec3(u * 17.0, 5.0)) - 0.5);
+  vec3 g = vec3(u, 0.31); return h + (0.13 * pits(g * 2.7, 2.0) * smoothstep(0.02, 0.22, abs(s)) + 0.05 * pits(g * 7.0, 5.0) * smoothstep(0.0, 0.12, abs(s)));
 }
-vec3 look(vec3 p, vec3 n) { p = own(p); float r; float a = plate(p, vec3(0.10, -0.10, 0.93), r); return vec3(0.50, 0.51, 0.52) * (0.8 + 0.35 * fbm(p * 7.0)) * (1.0 - a * 0.34 * smoothstep(0.1, 0.9, sin(r * 40.0))); }
+float map(vec3 p) { p = own(p); float r = length(p.xz), d = max(r - 1.22, -(p.y + 0.62 + 0.05 * vn(p * 5.0))); if (d > 0.12) return d; float g = (p.y - land(p.xz)) * 0.24; return max(min(g, everest(p)), d); }
+vec3 look(vec3 p, vec3 n) { p = own(p); float r = length(p.xz);
+  if (everest(p) < 0.004 && p.y > land(p.xz) + 0.002) return vec3(0.95, 0.70, 0.04);
+  if (r > 1.213 && p.y < land(p.xz) - 0.006) return mix(vec3(0.13, 0.14, 0.16), vec3(0.24, 0.26, 0.29), fbm(vec3(p.xz * 2.0, p.y * 26.0)));
+  return vec3(0.52, 0.53, 0.55) * (0.72 + 0.5 * fbm(p * vec3(6.0, 2.0, 6.0))); }
 ${PLAIN}${SOLID}`,
   oumuamua: `${FACE}vec3 own(vec3 p) { p.xy = rot(uTurn) * p.xy; p.yz = rot(0.5 + uTurn * 0.31) * p.yz; return p; }
 float map(vec3 p) { p = own(p); float d = egg(p, vec3(1.08, 0.18, 0.17)); if (d > 0.12) return d - 0.06; return d - 0.07 * (fbm(p * 5.0) - 0.5) - 0.018 * (fbm(p * 19.0) - 0.5) - 0.05 * pits(p * 5.0, 2.0); }
@@ -169,21 +176,30 @@ vec3 shot(vec3 ro, vec3 rd, vec3 sun) {
   else c += vec3(0.9, 0.30, 0.10) * exp(-(sqrt(n2) - 0.9) * 60.0) * 0.12;
   return c;
 }`,
-  hexagon: `#define FAR 4.6\n#define SUN vec3(-0.55, 0.30, 0.80)\n
+  hexagon: `#define FAR 4.6\n#define SUN vec3(-0.62, 0.42, 0.66)\n
+/** The rings, from 1.24 to 2.27 radii: how much light they send back, and how much they let through. */
+vec4 rings(float r) { float f = 0.55 + 0.45 * vn(vec3(r * 70.0, 0.0, 1.0)) * vn(vec3(r * 19.0, 3.0, 1.0)) * 2.0; float a = smoothstep(1.24, 1.28, r) * 0.20 + smoothstep(1.52, 1.55, r) * 0.65; a *= 1.0 - smoothstep(1.94, 1.95, r) * (1.0 - smoothstep(2.02, 2.03, r)) * 0.9; a *= smoothstep(2.28, 2.265, r); return vec4(vec3(0.62, 0.52, 0.38) * f, a * (0.5 + 0.5 * f)); }
 vec3 shot(vec3 ro, vec3 rd, vec3 sun) {
-  // Saturn from right above its north pole. The view shows the last 30 degrees.
-  float b = dot(ro, rd), R = 1.75, q = b * b - dot(ro, ro) + R * R; if (q < 0.0) return stars(rd);
-  vec3 p = (ro + rd * (-b - sqrt(q))) / R, n = p; vec2 u = p.xy * 1.15; u = rot(uTurn) * u;
-  float r = length(u) * 1.0, a = atan(u.y, u.x), k = PI / 3.0, h = r * mix(1.0, cos(mod(a, k) - k * 0.5) / 0.955, smoothstep(0.08, 0.26, r) * smoothstep(0.60, 0.36, r));
-  float swirl = 5.0 * exp(-r * 9.0); vec2 v = rot(swirl + uTime * 0.10 * exp(-r * 7.0)) * u; float puff = fbm(vec3(v * 16.0, uTime * 0.02)), fine = fbm(vec3(h * 95.0, a * 0.9 + puff, 1.0));
-  float bands = 0.5 + 0.5 * sin(h * 58.0 + 2.0 * vn(vec3(h * 21.0, 0.0, 0.0))); 
-  vec3 col = mix(vec3(0.50, 0.30, 0.10), vec3(0.80, 0.58, 0.28), bands * 0.55 + fine * 0.45);
-  float inside = smoothstep(0.355, 0.325, h); col = mix(col, mix(vec3(0.16, 0.14, 0.10), vec3(0.42, 0.33, 0.18), bands * 0.4 + puff * 0.7), inside);
-  col = mix(col, vec3(0.98, 0.90, 0.70), exp(-pow((h - 0.345) / 0.010, 2.0)) * 0.75); col *= 1.0 - 0.45 * exp(-pow((h - 0.318) / 0.012, 2.0));
-  col = mix(col, vec3(0.20, 0.13, 0.07), smoothstep(0.045, 0.012, r + 0.012 * puff)); col += 0.25 * exp(-pow((r - 0.055) / 0.012, 2.0));
-  // Small round storms
-  for (int i = 0; i < 7; i++) { float f = float(i); vec2 s = rot(f * 2.3 + 0.4) * vec2(0.12 + 0.022 * f, 0.0); float d = length((u - s) * rot(f)) / (0.010 + 0.003 * mod(f, 3.0)); col = mix(col, vec3(0.95, 0.88, 0.70), exp(-d * d) * 0.6); }
-  return col * (max(0.0, dot(n, sun)) * 1.15 + 0.01) * (0.86 + 0.3 * puff);
+  // Saturn from above its north, close enough for its edge to show only at the top.
+  vec3 mid = vec3(0.0, -0.42, 0.0), z = normalize(vec3(0.0, sin(0.62), cos(0.62))), x = vec3(1.0, 0.0, 0.0), y = cross(z, x), o = ro - mid; float R = 1.58;
+  float b = dot(o, rd), q = b * b - dot(o, o) + R * R; vec3 c = stars(rd);
+  float tr = -dot(o, z) / dot(rd, z); vec3 hit = o + rd * tr; vec4 g = rings(length(hit) / R);
+  // The planet's own shadow lies across the rings
+  float along = dot(hit, sun); if (along < 0.0 && length(hit - sun * along) < R) g.rgb *= 0.03;
+  if (q < 0.0) return mix(c, g.rgb, g.a);
+  vec3 n = (o + rd * (-b - sqrt(q))) / R, p = vec3(dot(n, x), dot(n, y), dot(n, z)); float th = acos(clamp(p.z, -1.0, 1.0)); vec2 u = normalize(p.xy + 1e-5) * th * 1.18; u = rot(uTurn) * u;
+  float r = length(u), a = atan(u.y, u.x), k = PI / 3.0, h = r * mix(1.0, cos(mod(a, k) - k * 0.5) / 0.955, smoothstep(0.08, 0.26, r) * smoothstep(0.62, 0.37, r));
+  float swirl = 5.0 * exp(-r * 9.0); vec2 v = rot(swirl + uTime * 0.10 * exp(-r * 7.0)) * u; float puff = fbm(vec3(v * 15.0, uTime * 0.02));
+  vec2 w = vec2(cos(a), sin(a)) * h; float wave = fbm(vec3(w * 9.0, 2.0)), fine = fbm(vec3(h * 80.0, w * 2.0)), bands = smoothstep(0.25, 0.75, vn(vec3(h * 17.0 + 0.5 * wave, 0.0, 3.0)) * 0.7 + 0.3 * vn(vec3(h * 44.0 + wave, 5.0, 1.0)));
+  vec3 col = mix(vec3(0.44, 0.27, 0.11), vec3(0.80, 0.60, 0.32), bands * 0.65 + fine * 0.35);
+  float inside = smoothstep(0.352, 0.330, h); col = mix(col, mix(vec3(0.10, 0.105, 0.09), vec3(0.36, 0.31, 0.19), bands * 0.35 + puff * 0.75), inside);
+  col = mix(col, vec3(0.92, 0.82, 0.60), exp(-pow((h - 0.348) / 0.008, 2.0)) * (0.35 + 0.5 * wave)); col *= 1.0 - 0.45 * exp(-pow((h - 0.326) / 0.010, 2.0));
+  col = mix(col, vec3(0.13, 0.08, 0.045), smoothstep(0.052, 0.012, r + 0.016 * puff)); col += 0.16 * exp(-pow((r - 0.060) / 0.012, 2.0)) * puff * 2.0;
+  // Small storms, drawn out by the wind
+  for (int i = 0; i < 9; i++) { float f = float(i); vec3 e = hash3(vec3(f, 2.0, 7.0)); float sr = 0.10 + 0.20 * e.x, sa = e.y * 6.28; float da = mod(a - sa + PI, 2.0 * PI) - PI; float d = length(vec2(da * sr * 0.45, r - sr)) / (0.006 + 0.007 * e.z); col = mix(col, vec3(0.70, 0.62, 0.45), exp(-d * d) * 0.45); }
+  float l = max(0.0, dot(n, sun)), rim = max(0.0, dot(n, -rd)); c = col * (pow(l, 0.85) * 1.30 + 0.004) * mix(0.45, 1.0, pow(rim, 0.5)) * (0.88 + 0.25 * puff);
+  // In front of the globe only where the line of sight meets the rings first
+  return tr > 0.0 && tr < -b - sqrt(q) ? mix(c, g.rgb, g.a) : c;
 }`,
   pulsar: `#define FAR 4.6\n#define SUN vec3(0.0, 1.0, 0.2)\n
 vec3 shot(vec3 ro, vec3 rd, vec3 sun) {
@@ -240,14 +256,18 @@ vec3 shot(vec3 ro, vec3 rd, vec3 sun) {
   return c * T + sum;
 }`,
   bootes: `#define FAR 4.6\n#define SUN vec3(0.0, 1.0, 0.2)\n
+/** Whole-number noise: the plain hash runs in lines on a grid like this one. */
+const mat3 ASKEW = mat3(0.48, 0.60, 0.64, -0.80, 0.60, 0.0375, -0.36, -0.53, 0.768);
+vec3 dice(vec3 id, int k) { uvec3 v = uvec3(ivec3(id) + 512 + k * 97) * 1664525u + 1013904223u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v ^= v >> 16u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; return vec3(v & 65535u) / 65535.0; }
+/** Threads: where two foams of thin walls cross. */
+float web(vec3 p) { vec3 q = p + 0.35 * vec3(vn(p * 2.0), vn(p * 2.0 + 7.0), vn(p * 2.0 + 13.0)); float a = abs(vn(q * 2.1 + 3.0) - 0.5), b = abs(vn(q * 2.1 + 21.0) - 0.5); return exp(-(a * a + b * b) * 170.0) + 0.22 * exp(-min(a, b) * 26.0); }
 vec3 shot(vec3 ro, vec3 rd, vec3 sun) {
-  // Galaxies on the threads round an empty ball. A slice through the middle, or the near ones would hide the hole. Every point is a galaxy; here and there one stands inside.
-  vec3 c = vec3(0.004, 0.005, 0.010);
-  for (int i = 0; i < 12; i++) {
-    float t = 4.05 + float(i) * 0.09; vec3 p = ro + rd * t; p.xz = rot(uTurn) * p.xz; vec3 q = p * 11.0, id = floor(q); 
-    for (int k = 0; k < 2; k++) { vec3 h = hash3(id + 57.0 + float(k) * 17.0), at = (id + 0.2 + 0.6 * h) / 11.0; float l = length(at), web = fbm(at * 2.4 + 3.0) + 0.55 * vn(at * 5.0);
-      float many = smoothstep(0.90, 1.0, l) * smoothstep(2.4, 1.2, l) * smoothstep(0.66, 0.90, web) * 0.8 + (l < 0.90 ? 0.010 : 0.0);
-      if (hash(id + 62.0 + float(k)) < many) { vec3 a = at; a.xz = rot(-uTurn) * a.xz; float m = dot(a - ro, rd), d = length(a - ro - rd * m), z = 0.0055 + 0.009 * h.y * h.y; c += mix(vec3(1.0, 0.78, 0.52), vec3(0.62, 0.76, 1.0), h.z) * exp(-d * d / (z * z)) * (0.7 + h.x) * 0.55; } }
+  // A slice through the middle, or the near galaxies would hide the hole. Every point is a galaxy; here and there one stands inside.
+  vec3 c = vec3(0.003, 0.004, 0.009);
+  for (int i = 0; i < 13; i++) {
+    float t = 4.12 + float(i) * 0.076; vec3 p = ro + rd * t; p.xz = rot(uTurn) * p.xz; p = ASKEW * p; vec3 id = floor(p * 13.0); float l0 = length((id + 0.5) / 13.0), w = l0 > 0.80 ? web((id + 0.5) / 13.0) + 0.75 * exp(-pow((l0 - 1.02) / 0.10, 2.0)) * smoothstep(0.35, 0.8, vn(id * 0.21)) : 0.0;
+    for (int k = 0; k < 3; k++) { vec3 h = dice(id, k), g = dice(id, k + 9), at = (id + 0.24 + 0.52 * h) / 13.0; float l = length(at * vec3(1.0, 1.10, 1.0)); float many = l > 0.76 + 0.34 * vn(at * 2.6 + 9.0) ? w * 0.85 + 0.010 : 0.0035;
+      if (g.x < many) { vec3 a = at * ASKEW; a.xz = rot(-uTurn) * a.xz; float m = dot(a - ro, rd), d = length(a - ro - rd * m), z = 0.0035 + 0.0062 * g.y * g.y * g.y; c += mix(vec3(1.0, 0.74, 0.46), vec3(0.58, 0.74, 1.0), g.z) * (exp(-d * d / (z * z)) * (0.5 + 0.9 * h.x) + 0.06 * exp(-d * d / (z * z * 4.0))) * 0.75; } }
   }
   return c;
 }`,

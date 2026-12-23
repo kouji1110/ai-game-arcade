@@ -40,7 +40,7 @@ import LabPage from '../../components/LabPage.astro';
       <div><h3>替えない人</h3><p class="lab-big"><b data-rate="0">–</b></p></div>
     </div>
     <canvas class="mh-crowd" data-canvas role="img" aria-label="1000人の結果。黄色が当たり、灰色がはずれ"></canvas>
-    <p class="lab-key"><span><i class="k-hi"></i>当たり</span><span><i class="k-grey"></i>はずれ</span><span data-off-key hidden><i class="k-none"></i>替えるか聞かれずに終わった</span></p>
+    <p class="lab-key"><span><i class="k-hi"></i>当たり</span><span><i class="k-grey"></i>はずれ</span><span data-off-key hidden><i class="k-none"></i>聞かれずに終わった（数えない）</span></p>
     <div class="lab-row"><button type="button" class="btn btn-hi" data-run>1000人、いっせいに</button></div>
   </section>
 
@@ -124,7 +124,7 @@ import LabPage from '../../components/LabPage.astro';
     const rates = [0, 1].map((k) => crowd.querySelector<HTMLElement>(`[data-rate="${k}"]`)!);
     const NOTES: Record<Host, string> = {
       knows: 'はずれと知っているドアだけを開けて、1つのこします。',
-      slips: '中を知らずに開けます。当たりを開けてしまった回は、やり直しです。',
+      slips: '中を知らずに開けます。当たりを開けてしまった回は、そこで終わり。数えません（うすい点）。',
       mean: '当たりを選んだ人にだけ、「替えますか？」と聞きます。',
     };
     const MANY = 1000;

@@ -35,8 +35,8 @@ const lift = byLift(item.m);
         {
           item.act === 'press' && (
             <label class="zk-press">
-              <span>もぐる深さ <b class="num" data-press-m>0m</b></span>
-              <input type="range" min="0" max="5000" step="50" value="0" data-press />
+              <span>もぐる深さ <b class="num" data-press-m>5,000m</b></span>
+              <input type="range" min="0" max="5000" step="50" value="5000" data-press />
             </label>
           )
         }
@@ -109,11 +109,14 @@ const lift = byLift(item.m);
       say.textContent = off ? say.dataset.dark! : start;
     });
     const press = root.querySelector<HTMLInputElement>('[data-press]');
-    press?.addEventListener('input', () => {
+    const sink = () => {
+      if (!press) return;
       const m = Number(press.value);
       view.now.knob = m / 5000;
       root.querySelector('[data-press-m]')!.textContent = `${m.toLocaleString('ja-JP')}m`;
-      say.textContent = `右のカップは、高さ ${(13.5 - (7 * m) / 5000).toFixed(1)}cm。`;
-    });
+      say.textContent = `右のカップは、高さ ${(13.5 - (7 * m) / 5000).toFixed(1)}cm。${m === 5000 ? 'つまみを左へ動かすと、海面へもどります。' : ''}`;
+    };
+    press?.addEventListener('input', sink);
+    sink();
   });
 </script>

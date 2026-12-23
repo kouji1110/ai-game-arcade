@@ -40,12 +40,26 @@ describe('ケーキを切る', () => {
 });
 
 describe('みんなの選び方', () => {
-  const p = (g: number, berries = 0, plate = 0, angle = 90, far = 0) => ({ g, berries, plate, angle, far });
+  const p = (g: number, berries = 0, plate = 0, angle = 90, far = 0, cream = 0) => ({ g, berries, plate, angle, far, cream });
   it('takes what each person says they take', () => {
-    const list = [p(100, 3, 0, 80, 5), p(300, 0, 0, 60, 9), p(200, 1, 1, 20, 7)];
+    const list = [p(100, 3, 0, 80, 5, 90), p(300, 0, 0, 60, 9, 40), p(200, 1, 1, 20, 7, 60)];
     const first = (id: string) => serve(list, [id]).taken[0].g;
-    expect(Object.fromEntries(Object.keys(PEOPLE).map((id) => [id, first(id)]))).toEqual({ chichi: 300, jii: 100, ane: 100, otouto: 200, baa: 300, ren: 200, imouto: 200, bucho: 100 });
+    expect(Object.fromEntries(Object.keys(PEOPLE).map((id) => [id, first(id)]))).toEqual({ chichi: 300, jii: 100, ane: 100, otouto: 200, baa: 300, ren: 200, imouto: 200, bucho: 100, itoko: 100, oba: 300 });
     expect(serve(list, ['chichi', 'jii']).mine.g).toBe(200);
+  });
+  it('gives the aunt whatever weighs closest to the piece taken just before', () => {
+    const list = [p(40, 3), p(300), p(200, 1), p(60)];
+    expect(serve(list, ['ane', 'oba']).taken[1].g).toBe(60);
+    expect(serve(list, ['chichi', 'oba']).taken[1].g).toBe(200);
+    expect(serve(list, ['chichi', 'jii', 'oba']).taken[2].g).toBe(60);
+    for (const c of ALL) expect(c.who[0], c.shape).not.toBe('oba');
+  });
+  it('counts only the cream at the edge, never the cut side', () => {
+    const [a, b] = cutAll([look(outline('naga'), plain)], { a: 0, d: 30 }, plain, 2).pieces;
+    expect(a.cream + b.cream).toBeCloseTo(888, 3); // まわり 300+144+300+144
+    // 長いふちにそった細い1切れは、軽くてもクリームが長い（300+20+20）
+    const strip = cutAll([look(outline('naga'), plain)], { a: 0, d: 52 }, plain, 2).pieces.find((q: { g: number }) => q.g < 300);
+    expect(strip.cream).toBeCloseTo(340, 3);
   });
   it('has a face for everybody', () => {
     for (const id of [...Object.keys(PEOPLE), 'you']) expect((FACES as Record<string, string>)[id], id).toMatch(/^</);
@@ -60,6 +74,16 @@ describe('用意したケーキ', () => {
       expect(stars(g, c)).toBe(3);
       expect(c.best).toBeGreaterThan(THIN);
     }
+  });
+  it('keeps every stage, and the days already out, where players left them', () => {
+    expect(STAGES.map((s: { title: string }) => s.title).slice(0, 20)).toEqual(['まずは2人で', '小さいので、ええ', 'いちごは、こっち', '板のねだん', 'えんりょの、かたまり', 'ふたりとも、大きいの', 'とがってるの！', '種が、はさまる', '部長の、となり', 'ハートを、割る', '三日月は、1回で3つ', 'クリスマスの席順', '星の、とがり', '家を、相続する', '雪だるまの、どこ？', 'えんりょが、ふたり', '左の長ぐつ', '大みそかの、8時', '年始の、あいさつ', 'ぜんいん']);
+    expect(STAGES.slice(0, 20).map((s: { best: number }) => s.best)).toEqual([300, 569, 509, 507, 569, 284, 284, 391, 284, 385, 284, 286, 269, 268, 283, 508, 199, 222, 161, 208]);
+    expect((['2026-12-23', '2026-12-24'].map((d) => dailyOf(d, DAILY)) as unknown as Cake[]).map((c) => [c.shape, c.who.join(), c.best])).toEqual([['hoshi', 'ane,ren', 391], ['heart', 'ren,ane,chichi,imouto', 174]]);
+  });
+  it('brings the cousin and the aunt to later stages and every third day', () => {
+    const guests = (c: Cake) => c.who.includes('itoko') || c.who.includes('oba');
+    expect((STAGES as unknown as Cake[]).map(guests).lastIndexOf(false)).toBe(19);
+    expect((DAILY as unknown as Cake[]).map(guests)).toEqual(DAILY.map((_: unknown, i: number) => i % 3 === 2));
   });
   it('gives a new cake every day', () => {
     const week = ['2026-12-23', '2026-12-24', '2026-12-31', '2027-01-01'].map((d) => dailyOf(d, DAILY));

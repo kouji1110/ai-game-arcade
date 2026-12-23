@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { room, chance as sameDay, dateOf } from '../src/lib/lab/birthday';
 import { buses, expected, nextBus } from '../src/lib/lab/bus';
 import { around, grow, isLess, report } from '../src/lib/lab/friends';
-import { LAW, SEEDS, World, differ, lawName } from '../src/lib/lab/life';
+import { LAW, SEEDS, World, differ, lawName, spread } from '../src/lib/lab/life';
 import { EXPERIMENTS, experimentOf } from '../src/lib/lab/list';
 import { type Host, chance, round, wins } from '../src/lib/lab/monty';
-import { chanceB, crowd } from '../src/lib/lab/parrondo';
+import { chanceB, crowd, gain } from '../src/lib/lab/parrondo';
 import { fresh, random } from '../src/lib/lab/rng';
 import { CARS, average, calm, minutes, nextDay } from '../src/lib/lab/road';
 import { PRESETS, duels, most, points, runoff } from '../src/lib/lab/vote';
@@ -60,6 +60,17 @@ describe('負ける遊び', () => {
     expect(end('mix')).toBeGreaterThan(4);
     expect(chanceB(3)).toBeLessThan(chanceB(4));
   });
+  it('depends on the order: turn about still loses, two and two wins, and ABABB is the best of six', () => {
+    expect(gain('AB', 500)).toBeLessThan(-2);
+    expect(gain('AABB', 500)).toBeGreaterThan(6);
+    expect(gain('mix', 500)).toBeGreaterThan(6);
+    const all = Array.from({ length: 6 }, (_, n) => Array.from({ length: 2 ** (n + 1) }, (_, b) => [...b.toString(2).padStart(n + 1, '0')].map((d) => (d === '1' ? 'B' : 'A')).join(''))).flat();
+    expect(all.reduce((a, b) => (gain(b, 500) > gain(a, 500) + 1e-9 ? b : a))).toBe('ABABB');
+    const c = crowd(random(8), 'ABABB', 6000);
+    let last = 0;
+    for (let i = 0; i < 500; i++) last = c.step();
+    expect(Math.abs(last - gain('ABABB', 500))).toBeLessThan(1.5);
+  });
 });
 
 describe('同じ誕生日', () => {
@@ -100,7 +111,7 @@ describe('多数決', () => {
   it('has nobody who beats everybody when the wishes go round', () => {
     expect(duels(of('ring')).win).toEqual([]);
     expect(runoff(of('ring')).win).toEqual([]);
-    expect(most(of('calm')).win).toEqual(points(of('calm')).win);
+    for (const way of [most, points, duels, runoff]) expect(way(of('calm')).win).toEqual([2]);
     expect(runoff(Array.from({ length: 9 }, () => [1, 0, 2] as const)).win).toEqual([1]);
   });
 });
@@ -174,5 +185,20 @@ describe('ライフゲーム', () => {
     }
     expect(top).toBeGreaterThan(30);
     expect(lawName(LAW)).toBe('B3/S23');
+  });
+  it('lets a walker out of the world whole, and tells which cell makes a difference', () => {
+    const w = new World(60, 60);
+    w.put(of('glider'), 30, 30);
+    for (let i = 0; i < 200; i++) {
+      w.step();
+      w.trim(20);
+    }
+    expect(w.count()).toBe(0);
+    const quiet = new World(60, 60);
+    quiet.put(['OO', 'OO'], 30, 30);
+    expect(spread(quiet, 10, 10, 100)).toBe(0);
+    const wild = new World(120, 80);
+    wild.scatter(random(4));
+    expect(Math.max(...[[60, 40], [50, 30], [70, 45]].map(([x, y]) => spread(wild, x!, y!, 200)))).toBeGreaterThan(60);
   });
 });

@@ -245,6 +245,8 @@ const TAKES = {
   ren: ['「いえいえ、わたしはこちらで」', '「では、こちらを……」'],
   imouto: ['「これ、いちばんさんかく！」', '「とんがってるの、もらった！」'],
   bucho: ['「……」（近かった）', '「……」（首をのばした）'],
+  itoko: ['「スポンジは、おまけだから」', '「クリーム、ここが長い」'],
+  oba: ['「あら、いいわね。わたしも同じの」', '「みんなに合わせるわよ」'],
 };
 /** みんなが順番に取って、残りがあなたの分。 */
 async function hand() {
@@ -287,6 +289,7 @@ function remark(taken, mine, n) {
   if (mine.g < Math.min(...others)) return '切った人が、いちばん小さい。よくある話です。';
   if (mine.g > Math.max(...others) * 2) return '「……そっち、大きくない？」';
   if (cake.who.includes('jii') && result.taken[cake.who.indexOf('jii')].g > 90) return 'じいちゃんは、もっと小さくても、にこにこしています。';
+  if (cake.who.includes('oba') && taken[cake.who.indexOf('oba')].g > 90) return 'おばさんは、前の人が小さければ、小さいのでよろこびます。';
   return n ? 'まだ、だれかが持っていきすぎています。' : 'みんなは、よろこんでいます。';
 }
 function finish(taken, mine) {
@@ -315,7 +318,8 @@ function finish(taken, mine) {
   $('peek').hidden = demo || !(mode.kind === 'daily' ? out : n === 3 || tries >= 3);
   const solved = n > 0 || (mode.kind === 'stage' && score(mode.n) > 0);
   $('next').hidden = mode.kind === 'daily' ? !out : mode.kind === 'stage' && !solved;
-  $('next').textContent = mode.kind === 'daily' || (mode.kind === 'stage' && mode.n === STAGES.length - 1) ? 'はじめの画面へ' : 'つぎのケーキ';
+  // さいごのケーキでは、ボタンが3つならぶので短く
+  $('next').textContent = mode.kind === 'daily' ? 'はじめの画面へ' : mode.kind === 'stage' && mode.n === STAGES.length - 1 ? 'おわる' : 'つぎのケーキ';
   (n && !$('next').hidden ? $('next') : $('again').hidden ? $('next') : $('again')).focus({ preventScroll: true });
   if (!demo) report(taken, mine, n);
 }

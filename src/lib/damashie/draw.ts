@@ -54,10 +54,11 @@ const kage: Draw = (c, k) => {
     return [500 + ((u - 3) * 176) / d - (v - 3) * 6, 60 + 640 * ((1 / d - 1 / 1.55) / (1 / 0.86 - 1 / 1.55))];
   };
   const shade = (u: number, v: number) => {
-    // The shadow of the post: a band to the left, soft at its edges
-    const along = (4.6 - u) / 3.9;
-    const off = Math.abs(v - 3.0 + (u - 3) * 0.10) - 0.86;
-    const a = Math.min(1, Math.max(0, 0.5 - off / 0.34)) * Math.min(1, Math.max(0, along * 9)) * Math.min(1, Math.max(0, (1.12 - along) * 7));
+    // The shadow of the post: as wide as the post where it starts, a little wider and softer further away
+    const far = 5.0 - u;
+    const soft = 0.05 + far * 0.055;
+    const off = Math.abs(v - 3.5) - (0.60 + far * 0.055);
+    const a = far < 0 ? 0 : Math.min(1, Math.max(0, 0.5 - off / soft / 2)) * Math.min(1, Math.max(0, (4.55 - far) / 0.4));
     return 1 - a * (1 - SHADOW);
   };
   const quad = (u: number, v: number, s: number, color: string, grow = 0.6) => {
@@ -84,25 +85,22 @@ const kage: Draw = (c, k) => {
     }
   }
   // The post that throws it
-  const [px, py] = at(5.0, 3.0);
-  c.fillStyle = 'rgba(40,46,56,0.35)';
-  c.beginPath();
-  c.ellipse(px, py + 8, 92, 40, 0, 0, 7);
-  c.fill();
-  const side = c.createLinearGradient(px - 76, 0, px + 76, 0);
+  const [px, py] = at(5.0, 3.5);
+  const [rx, ry] = [94, 41];
+  const side = c.createLinearGradient(px - rx, 0, px + rx, 0);
   side.addColorStop(0, '#2f6e4e');
   side.addColorStop(0.62, '#58b483');
   side.addColorStop(1, '#8fdcb0');
   c.fillStyle = side;
   c.beginPath();
-  c.ellipse(px, py, 76, 32, 0, 0, Math.PI);
-  c.lineTo(px - 76, py - 260);
-  c.ellipse(px, py - 260, 76, 32, 0, Math.PI, 0);
+  c.ellipse(px, py, rx, ry, 0, 0, Math.PI);
+  c.lineTo(px - rx, py - 270);
+  c.ellipse(px, py - 270, rx, ry, 0, Math.PI, 0);
   c.closePath();
   c.fill();
   c.fillStyle = '#a9ecc6';
   c.beginPath();
-  c.ellipse(px, py - 260, 76, 32, 0, 0, 7);
+  c.ellipse(px, py - 270, rx, ry, 0, 0, 7);
   c.fill();
   c.globalAlpha = 1;
   // The two squares stay as they are
@@ -173,7 +171,7 @@ const mawaru: Draw = (c, k, t) => {
 
 const kabe: Draw = (c, k) => {
   fill(c, '#fff');
-  const [rows, tile] = [10, 92];
+  const [rows, tile] = [9, 84];
   const h = H / rows;
   const shift = [0, 0.25, 0.5, 0.25, 0, 0.25, 0.5, 0.25, 0, 0.25];
   c.globalAlpha = 1 - ease(k);
@@ -181,23 +179,23 @@ const kabe: Draw = (c, k) => {
   for (let r = 0; r < rows; r++) for (let i = -2; i * tile * 2 < W; i++) c.fillRect((i * 2 + shift[r]! * 2) * tile, r * h, tile, h);
   c.globalAlpha = 1;
   c.fillStyle = '#8a8d99';
-  for (let r = 0; r <= rows; r++) c.fillRect(0, r * h - 2, W, 4);
+  for (let r = 0; r <= rows; r++) c.fillRect(0, r * h - 2.5, W, 5);
 };
 
 const uzu: Draw = (c, k, t) => {
   fill(c, '#8a8d99');
-  const lean = 0.30 * (1 - ease(k));
-  [95, 165, 235, 305].forEach((r, ring) => {
-    const n = Math.round((r * Math.PI * 2) / 33);
+  const lean = 0.36 * (1 - ease(k));
+  [88, 140, 192, 244, 296, 348].forEach((r) => {
+    const n = Math.round((r * Math.PI * 2) / 30);
     const even = n + (n % 2);
     for (let i = 0; i < even; i++) {
       const a = (i / even) * Math.PI * 2;
       c.save();
       c.translate(500 + Math.cos(a) * r, 375 + Math.sin(a) * r);
-      c.rotate(a + (ring % 2 ? lean : -lean));
+      c.rotate(a + lean);
       c.strokeStyle = i % 2 ? '#0f1014' : '#fff';
       c.lineWidth = 4;
-      c.strokeRect(-11, -11, 22, 22);
+      c.strokeRect(-10.5, -10.5, 21, 21);
       c.restore();
     }
     if (k > 0.02) {
@@ -215,18 +213,16 @@ const uzu: Draw = (c, k, t) => {
 
 const ugoku: Draw = (c, k) => {
   fill(c, '#e4ecb8');
-  // Dark → blue → light → yellow, always the same way round: that order is what moves.
-  const rgb = (a: number[], b: number[], m: number) => `rgb(${a.map((v, i) => Math.round(mix(v, b[i]!, m))).join(',')})`;
-  const e = ease(k);
-  const [black, blue, white, gold] = [[8, 8, 18], [46, 78, 196], [255, 255, 255], [226, 190, 40]];
-  const colors = [rgb(black!, black!, e), rgb(blue!, white!, e), rgb(white!, black!, e), rgb(gold!, white!, e)];
+  // Dark → blue → light → yellow, always the same way round: that order is what moves. The knob turns every other piece back to front.
+  const PARTS = [['rgb(8,8,18)', 0.20], ['rgb(46,78,196)', 0.32], ['rgb(255,255,255)', 0.18], ['rgb(226,190,40)', 0.30]] as const;
   const wheel = (x: number, y: number, R: number, way: number) => {
     for (let ring = 0; ring < 6; ring++) {
       const [r1, r0] = [R * 0.80 ** ring, R * 0.80 ** (ring + 1)];
       const n = 22;
       for (let i = 0; i < n; i++) {
         let from = 0;
-        [0.20, 0.32, 0.18, 0.30].forEach((part, j) => {
+        const back = i % 2 === 1 && ((i * 7 + ring * 5) % n) / n < k * 1.05;
+        (back ? PARTS.toReversed() : PARTS).forEach(([color, part]) => {
           const turn = (ring % 2) * (Math.PI / n);
           const a = way * ((((i + from) / n) * Math.PI * 2) + turn);
           const b = way * ((((i + from + part) / n) * Math.PI * 2) + turn + 0.004);
@@ -234,7 +230,7 @@ const ugoku: Draw = (c, k) => {
           c.arc(x, y, r1, a, b, way < 0);
           c.arc(x, y, r0, b, a, way > 0);
           c.closePath();
-          c.fillStyle = colors[j]!;
+          c.fillStyle = color;
           c.fill();
           from += part;
         });
@@ -250,11 +246,20 @@ const ugoku: Draw = (c, k) => {
 
 const kieru: Draw = (c, k, t) => {
   fill(c, '#c6c8cc');
-  const gap = Math.floor(t / 0.1) % 12;
+  const gap = Math.floor(t / mix(0.1, 0.9, k)) % 12;
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
     const [x, y] = [500 + Math.cos(a) * 265, 375 + Math.sin(a) * 265];
-    if (i === gap && k < 0.98) continue;
+    if (i === gap) {
+      c.globalAlpha = Math.max(0, k * 2 - 1);
+      c.beginPath();
+      c.arc(x, y, 40, 0, 7);
+      c.lineWidth = 3;
+      c.strokeStyle = '#0f1014';
+      c.stroke();
+      c.globalAlpha = 1;
+      continue;
+    }
     const g = c.createRadialGradient(x, y, 0, x, y, 62);
     g.addColorStop(0, 'rgba(236,120,214,0.95)');
     g.addColorStop(0.35, 'rgba(228,140,212,0.72)');
@@ -275,11 +280,11 @@ function makeHybrid(): HTMLCanvasElement {
   pad.width = w;
   pad.height = h;
   const c = pad.getContext('2d', { willReadFrequently: true })!;
-  const word = (text: string, size: number) => {
+  const word = (text: string, size: number, weight: number) => {
     c.fillStyle = '#fff';
     c.fillRect(0, 0, w, h);
     c.fillStyle = '#000';
-    c.font = `900 ${size}px ${FONT}`;
+    c.font = `${weight} ${size}px ${FONT}`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.fillText(text, w / 2, h / 2 + 8);
@@ -303,12 +308,12 @@ function makeHybrid(): HTMLCanvasElement {
     }
     return from;
   };
-  const near = word('いぬ', 215);
+  const near = word('いぬ', 215, 900);
   const soft = blur(near, 2);
-  const far = blur(word('ねこ', 215), 11);
+  const far = blur(word('ねこ', 215, 900), 12);
   const image = c.createImageData(w, h);
   for (let i = 0; i < w * h; i++) {
-    const v = Math.max(0, Math.min(1, 0.62 + (far[i]! - 0.75) * 0.72 + (near[i]! - soft[i]!) * 0.95)) * 255;
+    const v = Math.max(0, Math.min(1, 0.60 + (far[i]! - 0.75) * 0.55 + (near[i]! - soft[i]!) * 1.15)) * 255;
     image.data.set([v, v, v, 255], i * 4);
   }
   c.putImageData(image, 0, 0);
@@ -317,7 +322,7 @@ function makeHybrid(): HTMLCanvasElement {
 const tooku: Draw = (c, k) => {
   hybrid ??= makeHybrid();
   fill(c, '#9a9ca3');
-  const s = mix(1, 0.09, ease(k));
+  const s = mix(1, 0.10, ease(k));
   c.imageSmoothingQuality = 'high';
   c.drawImage(hybrid, 500 - 500 * s, 375 - 375 * s, 1000 * s, 750 * s);
 };

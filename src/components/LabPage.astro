@@ -63,13 +63,22 @@ const next = [1, 2, 3].map((n) => EXPERIMENTS[(at + n) % EXPERIMENTS.length]!);
     let mine = -1;
     let shown = false;
     const right = Number(line.dataset.right);
-    const tell = () => {
+    /** Told twice: up beside the question, and right under what was just pressed, where the eyes are. */
+    const tell = (at: Element) => {
       shown = true;
       line.classList.add('is-out');
-      line.replaceChildren();
-      const say = document.createElement('b');
-      say.textContent = mine < 0 ? '結果' : mine === right ? '予想どおり' : `予想は「${all[mine]!.textContent}」でした`;
-      line.append(say, line.dataset.after!);
+      const words = () => {
+        const say = document.createElement('b');
+        say.textContent = mine < 0 ? '結果' : mine === right ? '予想どおり' : `予想は「${all[mine]!.textContent}」でした`;
+        return [say, line.dataset.after!] as const;
+      };
+      line.replaceChildren(...words());
+      const here = document.createElement('p');
+      here.className = 'lab-result';
+      here.append(...words());
+      (at.querySelector('[data-result]') ?? at).append(here);
+      const { top, bottom } = at.getBoundingClientRect();
+      if (top < innerHeight && bottom > 0) here.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       all.forEach((b, i) => b.classList.toggle('is-right', i === right));
     };
     all.forEach((b, i) =>
@@ -80,6 +89,6 @@ const next = [1, 2, 3].map((n) => EXPERIMENTS[(at + n) % EXPERIMENTS.length]!);
         line.textContent = '答えは、下で本当にやってみて、確かめてください。';
       }),
     );
-    root.addEventListener('lab:done', () => shown || tell());
+    root.addEventListener('lab:done', (e) => shown || tell(e.target as Element));
   });
 </script>

@@ -87,8 +87,8 @@ vec3 shot(vec3 ro, vec3 rd, vec3 sun) {
   return c + sum * (uLamp + vec3(0.02, 0.07, 0.13));
 }`,
 
-  demenigisu: body(0.55, `vec3 own(vec3 p) { p.xz = rot(uTurn + 1.9) * p.xz; p.y -= 0.03 * sin(T * 0.8); return p * 0.94; }
-const vec3 HEAD = vec3(0.0, 0.115, 0.52), CLEAR = vec3(0.215, 0.275, 0.45);
+  demenigisu: body(0.55, `vec3 own(vec3 p) { p.xz = rot(uTurn + 1.25) * p.xz; p.y -= 0.03 * sin(T * 0.8); return p * 1.08 + vec3(0.0, 0.0, -0.20); }
+const vec3 HEAD = vec3(0.0, 0.115, 0.52), CLEAR = vec3(0.235, 0.300, 0.45);
 vec3 swim(vec3 p) { p.x += 0.07 * sin(T * 1.6 + p.z * 2.6) * smoothstep(0.3, -1.1, p.z); return p; }
 /** Half the height and half the width of the body, from the snout (z 1) to the root of the tail (z -0.92). */
 vec2 outline(float z) { float t = clamp((1.0 - z) / 1.92, 0.0, 1.0); float h = 0.40 * pow(sin(PI * pow(t, 0.62)), 0.75) + 0.055 * smoothstep(0.5, 1.0, t); return vec2(h, h * mix(0.62, 0.42, t)); }
@@ -99,7 +99,7 @@ float tail(vec3 p) { vec3 f = p - vec3(0.0, 0.0, -0.90); float back = -f.z, wide
 float side(vec3 p, vec3 at, float turn, vec2 size) { vec3 g = vec3(abs(p.x), p.yz) - at; g.xy = rot(turn) * g.xy; g.yz = g.zy; vec2 u = vec2(g.x / size.x, (g.y + 0.35 * g.x) / size.y); float a = atan(u.y, u.x + 0.2); return max(abs(g.z) - 0.006 - 0.004 * sin(a * 26.0), (length(u - vec2(0.9, 0.0)) - 0.95) * min(size.x, size.y)) * 0.7; }
 float fish(vec3 p) {
   p = swim(p); float d = trunk(p); d = smin(d, egg(p - vec3(0.0, -0.13, 0.86), vec3(0.085, 0.075, 0.20)), 0.09);
-  d = max(d, -egg(p - HEAD - vec3(0.0, 0.05, 0.0), CLEAR * 0.97)); // the head is hollow on top: that part is clear
+  d = max(d, -egg(p - HEAD - vec3(0.0, 0.05, 0.0), CLEAR * vec3(2.6, 0.97, 0.97))); // the head is hollow on top: that part is clear
   d = min(d, tail(p)); vec3 b = p - vec3(0.0, 0.26, -0.52); d = min(d, blade(b, max(max(-b.y - 0.05, b.y - 0.22 + 0.9 * abs(b.z + 0.04)), -1.0), 0.006 + 0.003 * sin(b.z * 90.0 + b.y * 30.0)));
   vec3 e = p - vec3(0.0, -0.24, -0.56); d = min(d, blade(e, max(e.y - 0.05, -e.y - 0.20 + 0.9 * abs(e.z + 0.03)), 0.006 + 0.003 * sin(e.z * 90.0 - e.y * 30.0)));
   d = min(d, side(p, vec3(0.13, -0.13, 0.22), 0.55 + 0.16 * sin(T * 1.2), vec2(0.27, 0.17))); return min(d, side(p, vec3(0.08, -0.30, -0.18), 1.05 + 0.12 * sin(T * 1.2 + 1.0), vec2(0.21, 0.13)));
@@ -107,17 +107,17 @@ float fish(vec3 p) {
 float eyes(vec3 p) { vec3 e = vec3(abs(swim(p).x), p.yz) - vec3(0.092, 0.13, 0.52); return min(cap(e, vec3(0.0, -0.09, 0.0), vec3(0.0, 0.06, 0.0), 0.080), length((e - vec3(0.0, 0.075, 0.0)) * vec3(1.0, 1.15, 1.0)) - 0.088); }
 float map(vec3 p) { p = own(p); return min(fish(p) * 0.8, eyes(p)); }
 vec4 look(vec3 p, vec3 n) { p = own(p); if (eyes(p) < 0.006) { float up = p.y - 0.19; return up > 0.0 ? vec4(mix(vec3(0.05, 0.50, 0.20), vec3(0.30, 1.0, 0.46), smoothstep(0.0, 0.10, up)), 1.8) : vec4(vec3(0.045, 0.05, 0.045), 1.0); }
-  vec3 s = swim(p); if (egg(s - HEAD - vec3(0.0, 0.05, 0.0), CLEAR * 0.97) < 0.018) return vec4(vec3(0.115, 0.075, 0.055) * (0.5 + 0.9 * fbm(p * 14.0)), 0.6);
+  vec3 s = swim(p); if (egg(s - HEAD - vec3(0.0, 0.05, 0.0), CLEAR * vec3(2.6, 0.97, 0.97)) < 0.018) return vec4(vec3(0.115, 0.075, 0.055) * (0.5 + 0.9 * fbm(p * 14.0)), 0.6);
   if (trunk(s) > 0.02) { float ray = 0.5 + 0.5 * sin(atan(s.y, -s.z - 0.6) * 46.0); return vec4(mix(vec3(0.075, 0.062, 0.058), vec3(0.20, 0.17, 0.155), ray * 0.6), 0.5); }
   // Large thin scales, each darker at its hind edge
   vec2 u = vec2(s.z * 17.0, s.y * 17.0); u.y += 0.5 * mod(floor(u.x), 2.0); vec2 f = fract(u) - 0.5; float edge = smoothstep(0.30, 0.52, length(f * vec2(0.9, 1.0) + vec2(0.16, 0.0)));
   vec3 c = mix(vec3(0.135, 0.105, 0.092), vec3(0.030, 0.024, 0.022), edge); c = mix(c, vec3(0.055, 0.045, 0.045), smoothstep(0.42, 0.75, s.z));
-  if (length(vec3(abs(s.x), s.yz) - vec3(0.062, -0.075, 0.985)) < 0.026) c = vec3(0.004); if (s.z > 0.93 && abs(s.y + 0.165) < 0.008) c = vec3(0.004); return vec4(c, 1.1 * (1.0 - edge) + 0.2); }
+  if (length(vec3(abs(s.x), s.yz) - vec3(0.058, -0.082, 1.02)) < 0.030) c = vec3(0.004); if (s.z > 0.93 && abs(s.y + 0.165) < 0.008) c = vec3(0.004); return vec4(c, 1.1 * (1.0 - edge) + 0.2); }
 ${DARK}
 vec3 veil(vec3 c, vec3 ro, vec3 rd, float t, vec3 sun) {
   // The clear dome, level with the back: only its edge and the lamp's reflection show
   vec3 o = own(ro), d = own(ro + rd) - o, q = (o - HEAD - vec3(0.0, 0.05, 0.0)) / CLEAR, e = d / CLEAR; float L = length(d), A = dot(e, e), B = dot(q, e), C = dot(q, q) - 1.0, D = B * B - A * C;
-  if (D > 0.0) { float s = (-B - sqrt(D)) / A; if (s < t) { vec3 p = o + d * s, n = normalize((q + e * s) / CLEAR), v3 = -d / L; float low = smoothstep(-0.01, 0.06, p.y - 0.02 + 0.10 * (0.5 - p.z)); float v = max(0.0, dot(n, v3)); vec3 l = normalize(own(sun) - own(vec3(0.0))); vec3 h = normalize(l + v3);
+  if (D > 0.0) { float s = (-B - sqrt(D)) / A; if (s < t) { vec3 p = o + d * s, n = normalize((q + e * s) / CLEAR), v3 = -d / L; float low = smoothstep(-0.13, -0.06, p.y); float v = max(0.0, dot(n, v3)); vec3 l = normalize(own(sun) - own(vec3(0.0))); vec3 h = normalize(l + v3);
     c = mix(c, c * 0.92 + (vec3(0.40, 0.60, 0.68) * pow(1.0 - v, 3.0) * 0.50 + vec3(0.010, 0.018, 0.021) + vec3(1.0) * pow(max(0.0, dot(n, h)), 160.0) * 1.5) * uLamp, low); } }
   return c;
 }
@@ -159,39 +159,49 @@ float bend(float y) { return 0.10 * sin(y * 1.4 + 0.5); }
 /** Threads of glass, crossed four ways, on a tube that widens upwards. */
 float net(vec3 p, out float r) { p.x -= bend(p.y); r = length(p.xz); float R = 0.24 + 0.085 * smoothstep(-1.0, 0.9, p.y) , a = atan(p.x, p.z) / (2.0 * PI) * 20.0, y = p.y * 9.6; float cell = 2.0 * PI * R / 20.0;
   float v = abs(fract(a) - 0.5) * cell, h = abs(fract(y) - 0.5) / 9.6, x1 = abs(fract((a + y) * 0.5) - 0.5) * cell * 1.41, x2 = abs(fract((a - y) * 0.5) - 0.5) * cell * 1.41; float line = min(min(v, h), min(x1, x2) + 0.004), out1 = abs(r - R);
-  float ridge = abs(fract((a * 0.15 + y * 0.16)) - 0.5) / 0.16 / 9.6; float d = length(vec2(out1, line)) - 0.0085; d = min(d, length(vec2(r - R - 0.022, ridge)) - 0.013); return max(d, abs(p.y) - 0.98); }
-float prawn(vec3 p) { float d = cap(p, vec3(-0.09, 0.0, 0.0), vec3(0.03, 0.035, 0.0), 0.034); d = smin(d, cap(p, vec3(-0.09, 0.0, 0.0), vec3(-0.13, -0.07, 0.0), 0.020), 0.02); d = min(d, cap(p, vec3(0.05, 0.04, 0.0), vec3(0.17, -0.04, 0.05), 0.010)); return min(d, cap(p, vec3(0.05, 0.05, 0.0), vec3(0.16, 0.13, -0.04), 0.005)); }
-float two(vec3 p) { p.x -= bend(p.y); vec3 a = p - vec3(0.02, 0.28 + 0.02 * sin(T * 0.9), 0.04), b = p - vec3(-0.02, -0.12 + 0.02 * sin(T * 1.1), -0.02); b.x = -b.x; return min(prawn(a), prawn(b * 1.15) / 1.15); }
+  float ridge = abs(fract((a * 0.15 + y * 0.16)) - 0.5) / 0.16 / 9.6; float d = length(vec2(out1, line)) - 0.0085; d = min(d, length(vec2(r - R - 0.022, ridge)) - 0.013); d = max(d, 0.40 - length(vec2((a + 1.4) * cell, (p.y - 0.09) * 0.50)) * 1.55); return max(d, abs(p.y) - 0.98); }
+/** A shrimp, head to the right: a bent body in rings, a fan at the tail, two claws, feelers, thin legs. */
+float prawn(vec3 p) {
+  float d = egg(p - vec3(0.045, 0.012, 0.0), vec3(0.062, 0.034, 0.030)), a = 2.3; vec3 at = vec3(-0.005, 0.014, 0.0);
+  for (int i = 0; i < 5; i++) { float f = float(i); d = smin(d, length((p - at) * vec3(1.0, 1.0, 1.1)) - (0.031 - 0.0035 * f), 0.006); a += 0.30; at += 0.030 * vec3(cos(a + 0.55), -sin(a + 0.55) * 0.55 + 0.012, 0.0); }
+  vec3 z = vec3(p.xy, abs(p.z)); d = min(d, egg(z - at - vec3(-0.012, -0.012, 0.012), vec3(0.030, 0.006, 0.014)));
+  d = min(d, limb(z, vec3(0.085, 0.0, 0.016), vec3(0.135, -0.030, 0.034), 0.006, 0.005)); d = min(d, limb(z, vec3(0.135, -0.030, 0.034), vec3(0.185, -0.010, 0.026), 0.012, 0.003));
+  d = min(d, limb(z, vec3(0.10, 0.018, 0.008), vec3(0.20, 0.085, 0.045), 0.003, 0.0012)); for (int i = 0; i < 3; i++) { float f = float(i); d = min(d, limb(z, vec3(0.055 - 0.026 * f, -0.012, 0.014), vec3(0.070 - 0.040 * f, -0.062, 0.030), 0.0045, 0.002)); }
+  return min(d, length(z - vec3(0.088, 0.026, 0.017)) - 0.008);
+}
+float two(vec3 p) { p.x -= bend(p.y); p.xz = rot(-0.40) * p.xz; vec3 a = p - vec3(-0.05, 0.25 + 0.02 * sin(T * 0.9), 0.07), b = p - vec3(0.04, -0.07 + 0.02 * sin(T * 1.1), 0.05); b.x = -b.x; a.xy = rot(-0.25) * a.xy; return min(prawn(a / 1.60) * 1.60, prawn(b / 1.30) * 1.30); }
 float map(vec3 p) { p = own(p); float r, d = net(p, r); d = min(d, two(p)); vec3 q = p; q.x -= bend(0.98); d = min(d, max(max(abs(q.y - 0.98 - 0.05 * (1.0 - r * r * 9.0)) - 0.010, r - 0.325), 0.012 - length(vec2(abs(fract(p.x * 9.0) - 0.5), abs(fract(p.z * 9.0) - 0.5))) / 9.0 + 0.030));
   float a = atan(p.x, p.z); if (p.y < -0.80) { vec3 u = p; u.x -= bend(-0.98); float rr = length(u.xz), w = 0.17 + 0.17 * (-0.95 - p.y); d = min(d, max(max(abs(rr - w - 0.02 * vn(vec3(a * 14.0, p.y * 3.0, 0.0))) - 0.012, abs(fract(a * 14.0) - 0.5) / 14.0 * rr * 2.0 - 0.006), -p.y - 1.30) * 0.7); }
   return min(d, max((p.y + 1.18 - 0.05 * fbm(p * 4.0)) * 0.7, length(p) - 1.42)); }
-vec4 look(vec3 p, vec3 n) { p = own(p); if (two(p) < 0.004) return vec4(vec3(1.0, 0.52, 0.40), 1.2); if (p.y < -1.12) return vec4(vec3(0.27, 0.24, 0.21) * (0.6 + 0.6 * fbm(p * 9.0)), 0.05); return vec4(vec3(0.86, 0.95, 1.0), 1.5); }
+vec4 look(vec3 p, vec3 n) { p = own(p); if (two(p) < 0.004) return vec4(mix(vec3(0.95, 0.34, 0.22), vec3(1.0, 0.70, 0.58), vn(p * vec3(46.0, 20.0, 20.0))), 1.3); if (p.y < -1.12) return vec4(vec3(0.27, 0.24, 0.21) * (0.6 + 0.6 * fbm(p * 9.0)), 0.05); return vec4(vec3(0.86, 0.95, 1.0), 1.5); }
 ${DARK}${NOVEIL}`),
 
-  chouchinankou: body(0.55, `vec3 own(vec3 p) { p.xz = rot(uTurn + 1.05) * p.xz; p.y -= 0.03 * sin(T * 0.7); return p; }
+  chouchinankou: body(0.55, `vec3 own(vec3 p) { p.xz = rot(uTurn + 1.05) * p.xz; p.y -= 0.03 * sin(T * 0.7); return p * 1.10 - vec3(0.0, 0.06, 0.12); }
 vec3 lure() { return vec3(0.03 * sin(T * 1.1), 0.72 + 0.03 * sin(T * 0.9), 0.98); }
-float teeth(vec3 p, float up) { float a = atan(p.x, p.z), n = 17.0, id = floor(a * n / PI + 0.5), c = id * PI / n; if (abs(c) > 0.95) return 1e3; float len = (0.13 + 0.17 * hash(vec3(id, up, 1.0))); vec3 b = vec3(sin(c) * 0.46, 0.0, cos(c) * 0.68); vec3 q = p - b; q.y *= up; float t = clamp(q.y / len, 0.0, 1.0); return (length(vec3(q.x, q.y - t * len, q.z + 0.05 * t)) - 0.026 * (1.0 - t) - 0.002) * 0.7; }
+/** Long thin teeth, one by one, along a jaw: an oval of half-widths w round the middle line. */
+float teeth(vec3 p, vec2 w, float up) { p.y *= up; float n = 11.0, a = atan(p.x / w.x, p.z / w.y) * n / PI, d = 1e3; for (int k = 0; k < 2; k++) { float id = floor(a) + float(k), c = id * PI / n; if (abs(c) > 1.75) continue; float len = 0.10 + 0.17 * hash(vec3(id, up + 2.0, 1.0)); vec3 b = vec3(sin(c) * w.x, -0.02, cos(c) * w.y); d = min(d, limb(p, b, b + vec3(-0.05 * sin(c), len, -0.05 * cos(c)), 0.021, 0.003)); } return d; }
+float jaws(vec3 p) { return min(teeth(p - vec3(0.0, -0.185, 0.36), vec2(0.42, 0.47), 1.0), teeth(p - vec3(0.0, 0.215, 0.02), vec2(0.48, 0.55), -1.0)); }
 float map(vec3 p) {
   p = own(p); float d = egg(p - vec3(0.0, 0.0, -0.12), vec3(0.58, 0.60, 0.74)); d = smin(d, egg(p - vec3(0.0, 0.0, -0.80), vec3(0.17, 0.22, 0.34)), 0.20);
   d = smin(d, egg(p - vec3(0.0, -0.32, 0.36), vec3(0.52, 0.22, 0.54)), 0.10); vec3 m = p - vec3(0.0, -0.02, 0.46); d = max(d, -egg(m, vec3(0.50, 0.29, 0.62))); // mouth
-  d -= 0.018 * (fbm(p * 7.0) - 0.4); d = min(d, teeth(p - vec3(0.0, -0.20, 0.06), 1.0)); d = min(d, teeth(p - vec3(0.0, 0.17, 0.02), -1.0));
+  d -= 0.018 * (fbm(p * 7.0) - 0.4); d = min(d, jaws(p) * 0.8);
   vec3 l = lure(); d = min(d, min(cap(p, vec3(0.0, 0.52, 0.18), vec3(0.0, 0.86, 0.48), 0.017), cap(p, vec3(0.0, 0.86, 0.48), l + vec3(0.0, 0.05, -0.04), 0.013))); d = min(d, length(p - l) - 0.062);
   vec3 f = p - vec3(0.0, 0.02, -1.16); d = min(d, max(egg(f, vec3(0.018, 0.30, 0.24)), 0.0)); vec3 g = vec3(abs(p.x), p.yz) - vec3(0.52, -0.08, -0.42); g.xz = rot(-0.6) * g.xz; d = min(d, egg(g, vec3(0.018, 0.15, 0.16))); d = min(d, egg(p - vec3(0.0, 0.50, -0.66), vec3(0.015, 0.20, 0.20)));
   return min(d, length(vec3(abs(p.x), p.yz) - vec3(0.36, 0.29, 0.34)) - 0.055);
 }
-vec4 look(vec3 p, vec3 n) { p = own(p); if (min(teeth(p - vec3(0.0, -0.20, 0.06), 1.0), teeth(p - vec3(0.0, 0.17, 0.02), -1.0)) < 0.005) return vec4(vec3(0.70, 0.78, 0.78), 1.4); if (length(p - lure()) < 0.07) return vec4(vec3(0.6, 0.95, 1.0), 0.5); if (length(vec3(abs(p.x), p.yz) - vec3(0.36, 0.29, 0.34)) < 0.062) return vec4(dot(normalize(vec3(abs(p.x), p.yz) - vec3(0.36, 0.29, 0.34)), normalize(vec3(0.8, 0.1, 0.6))) > 0.80 ? vec3(0.01) : vec3(0.35, 0.50, 0.55), 2.0);
+vec4 look(vec3 p, vec3 n) { p = own(p); if (jaws(p) < 0.005) return vec4(vec3(0.70, 0.78, 0.78), 1.4); if (length(p - lure()) < 0.07) return vec4(vec3(0.6, 0.95, 1.0), 0.5); if (length(vec3(abs(p.x), p.yz) - vec3(0.36, 0.29, 0.34)) < 0.062) return vec4(dot(normalize(vec3(abs(p.x), p.yz) - vec3(0.36, 0.29, 0.34)), normalize(vec3(0.8, 0.1, 0.6))) > 0.80 ? vec3(0.01) : vec3(0.35, 0.50, 0.55), 2.0);
   if (egg(p - vec3(0.0, -0.02, 0.46), vec3(0.50, 0.29, 0.62)) < 0.02) return vec4(vec3(0.075, 0.03, 0.03), 0.4); return vec4(vec3(0.105, 0.075, 0.065) * (0.6 + 0.9 * fbm(p * 11.0)), 0.55); }
 /** The lure is a lamp: it lights the fish's own face. */
-vec3 glow(vec3 p, vec3 n) { vec3 q = own(p), l = lure(), d = l - q; float r2 = dot(d, d); if (r2 < 0.0055) return vec3(0.55, 1.5, 1.7); vec3 m = own(p + n) - q; return look(p, n).rgb * vec3(0.35, 0.95, 1.1) * max(0.0, dot(m, normalize(d))) * 0.55 / (0.08 + r2); }
-vec3 veil(vec3 c, vec3 ro, vec3 rd, float t, vec3 sun) { vec3 o = own(ro), d = own(ro + rd) - o, l = lure() - o; float m = dot(l, d), r2 = dot(l, l) - m * m; return c + (m < t + 0.15 ? vec3(0.10, 0.62, 0.78) * (0.0022 / (0.0035 + r2) + 0.16 * exp(-r2 * 14.0)) : vec3(0.0)); }
+vec3 glow(vec3 p, vec3 n) { vec3 q = own(p), l = lure(), d = l - q; float r2 = dot(d, d); if (r2 < 0.0055) return vec3(0.55, 1.5, 1.7); vec3 m = (own(p + n) - q) / 1.10; return look(p, n).rgb * vec3(0.35, 0.95, 1.1) * max(0.0, dot(m, normalize(d))) * 0.55 / (0.08 + r2); }
+vec3 veil(vec3 c, vec3 ro, vec3 rd, float t, vec3 sun) { vec3 o = own(ro), d = own(ro + rd) - o, l = lure() - o; float m = dot(l, d) / 1.21, r2 = dot(l, l) - m * m * 1.21; return c + (m < t + 0.15 ? vec3(0.10, 0.62, 0.78) * (0.0022 / (0.0035 + r2) + 0.16 * exp(-r2 * 14.0)) : vec3(0.0)); }
 `),
 
   scalyfoot: body(0.5, `vec3 own(vec3 p) { p.xz = rot(uTurn + 0.5) * p.xz; p.y += 0.12; return p; }
-float shell(vec3 p) { p -= vec3(-0.10, 0.36, -0.20); float d = 1e3, a = -1.1, q = 1.0; for (int i = 0; i < 22; i++) { vec3 c = vec3(0.34 * (1.0 - q), q * 0.31 * sin(a), q * 0.40 * cos(a)); d = smin(d, length(p - c) - 0.235 * q, 0.05 * q); a += 0.42; q *= 0.925; } return (d - 0.004 * sin(atan(p.y, p.z) * 40.0)) * 0.85; }
+float shell(vec3 p) { p -= vec3(-0.12, 0.34, -0.12); p /= 1.28; float d = 1e3, a = -1.1, q = 1.0; for (int i = 0; i < 22; i++) { vec3 c = vec3(0.34 * (1.0 - q), q * 0.31 * sin(a), q * 0.40 * cos(a)); d = smin(d, length(p - c) - 0.235 * q, 0.05 * q); a += 0.42; q *= 0.925; } return (d - 0.004 * sin(atan(p.y, p.z) * 40.0)) * 1.05; }
 /** Overlapping scales, row by row. */
 float scales(vec3 p, out float s) { float d = egg(p - vec3(0.0, -0.18, 0.10), vec3(0.52, 0.24, 0.92)); float a = atan(p.y + 0.30, p.x) * 5.2, z = p.z * 8.6; vec2 u = vec2(a + 0.5 * mod(floor(z), 2.0), z); vec2 f = fract(u) - vec2(0.5, 0.0); s = 1.0 - f.y; float tip = smoothstep(0.62, 0.40, length(vec2(f.x, f.y * 0.55))); return d - 0.050 * s * tip - 0.01; }
 float map(vec3 p) { p = own(p); float s, d = scales(p, s) * 0.7; d = max(d, -(p.y + 0.38)); d = min(d, shell(p)); vec3 q = vec3(abs(p.x), p.yz); d = smin(d, egg(p - vec3(0.0, -0.10, 0.96), vec3(0.16, 0.12, 0.18)), 0.06); d = min(d, cap(q, vec3(0.09, -0.06, 1.02), vec3(0.24, 0.04, 1.26 + 0.02 * sin(T)), 0.022)); return min(d, max((p.y + 0.40 - 0.10 * fbm(p * 3.0)) * 0.7, length(p) - 1.42)); }
-vec4 look(vec3 p, vec3 n) { p = own(p); float s; if (shell(p) < 0.006) return vec4(mix(vec3(0.055, 0.042, 0.036), vec3(0.30, 0.20, 0.11), smoothstep(0.35, 0.75, fbm(p * vec3(9.0, 5.0, 5.0)))), 1.5); if (scales(p, s) < 0.02 && p.y > -0.375) return vec4(mix(vec3(0.05, 0.05, 0.055), vec3(0.42, 0.34, 0.20), s * s * 0.8), 2.6); if (p.z > 0.80 && p.y > -0.3) return vec4(vec3(0.72, 0.28, 0.22), 0.8); return vec4(vec3(0.10, 0.09, 0.085) * (0.5 + 1.0 * fbm(p * 8.0)), 0.3); }
+vec4 look(vec3 p, vec3 n) { p = own(p); float s; if (shell(p) < 0.006) return vec4(mix(vec3(0.055, 0.042, 0.036), vec3(0.30, 0.20, 0.11), smoothstep(0.35, 0.75, fbm(p * vec3(9.0, 5.0, 5.0)))), 1.5); if (scales(p, s) < 0.02 && p.y > -0.375) return vec4(mix(vec3(0.022, 0.022, 0.026), vec3(0.17, 0.145, 0.10), s * s * s), 2.6); if (p.z > 0.80 && p.y > -0.3) return vec4(vec3(0.72, 0.28, 0.22), 0.8); return vec4(vec3(0.10, 0.09, 0.085) * (0.5 + 1.0 * fbm(p * 8.0)), 0.3); }
 ${DARK}${NOVEIL}`),
 
   haorimushi: body(0.55, `${OWN}
@@ -213,13 +223,14 @@ ${DARK}
 /** Hot water with metal in it, turning black where it meets the cold. */
 float smoke(vec3 p, vec3 c, float w) { vec3 q = p - c; if (q.y < 0.0) return 0.0; q.xz += 0.10 * vec2(sin(q.y * 4.0 - T * 1.3), cos(q.y * 3.3 - T * 1.1)) * q.y; float r = length(q.xz), k = w + 0.26 * q.y; float n = fbm(vec3(q.x * 5.0, q.y * 3.6 - T * 1.5, q.z * 5.0) + c); return smoothstep(k, k * 0.25, r + (n - 0.5) * 0.34 * (0.3 + q.y)) * smoothstep(0.30, 0.62, n + 0.16) * smoothstep(1.5, 0.7, q.y); }
 vec3 veil(vec3 c, vec3 ro, vec3 rd, float t, vec3 sun) {
-  float s = 2.9 / 46.0, u = 3.15 + s * hash(vec3(gl_FragCoord.xy, 3.0)), T1 = 1.0; vec3 sum = vec3(0.0);
-  for (int i = 0; i < 46; i++) { if (u > t || T1 < 0.02) break; vec3 p = own(ro + rd * u); float d = smoke(p, vec3(0.0, -0.02, 0.0), 0.085) + smoke(p, vec3(-0.42, -0.40, 0.12), 0.06) + smoke(p, vec3(0.38, -0.28, -0.16), 0.05); if (d > 0.01) { float e = smoke(own(ro + rd * u + sun * 0.12), vec3(0.0, -0.02, 0.0), 0.085); float a = 1.0 - exp(-d * s * 17.0); sum += T1 * a * vec3(0.075, 0.078, 0.085) * (0.12 + 1.0 * exp(-e * 2.2)) * uLamp; T1 *= 1.0 - a; } u += s; }
+  vec3 g = cross(vec3(0.0, 0.42, 0.0) - ro, rd); if (t > 1e5) c += vec3(0.075, 0.135, 0.155) * exp(-dot(g, g) * 1.5) * uLamp; float s = 2.9 / 46.0, u = 3.15 + s * hash(vec3(gl_FragCoord.xy, 3.0)), T1 = 1.0; vec3 sum = vec3(0.0);
+  for (int i = 0; i < 46; i++) { if (u > t || T1 < 0.02) break; vec3 p = own(ro + rd * u); float d = smoke(p, vec3(0.0, -0.02, 0.0), 0.085) + smoke(p, vec3(-0.42, -0.40, 0.12), 0.06) + smoke(p, vec3(0.38, -0.28, -0.16), 0.05); if (d > 0.01) { float e = smoke(own(ro + rd * u + sun * 0.12), vec3(0.0, -0.02, 0.0), 0.085); float a = 1.0 - exp(-d * s * 17.0); sum += T1 * a * vec3(0.030, 0.027, 0.026) * (0.10 + 1.0 * exp(-e * 2.6)) * uLamp; T1 *= 1.0 - a; } u += s; }
   return c * T1 + sum;
 }
 `),
 
-  cup: body(0.6, `${OWN}
+  cup: body(0.6, `// It only swings: neither cup may hide the other.
+vec3 own(vec3 p) { p.xz = rot(0.42 * sin(uTurn)) * p.xz; return p; }
 float beads(vec3 p) { vec3 i = floor(p), f = fract(p); float a = 9.0, b = 9.0; for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++) { vec3 g = vec3(x, y, z); vec3 r = g + hash3(i + g) - f; float d = dot(r, r); if (d < a) { b = a; a = d; } else if (d < b) b = d; } return sqrt(b) - sqrt(a); }
 /** A foam cup, h = 1 as it was. Every side shrinks alike, so it keeps its shape. */
 float cup(vec3 p, float s) { p /= s; p.y += 0.0; float r = length(p.xz), R = 0.36 + 0.115 * (p.y + 0.62) / 1.24; float d = max(abs(r - R) - 0.026 / pow(s, 0.6), abs(p.y) - 0.62); d = min(d, max(r - 0.36, abs(p.y + 0.585) - 0.035)); d = min(d, length(vec2(r - 0.478, p.y - 0.62)) - 0.036 / pow(s, 0.5)); return d * s * 0.95; }

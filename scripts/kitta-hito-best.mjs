@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Usage: node scripts/kitta-hito-best.mjs
 // 「切った人は、さいごに取る」: finds how to cut every cake so that the cutter keeps the most, and writes cakes.js.
-// The stages are written by hand here; the daily and endless cakes are drawn from a seed. Uses every core; about a minute.
+// The stages are written by hand here; the daily and endless cakes are drawn from a seed. Uses every core; about two minutes on four cores.
 import { writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -40,15 +40,27 @@ const STAGES = [
   ['年始の、あいさつ', 'heart', [[-90, -50], [-50, -84], [50, -84], [90, -50], [0, 80]], [0, -10, 0], undefined, ['ren', 'chichi', 'otouto', 'jii', 'ane']],
   ['ぜんいん', 'maru', ring(10, 106), [0, 0, 10], 45, ['jii', 'chichi', 'ane', 'imouto', 'bucho']],
 ];
+/** あとから足した分（2026-12-23、いとことおばさん）。種を別にしてあるので、前のケーキは1つも変わらない。 */
+const LATER = [
+  ['いとこは、クリーム', 'tsuki', [[-130, -30], [-130, 30], [-96, 0]], null, undefined, ['itoko']],
+  ['おばさんは、同じの', 'shikaku', [[-80, -80], [-30, -84], [-82, -30], [70, 74]], null, undefined, ['ane', 'oba']],
+  ['ふちの、ひきとり手', 'naga', [[-110, 0], [-55, 0], [0, 0], [55, 0], [110, 0]], null, undefined, ['itoko', 'oba']],
+  ['おとうさんが、先', 'sankaku', [[0, -90], [-84, 88], [84, 88], [0, 40]], null, undefined, ['chichi', 'itoko', 'baa']],
+  ['お客さんと、しんせき', 'shikaku', ring(8, 98, 22), [0, 0, -6], undefined, ['otouto', 'oba', 'itoko', 'ren']],
+  ['しんせきの、集まり', 'maru', ring(8, 104), [0, 0, 8], 45, ['bucho', 'oba', 'itoko', 'ane', 'chichi']],
+];
 
-function drawn(r) {
+const FIRST = ['chichi', 'jii', 'ane', 'otouto', 'baa', 'ren', 'imouto', 'bucho'];
+/** 種から作るケーキ。guest があれば、その人がかならず来る。 */
+function drawn(r, guest) {
   const shapes = Object.keys(CAKES);
   const shape = shapes[Math.floor(r() * shapes.length)];
   const ol = outline(shape);
   const n = 2 + Math.floor(r() * 3);
-  const pool = ['chichi', 'jii', 'ane', 'otouto', 'baa', 'ren', 'imouto', 'bucho'];
+  const pool = guest ? [...FIRST, 'itoko', 'oba'] : [...FIRST];
   const who = [];
   while (who.length < n) who.push(...pool.splice(Math.floor(r() * pool.length), 1));
+  if (guest && (!who.includes(guest) || who[0] === 'oba')) return null; // おばさんは前の人のまねをするので、1番めにはならない
   const free = (x, y, room) => inside(ol, x, y) && distance(ol, x, y) > room;
   let plate = null;
   for (let i = 0; i < 200 && !plate && who.includes('otouto'); i++) {
@@ -95,17 +107,21 @@ function best(cake, r, tries) {
 const pack = (cake, [g, cuts]) => ({ ...cake, best: Math.floor(g), cuts: cuts.map((c) => [c.a, c.d]) });
 
 const POOL = 160;
-/** i 番の仕事。はじめの分は手で決めたケーキ、あとは種から作るケーキ。 */
+const MIXED = 70; // いとこか、おばさんが来るケーキ。40個は今日のケーキに、30個は「つぎつぎ切る」に入れる
+const [A, B, C] = [STAGES.length, STAGES.length + POOL, STAGES.length + POOL + LATER.length];
+const byHand = ([title, shape, berries, plate, seat, who], r, tries) => {
+  const cake = { title, shape, berries, plate, seat, who };
+  return pack(cake, best(cake, r, tries));
+};
+/** i 番の仕事。手で決めたケーキ、種から作るケーキ、あとから足した分の順。種は番号で決まる。 */
 function job(i) {
-  const r = rng(i + 1223);
-  if (i < STAGES.length) {
-    const [title, shape, berries, plate, seat, who] = STAGES[i];
-    const cake = { title, shape, berries, plate, seat, who };
-    return pack(cake, best(cake, r, 14000));
-  }
+  const r = rng(i < B ? i + 1223 : i - B + 90001);
+  if (i < A) return byHand(STAGES[i], r, 14000);
+  if (i >= B && i < C) return byHand(LATER[i - B], r, 40000);
+  const guest = i >= C ? ['itoko', 'oba'][i % 2] : undefined;
   // かんたんすぎるもの、工夫のしようがないものは使わない
   for (;;) {
-    const cake = drawn(r);
+    const cake = drawn(r, guest);
     const top = cake && best(cake, r, 4000);
     if (top && top[0] >= (WHOLE / (cake.who.length + 1)) * 1.25) return pack(cake, top);
   }
@@ -113,7 +129,7 @@ function job(i) {
 if (!isMainThread) {
   parentPort.on('message', (i) => parentPort.postMessage([i, job(i)]));
 } else {
-  const total = STAGES.length + POOL;
+  const total = C + MIXED;
   const done = [];
   let next = 0;
   await new Promise((end) => {
@@ -129,16 +145,32 @@ if (!isMainThread) {
       give();
     }
   });
-  const stages = done.slice(0, STAGES.length);
+  const stages = [...done.slice(0, A), ...done.slice(B, C)];
   for (const s of stages) console.log(s.title, s.best, `ひとしく ${WHOLE / (s.who.length + 1)}`, `${s.cuts.length}回`);
   // 同じ形や同じ顔ぶれが続かないように並べる
-  const rest = done.slice(STAGES.length);
+  const rest = done.slice(A, B);
   const pool = [];
   while (rest.length) {
     const last = pool.slice(-3);
     const at = rest.findIndex((c) => last.every((p) => p.shape !== c.shape && p.who.join() !== c.who.join()));
     pool.push(...rest.splice(Math.max(0, at), 1));
   }
+  // 新しい顔ぶれは、はじめの keep 個のあと、3つに1つずつはさむ。となりと同じ形にならないものを選ぶ
+  const guests = done.slice(C);
+  const mix = (old, keep, count) => {
+    const out = old.slice(0, keep);
+    const later = old.slice(keep);
+    for (let n = 0; n < count || later.length; n++) {
+      if (n < count) {
+        const near = [out.at(-1), later[0]].map((c) => c?.shape);
+        out.push(...guests.splice(Math.max(0, guests.findIndex((c) => !near.includes(c.shape))), 1));
+      }
+      out.push(...later.splice(0, 2));
+    }
+    return out;
+  };
+  const daily = mix(pool.slice(0, POOL / 2), 2, 40); // 2026-12-23 と 24 は、公開したときのまま
+  const more = mix(pool.slice(POOL / 2), 20, 30);
   const rows = (list) => list.map((s) => `  ${JSON.stringify(s)},`).join('\n');
   writeFileSync(join(dirname(fileURLToPath(import.meta.url)), '../public/play/kitta-hito/cakes.js'), `// scripts/kitta-hito-best.mjs が書く。best は、AIがいちばん多く残した重さ（g）。cuts はその切り方 [角度, 中心からの距離]。
 export const STAGES = [
@@ -146,11 +178,11 @@ ${rows(stages)}
 ];
 /** 今日のケーキ（日がわり）。1周したら、はじめにもどる。 */
 export const DAILY = [
-${rows(pool.slice(0, POOL / 2))}
+${rows(daily)}
 ];
 /** 「つぎつぎ切る」のケーキ。 */
 export const MORE = [
-${rows(pool.slice(POOL / 2))}
+${rows(more)}
 ];
 `);
 }

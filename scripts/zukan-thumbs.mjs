@@ -11,7 +11,7 @@ const out = new URL('../public/zukan/', import.meta.url);
 mkdirSync(new URL('umi/', out), { recursive: true });
 const wanted = process.argv.slice(2);
 /** Where each looks its best. */
-const TURN = { iapetus: 1.35, miranda: 0.25, hyperion: 0.9, oumuamua: 0.5, chouchinankou: 0.1, demenigisu: 0.35, scalyfoot: 0.3 };
+const TURN = { iapetus: 1.35, miranda: 0.25, hyperion: 0.9, oumuamua: 0.5, chouchinankou: 0.3, demenigisu: 0.5, scalyfoot: 0.3 };
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage();
 for (const slug of wanted.length ? wanted : [...Object.keys(SPECIMENS), ...Object.keys(UMI)]) {
@@ -45,7 +45,7 @@ for (const slug of wanted.length ? wanted : [...Object.keys(SPECIMENS), ...Objec
     c.imageSmoothingQuality = 'high';
     c.drawImage(canvas, 0, 0, 640, 640);
     return small.toDataURL('image/jpeg', 0.88);
-  }, [VERTEX, sea ? umiFragment(slug) : fragment(slug), TURN[slug] ?? 0.5, sea ? -0.32 : slug === 'hexagon' ? 0 : 0.25]);
+  }, [VERTEX, sea ? umiFragment(slug) : fragment(slug), TURN[slug] ?? 0.5, sea ? -0.32 : slug === 'hexagon' ? 0 : slug === 'miranda' ? -0.42 : 0.25]);
   writeFileSync(new URL(`${sea ? 'umi/' : ''}${slug}.jpg`, out), Buffer.from(url.split(',')[1], 'base64'));
 }
 await browser.close();

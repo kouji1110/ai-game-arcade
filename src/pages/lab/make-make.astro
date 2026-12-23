@@ -5,24 +5,39 @@ import LabPage from '../../components/LabPage.astro';
 <LabPage slug="make-make">
   <section class="lab-stage" data-mm>
     <div class="mm-rules">
-      <div><h2>遊びA</h2><p>ゆがんだコイン。勝つのは 49.5%。勝てば1枚もらえて、負ければ1枚はらう。</p></div>
-      <div><h2>遊びB</h2><p>手持ちが3で割り切れるときは、勝つのは 9.5%。ほかのときは 74.5%。もらう枚数は同じ。</p></div>
+      <div><h2>遊びA</h2><p class="mm-coin"><b>49.5<small>%</small></b><span>で勝つ</span></p><p>いつも、ほんの少しだけ負けやすい。</p></div>
+      <div><h2>遊びB</h2><p class="mm-coin"><b>74.5<small>%</small></b><span>で勝つ</span></p><p>ただし、手持ちが3で割り切れるときは <strong>9.5%</strong>。</p></div>
     </div>
-    <canvas class="mm-chart" data-canvas role="img" aria-label="3つの遊びかたで、手持ちがどう変わったかの線。まぜた人だけが上がっていく"></canvas>
+    <p class="lab-note">勝てば1枚もらえて、負ければ1枚はらいます。</p>
+    <canvas class="mm-chart" data-canvas role="img" aria-label="遊びかたごとに、手持ちの平均がどう変わったかの線。まぜた人だけが上がっていく"></canvas>
     <p class="lab-say" role="status" data-say>3つのグループ、それぞれ4000人。300枚から始めて、500回ずつ遊びます。</p>
     <div class="lab-row"><button type="button" class="btn btn-hi" data-run>遊ばせる</button></div>
+    <div data-result></div>
+    <div class="mm-own" data-own hidden>
+      <h2>いちばんもうかる順番を、さがす</h2>
+      <p class="lab-note">でたらめでなくても、かまいません。AとBを6つまで並べると、それをくり返して遊びます。並べかたで、損にも得にもなります。</p>
+      <p class="mm-order" data-order role="status"></p>
+      <div class="lab-row">
+        <button type="button" class="btn" data-add="A">Aを足す</button>
+        <button type="button" class="btn" data-add="B">Bを足す</button>
+        <button type="button" class="btn" data-less>1つ消す</button>
+        <button type="button" class="btn btn-hi" data-try>この順番で遊ばせる</button>
+      </div>
+      <ol class="mm-best" data-best aria-label="ためした順番"></ol>
+    </div>
   </section>
 
   <Fragment slot="why">
     <p>Bには、わながあります。手持ちが3で割り切れるときだけ、ほとんど負けます。Bばかりやっていると、勝っては負けて、その「3で割り切れる所」に、思ったよりしょっちゅう戻ってしまいます。だから、ほかの2つで勝ちやすくても、全体では負けます。</p>
     <p>Aは、それだけなら少し損です。でも、間にはさむと、わなの手前で足をずらしてくれます。わなをふむ回数がへって、Bの勝ちやすい所にいる時間がふえます。Aで損をする分より、そのほうが大きいのです。</p>
+    <p>だから、まぜれば何でもいいわけではありません。ABABと1つおきにすると損のまま。足をずらす順番になっているかどうかで、決まります。</p>
     <p>本物の賭けごとでは使えません。Bのように「自分の手持ちの数で、勝ちやすさが変わる遊び」が、売っていないからです。</p>
   </Fragment>
 </LabPage>
 
 <script>
   import { onPage } from '../../lib/page-life';
-  import { crowd, type Way } from '../../lib/lab/parrondo';
+  import { crowd, gain, type Way } from '../../lib/lab/parrondo';
   import { fresh } from '../../lib/lab/rng';
   import { done, font, hiLine, loop, onLook, pen } from '../../scripts/lab/kit';
 
@@ -33,16 +48,31 @@ import LabPage from '../../components/LabPage.astro';
     const say = root.querySelector<HTMLElement>('[data-say]')!;
     const button = root.querySelector<HTMLButtonElement>('[data-run]')!;
     const TURNS = 500;
-    const WAYS: { way: Way; name: string }[] = [{ way: 'A', name: 'Aだけ' }, { way: 'B', name: 'Bだけ' }, { way: 'mix', name: 'まぜる' }];
-    let runs = WAYS.map((w) => ({ ...w, line: [0], group: crowd(fresh(), w.way, 1) }));
+    const PEOPLE = 4000;
+    const LONGEST = 6;
+    interface Run {
+      way: Way;
+      name: string;
+      line: number[];
+      group: ReturnType<typeof crowd>;
+      style: 'solid' | 'dash' | 'hi' | 'own';
+    }
+    const make = (way: Way, name: string, style: Run['style'], people = PEOPLE): Run => ({ way, name, style, line: [0], group: crowd(fresh(), way, people) });
+    const three = (people?: number) => [make('A', 'Aだけ', 'solid', people), make('B', 'Bだけ', 'dash', people), make('mix', 'でたらめ', 'hi', people)];
+    let runs = three(1);
+    let own: Run | null = null;
     const draw = () => {
       const { c, w, h, t } = pen(canvas);
-      const [left, right, top, low] = [44, 78, 18, h - 34];
-      const y = (v: number) => top + ((10 - v) / 18) * (low - top);
+      const [left, right, top, low] = [44, 82, 18, h - 34];
+      const list = own ? [...runs, own] : runs;
+      const most = Math.max(10, ...list.map((r) => Math.max(...r.line)));
+      const high = most > 10 ? Math.ceil(most / 10) * 10 : 10;
+      const y = (v: number) => top + ((high - v) / (high + 8)) * (low - top);
       const x = (i: number) => left + (i / TURNS) * (w - left - right);
       c.font = font(13, false);
       c.textBaseline = 'middle';
-      for (const v of [10, 5, 0, -5]) {
+      const by = high > 10 ? 10 : 5;
+      for (let v = -5; v <= high; v += v < 0 ? 5 : by) {
         c.fillStyle = v ? t.line : t.muted;
         c.fillRect(left, y(v) - (v ? 0.5 : 1), w - left - right, v ? 1 : 2);
         c.fillStyle = t.muted;
@@ -50,22 +80,22 @@ import LabPage from '../../components/LabPage.astro';
         c.fillText(v > 0 ? `+${v}` : v ? `−${-v}` : '±0', left - 8, y(v));
       }
       c.textAlign = 'left';
-      c.fillText('手持ちの平均が、はじめから何枚ふえたか', left, h - 10);
-      const ends: { name: string; at: number; y: number; hi: boolean }[] = [];
-      for (const r of runs) {
+      c.fillText('手持ちが、平均で何枚ふえたか', left, h - 10);
+      const ends: { name: string; at: number; y: number }[] = [];
+      for (const r of list) {
         const trace = () => r.line.forEach((v, i) => (i ? c.lineTo(x(i), y(v)) : c.moveTo(x(i), y(v))));
-        if (r.way === 'mix') hiLine(c, t, 4, trace);
+        if (r.style === 'hi') hiLine(c, t, 4, trace);
         else {
           c.beginPath();
           trace();
-          c.strokeStyle = t.muted;
-          c.lineWidth = 2.5;
-          c.setLineDash(r.way === 'B' ? [7, 5] : []);
+          c.strokeStyle = r.style === 'own' ? t.text : t.muted;
+          c.lineWidth = r.style === 'own' ? 4 : 2.5;
+          c.setLineDash(r.style === 'dash' ? [7, 5] : []);
           c.stroke();
           c.setLineDash([]);
         }
         const last = r.line.length - 1;
-        if (last > 0) ends.push({ name: r.name, at: x(last), y: y(r.line[last]!), hi: r.way === 'mix' });
+        if (last > 0) ends.push({ name: r.name, at: x(last), y: y(r.line[last]!) });
       }
       ends.sort((a, b) => a.y - b.y);
       for (let i = 1; i < ends.length; i++) ends[i]!.y = Math.max(ends[i]!.y, ends[i - 1]!.y + 18);
@@ -76,20 +106,85 @@ import LabPage from '../../components/LabPage.astro';
       }
     };
     const signed = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}枚`;
+    const end = (r: Run) => r.line[r.line.length - 1]!;
     const run = loop(signal, () => {
       for (let k = 0; k < 4 && runs[0]!.line.length <= TURNS; k++) for (const r of runs) r.line.push(r.group.step());
       draw();
-      const last = runs.map((r) => r.line[r.line.length - 1]!);
-      say.textContent = `${runs[0]!.line.length - 1}回　Aだけ ${signed(last[0]!)}　Bだけ ${signed(last[1]!)}　まぜる ${signed(last[2]!)}`;
+      say.textContent = `${runs[0]!.line.length - 1}回　${runs.map((r) => `${r.name} ${signed(end(r))}`).join('　')}`;
       if (runs[0]!.line.length <= TURNS) return true;
       button.textContent = 'もう一度、別の人たちで';
+      box.hidden = false;
       done(root);
       return false;
     });
     button.addEventListener('click', () => {
-      runs = WAYS.map((w) => ({ ...w, line: [0], group: crowd(fresh(), w.way, 4000) }));
+      alone.stop();
+      own = null;
+      runs = three();
       run.start();
     });
+
+    // ---- an order of one's own
+    const box = root.querySelector<HTMLElement>('[data-own]')!;
+    const shown = root.querySelector<HTMLElement>('[data-order]')!;
+    const board = root.querySelector<HTMLElement>('[data-best]')!;
+    const go = root.querySelector<HTMLButtonElement>('[data-try]')!;
+    const less = root.querySelector<HTMLButtonElement>('[data-less]')!;
+    const adds = [...root.querySelectorAll<HTMLButtonElement>('[data-add]')];
+    const tried = new Map<string, number>();
+    let order = 'AB';
+    // The best there is among all orders of up to six, worked out here: no list of answers.
+    let top = -Infinity;
+    for (let n = 1; n <= LONGEST; n++) for (let bits = 0; bits < 1 << n; bits++) top = Math.max(top, gain(Array.from({ length: n }, (_, i) => ((bits >> i) & 1 ? 'B' : 'A')).join(''), TURNS));
+    const spell = () => {
+      shown.replaceChildren(
+        ...[...order].map((k) => {
+          const el = document.createElement('b');
+          el.textContent = k;
+          el.className = k === 'B' ? 'is-b' : '';
+          return el;
+        }),
+        order ? 'をくり返す' : 'AかBを足してください',
+      );
+      for (const b of adds) b.disabled = order.length >= LONGEST;
+      go.disabled = less.disabled = !order;
+    };
+    const alone = loop(signal, () => {
+      if (!own) return false;
+      for (let k = 0; k < 6 && own.line.length <= TURNS; k++) own.line.push(own.group.step());
+      draw();
+      const now = end(own);
+      say.textContent = `${own.line.length - 1}回　${own.name} ${signed(now)}`;
+      if (own.line.length <= TURNS) return true;
+      const sure = gain(own.way, TURNS);
+      tried.set(own.way, now);
+      const near = top - sure;
+      say.textContent = `${own.name}は、${signed(now)}。${near < 0.01 ? '6つまでの並べかたの中で、これがいちばんです。' : near < 2 ? 'いちばんの並べかたと、はじめる場所がちがうだけ。あと一歩。' : sure > 20 ? 'でたらめより、ずっといい。もっと上があります。' : sure > 0 ? '得をしました。もっと上があります。' : 'まぜても、これは損。順番が大事です。'}`;
+      board.replaceChildren(
+        ...[...tried].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([way, v]) => {
+          const li = document.createElement('li');
+          const b = document.createElement('b');
+          b.textContent = way;
+          li.append(b, signed(v));
+          return li;
+        }),
+      );
+      return false;
+    });
+    for (const b of adds) b.addEventListener('click', () => {
+      if (order.length < LONGEST) order += b.dataset.add!;
+      spell();
+    });
+    less.addEventListener('click', () => {
+      order = order.slice(0, -1);
+      spell();
+    });
+    go.addEventListener('click', () => {
+      own = make(order, order, 'own');
+      canvas.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      alone.start();
+    });
+    spell();
     onLook(canvas, signal, draw);
   });
 </script>

@@ -1862,9 +1862,9 @@
     "due": 215,
     "text": "第215回までに、「切った人は、さいごに取る」に、新しい家族か親せきが2人来て、ケーキを取っていく",
     "forecast": 55,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 206,
+    "reason": "いとこは、はしのクリーム。おばさんは、前の人と同じの"
   },
   {
     "made": 196,
@@ -1951,6 +1951,15 @@
     "made": 205,
     "due": 219,
     "text": "第219回までに、「いくつもの一生」のワギーフが、はじめて映画に出る（顔が映るかは、まだ言えない）",
+    "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 206,
+    "due": 221,
+    "text": "第221回までに、実験室に、答えを予想できない実験がもう2つふえる",
     "forecast": 60,
     "result": null,
     "settled": null,

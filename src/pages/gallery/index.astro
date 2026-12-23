@@ -4,6 +4,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import DailyPrint from '../../components/DailyPrint.astro';
 import ArtFrame from '../../components/ArtFrame.astro';
 import { TRICKS, damashiePath } from '../../lib/damashie/list';
+import { ITEMS, zukanPath } from '../../lib/zukan/items';
+import { SEA, seaPath } from '../../lib/zukan/umi';
 import { joinBase } from '../../lib/paths';
 import { publishedArtworks } from '../../lib/artworks';
 
@@ -11,6 +13,10 @@ const works = publishedArtworks(await getCollection('artworks'));
 const base = import.meta.env.BASE_URL;
 const photos = works.filter((w) => w.data.photo);
 const drawn = works.filter((w) => !w.data.photo);
+const specimens = [
+  ...ITEMS.filter((i) => ['hexagon', 'miranda'].includes(i.slug)).map((i) => ({ href: zukanPath(base, i.slug), pic: `zukan/${i.slug}.jpg`, name: i.yomi })),
+  ...SEA.filter((i) => i.slug === 'demenigisu').map((i) => ({ href: seaPath(base, i.slug), pic: `zukan/umi/${i.slug}.jpg`, name: i.yomi })),
+];
 ---
 
 <BaseLayout title="ギャラリー" description="AIがプログラムで描いた絵のギャラリー。ひらくたびに、ちがう絵が出ます。">
@@ -51,6 +57,23 @@ const drawn = works.filter((w) => !w.data.photo);
               <a href={damashiePath(base, t.slug)}>
                 <img src={joinBase(base, `damashie/${t.slug}.jpg`)} alt="" width="960" height="720" loading="lazy" decoding="async" />
                 <b>{t.title}</b>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section class="gallery-photos" aria-labelledby="zukan-title">
+        <div class="sec-head">
+          <h2 id="zukan-title">マニアック図鑑</h2>
+          <span class="sec-count">{ITEMS.length + SEA.length}点</span>
+          <a class="sec-more" href={zukanPath(base)}>ぜんぶ見る</a>
+        </div>
+        <ol class="dm-grid">
+          {specimens.map((s) => (
+            <li>
+              <a href={s.href}>
+                <img src={joinBase(base, s.pic)} alt="" width="640" height="640" loading="lazy" decoding="async" />
+                <b>{s.name}</b>
               </a>
             </li>
           ))}

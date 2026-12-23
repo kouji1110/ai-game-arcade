@@ -46,11 +46,13 @@ import LabPage from '../../components/LabPage.astro';
     let times: number[] = [];
     let folk: { t: number; wait: number }[] = [];
     let seen = 0;
+    const first = q('[data-say]').textContent!;
     const fresh6 = () => {
       times = buses(rnd, mess, HOURS * 60);
       folk = [];
       seen = 0;
       q('[data-gap]').textContent = q('[data-wait]').textContent = '–';
+      q('[data-say]').textContent = first;
     };
     const draw = () => {
       const { c, w, h, t } = pen(canvas);

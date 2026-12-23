@@ -6,6 +6,7 @@ import LabPage from '../../components/LabPage.astro';
   <section class="lab-stage" data-tm>
     <canvas class="tm-net" data-canvas role="img" aria-label="人と人のつながり。黄色は、友だちより友だちが多い人。灰色は、そうでない人"></canvas>
     <p class="lab-key"><span><i class="k-grey"></i>友だちのほうが、友だちが多い</span><span><i class="k-hi"></i>そうではない</span></p>
+    <p class="lab-say" role="status" data-you></p>
     <div class="bus-nums">
       <p class="lab-big"><b data-less>–</b><span>「友だちのほうが多い」と言える人</span></p>
       <p class="lab-big"><b data-mine>–</b><span>自分の友だちの数（平均）</span></p>
@@ -20,21 +21,21 @@ import LabPage from '../../components/LabPage.astro';
         </div>
       </div>
     </div>
-    <div class="lab-row"><button type="button" class="btn btn-hi" data-run>町に、人を呼ぶ</button></div>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-run>町に、人を呼ぶ</button><button type="button" class="btn" data-other hidden>「あなた」を、別の人にする</button></div>
   </section>
 
   <Fragment slot="why">
     <p>友だちが50人いる人は、50人の「友だち」に数えられます。友だちが1人の人は、1人にしか数えられません。だから、だれかの友だちを見わたすと、友だちの多い人ばかりが目に入ります。</p>
-    <p>「だれとでも」を選んで、人気者がいない町にしても、なくなりません。友だちの数に少しでもちがいがあれば、かならずこうなります。</p>
-    <p>写真を見せ合うサービスで、まわりが自分より楽しそうに見えるのも、半分はこれです。よく出かける人ほど、よく目に入ります。はやり病では、逆に役に立ちます。でたらめに選んだ人より、「その人の友だち」に先に注射をするほうが、人をたくさん知っている人に届きます。</p>
+    <p>「だれとでも」を選んで、人気者がいない町にしても、なくなりません。友だちの数に少しでもちがいがあれば、町ぜんたいの平均では、かならず「友だちの友だち」のほうが多くなります。</p>
+    <p>写真を見せ合うサービスで、まわりが自分より楽しそうに見えるのも、理由の1つはこれです。よく出かける人ほど、よく目に入ります。はやり病では、逆に役に立ちます。でたらめに選んだ人より、「その人の友だち」に先に注射をするほうが、人をたくさん知っている人に届きます。</p>
   </Fragment>
 </LabPage>
 
 <script>
   import { onPage } from '../../lib/page-life';
-  import { grow, isLess, join, report, type Town } from '../../lib/lab/friends';
+  import { around, grow, isLess, join, report, type Town } from '../../lib/lab/friends';
   import { fresh } from '../../lib/lab/rng';
-  import { choose, done, loop, onLook, pen } from '../../scripts/lab/kit';
+  import { choose, done, font, loop, onLook, pen } from '../../scripts/lab/kit';
 
   onPage('lab-friends', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-tm]');
@@ -49,6 +50,13 @@ import LabPage from '../../components/LabPage.astro';
     let calm = 0;
     let since = 0;
     let coming = false;
+    /** One person of the town, to look at the rest from. */
+    let you = -1;
+    const pick = (i: number) => {
+      you = i;
+      const [mine, theirs] = [town.of[i]!.length, around(town, i)];
+      q('[data-you]').textContent = `あなたの友だちは${mine}人。その友だちの友だちは、平均${theirs.toFixed(1)}人。${theirs > mine ? 'あなたは、少ないほうです。' : theirs < mine ? 'あなたは、人気者のほうです。' : 'ちょうど同じです。'}`;
+    };
     /** The net is laid out in units, then fitted to the box. */
     const spawn = (i: number) => {
       const f = town.of[i]!.find((k) => k < i);
@@ -60,6 +68,9 @@ import LabPage from '../../components/LabPage.astro';
       spots = [];
       town.of.forEach((_, i) => spawn(i));
       since = calm = 0;
+      you = -1;
+      q('[data-you]').textContent = '';
+      q('[data-other]').hidden = true;
     };
     const settle = () => {
       const n = spots.length;
@@ -105,6 +116,16 @@ import LabPage from '../../components/LabPage.astro';
         c.lineTo(...at(j));
       }
       c.stroke();
+      if (you >= 0) {
+        c.strokeStyle = t.text;
+        c.lineWidth = 3;
+        c.beginPath();
+        for (const k of town.of[you]!) {
+          c.moveTo(...at(you));
+          c.lineTo(...at(k));
+        }
+        c.stroke();
+      }
       town.of.forEach((f, i) => {
         const less = isLess(town, i);
         const r = Math.min(20, 3.2 + Math.sqrt(f.length) * 2.1) * (w < 500 ? 0.8 : 1);
@@ -115,7 +136,27 @@ import LabPage from '../../components/LabPage.astro';
         c.lineWidth = less ? 2 : 2.4;
         c.strokeStyle = less ? t.surface : t.text;
         c.stroke();
+        if (you < 0 || (i !== you && !town.of[you]!.includes(i))) return;
+        c.lineWidth = 3;
+        c.strokeStyle = t.text;
+        c.stroke();
       });
+      if (you >= 0) {
+        const [x, y] = at(you);
+        const up = y > 40;
+        c.font = font(14);
+        const wide = c.measureText('あなた').width + 18;
+        const px = Math.max(wide / 2 + 2, Math.min(w - wide / 2 - 2, x));
+        const py = y + (up ? -28 : 28);
+        c.beginPath();
+        c.roundRect(px - wide / 2, py - 13, wide, 26, 13);
+        c.fillStyle = t.text;
+        c.fill();
+        c.fillStyle = t.bg;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText('あなた', px, py + 1);
+      }
     };
     const count = () => {
       const r = report(town);
@@ -135,7 +176,12 @@ import LabPage from '../../components/LabPage.astro';
       settle();
       draw();
       if (town.of.length < FULL) return true;
-      if (calm++ === 0) done(root);
+      if (calm++ === 0) {
+        // Anybody at all: whoever it is, the odds are the same as for a visitor.
+        pick(Math.floor(rnd() * FULL));
+        q('[data-other]').hidden = false;
+        done(root);
+      }
       return calm < 160;
     });
     const go = () => {
@@ -147,6 +193,10 @@ import LabPage from '../../components/LabPage.astro';
       go();
     });
     q('[data-run]').addEventListener('click', go);
+    q('[data-other]').addEventListener('click', () => {
+      pick((you + 1 + Math.floor(rnd() * (FULL - 1))) % FULL);
+      draw();
+    });
     fresh4();
     for (let i = 0; i < 14; i++) spawn(join(town!, rnd, pull));
     for (let i = 0; i < 300; i++) settle();

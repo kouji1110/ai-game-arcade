@@ -129,7 +129,7 @@ const big = size && Math.max(size.own, size.ref);
       root.querySelector('[data-real]')?.remove();
       say.textContent = 'この端末では回せないので、止まった絵です。';
     };
-    const view = viewer(canvas, fragment(slug), signal, still, { up: slug === 'hexagon' ? 0 : 0.25, flat: slug === 'hexagon' });
+    const view = viewer(canvas, fragment(slug), signal, still, { up: slug === 'hexagon' ? 0 : slug === 'miranda' ? -0.42 : 0.25, flat: slug === 'hexagon' });
     if (view) root.classList.add('is-live');
     else still();
 
