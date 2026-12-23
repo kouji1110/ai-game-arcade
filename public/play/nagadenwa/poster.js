@@ -7,16 +7,16 @@ function posterScreen(o) {
   const app = $('app');
   if (o.off) {
     app.remove();
-    return { sync() {}, open() {}, key: () => false, play: (s) => (s || o.start)(), box: () => null };
+    return { sync() {}, open() {}, key: () => false, play: () => o.start(), first: () => false, learned() {}, box: () => null };
   }
   const rules = $('rules');
   const title = $('title');
   const KEY = o.slug + ':rules';
-  let pending = null;
   let shown = null;
+  let done = false; // 記録を残せない端末でも、教えるのは1回だけ
 
   function seen() {
-    if (o.played()) return true;
+    if (done || o.played()) return true;
     try {
       return localStorage.getItem(KEY) === '1';
     } catch (e) {
@@ -26,37 +26,25 @@ function posterScreen(o) {
   function blur() {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   }
-  /** start を渡すと、読んだあと「はじめる」でそのまま始まる。 */
-  function open(start) {
-    pending = start || null;
-    $('rulesGo').textContent = pending ? 'はじめる' : 'とじる';
+  /** 「遊び方」の札。はじめる前には出さない（はじめての人には、遊びの中で教える）。 */
+  function open() {
     rules.hidden = false;
     title.inert = true;
-    try {
-      localStorage.setItem(KEY, '1');
-    } catch (e) {}
     $('rulesGo').focus({ preventScroll: true });
   }
   function close() {
     rules.hidden = true;
     title.inert = false;
-    pending = null;
     blur();
   }
-  function play(start) {
-    const s = start || o.start;
-    if (!seen()) return open(s);
+  function play() {
     blur();
-    s();
+    o.start();
   }
   $('goPlay').addEventListener('click', () => play());
   $('goHelp').addEventListener('click', () => open());
   $('titleSound').addEventListener('click', () => o.sound());
-  $('rulesGo').addEventListener('click', () => {
-    const s = pending;
-    close();
-    if (s) s();
-  });
+  $('rulesGo').addEventListener('click', close);
   rules.addEventListener('click', (e) => {
     if (e.target === rules) close();
   });
@@ -64,6 +52,15 @@ function posterScreen(o) {
   return {
     play,
     open: () => open(),
+    /** はじめての人か（まだ教えていないか）。 */
+    first: () => !seen(),
+    /** 教えおわった。次からは出さない。 */
+    learned() {
+      done = true;
+      try {
+        localStorage.setItem(KEY, '1');
+      } catch (e) {}
+    },
     /** 毎コマ呼ぶ: タイトルのときだけ重ねた画面を出す。 */
     sync(on, muted) {
       if (on !== shown) {

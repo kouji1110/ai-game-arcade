@@ -9,7 +9,7 @@
       body {
         margin: 0;
         height: 100%;
-        background: #efe9dc;
+        background: #fc8ab1;
         overflow: hidden;
         touch-action: none;
         user-select: none;
@@ -19,6 +19,20 @@
         display: block;
         width: 100%;
         height: 100%;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      @media (hover: none) {
+        .rules-card .keys {
+          display: none;
+        }
       }
       :root {
         --world: #f2799f;
@@ -32,6 +46,7 @@
   </head>
   <body>
     <canvas id="game" aria-label="相づち長電話"></canvas>
+    <p class="sr" id="live" aria-live="polite"></p>
     <div id="app" data-screen="title">
       <section class="screen poster hung" id="title" aria-label="タイトル" style="--sheet: #fc8ab1; --sheet-ink: #0f1014">
         <div class="poster-head">
@@ -51,12 +66,12 @@
         <div class="rules-card">
           <h2 id="rulesTitle">遊び方</h2>
           <ol>
-            <li>話が「。」で止まったら、すぐ返す</li>
-            <li>ふつうの話や「〜よね」は「うん」、びっくりや自慢は「へえ！」、困った話は「あらまあ」</li>
-            <li>「、」で続くときは、口をはさまない</li>
+            <li><span>話が「。」や「！」で止まったら、返す。「、」のときは、まだ続く</span></li>
+            <li><span>ふつうの話は「うん」、おどろく話は「へえ！」、困った話は「あらまあ」</span></li>
+            <li><span>すぐ返すと「ばっちり」。機嫌が0になると、切られる</span></li>
           </ol>
-          <p>「おやすみなさい」まで聞ければ、成功。すぐ返すほど「ばっちり」。機嫌が0になると切られます。</p>
-          <p>キーは ← うん、↓ へえ！、→ あらまあ（1・2・3 でも）。M で音。</p>
+          <p>「おやすみなさい」まで聞ければ、成功です。</p>
+          <p class="keys">キーは ← うん、↓ へえ！、→ あらまあ（1・2・3 でも）。M で音。</p>
           <button class="rules-go" id="rulesGo">とじる</button>
         </div>
       </div>
@@ -72,8 +87,11 @@
       // ---------------------------------------------------------------
 
       const SLUG = 'nagadenwa';
-      const W = 360;
-      const H = 640;
+      // 画面の形に合わせる: 縦のスマホは高さが、横のスマホは幅がのびる
+      let W = 360;
+      let H = 640;
+      let low = false; // 横に持ったスマホ
+      const touch = !!(window.matchMedia && matchMedia('(hover: none)').matches);
       const canvas = document.getElementById('game');
       const ctx = canvas.getContext('2d');
       let scale = 1;
@@ -85,21 +103,27 @@
         dpr = window.devicePixelRatio || 1;
         canvas.width = Math.round(window.innerWidth * dpr);
         canvas.height = Math.round(window.innerHeight * dpr);
+        const r = window.innerWidth / Math.max(1, window.innerHeight);
+        const fit = (v, lo, hi) => Math.round(Math.max(lo, Math.min(hi, v)));
+        low = r > 1 && window.innerHeight < 480;
+        W = r < 0.8 ? 360 : low ? fit(360 * r, 480, 800) : fit(640 * r, 480, 620);
+        H = r < 0.8 ? fit(360 / r, 560, 780) : low ? 360 : 640;
         scale = Math.min(canvas.width / W, canvas.height / H);
         offsetX = (canvas.width - W * scale) / 2;
         offsetY = (canvas.height - H * scale) / 2;
+        const h = low ? 78 : 92;
+        const w = (W - 24 - 2 * 10) / 3;
+        buttons.forEach((b, i) => Object.assign(b, { x: 12 + i * (w + 10), y: H - h - (low ? 12 : 20), w, h }));
+        soundBtn.x = W - 48;
       }
-      window.addEventListener('resize', resize);
-      resize();
 
       // ---- Colours & type ----
-      const PAPER = '#efe9dc';
-      const INK = '#1c1a17';
-      const GREY = '#8a8378';
-      const LINE = '#cfc6b5';
-      const RED = '#c8401c';
-      const SERIF = "'Hiragino Mincho ProN','Yu Mincho','YuMincho','Noto Serif JP',serif";
-      const SANS = "'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','Noto Sans JP',sans-serif";
+      const PINK = '#fc8ab1';
+      const INK = '#0f1014';
+      const WHITE = '#ffffff';
+      const YELLOW = '#ffe500';
+      const SOFT = 'rgba(15,16,20,0.16)';
+      const SANS = "'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif";
 
       // ---- Storage (always guarded) ----
       function load(key, fallback) {
@@ -163,6 +187,10 @@
             for (let k = 0; k < 8; k++) tone(k % 2 ? 1320 : 1180, 0.05, 'square', 0.018, i * 0.55 + k * 0.05);
           }
         },
+        pop() {
+          tone(520, 0.05, 'triangle', 0.05);
+          tone(780, 0.07, 'triangle', 0.05, 0.05);
+        },
         good() {
           tone(660, 0.08, 'sine', 0.06);
           tone(990, 0.12, 'sine', 0.05, 0.06);
@@ -190,6 +218,16 @@
         'うちの裏の柿の木、ことしは百個もなったのよ！|h',
         'でも、ほとんどカラスに食べられちゃって。|a',
         'まあ、毎年そうなんだけどね。|u',
+      ];
+      // はじめての電話だけ: トミさんが、話しながら1つずつ教える。返事があるまで待ってくれる（点も機嫌も動かない）。
+      // show = このとき出てくるボタン（1つずつ増える）、tip = 黄色い札。
+      const LESSON = [
+        { text: 'もしもし、トミです。聞こえる？', kind: 'u', show: 1, tip: '「うん」と返す' },
+        { text: '夜おそくに、ごめんなさいね、', kind: null, tip: '「、」は、まだ続く' },
+        { text: 'ちょっと、聞いてほしいことがあるの。', kind: 'u', tip: '「。」で止まったら、返す' },
+        { text: 'うちの柿の木、ことしは百個もなったのよ！', kind: 'h', show: 2, tip: 'おどろく話は「へえ！」' },
+        { text: 'でも、ほとんどカラスに食べられちゃって。', kind: 'a', show: 3, tip: '困った話は「あらまあ」' },
+        { text: 'わたし、せっかちなの。返事は早めにね。', kind: 'u', tip: '線がなくなる前に、返す', timed: true },
       ];
       const TOPICS = [
         [
@@ -298,7 +336,8 @@
 
       const KINDS = ['u', 'h', 'a'];
       const LABEL = { u: 'うん', h: 'へえ！', a: 'あらまあ' };
-      const KEY_HINT = { u: '← / 1', h: '↓ / 2', a: '→ / 3' };
+      const FOR = { u: 'ふつうの話', h: 'おどろく話', a: '困った話' };
+      const KEY_HINT = { u: '←', h: '↓', a: '→' };
       const WRONG = {
         'u>h': 'そんなに驚くこと？',
         'u>a': 'べつに困ってないわよ。',
@@ -336,8 +375,11 @@
       });
 
       // ---- Input ----
-      const buttons = KINDS.map((kind, i) => ({ kind, x: 12 + i * 116, y: 528, w: 104, h: 84 }));
-      const soundBtn = { x: W - 44, y: 10, w: 34, h: 30 };
+      const buttons = KINDS.map((kind) => ({ kind, x: 0, y: 0, w: 0, h: 0, at: -9 }));
+      const soundBtn = { x: 0, y: 4, w: 44, h: 44 };
+      const endBtns = { again: { x: 0, y: 0, w: 0, h: 0 }, home: { x: 0, y: 0, w: 0, h: 0 } };
+      window.addEventListener('resize', resize);
+      resize();
       let pressedKind = null;
       let pressedAt = 0;
 
@@ -376,6 +418,7 @@
           if (b) reply(b.kind);
           return;
         }
+        if (state === 'over' && stateTime > 1 && hit(p, endBtns.home)) return toTitle();
         startIfReady();
       });
 
@@ -404,13 +447,21 @@
       let callTime = 0;
       let lastCutIn = -9;
       let cutIns = 0;
-      let flash = null; // { text, color, t }
+      let flash = null; // { text, t }
       let ended = null; // 'happy' | 'angry'
       let newBest = false;
       let tutorialLeft = 0;
+      let first = false; // はじめての電話
+      let onStage = 3; // 出ているボタンの数
+      let lessonEnd = -9; // 教えおわった時刻
+      let warned = false; // 機嫌が下がったときの1行を出したか
+      let warnAt = -9;
+
+      const live = document.getElementById('live');
+      const lesson = () => (state === 'talk' && phase !== 'closing' && script[lineIndex] && script[lineIndex].lesson ? script[lineIndex] : null);
 
       function startIfReady() {
-        if (state === 'over' && stateTime > 1.6) startCall();
+        if (state === 'over' && stateTime > 1) startCall();
       }
       function toTitle() {
         state = 'title';
@@ -419,8 +470,9 @@
 
       function startCall() {
         audio();
+        first = poster.first();
         const topics = shuffle(TOPICS).slice(0, TOPICS_PER_CALL);
-        script = OPENING.map((raw) => ({ ...parseLine(raw), topic: 0 }));
+        script = first ? LESSON.map((l) => ({ ...l, topic: 0, lesson: true, no: 0, asked: 0 })) : OPENING.map((raw) => ({ ...parseLine(raw), topic: 0 }));
         topics.forEach((topic, i) => topic.forEach((raw) => script.push({ ...parseLine(raw), topic: i + 1 })));
         lineIndex = 0;
         transcript = [];
@@ -435,7 +487,11 @@
         flash = null;
         ended = null;
         newBest = false;
-        tutorialLeft = 3;
+        tutorialLeft = first ? 0 : 3;
+        onStage = first ? 1 : 3;
+        warned = !first;
+        lessonEnd = first ? 1e9 : -9;
+        for (const b of buttons) b.at = -9;
         state = 'ring';
         stateTime = 0;
         sfx.ring();
@@ -443,7 +499,9 @@
 
       // Pace by topic: faster talk, shorter pauses as the night goes on.
       function pace() {
-        const d = script[lineIndex] ? script[lineIndex].topic : TOPICS_PER_CALL;
+        const line = script[lineIndex];
+        if (line && line.lesson) return { cps: 9, window: 4, breath: 2 };
+        const d = line ? line.topic : TOPICS_PER_CALL;
         return {
           cps: 9 + d * 1.6,
           window: Math.max(0.95, 1.75 - d * 0.16),
@@ -455,19 +513,25 @@
         phase = 'typing';
         phaseTime = 0;
         shown = 0;
-        transcript.push({ text: '', who: 'her', kind: null });
+        transcript.push({ text: '', full: script[lineIndex].text, who: 'her', kind: null });
         trimTranscript();
       }
       function trimTranscript() {
         if (transcript.length > 9) transcript.splice(0, transcript.length - 9);
       }
       function nextLine() {
+        const taught = script[lineIndex].lesson;
         lineIndex++;
+        if (taught && !script[lineIndex].lesson) {
+          lessonEnd = now;
+          live.textContent = '';
+          poster.learned();
+        }
         if (lineIndex >= script.length) {
           phase = 'closing';
           phaseTime = 0;
           shown = 0;
-          transcript.push({ text: '', who: 'her', kind: null, closing: true });
+          transcript.push({ text: '', full: CLOSING, who: 'her', kind: null, closing: true });
           trimTranscript();
           return;
         }
@@ -479,30 +543,67 @@
       }
       function changeMood(delta) {
         mood = Math.max(0, Math.min(100, mood + delta));
+        if (delta < 0 && !warned) {
+          warned = true;
+          warnAt = now;
+          live.textContent = WARN;
+        }
+      }
+      const WARN = 'ここが0になると、切られる';
+
+      function cutIn(kind) {
+        if (now - lastCutIn < 0.6) return false;
+        lastCutIn = now;
+        sfx.bad();
+        transcript.push({ text: LABEL[kind], who: 'me', kind, bad: true });
+        aside(CUTIN[Math.floor(Math.random() * CUTIN.length)]);
+        return true;
+      }
+
+      /** はじめての電話の返事。ちがっても、点も機嫌も動かない。2回ちがったら、話を先へ進める。 */
+      function answer(line, kind) {
+        if (phase !== 'window') {
+          // 「もしもし」の途中の「うん」は、とがめない
+          if (lineIndex > 0) cutIn(kind);
+          return;
+        }
+        transcript.push({ text: LABEL[kind], who: 'me', kind });
+        if (kind === line.kind) {
+          sfx.good();
+          if (line.timed && phaseTime / pace().window < 0.5) flash = { text: 'ばっちり', t: now };
+        } else {
+          sfx.bad();
+          aside(WRONG[line.kind + '>' + kind]);
+          line.no++;
+          if (line.no < 2) {
+            phaseTime = 0;
+            return;
+          }
+        }
+        phase = 'after';
+        phaseTime = 0;
       }
 
       function reply(kind) {
+        if (KINDS.indexOf(kind) >= onStage) return;
         pressedKind = kind;
         pressedAt = now;
         if (phase === 'closing' || phase === 'after') return;
         const line = script[lineIndex];
+        if (line.lesson) return answer(line, kind);
         if (phase === 'typing' || phase === 'breath') {
           // Cutting in while she is still talking.
-          if (now - lastCutIn < 0.6) return;
-          lastCutIn = now;
+          if (!cutIn(kind)) return;
           cutIns++;
           combo = 0;
           changeMood(-7);
-          sfx.bad();
-          transcript.push({ text: LABEL[kind], who: 'me', kind, bad: true });
-          aside(CUTIN[Math.floor(Math.random() * CUTIN.length)]);
-          flash = { text: '口をはさんだ', color: RED, t: now };
+          flash = { text: '口をはさんだ', t: now };
           return checkHangUp();
         }
         // phase === 'window'
         replies++;
         const t = phaseTime / pace().window;
-        transcript.push({ text: LABEL[kind], who: 'me', kind });
+        transcript.push({ text: LABEL[kind], who: 'me', kind, bad: kind !== line.kind });
         if (kind === line.kind) {
           const perfect = t < 0.5;
           combo++;
@@ -513,19 +614,19 @@
             score += 100 + bonus;
             changeMood(6);
             sfx.good();
-            flash = { text: combo >= 3 ? 'ばっちり ×' + combo : 'ばっちり', color: INK, t: now };
+            flash = { text: combo >= 3 ? 'ばっちり ×' + combo : 'ばっちり', t: now };
           } else {
             score += 50 + Math.floor(bonus / 2);
             changeMood(3);
             sfx.ok();
-            flash = { text: 'すこし遅い', color: GREY, t: now };
+            flash = { text: 'すこし遅い', t: now };
           }
         } else {
           combo = 0;
           changeMood(-12);
           sfx.bad();
           aside(WRONG[line.kind + '>' + kind]);
-          flash = { text: 'ちがう相づち', color: RED, t: now };
+          flash = { text: 'ちがう相づち', t: now };
         }
         if (tutorialLeft > 0) tutorialLeft--;
         phase = 'after';
@@ -536,7 +637,7 @@
       function checkHangUp() {
         if (mood > 0 || ended) return;
         ended = 'angry';
-        transcript.push({ text: ANGRY, who: 'her', full: true });
+        transcript.push({ text: ANGRY, full: ANGRY, who: 'her' });
         trimTranscript();
         sfx.hangup();
         finish();
@@ -576,11 +677,37 @@
 
       // ---- Update ----
       let babbleAcc = 0;
+      /** 話が止まったとき。はじめての電話では、ここで新しいボタンと札が出る。 */
+      function pause() {
+        const line = script[lineIndex];
+        phase = line.kind ? 'window' : 'breath';
+        phaseTime = 0;
+        if (!line.lesson) return;
+        if (line.show) {
+          onStage = line.show;
+          buttons[onStage - 1].at = now;
+          sfx.pop();
+        }
+        live.textContent = line.text + ' ' + line.tip;
+      }
+      /** はじめての電話の、返事を待つあいだ。だまっていると、声をかけてくれる。 */
+      function patience(line) {
+        const limit = line.timed ? pace().window : 7;
+        if (phaseTime < limit) return;
+        phaseTime = 0;
+        line.asked++;
+        if (line.asked > 3) {
+          phase = 'after';
+          return;
+        }
+        sfx.babble();
+        aside(SILENT[(line.asked - 1) % SILENT.length]);
+      }
       function update(dt) {
         now += dt;
         stateTime += dt;
         if (state === 'ring') {
-          if (stateTime > 1.4) {
+          if (stateTime > (first ? 1 : 1.4)) {
             state = 'talk';
             stateTime = 0;
             beginLine();
@@ -614,8 +741,7 @@
               }
               return;
             }
-            phase = script[lineIndex].kind ? 'window' : 'breath';
-            phaseTime = 0;
+            pause();
           }
           return;
         }
@@ -624,13 +750,14 @@
           return;
         }
         if (phase === 'window') {
+          if (script[lineIndex].lesson) return patience(script[lineIndex]);
           if (phaseTime >= p.window) {
             replies++;
             combo = 0;
             changeMood(-15);
             sfx.bad();
             aside(SILENT[Math.floor(Math.random() * SILENT.length)]);
-            flash = { text: 'だまってしまった', color: RED, t: now };
+            flash = { text: 'だまってしまった', t: now };
             if (tutorialLeft > 0) tutorialLeft--;
             phase = 'after';
             phaseTime = 0;
@@ -644,64 +771,168 @@
       }
 
       // ---- Drawing helpers ----
-      function font(size, family, weight) {
-        return (weight || '') + ' ' + size + 'px ' + family;
+      function font(size, weight) {
+        return (weight || 500) + ' ' + size + 'px ' + SANS;
       }
-      const NO_START = '、。！？」）ー…';
-      function wrap(text, maxWidth) {
-        const lines = [];
-        let line = '';
-        for (const ch of text) {
-          if (ctx.measureText(line + ch).width > maxWidth && line && !NO_START.includes(ch)) {
-            lines.push(line);
-            line = ch;
-          } else {
-            line += ch;
-          }
+      // 折りかえしは、ことばの切れ目で（助詞や終わりの字だけを、次の行へ送らない）
+      const segmenter = (() => {
+        try {
+          return new Intl.Segmenter('ja', { granularity: 'word' });
+        } catch (e) {
+          return null;
         }
-        if (line) lines.push(line);
+      })();
+      function phrases(text) {
+        if (!segmenter) return Array.from(text);
+        const out = [];
+        let prev = '';
+        for (const { segment: w } of segmenter.segment(text)) {
+          const stop = /[、。！？」]$/.test(prev) && !/^[、。！？」]/.test(w);
+          const word = /^[一-鿿ァ-ヶ「]/.test(w) && !/[一-鿿ァ-ヶー「]$/.test(prev) && !/(^|[^ぁ-ん])[おご]$/.test(prev);
+          if (!out.length || stop || word) out.push(w);
+          else out[out.length - 1] += w;
+          prev = w;
+        }
+        return out;
+      }
+      const wrapped = new Map();
+      function wrap(text, maxWidth) {
+        const key = ctx.font + maxWidth + text;
+        if (wrapped.has(key)) return wrapped.get(key);
+        const lines = [''];
+        const put = (part) => {
+          const line = lines[lines.length - 1];
+          if (line && ctx.measureText(line + part).width > maxWidth) lines.push(part);
+          else lines[lines.length - 1] = line + part;
+        };
+        for (const part of phrases(text)) {
+          if (ctx.measureText(part).width > maxWidth) for (const ch of part) put(ch);
+          else put(part);
+        }
+        if (wrapped.size > 300) wrapped.clear();
+        wrapped.set(key, lines);
         return lines;
       }
-      function drawPhone(cx, cy, s, shake) {
+      function pill(x, y, w, h, r, fill) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      const ease = (t) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+      /** 黄色い札。(x, y) を指す。up は、指すものが札の上にあるとき。 */
+      function sign(text, x, y, up) {
+        ctx.font = font(17, 800);
+        const w = ctx.measureText(text).width + 32;
+        const h = 40;
+        const bob = Math.sin(now * 5) * 2.5;
+        const bx = Math.max(10, Math.min(W - w - 10, x - w / 2));
+        const tx = Math.max(bx + 22, Math.min(bx + w - 22, x));
+        const by = (up ? y + 13 : y - 13 - h) + bob;
+        pill(bx, by, w, h, 20, YELLOW);
+        ctx.beginPath();
+        ctx.moveTo(tx - 9, up ? by + 2 : by + h - 2);
+        ctx.lineTo(tx + 9, up ? by + 2 : by + h - 2);
+        ctx.lineTo(tx, up ? by - 11 : by + h + 11);
+        ctx.closePath();
+        ctx.fill();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = INK;
+        ctx.fillText(text, bx + w / 2, by + 26);
+      }
+      function drawPhone(cx, cy, s, turn) {
         ctx.save();
-        ctx.translate(cx + shake, cy);
+        ctx.translate(cx, cy);
         ctx.scale(s, s);
         ctx.fillStyle = INK;
         // body
         ctx.beginPath();
-        ctx.moveTo(-34, 22);
-        ctx.lineTo(-26, -6);
-        ctx.lineTo(26, -6);
-        ctx.lineTo(34, 22);
-        ctx.closePath();
+        ctx.moveTo(-32, 26);
+        ctx.quadraticCurveTo(-30, -4, -16, -8);
+        ctx.lineTo(16, -8);
+        ctx.quadraticCurveTo(30, -4, 32, 26);
+        ctx.quadraticCurveTo(0, 31, -32, 26);
         ctx.fill();
         // dial
-        ctx.fillStyle = PAPER;
+        ctx.fillStyle = WHITE;
         ctx.beginPath();
-        ctx.arc(0, 9, 10, 0, Math.PI * 2);
+        ctx.arc(0, 10, 11, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = INK;
-        ctx.beginPath();
-        ctx.arc(0, 9, 3.5, 0, Math.PI * 2);
-        ctx.fill();
+        for (let i = 0; i < 8; i++) {
+          ctx.beginPath();
+          ctx.arc(Math.cos(i * 0.72 + 0.6) * 7.4, 10 + Math.sin(i * 0.72 + 0.6) * 7.4, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
         // receiver
+        ctx.translate(0, -19);
+        ctx.rotate(turn);
         ctx.lineWidth = 9;
         ctx.lineCap = 'round';
         ctx.strokeStyle = INK;
         ctx.beginPath();
-        ctx.moveTo(-30, -14);
-        ctx.quadraticCurveTo(0, -26, 30, -14);
+        ctx.moveTo(-28, 0);
+        ctx.quadraticCurveTo(0, -11, 28, 0);
+        ctx.stroke();
+        for (const x of [-30, 30]) {
+          ctx.beginPath();
+          ctx.ellipse(x, 5, 10, 6.5, x < 0 ? -0.25 : 0.25, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      /** トミさんの顔。機嫌で、口と眉が変わる。talk は、話しているときの口の開き（0〜1）。 */
+      function drawFace(cx, cy, r, talk = 0) {
+        const m = Math.max(-1, Math.min(1, (mood - 42) / 40));
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(r / 16, r / 16);
+        ctx.fillStyle = INK;
+        ctx.beginPath();
+        ctx.arc(0, -15, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 15.5, 14.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = WHITE;
+        ctx.beginPath();
+        ctx.ellipse(0, 3.4, 13, 11.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = INK;
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 1.8;
+        for (const d of [-1, 1]) {
+          ctx.beginPath();
+          ctx.arc(d * 5.5, 1, 3.6, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(d * 8.5, -5.5 - (m < 0 ? -m * 1.5 : 0));
+          ctx.lineTo(d * 3, -5.5 + (m < 0 ? -m * 2 : 0));
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(d * 5.5, 1, 1.1, 0, Math.PI * 2);
+          ctx.fillStyle = INK;
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.moveTo(-4.5, 9 - m);
+        ctx.quadraticCurveTo(0, 9 + m * 4 + talk * 6, 4.5, 9 - m);
+        if (talk > 0.1) {
+          ctx.closePath();
+          ctx.fill();
+        }
         ctx.stroke();
         ctx.restore();
       }
 
       function drawSoundButton() {
         ctx.save();
-        ctx.strokeStyle = GREY;
-        ctx.fillStyle = GREY;
-        ctx.lineWidth = 1.5;
-        const x = soundBtn.x + 8;
-        const y = soundBtn.y + 15;
+        ctx.strokeStyle = INK;
+        ctx.fillStyle = INK;
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        const x = soundBtn.x + 12;
+        const y = soundBtn.y + 22;
         ctx.beginPath();
         ctx.moveTo(x, y - 4);
         ctx.lineTo(x + 5, y - 4);
@@ -711,57 +942,45 @@
         ctx.lineTo(x, y + 4);
         ctx.closePath();
         ctx.fill();
-        if (soundOn) {
-          ctx.beginPath();
-          ctx.arc(x + 12, y, 6, -0.8, 0.8);
-          ctx.stroke();
-        } else {
-          ctx.beginPath();
+        ctx.beginPath();
+        if (soundOn) ctx.arc(x + 13, y, 6, -0.8, 0.8);
+        else {
           ctx.moveTo(x + 15, y - 5);
           ctx.lineTo(x + 23, y + 5);
           ctx.moveTo(x + 23, y - 5);
           ctx.lineTo(x + 15, y + 5);
-          ctx.stroke();
         }
+        ctx.stroke();
         ctx.restore();
       }
 
       // ---- Screens ----
+      const HEAD = 78;
       function drawHeader() {
         const m = Math.floor(callTime / 60);
         const s = Math.floor(callTime % 60);
         ctx.textAlign = 'left';
-        ctx.fillStyle = GREY;
-        ctx.font = font(13, SANS);
-        ctx.fillText('通話中', 14, 26);
         ctx.fillStyle = INK;
-        ctx.font = font(16, 'ui-monospace,Menlo,monospace', '700');
-        ctx.fillText(m + ':' + String(s).padStart(2, '0'), 62, 27);
+        ctx.font = font(15, 700);
+        ctx.fillText('トミさんと通話中　' + m + ':' + String(s).padStart(2, '0'), 16, 31);
+        // 点と機嫌は、教えおわってから
+        const on = ease((now - lessonEnd) / 0.5);
+        if (now < lessonEnd) return;
+        ctx.globalAlpha = on;
         ctx.textAlign = 'right';
-        ctx.font = font(18, 'ui-monospace,Menlo,monospace', '700');
-        ctx.fillText(String(score), W - 70, 27);
-        ctx.font = font(12, SANS);
-        ctx.fillStyle = GREY;
-        ctx.fillText('点', W - 54, 27);
+        ctx.font = font(20, 900);
+        ctx.fillText(score + '点', W - 54, 32);
 
         // mood bar
-        const bx = 64;
-        const by = 44;
-        const bw = W - bx - 16;
-        ctx.textAlign = 'left';
-        ctx.fillStyle = GREY;
-        ctx.font = font(12, SANS);
-        ctx.fillText('きげん', 14, by + 9);
-        ctx.fillStyle = LINE;
-        ctx.fillRect(bx, by + 2, bw, 6);
-        ctx.fillStyle = mood < 25 ? RED : INK;
-        ctx.fillRect(bx, by + 2, (bw * mood) / 100, 6);
-        ctx.strokeStyle = LINE;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(0, 68.5);
-        ctx.lineTo(W, 68.5);
-        ctx.stroke();
+        const bx = 54;
+        const by = 56;
+        const bw = W - bx - 18;
+        drawFace(32, by + 5, 17);
+        const pinch = mood < 25 && Math.sin(now * 12) > 0;
+        pill(bx, by, bw, 10, 5, SOFT);
+        if (mood > 0) pill(bx, by, Math.max(10, (bw * mood) / 100), 10, 5, pinch ? WHITE : INK);
+        ctx.globalAlpha = 1;
+        if (now - warnAt < 4) sign(WARN, bx + (bw * mood) / 100, low ? by - 2 : by + 12, !low);
       }
 
       function layoutTranscript() {
@@ -772,15 +991,12 @@
           const item = transcript[i];
           const latest = item.who === 'her' && i === lastHerIndex();
           if (item.who === 'her') {
-            const size = latest ? 22 : 17;
-            ctx.font = font(size, SERIF, latest ? '700' : '');
-            const lines = wrap(item.text || ' ', maxW);
-            rows.push({ item, lines, size, lh: size * 1.5, gap: 10, latest });
-          } else if (item.who === 'aside') {
-            ctx.font = font(15, SANS);
-            rows.push({ item, lines: wrap('（' + item.text + '）', maxW), size: 15, lh: 22, gap: 6 });
+            const size = latest ? 24 : 16;
+            ctx.font = font(size, latest ? 800 : 500);
+            rows.push({ item, lines: wrap(item.full, maxW), size, lh: size * 1.45, gap: 12, latest });
           } else {
-            rows.push({ item, lines: ['— ' + item.text], size: 16, lh: 22, gap: 8 });
+            ctx.font = font(item.who === 'aside' ? 16 : 17, 800);
+            rows.push({ item, lines: wrap(item.text, maxW - 36), size: item.who === 'aside' ? 16 : 17, lh: 36, gap: 8 });
           }
         }
         return rows;
@@ -790,75 +1006,95 @@
         return -1;
       }
 
+      const barY = () => buttons[0].y - (low ? 20 : 26);
+      /** 話の終わりの字の場所（「、」の札が指す）。 */
+      let tail = { x: 0, y: 0 };
+      let faceAt = 0; // 話がまだ短いあいだ、上のあいた所に顔を出す
       function drawTranscript() {
         const rows = layoutTranscript();
-        const top = 78;
-        let y = 468; // bottom of text area
+        const top = now < lessonEnd ? 48 : HEAD;
+        // はじめての電話では、ボタンの上に札の場所をあける
+        let y = barY() - (now < lessonEnd ? (low ? 44 : 62) : low ? 22 : 34);
         ctx.save();
         ctx.beginPath();
-        ctx.rect(0, top, W, y - top + 4);
+        ctx.rect(0, top, W, y - top + 6);
         ctx.clip();
         for (let r = rows.length - 1; r >= 0; r--) {
           const row = rows[r];
           const h = row.lines.length * row.lh;
           const y0 = y - h;
-          const fade = Math.max(0.18, 1 - (rows.length - 1 - r) * 0.16);
-          ctx.globalAlpha = row.latest ? 1 : fade;
-          for (let k = 0; k < row.lines.length; k++) {
-            const ly = y0 + (k + 1) * row.lh - row.lh * 0.28;
-            if (row.item.who === 'her') {
-              ctx.textAlign = 'left';
-              ctx.fillStyle = INK;
-              ctx.font = font(row.size, SERIF, row.latest ? '700' : '');
-              ctx.fillText(row.lines[k], 20, ly);
-            } else if (row.item.who === 'aside') {
-              ctx.textAlign = 'left';
-              ctx.fillStyle = RED;
-              ctx.font = font(15, SANS);
-              ctx.fillText(row.lines[k], 20, ly);
-            } else {
-              ctx.textAlign = 'right';
-              ctx.fillStyle = row.item.bad ? RED : GREY;
-              ctx.font = font(16, SANS, '700');
-              ctx.fillText(row.lines[k], W - 20, ly);
+          if (y0 < top - 4 && !row.latest && r < rows.length - 1) break;
+          ctx.globalAlpha = row.latest ? 1 : Math.max(0.3, 1 - (rows.length - 1 - r) * 0.14);
+          if (row.item.who === 'her') {
+            let left = row.item.text.length;
+            ctx.textAlign = 'left';
+            ctx.fillStyle = INK;
+            ctx.font = font(row.size, row.latest ? 800 : 500);
+            for (let k = 0; k < row.lines.length; k++) {
+              const part = row.lines[k].slice(0, Math.max(0, left));
+              const ly = y0 + (k + 1) * row.lh - row.lh * 0.28;
+              left -= row.lines[k].length;
+              if (part) ctx.fillText(part, 20, ly);
+              if (row.latest && part) tail = { x: 20 + ctx.measureText(part).width - 8, y: ly + 5 };
             }
+          } else {
+            const mine = row.item.who === 'me';
+            ctx.font = font(row.size, 800);
+            const w = Math.max(...row.lines.map((l) => ctx.measureText(l).width)) + 32;
+            const x = mine ? W - 18 - w : 18;
+            const solid = !mine || !row.item.bad;
+            ctx.beginPath();
+            ctx.roundRect(x + 1.5, y0 + 1.5, w - 3, h - 3, 17);
+            ctx.fillStyle = mine ? INK : WHITE;
+            ctx.strokeStyle = INK;
+            ctx.lineWidth = 2.5;
+            if (solid) ctx.fill();
+            else ctx.stroke();
+            ctx.textAlign = 'left';
+            ctx.fillStyle = mine && solid ? WHITE : INK;
+            row.lines.forEach((l, k) => ctx.fillText(l, x + 16, y0 + k * row.lh + 24));
           }
           y = y0 - row.gap;
           if (y < top) break;
         }
         ctx.restore();
+        const want = now < lessonEnd && y > 236 ? 1 : 0;
+        faceAt += Math.max(-0.05, Math.min(0.05, want - faceAt));
+        if (faceAt > 0.01) {
+          ctx.globalAlpha = faceAt;
+          drawFace(W / 2, 152, 58, phase === 'typing' ? Math.abs(Math.sin(now * 13)) : 0);
+        }
         ctx.globalAlpha = 1;
       }
 
       function drawPauseBar() {
-        const y = 500;
+        const line = script[lineIndex];
+        const y = barY();
         const x = 20;
         const w = W - 40;
-        if (phase === 'window') {
+        const timed = line && (!line.lesson || line.timed);
+        if (phase === 'window' && timed) {
           const left = Math.max(0, 1 - phaseTime / pace().window);
-          ctx.fillStyle = LINE;
-          ctx.fillRect(x, y, w, 4);
-          ctx.fillStyle = left > 0.5 ? INK : GREY;
-          ctx.fillRect(x, y, w * left, 4);
-          // the "いい間" half
-          ctx.fillStyle = PAPER;
-          ctx.fillRect(x + w * 0.5 - 1, y - 2, 2, 8);
-          ctx.textAlign = 'left';
+          pill(x, y, w, 10, 5, SOFT);
+          if (left > 0.02) pill(x, y, w * left, 10, 5, left > 0.5 ? INK : WHITE);
+          ctx.fillStyle = PINK;
+          ctx.fillRect(x + w / 2 - 1.5, y, 3, 10);
           ctx.fillStyle = INK;
-          ctx.font = font(12, SANS, '700');
-          ctx.fillText('いま返す', x, y - 6);
-        } else if (phase === 'breath') {
-          ctx.textAlign = 'left';
-          ctx.fillStyle = RED;
-          ctx.font = font(12, SANS, '700');
-          ctx.fillText('つづきがある……', x, y - 6);
+          ctx.font = font(13, 800);
+          if (!line.lesson) {
+            ctx.textAlign = 'left';
+            ctx.fillText('すこし遅い', x + 4, y - 7);
+            ctx.textAlign = 'right';
+            ctx.fillText('ばっちり', x + w - 4, y - 7);
+          }
         }
         if (flash && now - flash.t < 0.9) {
-          ctx.globalAlpha = 1 - (now - flash.t) / 0.9;
-          ctx.textAlign = 'right';
-          ctx.fillStyle = flash.color;
-          ctx.font = font(14, SANS, '700');
-          ctx.fillText(flash.text, W - 20, y - 6);
+          const t = (now - flash.t) / 0.9;
+          ctx.globalAlpha = 1 - t * t;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = INK;
+          ctx.font = font(19, 900);
+          ctx.fillText(flash.text, W / 2, y + 9 - ease(t * 2) * 10);
           ctx.globalAlpha = 1;
         }
       }
@@ -866,76 +1102,54 @@
       function drawButtons() {
         const line = script[lineIndex];
         const teach = tutorialLeft > 0 && phase === 'window' && line && line.kind;
-        for (const b of buttons) {
+        const quiet = lesson() && phase !== 'window'; // はじめての電話だけ: 話のあいだは、ボタンも休む
+        for (const b of buttons.slice(0, onStage)) {
+          if (now < lessonEnd && b.at < 0) continue; // はじめの「もしもし」までは、出しておかない
           const pressed = pressedKind === b.kind && now - pressedAt < 0.15;
-          ctx.fillStyle = pressed ? INK : PAPER;
-          ctx.fillRect(b.x, b.y, b.w, b.h);
-          ctx.strokeStyle = INK;
-          ctx.lineWidth = 2;
-          ctx.strokeRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2);
+          const k = 1 + 0.16 * Math.sin(Math.min(1, (now - b.at) / 0.35) * Math.PI) - (pressed ? 0.04 : 0);
+          ctx.save();
+          ctx.globalAlpha = quiet ? 0.45 : 1;
+          ctx.translate(b.x + b.w / 2, b.y + b.h / 2);
+          ctx.scale(k, k);
           if (teach === b.kind) {
-            ctx.strokeStyle = RED;
-            ctx.lineWidth = 3;
-            ctx.strokeRect(b.x - 4, b.y - 4, b.w + 8, b.h + 8);
+            ctx.beginPath();
+            ctx.roundRect(-b.w / 2 - 5, -b.h / 2 - 5, b.w + 10, b.h + 10, 27);
+            ctx.fillStyle = YELLOW;
+            ctx.fill();
           }
+          pill(-b.w / 2, -b.h / 2, b.w, b.h, 22, pressed ? INK : WHITE);
           ctx.textAlign = 'center';
-          ctx.fillStyle = pressed ? PAPER : INK;
-          ctx.font = font(b.kind === 'a' ? 20 : 22, SANS, '700');
-          ctx.fillText(LABEL[b.kind], b.x + b.w / 2, b.y + 46);
-          ctx.fillStyle = pressed ? PAPER : GREY;
-          ctx.font = font(11, SANS);
-          ctx.fillText(KEY_HINT[b.kind], b.x + b.w / 2, b.y + 70);
+          ctx.fillStyle = pressed ? WHITE : INK;
+          ctx.font = font(b.kind === 'a' ? 22 : 25, 900);
+          ctx.fillText(LABEL[b.kind], 0, 3);
+          ctx.font = font(13, 600);
+          ctx.fillText(FOR[b.kind] + (touch ? '' : ' ' + KEY_HINT[b.kind]), 0, 27);
+          ctx.restore();
         }
-        if (teach) {
-          ctx.textAlign = 'center';
-          ctx.fillStyle = RED;
-          ctx.font = font(13, SANS, '700');
-          const tip = { u: 'ふつうの話には「うん」', h: '驚く話には「へえ！」', a: '困った話には「あらまあ」' }[teach];
-          ctx.fillText(tip, W / 2, 520);
-        }
+      }
+
+      /** はじめての電話の札。いま要る1つだけを、それが要る場所に。 */
+      function drawLesson() {
+        const line = lesson();
+        if (!line || phase === 'typing' || phase === 'after') return;
+        if (phase === 'breath') return sign(line.tip, tail.x, tail.y, true);
+        if (line.timed) return sign(line.tip, W / 2 + (W - 40) * (0.5 - phaseTime / pace().window) * 0.9, barY() - 2);
+        const b = buttons[KINDS.indexOf(line.kind)];
+        sign(line.tip, b.x + b.w / 2, b.y - 2);
       }
 
       function drawRing() {
-        const shake = Math.sin(now * 60) * 2.5;
-        drawPhone(W / 2, 260, 1.6, shake);
+        const on = Math.floor(now * 2) % 2 === 0;
+        drawPhone(W / 2, H * 0.42, low ? 1.8 : 2.4, on ? Math.sin(now * 70) * 0.09 : 0);
         ctx.textAlign = 'center';
         ctx.fillStyle = INK;
-        ctx.font = font(22, SERIF, '700');
-        ctx.fillText('ジリリリン……', W / 2, 352);
-        ctx.font = font(14, SANS);
-        ctx.fillStyle = GREY;
-        ctx.fillText('大家のトミさんからです', W / 2, 384);
+        ctx.font = font(28, 900);
+        ctx.fillText('ジリリリン', W / 2, H * 0.42 + (low ? 104 : 130));
+        ctx.font = font(16, 700);
+        ctx.fillText('大家のトミさんからです', W / 2, H * 0.42 + (low ? 132 : 162));
       }
 
       function drawOver() {
-        // Her last words above the result.
-        ctx.textAlign = 'center';
-        ctx.fillStyle = GREY;
-        ctx.font = font(16, SERIF);
-        const words = wrap('「' + (ended === 'happy' ? CLOSING : ANGRY) + '」', W - 60);
-        words.forEach((l, i) => ctx.fillText(l, W / 2, 104 + i * 24));
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(20, 150.5);
-        ctx.lineTo(W - 20, 150.5);
-        ctx.moveTo(20, 549.5);
-        ctx.lineTo(W - 20, 549.5);
-        ctx.stroke();
-
-        ctx.textAlign = 'center';
-        ctx.fillStyle = ended === 'happy' ? INK : RED;
-        ctx.font = font(15, SANS, '700');
-        ctx.fillText(ended === 'happy' ? 'おやすみまで聞きとおした' : 'ガチャン。切られてしまった', W / 2, 186);
-        ctx.fillStyle = INK;
-        ctx.font = font(30, SERIF, '700');
-        ctx.fillText(rankOf(), W / 2, 232);
-        ctx.font = font(44, 'ui-monospace,Menlo,monospace', '700');
-        ctx.fillText(String(score), W / 2, 296);
-        ctx.font = font(14, SANS);
-        ctx.fillStyle = GREY;
-        ctx.fillText(newBest ? '点　さいこう記録！' : best > 0 ? '点　（さいこう ' + best + '点）' : '点', W / 2, 322);
-
         const m = Math.floor(callTime / 60);
         const s = Math.floor(callTime % 60);
         const stats = [
@@ -944,49 +1158,75 @@
           ['いちばん続いた', maxCombo + '回'],
           ['のこりの機嫌', ended === 'happy' ? mood + '（×10点）' : '0'],
         ];
-        let y = 362;
+        // 横のスマホでは、左に結果、右に内わけ
+        const lx = low ? W * 0.27 : W / 2;
+        const lw = low ? W * 0.5 - 30 : W - 48;
+        let y = low ? 58 : Math.max(84, H * 0.17 - 12);
+        drawFace(lx, y, 24);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = INK;
+        ctx.font = font(17, 700);
+        y += 52;
+        for (const l of wrap(ended === 'happy' ? '「長々とごめんなさいね。おやすみなさい。」' : '「' + ANGRY + '」', lw)) {
+          ctx.fillText(l, lx, y);
+          y += 26;
+        }
+        y += low ? 14 : 20;
+        ctx.font = font(low ? 27 : 31, 900);
+        ctx.fillText(rankOf(), lx, y);
+        y += low ? 52 : 66;
+        ctx.font = font(low ? 46 : 58, 900);
+        ctx.fillText(score + '点', lx, y);
+        y += 28;
+        ctx.font = font(15, 700);
+        ctx.fillText(newBest ? 'さいこう記録！' : best > 0 ? 'さいこう ' + best + '点' : '', lx, y);
+
+        const cw = low ? W * 0.4 : Math.min(W - 48, 380);
+        const cx = low ? W * 0.55 : (W - cw) / 2;
+        let cy = low ? 40 : y + 20;
+        pill(cx, cy, cw, 146, 24, WHITE);
+        cy += 34;
         for (const [k, v] of stats) {
           ctx.textAlign = 'left';
-          ctx.fillStyle = GREY;
-          ctx.font = font(14, SANS);
-          ctx.fillText(k, 70, y);
+          ctx.font = font(15, 600);
+          ctx.fillStyle = INK;
+          ctx.fillText(k, cx + 20, cy);
           ctx.textAlign = 'right';
-          ctx.fillStyle = INK;
-          ctx.font = font(15, SANS, '700');
-          ctx.fillText(v, W - 70, y);
-          y += 28;
+          ctx.font = font(16, 800);
+          ctx.fillText(v, cx + cw - 20, cy);
+          cy += 30;
         }
-        if (stateTime > 1.6) {
-          ctx.textAlign = 'center';
-          ctx.fillStyle = INK;
-          ctx.font = font(16, SANS, '700');
-          ctx.globalAlpha = 0.55 + 0.45 * Math.abs(Math.sin(now * 2.2));
-          ctx.fillText('タップ ／ Enter でもう一度', W / 2, 508);
-          ctx.globalAlpha = 1;
-          ctx.font = font(12, SANS);
-          ctx.fillStyle = GREY;
-          ctx.fillText('Esc でタイトルへ', W / 2, 532);
-        }
+        const by = low ? 40 + 146 + 20 : H - 128;
+        endBtns.again = { x: cx, y: by, w: cw, h: 58 };
+        endBtns.home = { x: cx + cw / 2 - 70, y: by + 64, w: 140, h: 46 };
+        if (stateTime < 1) return;
+        ctx.globalAlpha = ease((stateTime - 1) / 0.3);
+        pill(cx, by, cw, 58, 29, YELLOW);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = INK;
+        ctx.font = font(19, 900);
+        ctx.fillText('もう一度、電話に出る', cx + cw / 2, by + 36);
+        ctx.font = font(15, 800);
+        ctx.fillText('はじめの画面へ', cx + cw / 2, by + 92);
+        ctx.globalAlpha = 1;
       }
 
       function draw() {
         poster.sync(state === 'title', !soundOn);
         if (state === 'title') return;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.fillStyle = PAPER;
+        ctx.fillStyle = PINK;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
         ctx.textBaseline = 'alphabetic';
         if (state === 'ring') drawRing();
         else if (state === 'talk') {
-          drawHeader();
           drawTranscript();
           drawPauseBar();
           drawButtons();
-        } else {
+          drawLesson();
           drawHeader();
-          drawOver();
-        }
+        } else drawOver();
         drawSoundButton();
       }
 

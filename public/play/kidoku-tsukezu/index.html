@@ -23,7 +23,7 @@
   #mute span { display: inline-block; padding: 0 12px; line-height: 28px; border-radius: 14px; background: rgba(20,24,31,.34); }
   #mute:hover span { background: rgba(20,24,31,.55); }
   #chat:not(.hide) ~ #mute { color: #23272b; } #chat:not(.hide) ~ #mute span { background: #e2e4df; }
-  #lock { display: flex; flex-direction: column; }
+  #lock { display: flex; flex-direction: column; outline: none; }
   #clock { flex: none; margin-top: 38px; margin-bottom: 14px; text-align: center; font-size: clamp(60px, 10vh, 92px); font-weight: 200; letter-spacing: 1px; color: #f6f3ec; line-height: 1.05; text-shadow: 0 1px 8px rgba(0,0,0,.18); }
   #banners { flex: 1 1 0; min-height: 0; overflow: hidden; margin: 0 12px; display: flex; flex-direction: column; gap: 6px; }
   .banner { flex: none; display: flex; gap: 10px; align-items: flex-start; background: rgba(244,243,238,.9); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-radius: 15px; padding: 8px 12px 9px 10px; color: #23272b; }
@@ -41,8 +41,8 @@
   .kp { word-break: keep-all !important; }
   .more { flex: none; margin: 1px 0 0; text-align: center; font-size: 13px; color: #ffffff; font-weight: 700; text-shadow: 0 0 4px rgba(20,24,31,.9); padding: 3px 14px; align-self: center; }
   #dock { flex: none; padding: 8px 12px max(12px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; }
-  #openbtn { height: 48px; border-radius: 15px; background: rgba(20,24,31,.55); color: #f4f3ee; font-size: 16px; font-weight: 700; flex: none; }
-  #openbtn:hover { background: rgba(20,24,31,.75); }
+  #openbtn { height: 48px; border-radius: 15px; background: #5a6377; color: #fff; font-size: 16px; font-weight: 700; flex: none; }
+  #openbtn:hover { background: #69738a; }
   #skiphint { text-align: center; font-size: 13px; color: rgba(244,243,238,.82); }
   #sheet { background: #f4f3ee; border-radius: 17px; padding: 10px 10px 10px; animation: rise .22s ease-out; }
   #sheet:not(.show) { display: none; }
@@ -52,11 +52,22 @@
   #sheet .ch:hover { background: #ecf0ec; border-color: #7c8f86; }
   #sheet .ch i { font-style: normal; color: #5f736a; font-weight: 700; margin-right: 12px; }
   /* A short phone while answering: the clock moves up into the status line so every notification stays in sight. */
-  @media (max-height: 720px) {
+  @media (max-height: 800px) {
     #stage.asking #clock { margin: 0; font-size: 20px; font-weight: 500; line-height: 44px; }
   }
   @media (min-height: 700px) { .btext { font-size: 16px; line-height: 23px; } .banner { padding-top: 10px; padding-bottom: 11px; } #banners { gap: 8px; } }
   @media (hover: none) { #sheet .ch:focus { outline: none; } }
+  /* 横に持ったスマホ: 左に通知、右に問い。問いが通知にかぶらない */
+  @media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+    #column { max-width: 860px; }
+    #moon { display: none; }
+    #lock { display: grid; grid-template: 44px 1fr / minmax(0, 1.15fr) minmax(0, 1fr); }
+    #lock #clock { grid-area: 1 / 1; margin: 0; font-size: 20px; font-weight: 500; line-height: 44px; }
+    #lock #goal { grid-area: 2 / 2; align-self: start; margin: 12px 12px 0; }
+    #lock #banners { grid-area: 2 / 1; }
+    #lock #dock { grid-area: 2 / 2; align-self: end; }
+    .btext { font-size: 15px; line-height: 20px; } .banner { padding-top: 6px; padding-bottom: 7px; }
+  }
   /* ---- cards ---- */
   #dim { background: rgba(18,22,30,.62); z-index: 30; display: flex; align-items: center; justify-content: center; }
   .card { width: min(360px, calc(100% - 36px)); box-sizing: border-box; background: #f4f1ea; color: #23272b; padding: 22px 22px 18px; border-radius: 18px; }
@@ -78,7 +89,7 @@
   .nm { font-size: 13px; color: #5b6166; margin-bottom: 2px; }
   .nm em { font-style: normal; color: #6f757a; margin-left: 6px; }
   .bub { display: inline-block; max-width: min(340px, 100%); box-sizing: border-box; background: #fff; border-radius: 4px 14px 14px 14px; padding: 7px 12px; font-size: 15px; line-height: 23px; }
-  .bub.key { border-left: 5px solid #d2452b; padding-left: 9px; }
+  .bub.key { background: #ffe97a; }
   .sys { text-align: center; font-size: 13px; color: #666c70; margin: 0 0 9px; }
   .sys span { background: rgba(0,0,0,.07); border-radius: 10px; padding: 3px 10px; display: inline-block; }
   .stk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #666c70; }
@@ -103,6 +114,15 @@
   #verdict:focus, .score:focus { outline: none; }
   @media (hover: none) { .rules-card .keys { display: none; } }
   #goSub { white-space: pre-line; }
+  /* はじめての人の第1話だけ: 知りたいことと、黄色い札（いま要る1つだけを、要る場所に） */
+  #goal { flex: none; margin: -4px 12px 12px; text-align: center; color: #fff; font-size: 17px; line-height: 1.45; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.35); }
+  .sign { position: relative; flex: none; align-self: center; box-sizing: border-box; min-height: 40px; padding: 8px 18px; border-radius: 20px; background: #ffe500; color: #0f1014; font-size: 16px; line-height: 24px; font-weight: 800; text-align: center; animation: nod 1.3s ease-in-out infinite; }
+  .sign.up { margin-top: 7px; } .sign.down { margin-bottom: 9px; }
+  .sign.up::before, .sign.down::after { content: ''; position: absolute; left: var(--at, 50%); width: 0; height: 0; margin-left: -9px; border: 9px solid transparent; }
+  .sign.up::before { top: -17px; border-bottom-color: #ffe500; } .sign.down::after { bottom: -17px; border-top-color: #ffe500; }
+  @keyframes nod { 50% { transform: translateY(3px); } }
+  @media (max-height: 720px) { #stage.first #clock { margin: 0 0 6px; font-size: 20px; font-weight: 500; line-height: 44px; } }
+  @media (prefers-reduced-motion: reduce) { .sign { animation: none; } }
   :root { --world: #ff8a3d; --world-ink: #0f1014; --world-soft: rgba(255, 255, 255, 0.7); }
 </style>
 <link rel="stylesheet" href="poster.css" />
@@ -130,10 +150,11 @@
         <div class="rules-card">
           <h2 id="rulesTitle">遊び方</h2>
           <ol>
-            <li><span>グループの通知が届きます。見えるのは最初の20文字だけ</span></li>
-            <li><span>開かずに読み取って、質問に答えます。全6話</span></li>
-            <li><span>開くと、既読がつきます</span></li>
+            <li><span>グループの通知が届きます。開かずに、通知だけで質問に答えます</span></li>
+            <li><span>見えるのは、最初の20文字と、新しい4件だけ</span></li>
+            <li><span>開けばぜんぶ読めます。でも、既読がつきます</span></li>
           </ol>
+          <p>全6話。画面を押すと、次の通知がすぐ届きます。</p>
           <p class="keys">キーボード: 1〜3 で答える／O で開く／M で音</p>
           <button class="rules-go" id="rulesGo">とじる</button>
         </div>
@@ -151,11 +172,13 @@
   </div>
   <div id="column">
   <div id="status"><span class="st" id="st"></span></div>
-  <div class="layer" id="lock">
+  <div class="layer" id="lock" tabindex="-1">
     <div id="clock" aria-hidden="true">22:41</div>
+    <div id="goal" class="hide"></div>
     <div id="banners"></div>
     <div id="dock">
       <div id="sheet"><div class="q" id="q"></div><div id="chs"></div></div>
+      <div id="tip" class="sign hide" aria-hidden="true"></div>
       <div id="skiphint" class="hide">画面をタップ<span class="kb">／Space</span>で次の通知へ</div>
       <button id="openbtn" type="button" class="hide">開いて読む（既読がつく）</button>
     </div>
@@ -372,7 +395,7 @@ let picks = [];
 let answered = false;
 let timers = [];
 let nextReady = false;
-let finalAfterAnswer = false;
+let first = false; // はじめての人の第1話か
 function later(ms, fn) { const r = run; const id = setTimeout(() => { if (r === run) fn(); }, ms); timers.push(id); return id; }
 function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
@@ -391,6 +414,7 @@ function showTitle(focus) {
 function startRound() {
   run++; clearTimers();
   results = []; picks = []; si = 0;
+  first = poster.first(); told = {};
   poster.sync(false, muted);
   show($('result'), false); show($('chat'), false);
   showPremise();
@@ -401,6 +425,7 @@ function showPremise() {
   $('clock').textContent = st.time; $('st').textContent = (si + 1) + ' / 6';
   $('banners').innerHTML = ''; showSheet(false); show($('openbtn'), false); show($('skiphint'), false);
   show($('chat'), false);
+  if (first) { beginArrive(); return; }
   const c = $('premise'); c.innerHTML = '';
   c.appendChild(el('div', 'no', '第' + (si + 1) + '話'));
   c.appendChild(jp(el('h2'), st.title));
@@ -420,10 +445,35 @@ function beginArrive() {
   show($('dim'), false);
   phase = 'arrive'; mi = 0; shown = []; answered = false;
   $('banners').innerHTML = '';
-  const ob = $('openbtn'); ob.textContent = '開いて読む（既読がつく）'; show(ob, true); focusEl(ob);
-  say('通知が届きます。開くと既読がつきます。Oキーでも開けます。');
-  arriveTimer = later(900, arrive);
-  show($('skiphint'), true);
+  const ob = $('openbtn'); ob.textContent = '開いて読む（既読がつく）'; show(ob, true);
+  focusEl($('lock')); // 開くボタンに合わせておくと、「Space で次の通知」のつもりで開いてしまう
+  say('通知が届きます。スペースキーで次の通知。Oキーで開けますが、既読がつきます。');
+  stage.classList.toggle('first', first); show($('goal'), first);
+  if (first) { const g = $('goal'); g.textContent = ''; jp(g, FIRST.goal); say(FIRST.goal); }
+  arriveTimer = later(first ? 500 : 900, arrive);
+  show($('skiphint'), !first);
+}
+// はじめての人の第1話: 決まりは、それが起きたときに1つずつ。札が出ているあいだは、押すまで待つ（長くても HOLD）
+const FIRST = {
+  goal: 'あなたは、ハル。明日のバイトは、何時から？',
+  next: window.matchMedia && matchMedia('(hover: none)').matches ? '画面を押すと、次の通知' : '押すか Space で、次の通知',
+  four: '残るのは、新しい4件だけ',
+  cut: '見えるのは、20文字まで',
+  open: '開けば分かる。でも、既読がつく',
+};
+const HOLD = 9000;
+let told = {}; // もう言った決まり
+function tip(text) { const t = $('tip'); show(t, !!text); t.className = 'sign down' + (text ? '' : ' hide'); t.textContent = text; if (text) say(text); }
+/** いま届いた通知で分かる決まり。あれば札を出して true。 */
+function lesson(m) {
+  tip('');
+  show($('skiphint'), mi > 1);
+  if (mi === 1) { tip(FIRST.next); $('tip').classList.remove('down'); return true; }
+  const box = $('banners');
+  const sign = (cls, text, at) => { const d = el('div', 'sign ' + cls, text); d.setAttribute('aria-hidden', 'true'); if (at) d.style.setProperty('--at', at); say(text); return d; };
+  if (!told.cut && Array.from(m[1]).length > 20) { told.cut = true; box.insertBefore(sign('up', FIRST.cut, '50%'), box.children[1] || null); return true; }
+  if (!told.four && box.querySelector('.more')) { told.four = true; box.appendChild(sign('up', FIRST.four)); return true; }
+  return false;
 }
 let arriveTimer = 0;
 // Impatient readers can pull the next notification in right away.
@@ -445,11 +495,12 @@ function renderBanners(newest) {
 }
 function arrive() {
   const st = STAGES[si];
-  if (mi >= st.msgs.length) { phase = 'waitq'; show($('skiphint'), false); later(800, askQuestion); return; }
+  if (mi >= st.msgs.length) { phase = 'waitq'; show($('skiphint'), false); later(first ? 0 : 800, askQuestion); return; }
   const m = st.msgs[mi]; mi++;
   shown.push(m); renderBanners(true); pon();
   say(groupOf(st, m) + '、' + m[0] + '：' + preview(m[1]));
   const nx = st.msgs[mi];
+  if (first && lesson(m)) { arriveTimer = later(HOLD, arrive); return; }
   if (!nx) { phase = 'waitq'; show($('skiphint'), false); later(800, askQuestion); return; }
   arriveTimer = later(isSticker(nx[1]) ? 550 : 1300 + 45 * Array.from(nx[1]).length, arrive);
 }
@@ -465,6 +516,7 @@ function askQuestion() {
     chs.appendChild(b);
   });
   show($('skiphint'), false);
+  if (first) { renderBanners(false); show($('goal'), false); tip(FIRST.open); }
   showSheet(true);
   say('通知は以上です。' + st.q + ' ' + st.choices.map((c, i) => (i + 1) + '、' + c).join('、'));
   focusEl(chs.firstChild);
@@ -503,6 +555,7 @@ function setNext(label, ready) { const n = $('nextbtn'); n.textContent = label; 
 function openChat(read, verdict) {
   const st = STAGES[si];
   phase = read ? 'opened' : 'reveal';
+  if (first) { first = false; tip(''); show($('goal'), false); stage.classList.remove('first'); poster.learned(); }
   show($('openbtn'), false); show($('chatnote'), false);
   $('chead').textContent = st.group === null ? '営業二課 ／ いつもの4人' : st.group;
   const v = $('verdict'); v.tabIndex = -1; v.className = verdict.cls; v.textContent = ''; jp(v, verdict.text); show(v, true);
@@ -655,7 +708,7 @@ window.addEventListener('keydown', (e) => {
   else if ((phase === 'reveal' || phase === 'opened') && go) nextStep();
   else if (phase === 'result' && go) restart();
 });
-window.addEventListener('keyup', (e) => { if (e.code === 'Space') e.preventDefault(); });
+window.addEventListener('keyup', (e) => { if (e.code === 'Space' && !(e.target instanceof HTMLButtonElement)) e.preventDefault(); }); // ボタンの上の Space は、はなしたときに押される
 document.addEventListener('wheel', (e) => { if (!e.target.closest || !e.target.closest('#msgs')) e.preventDefault(); }, { passive: false });
 
 poster = posterScreen({

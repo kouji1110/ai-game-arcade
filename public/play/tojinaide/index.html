@@ -10,7 +10,7 @@
         margin: 0;
         height: 100%;
         overflow: hidden;
-        background: #f4efe6;
+        background: #ffffff;
         touch-action: manipulation;
       }
       body {
@@ -18,7 +18,7 @@
         align-items: center;
         justify-content: center;
         font-family: 'Hiragino Mincho ProN', 'Yu Mincho', YuMincho, 'Noto Serif JP', 'Noto Serif CJK JP', serif;
-        color: #23201c;
+        color: #0f1014;
       }
       #stage {
         position: relative;
@@ -34,10 +34,9 @@
         right: 40px;
         display: flex;
         justify-content: space-between;
-        font-size: 17px;
-        color: #6b655b;
-        border-bottom: 1px solid #cfc6b6;
-        padding-bottom: 10px;
+        font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+        font-size: 20px;
+        color: #5b5e6a;
         user-select: none;
         -webkit-user-select: none;
       }
@@ -50,7 +49,7 @@
         left: 40px;
         right: 40px;
         top: 90px;
-        bottom: 120px;
+        bottom: 150px;
         display: flex;
         flex-direction: column;
         justify-content: flex-end;
@@ -59,37 +58,46 @@
         mask-image: linear-gradient(to bottom, transparent 0, #000 90px);
       }
       .line {
-        font-size: 27px;
+        font-size: 28px;
         line-height: 1.7;
         margin: 0 0 14px;
         opacity: 0;
         transform: translateY(6px);
-        transition: opacity 0.6s, transform 0.6s, color 1.2s;
+        transition: opacity 0.6s, transform 0.6s, color 1.2s, font-size 0.35s, line-height 0.35s;
       }
       .line.on {
         opacity: 1;
         transform: none;
       }
       .line.old {
-        color: #9a9284;
+        color: #8b8e9a;
       }
       .line.aside {
-        color: #b5372b;
+        color: #e02d17;
       }
       .line.aside.old {
-        color: #d2938a;
+        color: #eda59b;
       }
       .line.big {
-        font-size: 34px;
+        font-size: 37px;
+        font-weight: 700;
+      }
+      /* さいしょの「あ。」だけ、大きい声。次を話すと、ふつうの大きさにもどる */
+      .line.ah:not(.old) {
+        font-size: 150px;
+        line-height: 1.25;
+        font-weight: 700;
       }
       #hint {
         position: absolute;
         left: 0;
         right: 0;
-        bottom: 54px;
+        bottom: 62px;
         text-align: center;
-        font-size: 20px;
-        color: #8d8578;
+        font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+        font-size: 23px;
+        font-weight: 700;
+        color: #5b5e6a;
         opacity: 0;
         transition: opacity 0.4s;
         user-select: none;
@@ -107,10 +115,11 @@
       #bar {
         position: absolute;
         left: 40px;
-        bottom: 96px;
-        height: 2px;
+        bottom: 110px;
+        height: 8px;
+        border-radius: 4px;
         width: 0;
-        background: #b5372b;
+        background: #e02d17;
       }
       #choices {
         position: absolute;
@@ -123,21 +132,28 @@
       }
       button {
         font: inherit;
-        font-size: 22px;
-        color: #23201c;
-        background: transparent;
-        border: 1px solid #23201c;
-        padding: 12px 22px;
+        color: inherit;
         cursor: pointer;
-        min-width: 150px;
+      }
+      #choices button,
+      #nextBtn {
+        min-width: 200px;
+        min-height: 78px;
+        padding: 12px 26px;
+        border: 0;
+        border-radius: 999px;
+        background: #f1f2f5;
+        font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+        font-size: 25px;
+        font-weight: 800;
       }
       button:focus-visible {
-        outline: 3px solid #b5372b;
+        outline: 4px solid #0f1014;
         outline-offset: 3px;
       }
-      button.main {
-        background: #23201c;
-        color: #f4efe6;
+      /* 指やマウスで読んでいるあいだは、ボタンのふちを出さない（キーを使うと出る） */
+      body:not(.keys) button:focus-visible {
+        outline: none !important;
       }
       #end {
         position: absolute;
@@ -151,7 +167,9 @@
       #end p {
         font-size: 20px;
         margin: 0 0 16px;
-        color: #4d483f;
+        color: #5b5e6a;
+        font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+        font-weight: 700;
       }
       /* 終わりのボタンの分だけ、読んだ字を上へ */
       #lines:has(~ #end:not(.hide)) {
@@ -175,27 +193,26 @@
       #nextBtn {
         position: absolute;
         left: 50%;
-        bottom: 96px;
+        bottom: 40px;
         transform: translateX(-50%);
         width: 1px;
         height: 1px;
         min-width: 0;
+        min-height: 0;
         padding: 0;
         margin: 0;
         overflow: hidden;
         opacity: 0;
         border: 0;
       }
-      #nextBtn:focus {
+      .keys #nextBtn:focus {
         width: auto;
         height: auto;
-        min-width: 150px;
-        padding: 8px 22px;
-        font-size: 20px;
+        min-width: 200px;
+        min-height: 78px;
+        padding: 12px 26px;
         opacity: 1;
         overflow: visible;
-        border: 1px solid #23201c;
-        background: #f4efe6;
         z-index: 5;
       }
       /* 暗い表示（端末の設定に合わせる） */
@@ -205,47 +222,34 @@
         }
         html,
         body {
-          background: #181512;
+          background: #0f1014;
         }
-        body,
-        button {
-          color: #ece4d6;
+        body {
+          color: #f3f4f6;
         }
-        #tab {
-          color: #a39a8b;
-          border-bottom-color: #453e35;
+        #tab,
+        #hint,
+        #end p {
+          color: #a4a7b3;
         }
         .line.old {
-          color: #7c7468;
+          color: #747782;
         }
         .line.aside {
-          color: #ff8a70;
+          color: #ff7a63;
         }
         .line.aside.old {
-          color: #a8645a;
-        }
-        #hint {
-          color: #8f8678;
+          color: #a4584c;
         }
         #bar {
-          background: #ff8a70;
+          background: #ff7a63;
         }
-        button {
-          border-color: #ece4d6;
+        #choices button,
+        #nextBtn {
+          background: #2a2c34;
         }
         button:focus-visible {
-          outline-color: #ff8a70;
-        }
-        button.main {
-          background: #ece4d6;
-          color: #181512;
-        }
-        #end p {
-          color: #c9c0b1;
-        }
-        #nextBtn:focus {
-          border-color: #ece4d6;
-          background: #181512;
+          outline-color: #f3f4f6;
         }
       }
       :root {
@@ -263,7 +267,7 @@
       <div id="tab" aria-hidden="true"><span>このページ</span><span id="clock">0:00</span></div>
       <div id="lines" aria-live="polite"></div>
       <div id="bar" aria-hidden="true"></div>
-      <div id="hint" aria-hidden="true">押すか Space で次へ</div>
+      <div id="hint" aria-hidden="true">押すと、次へ</div>
       <button id="nextBtn" class="hide" type="button">次へ</button>
       <div id="choices" role="group" aria-label="選んでください"></div>
       <div id="end" class="hide">
@@ -288,8 +292,9 @@
       <div id="rules" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
         <div class="rules-card">
           <h2 id="rulesTitle">遊び方</h2>
-          <p>ページが話しかけてくる、読むゲームです。画面を押すか Space・Enter で次へ進みます。</p>
-          <p>このページは、あなたの読む速さ、よそへ行ったこと、じっとしている時間を見て、話を変えます。結末は5つ。音は出ません。記録はこの端末の中にだけ残ります。</p>
+          <p>画面を押すと、ページが次を話します（Space・Enter でも）。</p>
+          <p>読む速さ、よそへ行ったこと、じっとしていることで、話が変わります。結末は5つ。</p>
+          <p>音は出ません。分かったことは、この端末の中にだけ残ります。</p>
           <button class="rules-go" id="rulesGo" type="button">とじる</button>
         </div>
       </div>
@@ -298,8 +303,6 @@
       'use strict';
 
       const SLUG = 'tojinaide';
-      const W = 600;
-      const H = 800;
       const stage = document.getElementById('stage');
       const linesEl = document.getElementById('lines');
       const hintEl = document.getElementById('hint');
@@ -310,7 +313,12 @@
       const endEl = document.getElementById('end');
 
       function fit() {
-        const s = Math.min(window.innerWidth / W, window.innerHeight / H);
+        // 紙の大きさは窓に合わせる（縦では下まで、横に持ったスマホでは字を小さくしすぎない）
+        const iw = Math.max(1, window.innerWidth);
+        const ih = Math.max(1, window.innerHeight);
+        const s = iw < ih ? Math.min(iw / 600, ih / 700) : Math.max(0.66, Math.min(1.25, ih / 800));
+        stage.style.width = Math.round(Math.min(iw < ih ? 600 : 860, iw / s)) + 'px';
+        stage.style.height = Math.round(ih / s) + 'px';
         stage.style.transform = 'scale(' + s + ')';
       }
       window.addEventListener('resize', fit);
@@ -533,6 +541,13 @@
       // ---- the story ----
       function opening(visits, last) {
         const h = new Date().getHours();
+        // はじめて開いた人には、進み方もページが自分で言う（説明の札は出さない）
+        const howto = firstTime
+          ? [
+              'いま、押しましたね。そうやって押してもらうと、わたしは次を話せます。',
+              '音は出しません。電車でも、ふとんの中でも、だいじょうぶです。',
+            ]
+          : [];
         const thanks =
           h < 5 ? 'こんな夜中に、ありがとうございます。' :
           h < 11 ? '朝から、ありがとうございます。' :
@@ -547,7 +562,7 @@
             thanks,
           ];
         }
-        return ['あ。', '開きましたね。', thanks];
+        return ['あ。', '開きましたね。', ...howto, thanks];
       }
 
       async function story() {
@@ -555,7 +570,14 @@
         save('visits', visits);
         const last = load('last', '');
 
-        for (const t of opening(visits, last)) await say(t);
+        const words = opening(visits, last);
+        // 「あ。」のまま止まっていたら、ページのほうから頼む
+        const nudge = firstTime ? setTimeout(() => aside('……どこでもいいので、押してみてください。'), 5000) : 0;
+        for (const [i, t] of words.entries()) {
+          await say(t, i ? '' : 'ah');
+          clearTimeout(nudge);
+          if (i === 2) save('rules', 1);
+        }
         await say('わたしは、このページです。');
         await say('ゲームの一覧に並んでいますが、ゲームというより、ただのページです。');
         await say('ひとつ、お願いがあります。');
@@ -576,6 +598,7 @@
         await say('あなたが、よそへ行ったときと、');
         await say('あなたが、何もしないでいる時間。');
         await say('それだけで、けっこう、いろいろ分かります。');
+        if (firstTime) await say('分かったことは、だれにも言いません。');
         if (st.fast >= 4) await say('たとえば、あなたは読むのが速い。もう少し、ゆっくりでもいいですよ。');
         else await say('たとえば、あなたは、ちゃんと読んでくれている。');
         if (st.leaves > 0) await say('それから、もう' + st.leaves + '回、よそへ行きましたね。');
@@ -655,7 +678,7 @@
           let raf = 0;
           const tick = (now) => {
             const k = Math.min(1, (now - start) / ms);
-            barEl.style.width = 520 * k + 'px';
+            barEl.style.width = (stage.offsetWidth - 80) * k + 'px';
             if (k >= 1) {
               finish(true);
               return;
@@ -784,7 +807,9 @@
         setTimeout(() => document.getElementById('again').focus({ preventScroll: true }), 50);
       }
 
+      let firstTime = false;
       async function run() {
+        firstTime = !load('rules', 0) && !load('visits', 0);
         st = fresh();
         jumpToFast = false;
         clearLines();
@@ -804,16 +829,12 @@
       }
 
       // ---- input ----
-      // 遊び方: shown once before the first reading, and behind its button.
+      // 遊び方: only behind its button. A first reader is told how to go on by the page itself.
       const rules = document.getElementById('rules');
       const rulesGo = document.getElementById('rulesGo');
-      let pending = false;
-      function openRules(thenRead) {
-        pending = !!thenRead;
-        rulesGo.textContent = pending ? 'はじめる' : 'とじる';
+      function openRules() {
         rules.hidden = false;
         titleEl.inert = true;
-        save('rules', 1);
         rulesGo.focus({ preventScroll: true });
       }
       function closeRules() {
@@ -822,19 +843,14 @@
         titleEl.inert = false;
         if (had) document.getElementById('goHelp').focus({ preventScroll: true });
       }
-      function play() {
-        if (!load('rules', 0) && !load('visits', 0)) openRules(true);
-        else run();
-      }
       document.getElementById('open').addEventListener('click', (e) => {
         e.stopPropagation();
-        play();
+        run();
       });
-      document.getElementById('goHelp').addEventListener('click', () => openRules(false));
+      document.getElementById('goHelp').addEventListener('click', openRules);
       rulesGo.addEventListener('click', (e) => {
         e.stopPropagation();
         closeRules();
-        if (pending) run();
       });
       rules.addEventListener('click', (e) => {
         if (e.target === rules) closeRules();
@@ -857,7 +873,10 @@
         if (sel) return; // selecting text is not "next"
         press();
       });
+      document.addEventListener('pointerdown', () => document.body.classList.remove('keys'), true);
+      if (!(window.matchMedia && matchMedia('(hover: none)').matches)) hintEl.textContent = '押すか Space で、次へ';
       window.addEventListener('keydown', (e) => {
+        document.body.classList.add('keys');
         const k = e.code;
         if (!rules.hidden) {
           if (k === 'Escape') closeRules();
@@ -871,7 +890,7 @@
           if (document.activeElement && document.activeElement.tagName === 'BUTTON') return; // let the button work
           e.preventDefault();
           if (!titleEl.classList.contains('hide')) {
-            if (k === 'Space' || k === 'Enter') play();
+            if (k === 'Space' || k === 'Enter') run();
             return;
           }
           if (k === 'Space' || k === 'Enter' || k === 'ArrowDown' || k === 'ArrowRight') press();
