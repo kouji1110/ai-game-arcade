@@ -168,9 +168,9 @@ function layout() {
     oy = vh - foot - W * s;
     if (oy > 90) oy = 56 + (oy - 56) / 2;
   } else {
-    s = Math.min(vw / W, (vh - 56 - 78) / L);
+    s = Math.min(vw / W, (vh - 56 - 88) / L);
     const spare = vh - L * s;
-    foot = Math.max(78, Math.min(120, spare * 0.5));
+    foot = Math.max(88, Math.min(120, spare * 0.5));
     ox = (vw - W * s) / 2;
     oy = vh - foot - L * s;
   }

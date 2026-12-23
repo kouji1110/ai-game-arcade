@@ -139,7 +139,7 @@ button {
 #fell {
   grid-row: 1 / 3;
   min-width: 1.15em;
-  font-size: min(62px, calc(var(--foot, 100px) * 0.6));
+  font-size: min(62px, calc(var(--foot, 100px) * 0.54));
   color: #ffe500;
   transform-origin: 50% 80%;
   text-align: right;
