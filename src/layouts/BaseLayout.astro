@@ -47,6 +47,10 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
     <link rel="canonical" href={canonical} />
     <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME}の更新情報`} href={joinBase(base, 'feed.xml')} />
     <link rel="icon" type="image/svg+xml" href={joinBase(base, 'favicon.svg')} />
+    {/* On a phone's home screen. */}
+    <link rel="apple-touch-icon" href={joinBase(base, 'icon-180.png')} />
+    <link rel="manifest" href={joinBase(base, 'site.webmanifest')} />
+    <meta name="apple-mobile-web-app-title" content={SITE_NAME} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:title" content={fullTitle} />
