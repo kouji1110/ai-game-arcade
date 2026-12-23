@@ -32,6 +32,29 @@ describe('渋滞を消す1台', () => {
     for (const r of [good, floor]) expect(r.closest).toBeGreaterThan(0);
   });
 
+  it('is won by a slow hand that only does what the voice beside it says', () => {
+    for (const stage of STAGES as any[]) {
+      let cue = true;
+      let since = -9;
+      const said: boolean[] = [];
+      const { run, last } = drive(stage, (r) => {
+        const want = sim.coach(r, cue);
+        if (want !== cue && r.t - since > 1) [cue, since] = [want, r.t];
+        said.push(cue);
+        return said[Math.max(0, said.length - 1 - Math.round(0.8 / sim.DT))];
+      });
+      expect(last, stage.id).toBeLessThanOrEqual(plan(stage).limit);
+      expect(run.brakes, stage.id).toBe(0);
+    }
+  });
+
+  it('leaves the road clear when the hand comes off after the goal', () => {
+    for (const stage of STAGES as any[]) {
+      const { last } = drive(stage, (r) => (r.cars[r.me].at ? (null as any) : careful(r)));
+      expect(last, stage.id).toBeLessThanOrEqual(plan(stage).limit);
+    }
+  });
+
   it('cannot be won by one wait and then holding the pedal down', () => {
     for (const stage of [...STAGES.slice(0, 4), dailyStage('2026-12-25')]) {
       expect(drive(stage, careful).run.push).toBeLessThan(1);

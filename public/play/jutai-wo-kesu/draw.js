@@ -454,6 +454,53 @@ function back(g, p, car, mine, c) {
   }
 }
 
+/* ---------- the queue behind one car, from the side of the road (遊び方) ---------- */
+
+export function drawQueue(g, box, run, name, ink) {
+  const { x, y, w, h } = box;
+  const me = run.cars[run.me];
+  const road = y + 24;
+  g.textBaseline = 'middle';
+  g.textAlign = 'left';
+  g.fillStyle = ink;
+  g.font = `800 13px ${FONT}`;
+  g.fillText(name, x, y + 11);
+  g.textAlign = 'right';
+  g.fillText(`うしろで止まった車 ${run.stops}台`, x + w, y + 11);
+  g.textAlign = 'left';
+  g.save();
+  g.beginPath();
+  g.roundRect(x, road, w, h - 24, 10);
+  g.clip();
+  g.fillStyle = '#2c2733';
+  g.fillRect(x, road, w, h - 24);
+  // 230 m behind the yellow car and 70 m ahead of it.
+  const k = w / 300;
+  const X = (m) => x + (m - me.x + 230) * k;
+  const cy = road + (h - 24) / 2;
+  g.fillStyle = '#6a6272';
+  for (let m = Math.floor((me.x - 240) / 12) * 12; m < me.x + 80; m += 12) g.fillRect(X(m), road + h - 30, 5 * k, 2);
+  for (const c of run.cars) {
+    if (c.x < me.x - 245 || c.x > me.x + 80) continue;
+    const l = Math.max(9, 7 * k);
+    if (c.brake > 0) {
+      g.fillStyle = RED;
+      g.globalAlpha = 0.55;
+      g.beginPath();
+      g.arc(X(c.x), cy, l * 0.95, 0, 7);
+      g.fill();
+      g.globalAlpha = 1;
+    }
+    g.fillStyle = c === me ? HI : paint(c.no || 3);
+    g.fillRect(X(c.x) - l / 2, cy - l * 0.3, l, l * 0.6);
+    if (c.brake > 0) {
+      g.fillStyle = RED;
+      g.fillRect(X(c.x) - l / 2, cy - l * 0.3, 2.5, l * 0.6);
+    }
+  }
+  g.restore();
+}
+
 /* ---------- two evenings side by side ---------- */
 
 /**

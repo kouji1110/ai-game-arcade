@@ -1,0 +1,311 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { cover } from '../lib/nikki-draw';
+import { PAGE_COUNT } from '../lib/nikki';
+---
+
+<BaseLayout
+  title="あしたの人と、交換日記"
+  description="相手は、あなたの今日を、もう使いおわった人です。1日に1ページだけ、夜の11時57分にノートが入れかわります。あなたの答えや絵で、次の日のページが変わります。全部で14日。"
+>
+  <section class="nk" data-nikki>
+    <header class="nk-head">
+      <h1><span class="nw">あしたの人と、</span><span class="nw">交換日記</span></h1>
+      <p data-nk-lead>相手は、あなたの今日を、もう使いおわった人です。</p>
+    </header>
+
+    <div class="nk-cover" data-nk-cover>
+      <div class="nk-two" role="img" aria-label="同じ駅のベンチの絵が2つ。昼と、1日先の夜。どちらのベンチにも、同じ黄色いノートがある">
+        <span><svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMax slice" set:html={cover(false)} /><b>あなたの今日</b></span>
+        <span><svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMax slice" set:html={cover(true)} /><b>相手がいるところ</b></span>
+      </div>
+      <div class="nk-cover-say">
+        <p>1日に1ページだけ。あなたが答えると、夜の11時57分にノートが入れかわって、次の日に返事が来ます。全部で{PAGE_COUNT}日、1ページは2分ほど。</p>
+        <button type="button" class="btn btn-hi" data-nk-start>1日目をひらく</button>
+      </div>
+      <noscript><p>このページは、JavaScript を使って動きます。</p></noscript>
+    </div>
+
+    <article class="nk-page" data-nk-page hidden>
+      <div class="nk-left">
+        <p class="nk-day"><b class="num" data-nk-no></b><span data-nk-date></span></p>
+        <h2 tabindex="-1" data-nk-title></h2>
+        <p class="nk-gap" data-nk-gap hidden></p>
+        <div class="nk-words nk-reply" data-nk-reply></div>
+        <svg class="nk-pic" viewBox="0 0 600 360" aria-hidden="true" data-nk-pic></svg>
+        <div class="nk-words" data-nk-lines></div>
+        <p class="nk-sign">あしたさん</p>
+      </div>
+      <div class="nk-right" data-nk-ask></div>
+    </article>
+
+    <nav class="nk-pages" aria-label="ノートのページ" data-nk-nav hidden></nav>
+    <p class="nk-keep" data-nk-keep hidden>
+      <span>あなたの答えと絵は、このブラウザの中だけにあります。どこへも送りません。</span>
+      <button type="button" class="btn btn-quiet" data-nk-again hidden>新しいノートではじめる</button>
+    </p>
+  </section>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { FIELD, MAX_POINTS, NIKKI_KEY, PAGE_COUNT, answer, dateWords, openPage, parseBook, platformDay, turnsAt, waiting, type Answer, type Book, type Stroke } from '../lib/nikki';
+  import { COLORS, KAKUSHI, PAGES, answerWords, pageOf } from '../lib/nikki-pages';
+  import { doodle, inkOf } from '../lib/nikki-draw';
+
+  onPage('nikki', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-nikki]');
+    if (!root) return;
+    const $ = <T extends Element = HTMLElement>(name: string) => root.querySelector<T>(`[data-nk-${name}]`)!;
+    // ?at=2026-12-24T09:00 (Japan time) looks at another day, in a notebook of its own.
+    const asked = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.exec(new URLSearchParams(location.search).get('at') ?? '')?.[0];
+    const shift = asked ? Date.parse(`${asked}:00+09:00`) - Date.now() : 0;
+    const now = () => Date.now() + shift;
+    const store = asked ? 'sessionStorage' : 'localStorage';
+    let book: Book = [];
+    try { book = parseBook(window[store].getItem(NIKKI_KEY)); } catch { /* a private window: a notebook for this visit */ }
+    const save = () => { try { window[store].setItem(NIKKI_KEY, JSON.stringify(book)); } catch { /* fine */ } };
+
+    let shown = -1;
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text) e.textContent = text;
+      return e;
+    };
+    const button = (text: string, cls: string, act: () => void) => {
+      const b = el('button', cls, text);
+      b.type = 'button';
+      b.onclick = act;
+      return b;
+    };
+    const words = (box: Element, lines: readonly string[], marked?: readonly number[]) =>
+      box.replaceChildren(
+        ...lines.map((line, i) => {
+          const p = el('p');
+          if (marked?.includes(i)) p.append(el('mark', '', line[0]), line.slice(1));
+          else p.textContent = line;
+          return p;
+        }),
+      );
+
+    /* ---------- the right-hand page: the question, then what one answered ---------- */
+
+    const give = (a: Answer) => {
+      book = answer(book, platformDay(now()), a);
+      save();
+      render(book.length - 1);
+      const done = $('ask');
+      done.querySelector<HTMLElement>('[data-nk-done]')?.focus({ preventScroll: true });
+      done.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    };
+
+    const drawer = (box: HTMLElement, note: string) => {
+      const strokes: Stroke[] = [];
+      let line: Stroke | null = null;
+      const field = el('div', 'nk-field');
+      field.innerHTML = `<svg viewBox="0 0 ${FIELD.w} ${FIELD.h}" role="img" aria-label="絵をかく四角"></svg><p>${matchMedia('(pointer: coarse)').matches ? '「かきはじめる」を押すと、指でかけます' : 'ここに、マウスでかきます'}</p>`;
+      const svg = field.firstElementChild!;
+      const row = el('div', 'nk-row');
+      const coarse = matchMedia('(pointer: coarse)').matches;
+      const undo = button('1つ戻す', 'btn btn-quiet', () => { strokes.pop(); show(); });
+      const send = button('これをわたす', 'btn btn-hi', () => give(strokes));
+      const pen = button('かきはじめる', 'btn', () => {
+        const on = field.classList.toggle('on');
+        pen.textContent = on ? 'かきおわる' : 'つづきをかく';
+        if (on) field.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      });
+      pen.hidden = !coarse;
+      const show = () => {
+        svg.innerHTML = inkOf(line ? [...strokes, line] : strokes);
+        field.classList.toggle('has', strokes.length > 0 || Boolean(line));
+        undo.disabled = send.disabled = strokes.length === 0;
+      };
+      const at = (e: PointerEvent): [number, number] => {
+        const r = svg.getBoundingClientRect();
+        const put = (v: number, max: number) => Math.round(Math.min(max, Math.max(0, v * max)));
+        return [put((e.clientX - r.left) / r.width, FIELD.w), put((e.clientY - r.top) / r.height, FIELD.h)];
+      };
+      field.addEventListener('pointerdown', (e) => {
+        if (e.button || (e.pointerType === 'touch' && !field.classList.contains('on'))) return;
+        e.preventDefault();
+        field.setPointerCapture(e.pointerId);
+        line = at(e);
+        show();
+      });
+      field.addEventListener('pointermove', (e) => {
+        if (!line) return;
+        const [x, y] = at(e);
+        if (Math.hypot(x - line.at(-2)!, y - line.at(-1)!) < 5) return;
+        if (strokes.reduce((n, s) => n + s.length, line.length) / 2 >= MAX_POINTS) return;
+        line.push(x, y);
+        show();
+      });
+      const end = () => { if (line) strokes.push(line); line = null; show(); };
+      field.addEventListener('pointerup', end);
+      field.addEventListener('pointercancel', end);
+      row.append(pen, undo, send);
+      box.append(field, el('p', 'nk-note', note), row);
+      show();
+    };
+
+    const question = (box: HTMLElement, i: number) => {
+      const { ask } = PAGES[i];
+      box.append(el('p', 'nk-who', 'あなたの番です'), el('h3', '', ask.q));
+      if (ask.type === 'draw') return drawer(box, ask.note);
+      if (ask.type === 'pick') {
+        const colours = i === 4;
+        const list = el('div', colours ? 'nk-picks nk-colours' : 'nk-picks');
+        ask.options.forEach((text, k) => {
+          const b = button(text, 'nk-pick', () => give(k));
+          if (colours) {
+            const dot = el('i');
+            dot.style.background = COLORS[k].hex;
+            b.prepend(dot);
+          }
+          list.append(b);
+        });
+        box.append(list);
+        if (ask.note) box.append(el('p', 'nk-note', ask.note));
+        return;
+      }
+      const form = el('form', 'nk-write');
+      const input = el('textarea');
+      input.rows = 2;
+      input.maxLength = ask.max;
+      input.placeholder = ask.hint;
+      input.setAttribute('aria-label', ask.q);
+      const send = el('button', 'btn btn-hi', 'これをわたす');
+      const check = () => (send.disabled = !input.value.trim());
+      input.oninput = check;
+      form.onsubmit = (e) => { e.preventDefault(); if (input.value.trim()) give(input.value.replace(/\s+/g, ' ').trim()); };
+      if (ask.ideas) {
+        const ideas = el('div', 'nk-ideas');
+        ask.ideas.forEach((t) => ideas.append(button(t, 'chip', () => { input.value = t; check(); })));
+        form.append(ideas);
+      }
+      form.append(input, send);
+      check();
+      box.append(form);
+    };
+
+    const answered = (box: HTMLElement, i: number) => {
+      const { a } = book[i];
+      box.append(el('p', 'nk-who', 'あなたの答え'), el('h3', 'nk-q', PAGES[i].ask.q));
+      if (Array.isArray(a)) {
+        const field = el('div', 'nk-field has');
+        field.innerHTML = `<svg viewBox="0 0 ${FIELD.w} ${FIELD.h}" role="img" aria-label="あなたがかいた絵">${inkOf(a)}</svg>`;
+        box.append(field);
+      } else {
+        const p = el('p', 'nk-answer', answerWords(i, a));
+        if (i === 4 && typeof a === 'number') {
+          const dot = el('i');
+          dot.style.background = COLORS[a].hex;
+          p.prepend(dot);
+        }
+        box.append(p);
+      }
+      const after = a === undefined ? undefined : PAGES[i].after?.(a);
+      if (after) {
+        const p = el('p', 'nk-after', after);
+        p.tabIndex = -1;
+        p.dataset.nkDone = '';
+        box.append(p);
+        if (i === 5 && typeof a === 'number') {
+          const [page] = KAKUSHI[a];
+          box.append(button(`${page + 1}日目のページを見る`, 'btn btn-hi', () => { render(page); toTop(); }));
+        }
+      }
+      if (i !== book.length - 1) return;
+      const next = el('p', 'nk-next');
+      next.tabIndex = -1;
+      next.dataset.nkNext = '';
+      if (!after) next.dataset.nkDone = '';
+      box.append(next);
+      tick();
+    };
+
+    /* ---------- the page ---------- */
+
+    const toTop = () => {
+      $('page').scrollIntoView({ block: 'start' });
+      $('title').focus({ preventScroll: true });
+    };
+    function render(i: number) {
+      shown = i;
+      $('cover').hidden = true;
+      for (const name of ['page', 'nav', 'keep']) $(name).hidden = false;
+      $('lead').textContent = `1日に1ページ。全部で${PAGE_COUNT}日です。`;
+      const { reply, lines, gap } = pageOf(book, i);
+      $('no').textContent = `${i + 1}日目`;
+      $('date').textContent = dateWords(book[i].d);
+      $('title').textContent = PAGES[i].title;
+      $('gap').hidden = gap < 1;
+      $('gap').textContent = `ノートは、${gap}日お休みでした。ベンチは、毎晩ふいておきました。`;
+      const told = book[5]?.on ? KAKUSHI.findIndex(([page]) => page === i) : -1;
+      words($('reply'), reply);
+      words($('lines'), lines, told < 0 ? undefined : [...PAGES[5].ask.type === 'pick' ? PAGES[5].ask.options[told] : ''].map((_c, k) => KAKUSHI[told][1] + k));
+      $('pic').innerHTML = doodle(book, i);
+      const box = $('ask');
+      box.replaceChildren();
+      box.classList.toggle('open', !book[i].on);
+      if (book[i].on) answered(box, i);
+      else question(box, i);
+      $('nav').replaceChildren(
+        ...PAGES.map((_p, k) => {
+          const b = button(String(k + 1), 'num', () => { render(k); toTop(); });
+          b.setAttribute('aria-label', k < book.length ? `${k + 1}日目を読む` : `${k + 1}日目（まだ来ていません）`);
+          b.disabled = k >= book.length;
+          if (k === i) b.setAttribute('aria-current', 'page');
+          return b;
+        }),
+      );
+      $('again').hidden = waiting(book, platformDay(now())) !== 'done';
+    }
+
+    function tick() {
+      const next = root!.querySelector<HTMLElement>('[data-nk-next]');
+      if (!next) return;
+      const state = waiting(book, platformDay(now()));
+      if (state === 'done') {
+        next.textContent = 'ノートは、これでいっぱいです。下の数字から、いつでも読みかえせます。';
+        return;
+      }
+      if (state === 'new') {
+        if (next.querySelector('button')) return;
+        next.replaceChildren('ノートが、入れかわりました。', button(`${book.length + 1}日目をひらく`, 'btn btn-hi', turn));
+        return;
+      }
+      const left = Math.max(1, Math.ceil((turnsAt(now()) - now()) / 60_000));
+      const text = `ノートは、ベンチに置きました。次のページは、今夜11時57分に来ます。あと${left >= 60 ? `${Math.floor(left / 60)}時間` : ''}${left % 60}分。`;
+      if (next.textContent !== text) next.textContent = text;
+    }
+    function turn() {
+      book = openPage(book, platformDay(now()));
+      save();
+      render(book.length - 1);
+      toTop();
+    }
+
+    $('start').onclick = turn;
+    let sure = false;
+    $('again').onclick = () => {
+      if (!sure) {
+        sure = true;
+        $('again').textContent = 'いまのノートは消えます。はじめますか';
+        return;
+      }
+      sure = false;
+      $('again').textContent = '新しいノートではじめる';
+      book = [];
+      turn();
+    };
+    if (book.length) {
+      const next = openPage(book, platformDay(now()));
+      if (next !== book) { book = next; save(); }
+      render(book.length - 1);
+    }
+    const timer = setInterval(() => { if (shown === book.length - 1) tick(); }, 5000);
+    signal.addEventListener('abort', () => clearInterval(timer));
+  });
+</script>

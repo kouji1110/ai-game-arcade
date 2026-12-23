@@ -1,0 +1,38 @@
+---
+import { joinBase } from '../lib/paths';
+import { doodle } from '../lib/nikki-draw';
+/** The way to 「あしたの人と、交換日記」 on the home page. For somebody keeping one it says whether a page has come. */
+---
+
+<a class="nk-link" href={joinBase(import.meta.env.BASE_URL, 'nikki/')} data-nk-link>
+  <svg viewBox="0 0 600 360" aria-hidden="true" set:html={doodle([], 0)} />
+  <span>
+    <small data-nk-small>1日に1ページ。相手は、1日先にいます</small>
+    <strong data-nk-strong>あしたの人と、交換日記</strong>
+  </span>
+  <em data-nk-em>ひらく</em>
+</a>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { NIKKI_KEY, parseBook, platformDay, waiting } from '../lib/nikki';
+
+  onPage('nikki-link', () => {
+    const link = document.querySelector<HTMLElement>('[data-nk-link]');
+    if (!link) return;
+    try {
+      const book = parseBook(localStorage.getItem(NIKKI_KEY));
+      const state = waiting(book, platformDay(Date.now()));
+      if (state === 'none') return;
+      const put = (small: string, strong: string, em: string) =>
+        [['small', small], ['strong', strong], ['em', em]].forEach(([k, t]) => (link.querySelector(`[data-nk-${k}]`)!.textContent = t));
+      link.classList.toggle('has', state === 'new' || state === 'open');
+      if (state === 'new') put('あしたの人から', `${book.length + 1}日目のページが来ています`, '読む');
+      else if (state === 'open') put('あしたの人が、答えを待っています', `${book.length}日目のページ`, '答える');
+      else if (state === 'later') put('あしたの人と、交換日記', `${book.length + 1}日目は、今夜11時57分に来ます`, '読みかえす');
+      else put('あしたの人と、交換日記', '14日ぶん、読みかえせます', '読みかえす');
+    } catch {
+      /* the plain way in stays */
+    }
+  });
+</script>

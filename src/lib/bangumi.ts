@@ -114,6 +114,9 @@ export function showsOf(ymd: string, guide: Guide): Show[] {
     out.push({ min: 0, len: 1440, ch: 'play', title: `今日の1問「${puzzle.title}」`, note, href: puzzle.href, pick: true });
   }
 
+  // The clock of the station runs 3 minutes fast (/nikki/).
+  out.push({ min: at(23, 57), len: 3, ch: 'read', title: 'あしたの人と、交換日記', note: 'ノートが入れかわる3分間。答えた人にだけ、次のページが来る', href: `${base}nikki/`, pick: true, mark: ymd === '2026-12-23' ? '新' : undefined });
+
   const issue = Math.round((start - midnight(FIRST_DAY)) / 86_400) + 1;
   if (issue >= 1 && issue <= DAYS) {
     out.push({

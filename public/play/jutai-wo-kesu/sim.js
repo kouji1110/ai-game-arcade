@@ -122,7 +122,10 @@ export function step(run, pedal) {
     }
   }
   merge(run);
-  if (run.log && run.t >= run.log.length * LOG) run.log.push(cars.map((c) => [c.no, c.x, c.v]));
+  if (run.log && run.t >= run.log.length * LOG) {
+    run.log.push(cars.map((c) => [c.no, c.x, c.v]));
+    run.stopLog.push(run.stops);
+  }
   return run;
 }
 
@@ -161,6 +164,23 @@ function merge(run) {
   run.cars.splice(run.me, 0, { ...front, x: me.x + gap * 0.42 + CAR, v, a: 0, seen: [], k: 0, at: 0, stops: 0, stopped: false, wait: 0, head: HEAD, lag: 1.2, no: -99 - run.joined });
   run.me++;
   run.events.push({ type: 'join' });
+}
+
+/** Room to the car in front that is worth keeping, in metres: nearer brakes soon, farther lets cars in. */
+export const GOOD = [25, 75];
+export const gapOf = (run) => run.cars[run.me - 1].x - run.cars[run.me].x - CAR;
+
+/**
+ * What somebody sitting beside you would say on the first road: true = press, false = let go.
+ * It looks at the five cars ahead and keeps about 50 m. `was` is what it said last: it changes
+ * its mind only when it is clearly wrong, so that a hand can follow.
+ */
+export function coach(run, was) {
+  const me = run.cars[run.me];
+  const ahead = run.cars.slice(Math.max(0, run.me - 5), run.me);
+  const mean = ahead.reduce((a, c) => a + c.v, 0) / ahead.length;
+  const short = mean + (gapOf(run) - 50) * 0.12 - me.v;
+  return was ? short > -1.2 : short > 1.2;
 }
 
 export const done = (run) => run.cars.every((c) => c.at);

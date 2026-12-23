@@ -35,7 +35,7 @@ button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
 #app { position: fixed; inset: 0; }
 #view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .screen { position: absolute; inset: 0; display: none; }
-#app[data-screen='title'] #title, #app[data-screen='play'] #play, #app[data-screen='end'] #end { display: flex; }
+#app[data-screen='title'] #title, #app[data-screen='rules'] #rules, #app[data-screen='play'] #play, #app[data-screen='end'] #end { display: flex; }
 
 .btn {
   min-height: 52px;
@@ -47,6 +47,7 @@ button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
   font-weight: 800;
 }
 .btn.main { background: var(--hi); }
+.btn.quiet { background: #0f1014; color: #fff; }
 .btn:active { transform: translateY(1px); }
 
 #title { flex-direction: column; justify-content: space-between; padding: max(22px, env(safe-area-inset-top)) 22px max(20px, env(safe-area-inset-bottom)); }
@@ -74,20 +75,32 @@ button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
 .icon { width: 44px; height: 44px; border-radius: 50%; background: #0f1014; color: #fff; flex: none; display: grid; place-items: center; }
 .icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 #sound[aria-pressed='true'] .off, #sound[aria-pressed='false'] .on { display: none; }
-.clock { flex: 1; min-width: 0; min-height: 44px; border-radius: 22px; background: #0f1014; padding: 4px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.clock span { font-size: 13px; line-height: 1.3; }
+.clock { flex: 1; min-width: 0; min-height: 48px; border-radius: 24px; background: #0f1014; padding: 4px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.clock span { font-size: 13px; line-height: 1.25; }
+.clock i { font-style: normal; font-size: 13px; }
+.clock .stops { white-space: nowrap; }
+.clock .stops b { font-size: 17px; }
+.clock .stops i { display: block; color: #ffe500; }
+.clock .time { flex: none; display: flex; align-items: center; gap: 8px; }
 .clock b { font-size: 24px; line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; flex: none; }
 .clock b.late { color: #ff8a7a; }
 .say { align-self: center; margin-top: 8px; padding: 6px 16px; border-radius: 16px; background: #fff; color: #0f1014; font-size: 14px; line-height: 1.45; text-align: center; max-width: min(92%, 520px); }
 .say:empty { display: none; }
 .say.red { background: #d92c20; color: #fff; }
+.gauge { position: absolute; left: 14px; right: 14px; top: calc(52% - 24px); height: 26px; border-radius: 13px; display: flex; align-items: center; font-size: 13px; line-height: 1; text-align: center; background: linear-gradient(90deg, #d92c20 25%, #a3962a 25% 75%, #4a5570 75%); }
+.gauge.ok { background: linear-gradient(90deg, #d92c20 25%, #ffe500 25% 75%, #4a5570 75%); }
+.gauge[hidden] { display: none; }
+.gauge span { width: 25%; }
+.gauge .good { width: 50%; color: #0f1014; }
+.gauge i { position: absolute; top: -6px; width: 8px; height: 34px; margin-left: -6px; border-radius: 6px; background: #fff; border: 2px solid #0f1014; box-sizing: content-box; }
 .pedal { position: absolute; left: 0; right: 0; bottom: max(10px, env(safe-area-inset-bottom)); text-align: center; font-size: 14px; font-weight: 800; }
 .pedal span { display: inline-block; min-width: 210px; padding: 9px 20px; border-radius: 999px; background: #0f1014; color: #fff; }
 .pedal.on span { background: var(--hi); color: #0f1014; }
 .pedal.brake span { background: #d92c20; color: #fff; }
+.pedal.coach span { min-width: 260px; font-size: 24px; line-height: 1.4; font-weight: 900; }
 .pedal:empty { display: none; }
 
-#end { align-items: center; justify-content: center; padding: 12px; overflow: hidden; }
+#rules, #end { align-items: center; justify-content: center; padding: 12px; overflow: hidden; }
 .sheet { width: 100%; max-width: 620px; max-height: 100%; background: var(--card); color: var(--text); border-radius: 24px; padding: 20px 20px 18px; display: flex; flex-direction: column; }
 .place { font-size: 13px; color: var(--sub); }
 .sheet h2 { font-size: clamp(23px, 6.4vmin, 30px); line-height: 1.25; font-weight: 900; margin-top: 2px; }
@@ -95,6 +108,11 @@ button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
 .story { font-size: 15px; margin-top: 6px; }
 #chart { width: 100%; flex: 0 1 300px; min-height: 120px; height: 300px; margin-top: 12px; display: block; }
 .fact { font-size: 13px; line-height: 1.6; color: var(--sub); margin-top: 8px; }
+#demo { width: 100%; height: 150px; margin-top: 12px; display: block; flex: none; }
+.ways { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: w; display: grid; gap: 10px; font-size: 14px; line-height: 1.55; font-weight: 500; }
+.ways li { counter-increment: w; position: relative; padding-left: 36px; }
+.ways li::before { content: counter(w); position: absolute; left: 0; top: 0; width: 25px; height: 25px; border-radius: 50%; background: var(--hi); color: #0f1014; font-weight: 900; text-align: center; line-height: 25px; }
+.ways b { display: block; font-size: 15px; font-weight: 800; }
 .row { display: flex; gap: 8px; margin-top: 14px; }
 .row .btn { flex: 1; padding: 10px 8px; background: var(--soft); color: var(--text); }
 .row .btn.main { background: var(--hi); color: #0f1014; }
@@ -105,10 +123,16 @@ button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
   .clock { max-width: 460px; }
   #play .bar #sound { margin-left: auto; }
   .pedal { right: 46%; }
+  .gauge { right: calc(46% + 14px); top: auto; bottom: 84px; }
 }
 @media (max-height: 480px) {
   .pedal { left: 54%; right: 0; }
   .pedal span { padding: 6px 18px; font-size: 13px; }
+  .pedal.coach span { font-size: 19px; }
+  .gauge { bottom: 14px; }
+  #demo { height: 92px; margin-top: 6px; }
+  .ways { gap: 4px; margin-top: 6px; font-size: 13px; line-height: 1.4; }
+  .ways b { font-size: 14px; }
   #title { padding: 12px 18px; }
   #title h1 { font-size: 40px; }
   #title .lead { font-size: 14px; margin-top: 6px; }

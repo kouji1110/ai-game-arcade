@@ -11,6 +11,7 @@ import { publishedArtworks } from '../lib/artworks';
 import ArtFrame from '../components/ArtFrame.astro';
 import FilmRow from '../components/FilmRow.astro';
 import Season from '../components/Season.astro';
+import NikkiLink from '../components/NikkiLink.astro';
 import NanpunLink from '../components/NanpunLink.astro';
 import ShinbunLink from '../components/ShinbunLink.astro';
 import BangumiLink from '../components/BangumiLink.astro';
@@ -101,6 +102,7 @@ const recent = newestWorks(
     ...allArtworks.map((a) => ({ kind: 'ギャラリー', title: a.data.title, href: artworkPath(base, a.id), at: a.data.publishedAt })),
     ...publishedUso().map((u) => ({ kind: 'うそさがし', title: u.title, href: usoPath(base, u.slug), at: jstDayStart(u.publishedAt) })),
     { kind: 'ラジオ', title: 'となり町ラジオ', href: radioPath(base), at: new Date('2026-12-22T15:30:00+09:00') },
+    { kind: '毎日の読みもの', title: 'あしたの人と、交換日記', href: joinBase(base, 'nikki/'), at: new Date('2026-12-23T13:05:00+09:00') },
     { kind: 'これからのこと', title: '番組表', href: bangumiPath(base), at: new Date('2026-12-23T12:20:00+09:00') },
     { kind: 'えらぶページ', title: 'いま、何分ありますか', href: joinBase(base, 'nanpun/'), at: new Date('2026-12-23T09:15:00+09:00') },
     { kind: '町の地図', title: '3番バスに乗る', href: joinBase(base, 'machi/bus/'), at: new Date('2026-12-23T08:20:00+09:00') },
@@ -209,6 +211,7 @@ const youLives = lifePeople.map((p) => ({
     }
   </section>
 
+  <NikkiLink />
   <NanpunLink />
   <FavStrip games={games} />
   <ShinbunLink />

@@ -62,8 +62,9 @@ export function plan(stage) {
   return { run, last, me: run.cars[run.me].at, limit: Math.floor(last - NEED) };
 }
 
-/** Keeps where every car was, twice a second, for the drawing on the result screen. */
+/** Keeps where every car was and how many had stopped, twice a second, for the drawing on the result screen. */
 export function record(run) {
   run.log = [];
+  run.stopLog = [];
   return run;
 }

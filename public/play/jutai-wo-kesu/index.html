@@ -12,21 +12,38 @@
 
       <section class="screen" id="title" aria-label="はじめの画面">
         <h1>渋滞を<br />消す1台</h1>
-        <p class="lead">早めにはなして、ブレーキを踏まない。<br />それだけで、うしろの渋滞が消えていく。</p>
+        <p class="lead">押すと進む。はなすと、ゆっくりになる。<br />ブレーキを踏まずに、うしろの24台を助ける。</p>
         <div class="menu">
           <button class="btn main" id="go"></button>
           <button class="btn" id="daily"></button>
+          <button class="btn quiet" id="how">遊び方</button>
           <div class="roads" id="roads" role="group" aria-label="道をえらぶ"></div>
+        </div>
+      </section>
+
+      <section class="screen" id="rules" aria-label="遊び方">
+        <div class="sheet">
+          <h2>あなたは、黄色い車</h2>
+          <canvas id="demo" role="img" aria-label="上は、すぐブレーキを踏む車。うしろの車がつぎつぎ止まる。下は、早めにはなす車。うしろの車はほとんど止まらない"></canvas>
+          <ol class="ways">
+            <li><b>押すと進む。はなすと、ゆっくりになる。</b><span id="handWord"></span></li>
+            <li><b>前がつまってきたら、早めにはなす。</b>近づきすぎると、車が勝手にブレーキを踏んで、うしろがつぎつぎ止まります。</li>
+            <li><b>いちばんうしろの車が、まにあえば勝ち。</b>1本目は「押す」「はなす」を、となりの人が教えます。</li>
+          </ol>
+          <div class="row"><button class="btn main" id="ready"></button></div>
         </div>
       </section>
 
       <section class="screen" id="play" aria-label="走っているところ">
         <header class="bar">
           <button class="icon" id="quit" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
-          <p class="clock"><span id="who"></span><b id="left"></b></p>
+          <p class="clock"><span class="stops">止まった車 <b id="stops"></b><i id="usual"></i></span><span class="time"><i>のこり</i><b id="left"></b></span></p>
           <button class="icon" id="sound" aria-pressed="true" aria-label="音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg></button>
         </header>
         <p class="say" id="say" role="status" aria-live="polite"></p>
+        <div class="gauge" id="gauge" aria-hidden="true">
+          <span>近い</span><span class="good">ちょうどいい</span><span>あけすぎ</span><i id="needle"></i>
+        </div>
         <p class="pedal" id="pedal" aria-hidden="true"></p>
       </section>
 

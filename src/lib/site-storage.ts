@@ -15,6 +15,7 @@ import { MACHI_KEY } from './machi';
 import { BOX_KEY } from './radio/box';
 import { HEARD_KEY } from './radio/serial';
 import { SHINBUN_KEY } from './shinbun';
+import { NIKKI_KEY } from './nikki';
 
 /**
  * What this site keeps in the visitor's browser.
@@ -27,7 +28,7 @@ import { SHINBUN_KEY } from './shinbun';
  * - tools: what a tool keeps, such as a draft text the steps and measured times of 「何時に始めればいい？」, or the children and amounts of 「お年玉、ぜんぶでいくら？」, the room and sleepers of 「その部屋に、何人ねられる？」, the box and paper sizes of 「この紙で、包める？」, the place and best count of 「初日の出を、2回見る」 (`tool:<slug>:<name>`)
  * - votes: 約束帳の予想 (`aga-voter`, `aga-votes`), the votes in となり町日報 (`aga-shinbun`) and the daily puzzles already counted (`aga-solved`)
  * - reader: the reading settings and しおり of 小説 (`aga-reader`, `aga-shiori`), the
- *   list behind the 新着 marks (`aga-seen`), the parts of time-of-day stories already read (`aga-hours`), the しおり of いくつもの一生 (`aga-lives`) and the site-wide text size (`aga-textsize`) the day the home page's 「あなたの続き」 was put away (`aga-you-hide`) and the favourite games (`aga-favs`) and the birth year given to いくつもの一生's 「あなたの一生と並べる」 (`aga-born`), and the answer picked in 今日の1人 (`aga-today-life`), and how far each うそさがし was solved (`aga-uso`), and where a film was left (`aga-film`), and the pages opened, for the marks on 町の地図 (`aga-machi`), and the last episode heard of つづきの電話 (`aga-tsuzuki`), and the part last heard of the radio's long programme (`aga-hako`)
+ *   list behind the 新着 marks (`aga-seen`), the parts of time-of-day stories already read (`aga-hours`), the しおり of いくつもの一生 (`aga-lives`) and the site-wide text size (`aga-textsize`) the day the home page's 「あなたの続き」 was put away (`aga-you-hide`) and the favourite games (`aga-favs`) and the birth year given to いくつもの一生's 「あなたの一生と並べる」 (`aga-born`), and the answer picked in 今日の1人 (`aga-today-life`), and how far each うそさがし was solved (`aga-uso`), and where a film was left (`aga-film`), and the pages opened, for the marks on 町の地図 (`aga-machi`), and the last episode heard of つづきの電話 (`aga-tsuzuki`), and the part last heard of the radio's long programme (`aga-hako`), and the answers and drawings of あしたの人と、交換日記 (`aga-nikki`)
  */
 export const READER_KEY = 'aga-reader';
 /** Set to `large` by the 「文字を大きく」 button in the header. */
@@ -50,7 +51,7 @@ export function siteStorage(keys: readonly string[], slugs: readonly string[]): 
     if (key.startsWith(RECORD_PREFIX)) result.records.push(key);
     else if (key.startsWith(TOOL_PREFIX)) result.tools.push(key);
     else if (key === VOTER_KEY || key === VOTES_KEY || key === SOLVED_KEY || key === SHINBUN_KEY) result.votes.push(key);
-    else if (key === READER_KEY || key === TEXT_SIZE_KEY || key === SHIORI_KEY || key === SEEN_KEY || key === HOURS_KEY || key === LIFE_SHIORI_KEY || key === YOU_HIDE_KEY || key === FAV_KEY || key === BORN_KEY || key === TODAY_LIFE_KEY || key === USO_KEY || key === FILM_KEY || key === MACHI_KEY || key === HEARD_KEY || key === BOX_KEY) result.reader.push(key);
+    else if (key === READER_KEY || key === TEXT_SIZE_KEY || key === SHIORI_KEY || key === SEEN_KEY || key === HOURS_KEY || key === LIFE_SHIORI_KEY || key === YOU_HIDE_KEY || key === FAV_KEY || key === BORN_KEY || key === TODAY_LIFE_KEY || key === USO_KEY || key === FILM_KEY || key === MACHI_KEY || key === HEARD_KEY || key === BOX_KEY || key === NIKKI_KEY) result.reader.push(key);
     else if (slugs.some((slug) => key.startsWith(`${slug}:`) || key.startsWith(`${slug}-`))) result.saves.push(key);
   }
   return result;

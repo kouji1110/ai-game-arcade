@@ -51,10 +51,12 @@ describe('swipes on a phone scroll the page', () => {
     }
   });
 
-  it('blocks touch gestures only on the open game layer', () => {
+  it('blocks touch gestures only on the open game layer, and on the drawing field of /nikki/ while drawing', () => {
+    const ALLOWED = ['src/styles/game-play.css', 'src/styles/nikki.css'];
+    expect(read('src/styles/nikki.css')).toMatch(/\.nk-field\.on\s*\{[^}]*touch-action:\s*none/);
     for (const file of sources) {
       const found = [...read(file).matchAll(/touch-action:\s*none/g)].length;
-      expect(found, file).toBe(file === 'src/styles/game-play.css' ? 1 : 0);
+      expect(found, file).toBe(ALLOWED.includes(file) ? 1 : 0);
     }
   });
 

@@ -165,6 +165,11 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 
 - Sunrise at a sea horizon for any day, place and eye height (`src/lib/hinode.ts`, checked against almanac times in `tests/hinode.test.ts`); the two scenes run in real time on the same numbers. Until noon on 1 January it opens on New Year's Day, after that on tomorrow, and while the sun is coming up over Japan the map is live. Keep the warning about not staring at the sun. `?at=2027-01-01T06:50` shows another moment.
 
+## あしたの人と、交換日記 (`/nikki/`)
+
+- One page a day for 14 days, counted from the day each visitor starts, from somebody who has already lived the reader's today (`src/lib/nikki-pages.ts`, rules in `nikki.ts`, pictures in `nikki-draw.ts`). The day turns at 23:57, because the station clock runs 3 minutes fast. Answers and drawings stay in the browser (`aga-nikki`): do not reorder pages or options, a notebook under way holds their numbers.
+- The writer never says what will happen to the reader (no weather, no results), only the moon, the sunset and the station. The first letters of pages 1–4 hide the four things of page 6, which are used again on page 13; do not tell this on any other page. `/nikki/?at=2026-12-24T09:00` keeps a separate notebook for trying other days.
+
 ## 番組表 (`/bangumi/`)
 
 - The site's own hours, laid out like a newspaper's television page, for today and ten days on (`showsOf` in `src/lib/bangumi.ts`): anything new that starts or changes at a set time gets a few lines there, and `pick: true` puts it among the large cards and in 「このあと」 on the home page. Blurbs never tell: no hint for the telephone story, not where the tortoise is or how far he gets, nothing the newspaper's readers still vote on. A blurb has to read right both the day before and while the thing is on. `/bangumi/?at=2026-12-31T23:40` shows another moment.

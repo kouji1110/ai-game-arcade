@@ -72,6 +72,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'page:machi/dekiru-made', min: 2, feel: 'watch', say: { hitori: '空き地に、町が建っていきます。', kodomo: '「いま、なにが建った？」と聞きながら見ます。' } },
   { ref: 'page:kane', min: 2, feel: 'touch', say: { hitori: '1回つくと、小さな煩悩が1つ。手ばなすか、持っておくか。', kodomo: '丸太を引いて、はなすとゴーンと鳴ります。', futari: '1人1回。出てきた煩悩を手ばなすかどうかは、相手が決めます。', minna: '1人1回ずつ。出てきた煩悩は、声に出して読みます。' } },
   { ref: 'page:radio/hako', min: 15, feel: 'watch', say: { hitori: '50通のおたよりを、新しいほうから。ながら聞きに向いています。', futari: 'クイズは、答えが先に出ます。問題を当てっこしながら聞きます。' } },
+  { ref: 'page:nikki', min: 3, feel: 'read', say: { hitori: '1日先にいる人から、1ページ。返事は、あした読めます。', futari: '答えは相談して1つに。あした、またいっしょに開きます。', kodomo: 'かいた生きものが、次の日から長ぐつで歩きます。' } },
   { ref: 'page:shinbun', min: 2, feel: 'read', say: { hitori: '町の一面を読んで、つづきを投票で決めます。', minna: '1人が記事を読みあげて、投票は手をあげて決めます。' } },
   // ---- さわる絵
   { ref: 'art:kumori-garasu', min: 2, feel: 'touch', say: { hitori: 'くもった窓に、指で何か描きます。すぐにまたくもります。', kodomo: '「絵にさわる」を押して、指でおえかき。すぐにくもります。', futari: '1人が指で描いて、くもる前にもう1人が当てます。', minna: '指で描いて、くもる前に当ててもらいます。当てた人が、次に描く人。' } },

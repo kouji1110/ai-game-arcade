@@ -43,7 +43,7 @@ describe('番組表', () => {
   });
 
   it('looks over midnight for what comes next', () => {
-    const next = comingUp(Date.parse('2026-12-23T23:50:00+09:00'), guide, 3);
+    const next = comingUp(Date.parse('2026-12-23T23:58:00+09:00'), guide, 3);
     expect(next).toHaveLength(3);
     expect(next.every((n) => n.ymd === '2026-12-24')).toBe(true);
     expect(nowIn(Date.parse('2026-12-23T23:50:00+09:00'))).toEqual({ ymd: '2026-12-23', min: 1430 });

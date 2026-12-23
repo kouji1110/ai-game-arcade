@@ -1,6 +1,6 @@
-import { DT, PUSH, WIDE, createRun, done, step } from './sim.js';
+import { DT, GOOD, PUSH, WIDE, coach, createRun, done, gapOf, step } from './sim.js';
 import { STAGES, dailyStage, plan, record } from './stages.js';
-import { drawMap, drawRoad, drawTraces, makeScene } from './draw.js';
+import { drawMap, drawQueue, drawRoad, drawTraces, makeScene } from './draw.js';
 
 const SLUG = 'jutai-wo-kesu';
 const $ = (id) => document.getElementById(id);
@@ -105,14 +105,26 @@ function say(text, seconds = 3.5, red = false) {
   sayUntil = run ? run.t + seconds : 0;
 }
 
-/** Lessons of the first road, each said once when it first matters. */
+/** Said on the first road, each once, when it first matters. The pressing itself is told by the coach. */
 const HINTS = [
-  { id: 'gas', when: () => run.t > 5, text: touch ? '画面を押しているあいだ、アクセル' : 'スペースキーか、マウスで押しているあいだ、アクセル', long: 5 },
-  { id: 'off', when: () => run.t > 9.5, text: 'はなすと、ブレーキなしで、だんだんゆっくりになる', long: 4.5 },
-  { id: 'look', when: () => run.cars.slice(1, run.me - 1).some((c) => c.brake > 0) && run.t > 12, text: '前のほうで赤いランプ。早めにはなして、間をあけておく', long: 5 },
-  { id: 'keep', when: () => run.t > 26, text: 'すぐ前の車が止まっても、あなたは止まらなければ勝ち', long: 5 },
+  { id: 'look', when: () => run.cars.slice(1, run.me - 1).some((c) => c.brake > 0) && run.t > 6, text: '前で赤いランプ。止まる波が、こっちへ来る', long: 4 },
+  { id: 'keep', when: () => run.t > 26, text: 'あなたが止まらなければ、うしろも止まらない', long: 5 },
 ];
 let told = new Set();
+
+/* ---------- the voice beside you ---------- */
+
+/** On the first road, and on any road when asked for after a loss. */
+let coached = false;
+let cue = true;
+let cueAt = 0;
+function listen() {
+  const want = coach(run, cue);
+  if (want === cue || run.t - cueAt < 1) return;
+  cue = want;
+  cueAt = run.t;
+  tone(cue ? 660 : 440, 0.12, 0.05);
+}
 
 /* ---------- screens ---------- */
 
@@ -127,11 +139,12 @@ function title() {
   const cleared = STAGES.filter((s) => best[s.id]).length;
   const next = STAGES.find((s) => !best[s.id]) ?? STAGES[0];
   $('go').textContent = cleared === 0 ? 'はしる' : cleared < STAGES.length ? `つづきから：${next.name}` : 'もういちど、はじめから';
-  $('go').onclick = () => start(next);
+  $('go').onclick = () => (cleared || read(`${SLUG}:rules`, 0) ? start(next) : rules(next));
+  $('how').onclick = () => rules(next);
   const d = dailyStage(today());
   const rec = read(`${SLUG}:daily`, null);
   $('daily').textContent = rec?.day === today() ? `今日の道（${rec.saved}秒 早くした）` : `今日の道：${d.tag}の車`;
-  $('daily').onclick = () => start(d);
+  $('daily').onclick = () => (cleared || read(`${SLUG}:rules`, 0) ? start(d) : rules(d));
   $('roads').replaceChildren(
     ...STAGES.map((s, i) => {
       const b = document.createElement('button');
@@ -152,7 +165,59 @@ function title() {
   show('title');
 }
 
-function start(s) {
+/* Two queues from the same evening: behind a car that brakes late, and behind one that lets go early. */
+let demo = null;
+function restartDemo() {
+  const s = STAGES[0];
+  const late = createRun(s);
+  const early = createRun(s);
+  late.driving = early.driving = true;
+  demo = { late, early, cue: true, wait: 0 };
+}
+function runDemo(dt) {
+  acc += dt * 3;
+  while (acc >= DT) {
+    acc -= DT;
+    if (demo.late.t > 68) {
+      demo.wait += DT;
+      if (demo.wait > 6) restartDemo();
+      continue;
+    }
+    step(demo.late, null);
+    demo.cue = coach(demo.early, demo.cue);
+    step(demo.early, demo.cue);
+  }
+  const cv = $('demo');
+  const w = cv.clientWidth;
+  const h = cv.clientHeight;
+  if (!w || !h) return;
+  const dpr = Math.min(3, devicePixelRatio || 1);
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+  }
+  const c = cv.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, w, h);
+  const ink = getComputedStyle(app).getPropertyValue('--text').trim() || '#0f1014';
+  drawQueue(c, { x: 0, y: 0, w, h: h / 2 - 5 }, demo.late, 'すぐブレーキを踏む車', ink);
+  drawQueue(c, { x: 0, y: h / 2 + 5, w, h: h / 2 - 5 }, demo.early, '早めにはなす車', ink);
+}
+function rules(s) {
+  wake();
+  write(`${SLUG}:rules`, 1);
+  $('handWord').textContent = touch ? '画面のどこを押しても同じです。ブレーキはありません。' : 'マウスのボタンか、スペースキーで。ブレーキはありません。';
+  $('ready').textContent = s.id === 'daily' ? '今日の道を走る' : '走ってみる';
+  $('ready').onclick = () => start(s);
+  acc = 0;
+  restartDemo();
+  // Without motion: the moment that shows the difference.
+  if (calm) while (demo.late.t < 40) { step(demo.late, null); demo.cue = coach(demo.early, demo.cue); step(demo.early, demo.cue); }
+  show('rules');
+  $('ready').focus({ preventScroll: true });
+}
+
+function start(s, withCoach = s.id === STAGES[0].id && !best[s.id]) {
   wake();
   stage = { ...s };
   usual = plan(stage);
@@ -163,10 +228,12 @@ function start(s) {
   fast = false;
   acc = 0;
   notes = 0;
+  coached = withCoach;
+  cue = true;
+  cueAt = -9;
   told = new Set(best[STAGES[0].id] || s.id !== STAGES[0].id ? HINTS.map((h) => h.id) : []);
-  $('who').textContent = 'のこり時間';
   $('say').textContent = '';
-  say(`いちばんうしろの車：${s.who}`, 5);
+  say(`${s.who}。いちばんうしろの車を、まにあわせて`, 6);
   show('play');
   hud();
 }
@@ -175,14 +242,21 @@ function hud() {
   const left = stage.limit - run.t;
   $('left').textContent = left >= 0 ? mmss(left) : `+${mmss(-left)}`;
   $('left').classList.toggle('late', left < 15);
+  $('stops').textContent = `${run.stops}台`;
+  const same = usual.run.stopLog[Math.min(run.stopLog.length, usual.run.stopLog.length) - 1] ?? 0;
+  $('usual').textContent = same > run.stops ? `ふつうなら ${same}台` : '';
+  const gap = gapOf(run);
+  $('gauge').hidden = fast;
+  $('gauge').classList.toggle('ok', gap >= GOOD[0] && gap <= GOOD[1]);
+  $('needle').style.left = `${Math.min(98, Math.max(2, gap))}%`;
   const p = $('pedal');
   if (fast) {
     p.className = 'pedal';
     const wait = run.cars.length - run.me - run.arrived;
     p.innerHTML = `<span>あなたは着いた。あと${wait}台</span>`;
   } else {
-    p.className = `pedal${run.auto ? ' brake' : down ? ' on' : ''}`;
-    p.innerHTML = `<span>${run.auto ? (down ? `はなして！ あと${Math.max(1, Math.ceil(PUSH - run.push))}秒` : 'ブレーキ！ 近すぎる') : down ? 'アクセル' : touch ? '押すとアクセル' : 'スペースでアクセル'}</span>`;
+    p.className = `pedal${run.auto ? ' brake' : down ? ' on' : ''}${coached ? ' coach' : ''}`;
+    p.innerHTML = `<span>${run.auto ? (down ? `はなして！ あと${Math.max(1, Math.ceil(PUSH - run.push))}秒` : 'ブレーキ！ 近すぎる') : coached ? (cue ? (down ? 'そのまま、押す' : '押す') : down ? 'はなす' : 'はなしたまま') : down ? 'アクセル' : touch ? '押すとアクセル' : 'スペースでアクセル'}</span>`;
   }
   if (run.t > sayUntil && $('say').textContent) $('say').textContent = '';
 }
@@ -198,7 +272,9 @@ function giveUp(why) {
 }
 
 function tick() {
-  step(run, down);
+  if (coached && !fast) listen();
+  // Past the goal the car drives on by itself: a hand off the pedal used to stop it there and block everybody.
+  step(run, fast ? null : down);
   for (const e of run.events) {
     if (e.type === 'brake' && !fast) {
       say(run.brakes === 1 ? 'ブレーキを踏んだ。うしろへ、赤い波がつたわる' : 'また踏んだ。もうすこし手前で、はなす', 3, true);
@@ -261,7 +337,7 @@ function finish() {
   const stops = `うしろで止まった車は、のべ${usual.run.stops}台 → ${run.stops}台。`;
   $('endFact').textContent = (d <= 4 ? you : `あなたは、ふつうに走ったときより${d}秒 ${mine > 0 ? 'おそく' : '早く'}着いた。`) + stops + (ok ? '' : `まにあうには、あと${Math.max(1, Math.ceil(last - usual.limit))}秒。`);
   if (run.over === 'close') $('endFact').textContent = `赤くなったまま押していられるのは、1本の道で合わせて${PUSH}秒まで。前の車が近づいてきたら、赤くなる前にはなす。`;
-  if (run.over === 'late') $('endFact').textContent = `${touch ? '画面' : 'スペースキーかマウス'}を押しているあいだだけ、アクセルになる。前の車とのあいだは、50mくらいがちょうどいい。`;
+  if (run.over === 'late') $('endFact').textContent = `${touch ? '画面' : 'スペースキーかマウス'}を押しているあいだだけ、アクセルになる。前の車とのあいだは、上の目盛りの黄色いところに。`;
   const box = $('endButtons');
   box.replaceChildren();
   const add = (text, act, main) => {
@@ -274,10 +350,13 @@ function finish() {
   const i = STAGES.findIndex((s) => s.id === stage.id);
   const again = stage;
   if (ok && i >= 0 && i + 1 < STAGES.length) add('次の道へ', () => start(STAGES[i + 1]), true);
-  else if (!ok) add('もう一度', () => start(again), true);
+  else if (!ok) {
+    add('もう一度', () => start(again, coached), true);
+    if (!coached) add('教えてもらって走る', () => start(again, true));
+  }
   else add('はじめの画面へ', title, true);
   if (ok) add('もう一度', () => start(again));
-  else add('はじめの画面へ', title);
+  else if (coached) add('はじめの画面へ', title);
   $('chart').setAttribute('aria-label', `車1台を線1本でかいた図。ふつうの運転では${usual.run.stops}回止まり、あなたの運転では${run.stops}回止まった`);
   show('end');
   chart();
@@ -386,6 +465,10 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.1, (now - prev) / 1000 || 0);
   prev = now;
+  if (screen === 'rules') {
+    if (demo) runDemo(calm ? 0 : dt);
+    return;
+  }
   if (!run || !scene) return;
   if (screen === 'play' || (screen === 'title' && !calm)) {
     acc += dt * (screen === 'title' ? 2 : fast ? 6 : 1);
