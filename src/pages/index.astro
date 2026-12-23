@@ -1,4 +1,5 @@
 ---
+import TownEdge from '../components/TownEdge.astro';
 import HomeNew from '../components/HomeNew.astro';
 import { EXPERIMENTS } from '../lib/lab/list';
 import { countWorks } from '../lib/work-count';
@@ -9,6 +10,7 @@ import { KNOTS_PUBLISHED, knotPath } from '../lib/zukan/musubi';
 import { ITEMS as ZUKAN, PUBLISHED, zukanPath } from '../lib/zukan/items';
 import HomeBig from '../components/HomeBig.astro';
 import HomeRoad from '../components/HomeRoad.astro';
+import { faceOf } from '../lib/road-faces';
 import FavStrip from '../components/FavStrip.astro';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -24,7 +26,6 @@ import HomeYou from '../components/HomeYou.astro';
 import NanpunLink from '../components/NanpunLink.astro';
 import BookCover from '../components/BookCover.astro';
 import UsoLink from '../components/UsoLink.astro';
-import MachiLink from '../components/MachiLink.astro';
 import { publishedUso } from '../data/uso';
 import TodayLife from '../components/TodayLife.astro';
 import { artworkPath, gamePath, gamesPath, logPath, toolPath, toolsPath, thumbnailPath, mysteryPath, usoPath, storiesPath, storyPath } from '../lib/paths';
@@ -139,10 +140,10 @@ const homeGames = HOME_PICKS.flatMap(({ slug }) => games.filter((g) => g.id === 
 const homeHow = Object.fromEntries(HOME_PICKS.map(({ slug, how }) => [slug, how]));
 const toolGroup = toolGroups(jstDay(new Date()))[0]!;
 /** The one large thing at the top: around New Year the road with the cards on it, the rest of the year 1万年後. */
-const newYear = jstDay(new Date()) >= '2026-12-24' && jstDay(new Date()) <= '2027-01-07';
+const newYear = !!faceOf(jstDay(new Date()));
 ---
 
-<BaseLayout>
+<BaseLayout town={false}>
   {newYear ? <HomeRoad /> : <HomeBig />}
   <section class="top">
     <div class="top-copy">
@@ -247,13 +248,10 @@ const newYear = jstDay(new Date()) >= '2026-12-24' && jstDay(new Date()) <= '202
 
   <HomeToday />
 
-  <section class="home-section home-find" aria-labelledby="home-find-title">
-    <div class="sec-head">
-      <h2 id="home-find-title">まよったら</h2>
-      <a class="sec-more" href={joinBase(base, 'sagasu/')}>ことばでさがす</a>
-    </div>
-    <MachiLink />
-  </section>
+  <TownEdge>
+    <a class="btn btn-quiet" href={joinBase(base, 'machi/bus/')}>バスに乗る</a>
+    <a class="btn btn-quiet" href={joinBase(base, 'sagasu/')}>ことばでさがす</a>
+  </TownEdge>
 
   {
     latestLog && (
@@ -441,8 +439,6 @@ const newYear = jstDay(new Date()) >= '2026-12-24' && jstDay(new Date()) <= '202
   @import '../styles/lives-today.css';
   @import '../styles/marks.css';
   @import '../styles/books.css';
-  @import '../styles/machi-light.css';
-  @import '../styles/machi-link.css';
   @import '../styles/nanpun-link.css';
   @import '../styles/home-shelf.css';
   @import '../styles/home-big.css';

@@ -14,7 +14,7 @@ const BIG = 1.3;
 const GAP = 284;
 const MIN = 1040;
 /** On the map some pictures reach over the road or up the hill; here each keeps to its own plot. */
-const HIGH: Readonly<Record<string, number>> = { 'game:daiya': 104, 'game:jutai-wo-kesu': 108 };
+export const HIGH: Readonly<Record<string, number>> = { 'game:daiya': 104, 'game:jutai-wo-kesu': 108 };
 const SMALL: Readonly<Record<string, number>> = { 'page:kane/': 1.02 };
 /** Places that lie in water, or are the bridge itself: drawn as the river at 川と橋. */
 const WATER = new Set(['uso:bucho', 'art:mumeito-sokuryozu']);

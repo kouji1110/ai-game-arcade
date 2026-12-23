@@ -172,6 +172,8 @@ export function showsOf(ymd: string, guide: Guide): Show[] {
   if (ymd === '2026-12-31') out.push({ min: at(23, 45), len: 15, ch: 'play', title: 'みんなでつく除夜の鐘', note: '1人1回から。あなたの1回で、だれかの煩悩が消える', href: `${base}kane/`, pick: true });
   // First light reaches Minamitorishima at 5:27 and Yonaguni at 7:31 (morningOf in hinode.ts).
   if (ymd === '2027-01-01') out.push({ min: at(5, 27), len: 125, ch: 'sky', title: '初日の出が、日本を通りすぎる', note: '南鳥島から与那国島まで2時間。いまどこまで来たかを、地図で', href: `${base}tools/hatsuhinode/`, pick: true, mark: '生' });
+  if (ymd === '2026-12-24') out.push({ min: 0, len: 2880, ch: 'play', title: '歩いてとどくクリスマスカード', note: 'かいた羊が、本当に歩いてとどける。すぐに着くのは、きょうとあす', href: `${base}tools/aruku-nenga/?sugu`, pick: true, mark: '新' });
+  if (ymd === '2027-01-01') out.push({ min: 0, len: 60, ch: 'play', title: '年賀状が、いっせいに着く', note: '夜どおし歩いてきた羊たちが、それぞれの戸口に', href: `${base}tools/aruku-nenga/`, pick: true, mark: '生' });
   if (ymd === '2027-01-01') out.push({ min: 0, len: 1440, ch: 'sky', title: '2027年、ひつじ年', note: '羊2027匹の中から、1匹をさがす年賀状', href: `${base}tools/nenga/`, pick: true });
 
   return out.toSorted((a, b) => a.min - b.min || Number(!!b.pick) - Number(!!a.pick));

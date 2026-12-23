@@ -3,9 +3,13 @@ import { getCollection } from 'astro:content';
 import { chapterYear, isFuture, lifeHues, publishedPeople } from '../lib/lives';
 import { countChars, readingMinutes } from '../lib/stories';
 import { TANPEN, tanpenChapter, tanpenId } from '../lib/tanpen';
-import { tanpenPath } from '../lib/paths';
+import { portraitPath, tanpenPath } from '../lib/paths';
+import { pic } from '../lib/pic';
 
-/** The ten scenes as a pile of books lying on their sides: a longer one is thicker. `small` leaves out the lines under the titles. */
+/**
+ * The ten scenes as a pile of books lying on their sides: a longer one is thicker. `small` (on the shelves, where a pile
+ * without its lines was taken for a bar chart) shows only three: whose they are, and the one line that makes one want to read.
+ */
 interface Props {
   small?: boolean;
 }
@@ -15,7 +19,9 @@ const people = publishedPeople(await getCollection('people'));
 const chapters = await getCollection('chapters');
 const hues = lifeHues(people);
 const now = new Date();
-const books = TANPEN.map((t, i) => {
+/** The three that stand on the shelves. */
+const DOOR = ['sevim-arslan', 'nguyen-thi-thu', 'lucia-berti'];
+const books = TANPEN.filter((t) => !small || DOOR.includes(t.slug)).map((t, i) => {
   const person = people.find((p) => p.id === t.slug);
   const scene = chapters.find((c) => c.id === tanpenChapter(t) && !c.data.draft);
   if (!person || !scene) throw new Error(`1編だけ読むなら: ${tanpenChapter(t)} がない`);
@@ -32,13 +38,28 @@ const books = TANPEN.map((t, i) => {
 });
 ---
 
-<ol class:list={['tp-pile', { small }]} data-tanpen>
+{small && (
+  <ol class="tp-three" data-tanpen>
+    {books.map(({ t, title, hue, minutes }) => (
+      <li class="hue" style={`--hue:${hue}`}>
+        <a href={tanpenPath(base, tanpenId(t))} data-tanpen-id={tanpenId(t)}>
+          <img {...pic(portraitPath(base, t.slug), 84, 105)} alt="" width="600" height="800" loading="lazy" decoding="async" />
+          <span>
+            <strong>{t.hook}</strong>
+            <small>「{title}」<b class="num">{minutes}分</b><i hidden>読んだ</i></small>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ol>
+)}
+{!small && <ol class="tp-pile" data-tanpen>
   {
     books.map(({ t, title, hue, minutes, where, out }) => (
       <li class="hue" style={`--hue:${hue};--out:${out};--thick:${minutes}`}>
         <a href={tanpenPath(base, tanpenId(t))} data-tanpen-id={tanpenId(t)}>
           <strong>{title}</strong>
-          {!small && <span class="tp-hook">{t.hook}</span>}
+          <span class="tp-hook">{t.hook}</span>
           <span class="tp-where">
             <span>{where}</span>
             <b class="num">{minutes}分</b>
@@ -48,7 +69,7 @@ const books = TANPEN.map((t, i) => {
       </li>
     ))
   }
-</ol>
+</ol>}
 
 <script>
   import { onPage } from '../lib/page-life';

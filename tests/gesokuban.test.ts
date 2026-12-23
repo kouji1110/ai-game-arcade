@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ARRIVE_WAIT, EVENTS, NIGHTS, TICKETS, bestLook, darkSpan, guests, habit, hiddenIn, left, nightOf, open as openNight, press, rng, step } from '../public/play/gesokuban/logic.js';
+import { ARRIVE_WAIT, EVENTS, EYE, NIGHTS, TICKETS, bestLook, darkSpan, guests, habit, hiddenIn, left, nightOf, open as openNight, press, rng, sayHabit, step } from '../public/play/gesokuban/logic.js';
 
 type G = { id: number; coat: number; head: number; item: number; inDark?: boolean };
 type Box = { n: number; row: number; col: number; who: G | null };
@@ -10,11 +10,11 @@ interface World {
   won?: boolean;
   tickets: number;
   boxes: Box[];
-  arrival: { g: G; t: number } | null;
+  arrival: { g: G; t: number; left: number; eye?: Box } | null;
   queue: { g: G; box: Box; left: number; max: number }[];
   log: { g: G; box: Box; chosen: boolean }[];
   back: { g: G; ok: boolean }[];
-  events: { k: string }[];
+  events: { k: string; box?: Box }[];
 }
 const open = openNight as unknown as (night: Night, seed: number) => World;
 type Rule = (g: G, rows: number) => [number | null, number | null];
@@ -102,6 +102,24 @@ describe('下足番の一晩', () => {
     expect(ARRIVE_WAIT).toBeGreaterThan(4);
   });
 
+  it('shows for a good while which box a guest is going to use, and another box still helps', () => {
+    const w = open(NIGHTS[0], 3);
+    while (!w.arrival?.eye) step(w, 1 / 30);
+    expect(EYE).toBeGreaterThan(2);
+    expect(w.arrival.left).toBeGreaterThan(EYE - 0.1);
+    expect(w.events.some((e) => e.k === 'eye')).toBe(true);
+    const box = w.arrival.eye;
+    // そのままなら、見つめていた箱へ
+    const other = open(NIGHTS[0], 3);
+    while (!other.log.length) step(other, 1 / 30);
+    expect(other.log[0]!.box.n).toBe(box.n);
+    expect(other.log[0]!.chosen).toBe(false);
+    // 別の箱を押せば、そちらへ
+    const mine = w.boxes.find((b) => !b.who && b !== box)!;
+    expect(press(w, mine)).toBe('in');
+    expect([w.log[0]!.box.n, w.log[0]!.chosen, box.who]).toEqual([mine.n, true, null]);
+  });
+
   it('puts shoes only into an empty box and gives back only from a full one', () => {
     const w = open(NIGHTS[0], 9);
     expect(press(w, w.boxes[0])).toBe('no');
@@ -137,23 +155,51 @@ describe('しまい方の決まり', () => {
       }
       expect(hit, `${feature} ${axis}`).toBeGreaterThanOrEqual(10);
     }
-  });
+  }, 30000);
 
-  it('seldom finds a rule where there was none, and knows left to right', () => {
-    let found = 0;
-    for (let seed = 1; seed <= 40; seed++) {
-      const w = play(NIGHTS[4], seed, null);
-      if (habit(w.log, w.night.boxes).kind === 'rule') found++;
-    }
-    expect(found).toBeLessThanOrEqual(6);
-    const w = open(NIGHTS[4], 2);
+  /** 箱を選ぶ手を渡して、一晩。slip の割合で、うっかり適当な箱に入れる */
+  type Pick = (g: G & { shoe: string }, empty: Box[], w: World) => Box[];
+  function choose(night: Night, seed: number, pick: Pick, slip = 0.1) {
+    const w = open(night, seed);
+    const r = rng(seed + 3);
     while (!w.over) {
       step(w, 1 / 30);
+      w.events.length = 0;
       if (w.queue[0]) press(w, w.queue[0].box);
-      if (w.arrival) press(w, w.boxes.find((b) => !b.who)!);
+      if (!w.arrival || w.arrival.t < 0.9) continue;
+      const e = w.boxes.filter((b) => !b.who);
+      const fit = r() < slip ? [] : pick(w.arrival.g as G & { shoe: string }, e, w);
+      const from = fit.length ? fit : e;
+      press(w, from[Math.floor(r() * from.length)]!);
     }
-    expect(habit(w.log, 16).kind).toBe('order');
-  });
+    return habit(w.log, w.night.boxes) as { kind: string; rules: { feature: string; axis: string; ex: string }[] };
+  }
+  const away = (a: Box, b: Box) => Math.abs(a.row - b.row) + Math.abs(a.col - b.col);
+
+  it('reads the simpler ways too: with a hat or without, by the shoes, and in what order', () => {
+    const ways: [string, Pick, (h: ReturnType<typeof choose>) => boolean, number][] = [
+      ['帽子のあるなしで上下', (g, e) => e.filter((b) => b.row < 2 === g.head > 0), (h) => ['hat', 'head'].includes(h.rules[0]?.feature ?? ''), 10],
+      ['荷物のあるなしで左右', (g, e) => e.filter((b) => b.col < 2 === g.item > 0), (h) => ['bag', 'item'].includes(h.rules[0]?.feature ?? ''), 10],
+      ['靴の種類で段', (g, e) => e.filter((b) => b.row === g.shoe.length % 4), (h) => h.rules[0]?.feature === 'shoe', 9],
+      ['左上から', (_, e) => [e[0]!], (h) => h.kind === 'order', 12],
+      ['右下から', (_, e) => [e.at(-1)!], (h) => h.kind === 'back', 12],
+      ['左の列から', (_, e) => [[...e].sort((a, b) => a.col - b.col || a.row - b.row)[0]!], (h) => h.kind === 'down', 12],
+      ['前の人のとなり', (_, e, w) => e.filter((b) => w.log.length && away(b, w.log.at(-1)!.box) === 1), (h) => h.kind === 'next', 11],
+      ['下の段は使わない', (_, e) => e.filter((b) => b.row < 3), (h) => h.kind === 'empty' && h.rules[0]!.ex === 'いちばん下の段', 9],
+    ];
+    for (const [name, pick, ok, least] of ways) {
+      const found = Array.from({ length: 14 }, (_, i) => choose(NIGHTS[6], i + 1, pick, name.includes('使わない') ? 0 : 0.1));
+      expect(found.filter(ok).length, name).toBeGreaterThanOrEqual(least);
+      for (const h of found) expect(sayHabit(h as never)).not.toMatch(/undefined|あなた/);
+    }
+  }, 60000);
+
+  it('seldom finds anything where there was nothing', () => {
+    const found = [2, 4, 6].flatMap((n) => Array.from({ length: 25 }, (_, i) => choose(NIGHTS[n]!, i + 1, (_g, e) => e)));
+    expect(found.filter((h) => h.kind !== 'none').length / found.length).toBeLessThan(0.16);
+    // 決まりがない、とは言わない。読みとれなかっただけかもしれない
+    expect(sayHabit({ kind: 'none', rules: [] } as never)).toBe('決まりは、読みとれなかった');
+  }, 60000);
 
   it('says which mark was worth least that night', () => {
     const rain = play(NIGHTS[1], 4, null);

@@ -5,31 +5,38 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>渋滞を消す1台</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="title.css" />
     <script src="phrase.js" defer></script>
   </head>
   <body>
     <div id="app" data-screen="title">
       <canvas id="view" role="img" aria-label="峠の道と、1列にならんだ車"></canvas>
 
-      <section class="screen" id="title" aria-label="はじめの画面">
-        <h1>渋滞を<br />消す1台</h1>
-        <p class="lead">押すと進む。はなすと、ゆっくりになる。<br />ブレーキを踏まずに、うしろの24台を助ける。</p>
-        <div class="menu">
-          <button class="btn main" id="go"></button>
-          <button class="btn" id="daily"></button>
-          <button class="btn quiet" id="how">遊び方</button>
+      <section class="screen poster hung" id="title" aria-label="はじめの画面" style="--sheet: #0c0c14; --sheet-ink: #ffffff">
+        <div class="poster-head">
+          <h1>渋滞を消す1台</h1>
+          <p>あなたは、黄色い車。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="go"><b></b><span></span></button>
+          <button class="poster-btn" id="daily"><b>今日の道</b><span></span></button>
           <div class="roads" id="roads" role="group" aria-label="道をえらぶ"></div>
+          <div class="poster-row">
+            <button class="poster-link" id="ringGo">まるい道</button>
+            <button class="poster-link" id="how">遊び方</button>
+          </div>
         </div>
       </section>
 
       <section class="screen" id="rules" aria-label="遊び方">
         <div class="sheet">
-          <h2>あなたは、黄色い車</h2>
+          <h2>遊び方</h2>
           <canvas id="demo" role="img" aria-label="上は、すぐブレーキを踏む車。うしろの車がつぎつぎ止まる。下は、早めにはなす車。うしろの車はほとんど止まらない"></canvas>
           <ol class="ways">
-            <li><b>押すと進む。はなすと、ゆっくりになる。</b><span id="handWord"></span></li>
+            <li><b>押すと進む。はなすと、ゆっくり。</b><span id="handWord"></span></li>
             <li><b>前がつまってきたら、早めにはなす。</b>近づきすぎると、車が勝手にブレーキを踏んで、うしろがつぎつぎ止まります。</li>
-            <li><b>いちばんうしろの車が、まにあえば勝ち。</b>1本目は「押す」「はなす」を、となりの人が教えます。</li>
+            <li><b>いちばんうしろの車が、まにあえば勝ち。</b>1本目の道では、「押す」「はなす」を、となりの人が教えます。</li>
           </ol>
           <div class="row"><button class="btn main" id="ready"></button></div>
         </div>
@@ -39,6 +46,7 @@
         <header class="bar">
           <button class="icon" id="quit" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
           <p class="clock"><span class="stops">止まった車 <b id="stops"></b><i id="usual"></i></span><span class="time"><i>のこり</i><b id="left"></b></span></p>
+          <button class="skip" id="skip">とばす</button>
           <button class="icon" id="sound" aria-pressed="true" aria-label="音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg></button>
         </header>
         <p class="say" id="say" role="status" aria-live="polite"></p>
@@ -46,19 +54,22 @@
           <span>近い</span><span class="good">ちょうどいい</span><span>あけすぎ</span><i id="needle"></i>
         </div>
         <p class="pedal" id="pedal" aria-hidden="true"></p>
+        <div class="row" id="after" hidden><button class="btn" id="ringAgain">もう一度</button><button class="btn main" id="ringNext"></button></div>
       </section>
 
       <section class="screen" id="end" aria-label="けっか">
-        <div class="sheet">
-          <p class="place" id="endPlace"></p>
+        <div class="board">
+          <p id="endPlace"></p>
           <h2 id="endHead"></h2>
-          <p class="story" id="endStory"></p>
-          <canvas id="chart" role="img"></canvas>
-          <p class="fact" id="endFact"></p>
-          <div class="row" id="endButtons"></div>
+          <p id="endLine"></p>
         </div>
+        <p class="story" id="endStory"></p>
+        <canvas id="chart" role="img"></canvas>
+        <p class="fact" id="endFact"></p>
+        <div class="row" id="endButtons"></div>
       </section>
     </div>
+    <script src="hand.js"></script>
     <script type="module" src="game.js"></script>
   </body>
 </html>

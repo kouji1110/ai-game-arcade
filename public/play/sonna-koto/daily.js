@@ -2,7 +2,7 @@
  * 今日のうわさ: 日づけから1問を作る。だれの端末でも同じ問題になる（整数の計算だけ）。
  * 月曜がいちばんやさしく、日曜がいちばんむずかしい。曜日ごとの長さとむずかしさを変えると、これからの問題が全部変わる。
  */
-import { canGrow, changed, legal, lost, same, shortest, tell, walk } from './logic.js';
+import { canGrow, changed, duet, legal, lost, same, shortest, tell, walk } from './logic.js';
 import { IDS, PLACES } from './words.js';
 
 /** その日のはじめの一言。「本当にありそうなこと」だけにする（変わったあとが、おかしくなるように）。 */
@@ -98,6 +98,8 @@ export function* seek(ymd) {
     if (goal.n > 40 || goal.day > 2 || path.filter((id) => id === 'unten').length > 2 || changed(from, goal).length < want.parts) continue;
     const best = shortest(from, goal, cast, want.len);
     if (best?.len !== want.len || best.count > want.ways) continue;
+    // 公開した日の問題は、そのまま
+    if (ymd > '2026-12-24' && duet(from, goal, cast, want.len)) continue;
     const at = ease(from, goal, cast, want.len);
     const puzzle = { from, cast, path: best.path, best: want.len };
     if (at >= want.from && at <= want.to) return puzzle;

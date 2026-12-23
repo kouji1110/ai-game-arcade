@@ -162,9 +162,9 @@ const THINGS = {
     c.textBaseline = 'middle';
     c.fillText('3', 0, -194);
     box(c, -34, -142, 68, 54, '#fffdf6');
-    cap(c, 74, 214, -8, 14, L);
-    box(c, 78, -40, 132, 12, '#80502f');
-    cap(c, 74, 214, -40, 18, L);
+    for (const x of [92, 184]) box(c, x, -34, 12, 38, '#80502f');
+    box(c, 78, -44, 132, 12, '#80502f');
+    cap(c, 74, 214, -44, 18, L);
   },
   kamakura(c, L, r) {
     c.beginPath();
@@ -196,9 +196,9 @@ const LANDS = [
 /* ---- 1まい ---- */
 /**
  * at: 画面の横 mid の所にうつる、道の場所。w と h は画面の大きさ、scale は1あたりの画素、low は地面の高さ（画面の上から）。
- * flakes は 0〜1 の、雪のふりかた。t は秒。
+ * flakes は 0〜1 の、雪のふりかた。t は秒。peaks は、遠い山の高さ（横に広い画面で、空を残すとき）。
  */
-export function paintRoad(c, { at, w, h, scale, low, mid = w / 2, light: L, flakes = 0, t = 0, sun = null, marks = true, prints = [] }) {
+export function paintRoad(c, { at, w, h, scale, low, mid = w / 2, light: L, flakes = 0, t = 0, sun = null, marks = true, prints = [], peaks = 1 }) {
   const band = (y0, y1, fill) => {
     c.fillStyle = fill;
     c.fillRect(0, y0, w, y1 - y0 + 1);
@@ -236,7 +236,7 @@ export function paintRoad(c, { at, w, h, scale, low, mid = w / 2, light: L, flak
     const first = Math.floor((x - half) / step) - 1;
     const last = Math.ceil((x + half) / step) + 1;
     for (let i = first; i <= last; i++) {
-      const [px, high, wide] = [i * step + luck(i, 5) * 160 - x, 270 + luck(i, 6) * 300, 300 + luck(i, 7) * 160];
+      const [px, high, wide] = [i * step + luck(i, 5) * 160 - x, (270 + luck(i, 6) * 300) * peaks, 300 + luck(i, 7) * 160];
       shape(c, [[px - wide, -60], [px, -60 - high], [px + wide, -60]], L.far, 0);
       const f = 0.3;
       const y = -60 - high * (1 - f);

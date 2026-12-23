@@ -35,11 +35,12 @@
           <button class="icon" id="sound" aria-label="音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg></button>
         </header>
         <div id="foot">
-          <p id="count" aria-hidden="true"><b id="fell">0</b><span id="of"></span></p>
+          <p id="count" aria-hidden="true"><b id="fell">0</b><span id="of"></span><em id="goal"></em></p>
           <p id="msg" role="status" aria-live="polite"></p>
           <div id="soaps" role="img" aria-label="石けん"></div>
         </div>
         <div id="done" hidden>
+          <div id="noren" role="img"></div>
           <p id="head"></p>
           <p id="sub"></p>
           <div class="row">
@@ -47,7 +48,7 @@
             <button class="btn main" id="next">つぎの銭湯へ</button>
           </div>
           <div class="row small">
-            <button class="btn quiet" id="see">いまのを見なおす</button>
+            <button class="btn quiet" id="see">見なおす</button>
             <button class="btn quiet" id="ai">AIの1個を見る</button>
           </div>
         </div>

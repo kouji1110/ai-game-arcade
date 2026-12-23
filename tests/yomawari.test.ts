@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { firstNight, pair } from '../public/play/yomawari/first.js';
-import { DT, FAR, GROW, H, LAMPS, NEAR, NIGHTS, SLOTS, SOFT, W, canReach, clap, dateOf, habit, hears, hourOf, nightOf, onRoute, open as openNight, ringOf, step } from '../public/play/yomawari/logic.js';
+import { DT, FAR, GROW, H, LAMPS, NEAR, NIGHTS, SLOTS, SOFT, W, blame, canReach, clap, dateOf, hears, hourOf, nightOf, onRoute, open as openNight, pauses, ringOf, step } from '../public/play/yomawari/logic.js';
 
 type House = { i: number; x: number; y: number; kind: string; fire: null | { left: number; mimi: boolean; heard: boolean }; awake: number; lit: boolean };
 interface World {
@@ -17,6 +17,8 @@ interface World {
   claps: { r: number; n: number }[];
   events: { k: string; h?: House; by?: string; r?: number }[];
   lamps: number;
+  losses: { k: string; t: number; since: number; by?: string; x: number; y: number }[];
+  pos: { x: number; y: number };
   put: number;
   woke: number;
   burnt: number;
@@ -38,8 +40,8 @@ function quiet(put: (w: World) => void) {
   return w;
 }
 
-/** 輪の中を見て、火だけに届く大きさで打つ人。eyes: 赤ちゃんを見ているか、miss: 大きさの見まちがい */
-function play(night: Night, seed: number, { eyes = true, miss = 0 } = {}) {
+/** 輪の中を見て、火だけに届く大きさで打つ人。eyes: 赤ちゃんを見ているか、miss: 大きさの見まちがい、wind: 風で輪がずれるのを見ているか */
+function play(night: Night, seed: number, { eyes = true, miss = 0, wind = true } = {}) {
   const w = open(night, seed);
   let goal = 0;
   let cool = 0;
@@ -60,7 +62,7 @@ function play(night: Night, seed: number, { eyes = true, miss = 0 } = {}) {
     let best = { n: 0, r: 0, left: 99 };
     for (let r = NEAR; r <= keep; r += 6) {
       w.reach = r;
-      const c = ringOf(w);
+      const c = wind ? ringOf(w) : { ...w.pos, r };
       const inside = w.houses.filter((h) => hears(c, h));
       if (eyes && !w.lull && inside.some((h) => h.kind === 'aka' && !h.awake)) continue;
       const hot = inside.filter((h) => h.fire);
@@ -217,6 +219,22 @@ describe('一晩', () => {
     });
   }, 30000);
 
+  it('gets harder little by little: no night falls off a cliff, not even the first windy one', () => {
+    const rate = (i: number, o = {}) => {
+      let won = 0;
+      for (let seed = 1; seed <= 60; seed++) won += play(NIGHTS[i] as Night, seed, o).won ? 1 : 0;
+      return won / 60;
+    };
+    const all = NIGHTS.map((_, i) => rate(i));
+    expect(all[0]).toBeGreaterThan(0.9);
+    all.forEach((v, i) => {
+      expect(v, dateOf(i)).toBeGreaterThan(0.5);
+      if (i) expect(all[i - 1]! - v, dateOf(i)).toBeLessThan(0.22);
+    });
+    // 29日。輪が流されるのに気づかない人も、5回に2回は朝まで回れる（前は、10回に1回もなかった）
+    expect(rate(4, { wind: false })).toBeGreaterThan(0.38);
+  }, 60000);
+
   it('is lost without looking at the babies, by clapping all the time, and by doing nothing', () => {
     let blind = 0;
     for (let seed = 1; seed <= 12; seed++) blind += play(NIGHTS[2] as Night, seed, { eyes: false }).won ? 1 : 0;
@@ -258,12 +276,75 @@ describe('一晩', () => {
     expect([dateOf(0), dateOf(6), dateOf(7), dateOf(37), dateOf(38)]).toEqual(['12月25日', '12月31日', '1月1日', '1月31日', '2月1日']);
   });
 
-  it('names the way somebody waits', () => {
+  it('tells how long the pauses were', () => {
     const w = play(NIGHTS[1] as Night, 5);
-    const h = habit(w)!;
-    expect(h.name).toMatch(/夜回り$/);
+    const h = pauses(w)!;
     expect(h.long).toBeGreaterThanOrEqual(h.mean);
-    expect(habit(open(NIGHTS[0] as Night, 1))).toBeNull();
+    expect(h.most).toBeGreaterThan(0);
+    expect(pauses(open(NIGHTS[0] as Night, 1))).toBeNull();
+  });
+});
+
+describe('提灯が消えたわけ', () => {
+  type Blame = { text: string; root: { x: number; y: number; r: number } | null; from: { x: number; y: number; r: number } | null; to: { x: number; y: number } | null };
+  const why = blame as unknown as (l: unknown) => Blame;
+
+  it('is the clap that reached the baby, and the silence before it', () => {
+    const w = quiet((q) => (q.houses[9]!.kind = 'aka'));
+    run(w, 2);
+    clap(w);
+    run(w, 1);
+    expect(w.losses).toHaveLength(1);
+    const [l] = w.losses;
+    const b = why(l);
+    expect(b.text).toBe('2.0秒だまって打った輪');
+    expect(b.root!.r).toBeGreaterThan(Math.hypot(b.root!.x - l!.x, b.root!.y - l!.y));
+    expect(l!.since).toBeCloseTo(0, 1);
+  });
+
+  it('is the dog, when the clap alone would not have reached', () => {
+    const w = quiet((q) => {
+      q.houses[12]!.kind = 'inu';
+      q.houses[8]!.kind = 'aka';
+    });
+    w.reach = 45;
+    clap(w);
+    run(w, 1.5);
+    const b = why(w.losses[0]);
+    expect(w.losses[0]!.by).toBe('inu');
+    expect(b.text).toContain('犬');
+    expect([b.from!.x, b.from!.y]).toEqual([w.houses[12]!.x, w.houses[12]!.y]);
+  });
+
+  it('is the clap that came nearest to a fire that was missed, or the silence when there was none', () => {
+    const none = quiet((q) => (q.houses[3]!.fire = { left: 6, life: 6, mimi: false, heard: false } as never));
+    run(none, 7);
+    expect(why(none.losses[0])).toMatchObject({ text: '6秒、打たなかった', root: null });
+    const w = quiet((q) => (q.houses[3]!.fire = { left: 6, life: 6, mimi: false, heard: false } as never));
+    for (const sec of [1, 3, 1]) {
+      run(w, sec);
+      clap(w);
+    }
+    run(w, 3);
+    const b = why(w.losses[0]);
+    expect(b.text).toBe('3回とも聞こえなかった');
+    // 3回のうち、いちばん近くまで届いたもの
+    const gap = (c: { x: number; y: number; r: number }) => Math.hypot(c.x - 262, c.y - 36) - c.r;
+    expect(gap(b.root!)).toBeCloseTo(Math.min(...(w.claps as unknown as { x: number; y: number; r: number }[]).map(gap)), 5);
+  });
+
+  it('is written down for every lantern of a lost night, in words short enough for the picture', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const w = play(NIGHTS[6] as Night, seed, { eyes: seed % 2 > 0, miss: 20 });
+      expect(w.losses).toHaveLength(LAMPS - w.lamps);
+      for (const l of w.losses) {
+        const { text, root } = why(l);
+        expect(text.length).toBeLessThanOrEqual(15);
+        expect(text).not.toMatch(/undefined|NaN/);
+        expect(l.since).toBeLessThanOrEqual(l.t);
+        if (l.k === 'naku') expect(root).toBeTruthy();
+      }
+    }
   });
 });
 

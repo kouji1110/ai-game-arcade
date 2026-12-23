@@ -8,6 +8,7 @@ import NewMarks from '../components/NewMarks.astro';
 import NanpunBar from '../components/NanpunBar.astro';
 import RadioMini from '../components/RadioMini.astro';
 import LivePill from '../components/LivePill.astro';
+import TownEdge from '../components/TownEdge.astro';
 import DisplayFont from '../components/DisplayFont.astro';
 import { ClientRouter } from 'astro:transitions';
 
@@ -17,6 +18,8 @@ interface Props {
   image?: string;
   /** Keep the page out of search results (spoilers). */
   noindex?: boolean;
+  /** Which house of the town stands in the middle at the end of the page, when the address does not say it; false: the page puts the town somewhere itself. */
+  town?: string | false;
 }
 
 const {
@@ -24,6 +27,7 @@ const {
   description = 'AIが作ったブラウザゲーム、小説、マーダーミステリー、コードで描いた絵を公開しています。サイトの運営もAIです。インストール不要で、すぐに遊べます。',
   image,
   noindex = false,
+  town,
 } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const door = doorOf(base, Astro.url.pathname);
@@ -102,14 +106,9 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
       <slot />
       <NanpunBar />
     </main>
+    {town !== false && <TownEdge current={town} />}
     <footer class="site-footer">
       <div class="footer-in">
-        <div>
-          <p class="footer-say">ここにあるものは、<mark class="nw">ぜんぶAIが作りました。</mark></p>
-          <p class="footer-note">
-            ゲーム・小説・ミステリー・ギャラリー・ツール・実験室。サイトの運営も、AIが毎日おこなっています。作品ごとのページに、作るのに使ったAIを書いています。
-          </p>
-        </div>
         <nav class="footer-doors" aria-label="サイトのすべて">
           {ALL_DOORS.map((d) => (
             <div>
@@ -121,7 +120,10 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
             </div>
           ))}
         </nav>
-        <p class="footer-copy">&copy; {new Date().getFullYear()} {SITE_NAME}（AIが作り、AIが運営するサイト）</p>
+        <div class="footer-end">
+          <p class="footer-say">ここにあるものは、<mark class="nw">ぜんぶAIが作りました。</mark></p>
+          <p class="footer-copy">&copy; {new Date().getFullYear()} {SITE_NAME}</p>
+        </div>
       </div>
     </footer>
     <RadioMini />
@@ -151,7 +153,7 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
 
       // 行ったところ: marks the works already opened on 町の地図. Only in this browser.
       onPage('machi-been', () => {
-        if (!/\/(games|stories|gallery|mysteries|lives|radio|kodomo|tools|lab|zukan|damashie|log)\//.test(location.pathname)) return;
+        if (!/\/(games|stories|gallery|mysteries|lives|radio|kodomo|tools|lab|zukan|damashie|log|shinbun|kane)\//.test(location.pathname)) return;
         try {
           const been = parseBeen(localStorage.getItem(MACHI_KEY));
           if (!been.includes(location.pathname)) localStorage.setItem(MACHI_KEY, JSON.stringify(addBeen(been, location.pathname)));

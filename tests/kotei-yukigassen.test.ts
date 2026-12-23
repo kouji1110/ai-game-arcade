@@ -1,6 +1,8 @@
 /** 校庭の雪合戦: no snow is ever lost. What is thrown comes out of the thrower's own wall; what misses becomes somebody's wall. */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { BALL, DT, FULL, GAMES, LOW, N, TALL, VMAX, W, advice, canThrow, depth, gameOf, grab, habit, handOf, heap, open as openMatch, plan, putBack, rng, scoop, slump, snowNear, step, sum, toss, total } from '../public/play/kotei-yukigassen/logic.js';
+import { BALL, DT, FULL, GAMES, LOW, N, TALL, VMAX, W, advice, canThrow, covered, depth, foresee, gameOf, grab, handOf, heap, leading, open as openMatch, plan, putBack, rng, scoop, slump, snowNear, step, sum, toss, total, trace } from '../public/play/kotei-yukigassen/logic.js';
 
 interface Kid {
   x: number;
@@ -141,7 +143,6 @@ describe('a throw', () => {
     expect(foe.out).toBe(true);
     expect(w.won).toBe(true);
     expect(total(w)).toBeCloseTo(w.all, 6);
-    expect(habit(w)!.name).toBe('ねらいのいい人');
   });
 
   it('cannot be made without snow', () => {
@@ -149,7 +150,58 @@ describe('a throw', () => {
     scoop(w.snow, 0, W, 1e6);
     expect(canThrow(w, w.me)).toBe(false);
     expect(toss(w, w.me, 1, 1, 200)).toBeNull();
-    expect(advice(w)).toContain('壁がなくなった');
+    expect(advice(w)).toContain('かべがなくなった');
+  });
+});
+
+describe('what the picture says', () => {
+  const see = foresee as unknown as (w: Match, path: number[][]) => { hit?: Kid; wall?: Kid } | null;
+
+  it('foretells a hit and a wall, and is right', () => {
+    let hits = 0;
+    let walls = 0;
+    let wrong = 0;
+    let all = 0;
+    for (let s = 0.2; s < 2.4; s += 0.2)
+      for (let v = 120; v <= VMAX; v += 12) {
+        const w = calm(0, 3);
+        const h = handOf(w.me);
+        const u = 1 / Math.sqrt(1 + s * s);
+        grab(w, w.me);
+        const said = see(w, trace(w as never, h.x, h.y, v * u, v * s * u));
+        toss(w, w.me, 1, s, v);
+        run(w, 4);
+        if (said?.hit) hits++;
+        if (said?.wall) walls++;
+        all++;
+        if (Boolean(w.hit) !== Boolean(said?.hit) || Boolean(w.gift) !== Boolean(said?.wall)) wrong++;
+      }
+    // Somebody may still sink a little into the snow while the ball is in the air: one throw in a hundred.
+    expect(wrong / all).toBeLessThan(0.012);
+    expect(hits).toBeGreaterThan(5);
+    expect(walls).toBeGreaterThan(5);
+  });
+
+  it('says who is winning by the same count as the chime', () => {
+    const w = calm(1);
+    expect(leading(w)).toBe(0);
+    w.me.hits = 1;
+    expect(leading(w)).toBe(-1);
+    w.foes[0]!.hits = w.foes[0]!.tough;
+    expect(covered(w.foes)).toBeCloseTo(0.5, 6);
+    expect(leading(w)).toBe(1);
+    w.left = 0.01;
+    run(w, 1);
+    expect(w).toMatchObject({ over: true, bell: true, won: true, draw: false });
+  });
+
+  it('starts with everybody crouching', () => {
+    for (let i = 0; i < GAMES.length; i++) for (const k of open(gameOf(i), 2).foes) expect(k.up).toBe(0);
+  });
+
+  it('uses words a child of ten can read', () => {
+    const text = ['game.js', 'logic.js', 'index.html'].map((f) => readFileSync(join(import.meta.dirname, '../public/play/kotei-yukigassen', f), 'utf8').replace(/\/\*[^]*?\*\/|\/\/.*$/gm, '')).join('\n');
+    expect(text).not.toMatch(/判定|相手|壁|守り|得点/);
   });
 });
 

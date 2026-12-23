@@ -99,7 +99,8 @@ export const sfx = {
   },
   /** 明かりが消える */
   off: () => gate('off', 60) && tone(1400, 700, 0.035, 0.05, 'square', 0, false),
-  no: () => (tone(294, 277, 0.13, 0.09, 'triangle'), tone(262, 247, 0.18, 0.08, 'triangle', 0.12)),
+  /** 窓を、コンコン */
+  knock: () => gate('knock', 60) && [0, 0.1].forEach((d) => tone(980 - d * 900, 420, 0.06, 0.16, 'triangle', d, false)),
   sh: () => breath(500, 700, 420, 0.7, 0.09),
   gaman: () => [0, 0.09, 0.18].forEach((d) => tone(233, 220, 0.07, 0.11, 'sawtooth', d)),
   home: () => (tone(1100, 1050, 0.05, 0.12, 'triangle'), tone(1500, 1400, 0.06, 0.1, 'triangle', 0.1), tone(392, 494, 0.24, 0.08, 'triangle', 0.24)),

@@ -173,7 +173,8 @@ export const look = () => {
   for (const { el, r } of things) {
     // In the sea and under the microscope the distance is the thing itself.
     if (document.querySelector('.zk-sea, .zmi-list')) break;
-    if (r.top - low.b > (innerWidth < 700 ? 150 : 190)) say('empty', el, `${Math.round(r.top - low.b)}px あいたあとの「${words(el)}」（上は ${nameOf(low.el)}）`);
+    // Meant to be empty: the half screen after a story, and the snow of 歩いてとどく年賀状.
+    if (!el.closest('#after, .an') && r.top - low.b > (innerWidth < 700 ? 150 : 190)) say('empty', el, `${Math.round(r.top - low.b)}px あいたあとの「${words(el)}」（上は ${nameOf(low.el)}）`);
     if (r.bottom > low.b) low = { el, b: r.bottom };
   }
 

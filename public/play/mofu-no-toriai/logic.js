@@ -1,7 +1,7 @@
 // 毛布の取り合い: one blanket, two sleepers. Pure rules and the opponents' thinking.
 // pos[i] is how far row i of the blanket lies towards the left sleeper (-2..2); 0 = half each.
 export const ROWS = 7;
-export const PARTS = ['肩', '胸', 'おなか', '腰', 'ひざ', 'すね', '足'];
+export const PARTS = ['かた', 'むね', 'おなか', 'こし', 'ひざ', 'すね', 'あし'];
 export const WORTH = [2, 1, 1, 1, 1, 1, 2];
 export const REACH = 2;
 export const HOURS = 6;

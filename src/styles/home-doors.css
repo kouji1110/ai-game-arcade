@@ -140,33 +140,18 @@
   :is(.big, .road) ~ .home-section .home-tools strong {
     font-size: var(--fs-sm);
   }
-
-  /* The map needs no heading of its own: the card says it. */
-  .home-find .sec-head {
-    display: none;
-  }
-
-  /* The map's card: the name on the left, a corner of the town on the right. */
-  :is(.big, .road) ~ .home-section .machi-link {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  :is(.big, .road) ~ .home-section .machi-link svg {
-    order: 1;
-    height: 100%;
-    aspect-ratio: auto;
-  }
-
-  :is(.big, .road) ~ .home-section .machi-link-text {
-    padding: 18px;
-  }
-
-  :is(.big, .road) ~ .home-section .machi-link-text > span:not(.machi-link-go) {
-    display: none;
-  }
 }
 
-/* The black band is the last thing: it runs on into the black footer. */
+/* On the home page the town stands on the black band, which runs on into the black footer. */
+main > .town {
+  margin: 72px calc(50% - 50vw) 0;
+}
+
+main > .town ~ .ai {
+  margin-top: 0;
+  background: var(--ground);
+}
+
 main:has(> .ai) {
   padding-bottom: 0;
 }

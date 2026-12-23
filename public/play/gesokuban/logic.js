@@ -3,6 +3,8 @@
  * 靴をどの箱に入れるかは、遊ぶ人が決める。箱の決め方が、そのまま覚え方になる。
  */
 export const COLS = 4;
+/** 箱の番号。とびらの札と同じ字 */
+export const NUMS = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五', '十六'];
 export const TICKETS = 5;
 /** 服・かぶりもの・持ちもの。6番めの服（旅館の浴衣）は、団体さんだけ。 */
 export const COATS = ['青い服', '緑の服', '黄色い服', '赤い服', '紫の服', '灰色の服', '旅館の浴衣'];
@@ -136,6 +138,7 @@ export function open(night, seed) {
   };
 }
 export const ARRIVE_WAIT = 7;
+export const EYE = 2.9; // 待ちきれない客が、入れる箱を見つめはじめてから、入れるまで
 export const dark = (w) => w.night.events.includes('teiden') && w.done >= darkSpan(w.night.n)[0] && w.done < darkSpan(w.night.n)[1];
 export const empties = (w) => w.boxes.filter((b) => !b.who);
 export const left = (w) => w.night.n - w.done;
@@ -143,10 +146,15 @@ const waitOf = (w) => 13 - 3.5 * (w.done / w.night.n);
 
 function store(w, box, chosen) {
   const { g } = w.arrival;
-  const first = empties(w)[0] === box; // あいている箱の、いちばんはじめ
+  // 空いている箱のうち、どれだったか（はしから・うしろから・列ごと・前の人のとなり）。習慣をさがすときに使う
+  const e = empties(w);
+  const down = e.reduce((a, b) => (b.col - a.col || b.row - a.row) < 0 ? b : a);
+  const prev = w.log.at(-1)?.box;
+  const first = e[0] === box;
+  const way = { first, last: e.at(-1) === box, down: down === box, next: !!prev && Math.abs(prev.row - box.row) + Math.abs(prev.col - box.col) === 1, open: e.length };
   g.inDark = dark(w);
   box.who = g;
-  w.log.push({ g, box, chosen, first });
+  w.log.push({ g, box, chosen, way });
   w.bath.push({ g, box, left: g.bath });
   w.arrival = null;
   w.lastIn = w.t;
@@ -211,11 +219,13 @@ export function step(w, dt) {
   } else if (w.arrival) {
     w.arrival.t += dt;
     w.arrival.left -= dt;
-    if (w.arrival.left <= 0) {
-      // 待ちきれず、自分で空いている箱に入れる
+    if (w.arrival.left <= EYE && !w.arrival.eye) {
+      // 待ちきれず、自分で入れる箱を決めた。まだ、ほかの箱を押せば間に合う
       const e = empties(w);
-      store(w, e[Math.floor(w.rand() * e.length)], false);
+      w.arrival.eye = e[Math.floor(w.rand() * e.length)];
+      w.events.push({ k: 'eye', g: w.arrival.g, box: w.arrival.eye });
     }
+    if (w.arrival.left <= 0) store(w, w.arrival.eye, false);
   }
   // 上がってくる人
   for (const b of w.bath) b.left -= dt * flow;
@@ -251,96 +261,199 @@ const AXES = {
   row: (b) => b.row,
   col: (b) => b.col,
   half: (b) => (b.col < COLS / 2 ? 0 : 1),
+  tall: (b, rows) => (b.row < rows / 2 ? 0 : 1),
 };
+export const AXIS_NAME = { row: '段', col: '列', half: '左右', tall: '上下' };
+/** 目印にできるもの。服・かぶりもの・持ちもののほかに、「あるか、ないか」と、靴（あずかるときしか見えない）も */
+const MARKS = {
+  coat: { name: '服の色', of: (g) => g.coat, say: (v) => COATS[v] },
+  head: { name: 'かぶりもの', of: (g) => g.head, say: (v) => HEADS[v] },
+  item: { name: '持ちもの', of: (g) => g.item, say: (v) => ITEMS[v] },
+  hat: { name: 'かぶりもののあるなし', of: (g) => (g.head ? 1 : 0), say: (v) => (v ? 'なにかかぶっている人' : HEADS[0]) },
+  bag: { name: '持ちもののあるなし', of: (g) => (g.item ? 1 : 0), say: (v) => (v ? 'なにか持っている人' : ITEMS[0]) },
+  shoe: { name: '靴の種類', of: (g) => SHOES.indexOf(g.shoe), say: (v) => ['下駄', '長靴', '赤い運動靴', '青い運動靴', '革靴', 'サンダル', '子どもの靴'][v] },
+};
+export const MARK_NAME = Object.fromEntries(Object.entries(MARKS).map(([k, m]) => [k, m.name]));
+
 /** 2つの並びの、結びつきの強さ（ビット）。 */
 export function mutual(xs, ys) {
   const n = xs.length;
-  const px = new Map();
-  const py = new Map();
-  const pxy = new Map();
+  const px = new Int16Array(16);
+  const py = new Int16Array(16);
+  const pxy = new Int16Array(256);
   for (let i = 0; i < n; i++) {
-    px.set(xs[i], (px.get(xs[i]) || 0) + 1);
-    py.set(ys[i], (py.get(ys[i]) || 0) + 1);
-    const k = `${xs[i]}|${ys[i]}`;
-    pxy.set(k, (pxy.get(k) || 0) + 1);
+    px[xs[i]]++;
+    py[ys[i]]++;
+    pxy[xs[i] * 16 + ys[i]]++;
   }
   let s = 0;
-  for (const [k, c] of pxy) {
-    const [a, b] = k.split('|').map(Number);
-    s += (c / n) * Math.log2((c * n) / (px.get(a) * py.get(b)));
-  }
+  for (let i = 0; i < 256; i++) if (pxy[i]) s += (pxy[i] / n) * Math.log2((pxy[i] * n) / (px[i >> 4] * py[i & 15]));
   return s;
 }
-/** 場所をまぜなおした200回とくらべて、どれだけ飛びぬけているか。 */
-function strength(xs, ys, r) {
-  const real = mutual(xs, ys);
-  const y = ys.slice();
-  let sum = 0;
-  let sq = 0;
-  const N = 200;
-  for (let k = 0; k < N; k++) {
-    for (let i = y.length - 1; i > 0; i--) {
-      const j = Math.floor(r() * (i + 1));
-      [y[i], y[j]] = [y[j], y[i]];
-    }
-    const m = mutual(xs, y);
-    sum += m;
-    sq += m * m;
+/** 1つの目印（赤い服だけ、など）が、1つの場所にどれだけ片よっているか。 */
+function lump(xs, ys, v, p) {
+  let both = 0;
+  let mine = 0;
+  let there = 0;
+  for (let i = 0; i < xs.length; i++) {
+    const a = xs[i] === v;
+    const b = ys[i] === p;
+    mine += a;
+    there += b;
+    both += a && b;
   }
-  const mean = sum / N;
-  const sd = Math.sqrt(Math.max(1e-9, sq / N - mean * mean));
-  return (real - mean) / sd;
+  const want = (mine * there) / xs.length;
+  return { both, mine, there, z: (both - want) / Math.sqrt(Math.max(0.2, want * (1 - there / xs.length))) };
 }
-
-const NAMES = { coat: COATS, head: HEADS, item: ITEMS };
+/** 同じ目印の人どうしの箱が、どれだけ近いか（となりなら1）。 */
+function near(xs, boxes) {
+  let sum = 0;
+  let n = 0;
+  for (let i = 0; i < xs.length; i++)
+    for (let j = i + 1; j < xs.length; j++) {
+      if (xs[i] !== xs[j]) continue;
+      sum += 1 / Math.max(1, Math.abs(boxes[i].row - boxes[j].row) + Math.abs(boxes[i].col - boxes[j].col));
+      n++;
+    }
+  return n ? sum / n : 0;
+}
 const placeName = (axis, v, rows) => {
   if (axis === 'row') return v === 0 ? 'いちばん上の段' : v === rows - 1 ? 'いちばん下の段' : `${v + 1}段め`;
   if (axis === 'col') return ['左はしの列', '左から2列め', '右から2列め', '右はしの列'][v];
+  if (axis === 'tall') return v ? '下の半分' : '上の半分';
   return v ? '右の半分' : '左の半分';
 };
-export const AXIS_NAME = { row: '段', col: '列', half: '左右' };
+
+/** 考えられる決まりを、ぜんぶ1つずつ測る道具にする。measure(boxes) は、箱のならびを受けとって強さを返す。 */
+function suspects(mine, rows) {
+  const out = [];
+  for (const [mark, m] of Object.entries(MARKS)) {
+    const xs = mine.map((l) => m.of(l.g));
+    const kinds = [...new Set(xs)];
+    if (kinds.length < 2) continue;
+    for (const [axis, at] of Object.entries(AXES)) out.push({ kind: 'rule', feature: mark, axis, xs, measure: (bs) => mutual(xs, bs.map((b) => at(b, rows))) });
+    if (mark === 'hat' || mark === 'bag') continue;
+    // 同じものどうしを、近くに集めた
+    if (kinds.length < xs.length * 0.7) out.push({ kind: 'near', feature: mark, xs, measure: (bs) => near(xs, bs) });
+  }
+  return out;
+}
+const shuffled = (list, r) => {
+  const y = list.slice();
+  for (let i = y.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [y[i], y[j]] = [y[j], y[i]];
+  }
+  return y;
+};
 
 /**
  * しまった記録から、その人の決まりをさがす。
- * { kind: 'rule', rules: [{ feature, axis, z, ex }] } / { kind: 'order' }（はしから順）/ { kind: 'none' }
+ * 決まりのない人にも、偶然それらしいものは見つかる。そこで、箱をまぜなおした240回でも同じだけさがしてみて、
+ * そこでもめったに出ないほど（20回に1回くらいまで）はっきりしているときだけ、「決まりがあった」と言う。
+ * { kind, rules: [{ feature, axis, z, ex }] }。kind は
+ *   rule（服の色で段を分けた）/ near（同じ色をとなりに集めた）/ one（赤い服だけは上）
+ *   order・back・down・next（来た順に、はしから・うしろから・列ごと・となりへ）/ empty（一度も使わなかった場所）/ none / few
  */
 export function habit(log, boxes) {
   const mine = log.filter((l) => l.chosen);
   const rows = ROWS_OF(boxes);
-  if (mine.length < 6) return { kind: 'few', rules: [] };
+  const n = mine.length;
+  if (n < 6) return { kind: 'few', rules: [] };
+  const bs = mine.map((l) => l.box);
+  const share = (k) => mine.filter((l) => l.way[k]).length / n;
+  // 空いている箱を順に使ったか。たまたま当たる割合は、空きの数で決まる
+  const luck = mine.reduce((a, l) => a + 1 / l.way.open, 0) / n;
+  const order = [['order', share('first')], ['down', share('down')], ['back', share('last')]].sort((a, b) => b[1] - a[1])[0];
+  const inOrder = order[1] >= Math.max(0.6, luck + 0.3);
+  if (inOrder && order[1] >= 0.85) return { kind: order[0], rules: [] };
+
+  const list = suspects(mine, rows);
   const r = rng(9);
-  const all = [];
-  for (const f of Object.keys(FEATURES)) {
-    const xs = mine.map((l) => l.g[f]);
-    if (new Set(xs).size < 2) continue;
-    for (const a of Object.keys(AXES)) {
-      const ys = mine.map((l) => AXES[a](l.box));
-      if (new Set(ys).size < 2) continue;
-      all.push({ feature: f, axis: a, z: strength(xs, ys, r) - (a === 'half' ? 0.5 : 0) });
-    }
+  const mixes = Array.from({ length: 240 }, () => shuffled(bs, r));
+  // まぜなおしたときの、それぞれのふつうの強さ
+  for (const q of list) {
+    const all = mixes.map(q.measure);
+    const mean = all.reduce((a, b) => a + b, 0) / all.length;
+    const sd = Math.sqrt(Math.max(1e-6, all.reduce((a, b) => a + (b - mean) ** 2, 0) / all.length));
+    q.z = (q.measure(bs) - mean) / sd;
+    q.rolls = all.map((v) => (v - mean) / sd);
   }
-  all.sort((a, b) => b.z - a.z);
-  const top = all[0];
-  if (top && top.z >= 2.6) {
-    const rules = [top];
-    const second = all.find((q) => q.feature !== top.feature && (q.axis === 'row') !== (top.axis === 'row') && q.z >= 2.6);
+  list.sort((a, b) => b.z - a.z);
+  // いちばん強いものが、まぜなおしの中の「いちばん強いもの」より、どれだけまれか。まず、よくある決まりだけで見る
+  const clear = (group, limit) => {
+    if (!group.length) return null;
+    const tops = mixes.map((_, i) => Math.max(...group.map((q) => q.rolls[i])));
+    return tops.filter((t) => t >= group[0].z).length / tops.length <= limit ? group[0] : null;
+  };
+  const plain = (q) => q.kind === 'rule' && ['coat', 'head', 'item'].includes(q.feature);
+  const found = clear(list.filter(plain), 0.06) ?? clear(list.filter((q) => !plain(q)), 0.04);
+  if (found) {
+    // 「帽子の種類」より「かぶっているか、いないか」のほうがよく合うなら、そちら
+    const main = list.find((q) => q.kind === 'rule' && q.feature === { head: 'hat', item: 'bag' }[found.feature] && q.axis === found.axis && q.z > found.z) ?? found;
+    if (main.kind === 'near') return { kind: 'near', rules: [{ feature: main.feature, axis: null, z: main.z, ex: together(mine, main) }] };
+    const rules = [main];
+    const flat = (a) => a === 'row' || a === 'tall';
+    const kin = { hat: 'head', head: 'hat', bag: 'item', item: 'bag' };
+    const second = list.find((q) => q.kind === 'rule' && q.feature !== main.feature && q.feature !== kin[main.feature] && flat(q.axis) !== flat(main.axis) && q.rolls.filter((v) => v >= q.z).length / q.rolls.length <= 0.02);
     if (second) rules.push(second);
-    return { kind: 'rule', rules: rules.map((q) => ({ ...q, ex: example(mine, q, rows) })) };
+    return { kind: 'rule', rules: rules.map((q) => ({ feature: q.feature, axis: q.axis, z: q.z, ex: example(mine, q, rows) })) };
   }
-  // 空いている箱を、はしから順に使ったか
-  if (mine.filter((l) => l.first).length / mine.length >= 0.7) return { kind: 'order', rules: [] };
+  if (inOrder) return { kind: order[0], rules: [] };
+  // 1つの目印だけは、決まった場所に
+  const one = only(mine, rows, mixes);
+  if (one) return { kind: 'one', rules: [one] };
+  const beside = mine.slice(1).filter((l) => l.way.next).length / (n - 1);
+  if (beside >= 0.6) return { kind: 'next', rules: [] };
+  // 一度も使わなかった段や列
+  if (n >= 12)
+    for (const axis of ['row', 'col'])
+      for (let v = 0; v < (axis === 'row' ? rows : COLS); v++)
+        if (log.every((l) => !l.chosen || AXES[axis](l.box) !== v)) return { kind: 'empty', rules: [{ feature: null, axis, z: 0, ex: placeName(axis, v, rows) }] };
   return { kind: 'none', rules: [] };
 }
-/** 「赤い服は、いちばん上の段」のような例を1つ。 */
+/** 「赤い服だけは、いつも上の段」。3人より多く来て、ほとんどがそこに入り、まぜなおしではめったに起きないもの */
+function only(mine, rows, mixes) {
+  let best = null;
+  const tests = [];
+  for (const mark of ['coat', 'head', 'item']) {
+    const xs = mine.map((l) => MARKS[mark].of(l.g));
+    for (const v of new Set(xs)) {
+      if (xs.filter((x) => x === v).length < 3) continue;
+      for (const axis of ['row', 'col']) for (let p = 0; p < (axis === 'row' ? rows : COLS); p++) tests.push({ mark, xs, v, axis, p });
+    }
+  }
+  const score = (t, bs) => {
+    const q = lump(t.xs, bs.map((b) => AXES[t.axis](b, rows)), t.v, t.p);
+    return q.both / q.mine >= 0.75 ? q.z : 0;
+  };
+  const bs = mine.map((l) => l.box);
+  for (const t of tests) {
+    const z = score(t, bs);
+    if (z && (!best || z > best.z)) best = { ...t, z };
+  }
+  if (!best) return null;
+  const luck = mixes.filter((m) => tests.some((t) => score(t, m) >= best.z)).length / mixes.length;
+  if (luck > 0.04) return null;
+  return { feature: best.mark, axis: best.axis, z: best.z, ex: `${MARKS[best.mark].say(best.v)}は、${placeName(best.axis, best.p, rows)}` };
+}
+/** 「緑の服の3人は、五・六・十番」のような例を1つ。 */
+function together(mine, q) {
+  const by = new Map();
+  mine.forEach((l, i) => by.set(q.xs[i], [...(by.get(q.xs[i]) ?? []), l.box]));
+  const [v, list] = [...by].filter(([, l]) => l.length > 1).sort((a, b) => near(b[1].map(() => 0), b[1]) * Math.sqrt(b[1].length) - near(a[1].map(() => 0), a[1]) * Math.sqrt(a[1].length))[0];
+  return `${MARKS[q.feature].say(v)}の${list.length}人は、${[...new Set(list.map((b) => b.n))].sort((a, b) => a - b).map((k) => NUMS[k]).join('・')}番`;
+}
+/** 「赤い服は、いちばん上の段（5人のうち4人）」のような例を1つ。 */
 function example(mine, rule, rows) {
   const count = new Map();
   const total = new Map();
-  for (const l of mine) {
-    const v = l.g[rule.feature];
-    const p = AXES[rule.axis](l.box);
+  mine.forEach((l, i) => {
+    const v = rule.xs[i];
+    const p = AXES[rule.axis](l.box, rows);
     count.set(`${v}|${p}`, (count.get(`${v}|${p}`) || 0) + 1);
     total.set(v, (total.get(v) || 0) + 1);
-  }
+  });
   let best = null;
   for (const [k, c] of count) {
     const [v, p] = k.split('|').map(Number);
@@ -348,7 +461,34 @@ function example(mine, rule, rows) {
     const s = share * Math.sqrt(c);
     if (c >= 2 && (!best || s > best.s)) best = { s, v, p, c, of: total.get(v) };
   }
-  return best ? `${NAMES[rule.feature][best.v]}は、${placeName(rule.axis, best.p, rows)}（${best.of}人のうち${best.c}人）` : '';
+  return best ? `${MARKS[rule.feature].say(best.v)}は、${placeName(rule.axis, best.p, rows)}（${best.of}人のうち${best.c}人）` : '';
+}
+/** 見つかった決まりを、ひとことで。 */
+export function sayHabit(h) {
+  const [q, q2] = h.rules;
+  const cut = (r) => `${MARK_NAME[r.feature]}で${AXIS_NAME[r.axis]}`;
+  switch (h.kind) {
+    case 'rule':
+      return `${cut(q)}${q2 ? `、${cut(q2)}` : ''}を分けていた`;
+    case 'near':
+      return `同じ${{ coat: '色の服', head: 'かぶりもの', item: '持ちもの', shoe: '種類の靴' }[q.feature]}を、近くに集めていた`;
+    case 'one':
+      return `${q.ex}に決めていた`;
+    case 'order':
+      return '来た順に、左上から入れていた';
+    case 'down':
+      return '来た順に、左の列から入れていた';
+    case 'back':
+      return '来た順に、右下から入れていた';
+    case 'next':
+      return '前の人のとなりへ、となりへと入れていた';
+    case 'empty':
+      return `${q.ex}を、一度も使わなかった`;
+    case 'few':
+      return 'まだ、分からない';
+    default:
+      return '決まりは、読みとれなかった';
+  }
 }
 
 /**

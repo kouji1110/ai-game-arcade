@@ -185,6 +185,10 @@
     visibility: visible;
   }
 
+  .play-layer.is-beginning iframe {
+    opacity: 0;
+  }
+
   .play-bar {
     display: flex;
     flex: none;

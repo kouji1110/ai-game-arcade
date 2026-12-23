@@ -1,0 +1,56 @@
+---
+import { PLACES, placeId } from '../lib/machi';
+import { artworkPath, gamePath, joinBase, machiPath, storyPath, usoPath } from '../lib/paths';
+
+/**
+ * The end of every page: となり町 stands on the black of the footer, all in shadow, and a house
+ * has its lights on when this visitor has opened the work that lives there (kept in this browser,
+ * lib/machi-been.ts). The house of the page itself stands in the middle. The outlines come from
+ * scripts/machi-kage.mts and are fetched only when somebody nears the end of the page.
+ */
+interface Props {
+  /** `game:slug` and so on, when the page's address does not say it (a later episode of a serial). */
+  current?: string;
+}
+const base = import.meta.env.BASE_URL;
+const WAYS: Record<string, (base: string, slug: string) => string> = { game: gamePath, art: artworkPath, story: storyPath, uso: usoPath, page: joinBase };
+const homes = PLACES.map((p) => {
+  const cut = p.ref.indexOf(':');
+  return { ref: p.ref, id: placeId(p.ref), path: WAYS[p.ref.slice(0, cut)]!(base, p.ref.slice(cut + 1)), at: p };
+});
+const own = homes.find((h) => (Astro.props.current ? h.ref === Astro.props.current : h.path === Astro.url.pathname.replace(/\/?$/, '/')));
+---
+
+<aside class="town" data-town={own?.id ?? ''} aria-label="町の地図">
+  <div class="town-row" data-town-row data-homes={homes.map((h) => `${h.id} ${h.path}`).join('\n')} aria-hidden="true"></div>
+  <div class="town-ground band-ink"><div class="town-in">
+    <p class="town-say">
+      {own ? <><b>{own.at.district.name}の「{own.at.spot}」に、</b><b>明かりがつきました。</b></> : <><b>作品を開くと、</b><b>その家に明かりがつきます。</b></>}
+      <span data-town-count hidden>開いた家 <b class="num" data-town-been></b> / {homes.length}</span>
+    </p>
+    <p class="town-go">
+      <a class="btn btn-quiet" href={machiPath(base, own?.id)}>{own ? '近くの家を見る' : '町の地図を見る'}</a>
+      <slot />
+    </p>
+  </div></div>
+</aside>
+
+<script>
+  import { onPage } from '../lib/page-life';
+
+  // Nothing is fetched or drawn before the end of the page comes near.
+  onPage('town', (signal) => {
+    const town = document.querySelector<HTMLElement>('[data-town]');
+    if (!town) return;
+    const io = new IntersectionObserver(
+      (seen) => {
+        if (!seen.some((s) => s.isIntersecting)) return;
+        io.disconnect();
+        void import('../scripts/town-edge').then(({ raise }) => signal.aborted || raise(town, signal));
+      },
+      { rootMargin: '900px' },
+    );
+    io.observe(town);
+    signal.addEventListener('abort', () => io.disconnect());
+  });
+</script>

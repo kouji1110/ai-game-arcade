@@ -23,6 +23,29 @@
   margin-bottom: 16px;
 }
 
+/* On a wide screen the few words stand beside the title, so that the works come up into the first view. */
+@media (min-width: 1000px) {
+  .page-head:has(> h1:first-child + p:last-child) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px 40px;
+    padding: 36px 0 28px;
+  }
+
+  .page-head:has(> h1:first-child + p:last-child) h1 {
+    flex: none;
+    margin: 0;
+  }
+
+  .page-head:has(> h1:first-child + p:last-child) p {
+    flex: 0 1 36em;
+    min-width: 24em;
+    padding-bottom: 0.5em;
+    font-size: var(--fs-sm);
+  }
+}
+
 .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -235,15 +258,6 @@
   text-wrap: balance;
   word-break: auto-phrase;
   --ph: 1;
-}
-
-/* The way to the map from a work's page. */
-.machi-here {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  margin: 24px 0 0;
 }
 
 .life-pic {

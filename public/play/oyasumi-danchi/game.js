@@ -1,5 +1,5 @@
 import { AMBER, COLLAR, CREAM, DOT, NAVY, NIGHT, backdrop, canvasOf, dial, floor, grain, knot, pane, puff, quilt, stitch, windowOf, wire } from './draw.js';
-import { DT, HOUR, NIGHTS, PEOPLE, YAWN, asleep, clockOf, dayOf, habit, minuteOf, nightOf, open, press, step } from './logic.js';
+import { DT, HOUR, NIGHTS, PEOPLE, YAWN, asleep, clockOf, dayOf, first, minuteOf, nightOf, open, press, step, threads } from './logic.js';
 import { hush, sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -29,7 +29,7 @@ const write = (k, v) => {
 const num = (v) => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
 const save = (() => {
   const d = read(KEY) ?? {};
-  return { nights: (Array.isArray(d.nights) ? d.nights : []).slice(0, 80).map((n) => ({ best: num(n?.best), tries: num(n?.tries) })), first: d.first === true, miss: d.miss === true };
+  return { nights: (Array.isArray(d.nights) ? d.nights : []).slice(0, 80).map((n) => ({ best: num(n?.best), tries: num(n?.tries) })), first: d.first === true, miss: d.miss === true, knock: d.knock === true };
 })();
 const before = Number(read(`${SLUG}:best`)) || 0; // 前の「おやすみ団地」（光った窓を押すゲーム）の記録。消さない
 const night = (i) => save.nights[i] ?? { best: 0, tries: 0 };
@@ -62,11 +62,13 @@ let endU = 0;
 let ended = null;
 let tell = { text: '', t: 0 };
 let mark = null;
-let finger = null; // 手本の指をあてる窓
+let finger = null; // こども向けの、手本の指をあてる窓
+let tiny = false; // はじめての人の、3部屋の夜
 let cursor = -1;
 let quake = 0;
 let quiet = 0;
 
+const USUAL = new Set(['kodomo', 'jii', 'baa', 'juken', 'haha']); // ねごとを言う人
 const ease = (u) => (u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2);
 function layout() {
   const vw = innerWidth;
@@ -79,7 +81,7 @@ function layout() {
   const q = KIDS ? (low ? 54 : 96) : low ? 82 : wide ? 124 : 150;
   const top = low ? 74 : Math.min(116, 74 + vh * 0.05);
   const { cols, rows } = g;
-  const ch = Math.min(Math.max(118, Math.min(vw, vh) * 0.23), (vh - top - q + (low ? 10 : 4)) / rows);
+  const ch = Math.min(Math.max(tiny ? 150 : 118, Math.min(vw, vh) * 0.23), (vh - top - q + (low ? 10 : 4)) / rows);
   const cw = Math.min((vw - (wide ? 160 : 44)) / cols, ch * (wide ? 1.42 : 1.3), Math.max(132, vw * 0.27));
   const spare = vh - top - q - ch * rows;
   L = { vw, vh, px, cols, rows, cw, ch, bx: (vw - cw * cols) / 2, by: top + Math.max(0, spare * 0.55), gap: spare * 0.45 - 14 };
@@ -92,12 +94,13 @@ function layout() {
   V.quilt = quilt(vw, wide ? q + 60 : vh * 0.85, px);
   if (ended) place();
 }
-function set(i) {
+function set(i, small = false) {
   no = i;
+  tiny = small;
   const spec = KIDS ? kidsNight() : nightOf(i);
   // 横長の画面では、5階だてを、横に寝かせた4階だてにする（となりどうしは同じ）
   const turn = innerWidth > innerHeight * 1.05 && spec.rows > spec.cols;
-  g = open(spec, { kids: KIDS, turn });
+  g = tiny ? first() : open(spec, { kids: KIDS, turn });
   U = g.rooms.map(() => ({ shake: 0, gaman: 0, off: 1 }));
   links = [];
   words = [];
@@ -106,13 +109,15 @@ function set(i) {
   on = false;
   cursor = -1;
   tell = { text: '', t: 0 };
-  mark = !KIDS && night(i).tries > 0 && night(i).best !== 1 ? g.at : null;
-  finger = KIDS ? g.rooms.findIndex((q) => q.who === 'neko') : !save.first && i === 0 ? g.start : null;
+  // 時計のしるしは、2回やってから。窓のほうは、最後まで教えない
+  mark = !KIDS && !tiny && night(i).tries > 1 && night(i).best !== 1 ? g.at : null;
+  finger = KIDS ? g.rooms.findIndex((q) => q.who === 'neko') : null;
   mode = 'play';
   app.dataset.screen = 'play';
   app.classList.remove('done');
   $('end').hidden = true;
-  $('where').textContent = `${dayOf(i)}の夜`;
+  $('where').textContent = tiny ? 'まず3部屋' : `${dayOf(i)}の夜`;
+  $('clock').hidden = tiny;
   layout();
   hud();
 }
@@ -148,19 +153,13 @@ function hear(e) {
     quake = Math.min(1, 0.2 + e.n * 0.05);
     quiet = 0;
     finger = null;
-    if (!save.first && !KIDS) {
-      save.first = true;
-      keep();
-    }
     hud();
   } else if (e.k === 'off') {
     U[e.i].off = 0;
     sfx.off();
   } else if (e.k === 'miss') U[e.i].shake = 0.35; // うつらなかった
   else if (e.k === 'no') {
-    U[e.i].shake = 1;
-    sfx.no();
-    pop(e.i, PEOPLE[q.who].why, { size: 14, life: 1.3 });
+    knocked(e.i);
   } else if (e.k === 'sh') {
     U[e.i].shake = 0.4;
     sfx.sh();
@@ -181,14 +180,30 @@ function hear(e) {
     say('赤ちゃんが、泣いた。となりも起きる', 3);
   } else if (e.k === 'wake') {
     U[e.i].off = 1;
-    sfx.up();
-    links = links.filter((l) => l.to !== e.i);
+    links = links.filter((l) => l.to !== e.i && (e.why !== 'knock' || l.from !== e.i));
+    if (e.why === 'knock') knocked(e.i);
+    else sfx.up();
+    if (e.why === 'again') {
+      hud();
+      say(g.tries < 3 ? 'となりは、まだ起きていた。\n1回のあくびで、3人とも寝かせる' : 'となりも、だいだいになるまで待つと？', 6);
+    }
     if (e.why === 'cry') pop(e.i, 'はっ', { size: 15 });
   } else if (e.k === 'over') {
     closing = e.won ? 1 : 0.8;
     if (e.won) sfx.win(g.yawns.length === 1);
     else sfx.dawn();
   }
+}
+/** たたかれて、目がさめた。 */
+function knocked(i) {
+  U[i].shake = 1;
+  sfx.knock();
+  pop(i, 'はっ！', { size: 22, color: '#ffd98a', life: 0.9 });
+  if (g.knocks % 12 === 0) return say('たたくほど、みんなの目がさめる。\nだいだいになるまで待つ', 4);
+  if (save.knock && !tiny) return;
+  if (!tiny) save.knock = true;
+  keep();
+  say('起きている人をたたくと、目がさめる。\nつぎの1時間は、ねむくならない', 4.5);
 }
 const drain = () => {
   for (const e of g.events.splice(0)) hear(e);
@@ -211,6 +226,7 @@ cv.addEventListener('pointerdown', (e) => {
   cursor = -1;
   tap(at(e.clientX, e.clientY));
 });
+const middle = () => Math.floor(L.rows / 2) * L.cols + Math.floor(L.cols / 2);
 const onButton = () => document.activeElement?.tagName === 'BUTTON';
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !KIDS) {
@@ -223,7 +239,7 @@ addEventListener('keydown', (e) => {
   const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -L.cols, ArrowDown: L.cols }[e.key];
   if (d) {
     e.preventDefault();
-    if (cursor < 0) cursor = g.start;
+    if (cursor < 0) cursor = middle();
     else {
       const c = cursor % L.cols;
       const ok = Math.abs(d) === 1 ? c + d >= 0 && c + d < L.cols : cursor + d >= 0 && cursor + d < g.rooms.length;
@@ -232,12 +248,10 @@ addEventListener('keydown', (e) => {
     document.activeElement?.blur?.();
   } else if ((e.key === ' ' || e.key === 'Enter') && !onButton()) {
     e.preventDefault();
-    if (!e.repeat) tap(cursor < 0 ? (cursor = g.start) : cursor);
+    if (!e.repeat) tap(cursor < 0 ? (cursor = middle()) : cursor);
   }
 });
 
-/** はじめての1回だけ: 押すとぜんぶねむる時に、時を止めて待つ。 */
-const held = () => !KIDS && finger !== null && !g.yawns.length && g.t >= g.at;
 
 /* ---- 1コマ ---- */
 let prev = 0;
@@ -256,9 +270,9 @@ function run(dt) {
     acc += dt;
     while (acc >= DT) {
       acc -= DT;
-      if (!g.over && !held()) step(g);
+      if (!g.over) step(g);
     }
-    if (!KIDS && !g.over && Math.floor(g.t / HOUR) > hour) sfx.hour();
+    if (!KIDS && !tiny && !g.over && Math.floor(g.t / HOUR) > hour) sfx.hour();
     quiet += dt;
     drain();
     hud();
@@ -274,9 +288,10 @@ function run(dt) {
   for (const q of words) q.t += dt;
   words = words.filter((q) => q.t < q.life);
   if (mode === 'end' && ended.won && Math.random() < dt * 1.6) {
-    // 寝息
+    // 寝息と、ねごと
     const i = Math.floor(Math.random() * Math.min(g.rooms.length, KIDS ? L.cols : 99));
-    pop(i, 'すう…', { size: 14, color: '#c9d0e6', life: 1.6 });
+    const talk = !KIDS && Math.random() < 0.4 && USUAL.has(g.rooms[i].who);
+    if (!words.length) pop(i, talk ? `…${PEOPLE[g.rooms[i].who].why}` : 'すう…', { size: talk ? 16 : 14, color: '#c9d0e6', life: talk ? 2.2 : 1.6 });
   }
   quake = Math.max(0, quake - dt * 2.4);
   tell.t -= dt;
@@ -287,15 +302,18 @@ function teach() {
   if (KIDS || mode !== 'play') return;
   let text = tell.t > 0 ? tell.text : '';
   if (!text && on && !g.over) {
-    if (no === 0 && !g.yawns.length && night(0).tries === 0) text = 'だいだいの窓は、ねむい人。\n押すと、あくびが、となりへうつる';
-    else if (mark !== null && !g.yawns.length) text = `長い針が${minuteOf(g.at)}分のころ、1回でできる。\nどの窓から？`;
-    else if (!g.yawns.length && quiet > 5) text = 'ねむけの波は、1時間ごとに、また来る';
+    const none = !g.yawns.length;
+    if (tiny) text = none ? 'だいだいの窓は、ねむい人。\n押すと、あくびがとなりへうつる' : '';
+    else if (mark !== null && none) text = `長い針が${minuteOf(g.at)}分のころ、1回でできる。\nどの窓から？`;
+    else if (none && no === 0 && night(0).tries === 0) text = g.t < HOUR ? 'つぎは9部屋。\n1回でぜんぶねむる窓をさがす' : '1時間ごとに、同じ順でねむくなる';
+    else if (none && night(no).tries === 1 && night(no).best !== 1) text = '1回でぜんぶねむる窓が、かならずある。\n1時間見て、ねむくなる順をおぼえる';
+    else if (none && quiet > 5) text = '1時間ごとに、同じ順でねむくなる';
     else if (g.yawns.length && !g.rooms.some((q) => q.state === 'yawn')) {
       text = `あと${g.rooms.length - asleep(g)}部屋`;
       if (!save.miss) {
         save.miss = true;
         keep();
-        say('起きている人には、うつらない。\nねむくなる時刻は、人ごとに決まっている', 5);
+        say('起きている人には、うつらない。\nねむくなる時間は、人ごとに決まっている', 5);
       }
     }
   }
@@ -354,7 +372,7 @@ function paint(c) {
 }
 function scene(c) {
   const r = V.low ? 23 : 30;
-  dial(c, L.bx + (L.cw * L.cols) / 2, L.by - 12 - r * 1.42, r, g.t, mark);
+  if (!tiny) dial(c, L.bx + (L.cw * L.cols) / 2, L.by - 12 - r * 1.42, r, g.t, mark);
   const dark = (i) => g.rooms[i].state === 'sleep' && U[i].off >= 0.3;
   for (let i = 0; i < g.rooms.length; i++) {
     const near = g.puffs.some((p) => p.i === i && p.phone);
@@ -408,9 +426,8 @@ function label(c, x, y, text, size, color, back, alpha = 1) {
   c.strokeText(text, 0, 0);
   c.restore();
 }
-/** 手本の指。だいだいになった窓だけを指す。 */
+/** こども向けの、手本の指。 */
 function lead(c) {
-  if (!KIDS && !held()) return;
   const w = windowOf(L, finger);
   const u = (clock * 1.1) % 1;
   const down = u > 0.4 && u < 0.7;
@@ -437,12 +454,34 @@ function lead(c) {
   c.stroke();
   c.fill();
   c.restore();
-  if (!KIDS) label(c, w.cx, w.y - 12, 'いま、トン', 19, AMBER, NAVY);
 }
 
 /* ---- 終わったとき ---- */
 const REDO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1" /><path d="M17.4 2.8v4.6h-4.6" /></svg>';
+/** とぎれなければ1本の糸。あくびのたびに星がつき、うつった人の数だけ結び目がならぶ。 */
+function thread(list) {
+  let left = 26;
+  const spare = list.length > 1 && list.length < 5;
+  const all = list.slice(0, 26).reduce((a, y) => a + 24 + (y.n - 1) * 14 + 9, 0);
+  const wide = V.wide ? Math.min(V.vw * 0.44, 480) - 70 : V.vw - 46;
+  const k = Math.max(1, Math.min(V.low ? 1 : 1.6, wide / all));
+  const parts = list.flatMap((y) => {
+    const n = Math.min(y.n, left);
+    left -= n;
+    if (n < 1) return [];
+    const w = 24 + (n - 1) * 14;
+    const star = Array.from({ length: 16 }, (_, k) => `${(12 + Math.cos((k * Math.PI) / 8) * (k % 2 ? 7.4 : 10.6)).toFixed(1)},${(12 + Math.sin((k * Math.PI) / 8) * (k % 2 ? 7.4 : 10.6)).toFixed(1)}`).join(' ');
+    const knots = Array.from({ length: n - 1 }, (_, k) => `<circle cx="${27 + k * 14}" cy="12" r="4.6" />`).join('');
+    return [`<span><svg viewBox="0 0 ${w} 24" width="${(w * k).toFixed(1)}" height="${(24 * k).toFixed(1)}">${n > 1 ? `<path d="M12 12H${w - 11}" />` : ''}<polygon points="${star}" />${knots}</svg>${spare ? `<i>${y.at}</i>` : ''}</span>`];
+  });
+  return `<p class="thread ${list.length === 1 ? 'one' : ''}" aria-hidden="true">${parts.join('')}${left < 1 ? '<span>…</span>' : ''}</p>`;
+}
 function finish() {
+  if (tiny) {
+    save.first = true;
+    keep();
+    return begin(no);
+  }
   mode = 'end';
   endU = 0;
   app.classList.add('done');
@@ -458,15 +497,16 @@ function finish() {
     if (g.won) r.best = r.best ? Math.min(r.best, n) : n;
     keep();
     const awake = g.rooms.length - asleep(g);
-    ended = { won: g.won, n, awake, better, best: r.best, h: habit(g) };
-    const head = !g.won ? '朝になった' : n === 1 ? 'ひとあくびで、ぜんぶ' : `あくび${n}回で、ねむった`;
-    const sub = !g.won ? `起きていたのは、${awake}部屋` : n === 1 ? `${g.rooms.length}部屋、これより少なくはできない` : better ? 'いままでで、いちばん少ない' : r.best < n ? `いちばん少なかったのは、${r.best}回` : '少ないほど、いい夜';
+    ended = { won: g.won, n, awake, better, best: r.best, th: threads(g) };
+    const head = !g.won ? '朝になった' : n === 1 ? 'ひとあくびで全部' : `あくび${n}回でねむった`;
+    const sub = !g.won ? `まだ起きていたのは${awake}部屋` : n === 1 ? `${ended.th[0].at}に${ended.th[0].room}号室から、${g.rooms.length}部屋ぜんぶ` : better ? 'いままででいちばん少ない' : r.best < n ? `いちばん少なかったのは${r.best}回` : '少ないほど、いい夜';
+    const longest = Math.max(0, ...ended.th.map((y) => y.n));
+    const line = g.knocks > 4 ? `窓を${g.knocks}回たたいて、起こしてしまった` : n === 1 ? '糸は1本。とぎれなかった' : n ? `糸は${n}本に切れた。いちばん長いのは${longest}人` : 'だれも、あくびをしなかった';
     const nextOk = isOpen(no + 1);
-    const tip = g.won && n === 1 ? '' : `<p class="tip"><b>この夜は、1回でもできる。</b>長い針が${minuteOf(g.at)}分のころ、ある1つの窓から。時計に、しるしをつけた。</p>`;
+    const tip = g.won && n === 1 ? '' : `<p class="tip">${r.tries < 2 ? 'この夜にも、1回で全部ねむる窓がある' : `長い針が${minuteOf(g.at)}分のころ、1回でできる窓がある`}</p>`;
     const main = nextOk && (n === 1 || r.tries > 1);
     $('end').innerHTML = `<h2 id="endTitle">${head}</h2><p class="sub">${dayOf(no)}の夜。${sub}</p>
-      <p class="key"><i class="star">1</i>押した窓<i class="to">2</i>うつった順番</p>
-      ${ended.h ? `<p class="mine">あなたは、<em>${ended.h.name}</em></p><p class="why">${ended.h.why}</p>` : ''}${tip}
+      ${n ? thread(ended.th) : ''}<p class="why">${line}</p>${tip}
       <div class="row"><button class="btn ${main ? '' : 'main'}" data-do="again">もう一度</button>${nextOk ? `<button class="btn ${main ? 'main' : ''}" data-do="next">${dayOf(no + 1)}へ</button>` : ''}</div>`;
     $('live').textContent = `${head}。${sub}`;
     send();
@@ -534,13 +574,16 @@ function photo() {
     put(String(ended.awake), 420, 190, 6);
     put('部屋', 560, 72, 2);
   }
-  put(ended.h?.name ?? '見ていた人', 668, ended.h?.name.length > 9 ? 27 : 31);
+  const [y] = ended.th;
+  put(!y ? '見ていただけ' : ended.n === 1 ? `${y.at} ${y.room}号室から` : `いちばん長い糸 ${Math.max(...ended.th.map((q) => q.n))}人`, 668, 27);
   return q.toDataURL('image/jpeg', 0.88);
 }
 function send() {
   if (parent === window) return;
-  const { won, n, awake, h } = ended;
-  const text = `おやすみ団地 ${dayOf(no)}の夜\n${won ? (n === 1 ? `ひとあくびで、${g.rooms.length}部屋ぜんぶ` : `${g.rooms.length}部屋を、あくび${n}回で寝かせた`) : `朝まで起きていたのは、${awake}部屋`}${h ? `\nわたしは「${h.name}」` : ''}`;
+  const { won, n, awake, th } = ended;
+  // 糸の形も送る。★が押した窓、●がうつった人
+  const line = th.length < 9 ? th.map((y) => `★${'●'.repeat(y.n - 1)}`).join(' ') : '';
+  const text = `おやすみ団地 ${dayOf(no)}の夜\n${won ? (n === 1 ? `ひとあくびで${g.rooms.length}部屋ぜんぶ` : `${g.rooms.length}部屋を、あくび${n}回で寝かせた`) : `朝まで起きていたのは${awake}部屋`}${line ? `\n${line}` : ''}`;
   let image;
   try {
     image = photo();
@@ -567,10 +610,10 @@ function icon(canvas, who) {
 }
 const FRESH = {
   neko: ['ねこ', 'いつでも、ねむい。いつでも、うつる'],
-  baby: ['赤ちゃん', '寝かせて1時間たつと、泣いて、となりを起こす'],
+  baby: ['赤ちゃん', 'ねて1時間たつと、泣いて、となりを起こす'],
   denwa: ['長電話のふたり', '電話の線を通って、あくびがうつる'],
-  yakin: ['夜勤の人', '帰ってくるまで、部屋はからっぽ'],
-  eiga: ['こわい映画の人', '1回めは、がまんする。2回めで、うつる'],
+  yakin: ['夜にはたらく人', '帰ってくるまで、部屋はからっぽ'],
+  eiga: ['こわいテレビの人', '1回めは、がまんする。2回めで、うつる'],
 };
 let after = null;
 function sheet(html, cls = '') {
@@ -581,7 +624,7 @@ function sheet(html, cls = '') {
   $('card').querySelector('.main, .btn')?.focus({ preventScroll: true });
 }
 const thing = (who, state, name, text) => `<li><canvas data-who="${who}" data-state="${state}" width="172" height="132" aria-hidden="true"></canvas><div><b>${name}</b><span>${text}</span></div></li>`;
-const STATES = [thing('kodomo', 'up', '明るい窓', 'まだ、ねむくない。うつらない'), thing('kodomo', 'doze', 'だいだいの窓', 'ねむそう。押せるし、うつる'), thing('kodomo', 'yawn', 'あくび', '上下左右の、だいだいの窓へうつる'), thing('kodomo', 'sleep', '暗い窓', 'ねむった。もう、うつらない')];
+const STATES = [thing('kodomo', 'up', '明るい窓', '起きている。たたくと目がさめて、1時間ねむくならない'), thing('kodomo', 'doze', 'だいだいの窓', 'ねむそう。押せるし、うつる'), thing('kodomo', 'yawn', 'あくび', '上下左右の、だいだいの窓へうつる'), thing('kodomo', 'sleep', '暗い窓', 'ねむった。たたくと起きる')];
 /** はじめる前の札。新しい人が来た夜だけ。 */
 function board(i) {
   const { fresh } = nightOf(i);
@@ -597,7 +640,7 @@ function help() {
   after = null;
   const seen = NIGHTS.flatMap((n, i) => (isOpen(i) ? n.fresh : []));
   sheet(`<h2 id="cardTitle">遊び方</h2><ul class="things">${STATES.join('')}${seen.map((k) => thing(k, k === 'neko' ? 'doze' : k === 'yakin' ? 'away' : 'up', ...FRESH[k])).join('')}</ul>
-    <p class="note">ねむけの波は、1時間（8秒）ごとに同じように来ます。時計の長い針が目もり。あくびが少ないほど、いい夜です。どの夜にも、1回で全部ねむる窓と時刻があります。</p>
+    <p class="note">みんな、1時間（8秒）ごとに同じ順でねむくなります。時計の長い針が目もりです。どの夜にも、1回で全部ねむる窓と時刻があります。</p>
     <button class="btn main" data-do="ok">とじる</button>`, 'long');
 }
 function list() {
@@ -640,6 +683,12 @@ function refresh() {
   for (const b of ['titleSound', 'sound']) $(b).setAttribute('aria-pressed', String(sound.on));
 }
 function begin(i) {
+  if (i === 0 && !save.first && !save.nights.length) {
+    // はじめての人は、3部屋から
+    set(0, true);
+    on = true;
+    return;
+  }
   set(i);
   board(i);
 }
