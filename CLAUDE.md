@@ -277,7 +277,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 
 - 「降りつもる」 (`public/art/furitsumoru/`): nobody draws the snow. `snow.js` finds every edge of a drawing that looks up at the sky and lets it hold snow by its width, slope and cover; `things.js` draws the things in daylight colours, and the night is multiplied over all of it. A new thing (standing on (0,0), going up) gets its snow by itself. `?at=0…1` shows a later moment.
 - 「となりの地面」 (`public/art/jimen-no-danmen/`): lot N and lot N+1 join, so everything that crosses a border (earth, stones, pipes, long finds) is placed by its position along the whole street, never by the lot. `soil.js` paints the earth. What lies in a lot and where must not change: people keep numbers.
-- 「三号棟の物干し」 (`public/art/danchi-monohoshi/`): the number is a day since 1999-04-01; thirty homes have their whole course of life fixed (`world`), and a day only shows what they hang out. Keep the order of the random calls in `world`, `itemsFor` and `unit`: one more call and other people live there. Nothing explains the stories.
+- 「三号棟の物干し」 (`public/art/danchi-monohoshi/`): the number is a day since 1999-04-01; thirty homes have their whole course of life fixed (`world`), and a day only shows what they hang out. Keep the order of the random calls in `world`, `itemsFor` and `unit`: one more call and other people live there. Nothing explains the stories. A press on a home shows sixteen Julys of it (`years`, `?room=1…30`).
 
 ### だまし絵 (`/damashie/`)
 

@@ -6,7 +6,7 @@
 <title>三号棟の物干し</title>
 <style>
   html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
-  canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+  canvas { display: block; width: 100%; height: 100%; object-fit: contain; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -18,7 +18,16 @@
   const params = new URLSearchParams(location.search);
   const seedRaw = Number(params.get('seed'));
   // The number is a day: day 1 is the day the first families moved in.
-  const DAY = Number.isInteger(seedRaw) && seedRaw >= 1 && seedRaw <= 9999 ? seedRaw : 1 + Math.floor(Math.random() * 9999);
+  const TODAY = Number.isInteger(seedRaw) && seedRaw >= 1 && seedRaw <= 9999 ? seedRaw : 1 + Math.floor(Math.random() * 9999);
+  const canvas = document.getElementById('c');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  /**
+   * The building on one day. With `only` ({ room, x, y, w, h }) just that home is drawn, into that part of the sheet.
+   * Everybody's course of life is worked out again each time from the same number, so it is always the same one.
+   */
+  function show(DAY, only) {
 
   function mulberry32(a) {
     return () => {
@@ -29,9 +38,6 @@
     };
   }
   const SERIF = '"Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif';
-  const canvas = document.getElementById('c');
-  canvas.width = W; canvas.height = H;
-  const ctx = canvas.getContext('2d');
 
   // ---- the calendar ----
   const OPEN = Date.UTC(1999, 3, 1); // 1999-04-01
@@ -193,6 +199,9 @@
     ctx.fillStyle = color;
     ctx.fill();
     ctx.shadowColor = 'transparent';
+    ctx.lineWidth = 1.15; ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(43, 36, 34, 0.86)';
+    ctx.stroke();
     if (folds) {
       const [x, y, w, h] = folds;
       ctx.save(); ctx.clip();
@@ -208,9 +217,6 @@
       ctx.fillStyle = l; ctx.fillRect(x - 12, y - 4, w + 24, h + 12);
       ctx.restore();
     }
-    ctx.lineWidth = 1.15; ctx.lineJoin = 'round';
-    ctx.strokeStyle = 'rgba(43, 36, 34, 0.86)';
-    ctx.stroke();
   }
   function hanger(cx, top, w) {
     ctx.strokeStyle = '#4d5058'; ctx.lineWidth = 1.4;
@@ -549,7 +555,7 @@
     return { hung, living };
   }
 
-  function net() {
+  function net(sign = true) {
     // scaffolding and a mesh sheet over the whole front
     ctx.fillStyle = 'rgba(58, 104, 140, 0.84)';
     ctx.fillRect(BX0 - 20, ROOF - 14, BX1 - BX0 + 40, GROUND - ROOF + 14);
@@ -557,6 +563,7 @@
     for (let x = BX0 - 20; x < BX1 + 20; x += 6) { ctx.beginPath(); ctx.moveTo(x, ROOF - 14); ctx.lineTo(x, GROUND); ctx.stroke(); }
     for (let x = BX0 - 20, k = 0; x < BX1 + 20; x += 110, k++) { const g = ctx.createLinearGradient(x, 0, x + 110, 0); g.addColorStop(0, 'rgba(10,20,40,.34)'); g.addColorStop(0.3, 'rgba(255,255,255,.1)'); g.addColorStop(1, 'rgba(10,20,40,.12)'); ctx.fillStyle = g; ctx.fillRect(x, ROOF - 14, 110, GROUND - ROOF + 14); }
     for (const [w, c] of [[5, KEY], [2.6, '#c9cfd2']]) { ctx.strokeStyle = c; ctx.lineWidth = w; for (let y = ROOF + 20; y < GROUND; y += FH / 2) { ctx.beginPath(); ctx.moveTo(BX0 - 26, y); ctx.lineTo(BX1 + 26, y); ctx.stroke(); } for (let x = BX0 - 20; x <= BX1 + 20; x += 220) { ctx.beginPath(); ctx.moveTo(x, ROOF - 24); ctx.lineTo(x, GROUND); ctx.stroke(); } }
+    if (!sign) return;
     slab(W / 2 - 170, ROOF + 40, 340, 58, '#fdf8ea', 2.4);
     ctx.fillStyle = '#c4442a'; ctx.font = '800 28px "Hiragino Sans","Noto Sans JP",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('外壁改修工事中', W / 2, ROOF + 70);
@@ -598,6 +605,20 @@
   }
 
   // ---- draw ----
+  if (only) {
+    const f = Math.floor(only.room / COLS), x = BX0 + (only.room % COLS) * UW, y = FTOP + (FLOORS - 1 - f) * FH, k = only.w / UW;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(only.x, only.y, only.w, only.h); ctx.clip();
+    ctx.translate(only.x - x * k, only.y - y * k); ctx.scale(k, k);
+    const c = building();
+    if (repairing) {
+      net(false);
+      slab(x + 42, y + 34, UW - 84, 34, '#fdf8ea', 1.6);
+      ctx.fillStyle = '#c4442a'; ctx.font = '800 20px "Hiragino Sans","Noto Sans JP",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('工事中', x + UW / 2, y + 52);
+    } else { unit(only.room, c); for (const draw of flying) draw(); weatherFx(); }
+    ctx.restore();
+    return;
+  }
   sky();
   const colors = building();
   let homes = 0, hungHomes = 0;
@@ -624,7 +645,59 @@
   const line2 = repairing ? `入居から ${DAY}日目・工事中で、どの家も干せない` : `入居から ${DAY}日目・${homes}軒が住み、${hungHomes}軒が干している`;
   ctx.fillText(line2, cx + 14, cy + 49);
 
+  ctx.fillStyle = '#ffe500'; ctx.beginPath(); ctx.roundRect(536, H - 48, 262, 36, 18); ctx.fill(); ctx.strokeStyle = KEY; ctx.lineWidth = 1.8; ctx.stroke();
+  ctx.fillStyle = '#17150f'; ctx.font = '800 17px "Hiragino Sans","Noto Sans JP",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('部屋を押すと、その家の28年', 667, H - 29);
+
   canvas.setAttribute('aria-label', `三号棟の${today.getUTCFullYear()}年${MONTH}月${DATE}日、${WEATHER_JA}。${line2}。`);
+  }
+
+  // ---- one home through the years: the first fine Saturday of July, sixteen times ----
+  const OPENED = Date.UTC(1999, 3, 1), dayOf = (y, m, d) => (Date.UTC(y, m - 1, d) - OPENED) / 86400000 + 1;
+  function fineSaturday(year) {
+    for (let d = dayOf(year, 7, 1); d < dayOf(year, 7, 1) + 45; d++) if (new Date(OPENED + (d - 1) * 86400000).getUTCDay() === 6 && fineOn(d)) return Math.min(9999, d);
+    return dayOf(year, 7, 3);
+  }
+  // the same sum as weatherOf(): the first number of the day decides whether it is fine
+  function fineOn(d) {
+    let a = (d * 7919 + 13) | 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    const m = new Date(OPENED + (d - 1) * 86400000).getUTCMonth() + 1;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296 >= (m === 6 ? 0.45 : m === 7 || m === 9 ? 0.27 : 0.2) + 0.24;
+  }
+  const SANS = '"Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif';
+  function years(room) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#2b2624'; ctx.fillRect(0, 0, W, H);
+    const box = canvas.getBoundingClientRect(), k = Math.min(box.width / W, box.height / H) || 1;
+    const L = Math.max(1, Math.min(1.75, 12.5 / (22 * k))), cols = 4, gap = 10, top = 58 * (0.45 + 0.55 * L), cw = (W - gap * (cols + 1)) / cols, ch = (H - top - gap * 4 - 4) / 4;
+    const no = `${Math.floor(room / 6) + 1}0${(room % 6) + 1}`;
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = '#ffe500'; ctx.font = `800 ${30 * L}px ${SANS}`; ctx.fillText(`${no}号室`, gap + 4, top / 2 + 2);
+    const after = gap + 4 + ctx.measureText(`${no}号室`).width + 24;
+    ctx.fillStyle = '#fdf8ea'; ctx.font = `700 ${22 * L}px ${SANS}`; ctx.fillText('毎年7月の、晴れた土曜', after, top / 2 + 3);
+    ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(253,248,234,.72)'; ctx.font = `600 ${20 * L}px ${SANS}`; ctx.fillText(L > 1.3 ? '押すと、もどる' : 'もう一度押すと、もどります', W - gap - 4, top / 2 + 3);
+    for (let i = 0; i < 16; i++) {
+      const year = 1999 + Math.round((i * 27) / 15), x = gap + (i % cols) * (cw + gap), y = top + Math.floor(i / cols) * (ch + gap);
+      ctx.save(); show(fineSaturday(year), { room, x, y, w: cw, h: ch }); ctx.restore();
+      const name = L > 1.3 ? `${year}` : `${year}年`, tall = 38 * (0.4 + 0.6 * L);
+      ctx.font = `800 ${25 * L}px ${SANS}`; const wide = ctx.measureText(name).width + 22;
+      ctx.fillStyle = '#2b2624'; ctx.beginPath(); ctx.roundRect(x, y + ch - tall, wide, tall, [0, 12, 0, 0]); ctx.fill();
+      ctx.fillStyle = '#fdf8ea'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(name, x + 10, y + ch - tall / 2 + 2);
+    }
+    canvas.setAttribute('aria-label', `${no}号室のベランダ。1999年から2026年まで、毎年7月の晴れた土曜を16枚ならべたもの。`);
+  }
+
+  let open = false;
+  show(TODAY);
+  const asked = Number(params.get('room'));
+  if (asked >= 1 && asked <= 30) { open = true; years(asked - 1); }
+  canvas.addEventListener('click', (e) => {
+    const b = canvas.getBoundingClientRect(), k = Math.min(b.width / W, b.height / H);
+    const x = (e.clientX - b.left - (b.width - W * k) / 2) / k, y = (e.clientY - b.top - (b.height - H * k) / 2) / k;
+    if (open) { open = false; ctx.setTransform(1, 0, 0, 1, 0, 0); show(TODAY); return; }
+    const col = Math.floor((x - 70) / ((1130 - 70) / 6)), row = Math.floor((y - 118) / 138);
+    if (col < 0 || col > 5 || row < 0 || row > 4) return;
+    open = true; years((4 - row) * 6 + col);
+  });
 })();
 </script>
 </body>

@@ -78,7 +78,7 @@ describe.each(dirs)('artwork "%s"', (slug) => {
   });
 
   it('says so in work.json when it reacts to a finger (touch screens ask before handing over swipes)', () => {
-    const reacts = /addEventListener\(\s*['"](pointer|touch|mouse)(down|start|move)['"]/.test(html);
+    const reacts = /addEventListener\(\s*['"]((pointer|touch|mouse)(down|start|move)|click)['"]/.test(html);
     expect(raw.touch ?? false).toBe(reacts);
   });
 
