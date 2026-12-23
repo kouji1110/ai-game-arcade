@@ -3,6 +3,8 @@
  * だまっているほど、次の拍子木は遠くまで届く。押しているあいだは、輪がちぢむ（加減して打つ）。
  * 届いた家は、みんな起きる。
  * 犬も、赤ちゃんの泣き声も、同じ「音」。音が音を呼ぶ。
+ * だれの役にも立たない音（空打ち）は、うるさいだけ。3つたまると、町の人にしかられて提灯が消える（役に立つ1回で、1つへる）。
+ * 点は、当てつづけるほど高い。空打ちをするか赤ちゃんを起こすと、はじめにもどる。だから、目をつぶって同じ間で打っても、点にならない。
  */
 export const W = 300;
 export const H = 400;
@@ -40,6 +42,8 @@ export const FAR = 172; // いちばん遠く
 export const SOFT = 125; // 押しているあいだ、1秒にちぢむ長さ
 const GRACE = 0.16; // これより短い「押す」は、加減しない
 export const LAMPS = 5;
+export const NOISY = 3; // うるさいだけの1回が、これだけたまると、しかられる
+export const CHAIN = 5; // つづけて当てたときの点は、100点の5倍まで
 const SOUND = 330; // 音の輪が広がる速さ
 const DOG = 96; // 犬の声が届く長さ
 const CRY = 62; // 赤ちゃんの泣き声が届く長さ
@@ -66,7 +70,7 @@ export function rng(seed) {
  */
 const calm = { inu: 0, mimi: 0, doro: 0, kaze: 0, tanu: false, kane: false };
 export const NIGHTS = [
-  { ...calm, len: 56, fires: 16, life: 13, aka: 2, fresh: ['hi', 'aka'] },
+  { ...calm, len: 56, fires: 13, life: 16, aka: 2, fresh: ['hi', 'aka'] },
   { ...calm, len: 60, fires: 18, life: 13, aka: 3, inu: 1, fresh: ['inu'] },
   { ...calm, len: 64, fires: 16, life: 13.5, aka: 3, inu: 1, mimi: 0.25, fresh: ['mimi'] },
   { ...calm, len: 66, fires: 15, life: 13.5, aka: 3, inu: 1, doro: 3, fresh: ['doro'] },
@@ -166,6 +170,9 @@ export function open(night, seed, { kids = false } = {}) {
     lamps: LAMPS,
     losses: [], // 提灯が消えたわけ（blame が読む）
     score: 0,
+    chain: 0, // つづけて当てた回数
+    noise: 0, // うるさいだけの1回が、いくつたまっているか
+    roots: [], // 音がまだ鳴っている1回
     put: 0, // 間に合った火
     scared: 0, // 逃げたどろぼう
     woke: 0,
@@ -192,8 +199,9 @@ function sound(w, x, y, max, root, by, delay = 0) {
 export function clap(w) {
   if (w.over) return null;
   const c = ringOf(w);
-  const root = { t: w.t, x: c.x, y: c.y, r: c.r, quiet: w.quiet, n: 0, bark: false, tanu: false, safe: 0 };
+  const root = { t: w.t, x: c.x, y: c.y, r: c.r, quiet: w.quiet, n: 0, pts: 0, use: 0, woke: 0, bark: false, tanu: false, safe: 0 };
   w.claps.push(root);
+  w.roots.push(root);
   for (const h of w.houses) if (h.fire) near(h.fire, root, h.x, h.y);
   for (const q of w.thief) if (!q.run) near(q, root, q.x, q.y);
   sound(w, c.x, c.y, c.r, root, 'hyou');
@@ -221,9 +229,13 @@ function lose(w, what) {
     w.events.push({ k: 'over', won: false });
   }
 }
+/** いま1つ見つけたら、何点か。はじめは50、つづけて当てるたびに100ずつ上がる */
+export const worth = (w) => (w.chain ? 100 * Math.min(CHAIN, w.chain) : 50);
 function gain(w, root, x, y, k) {
   root.n++;
-  const pts = 100 * root.n;
+  root.use++;
+  const pts = root.n * worth(w);
+  root.pts += pts;
   w.score += pts;
   w.events.push({ k, x, y, n: root.n, pts, root });
 }
@@ -242,6 +254,7 @@ function reach(w, s, h) {
     if (h.awake > 0 || w.lull > 0) return;
     h.awake = 9;
     w.woke++;
+    s.root.woke++;
     w.events.push({ k: 'naku', h, by: s.by });
     sound(w, h.x, h.y, CRY, s.root, 'aka', 0.4);
     lose(w, { k: 'naku', x: h.x, y: h.y, by: s.by, from: { x: s.x, y: s.y, r: s.max }, root: s.root, since: s.root.t - s.root.quiet });
@@ -255,6 +268,7 @@ function reach(w, s, h) {
     if (h.fire.mimi && !h.fire.heard) {
       h.fire.heard = true;
       h.fire.left = Math.max(h.fire.left, 6);
+      s.root.use++;
       w.events.push({ k: 'hee', h });
       return;
     }
@@ -293,7 +307,7 @@ function spread(w, dt) {
     if (s.r >= s.max) {
       s.done = true;
       // ぎりぎり届かなかった赤ちゃん
-      if (s.by === 'hyou' && !w.kids)
+      if (s.by === 'hyou' && !w.kids && s.root.n)
         for (const h of w.houses) {
           if (h.kind !== 'aka' || h.awake > 0) continue;
           const d = dist(s, h) - s.max;
@@ -306,6 +320,29 @@ function spread(w, dt) {
     }
   }
   w.sounds = w.sounds.filter((s) => !s.done);
+  // 音が鳴りやんだ。役に立った1回だったか
+  for (const root of w.roots.slice()) {
+    if (w.sounds.some((s) => s.root === root) || (w.tanu?.wait > 0 && w.tanu.root === root)) continue;
+    w.roots.splice(w.roots.indexOf(root), 1);
+    if (!w.kids) settle(w, root);
+  }
+}
+function settle(w, root) {
+  if (root.use && !root.woke) {
+    w.chain++;
+    w.noise = Math.max(0, w.noise - 1);
+    return;
+  }
+  // うるさいだけの1回。赤ちゃんを起こしたなら、点も取り消し
+  w.score -= root.pts;
+  if (root.pts) w.events.push({ k: 'zero', root });
+  w.chain = 0;
+  w.noise++;
+  const h = w.houses.filter((q) => q.kind === 'ie').sort((a, b) => dist(a, root) - dist(b, root))[0];
+  w.events.push({ k: 'muda', h, noise: w.noise, root });
+  if (w.noise < NOISY) return;
+  w.noise = 0;
+  lose(w, { k: 'muda', x: h.x, y: h.y, root, since: w.claps.at(-NOISY)?.t ?? 0 });
 }
 
 export function step(w, dt = DT) {
@@ -457,6 +494,7 @@ export function canReach(w, h, sec) {
  * from: 犬や赤ちゃんやたぬきの声が中に入ったときの、その輪。to: そのとき、届かせたかった所
  */
 export function blame(l) {
+  if (l.k === 'muda') return { text: 'むだに打って、しかられた', root: l.root, from: null, to: null };
   if (l.k === 'naku') {
     const text = { hyou: `${l.root.quiet.toFixed(1)}秒だまって打った輪`, inu: '犬がほえて、起きた', aka: 'となりの泣き声で起きた', tanu: 'たぬきの音で起きた' }[l.by];
     return { text, root: l.root, from: l.by === 'hyou' ? null : l.from, to: null };
@@ -470,5 +508,7 @@ export function blame(l) {
 export function pauses(w) {
   const q = w.claps.slice(1).map((c) => c.quiet);
   if (q.length < 3) return null;
-  return { mean: q.reduce((a, b) => a + b, 0) / q.length, long: Math.max(...q), most: Math.max(...w.claps.map((c) => c.n)) };
+  // top: いちばん点になった1回
+  const top = w.claps.reduce((a, c) => (!c.woke && c.pts > a.pts ? c : a), { pts: 0 });
+  return { mean: q.reduce((a, b) => a + b, 0) / q.length, long: Math.max(...q), top };
 }

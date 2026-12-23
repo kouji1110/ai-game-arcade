@@ -1,4 +1,4 @@
-/* ---------- その部屋に、何人ねられる？ ----------
+/* ---------- その部屋に何人ねられる？ ----------
  * The room seen from above is the page. Narrow: answer, picture, who steps over whom, inputs.
  * Wide: the first three on the left, the inputs on the right.
  * Every selector starts with .ft; the SVG is made by src/scripts/futon-draw.ts.

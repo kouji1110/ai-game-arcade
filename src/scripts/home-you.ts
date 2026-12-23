@@ -93,12 +93,12 @@ async function news(data: Data, told: readonly string[], signal: AbortSignal): P
   const paper = read(here, SHINBUN_KEY);
   if (paper)
     jobs.push(
-      Promise.all([import('../lib/shinbun'), import('../lib/shinbun/load'), import('../lib/shinbun/issues'), import('../lib/shinbun/draw')]).then(async ([{ newest, parseMine }, { loadDecisions }, { ISSUES }, { drawIssue }]) => {
+      Promise.all([import('../lib/shinbun'), import('../lib/shinbun/load'), import('../lib/shinbun/issues'), import('../lib/shinbun/draw')]).then(async ([{ newest, parseMine }, { loadDecisions }, { ISSUES }, { hangIssue }]) => {
         const { decisions, online } = await loadDecisions(signal);
         if (!online) return undefined;
         const out = newest(Date.now(), decisions);
         const row = paperRow(parseMine(paper), decisions, out, ISSUES.map((i) => i.ask), told);
-        return row && { ...row, href: data.go.paper, paint: (box) => (box.innerHTML = drawIssue(out, decisions.map((d) => d.pick))) };
+        return row && { ...row, href: data.go.paper, paint: (box) => signal.addEventListener('abort', hangIssue(box, out, decisions.map((d) => d.pick))) };
       }),
     );
   const votes = parseVotes(read(here, VOTES_KEY));

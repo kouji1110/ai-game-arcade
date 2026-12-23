@@ -54,8 +54,9 @@ describe('動物が通ると', () => {
     const all = CHAPTERS.flatMap((c) => c.stages.map((s) => build(s as never, c.size, c.only as never)));
     const short = (a: string) => !a.includes('が') && cut(a) !== null;
     const first = all.findIndex((g) => g.hand.some(short));
-    expect(lessons[first]).toMatch(/「が」をはぶいた/);
-    const shown = lessons[first]!.match(/^「(.+?)」/)![1]!;
+    // 「はぶいた」 was not understood by a ten-year-old (2026-12-24).
+    expect(lessons[first]).toMatch(/「が」がなくても、同じ/);
+    const shown = lessons[first]!.match(/「([^」]{2,})」は/)![1]!;
     expect(all[first]!.hand).toContain(shown);
     expect(all[first]!.answer).not.toContain(shown);
     for (const line of Object.values(lessons)) expect([...line].length, line).toBeLessThanOrEqual(36);
@@ -136,6 +137,19 @@ describe('問題', () => {
     expect(DAILY[1][0]).toBe('しおから');
     expect(DAILY[65][0]).toBe('おかね');
     expect(DAILY.length).toBeGreaterThan(66);
+  });
+
+  it('end with a line whose hard words can be read', () => {
+    for (const [s] of all) {
+      const rest = s[3].replace(/\{([^{}|]+)\|([ぁ-ゖー]+)\}/g, (_, base: string) => {
+        expect(base, s[3]).toMatch(/^\p{sc=Han}+$/u);
+        return '';
+      });
+      expect(rest, s[3]).not.toMatch(/[{}|]/);
+    }
+    const line = (word: string) => all.find(([s]) => s[0] === word)![0][3];
+    expect(line('さくら')).toBe('花見が、{海鮮丼|かいせんどん}になりました。');
+    expect(line('さわら')).toContain('{八百屋|やおや}');
   });
 
   it('are all different', () => {

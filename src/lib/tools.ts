@@ -79,7 +79,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'otoshidama',
-    title: 'お年玉、ぜんぶでいくら？',
+    title: 'お年玉は全部でいくら？',
     summary: '子どもの学年を並べると、2027年のお年玉の合計と、用意するお札の枚数が分かります。最後の子が卒業するまでの合計も出ます。',
     publishedAt: '2026-12-23T04:24:00+09:00',
     draft: false,
@@ -87,7 +87,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'kagu',
-    title: 'その家具、部屋まで入る？',
+    title: 'その家具は部屋まで入る？',
     summary: '家具と通り道の寸法を入れると、玄関から部屋まで入るかが分かります。上から見た絵で、曲がり角をまわして運ぶようすが動きます。',
     publishedAt: '2026-12-23',
     draft: false,
@@ -95,7 +95,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'futon',
-    title: 'その部屋に、何人ねられる？',
+    title: 'その部屋に何人ねられる？',
     summary: '畳の数と寝る人を選ぶと、布団の置き方が絵で出ます。夜中にトイレへ行くとき、だれをまたぐかも分かります。',
     publishedAt: '2026-12-23T11:30:00+09:00',
     draft: false,
@@ -103,7 +103,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'tsutsumi',
-    title: 'この紙で、包める？',
+    title: 'この紙で包める？',
     summary: '箱と紙の大きさを入れると、包めるかどうかと折り方が絵で出ます。紙が小さくても、箱を45度回せば包めることがあります。',
     publishedAt: '2026-12-23T12:45:00+09:00',
     draft: false,
@@ -111,7 +111,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'cake',
-    title: 'ケーキを、5人で同じに切る',
+    title: 'ケーキを5人で同じに切る',
     summary: '丸いケーキも四角いケーキも、わりばし1本かものさしで、同じ大きさに分けられます。切る順番が絵で動きます。',
     publishedAt: '2026-12-23T13:20:00+09:00',
     draft: false,
@@ -119,7 +119,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'tegami',
-    title: '本音を、たてにかくす手紙',
+    title: '本音をたてにかくす手紙',
     summary: '言いにくいひとことを入れると、関係のない話ばかりの手紙になります。もらった人が1行の字数を変えると、たての列に本音が出てきます。',
     publishedAt: '2026-12-23T11:50:00+09:00',
     draft: false,
@@ -127,7 +127,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'hatsuhinode',
-    title: '初日の出を、2回見る',
+    title: '初日の出を2回見る',
     summary: '立って見て、すぐねころぶと、太陽はもう一度のぼります。その9秒を画面でためせます。あなたの町の初日の出の時刻と、出てくる方角も分かります。',
     publishedAt: '2026-12-23T12:40:00+09:00',
     draft: false,
@@ -135,7 +135,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'calendar',
-    title: '予定が、もう書いてあるカレンダー',
+    title: '予定がもう書いてあるカレンダー',
     summary: '2027年のカレンダーを、A4で印刷。絵は60枚から月ごとにえらべます。よその家の予定が書きこんであって、毎月読むと、その家に起きたことが分かります。',
     publishedAt: '2026-12-23T23:30:00+09:00',
     draft: false,

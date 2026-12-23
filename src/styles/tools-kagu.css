@@ -1,4 +1,4 @@
-/* ---------- その家具、部屋まで入る？ ----------
+/* ---------- その家具は部屋まで入る？ ----------
  * The moving top view is the page. Narrow: picture, answer, then the numbers.
  * Wide: picture and answer on the left, the numbers on the right.
  * Every selector starts with .kg; the SVG shapes are made by src/scripts/kagu-scene.ts.
@@ -33,6 +33,7 @@
   display: flex;
   gap: 8px;
   overflow-x: scroll;
+  overflow-y: hidden;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
 }

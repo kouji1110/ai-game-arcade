@@ -76,6 +76,7 @@ export function firstNight(w) {
       if (halt && !w.hold) Object.assign(w, { at, reach, pos: onRoute(at) }); // 届いたら、立ち止まって待つ
       if (w.hold && clear) w.reach = Math.max(w.reach, Math.min(reach, dist(fire, w.pos) + 5)); // ちぢめすぎない
       w.t = 0;
+      w.noise = 0; // 練習では、しかられない
       w.lamps = Math.max(LAMPS - 1, w.lamps);
       missed += DT;
       cry += DT;
@@ -101,8 +102,8 @@ export function firstNight(w) {
       if (w.hold && fireIn && baby) return { text: say.release };
       if (fireIn && (stage === 1 || !baby)) return { text: say.clap, hand: 'tap' };
       if (w.sounds.length) return null;
-      if (missed < 2.6) return { text: say.far, house: fire };
-      return stage === 1 ? { text: say.fire, house: fire } : baby ? { text: say.baby, house: baby } : null;
+      // 輪は、だまっているあいだだけ広がる。それを、広がっていく輪のそばで言う
+      return stage === 1 && missed > 8 ? { text: say.grow } : { text: say.again };
     },
     /** ここから、25日の夜。歩いている所と輪は、そのまま続く */
     night(seed) {

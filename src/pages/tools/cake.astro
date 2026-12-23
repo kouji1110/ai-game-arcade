@@ -19,7 +19,7 @@ const people = Array.from({ length: MAX_N - MIN_N + 1 }, (_, i) => MIN_N + i);
 <BaseLayout title={tool.title} description={tool.summary}>
   <header class="tool-head ck-head">
     <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
-    <h1><span class="nw">ケーキを、</span><span class="nw">5人で</span><span class="nw">同じに切る</span></h1>
+    <h1><span class="nw">ケーキを</span><span class="nw">5人で</span><span class="nw">同じに切る</span></h1>
   </header>
 
   <div class="tool ck" data-cake>
@@ -235,7 +235,7 @@ const people = Array.from({ length: MAX_N - MIN_N + 1 }, (_, i) => MIN_N + i);
       const text = sendText(state);
       if (navigator.share && matchMedia('(pointer: coarse)').matches) {
         try {
-          await navigator.share({ title: 'ケーキを、5人で同じに切る', text, url });
+          await navigator.share({ title: 'ケーキを5人で同じに切る', text, url });
           return;
         } catch (e) {
           if ((e as Error).name === 'AbortError') return;

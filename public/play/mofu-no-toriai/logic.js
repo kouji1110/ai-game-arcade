@@ -86,6 +86,17 @@ export function pointsOf(pos) {
   return p;
 }
 
+/** Why the night ended as it did: the row that gave `side` most over the other one. { row, times it was theirs at a bell, points } */
+export function because(bells, side) {
+  const s = side ? -1 : 1;
+  const rows = WORTH.map((worth, row) => {
+    const times = bells.filter((pos) => pos[row] * s > 0).length;
+    const lost = bells.filter((pos) => pos[row] * s < 0).length;
+    return { row, times, points: times * worth, over: (times - lost) * worth };
+  });
+  return rows.reduce((a, b) => (b.over > a.over ? b : a));
+}
+
 function after(g, m, pos) {
   const who = turnOf(g);
   const n = { ...g, pos, grip: g.grip.slice(), roll: g.roll.slice(), score: g.score.slice(), t: g.t + 1 };

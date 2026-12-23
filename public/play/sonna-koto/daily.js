@@ -3,7 +3,10 @@
  * 月曜がいちばんやさしく、日曜がいちばんむずかしい。曜日ごとの長さとむずかしさを変えると、これからの問題が全部変わる。
  */
 import { canGrow, changed, duet, legal, lost, same, shortest, tell, walk } from './logic.js';
-import { IDS, PLACES } from './words.js';
+import { IDS } from './words.js';
+
+/** はじまりの場所は、はじめの16か所から（ふやすと、これからの問題が全部変わる）。 */
+const STARTS = 16;
 
 /** その日のはじめの一言。「本当にありそうなこと」だけにする（変わったあとが、おかしくなるように）。 */
 const WHO = ['わたし', '課長', 'おとうさん', 'おかあさん', '弟', '妹', 'おばあちゃん', 'おじいさん', '校長先生', '先生', '社長', '旅の人', '大工さん', '幹事', 'となりの人', '大家さん', '元・部長', 'ゆうびんやさん'];
@@ -92,7 +95,7 @@ export function* seek(ymd) {
     const cast = IDS.filter((id) => ids.slice(0, want.cast).includes(id));
     const path = Array.from({ length: want.len }, () => one(cast));
     if (who === what || !legal(path)) continue;
-    const from = { day: 0, place: roll(PLACES.length), who, what, n: 1, v, lv: 0, neg: false };
+    const from = { day: 0, place: roll(STARTS), who, what, n: 1, v, lv: 0, neg: false };
     const goal = walk(from, path);
     // 大きすぎる数、遠すぎる日や場所は、数えるだけになる
     if (goal.n > 40 || goal.day > 2 || path.filter((id) => id === 'unten').length > 2 || changed(from, goal).length < want.parts) continue;

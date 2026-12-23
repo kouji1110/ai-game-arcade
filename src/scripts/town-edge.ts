@@ -12,6 +12,7 @@ interface Shadow {
 }
 const TOWN = shadows as Shadow[];
 const GAP = 9;
+const HUT = 'p-page-log';
 /** A tree in every third gap, tall or round, always the same ones. */
 const TREES = [
   { w: 46, d: 'M20 0v-22h-7a17 17 0 0 1-6-32a19 19 0 0 1 36-6a17 17 0 0 1-3 38h-14v22z' },
@@ -30,10 +31,11 @@ export function raise(town: HTMLElement, signal: AbortSignal): void {
   }
   const own = town.dataset.town ?? '';
   const lit = new Set(homes.filter(([id, path]) => id === own || been.has(path)).map(([id]) => id));
-  const shines = (s: Shadow) => s.id.split(' ').some((id) => lit.has(id));
-  // A page without a house of its own shows the part of the town that was opened last, or the station.
+  // The hut of the AI that runs the site is never dark: there is always somebody up.
+  const shines = (s: Shadow) => s.id.split(' ').some((id) => lit.has(id) || id === HUT);
+  // A page without a house of its own shows the part of the town that was opened last, or that hut.
   const last = [...been].reverse().map((path) => homes.find(([, p]) => p === path)?.[0]).find(Boolean);
-  const centre = own || last || 'p-art-ekimae-machiawase';
+  const centre = own || last || HUT;
   const middle = Math.max(0, TOWN.findIndex((s) => s.id.split(' ').includes(centre)));
 
   const draw = () => {
@@ -87,4 +89,5 @@ export function raise(town: HTMLElement, signal: AbortSignal): void {
   const count = lit.size;
   town.querySelector('[data-town-been]')!.textContent = String(count);
   town.querySelector<HTMLElement>('[data-town-count]')!.hidden = !count;
+  town.querySelector<HTMLElement>('[data-town-alone]')!.hidden = count > 0;
 }

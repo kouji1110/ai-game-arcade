@@ -1,5 +1,5 @@
 /**
- * 初日の出を、2回見る (/tools/hatsuhinode/): when the sun's upper edge clears the sea horizon for an
+ * 初日の出を2回見る (/tools/hatsuhinode/): when the sun's upper edge clears the sea horizon for an
  * eye at some height. A higher eye sees further round the Earth, so it sees the sun first; an eye that
  * goes down faster than the light comes down sees the same sun rise again.
  *

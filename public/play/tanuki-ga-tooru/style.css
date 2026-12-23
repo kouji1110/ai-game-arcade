@@ -15,7 +15,10 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 #app { position: relative; width: 100%; height: 100%; }
 #title { position: absolute; inset: 0; }
 #title .poster-head h1 { font-size: clamp(38px, 13.4vmin, 78px); white-space: nowrap; }
-#title .poster-link { padding-inline: 12px; }
+#title .poster-link { padding-inline: 11px; }
+#title .poster-row { gap: 7px; }
+@media (max-width: 380px) { #bookCount { display: none; } }
+#title.poster .poster-head p { font-size: 18px; }
 #bookCount { margin-left: 5px; }
 button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
@@ -66,14 +69,21 @@ button.spot { background: var(--card); }
 #aim.won .tile { background: var(--hi); color: var(--ink); }
 
 #side { display: grid; gap: 8px; grid-row: 4; }
-#msg { font-size: 15px; line-height: 1.4; font-weight: 700; min-height: 42px; display: grid; align-content: center; word-break: auto-phrase; --ph: 1; }
+#msg { font-size: 16px; line-height: 1.4; font-weight: 700; min-height: 45px; display: grid; align-content: center; text-wrap: balance; word-break: auto-phrase; --ph: 1; }
 #hand { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 6px; }
-.beast { background: var(--card); border-radius: 16px; padding: 4px 4px 7px; display: grid; align-content: start; justify-items: center; gap: 2px; min-width: 0; }
-.beast svg { width: 100%; height: clamp(38px, 7.6vh, 76px); display: block; }
+.beast { background: var(--card); border-radius: 16px; padding: 4px 3px 6px; display: grid; align-content: start; justify-items: center; gap: 2px; min-width: 0; }
+.beast svg { width: 100%; height: clamp(38px, 6.9vh, 76px); display: block; }
 .beast b { font-size: 14px; font-weight: 800; line-height: 1.15; white-space: nowrap; }
 .beast b.long { font-size: 13px; letter-spacing: -0.04em; margin: 0 -3px; }
-.beast small { font-size: 13px; font-weight: 800; line-height: 1.2; white-space: nowrap; padding: 1px clamp(3px, 1.6vw, 8px); border-radius: 99px; background: var(--face); }
-.beast small.two { white-space: pre-line; border-radius: 12px; padding-inline: clamp(3px, 1.6vw, 10px); text-align: center; }
+.beast small { --t: 14px; display: grid; gap: 2px; font-size: var(--t); font-weight: 900; line-height: 1.25; white-space: nowrap; }
+.beast small span { display: flex; align-items: center; justify-content: center; }
+.beast small span:not(:has(i)) { padding: 0 clamp(2px, 1vw, 8px); font-size: 0.93em; letter-spacing: -0.03em; border-radius: 99px; background: var(--face); }
+.beast small u { width: 0.95em; height: 0.8em; margin: 0 0.18em; background: currentColor; clip-path: polygon(0 38%, 55% 38%, 55% 8%, 100% 50%, 55% 92%, 55% 62%, 0 62%); }
+.beast small i { font-style: normal; padding: 0 0.22em; border-radius: 5px; background: var(--hi); }
+/* もうよく知っている動物: 字はそのまま、色だけしずかに */
+.beast small.known { font-weight: 700; }
+.beast small.known :is(i, span) { background: none; }
+.beast.tip small :is(i, span:not(:has(i))) { background: var(--card); }
 .beast.used { visibility: hidden; }
 .beast.tip { background: var(--hi); }
 .beast.more { align-content: center; background: var(--world-soft); font-size: 14px; }
@@ -82,8 +92,9 @@ button.spot { background: var(--card); }
 .btn.main { background: var(--hi); }
 .btn:disabled { opacity: 0.45; cursor: default; }
 #done { display: grid; gap: 12px; }
-#note { font-size: 20px; line-height: 1.5; font-weight: 800; text-wrap: pretty; word-break: auto-phrase; --ph: 1; }
-#note small { display: block; font-size: 14px; font-weight: 700; margin-top: 4px; }
+#note { font-size: 21px; line-height: 1.75; font-weight: 800; text-wrap: pretty; word-break: auto-phrase; --ph: 1; }
+#note rt { font-size: 0.55em; font-weight: 800; }
+#note small { display: block; line-height: 1.5; font-size: 14px; font-weight: 700; margin-top: 4px; }
 
 #sheet { position: absolute; inset: 0; z-index: 10; background: var(--world); display: grid; grid-template-rows: minmax(0, 1fr); }
 #card { width: min(100%, 720px); height: 100%; margin: 0 auto; padding: max(12px, env(safe-area-inset-top, 0px)) 14px max(12px, env(safe-area-inset-bottom, 0px)); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; }
@@ -140,6 +151,7 @@ button.leaf { width: 100%; }
 @media (min-width: 700px) and (max-aspect-ratio: 1/1) {
   #app { --spot: 128px; }
   #app[data-screen='play'] #play { max-width: 760px; gap: 16px; padding-block: 16px 24px; }
+  #title.poster .poster-head p { font-size: 27px; }
   #bar strong { font-size: 21px; }
   .pill { min-height: 52px; padding: 0 22px; font-size: 19px; }
   #chain, #aim { --row: min(128px, calc((100cqh - 12px) / var(--rows, 6) - 6px)); }
@@ -149,11 +161,19 @@ button.leaf { width: 100%; }
   .beast svg { height: 128px; }
   .beast b, #msg { font-size: 23px; }
   .beast b.long { font-size: 20px; }
-  .beast small { font-size: 20px; }
+  .beast small { --t: 21px; }
+  .rules { font-size: 24px; gap: 28px; }
+  .rules .row { grid-template-columns: 150px 1fr; gap: 24px; }
+  .rules svg { width: 150px; height: 150px; }
+  .rules .cut i { font-size: 32px; }
   .btn { min-height: 64px; font-size: 21px; }
   #aim > b, .spot.start, .spot.empty { font-size: 21px; }
   #note { font-size: 32px; }
   #note small { font-size: 20px; }
+}
+/* 小さいスマホ: ことばの段を、せまくしない */
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) {
+  #msg { font-size: 15px; min-height: 42px; }
 }
 @media (max-height: 460px) {
   #title .poster-head h1 { font-size: 38px; }

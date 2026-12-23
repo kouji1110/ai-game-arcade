@@ -5,6 +5,7 @@
  * two columns, `tall` (phones) one. The buildings of machi-art.ts stand on it, tile by tile.
  */
 import { DISTRICTS, TILE } from './machi';
+import { WALL, steep, stoneWall } from './machi-wall';
 
 export type Shape = 'wide' | 'tall';
 type Pt = readonly [number, number];
@@ -44,7 +45,8 @@ function smooth(pts: readonly Pt[], steps = 10): Pt[] {
   }
   return [...out, pts.at(-1)!];
 }
-const to = (pts: readonly Pt[]) => pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L');
+/** Half a unit is a quarter of a pixel on a phone: finer than that is only longer. */
+const to = (pts: readonly Pt[]) => pts.map(([x, y]) => `${Math.round(x * 2) / 2} ${Math.round(y * 2) / 2}`).join('L');
 const line = (d: string, s: string, w: number, extra = '') => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${extra}/>`;
 const fill = (d: string, f: string) => `<path d="${d}" fill="${f}"/>`;
 const area = (pts: readonly Pt[], f: string) => fill(`M${to(smooth([...pts, pts[0]]))}Z`, f);
@@ -55,17 +57,19 @@ const STREAM: Record<Shape, readonly Pt[]> = {
     [712, 40], [728, 130], [718, 260], [712, 330], [730, 430], [716, 500],
     [770, 580], [730, 670], [722, 800], [716, 890], [694, 990], [700, 1050],
     [664, 1130], [716, 1216], [722, 1350], [738, 1430], [728, 1540],
-    [772, 1660], [728, 1740], [718, 1880], [722, 1990], [730, 2090],
-    [680, 2200], [720, 2290], [720, 2440], [736, 2540], [722, 2640],
-    [772, 2752], [728, 2830], [728, 3010], [742, 3090], [742, 3190], [800, 3266], [930, 3286], [1080, 3280],
+    // Over the stone wall of 坂の下, and past its pond.
+    [742, 1610], [738, 1690], [716, 1790], [718, 1914], [738, 2030], [734, 2110],
+    [772, 2208], [728, 2288], [718, 2428], [722, 2538], [730, 2638],
+    [680, 2748], [720, 2838], [720, 2988], [736, 3088], [722, 3188],
+    [772, 3300], [728, 3378], [728, 3558], [742, 3638], [742, 3738], [800, 3814], [930, 3834], [1080, 3828],
   ],
   // On a phone it runs along one edge, and crosses to the other between two districts.
   tall: [
     [712, 16], [708, 300], [716, 560], [714, 960], [690, 1050], [560, 1090], [360, 1104], [150, 1116], [30, 1150], [4, 1260],
     [6, 1500], [2, 1800], [8, 2060], [40, 2130], [180, 2178], [380, 2196], [580, 2212], [690, 2250], [714, 2350],
     [712, 2700], [716, 3150], [690, 3230], [560, 3274], [360, 3290], [150, 3304], [30, 3340], [4, 3440],
-    [6, 3800], [4, 4240], [40, 4326], [180, 4370], [380, 4388], [580, 4402], [690, 4440], [714, 4540],
-    [714, 5000], [712, 5600], [716, 6000], [700, 6110],
+    [6, 3800], [4, 4240], [8, 4700], [4, 5336], [40, 5422], [180, 5466], [380, 5484], [580, 5498], [690, 5536], [714, 5636],
+    [714, 6096], [712, 6696], [716, 7096], [700, 7206],
   ],
 };
 const WIDTH: Record<Shape, Pt> = { wide: [26, 48], tall: [34, 52] };
@@ -102,9 +106,9 @@ export function wet(shape: Shape, district: string, x: number, y: number): boole
 }
 
 /** How far the road through a row of houses swings from the straight, by district. Straight where things stand on it. */
-const SWING: Readonly<Record<string, number>> = { yama: 13, jinja: -12, gakkou: 12, ie: -13, danchi: 12, akichi: -12 };
+const SWING: Readonly<Record<string, number>> = { yama: 13, jinja: -12, gakkou: 12, ie: -13, saka: -8, danchi: 12, akichi: -12 };
 /** Districts whose lower houses have a lane of their own in front. */
-const LANES: Record<Shape, readonly string[]> = { wide: ['yama', 'jinja', 'gakkou', 'ie', 'danchi', 'akichi', 'shotengai', 'sento', 'eki'], tall: ['yama', 'gakkou', 'danchi', 'shotengai', 'sento', 'eki'] };
+const LANES: Record<Shape, readonly string[]> = { wide: ['yama', 'jinja', 'gakkou', 'ie', 'saka', 'danchi', 'akichi', 'shotengai', 'sento', 'eki'], tall: ['yama', 'gakkou', 'saka', 'danchi', 'shotengai', 'sento', 'eki'] };
 
 /** The road from the top of the map to the bottom, near `x`: a little to one side past the lower houses. */
 function roadDown(shape: Shape, x: number): Pt[] {
@@ -142,12 +146,12 @@ export function drawGround(shape: Shape): { svg: string; w: number; h: number } 
     const [x, y] = at[id];
     out.push(area([[x + 60, y + 50], [x + 380, y + 10], [x + 690, y + 80], [x + 740, y + 300], [x + 660, y + 500], [x + 330, y + 545], [x + 50, y + 480], [x + 20, y + 260]], '#d8e5c1'));
   }
-  // Paving: one town centre, not one box a district.
+  // Paving: one town centre, not one box a district. It begins at the foot of the hill.
   if (shape === 'wide') {
-    const [a, b, c] = [row('danchi'), row('shotengai'), row('eki')];
-    out.push(area([[-60, a + 40], [200, a - 6], [470, a + 22], [690, a + 10], [716, a + 260], [760, b + 10], [1040, b - 26], [1330, b + 14], [1520, b + 40], [1520, b + 480], [1300, c - 14], [1010, c + 4], [800, c + 30], [724, c + 250], [720, c + 470], [520, c + 530], [230, c + 500], [-60, c + 530]], PAVE));
+    const [n, a, b, c] = [row('saka'), row('danchi'), row('shotengai'), row('eki')];
+    out.push(area([[-60, n + 72], [200, n + 54], [470, n + 70], [690, n + 58], [712, n + 260], [724, a - 60], [730, a + 40], [716, a + 260], [760, b + 10], [1040, b - 26], [1330, b + 14], [1520, b + 40], [1520, b + 480], [1300, c - 14], [1010, c + 4], [800, c + 30], [724, c + 250], [720, c + 470], [520, c + 530], [230, c + 500], [-60, c + 530]], PAVE));
   } else
-    for (const [from, till] of [['danchi', 'danchi'], ['shotengai', 'eki']] as const) {
+    for (const [from, till] of [['saka', 'saka'], ['danchi', 'danchi'], ['shotengai', 'eki']] as const) {
       const [a, b] = [row(from) + 30, row(till) + 520];
       out.push(area([[-60, a + 20], [200, a - 20], [480, a + 22], [780, a - 6], [790, (a + b) / 2], [780, b], [500, b + 24], [240, b - 16], [-60, b + 14], [-70, (a + b) / 2]], PAVE));
     }
@@ -157,12 +161,24 @@ export function drawGround(shape: Shape): { svg: string; w: number; h: number } 
   for (const [x, y, wide] of shores) out.push(wide ? area([[x - 80, y + 352], [x + wide * 0.25, y + 330], [x + wide * 0.55, y + 352], [x + wide * 0.8, y + 326], [x + wide + 80, y + 350], [x + wide + 80, y + 700], [x - 80, y + 700]], SAND) : area([[x + 268, y + 350], [x + 460, y + 330], [x + 780, y + 346], [x + 780, y + 530], [x + 520, y + 542], [x + 300, y + 520]], SAND));
   out.push(`<rect class="yuki" width="${w}" height="${h}" fill="#ffffff" opacity=".42"/>`);
 
+  // The hill ends at 坂の下: a stone wall, over which the stream comes down. On a phone it runs along the top instead.
+  const foot = row('saka');
+  out.push(shape === 'wide' ? stoneWall(-20, w + 20, foot + WALL, [242, 242 + TW]) : stoneWall(264, w + 20, foot + WALL, []));
+
   // Water, with a bank.
   const [kx, ky] = at.kawa;
   out.push(fill(band(shape, 18), BANK) + `<g transform="translate(${kx} ${ky})">${line(RIVER[shape], BANK, 18)}</g>`);
   out.push(fill(band(shape, 0), WATER) + `<g transform="translate(${kx} ${ky})">${fill(RIVER[shape], WATER)}${line(RIVER_LIGHT, FOAM, 4)}</g>`);
   const mid = spine[shape];
   for (let i = 6; i < mid.length - 8; i += 9) out.push(line(`M${to(mid.slice(i, i + 4).map(([x, y], k) => [x + (i % 2 ? 6 : -6), y + k] as const))}`, FOAM, 3));
+
+  if (shape === 'wide') {
+    const over = foot + WALL + 8;
+    const k = mid.reduce((best, [, y], i) => (Math.abs(y - over) < Math.abs(mid[best][1] - over) ? i : best), 0);
+    const [x, half] = [mid[k][0], widthAt(shape, k) / 2 - 3];
+    const strands = Array.from({ length: 6 }, (_, i) => `M${(x + half * (i / 2.5 - 1)).toFixed(1)} ${over - 8}v17`).join('');
+    out.push(line(strands, '#d8ecf4', 4) + line(`M${(x - half).toFixed(1)} ${over + 13}q${(half / 3).toFixed(1)}-7 ${((half * 2) / 3).toFixed(1)} 0${`t${((half * 2) / 3).toFixed(1)} 0`.repeat(2)}`, '#ffffff', 5));
+  }
 
   // The sea. On a phone the left half of the coast is a small bay.
   for (const [x, y, wide] of shores) {
@@ -194,6 +210,7 @@ export function drawGround(shape: Shape): { svg: string; w: number; h: number } 
   for (const l of down) out.push(line(`M${to(l)}`, ROAD, 32));
   for (const l of across) out.push(line(`M${to(l)}`, ROAD, 36));
   for (const l of across) out.push(line(`M${to(l)}`, DASH, 2, ' stroke-dasharray="14 16"'));
+  for (const x of columns) out.push(steep(roadX(shape, x, foot + 30), foot + 4, 6));
 
   // A wooden bridge wherever a road meets the stream.
   const rails = (road: readonly Pt[], half: number) => {

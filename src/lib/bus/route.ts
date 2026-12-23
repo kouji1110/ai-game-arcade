@@ -1,6 +1,6 @@
 /**
  * 3番バス: one bus that goes round the town of 町の地図 by the clock, so everyone sees it in the
- * same place. It stands at a stop, then runs to the next one; sixteen stops make a lap. The map
+ * same place. It stands at a stop, then runs to the next one; eighteen stops make a lap. The map
  * (/machi/) shows it from above, /machi/bus/ from beside it, with the people who ride.
  */
 import { DISTRICTS, TILE, type Place } from '../machi';
@@ -18,6 +18,7 @@ export const STOPS: readonly Stop[] = [
   { name: '峠の茶屋', district: 'touge', half: 0 },
   { name: '山のふもと', district: 'yama' },
   { name: '学校前', district: 'gakkou' },
+  { name: 'デパート前', district: 'saka', half: 0 },
   { name: '団地', district: 'danchi' },
   { name: '商店街', district: 'shotengai' },
   { name: '駅前', district: 'eki' },
@@ -28,6 +29,7 @@ export const STOPS: readonly Stop[] = [
   { name: '川と橋', district: 'kawa' },
   { name: '銭湯前', district: 'sento' },
   { name: '空き地', district: 'akichi' },
+  { name: '池のほとり', district: 'saka', half: 1 },
   { name: '家のならび', district: 'ie' },
   { name: '神社と田んぼ', district: 'jinja' },
 ];
@@ -37,6 +39,8 @@ export const STAND = 10;
 export const RUN = 18;
 export const LEG = STAND + RUN;
 export const LAP = LEG * STOPS.length;
+/** How long a lap takes, as one says it: to the half minute. */
+export const LAP_WORDS = `${Math.floor(LAP / 60 + 0.25)}分${Math.round(LAP / 30) % 2 ? '半' : ''}`;
 
 export interface BusAt {
   /** Number of the lap, counted from 1970. */

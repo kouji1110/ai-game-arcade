@@ -1,11 +1,10 @@
 <!-- 渋滞を消す1台: 画面じゅうの赤いテールランプ。黄色い1台の前だけ、道があいている -->
 <style>
 body{background:#0c0d14;color:#fff}
-h1{position:absolute;left:34px;top:26px;font:400 104px/1.02 "Dela Gothic One";letter-spacing:-.04em}
-p{position:absolute;left:38px;top:262px;font:700 18px/1.7 "Zen Kaku Gothic New";color:#b9bccb}
+h1{position:absolute;left:30px;top:26px;font:400 128px/1.02 "Dela Gothic One";letter-spacing:-.04em}
 </style>
 <canvas id="c" width="1200" height="1600" style="width:600px;height:800px"></canvas>
-<h1>渋滞を<br>消す1台</h1><p>早めに、はなす。<br>それだけで、うしろの24台が動きだす。</p>
+<h1>渋滞を<br>消す1台</h1>
 <script>
 const c=document.getElementById('c').getContext('2d');c.scale(2,2);
 c.fillStyle='#0c0d14';c.fillRect(0,0,600,800);

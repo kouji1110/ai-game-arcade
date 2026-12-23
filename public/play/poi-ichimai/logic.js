@@ -360,9 +360,9 @@ function hatch(g, kind, x, y, a) {
   return { id: g.ids++, kind, x, y, a, ta: a, bend: 0, phase: r() * 6, size: 0.95 + r() * 0.1, wag: 0.12, speed: KINDS[kind].speed, dart: 0, wait: 1 + r() * 2, look: Math.floor(r() * 1e6), state: 'swim', t: 0 };
 }
 /** 広さ w×h の舟。画面の形で変わる。 */
-export function open(seed, { w = 330, h = 620, kids = false } = {}) {
+export function open(seed, { w = 330, h = 620, kids = false, top = 8 } = {}) {
   const g = {
-    seed, kids, w, h, t: 0, ids: 1,
+    seed, kids, w, h, top, t: 0, ids: 1, // top: 画面の上の、おわんと数の下
     rand: rng(seed),
     paper: newPaper(seed),
     poi: { x: w / 2, y: h * 0.55, tx: w / 2, ty: h * 0.55, lift: 0, busy: 0 },
@@ -404,7 +404,7 @@ function swim(g, f, dt) {
   }
   const m = 34;
   const wx = f.x < m ? 1 : f.x > g.w - m ? -1 : 0;
-  const wy = f.y < m + 8 ? 1 : f.y > g.h - m ? -1 : 0;
+  const wy = f.y < g.top + m ? 1 : f.y > g.h - m ? -1 : 0;
   if (wx || wy) f.ta = Math.atan2(wy || Math.sin(f.a) * 0.4, wx || Math.cos(f.a) * 0.4);
   for (const o of g.fish) {
     if (o === f || o.state !== 'swim') continue;
@@ -447,6 +447,22 @@ export function above(g) {
     if (q.on) out.push({ f, laid, ...q, ok: g.kids || q.hold >= LIMIT });
   }
   return out;
+}
+/** この紙で、もう弱い所か（ぬれているか、穴） */
+export const weak = (paper, i) => paper.hole[i] > 0 || paper.wet[i] >= 0.05;
+/** この金魚が、紙のどこに来れば、のるか。いまの所にいちばん近い場所（紙のまん中から） */
+export function fits(g, f) {
+  const ox = f.x - g.poi.x;
+  const oy = f.y - g.poi.y;
+  for (let r = 10; r <= 140; r += 18)
+    for (let k = 0; k < 12; k++) {
+      const x = ox + Math.cos((k * Math.PI) / 6) * r;
+      const y = oy + Math.sin((k * Math.PI) / 6) * r;
+      if (x * x + y * y > 92 * 92) continue;
+      const q = hold(g.paper, lay({ ...f, x, y }, { x: 0, y: 0 }));
+      if (q.on && q.hold >= LIMIT + 0.05) return { x, y };
+    }
+  return null;
 }
 /** すくう。いま紙の上にいる金魚が、ぜんぶのってくる。 */
 export function scoop(g) {

@@ -1,9 +1,9 @@
 import { BATHS } from './baths.js';
 import { BEST } from './best.js';
 import { DAILY } from './daily.js';
-import { aimLine, at, band, bubble, room, scene, soapShape, word } from './draw.js';
+import { aimLine, at, band, broke, bubble, ghost, room, scene, soapShape, word } from './draw.js';
 import { dailyNo, make } from './make.js';
-import { DT, L, SOAPS, W, canShoot, goalOf, open, shoot, step, total } from './sim.js';
+import { DT, L, SOAPS, W, breakOf, canShoot, goalOf, open, shoot, step, total } from './sim.js';
 import { sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -68,6 +68,8 @@ let w = open(bath);
 let goal = goalOf(bath);
 let tries = []; // この回に使った石けん { n, shot, turn, w, trail, bubbles }
 let look = 0; // 止まったあと、ながめている時間
+let last = null; // 前の1個 { bath, path, cut }。つぎにねらうとき、床にうすく残す
+let path = []; // いまの石けんの道
 let rise = null; // みんなが立って、もとの所へもどるところ { t, old }
 let trail = [];
 let bubbles = [];
@@ -99,6 +101,8 @@ function begin(i) {
 function restart() {
   w = open(bath);
   goal = goalOf(bath);
+  if (last?.bath !== bath.name) last = null;
+  path = [];
   tries = [];
   look = 0;
   rise = null;
@@ -327,18 +331,21 @@ function splash(x, y, n) {
   for (let i = 0; i < n; i++) drops.push({ x, y, vx: (Math.random() - 0.5) * 120, vy: 20 + Math.random() * 90, z: 0, vz: 60 + Math.random() * 110, r: 1.5 + Math.random() * 3 });
 }
 function settled() {
-  if (!replay) tries.push({ n: w.fallen, shot: w.shots[0], turn: tries.length, w, trail, bubbles });
+  const cut = breakOf(w);
+  if (!replay) last = { bath: bath.name, path, cut: cut && cut.gap < 70 ? cut : null };
+  if (!replay) tries.push({ n: w.fallen, shot: w.shots[0], turn: tries.length, w, trail, bubbles, cut: last.cut });
   hud();
   if (replay || tries.length === SOAPS || w.fallen === total(w)) {
     wait = 0.75;
     return;
   }
-  look = 1.1;
+  look = 1.5;
   say(w.fallen ? `いまの1個で${w.fallen}人。立ったら、もう1個` : 'だれもすべらなかった。もう1個');
 }
 /** みんな立って、もとの所へもどる。桶もつみなおす。 */
 function stand() {
   look = 0;
+  path = [];
   rise = { t: 0, old: w.people };
   w = open(bath, tries.length);
 }
@@ -380,6 +387,7 @@ function tick() {
   for (const s of w.soaps) {
     if (s.live) {
       track(s, 9, true);
+      if (!replay && (!path.length || Math.hypot(path.at(-1)[0] - s.x, path.at(-1)[1] - s.y) > 5)) path.push([s.x, s.y]);
       lastSoap = s;
     }
   }
@@ -454,9 +462,12 @@ function paint(c, v, live) {
   c.drawImage(v.foams, 0, 0);
   c.globalAlpha = 1;
   c.scale(v.s, v.s);
+  // 前の1個の道。つぎの1個を打つまで
+  const idle = live && !replay && !ended && last;
+  if (idle && !w.shots.length && !rise) ghost(c, v, last, aim ? 0.85 : 0.6);
   water(c, v);
   if (live && !replay && !ended && !rise && canShoot(w)) {
-    if (aim && aim.len >= 12) aimLine(c, v, bath, aim.dx, aim.dy, Math.min(100, aim.len), clock);
+    if (aim && aim.len >= 12) aimLine(c, v, bath, aim.dx, aim.dy, Math.min(100, aim.len), clock, [...w.people, ...w.piles]);
     else if (!save.baths[0].tries && where === 0 && !tries.length) teach(c, v);
     const [sx, sy] = at(v, bath.start[0], bath.start[1]);
     const k = aim ? 1.12 : 1 + Math.sin(clock * 5) * 0.05;
@@ -465,6 +476,9 @@ function paint(c, v, live) {
     soapShape(c, sx, sy, wob, k * 1.15);
   }
   scene(c, v, live && rise ? rising() : w, clock, { frac: live ? Math.min(1, acc) : 0, look: w.busy ? lastSoap : null });
+  // どこで切れたか。止まったあとと、終わりの床に
+  const cut = live && !replay && (look > 0 ? last?.cut : ended?.top.cut);
+  if (cut) broke(c, v, cut, look > 0 ? 0.8 + 0.2 * Math.sin(clock * 9) : 0.9);
   c.fillStyle = '#d6f1ff';
   for (const d of drops) {
     const [x, y] = at(v, d.x, d.y);

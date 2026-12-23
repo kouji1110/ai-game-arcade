@@ -342,19 +342,47 @@ function cat(c, x, y, time) {
   c.restore();
 }
 
-function paw(c, x, y) {
-  c.fillStyle = 'rgba(43,35,32,.72)';
-  oval(c, x, y + 0.9, 1.9, 1.5);
+/** A small card at the edge of the futon: it lies over the arms, so it can always be read. */
+function card(c, x, y, w, h, draw) {
+  c.fillStyle = '#ffffff';
+  rr(c, x, y - h / 2, w, h, Math.min(3, h / 2));
   c.fill();
-  for (const [dx, dy] of [[-2.1, -0.8], [-0.75, -1.9], [0.75, -1.9], [2.1, -0.8]]) {
-    oval(c, x + dx, y + dy, 0.75, 0.95);
-    c.fill();
+  c.fillStyle = INK;
+  draw();
+}
+/** Only the cat's head: 「つぎ」 it comes here. */
+function catFace(c, x, y, r) {
+  c.save();
+  c.translate(x, y);
+  c.scale(r / 5, r / 5);
+  c.fillStyle = '#e39a55';
+  c.beginPath();
+  c.moveTo(-4.8, 0);
+  c.lineTo(-4.4, -5.6);
+  c.lineTo(-1.4, -3.8);
+  c.lineTo(1.4, -3.8);
+  c.lineTo(4.4, -5.6);
+  c.lineTo(4.8, 0);
+  c.fill();
+  oval(c, 0, 0, 5, 4.2);
+  c.fill();
+  c.strokeStyle = INK;
+  c.lineWidth = 0.9;
+  c.lineCap = 'round';
+  c.beginPath();
+  for (const e of [-2, 2]) {
+    c.moveTo(e - 1, -0.4);
+    c.quadraticCurveTo(e, 0.6, e + 1, -0.4);
   }
+  c.moveTo(-0.6, 1.7);
+  c.lineTo(0.6, 1.7);
+  c.stroke();
+  c.restore();
 }
 
 /**
  * s: { pos (drawn, may lie between steps), looks: [left, right], moods: [n, n], grip, cat (row, may be a fraction, -1 none),
- *      nextCat, aim: { side, row, ok } | null, ghost: pos | null, labels, morning 0..1, time, pops: [{ side, row, text, t }] }
+ *      nextCat, aim: { row, ok } | null, ghost: pos | null, labels, morning 0..1, time, gains: { n: [left, right], names, t } | null }
  */
 export function drawBed(c, box, s) {
   const k = Math.min(box.w / BED_W, box.h / BED_H);
@@ -408,56 +436,74 @@ export function drawBed(c, box, s) {
   }
   if (s.labels) {
     c.textBaseline = 'middle';
+    c.textAlign = 'center';
     const f = Math.max(4, 13 / k);
-    const label = (t, y) => {
-      c.strokeStyle = '#efeade';
-      c.lineWidth = f * 0.28;
-      c.lineJoin = 'round';
-      c.strokeText(t, 1.4, y);
-      c.fillStyle = INK;
-      c.fillText(t, 1.4, y);
-    };
     PARTS.forEach((name, i) => {
       const y = TOP + RH * (i + 0.5);
-      c.textAlign = 'left';
+      const two = WORTH[i] > 1;
       c.font = `800 ${f}px ${FONT}`;
-      label(name, WORTH[i] > 1 ? y - f * 0.56 : y);
-      if (WORTH[i] > 1) label('2点', y + f * 0.56);
+      card(c, 0.8, y, f * 3 + 1.4, two ? RH - 0.8 : f * 1.7, () => {
+        c.fillText(name, 1.5 + f * 1.5, two ? y - f * 0.56 : y);
+        if (two) c.fillText(`${WORTH[i]}点`, 1.5 + f * 1.5, y + f * 0.6);
+      });
     });
-    c.fillStyle = INK;
-    if (s.nextCat >= 0) paw(c, 95.4, TOP + RH * (s.nextCat + 0.5));
+    if (s.nextCat >= 0) {
+      const y = TOP + RH * (s.nextCat + 0.5);
+      const w = f * 2 + 1.6;
+      card(c, 99.2 - w, y, w, RH - 0.8, () => {
+        catFace(c, 99.2 - w / 2, y - f * 0.5, f * 0.72);
+        c.fillStyle = INK;
+        c.fillText('つぎ', 99.2 - w / 2, y + f * 0.72);
+      });
+    }
   }
-  // いま時計が鳴ったら、その段の点をもらう人のほうに、点の札
+  // いま時計が鳴ったら、その段の点をもらう人のほうに、その人の色の丸。これから引いて変わる所は、白い丸
   s.count?.forEach((v, i) => {
-    if (!v || s.pops?.length) return;
-    const x = v > 0 ? 20 : 80;
+    if (!v) return;
+    const own = s.looks[v > 0 ? 0 : 1].wear;
+    const x = v > 0 ? 20.4 : 79.6;
     const y = TOP + RH * (i + 0.5);
-    const sure = !s.aim || Math.sign(s.pos0[i]) === Math.sign(v);
-    c.fillStyle = sure ? '#ffe500' : '#ffffff';
-    c.strokeStyle = INK;
-    c.lineWidth = 0.7;
-    oval(c, x, y, 3.7, 3.7);
+    const sure = s.gains || !s.aim || Math.sign(s.pos0[i]) === Math.sign(v);
+    // 鐘が鳴ったら、まず丸がふくらんで、そのあとに合計
+    const big = s.gains && !s.still ? 1 + 0.7 * Math.sin(Math.PI * Math.min(1, s.gains.t / 0.5)) : 1;
+    c.fillStyle = INK;
+    oval(c, x, y, 5 * big, 5 * big);
     c.fill();
-    c.stroke();
+    c.fillStyle = sure ? '#ffffff' : own;
+    oval(c, x, y, 4.4 * big, 4.4 * big);
+    c.fill();
+    c.fillStyle = sure ? own : '#ffffff';
+    oval(c, x, y, 3.6 * big, 3.6 * big);
+    c.fill();
     c.fillStyle = '#17151d';
-    c.font = `900 5.2px ${FONT}`;
+    c.font = `900 ${5.6 * big}px ${FONT}`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.fillText(WORTH[i], x, y + 0.3);
   });
-  for (const p of s.pops ?? []) {
-    const x = p.side ? 73 : 27;
-    const y = TOP + RH * (p.row + 0.5) - Math.min(1, p.t * 3) * 2.5;
-    c.globalAlpha = Math.max(0, Math.min(1, (1.5 - p.t) * 3));
-    c.fillStyle = '#ffe500';
-    rr(c, x - 7, y - 4.6, 14, 9.2, 4.6);
-    c.fill();
-    c.fillStyle = '#17151d';
-    c.font = `900 7px ${FONT}`;
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText(p.text, x, y + 0.4);
-    c.globalAlpha = 1;
+  // 鐘が鳴った: だれに何点か、その人の上に、その人の色で大きく
+  if (s.gains && (s.still || s.gains.t > 0.5)) {
+    const t = s.still ? 1 : s.gains.t - 0.5;
+    const grow = t < 0.12 ? 0.6 + t * 4.4 : t < 0.24 ? 1.128 - (t - 0.12) * 1.07 : 1;
+    s.gains.n.forEach((n, i) => {
+      c.save();
+      c.translate(i ? 74 : 26, 73);
+      c.scale(grow, grow);
+      c.fillStyle = INK;
+      rr(c, -21.8, -18.8, 43.6, 37.6, 9.8);
+      c.fill();
+      c.fillStyle = s.looks[i].wear;
+      rr(c, -21, -18, 42, 36, 9);
+      c.fill();
+      c.fillStyle = '#17151d';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.font = `900 6.4px ${FONT}`;
+      c.fillText(s.gains.names[i], 0, -10.4, 39);
+      c.font = `900 21px ${FONT}`;
+      c.fillText(`+${n}`, -1, 5.6);
+      c.restore();
+    });
   }
   c.restore();
   return { k, ox, oy };
@@ -479,8 +525,8 @@ export function face(look, size = 96) {
   return cv.toDataURL();
 }
 
-/** The night in small pictures: the blanket as it lay when each hour struck. */
-export function drawBells(c, box, bells, ink, paper) {
+/** The night in small pictures: the blanket as it lay when each hour struck, and the points in the colour of whoever got more. */
+export function drawBells(c, box, bells, ink, paper, looks) {
   const w = box.w / bells.length;
   bells.forEach((pos, i) => {
     const h = box.h - 34;
@@ -494,10 +540,19 @@ export function drawBells(c, box, bells, ink, paper) {
     blanket(c, pos);
     c.restore();
     const p = pointsOf(pos);
-    c.fillStyle = ink;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.font = `900 24px ${FONT}`;
-    c.fillText(`${p[0]}-${p[1]}`, box.x + w * (i + 0.5), box.y + 95 * k + 18);
+    const y = box.y + 95 * k + 18;
+    p.forEach((n, side) => {
+      const x = box.x + w * (i + 0.5) + (side ? 1 : -1) * Math.min(21, w * 0.22);
+      if (n > p[1 - side]) {
+        c.fillStyle = looks[side].wear;
+        rr(c, x - Math.min(19, w * 0.2), y - 16, Math.min(38, w * 0.4), 32, 10);
+        c.fill();
+      }
+      c.fillStyle = ink;
+      c.fillText(n, x, y + 1);
+    });
   });
 }

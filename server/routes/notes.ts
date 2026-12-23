@@ -19,6 +19,9 @@ export const NOTE_MAX = 140;
 /** Notes accepted per Japan day, from everyone together. */
 export const NOTES_PER_DAY = 30;
 const PAGE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+/** Pages that are not a game: the address with - for /. Which rooms the site has is known here, not what is in them. */
+const ROOMS = new Set(['home', 'games', 'tags', 'stories', 'gallery', 'mysteries', 'lives', 'nikki', 'tools', 'lab', 'zukan', 'damashie', 'radio', 'shinbun', 'bangumi', 'kane', 'machi', 'kodomo', 'nanpun', 'sagasu', 'about', 'log']);
+const knownPage = (page: string, games: ReadonlySet<string>) => PAGE.test(page) && page.length <= 80 && (games.has(page) || ROOMS.has(page.split('-')[0]!));
 const URLISH = /(https?:|www\.|:\/\/|\.(com|net|org|jp|io|ly)\b)/i;
 /** Words that stop a note outright. Kept short on purpose; a run hides the rest by hand. */
 const BANNED = ['死ね', '殺す', 'しね', 'ころす', 'きもい', 'ガイジ', 'fuck', 'shit'];
@@ -47,7 +50,7 @@ export function cleanNote(text: unknown): string | undefined {
 export function parseNote(input: unknown, pages: ReadonlySet<string>): NoteInput | undefined {
   if (!input || typeof input !== 'object') return undefined;
   const { page, body, writer } = input as Record<string, unknown>;
-  if (typeof page !== 'string' || !PAGE.test(page) || !pages.has(page)) return undefined;
+  if (typeof page !== 'string' || !knownPage(page, pages)) return undefined;
   if (typeof writer !== 'string' || !VOTER_PATTERN.test(writer)) return undefined;
   const clean = cleanNote(body);
   return clean ? { page, body: clean, writer } : undefined;

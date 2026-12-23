@@ -11,6 +11,7 @@
 </head>
 <body>
 <canvas id="c" aria-label="団地のベランダに干された洗濯物"></canvas>
+<script src="ame.js"></script>
 <script>
 (() => {
   'use strict';
@@ -21,7 +22,8 @@
   const TODAY = Number.isInteger(seedRaw) && seedRaw >= 1 && seedRaw <= 9999 ? seedRaw : 1 + Math.floor(Math.random() * 9999);
   const canvas = document.getElementById('c');
   canvas.width = W; canvas.height = H;
-  const ctx = canvas.getContext('2d');
+  let ctx = canvas.getContext('2d'); // on a wet day what stands outside is painted on a sheet of its own first
+  let front = null;
 
   /**
    * The building on one day. With `only` ({ room, x, y, w, h }) just that home is drawn, into that part of the sheet.
@@ -189,14 +191,14 @@
   const KEY = '#2b2624';
   // The day's wind: everything on every pole leans the same way.
   const WIND = (mulberry32(DAY * 271 + 3)() - 0.42) * (WEATHER === 'sunny' ? 0.34 : WEATHER === 'cloudy' ? 0.26 : 0.08);
-  let shade = false, folds = null;
+  let shade = false, folds = null, tint = null;
   /** Cloth: a cast shadow on a fine day, the colour, folds that hang from the top, and a printed outline. */
   function fillBase(color) {
     if (shade) {
       ctx.shadowColor = 'rgba(52, 38, 30, 0.34)';
       ctx.shadowOffsetX = 9; ctx.shadowOffsetY = 12; ctx.shadowBlur = 2;
     }
-    ctx.fillStyle = color;
+    ctx.fillStyle = tint ? tint(color) : color;
     ctx.fill();
     ctx.shadowColor = 'transparent';
     ctx.lineWidth = 1.15; ctx.lineJoin = 'round';
@@ -328,6 +330,8 @@
   const wetDay = WEATHER === 'rain' || WEATHER === 'snow', fine = WEATHER === 'sunny';
   const area = (color, draw, line = 1.6) => { ctx.beginPath(); draw(ctx); ctx.fillStyle = color; ctx.fill(); if (line) { ctx.strokeStyle = KEY; ctx.lineWidth = line; ctx.lineJoin = 'round'; ctx.stroke(); } };
   const slab = (x, y, w, h, color, line = 1.6) => area(color, (c) => c.rect(x, y, w, h), line);
+  // rain and snow: who is at home, and what goes on behind the glass (ame.js)
+  let wet = null;
   const wash = (x, y, w, h, ...stops) => { const g = ctx.createLinearGradient(0, y, 0, y + h); stops.forEach(([o, c]) => g.addColorStop(o, c)); ctx.fillStyle = g; ctx.fillRect(x, y, w, h); };
 
   function sky() {
@@ -415,6 +419,7 @@
   }
 
   const flying = [];
+  if (wetDay && !repairing && !only) wet = window.AME({ DAY, MONTH, DATE, WEEKDAY, year: today.getUTCFullYear(), holiday, snow: WEATHER === 'snow', KEY, WIND, mulberry32, units, tenantOn, itemsFor, drawItem, hanger, area, slab, stripe, wash, pen: () => ctx, tint: (f) => { tint = f; }, box: { W, H, UW, FH, GROUND, BX0, FTOP } });
   function unit(u, colors) {
     const f = Math.floor(u / COLS), col = u % COLS;
     const x = BX0 + col * UW, y = FTOP + (FLOORS - 1 - f) * FH;
@@ -425,10 +430,12 @@
     ctx.fillStyle = repainted ? '#d9c39c' : '#bfb7a7'; ctx.fillRect(x, y, UW, FH - 40);
     // window / sliding door
     const gx = x + 16, gy = y + 14, gw = UW - 32, gh = FH - 40;
-    const lit = living && !repairing && (wetDay || WEATHER === 'cloudy') && mulberry32(DAY * 41 + u * 7)() < (wetDay ? 0.62 : 0.3);
-    if (lit) wash(gx, gy, gw, gh, [0, '#ffe2a0'], [1, '#f2b862']);
+    const at = wet?.homes[u];
+    const lit = wet ? Boolean(at?.lit) : living && !repairing && (wetDay || WEATHER === 'cloudy') && mulberry32(DAY * 41 + u * 7)() < (wetDay ? 0.62 : 0.3);
+    if (wet && lit) { front.clearRect(gx, gy, gw, 74); ctx = wet.base; wet.room(at, gx, gy, gw, 74); ctx = front; } // the rail hides the rest
+    else if (lit) wash(gx, gy, gw, gh, [0, '#ffe2a0'], [1, '#f2b862']);
     else wash(gx, gy, gw, gh, [0, fine ? '#3f5566' : '#3c464e'], [0.6, fine ? '#6d8794' : '#58646b'], [1, fine ? '#8fa5a9' : '#6d777a']);
-    if (living) {
+    if (wet && lit) { /* its curtains hang in the room */ } else if (living) {
       const open = mulberry32(DAY * 17 + u)();
       const cw = gw * (0.22 + open * 0.2);
       ctx.fillStyle = ten.curtain; ctx.fillRect(gx, gy, cw, gh); ctx.fillRect(gx + gw - cw, gy, cw, gh);
@@ -446,7 +453,7 @@
     // an air conditioner on the floor of the balcony: some homes have one, more as the years go by
     if (own() < Math.min(0.9, 0.35 + years * 0.03)) { const ax = own() < 0.5 ? x + 14 : x + UW - 58; slab(ax, y + FH - 78, 44, 34, '#e9e7de', 1.4); area('#9aa0a0', (c) => c.arc(ax + 17, y + FH - 62, 12, 0, 7), 1.2); stripe(ax + 5, y + FH - 62, ax + 29, y + FH - 62, KEY, 0.8); stripe(ax + 17, y + FH - 74, ax + 17, y + FH - 50, KEY, 0.8); }
     // the light comes from the upper left; the slab above throws its edge across the back wall
-    const g = ctx.createLinearGradient(0, y, 0, y + 46); g.addColorStop(0, 'rgba(22,20,34,.62)'); g.addColorStop(0.55, 'rgba(22,20,34,.34)'); g.addColorStop(1, 'rgba(22,20,34,0)'); ctx.fillStyle = g; ctx.fillRect(x, y, UW, 46);
+    const g = ctx.createLinearGradient(0, y, 0, y + 46); g.addColorStop(0, 'rgba(22,20,34,.62)'); g.addColorStop(0.55, 'rgba(22,20,34,.34)'); g.addColorStop(1, 'rgba(22,20,34,0)'); ctx.fillStyle = g; if (wet && lit) { ctx.fillRect(x, y, UW, 12); ctx.fillRect(x, y + 12, 14, 34); ctx.fillRect(x + UW - 14, y + 12, 14, 34); } else ctx.fillRect(x, y, UW, 46);
     if (fine) { ctx.fillStyle = 'rgba(22,20,34,.2)'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + UW, y); ctx.lineTo(x + UW, y + 34); ctx.lineTo(x + 34, y + 34); ctx.lineTo(x + 34, y + FH); ctx.lineTo(x, y + FH); ctx.closePath(); ctx.fill(); }
     // partition to the next home
     if (col > 0) { slab(x - 4, y, 8, FH, repainted ? '#f3e4c6' : '#dcd5c6', 1.4); ctx.fillStyle = 'rgba(22,20,34,.2)'; ctx.fillRect(x + 0.5, y, 3, FH); }
@@ -460,7 +467,8 @@
       const r = mulberry32(DAY * 53 + u * 11);
       const p = { sunny: 0.86, cloudy: 0.5, rain: 0.03, snow: 0 }[WEATHER] - ten.lazy;
       // Even on a rainy day, a few homes leave their washing out.
-      if (r() < p) {
+      if (wet ? at?.forgot : r() < p) {
+        if (wet) tint = wet.soaked;
         const items = itemsFor(u, ten);
         const smalls = items.filter((it) => it.kind === 'small').map((it) => it.color);
         const big = items.filter((it) => it.kind !== 'small');
@@ -475,11 +483,12 @@
         }
         const slack = (x + UW - 12 - cx) * r();
         shade = fine;
+        const py0 = y + FH - 50;
         ctx.save(); ctx.beginPath(); ctx.rect(x - 2, y, UW + 4, FH); ctx.clip();
         place.forEach(([it, px], i) => {
           // each thing swings from the pole, a little more or less than its neighbour
           const sway = WIND * (0.72 + 0.5 * Math.abs(Math.sin(i * 2.1 + u)));
-          ctx.save(); ctx.translate(px + slack, poleY); ctx.transform(1, 0, -sway, 1, 0, 0);
+          ctx.save(); ctx.translate(px + slack, poleY); ctx.transform(1, 0, -sway, 1, 0, 0); if (wet) ctx.scale(0.88, 1.1); // heavy with water
           const tall = { shirt: 63, uniform: 57, tee: it.h + 5, sweat: it.h + 9, gym: 35, jersey: 55, smock: 35, under: 41, apron: it.h + 5, onesie: 36, pants: it.h + 2, towel: it.w === 30 ? 48 : 32, sheet: 62, pinch: 26 }[it.kind];
           folds = it.kind === 'pinch' ? null : [-it.w / 2, 2, it.w, tall];
           drawItem(it, 0, 0);
@@ -487,7 +496,8 @@
           ctx.restore();
         });
         ctx.restore();
-        shade = false;
+        shade = false; tint = null;
+        if (wet) for (const [it, px] of place) for (const d of [-0.3, 0.1, 0.36]) stripe(px + slack + it.w * d, py0 - 9 - 7 * Math.abs(Math.sin(px + d)), px + slack + it.w * d, py0 - 5 - 7 * Math.abs(Math.sin(px + d)), 'rgba(214,230,240,.8)', 1.2);
         hung = place.length;
       }
       // plants grow with the years the family has lived here
@@ -503,6 +513,7 @@
         }
       }
     }
+    if (at) wet.balcony(at, x, y);
     // parapet in front
     const py = y + FH - 50;
     slab(x, py, UW, 50, colors.rail, 0);
@@ -515,6 +526,7 @@
     // what the rain has drawn on it since the last coat of paint
     for (let k = 0; k < 5; k++) { const sx = x + 6 + own() * (UW - 12), l = 12 + own() * 30, a = Math.min(0.3, colors.age * 0.024) * (0.4 + own()); const s = ctx.createLinearGradient(0, py + 3, 0, py + 3 + l); s.addColorStop(0, `rgba(66,56,48,${a})`); s.addColorStop(1, 'rgba(66,56,48,0)'); ctx.fillStyle = s; ctx.fillRect(sx, py + 3, 3 + own() * 6, l); }
     if (WEATHER === 'snow') { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(x, py - 4); for (let k = 0; k <= 8; k++) ctx.lineTo(x + (k * UW) / 8, py - 10 - 3 * Math.sin(k * 1.7 + u)); ctx.lineTo(x + UW, py - 4); ctx.fill(); }
+    if (at) wet.rail(at, x, py);
     if (!living || repairing) return { hung: 0, living };
     const r2 = mulberry32(DAY * 89 + u * 3);
     // futons over the rail on fine weekends
@@ -619,6 +631,8 @@
     ctx.restore();
     return;
   }
+  const paper = ctx;
+  if (wet) { wet.base = paper; front ??= Object.assign(document.createElement('canvas'), { width: W, height: H }).getContext('2d'); ctx = front; ctx.clearRect(0, 0, W, H); }
   sky();
   const colors = building();
   let homes = 0, hungHomes = 0;
@@ -630,25 +644,26 @@
   for (const draw of flying) draw();
   if (repairing) net();
   ground();
+  if (wet) wet.street();
   tree(34, 'l');
   tree(W - 34, 'r');
-  weatherFx();
+  if (wet) { ctx = paper; wet.dusk(ctx, front.canvas, front); wet.fall(ctx); } else weatherFx();
 
   // the label card
   const cardW = 360, cardH = 62, cx = W - cardW - 24, cy = H - cardH - 10;
   slab(cx, cy, cardW, cardH, '#fdf8ea', 2);
   ctx.fillStyle = '#26221e'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   ctx.font = `600 19px ${SERIF}`;
-  ctx.fillText(`${today.getUTCFullYear()}年${MONTH}月${DATE}日（${WEEK[WEEKDAY]}）  ${WEATHER_JA}`, cx + 14, cy + 26);
+  ctx.fillText(`${today.getUTCFullYear()}年${MONTH}月${DATE}日（${WEEK[WEEKDAY]}）  ${WEATHER_JA}${wet ? 'の夕方' : ''}`, cx + 14, cy + 26);
   ctx.font = `14px ${SERIF}`;
   ctx.fillStyle = '#4a443d';
-  const line2 = repairing ? `入居から ${DAY}日目・工事中で、どの家も干せない` : `入居から ${DAY}日目・${homes}軒が住み、${hungHomes}軒が干している`;
+  const line2 = repairing ? `入居から ${DAY}日目・工事中で、どの家も干せない` : wet ? `入居から ${DAY}日目・${homes}軒が住み、${wet.lights}軒に明かり` : `入居から ${DAY}日目・${homes}軒が住み、${hungHomes}軒が干している`;
   ctx.fillText(line2, cx + 14, cy + 49);
 
   ctx.fillStyle = '#ffe500'; ctx.beginPath(); ctx.roundRect(536, H - 48, 262, 36, 18); ctx.fill(); ctx.strokeStyle = KEY; ctx.lineWidth = 1.8; ctx.stroke();
   ctx.fillStyle = '#17150f'; ctx.font = '800 17px "Hiragino Sans","Noto Sans JP",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('部屋を押すと、その家の28年', 667, H - 29);
 
-  canvas.setAttribute('aria-label', `三号棟の${today.getUTCFullYear()}年${MONTH}月${DATE}日、${WEATHER_JA}。${line2}。`);
+  canvas.setAttribute('aria-label', `三号棟の${today.getUTCFullYear()}年${MONTH}月${DATE}日、${WEATHER_JA}${wet ? 'の夕方' : ''}。${line2}。`);
   }
 
   // ---- one home through the years: the first fine Saturday of July, sixteen times ----

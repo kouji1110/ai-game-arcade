@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { KIDS_GUIDES, isLandscape, kidsGameSrc, kidsGames, kidsPath, kidsPlayPath } from '../src/lib/kodomo';
+import { hardKanji, kanjiByYear } from './fixtures/kanji-1-4';
 
 const g = (id: string, tags: string[]) => ({ id, data: { tags } });
 
@@ -45,6 +46,28 @@ describe('the words in the games children are sent to', () => {
         // Read out by a screen reader, not seen.
         .replace(/aria-label="[^"]*"/g, '');
       expect(shown.match(new RegExp(`.{0,24}(${HARD.source}).{0,16}`, 'g')) ?? [], file).toEqual([]);
+    }
+  });
+
+  it('knows the kanji of the first four school years', () => {
+    expect(kanjiByYear.map((y) => new Set(y).size)).toEqual([80, 160, 200, 202]);
+    expect(hardKanji('海鮮丼と図鑑')).toEqual(['鮮', '丼', '鑑']);
+  });
+
+  // A ten-year-old tried these three (2026-12-24) and stopped at 海鮮丼, 図鑑, 八百屋, 寝ている, もう一晩, 押す. What is
+  // not learned by the fourth year is written in kana or carries its reading: {漢字|よみ} or <ruby>.
+  it.each([
+    ['tanuki-ga-tooru', ''],
+    ['mofu-no-toriai', '布'], // 毛布 is the title: it is read out once, on the first night, and once in the rules
+    ['kotei-yukigassen', '将'], // 大将, the last opponent's name
+  ])('%s keeps to the kanji of ten-year-olds', (slug, allowed) => {
+    for (const file of readdirSync(join(PLAY, slug)).filter((f) => /\.(js|html)$/.test(f) && !/^(phrase|hand)\.js$/.test(f))) {
+      const shown = readFileSync(join(PLAY, slug, file), 'utf8')
+        .replace(/\/\*[^]*?\*\/|<!--[^]*?-->/g, '')
+        .replace(/(^|\s)\/\/.*$/gm, '')
+        .replace(/aria-label="[^"]*"/g, '')
+        .replace(/\{[^{}|]+\|[ぁ-ゖー]+\}|<ruby>.*?<\/ruby>/g, '');
+      expect(hardKanji(shown).filter((c) => !allowed.includes(c)), file).toEqual([]);
     }
   });
 });

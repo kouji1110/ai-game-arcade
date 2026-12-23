@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { artworkSchema } from '../src/lib/artwork-schema';
-import { SEED_MAX, dailyPrint, jstDayKey, parseSeed, printLabel, publishedArtworks, seedFrom, stepSeed } from '../src/lib/artworks';
+import { SEED_MAX, dailyPrint, darkMat, jstDayKey, parseSeed, printLabel, publishedArtworks, seedFrom, stepSeed } from '../src/lib/artworks';
 import { isValidSlug } from '../src/lib/game-schema';
 import { kindsOf } from '../src/lib/devlog';
 import { artFilePath, artworkPath, galleryPath } from '../src/lib/paths';
@@ -129,4 +129,9 @@ describe('stepSeed', () => {
     expect(stepSeed(9900, 365)).toBe(266);
     expect(stepSeed(100, -365)).toBe(SEED_MAX - 265);
   });
+});
+
+it('puts light words on a dark wall', () => {
+  expect(darkMat('#141a30')).toBe(true);
+  expect(darkMat('#e6e2d8')).toBe(false);
 });

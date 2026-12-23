@@ -16,6 +16,25 @@
   overflow: hidden;
 }
 
+/*
+ * With a mouse the game has the whole first view, from edge to edge: its own ground goes on to both sides. Under it
+ * stays the line with its name, so that one sees that the page goes on.
+ */
+@media not ((hover: none) and (pointer: coarse)) {
+  .stage:has(> .player[data-fill='true']) {
+    margin-inline: calc(50% - 50vw);
+    padding: 0;
+    border-radius: 0;
+  }
+
+  .player[data-fill='true']:not(:fullscreen) {
+    width: 100%;
+    height: clamp(440px, 100svh - var(--header-h) - 84px, 1040px);
+    aspect-ratio: auto;
+    border-radius: 0;
+  }
+}
+
 @media (max-width: 640px) {
   .stage {
     margin: 0 -16px;
@@ -125,10 +144,19 @@
     object-fit: cover;
   }
 
-  /* A phone held upright shows the game's poster, as large as leaves the button on the first screen. */
+  /* A phone held upright shows the game's poster from edge to edge, as large as leaves the button on the first screen. */
   @media (max-width: 640px) and (orientation: portrait) {
+    .stage {
+      margin: 0 -16px;
+      border-radius: 0;
+    }
+
+    .player {
+      border-radius: 0;
+    }
+
     .play-cover img {
-      height: min(calc((100vw - 32px) * 4 / 3), calc(100svh - 270px));
+      height: min(calc(100vw * 4 / 3), calc(100svh - 190px));
       aspect-ratio: auto;
       object-fit: contain;
     }
@@ -177,12 +205,17 @@
     background: var(--ink);
     color: var(--on-ink);
     visibility: hidden;
-    overscroll-behavior: none;
-    touch-action: none;
+    /* Closed, it waits beside the screen, not over the page: on an iPhone even an unseen layer can keep a swipe. */
+    transform: translateX(-120vw);
+    pointer-events: none;
   }
 
   .player.playing .play-layer {
     visibility: visible;
+    transform: none;
+    pointer-events: auto;
+    overscroll-behavior: none;
+    touch-action: none;
   }
 
   .play-layer.is-beginning iframe {

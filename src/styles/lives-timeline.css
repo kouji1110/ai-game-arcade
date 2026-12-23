@@ -91,6 +91,7 @@
   margin: 0 calc((100vw - 100%) / -2) 12px;
   padding: 10px calc((100vw - 100%) / 2);
   overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: none;
   background: color-mix(in srgb, var(--bg) 92%, transparent);
   -webkit-backdrop-filter: blur(12px);

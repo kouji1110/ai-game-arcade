@@ -131,24 +131,31 @@ export function dial(cv, size, p, marks) {
   }
 }
 
+/** その日の点（−300〜100）を、布の長さに。引かれた日は、布がちぎれて骨だけ残る。 */
+export const cloth = (points) => ({ R: points < 0 ? 0.74 + points * 0.0005 : 0.74 + points * 0.0026, torn: points < 0 });
+
 /**
- * 1日が布1まいの傘。days: [{ wet, R(0〜1), text }]。R は、その日の点の分だけ長い。
+ * 1日が布1まいの傘。days: [{ wet, R(0〜1), torn, text }]。R と torn は cloth(点)。
  * wet が数なら、言った%の分だけぬれた絵（本当の天気は言わない）。
  */
 export function days(c, X, Y, R, list, font, hub = 0.36) {
   const n = list.length;
   const w = TAU / n;
   list.forEach((d, i) => panel(c, X, Y, i * w, (i + 1) * w, R * d.R, d.wet, i + 1));
-  list.forEach((d, i) => rib(c, X, Y, i * w, R * Math.max(d.R, list[(i + n - 1) % n].R), Math.max(2, R * 0.009), NIGHT));
+  list.forEach((d, i) => {
+    const prev = list[(i + n - 1) % n];
+    if (d.torn || prev.torn) rib(c, X, Y, i * w, R * 0.98, Math.max(2, R * 0.011), '#c79f3a');
+    rib(c, X, Y, i * w, R * Math.max(d.R, prev.R), Math.max(2, R * 0.009), NIGHT, !d.torn && !prev.torn);
+  });
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   const size = R * (n > 7 ? 0.108 : 0.165);
   c.font = `${size}px ${font}`;
   list.forEach((d, i) => {
     const m = TOP + (i + 0.5) * w;
-    const q = R * (hub + d.R * 0.95) * 0.5; // まん中の円と、布の先のあいだ
+    const q = R * (d.torn ? 0.8 : (hub + d.R * 0.95) * 0.5); // まん中の円と、布の先のあいだ。ちぎれた布は、その外
     const [x, y] = [X + Math.cos(m) * q, Y + Math.sin(m) * q];
-    const dark = d.wet === false || (typeof d.wet === 'number' && d.wet < 0.7);
+    const dark = !d.torn && (d.wet === false || (typeof d.wet === 'number' && d.wet < 0.7));
     c.fillStyle = dark ? NIGHT : '#ffffff';
     if (!dark) {
       c.strokeStyle = '#142560';

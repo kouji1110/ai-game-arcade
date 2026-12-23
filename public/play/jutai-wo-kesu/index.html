@@ -15,7 +15,7 @@
       <section class="screen poster hung" id="title" aria-label="はじめの画面" style="--sheet: #0c0c14; --sheet-ink: #ffffff">
         <div class="poster-head">
           <h1>渋滞を消す1台</h1>
-          <p>あなたは、黄色い車。</p>
+          <p>早めにはなす。それだけで、<br />うしろの24台が動きだす。</p>
         </div>
         <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
         <div class="poster-menu">
@@ -35,8 +35,8 @@
           <canvas id="demo" role="img" aria-label="上は、すぐブレーキを踏む車。うしろの車がつぎつぎ止まる。下は、早めにはなす車。うしろの車はほとんど止まらない"></canvas>
           <ol class="ways">
             <li><b>押すと進む。はなすと、ゆっくり。</b><span id="handWord"></span></li>
-            <li><b>前がつまってきたら、早めにはなす。</b>近づきすぎると、車が勝手にブレーキを踏んで、うしろがつぎつぎ止まります。</li>
-            <li><b>いちばんうしろの車が、まにあえば勝ち。</b>1本目の道では、「押す」「はなす」を、となりの人が教えます。</li>
+            <li><b>前がつまってきたら、早めにはなす。</b>近づきすぎると、車が自分でブレーキを踏みます。すると、うしろが順番に止まります。</li>
+            <li><b>いちばんうしろの車が、まにあえば勝ち。</b>ブレーキがかかっているのに押しつづけると、6秒でブレーキが焼けて、おしまいです。</li>
           </ol>
           <div class="row"><button class="btn main" id="ready"></button></div>
         </div>
@@ -45,27 +45,35 @@
       <section class="screen" id="play" aria-label="走っているところ">
         <header class="bar">
           <button class="icon" id="quit" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
-          <p class="clock"><span class="stops">止まった車 <b id="stops"></b><i id="usual"></i></span><span class="time"><i>のこり</i><b id="left"></b></span></p>
+          <p class="clock"><span class="stops">止まった車 <b id="stops"></b><i id="usual"></i></span><span class="time"><i id="whose"></i>のこり<b id="left"></b></span></p>
           <button class="skip" id="skip">とばす</button>
           <button class="icon" id="sound" aria-pressed="true" aria-label="音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg></button>
         </header>
         <p class="say" id="say" role="status" aria-live="polite"></p>
-        <div class="gauge" id="gauge" aria-hidden="true">
-          <span>近い</span><span class="good">ちょうどいい</span><span>あけすぎ</span><i id="needle"></i>
+        <p class="burn" id="burn" hidden>はなして。ブレーキが焼けるまで<b></b></p>
+        <div class="gauge" id="gauge" aria-hidden="true"><i id="needle"></i><p><span>近い</span><span>ちょうどいい</span><span>あけすぎ</span></p></div>
+        <div class="deck" id="deck">
+          <p class="voice" id="voice" hidden>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 48c0-10 7-15 19-15s19 5 19 15z" fill="#3f6fb5" /><path d="M14 34c3 4 17 4 20 0v5c-4 4-16 4-20 0z" fill="#ffffff" /><circle cx="24" cy="21" r="13" fill="#f2c7a0" /><path d="M10 20C9 8 16 4 24 4s15 4 14 16c-3-1-5-4-6-7-4 4-13 5-18 3-1 2-2 3-4 4z" fill="#4a332b" /><circle cx="19" cy="22" r="1.7" fill="#241a18" /><circle cx="29" cy="22" r="1.7" fill="#241a18" /><path d="M20 27.5c2 2.4 6 2.4 8 0" fill="none" stroke="#241a18" stroke-width="1.8" stroke-linecap="round" /></svg>
+            <span id="voiceText"></span>
+          </p>
+          <p class="pedal" id="pedal" aria-hidden="true"><span>アクセル</span></p>
+          <div class="row" id="after" hidden><button class="btn" id="ringAgain">もう一度</button><button class="btn main" id="ringNext"></button></div>
         </div>
-        <p class="pedal" id="pedal" aria-hidden="true"></p>
-        <div class="row" id="after" hidden><button class="btn" id="ringAgain">もう一度</button><button class="btn main" id="ringNext"></button></div>
       </section>
 
       <section class="screen" id="end" aria-label="けっか">
         <div class="board">
-          <p id="endPlace"></p>
+          <p id="endWho">いちばんうしろの車が</p>
           <h2 id="endHead"></h2>
           <p id="endLine"></p>
         </div>
         <p class="story" id="endStory"></p>
-        <canvas id="chart" role="img"></canvas>
-        <p class="fact" id="endFact"></p>
+        <div class="film" id="film">
+          <p id="filmSay" role="status" aria-live="polite"></p>
+          <canvas id="filmView" role="img" aria-label="この運転を、上から見たところ"></canvas>
+          <div class="tabs" id="filmTabs" role="group" aria-label="どちらを見るか"></div>
+        </div>
         <div class="row" id="endButtons"></div>
       </section>
     </div>
