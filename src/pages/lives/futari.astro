@@ -7,7 +7,7 @@ import { MOMENTS, type Eye } from '../../lib/futari/moments';
 import { chapterYear, lifeHues, mentionsIn, publishedPeople } from '../../lib/lives';
 import { lifePath, livesPath } from '../../lib/paths';
 
-/** 「ふたりの目で」: ten moments where two lives touch, each seen through either person's eyes. */
+/** 「ふたりの目で」: the moments where two lives touch, each seen through either person's eyes. */
 const base = import.meta.env.BASE_URL;
 const people = publishedPeople(await getCollection('people'));
 const hues = lifeHues(people);
@@ -37,13 +37,13 @@ const others = people
 
 <BaseLayout
   title="ふたりの目で（いくつもの一生）"
-  description="別々に生きている2人の一生が、重なった10の瞬間。同じ場面を、かたほうの目で見てから、もうかたほうの目で見ます。"
+  description={`別々に生きている2人の一生が、重なった${MOMENTS.length}の瞬間。同じ場面を、かたほうの目で見てから、もうかたほうの目で見ます。`}
 >
   <div class="fu-page">
     <header class="page-head">
       <p class="back"><a href={livesPath(base)}>&larr; いくつもの一生</a></p>
       <h1>ふたりの目で</h1>
-      <p>別々の一生が、重なった瞬間が10あります。絵を押すと、同じことを、相手の目で見られます。</p>
+      <p>別々の一生が、重なった瞬間が{MOMENTS.length}あります。絵を押すと、同じことを、相手の目で見られます。</p>
     </header>
 
     <ol class="fu-list">

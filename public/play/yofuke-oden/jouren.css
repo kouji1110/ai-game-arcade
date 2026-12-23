@@ -69,6 +69,11 @@
 .talk-text p {
   margin: 0 0 6px;
 }
+/* 町の記録の札は、名前がないので、文が具の絵に重ならないようにあける */
+.talk-who[hidden] ~ .talk-text > p:first-child {
+  min-height: 48px;
+  padding-right: 60px;
+}
 .talk-text .tip {
   font-size: 14px;
   line-height: 1.55;
@@ -91,7 +96,7 @@
   font-size: 18px;
   font-weight: 900;
 }
-/* 町の記録: 6人の話がそろった晩の、1枚の紙 */
+/* 町の記録: 7人の話がそろった晩の、1枚の紙 */
 .paper {
   padding: 16px 18px;
   border-radius: 6px;
@@ -134,8 +139,8 @@
 }
 .book-grid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
+  grid-template-columns: 36px repeat(7, minmax(0, 1fr));
+  gap: 3px;
 }
 .book-grid > * {
   min-width: 0;
@@ -199,6 +204,9 @@
   padding: 0;
   background: none;
 }
+#app .book-text .more {
+  margin: 8px 4px 0;
+}
 #app #bookClose {
   margin: 0;
 }
@@ -222,14 +230,24 @@
     height: 42px;
   }
   .book-text {
-    padding: 10px 14px;
+    padding: 8px 14px;
     font-size: 15px;
-    line-height: 1.55;
+    line-height: 1.45;
+  }
+  .book-text h3,
+  .book-text p {
+    margin-bottom: 3px;
   }
   .paper {
-    padding: 10px 14px;
+    padding: 8px 14px;
     font-size: 14px;
-    line-height: 1.5;
+    line-height: 1.35;
+  }
+  .paper b {
+    margin-bottom: 2px;
+  }
+  #app .book-text .more {
+    margin-top: 4px;
   }
 }
 @media (min-aspect-ratio: 1/1) {

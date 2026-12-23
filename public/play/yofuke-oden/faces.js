@@ -1,4 +1,4 @@
-/* 常連の6人の顔。鍋の前・話の札・常連帳・はじめの画面で同じ絵を使う。1人 120×130。 */
+/* 常連の7人の顔。鍋の前・話の札・常連帳・はじめの画面で同じ絵を使う。1人 120×130。 */
 window.JourenFaces = (function () {
   'use strict';
   const ink = '#2a1a16';
@@ -40,6 +40,14 @@ window.JourenFaces = (function () {
       <path d="M22 130l8-46 30 34 30-34 8 46z" fill="#6a664f"/>
       <path d="M34 34c0-18 10-24 26-24s26 6 26 24z" fill="#33352f"/><path d="M14 40c10-10 82-10 92 0-10 8-82 8-92 0z" fill="#33352f"/><path d="M35 28h50v7H35z" fill="#c43c2c"/>
       ${line('M41 55h11M68 55h11', 5)}${eye(50, 58, 2.5)}${eye(77, 58, 2.5)}`,
+    // はげ頭に横の白い毛、下ぶくれ、目は笑って閉じている。耳の毛に、木の洗濯ばさみ
+    shirai: `<path d="M10 130c0-24 18-32 50-32s50 8 50 32z" fill="#fff"/><path d="M34 130l4-30 12 8h20l12-8 4 30z" fill="#2f9c8a"/><path d="M42 96l18 13 18-13 2 10-14 8-6-6-6 6-14-8z" fill="#e3e9ea"/>
+      <circle cx="23" cy="66" r="9" fill="#efc09a"/><circle cx="97" cy="66" r="9" fill="#efc09a"/>
+      <path d="M60 6c20 0 27 16 29 36 2 14 9 20 9 34 0 18-16 28-38 28S22 94 22 76c0-14 7-20 9-34C33 22 40 6 60 6z" fill="#efc09a"/>
+      <path d="M32 40c-14-6-20 4-15 9-8 3-6 12 3 12 5 0 9-3 10-8zM88 40c14-6 20 4 15 9 8 3 6 12-3 12-5 0-9-3-10-8z" fill="#fff"/>
+      ${line('M48 16c6-4 14-5 20-2', 4, '#fbe3cc')}${line('M38 42c4-4 10-4 14-1M68 41c4-3 10-3 14 1', 4, '#fff')}${line('M38 57c4-6 11-6 15 0M67 57c4-6 11-6 15 0', 4)}
+      <ellipse cx="60" cy="67" rx="8" ry="6" fill="#dc9a74"/>${line('M42 80c10 8 26 8 36 0', 4)}<circle cx="33" cy="76" r="6" fill="#ec9a86"/><circle cx="87" cy="76" r="6" fill="#ec9a86"/>
+      <g transform="translate(101 44) rotate(28)" stroke="${ink}" stroke-width="2" stroke-linejoin="round"><path d="M-8-22l6 0 2 18 0 20-6 0-1-18zM8-22l-6 0-2 18 0 20 6 0 1-18z" fill="#ffd98a"/><path d="M-7-5H7v5H-7z" fill="#dfe5ea"/></g>`,
   };
   const svg = (id) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 130" width="240" height="260">${F[id]}</svg>`;
   const images = {};
@@ -47,11 +55,11 @@ window.JourenFaces = (function () {
     images[id] = new Image();
     images[id].src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg(id));
   }
-  // はじめの画面の絵: 鍋をのぞきこむ6人
+  // はじめの画面の絵: 鍋をのぞきこむ7人
   const at = (id, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${F[id]}</g>`;
   const poster = () => `
     <circle cx="195" cy="150" r="172" fill="#c9482f"/>
-    ${at('gen', 24, -8, 1)}${at('mieko', 136, -22, 1)}${at('kado', 248, -8, 1)}
+    ${at('gen', 2, -6, 0.95)}${at('kado', 274, -6, 0.95)}${at('mieko', 88, -24, 1)}${at('shirai', 184, -26, 1)}
     ${at('yama', -8, 74, 1.12)}${at('nitta', 262, 74, 1.12)}${at('toki', 135, 78, 1)}
     <path d="M-6 212h402l-16 128H10z" fill="#17120f"/>
     <ellipse cx="195" cy="212" rx="201" ry="50" fill="#17120f"/><ellipse cx="195" cy="210" rx="186" ry="41" fill="#d98a2b"/>

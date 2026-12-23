@@ -70,4 +70,18 @@ const ABOVE = {
     disc(g, 16 + peck, -4, 1.5, 1.5, '#17171a');
     disc(g, 16 + peck, 4, 1.5, 1.5, '#17171a');
   },
+  // お盆の里帰り。きゅうりの馬（速い）と、なすの牛（おそい）
+  obon: (g, e) => ride(g, e, '#4b9a45', '#7cc06a', 31, 11),
+  obonin: (g, e) => ride(g, e, '#5a3a78', '#8a68a8', 25, 17),
 };
+function ride(g, e, skin, shine, long, fat) {
+  const w = Math.sin(e.walk) * 5;
+  disc(g, 3, 6, long, fat, 'rgba(0,0,0,0.22)');
+  for (const [x, y, s] of [[-14, -fat, 1], [-14, fat, -1], [14, -fat, -1], [14, fat, 1]]) stroke(g, '#c79a5b', 4, `M${x} ${y * 0.6}L${x + w * s} ${y * 1.35}`);
+  disc(g, 0, 0, long, fat, skin);
+  stroke(g, shine, 2.5, `M${-long + 9} ${-fat * 0.45}H${long - 9}M${-long + 9} ${fat * 0.45}H${long - 9}`);
+  disc(g, long, 0, 4, 4, shine);
+  disc(g, -3, 0, 9, 15, '#6b5aa0');
+  disc(g, -1, 0, 9, 9, '#eccbaa');
+  disc(g, -4, 0, 7.5, 9, '#d8d4cc');
+}

@@ -1,8 +1,10 @@
 /**
  * 動物の名前が、そのまま仕事になる。
  *  ふつうの動物: 名前の1字目を見つけると、名前ののこりに変える（かに は「か」を「に」に、うさぎ は「う」を「さぎ」に）。
- *  とくべつな7ひき: SPECIAL。
+ *  とくべつな動物: SPECIAL。map（字ごと）、each（字とその番号から）、all（ことば全体）のどれか。
  */
+const SMALL = 'ぁぃぅぇぉっゃゅょゎ';
+const LARGE = 'あいうえおつやゆよわ';
 const SPECIAL = {
   たぬき: { how: '「た」をぬく', map: { た: '' } },
   にわとり: { how: '「に」と「わ」をとる', map: { に: '', わ: '' } },
@@ -11,9 +13,26 @@ const SPECIAL = {
   きつつき: { how: '「き」は「つ」、「つ」は「き」', map: { き: 'つ', つ: 'き' } },
   かえる: { how: 'ひっくりかえる', all: (s) => [...s].reverse().map((c, i) => [c, s.length - 1 - i]) },
   ぞう: { how: '字がふえる（増）', all: (s) => [...[...s].map((c, i) => [c, i]), [[...s].pop(), s.length - 1]] },
+  まむし: { how: '「ま」をむしする', map: { ま: '' } },
+  おおかみ: { how: '「っ」「ゃ」など、小さい字が大きくなる', each: (c) => LARGE[SMALL.indexOf(c)] ?? c },
+  てん: { how: 'はじめの字に、点（゛）をつける', each: (c, i) => (!i && /[か-とは-ほ]/.test(c) ? dots(c, '\u3099') : c) },
+  てんとうむし: { how: '点（゛や゜）などを、むしする', each: (c) => c.normalize('NFD')[0] },
 };
+/** 字に点をつける。つけられない字は、そのまま。 */
+const dots = (c, mark) => {
+  const d = (c + mark).normalize('NFC');
+  return d.length === 1 ? d : c;
+};
+/**
+ * 来た順の顔ぶれ（はじめの36ぴき、つぎの6ぴき）。問題の候補には、答えに出る動物と、それより前に来た動物だけを使う。
+ * 新しい動物は、いつも新しい組にして末尾に足す。そうすれば、出した問題の候補は変わらない。
+ */
+export const GROUPS = [
+  ['たぬき', 'にわとり', 'ありくい', 'かえる', 'しまうま', 'きつつき', 'ぞう', 'かに', 'わに', 'うに', 'おに', 'うし', 'うま', 'くま', 'とら', 'さる', 'さい', 'しか', 'たこ', 'いか', 'かめ', 'さめ', 'りす', 'ねこ', 'いぬ', 'わし', 'はと', 'たか', 'つる', 'とかげ', 'いたち', 'きりん', 'こあら', 'らっこ', 'らくだ', 'うさぎ'],
+  ['まむし', 'みみず', 'あひる', 'おおかみ', 'てん', 'てんとうむし'],
+];
 /** 図鑑のならび。 */
-export const ANIMALS = ['たぬき', 'にわとり', 'ありくい', 'かえる', 'しまうま', 'きつつき', 'ぞう', 'かに', 'わに', 'うに', 'おに', 'うし', 'うま', 'くま', 'とら', 'さる', 'さい', 'しか', 'たこ', 'いか', 'かめ', 'さめ', 'りす', 'ねこ', 'いぬ', 'わし', 'はと', 'たか', 'つる', 'とかげ', 'いたち', 'きりん', 'こあら', 'らっこ', 'らくだ', 'うさぎ'];
+export const ANIMALS = GROUPS.flat();
 export const MAX_LEN = 9;
 
 export function how(name) {
@@ -26,6 +45,7 @@ export function pass(name, word) {
   const sp = SPECIAL[name];
   let out;
   if (sp?.all) out = sp.all(word).map(([c, from], i) => [c, from, i !== from]);
+  else if (sp?.each) out = letters.flatMap((c, i) => [...sp.each(c, i)].map((d) => [d, i, d !== c]));
   else {
     const map = sp?.map ?? { [name[0]]: name.slice(1) };
     out = letters.flatMap((c, i) => (c in map ? [...map[c]].map((d) => [d, i, true]) : [[c, i, false]]));
@@ -97,7 +117,8 @@ export function build([word, goal, answer, note], size) {
   const chain = [word];
   for (const a of path) chain.push(after(a, chain[chain.length - 1]));
   const busy = (a) => chain.slice(0, -1).filter((w) => after(a, w)).length;
-  const rest = shuffle(ANIMALS.filter((a) => !path.includes(a)), rand).sort((a, b) => Math.min(2, busy(b)) - Math.min(2, busy(a)));
+  const pool = GROUPS.slice(0, 1 + Math.max(...path.map((a) => GROUPS.findIndex((g) => g.includes(a))))).flat();
+  const rest = shuffle(pool.filter((a) => !path.includes(a)), rand).sort((a, b) => Math.min(2, busy(b)) - Math.min(2, busy(a)));
   const hand = [...path];
   for (const a of rest) {
     if (hand.length >= size) break;

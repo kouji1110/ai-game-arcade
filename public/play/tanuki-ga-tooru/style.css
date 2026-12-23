@@ -71,6 +71,7 @@ button.spot { background: var(--card); }
 .beast { background: var(--card); border-radius: 16px; padding: 4px 4px 7px; display: grid; justify-items: center; gap: 2px; min-width: 0; }
 .beast svg { width: 100%; height: clamp(38px, 7.6vh, 76px); display: block; }
 .beast b { font-size: 14px; font-weight: 800; line-height: 1.15; white-space: nowrap; }
+.beast b.long { font-size: 13px; letter-spacing: -0.04em; margin: 0 -3px; }
 .beast.used { visibility: hidden; }
 .beast.tip { background: var(--hi); }
 .beast.more { align-content: center; background: var(--world-soft); font-size: 14px; }
@@ -101,9 +102,9 @@ button.leaf { width: 100%; }
 .leaf.open em { font-style: normal; font-size: 16px; line-height: 1.5; font-weight: 700; }
 .turn { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 8px; }
 .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; align-content: start; min-height: 0; }
-.list button { min-height: 48px; height: min(8.4vh, 64px); padding: 0 11px; white-space: nowrap; border-radius: 14px; background: var(--card); text-align: left; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+.list button { min-height: 48px; height: min(8.4vh, 64px); padding: 0 11px; white-space: nowrap; border-radius: 14px; background: var(--card); text-align: left; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; align-content: center; gap: 0 6px; line-height: 1.3; min-width: 0; }
 .list button.solved { background: var(--world-soft); }
-.list small { font-size: 13px; flex: none; }
+.list small { font-size: 13px; flex: none; margin-left: auto; }
 .rules { align-self: center; display: grid; gap: 20px; font-size: 19px; line-height: 1.6; font-weight: 700; }
 .rules p { word-break: auto-phrase; }
 .rules .row { grid-template-columns: 96px 1fr; align-items: center; gap: 14px; }
@@ -126,6 +127,7 @@ button.leaf { width: 100%; }
   .word[data-long] .tile { font-size: min(calc(var(--s) * 0.56), 30px); }
   .beast svg { height: 96px; }
   .beast b, #msg { font-size: 17px; }
+  .beast b.long { font-size: 16px; }
   #aim > b, .spot.start, .spot.empty { font-size: 16px; }
   #note { font-size: 26px; }
 }

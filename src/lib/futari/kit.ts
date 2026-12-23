@@ -42,10 +42,12 @@ export interface Arm {
   sleeve: Ink;
   /** A second band at the cuff. */
   cuff?: Ink;
+  /** Only the hand and wrist: the sleeve is drawn apart, bent at the elbow. */
+  bare?: boolean;
 }
-const forearm = (a: Arm) =>
-  rect(-33, 40, 66, 460, a.skin, 30) + path('M-50 128Q0 112 50 128L74 640L-74 640Z', a.sleeve) + path('M-52 126Q0 108 52 126L54 152Q0 134 -54 152Z', a.cuff ?? a.sleeve);
-const place = (a: Arm, body: string) => group(body, a.x, a.y, a.turn ?? 0, a.scale ?? 1, a.flip ?? 1);
+export const forearm = (a: Arm) =>
+  a.bare ? rect(-31, 40, 62, 82, a.skin, 26) : rect(-33, 40, 66, 460, a.skin, 30) + path('M-50 128Q0 112 50 128L74 640L-74 640Z', a.sleeve) + path('M-52 126Q0 108 52 126L54 152Q0 134 -54 152Z', a.cuff ?? a.sleeve);
+export const place = (a: Arm, body: string) => group(body, a.x, a.y, a.turn ?? 0, a.scale ?? 1, a.flip ?? 1);
 
 /** The viewer's own hand, pointing: the tip of the finger is at (0,-128) before turning. */
 export const pointing = (a: Arm) =>

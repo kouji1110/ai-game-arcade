@@ -30,6 +30,7 @@ describe('ふたりの目で', () => {
   it('runs in the order of the years and finds a person’s moments', () => {
     const years = MOMENTS.map((m) => m.year);
     expect(years).toEqual(years.toSorted((a, b) => a - b));
-    expect(momentsOf('toma-kautu').map((m) => m.id)).toEqual(['ooshio']);
+    expect(momentsOf('toma-kautu').map((m) => m.id)).toEqual(['ooshio', 'hikari']);
+    expect(momentsOf('nguyen-thi-thu').map((m) => m.id)).toEqual(['ikura', 'tetsu']);
   });
 });

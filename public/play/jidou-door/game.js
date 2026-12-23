@@ -1,5 +1,5 @@
 'use strict';
-/* わたしは自動ドア。勤務先のちがいは places.js、正面の絵は front.js、上から見た動物は above.js。 */
+/* わたしは自動ドア。勤務先のちがいは places.js、正面の絵は front.js、上から見た動物は above.js、5か所目だけのしくみは anoyo.js。 */
 
 const SLUG = 'jidou-door';
 const app = document.getElementById('app');
@@ -490,6 +490,7 @@ function startGame() {
   lastGuest = null;
   coldHint = 0;
   sendPhoto = null;
+  if (isHere()) resetAnoyo();
   schedule = buildSchedule();
 }
 
@@ -501,6 +502,7 @@ function float(x, y, text, color) {
 }
 
 function clockText() {
+  if (place.clock) return place.clock(Math.min(t, place.len) / place.len);
   const minutes = Math.floor((Math.min(t, place.len) / place.len) * place.minutes) + place.open;
   const hh = Math.floor(minutes / 60) % 24;
   const mm = minutes % 60;
@@ -523,13 +525,14 @@ function endGame(why) {
     publishRecord(careerLabel());
   }
   const nextPlace = PLACES[PLACES.indexOf(place) + 1];
-  if (firstHere && nextPlace) setTimeout(() => state === 'over' && sheet.hidden && openOrder(nextPlace), 2600);
+  // あとから勤務先が増えたとき、もう最後まで働いていた人にも、1度は辞令を出す
+  if (nextPlace && !career[nextPlace.id] && (firstHere || load('order', '') !== nextPlace.id)) setTimeout(() => state === 'over' && sheet.hidden && openOrder(nextPlace), 2600);
   sfx.end();
   const where = why === 'morning' ? place.until + '勤めた' : clockText() + 'で止められた';
   const text =
     '「わたしは自動ドア」' + place.name + ' ' + score + '点（' + where + '）\n' +
-    'ぴったり ' + perfect + '回・ぶつけた ' + bumps + '回・' + place.count(pigeonsIn) + '\n' +
-    place.boss + '「' + managerWord() + '」';
+    'ぴったり ' + perfect + '回・' + bumpWord() + ' ' + bumps + '回・' + place.count(pigeonsIn) + '\n' +
+    speaker() + '「' + managerWord() + '」';
   const message = { type: 'arcade:result', slug: SLUG, text };
   try {
     sendPhoto = makePhoto();
@@ -545,7 +548,9 @@ function endGame(why) {
   }
 }
 
+const bumpWord = () => place.bumpWord || 'ぶつけた';
 function managerWord() {
+  if (isHere()) return anoyoWord();
   const w = place.words;
   if (ended === 'cold') return w.cold;
   if (ended === 'bumps') return w.bumps;
@@ -590,7 +595,7 @@ function update(dt) {
     const dx = e.x - DOOR_X;
     const dy = e.y - DOOR_Y;
     const d = Math.hypot(dx, dy);
-    if (!isSneak(e) && e.kind !== 'ghost' && e.willCross && !e.crossed && d < 95) needed = true;
+    if (!isSneak(e) && !isEarly(e) && e.kind !== 'ghost' && e.willCross && !e.crossed && d < 95) needed = true;
     if (e.group && e.group.n > 0 && e.group.n < e.group.all) needed = true;
     if (isBird(e) && e.inside && e.willCross && d < 60) needed = true;
     if (e.kind !== 'ghost' && Math.abs(dy) < 26 && Math.abs(dx) < GAP) needed = true;
@@ -626,13 +631,14 @@ function update(dt) {
     bubble.time -= dt;
     if (bubble.time <= 0) bubble = null;
   }
+  if (isHere()) updateAnoyo(dt);
   updateHints();
   if (!hint && coldHint === 0 && passes >= 1) coldHint = t + 4;
   if (!hint && t < coldHint) hint = { text: place.id === 'mart' ? '開けっぱなしは、店が冷えます' : '用のないときは、閉めておく' };
 
   if (temp <= TEMP_MIN) endGame('cold');
   else if (bumps >= 3) endGame('bumps');
-  else if (t >= place.len && !entities.some((e) => e.willCross && !e.crossed && !isSneak(e))) endGame('morning');
+  else if (t >= place.len && !entities.some((e) => e.willCross && !e.crossed && !isSneak(e) && !isEarly(e)) && !isMeeting()) endGame('morning');
 }
 
 function updateHints() {
@@ -640,9 +646,9 @@ function updateHints() {
   const first = (kind, pred) => entities.find((e) => e.kind === kind && pred(e));
   if (place.hints) {
     // はじめて来た相手だけ、1回ずつ説明する
-    if (hintFor && (hintFor.dead || hintFor.crossed || t - hintFor.hintAt > 6)) hintFor = null;
+    if (hintFor && (hintFor.dead || hintFor.crossed || hintFor.woke || t - hintFor.hintAt > 6)) hintFor = null;
     if (!hintFor) {
-      hintFor = entities.find((e) => place.hints[e.kind] && !hints[e.kind] && !e.crossed && e.x > 20 && e.x < W - 20) || null;
+      hintFor = entities.find((e) => place.hints[e.kind] && !hints[e.kind] && !e.crossed && !e.woke && (e.kind !== 'called' || e.line) && e.x > 20 && e.x < W - 20) || null;
       if (hintFor) {
         hints[hintFor.kind] = true;
         hintFor.hintAt = t;
@@ -690,6 +696,7 @@ function spawnHere(kind) {
   const wayOut = [{ x: DOOR_X, y: 352 }, { x: DOOR_X, y: 480 }, { x: DOOR_X + dir * 60, y: ly }, { x: ex, y: ly }];
   const copy = (path) => path.map((p) => ({ ...p }));
 
+  if (isHere()) return spawnAnoyo(kind, { dir, sx, ex, ly, shelf, wayIn, wayOut });
   if (kind === 'dog' || kind === 'nodog') {
     const path = kind === 'dog' ? wayIn : [
       { x: DOOR_X - dir * 70, y: ly },
@@ -774,6 +781,7 @@ function stepEntity(e, dt) {
   e.age += dt;
   e.angry = Math.max(0, e.angry - dt);
   if (e.kind === 'cat') stepCat(e);
+  if (isHere() && stepAnoyo(e)) return;
   if (e.leash && !e.leash.dead && e.leash.held && Math.hypot(e.leash.x - e.x, e.leash.y - e.y) < 40) return;
   if (e.wait > 0) {
     e.wait -= dt;
@@ -835,21 +843,29 @@ function stepEntity(e, dt) {
     const reachesEdge = goingUp ? e.y > DOOR_Y && ny <= edge : e.y < DOOR_Y && ny >= edge;
     if (reachesEdge) {
       const need = e.need;
+      if (door < need && isEarly(e)) {
+        wakeUp(e);
+        return;
+      }
       if (door < need) {
         ny = edge;
         e.blocked += dt;
         e.held = true;
         if (e.kind === 'dog' || e.kind === 'penguin') patient(e);
-        else if (!e.bumped && !isSneak(e)) {
+        else if (isHere() && e.bumped && e.blocked > 4) {
+          // 開けるまで、うしろの人も待っている。4秒ごとに、もう1回「しめ出した」に数える（その日が終わらなくなるため）
+          e.bumped = false;
+          e.blocked = 0;
+        } else if (!e.bumped && !isSneak(e)) {
           e.bumped = true;
           e.angry = 2;
           bumps++;
           e.bumpClock = clockText();
-          bumped.push(e);
+          if (!bumped.includes(e)) bumped.push(e);
           score -= 5;
           sfx.bump();
           float(e.x, e.y - 30, 'ゴン', '#ff8a6a');
-          say(bumps >= 3 ? 'またぶつかった！' : 'すみません！', 1.6);
+          say(place.sorry || (bumps >= 3 ? 'またぶつかった！' : 'すみません！'), 1.6);
         }
         if (isBird(e) && !e.inside && e.blocked > 1.2) {
           // gives up and wanders off
@@ -879,7 +895,7 @@ function stepEntity(e, dt) {
   // where the head looks
   if (!e.look) {
     if (e.kind === 'pass' && e.feint && Math.abs(e.x - DOOR_X) < 140) e.lookAt = { x: DOOR_X, y: 360 };
-    else if ((e.kind === 'enter' || e.kind === 'slow' || e.kind === 'boxes' || e.kind === 'owner' || e.kind === 'finder') && e.idx === 0 && Math.abs(e.x - DOOR_X) < 200) e.lookAt = { x: DOOR_X, y: 360 };
+    else if ((e.kind === 'enter' || e.kind === 'slow' || e.kind === 'boxes' || e.kind === 'owner' || e.kind === 'finder' || e.from) && !e.woke && e.idx === 0 && Math.abs(e.x - DOOR_X) < 200) e.lookAt = { x: DOOR_X, y: 360 };
     else e.lookAt = null;
   } else e.lookAt = e.look;
 }
@@ -913,6 +929,7 @@ function patient(e) {
 
 function crossDoor(e) {
   e.crossed = true;
+  if (isHere() && crossAnoyo(e)) return;
   if (e.kind === 'ghost') {
     if (door > 0.3) {
       e.sad = true;
@@ -1007,6 +1024,10 @@ function crossDoor(e) {
 }
 
 function finishPath(e) {
+  if (isHere()) {
+    finishAnoyo(e);
+    return;
+  }
   if (isBird(e) && e.reenterLater && e.inside) {
     // walked to the door from inside: now it waits to be let out
     return;
@@ -1212,6 +1233,10 @@ function drawWorld() {
   if (INSIDE[place.id]) INSIDE[place.id](ctx, L, R);
   else drawMart(L, R);
   drawEntity({ x: 470, y: 220, heading: Math.PI, ...place.staff, size: 1.05, walk: 0, lookAt: bubble ? { x: DOOR_X, y: DOOR_Y } : null, kind: 'staff' });
+  if (isHere()) {
+    drawBench(ctx);
+    for (const e of entities) if (e.line) drawLifeLine(ctx, e);
+  }
   // pigeons and people (inside first, so the wall covers them nicely)
   const sorted = entities.slice().sort((a, b) => a.y - b.y);
   for (const e of sorted) if (e.y < DOOR_Y) drawEntity(e);
@@ -1262,6 +1287,7 @@ function drawWorld() {
   }
   ctx.globalAlpha = 1;
 
+  if (isHere()) drawTalk(ctx);
   // manager's speech
   if (bubble && state === 'playing') {
     ctx.font = 'bold 22px sans-serif';
@@ -1338,7 +1364,7 @@ function drawHuman(e) {
   ctx.beginPath();
   ctx.ellipse(4, 6, 22 * s, 16 * s, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.rotate(e.heading + Math.PI / 2);
+  ctx.rotate(e.heading + Math.PI / 2 + (e.woke ? Math.PI : 0));
   // feet
   const sw = Math.sin(e.walk) * 6;
   ctx.fillStyle = '#18181b';
@@ -1379,7 +1405,9 @@ function drawHuman(e) {
   }
   ctx.restore();
   // head (does not rotate with body: it looks)
+  if (e.scarf) disc(ctx, e.x + shake, e.y, 13.5 * s, 13 * s, '#f2c230');
   let ha = e.heading;
+  if (e.woke) ha += Math.PI;
   if (e.lookAt) ha = Math.atan2(e.lookAt.y - e.y, e.lookAt.x - e.x);
   ctx.save();
   ctx.translate(e.x + shake, e.y);
@@ -1397,6 +1425,10 @@ function drawHuman(e) {
   ctx.beginPath();
   ctx.arc(Math.cos(ha) * 8 * s, Math.sin(ha) * 8 * s, 1.8, 0, Math.PI * 2);
   ctx.fill();
+  if (e.hat) {
+    disc(ctx, 0, 0, 15, 15, '#d9b873');
+    disc(ctx, 0, 0, 6, 6, '#b98f45');
+  }
   ctx.restore();
 }
 
@@ -1442,7 +1474,7 @@ function drawHud() {
   const tw = (160 * (temp - TEMP_MIN)) / (TEMP_START - TEMP_MIN);
   if (tw > 2) box(ctx, tx, 56, tw, 12, 6, cold ? '#ff6b3d' : '#f0b24a');
   write(ctx, Math.max(0, Math.round(score)) + '点', W - 20, 44, 28, '#f3efe6', 'right');
-  write(ctx, 'ぶつけた ' + bumps + ' / 3', W - 20, 74, 21, bumps > 0 ? '#ff8a6a' : '#c2bdb3', 'right', 500);
+  write(ctx, bumpWord() + ' ' + bumps + ' / 3', W - 20, 74, 21, bumps > 0 ? '#ff8a6a' : '#c2bdb3', 'right', 500);
 
   // hint at the bottom
   if (hint) {
@@ -1524,6 +1556,13 @@ function frontPerson(g, x, feet, h, o) {
     disc(g, -2, -70, 6, 2.6, '#8a3b32');
     disc(g, -13, -76, 4, 2.5, 'rgba(220,90,70,0.6)');
     disc(g, 13, -76, 4, 2.5, 'rgba(220,90,70,0.6)');
+  } else if (face === 'sleep') {
+    g.beginPath();
+    g.arc(-6, -83, 3.4, 0.2, Math.PI - 0.2);
+    g.moveTo(9.3, -82);
+    g.arc(6, -83, 3.4, 0.2, Math.PI - 0.2);
+    g.stroke();
+    disc(g, 0, -73, 2.6, 3, '#8a3b32');
   } else if (face === 'happy') {
     g.beginPath();
     g.arc(-6, -81, 3, Math.PI, 0);
@@ -1597,8 +1636,11 @@ const FRONT = {
   penguin: (g, x, f, h, flip) => frontPenguin(g, x, f, h, { flip }),
   penguinaway: (g, x, f, h) => frontPenguin(g, x, f, h, { away: true }),
   gull: (g, x, f, h, flip) => frontGull(g, x, f, h, { flip }),
+  done: (g, x, f, h) => frontPerson(g, x, f, h, { coat: '#a2643a', hair: '#d8d4cc', bag: true, face: 'happy' }),
+  early: (g, x, f, h) => frontEarly(g, x, f, h),
+  obon: (g, x, f, h, flip) => frontObon(g, x, f, h, { flip }),
 };
-const TALLNESS = { person: 0.64, person2: 0.64, runner: 0.64, slow: 0.6, pigeon: 0.26, dog: 0.4, dogsad: 0.4, cat: 0.36, ghost: 0.62, sheet: 0.66, penguin: 0.44, penguinaway: 0.44, gull: 0.34 };
+const TALLNESS = { done: 0.62, early: 0.64, obon: 0.6, person: 0.64, person2: 0.64, runner: 0.64, slow: 0.6, pigeon: 0.26, dog: 0.4, dogsad: 0.4, cat: 0.36, ghost: 0.62, sheet: 0.66, penguin: 0.44, penguinaway: 0.44, gull: 0.34 };
 
 /* 建物の中のかざり（正面から）。棚・ペットのかご・ちょうちん・水槽 */
 function goods(g, x, y, w, h) {
@@ -1620,6 +1662,14 @@ function goods(g, x, y, w, h) {
       disc(g, fx + dir * 8, fy - 2, 2, 2, '#17171a');
     }
     for (let i = 0; i < w / 34; i++) stroke(g, '#2f9a78', 8, `M${x + 14 + i * 34} ${y + h}q-12 -16 0 -30t0 -${20 + ((i * 13) % 24)}`);
+  } else if (id === 'anoyo') {
+    g.fillStyle = '#ffd6de';
+    g.fillRect(x, y, w, h);
+    for (let i = 0; i * 96 < w + 60; i++) {
+      cloud(g, x + 34 + i * 96, y + 40 + (i % 2) * 54, 0.9);
+      cloud(g, x + 4 + i * 96, y + h - 4, 1.4);
+      flower(g, x + 26 + i * 48, y + h - 46 - (i % 2) * 20, 1.7);
+    }
   } else if (id === 'obake') {
     g.fillStyle = '#1b1329';
     g.fillRect(x, y, w, h);
@@ -1680,7 +1730,7 @@ function updateTitle(dt) {
     tv.phase = 'in';
     tv.p = 0;
     if (who !== place.intruder) sfx.hello();
-    else ({ ghost: sfx.sad, cat: sfx.cat })[who] ? { ghost: sfx.sad, cat: sfx.cat }[who]() : sfx.coo();
+    else ({ ghost: sfx.sad, cat: sfx.cat, early: sfx.sad })[who] ? { ghost: sfx.sad, cat: sfx.cat, early: sfx.sad }[who]() : sfx.coo();
   } else if (tv.phase === 'in') {
     tv.p += dt / 1.4;
     if (tv.p >= 1) {
@@ -1693,7 +1743,7 @@ function updateTitle(dt) {
     if (tv.p >= 1) tv.phase = 'wait';
   }
 }
-const OOPS = { pigeon: 'ハトは入れないで！', cat: 'うちの、ねこー！', ghost: '本物だよ……', gull: '魚がねらわれる！' };
+const OOPS = { pigeon: 'ハトは入れないで！', cat: 'うちの、ねこー！', ghost: '本物だよ……', gull: '魚がねらわれる！', early: 'まだ早いですよ！' };
 
 function drawFront() {
   const g = fctx;
@@ -1801,9 +1851,10 @@ function makePhoto() {
   c.width = 1280;
   c.height = 800;
   const g = c.getContext('2d');
-  const worst = bumped.reduce((a, b) => (!a || b.blocked > a.blocked ? b : a), null);
+  const met = hasMet() && ended === 'morning';
+  const worst = met ? null : bumped.reduce((a, b) => (!a || b.blocked > a.blocked ? b : a), null);
   const cold = ended === 'cold';
-  const open = !worst && (cold || (!pigeonsIn && lastGuest));
+  const open = !worst && (met || cold || (!pigeonsIn && lastGuest));
   const floor = 560;
   const C = place.colors;
   const sneak = FRONT[place.intruder];
@@ -1874,13 +1925,14 @@ function makePhoto() {
   }
   g.fillStyle = C.mat;
   g.fillRect(dl + 40, floor + 8, dr - dl - 80, 46);
-  if (open && !cold) frontPerson(g, 640, floor + 60, 430, { coat: lastGuest.coat, hair: lastGuest.hair, kind: lastGuest.kind, bag: true, face: 'happy' });
+  if (met) photoMeeting(g, floor);
+  else if (open && !cold) frontPerson(g, 640, floor + 60, 430, { coat: lastGuest.coat, hair: lastGuest.hair, kind: lastGuest.kind, bag: true, face: 'happy' });
   // 店長
   const sx = 1070;
-  frontPerson(g, sx, 738, 340, { ...place.staff, face: !worst && !pigeonsIn && !cold ? 'happy' : 'wait' });
+  frontPerson(g, sx, 738, 340, { ...place.staff, face: met || (!worst && !pigeonsIn && !cold) ? 'happy' : 'wait' });
   if (cold && place.id !== 'mart') {
     // みんな、こまっている
-    const who = { vet: 'dogsad', obake: 'ghostsad', suizoku: 'penguin' }[place.id];
+    const who = { vet: 'dogsad', obake: 'ghostsad', suizoku: 'penguin', anoyo: 'person2' }[place.id];
     for (let i = 0; i < 4; i++) FRONT[who](g, 330 + i * 150, 690 + (i % 2) * 60, place.id === 'obake' ? 260 : 200, i % 2 === 1);
   } else if (cold) {
     box(g, sx - 82, 505, 164, 170, 40, '#b0493c');
@@ -1906,18 +1958,20 @@ function makePhoto() {
   box(g, 960, 600, 80, 44, 8, '#2d2a26');
   // ハト（入れてしまった数だけ）
   const spots = [[330, 700, 150], [610, 650, 100], [840, 690, 120], [180, 650, 90], [760, 775, 140], [480, 640, 80]];
-  const n = place.id === 'vet' || (cold && place.id !== 'mart') ? 0 : Math.min(spots.length, pigeonsIn);
+  const n = place.id === 'vet' || met || (cold && place.id !== 'mart') ? 0 : Math.min(spots.length, pigeonsIn);
   const big = place.id === 'obake' ? 1.5 : 1;
   if (n === 1 && !worst) sneak(g, 620, 770, 300 * big);
   else for (let i = 0; i < n; i++) sneak(g, spots[i][0], spots[i][1], spots[i][2] * big, i % 2 === 1);
   // カメラの走査線と文字
   g.fillStyle = 'rgba(10,20,30,0.12)';
   for (let y = 0; y < 800; y += 6) g.fillRect(0, y, 1280, 2);
-  const stamp = worst ? worst.bumpClock : !open && pigeonsIn ? clockText() : cold ? clockText() : lastGuest ? lastGuest.clock : clockText();
+  const stamp = met ? clockText() : worst ? worst.bumpClock : !open && pigeonsIn ? clockText() : cold ? clockText() : lastGuest ? lastGuest.clock : clockText();
   box(g, 20, 18, 380, 62, 10, 'rgba(0,0,0,0.7)');
   disc(g, 52, 49, 13, 13, '#ff5a45');
   write(g, 'カメラ1　' + stamp, 78, 62, 38, '#fff', 'left');
-  const caption = worst
+  const caption = met
+    ? '「おそかったね」　帰した人 ' + anoyo.sent + '人'
+    : worst
     ? worst.blocked < 0.5
       ? 'もう少し早く、開けるべきでした'
       : worst.blocked.toFixed(1) + '秒 お待たせしました'
@@ -1941,7 +1995,7 @@ function drawOver() {
   ctx.fillStyle = 'rgba(16,19,34,0.93)';
   ctx.fillRect(VX, 0, VW, VH);
   const o = Math.max(0, (VH - 860) * 0.4);
-  const head = ended === 'morning' ? place.done : ended === 'cold' ? clockText() + '　' + place.cold : clockText() + '　3人がぶつかった';
+  const head = ended === 'morning' ? place.done : ended === 'cold' ? clockText() + '　' + place.cold : clockText() + '　' + (place.bumpsHead || '3人がぶつかった');
   write(ctx, head, W / 2, o + 54, 28, '#e4e1ee');
   write(ctx, Math.round(score) + '点', W / 2, o + 156, 100, '#f7f3ea');
   if (newBest) {
@@ -1958,9 +2012,10 @@ function drawOver() {
     ctx.drawImage(sendPhoto, 34, py, 472, 295);
     ctx.restore();
   }
-  fit(ctx, place.boss + '「' + managerWord() + '」', W / 2, py + 340, 28, W - 36, '#ffe08a');
-  write(ctx, 'お客さん ' + passes + '人・ぴったり ' + perfect + '回・ぶつけた ' + bumps + '回', W / 2, py + 382, 22, '#e4e1ee', 'center', 500);
-  write(ctx, place.count(pigeonsIn) + '・むだに開けた ' + waste.toFixed(1) + '秒', W / 2, py + 414, 22, '#e4e1ee', 'center', 500);
+  fit(ctx, speaker() + '「' + managerWord() + '」', W / 2, py + 340, 28, W - 36, '#ffe08a');
+  write(ctx, 'お客さん ' + passes + '人・ぴったり ' + perfect + '回・' + bumpWord() + ' ' + bumps + '回', W / 2, py + 382, 22, '#e4e1ee', 'center', 500);
+  const sent = isHere() ? '帰した人 ' + anoyo.sent + '人・' : '';
+  write(ctx, sent + place.count(pigeonsIn) + '・むだに開けた ' + waste.toFixed(1) + '秒', W / 2, py + 414, sent ? 20 : 22, '#e4e1ee', 'center', 500);
   const b = retryRect();
   ctx.globalAlpha = stateTime > 1.0 ? 1 : 0.4;
   box(ctx, b.x, b.y, b.w, b.h, b.h / 2, '#f2d34b');
@@ -2003,7 +2058,8 @@ function paintTitle() {
   document.getElementById('goNote').textContent = place.name + (bestHere() ? '　' + bestHere() + '点' : '');
   document.querySelector('.poster-head p').innerHTML = place.lead;
   const open = PLACES.filter(isOpen).length;
-  document.getElementById('careerNote').textContent = open > 1 ? open + 'か所' : '';
+  const news = PLACES.find((p) => p !== place && isOpen(p) && !career[p.id]);
+  document.getElementById('careerNote').textContent = news ? '辞令あり' : open > 1 ? open + 'か所' : '';
   paintSound();
 }
 function closeSheet() {
@@ -2034,7 +2090,7 @@ function pictures() {
 function openRules(start) {
   const rows = place.rules.map((r) => `<li><canvas data-who="${r.who}" aria-hidden="true"></canvas><div><b class="${r.open ? 'yes' : 'no'}">${r.open ? '開ける' : '開けない'}</b><p>${r.text}</p></div></li>`).join('');
   openSheet(`<p class="small">${place.job}　${place.hours}</p><h2 id="cardTitle">ここの決まり</h2><ul class="rules">${rows}</ul>
-    <p class="how">画面${noHover ? '' : '（か Space）'}を押しているあいだ、ドアが開く。3人ぶつけるか、むだに開けすぎると、そこで終わり。</p>
+    <p class="how">画面${noHover ? '' : '（か Space）'}を押しているあいだ、ドアが開く。${place.how || '3人ぶつけるか、むだに開けすぎると、そこで終わり。'}</p>
     <button class="btn main" data-act="go">${start ? '出勤する' : 'わかった'}</button>`, {
     go() {
       closeSheet();
@@ -2060,6 +2116,7 @@ function moveTo(p) {
   toTitle();
 }
 function openOrder(p) {
+  save('order', p.id);
   const why = career[place.id].word;
   openSheet(`<p class="small">自動ドアどの</p><h2 id="cardTitle" class="order">辞令</h2>
     <p class="to"><b>${p.name}</b><span>${p.job}</span>での勤務を命じる。</p>

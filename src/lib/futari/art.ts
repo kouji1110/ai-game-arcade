@@ -1,4 +1,5 @@
 import { dot, group, head, holding, line, path, pointing, rect, rnd, ship, text, times, waves, writing, W, H, type Ink } from './kit';
+import { hikariArt, tetsuArt } from './art-rooms';
 
 /** The pictures, by moment, first the left person's eyes and then the right one's. */
 const bg = (c: Ink) => rect(0, 0, W, H, c);
@@ -264,4 +265,6 @@ export const ART: Record<string, readonly [() => string, () => string]> = {
   ikura: [fishMinjun, fishThu],
   michi: [roadRavi, roadLucia],
   ooshio: [tideMinjun, tideToma],
+  tetsu: tetsuArt,
+  hikari: hikariArt,
 };

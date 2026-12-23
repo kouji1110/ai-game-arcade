@@ -114,6 +114,24 @@ export const MOMENTS: readonly Moment[] = [
     at: [70, 82],
     later: '大人になったトマは、港の事務所で、この数字ののった報告書を見つけます。横には、父の名前がありました。',
   },
+  {
+    id: 'tetsu',
+    year: 2026,
+    title: '「鉄」の字',
+    left: { slug: 'nguyen-thi-thu', line: '「鉄」の字を見て', sees: '公民館の日本語教室。先生が、トゥーの書いた「鉄」の字を指さして、笑っている。' },
+    right: { slug: 'mitsuhashi-yoko', sees: '机の向こうから見ると、字はさかさま。それでも、左の金へんが大きすぎるのは分かる。' },
+    at: [50, 69],
+    later: '来年の12月、葉子はトゥーの合格の紙より先に、「鉄」の字をほめます。金へんが、前より小さくなったからです。',
+  },
+  {
+    id: 'hikari',
+    year: 2034,
+    title: '声の出せない部屋',
+    left: { slug: 'toma-kautu', line: '手の合図を三つだけ', sees: '船の機関室。もらった絵の礼を言えないので、教わったばかりの合図で、親指を立てる。' },
+    right: { slug: 'ravi-menon', sees: '天井からさす光を、まわりだけ塗ってかいた。下の細い島は、この見習いがかいた線。' },
+    at: [40, 79],
+    later: '15歳のラヴィの船の絵に親指を立てた人と、4歳のトマの前で潮の高さを書きとめた人は、同じ人です。',
+  },
 ];
 
 /** The moments a person is in, for a link from the year on their own page. */

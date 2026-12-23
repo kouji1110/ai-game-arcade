@@ -1,5 +1,5 @@
 /*
- * 話の札（鍋の途中で、常連が話す）と、常連帳（36の話のます目）。
+ * 話の札（鍋の途中で、常連が話す）と、常連帳（42の話のます目）。
  * o: icon(k) 具の絵の URL、name(k) 具の名前、book() いまの帳面、onTalkEnd()
  */
 function jourenUI(o) {
@@ -41,7 +41,7 @@ function jourenUI(o) {
     } else {
       queue.push({ who: head, food: o.icon(k), html: p(half) + `<p class="tip">ここで、つゆをひと口。続きは、${o.name(k)}を<mark>いちばん</mark>のときに出すと聞けます。</p>`, go: 'つづける' });
     }
-    if (r.row) queue.push({ food: o.icon(k), html: p(`${J.FOODS[k].night}。6人の話が、そろった。`) + paper(k), go: 'つづける' });
+    if (r.row) queue.push({ food: o.icon(k), html: p(`${J.FOODS[k].night}。${J.PEOPLE.length}人の話が、そろった。`) + paper(k), go: 'つづける' });
     talk.hidden = false;
     step();
   }
@@ -51,17 +51,18 @@ function jourenUI(o) {
     if (!pick) {
       const n = J.total(b);
       return n === J.ALL
-        ? p('36の話を、ぜんぶ聞いた。') + '<p class="tip">6人は、あしたの晩も同じ話をする気でいます。具の絵を押すと、町の記録が読めます。</p>'
-        : p('横は人、たては具。') + '<p class="tip">常連は「おまかせ」で頼みます。出した具で、思い出す話が変わります。同じ具の話は、6人とも同じ日のこと。6人ぶんそろうと、町の記録が1枚出てきます。</p>';
+        ? p(`${J.ALL}の話を、ぜんぶ聞いた。`) + `<p class="tip">${J.PEOPLE.length}人は、あしたの晩も同じ話をする気でいます。具の絵を押すと、町の記録が読めます。</p>`
+        : p('横は人、たては具。') + `<p class="tip">常連は「おまかせ」で頼みます。出した具で、思い出す話が変わります。同じ具の話は、${J.PEOPLE.length}人とも同じ日のこと。${J.PEOPLE.length}人ぶんそろうと、町の記録が1枚出てきます。</p>`;
     }
     const { id, k } = pick;
     if (!id) {
-      if (J.rowDone(b, k)) return paper(k);
       const n = J.PEOPLE.filter((x) => b[x.id][k] === 2).length;
-      return `<h3>${o.name(k)}${n > 1 ? '　' + J.FOODS[k].night : ''}</h3>` + p(`6人のうち、${n}人から聞いた。`);
+      const rest = J.PEOPLE.length - n;
+      if (J.paperOut(b, k)) return paper(k) + (rest ? `<p class="tip more">この日の話は、あと${rest}人から聞けます。</p>` : '');
+      return `<h3>${o.name(k)}${n > 1 ? '　' + J.FOODS[k].night : ''}</h3>` + p(`${J.PEOPLE.length}人のうち、${n}人から聞いた。`);
     }
     const who = J.person(b, id);
-    if (!k) return `<h3>${who.name}</h3>` + p(who.job) + `<p class="tip">6つのうち、${J.full(b, id)}つ聞いた。</p>`;
+    if (!k) return `<h3>${who.name}</h3>` + p(who.job) + `<p class="tip">${J.KINDS.length}つのうち、${J.full(b, id)}つ聞いた。</p>`;
     const lv = b[id][k] || 0;
     const t = J.FOODS[k].talks[id];
     const h = `<h3>${who.name}に、${o.name(k)}</h3>`;
@@ -75,7 +76,7 @@ function jourenUI(o) {
     let h = '<span></span>';
     for (const x of J.PEOPLE) h += `<button class="who" data-id="${x.id}" ${on(x.id, '')} aria-label="${J.person(b, x.id).name}">${Faces.svg(x.id)}</button>`;
     for (const k of J.KINDS) {
-      h += `<button class="food${J.rowDone(b, k) ? ' done' : ''}" data-k="${k}" ${on('', k)} aria-label="${o.name(k)}"><img src="${o.icon(k)}" alt="" /></button>`;
+      h += `<button class="food${J.paperOut(b, k) ? ' done' : ''}" data-k="${k}" ${on('', k)} aria-label="${o.name(k)}"><img src="${o.icon(k)}" alt="" /></button>`;
       for (const x of J.PEOPLE) {
         const lv = b[x.id][k] || 0;
         const say = ['まだ', '半分', '聞いた'][lv];

@@ -165,6 +165,48 @@ const PLACES = [
     hints: { keeper: 'ペンギンは7羽。さいごの1羽は、おくれて来る', gull: 'カモメは入れない（人が近づくと逃げる）' },
     guests: ['penguin', 'gull', 'person', 'penguinaway'],
   },
+  // しくみと絵の一部は anoyo.js
+  {
+    id: 'anoyo',
+    lead: '長生きした人に開ける。<br />まだ早い人には、開けない。',
+    name: 'あの世・東口',
+    job: '川のむこうの入口',
+    hours: '1年目から、50年目',
+    until: '50年目まで',
+    clock: (p) => Math.min(50, Math.floor(p * 50) + 1) + '年目',
+    len: 80,
+    rate: 0.9,
+    gauge: pct('のんびり'),
+    boss: '受付',
+    staff: { coat: '#6b5aa0', hair: '#8c8780' },
+    intruder: 'early',
+    count: (n) => '早く入れた人 ' + n + '人',
+    hello: 'おつかれさまでした',
+    bye: 'いってらっしゃい',
+    low: '仕事のことを、思いだす……',
+    done: '50年目。交代の時間です',
+    cold: 'この世の風が、入りすぎた',
+    bumpWord: 'しめ出した',
+    bumpsHead: '3人をしめ出した',
+    sorry: 'その人は、入れてあげて！',
+    how: '線のない人を3人しめ出すか、「のんびり」がなくなると、そこで終わり。',
+    words: {
+      cold: 'みんな、仕事を思いだしています',
+      bumps: 'ベンチの人が、まだ待っています',
+      many: '早く来た人たちで、温泉がいっぱいです',
+      waste: 'すきま風で、温泉がぬるくなりました',
+      early: '早く来た日は、うれしくて、こまった',
+      thanks: '2回も閉めてくれて、ありがとう',
+    },
+    colors: { sky: '#f3b9c6', out: '#e9dfc9', line: 'rgba(120,80,60,0.07)', mat: '#a77fb5', floor: '#fbeef3', sign: '#ffffff', stripe: '#f2c230', signInk: '#4a2f63', wall: '#8f74b8', edge: '#7fb069', far: '#7fb9cf' },
+    rules: [
+      { who: 'done', open: true, text: '長生きして、旅を終えた人が来る。押して開ける。' },
+      { who: 'early', open: false, text: '線がつながった人は、まだ早い。おでこをガラスにぶつけると、目がさめて帰れる。' },
+      { who: 'obon', open: true, text: 'お盆の里帰りは、きゅうりの馬で出て、なすの牛でもどる。どちらも開ける。' },
+    ],
+    hints: { early: '線がある人には、開けない。ゴンで帰れる', otto: 'ベンチの人の、だんなさん。まだ早い', called: '呼ばれて、線がつながった！', obon: 'お盆の里帰り。出る人に開ける', ottolast: 'だんなさん。もう、線はない' },
+    guests: ['done', 'early', 'obon', 'early'],
+  },
 ];
 
 /* ---- だれが、いつ来るか ---- */
@@ -189,6 +231,14 @@ const MIXES = {
     mix: () => ['enter', 'pass', 'gull', 'gull', 'enter', 'runner'],
     // 散歩の列が通っているあいだは、ほかの人を出さない（ドアの前が混みすぎる）
     skip: (at) => at < 41 || (at > 43 && at < 58) || (at > 62 && at < 77),
+  },
+  anoyo: {
+    first: [[1.2, 'done'], [6.5, 'early'], [11.5, 'done'], [14, 'early'], [18.5, 'otto'], [25, 'obon'], [44, 'otto'], [70, 'ottolast']],
+    from: 28,
+    gap: [1.9, 3.2],
+    mix: (h) => (h < 0.5 ? ['done', 'early', 'done', 'early', 'called', 'boat', 'obon'] : ['done', 'called', 'early', 'done', 'called', 'early', 'boat', 'obon']),
+    // だんなさんが来るときは、ほかの人を出さない
+    skip: (at) => (at > 41.5 && at < 47.5) || at > 63,
   },
 };
 
@@ -257,7 +307,35 @@ const INSIDE = {
     box(g, 398, 160, 34, 140, 6, '#1f6fa8');
     box(g, 403, 196, 24, 18, 2, '#ffd84a');
   },
+  anoyo(g, L, R) {
+    const now = performance.now() / 1000;
+    for (let x = Math.floor(L / 150) * 150; x < R; x += 150) cloud(g, x + 60, 366 - ((x / 150) & 1) * 210, 1);
+    // 温泉。つかっている人の頭に、てぬぐい
+    disc(g, 158, 170, 122, 58, '#a59a94');
+    disc(g, 158, 168, 108, 47, '#8fd3d8');
+    disc(g, 158, 172, 96, 38, '#aee4e4');
+    for (const [x, y, hair] of [[92, 160, '#d8d4cc'], [150, 186, '#4a3a2c'], [214, 158, '#8c8780']]) {
+      const by = y + Math.sin(now + x) * 2;
+      disc(g, x, by, 17, 14, '#d6f1f0');
+      disc(g, x, by, 11, 11, hair);
+      box(g, x - 8, by - 6, 16, 11, 3, '#ffffff');
+    }
+    for (let i = 0; i < 3; i++) {
+      const y = 150 - ((now * 12 + i * 22) % 60);
+      stroke(g, 'rgba(255,255,255,0.75)', 6, `M${112 + i * 46} ${y}q8 -8 0 -16t0 -16`);
+    }
+    for (const x of [-70, -170, 520, 610]) flower(g, x, 280, 1.5);
+    box(g, 398, 150, 34, 150, 6, '#8f74b8');
+    box(g, 403, 190, 24, 18, 2, '#f2c230');
+  },
 };
+function cloud(g, x, y, s) {
+  for (const [dx, dy, r] of [[-26, 4, 18], [0, -5, 25], [28, 3, 19]]) disc(g, x + dx * s, y + dy * s, r * s, r * 0.72 * s, '#ffffff');
+}
+function flower(g, x, y, s) {
+  for (let i = 0; i < 5; i++) disc(g, x + Math.cos(i * 1.257 - 1.57) * 7 * s, y + Math.sin(i * 1.257 - 1.57) * 7 * s, 5.4 * s, 5.4 * s, i % 5 === 0 ? '#ff9db5' : '#ffb3c6');
+  disc(g, x, y, 4.4 * s, 4.4 * s, '#f2c230');
+}
 
 /* ---- 建物の前の、いちばん下（道・しばふ・海） ---- */
 const FAR = {
@@ -277,5 +355,16 @@ const FAR = {
       const shift = Math.sin(now * 0.8 + r) * 10 + (r % 2) * 32;
       for (let x = Math.floor(L / 64) * 64 - 64; x < R + 64; x += 64) stroke(g, r % 2 ? '#58aedb' : '#8dd0ee', 4, `M${x + shift} ${top + 22 + r * 26}q12 -9 24 0`);
     }
+  },  // 花の土手と、川。わたし舟が1そう
+  anoyo(g, L, R, top, bottom) {
+    const now = performance.now() / 1000;
+    for (let x = Math.floor(L / 54) * 54; x < R; x += 54) flower(g, x + 20, top - 6 + ((x / 54) & 1) * 9, 1.1);
+    for (let r = 0; top + 30 + r * 26 < bottom; r++) {
+      const shift = Math.sin(now * 0.5 + r) * 12 + (r % 2) * 36;
+      for (let x = Math.floor(L / 72) * 72 - 72; x < R + 72; x += 72) stroke(g, '#b4dbe6', 4, `M${x + shift} ${top + 30 + r * 26}q14 -8 28 0`);
+    }
+    const bx = 410 + Math.sin(now * 0.22) * 70;
+    shape(g, '#8a5a34', `M${bx - 52} ${top + 46}Q${bx} ${top + 14} ${bx + 52} ${top + 46}Q${bx} ${top + 76} ${bx - 52} ${top + 46}Z`);
+    shape(g, '#b98554', `M${bx - 36} ${top + 46}Q${bx} ${top + 26} ${bx + 36} ${top + 46}Q${bx} ${top + 66} ${bx - 36} ${top + 46}Z`);
   },
 };

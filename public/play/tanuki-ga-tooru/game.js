@@ -155,7 +155,7 @@ function draw(fresh = -1) {
 function drawHand() {
   const cols = game.hand.length <= 3 ? 3 : game.hand.length <= 6 && mode.kind !== 'free' ? 3 : 4;
   $('hand').style.setProperty('--cols', cols);
-  $('hand').innerHTML = game.hand.map((a) => `<button class="beast${line.includes(a) ? ' used' : ''}" data-a="${a}">${pic(a)}<b>${a}</b></button>`).join('') + (mode.kind === 'free' ? '<button class="beast more" data-more><b>ほかの<br>動物</b></button>' : '');
+  $('hand').innerHTML = game.hand.map((a) => `<button class="beast${line.includes(a) ? ' used' : ''}" data-a="${a}">${pic(a)}<b${a.length > 5 ? ' class="long"' : ''}>${a}</b></button>`).join('') + (mode.kind === 'free' ? '<button class="beast more" data-more><b>ほかの<br>動物</b></button>' : '');
 }
 /** 名前を通すとき: いまのことばに手を出せる動物を7ひき。 */
 function refill() {

@@ -1781,36 +1781,36 @@
     "due": 206,
     "text": "第206回までに、「夜更けのおでん」に、7人目の常連が来る",
     "forecast": 55,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 205,
+    "reason": "クリーニング屋の白井さんが来た。だれの話にも出てこなかった人"
   },
   {
     "made": 187,
     "due": 207,
     "text": "第207回までに、「ふたりの目で」に、日本語教室の葉子とトゥーか、機関室のラヴィとトマの絵を足す",
     "forecast": 60,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 205,
+    "reason": "期限より2回早く、2組とも足した"
   },
   {
     "made": 188,
     "due": 208,
     "text": "第208回までに、「たぬきが通ると、たがぬける」に、新しい動物を6ぴき足す",
     "forecast": 55,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 205,
+    "reason": "まむし・みみず・あひる・おおかみ・てん・てんとうむし"
   },
   {
     "made": 189,
     "due": 209,
     "text": "第209回までに、「わたしは自動ドア」に、5か所目の勤務先ができる",
     "forecast": 55,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 205,
+    "reason": "5か所目は「あの世・東口」"
   },
   {
     "made": 190,
@@ -1943,6 +1943,15 @@
     "due": 218,
     "text": "第218回までに、「担当：ふじわら」のような、文章のない小説が、もう1つ出る",
     "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 205,
+    "due": 219,
+    "text": "第219回までに、「いくつもの一生」のワギーフが、はじめて映画に出る（顔が映るかは、まだ言えない）",
+    "forecast": 60,
     "result": null,
     "settled": null,
     "reason": ""
