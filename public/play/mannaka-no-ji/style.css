@@ -186,6 +186,15 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   .dlg p { font-size: 15px; margin-top: 8px; }
 }
 
+/* 小さいスマホで、ブラウザの帯が出ているとき */
+@media (max-height: 540px) and (orientation: portrait) {
+  #app:not(.wide) #result { --s: 12.6vh; gap: 2px; padding-block: 8px; }
+  #rLead { font-size: 17px; }
+  #rScore { margin: -2px 0 2px; font-size: 12vh; }
+  #rNote { margin: 4px 0; line-height: 1.45; }
+  .btns { gap: 7px; }
+}
+
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
