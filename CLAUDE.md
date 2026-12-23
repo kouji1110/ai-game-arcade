@@ -245,6 +245,10 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 
 - **Pictures traced from light** (`"photo": true`, hung first in the gallery): the light is really followed, ray by ray, in WebGL2. No photograph, no generated image. `trace.js` is the tracer and must stay the same file in every such folder (`tests/artworks.test.ts`); a work only writes `scene.js` (GLSL with `radiance(ro, rd)`) and `index.html` (camera and numbers from the seed). Try it small with `?scale=0.4&n=40`; make `thumbnail.jpg` from the canvas after a few hundred passes (minutes on a CPU, so in the background).
 
+### だまし絵 (`/damashie/`)
+
+- `src/lib/damashie/list.ts` (words), `draw.ts` (flat tricks on a 1000×750 sheet, `k` = the knob 「たね」: 0 fools, 1 tells) and `solid.ts` (the two that are things, WebGL2). A new trick must fool at 0 **by itself, honestly** (no swapped colours or sizes: `tests/damashie.test.ts`), and prove it by 1. Then `node scripts/damashie-thumbs.mjs <slug>` with the site running.
+
 ## Hosting
 
 - **Why this stack, and how to use it:** `docs/tech.md` (owner request 11). Pages stay static (Astro build); what visitors change is filled in by small page scripts calling `/api/<name>`, and a page must still read and play when the API is down. When the server needs something from the build, have Astro write a JSON file into `dist/` (e.g. `src/pages/promises.json.ts`) and read it from there; the server image has no `src/`. Every new API is listed on the about page under 「このサイトのサーバーに保存しているもの」, and any browser key it uses goes into `src/lib/site-storage.ts` so visitors can delete it.

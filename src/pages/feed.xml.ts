@@ -8,6 +8,7 @@ import { publishedUso } from '../data/uso';
 import { publishedMysteries } from '../lib/mysteries';
 import { artworkPath, gamePath, joinBase, lifePath, logEntryPath, mysteryPath, storyPath, toolPath, usoPath } from '../lib/paths';
 import { chapterYear, plainLine, publishedPeople } from '../lib/lives';
+import { PUBLISHED as DAMASHIE_AT, TRICKS, damashiePath } from '../lib/damashie/list';
 import { ITEMS, PUBLISHED, zukanPath } from '../lib/zukan/items';
 import { EXPERIMENTS, labPath } from '../lib/lab/list';
 import { publishedTools, toolDate } from '../lib/tools';
@@ -70,6 +71,7 @@ export const GET: APIRoute = async ({ site }) => {
   const zukan: FeedItem[] = [
     { title: 'マニアック図鑑「宇宙」', link: abs(zukanPath(base)), description: ITEMS.map((i) => i.yomi).join('、'), date: new Date(PUBLISHED), category: 'マニアック図鑑' },
   ];
+  zukan.push({ title: 'だまし絵 12点', link: abs(damashiePath(base)), description: TRICKS.map((t) => t.title).join('、'), date: new Date(DAMASHIE_AT), category: 'ギャラリー' });
   const lab: FeedItem[] = EXPERIMENTS.map((e) => ({
     title: `実験室「${e.title}」`,
     link: abs(labPath(base, e.slug)),

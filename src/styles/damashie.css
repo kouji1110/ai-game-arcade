@@ -1,0 +1,177 @@
+/* だまし絵 (/damashie/) */
+.dm-top h1 {
+  margin-top: 14px;
+  font-size: clamp(2.4rem, 8vw, 5.25rem);
+  line-height: 1.1;
+}
+
+.dm-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 28px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dm-grid li {
+  grid-column: span 2;
+}
+
+.dm-grid .is-big {
+  grid-column: span 3;
+}
+
+.dm-grid a {
+  display: grid;
+  gap: 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.dm-grid img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-lg);
+  transition: transform 0.25s var(--ease);
+}
+
+.dm-grid a:hover img {
+  transform: scale(1.015);
+}
+
+.dm-grid b {
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.4;
+  word-break: auto-phrase;
+}
+
+.dm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.dm-head {
+  padding-top: 24px;
+}
+
+.dm-head h1 {
+  margin: 8px 0 0;
+  font-size: clamp(1.75rem, 5vw, 3rem);
+  line-height: 1.2;
+  word-break: auto-phrase;
+}
+
+.dm-pic {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  max-height: calc(100vh - 260px);
+  margin-inline: auto;
+  width: 100%;
+  max-width: calc((100vh - 260px) * 4 / 3);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+
+.dm-pic img,
+.dm-pic canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.dm-pic canvas {
+  visibility: hidden;
+}
+
+.is-live .dm-pic canvas {
+  visibility: visible;
+}
+
+.dm-knob {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 18px;
+}
+
+.dm-knob label {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+}
+
+.dm-knob input {
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  accent-color: var(--text);
+  touch-action: pan-y;
+}
+
+.dm-ends {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.dm-say {
+  margin: 0;
+  padding: 18px 22px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.dm-say.is-true {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.dm-next {
+  margin-top: 40px;
+}
+
+@media (max-width: 760px) {
+  .dm-grid li,
+  .dm-grid .is-big {
+    grid-column: span 3;
+  }
+
+  .dm-grid .is-big:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .dm-grid {
+    gap: 20px 10px;
+  }
+
+  .dm-grid b {
+    font-size: var(--fs-md);
+  }
+
+  .dm-pic {
+    max-width: none;
+    max-height: none;
+  }
+
+  .dm-knob {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .dm-knob .btn {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin-top: 10px;
+  }
+}

@@ -89,6 +89,7 @@ export const IDEAS: readonly Idea[] = [
   // ---- 実験室
   { ref: 'page:lab/monty-hall', min: 5, feel: 'think', say: { hitori: '替えるか、替えないか。1000人でやって確かめます。', futari: '1人は「替える」、1人は「替えない」で勝負します。', minna: '先に全員で予想を言ってから、ボタンを押します。' } },
   { ref: 'page:lab/life', min: 4, feel: 'watch', say: { hitori: '自分の名前を放して、くずれていくのを見ます。', kodomo: 'お子さんの名前を入れると、字が動きだします。' } },
+  { ref: 'page:damashie', min: 5, feel: 'watch', say: { hitori: 'まずだまされて、それから「たね」を右へ。', kodomo: '「何色ある？」と聞いてから、線を消してみせます。', futari: '見えたとおりに言いあいます。ちがっていても、けんかしないこと。', minna: '全員が答えてから、たねを見せます。' } },
   { ref: 'page:zukan', min: 6, feel: 'watch', say: { hitori: '宇宙の変なものを、通販カタログのようにめくります。', kodomo: '卵の月、スポンジの月、餃子の月。どれが好きか、言いあいます。', futari: '1つずつ「買うならどれ」を決めて、わけを言います。' } },
   // ---- 話の種になる道具
   { ref: 'tool:kiriban', min: 3, feel: 'talk', say: { hitori: '誕生日を入れると、次に来る「1万日目」のような日が出ます。', futari: '2人の誕生日を入れると、「年を足して100歳の日」が出ます。', minna: '次の「キリのいい日」がいちばん近い人を、さがします。' } },

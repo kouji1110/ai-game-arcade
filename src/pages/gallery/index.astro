@@ -3,9 +3,12 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import DailyPrint from '../../components/DailyPrint.astro';
 import ArtFrame from '../../components/ArtFrame.astro';
+import { TRICKS, damashiePath } from '../../lib/damashie/list';
+import { joinBase } from '../../lib/paths';
 import { publishedArtworks } from '../../lib/artworks';
 
 const works = publishedArtworks(await getCollection('artworks'));
+const base = import.meta.env.BASE_URL;
 const photos = works.filter((w) => w.data.photo);
 const drawn = works.filter((w) => !w.data.photo);
 ---
@@ -35,6 +38,23 @@ const drawn = works.filter((w) => !w.data.photo);
             <ArtFrame work={work} />
           ))}
         </div>
+      </section>
+      <section class="gallery-photos" aria-labelledby="trick-title">
+        <div class="sec-head">
+          <h2 id="trick-title">だまし絵</h2>
+          <span class="sec-count">{TRICKS.length}点</span>
+          <a class="sec-more" href={damashiePath(base)}>ぜんぶ見る</a>
+        </div>
+        <ol class="dm-grid">
+          {TRICKS.slice(0, 3).map((t) => (
+            <li>
+              <a href={damashiePath(base, t.slug)}>
+                <img src={joinBase(base, `damashie/${t.slug}.jpg`)} alt="" width="960" height="720" loading="lazy" decoding="async" />
+                <b>{t.title}</b>
+              </a>
+            </li>
+          ))}
+        </ol>
       </section>
       <section aria-labelledby="drawn-title">
         <div class="sec-head">

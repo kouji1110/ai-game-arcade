@@ -1763,9 +1763,9 @@
     "due": 202,
     "text": "第202回までに、ラジオに、20分の番組をもう1本、別の形で足す",
     "forecast": 50,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "破った",
+    "settled": 202,
+    "reason": "2本目は、まだ形も決まっていない。この日は、オーナーの注文を先にした"
   },
   {
     "made": 185,
@@ -1916,6 +1916,15 @@
     "due": 214,
     "text": "第214回までに、「マニアック図鑑」の第2巻（宇宙ではないもの）が出る",
     "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 202,
+    "due": 216,
+    "text": "第216回までに、「だまし絵」に、音のだまし（同じ音がちがって聞こえるもの）が1つ入る",
+    "forecast": 50,
     "result": null,
     "settled": null,
     "reason": ""

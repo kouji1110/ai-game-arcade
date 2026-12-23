@@ -81,7 +81,7 @@ export function sectionOf(base: string, pathname: string): Section | undefined {
   if (path.startsWith(joinBase(base, 'stories/'))) return 'stories';
   if (path.startsWith(joinBase(base, 'lives/'))) return 'lives';
   if (path.startsWith(joinBase(base, 'mysteries/'))) return 'mysteries';
-  if (path.startsWith(joinBase(base, 'gallery/'))) return 'gallery';
+  if (path.startsWith(joinBase(base, 'gallery/')) || path.startsWith(joinBase(base, 'damashie/'))) return 'gallery';
   if (path.startsWith(joinBase(base, 'tools/'))) return 'tools';
   if (path.startsWith(joinBase(base, 'lab/'))) return 'lab';
   if (path.startsWith(joinBase(base, 'log/'))) return 'log';

@@ -1,0 +1,397 @@
+/** The flat tricks, drawn on a 1000 × 750 sheet. `k` is the knob (0 fools, 1 tells), `t` seconds. */
+export const SHEET = { w: 1000, h: 750 };
+type C = CanvasRenderingContext2D;
+type Draw = (c: C, k: number, t: number) => void;
+const { w: W, h: H } = SHEET;
+const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+const ease = (k: number) => k * k * (3 - 2 * k);
+const fill = (c: C, color: string) => {
+  c.fillStyle = color;
+  c.fillRect(0, 0, W, H);
+};
+const FONT = '"M PLUS 1 Display", "Hiragino Sans", "Noto Sans JP", sans-serif';
+
+/** One colour for every ball. */
+export const BALL = '#e9c08a';
+const BANDS = ['#ff2a3c', '#16c23c', '#3a3cff'];
+const tama: Draw = (c, k) => {
+  const step = 6.25;
+  const balls = Array.from({ length: 12 }, (_, i) => ({ x: 140 + (i % 4) * 240, y: 135 + Math.floor(i / 4) * 240, r: 92, over: (i * 2 + Math.floor(i / 4)) % 3 }));
+  fill(c, '#fff');
+  c.globalAlpha = 1 - ease(k);
+  for (let i = 0; i * step < H; i++) {
+    c.fillStyle = BANDS[i % 3]!;
+    c.fillRect(0, i * step, W, step);
+  }
+  c.globalAlpha = 1;
+  for (const b of balls) {
+    c.save();
+    c.beginPath();
+    c.arc(b.x, b.y, b.r, 0, 7);
+    c.clip();
+    c.fillStyle = BALL;
+    c.fillRect(b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
+    // Two of the three bands pass in front of the ball; which two differs from ball to ball.
+    c.globalAlpha = 1 - ease(k);
+    for (let i = 0; i * step < H; i++) {
+      if (i % 3 === b.over) continue;
+      c.fillStyle = BANDS[i % 3]!;
+      c.fillRect(b.x - b.r, i * step, b.r * 2, step);
+    }
+    c.restore();
+  }
+};
+
+/** Dark square in the light = light square in the shadow. */
+export const DARK = 112;
+const LIGHT = 196;
+const SHADOW = DARK / LIGHT;
+const kage: Draw = (c, k) => {
+  fill(c, '#dfe3e8');
+  // The floor, seen from above at an angle
+  const at = (u: number, v: number): [number, number] => {
+    const d = 1.55 - v * 0.115;
+    return [500 + ((u - 3) * 176) / d - (v - 3) * 6, 60 + 640 * ((1 / d - 1 / 1.55) / (1 / 0.86 - 1 / 1.55))];
+  };
+  const shade = (u: number, v: number) => {
+    // The shadow of the post: a band to the left, soft at its edges
+    const along = (4.6 - u) / 3.9;
+    const off = Math.abs(v - 3.0 + (u - 3) * 0.10) - 0.86;
+    const a = Math.min(1, Math.max(0, 0.5 - off / 0.34)) * Math.min(1, Math.max(0, along * 9)) * Math.min(1, Math.max(0, (1.12 - along) * 7));
+    return 1 - a * (1 - SHADOW);
+  };
+  const quad = (u: number, v: number, s: number, color: string, grow = 0.6) => {
+    const p = [at(u, v), at(u + s, v), at(u + s, v + s), at(u, v + s)];
+    c.fillStyle = c.strokeStyle = color;
+    c.lineWidth = grow;
+    c.beginPath();
+    p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+    c.closePath();
+    c.fill();
+    c.stroke();
+  };
+  const grey = (n: number) => `rgb(${Math.round(n)},${Math.round(n)},${Math.round(n)})`;
+  const [A, B] = [[2, 0], [2, 3]] as const;
+  c.globalAlpha = 1 - ease(k);
+  const S = 16;
+  for (let v = 0; v < 6; v++) for (let u = 0; u < 6; u++) {
+    const own = (u + v) % 2 ? LIGHT : DARK;
+    quad(u, v, 1, grey(own));
+    // Small pieces only where the shadow falls, a little too large so that no seams show
+    for (let i = 0; i < S; i++) for (let j = 0; j < S; j++) {
+      const dark = shade(u + (i + 0.5) / S, v + (j + 0.5) / S);
+      if (dark < 0.998) quad(u + i / S, v + j / S, 1 / S, grey(own * dark), 1.6);
+    }
+  }
+  // The post that throws it
+  const [px, py] = at(5.0, 3.0);
+  c.fillStyle = 'rgba(40,46,56,0.35)';
+  c.beginPath();
+  c.ellipse(px, py + 8, 92, 40, 0, 0, 7);
+  c.fill();
+  const side = c.createLinearGradient(px - 76, 0, px + 76, 0);
+  side.addColorStop(0, '#2f6e4e');
+  side.addColorStop(0.62, '#58b483');
+  side.addColorStop(1, '#8fdcb0');
+  c.fillStyle = side;
+  c.beginPath();
+  c.ellipse(px, py, 76, 32, 0, 0, Math.PI);
+  c.lineTo(px - 76, py - 260);
+  c.ellipse(px, py - 260, 76, 32, 0, Math.PI, 0);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#a9ecc6';
+  c.beginPath();
+  c.ellipse(px, py - 260, 76, 32, 0, 0, 7);
+  c.fill();
+  c.globalAlpha = 1;
+  // The two squares stay as they are
+  for (const [u, v] of [A, B]) quad(u, v, 1, grey(DARK), 0);
+  const [a, b] = [at(A[0] + 0.5, A[1] + 0.5), at(B[0] + 0.5, B[1] + 0.5)];
+  if (k > 0.35) {
+    c.globalAlpha = Math.min(1, (k - 0.35) / 0.4);
+    c.fillStyle = grey(DARK);
+    c.fillRect(Math.min(a[0], b[0]) - 26, a[1], 60, b[1] - a[1]);
+    c.globalAlpha = 1;
+  }
+  c.fillStyle = '#fff';
+  c.font = `800 34px ${FONT}`;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText('A', ...a);
+  c.fillText('B', ...b);
+};
+
+const ashi: Draw = (c, k, t) => {
+  fill(c, '#fff');
+  const band = 26;
+  c.globalAlpha = 1 - ease(k);
+  c.fillStyle = '#000';
+  for (let x = 0; x < W; x += band * 2) c.fillRect(x, 0, band, H);
+  c.globalAlpha = 1;
+  if (k > 0) {
+    c.globalAlpha = ease(k);
+    fill(c, '#c9ccd6');
+    c.globalAlpha = 1;
+  }
+  const len = band * 4;
+  const go = (t * 46) % ((W - len - 80) * 2);
+  const x = 40 + (go < W - len - 80 ? go : (W - len - 80) * 2 - go);
+  c.fillStyle = '#ffe500';
+  c.beginPath();
+  c.roundRect(x, 230, len, 62, 8);
+  c.fill();
+  c.fillStyle = '#10107a';
+  c.beginPath();
+  c.roundRect(x, 458, len, 62, 8);
+  c.fill();
+};
+
+const POINTS = Array.from({ length: 240 }, (_, i) => {
+  const y = 1 - (2 * (i + 0.5)) / 240;
+  const r = Math.sqrt(1 - y * y);
+  return { y, r, a: i * 2.399963 };
+});
+const mawaru: Draw = (c, k, t) => {
+  fill(c, '#0f1014');
+  const e = ease(k);
+  const dots = POINTS.map((p) => {
+    const a = p.a + t * 0.9;
+    const z = Math.sin(a) * p.r;
+    const far = 1 + z * 0.42 * e;
+    return { x: 500 + (Math.cos(a) * p.r * 290) * far, y: 375 + p.y * 290 * far, z };
+  }).sort((p, q) => p.z - q.z);
+  for (const d of dots) {
+    c.globalAlpha = mix(1, 0.18 + 0.82 * ((d.z + 1) / 2) ** 1.6, e);
+    c.fillStyle = '#ffe500';
+    c.beginPath();
+    c.arc(d.x, d.y, 6.5 * (1 + d.z * 0.75 * e), 0, 7);
+    c.fill();
+  }
+  c.globalAlpha = 1;
+};
+
+const kabe: Draw = (c, k) => {
+  fill(c, '#fff');
+  const [rows, tile] = [10, 92];
+  const h = H / rows;
+  const shift = [0, 0.25, 0.5, 0.25, 0, 0.25, 0.5, 0.25, 0, 0.25];
+  c.globalAlpha = 1 - ease(k);
+  c.fillStyle = '#0f1014';
+  for (let r = 0; r < rows; r++) for (let i = -2; i * tile * 2 < W; i++) c.fillRect((i * 2 + shift[r]! * 2) * tile, r * h, tile, h);
+  c.globalAlpha = 1;
+  c.fillStyle = '#8a8d99';
+  for (let r = 0; r <= rows; r++) c.fillRect(0, r * h - 2, W, 4);
+};
+
+const uzu: Draw = (c, k, t) => {
+  fill(c, '#8a8d99');
+  const lean = 0.30 * (1 - ease(k));
+  [95, 165, 235, 305].forEach((r, ring) => {
+    const n = Math.round((r * Math.PI * 2) / 33);
+    const even = n + (n % 2);
+    for (let i = 0; i < even; i++) {
+      const a = (i / even) * Math.PI * 2;
+      c.save();
+      c.translate(500 + Math.cos(a) * r, 375 + Math.sin(a) * r);
+      c.rotate(a + (ring % 2 ? lean : -lean));
+      c.strokeStyle = i % 2 ? '#0f1014' : '#fff';
+      c.lineWidth = 4;
+      c.strokeRect(-11, -11, 22, 22);
+      c.restore();
+    }
+    if (k > 0.02) {
+      c.globalAlpha = Math.min(1, k * 2.5);
+      c.beginPath();
+      c.arc(500, 375, r, 0, 7);
+      c.strokeStyle = '#ffe500';
+      c.lineWidth = 3;
+      c.stroke();
+      c.globalAlpha = 1;
+    }
+  });
+  void t;
+};
+
+const ugoku: Draw = (c, k) => {
+  fill(c, '#e4ecb8');
+  // Dark → blue → light → yellow, always the same way round: that order is what moves.
+  const rgb = (a: number[], b: number[], m: number) => `rgb(${a.map((v, i) => Math.round(mix(v, b[i]!, m))).join(',')})`;
+  const e = ease(k);
+  const [black, blue, white, gold] = [[8, 8, 18], [46, 78, 196], [255, 255, 255], [226, 190, 40]];
+  const colors = [rgb(black!, black!, e), rgb(blue!, white!, e), rgb(white!, black!, e), rgb(gold!, white!, e)];
+  const wheel = (x: number, y: number, R: number, way: number) => {
+    for (let ring = 0; ring < 6; ring++) {
+      const [r1, r0] = [R * 0.80 ** ring, R * 0.80 ** (ring + 1)];
+      const n = 22;
+      for (let i = 0; i < n; i++) {
+        let from = 0;
+        [0.20, 0.32, 0.18, 0.30].forEach((part, j) => {
+          const turn = (ring % 2) * (Math.PI / n);
+          const a = way * ((((i + from) / n) * Math.PI * 2) + turn);
+          const b = way * ((((i + from + part) / n) * Math.PI * 2) + turn + 0.004);
+          c.beginPath();
+          c.arc(x, y, r1, a, b, way < 0);
+          c.arc(x, y, r0, b, a, way > 0);
+          c.closePath();
+          c.fillStyle = colors[j]!;
+          c.fill();
+          from += part;
+        });
+      }
+    }
+    c.beginPath();
+    c.arc(x, y, R * 0.80 ** 6, 0, 7);
+    c.fillStyle = '#0f1014';
+    c.fill();
+  };
+  for (let y = 0; y < 2; y++) for (let x = 0; x < 3; x++) wheel(167 + x * 333, 188 + y * 375, 160, (x + y) % 2 ? 1 : -1);
+};
+
+const kieru: Draw = (c, k, t) => {
+  fill(c, '#c6c8cc');
+  const gap = Math.floor(t / 0.1) % 12;
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+    const [x, y] = [500 + Math.cos(a) * 265, 375 + Math.sin(a) * 265];
+    if (i === gap && k < 0.98) continue;
+    const g = c.createRadialGradient(x, y, 0, x, y, 62);
+    g.addColorStop(0, 'rgba(236,120,214,0.95)');
+    g.addColorStop(0.35, 'rgba(228,140,212,0.72)');
+    g.addColorStop(1, 'rgba(198,200,204,0)');
+    c.fillStyle = g;
+    c.fillRect(x - 62, y - 62, 124, 124);
+  }
+  c.fillStyle = '#0f1014';
+  c.fillRect(484, 372, 32, 6);
+  c.fillRect(497, 359, 6, 32);
+};
+
+/** Fine lines of one word over the blur of another. Worked out once, without canvas filters (Safari has none). */
+let hybrid: HTMLCanvasElement | null = null;
+function makeHybrid(): HTMLCanvasElement {
+  const [w, h] = [500, 375];
+  const pad = document.createElement('canvas');
+  pad.width = w;
+  pad.height = h;
+  const c = pad.getContext('2d', { willReadFrequently: true })!;
+  const word = (text: string, size: number) => {
+    c.fillStyle = '#fff';
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = '#000';
+    c.font = `900 ${size}px ${FONT}`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(text, w / 2, h / 2 + 8);
+    const { data } = c.getImageData(0, 0, w, h);
+    return Float32Array.from({ length: w * h }, (_, i) => data[i * 4]! / 255);
+  };
+  const blur = (src: Float32Array, r: number) => {
+    let from = src;
+    for (let pass = 0; pass < 3; pass++) for (const [step, line, n, m] of [[1, w, w, h], [w, 1, h, w]] as const) {
+      const to = new Float32Array(from.length);
+      for (let j = 0; j < m; j++) {
+        const at = (i: number) => from[j * line + Math.min(n - 1, Math.max(0, i)) * step]!;
+        let sum = 0;
+        for (let i = -r; i <= r; i++) sum += at(i);
+        for (let i = 0; i < n; i++) {
+          to[j * line + i * step] = sum / (2 * r + 1);
+          sum += at(i + r + 1) - at(i - r);
+        }
+      }
+      from = to;
+    }
+    return from;
+  };
+  const near = word('いぬ', 215);
+  const soft = blur(near, 2);
+  const far = blur(word('ねこ', 215), 11);
+  const image = c.createImageData(w, h);
+  for (let i = 0; i < w * h; i++) {
+    const v = Math.max(0, Math.min(1, 0.62 + (far[i]! - 0.75) * 0.72 + (near[i]! - soft[i]!) * 0.95)) * 255;
+    image.data.set([v, v, v, 255], i * 4);
+  }
+  c.putImageData(image, 0, 0);
+  return pad;
+}
+const tooku: Draw = (c, k) => {
+  hybrid ??= makeHybrid();
+  fill(c, '#9a9ca3');
+  const s = mix(1, 0.09, ease(k));
+  c.imageSmoothingQuality = 'high';
+  c.drawImage(hybrid, 500 - 500 * s, 375 - 375 * s, 1000 * s, 750 * s);
+};
+
+function cat(c: C, x: number, y: number, s: number, color: string) {
+  c.save();
+  c.translate(x, y);
+  c.scale(s, s);
+  c.fillStyle = color;
+  c.beginPath();
+  c.moveTo(-30, 0);
+  c.bezierCurveTo(-44, -44, -30, -74, -22, -86);
+  c.bezierCurveTo(-34, -100, -34, -118, -30, -146);
+  c.lineTo(-12, -128);
+  c.quadraticCurveTo(0, -132, 12, -128);
+  c.lineTo(30, -146);
+  c.bezierCurveTo(34, -118, 34, -100, 22, -86);
+  c.bezierCurveTo(30, -74, 44, -44, 30, 0);
+  c.closePath();
+  c.fill();
+  c.lineWidth = 11;
+  c.lineCap = 'round';
+  c.strokeStyle = color;
+  c.beginPath();
+  c.moveTo(28, -8);
+  c.bezierCurveTo(78, -6, 74, -52, 58, -62);
+  c.stroke();
+  c.fillStyle = '#ffe500';
+  for (const dx of [-11, 11]) {
+    c.beginPath();
+    c.ellipse(dx, -106, 5.5, 7, 0, 0, 7);
+    c.fill();
+  }
+  c.restore();
+}
+const rouka: Draw = (c, k) => {
+  const e = ease(k);
+  fill(c, '#f3f4f6');
+  c.globalAlpha = 1 - e;
+  const [vx, vy] = [600, 150];
+  const poly = (pts: [number, number][], color: string) => {
+    c.fillStyle = color;
+    c.beginPath();
+    pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+    c.closePath();
+    c.fill();
+  };
+  // depth d: 1 at the front edge, larger further in
+  const at = (x: number, y: number, d: number): [number, number] => [vx + (x - vx) / d, vy + (y - vy) / d];
+  poly([at(-260, -420, 1), at(1260, -420, 1), at(1260, -420, 9), at(-260, -420, 9)], '#cfd3dc');
+  poly([at(-260, -420, 1), at(-260, 900, 1), at(-260, 900, 9), at(-260, -420, 9)], '#aab0bd');
+  poly([at(1260, -420, 1), at(1260, 900, 1), at(1260, 900, 9), at(1260, -420, 9)], '#bfc4cf');
+  poly([at(-260, 900, 1), at(1260, 900, 1), at(1260, 900, 9), at(-260, 900, 9)], '#d8c3a0');
+  for (let i = 0; i < 14; i++) {
+    const [d0, d1] = [1 + i * 0.57, 1 + (i + 1) * 0.57];
+    for (let j = 0; j < 8; j++) if ((i + j) % 2) {
+      const [x0, x1] = [-260 + j * 190, -260 + (j + 1) * 190];
+      poly([at(x0, 900, d0), at(x1, 900, d0), at(x1, 900, d1), at(x0, 900, d1)], '#a9855a');
+    }
+  }
+  for (const d of [1.35, 2.1, 3.3, 5.4]) for (const x of [-260, 1260]) poly([at(x, -60, d), at(x, 900, d), at(x, 900, d * 1.28), at(x, -60, d * 1.28)], '#5b6070');
+  poly([at(-260, -420, 9), at(1260, -420, 9), at(1260, 900, 9), at(-260, 900, 9)], '#fff8d6');
+  c.globalAlpha = 1;
+  const S = 1.25;
+  const [x1, y1] = [mix(262, 400, e), mix(700, 480, e)];
+  const [x2, y2] = [mix(620, 600, e), mix(312, 480, e)];
+  cat(c, x2, y2, S, '#23262f');
+  cat(c, x1, y1, S, '#23262f');
+  if (k > 0.5) {
+    c.globalAlpha = (k - 0.5) * 2;
+    c.fillStyle = '#0f1014';
+    c.fillRect(330, y1 + 4, 340, 3);
+    c.fillRect(330, y1 - 146 * S - 4, 340, 3);
+    c.globalAlpha = 1;
+  }
+};
+export const DRAW: Record<string, Draw> = { tama, kage, ashi, mawaru, kabe, uzu, ugoku, kieru, tooku, rouka };
