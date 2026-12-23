@@ -21,10 +21,78 @@
         height: 100%;
         touch-action: none;
       }
+      :root {
+        --world: #56284f;
+        --world-ink: #ffffff;
+        --world-soft: rgba(255, 255, 255, 0.18);
+      }
     </style>
+    <link rel="stylesheet" href="poster.css" />
+    <link rel="stylesheet" href="title.css" />
   </head>
   <body>
     <canvas id="game"></canvas>
+    <div id="app" data-screen="title">
+      <section class="screen poster" id="title" aria-label="タイトル">
+        <div class="poster-head">
+          <h1>下足番</h1>
+          <p>どの箱に、だれの靴？<br />覚えて、まちがえずに返す。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true">
+          <svg viewBox="0 -64 390 424" preserveAspectRatio="xMidYMax meet">
+            <g transform="translate(0 -58)">
+            <rect x="66" y="-4" width="420" height="232" rx="16" fill="#8a5228"/>
+            <rect x="78" y="8" width="102" height="96" rx="8" fill="#d99b58"/><path stroke="#c38541" stroke-width="4" stroke-linecap="round" d="M92 28h44M116 86h50"/><rect x="112" y="30" width="34" height="50" rx="6" fill="#fbf0d8"/><circle cx="129" cy="38" r="3.5" fill="#3a2414"/><text x="129" y="69" font-size="23" font-weight="900" text-anchor="middle" fill="#3a2414">一</text><rect x="188" y="8" width="102" height="96" rx="8" fill="#2b170b"/><g transform="translate(244 80)"><path fill="#a82c22" d="M-32-5v-24q20-4 30 6l16 5q20 2 20 13z"/><rect x="-35" y="-8" width="72" height="10" rx="5" fill="#ffffff"/><path stroke="#ffffff" stroke-width="3.5" d="M-2-21l7 7M7-18l7 7"/></g><g transform="translate(234 92)"><path fill="#e0432f" d="M-32-5v-24q20-4 30 6l16 5q20 2 20 13z"/><rect x="-35" y="-8" width="72" height="10" rx="5" fill="#ffffff"/><path stroke="#ffffff" stroke-width="3.5" d="M-2-21l7 7M7-18l7 7"/></g><rect x="298" y="8" width="102" height="96" rx="8" fill="#d99b58"/><path stroke="#c38541" stroke-width="4" stroke-linecap="round" d="M312 28h44M336 86h50"/><rect x="332" y="30" width="34" height="50" rx="6" fill="#fbf0d8"/><circle cx="349" cy="38" r="3.5" fill="#3a2414"/><text x="349" y="69" font-size="23" font-weight="900" text-anchor="middle" fill="#3a2414">三</text>
+            <rect x="78" y="112" width="102" height="96" rx="8" fill="#2b170b"/><g transform="translate(135 185)"><rect x="-32" y="-18" width="64" height="11" rx="3" fill="#c9975c"/><rect x="-21" y="-8" width="11" height="10" fill="#8d5a2e"/><rect x="11" y="-8" width="11" height="10" fill="#8d5a2e"/><path fill="none" stroke="#e0432f" stroke-width="6" stroke-linecap="round" d="M-10-18Q-4-38 16-18"/></g><g transform="translate(122 196)"><rect x="-32" y="-18" width="64" height="11" rx="3" fill="#efc385"/><rect x="-21" y="-8" width="11" height="10" fill="#8d5a2e"/><rect x="11" y="-8" width="11" height="10" fill="#8d5a2e"/><path fill="none" stroke="#e0432f" stroke-width="6" stroke-linecap="round" d="M-10-18Q-4-38 16-18"/></g><rect x="188" y="112" width="102" height="96" rx="8" fill="#d99b58"/><path stroke="#c38541" stroke-width="4" stroke-linecap="round" d="M202 132h44M226 190h50"/><rect x="222" y="134" width="34" height="50" rx="6" fill="#fbf0d8"/><circle cx="239" cy="142" r="3.5" fill="#3a2414"/><text x="239" y="173" font-size="23" font-weight="900" text-anchor="middle" fill="#3a2414">五</text><rect x="298" y="112" width="102" height="96" rx="8" fill="#2b170b"/><g transform="translate(360 186)"><path fill="#c99417" d="M-22-4v-40h25v20q22 0 22 14v6z"/><rect x="-24" y="-7" width="52" height="9" rx="4" fill="#f6efdc"/><rect x="-23" y="-47" width="27" height="8" rx="4" fill="#f6efdc"/></g><g transform="translate(338 196)"><path fill="#f2c02c" d="M-22-4v-40h25v20q22 0 22 14v6z"/><rect x="-24" y="-7" width="52" height="9" rx="4" fill="#f6efdc"/><rect x="-23" y="-47" width="27" height="8" rx="4" fill="#f6efdc"/></g>
+            <rect x="408" y="8" width="70" height="96" rx="8" fill="#d99b58"/><rect x="408" y="112" width="70" height="96" rx="8" fill="#d99b58"/>
+            </g>
+            <g transform="translate(-4 36) scale(0.92)">
+            <!-- 湯上がりのお客 -->
+            <path fill="#f6f1e4" d="M14 420c0-96 40-142 108-142s112 46 112 142z"/>
+            <g stroke="#2f5d8c" stroke-width="10" stroke-linecap="round"><path d="M56 316v60M190 318v60"/></g>
+            <path fill="#2f5d8c" d="M92 280l32 54 34-54-12-4-22 30-20-30z"/>
+            <g fill="#f4a78c"><circle cx="48" cy="212" r="17"/><circle cx="196" cy="212" r="17"/></g>
+            <ellipse cx="122" cy="208" rx="76" ry="78" fill="#f8b99c"/>
+            <path fill="#ffffff" d="M56 148q4-36 66-38 66 0 70 38-70-16-136 0z"/>
+            <path fill="#ffffff" d="M68 130l-18 46 26 4 14-44z"/>
+            <path fill="none" stroke="#e0432f" stroke-width="7" d="M62 140q60-18 124-2"/>
+            <g fill="none" stroke="#3a2414" stroke-width="7" stroke-linecap="round"><path d="M82 204q12-14 24 0M140 204q12-14 24 0"/></g>
+            <g fill="#ee7f72"><circle cx="76" cy="232" r="15"/><circle cx="170" cy="232" r="15"/></g>
+            <path fill="#7a2a1c" d="M100 240h48q-4 28-24 28t-24-28z"/>
+            <!-- 湯札を出す手 -->
+            <path fill="none" stroke="#f6f1e4" stroke-width="44" stroke-linecap="round" d="M196 326q46 10 68-28"/>
+            <g transform="rotate(10 282 262)"><rect x="248" y="214" width="66" height="92" rx="10" fill="#fbf0d8"/><circle cx="281" cy="229" r="6" fill="#56284f"/><text x="281" y="278" font-size="38" font-weight="900" text-anchor="middle" fill="#a3261c">七</text></g>
+            <circle cx="270" cy="298" r="24" fill="#f8b99c"/>
+            <g fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity="0.9"><path d="M36 148q-18-18 0-36t0-36M206 134q-16-16 0-32t0-32"/></g>
+            </g>
+            <!-- 番台 -->
+            <rect x="-60" y="336" width="900" height="900" rx="14" fill="#8a5228"/>
+            <rect x="-60" y="336" width="900" height="22" rx="11" fill="#d99b58"/>
+          </svg>
+        </div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="goPlay"><b>はじめる</b><span id="goSub"></span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goHelp">遊び方</button>
+            <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
+          </div>
+        </div>
+      </section>
+      <div id="rules" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+        <div class="rules-card">
+          <h2 id="rulesTitle">遊び方</h2>
+          <ol>
+            <li>お客が来たら、靴をしまった箱の番号を覚える</li>
+            <li>お風呂から上がったお客の箱をタップして、靴を返す</li>
+            <li>3回まちがえると閉店。夜12時まで続けばクリア</li>
+          </ol>
+          <p>夜が遅くなるほど客が増え、似た服の人も来ます。</p>
+          <p>キーは 1〜9・0 で箱を開く。11番から先は矢印と Enter。M で音。</p>
+          <button class="rules-go" id="rulesGo">とじる</button>
+        </div>
+      </div>
+    </div>
+    <script src="poster.js"></script>
     <script>
       'use strict';
       // 下足番: 銭湯の下足番になって、どの箱にだれの靴を入れたか覚えておく記憶ゲーム。
@@ -336,8 +404,7 @@
       let res = null;
       let overT = 0;
       let cursor = { col: 0, row: 0, on: false };
-      let titleT = 0;
-      let titleCust = null;
+      let titleT = 0; // 絵のゆれを動かす時計
       let uid = 1;
 
       function newBox(n) {
@@ -989,19 +1056,35 @@
         return cv;
       }
 
+      // はじめの画面（絵と題名は HTML）と「遊び方」
+      const poster = posterScreen({
+        slug: SLUG,
+        start: () => {
+          ensureAudio();
+          startGame();
+        },
+        played: () => best > 0,
+        sound: () => {
+          ensureAudio();
+          setMuted(!muted);
+          if (!muted) sfxPing();
+        },
+        refresh: () => {
+          document.getElementById('goSub').textContent = best > 0 ? 'さいこう ' + best + '点' : '夕方4時に開店';
+        },
+      });
+
       // ---------- input ----------
       function btnRects() {
         const mute = TALL ? { x: 644, y: 128, w: 60, h: 60 } : { x: 668, y: 134, w: 44, h: 44 };
         if (TALL) {
           return {
-            start: { x: 120, y: H - 138, w: 480, h: 110 },
             mute,
             again: { x: 80, y: H - 260, w: 560, h: 116 },
             title: { x: 180, y: H - 128, w: 360, h: 96 },
           };
         }
         return {
-          start: { x: 210, y: 892, w: 300, h: 60 },
           mute,
           again: { x: 190, y: 700, w: 340, h: 84 },
           title: { x: 250, y: 804, w: 220, h: 62 },
@@ -1030,7 +1113,6 @@
       function goTitle() {
         state = 'title';
         G = null;
-        titleCust = null;
         layout();
       }
       canvas.addEventListener('pointerdown', (e) => {
@@ -1038,14 +1120,13 @@
         ensureAudio();
         const p = toLogical(e);
         const r = btnRects();
-        if ((state === 'title' || state === 'playing') && inRect(p, r.mute, TALL ? 16 : 6)) {
+        if (state === 'title') return; // はじめの画面のボタンは HTML
+        if (state === 'playing' && inRect(p, r.mute, TALL ? 16 : 6)) {
           setMuted(!muted);
           if (!muted) sfxPing();
           return;
         }
-        if (state === 'title') {
-          startGame();
-        } else if (state === 'over') {
+        if (state === 'over') {
           if (overT < 0.7) return;
           if (inRect(p, r.title, 8)) goTitle();
           else startGame();
@@ -1058,6 +1139,8 @@
       canvas.addEventListener('contextmenu', (e) => e.preventDefault());
       window.addEventListener('keydown', (e) => {
         const code = e.code;
+        // タイトルのボタンの上では、Space・Enter はそのボタンを押す
+        if (state === 'title' && poster.key(e)) return;
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Enter'].includes(code)) e.preventDefault();
         if (e.repeat) return;
         ensureAudio();
@@ -1066,7 +1149,7 @@
           return;
         }
         if (state === 'title') {
-          if (code === 'Enter' || code === 'Space') startGame();
+          if (code === 'Enter' || code === 'Space') poster.play();
           return;
         }
         if (state === 'over') {
@@ -2652,85 +2735,6 @@
         text(label, r.x + r.w / 2, r.y + r.h / 2 + 1, size, tc, 'center', SERIF, '900');
       }
 
-      function drawTitle() {
-        drawBackground();
-        drawCurtain();
-        drawCabinetFrame();
-        // sample boxes
-        if (!window.__titleBoxes) {
-          window.__titleBoxes = [];
-          for (let n = 1; n <= 9; n++) {
-            const b = newBox(n);
-            b.active = true;
-            b.appear = 1;
-            window.__titleBoxes.push(b);
-          }
-        }
-        const tb = window.__titleBoxes;
-        tb.forEach((b, i) => {
-          // いくつかの扉が開いて、中の靴が見える
-          const ph = (titleT * 0.45 + ((i * 4) % 9) * 0.45) % 4;
-          b.open = i === 4 ? 1 : ph < 1.8 ? clamp(Math.min(ph / 0.25, (1.8 - ph) / 0.25), 0, 1) : 0;
-          b.reveal = b.open > 0 ? { type: SHOES[i % SHOES.length], t: 1, mode: 'wrong' } : null;
-          b.target = 0;
-          placeBox(b);
-          drawBox(b);
-        });
-        // title customer
-        if (!titleCust) {
-          titleCust = { coat: randi(6), head: randi(6), item: randi(5), shoe: pick(SHOES), shoesOn: true };
-          titleCust.lastSwap = titleT;
-        }
-        if (titleT - titleCust.lastSwap > 3.2) {
-          titleCust.coat = randi(6);
-          titleCust.head = randi(6);
-          titleCust.item = randi(5);
-          titleCust.shoe = pick(SHOES);
-          titleCust.lastSwap = titleT;
-        }
-        drawPerson(titleCust, { x: TALL ? 180 : 200, y: BASE_Y, s: PS, mode: 'in', mood: 'happy', walk: 0, bow: Math.max(0, Math.sin(titleT * 1.5)) * 0.1 });
-        drawPerson(titleCust, { x: 560, y: BASE_Y, s: 0.9 * PS, mode: 'out', mood: 'happy', walk: 0 });
-        nightOverlayTitle();
-        drawNoren();
-        // title plate over noren
-        text('下 足 番', W / 2, TALL ? 58 : 62, TALL ? 68 : 58, '#f4ecd4', 'center', SERIF, '900');
-        text('げ そ く ば ん', W / 2, 101, TALL ? 24 : 18, '#c8d4e6', 'center', SERIF);
-        const r = btnRects();
-        const fs = TALL ? 32 : 23;
-        const ty = TALL ? r.start.y - 70 : 846;
-        outlined('お客の靴が入った箱を覚えて、', W / 2, ty - (TALL ? 22 : 16), fs, '#fff6dc', 'rgba(30,14,4,0.9)', SANS);
-        outlined('湯上がりには、その箱を開ける。', W / 2, ty + (TALL ? 22 : 16), fs, '#fff6dc', 'rgba(30,14,4,0.9)', SANS);
-        if (best > 0) {
-          if (TALL) {
-            // 玄関の床の札
-            rr(W / 2 - 130, BASE_Y + 6, 260, 40, 8);
-            fillC('#f4ead0');
-            text('さいこう ' + best + '点', W / 2, BASE_Y + 27, 28, '#8c2f28', 'center', SERIF, '900');
-          } else {
-            rr(562, 700, 136, 76, 8);
-            fillC('#f4ead0');
-            text('さいこう', 630, 722, 20, '#3a2414', 'center', SERIF, '900');
-            text(best + '点', 630, 753, 28, '#8c2f28', 'center', SERIF, '900');
-          }
-        }
-        const pulse = 1 + Math.sin(titleT * 3.2) * 0.012;
-        ctx.save();
-        ctx.translate(r.start.x + r.start.w / 2, r.start.y + r.start.h / 2);
-        ctx.scale(pulse, pulse);
-        ctx.translate(-(r.start.x + r.start.w / 2), -(r.start.y + r.start.h / 2));
-        drawButton(r.start, 'はじめる', TALL ? 52 : 36, '#8c2f28', '#e3c48a', '#f6ecd4');
-        ctx.restore();
-        if (!TOUCH && !TALL) {
-          outlined('Enter で開始', 626, 916, 17, '#f4ecd4', 'rgba(30,14,4,0.8)', SANS);
-          outlined('M で音', 626, 940, 17, '#f4ecd4', 'rgba(30,14,4,0.8)', SANS);
-        }
-        drawMuteButton();
-      }
-      function nightOverlayTitle() {
-        ctx.fillStyle = 'rgba(14,22,52,0.12)';
-        ctx.fillRect(0, 120, W, H - 120);
-      }
-
       function drawOverTall(k) {
         const r = res;
         const rk = RANKS[r.rank];
@@ -2838,6 +2842,8 @@
       }
 
       function draw() {
+        poster.sync(state === 'title' || !G, muted);
+        if (state === 'title' || !G) return;
         layout();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.fillStyle = '#1c130c';
@@ -2847,12 +2853,9 @@
         ctx.beginPath();
         ctx.rect(0, 0, W, H);
         ctx.clip();
-        if (state === 'title' || !G) drawTitle();
-        else {
-          if (G.shake > 0) ctx.translate(Math.sin(G.shake * 50) * 5 * G.shake, Math.cos(G.shake * 43) * 3 * G.shake);
-          drawPlaying();
-          if (state === 'over') drawOver();
-        }
+        if (G.shake > 0) ctx.translate(Math.sin(G.shake * 50) * 5 * G.shake, Math.cos(G.shake * 43) * 3 * G.shake);
+        drawPlaying();
+        if (state === 'over') drawOver();
         ctx.restore();
       }
 

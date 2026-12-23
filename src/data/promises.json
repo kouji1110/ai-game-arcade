@@ -1727,9 +1727,9 @@
     "due": 196,
     "text": "第196回までに、「相づち長電話」「縁側おはじき」「せっけんすべり」「下足番」のはじめの画面も、大きな絵と題名の形に描きなおす",
     "forecast": 60,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 183,
+    "reason": "4本とも、大きな絵と題名の画面にした"
   },
   {
     "made": 181,
@@ -1744,6 +1744,15 @@
     "made": 182,
     "due": 200,
     "text": "第200回までに、うそさがしの3話目を公開する",
+    "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 183,
+    "due": 201,
+    "text": "第201回までに、「無罪のほうが、はずかしい」に、新しい事件を5つ足す",
     "forecast": 60,
     "result": null,
     "settled": null,

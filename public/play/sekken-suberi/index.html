@@ -20,10 +20,92 @@
         width: 100%;
         height: 100%;
       }
+      :root {
+        --world: #2fb8ac;
+        --world-ink: #0f1014;
+        --world-soft: rgba(255, 255, 255, 0.55);
+      }
     </style>
+    <link rel="stylesheet" href="poster.css" />
+    <link rel="stylesheet" href="title.css" />
   </head>
   <body>
     <canvas id="game"></canvas>
+    <div id="app" data-screen="title">
+      <section class="screen poster" id="title" aria-label="タイトル">
+        <div class="poster-head">
+          <h1>せっけん<br />すべり</h1>
+          <p>ぬれたタイルで、<br />石けんは止まらない。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true">
+          <svg viewBox="0 0 390 326" preserveAspectRatio="xMidYMax meet">
+            <g transform="translate(0 96) skewX(-18)">
+              <rect x="-200" y="0" width="1100" height="950" fill="#d8d0bc"/>
+              <g fill="#f4efe2"><rect x="-200" y="5" width="49" height="44" rx="5"/><rect x="-146" y="5" width="49" height="44" rx="5"/><rect x="-92" y="5" width="49" height="44" rx="5"/><rect x="-38" y="5" width="49" height="44" rx="5"/><rect x="16" y="5" width="49" height="44" rx="5"/><rect x="70" y="5" width="49" height="44" rx="5"/><rect x="124" y="5" width="49" height="44" rx="5"/><rect x="178" y="5" width="49" height="44" rx="5"/><rect x="232" y="5" width="49" height="44" rx="5"/><rect x="286" y="5" width="49" height="44" rx="5"/><rect x="340" y="5" width="49" height="44" rx="5"/><rect x="394" y="5" width="49" height="44" rx="5"/><rect x="448" y="5" width="49" height="44" rx="5"/><rect x="502" y="5" width="49" height="44" rx="5"/><rect x="556" y="5" width="49" height="44" rx="5"/><rect x="610" y="5" width="49" height="44" rx="5"/><rect x="664" y="5" width="49" height="44" rx="5"/></g>
+              <g fill="#f4efe2"><rect x="-165" y="54" width="65" height="58" rx="5"/><rect x="-95" y="54" width="65" height="58" rx="5"/><rect x="-25" y="54" width="65" height="58" rx="5"/><rect x="45" y="54" width="65" height="58" rx="5"/><rect x="115" y="54" width="65" height="58" rx="5"/><rect x="185" y="54" width="65" height="58" rx="5"/><rect x="255" y="54" width="65" height="58" rx="5"/><rect x="325" y="54" width="65" height="58" rx="5"/><rect x="395" y="54" width="65" height="58" rx="5"/><rect x="465" y="54" width="65" height="58" rx="5"/><rect x="535" y="54" width="65" height="58" rx="5"/><rect x="605" y="54" width="65" height="58" rx="5"/><rect x="675" y="54" width="65" height="58" rx="5"/></g>
+              <g fill="#f4efe2"><rect x="-200" y="117" width="83" height="74" rx="5"/><rect x="-112" y="117" width="83" height="74" rx="5"/><rect x="-24" y="117" width="83" height="74" rx="5"/><rect x="64" y="117" width="83" height="74" rx="5"/><rect x="152" y="117" width="83" height="74" rx="5"/><rect x="240" y="117" width="83" height="74" rx="5"/><rect x="328" y="117" width="83" height="74" rx="5"/><rect x="416" y="117" width="83" height="74" rx="5"/><rect x="504" y="117" width="83" height="74" rx="5"/><rect x="592" y="117" width="83" height="74" rx="5"/><rect x="680" y="117" width="83" height="74" rx="5"/></g>
+              <g fill="#f4efe2"><rect x="-144" y="196" width="107" height="96" rx="5"/><rect x="-32" y="196" width="107" height="96" rx="5"/><rect x="80" y="196" width="107" height="96" rx="5"/><rect x="192" y="196" width="107" height="96" rx="5"/><rect x="304" y="196" width="107" height="96" rx="5"/><rect x="416" y="196" width="107" height="96" rx="5"/><rect x="528" y="196" width="107" height="96" rx="5"/><rect x="640" y="196" width="107" height="96" rx="5"/></g>
+              <g fill="#f4efe2"><rect x="-200" y="297" width="131" height="60" rx="5"/><rect x="-64" y="297" width="131" height="60" rx="5"/><rect x="72" y="297" width="131" height="60" rx="5"/><rect x="208" y="297" width="131" height="60" rx="5"/><rect x="344" y="297" width="131" height="60" rx="5"/><rect x="480" y="297" width="131" height="60" rx="5"/><rect x="616" y="297" width="131" height="60" rx="5"/></g>
+              <g fill="#f4efe2"><rect x="-200" y="362" width="0" height="95" rx="6"/><rect x="-200" y="362" width="94" height="95" rx="6"/><rect x="-100" y="362" width="144" height="95" rx="6"/><rect x="50" y="362" width="144" height="95" rx="6"/><rect x="200" y="362" width="144" height="95" rx="6"/><rect x="350" y="362" width="144" height="95" rx="6"/><rect x="500" y="362" width="144" height="95" rx="6"/><rect x="650" y="362" width="144" height="95" rx="6"/><rect x="800" y="362" width="144" height="95" rx="6"/></g>
+              <g fill="#f4efe2"><rect x="-200" y="462" width="19" height="105" rx="6"/><rect x="-175" y="462" width="144" height="105" rx="6"/><rect x="-25" y="462" width="144" height="105" rx="6"/><rect x="125" y="462" width="144" height="105" rx="6"/><rect x="275" y="462" width="144" height="105" rx="6"/><rect x="425" y="462" width="144" height="105" rx="6"/><rect x="575" y="462" width="144" height="105" rx="6"/><rect x="725" y="462" width="144" height="105" rx="6"/><rect x="875" y="462" width="144" height="105" rx="6"/></g>
+              <g fill="#f4efe2"><rect x="-200" y="572" width="0" height="113" rx="6"/><rect x="-200" y="572" width="94" height="113" rx="6"/><rect x="-100" y="572" width="144" height="113" rx="6"/><rect x="50" y="572" width="144" height="113" rx="6"/><rect x="200" y="572" width="144" height="113" rx="6"/><rect x="350" y="572" width="144" height="113" rx="6"/><rect x="500" y="572" width="144" height="113" rx="6"/><rect x="650" y="572" width="144" height="113" rx="6"/><rect x="800" y="572" width="144" height="113" rx="6"/></g>
+              <g fill="#f4efe2"><rect x="-200" y="690" width="19" height="120" rx="6"/><rect x="-175" y="690" width="144" height="120" rx="6"/><rect x="-25" y="690" width="144" height="120" rx="6"/><rect x="125" y="690" width="144" height="120" rx="6"/><rect x="275" y="690" width="144" height="120" rx="6"/><rect x="425" y="690" width="144" height="120" rx="6"/><rect x="575" y="690" width="144" height="120" rx="6"/><rect x="725" y="690" width="144" height="120" rx="6"/><rect x="875" y="690" width="144" height="120" rx="6"/></g>
+              <g fill="#f4efe2"><rect x="-200" y="815" width="0" height="130" rx="6"/><rect x="-200" y="815" width="94" height="130" rx="6"/><rect x="-100" y="815" width="144" height="130" rx="6"/><rect x="50" y="815" width="144" height="130" rx="6"/><rect x="200" y="815" width="144" height="130" rx="6"/><rect x="350" y="815" width="144" height="130" rx="6"/><rect x="500" y="815" width="144" height="130" rx="6"/><rect x="650" y="815" width="144" height="130" rx="6"/><rect x="800" y="815" width="144" height="130" rx="6"/></g>
+            </g>
+            <!-- 排水口 -->
+            <ellipse cx="328" cy="276" rx="74" ry="43" fill="#8b9598"/>
+            <ellipse cx="328" cy="274" rx="60" ry="33" fill="#222a2d"/>
+            <g stroke="#8b9598" stroke-width="8"><path d="M300 245v58M328 240v68M356 245v58"/></g>
+            <!-- 桶 -->
+            <ellipse cx="398" cy="146" rx="84" ry="22" fill="#000000" opacity="0.14"/>
+            <path fill="#c48a4c" d="M316 38h164l-12 100c-24 20-116 20-140 0z"/>
+            <g fill="#a46d34"><path d="M320 66h156l-2 14H322z"/><path d="M327 118h142l-2 14H329z"/></g>
+            <ellipse cx="398" cy="38" rx="82" ry="24" fill="#e2b176"/>
+            <ellipse cx="398" cy="40" rx="66" ry="16" fill="#8fd9d0"/>
+            <!-- すべったあと -->
+            <path fill="none" stroke="#a5d8dc" stroke-width="54" stroke-linecap="round" d="M-60 88C40 96 20 190 130 196"/>
+            <g fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"><path d="M14 140h62M-4 184h50M30 228h74M96 112h34"/></g>
+            <circle cx="52" cy="92" r="22" fill="#ffffff" opacity="0.85"/><circle cx="44" cy="84" r="5.3" fill="#8fd9d0"/><circle cx="96" cy="74" r="11" fill="#ffffff" opacity="0.85"/><circle cx="92" cy="70" r="2.6" fill="#8fd9d0"/><circle cx="20" cy="118" r="9" fill="#ffffff" opacity="0.85"/><circle cx="17" cy="115" r="2.2" fill="#8fd9d0"/><circle cx="92" cy="252" r="16" fill="#ffffff" opacity="0.85"/><circle cx="86" cy="246" r="3.8" fill="#8fd9d0"/><circle cx="124" cy="276" r="8" fill="#ffffff" opacity="0.85"/><circle cx="121" cy="273" r="1.9" fill="#8fd9d0"/>
+            <!-- 石けん -->
+            <ellipse cx="208" cy="246" rx="100" ry="20" fill="#000000" opacity="0.16"/>
+            <g transform="rotate(13 200 170)">
+              <rect x="92" y="112" width="220" height="138" rx="62" fill="#d8677f"/>
+              <rect x="92" y="96" width="220" height="136" rx="62" fill="#f7a9ba"/>
+              <rect x="122" y="108" width="84" height="15" rx="7" fill="#ffffff" opacity="0.8"/>
+              <g fill="#ffffff"><ellipse cx="204" cy="152" rx="28" ry="33"/><ellipse cx="264" cy="152" rx="28" ry="33"/></g>
+              <g fill="#20242a"><circle cx="216" cy="160" r="12"/><circle cx="275" cy="160" r="12"/></g>
+              <g fill="#ffffff"><circle cx="220" cy="155" r="4"/><circle cx="279" cy="155" r="4"/></g>
+              <g fill="none" stroke="#20242a" stroke-width="7" stroke-linecap="round"><path d="M178 112l34-10M292 114l-32-13"/></g>
+              <ellipse cx="240" cy="207" rx="23" ry="19" fill="#7a2438"/>
+              <ellipse cx="242" cy="216" rx="13" ry="7" fill="#e87489"/>
+              <g fill="#e8798f"><ellipse cx="166" cy="190" rx="17" ry="10"/><ellipse cx="297" cy="192" rx="12" ry="9"/></g>
+            </g>
+            <path fill="#ffffff" d="M306 172q18 24 0 32-18-8 0-32z"/>
+          </svg>
+        </div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="goPlay"><b>はじめる</b><span id="goSub"></span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goHelp">遊び方</button>
+            <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
+          </div>
+        </div>
+      </section>
+      <div id="rules" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+        <div class="rules-card">
+          <h2 id="rulesTitle">遊び方</h2>
+          <ol>
+            <li>指ではらった向き（矢印キー）に、石けんがすべる</li>
+            <li>かべや桶にぶつけて止め、石けん置きへ運ぶ</li>
+            <li>黒い排水口には、落ちないように</li>
+          </ol>
+          <p>緑のマットの上では止まります。泡がある面は、ぜんぶ集めてから。</p>
+          <p>Z でひとつ戻す、R でやりなおし、Esc で札えらび、M で音。</p>
+          <button class="rules-go" id="rulesGo">とじる</button>
+        </div>
+      </div>
+    </div>
+    <script src="poster.js"></script>
     <script src="photo.js"></script>
     <script>
       'use strict';
@@ -468,6 +550,18 @@
         return { x: 130 + col * 112, y: 170 + row * 122, w: 92, h: 104 };
       }
 
+      // はじめの画面（絵と題名は HTML）と「遊び方」
+      const poster = posterScreen({
+        slug: 'sekken-suberi',
+        start: () => action('ok'),
+        played: () => best.some((m) => m > 0),
+        sound: () => toggleMute(),
+        refresh: () => {
+          const n = best.filter((m) => m > 0).length;
+          document.getElementById('goSub').textContent = n ? `${n}/${LEVELS.length}面 ★${totalStars()}` : `全${LEVELS.length}面`;
+        },
+      });
+
       // ---- Input ----
       function action(name) {
         audio();
@@ -533,6 +627,8 @@
 
       window.addEventListener('keydown', (e) => {
         const code = e.code;
+        // タイトルのボタンの上では、Space・Enter はそのボタンを押す
+        if (state === 'title' && poster.key(e)) return;
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) e.preventDefault();
         if (e.repeat && state !== 'play') return;
         const dir = { ArrowRight: 0, KeyD: 0, ArrowLeft: 1, KeyA: 1, ArrowDown: 2, KeyS: 2, ArrowUp: 3, KeyW: 3 }[code];
@@ -549,6 +645,7 @@
           if (!e.repeat) tryMove(dir);
           return;
         }
+        if (state === 'title' && (code === 'Space' || code === 'Enter')) return poster.play();
         if (code === 'Space' || code === 'Enter') action('ok');
         else if (code === 'KeyZ' || code === 'Backspace') action('undo');
         else if (code === 'KeyR') action('reset');
@@ -1017,79 +1114,6 @@
         say(label, y + 8, 24, C.paper);
       }
 
-      function drawTitle() {
-        drawMural(0, 0, W, H, true);
-        ctx.save();
-        if (tall) {
-          // The curtain is drawn 460 wide around x = 400; bring it to the middle of the tall window.
-          ctx.translate(W / 2 - 400 * 0.92, 0);
-          ctx.scale(0.92, 0.92);
-        }
-        // noren (shop curtain)
-        const cols = ['#21425a', '#21425a', '#21425a'];
-        for (let i = 0; i < 3; i++) {
-          const x = 190 + i * 142;
-          const sway = Math.sin(time * 1.3 + i) * 3;
-          ctx.fillStyle = cols[i];
-          ctx.beginPath();
-          ctx.moveTo(x, 0);
-          ctx.lineTo(x + 136, 0);
-          ctx.lineTo(x + 136 + sway, 210);
-          ctx.lineTo(x + sway, 210);
-          ctx.fill();
-        }
-        ctx.fillStyle = '#5a3b22';
-        ctx.fillRect(170, 0, 460, 12);
-        ctx.fillStyle = C.paper;
-        ctx.textAlign = 'center';
-        ctx.font = `bold 92px ${SERIF}`;
-        ctx.fillText('ゆ', 400 + Math.sin(time * 1.3 + 1) * 2, 140);
-        ctx.strokeStyle = C.paper;
-        ctx.lineWidth = 3;
-        for (const i of [0, 2]) {
-          const cx = 258 + i * 142 + Math.sin(time * 1.3 + i) * 2;
-          ctx.beginPath();
-          ctx.arc(cx, 110, 26, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(cx - 14, 104);
-          ctx.quadraticCurveTo(cx - 7, 96, cx, 104);
-          ctx.quadraticCurveTo(cx + 7, 112, cx + 14, 104);
-          ctx.moveTo(cx - 14, 118);
-          ctx.quadraticCurveTo(cx - 7, 110, cx, 118);
-          ctx.quadraticCurveTo(cx + 7, 126, cx + 14, 118);
-          ctx.stroke();
-        }
-
-        ctx.restore();
-        if (tall) {
-          const y = Math.min(250, H - 440);
-          card(12, y, W - 24, 350);
-          say('せっけんすべり', y + 74, 46, C.ink, SERIF);
-          say('ぬれた床で、石けんは止まらない。', y + 122, 19);
-          say('かべや桶にぶつけて止め、', y + 154, 19);
-          say('石けん置きへ。', y + 184, 19);
-          say('黒い排水口には、落ちないように。', y + 222, 19);
-          tallButton('はじめる', y + 288);
-          drawSoap(W / 2 + Math.sin(time * 0.9) * 110, y + 392, 1.4, Math.sin(time * 0.9 + 1.2) * 0.1, 1);
-          return;
-        }
-        card(170, 300, 460, 220);
-        ctx.fillStyle = C.ink;
-        ctx.textAlign = 'center';
-        ctx.font = `bold 46px ${SERIF}`;
-        ctx.fillText('せっけんすべり', 400, 364);
-        ctx.font = `17px ${SANS}`;
-        ctx.fillText('ぬれたタイルの上、石けんは止まらない。', 400, 400);
-        ctx.fillText('かべや桶にぶつけて止め、石けん置きへ。', 400, 426);
-        ctx.fillText('排水口に注意。マットの上ではぴたっと止まる。', 400, 452);
-        ctx.font = `bold 20px ${SANS}`;
-        ctx.fillStyle = Math.sin(time * 4) > -0.3 ? C.red : 'rgba(184,71,58,0.4)';
-        ctx.fillText('タップ / スペースではじめる', 400, 494);
-
-        drawSoap(400 + Math.sin(time * 0.9) * 150, 560, 1.4, Math.sin(time * 0.9 + 1.2) * 0.1, 1);
-      }
-
       function drawSelect() {
         ctx.fillStyle = '#7a5434';
         ctx.fillRect(0, 0, W, H);
@@ -1356,6 +1380,8 @@
       }
 
       function draw() {
+        poster.sync(state === 'title', muted);
+        if (state === 'title') return;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.fillStyle = '#2b3a3c';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -1364,8 +1390,7 @@
         ctx.beginPath();
         ctx.rect(0, 0, W, H);
         ctx.clip();
-        if (state === 'title') drawTitle();
-        else if (state === 'select') drawSelect();
+        if (state === 'select') drawSelect();
         else if (state === 'ending') drawEnding();
         else drawPlay();
         ctx.restore();

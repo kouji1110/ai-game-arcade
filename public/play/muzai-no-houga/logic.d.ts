@@ -1,0 +1,12 @@
+export type Vote = 'yuzai' | 'muzai';
+export type Votes = Readonly<Record<number, Vote>>;
+export const MIN: number;
+export const MAX: number;
+export function shuffle<T>(list: readonly T[], rnd?: () => number): T[];
+export function pickCase(ids: readonly string[], used: readonly string[], rnd?: () => number): { id: string; reset: boolean };
+export function defendantOf(round: number, n: number): number;
+export function askerOf(round: number, step: number, n: number): number;
+export function verdict(votes: Votes): { yuzai: number; muzai: number; result: Vote };
+export function points(votes: Votes, defendant: number, did: boolean, n: number): number[];
+export function ending(result: Vote, did: boolean, sentence: string): { head: string; tail: string };
+export function ranking(names: readonly string[], score: readonly number[]): { name: string; score: number; i: number; place: number }[];

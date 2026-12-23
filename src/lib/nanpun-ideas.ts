@@ -18,6 +18,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:nagadenwa', min: 5, feel: 'action', say: { hitori: '大家さんの長い電話に、「へえ！」「あらまあ」で付き合います。', futari: '1人が大家さんの役で、文を声に出して読みます。' } },
   { ref: 'game:gesokuban', min: 6, feel: 'action', say: { hitori: 'だれの靴を、どの箱に入れたか。', futari: 'お客をおぼえる人と、箱の番号をおぼえる人に分かれます。' } },
   { ref: 'game:ganjitsu-ichimai', min: 8, feel: 'action', say: { hitori: '家族の写真を、年に1枚だけ。10年ぶん撮ります。', futari: '1年ずつ交代で撮ります。最後のアルバムは、2人のものです。', minna: 'シャッターは1年ずつ交代。「こっち見て！」は全員で言います。' } },
+  { ref: 'game:muzai-no-houga', min: 15, feel: 'word', say: { minna: '1人が被告人、ほかの人が決める。スマホは、まわして使います。' } },
   // ---- 考えるもの
   { ref: 'game:yuki-no-ashiato', min: 5, feel: 'think', say: { hitori: '重なった足あとの、上にあるほうが、あと。', kodomo: 'いちばん上の足あとはどれか、いっしょにさがします。', futari: '分かっても言わずに、「せーの」で指をさします。' } },
   { ref: 'game:hinata-neko', min: 5, feel: 'think', say: { hitori: 'ひなたに、ねこを1匹ずつ。考えれば、かならず決まります。' } },

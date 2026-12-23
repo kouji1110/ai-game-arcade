@@ -157,6 +157,7 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'story:douzo-goyukkuri', spot: '明かりのついた家', x: 130, y: 204 },
       { ref: 'game:ganjitsu-ichimai', spot: '柿の木の家', x: TILE.w + 134, y: 204 },
       { ref: 'game:kotatsu-kara', spot: 'こたつの見える家', x: TILE.w + 150, y: LOW },
+      { ref: 'game:muzai-no-houga', spot: '簡易裁判所', x: 130, y: LOW, label: '家の裁判' },
       { ref: 'art:hodoite-amu', spot: '毛糸屋', x: TILE.w + 632, y: LOW },
     ],
   },
