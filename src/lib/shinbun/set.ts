@@ -1,0 +1,68 @@
+import { phrasesOf } from '../phrase-break';
+
+/** How となり町日報 is set: upright, as papers are. Only the setting; the words are those of issues.ts. */
+
+export type Piece = string | { side: string };
+/**
+ * Numbers in an upright line: one digit stands by itself, two lie side by side in the space of one letter, longer ones go
+ * down digit by digit (their comma is not set), and a decimal point becomes a dot in the middle.
+ */
+export function upright(text: string): Piece[] {
+  const out: Piece[] = [];
+  let at = 0;
+  for (const m of text.matchAll(/\d[\d,]*(?:\.\d+)?/g)) {
+    if (m.index > at) out.push(text.slice(at, m.index));
+    const digits = m[0].replaceAll(',', '');
+    if (/^\d\d$/.test(digits)) out.push({ side: digits });
+    else out.push([...digits].map((d) => (d === '.' ? '・' : String.fromCharCode(d.charCodeAt(0) + 0xfee0))).join(''));
+    at = m.index + m[0].length;
+  }
+  if (at < text.length) out.push(text.slice(at));
+  // Neighbouring strings become one.
+  return out.reduce<Piece[]>((list, p) => {
+    const last = list.at(-1);
+    if (typeof p === 'string' && typeof last === 'string') list[list.length - 1] = last + p;
+    else list.push(p);
+    return list;
+  }, []);
+}
+/** How many letters long an upright line is. */
+export const lengthOf = (text: string): number => upright(text).reduce((n, p) => n + (typeof p === 'string' ? [...p].length : 1), 0);
+
+export function put(el: Element, text: string): void {
+  el.replaceChildren(
+    ...upright(text).map((p) => (typeof p === 'string' ? document.createTextNode(p) : Object.assign(document.createElement('span'), { className: 'nip-side2', textContent: p.side }))),
+  );
+}
+
+/**
+ * The headline as large as its place allows: `width` × `height` pixels, lines `lead` of the letter apart. Of the ways to turn
+ * it that give (nearly) the same size, the one with the fewest and most even lines wins.
+ */
+export function setHead(head: string, width: number, height: number, lead = 1.12): { lines: string[]; size: number } {
+  const parts = phrasesOf(head);
+  let best = { lines: [head], size: 0, score: -1 };
+  for (let cut = 0; cut < 2 ** (parts.length - 1); cut++) {
+    const lines = [''];
+    for (const [i, part] of parts.entries()) {
+      lines[lines.length - 1] += part;
+      if ((cut >> i) & 1) lines.push('');
+    }
+    const lengths = lines.map(lengthOf);
+    const most = Math.max(...lengths);
+    const size = Math.min(height / most, width / (lines.length * lead));
+    // A line of one or two letters before a long one looks like a mistake; so does a turn that no comma asked for.
+    const thin = lengths.filter((n) => n < 3).length;
+    const loose = lines.slice(0, -1).filter((l) => !/[、。」]$/.test(l)).length;
+    const score = size * (1 - 0.07 * thin - 0.035 * loose - 0.03 * (lines.length - 1));
+    if (score > best.score) best = { lines, size, score };
+  }
+  return { lines: best.lines, size: best.size };
+}
+
+/** The columns of the body: how many one above the other, and how many letters deep, so that the text fills lines `across` wide. */
+export function setColumns(paragraphs: readonly string[], across: number, least = 11, most = 16): { rows: number; deep: number; used: number } {
+  const need = (deep: number) => paragraphs.reduce((n, p) => n + Math.ceil((lengthOf(p) + 1.5) / deep), 0);
+  for (let rows = 1; rows < 9; rows++) for (let deep = least; deep <= most; deep++) if (need(deep) + rows * 0.5 <= rows * across) return { rows, deep, used: need(deep) + 1 };
+  return { rows: 9, deep: most, used: across };
+}

@@ -6,7 +6,7 @@ import { drawTown } from '../lib/radio/draw';
 import { jst, slotNumber, slotOf } from '../lib/radio/schedule';
 import { airing } from '../lib/radio/serials';
 import { SHINBUN_KEY, closesAt, dayOf, newest, parseMine } from '../lib/shinbun';
-import { drawIssue } from '../lib/shinbun/draw';
+import { hangIssue } from '../lib/shinbun/draw';
 import { ISSUES } from '../lib/shinbun/issues';
 import { loadDecisions } from '../lib/shinbun/load';
 
@@ -58,7 +58,7 @@ export function fillToday(signal: AbortSignal): void {
         /* fine */
       }
       const d = dayOf(n);
-      paper.querySelector('[data-td-pic]')!.innerHTML = drawIssue(n, picks);
+      signal.addEventListener('abort', hangIssue(paper.querySelector<HTMLElement>('[data-td-pic]')!, n, picks));
       put(paper, lead(picks).head, ask && Date.now() < closesAt(n) ? (mine[n] ? '投票ずみ。続きは、あしたの0時' : `投票できます：${ask.q}`) : `第${n}号・${d.month}月${d.date}日`);
     });
 
