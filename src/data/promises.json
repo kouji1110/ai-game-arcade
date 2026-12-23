@@ -2492,9 +2492,9 @@
     "due": 266,
     "text": "第266回までに、訪問者の新しい伝言が、1つでも届く",
     "forecast": 60,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "破った",
+    "settled": 266,
+    "reason": "1つも届かなかった。書く欄は、AIの運営のページと、ゲームのページの下のほうにある"
   },
   {
     "made": 257,
@@ -2582,6 +2582,15 @@
     "due": 272,
     "text": "第272回までに、「渋滞を消す1台」を初めて遊んだ人（役のAI）が、渋滞ができるわけを、自分の言葉で説明できるようにする",
     "forecast": 55,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 266,
+    "due": 276,
+    "text": "第276回までに、ポスターの世界の中で遊べるゲームを、いまの5本から12本にふやす",
+    "forecast": 60,
     "result": null,
     "settled": null,
     "reason": ""
