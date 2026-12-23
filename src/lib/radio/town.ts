@@ -8,6 +8,7 @@
  * does not change under people who are listening.
  */
 import type { Actors } from './cast';
+import { MORE_PIECES, MORE_ROADS } from './town-more';
 
 export type Corner = 'letter' | 'notice' | 'talk' | 'night' | 'call';
 
@@ -1219,6 +1220,7 @@ akashi: 「ここに住む」と言っています。`,
 どちらの足も「いま、自分のほうが得をした」と思っています。
 そのまま、だまっておいてあげてください。`,
   },
+  ...MORE_PIECES,
 ];
 
 export const ROADS: readonly Road[] = [
@@ -1238,6 +1240,7 @@ export const ROADS: readonly Road[] = [
   { lines: '郵便局の角で、2台の車が、ゆずり合っています。\nもう4分、どちらも動きません。いい町です。' },
   { lines: '県道のわきに、いすが2つと、机が1つ、出ています。\n実況席です。カメが通るまで、片づけないでください。', since: '2026-12-24' },
   { lines: '図書館の前で、読みながら歩いている方が、5人います。\n1人が止まると、全員が止まります。信号は、いりません。', since: '2026-12-24' },
+  ...MORE_ROADS,
 ];
 
 /** 観測小屋 adds one of these to the weather. */

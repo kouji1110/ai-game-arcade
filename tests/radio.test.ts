@@ -40,7 +40,7 @@ describe('となり町ラジオ: the programme', () => {
       const hour = told.filter((s) => jst(s.start).hour === h).map((s) => s.title);
       expect(new Set(hour).size, `${h}時`).toBe(hour.length);
     }
-    expect(new Set(told.map((s) => s.title)).size).toBe(PIECES.filter((p) => !p.until || p.until >= '2026-12-24').length);
+    expect(new Set(told.map((s) => s.title)).size).toBe(PIECES.filter((p) => (!p.since || p.since <= '2026-12-24') && (!p.until || p.until >= '2026-12-24')).length);
   });
 
   it('keeps a piece off the air until its first day', () => {
