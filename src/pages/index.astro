@@ -128,7 +128,7 @@ const dailies = DAILY_GAMES.flatMap((d) => {
       ...d,
       label: g.data.title,
       href: gamePath(base, d.slug),
-      thumb: g.data.thumbnail ? thumbnailPath(base, g.id, g.data.thumbnail) : undefined,
+      poster: thumbnailPath(base, g.id, 'poster.jpg'),
     },
   ];
 });
@@ -197,7 +197,7 @@ const youLives = lifePeople.map((p) => ({
         <div class="daily-one top-daily" id="daily" data-daily-count>
           {dailies.map((d, i) => (
             <a class="daily-one-card" href={d.href} data-daily-one={d.slug} hidden={i > 0}>
-              <span class="daily-one-art">{d.thumb && <img src={d.thumb} alt="" decoding="async" />}</span>
+              <span class="daily-one-art"><img src={d.poster} alt="" width="900" height="1200" decoding="async" loading="lazy" /></span>
               <span class="daily-one-text">
                 <span class="daily-one-label"><span class="chip chip-hi">今日の1問</span><span class="daily-one-hint"><span>毎日0時にかわります・</span><span>だれでも同じ問題</span></span></span>
                 <strong>{d.label}</strong>
