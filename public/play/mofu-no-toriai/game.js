@@ -121,10 +121,37 @@ const ifNow = (pos) => {
   const [n0, n1] = names();
   return `${n0}${a}点、${n1}${b}点`;
 };
+/** はじめての夜だけ、その番に見えているものを1つずつ言う。 */
+const LESSONS = {
+  0: 'さむい。毛布を引こう。',
+  2: '黄色い丸の数が、時計が鳴ったときにもらえる点。',
+  5: 'ねこの所は動かない。足あとは、ねこが次に行く所。',
+  8: '「ねがえり」は、ぜんぶいっしょに引く。1回だけ使える。',
+};
+let first = false;
 /** 引く人の番の、ひとこと。 */
 function ask() {
-  if (rival && g.t === 0) return say('毛布を押して引く。黄色い数字が、時計が鳴ったときの点です。');
+  if (first && LESSONS[g.t]) {
+    if (g.t === 0) teach();
+    return say(LESSONS[g.t]);
+  }
   say(`${rival ? 'あなた' : names()[turnOf(g)]}の番。いま鳴ると、${ifNow(g.pos)}。`);
+}
+
+/** はじめの1回: いちばん得な所に、手を出す。 */
+function teach() {
+  const gain = (m) => {
+    const p = tryMove(g, m);
+    return Array.isArray(p) ? pointsOf(p)[0] : -1;
+  };
+  const row = Array.from({ length: ROWS }, (_, i) => i).reduce((a, b) => (gain(b) >= gain(a) ? b : a));
+  const spot = $('spot');
+  const at = () => {
+    const b = bed.getBoundingClientRect();
+    Object.assign(spot.style, { left: `${b.left + map.ox + 32 * map.k}px`, top: `${b.top + map.oy + (TOP + RH * row) * map.k}px`, width: `${36 * map.k}px`, height: `${RH * map.k}px` });
+    return spot;
+  };
+  FirstHand.show({ at, text: '押すと、引ける', key: 'pull' });
 }
 
 function show(name) {
@@ -142,12 +169,15 @@ function start(r) {
   g = newNight(catRoute(rand));
   shown = Array(ROWS).fill(0);
   speed = Array(ROWS).fill(0);
+  first = !save.seen;
+  if (first) g = newNight([1, 5, 3, 0, 4, 2]);
   catAt = g.cat;
   pops = [];
   aim = null;
   moods = [0, 0];
   busy = false;
   app.classList.remove('morning');
+  FirstHand.hide();
   const [a, b] = names();
   $('who0').querySelector('span').textContent = a;
   $('who1').querySelector('span').textContent = b;
@@ -156,11 +186,6 @@ function start(r) {
   show('play');
   panel();
   next();
-  if (!save.seen) {
-    save.seen = true;
-    write(`${SLUG}:save`, save);
-    openHelp();
-  }
 }
 
 const bellMark = document.createElement('li');
@@ -198,7 +223,7 @@ async function next() {
   if (none) {
     busy = true;
     panel();
-    say(`${names()[who]}が引ける所は、もうない。`);
+    say(`${names()[who]}が引ける所がない。`);
     await wait(1100);
     if (id !== night) return;
     return apply(null, id);
@@ -239,6 +264,12 @@ async function blinkMove(m, id) {
 async function apply(m, id, silent = false) {
   busy = true;
   aim = null;
+  FirstHand.hide();
+  // Pulled once: from the next night on nobody needs the hand.
+  if (!save.seen) {
+    save.seen = true;
+    write(`${SLUG}:save`, save);
+  }
   const who = turnOf(g);
   const before = g;
   g = play(g, m);
@@ -246,7 +277,7 @@ async function apply(m, id, silent = false) {
     lag = lag.map((_, i) => (m === ROLL ? 0 : Math.abs(i - m) * 0.045));
     rustle(m === ROLL ? 0.5 : 0.26, m === ROLL ? 0.45 : 0.3, who ? 760 : 980);
   }
-  if (m !== null) say(silent ? '毛布が、動いている。' : m === ROLL ? `${names()[who]}が寝返りをうった！` : `${names()[who]}が${PARTS[m]}を引いた。`);
+  if (m !== null) say(silent ? '毛布が、動いている。' : m === ROLL ? `${names()[who]}がねがえりをうった！` : `${names()[who]}が${PARTS[m]}を引いた。`);
   panel();
   if (g.t % PULLS === 0) {
     await wait(620);
@@ -297,6 +328,7 @@ function finish() {
   $('clock').textContent = HOUR_NAMES[HOURS];
   let head;
   let text;
+  let then = null; // だれと、次の夜を
   if (d === 0) {
     head = '朝。2人とも、くしゃみ。';
     text = '毛布は、ちょうどまんなかにあった。';
@@ -308,7 +340,8 @@ function finish() {
       if (d > 0) {
         save.won[rival.id] = (save.won[rival.id] || 0) + 1;
         const i = RIVALS.indexOf(rival);
-        text += rival.id === 'bucho' ? '部長に毛布で勝った人は、あまりいない。' : save.won[RIVALS[i + 1].id] ? '' : `つぎは、${RIVALS[i + 1].name}。`;
+        if (rival.id === 'bucho') text = '部長に毛布で勝った人は、あまりいない。';
+        else if (!save.won[RIVALS[i + 1].id]) then = RIVALS[i + 1];
         write(`${SLUG}:save`, save);
         const k = Object.keys(save.won).length;
         write(`arcade:record:${SLUG}`, { label: k === RIVALS.length ? '家族ぜんいんと部長に勝った' : `${RIVALS.filter((r) => save.won[r.id]).at(-1).name}に勝った（${k}/${RIVALS.length}）`, updatedAt: Date.now() });
@@ -322,6 +355,10 @@ function finish() {
       return s;
     }),
   );
+  $('rHome').textContent = then ? 'もう一晩' : 'ほかの人と寝る';
+  $('rHome').onclick = then ? () => start(rival) : pick;
+  $('rAgain').textContent = then ? `次は、${then.name}` : 'もう一晩';
+  $('rAgain').onclick = () => start(then ?? rival);
   $('rText').textContent = text;
   $('rText').hidden = !text;
   if (d) sneeze();
@@ -400,7 +437,7 @@ function view(calm = false) {
     pos: calm && g ? g.pos : shown,
     looks,
     moods,
-    grip: g && screen !== 'title' ? g.grip : [-1, -1],
+    grip: g.grip,
     cat: catAt,
     hop,
     nextCat: g && screen === 'play' && hourOf(g) + 1 < HOURS ? g.route[hourOf(g) + 1] : -1,
@@ -417,22 +454,11 @@ function view(calm = false) {
 }
 
 let last = performance.now();
-let dream = null; // the game behind the title, played by itself
-let dreamAt = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  if (screen === 'title') {
-    if (!dream || isOver(dream)) dream = newNight(catRoute(Math.random));
-    dreamAt += dt;
-    if (dreamAt > 1.6 && !still) {
-      dreamAt = 0;
-      dream = play(dream, choose(dream, RIVALS[1], Math.random));
-      if (dream.cat >= 0) catAt = dream.cat;
-    }
-    if (catAt < 0) catAt = dream.cat;
-  }
-  const goal = screen === 'title' ? dream.pos : g.pos;
+  if (!g) return requestAnimationFrame(frame);
+  const goal = g.pos;
   // while a row is pressed, the cloth already gives a little
   for (let i = 0; i < ROWS; i++) {
     if (lag[i] > 0) {
@@ -457,7 +483,7 @@ function frame(now) {
 }
 
 // ---------- hands ----------
-const WHY = { cat: 'ねこが寝ているので、動かない。', grip: '相手がにぎっている。つぎに相手が引くまで、取れない。', end: 'もう、いっぱいまで来ている。' };
+const WHY = { cat: 'ねこが寝ているので、動かない。', grip: 'あいての手がある。ほかの所を引こう。', end: 'もう、いっぱいまで来ている。' };
 function rowAt(e) {
   const b = bed.getBoundingClientRect();
   const x = (e.clientX - b.left - map.ox) / map.k;
@@ -567,17 +593,29 @@ function home() {
   aim = null;
   pops = [];
   hop = 0;
-  dream = null;
   catAt = -1;
   moods = [0, 0];
   $('blink').classList.remove('on');
   app.classList.remove('morning');
-  list();
+  FirstHand.hide();
+  title();
   show('title');
 }
+function title() {
+  const r = RIVALS.find((q) => !save.won[q.id]) ?? RIVALS.at(-1);
+  $('goNote').textContent = `今夜は、${r.name}と`;
+  $('go').onclick = () => start(r);
+}
+function pick() {
+  home();
+  list();
+  show('pick');
+  $('rivals').querySelector('button').focus({ preventScroll: true });
+}
 $('home').addEventListener('click', home);
-$('rHome').addEventListener('click', home);
-$('rAgain').addEventListener('click', () => start(rival));
+$('pHome').addEventListener('click', home);
+$('goPick').addEventListener('click', pick);
+$('goHelp').addEventListener('click', openHelp);
 $('two').addEventListener('click', () => start(null));
 
 function list() {
@@ -606,6 +644,6 @@ function list() {
   );
 }
 
-list();
+title();
 resize();
 requestAnimationFrame(frame);
