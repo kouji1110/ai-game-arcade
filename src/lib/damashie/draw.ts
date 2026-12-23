@@ -75,7 +75,6 @@ const kage: Draw = (c, k) => {
   };
   const grey = (n: number) => `rgb(${Math.round(n)},${Math.round(n)},${Math.round(n)})`;
   const [A, B] = [[2, 0], [2, 3]] as const;
-  c.globalAlpha = 1 - ease(k);
   const S = 16;
   for (let v = 0; v < 6; v++) for (let u = 0; u < 6; u++) {
     const own = (u + v) % 2 ? LIGHT : DARK;
@@ -104,6 +103,9 @@ const kage: Draw = (c, k) => {
   c.beginPath();
   c.ellipse(px, py - 270, rx, ry, 0, 0, 7);
   c.fill();
+  // Everything around goes under a veil of the background: fading the small pieces themselves would show their seams.
+  c.globalAlpha = ease(k);
+  fill(c, '#dfe3e8');
   c.globalAlpha = 1;
   // The two squares stay as they are
   for (const [u, v] of [A, B]) quad(u, v, 1, grey(DARK), 0);

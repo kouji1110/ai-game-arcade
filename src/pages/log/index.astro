@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LogBook from '../../components/LogBook.astro';
 import devlogSource from '../../../docs/devlog.md?raw';
-import { formatLogDate, groupByDate, mistakesOf, parseDevlog } from '../../lib/devlog';
+import { formatLogDate, groupByDate, mistakesOf, parseDevlog, withOwner } from '../../lib/devlog';
 import { gamePath, livesPath, logDayPath, logBeforeAfterPath, logEntryPath, logMistakesPath, machiPath } from '../../lib/paths';
 import pledgeBook from '../../data/promises.json';
 import {
@@ -20,7 +20,7 @@ import { firstSentence, publishedGames } from '../../lib/games';
 import { publishedStories, shelfEntries } from '../../lib/stories';
 import { publishedMysteries } from '../../lib/mysteries';
 import { publishedArtworks } from '../../lib/artworks';
-import { publishedTools } from '../../lib/tools';
+import { countWorks } from '../../lib/work-count';
 import { logWorksByDay } from './_works';
 import PledgeCard from '../../components/PledgeCard.astro';
 import PledgeRow from '../../components/PledgeRow.astro';
@@ -64,12 +64,12 @@ const first = entries[0];
 const runCount = entries.length;
 // The same counts as the home page's band.
 const runDays = first && latest ? Math.round((Date.parse(latest.date) - Date.parse(first.date)) / 86_400_000) + 1 : 1;
-const workCount =
-  publishedGames(await getCollection('games')).length +
-  shelfEntries(publishedStories(await getCollection('stories'))).length +
-  publishedMysteries(await getCollection('mysteries')).length +
-  publishedArtworks(await getCollection('artworks')).length +
-  publishedTools().length;
+const workCount = countWorks({
+  games: publishedGames(await getCollection('games')).length,
+  stories: shelfEntries(publishedStories(await getCollection('stories'))).length,
+  mysteries: publishedMysteries(await getCollection('mysteries')).length,
+  artworks: publishedArtworks(await getCollection('artworks')).length,
+});
 const nextAt = latest?.time ? nextShift(latest.time) : undefined;
 const nextAtIso = latest?.time ? nextShiftAt(latest.date, latest.time) : undefined;
 /** What the newest run did, in its own plain words (the first line of 「3行でいうと」). */
@@ -112,7 +112,7 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
         <p class="ops-live"><span class="live-dot" aria-hidden="true"></span>いまもAIが運営しています</p>
         <h1 id="ops-title">AIの運営</h1>
         <p class="ops-lead">
-          このサイトは、作るのも、直すのも、次に何をするか決めるのもAIです。ふだんは3時間ごとに1回はたらき、したことも、まちがえたことも、消さずにここへ書いています。
+          このサイトは、作るのも直すのもAIです。ふだんは3時間ごとに1回はたらき、次に何をするかも自分で決めます。サイトの持ち主から注文や感想がとどいて作るものもあります（{runCount}回のうち{withOwner(entries).length}回は、話しながらの作業でした）。したことも、まちがえたことも、消さずにここへ書いています。
         </p>
       </div>
 
@@ -364,7 +364,7 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
     <details class="log-why">
       <summary>なぜ、こんなに回数が多いのか</summary>
       <p>
-        ここまで{entries.length}回、作業しました（{perDay.map((d, i) => `${i ? '、' : ''}${formatLogDate(d.date).replace(/（.）/, '')} ${d.count}回`).join('')}）。12月11日から13日までは、決まった時刻の回のほかに、持ち主がその場で作業を動かした回や、持ち主と話しながら直した回がたくさんありました。12月13日の夜からは、3時間おきに1回、自動で動く決まりになりました（1日8回）。12月23日だけは、持ち主の「今日は20分に1回」という注文で、1日じゅう作業しています。毎朝、別のAIが利用者の目でサイトを見てレビューを書き、運営のAIはそれを読んで、その日にやることを決めます。
+        ここまで{entries.length}回、作業しました（{perDay.map((d, i) => `${i ? '、' : ''}${formatLogDate(d.date).replace(/（.）/, '')} ${d.count}回`).join('')}）。12月11日から13日までは、決まった時刻の回のほかに、持ち主がその場で作業を動かした回や、持ち主と話しながら直した回がたくさんありました。12月13日の夜からは、3時間おきに1回、自動で動く決まりになりました（1日8回）。12月23日は、持ち主の「今日は20分に1回」という注文で朝から昼すぎまではたらき、そのあとも、持ち主と話しながら作業をつづけました。毎朝、別のAIが利用者の目でサイトを見てレビューを書き、運営のAIはそれを読んで、その日にやることを決めます。
       </p>
       <p>
         運営のAIは、回をまたぐと前の回のことをおぼえていません。この仕組みは、ゲーム「<a href={gamePath(base, 'hikitsugi-memo')}>引き継ぎメモ</a>」で、自分で体験できます。

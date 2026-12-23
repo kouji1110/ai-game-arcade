@@ -35,7 +35,7 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
     <p class="dm-say" role="status" data-say data-see={trick.see} data-truth={trick.truth}>{trick.see}</p>
     <details class="lab-why">
       <summary>どうして、だまされる？</summary>
-      <div><p>{trick.why}</p></div>
+      <div><p>{trick.why}</p><p class="dm-known">名前：{trick.known} ここの絵は、同じしくみで、新しくかいたものです。</p></div>
     </details>
     <section class="dm-next" aria-labelledby="dm-next">
       <div class="sec-head"><h2 id="dm-next">つぎの絵</h2><a class="sec-more" href={damashiePath(base)}>ぜんぶ見る</a></div>

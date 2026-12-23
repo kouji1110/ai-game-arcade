@@ -23,7 +23,8 @@ const d = dayWords(ymd);
       <div class="bg-date">
         <h2 id="bg-date" data-date tabindex="-1"><b class="num">{d.month}/{d.date}</b>{d.week}曜日</h2>
         <p class="bg-boast" data-boast>{boastOf(ymd)}</p>
-        <dl class="bg-sky" data-sky aria-label="となり町の天気">
+        <p class="bg-sky-name" id="bg-sky-name">となり町の天気（このサイトの中の町です）</p>
+        <dl class="bg-sky" data-sky aria-labelledby="bg-sky-name">
           {skiesOf(ymd).map((s) => <div><dt>{s.name}</dt><dd>{s.sky}</dd></div>)}
         </dl>
       </div>

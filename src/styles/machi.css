@@ -547,6 +547,11 @@ div.machi-dusk {
     width: 100px;
   }
 }
+/* Seven letters fit on one line, and the browser would cut them in the middle of a word (マニアック図／鑑). */
+.machi-name.is-short {
+  max-width: none;
+  white-space: nowrap;
+}
 /* After the rule above: on the smallest phones a 100px link reaches past the right edge. */
 @media (max-width: 350px) {
   .machi-tile li a {

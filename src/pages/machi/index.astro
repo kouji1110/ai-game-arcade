@@ -88,7 +88,7 @@ const spots = Object.fromEntries(districts.flatMap((d) => d.places.map((p) => [p
                   {d.places.filter((p) => Math.floor(p.x / TILE.w) === i).map((p) => (
                     <li id={p.id} data-place={p.ref} data-place-kind={p.kind} class:list={{ 'is-main': p.ref.startsWith('page:') }} style={`left:${pct(p.x % TILE.w, TILE.w)};top:${pct(p.y, TILE.h)}`}>
                       <a href={p.href} title={`${p.spot}（${p.kind}）`}>
-                        <span class="machi-name">{p.title.startsWith('となり町') ? <><span>となり町</span><span>{p.title.slice(4)}</span></> : p.title}</span>
+                        <span class:list={['machi-name', { 'is-short': [...p.title].length <= 7 && !p.title.includes('、') }]}>{p.title.startsWith('となり町') ? <><span>となり町</span><span>{p.title.slice(4)}</span></> : p.title}</span>
                         <span class="sr-only">（{p.spot}・{p.kind}）</span>
                       </a>
                     </li>

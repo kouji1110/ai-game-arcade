@@ -241,12 +241,9 @@
     display: none;
   }
 
-  .nippo-link-text,
   .home-section .uso-link-text {
     position: relative;
   }
-
-  .nippo-link-text .btn,
   .home-section .uso-link-text .btn {
     position: absolute;
     top: 10px;
@@ -255,12 +252,6 @@
     padding: 0 16px;
     font-size: var(--fs-sm);
   }
-
-  .nippo-link-label {
-    min-height: 34px;
-    padding-right: 106px;
-  }
-
   .home-section .uso-link-text {
     padding: 14px 18px 18px;
   }

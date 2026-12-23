@@ -70,10 +70,10 @@
 .dm-pic {
   position: relative;
   aspect-ratio: 4 / 3;
-  max-height: calc(100vh - 260px);
+  max-height: calc(max(100vh, 640px) - 384px);
   margin-inline: auto;
   width: 100%;
-  max-width: calc((100vh - 260px) * 4 / 3);
+  max-width: calc((max(100vh, 640px) - 384px) * 4 / 3);
   border-radius: var(--r-lg);
   overflow: hidden;
 }

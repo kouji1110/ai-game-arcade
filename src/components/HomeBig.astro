@@ -3,7 +3,8 @@ import { gamePath, thumbnailPath } from '../lib/paths';
 /**
  * The big work at the very top of the home page: 「らくがきの、1万年後」. The creature on it is not a
  * film: the game's own sum walks it, through ancestors that really came out of ten thousand years
- * (public/play/ichiman-nen/art.js). The still picture shows until the script is in, and without it.
+ * (public/play/ichiman-nen/art.js). Until it is in there is only the ground; the still picture is for browsers where it never comes
+ * (it is a whole row of creatures, and stood on top of the title on wide screens while it waited).
  */
 const base = import.meta.env.BASE_URL;
 const slug = 'ichiman-nen';
@@ -13,7 +14,7 @@ const slug = 'ichiman-nen';
   <span class="big-text">
     <span class="chip chip-ink">いちばん大きい新作</span>
     <strong><span>らくがきの、</span><span>1万年後</span></strong>
-    <span class="big-say"><span class="nw">1ぴき、かく。島に放す。</span><span class="nw">あとは、だれも決めない。</span></span>
+    <span class="big-say"><span class="nw">かいた生きものを、島に放します。</span><span class="nw">1万年たつと、子孫はどんな姿に？</span></span>
     <span class="btn">かいてみる</span>
   </span>
   <span class="big-art" aria-hidden="true">
@@ -22,6 +23,7 @@ const slug = 'ichiman-nen';
     <b class="num" data-big-year></b>
   </span>
 </a>
+<noscript><style is:inline>.big-art img { visibility: visible !important; }</style></noscript>
 
 <script>
   import { onPage } from '../lib/page-life';
@@ -61,7 +63,7 @@ const slug = 'ichiman-nen';
         box.classList.add('is-live');
         start();
       } catch {
-        // The still picture stays.
+        box.classList.add('is-still');
       }
     };
     let asked = false;

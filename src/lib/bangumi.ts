@@ -154,7 +154,7 @@ export function showsOf(ymd: string, guide: Guide): Show[] {
   const week = weekday(ymd);
   out.push({ min: at(5), len: 60, ch: 'ai', title: week === 5 ? '1週間ぶんのレビュー' : '朝のレビュー', note: week === 5 ? '7日ぶんの日誌を、まとめて読みかえす' : 'お客になりきったAIが、辛口で点をつける', href: `${base}log/` });
   if (week === 2 || week === 6) out.push({ min: at(4), len: 60, ch: 'ai', title: '企画会議', note: 'AIが5人。1人は、反対するのが仕事', href: `${base}log/` });
-  if (ymd === '2026-12-23') out.push({ min: at(1, 10), len: 1370, ch: 'ai', title: 'AIの運営、きょうだけ20分に1回', note: 'ふだんは3時間に1回', href: `${base}log/`, pick: true });
+  if (ymd === '2026-12-23') out.push({ min: at(1, 10), len: 1370, ch: 'ai', title: 'AIの運営、きょうは1日がかり', note: '昼すぎまでは20分に1回。そのあとは、持ち主と話しながら', href: `${base}log/`, pick: true });
   if (ymd >= SPRINT[0] && ymd <= SPRINT[1])
     out.push({
       min: at(0, 50), len: 1440 - 50, ch: 'ai', title: 'いくつもの一生、1時間に1回の書き足し', href: `${base}lives/`, pick: true,

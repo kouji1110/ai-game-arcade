@@ -40,10 +40,13 @@ describe('sunrise', () => {
 });
 
 describe('seeing it twice', () => {
-  it('gives somebody on a beach seven or eight seconds, and the Earth back from them', () => {
+  it('gives somebody on a beach about nine seconds, and the Earth back from them', () => {
     const gap = gapOf(rate, STAND, LIE);
-    expect(gap).toBeGreaterThan(6.5);
-    expect(gap).toBeLessThan(9);
+    // The sun turns 15 degrees an hour; at New Year in Tokyo it climbs at some 47 degrees to the horizon. Without air the gap would be 8.4 s; the air makes it longer, never shorter.
+    const bare = ((Math.sqrt(2 / 6_371_000) * (Math.sqrt(STAND) - Math.sqrt(LIE))) / (Math.PI / 180)) / rate;
+    expect(bare).toBeCloseTo(8.4, 1);
+    expect(gap).toBeGreaterThan(bare);
+    expect(gap).toBeLessThan(bare * 1.12);
     expect(earthFrom(rate, gap, STAND, LIE)).toBeCloseTo(6371, -1);
     const slower = riseAt('2027-01-01', placeOf('tokyo'), LIE) - riseAt('2027-01-01', placeOf('tokyo'), STAND);
     expect(slower / 1000).toBeCloseTo(gap, 0);
@@ -56,7 +59,7 @@ describe('seeing it twice', () => {
   it('shows one sunrise to somebody who only stands, two to somebody who lies down at once', () => {
     expect(play(startRun('beach', rate), () => false).count).toBe(1);
     expect(play(startRun('beach', rate), (r) => r.count >= 1).count).toBe(2);
-    expect(play(startRun('beach', rate), (r) => r.t > 7.5).count).toBe(1);
+    expect(play(startRun('beach', rate), (r) => r.t > 9).count).toBe(1);
     expect(play(startRun('beach', rate), () => true).count).toBe(1);
   });
   it('lets the lift be caught by the light many times', () => {

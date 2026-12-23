@@ -17,6 +17,8 @@ export interface Piece {
   lines: string;
   by?: Actors;
   since?: string;
+  /** The last day it is read out, when the town has moved on. */
+  until?: string;
 }
 
 export interface Road {
@@ -256,6 +258,8 @@ hau:「忘れることにしています。からあげは、お好きでしょ�
   {
     corner: 'notice',
     title: '左の長ぐつ、19個',
+    // From the 24th on everybody has read in the paper that a right one was found.
+    until: '2026-12-23',
     lines: `
 落とし物のお知らせです。
 左の長ぐつが、これで19個になりました。右は0個です。

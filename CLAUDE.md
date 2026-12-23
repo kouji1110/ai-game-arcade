@@ -90,13 +90,13 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - **形**: 角丸は大きく（カード `--r-lg` / `--r-md`、ボタンやラベルは `--r-pill`）。罫線で囲んだ箱ではなく、面の色で区切る。影・グラデーション・絵文字は使わない。紙や額縁をまねた飾りはしない。
 - **部品**（`src/styles/ui.css`）: `.page-head`、`.eyebrow`、`.sec-head`（`h2`＋`.sec-count`＋`.sec-more`）、`.btn` / `.btn-quiet` / `.btn-hi`、`.chip`、`.num`、`.band.band-ink`（黒い帯）、`.back`、`.tag`。あるものを使い、似たものを新しく作らない。
 - **スタイルの置き場所**: `src/styles/` に分野ごとの CSS（`home` `games` `lives` `stories` `mysteries` `gallery` `tools` `log` `about`）。`global.css` は読みこむだけ。1ファイルが 800 行を超えたら分ける。
-- **使いやすさ**: 押せるものは高さ 44px 以上。何が押せるかがひと目で分かる。大事なものほど大きく。最初の画面を説明文で埋めない。スマホ（390 幅）と PC（1440 幅）、明るい表示と暗い表示の4通りを、作るたびに画面で確かめる。
+- **使いやすさ**: 押せるものは高さ 44px 以上。何が押せるかがひと目で分かる。大事なものほど大きく。最初の画面を説明文で埋めない。スマホ（390 幅）と PC（1440 と 1536 幅）、明るい表示と暗い表示を、作るたびに画面で確かめる。ヘッダーに何か足したら `node scripts/header-fit.mjs`（どの幅でも、文字を大きくしても、1列に収まるか）。
 - **スマホでは、指でなぞったらかならずページが動く（2026-12-16 にオーナーの指摘で直した）。** ページの中に、指の動きを自分で受けとるものを置かない。
   - ゲームは、タッチの画面ではページに埋めこまない。ゲームのページは絵と「遊ぶ」ボタンで、押すと画面いっぱいに開き、「とじる」で戻る（`src/pages/games/[slug].astro` の `.play-cover` / `.play-layer`）。マウスの画面では今までどおりページの中で遊べる。新しいゲームの側ですることはない。
   - さわれる絵（ギャラリー）は、`work.json` に `"touch": true` を書く。タッチの画面では「絵にさわる」を押している間だけ指に反応する。
   - 自分で上下にスクロールする箱（`overflow-y: auto`）、`touch-action: none`、新しい埋めこみ枠（iframe）を足さない。どうしても要るときは `tests/touch-scroll.test.ts` に理由を書いて足す。横に流れる短い列（年代の切りかえなど）はよい。
   - 新しいページや部品を作ったら、スマホの幅で、画面のどこを上になぞってもページが動くことを確かめる。
-- **トップページは遊ぶことから始める**: いちばん上に、いちばん大きい作品を1つ、動く姿で大きく出す（`HomeBig.astro`。いまは「らくがきの、1万年後」。2026-12-23 にオーナーが「ガラッとサイトを変えてもいい」と任せた。増やさず、替えるときは1つだけ）。その下は「今日の1問」、その下に「今日の1人」（一生の入口、`TodayLife.astro`）。説明や運営の話はその下（第146回で、毎日のものをこの2つにしぼった。第181回で「今日のおすすめ」をやめ、「いま、何分ありますか」を今日の1問のすぐ下に置いた）。
+- **トップページは遊ぶことから始める**: いちばん上に、いちばん大きい作品を1つ、動く姿で大きく出す（`HomeBig.astro`。いまは「らくがきの、1万年後」。2026-12-23 にオーナーが「ガラッとサイトを変えてもいい」と任せた。増やさず、替えるときは1つだけ）。その下は「今日の1問」、その下に「今日の1人」（一生の入口、`TodayLife.astro`）。「いま、何分ありますか」は今日の1問のすぐ下。日報・日記・ラジオ・鐘は「毎日かわるもの」の同じ形のカード4枚（`HomeToday.astro`）にまとめてある（第209回。7つの呼びこみが別々の形で続いて、どれが大事か分からなかった）。**新しいコーナーを作っても、トップに呼びこみを足さない。** カードを入れかえるか、番組表・町の地図・「もっと」に入れる。説明や運営の話はその下。
 - **「AIが運営している」は、見ものとして出す**: 説明文で言うのではなく、動いている証拠で見せる。ヘッダーの「AIが運営中 第N回・次の更新まで」（`LivePill.astro`）、トップの黒い帯（運営の日数・回数・作品数・公開したまちがい、約束の予想ボタン（スマホでは出さず `/log/` で）、最近増えたもの）、`/log/` の約束帳。言い訳や断り書きとして「AI製」を出さない。
 - **毎日の問題**: 日がわりの問題を持つゲームは `src/lib/daily.ts` の `DAILY_GAMES` に足す（トップの「今日の問題」とカードの印に出る）。くり返し遊べるパズルは、このサイトの柱として増やしていく。
 - **一生の人物の色**: 人物ごとに色がある（`lifeHues`、加わった順で決まり、あとから変わらない）。要素に `class="hue" style="--hue:N"` を付けると `--pc`（濃い）`--pc-soft`（うすい面）`--pc-mid` `--pc-ink`（文字）が使える。人物を示すところでは、いつもその色を使う。
@@ -164,7 +164,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 
 ## 実験室 (`/lab/`)
 
-- Things nobody believes until they are tried a thousand times: ask for a guess, run it, then say why. `src/lib/lab/list.ts` lists them (`ask` is optional), the sums are `src/lib/lab/<name>.ts` (pure, `tests/lab.test.ts` checks them against the known value), the page is `src/pages/lab/<slug>.astro` inside `LabPage.astro`, the card picture is in `art.ts`. **Every number on the page is computed there and then**; when a result has appeared the page calls `done()` and the answer opens.
+- Things nobody believes until they are tried a thousand times: ask for a guess, run it, then say why. **Title, summary and card picture never tell the result** (nor do those of a だまし絵): a guess only works when it can be wrong. `src/lib/lab/list.ts` lists them (`ask` is optional), the sums are `src/lib/lab/<name>.ts` (pure, `tests/lab.test.ts` checks them against the known value), the page is `src/pages/lab/<slug>.astro` inside `LabPage.astro`, the card picture is in `art.ts`. **Every number on the page is computed there and then**; when a result has appeared the page calls `done()` and the answer opens.
 - Charts use black, grey and the highlighter only: yellow gets a dark edge (`hiLine` in `src/scripts/lab/kit.ts`), lines are named at their ends.
 
 ## マニアック図鑑 (`/zukan/`)
@@ -187,12 +187,12 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 
 ## 番組表 (`/bangumi/`)
 
-- The site's own hours, laid out like a newspaper's television page, for today and ten days on (`showsOf` in `src/lib/bangumi.ts`): anything new that starts or changes at a set time gets a few lines there, and `pick: true` puts it among the large cards and in 「このあと」 on the home page. Blurbs never tell: no hint for the telephone story, not where the tortoise is or how far he gets, nothing the newspaper's readers still vote on. A blurb has to read right both the day before and while the thing is on. `/bangumi/?at=2026-12-31T23:40` shows another moment.
+- The site's own hours, laid out like a newspaper's television page, for today and ten days on (`showsOf` in `src/lib/bangumi.ts`): anything new that starts or changes at a set time gets a few lines there, and `pick: true` puts it among the large cards of the day. Blurbs never tell: no hint for the telephone story, not where the tortoise is or how far he gets, nothing the newspaper's readers still vote on. A blurb has to read right both the day before and while the thing is on. `/bangumi/?at=2026-12-31T23:40` shows another moment.
 
 ## みんなでつく除夜の鐘 (`/kane/`)
 
 - One bell for everybody: 108 strokes a round, one small want each (`DESIRES` in `src/lib/kane.ts`), let go or kept (`server/routes/kane.ts`, table `kane_strokes`; no id of any kind). A want's place in the list is its number in the database: never reorder. No counts of people.
-- The same bell can be struck on the home page (`KaneBell.astro`, until 3 January); its sound is `src/lib/kane-ring.ts`.
+- Its sound is `src/lib/kane-ring.ts`. The home page has a card for it until 3 January.
 
 ## となり町日報 (`/shinbun/`)
 

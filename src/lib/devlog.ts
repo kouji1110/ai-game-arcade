@@ -43,6 +43,8 @@ export interface LogEntry {
 }
 
 const GIST_LABEL = '3行でいうと';
+/** Runs that the site's owner started or talked with: their headings say so. */
+export const withOwner = (entries: readonly LogEntry[]): LogEntry[] => entries.filter((e) => /オーナー|持ち主/.test(e.title));
 /** Lines of the 「3行でいうと」 section (at most three), and the other sections. */
 export function splitGist(sections: LogSection[]): { gist: string[]; sections: LogSection[] } {
   const found = sections.find((s) => s.label === GIST_LABEL);

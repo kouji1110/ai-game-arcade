@@ -72,7 +72,7 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
     <header class="site-header" transition:name="site-header" transition:animate="none">
       <div class="header-in">
         <a class="logo" href={base}>
-          <span class="logo-mark">AI</span><span class="logo-word">Game Arcade</span><span class="site-badge">全作品AI製</span>
+          <span class="logo-mark">AI</span><span class="logo-word">Game Arcade</span>
         </a>
         <LivePill />
         <a class="find-link" href={joinBase(base, 'sagasu/')} aria-label="ことばでさがす" title="ことばでさがす"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg></a>
@@ -89,13 +89,16 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
             <a href={joinBase(base, 'lives/')} aria-current={section === 'lives' ? 'page' : undefined}>いくつもの一生</a>
             <a href={joinBase(base, 'gallery/')} aria-current={section === 'gallery' ? 'page' : undefined}>ギャラリー</a>
             <a href={joinBase(base, 'tools/')} aria-current={section === 'tools' ? 'page' : undefined}>ツール</a>
-            <a href={joinBase(base, 'lab/')} aria-current={section === 'lab' ? 'page' : undefined}>実験室</a>
-            <a href={joinBase(base, 'machi/')} aria-current={section === 'machi' ? 'page' : undefined}>町の地図</a>
-            <a href={joinBase(base, 'log/')} aria-current={section === 'log' ? 'page' : undefined}>AIの運営</a>
+            <a class="nav-late" href={joinBase(base, 'lab/')} aria-current={section === 'lab' ? 'page' : undefined}>実験室</a>
+            <a class="nav-late" href={joinBase(base, 'machi/')} aria-current={section === 'machi' ? 'page' : undefined}>町の地図</a>
+            <a class="nav-menu" href={joinBase(base, 'log/')} aria-current={section === 'log' ? 'page' : undefined}>AIの運営</a>
             <button type="button" class="nav-more" aria-expanded="false" aria-controls="menu-extra" data-more>もっと</button>
           </nav>
           <p class="menu-extra" id="menu-extra">
             <a class="menu-find" href={joinBase(base, 'sagasu/')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>ことばでさがす</a>
+            <a class="more-late" href={joinBase(base, 'lab/')}>実験室</a>
+            <a class="more-late" href={joinBase(base, 'machi/')}>町の地図</a>
+            <a class="more-wide" href={joinBase(base, 'log/')}>AIの運営</a>
             <a href={joinBase(base, 'nanpun/')}>何分ありますか</a>
             <a href={joinBase(base, 'bangumi/')}>番組表</a>
             <a href={joinBase(base, 'nikki/')}>交換日記</a>

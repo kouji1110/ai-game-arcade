@@ -233,7 +233,7 @@ export const scriptOf = (piece: Piece): string[] =>
   });
 
 const poolOf = (corner: Corner, ymd: string, pieces: readonly Piece[]) =>
-  pieces.filter((p) => p.corner === corner && (!p.since || p.since <= ymd));
+  pieces.filter((p) => p.corner === corner && (!p.since || p.since <= ymd) && (!p.until || ymd <= p.until));
 
 const tuneWords = (name: string) => `「${name}」。`;
 

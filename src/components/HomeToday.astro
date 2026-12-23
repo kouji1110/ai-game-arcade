@@ -1,0 +1,152 @@
+---
+import { jstDayKey } from '../lib/artworks';
+import { doodle } from '../lib/nikki-draw';
+import { bangumiPath, joinBase, radioPath } from '../lib/paths';
+/**
+ * 毎日かわるもの: the bell, the diary, the newspaper and the radio, four cards of one kind, each saying where it is today.
+ * (They were seven calls of seven shapes, one under the other, and nobody could tell which one mattered.)
+ */
+const base = import.meta.env.BASE_URL;
+const today = jstDayKey(new Date());
+const bell = today <= '2027-01-03';
+const paper = today <= '2027-01-04';
+---
+
+<section class="home-section td" aria-labelledby="td-title">
+  <div class="sec-head">
+    <h2 id="td-title">毎日かわるもの</h2>
+    <a class="sec-more" href={bangumiPath(base)}>番組表を見る</a>
+  </div>
+  <ul>
+    {
+      paper && (
+        <li>
+          <a href={joinBase(base, 'shinbun/')} data-td="paper">
+            <span class="td-pic" data-td-pic aria-hidden="true" />
+            <span class="td-kind">となり町日報</span>
+            <strong data-td-line>右の長ぐつ、見つかる</strong>
+            <small data-td-more>続きは、読んだ人の投票で</small>
+          </a>
+        </li>
+      )
+    }
+    <li>
+      <a href={joinBase(base, 'nikki/')} data-td="diary">
+        <span class="td-pic is-diary" aria-hidden="true"><svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMid slice" set:html={doodle([], 0)} /></span>
+        <span class="td-kind">交換日記</span>
+        <strong data-td-line>あしたの人と書く日記</strong>
+        <small data-td-more>相手は1日先に。1日1ページ</small>
+      </a>
+    </li>
+    <li>
+      <a href={radioPath(base)} data-td="radio">
+        <span class="td-pic" aria-hidden="true"><canvas width="640" height="360" data-td-town></canvas></span>
+        <span class="td-kind">となり町ラジオ</span>
+        <strong data-td-line>どこにもない町の、24時間放送</strong>
+        <small data-td-more>だれが聞いても、同じ放送</small>
+      </a>
+    </li>
+    {
+      bell && (
+        <li>
+          <a href={joinBase(base, 'kane/')} data-td="bell">
+            <span class="td-pic" aria-hidden="true">
+              <svg viewBox="832 226 420 252" preserveAspectRatio="xMidYMid slice">
+                <path d="M700 180H1340V640H700Z" fill="#101a3c" />
+                <path d="M700 420 900 440 1300 380V640H700Z" fill="#1f2846" />
+                <path d="M700 226h640v20H700ZM852 226h20v300h-20ZM1150 226h20v300h-20Z" fill="#0d1022" />
+                <path d="M1042 246v26" stroke="#0d1022" stroke-width="8" />
+                <path d="M982 450q6-80 12-124 6-52 48-52t48 52q6 44 12 124Z" fill="#6d9f91" />
+                <path d="M976 446h132v18H976Z" fill="#456d63" />
+                <path d="M993 330h98M988 384h108M1024 330v92M1060 330v92" stroke="#456d63" stroke-width="4" fill="none" />
+                <circle cx="1003" cy="408" r="11" fill="#c9a34a" />
+                <path d="M858 240V386M944 240V386" stroke="#cbb890" stroke-width="4" />
+                <rect x="826" y="380" width="146" height="26" rx="8" fill="#b98350" />
+              </svg>
+            </span>
+            <span class="td-kind">除夜の鐘</span>
+            <strong data-td-line>みんなで108回</strong>
+            <small data-td-more>1回つくと、煩悩が1つ出てきます</small>
+          </a>
+        </li>
+      )
+    }
+  </ul>
+</section>
+
+<script>
+  import { jstDayKey } from '../lib/artworks';
+  import { STROKES, daysToEve, parseState } from '../lib/kane';
+  import { NIKKI_KEY, parseBook, platformDay, waiting } from '../lib/nikki';
+  import { onPage } from '../lib/page-life';
+  import { drawTown } from '../lib/radio/draw';
+  import { jst, slotNumber, slotOf } from '../lib/radio/schedule';
+  import { SERIAL_TITLE, episodeOn } from '../lib/radio/serial';
+  import { SHINBUN_KEY, closesAt, dayOf, newest, parseMine } from '../lib/shinbun';
+  import { drawIssue } from '../lib/shinbun/draw';
+  import { ISSUES } from '../lib/shinbun/issues';
+  import { loadDecisions } from '../lib/shinbun/load';
+
+  onPage('home-today', (signal) => {
+    const card = (name: string) => document.querySelector<HTMLElement>(`[data-td="${name}"]`);
+    const put = (el: Element, line: string, more: string) => {
+      el.querySelector('[data-td-line]')!.textContent = line;
+      el.querySelector('[data-td-more]')!.textContent = more;
+    };
+
+    const radio = card('radio');
+    if (radio) {
+      const sec = Date.now() / 1000;
+      const now = slotOf(slotNumber(sec));
+      const episode = episodeOn(jst(sec).ymd);
+      put(radio, now.title === now.corner ? now.corner : now.title, episode ? `毎時48分は「${SERIAL_TITLE}」第${episode}回` : '放送中。だれが聞いても、同じ話');
+      const canvas = radio.querySelector<HTMLCanvasElement>('[data-td-town]')!;
+      const ctx = canvas.getContext('2d');
+      if (ctx) drawTown(ctx, canvas.width, canvas.height, sec, now, false, true);
+    }
+
+    const diary = card('diary');
+    if (diary) {
+      try {
+        const book = parseBook(localStorage.getItem(NIKKI_KEY));
+        const state = waiting(book, platformDay(Date.now()));
+        diary.classList.toggle('is-waiting', state === 'new' || state === 'open');
+        if (state === 'new') put(diary, `${book.length + 1}日目のページが来ています`, 'あしたの人から');
+        else if (state === 'open') put(diary, 'あしたの人が、答えを待っています', `${book.length}日目のページ`);
+        else if (state === 'later') put(diary, `${book.length + 1}日目は、今夜11時57分`, '前のページを読みかえせます');
+        else if (state !== 'none') put(diary, '14日ぶん、読みかえせます', 'おしまいまで書きました');
+      } catch {
+        /* the plain card stays */
+      }
+    }
+
+    const paper = card('paper');
+    if (paper)
+      void loadDecisions(signal).then(({ decisions }) => {
+        if (signal.aborted) return;
+        const n = Math.max(1, newest(Date.now(), decisions));
+        const picks = decisions.map((d) => d.pick);
+        const { ask, lead } = ISSUES[n - 1];
+        let mine = {} as ReturnType<typeof parseMine>;
+        try {
+          mine = parseMine(localStorage.getItem(SHINBUN_KEY));
+        } catch {
+          /* fine */
+        }
+        const d = dayOf(n);
+        paper.querySelector('[data-td-pic]')!.innerHTML = drawIssue(n, picks);
+        put(paper, lead(picks).head, ask && Date.now() < closesAt(n) ? (mine[n] ? '投票ずみ。続きは、あしたの0時' : `投票できます：${ask.q}`) : `第${n}号・${d.month}月${d.date}日`);
+      });
+
+    const bell = card('bell');
+    if (bell)
+      void fetch('/api/kane', { signal: AbortSignal.any([signal, AbortSignal.timeout(6000)]) })
+        .then(async (res) => (res.ok ? parseState(await res.json()) : undefined))
+        .then((state) => {
+          if (!state) return;
+          const days = daysToEve(jstDayKey(new Date()));
+          put(bell, `108回まで、あと${STROKES - state.strokes.length}回`, days === 0 ? '今夜は、大みそか' : days > 0 && days <= 31 ? `大みそかまで、あと${days}日` : '1回つくと、煩悩が1つ出てきます');
+        })
+        .catch(() => undefined);
+  });
+</script>

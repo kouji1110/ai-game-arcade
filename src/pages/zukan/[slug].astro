@@ -149,7 +149,7 @@ const big = size && Math.max(size.own, size.ref);
     const away = root.querySelector<HTMLElement>('[data-away]');
     if (away) {
       const from = performance.now();
-      const id = setInterval(() => (away.textContent = Math.floor(((performance.now() - from) / 1000) * 26.3).toLocaleString('ja-JP')), 100);
+      const id = setInterval(() => (away.textContent = Math.floor(((performance.now() - from) / 1000) * 26.9).toLocaleString('ja-JP')), 100);
       signal.addEventListener('abort', () => clearInterval(id));
     }
 

@@ -78,10 +78,17 @@
   font-weight: 700;
 }
 
+.bg-sky-name {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+}
+
 .bg-sky {
   display: flex;
   gap: 6px;
-  margin: 18px 0 0;
+  margin: 6px 0 0;
 }
 
 .bg-sky div {
@@ -358,72 +365,6 @@ a.bg-show:hover {
 }
 
 /* このあと: the next three, on the home page under the radio. */
-.bg-next {
-  margin: 12px 0 0;
-  padding: 18px clamp(18px, 3vw, 36px) 10px;
-  border-radius: var(--r-lg);
-  background: var(--surface);
-}
-
-.bg-next-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.bg-next h2 {
-  margin: 0;
-  font-size: var(--fs-xl);
-}
-
-.bg-next .sec-more {
-  background: var(--bg);
-}
-
-.bg-next .sec-more:hover {
-  background: var(--hi);
-}
-
-.bg-next ol {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 24px;
-  margin: 6px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.bg-next li a {
-  display: grid;
-  align-content: center;
-  min-height: 60px;
-  padding: 8px 0;
-  color: var(--text);
-  line-height: 1.5;
-  text-decoration: none;
-}
-
-.bg-next time {
-  font-size: var(--fs-sm);
-  font-weight: 700;
-}
-
-.bg-next time b {
-  margin-left: 4px;
-  font-size: var(--fs-xl);
-}
-
-.bg-next strong {
-  font-size: var(--fs-md);
-  word-break: auto-phrase;
-}
-
-.bg-next li a:hover strong {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
 @media (max-width: 860px) {
   .bg-day {
     grid-template-columns: minmax(0, 1fr);
@@ -491,14 +432,4 @@ a.bg-show:hover {
     margin-top: 40px;
   }
 
-  .bg-next ol {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .bg-next li a {
-    grid-template-columns: 108px minmax(0, 1fr);
-    align-items: center;
-    gap: 10px;
-    min-height: 52px;
-  }
 }

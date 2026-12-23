@@ -9,10 +9,15 @@
 const RAD = Math.PI / 180;
 /** Refraction at the horizon and half the sun's width: the usual 34' and 16'. */
 const EDGE = 34 / 60 + 0.2666;
-/** The horizon sinks this much for an eye one metre up (1.76', refraction included); √h after that. */
-export const DIP = 0.0293;
-/** Radius of the Earth, and how much larger it looks because the air bends light. */
 export const EARTH_KM = 6371;
+/** Kilometres to the sea horizon for an eye one metre up, the bending of light by the air included; √h after that. */
+const FAR = 3.86;
+/**
+ * How far round the Earth that horizon is, in degrees: the sun comes up for the eye when it comes up for the sea out there.
+ * (Not the dip of the horizon, 0.0293: that is measured from the eye's own level, and the air has taken some off it.)
+ */
+export const DIP = FAR / EARTH_KM / RAD;
+/** Light bends with the ground, so the horizon lies further off than on an Earth without air. */
 const APPARENT = (2 / (DIP * RAD) ** 2) / (EARTH_KM * 1000);
 
 export const STAND = 1.5;
@@ -105,7 +110,7 @@ export function lastFloor(rate: number): number {
   return floor;
 }
 /** Kilometres to the horizon. */
-export const farOf = (eye: number): number => 3.86 * Math.sqrt(eye);
+export const farOf = (eye: number): number => FAR * Math.sqrt(eye);
 
 /** Where on a line of latitude the sun is just coming up: the edge of morning on the map. */
 export function morningLon(ms: number, lat: number): number {

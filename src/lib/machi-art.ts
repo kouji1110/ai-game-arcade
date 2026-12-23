@@ -756,13 +756,17 @@ at('game:jutai-wo-kesu');
     });
     // 落書きのへい: 1ぴきは、もう歩きだしている
     at('game:rakugaki-aruku');
-    shade(664, 466, 150);
-    put(rect(600, 392, 130, 70, '#e7ddd0', 2) + rect(596, 386, 138, 9, '#b9aa98', 2) + `<path class="yuki" d="M596 387h138q-16 7-34 2t-36 1-34-1-34-2Z" fill="${SNOW}"/>`);
-    put(`<ellipse cx="626" cy="420" rx="13" ry="9" fill="#f2b705" stroke="${INK}" stroke-width="2.5"/>` + line('M618 428l-4 16M632 428l5 16', INK, 3));
-    put(line('M654 406h22M666 400l-1 14-9 24M665 414l12 24', INK, 3.5));
-    put(`<ellipse cx="703" cy="424" rx="15" ry="12" fill="none" stroke="#c8bcab" stroke-width="2.5" stroke-dasharray="4 4"/>` + line('M696 435l-3 14M710 435l4 14', '#c8bcab', 2.5, ' stroke-dasharray="4 4"'));
-    put(line('M746 448l-9 9 3 9M760 448l9 8-2 10', '#e5482f', 4) + `<ellipse cx="753" cy="437" rx="17" ry="13" fill="#e5482f" stroke="${INK}" stroke-width="3"/>` + circ(755, 434, 4.2, '#fff') + circ(763, 434, 4.2, '#fff') + circ(756.5, 434.5, 2, INK) + circ(764.5, 434.5, 2, INK));
-    lights.push(circ(755, 434, 4.2, '#fff') + circ(763, 434, 4.2, '#fff') + circ(756.5, 434.5, 2, INK) + circ(764.5, 434.5, 2, INK));
+    shade(648, 466, 118);
+    // Drawn a little smaller, about its left foot: the wall and the one that has got out must both end before the edge of the tile.
+    const small = (art: string) => `<g transform="translate(592 462) scale(.74) translate(-600 -462)">${art}</g>`;
+    put(small([
+      rect(600, 392, 130, 70, '#e7ddd0', 2) + rect(596, 386, 138, 9, '#b9aa98', 2) + `<path class="yuki" d="M596 387h138q-16 7-34 2t-36 1-34-1-34-2Z" fill="${SNOW}"/>`,
+      `<ellipse cx="626" cy="420" rx="13" ry="9" fill="#f2b705" stroke="${INK}" stroke-width="2.5"/>` + line('M618 428l-4 16M632 428l5 16', INK, 3),
+      line('M654 406h22M666 400l-1 14-9 24M665 414l12 24', INK, 3.5),
+      `<ellipse cx="703" cy="424" rx="15" ry="12" fill="none" stroke="#c8bcab" stroke-width="2.5" stroke-dasharray="4 4"/>` + line('M696 435l-3 14M710 435l4 14', '#c8bcab', 2.5, ' stroke-dasharray="4 4"'),
+      line('M746 448l-9 9 3 9M760 448l9 8-2 10', '#e5482f', 4) + `<ellipse cx="753" cy="437" rx="17" ry="13" fill="#e5482f" stroke="${INK}" stroke-width="3"/>` + circ(755, 434, 4.2, '#fff') + circ(763, 434, 4.2, '#fff') + circ(756.5, 434.5, 2, INK) + circ(764.5, 434.5, 2, INK),
+    ].join('')));
+    lights.push(small(circ(755, 434, 4.2, '#fff') + circ(763, 434, 4.2, '#fff') + circ(756.5, 434.5, 2, INK) + circ(764.5, 434.5, 2, INK)));
     at();
     // 3分早いホーム
     at('story:sanpun-dake-rainen');

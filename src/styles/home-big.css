@@ -59,8 +59,29 @@
   object-fit: cover;
 }
 .big-art canvas,
-.big.is-live .big-art img {
+.big-art img {
   visibility: hidden;
+}
+.big.is-still .big-art img {
+  visibility: visible;
+}
+/* The ground, where the script will put it (floorAt in HomeBig.astro). */
+.big-art::before {
+  content: '';
+  position: absolute;
+  inset: 80% 0 0;
+  background: #7dbb57;
+}
+.big.is-still .big-art::before {
+  inset: 77% 0 0;
+}
+@media (min-width: 761px) {
+  .big-art img {
+    left: auto;
+    right: 0;
+    width: 63%;
+    object-position: right bottom;
+  }
 }
 .big.is-live .big-art canvas {
   visibility: visible;

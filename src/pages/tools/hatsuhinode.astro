@@ -103,7 +103,7 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
       <h2 id="hi-earth"><span class="nw">数えた秒数から、</span><span class="nw">地球の大きさが分かる</span></h2>
       <div class="pane hi-earth">
         <div class="hi-nums">
-          <label class="field"><span class="field-label">1回目から2回目まで</span><span class="hi-in"><input type="text" inputmode="decimal" data-e="sec" value="7.6" autocomplete="off" />秒</span></label>
+          <label class="field"><span class="field-label">1回目から2回目まで</span><span class="hi-in"><input type="text" inputmode="decimal" data-e="sec" value="9.0" autocomplete="off" />秒</span></label>
           <label class="field"><span class="field-label">立ったときの目の高さ</span><span class="hi-in"><input type="text" inputmode="decimal" data-e="hi" value="150" autocomplete="off" />cm</span></label>
           <label class="field"><span class="field-label">ねたときの目の高さ</span><span class="hi-in"><input type="text" inputmode="decimal" data-e="lo" value="20" autocomplete="off" />cm</span></label>
         </div>
@@ -214,8 +214,8 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
         text.textContent = gap
           ? `この秒数だけで、地球の大きさが出せます。半径 約${(Math.round(earthFrom(run.rate, Number(gap.toFixed(1)), STAND, LIE) / 10) * 10).toLocaleString('ja-JP')}km。本当は 6,371km です。`
           : run.seen[0]! > 1
-            ? 'ねて待つと、立っている人より7秒おそく、1回だけ見えます。はしが見えてから、ねころんでください。'
-            : '見えてから7秒のうちに、ねころんでください。';
+            ? 'ねて待つと、立っている人より9秒ほどおそく、1回だけ見えます。はしが見えてから、ねころんでください。'
+            : '見えてから9秒のうちに、ねころんでください。';
       } else {
         const n = run.count;
         const record = n > (kept.best ?? 0);
@@ -224,7 +224,7 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
           keep();
         }
         head.textContent = `100mおりる間に、${n}回見えました`;
-        text.textContent = `${n < 2 ? '光は1秒に2mほどの速さでおりてきます。エレベーターは、その2倍。見えたらおりて、追いこしたら止まってください。' : n < 12 ? '下へ行くほど、光はゆっくりになります。少しだけおりて、すぐ止まると、回数がふえます。' : 'AIの自動操作は、いちばん多くて26回でした。'}${kept.best && !record ? ` いままでの最高は${kept.best}回。` : ''}`;
+        text.textContent = `${n < 2 ? '光は1秒に2m足らずの速さでおりてきます。エレベーターは、その2倍より速い。見えたらおりて、追いこしたら止まってください。' : n < 12 ? '下へ行くほど、光はゆっくりになります。少しだけおりて、すぐ止まると、回数がふえます。' : 'AIの自動操作は、いちばん多くて31回でした。'}${kept.best && !record ? ` いままでの最高は${kept.best}回。` : ''}`;
       }
       tell(beach() ? head.textContent.replace('。', '。\n') : `${run.count}回、見えました`);
       $('[data-result]').hidden = false;

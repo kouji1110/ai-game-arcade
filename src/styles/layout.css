@@ -54,17 +54,6 @@
   transform: rotate(-8deg) scale(1.06);
 }
 
-.site-badge {
-  font-family: var(--sans);
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  padding: 4px 8px;
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  color: var(--muted);
-}
-
 /* On wide screens the menu wrapper is invisible: the nav and the buttons sit in the header row. */
 .site-menu {
   display: contents;
@@ -282,14 +271,48 @@
   }
 }
 
-@media (min-width: 1181px) and (max-width: 1480px) {
-  .site-badge,
-  .live-next {
+/* What stands in the row on wide screens has to fit into --page (1240px at most), in both letter sizes: scripts/header-fit.mjs measures it. */
+.more-late,
+.more-wide {
+  display: none !important;
+}
+
+@media (min-width: 1181px) {
+  .live-next,
+  .nav-menu {
     display: none;
   }
 
-  .site-nav a {
-    padding: 8px 10px;
+  .is-more .more-wide {
+    display: flex !important;
+  }
+
+  html[data-text='large'] .live-run,
+  html[data-text='large'] .ts-label {
+    display: none;
+  }
+
+  html[data-text='large'] .ts-short {
+    display: inline-flex;
+  }
+
+  html[data-text='large'] .nav-late {
+    display: none;
+  }
+
+  html[data-text='large'] .is-more .more-late {
+    display: flex !important;
+  }
+}
+
+@media (min-width: 1181px) and (max-width: 1290px) {
+  .live-run {
+    display: none;
+  }
+
+  .site-nav a,
+  .nav-more {
+    padding: 8px 9px;
   }
 }
 
@@ -503,9 +526,6 @@
 }
 
 @media (max-width: 420px) {
-  .site-badge {
-    display: none;
-  }
 
   /* Phones: the yellow 「AI」 mark stands for the site name, so the row has room for 「文字 大」
      (the name is still read out). */

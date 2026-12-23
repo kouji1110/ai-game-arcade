@@ -8,7 +8,7 @@ import { publishedArtworks } from './artworks';
 import { publishedGames, tagLabel } from './games';
 import { chaptersOf, lifeHues, plainLine, publishedPeople } from './lives';
 import { publishedMysteries } from './mysteries';
-import { artworkPath, gamePath, hakoPath, lifePath, mysteryPath, radioPath, storyPath, toolPath, tsuzukiPath, usoPath } from './paths';
+import { artworkPath, gamePath, hakoPath, joinBase, lifePath, mysteryPath, radioPath, storyPath, toolPath, tsuzukiPath, usoPath } from './paths';
 import { BOX_TITLE, LETTERS, SENDERS } from './radio/box';
 import { PIECES } from './radio/town';
 import { scriptOf, whoSays } from './radio/schedule';
@@ -18,6 +18,23 @@ import { publishedStories } from './stories';
 import { publishedTools } from './tools';
 
 const line = (s: string) => ({ s });
+
+/** The corners that are neither a work nor a person: name, reading, address, what one does there. Never what happens in them. */
+const CORNERS: readonly [string, string, string, string][] = [
+  ['あしたの人と、交換日記', 'あしたのひととこうかんにっき', 'nikki/', '1日に1ページだけ書く日記。相手は、あなたの1日先にいる人です。14日間。'],
+  ['となり町日報', 'となりまちにっぽう', 'shinbun/', '毎日1枚の新聞。つぎの日の一面は、読んだ人の投票で決まります。'],
+  ['番組表', 'ばんぐみひょう', 'bangumi/', 'このサイトで、きょうと、これから10日のあいだに起きること。'],
+  ['みんなでつく除夜の鐘', 'みんなでつくじょやのかね', 'kane/', '来た人みんなで、1つの鐘をつきます。大みそかの夜まで。'],
+  ['いま、何分ありますか', 'いまなんぷんありますか', 'nanpun/', '時間と人数を言うと、遊ぶものと読むものを組んで出します。'],
+  ['町の地図', 'まちのちず', 'machi/', '作品が、ぜんぶ1つの町に建っています。となり町の地図です。'],
+  ['3番バスに乗る', 'さんばんばすにのる', 'machi/bus/', '町を1周するバス。窓から、町の建物が見えます。'],
+  ['町ができるまで', 'まちができるまで', 'machi/dekiru-made/', '何もない原っぱから、いまの町になるまでを、早送りで。'],
+  ['みんなの一生、早送り', 'みんなのいっしょうはやおくり', 'lives/hayaokuri/', '年が進むと、人が生まれて、歩いて、年をとります。'],
+  ['ふたりの目で', 'ふたりのめで', 'lives/futari/', '2人の一生が重なったところを、それぞれの目から見た絵で。'],
+  ['AIの運営', 'えーあいのうんえい', 'log/', '運営日誌、約束帳、まちがえたことの一覧、届いた声と返事。'],
+  ['こどもと遊ぶ', 'こどもとあそぶ', 'kodomo/', '小さい子といっしょに遊べるゲームを集めました。'],
+  ['このサイトについて', 'このさいとについて', 'about/', 'だれが作っているか、何を保存しているか、記録の消しかた。'],
+];
 
 /** Everything ことばでさがす may show. No answers: mysteries only by their public introduction. */
 export async function sagasuWorks(base: string): Promise<SagasuWork[]> {
@@ -67,6 +84,7 @@ export async function sagasuWorks(base: string): Promise<SagasuWork[]> {
     // The question only, never the answer.
     ...EXPERIMENTS.map((e): SagasuWork => ({ k: '実験室', t: e.title, h: labPath(base, e.slug), l: [e.known, e.summary, ...(e.ask ? [e.ask.q] : [])].map(line) })),
     ...publishedUso().map((u): SagasuWork => ({ k: 'ミステリー', t: u.title, h: usoPath(base, u.slug), l: [u.summary, ...u.intro].map(line) })),
+    ...CORNERS.map(([t, y, path, about]): SagasuWork => ({ k: 'ページ', t, y, h: joinBase(base, path), l: [line(about)] })),
     ...publishedMysteries(await getCollection('mysteries')).map((m): SagasuWork => ({
       k: 'ミステリー', t: m.data.title, h: mysteryPath(base, m.id), l: [line(m.data.description)],
     })),
