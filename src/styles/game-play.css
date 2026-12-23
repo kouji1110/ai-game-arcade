@@ -16,6 +16,25 @@
   overflow: hidden;
 }
 
+/*
+ * With a mouse the game has the whole first view, from edge to edge: its own ground goes on to both sides. Under it
+ * stays the line with its name, so that one sees that the page goes on.
+ */
+@media not ((hover: none) and (pointer: coarse)) {
+  .stage:has(> .player[data-fill='true']) {
+    margin-inline: calc(50% - 50vw);
+    padding: 0;
+    border-radius: 0;
+  }
+
+  .player[data-fill='true']:not(:fullscreen) {
+    width: 100%;
+    height: clamp(440px, 100svh - var(--header-h) - 84px, 1040px);
+    aspect-ratio: auto;
+    border-radius: 0;
+  }
+}
+
 @media (max-width: 640px) {
   .stage {
     margin: 0 -16px;

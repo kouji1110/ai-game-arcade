@@ -39,15 +39,6 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
 ---
 
 <BaseLayout title={title} description={description} image={ogImage}>
-  <div class="game-head">
-    <p class="back"><a href={gamesPath(base)}>← ゲーム</a></p>
-    <h1 class="game-title"><RubyTitle title={title} kana={titleKana} /></h1>
-    <button type="button" class="btn btn-quiet fav-btn" data-fav={game.id} aria-pressed="false" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" /></svg>
-      <span data-fav-label>お気に入りに入れる</span>
-    </button>
-  </div>
-
   <div class="stage" id="stage">
   <div class="player" id="player" data-wide={String(isWide)} data-fill={fill ? 'true' : undefined} data-zoom={zoom ? 'true' : undefined} style={`view-transition-name: game-${game.id}; --ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
     {/* Phones and tablets: a picture and a button. The game opens over the whole screen,
@@ -107,14 +98,22 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       </p>
     )
   }
-  <div class="player-actions">
-    <button type="button" id="fullscreen-btn">全画面で遊ぶ</button>
-    <button type="button" id="share-btn" class="share-btn" data-slug={game.id} data-title={title} hidden aria-describedby="share-preview">結果をコピー</button>
-    <button type="button" id="card-btn" class="card-btn" data-img={cardImage} hidden>画像にする</button>
-    <span id="share-note" class="share-note" role="status"></span>
-    <span id="share-preview" class="share-preview" hidden></span>
-    <a class="btn btn-quiet" href={src} target="_blank" rel="noopener">新しいタブで開く</a>
+  {/* Under the game, as the label under a picture: its name, and what one can do with it. */}
+  <div class="game-head">
+    <h1 class="game-title"><RubyTitle title={title} kana={titleKana} /></h1>
     <RecordBadge slug={game.id} variant="detail" />
+    <div class="player-actions">
+      <button type="button" id="share-btn" class="share-btn" data-slug={game.id} data-title={title} hidden aria-describedby="share-preview">結果をコピー</button>
+      <button type="button" id="card-btn" class="card-btn" data-img={cardImage} hidden>画像にする</button>
+      <span id="share-note" class="share-note" role="status"></span>
+      <span id="share-preview" class="share-preview" hidden></span>
+      <button type="button" id="fullscreen-btn">全画面で遊ぶ</button>
+      <button type="button" class="btn btn-quiet fav-btn" data-fav={game.id} aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" /></svg>
+        <span data-fav-label>お気に入りに入れる</span>
+      </button>
+    </div>
+    <p class="back"><a href={gamesPath(base)}>← ゲーム</a></p>
   </div>
 
   {/* いま同じゲームを開いている人 (server/routes/here.ts). Stays hidden when the server is not there. */}
@@ -155,6 +154,8 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       <dd><time datetime={publishedAt.toISOString()}>{dateLabel}</time></dd>
       <dt>タグ</dt>
       <dd>{tags.map((tag) => <a class={tag === 'kodomo' ? 'tag tag-kodomo' : 'tag'} href={tagPath(base, tag)}>{tagLabel(tag)}</a>)}</dd>
+      <dt>ゲームだけ</dt>
+      <dd><a href={src} target="_blank" rel="noopener">新しいタブで開く</a></dd>
     </dl>
   </section>
 
@@ -773,6 +774,8 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
         player.style.removeProperty('width');
         return;
       }
+      // A game that fits any window gets the window (see .stage in game-play.css).
+      if (player.dataset.fill === 'true') return;
       const arw = Number(player.style.getPropertyValue('--arw')) || 4;
       const arh = Number(player.style.getPropertyValue('--arh')) || 3;
       const top = stage.getBoundingClientRect().top + scrollY;

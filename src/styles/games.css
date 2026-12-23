@@ -8,15 +8,16 @@
 
 .game-head {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 6px 16px;
-  margin: 26px 0 14px;
+  align-items: center;
+  gap: 8px 16px;
+  min-height: 84px;
+  margin: 0 0 32px;
+  padding: 12px 0;
 }
 
 .game-head .back {
-  order: 2;
-  margin: 0 0 0 auto;
+  margin: 0;
 }
 
 .game-title {
@@ -31,8 +32,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  margin: 14px 0 48px;
+  gap: 8px;
+  margin: 0 0 0 auto;
   font-size: var(--fs-sm);
 }
 
@@ -49,7 +50,13 @@
     color 0.15s;
 }
 
-.player-actions button:hover {
+.player-actions .fav-btn {
+  padding: 0 18px 0 14px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.player-actions :is(button:hover, .fav-btn[aria-pressed='true']) {
   background: var(--hi);
   color: var(--on-hi);
 }
@@ -231,31 +238,15 @@
   fill: currentColor;
 }
 
-/* Where the game plays inside the page (mouse screens), the game's own title screen is the big
- * title, so the page title steps down to a label above it instead of saying the name twice. */
-@media not ((hover: none) and (pointer: coarse)) {
-  .game-head .game-title {
-    font-size: var(--fs-xl);
-  }
-}
-
-/* Narrow screens: the way back and the star share the first line, so every title takes one more line and no more. */
+/* Narrow screens: the name and the star on one line, the rest below. */
 @media (max-width: 640px) {
   .game-head {
-    margin-top: 16px;
+    margin-bottom: 20px;
+    padding: 16px 0 0;
   }
 
-  .game-head .back {
-    order: -2;
-    margin: 0 auto 0 0;
-  }
-
-  .game-head .fav-btn {
-    order: -1;
-  }
-
-  .game-head .game-title {
-    flex-basis: 100%;
+  .player-actions {
+    margin: 0;
   }
 }
 
