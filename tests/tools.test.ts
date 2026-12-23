@@ -38,7 +38,7 @@ describe('the tool catalogue', () => {
 });
 
 describe('tool pictures', () => {
-  it('has one for every published tool (node scripts/tool-thumbs.mjs)', () => {
+  it('has a sign for every published tool (node scripts/tool-signs.mjs)', () => {
     const missing = publishedTools().filter((t) => !existsSync(`public/tools/thumbs/${t.slug}.jpg`));
     expect(missing.map((t) => t.slug)).toEqual([]);
   });
