@@ -69,7 +69,7 @@ const v = createHash('sha1').update(JSON.stringify(await catalogOf(base))).diges
       const catalog = box && list ? await get<CatalogItem[]>(all).catch(() => []) : [];
       const items = catalog.filter((c) => fresh.has(c.id));
       if (box && list && items.length > 0 && !signal.aborted) {
-        for (const item of items.slice(0, 6)) {
+        for (const item of items.slice(0, 12)) {
           const li = document.createElement('li');
           const a = document.createElement('a');
           a.href = item.href;
@@ -80,10 +80,10 @@ const v = createHash('sha1').update(JSON.stringify(await catalogOf(base))).diges
           li.append(a);
           list.append(li);
         }
-        if (items.length > 6) {
+        if (items.length > 12) {
           const li = document.createElement('li');
           li.className = 'since-more';
-          li.textContent = `ほか${items.length - 6}件`;
+          li.textContent = `ほか${items.length - 12}件`;
           list.append(li);
         }
         const count = box.querySelector('[data-since-count]');

@@ -207,33 +207,60 @@
   content: '✓ ';
 }
 
-/* 前回来たときから増えたもの (filled by NewMarks; hidden on a first visit) */
+/* 前に来たときから、増えたもの (filled by NewMarks; hidden on a first visit): one line, and the names when asked. */
 .since-last {
-  margin-top: 32px;
-  padding: 18px 20px;
-  border-radius: 18px;
-  background: var(--hi-soft);
+  margin-bottom: 16px;
+  border-radius: var(--r-md);
+  background: var(--surface);
 }
 
-.since-last h2 {
-  margin: 0 0 10px;
-  font-size: var(--fs-base);
+.since-last[hidden] {
+  display: none;
 }
 
-.since-count {
-  margin-left: 6px;
-  font-family: var(--sans);
-  font-size: var(--fs-xs);
+.since-last summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 0 18px;
   font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.since-last summary::-webkit-details-marker {
+  display: none;
+}
+
+.since-last summary::after {
+  content: '＋';
   color: var(--muted);
 }
 
+.since-last[open] summary::after {
+  content: '−';
+}
+
+.since-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  margin-left: auto;
+  font-size: var(--fs-sm);
+}
+
+.since-count b {
+  font-size: var(--fs-xl);
+  line-height: 1;
+}
+
 .since-last ul {
+  padding: 0 18px 18px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin: 0;
-  padding: 0;
   list-style: none;
 }
 
@@ -241,7 +268,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: var(--r-pill);
   background: var(--bg);

@@ -174,13 +174,13 @@ const toolGroup = toolGroups(jstDay(new Date()))[0]!;
     }
   </section>
 
+  <details class="since-last" data-since-last hidden>
+    <summary>前に来たときから、増えたもの<span class="since-count"><b class="num" data-since-count></b>件</span></summary>
+    <ul></ul>
+  </details>
+
   <NanpunLink />
   <FavStrip games={games} />
-
-  <section class="since-last" data-since-last hidden aria-labelledby="since-last-title">
-    <h2 id="since-last-title">前回来たときから増えたもの <span class="since-count"><span data-since-count></span>件</span></h2>
-    <ul></ul>
-  </section>
 
   {/* The five doors of the header, in the same order (src/lib/doors.ts). */}
   <section class="home-section" id="games" aria-labelledby="home-games-title">
