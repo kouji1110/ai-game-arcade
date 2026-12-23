@@ -1,0 +1,60 @@
+<!-- トリビオ: 物干しのシーツが、海になる。学校の芝居の海は、二人用の青いシーツだった。波の下を、バスをのせた父の船が行く -->
+<style>
+body{--h:oklch(0.6 0.15 143);--d:oklch(0.36 0.09 143);background:#f3efe3;color:#14181a}
+h1{position:absolute;right:34px;top:34px;writing-mode:vertical-rl;font:900 78px/1 "Zen Kaku Gothic New";letter-spacing:.01em}
+p{position:absolute;right:38px;bottom:22px;text-align:right;font:900 19px/1.5 "Zen Kaku Gothic New";color:#f3efe3}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <filter id="cut" x="-.05" y="-.05" width="1.1" height="1.1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6"/></filter>
+    <filter id="ink" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 1.6 -.92"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="wood" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".006 .3" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 4 -2.200"/></filter>
+  </defs>
+  <g filter="url(#cut)">
+    <!-- 雪の山 -->
+    <path d="M-20 470L22 404 64 464 120 420 330 470 372 372 410 306 446 362 470 346 520 432 556 398 640 480V820H-20z" fill="#14181a"/>
+    <path d="M22 404L-6 450 8 444 18 464 30 442 42 456 50 450zM410 306L372 372 356 412 378 398 392 424 408 396 424 418 438 390 456 398 470 384 480 392 470 346 446 362zM556 398L532 428 548 422 558 440 572 424 590 432z" fill="#f3efe3" stroke="#14181a" stroke-width="7" stroke-linejoin="round"/>
+    <!-- 物干しのつな -->
+    <path d="M-20 78C60 118 250 134 346 112 400 98 440 50 474 -20" fill="none" stroke="#14181a" stroke-width="9"/>
+    <path id="sea" fill="var(--h)" stroke="#14181a" stroke-width="9" stroke-linejoin="round"/>
+    <g id="flow" fill="none" stroke-linecap="round"></g>
+    <g id="seam" fill="none"></g>
+    <g id="foam"></g>
+    <!-- 洗濯ばさみ -->
+    <g id="pegs"></g>
+    <!-- バスをのせた船 -->
+    <g id="boat"></g>
+  </g>
+  <rect width="600" height="800" filter="url(#wood)" opacity=".12"/>
+  <rect width="600" height="800" fill="#f3efe3" filter="url(#ink)" opacity=".5"/>
+</svg>
+<h1>トリビオ</h1><p>1980年<br>ボリビア</p>
+<script>
+const I='#14181a',P='#f3efe3';
+// シーツの芯の線と、はば。上で物干しにかかり、下でまわって、右で波になって、くずれる
+const K=[[206,120,292],[205,220,288],[202,330,272],[206,450,246],[232,570,218],[312,672,188],[424,690,166],[512,632,144],[536,540,124],[498,460,100],[438,438,84],[388,452,62],[362,492,26]];
+const cr=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
+const at=(u)=>{const n=K.length-1,f=Math.min(n-1e-6,Math.max(0,u*n)),i=Math.floor(f),t=f-i,q=[K[Math.max(0,i-1)],K[i],K[i+1],K[Math.min(n,i+2)]];return[0,1,2].map(j=>cr(q[0][j],q[1][j],q[2][j],q[3][j],t))};
+// s: -1 = 進む向きの左(波の外がわ)… 1 = 内がわ
+const pt=(u,s)=>{const a=at(u),b=at(Math.min(1,u+.004)),c=at(Math.max(0,u-.004)),dx=b[0]-c[0],dy=b[1]-c[1],l=Math.hypot(dx,dy)||1;return[a[0]+dy/l*a[2]/2*s,a[1]-dx/l*a[2]/2*s]};
+const f=(p)=>p[0].toFixed(1)+' '+p[1].toFixed(1);
+const run=(a,b,s,n=60)=>{const o=[];for(let i=0;i<=n;i++)o.push(f(pt(a+(b-a)*i/n,s)));return o};
+sea.setAttribute('d','M'+run(0,1,-1,90).join('L')+'L'+run(1,0,1,90).join('L')+'z');
+// 布のしわが、下へ行くと波のすじになる: [横の位置, はじまり, おわり, 太さ]
+let o='';
+const taper=(a,b,s,w)=>{const n=50,L=[],R=[];for(let i=0;i<=n;i++){const u=a+(b-a)*i/n,k=w/at(u)[2]*Math.sin(Math.PI*Math.min(1,.12+i/n*.88))**.7;L.push(f(pt(u,s-k)));R.unshift(f(pt(u,s+k)))}return'M'+L.concat(R).join('L')+'z'};
+[[-.84,.12,.92,9],[-.6,.02,.94,15],[-.34,.2,.96,10],[.3,.02,.95,13],[.58,.16,.93,10],[.84,.05,.9,11]].forEach(([s,a,b,w])=>{o+=`<path d="${taper(a,b,s,w)}" fill="var(--d)"/>`});
+[[-.72,.36,.8,6],[-.47,.46,.95,6],[-.2,.55,.9,5],[.17,.5,.93,6],[.44,.4,.86,6],[.71,.34,.8,6]].forEach(([s,a,b,w])=>{o+=`<path d="${taper(a,b,s,w)}" fill="${P}"/>`});
+flow.innerHTML=o;
+// まん中の、縫い目
+const st=run(.012,.62,-.02,80).join('L');
+seam.innerHTML=`<path d="M${st}" stroke="${I}" stroke-width="4"/>`+[-.085,.045].map(s=>`<path d="M${run(.012,.62,s,80).join('L')}" stroke="${P}" stroke-width="4.5" stroke-dasharray="9 8"/>`).join('');
+// 波の花: つめの形
+const claw=(x,y,a,k,flip=1)=>`<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a*57.3).toFixed(1)}) scale(${k} ${k*flip})" d="M-26 6C-26 -20 -8 -44 24 -46 40 -46 50 -36 48 -24 38 -34 24 -30 20 -16 32 -18 40 -10 38 0 28 -8 14 -4 12 10z"/>`;
+let cs='';[[.665,.5],[.71,.6],[.755,.56],[.8,.66],[.842,.58],[.882,.66],[.92,.56],[.955,.62]].forEach(([u,k])=>{const p=pt(u,-1),q=pt(Math.min(1,u+.01),-1);cs+=claw(p[0],p[1],Math.atan2(q[1]-p[1],q[0]-p[0])+(u>.9?-.25:0),k)});
+const e=at(1);cs+=claw(e[0]-8,e[1]+2,2.05,.62)+claw(e[0]+10,e[1]+4,1.55,.6)+claw(e[0]+26,e[1]-4,1.2,.5);
+foam.innerHTML=`<g fill="${P}" stroke="${I}" stroke-width="11" stroke-linejoin="round">${cs}</g><g fill="${P}">${cs}</g>`
+ +[[-14,52,7],[10,62,5],[-22,78,5]].map(([x,y,r])=>`<circle cx="${e[0]+x}" cy="${e[1]+y}" r="${r}" fill="${P}"/>`).join('');
+pegs.innerHTML=[[64,-6],[326,5]].map(([x,a])=>`<g transform="translate(${x} 122) rotate(${a})"><path d="M-15 -62H-3V48L-9 58 -17 48zM15 -62H3V48L9 58 17 48z" fill="${P}" stroke="${I}" stroke-width="6" stroke-linejoin="round"/><path d="M-19 -14H19" stroke="${I}" stroke-width="9"/></g>`).join('');
+boat.innerHTML=`<g transform="translate(424 592) rotate(-5) scale(.78)"><path d="M-92 0H92L70 34H-66z" fill="${P}" stroke="${I}" stroke-width="7" stroke-linejoin="round"/><path d="M-62 -66H54Q66 -66 68 -52L70 -4H-66V-60z" fill="${P}" stroke="${I}" stroke-width="7" stroke-linejoin="round"/><path d="M-54 -54H-32V-32H-54zM-24 -54H-2V-32H-24zM6 -54H28V-32H6zM38 -54H56L59 -32H38z" fill="${I}"/><circle cx="-38" cy="-2" r="11" fill="${I}"/><circle cx="42" cy="-2" r="11" fill="${I}"/></g>`;
+</script>

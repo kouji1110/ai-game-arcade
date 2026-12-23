@@ -36,6 +36,7 @@ export const MARKS: readonly MarkPlan[] = [
   { id: 'ravi-menon', age: 22, kind: 'freighter', label: '初めて乗る貨物船', word: 'ばら積み船' },
   { id: 'toma-kautu', age: 8, kind: 'palms', label: '祖父の島', word: '祖父の島' },
   { id: 'toma-kautu', age: 15, kind: 'hillHouse', label: '坂の途中の家', word: '坂の途中' },
+  { id: 'toribio-condori', age: 2, kind: 'busBoat', label: 'バスをのせて渡す船', word: 'バスを一台ずつのせて' },
 ];
 
 /** Least distance between two things, in years: their pictures and signs must not run together. */
@@ -442,6 +443,31 @@ const DRAW = {
     shape(ctx, [[150, -42], [236, -46], [218, -20], [166, -20]], l.shade(l.colour));
     return 356;
   },
+  busBoat: (ctx, l) => {
+    // A lake high in the mountains: snow behind, and a flat wooden boat that carries one bus.
+    const rock = l.shade('#6d7487');
+    shape(ctx, [[-300, -14], [-196, -196], [-150, -140], [-40, -286], [70, -150], [130, -214], [300, -14]], rock);
+    for (const [x, y, w] of [[-196, -196, 30], [-40, -286, 46], [130, -214, 34]] as const) {
+      shape(ctx, [[x, y], [x - w * 0.62, y + w * 1.05], [x - w * 0.2, y + w * 0.8], [x + w * 0.1, y + w * 1.25], [x + w * 0.4, y + w * 0.75], [x + w * 0.72, y + w * 0.9]], l.shade('#ffffff'));
+    }
+    water(ctx, 270, l);
+    ctx.save();
+    ctx.translate(Math.sin(l.t * 0.35) * 46, Math.sin(l.t * 1.2) * 3);
+    ctx.rotate(Math.sin(l.t * 0.8) * 0.018);
+    shape(ctx, [[-168, -52], [176, -52], [138, -12], [-142, -12]], l.shade('#9a7746'));
+    for (const y of [-41, -27]) line(ctx, [[-150, y], [154, y]], 3, l.shade('#6a4d3c'));
+    const c = l.shade(l.colour);
+    box(ctx, -116, -158, 226, 96, 12, c);
+    box(ctx, -116, -96, 226, 11, 2, l.shade('#fbf1dc'));
+    for (let i = 0; i < 5; i++) box(ctx, -104 + i * 42, -146, 34, 36, 4, l.shade(l.night > 0.2 ? '#ffe9a0' : '#cfe3ea'));
+    // Bundles on the roof, and the driver, who goes on steering.
+    for (const [x, w] of [[-92, 48], [-38, 34], [2, 52]] as const) box(ctx, x, -176, w, 20, 6, l.shade('#d3b45f'));
+    dot(ctx, 81, -127, 9, l.shade('#3a2f33'));
+    line(ctx, [[92 + Math.sin(l.t * 2) * 2, -120], [97 - Math.sin(l.t * 2) * 2, -110]], 4, l.shade('#3a2f33'));
+    for (const x of [-72, 64]) dot(ctx, x, -60, 16, l.shade('#2b2e42'));
+    ctx.restore();
+    return 292;
+  },
   hillHouse: (ctx, l) => {
     const green = l.shade('#6fae62');
     ctx.fillStyle = green;
@@ -464,7 +490,7 @@ const DRAW = {
 } satisfies Record<string, Draw>;
 
 /** Low things are drawn larger, or the people walking past would hide them. */
-const SIZE: Partial<Record<MarkKind, number>> = { eyeBoat: 1.45, tram: 1.2, cars: 1.2, dredger: 1.15 };
+const SIZE: Partial<Record<MarkKind, number>> = { eyeBoat: 1.45, tram: 1.2, cars: 1.2, dredger: 1.15, busBoat: 1.15 };
 
 /** Draws one with its foot at (0,0) and says how high it is. */
 export function drawMark(ctx: Ctx, kind: MarkKind, light: MarkLight): number {

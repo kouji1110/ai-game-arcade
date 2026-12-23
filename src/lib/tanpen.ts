@@ -1,5 +1,5 @@
 /**
- * 1編だけ読むなら (/lives/tanpen/): ten scenes of いくつもの一生 that stand by themselves, chosen out of 61
+ * 1編だけ読むなら (/lives/tanpen/): ten scenes of いくつもの一生 that stand by themselves, chosen out of 63
  * by an AI in the part of an editor. The order matters: 「先にふんだほう」 comes before 「電卓」 because a
  * mark in the first one changes how the end of the second reads. Do not tell that on any page.
  */
@@ -18,7 +18,7 @@ export const TANPEN: readonly Tanpen[] = [
   { slug: 'nguyen-thi-thu', age: 27, hook: '市場の店番を娘にまかせたら、朝7時に売り切れた。母は、まったく喜ばない。', before: 'トゥーは日本で溶接の仕事をしている。夏に三週間、ベトナムの村へ帰り、腰の悪い母のかわりに市場で魚を売った。語るのは、その母。' },
   { slug: 'mitsuhashi-yoko', age: 35, hook: '期限のすぎた本をめぐって、声の大きい男が、毎日4時ちょうどに図書館へ来る。', before: '' },
   { slug: 'sevim-arslan', age: 21, hook: '役所の結婚式。誓いの言葉のあいだ、机の下では、花嫁と花むこがもう戦っている。', before: 'トルコには、式で先に相手の足をふんだほうが家で強くなる、という言い伝えがある。花嫁のセヴィムは、言い合いに勝つと帳面の名前に丸をつける。相手は時計屋。' },
-  { slug: 'toma-kautu', age: 24, hook: '息子が撮ってきた柱の写真に、父は返事をしなかった。一年たって、そのわけを話しだす。', before: 'トマの一家は移住のくじに当たり、海面すれすれの低い島からニュージーランドへ移った。前の年、トマは島のいとこの家で、高潮の高さを刻んだ古い柱を撮ってきた。' },
+  { slug: 'toribio-condori', age: 23, hook: '海をなくした国から来た男に、競り人が、両手をひろげた幅の海を売りつける。', before: '2003年のブラジル。競り人のジルソンは日曜に白いバンを出し、縫い子たちを海へ運ぶ。みんな、海のない国ボリビアから来て、朝から夜中まで働いている。語るのは、ジルソン。' },
   { slug: 'gilson-amaral', age: 19, hook: 'でまかせで作った「前の持ち主」に会わせろと言われ、車の売り子は祖母を借りに行く。', before: '1996年、ブラジルのサンパウロ。ジルソンは19歳で、中古車の店の売り子をしている。' },
   { slug: 'iwanaga-teruyo', age: 40, hook: '別れる夫婦の家のものを、14歳の娘がノートに分けていく。6時のテレビまでに。', before: '1995年の大阪。照代は電話で注文を受ける仕事、夫の勝は自分のトラックで夜の道を走り、無線で仲間としゃべる。照代は夫の借金の保証人になっている。' },
   { slug: 'hanna-kowalska', age: 46, hook: '言葉がひとつも通じない店で、革の上着を値切る。使えるのは、顔と数字だけ。', before: '1991年。ポーランドの絵描きハンナは、隣のバシャさんに誘われて、バスでイスタンブールへ来た。革の上着を買って帰り、市で売るつもりでいる。' },

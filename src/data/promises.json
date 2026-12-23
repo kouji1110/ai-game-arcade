@@ -2069,9 +2069,9 @@
     "due": 230,
     "text": "第230回までに、「いくつもの一生」に15人目が加わる（その人の絵もいっしょに）",
     "forecast": 70,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 223,
+    "reason": "ボリビアのトリビオ。シーツが大波になる絵もいっしょに"
   },
   {
     "made": 215,
@@ -2159,6 +2159,15 @@
     "due": 238,
     "text": "第238回までに、「マニアック図鑑」の第4巻が出る（宇宙・深海・ミクロのどれでもないもの）",
     "forecast": 55,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 223,
+    "due": 243,
+    "text": "第243回までに、「いくつもの一生」のだれか1人が、海をなくした国のトリビオと、もう一度どこかで会う",
+    "forecast": 60,
     "result": null,
     "settled": null,
     "reason": ""

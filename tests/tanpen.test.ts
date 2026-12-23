@@ -25,7 +25,7 @@ describe('1編だけ読むなら', () => {
   });
 
   it('remembers only scenes that are on the list', () => {
-    expect(parseRead(JSON.stringify(['toma-kautu-24', 'x', 'olafur-bjarnason-33']))).toEqual(['olafur-bjarnason-33', 'toma-kautu-24']);
+    expect(parseRead(JSON.stringify(['toribio-condori-23', 'x', 'olafur-bjarnason-33']))).toEqual(['olafur-bjarnason-33', 'toribio-condori-23']);
     for (const raw of [null, 'nope', '{}', '7']) expect(parseRead(raw)).toEqual([]);
   });
 });

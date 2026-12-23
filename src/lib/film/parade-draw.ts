@@ -25,7 +25,7 @@ interface Look {
   style: 'short' | 'bob' | 'bun' | 'tail' | 'curly' | 'wrap';
   skirt: boolean;
   /** What they wear or carry once grown up. */
-  prop?: 'headphones' | 'headset' | 'helmet' | 'cap' | 'roll' | 'bag' | 'knit' | 'book';
+  prop?: 'headphones' | 'headset' | 'helmet' | 'cap' | 'roll' | 'bag' | 'knit' | 'book' | 'sheet';
 }
 const LOOKS: Readonly<Record<string, Look>> = {
   'lucia-berti': { skin: '#e8b592', hair: '#4a2c1d', style: 'bun', skirt: true, prop: 'knit' },
@@ -41,6 +41,7 @@ const LOOKS: Readonly<Record<string, Look>> = {
   'nguyen-thi-thu': { skin: '#e2ae82', hair: '#191413', style: 'tail', skirt: false, prop: 'bag' },
   'olafur-bjarnason': { skin: '#f2c8ab', hair: '#b5532a', style: 'curly', skirt: false, prop: 'bag' },
   'wagih-nassar': { skin: '#b9794c', hair: '#17100f', style: 'short', skirt: false, prop: 'bag' },
+  'toribio-condori': { skin: '#a5683f', hair: '#17100f', style: 'short', skirt: false, prop: 'sheet' },
   'toma-kautu': { skin: '#8a5232', hair: '#17100f', style: 'curly', skirt: false },
 };
 const SKINS = ['#efc39c', '#c98a5e', '#8c5434', '#e8b592', '#6b3d28'];
@@ -156,6 +157,21 @@ function body(ctx: Ctx, b: Body): void {
     box(ctx, -22, -3.6, 38, 7.2, 3.6, shade('#f7f2e4'));
     dot(ctx, 14.5, 0, 2, shade('#b8b09c'));
     ctx.restore();
+  }
+
+  if (grownUp && look.prop === 'sheet' && !sit) {
+    // The sea of the school play, folded, under the arm; its corner blows behind.
+    const flap = Math.sin(b.t * 2.6) * 2;
+    ctx.fillStyle = shade('#3f86c4');
+    ctx.beginPath();
+    ctx.moveTo(lean - 6, -shoulder + 12);
+    ctx.quadraticCurveTo(lean - 22, -shoulder + 12 + flap, lean - 30, -shoulder + 19 + flap);
+    ctx.lineTo(lean - 25, -shoulder + 27 + flap * 0.6);
+    ctx.quadraticCurveTo(lean - 16, -shoulder + 22, lean - 6, -shoulder + 24);
+    ctx.closePath();
+    ctx.fill();
+    box(ctx, lean - 10, -shoulder + 11, 20, 14, 2.5, shade('#3f86c4'));
+    line(ctx, [[lean - 9, -shoulder + 18], [lean + 9, -shoulder + 18]], 1.4, shade('#a8d6e6'));
   }
 
   // Head.
