@@ -58,6 +58,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'mystery:shimaiyu-no-yoru', min: 60, feel: 'solve', say: { minna: 'ちょうど3人なら、これ1本で。1人ずつ、ちがう秘密を持って話し合います。' } },
   // ---- 読むもの
   { ref: 'story:yoku-aru-goshitsumon', min: 5, feel: 'read', say: { hitori: '質問と答えを、上から順に読むだけ。急がずにどうぞ。' } },
+  { ref: 'story:otsuresama', min: 4, feel: 'read', say: { hitori: 'イブの迷子の受付の話です。後味は、よくありません。' } },
   { ref: 'story:sanpun-dake-rainen', min: 5, feel: 'read', say: { hitori: '駅の時計だけが、3分早く来年になります。' } },
   { ref: 'story:yomu-tabi-ni-ichigyou', min: 3, feel: 'read', say: { hitori: '13行の話を、13回読みます。読むたびに、別の話です。', futari: '1回読むごとに、いま何が起きているか言いあいます。', minna: '1人が声に出して読み、みんなで「どこが消えた？」を当てます。' } },
   { ref: 'story:juunikai-kara', min: 4, feel: 'read', say: { hitori: '12階から1階まで読んで、こんどは下から上へ。同じ文が、別の話になります。', futari: '1人がおりながら読み、もう1人が、のぼりながら読みます。' } },
