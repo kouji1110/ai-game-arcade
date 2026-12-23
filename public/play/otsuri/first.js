@@ -59,6 +59,18 @@
     r.appendChild(n);
     return r;
   }
+  function caption() {
+    const cap = V.el('div', 'crow cap');
+    cap.appendChild(V.el('span', 'cset out', '出した'));
+    cap.appendChild(V.el('span', 'arr'));
+    cap.appendChild(V.el('span', 'cset', '財布の小銭'));
+    return cap;
+  }
+  /** 遊び方の中の、60円の見本。 */
+  function example(box) {
+    box.textContent = '';
+    box.append(V.el('p', '', '60円を払うとき'), caption(), row(PLAIN, false), row(PUZZLE.answer, true));
+  }
   /** 払ったあと: 出したお金と、財布に残った小銭を、並べて見せる。返すのは { good, say } */
   function result(e, box) {
     tries++;
@@ -69,18 +81,14 @@
     box.textContent = '';
     box.className = 'verdict compare ' + (good ? 'g0' : 'calm');
     const head = V.el('div', 'vhead');
-    head.appendChild(V.el('strong', '', good ? '小銭が へった！' : '小銭が ふえた'));
+    head.appendChild(V.el('strong', '', good ? '小銭がへった！' : '小銭がふえた'));
     head.appendChild(V.el('span', 'cmove', before + '枚 → ' + e.coinsLeft + '枚'));
     box.appendChild(head);
-    const cap = V.el('div', 'crow cap');
-    cap.appendChild(V.el('span', 'cset out', '出した'));
-    cap.appendChild(V.el('span', 'arr'));
-    cap.appendChild(V.el('span', 'cset', '財布の小銭'));
-    box.appendChild(cap);
+    box.appendChild(caption());
     box.appendChild(row(PLAIN, false));
     if (good) {
       box.appendChild(row(PUZZLE.answer, true));
-      box.appendChild(V.el('p', 'goal', '小銭がいちばん減る払い方を、さがす'));
+      box.appendChild(V.el('p', 'goal', '小銭がいちばん減る払い方をさがす'));
     }
     return {
       good,
@@ -90,5 +98,5 @@
     };
   }
 
-  root.OtsuriFirst = { PUZZLE, start, step, result, line: () => line, hide: () => Hand.hide() };
+  root.OtsuriFirst = { PUZZLE, example, start, step, result, line: () => line, hide: () => Hand.hide() };
 })(window);

@@ -1,4 +1,4 @@
-/* ---------- ケーキを、5人で同じに切る ----------
+/* ---------- ケーキを5人で同じに切る ----------
  * Narrow: inputs, picture, how to cut. Wide: the picture stays on the left, everything else on the right.
  * Every selector starts with .ck; the SVG is made by src/scripts/cake-draw.ts.
  */

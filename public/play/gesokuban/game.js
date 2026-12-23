@@ -1,5 +1,5 @@
 import { SANS, blackboard, box, bubble, hall, label, meter, person, shelf } from './draw.js';
-import { ARRIVE_WAIT, AXIS_NAME, EVENTS, FEATURES, NIGHTS, TICKETS, bestLook, dark, habit, left, nightOf, open, press, step } from './logic.js';
+import { ARRIVE_WAIT, AXIS_NAME, EVENTS, EYE, FEATURES, NIGHTS, NUMS, TICKETS, bestLook, dark, habit, left, nightOf, open, press, sayHabit, step } from './logic.js';
 import { sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -67,6 +67,7 @@ let run = 0; // つづけて返せた数
 let cursor = -1;
 let closing = 0;
 let hint = '';
+let beat = 0; // 客が自分で入れたあと、見る間だけ時を止める
 
 const seedNow = () => Math.floor(Math.random() * 1e6) + 1;
 function set(i, seed = seedNow()) {
@@ -78,7 +79,7 @@ function set(i, seed = seedNow()) {
   pops = [];
   dim = 0;
   run = 0;
-  closing = 0;
+  closing = beat = 0;
   cursor = -1;
   hint = '';
   app.dataset.screen = 'play';
@@ -158,9 +159,16 @@ function hear(e) {
       break;
     case 'in':
       sfx.put();
-      reveal(i, { mode: 'in', g: e.g, shoe: e.g.shoe }, 0.95, e.chosen ? 1 : 0.6, false);
+      reveal(i, { mode: 'in', g: e.g, shoe: e.g.shoe }, e.chosen ? 0.95 : 1.9, 1, !e.chosen);
       movers.push({ g: e.g, kind: 'in', t: 0, life: 0.95 });
-      if (!e.chosen) pop(V.inX, V.floor - 214 * V.k, '自分で入れるよ', '#2c1420', 0);
+      looks[i].self = !e.chosen;
+      if (!e.chosen) {
+        beat = 1.3;
+        looks[i].shake = 0.7;
+      }
+      break;
+    case 'eye':
+      sfx.eye();
       break;
     case 'up':
       sway = 1;
@@ -222,7 +230,8 @@ function frame(now) {
   const stop = !$('sheet').hidden;
   if (on && !stop) {
     const was = dark(w);
-    step(w, dt);
+    if (beat > 0) beat -= dt;
+    else step(w, dt);
     drain();
     if (dark(w) !== was) (was ? sfx.light : sfx.dark)();
     if (closing > 0 && (closing -= dt) <= 0) result();
@@ -261,10 +270,12 @@ function paint() {
   let help = '';
   if (on && no === 0 && !w.over) {
     if (hint) help = hint;
+    else if (w.arrival?.eye) help = 'ほかの箱を押せば、まだ間に合う';
     else if (w.queue.length && w.done < 2) help = 'この人の靴を入れた箱は？';
     else if (w.arrival && w.log.length < 2) help = '札のある箱を押すと、しまえます';
     if (w.log.length > 1) hint = '';
   }
+  if (beat > 0 && w.log.length) help = `待ちきれずに、${NUMS[w.log.at(-1).box.n]}番へ入れた`;
   c.save();
   c.beginPath();
   c.rect(0, 0, stage.w, stage.h);
@@ -315,7 +326,8 @@ function paint() {
   }
   const say = 15 * clamp(k, 0.95, 1.15);
   const up = floor - 206 * k;
-  if (w.arrival && w.arrival.t > 0.3) bubble(c, 'これ、お願い', V.inX, up, say, { max: stage.w });
+  if (w.arrival?.eye) bubble(c, `じゃあ、${NUMS[w.arrival.eye.n]}番に入れるよ`, V.inX, up, say, { max: stage.w, fill: '#ff5a3c', color: '#ffffff' });
+  else if (w.arrival && w.arrival.t > 0.3) bubble(c, 'これ、お願い', V.inX, up, say, { max: stage.w });
   const gone = movers.find((m) => m.kind !== 'in' && m.t < 0.8);
   if (gone) bubble(c, gone.kind === 'ok' ? 'ありがとう' : 'もういい！', V.outX[0], up, say, { max: stage.w, fill: gone.kind === 'ok' ? '#ffffff' : '#ff5a3c', color: gone.kind === 'ok' ? '#2c1420' : '#ffffff' });
   else if (w.queue.length) bubble(c, 'わたしの靴は？', V.outX[0], up, say, { max: stage.w, fill: '#ffe500' });
@@ -326,7 +338,9 @@ function paint() {
   c.fillStyle = '#26101d';
   c.fillRect(cab.x - 5, cab.y - 6, cab.cw * 4 + 10, cab.ch * rows + 12);
   const call = !!w.arrival && on;
-  w.boxes.forEach((b, i) => box(c, { ...rectOf(i), ...looks[i], full: !!b.who, cursor: cursor === i }, { call, t: clock, dark: dkk > 0.5 }));
+  const eye = on && w.arrival?.eye;
+  const near = eye ? Math.min(1, 1 - w.arrival.left / EYE) : 0;
+  w.boxes.forEach((b, i) => box(c, { ...rectOf(i), ...looks[i], full: !!b.who, self: !!b.who && looks[i].self, cursor: cursor === i, eye: b === eye ? Math.max(0.02, near) : 0, eyeShoe: w.arrival?.g.shoe }, { call, t: clock, dark: dkk > 0.5 }));
   if (dim > 0.02) {
     c.fillStyle = `rgba(12,9,30,${dim * 0.45})`;
     c.fillRect(cab.x - 5, cab.y - 6, cab.cw * 4 + 10, cab.ch * rows + 12);
@@ -348,14 +362,8 @@ let last = null;
 function summary() {
   const h = habit(w.log, w.night.boxes);
   const look = bestLook(w.back, w.night);
-  let mine;
-  let why = '';
-  if (h.kind === 'rule') {
-    mine = `${h.rules.map((r) => `${FEATURES[r.feature]}で${AXIS_NAME[r.axis]}`).join('、')}を分けていた`;
-    why = h.rules[0].ex;
-  } else if (h.kind === 'order') mine = '来た順に、はしから入れていた';
-  else if (h.kind === 'few') mine = 'まだ、分からない'; // 6人よりあとまで続くと、決まりが見えてくる
-  else mine = '決まりは、見つからなかった';
+  const mine = sayHabit(h);
+  let why = h.kind === 'rule' || h.kind === 'near' ? h.rules[0].ex : '';
   if (h.kind === 'none') why = w.misses + w.late <= 1 ? 'ぜんぶ、覚えていたんですか。' : '目印を1つ決めると、思い出せなくても当てられます。';
   let tipLine = '';
   if (look && new Set(w.back.map((b) => b.g.id)).size >= 5) {
@@ -386,8 +394,7 @@ function result() {
   $('card').className = 'result';
   $('card').innerHTML = `<h2 id="cardTitle">${head}</h2>
     <canvas id="map" role="img" aria-label="どの箱に、だれの靴をしまったかの絵"></canvas>
-    <p class="day">あなたのしまい方</p>
-    <p class="mine"><em>${s.mine}</em></p>
+    <div class="plate"><p class="day">今夜のしまい方</p><p class="mine">${s.mine}</p></div>
     ${s.why ? `<p class="why">${s.why}</p>` : ''}
     ${s.tipLine ? `<p class="why">${s.tipLine}</p>` : ''}
     <div class="row"><button class="btn ${w.won && next ? '' : 'main'}" data-do="again">もう一度</button>${next ? `<button class="btn ${w.won ? 'main' : ''}" data-do="next">${nightOf(no + 1).name}へ</button>` : ''}</div>`;
@@ -408,6 +415,15 @@ function result() {
   $('live').textContent = `${head}。${s.mine}`;
   send();
 }
+/** 送る絵の右に、大きく書く。1行ずつ */
+function habitLines({ kind, rules }) {
+  const SIGN = { coat: ['服の色で'], head: ['かぶりもので'], item: ['持ちもので'], hat: ['かぶりものの', 'あるなしで'], bag: ['持ちものの', 'あるなしで'], shoe: ['靴の種類で'] };
+  if (kind === 'rule') return [...rules.flatMap((r) => [...SIGN[r.feature], `${AXIS_NAME[r.axis]}を`]), '分ける'];
+  if (kind === 'near') return [{ coat: '同じ色の服を', head: '同じかぶりものを', item: '同じ持ちものを', shoe: '同じ靴を' }[rules[0].feature], '近くに', '集める'];
+  if (kind === 'one') return [...rules[0].ex.replace('は、', 'は、|').split('|'), 'に決める'];
+  if (kind === 'empty') return [`${rules[0].ex}を`, '使わない'];
+  return { order: ['来た順に', '左上から'], down: ['来た順に', '左の列から'], back: ['来た順に', '右下から'], next: ['前の人の', 'となりへ'], few: ['まだ', '分からない'], none: ['決まりは', '読みとれず'] }[kind];
+}
 /** 送る絵: 自分のしまい方が、そのまま写った下駄箱。 */
 function photo() {
   const m = document.createElement('canvas');
@@ -419,8 +435,8 @@ function photo() {
   shelf(c, 34, 34, 760, 732, w.night.boxes, w.log);
   const x = 1036;
   label(c, 'わたしのしまい方', x, 110, 40, '#62294a');
-  const lines = last.h.kind === 'rule' ? last.h.rules.flatMap((r) => [`${FEATURES[r.feature]}で`, { row: '段を', col: '列を', half: '左右を' }[r.axis]]).concat('分ける') : { order: ['来た順に', 'はしから'], none: ['決まりは', '……ない'], few: ['まだ', '分からない'] }[last.h.kind];
-  const size = lines.length > 4 ? 66 : 80;
+  const lines = habitLines(last.h);
+  const size = Math.min(lines.length > 4 ? 62 : 80, 416 / Math.max(...lines.map((l) => l.length)));
   lines.forEach((l, i) => label(c, l, x, 200 + size * 0.6 + i * size * 1.22, size, '#2c1420'));
   c.fillStyle = '#ffe500';
   c.fillRect(824, 640, 424, 110);
@@ -429,7 +445,7 @@ function photo() {
 }
 function send() {
   if (parent === window) return;
-  const text = `下足番「${w.night.name}」${last.won ? `${w.night.n}人に靴を返した・${last.bad ? `まちがい${last.bad}回` : 'まちがいなし'}` : `${w.done}人めで店じまい`}\nわたしのしまい方: ${last.mine}${last.h.kind === 'rule' && last.why ? `\n${last.why}` : ''}`;
+  const text = `下足番「${w.night.name}」${last.won ? `${w.night.n}人に靴を返した・${last.bad ? `まちがい${last.bad}回` : 'まちがいなし'}` : `${w.done}人めで店じまい`}\nわたしのしまい方: ${last.mine}${last.h.rules.length && last.why ? `\n${last.why}` : ''}`;
   let image;
   try {
     image = photo();

@@ -3,14 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark" />
     <title>席替え</title>
+    <link rel="preload" href="chalk.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="play.css" />
     <link rel="stylesheet" href="title.css" />
     <script src="phrase.js" defer></script>
   </head>
   <body>
+    <canvas id="slate" aria-hidden="true"></canvas>
     <div id="app" data-screen="title">
       <!-- タイトル -->
       <section class="screen poster hung" id="title" aria-label="タイトル" style="--sheet: #285843; --sheet-ink: #ffffff">
@@ -67,7 +69,7 @@
         <p class="coach" id="coach" hidden></p>
 
         <div class="room" id="room">
-          <div class="board" aria-hidden="true"><span id="boardText">黒板</span><i></i><i class="y"></i></div>
+          <div class="board" aria-hidden="true"><span id="boardText">黒板</span></div>
           <div class="room-mid">
             <div class="side win" aria-hidden="true"><span>窓</span></div>
             <div class="seats" id="seats"></div>
@@ -88,15 +90,15 @@
 
         <footer class="actions" id="actions">
           <button class="mini" id="btnUndo">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4.5 9l4 4" /><path d="M5 9h8.5a5 5 0 0 1 0 10H9" /></svg>
+            <i class="stub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4.5 9l4 4" /><path d="M5 9h8.5a5 5 0 0 1 0 10H9" /></svg></i>
             <span>もどす</span>
           </button>
           <button class="mini" id="btnReset">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12a6.5 6.5 0 1 0 2-4.7" /><path d="M5 4.5v3.5h3.5" /></svg>
+            <i class="duster"></i>
             <span>最初から</span>
           </button>
           <button class="mini" id="btnHint">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5h6M10 20.5h4" /><path d="M12 3.5a5.5 5.5 0 0 0-3.3 9.9c.5.4.8 1 .8 1.6h5c0-.6.3-1.2.8-1.6A5.5 5.5 0 0 0 12 3.5z" /></svg>
+            <i class="stub y"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5h6M10 20.5h4" /><path d="M12 3.5a5.5 5.5 0 0 0-3.3 9.9c.5.4.8 1 .8 1.6h5c0-.6.3-1.2.8-1.6A5.5 5.5 0 0 0 12 3.5z" /></svg></i>
             <span>教えて</span>
           </button>
           <button class="decide" id="btnDecide"><span id="decideText">これで決める</span><small id="decideSub"></small></button>
@@ -112,6 +114,7 @@
     </div>
 
     <script src="logic.js"></script>
+    <script src="slate.js"></script>
     <script src="kit.js"></script>
     <script src="sheets.js"></script>
     <script src="input.js"></script>

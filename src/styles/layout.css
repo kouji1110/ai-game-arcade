@@ -611,6 +611,12 @@ html[data-text='large'] .live-next {
   text-decoration-thickness: 2px;
 }
 
+.site-footer .footer-note {
+  --surface: #22252d;
+  max-width: 760px;
+  background: none;
+}
+
 .footer-end {
   display: flex;
   flex-wrap: wrap;

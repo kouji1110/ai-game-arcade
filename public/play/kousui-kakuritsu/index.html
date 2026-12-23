@@ -3,14 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark" />
     <title>降水確率</title>
+    <link rel="preload" href="suuji.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="kaku.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="title.css" />
     <script src="phrase.js" defer></script>
   </head>
   <body>
     <div id="app" data-screen="title">
+      <!-- 夜の地面の波もん。降った朝だけ、ひろがる -->
+      <div id="rings" aria-hidden="true"></div>
       <!-- タイトル -->
       <section class="screen poster hung" id="title" aria-label="タイトル" style="--sheet: #0c1534; --sheet-ink: #ffffff">
         <div class="poster-head">
@@ -48,28 +52,27 @@
         <div class="scene" id="scene" aria-hidden="true"></div>
         <ul class="signs" id="signs" aria-label="今夜気づいたこと"></ul>
 
-        <!-- 夕方: 予報を決める -->
-        <div class="panel" id="evening">
+        <!-- 傘が、そのまま目もり。夕方は%を決め、あくる朝は答えを見る -->
+        <div class="panel" id="panel">
           <p class="lead" id="lead" role="status" hidden></p>
-          <div class="dial">
-            <button class="step" id="minus" aria-label="10%下げる">−</button>
-            <output id="pct" aria-live="polite">50<small>%</small></output>
-            <button class="step" id="plus" aria-label="10%上げる">＋</button>
+          <p class="verdict" id="verdict" role="status" hidden></p>
+          <div class="kasa" id="kasa">
+            <div class="scale" id="scale" role="slider" tabindex="0" aria-label="降水確率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><canvas id="umbrella" aria-hidden="true"></canvas></div>
+            <output class="hub" id="hub" aria-live="polite"><b id="pct"></b></output>
+            <div class="evening" id="evening">
+              <p class="if dry"><span>降らなければ</span><b id="ifDry"></b></p>
+              <p class="if wet"><span>降れば</span><b id="ifWet"></b></p>
+              <button class="step" id="minus" aria-label="10%下げる">−</button>
+              <button class="step" id="plus" aria-label="10%上げる">＋</button>
+            </div>
+            <div class="nums" id="morning" hidden>
+              <p class="mine"><span>あなた</span><b id="mineP"></b><i id="mineS"></i></p>
+              <p class="calc"><span>計算すると</span><b id="calcP"></b><i id="calcS"></i></p>
+            </div>
           </div>
-          <div class="scale" id="scale" role="slider" tabindex="0" aria-label="降水確率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
-          <p class="ifs" id="ifs"></p>
+          <p class="voice" id="voice" hidden></p>
           <button class="go" id="send">この%で放送する</button>
-        </div>
-
-        <!-- あくる朝: 答え -->
-        <div class="panel" id="morning" hidden>
-          <p class="verdict" id="verdict" role="status"></p>
-          <div class="nums">
-            <div><span>あなた</span><b id="mineP"></b><i id="mineS"></i></div>
-            <div><span>しるしから計算すると</span><b id="calcP"></b><i id="calcS"></i></div>
-          </div>
-          <p class="voice" id="voice"></p>
-          <button class="go" id="next">次の夕方へ</button>
+          <button class="go" id="next" hidden>次の夕方へ</button>
         </div>
       </section>
 

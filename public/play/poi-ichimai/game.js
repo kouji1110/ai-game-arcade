@@ -1,5 +1,5 @@
 import { BRUSH, INK, P, PAPER, RED, STAMP, SUMI, WATER, arrow, bowl, burst, canvasOf, cracks, fish, newSheet, newWater, outline, poi as drawPoi, poiShade, prepare, tag, water } from './draw.js';
-import { N, R, UNCLE, above, fishShare, habit, hint, isBig, kanji, open, scoop, skin, step, stop, tip, uncle } from './logic.js';
+import { N, R, UNCLE, above, fishShare, hint, isBig, kanji, open, scoop, seenBy, skin, step, stop, tip, uncle } from './logic.js';
 import { hush, sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -190,7 +190,8 @@ function hear(e) {
       const v = rand(40, 170);
       drops.push({ x: e.f.x + Math.cos(a) * 22, y: e.f.y + Math.sin(a) * 14, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 70, t: 0, life: rand(0.7, 1.3), r: rand(3, 8), c: i % 3 ? PAPER : '#d3e9ee', scrap: rand(0, 6) });
     }
-    say(WHY[e.f.why] + (g.lost === 1 ? '\nのこった紙で、まだすくえる' : ''), 2.6, 1.1);
+    // 1回めは、しぶき。2回めは、たるみ。どちらも、いま目の前で起きたこと
+    say(WHY[e.f.why] + ['', '\nしぶきで、まわりもぬれた', '\n穴のぶん、紙ぜんぶがたるんだ'][g.lost] ?? '', 2.8, 1.1);
   } else if (e.k === 'leap') {
     const q = g.got.find((o) => o.look === e.f.look) ?? { kind: e.f.kind };
     flies.push({ f: { ...e.f }, q, x: e.f.x, y: e.f.y, t: 0 });
@@ -634,6 +635,7 @@ function last(c) {
 }
 
 /* ---- 終わったとき ---- */
+const ROPE = '#c79a55';
 const REDO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1" /><path d="M17.4 2.8v4.6h-4.6" /></svg>';
 function finish() {
   mode = 'end';
@@ -651,13 +653,16 @@ function finish() {
     save.plays++;
     save.best = Math.max(save.best, n);
     keep();
-    ended = { n, better: better && !first, best: save.best, h: habit(g), share: fishShare(g) };
-    const { h } = ended;
-    $('end').innerHTML = `<div class="note">
-      <h2 id="endTitle"><b>${kanji(n)}匹</b><em>${ended.better ? 'いままでで、いちばん' : first ? 'はじめての1枚' : `いちばんは${save.best}匹`}<br />おじさんの1枚は ${UNCLE}匹</em></h2>
-      <p class="uncle">おじさん「${uncle(n)}」</p>
-      ${h ? `<p class="mine">あなたは、<em>${h.name}</em></p><p class="why">${h.why}。紙の${ended.share}％が、金魚になった。</p>` : ''}
-      <p class="tip">${tip(g)}</p></div>
+    ended = { n, better: better && !first, best: save.best, share: fishShare(g), told: seenBy(g) ?? uncle(n) };
+    const strip = (label, text, cls = '') => `<p class="${cls}">${label ? `<small>${label}</small>` : ''}${text}</p>`;
+    // 夜店の短冊: 数、やぶった回数、おじさんの数、いちばん
+    $('end').innerHTML = `<div class="strips">
+        <h2 id="endTitle">${kanji(n)}匹</h2>
+        ${strip('やぶれ', g.lost ? `${kanji(g.lost)}回` : 'なし', g.lost ? 'red' : '')}
+        ${strip('おじさん', `${kanji(UNCLE)}匹`)}
+        ${first ? '' : ended.better ? strip('', '新記録', 'red') : strip('いちばん', `${kanji(save.best)}匹`)}
+      </div>
+      <div class="told"><b>おじさん「${ended.told}」</b><span>${tip(g)}</span></div>
       <div class="row"><button class="btn main" data-do="again">もう1枚</button><button class="btn" data-do="home">おわる</button></div>`;
     $('live').textContent = `${n}匹`;
     send();
@@ -680,29 +685,32 @@ function photo() {
   poiShade(c, sheet, 0, 0, 0.4, false);
   drawPoi(c, sheet, 0, 0, 0, { grip: false });
   c.restore();
-  // 右に、墨の字で数
-  c.fillStyle = PAPER;
-  c.beginPath();
-  c.roundRect(880, 70, 330, 660, 46);
-  c.fill();
-  c.fillStyle = INK;
-  c.textAlign = 'center';
+  // 右に、夜店の短冊
+  c.fillStyle = ROPE;
+  c.fillRect(846, 64, 434, 7);
+  const strip = (x, y, w, h, text, size, color = INK, tilt = 0) => {
+    c.save();
+    c.translate(x, y);
+    c.rotate(tilt);
+    c.fillStyle = PAPER;
+    c.fillRect(-w / 2, 0, w, h);
+    c.fillStyle = color;
+    c.fillRect(-w / 2, 0, w, 12);
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.font = `400 ${size}px ${BRUSH}`;
+    [...text].forEach((ch, i, l) => c.fillText(ch, 0, h / 2 + 6 + (i - (l.length - 1) / 2) * size * 1.02));
+    c.restore();
+  };
   const t = `${kanji(ended.n)}匹`;
-  const size = Math.min(200, 456 / t.length);
-  c.font = `400 ${size}px ${BRUSH}`;
-  c.textBaseline = 'middle';
-  [...t].forEach((ch, i) => c.fillText(ch, 1045, 330 + (i - (t.length - 1) / 2) * size * 1.02));
-  const SANS = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI",Meiryo,sans-serif';
-  c.font = `900 30px ${SANS}`;
-  const name = ended.h?.name ?? '1匹も、とれなかった人';
-  const cutAt = name.length > 9 ? name.indexOf('、') + 1 || Math.ceil(name.length / 2) : 0;
-  (cutAt ? [name.slice(0, cutAt), name.slice(cutAt)] : [name]).forEach((l, i, a) => c.fillText(l, 1045, 650 + (i - (a.length - 1) / 2) * 40, 300));
+  strip(960, 66, 210, 650, t, Math.min(196, 580 / t.length), INK, 0.012);
+  strip(1160, 66, 104, 470, g.lost ? `やぶれ${kanji(g.lost)}回` : 'やぶれなし', 74, g.lost ? RED : INK, -0.02);
   return q.toDataURL('image/jpeg', 0.86);
 }
 function send() {
   if (parent === window) return;
-  const { n, h, share } = ended;
-  const text = `ポイ一枚 紙1枚で、${n}匹${g.lost ? `（やぶいたのは${g.lost}回）` : '（一度もやぶらず）'}\n${h ? `わたしは「${h.name}」。紙の${share}％が、金魚になった` : 'おじさん「ざんねん賞に、1匹あげるよ」'}`;
+  const { n, share, told } = ended;
+  const text = `ポイ一枚 紙1枚で、${n}匹${g.lost ? `（やぶいたのは${g.lost}回）` : '（一度もやぶらず）'}\n${n ? `紙の${share}％が、金魚の形にぬれた\n` : ''}おじさん「${told}」`;
   let image;
   try {
     image = photo();

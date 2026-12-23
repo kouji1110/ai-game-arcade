@@ -7,7 +7,7 @@
 export const W = 300;
 export const L = 450;
 export const DT = 1 / 120;
-export const SOAPS = 3;
+export const SOAPS = 3; // ためせる石けんの数。1個ごとに、みんな立って、はじめから
 export const PULL_MAX = 100;
 
 /** だれが、どれだけ重いか。count: false の人は、数に入らない。 */
@@ -28,8 +28,11 @@ const FAN = [[1, 0], [H3, 0.5], [0.5, H3], [0, 1], [-0.5, H3], [-H3, 0.5], [-1, 
 
 const inRect = (b, x, y) => x > b[0] && x < b[0] + b[2] && y > b[1] && y < b[1] + b[3];
 
-/** 銭湯のデータから、遊ぶ1回ぶんの床を作る。 */
-export function open(bath) {
+/** 目標: 1個で何人すべらせるか。真下にはじくだけ・でたらめでは、なかなか届かない数。 */
+export const goalOf = (bath) => bath.goal ?? Math.ceil(bath.people.length * 0.8);
+
+/** 銭湯のデータから、石けん1個ぶんの床を作る。turn: 何個めか（カメの部長は、1個ごとに動いている） */
+export function open(bath, turn = 0) {
   let id = 0;
   return {
     bath,
@@ -49,14 +52,14 @@ export function open(bath) {
     fallen: 0,
     chain: 0,
     busy: false,
-    kame: bath.kame ? 0 : -1,
+    kame: bath.kame ? turn : -1,
   };
 }
 
 export const total = (w) => w.people.length;
 export const kameAt = (w) => (w.kame < 0 ? null : w.bath.kame[w.kame % w.bath.kame.length]);
-export const canShoot = (w) => !w.busy && w.shots.length < SOAPS && w.fallen < w.people.length;
-export const over = (w) => !w.busy && (w.fallen >= w.people.length || w.shots.length >= SOAPS);
+export const canShoot = (w) => !w.busy && !w.shots.length;
+export const over = (w) => !w.busy && w.shots.length > 0;
 
 /** 引いた向き（画面の点を -100〜100 の整数にしたもの）の、逆へはじく。 */
 export function shoot(w, dx, dy) {
@@ -159,11 +162,12 @@ function walls(w, b, e) {
   return hit;
 }
 
-function slow(w, b, a) {
+/** dry: 長く走りつづけたものは、もうシャンプーで速くならない（しきりのあいだで、いつまでも往復しないように） */
+function slow(w, b, a, dry) {
   const v = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
   let k = 1;
   for (const m of w.bath.mats || []) if (inRect(m, b.x, b.y)) k = 4.5;
-  for (const m of w.bath.awa || []) {
+  if (!dry) for (const m of w.bath.awa || []) {
     const dx = b.x - m[0];
     const dy = b.y - m[1];
     if (dx * dx + dy * dy < m[2] * m[2]) k = -0.9; // シャンプーの上では、かえって速くなる
@@ -266,7 +270,7 @@ export function step(w) {
     if (!s.live) continue;
     // だれにも会わないまま走りつづける石けんは、だんだん早く止まる
     s.lone += DT;
-    const v = slow(w, s, s.lone > 2.2 ? DRAG.soap * 2.4 : DRAG.soap);
+    const v = slow(w, s, s.lone > 2.2 ? DRAG.soap * 2.4 : DRAG.soap, s.lone > 4);
     if (v === 0) {
       s.live = false;
       w.events.push({ k: 'soapstop', x: s.x, y: s.y });
@@ -318,7 +322,8 @@ export function step(w) {
   for (const o of w.okes) {
     if (!o.live) continue;
     if (o.vx === 0 && o.vy === 0) continue;
-    if (slow(w, o, DRAG.oke) === 0) continue;
+    o.ran = (o.ran || 0) + DT;
+    if (slow(w, o, DRAG.oke, o.ran > 4) === 0) continue;
     moving = true;
     if (walls(w, o, 0.72) > 45) w.events.push({ k: 'okewall', x: o.x, y: o.y });
     if (inTub(w, o.x, o.y)) {
@@ -330,7 +335,7 @@ export function step(w) {
   // すべっている人
   for (const p of w.people) {
     if (p.st !== 'slide') continue;
-    if (slow(w, p, DRAG.person) === 0) {
+    if (slow(w, p, DRAG.person, w.t - p.at > 600) === 0) {
       p.st = 'down';
       w.events.push({ k: 'stop', p, x: p.x, y: p.y });
       continue;
@@ -450,8 +455,6 @@ export function step(w) {
   if (w.busy && !moving && w.okes.every((o) => !o.live || (o.vx === 0 && o.vy === 0)) && !w.people.some((p) => p.st === 'slide')) {
     w.busy = false;
     w.soaps = w.soaps.filter((s) => s.live);
-    // カメの部長は、だれも見ていないあいだに動く
-    if (w.kame >= 0) w.kame++;
     w.events.push({ k: 'settle' });
   }
 }
@@ -471,17 +474,12 @@ function burst(w, q, b, keep) {
   b.vy *= keep;
 }
 
-/** 打った記録から、終わりまでを通して計算する（AIがさがすときと、検査で使う）。 */
-export function run(bath, shots, limit = 120 * 60) {
-  const w = open(bath);
-  let i = 0;
-  while (w.t < limit) {
-    if (i < shots.length && w.t >= shots[i].t && canShoot(w)) {
-      shoot(w, shots[i].dx, shots[i].dy);
-      i++;
-    }
+/** 石けん1個を、はじいてから止まるまで通して計算する（AIがさがすときと、検査で使う）。 */
+export function run(bath, shot, limit = 120 * 60, turn = 0) {
+  const w = open(bath, turn);
+  while (w.t < limit && !over(w)) {
+    if (w.t >= shot.t && canShoot(w)) shoot(w, shot.dx, shot.dy);
     step(w);
-    if (!w.busy && (i >= shots.length || over(w))) break;
   }
   return w;
 }

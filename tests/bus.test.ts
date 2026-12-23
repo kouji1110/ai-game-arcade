@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { SEATS, aboard, lineAt, scriptOf, tripsOf } from '../src/lib/bus/lap';
 import { DRAWN } from '../src/lib/bus/people';
 import { MEET, RIDERS } from '../src/lib/bus/riders';
-import { LAP, LEG, STAND, STOPS, busAt, mapAt, placesAt, stopOf } from '../src/lib/bus/route';
+import { mapAt } from '../src/lib/bus/on-map';
+import { LAP, LEG, STAND, STOPS, busAt, placesAt, stopOf } from '../src/lib/bus/route';
 import { blockAt, measure } from '../src/lib/bus/street';
 import { PLACES } from '../src/lib/machi';
 
