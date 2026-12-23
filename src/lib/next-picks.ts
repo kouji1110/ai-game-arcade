@@ -26,6 +26,7 @@ export const CURATED: Record<Ref, Ref[]> = {
   'tool:otoshidama': ['tool:nenga', 'tool:warikan', 'game:otsuri'],
   'tool:kagu': ['tool:gyakusan', 'tool:warikan', 'game:jubako-zume'],
   'tool:tegami': ['game:tateyomi', 'tool:tsumetaku-mienai', 'tool:nenga'],
+  'tool:hatsuhinode': ['tool:nenga', 'game:ganjitsu-ichimai', 'art:jimen-no-danmen'],
   'game:tateyomi': ['tool:tegami', 'game:mannaka-no-ji', 'story:jimaku-wa-jidou'],
   'tool:tsutsumi': ['tool:otoshidama', 'tool:nenga', 'game:jubako-zume'],
   'tool:futon': ['tool:otoshidama', 'game:kotatsu-kara', 'game:mofu-no-toriai'],

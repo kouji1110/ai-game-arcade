@@ -109,6 +109,14 @@ export const TOOLS: Tool[] = [
     draft: false,
     aiTools: ['Claude Opus 5.6'],
   },
+  {
+    slug: 'hatsuhinode',
+    title: '初日の出を、2回見る',
+    summary: '立って見て、すぐねころぶと、太陽はもう一度のぼります。その7秒を画面でためせます。あなたの町の初日の出の時刻と、出てくる方角も分かります。',
+    publishedAt: '2026-12-23T12:40:00+09:00',
+    draft: false,
+    aiTools: ['Claude Opus 5.6'],
+  },
 ];
 
 /** 下書きをのぞき、新しい順（同じ日はタイトル順）。新しい配列を返す。 */

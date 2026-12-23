@@ -161,6 +161,8 @@ export function showsOf(ymd: string, guide: Guide): Show[] {
   if (FULL_MOONS.includes(ymd)) out.push({ min: at(17), len: 420, ch: 'sky', title: '今夜は満月', note: 'これは、ほんとうの空の話。晴れていたら、外で', pick: true });
   if (ymd === '2026-12-30') out.push({ min: at(9), len: 360, ch: 'sky', title: '銀行の窓口は、年内はこの日まで', note: 'お年玉の新札は、何枚いる？', href: `${base}tools/otoshidama/`, pick: true });
   if (ymd === '2026-12-31') out.push({ min: at(23, 45), len: 15, ch: 'play', title: 'みんなでつく除夜の鐘', note: '1人1回から。あなたの1回で、だれかの煩悩が消える', href: `${base}kane/`, pick: true });
+  // First light reaches Minamitorishima at 5:27 and Yonaguni at 7:31 (morningOf in hinode.ts).
+  if (ymd === '2027-01-01') out.push({ min: at(5, 27), len: 125, ch: 'sky', title: '初日の出が、日本を通りすぎる', note: '南鳥島から与那国島まで2時間。いまどこまで来たかを、地図で', href: `${base}tools/hatsuhinode/`, pick: true, mark: '生' });
   if (ymd === '2027-01-01') out.push({ min: 0, len: 1440, ch: 'sky', title: '2027年、ひつじ年', note: '羊2027匹の中から、1匹をさがす年賀状', href: `${base}tools/nenga/`, pick: true });
 
   return out.toSorted((a, b) => a.min - b.min || Number(!!b.pick) - Number(!!a.pick));

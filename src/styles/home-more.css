@@ -229,3 +229,44 @@
     font-size: var(--fs-2xl);
   }
 }
+
+/* Phones, once more (2026-12-23): a card that is one link needs one button, beside its label.
+   Who a life belongs to is told on its own page, and the promise is voted on in the log. */
+@media (max-width: 640px) {
+  .home-lives .tl-q,
+  .home-lives .tl-desc,
+  .home-lives .tl-go .btn-quiet,
+  .ai-bet,
+  .home-section .uso-link-text > span:not(.uso-kind, .btn) {
+    display: none;
+  }
+
+  .nippo-link-text,
+  .home-section .uso-link-text {
+    position: relative;
+  }
+
+  .nippo-link-text .btn,
+  .home-section .uso-link-text .btn {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: var(--fs-sm);
+  }
+
+  .nippo-link-label {
+    min-height: 34px;
+    padding-right: 106px;
+  }
+
+  .home-section .uso-link-text {
+    padding: 14px 18px 18px;
+  }
+
+  .home-section .uso-kind {
+    min-height: 34px;
+    padding-right: 126px;
+  }
+}

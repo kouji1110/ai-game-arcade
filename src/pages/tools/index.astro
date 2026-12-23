@@ -17,6 +17,7 @@ const uses: Record<string, string> = {
   otoshidama: '用意するお札の枚数と、この先のお年玉の合計が分かる',
   kagu: '買う前に、玄関や曲がり角を通るかを、動く絵で確かめる',
   tegami: 'トークで言いにくいひとことを、さがさないと読めない手紙にして送る',
+  hatsuhinode: '元日の日の出の時刻と、もう一度のぼらせる方法が分かる',
   futon: '帰省の前に、布団が何枚しけるか、夜中にだれをまたぐかを確かめる',
   tsutsumi: '手元の紙でプレゼントが包めるか、折り方といっしょに分かる',
 };
@@ -112,6 +113,17 @@ const uses: Record<string, string> = {
                     {['わたしです。心配だ', 'からです。もったい', 'ないです。運動です', '。くせです。水はき', 'らいです。じゃ口の'].map((row, y) =>
                       [...row].map((ch, x) => <text class={x === 8 && y < 4 ? 'on' : ''} x={21 + x * 14.5} y={20 + y * 17}>{ch}</text>),
                     )}
+                  </svg>
+                )}
+                {tool.slug === 'hatsuhinode' && (
+                  <svg class="demo-hinode" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice">
+                    <rect width="160" height="60" fill="#46508a" /><rect y="30" width="160" height="30" fill="#8f6f93" /><rect y="45" width="160" height="15" fill="#d58d7b" />
+                    <circle cx="80" cy="126" r="82" fill="#ffe500" />
+                    <rect y="60" width="160" height="40" fill="#1f3d66" />
+                    <path d="M52 68h50M44 75h26M84 75h34M60 82h44" stroke="#ffe500" stroke-width="2" />
+                    <path d="M0 100V92Q80 84 160 91V100Z" fill="#e6c48f" />
+                    <rect x="50" y="83" width="26" height="9" rx="4" fill="#c23b32" /><rect x="74" y="85" width="26" height="6" rx="2" fill="#2c3f66" /><circle cx="46" cy="83" r="5" fill="#eebf98" /><path d="M41 82a5 5 0 0 1 10 0Z" fill="#ffffff" />
+                    <text x="80" y="22">2回目</text>
                   </svg>
                 )}
                 {tool.slug === 'futon' && (
@@ -267,6 +279,22 @@ const uses: Record<string, string> = {
   .demo-tegami .on {
     font-size: 14px;
     font-weight: 700;
+  }
+  .tool-demo:has(.demo-hinode) {
+    position: relative;
+  }
+  .demo-hinode {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .demo-hinode text {
+    font-family: var(--display);
+    font-size: 15px;
+    font-weight: 800;
+    text-anchor: middle;
+    fill: #fff;
   }
   .demo-futon {
     width: 100%;

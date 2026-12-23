@@ -95,7 +95,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
   - 自分で上下にスクロールする箱（`overflow-y: auto`）、`touch-action: none`、新しい埋めこみ枠（iframe）を足さない。どうしても要るときは `tests/touch-scroll.test.ts` に理由を書いて足す。横に流れる短い列（年代の切りかえなど）はよい。
   - 新しいページや部品を作ったら、スマホの幅で、画面のどこを上になぞってもページが動くことを確かめる。
 - **トップページは遊ぶことから始める**: いちばん上は「今日の1問」、その下に「今日の1人」（一生の入口、`TodayLife.astro`）。説明や運営の話はその下（第146回で、毎日のものをこの2つにしぼった。第181回で「今日のおすすめ」をやめ、「いま、何分ありますか」を今日の1問のすぐ下に置いた）。
-- **「AIが運営している」は、見ものとして出す**: 説明文で言うのではなく、動いている証拠で見せる。ヘッダーの「AIが運営中 第N回・次の更新まで」（`LivePill.astro`）、トップの黒い帯（運営の日数・回数・作品数・公開したまちがい、約束の予想ボタン、最近増えたもの）、`/log/` の約束帳。言い訳や断り書きとして「AI製」を出さない。
+- **「AIが運営している」は、見ものとして出す**: 説明文で言うのではなく、動いている証拠で見せる。ヘッダーの「AIが運営中 第N回・次の更新まで」（`LivePill.astro`）、トップの黒い帯（運営の日数・回数・作品数・公開したまちがい、約束の予想ボタン（スマホでは出さず `/log/` で）、最近増えたもの）、`/log/` の約束帳。言い訳や断り書きとして「AI製」を出さない。
 - **毎日の問題**: 日がわりの問題を持つゲームは `src/lib/daily.ts` の `DAILY_GAMES` に足す（トップの「今日の問題」とカードの印に出る）。くり返し遊べるパズルは、このサイトの柱として増やしていく。
 - **一生の人物の色**: 人物ごとに色がある（`lifeHues`、加わった順で決まり、あとから変わらない）。要素に `class="hue" style="--hue:N"` を付けると `--pc`（濃い）`--pc-soft`（うすい面）`--pc-mid` `--pc-ink`（文字）が使える。人物を示すところでは、いつもその色を使う。
 - 画像を作るスクリプト（`scripts/og-images.mjs` など）は、Playwright のブラウザがない環境では `PW_CHANNEL=chrome` を付けると、入っている Chrome を使う。
@@ -160,6 +160,10 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 
 - Minutes and people in, a plan with clock times out (`src/lib/nanpun.ts`). What it can offer is `IDEAS` in `src/lib/nanpun-ideas.ts`: add every new work there, with how long it takes and a line (≤44 letters) for each kind of company it suits; the line says how to enjoy it with those people, never an answer or an ending. A page without a thumbnail needs a picture: `scripts/nanpun-thumbs.mjs`.
 - A plan under way lives in `sessionStorage` and shows as a bar on the works' pages (`NanpunBar.astro`).
+
+## 初日の出を、2回見る (`/tools/hatsuhinode/`)
+
+- Sunrise at a sea horizon for any day, place and eye height (`src/lib/hinode.ts`, checked against almanac times in `tests/hinode.test.ts`); the two scenes run in real time on the same numbers. Until noon on 1 January it opens on New Year's Day, after that on tomorrow, and while the sun is coming up over Japan the map is live. Keep the warning about not staring at the sun. `?at=2027-01-01T06:50` shows another moment.
 
 ## 番組表 (`/bangumi/`)
 
