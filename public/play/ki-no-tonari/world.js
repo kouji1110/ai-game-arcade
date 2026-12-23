@@ -35,7 +35,7 @@ export function createGarden({ w, h, rnd = Math.random, had = [], bag = () => []
 
   function make(ch, x, y, extra = {}) {
     const way = PAIRS.has(ch) ? (WAYS[ch] ?? 'stand') : (WAYS[ch] ?? 'stand');
-    const o = { id: g.next++, ch, x, y, vx: 0, vy: 0, size: sizeOf(ch), way, dir: rnd() < 0.5 ? -1 : 1, age: 0, cool: 1.2, seed: rnd() * 100, rest: 0, until: 0, held: false, parts: null, born: 0, near: null, lean: 0, reach: 0, bored: 0, ...extra };
+    const o = { id: g.next++, ch, x, y, vx: 0, vy: 0, size: sizeOf(ch), way, dir: rnd() < 0.5 ? -1 : 1, age: 0, cool: 1.2, seed: rnd() * 100, rest: 0, until: 0, held: false, parts: null, born: 0, near: null, pull: 0, lean: 0, reach: 0, bored: 0, blown: null, leave: false, ...extra };
     if (way === 'sun') o.day = (Math.min(Math.max(x / g.w, 0), 1) * DAY) || 0;
     return o;
   }
@@ -99,22 +99,34 @@ export function createGarden({ w, h, rnd = Math.random, had = [], bag = () => []
       };
       for (let i = 0; i < g.things.length; i++)
         for (let j = i + 1; j < g.things.length; j++) {
-          const [a, b] = [g.things[i], g.things[j]];
-          const held = a.held || b.held;
-          const d = Math.hypot(a.x - b.x, a.y - b.y) - (a.size + b.size) * 0.4;
-          const k = 1 - d / (held ? SEE_HELD : SEE);
+          const a = g.things[i];
+          const b = g.things[j];
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const edge = (a.size + b.size) * 0.4;
+          const sees = a.held || b.held ? SEE_HELD : SEE;
+          if (dx * dx + dy * dy > (sees + edge) ** 2) continue;
+          const k = 1 - (Math.sqrt(dx * dx + dy * dy) - edge) / sees;
           if (k <= 0 || under(a) || under(b) || !fresh(a, b)) continue;
           see(a, b, k);
           see(b, a, k);
         }
     }
     for (const o of g.things) {
-      let [x, y] = [0, 0];
-      if (o.near && g.things.includes(o.near)) {
-        const [dx, dy] = [o.near.x - o.x, o.y - o.near.y];
-        const k = (0.45 + 0.55 * o.pull) / (Math.hypot(dx, dy) || 1);
-        [x, y] = [dx * k, dy * k];
-      } else o.near = null;
+      if (o.near && !g.things.includes(o.near)) o.near = null;
+      if (!o.near && !o.lean && !o.reach) continue;
+      let x = 0;
+      let y = 0;
+      if (o.near) {
+        x = o.near.x - o.x;
+        y = o.y - o.near.y;
+        const k = (0.45 + 0.55 * o.pull) / (Math.sqrt(x * x + y * y) || 1);
+        x *= k;
+        y *= k;
+      } else if (Math.abs(o.lean) + Math.abs(o.reach) < 0.004) {
+        o.lean = o.reach = 0;
+        continue;
+      }
       o.lean += (x - o.lean) * Math.min(1, dt * 7);
       o.reach += (y - o.reach) * Math.min(1, dt * 7);
     }
@@ -219,6 +231,7 @@ export function createGarden({ w, h, rnd = Math.random, had = [], bag = () => []
   function drop(o) {
     o.held = false;
     o.blown = null;
+    o.leave = false;
     o.cool = 0.4;
     o.vx = o.vy = 0;
     if (o.way === 'sun') o.day = Math.min(Math.max(o.x / g.w, 0.02), 0.98) * DAY;

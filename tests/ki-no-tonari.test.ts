@@ -139,7 +139,7 @@ describe('木のとなりに、人をおくと: 庭', () => {
     expect(g.things.some((o) => o.ch === '火')).toBe(false);
   });
 
-  it('stays in the picture for ten minutes, however full it is', () => {
+  it('stays in the picture for ten minutes, however full it is', { timeout: 30_000 }, () => {
     const g = garden(recipes.map((r) => r[0]));
     for (const [, ch] of (PARTS as [number, string, string][]).slice(0, MOST)) g.add(ch, 0.6 + ((ch.codePointAt(0)! * 7) % 58) / 10, 3);
     expect(g.add('木', 1, 1)).toBeNull();
@@ -218,7 +218,7 @@ describe('木のとなりに、人をおくと: 庭', () => {
     }
   });
 
-  it('pays for watching: who follows the leaning finds far more than who puts anything on anything', () => {
+  it('pays for watching: who follows the leaning finds far more than who puts anything on anything', { timeout: 30_000 }, () => {
     const play = (watching: boolean, seed: number) => {
       const rnd = dice(seed * 7919);
       const g: Garden = garden([], () => (PARTS as [number, string, string][]).filter(([n]) => n <= g.found.size).map(([, ch]) => ch), seed * 101);

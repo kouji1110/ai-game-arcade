@@ -195,9 +195,10 @@ export function meet(a, b, dx = 0, dy = 0) {
   return a === b && PAIRS.has(a + b) ? a + b : null;
 }
 const ALL = new Map();
-for (const [ch, a, b] of RECIPES) for (const key of PAIRS.has(a) ? [both(a, b), a] : [both(a, b)]) ALL.set(key, [...(ALL.get(key) ?? []), ch]);
+for (const [ch, a, b] of RECIPES) for (const key of new Set([a + b, b + a, ...(PAIRS.has(a) ? [a] : [])])) ALL.set(key, [...(ALL.get(key) ?? []), ch]);
+const NONE = [];
 /** a と b から、置きかたしだいでできる字ぜんぶ。3つで1字の組は、2つめまでも入れる。 */
-export const fits = (a, b) => ALL.get(both(a, b)) ?? [];
+export const fits = (a, b) => ALL.get(a + b) ?? NONE;
 /** ばらすと、何になるか。 */
 export const apart = (ch) => (PAIRS.has(ch) ? [ch[0], ch[0]] : LIST.has(ch) ? [LIST.get(ch).a, LIST.get(ch).b].filter((p) => p !== '一') : null);
 
