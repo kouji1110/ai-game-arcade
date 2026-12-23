@@ -1,0 +1,198 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { COUNT, GOAL, H, PEOPLE, R, VMAX, W, YOU, aimFor, blocker, chance, choose, dist, faceFor, flick, habit, hand, judge, live, newGame, pairs, readYou, rng, scatter, settle, speedFor, step, test } from '../public/play/engawa-ohajiki/logic.js';
+import { SLEEVE, TALK } from '../public/play/engawa-ohajiki/people.js';
+
+type Piece = { id: number; x: number; y: number; vx: number; vy: number; color: number; on: boolean };
+type Board = { pieces: Piece[]; cups: { x: number; y: number; r: number }[]; wools: { x: number; y: number; w: number; h: number }[]; seed: number; fence?: boolean };
+type Person = (typeof PEOPLE)[number];
+const by = (id: string) => PEOPLE.find((p) => p.id === id) as Person;
+/** 板に、決めた所だけに置く。 */
+const lay = (...at: [number, number][]) =>
+  ({ pieces: at.map(([x, y], id) => ({ id, x, y, vx: 0, vy: 0, color: id % 6, on: true })), cups: [], wools: [], seed: 1 }) as Board;
+const run = (w: Board, a: number, b: number, dx: number, dy: number, v: number) => {
+  const s = flick(w as never, w.pieces[a] as never, w.pieces[b] as never, dx, dy, v);
+  while (!s.done) step(w as never, s);
+  return s;
+};
+
+/** 1勝負。me: はじく腕前、give: 相手にわたす2枚の選びかた */
+function match(man: Person, seed: number, give: 'any' | 'face', me = { ...YOU, jit: 0.22, shake: 0.03 }) {
+  const g = newGame(seed, man.items as never);
+  const r = rng(seed + 9);
+  const w = g.w as unknown as Board;
+  let n = 0;
+  while (!g.over) {
+    const who = g.turn;
+    let a: Piece;
+    let b: Piece;
+    if (who === 0) [a, b] = choose(man, g.w, readYou((g.shots as { who: number }[]).filter((q) => q.who === 0) as never), seed + n) as unknown as [Piece, Piece];
+    else {
+      const all = pairs(g.w) as unknown as [Piece, Piece][];
+      const tries = Array.from({ length: give === 'any' ? 1 : 8 }, () => all[Math.floor(r() * all.length)]);
+      const face = ([p, q]: [Piece, Piece]) => faceFor(man, chance(man, g.w, p as never, q as never, 1, 8)) * (man.face === 'opposite' ? -1 : 1);
+      [a, b] = give === 'any' ? tries[0] : tries.sort((x, y) => face(y) - face(x))[0];
+    }
+    const m = who === 0 ? me : man;
+    const h = hand(m as never, aimFor(m as never, g.w, a as never, b as never, r), dist(a, b), r);
+    const s = flick(g.w, a as never, b as never, h.x, h.y, h.v);
+    while (!s.done) step(g.w, s);
+    settle(g, s, who);
+    n++;
+    expect(live(g.w).length + g.got[0].length + g.got[1].length, `${man.name} ${seed}`).toBe(COUNT);
+    for (const p of live(w as never) as Piece[]) expect(p.x > 0 && p.x < W && p.y > 0 && p.y <= H).toBe(true);
+    expect(n).toBeLessThan(COUNT);
+  }
+  return g;
+}
+
+describe('はじく', () => {
+  it('goes as far as the speed says, and gives the same result every time', () => {
+    const w = lay([150, 300], [20, 20]);
+    run(w, 0, 1, 0, -1, speedFor(120));
+    expect(Math.abs(300 - w.pieces[0].y - 120)).toBeLessThan(2);
+    const go = () => {
+      const q = scatter(4, ['cup', 'futon'] as never) as unknown as Board;
+      run(q, 0, 1, 30, 70, 400);
+      return q.pieces.map((p) => [p.x, p.y, p.on]);
+    };
+    expect(go()).toEqual(go());
+  });
+
+  it('uses no sine, power or built-in chance, so that every device flicks alike', () => {
+    expect(readFileSync('public/play/engawa-ohajiki/logic.js', 'utf8')).not.toMatch(/Math\.(sin|cos|tan|atan2?|pow|exp|log|random|hypot)/);
+  });
+
+  it('tells the five ways it can end', () => {
+    expect(judge(run(lay([150, 200], [150, 120]), 0, 1, 0, -1, speedFor(70)))).toBe('ok');
+    expect(judge(run(lay([150, 200], [150, 120]), 0, 1, 0, -1, speedFor(30)))).toBe('short');
+    expect(judge(run(lay([150, 200], [150, 120]), 0, 1, 1, -1, speedFor(140)))).toBe('wide');
+    expect(judge(run(lay([150, 200], [150, 120], [150, 70]), 0, 1, 0, -1, speedFor(140)))).toBe('other');
+    expect(judge(run(lay([150, 200], [150, 300]), 0, 1, 0, 1, speedFor(200)))).toBe('fall');
+  });
+
+  it('stops short on the cushion and bounces off the cup', () => {
+    const w = lay([150, 300], [20, 20]);
+    w.wools.push({ x: 100, y: 180, w: 84, h: 84 });
+    run(w, 0, 1, 0, -1, speedFor(200));
+    expect(w.pieces[0].y).toBeGreaterThan(200);
+    const q = lay([150, 300], [20, 20]);
+    q.cups.push({ x: 150, y: 200, r: 21 });
+    run(q, 0, 1, 0, -1, speedFor(200));
+    expect(q.pieces[0].y).toBeGreaterThan(221);
+  });
+
+  it('keeps everything on the veranda for small children', () => {
+    const w = { ...lay([150, 300], [20, 20]), fence: true };
+    const s = run(w, 0, 1, 0, 1, VMAX);
+    expect(s.fell).toHaveLength(0);
+    expect(w.pieces[0].on).toBe(true);
+  });
+});
+
+describe('線を引く', () => {
+  it('does not let a line pass through another piece', () => {
+    const w = lay([50, 50], [250, 50], [150, 55], [150, 200]);
+    expect(blocker(w as never, w.pieces[0] as never, w.pieces[1] as never)).toBe(w.pieces[2]);
+    expect(blocker(w as never, w.pieces[0] as never, w.pieces[3] as never)).toBeNull();
+    expect(pairs(w as never).some(([a, b]) => (a as Piece).id === 0 && (b as Piece).id === 1)).toBe(false);
+  });
+
+  it('scatters twelve that stand apart, and always leaves a line to draw', () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      const w = scatter(seed, ['cup', 'futon'] as never) as unknown as Board;
+      expect(w.pieces).toHaveLength(COUNT);
+      for (const p of w.pieces) for (const q of w.pieces) if (p !== q) expect(dist(p, q)).toBeGreaterThan(2 * R);
+      expect(pairs(w as never).length).toBeGreaterThan(20);
+    }
+  });
+
+  it('nobody is handed two that cannot be hit', () => {
+    for (const m of PEOPLE)
+      for (let seed = 1; seed <= 4; seed++) {
+        const w = scatter(seed, m.items as never);
+        const [a, b] = choose(m, w, YOU, seed);
+        expect(chance(YOU as never, w, a, b, seed, 8), `${m.name} ${seed}`).toBeGreaterThanOrEqual(0.3);
+      }
+  });
+});
+
+describe('6人のくせ', () => {
+  const near = lay([150, 200], [150, 150]);
+  const far = lay([150, 340], [150, 60]);
+  const p = (id: string, w: Board) => chance(by(id), w as never, w.pieces[0] as never, w.pieces[1] as never, 3, 60);
+
+  it('makes each of them bad at something you can see', () => {
+    // となりの子は力いっぱい: 当てる1枚の先に、ほかの1枚があると、かならず当たる
+    expect(p('tonari', lay([150, 200], [150, 150], [150, 90]))).toBeLessThan(0.3);
+    expect(p('tonari', near)).toBeGreaterThan(0.6);
+    // いとこは右へそれる: 右どなりに1枚あると、失敗しやすい
+    expect(p('itoko', lay([150, 300], [150, 130], [184, 134]))).toBeLessThan(p('itoko', lay([150, 300], [150, 130], [116, 134])));
+    // じいちゃん、ばあちゃん、部長は、遠いほど苦手
+    for (const id of ['jii', 'baa', 'bucho']) expect(p(id, near), id).toBeGreaterThan(p(id, far) + 0.15);
+  });
+
+  it('shows on the face, except where it does not', () => {
+    expect([0.9, 0.5, 0.3, 0.05].map((q) => faceFor(by('jii'), q))).toEqual([0, 1, 2, 3]);
+    expect([0.9, 0.05].map((q) => faceFor(by('okusan'), q))).toEqual([3, 0]);
+    expect([0.9, 0.05].map((q) => faceFor(by('baa'), q))).toEqual([0, 0]);
+    expect([0.9, 0.05].map((q) => faceFor(by('bucho'), q))).toEqual([1, 1]);
+  });
+
+  it('gives all six something to say', () => {
+    for (const m of PEOPLE) {
+      const t = TALK[m.id as keyof typeof TALK];
+      expect(SLEEVE[m.id as keyof typeof SLEEVE]).toMatch(/^#/);
+      const all = [t.hello, ...t.draw, ...t.ok, ...Object.values(t.bad), ...t.yok, ...t.ybad, t.eat, t.win, t.lose];
+      for (const q of all) expect(q.length, q).toBeLessThanOrEqual(22);
+      expect(Object.keys(t.bad).sort()).toEqual(['fall', 'other', 'short', 'wide']);
+    }
+  });
+});
+
+describe('勝負', () => {
+  it('always ends with six for somebody', () => {
+    for (const m of PEOPLE)
+      for (let seed = 1; seed <= 3; seed++) {
+        const g = match(m, seed, 'any');
+        expect(g.got[g.winner].length).toBeGreaterThanOrEqual(GOAL);
+        expect(g.got[1 - g.winner].length).toBeLessThan(GOAL);
+      }
+  }, 30000);
+
+  it('is won more often by somebody who reads the face, and can still be lost', () => {
+    let any = 0;
+    let read = 0;
+    for (const id of ['tonari', 'itoko', 'jii', 'okusan'])
+      for (let seed = 1; seed <= 5; seed++) {
+        any += match(by(id), seed, 'any').winner === 0 ? 1 : 0;
+        read += match(by(id), seed, 'face').winner === 0 ? 1 : 0;
+      }
+    expect(read).toBeGreaterThan(any);
+    expect(read).toBeGreaterThanOrEqual(14);
+    let last = 0;
+    for (let seed = 1; seed <= 8; seed++) last += match(by('bucho'), seed, 'any').winner === 0 ? 1 : 0;
+    expect(last).toBeLessThan(8);
+  }, 40000);
+
+  it('gives what fell into the garden to the one who drew the line', () => {
+    const g = newGame(1);
+    g.w = lay([150, 200], [150, 330], [60, 60]) as never;
+    g.turn = 0;
+    const w = g.w as unknown as Board;
+    const s = run(w, 0, 1, 0, 1, VMAX);
+    expect(settle(g, s, 0)).toMatchObject({ kind: 'fall', to: 1 });
+    expect(g.got[1].length).toBe((s.fell as Piece[]).includes(w.pieces[0]) ? 2 : 1);
+    expect(g.got[0]).toHaveLength(0);
+  });
+
+  it('sees how somebody flicks', () => {
+    const shot = (kind: string, v: number) => ({ kind, v, need: 100, hit: kind !== 'short', from: { x: 0, y: 0 }, aim: { x: 0, y: -100 }, dir: { x: 0, y: -1 } });
+    const strong = habit([shot('other', 190), shot('fall', 180), shot('ok', 170)] as never);
+    expect(strong.strong).toBe(2);
+    expect(readYou([shot('other', 190), shot('fall', 180), shot('ok', 170), shot('ok', 170)] as never).pow).toBeGreaterThan(1.2);
+    const weak = habit([shot('short', 90), shot('short', 85)] as never);
+    expect(weak.weak).toBe(2);
+    expect(test(lay([150, 200], [150, 150]) as never, { id: 0 } as never, { id: 1 } as never, 0, -1, speedFor(60))).toBe('ok');
+  });
+});

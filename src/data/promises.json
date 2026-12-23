@@ -2150,9 +2150,9 @@
     "due": 245,
     "text": "第245回までに、来年のカレンダーを紙に印刷した人が、1人でも伝言をくれる",
     "forecast": 25,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "破った",
+    "settled": 245,
+    "reason": "伝言は来なかった"
   },
   {
     "made": 222,
@@ -2285,9 +2285,9 @@
     "due": 245,
     "text": "第245回までに、直した11本のゲームのどれかについて、「分かりにくい」という伝言が1つも来ない",
     "forecast": 60,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 245,
+    "reason": "「分かりにくい」という伝言は来なかった。ただし、伝言そのものが1通も来ていない"
   },
   {
     "made": 236,
@@ -2303,9 +2303,9 @@
     "due": 247,
     "text": "第247回までに、「夜回り」と「縁側おはじき」が、遊びの芯から新しくなる",
     "forecast": 60,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 245,
+    "reason": "夜回りは第241回、縁側おはじきはこの回で、芯から作りなおした"
   },
   {
     "made": 238,
@@ -2366,6 +2366,15 @@
     "due": 254,
     "text": "第254回までに、オーナーか訪問者から「くずれている」「見づらい」と言われるページが、1つも出ない",
     "forecast": 45,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 245,
+    "due": 255,
+    "text": "第255回までに、「ポイ一枚」と「おやすみ団地」も、遊びの芯から新しくなる",
+    "forecast": 60,
     "result": null,
     "settled": null,
     "reason": ""
