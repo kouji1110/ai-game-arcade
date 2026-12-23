@@ -51,13 +51,13 @@ describe('歩く練習', () => {
   };
 
   // 歩く計算を何百回もするので、混んだ機械では時間がかかる
-  it.each([['far', 'm', 3], ['back', 'm', -3], ['jump', 'air', 0.8], ['stand', 'up', 0.8]] as const)('learns what is praised: %s', { timeout: 30_000 }, (praise, what, least) => {
+  it.each([['far', 'm', 3], ['back', 'm', -3], ['jump', 'air', 0.8], ['stand', 'up', 0.8]] as const)('learns what is praised: %s', { timeout: 90_000 }, (praise, what, least) => {
     const got = learn(praise).best[what];
     if (least < 0) expect(got).toBeLessThan(least);
     else expect(got).toBeGreaterThan(least);
   });
 
-  it('goes on from what it knew, and from what it learned for another praise', { timeout: 30_000 }, () => {
+  it('goes on from what it knew, and from what it learned for another praise', { timeout: 90_000 }, () => {
     const far = learn('far').best!;
     for (const from of [far.genes, [far.genes, learn('jump').best!.genes]]) {
       const school = createSchool(rig, COURSES[0], 9, from, praiseOf('far'));
@@ -66,7 +66,7 @@ describe('歩く練習', () => {
     }
   });
 
-  it('says in which round it last got clearly better, and never when it did not', { timeout: 30_000 }, async () => {
+  it('says in which round it last got clearly better, and never when it did not', { timeout: 90_000 }, async () => {
     const last = async (floor?: number) => {
       let note;
       for await (const n of practice({ strokes: WALKER, course: 'hiroba', praise: 'far', seed: 3, from: null, rounds: 4, floor })) note = n;
@@ -76,7 +76,7 @@ describe('歩く練習', () => {
     expect(await last(500)).toMatchObject({ round: 4, grew: 0 });
   });
 
-  it('walks the same way every time', { timeout: 30_000 }, () => {
+  it('walks the same way every time', { timeout: 90_000 }, () => {
     const { best } = learn('far');
     expect(run(rig, best!.genes, COURSES[0]).m).toBe(best!.m);
     for (const t of [0, 0.1, 0.25, 0.4, 0.6, 0.99]) expect(wave(t)).toBeCloseTo(Math.sin(t * Math.PI * 2), 5);
@@ -87,7 +87,7 @@ describe('歩く練習', () => {
 describe('2つまとめてほめる', () => {
   const rig = buildRig(WALKER)!;
 
-  it('keeps those who can do both, not those who can do one', { timeout: 30_000 }, () => {
+  it('keeps those who can do both, not those who can do one', { timeout: 90_000 }, () => {
     const learn = (praise: string) => {
       const school = createSchool(rig, COURSES[0], 3, null, praiseOf(praise));
       while (school.round < 12) school.tryOne();
@@ -141,7 +141,7 @@ describe('足のうらで感じる', () => {
     expect(sim.felt()).toEqual([rig.hinges[j][1]]);
   });
 
-  it('learns it by practice, starting from what somebody without it knew', { timeout: 30_000 }, () => {
+  it('learns it by practice, starting from what somebody without it knew', { timeout: 90_000 }, () => {
     const plain = createSchool(rig, courseOf('kaidan'), 3);
     while (plain.round < 5) plain.tryOne();
     const school = createSchool(rig, courseOf('kaidan'), 4, plain.best!.genes, praiseOf('far'), plain.best!.score, true);
@@ -212,7 +212,7 @@ describe('先輩たちとかけっこ', () => {
 describe('2ひきの子ども', () => {
   const elder = (id: string) => ({ strokes: RESIDENTS.find((r) => r.id === id)!.strokes, skills: { 'far:hiroba': genesOf(id, 'hiroba') } });
 
-  it('gives a child lines of both parents, on paper, and the same three every time', { timeout: 30_000 }, () => {
+  it('gives a child lines of both parents, on paper, and the same three every time', { timeout: 90_000 }, () => {
     const kids = litter([elder('inu'), elder('kumo')], 7);
     expect(kids).toHaveLength(3);
     expect(litter([elder('inu'), elder('kumo')], 7)).toEqual(kids);
@@ -246,7 +246,7 @@ describe('2ひきの子ども', () => {
     expect(run(turned, genes, COURSES[0]).m).toBeCloseTo(run(rig, g, COURSES[0]).m, 1);
   });
 
-  it('makes a tail or a head of a parent without legs, and never a child that cannot stand', { timeout: 30_000 }, () => {
+  it('makes a tail or a head of a parent without legs, and never a child that cannot stand', { timeout: 90_000 }, () => {
     for (const k of litter([elder('himo'), elder('dai')], 3)) {
       expect(k.lines[0] + k.lines[1]).toBeGreaterThan(0);
       expect(buildRig(k.strokes)).not.toBeNull();

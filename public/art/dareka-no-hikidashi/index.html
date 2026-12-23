@@ -568,7 +568,7 @@
       hold = { id: e.pointerId, it, dx: it.x - p.x, dy: it.y - p.y, last: p };
       canvas.classList.add('holding');
     } else hold = { id: e.pointerId, it: null, last: p };
-    canvas.setPointerCapture?.(e.pointerId);
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* the first tap is handed over by the page: no finger to hold on to */ }
     redraw();
   });
   canvas.addEventListener('pointermove', (e) => {

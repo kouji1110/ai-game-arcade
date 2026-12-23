@@ -500,7 +500,7 @@
   canvas.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     const p = toLocal(e);
-    canvas.setPointerCapture?.(e.pointerId);
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* the first tap is handed over by the page: no finger to hold on to */ }
     pointer = { id: e.pointerId, x: p.x, y: p.y, startX: p.x, startY: p.y, t: performance.now() };
     if (!inGarden(p.x, p.y)) return;
     const [sx, sy] = deflect(p.x, p.y);

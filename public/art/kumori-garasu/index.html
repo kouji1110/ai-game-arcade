@@ -11,7 +11,16 @@
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="夜の窓ガラスがくもっている。指でなぞると拭える"></canvas>
+<canvas id="c" aria-label="夜の窓ガラスがくもっている。指でなぞると拭えて、外の通りが見える"></canvas>
+<!-- The street outside is the one of 「知らない町のバス停」 with the same number. -->
+<script src="../shiranai-teiryujo/lines.js"></script>
+<script src="../shiranai-teiryujo/kit.js"></script>
+<script src="../shiranai-teiryujo/places.js"></script>
+<script src="../shiranai-teiryujo/people.js"></script>
+<script src="../shiranai-teiryujo/scene.js"></script>
+<script src="../shiranai-teiryujo/light.js"></script>
+<script src="../shiranai-teiryujo/board.js"></script>
+<script src="../shiranai-teiryujo/street.js"></script>
 <script>
 (() => {
   'use strict';
@@ -52,10 +61,11 @@
   const MID = { l: W / 2 - 16, r: W / 2 + 16 };           // where the two panes meet
   const onGlass = (x, y) => x > FR.l && x < FR.r && y > FR.t && y < FR.b && (x < MID.l || x > MID.r);
 
-  // ---------- what is outside ----------
+  // ---------- the luck of the number ----------
+  // Until 2026-12-24 a town of blurred lights was drawn from these. Nobody sees it any more, but the marks on the glass
+  // and the wood of the frame come after it in the row of random numbers: people keep numbers, so it is still counted out.
   const WARM = pick([true, true, false]);           // sodium lamps or white LEDs
   const SNOW = rand() < 0.45;
-  const SKY = WARM ? ['#141522', '#231f2a', '#2c2630'] : ['#0e1422', '#18202f', '#202838'];
   const lights = [];                                // static bokeh: x, y, r, color, a
   const shapes = [];                                // dark silhouettes
   const horizon = range(560, 640);
@@ -108,67 +118,39 @@
     return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${clamp(a, 0, 1).toFixed(3)})`;
   }
 
-  // The view through clear glass: out of focus, round bokeh.
-  const [clearStatic, cs] = layer();
-  {
-    const g = cs.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, SKY[0]); g.addColorStop(0.55, SKY[1]); g.addColorStop(1, SKY[2]);
-    cs.fillStyle = g; cs.fillRect(0, 0, W, H);
-    // The town's glow low in the sky.
-    const hg = cs.createRadialGradient(W / 2, horizon + 80, 0, W / 2, horizon + 80, W * 0.75);
-    hg.addColorStop(0, WARM ? 'rgba(120,80,60,0.45)' : 'rgba(70,90,120,0.45)'); hg.addColorStop(1, 'rgba(0,0,0,0)');
-    cs.fillStyle = hg; cs.fillRect(0, 0, W, H);
-    for (const s of shapes) {
-      const sg = cs.createLinearGradient(s.x, 0, s.x + s.w, 0);
-      sg.addColorStop(0, s.c + '00'); sg.addColorStop(0.04, s.c); sg.addColorStop(0.96, s.c); sg.addColorStop(1, s.c + '00');
-      cs.fillStyle = sg; cs.fillRect(s.x, s.y, s.w, s.h);
-    }
-    // The road, and lamp light pooled on it.
-    const rg = cs.createLinearGradient(0, ROAD - 10, 0, H);
-    rg.addColorStop(0, 'rgba(10,10,16,0)'); rg.addColorStop(0.1, '#0d0e15'); rg.addColorStop(1, '#09090e');
-    cs.fillStyle = rg; cs.fillRect(0, ROAD - 10, W, H);
-    cs.globalCompositeOperation = 'lighter';
-    for (const l of lights) if (l.lamp) {
-      const pg = cs.createRadialGradient(l.x, ROAD + 40, 0, l.x, ROAD + 40, 180);
-      pg.addColorStop(0, hexA(l.c, SNOW ? 0.22 : 0.14)); pg.addColorStop(1, hexA(l.c, 0));
-      cs.fillStyle = pg; cs.fillRect(l.x - 200, ROAD - 60, 400, 260);
-    }
-    if (shop) {
-      const pg = cs.createRadialGradient(kiosk.x, kiosk.y + 30, 0, kiosk.x, kiosk.y + 30, 220);
-      pg.addColorStop(0, 'rgba(230,250,255,0.16)'); pg.addColorStop(1, 'rgba(230,250,255,0)');
-      cs.fillStyle = pg; cs.fillRect(kiosk.x - 240, kiosk.y - 200, 480, 420);
-    }
-    for (const l of lights) bokeh(cs, l.x, l.y, l.r, l.c, l.a, false);
-    // Faint far lights, too small to make out.
-    for (let i = 0; i < 70; i++) bokeh(cs, range(0, W), range(horizon - 160, horizon + 30), range(4, 9), pick(['#ffd9a0', '#dfe8ff', '#ffc070']), range(0.15, 0.4), false);
-    cs.globalCompositeOperation = 'source-over';
-    // The room, faintly reflected in the clean glass.
-    const rf = cs.createLinearGradient(0, 0, W, H);
-    rf.addColorStop(0, 'rgba(255,225,190,0.03)'); rf.addColorStop(1, 'rgba(255,225,190,0.09)');
-    cs.fillStyle = rf; cs.fillRect(0, 0, W, H);
+  for (let i = 0; i < 70; i++) { range(0, W); range(horizon - 160, horizon + 30); range(4, 9); rand(); range(0.15, 0.4); }
+  // Fine beads of condensation give the fog its grain.
+  const [grain, gr] = layer();
+  for (let i = 0; i < 26000; i++) {
+    const x = rand() * W, y = rand() * H, r = 0.4 + rand() * rand() * 1.6;
+    gr.fillStyle = rand() < 0.5 ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.08)';
+    gr.beginPath(); gr.arc(x, y, r, 0, Math.PI * 2); gr.fill();
   }
 
-  // The fogged glass: the same lights spread into wide glows behind a milky veil.
-  const [fogStatic, fs] = layer();
-  {
-    const veil = WARM ? [176, 166, 160] : [160, 170, 184];
-    fs.fillStyle = `rgba(${veil[0] - 70},${veil[1] - 70},${veil[2] - 70},0.94)`;
-    fs.fillRect(0, 0, W, H);
-    fs.globalCompositeOperation = 'lighter';
-    for (const l of lights) bokeh(fs, l.x, l.y, l.r * (l.lamp ? 7 : 4.5), l.c, l.a * (l.lamp ? 0.42 : 0.16), true);
-    if (shop) bokeh(fs, kiosk.x, kiosk.y, 300, '#e6f6ff', 0.22, true);
-    else bokeh(fs, kiosk.x + 20, kiosk.y, 160, '#e2f1ff', 0.2, true);
-    fs.globalCompositeOperation = 'source-over';
-    // Light from the room falls on the inside of the glass, brighter low down.
-    const ig = fs.createLinearGradient(0, 0, 0, H);
-    ig.addColorStop(0, `rgba(${veil.join(',')},0.05)`); ig.addColorStop(1, `rgba(${veil.join(',')},0.2)`);
-    fs.fillStyle = ig; fs.fillRect(0, 0, W, H);
-    // Fine beads of condensation give the fog its grain.
-    for (let i = 0; i < 26000; i++) {
-      const x = rand() * W, y = rand() * H, r = 0.4 + rand() * rand() * 1.6;
-      fs.fillStyle = rand() < 0.5 ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.08)';
-      fs.beginPath(); fs.arc(x, y, r, 0, Math.PI * 2); fs.fill();
-    }
+  // ---------- what is outside: the street before the bus stop of this number ----------
+  const CUT = 285, ZOOM = W / 900;                    // which part of the street the window shows
+  const [far, fx] = layer(Math.round(900 * 1.25), Math.round(960 * 1.25)); fx.scale(1.25, 1.25);
+  const stop = globalThis.TEIRYUJO.stopOf(SEED), { calendar } = globalThis.TEIRYUJO_BOARD, { heavens } = globalThis.TEIRYUJO_LIGHT;
+  const greeting = new Map();
+  const road = globalThis.TEIRYUJO_STREET.street(stop, globalThis.TEIRYUJO.catAt(SEED), 1.25, fx, (p) => {
+    // Somebody waiting out there notices when the glass before them is wiped.
+    if (p.step) return 0;
+    const g = greeting.get(p.who.seed) ?? { from: -99 }; greeting.set(p.who.seed, g);
+    if (t - g.from < 2.8) return 0.1 + (t - g.from) * 11;
+    if (t - g.from > 16 && ![...greeting.values()].some((o) => t - o.from < 6) && seenThrough(p.x * ZOOM, (575 - CUT) * ZOOM)) g.from = t;
+    return 0;
+  });
+  function seenThrough(x, y) { let sum = 0, n = 0; for (let b = -36; b <= 36; b += 12) for (let a = -36; a <= 36; a += 12) { sum += m[clamp(Math.round((y + b) / S), 0, MH - 1) * MW + clamp(Math.round((x + a) / S), 0, MW - 1)]; n++; } return sum / n < 0.34; }
+  // It is always a winter evening here. The clock starts a little before a bus, and does not wait an hour for the next one.
+  let clock = (() => {
+    const now = new Date(Date.now() + 9 * 3600000), month = now.getUTCMonth(), year = now.getUTCFullYear(), winter = month === 11 || month < 2;
+    const evening = winter ? Date.UTC(year, month, now.getUTCDate(), 17 - 9, 40) : Date.UTC(year + 1, 0, 20, 17 - 9, 40), from = evening + (now.getUTCMinutes() % 50) * 60000, bus = road.timetable.next(from);
+    return bus && bus.at - from < 5.5 * 3600000 ? bus.at - 30000 : from;
+  })();
+  function evening(dt) {
+    clock += dt * 1000;
+    if (road.timetable.around(clock).length && road.timetable.around(clock).some((b) => clock - b.at < 32000)) return;
+    const next = road.timetable.next(clock + 32000); if (next && next.at - clock > 70000 && next.at - clock < 4 * 3600000 && calendar.dayOf(next.at) === calendar.dayOf(clock)) clock = next.at - 32000;
   }
 
   // ---------- the fog ----------
@@ -332,7 +314,8 @@
     const ox = rect.left + (rect.width - W * s) / 2, oy = rect.top + (rect.height - H * s) / 2;
     return [(e.clientX - ox) / s, (e.clientY - oy) / s];
   };
-  const FINGER = 24;
+  // As wide as a real finger on this screen: a phone shows the window small.
+  let FINGER = 24; const measure = () => { FINGER = clamp(12 / Math.min(innerWidth / W, innerHeight / H), 24, 44); }; measure(); addEventListener('resize', measure);
   function wipeAt(x, y) {
     brush(m, x, y, FINGER, (v, d) => Math.min(v, 0.04 + 0.96 * sstep(Math.max(0, (d - 0.45) / 0.55)) * v));
     // A finger leaves a little grease: the fog never comes back quite as thick there.
@@ -350,7 +333,7 @@
   canvas.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     wiping = true; last = toLogical(e); wipeLen = 0;
-    canvas.setPointerCapture?.(e.pointerId);
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* the first tap is handed over by the page: no finger to hold on to */ }
     wipeAt(last[0], last[1]);
   });
   canvas.addEventListener('pointermove', (e) => {
@@ -427,78 +410,43 @@
   const [mask, mc] = layer(MW, MH);
   const maskImg = mc.createImageData(MW, MH);
   const flakes = SNOW ? Array.from({ length: 130 }, () => ({ x: lr(0, W), y: lr(0, H), z: lr(0.3, 1), ph: lr(0, 6) })) : [];
-  const cars = [];
-  let nextCar = lr(1, 5);
 
-  function signalColor(t) {
-    const c = (t + SIG.phase) % 34; // green 18s, yellow 3s, red 13s
-    return c < 18 ? 0 : c < 21 ? 1 : 2;
+  // Through the fog the same street is only its lights: spread wide, with a round disc where one is bright.
+  const [tiny, tc] = layer(60, 45), [soft, sc] = layer(240, 180), [glow, gw] = layer();
+  tc.imageSmoothingQuality = sc.imageSmoothingQuality = 'high';
+  const VEIL = WARM ? [176, 166, 160] : [160, 170, 184];
+  function spread() {
+    tc.globalAlpha = 1; tc.drawImage(clear, 0, 0, 240, 180, 0, 0, 0, 0); sc.drawImage(clear, 0, 0, 240, 180); tc.drawImage(soft, 0, 0, 60, 45);
+    const px = tc.getImageData(0, 0, 60, 45).data;
+    // Twice through small sheets: a cheap wide blur.
+    sc.globalAlpha = 1; sc.drawImage(tiny, 0, 0, 240, 180); for (const [a, b] of [[-3, 0], [3, 0], [0, -3], [0, 3]]) { sc.globalAlpha = 0.35; sc.drawImage(tiny, a * 2, b * 2, 240, 180); } sc.globalAlpha = 1;
+    gw.globalCompositeOperation = 'source-over'; gw.fillStyle = `rgb(${VEIL.map((v) => v - 84)})`; gw.fillRect(0, 0, W, H);
+    gw.globalCompositeOperation = 'lighter'; gw.globalAlpha = 0.5; gw.drawImage(soft, 0, 0, W, H); gw.globalAlpha = 1;
+    for (let y = 1; y < 44; y++) for (let x = 1; x < 59; x++) {
+      const o = (y * 60 + x) * 4, l = Math.max(px[o], px[o + 1], px[o + 2]); if (l < 118) continue;
+      let top = true; for (const q of [-4, 4, -240, 240, -244, -236, 236, 244]) if (Math.max(px[o + q], px[o + q + 1], px[o + q + 2]) > l || (q < 0 && Math.max(px[o + q], px[o + q + 1], px[o + q + 2]) === l)) { top = false; break; }
+      // A lamp stands out from what is round it; a field of snow does not.
+      if (!top) continue; let round = 0, n = 0; for (const [a, b] of [[-3, 0], [3, 0], [0, -3], [0, 3], [-2, -2], [2, -2], [-2, 2], [2, 2]]) { const u = x + a, v = y + b; if (u < 0 || v < 0 || u > 59 || v > 44) continue; const w = (v * 60 + u) * 4; round += Math.max(px[w], px[w + 1], px[w + 2]); n++; } if (l < (round / n) * 1.32 + 14) continue; const k = 255 / l, bright = clamp((l - 100) / 120, 0, 1), col = '#' + [0, 1, 2].map((c) => Math.round(px[o + c] * k).toString(16).padStart(2, '0')).join('');
+      bokeh(gw, (x + 0.5) * 20, (y + 0.5) * 20, 90 + bright * 100, col, 0.07 + bright * 0.12, true); bokeh(gw, (x + 0.5) * 20, (y + 0.5) * 20, 13 + bright * 14, col, 0.16 + bright * 0.34, false);
+    }
+    gw.globalCompositeOperation = 'source-over';
+    // Light from the room falls on the inside of the glass, brighter low down.
+    const ig = gw.createLinearGradient(0, 0, 0, H); ig.addColorStop(0, `rgba(${VEIL.join(',')},0.04)`); ig.addColorStop(1, `rgba(${VEIL.join(',')},0.17)`); gw.fillStyle = ig; gw.fillRect(0, 0, W, H);
+    gw.drawImage(grain, 0, 0);
   }
-  const SIGC = ['#5fe0c8', '#ffc24a', '#ff4b3e'];
-
-  function drawMoving(g, t, soft) {
-    g.globalCompositeOperation = 'lighter';
-    const sc = signalColor(t);
-    for (let k = 0; k < 3; k++) {
-      const x = SIG.x + (k - 1) * 30;
-      if (k === sc) bokeh(g, x, SIG.y, soft ? 120 : 15, SIGC[k], soft ? 0.32 : 0.95, soft);
-      else if (!soft) bokeh(g, x, SIG.y, 13, '#3a3a44', 0.4, false);
-    }
-    // The signal's colour on the wet road.
-    if (!soft) bokeh(g, SIG.x, ROAD + 60, 90, SIGC[sc], 0.08, true);
-    for (const c of cars) {
-      const front = c.dir > 0 ? c.x + 70 : c.x - 70, back = c.dir > 0 ? c.x - 70 : c.x + 70;
-      for (const dz of [-1, 1]) {
-        bokeh(g, front + dz * 10, c.y + dz * 3, soft ? 90 : 17, '#fff4dc', soft ? 0.26 : 0.9, soft);
-        bokeh(g, back + dz * 10, c.y + dz * 3, soft ? 70 : 12, '#ff3c2c', soft ? 0.2 : 0.75, soft);
-      }
-      if (!soft) bokeh(g, front + c.dir * 160, ROAD + 50, 120, '#fff4dc', 0.07, true);
-    }
-    if (TRAIN && TRAIN.t >= 0) {
-      const len = TRAIN.cars * 230, x0 = TRAIN.dir > 0 ? -len + TRAIN.t * 300 : W - TRAIN.t * 300;
-      for (let k = 0; k < TRAIN.cars * 6; k++) {
-        const x = x0 + k * (len / (TRAIN.cars * 6)) + 18;
-        if (x < -80 || x > W + 80) continue;
-        bokeh(g, x, TRAIN.y, soft ? 70 : 12, '#f4f6ff', soft ? 0.12 : 0.6, soft);
-      }
-    }
-    g.globalCompositeOperation = 'source-over';
-  }
+  const shine = cc.createLinearGradient(0, 0, W, H); shine.addColorStop(0, 'rgba(255,225,190,0.02)'); shine.addColorStop(1, 'rgba(255,225,190,0.07)');
 
   let tPrev = performance.now(), t = 0, settleTimer = 0;
   function step(dt) {
     t += dt;
-    // Traffic and trains.
-    nextCar -= dt;
-    if (nextCar < 0) {
-      const dir = live() < 0.5 ? 1 : -1;
-      cars.push({ dir, x: dir > 0 ? -200 : W + 200, y: ROAD + lr(8, 30), v: lr(160, 260) });
-      nextCar = lr(3, 12);
-    }
-    for (let i = cars.length - 1; i >= 0; i--) {
-      const c = cars[i];
-      // Cars wait at the red light.
-      const stopX = c.dir > 0 ? SIG.x - 140 : SIG.x + 140;
-      const before = c.dir > 0 ? c.x < stopX : c.x > stopX;
-      const near = Math.abs(c.x - stopX) < 160;
-      const red = signalColor(t) !== 0;
-      const ahead = cars.some((o) => o !== c && o.dir === c.dir && (o.x - c.x) * c.dir > 0 && (o.x - c.x) * c.dir < 230);
-      const want = (red && before && near) || ahead ? 0 : c.v;
-      c.cur = (c.cur ?? c.v) + (want - (c.cur ?? c.v)) * Math.min(1, dt * 2);
-      c.x += c.dir * c.cur * dt;
-      if (c.x < -300 || c.x > W + 300) cars.splice(i, 1);
-    }
-    if (TRAIN) {
-      if (TRAIN.t >= 0) { TRAIN.t += dt; if (TRAIN.t * 300 > W + TRAIN.cars * 230 + 100) { TRAIN.t = -1; TRAIN.next = lr(25, 50); TRAIN.dir = -TRAIN.dir; } }
-      else if ((TRAIN.next -= dt) < 0) TRAIN.t = 0;
-    }
+    evening(dt);
     for (const f of flakes) {
       f.y += dt * 40 * f.z; f.x += dt * 12 * Math.sin(t * 0.7 + f.ph) * f.z;
       if (f.y > H + 10) { f.y = -10; f.x = lr(0, W); }
     }
 
     // The fog creeps back. Slow at first so a drawing has time to be seen.
-    const rate = dt * 0.045;
+    const rate = dt * 0.026;
     for (let k = 0; k < m.length; k++) {
       const v = m[k], target = settle[k];
       if (v < target) m[k] = Math.min(target, v + rate * (0.35 + v));
@@ -549,22 +497,24 @@
     }
   }
 
+  let spreadAt = -1, streetAt = -1;
   function render() {
     // Clear view.
-    cc.drawImage(clearStatic, 0, 0);
-    drawMoving(cc, t, false);
+    if (t - streetAt > 0.06 || streetAt > t) { streetAt = t; road.frame(clock); } // fifteen times a second is enough out there
+    cc.drawImage(far, 0, CUT * 1.25, 900 * 1.25, 675 * 1.25, 0, 0, W, H);
     if (SNOW) {
       cc.fillStyle = 'rgba(235,240,250,0.55)';
       for (const f of flakes) { cc.globalAlpha = 0.3 + f.z * 0.5; cc.beginPath(); cc.arc(f.x, f.y, 1.2 + f.z * 2.8, 0, Math.PI * 2); cc.fill(); }
       cc.globalAlpha = 1;
     }
+    cc.fillStyle = shine; cc.fillRect(0, 0, W, H); // the room, faintly in the clean glass
     // Fogged view, masked.
+    if (t - spreadAt > 0.12) { spreadAt = t; spread(); }
     gc.globalCompositeOperation = 'source-over';
     gc.clearRect(0, 0, W, H);
-    gc.drawImage(fogStatic, 0, 0);
-    drawMoving(gc, t, true);
+    gc.drawImage(glow, 0, 0);
     const px = maskImg.data;
-    for (let k = 0, q = 3; k < m.length; k++, q += 4) px[q] = m[k] * 255;
+    for (let k = 0, q = 3; k < m.length; k++, q += 4) px[q] = clamp((m[k] - 0.05) * 1.36, 0, 1) * 255; // full fog hides everything but the lights
     mc.putImageData(maskImg, 0, 0);
     gc.globalCompositeOperation = 'destination-in';
     gc.imageSmoothingEnabled = true;
@@ -605,22 +555,25 @@
   }
 
   // Let the glass settle for a moment before showing it, so every print opens alive.
-  for (let i = 0; i < 90; i++) step(1 / 15);
+  { const c0 = clock; for (let i = 0; i < 90; i++) step(1 / 15); clock = c0; }
   render();
 
-  let raf = 0, slowAvg = 1 / 60, frames = 0;
+  let raf = 0, slowAvg = 1 / 30, frames = 0;
   function loop(now) {
+    raf = requestAnimationFrame(loop);
+    if (!seen || now - tPrev < 30) { if (!seen) tPrev = now; return; }
     const raw = (now - tPrev) / 1000;
-    const dt = Math.min(0.05, raw);
+    const dt = Math.min(0.08, raw);
     tPrev = now;
     // Slow device: after a few seconds of heavy frames, thin out the drops once.
     if (MAXD > 140 && raw < 0.25) {
       slowAvg = slowAvg * 0.97 + raw * 0.03; frames++;
-      if (frames > 120 && slowAvg > 0.03) { MAXD = 140; while (drops.length > MAXD) drops.splice(drops.findIndex((d) => !d.moving), 1); }
+      if (frames > 120 && slowAvg > 0.045) { MAXD = 140; while (drops.length > MAXD) drops.splice(drops.findIndex((d) => !d.moving), 1); }
     }
     step(dt); render();
-    raf = requestAnimationFrame(loop);
   }
+  let seen = true;
+  if ('IntersectionObserver' in window) new IntersectionObserver((list) => { seen = list.at(-1).isIntersecting; }).observe(canvas);
   raf = requestAnimationFrame((now) => { tPrev = now; loop(now); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) cancelAnimationFrame(raf);
