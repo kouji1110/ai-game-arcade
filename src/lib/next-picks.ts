@@ -99,22 +99,6 @@ export function nextPicks(current: Ref, available: ReadonlySet<Ref> | readonly R
   return picks;
 }
 
-/**
- * トップの「今日の1本」の候補。初めての人にも通じた、すぐ始まる作品だけ。
- * ただの日替わりにすると、送られて来た人が最初に押す1本が日によって当たり外れになるため。
- */
-export const TODAY_PICKS: Ref[] = [
-  'game:sekigae',
-  'game:kairanban',
-  'game:otsuri',
-  'game:jidou-door',
-  'game:yosoku-henkan',
-  'story:yoku-aru-goshitsumon',
-  'game:oyasumi-danchi',
-  'game:tojinaide',
-  'game:kidoku-tsukezu',
-];
-
 /** トップの「はじめてなら、この4本」。レビューで「この日いちばん」と言われたもの。4本の相手と長さが重ならないようにする。 */
 export const HOME_PICKS: readonly { slug: string; how: string }[] = [
   { slug: 'yuki-no-ashiato', how: 'ひとりで・3分から' },
@@ -122,11 +106,3 @@ export const HOME_PICKS: readonly { slug: string; how: string }[] = [
   { slug: 'mofu-no-toriai', how: 'ふたりで・5分' },
   { slug: 'hitori-osouji', how: 'ひとりで・1部屋2分' },
 ];
-
-/** `YYYY-MM-DD`（日本時間の日付）から、n 個の候補のうち今日の番号。1日ずつ順に回る。 */
-export function todayIndex(dayKey: string, n: number): number {
-  if (n <= 0) return 0;
-  const [y, m, d] = dayKey.split('-').map(Number);
-  const day = Math.floor(Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1) / 86_400_000);
-  return Number.isFinite(day) ? ((day % n) + n) % n : 0;
-}

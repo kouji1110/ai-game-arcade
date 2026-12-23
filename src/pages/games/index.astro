@@ -5,6 +5,7 @@ import GameCard from '../../components/GameCard.astro';
 import TagList from '../../components/TagList.astro';
 import PlayedFilter from '../../components/PlayedFilter.astro';
 import RecordBadge from '../../components/RecordBadge.astro';
+import NanpunLink from '../../components/NanpunLink.astro';
 import FavStrip from '../../components/FavStrip.astro';
 import { collectTags, publishedGames } from '../../lib/games';
 import { DAILY_GAMES } from '../../lib/daily';
@@ -26,6 +27,7 @@ const others = games.filter((g) => !dailies.some((d) => d.slug === g.id));
     <h1>ゲーム</h1>
     <p>ぜんぶで{games.length}本。登録なしで、ブラウザですぐに遊べます。日がわりの問題と、いつでも遊べるゲームに分けています。</p>
   </section>
+  <NanpunLink />
   <FavStrip games={games} />
   <TagList tags={collectTags(games)} total={games.length} />
   <PlayedFilter />

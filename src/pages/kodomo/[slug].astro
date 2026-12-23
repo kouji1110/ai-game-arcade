@@ -30,7 +30,7 @@ const fill = game.data.fill === true;
     <DisplayFont />
   </head>
   <body class="kp" data-wide={wide ? 'yes' : 'no'} data-fill={fill ? 'yes' : 'no'} style={`--ar:${w}/${h}`}>
-    <a class="kp-back" href={kidsPath(base)}><span aria-hidden="true">←</span> もどる</a>
+    <a class="kp-back" href={kidsPath(base)} data-plan={`${base}nanpun/`}><span aria-hidden="true">←</span> もどる</a>
     <div class="kp-stage">
       <iframe
         class="kp-game"
@@ -46,6 +46,13 @@ const fill = game.data.fill === true;
     <script is:inline>
       (function () {
         var body = document.body;
+        // Opened from a plan of 「いま、何分ありますか」: もどる leads back to it (key: PLAN_KEY in src/lib/nanpun.ts).
+        try {
+          var run = JSON.parse(sessionStorage.getItem('aga-nanpun') || 'null');
+          var mine = run && run.items.some(function (i) { return i.href === location.pathname; });
+          var back = document.querySelector('.kp-back');
+          if (mine) back.href = back.dataset.plan;
+        } catch (e) {}
         var turn = document.querySelector('[data-turn]');
         var wide = body.dataset.wide === 'yes';
         var skipped = body.dataset.fill === 'yes';

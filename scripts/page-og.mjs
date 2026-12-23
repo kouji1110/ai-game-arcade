@@ -31,6 +31,7 @@ const all = [
   '/lives/',
   '/about/',
   '/sagasu/',
+  '/nanpun/',
   '/shinbun/',
   '/radio/tsuzuki/',
   '/log/',

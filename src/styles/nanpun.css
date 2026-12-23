@@ -1,0 +1,514 @@
+/* ---------- いま、何分ありますか (/nanpun/) ---------- */
+
+.npn-head {
+  padding: 48px 0 24px;
+}
+.npn-head h1 {
+  margin: 0 0 10px;
+  font-size: clamp(2rem, 6vw, 3.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.npn-head p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.npn-ask {
+  display: grid;
+  gap: 12px;
+}
+.npn-who,
+.npn-min {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.npn-who button {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.npn-who button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+/* The minutes, as wide as they are long (a little evened out so that 5 stays easy to press). */
+.npn-min button {
+  flex: 1 1 0;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  min-height: 112px;
+  padding: 14px 20px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-base);
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.npn-min button[hidden] {
+  display: none;
+}
+.npn-min button:nth-child(2) {
+  flex-grow: 1.35;
+}
+.npn-min button:nth-child(3) {
+  flex-grow: 1.9;
+}
+.npn-min button:nth-child(4) {
+  flex-grow: 2.8;
+}
+.npn-min b {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1.1;
+}
+.npn-min button:hover,
+.npn-min button[aria-pressed='true'] {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.npn-plan {
+  margin-top: 48px;
+}
+.npn-plan[hidden] {
+  display: none;
+}
+.npn-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-bottom: 20px;
+}
+.npn-top h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.4vw, 2.25rem);
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.npn-act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.npn-act [hidden] {
+  display: none;
+}
+.npn-act .btn {
+  max-width: 100%;
+}
+
+.npn-strip {
+  display: flex;
+  gap: 4px;
+  height: 76px;
+  margin: 0 0 12px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--r-md);
+  list-style: none;
+}
+.npn-strip li {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.npn-strip img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.npn-strip .book-cover {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+.npn-strip .book-cover svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.npn-strip .book-title {
+  display: none;
+}
+
+.npn-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.npn-item {
+  display: grid;
+  grid-template-columns: 136px 240px minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+  padding: 14px 0;
+}
+.npn-time {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.npn-time b {
+  display: block;
+  color: var(--text);
+  font-size: var(--fs-3xl);
+  line-height: 1.1;
+}
+.npn-pic {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.npn-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.npn-pic .book-cover {
+  height: 90%;
+  flex: none;
+  border-radius: 6px;
+}
+.npn-text p,
+.npn-text h3 {
+  margin: 0;
+}
+.npn-kind {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.npn-text h3 {
+  font-size: var(--fs-xl);
+  line-height: 1.4;
+}
+.npn-text h3 a {
+  display: inline-block;
+  padding: 4px 0;
+  color: var(--text);
+  text-decoration: none;
+}
+.npn-text h3 a:hover,
+.npn-pic:hover + .npn-text h3 a {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+.npn-swap {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+.npn-swap:hover {
+  color: var(--text);
+}
+.npn-end {
+  display: flex;
+  align-items: baseline;
+  gap: 32px;
+  margin: 10px 0 0;
+  font-weight: 800;
+}
+.npn-end b {
+  width: 136px;
+  font-size: var(--fs-3xl);
+  line-height: 1.1;
+}
+.npn-send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 32px 0 0;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.npn-note {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.npn-pool[hidden] {
+  display: none;
+}
+
+/* The bar on the pages of a plan under way: last in <main>, so it rests above the footer. */
+.npn-bar {
+  position: sticky;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 40px auto 0;
+  padding: 6px 6px 6px 22px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--on-ink);
+  outline: 2px solid var(--bg);
+}
+.npn-bar[hidden] {
+  display: none;
+}
+.npn-bar-plan {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  min-height: 44px;
+  margin-right: 10px;
+  color: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.npn-bar small {
+  color: #a2a5b1;
+  font-size: var(--fs-2xs);
+}
+.npn-bar-plan span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.npn-bar-go {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  text-decoration: none;
+}
+.npn-bar button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-lg);
+  cursor: pointer;
+}
+/* The radio's own bar sits in the same place while it plays. */
+body:has(.radio-mini:not([hidden])) .npn-bar {
+  bottom: calc(82px + env(safe-area-inset-bottom));
+}
+
+/* The way in, on the home page and the list of games. */
+.npn-link {
+  margin: 0 0 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  padding: 20px 24px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.npn-link h2 {
+  margin: 0;
+  font-size: var(--fs-xl);
+}
+.npn-link p {
+  flex: 1 1 14em;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.npn-link ul {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.npn-link li {
+  flex: 1;
+}
+.npn-link li a {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  min-width: 84px;
+  padding: 10px 14px;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.npn-link li b {
+  font-size: var(--fs-xl);
+  line-height: 1.2;
+}
+.npn-link li a:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+@media (max-width: 720px) {
+  .npn-head {
+    padding: 28px 0 18px;
+  }
+  .npn-who {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .npn-who button {
+    padding: 0 4px;
+    font-size: var(--fs-sm);
+  }
+  .npn-min {
+    gap: 6px;
+  }
+  .npn-min button {
+    flex-direction: column;
+    gap: 0;
+    min-height: 84px;
+    padding: 10px 12px;
+    font-size: var(--fs-sm);
+  }
+  .npn-min button:nth-child(n) {
+    flex-grow: 1;
+  }
+  .npn-min b {
+    font-size: var(--fs-3xl);
+  }
+  .npn-plan {
+    margin-top: 28px;
+  }
+  .npn-act {
+    width: 100%;
+  }
+  .npn-act .btn {
+    flex: 1 1 auto;
+    padding: 0 16px;
+  }
+  .npn-strip {
+    height: 60px;
+  }
+  .npn-item {
+    grid-template-columns: 116px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 6px 16px;
+    padding: 14px 0;
+  }
+  .npn-time {
+    grid-column: 1;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .npn-time b {
+    font-size: var(--fs-2xl);
+  }
+  .npn-pic {
+    grid-column: 1;
+    border-radius: var(--r-sm);
+  }
+  .npn-text {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    padding-top: 6px;
+  }
+  .npn-text h3 {
+    font-size: var(--fs-lg);
+  }
+  .npn-say {
+    font-size: var(--fs-sm);
+    line-height: 1.7;
+  }
+  .npn-end {
+    gap: 16px;
+  }
+  .npn-end b {
+    width: 116px;
+    font-size: var(--fs-2xl);
+  }
+  .npn-link {
+    padding: 18px;
+  }
+  .npn-link h2,
+  .npn-link ul {
+    width: 100%;
+  }
+  .npn-link p {
+    display: none;
+  }
+  .npn-link ul {
+    gap: 6px;
+  }
+  .npn-link li a {
+    min-width: 0;
+    padding: 10px 4px;
+  }
+}
+
+/* Four in a row no longer fit: two and two. */
+@media (max-width: 340px) {
+  .npn-who {
+    grid-template-columns: 1fr 1fr;
+  }
+  .npn-link {
+    padding: 16px 12px;
+  }
+}
+@media (max-width: 420px) {
+  html[data-text='large'] .npn-who {
+    grid-template-columns: 1fr 1fr;
+  }
+  html[data-text='large'] .npn-link ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}

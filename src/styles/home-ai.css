@@ -299,3 +299,16 @@
   text-decoration-thickness: 2px;
   text-underline-offset: 0.2em;
 }
+
+/* With 文字を大きく on the smallest phones the phrases are wider than the screen: let them break. */
+@media (max-width: 360px) {
+  html[data-text='large'] .ai h2 .nw {
+    display: inline;
+    white-space: normal;
+  }
+
+  html[data-text='large'] .ai-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}

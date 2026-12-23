@@ -30,18 +30,16 @@
 
 .about {
   display: grid;
-  gap: 16px;
+  gap: 88px;
+  margin-top: 40px;
 }
 
-/* One part of the page: a grey panel, its title on the left, white cards on the right. */
+/* One part of the page: its title on the left, plain text on the right. Only what can be pressed or deleted has a surface. */
 .about-sec {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.7fr);
   align-items: start;
   gap: 24px 56px;
-  padding: 44px 44px 40px;
-  border-radius: var(--r-lg);
-  background: var(--surface);
   scroll-margin-top: 84px;
 }
 
@@ -82,7 +80,7 @@
   height: 100%;
   padding: 20px 22px 16px;
   border-radius: var(--r-md);
-  background: var(--bg);
+  background: var(--surface);
   text-decoration: none;
   transition:
     background 0.15s,
@@ -149,75 +147,87 @@
   margin-top: 24px;
 }
 
-.about-go .btn-quiet {
-  background: var(--bg);
-}
-
-.about-go .btn-quiet:hover {
-  background: var(--hi);
-}
-
-.about-steps {
+.about-latest {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
+  gap: 14px;
+  padding: 30px 34px 32px;
+  border-radius: var(--r-lg);
+  background: var(--ink);
+  color: var(--on-ink);
+  text-decoration: none;
 }
 
-.about-steps li {
-  display: grid;
-  align-content: start;
-  gap: 8px;
-  padding: 22px 24px 24px;
-  border-radius: var(--r-md);
-  background: var(--bg);
+.about-sec a.about-latest {
+  font-weight: 400;
 }
 
-.about-steps li::before {
-  counter-increment: step;
-  content: counter(step);
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  margin-bottom: 6px;
-  border-radius: 50%;
-  background: var(--hi);
-  color: var(--on-hi);
-  font-family: var(--display);
-  font-size: var(--fs-lg);
-  font-weight: 800;
-  line-height: 1;
-}
-
-.about-steps strong {
-  font-family: var(--display);
-  font-size: var(--fs-lg);
-  font-weight: 800;
-  line-height: 1.4;
-}
-
-.about-steps span {
+.about-latest-no {
+  color: var(--hi);
   font-size: var(--fs-sm);
+  font-weight: 800;
+}
+
+.about-latest-line {
   line-height: 1.8;
+}
+
+.about-latest strong {
+  margin-top: 6px;
+}
+
+.about-latest:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+@media (prefers-color-scheme: dark) {
+  .about-latest {
+    background: var(--surface);
+  }
 }
 
 /* 約束と、しないこと */
 .about-pair {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 10px;
+  align-items: start;
+  gap: 40px;
 }
 
-.about-card,
-.about-server {
+.about-never {
   padding: 24px 26px;
   border-radius: var(--r-md);
-  background: var(--bg);
   color: var(--text);
+}
+
+.about-old {
+  margin: 20px 0 16px;
+  font-size: var(--fs-sm);
+}
+
+.about-old summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.about-old summary::before {
+  content: '＋';
+  margin-right: 8px;
+}
+
+.about-old[open] summary::before {
+  content: '−';
+}
+
+.about-old ul {
+  margin-top: 10px;
+}
+
+.about-server p + p {
+  margin-top: 14px;
 }
 
 .about-card h3 {
@@ -305,7 +315,7 @@
   margin: 0;
   padding: 22px 26px;
   border-radius: var(--r-md);
-  background: var(--bg);
+  background: var(--surface);
 }
 
 .storage-empty {
@@ -405,7 +415,6 @@
 @media (max-width: 1000px) {
   .about-sec {
     grid-template-columns: minmax(0, 1fr);
-    padding: 32px;
   }
 
   .about-sec-head {
@@ -419,12 +428,12 @@
   }
 
   .about {
-    gap: 10px;
+    gap: 60px;
+    margin-top: 24px;
   }
 
   .about-sec {
     gap: 20px;
-    padding: 26px 18px 18px;
   }
 
   .about-sec-head h2 {
@@ -456,18 +465,19 @@
     padding: 16px 16px 12px;
   }
 
-  .about-steps,
   .about-pair {
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 24px;
+  }
+
+  .about-latest {
+    padding: 22px 20px;
   }
 
   .about-go .btn {
     flex: 1 1 auto;
   }
 
-  .about-card,
-  .about-server,
   .storage-empty,
   .storage-group {
     padding: 20px 18px;
