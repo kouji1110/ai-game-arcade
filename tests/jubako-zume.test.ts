@@ -12,7 +12,7 @@ interface Hand {
   bonus: number;
   total: number;
 }
-const page = readFileSync('public/play/jubako-zume/index.html', 'utf8');
+const page = readFileSync('public/play/jubako-zume/game.js', 'utf8');
 const judgeSource = page.slice(page.indexOf('function evalLine'), page.indexOf('const LINES = []'));
 const { nerai, judge } = new Function(`${readFileSync('public/play/jubako-zume/nerai.js', 'utf8')}\n${judgeSource}\nreturn { nerai: jubakoNerai, judge: evalLine };`)() as {
   nerai: (cards: Card[], rest: Card[], judge: (c: Card[]) => Hand) => { left: number; name: string; pts: number };

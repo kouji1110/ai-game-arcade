@@ -1,6 +1,6 @@
 import { CREAM, NAVY, PAPER, RED, SANS, WOOD, at, baby, canvasOf, cut, dashes, dog, edge, grandpa, home as drawHome, modes, print, tanuki, thief, town, walkers, wave, word } from './draw.js';
 import { firstNight } from './first.js';
-import { DT, FAR, H, LAMPS, NEAR, NIGHTS, W, blame, clap, dateOf, hears, hourOf, nightOf, open, pauses, ringOf, step } from './logic.js';
+import { DT, FAR, H, LAMPS, NEAR, NIGHTS, NOISY, W, blame, clap, dateOf, hears, hourOf, nightOf, open, pauses, ringOf, step } from './logic.js';
 import { hush, sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -112,8 +112,8 @@ function layout() {
   cv.height = Math.round(vh * px);
   const sw = vw > vh * 1.05;
   const side = !KIDS && sw && vw > vh * 1.7; // 横長のスマホ: 左に札、右に町
-  const top = KIDS ? 10 : side ? 4 : 92;
-  const foot = KIDS ? 10 : side ? 4 : 50;
+  const top = KIDS ? 10 : side ? 4 : 106; // いちばん上の段の火が、時計にかくれないように
+  const foot = KIDS ? 10 : side ? 4 : 38;
   const [lw, lh] = sw ? [H, W] : [W, H];
   const left = side ? Math.max(190, vw - ((vh - 8) / lh) * lw - 24) : 0;
   const s = Math.min((vw - left - (sw ? 12 : 0)) / lw, (vh - top - foot) / lh);
@@ -147,7 +147,6 @@ function hurt(text) {
   lampShake = 1;
   quake = Math.max(quake, 0.7);
   $('live').textContent = `${text}。ちょうちん、あと${w.lamps}つ`;
-  if (w.lamps > 1) meet('lamp', '5つ消えると、そこで終わり', $('lamps'), 3.6);
   hud();
 }
 function hear(e) {
@@ -160,22 +159,17 @@ function hear(e) {
       break;
     case 'keshita':
       sfx.hai(e.n);
-      pop(e.x, e.y - 34, first ? 'はーい' : e.n > 1 ? `${e.n}つめ +${e.pts}` : `+${e.pts}`, 15 + Math.min(12, e.n * 3), e.n > 1 ? RED : NAVY);
+      pop(e.x, e.y - 34, first ? 'はーい' : `+${e.pts}`, 15 + Math.min(14, Math.sqrt(e.pts) * 0.62), e.pts > 200 ? RED : NAVY);
       if (e.n === 1 && !save.put) {
         save.put = true;
         keep();
-      }
-      if (e.n === 2 && !first && !save.told.includes('twin')) {
-        save.told.push('twin');
-        keep();
-        announce('まとめてとどくほど、点が高い', 3.2);
       }
       if (e.n >= 3) quake = 1;
       hud();
       break;
     case 'nige':
       sfx.nige();
-      pop(e.x, e.y - 26, e.n > 1 ? `${e.n}つめ +${e.pts}` : `ひゃっ +${e.pts}`, 15 + Math.min(12, e.n * 3), e.n > 1 ? RED : NAVY);
+      pop(e.x, e.y - 26, `ひゃっ +${e.pts}`, 15 + Math.min(14, Math.sqrt(e.pts) * 0.62), e.pts > 200 ? RED : NAVY);
       hud();
       break;
     case 'hee':
@@ -193,6 +187,17 @@ function hear(e) {
       pop(e.h.x, e.h.y - 32, 'おぎゃあ', 20, RED);
       if (first) first.cried(e.h);
       else hurt(WHO[e.by] ?? WHO.hyou);
+      break;
+    case 'zero':
+      pop(e.root.x, e.root.y - 44, `−${e.root.pts}`, 22, RED);
+      hud();
+      break;
+    case 'muda':
+      // だれの役にも立たなかった1回。町の人の声が、だんだん大きくなる
+      if (first || (e.root.woke && e.noise < NOISY)) break;
+      sfx.hee();
+      pop(e.h.x, e.h.y - 34, ['', 'ん？', 'うるさいな', 'こらっ！'][e.noise], [0, 17, 20, 27][e.noise], e.noise < NOISY ? NAVY : RED, PAPER, 1.3);
+      if (e.noise >= NOISY) hurt('むだに打って、しかられた');
       break;
     case 'munya':
       sfx.munya();
@@ -343,12 +348,11 @@ function teach() {
 /* ---- 町の中の札。いま要ることを1つだけ、その場所のそばに ---- */
 const DO = { tap: ['タップで打つ', 'おしたままで'], click: ['クリックで打つ', 'おしたままで'], key: ['スペースキーで打つ', 'スペースをおしたままで'] };
 const lines = () => ({
-  fire: '火の消しわすれ！',
+  grow: 'だまっていると、輪が広がる',
+  again: 'だまると、また広がる',
   clap: `とどいた。${DO[by][0]}`,
-  far: 'とどかない。だまると、広がる',
-  baby: '赤ちゃん。起こさないで',
-  hold: `${DO[by][1]}、輪をちぢめる`,
-  shrink: `${DO[by][1]}、輪をちぢめる`,
+  hold: `${DO[by][1]}、赤ちゃんをよける`,
+  shrink: `${DO[by][1]}、赤ちゃんをよける`,
   release: 'はなすと、打つ',
   cry: '起きて泣くと、ちょうちんが1つ消える',
 });
@@ -389,7 +393,7 @@ function dusk() {
   w = first.night(seedNow());
   first = null;
   hud();
-  tags = [{ text: 'ちょうちんは5つ。朝5時まで回る', at: $('lamps'), sec: 4 }];
+  announce('ちょうちんが5つ消える前に、朝5時まで', 4.5);
 }
 function label(q) {
   const el = $('tag');
@@ -418,6 +422,15 @@ function label(q) {
     x = px / V.px;
     y = py / V.px;
     under = spot === w.pos ? y + 60 * s + high + 14 < innerHeight : y - 48 * s - high < (V.side ? 4 : 90);
+    if (spot === w.pos) {
+      // 火のある家と赤ちゃんには、かぶせない
+      const hides = (top) => w.houses.some((h) => {
+        if (!h.fire && h.kind !== 'aka') return false;
+        const [hx, hy] = at(V, h.x, h.y).map((q) => q / V.px);
+        return Math.abs(hx - x) < half + 20 * s && hy > top - 30 * s && hy < top + high + 26 * s;
+      });
+      if (hides(y + 60 * s + 8) && y - 44 * s - high - 8 > (V.side ? 4 : 90) && !hides(y - 44 * s - high - 8)) under = false;
+    }
     y += under ? (spot === w.pos ? 60 : 26) * s + 8 : -44 * s - high - 8;
   }
   const left = Math.max(half + (V.side && !spot.getBoundingClientRect ? $('stat').offsetWidth : 0), Math.min(vw - half, x));
@@ -626,7 +639,7 @@ function help() {
   const seen = ['hi', 'aka', 'inu', 'mimi', 'doro', 'kaze', 'tanu', 'kane'].filter((k, i) => i < 2 || isOpen(i - 1));
   sheet(`<h2 id="cardTitle">遊び方</h2>
     <p class="note">タップで、ひょうし木を打つ。だまっているほど輪が広がり、輪の中の家ぜんぶにとどきます。おしたままにすると、輪がちぢみます。はなすと打ちます。</p>${notes(seen)}
-    <p class="note">ちょうちんは5つ。しっぱいのたびに1つ消えます。朝5時まで回れば、次の夜へ。</p>
+    <p class="note">つづけて当てるほど、点が高くなります。むだに3回打つと、しかられます。ちょうちんは5つ。朝5時まで回れば、次の夜へ。</p>
     <button class="btn" data-do="ok">とじる</button>`, 'long');
 }
 function list() {
@@ -686,42 +699,46 @@ function result() {
     ${lamps.length ? `<div class="lost">${lamps.join('')}</div>` : ''}
     <h2 id="cardTitle">${head}</h2>
     <p class="pts"><b>${score}</b>点<span>${better ? 'いままででいちばん' : `いちばんは${best}点`}</span></p>
-    <p class="why">${h ? `いちばん長い間は${h.long.toFixed(1)}秒${h.most > 1 ? `・まとめて${h.most}つ` : ''}` : 'ひょうし木は、ほとんど鳴らなかった'}</p>
+    <p class="why">${h?.top.pts ? `いちばんの1回は、${h.top.quiet.toFixed(1)}秒だまって +${h.top.pts}点` : '点になった1回は、なかった'}</p>
     <div class="row">${nextOk ? `<button class="btn ${w.won ? 'main' : ''}" data-do="next">${dateOf(no + 1)}へ</button>` : ''}<button class="btn ${w.won && nextOk ? '' : 'main'}" data-do="again">もう一度</button></div></div>`, 'result');
   // 今夜の音の地図（版画）。下に、打った時のならび
   const base = canvasOf(720, 640);
   const c = base.getContext('2d');
-  const s = 1.62;
-  const v = { s, sw: true, ox: (720 - H * s) / 2, oy: 22, w: 720, h: 640 };
+  const s = 1.5;
+  const v = { s, sw: true, ox: (720 - H * s) / 2, oy: 0, w: 720, h: 640 };
   print(c, v, w, 0.3);
-  score2(c);
+  score2(c, 0, w.night.len);
   if (clean) seal(c, 640, 74);
   Object.assign(ended, { base, v });
   reel(0);
 }
-const T0 = 26;
-const T1 = 694;
-const LINE = 600;
-const timeX = (t) => T0 + (Math.min(1, t / w.night.len) * (T1 - T0));
-/** 打った時のならび。棒の高さが輪の大きさ、すきまがだまっていた時間 */
-function score2(c) {
+const T0 = 30;
+const T1 = 690;
+const TOWN = 470; // 町の絵は、ここまで
+const LINE = 598;
+/** 打った時のならび。棒の高さが輪の大きさ、すきまがだまっていた時間。from〜to 秒だけを、大きく */
+function score2(c, from, to) {
+  const X = (t) => T0 + ((t - from) / (to - from)) * (T1 - T0);
   c.fillStyle = PAPER;
-  c.fillRect(0, 532, 720, 108);
+  c.fillRect(0, TOWN, 720, 640 - TOWN);
   c.fillStyle = NAVY;
-  c.fillRect(0, 530, 720, 3);
+  c.fillRect(0, TOWN, 720, 3);
   c.fillRect(T0, LINE, T1 - T0, 3);
+  const wide = Math.min(16, Math.max(5, (T1 - T0) / (to - from) / 5));
   for (const q of w.claps) {
-    const h = 8 + (q.r / FAR) * 50;
-    c.fillStyle = q.n > 1 ? RED : q.n ? NAVY : '#8d9bc4';
-    c.fillRect(timeX(q.t) - 2.5, LINE - h, 5, h);
+    if (q.t < from || q.t > to) continue;
+    const h = 12 + (q.r / FAR) * 92;
+    c.fillStyle = q.woke ? RED : q.n ? NAVY : '#a9b6d6';
+    c.fillRect(X(q.t) - wide / 2, LINE - h, wide, h);
   }
-  c.font = `800 25px ${SANS}`;
+  c.font = `800 26px ${SANS}`;
   c.fillStyle = NAVY;
   c.textBaseline = 'alphabetic';
   c.textAlign = 'left';
-  c.fillText('夜9時', T0 - 8, 629);
+  c.fillText(hourOf({ ...w, t: from }), 10, 630);
   c.textAlign = 'right';
-  c.fillText('朝5時', T1 + 8, 629);
+  c.fillText(hourOf({ ...w, t: to }), 710, 630);
+  return X;
 }
 /** 花丸の、赤い判子。 */
 function seal(c, x, y) {
@@ -774,10 +791,10 @@ function reel(dt) {
   c.drawImage(base, 0, 0);
   // 町をうすくして、その時だけを濃く
   c.fillStyle = 'rgba(243,245,249,0.66)';
-  c.fillRect(0, 0, 720, 530);
+  c.fillRect(0, 0, 720, TOWN);
   c.save();
   c.beginPath();
-  c.rect(0, 0, 720, 530);
+  c.rect(0, 0, 720, TOWN);
   c.clip();
   const ring = (q, color, fill) => {
     const [x, y] = at(v, q.x, q.y);
@@ -813,7 +830,7 @@ function reel(dt) {
     if (from) ring(from, WOOD, 'rgba(223,156,76,0.28)');
   }
   const house = w.houses.find((h) => h.x === l.x && h.y === l.y);
-  drawHome(c, v, modes[0], { lull: 0, tanu: null }, { ...house, fire: null, tired: 0, awake: l.k === 'naku' ? 5 : 0, burnt: miss ? 4 : 0 }, 0.4);
+  drawHome(c, v, modes[0], { lull: 0, tanu: null }, { ...house, fire: null, tired: 0, awake: l.k === 'naku' ? 5 : 0, burnt: l.k === 'boya' || l.k === 'nusumu' ? 4 : 0 }, 0.4);
   c.restore();
   // 言うことは、家のそばに1つ
   c.font = `900 31px ${SANS}`;
@@ -846,12 +863,18 @@ function reel(dt) {
     c.restore();
   }
   // 下のならびで、その沈黙
-  const x0 = timeX(l.since);
-  const x1 = timeX(l.k === 'naku' ? l.root.t : l.t);
-  c.fillStyle = 'rgba(244,80,42,0.30)';
-  c.fillRect(x0, 540, Math.max(6, (x1 - x0) * u), LINE - 540);
+  const end = l.k === 'naku' ? l.root.t : l.t;
+  const mid = (l.since + end) / 2;
+  const half2 = Math.max(6, (end - l.since) / 2 + 2);
+  const from2 = Math.max(0, Math.min(w.night.len - 2 * half2, mid - half2));
+  const X = score2(c, from2, from2 + 2 * half2);
+  c.fillStyle = 'rgba(244,80,42,0.28)';
+  c.fillRect(X(l.since), TOWN + 12, Math.max(6, (X(end) - X(l.since)) * u), LINE - TOWN - 12);
   c.fillStyle = RED;
-  c.fillRect(x0, LINE, Math.max(6, x1 - x0), 5);
+  c.fillRect(X(l.since), LINE, Math.max(6, X(end) - X(l.since)), 6);
+  c.font = `900 30px ${SANS}`;
+  c.textAlign = 'center';
+  c.fillText(`${(end - l.since).toFixed(1)}秒`, Math.max(62, Math.min(658, (X(l.since) + X(end)) / 2)), TOWN + 42);
   for (const q of $('card').querySelectorAll('[data-loss]')) q.setAttribute('aria-pressed', String(Number(q.dataset.loss) === ended.at));
 }
 /** 拍子木の2本。 */

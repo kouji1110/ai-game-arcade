@@ -17,6 +17,8 @@ interface World {
   claps: { r: number; n: number }[];
   events: { k: string; h?: House; by?: string; r?: number }[];
   lamps: number;
+  noise: number;
+  chain: number;
   losses: { k: string; t: number; since: number; by?: string; x: number; y: number }[];
   pos: { x: number; y: number };
   put: number;
@@ -104,8 +106,8 @@ describe('拍子木の輪', () => {
     run(w, 1);
     expect(w.put).toBe(inside);
     expect(w.houses.filter((h) => h.fire)).toHaveLength(20 - inside);
-    // 1回でまとめるほど、1つの点が大きい
-    expect(w.score).toBe((100 * inside * (inside + 1)) / 2);
+    // 1回でまとめるほど、1つの点が大きい（はじめの1回は、50点から）
+    expect(w.score).toBe((50 * inside * (inside + 1)) / 2);
   });
 
   it('a tap does not shrink it', () => {
@@ -280,9 +282,82 @@ describe('一晩', () => {
     const w = play(NIGHTS[1] as Night, 5);
     const h = pauses(w)!;
     expect(h.long).toBeGreaterThanOrEqual(h.mean);
-    expect(h.most).toBeGreaterThan(0);
+    expect(h.top.pts).toBeGreaterThan(100);
     expect(pauses(open(NIGHTS[0] as Night, 1))).toBeNull();
   });
+});
+
+describe('むだな音は、うるさいだけ', () => {
+  it('three useless claps bring a scolding, one good one takes a mark away', () => {
+    const w = quiet((q) => (q.houses[9]!.fire = { left: 90, life: 90, mimi: false, heard: false } as never));
+    const at = (reach: number) => {
+      w.reach = reach;
+      clap(w);
+      run(w, 0.8);
+    };
+    at(NEAR);
+    at(NEAR);
+    expect([w.noise, w.lamps]).toEqual([2, LAMPS]);
+    at(FAR);
+    expect([w.noise, w.lamps, w.put]).toEqual([1, LAMPS, 1]);
+    at(NEAR);
+    at(NEAR);
+    expect([w.noise, w.lamps]).toEqual([0, LAMPS - 1]);
+    expect(w.losses[0]!.k).toBe('muda');
+  });
+
+  it('a clap that wakes a baby earns nothing, and the row of good ones starts again', () => {
+    const w = quiet((q) => {
+      q.houses[12]!.kind = 'aka';
+      q.houses[13]!.fire = { left: 90, life: 90, mimi: false, heard: false } as never;
+    });
+    w.chain = 3;
+    w.reach = FAR;
+    clap(w);
+    run(w, 1.4);
+    expect([w.put, w.woke, w.score, w.chain]).toEqual([1, 1, 0, 0]);
+  });
+
+  it('pays more for every good clap in a row, up to five times', () => {
+    const w = quiet(() => {});
+    const got: number[] = [];
+    for (let i = 0; i < 8; i++) {
+      w.houses[9]!.fire = { left: 90, life: 90, mimi: false, heard: false } as never;
+      const was = w.score;
+      w.reach = FAR;
+      clap(w);
+      run(w, 0.8);
+      got.push(w.score - was);
+    }
+    expect(got).toEqual([50, 100, 200, 300, 400, 500, 500, 500]);
+  });
+
+  /** 画面を見ずに、同じ間で打ちつづける。 */
+  function blind(night: Night, seed: number, gap: number) {
+    const w = open(night, seed);
+    let next = gap * ((seed * 0.37) % 1);
+    while (!w.over) {
+      step(w);
+      w.events.length = 0;
+      if (w.t >= next) {
+        clap(w);
+        next += gap;
+      }
+    }
+    return w;
+  }
+  it('a steady beat with the eyes shut never sees the morning, and gets a small part of the points', () => {
+    const middle = (a: number[]) => a.sort((x, y) => x - y)[a.length >> 1]!;
+    NIGHTS.forEach((n, i) => {
+      const seeds = Array.from({ length: 12 }, (_, k) => k + 1);
+      const careful = seeds.map((s) => play(n as Night, s, { miss: 10 }));
+      for (const gap of [0.8, 1.2, 2, 3, 4]) {
+        const all = seeds.map((s) => blind(n as Night, s, gap));
+        expect(all.every((w) => !w.won), `${dateOf(i)} ${gap}`).toBe(true);
+        expect(middle(all.map((w) => w.score)), `${dateOf(i)} ${gap}`).toBeLessThan(middle(careful.map((w) => w.score)) * 0.4);
+      }
+    });
+  }, 60000);
 });
 
 describe('提灯が消えたわけ', () => {
@@ -326,7 +401,7 @@ describe('提灯が消えたわけ', () => {
       clap(w);
     }
     run(w, 3);
-    const b = why(w.losses[0]);
+    const b = why(w.losses.find((l) => l.k === 'boya'));
     expect(b.text).toBe('3回とも聞こえなかった');
     // 3回のうち、いちばん近くまで届いたもの
     const gap = (c: { x: number; y: number; r: number }) => Math.hypot(c.x - 262, c.y - 36) - c.r;
@@ -366,7 +441,7 @@ describe('こども向け', () => {
 
 describe('はじめての人の、さいしょの2けん', () => {
   // 札を読ませるかわりに、歩きながら教える（第255回の決まり）
-  const SAY = { fire: 'fire', clap: 'clap', far: 'far', baby: 'baby', hold: 'hold', shrink: 'shrink', release: 'release', cry: 'cry' };
+  const SAY = { grow: 'grow', again: 'again', clap: 'clap', hold: 'hold', shrink: 'shrink', release: 'release', cry: 'cry' };
   type First = ReturnType<typeof firstNight>;
   const start = () => {
     const w = open(NIGHTS[0] as Night, 1);
@@ -399,8 +474,9 @@ describe('はじめての人の、さいしょの2けん', () => {
 
   it('brings somebody who does what is said through both houses, without waking a baby', () => {
     const { w, first, said, sec } = follow(0);
-    expect(said).toEqual(['fire', 'clap', 'baby', 'hold', 'shrink', 'release'].filter((k) => said.includes(k)));
-    expect(said).toEqual(expect.arrayContaining(['fire', 'clap', 'baby', 'hold', 'release']));
+    // だまると広がる → 打つ → また広がる → よけて打つ
+    expect(said).toEqual(['grow', 'clap', 'again', 'hold', 'shrink', 'release'].filter((k) => said.includes(k)));
+    expect(said).toEqual(expect.arrayContaining(['grow', 'clap', 'again', 'hold', 'release']));
     expect([w.put, w.woke, sec < 16]).toEqual([2, 0, true]);
     const night = first.night(5) as unknown as World & { homes: number[] };
     expect([night.t, night.score, night.lamps, night.fires.length]).toEqual([0, 0, LAMPS, NIGHTS[0].fires]);

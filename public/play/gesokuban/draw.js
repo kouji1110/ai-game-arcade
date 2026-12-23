@@ -342,16 +342,20 @@ export function bubble(c, str, x, y, size, o = {}) {
   rr(bx, y - h / 2, w, h, h / 2);
   c.fillStyle = o.fill || '#ffffff';
   c.fill();
+  if (o.left !== undefined) {
+    // 待っていられる時間。ふきだしの色が、右から引いていく。残りが少ないと、赤く
+    const k = clamp(o.left, 0, 1);
+    c.save();
+    c.clip();
+    c.fillStyle = '#ffffff';
+    c.fillRect(bx, y - h / 2, w, h);
+    c.fillStyle = k < 0.3 ? '#ff7a55' : o.fill;
+    c.fillRect(bx, y - h / 2, w * k, h);
+    c.restore();
+    rr(bx, y - h / 2, w, h, h / 2);
+    c.strokeStyle = '#2c1420';
+    c.lineWidth = 1.6;
+    c.stroke();
+  }
   label(c, str, bx + w / 2, y + size * 0.05, size, o.color || '#2c1420');
-}
-
-export function meter(c, x, y, w, k) {
-  brush(c);
-  rr(x - w / 2, y, w, 8, 4);
-  c.fillStyle = 'rgba(30,10,20,0.45)';
-  c.fill();
-  if (k <= 0) return;
-  rr(x - w / 2 + 1.5, y + 1.5, Math.max(5, (w - 3) * k), 5, 2.5);
-  c.fillStyle = k > 0.5 ? '#ffd23f' : k > 0.25 ? '#ff9a3c' : '#ff4a2e';
-  c.fill();
 }

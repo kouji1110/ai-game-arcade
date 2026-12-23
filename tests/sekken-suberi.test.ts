@@ -4,6 +4,7 @@ import { BATHS } from '../public/play/sekken-suberi/baths.js';
 import { BEST } from '../public/play/sekken-suberi/best.js';
 import { DAILY } from '../public/play/sekken-suberi/daily.js';
 import { dailyNo, make } from '../public/play/sekken-suberi/make.js';
+import * as sim from '../public/play/sekken-suberi/sim.js';
 import { KINDS, L, SOAPS, W, canShoot, goalOf, open as openBath, over, run as runBath, shoot, step, total } from '../public/play/sekken-suberi/sim.js';
 
 type Shot = { t: number; dx: number; dy: number };
@@ -106,6 +107,15 @@ describe('12軒の銭湯', () => {
     expect(over(w)).toBe(true);
     expect(canShoot(w)).toBe(false);
     expect(shoot(w, 0, 90)).toBe(false);
+  });
+
+  it('can say where the chain broke: between somebody lying and the nearest one still standing', () => {
+    const breakOf = sim.breakOf as unknown as (w: World) => { gap: number; x: number; y: number; tx: number; ty: number } | null;
+    expect(breakOf(run(BATHS[0], BEST[0]))).toBeNull();
+    const w = run(BATHS[0], { t: 60, dx: 0, dy: 90 });
+    const cut = breakOf(w)!;
+    expect(cut.gap).toBeGreaterThan(-1);
+    expect(w.people.some((p) => p.st !== 'down' && p.st !== 'bath' && p.x === cut.tx && p.y === cut.ty)).toBe(true);
   });
 
   it('has a goal that three soaps shot straight ahead without looking seldom reach', () => {

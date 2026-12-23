@@ -769,6 +769,28 @@ export function knot(c, L, i, n, root, big = 1) {
   c.restore();
 }
 
+/** 暗い部屋の、さえた目。ときどき、まばたき */
+export function awake(c, L, i, t) {
+  const w = windowOf(L, i);
+  if ((t * 0.37 + i * 0.61) % 1 > 0.93) return;
+  const s = w.s;
+  const look = Math.sin(t * 0.7 + i * 2) * 1.4;
+  c.save();
+  c.translate(w.cx, w.y + w.h * 0.84);
+  c.scale(s * 1.45, s * 1.45);
+  for (const q of [-7.5, 7.5]) {
+    c.fillStyle = CREAM;
+    c.beginPath();
+    c.arc(q, 0, 5.6, 0, 7);
+    c.fill();
+    c.fillStyle = NAVY;
+    c.beginPath();
+    c.arc(q + look, 0.6, 2.5, 0, 7);
+    c.fill();
+  }
+  c.restore();
+}
+
 /* ---- 屋上の時計 ---- */
 /** t: 夜のはじめからの秒、mark: 答えの時刻（毎時この秒）。まだなら null */
 export function dial(c, x, y, r, t, mark) {

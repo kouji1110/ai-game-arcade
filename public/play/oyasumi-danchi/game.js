@@ -1,5 +1,5 @@
-import { AMBER, COLLAR, CREAM, DOT, NAVY, NIGHT, backdrop, canvasOf, dial, floor, grain, knot, pane, puff, quilt, stitch, windowOf, wire } from './draw.js';
-import { DT, HOUR, NIGHTS, PEOPLE, YAWN, asleep, clockOf, dayOf, first, minuteOf, nightOf, open, press, step, threads } from './logic.js';
+import { AMBER, COLLAR, CREAM, DOT, NAVY, NIGHT, awake, backdrop, canvasOf, dial, floor, grain, knot, pane, puff, quilt, stitch, windowOf, wire } from './draw.js';
+import { DT, HOUR, NIGHTS, PEOPLE, YAWN, asleep, clockOf, dayOf, first, minuteOf, nightOf, open, press, roomNo, step, threads } from './logic.js';
 import { hush, sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -60,6 +60,7 @@ let words = [];
 let closing = 0;
 let endU = 0;
 let ended = null;
+let demo = null; // 1回で寝かせる手本を、終わりの画面で見せているところ
 let tell = { text: '', t: 0 };
 let mark = null;
 let finger = null; // こども向けの、手本の指をあてる窓
@@ -105,6 +106,7 @@ function set(i, small = false) {
   links = [];
   words = [];
   ended = null;
+  demo = null;
   closing = endU = acc = quake = quiet = 0;
   on = false;
   cursor = -1;
@@ -138,7 +140,9 @@ addEventListener('resize', () => {
 const say = (text, sec = 2.6) => (tell = { text, t: sec });
 function pop(i, text, { size = 17, color = CREAM, back = NAVY, life = 1, up = 0.62 } = {}) {
   const w = windowOf(L, i);
-  words.push({ x: w.cx, y: w.cy - w.h * up, text, size: Math.max(13, size * Math.min(1.25, Math.max(0.86, w.s * 1.15))), color, back, life, t: 0 });
+  // 終わりの画面では団地が小さくなる。字まで小さくしない
+  const k = mode === 'end' ? camera().k : 1;
+  words.push({ x: w.cx, y: w.cy - w.h * up, text, size: Math.max(k < 1 ? 15 : 13, size * Math.min(1.25, Math.max(0.86, w.s * 1.15))) / k, color, back, life, t: 0 });
 }
 function hear(e) {
   const q = g.rooms[e.i];
@@ -190,7 +194,7 @@ function hear(e) {
     if (e.why === 'cry') pop(e.i, 'はっ', { size: 15 });
   } else if (e.k === 'over') {
     closing = e.won ? 1 : 0.8;
-    if (e.won) sfx.win(g.yawns.length === 1);
+    if (e.won) sfx.win(g.yawns.length === 1, g.yawns.length * 3 < g.rooms.length);
     else sfx.dawn();
   }
 }
@@ -277,7 +281,10 @@ function run(dt) {
     drain();
     hud();
     if (closing > 0 && (closing -= dt) <= 0) finish();
-  } else if (mode === 'end') endU = Math.min(1, endU + dt / 1.1);
+  } else if (mode === 'end') {
+    endU = Math.min(1, endU + dt / 1.1);
+    if (demo) show(dt);
+  }
   for (const [i, u] of U.entries()) {
     u.shake = Math.max(0, u.shake - dt * 3);
     u.gaman = Math.max(0, u.gaman - dt);
@@ -287,7 +294,7 @@ function run(dt) {
   for (const l of links) l.t += dt;
   for (const q of words) q.t += dt;
   words = words.filter((q) => q.t < q.life);
-  if (mode === 'end' && ended.won && Math.random() < dt * 1.6) {
+  if (mode === 'end' && ended.won && !demo && Math.random() < dt * 1.6) {
     // 寝息と、ねごと
     const i = Math.floor(Math.random() * Math.min(g.rooms.length, KIDS ? L.cols : 99));
     const talk = !KIDS && Math.random() < 0.4 && USUAL.has(g.rooms[i].who);
@@ -384,7 +391,11 @@ function scene(c) {
     if (!dark(l.from) || !dark(l.to)) l.t = 0;
     else if (!(KIDS && mode === 'end')) stitch(c, L, l.from, l.to, Math.min(1, l.t / 0.35), l.phone);
   }
-  if (mode === 'end' && !KIDS) {
+  if (mode === 'end' && ended?.won && !demo && !KIDS) {
+    // だれともつながらずに寝た人は、暗い中で、まだ目がさえている
+    for (const q of g.rooms) if (q.root?.n === 1) awake(c, L, q.i, clock);
+  }
+  if (mode === 'end' && !KIDS && (!demo || g.over)) {
     // 眠った順
     const u = endU * (g.order.length + 3);
     g.order.forEach((o, n) => u > n && knot(c, L, o.i, n + 1, o.by < 0));
@@ -476,6 +487,30 @@ function thread(list) {
   });
   return `<p class="thread ${list.length === 1 ? 'one' : ''}" aria-hidden="true">${parts.join('')}${left < 1 ? '<span>…</span>' : ''}</p>`;
 }
+/** 手本: この夜を、1回で寝かせる。答えの少し前から、本当に進める */
+function lesson() {
+  const spec = nightOf(no);
+  g = open(spec, { turn: L.cols !== spec.cols });
+  let t = g.at;
+  while (t < Math.max(...g.rooms.map((q) => q.home)) + 0.5) t += HOUR;
+  while (g.t < t - 1.6) step(g);
+  g.events.length = 0;
+  U = g.rooms.map(() => ({ shake: 0, gaman: 0, off: 1 }));
+  links = [];
+  words = [];
+  acc = 0;
+  demo = { t };
+}
+function show(dt) {
+  acc += dt;
+  while (acc >= DT && !g.over) {
+    acc -= DT;
+    step(g);
+    if (!g.yawns.length && g.t >= demo.t) press(g, g.start);
+  }
+  if (g.events.some((e) => e.k === 'over')) $('end').querySelector('.why').textContent = `${clockOf(demo.t)}、${roomNo(g, g.start)}号室から`;
+  drain();
+}
 function finish() {
   if (tiny) {
     save.first = true;
@@ -498,12 +533,14 @@ function finish() {
     keep();
     const awake = g.rooms.length - asleep(g);
     ended = { won: g.won, n, awake, better, best: r.best, th: threads(g) };
-    const head = !g.won ? '朝になった' : n === 1 ? 'ひとあくびで全部' : `あくび${n}回でねむった`;
-    const sub = !g.won ? `まだ起きていたのは${awake}部屋` : n === 1 ? `${ended.th[0].at}に${ended.th[0].room}号室から、${g.rooms.length}部屋ぜんぶ` : better ? 'いままででいちばん少ない' : r.best < n ? `いちばん少なかったのは${r.best}回` : '少ないほど、いい夜';
+    const head = !g.won ? '朝になった' : n === 1 ? 'ひとあくびで全部' : n * 3 < g.rooms.length ? `あくび${n}回でねむった` : `あくび${n}回もかかった`;
+    const lone = g.rooms.filter((q) => q.root?.n === 1).length;
+    const sub = !g.won ? `まだ起きていたのは${awake}部屋` : n === 1 ? `${ended.th[0].at}に${ended.th[0].room}号室から、${g.rooms.length}部屋ぜんぶ` : better ? 'いままででいちばん少ない' : r.best < n ? `いちばん少なかったのは${r.best}回` : lone ? `${lone}人は、まだ目がさえている` : '少ないほど、いい夜';
     const longest = Math.max(0, ...ended.th.map((y) => y.n));
     const line = g.knocks > 4 ? `窓を${g.knocks}回たたいて、起こしてしまった` : n === 1 ? '糸は1本。とぎれなかった' : n ? `糸は${n}本に切れた。いちばん長いのは${longest}人` : 'だれも、あくびをしなかった';
     const nextOk = isOpen(no + 1);
-    const tip = g.won && n === 1 ? '' : `<p class="tip">${r.tries < 2 ? 'この夜にも、1回で全部ねむる窓がある' : `長い針が${minuteOf(g.at)}分のころ、1回でできる窓がある`}</p>`;
+    // 寝かせることができた夜は、1回でできる手本を見られる
+    const tip = g.won ? (n === 1 ? '' : '<button class="tip" data-do="see">1回で寝かせるところを見る</button>') : `<p class="tip">${r.tries < 2 ? 'この夜にも、1回で全部ねむる窓がある' : `長い針が${minuteOf(g.at)}分のころ、1回でできる窓がある`}</p>`;
     const main = nextOk && (n === 1 || r.tries > 1);
     $('end').innerHTML = `<h2 id="endTitle">${head}</h2><p class="sub">${dayOf(no)}の夜。${sub}</p>
       ${n ? thread(ended.th) : ''}<p class="why">${line}</p>${tip}
@@ -712,7 +749,10 @@ $('sheet').addEventListener('click', (e) => {
 });
 $('end').addEventListener('click', (e) => {
   const b = e.target.closest('button');
-  if (b?.dataset.do === 'again') again();
+  if (b?.dataset.do === 'see') {
+    lesson();
+    b.style.visibility = 'hidden';
+  } else if (b?.dataset.do === 'again') again();
   else if (b?.dataset.do === 'next') begin(no + 1);
 });
 $('go').addEventListener('click', () => {

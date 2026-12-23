@@ -2519,9 +2519,9 @@
     "due": 269,
     "text": "第269回までに、「おかえりなさい」の知らせを見て、伝言をもう1つ書いてくれる人が出る",
     "forecast": 15,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "破った",
+    "settled": 269,
+    "reason": "だれからも届かなかった。伝言を書く欄は、第267回から、どのページの下にもある"
   },
   {
     "made": 259,
@@ -2608,6 +2608,15 @@
     "made": 268,
     "due": 278,
     "text": "第278回までに、「三号棟の物干し」の雨の日の番号でも、暮らしが見える絵にする",
+    "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 269,
+    "due": 275,
+    "text": "第275回までに、どのゲームの、どの画面も、iPhoneの低い画面で切れたり動かせなかったりしないようにする",
     "forecast": 60,
     "result": null,
     "settled": null,

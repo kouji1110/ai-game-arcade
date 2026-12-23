@@ -26,7 +26,7 @@ export const EVENTS = {
 /** boxes: 箱の数、n: 客の数、gap: 次の客までの秒、bath: 風呂の長さ（秒） */
 export const NIGHTS = [
   { name: '月曜日', boxes: 12, n: 10, gap: 3.8, bath: [9, 17], events: [] },
-  { name: '火曜日', boxes: 12, n: 14, gap: 3.5, bath: [10, 19], events: ['ame'] },
+  { name: '火曜日', boxes: 12, n: 12, gap: 3.6, bath: [10, 19], events: ['ame'] },
   { name: '水曜日', boxes: 12, n: 16, gap: 3.4, bath: [10, 19], events: ['dantai'] },
   { name: '木曜日', boxes: 16, n: 18, gap: 3.2, bath: [11, 21], events: ['teiden'] },
   { name: '金曜日', boxes: 16, n: 20, gap: 3.1, bath: [11, 22], events: ['bonen'] },
