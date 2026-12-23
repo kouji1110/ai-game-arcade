@@ -2,7 +2,7 @@
  * そんなこと、言ってない: うわさの計算。画面はない。足し算とかけ算だけなので、どの端末でも同じになる。
  * 文 = { day（何日前）, place（停留所の番号）, who, what, n, v（したこと）, lv（0〜3）, neg（していない） }
  */
-import { BIGGER, IDS, LADDERS, PLACES, VERBS, VERB_IDS } from './words.js';
+import { BIGGER, IDS, LADDERS, PLACES, STEPS, VERBS, VERB_IDS } from './words.js';
 
 export const TOP = 3;
 /** 1つのうわさを話せるのは、ここまで。 */
@@ -54,6 +54,21 @@ export const walk = (s, path) => path.reduce((at, id) => tell(id, at), s);
 /** 話した人は、つづけては話さない（自分に話す人はいないので）。 */
 export const legal = (path) => path.every((id, i) => id !== path[i - 1]);
 
+/** いまこの人に話すと、どうなるか。顔の下に出す短い言葉（変わる所だけ）。 */
+export function preview(id, s) {
+  const to = tell(id, s);
+  if (same(s, to)) return 'そのまま';
+  if (id === 'kutsu') return `${split(to.who)[1]}が`;
+  if (id === 'sankai') return to.neg ? 'していない' : 'した';
+  if (id === 'shinbun') return STEPS[s.v][s.lv];
+  if (id === 'soba') {
+    const [big, base] = split(to.what);
+    return big === TOP ? '町でいちばん' : big ? BIGGER[big] : base;
+  }
+  const w = words(to);
+  return { sakana: w.n, ekichou: w.n, bucho: w.day, unten: w.place }[id];
+}
+
 export const first = (o) => ({ day: 0, place: 6, who: 'わたし', what: 'プリン', n: 1, v: 'tabeta', lv: 0, neg: false, ...o });
 
 /* ---------- いちばん短い道 ---------- */
@@ -102,4 +117,7 @@ export function shortest(start, goal, cast, limit = 12, before = '') {
   }
   return null;
 }
+/** 同じ2人をかわりばんこに押すだけで着くか。そういう問題は、考えるところがない。 */
+export const duet = (start, goal, cast, len) =>
+  len > 2 && cast.some((a) => cast.some((b) => a !== b && same(walk(start, Array.from({ length: len }, (_, i) => (i % 2 ? b : a))), goal)));
 export { IDS, VERB_IDS };
