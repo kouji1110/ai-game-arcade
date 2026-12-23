@@ -4,21 +4,36 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>ひとりで大そうじ</title>
+    <meta name="color-scheme" content="light" />
+    <link rel="preload" href="kaku.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="title.css" />
     <script src="phrase.js" defer></script>
   </head>
   <body>
     <div id="app" data-screen="title">
-      <section class="screen" id="title" aria-label="はじめの画面">
-        <canvas id="rest" role="img" aria-label="茶の間で休んでいる自分たち"></canvas>
-        <div class="title-top">
+      <section class="screen poster hung" id="title" aria-label="はじめの画面" style="--sheet: #f5edda; --sheet-ink: #0f1014">
+        <div class="poster-head">
           <h1>ひとりで<br />大そうじ</h1>
-          <p class="lead" id="lead"></p>
+          <p id="lead"></p>
         </div>
-        <div class="title-menu">
-          <button class="btn main" id="go"></button>
-          <button class="btn" id="goRooms">部屋をえらぶ</button>
+        <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="go"><b id="goText">はじめる</b><span id="goSub"></span></button>
+          <button class="poster-btn" id="goRooms"><b>部屋をえらぶ</b><span id="goSum"></span></button>
+          <div class="poster-row" id="teaRow" hidden>
+            <button class="poster-link" id="goTea"></button>
+          </div>
         </div>
+      </section>
+
+      <section class="screen" id="tea" aria-label="茶の間">
+        <canvas id="rest" role="img" aria-label="茶の間で、大の字になって休んでいる自分たち"></canvas>
+        <header class="bar">
+          <button class="icon" id="teaBack" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <strong>茶の間</strong>
+        </header>
+        <p id="teaSay"></p>
       </section>
 
       <section class="screen" id="rooms" aria-label="部屋をえらぶ">

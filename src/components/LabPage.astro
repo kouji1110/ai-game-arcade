@@ -17,6 +17,7 @@ const next = EXPERIMENTS[(at + 1) % EXPERIMENTS.length]!;
 
 <BaseLayout title={`${it.title}（${it.known}）`} description={it.summary}>
   <div class="lab" data-lab={slug}>
+    <div class:list={[it.ask && 'lab-front']}>
     <header class="lab-head">
       <p class="back"><a href={joinBase(base, 'lab/')}>← 実験室</a></p>
       <h1>{it.title}</h1>
@@ -37,6 +38,7 @@ const next = EXPERIMENTS[(at + 1) % EXPERIMENTS.length]!;
         </section>
       )
     }
+    </div>
     <slot />
     <details class="lab-why">
       <summary>どうして、そうなる？</summary>

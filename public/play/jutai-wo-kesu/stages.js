@@ -1,4 +1,5 @@
 import { createRun, done, gapOf, ordinary, step } from './sim.js';
+import { FIRST, TURNS } from './days.js';
 
 const base = { need: 6, behind: 24, start: 700, goal: 1650, gap: 16, v: 12 };
 
@@ -71,18 +72,15 @@ function fair(stage) {
   while (!done(run) && run.t < 400) step(run, run.cars[run.me].at ? null : needle(run, said));
   return run.cars.at(-1).at <= plan(stage).limit;
 }
-/** Up to this day the roads were not tried first; what somebody may have driven already stays as it was. */
-const TRIED_FROM = '2026-12-25';
-/**
- * The day's road to drive. The needle in the yellow has to win here too: one day in four it did not (2026-12-24),
- * so another road is taken for that day. Worked out when the road is opened (some tenths of a second on a phone).
- */
+/** The first road of a day on which the needle in the yellow is enough: one day in four it was not (2026-12-24). */
+export function turnFor(ymd) {
+  for (let turn = 0; turn < 12; turn++) if (fair(dailyStage(ymd, turn))) return turn;
+  return 0;
+}
+/** The day's road to drive. The choice is written down in days.js: nothing is tried on the visitor's device. */
 export function dailyRoad(ymd) {
-  for (let turn = 0; turn < 12; turn++) {
-    const stage = dailyStage(ymd, turn);
-    if (ymd < TRIED_FROM || fair(stage)) return stage;
-  }
-  return dailyStage(ymd);
+  const i = Math.round((Date.parse(`${ymd}T00:00:00Z`) - Date.parse(`${FIRST}T00:00:00Z`)) / 86400e3);
+  return dailyStage(ymd, parseInt(TURNS[i] ?? '0', 36));
 }
 
 /** The ordinary evening for a stage, and by when the last car has to be there. */

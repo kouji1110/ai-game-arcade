@@ -5,7 +5,8 @@ import * as rings from '../public/play/jutai-wo-kesu/ring.js';
 import * as replay from '../public/play/jutai-wo-kesu/replay.js';
 import { share, sign, views } from '../public/play/jutai-wo-kesu/film.js';
 import { STAND, trackFront } from '../public/play/jutai-wo-kesu/wave.js';
-import { STAGES, dailyRoad, dailyStage, plan } from '../public/play/jutai-wo-kesu/stages.js';
+import { TURNS } from '../public/play/jutai-wo-kesu/days.js';
+import { STAGES, dailyRoad, dailyStage, plan, turnFor } from '../public/play/jutai-wo-kesu/stages.js';
 
 const { DT, gapOf } = sim;
 /** A hand that is always `sec` seconds late. */
@@ -146,6 +147,10 @@ describe('渋滞を消す1台', () => {
     }
     // A day that is out stays as it was
     expect(dailyRoad('2026-12-24')).toEqual(dailyStage('2026-12-24'));
+    // Written down, not tried on the visitor's device, and written down right: node scripts/jutai-days.mjs
+    expect(TURNS.length).toBeGreaterThan(400);
+    for (const day of ['2026-12-25', '2027-01-01', '2027-02-14', '2027-07-07', '2027-12-31']) expect(dailyRoad(day), day).toEqual(dailyStage(day, turnFor(day)));
+    expect(readFileSync('public/play/jutai-wo-kesu/game.js', 'utf8')).not.toMatch(/turnFor/);
   }, 60_000);
 
   it('shows a wave from ahead on the map well before it is there, and lets it go out only where there was room', () => {

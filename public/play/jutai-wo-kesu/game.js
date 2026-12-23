@@ -182,14 +182,6 @@ function label(id, b, span) {
 /** Somebody who has never driven here gets the round road first, whatever road they asked for. */
 const enter = (s) => (STAGES.some((q) => best[q.id]) || read(`${SLUG}:rules`, 0) ? start(s) : startRing(s));
 
-/** The day's road takes a moment to find (stages.js): it is looked for while the poster is being looked at. */
-let dayRoad = null;
-function roadOf(day) {
-  if (dayRoad?.day !== day) dayRoad = { day, stage: dailyRoad(day) };
-  return dayRoad.stage;
-}
-setTimeout(() => screen === 'title' && roadOf(today()), 700);
-
 function title() {
   run = ring = film = null;
   ready = null;
@@ -205,7 +197,7 @@ function title() {
   const d = dailyStage(today());
   const rec = read(`${SLUG}:daily`, null);
   label('daily', '今日の道', rec?.day === today() ? `${rec.saved}秒 早くした` : d.who);
-  $('daily').onclick = () => enter(roadOf(today()));
+  $('daily').onclick = () => enter(dailyRoad(today()));
   $('roads').replaceChildren(
     ...STAGES.map((s, i) => {
       const b = document.createElement('button');
