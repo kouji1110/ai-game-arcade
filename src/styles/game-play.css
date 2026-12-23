@@ -144,10 +144,19 @@
     object-fit: cover;
   }
 
-  /* A phone held upright shows the game's poster, as large as leaves the button on the first screen. */
+  /* A phone held upright shows the game's poster from edge to edge, as large as leaves the button on the first screen. */
   @media (max-width: 640px) and (orientation: portrait) {
+    .stage {
+      margin: 0 -16px;
+      border-radius: 0;
+    }
+
+    .player {
+      border-radius: 0;
+    }
+
     .play-cover img {
-      height: min(calc((100vw - 32px) * 4 / 3), calc(100svh - 270px));
+      height: min(calc(100vw * 4 / 3), calc(100svh - 190px));
       aspect-ratio: auto;
       object-fit: contain;
     }
