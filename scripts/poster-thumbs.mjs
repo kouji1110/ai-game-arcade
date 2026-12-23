@@ -11,7 +11,7 @@ import { posterShot } from './lib/poster-shot.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const playDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'play');
 const queue = process.argv.slice(2);
-const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
+const browser = await chromium.launch({ args: ['--allow-file-access-from-files'], ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}) });
 
 async function shoot(slug) {
   if (!existsSync(join(playDir, slug, 'title.css'))) throw new Error(`${slug} has no poster (title.css)`);

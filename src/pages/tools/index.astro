@@ -18,6 +18,7 @@ const uses: Record<string, string> = {
   kagu: '買う前に、玄関や曲がり角を通るかを、動く絵で確かめる',
   tegami: 'トークで言いにくいひとことを、さがさないと読めない手紙にして送る',
   futon: '帰省の前に、布団が何枚しけるか、夜中にだれをまたぐかを確かめる',
+  tsutsumi: '手元の紙でプレゼントが包めるか、折り方といっしょに分かる',
 };
 ---
 
@@ -138,6 +139,17 @@ const uses: Record<string, string> = {
                     <path class="way" d="M29 46C50 70 92 60 108 78S134 88 134 98" />
                     <text x="134" y="34">4人</text>
                     <text x="134" y="52" class="small">またぐ?</text>
+                  </svg>
+                )}
+                {tool.slug === 'tsutsumi' && (
+                  <svg class="demo-tsutsumi" viewBox="0 0 160 100">
+                    <path class="sheet" d="M34 24L54 4 100 50 80 70H34z" />
+                    <rect class="box" x="34" y="30" width="40" height="40" />
+                    <path class="flap" d="M34 70L54 50 74 70z" />
+                    <path class="flap" d="M34 30L54 50 34 70z" />
+                    <path class="fold" d="M34 30H74V70" />
+                    <text x="131" y="44">ななめで</text>
+                    <text x="131" y="66">包める</text>
                   </svg>
                 )}
                 {tool.slug === 'nenga' && <img class="demo-nenga" src={`${base}tools/nenga.jpg`} alt="" width="800" height="440" loading="lazy" />}
@@ -282,6 +294,35 @@ const uses: Record<string, string> = {
   }
   .demo-futon .small {
     font-size: 9px;
+  }
+  .demo-tsutsumi {
+    width: 100%;
+    max-width: 320px;
+  }
+  .demo-tsutsumi .sheet {
+    fill: #fdfaf2;
+  }
+  .demo-tsutsumi .box {
+    fill: var(--hi);
+  }
+  .demo-tsutsumi .flap {
+    fill: #b8433a;
+    stroke: #f6d9cf;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+  .demo-tsutsumi .fold {
+    fill: none;
+    stroke: #0f1014;
+    stroke-width: 1.2;
+    stroke-dasharray: 4 3;
+  }
+  .demo-tsutsumi text {
+    fill: var(--text);
+    font-family: var(--display);
+    font-size: 13px;
+    font-weight: 800;
+    text-anchor: middle;
   }
   .tool-demo:empty {
     display: none;

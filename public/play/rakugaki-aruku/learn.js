@@ -1,0 +1,82 @@
+/*
+ * 歩きかたを覚える。毎回18とおりの動かしかたを試し、遠くまで行けたものを残して、少しだけ変えて、また試す。
+ */
+import { PRAISES, geneLength, run } from './sim.js';
+
+export const KIDS = 18;
+export function random(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+function tidy(g) {
+  g[0] = clamp(g[0], 0.5, 2.3);
+  for (let i = 1; i < g.length; i += 3) {
+    g[i] = clamp(g[i], 0, 0.7);
+    g[i + 1] -= Math.floor(g[i + 1]);
+    g[i + 2] = clamp(g[i + 2], -0.35, 0.35);
+  }
+  // 保存しても同じに歩くように、けたをそろえる
+  return g.map((v) => Math.round(v * 1000) / 1000);
+}
+function fresh(n, rnd) {
+  const g = [0.7 + rnd() * 1.2];
+  while (g.length < n) g.push(rnd() * 0.6, rnd(), (rnd() - 0.5) * 0.3);
+  return tidy(g);
+}
+
+/**
+ * from は、前に覚えた動かしかた。あれば、そこから練習をつづける。
+ * @returns {any}
+ */
+export function createSchool(rig, course, seed, from = null, praise = PRAISES[0]) {
+  const rnd = random(seed);
+  const n = geneLength(rig);
+  let kids = [];
+  if (from && from.length === n) kids.push(from.slice());
+  while (kids.length < KIDS) kids.push(from && from.length === n && kids.length < KIDS - 5 ? vary(from, 0.25) : fresh(n, rnd));
+  const school = { round: 0, best: null, last: null, tryOne, done: [] };
+  const bell = () => (rnd() + rnd() + rnd() - 1.5) * 1.3;
+  function vary(g, size) {
+    const out = g.slice();
+    const rate = 0.15 + rnd() * 0.35;
+    if (rnd() < 0.4) out[0] += bell() * size * 0.7;
+    for (let i = 1; i < out.length; i++) if (rnd() < rate) out[i] += bell() * size * (i % 3 === 2 ? 0.6 : 0.8);
+    return tidy(out);
+  }
+  function mark(genes) {
+    const r = run(rig, genes, course);
+    return { genes, m: r.m, up: r.up, air: r.air, score: r.bad ? -999 : praise.of(r) };
+  }
+  /** 1とおりだけ試す。18とおりそろったら、次の回へ。その回が終わったら true。 */
+  function tryOne() {
+    const genes = kids[school.done.length];
+    school.done.push(mark(genes));
+    if (school.done.length < KIDS) return false;
+    const ranked = school.done.slice().sort((a, b) => b.score - a.score);
+    school.last = ranked;
+    if (!school.best || ranked[0].score > school.best.score) school.best = ranked[0];
+    school.round++;
+    const pick = () => ranked[Math.floor(rnd() * rnd() * 9)].genes;
+    kids = [ranked[0].genes, ranked[1].genes];
+    const size = Math.max(0.12, 0.5 - school.round * 0.01);
+    while (kids.length < KIDS - 1) {
+      let g = pick();
+      if (rnd() < 0.5) {
+        const h = pick();
+        g = g.map((v, i) => ((i === 0 ? rnd() : i) && Math.floor((i - 1) / 3) % 2 === (rnd() < 0.5 ? 0 : 1) ? h[i] : v));
+      }
+      kids.push(vary(g, size));
+    }
+    kids.push(fresh(n, rnd));
+    school.done = [];
+    return true;
+  }
+  return school;
+}

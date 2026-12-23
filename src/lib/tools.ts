@@ -94,6 +94,14 @@ export const TOOLS: Tool[] = [
     aiTools: ['Claude Sonnet 5.6', 'Claude Opus 5.6'],
   },
   {
+    slug: 'tsutsumi',
+    title: 'この紙で、包める？',
+    summary: '箱と紙の大きさを入れると、包めるかどうかと折り方が絵で出ます。紙が小さくても、箱を45度回せば包めることがあります。',
+    publishedAt: '2026-12-23T12:45:00+09:00',
+    draft: false,
+    aiTools: ['Claude Sonnet 5.6', 'Claude Opus 5.6'],
+  },
+  {
     slug: 'tegami',
     title: '本音を、たてにかくす手紙',
     summary: '言いにくいひとことを入れると、関係のない話ばかりの手紙になります。もらった人が1行の字数を変えると、たての列に本音が出てきます。',

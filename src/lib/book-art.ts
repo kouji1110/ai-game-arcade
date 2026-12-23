@@ -146,6 +146,15 @@ export const BOOK_ART: Readonly<Record<string, BookArt>> = {
       <g transform="rotate(-7 72 240)"><path d="M20 182H124V200H20Z" fill="${INK}"/><path d="M34 200 26 290M110 200 118 278M52 200V262M92 200V262" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M30 244H114" stroke="${INK}" stroke-width="6"/></g>
       <path d="M6 296H140" stroke="${GREY}" stroke-width="6" stroke-linecap="round"/><path d="M8 262Q2 274 8 286M132 254Q140 266 134 280" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
   },
+  'negiri-jizo': {
+    ground: 'grey',
+    what: '手を合わせるお地蔵さんと、その前の五百円玉',
+    svg: `<path d="M22 262V176Q22 138 72 138T122 176V262Z" fill="${PAPER}" stroke="${INK}" stroke-width="5"/><circle cx="72" cy="104" r="40" fill="${PAPER}" stroke="${INK}" stroke-width="5"/>
+      <path d="M36 134Q72 160 108 134L116 168Q72 194 28 168Z" fill="${INK}"/>
+      <path d="M50 102Q57 108 64 102M80 102Q87 108 94 102M62 122Q72 114 82 122" stroke="${INK}" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M105 78Q116 90 108 98Q99 96 105 78Z" fill="${INK}"/>
+      <path d="M63 238V196Q72 182 81 196V238Z" fill="${PAPER}" stroke="${INK}" stroke-width="4.5"/><path d="M72 192V238" stroke="${INK}" stroke-width="3"/>
+      <path d="M0 262H200V300H0Z" fill="${INK}"/><circle cx="112" cy="262" r="25" fill="${HI}" stroke="${INK}" stroke-width="5"/><circle cx="112" cy="262" r="16" fill="none" stroke="${INK}" stroke-width="2.5"/>`,
+  },
   'sanpun-dake-rainen': {
     ground: 'ink',
     what: '0時3分前と0時を、いっしょに指す駅の時計',

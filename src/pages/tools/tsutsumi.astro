@@ -1,0 +1,377 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import { TOOLS } from '../../lib/tools';
+import { toolsPath } from '../../lib/paths';
+import { BOXES, PAPERS, defaultState, paperOf, ribbon, solve } from '../../lib/tsutsumi';
+import { drawSheet, drawSteps } from '../../scripts/tsutsumi-draw';
+
+const tool = TOOLS.find((t) => t.slug === 'tsutsumi')!;
+const base = import.meta.env.BASE_URL;
+
+// はじめの絵は、ビルドのときに描いておく（スクリプトが動く前から見える）。
+const first = defaultState();
+const plan = solve(first.box, paperOf(first)).best!;
+const picture = drawSheet(plan, { w: 350, h: 320 });
+const steps = drawSteps(plan);
+const dims = [
+  ['x', 'たて'],
+  ['y', '横'],
+  ['z', '高さ'],
+] as const;
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <header class="tool-head tz-head">
+    <p class="back"><a href={toolsPath(base)}>← ツール一覧</a></p>
+    <h1><span class="nw">この紙で、</span><span class="nw">包める？</span></h1>
+  </header>
+
+  <div class="tool tz" data-tsutsumi>
+    <div class="tz-top">
+      <div class="tz-answer" aria-live="polite" data-answer data-v="yoyu">
+        <p class="tz-tier" data-tier>余裕</p>
+        <p class="tz-headline" data-headline><span class="nw">ななめなら、</span><span class="nw">包めます</span></p>
+        <p class="tz-sub" data-sub>ふつうの包み方では足りない紙でも、箱を45度回せば包めます。</p>
+      </div>
+      <div class="tz-ways" role="group" aria-label="包み方" data-ways hidden>
+        <button type="button" data-way="straight" aria-pressed="false">ふつうの包み方</button>
+        <button type="button" data-way="diagonal" aria-pressed="false">ななめ包み</button>
+      </div>
+      <figure class="tz-view">
+        <svg data-svg role="img" aria-label="紙の上の、箱を置く場所と折り目" viewBox={picture.viewBox} set:html={picture.body} />
+        <figcaption data-legend>数字はcm。点線は折り目。</figcaption>
+      </figure>
+    </div>
+
+    <div class="tz-side">
+      <section class="pane tz-pane" aria-labelledby="tz-box-title">
+        <h2 id="tz-box-title">箱の大きさ<small>cm</small></h2>
+        <div class="tz-nums">
+          {dims.map(([key, name]) => (
+            <label>
+              <span>{name}</span>
+              <input data-input={key} type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value={first.box[key]} />
+            </label>
+          ))}
+        </div>
+        <p class="tz-label">よくある箱（だいたい）</p>
+        <div class="tz-chips">
+          {BOXES.map((b, i) => (
+            <button type="button" data-box={i} aria-pressed="false">
+              {b.name}
+              <small>{b.box.x}×{b.box.y}×{b.box.z}</small>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section class="pane tz-pane" aria-labelledby="tz-paper-title">
+        <h2 id="tz-paper-title">持っている紙<small>cm</small></h2>
+        <div class="tz-seg" role="group" aria-label="紙の形">
+          <button type="button" data-kind="sheet" aria-pressed="true">1枚の紙</button>
+          <button type="button" data-kind="roll" aria-pressed="false">ロール紙</button>
+        </div>
+        <div class="tz-nums tz-two" data-sheet-inputs>
+          <label><span>たて</span><input data-input="p" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value={first.p} /></label>
+          <label><span>横</span><input data-input="q" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value={first.q} /></label>
+        </div>
+        <div class="tz-nums tz-one" data-roll-inputs hidden>
+          <label><span>はば</span><input data-input="w" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value={first.w} /></label>
+        </div>
+        <p class="tz-error" role="alert" data-error hidden>1〜100の数字を入れてください。</p>
+        <div class="tz-chips">
+          {PAPERS.map((p, i) => (
+            <button type="button" data-paper={i} aria-pressed="false">
+              {p.name}
+              <small>{p.paper.kind === 'roll' ? '長さは自由' : `${p.approx ? 'だいたい ' : ''}${p.paper.p}×${p.paper.q}`}</small>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <div class="tz-send">
+        <p class="tz-ribbon">リボンを十字にかけるなら <strong data-ribbon>約{ribbon(first.box)}cm</strong></p>
+        <button type="button" class="btn" data-send>結果を送る</button>
+        <p class="tool-note" role="status" data-sent></p>
+      </div>
+    </div>
+
+    <section class="tz-how" aria-labelledby="tz-how-title" data-how>
+      <h2 id="tz-how-title">折る順番</h2>
+      <p class="tz-place" data-place>紙の真ん中に箱を置きます。</p>
+      <ol class="tz-steps" data-steps>
+        {steps.map((s, i) => (
+          <li>
+            <svg viewBox={s.viewBox} aria-hidden="true" set:html={s.body} />
+            <p><b>{i + 1}</b>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+
+  <NextPicks current="tool:tsutsumi" intro />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import {
+    BOXES,
+    PAPERS,
+    STORE_KEY,
+    fromQuery,
+    margins,
+    paperOf,
+    parseCm,
+    ribbon,
+    shortBy,
+    smallestDiagonal,
+    smallestStraight,
+    solve,
+    toQuery,
+    type Plan,
+    type State,
+    type Way,
+  } from '../../lib/tsutsumi';
+  import { drawSheet, drawShort, drawSteps } from '../../scripts/tsutsumi-draw';
+
+  onPage('tool-tsutsumi', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-tsutsumi]');
+    if (!root) return;
+    const q = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
+    const all = <T extends Element>(sel: string) => [...root.querySelectorAll<T>(sel)];
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text) node.textContent = text;
+      return node;
+    };
+    /** 語の途中で折り返さないように、かたまりに分けて入れる。 */
+    const chunks = (node: Element, ...parts: string[]) => node.replaceChildren(...parts.map((p) => el('span', 'nw', p)));
+
+    let saved = '';
+    try {
+      saved = localStorage.getItem(STORE_KEY) ?? '';
+    } catch {
+      /* 保存できない設定でも使える */
+    }
+    const state: State = fromQuery(new URLSearchParams(location.search).has('box') ? location.search : saved);
+    const svg = q<SVGSVGElement>('[data-svg]');
+
+    /** いま見せている包み方。 */
+    let shown: Plan | null = null;
+
+    const paperName = () => (state.kind === 'roll' ? `はば${state.w}cmのロール紙` : `${state.p}×${state.q}cmの紙`);
+    const boxName = () => `${state.box.x}×${state.box.y}×${state.box.z}cm`;
+
+    const size = () => ({ w: svg.clientWidth || 350, h: svg.clientHeight || 320 });
+
+    const picture = () => {
+      const pic = shown ? drawSheet(shown, size()) : drawShort(state.box, paperOf(state), size());
+      svg.setAttribute('viewBox', pic.viewBox);
+      svg.innerHTML = pic.body;
+    };
+
+    const render = () => {
+      const result = solve(state.box, paperOf(state));
+      const both = !!(result.straight && result.diagonal);
+      shown = (both && state.way !== 'auto' ? result[state.way] : result.best) ?? null;
+
+      const answer = q<HTMLElement>('[data-answer]');
+      const head = q('[data-headline]');
+      const sub = q('[data-sub]');
+      const tier = q('[data-tier]');
+      if (!shown) {
+        answer.dataset.v = 'no';
+        tier.textContent = 'たりない';
+        chunks(head, 'この紙では、', '足りません');
+        const st = smallestStraight(state.box);
+        sub.textContent = `紙の一辺が、あと${shortBy(state.box, paperOf(state))}cm足りません。ふつうの包み方なら${st.L}×${st.U}cm、ななめ包みなら一辺${smallestDiagonal(state.box)}cmの紙がいります。紙が手に入らなければ、袋に入れてリボンをかけるのがおすすめです。`;
+      } else if (shown.method === 'patch') {
+        answer.dataset.v = 'patch';
+        tier.textContent = 'たりない';
+        chunks(head, '紙を足せば、', '包めます');
+        sub.textContent = `長さが少し足りません。別の紙を${shown.strip.across}×${shown.strip.along}cmの帯にして、裏のすきまをかくします。`;
+      } else {
+        answer.dataset.v = shown.tier;
+        tier.textContent = shown.tier === 'yoyu' ? '余裕' : 'ぎりぎり';
+        if (shown.method === 'diagonal') chunks(head, 'ななめなら、', shown.tier === 'yoyu' ? '包めます' : 'ぎりぎり包めます');
+        else chunks(head, shown.tier === 'yoyu' ? '包めます' : 'ぎりぎり包めます');
+        const how =
+          shown.method === 'diagonal'
+            ? result.straight
+              ? '箱を45度回して、4つの角を折ります。'
+              : 'ふつうの包み方では足りない紙でも、箱を45度回せば包めます。'
+            : '左右を合わせて、両端を折る包み方です。';
+        const cut = shown.cut !== null ? `ロールから${shown.cut}cm切ります。` : '';
+        sub.textContent = `${cut}${how}`;
+      }
+
+      const ways = q<HTMLElement>('[data-ways]');
+      ways.hidden = !both;
+      for (const b of all<HTMLElement>('[data-way]')) b.setAttribute('aria-pressed', String(b.dataset.way === shown?.method));
+
+      picture();
+
+      const how = q<HTMLElement>('[data-how]');
+      how.hidden = !shown;
+      q('[data-legend]').textContent = shown ? '数字はcm。点線は折り目。' : '点線が、いちばん小さくてすむ紙の大きさです。';
+      if (shown) {
+        const m = margins(shown);
+        const face = `${shown.a}×${shown.b}cmの面を下にします。`;
+        const cutTo = shown.method === 'diagonal' ? `一辺${shown.S}cmの正方形` : `${shown.L}×${shown.U}cm`;
+        const trim = shown.W - (shown.method === 'diagonal' ? shown.S : shown.L) > 0.05 || shown.H - (shown.method === 'diagonal' ? shown.S : shown.U) > 0.05;
+        const first = shown.cut !== null ? `まずロールから${shown.cut}cm切ります。${trim ? `${cutTo}にします。` : ''}` : trim ? `まず紙を${cutTo}に切ります。` : '';
+        const place =
+          shown.method === 'diagonal'
+            ? `箱は紙の角に対してまっすぐ（紙の辺からは45度）。紙の4つの辺から、箱のいちばん近い角まで${m.side}cmです。`
+            : `左右の端から箱まで${m.side}cm、上下の端から${m.end}cm。`;
+        q('[data-place]').textContent = `${first}${face}${place}`;
+        q('[data-steps]').replaceChildren(
+          ...drawSteps(shown).map((s, i) => {
+            const li = el('li');
+            const art = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            art.setAttribute('viewBox', s.viewBox);
+            art.setAttribute('aria-hidden', 'true');
+            art.innerHTML = s.body;
+            const p = el('p');
+            p.append(el('b', '', String(i + 1)), document.createTextNode(s.text));
+            li.append(art, p);
+            return li;
+          }),
+        );
+      }
+      q('[data-ribbon]').textContent = `約${ribbon(state.box)}cm`;
+    };
+
+    const fields = (skip?: Element) => {
+      for (const input of all<HTMLInputElement>('[data-input]')) {
+        if (input === skip) continue;
+        const key = input.dataset.input!;
+        input.value = String(key === 'x' || key === 'y' || key === 'z' ? state.box[key] : state[key as 'p' | 'q' | 'w']);
+        input.removeAttribute('aria-invalid');
+      }
+      for (const b of all<HTMLElement>('[data-kind]')) b.setAttribute('aria-pressed', String(b.dataset.kind === state.kind));
+      q<HTMLElement>('[data-sheet-inputs]').hidden = state.kind !== 'sheet';
+      q<HTMLElement>('[data-roll-inputs]').hidden = state.kind !== 'roll';
+      for (const b of all<HTMLElement>('[data-box]')) {
+        const v = BOXES[Number(b.dataset.box)]!.box;
+        b.setAttribute('aria-pressed', String(v.x === state.box.x && v.y === state.box.y && v.z === state.box.z));
+      }
+      for (const b of all<HTMLElement>('[data-paper]')) {
+        const v = PAPERS[Number(b.dataset.paper)]!.paper;
+        const on = v.kind === 'roll' ? state.kind === 'roll' && state.w === v.w : state.kind === 'sheet' && state.p === v.p && state.q === v.q;
+        b.setAttribute('aria-pressed', String(on));
+      }
+      q<HTMLElement>('[data-error]').hidden = !root.querySelector('[aria-invalid]');
+    };
+
+    const store = () => {
+      const query = toQuery(state);
+      try {
+        localStorage.setItem(STORE_KEY, query);
+      } catch {
+        /* 保存できなくてもよい */
+      }
+      history.replaceState(history.state, '', `${location.pathname}?${query}`);
+    };
+
+    const changed = (skip?: Element) => {
+      q('[data-sent]').textContent = '';
+      fields(skip);
+      store();
+      render();
+    };
+
+    root.addEventListener(
+      'click',
+      (e) => {
+        const b = (e.target as Element).closest<HTMLButtonElement>('button');
+        if (!b) return;
+        const { box, paper, kind, way } = b.dataset;
+        if (box) state.box = { ...BOXES[Number(box)]!.box };
+        else if (paper) {
+          const v = PAPERS[Number(paper)]!.paper;
+          state.kind = v.kind;
+          if (v.kind === 'roll') state.w = v.w;
+          else [state.p, state.q] = [v.p, v.q];
+        } else if (kind) state.kind = kind as State['kind'];
+        else if (way) state.way = way as Way;
+        else return;
+        if (!way) state.way = 'auto';
+        changed();
+      },
+      { signal },
+    );
+
+    for (const input of all<HTMLInputElement>('[data-input]')) {
+      const read = () => {
+        const value = parseCm(input.value);
+        if (value === null) {
+          input.setAttribute('aria-invalid', 'true');
+          q<HTMLElement>('[data-error]').hidden = false;
+          return;
+        }
+        input.removeAttribute('aria-invalid');
+        const key = input.dataset.input!;
+        if (key === 'x' || key === 'y' || key === 'z') state.box = { ...state.box, [key]: value };
+        else state[key as 'p' | 'q' | 'w'] = value;
+        state.way = 'auto';
+        changed(input);
+      };
+      input.addEventListener('focus', () => input.select());
+      input.addEventListener('input', (e) => {
+        if (!(e as InputEvent).isComposing) read();
+      });
+      input.addEventListener('compositionend', read);
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.isComposing) input.blur();
+      });
+      input.addEventListener('blur', () => {
+        const value = parseCm(input.value);
+        if (value !== null) input.value = String(value);
+      });
+    }
+
+    q('[data-send]').addEventListener('click', async () => {
+      const said = q('[data-sent]');
+      const url = `${location.origin}${location.pathname}?${toQuery(state)}`;
+      const how = !shown
+        ? 'では、足りませんでした'
+        : shown.method === 'diagonal'
+          ? 'で包めます（ななめ包み）'
+          : shown.method === 'patch'
+            ? 'で、紙を少し足せば包めます'
+            : 'で包めます';
+      const text = `${boxName()}の箱は、${paperName()}${how}。`;
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        try {
+          await navigator.share({ title: 'この紙で、包める？', text, url });
+          return;
+        } catch (e) {
+          if ((e as Error).name === 'AbortError') return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(`${text}\n${url}`);
+        said.textContent = '結果とアドレスをコピーしました。LINEなどに貼れます。';
+      } catch {
+        window.prompt('このアドレスをコピーしてください', url);
+      }
+    });
+
+    let drawn = 0;
+    window.addEventListener(
+      'resize',
+      () => {
+        window.cancelAnimationFrame(drawn);
+        drawn = window.requestAnimationFrame(picture);
+      },
+      { signal },
+    );
+
+    fields();
+    render();
+  });
+</script>

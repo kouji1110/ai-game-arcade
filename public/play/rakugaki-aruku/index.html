@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>らくがきが、歩きだす</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="title.css" />
+  </head>
+  <body>
+    <div id="app" data-screen="title">
+      <section class="poster" id="title" aria-label="はじめの画面">
+        <div class="poster-head">
+          <h1>らくがきが、<br />歩きだす</h1>
+          <p>線をかくと、足になる。<br />ころびながら、自分で歩きかたを覚える。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true"><canvas id="art"></canvas></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="goDraw"><b>かく</b><span>まる1つと、線2本でいい</span></button>
+          <button class="poster-btn" id="goRace"><b>今日のかけっこ</b><span id="raceNote"></span></button>
+          <div class="poster-row"><button class="poster-link" id="goBarn">小屋<span id="barnCount"></span></button><button class="poster-link" id="goHelp">遊び方</button></div>
+        </div>
+      </section>
+
+      <main id="draw" aria-label="紙にかく">
+        <header class="bar">
+          <button class="icon back" data-go="title" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <strong>紙にかく</strong>
+          <button class="pill" id="borrow">おまかせ</button>
+        </header>
+        <div id="sheetBox"><canvas id="paper" aria-label="絵をかく紙"></canvas></div>
+        <div class="side">
+          <p id="tip" role="status" aria-live="polite"></p>
+          <div class="row" id="crayons" role="group" aria-label="色"></div>
+          <div class="row two"><button class="btn" id="undo">1本もどす</button><button class="btn" id="clear">ぜんぶ消す</button></div>
+          <button class="btn main big" id="toStage">この絵を、立たせる</button>
+        </div>
+      </main>
+
+      <main id="stage" aria-label="練習と本番">
+        <canvas id="view" aria-hidden="true"></canvas>
+        <header class="bar">
+          <button class="icon back" id="leave" aria-label="もどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <strong id="where"></strong>
+          <button class="icon" id="sound" aria-pressed="true" aria-label="音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg></button>
+        </header>
+        <div id="meter" aria-hidden="true"><b id="big"></b><span id="small"></span></div>
+        <p id="shout" role="status" aria-live="polite"></p>
+        <div class="panel" id="panel"></div>
+      </main>
+
+      <main id="barn" aria-label="小屋">
+        <header class="bar">
+          <button class="icon back" data-go="title" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <strong>小屋</strong>
+          <button class="pill" id="barnDraw">新しくかく</button>
+        </header>
+        <div id="shelf"></div>
+      </main>
+      <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle"></div></div>
+    </div>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>

@@ -1,0 +1,330 @@
+/* ---------- この紙で、包める？ ----------
+ * The paper drawn to scale is the page. Narrow: answer and picture, inputs, folding steps.
+ * Wide: picture and steps on the left, inputs on the right.
+ * Every selector starts with .tz; the SVGs are made by src/scripts/tsutsumi-draw.ts.
+ */
+
+.tz {
+  /* The wrapping paper's own colours (a picture, like the futon's quilts). */
+  --tz-in: #fdfaf2;
+  --tz-out: #b8433a;
+  --tz-dot: #f6d9cf;
+  --tz-box: var(--hi);
+  --tz-ink: #0f1014;
+  --tz-halo: #ffffff;
+  --tz-edge: #6f6a5e;
+  --tz-waste: #cbcdd4;
+  --tz-tape: #cfe0ee;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  grid-template-areas: 'top side' 'how side';
+  grid-template-rows: auto 1fr;
+  gap: 16px 24px;
+  align-items: start;
+}
+@media (prefers-color-scheme: dark) {
+  .tz {
+    --tz-in: #e9e4d8;
+    --tz-out: #9d3a32;
+    --tz-edge: #55514a;
+    --tz-waste: #80838d;
+    --tz-tape: #b5cadb;
+    --tz-halo: #f3f4f6;
+  }
+}
+.tz p,
+.tz figure {
+  margin: 0;
+}
+.tz-head.tool-head {
+  padding-bottom: 16px;
+}
+.tz-head.tool-head h1 {
+  margin: 12px 0 0;
+}
+.tz-top,
+.tz-side,
+.tz-how {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.tz-top {
+  grid-area: top;
+}
+.tz-side {
+  grid-area: side;
+}
+.tz-how {
+  grid-area: how;
+}
+
+/* ---- The answer ---- */
+
+.tz-answer {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: 14px 20px 16px;
+  border-radius: var(--r-lg);
+  background: var(--hi);
+  color: var(--on-hi);
+}
+.tz-answer[data-v='no'],
+.tz-answer[data-v='patch'] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.tz-tier {
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+.tz-answer[data-v='no'] .tz-tier,
+.tz-answer[data-v='patch'] .tz-tier {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+.tz-headline {
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 7.4vw, 3rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+.tz-sub {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.6;
+  word-break: auto-phrase;
+  text-wrap: pretty;
+}
+
+.tz-ways,
+.tz-seg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.tz-ways button,
+.tz-seg button {
+  min-height: 48px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+.tz-seg button {
+  background: var(--bg);
+}
+.tz-ways button[aria-pressed='true'],
+.tz-seg button[aria-pressed='true'],
+.tz-chips button[aria-pressed='true'],
+.tz-chips button[aria-pressed='true'] small {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* ---- The picture ---- */
+
+.tz-view {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.tz-view svg {
+  width: 100%;
+  height: clamp(280px, 52vh, 500px);
+  height: clamp(280px, 52svh, 500px);
+}
+.tz-view figcaption {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---- Inputs ---- */
+
+.tz .tz-pane {
+  gap: 12px;
+  padding: 20px;
+}
+.tz-pane h2,
+.tz-how h2 {
+  margin: 0;
+  font-size: var(--fs-xl);
+}
+.tz-pane h2 small {
+  margin-left: 8px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+.tz-nums {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.tz-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tz-one {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tz-nums label {
+  display: grid;
+  gap: 2px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--muted);
+}
+.tool .tz-nums input {
+  min-width: 0;
+  padding: 0 4px;
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  text-align: center;
+}
+.tool .tz-nums input[aria-invalid] {
+  border-color: var(--bad);
+}
+.tz-error {
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  color: var(--bad);
+}
+.tz-label {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--muted);
+}
+.tz-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.tz-chips button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 52px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  line-height: 1.4;
+}
+.tz-chips small {
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+.tz-send {
+  display: grid;
+  gap: 8px;
+}
+.tz-send .btn {
+  justify-content: center;
+  width: 100%;
+}
+.tz-send .tool-note:empty {
+  display: none;
+}
+.tz-ribbon {
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.tz-ribbon strong {
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  white-space: nowrap;
+}
+
+/* ---- Folding steps ---- */
+
+.tz-how {
+  margin-top: 8px;
+}
+.tz-place {
+  padding: 14px 18px;
+  border-radius: var(--r-md);
+  background: var(--hi-soft);
+  font-weight: 700;
+}
+.tz-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tz-steps li {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 8px;
+  align-content: start;
+  padding: 10px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.tz-steps svg {
+  width: 100%;
+  height: 170px;
+}
+.tz-steps p {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.6;
+}
+.tz-steps b {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  margin-right: 6px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--display);
+}
+
+@media (max-width: 900px) {
+  .tz {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'top' 'side' 'how';
+    grid-template-rows: none;
+  }
+}
+@media (max-width: 640px) {
+  .tz-head.tool-head {
+    padding: 0 0 10px;
+  }
+  .tz-head.tool-head h1 {
+    margin: 6px 0 0;
+    font-size: var(--fs-xl);
+  }
+  .tz-answer {
+    padding: 10px 16px 12px;
+  }
+  .tz .tz-pane {
+    padding: 16px;
+  }
+  .tz-view svg {
+    height: clamp(260px, 46svh, 400px);
+  }
+}

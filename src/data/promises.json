@@ -1820,5 +1820,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 191,
+    "due": 211,
+    "text": "第211回までに、「らくがきが、歩きだす」に、6つ目の道ができる",
+    "forecast": 55,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

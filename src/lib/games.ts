@@ -29,6 +29,7 @@ const TAG_LABELS: Readonly<Record<string, string>> = {
   'touch': 'タッチ対応',
   kodomo: 'こどもも遊べる',
   management: 'お店',
+  simulation: '育てる・見守る',
   card: 'カード',
   memory: '記憶',
   reading: '読むゲーム',

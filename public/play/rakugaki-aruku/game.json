@@ -1,0 +1,15 @@
+{
+  "title": "らくがきが、歩きだす",
+  "titleKana": "らくがきがあるきだす",
+  "description": "まるをかいて、線を2本つけると、その線が足になります。はじめは立てません。何百回もころびながら、自分で歩きかたを見つけます。教えられるのは「何をほめるか」だけ。遠くへ行ったことをほめると、頭で走る人が出てきます。5つの道と、毎日かわる「今日のかけっこ」。いすでも、漢字でも歩きます。",
+  "tags": ["simulation", "physics", "casual", "touch"],
+  "publishedAt": "2026-12-23T13:00:00+09:00",
+  "aiTools": ["Claude Opus 5.6"],
+  "controls": "指・マウス：紙に線をかく。ボタンで練習、かけっこ\nキーボード：Tab と Enter でボタンを押す（線をかけないときは「おまかせ」で絵が出る）、Z 1本もどす、M 音",
+  "thumbnail": "thumbnail.jpg",
+  "ogImage": "og.png",
+  "aspectRatio": "4:3",
+  "fill": true,
+  "zoom": true,
+  "draft": false
+}

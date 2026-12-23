@@ -1,0 +1,239 @@
+/*
+ * 体を、地面の上でうごかす計算。足し算・かけ算・わり算・平方根だけを使うので、どの端末でも同じ結果になる
+ * （Math.sin などは、ブラウザによって最後の1けたがちがう）。
+ * 100 で 1m。y は下向き。x は右向きが前。
+ */
+export const FPS = 60;
+export const RUN = 10; // 本番は10秒
+const SUB = 5;
+const H = 1 / (FPS * SUB);
+const G = 1000;
+const PI = 3.141592653589793;
+
+/** 1周を1とする sin。 */
+export function wave(t) {
+  let x = t - Math.floor(t);
+  if (x > 0.5) return -wave(x - 0.5);
+  if (x > 0.25) x = 0.5 - x;
+  const a = x * 2 * PI;
+  const s = a * a;
+  return a * (1 - (s / 6) * (1 - (s / 20) * (1 - (s / 42) * (1 - s / 72))));
+}
+function atan2(y, x) {
+  const [ax, ay] = [Math.abs(x), Math.abs(y)];
+  if (ax + ay < 1e-12) return 0;
+  const big = ay > ax;
+  const z = big ? ax / ay : ay / ax;
+  let r = z * (0.9998660 + z * z * (-0.3302995 + z * z * (0.1801410 + z * z * (-0.0851330 + z * z * 0.0208351))));
+  if (big) r = PI / 2 - r;
+  if (x < 0) r = PI - r;
+  return y < 0 ? -r : r;
+}
+
+/** 道。x（m ではなく、100 で 1m）→ 地面の高さ（y、下向き）。mu はすべりにくさ。 */
+const steps = (x, wide, high) => {
+  const n = Math.floor(x / wide);
+  const t = x - n * wide;
+  return n * high + Math.max(0, (t - wide + 10) / 10) * high;
+};
+export const COURSES = [
+  { id: 'hiroba', name: '広場', mu: 1, y: () => 0 },
+  { id: 'saka', name: '坂道', mu: 1.1, y: (x) => (x < 150 ? 0 : -(x - 150) * 0.24) },
+  { id: 'dekoboko', name: 'でこぼこ道', mu: 1, y: (x) => (x < 130 ? 0 : -13 * (1 - wave(x / 150 + 0.25 - 130 / 150)) - 5 * (1 - wave(x / 61 + 0.25 - 130 / 61))) },
+  { id: 'kaidan', name: '石段', mu: 1, y: (x) => (x < 160 ? 0 : -steps(x - 160, 120, 15)) },
+  { id: 'kori', name: 'こおった池', mu: 0.16, y: () => 0 },
+];
+export const courseOf = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
+
+/** 動かしかた（遺伝子）: [テンポ, 関節ごとに 大きさ・ずれ・くせ] */
+export const geneLength = (rig) => 1 + rig.hinges.length * 3;
+
+export function createSim(rig, genes, course) {
+  const n = rig.nodes.length;
+  const x = new Float64Array(n);
+  const y = new Float64Array(n);
+  const px = new Float64Array(n);
+  const py = new Float64Array(n);
+  const vx = new Float64Array(n);
+  const vy = new Float64Array(n);
+  const w = new Float64Array(n);
+  let mass = 0;
+  const low = Math.max(...rig.nodes.map((p) => p.y));
+  const mid = (Math.min(...rig.nodes.map((p) => p.x)) + Math.max(...rig.nodes.map((p) => p.x))) / 2;
+  rig.nodes.forEach((p, i) => {
+    x[i] = p.x - mid;
+    y[i] = p.y - low - 1;
+    w[i] = 1 / p.m;
+    mass += p.m;
+  });
+  const tall = Math.max(60, low - Math.min(...rig.nodes.map((p) => p.y)));
+  const bones = rig.bones.map(([a, b]) => ({ a, b, len: Math.sqrt((x[a] - x[b]) ** 2 + (y[a] - y[b]) ** 2) }));
+  const bodies = rig.bodies.map((ids) => {
+    let [m, cx, cy] = [0, 0, 0];
+    for (const i of ids) {
+      m += 1 / w[i];
+      cx += x[i] / w[i];
+      cy += y[i] / w[i];
+    }
+    cx /= m;
+    cy /= m;
+    return { ids, m, rx: ids.map((i) => x[i] - cx), ry: ids.map((i) => y[i] - cy), cx, cy, cos: 1, sin: 0, x0: cx + mid, y0: cy + low + 1 };
+  });
+  const tempo = genes[0];
+  // 力は、体の重さと大きさに合わせる（大きくても小さくても、同じくらいの力持ち）
+  const soft = 1 / (mass * G * tall * 1.0 * H * H);
+  const muscles = rig.hinges.map(([a, j, b], i) => {
+    const rest = atan2((x[a] - x[j]) * (y[b] - y[j]) - (y[a] - y[j]) * (x[b] - x[j]), (x[a] - x[j]) * (x[b] - x[j]) + (y[a] - y[j]) * (y[b] - y[j]));
+    return { a, j, b, rest, amp: genes[1 + i * 3], phase: genes[2 + i * 3], bias: genes[3 + i * 3] };
+  });
+  const sim = { x, y, bodies, t: 0, frame: 0, mid, low: low + 1, step, center, touching: new Uint8Array(n) };
+
+  function sub(ease) {
+    for (let i = 0; i < n; i++) {
+      px[i] = x[i];
+      py[i] = y[i];
+      vy[i] += G * H;
+      x[i] += vx[i] * H;
+      y[i] += vy[i] * H;
+    }
+    for (const q of muscles) {
+      const target = q.rest + ease * (q.bias + q.amp * wave(sim.t * tempo + q.phase));
+      const ax = x[q.a] - x[q.j];
+      const ay = y[q.a] - y[q.j];
+      const bx = x[q.b] - x[q.j];
+      const by = y[q.b] - y[q.j];
+      const la = ax * ax + ay * ay + 1;
+      const lb = bx * bx + by * by + 1;
+      let err = atan2(ax * by - ay * bx, ax * bx + ay * by) - target;
+      while (err > PI) err -= 2 * PI;
+      while (err < -PI) err += 2 * PI;
+      err = err > 0.5 ? 0.5 : err < -0.5 ? -0.5 : err;
+      const gax = ay / la;
+      const gay = -ax / la;
+      const gbx = -by / lb;
+      const gby = bx / lb;
+      const gjx = -gax - gbx;
+      const gjy = -gay - gby;
+      const k = -err / (w[q.a] * (gax * gax + gay * gay) + w[q.b] * (gbx * gbx + gby * gby) + w[q.j] * (gjx * gjx + gjy * gjy) + soft);
+      x[q.a] += w[q.a] * gax * k;
+      y[q.a] += w[q.a] * gay * k;
+      x[q.b] += w[q.b] * gbx * k;
+      y[q.b] += w[q.b] * gby * k;
+      x[q.j] += w[q.j] * gjx * k;
+      y[q.j] += w[q.j] * gjy * k;
+    }
+    for (let pass = 0; pass < 3; pass++) {
+      for (const s of bones) {
+        const dx = x[s.b] - x[s.a];
+        const dy = y[s.b] - y[s.a];
+        const d = Math.sqrt(dx * dx + dy * dy) || 1e-6;
+        const k = (d - s.len) / d / (w[s.a] + w[s.b]);
+        x[s.a] += dx * k * w[s.a];
+        y[s.a] += dy * k * w[s.a];
+        x[s.b] -= dx * k * w[s.b];
+        y[s.b] -= dy * k * w[s.b];
+      }
+      for (const b of bodies) {
+        let [cx, cy, c, s] = [0, 0, 0, 0];
+        for (const i of b.ids) {
+          cx += x[i] / w[i];
+          cy += y[i] / w[i];
+        }
+        cx /= b.m;
+        cy /= b.m;
+        for (let k = 0; k < b.ids.length; k++) {
+          const i = b.ids[k];
+          const [dx, dy] = [(x[i] - cx) / w[i], (y[i] - cy) / w[i]];
+          c += dx * b.rx[k] + dy * b.ry[k];
+          s += dy * b.rx[k] - dx * b.ry[k];
+        }
+        const len = Math.sqrt(c * c + s * s) || 1;
+        b.cos = c / len;
+        b.sin = s / len;
+        b.cx = cx;
+        b.cy = cy;
+        for (let k = 0; k < b.ids.length; k++) {
+          const i = b.ids[k];
+          x[i] = cx + b.rx[k] * b.cos - b.ry[k] * b.sin;
+          y[i] = cy + b.rx[k] * b.sin + b.ry[k] * b.cos;
+        }
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      const ground = course.y(x[i]);
+      let deep = y[i] - ground;
+      if (deep > 0) {
+        // 坂の向きを見て、垂直に押しもどす。すべりにくさの分だけ、横の動きを止める
+        const slope = (course.y(x[i] + 1) - course.y(x[i] - 1)) / 2;
+        const len = Math.sqrt(1 + slope * slope);
+        deep /= len;
+        x[i] += (slope / len) * deep;
+        y[i] -= deep / len;
+        const [tx, ty] = [1 / len, slope / len];
+        const slide = (x[i] - px[i]) * tx + (y[i] - py[i]) * ty;
+        const grip = course.mu * (deep + 0.004);
+        const back = slide > grip ? grip : slide < -grip ? -grip : slide;
+        x[i] -= tx * back;
+        y[i] -= ty * back;
+        sim.touching[i] = 1;
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      vx[i] = ((x[i] - px[i]) / H) * 0.9992;
+      vy[i] = ((y[i] - py[i]) / H) * 0.9992;
+    }
+    sim.t += H;
+  }
+  function step() {
+    sim.touching.fill(0);
+    const ease = Math.min(1, sim.t * 2);
+    for (let i = 0; i < SUB; i++) sub(ease);
+    sim.frame++;
+  }
+  function center() {
+    let c = 0;
+    for (let i = 0; i < n; i++) c += x[i] / w[i];
+    return c / mass;
+  }
+  // 頭: 目のついた体のまん中。なければ、はじめにいちばん高かった節
+  const crown = rig.nodes.reduce((best, p, i) => (p.y < rig.nodes[best].y ? i : best), 0);
+  const skull = rig.eye && rig.eye.group !== undefined ? bodies[rig.eye.group] : null;
+  const headY = () => (skull ? course.y(skull.cx) - skull.cy : course.y(x[crown]) - y[crown]);
+  const headTop = Math.max(20, headY());
+  sim.headUp = () => Math.max(0, Math.min(1.15, headY() / headTop));
+  /** 地面から、いちばん低い所までのすきま。 */
+  sim.gap = () => {
+    let g = Infinity;
+    for (let i = 0; i < n; i++) g = Math.min(g, course.y(x[i]) - y[i]);
+    return Math.max(0, g);
+  };
+  sim.start = center();
+  sim.distance = () => center() - sim.start;
+  return sim;
+}
+
+/** 10秒歩かせて、ようすをはかる。m 進んだ長さ、up 頭の高さ（はじめを1とする平均）、air いちばん高くとんだ高さ（m）。 */
+export function run(rig, genes, course, seconds = RUN) {
+  const sim = createSim(rig, genes, course);
+  let up = 0;
+  let air = 0;
+  const frames = seconds * FPS;
+  for (let i = 0; i < frames; i++) {
+    sim.step();
+    if (i % 3) continue;
+    up += sim.headUp();
+    if (i > 20) air = Math.max(air, sim.gap());
+  }
+  const m = sim.distance() / 100;
+  if (!Number.isFinite(m) || Math.abs(m) > 200) return { m: 0, up: 0, air: 0, bad: true };
+  return { m, up: up / (frames / 3), air: air / 100 };
+}
+
+/** ほめかた。何をほめるかで、覚えることが変わる。 */
+export const PRAISES = [
+  { id: 'far', name: '遠くまで行ったら', short: '遠くへ', of: (r) => r.m, show: (r) => r.m, unit: '10秒で' },
+  { id: 'stand', name: '立って歩いたら', short: '立って', of: (r) => r.up * r.up * Math.max(0, r.m) + r.up * 2, show: (r) => r.m, unit: '10秒で' },
+  { id: 'jump', name: '高くとんだら', short: '高く', of: (r) => r.air, show: (r) => r.air, unit: '高さ' },
+  { id: 'back', name: 'うしろへ行ったら', short: 'うしろ', of: (r) => -r.m, show: (r) => -r.m, unit: 'うしろへ' },
+];
+export const praiseOf = (id) => PRAISES.find((p) => p.id === id) || PRAISES[0];

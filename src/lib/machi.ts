@@ -47,7 +47,8 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'game:yoyaku-gomei', spot: '峠の旅館', x: TILE.w + 350, y: UP },
       { ref: 'game:mofu-no-toriai', spot: '毛布の家', x: TILE.w + 620, y: UP },
       { ref: 'story:mikan-ga-hitotsu', spot: '山寺の鐘つき堂', x: TILE.w + 130, y: LOW },
-      { ref: 'story:jimaku-wa-jidou', spot: '引き戸の家', x: TILE.w + 450, y: LOW },
+      { ref: 'story:jimaku-wa-jidou', spot: '引き戸の家', x: TILE.w + 436, y: LOW },
+      { ref: 'story:negiri-jizo', spot: '六地蔵', x: TILE.w + 638, y: LOW },
     ],
   },
   {
@@ -153,7 +154,8 @@ export const DISTRICTS: readonly District[] = [
     // Under 駅前 and 川と橋, at the bottom of the map.
     id: 'yokocho', name: '横丁のあたり', wide: true, places: [
       { ref: 'page:kane/', spot: '鐘をつく人の列', x: 490, y: 230, label: 'みんなでつく除夜の鐘', kind: '遊ぶ' },
-      { ref: 'story:sanpun-dake-rainen', spot: '3分早いホーム', x: 450, y: LOW },
+      { ref: 'story:sanpun-dake-rainen', spot: '3分早いホーム', x: 436, y: LOW },
+      { ref: 'game:rakugaki-aruku', spot: '落書きのへい', x: 638, y: LOW },
       { ref: 'page:shinbun/', spot: '新聞社', x: TILE.w + 480, y: 228, label: 'となり町日報', kind: '読む' },
       { ref: 'game:ichijiya', spot: '一字屋', x: TILE.w + 430, y: LOW },
       { ref: 'story:douzo-goyukkuri', spot: '明かりのついた家', x: 130, y: 204 },
