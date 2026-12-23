@@ -3,7 +3,7 @@ import { createContext, runInContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 
 const DIR = 'public/play/jidou-door/';
-const FILES = ['front.js', 'above.js', 'places.js', 'anoyo.js', 'game.js'];
+const FILES = ['front.js', 'above.js', 'places.js', 'anoyo.js', 'first.js', 'game.js'];
 
 /** 画面のないところで、ゲームをそのまま動かす。絵と音は、何もしない代わりのものが受ける */
 function boot(saved: Record<string, unknown> = {}, seed = 1) {
@@ -112,5 +112,57 @@ describe('わたしは自動ドア: あの世・東口', { timeout: 40000 }, () 
 
   it('leaves the older workplaces winnable and every day finite', () => {
     for (const where of ['mart', 'vet', 'obake', 'suizoku']) for (const how of ['shut', 'open']) for (const d of days(4, how, 62, 0, where)) expect(d.state).toBe('over');
+  });
+});
+
+describe('わたしは自動ドア: はじめての勤務先', () => {
+  // 決まりの札を読ませない（第255回）。来た相手のそばで、1回ずつ言う
+  type Told = { said: string[]; t: number; score: number; bumps: number; todo: string[] };
+  /** はじめて出勤する。wait: はじめのお客さんを、何秒待たせるか */
+  const DAY = `(wait, sec) => {
+    learn();
+    startGame();
+    const said = [];
+    let left = wait;
+    for (let i = 0; i < sec * 30 && state === 'playing'; i++) {
+      const q = tip();
+      if (q && q.text !== said.at(-1)) said.push(q.text);
+      const first = entities.find((e) => e.patient && e.held);
+      if (first && left > 0) left -= 1 / 30;
+      holding = left <= 0 && entities.some((e) => e.willCross && !e.crossed && !isSneak(e) && !isEarly(e) && Math.hypot(e.x - DOOR_X, e.y - DOOR_Y) < 62);
+      update(1 / 30);
+      pigeonWantsOut();
+    }
+    return { said, t, score, bumps, todo };
+  }`;
+
+  it('waits at the door with the clock stopped until the first guest is let in', () => {
+    const g = boot({});
+    const slow = g.run(`(${DAY})(60, 40)`) as Told;
+    expect(slow.t).toBeLessThan(1.3);
+    expect([...slow.said]).toEqual(['ドアを見ている。入る人', '押しているあいだ、開く']);
+    expect(slow.bumps).toBe(0);
+  });
+
+  it('then tells about everybody else as they come, once', () => {
+    const g = boot({});
+    const day = g.run(`(${DAY})(1, 60)`) as Told;
+    const said = [...day.said];
+    for (const text of ['押しているあいだ、開く', '通るまで、そのまま', 'この人は、通りすぎるだけ', '出る人にも、開ける', 'ハト。開けると、入ってくる']) expect(said.filter((s) => s === text), text).toHaveLength(1);
+    // もう一度働いても、言わない。しるしは残る
+    expect((g.run(`(${DAY})(0, 60)`) as Told).said.filter((s) => !/冷える|終わり/.test(s))).toEqual([]);
+    expect(JSON.parse(g.store.get('jidou-door:rules')!)).toEqual(['mart']);
+  });
+
+  it('says nothing to somebody who has read the rules there', () => {
+    const day = boot({ rules: ['mart'] }).run(`(${DAY})(0, 60)`) as Told;
+    expect([[...day.said], [...day.todo], day.t > 50]).toEqual([[], [], true]);
+  });
+
+  it('has a short line for whoever comes for the first time, everywhere', () => {
+    const lines = boot().run('PLACES.flatMap((p) => [p.waste, ...Object.values(p.hints)])') as string[];
+    expect(lines.length).toBeGreaterThan(20);
+    for (const line of lines) expect(line.length, line).toBeLessThanOrEqual(17);
+    expect(readFileSync(DIR + 'game.js', 'utf8')).toMatch(/function begin\(\) \{[^}]*learn\(\);\s*startGame\(\);\s*\}/);
   });
 });

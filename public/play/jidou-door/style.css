@@ -26,6 +26,49 @@ button {
   width: 100%;
   height: 100%;
 }
+/* 来た相手のそばに、1行だけ（first.js） */
+#tip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: max-content;
+  padding: 6px 13px 7px;
+  border-radius: 13px;
+  background: #ffe500;
+  color: #0f1014;
+  font-size: clamp(17px, 2.5vmin, 20px);
+  line-height: 1.3;
+  font-weight: 900;
+  white-space: nowrap;
+  pointer-events: none;
+  --ph: 0;
+}
+#tip:empty {
+  display: none;
+}
+#tip::after {
+  content: '';
+  position: absolute;
+  left: calc(50% + var(--tail, 0px) - 8px);
+  top: calc(100% - 1px);
+  width: 16px;
+  height: 9px;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+#tip.under::after {
+  top: auto;
+  bottom: calc(100% - 1px);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+#live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 #title.poster {
   position: fixed;
   inset: 0;
@@ -136,6 +179,22 @@ button {
   font-size: 15px;
   font-weight: 700;
 }
+/* 辞令: だれに開けて、だれに開けないか */
+#card .who {
+  grid-template-columns: 1fr 1fr;
+  margin: 16px 0 0;
+}
+.who li {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px 8px 12px;
+  text-align: center;
+}
+.who canvas {
+  width: 92px;
+  height: 92px;
+}
 #card .how {
   margin-bottom: 14px;
   font-size: 14px;
@@ -177,12 +236,6 @@ button {
   font-size: 28px;
   font-weight: 900;
   line-height: 1.35;
-}
-.to span::before {
-  content: '（';
-}
-.to span::after {
-  content: '）';
 }
 #card .why {
   margin: 16px 0;
@@ -228,9 +281,69 @@ button {
 .career [aria-current] {
   background: #ffe500;
 }
+/* 小さいスマホでも、辞令はボタンまで1枚に収める */
+@media (max-height: 700px) {
+  #card:has(.order) {
+    padding: 14px 18px 16px;
+  }
+  #card h2.order {
+    margin: 0 0 6px;
+    font-size: 40px;
+  }
+  #card .who,
+  #card .why {
+    margin: 10px 0;
+  }
+  .who canvas {
+    width: 68px;
+    height: 68px;
+  }
+}
 @media (max-height: 460px) {
   .poster-head h1 br {
     display: none;
+  }
+  /* 横長のスマホ: 辞令を1枚に収める */
+  #card:has(.order) {
+    max-width: 640px;
+    padding: 12px 18px 14px;
+    text-align: center;
+  }
+  #card:has(.order) .small {
+    display: none;
+  }
+  #card h2.order {
+    margin: 0 0 4px;
+    font-size: 32px;
+  }
+  .to b {
+    font-size: 24px;
+  }
+  #card .who,
+  #card .why {
+    margin: 8px 0;
+  }
+  #card .why {
+    padding: 6px 14px;
+  }
+  #card .why br {
+    display: none;
+  }
+  .who li {
+    grid-template-columns: 72px 1fr;
+    padding: 6px 12px 6px 6px;
+    text-align: left;
+    justify-items: start;
+  }
+  .who canvas {
+    width: 72px;
+    height: 72px;
+  }
+  .order ~ .btn {
+    display: inline-block;
+    width: calc(50% - 4px);
+    min-height: 48px;
+    margin-top: 0;
   }
 }
 

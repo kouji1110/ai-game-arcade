@@ -1,5 +1,6 @@
 import { CHORES, ERRANDS, RIVALS, STOP, TELL, TOGETHER, makeNight, plan, ranking, settle, stakes, stay } from './logic.js';
-import { PEOPLE, head, kotatsu, layout, scene } from './draw.js';
+import { LESSONS, hint, planned } from './first.js';
+import { PEOPLE, hand, head, kotatsu, layout, scene } from './draw.js';
 
 const SLUG = 'kotatsu-kara';
 const $ = (id) => document.getElementById(id);
@@ -48,17 +49,20 @@ const hover = matchMedia('(hover: hover) and (pointer: fine)').matches;
 let count = Math.min(5, Math.max(2, Number(read(`${SLUG}:people`)) || 3));
 let S = null, L = null, shot = null;
 const pointers = new Map(), held = new Set();
+let by = hover ? 'mouse' : 'touch', told = ''; // どうやって押しているか、いま出している1行
 
-function newGame(solo) {
+/** lesson: はじめて1人で遊ぶ人。さいしょの2つの用事で教える（first.js）。 */
+function newGame(solo, lesson = false) {
   const who = solo ? ['ani', ...RIVALS] : ['ani', 'mio', 'chichi', 'jii', 'baa'].slice(0, count);
   const n = who.length, zero = () => who.map(() => 0);
   S = {
-    solo, who, n, score: who.map(() => 10), went: zero(), idx: 0, rounds: makeNight(rng, n, solo ? 0 : -1),
+    solo, lesson, slipped: false, who, n, score: who.map(() => 10), went: zero(), idx: 0, rounds: makeNight(rng, n, solo ? 0 : -1),
     phase: 'wait', at: 0, clock: 0, lifts: [], plans: [], done: false, beat: 0, how: '',
     down: who.map((_, i) => solo && i > 0), out: who.map(() => false), going: who.map(() => false), walk: who.map(() => null),
     item: who.map(() => null), wiggle: zero(), word: who.map(() => ''), wordFor: zero(), pops: who.map(() => null),
     catK: 0, mikans: 3, mother: 0, hist: [],
   };
+  if (lesson) S.rounds[0].limit = 11; // 読んで、まよう時間
   shot = null;
   pointers.clear();
   held.clear();
@@ -74,11 +78,12 @@ function phase(name) {
   S.at = 0;
   S.beat = 0;
   if (name === 'wait') {
-    if (S.solo) say(hover ? 'スペースキーを押したまま' : 'ここに指を置いたまま', hover ? 'マウスで押したままでも' : '指のあいだは、こたつの中');
+    if (S.lesson && !S.idx) say('さむい、さむい', 'こたつに入ろう');
+    else if (S.solo) say(hover ? 'スペースキーを押したまま' : 'ここに指を置いたまま', hover ? 'マウスで押したままでも' : '指のあいだは、こたつの中');
     else say('全員、指を置いて', '黄色くなったら、こたつの中');
   } else if (name === 'calm') {
     const r = S.rounds[S.idx];
-    S.calm = 1.5 + rng() * 1.8;
+    S.calm = S.lesson && !S.idx ? 1.4 : 1.5 + rng() * 1.8;
     if (r.cat >= 0) { S.calm += 1.2; S.catK = 0; sfx.meow(); }
     say(S.idx ? 'ぬくぬく' : 'ああ、あったかい', r.cat >= 0 ? `${label(r.cat)}に、ねこが乗った。起こすと−3点` : `${S.idx + 1} / ${S.rounds.length}`);
   } else if (name === 'call') begin();
@@ -89,12 +94,14 @@ const label = (i) => (S.solo && i === 0 ? 'あなた' : PEOPLE[S.who[i]].name);
 function begin() {
   const r = S.rounds[S.idx];
   S.lifts = [];
-  S.plans = S.who.map((id, i) => (S.solo && i ? plan(id, r, S.went[i], rng) : null));
+  S.plans = S.who.map((id, i) => (S.solo && i ? (S.lesson ? planned(id, S.idx) : plan(id, r, S.went[i], rng)) : null));
   S.motherHeard = false;
-  stake(stakes(r));
+  // はじめての1つめは、何点かより先に、だれが行くか。点は、終わったときに見える
+  const easy = S.lesson && !S.idx;
+  stake(easy ? [] : stakes(r));
   if (r.kind === 'need') {
     const e = ERRANDS[r.id];
-    say(e.say, e.ask, true);
+    say(e.say, easy ? '行くのは、1人でいい' : e.ask, true);
     if (r.id === 'mikan') S.mikans = 0;
     if (r.id === 'denwa') sfx.ring(); else sfx.call();
   } else if (r.kind === 'bell') { say('ピンポーン', '……'); sfx.bell(); }
@@ -224,13 +231,17 @@ function tick(dt) {
   S.catK += Math.max(-dt * 2.4, Math.min(dt * 1.1, catWants - S.catK));
   if (S.phase === 'wait') { if (S.down.every(Boolean) && S.out.every((o) => !o)) phase('calm'); }
   else if (S.phase === 'calm') {
-    if (!S.down.every(Boolean)) phase('wait');
+    if (!S.down.every(Boolean)) { S.slipped = true; phase('wait'); }
     else if (S.at > S.calm) phase('call');
   } else if (S.phase === 'call') tickCall(dt);
   else if (S.phase === 'out') {
     if (S.done) { if (S.at > 3.4) finish(); return; }
     if (S.at > 1.7) S.going.fill(false);
-    if (S.at > 2.9 && S.out.every((o) => !o)) { S.idx++; phase('wait'); }
+    if (S.at > 2.9 && S.out.every((o) => !o)) {
+      S.idx++;
+      if (S.lesson && S.idx >= LESSONS) { S.lesson = false; write(`${SLUG}:solo`, true); }
+      phase('wait');
+    }
   }
 }
 
@@ -254,6 +265,25 @@ function paint() {
   const d = room.width / L.w;
   ctx.setTransform(d, 0, 0, d, 0, 0);
   scene(ctx, L, view());
+  tell(S.lesson ? hint(S, by) : null);
+}
+/** はじめての人への1行と、手。自分の席なら、ふとんのはしに。ほかの人なら、名前の下に。横長のスマホでは、自分の座ぶとんの横に。 */
+function tell(q) {
+  const el = $('tag'), text = q?.text ?? '';
+  if (text !== told) {
+    told = text;
+    el.textContent = text;
+    if (text) $('live').textContent = `${$('sayA').querySelector('b').textContent} ${$('sayA').querySelector('span').textContent} ${text}`;
+  }
+  if (!q) return;
+  const low = L.h < 480, s = L.seats[low ? 0 : q.seat], half = el.offsetWidth / 2 + 8;
+  const x = low ? s.x - L.P - half : Math.max(half, Math.min(L.w - half, s.x));
+  const y = low ? s.padY - el.offsetHeight / 2 : s.up ? L.futon.y + L.pill + 12 : L.futon.y + L.futon.h - el.offsetHeight - 4;
+  el.classList.toggle('under', s.up);
+  el.classList.toggle('beside', low);
+  el.style.setProperty('--tail', `${s.x - x}px`);
+  el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translateX(-50%)`;
+  if (q.hand) hand(ctx, s.x, s.padY, q.hand, calmMotion ? 0.5 : S.clock);
 }
 function resize() {
   const d = Math.min(2, devicePixelRatio || 1), w = app.clientWidth, h = app.clientHeight;
@@ -376,6 +406,7 @@ const settleDown = () => { for (const p of [...pointers.values(), ...held]) if (
 room.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   if (!S) return;
+  by = e.pointerType === 'touch' ? 'touch' : 'mouse';
   const p = seatAt(e.clientX, e.clientY);
   if (p < 0) return;
   try { room.setPointerCapture(e.pointerId); } catch { /* gone already */ }
@@ -399,6 +430,7 @@ addEventListener('keydown', (e) => {
   if (p < 0) return;
   e.preventDefault();
   if (e.repeat) return;
+  by = 'key';
   held.add(p);
   press(p);
 });
@@ -448,10 +480,14 @@ function rules(then) {
   $('sheet').hidden = false;
   $('hClose').focus({ preventScroll: true });
 }
-const start = (solo) => () => {
+// 1人なら、読まずにこたつへ。みんなで遊ぶときだけは、だれかが声に出して読む札から
+const start = (solo) => (e) => {
   wake();
-  if (read(`${SLUG}:rules`)) return newGame(solo);
-  rules(() => newGame(solo));
+  document.activeElement?.blur();
+  if (solo && hover && !e.detail) by = 'key';
+  if (solo) return newGame(true, !read(`${SLUG}:rules`) && !read(`${SLUG}:solo`));
+  if (read(`${SLUG}:rules`)) return newGame(false);
+  rules(() => newGame(false));
 };
 $('hClose').addEventListener('click', () => {
   wake();

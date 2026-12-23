@@ -470,3 +470,29 @@ function picture(c, id, x, y, r, t) {
   }
   c.restore();
 }
+
+const HAND = 'M-6.5 7a6.5 6.5 0 0 1 13 0v15a5.4 5.4 0 0 1 10.6 1a5.2 5.2 0 0 1 10 2.4a4.8 4.8 0 0 1 8.9 3.2V42c0 11-7.5 17.5-18.5 17.5H9c-8.5 0-13-4-17-10.5L-17.6 35c-3-5.4 3.4-9.8 7.3-5.6l3.8 4z';
+/** はじめての人に見せる手。'hold' は置いたままにする、'lift' は、はなす。(x, y) が指の先。 */
+export function hand(c, x, y, kind, t) {
+  const u = (t / (kind === 'hold' ? 2.6 : 1.7)) % 1;
+  // up: 0 で置いている、1 ではなれている
+  const up = kind === 'hold' ? Math.max(0, 1 - u * 6) + Math.max(0, u * 10 - 9) : Math.min(1, Math.max(0, (u - 0.35) * 4)) * Math.min(1, (1 - u) * 9);
+  c.save();
+  c.translate(x, y);
+  c.strokeStyle = '#0f1014';
+  c.lineWidth = 3;
+  c.globalAlpha = kind === 'hold' ? 1 - up : up * 0.8;
+  c.beginPath();
+  c.arc(0, 0, kind === 'hold' ? 15 : 13 + up * 11, 0, TAU);
+  c.stroke();
+  c.globalAlpha = 1;
+  c.translate(up * 22, up * 2);
+  c.rotate(-1.05);
+  c.scale(1 + up * 0.14, 1 + up * 0.14);
+  const p = new Path2D(HAND);
+  c.lineJoin = 'round';
+  c.fillStyle = '#ffffff';
+  c.fill(p);
+  c.stroke(p);
+  c.restore();
+}

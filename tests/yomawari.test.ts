@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { firstNight, pair } from '../public/play/yomawari/first.js';
 import { DT, FAR, GROW, H, LAMPS, NEAR, NIGHTS, SLOTS, SOFT, W, canReach, clap, dateOf, habit, hears, hourOf, nightOf, onRoute, open as openNight, ringOf, step } from '../public/play/yomawari/logic.js';
 
 type House = { i: number; x: number; y: number; kind: string; fire: null | { left: number; mimi: boolean; heard: boolean }; awake: number; lit: boolean };
@@ -279,5 +280,79 @@ describe('こども向け', () => {
     expect(w.lamps).toBe(LAMPS);
     expect(w.houses.every((h) => h.lit)).toBe(true);
     expect(w.t).toBeLessThan(40);
+  });
+});
+
+describe('はじめての人の、さいしょの2けん', () => {
+  // 札を読ませるかわりに、歩きながら教える（第255回の決まり）
+  const SAY = { fire: 'fire', clap: 'clap', far: 'far', baby: 'baby', hold: 'hold', shrink: 'shrink', release: 'release', cry: 'cry' };
+  type First = ReturnType<typeof firstNight>;
+  const start = () => {
+    const w = open(NIGHTS[0] as Night, 1);
+    return { w, first: firstNight(w as never) as First };
+  };
+  const hit = (w: World, first: First) => {
+    clap(w);
+    first.clapped();
+  };
+  /** 札のとおりにする人。early: 何回、早まって打つか */
+  function follow(early: number) {
+    const { w, first } = start();
+    const said: string[] = [];
+    let sec = 0;
+    for (; !first.done && sec < 90; sec += DT) {
+      first.step();
+      for (const e of w.events.splice(0)) if (e.k === 'naku') first.cried(e.h as never);
+      const line = first.line(SAY);
+      if (line && line.text !== said.at(-1)) said.push(line.text);
+      if (early && Math.floor(sec * 60) % 100 === 60 && !w.hold && line?.hand === undefined) (early--, hit(w, first));
+      if (line?.hand === 'tap') hit(w, first);
+      if (line?.hand === 'hold') w.hold = true;
+      if (line?.text === 'release') {
+        w.hold = false;
+        hit(w, first);
+      }
+    }
+    return { w, first, said, sec };
+  }
+
+  it('brings somebody who does what is said through both houses, without waking a baby', () => {
+    const { w, first, said, sec } = follow(0);
+    expect(said).toEqual(['fire', 'clap', 'baby', 'hold', 'shrink', 'release'].filter((k) => said.includes(k)));
+    expect(said).toEqual(expect.arrayContaining(['fire', 'clap', 'baby', 'hold', 'release']));
+    expect([w.put, w.woke, sec < 16]).toEqual([2, 0, true]);
+    const night = first.night(5) as unknown as World & { homes: number[] };
+    expect([night.t, night.score, night.lamps, night.fires.length]).toEqual([0, 0, LAMPS, NIGHTS[0].fires]);
+    expect(night.houses.filter((h) => h.kind === 'aka')).toHaveLength(2);
+    expect(night.homes.every((i) => night.houses[i]!.kind === 'ie')).toBe(true);
+  });
+
+  it('waits for as long as it takes, and forgives clapping too early', () => {
+    const { w, first } = start();
+    for (let i = 0; i < 60 * 60; i++) first.step();
+    expect([w.over, w.lamps, first.halt, first.line(SAY)!.text]).toEqual([false, LAMPS, true, 'clap']);
+    for (const early of [1, 2, 4]) expect(follow(early).first.done, `${early}`).toBe(true);
+  });
+
+  it('goes on to the night even when the baby wakes', () => {
+    const { w, first } = start();
+    let cries = 0;
+    for (let i = 0; i < 60 * 90 && !first.done; i++) {
+      first.step();
+      for (const e of w.events.splice(0)) if (e.k === 'naku') (cries++, first.cried(e.h as never));
+      if (first.halt) hit(w, first);
+    }
+    expect([first.done, cries]).toEqual([true, 1]);
+    expect(first.night(1).lamps).toBe(LAMPS);
+  });
+
+  it('finds, wherever they are, a fire that can be reached past the baby', () => {
+    for (let at = 0; at < 1500; at += 7)
+      for (const reach of [30, 60, 90]) {
+        const p = pair(at, reach);
+        expect(p.room).toBeGreaterThan(30);
+        expect(p.stop.t).toBeLessThan(5);
+        expect(new Set([p.fire, p.baby, p.other]).size).toBe(3);
+      }
   });
 });

@@ -1,5 +1,5 @@
 'use strict';
-/* わたしは自動ドア。勤務先のちがいは places.js、正面の絵は front.js、上から見た動物は above.js、5か所目だけのしくみは anoyo.js。 */
+/* わたしは自動ドア。勤務先のちがいは places.js、正面の絵は front.js、上から見た動物は above.js、5か所目だけのしくみは anoyo.js、はじめての人への言葉は first.js。 */
 
 const SLUG = 'jidou-door';
 const app = document.getElementById('app');
@@ -173,6 +173,7 @@ window.addEventListener('keydown', (e) => {
   }
   if (HOLD_KEYS.includes(e.code)) {
     keyHeld.add(e.code);
+    byKey = true;
     press();
   }
 });
@@ -183,6 +184,7 @@ window.addEventListener('keyup', (e) => {
 let pointerDown = false;
 canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
+  byKey = false;
   pointerDown = true;
   const p = toLogical(e);
   if (state === 'over') {
@@ -278,12 +280,8 @@ let wisps = [];
 let cars = [];
 let schedule = [];
 let bubble = null; // manager's speech
-let hints = {};
-let hint = null;
-let hintFor = null; // いま説明している相手
 let bumped = []; // ぶつかった人（待たせた長さは e.blocked）
 let lastGuest = null; // さいごに通った人
-let coldHint = 0;
 let sendPhoto = null; // 防犯カメラの1枚
 
 const COATS = ['#3b5b7a', '#7a3b3b', '#4c6b47', '#6b5a3e', '#2f2f36', '#8a6d9a', '#a2643a', '#356d70', '#5d5f66'];
@@ -483,12 +481,10 @@ function startGame() {
   floaters = [];
   wisps = [];
   bubble = null;
-  hints = {};
-  hint = null;
-  hintFor = null;
+  guide = null;
+  note = null;
   bumped = [];
   lastGuest = null;
-  coldHint = 0;
   sendPhoto = null;
   if (isHere()) resetAnoyo();
   schedule = buildSchedule();
@@ -585,7 +581,9 @@ function update(dt) {
   // schedule
   while (schedule.length && schedule[0][0] <= t) {
     const kind = schedule.shift()[1];
-    entities.push(...[].concat(spawnHere(kind)));
+    const came = [].concat(spawnHere(kind));
+    meetFirst(kind, came[0]);
+    entities.push(...came);
   }
 
   // entities
@@ -632,54 +630,12 @@ function update(dt) {
     if (bubble.time <= 0) bubble = null;
   }
   if (isHere()) updateAnoyo(dt);
-  updateHints();
-  if (!hint && coldHint === 0 && passes >= 1) coldHint = t + 4;
-  if (!hint && t < coldHint) hint = { text: place.id === 'mart' ? '開けっぱなしは、店が冷えます' : '用のないときは、閉めておく' };
+  if (isWaiting()) t -= dt; // はじめのお客さんが入るまで、時計は動かない
+  updateHints(dt);
 
   if (temp <= TEMP_MIN) endGame('cold');
   else if (bumps >= 3) endGame('bumps');
   else if (t >= place.len && !entities.some((e) => e.willCross && !e.crossed && !isSneak(e) && !isEarly(e)) && !isMeeting()) endGame('morning');
-}
-
-function updateHints() {
-  hint = null;
-  const first = (kind, pred) => entities.find((e) => e.kind === kind && pred(e));
-  if (place.hints) {
-    // はじめて来た相手だけ、1回ずつ説明する
-    if (hintFor && (hintFor.dead || hintFor.crossed || hintFor.woke || t - hintFor.hintAt > 6)) hintFor = null;
-    if (!hintFor) {
-      hintFor = entities.find((e) => place.hints[e.kind] && !hints[e.kind] && !e.crossed && !e.woke && (e.kind !== 'called' || e.line) && e.x > 20 && e.x < W - 20) || null;
-      if (hintFor) {
-        hints[hintFor.kind] = true;
-        hintFor.hintAt = t;
-      }
-    }
-    if (hintFor) hint = { text: place.hints[hintFor.kind], target: hintFor };
-    return;
-  }
-  const enterer = first('enter', (e) => !e.crossed);
-  if (!hints.enter && enterer) {
-    hint = { text: '入ってくる人がいたら、押して開ける', target: enterer };
-    return;
-  }
-  if (enterer === undefined && entities.some((e) => e.kind === 'enter' && e.crossed)) hints.enter = true;
-  const passer = first('pass', (e) => e.x > 40 && e.x < W - 40);
-  if (!hints.pass && passer && t < 16) {
-    hint = { text: '通りすぎる人には、開けない', target: passer };
-    return;
-  }
-  const exiter = first('exit', (e) => !e.crossed);
-  if (!hints.exit && exiter && t < 20) {
-    hint = { text: 'お店から出る人にも、開ける', target: exiter };
-    return;
-  }
-  if (exiter === undefined && t > 9) hints.exit = true;
-  if (t > 32) hints.pigeon = true;
-  const pigeon = first('pigeon', (e) => !e.inside && e.y < 700 && e.x > 0 && e.x < W);
-  if (!hints.pigeon && pigeon) {
-    hint = { text: 'ハトは入れない（人が近づくと逃げる）', target: pigeon };
-    return;
-  }
 }
 
 const isBird = (e) => e.kind === 'pigeon' || e.kind === 'gull';
@@ -845,6 +801,12 @@ function stepEntity(e, dt) {
       const need = e.need;
       if (door < need && isEarly(e)) {
         wakeUp(e);
+        return;
+      }
+      if (door < need && e.patient) {
+        e.held = true;
+        e.x = nx;
+        e.y = edge;
         return;
       }
       if (door < need) {
@@ -1016,7 +978,7 @@ function crossDoor(e) {
   if (e.kind === 'boxes') gain += 10;
   if (!e.inside) {
     sfx.hello();
-    if (!bubble && Math.random() < 0.5) say(place.hello, 1.6);
+    if (!bubble && (e.patient || Math.random() < 0.5)) say(place.hello, 1.6);
   } else if (!bubble && Math.random() < 0.4) say(place.bye, 1.6);
   score += e.bumped ? 3 : gain;
   e.inside = !e.inside;
@@ -1088,6 +1050,7 @@ function fit(g, s, x, y, size, max, color) {
 function draw() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (state === 'title') {
+    drawTip();
     drawFront();
     return;
   }
@@ -1100,6 +1063,7 @@ function draw() {
   ctx.restore();
   if (state === 'over') drawOver();
   else drawHud();
+  drawTip();
 }
 
 function drawSky(g, x, y, w, h) {
@@ -1476,19 +1440,6 @@ function drawHud() {
   write(ctx, Math.max(0, Math.round(score)) + '点', W - 20, 44, 28, '#f3efe6', 'right');
   write(ctx, bumpWord() + ' ' + bumps + ' / 3', W - 20, 74, 21, bumps > 0 ? '#ff8a6a' : '#c2bdb3', 'right', 500);
 
-  // hint at the bottom
-  if (hint) {
-    const e = hint.target;
-    if (e) {
-      ctx.strokeStyle = '#ffe08a';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(e.x, e.y + OY, (TALL ? 36 : 30) + Math.sin(t * 6) * 3, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    box(ctx, 16, VH - 134, W - 32, 62, 31, 'rgba(16,19,34,0.94)');
-    fit(ctx, hint.text, W / 2, VH - 94, 26, W - 60, '#ffe08a');
-  }
   // the button
   box(ctx, 90, VH - 62, W - 180, 50, 25, holding ? '#ffe08a' : 'rgba(243,239,230,0.16)');
   write(ctx, holding ? 'ひらいています' : '押しているあいだ ひらく', W / 2, VH - 29, 22, holding ? '#1c1a17' : '#f3efe6');
@@ -2087,26 +2038,18 @@ function pictures() {
     FRONT[c.dataset.who](g, 84, 154, 168 * Math.min(0.88, TALLNESS[c.dataset.who] + 0.24), false);
   }
 }
-function openRules(start) {
+function openRules() {
   const rows = place.rules.map((r) => `<li><canvas data-who="${r.who}" aria-hidden="true"></canvas><div><b class="${r.open ? 'yes' : 'no'}">${r.open ? '開ける' : '開けない'}</b><p>${r.text}</p></div></li>`).join('');
   openSheet(`<p class="small">${place.job}　${place.hours}</p><h2 id="cardTitle">ここの決まり</h2><ul class="rules">${rows}</ul>
     <p class="how">画面${noHover ? '' : '（か Space）'}を押しているあいだ、ドアが開く。${place.how || '3人ぶつけるか、むだに開けすぎると、そこで終わり。'}</p>
-    <button class="btn main" data-act="go">${start ? '出勤する' : 'わかった'}</button>`, {
-    go() {
-      closeSheet();
-      if (start) startGame();
-    },
-  });
+    <button class="btn main" data-act="go">わかった</button>`, { go: closeSheet });
   pictures();
 }
 function begin() {
   audio();
-  const seen = load('rules', []);
-  if (seen.includes(place.id)) startGame();
-  else {
-    save('rules', [...seen, place.id]);
-    openRules(true);
-  }
+  document.activeElement?.blur();
+  learn();
+  startGame();
 }
 function moveTo(p) {
   place = p;
@@ -2119,13 +2062,15 @@ function openOrder(p) {
   save('order', p.id);
   const why = career[place.id].word;
   openSheet(`<p class="small">自動ドアどの</p><h2 id="cardTitle" class="order">辞令</h2>
-    <p class="to"><b>${p.name}</b><span>${p.job}</span>での勤務を命じる。</p>
+    <p class="to"><b>${p.name}</b>での勤務を命じる。</p>
+    <ul class="rules who">${[p.rules.find((r) => r.open).who, p.intruder].map((who, i) => `<li><canvas data-who="${who}" aria-hidden="true"></canvas><p>${p.lead.split('<br />')[i]}</p></li>`).join('')}</ul>
     <p class="why">${place.name}からの申し送り<br />「${why}」</p>
     <button class="btn main" data-act="go">${p.name}へ行く</button>
     <button class="btn" data-act="stay">まだ、ここで働く</button>`, {
     go: () => moveTo(p),
     stay: closeSheet,
   });
+  pictures();
 }
 function openCareer() {
   const rows = PLACES.map((p, i) => {
@@ -2138,9 +2083,12 @@ function openCareer() {
     close: closeSheet,
   });
 }
-document.getElementById('go').addEventListener('click', begin);
+document.getElementById('go').addEventListener('click', (e) => {
+  byKey = !e.detail && !noHover;
+  begin();
+});
 document.getElementById('career').addEventListener('click', openCareer);
-document.getElementById('rules').addEventListener('click', () => openRules(false));
+document.getElementById('rules').addEventListener('click', openRules);
 document.getElementById('sound').addEventListener('click', toggleSound);
 
 let last = performance.now();

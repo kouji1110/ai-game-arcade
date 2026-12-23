@@ -1,7 +1,8 @@
 'use strict';
 /* 勤務先。ドアがすることは「押しているあいだ開く」だけで、だれに開けるかが、場所ごとに変わる。
  *   mix(h): いまの時間帯（0〜1）に来るもの。rate: むだに開けているあいだの減る速さ。
- *   intruder: 通してはいけないもの。rules: はじめて勤める日に見せる決まり。 */
+ *   intruder: 通してはいけないもの。rules: 「遊び方」の決まり。
+ *   hints: はじめて勤める日に、来た相手のそばで1回だけ言う（first.js）。waste: むだに開けたとき。 */
 const pct = (label) => (temp) => label + ' ' + Math.round(((temp - 15) / 7) * 100) + '%';
 const COLORS_GOODS = ['#d24a3a', '#e7b83f', '#4f8a5b', '#3e6fa3', '#f0ede5', '#a65b9b'];
 
@@ -43,6 +44,8 @@ const PLACES = [
       { who: 'person2', open: false, text: '前を通りすぎるだけの人には、開けない。' },
       { who: 'pigeon', open: false, text: 'ハトは入れない。開けっぱなしだと、店が冷える。' },
     ],
+    hints: { enter: 'ドアを見ている。入る人', pass: 'この人は、通りすぎるだけ', exit: '出る人にも、開ける', pigeon: 'ハト。開けると、入ってくる' },
+    waste: '開けっぱなしは、店が冷える',
     guests: ['person', 'pigeon', 'runner', 'slow'],
   },
   {
@@ -82,7 +85,8 @@ const PLACES = [
       { who: 'cat', open: false, text: 'ねこが中でねらっている。ドアの前にいるときに開けると、にげる。' },
       { who: 'dogsad', open: true, text: '入りたくない犬は、ドアの前で引き返す。何度でも。' },
     ],
-    hints: { dog: '犬と飼い主、2人とも通るまで開ける', cat: 'ねこがドアの前にいたら、開けない', nodog: '入りたくない犬。引き返すかも', finder: 'つかまえて、連れてきてくれた人' },
+    hints: { dog: '飼い主も通るまで、開けておく', cat: 'ねこがドアに来たら、開けない', nodog: '入りたくない犬。もどるかも', finder: 'ねこを、つれてきた人' },
+    waste: 'むだに開けると、静かさが減る',
     guests: ['dog', 'cat', 'person', 'dogsad'],
   },
   {
@@ -122,7 +126,8 @@ const PLACES = [
       { who: 'sheet', open: true, text: '赤いくつが見えたら、布をかぶったアルバイト。開けないと、ぶつかる。' },
       { who: 'runner', open: true, text: '「キャー」と聞こえたら、中からお客さんが走ってくる。' },
     ],
-    hints: { ghost: '足がない。本物なので、開けない', sheet: '赤いくつ。アルバイトなので、開ける', scream: '走って出てくる人に、開ける', scaredy: 'こわくて、ためらっているお客さん' },
+    hints: { ghost: '足がない。本物なので、開けない', sheet: '赤いくつ。アルバイトに、開ける', scream: '走って出てくる人に、開ける', scaredy: 'こわくて、まよっているお客さん' },
+    waste: 'むだに開けると、暗さが減る',
     guests: ['ghost', 'sheet', 'runner', 'ghost'],
   },
   {
@@ -162,7 +167,8 @@ const PLACES = [
       { who: 'penguinaway', open: true, text: 'さいごの1羽は、よそ見をして、おくれて来る。数えよう。' },
       { who: 'gull', open: false, text: 'カモメは、魚をねらっている。入れない。' },
     ],
-    hints: { keeper: 'ペンギンは7羽。さいごの1羽は、おくれて来る', gull: 'カモメは入れない（人が近づくと逃げる）' },
+    hints: { keeper: '7羽が通るまで、開けておく', lost: 'もう1羽、おくれて来た', gull: 'カモメ。開けると、入ってくる' },
+    waste: 'むだに開けると、氷がとける',
     guests: ['penguin', 'gull', 'person', 'penguinaway'],
   },
   // しくみと絵の一部は anoyo.js
@@ -204,7 +210,8 @@ const PLACES = [
       { who: 'early', open: false, text: '線がつながった人は、まだ早い。おでこをガラスにぶつけると、目がさめて帰れる。' },
       { who: 'obon', open: true, text: 'お盆の里帰りは、きゅうりの馬で出て、なすの牛でもどる。どちらも開ける。' },
     ],
-    hints: { early: '線がある人には、開けない。ゴンで帰れる', otto: 'ベンチの人の、だんなさん。まだ早い', called: '呼ばれて、線がつながった！', obon: 'お盆の里帰り。出る人に開ける', ottolast: 'だんなさん。もう、線はない' },
+    waste: 'むだに開けると、のんびりが減る',
+    hints: { done: '長生きした人。開ける', early: '線があれば、まだ早い。開けない', otto: 'ベンチの人の、だんなさん。まだ早い', called: '呼ばれて、線がつながった！', obon: 'お盆の里帰り。出る人に開ける', ottolast: 'だんなさん。もう、線はない' },
     guests: ['done', 'early', 'obon', 'early'],
   },
 ];

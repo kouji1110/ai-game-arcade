@@ -1,5 +1,6 @@
 import { CREAM, NAVY, PAPER, RED, SANS, WOOD, at, baby, canvasOf, cut, dashes, dog, edge, grandpa, home as drawHome, modes, print, tanuki, thief, town, walkers, wave, word } from './draw.js';
-import { DT, FAR, H, LAMPS, NEAR, W, clap, dateOf, habit, hears, hourOf, nightOf, open, ringOf, step } from './logic.js';
+import { firstNight } from './first.js';
+import { DT, FAR, H, LAMPS, NEAR, NIGHTS, W, clap, dateOf, habit, hears, hourOf, nightOf, open, ringOf, step } from './logic.js';
 import { hush, sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -33,6 +34,8 @@ const save = (() => {
     nights: (Array.isArray(d.nights) ? d.nights : []).slice(0, 80).map((n) => ({ won: n?.won === true, clean: n?.clean === true, best: num(n?.best), tries: num(n?.tries) })),
     put: d.put === true,
     soft: d.soft === true,
+    // もう言ったこと（前から遊んでいる人は、行った夜のぶん）
+    told: Array.isArray(d.told) ? d.told : [...new Set((Array.isArray(d.nights) ? d.nights : []).flatMap((n, i) => (n?.won || n?.tries ? [...nightOf(i).fresh, 'twin', 'bark', 'lamp'] : [])))],
   };
 })();
 const before = read(`${SLUG}:save`) ?? {}; // 前の「夜回り」（まねして打つ、リズムのゲーム）の記録。消さない
@@ -67,6 +70,9 @@ let closing = 0;
 let lampShake = 0;
 let ended = null;
 let inRing = false;
+let first = null; // はじめての人の、さいしょの2けん（first.js）
+let tags = []; // 町の中に出す札 { text, at, sec, hand }
+let by = matchMedia('(pointer: coarse)').matches ? 'tap' : 'click';
 
 const seedNow = () => Math.floor(Math.random() * 1e6) + 1;
 function set(i, seed = seedNow()) {
@@ -78,6 +84,8 @@ function set(i, seed = seedNow()) {
   steps = [];
   closing = 0;
   lift = hit = quake = acc = 0;
+  first = null;
+  tags = [];
   tell = { text: '', t: 0 };
   app.dataset.screen = 'play';
   $('where').textContent = `${dateOf(i)}${i === 6 ? ' 大みそか' : 'の夜'}`;
@@ -129,27 +137,38 @@ function pop(x, y, text, size, color = NAVY, back = PAPER, life = 1.1) {
   if (words.length > 9) words.shift();
 }
 const say = (text, sec = 2.6) => (tell = { text, t: sec });
+const announce = (text, sec) => {
+  say(text, sec);
+  $('live').textContent = text;
+};
 const WHO = { hyou: '輪の中に、赤ちゃんがいた', inu: '犬の声で、赤ちゃんが起きた', aka: '泣き声で、となりの赤ちゃんも起きた', tanu: '送り拍子木で、赤ちゃんが起きた' };
 function hurt(text) {
   say(text);
   lampShake = 1;
   quake = Math.max(quake, 0.7);
   $('live').textContent = `${text}。提灯、あと${w.lamps}つ`;
+  if (w.lamps > 1) meet('lamp', '5つ消えると、そこで終わり', $('lamps'), 3.6);
   hud();
 }
 function hear(e) {
   switch (e.k) {
     case 'clap':
+      first?.clapped();
       sfx.clap((e.root.r - NEAR) / (FAR - NEAR));
       hit = 1;
       quake = Math.max(quake, (e.root.r / FAR) * 0.5);
       break;
     case 'keshita':
       sfx.hai(e.n);
-      pop(e.x, e.y - 34, e.n > 1 ? `${e.n}つめ +${e.pts}` : `+${e.pts}`, 15 + Math.min(12, e.n * 3), e.n > 1 ? RED : NAVY);
+      pop(e.x, e.y - 34, first ? 'はーい' : e.n > 1 ? `${e.n}つめ +${e.pts}` : `+${e.pts}`, 15 + Math.min(12, e.n * 3), e.n > 1 ? RED : NAVY);
       if (e.n === 1 && !save.put) {
         save.put = true;
         keep();
+      }
+      if (e.n === 2 && !first && !save.told.includes('twin')) {
+        save.told.push('twin');
+        keep();
+        announce('まとめて届くほど、点が高い', 3.2);
       }
       if (e.n >= 3) quake = 1;
       hud();
@@ -167,11 +186,13 @@ function hear(e) {
     case 'wan':
       sfx.wan();
       pop(e.h.x, e.h.y - 26, 'ワン！', 20, WOOD, NAVY);
+      meet('bark', '犬の声も、まわりに届く', e.h, 3.4);
       break;
     case 'naku':
       sfx.naku();
       pop(e.h.x, e.h.y - 32, 'おぎゃあ', 20, RED);
-      hurt(WHO[e.by] ?? WHO.hyou);
+      if (first) first.cried(e.h);
+      else hurt(WHO[e.by] ?? WHO.hyou);
       break;
     case 'munya':
       sfx.munya();
@@ -188,8 +209,12 @@ function hear(e) {
       pop(e.h.x, e.h.y - 32, 'ぬすまれた', 18, RED);
       hurt('どろぼうに、入られた');
       break;
+    case 'kemuri':
+      if (e.h.fire?.mimi) meet('mimi', NEW.mimi, e.h, 5);
+      break;
     case 'doro':
       sfx.doro();
+      meet('doro', NEW.doro, w.thief.at(-1), 5);
       break;
     case 'okuri':
       sfx.okuri((e.r - NEAR) / (FAR - NEAR));
@@ -236,6 +261,7 @@ function release(id, go = true) {
   drain();
 }
 cv.addEventListener('pointerdown', (e) => {
+  by = e.pointerType === 'touch' ? 'tap' : 'click';
   press(e.pointerId);
   try {
     cv.setPointerCapture(e.pointerId);
@@ -257,6 +283,7 @@ addEventListener('keydown', (e) => {
     if (KIDS && ended) return again();
     if (onButton() || app.dataset.screen !== 'play') return;
     e.preventDefault();
+    by = 'key';
     if (!e.repeat) press('key');
   }
 });
@@ -274,9 +301,11 @@ function frame(now) {
     acc += dt;
     while (acc >= DT) {
       acc -= DT;
-      if (!w.over) step(w);
+      if (first) first.step();
+      else if (!w.over) step(w);
     }
     drain();
+    if (first?.done) dusk();
     walkOn(dt);
     if (closing > 0 && (closing -= dt) <= 0) finish();
   }
@@ -287,11 +316,12 @@ function frame(now) {
   tell.t -= dt;
   for (const q of words) q.t += dt;
   words = words.filter((q) => q.t < q.life);
+  if (showing && showing === tags[0] && (tags[0].sec -= dt) <= 0) tags.shift();
   paint();
   teach();
 }
 function walkOn(dt) {
-  if (w.hold || w.over) return;
+  if (w.hold || w.over || first?.halt) return;
   feet += dt;
   if (feet < 0.5) return;
   feet = 0;
@@ -301,19 +331,98 @@ function walkOn(dt) {
   sfx.step(k);
   hud();
 }
-/** 画面の下の1行。はじめての人には、いま何をすればいいか。ほかのときは、なぜそうなったか。 */
+/** 画面の下の1行。なぜそうなったか。 */
 function teach() {
   if (KIDS) return;
-  let text = tell.t > 0 ? tell.text : '';
-  if (!text && on && !w.over) {
-    const c = ringOf(w);
-    const inside = w.houses.filter((h) => hears(c, h));
-    const fire = inside.some((h) => h.fire);
-    const cry = inside.some((h) => h.kind === 'aka' && h.awake <= 0) && !w.lull;
-    if (cry && fire && !save.soft && no < 2) text = '赤ちゃんまで入った。押したままにすると、輪がちぢむ';
-    else if (!save.put) text = fire ? 'いま、火に届く。タップで打つ' : w.houses.some((h) => h.fire) ? 'だまって歩くと、輪が広がる' : '';
-  }
+  const text = tell.t > 0 ? tell.text : '';
   if ($('say').textContent !== text) $('say').textContent = text;
+  label(on && !w.over ? now() : null);
+}
+
+/* ---- 町の中の札。いま要ることを1つだけ、その場所のそばに ---- */
+const DO = { tap: ['タップで打つ', '長押しで'], click: ['クリックで打つ', '押したままで'], key: ['スペースキーで打つ', 'スペースを押したままで'] };
+const lines = () => ({
+  fire: '火の消し忘れ！',
+  clap: `届いた。${DO[by][0]}`,
+  far: '届かない。だまると、広がる',
+  baby: '赤ちゃん。起こさないで',
+  hold: `${DO[by][1]}、輪をちぢめる`,
+  shrink: `${DO[by][1]}、輪をちぢめる`,
+  release: 'はなすと、打つ',
+  cry: '起きて泣くと、提灯が1つ消える',
+});
+let showing = null;
+/** いま出す札 */
+function now() {
+  if (first) return first.line(lines());
+  while (tags[0]?.at.run) tags.shift(); // 逃げたどろぼう
+  if (tags.length) return tags[0].at.x < 4 || tags[0].at.x > W - 4 ? null : tags[0]; // まだ町の外なら、待つ
+  if (save.soft || no > 1 || w.lull) return null;
+  // 火といっしょに赤ちゃんも入った。長押しをまだ知らない人へ
+  const q = ringOf(w);
+  const inside = w.houses.filter((h) => hears(q, h));
+  return inside.some((h) => h.fire) && inside.some((h) => h.kind === 'aka' && h.awake <= 0) ? { text: lines().hold, hand: w.hold ? '' : 'hold' } : null;
+}
+/** はじめて出たものを、1回だけ言う。at: 家・どろぼうなど x, y のあるもの、または画面の部品 */
+function meet(k, text, at, sec = 4) {
+  if (KIDS || first || save.told.includes(k)) return;
+  save.told.push(k);
+  keep();
+  tags.push({ text, at, sec });
+}
+const NEW = { inu: '犬。聞こえると、ほえる', mimi: '耳が遠い。2回聞かせる', doro: 'どろぼう。音で逃げる', tanu: 'たぬき。同じ音を打ちかえす' };
+/** 夜のはじめ。町にもういるものと、風 */
+function intro() {
+  const n = w.night;
+  const dog = w.houses.find((h) => h.kind === 'inu');
+  if (dog) meet('inu', NEW.inu, dog);
+  if (w.tanu) meet('tanu', NEW.tanu, w.tanu);
+  if (n.kaze && !save.told.includes('kaze')) {
+    save.told.push('kaze');
+    keep();
+    announce('今夜は北風。輪が、風下へ流される', 5);
+  } else if (no >= NIGHTS.length) announce(`今夜は、${['inu', 'mimi', 'doro', 'kaze', 'tanu'].filter((k) => n[k]).map((k) => NOTE[k][0]).join('・')}`, 3.2);
+}
+/** 2けん、すんだ。ここから25日の夜 */
+function dusk() {
+  w = first.night(seedNow());
+  first = null;
+  hud();
+  tags = [{ text: '提灯は5つ。朝5時まで回る', at: $('lamps'), sec: 4 }];
+}
+function label(q) {
+  const el = $('tag');
+  const text = q?.text ?? '';
+  showing = q;
+  app.classList.toggle('early', Boolean(first));
+  if (el.textContent !== text) {
+    el.textContent = text;
+    if (text) $('live').textContent = text;
+  }
+  if (!text) return;
+  const vw = innerWidth;
+  const half = el.offsetWidth / 2 + 8;
+  const high = el.offsetHeight;
+  const spot = q.at ?? q.house ?? w.pos;
+  let x;
+  let y;
+  let under = true; // 札が、指すものの下にある
+  if (spot.getBoundingClientRect) {
+    const r = spot.getBoundingClientRect();
+    x = r.left + r.width / 2;
+    y = r.bottom + 10;
+  } else {
+    const [px, py] = at(V, spot.x, spot.y);
+    const s = V.s / V.px;
+    x = px / V.px;
+    y = py / V.px;
+    under = spot === w.pos ? y + 60 * s + high + 14 < innerHeight : y - 48 * s - high < (V.side ? 4 : 90);
+    y += under ? (spot === w.pos ? 60 : 26) * s + 8 : -44 * s - high - 8;
+  }
+  const left = Math.max(half + (V.side && !spot.getBoundingClientRect ? $('stat').offsetWidth : 0), Math.min(vw - half, x));
+  el.classList.toggle('under', under);
+  el.style.setProperty('--tail', `${Math.max(-half + 28, Math.min(half - 28, x - left))}px`);
+  el.style.transform = `translate(${Math.round(left)}px, ${Math.round(Math.min(innerHeight - high - 6, y))}px) translateX(-50%)`;
 }
 
 function paint() {
@@ -367,8 +476,8 @@ function paint() {
     const flipX = V.sw ? q.run > 0 : q.run ? q.left : !q.left;
     thief(c, x, y - 6 * V.s, V.s * 1.15, flipX, q.run, clock);
   }
-  walkers(c, V, w.pos.x, w.pos.y, 1, lift, hit, clock, on && !w.hold && !w.over);
-  if (KIDS && w.claps.length < 2 && on) poke(c);
+  walkers(c, V, w.pos.x, w.pos.y, 1, lift, hit, clock, on && !w.hold && !w.over && !first?.halt);
+  if (KIDS ? w.claps.length < 2 && on : showing?.hand && by !== 'key') poke(c, showing?.hand === 'hold');
   for (const q of words) {
     const [x, y] = at(V, q.x, q.y);
     const u = q.t / q.life;
@@ -420,10 +529,10 @@ function snow(c) {
     cut(c, x * V.w, y * V.h, Math.atan2(vy, vx || 0.012), (blow ? f.l * 2.6 : f.l) * V.s, 0.7 * V.s);
   }
 }
-/** こども向け: トン、と押す指。 */
-function poke(c) {
-  const u = (clock * 0.9) % 1;
-  const down = u > 0.45 && u < 0.7;
+/** 押す指。hold なら、押したまま。 */
+function poke(c, hold) {
+  const u = hold ? (clock * 0.42) % 1 : (clock * 0.9) % 1;
+  const down = hold ? u > 0.2 && u < 0.92 : u > 0.45 && u < 0.7;
   const [x, y] = at(V, w.pos.x + 26, w.pos.y + 30);
   c.save();
   c.translate(x, y + (down ? 0 : 7 * V.s));
@@ -432,7 +541,7 @@ function poke(c) {
     c.strokeStyle = RED;
     c.lineWidth = 2;
     c.beginPath();
-    c.arc(0, 0, 9, 0, 7);
+    c.arc(0, 0, hold ? 15 - 8 * ((u - 0.2) / 0.72) : 9, 0, 7);
     c.stroke();
   }
   c.fillStyle = CREAM;
@@ -446,7 +555,7 @@ function poke(c) {
   c.restore();
 }
 
-/* ---- 札（今夜のこと、終わりのこと） ---- */
+/* ---- 札（遊び方、夜の一覧、終わりのこと） ---- */
 const NOTE = {
   hi: ['火の消し忘れ', '輪の中に入れて打つと、起きて消してくれる'],
   aka: ['赤ちゃん', '輪の中に入れて打つと、起きて泣く'],
@@ -505,7 +614,6 @@ function icon(canvas, k) {
 function notes(list) {
   return `<ul class="things">${list.map((k) => `<li><canvas data-k="${k}" width="132" height="132" aria-hidden="true"></canvas><div><b>${NOTE[k][0]}</b><span>${NOTE[k][1]}</span></div></li>`).join('')}</ul>`;
 }
-let after = null;
 function sheet(html, cls = '') {
   $('card').className = cls;
   $('card').innerHTML = html;
@@ -513,18 +621,7 @@ function sheet(html, cls = '') {
   $('sheet').hidden = false;
   $('card').querySelector('.main, .btn')?.focus({ preventScroll: true });
 }
-/** 回る前の札。新しく出るものを、絵で1つ。 */
-function board(i) {
-  const n = nightOf(i);
-  const things = n.fresh.length ? n.fresh : ['inu', 'mimi', 'doro', 'kaze', 'tanu'].filter((k) => (k === 'inu' ? n.inu > 1 : n[k]));
-  const head = i === 0 ? 'だまっているほど、<br />次の1回が、遠くまで届く' : n.fresh.length ? '今夜から' : '今夜は';
-  after = () => (on = true);
-  sheet(`<p class="day">${dateOf(i)}${i === 6 ? '、大みそか' : 'の夜'}</p>
-    <h2 id="cardTitle">${head}</h2>${notes(things)}
-    <button class="btn main" data-do="ok">${i === 0 ? '回りはじめる' : '回る'}</button>`);
-}
 function help() {
-  after = null;
   const seen = ['hi', 'aka', 'inu', 'mimi', 'doro', 'kaze', 'tanu', 'kane'].filter((k, i) => i < 2 || isOpen(i - 1));
   sheet(`<h2 id="cardTitle">遊び方</h2>
     <p class="note">タップで、拍子木を打つ。だまっているほど輪が広がり、輪の中の家ぜんぶに届きます。押したままにすると、輪がちぢみます。はなすと打ちます。</p>${notes(seen)}
@@ -532,7 +629,6 @@ function help() {
     <button class="btn" data-do="ok">とじる</button>`, 'long');
 }
 function list() {
-  after = null;
   const n = Math.max(7, Math.min(60, lastWon() + 2));
   const rows = Array.from({ length: n }, (_, i) => {
     const r = night(i);
@@ -545,9 +641,6 @@ function list() {
 function closeSheet() {
   if (ended) return;
   $('sheet').hidden = true;
-  const f = after;
-  after = null;
-  if (f) f();
 }
 
 /* ---- 終わったとき ---- */
@@ -644,7 +737,6 @@ function send() {
 /* ---- 画面の切りかえ ---- */
 function goHome() {
   $('sheet').hidden = true;
-  after = null;
   ended = null;
   on = false;
   app.dataset.screen = 'title';
@@ -662,8 +754,12 @@ function refresh() {
   for (const b of ['titleSound', 'sound']) $(b).setAttribute('aria-pressed', String(sound.on));
 }
 function begin(i, seed) {
+  document.activeElement?.blur();
+  $('sheet').hidden = true;
   set(i, seed);
-  board(i);
+  on = true;
+  if (i === 0 && !save.put) first = firstNight(w);
+  else intro();
 }
 function again() {
   $('sheet').hidden = true;
@@ -680,7 +776,6 @@ function toggleSound() {
 $('sheet').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (b?.dataset.night) {
-    $('sheet').hidden = true;
     begin(Number(b.dataset.night));
   } else if (b?.dataset.do === 'next') {
     ended = null;
@@ -688,7 +783,8 @@ $('sheet').addEventListener('click', (e) => {
   } else if (b?.dataset.do === 'again') again();
   else if (b || (e.target === $('sheet') && !ended)) closeSheet();
 });
-$('go').addEventListener('click', () => {
+$('go').addEventListener('click', (e) => {
+  if (!e.detail && by === 'click') by = 'key';
   sfx.wake();
   sfx.tick();
   begin(current());

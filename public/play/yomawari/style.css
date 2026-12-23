@@ -185,6 +185,43 @@ button {
 #say:empty {
   display: none;
 }
+/* いま要ることを、その場所のそばに1つだけ */
+#tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  padding: 6px 13px 7px;
+  border-radius: 13px;
+  background: #ffe500;
+  color: #0f1014;
+  font-size: clamp(17px, 2.5vmin, 21px);
+  line-height: 1.3;
+  font-weight: 900;
+  white-space: nowrap;
+  --ph: 0;
+}
+#tag:empty {
+  display: none;
+}
+#tag::after {
+  content: '';
+  position: absolute;
+  left: calc(50% + var(--tail, 0px) - 8px);
+  top: calc(100% - 1px);
+  width: 16px;
+  height: 9px;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+#tag.under::after {
+  top: auto;
+  bottom: calc(100% - 1px);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.early #stat {
+  display: none;
+}
 /* 横長のスマホ: 左に札、右に町 */
 .side #bar {
   right: auto;

@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { LESSONS, hint, planned } from '../public/play/kotatsu-kara/first.js';
 import { ERRANDS, RIVALS, STOP, TELL, TOGETHER, makeNight, plan, ranking, settle, stakes, stay, type Lift, type Round } from '../public/play/kotatsu-kara/logic.js';
 
 function seeded(seed: number) {
@@ -124,5 +126,48 @@ describe('テーブルに出す点', () => {
     const say = (r: Partial<Round>) => stakes({ kind: 'bell', limit: 4, cat: -1, ...r });
     expect(say({ rings: 1 })).toEqual(say({ rings: 2 }));
     expect(say({ kind: 'otoshi', real: true })).toEqual(say({ kind: 'otoshi', real: false }));
+  });
+});
+
+describe('はじめて1人で遊ぶ人', () => {
+  // 札を読ませず、さいしょの2つの用事でやってみる（第255回の決まり）
+  const who = ['ani', ...RIVALS];
+  const rounds = makeNight(seeded(3), 4, 0);
+  const goes = (idx: number): Lift[] => who.flatMap((id, p) => { const go = p ? planned(id, idx).go : null; return go === null ? [] : [{ p, t: go }]; });
+
+  it('nobody else goes for the first errand: it is up to me, and both ways show the rule', () => {
+    expect(goes(0)).toEqual([]);
+    expect(settle(rounds[0]!, [], 4)).toMatchObject({ how: 'none', delta: [-2, -2, -2, -2] });
+    expect(settle(rounds[0]!, [{ p: 0, t: 3 }], 4)).toMatchObject({ how: 'one', delta: [1, 2, 2, 2] });
+  });
+
+  it('じいちゃん goes for the second, and says so first', () => {
+    const jii = planned('jii', 1);
+    expect(goes(1).map((l) => who[l.p])).toEqual(['jii']);
+    expect(jii.go! - jii.moves[0]!).toBeGreaterThan(1);
+    expect(jii.go!).toBeLessThan(rounds[1]!.limit);
+    expect(settle(rounds[1]!, goes(1), 4).delta[0]).toBe(2);
+  });
+
+  it('says one short thing at a time, where it is needed', () => {
+    const S = { idx: 0, phase: 'wait', at: 0, done: false, slipped: false, who, down: [false, true, true, true], hist: [] as string[], lifts: [] as Lift[], plans: who.map((id, i) => (i ? planned(id, 1) : null)) };
+    const at = (over: object, by = 'touch') => hint({ ...S, ...over } as never, by as never) as { text: string; seat: number; hand?: string } | null;
+    const down = [true, true, true, true];
+    expect(at({})).toEqual({ text: 'ここに、指を置いたまま', seat: 0, hand: 'hold' });
+    expect(at({ slipped: true })!.text).toBe('はなさないで、置いたまま');
+    expect(at({ phase: 'calm', down })).toBeNull();
+    expect(at({ phase: 'call', at: 2, down })).toMatchObject({ text: '指をはなすと、取りに行く', hand: 'lift' });
+    expect(at({ phase: 'out', at: 1, hist: ['one'] })).toBeNull();
+    expect(at({ phase: 'out', at: 2, hist: ['one'] })!.text).toBe('また、指を置いたまま');
+    expect(at({ idx: 1, phase: 'call', at: 1, down })).toBeNull();
+    expect(at({ idx: 1, phase: 'call', at: 2.5, down })).toMatchObject({ text: 'じいちゃんが、行きそう', seat: 2 });
+    expect(at({}, 'key')!.hand).toBeUndefined();
+    expect(LESSONS).toBe(2);
+  });
+
+  it('opens the card only for people round one phone, where somebody reads it out', () => {
+    const start = /const start = [^]*?\n\};/.exec(readFileSync('public/play/kotatsu-kara/game.js', 'utf8'))![0];
+    expect(start.indexOf('if (solo) return newGame(')).toBeGreaterThan(0);
+    expect(start.indexOf('if (solo) return newGame(')).toBeLessThan(start.indexOf('rules(()'));
   });
 });
