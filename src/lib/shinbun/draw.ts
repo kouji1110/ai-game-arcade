@@ -12,8 +12,8 @@ import { type MakeCanvas, type Stage, stage } from './photo/stage';
  */
 const SCENES: readonly ((q: Picks) => (s: Stage) => void)[] = [one, two, three, four, five, six, seven, eight, nine, ten];
 
-/** Where a wide frame cuts them (0.5: as much above as below). */
-const KEEP: Readonly<Record<number, number>> = { 1: 0.7, 3: 0.86, 5: 0.7, 6: 0.12, 7: 0.75, 10: 0.45 };
+/** Where a wide frame cuts them, 0 only below … 1 only above; two numbers: by what was decided the day before. */
+const KEEP: Readonly<Record<number, readonly [number, number]>> = { 1: [0.7, 0.7], 2: [0.3, 0.45], 3: [0.86, 0.86], 4: [0.8, 0.8], 5: [0.7, 0.7], 6: [0.12, 0.8], 7: [0.75, 0.5], 8: [0.15, 0.6], 9: [0.15, 0.15], 10: [0.4, 0.45] };
 
 const ALT: readonly ((q: Picks) => string)[] = [
   () => '橋のまんなかに、黄色い右の長ぐつが1つ。まわりで人が見ている',
@@ -33,7 +33,7 @@ export const pictureAlt = (n: number, picks: Picks): string => ALT[n - 1](picks)
 const make: MakeCanvas = (width, height) => Object.assign(document.createElement('canvas'), { width, height });
 /** Paints issue `n` over the whole canvas and prints it. `pitch`: pixels from dot to dot. */
 export function printIssue(canvas: HTMLCanvasElement, n: number, picks: Picks, pitch: number, night: boolean, maker: MakeCanvas = make): void {
-  const st = stage(canvas, maker, KEEP[n] ?? 0.5);
+  const st = stage(canvas, maker, KEEP[n][picks[n - 2] === 'b' ? 1 : 0]);
   SCENES[n - 1](picks)(st);
   const { width, height } = canvas;
   const image = st.c.getImageData(0, 0, width, height);

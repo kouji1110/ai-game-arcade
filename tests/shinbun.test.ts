@@ -109,7 +109,7 @@ describe('the setting', () => {
           expect(size).toBeGreaterThan(w / 7);
           expect(Math.max(...lines.map(lengthOf)) * size).toBeLessThanOrEqual(h + 0.01);
           expect(lines.length * size * 1.12).toBeLessThanOrEqual(w + 0.01);
-          expect(lines.filter((l) => /^[、。」ぁぃぅぇぉっゃゅょー]/.test(l))).toEqual([]);
+          expect(lines.filter((l) => /^[、。」ぁぃぅぇぉっゃゅょー]|^[ぁ-ゖ]、?$/.test(l))).toEqual([]);
         }
     }
   });

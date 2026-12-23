@@ -67,7 +67,7 @@ const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
       </section>
       <section class="nip-sky" data-np-skies>
         <h3>町の天気</h3>
-        <p><strong data-np-sky></strong></p>
+        <p><svg class="nip-mark" viewBox="0 0 24 24" aria-hidden="true" data-np-mark></svg><strong data-np-sky></strong></p>
         <p class="nip-hut" data-np-hut></p>
       </section>
       <div class="nip-low" data-np-low>
@@ -101,7 +101,7 @@ const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
   import { loadDecisions } from '../lib/shinbun/load';
   import { hangIssue } from '../lib/shinbun/draw';
   import { ISSUES, type Pick } from '../lib/shinbun/issues';
-  import { lengthOf, put, setColumns, setHead } from '../lib/shinbun/set';
+  import { put, setColumns, setHead } from '../lib/shinbun/set';
   import { INSIDE } from '../lib/shinbun/small';
   import { VOTER_KEY, newVoterId } from '../lib/predictions';
 
@@ -151,7 +151,7 @@ const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
       text('week', `（${d.week}）`);
       words = { head: lead.head, body: lead.body };
       text('deck', lead.deck);
-      $('deck').style.setProperty('--letters', String(lengthOf(lead.deck)));
+      $('deck').style.setProperty('--letters', String(lead.deck.length));
       $('why').hidden = n === 1;
       if (n > 1) {
         const w = decisions[n - 2];
@@ -173,11 +173,12 @@ const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
         set('by', `${voice.by}${voice.desk ? `　——${voice.desk}（編集部）` : ''}`);
       }
       set('fix', issue.fix(picks));
-      text('sky', issue.sky.word);
+      set('sky', issue.sky.word);
+      $('mark').innerHTML = `<circle cx="12" cy="12" r="10"/>${/^晴/.test(issue.sky.word) ? '<path d="M12 2v20"/>' : /^雪/.test(issue.sky.word) ? '<path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17"/>' : '<circle cx="12" cy="12" r="5"/>'}`;
       set('hut', `観測小屋「${issue.sky.hut(picks)}」`);
       $('ads').replaceChildren(...issue.ads.map((s) => paragraph('li', s)));
       text('ad-text', issue.ad.text);
-      text('ad-go', `→ ${issue.ad.go}`);
+      $('ad-go').replaceChildren('→ ', ...issue.ad.go.split(/(?<=、)/).map((s) => Object.assign(document.createElement('span'), { textContent: s })));
       $<HTMLAnchorElement>('ad').href = links[n - 1];
       $('ten').hidden = n !== DAYS;
       if (n === DAYS) $('list').replaceChildren(...decisions.map((w, i) => Object.assign(document.createElement('li'), { textContent: `${optOf(i + 1, w.pick)}${w.byBucho ? '（部長）' : ''}` })));
@@ -220,6 +221,8 @@ const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
       body.style.setProperty('--deep', String(deep));
       // One row of columns takes only the lines it needs; the weather gets the rest.
       body.style.width = large ? `${(rows === 1 ? Math.min(across, used) : across) * line}px` : '';
+      // A font whose letters stand wider apart than one em would run into what comes next: deeper, until it fits.
+      for (let more = 1; more <= 12 && body.scrollHeight > body.clientHeight + 4; more++) body.style.setProperty('--deep', String(deep + more));
       // The small pieces: as many side by side as belong together, and just deep enough to fill the row.
       const low = [...$('low').querySelectorAll<HTMLElement>(':scope > section:not([hidden]), article, :scope > a')];
       const [voice, fix, lines3, ad] = ['voice', 'fixes', 'lines', 'ad'].map((n) => $(n));

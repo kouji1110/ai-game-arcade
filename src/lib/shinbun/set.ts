@@ -40,7 +40,12 @@ export function put(el: Element, text: string): void {
  * it that give (nearly) the same size, the one with the fewest and most even lines wins.
  */
 export function setHead(head: string, width: number, height: number, lead = 1.12): { lines: string[]; size: number } {
-  const parts = phrasesOf(head);
+  // 「…」は stays one piece.
+  const parts = phrasesOf(head).reduce<string[]>((list, part) => {
+    if (/」$/.test(list.at(-1) ?? '') && /^[ぁ-ゖ]/.test(part)) list[list.length - 1] += part;
+    else list.push(part);
+    return list;
+  }, []);
   let best = { lines: [head], size: 0, score: -1 };
   for (let cut = 0; cut < 2 ** (parts.length - 1); cut++) {
     const lines = [''];
@@ -54,7 +59,9 @@ export function setHead(head: string, width: number, height: number, lead = 1.12
     // A line of one or two letters before a long one looks like a mistake; so does a turn that no comma asked for.
     const thin = lengths.filter((n) => n < 3).length;
     const loose = lines.slice(0, -1).filter((l) => !/[、。」]$/.test(l)).length;
-    const score = size * (1 - 0.07 * thin - 0.035 * loose - 0.03 * (lines.length - 1));
+    // What somebody said, or a word held up, stays together when it can.
+    const open = lines.slice(0, -1).filter((l, i) => !l.endsWith('、') && lines.slice(0, i + 1).join('').lastIndexOf('「') > lines.slice(0, i + 1).join('').lastIndexOf('」')).length;
+    const score = size * (1 - 0.07 * thin - 0.035 * loose - 0.2 * open - 0.03 * (lines.length - 1));
     if (score > best.score) best = { lines, size, score };
   }
   return { lines: best.lines, size: best.size };

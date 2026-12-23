@@ -33,6 +33,16 @@
   margin: 0;
 }
 
+@media (scripting: none) {
+  .nip-page:not(.is-out) {
+    min-height: 0;
+  }
+
+  .nip-page:not(.is-out) > :not(.nip-mast) {
+    display: none;
+  }
+}
+
 /* Two digits side by side in the space of one letter. */
 .nip-side2 {
   -webkit-text-combine: horizontal;
@@ -121,21 +131,26 @@
 
 .nip-head .nip-side2 {
   display: inline;
+  font-size: 0.88em;
 }
 
 .nip-deck {
   grid-area: deck;
   display: grid;
-  place-items: center;
+  align-items: center;
+  container-type: inline-size;
   min-height: 2.4rem;
-  padding: 0 8px;
   background: var(--text);
   color: var(--bg);
   font-family: var(--display);
-  font-size: clamp(0.8rem, min(4.7vw, (100vw - 44px) / var(--letters, 18)), 1.75rem);
   font-weight: 800;
   line-height: 1.25;
   text-align: center;
+}
+
+/* One line, whatever it says. */
+.nip-deck span {
+  font-size: clamp(0.75rem, (100cqi - 20px) / var(--letters, 18), min(1.75rem, 5.4cqi));
 }
 
 .nip-pic {
@@ -172,6 +187,17 @@
   font-family: var(--display);
   font-size: var(--fs-lg);
   line-height: 1.3;
+}
+
+/* The signs of the weather maps: a line for fine, a ring for cloudy, a star for snow. */
+.nip-mark {
+  width: 1.7rem;
+  height: 1.7rem;
+  margin-block-end: 6px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.2;
+  vertical-align: middle;
 }
 
 .nip-top {
@@ -241,6 +267,8 @@
   font-size: var(--fs-sm);
   font-weight: 700;
   line-height: 1.6;
+  word-break: auto-phrase;
+  --ph: 1;
 }
 
 /* On a phone the coupon is two screens down: a way to it. */
@@ -376,7 +404,13 @@
   height: 22px;
 }
 
-.nip-opts button:not(:disabled):hover {
+.nip-opts span {
+  word-break: auto-phrase;
+  --ph: 1;
+  text-wrap: balance;
+}
+
+.nip-opts button:not(:disabled, [aria-pressed='true']):hover {
   background: var(--hi-soft);
 }
 
@@ -548,6 +582,11 @@
   font-size: var(--fs-lg);
   font-weight: 800;
   line-height: 1.35;
+}
+
+.nip-ad strong span {
+  display: inline-block;
+  white-space: nowrap;
 }
 
 .nip-ad:hover {
