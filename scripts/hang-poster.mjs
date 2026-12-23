@@ -3,6 +3,7 @@
 // Makes the game's poster (public/play/<slug>/poster.jpg, scripts/game-posters.mjs) its first screen: the picture in
 // #title .poster-art becomes the poster, and the colour round it is the one most of the poster's own edge has.
 // Needs templates/title.css in the game. Look at the screen afterwards, upright and wide.
+// Where one hangs already and has been drawn anew, only the colour round it is worked out again.
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,10 +41,16 @@ for (const slug of process.argv.slice(2)) {
   const open = html.match(/<section[^>]*id="title"[^>]*>/)?.[0];
   const at = html.indexOf('<div class="poster-art"');
   const to = html.indexOf('<div class="poster-menu"');
-  if (!open || at < 0 || to < at || /poster hung/.test(open)) throw new Error(`${slug}: its first screen is not the usual poster, or it is done already`);
+  if (!open || at < 0 || to < at) throw new Error(`${slug}: its first screen is not the usual poster`);
+  const colours = ` style="--sheet: ${sheet}; --sheet-ink: ${ink}">`;
+  if (/poster hung/.test(open)) {
+    writeFileSync(file, html.replace(open, open.replace(/ style="[^"]*">$/, colours)));
+    console.log(slug, sheet, ink);
+    continue;
+  }
   const indent = html.slice(html.lastIndexOf('\n', to) + 1, to);
   html = `${html.slice(0, at)}<div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>\n${indent}${html.slice(to)}`;
-  html = html.replace(open, open.replace(/class="([^"]*)\bposter\b/, 'class="$1poster hung').replace(/>$/, ` style="--sheet: ${sheet}; --sheet-ink: ${ink}">`));
+  html = html.replace(open, open.replace(/class="([^"]*)\bposter\b/, 'class="$1poster hung').replace(/>$/, colours));
   writeFileSync(file, html);
   copyFileSync(join(root, 'templates', 'title.css'), join(dir, 'title.css'));
   console.log(slug, sheet, ink);
