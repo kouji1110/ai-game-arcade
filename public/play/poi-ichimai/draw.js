@@ -229,18 +229,18 @@ export function newSheet(paper) {
         }
         const w = sample(paper.wet, g.wx[i], g.wy[i]);
         const l = g.line[i];
-        // かわいた紙
-        let r = 252 - l * 96;
-        let gg = 251 - l * 84;
-        let b = 246 - l * 70;
+        // かわいた紙。まっ白に近く
+        let r = 254 - l * 58;
+        let gg = 252 - l * 52;
+        let b = 246 - l * 44;
         let a = 255;
         const m = Math.max(0, Math.min(1, (w - 0.035) * 22));
         if (m > 0) {
-          // ぬれた紙は、うすく水の色がすける。穴の水色とまちがえない明るさにとどめる
+          // ぬれた紙は弱い。ひと目でかわいた所と見分けられる、くすんだ水色（穴の水色より灰色）
           const deep = Math.min(1, Math.max(0, w - 0.3) * 1.5);
-          r += (203 - deep * 16 + l * 40 - r) * m;
-          gg += (229 - deep * 9 + l * 22 - gg) * m;
-          b += (239 - deep * 4 + l * 12 - b) * m;
+          r += (158 - deep * 22 + l * 34 - r) * m;
+          gg += (199 - deep * 14 + l * 20 - gg) * m;
+          b += (216 - deep * 6 + l * 12 - b) * m;
           a -= (34 + deep * 22 - l * 40) * m;
           // 水の先は、輪じみ
           if (w < 0.17) {

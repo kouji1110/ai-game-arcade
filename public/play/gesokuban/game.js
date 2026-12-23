@@ -1,4 +1,4 @@
-import { SANS, blackboard, box, bubble, hall, label, meter, person, shelf } from './draw.js';
+import { SANS, blackboard, box, bubble, hall, label, person, shelf } from './draw.js';
 import { ARRIVE_WAIT, AXIS_NAME, EVENTS, EYE, FEATURES, NIGHTS, NUMS, TICKETS, bestLook, dark, habit, left, nightOf, open, press, sayHabit, step } from './logic.js';
 import { sfx, sound } from './sound.js';
 
@@ -39,7 +39,7 @@ const save = (() => {
 })();
 const oldBest = num(parseInt(read(`${SLUG}:best`) || '0', 10)); // 前の下足番の「さいこう 点」。消さない
 const night = (i) => save.nights[i] ?? { won: false, clean: false, best: 0, tries: 0 };
-const isOpen = (i) => i === 0 || night(i).won || night(i - 1).won || night(i - 1).tries >= 3;
+const isOpen = (i) => i === 0 || night(i).won || night(i - 1).won || night(i - 1).tries >= 2;
 const wins = () => save.nights.filter((n) => n?.won).length;
 function keep() {
   for (let i = 0; i < save.nights.length; i++) save.nights[i] ??= night(i);
@@ -159,7 +159,7 @@ function hear(e) {
       break;
     case 'in':
       sfx.put();
-      reveal(i, { mode: 'in', g: e.g, shoe: e.g.shoe }, e.chosen ? 0.95 : 1.9, 1, !e.chosen);
+      reveal(i, { mode: 'in', g: e.g, shoe: e.g.shoe }, e.chosen ? 0.95 : 4.6, 1, !e.chosen); // 自分で入れた客は、だれだったかを長めに見せる
       movers.push({ g: e.g, kind: 'in', t: 0, life: 0.95 });
       looks[i].self = !e.chosen;
       if (!e.chosen) {
@@ -308,14 +308,12 @@ function paint() {
     q.s += (V.outS[i] - q.s) * 0.16;
     const sad = q.left / q.max < 0.3;
     person(c, q.g, q.x, floor, q.s * k, { shoes: false, hot: true, mood: sad ? 'sad' : 'neutral', walk: Math.abs(to - q.x) > 4 ? clock : 0, alpha: Math.min(1, q.age / 8), dark: dkk, steam: steamy, t: clock });
-    if (i === 0 && !help) meter(c, q.x, floor + 11, 84 * k, q.left / q.max);
   }
   // 来た人
   if (w.arrival) {
     const a = w.arrival;
     const u = ease(a.t / 0.42);
     person(c, a.g, -50 * k + (V.inX + 50 * k) * u, floor, k, { shoes: true, walk: a.t < 0.42 ? a.t : 0, dark: dkk });
-    if (a.t > 0.42 && !help) meter(c, V.inX, floor + 11, 84 * k, a.left / ARRIVE_WAIT);
   }
   // 帰る人
   for (const m of movers) {
@@ -326,11 +324,14 @@ function paint() {
   }
   const say = 15 * clamp(k, 0.95, 1.15);
   const up = floor - 206 * k;
-  if (w.arrival?.eye) bubble(c, `じゃあ、${NUMS[w.arrival.eye.n]}番に入れるよ`, V.inX, up, say, { max: stage.w, fill: '#ff5a3c', color: '#ffffff' });
-  else if (w.arrival && w.arrival.t > 0.3) bubble(c, 'これ、お願い', V.inX, up, say, { max: stage.w });
+  if (w.arrival?.eye) bubble(c, `${NUMS[w.arrival.eye.n]}番に入れる`, V.inX, up, say, { max: stage.w, fill: '#ff5a3c', color: '#ffffff' });
+  else if (w.arrival && w.arrival.t > 0.3) bubble(c, 'これ、お願い', V.inX, up, say, { max: stage.w, fill: '#ffd98a', left: (w.arrival.left - EYE) / (ARRIVE_WAIT - EYE) });
   const gone = movers.find((m) => m.kind !== 'in' && m.t < 0.8);
   if (gone) bubble(c, gone.kind === 'ok' ? 'ありがとう' : 'もういい！', V.outX[0], up, say, { max: stage.w, fill: gone.kind === 'ok' ? '#ffffff' : '#ff5a3c', color: gone.kind === 'ok' ? '#2c1420' : '#ffffff' });
-  else if (w.queue.length) bubble(c, 'わたしの靴は？', V.outX[0], up, say, { max: stage.w, fill: '#ffe500' });
+  else if (w.queue.length) {
+    const k2 = w.queue[0].left / w.queue[0].max;
+    bubble(c, k2 < 0.3 ? 'ねえ、まだ？' : 'わたしの靴は？', V.outX[0], up, say, { max: stage.w, fill: '#ffe500', left: k2 });
+  }
   c.restore();
 
   // 下駄箱

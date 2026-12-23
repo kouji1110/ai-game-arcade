@@ -351,23 +351,21 @@ export function scene(c, v, w, t, o = {}) {
   for (const e of list) e[1]();
 }
 
-/** ねらいの線。壁で1回はねかえるところまで。 */
-export function aimLine(c, v, bath, dx, dy, pull, t) {
+/** ねらいの線。いま立っている人に、はじめに当たる所まで（当たる人に、輪がつく）。だれにも当たらなければ、力の届くだけ。 */
+export function aimLine(c, v, bath, dx, dy, pull, t, people = []) {
   const len = Math.sqrt(dx * dx + dy * dy) || 1;
   let ux = -dx / len;
   let uy = -dy / len;
   let x = bath.start[0];
   let y = bath.start[1];
-  let left = 60 + pull * 1.7;
-  let n = 0;
-  const step = 11;
-  const off = (t * 30) % step;
-  let d = off;
-  while (left > 0 && n < 40) {
-    const nx = x + ux * (n ? step : d + 12);
-    const ny = y + uy * (n ? step : d + 12);
-    x = nx;
-    y = ny;
+  const full = 90 + pull * 3.6;
+  const fine = 2.75;
+  const gap = 4; // 点と点のあいだは、fine の4つぶん
+  const off = Math.floor((t * 11) % gap);
+  let hit = null;
+  for (let n = 0; n * fine < full && !hit; n++) {
+    x += ux * fine;
+    y += uy * fine;
     if (x < 7 || x > W - 7) {
       ux = -ux;
       x = x < 7 ? 14 - x : 2 * (W - 7) - x;
@@ -376,8 +374,18 @@ export function aimLine(c, v, bath, dx, dy, pull, t) {
       uy = -uy;
       y = y < 7 ? 14 - y : 2 * (L - 7) - y;
     }
+    for (const s of bath.shikiri || []) {
+      if (x < s[0] - 7 || x > s[0] + s[2] + 7 || y < s[1] - 7 || y > s[1] + s[3] + 7) continue;
+      if (s[2] > s[3]) uy = -uy;
+      else ux = -ux;
+      x += ux * fine * 2;
+      y += uy * fine * 2;
+    }
+    if ((bath.tubs || []).some((q) => x > q[0] && x < q[0] + q[2] && y > q[1] && y < q[1] + q[3])) break;
+    hit = people.find((p) => (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y) < (p.r + 7) * (p.r + 7)) ?? null;
+    if (n % gap !== off || n < 4) continue;
     const [px, py] = at(v, x, y);
-    const k = Math.max(0.35, left / (60 + pull * 1.7));
+    const k = Math.max(0.42, 1 - (n * fine) / full);
     c.fillStyle = INK;
     c.beginPath();
     c.arc(px, py, 3.6 * k + 1.2, 0, TAU);
@@ -386,7 +394,63 @@ export function aimLine(c, v, bath, dx, dy, pull, t) {
     c.beginPath();
     c.arc(px, py, 3.6 * k, 0, TAU);
     c.fill();
-    left -= step;
-    n++;
   }
+  if (!hit) return;
+  const [hx, hy] = at(v, hit.x, hit.y);
+  for (const [w, color] of [[6, INK], [3, '#ffe500']]) {
+    c.strokeStyle = color;
+    c.lineWidth = w;
+    c.beginPath();
+    c.ellipse(hx, hy + 2, hit.r + 7, (hit.r + 7) * 0.55, 0, 0, TAU);
+    c.stroke();
+  }
+}
+/** 前の1個の道と、止まった所。つぎにねらうとき、床にうすく残っている */
+export function ghost(c, v, g, alpha) {
+  if (g.path.length < 2) return;
+  c.save();
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  // 長い道は、あとになるほど、うすく
+  const n = g.path.length;
+  for (let i = 1; i < n; i++) {
+    c.globalAlpha = alpha * Math.max(0.16, 1 - (i / n) * 0.9);
+    c.strokeStyle = '#ffd3dd';
+    c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(...at(v, ...g.path[i - 1]));
+    c.lineTo(...at(v, ...g.path[i]));
+    c.stroke();
+  }
+  c.globalAlpha = alpha;
+  const [x, y] = at(v, ...g.path[n - 1]);
+  c.strokeStyle = '#ffd3dd';
+  c.lineWidth = 2.4;
+  c.setLineDash([4, 3]);
+  c.beginPath();
+  c.roundRect(x - 11, y - 7, 22, 14, 6);
+  c.stroke();
+  c.restore();
+}
+/** つながりが切れた所: いちばん近くまで行った人と、立ったままの人のあいだ */
+export function broke(c, v, q, alpha) {
+  const a = at(v, q.x, q.y);
+  const b = at(v, q.tx, q.ty);
+  c.save();
+  c.globalAlpha = alpha;
+  c.lineCap = 'round';
+  for (const [w, color] of [[7, INK], [3.6, '#ff5a3c']]) {
+    c.strokeStyle = color;
+    c.lineWidth = w;
+    c.setLineDash([1, 8]);
+    c.beginPath();
+    c.moveTo(...a);
+    c.lineTo(...b);
+    c.stroke();
+    c.setLineDash([]);
+    c.beginPath();
+    c.ellipse(b[0], b[1] + 2, q.r + 6, (q.r + 6) * 0.55, 0, 0, TAU);
+    c.stroke();
+  }
+  c.restore();
 }

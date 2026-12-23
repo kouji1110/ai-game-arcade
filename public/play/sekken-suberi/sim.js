@@ -45,6 +45,7 @@ export function open(bath, turn = 0) {
       return { id: id++, kind: p.kind, look: p.look || 0, r: k.r, m: k.m, x: at[0], y: at[1], vx: 0, vy: 0, st: route ? 'walk' : p.sit ? 'sit' : 'stand', route, ring: !!p.ring, leg: 1, way: 1, speed: p.speed || 0, turn: 0, hx: 0, hy: 0, spin: 0, at: 0, by: '' };
     }),
     soaps: [],
+    ends: [], // 石けんが止まった所
     okes: [],
     piles: (bath.piles || []).map((p) => ({ x: p[0], y: p[1], n: p[2] || 6, r: 15, gone: false })),
     waves: [],
@@ -273,6 +274,7 @@ export function step(w) {
     const v = slow(w, s, s.lone > 2.2 ? DRAG.soap * 2.4 : DRAG.soap, s.lone > 4);
     if (v === 0) {
       s.live = false;
+      w.ends.push({ x: s.x, y: s.y, r: s.r });
       w.events.push({ k: 'soapstop', x: s.x, y: s.y });
       continue;
     }
@@ -472,6 +474,23 @@ function burst(w, q, b, keep) {
   scatter(w, q.x, q.y, q.n, dx / d, dy / d, 11);
   b.vx *= keep;
   b.vy *= keep;
+}
+
+/** つながりが、どこで切れたか。止まった人・石けんと、まだ立っている人の、いちばん近いひと組。全員すべったら null */
+export function breakOf(w) {
+  let best = null;
+  const from = w.people.filter((p) => p.st === 'down');
+  for (const s of w.ends) from.push(s);
+  for (const p of w.people) {
+    if (!standing(p)) continue;
+    for (const q of from) {
+      const dx = p.x - q.x;
+      const dy = p.y - q.y;
+      const gap = Math.sqrt(dx * dx + dy * dy) - p.r - q.r;
+      if (!best || gap < best.gap) best = { gap, x: q.x, y: q.y, tx: p.x, ty: p.y, r: p.r };
+    }
+  }
+  return best;
 }
 
 /** 石けん1個を、はじいてから止まるまで通して計算する（AIがさがすときと、検査で使う）。 */

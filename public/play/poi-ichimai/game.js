@@ -1,5 +1,5 @@
 import { BRUSH, INK, P, PAPER, RED, STAMP, SUMI, WATER, arrow, bowl, burst, canvasOf, cracks, fish, newSheet, newWater, outline, poi as drawPoi, poiShade, prepare, tag, water } from './draw.js';
-import { N, R, UNCLE, above, fishShare, hint, isBig, kanji, open, scoop, seenBy, skin, step, stop, tip, uncle } from './logic.js';
+import { N, R, UNCLE, above, fishShare, fits, hint, isBig, kanji, open, scoop, seenBy, skin, step, stop, tip, uncle, weak } from './logic.js';
 import { hush, sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -53,6 +53,7 @@ function shut(v) {
   $('stop').hidden = !v;
   app.classList.toggle('stopping', v);
 }
+let goal = null; // のらない金魚が、のる所 { f, x, y, t }
 let want = 0; // はなしたとき、まだ手が空いていなければ、少し待ってすくう
 let flies = [];
 let rings = [];
@@ -97,7 +98,7 @@ function begin() {
   shown = 0;
   hud();
   layout();
-  g = open(seed, { w: V.w, h: V.h, kids: KIDS });
+  g = open(seed, { w: V.w, h: V.h, kids: KIDS, top: KIDS || V.wide ? 8 : 62 / (V.s / V.px) });
   if (KIDS) for (const f of g.fish) f.size *= 1.12;
   sheet = newSheet(g.paper);
   flies = [];
@@ -106,6 +107,7 @@ function begin() {
   words = [];
   chunks = [];
   on = [];
+  goal = null;
   want = quake = closing = endU = freeze = 0;
   punch = null;
   ended = null;
@@ -249,12 +251,21 @@ addEventListener('pointermove', (e) => {
     touch = false;
     aim(e.clientX * unit(), e.clientY * unit());
   } else if (hand?.id === e.pointerId) {
-    aim(hand.px + (e.clientX - hand.x) * unit() * 1.15, hand.py + (e.clientY - hand.y) * unit() * 1.15);
+    aim(hand.px + (e.clientX - hand.x) * unit() * 1.5, hand.py + (e.clientY - hand.y) * unit() * 1.5);
   }
 });
+/** 紙は、画面の外へ出さない（まん中が、いつも見えている）。 */
 function aim(x, y) {
-  g.poi.tx = Math.max(0, Math.min(g.w, x));
-  g.poi.ty = Math.max(0, Math.min(g.h, y));
+  const m = touch ? 46 : 0;
+  g.poi.tx = Math.max(m, Math.min(g.w - m, x));
+  g.poi.ty = Math.max(touch && !V.wide ? g.top + 62 : m, Math.min(g.h - m, y));
+}
+/** すくったあと、指がはなれていれば、紙ぜんたいが見える所へもどす。 */
+function rest() {
+  if (hand || !touch || KIDS || !g.scoops.length || g.poi.busy > 0 || g.over) return;
+  const m = R + 14;
+  g.poi.tx = Math.max(Math.min(m, g.w / 2), Math.min(Math.max(g.w - m, g.w / 2), g.poi.tx));
+  g.poi.ty = Math.max(V.wide ? m : g.top + m, Math.min(g.h - m - (V.wide ? 0 : 40), g.poi.ty));
 }
 function release(e) {
   if (hand?.id !== e.pointerId) return;
@@ -269,7 +280,7 @@ const onButton = () => document.activeElement?.tagName === 'BUTTON';
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !KIDS) {
     if (!$('sheet').hidden) $('sheet').hidden = true;
-    else if (mode !== 'title') goHome();
+    else if (mode !== 'title') $('home').click();
     return;
   }
   if ((e.key === 'm' || e.key === 'M') && !KIDS) return toggleSound();
@@ -320,7 +331,14 @@ function run(dt) {
     }
     drain();
     on = g.over || g.poi.busy > 0.2 ? [] : above(g);
+    rest();
     spot = hint(g);
+    const bad = on.find((q) => !q.ok);
+    if (!bad || KIDS) goal = null;
+    else if (goal?.f !== bad.f || clock - goal.t > 0.3) {
+      const at = fits(g, bad.f);
+      goal = { f: bad.f, x: at?.x, y: at?.y, t: clock };
+    }
     // 一度出したら、その1匹がのるまで、引っこめない
     if (spot && !stopping) shut(true);
     else if (stopping && (g.over || g.t - g.last < 8)) shut(false);
@@ -419,6 +437,7 @@ function paint(c) {
       onPaper(c, skins);
     }
     for (const f of swim) fish(c, f, { s: skins.get(f) });
+    if (!front && !KIDS) onWet(c);
     if (on.length && !front) tag(c, p.x, p.y, on.length, on.some((q) => !q.ok), Math.sin(clock * 9));
     if (front) drawPoi(c, sheet, p.x, p.y, p.lift, { net, w: V.w, h: V.h });
     for (const q of chunks) {
@@ -533,7 +552,19 @@ function onPaper(c, skins) {
   }
   c.restore();
   c.lineJoin = 'round';
-  if (spot) {
+  if (goal?.x !== undefined && g.fish.includes(goal.f)) {
+    // この金魚が、ここに来れば、のる
+    const at = skin({ ...goal.f, x: p.x + goal.x, y: p.y + goal.y });
+    c.setLineDash([6, 5]);
+    c.lineDashOffset = -clock * 14;
+    for (const [w, color] of [[5, PAPER], [2.4, INK]]) {
+      c.strokeStyle = color;
+      c.lineWidth = w;
+      outline(c, at);
+      c.stroke();
+    }
+    c.setLineDash([]);
+  } else if (spot) {
     // あと、のるのはここ
     c.strokeStyle = INK;
     c.lineWidth = 2;
@@ -545,12 +576,18 @@ function onPaper(c, skins) {
   }
   for (const q of on) {
     if (q.ok) continue;
-    burst(c, q.f, 1 + 0.04 * Math.sin(clock * 16));
     c.strokeStyle = PAPER;
     c.lineWidth = 5;
     outline(c, skins.get(q.f));
     c.stroke();
   }
+}
+/** 弱い所にかかっている分だけ、金魚の上に黄色く。ここをよければ、のる */
+function onWet(c) {
+  const p = g.poi;
+  const cell = (2 * R) / N;
+  c.fillStyle = `rgba(255,229,0,${0.8 + 0.15 * Math.sin(clock * 9)})`;
+  for (const q of on) if (!q.ok) for (const i of q.laid.cells) if (weak(g.paper, i)) c.fillRect(p.x - R + (i % N) * cell, p.y - R + Math.floor(i / N) * cell, cell + 0.4, cell + 0.4);
 }
 /** 手。先が (0,0)。 */
 function finger(c, x, y, down) {
@@ -816,7 +853,15 @@ $('go').addEventListener('click', () => {
 $('goHelp').addEventListener('click', help);
 $('titleSound').addEventListener('click', toggleSound);
 $('sound').addEventListener('click', toggleSound);
-$('home').addEventListener('click', goHome);
+$('home').addEventListener('click', () => {
+  // すくった金魚がいるうちは、だまって捨てない。この紙をおしまいにして、結果を見せる
+  if (mode === 'play' && !KIDS && g.got.length && !g.over) {
+    g.poi.busy = 0;
+    return stop(g);
+  }
+  if (mode === 'play' && g.over) return;
+  goHome();
+});
 $('stop').addEventListener('click', () => {
   stop(g);
   shut(false);
@@ -842,4 +887,4 @@ if (KIDS) {
 requestAnimationFrame(frame);
 
 // 調べるとき用（画面の検査から使う）
-globalThis.poi = { state: () => ({ g, V, mode, ended, on, save }), begin, photo, run, paint: () => paint(cx), finish: () => finish(), scoop: () => (scoop(g), drain()) };
+globalThis.poi = { state: () => ({ g, V, mode, ended, on, save, goal }), begin, photo, run, paint: () => paint(cx), finish: () => finish(), scoop: () => (scoop(g), drain()) };

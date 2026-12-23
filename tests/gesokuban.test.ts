@@ -75,6 +75,11 @@ describe('下足番の客', () => {
 });
 
 describe('下足番の一晩', () => {
+  it('is no wall on Tuesday: not much longer than Monday, and rainy for everybody', () => {
+    expect(NIGHTS[1]!.n - NIGHTS[0]!.n).toBeLessThanOrEqual(2);
+    for (let i = 1; i < 7; i++) expect(NIGHTS[i]!.n).toBeGreaterThan(NIGHTS[i - 1]!.n);
+  });
+
   it('can be won on every night by somebody who remembers', () => {
     for (let i = 0; i < 14; i++) {
       const w = play(nightOf(i), 40 + i, (g, rows) => [g.head % rows, g.item % 4]);

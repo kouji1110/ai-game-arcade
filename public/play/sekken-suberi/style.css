@@ -480,6 +480,37 @@ button:focus-visible {
   font-weight: 700;
   color: #35605c;
 }
+/* 背の低い画面では、のれんを短く、字を1行に。すべった床が、できるだけ見えるように */
+@media (max-height: 760px) {
+  #noren {
+    margin-top: -40px;
+  }
+  #noren span {
+    height: 60px;
+    padding-top: 6px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+  }
+  #noren b {
+    font-size: 36px;
+  }
+  #head {
+    margin-block: 8px 0;
+    font-size: 19px;
+  }
+  #sub {
+    margin-block: 0 7px;
+    font-size: 13px;
+  }
+  .btn {
+    min-height: 46px;
+  }
+  #done .row.small {
+    margin-top: 0;
+  }
+}
 #card .list .hit {
   background: #a9ddd6;
 }
