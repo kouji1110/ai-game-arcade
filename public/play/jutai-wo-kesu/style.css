@@ -68,62 +68,71 @@ button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
 #title .poster-btn span:empty { display: none; }
 
 #play { flex-direction: column; pointer-events: none; }
-.skip { min-height: 44px; padding: 0 16px; border-radius: 99px; background: #0f1014; font-size: 14px; font-weight: 800; display: none; margin-left: auto; }
-.ringing .skip { display: block; }
-.ringing :is(.clock, .gauge) { display: none; }
-.ringing .say { position: absolute; left: 50%; top: var(--say); margin: 0; transform: translateX(-50%); width: max-content; max-width: 210px; text-wrap: balance; }
-.pedal[hidden], #after[hidden] { display: none; }
-#after { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); width: min(460px, calc(100% - 28px)); transform: translateX(-50%); margin: 0; }
-#after .btn { background: #fff; color: #0f1014; }
-#after .btn.main { background: var(--hi); flex: 1.7; }
 #play button { pointer-events: auto; }
+[hidden] { display: none !important; }
+.skip { min-height: 44px; padding: 0 16px; border-radius: 99px; background: #0f1014; font-size: 14px; font-weight: 800; display: none; margin-left: auto; }
 .bar { display: flex; align-items: center; gap: 8px; padding: max(8px, env(safe-area-inset-top)) 8px 0; }
 .icon { width: 44px; height: 44px; border-radius: 50%; background: #0f1014; color: #fff; flex: none; display: grid; place-items: center; }
 .icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 #sound[aria-pressed='true'] .off, #sound[aria-pressed='false'] .on { display: none; }
-.clock { flex: 1; min-width: 0; min-height: 48px; border-radius: 24px; background: #0f1014; padding: 4px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.clock { flex: 1; min-width: 0; min-height: 52px; border-radius: 26px; background: #0f1014; padding: 5px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; white-space: nowrap; }
 .clock span { font-size: 13px; line-height: 1.25; }
-.clock i { font-style: normal; font-size: 13px; }
-.clock .stops { white-space: nowrap; }
+.clock i { display: block; font-style: normal; font-size: 13px; }
+.clock b { font-weight: 900; font-variant-numeric: tabular-nums; }
 .clock .stops b { font-size: 17px; }
-.clock .stops i { display: block; color: #ffe500; }
-.clock .time { flex: none; display: flex; align-items: center; gap: 8px; }
-.clock b { font-size: 24px; line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; flex: none; }
-.clock b.late { color: #ff8a7a; }
-.say { align-self: center; margin-top: 8px; padding: 6px 16px; border-radius: 16px; background: #fff; color: #0f1014; font-size: 14px; line-height: 1.45; text-align: center; max-width: min(92%, 520px); }
+.clock .stops i { color: #c9d1e2; }
+.clock .time { text-align: right; }
+.clock .time b { margin-left: 6px; font-size: 22px; line-height: 1.05; }
+.clock b.late { color: var(--hi); }
+.say { align-self: center; margin-top: 8px; padding: 7px 18px; border-radius: 18px; background: #fff; color: #0f1014; font-size: 16px; font-weight: 800; line-height: 1.4; text-align: center; text-wrap: balance; white-space: pre-line; max-width: min(92%, 520px); }
 .say:empty { display: none; }
-.say.red { background: #d92c20; color: #fff; }
-.gauge { position: absolute; left: 14px; right: 14px; top: calc(52% - 24px); height: 26px; border-radius: 13px; display: flex; align-items: center; font-size: 13px; line-height: 1; text-align: center; background: linear-gradient(90deg, #d92c20 25%, #a3962a 25% 75%, #4a5570 75%); }
-.gauge.ok { background: linear-gradient(90deg, #d92c20 25%, #ffe500 25% 75%, #4a5570 75%); }
-.gauge[hidden] { display: none; }
-.gauge span { width: 25%; }
-.gauge .good { width: 50%; color: #0f1014; }
-.gauge i { position: absolute; top: -6px; width: 8px; height: 34px; margin-left: -6px; border-radius: 6px; background: #fff; border: 2px solid #0f1014; box-sizing: content-box; }
-.pedal { position: absolute; left: 0; right: 0; bottom: max(10px, env(safe-area-inset-bottom)); text-align: center; font-size: 14px; font-weight: 800; }
-.pedal span { display: inline-block; min-width: 210px; padding: 9px 20px; border-radius: 999px; background: #0f1014; color: #fff; }
-.pedal.on span { background: var(--hi); color: #0f1014; }
-.pedal.brake span { background: #d92c20; color: #fff; }
-.pedal.coach span { min-width: 260px; font-size: 24px; line-height: 1.4; font-weight: 900; }
-.pedal b { display: block; width: max-content; margin: 0 auto 8px; padding: 4px 14px 5px; border-radius: 10px; background: #d92c20; font-size: 16px; }
-.pedal:empty { display: none; }
+
+/* 赤は、ブレーキのランプだけの色。目盛りは黄色と灰色で、言葉はしるしの下に */
+.gauge { position: absolute; left: 16px; right: 16px; top: calc(var(--cut) - 52px); height: 12px; border-radius: 6px; background: linear-gradient(90deg, #56607c 25%, var(--hi) 25% 75%, #56607c 75%); border: 2px solid #0f1014; box-sizing: content-box; margin: 0 -2px; }
+.gauge i { position: absolute; top: -9px; width: 10px; height: 26px; margin-left: -8px; border-radius: 7px; background: #fff; border: 3px solid #0f1014; box-sizing: content-box; }
+.gauge p { position: absolute; left: 0; right: 0; top: 19px; display: flex; font-size: 13px; line-height: 1; font-weight: 800; text-align: center; }
+.gauge p span { width: 25%; opacity: 0.75; }
+.gauge p span:nth-child(2) { width: 50%; }
+.gauge[data-at='0'] span:nth-child(1), .gauge[data-at='1'] span:nth-child(2), .gauge[data-at='2'] span:nth-child(3) { opacity: 1; font-size: 15px; font-weight: 900; }
+.burn { position: absolute; left: 50%; top: calc(var(--cut) - 56px); transform: translateX(-50%); min-height: 44px; display: flex; align-items: center; padding: 2px 18px 3px; border-radius: 14px; background: #fff; color: #0f1014; font-size: 15px; font-weight: 800; white-space: nowrap; }
+.burn b { margin-left: 8px; font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+/* 足もと: となりの人の言葉と、ひとつのペダル */
+.deck { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 12px max(10px, env(safe-area-inset-bottom)); display: grid; gap: 8px; justify-items: center; }
+.voice { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 460px; }
+.voice svg { flex: none; width: 54px; height: 54px; border-radius: 50%; background: #dfe7f2; }
+.voice span { position: relative; flex: 1; min-height: 50px; padding: 8px 14px; border-radius: 18px; background: #fff; color: #0f1014; font-size: 18px; line-height: 1.3; font-weight: 900; display: flex; align-items: center; justify-content: center; text-align: center; text-wrap: balance; }
+.voice span::before { content: ''; position: absolute; left: -8px; top: calc(50% - 7px); border: solid transparent; border-width: 7px 10px 7px 0; border-right-color: #fff; }
+.pedal { width: 100%; max-width: 460px; }
+.pedal span { display: block; padding: 12px 20px 13px; border-radius: 16px; background: #fff; color: #0f1014; border-bottom: 6px solid #9aa3b8; font-size: 18px; line-height: 1.2; font-weight: 900; text-align: center; }
+.pedal.on span { background: var(--hi); border-bottom-width: 0; margin-top: 6px; }
+#after { width: 100%; max-width: 460px; margin: 0; }
+#after .btn { background: #fff; color: #0f1014; }
+#after .btn.main { background: var(--hi); flex: 1.7; }
+.ringing .skip { display: block; }
+.ringing :is(.clock, .gauge, .burn) { display: none; }
+.ringing .say { position: absolute; left: 50%; top: var(--say); margin: 0; transform: translateX(-50%); width: max-content; max-width: var(--say-w); padding: 0; background: none; color: #fff; font-size: 18px; line-height: 1.45; font-weight: 900; }
 
 #rules { align-items: center; justify-content: center; padding: 12px; overflow: hidden; }
-/* 終わり: 道の上の、電光の板。その下は夜の道の色のまま */
-#end { flex-direction: column; justify-content: center; gap: 12px; padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); background: #0c0c14; overflow: hidden; }
-#end > * { width: 100%; max-width: 760px; margin: 0 auto; }
-.board { flex: none; padding: 14px 18px 16px; border: 5px solid #59617a; border-radius: 10px; background: #05060a; text-align: center; }
-.board h2 { -webkit-mask: radial-gradient(circle at 50% 50%, #000 52%, rgba(0, 0, 0, 0.5) 62%) 0 0 / 3px 3px; mask: radial-gradient(circle at 50% 50%, #000 52%, rgba(0, 0, 0, 0.5) 62%) 0 0 / 3px 3px; }
-.board p { color: #7dff9a; font-size: 17px; font-weight: 800; }
-.board h2 { margin: 2px 0; color: #ffb52e; font-size: clamp(31px, 9.4vmin, 58px); line-height: 1.25; font-weight: 900; }
-#end.ng .board h2 { color: #ff5a45; }
-#end .story { font-size: 18px; line-height: 1.5; font-weight: 800; margin: 0 auto; text-align: center; text-wrap: balance; }
-#end .fact { color: #c3c9d8; font-size: 14px; margin: 0 auto; }
-#end .row { margin: 4px auto 0; }
+/* 終わり: 道の上の、電光の板。その下で、決まった数秒をもう一度 */
+#end { flex-direction: column; justify-content: center; gap: 10px; padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); background: #0c0c14; overflow: hidden; }
+#end > * { width: 100%; max-width: 760px; margin: 0 auto; flex: none; }
+.board { padding: 8px 14px 10px; border: 5px solid #59617a; border-radius: 10px; background: #05060a; text-align: center; }
+.board p { color: #7dff9a; font-size: 16px; line-height: 1.4; font-weight: 800; }
+.board h2 { color: #ffb52e; font-size: clamp(29px, 8.6vmin, 56px); line-height: 1.25; font-weight: 900; -webkit-mask: radial-gradient(circle at 50% 50%, #000 52%, rgba(0, 0, 0, 0.5) 62%) 0 0 / 3px 3px; mask: radial-gradient(circle at 50% 50%, #000 52%, rgba(0, 0, 0, 0.5) 62%) 0 0 / 3px 3px; }
+#end .story { font-size: 17px; line-height: 1.45; font-weight: 800; text-align: center; text-wrap: balance; white-space: pre-line; }
+#end .film { flex: 1 1 auto; min-height: 0; max-height: 640px; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: #171a26; }
+#filmSay { flex: none; min-height: 42px; padding: 8px 12px; background: #fff; color: #0f1014; font-size: 17px; line-height: 1.5; font-weight: 900; text-align: center; }
+#filmView { flex: 1; min-height: 0; width: 100%; display: block; }
+.tabs { flex: none; display: flex; gap: 6px; padding: 6px; }
+.tabs:empty { display: none; }
+.tabs button { flex: 1; min-height: 44px; padding: 4px 10px; border-radius: 12px; background: #2b3042; color: #fff; font-size: 14px; line-height: 1.3; font-weight: 800; }
+.tabs button[aria-pressed='true'] { background: #fff; color: #0f1014; }
+#end .row { margin: 0 auto; }
 #end .row .btn { background: #262a38; color: #fff; }
 #end .row .btn.main { background: var(--hi); color: #0f1014; }
 .sheet { width: 100%; max-width: 620px; max-height: 100%; background: var(--card); color: var(--text); border-radius: 24px; padding: 20px 20px 18px; display: flex; flex-direction: column; }
 .sheet h2 { font-size: clamp(23px, 6.4vmin, 30px); line-height: 1.25; font-weight: 900; margin-top: 2px; }
-#chart { flex: 0 1 340px; min-height: 120px; height: 340px; display: block; }
 #demo { width: 100%; height: 150px; margin-top: 12px; display: block; flex: none; }
 .ways { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: w; display: grid; gap: 10px; font-size: 14px; line-height: 1.55; font-weight: 500; }
 .ways li { counter-increment: w; position: relative; padding-left: 36px; }
@@ -133,57 +142,89 @@ button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
 .row .btn { flex: 1; padding: 10px 8px; background: var(--soft); color: var(--text); }
 .row .btn.main { background: var(--hi); color: #0f1014; }
 
-@media (min-aspect-ratio: 1/1) {
-  .say { align-self: flex-start; margin-left: 60px; max-width: 48%; }
-  .clock { max-width: 460px; }
-  #play .bar #sound { margin-left: auto; }
-  .pedal { right: 46%; }
-  .gauge { right: calc(46% + 14px); top: auto; bottom: 84px; }
-  .ringing .pedal { right: 0; }
-  .ringing #play .bar #sound { margin-left: 0; }
-  .ringing .say { margin-left: 0; max-width: 300px; }
+@media (max-width: 379px) {
+  .clock { padding: 5px 14px; }
 }
+/* 横長: 左に道、右に列の全部 */
+@media (min-aspect-ratio: 1/1) {
+  .say { align-self: flex-start; margin-left: 60px; max-width: calc(50% - 76px); }
+  /* 時計も音も、道のほうの半分に: 右の列には何も重ねない */
+  .bar { max-width: 50%; }
+  .ringing .bar { max-width: none; }
+  .deck, .gauge, .burn { right: 50%; }
+  .gauge { top: auto; bottom: calc(var(--deck) + 34px); right: calc(50% + 16px); }
+  .burn { left: 25%; right: auto; top: auto; bottom: calc(var(--deck) + 6px); }
+  .ringing .deck { right: 0; }
+  .ringing .say { align-self: auto; }
+  #end .film { max-width: 900px; }
+}
+/* まるい道の、低い画面: 言葉は輪の外の左、足もとは右 */
+.flat .say { left: 60px; top: 14px; transform: none; max-width: calc(50% - 60px); font-size: 15px; }
 /* 大きな画面では、字も大きく */
 @media (min-width: 700px) and (min-height: 700px) {
-  .pedal.coach span { min-width: 330px; padding: 13px 28px; font-size: 31px; }
-  .pedal span { font-size: 18px; }
-  .pedal b { font-size: 21px; }
-  .say { font-size: 19px; padding: 9px 22px; border-radius: 22px; }
-  .gauge { font-size: 16px; }
+  .voice, .pedal, #after { max-width: 620px; }
+  .voice svg { width: 78px; height: 78px; }
+  .voice span { min-height: 70px; font-size: 26px; border-radius: 24px; }
+  .pedal span { font-size: 24px; padding: 16px 24px 17px; border-radius: 20px; }
+  .say { font-size: 22px; padding: 10px 24px; border-radius: 24px; max-width: min(92%, 680px); }
+  .ringing .say { font-size: 26px; }
+  .gauge { height: 16px; border-radius: 10px; top: calc(var(--cut) - 62px); }
+  .gauge i { height: 30px; }
+  .gauge p { top: 25px; font-size: 16px; }
+  .gauge[data-at='0'] span:nth-child(1), .gauge[data-at='1'] span:nth-child(2), .gauge[data-at='2'] span:nth-child(3) { font-size: 19px; }
+  .burn { top: calc(var(--cut) - 68px); min-height: 56px; font-size: 19px; }
+  .burn b { font-size: 31px; }
+  .clock { min-height: 64px; border-radius: 32px; padding: 6px 28px; }
+  .clock span, .clock i { font-size: 16px; }
   .clock .stops b { font-size: 21px; }
-  .clock span, .clock i { font-size: 15px; }
+  .clock .time b { font-size: 30px; }
   #after .btn, #end .btn { min-height: 62px; font-size: 20px; }
   .roads button { font-size: 16px; min-height: 66px; }
   .roads button b { font-size: 21px; }
-  .board p { font-size: 23px; }
-  #end { gap: 20px; }
-  #end .story { font-size: 25px; }
-  #end .fact { font-size: 17px; }
-  #chart { flex-basis: 460px; height: 460px; }
+  .board p { font-size: 22px; }
+  #end { gap: 16px; }
+  #end .story { font-size: 24px; }
+  #end .film { max-height: 760px; }
+  #filmSay { font-size: 24px; min-height: 56px; }
+  .tabs button { font-size: 18px; min-height: 52px; }
+}
+@media (min-width: 700px) and (min-height: 700px) and (min-aspect-ratio: 1/1) {
+  .say { max-width: calc(50% - 76px); font-size: 19px; }
+  .ringing .say { font-size: 24px; }
+  .gauge { top: auto; }
+  .burn { top: auto; }
+  .voice span { font-size: 21px; min-height: 60px; }
+  .voice svg { width: 64px; height: 64px; }
+  .pedal span { font-size: 20px; padding: 12px 20px 13px; }
 }
 @media (max-height: 480px) {
-  .pedal { left: 54%; right: 0; }
-  .pedal span { padding: 6px 18px; font-size: 13px; }
-  .pedal.coach span { font-size: 19px; }
-  .gauge { bottom: 14px; }
+  .clock { padding: 3px 14px; min-height: 44px; }
+  .deck { gap: 6px; padding: 4px 10px 8px; }
+  .voice svg { width: 40px; height: 40px; }
+  .voice span { min-height: 40px; padding: 5px 10px; font-size: 15px; }
+  .pedal span { padding: 6px 18px 7px; font-size: 15px; border-bottom-width: 4px; }
+  .pedal.on span { margin-top: 4px; }
+  .say { font-size: 14px; margin-top: 4px; padding: 5px 12px; }
+  .ringing .deck { left: auto; right: 8px; width: 250px; padding: 0 0 8px; }
+  .burn b { font-size: 19px; }
+  .burn { font-size: 13px; padding: 1px 12px; min-height: 30px; }
   #demo { height: 92px; margin-top: 6px; }
   .ways { gap: 4px; margin-top: 6px; font-size: 13px; line-height: 1.4; }
   .ways b { font-size: 14px; }
   .btn { min-height: 46px; }
   .roads button { min-height: 46px; }
   .sheet { padding: 12px 18px; }
-  .ringing .pedal { left: 0; }
-  #end { display: none; grid-template: auto auto 1fr auto / minmax(0, 1fr) minmax(0, 1fr); gap: 6px 14px; padding: 10px 14px; }
-  #app[data-screen='end'] #end { display: grid; }
-  #end > * { margin: 0; }
-  #chart { grid-area: 1 / 2 / 4 / 3; height: 100%; min-height: 90px; }
-  #end .row { grid-column: 1 / -1; }
-  .board { padding: 6px 10px 8px; }
-  .board h2 { font-size: 26px; }
-  .board p { font-size: 13px; }
-  #end .story { font-size: 14px; }
-  #end .fact { font-size: 13px; line-height: 1.45; }
   .row { margin-top: 8px; }
+  #app[data-screen='end'] #end { display: grid; }
+  #end { display: none; grid-template: auto 1fr auto / minmax(0, 0.8fr) minmax(0, 1fr); gap: 8px 12px; padding: 10px 12px; }
+  #end > * { margin: 0; }
+  #end .film { grid-area: 1 / 2 / 4 / 3; height: 100%; }
+  #end .story { font-size: 15px; align-self: center; }
+  #end .row { grid-area: 3 / 1; }
+  .board { padding: 4px 8px 6px; }
+  .board h2 { font-size: 24px; }
+  .board p { font-size: 13px; }
+  #filmSay { font-size: 14px; min-height: 0; padding: 4px 10px; }
 }
 
 /* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */

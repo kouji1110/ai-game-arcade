@@ -1,6 +1,7 @@
 /** まるい道、真上から。夜の道なので、赤いランプと、黄色い車の前のあいた道だけが光る。 */
 import { CAR } from './sim.js';
 import { ROUND } from './ring.js';
+import { number } from './board.js';
 import { FONT, HI, RED, hash, paint } from './draw.js';
 
 const GROUND = '#1c2438';
@@ -40,8 +41,11 @@ export function makeRing(w, h, dpr, foot) {
   const ring = { w, h, dpr, at, scale, cx, cy, r, long, tall, hole: { w: (tall ? r * 2 : r * 2 + long) - scale * 7, h: (tall ? r * 2 + long : r * 2) - scale * 7 } };
   ring.wide = Math.min(ring.hole.w * (tall ? 0.62 : 0.5), 420);
   ring.u = Math.max(0.72, Math.min(1.9, ring.wide / 145, ring.hole.h / 260));
-  /** Where a line of words goes, under the hills. */
-  ring.say = cy + 100 * ring.u;
+  /** The words stand under the hills, so the hills stand higher where there is room; on a low screen beside them. */
+  ring.flat = ring.hole.h < 250;
+  ring.lift = ring.flat ? 0 : Math.min(ring.hole.h * 0.12, 60);
+  ring.say = ring.flat ? cy : cy - ring.lift + 94 * ring.u;
+  ring.sayWide = ring.flat ? 0 : Math.min(ring.hole.w * 0.92, 460);
   ring.base = still(ring);
   return ring;
 }
@@ -104,7 +108,11 @@ function still(ring) {
   return cv;
 }
 
-export function drawRing(g, ring, run, now, { calm, free }) {
+/**
+ * o: { calm, free, counts: Map(no → n) and fresh: Map(no → 0…1) for the cars that stand because of the last brake,
+ *      me: words at the yellow car, red: they are about a brake, room: write the metres on the yellow road }
+ */
+export function drawRing(g, ring, run, now, o) {
   const { at, scale } = ring;
   g.drawImage(ring.base, 0, 0, ring.w, ring.h);
   const [me] = run.cars;
@@ -140,10 +148,23 @@ export function drawRing(g, ring, run, now, { calm, free }) {
   }
   g.globalAlpha = 1;
   run.cars.forEach((c, i) => car(g, at(c.x), scale, i ? paint(i + 2) : HI, c, !i));
-  const p = at(me.x);
-  // After a few seconds the only yellow car needs no name, and the name would run over the hills.
-  if (run.t < 10) tag(g, ring, p, 'あなた');
-  middle(g, ring, run, now, { calm, free });
+  for (const c of run.cars) if (o.counts?.has(c.no)) number(g, at(c.x), scale * CAR, String(o.counts.get(c.no)), o.fresh.get(c.no) ?? 1, c.v < 2);
+  if (o.room && room > 14) {
+    // How much room is left, on the room itself.
+    const p = at(me.x + CAR / 2 + room / 2);
+    const size = Math.max(14, scale * 2.4);
+    g.font = `900 ${size}px ${FONT}`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.lineJoin = 'round';
+    g.lineWidth = size * 0.3;
+    g.strokeStyle = ROAD;
+    g.strokeText(`${Math.round(room)}m`, p.x, p.y);
+    g.fillStyle = '#ffffff';
+    g.fillText(`${Math.round(room)}m`, p.x, p.y);
+  }
+  if (o.me) tag(g, ring, at(me.x), o.me, o.red);
+  middle(g, ring, run, now, o);
 }
 
 function car(g, p, k, color, c, mine) {
@@ -192,7 +213,7 @@ function car(g, p, k, color, c, mine) {
   g.restore();
 }
 
-function tag(g, ring, p, text) {
+function tag(g, ring, p, text, red) {
   // On the inner side of the road: outside are the buttons.
   const size = Math.max(13, Math.min(18, ring.scale * 1.9));
   g.font = `800 ${size}px ${FONT}`;
@@ -205,27 +226,26 @@ function tag(g, ring, p, text) {
   const away = ring.scale * 3.4 + 6;
   const x = Math.max(w / 2 + 4, Math.min(ring.w - w / 2 - 4, p.x + nx * (away + w / 2)));
   const y = p.y + ny * (away + h / 2);
-  g.fillStyle = HI;
+  g.fillStyle = red ? RED : HI;
   g.beginPath();
   g.roundRect(x - w / 2, y - h / 2, w, h, h / 2);
   g.fill();
-  g.fillStyle = '#0f1014';
+  g.fillStyle = red ? '#ffffff' : '#0f1014';
   g.fillText(text, x, y + 0.5);
 }
 
 /** How many stand, and how many stood until now: a red range of hills that sinks into the plain. */
-function middle(g, ring, run, now, { calm, free }) {
+function middle(g, ring, run, now, { calm }) {
   const n = run.cars.filter((c) => c.v < 1).length;
   const wide = ring.wide;
   const u = ring.u;
-  const { cx, cy } = ring;
+  const { cx } = ring;
+  const cy = ring.cy - ring.lift;
   g.textAlign = 'center';
   g.textBaseline = 'alphabetic';
   g.fillStyle = '#c9d1e2';
   g.font = `800 ${15 * u}px ${FONT}`;
-  // On a phone lying down there is no room under the hills: the last word stands above instead.
-  const flat = ring.hole.h < 230;
-  if (!(free && flat)) g.fillText('とまっている車', cx, cy - 58 * u);
+  g.fillText('とまっている車', cx, cy - 58 * u);
   const beat = n && !calm ? 1 + Math.max(0, Math.sin(now / 260)) * 0.03 : 1;
   g.fillStyle = n ? '#ff6a58' : HI;
   g.font = `900 ${66 * u * beat}px ${FONT}`;
@@ -250,10 +270,5 @@ function middle(g, ring, run, now, { calm, free }) {
   if (list.length) {
     g.fillStyle = HI;
     g.fillRect(cx - wide / 2 + (list.length - 1) * cw, y0 - 1, Math.max(5, cw), 7);
-  }
-  if (free) {
-    g.fillStyle = HI;
-    g.font = `900 ${27 * u}px ${FONT}`;
-    g.fillText('渋滞が消えた', cx, flat ? cy - 54 * u : y0 + 44 * u);
   }
 }

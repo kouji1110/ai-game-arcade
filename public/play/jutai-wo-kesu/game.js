@@ -1,8 +1,12 @@
 import { DT, GOOD, PUSH, WIDE, coach, createRun, done, gapOf, step } from './sim.js';
 import { STAGES, dailyStage, plan, record } from './stages.js';
-import { drawMap, drawQueue, drawRoad, drawTraces, makeScene } from './draw.js';
-import { CREEP, coachRing, createRing, flows, standing, stepRing } from './ring.js';
+import { FONT, HI, drawQueue, drawRoad, layout } from './draw.js';
+import { drawBoard, makeBoard } from './board.js';
+import { newWave, trackWave } from './wave.js';
+import { coachRing, createRing, flows, stepRing } from './ring.js';
 import { drawRing, makeRing } from './ring-draw.js';
+import { OTHER, mistake, rescue } from './replay.js';
+import { clock as minutes, openFilm } from './film.js';
 
 const SLUG = 'jutai-wo-kesu';
 const $ = (id) => document.getElementById(id);
@@ -33,17 +37,22 @@ let best = read(`${SLUG}:best`, {});
 if (!best || typeof best !== 'object' || Array.isArray(best)) best = {};
 
 let screen = 'title';
-/** まるい道（はじめの30秒）のとき: { run, … }。 */
+/** まるい道（はじめの40秒）のとき: { run, … }。 */
 let ring = null;
 let scene = null;
 let stage = null;
 let usual = null;
 let run = null;
+/** The pedal of this drive, tick by tick: enough to drive it again (replay.js). */
+let hand = [];
 let down = false;
 let fast = false;
 let acc = 0;
 let prev = 0;
 let notes = 0;
+/** The introduction of a road: seconds so far, or null once the cars drive. */
+let ready = null;
+let film = null;
 
 /* ---------- sound ---------- */
 
@@ -87,7 +96,7 @@ function tone(freq, len, vol, type = 'sine', when = 0) {
 }
 function hum() {
   if (!engine) return;
-  const on = sound && screen === 'play' && !fast && !document.hidden;
+  const on = sound && screen === 'play' && !fast && ready === null && !document.hidden;
   const v = !on ? 0 : ring ? ring.run.cars[0].v : run.cars[run.me].v;
   engine.osc.frequency.setTargetAtTime(38 + v * 3.4 + (down ? 9 : 0), ac.currentTime, 0.12);
   engine.gain.gain.setTargetAtTime(on ? (down ? 0.1 : 0.05) : 0, ac.currentTime, 0.1);
@@ -98,36 +107,41 @@ function chime(n) {
   const k = SCALE[n % 5] + 12 * Math.floor(n / 5);
   tone(196 * 2 ** (Math.min(k, 46) / 12), 0.7, 0.07);
 }
+/** Every car that comes to stand knocks one note lower than the last. */
+const knock = (n) => tone(330 * 2 ** (-Math.min(n, 14) / 12), 0.13, 0.09, 'square');
+const squeal = () => tone(150, 0.25, 0.12, 'square');
 
 /* ---------- words ---------- */
 
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const clock = () => (ring ? ring.run.t : run ? run.t : 0);
 let sayUntil = 0;
-function say(text, seconds = 3.5, red = false) {
-  $('say').textContent = text;
-  $('say').classList.toggle('red', red);
-  sayUntil = (ring ? ring.run.t : run ? run.t : 0) + seconds;
+function say(text, seconds = 3.5) {
+  if ($('say').textContent !== text) $('say').textContent = text;
+  sayUntil = clock() + seconds;
+}
+const hush = () => {
+  if (clock() > sayUntil && $('say').textContent) $('say').textContent = '';
+};
+/** What the person beside you says. */
+function voice(text) {
+  if ($('voiceText').textContent !== text) $('voiceText').textContent = text;
 }
 
-/** Said on the first road, each once, when it first matters. The pressing itself is told by the coach. */
-const HINTS = [
-  { id: 'look', when: () => run.cars.slice(1, run.me - 1).some((c) => c.brake > 0) && run.t > 6, text: '前で赤いランプ。止まる波が、こっちへ来る', long: 4 },
-  { id: 'keep', when: () => run.t > 26, text: 'あなたが止まらなければ、うしろも止まらない', long: 5 },
-];
-let told = new Set();
+/* ---------- the cars that stand because of your brake ---------- */
 
-/* ---------- the voice beside you ---------- */
-
-/** On the first road, and on any road when asked for after a loss. */
-let coached = false;
-let cue = true;
-let cueAt = 0;
-function listen() {
-  const want = coach(run, cue);
-  if (want === cue || run.t - cueAt < 1) return;
-  cue = want;
-  cueAt = run.t;
-  tone(cue ? 660 : 440, 0.12, 0.05);
+let wave = null;
+let counts = new Map();
+let fresh = new Map();
+function newCounts(w) {
+  wave = w;
+  counts = new Map();
+  fresh = new Map();
+}
+function count(no) {
+  counts.set(no, counts.size + 1);
+  fresh.set(no, 0);
+  knock(counts.size);
 }
 
 /* ---------- screens ---------- */
@@ -138,6 +152,25 @@ function show(name) {
   resize();
 }
 
+/** Fingers and keys that are down right now. */
+const held = new Set();
+/**
+ * A new choice on the screen waits until every finger and key is up, and half a second more. Somebody who held
+ * the space bar through the goal pressed the first button without ever seeing the result: a key that repeats
+ * presses whatever has the focus (a player told us, 2026-12-24).
+ */
+function offer(el, first) {
+  el.inert = true;
+  const from = performance.now();
+  const look = () => {
+    if (!el.isConnected || el.hidden) return;
+    if (held.size || performance.now() - from < 500) return setTimeout(look, 50);
+    el.inert = false;
+    first?.focus({ preventScroll: true });
+  };
+  look();
+}
+
 function label(id, b, span) {
   $(id).querySelector('b').textContent = b;
   $(id).querySelector('span').textContent = span;
@@ -146,7 +179,8 @@ function label(id, b, span) {
 const enter = (s) => (STAGES.some((q) => best[q.id]) || read(`${SLUG}:rules`, 0) ? start(s) : startRing(s));
 
 function title() {
-  run = ring = null;
+  run = ring = film = null;
+  ready = null;
   FirstHand.hide();
   const cleared = STAGES.filter((s) => best[s.id]).length;
   const next = STAGES.find((s) => !best[s.id]) ?? STAGES[0];
@@ -175,76 +209,99 @@ function title() {
   show('title');
 }
 
-/* ---------- the round road: the first half minute ---------- */
+/* ---------- the round road: make a jam, then take it away ---------- */
 
-/** The round road runs this much faster than the clock: a jam takes half a minute to dissolve, and that is long. */
-const QUICK = 1.5;
+/** Seconds of the road to a second of the clock. Slow where one has to see who stops because of whom. */
+function ringPace() {
+  const q = ring.run;
+  const w = q.waves.at(-1);
+  if (q.act === 'make') return 1.5;
+  if (q.met && !q.gone) return q.met.least < 60 ? 2 : 2.6;
+  if (q.gone) return 1.6;
+  return w && w.stood.length < 4 ? 1.05 : 2.2;
+}
 function startRing(then) {
   wake();
-  run = null;
-  ring = { run: createRing(), then, cue: true, cueAt: -9, held: 0, let: 0, free: false, most: 0, low: 9 };
+  run = film = null;
+  ready = null;
+  ring = { run: createRing(), then, cue: true, cueAt: -9, held: 0, free: false };
   down = fast = false;
   acc = 0;
-  told = new Set();
+  newCounts(null);
   $('say').textContent = '';
+  $('burn').hidden = true;
   $('after').hidden = true;
+  $('pedal').hidden = $('voice').hidden = false;
   $('ringNext').textContent = then.id === 'daily' ? '今日の道へ' : `${then.name}へ`;
-  app.classList.add('ringing');
+  app.classList.add('ringing', 'coached');
   show('play');
   ringHud();
 }
 function ringTick() {
   const q = ring.run;
-  // Gone, it stays gone because the yellow car goes on keeping room: ordinary drivers alone make a new jam in a minute.
-  if (ring.free) return stepRing(q, (ring.cue = coachRing(q, ring.cue)));
-  stepRing(q, down);
-  for (const e of q.events)
+  // Gone, it stays gone because the yellow car goes on keeping room: ordinary drivers alone make a new jam in time.
+  stepRing(q, ring.free ? (ring.cue = coachRing(q, ring.cue)) : down);
+  if (ring.free) return;
+  for (const e of q.events) {
     if (e.type === 'brake') {
-      tone(150, 0.25, 0.12, 'square');
-      say('近すぎて、ブレーキ。うしろも止まる', 3, true);
+      squeal();
+      newCounts(q.waves.at(-1));
+      say(q.brakes === 1 ? 'あなたがブレーキ' : 'またブレーキ。新しい波がうまれた', 5);
+    } else if (e.type === 'stood') {
+      count(e.car.no);
+      if (q.brakes > 1) {
+        if (e.n === 3) say('また、うしろがつぎつぎ止まる', 5);
+      } else if (e.n === 1) say('うしろの車は、もっと強くブレーキ', 4);
+      else if (e.n === 3) say('そのうしろも、つぎつぎ止まる', 5);
+      else if (e.n === 6) say('ブレーキがうしろへ伝わっていく。これが渋滞', 7);
+    } else if (e.type === 'met') say('止まる波が、1周して前から来た', 7);
+    else if (e.type === 'gone') {
+      say('間をあけていたら、波が消えた', 6);
+      tone(660, 0.3, 0.08);
+      tone(990, 0.4, 0.08, 'sine', 0.12);
     }
+  }
   if (down) ring.held += DT;
-  else if (q.on && q.cars[0].v > CREEP + 0.3) ring.let += DT;
-  const want = ring.held < 0.7 || coachRing(q, ring.cue);
-  if (want !== ring.cue && q.t - ring.cueAt > 0.7) {
+  const want = coachRing(q, ring.cue);
+  if (want !== ring.cue && q.t - ring.cueAt > 0.6) {
     ring.cue = want;
     ring.cueAt = q.t;
     tone(want ? 660 : 440, 0.12, 0.05);
-  }
-  const n = standing(q);
-  // Every car that gets going again, for good, rings.
-  if (q.t > 6 && n < ring.low) {
-    ring.low = n;
-    if (n < 3) chime(12 - n * 3);
-  }
-  if (n === 1 && !told.has('few') && q.t > 12) {
-    told.add('few');
-    say('赤がへってきた', 4);
   }
   if (flows(q)) {
     ring.free = true;
     write(`${SLUG}:rules`, 1);
     press(false);
+    newCounts(null);
     [0, 2, 4, 5, 7].forEach((k, i) => tone(392 * 2 ** (SCALE[k % 5] / 12 + Math.floor(k / 5)), 0.6, 0.08, 'sine', i * 0.1));
-    $('say').textContent = '';
+    say(ringStory(q), 1e9);
+    $('pedal').hidden = $('voice').hidden = true;
     $('after').hidden = false;
-    $('ringNext').focus({ preventScroll: true });
+    offer($('after'), $('ringNext'));
   }
 }
+/** What happened, in one breath. Every number is from this drive. */
+function ringStory(q) {
+  const most = Math.max(...q.waves.map((w) => w.stood.length));
+  const made = q.brakes === 1 ? `あなたのブレーキ1回で、${most}台が止まった。` : `あなたのブレーキ${q.brakes}回で、うしろが何度も止まった。`;
+  const gone = q.gone ? `前を${Math.round(q.gone.room)}mあけたら、波は消えた。` : '間をあけて走ったら、波は消えた。';
+  return `${made}\n${gone}`;
+}
+/** A real fright, not the last touch of the brake at walking pace. */
+const fright = (q) => q.auto && q.hold > 0.35;
 function ringHud() {
   const q = ring.run;
-  const p = $('pedal');
-  p.hidden = ring.free;
+  $('pedal').classList.toggle('on', down);
+  hush();
   if (ring.free) return FirstHand.hide();
-  p.className = `pedal coach${q.auto ? ' brake' : down ? ' on' : ''}`;
-  const text = q.auto ? 'ブレーキ' : ring.cue ? (down ? 'そのまま、押す' : '押す') : down ? 'はなす' : 'はなしたまま';
-  // Why to let go, the first two times: the lamps ahead are red.
-  const why = !q.auto && !ring.cue && ring.let < 3 ? '前が赤い' : '';
-  if (p.textContent !== why + text) p.innerHTML = `${why ? `<b>${why}</b>` : ''}<span>${text}</span>`;
-  // The first press is shown on the spot. After that the road shows the rest.
-  if (ring.held < 0.7) FirstHand.show({ at: () => p.querySelector('span'), text: touch ? '押しているあいだ、進む' : 'マウスかスペースで進む', key: 'press' });
+  const make = q.act === 'make';
+  if (make) voice(ring.held < 0.7 ? (touch ? '押しているあいだ進むよ' : 'マウスかスペースを押すと進むよ') : '押したまま、前の車に近づいてみて');
+  else if (fright(q)) voice('わっ、近い！');
+  else if (ring.cue) voice(down ? 'その調子' : q.gone ? '押して。前についていこう' : '赤が消えた。押して');
+  else if (down) voice(q.gone ? 'すこしはなして' : 'はなして。前をあけておこう');
+  else voice(q.gone ? 'その調子' : 'そのまま。まだ押さないで');
+  if (ring.held < 0.7) FirstHand.show({ at: () => $('pedal').firstElementChild, text: '', key: 'press', x: 0.84 });
   else FirstHand.hide();
-  if (q.t > sayUntil && $('say').textContent) $('say').textContent = '';
 }
 $('skip').onclick = () => {
   write(`${SLUG}:rules`, 1);
@@ -293,7 +350,7 @@ function runDemo(dt) {
 }
 function rules() {
   wake();
-  $('handWord').textContent = touch ? '画面のどこを押しても同じです。ブレーキはありません。' : 'マウスのボタンか、スペースキーで。ブレーキはありません。';
+  $('handWord').textContent = touch ? '画面のどこを押しても同じです。' : 'マウスのボタンか、スペースキーで。';
   $('ready').textContent = 'とじる';
   $('ready').onclick = title;
   acc = 0;
@@ -304,18 +361,55 @@ function rules() {
   $('ready').focus({ preventScroll: true });
 }
 
+/* ---------- a road ---------- */
+
+/** On the first road, and on any road when asked for after a loss, somebody sits beside you and speaks. */
+let coached = false;
+let cue = true;
+let cueAt = 0;
+let why = '';
+function listen() {
+  const want = coach(run, cue);
+  if (want === cue && why) return;
+  if (run.t - cueAt < 1 && why) return;
+  if (want !== cue) tone(want ? 660 : 440, 0.12, 0.05);
+  cue = want;
+  cueAt = run.t;
+  const me = run.cars[run.me];
+  const ahead = run.cars.slice(Math.max(0, run.me - 5), run.me);
+  const mean = ahead.reduce((a, c) => a + c.v, 0) / ahead.length;
+  const gap = gapOf(run);
+  if (cue) why = gap > 62 ? 'だいぶあいた。押して' : mean > me.v + 1 ? '前のほうが速い。押して' : '押して。ついていこう';
+  else why = gap < 26 ? '近すぎる。はなして' : ahead.some((c) => c.brake > 0) ? '先の車が赤くなった。はなして' : mean < 7 ? '先がつまってきた。はなして' : '前より速い。すこしはなして';
+}
+
+function advice() {
+  if (fast) return `着いた。うしろは、あと${run.cars.length - run.me - run.arrived}台`;
+  if (run.auto) return down ? 'ブレーキ中。はなして！' : '近すぎて、ブレーキがかかった';
+  if (down !== cue) return why;
+  if (cue) return 'その調子';
+  if (run.cars.slice(Math.max(0, run.me - 5), run.me).some((c) => c.brake > 0)) return '前が赤い。そのまま待って';
+  return gapOf(run) < 45 ? 'そのまま。もうすこしあけよう' : 'そのまま待って';
+}
+
+/** Seconds of the introduction: whose road it is, and then the queue between that car and yours. */
+const INTRO = { who: 3, chain: 3.4 };
 function start(s, withCoach = s.id === STAGES[0].id && !best[s.id]) {
   wake();
-  ring = null;
+  ring = film = null;
   FirstHand.hide();
   app.classList.remove('ringing');
+  app.classList.toggle('coached', withCoach);
   $('after').hidden = true;
   $('pedal').hidden = false;
+  $('voice').hidden = !withCoach;
+  $('burn').hidden = true;
   stage = { ...s };
   usual = plan(stage);
   stage.limit = usual.limit;
   run = record(createRun(stage));
   run.driving = true;
+  hand = [];
   down = false;
   fast = false;
   acc = 0;
@@ -323,11 +417,23 @@ function start(s, withCoach = s.id === STAGES[0].id && !best[s.id]) {
   coached = withCoach;
   cue = true;
   cueAt = -9;
-  told = new Set(best[STAGES[0].id] || s.id !== STAGES[0].id ? HINTS.map((h) => h.id) : []);
+  why = '';
+  newCounts(null);
+  $('whose').textContent = `「${s.tag}」の車`;
   $('say').textContent = '';
-  say(`${s.who}。いちばんうしろの車を、まにあわせて`, 6);
+  ready = { t: 0, end: INTRO.who + (best[s.id] ? 0 : INTRO.chain) };
+  voice('うしろに24台いるよ');
   show('play');
   hud();
+}
+function introduce(dt) {
+  const second = ready.t > INTRO.who;
+  ready.t += dt;
+  say(second ? 'あなたが止まると、順番に止まって\nこの車もおくれる' : `いちばんうしろの車\n${stage.who}`, 2.5);
+  if (ready.t < ready.end) return;
+  ready = null;
+  tone(523, 0.12, 0.07);
+  tone(784, 0.2, 0.07, 'sine', 0.13);
 }
 
 function hud() {
@@ -338,39 +444,46 @@ function hud() {
   const same = usual.run.stopLog[Math.min(run.stopLog.length, usual.run.stopLog.length) - 1] ?? 0;
   $('usual').textContent = same > run.stops ? `ふつうなら ${same}台` : '';
   const gap = gapOf(run);
-  $('gauge').hidden = fast;
-  $('gauge').classList.toggle('ok', gap >= GOOD[0] && gap <= GOOD[1]);
+  // While the pedal is pushed against the brake, the seconds left stand where the scale was: under the car.
+  const hot = !fast && down && (run.auto || run.t - (run.last ?? -9) < 0.7);
+  $('burn').hidden = !hot;
+  if (hot) $('burn').lastElementChild.textContent = `${Math.max(0, PUSH - run.push).toFixed(1)}秒`;
+  $('gauge').hidden = fast || hot || ready !== null;
+  $('gauge').dataset.at = gap < GOOD[0] ? 0 : gap > GOOD[1] ? 2 : 1;
   $('needle').style.left = `${Math.min(98, Math.max(2, gap))}%`;
-  const p = $('pedal');
-  if (fast) {
-    p.className = 'pedal';
-    const wait = run.cars.length - run.me - run.arrived;
-    p.innerHTML = `<span>あなたは着いた。あと${wait}台</span>`;
-  } else {
-    p.className = `pedal${run.auto ? ' brake' : down ? ' on' : ''}${coached ? ' coach' : ''}`;
-    p.innerHTML = `<span>${run.auto ? (down ? `はなして！ あと${Math.max(1, Math.ceil(PUSH - run.push))}秒` : 'ブレーキ！ 近すぎる') : coached ? (cue ? (down ? 'そのまま、押す' : '押す') : down ? 'はなす' : 'はなしたまま') : down ? 'アクセル' : touch ? '押すとアクセル' : 'スペースでアクセル'}</span>`;
-  }
-  if (run.t > sayUntil && $('say').textContent) $('say').textContent = '';
+  $('pedal').classList.toggle('on', down);
+  if (coached && ready === null) voice(advice());
+  if (ready === null) hush();
 }
 
 /** Seconds past the limit after which a car still on the road is not waited for. */
 const LATE = 20;
-/** Ends a run that cannot be won any more; an ordinary driver brings everybody home, for the drawing. */
-function giveUp(why) {
-  run.over = why;
-  while (!done(run) && run.t < 900) step(run, null);
+/** Ends a run that cannot be won any more; an ordinary driver brings everybody home. */
+function giveUp(reason) {
+  run.over = reason;
+  while (!done(run) && run.t < 900) {
+    hand.push(OTHER);
+    step(run, null);
+  }
   tone(150, 0.5, 0.14, 'square');
   press(false);
 }
 
+/** Rolling slowly although there is room and the car in front is faster. */
+function slow() {
+  const me = run.cars[run.me];
+  return me.v < 6 && gapOf(run) > 45 && run.cars[run.me - 1].v > me.v + 1.5;
+}
 function tick() {
   if (coached && !fast) listen();
   // Past the goal the car drives on by itself: a hand off the pedal used to stop it there and block everybody.
+  hand.push(fast ? OTHER : Number(down));
   step(run, fast ? null : down);
   for (const e of run.events) {
     if (e.type === 'brake' && !fast) {
-      say(run.brakes === 1 ? 'ブレーキを踏んだ。うしろへ、赤い波がつたわる' : 'また踏んだ。もうすこし手前で、はなす', 3, true);
-      tone(150, 0.25, 0.12, 'square');
+      squeal();
+      newCounts(newWave(run.t));
+      say('ブレーキ！', 1.6);
     }
     if (e.type === 'join') {
       say('間をあけすぎて、わき道から1台入った', 3);
@@ -379,29 +492,36 @@ function tick() {
     }
     if (e.type === 'arrive' && e.no >= 0) chime(notes++);
   }
-  if (!fast) {
-    const h = HINTS.find((q) => !told.has(q.id) && q.when());
-    if (h && run.t > sayUntil) {
-      told.add(h.id);
-      say(h.text, h.long);
+  if (wave) {
+    const c = trackWave(wave, run.cars.slice(run.me + 1), run.t);
+    if (c) count(c.no);
+    if (c && counts.size === 2 && !fast) say('うしろが順番に止まっていく', 4);
+    if (!wave.open && run.t - wave.last > 9) {
+      if (counts.size > 2 && !fast) say(`あのブレーキで、うしろの${counts.size}台が止まった`, 5);
+      newCounts(null);
     }
-    if (run.wide > 0.9 && run.t > sayUntil) say(`あけすぎ。${WIDE}mをこえると、わき道から車が入ってくる`, 2);
   }
+  // Too slow is a brake without lamps: the cars behind close up and stand.
+  if (!fast && !coached && slow() && run.t > sayUntil) say('前はもう先へ行った。押さないと、うしろがつまる', 3);
+  if (!fast && run.wide > 0.9 && run.t > sayUntil) say(`あけすぎ。${WIDE}mをこえると、わき道から車が入ってくる`, 2);
   if (!fast && !run.cars[run.me].at) {
-    if (run.push >= PUSH) return giveUp('close');
+    if (run.push >= PUSH) return giveUp('burnt');
     if (run.t > stage.limit + LATE) return giveUp('late');
   }
   if (!fast && run.cars[run.me].at) {
     fast = true;
-    say(run.stops ? `うしろで止まったのは、のべ${run.stops}台` : 'うしろの車は、1台も止まっていない', 40);
+    newCounts(null);
+    say(`あなたは着いた。あとは「${stage.tag}」の車`, 40);
   }
 }
+
+/* ---------- the end of a road ---------- */
 
 function finish() {
   const last = run.cars.at(-1).at;
   const saved = Math.round(usual.last - last);
   const ok = !run.over && last <= usual.limit;
-  const mine = run.cars[run.me].at - usual.me;
+  const mine = Math.round(run.cars[run.me].at - usual.me);
   const isDaily = stage.id === 'daily';
   if (ok && !isDaily && saved > (best[stage.id] ?? 0)) {
     best[stage.id] = saved;
@@ -414,18 +534,14 @@ function finish() {
   const sum = STAGES.reduce((a, s) => a + (best[s.id] ?? 0), 0);
   if (sum) write(`arcade:record:${SLUG}`, { label: `5本の道で、合わせて${sum}秒 早くした`, updatedAt: Date.now() });
 
-  // The board over the road says how it went, as such boards do.
-  $('endPlace').textContent = `${stage.name}　${stage.place}まで`;
-  $('endHead').textContent = run.over === 'close' ? '踏みすぎ' : run.over ? '時間ぎれ' : saved > 0 ? `${saved}秒 早く着いた` : saved === 0 ? 'いつもと同じ' : `${-saved}秒 おくれ`;
+  // The board over the road says how it went for the last car, and only for that one: whose seconds, once.
+  $('endWho').textContent = run.over === 'burnt' ? '押しつづけて' : 'いちばんうしろの車が';
+  $('endHead').textContent = ok ? `${saved}秒 早く着いた` : run.over === 'burnt' ? 'ブレーキが焼けた' : 'まにあわなかった';
   $('end').classList.toggle('ng', !ok);
-  $('endLine').textContent = `止まった車　${usual.run.stops}台 → ${run.stops}台`;
-  $('endStory').textContent = ok ? stage.ok : stage.ng;
-  const d = Math.round(Math.abs(mine));
-  const you = d === 0 ? 'あなたが着いた時刻は、ふつうに走ったときと同じ。' : `あなたが着いた時刻は、ふつうに走ったときと${d}秒しかちがわない。`;
-  $('endFact').textContent = (d <= 4 ? you : `あなたは、ふつうに走ったときより${d}秒 ${mine > 0 ? 'おそく' : '早く'}着いた。`) + (ok ? '' : `まにあうには、あと${Math.max(1, Math.ceil(last - usual.limit))}秒。`);
-  if (run.over === 'close') $('endFact').textContent = `赤くなったまま押していられるのは、1本の道で合わせて${PUSH}秒まで。前の車が近づいてきたら、赤くなる前にはなす。`;
-  else if (run.over === 'late') $('endFact').textContent = `${touch ? '画面' : 'スペースキーかマウス'}を押しているあいだだけ、アクセルになる。目盛りの黄色いところに入れたら、あとは何台も先を見る。赤いランプがついたら早めにはなし、動きだしたら早めに押す。`;
-  else if (!ok) $('endFact').append(' こつは、すぐ前の車ではなく、何台も先の赤いランプを見て、早めにはなすこと。');
+  const short = Math.max(1, Math.ceil(last - usual.limit));
+  $('endLine').textContent = ok ? (mine > 0 ? `あなたがゆずったのは ${mine}秒` : mine < 0 ? `あなたも ${-mine}秒 早い` : 'あなたの時刻は いつものまま') : run.over === 'burnt' ? 'ブレーキ中は アクセルをはなす' : run.over ? `${stage.place}は まだ先` : `${short}秒 足りなかった`;
+  // One sentence a line: a name must not be cut in the middle.
+  $('endStory').textContent = (ok ? stage.ok : stage.ng).replace(/。(?=.)/g, '。\n');
   const box = $('endButtons');
   box.replaceChildren();
   const add = (text, act, main) => {
@@ -440,84 +556,85 @@ function finish() {
   if (ok && i >= 0 && i + 1 < STAGES.length) add('次の道へ', () => start(STAGES[i + 1]), true);
   else if (!ok) {
     add('もう一度', () => start(again, coached), true);
-    if (!coached) add('教えてもらって走る', () => start(again, true));
-  }
-  else add('はじめの画面へ', title, true);
+    if (!coached) add('となりの人と走る', () => start(again, true));
+  } else add('はじめの画面へ', title, true);
   if (ok) add('もう一度', () => start(again));
   else if (coached) add('はじめの画面へ', title);
-  $('chart').setAttribute('aria-label', `車1台を線1本でかいた図。ふつうの運転では${usual.run.stops}回止まり、あなたの運転では${run.stops}回止まった`);
+  $('filmSay').textContent = 'この運転を、上から見ると';
+  $('filmTabs').replaceChildren();
+  film = null;
   show('end');
-  chart();
-  box.querySelector('.main')?.focus({ preventScroll: true });
+  offer(box, box.querySelector('.main'));
+  // The sums for the replay take a moment on a phone: first the board, then they.
+  const mineNow = run;
+  setTimeout(() => {
+    if (screen !== 'end' || run !== mineNow) return;
+    const q = ok ? rescue(stage, hand) : mistake(stage, hand);
+    if (q) film = openFilm(q, { canvas: $('filmView'), say: filmSay, tabs: filmTabs, stood: knock, stage, dpr: Math.min(3, devicePixelRatio || 1), calm });
+    send({ ok, saved, isDaily, q });
+  }, 60);
+}
+const filmSay = (text) => {
+  if ($('filmSay').textContent !== text) $('filmSay').textContent = text;
+};
+function filmTabs(names, at) {
+  if (names.length < 2) return $('filmTabs').replaceChildren();
+  const box = $('filmTabs');
+  if (box.childElementCount !== names.length)
+    box.replaceChildren(
+      ...names.map((name, i) => {
+        const b = document.createElement('button');
+        b.textContent = name;
+        b.onclick = () => film?.pick(i);
+        return b;
+      }),
+    );
+  [...box.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === at)));
+}
+$('filmView').onclick = () => film?.pick(film.at.i);
 
+function send({ ok, saved, isDaily, q }) {
   let image;
   try {
-    image = photo(run.over ? 0 : saved);
+    image = photo(ok, saved);
   } catch {
     /* the words alone will do */
   }
   try {
-    const lines = [`${isDaily ? `今日の道（${today().slice(5).replace('-', '/')}）` : `「${stage.name}」`}で、いちばんうしろの車が${run.over ? 'まにあわなかった' : saved > 0 ? `${saved}秒 早く着いた` : '早くならなかった'}`, `うしろで止まった車 のべ${usual.run.stops}台 → ${run.stops}台・ブレーキ ${run.brakes}回`];
+    const lines = [`${isDaily ? `今日の道（${today().slice(5).replace('-', '/')}）` : `「${stage.name}」`}で、いちばんうしろの車が${ok ? `${saved}秒 早く着いた` : 'まにあわなかった'}`, q?.usual ? `うしろの車が止まった時間は、合計${minutes(q.still)}。ふつうなら${minutes(q.usual.still)}` : `うしろの24台のうち、${run.stops}台が止まった`];
     parent.postMessage({ type: 'arcade:result', slug: SLUG, image, text: lines.join('\n') }, location.origin);
   } catch {
     /* opened on its own */
   }
 }
-
-/* ---------- result pictures ---------- */
-
-const FONT = "-apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif";
-function pair(c, box, size, ink, colors) {
-  const gap = size;
-  const w = (box.w - gap) / 2;
-  const top = size * 1.75;
-  const foot = size * 1.5;
-  const tMax = Math.max(usual.last, run.cars.at(-1).at) + 4;
-  [
-    ['ふつうの運転', usual.run, usual.last],
-    ['あなたの運転', run, run.cars.at(-1).at],
-  ].forEach(([name, r, last], i) => {
-    const x = box.x + i * (w + gap);
-    c.fillStyle = ink;
-    c.font = `800 ${size}px ${FONT}`;
-    c.textBaseline = 'middle';
-    c.textAlign = 'left';
-    c.fillText(name, x, box.y + size * 0.7);
-    c.textAlign = 'right';
-    c.fillText(i && run.over ? '×' : mmss(last), x + w, box.y + size * 0.7);
-    drawTraces(c, { x, y: box.y + top, w, h: box.h - top - foot }, stage, r, tMax, colors);
-    c.fillStyle = ink;
-    c.textAlign = 'left';
-    c.fillText(i ? '黄色があなた' : '赤は止まった車', x, box.y + box.h - foot * 0.4);
-  });
-  c.textAlign = 'left';
-}
-const CHART = { back: '#0f1014', line: '#8b909e', me: '#ffe500' };
-function chart() {
-  const cv = $('chart');
-  const w = cv.clientWidth;
-  const h = cv.clientHeight;
-  const dpr = Math.min(3, devicePixelRatio || 1);
-  cv.width = Math.round(w * dpr);
-  cv.height = Math.round(h * dpr);
-  const c = cv.getContext('2d');
-  c.scale(dpr, dpr);
-  pair(c, { x: 0, y: 0, w, h }, w > 700 ? 16 : 13, '#f3f4f6', { ...CHART, back: '#1b2030' });
-}
-function photo(saved) {
+/** The deciding seconds as they ended: this drive, and beside it the other one. */
+function photo(ok, saved) {
   const cv = document.createElement('canvas');
   cv.width = 1280;
   cv.height = 800;
   const c = cv.getContext('2d');
-  c.fillStyle = '#ffffff';
+  c.fillStyle = '#0c0c14';
   c.fillRect(0, 0, 1280, 800);
-  c.fillStyle = '#0f1014';
+  c.fillStyle = '#ffb52e';
   c.textBaseline = 'middle';
-  c.font = `900 58px ${FONT}`;
-  c.fillText(saved > 0 ? `いちばんうしろの車が、${saved}秒 早く着いた` : 'いちばんうしろの車は、早くならなかった', 50, 74);
+  c.font = `900 60px ${FONT}`;
+  c.fillText(ok ? `いちばんうしろの車が、${saved}秒 早く着いた` : 'いちばんうしろの車は、まにあわなかった', 40, 66, 1200);
+  c.fillStyle = '#ffffff';
   c.font = `800 30px ${FONT}`;
-  c.fillText(`うしろの車：${stage.who}`, 50, 138, 1180);
-  pair(c, { x: 50, y: 186, w: 1180, h: 580 }, 32, '#0f1014', CHART);
+  c.fillText(`うしろの車：${stage.who}`, 42, 126, 1196);
+  film?.ends((n, v, r, seen) => {
+    const x = 40 + n * 612;
+    const w = film.at.views > 1 ? 588 : 1200;
+    c.fillStyle = n ? '#ffffff' : HI;
+    c.font = `900 34px ${FONT}`;
+    c.textAlign = 'left';
+    c.textBaseline = 'middle';
+    c.fillText(v.name, x, 188);
+    drawBoard(c, makeBoard({ x, y: 216, w, h: 484 }, 1), r, { sky: stage.sky, tag: stage.tag, calm: true, counts: seen });
+    c.fillStyle = seen.size ? '#ffffff' : HI;
+    c.font = `900 32px ${FONT}`;
+    c.fillText(v.last, x, 740, w);
+  });
   return cv.toDataURL('image/jpeg', 0.86);
 }
 
@@ -528,48 +645,73 @@ function resize() {
   const h = innerHeight;
   if (!w || !h) return;
   const dpr = Math.min(2, devicePixelRatio || 1);
-  if (screen === 'title' || screen === 'rules') return;
-  const kind = ring ? 'ring' : 'play';
-  if (!scene || scene.w !== w || scene.h !== h || scene.dpr !== dpr || scene.screen !== kind) {
+  if (screen !== 'play') return;
+  // What the pedal, and the person beside you, take from the foot of the screen.
+  const foot = $('deck').getBoundingClientRect().height;
+  app.style.setProperty('--deck', `${foot}px`);
+  const kind = `${ring ? 'ring' : 'play'}${Math.round(foot)}`;
+  if (!scene || scene.w !== w || scene.h !== h || scene.dpr !== dpr || scene.kind !== kind) {
     view.width = Math.round(w * dpr);
     view.height = Math.round(h * dpr);
-    scene = ring ? Object.assign(makeRing(w, h, dpr, h < 480 ? 76 : 128), { screen: kind }) : makeScene(w, h, dpr, kind);
+    if (ring) scene = Object.assign(makeRing(w, h, dpr, Math.max(foot, h < 480 ? 76 : 120)), { kind });
+    else {
+      const lay = layout(w, h, foot, h < 480 ? 54 : Math.min(w, h) >= 700 ? 74 : 60);
+      scene = { w, h, dpr, kind, lay, board: makeBoard(lay.board, dpr) };
+      app.style.setProperty('--cut', `${lay.road.h}px`);
+    }
   }
-  if (ring) app.style.setProperty('--say', `${scene.say}px`);
-  if (screen === 'end') chart();
+  if (ring) {
+    app.style.setProperty('--say', `${scene.say}px`);
+    app.style.setProperty('--say-w', `${scene.sayWide}px`);
+    app.classList.toggle('flat', scene.flat);
+  }
 }
 addEventListener('resize', resize);
 
 function draw(now) {
   g.setTransform(scene.dpr, 0, 0, scene.dpr, 0, 0);
-  if (ring) return drawRing(g, scene, ring.run, now, { calm, free: ring.free });
-  drawRoad(g, scene, stage, run, now);
-  drawMap(g, scene, stage, run, now, calm);
+  if (ring) {
+    const q = ring.run;
+    const words = fright(q) ? 'ブレーキ！' : q.act === 'make' ? 'あなた' : '';
+    return drawRing(g, scene, q, now, { calm, counts, fresh, me: words, red: fright(q), room: q.act === 'cure' && !fright(q) && !ring.free });
+  }
+  drawRoad(g, scene, stage, run, now, down);
+  const intro = ready !== null;
+  const lit = intro && ready.t > INTRO.who ? Math.ceil(Math.min(1, (ready.t - INTRO.who) / (INTRO.chain * 0.7)) * 24) : intro ? 1 : undefined;
+  drawBoard(g, scene.board, run, { sky: stage.sky, tag: stage.tag, meTag: intro && ready.t < INTRO.who ? '' : 'あなた', now, calm, counts, fresh, glow: lit });
 }
 
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.1, (now - prev) / 1000 || 0);
   prev = now;
+  for (const [no, u] of fresh) fresh.set(no, u + dt * 3);
   if (screen === 'rules') {
     if (demo) runDemo(calm ? 0 : dt);
     return;
   }
-  if (screen === 'title' || !(run || ring) || !scene) return;
+  if (screen === 'end') {
+    film?.frame(dt, now);
+    return hum();
+  }
+  if (screen !== 'play' || !scene) return;
   if (ring) {
-    for (acc += dt * QUICK; acc >= DT; acc -= DT) ringTick();
+    for (acc += dt * ringPace(); acc >= DT; acc -= DT) ringTick();
     ringHud();
-  } else if (screen === 'play') {
+  } else if (ready !== null) {
+    introduce(dt);
+    hud();
+  } else {
     acc += dt * (fast ? 6 : 1);
     while (acc >= DT) {
       acc -= DT;
       tick();
       if (done(run)) {
         finish();
-        break;
+        return;
       }
     }
-    if (screen === 'play') hud();
+    hud();
   }
   hum();
   draw(now);
@@ -579,36 +721,55 @@ function frame(now) {
 
 const press = (on) => {
   if (screen !== 'play' || ring?.free) on = false;
+  // A press during the introduction starts the drive.
+  if (on && ready !== null && ready.t > 0.6) ready.t = ready.end;
   down = on;
 };
 addEventListener('pointerdown', (e) => {
+  held.add(e.pointerId);
   if (screen !== 'play' || e.target.closest?.('button')) return;
   e.preventDefault();
   wake();
   press(true);
 });
-addEventListener('pointerup', () => press(false));
-addEventListener('pointercancel', () => press(false));
-addEventListener('blur', () => press(false));
+for (const type of ['pointerup', 'pointercancel'])
+  addEventListener(type, (e) => {
+    held.delete(e.pointerId);
+    press(false);
+  });
+addEventListener('blur', () => {
+  held.clear();
+  press(false);
+});
 addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
 const GAS = new Set([' ', 'ArrowUp', 'w', 'W']);
 addEventListener('keydown', (e) => {
-  if (e.key === 'm' || e.key === 'M') $('sound').click();
+  if ((e.key === 'm' || e.key === 'M') && !e.repeat) $('sound').click();
+  if (GAS.has(e.key)) {
+    // A key still held from the drive must not press the button that has just come up.
+    if (e.repeat && screen !== 'play') return e.preventDefault();
+    held.add(e.key.toLowerCase());
+  }
   if (screen !== 'play') return;
   if (e.key === 'Escape') title();
   if (!GAS.has(e.key) && e.key !== 'ArrowDown') return;
+  if (ring?.free && document.activeElement?.closest('#after')) return;
   e.preventDefault();
   wake();
   if (GAS.has(e.key)) press(true);
 });
 addEventListener('keyup', (e) => {
   if (!GAS.has(e.key)) return;
-  if (screen === 'play') e.preventDefault();
+  held.delete(e.key.toLowerCase());
+  if (screen === 'play' && !ring?.free) e.preventDefault();
   press(false);
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) press(false);
+  if (document.hidden) {
+    held.clear();
+    press(false);
+  }
   hum();
 });
 $('quit').onclick = title;
@@ -622,5 +783,27 @@ $('sound').setAttribute('aria-pressed', String(sound));
 
 title();
 requestAnimationFrame(frame);
-/** For tests with a browser: lets a script take the wheel. */
-window.__jam = { get ring() { return ring; }, coachRing, get run() { return run; }, press, skip: (policy) => { while (screen === 'play') { down = policy(run); tick(); if (done(run)) finish(); } } };
+/** For tests with a browser: lets a script take the wheel. until: drives by `policy` up to metre x, or to the end;
+ *  on the round road until everybody has rolled for x seconds. */
+window.__jam = {
+  get ring() { return ring; },
+  get run() { return run; },
+  get film() { return film; },
+  get usual() { return usual; },
+  coach,
+  coachRing,
+  press,
+  until(policy, x = Infinity) {
+    while (ring && !ring.free && ring.run.calm < x) {
+      down = Boolean(policy(ring.run));
+      ringTick();
+    }
+    if (ring) return;
+    ready = null;
+    while (screen === 'play' && run && run.cars[run.me].x < x) {
+      down = Boolean(policy(run));
+      tick();
+      if (done(run)) return finish();
+    }
+  },
+};

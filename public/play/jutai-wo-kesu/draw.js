@@ -1,4 +1,4 @@
-import { CAR, LOG } from './sim.js';
+import { CAR } from './sim.js';
 
 /** Flat colours for each hour: sky, far hills, near ground, road, line on the road, snow on the banks. */
 export const SKY = {
@@ -18,234 +18,14 @@ export const hash = (n) => {
   return s - Math.floor(s);
 };
 
-/** The part of the road the map shows, in metres. */
-const FROM = 175;
-const TO = 1690;
-
-/** Where the two pictures go in a w×h window: the road from behind the car, and the map. */
-export function layout(w, h) {
-  if (w > h) return { road: { x: 0, y: 0, w: w * 0.54, h }, map: { x: w * 0.54, y: 0, w: w * 0.46, h } };
-  const cut = Math.round(h * 0.52);
-  return { road: { x: 0, y: 0, w, h: cut }, map: { x: 0, y: cut, w, h: h - cut } };
-}
-
-/** A road that climbs the box in switchbacks: points every few px, and where a metre is on it. */
-function makePath(box, foot) {
-  const pad = Math.max(24, box.w * 0.075);
-  const top = box.y + 52;
-  const bottom = box.y + box.h - foot;
-  const rows = Math.max(4, Math.min(8, Math.round((bottom - top) / 46) + 1));
-  const gap = (bottom - top) / (rows - 1);
-  const r = gap / 2;
-  const xl = box.x + pad + r;
-  const xr = box.x + box.w - pad - r;
-  const pts = [];
-  for (let k = 0; k < rows; k++) {
-    const y = bottom - k * gap;
-    const right = k % 2 === 0;
-    for (let i = 0; i <= 40; i++) {
-      const u = i / 40;
-      const x = right ? xl + (xr - xl) * u : xr - (xr - xl) * u;
-      pts.push([x, y + Math.sin(u * Math.PI * 2 + k * 1.7) * gap * 0.11 * Math.sin(u * Math.PI)]);
-    }
-    if (k < rows - 1) {
-      const cx = right ? xr : xl;
-      for (let i = 1; i < 14; i++) {
-        const t = (i / 14) * Math.PI;
-        pts.push([cx + Math.sin(t) * r * (right ? 1 : -1), y - r + Math.cos(t) * r]);
-      }
-    }
-  }
-  const len = [0];
-  for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-  const total = len.at(-1);
-  const scale = total / (TO - FROM);
-  const at = (m) => {
-    const d = Math.max(0, Math.min(total, (m - FROM) * scale));
-    let lo = 0;
-    let hi = len.length - 1;
-    while (hi - lo > 1) {
-      const mid = (lo + hi) >> 1;
-      if (len[mid] <= d) lo = mid;
-      else hi = mid;
-    }
-    const f = (d - len[lo]) / (len[hi] - len[lo] || 1);
-    const [ax, ay] = pts[lo];
-    const [bx, by] = pts[hi];
-    return { x: ax + (bx - ax) * f, y: ay + (by - ay) * f, a: Math.atan2(by - ay, bx - ax) };
-  };
-  return { pts, at, scale, gap, box };
-}
-
-/** On an upright screen the pedal lies over the foot of the map, and the last car must not start behind it. */
-export function makeScene(w, h, dpr, screen) {
-  const lay = layout(w, h);
-  return { w, h, dpr, screen, lay, path: makePath(lay.map, w > h ? 34 : 92), base: new Map() };
-}
-
-/** The still part of the map: hills, trees, houses, the road and the place at its end. */
-function mapBase(scene, stage) {
-  const key = stage.id + stage.place;
-  if (scene.base.has(key)) return scene.base.get(key);
-  scene.base.clear();
-  const { box, pts, at, gap } = scene.path;
-  const c = SKY[stage.sky];
-  const cv = document.createElement('canvas');
-  cv.width = Math.ceil(box.w * scene.dpr);
-  cv.height = Math.ceil(box.h * scene.dpr);
-  const g = cv.getContext('2d');
-  g.scale(scene.dpr, scene.dpr);
-  g.translate(-box.x, -box.y);
-  g.fillStyle = c.ground;
-  g.fillRect(box.x, box.y, box.w, box.h);
-  const near = (x, y) => pts.some(([px, py]) => Math.abs(px - x) < 17 && Math.abs(py - y) < 17);
-  const count = Math.round((box.w * box.h) / 900);
-  for (let i = 0; i < count; i++) {
-    const x = box.x + hash(i + 1) * box.w;
-    const y = box.y + 8 + hash(i + 300) * (box.h - 12);
-    if (near(x, y) || near(x, y - 12)) continue;
-    const s = 5 + hash(i + 700) * 5;
-    if (i % 29 === 0) {
-      g.fillStyle = c.road;
-      g.fillRect(x - 7, y - 7, 14, 9);
-      g.beginPath();
-      g.moveTo(x - 9, y - 6);
-      g.lineTo(x, y - 13);
-      g.lineTo(x + 9, y - 6);
-      g.fill();
-      g.fillStyle = c.window;
-      g.fillRect(x - 2.5, y - 4.5, 5, 4);
-      continue;
-    }
-    g.fillStyle = c.tree;
-    g.beginPath();
-    g.moveTo(x, y - s * 1.9);
-    g.lineTo(x + s * 0.75, y);
-    g.lineTo(x - s * 0.75, y);
-    g.fill();
-    if (stage.sky === 'snow') {
-      g.fillStyle = '#e8edf2';
-      g.beginPath();
-      g.moveTo(x, y - s * 1.9);
-      g.lineTo(x + s * 0.4, y - s * 0.9);
-      g.lineTo(x - s * 0.4, y - s * 0.9);
-      g.fill();
-    }
-  }
-  const trace = () => {
-    g.beginPath();
-    pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-  };
-  g.lineJoin = 'round';
-  g.lineCap = 'round';
-  const wide = Math.min(17, gap * 0.42);
-  g.strokeStyle = c.road;
-  g.lineWidth = wide;
-  trace();
-  g.stroke();
-  // The place everybody is going to.
-  const p = at(1650);
-  g.fillStyle = '#ffffff';
-  g.save();
-  g.translate(p.x, p.y);
-  g.rotate(p.a);
-  g.fillRect(-1.5, -wide / 2, 3, wide);
-  g.restore();
-  g.font = `800 14px ${FONT}`;
-  const tw = g.measureText(stage.place).width + 20;
-  const tx = Math.max(box.x + 6, Math.min(box.x + box.w - tw - 6, p.x - tw / 2));
-  const ty = Math.max(box.y + 4, p.y - wide / 2 - 29);
-  g.beginPath();
-  g.roundRect(tx, ty, tw, 24, 12);
-  g.fill();
-  g.fillStyle = '#0f1014';
-  g.textBaseline = 'middle';
-  g.fillText(stage.place, tx + 10, ty + 12.5);
-  scene.base.set(key, cv);
-  return cv;
-}
-
-export function drawMap(g, scene, stage, run, now, calm) {
-  const { path } = scene;
-  const { box } = path;
-  g.drawImage(mapBase(scene, stage), box.x, box.y, box.w, box.h);
-  g.save();
-  g.beginPath();
-  g.rect(box.x, box.y, box.w, box.h);
-  g.clip();
-  const me = run.cars[run.me];
-  const front = run.cars[run.me - 1];
-  if (run.driving && front && me.x < stage.goal) {
-    // The room you keep.
-    g.strokeStyle = HI;
-    g.globalAlpha = 0.55;
-    g.lineWidth = 3;
-    g.beginPath();
-    for (let m = me.x + CAR; m <= front.x - 1; m += 3) {
-      const p = path.at(m);
-      g.lineTo(p.x, p.y);
-    }
-    g.stroke();
-    g.globalAlpha = 1;
-  }
-  const last = run.cars.at(-1);
-  // Brake lights first, under all the cars, so a wave reads as one red stretch of road.
-  for (const c of run.cars) {
-    if (c.brake <= 0 || c.x > TO || c.x < FROM) continue;
-    const p = path.at(c.x);
-    g.fillStyle = RED;
-    g.globalAlpha = c.v < 0.6 ? 0.6 : 0.34;
-    g.beginPath();
-    g.arc(p.x, p.y, 9.5, 0, 7);
-    g.fill();
-  }
-  g.globalAlpha = 1;
-  for (const c of run.cars) {
-    if (c.x > TO || c.x < FROM) continue;
-    const p = path.at(c.x);
-  const mine = run.driving && c === me;
-    g.save();
-    g.translate(p.x, p.y);
-    g.rotate(p.a);
-    const l = mine ? 15 : 10.5;
-    const w = mine ? 8.5 : 6;
-    if (mine) {
-      g.fillStyle = '#0f1014';
-      g.fillRect(-l / 2 - 1.5, -w / 2 - 1.5, l + 3, w + 3);
-    }
-    g.fillStyle = mine || !run.driving || c.no !== 0 ? paint(mine ? 0 : c.no || 3) : paint(3);
-    g.fillRect(-l / 2, -w / 2, l, w);
-    g.fillStyle = '#fff3c4';
-    g.fillRect(l / 2 - 1.8, -w / 2, 1.8, w);
-    g.fillStyle = c.brake > 0 ? RED : '#8d2b22';
-    g.fillRect(-l / 2, -w / 2, 2.6, w);
-    g.restore();
-  }
-  if (run.driving) {
-    flag(g, box, path.at(me.x), 'あなた', HI, '#0f1014', me.x < TO);
-    if (last !== me) flag(g, box, path.at(last.x), stage.tag, '#ffffff', '#0f1014', last.x < TO, calm ? 0 : Math.sin(now / 260) * 1.5);
-  }
-  g.restore();
-}
-
-function flag(g, box, p, text, back, ink, show, dy = 0) {
-  if (!show) return;
-  g.font = `800 13px ${FONT}`;
-  g.textBaseline = 'middle';
-  const w = g.measureText(text).width + 14;
-  const x = Math.max(box.x + 4, Math.min(box.x + box.w - w - 4, p.x - w / 2));
-  const y = p.y - 34 + dy;
-  g.fillStyle = back;
-  g.beginPath();
-  g.roundRect(x, y, w, 21, 7);
-  g.fill();
-  g.beginPath();
-  g.moveTo(p.x - 5, y + 20);
-  g.lineTo(p.x + 5, y + 20);
-  g.lineTo(p.x, y + 27);
-  g.fill();
-  g.fillStyle = ink;
-  g.fillText(text, x + 7, y + 11);
+/**
+ * Where the two pictures go in a w×h window: the road from behind the car, and the queue. foot: what the pedal
+ * covers, scale: the height of the scale over it. The car stands above both (road.low).
+ */
+export function layout(w, h, foot, scale) {
+  if (w > h) return { road: { x: 0, y: 0, w: w * 0.5, h, low: foot + scale }, board: { x: w * 0.5, y: 0, w: w * 0.5, h } };
+  const cut = Math.round((h - foot) * 0.5);
+  return { road: { x: 0, y: 0, w, h: cut, low: scale }, board: { x: 0, y: cut, w, h: h - cut - foot } };
 }
 
 /* ---------- the road, from a little above and behind your car ---------- */
@@ -255,14 +35,14 @@ const BACK = 10.5;
 /** How much the road bends at metre x, 1/m. */
 const bend = (x) => 0.0011 * Math.sin(x / 95) + 0.0007 * Math.sin(x / 41 + 2);
 
-export function drawRoad(g, scene, stage, run, now) {
+export function drawRoad(g, scene, stage, run, now, down) {
   const b = scene.lay.road;
-  if (!b) return;
   const c = SKY[stage.sky];
   const me = run.cars[run.me];
   const cx = b.x + b.w * 0.5;
-  const hy = b.y + b.h * 0.36;
-  const f = Math.min(b.w * 1.02, b.h * 1.25);
+  const see = b.h - b.low;
+  const hy = b.y + see * 0.42;
+  const f = Math.min(b.w * 1.02, see * 1.25, ((see * 0.54) / EYE) * BACK);
   const k = bend(me.x + 40);
   const P = (z, side, up = 0) => {
     const d = Math.max(1.6, z + BACK);
@@ -363,6 +143,7 @@ export function drawRoad(g, scene, stage, run, now) {
     const side = i === run.me ? 0 : (hash(o.no + 50) - 0.5) * 0.7;
     back(g, P(z, side), o, i === run.me, c, stage.sky);
   }
+  if (run.auto && down) smoke(g, P(0, 0), run.push, now);
   if (stage.sky === 'snow') {
     g.fillStyle = '#ffffff';
     for (let i = 0; i < 70; i++) {
@@ -373,6 +154,20 @@ export function drawRoad(g, scene, stage, run, now) {
     }
   }
   g.restore();
+}
+
+/** Pushing the pedal against the brake: the wheels smoke, more and more. */
+function smoke(g, p, hot, now) {
+  const n = 5 + Math.round(hot * 3);
+  for (let i = 0; i < n; i++) {
+    const u = (now / 900 + hash(i + 11)) % 1;
+    const side = i % 2 ? 1 : -1;
+    const r = (0.16 + u * 0.5) * p.s * (0.7 + hot * 0.09);
+    g.fillStyle = `rgba(226,230,238,${(1 - u) * 0.55})`;
+    g.beginPath();
+    g.arc(p.x + side * (0.72 + u * 0.5 + hash(i) * 0.2) * p.s, p.y - (0.1 + u * 1.5) * p.s, r, 0, 7);
+    g.fill();
+  }
 }
 
 function tree(g, p, tall, c, sky) {
@@ -497,59 +292,6 @@ export function drawQueue(g, box, run, name, ink) {
       g.fillStyle = RED;
       g.fillRect(X(c.x) - l / 2, cy - l * 0.3, 2.5, l * 0.6);
     }
-  }
-  g.restore();
-}
-
-/* ---------- two evenings side by side ---------- */
-
-/**
- * One line per car: time goes right, the road goes up. Where a line lies flat the car stands
- * still, and those parts are red.
- */
-export function drawTraces(g, box, stage, run, tMax, colors) {
-  const { x, y, w, h } = box;
-  const lo = 250;
-  const X = (t) => x + (Math.min(t, tMax) / tMax) * w;
-  const Y = (m) => y + h - ((Math.max(lo, Math.min(stage.goal, m)) - lo) / (stage.goal - lo)) * h;
-  g.save();
-  g.beginPath();
-  g.roundRect(x, y, w, h, 10);
-  g.fillStyle = colors.back;
-  g.fill();
-  g.clip();
-  const lines = new Map();
-  run.log.forEach((row, i) => {
-    for (const [no, m, v] of row) {
-      if (no < 0 || m < lo) continue;
-      if (!lines.has(no)) lines.set(no, []);
-      const list = lines.get(no);
-      if (list.length && list.at(-1)[1] >= stage.goal) continue;
-      list.push([i * LOG, m, v]);
-    }
-  });
-  g.lineJoin = 'round';
-  for (const [no, list] of lines) {
-    const mine = no === 0;
-    g.lineWidth = mine ? 3.4 : 1.3;
-    g.strokeStyle = mine ? colors.me : colors.line;
-    g.beginPath();
-    for (const [t, m] of list) g.lineTo(X(t), Y(m));
-    g.stroke();
-  }
-  g.strokeStyle = RED;
-  g.lineWidth = 2.6;
-  for (const list of lines.values()) {
-    g.beginPath();
-    let on = false;
-    for (const [t, m, v] of list) {
-      if (v < 1.2) {
-        if (on) g.lineTo(X(t), Y(m));
-        else g.moveTo(X(t), Y(m));
-        on = true;
-      } else on = false;
-    }
-    g.stroke();
   }
   g.restore();
 }
