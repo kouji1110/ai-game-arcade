@@ -1,38 +1,40 @@
-<!-- おやすみ団地: 大きなあくび。口の中の歯が、団地。題は、明かりの消えた窓でできている。のどちんこは、まだついている明かり -->
-<style>body{background:#f2a23a}svg{position:absolute;inset:0}</style>
+<!-- おやすみ団地: ねむれない夜に数える羊が、団地。毛は、ぜんぶのベランダに干したふとん。題は、ふとんの縫い目 -->
+<style>body{background:#7d8fe0}svg{position:absolute;inset:0}</style>
 <svg width="600" height="800" viewBox="0 0 600 800">
   <defs>
-    <filter id="r" filterUnits="userSpaceOnUse" x="0" y="0" width="600" height="800"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
-    <filter id="k" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="6"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .64  0 0 0 0 .23  0 0 0 5 -3.300"/></filter>
-    <path id="o" d="M300 122C476 122 572 236 572 436 572 648 474 774 300 774 126 774 28 648 28 436 28 236 124 122 300 122z"/><clipPath id="m"><use href="#o"/></clipPath>
+    <filter id="r" filterUnits="userSpaceOnUse" x="-60" y="-60" width="720" height="920"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
+    <filter id="k" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="6"/><feColorMatrix values="0 0 0 0 .49  0 0 0 0 .56  0 0 0 0 .88  0 0 0 5 -3.300"/></filter>
   </defs>
-  <g filter="url(#r)">
-    <!-- 目と、ねむい涙 -->
-    <path d="M92 58Q138 106 184 58M416 58Q462 106 508 58" fill="none" stroke="#14163f" stroke-width="16" stroke-linecap="round"/>
-    <path d="M546 72C558 94 566 104 566 117A20 20 0 0 1 526 117C526 104 534 94 546 72z" fill="#fff3df"/>
-    <use href="#o" fill="#14163f"/>
-    <g clip-path="url(#m)">
-      <path d="M58 800C50 590 170 478 300 506 430 478 550 590 542 800z" fill="#e8503a"/>
-      <path d="M300 200V420" stroke="#ffd23c" stroke-width="6"/><circle cx="300" cy="432" r="33" fill="#ffd23c"/>
-      <g id="t"></g>
-    </g>
-  </g>
+  <g filter="url(#r)" id="g"></g>
   <rect width="600" height="800" filter="url(#k)" opacity=".45"/>
 </svg>
 <script>
-const NAVY='#14163f',WALL='#fff3df',PANE='#f6e4c6';
-document.fonts.load('16px DotGothic16','おやすみ団地').then(()=>{
- const c=Object.assign(document.createElement('canvas'),{width:16,height:16}).getContext('2d',{willReadFrequently:true});
- // 16×16 の窓。消えている窓が、字になる。細い線は、窓2つぶんの太さにする
- const bits=(ch,bold)=>{c.clearRect(0,0,16,16);c.font='16px DotGothic16';c.fillText(ch,0,14);const d=c.getImageData(0,0,16,16).data,o=new Set();for(let i=0;i<256;i++)if(d[i*4+3]>120){o.add(i);if(bold&&i%16<15)o.add(i+1);}return o;};
- let h='';const sq=(x,y,u,f)=>`<rect x="${(x+u*.07).toFixed(1)}" y="${(y+u*.07).toFixed(1)}" width="${(u*.86).toFixed(1)}" height="${(u*.86).toFixed(1)}" fill="${f}"/>`;
- // 上の歯は、天井からさかさに建っている。下の歯は、地面から
- const block=(ch,x,w,y0,y1,top,bold,lit)=>{const u=(w-12)/16,ox=x+6,on=bits(ch,bold);
-  h+=top<y0+9?`<path d="M${x} ${y1+20}V${y0+6}q0-6 6-6h${w-12}q6 0 6 6V${y1+20}z" fill="${WALL}"/>`:`<path d="M${x} ${y0}h${w}V${y1-14}q0 14-14 14h${28-w}q-14 0-14-14z" fill="${WALL}"/>`;
-  for(let r=Math.ceil((y0-top)/u);top+(r+1)*u<=y1+(top<y0+9?20:-3);r++)for(let a=0;a<16;a++)h+=sq(ox+a*u,top+r*u,u,r>=0&&r<16&&on.has(r*16+a)?NAVY:lit&&lit[0]===a&&lit[1]===r?'#ff8a1c':PANE);};
- block('お',62,117,100,336,210,1);block('や',183,115,100,362,238,1);block('す',302,115,100,362,238,1);block('み',421,117,100,336,210,1);
- h+=`<path d="M160 542v-34h50v34z" fill="${WALL}"/><path d="M416 542v-48M398 502h36M402 516h28" stroke="${WALL}" stroke-width="6"/>`;
- block('団',124,173,538,800,546,0);block('地',303,173,538,800,546,0,[14,1]);
- document.getElementById('t').innerHTML=h;
-});
+const N='#14163f',W='#fff3df',SKY='#7d8fe0';let h='';
+const f=v=>v.toFixed(1);
+const spl=P=>{const g=k=>P[Math.max(0,Math.min(P.length-1,k))];if(P.length<3)return P;const o=[];for(let i=0;i<P.length-1;i++)for(let q=0;q<10;q++){const t=q/10;o.push([0,1].map(j=>{const a=g(i-1)[j],b=g(i)[j],d=g(i+1)[j],e=g(i+2)[j];return .5*(2*b+(d-a)*t+(2*a-5*b+4*d-e)*t*t+(3*b-a-3*d+e)*t*t*t);}));}return [...o,P[P.length-1]];};
+// 布テープの字: 太い線のまん中を、糸で縫ってある（s: 角のまま、c: なめらか）
+const CH={お:'c8,32 62,26|c34,6 34,60 30,84 16,88 10,74 26,58 56,48 82,58 84,78 70,92 54,95|c74,14 92,30',や:'c6,52 40,35 70,29 91,40 86,58 66,67 58,63|c46,6 56,22|c24,16 38,54 54,97',す:'c5,26 95,22|c54,4 54,50 47,65 32,59 32,45 46,39 56,50 56,75 34,98',み:'c16,14 52,11 40,48 22,82 8,75 18,57 48,59 95,80|c80,34 76,70 58,97',団:'s6,6 6,96 94,96 94,6 6,6|s25,38 76,38|s58,22 58,79 44,77|s34,53 40,64',地:'s0,34 34,34|s17,8 17,78|s-2,87 36,78|s42,50 95,32 93,66 82,66|s72,2 72,74|s54,20 54,94 100,94 100,78'};
+const put=(ch,x,y,k,w)=>{const d=CH[ch].split('|').map(p=>{const P=p.slice(1).split(' ').map(q=>q.split(',').map(Number));return 'M'+(p[0]==='c'?spl(P):P).map(([a,b])=>`${f(x+a*k)} ${f(y+b*k)}`).join('L');}).join('');
+ return `<path d="${d}" fill="none" stroke="${N}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${W}" stroke-width="1.8" stroke-dasharray="6 7"/>`;};
+// さく
+h+=`<g stroke="${W}" stroke-width="20" stroke-linecap="round"><path d="M216 676V778M316 676V778M416 676V778M170 706H462M170 750H462"/></g>`;
+h+='<g transform="translate(300 340) scale(.93) translate(-300 -340) translate(4 -10) rotate(-7 300 400)">';
+// 足（とんでいるところ）
+h+=`<g stroke="${N}" stroke-width="34" stroke-linecap="round"><path d="M74 600L24 700M134 600L100 716M352 596L436 676M420 596L512 646"/></g>`;
+// 建物
+const X=12,U=115,Y=136,F=149;
+h+=`<rect x="${X+4}" y="${Y-8}" width="${U*4-8}" height="${F*3+22}" fill="${N}"/><path d="M84 134V76H176V134zM370 134V72M344 82H396M351 100H389" fill="${N}" stroke="${N}" stroke-width="7"/>`;
+h+=`<text x="130" y="126" text-anchor="middle" font-family="Zen Maru Gothic" font-weight="900" font-size="54" fill="${W}">3</text>`;
+const T=['おやすみ',' 団地 ','    '],lit=[[3],[0],[1,2]];
+for(let r=0;r<3;r++)for(let c=0;c<4;c++){const x=X+c*U,y=Y+r*F;
+ if(lit[r].includes(c))h+=`<rect x="${x+20}" y="${y}" width="${U-40}" height="24" fill="#ffc62e"/>`;
+ const a=x-3,b=x+U+3-6,m=(b-a)/3,t=y+18,q=y+F-22;
+ h+=`<path d="M${a+12} ${t}H${b-12}Q${b} ${t} ${b} ${t+12}V${q}${[0,1,2].map(i=>`C${f(b-i*m)} ${q+24} ${f(b-(i+1)*m)} ${q+24} ${f(b-(i+1)*m)} ${q}`).join('')}V${t+12}Q${a} ${t} ${a+12} ${t}z" fill="${W}"/>`;
+ if(T[r][c]!==' ')h+=put(T[r][c],x+(r?13:11),y+26,r?.92:.93,r?15:19.5);}
+// 顔
+h+=`<g transform="translate(516 322) scale(1.04)"><path d="M-40 -8C-84 -30 -112 0 -96 26 -76 40 -48 30 -34 14zM42 -16C78 -44 112 -24 102 6 86 24 56 20 40 6z" fill="${N}" stroke="${SKY}" stroke-width="9"/><path d="M-54 -20C-58 60 -36 150 6 152 50 150 64 60 54 -22z" fill="${N}" stroke="${SKY}" stroke-width="9"/>
+<path d="M-60 -14C-86 -30 -66 -64 -44 -58 -40 -92 0 -92 6 -70 30 -92 62 -72 54 -48 80 -40 74 -4 50 -8 40 10 18 8 10 -4 -4 12 -28 10 -32 -6 -40 4 -54 0 -60 -14z" fill="${W}"/>
+<path d="M-36 38Q-22 54 -8 40M18 40Q32 54 44 36" fill="none" stroke="${W}" stroke-width="7" stroke-linecap="round"/><path d="M-6 118Q4 126 14 118" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round"/></g>`;
+h+='</g>';
+document.getElementById('g').innerHTML=h;
 </script>
