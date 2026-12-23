@@ -85,6 +85,12 @@ export function newsLabel(news: LifeNews): string {
   return '';
 }
 
+/** The same in a few letters, under a portrait three abreast on a phone (the row on top of the wall tells it whole). */
+export function newsBadge(news: LifeNews): string {
+  if (news.added.length > 0) return `${news.added.length}年ぶん増えた`;
+  return news.resume === undefined ? '' : `${news.resume}歳から続き`;
+}
+
 /** The age a "続きを読む" link should open: where reading stopped, else the first new year. */
 export function nextAge(news: LifeNews): number | undefined {
   return news.resume ?? news.added[0];

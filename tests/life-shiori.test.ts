@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lifeNews, markLife, newsLabel, nextAge, parseLifeShiori } from '../src/lib/life-shiori';
+import { lifeNews, markLife, newsBadge, newsLabel, nextAge, parseLifeShiori } from '../src/lib/life-shiori';
 
 describe('parseLifeShiori', () => {
   it('reads good entries and drops broken ones', () => {
@@ -41,12 +41,14 @@ describe('lifeNews', () => {
     const n = lifeNews(undefined, ages);
     expect(n).toEqual({ added: [] });
     expect(newsLabel(n)).toBe('');
+    expect(newsBadge(n)).toBe('');
     expect(nextAge(n)).toBeUndefined();
   });
   it('lists years added since the last visit and resumes where reading stopped', () => {
     const n = lifeNews({ read: 5, seen: 12, at: 0 }, ages);
     expect(n).toEqual({ added: [13, 14], resume: 7 });
     expect(newsLabel(n)).toBe('前に来たときから 2年ぶん増えました');
+    expect(newsBadge(n)).toBe('2年ぶん増えた');
     expect(nextAge(n)).toBe(7);
   });
   it('opens the first new year when everything else was read, or nothing was', () => {
@@ -56,6 +58,7 @@ describe('lifeNews', () => {
   it('points to the rest when nothing was added', () => {
     const n = lifeNews({ read: 8, seen: 14, at: 0 }, ages);
     expect(newsLabel(n)).toBe('10歳から続きがあります');
+    expect(newsBadge(n)).toBe('10歳から続き');
     expect(newsLabel(lifeNews({ read: 14, seen: 14, at: 0 }, ages))).toBe('');
   });
 });

@@ -300,7 +300,7 @@ const door = MOMENTS.find((m) => m.id === 'shunsetsusen')!;
     }
     if (stored !== undefined) void show(stored, false);
   });
-  import { LIFE_SHIORI_KEY, lifeNews, newsLabel, nextAge, parseLifeShiori } from '../../lib/life-shiori';
+  import { LIFE_SHIORI_KEY, lifeNews, newsBadge, newsLabel, nextAge, parseLifeShiori } from '../../lib/life-shiori';
 
   /** 「前に来たときから2年ぶん増えました」 on the cards, and a 続きから row for returning readers. */
   onPage('lives-shelf', () => {
@@ -324,7 +324,7 @@ const door = MOMENTS.find((m) => m.id === 'shunsetsusen')!;
       if (!label || age === undefined) continue;
       const badge = card.querySelector<HTMLElement>('.life-news');
       if (badge) {
-        badge.textContent = label;
+        badge.textContent = newsBadge(news);
         badge.hidden = false;
       }
       const li = document.createElement('li');
