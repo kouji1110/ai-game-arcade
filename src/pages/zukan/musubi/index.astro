@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import KnotSheet from '../../../components/KnotSheet.astro';
+import KnotTools from '../../../components/KnotTools.astro';
+import ZukanVols from '../../../components/ZukanVols.astro';
+import long from '../../../data/musubi/long.json';
+import { HEAD } from '../../../lib/zukan/himo/stage';
+import { KNOTS, knotCode, knotPath } from '../../../lib/zukan/musubi';
+import { HEAD_GROUND, SCENES } from '../../../lib/zukan/musubi-scenes';
+import { zukanPath } from '../../../lib/zukan/items';
+import { pic } from '../../../lib/pic';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title="マニアック図鑑 結び目" description="ページのいちばん上から、いちばん下まで、1本のひも。蝶結び、インカの数の結び目、自分を結ぶ魚。引くと、しまったり、消えたりする14点。">
+  <div class="zk mu" data-himo style={`--g:${HEAD_GROUND}`}>
+    <section class="mu-block mu-top" data-ground={HEAD_GROUND}>
+      <div class="mu-in">
+        <div class="mu-hello">
+          <ZukanVols at="musubi" />
+          <h1><span class="nw">いちばん下まで、</span><span class="nw">1本です。</span></h1>
+          <p>14点の結び目は、ぜんぶ、この1本のひもに結んであります。黄色いつまみを左へ引くと、しまったり、ほどけたり、裏返ったりします。</p>
+        </div>
+        <div class="mu-left"><div class="mu-sheet" data-long={long.hajime[0]} style={`--high:${HEAD.high}`}><div class="mu-draw"><img {...pic('/zukan/musubi/hajime.webp', 390, 600, 760)} alt="ひもの、はじめの端" width="960" height={Math.round(HEAD.high * 60)} decoding="async" fetchpriority="high" /></div></div><i class="mu-lane is-between is-always" data-lane aria-hidden="true"></i></div>
+      </div>
+    </section>
+    <p class="mu-meter" data-meter hidden aria-hidden="true">たぐったひも<b class="num" data-num>0</b>m</p>
+    {
+      KNOTS.map((k, i) => (
+        <section class="mu-block" style={`--g:${SCENES[k.slug]!.ground}`} data-ground={SCENES[k.slug]!.ground} aria-labelledby={`mu-${k.slug}`}>
+          <div class="mu-in">
+            <div class="mu-left"><KnotSheet item={k} eager={i < 1} />{i < KNOTS.length - 1 && <i class="mu-lane is-between" data-lane aria-hidden="true"></i>}</div>
+            <div class="mu-text">
+              {i < KNOTS.length - 1 && <i class="mu-lane is-beside" data-lane aria-hidden="true"></i>}
+              <a href={knotPath(base, k.slug)} data-new-id={`z:${k.slug}`}>
+                <span class="zk-code num">{knotCode(k)}</span>
+                <b id={`mu-${k.slug}`}>{k.yomi}</b>
+                <span class="zk-name">{k.name}</span>
+                <span class="mu-pitch">{k.pitch}</span>
+                <span class="mu-more">くわしく</span>
+              </a>
+              <KnotTools item={k} />
+            </div>
+          </div>
+        </section>
+      ))
+    }
+    <section class="mu-block mu-end" style={`--g:${SCENES.hashi!.ground}`} data-ground={SCENES.hashi!.ground}>
+      <div class="mu-in">
+        <h2>おしまいです。<br />ここまで、<span class="nw"><b class="num" data-total>10</b>m ありました。</span></h2>
+        <p>太さ8mmのひもとして、このページに見えているぶんを、はかりました。</p>
+        <p class="mu-go"><button type="button" class="btn btn-hi" data-haul>上まで、たぐる</button><a class="btn btn-quiet" href={zukanPath(base)}>宇宙へ行く</a></p>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../../lib/page-life';
+  import { himo } from '../../../scripts/zukan/rope';
+  import { haul } from '../../../scripts/zukan/haul';
+
+  onPage('zukan-musubi', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-himo]');
+    if (!root) return;
+    himo(root, signal);
+    haul(root, signal);
+  });
+</script>
+
+<style is:global>
+  @import '../../../styles/zukan.css';
+  @import '../../../styles/zukan-musubi.css';
+</style>

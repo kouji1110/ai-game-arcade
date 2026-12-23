@@ -64,7 +64,7 @@ export const FIRST_TIMERS: Ref[] = [
   'game:yuki-no-ashiato', 'lab:monty-hall', 'zukan:umi',
   'game:kaiyaku', 'story:teiin-9mei', 'uso:bucho',
   'game:hitori-osouji', 'life:tanpen', 'lab:senkyo',
-  'game:ichiman-nen', 'story:yoku-aru-goshitsumon', 'art:kotatsu-no-mikan',
+  'game:ichiman-nen', 'zukan:musubi', 'story:yoku-aru-goshitsumon', 'art:kotatsu-no-mikan',
   'game:tanuki-ga-tooru', 'zukan:mikuro', 'story:hoshi-hitotsu',
 ];
 

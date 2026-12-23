@@ -25,6 +25,7 @@ const all = [
   '/lab/',
   '/zukan/',
   '/zukan/mikuro/',
+  '/zukan/musubi/',
   '/damashie/',
   ...names('src/pages/lab', '.astro').map((s) => `/lab/${s}/`),
   '/machi/',
@@ -231,6 +232,14 @@ for (const path of paths) {
     const shot = await wide.locator('[data-stage]').screenshot();
     await wide.close();
     html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`, '羊も、荷物も乗ってきます。気になる所でおりられます');
+  } else if (path === '/zukan/musubi/') {
+    // Four grounds side by side, each with its knot
+    const row = await browser.newPage({ viewport: { width: 1200, height: 484 } });
+    await row.goto(site + '/zukan/musubi/');
+    await row.setContent(`<style>body{margin:0;display:flex}img{width:300px;height:484px;object-fit:cover}</style>${['awaji', 'kiipu', 'mitsuba', 'gorudiasu'].map((s) => `<img src="${site}/zukan/musubi/${s}.jpg">`).join('')}`, { waitUntil: 'networkidle' });
+    const shot = await row.screenshot();
+    await row.close();
+    html = mapCard({ title: 'マニアック図鑑 結び目' }, `data:image/png;base64,${shot.toString('base64')}`, '上から下まで、1本のひも。引くと、しまったり、消えたり');
   } else if (path === '/zukan/mikuro/') {
     // You on a hair, and what stands beside you when you are a tenth of a millimetre tall.
     const wide = await browser.newPage({ viewport: { width: 1200, height: 484 }, colorScheme: 'light' });

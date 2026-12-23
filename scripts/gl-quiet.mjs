@@ -15,7 +15,7 @@ import { MICRO } from '../src/lib/zukan/mikuro.ts';
 
 const site = process.env.OG_SITE ?? 'http://localhost:3000';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const LISTS = ['/zukan/', '/zukan/umi/', '/zukan/mikuro/', '/damashie/', '/gallery/', '/'];
+const LISTS = ['/zukan/', '/zukan/umi/', '/zukan/mikuro/', '/zukan/musubi/', '/zukan/musubi/chou/', '/damashie/', '/gallery/', '/'];
 const things = [...ITEMS.map((i) => `/zukan/${i.slug}/`), ...SEA.map((i) => `/zukan/umi/${i.slug}/`), ...MICRO.map((i) => `/zukan/mikuro/${i.slug}/`), ...TRICKS.filter((t) => t.solid).map((t) => `/damashie/${t.slug}/`)];
 const args = process.argv.slice(2);
 const pages = args.length ? args : [...LISTS, ...things];

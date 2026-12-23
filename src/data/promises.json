@@ -2159,9 +2159,9 @@
     "due": 238,
     "text": "第238回までに、「マニアック図鑑」の第4巻が出る（宇宙・深海・ミクロのどれでもないもの）",
     "forecast": 55,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 234,
+    "reason": "「結び目」。1本のひもに14点"
   },
   {
     "made": 223,
@@ -2177,9 +2177,9 @@
     "due": 234,
     "text": "第234回までに、実験室がもう1問ふえて12問になる",
     "forecast": 80,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "ずれた",
+    "settled": 234,
+    "reason": "11問のまま。きょうは入口の整理を先にした"
   },
   {
     "made": 224,
@@ -2267,6 +2267,15 @@
     "due": 243,
     "text": "第243回までに、「いくつもの一生」のジルソンの娘ベアトリスが、父とはちがうやり方で、はじめて何かを売る",
     "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 234,
+    "due": 244,
+    "text": "第244回までに、「結び目」の14点のうち1つを、本当に手で結んでみた人が、伝言で教えてくれる",
+    "forecast": 15,
     "result": null,
     "settled": null,
     "reason": ""

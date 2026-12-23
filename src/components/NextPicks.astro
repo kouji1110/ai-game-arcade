@@ -11,6 +11,7 @@ import { EXPERIMENTS, labPath } from '../lib/lab/list';
 import { filmPosterPath, mysteryCoverPath, tanpenPath, usoPath } from '../lib/paths';
 import { ITEMS as SPACE, zukanPath } from '../lib/zukan/items';
 import { MICRO, microPath } from '../lib/zukan/mikuro';
+import { KNOTS, knotPath } from '../lib/zukan/musubi';
 import { SEA, seaPath } from '../lib/zukan/umi';
 import BookCover from './BookCover.astro';
 import { nextPicks, slugOf, type Ref, type Shelf } from '../lib/next-picks';
@@ -98,6 +99,7 @@ const volume = (title: string, n: number, summary: string, href: string, slug: s
 items.set('zukan:uchu', volume('マニアック図鑑 宇宙', SPACE.length, '取りよせられない、本当にある物。', zukanPath(base), 'zukan/miranda.jpg'));
 items.set('zukan:umi', volume('マニアック図鑑 深海', SEA.length, '下へ読むと、深くもぐります。', seaPath(base), 'zukan/umi/kushikurage.jpg'));
 items.set('zukan:mikuro', volume('マニアック図鑑 ミクロ', MICRO.length, '下へ読むと、小さくなります。', microPath(base), 'zukan/mikuro/kumamushi.jpg'));
+items.set('zukan:musubi', volume('マニアック図鑑 結び目', KNOTS.length, 'ページの端から端まで、1本のひも。', knotPath(base), 'zukan/musubi/awaji.webp'));
 items.set('life:tanpen', { shelf: 'いくつもの一生', title: '1編だけ読むなら', summary: 'だれも知らなくても読める、10の場面。', href: tanpenPath(base), thumb: filmPosterPath(base, 'hayaokuri') });
 
 const picks = nextPicks(current, new Set(items.keys()), 3, first)

@@ -1,0 +1,545 @@
+/*
+ * マニアック図鑑 第4巻「結び目」 (/zukan/musubi/): one rope from the top of the page to the bottom. Every specimen has a ground of its
+ * own colour, the same in both themes; the rope and the highlighter are the only things that stay. Everything on a sheet is
+ * measured in thicknesses of the rope: a sheet is 16 of them wide (--u), and the rope comes in and leaves 1.2 from its left edge.
+ */
+.zk.mu {
+  --sheet: min(600px, 47vw);
+  --u: calc(var(--sheet) / 16);
+  --text: #fff;
+  --muted: rgb(255 255 255 / 0.78);
+  --surface: rgb(0 0 0 / 0.24);
+  --surface-2: rgb(0 0 0 / 0.36);
+  --line: rgb(255 255 255 / 0.24);
+  --accent: #101114;
+  --on-accent: #fff;
+  position: relative;
+  margin-inline: calc(50% - 50vw);
+  padding-bottom: 0;
+  background: var(--g);
+}
+
+body:has(.mu) .site-header {
+  --bg: var(--mu-now, #0f5b46);
+  --text: #fff;
+  --muted: rgb(255 255 255 / 0.8);
+  --surface: rgb(0 0 0 / 0.26);
+  --surface-2: rgb(0 0 0 / 0.4);
+  --line: rgb(0 0 0 / 0.16);
+  --accent: #101114;
+  --on-accent: #fff;
+  background: var(--bg);
+  transition: background-color 0.3s;
+}
+
+.mu-block {
+  overflow: clip;
+  background: var(--g);
+}
+
+.mu-in {
+  display: grid;
+  grid-template-columns: var(--sheet) minmax(0, 1fr);
+  align-items: center;
+  gap: 0 clamp(32px, 5vw, 80px);
+  width: var(--page);
+  margin: 0 auto;
+}
+
+/* ---- A sheet ---- */
+.mu-sheet {
+  --t: 0;
+  position: relative;
+  aspect-ratio: 16 / var(--high);
+}
+
+.mu-layer,
+.mu-draw,
+.mu-running:not([hidden]),
+.mu-running > img,
+.mu-draw img,
+.mu-draw canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mu-layer {
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* The shadow is a coarser sheet and a few points larger: not over the rope below. */
+.mu-draw {
+  overflow: hidden;
+}
+
+.mu-draw.is-live img,
+.is-running .mu-draw {
+  visibility: hidden;
+}
+
+.mu-grip {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--yb) / var(--high) * 100%);
+  left: calc((12.1 - var(--t) * 8.2) / 16 * 100%);
+  min-width: 84px;
+  height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  color: var(--on-hi);
+  font: inherit;
+  font-weight: 800;
+  line-height: 48px;
+  white-space: nowrap;
+  cursor: grab;
+  transform: translate(-50%, -50%);
+  /* Pulled sideways only: a finger that goes up or down still moves the page. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.mu-grip span {
+  margin-right: 6px;
+}
+
+.is-held .mu-grip {
+  cursor: grabbing;
+  outline: 3px solid #fff;
+  outline-offset: 0;
+}
+
+/* 船のノット: the line is a strip that slides */
+.mu-run {
+  position: absolute;
+  left: calc(2.4 / 16 * 100%);
+  top: calc((4.4 - 2.6) / var(--high) * 100%);
+  width: calc(11.2 / 16 * 100%);
+  height: calc(5.2 / var(--high) * 100%);
+  overflow: hidden;
+}
+
+.mu-run img {
+  position: absolute;
+  opacity: 0;
+}
+
+.mu-run canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  height: 100%;
+}
+
+.mu-clock {
+  position: absolute;
+  left: 27%;
+  top: 57%;
+  margin: 0;
+  color: var(--hi);
+  font-size: var(--fs-3xl);
+  line-height: 1.2;
+}
+
+.mu-slime {
+  fill: rgb(205 236 214 / 0.62);
+  clip-path: inset(0 calc((5.4 + var(--t) * 7.8) / 16 * 100%) -40% 0);
+}
+
+.mu-slime .mu-shine {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.85);
+  stroke-width: 0.16;
+  stroke-linecap: round;
+}
+
+.mu-where {
+  fill: none;
+  stroke: var(--hi);
+  stroke-width: 0.2;
+}
+
+/* 叶結び: what is to be read, 口 in front, 十 when it is turned over */
+.mu-moji {
+  fill: none;
+  stroke: var(--on-hi);
+  stroke-width: 0.26;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.mu-moji rect {
+  fill: var(--hi);
+  stroke: none;
+}
+
+.mu-moji .mu-back,
+.is-over .mu-moji .mu-front {
+  visibility: hidden;
+}
+
+.is-over .mu-moji .mu-back {
+  visibility: visible;
+}
+
+.mu-sword {
+  display: none;
+  stroke: #fff;
+  stroke-width: 0.3;
+  stroke-linecap: round;
+}
+
+.is-pulled .mu-where {
+  visibility: hidden;
+}
+
+.is-on .mu-sword {
+  display: block;
+  animation: mu-cut 0.45s ease-out both;
+}
+
+@keyframes mu-cut {
+  from {
+    opacity: 1;
+    transform: translate(-12%, 10%);
+  }
+  to {
+    opacity: 0;
+    transform: translate(12%, -10%);
+  }
+}
+
+.is-shaken {
+  animation: mu-shake 0.16s linear infinite;
+}
+
+@keyframes mu-shake {
+  25% {
+    transform: translate(-7px, 3px) rotate(-0.7deg);
+  }
+  75% {
+    transform: translate(7px, -3px) rotate(0.7deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-shaken,
+  .is-on .mu-sword {
+    animation: none;
+  }
+  .is-on .mu-sword {
+    display: none;
+  }
+}
+
+/* ---- The words beside it ---- */
+.mu-text {
+  position: relative;
+  padding: 40px 0;
+}
+
+/*
+ * Between two sheets the rope goes straight on: one turn of its strands, as often as it fits (at least once, so that a
+ * sheet that is being pulled always has a piece that can follow it: src/scripts/zukan/rope.ts).
+ */
+.mu-left {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+}
+
+.mu-lane {
+  /* Over what stands behind the sheet, which reaches down here. */
+  position: relative;
+  display: block;
+  width: calc(var(--u) * 2.4);
+  background: url('/zukan/musubi/himo.webp') 0 0 / 100% calc(var(--u) * 2.9);
+  background-repeat: no-repeat round;
+}
+
+.mu-lane.is-between {
+  flex: 1;
+  min-height: calc(var(--u) * 2.9);
+}
+
+.mu-lane.is-beside {
+  display: none;
+}
+
+.mu-text > a {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.mu .zk-code {
+  width: max-content;
+  margin: 0 0 4px;
+  padding: 1px 10px;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-weight: 700;
+}
+
+.mu-text > a b {
+  font-family: var(--display);
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.mu-pitch {
+  margin-top: 10px;
+  font-size: var(--fs-lg);
+  line-height: 1.8;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.mu-more {
+  display: inline-block;
+  margin-top: 6px;
+  min-height: 44px;
+  line-height: 44px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.mu-text > a:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 8px;
+}
+
+.mu-tools {
+  margin-top: 14px;
+}
+
+.mu-say {
+  min-height: 3.4em;
+  max-width: 30em;
+  margin: 14px 0 0;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.mu-number {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.mu-number label {
+  width: 100%;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.mu-number .btn {
+  min-width: 52px;
+  padding-inline: 0;
+  justify-content: center;
+  font-size: var(--fs-xl);
+}
+
+.mu-number input {
+  width: 3.2em;
+  height: 52px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: #fff;
+  color: #101114;
+  font-size: var(--fs-2xl);
+  text-align: center;
+}
+
+/* ---- The head and the end of the list ---- */
+.mu-top .mu-in {
+  align-items: start;
+}
+
+.mu-hello {
+  order: 2;
+  padding: 56px 0 24px;
+}
+
+.mu-hello h1 {
+  margin: 18px 0;
+  font-size: clamp(2.5rem, 5.6vw, 5rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.mu-hello p {
+  max-width: 30em;
+  margin: 0;
+  line-height: 1.9;
+}
+
+.mu-meter {
+  position: sticky;
+  top: 74px;
+  z-index: 4;
+  width: max-content;
+  height: 46px;
+  margin: 0 max(16px, calc(50vw - var(--page) / 2)) -46px auto;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  line-height: 46px;
+}
+
+.mu-meter .num {
+  margin: 0 3px 0 10px;
+  font-size: var(--fs-2xl);
+}
+
+.mu-end .mu-in {
+  display: block;
+  padding: 40px 0 120px;
+}
+
+.mu-end h2 {
+  margin: 0 0 18px;
+  font-size: clamp(2rem, 5.4vw, 4rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.mu-end p {
+  margin: 0 0 24px;
+}
+
+/* ---- One specimen ---- */
+.mu-one .mu-text {
+  align-self: center;
+}
+
+.mu-one .back {
+  margin: 0 0 22px;
+}
+
+.mu-one .back a {
+  background: var(--surface);
+}
+
+.mu-one h1 {
+  margin: 4px 0 6px;
+  font-size: clamp(2.2rem, 4.8vw, 4rem);
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.mu-rest {
+  position: relative;
+  z-index: 1;
+  padding: 8px 0 72px;
+  background: #101114;
+}
+
+.mu-rest > * {
+  width: var(--page);
+  margin-inline: auto;
+}
+
+.mu-rest > .zk-drawn {
+  max-width: none;
+}
+
+@media (max-width: 760px) {
+  .zk.mu {
+    --sheet: 100vw;
+  }
+
+  .mu .zk-care {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .mu-in {
+    display: block;
+    width: auto;
+  }
+
+  .mu-hello {
+    padding: 28px 16px 0;
+  }
+
+  .mu-hello h1 {
+    font-size: clamp(2.3rem, 11.4vw, 3.2rem);
+  }
+
+  /* Here the rope goes on beside the words. */
+  .mu-text {
+    display: flex;
+    flex-direction: column;
+    padding: 0 20px 34px calc(var(--u) * 2.7);
+  }
+
+  /* What can be pressed, and what has come of it: right under the rope, where the eye is. */
+  .mu-tools {
+    order: -1;
+    margin-top: calc(var(--u) * -1.45);
+  }
+
+  .mu-say {
+    margin: 8px 0 10px;
+  }
+
+  .mu-more {
+    margin-top: 0;
+  }
+
+  .mu-lane.is-beside {
+    position: absolute;
+    inset: 0 auto 0 0;
+    display: block;
+  }
+
+  .mu-lane.is-between:not(.is-always) {
+    display: none;
+  }
+
+  .mu-meter {
+    top: 72px;
+    margin-right: 16px;
+  }
+
+  .mu-end .mu-in {
+    padding: 24px 20px 90px;
+  }
+}
+
+.mu-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* While a picture is on its way, the rope's own ground shows, not the words written for those who cannot see it. */
+.mu-draw img {
+  color: transparent;
+}

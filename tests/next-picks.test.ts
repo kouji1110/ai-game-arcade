@@ -51,7 +51,7 @@ describe('nextPicks', () => {
         case 'lab': return EXPERIMENTS.some((e) => e.slug === slug);
         case 'trick': return TRICKS.some((t) => t.slug === slug);
         case 'uso': return USO_CASES.some((c) => c.slug === slug);
-        case 'zukan': return ['uchu', 'umi', 'mikuro'].includes(slug);
+        case 'zukan': return ['uchu', 'umi', 'mikuro', 'musubi'].includes(slug);
         case 'life': return slug === 'tanpen';
       }
     };

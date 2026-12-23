@@ -1,0 +1,74 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import NextPicks from '../../../components/NextPicks.astro';
+import KnotSheet from '../../../components/KnotSheet.astro';
+import KnotTools from '../../../components/KnotTools.astro';
+import long from '../../../data/musubi/long.json';
+import { KNOTS, knotCode, knotPath, ropeText, type Knot } from '../../../lib/zukan/musubi';
+import { SCENES } from '../../../lib/zukan/musubi-scenes';
+import { joinBase } from '../../../lib/paths';
+
+export const getStaticPaths = (() => KNOTS.map((item) => ({ params: { slug: item.slug }, props: { item } }))) satisfies GetStaticPaths;
+interface Props {
+  item: Knot;
+}
+const { item } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const at = KNOTS.indexOf(item);
+const [up, down] = [KNOTS[at - 1], KNOTS[at + 1]];
+const { ground } = SCENES[item.slug]!;
+const uses = long[item.slug as keyof typeof long][1]!;
+---
+
+<BaseLayout title={`${item.yomi}（${item.name}）`} description={`${item.pitch} マニアック図鑑 結び目 ${knotCode(item)}。`} image={joinBase(base, `zukan/musubi/${item.slug}.jpg`)}>
+  <article class="zk mu mu-one" data-himo style={`--g:${ground}`} data-ground={ground}>
+    <style is:inline set:html={`body{--mu-now:${ground}}`}></style>
+    <div class="mu-block"><div class="mu-in">
+      <div class="mu-left"><KnotSheet item={item} eager />{down && <i class="mu-lane is-between" data-lane aria-hidden="true"></i>}</div>
+      <div class="mu-text">
+        {down && <i class="mu-lane is-beside" data-lane aria-hidden="true"></i>}
+        <p class="back"><a href={knotPath(base)}>← 第4巻の、はじめへ</a></p>
+        <p class="zk-code num">{knotCode(item)}</p>
+        <h1>{item.yomi}</h1>
+        <p class="zk-name">{item.name}</p>
+        <p class="zk-pitch">{item.pitch}</p>
+        <KnotTools item={item} />
+      </div>
+    </div></div>
+    <div class="mu-rest">
+      <div class="zk-cols">
+        <div class="zk-text">{item.body.map((p) => <p>{p}</p>)}</div>
+        <dl class="zk-spec">
+          {uses > 0 && <div><dt>使うひも（太さ8mmで）</dt><dd>{ropeText(uses)}</dd></div>}
+          {item.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+          <div class="zk-care"><dt>取りあつかい注意</dt><dd>{item.care}</dd></div>
+        </dl>
+      </div>
+      <p class="zk-drawn">
+        絵について：{item.drawn}
+        写真は使わず、ひもの形を計算してかいています。調べた先：{[item.source, ...(item.more ?? [])].map((s, i) => <>{i > 0 && '、'}<a href={s.url} rel="noopener" target="_blank">{s.name}</a></>)}
+      </p>
+      <nav class="zk-turn" aria-label="前と次の品">
+        {up ? <a href={knotPath(base, up.slug)}><small>ひもの、上のほう</small>{up.yomi}</a> : <a href={knotPath(base)}><small>ひもの、上のほう</small>はじめの端</a>}
+        {down ? <a href={knotPath(base, down.slug)}><small>ひもの、下のほう</small>{down.yomi}</a> : <a href={joinBase(base, 'zukan/')}><small>第1巻</small>宇宙へ行く</a>}
+      </nav>
+    </div>
+    <NextPicks current="zukan:musubi" all={{ href: knotPath(base), label: 'この巻をぜんぶ見る' }} />
+  </article>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../../lib/page-life';
+  import { himo } from '../../../scripts/zukan/rope';
+
+  onPage('zukan-knot', (signal) => {
+    const root = document.querySelector<HTMLElement>('.mu-one[data-himo]');
+    if (root) himo(root, signal);
+  });
+</script>
+
+<style is:global>
+  @import '../../../styles/zukan.css';
+  @import '../../../styles/zukan-musubi.css';
+</style>

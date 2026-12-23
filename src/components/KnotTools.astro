@@ -1,0 +1,23 @@
+---
+import type { Knot } from '../lib/zukan/musubi';
+
+/** What can be pressed under a sheet, and what has come of it. */
+interface Props {
+  item: Knot;
+}
+const { item } = Astro.props;
+const { act, slug } = item;
+---
+
+<div class="mu-tools" data-tools={slug}>
+  {act && <button type="button" class="btn" data-act data-on={act.on} data-off={act.off} data-say={act.say} aria-pressed="false">{act.on}</button>}
+  {slug === 'kiipu' && (
+    <div class="mu-number">
+      <label for="mu-n">歳や、好きな数</label>
+      <button type="button" class="btn btn-quiet" data-less aria-label="1つ減らす">−</button>
+      <input id="mu-n" class="num" data-n type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="24" autocomplete="off" />
+      <button type="button" class="btn btn-quiet" data-more aria-label="1つ増やす">＋</button>
+    </div>
+  )}
+  <p class="mu-say" role="status" data-say-line></p>
+</div>

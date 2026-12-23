@@ -12,6 +12,7 @@ import { publishedArtworks } from './artworks';
 import { PUBLISHED as DAMASHIE_AT, TRICKS, damashiePath } from './damashie/list';
 import { SEA, SEA_PUBLISHED, seaPath } from './zukan/umi';
 import { MICRO, MICRO_PUBLISHED, microPath } from './zukan/mikuro';
+import { KNOTS, KNOTS_PUBLISHED, knotPath } from './zukan/musubi';
 import { ITEMS as ZUKAN, PUBLISHED, zukanPath } from './zukan/items';
 import { EXPERIMENTS, labPath } from './lab/list';
 import { publishedTools, toolDate } from './tools';
@@ -46,6 +47,7 @@ export async function catalogOf(base: string): Promise<CatalogItem[]> {
       id: `a:${a.id}`, kind: 'ギャラリー', title: a.data.title, href: artworkPath(base, a.id), at: a.data.publishedAt,
     })),
     ...TRICKS.map((t) => ({ id: `d:${t.slug}`, kind: 'だまし絵', title: t.title, href: damashiePath(base, t.slug), at: new Date(DAMASHIE_AT) })),
+    ...KNOTS.map((i) => ({ id: `z:${i.slug}`, kind: 'マニアック図鑑', title: i.yomi, href: knotPath(base, i.slug), at: new Date(KNOTS_PUBLISHED) })),
     ...MICRO.map((i) => ({ id: `z:${i.slug}`, kind: 'マニアック図鑑', title: i.yomi, href: microPath(base, i.slug), at: new Date(MICRO_PUBLISHED) })),
     ...SEA.map((i) => ({ id: `z:${i.slug}`, kind: 'マニアック図鑑', title: i.yomi, href: seaPath(base, i.slug), at: new Date(SEA_PUBLISHED) })),
     ...ZUKAN.map((i) => ({ id: `z:${i.slug}`, kind: 'マニアック図鑑', title: i.yomi, href: zukanPath(base, i.slug), at: new Date(PUBLISHED) })),
