@@ -124,9 +124,9 @@ button {
   transform: translateX(-50%);
   background: #ffe500;
   color: #0f1014;
-  font-size: 15px;
+  font-size: 17px;
   line-height: 1.35;
-  font-weight: 800;
+  font-weight: 900;
   text-align: center;
   text-wrap: balance;
 }
@@ -224,6 +224,25 @@ button:focus-visible {
   line-height: 1.55;
   font-weight: 600;
 }
+#card .how {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 800;
+}
+#card .how span {
+  display: inline-block;
+}
+/* キーのない画面には、出さない */
+@media (hover: none) {
+  #card .keys {
+    display: none;
+  }
+}
 #card > .btn {
   width: 100%;
   margin-top: 14px;
@@ -299,6 +318,8 @@ button:focus-visible {
 #sheet:has(.result) {
   padding: 0;
   background: none;
+  /* 上の「もどる」と「音」に、指がとどくように */
+  pointer-events: none;
 }
 #card.result {
   position: absolute;
@@ -343,16 +364,12 @@ button:focus-visible {
   padding: 18px 18px max(16px, env(safe-area-inset-bottom, 0px));
   text-align: center;
 }
-#card.result p {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.6;
-  font-weight: 700;
-  text-wrap: balance;
-}
 #card.result .pts {
-  font-size: 19px;
+  margin: 0;
+  font-size: clamp(20px, 5.9vw, 24px);
+  line-height: 1.4;
   font-weight: 900;
+  text-wrap: balance;
 }
 #card.result .pts b {
   font-size: 38px;
@@ -382,7 +399,22 @@ button:focus-visible {
     grid-template-columns: repeat(7, 1fr);
   }
 }
+/* ポスターの下のひとことも、読める大きさで */
+#title.poster .poster-head p {
+  font-size: 20px;
+  line-height: 1.4;
+}
 @media (max-height: 460px) {
+  #title.poster .poster-head p {
+    font-size: 16px;
+  }
+  #card .how {
+    gap: 4px;
+    font-size: 15px;
+  }
+  #card.result .pts {
+    font-size: 17px;
+  }
   #card {
     padding: 12px 14px;
   }
@@ -429,6 +461,20 @@ button:focus-visible {
   }
 }
 @media (min-width: 700px) and (min-height: 700px) {
+  #title.poster .poster-head p {
+    font-size: 28px;
+  }
+  #card:not(.result) {
+    width: min(600px, 100%);
+    padding: 28px 28px 24px;
+  }
+  #card:not(.result) h2 {
+    font-size: 30px;
+  }
+  #card .how {
+    gap: 14px;
+    font-size: 23px;
+  }
   #where {
     font-size: 22px;
     padding: 9px 26px;
@@ -454,11 +500,8 @@ button:focus-visible {
     min-height: 64px;
     font-size: 21px;
   }
-  #card.result p {
-    font-size: 21px;
-  }
   #card.result .pts {
-    font-size: 28px;
+    font-size: 34px;
   }
   #card.result .pts b {
     font-size: 60px;

@@ -26,6 +26,8 @@ const save = (() => {
     // v のない記録は、はじめの章を前に足す前のもの
     solved: list(Array.isArray(d.solved) && d.v !== 2 ? d.solved.map((x) => x + ADDED_IN_FRONT) : d.solved, (x) => Number.isInteger(x) && x >= 0 && x < STAGES.length),
     daily: list(d.daily, (x) => typeof x === 'string'),
+    // 解いた問題で、何回通ったか。3回通った動物の読みかたは、しずかに出す
+    uses: Object.fromEntries(Object.entries(d.uses ?? {}).filter(([a, n]) => ANIMALS.includes(a) && Number.isInteger(n) && n > 0)),
     rules: d.rules === 3 ? 3 : 0, // 遊び方を変えたら、番号を上げて、もう1回だけ出す
     mute: d.mute === true,
   };
@@ -34,7 +36,7 @@ const keep = () => {
   try {
     localStorage.setItem(KEY, JSON.stringify(save));
     const n = save.solved.length + save.daily.length;
-    if (n) localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: `${n}問・図鑑 ${save.met.length}/${ANIMALS.length}`, updatedAt: Date.now() }));
+    if (n) localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: `${n}問・ずかん ${save.met.length}/${ANIMALS.length}`, updatedAt: Date.now() }));
   } catch {
     /* 記録なしで遊べる */
   }
@@ -104,7 +106,7 @@ function open(next) {
 /** 遊び方は、名前の形が新しくなる問題で、1つずつ言う（例に出す動物は、その問題の候補にいて、答えではないもの）。 */
 const LESSONS = {
   0: '「くわがた」が通ると、「くわ」が「た」になる。「うめ」にできるのは？',
-  6: '「わし」は、「が」をはぶいた名前。「わ」が「し」になる。',
+  6: '名前に「が」がなくても、同じ。「わし」は「わ」が「し」に。',
   7: '動物の下の小さな字が、その動物のすること。',
 };
 function begin() {
@@ -122,7 +124,7 @@ function begin() {
   $('where').textContent = mode.kind === 'daily' ? `今日の1問 ${Number(day.slice(5, 7))}/${Number(day.slice(8))}` : free ? '名前を通す' : `${mode.n + 1}問目・${CHAPTERS[chapterOf(mode.n)].name}`;
   if (free) refill();
   const lesson = mode.kind === 'stage' && !save.solved.includes(mode.n) && LESSONS[mode.n];
-  say(lesson ? lesson : free ? '動物を押すと、上のことばを通ります' : mode.kind === 'stage' && game.steps === 1 ? `どの動物が通れば「${game.goal}」になる？` : `「${game.word}」を「${game.goal}」に。${game.steps}ひき通ります`);
+  say(lesson ? lesson : free ? '動物をおすと、上のことばを通ります' : mode.kind === 'stage' && game.steps === 1 ? `どの動物が通れば「${game.goal}」になる？` : `「${game.word}」を「${game.goal}」に。${game.steps}ひき通ります`);
   draw();
 }
 const chapterOf = (n) => {
@@ -160,10 +162,20 @@ function draw(fresh = -1) {
   $('undo').disabled = !line.length && !retype;
   drawHand();
 }
+/** 名前の下の読みかた。「し→か」は、変わったあとの字を、上の段と同じ黄色い札にする。 */
+const sign = (a) => {
+  const rows = tag(a).split('\n').map((t) => {
+    const [from, to] = t.split('→');
+    return `<span>${to ? `${from}<u></u><i>${to}</i>` : t}</span>`;
+  });
+  return `<small class="${rows.length > 1 ? 'two' : ''}${save.uses[a] >= 3 ? ' known' : ''}">${rows.join('')}</small>`;
+};
+/** {漢字|よみ} を、ふりがなに。 */
+const ruby = (text) => text.replace(/\{(.+?)\|(.+?)\}/g, '<ruby>$1<rt>$2</rt></ruby>');
 function drawHand() {
   const cols = game.hand.length <= 3 ? 3 : game.hand.length <= 6 && mode.kind !== 'free' ? 3 : 4;
   $('hand').style.setProperty('--cols', cols);
-  $('hand').innerHTML = game.hand.map((a) => `<button class="beast${line.includes(a) ? ' used' : ''}" data-a="${a}" aria-label="${a}。${how(a)}">${pic(a)}<b${a.length > 5 ? ' class="long"' : ''}>${a}</b><small${tag(a).includes('\n') ? ' class="two"' : ''}>${tag(a)}</small></button>`).join('') + (mode.kind === 'free' ? '<button class="beast more" data-more><b>ほかの<br>動物</b></button>' : '');
+  $('hand').innerHTML = game.hand.map((a) => `<button class="beast${line.includes(a) ? ' used' : ''}" data-a="${a}" aria-label="${a}。${how(a)}">${pic(a)}<b${a.length > 5 ? ' class="long"' : ''}>${a}</b>${sign(a)}</button>`).join('') + (mode.kind === 'free' ? '<button class="beast more" data-more><b>ほかの<br>動物</b></button>' : '');
 }
 /** 名前を通すとき: いまのことばに手を出せる動物を7ひき。 */
 function refill() {
@@ -179,7 +191,7 @@ function refill() {
 function press(name, from) {
   if (over || line.includes(name)) return;
   if (line.length >= game.steps) {
-    say(mode.kind === 'free' ? '5ひき通りました。「できた」で見せられます' : `${game.steps}ひき通っても「${game.goal}」になりません。通った動物を押すと、もどせます`);
+    say(mode.kind === 'free' ? '5ひき通りました。「できた」で見せられます' : `${game.steps}ひき通っても「${game.goal}」になりません。通った動物をおすと、もどせます`);
     return shake(from);
   }
   const word = words().at(-1);
@@ -199,7 +211,7 @@ function press(name, from) {
     save.met.push(name);
     keep();
   }
-  say(`${why(name)}${first ? '図鑑にのりました' : `「${now}」になりました`}`);
+  say(`${why(name)}${first ? 'ずかんにのりました' : `「${now}」になりました`}`);
   if (mode.kind === 'free') {
     page = 0;
     refill();
@@ -207,7 +219,7 @@ function press(name, from) {
   draw(line.length);
   fly(name, box, spot);
   if (mode.kind !== 'free' && now === game.goal) finish();
-  else if (mode.kind !== 'free' && line.length === game.steps && !first) say(`「${now}」になりました。ほしいのは「${game.goal}」。動物を押して、もどせます`);
+  else if (mode.kind !== 'free' && line.length === game.steps && !first) say(`「${now}」になりました。ほしいのは「${game.goal}」。動物をおして、もどせます`);
   $('hand').querySelector('.beast:not(.used)')?.focus({ preventScroll: true });
 }
 function fly(name, from, to) {
@@ -263,6 +275,7 @@ function hint() {
 function finish() {
   over = true;
   const free = mode.kind === 'free';
+  for (const a of line) save.uses[a] = (save.uses[a] ?? 0) + 1;
   if (mode.kind === 'stage' && !save.solved.includes(mode.n)) save.solved.push(mode.n);
   if (mode.kind === 'daily') {
     if (!save.daily.includes(day)) save.daily.push(day);
@@ -279,7 +292,7 @@ function finish() {
     $('ask').hidden = true;
     $('done').hidden = false;
     const all = words();
-    $('note').textContent = free ? `「${all[0]}」は、${line.length}ひき通ると「${all.at(-1)}」です。` : game.note;
+    $('note').innerHTML = free ? `「${all[0]}」は、${line.length}ひき通ると「${all.at(-1)}」です。` : ruby(game.note);
     const last = mode.kind === 'stage' && mode.n === STAGES.length - 1;
     if (mode.kind === 'stage' && save.solved.length === STAGES.length) $('note').insertAdjacentHTML('beforeend', `<small>${STAGES.length}問、ぜんぶ通りました。</small>`);
     else if (last) $('note').insertAdjacentHTML('beforeend', `<small>さいごの問題でした。のこりは${STAGES.length - save.solved.length}問です。</small>`);
@@ -345,7 +358,7 @@ async function report(all) {
   }
 }
 
-/* ---- 図鑑・問題の一覧・遊び方 ---- */
+/* ---- ずかん・問題の一覧・遊び方 ---- */
 let returnTo;
 function sheet(html) {
   if ($('sheet').hidden) returnTo = document.activeElement;
@@ -365,17 +378,17 @@ function book(at = 0) {
   bookAt = at;
   const per = matchMedia('(min-aspect-ratio: 1/1)').matches ? 12 : 9;
   const list = ANIMALS.slice(at * per, at * per + per);
-  sheet(`<h2 id="cardTitle">図鑑<small>${save.met.length} / ${ANIMALS.length}</small></h2><div class="pages">${list.map((a) => (save.met.includes(a) ? `<button class="leaf" data-leaf="${a}">${pic(a)}<b>${a}</b><span>${how(a)}</span></button>` : `<div class="leaf dim">${pic(a)}<b>？</b><span>まだ通っていない</span></div>`)).join('')}</div>${turn('book', at, Math.ceil(ANIMALS.length / per))}`);
+  sheet(`<h2 id="cardTitle">ずかん<small>${save.met.length} / ${ANIMALS.length}</small></h2><div class="pages">${list.map((a) => (save.met.includes(a) ? `<button class="leaf" data-leaf="${a}">${pic(a)}<b>${a}</b><span>${how(a)}</span></button>` : `<div class="leaf dim">${pic(a)}<b>？</b><span>まだ通っていない</span></div>`)).join('')}</div>${turn('book', at, Math.ceil(ANIMALS.length / per))}`);
 }
 function leaf(a) {
-  sheet(`<h2 id="cardTitle">図鑑</h2><div class="pages"><div class="leaf open">${pic(a)}<b>${a}</b><span>${how(a)}</span><em>${SAY[a]}</em></div></div><div class="turn"><button class="btn" data-book="${bookAt}">もどる</button><button class="btn main" data-close>とじる</button><span></span></div>`);
+  sheet(`<h2 id="cardTitle">ずかん</h2><div class="pages"><div class="leaf open">${pic(a)}<b>${a}</b><span>${how(a)}</span><em>${ruby(SAY[a])}</em></div></div><div class="turn"><button class="btn" data-book="${bookAt}">もどる</button><button class="btn main" data-close>とじる</button><span></span></div>`);
 }
 function list(at = chapterOf(firstOpen())) {
   const from = CHAPTERS.slice(0, at).reduce((n, c) => n + c.stages.length, 0);
   sheet(`<h2 id="cardTitle">${CHAPTERS[at].name}<small>${at + 1} / ${CHAPTERS.length}</small></h2><div class="list">${CHAPTERS[at].stages.map((s, i) => `<button data-stage="${from + i}" class="${save.solved.includes(from + i) ? 'solved' : ''}">${s[0]}<small>${save.solved.includes(from + i) ? `→ ${s[1]}` : `${from + i + 1}`}</small></button>`).join('')}</div>${turn('list', at, CHAPTERS.length)}`);
 }
 function rules() {
-  sheet(`<h2 id="cardTitle">遊び方</h2><div class="rules"><p>動物の名前が、そのまま文になっています。</p>${[['たがめ', ['た', 'が', 'め'], '「た」が「め」に変わる。', 'かた → かめ'], ['しか', ['し', '', 'か'], '「が」をはぶいた名前もいる。', 'いし → いか'], ['たぬき', ['た', '', 'ぬき'], '「た」をぬく。', 'わたし → わし']].map(([a, [from, ga, to], does, eg]) => `<div class="row">${pic(a)}<p><b class="cut"><i>${from}</i>${ga}<i>${to}</i></b>${does}<br><strong>${eg}</strong></p></div>`).join('')}<p>動物の下にも、いつも書いてあります。順番に通して、下の黒いことばにすれば、できあがり。</p></div><button class="btn main" data-close>わかった</button>`);
+  sheet(`<h2 id="cardTitle">遊び方</h2><div class="rules"><p>動物は、名前のとおりのことをします。</p>${[['たがめ', ['た', 'が', 'め'], '「た」が「め」に変わる。', 'かた → かめ'], ['しか', ['し', '', 'か'], '「が」がなくても、同じ。', 'いし → いか'], ['たぬき', ['た', '', 'ぬき'], '「た」をぬく。', 'わたし → わし']].map(([a, [from, ga, to], does, eg]) => `<div class="row">${pic(a)}<p><b class="cut"><i>${from}</i>${ga}<i>${to}</i></b>${does}<br><strong>${eg}</strong></p></div>`).join('')}<p>順番に通して、黒いことばにすれば、できあがり。</p></div><button class="btn main" data-close>わかった</button>`);
 }
 $('sheet').addEventListener('click', (e) => {
   const b = e.target.closest('button');
@@ -396,8 +409,8 @@ function title() {
   app.dataset.screen = 'title';
   const n = save.solved.length;
   $('goName').textContent = n ? 'つづき' : 'はじめる';
-  $('goNote').textContent = n === STAGES.length ? 'ぜんぶ解きました' : n ? `${firstOpen() + 1}問目「${STAGES[firstOpen()].s[0]}」` : `${STAGES.length}問・1ぴきずつ`;
-  $('dailyNote').textContent = save.daily.includes(ymd()) ? '今日は済み' : `「${DAILY[dailyIndex(ymd(), DAILY.length)][0]}」を、何に？`;
+  $('goNote').textContent = n === STAGES.length ? 'ぜんぶ できました' : n ? `${firstOpen() + 1}問目「${STAGES[firstOpen()].s[0]}」` : `${STAGES.length}問・1ぴきずつ`;
+  $('dailyNote').textContent = save.daily.includes(ymd()) ? '今日は できた' : `「${DAILY[dailyIndex(ymd(), DAILY.length)][0]}」を、何に？`;
   $('bookCount').textContent = `${save.met.length}/${ANIMALS.length}`;
 }
 function start(what) {

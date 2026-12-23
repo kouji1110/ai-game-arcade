@@ -13,6 +13,7 @@
 <body>
 <canvas id="c" aria-label="雪の積もった町かどを、真上から見た絵。日が動き、日なたの雪からとけていく"></canvas>
 <script src="town.js"></script>
+<script src="lands.js"></script>
 <script>
 (() => {
   'use strict';
@@ -22,13 +23,15 @@
   const SEED = Number.isInteger(n) && n >= 1 && n <= 9999 ? n : 1 + Math.floor(Math.random() * 9999);
   const random = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const r = random(SEED * 7919 + 31), live = random(SEED + 5);
-  const { M, KEY, plan, cast } = window.TOWN;
+  const { KEY, cast, ink, box, dot, shape } = window.TOWN;
   const LAT = 26 + r() * 18; // from Okinawa to Hokkaido
-  const town = plan(r, W, H);
+  const town = window.LANDS[(SEED - 1) % window.LANDS.length](r, W, H), M = town.M; // a number is a piece of land
   const canvas = document.getElementById('c');
   canvas.width = W; canvas.height = H;
+  canvas.setAttribute('aria-label', `雪の積もった${town.name}を、真上から見た絵。日が動き、日なたの雪からとけていく`);
   const ctx = canvas.getContext('2d');
   const sheet = (w = W, h = H) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: w < W })]; };
+  const outline = (c, p) => { p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); };
 
   // ---------- the sun on the shortest day ----------
   const rad = Math.PI / 180, dec = -23.44 * rad, lat = LAT * rad;
@@ -45,11 +48,12 @@
 
   // ---------- when the snow goes, for every spot ----------
   // The day is walked through once in steps. A spot that lies in the sun long enough for its depth is bare from then on.
-  const SW = 480, SH = 360, K = SW / W, STEPS = 60;
+  const SW = 480, SH = 360, K = SW / W, STEPS = 48;
   const noise = (() => {
     const grid = (n2) => Float32Array.from({ length: (n2 + 1) * (n2 + 1) }, () => r()), A = grid(60), B = grid(200);
     const at = (g, m, x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = g[j * (m + 1) + i], b = g[j * (m + 1) + i + 1], c = g[(j + 1) * (m + 1) + i], d = g[(j + 1) * (m + 1) + i + 1]; return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
-    return (x, y) => 0.62 * at(A, 60, (x / SW) * 40, (y / SW) * 40) + 0.38 * at(B, 200, (x / SW) * 150, (y / SW) * 150);
+    const all = new Float32Array(SW * SH); for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) all[y * SW + x] = 0.62 * at(A, 60, (x / SW) * 40, (y / SW) * 40) + 0.38 * at(B, 200, (x / SW) * 150, (y / SW) * 150);
+    return all;
   })();
   /**
    * A wall in the sun, and a trunk, melt the snow before them as well: they throw light back and give off heat, so in a real
@@ -58,7 +62,7 @@
    */
   function warmth() {
     const back = 0.55 * 2, faces = [], sum = new Float32Array(SW * SH), lie = (u) => u / Math.hypot(1, u);
-    const face = (x0, y0, x1, y1, nx, ny, h) => faces.push({ nx, ny, foot: [0.1, 0.3, 0.5, 0.7, 0.9].map((k) => [5, 46].map((o) => [x0 + (x1 - x0) * k + nx * o, y0 + (y1 - y0) * k + ny * o])), spots: (() => {
+    const face = (x0, y0, x1, y1, nx, ny, h) => {
       const list = [], far = Math.min(4, h * 1.4) * M, l = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / l, uy = (y1 - y0) / l;
       for (let v = 0.5 / K; v < far; v += 1 / K) for (let u = -far; u < l + far; u += 1 / K) {
         const x = Math.floor((x0 + ux * u + nx * v) * K), y = Math.floor((y0 + uy * u + ny * v) * K);
@@ -66,11 +70,14 @@
         const d = v / M, along = 0.5 * (lie(u / v) + lie((l - u) / v)), w = back * 0.5 * (1 - d / Math.hypot(d, h)) * along * Math.min(1, (far - v) / (0.4 * far));
         if (w > 0.004) list.push(y * SW + x, w);
       }
-      return list;
-    })() });
-    for (const t of town.things) if (t.kind === 'house' || t.kind === 'flat') { const h = t.kind === 'flat' ? 6.4 : 4.6, { x, y, w, d } = t; face(x, y + d, x + w, y + d, 0, 1, h); face(x, y, x, y + d, -1, 0, h); face(x + w, y, x + w, y + d, 1, 0, h); }
+      faces.push({ nx, ny, spots: list, foot: [0.1, 0.3, 0.5, 0.7, 0.9].map((k) => [5, 1.8 * M].map((o) => [x0 + (x1 - x0) * k + nx * o, y0 + (y1 - y0) * k + ny * o])) });
+    };
+    for (const t of town.roofs) if (t.h) { // every wall that does not look north
+      let area = 0; t.p.forEach(([x, y], i) => { const [u, v] = t.p[(i + 1) % t.p.length]; area += x * v - u * y; });
+      t.p.forEach(([x, y], i) => { const [u, v] = t.p[(i + 1) % t.p.length], l = Math.hypot(u - x, v - y), s = Math.sign(area) / l, nx = (v - y) * s, ny = -(u - x) * s; if (ny > -0.3 && l > 12) face(x, y, u, v, nx, ny, t.kind === 'flat' ? t.h : 4.6); });
+    }
     const rings = [];
-    for (const t of town.things) if (t.kind === 'tree' || t.kind === 'pole') { const a = t.kind === 'tree' ? 9 : 4.5; for (let y = -5 * a; y <= 5 * a; y += 1 / K) for (let x = -5 * a; x <= 5 * a; x += 1 / K) { const d = Math.max(a, Math.hypot(x, y)), px = Math.floor((t.x + x) * K), py = Math.floor((t.y + y) * K); if (d < 5 * a && px >= 0 && py >= 0 && px < SW && py < SH) rings.push(py * SW + px, back * 0.5 * (a / d) * (1 - d / (5 * a))); } }
+    for (const [tx, ty, a] of town.stems) for (let y = -5 * a; y <= 5 * a; y += 1 / K) for (let x = -5 * a; x <= 5 * a; x += 1 / K) { const d = Math.max(a, Math.hypot(x, y)), px = Math.floor((tx + x) * K), py = Math.floor((ty + y) * K); if (d < 5 * a && px >= 0 && py >= 0 && px < SW && py < SH) rings.push(py * SW + px, back * 0.5 * (a / d) * (1 - d / (5 * a))); }
     /** For an hour: what every spot gets on top of the sun itself, measured in the sun on open ground. */
     return (s, shade) => {
       sum.fill(0);
@@ -78,7 +85,7 @@
       for (const f of faces) {
         const on = (-(s.vx * f.nx + s.vy * f.ny) / l / tan); if (on <= 0) continue; // the sun on an upright face against the sun on the ground
         let open = 0; // a low bush shades the foot of the wall only, so the spot beyond it counts as well
-        for (const two of f.foot) open += Math.max(...two.map(([x, y]) => { const px = Math.floor(x * K), py = Math.floor(y * K); return px < 0 || py < 0 || px >= SW || py >= SH ? 0.5 : 1 - shade[(py * SW + px) * 4 + 3] / 255; }));
+        for (const two of f.foot) open += Math.max(...two.map(([x, y]) => { const px = Math.floor(x * K), py = Math.floor(y * K); return px < 0 || py < 0 || px >= SW || py >= SH ? 0.5 : 1 - (shade[py * SW + px] >>> 24) / 255; }));
         const g2 = Math.min(3, on) * (open / f.foot.length); if (g2 > 0) for (let i = 0; i < f.spots.length; i += 2) sum[f.spots[i]] += f.spots[i + 1] * g2;
       }
       const g3 = Math.min(3, 1 / tan) * 0.6; for (let i = 0; i < rings.length; i += 2) sum[rings[i]] += rings[i + 1] * g3;
@@ -89,99 +96,80 @@
   const sunlight = new Float32Array(SW * SH);
   {
     const [, m] = sheet(SW, SH), deep = new Float32Array(SW * SH);
-    for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) { const Y = y / K; deep[y * SW + x] = (Y > town.road && Y < town.road + 118 ? 0.2 : 0.27) + 0.22 * noise(x, y); }
+    for (let y = 0, p = 0; y < SH; y++) for (let x = 0; x < SW; x++, p++) deep[p] = (town.thin ? town.thin(x / K, y / K) : 0.27) + 0.22 * noise[p];
     const near = warmth();
     let whole = 0; for (let i = 0; i < STEPS; i++) whole += Math.sin(sun(FROM + ((i + 0.5) / STEPS) * (TO - FROM)).alt);
     for (let i = 0; i < STEPS; i++) {
       const s = sun(FROM + ((i + 0.5) / STEPS) * (TO - FROM)), gain = Math.sin(s.alt) / whole;
-      m.setTransform(1, 0, 0, 1, 0, 0); m.clearRect(0, 0, SW, SH); m.setTransform(K, 0, 0, K, 0, 0); m.fillStyle = '#000'; cast(m, town.solids, s.vx, s.vy);
-      const a = m.getImageData(0, 0, SW, SH).data;
+      m.setTransform(1, 0, 0, 1, 0, 0); m.clearRect(0, 0, SW, SH); m.setTransform(K, 0, 0, K, 0, 0); m.fillStyle = '#000'; cast(m, town.solids, s.vx, s.vy, 0, 12);
+      const a = new Uint32Array(m.getImageData(0, 0, SW, SH).data.buffer); // black on nothing: only how much it covers matters, the top eight bits
       const more = near(s, a);
-      for (let p = 0; p < sunlight.length; p++) { const before = sunlight[p], now = gain * (1 - a[p * 4 + 3] / 255 + more[p]); sunlight[p] = before + now; if (before <= deep[p] && sunlight[p] > deep[p]) bare[p] = (i + (deep[p] - before) / Math.max(1e-6, now)) / STEPS; }
+      for (let p = 0; p < sunlight.length; p++) { const before = sunlight[p], now = gain * (1 - (a[p] >>> 24) / 255 + more[p]); sunlight[p] = before + now; if (before <= deep[p] && sunlight[p] > deep[p]) bare[p] = (i + (deep[p] - before) / Math.max(1e-6, now)) / STEPS; }
     }
+    // open water keeps no snow at all
+    if (town.wet) { m.setTransform(1, 0, 0, 1, 0, 0); m.clearRect(0, 0, SW, SH); m.setTransform(K, 0, 0, K, 0, 0); m.beginPath(); town.wet(m); if (town.wetWidth) { m.lineWidth = town.wetWidth; m.strokeStyle = '#000'; m.stroke(); } else { m.fillStyle = '#000'; m.fill(); } const a = m.getImageData(0, 0, SW, SH).data; for (let p = 0; p < bare.length; p++) if (a[p * 4 + 3] > 127) bare[p] = -1; }
     // roofs: the side that leans south lies open to the sun, the other hardly sees it
-    for (const t of town.things) if (t.kind === 'house' || t.kind === 'flat') for (let o = t.kind === 'house' ? 9 : 0, y = Math.max(0, Math.floor((t.y - o) * K)); y < Math.min(SH, (t.y + t.d + o) * K); y++) for (let x = Math.max(0, Math.floor((t.x - o) * K)); x < Math.min(SW, (t.x + t.w + o) * K); x++) {
-      const south = t.kind === 'flat' ? 0 : t.lie === 'x' ? (y / K - t.y) / t.d - 0.5 : 0, e = noise(x + 90, y + 40);
-      bare[y * SW + x] = t.kind === 'flat' ? 0.72 + 0.9 * (e - 0.4) : t.lie !== 'x' ? 0.42 + 0.7 * (e - 0.3) : south > 0 ? 0.16 + 0.3 * e - 0.1 * south : 1.1 + e;
+    const within = (p, x, y) => { let on = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > y !== p[j][1] > y && x < ((p[j][0] - p[i][0]) * (y - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) on = !on; return on; };
+    for (const t of town.roofs) {
+      const o = t.eave ?? 0, xs = t.p.map((v) => v[0]), ys = t.p.map((v) => v[1]), x0 = Math.min(...xs) - o, x1 = Math.max(...xs) + o, y0 = Math.min(...ys) - o, y1 = Math.max(...ys) + o;
+      for (let y = Math.max(0, Math.floor(y0 * K)); y < Math.min(SH, y1 * K); y++) for (let x = Math.max(0, Math.floor(x0 * K)); x < Math.min(SW, x1 * K); x++) {
+        const e = noise[Math.min(SH - 1, y + 40) * SW + ((x + 90) % SW)];
+        if (t.kind === 'flat') { if (t.p.length === 4 || within(t.p, x / K, y / K)) bare[y * SW + x] = t.melt + 0.9 * (e - 0.4); continue; }
+        const south = t.lie === 'x' ? (y / K - t.y) / t.d - 0.5 : 0;
+        bare[y * SW + x] = t.lie !== 'x' ? 0.42 + 0.7 * (e - 0.3) : south > 0 ? 0.16 + 0.3 * e - 0.1 * south : 1.1 + e;
+      }
     }
   }
-  const sunAt = (x, y) => sunlight[Math.floor(Math.max(0, Math.min(H - 1, y)) * K) * SW + Math.floor(Math.max(0, Math.min(W - 1, x)) * K)];
+  const spot = (x, y) => Math.floor(Math.max(0, Math.min(H - 1, y)) * K) * SW + Math.floor(Math.max(0, Math.min(W - 1, x)) * K);
 
-  // two snowmen in the open lot, one where the sun stays longest and one where it hardly comes
-  const spots = [];
-  for (let i = 0; i < 260; i++) { const x = town.park.x + 34 + r() * (town.park.w - 68), y = 96 + r() * (town.road - 190); if (town.things.every((t) => t.kind === 'house' ? x < t.x - 26 || x > t.x + t.w + 26 || y < t.y - 26 || y > t.y + t.d + 26 : Math.hypot(t.x + (t.kind === 'bench' ? 39 : 0) - x, t.y - y) > (t.kind === 'tree' ? 118 : t.kind === 'bench' ? 82 : 46))) spots.push([x, y, sunAt(x, y)]); }
+  // two snowmen, one where the sun stays longest and one where it hardly comes
+  const SIZE = 1.32 * Math.max(0.62, M / 26), spots = [];
+  for (let i = 0; i < 300; i++) { const [ax, ay, aw, ah] = town.yard, x = ax + r() * aw, y = ay + r() * ah; if (bare[spot(x, y)] >= 0 && town.keep.every(([u, v, q2]) => Math.hypot(u - x, v - y) > q2) && town.roofs.every((t) => { const xs = t.p.map((v) => v[0]), ys = t.p.map((v) => v[1]), o = 30 * SIZE; return x < Math.min(...xs) - o || x > Math.max(...xs) + o || y < Math.min(...ys) - o || y > Math.max(...ys) + o; })) spots.push([x, y, sunlight[spot(x, y)]]); }
   spots.sort((a, b) => a[2] - b[2]);
-  const men = spots.length > 2 ? [spots[Math.floor(spots.length * 0.03)], spots[Math.floor(spots.length * 0.97)]].map(([x, y, s], i) => ({ x, y, s, hat: ['#c9442f', '#3f7a86'][i], turn: r() * 0.8 - 0.4 })) : [];
+  const cold = spots[Math.floor(spots.length * 0.03)], warmest = spots.filter(([x, y]) => Math.hypot(x - cold[0], y - cold[1]) > 110 * SIZE).slice(-3)[0];
+  const men = warmest ? [cold, warmest].map(([x, y, s], i) => ({ x, y, s, hat: ['#c9442f', '#3f7a86'][i], turn: r() * 0.8 - 0.4 })) : [];
 
   const steps = [];
-  for (const m of men) { const h = town.things[0], x0 = h.x + h.w * 0.62 + 10, y0 = h.y + h.d + 24, x1 = town.park.x + 60, y1 = town.road - 44; const way = [[x0, y0], [x0 + 20, y1], [x1, y1], [m.x - 20, m.y + 26]]; let side = 1; for (let i = 0; i < 3; i++) { const [a, b] = way[i], [c, d] = way[i + 1], l = Math.hypot(c - a, d - b); for (let k = 0; k < l; k += 15) { side = -side; steps.push([a + ((c - a) * k) / l + (side * 4 * (d - b)) / l + r() * 3, b + ((d - b) * k) / l - (side * 4 * (c - a)) / l + r() * 3, Math.atan2(d - b, c - a)]); } } }
+  for (const m of men) { const [x0, y0, ...on] = town.door, way = [[x0, y0], ...on, [m.x - 20, m.y + 26]], f = Math.max(0.6, M / 26); let side = 1; for (let i = 0; i + 1 < way.length; i++) { const [a, b] = way[i], [c, d] = way[i + 1], l = Math.hypot(c - a, d - b) || 1; for (let k = 0; k < l; k += 15 * f) { side = -side; steps.push([a + ((c - a) * k) / l + (side * 4 * f * (d - b)) / l + r() * 3 * f, b + ((d - b) * k) / l - (side * 4 * f * (c - a)) / l + r() * 3 * f, Math.atan2(d - b, c - a), f]); } } }
 
-  // ---------- the ground without snow ----------
+  // ---------- the ground without snow, and what stands on it ----------
   const [ground, g] = sheet();
-  const ink = (c, w = 2) => { c.strokeStyle = KEY; c.lineWidth = w; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke(); };
-  const box = (c, x, y, w, h, color, line = 2, rad2 = 0) => { c.beginPath(); if (rad2) c.roundRect(x, y, w, h, rad2); else c.rect(x, y, w, h); c.fillStyle = color; c.fill(); if (line) ink(c, line); };
   {
-    const R = town.road;
-    g.fillStyle = '#8f7a58'; g.fillRect(0, 0, W, H);
-    for (let i = 0; i < 5200; i++) { const x = r() * W, y = r() * H; g.strokeStyle = ['#6f7a44', '#87904f', '#a79a5e', '#6b5a40', '#b8a878'][i % 5]; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + r() * 5 - 2.5, y - 3 - r() * 5); g.stroke(); }
-    // a path of flat stones to every door
-    for (const t of town.things) if (t.kind === 'house' && t.y < R) for (let y = t.y + t.d + 10; y < R - 8; y += 27) { g.beginPath(); g.ellipse(t.x + t.w * 0.62 + (r() - 0.5) * 8, y + 8, 17, 11, r() * 0.6, 0, 7); g.fillStyle = r() < 0.5 ? '#b3aca0' : '#a39c92'; g.fill(); ink(g, 1.6); }
-    // the open lot is trodden earth
-    for (let i = 0; i < 90; i++) { const x = town.park.x + 60 + r() * (town.park.w - 120), y = 40 + r() * (R - 90), s = 40 + r() * 60, e = g.createRadialGradient(x, y, 0, x, y, s); e.addColorStop(0, 'rgba(204,172,124,.2)'); e.addColorStop(1, 'rgba(204,172,124,0)'); g.fillStyle = e; g.fillRect(x - s, y - s, s * 2, s * 2); }
-    for (let i = 0; i < 260; i++) { const x = r() * W, y = r() * (R - 30); g.fillStyle = ['#b5612e', '#d39a3c', '#8a5a34', '#c8b48a'][i % 4]; g.beginPath(); g.ellipse(x, y, 3.4, 2, r() * 3, 0, 7); g.fill(); }
-    // road and pavements
-    for (const y of [R - 26, R + 118]) { box(g, -10, y, W + 20, 26, '#b9b4aa', 2); g.strokeStyle = 'rgba(42,38,48,.35)'; g.lineWidth = 1.4; g.beginPath(); for (let x = 0; x < W; x += 34) { g.moveTo(x, y); g.lineTo(x, y + 26); } g.stroke(); }
-    box(g, -10, R, W + 20, 118, '#5b5f68', 2);
-    for (let i = 0; i < 2600; i++) { g.fillStyle = i % 2 ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.12)'; g.fillRect(r() * W, R + 2 + r() * 114, 2, 2); }
-    g.fillStyle = '#e9e6dc'; for (let x = 20; x < W; x += 96) g.fillRect(x, R + 57, 50, 5);
-    const zx = town.park.x + town.park.w * 0.36; for (let k = 0; k < 6; k++) g.fillRect(zx + k * 21, R + 8, 12, 102);
-    g.beginPath(); g.arc(zx - 90, R + 84, 15, 0, 7); g.fillStyle = '#7d8088'; g.fill(); ink(g, 2); g.strokeStyle = 'rgba(42,38,48,.6)'; for (let k = 5; k < 14; k += 4) { g.beginPath(); g.arc(zx - 90, R + 84, k, 0, 7); g.stroke(); }
+    const [base, blades] = town.ground; g.fillStyle = base; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 5200; i++) { const x = r() * W, y = r() * H; g.strokeStyle = blades[i % 5]; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + r() * 5 - 2.5, y - 3 - r() * 5); g.stroke(); }
+    const late = town.paint.map((f) => f); for (const f of late) f(g);
     // roofs, with their own light side and dark side
-    for (const t of town.things) {
-      if (t.kind === 'flat') { box(g, t.x, t.y, t.w, t.d, '#a8a59c', 2.6); box(g, t.x + 10, t.y + 10, t.w - 20, t.d, '#97948b', 1.6); box(g, t.x + 30, t.y + 24, 40, 30, '#c9c6bc', 1.8); continue; }
-      if (t.kind !== 'house') continue;
-      const [light, dark] = t.colors, eave = 9;
+    for (const t of town.roofs) {
+      if (t.kind === 'flat') { shape(g, t.p, t.color, 2.6); if (t.edge) { g.save(); g.beginPath(); outline(g, t.p); g.clip(); g.beginPath(); outline(g, t.p); g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = t.edge * 2; g.stroke(); g.restore(); } t.top?.(g); continue; }
+      const [light, dark] = t.colors, eave = t.eave, tile = Math.max(9, 12 * Math.sqrt(M / 26));
       g.save(); g.beginPath(); g.rect(t.x - eave, t.y - eave, t.w + 2 * eave, t.d + 2 * eave); g.fillStyle = light; g.fill(); ink(g, 3); g.clip();
       if (t.lie === 'x') { g.fillStyle = dark; g.fillRect(t.x - eave, t.y - eave, t.w + 2 * eave, t.d / 2 + eave); } else { g.fillStyle = dark; g.fillRect(t.x + t.w / 2, t.y - eave, t.w / 2 + eave, t.d + 2 * eave); }
       g.strokeStyle = 'rgba(20,18,28,.36)'; g.lineWidth = 1.4; g.beginPath();
-      if (t.lie === 'x') for (let row = 0; row * 12 < t.d + 2 * eave; row++) for (let x = t.x - eave - (row % 2) * 8; x < t.x + t.w + eave; x += 16) { const y = t.y - eave + row * 12; g.moveTo(x, y); g.quadraticCurveTo(x + 8, y + 7, x + 16, y); }
-      else for (let row = 0; row * 12 < t.w + 2 * eave; row++) for (let y = t.y - eave - (row % 2) * 8; y < t.y + t.d + eave; y += 16) { const x = t.x - eave + row * 12; g.moveTo(x, y); g.quadraticCurveTo(x + 7, y + 8, x, y + 16); }
+      if (t.lie === 'x') for (let row = 0; row * tile < t.d + 2 * eave; row++) for (let x = t.x - eave - (row % 2) * 8; x < t.x + t.w + eave; x += 16) { const y = t.y - eave + row * tile; g.moveTo(x, y); g.quadraticCurveTo(x + 8, y + 7, x + 16, y); }
+      else for (let row = 0; row * tile < t.w + 2 * eave; row++) for (let y = t.y - eave - (row % 2) * 8; y < t.y + t.d + eave; y += 16) { const x = t.x - eave + row * tile; g.moveTo(x, y); g.quadraticCurveTo(x + 7, y + 8, x, y + 16); }
       g.stroke(); g.restore();
       if (t.lie === 'x') box(g, t.x - eave - 3, t.y + t.d / 2 - 4, t.w + 2 * eave + 6, 8, light, 2, 3); else box(g, t.x + t.w / 2 - 4, t.y - eave - 3, 8, t.d + 2 * eave + 6, light, 2, 3);
-      if (t.y < R) { const cx = t.x + 34; box(g, cx, t.y + t.d * 0.68, 46, 28, '#1f3a5c', 1.8); g.strokeStyle = 'rgba(180,210,235,.55)'; g.lineWidth = 1; g.beginPath(); for (let k = 1; k < 4; k++) { g.moveTo(cx + k * 11.5, t.y + t.d * 0.68); g.lineTo(cx + k * 11.5, t.y + t.d * 0.68 + 28); } g.stroke(); }
     }
-    for (const t of town.things) if (t.kind === 'wall') { let x = t.x; for (const e of [...t.gaps, t.x + t.w]) { box(g, x, t.y, e - x, 8, '#c9c3b6', 1.8); g.strokeStyle = 'rgba(42,38,48,.4)'; g.lineWidth = 1; g.beginPath(); for (let k = x + 20; k < e; k += 20) { g.moveTo(k, t.y); g.lineTo(k, t.y + 8); } g.stroke(); x = e + 74; } }
+  }
+  // the hours before the station: where the shadow of the clock's middle falls when that clock, three minutes fast, says so
+  if (town.dial) { const { x, y, h } = town.dial; town.over.unshift((c) => { for (let k = 7; k <= 17; k++) { const at = k - 0.05; if (at < FROM || at > TO) continue; const s = sun(at), u = x + s.vx * h, v = y + s.vy * h; if (v < 545 || Math.abs(u - x) > 316) continue; dot(c, u, v, 14, '#2a2630', 0); dot(c, u, v, 12.5, '#f6f1e2', 0); c.fillStyle = KEY; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 16px "Hiragino Sans","Noto Sans JP",sans-serif'; c.fillText(String(k), u, v + 1); } }); }
+  const [above, ab] = sheet(), [topped, tp] = sheet(); // everything that stands there, once; and the same with the snow that is left on it
+  for (const f of town.over) f(ab);
+  let capped = -1;
+  function capsAt(day) {
+    if (Math.abs(day - capped) < 0.01 && day !== 0) return;
+    capped = day; tp.clearRect(0, 0, W, H); tp.drawImage(above, 0, 0);
+    for (const [col, o] of [['#b9c8de', 1.6], ['#f7fafc', 0]]) { tp.fillStyle = col; tp.beginPath(); town.caps.forEach(([x, y, a, f], i) => { const k = Math.sqrt(Math.max(0, 1 - day * f)) * a; if (k >= 1) { tp.moveTo(x + o + k, y + o); tp.ellipse(x + o, y + o, k, k * 0.84, 0, 0, 6.2832); } if (i % 24 === 23) { tp.fill(); tp.beginPath(); } }); tp.fill(); }
   }
 
-  // ---------- what stands on it ----------
-  function car(c, t) {
-    for (const [x, y] of [[14, -3], [84, -3], [14, 43], [84, 43]]) box(c, t.x + x, t.y + y, 18, 6, '#23222a', 1);
-    box(c, t.x, t.y, 112, 46, t.color, 2.4, 14); box(c, t.x + 26, t.y + 5, 60, 36, '#2f3f4e', 1.8, 8); box(c, t.x + 38, t.y + 5, 34, 36, t.color, 1.8, 4);
-    c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(t.x + 10, t.y + 5, 92, 4); box(c, t.x + 104, t.y + 6, 7, 9, '#fbe9a8', 1.2, 2); box(c, t.x + 104, t.y + 31, 7, 9, '#fbe9a8', 1.2, 2);
-  }
-  function things(c, day) {
-    for (const t of town.things) {
-      if (t.kind === 'car') { car(c, t); const s = Math.max(0, 1 - day * 1.9); if (s > 0.02) { c.fillStyle = `rgba(246,249,252,${Math.min(1, s * 1.6)})`; c.beginPath(); c.roundRect(t.x + 40, t.y + 7, 30 * (0.5 + s / 2), 32, 8); c.fill(); c.beginPath(); c.roundRect(t.x + 90, t.y + 7, 14, 32, 6); c.fill(); } }
-      if (t.kind === 'bench') { box(c, t.x, t.y, 78, 5, '#b98656', 1.6); box(c, t.x, t.y + 6, 78, 5, '#c9976a', 1.6); box(c, t.x, t.y + 12, 78, 5, '#b98656', 1.6); }
-      if (t.kind === 'post') { c.beginPath(); c.arc(t.x, t.y, 12, 0, 7); c.fillStyle = '#cf4632'; c.fill(); ink(c, 2.2); c.beginPath(); c.arc(t.x - 3, t.y - 3, 5, 0, 7); c.fillStyle = '#e57a62'; c.fill(); }
-      if (t.kind === 'hedge') { c.beginPath(); c.arc(t.x, t.y, t.r, 0, 7); c.fillStyle = '#2c5140'; c.fill(); ink(c, 1.8); c.fillStyle = '#4f7d54'; for (let k = 0; k < 10; k++) { c.beginPath(); c.ellipse(t.x - 2 + Math.cos(k * 2.4 + t.y) * t.r * 0.6, t.y - 2 + Math.sin(k * 2.4 + t.y) * t.r * 0.6, 3.6, 2, k, 0, 7); c.fill(); } const s = 1 - day * 2.2; if (s > 0) { c.beginPath(); c.ellipse(t.x - 1, t.y - 1, t.r * 0.8 * Math.sqrt(s), t.r * 0.74 * Math.sqrt(s), 0.4, 0, 7); c.fillStyle = '#f5f8fb'; c.fill(); } }
-      if (t.kind === 'bush') { c.beginPath(); c.arc(t.x, t.y, t.r, 0, 7); c.fillStyle = '#2f5a40'; c.fill(); ink(c, 1.8); c.fillStyle = '#5a8a58'; for (let k = 0; k < 9; k++) { c.beginPath(); c.ellipse(t.x - 2 + Math.cos(k * 2.4) * t.r * 0.55, t.y - 2 + Math.sin(k * 2.4) * t.r * 0.55, 3.6, 2, k, 0, 7); c.fill(); } c.fillStyle = '#d2495a'; c.beginPath(); c.arc(t.x + 3, t.y - 3, 2.6, 0, 7); c.fill(); }
-      if (t.kind === 'laundry') { c.beginPath(); c.moveTo(t.x - 6, t.y); c.lineTo(t.x + t.w + 6, t.y); c.strokeStyle = KEY; c.lineWidth = 5; c.stroke(); c.strokeStyle = '#dfe3e4'; c.lineWidth = 2.4; c.stroke(); t.colors.forEach((k, i) => box(c, t.x + 6 + i * 35, t.y - 5, 28, 10, k, 1.5, 3)); }
-      if (t.kind === 'tree') { for (const [add, col] of [[3, KEY], [0, '#7a5f4a']]) for (const b of t.boughs) { c.beginPath(); c.moveTo(b[0], b[1]); c.lineTo(b[3], b[4]); c.strokeStyle = col; c.lineWidth = b[6] * 1.7 + add; c.lineCap = 'round'; c.stroke(); } c.beginPath(); c.arc(t.x, t.y, 9, 0, 7); c.fillStyle = '#8d7058'; c.fill(); ink(c, 2); }
-      if (t.kind === 'pole') { box(c, t.x - 26, t.y - 3, 52, 6, '#6d675d', 1.6); c.beginPath(); c.arc(t.x, t.y, 7, 0, 7); c.fillStyle = '#b3aca0'; c.fill(); ink(c, 2); for (const d of [-20, -9, 9, 20]) { c.beginPath(); c.arc(t.x + d, t.y, 3, 0, 7); c.fillStyle = '#f3f0e6'; c.fill(); ink(c, 1.2); } }
-    }
-    // the wires along the street, from pole to pole
-    const poles = town.things.filter((t) => t.kind === 'pole').sort((a, b) => a.x - b.x);
-    c.strokeStyle = 'rgba(30,28,38,.7)'; c.lineWidth = 1.4; for (const d of [-20, 20]) { c.beginPath(); c.moveTo(-20, poles[0].y); for (const p of poles) c.lineTo(p.x + d * 0.2, p.y + d * 0.12); c.lineTo(W + 20, poles[0].y); c.stroke(); }
-  }
   function snowman(c, s, day) {
     // it goes slower than the snow around it, and only by the sun it has had
-    const lost = Math.min(1, Math.max(0, (s.s * day - 0.12) / 0.6)), k = 1 - lost, v = sun(hourOf(day));
-    if (k > 0.06) { c.fillStyle = 'rgba(46,58,104,.42)'; c.beginPath(); const a = Math.atan2(v.vy, v.vx), l = Math.min(150, Math.hypot(v.vx, v.vy) * 1.2 * k); c.ellipse(s.x + Math.cos(a) * l * 0.5, s.y + Math.sin(a) * l * 0.5, l * 0.5 + 24 * k, 24 * k + 2, a, 0, 7); c.fill(); }
-    if (lost > 0.2) { c.fillStyle = `rgba(150,186,206,${Math.min(0.7, lost)})`; c.beginPath(); c.ellipse(s.x, s.y, 14 + 18 * lost, 10 + 13 * lost, 0.3, 0, 7); c.fill(); }
-    c.save(); c.translate(s.x, s.y); c.scale(1.32, 1.32); c.rotate(s.turn);
+    const lost = Math.min(1, Math.max(0, (s.s * day - 0.12) / 0.6)), k = 1 - lost, v = sun(hourOf(day)), z = SIZE / 1.32;
+    if (k > 0.06) { c.fillStyle = 'rgba(46,58,104,.42)'; c.beginPath(); const a = Math.atan2(v.vy, v.vx), l = Math.min(150 * z, Math.hypot(v.vx, v.vy) * 1.2 * k); c.ellipse(s.x + Math.cos(a) * l * 0.5, s.y + Math.sin(a) * l * 0.5, l * 0.5 + 24 * k * z, (24 * k + 2) * z, a, 0, 7); c.fill(); }
+    if (lost > 0.2) { c.fillStyle = `rgba(150,186,206,${Math.min(0.7, lost)})`; c.beginPath(); c.ellipse(s.x, s.y, (14 + 18 * lost) * z, (10 + 13 * lost) * z, 0.3, 0, 7); c.fill(); }
+    c.save(); c.translate(s.x, s.y); c.scale(SIZE, SIZE); c.rotate(s.turn);
     if (k > 0.06) { for (const [y, q2, col] of [[4, 24, '#dfe8f0'], [-3, 17, '#ffffff']]) { c.beginPath(); c.ellipse(0, y, q2 * (0.35 + 0.65 * k), q2 * (0.3 + 0.7 * k), 0, 0, 7); c.fillStyle = col; c.fill(); ink(c, 2); } }
-    const drop = 6 * lost; c.save(); c.translate(-7 * lost, -5 + drop); c.rotate(lost * 0.9); c.beginPath(); c.arc(0, 0, 10, 0, 7); c.fillStyle = s.hat; c.fill(); ink(c, 2); c.beginPath(); c.arc(0, 0, 4.4, 0, 7); c.fillStyle = 'rgba(255,255,255,.7)'; c.fill(); c.restore();
+    const drop = 6 * lost; c.save(); c.translate(-7 * lost, -5 + drop); c.rotate(lost * 0.9); dot(c, 0, 0, 10, s.hat); dot(c, 0, 0, 4.4, 'rgba(255,255,255,.7)', 0); c.restore();
     c.beginPath(); c.moveTo(-3 + 8 * lost, 9); c.lineTo(3 + 8 * lost, 9); c.lineTo(1 + 14 * lost, 24 - 4 * lost); c.closePath(); c.fillStyle = '#e8862e'; c.fill(); ink(c, 1.4);
     c.strokeStyle = '#5d4634'; c.lineWidth = 3; for (const d of [-1, 1]) { c.beginPath(); c.moveTo(d * (12 + 6 * lost), 3); c.lineTo(d * (32 + 2 * lost), -6 + 14 * lost); c.stroke(); }
     c.restore();
@@ -189,73 +177,85 @@
 
   // ---------- one moment of the day ----------
   const hourOf = (day) => FROM + day * (TO - FROM);
-  const [snowC, sc] = sheet(SW, SH), pic = sc.createImageData(SW, SH), [shadeC, sh] = sheet();
-  const speck = new Float32Array(SW * SH);
-  for (let y = 1; y < SH; y++) for (let x = 1; x < SW; x++) speck[y * SW + x] = Math.max(-1, Math.min(1, (noise(x, y) - noise(x - 1, y - 1)) * 7)) + (r() - 0.5) * 0.3;
+  const [snowC, sc] = sheet(SW, SH), pic = sc.createImageData(SW, SH);
+  const speck = new Uint8ClampedArray(SW * SH).fill(241);
+  for (let y = 1; y < SH; y++) for (let x = 1; x < SW; x++) speck[y * SW + x] = 241 + 11 * (Math.max(-1, Math.min(1, (noise[y * SW + x] - noise[(y - 1) * SW + x - 1]) * 7)) + (r() - 0.5) * 0.3);
+  // all spots in the order in which they come bare: from one picture to the next only a few of them change
+  const BINS = 1200, bin = (v) => Math.max(0, Math.min(BINS - 1, Math.floor((v + 0.1) * 900))), start = new Uint32Array(BINS + 1), order = new Uint32Array(bare.length);
+  { for (const v of bare) start[bin(v) + 1]++; for (let i = 0; i < BINS; i++) start[i + 1] += start[i]; const next = start.slice(); for (let p = 0; p < bare.length; p++) order[next[bin(bare[p])]++] = p; }
+  let shown = -1;
   function snow(day) {
-    const d = pic.data;
-    for (let p = 0; p < bare.length; p++) {
-      const left = (bare[p] - day) * 26 + 0.5, a = left <= 0 ? 0 : left >= 1 ? 1 : left;
+    if (day === shown) return;
+    const d = pic.data, [from, to] = shown < 0 ? [0, BINS] : [bin(Math.min(day, shown) - 0.03), bin(Math.max(day, shown) + 0.06) + 1];
+    for (let i = start[from]; i < start[to]; i++) {
+      const p = order[i], left = (bare[p] - day) * 26 + 0.5, a = left <= 0 ? 0 : left >= 1 ? 1 : left;
       // the rim of what is left lies a little lower, and wet
-      const s = 241 + 11 * speck[p] - (bare[p] - day < 0.05 ? 16 : 0);
-      d[p * 4] = s - 2; d[p * 4 + 1] = s + 2; d[p * 4 + 2] = s + 9; d[p * 4 + 3] = 255 * a;
+      const s = speck[p] - (bare[p] - day < 0.05 ? 16 : 0), o = p * 4;
+      d[o] = s - 2; d[o + 1] = s + 2; d[o + 2] = s + 9; d[o + 3] = 255 * a;
     }
-    sc.putImageData(pic, 0, 0);
+    sc.putImageData(pic, 0, 0); shown = day;
   }
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-  function show(day, fresh = 0, night = 0) {
+  const tall = town.solids.filter((s) => s.tall), blue = 'rgb(38,53,110)';
+  const [sizes, sizeAt] = [{ key: '' }, (c) => { const b = canvas.getBoundingClientRect(), L = Math.max(1, Math.min(1.8, 13 / (24 * (Math.min(b.width / W, b.height / H) || 1)))), key = String(L); if (sizes.key === key) return sizes; const font = (w, s) => `${w} ${s * L}px "Hiragino Sans","Noto Sans JP",sans-serif`, small = font(700, 20), big = font(800, 44), place = `${town.name}　北緯${LAT.toFixed(0)}度`; c.font = big; const tw = c.measureText('00:00').width; c.font = small; return Object.assign(sizes, { key, L, small, big, place, bw: Math.max(tw, c.measureText(place).width) + 44 * L, bh: 96 * L }); }];
+  function show(day, fresh = 0, night = 0, beam = 0) {
     const hour = hourOf(day), s = sun(hour), c = ctx, low = 1 - Math.min(1, s.alt / 0.5);
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     c.drawImage(ground, 0, 0);
-    snow(day); c.imageSmoothingQuality = 'high'; c.drawImage(snowC, 0, 0, W, H);
-    c.fillStyle = 'rgba(120,140,178,.62)'; for (const [x, y, a] of steps) { const p = Math.floor(y * K) * SW + Math.floor(x * K); if (bare[p] - day < 0.02) continue; c.beginPath(); c.ellipse(x, y, 5, 2.8, a, 0, 7); c.fill(); }
-    // roofs under snow are still roofs: their edge, their ridge, the side that leans away from the light
-    for (const t of town.things) if (t.kind === 'house' || t.kind === 'flat') {
-      const e = 9, x = t.x - e, y = t.y - e, w = t.w + 2 * e, h = t.d + 2 * e;
-      if (t.kind === 'house') { c.fillStyle = 'rgba(60,82,140,.17)'; if (t.lie === 'x') c.fillRect(x, y, w, h / 2); else c.fillRect(x + (hour < 12 ? 0 : w / 2), y, w / 2, h); }
-      c.beginPath(); c.rect(x, y, w, h); ink(c, 3);
-      if (t.kind === 'house') { c.beginPath(); if (t.lie === 'x') { c.moveTo(x - 2, y + h / 2); c.lineTo(x + w + 2, y + h / 2); } else { c.moveTo(x + w / 2, y - 2); c.lineTo(x + w / 2, y + h + 2); } c.strokeStyle = KEY; c.lineWidth = 9; c.stroke(); c.strokeStyle = day < 0.5 ? '#f3f6fa' : t.colors[0]; c.lineWidth = 5; c.stroke(); }
-    }
+    snow(day); c.drawImage(snowC, 0, 0, W, H);
+    c.fillStyle = 'rgba(120,140,178,.62)'; c.beginPath(); for (const [x, y, a, f] of steps) { if (bare[spot(x, y)] - day < 0.02) continue; c.moveTo(x + 5 * f * Math.cos(a), y + 5 * f * Math.sin(a)); c.ellipse(x, y, 5 * f, 2.8 * f, a, 0, 7); } c.fill();
     // one shadow, however many things throw it; not on the roofs, which stand above it
-    sh.setTransform(1, 0, 0, 1, 0, 0); sh.globalCompositeOperation = 'source-over'; sh.clearRect(0, 0, W, H); sh.fillStyle = '#26356e'; cast(sh, town.solids, s.vx, s.vy);
-    sh.globalCompositeOperation = 'destination-out'; for (const t of town.things) if (t.kind === 'house' || t.kind === 'flat') sh.fillRect(t.x - 9, t.y - 9, t.w + 18, t.d + 18);
-    c.globalAlpha = 0.5 * (1 - night * 0.8); c.globalCompositeOperation = 'multiply'; c.drawImage(shadeC, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    c.globalAlpha = 0.5 * (1 - night * 0.8); c.globalCompositeOperation = 'multiply'; c.fillStyle = blue; cast(c, town.solids, s.vx, s.vy); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    c.save(); c.beginPath(); for (const t of town.roofs) if (t.kind === 'house') c.rect(t.x - t.eave, t.y - t.eave, t.w + 2 * t.eave, t.d + 2 * t.eave); else outline(c, t.p); c.clip('nonzero'); c.drawImage(ground, 0, 0); c.drawImage(snowC, 0, 0, W, H); c.restore();
+    // roofs under snow are still roofs: their edge, their ridge, the side that leans away from the light
+    for (const t of town.roofs) {
+      if (tall.length) { c.save(); c.beginPath(); outline(c, t.p); c.clip(); c.globalAlpha = 0.5 * (1 - night * 0.8); c.globalCompositeOperation = 'multiply'; c.fillStyle = blue; cast(c, tall, s.vx, s.vy, t.h + 1); c.restore(); }
+      if (t.kind === 'flat') { shape(c, t.p, null, 3); continue; }
+      const e = t.eave, x = t.x - e, y = t.y - e, w = t.w + 2 * e, h = t.d + 2 * e;
+      c.fillStyle = 'rgba(60,82,140,.17)'; if (t.lie === 'x') c.fillRect(x, y, w, h / 2); else c.fillRect(x + (hour < 12 ? 0 : w / 2), y, w / 2, h);
+      c.beginPath(); c.rect(x, y, w, h); ink(c, 3);
+      c.beginPath(); if (t.lie === 'x') { c.moveTo(x - 2, y + h / 2); c.lineTo(x + w + 2, y + h / 2); } else { c.moveTo(x + w / 2, y - 2); c.lineTo(x + w / 2, y + h + 2); } const k = M < 18 ? 0.7 : 1; c.strokeStyle = KEY; c.lineWidth = 9 * k; c.stroke(); c.strokeStyle = day < 0.5 ? '#f3f6fa' : t.colors[0]; c.lineWidth = 5 * k; c.stroke();
+    }
     for (const m of men) snowman(c, m, day);
-    things(c, day);
+    capsAt(day); c.drawImage(topped, 0, 0);
     if (fresh > 0) { c.fillStyle = `rgba(240,245,252,${fresh})`; c.fillRect(0, 0, W, H); }
     // the colour of the hour: rose, then clear, then orange, then blue
     const warm = hour < 12 ? [255, 214, 206] : [255, 190, 122], tint = mix(mix([255, 252, 244], warm, low * 0.62), [70, 88, 150], night);
     c.globalCompositeOperation = 'multiply'; c.fillStyle = `rgb(${tint.map(Math.round)})`; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over';
     const on = Math.max(night, Math.min(1, Math.max(0, (day - 0.93) / 0.06)));
-    if (on > 0) { c.globalCompositeOperation = 'lighter'; for (const t of town.things) if (t.kind === 'pole' && t.lamp) { const l = c.createRadialGradient(t.x, t.y + 14, 0, t.x, t.y + 14, 170); l.addColorStop(0, `rgba(255,214,130,${0.6 * on})`); l.addColorStop(1, 'rgba(255,190,90,0)'); c.fillStyle = l; c.fillRect(t.x - 170, t.y - 156, 340, 340); } c.globalCompositeOperation = 'source-over'; }
+    if (on > 0) {
+      c.globalCompositeOperation = 'lighter'; for (const [x, y, a] of town.lamps) { const l = c.createRadialGradient(x, y, 0, x, y, a); l.addColorStop(0, `rgba(255,214,130,${0.6 * on})`); l.addColorStop(1, 'rgba(255,190,90,0)'); c.fillStyle = l; c.fillRect(x - a, y - a, a * 2, a * 2); }
+      if (town.night) { const [x, y] = town.night; for (const o of [0, Math.PI]) { const a = beam + o, l = c.createRadialGradient(x, y, 0, x, y, 1100); l.addColorStop(0, `rgba(255,240,190,${0.75 * on})`); l.addColorStop(1, 'rgba(255,240,190,0)'); c.fillStyle = l; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 1300 * Math.cos(a - 0.1), y + 1300 * Math.sin(a - 0.1)); c.lineTo(x + 1300 * Math.cos(a + 0.1), y + 1300 * Math.sin(a + 0.1)); c.fill(); } }
+      c.globalCompositeOperation = 'source-over';
+    }
     // the clock, on the corner of the sheet
-    const mins = Math.round(hour * 60), text = `${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, '0')}`, box2 = canvas.getBoundingClientRect(), L = Math.max(1, Math.min(1.8, 13 / (24 * (Math.min(box2.width / W, box2.height / H) || 1))));
-    c.font = `800 ${44 * L}px "Hiragino Sans","Noto Sans JP",sans-serif`; const tw = c.measureText('00:00').width; c.font = `700 ${20 * L}px "Hiragino Sans","Noto Sans JP",sans-serif`; const place = `冬至　北緯${LAT.toFixed(0)}度`, pw = c.measureText(place).width, bw = Math.max(tw, pw) + 44 * L, bh = 96 * L;
+    const mins = Math.round(hour * 60), text = `${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, '0')}`, { L, small, big, place, bw, bh } = sizeAt(c);
     c.fillStyle = 'rgba(23,21,30,.9)'; c.beginPath(); c.roundRect(W - bw - 20, H - bh - 20, bw, bh, 18); c.fill();
-    c.fillStyle = '#ffffff'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.font = `700 ${20 * L}px "Hiragino Sans","Noto Sans JP",sans-serif`; c.fillText(place, W - bw + 2 * L, H - bh + 6 * L); c.fillStyle = '#ffe500'; c.font = `800 ${44 * L}px "Hiragino Sans","Noto Sans JP",sans-serif`; c.fillText(night > 0.5 ? '夜' : text, W - bw + 2 * L, H - bh + 46 * L);
+    c.fillStyle = '#ffffff'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.font = small; c.fillText(place, W - bw + 2 * L, H - bh + 6 * L); c.fillStyle = '#ffe500'; c.font = big; c.fillText(night > 0.5 ? '夜' : text, W - bw + 2 * L, H - bh + 46 * L);
   }
 
   // ---------- the day goes by; a finger may hold it ----------
-  const DAY = 26, STAY = 5, NIGHT = 6;
+  const DAY = 26, STAY = 5, NIGHT = 6, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const flakes = Array.from({ length: 160 }, () => [live() * W, live() * H, 1.5 + live() * 3.6]);
-  let t = 0, last = 0, held = null;
+  let t = 0, last = 0, held = null, inView = true;
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(0.2, (now - last) / 1000);
-    if (dt < 0.066) return; // fifteen pictures a second are enough for the sun
+    if (dt < 0.066 || !inView || document.hidden) return; // fifteen pictures a second are enough for the sun
     last = now;
-    if (held === null) t = (t + dt) % (DAY + STAY + NIGHT); else t = held * DAY;
+    if (held !== null) t = held * DAY; else if (calm) return; else t = (t + dt) % (DAY + STAY + NIGHT); // whoever wants less movement turns the hours by hand
     if (t <= DAY) return show(t / DAY);
     if (t <= DAY + STAY) return show(1);
     const k = (t - DAY - STAY) / NIGHT; // snow in the night: everything begins again
-    show(k < 0.62 ? 1 : 0, k < 0.62 ? Math.min(1, k / 0.55) : Math.max(0, 1 - (k - 0.62) / 0.3), k < 0.2 ? k / 0.2 : k > 0.8 ? (1 - k) / 0.2 : 1);
+    show(k < 0.62 ? 1 : 0, k < 0.62 ? Math.min(1, k / 0.55) : Math.max(0, 1 - (k - 0.62) / 0.3), k < 0.2 ? k / 0.2 : k > 0.8 ? (1 - k) / 0.2 : 1, k * 7);
     ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); for (const f of flakes) { f[1] = (f[1] + f[2] * 2.4) % H; f[0] = (f[0] + f[2] * 0.7) % W; ctx.moveTo(f[0] + f[2], f[1]); ctx.arc(f[0], f[1], f[2], 0, 7); } ctx.fill();
   }
   const hold = (e) => { const b = canvas.getBoundingClientRect(), k = Math.min(b.width / W, b.height / H); held = Math.max(0, Math.min(1, ((e.clientX - b.left - (b.width - W * k) / 2) / k - 60) / (W - 120))); };
   canvas.addEventListener('pointerdown', hold);
   addEventListener('pointermove', (e) => { if (held !== null) hold(e); });
   for (const up of ['pointerup', 'pointercancel', 'blur']) addEventListener(up, () => { held = null; });
-  if (q.has('at')) { t = Math.max(0, Math.min(1, Number(q.get('at')) || 0)) * DAY; show(t / DAY); if (q.has('still')) return; } else { t = DAY * 0.12; show(0.12); }
+  if (q.has('at')) { t = Math.max(0, Math.min(1, Number(q.get('at')) || 0)) * DAY; show(t / DAY); if (q.has('still')) return; } else { t = DAY * (calm ? 0.55 : 0.12); show(t / DAY); }
+  if ('IntersectionObserver' in window) new IntersectionObserver((list) => { inView = list[list.length - 1].isIntersecting; }).observe(canvas);
   requestAnimationFrame(frame);
 })();
 </script>
