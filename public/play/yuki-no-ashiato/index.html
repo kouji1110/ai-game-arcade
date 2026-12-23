@@ -3,30 +3,39 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <title>だれが先に通った？</title>
+    <link rel="preload" href="maru.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="title.css" />
     <script src="phrase.js" defer></script>
   </head>
   <body>
     <div id="app" data-screen="title">
-      <!-- はじめの画面: 庭がそのまま背景になる -->
-      <section class="screen" id="title" aria-label="はじめの画面">
-        <canvas id="scene" aria-hidden="true"></canvas>
-        <div class="title-in">
+      <!-- はじめの画面 -->
+      <section class="screen poster hung" id="title" aria-label="はじめの画面" style="--sheet: #f8fafd; --sheet-ink: #0f1014">
+        <div class="poster-head">
           <h1>だれが先に<br />通った？</h1>
-          <p class="lead">雪の庭に、足あとだけが残っています。<br />重なったところは、<b>上にあるほうが、あと</b>。</p>
-          <div class="menu">
-            <button class="big primary" id="goDaily"><b>今日の問題</b><span id="dailySub"></span></button>
-            <button class="big" id="goEndless"><b>どんどん遊ぶ</b><span id="endlessSub"></span></button>
-            <div class="opts">
-              <div class="seg" role="group" aria-label="レベルの進み方" id="paceSeg">
-                <button data-pace="up">レベルを上げていく</button>
-                <button data-pace="keep">このまま</button>
-              </div>
-              <div class="seg" role="group" aria-label="はじめるレベル" id="fromSeg"></div>
+          <p>雪の上の足あとを見て、<br />通った順をあてる。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="goDaily"><b>今日の問題</b><span id="dailySub"></span></button>
+          <button class="poster-btn" id="goEndless"><b>どんどん遊ぶ</b><span id="endlessSub"></span></button>
+          <div class="poster-row">
+            <span id="paceLabel">レベルを</span>
+            <div class="poster-seg" role="group" aria-labelledby="paceLabel" id="paceSeg">
+              <button data-pace="up">上げていく</button>
+              <button data-pace="keep">このまま</button>
             </div>
-            <p class="streak" id="streakLine" hidden></p>
+          </div>
+          <div class="poster-row" id="fromRow">
+            <span id="fromLabel">レベル</span>
+            <div class="poster-seg" role="group" aria-labelledby="fromLabel" id="fromSeg"></div>
+          </div>
+          <div class="poster-row">
+            <button class="poster-link" id="goHelp">遊び方</button>
+            <span id="streakLine" hidden></span>
           </div>
         </div>
       </section>
