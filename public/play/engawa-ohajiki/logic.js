@@ -369,3 +369,29 @@ export function readYou(shots) {
   const k = Math.min(1, h.n / 4);
   return { ...YOU, pow: 1 + (Math.max(0.85, Math.min(1.35, h.pow / 1.25)) - 1) * k + 0.05 * (1 - k) };
 }
+
+/* ---- 線を引く2枚の選びかた ---- */
+/**
+ * pick: { a, b, held }。a から b へ線。held は、2枚そろったあとに、さわっているおはじき。
+ * 2枚そろったら、ほかの2枚にできたときだけ入れかわる。引っぱっても（はじくつもりでも）、選んだ2枚は消えない。
+ */
+export const NONE = { a: null, b: null, held: null };
+export function pressPick(pick, p) {
+  if (pick.a && pick.b) return { ...pick, held: p };
+  if (pick.a && p !== pick.a) return { a: pick.a, b: p, held: null };
+  return { a: p, b: null, held: null };
+}
+/** 指が、べつのおはじき q の上に来た。 */
+export function reachPick(pick, q) {
+  const from = pick.held ?? pick.a;
+  if (!from || q === from || (!pick.held && q === pick.b)) return pick;
+  return { a: from, b: q, held: null };
+}
+/** 指をはなした。pulled: おはじきにさわって、どこにもとどかないまま引いた。返すのは [pick, はじくつもりだったか]。 */
+export function liftPick(pick, pulled) {
+  const { a, b, held } = pick;
+  if (!held) return [pick, false];
+  // 3枚めをトンと押したら、選びなおし
+  if (!pulled && held !== a && held !== b) return [{ a: held, b: null, held: null }, false];
+  return [{ a, b, held: null }, pulled];
+}

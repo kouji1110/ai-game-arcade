@@ -1,5 +1,5 @@
 import { CREAM, DARK, SANS, YELLOW, at, bead, canvasOf, chalk, dirFrom, dirTo, eyelid, from, hand as drawHand, ring, room, scratch, shade, sling, tray, trayAt, word } from './draw.js';
-import { DT, GOAL, H, PEOPLE, R, VMAX, W, aimFor, blocker, chance, chooser, dist, faceFor, flick, habit, hand, judge, live, newGame, pairs, readYou, rng, settle, speedFor, step } from './logic.js';
+import { DT, GOAL, H, PEOPLE, R, VMAX, W, aimFor, blocker, chance, chooser, dist, faceFor, flick, habit, hand, judge, liftPick, live, newGame, pairs, pressPick, reachPick, readYou, rng, settle, speedFor, step } from './logic.js';
 import { SLEEVE, TALK, portrait } from './people.js';
 import { hush, sfx, sound } from './sound.js';
 
@@ -119,7 +119,7 @@ function start(i, sd = Math.floor(Math.random() * 1e6) + 1) {
   layout();
   $('ok').hidden = true;
   say(mode === 'vs' ? talk('hello') : '');
-  status(mode === 'vs' ? `${call()}と、勝負` : mode === 'futari' ? 'ふたりで、勝負' : '');
+  status(mode === 'vs' ? `${call()}と しょうぶ` : mode === 'futari' ? 'ふたりで しょうぶ' : '');
   go('scatter');
   sfx.scatter();
 }
@@ -134,13 +134,13 @@ function next() {
   if (mode === 'vs' && g.turn === 0) {
     idea = chooser(man, g.w, readYou(g.shots.filter((q) => q.who === 0)), seed + g.shots.length);
     mood = 1;
-    status(`${call()}が、線を引く`);
+    status(`${call()}が線を引く`);
     go('mull');
   } else {
     mood = 1;
     pick = { a: null, b: null, bad: false };
     const shooter = nameOf(g.turn);
-    status(mode === 'futari' ? `${nameOf(1 - g.turn)}が、線を引く番` : 'あなたが、線を引く番', true);
+    status(mode === 'futari' ? `${nameOf(1 - g.turn)}が線を引く番` : 'あなたが線を引く番', true);
     say(mode === 'futari' || !save.faced ? `${shooter}に、はじかせる2枚を選ぶ` : '');
     go('choose');
   }
@@ -159,7 +159,7 @@ function mull() {
 }
 function aimNow() {
   pull = null;
-  status(mode === 'futari' ? `${nameOf(g.turn)}が、はじく番` : KIDS ? '' : 'あなたが、はじく番', true);
+  status(mode === 'futari' ? `${nameOf(g.turn)}がはじく番` : KIDS ? '' : 'あなたがはじく番', true);
   go('aim');
 }
 function kidsNext() {
@@ -277,12 +277,12 @@ function preview() {
   const x = blocker(g.w, pick.a, pick.b);
   pick.bad = !!x && pairs(g.w).every(([a, b]) => a !== pick.a || b !== pick.b);
   pick.wall = pick.bad ? x : null;
-  if (mode !== 'vs') return say(pick.bad ? 'あいだに、じゃまなものがある' : '');
+  if (mode !== 'vs') return say(pick.bad ? 'あいだに、じゃまなものがある' : 'これでよければ、黄色いボタン');
   mood = pt > BORED && man.id !== 'bucho' ? 4 : faceNow();
   if (pick.bad) say('あいだに、じゃまなものがある');
   else if (mood === 4) say(talk('eat'));
   else if (man.id === 'bucho') say('（顔が、まったく変わらない）');
-  else if (!save.faced) say(mood >= 2 ? 'こまった顔。わたすなら、これかも' : '平気な顔。ほかの2枚も、ためしてみよう');
+  else if (!save.faced) say(mood >= 2 ? 'こまった顔。これにしようか' : 'へいきな顔。ほかの2枚も、ためしてみよう');
   else say('');
 }
 function giveIt() {
@@ -302,7 +302,7 @@ function giveIt() {
   shot = hand(man, aim, dist(pair.a, pair.b), r);
   mood = 1;
   say('');
-  status(`${call()}が、はじく`);
+  status(`${call()}がはじく`);
   go('think');
 }
 
@@ -345,16 +345,14 @@ cv.addEventListener('pointerdown', (e) => {
   }
   const hit = nearest(board(e), 32);
   if (!hit) return;
-  if (pick.a && !pick.b && hit !== pick.a) {
-    pick.b = hit; // 1枚めを押してから、2枚めを押す
+  const had = pick;
+  pick = { bad: pick.bad, wall: pick.wall, ...pressPick(pick, hit) };
+  if (pick.b && !had.b) {
+    // 1枚めを押してから、2枚めを押した
     finger.set = true;
     sfx.touch();
     preview();
-  } else {
-    pick = { a: hit, b: null, bad: false };
-    $('ok').hidden = true;
-    sfx.tick();
-  }
+  } else sfx.tick();
 });
 cv.addEventListener('pointermove', (e) => {
   if (!finger || e.pointerId !== finger.id) return;
@@ -364,23 +362,39 @@ cv.addEventListener('pointermove', (e) => {
   pick.x = p.x;
   pick.y = p.y;
   pick.drag = Math.abs(e.clientX - finger.x) + Math.abs(e.clientY - finger.y) > 12;
-  const b = nearest(p, 26, pick.a);
-  if (b && b !== pick.b) {
-    pick.b = b;
-    sfx.touch();
-    preview();
-  }
+  const b = nearest(p, 26, pick.held ?? pick.a);
+  // 2枚そろったあとは、はなした所にあるおはじきだけ。引くとちゅうで通ったものに、入れかわらない
+  finger.over = b;
+  const now = b && !pick.held ? reachPick(pick, b) : pick;
+  if (now === pick) return;
+  pick = { ...pick, ...now };
+  sfx.touch();
+  preview();
 });
 function lift(e) {
   if (!finger || e.pointerId !== finger.id) return;
   const q = phase === 'aim' && pull && e.type === 'pointerup' ? pullOf(e) : null;
+  const { over } = finger;
   finger = null;
   if (phase === 'aim') {
     pull = null;
     if (q) flickBy(q);
   } else if (phase === 'choose' && pick) {
-    pick.drag = false;
+    const before = pick;
+    const [now, pulled] = liftPick(over && pick.held ? reachPick(pick, over) : pick, pick.drag);
+    pick = { ...pick, ...now, drag: false };
+    if (pick.b && (pick.a !== before.a || pick.b !== before.b)) {
+      sfx.touch();
+      preview();
+    }
     $('ok').hidden = !(pick.a && pick.b && !pick.bad);
+    if (pulled && !$('ok').hidden) {
+      // はじくつもりで引いた: 先に、ボタン
+      say('さきに、黄色いボタンを押してね');
+      $('ok').classList.remove('look');
+      void $('ok').offsetWidth;
+      $('ok').classList.add('look');
+    }
   }
 }
 cv.addEventListener('pointerup', lift);
@@ -495,7 +509,7 @@ function layout() {
     v.face = { x: (KIDS ? (vw - size) / 2 : 6) * px, y: (top - size) * px, size: size * px };
     const tc = Math.min(34, (vw - size - 30) / GOAL);
     v.his = { x: (vw - 10 - tc * GOAL) * px, y: (top - tc - 9) * px, cell: tc * px, up: false };
-    v.say = { left: size + 16, bottom: vh - top + tc + 20, width: vw - size - 26 };
+    v.say = { left: size + 16, bottom: vh - top + tc + (mode === 'futari' ? 34 : 20), width: vw - size - 26 };
   }
   if (KIDS) {
     const n = 11;
@@ -506,6 +520,9 @@ function layout() {
   V = v;
   app.classList.toggle('side', sw);
   app.style.setProperty('--left', `${v.panel.w / px}px`);
+  // 板のある所（終わりの言葉を書く所）
+  const box = sw ? { l: v.ox, t: 0, r: v.w - v.garden.x, b: 0 } : { l: 0, t: v.oy, r: 0, b: v.h - v.garden.y };
+  for (const k in box) app.style.setProperty(`--b${k}`, `${box[k] / px}px`);
   $('say').style.left = `${v.say.left}px`;
   $('say').style.bottom = `${v.say.bottom}px`;
   $('say').style.maxWidth = `${v.say.width}px`;
@@ -595,6 +612,7 @@ function paint(c, v) {
   // 跡
   if (s && (phase === 'roll' || phase === 'after' || phase === 'think'))
     for (const [p, l] of trails) scratch(c, v, l, s && p === s.a ? 'rgba(255,250,235,0.8)' : 'rgba(255,229,120,0.6)', s && p === s.a ? 2.6 : 2.2);
+  if (phase === 'over') for (const q of past) q.lines.forEach((l, i) => scratch(c, v, l, i ? 'rgba(255,240,215,0.34)' : q.who ? 'rgba(255,229,120,0.8)' : 'rgba(255,255,255,0.85)', i ? 1.4 : 2.1));
   // 線
   const lined = pair && (phase === 'draw' || phase === 'aim' || (phase === 'think' && !s));
   let tip = null;
@@ -603,7 +621,7 @@ function paint(c, v) {
   c.globalAlpha = 1;
   if (pick?.a) {
     if (pick.b) chalk(c, v, pick.a, pick.b, 1, pick.bad ? '#ff9a86' : YELLOW, pick.bad);
-    else if (pick.drag) {
+    else if (pick.drag && !pick.held) {
       c.strokeStyle = YELLOW;
       c.lineWidth = 3 * v.s;
       c.lineCap = 'round';
@@ -756,13 +774,13 @@ function rules(f) {
   then = f ?? null;
   save.rules = true;
   keep();
-  sheet(`<h2 id="cardTitle">線を引くのは、相手</h2>
+  sheet(`<h2 id="cardTitle">遊び方</h2>
     <ol class="how">
-      <li>相手が引いた線のとおりに、はじく。その1枚だけに当たれば、もらえる</li>
-      <li>失敗したら、その1枚は、線を引いた人のもの</li>
-      <li>次は、交代。あなたが線を引いて、相手が失敗しそうな2枚を、はじかせる</li>
+      <li>あいてが引いた線のとおりに、はじく。その1枚だけに当たれば、もらえる</li>
+      <li>はずしたら、その1枚は、線を引いた人のもの</li>
+      <li>次は、こうたい。こんどは自分が線を引いて、あいてがはずしそうな2枚を、はじかせる</li>
     </ol>
-    <p class="note">先に${GOAL}枚で、勝ち。</p>
+    <p class="note">さきに${GOAL}枚もらった人の勝ち。</p>
     <button class="btn main" data-do="ok">${then ? 'はじめる' : 'とじる'}</button>`);
 }
 function list() {
@@ -773,7 +791,7 @@ function list() {
     return `<li><button data-man="${i}" class="${q.won ? 'full' : ''}" ${isOpen(i) ? '' : 'disabled'}><canvas data-face="${m.id}" width="168" height="168" aria-hidden="true"></canvas><b>${m.name}</b><span>${state}</span></button></li>`;
   });
   const old = num(before.score) ? `<p class="note">前の「縁側おはじき」（ひとりで進む形）の記録: ${num(before.score).toLocaleString('ja-JP')}点・${num(before.stage)}場め</p>` : '';
-  sheet(`<h2 id="cardTitle">相手をえらぶ</h2><ul class="list">${rows.join('')}</ul>${old}<button class="btn" data-do="ok">とじる</button>`, 'wide');
+  sheet(`<h2 id="cardTitle">だれと やる？</h2><ul class="list">${rows.join('')}</ul>${old}<button class="btn" data-do="ok">とじる</button>`, 'wide');
 }
 function closeSheet() {
   if (ended) return;
@@ -784,25 +802,22 @@ function closeSheet() {
 }
 
 /* ---- 終わったとき ---- */
-/** はじいた記録から、あなたがどう見えたか。[呼び名, わけ] */
-function reading() {
+/** はじいた記録から、かぞえたことだけ。 */
+function counted() {
   const mine = g.shots.filter((q) => q.who === 0);
   const h = habit(mine);
   const ok = mine.filter((q) => q.kind === 'ok').length;
   const miss = mine.length - ok;
-  if (!miss) return ['はずさない人', `${mine.length}回はじいて、ぜんぶ当てた。`];
-  const of = (n) => (n === miss ? `失敗した${n}回とも、` : `失敗${miss}回のうち${n}回は、`);
-  if (h.strong > h.weak && h.strong > 1) return ['力が入りすぎる人', `${of(h.strong)}当てたあとの勢いがあまった。`];
-  if (h.weak > h.strong && h.weak > 1) return ['少し弱い人', `${of(h.weak)}とどかなかった。`];
-  return [ok >= miss * 2 ? '手がたい人' : '読めない人', `${mine.length}回のうち、${ok}回当てた。`];
+  if (!miss) return `${mine.length}回はじいて、ぜんぶ当てた。`;
+  const why = h.strong > h.weak && h.strong > 1 ? `${h.strong}回は、強すぎた。` : h.weak > h.strong && h.weak > 1 ? `${h.weak}回は、とどかなかった。` : '';
+  return `${mine.length}回はじいて、${ok}回当てた。${why}`;
 }
 /** わたした2枚で、相手が何回失敗したか。 */
 function gave() {
   const his = g.shots.filter((q) => q.who === 1);
   const n = his.filter((q) => q.kind !== 'ok').length;
   if (!his.length) return '';
-  if (!n) return `あなたがわたした2枚は、${his.length}回とも当てられた。`;
-  return n === his.length ? `あなたがわたした2枚は、${n}回とも失敗させた。` : `あなたがわたした2枚で、${his.length}回のうち${n}回、失敗させた。`;
+  return n ? `${call()}には、${his.length}回のうち${n}回はずさせた。` : `${call()}は、${his.length}回ともはずさなかった。`;
 }
 function finish() {
   go('over');
@@ -831,25 +846,25 @@ function finish() {
     if (g.shots.some((z) => z.who === 1)) save.faced = true;
     keep();
   }
-  ended = { me, he, won, mode, line: mode === 'vs' ? talk(won ? 'lose' : 'win') : '', read: reading(), gave: gave(), kuse: mode === 'vs' && (won || q.lost + q.won > 1) ? man.kuse : '' };
+  ended = { me, he, won, mode, line: mode === 'vs' ? talk(won ? 'lose' : 'win') : '', told: mode === 'vs' ? [counted(), gave()].filter(Boolean) : [], kuse: mode === 'vs' && (won || q.lost + q.won > 1) ? man.kuse : '' };
   if (won || mode === 'futari') sfx.win();
   else sfx.lose();
   mood = man.id === 'okusan' && won ? 3 : man.id === 'baa' ? (won ? 2 : 0) : won ? 6 : 5;
   result();
   send();
 }
+/** 終わりは、はじいた跡がぜんぶ残った板の上に、線を引いたのと同じチョークで。相手は、ふきだしで言う。 */
 function result() {
-  const { me, he, won, line, read: [name, why], kuse } = ended;
+  const { me, he, won, line, told, kuse } = ended;
   const two = ended.mode === 'futari';
   const more = !two && no + 1 < PEOPLE.length && isOpen(no + 1);
   const any = !two && won && no + 1 === PEOPLE.length;
-  sheet(`<canvas id="shot" width="760" height="520" aria-hidden="true"></canvas>
-    <div class="text">${two ? '' : `<p class="vs">${line.startsWith('（') ? line : `${man.name}「${line}」`}</p>`}
-    <h2 id="cardTitle">${two ? `${nameOf(g.winner)}の勝ち` : won ? '<em>勝ち</em>' : '負け'}<b>${two ? Math.max(me, he) : me}<i>対</i>${two ? Math.min(me, he) : he}</b></h2>
-    ${two ? '' : `<p class="mine">相手から見たあなたは、<em>${name}</em></p><p class="why">${why}${ended.gave}</p>`}
-    ${kuse ? `<p class="why kuse"><b>${man.name}のくせ</b>${kuse}</p>` : ''}
-    <div class="row">${more ? `<button class="btn ${won ? 'main' : ''}" data-do="next">次は、${PEOPLE[no + 1].call ?? PEOPLE[no + 1].name}</button>` : any ? '<button class="btn main" data-do="any">ほかの人と</button>' : ''}<button class="btn ${(more && won) || any ? '' : 'main'}" data-do="again">もう一度</button></div></div>`, 'result');
-  picture($('shot').getContext('2d'), 760, 520);
+  status('');
+  say(two ? '' : line);
+  sheet(`<h2 id="cardTitle">${two ? `${nameOf(g.winner)}の勝ち` : won ? '勝ち' : '負け'}<b>${two ? Math.max(me, he) : me}<i>対</i>${two ? Math.min(me, he) : he}</b></h2>
+    ${told.map((q) => `<p>${q}</p>`).join('')}
+    ${kuse ? `<p class="kuse">${man.name}のくせ: ${kuse}</p>` : ''}
+    <div class="row">${more ? `<button class="btn ${won ? 'main' : ''}" data-do="next">${PEOPLE[no + 1].call ?? PEOPLE[no + 1].name}と やる</button>` : any ? '<button class="btn main" data-do="any">ほかの人と</button>' : ''}<button class="btn ${(more && won) || any ? '' : 'main'}" data-do="again">もう一度</button></div>`, 'result');
 }
 /** この勝負の絵。はじいた跡がぜんぶ残った板と、相手の顔。 */
 function picture(c, w, h) {
@@ -884,8 +899,8 @@ function photo() {
 }
 function send() {
   if (parent === window) return;
-  const { me, he, won, read: [name] } = ended;
-  const text = ended.mode === 'vs' ? `縁側おはじき\n${man.name}に、${me}対${he}で${won ? '勝ち' : '負け'}\n相手から見たわたしは「${name}」` : `縁側おはじき（ふたりで）\n${nameOf(g.winner)}が、${Math.max(me, he)}対${Math.min(me, he)}で勝ち`;
+  const { me, he, won } = ended;
+  const text = ended.mode === 'vs' ? `縁側おはじき\n${man.name}に、${me}対${he}で${won ? '勝ち' : '負け'}\n${man.name}「${ended.line}」` : `縁側おはじき（ふたりで）\n${nameOf(g.winner)}が、${Math.max(me, he)}対${Math.min(me, he)}で勝ち`;
   let image;
   try {
     image = photo();
@@ -905,7 +920,7 @@ let upNext = 0;
 function refresh() {
   const i = PEOPLE.findIndex((_, k) => isOpen(k) && !save.who[k].won);
   upNext = i < 0 ? anyone() : i;
-  $('goNote').textContent = i < 0 ? (save.run > 1 ? `${save.run}連勝中` : 'だれが来るかな') : `相手は、${PEOPLE[i].name}`;
+  $('goNote').textContent = i < 0 ? (save.run > 1 ? `${save.run}連勝中` : 'だれが来るかな') : `あいては、${PEOPLE[i].name}`;
   $('titleSound').textContent = sound.on ? '音 入' : '音 切';
   for (const b of ['titleSound', 'sound']) $(b).setAttribute('aria-pressed', String(sound.on));
 }
