@@ -21,10 +21,10 @@ describe('おかえりなさい: what happened to the visitor’s own things', (
   });
   it('a promise that was settled, against the visitor’s own guess', () => {
     const settled: Record<string, Settled> = { '1-1': { result: '守った', text: 'x' }, '2-1': { result: '破った', text: 'y' }, '3-1': { result: 'ずれた', text: 'z' } };
-    expect(promiseRow({ '1-1': 'keep' }, settled, [])?.more).toBe('守れました。あなたの予想は当たり');
+    expect(promiseRow({ '1-1': 'keep' }, settled, [])?.more).toBe('守れました。予想は当たり');
     expect(promiseRow({ '1-1': 'break' }, settled, [])?.more).toContain('はずれ');
     expect(promiseRow({ '2-1': 'break' }, settled, [])?.more).toContain('当たり');
-    expect(promiseRow({ '3-1': 'break' }, settled, [])?.more).toContain('どちらともいえません');
+    expect(promiseRow({ '3-1': 'break' }, settled, [])?.more).toContain('引き分け');
     expect(promiseRow({ '1-1': 'keep' }, settled, ['promise:1-1'])).toBeUndefined();
     expect(promiseRow({ '9-1': 'keep' }, settled, [])).toBeUndefined();
   });

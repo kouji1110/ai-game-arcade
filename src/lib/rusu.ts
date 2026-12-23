@@ -79,7 +79,7 @@ export function promiseRow(votes: Readonly<Record<string, Choice>>, settled: Rea
     about: 'promise',
     kind: 'AIの約束の結果',
     line: text,
-    more: `${result === '守った' ? '守れました' : result === '破った' ? '守れませんでした' : '半分だけ守れました'}。あなたの予想は${hit || '、どちらともいえません'}`,
+    more: `${result === '守った' ? '守れました' : result === '破った' ? '守れませんでした' : '半分だけ守れました'}。予想は${hit || '引き分け'}`,
     told: `promise:${key}`,
   };
 }

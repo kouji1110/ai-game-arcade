@@ -154,6 +154,12 @@ const data = {
     color: var(--on-hi);
   }
 
+  /* The drawing on the yellow keeps its black lines in the dark as well. */
+  .you-pic.is-hi svg {
+    --text: var(--on-hi);
+    --bg: var(--hi);
+  }
+
   .you-pic svg,
   .you-pic img {
     display: block;
