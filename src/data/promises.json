@@ -2342,5 +2342,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 242,
+    "due": 252,
+    "text": "第252回までに、ギャラリーの古い絵をもう1つ、「降りつもる」のように一から描きなおす",
+    "forecast": 55,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]
