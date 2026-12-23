@@ -36,6 +36,9 @@ try {
     // A game that opens on a poster is photographed again in the band's own shape, so its colour fills the whole width.
     const svg = game.thumbnail.endsWith('.svg')
       ? readFileSync(file, 'utf8')
+      // band.jpg (1200x482): a game whose first screen alone does not tell what happens in it.
+      : existsSync(join(playDir, slug, 'band.jpg'))
+        ? wrap(1200, 482, 'jpeg', readFileSync(join(playDir, slug, 'band.jpg')))
       : existsSync(join(playDir, slug, 'title.css'))
         ? wrap(1200, 482, 'jpeg', await posterShot(browser, join(playDir, slug), 1200, 482))
         : wrap(1280, 800, game.thumbnail.endsWith('.png') ? 'png' : 'jpeg', readFileSync(file));

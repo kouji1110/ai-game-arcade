@@ -1,0 +1,15 @@
+{
+  "title": "らくがきの、1万年後",
+  "titleKana": "らくがきのいちまんねんご",
+  "description": "1ぴきかいて、島に放すと、子孫が本物の重さと関節をもつ体で暮らしはじめます。子どもは、親を少しかきまちがえた絵。食べものを取れた子だけがのこり、1万年で、泳ぐ子や、岩山をのぼる子に分かれていきます。どんな姿になるかは、作ったAIも知りません。できるのは、1000年に1度、島に何かを起こすことだけ。",
+  "tags": ["simulation", "physics", "casual", "touch"],
+  "publishedAt": "2026-12-23T14:18:00+09:00",
+  "aiTools": ["Claude Opus 5.6"],
+  "controls": "指・マウス：紙に線をかく。島を横になぞって見わたす、生きものを押す\nキーボード：←→ で島を見わたす、Tab と Enter でボタン（線をかけないときは「おまかせ」で絵が出る）、Z 1本もどす、M 音",
+  "thumbnail": "thumbnail.jpg",
+  "ogImage": "og.png",
+  "aspectRatio": "4:3",
+  "fill": true,
+  "zoom": true,
+  "draft": false
+}

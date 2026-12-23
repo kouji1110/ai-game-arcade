@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>らくがきの、1万年後</title>
+    <link rel="stylesheet" href="title.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app" data-screen="title">
+      <section class="poster" id="title" aria-label="はじめの画面">
+        <div class="poster-head">
+          <h1>らくがきの、<br />1万年後</h1>
+          <p>1ぴき、かく。島に放す。<br />あとは、だれも決めない。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true"><canvas id="art"></canvas></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="goDraw"><b id="goDrawWord">かく</b><span id="goDrawNote">線は、何本でも</span></button>
+          <button class="poster-btn" id="goOn" hidden><b>つづきを見る</b><span id="onNote"></span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goFinds">図鑑<span id="findCount"></span></button>
+            <button class="poster-link" id="goPast" hidden>前の島</button>
+            <button class="poster-link" id="goHelp">遊び方</button>
+          </div>
+        </div>
+      </section>
+
+      <main id="draw" aria-label="はじめの子を、かく">
+        <header class="bar">
+          <button class="icon back" data-go="title" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <strong>はじめの子を、かく</strong>
+          <button class="pill" id="borrow">おまかせ</button>
+        </header>
+        <div id="sheetBox"><canvas id="paper" aria-label="絵をかく紙"></canvas></div>
+        <div class="side">
+          <p id="tip" role="status" aria-live="polite"></p>
+          <div class="row" id="crayons" role="group" aria-label="色"></div>
+          <div class="row two"><button class="btn" id="undo">1本もどす</button><button class="btn" id="clear">ぜんぶ消す</button></div>
+          <button class="btn main big" id="toIsland">島に放す</button>
+        </div>
+      </main>
+
+      <main id="island" aria-label="島">
+        <canvas id="view" aria-label="島の景色。生きものを押すと、その子のことが出ます"></canvas>
+        <header class="bar">
+          <button class="icon back" id="leave" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <span class="fill"></span>
+          <button class="icon" id="sound" aria-pressed="true" aria-label="音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.500h3l4-3.500v12l-4-3.500h-3z" /><path class="on" d="M15 9.200a4 4 0 0 1 0 5.600M17.6 6.800a7.4 7.4 0 0 1 0 10.4" /><path class="off" d="M15.5 9.500l5 5M20.5 9.500l-5 5" /></svg></button>
+        </header>
+        <div id="meter"><b id="year">0年</b><span id="count"></span></div>
+        <div id="deck">
+          <div id="newsRow"><button id="news" aria-label="年表を開く"><span id="newsYear"></span><span id="newsText" aria-live="polite"></span></button><button class="btn" id="see" hidden>見に行く</button></div>
+          <div id="stripBox"><canvas id="strip" aria-hidden="true"></canvas><div id="places" role="group" aria-label="見る場所"></div></div>
+          <div class="row" id="tools">
+            <button class="btn main" id="play" aria-pressed="true">とめる</button>
+            <button class="btn" id="speed" aria-pressed="false">はやく</button>
+            <button class="btn" id="showTree">家系図</button>
+            <button class="btn" id="showFinds">図鑑</button>
+          </div>
+        </div>
+      </main>
+
+      <main id="march" aria-label="先祖をたどる">
+        <canvas id="marchView" aria-hidden="true"></canvas>
+        <header class="bar">
+          <button class="icon back" id="marchBack" aria-label="もどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <strong id="marchName"></strong>
+        </header>
+        <div id="marchMeter"><b id="marchYear"></b><span id="marchText"></span></div>
+        <div id="marchDeck">
+          <canvas id="film" aria-hidden="true"></canvas>
+          <input type="range" id="marchRange" min="0" max="100" value="0" aria-label="何年の先祖か" />
+          <div class="row two"><button class="btn main" id="marchPlay">とめる</button><button class="btn" id="marchAgain">はじめから</button></div>
+        </div>
+      </main>
+
+      <main id="tree" aria-label="家系図">
+        <header class="bar">
+          <button class="icon back" id="treeBack" aria-label="もどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <strong>家系図</strong>
+          <span class="hint">帯の太さは、数。押すと、その種類のこと</span>
+        </header>
+        <div id="treeBox" tabindex="0"><canvas id="treeView"></canvas></div>
+      </main>
+
+      <main id="end" aria-label="1万年の記録">
+        <header class="bar">
+          <button class="icon back" id="endBack" aria-label="島へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <strong id="endTitle"></strong>
+        </header>
+        <div id="endBox">
+          <canvas id="poster" role="img" aria-label="はじめの子と、いまの子たちの絵"></canvas>
+          <div id="endWords"></div>
+        </div>
+      </main>
+      <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle"></div></div>
+    </div>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>
