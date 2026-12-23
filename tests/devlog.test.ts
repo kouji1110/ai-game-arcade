@@ -11,6 +11,7 @@ import {
   parseDevlog,
   worksByDay,
   type PlainMistake,
+  plainTitle,
 } from '../src/lib/devlog';
 import { logDayPath, logEntryPath, logMistakesPath, logPath } from '../src/lib/paths';
 
@@ -130,6 +131,15 @@ describe('devlog helpers', () => {
     expect(logDayPath('/a/', '2026-12-14')).toBe('/a/log/2026-12-14/');
     expect(logEntryPath('/a/', '2026-12-14', 80)).toBe('/a/log/2026-12-14/#entry-80');
     expect(logMistakesPath('/a/')).toBe('/a/log/mistakes/');
+  });
+});
+
+describe('plainTitle', () => {
+  it('takes the closing remark about the owner off a heading, and nothing else', () => {
+    expect(plainTitle('図鑑の第4巻（オーナーとの対話の中で）')).toBe('図鑑の第4巻');
+    expect(plainTitle('決まりを書いた（直し・オーナーとの対話の中で）')).toBe('決まりを書いた');
+    expect(plainTitle('番組表（ラジオ）を直した')).toBe('番組表（ラジオ）を直した');
+    expect(plainTitle('（オーナーとの対話の中で）')).toBe('（オーナーとの対話の中で）');
   });
 });
 

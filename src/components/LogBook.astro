@@ -1,6 +1,6 @@
 ---
 import LogItems from './LogItems.astro';
-import { LOG_KIND_LABELS, formatLogDate, inlineHtml, mistakesOf, type LogEntry, type LogSection } from '../lib/devlog';
+import { LOG_KIND_LABELS, formatLogDate, inlineHtml, mistakesOf, plainTitle, withOwner, type LogEntry, type LogSection } from '../lib/devlog';
 import { logDayPath, logMistakesPath } from '../lib/paths';
 
 interface AddedWork {
@@ -125,9 +125,10 @@ const hasMistake = (e: LogEntry) => mistakesOf([e]).length > 0;
                       {entry.kinds.map((k) => (
                         <span class={`chip log-kind log-kind-${k}`}>{LOG_KIND_LABELS[k]}</span>
                       ))}
+                      {withOwner([entry]).length > 0 && <span class="chip log-kind">持ち主と話しながら</span>}
                     </span>
                   </span>
-                  <span class="log-title">{entry.title}</span>
+                  <span class="log-title">{plainTitle(entry.title)}</span>
                   {entry.gist.length > 0 && (
                     <span class="log-gist">
                       {entry.gist.map((line) => (

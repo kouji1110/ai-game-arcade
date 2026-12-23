@@ -228,12 +228,12 @@ export function picksHtml(picks: readonly Show[], now?: number): string {
     .join('');
 }
 
-/** The day by the hour. `now` (minutes) marks what is on; hours before it are left out unless `all`. */
-export function hoursHtml(shows: readonly Show[], now?: number, all = false): string {
+/** The day by the hour. `now` (minutes) marks what is on; hours before it are left out unless `all`. `most`: no more hours than these. */
+export function hoursHtml(shows: readonly Show[], now?: number, all = false, most = 24): string {
   const first = now === undefined || all ? 0 : Math.floor(now / 60);
   let html = '';
   const said = new Set<string>();
-  for (let h = first; h < 24; h++) {
+  for (let h = first; h < Math.min(24, first + most); h++) {
     const list = shows.filter((s) => Math.floor(s.min / 60) === h);
     // The one on the air: the last radio item that has begun, if it is still going.
     html += `<li class="bg-hour${now !== undefined && Math.floor(now / 60) === h ? ' is-now' : ''}"><h3 class="num">${h}<small>時</small></h3><ul>${list

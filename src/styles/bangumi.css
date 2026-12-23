@@ -244,6 +244,15 @@
   min-height: 44px;
 }
 
+.bg-rest {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.bg-rest[hidden] {
+  display: none;
+}
+
 /* Read down each column, then across, as in the paper. */
 .bg-hours {
   columns: 4 260px;

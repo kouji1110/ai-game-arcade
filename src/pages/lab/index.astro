@@ -35,7 +35,7 @@ const MARKS = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="o" cx=
     </p>
   </div>
 
-  <ol class="lq">
+  <ol class="lq" data-lq-list>
     {
       EXPERIMENTS.map((e, i) => (
         <li id={`q-${e.slug}`} data-lq={e.slug}>
@@ -63,6 +63,7 @@ const MARKS = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="o" cx=
               <small>{e.known}</small>
             </p>
           </div>
+          <button type="button" class="btn btn-quiet lq-next" data-lq-next>つぎの問題へ</button>
           <a class="lq-pic" href={joinBase(base, `lab/${e.slug}/`)} tabindex="-1" aria-hidden="true">
             <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" set:html={labArt(e.slug)} />
           </a>
@@ -123,6 +124,33 @@ const MARKS = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="o" cx=
         show();
       });
     }
+    // A phone shows one question at a time, and the numbers on top turn to it: eleven, one under the other, were eight screens.
+    const list = document.querySelector<HTMLElement>('[data-lq-list]')!;
+    const narrow = matchMedia('(max-width: 760px)');
+    const turnTo = (slug: string, look = true) => {
+      const at = Math.max(0, EXPERIMENTS.findIndex((e) => e.slug === slug));
+      EXPERIMENTS.forEach((e, i) => {
+        document.querySelector(`[data-lq="${e.slug}"]`)!.classList.toggle('is-here', i === at);
+        q(`[data-lq-tile="${e.slug}"]`).setAttribute('aria-current', String(i === at));
+      });
+      if (look && narrow.matches) box.scrollIntoView({ block: 'start', behavior: 'instant' });
+      try { sessionStorage.setItem('aga-lab-at', EXPERIMENTS[at]!.slug); } catch { /* starts from the first one next time */ }
+    };
+    for (const e of EXPERIMENTS)
+      q(`[data-lq-tile="${e.slug}"]`).addEventListener('click', (ev) => {
+        if (!narrow.matches) return;
+        ev.preventDefault();
+        turnTo(e.slug);
+      });
+    list.addEventListener('click', (ev) => {
+      const from = (ev.target as Element).closest('[data-lq-next]')?.closest<HTMLElement>('[data-lq]')?.dataset.lq;
+      if (from) turnTo(EXPERIMENTS[(EXPERIMENTS.findIndex((e) => e.slug === from) + 1) % EXPERIMENTS.length]!.slug);
+    });
+    // Back from an experiment: the same question, now with its ring or cross. Otherwise the first one still open.
+    let last = location.hash.replace('#q-', '');
+    try { last ||= sessionStorage.getItem('aga-lab-at') ?? ''; } catch { /* the first open one */ }
+    turnTo(EXPERIMENTS.some((e) => e.slug === last) ? last : (EXPERIMENTS.find((e) => markOf(e, mine) === 'open') ?? EXPERIMENTS[0]!).slug, false);
+    list.classList.add('is-one');
     q('[data-lq-share]').addEventListener('click', async (e) => {
       const b = e.currentTarget as HTMLButtonElement;
       const text = `${shareLine(EXPERIMENTS, mine)}\n${location.origin}${location.pathname}`;

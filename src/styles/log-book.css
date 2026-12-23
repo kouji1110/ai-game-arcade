@@ -726,6 +726,13 @@
   }
 
   /* On a phone a closed card shows the start of each line; opening it shows all of it. */
+  /* On a phone the newest run tells its three lines; the others say theirs when they are opened. */
+  .log-day + .log-day .log-entry:not([open]) .log-gist,
+  .log-entry + .log-entry:not([open]) .log-gist,
+  .log-howto {
+    display: none;
+  }
+
   .log-entry:not([open]) .log-gist-line {
     display: -webkit-box;
     -webkit-box-orient: vertical;

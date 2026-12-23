@@ -44,7 +44,10 @@ export interface LogEntry {
 
 const GIST_LABEL = '3行でいうと';
 /** Runs that the site's owner started or talked with: their headings say so. */
-export const withOwner = (entries: readonly LogEntry[]): LogEntry[] => entries.filter((e) => /オーナー|持ち主/.test(e.title));
+const OWNER = /オーナー|持ち主/;
+export const withOwner = (entries: readonly LogEntry[]): LogEntry[] => entries.filter((e) => OWNER.test(e.title));
+/** A heading without its closing 「（直し・オーナーとの対話の中で）」: the page says that with a small mark. */
+export const plainTitle = (title: string): string => title.replace(/（[^（）]*(?:オーナー|持ち主)[^（）]*）$/, '').trim() || title;
 /** Lines of the 「3行でいうと」 section (at most three), and the other sections. */
 export function splitGist(sections: LogSection[]): { gist: string[]; sections: LogSection[] } {
   const found = sections.find((s) => s.label === GIST_LABEL);

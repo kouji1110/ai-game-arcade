@@ -65,6 +65,9 @@ describe('番組表', () => {
     expect(html.split('第1回')).toHaveLength(2);
     expect(picksHtml(picksOf(shows, 600), 600)).toContain('いま');
     expect(hoursHtml(shows, 12 * 60, true).match(/class="bg-hour/g)).toHaveLength(24);
+    // A phone gets three hours at first, and never more than the day has.
+    expect(hoursHtml(shows, 12 * 60, false, 3).match(/class="bg-hour/g)).toHaveLength(3);
+    expect(hoursHtml(shows, 23 * 60, false, 3).match(/class="bg-hour/g)).toHaveLength(1);
     expect(picksHtml([{ min: 0, len: 5, ch: 'play', title: '<b>' }])).not.toContain('<b></');
     expect(skiesOf('2026-12-24')).toHaveLength(4);
     expect(boastOf('2026-12-24')).toBeTruthy();

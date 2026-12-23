@@ -38,6 +38,7 @@ const d = dayWords(ymd);
         <button type="button" class="btn btn-quiet bg-all" data-all hidden>すぎた時間も見る</button>
       </div>
       <ol class="bg-hours" data-hours set:html={hoursHtml(shows)} />
+      <button type="button" class="btn btn-quiet bg-rest" data-rest hidden></button>
       <p class="bg-legend">
         {Object.entries(MARKS).map(([m, words]) => <span><abbr class="bg-mark" title={words}>{m}</abbr>{words}</span>)}
         {Object.entries(CHANNELS).map(([ch, words]) => <span class="bg-ch" data-ch={ch}>{words}</span>)}
@@ -69,6 +70,9 @@ const d = dayWords(ymd);
     const wanted = params.get('d') ?? '';
     let day = days(today).includes(wanted) ? wanted : today;
     let all = false;
+    // On a phone the next three hours; the rest of the day is a press away (it was seven screens).
+    const narrow = matchMedia('(max-width: 640px)');
+    let rest = false;
     let shows: Show[] = [];
     let picks: Show[] = [];
 
@@ -83,7 +87,12 @@ const d = dayWords(ymd);
     };
     const drawHours = () => {
       const now = day === today ? min : undefined;
-      q('[data-hours]').innerHTML = hoursHtml(shows, now, all);
+      const most = rest || all || !narrow.matches ? 24 : now === undefined ? 0 : 3;
+      q('[data-hours]').innerHTML = hoursHtml(shows, now, all, most);
+      const more = q<HTMLButtonElement>('[data-rest]');
+      const upTo = (now === undefined ? 0 : Math.floor(now / 60)) + most;
+      more.hidden = upTo >= 24;
+      more.textContent = most ? `${upTo}時から24時までも見る` : '0時から24時まで、1時間ごとに見る';
       const past = now !== undefined && now >= 60;
       const button = q<HTMLButtonElement>('[data-all]');
       button.hidden = !past;
@@ -113,7 +122,7 @@ const d = dayWords(ymd);
       const button = (e.target as Element).closest<HTMLElement>('[data-day]');
       if (!button) return;
       day = button.dataset.day!;
-      all = false;
+      all = rest = false;
       for (const b of strip.querySelectorAll<HTMLElement>('[data-day]')) b.setAttribute('aria-pressed', String(b === button));
       const url = new URL(location.href);
       if (day === today) url.searchParams.delete('d');
@@ -125,6 +134,11 @@ const d = dayWords(ymd);
       all = !all;
       drawHours();
     });
+    q('[data-rest]').addEventListener('click', () => {
+      rest = true;
+      drawHours();
+    });
+    narrow.addEventListener('change', drawHours, { signal });
     q('[data-picks]').addEventListener('click', (e) => {
       const button = (e.target as Element).closest<HTMLElement>('[data-ics]');
       const show = button && picks[Number(button.dataset.ics)];
