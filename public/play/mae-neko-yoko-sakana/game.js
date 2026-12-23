@@ -125,10 +125,7 @@ function start(w) {
   go('play');
   update();
   say(count(solid) < count(block.hull) ? 'つづきから始めます' : '押すと、1個けずれます。影の形は、そのままで');
-  if (!read(`${SLUG}:rules`, null)) {
-    write(`${SLUG}:rules`, 1);
-    help(true);
-  }
+  write(`${SLUG}:rules`, 1);
 }
 
 let sayTimer = 0;

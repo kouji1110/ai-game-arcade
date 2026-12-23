@@ -921,8 +921,9 @@ function begin(m, i) {
   sfx.wake();
   sfx.tick();
   mode = m;
-  if (!save.rules) rules(() => start(i));
-  else start(i);
+  // はじめての人も、すぐ1枚めから。言うことは、相手の言葉とその場の1行で。
+  save.rules = true;
+  start(i);
 }
 function toggleSound() {
   sound.on = !sound.on;

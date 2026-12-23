@@ -1557,7 +1557,7 @@
         pending = null;
       }
       function play(which) {
-        if (!rulesSeen()) return openRules(which);
+        save('rules', 1);
         start(which);
       }
       document.getElementById('goHelp').addEventListener('click', () => openRules());

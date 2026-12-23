@@ -141,11 +141,14 @@ function draw() {
   drawLine();
   board.setAttribute('aria-label', `${CAKES[cake.shape].name}。いま${pieces.length}つ${!hide && pieces.length > 1 ? `（${pieces.map((p) => `${gram(p.g)}g`).join('、')}）` : ''}`);
 }
+/** はじめての人の1個めにだけ、指が線を引いて見せる。 */
+const isFirst = () => mode.kind === 'stage' && mode.n === 0 && !score(0);
+const firstCut = () => (isFirst() && phase === 'cut' && pieces.length === 1 ? '<g class="swipe"><path class="cutline" d="M-150 -44L150 40" pathLength="100"/><path class="yubi" d="M-6 0V-16a5 5 0 0 1 10 0v0V2l11 2a8 8 0 0 1 7 8v7a15 15 0 0 1-15 15h-4a15 15 0 0 1-12-6l-9-12a4.200 4.200 0 0 1 6.500-5.300z" transform="translate(0 18)"/></g>' : '');
 function drawLine() {
   const g = $('guide');
   if (!g) return;
   $('cut').disabled = !line || phase !== 'cut';
-  if (!line || phase !== 'cut') return (g.innerHTML = '');
+  if (!line || phase !== 'cut') return (g.innerHTML = firstCut());
   const [[x1, y1], [x2, y2]] = ends(line);
   g.innerHTML = `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#fff" stroke-width="7"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="#1d1b22" stroke-width="3" stroke-dasharray="9 6"/>${[[x1, y1], [x2, y2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="14" fill="#1d1b22"/><circle cx="${x}" cy="${y}" r="6" fill="#ffe500"/>`).join('')}`;
 }
@@ -167,6 +170,7 @@ const guide = () => {
   // はじめて来た人の決まりは、顔を押さなくても読めるように、ここで1度だけ言う
   const come = mode.kind === 'stage' && mode.n > 1 && cake.who.find((id) => !STAGES.slice(0, mode.n).some((c) => c.who.includes(id)));
   if (come) return `<span><b>${PEOPLE[come].name}</b>が来ました。${PEOPLE[come].rule}</span>`;
+  if (isFirst()) return '<span>線を引いて、2切れに。大きいほうは、<b>先に取られます</b>。</span>';
   const first = mode.kind === 'stage' && mode.n < 2 ? '指で線を引いて、「ここで切る」。' : '';
   return `<span>${first}${need()}人ぶん、${need()}切れに切ります。${mode.kind === 'daily' ? `<b>${save.day.used + 1}個め／${TRIES}個</b>` : ''}</span>`;
 };
@@ -529,13 +533,9 @@ function title() {
   const d = save.day.on === ymd() ? save.day : { used: 0, g: 0 };
   $('dailyNote').textContent = d.used ? `いちばんは${d.g}g${d.used < TRIES ? `・あと${TRIES - d.used}個` : ''}` : `${dailyOf(ymd(), DAILY).who.length + 1}人で、${CAKES[dailyOf(ymd(), DAILY).shape].name}`;
 }
-/** はじめて遊ぶ前に1回だけ、遊び方を出す。 */
 function start(what) {
   open(what);
-  if (save.rules) return;
   save.rules = true;
-  keep();
-  rules();
 }
 function daily() {
   if (save.day.on !== ymd()) save.day = { on: ymd(), used: 0, g: 0 };

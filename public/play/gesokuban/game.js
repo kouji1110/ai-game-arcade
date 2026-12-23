@@ -543,8 +543,8 @@ $('sheet').addEventListener('click', (e) => {
 });
 function play(i) {
   sfx.wake();
-  if (!save.rules) rules(() => set(i));
-  else set(i);
+  save.rules = true;
+  set(i);
 }
 function toggleSound() {
   sound.on = !sound.on;

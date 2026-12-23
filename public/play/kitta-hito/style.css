@@ -125,3 +125,36 @@ button:focus-visible, #cake:focus-visible { outline: 3px solid var(--ink); outli
 
 /* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
 body { word-break: auto-phrase; --ph: 1; }
+
+/* はじめての1個めで、線を引いて見せる指 */
+.swipe {
+  pointer-events: none;
+}
+.swipe .cutline {
+  fill: none;
+  stroke: #1d1b22;
+  stroke-width: 4;
+  stroke-dasharray: 100;
+  animation: cutline 2.8s ease-in-out infinite;
+}
+.swipe .yubi {
+  fill: #fff;
+  stroke: #1d1b22;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  animation: swipe 2.8s ease-in-out infinite;
+}
+@keyframes cutline {
+  0%, 12% { stroke-dashoffset: 100; opacity: 1; }
+  60%, 80% { stroke-dashoffset: 0; opacity: 1; }
+  92%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes swipe {
+  0%, 12% { transform: translate(-150px, -26px); opacity: 1; }
+  60%, 80% { transform: translate(150px, 58px); opacity: 1; }
+  92%, 100% { transform: translate(150px, 58px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swipe .cutline, .swipe .yubi { animation: none; }
+  .swipe .cutline { stroke-dasharray: none; }
+}

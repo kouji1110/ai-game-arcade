@@ -468,6 +468,7 @@ function teach(c, v) {
   c.fill();
   c.stroke();
   c.globalAlpha = 1;
+  word(c, v.sw ? x + 30 : x + 8, y - 22, gone ? 'はなす' : '引いて、', 17, 0, gone ? '#ffe500' : '#ffffff');
 }
 
 /* ---- 終わったとき ---- */
@@ -710,8 +711,8 @@ $('sheet').addEventListener('click', (e) => {
 function play(i) {
   sfx.wake();
   sfx.tick();
-  if (!save.rules) rules(() => begin(i));
-  else begin(i);
+  save.rules = true;
+  begin(i);
 }
 function toggleSound() {
   sound.on = !sound.on;
