@@ -77,6 +77,14 @@ export const TOOLS: Tool[] = [
     draft: false,
     aiTools: ['Claude Sonnet 5.6', 'Claude Opus 5.6'],
   },
+  {
+    slug: 'kagu',
+    title: 'その家具、部屋まで入る？',
+    summary: '家具と通り道の寸法を入れると、玄関から部屋まで入るかが分かります。上から見た絵で、曲がり角をまわして運ぶようすが動きます。',
+    publishedAt: '2026-12-23',
+    draft: false,
+    aiTools: ['Claude Sonnet 5.6', 'Claude Opus 5.6'],
+  },
 ];
 
 /** 下書きをのぞき、新しい順（同じ日はタイトル順）。新しい配列を返す。 */

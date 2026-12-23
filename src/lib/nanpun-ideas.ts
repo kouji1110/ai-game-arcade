@@ -7,6 +7,7 @@ import type { Idea } from './nanpun';
 export const IDEAS: readonly Idea[] = [
   // ---- すぐ始まる、体で遊ぶもの
   { ref: 'game:mofu-no-toriai', min: 5, feel: 'action', say: { kodomo: '親子で1枚の毛布を取り合います。ねこが寝ている所は動きません。', futari: 'スマホ1台で、かわりばんこに引っぱります。', minna: '勝った人が残る、勝ちぬき戦で。' } },
+  { ref: 'game:kotatsu-kara', min: 4, feel: 'action', say: { hitori: '父の「もぞもぞ」は、半分うそ。じいちゃんの「どっこい」は本当です。', kodomo: 'スマホをまん中に。指をはなした人が、こたつから出ていきます。', futari: '行くか、待つか。相手の顔を見ていてかまいません。', minna: '3人から5人で1台。点の低い人には、本当の用事が出ます。' } },
   { ref: 'game:poi-ichimai', min: 3, feel: 'action', say: { hitori: '紙のポイが1枚だけ。やぶれたら、おしまいです。', kodomo: 'すくえた数を、いっしょに声に出して数えます。', futari: 'ポイは1人1枚。多くすくえたほうの勝ち。', minna: 'ポイは1人1枚。やぶれたら、次の人へまわします。' } },
   { ref: 'game:takoage', min: 4, feel: 'action', say: { kodomo: '糸が赤くなったら、はなす。となりで教えてあげてください。', futari: '元日、二日、三日。1日ずつ交代であげます。', minna: '元日、二日、三日。1日ごとに、あげる人をかえます。' } },
   { ref: 'game:engawa-ohajiki', min: 3, feel: 'action', say: { hitori: 'ほかの1枚だけに当てたら、もらえます。', kodomo: 'うしろへ引っぱって、はなす。1回ずつ交代で。', futari: '1回はじいたら、相手の番。失敗させたほうの勝ち。', minna: '1回はじいたら、となりの人へ。失敗した人がお茶をいれます。' } },
@@ -73,5 +74,6 @@ export const IDEAS: readonly Idea[] = [
   // ---- 話の種になる道具
   { ref: 'tool:kiriban', min: 3, feel: 'talk', say: { hitori: '誕生日を入れると、次に来る「1万日目」のような日が出ます。', futari: '2人の誕生日を入れると、「年を足して100歳の日」が出ます。', minna: '次の「キリのいい日」がいちばん近い人を、さがします。' } },
   { ref: 'tool:nenga', min: 3, feel: 'talk', say: { hitori: '2027匹の羊の中に、1匹だけようすのちがう羊がいます。', kodomo: '1匹だけちがう羊を、いっしょにさがします。', futari: 'ちがう羊を先に見つけたほうが、初詣で甘酒をおごってもらえます。' } },
+  { ref: 'tool:kagu', min: 3, feel: 'talk', say: { hitori: 'ほしいソファの大きさを入れて、廊下の角をまがれるか見ます。', futari: '1人がメジャーで廊下をはかり、1人が数字を入れます。' } },
   { ref: 'tool:otoshidama', min: 3, feel: 'talk', say: { futari: '今年いくら包むかを、いま決めてしまいます。' } },
 ];

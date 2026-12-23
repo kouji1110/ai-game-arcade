@@ -15,6 +15,7 @@ const uses: Record<string, string> = {
   gyakusan: '着きたい時刻から逆に数えて、何時に起きるか分かる',
   nenga: 'もらった人がさがして遊べる、2027年の年賀状を作る',
   otoshidama: '用意するお札の枚数と、この先のお年玉の合計が分かる',
+  kagu: '買う前に、玄関や曲がり角を通るかを、動く絵で確かめる',
 };
 ---
 
@@ -85,6 +86,20 @@ const uses: Record<string, string> = {
                     </span>
                   </span>
                 )}
+                {tool.slug === 'kagu' && (
+                  <svg class="demo-kagu" viewBox="0 0 160 100">
+                    <rect class="w" x="0" y="0" width="160" height="14" />
+                    <rect class="w" x="0" y="0" width="14" height="100" />
+                    <rect class="w" x="70" y="62" width="90" height="38" />
+                    <rect class="g" x="25" y="58" width="22" height="62" rx="4" />
+                    <rect class="g" x="24" y="35" width="22" height="62" rx="4" transform="rotate(26 35 66)" />
+                    <g transform="rotate(48 50 44)">
+                      <rect class="p" x="39" y="11" width="22" height="66" rx="4" />
+                      <path class="l" d="M46 13v62M46 35h15M46 55h15" />
+                    </g>
+                    <text x="112" y="44">入る</text>
+                  </svg>
+                )}
                 {tool.slug === 'nenga' && <img class="demo-nenga" src={`${base}tools/nenga.jpg`} alt="" width="800" height="440" loading="lazy" />}
                 {tool.slug === 'tsumetaku-mienai' && (
                   <span class="demo-kado">
@@ -145,6 +160,33 @@ const uses: Record<string, string> = {
     border-radius: var(--r-md);
     background: var(--bg);
     overflow: hidden;
+  }
+  .demo-kagu {
+    width: 100%;
+    max-width: 320px;
+  }
+  .demo-kagu .w {
+    fill: var(--text);
+  }
+  .demo-kagu .g {
+    fill: none;
+    stroke: var(--muted);
+    stroke-dasharray: 4 3;
+  }
+  .demo-kagu .p {
+    fill: var(--hi);
+    stroke: var(--on-hi);
+    stroke-width: 2;
+  }
+  .demo-kagu .l {
+    fill: none;
+    stroke: var(--on-hi);
+  }
+  .demo-kagu text {
+    fill: var(--text);
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 800;
   }
   .tool-demo:empty {
     display: none;

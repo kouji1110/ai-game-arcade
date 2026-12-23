@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>だれがこたつを出る？</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="title.css" />
+  </head>
+  <body>
+    <div id="app" data-screen="title">
+      <section id="title" class="poster" aria-label="はじめの画面">
+        <div class="poster-head">
+          <h1>だれが<br />こたつを<br />出る？</h1>
+          <p>行くのは、1人でいい。<br />でも、だれも行かないと全員が損。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true"><canvas id="art"></canvas></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="solo" type="button"><b>1人で</b><span>父・じいちゃん・ミオが相手</span></button>
+          <button class="poster-btn" id="group" type="button"><b><i id="count">3</i>人で</b><span id="groupSub">スマホ1台を、まん中に置いて</span></button>
+          <div class="poster-row">
+            <div class="poster-seg" role="group" aria-label="人数">
+              <button type="button" data-n="2" aria-pressed="false">2人</button>
+              <button type="button" data-n="3" aria-pressed="true">3人</button>
+              <button type="button" data-n="4" aria-pressed="false">4人</button>
+              <button type="button" data-n="5" aria-pressed="false">5人</button>
+            </div>
+            <button class="poster-link" id="help" type="button">遊び方</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="play" aria-label="こたつ">
+        <canvas id="room" role="img" aria-label="真上から見たこたつ"></canvas>
+        <div class="say" id="sayA"><b></b><span></span></div>
+        <div class="say far" id="sayB" aria-hidden="true"><b></b><span></span></div>
+        <button class="icon" id="home" type="button" aria-label="やめて、はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+        <button class="icon" id="sound" type="button" aria-pressed="true" aria-label="音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg></button>
+        <p id="live" role="status"></p>
+      </section>
+
+      <section id="result" aria-label="結果">
+        <h2 id="rHead"></h2>
+        <ol id="rank"></ol>
+        <p id="rText"></p>
+        <div class="row">
+          <button class="btn" id="rHome" type="button">はじめへ</button>
+          <button class="btn main" id="rAgain" type="button">もういちど</button>
+        </div>
+      </section>
+
+      <div id="sheet" hidden>
+        <div class="card" role="dialog" aria-modal="true" aria-labelledby="hTitle">
+          <h2 id="hTitle">指を置いているあいだ、こたつの中</h2>
+          <ul>
+            <li><b>用事</b>がきたら、<b>1人だけ</b>指をはなす。残った人は<i>＋2点</i>。だれも行かないと、全員<i>−2点</i>。</li>
+            <li><b>2人いっしょに</b>出てしまうと、出た人は<i>−1点</i>。</li>
+            <li><b>いいもの</b>がきたら、早い者勝ちで<i>＋3点</i>。ただし、いいものとは限りません。</li>
+            <li>1人10点から、ぜんぶで9回。最後は、<b>母さんの見まわり</b>。ねばるほど点。見つかると<i>−4点</i>。</li>
+          </ul>
+          <p id="hKeys"></p>
+          <button class="btn main" id="hClose" type="button">こたつに入る</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>
