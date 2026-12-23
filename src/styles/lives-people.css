@@ -1,0 +1,103 @@
+/* ---------- いくつもの一生: everybody, one row each, on one time axis ---------- */
+
+#people {
+  margin-top: 56px;
+}
+
+.life-rows {
+  margin: 0 0 72px;
+  padding: 0;
+  list-style: none;
+}
+
+.life-rows a {
+  display: grid;
+  grid-template-columns: 15em minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 28px;
+  margin-inline: -16px;
+  padding: 16px;
+  border-radius: var(--r-md);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.life-rows a:hover {
+  background: var(--pc-soft);
+}
+
+.lr-name strong {
+  display: block;
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.lr-name span,
+.lr-state {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--pc-ink);
+}
+
+.lr-desc {
+  font-size: var(--fs-sm);
+  line-height: 1.75;
+}
+
+.lr-track {
+  position: relative;
+  display: block;
+  height: 14px;
+  margin-bottom: 4px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+}
+
+.life-rows a:hover .lr-track {
+  background: var(--pc-mid);
+}
+
+.lr-bar {
+  position: absolute;
+  inset-block: 0;
+  border-radius: var(--r-pill);
+  background: var(--pc);
+}
+
+/* Still being written: the tip is open. */
+.lr-bar.going {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.lr-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.lr-state .life-news {
+  position: static;
+}
+
+@media (max-width: 900px) {
+  .life-rows {
+    margin-bottom: 56px;
+  }
+
+  .life-rows a {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding-block: 14px;
+  }
+
+  .lr-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 12px;
+  }
+}

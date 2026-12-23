@@ -159,6 +159,11 @@ export function paradePath(base: string, lead?: string): string {
   return joinBase(base, `lives/hayaokuri/${lead ? `?with=${lead}` : ''}`);
 }
 
+/** 「ふたりの目で」, or one of its moments. */
+export function futariPath(base: string, moment?: string): string {
+  return joinBase(base, `lives/futari/${moment ? `#${moment}` : ''}`);
+}
+
 /** The 年表: the list of decades, or the decade page with one year's row. */
 export function lifeTimelinePath(base: string, year?: number, decade?: number): string {
   const d = decade ?? (year === undefined ? undefined : decadeOf(year));

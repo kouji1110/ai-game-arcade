@@ -1,17 +1,14 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import LifeChart from '../../components/LifeChart.astro';
+import FutariArt from '../../components/FutariArt.astro';
 import FilmRow from '../../components/FilmRow.astro';
 import TodayLife from '../../components/TodayLife.astro';
-import LifeLine from '../../components/LifeLine.astro';
 import {
   chapterPerson,
   chapterYear,
-  crossingCount,
   lifeEntries,
   lifeHues,
-  mentionsIn,
   newestScenes,
   opening,
   progressLabel,
@@ -20,7 +17,8 @@ import {
 } from '../../lib/lives';
 import { jstDay } from '../../lib/dates';
 import { jstYear } from '../../lib/lives';
-import { filmPosterPath, lifePath, lifeTimelinePath } from '../../lib/paths';
+import { MOMENTS } from '../../lib/futari/moments';
+import { filmPosterPath, futariPath, lifePath, lifeTimelinePath } from '../../lib/paths';
 
 const people = publishedPeople(await getCollection('people'));
 const chapters = await getCollection('chapters');
@@ -34,31 +32,19 @@ const shelf = people
   })
   .toSorted((a, b) => a.p.data.born - b.p.data.born || a.p.id.localeCompare(b.p.id));
 const total = shelf.reduce((n, s) => n + s.entries.length, 0);
-const who = new Map(people.map((p) => [p.id, { short: p.data.short, born: p.data.born, hue: hues.get(p.id) }]));
-// Lines that name another life: the links readers come here to find.
-const links = people
-  .flatMap((p) =>
-    p.data.years.flatMap((y) =>
-      y.events
-        .filter((line) => mentionsIn(line).some((slug) => slug !== p.id && who.has(slug)))
-        .map((line) => ({ p, age: y.age, year: chapterYear(p.data.born, y.age), line })),
-    ),
-  )
-  .toSorted((a, b) => a.year - b.year)
-  // Keep the list short as the cast grows: the newest twelve years with a link.
-  .slice(-12);
 const countries = new Set(people.map((p) => p.data.country)).size;
-const crossings = crossingCount(people);
 // The newest scenes first: readers coming back look for what was added since last time.
 const byId = new Map(people.map((p) => [p.id, p]));
-const fresh = newestScenes(chapters, new Set(byId.keys()), 4).map((c) => {
+const fresh = newestScenes(chapters, new Set(byId.keys()), 3).map((c) => {
   const p = byId.get(chapterPerson(c.id))!;
   const [, m, d] = jstDay(c.data.publishedAt).split('-').map(Number);
   return { c, p, hue: hues.get(p.id) ?? 0, year: chapterYear(p.data.born, c.data.age), added: `${m}月${d}日` };
 });
-const chartRows = shelf
-  .filter((s) => s.upTo >= 0)
-  .map((s) => ({ id: s.p.id, short: s.p.data.short, born: s.p.data.born, upTo: s.upTo, ended: s.p.data.ended, hue: s.hue }));
+// One time axis for everybody's bar.
+const from = Math.floor(Math.min(...shelf.map((s) => s.p.data.born)) / 10) * 10;
+const to = Math.max(...shelf.map((s) => s.p.data.born + s.upTo)) + 2;
+const pct = (years: number) => `${((years / (to - from)) * 100).toFixed(2)}%`;
+const door = MOMENTS.find((m) => m.id === 'shunsetsusen')!;
 ---
 
 <BaseLayout
@@ -80,45 +66,59 @@ const chartRows = shelf
   </div>
   <FilmRow />
 
+  <section class="lives-resume" data-lives-resume hidden aria-labelledby="resume-title">
+    <h2 id="resume-title">続きから読む</h2>
+    <ul data-lives-resume-list></ul>
+  </section>
+
+  <a class="fu-door" href={futariPath(base)}>
+    <span class="fu-door-pics">
+      <FutariArt id={door.id} side={0} hue={hues.get(door.left.slug) ?? 0} />
+      <FutariArt id={door.id} side={1} hue={hues.get(door.right.slug) ?? 0} />
+    </span>
+    <span class="fu-door-text">
+      <strong>ふたりの目で</strong>
+      <span>別々に生きている2人の一生が、ふと重なる。その瞬間を、かたほうの目で見てから、相手の目で見ます。</span>
+      <span class="btn">{MOMENTS.length}の瞬間を見る</span>
+    </span>
+  </a>
+
   <section class="lives-today" aria-label="今日の1人">
     <TodayLife />
   </section>
 
-  <section class="narabe" aria-labelledby="narabe-title" data-narabe data-src={`${base}lives/narabe.json`} data-this-year={thisYear}>
-    <h2 id="narabe-title" class="narabe-title">あなたの一生と並べる</h2>
-    <p class="narabe-lead">生まれた年を入れると、その年にこの人たちが何をしていたかが出ます。</p>
-    <form class="narabe-form" data-narabe-form>
-      <label for="narabe-year">生まれた年</label>
-      <input id="narabe-year" name="year" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="例 1990" required />
-      <button class="btn" type="submit">並べて見る</button>
-    </form>
-    <p class="narabe-msg" data-narabe-msg hidden></p>
-    <div class="narabe-out" data-narabe-out hidden>
-      <a class="narabe-peer hue" data-narabe-peer href={lifePath(base, people[0]?.id ?? '')}>
-        <span class="narabe-peer-k">あなたにいちばん年が近い人</span>
-        <strong class="narabe-peer-name" data-narabe-peer-name></strong>
-        <span class="narabe-peer-meta" data-narabe-peer-meta></span>
-        <span class="narabe-peer-go">0歳から読む</span>
-      </a>
-      <h3 data-narabe-h1></h3>
-      <ol class="narabe-list" data-narabe-born></ol>
-      <h3 data-narabe-h2></h3>
-      <ol class="narabe-list" data-narabe-age></ol>
-      <p class="narabe-foot">生まれた年は、このブラウザの中にだけ残ります（サーバーには送りません）。<button type="button" class="btn btn-quiet" data-narabe-clear>消す</button></p>
+  <section id="people" aria-labelledby="people-title">
+    <div class="sec-head">
+      <h2 id="people-title">1人を0歳から読む</h2>
+      <span class="sec-count">{people.length}人・{countries}か国・{total}年ぶん</span>
+      <a class="sec-more" href={lifeTimelinePath(base)}>年表で、同じ年のみんなを読む</a>
     </div>
-  </section>
-
-  <section class="lives-about" aria-label="この企画の大きさ">
-    <ul class="lives-stats">
-      <li><b>{people.length}</b>人</li>
-      <li><b>{countries}</b>か国</li>
-      <li><b>{total}</b>年ぶん</li>
-      {crossings > 0 && <li><b>{crossings}</b>か所で、ほかの人が出てくる</li>}
-    </ul>
-    <p class="lives-cta">
-      <a class="btn" href="#people">1人を選んで読む</a>
-      <a class="btn btn-quiet" href={lifeTimelinePath(base)}>年表で、同じ年のみんなを読む</a>
-    </p>
+    <ol class="life-rows">
+      {
+        shelf.map(({ p, entries, upTo, hue }) => (
+          <li class="hue" style={`--hue:${hue}`}>
+            <a href={lifePath(base, p.id)} data-life={p.id} data-ages={entries.map((e) => e.age).join(',')} data-name={p.data.short}>
+              <span class="lr-name">
+                <strong>{p.data.name}</strong>
+                <span>
+                  {p.data.born}年・{p.data.country}
+                </span>
+              </span>
+              <span class="lr-desc">{p.data.description}</span>
+              <span class="lr-when">
+                <span class="lr-track" aria-hidden="true">
+                  <i class:list={['lr-bar', { going: !p.data.ended }]} style={`left:${pct(p.data.born - from)};width:${pct(Math.max(upTo, 1))}`} />
+                </span>
+                <span class="lr-state">
+                  {progressLabel(p.data.born, upTo, p.data.ended)}
+                  <span class="life-news" hidden />
+                </span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
   </section>
 
   {
@@ -146,81 +146,29 @@ const chartRows = shelf
     )
   }
 
-  <section class="lives-resume" data-lives-resume hidden aria-labelledby="resume-title">
-    <h2 id="resume-title">続きから読む</h2>
-    <ul data-lives-resume-list></ul>
-  </section>
-
-  {
-    chartRows.length > 0 && (
-      <section class="lives-panel" aria-labelledby="chart-title">
-        <div class="sec-head">
-          <h2 id="chart-title">みんなの一生</h2>
-          <span class="sec-count">線1本が1人。左はしが生まれた年です。押すと、その人の0歳から読めます</span>
-        </div>
-        <LifeChart rows={chartRows} />
-      </section>
-    )
-  }
-
-  <section id="people" aria-labelledby="people-title">
-    <div class="sec-head">
-      <h2 id="people-title">1人を0歳から読む</h2>
-      <span class="sec-count">生まれた年の順</span>
+  <section class="narabe" aria-labelledby="narabe-title" data-narabe data-src={`${base}lives/narabe.json`} data-this-year={thisYear}>
+    <h2 id="narabe-title" class="narabe-title">あなたの一生と並べる</h2>
+    <p class="narabe-lead">生まれた年を入れると、その年にこの人たちが何をしていたかが出ます。</p>
+    <form class="narabe-form" data-narabe-form>
+      <label for="narabe-year">生まれた年</label>
+      <input id="narabe-year" name="year" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="例 1990" required />
+      <button class="btn" type="submit">並べて見る</button>
+    </form>
+    <p class="narabe-msg" data-narabe-msg hidden></p>
+    <div class="narabe-out" data-narabe-out hidden>
+      <a class="narabe-peer hue" data-narabe-peer href={lifePath(base, people[0]?.id ?? '')}>
+        <span class="narabe-peer-k">あなたにいちばん年が近い人</span>
+        <strong class="narabe-peer-name" data-narabe-peer-name></strong>
+        <span class="narabe-peer-meta" data-narabe-peer-meta></span>
+        <span class="narabe-peer-go">0歳から読む</span>
+      </a>
+      <h3 data-narabe-h1></h3>
+      <ol class="narabe-list" data-narabe-born></ol>
+      <h3 data-narabe-h2></h3>
+      <ol class="narabe-list" data-narabe-age></ol>
+      <p class="narabe-foot">生まれた年は、このブラウザの中にだけ残ります（サーバーには送りません）。<button type="button" class="btn btn-quiet" data-narabe-clear>消す</button></p>
     </div>
-    <ol class="lives-shelf">
-      {
-        shelf.map(({ p, entries, upTo, hue }) => (
-          <li class="hue" style={`--hue:${hue}`}>
-            <a
-              class="life-card"
-              href={lifePath(base, p.id)}
-              data-life={p.id}
-              data-ages={entries.map((e) => e.age).join(',')}
-              data-name={p.data.short}
-            >
-              <span class="life-born">
-                {p.data.born}年・{p.data.bornPlace}（{p.data.country}）
-              </span>
-              <span class="life-name">{p.data.name}</span>
-              <span class="life-desc">{p.data.description}</span>
-              <span class="life-years" aria-hidden="true">
-                {entries.map((e) => (
-                  <i class:list={{ scene: !!e.scene }} />
-                ))}
-              </span>
-              <span class="life-progress">{progressLabel(p.data.born, upTo, p.data.ended)}</span>
-              <span class="life-news" hidden />
-            </a>
-          </li>
-        ))
-      }
-    </ol>
-    <p class="lives-foot">四角1つが1年です。黒い四角は、長めの場面がある年です。</p>
   </section>
-
-  {
-    links.length > 0 && (
-      <details class="lives-links">
-        <summary>
-          <span class="lives-sub-like">一生どうしが重なったところ</span>
-          <span class="ll-hint">{crossings}か所。先に読むと、自分で気づく楽しみが減ります</span>
-        </summary>
-        <ul>
-          {links.map((l) => (
-            <li class="hue" style={`--hue:${hues.get(l.p.id) ?? 0}`}>
-              <a class="ll-who who" href={lifePath(base, l.p.id, l.age)}>
-                {l.year}年・{l.p.data.short}（{l.age}歳）
-              </a>
-              <span class="ll-line">
-                <LifeLine text={l.line} year={l.year} people={who} />
-              </span>
-            </li>
-          ))}
-        </ul>
-      </details>
-    )
-  }
 
   <p class="lives-note">
     いつ亡くなるかは、生まれたときに決めてあります。読む人には知らせません。大事な年には、長めの場面もあります。今日より先の年は、AIが考えた未来として書きます。人物はすべて架空です。

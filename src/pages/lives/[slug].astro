@@ -5,7 +5,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import FilmLink from '../../components/FilmLink.astro';
 import LifeLine from '../../components/LifeLine.astro';
 import { ageStops, backlinks, decadeOf, isFuture, lifeEntries, lifeHues, publishedPeople, writtenUpTo } from '../../lib/lives';
-import { lifePath, lifeTimelinePath, livesPath, paradePath } from '../../lib/paths';
+import { momentsOf } from '../../lib/futari/moments';
+import { futariPath, lifePath, lifeTimelinePath, livesPath, paradePath } from '../../lib/paths';
 
 export const getStaticPaths = (async () => {
   const people = publishedPeople(await getCollection('people'));
@@ -35,6 +36,7 @@ const hues = lifeHues(people);
 const hue = hues.get(person.id) ?? 0;
 const who = new Map(people.map((p) => [p.id, { short: p.data.short, born: p.data.born, hue: hues.get(p.id) }]));
 const links = backlinks(people);
+const moments = momentsOf(person.id);
 const others = people.filter((p) => p.id !== person.id).toSorted((a, b) => a.data.born - b.data.born);
 const stops = ageStops(entries.map((e) => e.age));
 const sceneList = entries.filter((e) => e.scene);
@@ -139,6 +141,11 @@ const sceneList = entries.filter((e) => e.scene);
                   {seenBy.map((b) => (
                     <p class="ly-seen hue" style={`--hue:${hues.get(b.from.id) ?? 0}`}>
                       <a href={lifePath(base, b.from.id, b.age)}>この年、{b.from.data.short}の一生にも出てきます</a>
+                    </p>
+                  ))}
+                  {moments.filter((m) => m.year === e.year).map((m) => (
+                    <p class="ly-futari">
+                      <a href={futariPath(base, m.id)}>この日の絵を、2人の目で見る</a>
                     </p>
                   ))}
                   {e.scene && Scene && (

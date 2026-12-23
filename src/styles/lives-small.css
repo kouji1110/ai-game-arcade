@@ -1,9 +1,6 @@
 /* ---------- いくつもの一生: narrow screens (after every other lives file) ---------- */
 
 @media (max-width: 900px) {
-  .lives-shelf {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 
   .life-head {
     padding: 28px 24px;
@@ -17,29 +14,6 @@
 
   .lives-lead {
     font-size: var(--fs-base);
-  }
-
-  .lives-panel {
-    margin-inline: -8px;
-    padding: 20px 14px 16px;
-  }
-
-  .lives-shelf {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-
-  .life-card {
-    padding: 20px;
-  }
-
-  .lives-links summary,
-  .lives-links ul {
-    padding-inline: 18px;
-  }
-
-  .lives-links li {
-    grid-template-columns: 1fr;
   }
 
   .life-head {

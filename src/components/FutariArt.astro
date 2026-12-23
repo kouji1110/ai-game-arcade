@@ -1,0 +1,24 @@
+---
+/** One picture of 「ふたりの目で」, printed in the hue of the person who is looking. */
+import { ART } from '../lib/futari/art';
+
+interface Props {
+  id: string;
+  side: 0 | 1;
+  hue: number;
+  /** Empty for decoration. */
+  label?: string;
+}
+const { id, side, hue, label } = Astro.props;
+---
+
+<svg
+  class="fu-art"
+  viewBox="0 0 800 600"
+  style={`--hue:${hue}`}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+  set:html={ART[id][side]()}
+/>

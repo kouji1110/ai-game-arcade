@@ -63,6 +63,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'film:lucia-berti', min: 4, feel: 'watch', say: { hitori: '85年を3分半で。電話のベルの数をおぼえていてください。', futari: 'ならんで見て、最後の電話がだれからかを話します。' } },
   { ref: 'film:aminata-diallo', min: 4, feel: 'watch', say: { hitori: 'ラジオの人になった女の子の、41年。', futari: '画面を横にして、音を出して見ます。' } },
   { ref: 'film:hayaokuri', min: 4, feel: 'watch', say: { hitori: 'みんなが同じ道を歩いて、年をとっていきます。', futari: 'いっしょに歩く1人を、それぞれえらんで見ます。' } },
+  { ref: 'page:lives/futari', min: 6, feel: 'watch', say: { hitori: '同じ日を、2人の目で。10組、見くらべます。', futari: '1人1人ずつ受けもって、見えるものを言いあいます。', kodomo: '黄色いものは何かな、と言いながら絵を押します。' } },
   { ref: 'page:machi/bus', min: 7, feel: 'watch', say: { hitori: '窓の外を見ているだけで、町を1周します。', kodomo: '羊も、かかしも乗ってきます。次にだれが乗るか、当てっこします。', futari: '次の停留所で乗ってくるのがだれか、当てっこします。' } },
   { ref: 'page:machi/dekiru-made', min: 2, feel: 'watch', say: { hitori: '空き地に、町が建っていきます。', kodomo: '「いま、なにが建った？」と聞きながら見ます。' } },
   { ref: 'page:kane', min: 2, feel: 'touch', say: { hitori: '1回つくと、小さな煩悩が1つ。手ばなすか、持っておくか。', kodomo: '丸太を引いて、はなすとゴーンと鳴ります。', futari: '1人1回。出てきた煩悩を手ばなすかどうかは、相手が決めます。', minna: '1人1回ずつ。出てきた煩悩は、声に出して読みます。' } },

@@ -29,6 +29,7 @@ const all = [
   '/mysteries/',
   '/stories/',
   '/lives/',
+  '/lives/futari/',
   '/about/',
   '/sagasu/',
   '/nanpun/',
@@ -133,6 +134,13 @@ for (const path of paths) {
     const shot = await wide.screenshot({ fullPage: true, clip: { x: box.x, y: box.y, width: box.width * 2, height: box.width * 2 * 0.4 } });
     await wide.close();
     html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`);
+  } else if (path === '/lives/futari/') {
+    // One moment twice, as it stands on the list of lives.
+    const wide = await browser.newPage({ viewport: { width: 1700, height: 1000 }, colorScheme: 'light' });
+    await wide.goto(`${site}/lives/`);
+    const shot = await wide.locator('.fu-door-pics').screenshot();
+    await wide.close();
+    html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`, '重なった瞬間を、2人それぞれの目で見る絵');
   } else if (path === '/machi/bus/') {
     const wide = await browser.newPage({ viewport: { width: 1248, height: 1000 }, colorScheme: 'light' });
     // The shopping street at noon, with the bus standing in front of it.
