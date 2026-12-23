@@ -37,8 +37,9 @@
       const total = tally ? tally.keep + tally.break : 0;
       // A settled promise nobody guessed on shows nothing.
       box.hidden = !open && total === 0;
-      box.querySelector<HTMLElement>('[data-tally]')!.textContent = tallyLine(tally);
       const choice = mine[li.dataset.pledge!];
+      // The result comes days later: say where it will be told (HomeYou.astro).
+      box.querySelector<HTMLElement>('[data-tally]')!.textContent = [tallyLine(tally), open && choice ? '結果が出たら、次に来たときトップページでお知らせします' : ''].filter(Boolean).join('。');
       box.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach((b) => {
         b.setAttribute('aria-pressed', String(b.dataset.choice === choice));
       });
