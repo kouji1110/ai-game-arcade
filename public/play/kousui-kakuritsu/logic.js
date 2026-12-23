@@ -214,6 +214,12 @@ export function effectWord(id, s) {
   return { word: '少し「降らない」へ', dir: -1 };
 }
 
+/** しるしのカードに付ける札。effectWord を、6文字までで。 */
+export function effectTag(id, s) {
+  const { dir } = effectWord(id, s);
+  return { dir, word: dir ? `${Math.abs(dir) > 1 ? '強く' : '少し'}${dir > 0 ? '雨' : '晴れ'}へ` : '関係なし' };
+}
+
 export function signText(id, s) {
   const sign = SIGN_BY_ID.get(id);
   return { name: sign.name, text: sign.states[s].text };

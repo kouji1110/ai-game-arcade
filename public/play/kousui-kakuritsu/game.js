@@ -6,6 +6,7 @@ import {
   addHist,
   dailyRound,
   dayScore,
+  effectTag,
   effectWord,
   readWord,
   readSummary,
@@ -254,6 +255,7 @@ const S = {
   pct: 50,
   phase: 'evening', // 'evening' | 'morning'
   ymd: '',
+  teach: false, // はじめて遊ぶ人の1日目だけ、しるしの意味を先に見せる
 };
 
 function show(screen) {
@@ -291,8 +293,21 @@ function setPct(v, silent) {
   sc.setAttribute('aria-valuetext', n + '%');
   sc.style.setProperty('--v', String(n));
   sc.querySelectorAll('i').forEach((el) => el.classList.toggle('on', Number(el.dataset.p) <= n));
+  $('ifs').innerHTML = `降れば <b>${dayScore(n, true)}点</b>　降らなければ <b>${dayScore(n, false)}点</b>`;
   $('minus').disabled = n <= 0;
   $('plus').disabled = n >= 100;
+}
+
+/** しるしのカードに、効きめの札を付ける（あくる朝。はじめての人の1日目は、夕方から）。 */
+function tagSigns() {
+  const d = S.days[S.i];
+  [...$('signs').children].forEach((li, i) => {
+    const t = effectTag(d.obs[i].id, d.obs[i].s);
+    const em = document.createElement('em');
+    em.className = t.dir > 0 ? 'wet' : t.dir < 0 ? 'dry' : '';
+    em.textContent = t.word;
+    li.appendChild(em);
+  });
 }
 
 function renderDay() {
@@ -312,6 +327,10 @@ function renderDay() {
     li.querySelector('b').textContent = t.text;
     ul.appendChild(li);
   });
+  if (S.teach && !S.i) {
+    tagSigns();
+    $('scene').insertAdjacentHTML('beforeend', '<p>1日目だけ、しるしの意味が見えます</p>');
+  }
   $('evening').hidden = false;
   $('morning').hidden = true;
   renderStrip();
@@ -349,6 +368,7 @@ function send() {
   else if (p <= 40) key = d.rained ? 'wetLow' : 'dryLow';
   $('voice').textContent = VOICES[key][S.i % 2];
   $('next').textContent = S.i + 1 >= S.days.length ? '結果を見る' : '次の夕方へ';
+  if (!$('signs').querySelector('em')) tagSigns();
   $('evening').hidden = true;
   $('morning').hidden = false;
   $('totalBox').textContent = total() + '点';
@@ -372,6 +392,7 @@ function start(mode) {
   S.days = mode === 'daily' ? dailyRound(S.ymd) : makeRound((Math.random() * 4294967296) >>> 0, FREE_DAYS);
   S.i = 0;
   S.ps = [];
+  S.teach = !histRows(loadHist()).length;
   show('play');
   renderDay();
 }
@@ -520,7 +541,7 @@ function begin(mode) {
     '<h2 id="sheetTitle">きまりは3つ</h2><ol class="how">' +
     '<li><b>1</b><span>夕方の空と町のようすを見る。<em>天気に関係ないしるし</em>もまじっている</span></li>' +
     '<li><b>2</b><span>あした降る確率を、0〜100%で言う</span></li>' +
-    '<li><b>3</b><span>当たれば高い点。<em>言い切って外す</em>と大きく減る。7日終わると、どのしるしが効いていたか分かる</span></li>' +
+    '<li><b>3</b><span>当たれば高い点。<em>言い切って外す</em>と大きく減る。どのしるしが効いたかは、あくる朝に分かる</span></li>' +
     '</ol><button class="go" id="sheetGo">はじめる</button>',
   );
   sheetGo = () => {
@@ -549,7 +570,7 @@ function helpHtml() {
   ${[0, 20, 50, 80, 100].map((p) => `<tr><td>${p}%</td><td>${dayScore(p, true)}点</td><td>${dayScore(p, false)}点</td></tr>`).join('')}
   </tbody></table>
   <p><b>50%はいつも75点</b>。言い切ると、当たれば少し増え、外れると大きく減ります。だから「本当にそう思う%」をそのまま言うのが、いちばん点が伸びます。</p>
-  <p>町の空には決まりがあります。効くしるしと、何の関係もないしるしがまじっています。1回終わると、見たしるしの強さが分かります。</p>
+  <p>町の空には決まりがあります。効くしるしと、何の関係もないしるしがまじっています。どちらだったかは、あくる朝、しるしの札で分かります。</p>
   <p>7日だけだと、たまたま外れる日もあります。終わりの画面の<b>「読みの点」</b>は、同じ空の日が何百回もあったら平均で何点になるか、です。たまたま降った・降らなかったは入りません。</p>
   <p class="small">操作: ＋−のボタン、下の目もりを押す・なぞる。キーボードは ←→ で10%ずつ、数字キーで 0〜90%、Enter で放送。</p>`;
 }

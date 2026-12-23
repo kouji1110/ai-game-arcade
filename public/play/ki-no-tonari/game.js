@@ -1,6 +1,6 @@
 /* 画面: 庭と指、字の列、見つけた字のカード、字典、写真。 */
 import { NAMES, PAIRS, PARTS, RECIPES, TOTAL, apart, hueOf, recipeOf } from './kanji.js';
-import { FACE, paint } from './draw.js';
+import { FACE, paint, teach } from './draw.js';
 import { MOST, createGarden } from './world.js';
 import { mute, play, wake } from './sound.js';
 
@@ -50,6 +50,8 @@ let hold = null; // { o, dx, dy, lift, moved, t0, x0, y0, id }
 let last = 0;
 let saved = 0;
 let first = !found.length;
+/** 指でかさねて、字を作ったことがあるか。まだなら、庭の上で手本を見せる。 */
+let hands = store.get('hands', found.length > 3);
 
 function fit() {
   const [w, h] = [canvas.clientWidth, canvas.clientHeight];
@@ -96,7 +98,31 @@ function frame(now) {
   const dpr = canvas.width / canvas.clientWidth;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   paint(ctx, g, u, { calm, picked, pointer: hold?.moved || keyHold ? g.over(hold?.o ?? keyHold) : null });
+  lesson(now);
   showCard(now);
+}
+
+/** 1字めのあと: 木を2本ならべて、「引っぱって、かさねる」を、うすい字と指で見せる。そのあいだ、字は勝手にくっつかない。 */
+let planted = 0;
+function lesson(now) {
+  g.shy = !hands && found.length > 0;
+  if (!g.shy) return;
+  const trees = g.things.filter((o) => o.ch === '木' && !o.held);
+  if (trees.length < 2 && !hold && now - planted > 1600) {
+    planted = now;
+    toss('木');
+  }
+  const [a, b] = trees.filter((o) => o.y > g.ground - 1).sort((p, q) => p.x - q.x);
+  if (a && b && !hold && !keyHold) teach(ctx, g, u, a, b, calm ? 0.5 : (now / 2600) % 1);
+}
+function join(o) {
+  const made = g.drop(o);
+  if (!made) play('put');
+  else if (!made.fake && !hands) {
+    hands = true;
+    store.set('hands', true);
+    say();
+  }
 }
 
 /* 指 */
@@ -133,7 +159,7 @@ function letGo(e, dropped = true) {
     return;
   }
   if (spot(e)[2]) return stash(o); // 下の列へもどした
-  if (!g.drop(o)) play('put');
+  join(o);
   if (first && found.length) first = false;
   keep();
 }
@@ -174,6 +200,7 @@ function toss(ch) {
   if (way.way === 'sun') way.day = 6 + Math.random() * 12;
   if (way.way === 'fly' || way.way === 'float') way.y = 1.6 + Math.random();
   if (tree) way.dir = Math.sign(tree.x - x);
+  if (first && !found.length) say();
   play('put');
   return way;
 }
@@ -261,7 +288,11 @@ const SHAPES = {
   X: '<rect x="3" y="3" width="24" height="24" /><rect x="13" y="13" width="24" height="24" />',
   3: '<rect x="12" y="3" width="16" height="15" /><rect x="3" y="22" width="15" height="15" /><rect x="22" y="22" width="15" height="15" />',
 };
+/** なぞ: 「木 ＋ ？」。1つは見せる。もう1つを、下の列か庭からさがす。 */
+const sum = (r) => `<span class="sum" aria-hidden="true">${kao(r.a[0])}<i>＋</i><em>？</em></span>`;
 const shape = (how) => `<svg class="shape" viewBox="0 0 40 40" aria-hidden="true">${SHAPES[how]}</svg>`;
+/** なぞは、だれでも知っている字から。 */
+const EASY = '林森東杏岩畑炎男';
 const HOW = { L: '左と右', T: '上と下', O: '外と内', X: '重なる', 3: '3つ' };
 /** いまある字で、作れるのに、まだ見つけていない字。 */
 function within() {
@@ -278,12 +309,16 @@ function say(what) {
   if (picked) {
     const r = recipeOf(picked.ch);
     const pair = PAIRS.has(picked.ch);
-    const text = r ? `<b>${r.yomi}</b><br />${r.say}` : pair ? '<b>もう1つで、字になる</b>' : `<b>${NAMES[picked.ch] ?? ''}</b>`;
+    const text = r ? `<b>${r.yomi}</b><br />${r.say}` : pair ? '<b>もう1つで、字になる</b>' : `<b>${NAMES[picked.ch] ?? ''}</b><br />引っぱって、ほかの字にかさねる`;
     line.innerHTML = `${kao(picked.ch[0])}<p>${text}</p>${apart(picked.ch) || picked.parts ? '<button data-do="split">ばらす</button>' : ''}<button class="quiet" data-do="stash">しまう</button>`;
     return;
   }
   if (first && !found.length) {
-    line.innerHTML = '<p><b>木のとなりに、人をおくと？</b><br />下の「人」を押してみる。</p>';
+    line.innerHTML = g?.things.some((o) => o.ch === '人') ? '<p><b>人が、庭におりた。</b><br />歩いて、木のとなりに着くと？</p>' : '<p><b>木のとなりに、人をおくと？</b><br />下の「人」を押してみる。</p>';
+    return;
+  }
+  if (!hands) {
+    line.innerHTML = '<p><b>つぎは、あなたの手で。</b><br />木を引っぱって、もう1本の木にかさねると？</p>';
     return;
   }
   const can = within();
@@ -291,9 +326,9 @@ function say(what) {
     line.innerHTML = found.length === TOTAL ? `<p><b>${TOTAL}字、ぜんぶ見つけた。</b><br />あとは、ながめるだけの庭。</p>` : '<p>朝を、もう1度見る。日が、地面から出るところ。</p>';
     return;
   }
-  if (!can.some((r) => r[0] === riddle)) riddle = can[Math.floor(Math.random() * can.length)][0];
+  if (!can.some((r) => r[0] === riddle)) riddle = (can.find((r) => EASY.includes(r[0])) ?? can[Math.floor(Math.random() * can.length)])[0];
   const r = recipeOf(riddle);
-  line.innerHTML = `${shape(r.how)}<p><b>「${r.yomi}」</b><br />と読む字が、まだある。</p>${can.length > 1 ? '<button class="quiet" data-do="other">べつの字</button>' : ''}`;
+  line.innerHTML = `${sum(r)}<p><b>「${r.yomi}」</b><br />なにを、かさねる？</p>${can.length > 1 ? '<button class="quiet" data-do="other">べつの字</button>' : ''}`;
 }
 function pick(o) {
   picked = o;
@@ -437,7 +472,7 @@ function close() {
 function start() {
   app.dataset.screen = 'play';
   count();
-  tray();
+  tray(first && !g ? ['人'] : []);
   if (g) say();
   else $('line').innerHTML = '';
   fit();
@@ -466,6 +501,8 @@ $('goNew').onclick = (e) => {
   g = null;
   riddle = null;
   first = true;
+  hands = false;
+  store.set('hands', false);
   store.set('found', []);
   store.set('garden', []);
   title();
@@ -508,7 +545,7 @@ canvas.addEventListener('keydown', (e) => {
     if (keyHold) {
       const o = keyHold;
       keyHold = null;
-      if (!g.drop(o)) play('put');
+      join(o);
       keep();
     } else if (picked) {
       keyHold = picked;

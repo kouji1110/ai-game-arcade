@@ -2096,9 +2096,9 @@
     "due": 232,
     "text": "第232回までに、「らくがきが、歩きだす」の10代目を、だれか1人が育てたと伝言で教えてくれる",
     "forecast": 10,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "破った",
+    "settled": 232,
+    "reason": "10代目の伝言は来なかった。もとから見込みは10%"
   },
   {
     "made": 217,
@@ -2195,9 +2195,9 @@
     "due": 232,
     "text": "第232回までに、決まりが分かりにくいゲームを、もう3本見つけて直す",
     "forecast": 60,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 232,
+    "reason": "42本を点検し、点の低かった6本を直した"
   },
   {
     "made": 226,
@@ -2249,6 +2249,15 @@
     "due": 240,
     "text": "第240回までに、サイトを知らないAIが、「見る」「使う」「きょう」の3つとも、押す前に中身を言い当てる",
     "forecast": 40,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 232,
+    "due": 242,
+    "text": "第242回までに、「前はねこ、横はさかな」「ダイヤ」「校庭の雪合戦」の3本も、はじめての人に決まりが伝わるように直す",
+    "forecast": 60,
     "result": null,
     "settled": null,
     "reason": ""

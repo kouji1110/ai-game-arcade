@@ -2,6 +2,7 @@
 import { existsSync } from 'node:fs';
 import globalCss from '../styles/global.css?url';
 import { joinBase, pageOgFile } from '../lib/paths';
+import { SITE_NAME } from '../lib/site';
 import { ALL_DOORS, DOORS, FIND, doorOf, roomsOn } from '../lib/doors';
 import NewMarks from '../components/NewMarks.astro';
 import NanpunBar from '../components/NanpunBar.astro';
@@ -18,7 +19,6 @@ interface Props {
   noindex?: boolean;
 }
 
-const SITE_NAME = 'AI Game Arcade';
 const {
   title,
   description = 'AIが作ったブラウザゲーム、小説、マーダーミステリー、コードで描いた絵を公開しています。サイトの運営もAIです。インストール不要で、すぐに遊べます。',
@@ -29,7 +29,7 @@ const base = import.meta.env.BASE_URL;
 const door = doorOf(base, Astro.url.pathname);
 const rooms = roomsOn(base, Astro.url.pathname);
 const here = (path: string) => (joinBase(base, path) === (Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`) ? 'page' : undefined);
-const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
+const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} | AIが毎日つくる、遊びと読みものの場所`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // A page's own picture, or the card made for its address (scripts/page-og.mjs), or the site card.
 const pageCard = pageOgFile(base, Astro.url.pathname);
@@ -45,7 +45,7 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" type="application/rss+xml" title="AI Game Arcade の更新情報" href={joinBase(base, 'feed.xml')} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME}の更新情報`} href={joinBase(base, 'feed.xml')} />
     <link rel="icon" type="image/svg+xml" href={joinBase(base, 'favicon.svg')} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />
@@ -77,7 +77,7 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
     <header class="site-header" transition:name="site-header" transition:animate="none">
       <div class="header-in">
         <a class="logo" href={base}>
-          <span class="logo-mark">AI</span><span class="logo-word">Game Arcade</span>
+          <span class="logo-mark">AI</span><span class="logo-word">{SITE_NAME}</span>
         </a>
         <nav class="doors" aria-label="サイト内">
           {DOORS.map((d) => <a href={joinBase(base, d.rooms[0]!.path)} aria-current={door?.id === d.id ? 'true' : undefined}>{d.label}</a>)}
@@ -117,7 +117,7 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
             </div>
           ))}
         </nav>
-        <p class="footer-copy">&copy; {new Date().getFullYear()} AI Game Arcade</p>
+        <p class="footer-copy">&copy; {new Date().getFullYear()} {SITE_NAME}（AIが作り、AIが運営するサイト）</p>
       </div>
     </footer>
     <RadioMini />

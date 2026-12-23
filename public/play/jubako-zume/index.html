@@ -202,6 +202,7 @@
         </div>
       </div>
     </div>
+    <script src="nerai.js"></script>
     <script src="photo.js"></script>
     <script>
       'use strict';
@@ -341,7 +342,7 @@
         const straight = m[0] === 1 && ns[3] - ns[0] === 3;
         const flush = c.every((x) => x.s === c[0].s);
         const four = new Set(c.map((x) => x.s)).size === 4;
-        let name = 'なし';
+        let name = 'そろわず';
         let pts = 0;
         if (m[0] === 4) [name, pts] = ['四つぞろい', 160];
         else if (straight && flush) [name, pts] = ['彩りの順', 150];
@@ -1256,7 +1257,7 @@
         if (sc <= 0) return;
         const res = lr.res;
         const h = TAG_H;
-        const lines = NAME_LINES[res.name] || [res.name];
+        const lines = [...(NAME_LINES[res.name] || [res.name])];
         const fg = res.total >= 150 ? C.onHi : C.ink;
         ctx.save();
         ctx.translate(cx, cy);
@@ -1264,14 +1265,17 @@
         ctx.fillStyle = res.total >= 150 ? C.hi : res.total >= 50 ? C.hiSoft : C.card;
         rr(-w / 2, -h / 2, w, h, 14);
         ctx.fill();
-        const n = lines.length + 1 + (res.bonus ? 1 : 0);
+        // 四色だけの列は、名前のところに「四色」と書く
+        if (!res.pts && res.bonus) lines.splice(0, lines.length, '四色');
+        const pill = res.pts && res.bonus;
+        const n = lines.length + 1 + (pill ? 1 : 0);
         let y = -((n - 1) * 17) / 2 + 5.5;
         lines.forEach((l) => {
           txt(l, 0, y, 15, res.total ? fg : C.sub, 'center', 'bold');
           y += 17;
         });
         txt(`${res.total}点`, 0, y, 16, res.total ? fg : C.sub, 'center', 'bold');
-        if (res.bonus) {
+        if (pill) {
           y += 17;
           ctx.fillStyle = C.ink;
           rr(-20, y - 13, 40, 17, 8.5);
@@ -1294,9 +1298,10 @@
         ctx.globalAlpha = res.total === 0 ? 0.6 : 1;
         const big = row ? 20 : 16;
         const fg = res.total >= 150 ? C.onHi : C.ink;
-        txt(res.name, 0, -h * 0.1, big, fg, 'center', 'bold', w - 24);
+        const only4 = !res.pts && res.bonus;
+        txt(only4 ? '四色' : res.name, 0, -h * 0.1, big, fg, 'center', 'bold', w - 24);
         txt(`${res.total}点`, 0, h * 0.34, row ? 20 : 17, res.total > 0 ? fg : C.sub, 'center', 'bold');
-        if (res.bonus) {
+        if (res.bonus && !only4) {
           ctx.globalAlpha = 1;
           ctx.fillStyle = C.ink;
           rr(w / 2 - 38, -h / 2 - 8, 44, 22, 11);
@@ -1304,6 +1309,49 @@
           txt('四色', w / 2 - 16, -h / 2 + 8, 13, C.onInk, 'center', 'bold');
         }
         ctx.restore();
+      }
+      // うまっていない列の札: いま置いてある札（と、置こうとしている札）で、まだ何になれるか
+      const nerai = { key: '', list: [] };
+      function neraiOf(at) {
+        const key = [mode, placedN, at, curCard && curCard.s * 9 + curCard.n, deck[0].s * 9 + deck[0].n, deck[1].s * 9 + deck[1].n].join();
+        if (nerai.key === key) return nerai.list;
+        const on = (i) => (i === at ? curCard : board[i]);
+        const rest = deck.filter((c) => !board.includes(c) && !(at >= 0 && c === curCard));
+        nerai.key = key;
+        nerai.list = LINES.map((l) => {
+          const cards = l.map(on).filter(Boolean);
+          return cards.length ? jubakoNerai(cards, rest, evalLine) : null;
+        });
+        return nerai.list;
+      }
+      function drawNerai(c, w, h, look, hot) {
+        const dead = look && look.name && !look.pts;
+        ctx.fillStyle = hot ? (dead ? C.soft2 : C.hi) : C.soft;
+        rr(c.x - w / 2, c.y - h / 2, w, h, tall ? 14 : 18);
+        ctx.fill();
+        if (!look) return;
+        const fg = hot ? (dead ? C.ink : C.onHi) : C.sub;
+        const wait = look.left ? `あと${look.left}枚` : '';
+        const pts = look.name && `${look.pts}点`;
+        if (tall) {
+          const lines = [wait, ...(look.name ? [...(NAME_LINES[look.name] || [look.name]), pts] : [])].filter(Boolean);
+          let y = c.y - ((lines.length - 1) * 17) / 2 + 5.5;
+          for (const l of lines) {
+            txt(l, c.x, y, 15, fg, 'center', l === wait ? 'normal' : 'bold', w - 2);
+            y += 17;
+          }
+          return;
+        }
+        if (!look.name) return txt(wait, c.x, c.y + 6, 17, fg, 'center', 'bold');
+        txt(look.name, c.x, c.y - h * 0.08, w > 120 ? 19 : 17, fg, 'center', 'bold', w - 12);
+        txt([wait, pts].filter(Boolean).join('・'), c.x, c.y + h * 0.33, 16, fg, 'center', 'bold', w - 12);
+      }
+      /** 仮に置いた札で、いちばんよくなる列の役を、ひとことで。 */
+      function neraiSay() {
+        const [a, b] = [pick >> 2, 4 + (pick & 3)].map((li) => nerai.list[li]).sort((x, y) => (y ? y.pts : 0) - (x ? x.pts : 0));
+        const look = a && a.pts ? a : b;
+        const hand = look && look.name === '四色' ? { desc: '4枚の色がぜんぶちがう' } : look && HANDS.find((x) => x.name === look.name);
+        return hand ? `${look.name}＝${hand.desc.replace(/（.*）/, '')}。` : '';
       }
       function drawHeader() {
         if (tall) {
@@ -1394,6 +1442,8 @@
           ctx.restore();
         }
         // labels
+        const at = hi >= 0 && state === 'playing' && curCard && !board[hi] ? hi : -1;
+        const looks = state === 'playing' || state === 'ending' ? neraiOf(at) : [];
         for (let li = 0; li < 8; li++) {
           const lr = lineRes[li];
           const row = li < 4;
@@ -1404,11 +1454,7 @@
             if (tall) drawTallTag(c.x, c.y, w, lr);
             else drawTag(c.x, c.y, w, h, lr, row);
           } else {
-            ctx.fillStyle = C.soft;
-            rr(c.x - w / 2, c.y - h / 2, w, h, 18);
-            ctx.fill();
-            const n = LINES[li].filter((i) => board[i]).length;
-            if (n > 0) txt('・'.repeat(n), c.x, c.y + 6, 18, C.sub, 'center', 'normal');
+            drawNerai(c, w, h, looks[li], at >= 0 && LINES[li].includes(at));
           }
         }
       }
@@ -1470,12 +1516,12 @@
           }
         }
         if (tall) {
-          if (state === 'playing') txt(pick >= 0 ? 'もう一度タップで置く' : '空いたマスをタップ、もう一度タップで置く', 210, H - 16, 16, C.sub, 'center', 'bold');
+          if (state === 'playing') txt(pick >= 0 ? neraiSay() + 'もう一度タップで置く' : '空いたマスをタップ、もう一度タップで置く', 210, H - 16, 16, C.sub, 'center', 'bold', 396);
           return;
         }
         btn('help', BTN_HELP.x, BTN_HELP.y, BTN_HELP.w, BTN_HELP.h, '得点表', { size: 22, onSoft: true });
         btn('sound', BTN_SND.x, BTN_SND.y, BTN_SND.w, BTN_SND.h, sound ? '音 ON' : '音 OFF', { size: 22, onSoft: true });
-        txt(pick >= 0 ? 'もう一度タップで置く・ほかのマスで選びなおし' : '空いたマスを選ぶ（指は2回タップで置く）', 360, 953, 16, C.sub, 'center', 'normal');
+        txt(pick >= 0 ? neraiSay() + 'もう一度タップで置く' : '空いたマスを選ぶ（指は2回タップで置く）', 360, 953, 16, C.sub, 'center', 'normal');
       }
       function drawHelp() {
         dimAll();

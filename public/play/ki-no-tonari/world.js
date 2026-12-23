@@ -18,7 +18,7 @@ const LIKES = { 犬: '人男女子童', 人: '木', 子: '女男人', 虫: '火�
 
 export function createGarden({ w, h, rnd = Math.random, had = [] }) {
   const g = {
-    w, h, ground: h - 0.5, t: 0, clock: 0, things: [], drops: [], notes: [], found: new Set(had), wind: 0, shake: 0, flash: 0, rain: 0, next: 1,
+    w, h, ground: h - 0.5, t: 0, clock: 0, things: [], drops: [], notes: [], found: new Set(had), wind: 0, shake: 0, flash: 0, rain: 0, next: 1, shy: false, // shy のあいだは、字どうしが勝手にくっつかない
     add, step, drop, over, split, remove, resize, at, light, save, load,
     /** 新しく見つけた字が出たとき。 */
     onFound: (_ch, _thing) => {},
@@ -336,7 +336,7 @@ export function createGarden({ w, h, rnd = Math.random, had = [] }) {
         const reach = (a.size + b.size) * 0.5;
         if (Math.abs(dx) > reach || Math.abs(dy) > reach) continue;
         const close = Math.max(Math.abs(dx), Math.abs(dy)) / reach;
-        if (!a.cool && !b.cool && close < 0.72 && join(a, b, true)) return;
+        if (!g.shy && !a.cool && !b.cool && close < 0.72 && join(a, b, true)) return;
         burn(a, b, dt);
         burn(b, a, dt);
         if (douse(a, b) || douse(b, a)) return;

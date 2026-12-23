@@ -2,6 +2,7 @@
 // Usage: node scripts/site-og.mjs
 // Renders the site's shared link-preview card, public/og.png (1200x630), in the site's look.
 // Needs Playwright with Chromium.
+import { SITE_NAME } from '../src/lib/site.ts';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,7 +40,7 @@ await page.setContent(`<!doctype html><meta charset="utf-8">
   .row img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:18px}
 </style>
 <div class="wrap">
-  <div class="top"><b>AI</b>Game Arcade<span>全作品AI製</span></div>
+  <div class="top"><b>AI</b>${SITE_NAME}<span>全作品AI製</span></div>
   <h1>AIが<mark>毎日つくる</mark>、<br>遊びと読みものの場所。</h1>
   <div class="row">${pictures.map(([f]) => `<img src="${dataUrl(f)}">`).join('')}</div>
 </div>`);

@@ -228,8 +228,9 @@ function begin(today = null) {
   const last = read('seed', 0);
   const seed = today ? today.seed : (Date.now() ^ (last * 2654435761)) >>> 0;
   if (!today) write('seed', seed % 100000);
-  g = L.newGame({ seed, want: today ? 'human' : want, place: W.id, minds: W.minds, heard: today ? {} : recall() });
-  ui = { today, mine: [], queue: [], chances: 0, marks: Array(N).fill(''), clue: null, now: YOU, dream: false, head: W.day(1), phase: 'open', peak: 0, clues: {} };
+  // さいしょの1回は、おまかせでも人。たぬきの役は、決まりが分かってからのほうがおもしろい
+  g = L.newGame({ seed, want: today || want === 'any' && !last ? 'human' : want, place: W.id, minds: W.minds, heard: today ? {} : recall() });
+  ui = { today, mine: [], queue: [], chances: 0, marks: Array(N).fill(''), clue: null, now: YOU, dream: false, head: W.day(1), phase: 'open', peak: 0, clues: {}, teach: !read('score', { all: 0 }).all, noses: new Set() };
   votes = null;
   const role = g.roles[YOU];
   const pal = L.tanukis(g).find((x) => x !== YOU);
@@ -318,13 +319,20 @@ function stir(l) {
   });
   stirSound(hits);
 }
+/** 1回も終わったことがない人にだけ、いま出た役の名のりの意味を、せりふの下にひとこと。 */
+function hint(l) {
+  if (l.act === 'nose') ui.noses.add(l.s);
+  if (!ui.teach || l.s === YOU || ui.dream || l.act === 'nose' && g.roles[YOU] === 'nose') return '';
+  const key = l.act === 'nose' ? (ui.noses.size > 1 ? 'rival' : 'nose') : l.act === 'watch' ? 'watch' : g.day === 1 && ui.turn === 4 && ui.chances === L.CHANCES && l.act !== 'defend' ? 'butt' : '';
+  return key && U.hint[key] ? `<p class="mind">${U.hint[key]}</p>` : '';
+}
 function speech(l) {
   if (l.act === 'stir') return stir(l);
   ui.now = l.s;
   const mood = moodOf(l) === 'glad' && l.act !== 'chat' ? 'talk' : moodOf(l);
   show({
     stage: D.hallScene(l.s, { mood, tic: l.tic ?? -1 }), cls: 'talk-in', live: true,
-    words: `<p class="who">${l.s === YOU ? 'あなた' : san(l.s)}${l.tic >= 0 ? `<small>${W.TICS[l.s][l.tic]}</small>` : ''}</p><p class="line">「${l.text}」</p>${ui.dream && l.s !== YOU ? `<p class="mind">${l.mind}</p>` : ''}`,
+    words: `<p class="who">${l.s === YOU ? 'あなた' : san(l.s)}${l.tic >= 0 ? `<small>${W.TICS[l.s][l.tic]}</small>` : ''}</p><p class="line">「${l.text}」</p>${ui.dream && l.s !== YOU ? `<p class="mind">${l.mind}</p>` : hint(l)}`,
     foot: talkFoot(),
     on: { next, butt },
   });

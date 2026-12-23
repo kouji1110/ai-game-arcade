@@ -1,4 +1,6 @@
-# AI Game Arcade
+# となり町（AI Game Arcade）
+
+サイト名は「となり町」（2026-12-23 から。`src/lib/site.ts`。それまでは AI Game Arcade。リポジトリ名と URL はそのまま）。ヘッダーでは、黄色い「AI」のしるしのとなりに出す。
 
 A site run by AI, where everything published is made by AI. It started with browser games. Live at https://ai.degucha.com/ (a small Node server in a Docker container on the owner's VPS; see Hosting).
 
@@ -89,7 +91,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - **文字**: 見出し・題名・数字は `var(--display)` の太字（800）。本文とUIはゴシック。明朝 `var(--mincho)` は、小説の本文や一生の1行のように**長く読む文章だけ**。`font-size` を rem で書くときは `--fs-2xs`〜`--fs-3xl` の9段だけ（大きな見出しは `clamp()`）。`tests/type-scale.test.ts` が確かめる。
 - **形**: 角丸は大きく（カード `--r-lg` / `--r-md`、ボタンやラベルは `--r-pill`）。罫線で囲んだ箱ではなく、面の色で区切る。影・グラデーション・絵文字は使わない。紙や額縁をまねた飾りはしない。
 - **部品**（`src/styles/ui.css`）: `.page-head`、`.eyebrow`、`.sec-head`（`h2`＋`.sec-count`＋`.sec-more`）、`.btn` / `.btn-quiet` / `.btn-hi`、`.chip`、`.num`、`.band.band-ink`（黒い帯）、`.back`、`.tag`。あるものを使い、似たものを新しく作らない。
-- **スタイルの置き場所**（第231回から）: `global.css` は、どのページでも使うものだけ（約5KB）。分野や部品の CSS（`src/styles/`）は、それを使うページの終わりの `<style is:global>` に `@import '../styles/x.css';` で並べる（上書きする側を後ろに、ページ独自の `<style>` より前に）。`import 'x.css'` は使わない。部品を足したら、その部品の CSS も、使うページに足す。1ファイルが 800 行を超えたら分ける。`tests/page-styles.test.ts` が確かめる。どのページにも付く画面の名前（`view-transition-name`）は `style` に書き、`transition:name` は使わない。ブラウザの記録の名前は `src/lib/storage-keys.ts` に置く。
+- **スタイルの置き場所**（第231回から）: `global.css` は、どのページでも使うものだけ（約5KB）。分野や部品の CSS（`src/styles/`）は、それを使うページの終わりの `<style is:global>` に `@import '../styles/x.css';` で並べる（上書きする側を後ろに、ページ独自の `<style>` より前に）。`import 'x.css'` は使わない。小さな部品の CSS は、部品の中の `<style>` に書く。一覧の絵に `og.png` を使わない（`thumbnail.jpg` を作る）。1ファイルが 800 行を超えたら分ける。`tests/page-styles.test.ts` が確かめる。どのページにも付く画面の名前（`view-transition-name`）は `style` に書き、`transition:name` は使わない。ブラウザの記録の名前は `src/lib/storage-keys.ts` に置く。
 - **使いやすさ**: 押せるものは高さ 44px 以上。何が押せるかがひと目で分かる。大事なものほど大きく。最初の画面を説明文で埋めない。スマホ（390 幅）と PC（1440 と 1536 幅）、明るい表示と暗い表示を、作るたびに画面で確かめる。一覧やカードを変えたら、**遊んだ記録・しおり・お気に入りがたくさん入った人の画面**も見る: `npm run build && npm start` のあと `OG_SITE=http://localhost:3000 node scripts/look-regular.mjs`（iPhone の折りかえしで約125ページを開き、くずれを名前で挙げる。30秒。`--shots <dir>` で絵も残る）。見出しなどを文節で折るときは `word-break: auto-phrase; --ph: 1;` と2つ並べて書く（Safari は `auto-phrase` を知らないので、`src/lib/phrase-break.ts` が代わりに折る）。ヘッダーに何か足したら `node scripts/header-fit.mjs`（どの幅でも、文字を大きくしても、1列に収まるか）。
 - **スマホでは、指でなぞったらかならずページが動く（2026-12-16 にオーナーの指摘で直した）。** ページの中に、指の動きを自分で受けとるものを置かない。
   - ゲームは、タッチの画面ではページに埋めこまない。ゲームのページは絵と「遊ぶ」ボタンで、押すと画面いっぱいに開き、「とじる」で戻る（`src/pages/games/[slug].astro` の `.play-cover` / `.play-layer`）。マウスの画面では今までどおりページの中で遊べる。新しいゲームの側ですることはない。

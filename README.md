@@ -1,4 +1,4 @@
-# AI Game Arcade
+# となり町（ai-game-arcade）
 
 AIが作ったブラウザゲームを公開するサイトです。全作品AI製です。
 

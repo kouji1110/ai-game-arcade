@@ -178,3 +178,42 @@ export function paint(c, g, u, { calm = false, picked = null, pointer = null, wi
   }
   c.restore();
 }
+
+/** 手本: a の字のうすい写しを、指が b まで引っぱっていく。t は 0〜1 のくり返し。 */
+export function teach(c, g, u, a, b, t) {
+  const { inks } = sky(g.light());
+  const ease2 = (v) => (v < 0.5 ? 2 * v * v : 1 - (2 - 2 * v) ** 2 / 2);
+  const k = ease2(Math.min(1, Math.max(0, (t - 0.12) / 0.6)));
+  const fade = Math.min(1, t / 0.12, (1 - t) / 0.14);
+  const s = u * a.size;
+  const x = (a.x + (b.x - a.x) * k) * u;
+  const y = (a.y + (b.y - a.y) * k - Math.sin(k * Math.PI) * 0.7) * u;
+  c.save();
+  c.globalAlpha = 0.55 * fade;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.translate(x, y);
+  glyph(c, a.ch, s, inks[hueOf(a.ch)]);
+  c.globalAlpha = fade;
+  // 指さす手: 下から、ひとさし指が字にふれている
+  c.translate(u * 0.1, u * 0.16);
+  c.rotate(-0.3);
+  c.lineWidth = u * 0.06;
+  c.lineJoin = 'round';
+  c.strokeStyle = '#17151c';
+  c.fillStyle = '#fffdf6';
+  c.beginPath();
+  c.moveTo(-u * 0.14, u * 0.62);
+  c.lineTo(-u * 0.14, u * 0.14);
+  c.arc(0, u * 0.14, u * 0.14, Math.PI, 0);
+  c.lineTo(u * 0.14, u * 0.44);
+  c.quadraticCurveTo(u * 0.62, u * 0.42, u * 0.62, u * 0.72);
+  c.quadraticCurveTo(u * 0.62, u * 1.08, u * 0.44, u * 1.18);
+  c.lineTo(-u * 0.12, u * 1.18);
+  c.quadraticCurveTo(-u * 0.26, u * 0.98, -u * 0.46, u * 0.72);
+  c.quadraticCurveTo(-u * 0.36, u * 0.52, -u * 0.14, u * 0.72);
+  c.closePath();
+  c.fill();
+  c.stroke();
+  c.restore();
+}

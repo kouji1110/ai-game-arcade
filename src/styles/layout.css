@@ -351,8 +351,7 @@
 }
 
 @media (max-width: 480px) {
-  /* The yellow 「AI」 mark stands for the site name, and the magnifier for さがす (both names are still read out). */
-  .logo-word,
+  /* The magnifier stands for さがす (still read out). */
   .find-link span {
     position: absolute;
     width: 1px;
@@ -367,6 +366,18 @@
     width: 44px;
     padding: 0;
     background: var(--surface);
+  }
+}
+
+/* As narrow as an old phone: the yellow mark stands for the name. */
+@media (max-width: 379px) {
+  .logo-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }
 

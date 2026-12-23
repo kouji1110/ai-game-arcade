@@ -67,9 +67,12 @@ p, h1, h2, ol { margin: 0; padding: 0; list-style: none; }
 .line button.quiet { background: #3a3642; color: #fff; }
 .line button:active { background: var(--hi); color: var(--ink); }
 .line button:disabled { opacity: 0.4; }
+.line .sum { flex: none; display: flex; align-items: center; gap: 5px; word-break: normal; --ph: 0; }
+.line .sum .kao { font-size: 34px; }
+.line .sum i { font-style: normal; font-size: 16px; font-weight: 800; }
+.line .sum em { font-style: normal; font-weight: 900; font-size: 22px; line-height: 38px; width: 38px; text-align: center; border-radius: 10px; background: var(--hi); color: var(--ink); }
 .shape { flex: none; width: 44px; height: 44px; display: block; }
 .shape rect { fill: none; stroke: currentColor; stroke-width: 3.4; }
-.line .shape rect.on { fill: #55505f; stroke: none; }
 .tray { display: flex; gap: 6px; padding: 0 12px; overflow-x: auto; touch-action: none; scrollbar-width: none; overscroll-behavior-x: contain; }
 .tray::-webkit-scrollbar { display: none; }
 .tray button { flex: none; width: 58px; height: 74px; padding-top: 5px; border-radius: 14px; background: var(--paper); color: var(--ink); touch-action: none; word-break: normal; --ph: 0; }

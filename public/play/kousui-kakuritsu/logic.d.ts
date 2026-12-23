@@ -23,6 +23,8 @@ export function dailyRound(ymd: string): Day[];
 export function dayScore(p: number, rained: boolean): number;
 export function snap(p: unknown): number;
 export function effectWord(id: string, s: number): { word: string; dir: number };
+/** しるしのカードに付ける札（6文字まで）。 */
+export function effectTag(id: string, s: number): { word: string; dir: number };
 export function signText(id: string, s: number): { name: string; text: string };
 export function cleanHist(raw: unknown): Record<string, [number, number]>;
 export function addHist(hist: unknown, p: number, rained: boolean): Record<string, [number, number]>;

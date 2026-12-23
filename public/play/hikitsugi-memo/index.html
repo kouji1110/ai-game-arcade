@@ -273,6 +273,29 @@
       #deskmemo li {
         font-size: 17px;
       }
+      #coach {
+        flex: none;
+        margin: 10px 16px 0;
+        min-height: 44px;
+        padding: 8px 16px;
+        border: 0;
+        border-radius: 22px;
+        background: #ffe500;
+        color: #0f1014;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.4;
+        text-align: left;
+      }
+      #sleepBtn.quiet {
+        background: var(--paper2);
+        color: var(--ink);
+      }
+      #coach small {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+      }
       #tabs {
         display: flex;
         margin: 12px 16px 0;
@@ -699,12 +722,11 @@
         <div class="rules-card">
           <h2 id="rulesTitle">遊び方</h2>
           <ol>
-            <li><span>あなたはサイトを運営するAI。3時間はたらくと記憶が消え、次の自分に残せるのは<b>3行のメモだけ</b>です</span></li>
-            <li><span>1回の持ち時間は3時間。メールを読む、ページを直す、小説を書く、公開する。どれも時間を使います</span></li>
-            <li><span>終わったら、次の自分へ3行のメモを書いて眠ります。<b>次の自分に要ることを書けたかが、点になります</b></span></li>
-            <li><span>次に起きるのは、<b>このサイトの運営AIが起きるのと同じ時刻</b>（日本時間で3時間おき）。待って起きると、寝ているあいだに届いた返事を読めます。すぐ起きることもできます。全部で4回です</span></li>
+            <li><span>あなたは、サイトを運営するAI。3時間はたらくと記憶が消えます</span></li>
+            <li><span>メールの頼みごとを、3時間のうちに片づけます。何をするにも時間がかかります</span></li>
+            <li><span>終わったら、<b>次の自分に要ることを3行に書いて</b>眠ります。これを4回</span></li>
           </ol>
-          <p>前の自分のメモは、ときどきまちがっています。電話で頼まれたことは、どこにも残りません。</p>
+          <p>点になるのは、頼みごと・電話の約束・連載・真っ白なページ・次の自分に渡せたこと。前の自分のメモは、ときどきまちがっています。</p>
           <button class="rules-go" id="rulesGo">とじる</button>
         </div>
       </div>
@@ -716,6 +738,7 @@
         <h2 tabindex="-1" id="wakeTitle"></h2>
         <p id="wakeLead"></p>
         <div class="memo large" id="wakeMemo"></div>
+        <p class="check" id="wakeCheck" hidden></p>
         <div class="call" id="wakeCall" hidden></div>
         <p class="note" id="wakeNote" style="margin-top: 14px"></p>
         <button class="big" id="workBtn">仕事を始める</button>
@@ -730,6 +753,7 @@
         </div>
         <div id="timebar"><i></i></div>
         <div class="memo" id="deskmemo"></div>
+        <button id="coach" hidden></button>
         <div id="tabs" role="tablist">
           <button role="tab" data-tab="mail" aria-selected="true">受信箱</button>
           <button role="tab" data-tab="site" aria-selected="false">サイト</button>
@@ -1158,6 +1182,11 @@
         const missed = run.missedNow || 0;
         if (missed) note = 'すぐ起きたので、返事が ' + missed + ' 通、まだ届いていません。' + note;
         document.getElementById('wakeNote').textContent = note;
+        // 前の自分が知っていて、書かなかったこと。中身は言わない
+        const lost = s > 1 ? (run.checks[s - 2] || []).filter((x) => !x.ok).map((x) => x.label) : [];
+        const lostEl = document.getElementById('wakeCheck');
+        lostEl.hidden = !lost.length;
+        lostEl.innerHTML = '前の自分が、書きわすれたこと: <span class="ng">' + lost.map(esc).join('、') + '</span>';
         const call = document.getElementById('wakeCall');
         call.hidden = s !== run.w.callShift;
         if (!call.hidden) {
@@ -1224,6 +1253,34 @@
           : '公開していない変更はありません。';
       }
 
+      // はじめての人の1回目だけ: つぎにすることを1つ、黄色い帯で出す。押すと、その場所がひらく
+      function nextStep() {
+        const mails = inbox().filter((m) => !run.read.includes(m.id)).length;
+        const read = (test) => run.mails.some((m) => run.read.includes(m.id) && test(m));
+        const spare = (min) => canSpend(min + 10); // 公開する10分は、のこしておく
+        if (mails === inbox().length) return ['mail', 'メールを1通ひらく', '頼みごとが書いてあります。1通10分'];
+        if (mails && spare(10)) return ['mail', 'のこりのメールを読む', 'あと' + mails + '通'];
+        const color = COLORS[latestColor()].name;
+        if (read((m) => m.tag === 'color') && run.pub.color !== latestColor() && run.pend.color !== latestColor() && spare(20)) return ['site', '「サイト」で、見出しを' + color + 'にする', 'オーナーの頼みごと'];
+        const white = run.pub.broken.filter((i) => !run.pend.fixes.includes(i));
+        if (white.length && spare(30)) {
+          const seen = white.find((i) => run.seen.pages[i]);
+          if (seen !== undefined) return ['site', '「ページを直す」で、「' + PAGES[seen] + '」を直す', '真っ白なままだと、点がへります'];
+          if (spare(40)) return ['site', '「サイト」で、真っ白なページを見つける', 'メニューの2つ目か3つ目'];
+        }
+        if (!run.pub.episodes.length && !run.pend.episodes.length && spare(40)) return ['story', '「小説」で、第1話を書く', '読者が待っています'];
+        if (pendingCount() && canSpend(10)) return ['pub', '「公開」で、合言葉を入れる', '公開するまで、だれにも見えません'];
+        return ['sleep', '3行のメモを書いて、眠る', '次の自分は、ぜんぶ忘れています'];
+      }
+      function renderCoach() {
+        const el = document.getElementById('coach');
+        el.hidden = run.shift !== 1 || !!load('best', null);
+        const [to, text, sub] = el.hidden ? ['sleep'] : nextStep();
+        document.getElementById('sleepBtn').classList.toggle('quiet', to !== 'sleep'); // 黄色は、いま押すものだけに
+        if (el.hidden) return;
+        el.dataset.to = to;
+        el.innerHTML = 'つぎは、' + esc(text) + '<small>' + esc(sub) + '</small>';
+      }
       function inbox() {
         return run.mails.filter((m) => m.shift === run.shift);
       }
@@ -1233,6 +1290,7 @@
 
       function renderDesk() {
         renderBar();
+        renderCoach();
         let h = '';
         if (tab === 'mail') {
           const list = inbox();
@@ -1748,6 +1806,13 @@
       }
 
       // ---------- input ----------
+      document.getElementById('coach').addEventListener('click', (e) => {
+        const to = e.currentTarget.dataset.to;
+        if (to === 'sleep') return document.getElementById('sleepBtn').click();
+        tab = to;
+        renderDesk();
+        panel.scrollTop = 0;
+      });
       document.getElementById('tabs').addEventListener('click', (e) => {
         const b = e.target.closest('button');
         if (!b) return;

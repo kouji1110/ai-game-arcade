@@ -17,6 +17,7 @@ interface Thing {
   fake?: string;
 }
 interface Garden {
+  shy: boolean;
   ground: number;
   things: Thing[];
   found: Set<string>;
@@ -99,6 +100,18 @@ describe('木のとなりに、人をおくと: 庭', () => {
     expect(g.things.map((o) => o.ch).sort()).toEqual(['呂', '犬', '山'].sort());
     expect(g.found.has('呂')).toBe(true);
     expect(c.ch).toBe('犬');
+  });
+
+  it('waits for the finger while the first drag is being shown', () => {
+    // A tree and a tree do nothing side by side: nobody said they have to be laid on each other (2026-12-23).
+    const g = garden(['休']);
+    g.shy = true;
+    const [, tree] = [g.add('人', 2.4, g.ground - 0.5)!, g.add('木', 3, g.ground - 0.62)!, g.add('木', 5.5, g.ground - 0.62)!];
+    for (let i = 0; i < 60 * 20; i++) g.step(1 / 60);
+    expect(g.things.map((o) => o.ch).sort()).toEqual(['人', '木', '木'].sort());
+    tree.x = g.things.find((o) => o.ch === '木' && o !== tree)!.x;
+    tree.y = g.ground - 0.62;
+    expect(g.drop(tree)?.ch).toBe('林');
   });
 
   it('burns trees to ash and puts fires out', () => {

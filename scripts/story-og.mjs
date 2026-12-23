@@ -5,6 +5,7 @@
 // spoiler-free description beside it. Needs Playwright with Chromium, and for the letters of the site
 // the font M PLUS 1 from the place that scripts/game-posters.mjs tells about (else the system's own).
 // With no arguments, renders every story that is not a draft.
+import { SITE_NAME } from '../src/lib/site.ts';
 import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -66,7 +67,7 @@ for (const slug of slugs) {
   <div class="kicker">${esc(kicker)}</div>
   <div class="title">${esc(d.title)}</div>
   <p class="desc">${esc(d.description)}</p>
-  <div class="site"><b>AI</b>Game Arcade</div>
+  <div class="site"><b>AI</b>${SITE_NAME}</div>
 </div>`);
   await page.evaluate(() => Promise.all([document.fonts.ready, document.images[0].decode()]));
   await page.waitForTimeout(150);

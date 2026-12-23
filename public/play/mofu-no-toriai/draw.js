@@ -427,6 +427,24 @@ export function drawBed(c, box, s) {
     c.fillStyle = INK;
     if (s.nextCat >= 0) paw(c, 95.4, TOP + RH * (s.nextCat + 0.5));
   }
+  // いま時計が鳴ったら、その段の点をもらう人のほうに、点の札
+  s.count?.forEach((v, i) => {
+    if (!v || s.pops?.length) return;
+    const x = v > 0 ? 20 : 80;
+    const y = TOP + RH * (i + 0.5);
+    const sure = !s.aim || Math.sign(s.pos0[i]) === Math.sign(v);
+    c.fillStyle = sure ? '#ffe500' : '#ffffff';
+    c.strokeStyle = INK;
+    c.lineWidth = 0.7;
+    oval(c, x, y, 3.7, 3.7);
+    c.fill();
+    c.stroke();
+    c.fillStyle = '#17151d';
+    c.font = `900 5.2px ${FONT}`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(WORTH[i], x, y + 0.3);
+  });
   for (const p of s.pops ?? []) {
     const x = p.side ? 73 : 27;
     const y = TOP + RH * (p.row + 0.5) - Math.min(1, p.t * 3) * 2.5;

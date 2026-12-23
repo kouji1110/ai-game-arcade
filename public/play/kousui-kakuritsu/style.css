@@ -254,12 +254,25 @@ svg {
   color: var(--ink);
 }
 .scene {
+  position: relative;
   flex: 0 1 auto;
   aspect-ratio: 36 / 13;
   min-height: 40px;
   border-radius: 18px;
   overflow: hidden;
   background: #26304a;
+}
+.scene p {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  margin: 0;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #0f1014;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
 }
 .scene svg {
   width: 100%;
@@ -282,6 +295,34 @@ svg {
   border-radius: 14px;
   background: var(--card);
   min-height: 52px;
+}
+.signs li {
+  position: relative;
+}
+.signs em {
+  position: absolute;
+  top: -9px;
+  right: 6px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  outline: 2px solid var(--bg);
+  color: var(--sub);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 18px;
+  white-space: nowrap;
+  word-break: normal;
+  --ph: 0;
+}
+.signs em.wet {
+  background: var(--wet);
+  color: var(--card);
+}
+.signs em.dry {
+  background: var(--hi);
+  color: var(--on-hi);
 }
 .signs li:first-child {
   grid-column: 1 / -1;
@@ -387,6 +428,18 @@ svg {
   font-weight: 800;
   font-style: normal;
   color: var(--sub);
+}
+.ifs {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sub);
+}
+.ifs b {
+  color: var(--ink);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 .go {
   width: 100%;
@@ -757,6 +810,9 @@ h3 {
     min-height: 44px;
     padding: 4px 8px;
   }
+  .signs em {
+    top: -12px;
+  }
   .signs b {
     font-size: 13px;
   }
@@ -859,4 +915,19 @@ body { word-break: auto-phrase; --ph: 1; }
 @media (max-width: 370px) {
   .signs li { padding-inline: 6px; }
   .signs b { font-size: 12.5px; }
+}
+
+/* 横向きのスマホ: 左に空としるし、右に%。1列だと、ボタンが画面の下に出てしまう */
+@media (max-height: 480px) and (orientation: landscape) {
+  #app[data-screen='play'] #play {
+    display: grid;
+    grid-template-columns: 1fr minmax(300px, 42%);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    column-gap: 14px;
+    max-width: none;
+  }
+  #play .bar { grid-column: 1 / -1; }
+  #play .strip, #play .scene, #play .signs { grid-column: 1; min-width: 0; }
+  #play .scene { aspect-ratio: auto; min-height: 0; }
+  #play .panel { grid-column: 2; grid-row: 2 / 5; align-self: center; margin-top: 0; }
 }

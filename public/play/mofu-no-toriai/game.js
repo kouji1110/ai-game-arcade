@@ -115,6 +115,17 @@ const names = () => (rival ? ['あなた', rival.name] : ['左の人', '右の�
 const mine = () => !busy && g && !isOver(g) && (!rival || turnOf(g) === 0);
 const wait = (ms) => new Promise((r) => setTimeout(r, still ? ms * 0.7 : ms));
 const say = (t) => ($('msg').textContent = t);
+/** この形のまま時計が鳴ったら、何点ずつか。 */
+const ifNow = (pos) => {
+  const [a, b] = pointsOf(pos);
+  const [n0, n1] = names();
+  return `${n0}${a}点、${n1}${b}点`;
+};
+/** 引く人の番の、ひとこと。 */
+function ask() {
+  if (rival && g.t === 0) return say('毛布を押して引く。黄色い数字が、時計が鳴ったときの点です。');
+  say(`${rival ? 'あなた' : names()[turnOf(g)]}の番。いま鳴ると、${ifNow(g.pos)}。`);
+}
 
 function show(name) {
   screen = name;
@@ -211,8 +222,7 @@ async function next() {
   }
   busy = false;
   panel();
-  if (rival) say(g.t === 0 ? '毛布を押して引く。時計が鳴ったとき、自分の側に来ている所が点です。' : 'あなたの番。');
-  else say(`${names()[who]}の番。`);
+  ask();
 }
 
 /** Nobody has ever seen the tortoise pull. */
@@ -256,7 +266,7 @@ async function bell(before, id) {
   });
   const [a, b] = pointsOf(pos);
   const [n0, n1] = names();
-  say(`ボーン。毛布が来ている分だけ、${n0}に${a}点、${n1}に${b}点。`);
+  say(`ボーン。${n0}に${a}点、${n1}に${b}点。`);
   const d = g.score[0] - g.score[1];
   moods = [d > 2 ? 1 : d < -4 ? -1 : 0, d < -2 ? 1 : d > 4 ? -1 : 0];
   panel();
@@ -397,6 +407,8 @@ function view(calm = false) {
     aim: aim && { row: aim.row, ok: aim.ok },
     ghost: aim?.ghost ?? null,
     labels: screen === 'play',
+    pos0: g?.pos,
+    count: screen === 'play' && g && !isOver(g) && !calm ? (aim?.ghost ?? g.pos) : null,
     morning: app.classList.contains('morning') ? 1 : 0,
     time: calm ? 0.4 : performance.now() / 1000,
     pops: calm ? [] : pops,
@@ -445,7 +457,7 @@ function frame(now) {
 }
 
 // ---------- hands ----------
-const WHY = { cat: 'ねこが寝ているので、動かない。', grip: '相手がにぎっている。', end: 'もう、いっぱいまで来ている。' };
+const WHY = { cat: 'ねこが寝ているので、動かない。', grip: '相手がにぎっている。つぎに相手が引くまで、取れない。', end: 'もう、いっぱいまで来ている。' };
 function rowAt(e) {
   const b = bed.getBoundingClientRect();
   const x = (e.clientX - b.left - map.ox) / map.k;
@@ -455,10 +467,14 @@ function rowAt(e) {
   return row >= 0 && row < ROWS ? row : -1;
 }
 function aimAt(row) {
-  if (row < 0 || !mine()) return (aim = null);
+  if (row < 0 || !mine()) {
+    if (aim && mine()) ask();
+    return (aim = null);
+  }
   if (aim?.row === row) return;
   const p = tryMove(g, row);
   aim = Array.isArray(p) ? { row, ok: true, ghost: p } : { row, ok: false, why: p };
+  say(aim.ok ? `${PARTS[row]}を引くと、${ifNow(p)}に。` : WHY[p]);
 }
 function pull() {
   if (!aim || !mine()) return;
@@ -517,7 +533,7 @@ addEventListener('keydown', (e) => {
   if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
     const d = e.key === 'ArrowUp' ? -1 : 1;
     aimAt(aim ? Math.max(0, Math.min(ROWS - 1, aim.row + d)) : d > 0 ? 0 : ROWS - 1);
-    if (aim) say(aim.ok ? `${PARTS[aim.row]}を引く？（Enter）` : WHY[aim.why]);
+    if (aim?.ok) say(`${$('msg').textContent}（Enter で引く）`);
   } else if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && !e.target.closest?.('button')) pull();
   else if (e.key === 'n' || e.key === 'N') roll();
 });

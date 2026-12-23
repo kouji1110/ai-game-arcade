@@ -7,6 +7,7 @@
 // A game with a band.jpg (1200x482), or without a poster, has the picture on top and the words in a band below.
 // The letters are M PLUS 1 when the fonts told about in scripts/game-posters.mjs are there.
 // Without slugs, only games that have a thumbnail but no ogImage are processed.
+import { SITE_NAME } from '../src/lib/site.ts';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -35,7 +36,7 @@ const withPoster = (game, src) => `<!doctype html><html lang="ja"><meta charset=
   .site{margin-top:auto;display:flex;align-items:center;gap:14px;font-size:25px;font-weight:800}
   .site b{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#ffe500;font-size:20px}
 </style><img src="${src}"><div class="side"><h1>${game.title.split(/(?<=、)/).map((t) => `<span>${esc(t)}</span>`).join('')}</h1>
-<p>${sentences(game.description ?? '')}</p><div class="site"><b>AI</b>Game Arcade</div></div>`;
+<p>${sentences(game.description ?? '')}</p><div class="site"><b>AI</b>${SITE_NAME}</div></div>`;
 /** The description's first sentence (up to 。！？), like the site's firstSentence. */
 const teaser = (t) => (/^.*?[。！？]/.exec(t)?.[0] ?? t).trim();
 
@@ -103,7 +104,7 @@ try {
       <div class="band">
         <h1>${esc(game.title)}</h1>
         <p>${esc(teaser(game.description ?? ''))}</p>
-        <div class="mark">AI Game Arcade</div>
+        <div class="mark">AI ${SITE_NAME}</div>
       </div>`);
     // Shrink a long title until it fits beside the site mark.
     await page.evaluate(() => {

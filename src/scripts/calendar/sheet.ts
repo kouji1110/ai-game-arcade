@@ -1,3 +1,4 @@
+import { SITE_NAME } from '../../lib/site';
 import { WEEK, YEAR, daysOf, holidayOf, rowsOf, weekdayOf } from '../../lib/calendar/year';
 import { marksOf, notesOf, type Hand, type Note } from '../../lib/calendar/story';
 
@@ -151,7 +152,7 @@ export function drawSheet(c: CanvasRenderingContext2D, width: number, look: Shee
   c.font = `500 2.4px ${GOTHIC}`;
   c.fillText(`絵: ${look.credit}`, PAD, PAPER.h - 4.6);
   c.textAlign = 'right';
-  c.fillText('AI Game Arcade  ai.degucha.com', PAPER.w - PAD, PAPER.h - 4.6);
+  c.fillText(`${SITE_NAME}  ai.degucha.com`, PAPER.w - PAD, PAPER.h - 4.6);
 }
 
 /** 書きこみ。すこし傾き、行の頭もそろわない。 */

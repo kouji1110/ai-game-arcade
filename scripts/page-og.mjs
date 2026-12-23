@@ -4,6 +4,7 @@
 // 「いくつもの一生」, the mysteries, the tools, and the log. BaseLayout uses public/og/pages/<name>.png by itself
 // when the file is there (pageOgFile in src/lib/paths.ts), so a page without one still works.
 // Needs Playwright with Chromium. OG_SITE=http://localhost:3000 is where the site is running.
+import { SITE_NAME } from '../src/lib/site.ts';
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -44,6 +45,9 @@ const all = [
   '/nanpun/',
   '/shinbun/',
   '/bangumi/',
+  '/kane/',
+  '/nikki/',
+  '/radio/',
   '/radio/tsuzuki/',
   '/radio/hako/',
   '/log/',
@@ -61,7 +65,7 @@ const base = `html,body{margin:0;width:1200px;height:630px;overflow:hidden;backg
   *{box-sizing:border-box} p,h1{margin:0} i{font-style:normal;display:inline-block}
   .site{display:flex;align-items:center;gap:14px;font-weight:800;font-size:25px}
   .site b{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#ffe500;color:#0f1014;font-size:20px}`;
-const mark = '<p class="site"><b>AI</b>Game Arcade</p>';
+const mark = `<p class="site"><b>AI</b>${SITE_NAME}</p>`;
 
 /** A person: the year they were born, as large as it goes, on their own colour. */
 const personCard = (d) => `<style>${base}

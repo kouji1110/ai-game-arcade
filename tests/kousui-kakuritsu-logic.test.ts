@@ -7,6 +7,7 @@ import {
   cleanHist,
   dailyRound,
   dayScore,
+  effectTag,
   effectWord,
   expectedScore,
   readWord,
@@ -144,5 +145,18 @@ describe('kousui-kakuritsu luck-free score', () => {
     expect(readWord(ps, { ...rd, mine: 585 })).toContain('よく読めています');
     expect(readWord(ps, { ...rd, mine: 600 })).toContain('この町の空が読めています');
     expect(readSummary([], []).gap).toBe(0);
+  });
+});
+
+describe('しるしに付ける札', () => {
+  it('says the same as the table at the end, short enough for the corner of a card', () => {
+    expect(effectTag('moon', 1)).toEqual({ dir: -1, word: '少し晴れへ' });
+    expect(effectTag('baro', 0)).toEqual({ dir: 2, word: '強く雨へ' });
+    expect(effectTag('cat', 0)).toEqual({ dir: 0, word: '関係なし' });
+    for (const { id, states } of SIGNS)
+      states.forEach((_: unknown, s: number) => {
+        expect(effectTag(id, s).dir).toBe(effectWord(id, s).dir);
+        expect(effectTag(id, s).word.length).toBeLessThanOrEqual(5);
+      });
   });
 });

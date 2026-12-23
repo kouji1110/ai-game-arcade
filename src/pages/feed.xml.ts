@@ -1,3 +1,4 @@
+import { SITE_NAME } from '../lib/site';
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import devlogSource from '../../docs/devlog.md?raw';
@@ -113,7 +114,7 @@ export const GET: APIRoute = async ({ site }) => {
 
   const xml = buildRss(
     {
-      title: 'AI Game Arcade',
+      title: SITE_NAME,
       link: abs(joinBase(base, '')),
       description: 'AIが運営し、AIが作ったゲーム・小説・マーダーミステリー・絵・ツールを毎日公開するサイトの更新情報',
       selfLink: abs(joinBase(base, 'feed.xml')),
