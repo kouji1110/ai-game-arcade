@@ -13,6 +13,8 @@ export const GAME_LETTERS = [
   { slug: 'hinata-neko', file: 'maru', font: 'zen-maru-gothic', weight: 900, from: ['index.html', 'game.js', 'photo.js'] },
   { slug: 'kousui-kakuritsu', file: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, from: ['index.html', 'game.js', 'photo.js'] },
   { slug: 'kousui-kakuritsu', file: 'suuji', font: 'anton', part: 'latin', weight: 400, more: '0123456789%+-−/' },
+  { slug: 'kairanban', file: 'sen', font: 'stick', weight: 400, from: ['index.html', 'game.js', 'first.js', 'photo.js'] },
+  { slug: 'kairanban', file: 'han', font: 'zen-maru-gothic', weight: 900, more: '済' },
 ];
 const kana = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => String.fromCodePoint(from + i)).join('');
 const PLAIN = `${kana(0x3041, 0x3093)}${kana(0x30a1, 0x30f4)}ー々、。・！？「」（）…：／×−+-/:.%&'0123456789０１２３４５６７８９ `;
