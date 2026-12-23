@@ -15,7 +15,7 @@ export function createEngine() {
       known.add(c.id);
       return { ...c, strokes, gait };
     });
-    return { gen: world.gen, folk, gone, lines, isle: world.isle, kinds: world.kinds, finds: world.finds, past: world.history.at(-1), births: world.births, kills: world.kills };
+    return { gen: world.gen, folk, gone, lines, isle: world.isle, kinds: world.kinds, finds: world.finds, past: world.history.at(-1), births: world.births, kills: world.kills, more: { next: world.next, deaths: world.deaths, seen: world.seen, float: world.float, due: world.due, seed: island.rnd.mark() } };
   }
   return {
     start({ ancestor, guest, seed }) {

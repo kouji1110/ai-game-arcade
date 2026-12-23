@@ -27,7 +27,11 @@ export function line(n, kinds, book) {
   const kind = n.kind === null || n.kind === undefined ? null : kinds[n.kind];
   const name = kind ? nearName(kind, kinds) : '';
   const c = n.id ? book.get(n.id) : null;
-  if (n.type === 'start') return { text: n.guest ? `島に、「${kinds[0].name}」と「${kinds[1].name}」が着いた。8ひきずつ。` : '島に、最初の子が着いた。', big: true, kind: 0 };
+  if (n.type === 'start') {
+    const late = n.guest && !kinds[1].type;
+    return { text: !n.guest ? '島に、最初の子が着いた。' : late ? `島に、「${kinds[0].name}」が着いた。「${kinds[1].name}」のたまごは、1000年あとに流れつく。` : `「${kinds[0].name}」は草原に、「${kinds[1].name}」は林に着いた。8ひきずつ。`, big: true, kind: 0 };
+  }
+  if (n.type === 'arrive') return { text: `「${kinds[1].name}」のたまごが、草原に流れついた。8ぴき、かえった。`, big: true, kind: 1, id: n.id };
   if (n.type === 'end') return { text: `「${kinds[n.kind].name}」の子孫が、ひとりもいなくなった。${years(n.gen)}、つづいた。島は、もう1ぴきの子孫のものに。`, big: true, kind: n.kind };
   if (n.type === 'land') return { text: `${name}が、${pick(LANDED[n.home], n.gen + n.id)}`, id: n.id, kind: n.kind };
   if (n.type === 'event') return { text: EVENT[n.event], big: true, event: n.event };
@@ -90,20 +94,37 @@ export function remark(c, world) {
 }
 export const eventOf = (id) => EVENTS.find((e) => e.id === id);
 
-/** 1万年の記録の、いちばん上の言葉。 */
-export function closing(kinds, first, last) {
-  const alive = kinds.filter((k) => k.known && k.alive);
+const heads = (n) => `${n}${[1, 6, 8, 0].includes(n % 10) ? 'ぴき' : n % 10 === 3 ? 'びき' : 'ひき'}`;
+/** 1万年の記録の、いちばん上の言葉。この島で本当に起きたことから、いちばん大きな変化を2つまで。 */
+export function closing(kinds, first, folk) {
   if (kinds[1]?.root === 1) {
-    const n = [0, 1].map((r) => kinds.filter((k) => k.root === r).reduce((sum, k) => sum + k.alive, 0));
-    const [a, b] = [kinds[0].name, kinds[1].name];
-    if (!n[0] || !n[1]) return `島にいるのは、みんな「${n[0] ? a : b}」の子孫です。「${n[0] ? b : a}」のことは、家系図だけがおぼえています。`;
-    return `「${a}」の子孫が${n[0]}、「${b}」の子孫が${n[1]}。1万年では、決まりませんでした。`;
+    const [a, b] = [0, 1].map((r) => ({ name: kinds[r].name, n: kinds.filter((k) => k.root === r).reduce((sum, k) => sum + k.alive, 0), end: Math.max(0, ...kinds.filter((k) => k.root === r && k.died !== null).map((k) => k.died)) }));
+    if (!a.n || !b.n) {
+      const [on, off] = a.n ? [a, b] : [b, a];
+      return `いま島にいるのは、ぜんぶ「${on.name}」の子孫です。「${off.name}」の子孫は、${years(off.end)}にいなくなりました。`;
+    }
+    return `「${a.name}」の子孫が${heads(a.n)}、「${b.name}」の子孫が${heads(b.n)}。${a.n === b.n ? '同じ数です。' : `多いのは「${a.n > b.n ? a.name : b.name}」です。`}`;
   }
-  if (alive.some((k) => k.id === 0)) return '最初の子は、まだいます。1万年、変わらないことをえらびました。';
-  if (alive.length === 1) return 'のこったのは、1種類だけ。ほかの子は、みんな昔の話です。';
-  if (last.home === 'tani') return 'いちばん多いのは、飛んでいる子。はじめの子は、とべませんでした。';
-  if (last.home === 'umi') return 'いちばん多いのは、海の子。陸を歩いていたことは、だれもおぼえていません。';
-  if (last.strokes.length >= first.strokes.length + 5) return `線${first.strokes.length}本だった子が、線${last.strokes.length}本になりました。だれも、かき足していません。`;
-  if (last.strokes.length < first.strokes.length) return '1万年かけて、線がへりました。いらなかったようです。';
-  return `${alive.length}種類が、1ぴきのらくがきから。`;
+  const alive = kinds.filter((k) => k.known && k.alive).sort((p, q) => q.alive - p.alive);
+  const main = folk.filter((c) => c.kind === alive[0]?.id);
+  const mean = (get) => main.reduce((sum, c) => sum + get(c), 0) / (main.length || 1);
+  const [lines, mass, tall] = [mean((c) => c.strokes.length), mean((c) => c.mass), mean((c) => c.h)];
+  const old = first.strokes.length;
+  const fast = folk.slice().sort((p, q) => q.v - p.v)[0];
+  const fly = folk.filter((c) => c.home === 'tani' && c.loft > 0.85).length;
+  const swim = folk.filter((c) => c.home === 'umi' && c.v > 0.25).length;
+  const fang = folk.filter((c) => c.fang > 0.35).length;
+  const ratio = (a, b) => (a > 0 && b > 0 ? Math.abs(Math.log(a / b)) : 0);
+  const facts = [
+    [alive.length === 1 ? 9 : 0, 'のこったのは、1種類だけでした。'],
+    [kinds[0].alive ? 5 : 0, `はじめと同じ形の子が、まだ${heads(kinds[0].alive)}います。`],
+    [fly > 2 ? 1.5 + fly / 14 : 0, `${heads(fly)}が、空を飛んでいます。`],
+    [swim > 4 ? 0.7 + swim / 24 : 0, `${heads(swim)}が、海を泳いでいます。`],
+    [fang ? 1 + fang / 6 : 0, `きばのある子が、${heads(fang)}います。`],
+    [Math.abs(lines - old) >= 1.5 ? 0.6 + Math.abs(lines - old) / 4 : 0, `線は、${old}本から${Math.round(lines)}本に${lines > old ? 'ふえ' : 'へり'}ました。`],
+    [ratio(mass, first.mass) * 1.6, `重さは、${Math.round(first.mass)}kgから${Math.round(mass)}kgになりました。`],
+    [ratio(tall, first.h) * 1.7, `背は、${(first.h / 100).toFixed(1)}mから${(tall / 100).toFixed(1)}mになりました。`],
+    [fast ? fast.v / 1.9 : 0, `いちばん速い子は、1秒に${fast?.v.toFixed(1)}m${fast?.home === 'umi' ? '泳ぎ' : fast?.home === 'tani' ? '飛び' : '走り'}ます。`],
+  ].filter(([k]) => k > 0.35).sort((a, b) => b[0] - a[0]);
+  return facts.slice(0, 2).map(([, text]) => text).join('') || `1ぴきのらくがきが、${alive.length}種類になりました。`;
 }

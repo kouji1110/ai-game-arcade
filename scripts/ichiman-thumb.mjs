@@ -28,7 +28,7 @@ const shoot = (w, h, floor, spots, letters) => page.evaluate(async ([w, h, floor
   const line = SAMPLE[0];
   spots.forEach(([n, x, size]) => {
     portrait(c, { ...line[n], id: `t${n}` }, x, floor + 10, size, 2);
-    c.fillStyle = '#ffffff';
+    c.fillStyle = '#1d2430';
     c.textAlign = 'center';
     c.font = `900 ${letters}px 'Hiragino Sans','Noto Sans JP',sans-serif`;
     c.fillText(line[n].gen === 0 ? 'はじめ' : line[n].gen === 100 ? '1万年後' : `${(line[n].gen * 100).toLocaleString('ja-JP')}年後`, x, floor + (h - floor) * 0.62);

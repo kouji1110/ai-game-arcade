@@ -36,7 +36,7 @@ export const FINDS = [
   { id: 'modori', name: '海から、帰る', note: '海の子の子孫が、また陸へ', test: (w) => w.folk.find((c) => { if (c.home === 'umi') return false; let wet = 0; for (let q = w.book.get(c.id), i = 0; q && i < 60; q = w.book.get(q.mom), i++) if (q.home === 'umi') wet++; return wet >= 5; }) },
   { id: 'girigiri', name: 'ぎりぎり', note: '14ひきまでへって、50ぴきまでもどる', test: (w) => { const low = w.history.findIndex((h) => h.gen > 3 && h.n <= 14); return low >= 0 && w.folk.length >= 50; } },
   { id: 'futari', name: 'なかよく、とは言えない', note: '2ひき放した島で、5000年、どちらの子孫もいる', test: (w) => w.kinds[1]?.root === 1 && w.gen >= 50 && [0, 1].every((r) => w.kinds.some((k) => k.root === r && k.alive)) },
-  { id: 'kachi', name: 'のこったほう', note: '2ひき放した島で、かたほうの子孫だけになる', test: (w) => w.kinds[1]?.root === 1 && [0, 1].some((r) => !w.kinds.some((k) => k.root === r && k.alive)) },
+  { id: 'kachi', name: 'のこったほう', note: '2ひき放した島で、かたほうの子孫だけになる', test: (w) => w.kinds[1]?.root === 1 && w.kinds[1].type && [0, 1].some((r) => !w.kinds.some((k) => k.root === r && k.alive)) },
   { id: 'samusa', name: '寒さに、なれる', note: 'いちばん寒い島で、60ぴきをこえる', test: (w, isle) => isle.cold >= 2 && w.folk.length > 60 },
   { id: 'ichiman', name: '1万年', note: '1万年、だれかが生きのびた', test: (w) => w.gen >= 100 && w.folk.length > 0 },
 ];

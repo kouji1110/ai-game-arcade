@@ -6,8 +6,18 @@ export const PAINT = {
   sky: { warm: '#fbe3b4', plain: '#cfeee6', cool: '#cfdff0', cold: '#c3cfe6' },
   umi: '#d9c08a', hara: '#7dbb57', mori: '#3f9a68', ana: '#4a4066', iwa: '#cf8353', tani: '#7fa3b3',
 };
+/** 地面の、明るい帯のあつさ。生きものは、この上に、奥から手前へならんで立つ。 */
+const BAND = { umi: 90, hara: 236, mori: 236, ana: 46, iwa: 46, tani: 60 };
 const DEEP = { umi: '#bfa36c', hara: '#5c9a41', mori: '#2c7b52', ana: '#352d4d', iwa: '#a9643b', tani: '#5d8292' };
 export const skyOf = (isle) => (isle.cold < 0 ? PAINT.sky.warm : isle.cold === 0 ? PAINT.sky.plain : isle.cold === 1 ? PAINT.sky.cool : PAINT.sky.cold);
+const FAR = { umi: [104, 184, 216], ana: [52, 44, 78] };
+/** 遠くの子を近づける色（そこの空気の色）。 */
+export const airOf = (home, isle, night = 0) => mixed(FAR[home] || hex(skyOf(isle)), night);
+const hex = (color) => [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
+/** 夜の空の色へ。上から黒をかけるのではなく、空の色そのものを変える（生きものの色が、夜もわかるように）。 */
+const NIGHT = [44, 54, 106];
+const mixed = (from, night) => from.map((v, i) => Math.round(v + (NIGHT[i] - v) * night * 0.86));
+const dyed = (color, night) => (night > 0 ? `rgb(${mixed(hex(color), night).join(' ')})` : color);
 /** 決まった番号から、いつも同じ「でたらめ」。 */
 const jig = (n) => {
   const v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -32,12 +42,12 @@ export const nightOf = (time) => {
   return v < 0.25 ? 0 : Math.min(1, (v - 0.25) / 0.45);
 };
 export function backdrop(c, w, h, isle, camX, time, horizon, night = 0) {
-  c.fillStyle = skyOf(isle);
+  c.fillStyle = dyed(skyOf(isle), night);
   c.fillRect(0, 0, w, h);
   c.fillStyle = isle.cold > 0 ? '#f6f3e6' : '#fff4c9';
   if (night < 0.05) circle(c, w * 0.8 - camX * 0.01, h * 0.17, Math.min(w, h) * 0.075);
   const far = isle.cold > 0 ? '#b3c4dd' : isle.cold < 0 ? '#efd092' : '#b4dfd3';
-  c.fillStyle = far;
+  c.fillStyle = dyed(far, night * 0.8);
   for (let i = -1; i < 8; i++) {
     const x = i * 260 - ((camX * 0.045) % 260);
     const n = Math.floor((camX * 0.045) / 260) + i;
@@ -46,7 +56,7 @@ export function backdrop(c, w, h, isle, camX, time, horizon, night = 0) {
     c.ellipse(x + 130, horizon + 30, r * 1.25, r * 0.8, 0, 0, 7);
     c.fill();
   }
-  c.fillStyle = '#ffffff';
+  c.fillStyle = dyed('#ffffff', night * 0.75);
   for (let i = 0; i < 5; i++) {
     const wide = w + 260;
     const x = ((((i * 331 + time * (5 + i) - camX * 0.02) % wide) + wide) % wide) - 130;
@@ -152,7 +162,7 @@ export function behind(c, view, time) {
 export function land(c, view, time) {
   const { x0, x1, y1, isle } = view;
   const step = Math.max(6, (x1 - x0) / 240);
-  const span = (a, b, color) => {
+  const span = (home, a, b) => {
     const from = Math.max(a, x0 - step);
     const to = Math.min(b, x1 + step);
     if (from >= to) return;
@@ -167,11 +177,11 @@ export function land(c, view, time) {
     } else for (let x = from; x < to; x += step) pts.push([x, ground(x, isle)]);
     if (a !== 6700) pts.push([to, ground(to - 0.1, isle)]);
     pts.push([to, y1]);
-    poly(c, pts, color);
+    poly(c, pts, PAINT[home]);
     // 土の中の帯
-    poly(c, pts.map(([x, y], i) => (i === 0 || i === pts.length - 1 ? [x, y] : [x, Math.min(y1, y + 46)])), DEEP[HOMES.find((h) => LAND[h].x0 === a)]);
+    poly(c, pts.map(([x, y], i) => (i === 0 || i === pts.length - 1 ? [x, y] : [x, Math.min(y1, y + BAND[home])])), DEEP[home]);
   };
-  for (const h of HOMES) span(LAND[h].x0, h === 'tani' ? WIDE + 900 : LAND[h].x1, PAINT[h]);
+  for (const h of HOMES) span(h, LAND[h].x0, h === 'tani' ? WIDE + 900 : LAND[h].x1);
   // 海草
   for (let i = 0; i < 16; i++) {
     const x = 60 + i * 92 + jig(i) * 40;
@@ -269,7 +279,7 @@ export function gusts(c, view, time) {
 /** 生きものの手前: 水の色を、うすくかける。 */
 export function dusk(c, w, h, night, time) {
   if (night <= 0) return;
-  c.fillStyle = `rgb(22 28 74 / ${0.5 * night})`;
+  c.fillStyle = `rgb(22 28 74 / ${0.24 * night})`;
   c.fillRect(0, 0, w, h);
   c.fillStyle = '#ffffff';
   for (let i = 0; i < 40; i++) {

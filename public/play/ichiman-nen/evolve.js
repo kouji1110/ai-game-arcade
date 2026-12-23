@@ -12,10 +12,12 @@ import { HOMES, LAND, START, newIsland, placeOf } from './world.js';
 export const YEARS = 100;
 export const AGES = 100; // 100世代で1万年
 const CAP = 80;
+/** 進化した子のたまごは、この世代に着く（1000年）。 */
+export const LATE = 10;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const hueGap = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
 
-/** guest は、いっしょに放す、もう1ぴき（なくてもよい）。 */
+/** guest は、いっしょに放す、もう1ぴき（なくてもよい）。late なら、1000年あとに着く。 */
 export function createIsland(ancestor, seed = 1, guest = null) {
   const rnd = random(seed);
   const isle = newIsland();
@@ -62,6 +64,7 @@ export function createIsland(ancestor, seed = 1, guest = null) {
       + Math.abs(Math.log((a.thick ?? 1) / (b.thick ?? 1))) * 0.7
       + (a.home === b.home ? 0 : 0.45) + (a.fang > 0.35 === b.fang > 0.35 ? 0 : 0.8);
   }
+  const blank = (id) => ({ id, from: null, root: id, born: world.gen, died: null, known: false, alive: 0, peak: 0, type: null, home: 'hara', ends: { ue: 0, tabe: 0, toshi: 0, samusa: 0, jiko: 0, tori: 0 }, homes: {} });
   function kindFor(child, mom) {
     const own = mom && world.kinds[mom.kind];
     if (own && gap(child, own.type) < 1.5) return own.id;
@@ -70,18 +73,18 @@ export function createIsland(ancestor, seed = 1, guest = null) {
       const near = [own.from, ...world.kinds.filter((q) => q.from === own.id && q.alive).map((q) => q.id)].filter((q) => q !== null).map((q) => world.kinds[q]).filter((q) => q.alive).find((q) => gap(child, q.type) < 1.0);
       if (near) return near.id;
     }
-    const kind = { id: world.kinds.length, from: own ? own.id : null, root: own ? own.root : world.kinds.length, born: world.gen, died: null, known: false, alive: 0, peak: 0, type: null, home: child.home, ends: { ue: 0, tabe: 0, toshi: 0, samusa: 0, jiko: 0, tori: 0 }, homes: {} };
+    const kind = { ...blank(world.kinds.length), from: own ? own.id : null, root: own ? own.root : world.kinds.length, home: child.home };
     world.kinds.push(kind);
     return kind.id;
   }
   const slim = (c) => ({ id: c.id, mom: c.mom, gen: c.gen, kind: c.kind, home: c.home, strokes: c.strokes, gait: c.gait, fang: c.fang, face: c.face, v: c.v, reach: c.reach, loft: c.loft, mass: c.mass, w: c.w, h: c.h, tone: c.tone, thick: c.thick });
-  function enter(child, mom) {
+  function enter(child, mom, slot = null) {
     child.id = world.next++;
     child.mom = mom ? mom.id : null;
     child.gen = world.gen;
     child.age = 0;
     child.e = 0.9;
-    child.kind = kindFor(child, mom);
+    child.kind = slot ?? kindFor(child, mom);
     const kind = world.kinds[child.kind];
     kind.type ??= slim(child);
     world.folk.push(child);
@@ -95,24 +98,43 @@ export function createIsland(ancestor, seed = 1, guest = null) {
     world.kinds[c.kind].ends[why]++;
   }
 
-  /** はじめの子を、島に放す。十分に練習させてから、草原に12ひき（2組なら、8ひきずつ）。 */
-  function begin() {
-    const pair = guest ? [ancestor, guest] : [ancestor];
-    for (const one of pair) {
-      const base = { strokes: one.strokes, face: !!one.face, home: 'hara', fang: 0 };
-      const first = grow({ ...base }, null, null, one.gait ? 24 : 60, one.gait);
-      if (!first) return false;
-      enter(first, null);
-      const kind = world.kinds[first.kind];
-      Object.assign(kind, { known: true, found: 0, name: one.name || 'はじめのこ', root: kind.id });
-      for (let i = 1; i < (guest ? 8 : 12); i++) {
-        const c = grow({ ...base }, first.rig, first.gait, 3);
-        if (c) enter(c, first);
-      }
+  /**
+   * 1ぴきと、その仲間を上陸させる。十分に練習させてから。slot は、先に席をとってある種（あとから着くたまご）。
+   */
+  function land(one, home, n, slot = null) {
+    const base = { strokes: one.strokes, face: !!one.face, home, fang: 0 };
+    const first = grow({ ...base }, null, null, one.gait ? 24 : 60, one.gait);
+    if (!first) return null;
+    enter(first, null, slot);
+    const kind = world.kinds[first.kind];
+    Object.assign(kind, { known: true, found: world.gen, born: world.gen, home, name: one.name || 'はじめのこ', root: kind.id });
+    for (let i = 1; i < n; i++) {
+      const c = grow({ ...base }, first.rig, first.gait, 3);
+      if (c) enter(c, first);
     }
+    return first;
+  }
+  /**
+   * はじめの子を、草原に12ひき放す。もう1ぴきいるときは8ひきずつで、着く場所か、着く時がちがう:
+   * かいたばかりの子なら、同じ年に、林へ。もう進化した子（たまご）は、1000年あとに、草原へ。
+   * （同じ年の同じ草原に放すと、はじめに少し速いほうだけが食べて、数百年で片方がいなくなった。12の絵のうち11で。）
+   */
+  function begin() {
+    if (!land(ancestor, 'hara', guest ? 8 : 12)) return false;
+    if (guest?.late) {
+      world.due = { gen: LATE, one: { strokes: guest.strokes, gait: guest.gait || null, face: !!guest.face, name: guest.name } };
+      world.kinds.push({ ...blank(world.kinds.length), root: world.kinds.length, name: guest.name });
+    } else if (guest && !land(guest, 'mori', 8)) return false;
     names();
     say('start', { kind: 0, guest: guest ? 1 : null });
     return true;
+  }
+  /** 海のむこうから、たまごが流れつく。 */
+  function arrive() {
+    const { one } = world.due;
+    world.due = null;
+    const first = land(one, 'hara', 8, 1);
+    if (first) say('arrive', { kind: 1, id: first.id });
   }
   function count() {
     for (const k of world.kinds) k.alive = 0;
@@ -240,6 +262,7 @@ export function createIsland(ancestor, seed = 1, guest = null) {
 
   function age() {
     world.gen++;
+    if (world.due?.gen === world.gen) arrive();
     eat();
     die();
     breed();
@@ -297,7 +320,7 @@ export function createIsland(ancestor, seed = 1, guest = null) {
     Object.assign(isle, data.world.isle);
     world.isle = isle;
     for (const c of world.folk) c.rig = bodyOf(c.strokes, c.face);
-    world.folk = world.folk.filter((c) => c.rig);
+    world.folk = world.folk.filter((c) => c.rig && c.gait.length === gaitLength(c.rig));
     rnd.mark(data.seed);
   }
   return { world, begin, age, happen, rnd, dump, restore };
