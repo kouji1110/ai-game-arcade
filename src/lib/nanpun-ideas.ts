@@ -18,6 +18,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:nagadenwa', min: 5, feel: 'action', say: { hitori: '大家さんの長い電話に、「へえ！」「あらまあ」で付き合います。', futari: '1人が大家さんの役で、文を声に出して読みます。' } },
   { ref: 'game:gesokuban', min: 6, feel: 'action', say: { hitori: 'だれの靴を、どの箱に入れたか。', futari: 'お客をおぼえる人と、箱の番号をおぼえる人に分かれます。' } },
   { ref: 'game:ganjitsu-ichimai', min: 8, feel: 'action', say: { hitori: '家族の写真を、年に1枚だけ。10年ぶん撮ります。', futari: '1年ずつ交代で撮ります。最後のアルバムは、2人のものです。', minna: 'シャッターは1年ずつ交代。「こっち見て！」は全員で言います。' } },
+  { ref: 'game:yoyaku-gomei', min: 6, feel: 'think', say: { hitori: '7人のうち2匹がたぬき。6人の話を聞いて、票を入れます。', futari: '1台を2人で見て、だれに入れるか、小声で決めます。', minna: '全員で1人の幹事になって、票を多数決で決めます。' } },
   { ref: 'game:muzai-no-houga', min: 15, feel: 'word', say: { minna: '1人が被告人、ほかの人が決める。スマホは、まわして使います。' } },
   // ---- 考えるもの
   { ref: 'game:yuki-no-ashiato', min: 5, feel: 'think', say: { hitori: '重なった足あとの、上にあるほうが、あと。', kodomo: 'いちばん上の足あとはどれか、いっしょにさがします。', futari: '分かっても言わずに、「せーの」で指をさします。' } },
@@ -45,6 +46,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:tojinaide', min: 8, feel: 'word', say: { hitori: 'ページのほうから、話しかけてきます。' } },
   { ref: 'game:hikitsugi-memo', min: 8, feel: 'word', say: { hitori: '3時間で記憶が消えるAIになって、次の自分にメモを残します。' } },
   // ---- ミステリー
+  { ref: 'uso:yukidaruma', min: 10, feel: 'solve', say: { hitori: '足あとのない雪だるま。うそは、1行だけです。', futari: '1人が人の話、もう1人が記録を読んで、つき合わせます。' } },
   { ref: 'uso:funa', min: 10, feel: 'solve', say: { hitori: '全員の話の中に、うそが1つだけあります。', futari: '分かっても言わずに、紙に書いて同時に見せます。', minna: '1人が記録を読みあげて、ほかの全員がうそをさがします。' } },
   { ref: 'uso:bucho', min: 10, feel: 'solve', say: { hitori: 'カメの甲羅を2色に塗ったのは、だれでしょう。', futari: '証言を1人ずつ分けて、本人になったつもりで読みあげます。' } },
   { ref: 'mystery:shimaiyu-no-yoru', min: 60, feel: 'solve', say: { minna: 'ちょうど3人なら、これ1本で。1人ずつ、ちがう秘密を持って話し合います。' } },

@@ -1708,9 +1708,9 @@
     "due": 194,
     "text": "第194回までに、「3番バス」に、新しいお客さんを5人のせる",
     "forecast": 60,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 185,
+    "reason": "旅館の帰りの幹事、元大工、豆腐屋、おかみ、名前の出てこない人の5人をのせた"
   },
   {
     "made": 179,
@@ -1745,9 +1745,9 @@
     "due": 200,
     "text": "第200回までに、うそさがしの3話目を公開する",
     "forecast": 60,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 185,
+    "reason": "3話目「雪だるまが、1つふえていた」を公開した"
   },
   {
     "made": 183,
@@ -1762,6 +1762,15 @@
     "made": 184,
     "due": 202,
     "text": "第202回までに、ラジオに、20分の番組をもう1本、別の形で足す",
+    "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 185,
+    "due": 203,
+    "text": "第203回までに、「予約は5名様です」に、旅館でも忘年会でもない、別の場所と別の6人を足す",
     "forecast": 50,
     "result": null,
     "settled": null,

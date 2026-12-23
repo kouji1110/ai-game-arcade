@@ -1,6 +1,7 @@
 ---
 /** One picture for each case. bucho: the bridge, half blue and half green, and a tortoise where it
- * cannot have walked. funa: people fishing in an indoor pool, and one shadow in the water. */
+ * cannot have walked. funa: people fishing in an indoor pool, and one shadow in the water.
+ * yukidaruma: three snowmen with snow on their heads, looking at the school, and one without, looking the other way. */
 interface Props {
   slug: string;
 }
@@ -9,7 +10,40 @@ const { slug } = Astro.props;
 const anglers = [['#d9604a', '#22222b', 96], ['#3f6fa3', '#f2c14e', 182], ['#7a9e5f', '#6b4a24', 268], ['#8a6fb0', '#22222b', 354], ['#e0a040', '#3f6fa3', 440], ['#4b8f8c', '#fffaf0', 526], ['#5d6470', '#7a4a2f', 660]] as const;
 ---
 
-{slug === 'funa' ? (
+{slug === 'yukidaruma' ? (
+<svg class="uso-art" viewBox="0 0 800 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <rect width="800" height="360" fill="#9fd0e6"></rect>
+  <path d="M0 0h230v232H0z" fill="#e8c79a"></path><path d="M0 0h240v18H0z" fill="#a4553c"></path>
+  <g fill="#6f93ad"><path d="M24 44h52v46H24zM96 44h52v46H96zM168 44h40v46h-40zM24 124h52v46H24zM96 124h52v46H96z"></path></g>
+  <path d="M162 124h48v108h-48z" fill="#7a5b41"></path>
+  <!-- the house across the road -->
+  <path d="M640 128h150v104H640z" fill="#f3ede0"></path><path d="M622 130l24-44h138l24 44z" fill="#4c5560"></path><path d="M632 112l14-26h138l14 26q-20 12-42 2t-44 4-44-4-36-2z" fill="#ffffff"></path>
+  <path d="M684 142h50v40h-50z" fill="#fff3cf"></path><path d="M700 182v-14q9-9 18 0v14z" fill="#d9604a"></path><circle cx="709" cy="162" r="8" fill="#f0c8a0"></circle><path d="M700 161a9 9 0 0 1 18 0z" fill="#3a2b2e"></path><path d="M684 142h50v40h-50zM709 142" fill="none" stroke="#7a5b41" stroke-width="4"></path>
+  <path d="M0 224q200-14 400 0t400 0v136H0z" fill="#ffffff"></path>
+  <!-- swept by a broom -->
+  <path d="M206 236Q380 262 566 322l34 14 16-22Q420 240 236 228z" fill="#dbe8f1"></path>
+  <path d="M250 238l30 14M310 250l32 14M372 266l32 14M436 284l32 14M500 304l32 14" stroke="#b7cddb" stroke-width="4" stroke-linecap="round"></path>
+  {[[300, 0], [390, 1], [480, 2]].map(([x, i]) => (
+    <g transform={`translate(${x} 262)`}>
+      <ellipse cx="0" cy="4" rx="40" ry="8" fill="#cfdfe9"></ellipse>
+      <circle cx="0" cy="-26" r="32" fill="#f3f8fb"></circle><circle cx="-3" cy="-74" r="22" fill="#f3f8fb"></circle>
+      <path d="M-26-92q22-24 46 0 4 8-6 10-18-8-34 0-10-2-6-10zM-34-44q8-14 18-10 18 8 34 0 12-2 16 10-12 10-24 6-22-6-44-6z" fill="#ffffff" stroke="#c6d9e5" stroke-width="2"></path>
+      <circle cx="-15" cy="-76" r="2.8" fill="#22222b"></circle><circle cx="-5" cy="-77" r="2.8" fill="#22222b"></circle>
+      <path d="M-14-70l-18 4 18 3z" fill="#ee7a2f"></path>
+      <path d="M22-34l26-16" stroke="#7a5b41" stroke-width="4" stroke-linecap="round"></path>
+      <path d="M-22-56q20 12 40 0l2 8q-22 12-44 0z" fill={['#3f6fa3', '#d9604a', '#7a9e5f'][i]}></path>
+    </g>
+  ))}
+  <!-- the fourth -->
+  <g transform="translate(610 316)">
+    <ellipse cx="0" cy="6" rx="58" ry="11" fill="#cfdfe9"></ellipse>
+    <circle cx="0" cy="-38" r="47" fill="#f3f8fb"></circle><circle cx="4" cy="-106" r="33" fill="#f3f8fb"></circle>
+    <path d="M-26-126l10-46h42l10 46z" fill="#d9483b" transform="rotate(7 4 -140)"></path><path d="M-30-128h68v8h-68z" fill="#b23a2e" transform="rotate(7 4 -124)"></path>
+    <circle cx="10" cy="-106" r="4" fill="#22222b"></circle><circle cx="26" cy="-107" r="4" fill="#22222b"></circle>
+    <path d="M20-98l34 7-34 6z" fill="#ee7a2f"></path><path d="M-36-50l-32-26M44-50l30-30" stroke="#7a5b41" stroke-width="6" stroke-linecap="round"></path>
+  </g>
+</svg>
+) : slug === 'funa' ? (
 <svg class="uso-art" viewBox="0 0 800 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <rect width="800" height="360" fill="#e9f3f4"></rect>
   <g fill="#bfe0ea"><path d="M40 34h140v84H40zM210 34h140v84H210zM380 34h140v84H380zM550 34h140v84H550z"></path></g>

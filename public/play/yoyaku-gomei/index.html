@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>予約は5名様です</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="title.css" />
+  </head>
+  <body>
+    <div id="app" data-screen="title">
+      <section class="poster" id="title" aria-label="はじめの画面">
+        <div class="poster-head">
+          <h1>予約は<br />5名様です</h1>
+          <p>なのに、7人いる。みんな、知っている顔。<br />2匹のたぬきを、1人で見つける話し合い。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true" id="art"></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="start"><b>宴会場に入る</b><span>1人・5分くらい</span></button>
+          <div class="poster-row" id="wants">
+            <span>あなたは</span>
+            <div class="poster-seg" role="group" aria-label="あなたの正体">
+              <button data-want="any">おまかせ</button>
+              <button data-want="human">人</button>
+              <button data-want="tanuki">たぬき</button>
+            </div>
+          </div>
+          <div class="poster-row">
+            <button class="poster-link" id="help">遊び方</button>
+            <button class="poster-link" id="habits">くせ手帳</button>
+            <button class="poster-link" id="sound" aria-pressed="true">音 あり</button>
+            <span id="count"></span>
+          </div>
+        </div>
+      </section>
+      <main id="view"></main>
+      <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle"></div></div>
+    </div>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>

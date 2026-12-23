@@ -1,0 +1,15 @@
+{
+  "title": "予約は5名様です",
+  "titleKana": "よやくはごめいさまです",
+  "description": "大勢で集まって遊ぶ「正体さがし」を、1人で。旅館の予約は5人なのに、宴会場には7人いて、みんな知っている顔です。2匹のたぬきを、話し合いと票で見つけます。相手の6人は、あなたの正体を知らないまま、聞いた話と票から自分で考えて話し、うそもつきます。終わると、あのとき6人が頭の中で何を考えていたかが全部読めます。あなたがたぬきのこともあります。",
+  "tags": ["brain-teaser", "reading", "strategy", "touch"],
+  "publishedAt": "2026-12-23T10:38:00+09:00",
+  "aiTools": ["Claude Opus 5.6"],
+  "controls": "指・マウス：ボタンで話を進める。上の顔を押すと、その人が言ったことを見返せて、口をはさめる\nキーボード：Tab でえらぶ、Enter／Space で押す、Esc で紙をとじる",
+  "thumbnail": "thumbnail.svg",
+  "ogImage": "og.png",
+  "aspectRatio": "4:3",
+  "fill": true,
+  "zoom": true,
+  "draft": false
+}

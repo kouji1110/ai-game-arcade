@@ -43,6 +43,7 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'game:jutai-wo-kesu', spot: '峠の茶屋', x: 392, y: UP },
       { ref: 'art:kirikabu', spot: '切り株の山', x: 494, y: LOW },
       { ref: 'page:tools/nenga/', spot: '羊の牧場', x: TILE.w + L + 12, y: UP, label: '羊の年賀状', kind: '使う' },
+      { ref: 'game:yoyaku-gomei', spot: '峠の旅館', x: TILE.w + 350, y: UP },
       { ref: 'game:mofu-no-toriai', spot: '毛布の家', x: TILE.w + 620, y: UP },
       { ref: 'story:mikan-ga-hitotsu', spot: '山寺の鐘つき堂', x: TILE.w + 130, y: LOW },
       { ref: 'story:jimaku-wa-jidou', spot: '引き戸の家', x: TILE.w + 450, y: LOW },

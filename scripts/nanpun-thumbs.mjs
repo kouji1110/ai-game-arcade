@@ -18,6 +18,7 @@ const SHOTS = {
   kane: ['/kane/', '.kn-pic', 0.95, 0.5],
   shinbun: ['/shinbun/?at=2026-12-23T09:00', '[data-np-pic]', 0.5, 0.5],
   'live-bucho': ['/radio/?at=2026-12-24T12:18', '[data-radio-town]', 0.5, 0.5],
+  'uso-yukidaruma': ['/mysteries/uso/yukidaruma/', '.uso-head svg', 0.5, 0.5],
   'uso-funa': ['/mysteries/uso/funa/', '.uso-head svg', 0.5, 0.5],
   'uso-bucho': ['/mysteries/uso/bucho/', '.uso-head svg', 0.5, 0.5],
 };

@@ -360,6 +360,8 @@ body:has(.uso-bar:not([hidden])) .radio-mini {
 .uso-sum li:nth-child(2) { animation-delay: 1.3s; }
 .uso-sum li:nth-child(3) { animation-delay: 2.1s; }
 .uso-bag { animation-delay: 3s; }
+/* With nothing before it, the picture comes at once and takes the whole row. */
+.uso-bag:only-child { grid-column: 1 / -1; animation-delay: 0.4s; }
 
 .uso-bag-kame {
   animation: uso-peek 0.9s var(--ease) 3.9s backwards;

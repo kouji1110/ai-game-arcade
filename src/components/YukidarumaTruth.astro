@@ -1,0 +1,44 @@
+---
+import { radioPath } from '../lib/paths';
+/** What really happened in 「雪だるまが、1つふえていた」. Rendered into a sealed payload. */
+const base = import.meta.env.BASE_URL;
+---
+
+<section class="uso-sum" aria-label="バケツの答え合わせ">
+  <div class="uso-bag">
+    <svg viewBox="0 0 240 200" role="img" aria-label="用務員室。天井からしずくが落ちて、赤いバケツが受けている">
+      <path d="M0 0h240v150H0z" fill="#e6dcc6"></path><path d="M0 150h240v50H0z" fill="#b98d5e"></path>
+      <path d="M150 26h64v124h-64z" fill="#7a5b41"></path><path d="M164 40h36v34h-36z" fill="#fff3cf"></path><circle cx="160" cy="96" r="4" fill="#ffd21e"></circle>
+      <path d="M44 0q30 16 60 0z" fill="#b9a987"></path>
+      <path d="M74 26q7 11 0 16-7-5 0-16zM74 70q7 11 0 16-7-5 0-16z" fill="#4aa3c4"></path>
+      <path d="M44 114h60l-7 56H51z" fill="#d9483b"></path><path d="M44 114h60l-1 9H45z" fill="#4aa3c4"></path>
+      <path d="M46 114q28-34 56 0" fill="none" stroke="#7b8390" stroke-width="5"></path>
+    </svg>
+    <p>雪の夜、8時。<strong>かわいた床</strong>が、バケツは部屋の中だったと言っています。学校のバケツは、1つだけです。</p>
+  </div>
+</section>
+
+<section class="uso-truth">
+  <h2>その夜の、ほんとうのこと</h2>
+  <div class="uso-truth-text">
+    <p>4つめを作ったのは、用務員の本間さんでした。</p>
+    <p>体育館の電球をかえていると、窓から校庭が見えます。3つの雪だるまと、そのむこうの家の、2階の窓です。窓には、熱で休んでいる3年生のナツさんがいました。指を、1本ずつ折っていました。3本で止まって、もう一度、はじめから数えていました。</p>
+    <p>雪がやんで、当直の先生も帰りました。雨もりが止まったので、バケツがあきました。</p>
+    <p>「むきには、気をつけました。向こうから見て、正面になるように」</p>
+    <p>40分かかりました。にんじん代は30円。足あとをはいて消したのは、大人の長ぐつの大きさだったからです。</p>
+    <p>決まりのはり紙は、自分ではったものです。大人が手を出した組は、失格。だから、言えませんでした。</p>
+    <p>バスを待っていると、2階の窓があきました。ナツさんは、雪だるまを見て、バス停を見て、窓をしめました。</p>
+  </div>
+  <div class="uso-after">
+    <div class="uso-doc is-poster">
+      <p class="uso-doc-from">雪だるまコンクール・けっか</p>
+      <p class="uso-after-note">3年生　失格（大人が手を出したため）<br />4つとも、くずさなくてよい。<br />作った人が、分かったため。</p>
+    </div>
+    <div class="uso-doc is-poster">
+      <p class="uso-doc-from">本間さんに届いた手紙・校庭の前の家から</p>
+      <p class="uso-after-note">バケツが、すこし右にまがっています。<br />なおしに行きたいけど、まだ37度6分です。<br />なおさないでください。わたしがやります。<br />ナツ</p>
+    </div>
+  </div>
+  <p class="uso-end">つぎの雪の日、用務員室の床は、水びたしになりました。バケツが、校庭にあったので。</p>
+  <p class="uso-town">この町の話は、<a href={radioPath(base)}>となり町ラジオ</a>でも毎日流れています。</p>
+</section>
