@@ -233,59 +233,78 @@ button:focus-visible {
 #end > * {
   pointer-events: auto;
 }
-#end .note {
-  padding: 12px 16px 13px;
-  border-radius: 22px;
-  background: var(--paper);
-}
-#end h2 {
-  margin: 0;
+/* 夜店の短冊。ひもにつるして、筆の字をたてに */
+#end .strips {
+  position: relative;
+  padding-top: 5px;
   display: flex;
-  align-items: baseline;
-  gap: 12px;
-  font-size: 15px;
-  line-height: 1.4;
-  font-weight: 800;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 8px;
 }
-#end h2 b {
-  flex: none;
+#end .strips::before {
+  content: '';
+  position: absolute;
+  inset: 0 -30px auto;
+  height: 5px;
+  background: #c79a55;
+}
+#end .strips > * {
+  margin: 0;
+  padding: 15px 7px 12px;
+  background: var(--paper);
+  border-top: 5px solid #0f1014;
+  writing-mode: vertical-rl;
   font-family: var(--brush);
-  font-size: 46px;
-  line-height: 1.05;
+  font-size: 25px;
+  line-height: 1.1;
+  font-weight: 400;
+  white-space: nowrap;
+  transform-origin: 50% 0;
+  animation: hang 0.8s ease-out both;
+}
+#end .strips > :nth-child(even) {
+  animation-delay: 0.08s;
+  --lean: -1deg;
+}
+#end .strips h2 {
+  padding: 13px 11px 12px;
+  font-size: 47px;
+}
+#end .strips small {
+  margin-block-end: 0.35em;
+  font-size: 0.72em;
+}
+#end .strips .red {
+  border-color: #d9291c;
+  color: #c3200f;
+}
+@keyframes hang {
+  0% {
+    transform: rotate(7deg) scaleY(0.4);
+  }
+  50% {
+    transform: rotate(-3deg);
+  }
+  100% {
+    transform: rotate(var(--lean, 0.6deg));
+  }
+}
+#end .told {
+  padding: 11px 15px 12px;
+  background: var(--paper);
+  border-radius: 3px;
+}
+#end .told b {
+  display: block;
+  font-family: var(--brush);
+  font-size: 20px;
+  line-height: 1.35;
   font-weight: 400;
 }
-#end h2 em {
-  font-style: normal;
-}
-#end .uncle {
-  margin: 4px 0 0;
-  font-size: 15px;
-  line-height: 1.45;
-  font-weight: 700;
-}
-#end .mine {
-  margin: 6px 0 0;
-  font-size: 18px;
-  line-height: 1.45;
-  font-weight: 900;
-}
-#end .mine em {
-  display: inline-block;
-  padding: 0 0.14em;
-  border-radius: 0.24em;
-  background: #ffe500;
-  font-style: normal;
-}
-#end .why {
-  margin: 2px 0 0;
-  font-size: 14px;
-  line-height: 1.5;
-  font-weight: 600;
-}
-#end .tip {
-  margin: 8px 0 0;
-  padding-top: 8px;
-  border-top: 2px solid #e3e8e8;
+#end .told span {
+  display: block;
+  margin-top: 5px;
   font-size: 14px;
   line-height: 1.5;
   font-weight: 700;
@@ -412,25 +431,24 @@ button:focus-visible {
   #end {
     gap: 6px;
   }
-  #end .note {
-    padding: 8px 14px;
+  #end .strips h2 {
+    padding: 9px 9px 8px;
+    font-size: 33px;
   }
-  #end h2 b {
-    font-size: 36px;
+  #end .strips > :not(h2) {
+    padding: 9px 5px 8px;
+    font-size: 19px;
   }
-  #end .mine {
-    margin-top: 3px;
-    font-size: 16px;
+  #end .told {
+    padding: 7px 12px 8px;
   }
-  #end .why,
-  #end .tip,
-  #end .uncle {
+  #end .told b {
+    font-size: 17px;
+  }
+  #end .told span {
+    margin-top: 2px;
     font-size: 13px;
     line-height: 1.4;
-  }
-  #end .tip {
-    margin-top: 5px;
-    padding-top: 5px;
   }
   .btn {
     min-height: 46px;
@@ -471,14 +489,16 @@ button:focus-visible {
     width: 62px;
     height: 62px;
   }
-  #end .mine {
-    font-size: 16px;
+  #end .strips h2 {
+    font-size: 40px;
   }
-  #end h2 b {
-    font-size: 38px;
+  #end .strips > :not(h2) {
+    font-size: 22px;
   }
-  #end .why,
-  #end .tip {
+  #end .told b {
+    font-size: 18px;
+  }
+  #end .told span {
     font-size: 13px;
   }
 }
@@ -490,22 +510,27 @@ button:focus-visible {
   overflow: hidden;
   clip-path: inset(50%);
 }
-@media (min-width: 900px) and (min-height: 600px) {
-  #end h2 {
-    font-size: 18px;
+@media (min-width: 700px) and (min-height: 600px) {
+  #end .strips h2 {
+    padding: 22px 18px;
+    font-size: 78px;
   }
-  #end h2 b {
-    font-size: 64px;
+  #end .strips > :not(h2) {
+    padding: 20px 11px;
+    font-size: 36px;
   }
-  #end .mine {
-    font-size: 23px;
+  #end .told {
+    padding: 18px 24px;
   }
-  #end .uncle,
-  #end .why,
-  #end .tip {
+  #end .told b {
+    font-size: 27px;
+  }
+  #end .told span {
     font-size: 17px;
   }
-  #end .note {
-    padding: 20px 24px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #end .strips > * {
+    animation: none;
   }
 }

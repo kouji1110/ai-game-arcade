@@ -11,6 +11,7 @@ interface Room {
   link: number;
   state: string;
   held: boolean;
+  alert: number;
 }
 interface Game {
   t: number;
@@ -24,6 +25,8 @@ interface Game {
   events: { k: string; i: number }[];
   over: boolean;
   won: boolean;
+  knocks: number;
+  tries: number;
 }
 const { DAWN, DT, HOUR, LINGER, NIGHTS, PASS, YAWN, beside, clockOf, dayOf, minuteOf } = logic;
 const nightOf = logic.nightOf as unknown as (i: number) => Night;
@@ -33,7 +36,9 @@ const step = logic.step as unknown as (g: Game, dt?: number) => void;
 const press = logic.press as unknown as (g: Game, i: number) => string | null;
 const isDozy = logic.isDozy as unknown as (g: Game, i: number) => boolean;
 const chain = logic.chain as unknown as (r: Room[], cols: number, rows: number, i: number, t: number) => { n: number; by: number[] } | null;
-const habit = logic.habit as unknown as (g: Game) => { name: string; why: string } | null;
+const threads = logic.threads as unknown as (g: Game) => { at: string; room: string; n: number }[];
+const first = logic.first as unknown as () => Game;
+const asleep = logic.asleep as unknown as (g: Game) => number;
 const drowse = logic.drowse as unknown as (g: Game, i: number) => { dozy: boolean; near: number };
 const until = (g: Game, t: number) => {
   while (g.t < t && !g.over) step(g);
@@ -41,7 +46,7 @@ const until = (g: Game, t: number) => {
 /** 部屋が横に並んだだけの団地。みんな、いつでも起きている（ねむらせたい人だけ、あとで変える）。 */
 function row(whos: string[]) {
   const g = open({ cols: whos.length, rows: 1, seed: 1 });
-  g.rooms = whos.map((who, i) => ({ ...g.rooms[i], i, who, doze: 3, from: 4, home: 0, link: -1, state: 'up', held: false }));
+  g.rooms = whos.map((who, i) => ({ ...g.rooms[i], i, who, doze: 3, from: 4, home: 0, link: -1, state: 'up', held: false, alert: -1 }));
   return g;
 }
 
@@ -82,6 +87,112 @@ describe('あくびは、うつる', () => {
     press(h, 0);
     until(h, 3);
     expect(h.won).toBe(false);
+  });
+});
+
+describe('起きている人をたたくと、目がさめる', () => {
+  it('and the next wave passes without making that person drowsy', () => {
+    const g = row(['kodomo', 'kodomo']);
+    until(g, 3);
+    press(g, 0);
+    expect(drowse(g, 0)).toMatchObject({ dozy: false, alert: true });
+    until(g, 5);
+    expect([isDozy(g, 0), isDozy(g, 1)]).toEqual([false, true]);
+    until(g, 5 + HOUR);
+    expect(isDozy(g, 0)).toBe(true);
+  });
+
+  it('and somebody already asleep gets up again; a cat does not', () => {
+    const g = row(['kodomo', 'neko', 'kodomo']);
+    g.rooms[0].from = 0;
+    step(g);
+    press(g, 0);
+    until(g, 3);
+    expect(g.rooms.map((q) => q.state)).toEqual(['sleep', 'sleep', 'up']);
+    press(g, 0);
+    press(g, 1);
+    expect(g.rooms.map((q) => q.state)).toEqual(['up', 'sleep', 'up']);
+    expect(g.knocks).toBe(1);
+  });
+
+  it('forgives a finger that comes just after the window has turned light again', () => {
+    const g = row(['kodomo', 'kodomo']);
+    g.rooms[0].from = 0;
+    until(g, 3.1);
+    expect(isDozy(g, 0)).toBe(false);
+    expect(press(g, 0)).toBe('yawn');
+  });
+});
+
+/** 窓を順に、毎秒 rate 回、押しつづける。 */
+function mash(n: Night, rate: number) {
+  const g = open(n);
+  let k = 0;
+  while (!g.over) {
+    step(g);
+    while (!g.over && k < g.t * rate) press(g, k++ % g.rooms.length);
+  }
+  return g;
+}
+/** 色だけ見て、だいだいの窓を、見つけしだい押す。 */
+function hurry(n: Night) {
+  const g = open(n);
+  let wait = 0;
+  while (!g.over) {
+    step(g);
+    if ((wait -= DT) > 0 || g.rooms.some((o) => o.state === 'yawn')) continue;
+    const q = g.rooms.find((o) => isDozy(g, o.i));
+    if (q) press(g, q.i);
+    if (q) wait = 0.4;
+  }
+  return g;
+}
+describe('考えない人は、見て待つ人より、ずっとへた', () => {
+  it.each([0, 1, 2, 3, 4, 5, 6, 9])('night %i: pressing every window in turn wakes the whole building up', (i) => {
+    for (const rate of [2, 3, 5, 8, 12]) {
+      const g = mash(nightOf(i), rate);
+      expect(g.won, `${rate}/s`).toBe(false);
+      expect(asleep(g), `${rate}/s`).toBeLessThan(g.rooms.length / 3);
+    }
+  });
+
+  it('pressing whatever is orange does get there, in many yawns', () => {
+    const all = [0, 1, 2, 3, 4, 5, 6].map((i) => hurry(nightOf(i)));
+    expect(all.every((g) => g.won)).toBe(true);
+    expect(all.reduce((a, g) => a + g.yawns.length, 0) / all.length).toBeGreaterThan(4);
+  });
+});
+
+describe('はじめの3部屋', () => {
+  it('starts again by itself after a yawn that came too early, and is done by waiting', () => {
+    const g = first();
+    until(g, 1.8); // いちばん先にねむくなった人を、すぐ押す
+    expect(press(g, 0)).toBe('yawn');
+    until(g, 6);
+    expect(g).toMatchObject({ over: false, tries: 1, yawns: [] });
+    expect(g.rooms.every((q) => q.state === 'up')).toBe(true);
+    until(g, HOUR + 4.6); // 3人とも、だいだいになってから
+    expect(g.rooms.every((q) => isDozy(g, q.i))).toBe(true);
+    press(g, 0);
+    until(g, HOUR + 8);
+    expect(g.won).toBe(true);
+  });
+
+  it('can be opened from any of the three windows, but not by hitting them all', () => {
+    for (const i of [0, 1, 2])
+      for (const t of [4.5, 5.4]) {
+        const g = first();
+        until(g, t);
+        press(g, i);
+        until(g, 8.5);
+        expect(g.won).toBe(true);
+      }
+    const g = first();
+    for (let k = 0; k < 400; k++) {
+      until(g, g.t + 0.15);
+      press(g, k % 3);
+    }
+    expect(g.won).toBe(false);
   });
 });
 
@@ -202,20 +313,16 @@ describe('夜の終わり', () => {
     expect(taps / 12).toBeLessThan(9);
   });
 
-  it('says how the player put them to sleep', () => {
+  it('leaves one thread for every yawn, unbroken when there was only one', () => {
     const g = open(nightOf(0));
-    expect(habit(g)).toBeNull();
+    expect(threads(g)).toEqual([]);
     until(g, g.at);
     press(g, g.start);
     until(g, DAWN);
-    expect(habit(g)!.name).toBe('ひとあくびの人');
-    const h = open(nightOf(3));
-    while (!h.over) {
-      step(h, DT);
-      const q = h.rooms.find((o) => isDozy(h, o.i));
-      if (q && !h.rooms.some((o) => o.state === 'yawn')) press(h, q.i);
-    }
-    expect(habit(h)!.why.length).toBeLessThan(30);
+    expect(threads(g)).toEqual([{ at: clockOf(g.at), room: expect.stringMatching(/^[1-3]0[1-3]$/), n: 9 }]);
+    const h = hurry(nightOf(3));
+    expect(threads(h)).toHaveLength(h.yawns.length);
+    expect(threads(h).reduce((a, y) => a + y.n, 0)).toBe(16);
   });
 
   it('shows how near somebody is to getting drowsy', () => {
