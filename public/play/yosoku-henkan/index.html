@@ -86,6 +86,14 @@
   #nextwrap { position: absolute; left: 0; right: 0; bottom: 0; height: var(--kh); display: flex; align-items: center; justify-content: center; background: rgba(211,208,199,.92); }
   #next { min-height: 48px; padding: 0 34px; border-radius: 24px; background: #22211f; color: #f4f1ea; font-size: 17px; font-weight: 700; }
 
+  /* はじめての人への1行と指（first.js）。使えないキーボードの上に出す */
+  #lead { position: absolute; left: 0; right: 0; bottom: calc(var(--kh) / 2 - 46px); width: fit-content; margin: 0 auto; padding: 7px 20px; border-radius: 22px; background: #22211f; color: #fff; font-size: 17px; line-height: 26px; font-weight: 800; pointer-events: none; }
+  #yubi { position: absolute; width: 34px; height: 43px; pointer-events: none; fill: #fff; stroke: #22211f; stroke-width: 2; stroke-linejoin: round; animation: yubi 1.3s infinite; }
+  .teach #kbdnote { top: calc(50% - 32px); }
+  #lead[hidden], #yubi[hidden] { display: none; }
+  @keyframes yubi { 0%, 45%, 100% { transform: translateY(8px); } 62%, 80% { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { #yubi { animation: none; } }
+
   /* cards */
   #dim { background: rgba(29,28,26,.6); display: flex; align-items: center; justify-content: center; z-index: 40; }
   .card { width: min(420px, calc(100% - 24px)); max-height: calc(100% - 24px); display: flex; flex-direction: column; background: #f4f1ea; border-radius: 6px; overflow: hidden; }
@@ -148,6 +156,8 @@
       </svg>
       <div id="kbdnote"><span>キーボードが反応しません</span></div>
     </div>
+    <p id="lead" aria-hidden="true" hidden></p>
+    <svg id="yubi" viewBox="0 0 26 33" aria-hidden="true" hidden><path d="M6 21V4.2a3 3 0 0 1 6 0V13h7a5 5 0 0 1 5 5v4.5A8.5 8.5 0 0 1 15.5 31h-3A8.5 8.5 0 0 1 4 24.5L1.3 19.5a2.4 2.4 0 0 1 4.1-2.5z"/></svg>
     <div id="nextwrap" class="hide"><button id="next" type="button">次へ</button></div>
   </div>
 
@@ -175,7 +185,8 @@
       <div class="rules-cols">
         <div>
           <p>中古で買ったスマホ。キーボードが壊れていて、使えるのは<b>予測変換</b>だけです。</p>
-          <p class="hint">出てくる言葉は、前の持ち主の打ちぐせ。下の言葉を押して、ためしに打てます。</p>
+          <p>「伝えたいこと」が伝わる文にして、送信します。</p>
+          <p class="hint">出てくる言葉は、前の持ち主の打ちぐせ。選んだ言葉は、先に出るようになります。ここで、ためしに打てます。</p>
         </div>
         <div class="try">
           <div id="tchat">
@@ -196,6 +207,7 @@
     </div>
   </div>
 </div>
+<script src="first.js"></script>
 <script>
 'use strict';
 const SLUG = 'yosoku-henkan';
@@ -404,6 +416,17 @@ function putText(el, t) {
   return el;
 }
 
+// ---- the first reply teaches ----
+// 前に遊んだ人（rules の目印か、記録がある人）には、何も言わない
+const kept = lsGet(SLUG + ':first');
+const first = firstReply({
+  todo: (kept === null ? (lsGet(SLUG + ':rules') === '1' || best >= 0 ? '' : 'word del more learn') : kept).split(' ').filter(Boolean),
+  save: (todo) => lsSet(SLUG + ':first', todo.join(' ')),
+  NEXT, START, leaks: LEAKS,
+  view: () => ({ on: phase === 'input', R: current(), words, page, list: candidates() }),
+  say: (t) => say(t),
+});
+
 // ---- sound ----
 let actx = null;
 function ensureAudio() { if (actx) return; try { const C = window.AudioContext || window.webkitAudioContext; if (C) actx = new C(); } catch (e) { actx = null; } }
@@ -483,7 +506,7 @@ function addSys(t) { const d = document.createElement('div'); d.className = 'sys
 
 function renderField() {
   const f = $('field'); f.textContent = '';
-  if (!words.length) { const s = document.createElement('span'); s.className = 'ph'; s.textContent = phase === 'input' ? '予測変換から選んでください' : ''; f.appendChild(s); }
+  if (!words.length) { const s = document.createElement('span'); s.className = 'ph'; s.textContent = phase !== 'input' ? '' : first.left('word') && round < ROUNDS.length ? current().goal : '予測変換から選んでください'; f.appendChild(s); }
   else words.forEach((w) => { const s = document.createElement('span'); s.className = 'ph-run'; s.textContent = w; f.appendChild(s); });
   if (phase === 'input') { const c = document.createElement('span'); c.className = 'caret'; f.appendChild(c); }
   $('send').disabled = !(phase === 'input' && words.length);
@@ -507,6 +530,7 @@ function renderBar() {
   $('page').textContent = (page + 1) + '/' + pages;
   $('more').setAttribute('aria-label', 'ほかの候補を見る（いま ' + (page + 1) + '/' + pages + '）');
   $('del').disabled = !live || !words.length;
+  first.update();
 }
 function render() { renderField(); renderBar(); }
 
@@ -531,14 +555,17 @@ function startRound() {
   $('nextwrap').classList.add('hide');
   if (round === ROUNDS.length) addSys(part === 2 ? '前の持ち主から、またメッセージが届きました' : '知らない番号からメッセージが届きました');
   render();
+  // 選んだ言葉が前に出てくるのは、はじめてそうなったときに言う
+  const top = candidates()[0];
+  if (first.left('learn') && round && round < ROUNDS.length && top !== START[0]) { first.done('learn'); addSys('さっき選んだ「' + top + '」が、先に出るようになりました'); }
   say((round < ROUNDS.length ? (round + 1) + '通目。' : '最後の1通。') + R.who + 'からメッセージが届きます。伝えたいこと：' + R.goal);
   let t = 350;
   R.msg.forEach((m, i) => {
-    later(t, () => { const d = addRow('…', false, 'dots'); later(500 + Math.min(m.length * 18, 900), () => { d.remove(); addRow(m, false); pon(); if (i === R.msg.length - 1) { phase = 'input'; render(); say('返事を、予測変換の候補から選んで送ります。'); sayCands(); later(1500, focusFirstChip); } }); });
+    later(t, () => { const d = addRow('…', false, 'dots'); later(500 + Math.min(m.length * 18, 900), () => { d.remove(); addRow(m, false); pon(); if (i === R.msg.length - 1) { phase = 'input'; render(); if (!first.left('word')) say('返事を、予測変換の候補から選んで送ります。'); sayCands(); later(1500, focusFirstChip); } }); });
     t += 650 + Math.min(m.length * 18, 900) + 250;
   });
 }
-function focusFirstChip() { const b = document.querySelector('.chip:not([disabled])'); const a = document.activeElement; if (b && (!a || a === document.body || (a.closest && a.closest('#bar, #compose, #nextwrap, #dim, #title')))) b.focus({ preventScroll: true }); }
+function focusFirstChip() { const b = first.target() || document.querySelector('.chip:not([disabled])'); const a = document.activeElement; if (b && (!a || a === document.body || (a.closest && a.closest('#bar, #compose, #nextwrap, #dim, #title')))) b.focus({ preventScroll: true }); }
 
 function pick(i) {
   if (phase !== 'input' || words.length >= MAXW) return;
@@ -552,11 +579,11 @@ function morePage() {
   if (phase !== 'input') return;
   const pages = Math.ceil(candidates().length / 3);
   if (pages < 2) return;
-  page = (page + 1) % pages; taps++; roundTaps++; tick(); renderBar(); sayCands();
+  first.more(); page = (page + 1) % pages; taps++; roundTaps++; tick(); renderBar(); sayCands();
 }
 function del() {
   if (phase !== 'input' || !words.length) return;
-  words.pop(); page = 0; taps++; roundTaps++; tick(); render(); sayCands(); fixFocus();
+  first.del(); words.pop(); page = 0; taps++; roundTaps++; tick(); render(); sayCands(); fixFocus();
 }
 function shakeKbd() { const n = $('kbdnote'); n.classList.remove('shake'); void n.offsetWidth; n.classList.add('shake'); tone(180, 0.08, 0.04, 'square'); }
 
@@ -598,7 +625,7 @@ function send() {
   if (phase !== 'input' || !words.length) return;
   const t = text();
   phase = 'sent'; sentTexts.push(t);
-  addRow(t, true); sent();
+  addRow(t, true); sent(); first.sent();
   words = []; render();
   const R = current();
   if (round < ROUNDS.length) {
@@ -762,24 +789,19 @@ document.querySelectorAll('.tchip').forEach((b) => b.addEventListener('click', (
 $('tmore').addEventListener('click', () => { ensureAudio(); tryMore(); });
 $('tdel').addEventListener('click', () => { ensureAudio(); tryDel(); if ($('tdel').disabled) focusEl(document.querySelector('.tchip:not([disabled])')); });
 
-// ---- 遊び方: shown once before the first round, and behind its button ----
-let pending = 0;
-function rulesSeen() { return lsGet(SLUG + ':rules') === '1' || best >= 0; }
-function openRules(p) {
-  pending = p || 0;
-  $('rulesGo').textContent = pending ? 'はじめる' : 'とじる';
+// ---- 遊び方: behind its button. The first reply teaches the rest (first.js) ----
+function openRules() {
   tryWords = []; tryPage = 0; renderTry();
   $('rules').hidden = false; $('title').inert = true;
-  lsSet(SLUG + ':rules', '1');
   focusEl($('rulesGo'));
 }
-function closeRules() { const had = $('rules').contains(document.activeElement); $('rules').hidden = true; $('title').inert = false; pending = 0; if (had) focusEl($('goHelp')); }
-function play(p) { if (!rulesSeen()) openRules(p); else startGame(p); }
+function closeRules() { const had = $('rules').contains(document.activeElement); $('rules').hidden = true; $('title').inert = false; if (had) focusEl($('goHelp')); }
+function play(p) { first.begin(); lsSet(SLUG + ':rules', '1'); startGame(p); }
 function soundLabel() { $('sound').textContent = muted ? '音 切' : '音 入'; $('sound').setAttribute('aria-pressed', String(!muted)); }
 function toggleSound() { muted = !muted; lsSet(SLUG + ':mute', muted ? '1' : '0'); soundLabel(); }
 $('goHelp').addEventListener('click', () => { ensureAudio(); openRules(); });
 $('sound').addEventListener('click', () => { ensureAudio(); toggleSound(); });
-$('rulesGo').addEventListener('click', () => { ensureAudio(); const p = pending; closeRules(); if (p) startGame(p); });
+$('rulesGo').addEventListener('click', () => { ensureAudio(); closeRules(); });
 $('rules').addEventListener('click', (e) => { if (e.target === $('rules')) closeRules(); });
 
 // ---- input ----

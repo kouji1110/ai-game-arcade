@@ -1,69 +1,47 @@
 /*
  * はじめの画面と「遊び方」。絵はゲームの canvas が描き、題名とボタンは上に重ねた HTML（#app）。
- * o: slug, start(), played()（前に遊んだ記録があるか）, sound()（音を切りかえる）, refresh()（出すたびに文を直す）, off（こども向けでは使わない）
+ * きまりは先に読ませない（遊びながら1つずつ: first-night.js）。「遊び方」のカードは、いつでも開ける。
+ * o: slug, start(), sound()（音を切りかえる）, refresh()（出すたびに文を直す）
  */
 function posterScreen(o) {
   const $ = (id) => document.getElementById(id);
   const app = $('app');
-  if (o.off) {
-    app.remove();
-    return { sync() {}, open() {}, key: () => false, play: (s) => (s || o.start)(), box: () => null };
-  }
   const rules = $('rules');
   const title = $('title');
   const KEY = o.slug + ':rules';
-  let pending = null;
   let shown = null;
 
-  function seen() {
-    if (o.played()) return true;
-    try {
-      return localStorage.getItem(KEY) === '1';
-    } catch (e) {
-      return false;
-    }
-  }
   function blur() {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   }
-  /** start を渡すと、読んだあと「はじめる」でそのまま始まる。 */
-  function open(start) {
-    pending = start || null;
-    $('rulesGo').textContent = pending ? 'はじめる' : 'とじる';
+  function open() {
     rules.hidden = false;
     title.inert = true;
-    try {
-      localStorage.setItem(KEY, '1');
-    } catch (e) {}
     $('rulesGo').focus({ preventScroll: true });
   }
   function close() {
     rules.hidden = true;
     title.inert = false;
-    pending = null;
     blur();
   }
-  function play(start) {
-    const s = start || o.start;
-    if (!seen()) return open(s);
+  function play() {
     blur();
-    s();
+    o.start();
+    try {
+      localStorage.setItem(KEY, '1');
+    } catch (e) {}
   }
-  $('goPlay').addEventListener('click', () => play());
-  $('goHelp').addEventListener('click', () => open());
+  $('goPlay').addEventListener('click', play);
+  $('goHelp').addEventListener('click', open);
   $('titleSound').addEventListener('click', () => o.sound());
-  $('rulesGo').addEventListener('click', () => {
-    const s = pending;
-    close();
-    if (s) s();
-  });
+  $('rulesGo').addEventListener('click', close);
   rules.addEventListener('click', (e) => {
     if (e.target === rules) close();
   });
 
   return {
     play,
-    open: () => open(),
+    open,
     /** 毎コマ呼ぶ: タイトルのときだけ重ねた画面を出す。 */
     sync(on, muted) {
       if (on !== shown) {

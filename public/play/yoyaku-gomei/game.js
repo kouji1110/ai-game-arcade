@@ -19,6 +19,8 @@ let U = W.ui;
 let D = ART.ryokan;
 const san = (x) => W.san(x);
 const factOf = (e) => W.CLUE_FACT[e.how].replace('{n}', e.set.length);
+/** 「たぬき」が、行の終わりで「た」と「ぬき」に分かれないように */
+const nb = (s) => s.replaceAll(W.foe, `<span class="nb">${W.foe}</span>`);
 let timers = [];
 const later = (ms, f) => timers.push(setTimeout(f, calm ? Math.min(ms, 300) : ms));
 const stop = () => { timers.forEach(clearTimeout); timers = []; };
@@ -59,23 +61,26 @@ let g = null;
 let ui = null; // { queue, chances, marks, clue, now, askAt, dream }
 let acts = {};
 let votes = null;
-function faces() {
+/** 押す所をさす指 */
+const YUBI = '<svg class="yubi" viewBox="0 0 26 33" aria-hidden="true"><path d="M6 21V4.2a3 3 0 0 1 6 0V13h7a5 5 0 0 1 5 5v4.5A8.5 8.5 0 0 1 15.5 31h-3A8.5 8.5 0 0 1 4 24.5L1.3 19.5a2.4 2.4 0 0 1 4.1-2.5z"/></svg>';
+function faces(point = false) {
   return `<div class="faces">${g.alive.map((on, i) => {
     const tan = g.how[i] === 'bath' && g.roles[i] === 'tanuki' || i !== YOU && g.roles[YOU] === 'tanuki' && g.roles[i] === 'tanuki';
     const mark = ui.marks[i];
     const n = votes?.[i];
-    const cls = [on ? '' : 'out', tan ? 'tanuki' : '', ui.now === i ? 'now' : ''].join(' ');
+    const aim = point && ui.now === i;
+    const cls = [on ? '' : 'out', tan ? 'tanuki' : '', ui.now === i ? 'now' : '', aim ? 'aim' : ''].join(' ');
     const state = on ? (tan ? U.st.pal : '') : g.how[i] === 'night' ? U.st.night : tan ? U.st.foe : U.st.out;
-    return `<button data-act="who" data-i="${i}" class="${cls}" aria-label="${san(i)}${state ? `、${state}` : ''}${mark ? `、しるし${mark}` : ''}">${D.chip(i, { out: W.id === 'eki' && tan ? 'snow' : g.how[i] })}<span>${W.NAMES[i]}</span>${n ? `<i class="n">${n}</i>` : mark ? `<i class="${mark === '×' ? 'bad' : ''}">${mark}</i>` : ''}</button>`;
+    return `<button data-act="who" data-i="${i}" class="${cls}" aria-label="${san(i)}${state ? `、${state}` : ''}${mark ? `、しるし${mark}` : ''}">${D.chip(i, { out: W.id === 'eki' && tan ? 'snow' : g.how[i] })}<span>${W.NAMES[i]}</span>${n ? `<i class="n">${n}</i>` : mark ? `<i class="${mark === '×' ? 'bad' : ''}">${mark}</i>` : ''}${aim ? YUBI : ''}</button>`;
   }).join('')}</div>`;
 }
-function show({ stage, cls = '', words, foot, on = {}, fact = true, strip = true, live = false }) {
+function show({ stage, cls = '', words, foot, on = {}, fact = true, strip = true, live = false, point = '' }) {
   stop();
   acts = on;
   $('app').dataset.screen = 'view';
   view.className = '';
-  const f = fact && ui.clue ? `<button class="fact" data-act="clues">${U.host}「<b>${ui.clue.short}</b>」</button>` : '';
-  view.innerHTML = `<header class="bar"><button data-act="quit">やめる</button><b>${ui.head}</b>${g.alive[YOU] ? '' : '<button data-act="skip">結果まで進める</button>'}</header>${strip ? faces() : ''}<div class="stage ${cls}">${stage}${f}</div><div class="words" ${live ? 'aria-live="polite"' : ''}>${words}</div><div class="foot">${foot}</div>`;
+  const f = fact && ui.clue ? `<button class="fact" data-act="clues">${U.host}「<b>${nb(ui.clue.short)}</b>」</button>` : '';
+  view.innerHTML = `<header class="bar"><button data-act="quit">やめる</button><b>${ui.head}</b>${g.alive[YOU] ? '<button data-act="rules">遊び方</button>' : '<button data-act="skip">結果まで進める</button>'}</header>${strip ? faces(point === 'faces') : ''}<div class="stage ${cls}">${stage}${f}</div><div class="words" ${live ? 'aria-live="polite"' : ''}>${words}</div><div class="foot">${foot}</div>`;
   view.querySelector('.foot .go:not(.sub, .dim, :disabled)')?.focus({ preventScroll: true });
 }
 const go = (act, label, cls = '', more = '') => `<button class="go ${cls}" data-act="${act}" ${more}>${label}</button>`;
@@ -88,6 +93,7 @@ view.addEventListener('click', (e) => {
   if (act === 'who') return person(Number(b.dataset.i));
   if (act === 'clues') return clues();
   if (act === 'skip') return skip();
+  if (act === 'rules') return rules();
 });
 const picks = (list, cls = '') => `<div class="pick">${list.map((i) => `<button data-act="pick" data-i="${i}" class="${cls}" aria-pressed="false">${D.chip(i)}${W.NAMES[i]}</button>`).join('')}</div>`;
 const others = () => L.living(g).filter((i) => i !== YOU);
@@ -127,7 +133,7 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && closeSheet) closeSheet();
   if (['ArrowUp', 'ArrowDown', ' '].includes(e.key) && !e.target.closest?.('button, .review, #card')) e.preventDefault();
 });
-const rules = (then) => sheet(U.rules, [[then ? 'わかった' : 'とじる', then]]);
+const rules = () => sheet(nb(U.rules), [['とじる', null]]);
 const quit = () => (g.over ? home() : ui.today && !ui.today.again ? sheet(`<h2 id="cardTitle">今日の宴会を、やめますか</h2><p>とちゅうの話は消えます。もう一度入ると、はじめからです。記録になるのは、さいごまでいた、さいしょの1回です。</p>`, [['つづける', null], ['やめる', home]]) : sheet(`<h2 id="cardTitle">${U.quit[0]}</h2><p>${U.quit[1]}</p>`, [['つづける', null], ['やめる', home]]));
 function clues() {
   const list = g.ev.filter((e) => e.k === 'clue');
@@ -223,21 +229,43 @@ function remember() {
   for (const [k, now] of Object.entries(heardOf(g))) h[k] = [...(h[k] ?? []).filter((n) => !now.includes(n)), ...now];
   write(heardKey(), h);
 }
+/*
+ * はじめての人には、決まりを先に読ませない。はじめての場所の、はじめの1回のあいだだけ、要るときに1行ずつ言う（言葉は ui.teach）。
+ * 「rules」はその場所で遊んだことがある目印、「first」は、もう言った行。1回さいごまで行くと、消える。
+ */
+const keyOf = (k) => (W.id === 'eki' ? `${k}-eki` : k);
+function lessons() {
+  if (!read(keyOf('rules'), false)) { write(keyOf('rules'), true); write(keyOf('first'), []); }
+  const told = read(keyOf('first'), null);
+  return Array.isArray(told) ? told : null;
+}
+/** まだ言っていない行なら、いちどだけ */
+function lesson(k) {
+  if (!ui.told || ui.told.includes(k)) return '';
+  ui.told.push(k);
+  write(keyOf('first'), ui.told);
+  return `<p class="mind">${nb(U.teach[k] ?? U.hint[k])}</p>`;
+}
 /** today: 今日の宴会（みんな同じ顔ぶれ）。言いまわしも同じになるように、おぼえているものは使わない */
 function begin(today = null) {
   const last = read('seed', 0);
-  const seed = today ? today.seed : (Date.now() ^ (last * 2654435761)) >>> 0;
+  let seed = today ? today.seed : (Date.now() ^ (last * 2654435761)) >>> 0;
+  const told = lessons();
+  const fresh = !read('score', { all: 0 }).all;
   if (!today) write('seed', seed % 100000);
   // さいしょの1回は、おまかせでも人。たぬきの役は、決まりが分かってからのほうがおもしろい
-  g = L.newGame({ seed, want: today || want === 'any' && !last ? 'human' : want, place: W.id, minds: W.minds, heard: today ? {} : recall() });
-  ui = { today, mine: [], queue: [], chances: 0, marks: Array(N).fill(''), clue: null, now: YOU, dream: false, head: W.day(1), phase: 'open', peak: 0, clues: {}, teach: !read('score', { all: 0 }).all, noses: new Set() };
+  const deal = () => L.newGame({ seed, want: today || want === 'any' && (!last || fresh && told) ? 'human' : want, place: W.id, minds: W.minds, heard: today ? {} : recall() });
+  g = deal();
+  // はじめての人には、役のない人を。夜にすることが無いぶん、話し合いだけに集中できる
+  while (!today && fresh && told && !['plain', 'tanuki'].includes(g.roles[YOU])) { seed = (seed + 1) >>> 0; g = deal(); }
+  ui = { today, mine: [], queue: [], chances: 0, marks: Array(N).fill(''), clue: null, now: YOU, dream: false, head: W.day(1), phase: 'open', peak: 0, clues: {}, told, teach: fresh || !!told, noses: new Set() };
   votes = null;
   const role = g.roles[YOU];
   const pal = L.tanukis(g).find((x) => x !== YOU);
   if (role !== 'nose') L.firstNight(g);
   show({
     stage: D.hallScene(YOU, { mood: role === 'tanuki' ? 'glad' : 'calm' }), fact: false,
-    words: `<h2>${U.role[role].title}</h2><p>${U.role[role].body}</p>${role === 'tanuki' ? `<p>なかまは、<b>${san(pal)}</b>です。</p>` : ''}`,
+    words: `<h2>${U.role[role].title}</h2>${told && role !== 'tanuki' ? `<p>${nb(U.teach.open)}</p>` : ''}${told && role === 'plain' ? '' : `<p>${U.role[role].body}</p>`}${role === 'tanuki' ? `<p>なかまは、<b>${san(pal)}</b>です。</p>` : ''}`,
     foot: role === 'nose' ? go('ok', U.firstGo) : go('ok', U.openGo),
     on: { ok: role === 'nose' ? () => nightPick(true) : day },
   });
@@ -263,7 +291,7 @@ function day() {
   if (taken === YOU) ui.dream = true;
   show({
     stage: D.morning(taken), fact: false,
-    words: `<p>${news}</p>${told ? `<p class="line" style="font-size:17px">${told}</p><p><b style="color:var(--hi)">${factOf(e)}。</b></p>` : `<p class="line">${U.nothing}</p>`}${ui.dream && !ui.dreamt ? `<p class="mind">${U.dream}</p>` : ''}`,
+    words: `<p>${news}</p>${told ? `<p class="line" style="font-size:17px">${told}</p><p><b style="color:var(--hi)">${nb(factOf(e))}。</b></p>` : `<p class="line">${U.nothing}</p>`}${ui.dream && !ui.dreamt ? `<p class="mind">${U.dream}</p>` : taken !== null && g.day > 1 ? lesson('lose') : e ? lesson('clue') : ''}`,
     foot: (g.alive[YOU] && g.day > 1 ? go('first', '先に話す', 'dim') : '') + go('ok', '話し合いへ'),
     on: { ok: () => { if (ui.phase !== 'talk') openTalk(); next(); }, first: () => { if (ui.phase !== 'talk') openTalk(); butt(); } },
   });
@@ -302,7 +330,7 @@ function keep(l) {
 }
 function push(lines) { ui.pending.push(...lines.map(keep)); next(); }
 const moodOf = (l) => (l.act === 'defend' || l.act === 'caught' ? 'worry' : l.act === 'unsure' ? 'worry' : ['trust', 'believe', 'guardOk', 'chat'].includes(l.act) ? 'glad' : 'talk');
-const talkFoot = (label = 'つづきを聞く', act = 'next') => (g.alive[YOU] ? go('butt', `口をはさむ<small>あと${ui.chances}回</small>`, 'dim', ui.chances ? '' : 'disabled') : '') + go(act, label);
+const talkFoot = (label = 'つづきを聞く', act = 'next', point = '') => (g.alive[YOU] ? go('butt', `口をはさむ<small>あと${ui.chances}回</small>${point === 'butt' ? YUBI : ''}`, `dim ${point === 'butt' ? 'aim' : ''}`, ui.chances ? '' : 'disabled') : '') + go(act, label);
 /** 決定的な食いちがいが出て、座がざわつく。言われた人のまわりで、だれがはっとしたかを見せる */
 function stir(l) {
   ui.now = l.x;
@@ -313,27 +341,32 @@ function stir(l) {
   const head = hits > 1 ? `${hits}人の顔色が、変わりました。` : hits === 1 ? `${san(l.push.find((m) => m.state === 'hit').i)}の顔色が、変わりました。` : knew === l.push.length ? `${knew > 1 ? 'みんなが' : `${san(l.push[0].i)}が`}、うなずきました。` : `みんなが、${X}を見ました。`;
   show({
     stage: D.stir(l.x, l.push), cls: 'stir', live: true, fact: false,
-    words: `<h2>${head}</h2><ul class="says">${said.map((m) => `<li><b>${W.NAMES[m.i]}</b><span>「${m.text}」</span></li>`).join('')}</ul>`,
+    words: `<h2>${head}</h2><ul class="says">${said.map((m) => `<li><b>${W.NAMES[m.i]}</b><span>「${m.text}」</span></li>`).join('')}</ul>${lesson('stir')}`,
     foot: talkFoot(l.x === YOU ? 'つづきを聞く' : '答えを聞く'),
     on: { next, butt },
   });
   stirSound(hits);
 }
-/** 1回も終わったことがない人にだけ、いま出た役の名のりの意味を、せりふの下にひとこと。 */
+/** せりふの下の、ひとこと。いま出た役の名のりの意味を先に、なければ、はじめての人への次の1行を。[文, 指をさす所] */
 function hint(l) {
   if (l.act === 'nose') ui.noses.add(l.s);
-  if (!ui.teach || l.s === YOU || ui.dream || l.act === 'nose' && g.roles[YOU] === 'nose') return '';
-  const key = l.act === 'nose' ? (ui.noses.size > 1 ? 'rival' : 'nose') : l.act === 'watch' ? 'watch' : g.day === 1 && ui.turn === 4 && ui.chances === L.CHANCES && l.act !== 'defend' ? 'butt' : '';
-  return key && U.hint[key] ? `<p class="mind">${U.hint[key]}</p>` : '';
+  if (!ui.teach || l.s === YOU || ui.dream || l.act === 'nose' && g.roles[YOU] === 'nose') return ['', ''];
+  const role = l.act === 'nose' ? (ui.noses.size > 1 ? 'rival' : 'nose') : l.act === 'watch' ? 'watch' : '';
+  if (role) return [`<p class="mind">${nb(U.hint[role])}</p>`, ''];
+  const quiet = ui.chances === L.CHANCES && l.act !== 'defend';
+  if (!ui.told) return [g.day === 1 && ui.turn === 4 && quiet ? `<p class="mind">${U.hint.butt}</p>` : '', ''];
+  const next = [['lie', g.roles[YOU] !== 'tanuki'], ['faces', ui.turn >= 2], ['butt', ui.turn >= 4 && quiet]].find(([k, on]) => on && !ui.told.includes(k));
+  return next ? [lesson(next[0]), next[0]] : ['', ''];
 }
 function speech(l) {
   if (l.act === 'stir') return stir(l);
   ui.now = l.s;
   const mood = moodOf(l) === 'glad' && l.act !== 'chat' ? 'talk' : moodOf(l);
+  const [more, point] = hint(l);
   show({
-    stage: D.hallScene(l.s, { mood, tic: l.tic ?? -1 }), cls: 'talk-in', live: true,
-    words: `<p class="who">${l.s === YOU ? 'あなた' : san(l.s)}${l.tic >= 0 ? `<small>${W.TICS[l.s][l.tic]}</small>` : ''}</p><p class="line">「${l.text}」</p>${ui.dream && l.s !== YOU ? `<p class="mind">${l.mind}</p>` : hint(l)}`,
-    foot: talkFoot(),
+    stage: D.hallScene(l.s, { mood, tic: l.tic ?? -1 }), cls: 'talk-in', live: true, point,
+    words: `<p class="who">${l.s === YOU ? 'あなた' : san(l.s)}${l.tic >= 0 ? `<small>${W.TICS[l.s][l.tic]}</small>` : ''}</p><p class="line">「${l.text}」</p>${ui.dream && l.s !== YOU ? `<p class="mind">${l.mind}</p>` : more}`,
+    foot: talkFoot(undefined, undefined, point),
     on: { next, butt },
   });
   blip(l.s);
@@ -344,7 +377,7 @@ function askYou() {
   const text = askWords(g, who, g.seed + g.day);
   show({
     stage: D.hallScene(who, { mood: 'talk' }), live: true,
-    words: `<p class="who">${san(who)}</p><p class="line">「${text}」</p>`,
+    words: `<p class="who">${san(who)}</p><p class="line">「${text}」</p>${lesson('ask')}`,
     foot: go('dunno', 'まだ分からない', 'dim') + go('answer', '答える'),
     on: { dunno: afterAsk, answer: () => sheet(`<h2 id="cardTitle">だれがあやしいですか</h2><p>答えるのは、口をはさむ回数に入りません。</p>${picks(others())}`, [['まだ分からない', afterAsk]], (b) => { if (b.dataset.i) closeSheet(() => why(Number(b.dataset.i), 'suspect', { free: true })); }) },
   });
@@ -368,7 +401,7 @@ function ballot() {
   if (!g.alive[YOU]) return opened(L.vote(g, null));
   show({
     stage: D.roomScene(), strip: true,
-    words: `<h2>${U.ballotQ}</h2>${picks(others())}`,
+    words: `<h2>${U.ballotQ}</h2>${lesson('ballot')}${picks(others())}`,
     foot: '<button class="go" data-act="ok" disabled>この人に入れる</button>',
     on: {
       pick: (b) => { ui.pick = Number(b.dataset.i); for (const o of view.querySelectorAll('.pick button')) o.setAttribute('aria-pressed', String(o === b)); view.querySelector('.foot .go').disabled = false; },
@@ -414,7 +447,7 @@ function tub(x, v) {
   later(2300, () => {
     if (t) pon();
     const word = x === YOU ? (t ? U.youT : U.youH) : lastWords(g, x, t);
-    view.querySelector('.words').innerHTML = `<h2 role="status">${t ? U.tubT : U.tubH}</h2><p class="line">「${word}」</p>${x === YOU ? `<p class="mind">${U.youAfter}</p>` : ''}`;
+    view.querySelector('.words').innerHTML = `<h2 role="status">${t ? U.tubT : U.tubH}</h2><p class="line">「${word}」</p>${x === YOU ? `<p class="mind">${U.youAfter}</p>` : g.over ? '' : lesson('win')}`;
     if (x === YOU) ui.dream = true;
     view.querySelector('.foot').innerHTML = go('ok', g.over ? U.toEnd : U.toNight);
     acts = { ok: () => (g.over ? end() : dusk()) };
@@ -428,7 +461,7 @@ function dusk() {
   const role = g.alive[YOU] ? g.roles[YOU] : '';
   if (role === 'nose' || role === 'watch' || role === 'tanuki') return nightPick(false);
   ui.head = U.night(g.day);
-  show({ stage: D.night(g.alive), fact: false, words: `<h2>${U.duskH}</h2><p>${g.alive[YOU] ? U.duskAlive : U.duskDead}</p>`, foot: go('ok', U.nextDay), on: { ok: () => dawn(null) } });
+  show({ stage: D.night(g.alive), fact: false, words: `<h2>${U.duskH}</h2><p>${g.alive[YOU] ? U.duskAlive : U.duskDead}</p>${lesson('night')}`, foot: go('ok', U.nextDay), on: { ok: () => dawn(null) } });
 }
 function nightPick(first) {
   const role = g.roles[YOU];
@@ -441,7 +474,7 @@ function nightPick(first) {
   ui.phase = 'night';
   show({
     stage: D.night(g.alive), fact: false, strip: false,
-    words: `<h2>${U.pickQ[role]}</h2>${tip !== null ? `<p>${san(pal)}「${san(tip)}が、いいと思う」</p>` : ''}${picks(list)}`,
+    words: `<h2>${U.pickQ[role]}</h2>${first || role === 'tanuki' ? '' : lesson('night')}${tip !== null ? `<p>${san(pal)}「${san(tip)}が、いいと思う」</p>` : ''}${picks(list)}`,
     foot: `<button class="go" data-act="ok" disabled>${U.pickGo[role]}</button>`,
     on: {
       pick: (b) => { ui.pick = Number(b.dataset.i); for (const o of view.querySelectorAll('.pick button')) o.setAttribute('aria-pressed', String(o === b)); view.querySelector('.foot .go').disabled = false; },
@@ -502,6 +535,7 @@ function end() {
   const won = (g.over === 'tanuki') === meTan;
   const ts = L.tanukis(g);
   if (!ui.saved) remember();
+  if (ui.told) { ui.told = null; write(keyOf('first'), null); }
   if (ui.today && !ui.result) settle();
   if (!ui.saved && !ui.today?.again) {
     ui.saved = true;
@@ -604,9 +638,7 @@ function dailyNote() {
 function startDaily() {
   const today = { ...todayOf(), again: !!dailySaved() };
   setPlace(today.place);
-  const key = W.id === 'eki' ? 'rules-eki' : 'rules';
-  const enter = () => begin(today);
-  if (read(key, false)) enter(); else rules(() => { write(key, true); enter(); });
+  begin(today);
 }
 /** 送る文と絵。だれがたぬき（雪だるま）だったかは、書かない */
 async function sendDaily() {
@@ -654,9 +686,9 @@ function setPlace(id) {
   for (const b of document.querySelectorAll('[data-place-id]')) b.setAttribute('aria-pressed', String(b.dataset.placeId === W.id));
 }
 $('places').addEventListener('click', (e) => { const id = e.target.closest('[data-place-id]')?.dataset.placeId; if (id) { write('place', id); setPlace(id); } });
-$('start').addEventListener('click', () => { const key = W.id === 'eki' ? 'rules-eki' : 'rules'; if (read(key, false)) return begin(); rules(() => { write(key, true); begin(); }); });
+$('start').addEventListener('click', () => begin());
 $('daily').addEventListener('click', startDaily);
-$('help').addEventListener('click', () => rules(null));
+$('help').addEventListener('click', rules);
 $('habits').addEventListener('click', habits);
 const wants = () => { for (const b of document.querySelectorAll('[data-want]')) b.setAttribute('aria-pressed', String(b.dataset.want === want)); };
 $('wants').addEventListener('click', (e) => { const w = e.target.closest('[data-want]')?.dataset.want; if (!w) return; want = w; write('want', w); wants(); });

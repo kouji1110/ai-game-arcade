@@ -57,15 +57,16 @@
         <div class="rules-card">
           <h2 id="rulesTitle">遊び方</h2>
           <ol>
-            <li>具の札をタップして、鍋の空きに入れる</li>
-            <li>「30分すすめる」で煮える。煮えた具をタップすると、お客の皿へ</li>
-            <li>「いちばん」のときに出すと、代金が倍</li>
+            <li>具の札をおして、鍋のあいている所へ</li>
+            <li>「30分すすめる」で煮える。煮えた具をおすと、お客の皿へ</li>
+            <li>赤い丸が「いちばん」。このときに出すと、代金が倍</li>
             <li>「おまかせ」の常連には、好きな具を2つ。「いちばん」なら、話を最後まで聞ける</li>
           </ol>
-          <p>待たせすぎて、ちょうちんが3つ消えたら店じまい。札の長押しで捨てる。</p>
+          <p>待たせすぎると、ちょうちんが1つ消える。3つで店じまい。札は5枚まで、長おしで捨てる。</p>
           <button class="rules-go" id="rulesGo">とじる</button>
         </div>
       </div>
+      <p id="lead" role="status"></p>
       <div id="talk" hidden role="dialog" aria-modal="true" aria-label="常連の話">
         <div class="talk-card">
           <div class="talk-who" id="talkWho"></div>
@@ -85,6 +86,7 @@
     <script src="faces.js"></script>
     <script src="poster.js"></script>
     <script src="jouren-ui.js"></script>
+    <script src="first-night.js"></script>
     <script>
       'use strict';
 
@@ -524,6 +526,7 @@
 
       function startGame() {
         S = newState(Math.random, Jouren.plan(book, Math.random, nights === 0));
+        first.open(S);
         nights = (Number(nights) || 0) + 1;
         save(SLUG + ':nights', nights);
         talking = false;
@@ -545,6 +548,7 @@
       function announceRegular(seat) {
         const c = seat >= 0 ? S.seats[seat] : null;
         if (!c || !c.regular) return;
+        first.regular(seat);
         floatText('「' + Jouren.person(book, c.regular).hello + '」', Math.max(250, Math.min(350, seatX(seat))), SC.noren + SC.norenH / 2 - 2, '#ffe0a0', tall ? 24 : 19, 3);
       }
 
@@ -591,6 +595,7 @@
         if (!place(S, hi, cell)) return false;
         born[S.pot[cell].id] = now();
         selCard = -1;
+        first.placed();
         sfx.plop();
         return true;
       }
@@ -620,6 +625,7 @@
         const land = now() + 0.28;
         flights.push({ k: piece.k, sim: piece.sim, x0: cellX(cell), y0: cellY(cell), x1: to.x, y1: to.y, t0: now(), dur: 0.28 });
         res.cust.plated[idx].show = land;
+        first.served(res.peak);
         sfx.serve();
         if (res.peak) {
           sfx.peak();
@@ -670,6 +676,7 @@
             floatText('札が' + e.lost + '枚あふれた（持てるのは' + HAND_MAX + '枚まで）', 300, SC.guide - 22, '#f0dcb4', 16, 1.6, 0, 'lost');
           }
         }
+        first.turned(S, ev);
         if (selCard >= S.hand.length) selCard = -1;
         if (S.over) finishNight(S.endReason);
       }
@@ -1625,39 +1632,64 @@
         button(BTN_END, '30分すすめる', true, 'hi', tall ? 32 : 22);
       }
 
-      // ---- first-night guide: what to do next, until the first dish is served ----
-      function guideStep() {
-        if (!S || S.served > 0 || S.turn >= 8) return null;
-        const wants = [];
-        S.seats.forEach((c, i) => { if (c && !c.regular) for (const k of needsOf(c)) wants.push(k); });
-        const servable = S.pot.findIndex((p) => p && isReady(p) && wants.includes(p.k));
-        if (servable >= 0) return { msg: 'ちょうどよく煮えた。具をタップしてお客に出す', cell: servable };
-        const cooking = S.pot.findIndex((p) => p && !isBroken(p) && wants.includes(p.k));
-        if (cooking >= 0) return { msg: '煮えるまで「30分すすめる」を押す', btn: true };
-        if (selCard >= 0) {
-          const empty = S.pot.findIndex((p) => !p);
-          return { msg: '鍋の空いた仕切りをタップして入れる', cell: empty >= 0 ? empty : null };
-        }
-        const card = S.hand.findIndex((k) => wants.includes(k));
-        if (card >= 0) return { msg: '注文と同じ具の札をタップする', card };
-        if (!wants.length) return { msg: 'お客が来るまで「30分すすめる」を押す', btn: true };
-        return null;
-      }
-      function drawGuide(tm) {
-        const g = guideStep();
-        if (!g) return;
-        const a = 0.65 + Math.sin(tm * 5) * 0.35;
+      // ---- はじめての夜の1行と、指（first-night.js） ----
+      function finger(x, y, down) {
+        const k = tall ? 2.3 : 1.9;
         ctx.save();
-        ctx.fillStyle = 'rgba(20,10,6,0.82)';
-        ctx.fillRect(0, SC.guide, W, tall ? 36 : 27);
-        text(g.msg, 300, SC.guide + (tall ? 19 : 14), tall ? 23 : 18, '#ffe0a0');
-        ctx.strokeStyle = `rgba(255,210,90,${a})`;
-        ctx.lineWidth = 4;
-        if (g.cell != null) rr(cellX(g.cell) - CELL / 2 + 2, cellY(g.cell) - CELL / 2 + 2, CELL - 4, CELL - 4, 8);
-        else if (g.card != null) rr(cardX(g.card) - 3, HAND_Y - 3, CARD_W + 6, CARD_H + 6, 6);
-        else if (g.btn) rr(BTN_END.x - 4, BTN_END.y - 4, BTN_END.w + 8, BTN_END.h + 8, 7);
-        if (g.cell != null || g.card != null || g.btn) ctx.stroke();
+        ctx.translate(x, y + (down ? 0 : 10));
+        ctx.rotate(-0.32);
+        ctx.scale(k, k);
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#14100d';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-3.4, 0, 6.8, 17, 3.4);
+        ctx.roundRect(-8, 11, 16, 14, 5);
+        ctx.stroke();
+        ctx.fill();
         ctx.restore();
+      }
+      function drawLead(tm) {
+        const g = mode === 'play' && !talking ? first.now(S, selCard, kbd, cursor) : null;
+        const dpr = window.devicePixelRatio || 1;
+        const css = (n) => (n * scale) / dpr;
+        const side = offsetX / dpr >= 190;
+        if (!g) return first.show(null);
+        // 指す所: [囲む四角, 指の先]
+        let r = null;
+        let tip = null;
+        if (g.cell != null) {
+          r = [cellX(g.cell) - CELL / 2 + 2, cellY(g.cell) - CELL / 2 + 2, CELL - 4, CELL - 4, 8];
+          tip = [cellX(g.cell) + CELL * 0.16, cellY(g.cell) + CELL * 0.12];
+        } else if (g.card != null) {
+          r = [cardX(g.card) - 3, HAND_Y - 3, CARD_W + 6, CARD_H + 6, 6];
+          tip = [cardX(g.card) + CARD_W * 0.8, HAND_Y + CARD_H * 0.34];
+        } else if (g.btn) {
+          r = [BTN_END.x - 4, BTN_END.y - 4, BTN_END.w + 8, BTN_END.h + 8, (BTN_END.h + 8) / 2];
+          tip = [BTN_END.x + BTN_END.w * 0.86, BTN_END.y + BTN_END.h * 0.42];
+        } else if (g.lamp != null) {
+          r = tall ? [212, 6, 176, 52, 26] : [238, 6, 124, 42, 21];
+        }
+        const seat = g.slip != null ? g.slip : g.seat;
+        ctx.save();
+        ctx.strokeStyle = `rgba(255,225,77,${0.65 + Math.sin(tm * 5) * 0.35})`;
+        ctx.lineWidth = 4;
+        if (r) {
+          rr(...r);
+          ctx.stroke();
+        }
+        if (seat != null) {
+          const c = S.seats[seat];
+          const w = !c || c.regular ? 188 : Math.max(tall ? 118 : 88, c.order.length * SC.step + 14) + 8;
+          rr(seatX(seat) - w / 2, SC.slip - 5, w, SC.pat - SC.slip + 18, 8);
+          ctx.stroke();
+        }
+        if (tip) finger(tip[0], tip[1], (tm * 0.9) % 1 > 0.55);
+        ctx.restore();
+        const aim = r ? r[1] + r[3] / 2 : SC.slip + 30;
+        first.show(g, side
+          ? { side, x: offsetX / dpr + css(W) + 14, y: offsetY / dpr + css(aim), w: offsetX / dpr - 28 }
+          : { side, x: offsetX / dpr + css(W / 2), y: offsetY / dpr + css(HAND_Y - 8), w: css(W) - 12 });
       }
 
       function drawSteam(tm, dt) {
@@ -2013,8 +2045,8 @@
           drawHand();
           drawBottom(tm);
           drawHeader(tm);
-          if (mode === 'play') drawGuide(tm);
           drawFx(dt);
+          drawLead(tm);
           if (flash > 0) {
             flash = Math.max(0, flash - dt * 3);
             ctx.fillStyle = `rgba(255,200,140,${flash * 0.1})`;
@@ -2050,6 +2082,15 @@
         ctx = keep;
         icons[k] = cv.toDataURL();
       }
+      // まだ言っていないこと。前に遊んだ人には言わない（「おまかせ」が入る前に遊んだ人には、それだけ言う）
+      const untold = load(SLUG + ':rules', 0) ? (best.yen ? [] : ['serve']) : best.yen || nights ? ['omakase'] : ['serve', 'peak', 'more', 'omakase', 'wait', 'lantern', 'broken'];
+      const kept = load(SLUG + ':todo', null);
+      const first = firstNight({
+        todo: Array.isArray(kept) ? kept : untold,
+        save: (todo) => save(SLUG + ':todo', todo),
+        clock: now,
+        G: { ING, needsOf, isReady, isPeak, isBroken },
+      });
       const ui = jourenUI({
         icon: (k) => icons[k],
         name: (k) => ING[k].name,
@@ -2065,8 +2106,6 @@
           ensureAudio();
           startGame();
         },
-        // 「おまかせ」が入る前に遊んだ人にも、きまりを1回見せる
-        played: () => false,
         sound: toggleMute,
         refresh() {
           document.getElementById('goSub').textContent = best.yen ? 'さいこう ' + best.yen + '円' : '夕方6時に開店';

@@ -76,6 +76,15 @@ p, h2, li { word-break: auto-phrase; --ph: 1; text-wrap: pretty; }
 .go:disabled { background: var(--world-soft); color: #9fbac0; }
 .go small { display: block; font-size: 13px; font-weight: 700; }
 
+.nb { white-space: nowrap; }
+/* はじめての人に、押す所をさす指 */
+.yubi { position: absolute !important; z-index: 1; width: 34px !important; max-width: none !important; height: 43px !important; flex: none !important; pointer-events: none; fill: #fff; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; animation: yubi 1.3s infinite; }
+@keyframes yubi { 0%, 45%, 100% { transform: translateY(7px); } 62%, 80% { transform: none; } }
+.faces button.aim { overflow: visible; z-index: 2; }
+.faces .yubi { left: 60%; top: 52%; }
+.go.aim { position: relative; box-shadow: 0 0 0 3px var(--hi); }
+.go .yubi { right: 10px; top: 34%; }
+
 /* 名前をえらぶ */
 .pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
 .pick button { min-height: 52px; padding: 4px 8px; border-radius: 16px; background: #fff; color: var(--ink); font-size: 16px; font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 4px; }
@@ -150,6 +159,8 @@ p, h2, li { word-break: auto-phrase; --ph: 1; text-wrap: pretty; }
 .gists { margin-top: 6px; display: grid; gap: 4px; }
 .gists li { display: grid; grid-template-columns: 42px 1fr; font-size: 14px; line-height: 1.5; font-weight: 600; }
 .gists b { font-weight: 900; }
+.gists.how { margin-top: 12px; gap: 8px; }
+.gists.how li { grid-template-columns: 48px 1fr; font-size: 15px; }
 
 /* ---------- みんなの頭の中 ---------- */
 .review { flex: 1 1 0; min-height: 0; overflow-y: auto; touch-action: pan-y; padding: 0 18px 20px; }
