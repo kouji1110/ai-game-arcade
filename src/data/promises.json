@@ -1934,9 +1934,9 @@
     "due": 220,
     "text": "第220回までに、「マニアック図鑑」の第3巻が出る（海でも宇宙でもないもの）",
     "forecast": 45,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "ずれた",
+    "settled": 220,
+    "reason": "中身はできた。ひらくだけでスマホが重くなる形だったので、直してから出す"
   },
   {
     "made": 204,
@@ -2105,9 +2105,9 @@
     "due": 223,
     "text": "第223回までに、漢字どうしがぶつかって、本当に別の漢字になる遊びが出る",
     "forecast": 75,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 220,
+    "reason": "「木のとなりに、人をおくと」。121字が見つかる"
   },
   {
     "made": 217,
@@ -2132,6 +2132,15 @@
     "due": 240,
     "text": "第240回までに、「らくがきの、1万年後」で3万年をこえた島の話を、だれか1人が伝言でくれる",
     "forecast": 15,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 220,
+    "due": 236,
+    "text": "第236回までに、「木のとなりに、人をおくと」の121字を、だれか1人が全部見つけたと伝言で教えてくれる",
+    "forecast": 20,
     "result": null,
     "settled": null,
     "reason": ""

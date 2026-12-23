@@ -43,6 +43,7 @@ export const IDEAS: readonly Idea[] = [
   // ---- ことばで遊ぶもの
   { ref: 'game:mannaka-no-ji', min: 4, feel: 'word', say: { hitori: 'まんなかに1字入れて、熟語を4つ作ります。', futari: '先に声に出したほうが、押せます。', minna: 'いちばん先に声に出した人に、1点。5問で勝負です。' } },
   { ref: 'game:tanuki-ga-tooru', min: 5, feel: 'word', say: { hitori: 'たぬきが通ると「わたし」が「わし」に。', kodomo: '子どもの名前を、好きな動物に通してもらいます。', futari: '次に通る動物を、「せーの」で指さします。', minna: '全員の名前を通して、いちばん変になった人の勝ち。' } },
+  { ref: 'game:ki-no-tonari', min: 4, feel: 'word', say: { hitori: '木と人をならべると、休む。漢字の庭を、ながめながら育てます。', kodomo: '習った字を庭に落として、何が起きるか見ます。', futari: '「次は何と何？」を、交代で当てます。' } },
   { ref: 'game:ichijiya', min: 5, feel: 'word', say: { hitori: '「ねこ」の1字を入れかえて「たこ」に。たなの品物を作りかえます。', futari: '次の1手を、交代で決めます。', minna: '画面をまん中に置いて、次の1手を順番に言います。' } },
   { ref: 'game:tateyomi', min: 8, feel: 'word', say: { hitori: '1行の字数を変えると、手紙にかくれた本音が出てきます。' } },
   { ref: 'game:yosoku-henkan', min: 6, feel: 'word', say: { hitori: '前の持ち主の予測変換だけで、返事をします。', minna: '返事は全員で相談。送る前に、1人が声に出して読みます。' } },

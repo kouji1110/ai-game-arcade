@@ -1,0 +1,56 @@
+<!-- 木のとなりに、人をおくと: 縦書きの題の「木」のとなりに「人」が来て、もたれて寝る。2つで「休」。木は、葉っぱを刈りこんだ字 -->
+<style>
+body{background:#ffb95e}
+canvas{position:absolute;inset:0}
+</style>
+<canvas id="c" width="1200" height="1600" style="width:600px;height:800px"></canvas>
+<script>
+const F='800 px "Kaisei Tokumin"';
+const font=(s)=>`800 ${s}px "Kaisei Tokumin"`;
+let q=7;const rnd=()=>{q=(q*16807)%2147483647;return q/2147483647};
+async function go(){
+await document.fonts.load(font(60),'木人のとなりにをおくとぐう、');
+const c=document.getElementById('c').getContext('2d');c.scale(2,2);
+const G=552;
+// 空: 夕方の前。ゆるい光のむら
+const s=c.createLinearGradient(0,0,0,G);s.addColorStop(0,'#ffad4e');s.addColorStop(1,'#ffcf86');c.fillStyle=s;c.fillRect(0,0,600,800);
+// 地面
+c.fillStyle='#2c4a2b';c.fillRect(0,G,600,248);
+c.textAlign='center';c.textBaseline='alphabetic';
+// 木の形
+const m=new OffscreenCanvas(600,800),x=m.getContext('2d',{willReadFrequently:true});
+x.textAlign='center';x.font=font(520);
+x.save();x.translate(348,G);x.scale(.98,1.04);
+const b=x.measureText('木');x.fillText('木',0,-b.actualBoundingBoxDescent+2);x.restore();
+const D=x.getImageData(0,0,600,800).data;const inn=(X,Y)=>X>=0&&Y>=0&&X<600&&Y<800&&D[((Y|0)*600+(X|0))*4+3]>128;
+// 影: 右へ、地面にのびる
+c.save();c.beginPath();c.rect(0,G,600,248);c.clip();c.transform(1,0,-1.1,-.42,1.1*G,G*1.42);c.globalAlpha=.26;c.filter='brightness(0)';c.drawImage(m,0,0);c.restore();
+// 葉: 奥の暗い葉から、手前の明るい葉へ
+c.save();c.drawImage(m,0,0);c.restore();
+c.globalCompositeOperation='source-over';
+c.save();const p=new Path2D();
+const leaf=(X,Y,r,a,col)=>{c.save();c.translate(X,Y);c.rotate(a);c.fillStyle=col;c.beginPath();c.moveTo(-r,0);c.quadraticCurveTo(0,-r*.72,r,0);c.quadraticCurveTo(0,r*.72,-r,0);c.fill();c.restore()};
+const base=document.createElement('canvas');
+const tones=[['#0d3a1f','#11482a','#0b2f1b'],['#1b6a37','#227a3d','#155a2f'],['#3b9a45','#2f8a40','#58ad48'],['#8fcf4f','#a9db5a','#74c04c']];
+const depth=(X,Y)=>{let d=0;for(const r of [6,12,20,30])if(inn(X-r*.6,Y-r)&&inn(X,Y-r))d++;return d};
+[[5200,9,0],[5200,8.4,1],[4200,7.4,2],[1700,6.4,3]].forEach(([n,r,k])=>{for(let i=0;i<n;){const X=rnd()*600,Y=rnd()*800;if(!inn(X,Y)){if(rnd()<.0006)i++;continue}i++;
+const d=depth(X,Y);if(k===3&&d>1)continue;if(k===2&&d>2&&rnd()<.7)continue;if(k===1&&d>3&&rnd()<.45)continue;
+leaf(X,Y,r*(.7+rnd()*.6),rnd()*6.3,tones[k][Math.floor(rnd()*3)])}});
+c.restore();
+// 飛び出した葉と、落ちた葉
+for(const [X,Y,a] of [[506,498,2],[70,546,.2],[452,546,2.8],[548,544,.5]])leaf(X,Y,9,a,'#3b9a45');
+// 人: 木によりかかって寝ている
+c.save();c.translate(122,G);c.rotate(.155);c.scale(.76,1.12);c.font=font(310);const n=c.measureText('人');
+c.fillStyle='rgba(30,16,10,.0)';c.fillStyle='#1b1420';c.fillText('人',0,-n.actualBoundingBoxDescent-2);c.restore();
+// ぐう
+c.fillStyle='#1b1420';c.save();c.translate(72,212);c.rotate(-.12);c.font=font(40);c.fillText('ぐう',0,0);c.restore();
+c.save();c.translate(46,154);c.rotate(-.12);c.font=font(26);c.fillText('ぐう',0,0);c.restore();
+// 題の、のこり。土の中に、縦書きで
+c.fillStyle='#ffe9c4';c.font=font(1);
+const col=(t,X,Y,z,step)=>[...t].forEach((ch,i)=>{c.font=font(z);if(ch==='、')c.fillText(ch,X+z*.62,Y+i*step-z*.62);else c.fillText(ch,X,Y+i*step)});
+col('のとなりに、',354,G+46,44,41);col('をおくと',122,G+56,52,52);
+// 紙のざらつき
+const im=c.getImageData(0,0,1200,1600),d=im.data;for(let i=0;i<d.length;i+=4){const v=(rnd()-.5)*15;d[i]+=v;d[i+1]+=v;d[i+2]+=v}c.putImageData(im,0,0);
+document.body.dataset.done=1}
+go();
+</script>

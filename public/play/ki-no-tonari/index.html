@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>木のとなりに、人をおくと</title>
+    <link rel="preload" href="kaisei.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="title.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="phrase.js" defer></script>
+  </head>
+  <body>
+    <div id="app" data-screen="title">
+      <section class="screen poster hung" id="title" aria-label="はじめの画面" style="--sheet: #2b4729; --sheet-ink: #ffffff">
+        <div class="poster-head">
+          <h1>木のとなりに、人をおくと</h1>
+          <p>漢字が、意味のとおりに動く庭。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="goPlay"><b id="playLabel">庭に出る</b><span id="playSub">まずは、木と人と日</span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goBook">字典</button>
+            <button class="poster-link" id="goHelp">遊び方</button>
+            <button class="poster-link" id="goNew" hidden>はじめから</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="play" aria-label="字の庭">
+        <canvas id="garden" tabindex="0" role="application" aria-label="字の庭。矢印キーで字をえらび、エンターで持ちあげます"></canvas>
+        <header class="bar">
+          <button class="pill icon" id="btnHome" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <button class="pill" id="btnBook"><b id="count">0</b><span id="countOf">/121</span><span class="lab">字典</span></button>
+          <span class="gap"></span>
+          <button class="pill" id="btnPhoto">写真</button>
+          <button class="pill icon" id="btnSound" aria-pressed="true" aria-label="音">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="wave" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="slash" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg>
+          </button>
+        </header>
+        <div class="card" id="card" role="status" aria-live="polite" hidden></div>
+        <div class="under">
+          <div class="line" id="line"></div>
+          <div class="tray" id="tray" role="toolbar" aria-label="庭に置ける字"></div>
+        </div>
+      </section>
+
+      <section class="sheet" id="book" role="dialog" aria-modal="true" aria-labelledby="bookTitle" hidden>
+        <div class="sheet-head">
+          <h2 id="bookTitle">字典</h2>
+          <p id="bookCount"></p>
+          <button class="pill icon ink" data-close aria-label="とじる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+        </div>
+        <div class="entry" id="entry" aria-live="polite"></div>
+        <div class="grid" id="grid"></div>
+      </section>
+
+      <section class="sheet small" id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+        <h2 id="helpTitle">遊び方</h2>
+        <ol>
+          <li><i>木</i><span>下の字を押すと、庭に落ちる。上へ引っぱれば、好きな場所に置ける。</span></li>
+          <li><i>休</i><span>庭の字を引っぱって、ほかの字に重ねる。組になれば、新しい字。</span></li>
+          <li><i>人</i><span>ほうっておいても、字は勝手に動く。見ているだけで見つかる字もある。</span></li>
+        </ol>
+        <p class="note">組みかたは、いまの字の見た目によるもの。むかしの成り立ちとは、ちがう字もあります。</p>
+        <button class="wide" id="helpOk">わかった</button>
+      </section>
+
+      <section class="sheet small" id="photo" role="dialog" aria-modal="true" aria-labelledby="photoTitle" hidden>
+        <h2 id="photoTitle">庭の写真</h2>
+        <img id="photoImg" alt="" width="1280" height="800" />
+        <p id="photoText"></p>
+        <button class="wide" data-close>庭にもどる</button>
+      </section>
+    </div>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>
