@@ -49,15 +49,15 @@ export function inside(p, poly) {
   return hit;
 }
 
+/** 体になる線だけ（点のように短い線と、多すぎる線を除く）。rig.plan と rig.whose の番号は、この順。 */
+export const usable = (strokes) => strokes.filter((s) => s.pts.length > 1 && lengthOf(s.pts) >= 8).slice(0, MAX_STROKES);
 /**
  * nodes:[{x,y,m}], bones:[[i,j]], hinges:[[a,j,b]], bodies:[[節…]], ink, eye, box を返す。歩けないときは null。
  * @param {any[]} strokes
  * @returns {any}
  */
 export function buildRig(strokes) {
-  const all = strokes
-    .filter((s) => s.pts.length > 1 && lengthOf(s.pts) >= 8)
-    .slice(0, MAX_STROKES)
+  const all = usable(strokes)
     .map((s, id) => ({ id, c: s.c, w: s.w ?? 1, pts: resample(s.pts), closed: isClosed(s.pts) }));
   const bodies = all.filter((s) => s.closed);
   // 体の中にかいたものと、ごく短い線は、かざり（顔など）
@@ -180,8 +180,13 @@ export function buildRig(strokes) {
   const bones = [];
   const hinges = [];
   const groups = [];
-  const hinge = (a, j, b) => {
-    if (a !== b && a !== j && b !== j && !hinges.some((h) => h[1] === j && ((h[0] === a && h[2] === b) || (h[0] === b && h[2] === a)))) hinges.push([a, j, b]);
+  // whose は、その関節がどの線の、どのあたりのものか（子どもに動きをゆずるときに使う）。mine は、その線が b の側にあるか
+  const whose = [];
+  const hinge = (a, j, b, of, i, mine = true, root = false) => {
+    if (a !== b && a !== j && b !== j && !hinges.some((h) => h[1] === j && ((h[0] === a && h[2] === b) || (h[0] === b && h[2] === a)))) {
+      hinges.push([a, j, b]);
+      whose.push({ s: of.id, u: i / (of.pts.length - 1), mine, root });
+    }
   };
   for (const s of solid) {
     if (s.closed) {
@@ -192,7 +197,7 @@ export function buildRig(strokes) {
     for (let i = 1; i < s.chain.length; i++) {
       if (s.chain[i] === s.chain[i - 1]) continue;
       bones.push([s.chain[i - 1], s.chain[i]]);
-      if (i > 1) hinge(s.chain[i - 2], s.chain[i - 1], s.chain[i]);
+      if (i > 1) hinge(s.chain[i - 2], s.chain[i - 1], s.chain[i], s, s.cuts[i - 1]);
     }
   }
   for (const [i, j] of stiff) bones.push([id(i), id(j)]);
@@ -214,14 +219,17 @@ export function buildRig(strokes) {
   for (const q of joins) {
     if (q.far) {
       const [i, j] = [id(q.a.at.get(q.i)), id(q.b.at.get(q.j))];
-      for (const t of towards(q.a, i).slice(0, 1)) hinge(t, i, j);
-      for (const t of towards(q.b, j).slice(0, 1)) hinge(i, j, t);
+      for (const t of towards(q.a, i).slice(0, 1)) hinge(t, i, j, q.a, q.i, false, true);
+      for (const t of towards(q.b, j).slice(0, 1)) hinge(i, j, t, q.b, q.j, true, true);
       continue;
     }
     const at = id(q.a.at.get(q.i));
     const host = towards(q.b, at)[0];
     if (host === undefined) continue;
-    for (const t of towards(q.a, at)) hinge(host, at, t);
+    // つけ根の関節は、足のほうのもの: ひらいた線で、はしでくっついている側
+    const end = (o, i) => !o.closed && (i === 0 || i === o.pts.length - 1);
+    const limb = end(q.a, q.i) || !end(q.b, q.j);
+    for (const t of towards(q.a, at)) hinge(host, at, t, limb ? q.a : q.b, limb ? q.i : q.j, limb, true);
   }
 
   // 関節の力: 太い線ほど強い（くっついている線の、太さの平均）
@@ -301,6 +309,7 @@ export function buildRig(strokes) {
   }
   const [x0, x1] = [Math.min(...all.flatMap((s) => s.pts.map((p) => p[0]))), Math.max(...all.flatMap((s) => s.pts.map((p) => p[0])))];
   const [y0, y1] = [Math.min(...all.flatMap((s) => s.pts.map((p) => p[1]))), Math.max(...all.flatMap((s) => s.pts.map((p) => p[1])))];
-  return { nodes: points, bones, hinges: hinges.slice(0, 26), grip, bodies: groups, ink, eye, box: { x0, x1, y0, y1 } };
+  const plan = { lines: all.map((s) => ({ closed: s.closed, deco: s.deco === 'near' ? 'near' : (s.deco?.id ?? null) })), joins: joins.map((q) => ({ a: q.a.id, i: q.i / (q.a.pts.length - 1), b: q.b.id, j: q.j / (q.b.pts.length - 1) })) };
+  return { nodes: points, bones, hinges: hinges.slice(0, 26), whose: whose.slice(0, 26), plan, grip, bodies: groups, ink, eye, box: { x0, x1, y0, y1 } };
 }
 const top = (s) => Math.min(...s.pts.map((p) => p[1]));

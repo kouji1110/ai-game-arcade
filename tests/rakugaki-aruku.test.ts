@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { handDown, litter } from '../public/play/rakugaki-aruku/child.js';
 import { createSchool } from '../public/play/rakugaki-aruku/learn.js';
 import { practice } from '../public/play/rakugaki-aruku/practice.js';
 import { raceOf } from '../public/play/rakugaki-aruku/race.js';
@@ -205,5 +206,51 @@ describe('先輩たちとかけっこ', () => {
     const over = RESIDENTS.map((r) => run(buildRig(r.strokes), genesOf(r.id, 'yama')!, courseOf('yama')).m > 4.2);
     expect(over.filter(Boolean).length).toBeGreaterThanOrEqual(3);
     expect(over.filter((v) => !v).length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('2ひきの子ども', () => {
+  const elder = (id: string) => ({ strokes: RESIDENTS.find((r) => r.id === id)!.strokes, skills: { 'far:hiroba': genesOf(id, 'hiroba') } });
+
+  it('gives a child lines of both parents, on paper, and the same three every time', { timeout: 30_000 }, () => {
+    const kids = litter([elder('inu'), elder('kumo')], 7);
+    expect(kids).toHaveLength(3);
+    expect(litter([elder('inu'), elder('kumo')], 7)).toEqual(kids);
+    for (const k of kids) {
+      expect(k.lines[0]).toBeGreaterThan(0);
+      expect(k.lines[1]).toBeGreaterThan(0);
+      expect(k.strokes.length).toBeLessThanOrEqual(16);
+      for (const p of k.strokes.flatMap((s: { pts: number[][] }) => s.pts)) expect(p[0] >= 0 && p[0] <= 360 && p[1] >= 0 && p[1] <= 300).toBe(true);
+      const rig = buildRig(k.strokes)!;
+      expect(k.g).toHaveLength(geneLength(rig));
+      expect(k.m).toBeCloseTo(run(rig, k.g, COURSES[0]).m, 9);
+    }
+  });
+
+  it('hands a joint what the same place of the same line had learned', () => {
+    const strokes = RESIDENTS.find((r) => r.id === 'inu')!.strokes;
+    const rig = buildRig(strokes)!;
+    const g = genesOf('inu', 'hiroba') as number[];
+    const same = strokes.map((_, s) => ({ of: 0, s }));
+    const { genes, got } = handDown(rig, same, [{ rig, g }, { rig, g }], 0);
+    expect(got).toBe(rig.hinges.length);
+    expect(genes).toEqual(g);
+  });
+
+  it('turns the movement over where the joint of the child is the other way round', () => {
+    const strokes = RESIDENTS.find((r) => r.id === 'yakan')!.strokes;
+    const [rig, turned] = [buildRig(strokes)!, buildRig(strokes.slice().reverse())!];
+    const g = genesOf('yakan', 'hiroba') as number[];
+    expect(turned.whose.map((w: { mine: boolean }) => w.mine)).not.toEqual(rig.whose.map((w: { mine: boolean }) => w.mine));
+    const { genes } = handDown(turned, strokes.map((_, s) => ({ of: 0, s })).reverse(), [{ rig, g }, { rig, g }], 0);
+    expect(run(turned, genes, COURSES[0]).m).toBeCloseTo(run(rig, g, COURSES[0]).m, 1);
+  });
+
+  it('makes a tail or a head of a parent without legs, and never a child that cannot stand', { timeout: 30_000 }, () => {
+    for (const k of litter([elder('himo'), elder('dai')], 3)) {
+      expect(k.lines[0] + k.lines[1]).toBeGreaterThan(0);
+      expect(buildRig(k.strokes)).not.toBeNull();
+    }
+    expect(litter([elder('himo'), { strokes: [line([10, 10], [12, 12])], skills: {} }], 3)).toEqual([]);
   });
 });

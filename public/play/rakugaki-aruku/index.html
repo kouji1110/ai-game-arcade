@@ -19,7 +19,7 @@
           <button class="poster-btn main" id="goDraw"><b>かく</b><span>まる1つと、線2本でいい</span></button>
           <button class="poster-btn" id="goStages"><b>ステージ</b><span id="starNote"></span></button>
           <button class="poster-btn" id="goRace"><b>今日のかけっこ</b><span id="raceNote"></span></button>
-          <div class="poster-row"><button class="poster-link" id="goBarn">小屋<span id="barnCount"></span></button><button class="poster-link" id="goHelp">遊び方</button></div>
+          <div class="poster-row"><button class="poster-link" id="goNest">2ひきの子ども</button><button class="poster-link" id="goBarn">小屋<span id="barnCount"></span></button><button class="poster-link" id="goHelp">遊び方</button></div>
         </div>
       </section>
 
@@ -57,6 +57,18 @@
           <strong>ステージ</strong>
         </header>
         <div id="quests"></div>
+      </main>
+
+      <main id="nest" aria-label="2ひきの子ども">
+        <header class="bar">
+          <button class="icon back" data-go="barn" aria-label="小屋へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <strong>2ひきの子ども</strong>
+        </header>
+        <div id="pair"></div>
+        <p id="nestSay">足は両方の親から、体はどちらかから。足の動かしかたも、いっしょについてきます。</p>
+        <h2 id="matesHead">親をえらぶ</h2>
+        <div class="pick" id="mates" role="group" aria-labelledby="matesHead"></div>
+        <button class="btn main big" id="hatch">子どもが生まれる</button>
       </main>
 
       <main id="barn" aria-label="小屋">

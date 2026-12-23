@@ -1970,9 +1970,9 @@
     "due": 222,
     "text": "第222回までに、「らくがきが、歩きだす」で、2人の子から、両方の動きをつぐ子が生まれるようになる",
     "forecast": 45,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 216,
+    "reason": "足といっしょに、覚えた動かしかたも子へ渡るようになった"
   },
   {
     "made": 208,
@@ -2078,6 +2078,24 @@
     "due": 228,
     "text": "第228回までに、iPhone でゲームの中の文章も、言葉の途中で折れなくなる",
     "forecast": 55,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 216,
+    "due": 220,
+    "text": "第220回までに、「らくがきの、1万年後」に、見ているだけで1万年まで進む「自動」が付く",
+    "forecast": 85,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 216,
+    "due": 232,
+    "text": "第232回までに、「らくがきが、歩きだす」の10代目を、だれか1人が育てたと伝言で教えてくれる",
+    "forecast": 10,
     "result": null,
     "settled": null,
     "reason": ""
