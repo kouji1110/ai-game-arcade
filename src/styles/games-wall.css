@@ -153,6 +153,7 @@
   .tag-list {
     flex-wrap: nowrap;
     overflow-x: auto;
+    overflow-y: hidden;
     margin: 0 -16px 16px;
     padding: 4px 16px;
     scrollbar-width: none;

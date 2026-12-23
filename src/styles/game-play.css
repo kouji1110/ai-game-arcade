@@ -205,12 +205,17 @@
     background: var(--ink);
     color: var(--on-ink);
     visibility: hidden;
-    overscroll-behavior: none;
-    touch-action: none;
+    /* Closed, it waits beside the screen, not over the page: on an iPhone even an unseen layer can keep a swipe. */
+    transform: translateX(-120vw);
+    pointer-events: none;
   }
 
   .player.playing .play-layer {
     visibility: visible;
+    transform: none;
+    pointer-events: auto;
+    overscroll-behavior: none;
+    touch-action: none;
   }
 
   .play-layer.is-beginning iframe {

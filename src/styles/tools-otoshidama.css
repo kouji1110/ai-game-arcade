@@ -352,6 +352,7 @@
 .od-chart {
   display: flex;
   overflow-x: auto;
+  overflow-y: hidden;
   padding: 8px 4px 4px;
   border-radius: var(--r-md);
   background: var(--bg);

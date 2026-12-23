@@ -33,6 +33,7 @@
   display: flex;
   gap: 8px;
   overflow-x: scroll;
+  overflow-y: hidden;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
 }
