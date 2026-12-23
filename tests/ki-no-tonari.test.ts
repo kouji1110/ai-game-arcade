@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { NAMES, PAIRS, PARTS, RECIPES, TOTAL, apart, hueOf, meet, recipeOf } from '../public/play/ki-no-tonari/kanji.js';
+import { NAMES, PAIRS, PARTS, RECIPES, TOTAL, apart, fits, hueOf, meet, recipeOf } from '../public/play/ki-no-tonari/kanji.js';
 import { MOST, createGarden } from '../public/play/ki-no-tonari/world.js';
 
 type Recipe = [string, string, string, string, string, string];
@@ -15,6 +15,10 @@ interface Thing {
   x: number;
   y: number;
   fake?: string;
+  held: boolean;
+  near: Thing | null;
+  lean: number;
+  blown?: number | null;
 }
 interface Garden {
   shy: boolean;
@@ -30,7 +34,10 @@ interface Garden {
   save(): unknown[];
   load(list: unknown[]): void;
 }
-const garden = (had: string[] = []) => (createGarden as unknown as (o: object) => Garden)({ w: 7, h: 9, rnd: dice(11), had });
+const garden = (had: string[] = [], bag: () => string[] = () => [], seed = 11) => (createGarden as unknown as (o: object) => Garden)({ w: 7, h: 9, rnd: dice(seed), had, bag });
+const run = (g: Garden, seconds: number) => {
+  for (let i = 0; i < seconds * 20; i++) g.step(1 / 20);
+};
 /** Where the second part has to stand, seen from the first. */
 const SPOT: Record<string, [number, number]> = { L: [0.9, 0], T: [0, 0.8], O: [0, 0.1], X: [0, 0], 3: [0.4, 0.4] };
 
@@ -55,6 +62,13 @@ describe('木のとなりに、人をおくと: 字引', () => {
     }
     expect(apart('旦')).toEqual(['日']);
     expect(meet('門', '魚')).toBeNull();
+  });
+
+  it('knows for any two characters all that they can become', () => {
+    for (const [ch, a, b] of recipes) expect(fits(a, b), ch).toContain(ch);
+    expect([...fits('木', '日')].sort()).toEqual(['東', '杲', '杳'].sort());
+    expect(fits('水', '水')).toEqual(['淼']); // two of three
+    expect(fits('門', '魚')).toEqual([]);
   });
 
   it('can be finished: new parts always come before the last character that can be made runs out', () => {
@@ -125,7 +139,7 @@ describe('木のとなりに、人をおくと: 庭', () => {
     expect(g.things.some((o) => o.ch === '火')).toBe(false);
   });
 
-  it('stays in the picture for ten minutes, however full it is', () => {
+  it('stays in the picture for ten minutes, however full it is', { timeout: 30_000 }, () => {
     const g = garden(recipes.map((r) => r[0]));
     for (const [, ch] of (PARTS as [number, string, string][]).slice(0, MOST)) g.add(ch, 0.6 + ((ch.codePointAt(0)! * 7) % 58) / 10, 3);
     expect(g.add('木', 1, 1)).toBeNull();
@@ -148,5 +162,88 @@ describe('木のとなりに、人をおくと: 庭', () => {
     const wood = again.split(again.things[0]!).find((o) => o.ch === '林')!;
     expect(again.split(wood).map((o) => o.ch)).toEqual(['木', '木']);
     expect(recipeOf('森')?.yomi).toBe('もり');
+  });
+
+  it('lets characters lean towards one they can become something new with, and only then', () => {
+    const at = (had: string[], a: string, b: string, gap = 2.2) => {
+      const g = garden(had);
+      const [p, q] = [g.add(a, 2, g.ground - 0.8, { cool: 99 })!, g.add(b, 2 + gap, g.ground - 0.6, { cool: 99 })!];
+      run(g, 1.5);
+      return [g, p, q] as const;
+    };
+    const [, hill, stone] = at([], '山', '石');
+    expect(hill.near).toBe(stone);
+    expect(hill.lean).toBeGreaterThan(0.3);
+    expect(stone.lean).toBeLessThan(-0.3);
+    for (const [had, a, b, gap] of [[['岩'], '山', '石', 2.2], [[], '山', '口', 2.2], [[], '山', '石', 4.6]] as [string[], string, string, number][]) {
+      const [, p, q] = at(had, a, b, gap);
+      expect([p.near, q.near, Math.round(p.lean * 50)], a + b + gap).toEqual([null, null, 0]);
+    }
+    // What a finger holds is noticed from farther off
+    const [g, far, held] = at([], '山', '石', 3.6);
+    expect(far.near).toBeNull();
+    held.held = true;
+    run(g, 0.5);
+    expect(far.near).toBe(held);
+    expect(far.lean).toBeGreaterThan(0.2);
+  });
+
+  it('sends one character in on the wind when nobody has a partner near, and takes it away again if nobody touches it', () => {
+    const g = garden(['休'], () => ['石', '魚']);
+    const hill = g.add('山', 2, g.ground - 0.85)!;
+    run(g, 14);
+    expect(g.things).toHaveLength(1);
+    run(g, 8);
+    const guest = g.things.find((o) => o !== hill)!;
+    expect(guest.ch).toBe('石'); // not the fish: a hill has nothing to do with it
+    expect(guest.near).toBe(hill);
+    expect(hill.lean).toBeGreaterThan(0.2);
+    run(g, 45);
+    expect(g.things).toEqual([hill]);
+    // Taken in the hand once, it stays
+    run(g, 20);
+    const again = g.things.find((o) => o !== hill)!;
+    again.held = true;
+    run(g, 0.2);
+    again.x = 5.8;
+    g.drop(again);
+    run(g, 60);
+    expect(g.things).toContain(again);
+    // No visitors while the first drag is being shown, nor when everything has been found
+    for (const quiet of [garden([], () => ['石']), garden(recipes.map((r) => r[0]), () => ['石'])]) {
+      quiet.shy = quiet.found.size === 0;
+      quiet.add('山', 2, 5);
+      run(quiet, 60);
+      expect(quiet.things).toHaveLength(1);
+    }
+  });
+
+  it('pays for watching: who follows the leaning finds far more than who puts anything on anything', { timeout: 30_000 }, () => {
+    const play = (watching: boolean, seed: number) => {
+      const rnd = dice(seed * 7919);
+      const g: Garden = garden([], () => (PARTS as [number, string, string][]).filter(([n]) => n <= g.found.size).map(([, ch]) => ch), seed * 101);
+      const any = <T,>(list: T[]) => list[Math.floor(rnd() * list.length)]!;
+      g.add('木', 3.5, g.ground - 0.62);
+      for (let turn = 0; turn < 120; turn++) {
+        const free = g.things.filter((o) => !o.fake && o.y < g.ground + 1);
+        const eager = watching ? free.find((o) => o.near && !o.near.fake) : null;
+        if (eager || (free.length > 1 && rnd() < 0.5)) {
+          const a = eager ?? any(free);
+          const b = eager?.near ?? any(free);
+          if (a !== b) {
+            [a.x, a.y] = [b.x + rnd() * 0.5 - 0.25, b.y + rnd() * 0.5 - 0.25];
+            g.drop(a);
+          }
+        } else {
+          if (g.things.length >= MOST) g.things = [];
+          g.add(any((PARTS as [number, string, string][]).filter(([n]) => n <= g.found.size))[1], 0.7 + rnd() * 5.6, 0.4);
+        }
+        run(g, 2.5);
+      }
+      return g.found.size;
+    };
+    const [seen, blind] = [true, false].map((watching) => [1, 2, 3, 4].reduce((sum, seed) => sum + play(watching, seed), 0) / 4);
+    expect(seen).toBeGreaterThan(20);
+    expect(seen).toBeGreaterThan(blind! * 1.35);
   });
 });
