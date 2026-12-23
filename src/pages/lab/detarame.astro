@@ -1,0 +1,323 @@
+---
+import LabPage from '../../components/LabPage.astro';
+---
+
+<LabPage slug="detarame">
+  <section class="lab-stage dt" data-dt aria-label="自分で100回押す">
+    <h2>左か右を、でたらめに</h2>
+    <p class="lab-say" role="status" data-say>機械は、もう1手めを決めて、ふせています。押すと、めくれます。</p>
+    <div class="dt-card" data-card aria-hidden="true"><span class="dt-back">?</span><span class="dt-face" data-face></span></div>
+    <div class="dt-keys">
+      <button type="button" data-side="0">左</button>
+      <button type="button" data-side="1">右</button>
+    </div>
+    <div class="dt-score">
+      <p><b class="num" data-n>0</b> / 100回</p>
+      <p>当てられた <b class="num" data-hits>0</b>回</p>
+    </div>
+    <ol class="dt-line" data-line aria-label="押した順。黄色は、当てられた回"></ol>
+    <p class="dt-note" data-note></p>
+    <div class="lab-row" data-again hidden>
+      <button type="button" class="btn btn-hi" data-more>このまま、もう100回</button>
+      <button type="button" class="btn" data-new>機械を忘れさせて、はじめから</button>
+    </div>
+  </section>
+
+  <section class="lab-stage" data-dt-coins aria-label="コイン1000枚とくらべる" hidden>
+    <h2>コイン1000枚にも、100回ずつ</h2>
+    <p class="lab-say" data-coin-say></p>
+    <canvas class="dt-hill" data-canvas role="img" aria-label="コイン1000枚が当てられた回数のちらばりと、あなたの場所"></canvas>
+    <p class="lab-key"><span><i class="k-grey"></i>コイン1枚</span><span><i class="k-hi"></i>あなた</span></p>
+    <p class="dt-tell" data-tell></p>
+  </section>
+
+  <Fragment slot="why">
+    <p>機械がしているのは、数えることだけです。「左・左・右のあと、この人は、前にどちらを押したか」。同じ場面がもう一度来たら、前と同じほうを言います。覚える長さは、0手から5手まで。最近よく当たっている長さを信じます。</p>
+    <p>人は「でたらめらしく」しようとします。同じほうが3回つづくと、そろそろ変えたくなります。それが、くせになります。コインは、前に何が出たかを気にしません。100回投げれば、同じ面が6回か7回つづくのは、ふつうです。</p>
+    <p>この考えで本当に機械を作った人がいます。1953年、アメリカのベル研究所のクロード・シャノンです。題は「心を読む（？）機械」。同じ研究所のハーゲルバーガーの機械を、もっと簡単にしたものでした。</p>
+    <p>勝つ方法は、あります。頭で考えないことです。時計の秒が偶数なら左、奇数なら右、というように、自分の外にあるものに決めてもらうと、機械は半分しか当てられなくなります。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { Reader, coin, longestRun, middle, turns, type Side } from '../../lib/lab/mind';
+  import { fresh } from '../../lib/lab/rng';
+  import { done, font, onLook, pen, reduced } from '../../scripts/lab/kit';
+
+  onPage('lab-detarame', (signal) => {
+    const box = document.querySelector<HTMLElement>('[data-dt]');
+    const coins = document.querySelector<HTMLElement>('[data-dt-coins]');
+    if (!box || !coins) return;
+    const $ = <T extends HTMLElement>(sel: string, root: HTMLElement = box) => root.querySelector<T>(sel)!;
+    const ROUND = 100;
+    const NAME = ['左', '右'] as const;
+    const card = $('[data-card]');
+    const face = $('[data-face]');
+    const keys = [...box.querySelectorAll<HTMLButtonElement>('[data-side]')];
+    const line = $('[data-line]');
+    const canvas = $<HTMLCanvasElement>('[data-canvas]', coins);
+    let reader = new Reader();
+    let from = 0; // この100回が、何手めから始まったか
+    let hitsBefore = 0;
+    let over = false;
+    let hill: number[] = [];
+    let runs: number[] = [];
+
+    const mine = () => reader.hits - hitsBefore;
+    const count = () => {
+      $('[data-n]').textContent = String(reader.presses.length - from);
+      $('[data-hits]').textContent = String(mine());
+    };
+    /** Why it says so, in words. */
+    const reason = () => {
+      const g = reader.guess();
+      if (!g.times) return 'まだ、あなたを知りません。';
+      const words = g.after.map((s) => NAME[s]).join('・');
+      return words ? `「${words}」のあと、あなたは${g.times}回のうち${g.same}回、${NAME[g.side]}でした。` : `あなたは、${NAME[g.side]}を多く押します。`;
+    };
+    function press(side: Side) {
+      if (over) return;
+      const g = reader.guess();
+      const why = reason();
+      const hit = reader.press(side);
+      face.textContent = NAME[g.side];
+      card.classList.toggle('is-hit', hit);
+      card.classList.remove('is-open');
+      void card.offsetWidth;
+      card.classList.add('is-open');
+      const li = document.createElement('li');
+      li.textContent = NAME[side];
+      li.className = hit ? 'is-hit' : '';
+      line.append(li);
+      $('[data-say]').textContent = hit ? `当たり。機械も「${NAME[g.side]}」でした。` : `はずれ。機械は「${NAME[g.side]}」でした。`;
+      $('[data-note]').textContent = g.times || reader.presses.length < 4 ? `機械のわけ: ${why}` : '';
+      count();
+      if (reader.presses.length - from >= ROUND) finish();
+    }
+    function finish() {
+      over = true;
+      card.classList.add('is-over');
+      keys.forEach((k) => (k.disabled = true));
+      const n = mine();
+      $('[data-say]').textContent = n > 55 ? `100回のうち${n}回、先に当てられました。` : n >= 45 ? `100回のうち${n}回。ほとんどコインです。見事なでたらめでした。` : `100回のうち${n}回。機械の、裏をかきました。`;
+      $('[data-again]').hidden = false;
+      coins!.hidden = false;
+      const rnd = fresh();
+      const all = Array.from({ length: 1000 }, () => coin(rnd, ROUND));
+      hill = all.map((c) => c.hits);
+      runs = all.map((c) => c.run);
+      const own = reader.presses.slice(from);
+      const above = hill.filter((h) => h >= n).length;
+      $('[data-coin-say]', coins!).textContent = `同じ機械に、コインの次の面を当てさせました。まん中のコインは${middle(hill)}回。あなたと同じか、もっと当てられたコインは、1000枚のうち${above}枚です。`;
+      $('[data-tell]', coins!).textContent = `あなたが同じほうを続けて押したのは、いちばん長くて${longestRun(own)}回。コインは、まん中のもので${middle(runs)}回です。左右を変えたのは、あなたが99回のうち${turns(own)}回、コインなら50回くらいです。`;
+      draw();
+      done(box!);
+    }
+    function draw() {
+      if (!hill.length) return;
+      const { c, w, h, t } = pen(canvas);
+      const [lo, hi] = [Math.min(30, ...hill, mine()) - 1, Math.max(75, ...hill, mine()) + 1];
+      const bins = new Map<number, number>();
+      for (const v of hill) bins.set(v, (bins.get(v) ?? 0) + 1);
+      const step = w / (hi - lo + 1);
+      const foot = h - 26;
+      const dot = Math.min(step * 0.82, (foot - 34) / Math.max(...bins.values()));
+      const x = (v: number) => (v - lo + 0.5) * step;
+      c.fillStyle = t.muted;
+      for (const [v, n] of bins) for (let i = 0; i < n; i++) c.fillRect(x(v) - (step * 0.82) / 2, foot - (i + 1) * dot, step * 0.82, Math.max(1, dot * 0.8));
+      c.fillStyle = t.hi;
+      c.fillRect(x(mine()) - step / 2, 28, step, foot - 28);
+      c.strokeStyle = t.text;
+      c.lineWidth = 2;
+      c.strokeRect(x(mine()) - step / 2, 28, step, foot - 28);
+      c.fillStyle = t.text;
+      c.textAlign = 'center';
+      c.font = font(14);
+      c.fillText(`あなた ${mine()}回`, Math.min(Math.max(x(mine()), 48), w - 48), 18);
+      c.font = font(13, false);
+      for (let v = Math.ceil(lo / 10) * 10; v <= hi; v += 10) c.fillText(`${v}回`, Math.min(Math.max(x(v), 18), w - 18), h - 6);
+    }
+    function round(keep: boolean) {
+      if (!keep) reader = new Reader();
+      from = reader.presses.length;
+      hitsBefore = reader.hits;
+      over = false;
+      line.replaceChildren();
+      card.classList.remove('is-open', 'is-hit', 'is-over');
+      keys.forEach((k) => (k.disabled = false));
+      $('[data-again]').hidden = true;
+      coins!.hidden = true;
+      $('[data-note]').textContent = '';
+      $('[data-say]').textContent = keep ? '機械は、さっきまでのあなたを覚えています。' : '機械は、もう1手めを決めて、ふせています。押すと、めくれます。';
+      count();
+      keys[0]!.focus({ preventScroll: true });
+    }
+    keys.forEach((k) => k.addEventListener('click', () => press(Number(k.dataset.side) as Side)));
+    $('[data-more]').addEventListener('click', () => round(true));
+    $('[data-new]').addEventListener('click', () => round(false));
+    window.addEventListener('keydown', (e) => {
+      if (over || e.repeat || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || !box.contains(document.activeElement)) return;
+      e.preventDefault();
+      press(e.key === 'ArrowRight' ? 1 : 0);
+    }, { signal });
+    if (reduced()) card.classList.add('is-calm');
+    onLook(canvas, signal, draw);
+  });
+</script>
+
+<style>
+  .dt > :global(*) {
+    min-width: 0;
+  }
+
+  .dt-card {
+    position: relative;
+    width: 116px;
+    height: 116px;
+    margin: 4px auto 16px;
+    border-radius: var(--r-lg);
+    background: var(--ink);
+    color: #fff;
+    font-family: var(--display);
+    font-size: 4rem;
+    font-weight: 800;
+    line-height: 116px;
+    text-align: center;
+  }
+
+  .dt-back,
+  .dt-face {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .dt-face {
+    background: var(--surface-2);
+    color: var(--text);
+    opacity: 0;
+  }
+
+  .is-open .dt-face {
+    animation: dt-flip 1.1s both;
+  }
+
+  .is-open.is-hit .dt-face {
+    background: var(--hi);
+    color: var(--on-hi);
+  }
+
+  /* 100回めのあとは、めくったまま */
+  .is-over.is-open .dt-face {
+    animation: none;
+    opacity: 1;
+  }
+
+  .is-calm.is-open .dt-face {
+    animation-timing-function: steps(1);
+  }
+
+  @keyframes dt-flip {
+    0% { opacity: 1; transform: scaleX(0); }
+    14% { transform: scaleX(1); }
+    80% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  .dt-keys {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  .dt-keys button {
+    min-height: 116px;
+    border: 0;
+    border-radius: var(--r-lg);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-family: var(--display);
+    font-size: 3rem;
+    font-weight: 800;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .dt-keys button:active {
+    transform: scale(0.97);
+  }
+
+  .dt-keys button:disabled {
+    background: var(--surface-2);
+    color: var(--muted);
+    cursor: default;
+  }
+
+  .dt-score {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    margin: 18px 0 10px;
+    font-weight: 700;
+  }
+
+  .dt-score p {
+    margin: 0;
+  }
+
+  .dt-score b {
+    font-size: var(--fs-2xl);
+  }
+
+  .dt-line {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(27px, 1fr));
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+    max-width: 640px;
+    min-height: 27px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dt-line :global(li) {
+    border-radius: 7px;
+    background: var(--surface-2);
+    font-size: var(--fs-xs);
+    font-weight: 800;
+    line-height: 27px;
+    text-align: center;
+  }
+
+  .dt-line :global(li.is-hit) {
+    background: var(--hi);
+    color: var(--on-hi);
+  }
+
+  .dt-note {
+    min-height: 3.4em;
+    max-width: 640px;
+    margin: 12px auto 0;
+    font-weight: 700;
+    text-wrap: pretty;
+  }
+
+  .dt-hill {
+    display: block;
+    width: 100%;
+    height: 260px;
+  }
+
+  .dt-tell {
+    margin: 14px 0 0;
+    font-weight: 700;
+  }
+</style>

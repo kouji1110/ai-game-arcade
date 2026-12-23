@@ -77,6 +77,12 @@ export const EXPERIMENTS: readonly Experiment[] = [
     ask: { q: '方眼紙に、アリが1ぴき。白いマスでは右へ曲がって、黒くぬる。黒いマスでは左へ曲がって、白くもどす。これだけで1万歩あるくと？', choices: ['同じ所を、ぐるぐる回る', 'とつぜん、道を作りはじめる', 'ずっと、散らかしつづける'], answer: 1, after: '1万歩ほど散らかしてから、とつぜん、まっすぐな道を作りはじめました。かならずそうなるのかは、まだだれも証明できていません。' },
     publishedAt: second,
   },
+  {
+    slug: 'detarame', title: 'でたらめに、押してください', known: 'シャノンの「心を読む機械」',
+    summary: '左か右を、でたらめに100回。機械が、あなたの次の1手を、押すより先に言います。何回、当てられるでしょう。',
+    ask: { q: '左か右を、できるだけでたらめに100回押します。機械は、前の手だけを見て、次の1手を先に言います。たいていの人は、何回くらい当てられる？', choices: ['50回より、だいぶ少ない', '50回より、多い', 'ちょうど50回くらい'], answer: 1, after: 'たいていの人は、50回より多く当てられます。人は、でたらめがへたです。コインは、50回くらい。' },
+    publishedAt: '2026-12-23T23:20:00+09:00',
+  },
 ];
 export const labPath = (base: string, slug = '') => `${base.replace(/\/$/, '')}/lab/${slug ? `${slug}/` : ''}`;
 export const experimentOf = (slug: string) => EXPERIMENTS.find((e) => e.slug === slug);

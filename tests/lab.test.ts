@@ -9,6 +9,7 @@ import { around, grow, isLess, report } from '../src/lib/lab/friends';
 import { LAW, SEEDS, World, differ, lawName, spread } from '../src/lib/lab/life';
 import { guessed, markOf, parseGuesses, score, shareLine, watched } from '../src/lib/lab/guess';
 import { EXPERIMENTS, experimentOf } from '../src/lib/lab/list';
+import { Reader, coin, longestRun, middle, turns } from '../src/lib/lab/mind';
 import { type Host, chance, round, wins } from '../src/lib/lab/monty';
 import { chanceB, crowd, gain } from '../src/lib/lab/parrondo';
 import { fresh, random } from '../src/lib/lab/rng';
@@ -302,5 +303,45 @@ describe('直感で10問', () => {
     const at = EXPERIMENTS.map((e) => e.ask!.answer);
     for (const n of [0, 1, 2]) expect(at.filter((x) => x === n).length, `choice ${n}`).toBeLessThanOrEqual(5);
     for (const e of EXPERIMENTS) expect(e.ask!.choices[e.ask!.answer], e.slug).toBeTruthy();
+  });
+});
+
+describe('でたらめに、押してください', () => {
+  it('cannot foretell a coin', () => {
+    const rnd = random(5);
+    const all = Array.from({ length: 200 }, () => coin(rnd, 100));
+    const mean = all.reduce((n, c) => n + c.hits, 0) / all.length;
+    expect(mean).toBeGreaterThan(49);
+    expect(mean).toBeLessThan(51);
+    expect(middle(all.map((c) => c.run))).toBeGreaterThanOrEqual(6);
+  });
+
+  it('finds the habit of somebody who changes sides too often', () => {
+    // People who try to be random change sides about 6 times out of 10, and hardly ever press the same side four times.
+    const rnd = random(8);
+    const rates = Array.from({ length: 60 }, () => {
+      const r = new Reader();
+      for (let i = 0; i < 100; i++) {
+        const last = r.presses.at(-1) ?? 0;
+        const run = longestRun(r.presses.slice(-3).filter((p, k, a) => a.slice(k).every((q) => q === last)));
+        r.press((rnd() < (run >= 3 ? 0.9 : 0.62) ? 1 - last : last) as 0 | 1);
+      }
+      return r.hits;
+    });
+    expect(rates.reduce((a, b) => a + b, 0) / rates.length).toBeGreaterThan(56);
+  });
+
+  it('says its guess before the press and gives its reason truly', () => {
+    const r = new Reader();
+    for (let i = 0; i < 40; i++) r.press((i % 3 === 2 ? 1 : 0) as 0 | 1);
+    const g = r.guess();
+    expect(g.side).toBe(40 % 3 === 2 ? 1 : 0);
+    const text = r.presses.join('');
+    const key = g.after.join('');
+    let [same, times] = [0, 0];
+    for (let i = key.length; i < text.length; i++) if (text.slice(i - key.length, i) === key) (times++, (same += Number(text[i] === String(g.side))));
+    expect([g.same, g.times]).toEqual([same, times]);
+    expect(turns([0, 1, 1, 0])).toBe(2);
+    expect(longestRun([0, 1, 1, 1, 0])).toBe(3);
   });
 });

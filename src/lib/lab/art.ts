@@ -97,6 +97,11 @@ function ant(): string {
   const [x, y] = [ox + (a.x + 0.5) * s, oy + (a.y + 0.5) * s];
   return `${ground(HI)}<path d="${d}" fill="${INK}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="${PALE}" stroke="${INK}" stroke-width="4"/>`;
 }
+function press(): string {
+  const key = (x: number, f: string, ink: string, t: string) => `<rect x="${x}" y="34" width="132" height="116" rx="22" fill="${f}"/><text x="${x + 66}" y="118" font-size="72" font-weight="800" text-anchor="middle" fill="${ink}">${t}</text>`;
+  const row = '0110100110110100101100'.split('').map((v, i) => `<rect x="${20 + i * 12.8}" y="170" width="10" height="14" rx="3" fill="${v === '1' ? HI : GREY}"/>`).join('');
+  return `${ground(INK)}${key(20, PALE, INK, '左')}${key(168, HI, INK, '右')}${row}`;
+}
 const ART: Record<string, () => string> = {
-  hako: boxes, ari: ant, life, 'monty-hall': doors, 'make-make': lines, tanjobi: days, bus, senkyo: vote, tomodachi: friends, michi: roads };
+  detarame: press, hako: boxes, ari: ant, life, 'monty-hall': doors, 'make-make': lines, tanjobi: days, bus, senkyo: vote, tomodachi: friends, michi: roads };
 export const labArt = (slug: string) => ART[slug]?.() ?? ground(INK);

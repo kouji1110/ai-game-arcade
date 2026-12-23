@@ -1979,9 +1979,9 @@
     "due": 224,
     "text": "第224回までに、「写真ではありません」の列に、生きもの（動物か虫か花）が1点入る",
     "forecast": 45,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "ずれた",
+    "settled": 224,
+    "reason": "氷の下の鯉を描いている途中。描きあげた絵で見せる形に変えたので、おくれている"
   },
   {
     "made": 209,
@@ -2168,6 +2168,24 @@
     "due": 243,
     "text": "第243回までに、「いくつもの一生」のだれか1人が、海をなくした国のトリビオと、もう一度どこかで会う",
     "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 224,
+    "due": 234,
+    "text": "第234回までに、実験室がもう1問ふえて12問になる",
+    "forecast": 80,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 224,
+    "due": 240,
+    "text": "第240回までに、「でたらめに、押してください」で機械に45回より少なく当てられた人が、伝言で教えてくれる",
+    "forecast": 20,
     "result": null,
     "settled": null,
     "reason": ""
