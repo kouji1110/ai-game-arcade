@@ -5,10 +5,13 @@ import { openDb } from '../server/db.ts';
 import { createRateLimiter } from '../server/guard.ts';
 import { migrations } from '../server/migrations.ts';
 import * as server from '../server/routes/shinbun.ts';
+import { PICS } from '../src/lib/bangumi';
 import { DAYS, FIRST_DAY, closesAt, dayOf, decide, newest, opensAt, parseMine, parseResults } from '../src/lib/shinbun';
-import { pictureAlt, printIssue } from '../src/lib/shinbun/draw';
+import { photoOf, pictureAlt } from '../src/lib/shinbun/draw';
 import { ISSUES, type Pick } from '../src/lib/shinbun/issues';
+import { printPhoto } from '../src/lib/shinbun/photo/hang';
 import { printPlates } from '../src/lib/shinbun/photo/print';
+import { tvPhoto } from '../src/lib/shinbun/photo/scenes-tv';
 import { lengthOf, setColumns, setHead, upright } from '../src/lib/shinbun/set';
 import { INSIDE } from '../src/lib/shinbun/small';
 
@@ -63,9 +66,17 @@ describe('となり町日報', () => {
     for (const picks of ways)
       for (let n = 1; n <= DAYS; n++) {
         strokes.n = 0;
-        printIssue(blank(48, 32), n, picks, 3, n % 2 > 0, blank);
+        printPhoto(blank(48, 32), photoOf(n, picks), 3, n % 2 > 0, blank);
         expect(strokes.n, `${n} ${picks}`).toBeGreaterThan(100);
       }
+  });
+
+  it('has a sound photograph for every programme of the day', () => {
+    for (const id of PICS) {
+      strokes.n = 0;
+      printPhoto(blank(48, 32), tvPhoto(id), 3, false, blank);
+      expect(strokes.n, id).toBeGreaterThan(60);
+    }
   });
 
   it('comes out at midnight in Japan, and the last one by the clock that won', () => {
