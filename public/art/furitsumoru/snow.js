@@ -4,47 +4,53 @@
 (() => {
   'use strict';
 
-  /** Tops of a drawing: [{ x: first column, y: [...], e: [...], cap: [...] }] in the pixels of the canvas. */
-  function tops(canvas, rate = 1) {
+  /**
+   * Tops of a drawing: [{ x: first column, y: [...], e: [...], cap: [...] }] in the pixels of the canvas.
+   * `rate` (a number, or one for every height) makes it lie thinner on what is narrow from front to back, like a rail;
+   * `open` (0…1) says that what is drawn above is no roof, only farther away, like the next step of a stair: so much falls there.
+   */
+  function tops(canvas, rate = 1, open = 0) {
     const w = canvas.width, h = canvas.height;
     const a = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
-    const open = []; // runs that still go on, each { x, y: [], e: [] }
-    const done = [];
+    // walked through row by row, as the picture lies in memory: where something begins, and where the last thing above it ended
+    const inside = new Uint8Array(w), bottom = new Int32Array(w).fill(-1), starts = Array.from({ length: w }, () => []);
+    for (let y = 0, p = 3; y < h; y++) for (let x = 0; x < w; x++, p += 4) {
+      const on = a[p] > 110 ? 1 : 0;
+      if (on === inside[x]) continue;
+      inside[x] = on;
+      if (on) { const e = bottom[x] < 0 ? 1 : open || Math.min(0.7, Math.max(0, (y - bottom[x] - 10) / 110)); if (e > 0.06) starts[x].push(y, e); } else bottom[x] = y;
+    }
+    const runs = []; // each { x, y: [], e: [] }
     let last = [];
     for (let x = 0; x < w; x++) {
-      const here = [];
-      let inside = false, bottom = -1;
-      for (let y = 0; y < h; y++) {
-        const on = a[(y * w + x) * 4 + 3] > 110;
-        if (on && !inside) {
-          const e = bottom < 0 ? 1 : Math.min(0.7, Math.max(0, (y - bottom - 10) / 110));
-          if (e > 0.06) here.push([y, e]);
-          inside = true;
-        } else if (!on && inside) { inside = false; bottom = y; }
+      const here = starts[x], next = [];
+      for (let i = 0, k = 0; i < here.length; i += 2) {
+        const y = here[i];
+        while (k < last.length && last[k].y[last[k].y.length - 1] < y - 7) k++;
+        let run = last[k];
+        if (run && run.y[run.y.length - 1] <= y + 7) k++; else { run = { x, y: [], e: [] }; runs.push(run); }
+        run.y.push(y); run.e.push(here[i + 1]); next.push(run);
       }
-      const next = [];
-      for (const [y, e] of here) {
-        const run = last.find((r) => !r.used && Math.abs(r.y[r.y.length - 1] - y) <= 7);
-        if (run) { run.used = true; run.y.push(y); run.e.push(e); next.push(run); }
-        else { const r = { x, y: [y], e: [e] }; open.push(r); next.push(r); }
-      }
-      for (const r of next) r.used = false;
       last = next;
     }
-    for (const r of open) {
+    const done = [];
+    for (const r of runs) {
       const n = r.y.length;
       if (n < 3) continue;
       const cap = new Float32Array(n);
+      let most = 0;
       for (let i = 0; i < n; i++) {
         const l = Math.max(0, i - 3), q = Math.min(n - 1, i + 3);
         const slope = Math.abs(r.y[q] - r.y[l]) / Math.max(1, q - l);
         const flat = slope < 0.35 ? 1 : slope < 1.5 ? 1 - (slope - 0.35) * 0.8 : 0.05;
         // what runs out of the picture goes on there
         const d = Math.min(r.x === 0 ? n : i, r.x + n === w ? n : n - 1 - i) + 1;
-        cap[i] = 4.8 * Math.sqrt(Math.min(d, 62)) * flat * (0.4 + 0.6 * r.e[i]) * rate;
+        cap[i] = 4.8 * Math.sqrt(Math.min(d, 62)) * flat * (0.4 + 0.6 * r.e[i]) * (typeof rate === 'number' ? rate : rate(r.y[i]));
+        most = Math.max(most, cap[i]);
       }
+      if (most < 0.4) continue;
       for (let pass = 0; pass < 6; pass++) for (let i = 1; i < n - 1; i++) cap[i] = (cap[i - 1] + 2 * cap[i] + cap[i + 1]) / 4;
-      done.push({ x: r.x, y: r.y, e: r.e, cap, since: new Float32Array(n) });
+      done.push({ x: r.x, y: r.y, e: r.e, cap, since: new Float32Array(n), deep: new Float32Array(n), up: new Float32Array(n) });
     }
     return done;
   }
@@ -54,30 +60,34 @@
 
   /** The upper side of a cushion: snow rounds off what it lies on, but never sinks into it. */
   function upper(r, fall) {
-    const n = r.y.length, raw = new Float32Array(n), out = new Float32Array(n);
-    for (let i = 0; i < n; i++) raw[i] = r.y[i] - depth(r, i, fall);
+    const n = r.y.length, { deep, up, y } = r;
+    for (let i = 0; i < n; i++) deep[i] = depth(r, i, fall);
     const w = Math.min(9, Math.floor(n / 4));
     let sum = 0, count = 0;
-    for (let i = 0; i < Math.min(n, w); i++) { sum += raw[i]; count++; }
+    for (let i = 0; i < Math.min(n, w); i++) { sum += y[i] - deep[i]; count++; }
     for (let i = 0; i < n; i++) {
-      if (i + w < n) { sum += raw[i + w]; count++; }
-      if (i - w - 1 >= 0) { sum -= raw[i - w - 1]; count--; }
-      const k = Math.min(1, depth(r, i, fall) / 9);
-      out[i] = Math.min(r.y[i], raw[i] + (sum / count - raw[i]) * k);
+      if (i + w < n) { sum += y[i + w] - deep[i + w]; count++; }
+      if (i - w - 1 >= 0) { sum -= y[i - w - 1] - deep[i - w - 1]; count--; }
+      const raw = y[i] - deep[i], k = Math.min(1, deep[i] / 9);
+      up[i] = Math.min(y[i], raw + (sum / count - raw) * k);
     }
-    return out;
+    return up;
   }
 
-  /** Adds the outline of all snow on one drawing to a path. */
-  function trace(c, runs, dx, dy, k, fall, inset = 0) {
+  /** Adds the outline of all snow on one drawing to a path, and to `light` the part of it that lies in the light. */
+  function trace(c, runs, dx, dy, fall, light = null, shade = 3.4) {
     for (const r of runs) {
-      const n = r.y.length, up = upper(r, fall);
-      const x0 = dx + r.x * k;
-      c.moveTo(x0 - 1, dy + r.y[0] * k + 1.5);
-      for (let i = 0; i < n; i += 2) c.lineTo(x0 + i * k, dy + up[i] * k + inset);
-      c.lineTo(x0 + n * k + 1, dy + r.y[n - 1] * k + 1.5);
-      for (let i = n - 1; i >= 0; i -= 3) c.lineTo(x0 + i * k, dy + r.y[i] * k + 2.5);
+      const n = r.y.length, up = upper(r, fall), x0 = dx + r.x;
+      c.moveTo(x0 - 1, dy + r.y[0] + 1.5);
+      for (let i = 0; i < n; i += 2) c.lineTo(x0 + i, dy + up[i]);
+      c.lineTo(x0 + n + 1, dy + r.y[n - 1] + 1.5);
+      for (let i = n - 1; i >= 0; i -= 3) c.lineTo(x0 + i, dy + r.y[i] + 2.5);
       c.closePath();
+      if (!light) continue;
+      let any = false;
+      for (let i = 0; i < n; i += 2) if (any) light.lineTo(x0 + i, dy + up[i]); else { light.moveTo(x0 + i, dy + up[i]); any = true; }
+      for (let i = n - 1; i >= 0; i -= 3) light.lineTo(x0 + i, dy + Math.max(up[i], r.y[i] + 2 - shade));
+      light.closePath();
     }
   }
 

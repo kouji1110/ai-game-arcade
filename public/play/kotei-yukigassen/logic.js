@@ -399,7 +399,7 @@ function finish(w, won) {
 
 /** 負けたとき、次にやってみることを1つ。 */
 export function advice(w) {
-  if (snowNear(w, w.me) < BALL * 1.5) return '投げすぎて、自分のかべがなくなった。さわらずに待つと、あいてのはずした雪がかべになる。';
-  if (w.thrown && w.stood / w.thrown > 1.4) return '引っぱっているあいだは、立っている。早くはなすと、すぐしゃがめる。';
-  return 'あいてが立ったときに投げると、よく当たる。';
+  if (snowNear(w, w.me) < BALL * 1.5) return '雪が なくなったら、かくれよう';
+  if (w.thrown && w.stood / w.thrown > 1.4) return 'すばやく ねらって、かくれよう';
+  return 'あいてが 立ったら、なげよう';
 }

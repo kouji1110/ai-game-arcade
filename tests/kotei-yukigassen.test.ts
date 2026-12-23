@@ -150,7 +150,7 @@ describe('a throw', () => {
     scoop(w.snow, 0, W, 1e6);
     expect(canThrow(w, w.me)).toBe(false);
     expect(toss(w, w.me, 1, 1, 200)).toBeNull();
-    expect(advice(w)).toContain('かべがなくなった');
+    expect(advice(w)).toContain('雪が なくなったら');
   });
 });
 
@@ -202,6 +202,16 @@ describe('what the picture says', () => {
   it('uses words a child of ten can read', () => {
     const text = ['game.js', 'logic.js', 'index.html'].map((f) => readFileSync(join(import.meta.dirname, '../public/play/kotei-yukigassen', f), 'utf8').replace(/\/\*[^]*?\*\/|\/\/.*$/gm, '')).join('\n');
     expect(text).not.toMatch(/判定|相手|壁|守り|得点/);
+  });
+
+  it('ends with one short line, and leaves the way back open to a finger', () => {
+    // Three lines at the end were read by nobody, and the card lay over the button at the top (a child's try, 2026-12-24).
+    const logic = readFileSync(join(import.meta.dirname, '../public/play/kotei-yukigassen/logic.js'), 'utf8');
+    const lines = [...logic.slice(logic.indexOf('export function advice')).matchAll(/return '([^']+)'/g)].map((m) => m[1]!);
+    expect(lines).toHaveLength(3);
+    for (const line of lines) expect([...line].length, line).toBeLessThanOrEqual(16);
+    const css = readFileSync(join(import.meta.dirname, '../public/play/kotei-yukigassen/style.css'), 'utf8');
+    expect(css.match(/#sheet:has\(\.result\) \{([^}]*)\}/)![1]).toMatch(/pointer-events: none/);
   });
 });
 

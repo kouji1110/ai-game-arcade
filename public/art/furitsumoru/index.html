@@ -11,9 +11,10 @@
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="夜の道ばたに置かれたものへ、雪が降りつもっていく版画のような絵"></canvas>
+<canvas id="c" role="img" aria-label="夜の町に、雪が降りつもっていく絵"></canvas>
 <script src="things.js"></script>
 <script src="snow.js"></script>
+<script src="places.js"></script>
 <script>
 (() => {
   'use strict';
@@ -24,216 +25,222 @@
   const random = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const r = random(SEED * 104729 + 7), live = random(SEED + 99991);
   const range = (a, b) => a + r() * (b - a);
-  const KEY = '#1b2233';
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const KEY = '#1b2233', SNOWY = '#f3f6f8', SHADE = '#b4c8dc';
 
   const canvas = document.getElementById('c');
   canvas.width = W * K; canvas.height = H * K;
   const ctx = canvas.getContext('2d');
   const sheet = (w = W, h = H, k = K) => { const c = document.createElement('canvas'); c.width = Math.ceil(w * k); c.height = Math.ceil(h * k); const x = c.getContext('2d'); x.scale(k, k); return [c, x]; };
 
-  // ---------- which things, and where ----------
-  const flip = r() < 0.5;            // the house stands left or right
-  const GROUND = 1000;
-  const pool = window.THINGS.slice();
-  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-  const chosen = [];
-  let room = 820;
-  for (const t of pool) if (chosen.length < 4 && t.w <= room && !(t.glow && chosen.some((c) => c.glow))) { chosen.push(t); room -= t.w; }
-  let at = 40 + range(0.1, 0.4) * room;
-  const gap = (room * 0.6) / Math.max(1, chosen.length - 1);
-  const things = chosen.map((t) => {
-    const x = at + t.w / 2, y = GROUND + range(-14, 34);
-    at += t.w + gap * range(0.7, 1.1);
-    const [c, k] = sheet(t.w + 60, t.h + 60);
-    const ox = t.w / 2 + 30 + (t.dx ?? 0), oy = t.h + 44;
-    k.translate(ox, oy);
-    t.draw(window.brush(k), r);
-    return { ...t, x, y, c, ox, oy };
-  }).sort((a, b) => a.y - b.y);
+  // ---------- a number is a place in the town ----------
+  const place = window.PLACES[(SEED - 1) % window.PLACES.length];
+  canvas.setAttribute('aria-label', `${place.name}。夜の雪が、少しずつ降りつもっていく絵`);
+  const flip = Boolean(place.flips) && r() < 0.5; // seen from the other side: left is right
+  const turn = (c) => { if (flip) { c.translate(W, 0); c.scale(-1, 1); } };
+  const X = (x, w = 0) => (flip ? W - x - w : x);
 
-  // ---------- behind them: sky, trees, the house, the lamp ----------
   const [back, bc] = sheet();
-  const m = (c, draw) => { c.save(); if (flip) { c.translate(W, 0); c.scale(-1, 1); } draw(c); c.restore(); };
-  /** Colours laid over each other the way a printer wipes the block. */
-  const bokashi = (c, x, y, w, h, ...stops) => { const g = c.createLinearGradient(0, y, 0, y + h); stops.forEach(([o, col]) => g.addColorStop(o, col)); c.fillStyle = g; c.fillRect(x, y, w, h); };
-  bokashi(bc, 0, 0, W, 760, [0, '#2f558c'], [0.35, '#5f8fbf'], [0.75, '#a9cbdf'], [1, '#d5e4e6']);
-  // hills and cedars, each row nearer and darker
-  [['#8fb2c9', 560, 60], ['#6d93b2', 610, 46]].forEach(([col, y, amp]) => { bc.fillStyle = col; bc.beginPath(); bc.moveTo(0, 800); const p = range(0, 6); for (let x = 0; x <= W; x += 20) bc.lineTo(x, y - amp * Math.sin(x * 0.006 + p) - amp * 0.4 * Math.sin(x * 0.017 + p * 2)); bc.lineTo(W, 800); bc.fill(); });
-  const cedars = [];
-  for (let i = 0; i < 9; i++) cedars.push({ x: range(-20, W + 20), h: range(300, 520), w: range(70, 120), near: r() });
-  cedars.sort((a, b) => a.near - b.near);
-  for (const t of cedars) {
-    bc.fillStyle = t.near < 0.4 ? '#5b7f97' : t.near < 0.75 ? '#41637c' : '#2f4c62';
-    const top = 760 - t.h; bc.beginPath(); bc.moveTo(t.x, top);
-    const steps = 9; for (let s = 1; s <= steps; s++) { const y = top + (t.h * s) / steps, w = (t.w * s) / steps / 2; bc.lineTo(t.x + w, y); bc.lineTo(t.x + w * 0.62, y - 8); }
-    for (let s = steps; s >= 1; s--) { const y = top + (t.h * s) / steps, w = (t.w * s) / steps / 2; bc.lineTo(t.x - w * 0.62, y - 8); bc.lineTo(t.x - w, y); }
-    bc.fill();
-  }
-  const [house, hc] = sheet();
-  const EAVE = 566, RIDGE = 398, EDGE = Math.round(range(560, 640));
-  const windows = [];
-  m(hc, (c) => {
-    const b = window.brush(c);
-    // fence on the far side
-    b.box(EDGE - 30, 742, W, 236, '#8a6a4c'); b.line('#5f452f', 2, (k) => { for (let x = EDGE; x < W + 40; x += 34) { k.moveTo(x, 744); k.lineTo(x, 976); } });
-    b.fill('#4f5b6c', (k) => { k.moveTo(EDGE - 30, 748); k.lineTo(EDGE - 30, 722); k.lineTo(W + 20, 722); k.lineTo(W + 20, 748); k.closePath(); }); b.line(KEY, 1.8, (k) => { for (let x = EDGE - 10; x < W + 20; x += 22) { k.moveTo(x, 724); k.lineTo(x, 746); } });
-    // wall
-    b.box(-20, EAVE, EDGE - 10, GROUND - EAVE - 20, '#9b7550'); b.box(-20, 878, EDGE - 10, 102, '#6e4f36');
-    b.line('#4f3826', 2, (k) => { for (let x = 10; x < EDGE - 40; x += 27) { k.moveTo(x, 880); k.lineTo(x, 978); } });
-    b.box(-20, EAVE, EDGE - 10, 40, '#50382a', 0);
-    // paper windows behind a lattice, and a round one
-    const lat = (x, y, w, h, cols, rows) => { windows.push([x, y, w, h]); b.box(x, y, w, h, '#ffd486'); b.line('#4a3323', 3.4, (k) => { for (let i = 1; i < cols; i++) { k.moveTo(x + (w * i) / cols, y); k.lineTo(x + (w * i) / cols, y + h); } for (let i = 1; i < rows; i++) { k.moveTo(x, y + (h * i) / rows); k.lineTo(x + w, y + (h * i) / rows); } }, 'butt'); b.box(x - 5, y - 5, w + 10, 9, '#4a3323', 0); b.box(x - 5, y + h - 4, w + 10, 10, '#4a3323', 0); };
-    const left = range(20, 60);
-    lat(left, 640, 200, 196, 12, 2);
-    const door = left + 236; b.box(door - 8, 628, 146, 350, '#4a3323'); lat(door, 640, 62, 330, 3, 7); lat(door + 68, 640, 62, 330, 3, 7);
-    const cx = Math.min(EDGE - 92, door + 214); if (cx > door + 180) { windows.push([cx, 720, 48]); b.dot(cx, 720, 48, '#ffd486', 6); b.line('#4a3323', 3, (k) => { k.moveTo(cx, 672); k.lineTo(cx, 768); k.moveTo(cx - 48, 720); k.lineTo(cx + 48, 720); }); }
-    for (const x of [-10, EDGE - 46]) b.box(x, EAVE, 18, GROUND - EAVE - 20, '#5d4330');
-    // roof: rows of tiles
-    const roof = (k) => { k.moveTo(-60, EAVE); k.lineTo(-60, RIDGE); k.lineTo(EDGE - 60, RIDGE); k.lineTo(EDGE + 44, EAVE); k.closePath(); };
-    b.fill('#56657a', roof);
-    c.save(); c.beginPath(); roof(c); c.clip();
-    for (let row = 0; row < 9; row++) { const y = RIDGE + 14 + row * 19; b.line('#39455a', 2, (k) => { for (let x = -60 + (row % 2) * 14; x < EDGE + 60; x += 28) { k.moveTo(x, y); k.quadraticCurveTo(x + 14, y + 11, x + 28, y); k.moveTo(x, y); k.lineTo(x, y - 15); } }); }
-    c.restore();
-    b.box(-60, EAVE - 6, EDGE + 106, 15, '#39455a', 2.4); b.fill('#39455a', (k) => { k.moveTo(-60, RIDGE + 6); k.lineTo(-60, RIDGE - 20); k.lineTo(EDGE - 66, RIDGE - 20); k.lineTo(EDGE - 48, RIDGE + 6); k.closePath(); });
-  });
-  // the pole and its lamp, in front of the house's far corner
-  const [poleC, pc] = sheet();
-  const PX = flip ? W - EDGE - 62 : EDGE + 62, SIDE = flip ? 1 : -1, LAMP = { x: PX + SIDE * 62, y: 372 };
-  { const b = window.brush(pc);
-    b.box(PX - 9, 96, 18, 884, '#6b5140'); b.line('#4a372b', 1.6, (k) => { for (let y = 120; y < 970; y += 46) { k.moveTo(PX - 3, y); k.lineTo(PX - 3, y + 26); } });
-    for (const y of [140, 186]) { b.box(PX - 74, y, 148, 11, '#6b5140'); for (const x of [-64, -30, 30, 64]) b.box(PX + x - 5, y - 15, 10, 15, '#e3e8ea', 1.8, 3); }
-    b.tube('#39455a', 5, (k) => { k.moveTo(PX, 340); k.quadraticCurveTo(PX + SIDE * 40, 322, LAMP.x, 346); });
-    b.fill('#3b6f66', (k) => { k.moveTo(LAMP.x - 34, 372); k.quadraticCurveTo(LAMP.x - 24, 344, LAMP.x, 342); k.quadraticCurveTo(LAMP.x + 24, 344, LAMP.x + 34, 372); k.closePath(); });
-  }
-  const wires = [[-64, 125], [30, 125], [-30, 171], [64, 171]].map(([x, y]) => ({ x: PX + x, y, sag: range(26, 58), to: range(-10, 60) }));
-  const wire = (c, w, dy) => { for (const s of [-1, 1]) { const end = s < 0 ? -20 : W + 20; c.moveTo(w.x, w.y + dy); c.quadraticCurveTo((w.x + end) / 2, w.y + w.sag + dy + 20, end, w.y + w.to * 0.4 + dy); } };
-
-  // snow lies on whatever has a top: worked out once, at half size
-  const layer = (src, scale) => { const c = document.createElement('canvas'); c.width = Math.ceil(src.width * scale); c.height = Math.ceil(src.height * scale); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return window.SNOW.tops(c); };
-  const layers = [
-    { img: house, x: 0, y: 0, runs: layer(house, 1 / K) },
-    { img: poleC, x: 0, y: 0, runs: layer(poleC, 1 / K) },
-    ...things.map((t) => ({ img: t.c, x: t.x - t.ox, y: t.y - t.oy, runs: layer(t.c, 1 / K), thing: t })),
-  ];
-  // snow at the foot of the wall belongs to the ground
-  for (const l of layers) l.runs = l.runs.filter((s) => s.y[0] + l.y < GROUND - 24);
-
-  // ---------- the ground ----------
-  const bumps = [range(0, 6), range(0, 6), range(0, 6)];
-  const dug = new Float32Array(W + 1); // what a finger has cleared away
-  const MOST = 250;
-  /** How high the snow stands at x when `fall` has come down. */
-  const ground = (x, fall) => {
-    const all = MOST * (1 - Math.exp(-fall / 270));
-    let drift = 0;
-    for (const t of things) { const d = Math.abs(x - t.x) / (t.w * 0.62); if (d < 1) drift = Math.max(drift, 0.2 * (1 - d * d)); }
-    return Math.max(0, all * (0.86 + 0.06 * Math.sin(x * 0.011 + bumps[0]) + 0.04 * Math.sin(x * 0.031 + bumps[1]) + drift) - dug[Math.max(0, Math.min(W, Math.round(x)))]);
-  };
-  const FRONT = GROUND + 40;
-  const stones = Array.from({ length: 46 }, () => [range(-20, W + 20), range(GROUND + 2, H + 10), range(34, 92), range(12, 26), r()]).sort((a, b) => a[1] - b[1]);
-  { bokashi(bc, 0, 940, W, 260, [0, '#59687a'], [1, '#46566b']);
-    const b = window.brush(bc);
-    for (const [x, y, w, h, k] of stones) b.fill(k < 0.4 ? '#7d8b99' : k < 0.75 ? '#8d99a3' : '#6b7a8b', (c) => c.ellipse(x, y, w / 2, h / 2, 0, 0, 7), 2); }
-  // tracks of whoever walks by: they fill up again
-  const tracks = [];
+  const parts = [];   // everything that stands or lies in front of the sky, from far to near
+  const glows = [], halos = [], lamps = [], each = [], late = [], tracks = [];
+  const sky = { count: 210, size: 1, speed: 1, wind: 0.35, ...place.flakes };
   let cat = null, nextCat = 9;
+
+  /** A drawing of its own: snow finds its tops. Coordinates are those of the whole picture. */
+  function piece(x, y, w, h, draw, { rate = 1, mask = null, open = 0, floor = 1e9, fine = false, bare = false, slopes = [], panes = [], plain = false, least = 3 } = {}) {
+    const x0 = plain ? x : X(x, w);
+    const on = (paint, k) => { const [c, b] = sheet(w, h, k); b.translate(-x0, -y); if (!plain) turn(b); paint(window.brush(b, flip && !plain), r); return c; };
+    const img = on(draw, K);
+    const find = (c) => { if (c.width !== Math.ceil(w)) { const s = document.createElement('canvas'); s.width = Math.ceil(w); s.height = Math.ceil(h); s.getContext('2d', { willReadFrequently: true }).drawImage(c, 0, 0, s.width, s.height); c = s; } return window.SNOW.tops(c, typeof rate === 'number' ? rate : (v) => rate(v + y), open); };
+    const runs = bare ? [] : find(mask ? on(mask, 1) : img).filter((s) => s.y[0] + y < floor && s.y.length >= least);
+    const part = {
+      runs, x: x0, y, box: [x0, y - 40, x0 + w, y + h], path: null,
+      paint(c, fall) {
+        c.drawImage(img, x0, y, img.width / K, img.height / K);
+        for (const s of slopes) lean(c, s, fall);
+        if (!runs.length) return;
+        const p = (part.path = new Path2D());
+        if (fine) { window.SNOW.trace(p, runs, x0, y, fall); c.fillStyle = SNOWY; c.fill(p); return; }
+        const light = new Path2D(); window.SNOW.trace(p, runs, x0, y, fall, light);
+        c.fillStyle = SHADE; c.fill(p); c.fillStyle = SNOWY; c.fill(light);
+        c.strokeStyle = 'rgba(27,34,51,.42)'; c.lineWidth = 1.2; c.stroke(p);
+      },
+      hide(c) { c.drawImage(img, x0, y, img.width / K, img.height / K); },
+      shine: panes.length ? { box: around(panes, !plain), draw(c) { c.save(); if (!plain) turn(c); pane(c, panes); c.restore(); } } : null,
+    };
+    parts.push(part);
+    return part;
+  }
+  /** The box that holds a list of panes, in the picture as it is seen. */
+  const around = (list, turned) => {
+    const xs = [], ys = []; for (const p of list) for (const [x, y] of p.p ?? (p.r ? [[p.x - p.r, p.y - p.r], [p.x + p.r, p.y + p.r]] : [[p.x, p.y], [p.x + p.w, p.y + p.h]])) { xs.push(turned ? X(x) : x); ys.push(y); }
+    return [Math.max(0, Math.floor(Math.min(...xs)) - 2), Math.max(0, Math.floor(Math.min(...ys)) - 2), Math.min(W, Math.ceil(Math.max(...xs)) + 2), Math.min(H, Math.ceil(Math.max(...ys)) + 2)];
+  };
+  /** What shines by itself: boxes, rounds or shapes, each with the light it adds. */
+  const pane = (c, list) => { for (const p of list) { c.fillStyle = p.c ?? '#96541a'; c.beginPath(); if (p.p) p.p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); else if (p.r) c.arc(p.x, p.y, p.r, 0, 7); else c.rect(p.x, p.y, p.w, p.h); c.fill(); } };
+  /** A roof or an awning that leans towards us whitens as a whole, and a roll of snow grows over its lower edge. */
+  function lean(c, { p, edge, s = 1, most = 1 }, fall) {
+    c.save(); turn(c); c.beginPath(); p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.globalAlpha = most * (1 - Math.exp(-fall / 34)); c.fillStyle = '#e6eef4'; c.fill(); c.globalAlpha = 1;
+    const d = Math.min(34, fall * 0.17) * s;
+    if (edge && d > 1) {
+      const [xa, ya, xb, yb] = edge, m = Math.max(2, Math.round(Math.hypot(xb - xa, yb - ya) / 27)), at = (t) => [xa + (xb - xa) * t, ya + (yb - ya) * t];
+      c.beginPath(); c.moveTo(xa, ya); c.lineTo(xb, yb);
+      for (let i = m; i > 0; i--) { const [ux, uy] = at((i - 0.5) / m), [vx, vy] = at((i - 1) / m); c.quadraticCurveTo(ux, uy + d * (1.1 + 0.4 * Math.sin(ux * 0.05 + bumps[2])), vx, vy + (i > 1 ? d * 0.62 : 0)); }
+      c.closePath(); c.fillStyle = SNOWY; c.fill(); c.strokeStyle = 'rgba(27,34,51,.4)'; c.lineWidth = 1.4; c.stroke();
+    }
+    c.restore();
+  }
+  const bumps = [range(0, 6), range(0, 6), range(0, 6)];
+  /** Ground that turns white, seen flat. */
+  function white(p, tones = ['#dbe5ec', '#eef3f6', '#cfdbe6'], tau = 26) {
+    const ys = p.map((v) => v[1]), top = Math.min(...ys), low = Math.max(...ys);
+    parts.push({ paint(c, fall) { c.save(); turn(c); c.globalAlpha = 1 - Math.exp(-fall / tau); const g = c.createLinearGradient(0, top, 0, low); g.addColorStop(0, tones[0]); g.addColorStop(0.3, tones[1]); g.addColorStop(1, tones[2]); c.fillStyle = g; c.beginPath(); p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.fill(); c.restore(); } });
+  }
+  /** Snow that stands higher and higher in front of things and takes their feet with it. `y` and `cover` may change along x. */
+  function bank({ y, most, tau = 270, to = H + 10, near = [], cover = null, tones = ['#f3f6f8', '#dfe8ef', '#bccddd'], line = true }) {
+    const base = typeof y === 'number' ? () => y : (x) => y(flip ? W - x : x), dug = new Float32Array(W + 1), p = bumps.map((b) => b + most);
+    const heap = near.map((t) => ({ x: X(t.x), w: t.w }));
+    const deep = (x, fall) => {
+      let drift = 0;
+      for (const t of heap) { const d = Math.abs(x - t.x) / (t.w * 0.62); if (d < 1) drift = Math.max(drift, 0.2 * (1 - d * d)); }
+      return Math.max(0, most * (1 - Math.exp(-fall / tau)) * (cover ? cover(flip ? W - x : x) : 1) * (0.86 + 0.06 * Math.sin(x * 0.011 + p[0]) + 0.04 * Math.sin(x * 0.031 + p[1]) + drift) - dug[Math.max(0, Math.min(W, Math.round(x)))]);
+    };
+    const part = {
+      bank: true, base, deep, dug, to, path: null,
+      box: [0, Math.min(...Array.from({ length: 31 }, (_, i) => base(i * 30))) - most * 1.3 - 10, W, to],
+      paint(c, fall) {
+        const s = (part.path = new Path2D()); s.moveTo(-10, to); for (let x = -10; x <= W + 10; x += 6) s.lineTo(x, base(x) - deep(x, fall)); s.lineTo(W + 10, to); s.closePath();
+        const top = base(W / 2) - most * (1 - Math.exp(-fall / tau)), g = c.createLinearGradient(0, top - 20, 0, Math.min(H, to)); g.addColorStop(0, tones[0]); g.addColorStop(0.5, tones[1]); g.addColorStop(1, tones[2]);
+        c.globalAlpha = Math.min(1, fall / 16); c.fillStyle = g; c.fill(s); if (line) { c.globalAlpha = Math.min(0.5, fall / 60); c.strokeStyle = '#8aa5c0'; c.lineWidth = 1.6; c.stroke(s); } c.globalAlpha = 1;
+      },
+    };
+    parts.push(part);
+    return part;
+  }
+  /** Lines from pole to pole, with a little snow on them. */
+  const wires = (list, width = 2) => parts.push({ paint(c, fall) {
+    const way = (dy) => { c.beginPath(); for (const [xa, ya, xb, yb, sag] of list) { c.moveTo(xa, ya + dy); c.quadraticCurveTo((xa + xb) / 2, (ya + yb) / 2 + sag + dy, xb, yb + dy); } c.stroke(); };
+    c.save(); turn(c); c.lineCap = 'round'; c.strokeStyle = KEY; c.lineWidth = width; way(0);
+    const on = Math.min(1.7 * width, fall * 0.03); if (on > 0.4) { c.strokeStyle = SNOWY; c.lineWidth = on; way(-width / 2 - on / 2); }
+    c.restore();
+  } });
+  /** One of the things of things.js; it is never turned over, so what is written on it can be read. */
+  function thing(id, x, y, s = 1, opt = {}) {
+    const t = window.THINGS.find((k) => k.id === id), dx = t.dx ?? 0, cx = X(x);
+    const panes = t.panel ? [{ x: cx + (t.panel[0] + dx) * s, y: y + t.panel[1] * s, w: t.panel[2] * s, h: t.panel[3] * s, c: '#786c50' }] : [];
+    piece(cx - (t.w / 2 + 30) * s, y - (t.h + 44) * s, (t.w + 60) * s, (t.h + 60) * s, (b) => { b.c.translate(cx + dx * s, y); b.c.scale(s, s); t.draw(b, r); }, { plain: true, panes, ...opt });
+    if (t.glow) glows.push({ x: cx + (t.glow[0] + dx) * s, y: y + t.glow[1] * s, r: t.glow[2] * s * 1.05, c: t.glow[3], a: 0.85, k: 1 });
+    return { x, w: t.w * s };
+  }
+  const night = { top: [34, 52, 104], low: [72, 98, 152], foot: [58, 82, 136], mid: 0.62 };
+  const S = {
+    W, H, r, range, flip, sky, night, bumps, piece, white, bank, wires, thing, sheet,
+    pick: (l) => l[Math.floor(r() * l.length)],
+    /** The far end of the picture, which holds no snow of its own. */
+    back(draw) { bc.save(); turn(bc); draw(window.brush(bc, flip), bc); bc.restore(); },
+    /** Light on the things around: it lifts the night there. `k` is how much taller than wide. */
+    glow: (x, y, rad, c = '255,190,110', a = 0.55, k = 1) => glows.push({ x: X(x), y, r: rad, c, a, k }),
+    /** The bulb itself. */
+    halo(x, y, rad = 150, c = '255,220,150', a = 1) { const l = { x: X(x), y, r: rad, c, a }; halos.push(l); return l; },
+    /** Flakes that fall through the light of a lamp shine; `to` is the floor of its cone. */
+    lamp: (x, y, wide = 0.42, to = H) => lamps.push({ x: X(x), y, wide, to }),
+    /** Small lights far away. */
+    lights: (list) => list.length && parts.push({ paint() {}, shine: { box: around(list, true), draw(c) { c.save(); turn(c); pane(c, list); c.restore(); } } }),
+    /** Something that moves a little, drawn with every picture / something drawn over the night, twice a second. */
+    each: (f) => each.push((c, t, dawn) => { c.save(); turn(c); f(c, t, dawn); c.restore(); }),
+    late: (f) => late.push((c, fall, dawn) => { c.save(); turn(c); f(c, fall, dawn); c.restore(); }),
+    /** Where a cat may walk by: from height `a` to `b`, `s` times its size. */
+    cat(a, b, s = 1) { catWay = { a, b, s }; },
+    steps: (x, y, at = 0, last = 26, s = 1) => tracks.push({ x: X(x), y, at, last, s }),
+  };
+  let catWay = null;
+  place.draw(S);
+  // no two nights over the same place are quite the same: the clouds are lit a little differently, and it snows harder or softer
+  { const [tone, much] = [[null, 0], [[96, 70, 120], 0.3], [[30, 74, 96], 0.34], [[110, 104, 132], 0.26], [[26, 34, 92], 0.36]][Math.floor(r() * 5)]; if (tone) for (const [k, lift] of [['top', 0.62], ['low', 1.15], ['foot', 1]]) night[k] = night[k].map((v, i) => v + (Math.min(255, tone[i] * lift) - v) * much); const heavy = range(0.7, 1.15); sky.count = Math.round(sky.count * heavy); sky.speed *= range(0.85, 1.15); sky.wind *= range(0.5, 1.6); }
 
   // ---------- night, and the light in it ----------
   const [grain, gc] = sheet(W, H, 1);
   { gc.globalAlpha = 0.032; for (let y = 0; y < H; y += 2.5) { gc.strokeStyle = r() < 0.5 ? '#000814' : '#ffffff'; gc.lineWidth = range(0.5, 2.2); gc.beginPath(); const p = range(0, 7); for (let x = 0; x <= W; x += 60) gc.lineTo(x, y + 9 * Math.sin(x * 0.0035 + y * 0.004) + 1.6 * Math.sin(x * 0.012 + p)); gc.stroke(); } }
-  const glows = [
-    ...windows.map(([x, y, w, h]) => { const cx = h ? x + w / 2 : x, cy = h ? y + h / 2 : y; return { x: flip ? W - cx : cx, y: cy, r: (h ? Math.max(w, h) : w * 2) * 1.05, c: '255,190,110', a: 0.55 }; }),
-    { x: LAMP.x, y: LAMP.y + 60, r: 430, c: '255,186,104', a: 0.95 },
-    ...things.filter((t) => t.glow).map((t) => ({ x: t.x + t.glow[0] + (t.dx ?? 0), y: t.y + t.glow[1], r: t.glow[2], c: t.glow[3], a: 0.85 })),
-  ];
   const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
   const [veil, vc] = sheet(W, H, 0.5);
+  const round = (c, l, k, stops) => { c.save(); c.translate(l.x, l.y); c.scale(1, l.k ?? 1); const s = c.createRadialGradient(0, 0, 0, 0, 0, l.r); for (const [o, a] of stops) s.addColorStop(o, `rgba(${l.c},${a * k})`); c.fillStyle = s; c.fillRect(-l.r, -l.r, l.r * 2, l.r * 2); c.restore(); };
   /** The night as something laid over the daylight picture; `dawn` 0…1 lifts it. */
-  function night(dawn) {
+  function darken(dawn) {
     const c = vc; c.globalCompositeOperation = 'source-over';
-    const top = mix([34, 52, 104], [186, 200, 226], dawn), low = mix([72, 98, 152], [255, 228, 214], dawn);
-    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgb(${top})`); g.addColorStop(0.62, `rgb(${low})`); g.addColorStop(1, `rgb(${mix([58, 82, 136], [214, 218, 232], dawn)})`);
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgb(${mix(night.top, [186, 200, 226], dawn)})`); g.addColorStop(night.mid, `rgb(${mix(night.low, [255, 228, 214], dawn)})`); g.addColorStop(1, `rgb(${mix(night.foot, [214, 218, 232], dawn)})`);
     c.fillStyle = g; c.fillRect(0, 0, W, H);
     c.globalCompositeOperation = 'lighter';
-    for (const l of glows) { const k = l.a * (1 - dawn * 0.92); const s = c.createRadialGradient(l.x, l.y, 0, l.x, l.y, l.r); s.addColorStop(0, `rgba(${l.c},${k})`); s.addColorStop(0.45, `rgba(${l.c},${k * 0.34})`); s.addColorStop(1, `rgba(${l.c},0)`); c.fillStyle = s; c.fillRect(l.x - l.r, l.y - l.r, l.r * 2, l.r * 2); }
+    for (const l of glows) round(c, l, l.a * (1 - dawn * 0.92), [[0, 1], [0.45, 0.34], [1, 0]]);
   }
 
   // ---------- one still picture of all that lies there now ----------
   const [still, sc] = sheet();
+  // Windows shine only where nothing stands in front of them. What stands there does not move, so that is cut out once; the
+  // snow on it is cut out every time.
   const [panes, pan] = sheet();
-  const SNOWY = '#f3f6f8', SHADE = '#b4c8dc';
-  function lie(c, l, fall) {
-    c.beginPath(); window.SNOW.trace(c, l.runs, l.x, l.y, 1, fall); c.fillStyle = SHADE; c.fill();
-    c.save(); c.clip(); c.beginPath(); window.SNOW.trace(c, l.runs, l.x, l.y - 3.4, 1, fall); c.fillStyle = SNOWY; c.fill(); c.restore();
-    c.beginPath(); window.SNOW.trace(c, l.runs, l.x, l.y, 1, fall); c.strokeStyle = 'rgba(27,34,51,.42)'; c.lineWidth = 1.2; c.stroke();
-  }
+  const meets = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  const shining = parts.flatMap((p, i) => {
+    if (!p.shine) return [];
+    const [x, y, x2, y2] = p.shine.box, w = x2 - x, h = y2 - y, later = parts.slice(i + 1).filter((o) => o.box && meets(o.box, p.shine.box));
+    if (w <= 8 || h <= 8) return [];
+    const [img, c] = sheet(w, h); c.translate(-x, -y); p.shine.draw(c); c.globalCompositeOperation = 'destination-out'; for (const o of later) o.hide?.(c);
+    const lies = (o) => o.runs?.some((r) => { let top = 1e9, low = -1e9; for (const v of r.y) { top = Math.min(top, v); low = Math.max(low, v); } return meets([o.x + r.x, o.y + top - 60, o.x + r.x + r.y.length, o.y + low + 3], p.shine.box); });
+    return [{ x, y, w, h, img, snow: later.filter((o) => o.bank || lies(o)) }];
+  });
   let dawn = 0;
   function settle(fall) {
     const c = sc; c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
     c.drawImage(back, 0, 0, W, H);
-    c.lineCap = 'round'; c.strokeStyle = KEY; c.lineWidth = 2; c.beginPath(); for (const w of wires) wire(c, w, 0); c.stroke();
-    const onWire = Math.min(3.4, fall * 0.03); if (onWire > 0.4) { c.strokeStyle = SNOWY; c.lineWidth = onWire; c.beginPath(); for (const w of wires) wire(c, w, -1 - onWire / 2); c.stroke(); }
-    // far ground, behind the things
-    const cover = 1 - Math.exp(-fall / 26);
-    layers.forEach((l, i) => {
-      if (i === 2) { // between the wall and the things: the street turns white
-        c.globalAlpha = cover; bokashi(c, 0, GROUND - 26, W, H - GROUND + 26, [0, '#dbe5ec'], [0.3, '#eef3f6'], [1, '#cfdbe6']); c.globalAlpha = 1;
-      }
-      c.drawImage(l.img, l.x, l.y, l.img.width / K, l.img.height / K);
-      if (i === 0) { // the roof slopes towards us, so it whitens as a whole
-        m(c, (k) => { k.globalAlpha = 1 - Math.exp(-fall / 34); k.fillStyle = '#e6eef4'; k.beginPath(); k.moveTo(-60, EAVE - 2); k.lineTo(-60, RIDGE - 4); k.lineTo(EDGE - 62, RIDGE - 4); k.lineTo(EDGE + 40, EAVE - 2); k.closePath(); k.fill(); k.globalAlpha = 1;
-          const d = Math.min(34, fall * 0.17); if (d > 1) { k.beginPath(); k.moveTo(-60, EAVE - 6); k.lineTo(EDGE + 44, EAVE - 6); for (let x = EDGE + 48; x >= -60; x -= 27) k.quadraticCurveTo(x - 13, EAVE - 6 + d * (1.1 + 0.4 * Math.sin(x * 0.05 + bumps[2])), x - 27, EAVE - 6 + d * 0.62); k.closePath(); k.fillStyle = SNOWY; k.fill(); k.strokeStyle = 'rgba(27,34,51,.4)'; k.lineWidth = 1.4; k.stroke(); } });
-      }
-      lie(c, l, fall);
-    });
-    // the snow in front stands higher and higher, and takes the feet of everything with it
-    c.beginPath(); c.moveTo(-10, H + 10); for (let x = -10; x <= W + 10; x += 6) c.lineTo(x, FRONT - ground(x, fall)); c.lineTo(W + 10, H + 10); c.closePath();
-    const top = FRONT - ground(W / 2, fall); const g = c.createLinearGradient(0, top - 20, 0, H); g.addColorStop(0, '#f3f6f8'); g.addColorStop(0.5, '#dfe8ef'); g.addColorStop(1, '#bccddd');
-    c.globalAlpha = Math.min(1, fall / 16); c.fillStyle = g; c.fill(); c.globalAlpha = Math.min(0.5, fall / 60); c.strokeStyle = '#8aa5c0'; c.lineWidth = 1.6; c.stroke(); c.globalAlpha = 1;
-    for (const p of tracks) { const a = 1 - (fall - p.at) / 26; if (a <= 0) continue; c.fillStyle = `rgba(122,150,182,${0.75 * a})`; c.beginPath(); c.ellipse(p.x, p.y, 6.4 * a + 1.4, 3.6 * a + 0.8, 0, 0, 7); c.fill(); }
+    for (const p of parts) p.paint(c, fall);
+    for (const p of tracks) { const a = 1 - (fall - p.at) / p.last; if (a <= 0) continue; c.fillStyle = `rgba(122,150,182,${0.75 * a})`; c.beginPath(); c.ellipse(p.x, p.y, (6.4 * a + 1.4) * p.s, (3.6 * a + 0.8) * p.s, 0, 0, 7); c.fill(); }
     c.globalCompositeOperation = 'multiply'; c.drawImage(veil, 0, 0, W, H);
-    // what shines by itself is not darkened by the night
+    // what shines by itself is not darkened by the night, but only where nothing stands in front of it
     c.globalCompositeOperation = 'lighter'; const on = 1 - dawn * 0.9;
-    // the windows shine only where nothing stands in front of them
-    { const k = pan; k.globalCompositeOperation = 'source-over'; k.clearRect(0, 0, W, H); k.fillStyle = '#96541a';
-      m(k, (o) => { for (const [x, y, w, h] of windows) { if (h) o.fillRect(x, y, w, h); else { o.beginPath(); o.arc(x, y, w, 0, 7); o.fill(); } } });
-      k.globalCompositeOperation = 'destination-out'; k.fillStyle = '#000';
-      layers.forEach((l, i) => { if (!i) return; k.drawImage(l.img, l.x, l.y, l.img.width / K, l.img.height / K); k.beginPath(); window.SNOW.trace(k, l.runs, l.x, l.y, 1, fall); k.fill(); });
-      k.beginPath(); k.moveTo(-10, H + 10); for (let x = -10; x <= W + 10; x += 6) k.lineTo(x, FRONT - ground(x, fall)); k.lineTo(W + 10, H + 10); k.fill();
-      c.globalAlpha = 0.62 * on; c.drawImage(panes, 0, 0, W, H); c.globalAlpha = 1; }
-    for (const t of things) if (t.panel) { const [x, y, w, h] = t.panel, X = t.x + x + (t.dx ?? 0), Y = t.y + y, floor = FRONT - ground(t.x, fall); c.fillStyle = `rgba(120,108,80,${0.75 * on})`; if (floor > Y) c.fillRect(X, Y, w, Math.min(h, floor - Y)); }
-    const s = c.createRadialGradient(LAMP.x, LAMP.y + 6, 0, LAMP.x, LAMP.y + 6, 150); s.addColorStop(0, `rgba(255,232,180,${0.85 * on})`); s.addColorStop(0.12, `rgba(255,214,140,${0.4 * on})`); s.addColorStop(1, 'rgba(255,214,140,0)'); c.fillStyle = s; c.fillRect(LAMP.x - 150, LAMP.y - 144, 300, 300);
-    c.globalCompositeOperation = 'source-over'; c.drawImage(grain, 0, 0, W, H);
+    c.globalAlpha = 0.62 * on;
+    for (const { x, y, w, h, img, snow } of shining) {
+      if (!snow.length) { c.drawImage(img, x, y, img.width / K, img.height / K); continue; }
+      pan.globalCompositeOperation = 'copy'; pan.save(); pan.beginPath(); pan.rect(x, y, w, h); pan.clip(); pan.drawImage(img, x, y, img.width / K, img.height / K);
+      pan.globalCompositeOperation = 'destination-out'; for (const o of snow) if (o.path) pan.fill(o.path); pan.restore();
+      c.drawImage(panes, x * K, y * K, w * K, h * K, x, y, w, h);
+    }
+    c.globalAlpha = 1;
+    for (const l of halos) round(c, l, l.a * on * (l.under ? Math.max(0.12, Math.min(1, 1 - (l.y - l.under.base(l.x) + l.under.deep(l.x, fall)) / 40)) : 1), [[0, 0.85], [0.12, 0.4], [1, 0]]);
+    c.globalCompositeOperation = 'source-over'; for (const f of late) f(c, fall, dawn);
+    c.drawImage(grain, 0, 0, W, H);
   }
 
   // ---------- a cat that has somewhere to be ----------
   function drawCat(c, k) {
-    c.save(); c.translate(k.x, k.y); c.scale(k.dir, 1); const s = Math.sin(k.step), col = `rgb(${k.tora ? mix([150, 88, 52], [226, 150, 82], dawn) : mix([13, 17, 32], [44, 47, 58], dawn)})`;
+    c.save(); c.translate(k.x, k.y); c.scale(k.dir * k.s, k.s); const s = Math.sin(k.step), col = `rgb(${k.tora ? mix([150, 88, 52], [226, 150, 82], dawn) : mix([13, 17, 32], [44, 47, 58], dawn)})`;
     c.strokeStyle = col; c.lineCap = 'round'; c.lineWidth = 7; c.beginPath(); for (const [x, p] of [[-20, 0], [-13, 3.1], [15, 1.5], [22, 4.7]]) { c.moveTo(x, -20); c.lineTo(x + 8 * Math.sin(k.step + p), -2); } c.stroke();
     c.lineWidth = 6; c.beginPath(); c.moveTo(-26, -30); c.quadraticCurveTo(-46, -34, -44 + s * 3, -58); c.stroke();
     c.fillStyle = col; c.beginPath(); c.ellipse(-2, -28, 29, 13, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(32, -39, 13, 12, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(23, -46); c.lineTo(25, -59); c.lineTo(33, -50); c.lineTo(41, -58); c.lineTo(42, -45); c.fill();
     c.fillStyle = k.tora ? '#3f8f86' : '#c9942a'; c.fillRect(20, -38, 5, 12); c.restore();
   }
   function walk(dt, fall) {
-    nextCat -= dt; if (!cat && nextCat < 0 && dawn < 0.5) { const dir = live() < 0.5 ? 1 : -1; cat = { dir, x: dir > 0 ? -60 : W + 60, y: 1096 + live() * 60, step: 0, tora: live() < 0.5, next: 0 }; }
+    if (!catWay || calm) return;
+    nextCat -= dt; if (!cat && nextCat < 0 && dawn < 0.5) { const dir = live() < 0.5 ? 1 : -1; cat = { dir, x: dir > 0 ? -60 : W + 60, y: catWay.a + live() * (catWay.b - catWay.a), s: catWay.s, step: 0, tora: live() < 0.5, next: 0 }; }
     if (!cat) return;
-    cat.x += cat.dir * dt * 74; cat.step += dt * 8; cat.next -= dt;
-    if (cat.next < 0) { cat.next = 0.2; tracks.push({ x: cat.x - cat.dir * 14, y: cat.y + (tracks.length % 2) * 6 - 2, at: fall }); if (tracks.length > 90) tracks.shift(); }
+    cat.x += cat.dir * dt * 74 * cat.s; cat.step += dt * 8; cat.next -= dt;
+    if (cat.next < 0) { cat.next = 0.2; tracks.push({ x: cat.x - cat.dir * 14 * cat.s, y: cat.y + (tracks.length % 2) * 6 * cat.s - 2, at: fall, last: 26, s: cat.s }); if (tracks.length > 130) tracks.shift(); }
     if (cat.x < -80 || cat.x > W + 80) { cat = null; nextCat = 34 + live() * 30; }
   }
 
   // ---------- what falls ----------
-  const flakes = Array.from({ length: 210 }, () => ({ x: live() * W, y: live() * H, z: live(), p: live() * 6.3, flat: 0.62 + live() * 0.38, turn: live() * 3.1 }));
+  const flakes = Array.from({ length: sky.count }, () => ({ x: live() * W, y: live() * H, z: live(), p: live() * 6.3, flat: 0.62 + live() * 0.38, turn: live() * 3.1 }));
   const lumps = [];
   let wind = 0;
-  function sky(c, dt, time) {
+  function falling(c, dt, time) {
     const lit = 1 - dawn;
     for (const pass of [0, 1]) {
-      c.fillStyle = pass ? `rgba(255,240,206,${0.95 * lit + 0.05})` : `rgba(${mix([198, 214, 238], [255, 255, 255], dawn)},.85)`; c.beginPath();
+      c.fillStyle = pass ? `rgba(255,240,206,${0.95 * lit + 0.05})` : `rgba(${mix(sky.color ?? [198, 214, 238], [255, 255, 255], dawn)},.85)`; c.beginPath();
       for (const f of flakes) {
-        if (!pass) { f.y += dt * (46 + f.z * 92); f.x += dt * (wind * (20 + f.z * 50) + 16 * Math.sin(time * 0.7 + f.p)); if (f.y > H + 8) { f.y = -8; f.x = live() * W; } if (f.x < -10) f.x += W + 20; if (f.x > W + 10) f.x -= W + 20; f.lit = f.y > LAMP.y && Math.abs(f.x - LAMP.x) < 26 + (f.y - LAMP.y) * 0.42; }
+        if (!pass) {
+          if (dt) { f.y += dt * sky.speed * (46 + f.z * 92); f.x += dt * (wind * (20 + f.z * 50) + 16 * Math.sin(time * 0.7 + f.p)); if (f.y > H + 8) { f.y = -8; f.x = live() * W; } if (f.x < -10) f.x += W + 20; if (f.x > W + 10) f.x -= W + 20; }
+          f.lit = lamps.some((l) => f.y > l.y && f.y < l.to && Math.abs(f.x - l.x) < 26 + (f.y - l.y) * l.wide);
+        }
         if (Boolean(f.lit) !== Boolean(pass)) continue;
-        const s = 1.2 + f.z * f.z * 4.6; c.moveTo(f.x + s * Math.cos(f.turn), f.y + s * Math.sin(f.turn)); c.ellipse(f.x, f.y, s, s * f.flat, f.turn, 0, 7);
+        const s = (1.2 + f.z * f.z * 4.6) * sky.size; c.moveTo(f.x + s * Math.cos(f.turn), f.y + s * Math.sin(f.turn)); c.ellipse(f.x, f.y, s, s * f.flat, f.turn, 0, 7);
       }
       c.fill();
     }
@@ -246,8 +253,10 @@
   const point = (e) => { const b = canvas.getBoundingClientRect(), s = Math.min(b.width / W, b.height / H); return [(e.clientX - b.left - (b.width - W * s) / 2) / s, (e.clientY - b.top - (b.height - H * s) / 2) / s]; };
   function brushAt(x, y) {
     let off = 0;
-    for (const l of layers) off += window.SNOW.sweep(l.runs, x - l.x, y - l.y, 40, fall);
-    if (y > FRONT - ground(x, fall) - 34 && y < FRONT + 60) for (let i = Math.max(0, Math.round(x - 60)); i <= Math.min(W, x + 60); i++) { const k = 1 - ((i - x) / 60) ** 2, d = Math.min(ground(i, fall), 26 * k); dug[i] += d; off += d * 0.2; }
+    for (const l of parts) {
+      if (l.runs) off += window.SNOW.sweep(l.runs, x - l.x, y - l.y, 40, fall);
+      if (l.bank && y < Math.min(l.to, l.base(x) + 60) && y > l.base(x) - l.deep(x, fall) - 34) for (let i = Math.max(0, Math.round(x - 60)); i <= Math.min(W, x + 60); i++) { const k = 1 - ((i - x) / 60) ** 2, d = Math.min(l.deep(i, fall), 26 * k); l.dug[i] += d; off += d * 0.2; }
+    }
     if (off < 3) return;
     dirty = true;
     for (let i = 0; i < Math.min(16, 2 + off / 60); i++) lumps.push({ x: x + (live() - 0.5) * 60, y: y - live() * 20, u: (live() - 0.5) * 90, v: -40 - live() * 60, s: 2 + live() * 6, end: Math.min(H, y + 90 + live() * 180) });
@@ -258,23 +267,32 @@
   for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, () => { from = null; });
 
   // ---------- time ----------
-  // About seven minutes from a dusting to morning. ?at=0…1 shows a later moment at once.
+  // About seven minutes from a dusting to morning. ?at=0…1 shows a later moment at once, &still holds it.
   const FULL = 520, SPEED = 1.25;
   if (q.has('at')) { fall = 9 + Math.min(1, Math.max(0, Number(q.get('at')) || 0)) * (FULL - 9); nextCat = 0.5; }
-  let last = 0, since = 1, time = 0, seen = -1;
+  let last = 0, since = 1, time = 0, seen = -1, inView = true;
+  const morning = () => Math.min(1, Math.max(0, (fall - 380) / 130));
+  function show(dt) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(still, 0, 0); ctx.scale(K, K);
+    for (const f of each) f(ctx, time, dawn);
+    if (cat) drawCat(ctx, cat); falling(ctx, dt, time);
+  }
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(0.1, (now - last) / 1000);
-    if (dt < 0.03) return; // thirty pictures a second are enough for snow
-    last = now; time += dt; since += dt;
+    if (dt < 0.03 || !inView || document.hidden) return; // thirty pictures a second are enough for snow
+    last = now; since += dt; if (!calm) time += dt;
     fall = Math.min(FULL, fall + dt * SPEED * (1 - dawn * 0.8));
-    for (let i = 0; i <= W; i++) if (dug[i] > 0) dug[i] = Math.max(0, dug[i] - dt * 0.9);
-    const light = Math.min(1, Math.max(0, (fall - 380) / 130)); wind = 0.35 * Math.sin(time * 0.11 + bumps[0]);
+    for (const p of parts) if (p.bank) for (let i = 0; i <= W; i++) if (p.dug[i] > 0) p.dug[i] = Math.max(0, p.dug[i] - dt * 0.9);
+    const light = morning(); wind = sky.wind * Math.sin(time * 0.11 + bumps[0]) + (sky.drift ?? 0);
     walk(dt, fall);
-    if (dirty || since > 0.5) { if (Math.abs(light - seen) > 0.004) { dawn = seen = light; night(light); } settle(fall); since = 0; dirty = false; }
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(still, 0, 0); ctx.scale(K, K); if (cat) drawCat(ctx, cat); sky(ctx, dt, time);
+    if (dirty || since > (fall < 60 || light !== seen ? 0.5 : 1)) { if (Math.abs(light - seen) > 0.004) { dawn = seen = light; darken(light); } settle(fall); since = 0; dirty = false; }
+    // whoever has asked for less movement sees the snow grow, but nothing falls
+    show(calm ? 0 : dt);
   }
-  night(0); settle(fall);
+  dawn = seen = morning(); darken(dawn); settle(fall); show(0);
+  if (q.has('still')) return;
+  if ('IntersectionObserver' in window) new IntersectionObserver((list) => { inView = list[list.length - 1].isIntersecting; }).observe(canvas);
   requestAnimationFrame(frame);
 })();
 </script>

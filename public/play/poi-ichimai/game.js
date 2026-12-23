@@ -191,7 +191,7 @@ function hear(e) {
       drops.push({ x: e.f.x + Math.cos(a) * 22, y: e.f.y + Math.sin(a) * 14, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 70, t: 0, life: rand(0.7, 1.3), r: rand(3, 8), c: i % 3 ? PAPER : '#d3e9ee', scrap: rand(0, 6) });
     }
     // 1回めは、しぶき。2回めは、たるみ。どちらも、いま目の前で起きたこと
-    say(WHY[e.f.why] + ['', '\nしぶきで、まわりもぬれた', '\n穴のぶん、紙ぜんぶがたるんだ'][g.lost] ?? '', 2.8, 1.1);
+    say(WHY[e.f.why] + (['', '\nしぶきで、まわりもぬれた', '\n穴のぶん、紙ぜんぶがたるんだ'][g.lost] ?? ''), 2.8, 1.1);
   } else if (e.k === 'leap') {
     const q = g.got.find((o) => o.look === e.f.look) ?? { kind: e.f.kind };
     flies.push({ f: { ...e.f }, q, x: e.f.x, y: e.f.y, t: 0 });

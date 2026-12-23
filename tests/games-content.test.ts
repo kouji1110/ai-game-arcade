@@ -88,6 +88,11 @@ describe.each(gameDirs)('game "%s"', (slug) => {
     expect(html).not.toMatch(/(key|code) === 'Tab'|'Tab'\]\.includes|'Tab',/);
   });
 
+  it('does not say 「undefined」: `a + list[i] ?? b` never comes to b', () => {
+    const js = readdirSync(dir).filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
+    expect(js.match(/\+ \[[^\n;]*\]\[[\w.]+\] \?\? .*/g) ?? []).toEqual([]);
+  });
+
   it('has no leftover template placeholders', () => {
     const html = readFileSync(join(dir, 'index.html'), 'utf8');
     const json = readFileSync(join(dir, 'game.json'), 'utf8');

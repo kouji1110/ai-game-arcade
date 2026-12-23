@@ -1,4 +1,4 @@
-import { ROWS, PULLS, HOURS, ROLL, PARTS, RIVALS, WORTH, rng, catRoute, newNight, isOver, hourOf, turnAt, turnOf, tryMove, play, moves, choose, pointsOf } from './logic.js';
+import { ROWS, PULLS, HOURS, ROLL, PARTS, RIVALS, rng, catRoute, newNight, isOver, hourOf, turnOf, tryMove, play, moves, choose, pointsOf, because } from './logic.js';
 import { LOOKS, TOP, RH, FONT, drawBed, drawBells, face } from './draw.js';
 
 const SLUG = 'mofu-no-toriai';
@@ -104,7 +104,7 @@ let speed = Array(ROWS).fill(0);
 let lag = Array(ROWS).fill(0);
 let catAt = -1;
 let hop = 0;
-let pops = [];
+let gains = null; // 鐘が鳴って、いま入った点: { n: [左, 右], t }
 let aim = null; // { row, ok, ghost }
 let busy = false;
 let night = 0; // counts games, so that old timers stop
@@ -114,44 +114,48 @@ const faces = Object.fromEntries(Object.entries(LOOKS).map(([k, v]) => [k, face(
 const names = () => (rival ? ['あなた', rival.name] : ['左の人', '右の人']);
 const mine = () => !busy && g && !isOver(g) && (!rival || turnOf(g) === 0);
 const wait = (ms) => new Promise((r) => setTimeout(r, still ? ms * 0.7 : ms));
-const say = (t) => ($('msg').textContent = t);
-/** この形のまま時計が鳴ったら、何点ずつか。 */
-const ifNow = (pos) => {
-  const [a, b] = pointsOf(pos);
-  const [n0, n1] = names();
-  return `${n0}${a}点、${n1}${b}点`;
-};
+const say = (t) => ($('msg').innerHTML = t);
+/** この形のまま時計が鳴ったら、何対何か。 */
+const ifNow = (pos) => pointsOf(pos).join('対');
 /** はじめての夜だけ、その番に見えているものを1つずつ言う。 */
 const LESSONS = {
-  0: 'さむい。毛布を引こう。',
-  2: '黄色い丸の数が、時計が鳴ったときにもらえる点。',
-  5: 'ねこの所は動かない。足あとは、ねこが次に行く所。',
-  8: '「ねがえり」は、ぜんぶいっしょに引く。1回だけ使える。',
+  0: 'さむい。<ruby>毛布<rt>もうふ</rt></ruby>を引こう。',
+  2: '青い丸は、あなたの点。時計が鳴ると、もらえる。',
+  5: 'ねこの所は、動かない。',
+  8: '1回だけの、大わざ。',
 };
 let first = false;
 /** 引く人の番の、ひとこと。 */
 function ask() {
   if (first && LESSONS[g.t]) {
     if (g.t === 0) teach();
+    if (g.t === 8 && Array.isArray(tryMove(g, ROLL))) FirstHand.show({ at: () => (aim ? null : $('roll')), text: 'ぜんぶ いっしょに', key: 'roll' });
     return say(LESSONS[g.t]);
   }
-  say(`${rival ? 'あなた' : names()[turnOf(g)]}の番。いま鳴ると、${ifNow(g.pos)}。`);
+  say(`${rival ? 'あなた' : names()[turnOf(g)]}の番。いま ${ifNow(g.pos)}。`);
 }
 
-/** はじめの1回: いちばん得な所に、手を出す。 */
+/** はじめの1回: 手が、いちばん得な所と、ほかの2か所を順に指す。指した高さで、引ける所が変わるのが見える。 */
+let demo = null;
 function teach() {
   const gain = (m) => {
     const p = tryMove(g, m);
     return Array.isArray(p) ? pointsOf(p)[0] : -1;
   };
   const row = Array.from({ length: ROWS }, (_, i) => i).reduce((a, b) => (gain(b) >= gain(a) ? b : a));
+  const others = [3, 0].filter((i) => i !== row && gain(i) >= 0);
+  const rows = [row, ...others];
   const spot = $('spot');
+  const from = performance.now();
   const at = () => {
+    if (aim) return (demo = null); // 自分で押しているあいだは、手本を出さない
+    const i = rows[Math.floor((performance.now() - from) / 1500) % rows.length];
+    if (demo?.row !== i) demo = { row: i, ok: true, ghost: tryMove(g, i) };
     const b = bed.getBoundingClientRect();
-    Object.assign(spot.style, { left: `${b.left + map.ox + 32 * map.k}px`, top: `${b.top + map.oy + (TOP + RH * row) * map.k}px`, width: `${36 * map.k}px`, height: `${RH * map.k}px` });
+    Object.assign(spot.style, { left: `${b.left + map.ox + 32 * map.k}px`, top: `${b.top + map.oy + (TOP + RH * i) * map.k}px`, width: `${36 * map.k}px`, height: `${RH * map.k}px` });
     return spot;
   };
-  FirstHand.show({ at, text: '押すと、引ける', key: 'pull' });
+  FirstHand.show({ at, text: 'おした所を、引く', key: 'pull' });
 }
 
 function show(name) {
@@ -172,7 +176,7 @@ function start(r) {
   first = !save.seen;
   if (first) g = newNight([1, 5, 3, 0, 4, 2]);
   catAt = g.cat;
-  pops = [];
+  gains = demo = null;
   aim = null;
   moods = [0, 0];
   busy = false;
@@ -183,35 +187,27 @@ function start(r) {
   $('who1').querySelector('span').textContent = b;
   $('who0').querySelector('img').src = faces.me;
   $('who1').querySelector('img').src = r ? faces[r.id] : faces.other;
+  [0, 1].forEach((i) => $(`who${i}`).style.setProperty('--own', looks[i].wear)); // 点の色は、その人の寝まきの色
   show('play');
   panel();
   next();
 }
 
-const bellMark = document.createElement('li');
-bellMark.className = 'bell';
-bellMark.innerHTML = '<svg viewBox="0 0 24 24" role="img" aria-label="鐘が鳴る"><path d="M12 3a6 6 0 0 0-6 6v5l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM9.8 18.5a2.2 2.2 0 0 0 4.4 0z" /></svg>';
+const BELL = '<svg viewBox="0 0 24 24" role="img" aria-label="時計が鳴る"><path d="M12 3a6 6 0 0 0-6 6v5l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM9.8 18.5a2.2 2.2 0 0 0 4.4 0z" /></svg>';
 
 function panel() {
-  $('who0').querySelector('b').textContent = g.score[0];
-  $('who1').querySelector('b').textContent = g.score[1];
+  const score = (i) => {
+    const b = $(`who${i}`).querySelector('b');
+    if (b.textContent === String(g.score[i])) return;
+    b.textContent = g.score[i];
+    if (g.t && !still) b.animate([{ transform: 'scale(1.5)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
+  };
+  [0, 1].forEach(score);
   $('clock').textContent = HOUR_NAMES[hourOf(g)];
-  const first = Math.floor(g.t / PULLS) * PULLS;
-  $('order').replaceChildren(
-    ...Array.from({ length: PULLS }, (_, i) => {
-      const li = document.createElement('li');
-      const img = document.createElement('img');
-      const w = turnAt(first + i);
-      img.src = w ? $('who1').querySelector('img').src : faces.me;
-      img.alt = names()[w];
-      li.append(img);
-      li.className = first + i === g.t ? 'now' : first + i > g.t ? 'next' : '';
-      return li;
-    }),
-    bellMark,
-  );
+  // 黄色いほうが、いま引く人。鐘が鳴るまで、あと何回か
+  [0, 1].forEach((i) => $(`who${i}`).classList.toggle('now', !isOver(g) && !gains && turnOf(g) === i));
+  $('order').innerHTML = `<span>あと<b>${PULLS - (g.t % PULLS)}</b>回で</span>${BELL}`;
   $('roll').disabled = !mine() || !Array.isArray(tryMove(g, ROLL));
-  // the button sits on the side of the one who may use it
   $('roll').querySelector('small').textContent = g.roll[rival ? 0 : turnOf(g)] ? '1回だけ' : 'もう使った';
 }
 
@@ -263,7 +259,7 @@ async function blinkMove(m, id) {
 
 async function apply(m, id, silent = false) {
   busy = true;
-  aim = null;
+  aim = demo = null;
   FirstHand.hide();
   // Pulled once: from the next night on nobody needs the hand.
   if (!save.seen) {
@@ -277,7 +273,7 @@ async function apply(m, id, silent = false) {
     lag = lag.map((_, i) => (m === ROLL ? 0 : Math.abs(i - m) * 0.045));
     rustle(m === ROLL ? 0.5 : 0.26, m === ROLL ? 0.45 : 0.3, who ? 760 : 980);
   }
-  if (m !== null) say(silent ? '毛布が、動いている。' : m === ROLL ? `${names()[who]}がねがえりをうった！` : `${names()[who]}が${PARTS[m]}を引いた。`);
+  if (m !== null) say(silent ? '毛布が、動いている。' : m === ROLL ? `ごろん！ ${names()[who]}が、ぜんぶ引いた。` : `${names()[who]}が${PARTS[m]}を引いた。`);
   panel();
   if (g.t % PULLS === 0) {
     await wait(620);
@@ -292,17 +288,19 @@ async function apply(m, id, silent = false) {
 async function bell(before, id) {
   gong();
   const pos = g.bells.at(-1);
-  pos.forEach((v, row) => {
-    if (v) pops.push({ side: v > 0 ? 0 : 1, row, text: `+${WORTH[row]}`, t: 0 });
-  });
   const [a, b] = pointsOf(pos);
   const [n0, n1] = names();
+  gains = { n: [a, b], names: [n0, n1], pos, t: 0 };
+  $('order').classList.add('ring');
   say(`ボーン。${n0}に${a}点、${n1}に${b}点。`);
   const d = g.score[0] - g.score[1];
   moods = [d > 2 ? 1 : d < -4 ? -1 : 0, d < -2 ? 1 : d > 4 ? -1 : 0];
   panel();
-  await wait(1050);
-  if (id !== night || g.cat < 0) return;
+  await wait(2200);
+  $('order').classList.remove('ring');
+  if (id !== night) return;
+  gains = null;
+  if (g.cat < 0) return;
   // the cat gets up and lies down somewhere else
   const from = before.cat;
   const steps = still ? 1 : 22;
@@ -322,6 +320,7 @@ function finish() {
   const [n0, n1] = names();
   const d = a - b;
   busy = true;
+  gains = null;
   catAt = g.route.at(-1);
   moods = [Math.sign(d), -Math.sign(d)];
   app.classList.add('morning');
@@ -335,7 +334,9 @@ function finish() {
   } else {
     const loser = d > 0 ? n1 : n0;
     head = `「ハクション！」${loser}が、かぜをひいた。`;
-    text = '';
+    // なぜ、その勝ち負けか: いちばん差がついた所
+    const { row, times, points } = because(g.bells, d > 0 ? 0 : 1);
+    text = rival && d < 0 ? `${PARTS[row]}を ${times}回も取られて、${points}点。` : `${rival ? '' : `${d > 0 ? n0 : n1}は、`}${PARTS[row]}を ${times}回 取って、${points}点。`;
     if (rival) {
       if (d > 0) {
         save.won[rival.id] = (save.won[rival.id] || 0) + 1;
@@ -345,7 +346,7 @@ function finish() {
         write(`${SLUG}:save`, save);
         const k = Object.keys(save.won).length;
         write(`arcade:record:${SLUG}`, { label: k === RIVALS.length ? '家族ぜんいんと部長に勝った' : `${RIVALS.filter((r) => save.won[r.id]).at(-1).name}に勝った（${k}/${RIVALS.length}）`, updatedAt: Date.now() });
-      } else if (d >= -4) text += 'あと少しだった。';
+      }
     }
   }
   $('rHead').replaceChildren(
@@ -355,9 +356,9 @@ function finish() {
       return s;
     }),
   );
-  $('rHome').textContent = then ? 'もう一晩' : 'ほかの人と寝る';
+  $('rHome').textContent = then ? 'もう1回' : 'ほかの人と';
   $('rHome').onclick = then ? () => start(rival) : pick;
-  $('rAgain').textContent = then ? `次は、${then.name}` : 'もう一晩';
+  $('rAgain').textContent = then ? `次は、${then.name}` : 'もう1回';
   $('rAgain').onclick = () => start(then ?? rival);
   $('rText').textContent = text;
   $('rText').hidden = !text;
@@ -381,7 +382,7 @@ function drawSmallBells(c, w, h, r) {
   const k = (14 * r) / 24; // the numbers are 24 units tall
   c.scale(k, k);
   const n = HOURS / rows;
-  for (let i = 0; i < rows; i++) drawBells(c, { x: 0, y: ((h / k) * i) / rows + 2, w: w / k, h: h / k / rows - 4 }, g.bells.slice(i * n, i * n + n), '#2b2320', '#f6ecd6');
+  for (let i = 0; i < rows; i++) drawBells(c, { x: 0, y: ((h / k) * i) / rows + 2, w: w / k, h: h / k / rows - 4 }, g.bells.slice(i * n, i * n + n), '#2b2320', '#f6ecd6', looks);
 }
 
 function report(head, points) {
@@ -405,8 +406,8 @@ function report(head, points) {
     c.fillText(points, 660, 290, 590);
     c.font = `800 26px ${FONT}`;
     c.fillText('夜の毛布（時計が鳴ったとき）', 660, 372);
-    drawBells(c, { x: 655, y: 396, w: 600, h: 180 }, g.bells.slice(0, 3), '#2b2320', '#f6ecd6');
-    drawBells(c, { x: 655, y: 590, w: 600, h: 180 }, g.bells.slice(3), '#2b2320', '#f6ecd6');
+    drawBells(c, { x: 655, y: 396, w: 600, h: 180 }, g.bells.slice(0, 3), '#2b2320', '#f6ecd6', looks);
+    drawBells(c, { x: 655, y: 590, w: 600, h: 180 }, g.bells.slice(3), '#2b2320', '#f6ecd6', looks);
     image = cv.toDataURL('image/jpeg', 0.86);
   } catch {
     /* the words still go */
@@ -433,6 +434,7 @@ function resize() {
 addEventListener('resize', resize);
 
 function view(calm = false) {
+  const look = aim ?? demo;
   return {
     pos: calm && g ? g.pos : shown,
     looks,
@@ -441,14 +443,14 @@ function view(calm = false) {
     cat: catAt,
     hop,
     nextCat: g && screen === 'play' && hourOf(g) + 1 < HOURS ? g.route[hourOf(g) + 1] : -1,
-    aim: aim && { row: aim.row, ok: aim.ok },
-    ghost: aim?.ghost ?? null,
+    aim: look && look.row !== ROLL ? { row: look.row, ok: look.ok } : null,
+    ghost: look?.ghost ?? null,
     labels: screen === 'play',
     pos0: g?.pos,
-    count: screen === 'play' && g && !isOver(g) && !calm ? (aim?.ghost ?? g.pos) : null,
+    count: screen === 'play' && !calm ? (gains?.pos ?? (isOver(g) ? null : (look?.ghost ?? g.pos))) : null,
     morning: app.classList.contains('morning') ? 1 : 0,
     time: calm ? 0.4 : performance.now() / 1000,
-    pops: calm ? [] : pops,
+    gains: calm ? null : gains,
     still: still || calm,
   };
 }
@@ -473,7 +475,7 @@ function frame(now) {
     speed[i] += ((to - shown[i]) * 210 - speed[i] * 19) * dt;
     shown[i] += speed[i] * dt;
   }
-  pops = pops.filter((p) => (p.t += dt) < 1.5);
+  if (gains) gains.t += dt;
   const r = bed.width / Math.max(1, W);
   const c = bed.getContext('2d');
   c.setTransform(r, 0, 0, r, 0, 0);
@@ -483,7 +485,7 @@ function frame(now) {
 }
 
 // ---------- hands ----------
-const WHY = { cat: 'ねこが寝ているので、動かない。', grip: 'あいての手がある。ほかの所を引こう。', end: 'もう、いっぱいまで来ている。' };
+const WHY = { cat: 'ねこが いるので、動かない。', grip: 'あいての手がある。ほかの所を引こう。', end: 'もう、いっぱいまで来ている。' };
 function rowAt(e) {
   const b = bed.getBoundingClientRect();
   const x = (e.clientX - b.left - map.ox) / map.k;
@@ -500,7 +502,7 @@ function aimAt(row) {
   if (aim?.row === row) return;
   const p = tryMove(g, row);
   aim = Array.isArray(p) ? { row, ok: true, ghost: p } : { row, ok: false, why: p };
-  say(aim.ok ? `${PARTS[row]}を引くと、${ifNow(p)}に。` : WHY[p]);
+  say(aim.ok ? `${PARTS[row]}を引くと、${ifNow(p)}。` : WHY[p]);
 }
 function pull() {
   if (!aim || !mine()) return;
@@ -545,6 +547,19 @@ function roll() {
   if (mine() && Array.isArray(tryMove(g, ROLL))) apply(ROLL, night);
 }
 $('roll').addEventListener('click', roll);
+// 押しているあいだは、引いたあとの形を見せる
+$('roll').addEventListener('pointerdown', () => {
+  const p = mine() && tryMove(g, ROLL);
+  if (!Array.isArray(p)) return;
+  aim = { row: ROLL, ok: true, ghost: p };
+  say(`ぜんぶ引くと、${ifNow(p)}。`);
+});
+for (const e of ['pointerleave', 'pointercancel'])
+  $('roll').addEventListener(e, () => {
+    if (aim?.row !== ROLL) return;
+    aim = null;
+    if (mine()) ask();
+  });
 
 addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -591,7 +606,7 @@ function home() {
   night++;
   g = null;
   aim = null;
-  pops = [];
+  gains = demo = null;
   hop = 0;
   catAt = -1;
   moods = [0, 0];
