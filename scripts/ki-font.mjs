@@ -9,7 +9,7 @@ import { NAMES } from '../public/play/ki-no-tonari/kanji.js';
 
 const from = join(process.env.POSTER_FONTS ?? '/tmp/fonts', 'node_modules', '@fontsource', 'kaisei-tokumin');
 const to = 'public/play/ki-no-tonari';
-const chars = `${Object.keys(NAMES).join('')}一ぐうほピワンラーひそぽろどなた？もえじゅっ雨がふる木のとりに、人をおくと字の庭写真典遊び方0123456789/`;
+const chars = `${Object.keys(NAMES).join('')}一ぐうなるほどピワンラーひそぽろどなた？もえじゅっ雨がふる木のとりに、人をおくと字の庭写真典遊び方0123456789/`;
 const font = await subsetFont(readFileSync(join(from, 'files', 'kaisei-tokumin-japanese-800-normal.woff2')), chars, { targetFormat: 'woff2' });
 writeFileSync(join(to, 'kaisei.woff2'), font);
 copyFileSync(join(from, 'LICENSE'), join(to, 'kaisei-LICENSE.txt'));
