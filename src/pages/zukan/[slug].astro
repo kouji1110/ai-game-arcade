@@ -115,6 +115,7 @@ const big = size && Math.max(size.own, size.ref);
 <script>
   import { onPage } from '../../lib/page-life';
   import { CLIFF, G_MIRANDA, fallTime, fallen } from '../../lib/zukan/items';
+  import { fragment } from '../../lib/zukan/shader';
   import { viewer } from '../../scripts/zukan/viewer';
 
   onPage('zukan', (signal) => {
@@ -128,7 +129,7 @@ const big = size && Math.max(size.own, size.ref);
       root.querySelector('[data-real]')?.remove();
       say.textContent = 'この端末では回せないので、止まった絵です。';
     };
-    const view = viewer(canvas, slug, signal, still);
+    const view = viewer(canvas, fragment(slug), signal, still, { up: slug === 'hexagon' ? 0 : 0.25, flat: slug === 'hexagon' });
     if (view) root.classList.add('is-live');
     else still();
 

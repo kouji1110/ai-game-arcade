@@ -378,3 +378,195 @@
 main:has(> .zk) {
   padding-bottom: 0;
 }
+
+/* ---- The volumes ---- */
+.zk-vols {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.zk-vols a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.zk-vols a[aria-current] {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+/* ---- 第2巻 深海: scrolling is diving ---- */
+.zk-deep {
+  background: #02070d;
+}
+
+.zk-sea {
+  --deep: 0;
+  background: color-mix(in srgb, #02070d calc(var(--deep) * 100%), #1277a8);
+}
+
+.zk-sea .zk-head p,
+.zk-sea .zk-name {
+  color: #dcebf2;
+}
+
+.dv-meter {
+  position: sticky;
+  top: 70px;
+  z-index: 3;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  width: max-content;
+  margin: 0;
+  padding: 8px 18px;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-weight: 800;
+}
+
+.dv-meter .num {
+  font-size: var(--fs-2xl);
+  line-height: 1.2;
+}
+
+.dv-press {
+  margin-left: 14px;
+  font-size: var(--fs-sm);
+}
+
+.dv-press .num {
+  font-size: var(--fs-lg);
+}
+
+.dv-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dv-item {
+  position: relative;
+  padding-top: var(--gap);
+}
+
+.dv-item a {
+  display: grid;
+  grid-template-columns: minmax(0, 540px) minmax(0, 380px);
+  align-items: center;
+  gap: 40px;
+  width: fit-content;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.dv-item:nth-child(even) a {
+  margin-left: auto;
+  grid-template-columns: minmax(0, 380px) minmax(0, 540px);
+}
+
+.dv-item:nth-child(even) img {
+  order: 2;
+}
+
+.dv-item img {
+  width: 100%;
+  height: auto;
+  mix-blend-mode: lighten;
+  -webkit-mask: radial-gradient(closest-side, #000 74%, transparent);
+  mask: radial-gradient(closest-side, #000 74%, transparent);
+  transition: transform 0.5s var(--ease);
+}
+
+.dv-item a:hover img {
+  transform: scale(1.05);
+}
+
+.dv-text {
+  display: grid;
+  gap: 4px;
+}
+
+.dv-text b {
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.25;
+  word-break: auto-phrase;
+}
+
+.dv-pitch {
+  margin-top: 10px;
+  line-height: 1.8;
+}
+
+.dv-mark {
+  position: absolute;
+  top: calc(var(--gap) * var(--k, 0.4));
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 2px dashed rgb(255 255 255 / 0.4);
+  text-align: right;
+}
+
+.dv-end {
+  margin: 40vh 0 32px;
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.dv-up {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.zk-press {
+  display: grid;
+  gap: 4px;
+  margin-top: 16px;
+  font-weight: 700;
+}
+
+.zk-press input {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--hi);
+  touch-action: pan-y;
+}
+
+@media (max-width: 760px) {
+  .dv-item a,
+  .dv-item:nth-child(even) a {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    width: auto;
+  }
+
+  .dv-item:nth-child(even) img {
+    order: 0;
+  }
+
+  .dv-text {
+    margin-top: -18px;
+  }
+
+  .dv-meter {
+    top: 64px;
+  }
+}

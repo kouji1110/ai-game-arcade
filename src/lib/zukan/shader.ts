@@ -3,7 +3,7 @@
  * solid bodies are shapes with the measured proportions, walked along each line of sight; clouds are added up along it.
  * One picture is one program: COMMON + SPECIMENS[slug] + MAIN.
  */
-const COMMON = `#version 300 es
+export const COMMON = `#version 300 es
 precision highp float;
 precision highp int;
 out vec4 outColor;
@@ -65,8 +65,8 @@ vec3 shot(vec3 ro, vec3 rd, vec3 sun) {
   return tint(c, ro, rd, t);
 }
 `;
-const PLAIN = 'vec3 tint(vec3 c, vec3 ro, vec3 rd, float t) { return c; }\n';
-const MAIN = `
+export const PLAIN = 'vec3 tint(vec3 c, vec3 ro, vec3 rd, float t) { return c; }\n';
+export const MAIN = `
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2.0 - uSize) / min(uSize.x, uSize.y);
   vec3 rd = normalize(vec3(uv * 0.30, -1.0)), ro = vec3(0.0, 0.0, FAR), sun = normalize(SUN);

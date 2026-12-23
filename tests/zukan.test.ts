@@ -2,6 +2,8 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CLIFF, G_MIRANDA, ITEMS, byLight, byTrain, codeOf, fallTime, fallen, itemOf, round, zukanPath } from '../src/lib/zukan/items';
 import { SPECIMENS, fragment } from '../src/lib/zukan/shader';
+import { SEA, byLift, onHand, pressure, seaCode, seaOf, seaPath } from '../src/lib/zukan/umi';
+import { UMI, umiFragment } from '../src/lib/zukan/umi-shader';
 
 describe('マニアック図鑑', () => {
   it('has a specimen, a still picture and a source for everything, nearest first', () => {
@@ -32,5 +34,21 @@ describe('マニアック図鑑', () => {
     expect(fallen(4, G_MIRANDA).m).toBeLessThan(1);
     expect(Math.round(fallen(40, G_MIRANDA).m)).toBe(63);
     expect(fallen(300, G_MIRANDA).m).toBeLessThan(CLIFF / 4);
+  });
+  it('goes down the sea in order, each with a picture, a source and words for the dark', () => {
+    expect(SEA.map((i) => i.slug).toSorted()).toEqual(Object.keys(UMI).toSorted());
+    SEA.forEach((item, i) => {
+      expect(existsSync(`public/zukan/umi/${item.slug}.jpg`), item.slug).toBe(true);
+      expect(item.source.url).toMatch(/^https:\/\//);
+      expect(item.dark.length).toBeGreaterThan(5);
+      expect(umiFragment(item.slug)).toContain('void main()');
+      if (i) expect(item.m).toBeGreaterThan(SEA[i - 1]!.m);
+      expect(seaOf(item.slug)).toBe(item);
+    });
+    expect(seaCode(SEA[1]!)).toBe('D-02');
+    expect(seaPath('/', 'cup')).toBe('/zukan/umi/cup/');
+    expect(pressure(5000)).toBe(501);
+    expect(Math.round(onHand(1000))).toBe(16);
+    expect(byLift(600)).toBe(10);
   });
 });

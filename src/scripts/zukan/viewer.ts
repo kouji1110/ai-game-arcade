@@ -1,11 +1,11 @@
-import { VERTEX, fragment } from '../../lib/zukan/shader';
+import { VERTEX } from '../../lib/zukan/shader';
 
 /** Shows a specimen on `canvas`. Its size goes down by itself on slow devices, and it rests while out of sight. */
-export function viewer(canvas: HTMLCanvasElement, slug: string, signal: AbortSignal, tooSlow: () => void) {
+export function viewer(canvas: HTMLCanvasElement, picture: string, signal: AbortSignal, tooSlow: () => void, look: { up: number; flat?: boolean }) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true });
   if (!gl) return null;
   const program = gl.createProgram()!;
-  for (const [kind, text] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, fragment(slug)]] as const) {
+  for (const [kind, text] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, picture]] as const) {
     const s = gl.createShader(kind)!;
     gl.shaderSource(s, text);
     gl.compileShader(s);
@@ -16,9 +16,9 @@ export function viewer(canvas: HTMLCanvasElement, slug: string, signal: AbortSig
   gl.useProgram(program);
   gl.bindVertexArray(gl.createVertexArray());
   const at = (name: string) => gl.getUniformLocation(program, name);
-  const [uSize, uTurn, uTime, uView] = [at('uSize'), at('uTurn'), at('uTime'), at('uView')];
-  const flat = slug === 'hexagon';
-  const now = { turn: 0.5, speed: 0.16, x: 0, y: flat ? 0 : 0.25, time: 0 };
+  const [uSize, uTurn, uTime, uView, uLamp, uKnob] = ['uSize', 'uTurn', 'uTime', 'uView', 'uLamp', 'uKnob'].map(at) as [WebGLUniformLocation | null, WebGLUniformLocation | null, WebGLUniformLocation | null, WebGLUniformLocation | null, WebGLUniformLocation | null, WebGLUniformLocation | null];
+  const flat = !!look.flat;
+  const now = { turn: 0.5, speed: 0.16, x: 0, y: look.up, time: 0, lamp: 1, lit: 1, knob: 0 };
   const LEAST = 0.4;
   let share = 0.7;
   let gone = false;
@@ -36,6 +36,8 @@ export function viewer(canvas: HTMLCanvasElement, slug: string, signal: AbortSig
     gl.uniform1f(uTurn, now.turn % (Math.PI * 200));
     gl.uniform1f(uTime, now.time);
     gl.uniform2f(uView, now.x, now.y);
+    gl.uniform1f(uLamp, now.lit);
+    gl.uniform1f(uKnob, now.knob);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const tick = (t: number) => {
@@ -44,6 +46,7 @@ export function viewer(canvas: HTMLCanvasElement, slug: string, signal: AbortSig
     last = t;
     now.turn += dt * now.speed;
     now.time += dt;
+    now.lit += (now.lamp - now.lit) * Math.min(1, dt * 5);
     const from = performance.now();
     draw();
     // Reading one pixel waits for the picture, so this is the real time it took.

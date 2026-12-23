@@ -1916,15 +1916,24 @@
     "due": 214,
     "text": "第214回までに、「マニアック図鑑」の第2巻（宇宙ではないもの）が出る",
     "forecast": 60,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 203,
+    "reason": "第2巻「深海」を、同じ日のうちに出した"
   },
   {
     "made": 202,
     "due": 216,
     "text": "第216回までに、「だまし絵」に、音のだまし（同じ音がちがって聞こえるもの）が1つ入る",
     "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 203,
+    "due": 220,
+    "text": "第220回までに、「マニアック図鑑」の第3巻が出る（海でも宇宙でもないもの）",
+    "forecast": 45,
     "result": null,
     "settled": null,
     "reason": ""

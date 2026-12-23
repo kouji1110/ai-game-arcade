@@ -18,6 +18,7 @@ const SHOTS = {
   'lives-futari': ['/lives/futari/', '#michi .fu-stage', 0.5, 1],
   'lab-monty-hall': ['/lab/', '.lab-card svg', 0.5, 0.5],
   damashie: ['/damashie/', '.dm-grid img', 0.5, 0.5],
+  'zukan-umi': ['/zukan/umi/kushikurage/', '.zk-case img', 0.5, 0.5],
   zukan: ['/zukan/', '.zk-grid img', 0.5, 0.5],
   'lab-life': ['/lab/life/', '[data-canvas]', 0.5, 0.5],
   kane: ['/kane/', '.kn-pic', 0.95, 0.5],

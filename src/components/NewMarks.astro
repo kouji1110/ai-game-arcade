@@ -12,6 +12,7 @@ import { publishedUso } from '../data/uso';
 import { jstDayStart } from '../lib/feed';
 import { publishedArtworks } from '../lib/artworks';
 import { PUBLISHED as DAMASHIE_AT, TRICKS, damashiePath } from '../lib/damashie/list';
+import { SEA, SEA_PUBLISHED, seaPath } from '../lib/zukan/umi';
 import { ITEMS as ZUKAN, PUBLISHED, zukanPath } from '../lib/zukan/items';
 import { EXPERIMENTS, labPath } from '../lib/lab/list';
 import { publishedTools, toolDate } from '../lib/tools';
@@ -39,6 +40,7 @@ const catalog = [
     id: `a:${a.id}`, kind: 'ギャラリー', title: a.data.title, href: artworkPath(base, a.id), at: a.data.publishedAt,
   })),
   ...TRICKS.map((t) => ({ id: `d:${t.slug}`, kind: 'だまし絵', title: t.title, href: damashiePath(base, t.slug), at: new Date(DAMASHIE_AT) })),
+  ...SEA.map((i) => ({ id: `z:${i.slug}`, kind: 'マニアック図鑑', title: i.yomi, href: seaPath(base, i.slug), at: new Date(SEA_PUBLISHED) })),
   ...ZUKAN.map((i) => ({ id: `z:${i.slug}`, kind: 'マニアック図鑑', title: i.yomi, href: zukanPath(base, i.slug), at: new Date(PUBLISHED) })),
   ...EXPERIMENTS.map((e) => ({ id: `x:${e.slug}`, kind: '実験室', title: e.title, href: labPath(base, e.slug), at: new Date(e.publishedAt) })),
   ...publishedTools().map((t) => ({

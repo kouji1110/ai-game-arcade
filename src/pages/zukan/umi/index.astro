@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { zukanPath } from '../../../lib/zukan/items';
+import { DEEPEST, SEA, seaCode, seaPath } from '../../../lib/zukan/umi';
+import { joinBase } from '../../../lib/paths';
+
+const base = import.meta.env.BASE_URL;
+/** The way down between two things: deeper means longer, but not by the metre, or the page would never end. */
+const gap = (i: number) => Math.round(18 + Math.sqrt(SEA[i]!.m - (SEA[i - 1]?.m ?? 0)) * 0.9);
+---
+
+<BaseLayout title="マニアック図鑑 深海" description="ページを下へ送ると、海にもぐっていくカタログ。頭がすけた魚、鉄のうろこの貝、5年食べなかった虫など12点。" image={joinBase(base, 'zukan/umi/chouchinankou.jpg')}>
+  <div class="zk zk-sea band" data-dive>
+    <header class="zk-head">
+      <nav class="zk-vols" aria-label="巻"><a href={zukanPath(base)}>第1巻 宇宙</a><a href={seaPath(base)} aria-current="page">第2巻 深海</a></nav>
+      <h1><span class="nw">下へ送ると、</span><span class="nw">もぐります。</span></h1>
+      <p>どれも、本当にいるもの、あるものです。すぐ上の数字が、いまいる深さです。</p>
+    </header>
+    <p class="dv-meter" aria-hidden="true"><b class="num" data-m>0</b><span>m</span><span class="dv-press">手のひらに <b class="num" data-t>0.2</b> トン</span></p>
+    <ol class="dv-list">
+      {
+        SEA.map((s, i) => (
+          <li class="dv-item" data-depth={s.m} style={`--gap:${gap(i)}vh`}>
+            {i === 0 && <p class="dv-mark"><b>200m</b> ここから下では、植物は育ちません。</p>}
+            {s.m === 1000 && <p class="dv-mark"><b>1,000m</b> 太陽の光は、もう届きません。</p>}
+            {s.m === 5000 && <p class="dv-mark"><b>3,776m</b> 富士山をさかさまに入れると、てっぺんが、ここ。</p>}
+            <a href={seaPath(base, s.slug)} data-new-id={`z:${s.slug}`}>
+              <img src={joinBase(base, `zukan/umi/${s.slug}.jpg`)} alt="" width="640" height="640" loading={i < 1 ? 'eager' : 'lazy'} decoding="async" />
+              <span class="dv-text">
+                <span class="zk-code num">{seaCode(s)}　{s.m.toLocaleString('ja-JP')}m</span>
+                <b>{s.yomi}</b>
+                <span class="zk-name">{s.name}</span>
+                <span class="dv-pitch">{s.pitch}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="dv-end" data-depth={DEEPEST / 2 + 50}>まだ、半分です。<br />いちばん深い所は、およそ {DEEPEST.toLocaleString('ja-JP')}m。</p>
+    <p class="dv-up"><a class="btn btn-hi" href="#main">海面へもどる</a><a class="btn btn-quiet" href={zukanPath(base)}>宇宙へ行く</a></p>
+  </div>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../../lib/page-life';
+  import { onHand } from '../../../lib/zukan/umi';
+
+  onPage('zukan-dive', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-dive]');
+    if (!root) return;
+    const stops = [...root.querySelectorAll<HTMLElement>('[data-depth]')];
+    const [m, t] = [root.querySelector<HTMLElement>('[data-m]')!, root.querySelector<HTMLElement>('[data-t]')!];
+    let asked = 0;
+    const read = () => {
+      asked = 0;
+      // Between two things the depth changes evenly with the scroll.
+      const eye = innerHeight * 0.55;
+      const list = [{ y: eye - scrollY, d: 0 }, ...stops.map((s) => {
+        const r = (s.querySelector('a') ?? s).getBoundingClientRect();
+        return { y: r.top + r.height / 2, d: Number(s.dataset.depth) };
+      })];
+      let d = list.at(-1)!.d;
+      for (let i = 1; i < list.length; i++) if (eye < list[i]!.y) {
+        const [a, b] = [list[i - 1]!, list[i]!];
+        d = a.d + (b.d - a.d) * Math.max(0, Math.min(1, (eye - a.y) / (b.y - a.y)));
+        break;
+      }
+      m.textContent = Math.round(d).toLocaleString('ja-JP');
+      const w = onHand(d);
+      t.textContent = w < 10 ? w.toFixed(1) : String(Math.round(w));
+      root.style.setProperty('--deep', String(Math.min(1, d / 1000)));
+    };
+    const ask = () => (asked ||= requestAnimationFrame(read));
+    addEventListener('scroll', ask, { signal, passive: true });
+    addEventListener('resize', ask, { signal });
+    signal.addEventListener('abort', () => cancelAnimationFrame(asked));
+    read();
+  });
+</script>

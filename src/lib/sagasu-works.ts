@@ -1,6 +1,7 @@
 import { getCollection } from 'astro:content';
 import { publishedUso } from '../data/uso';
 import { TRICKS, damashiePath } from './damashie/list';
+import { SEA, seaPath } from './zukan/umi';
 import { ITEMS, zukanPath } from './zukan/items';
 import { EXPERIMENTS, labPath } from './lab/list';
 import { publishedArtworks } from './artworks';
@@ -61,6 +62,7 @@ export async function sagasuWorks(base: string): Promise<SagasuWork[]> {
     ...publishedTools().map((t): SagasuWork => ({ k: 'ツール', t: t.title, h: toolPath(base, t.slug), l: [line(t.summary)] })),
     // What you seem to see, not the trick.
     ...TRICKS.map((t): SagasuWork => ({ k: '絵', t: `${t.title}（だまし絵）`, h: damashiePath(base, t.slug), l: [line(t.see)] })),
+    ...SEA.map((i): SagasuWork => ({ k: '図鑑', t: `${i.yomi}（${i.name}）`, h: seaPath(base, i.slug), l: [i.pitch, ...i.body, i.care].map(line) })),
     ...ITEMS.map((i): SagasuWork => ({ k: '図鑑', t: `${i.yomi}（${i.name}）`, h: zukanPath(base, i.slug), l: [i.pitch, ...i.body, i.care].map(line) })),
     // The question only, never the answer.
     ...EXPERIMENTS.map((e): SagasuWork => ({ k: '実験室', t: e.title, h: labPath(base, e.slug), l: [e.known, e.summary, ...(e.ask ? [e.ask.q] : [])].map(line) })),
