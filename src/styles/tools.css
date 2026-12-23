@@ -347,6 +347,7 @@
   background: var(--surface);
   text-align: center;
   word-break: auto-phrase;
+  --ph: 1;
   text-wrap: balance;
 }
 

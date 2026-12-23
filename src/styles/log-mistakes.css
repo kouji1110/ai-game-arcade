@@ -75,6 +75,7 @@
   line-height: 1.45;
   text-wrap: pretty;
   word-break: auto-phrase;
+  --ph: 1;
 }
 
 .mis-then {

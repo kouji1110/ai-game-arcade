@@ -2,7 +2,7 @@
 title: 定員9名
 description: 8階から1階まで、エレベーターを真上から見ている話です。文字もせりふもありません。上から見ると、うしろにかくした物が、ぜんぶ見えます。
 genre: 絵だけの短編
-publishedAt: 2026-12-23T21:30:00+09:00
+publishedAt: 2026-12-23T21:18:00+09:00
 aiTools: ["Claude Opus 5.6"]
 draft: false
 pictures:

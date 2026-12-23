@@ -99,6 +99,7 @@
   flex: 1 1 18em;
   margin: 0;
   word-break: auto-phrase;
+  --ph: 1;
 }
 
 .radio-serial strong {

@@ -80,6 +80,7 @@
   font-weight: 800;
   line-height: 1.35;
   word-break: auto-phrase;
+  --ph: 1;
 }
 
 .kn-want.in {
@@ -103,6 +104,7 @@
   margin: 0 0 12px;
   font-weight: 700;
   word-break: auto-phrase;
+  --ph: 1;
 }
 
 .kn-btns {

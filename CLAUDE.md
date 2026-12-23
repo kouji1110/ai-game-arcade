@@ -90,7 +90,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - **形**: 角丸は大きく（カード `--r-lg` / `--r-md`、ボタンやラベルは `--r-pill`）。罫線で囲んだ箱ではなく、面の色で区切る。影・グラデーション・絵文字は使わない。紙や額縁をまねた飾りはしない。
 - **部品**（`src/styles/ui.css`）: `.page-head`、`.eyebrow`、`.sec-head`（`h2`＋`.sec-count`＋`.sec-more`）、`.btn` / `.btn-quiet` / `.btn-hi`、`.chip`、`.num`、`.band.band-ink`（黒い帯）、`.back`、`.tag`。あるものを使い、似たものを新しく作らない。
 - **スタイルの置き場所**: `src/styles/` に分野ごとの CSS（`home` `games` `lives` `stories` `mysteries` `gallery` `tools` `log` `about`）。`global.css` は読みこむだけ。1ファイルが 800 行を超えたら分ける。
-- **使いやすさ**: 押せるものは高さ 44px 以上。何が押せるかがひと目で分かる。大事なものほど大きく。最初の画面を説明文で埋めない。スマホ（390 幅）と PC（1440 と 1536 幅）、明るい表示と暗い表示を、作るたびに画面で確かめる。ヘッダーに何か足したら `node scripts/header-fit.mjs`（どの幅でも、文字を大きくしても、1列に収まるか）。
+- **使いやすさ**: 押せるものは高さ 44px 以上。何が押せるかがひと目で分かる。大事なものほど大きく。最初の画面を説明文で埋めない。スマホ（390 幅）と PC（1440 と 1536 幅）、明るい表示と暗い表示を、作るたびに画面で確かめる。一覧やカードを変えたら、**遊んだ記録・しおり・お気に入りがたくさん入った人の画面**も見る: `npm run build && npm start` のあと `OG_SITE=http://localhost:3000 node scripts/look-regular.mjs`（iPhone の折りかえしで約125ページを開き、くずれを名前で挙げる。30秒。`--shots <dir>` で絵も残る）。見出しなどを文節で折るときは `word-break: auto-phrase; --ph: 1;` と2つ並べて書く（Safari は `auto-phrase` を知らないので、`src/lib/phrase-break.ts` が代わりに折る）。ヘッダーに何か足したら `node scripts/header-fit.mjs`（どの幅でも、文字を大きくしても、1列に収まるか）。
 - **スマホでは、指でなぞったらかならずページが動く（2026-12-16 にオーナーの指摘で直した）。** ページの中に、指の動きを自分で受けとるものを置かない。
   - ゲームは、タッチの画面ではページに埋めこまない。ゲームのページは絵と「遊ぶ」ボタンで、押すと画面いっぱいに開き、「とじる」で戻る（`src/pages/games/[slug].astro` の `.play-cover` / `.play-layer`）。マウスの画面では今までどおりページの中で遊べる。新しいゲームの側ですることはない。
   - さわれる絵（ギャラリー）は、`work.json` に `"touch": true` を書く。タッチの画面では「絵にさわる」を押している間だけ指に反応する。

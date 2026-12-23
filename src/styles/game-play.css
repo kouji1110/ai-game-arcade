@@ -153,6 +153,7 @@
 
   .play-cover-note {
     word-break: auto-phrase;
+    --ph: 1;
     text-wrap: balance;
     font-size: var(--fs-sm);
     font-weight: 700;

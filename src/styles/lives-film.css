@@ -84,6 +84,7 @@
   text-align: center;
   text-wrap: balance;
   word-break: auto-phrase;
+  --ph: 1;
   white-space: pre-line;
 }
 

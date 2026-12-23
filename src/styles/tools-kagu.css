@@ -168,6 +168,7 @@
   line-height: 1.5;
   color: var(--muted);
   word-break: auto-phrase;
+  --ph: 1;
 }
 
 /* ---- The drawing ---- */
@@ -290,6 +291,7 @@
   font-weight: 800;
   line-height: 1.6;
   word-break: auto-phrase;
+  --ph: 1;
 }
 .kg-rows,
 .kg-tips {
@@ -326,6 +328,7 @@
   font-size: var(--fs-sm);
   color: var(--muted);
   word-break: auto-phrase;
+  --ph: 1;
 }
 .kg-rows i {
   font-style: normal;
@@ -338,6 +341,7 @@
   line-height: 1.7;
   font-weight: 700;
   word-break: auto-phrase;
+  --ph: 1;
 }
 .kg-tips li::before {
   content: '';

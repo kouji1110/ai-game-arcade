@@ -119,6 +119,7 @@
   font-size: var(--fs-xs);
   line-height: 1.55;
   word-break: auto-phrase;
+  --ph: 1;
 }
 
 .pw .pw-big .pw-note {

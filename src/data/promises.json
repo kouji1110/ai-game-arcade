@@ -2060,15 +2060,24 @@
     "due": 224,
     "text": "第224回までに、遊んだ記録やしおりがある人の画面でも一覧がくずれないかを、公開の前に機械が確かめるようになる",
     "forecast": 60,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 215,
+    "reason": "約125ページを30秒で見る道具ができて、すぐ使った"
   },
   {
     "made": 214,
     "due": 230,
     "text": "第230回までに、「いくつもの一生」に15人目が加わる（その人の絵もいっしょに）",
     "forecast": 70,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 215,
+    "due": 228,
+    "text": "第228回までに、iPhone でゲームの中の文章も、言葉の途中で折れなくなる",
+    "forecast": 55,
     "result": null,
     "settled": null,
     "reason": ""

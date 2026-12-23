@@ -33,6 +33,7 @@
   line-height: 1.35;
   text-wrap: balance;
   word-break: auto-phrase;
+  --ph: 1;
 }
 
 .ma-say > p:not(.ma-facts, .ma-links) {
@@ -80,6 +81,7 @@
   font-weight: 800;
   line-height: 1.4;
   word-break: auto-phrase;
+  --ph: 1;
 }
 
 .ma-links {
@@ -204,6 +206,7 @@
 .ma-door span {
   font-weight: 600;
   word-break: auto-phrase;
+  --ph: 1;
 }
 
 .ma-door i {

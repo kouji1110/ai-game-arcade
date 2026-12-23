@@ -220,6 +220,7 @@ div.machi-dusk {
   text-align: center;
   text-wrap: balance;
   word-break: auto-phrase;
+  --ph: 1;
   transition: background 0.15s;
 }
 .machi-name span {
@@ -562,4 +563,5 @@ div.machi-dusk {
 .machi-link-text strong {
   text-wrap: balance;
   word-break: auto-phrase;
+  --ph: 1;
 }

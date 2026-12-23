@@ -94,6 +94,7 @@
 .life-wall .lw-more strong {
   font-size: var(--fs-xl);
   word-break: auto-phrase;
+  --ph: 1;
 }
 
 .lw-more span {

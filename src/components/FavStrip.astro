@@ -1,17 +1,17 @@
 ---
 /**
- * お気に入りのゲーム. Hidden until the visitor has put at least one game in (★ on a game's page).
+ * お気に入りのゲーム, by their posters. Hidden until the visitor has put at least one game in (★ on a game's page).
  * The list lives only in the browser (`aga-favs`, src/lib/favorites.ts).
  */
 import type { CollectionEntry } from 'astro:content';
-import { gamePath, thumbnailPath } from '../lib/paths';
+import { gamePath, joinBase } from '../lib/paths';
 
 interface Props {
   games: CollectionEntry<'games'>[];
 }
 
 const base = import.meta.env.BASE_URL;
-const data = Astro.props.games.map((g) => [g.id, g.data.title, gamePath(base, g.id), g.data.thumbnail ? thumbnailPath(base, g.id, g.data.thumbnail) : '']);
+const data = Astro.props.games.map((g) => [g.id, g.data.title, gamePath(base, g.id), joinBase(base, `play/${g.id}/poster-s.jpg`)]);
 ---
 
 <section class="fav-strip" data-fav-strip hidden aria-labelledby="fav-strip-title">
@@ -52,24 +52,15 @@ const data = Astro.props.games.map((g) => [g.id, g.data.title, gamePath(base, g.
       if (count) count.textContent = `${favs.length}本`;
       list.replaceChildren(
         ...favs.map((slug) => {
-          const [, title, href, thumb] = games.get(slug)!;
+          const [, title, href, poster] = games.get(slug)!;
           const li = document.createElement('li');
           const a = document.createElement('a');
           a.className = 'fav-tile';
           a.href = href;
-          const art = document.createElement('span');
-          art.className = 'fav-art';
-          if (thumb) {
-            const img = document.createElement('img');
-            img.src = thumb;
-            img.alt = '';
-            img.loading = 'lazy';
-            img.decoding = 'async';
-            art.append(img);
-          }
-          const name = document.createElement('strong');
-          name.textContent = title;
-          a.append(art, name);
+          // The poster carries the title.
+          const img = document.createElement('img');
+          Object.assign(img, { src: poster, alt: title, width: 420, height: 560, loading: 'lazy', decoding: 'async' });
+          a.append(img);
           li.append(a);
           return li;
         }),

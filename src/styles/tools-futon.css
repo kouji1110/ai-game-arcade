@@ -62,6 +62,7 @@
 }
 .ft-tips li {
   word-break: auto-phrase;
+  --ph: 1;
   text-wrap: pretty;
 }
 .ft-answer[data-v='no'] .ft-tips li {

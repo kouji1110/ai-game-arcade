@@ -36,6 +36,7 @@ h3 {
   line-height: 1.3;
   /* Break Japanese headings between phrases, and keep the lines even. */
   word-break: auto-phrase;
+  --ph: 1;
   text-wrap: balance;
 }
 
@@ -48,6 +49,7 @@ b,
 .log-title,
 .ai-now-text {
   word-break: auto-phrase;
+  --ph: 1;
 }
 
 /* Titles of works share the heading face. */

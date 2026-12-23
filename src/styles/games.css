@@ -179,6 +179,7 @@ ruby rt {
 .record-card .record-value {
   text-wrap: pretty;
   word-break: auto-phrase;
+  --ph: 1;
 }
 
 .record-detail {

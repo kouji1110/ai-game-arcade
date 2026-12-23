@@ -243,4 +243,5 @@
 .note-box summary {
   text-wrap: balance;
   word-break: auto-phrase;
+  --ph: 1;
 }

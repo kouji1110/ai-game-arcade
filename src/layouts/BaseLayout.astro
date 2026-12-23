@@ -158,6 +158,12 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
       import { MACHI_KEY, addBeen, parseBeen } from '../lib/machi';
       import { untilNext, upcomingShift } from '../lib/promises';
 
+      // Lines that turn between phrases, where the browser does not know how to (Safari).
+      if (!CSS.supports('word-break', 'auto-phrase') && 'Segmenter' in Intl)
+        onPage('phrases', (signal) => {
+          void import('../lib/phrase-break').then(({ breakPhrases }) => signal.aborted || breakPhrases(document.body, signal));
+        });
+
       // After a page change, start keyboard and screen-reader users at the new page's content
       // (a link to #something keeps its own target). Registered once per document.
       const w = window as Window & { __agaFocusMain?: boolean };

@@ -111,6 +111,7 @@
   line-height: 1.16;
   letter-spacing: -0.03em;
   word-break: auto-phrase;
+  --ph: 1;
 }
 
 .np-deck {

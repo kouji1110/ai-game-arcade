@@ -186,6 +186,7 @@
   line-height: 1.6;
   font-weight: 700;
   word-break: auto-phrase;
+  --ph: 1;
   overflow-wrap: anywhere;
 }
 .tg-width {

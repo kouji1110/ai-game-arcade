@@ -222,6 +222,7 @@
   background: var(--hi-soft);
   font-weight: 800;
   word-break: auto-phrase;
+  --ph: 1;
 }
 .od-live:empty {
   display: none;
@@ -255,6 +256,7 @@
 .od-gone span {
   min-width: 0;
   word-break: auto-phrase;
+  --ph: 1;
 }
 .od-gone .btn {
   flex: none;
@@ -300,6 +302,7 @@
   font-size: var(--fs-2xl);
   line-height: 1.35;
   word-break: auto-phrase;
+  --ph: 1;
 }
 .od-limit {
   display: flex;

@@ -55,6 +55,10 @@
   color: var(--pc-ink);
 }
 
+.tl-name .nw {
+  white-space: nowrap;
+}
+
 .tl-when {
   margin: 4px 0 18px;
   font-size: var(--fs-sm);
@@ -144,6 +148,11 @@
 
   .tl-label {
     flex-wrap: wrap;
+  }
+
+  .tl-name b {
+    margin-left: 8px;
+    font-size: clamp(2.5rem, 12vw, 3.5rem);
   }
 
   .tl-when {

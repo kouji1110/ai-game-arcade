@@ -37,6 +37,7 @@
   font-weight: 800;
   line-height: 1.45;
   word-break: auto-phrase;
+  --ph: 1;
 }
 
 .book-ask {
@@ -66,6 +67,7 @@
   font-size: var(--fs-lg);
   line-height: 1.4;
   word-break: auto-phrase;
+  --ph: 1;
 }
 
 .book-ask span {
@@ -84,6 +86,21 @@
   }
 
   .home-tools li:nth-child(5) {
+    display: none;
+  }
+}
+
+/* As narrow as one cover: the question alone. */
+@media (max-width: 719px) {
+  .is-slim a {
+    padding: 12px;
+  }
+
+  .is-slim strong {
+    font-size: var(--fs-base);
+  }
+
+  .books:not(.is-list) .is-slim span {
     display: none;
   }
 }

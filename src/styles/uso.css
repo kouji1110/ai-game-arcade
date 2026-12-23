@@ -14,6 +14,7 @@
   letter-spacing: -0.02em;
   text-wrap: balance;
   word-break: auto-phrase;
+  --ph: 1;
 }
 
 .uso-head p {
@@ -502,6 +503,7 @@ body:has(.uso-bar:not([hidden])) .radio-mini {
   line-height: 1.3;
   text-wrap: balance;
   word-break: auto-phrase;
+  --ph: 1;
 }
 
 @media (max-width: 760px) {

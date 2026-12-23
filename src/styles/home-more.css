@@ -78,6 +78,10 @@
     align-self: stretch;
   }
 
+  .daily-one-art {
+    margin: 12px 0 12px 12px;
+  }
+
   .daily-one-text {
     padding: 16px 16px 0;
   }

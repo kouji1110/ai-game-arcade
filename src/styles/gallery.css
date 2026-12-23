@@ -571,6 +571,7 @@
   .art-tile:not(.compact) .art-tile-title {
     font-size: var(--fs-base);
     word-break: auto-phrase;
+    --ph: 1;
   }
 
   .art-tile:not(.compact):last-child:nth-child(odd) {

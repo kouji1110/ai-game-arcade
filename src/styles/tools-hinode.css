@@ -43,6 +43,7 @@
   line-height: 1.35;
   white-space: pre-line;
   word-break: auto-phrase;
+  --ph: 1;
 }
 .hi-count {
   position: absolute;
@@ -170,6 +171,7 @@
   font-size: var(--fs-lg);
   font-weight: 700;
   word-break: auto-phrase;
+  --ph: 1;
 }
 .hi-way {
   grid-column: 2;
@@ -181,6 +183,7 @@
 }
 .hi-way p {
   word-break: auto-phrase;
+  --ph: 1;
 }
 .hi-way .ring {
   fill: var(--bg);
@@ -257,6 +260,7 @@
   min-height: 3.5em;
   font-weight: 700;
   word-break: auto-phrase;
+  --ph: 1;
 }
 .hi-mapside input {
   width: 100%;
@@ -289,11 +293,13 @@
   font-size: var(--fs-lg);
   line-height: 1.5;
   word-break: auto-phrase;
+  --ph: 1;
 }
 .hi-race span {
   color: var(--muted);
   font-size: var(--fs-sm);
   word-break: auto-phrase;
+  --ph: 1;
 }
 .hi-race .chip {
   font-size: var(--fs-sm);

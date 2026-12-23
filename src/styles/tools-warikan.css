@@ -179,6 +179,7 @@
   line-height: 1.6;
   color: var(--muted);
   word-break: auto-phrase;
+  --ph: 1;
 }
 
 .wk-msg {

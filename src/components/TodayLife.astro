@@ -38,7 +38,7 @@ const days = [0, 1, 2].flatMap((n) => {
             </a>
             <div class="tl-told">
               <p class="tl-label"><span class="chip chip-hi">今日の1人</span>{date}</p>
-              <p class="tl-name">{p.short}<b class="num">{age}</b>歳</p>
+              <p class="tl-name">{p.short}<span class="nw"><b class="num">{age}</b>歳</span></p>
               <p class="tl-when">{born}年、{p.bornPlace}生まれ。<span class="nw">この1年は{chapterYear(born, age)}年</span></p>
               <div class="tl-lines">{lines.map((line) => <p>{line}</p>)}</div>
             </div>
