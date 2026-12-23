@@ -300,7 +300,7 @@ function ringHud() {
   else if (ring.cue) voice(down ? 'その調子' : q.gone ? '押して。前についていこう' : '赤が消えた。押して');
   else if (down) voice(q.gone ? 'すこしはなして' : 'はなして。前をあけておこう');
   else voice(q.gone ? 'その調子' : 'そのまま。まだ押さないで');
-  if (ring.held < 0.7) FirstHand.show({ at: () => $('pedal').firstElementChild, text: '', key: 'press', x: 0.84 });
+  if (ring.held < 0.7) FirstHand.show({ at: () => $('pedal').firstElementChild, text: '', key: 'press', x: 0.84, y: touch ? 0.55 : 0.2 });
   else FirstHand.hide();
 }
 $('skip').onclick = () => {
