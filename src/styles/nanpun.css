@@ -343,7 +343,7 @@ body:has(.radio-mini:not([hidden])) .npn-bar {
   border-radius: var(--r-lg);
   background: var(--surface);
 }
-.npn-link h2 {
+.npn-link h3 {
   margin: 0;
   font-size: var(--fs-xl);
 }
@@ -472,7 +472,7 @@ body:has(.radio-mini:not([hidden])) .npn-bar {
   .npn-link {
     padding: 18px;
   }
-  .npn-link h2,
+  .npn-link h3,
   .npn-link ul {
     width: 100%;
   }

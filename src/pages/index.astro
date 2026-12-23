@@ -17,7 +17,6 @@ import { publishedStories, shelfEntries, storyLength } from '../lib/stories';
 import ShelfMarks from '../components/ShelfMarks.astro';
 import { publishedMysteries } from '../lib/mysteries';
 import { publishedArtworks } from '../lib/artworks';
-import FilmRow from '../components/FilmRow.astro';
 import HomeToday from '../components/HomeToday.astro';
 import NanpunLink from '../components/NanpunLink.astro';
 import BookCover from '../components/BookCover.astro';
@@ -28,7 +27,6 @@ import TodayLife from '../components/TodayLife.astro';
 import { artworkPath, gamePath, gamesPath, logPath, toolPath, toolsPath, thumbnailPath, mysteryPath, usoPath, storiesPath, storyPath } from '../lib/paths';
 import devlogSource from '../../docs/devlog.md?raw';
 import { formatLogDate, parseDevlog } from '../lib/devlog';
-import { kidsPath } from '../lib/kodomo';
 import { publishedTools, toolDate, toolGroups } from '../lib/tools';
 import { jstDay } from '../lib/dates';
 import { newestWorks, shortDate } from '../lib/recent';
@@ -119,8 +117,6 @@ const recent = newestWorks(
   3,
 );
 const chapters = await getCollection('chapters');
-const lifeYears = lifePeople.reduce((n, p) => n + p.data.years.length, 0);
-const lifeCountries = new Set(lifePeople.map((p) => p.data.country)).size;
 const workCount = countWorks({ games: games.length, stories: storyWorks, mysteries: allMysteries.length, artworks: allArtworks.length });
 /** What the newest run did, in its own plain words (the first line of 「3行でいうと」). */
 const doneLine = latestLog?.gist[0] ? firstSentence(latestLog.gist[0].replace(/\*\*|`/g, '')) : latestLog?.title;
@@ -159,10 +155,6 @@ const youLives = lifePeople.map((p) => ({
       </h1>
       <p class="top-lead">
         ゲームが{games.length}本、毎日かわる問題が{dailies.length}本。小説も絵もあります。登録なしで、すぐ遊べます。
-      </p>
-      <p class="top-cta">
-        <a class="btn" href={gamesPath(base)}>ゲームを全部見る</a>
-        <a class="btn btn-quiet" href={kidsPath(base)}>こどもと遊ぶ</a>
       </p>
     </div>
     <section class="you" data-you hidden aria-labelledby="you-head">
@@ -219,43 +211,84 @@ const youLives = lifePeople.map((p) => ({
     }
   </section>
 
-  <NanpunLink />
   <FavStrip games={games} />
-
-  <section class="home-section" id="games" aria-labelledby="home-games-title">
-    <div class="sec-head">
-      <h2 id="home-games-title">ゲーム</h2>
-      <span class="sec-count">はじめてなら、この{homeGames.length}本</span>
-      <a class="sec-more" href={gamesPath(base)}>{games.length}本のポスターを見る</a>
-    </div>
-    <PosterWall games={homeGames} row={homeHow} />
-  </section>
-
-  <HomeToday />
-  <HomeNew artworks={allArtworks.length} />
-
-  {
-    lifePeople.length > 0 && (
-      <section class="home-section home-lives" aria-labelledby="home-lives-title">
-        <div class="sec-head">
-          <h2 id="home-lives-title">いくつもの一生</h2>
-          <span class="sec-count">{lifeCountries}か国の架空の{lifePeople.length}人。いま{lifeYears}年ぶん</span>
-          <a class="sec-more" href={livesPath(base)}>みんなの一生を見る</a>
-        </div>
-        <TodayLife />
-        <h3 class="film-row-title">一生のムービー</h3>
-        <FilmRow />
-      </section>
-    )
-  }
-
-  <section class="home-section" aria-label="町の地図">
-    <MachiLink />
-  </section>
 
   <section class="since-last" data-since-last hidden aria-labelledby="since-last-title">
     <h2 id="since-last-title">前回来たときから増えたもの <span class="since-count"><span data-since-count></span>件</span></h2>
     <ul></ul>
+  </section>
+
+  {/* The five doors of the header, in the same order (src/lib/doors.ts). */}
+  <section class="home-section" id="games" aria-labelledby="home-games-title">
+    <div class="sec-head">
+      <h2 id="home-games-title">遊ぶ</h2>
+      <span class="sec-count">はじめてなら、この{homeGames.length}本</span>
+      <a class="sec-more" href={gamesPath(base)}>ゲーム{games.length}本を見る</a>
+    </div>
+    <PosterWall games={homeGames} row={homeHow} />
+  </section>
+
+  {
+    covers.length > 0 && (
+      <section class="home-section home-read" aria-labelledby="home-shelf-title">
+        <div class="sec-head">
+          <h2 id="home-shelf-title">読む</h2>
+          <span class="sec-count">小説、{lifePeople.length}人の一生、ミステリー</span>
+          <a class="sec-more" href={storiesPath(base)}>小説{storyWorks}作品を見る</a>
+        </div>
+        <ol class="books home-books">
+          {covers.map(({ id, title, info }) => (
+            <li>
+              <a class="book" href={storyPath(base, id)} data-new-id={`s:${id}`}>
+                <BookCover id={id} />
+                <span class="book-side">
+                  <span class="book-title-text">{titleParts(title).map((part) => <span class="nw">{part}</span>)}</span>
+                  <span class="book-info"><b>{info}</b></span>
+                  <span class="book-cap" data-mark-for={id}><span class="chip new-chip">新着</span></span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <div class="home-two">
+          <TodayLife />
+          {newestUso && <UsoLink item={newestUso} />}
+        </div>
+      </section>
+    )
+  }
+
+  <HomeNew artworks={allArtworks.length} />
+
+  <section class="home-section" aria-labelledby="home-tools-title">
+    <div class="sec-head">
+      <h2 id="home-tools-title">使う</h2>
+      <span class="sec-count">{toolGroup.title}使えるもの</span>
+      <a class="sec-more" href={toolsPath(base)}>ツール{tools.length}本を見る</a>
+    </div>
+    <ul class="home-tools">
+      {toolGroup.tools.slice(0, 4).map((tool) => (
+        <li>
+          <a href={toolPath(base, tool.slug)} data-new-id={`t:${tool.slug}`}>
+            <img {...pic(joinBase(base, `tools/thumbs/${tool.slug}.jpg`), 172, 260)} alt="" width="640" height="400" loading="lazy" decoding="async" />
+            <strong>{tool.title}</strong>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <HomeToday />
+
+  <section class="home-section" aria-labelledby="home-find-title">
+    <div class="sec-head">
+      <h2 id="home-find-title">まよったら</h2>
+      <a class="sec-more" href={joinBase(base, 'sagasu/')}>ことばでさがす</a>
+    </div>
+    <div class="home-two">
+      <NanpunLink />
+      <MachiLink />
+    </div>
   </section>
 
   {
@@ -332,51 +365,6 @@ const youLives = lifePeople.map((p) => ({
       </section>
     )
   }
-
-  {
-    covers.length > 0 && (
-      <section class="home-section" aria-labelledby="home-shelf-title">
-        <div class="sec-head">
-          <h2 id="home-shelf-title">読みもの</h2>
-          <span class="sec-count">小説が{storyWorks}作品と、ひとりで解くミステリー</span>
-          <a class="sec-more" href={storiesPath(base)}>本棚を見る</a>
-        </div>
-        <ol class="books home-books">
-          {covers.map(({ id, title, info }) => (
-            <li>
-              <a class="book" href={storyPath(base, id)} data-new-id={`s:${id}`}>
-                <BookCover id={id} />
-                <span class="book-side">
-                  <span class="book-title-text">{titleParts(title).map((part) => <span class="nw">{part}</span>)}</span>
-                  <span class="book-info"><b>{info}</b></span>
-                  <span class="book-cap" data-mark-for={id}><span class="chip new-chip">新着</span></span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ol>
-        {newestUso && <UsoLink item={newestUso} />}
-      </section>
-    )
-  }
-
-  <section class="home-section" aria-labelledby="home-tools-title">
-    <div class="sec-head">
-      <h2 id="home-tools-title">ツール</h2>
-      <span class="sec-count">{toolGroup.title}使えるもの</span>
-      <a class="sec-more" href={toolsPath(base)}>{tools.length}本を全部見る</a>
-    </div>
-    <ul class="home-tools">
-      {toolGroup.tools.map((tool) => (
-        <li>
-          <a href={toolPath(base, tool.slug)} data-new-id={`t:${tool.slug}`}>
-            <img {...pic(joinBase(base, `tools/thumbs/${tool.slug}.jpg`), 172, 260)} alt="" width="640" height="400" loading="lazy" decoding="async" />
-            <strong>{tool.title}</strong>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
 
   <ShelfMarks />
   <PledgeVotes />

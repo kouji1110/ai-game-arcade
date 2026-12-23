@@ -155,14 +155,9 @@
   }
 }
 
-/* Phones, once more (2026-12-23): a card that is one link needs one button, beside its label.
-   Who a life belongs to is told on its own page, and the promise is voted on in the log. */
+/* The promise is voted on in the log. */
 @media (max-width: 640px) {
-  .home-lives .tl-q,
-  .home-lives .tl-desc,
-  .home-lives .tl-go .btn-quiet,
   .ai-bet {
     display: none;
   }
 }
-

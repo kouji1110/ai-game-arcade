@@ -1,0 +1,186 @@
+/* The home page follows the doors of the header: 遊ぶ・読む・見る・使う・きょう, then まよったら. */
+.home-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.home-two > * {
+  min-width: 0;
+}
+
+.home-two > :is(.npn-link, .tl) {
+  margin: 0;
+}
+
+/* 今日の1人 as one of two cards: the portrait, the year, the way on. Who it is stands on their own page. */
+.home-read .tl {
+  display: grid;
+}
+
+.home-read .tl-day {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+}
+
+.home-read .tl-pic {
+  grid-row: 1 / 3;
+  align-self: center;
+  position: static;
+  width: auto;
+  max-width: none;
+  padding: 20px 0 20px 20px;
+}
+
+.home-read .tl-told {
+  padding: 22px 22px 0;
+}
+
+.home-read .tl-name {
+  margin-top: 8px;
+}
+
+.home-read .tl-name b {
+  font-size: clamp(2.5rem, 4vw, 3.5rem);
+}
+
+.home-read .tl-when {
+  min-height: 0;
+  margin-bottom: 10px;
+}
+
+.home-read .tl-lines p {
+  font-size: var(--fs-md);
+  line-height: 1.85;
+}
+
+.home-read .tl-side {
+  align-self: end;
+  padding: 14px 22px 22px;
+}
+
+.home-read .tl-go {
+  margin: 0;
+}
+
+.home-read :is(.tl-q, .tl-desc, .tl-go .btn-quiet) {
+  display: none;
+}
+
+/* まよったら: how long there is, or where to go. */
+.home-two .npn-link {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  padding: 28px;
+}
+
+.home-two .npn-link h3 {
+  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.1rem);
+}
+
+.home-two .npn-link p {
+  flex: none;
+}
+
+.home-two .machi-link-text {
+  padding: 24px;
+}
+
+.home-two .machi-link-text strong {
+  font-size: var(--fs-xl);
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+@media (max-width: 1000px) {
+  .home-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Phones: the picture and the name say enough on the way in; the words wait on the page itself. */
+@media (max-width: 640px) {
+  .home-two {
+    gap: 10px;
+  }
+
+  .top-copy .top-lead,
+  .home-books li:nth-child(n + 4),
+  .td li small,
+  .home-new i,
+  .home-two .machi-link-text > span:not(.machi-link-go),
+  .home-read .tl-lines p + p {
+    display: none;
+  }
+
+  .home-read .tl-label,
+  .home-read .tl-name,
+  .home-read .tl-when {
+    max-width: none;
+  }
+
+  .home-read .tl-pic {
+    align-self: start;
+    grid-row: 1;
+    padding: 16px 0 0 16px;
+  }
+
+  .home-read .tl-told {
+    padding: 16px 16px 0;
+  }
+
+  .home-read .tl-lines p {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+  }
+
+  .home-read .tl-side {
+    grid-column: 1 / -1;
+    padding: 14px 16px 16px;
+  }
+
+  .home-two .npn-link {
+    padding: 20px;
+  }
+
+  .home-two .machi-link {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .home-two .machi-link svg {
+    order: 1;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .home-two .machi-link-text {
+    padding: 18px;
+  }
+}
+
+/* The black band is the last thing: it runs on into the black footer. */
+main:has(> .ai) {
+  padding-bottom: 0;
+}
+
+main:has(> .ai) + .site-footer {
+  border-top: 1px solid #2a2c34;
+}
+
+/* The names of the doors, large enough to stop a thumb. */
+.big ~ .home-section .sec-head h2 {
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.6rem);
+}
+
+@media (max-width: 640px) {
+  .top {
+    padding-bottom: 0;
+  }
+
+  .top-title {
+    margin-bottom: 14px;
+  }
+}

@@ -43,6 +43,10 @@
   padding: 18px 20px 20px;
 }
 
+.home-new i {
+  font-style: normal;
+}
+
 .home-new b {
   display: flex;
   align-items: baseline;

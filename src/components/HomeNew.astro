@@ -24,7 +24,8 @@ const corners = [
 
 <section class="home-section home-new" aria-labelledby="home-new-title">
   <div class="sec-head">
-    <h2 id="home-new-title">見て、ためして、びっくりするもの</h2>
+    <h2 id="home-new-title">見る</h2>
+    <span class="sec-count">さわって、ためして、びっくりするもの</span>
   </div>
   <ul>
     {
@@ -34,7 +35,7 @@ const corners = [
             {c.pic ? <img {...pic(c.pic, 174, 280)} alt="" width="640" height="640" loading="lazy" decoding="async" /> : <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" set:html={c.svg} />}
             <span>
               <b>{c.title}<small class="num">{c.count}</small></b>
-              {c.say}
+              <i>{c.say}</i>
             </span>
           </a>
         </li>

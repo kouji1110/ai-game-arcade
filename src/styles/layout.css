@@ -451,9 +451,27 @@
   color: #a2a5b1;
 }
 
+/* Narrow screens: one line a door, its rooms beside it. */
 @media (max-width: 1000px) {
   .footer-doors {
-    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .footer-doors > div {
+    display: grid;
+    grid-template-columns: 5.5em minmax(0, 1fr);
+  }
+
+  .footer-doors p {
+    margin: 0;
+    line-height: 44px;
+  }
+
+  .footer-doors ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
   }
 }
 
