@@ -518,9 +518,9 @@ function begin(mode) {
   if (seen) return start(mode);
   openSheet(
     '<h2 id="sheetTitle">きまりは3つ</h2><ol class="how">' +
-    '<li><b>1</b><span>夕方の空と町のようすを見る</span></li>' +
+    '<li><b>1</b><span>夕方の空と町のようすを見る。<em>天気に関係ないしるし</em>もまじっている</span></li>' +
     '<li><b>2</b><span>あした降る確率を、0〜100%で言う</span></li>' +
-    '<li><b>3</b><span>当たれば高い点。<em>言い切って外す</em>と大きく減る</span></li>' +
+    '<li><b>3</b><span>当たれば高い点。<em>言い切って外す</em>と大きく減る。7日終わると、どのしるしが効いていたか分かる</span></li>' +
     '</ol><button class="go" id="sheetGo">はじめる</button>',
   );
   sheetGo = () => {

@@ -17,12 +17,19 @@
         <div class="poster-art" aria-hidden="true" id="art"></div>
         <div class="poster-menu">
           <button class="poster-btn main" id="start"><b>宴会場に入る</b><span>1人・5分くらい</span></button>
+          <div class="poster-row" id="places">
+            <span>場所</span>
+            <div class="poster-seg" role="group" aria-label="場所">
+              <button data-place-id="ryokan">山の旅館</button>
+              <button data-place-id="eki">雪の駅</button>
+            </div>
+          </div>
           <div class="poster-row" id="wants">
             <span>あなたは</span>
             <div class="poster-seg" role="group" aria-label="あなたの正体">
               <button data-want="any">おまかせ</button>
               <button data-want="human">人</button>
-              <button data-want="tanuki">たぬき</button>
+              <button data-want="tanuki" id="foe">たぬき</button>
             </div>
           </div>
           <div class="poster-row">

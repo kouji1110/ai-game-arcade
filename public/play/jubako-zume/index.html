@@ -372,7 +372,7 @@
         <h2 id="howTitle">きまりは3つ</h2>
         <ol class="how">
           <li><b>1</b><span>4×4の重箱に、おせちの札を1枚ずつ置く</span></li>
-          <li><b>2</b><span>縦や横の列で、数や色がそろうと点になる</span></li>
+          <li><b>2</b><span>縦と横の8列で、同じ数・つづきの数・同じ色がそろうと点。16マスうまったら終わりで、110点ならまずまず</span></li>
           <li><b>3</b><span>取り皿を使うと、1手に1回だけ札を入れかえられる</span></li>
         </ol>
         <div class="btns">
@@ -1649,12 +1649,12 @@
           }
         }
         if (tall) {
-          if (state === 'playing') txt(pick >= 0 ? 'もう一度タップで置く' : '仕切りをタップ、もう一度タップで置く', 210, H - 16, 16, C.sub, 'center', 'bold');
+          if (state === 'playing') txt(pick >= 0 ? 'もう一度タップで置く' : '空いたマスをタップ、もう一度タップで置く', 210, H - 16, 16, C.sub, 'center', 'bold');
           return;
         }
         btn('help', BTN_HELP.x, BTN_HELP.y, BTN_HELP.w, BTN_HELP.h, '得点表', { size: 22, onSoft: true });
         btn('sound', BTN_SND.x, BTN_SND.y, BTN_SND.w, BTN_SND.h, sound ? '音 ON' : '音 OFF', { size: 22, onSoft: true });
-        txt(pick >= 0 ? 'もう一度タップで置く・ほかの仕切りで選びなおし' : '空いた仕切りを選ぶ（指は2回タップで置く）', 360, 953, 16, C.sub, 'center', 'normal');
+        txt(pick >= 0 ? 'もう一度タップで置く・ほかのマスで選びなおし' : '空いたマスを選ぶ（指は2回タップで置く）', 360, 953, 16, C.sub, 'center', 'normal');
       }
       function drawHelp() {
         dimAll();

@@ -65,7 +65,7 @@
   text-overflow: ellipsis;
 }
 .bar-mid span {
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--sub);
   white-space: nowrap;
@@ -84,7 +84,7 @@
   font-variant-numeric: tabular-nums;
 }
 .miss {
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--sub);
   display: flex;
@@ -335,7 +335,7 @@
   height: 28px;
 }
 .tb .nm {
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 .tb.sel {
   background: var(--yel);
@@ -406,7 +406,7 @@
 .clues-head .legend {
   margin-left: auto;
   font-weight: 600;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 .clues {
   flex: 1;
@@ -565,7 +565,7 @@
   align-items: center;
   justify-content: center;
   gap: 0;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   line-height: 1.2;
   transition: transform 0.1s;
@@ -599,7 +599,7 @@
   transition: transform 0.1s, background 0.2s;
 }
 .decide small {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
 }
 .decide small:empty {

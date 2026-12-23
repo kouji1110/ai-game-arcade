@@ -270,3 +270,17 @@
     padding-right: 126px;
   }
 }
+
+/* 季節のものが1つだけのときは、横に長い1枚にする */
+.season:only-child {
+  grid-column: 1 / -1;
+}
+@media (min-width: 701px) {
+  .season:only-child {
+    grid-template: auto / minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  .season:only-child img {
+    height: 100%;
+    max-height: 300px;
+  }
+}

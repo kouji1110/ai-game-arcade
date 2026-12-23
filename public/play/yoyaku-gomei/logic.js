@@ -77,7 +77,7 @@ export const MINDS = [
   { talk: 0.7, vote: 0.6, loud: 0.8, bias: 0.3 },
 ];
 
-export function newGame({ seed = 1, want = 'any' } = {}) {
+export function newGame({ seed = 1, want = 'any', place = 'ryokan', minds = MINDS } = {}) {
   const rnd = rngOf(seed);
   const roles = shuffle(['tanuki', 'tanuki', 'nose', 'watch', 'plain', 'plain', 'plain'], rnd);
   if (want !== 'any') {
@@ -89,10 +89,10 @@ export function newGame({ seed = 1, want = 'any' } = {}) {
     }
   }
   const g = {
-    seed, rnd, roles, easy: roles[YOU] === 'tanuki', alive: Array(N).fill(true), day: 1, ev: [], log: [], mood: [],
+    seed, rnd, roles, place, minds, easy: roles[YOU] === 'tanuki', alive: Array(N).fill(true), day: 1, ev: [], log: [], mood: [],
     /** 鼻のきく人がかいだもの、番をした相手 */
     sniffed: [], watched: [], att: Array.from({ length: N }, () => []),
-    bias: MINDS.map((m) => Array.from({ length: N }, () => Math.exp((rnd() + rnd() - 1) * m.bias * 1.6))),
+    bias: minds.map((m) => Array.from({ length: N }, () => Math.exp((rnd() + rnd() - 1) * m.bias * 1.6))),
     fake: Array(N).fill(false), said: Array.from({ length: N }, () => new Set()), chat: Array(N).fill(false), cited: {}, over: null, how: Array(N).fill(''),
   };
   return g;
@@ -113,7 +113,7 @@ export function add(g, e) {
   e.day = g.day;
   g.ev.push(e);
   for (let i = 0; i < N; i++) {
-    const care = ['vote', 'wrong', 'right', 'spared', 'flip'].includes(e.k) ? MINDS[i].vote : MINDS[i].talk;
+    const care = ['vote', 'wrong', 'right', 'spared', 'flip'].includes(e.k) ? g.minds[i].vote : g.minds[i].talk;
     g.att[i][e.id] = HARD.has(e.k) || i === YOU || g.rnd() < care ? 1 : 0.2;
   }
   return e;
@@ -348,7 +348,7 @@ export function speak(g, i) {
 /** その日、話す順番 */
 export function order(g) {
   const cpu = living(g).filter((i) => i !== YOU);
-  const key = () => new Map(cpu.map((i) => [i, g.rnd() ** (1 / MINDS[i].loud)]));
+  const key = () => new Map(cpu.map((i) => [i, g.rnd() ** (1 / g.minds[i].loud)]));
   const round = () => { const k = key(); return cpu.toSorted((a, b) => k.get(b) - k.get(a)); };
   const one = round();
   const two = round();

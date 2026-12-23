@@ -301,6 +301,8 @@ h1 span { display: inline-block; }
   align-items: center;
   gap: 8px;
 }
+#done[aria-disabled='true'] { background: var(--soft); color: var(--sub); }
+.goal { margin: 8px 0 0; font-size: 16px; font-weight: 700; line-height: 1.6; }
 .row .btn { flex: 0 1 150px; padding: 8px 10px; white-space: nowrap; }
 .seg {
   display: flex;

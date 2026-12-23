@@ -1,16 +1,12 @@
 ---
 import { jstDayKey } from '../lib/artworks';
-import { joinBase, toolPath } from '../lib/paths';
+import { toolPath } from '../lib/paths';
 
 /** Things that are only right for a few weeks. The site is rebuilt many times a day, so the date is checked at build. */
 const base = import.meta.env.BASE_URL;
 const today = jstDayKey(new Date());
 const show = today >= '2026-12-01' && today <= '2027-01-07';
 const cards = [
-  {
-    href: joinBase(base, 'kane/'), img: 'kane.jpg', alt: '雪の夜の山寺。鐘つき堂の鐘と、つるした丸太',
-    title: 'みんなでつく除夜の鐘', text: '1回つくと、だれかの煩悩が1つ出てきます。手ばなすか、持っておくか。', go: '鐘をつく',
-  },
   {
     href: toolPath(base, 'nenga'), img: 'nenga.jpg', alt: '小さな羊が2027匹集まって、大きな1匹の羊になっている絵',
     title: '羊2027匹の年賀状', text: '赤いマフラーの羊が、1匹だけいます。この絵にもいます。', go: '年賀状を作る',

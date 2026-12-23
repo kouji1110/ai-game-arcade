@@ -1,0 +1,146 @@
+/* 除夜の鐘を、トップでつく (KaneBell.astro)。/kane/ と同じ夜の色で、明るい表示でも暗い表示でも同じ。 */
+.kh {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  margin-top: 24px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: #141a30;
+  color: #ffffff;
+}
+.kh-pic {
+  width: 100%;
+  height: 100%;
+  min-height: 250px;
+  position: relative;
+}
+.kh-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 28px 32px;
+  min-width: 0;
+}
+.kh h2 {
+  margin: 0;
+  font-size: clamp(1.375rem, 2.6vw, 2.25rem);
+  line-height: 1.25;
+}
+.kh p {
+  margin: 0;
+  word-break: auto-phrase;
+  text-wrap: pretty;
+}
+.kh-line {
+  font-size: var(--fs-base);
+  color: #cdd4ea;
+}
+.kh-want {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  line-height: 1.4;
+}
+.kh-btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.kh .kh-let {
+  background: #ffffff;
+  color: #0f1014;
+}
+.kh .kh-stay {
+  background: #3a4872;
+  color: #ffffff;
+}
+.kh .btn-hi,
+.kh .btn-hi:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+.kh [hidden] {
+  display: none;
+}
+.kh-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: var(--fs-md);
+}
+.kh-bell {
+  transform-origin: 1042px 250px;
+}
+.kh-rings {
+  opacity: 0;
+}
+.kh-rings circle {
+  transform-origin: 1042px 400px;
+}
+.kh.hit .kh-log {
+  animation: kh-log 1.6s ease-in-out;
+}
+.kh.hit .kh-bell {
+  animation: kh-bell 2.6s 0.42s ease-out;
+}
+.kh.hit .kh-rings {
+  opacity: 1;
+}
+.kh.hit .kh-rings circle {
+  opacity: 0;
+  animation: kh-ring 1.8s 0.42s ease-out;
+}
+.kh.hit .kh-rings circle + circle {
+  animation-delay: 0.8s;
+}
+@keyframes kh-log {
+  0% { transform: none; }
+  16% { transform: translateX(-34px); }
+  26% { transform: none; }
+  55% { transform: translateX(-20px); }
+  100% { transform: none; }
+}
+@keyframes kh-bell {
+  12% { transform: rotate(-3deg); }
+  34% { transform: rotate(2.2deg); }
+  58% { transform: rotate(-1.2deg); }
+  80% { transform: rotate(0.5deg); }
+}
+@keyframes kh-ring {
+  from { opacity: 0.8; transform: scale(0.7); }
+  to { opacity: 0; transform: scale(2.6); }
+}
+@media (max-width: 640px) {
+  .kh {
+    grid-template-columns: 104px minmax(0, 1fr);
+    margin-top: 16px;
+  }
+  .kh-pic {
+    min-height: 170px;
+  }
+  .kh-text {
+    gap: 6px;
+    padding: 16px 14px 14px;
+  }
+  .kh-line {
+    font-size: var(--fs-sm);
+    line-height: 1.55;
+  }
+  .kh-want {
+    font-size: var(--fs-lg);
+  }
+  .kh-btns .btn {
+    padding-inline: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kh.hit * {
+    animation: none !important;
+  }
+}
