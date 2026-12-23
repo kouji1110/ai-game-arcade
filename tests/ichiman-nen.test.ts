@@ -7,7 +7,7 @@ import { LIMIT, bodyOf, boxOf, gaitLength, inherit, miscopy, random } from '../p
 import { icon } from '../public/play/ichiman-nen/icons.js';
 import { MAX_STROKES } from '../public/play/ichiman-nen/rig.js';
 import { SAMPLE, STARTERS } from '../public/play/ichiman-nen/sample.js';
-import { trial } from '../public/play/ichiman-nen/sim.js';
+import { createSim, trial } from '../public/play/ichiman-nen/sim.js';
 import { bands } from '../public/play/ichiman-nen/tree.js';
 import { EVENTS, HOMES, START, newIsland, placeOf } from '../public/play/ichiman-nen/world.js';
 
@@ -92,7 +92,7 @@ describe('島', () => {
 
   it('survives every event, even the stone from the sky', { timeout: 60_000 }, () => {
     const engine = createEngine();
-    let snap = engine.start({ ancestor: DOG, seed: 8 })!;
+    let snap = engine.start({ ancestor: DOG, guest: null, seed: 8 })!;
     for (const e of EVENTS) {
       snap = engine.happen({ id: e.id });
       expect(snap.folk.length, e.id).toBeGreaterThan(0);
@@ -108,12 +108,40 @@ describe('島', () => {
   });
 });
 
+describe('吹きあげ谷', () => {
+  const place = placeOf('tani', newIsland());
+  const wing = bodyOf([{ pts: [[-150, -6], [0, -12], [150, -6]], h: 0, s: 1, l: 0.5 }]);
+  const ball = bodyOf(found(STARTERS[0], CRAYONS).strokes);
+  it('holds up what is light and flat, lets a heavy ball fall, and lets nobody fly out of the picture', () => {
+    const still = (rig: unknown) => Array(gaitLength(rig)).fill(0);
+    expect(trial(wing, still(wing), place, 4, START.tani).loft).toBeGreaterThan(0.9);
+    expect(trial(ball, still(ball), place, 4, START.tani).loft).toBeLessThan(0.6);
+    const sim = createSim(wing, still(wing), place, { at: START.tani });
+    for (let i = 0; i < 60 * 25; i++) sim.step();
+    expect(sim.ok()).toBe(true);
+    expect(sim.middle()).toBeGreaterThan(-760);
+  });
+});
+
+describe('2ひきの島', () => {
+  it('keeps the two families apart, and knows whose descendant everybody is', { timeout: 60_000 }, () => {
+    const engine = createEngine();
+    let snap = engine.start({ ancestor: DOG, guest: { ...found(STARTERS[3], CRAYONS), name: 'くも' }, seed: 5 })!;
+    expect(snap.lines[0]!.text).toContain('「いぬ」と「くも」');
+    for (let i = 0; i < 12; i++) snap = engine.age();
+    for (const q of snap.folk as { id: number; kind: number }[]) {
+      const line = engine.line({ id: q.id }) as { kind: number }[];
+      expect(snap.kinds[q.kind].root).toBe(line[0]!.kind);
+    }
+  });
+});
+
 describe('図鑑とはじめの画面', () => {
-  it('has 24 different finds', () => {
-    expect(new Set(FINDS.map((f: { id: string }) => f.id)).size).toBe(24);
+  it('has 30 different finds', () => {
+    expect(new Set(FINDS.map((f: { id: string }) => f.id)).size).toBe(30);
   });
   it('shows a real family whose gaits still fit their bodies (node scripts/ichiman-sample.mjs)', () => {
-    expect(SAMPLE.map((line: unknown[]) => line.length)).toEqual([13, 13, 13]);
+    expect(SAMPLE.map((line: unknown[]) => line.length)).toEqual([13, 13, 13, 13]);
     for (const q of SAMPLE.flat()) expect(q.gait).toHaveLength(gaitLength(bodyOf(q.strokes)));
   });
 });

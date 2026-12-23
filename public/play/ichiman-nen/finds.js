@@ -1,4 +1,4 @@
-/* 図鑑の24ます。どれも、起こそうとして起こせるものではない。test は、見つかった子か、true を返す。 */
+/* 図鑑の30ます。どれも、起こそうとして起こせるものではない。test は、見つかった子か、true を返す。 */
 import { isRing } from './genome.js';
 import { HOMES, LAND } from './world.js';
 
@@ -10,7 +10,10 @@ export const FINDS = [
   { id: 'umi', name: '海へ', note: '海で暮らす子が、5ひきをこえる', test: (w) => w.folk.filter((c) => c.home === 'umi').length >= 5 && w.folk.find((c) => c.home === 'umi') },
   { id: 'iwa', name: '岩山へ', note: '岩山で暮らす子が、5ひきをこえる', test: (w) => w.folk.filter((c) => c.home === 'iwa').length >= 5 && w.folk.find((c) => c.home === 'iwa') },
   { id: 'ana', name: '洞くつへ', note: '洞くつで暮らす子が、5ひきをこえる', test: (w) => w.folk.filter((c) => c.home === 'ana').length >= 5 && w.folk.find((c) => c.home === 'ana') },
-  { id: 'zenbu', name: '島は、いっぱい', note: '5つの場所ぜんぶに、だれかがいる', test: (w) => HOMES.every((h) => w.folk.some((c) => c.home === h)) },
+  { id: 'tani', name: '谷へ', note: '吹きあげ谷で暮らす子が、5ひきをこえる', test: (w) => w.folk.filter((c) => c.home === 'tani').length >= 5 && w.folk.find((c) => c.home === 'tani') },
+  { id: 'tobu', name: '空へ', note: '地面にさわらず、1秒に1.2mより速く', test: one((c) => c.home === 'tani' && c.loft > 0.9 && c.v > 1.2) },
+  { id: 'hane', name: '羽のように', note: '重さが、6kgより軽い', test: one((c) => c.mass < 6) },
+  { id: 'zenbu', name: '島は、いっぱい', note: '6つの場所ぜんぶに、だれかがいる', test: (w) => HOMES.every((h) => w.folk.some((c) => c.home === h)) },
   { id: 'oyogi', name: '泳ぎの名人', note: '海を、1秒に1.2mより速く', test: one((c) => c.home === 'umi' && c.v > 1.2) },
   { id: 'hayai', name: '風のような子', note: '陸を、1秒に3mより速く', test: one((c) => c.home !== 'umi' && c.v > 3) },
   { id: 'nobori', name: '山のぼり', note: '岩山を、1秒に0.8mより速く', test: one((c) => c.home === 'iwa' && c.v > 0.8) },
@@ -30,5 +33,8 @@ export const FINDS = [
   { id: 'nagaiki', name: '生きた化石', note: '5000年、おなじ種類のまま', test: (w) => { const k = alive(w).find((q) => w.gen - q.born >= 50); return k && { kind: k.id }; } },
   { id: 'modori', name: '海から、帰る', note: '海の子の子孫が、また陸へ', test: (w) => w.folk.find((c) => { if (c.home === 'umi') return false; let wet = 0; for (let q = w.book.get(c.id), i = 0; q && i < 60; q = w.book.get(q.mom), i++) if (q.home === 'umi') wet++; return wet >= 5; }) },
   { id: 'girigiri', name: 'ぎりぎり', note: '14ひきまでへって、50ぴきまでもどる', test: (w) => { const low = w.history.findIndex((h) => h.gen > 3 && h.n <= 14); return low >= 0 && w.folk.length >= 50; } },
+  { id: 'futari', name: 'なかよく、とは言えない', note: '2ひき放した島で、5000年、どちらの子孫もいる', test: (w) => w.kinds[1]?.root === 1 && w.gen >= 50 && [0, 1].every((r) => w.kinds.some((k) => k.root === r && k.alive)) },
+  { id: 'kachi', name: 'のこったほう', note: '2ひき放した島で、かたほうの子孫だけになる', test: (w) => w.kinds[1]?.root === 1 && [0, 1].some((r) => !w.kinds.some((k) => k.root === r && k.alive)) },
+  { id: 'samusa', name: '寒さに、なれる', note: 'いちばん寒い島で、60ぴきをこえる', test: (w, isle) => isle.cold >= 2 && w.folk.length > 60 },
   { id: 'ichiman', name: '1万年', note: '1万年、だれかが生きのびた', test: (w) => w.gen >= 100 && w.folk.length > 0 },
 ];

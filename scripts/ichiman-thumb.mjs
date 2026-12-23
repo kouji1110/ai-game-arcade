@@ -27,7 +27,7 @@ const shoot = (w, h, floor, spots, letters) => page.evaluate(async ([w, h, floor
   c.fillRect(0, floor, w, h);
   const line = SAMPLE[0];
   spots.forEach(([n, x, size]) => {
-    portrait(c, { ...line[n], id: `t${n}` }, x, floor + 10, size, false, 2);
+    portrait(c, { ...line[n], id: `t${n}` }, x, floor + 10, size, 2);
     c.fillStyle = '#ffffff';
     c.textAlign = 'center';
     c.font = `900 ${letters}px 'Hiragino Sans','Noto Sans JP',sans-serif`;

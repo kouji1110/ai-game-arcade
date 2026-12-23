@@ -53,6 +53,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
 #meter, #marchMeter { position: relative; z-index: 1; padding: 4px 6px 0; pointer-events: none; }
 #meter b, #marchMeter b { display: block; font-size: clamp(44px, 14.5vmin, 92px); line-height: 1.02; font-weight: 900; font-variant-numeric: tabular-nums; }
 #meter span, #marchMeter span { display: block; margin-top: 4px; font-size: 15px; line-height: 1.5; font-weight: 800; }
+#meter span { white-space: pre-line; }
+#meter.is-night { color: #fff; }
+#movie { width: 100%; max-height: 52vh; border-radius: 18px; background: var(--ink); }
+#marchDeck .btn { padding: 6px 6px; font-size: 14px; }
 #deck, #marchDeck { position: relative; z-index: 1; margin: auto -12px calc(-1 * max(12px, env(safe-area-inset-bottom, 0px))); padding: 12px 12px max(12px, env(safe-area-inset-bottom, 0px)); display: grid; gap: 10px; background: var(--paper); border-radius: 24px 24px 0 0; }
 #newsRow { display: flex; align-items: center; gap: 8px; min-width: 0; }
 #see { flex: none; font-size: 14px; min-height: 44px; }
@@ -61,7 +65,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
 #newsText { font-size: 15px; line-height: 1.5; font-weight: 800; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 #stripBox { position: relative; height: 62px; border-radius: 14px; overflow: hidden; }
 #strip { width: 100%; height: 100%; display: block; }
-#places { position: absolute; inset: 0; display: grid; grid-template-columns: 17fr 17fr 17fr 16fr 18fr; }
+#places { position: absolute; inset: 0; display: grid; grid-template-columns: 17fr 17fr 17fr 16fr 18fr 19fr; }
 #places button { display: flex; align-items: flex-start; justify-content: center; padding-top: 5px; font-size: 13px; line-height: 1.2; font-weight: 800; }
 #tools .btn { flex: 1; padding: 6px 4px; }
 #deck .btn:not(.main), #marchDeck .btn:not(.main) { background: #e6eeea; }
@@ -74,7 +78,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
 /* 家系図 */
 #app[data-screen='tree'] #tree, #app[data-screen='end'] #end { display: flex; flex-direction: column; gap: 8px; background: var(--paper); }
 #treeBox { flex: 1; min-height: 0; overflow: auto; margin: 0 -12px -12px; }
-#treeView { display: block; cursor: pointer; }
+#treeBox { display: flex; align-items: flex-start; }
+#treeAxis { flex: none; position: sticky; left: 0; background: var(--paper); }
+#treeView { flex: none; display: block; cursor: pointer; }
 .hint { font-size: 13px; line-height: 1.35; font-weight: 700; color: #55606b; text-align: right; max-width: 17em; }
 
 /* 記録 */
@@ -159,3 +165,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
   #portrait { height: 140px; }
   #card { gap: 9px; }
 }
+
+/* いっしょに放す子 */
+.rivals { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: -18px; padding-inline: 18px; }
+.rivals button { flex: none; width: 92px; border-radius: 16px; background: #e6eeea; padding: 6px 4px 9px; font-size: 13px; line-height: 1.25; font-weight: 800; min-height: 96px; }
+.rivals button[aria-pressed='true'] { background: var(--hi); }
+.rivals canvas { width: 100%; height: 56px; display: block; }

@@ -71,7 +71,7 @@
         <div id="marchDeck">
           <canvas id="film" aria-hidden="true"></canvas>
           <input type="range" id="marchRange" min="0" max="100" value="0" aria-label="何年の先祖か" />
-          <div class="row two"><button class="btn main" id="marchPlay">とめる</button><button class="btn" id="marchAgain">はじめから</button></div>
+          <div class="row two"><button class="btn main" id="marchPlay">とめる</button><button class="btn" id="marchAgain">はじめから</button><button class="btn" id="marchFilm">動画にする</button></div>
         </div>
       </main>
 
@@ -81,7 +81,7 @@
           <strong>家系図</strong>
           <span class="hint">帯の太さは、数。押すと、その種類のこと</span>
         </header>
-        <div id="treeBox" tabindex="0"><canvas id="treeView"></canvas></div>
+        <div id="treeBox" tabindex="0"><canvas id="treeAxis" aria-hidden="true"></canvas><canvas id="treeView"></canvas></div>
       </main>
 
       <main id="end" aria-label="1万年の記録">

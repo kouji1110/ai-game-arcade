@@ -18,9 +18,9 @@ export function createEngine() {
     return { gen: world.gen, folk, gone, lines, isle: world.isle, kinds: world.kinds, finds: world.finds, past: world.history.at(-1), births: world.births, kills: world.kills };
   }
   return {
-    start({ ancestor, seed }) {
+    start({ ancestor, guest, seed }) {
       known.clear();
-      island = createIsland(ancestor, seed);
+      island = createIsland(ancestor, seed, guest || null);
       return island.begin() ? report() : null;
     },
     restore({ data }) {

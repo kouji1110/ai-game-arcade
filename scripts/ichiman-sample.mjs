@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Usage: node scripts/ichiman-sample.mjs   (約1分。そのあと scripts/ichiman-thumb.mjs)
-// 「らくがきの、1万年後」のはじめの画面で歩く先祖たち（本当に1万年まわした3本の家系）と、
+// Usage: node scripts/ichiman-sample.mjs   (約30秒。そのあと scripts/ichiman-thumb.mjs)
+// 「らくがきの、1万年後」のはじめの画面で歩く先祖たち（本当に1万年まわした家系）と、
 // 「おまかせ」の絵を public/play/ichiman-nen/sample.js に書く。体や計算を変えたら、もう一度走らせる。
-import { existsSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 
 const dir = new URL('../public/play/ichiman-nen/', import.meta.url);
 const out = new URL('sample.js', dir);
@@ -20,22 +20,24 @@ const STARTERS = [
   [ring(4, 150, 196, 74, 40), line(4, [214, 176], [252, 90]), ring(4, 262, 74, 26, 20), line(0, [110, 226], [104, 262]), line(0, [186, 226], [192, 262])],
   [ring(2, 180, 160, 74, 44), line(2, [106, 160], [58, 118]), line(2, [106, 164], [60, 206]), line(0, [196, 202], [190, 262])],
 ];
-/** 見せる家系: [おまかせの何番か, 島の種]。本当に出てきた中から、形の変わりかたで選んだ。 */
-const FAMILIES = [[0, 10], [1, 11], [1, 9]];
-if (!existsSync(out)) writeFileSync(out, `export const STARTERS = ${JSON.stringify(STARTERS)};\nexport const SAMPLE = [];\n`);
-const [{ createIsland, found }, { CRAYONS }] = await Promise.all(['evolve.js', 'draw.js'].map(load));
+/**
+ * 見せる家系。どれも、島を1万年まわして本当に出てきたもの。
+ * keep は、いまの sample.js のその番号をそのまま残す（公開した日の計算で出た2本。同じ種では、もう出てこない）。
+ */
+const FAMILIES = [{ keep: 0 }, { starter: 1, seed: 25, home: 'tani' }, { keep: 1 }, { starter: 4, seed: 28, home: 'tani' }];
+const [{ createIsland, found }, { CRAYONS }, now] = await Promise.all(['evolve.js', 'draw.js', 'sample.js'].map(load));
 const STEPS = 13;
-const sample = FAMILIES.map(([starter, seed]) => {
+const sample = FAMILIES.map(({ keep, starter, seed, home }) => {
+  if (keep !== undefined) return now.SAMPLE.filter((line) => line[line.length - 1].home !== 'tani')[keep].map((q) => ({ ...q, home: q.home ?? 'hara' }));
   const isle = createIsland({ ...found(STARTERS[starter], CRAYONS), name: 'x' }, seed);
   isle.begin();
   while (isle.world.gen < 100) isle.age();
   const { world } = isle;
-  const land = world.folk.filter((c) => c.home === 'hara' || c.home === 'mori');
-  const best = (land.length ? land : world.folk).sort((a, b) => b.v - a.v)[0];
+  const best = world.folk.filter((c) => c.home === home && (home !== 'tani' || c.loft > 0.9)).sort((a, b) => b.v - a.v)[0];
   const all = [];
   for (let c = world.book.get(best.id); c; c = world.book.get(c.mom)) all.unshift(c);
   console.log('seed', seed, 'line', all.length, 'v', best.v.toFixed(1), 'kinds', world.kinds.filter((k) => k.known).length);
-  const pick = [...new Set(Array.from({ length: STEPS }, (_, n) => all[Math.round((n * (all.length - 1)) / (STEPS - 1))]))].map((c) => ({ gen: c.gen, strokes: c.strokes, gait: c.gait, fang: c.fang }));
+  const pick = [...new Set(Array.from({ length: STEPS }, (_, n) => all[Math.round((n * (all.length - 1)) / (STEPS - 1))]))].map((c) => ({ gen: c.gen, home: c.home, strokes: c.strokes, gait: c.gait, fang: c.fang }));
   pick[pick.length - 1].gen = 100;
   return pick;
 });

@@ -6,7 +6,7 @@ import { bodyOf, gaitLength, isRing, random } from './genome.js';
 import { icon } from './icons.js';
 import { MAX_STROKES, PAPER, lengthOf } from './rig.js';
 import { STARTERS } from './sample.js';
-import { PAINT, backdrop, behind, birds, front, land, strip } from './scene.js';
+import { PAINT, backdrop, behind, birds, dusk, front, gusts, land, nightOf, strip } from './scene.js';
 import { FPS, createSim } from './sim.js';
 import { drawTree, forget, portrait, poster } from './tree.js';
 import { closing, nearName, remark, whyOf, yearOf } from './words.js';
@@ -273,18 +273,50 @@ $('toIsland').onclick = () => {
   if (!bodyOf(first.strokes, first.face)) return;
   ready(first);
 };
+/** いっしょに放せる子: とどいたたまご、前の島の子孫、おまかせ。 */
+function rivals() {
+  const list = [];
+  if (partner) list.push({ ...partner, tag: 'たまご' });
+  for (const p of save.past.slice().reverse()) for (const q of p.folk.slice(0, 2)) {
+    if (list.length < 7 && !list.some((o) => o.name === q.name)) list.push({ name: q.name, strokes: q.strokes, face: !!q.face, gait: null });
+  }
+  const names = ['まんまる', 'いぬっぽい', 'にょろり', 'くもあし', 'ひとがた', 'いすのあし', 'くびなが', 'さかな'];
+  for (let i = 0; list.length < 8 && i < 4; i++) {
+    const k = (lent + i * 3) % STARTERS.length;
+    list.push({ ...found(STARTERS[k], CRAYONS), name: names[k] });
+  }
+  return list.filter((q) => bodyOf(q.strokes, q.face));
+}
 /** 名前をつけて、放す。 */
 function ready(first) {
+  const others = rivals();
+  let guest = partner ? others[0] : null;
   const go = () => {
     const name = ($('nm').value.trim() || 'はじめのこ').slice(0, 10);
     closeSheet();
-    begin({ ...first, name });
+    partner = null;
+    begin({ ...first, name }, guest && { ...guest, name: guest.name === name ? `${guest.name.slice(0, 8)}・客` : guest.name });
   };
   sheet(`<h2 id="cardTitle">この子の名前は？</h2><canvas id="portrait"></canvas>
     <label class="field">なまえ<input id="nm" maxlength="10" autocomplete="off" enterkeyhint="done" placeholder="はじめのこ" value="${esc(first.name || '')}" /></label>
-    <p>${read('run') ? '前の島の「つづき」は、なくなります。' : 'ここから先、あなたにできるのは、1000年に1度、島に何かを起こすことだけです。'}</p>
+    <div class="field">もう1ぴき、いっしょに放す？<div class="rivals" role="group" aria-label="いっしょに放す子"><button data-r="-1">なし</button>${others.map((q, i) => `<button data-r="${i}"><canvas></canvas>${esc(q.name)}</button>`).join('')}</div></div>
+    ${read('run') ? '<p>前の島の「つづき」は、なくなります。</p>' : ''}
     <button class="btn main big" id="release">島に放す</button><button class="btn" data-close>まだ</button>`);
   walker($('portrait'), { ...first, gait: null }, 'hara');
+  const mark = () => $('card').querySelectorAll('[data-r]').forEach((b) => b.setAttribute('aria-pressed', String((others[b.dataset.r] ?? null) === guest)));
+  $('card').querySelectorAll('[data-r]').forEach((b) => {
+    const q = others[b.dataset.r];
+    if (q) {
+      const { c, w, h } = fit(b.querySelector('canvas'));
+      portrait(c, q, w / 2, h - 3, Math.min(w, h) - 2, 1);
+    }
+    b.onclick = () => {
+      guest = q ?? null;
+      mark();
+      tone(SCALE[(Number(b.dataset.r) + 1) % 9], 0, 0.12);
+    };
+  });
+  mark();
   $('release').onclick = go;
   $('nm').onkeydown = (e) => e.key === 'Enter' && !e.isComposing && go();
 }
@@ -301,12 +333,12 @@ let camTo = null;
 let hold = false; // できごとをえらんでいるあいだ
 const PACE = () => (fast ? 0.55 : 2.5);
 
-async function begin(first) {
+async function begin(first, guest = null) {
   connect();
   show('island');
-  reset(first);
+  reset(first, guest);
   $('newsText').textContent = '島まで、泳がせています…';
-  const snap = await ask('start', { ancestor: { strokes: first.strokes, gait: first.gait || null, fang: 0, face: first.face, name: first.name }, seed: 1 + Math.floor(Math.random() * 1e9) });
+  const snap = await ask('start', { ancestor: { strokes: first.strokes, gait: first.gait || null, fang: 0, face: first.face, name: first.name }, guest: guest && { strokes: guest.strokes, gait: guest.gait || null, face: guest.face, name: guest.name }, seed: 1 + Math.floor(Math.random() * 1e9) });
   if (!snap) {
     show('draw');
     $('tip').textContent = 'この絵は、島では立てませんでした。線の形を変えてみてください。';
@@ -316,8 +348,8 @@ async function begin(first) {
   apply(snap);
   chime([0, 2, 4, 5]);
 }
-function reset(first) {
-  isl = { first, name: first.name, face: first.face, gen: 0, folk: new Map(), kinds: [], lines: [], isle: newIsland(), goal: AGES, used: [], finds: {}, history: [], kills: 0, births: 0, fresh: [] };
+function reset(first, guest = null) {
+  isl = { first, guest, name: first.name, gen: 0, folk: new Map(), kinds: [], lines: [], isle: newIsland(), goal: AGES, used: [], finds: {}, history: [], kills: 0, births: 0, fresh: [] };
   actors.clear();
   forget();
   $('see').hidden = true;
@@ -327,6 +359,7 @@ function reset(first) {
   playing = true;
   timer = 0;
   [cam, camTo] = [2400, null];
+  for (const t of ['0', '1']) $('count').dataset[`n${t}`] = '';
   $('news').disabled = false;
   $('newsYear').textContent = '';
   buttons();
@@ -339,9 +372,9 @@ function buttons() {
 
 /* 島にいる子。体は、ほんとうに計算して動かす */
 const actors = new Map();
-const span = (home) => (home === 'umi' ? [120, 1480] : home === 'iwa' ? [6740, 8420] : home === 'ana' ? [5010, 6620] : [LAND[home].x0 + 90, LAND[home].x1 - 90]);
+const span = (home) => (home === 'umi' ? [120, 1480] : home === 'tani' ? [8700, 10110] : home === 'iwa' ? [6740, 8420] : home === 'ana' ? [5010, 6620] : [LAND[home].x0 + 90, LAND[home].x1 - 90]);
 function enter(q, near) {
-  const rig = bodyOf(q.strokes, isl.face);
+  const rig = bodyOf(q.strokes, q.face);
   if (!rig || gaitLength(rig) !== q.gait.length) return;
   const [a, b] = span(q.home);
   const mom = near && actors.get(q.mom);
@@ -355,7 +388,7 @@ function turn(one, dir) {
   const [a, b] = span(one.q.home);
   one.flip = -1;
   one.still = 0;
-  one.sim = createSim(one.rig, one.q.gait, placeOf(one.q.home, isl.isle), { at: clamp(one.sim.where(), a, b), dir, warm: one.sim.t });
+  one.sim = createSim(one.rig, one.q.gait, placeOf(one.q.home, isl.isle), { at: clamp(one.sim.where(), a, b), dir, warm: one.sim.t, ...((one.q.home === 'tani' || one.q.home === 'umi') && { high: one.sim.middle() }) });
 }
 
 function apply(snap) {
@@ -393,13 +426,18 @@ function apply(snap) {
   $('year').textContent = yearOf(isl.gen);
   const kinds = isl.kinds.filter((k) => k.known && k.alive).length;
   $('count').textContent = `${count(isl.folk.size)}・${kinds}種類`;
+  if (isl.kinds[1]?.root === 1) {
+    const n = [0, 0];
+    for (const q of isl.folk.values()) n[isl.kinds[q.kind].root]++;
+    $('count').textContent += `\n「${isl.kinds[0].name}」の子孫 ${n[0]}\n「${isl.kinds[1].name}」の子孫 ${n[1]}`;
+  }
   // 鳴る音は、数と世代から
   if (isl.gen && !fast) tone(SCALE[(isl.gen * 2) % 5] / 2, 0, 0.5, 'sine', 0.05);
   if (isl.gen && isl.gen % 10 === 0) store();
 }
 /** いちばん言いたいことを1つ、下の帯に。 */
 function tell(lines) {
-  const order = ['start', 'event', 'land', 'find', 'kind', 'lost'];
+  const order = ['start', 'end', 'event', 'land', 'find', 'kind', 'lost'];
   const top = lines.slice().sort((a, b) => Number(!!b.big) - Number(!!a.big) || order.indexOf(a.type) - order.indexOf(b.type))[0];
   if (!top) return;
   $('newsYear').textContent = `${yearOf(top.gen)}　年表を見る`;
@@ -418,7 +456,7 @@ async function store() {
   if (isl && mine !== isl) return;
   // 計算は、画面より1世代だけ先に進んでいることがある
   const lines = ahead && data.world.gen > mine.gen ? [...mine.lines, ...ahead.lines] : mine.lines;
-  write('run', { v: 1, name: mine.name, gen: data.world.gen, goal: mine.goal, first: mine.first, lines, used: mine.used, asked: mine.asked, data });
+  write('run', { v: 1, name: mine.name, gen: data.world.gen, goal: mine.goal, first: mine.first, guest: mine.guest, lines, used: mine.used, asked: mine.asked, data });
   if (screen === 'title') refreshTitle();
 }
 $('goOn').onclick = async () => {
@@ -426,7 +464,7 @@ $('goOn').onclick = async () => {
   if (!run || !okStrokes(run.first?.strokes)) return write('run', null), refreshTitle();
   connect();
   show('island');
-  reset(run.first);
+  reset(run.first, run.guest || null);
   Object.assign(isl, { goal: run.goal || AGES, used: run.used || [], asked: run.asked, lines: run.lines || [] });
   try {
     const snap = await ask('restore', { data: run.data });
@@ -511,7 +549,7 @@ function choose() {
 }
 /** できごとの起きた場所を見せる。 */
 function look(id) {
-  const where = { takaku: 4200, hikuku: 4200, uminosachi: 900, hideri: 2600, kusa: 2600, rakuban: 5700, kinoko: 5700, jishin: 7300 }[id];
+  const where = { takaku: 4200, hikuku: 4200, uminosachi: 900, hideri: 2600, kusa: 2600, rakuban: 5700, kinoko: 5700, jishin: 7300, kaze: 9300 }[id];
   if (where) camTo = where;
 }
 
@@ -526,7 +564,10 @@ const viewOf = (w, h) => {
 let level = 0;
 const levelAt = (x) => {
   let sum = 0;
-  for (let i = -2; i <= 2; i++) sum += Math.min(200, ground(clamp(x + i * 130, 0, 8400), isl.isle));
+  for (let i = -2; i <= 2; i++) {
+    const at = clamp(x + i * 130, 0, WIDE);
+    sum += at > 8560 ? 70 : Math.min(200, ground(at, isl.isle));
+  }
   return sum / 5;
 };
 function paintIsland(dt, time) {
@@ -541,19 +582,23 @@ function paintIsland(dt, time) {
   level += (levelAt(cam) - level) * Math.min(1, dt * 5);
   const y1 = level + (h - base) / k + 20;
   const view = { x0: cam - half, x1: cam + half, y1, isle: isl.isle };
-  backdrop(c, w, h, isl.isle, cam * k, time, base - level * k);
+  const night = calm.matches ? 0 : nightOf(time - (isl.dawn ??= time));
+  backdrop(c, w, h, isl.isle, cam * k, time, base - level * k, night);
   c.save();
   c.translate(w / 2, base);
   c.scale(k, k);
   c.translate(-cam, -level);
   behind(c, view, time);
   birds(c, view, time);
+  gusts(c, view, time);
   // 洞くつの岩は、地面といっしょに先に描き、生きものはその手前に
   land(c, view, time);
   const seen = [...actors.values()].filter((o) => Math.abs(o.sim.where() - cam) < half + 220);
   for (const o of seen.sort((a, b) => a.lane - b.lane || a.q.id - b.q.id)) paintOne(c, o, time);
   front(c, view, time);
   c.restore();
+  dusk(c, w, h - $('deck').offsetHeight, night, time);
+  $('meter').classList.toggle('is-night', night > 0.45);
   if (isl.flash > 0) {
     isl.flash -= dt * 0.7;
     c.fillStyle = `rgb(255 255 255 / ${clamp(isl.flash, 0, 1)})`;
@@ -569,7 +614,7 @@ function paintOne(c, o, time) {
   const { sim } = o;
   c.save();
   // 奥から手前へ、4つの列
-  c.translate(sim.at, o.q.home === 'umi' ? 0 : o.lane * 9);
+  c.translate(sim.at, o.q.home === 'umi' || o.q.home === 'tani' ? 0 : o.lane * 9);
   c.scale(sim.dir, 1);
   const x = sim.center();
   const foot = ground(sim.where(), isl.isle);
@@ -725,11 +770,15 @@ function closeSheet() {
   opener?.focus?.({ preventScroll: true });
 }
 $('sheet').onclick = (e) => e.target === $('sheet') && $('sheet').dataset.can === 'true' && closeSheet();
+/** 札や行列の中の、せまい舞台。海の子は水、谷の子は風の中。 */
+const stand = (home) => (home === 'umi' ? { y: () => 330, water: -60, mu: 1 } : home === 'tani' ? { y: () => 330, wind: 560, lift: 0, mu: 1 } : { y: () => 0, mu: 1 });
+const floats = (home) => home === 'umi' || home === 'tani';
+const wallOf = (home) => (home === 'umi' ? '#5fb4d6' : home === 'ana' ? '#a99fc6' : home === 'tani' ? '#cfe6ee' : PAINT.sky.plain);
 /** 札の中で、1ぴきを歩かせる。gait がなければ、立っているだけ。 */
 function walker(canvas, one, home) {
-  const rig = bodyOf(one.strokes, one.face ?? isl?.face);
+  const rig = bodyOf(one.strokes, one.face);
   if (!rig) return;
-  const place = home === 'umi' ? { y: () => 330, water: -60, mu: 1 } : { y: () => 0, mu: 1 };
+  const place = stand(home);
   const moving = one.gait && gaitLength(rig) === one.gait.length;
   const sim = createSim(rig, moving ? one.gait : Array(gaitLength(rig)).fill(0), place);
   let x = 0;
@@ -738,14 +787,14 @@ function walker(canvas, one, home) {
     if (moving) for (let i = 0; i < steps; i++) sim.step();
     x += (sim.center() - x) * 0.2;
     const k = Math.min((h - 40) / Math.max(120, rig.box.y1 - rig.box.y0 + 60), w / 380, 1);
-    c.fillStyle = home === 'umi' ? '#5fb4d6' : home === 'ana' ? '#2a2340' : PAINT.sky.plain;
+    c.fillStyle = wallOf(home);
     c.fillRect(0, 0, w, h);
-    const mid = home === 'umi' ? sim.y.reduce((a, b) => a + b, 0) / sim.y.length : 0;
+    const mid = floats(home) ? sim.y.reduce((a, b) => a + b, 0) / sim.y.length : 0;
     c.save();
-    c.translate(w / 2, home === 'umi' ? h * 0.52 : h - 26);
+    c.translate(w / 2, floats(home) ? h * 0.52 : h - 26);
     c.scale(k, k);
     c.fillStyle = PAINT[home];
-    if (home !== 'umi') {
+    if (!floats(home)) {
       c.fillRect(-w / k, 0, (w * 2) / k, 200);
       c.fillStyle = 'rgb(29 36 48 / 16%)';
       const off = ((x % 120) + 120) % 120;
@@ -839,10 +888,11 @@ async function trace(id, name) {
 function setAncestor(i) {
   const q = trail.list[i];
   trail.i = i;
-  trail.rig = bodyOf(q.strokes, isl.face);
-  const place = q.home === 'umi' ? { y: () => 330, water: -60, mu: 1 } : { y: () => 0, mu: 1 };
+  trail.rig = bodyOf(q.strokes, q.face);
+  const place = stand(q.home);
   const warm = trail.sim ? trail.sim.t : 0;
   trail.sim = createSim(trail.rig, q.gait, place, { at: 0, warm });
+  trail.midY = undefined;
   trail.off = trail.x;
   trail.cx = 0;
   $('marchRange').value = String(i);
@@ -859,7 +909,7 @@ function paintFilm() {
     c.globalAlpha = 0.45;
     c.fillRect(x, 0, w / n + 1, h);
     c.globalAlpha = 1;
-    portrait(c, q, x + w / n / 2, h - 5, Math.min(w / n, h) - 8, isl.face);
+    portrait(c, q, x + w / n / 2, h - 5, Math.min(w / n, h) - 8);
   }
 }
 function paintMarch(steps, dt, time) {
@@ -872,33 +922,111 @@ function paintMarch(steps, dt, time) {
     setAncestor(trail.i + 1);
     if (trail.i % 3 === 0) tone(SCALE[Math.floor((trail.i / trail.list.length) * 8.9)], 0, 0.18, 'sine', 0.06);
   }
-  const q = trail.list[trail.i];
   for (let i = 0; i < steps; i++) trail.sim.step();
-  const cx = trail.sim.center();
-  trail.cx += (cx - trail.cx) * 0.25;
-  const deck = $('marchDeck').offsetHeight;
-  const floor = (h - deck) * 0.84;
-  const k = Math.min((floor - 130) / 350, w / 420, 1.5);
-  const x = trail.off + trail.cx;
-  trail.x = x;
-  const sea = q.home === 'umi';
-  c.fillStyle = sea ? '#5fb4d6' : q.home === 'ana' ? '#a99fc6' : PAINT.sky.plain;
+  trail.cx += (trail.sim.center() - trail.cx) * 0.25;
+  trail.x = trail.off + trail.cx;
+  drawTrail(c, w, h, h - $('marchDeck').offsetHeight, time);
+  if (trail.film) shootFilm(time, last && trail.t > 2.6);
+}
+/** 1場面。画面にも、動画にも、同じ絵を描く。bottom は、絵の下のはし。 */
+function drawTrail(c, w, h, bottom, time) {
+  const q = trail.list[trail.i];
+  const up = floats(q.home);
+  const floor = up ? bottom - 26 : bottom * 0.84;
+  const k = Math.min((bottom * 0.84 - bottom * 0.2) / 340, w / 420, 1.5);
+  c.fillStyle = wallOf(q.home);
   c.fillRect(0, 0, w, h);
   c.fillStyle = PAINT[q.home];
-  c.fillRect(0, sea ? h - deck - 26 : floor, w, h);
+  c.fillRect(0, floor, w, h);
   c.fillStyle = 'rgb(29 36 48 / 16%)';
   const gap = 150 * k;
-  const off = (((x * k) % gap) + gap) % gap;
-  for (let i = -1; i < w / gap + 1; i++) c.fillRect(i * gap - off, (sea ? h - deck - 26 : floor) + 14, gap * 0.4, 8);
+  const off = (((trail.x * k) % gap) + gap) % gap;
+  for (let i = -1; i < w / gap + 1; i++) c.fillRect(i * gap - off, floor + 14, gap * 0.4, 8);
+  if (q.home === 'tani') {
+    c.strokeStyle = '#ffffff';
+    c.lineWidth = 5;
+    c.lineCap = 'round';
+    for (let i = 0; i < 9; i++) {
+      const y = floor - ((time * 190 + i * 131) % (floor + 60));
+      const x = (((i * 149 - trail.x * k * 0.6) % (w + 60)) + w + 60) % (w + 60);
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x + 3, y - 34);
+      c.stroke();
+    }
+  }
   c.save();
-  const midY = sea ? [...trail.sim.y].reduce((a, b) => a + b, 0) / trail.sim.y.length : 0;
+  const midY = up ? trail.sim.middle() : 0;
   trail.midY = trail.midY === undefined ? midY : trail.midY + (midY - trail.midY) * 0.1;
-  c.translate(w / 2, sea ? (h - deck) * 0.6 : floor);
+  c.translate(w / 2, up ? bottom * 0.56 : floor);
   c.scale(k, k);
-  c.translate(-trail.cx, sea ? -trail.midY : 0);
+  c.translate(-trail.cx, up ? -trail.midY : 0);
   creature(c, { rig: trail.rig, strokes: q.strokes, fang: q.fang }, trail.sim, { blink: blinks(2, time) });
   c.restore();
-  if (!sea) trail.midY = undefined;
+}
+/* 先祖の行列を、動画にする。その場で録るだけで、どこにも送らない */
+const VIDEO = (() => {
+  try {
+    return typeof HTMLCanvasElement.prototype.captureStream === 'function' ? ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((t) => MediaRecorder.isTypeSupported(t)) : null;
+  } catch {
+    return null;
+  }
+})();
+$('marchFilm').hidden = !VIDEO;
+$('marchFilm').onclick = () => {
+  if (trail.film) return stopFilm(false);
+  const canvas = Object.assign(document.createElement('canvas'), { width: 720, height: 900 });
+  const parts = [];
+  const rec = new MediaRecorder(canvas.captureStream(30), { mimeType: VIDEO, videoBitsPerSecond: 3_500_000 });
+  rec.ondataavailable = (e) => e.data.size && parts.push(e.data);
+  trail.film = { canvas, rec, parts };
+  rec.onstop = () => trail && offerFilm(parts);
+  setAncestor(0);
+  Object.assign(trail, { t: 0, run: true });
+  $('marchPlay').textContent = 'とめる';
+  shootFilm(0, false);
+  rec.start(500);
+};
+function shootFilm(time, over) {
+  const { canvas } = trail.film;
+  const c = canvas.getContext('2d');
+  drawTrail(c, 720, 900, 900, time);
+  c.fillStyle = INK;
+  c.textAlign = 'left';
+  c.textBaseline = 'alphabetic';
+  const font = "'Hiragino Sans','Noto Sans JP','Yu Gothic UI',sans-serif";
+  c.font = `900 104px ${font}`;
+  c.fillText($('marchYear').textContent, 40, 132);
+  c.font = `800 32px ${font}`;
+  c.fillText($('marchText').textContent, 44, 186, 630);
+  c.fillStyle = '#ffffff';
+  c.font = `800 26px ${font}`;
+  c.fillText('らくがきの、1万年後　ai.degucha.com', 40, 872);
+  $('marchFilm').textContent = `撮っています ${trail.i + 1}/${trail.list.length}`;
+  if (over) stopFilm(true);
+}
+function stopFilm(done) {
+  const { film } = trail;
+  if (!film) return;
+  trail.film = null;
+  $('marchFilm').textContent = '動画にする';
+  if (!done) film.rec.onstop = null;
+  if (film.rec.state !== 'inactive') film.rec.stop();
+}
+function offerFilm(parts) {
+  const type = VIDEO.split(';')[0];
+  const file = new File(parts, `ichiman-nen.${type.endsWith('mp4') ? 'mp4' : 'webm'}`, { type });
+  const url = URL.createObjectURL(file);
+  sheet(`<h2 id="cardTitle">動画が、できました</h2><video id="movie" src="${url}" controls playsinline muted loop autoplay></video>
+    <button class="btn main big" id="filmSave">保存する</button><button class="btn" data-close>とじる</button>`);
+  $('filmSave').onclick = async () => {
+    try {
+      if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file] });
+    } catch (e) {
+      if (e?.name === 'AbortError') return;
+    }
+    Object.assign(document.createElement('a'), { href: url, download: file.name }).click();
+  };
 }
 $('marchRange').oninput = () => {
   trail.run = false;
@@ -916,7 +1044,10 @@ $('marchAgain').onclick = () => {
   Object.assign(trail, { t: 0, run: true });
   $('marchPlay').textContent = 'とめる';
 };
-$('marchBack').onclick = () => show(cameFrom === 'march' ? 'island' : cameFrom);
+$('marchBack').onclick = () => {
+  stopFilm(false);
+  show(cameFrom === 'march' ? 'island' : cameFrom);
+};
 
 /* ---- 家系図 ---- */
 let hitTree = null;
@@ -925,7 +1056,7 @@ function openTree() {
   if (!isl?.history.length) return;
   treeFrom = screen;
   show('tree');
-  hitTree = drawTree($('treeView'), { kinds: isl.kinds, history: isl.history, lines: isl.lines, face: isl.face, wide: $('treeBox').clientWidth });
+  hitTree = drawTree($('treeView'), $('treeAxis'), { kinds: isl.kinds, history: isl.history, lines: isl.lines, wide: $('treeBox').clientWidth });
   // 最初の子が、まん中に来るところから
   $('treeBox').scrollTo(hitTree.root - $('treeBox').clientWidth / 2, 0);
 }
@@ -945,18 +1076,19 @@ function finish() {
   const folk = alive.slice(0, 4).map((k) => {
     const live = [...isl.folk.values()].filter((q) => q.kind === k.id).sort((a, b) => b.age - a.age);
     const q = live.find((o) => o.home === k.home) || live[0];
-    return { id: q.id, name: k.name, home: q.home, strokes: q.strokes, gait: q.gait, fang: q.fang, n: k.alive };
+    return { id: q.id, name: k.name, home: q.home, strokes: q.strokes, gait: q.gait, fang: q.fang, face: q.face, n: k.alive };
   });
   const first = isl.kinds[0].type;
   const words = closing(isl.kinds, first, folk[0] ? { ...folk[0] } : first);
   isl.end = { alive, folk, words };
-  save.past.push({ name: isl.name, face: isl.face, first: { strokes: first.strokes }, folk: folk.map(({ name, home, strokes: s, fang, n }) => ({ name, home, strokes: s, fang, n })), words, years: isl.gen, cold: isl.isle.cold });
+  const guest = isl.kinds[1]?.root === 1 ? { name: isl.kinds[1].name, strokes: isl.kinds[1].type.strokes, face: isl.kinds[1].type.face } : null;
+  save.past.push({ name: isl.name, first: { strokes: first.strokes, face: first.face }, guest, folk: folk.map(({ name, home, strokes: s, fang, face, n }) => ({ name, home, strokes: s, fang, face, n })), words, years: isl.gen, cold: isl.isle.cold });
   save.past = save.past.slice(-8);
   keep();
   write('run', null);
   const years = isl.gen % 100 === 0 ? `${isl.gen / 100}万年` : yearOf(isl.gen);
   $('endTitle').textContent = `「${isl.name}」の、${years}後`;
-  poster($('poster'), { first: { strokes: first.strokes, id: 'first' + isl.births }, folk, name: isl.name, years, closing: words, isle: isl.isle, face: isl.face });
+  poster($('poster'), { first: { strokes: first.strokes, face: first.face }, guest, folk, name: isl.name, years, closing: words, isle: isl.isle });
   const lost = isl.kinds.filter((k) => k.known && !k.alive).length;
   const news = isl.newFinds || [];
   $('endWords').innerHTML = `<h2>${esc(words)}</h2>
@@ -998,16 +1130,17 @@ $('goPast').onclick = () => {
   $('card').className = 'wide-card';
   $('card').querySelectorAll('[data-p]').forEach((cv) => {
     const p = save.past[cv.dataset.p];
-    poster(cv, { first: { strokes: p.first.strokes }, folk: p.folk, name: p.name, years: p.years % 100 === 0 ? `${p.years / 100}万年` : yearOf(p.years), closing: String(p.words || ''), isle: { cold: Number(p.cold) || 0 }, face: p.face });
+    poster(cv, { first: p.first, guest: p.guest && okStrokes(p.guest.strokes) ? p.guest : null, folk: p.folk, name: p.name, years: p.years % 100 === 0 ? `${p.years / 100}万年` : yearOf(p.years), closing: String(p.words || ''), isle: { cold: Number(p.cold) || 0 } });
   });
 };
 
 /* ---- たまご: 1ぴきをリンクに入れて送る。サーバーには何も送らない ---- */
 let egg = null;
+let partner = null; // 自分の子といっしょに放す、とどいたたまご
 const pack = (o) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unpack = (s) => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (ch) => ch.charCodeAt(0))));
 function sendEgg(q, name) {
-  const data = { n: name.slice(0, 11), f: isl.face ? 1 : 0, s: q.strokes.map((s) => [Math.round(s.h), Math.round(s.s * 100), Math.round(s.l * 100), ...s.pts.flat().map(Math.round)]), g: q.gait };
+  const data = { n: name.slice(0, 11), f: q.face ? 1 : 0, s: q.strokes.map((s) => [Math.round(s.h), Math.round(s.s * 100), Math.round(s.l * 100), ...s.pts.flat().map(Math.round)]), g: q.gait };
   const page = (() => {
     try {
       return parent.location.pathname.includes('/games/') ? parent.location.origin + parent.location.pathname : null;
@@ -1059,14 +1192,30 @@ function findEgg() {
 }
 function hatch() {
   const first = egg;
-  egg = null;
   try {
     parent.history.replaceState(parent.history.state, '', parent.location.pathname);
   } catch {
     /* サイトの外 */
   }
   isl = null;
-  ready(first);
+  sheet(`<h2 id="cardTitle">「${esc(first.name)}」の、たまご</h2><canvas id="portrait"></canvas>
+    <p>友だちの島で、進化した子です。どうしますか？</p>
+    <button class="btn main big" id="both">自分もかいて、いっしょに放す</button>
+    <button class="btn" id="alone">この子だけ、放す</button><button class="btn" data-close>あとで</button>`);
+  walker($('portrait'), first, 'hara');
+  $('both').onclick = () => {
+    closeSheet();
+    [partner, egg] = [first, null];
+    strokes = [];
+    past = [];
+    show('draw');
+  };
+  $('alone').onclick = () => {
+    closeSheet();
+    egg = null;
+    refreshTitle();
+    ready(first);
+  };
 }
 
 /* ---- 遊び方・音・キー ---- */
@@ -1075,6 +1224,7 @@ $('goHelp').onclick = () => sheet(`<h2 id="cardTitle">遊び方</h2><ul>
   <li>子どもは、親を少しだけかきまちがえた絵です。線がずれたり、ふえたり、色が変わったりします。</li>
   <li>食べものを取れる子、寒さに負けない子、見つかりにくい子が、のこります。どの形がよいかは、島しか知りません。</li>
   <li>1000年に1度だけ、島に何かを起こせます。</li>
+  <li>放すとき、もう1ぴきいっしょに放せます。友だちのたまごや、前の島の子孫と、どちらの子孫がのこるか。</li>
   <li>生きものを押すと、その子の先祖を、はじめの1ぴきまでたどれます。</li></ul><button class="btn main big" data-close>とじる</button>`);
 document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => show(b.dataset.go)));
 const sound = () => $('sound').setAttribute('aria-pressed', String(!save.mute));
@@ -1121,7 +1271,7 @@ addEventListener('resize', () => {
   if (screen === 'march') paintFilm();
   if (screen === 'tree') openTreeAgain();
 });
-const openTreeAgain = () => (hitTree = drawTree($('treeView'), { kinds: isl.kinds, history: isl.history, lines: isl.lines, face: isl.face, wide: $('treeBox').clientWidth }));
+const openTreeAgain = () => (hitTree = drawTree($('treeView'), $('treeAxis'), { kinds: isl.kinds, history: isl.history, lines: isl.lines, wide: $('treeBox').clientWidth }));
 addEventListener('pagehide', () => isl && !isl.done && isl.gen > 0 && !busy && store());
 egg = findEgg();
 sound();

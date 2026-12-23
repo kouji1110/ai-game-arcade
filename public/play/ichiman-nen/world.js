@@ -1,18 +1,19 @@
 /*
- * 島の形と、5つの場所。x は島の左はしから（100 で 1m）、y は下向き。
+ * 島の形と、6つの場所。x は島の左はしから（100 で 1m）、y は下向き。
  * 場所ごとに、暮らしやすい体がちがう。何が正解かは、どこにも書いていない: 決まっているのは、食べものの取りやすさだけ。
  */
-export const HOMES = ['umi', 'hara', 'mori', 'ana', 'iwa'];
+export const HOMES = ['umi', 'hara', 'mori', 'ana', 'iwa', 'tani'];
 export const LAND = {
   umi: { name: '海', x0: 0, x1: 1700, hue: 205, food: 13 },
   hara: { name: '草原', x0: 1700, x1: 3400, hue: 88, food: 15 },
   mori: { name: '林', x0: 3400, x1: 5100, hue: 140, food: 14 },
   ana: { name: '洞くつ', x0: 5100, x1: 6700, hue: 265, food: 9 },
   iwa: { name: '岩山', x0: 6700, x1: 8500, hue: 22, food: 12 },
+  tani: { name: '吹きあげ谷', x0: 8500, x1: 10400, hue: 200, food: 11 },
 };
-export const WIDE = 8500;
+export const WIDE = 10400;
 /** 島のようす。できごとで変わる。 */
-export const newIsland = () => ({ fruit: 150, roof: 105, step: 26, tide: 40, cold: 0, food: { umi: 1, hara: 1, mori: 1, ana: 1, iwa: 1 } });
+export const newIsland = () => ({ fruit: 150, roof: 105, step: 26, tide: 40, cold: 0, wind: 520, food: { umi: 1, hara: 1, mori: 1, ana: 1, iwa: 1, tani: 1 } });
 
 const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 /** 地面の高さ。 */
@@ -22,7 +23,12 @@ export function ground(x, isle) {
   if (x < 3400) return 7 * Math.sin((x - 1850) / 130);
   if (x < 5100) return 6 * Math.sin(x / 47) + 5 * Math.sin(x / 101);
   if (x < 6700) return 4 * Math.sin(x / 60);
-  // 岩山: 段々。右はしは、てっぺん
+  if (x >= 8560) {
+    // 谷の底と、向こうの崖
+    if (x > 10200) return 150 - ((x - 10200) / 90) * 300;
+    return 150 + 10 * Math.sin(x / 110);
+  }
+  // 岩山: 段々。右はしは、てっぺんで、その先は谷
   const n = Math.floor((Math.min(x, 8300) - 6700) / 105);
   return -n * isle.step;
 }
@@ -32,17 +38,18 @@ const cache = new WeakMap();
 /** その場所の、体を動かす計算に渡す形。 */
 export function placeOf(home, isle) {
   let all = cache.get(isle);
-  const key = `${isle.roof}|${isle.step}|${isle.tide}`;
+  const key = `${isle.roof}|${isle.step}|${isle.tide}|${isle.wind}`;
   if (!all || all.key !== key) cache.set(isle, (all = { key }));
   return (all[home] ??= {
     y: (x) => ground(x, isle),
     ...(home === 'ana' && { top: (x) => roofAt(x, isle) }),
     ...(home === 'umi' && { water: isle.tide }),
+    ...(home === 'tani' && { wind: isle.wind, lift: -230 }),
     mu: 1,
   });
 }
 /** ためしに歩かせるときの、はじめの場所。 */
-export const START = { umi: 350, hara: 2000, mori: 3600, ana: 5000, iwa: 6750 };
+export const START = { umi: 350, hara: 2000, mori: 3600, ana: 5000, iwa: 6750, tani: 8760 };
 
 /**
  * できごと。1000年ごとに3つ出て、1つ選ぶ。島は二度と元に戻らない。
@@ -59,6 +66,7 @@ export const EVENTS = [
   { id: 'rakuban', name: '洞くつが、低くなる', note: '背の高い子は、入れない。', do: (s) => (s.roof *= 0.7), ok: (s) => s.roof > 75 },
   { id: 'kinoko', name: '光るきのこが、生える', note: '洞くつの食べものが、2倍。', do: (s) => (s.food.ana *= 2), ok: (s) => s.food.ana < 1.5 },
   { id: 'jishin', name: '地しん', note: '岩山の段が、高くなる。', do: (s) => (s.step *= 1.35), ok: (s) => s.step < 44 },
+  { id: 'kaze', name: '風が、強くなる', note: '谷の子は、もっと高くへ。', do: (s) => (s.wind *= 1.22), ok: (s) => s.wind < 750 },
   { id: 'kiba', name: 'きばの子が、生まれる', note: 'いちばん速い子に、きばが。', fang: true, once: true },
   { id: 'inseki', name: 'いん石が、落ちる', note: '10ぴきのうち8ぴきが、いなくなる。', crash: 0.8, once: true },
   { id: 'hashika', name: 'はやり病', note: '数が多い子ほど、かかりやすい。', plague: true, once: true },

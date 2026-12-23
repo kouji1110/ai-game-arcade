@@ -1,7 +1,7 @@
 /* 種の名前。体の、いちばん目立つところから付ける。同じ名前は、1つの島に2つない。 */
 import { isRing } from './genome.js';
 
-const PLACE = { umi: 'ウミ', hara: 'クサ', mori: 'モリ', ana: 'アナ', iwa: 'イワ' };
+const PLACE = { umi: 'ウミ', hara: 'クサ', mori: 'モリ', ana: 'アナ', iwa: 'イワ', tani: 'ソラ' };
 export function colorWord({ h, s, l }) {
   if (l < 0.24) return 'クロ';
   if (s < 0.2) return l > 0.65 ? 'シロ' : 'ハイイロ';
@@ -24,6 +24,7 @@ function marks(c, mean) {
     [c.v < 0.1 ? 3 : 0, ['イネムリ', 'ノソノソ', 'ジット', 'キョウハヤスミ']],
     [rings >= 3 ? 3 : 0, ['ツナガリ', 'クッツキ', 'モコモコ', 'カサナリ']],
     [rings === 1 && lines <= 2 ? 2.4 : 0, ['マンマル', 'コロコロ', 'ポツン', 'ケンケン']],
+    [c.loft > 0.75 ? 3.8 : 0, ['フワフワ', 'ヒラヒラ', 'ハネ', 'プカリ']],
     [1, ['ナントナク', 'フツウノ', 'ソコソコ', 'タブン']],
   ].filter(([k]) => k > 0).sort((a, b) => b[0] - a[0]).map(([, words]) => words);
 }

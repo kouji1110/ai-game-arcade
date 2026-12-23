@@ -4,9 +4,9 @@ import { HOMES, LAND, WIDE, ground, roofAt } from './world.js';
 
 export const PAINT = {
   sky: { warm: '#fbe3b4', plain: '#cfeee6', cool: '#cfdff0', cold: '#c3cfe6' },
-  umi: '#d9c08a', hara: '#7dbb57', mori: '#3f9a68', ana: '#4a4066', iwa: '#cf8353',
+  umi: '#d9c08a', hara: '#7dbb57', mori: '#3f9a68', ana: '#4a4066', iwa: '#cf8353', tani: '#7fa3b3',
 };
-const DEEP = { umi: '#bfa36c', hara: '#5c9a41', mori: '#2c7b52', ana: '#352d4d', iwa: '#a9643b' };
+const DEEP = { umi: '#bfa36c', hara: '#5c9a41', mori: '#2c7b52', ana: '#352d4d', iwa: '#a9643b', tani: '#5d8292' };
 export const skyOf = (isle) => (isle.cold < 0 ? PAINT.sky.warm : isle.cold === 0 ? PAINT.sky.plain : isle.cold === 1 ? PAINT.sky.cool : PAINT.sky.cold);
 /** 決まった番号から、いつも同じ「でたらめ」。 */
 const jig = (n) => {
@@ -26,11 +26,16 @@ function poly(c, pts, color) {
 }
 
 /** 遠くの景色。画面の座標で描く。 */
-export function backdrop(c, w, h, isle, camX, time, horizon) {
+/** 昼と夜。0 が昼、1 が真夜中。1日は、およそ80秒。 */
+export const nightOf = (time) => {
+  const v = Math.sin((time / 80) * Math.PI * 2 - 0.6);
+  return v < 0.25 ? 0 : Math.min(1, (v - 0.25) / 0.45);
+};
+export function backdrop(c, w, h, isle, camX, time, horizon, night = 0) {
   c.fillStyle = skyOf(isle);
   c.fillRect(0, 0, w, h);
   c.fillStyle = isle.cold > 0 ? '#f6f3e6' : '#fff4c9';
-  circle(c, w * 0.8 - camX * 0.01, h * 0.17, Math.min(w, h) * 0.075);
+  if (night < 0.05) circle(c, w * 0.8 - camX * 0.01, h * 0.17, Math.min(w, h) * 0.075);
   const far = isle.cold > 0 ? '#b3c4dd' : isle.cold < 0 ? '#efd092' : '#b4dfd3';
   c.fillStyle = far;
   for (let i = -1; i < 8; i++) {
@@ -166,7 +171,7 @@ export function land(c, view, time) {
     // 土の中の帯
     poly(c, pts.map(([x, y], i) => (i === 0 || i === pts.length - 1 ? [x, y] : [x, Math.min(y1, y + 46)])), DEEP[HOMES.find((h) => LAND[h].x0 === a)]);
   };
-  for (const h of HOMES) span(LAND[h].x0, h === 'iwa' ? WIDE + 900 : LAND[h].x1, PAINT[h]);
+  for (const h of HOMES) span(LAND[h].x0, h === 'tani' ? WIDE + 900 : LAND[h].x1, PAINT[h]);
   // 海草
   for (let i = 0; i < 16; i++) {
     const x = 60 + i * 92 + jig(i) * 40;
@@ -222,9 +227,9 @@ export function land(c, view, time) {
       poly(c, [[x - 13, r - 3], [x + 13, r - 3], [x + (jig(i) - 0.5) * 8, r + 10 + jig(i + 2) * 12]], '#5a4e7c');
     }
   }
-  // 岩山の雪と、てっぺんの旗のない棒
+  // 岩山の雪
   if (isle.cold > 0 && x1 > 6700) {
-    for (let n = isle.cold > 1 ? 1 : 7; n < 24; n++) {
+    for (let n = isle.cold > 1 ? 1 : 7; n < 17; n++) {
       const l = 6700 + n * 105;
       if (l > x1 || l + 105 < x0) continue;
       c.fillStyle = '#ffffff';
@@ -234,7 +239,48 @@ export function land(c, view, time) {
     }
   }
 }
+/** 吹きあげる風と、空の虫。 */
+export function gusts(c, view, time) {
+  const { x0, x1, isle } = view;
+  if (x1 < 8500) return;
+  c.lineCap = 'round';
+  const fast = isle.wind / 520;
+  for (let i = 0; i < 26; i++) {
+    const x = 8640 + ((i * 397) % 1500);
+    if (x < x0 - 60 || x > x1 + 60) continue;
+    const t = (time * (0.16 + jig(i) * 0.14) * fast + jig(i + 7)) % 1;
+    const y = 130 - t * 760;
+    c.globalAlpha = Math.sin(t * Math.PI) * 0.75;
+    c.strokeStyle = '#ffffff';
+    c.lineWidth = 6;
+    c.beginPath();
+    c.moveTo(x, y);
+    c.quadraticCurveTo(x + 22 * Math.sin(i), y - 46, x + 6 * Math.sin(i * 3), y - 92);
+    c.stroke();
+  }
+  c.globalAlpha = 1;
+  c.fillStyle = '#1d2430';
+  for (let i = 0; i < 18; i++) {
+    const x = 8680 + ((i * 521) % 1420) + Math.sin(time * 1.7 + i) * 30;
+    const y = -80 - ((i * 137) % 430) + Math.cos(time * 2.3 + i * 2) * 22;
+    circle(c, x, y, 4.5);
+  }
+}
 /** 生きものの手前: 水の色を、うすくかける。 */
+export function dusk(c, w, h, night, time) {
+  if (night <= 0) return;
+  c.fillStyle = `rgb(22 28 74 / ${0.5 * night})`;
+  c.fillRect(0, 0, w, h);
+  c.fillStyle = '#ffffff';
+  for (let i = 0; i < 40; i++) {
+    c.globalAlpha = night * (0.35 + 0.5 * Math.abs(Math.sin(time * 0.8 + i * 1.7)));
+    circle(c, jig(i) * w, jig(i + 50) * h * 0.4, 0.8 + jig(i + 9) * 1.5);
+  }
+  c.globalAlpha = night;
+  c.fillStyle = '#fff6cf';
+  circle(c, w * 0.8, h * 0.17, Math.min(w, h) * 0.06);
+  c.globalAlpha = 1;
+}
 export function front(c, view, time) {
   const { x0, x1, y1, isle } = view;
   if (x0 > 1850) return;
@@ -272,7 +318,7 @@ export function strip(c, w, h, isle, dots, look) {
   for (const home of HOMES) {
     const { x0, x1 } = LAND[home];
     const pts = [[x0 * k, h]];
-    for (let x = x0; x <= x1; x += 60) pts.push([x * k, Y(x)]);
+    for (let x = x0; x <= x1; x += 40) pts.push([x * k, Y(Math.min(x, x1 - 1))]);
     pts.push([x1 * k + 0.5, Y(x1 - 1)], [x1 * k + 0.5, h]);
     poly(c, pts, PAINT[home]);
   }

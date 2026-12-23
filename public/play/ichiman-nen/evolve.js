@@ -15,33 +15,36 @@ const CAP = 80;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const hueGap = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
 
-export function createIsland(ancestor, seed = 1) {
+/** guest は、いっしょに放す、もう1ぴき（なくてもよい）。 */
+export function createIsland(ancestor, seed = 1, guest = null) {
   const rnd = random(seed);
   const isle = newIsland();
   const world = {
-    isle, gen: 0, folk: [], kinds: [], book: new Map(), news: [], history: [], next: 1, births: 0, face: !!ancestor.face, finds: {}, kills: 0, gone: [],
+    isle, gen: 0, folk: [], kinds: [], book: new Map(), news: [], history: [], next: 1, births: 0, finds: {}, kills: 0, gone: [],
     deaths: { ue: 0, tabe: 0, toshi: 0, samusa: 0, jiko: 0, tori: 0 },
   };
   const say = (type, more = {}) => world.news.push({ gen: world.gen, type, ...more });
 
   /** 体の計算ではかる。k とおり試して、いちばんよかった動きを身につける（親に、ならう）。 */
-  function grow(child, momRig, momGait, k) {
-    const rig = bodyOf(child.strokes, world.face);
+  function grow(child, momRig, momGait, k, own = null) {
+    const rig = bodyOf(child.strokes, child.face);
     if (!rig) return null;
     const place = placeOf(child.home, isle);
-    let gait = inherit(rig, momRig, momGait, rnd);
+    let gait = own && own.length === gaitLength(rig) ? own.slice() : inherit(rig, momRig, momGait, rnd);
     if (gait.length !== gaitLength(rig)) return null;
+    const worth = (q) => q.v + q.reach / 2000 + q.loft * 1.5;
     let best = null;
     for (let i = 0; i < k; i++) {
       const g = i ? varyGait(best ? best.g : gait, i > 3 ? 0.4 : 0.3, rnd) : gait;
       const r = trial(rig, g, place, 4, START[child.home]);
-      if (!r.bad && (!best || r.v + r.reach / 2000 > best.v + best.reach / 2000)) best = { g, ...r };
+      if (!r.bad && (!best || worth(r) > worth(best))) best = { g, ...r };
     }
     if (!best) return null;
     const box = boxOf(child.strokes);
     child.gait = best.g;
     child.v = best.v;
     child.reach = best.reach;
+    child.loft = best.loft;
     child.mass = rig.nodes.reduce((s, p) => s + p.m, 0);
     child.joints = rig.hinges.length;
     child.w = box.w;
@@ -65,11 +68,11 @@ export function createIsland(ancestor, seed = 1) {
       const near = [own.from, ...world.kinds.filter((q) => q.from === own.id && q.alive).map((q) => q.id)].filter((q) => q !== null).map((q) => world.kinds[q]).filter((q) => q.alive).find((q) => gap(child, q.type) < 1.0);
       if (near) return near.id;
     }
-    const kind = { id: world.kinds.length, from: own ? own.id : null, born: world.gen, died: null, known: false, alive: 0, peak: 0, type: null, home: child.home, ends: { ue: 0, tabe: 0, toshi: 0, samusa: 0, jiko: 0, tori: 0 }, homes: {} };
+    const kind = { id: world.kinds.length, from: own ? own.id : null, root: own ? own.root : world.kinds.length, born: world.gen, died: null, known: false, alive: 0, peak: 0, type: null, home: child.home, ends: { ue: 0, tabe: 0, toshi: 0, samusa: 0, jiko: 0, tori: 0 }, homes: {} };
     world.kinds.push(kind);
     return kind.id;
   }
-  const slim = (c) => ({ id: c.id, mom: c.mom, gen: c.gen, kind: c.kind, home: c.home, strokes: c.strokes, gait: c.gait, fang: c.fang, v: c.v, reach: c.reach, mass: c.mass, w: c.w, h: c.h, tone: c.tone });
+  const slim = (c) => ({ id: c.id, mom: c.mom, gen: c.gen, kind: c.kind, home: c.home, strokes: c.strokes, gait: c.gait, fang: c.fang, face: c.face, v: c.v, reach: c.reach, loft: c.loft, mass: c.mass, w: c.w, h: c.h, tone: c.tone });
   function enter(child, mom) {
     child.id = world.next++;
     child.mom = mom ? mom.id : null;
@@ -90,19 +93,23 @@ export function createIsland(ancestor, seed = 1) {
     world.kinds[c.kind].ends[why]++;
   }
 
-  /** はじめの子を、島に放す。十分に練習させてから、草原に12ひき。 */
+  /** はじめの子を、島に放す。十分に練習させてから、草原に12ひき（2組なら、8ひきずつ）。 */
   function begin() {
-    const base = { ...ancestor, strokes: ancestor.strokes, home: 'hara', fang: 0 };
-    const first = grow({ ...base }, null, ancestor.gait, 60);
-    if (!first) return false;
-    enter(first, null);
-    for (let i = 0; i < 11; i++) {
-      const c = grow({ ...base }, first.rig, first.gait, 3);
-      if (c) enter(c, first);
+    const pair = guest ? [ancestor, guest] : [ancestor];
+    for (const one of pair) {
+      const base = { strokes: one.strokes, face: !!one.face, home: 'hara', fang: 0 };
+      const first = grow({ ...base }, null, null, one.gait ? 24 : 60, one.gait);
+      if (!first) return false;
+      enter(first, null);
+      const kind = world.kinds[first.kind];
+      Object.assign(kind, { known: true, found: 0, name: one.name || 'はじめのこ', root: kind.id });
+      for (let i = 1; i < (guest ? 8 : 12); i++) {
+        const c = grow({ ...base }, first.rig, first.gait, 3);
+        if (c) enter(c, first);
+      }
     }
-    Object.assign(world.kinds[0], { known: true, found: 0, name: ancestor.name || 'はじめのこ' });
     names();
-    say('start', { kind: 0 });
+    say('start', { kind: 0, guest: guest ? 1 : null });
     return true;
   }
   function count() {
@@ -122,6 +129,8 @@ export function createIsland(ancestor, seed = 1) {
   /** 食べものの取りやすさ。 */
   function skill(c) {
     const speed = c.v + 0.06;
+    // 谷の虫は、空にいる
+    if (c.home === 'tani') return (0.1 + c.loft * 1.5) * (0.5 + Math.min(1.5, speed));
     if (c.home !== 'mori') return speed;
     const get = clamp((c.reach - isle.fruit * 0.6) / (isle.fruit * 0.5), 0, 1.3);
     return (0.12 + get) * (0.5 + Math.min(1.5, speed));
@@ -173,9 +182,9 @@ export function createIsland(ancestor, seed = 1) {
   }
   /** 子どもを1ぴき。引っ越すこともある。 */
   function birth(mom) {
-    const child = { strokes: miscopy(mom.strokes, rnd), fang: clamp(mom.fang > 0 ? mom.fang + rnd.bell() * 0.12 : rnd() < 0.006 && world.gen > 15 ? 0.45 : 0, 0, 1), home: mom.home };
+    const child = { strokes: miscopy(mom.strokes, rnd), face: mom.face, fang: clamp(mom.fang > 0 ? mom.fang + rnd.bell() * 0.12 : rnd() < 0.006 && world.gen > 15 ? 0.45 : 0, 0, 1), home: mom.home };
     const at = HOMES.indexOf(mom.home);
-    if (rnd() < 0.1) child.home = world.float ? rnd.pick(HOMES) : HOMES[clamp(at + (rnd() < 0.5 ? -1 : 1), 0, 4)];
+    if (rnd() < 0.1) child.home = world.float ? rnd.pick(HOMES) : HOMES[clamp(at + (rnd() < 0.5 ? -1 : 1), 0, HOMES.length - 1)];
     const moved = child.home !== mom.home;
     const ok = grow(child, mom.rig, mom.gait, moved ? 5 : 3);
     if (!ok) return;
@@ -211,6 +220,8 @@ export function createIsland(ancestor, seed = 1) {
       if (k.type && !k.alive && k.died === null) {
         k.died = world.gen;
         if (k.known && world.gen > 0) say('lost', { kind: k.id });
+        // その家系の、さいごの1ぴきだったとき
+        if (guest || world.kinds[1]?.root === 1) if (!world.kinds.some((q) => q.root === k.root && q.alive)) say('end', { kind: k.root });
       }
       if (k.alive && k.died !== null) k.died = null;
     }
@@ -255,7 +266,7 @@ export function createIsland(ancestor, seed = 1) {
       const best = world.folk.slice().sort((a, b) => b.v - a.v)[0];
       if (best) {
         for (const c of world.folk.filter((q) => q.kind === best.kind).sort((a, b) => b.v - a.v).slice(0, 3)) c.fang = 0.6;
-        const c = grow({ strokes: miscopy(best.strokes, rnd), fang: 0.75, home: best.home }, best.rig, best.gait, 6);
+        const c = grow({ strokes: miscopy(best.strokes, rnd), face: best.face, fang: 0.75, home: best.home }, best.rig, best.gait, 6);
         if (c) enter(c, best);
       }
     }
@@ -275,7 +286,7 @@ export function createIsland(ancestor, seed = 1) {
     // 場所が変わったので、みんなはかりなおす
     for (const c of world.folk) {
       const r = trial(c.rig, c.gait, placeOf(c.home, isle), 4, START[c.home]);
-      if (!r.bad) Object.assign(c, { v: r.v, reach: r.reach });
+      if (!r.bad) Object.assign(c, { v: r.v, reach: r.reach, loft: r.loft });
     }
     count();
   }
@@ -283,7 +294,7 @@ export function createIsland(ancestor, seed = 1) {
     Object.assign(world, data.world, { book: new Map(data.world.book.map((c) => [c.id, c])) });
     Object.assign(isle, data.world.isle);
     world.isle = isle;
-    for (const c of world.folk) c.rig = bodyOf(c.strokes, world.face);
+    for (const c of world.folk) c.rig = bodyOf(c.strokes, c.face);
     world.folk = world.folk.filter((c) => c.rig);
     rnd.mark(data.seed);
   }

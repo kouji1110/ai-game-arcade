@@ -10,10 +10,10 @@ const FLAT = { y: () => 0, mu: 1 };
 const rigs = new Map();
 export const forget = () => rigs.clear();
 /** 立っているだけの絵。x は足もとのまん中、size は枠の大きさ。 */
-export function portrait(c, one, x, y, size, face = false, grow = 1.25) {
+export function portrait(c, one, x, y, size, grow = 1.25) {
   const key = one.id ?? one;
   let rig = rigs.get(key);
-  if (!rig) rigs.set(key, (rig = bodyOf(one.strokes, face)));
+  if (!rig) rigs.set(key, (rig = bodyOf(one.strokes, one.face)));
   if (!rig) return;
   if (rigs.size > 400) rigs.clear();
   const sim = createSim(rig, Array(gaitLength(rig)).fill(0), FLAT);
@@ -61,29 +61,37 @@ export function bands(kinds, history) {
 }
 
 /** 上から下へ、1万年。押した所の種を返す関数を返す。 */
-export function drawTree(canvas, { kinds, history, lines, face, wide }) {
+export function drawTree(canvas, axis, { kinds, history, lines, wide }) {
   const list = bands(kinds, history);
   const last = history[history.length - 1].gen;
   const unit = Math.max(5.2, 860 / last);
-  const slot = Math.max(48, (wide - 136) / list.length);
-  const [left, top, foot] = [118, 96, 196];
-  const w = Math.max(wide, left + slot * list.length + 18);
+  // 年の列は、横に動かしても左に残るように、別の1枚に描く
+  const side = 112;
+  const slot = Math.max(48, (wide - side - 24) / list.length);
+  const [left, top, foot] = [6, 96, 196];
+  const w = Math.max(wide - side, left + slot * list.length + 18);
   const h = top + last * unit + foot;
   const r = Math.min(2, window.devicePixelRatio || 1);
   Object.assign(canvas, { width: Math.round(w * r), height: Math.round(h * r) });
   Object.assign(canvas.style, { width: `${w}px`, height: `${h}px` });
+  Object.assign(axis, { width: Math.round(side * r), height: Math.round(h * r) });
+  Object.assign(axis.style, { width: `${side}px`, height: `${h}px` });
   const c = canvas.getContext('2d');
   c.scale(r, r);
+  const a = axis.getContext('2d');
+  a.scale(r, r);
+  a.textAlign = 'right';
+  a.textBaseline = 'middle';
   const X = (s) => left + slot * (s + 0.5);
   const Y = (g) => top + g * unit;
   c.font = `800 12px ${FONT}`;
   c.textBaseline = 'middle';
   for (let g = 0; g <= last; g += 10) {
     c.fillStyle = '#dcebe5';
-    c.fillRect(left - 4, Y(g) - 1, w, 2);
-    c.fillStyle = INK;
-    c.textAlign = 'right';
-    c.fillText(`${(g * 100).toLocaleString('ja-JP')}年`, left - 10, Y(g));
+    c.fillRect(0, Y(g) - 1, w, 2);
+    a.fillStyle = INK;
+    a.font = `800 12px ${FONT}`;
+    a.fillText(`${(g * 100).toLocaleString('ja-JP')}年`, side - 6, Y(g));
   }
   c.textAlign = 'left';
   const byId = new Map(list.map((q) => [q.kind.id, q]));
@@ -123,17 +131,15 @@ export function drawTree(canvas, { kinds, history, lines, face, wide }) {
     }
   }
   for (const e of lines.filter((l) => l.type === 'event')) {
-    c.font = `700 11px ${FONT}`;
-    c.fillStyle = '#55606b';
-    c.textAlign = 'right';
-    c.fillText(eventOf(e.event).name.replace('、', ''), left - 10, Y(e.gen) + 16, left - 14);
-    c.textAlign = 'left';
+    a.font = `700 11px ${FONT}`;
+    a.fillStyle = '#55606b';
+    a.fillText(eventOf(e.event).name.replace('、', ''), side - 6, Y(e.gen) + 16, side - 10);
   }
   for (const q of list) {
     const x = X(q.slot);
     const size = Math.min(58, slot - 4);
     if (q.end === last) {
-      portrait(c, q.kind.type, x, Y(last) + 14 + size, size, face);
+      portrait(c, q.kind.type, x, Y(last) + 14 + size, size);
       c.fillStyle = INK;
       c.font = `800 12px ${FONT}`;
       c.textAlign = 'center';
@@ -156,18 +162,27 @@ export function drawTree(canvas, { kinds, history, lines, face, wide }) {
       c.arc(x, y, size * 0.47, 0, 7);
       c.fill();
       c.stroke();
-      portrait(c, q.kind.type, x, y + size * 0.3, size * 0.7, face);
+      portrait(c, q.kind.type, x, y + size * 0.3, size * 0.7);
     }
   }
   const root = list.find((q) => q.kind.id === 0);
-  portrait(c, root.kind.type, X(root.slot), top - 6, 74, face);
+  for (const q of list.filter((o) => o.from === null)) {
+    portrait(c, q.kind.type, X(q.slot), top - 6, 74);
+    if (list.some((o) => o.from === null && o !== q)) {
+      c.fillStyle = INK;
+      c.textAlign = 'center';
+      c.font = `800 13px ${FONT}`;
+      c.fillText(q.kind.name, X(q.slot), 10);
+      c.textAlign = 'left';
+    }
+  }
   const hit = (px, py) => list.filter((q) => py > Y(q.start) - 20 && py < Y(q.end) + (q.end === last ? foot : 16)).map((q) => ({ q, d: Math.abs(px - X(q.slot)) })).sort((a, b) => a.d - b.d).find((q) => q.d < slot * 0.6)?.q.kind ?? null;
   hit.root = X(root.slot);
   return hit;
 }
 
 /** 送る絵: はじめの子と、いまの子たち。1280×800。 */
-export function poster(canvas, { first, folk, name, years, closing, isle, face }) {
+export function poster(canvas, { first, folk, name, years, closing, isle, guest }) {
   Object.assign(canvas, { width: 1280, height: 800 });
   const c = canvas.getContext('2d');
   c.fillStyle = skyOf(isle);
@@ -175,7 +190,7 @@ export function poster(canvas, { first, folk, name, years, closing, isle, face }
   c.fillStyle = INK;
   c.textBaseline = 'alphabetic';
   c.font = `900 66px ${FONT}`;
-  const title = `「${name}」の、${years}後`;
+  const title = guest ? `「${name}」と「${guest.name}」の、${years}後` : `「${name}」の、${years}後`;
   c.fillText(title, 56, 104, 1168);
   c.font = `800 30px ${FONT}`;
   const words = closing.length > 38 ? [closing.slice(0, closing.lastIndexOf('。', closing.length - 2) + 1), closing.slice(closing.lastIndexOf('。', closing.length - 2) + 1)].filter(Boolean) : [closing];
@@ -185,7 +200,10 @@ export function poster(canvas, { first, folk, name, years, closing, isle, face }
   c.fillRect(0, floor, 330, 160);
   c.fillStyle = INK;
   c.fillRect(326, 250, 5, 550);
-  portrait(c, first, 165, floor, 250, face, 1.4);
+  if (guest) {
+    portrait(c, first, 165, floor - 170, 170, 1.4);
+    portrait(c, guest, 165, floor, 160, 1.4);
+  } else portrait(c, first, 165, floor, 250, 1.4);
   c.font = `900 34px ${FONT}`;
   c.textAlign = 'center';
   c.fillStyle = '#fff';
@@ -200,7 +218,7 @@ export function poster(canvas, { first, folk, name, years, closing, isle, face }
       c.fillStyle = '#5fb4d6';
       c.fillRect(x, 330, wide + 1, floor - 330);
     }
-    portrait(c, q, x + wide / 2, floor, Math.min(300, wide - 12), face, 1.5);
+    portrait(c, q, x + wide / 2, floor, Math.min(300, wide - 12), 1.5);
     c.fillStyle = '#fff';
     c.font = `900 30px ${FONT}`;
     c.fillText(q.name, x + wide / 2, 706, wide - 14);

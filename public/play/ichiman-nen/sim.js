@@ -12,14 +12,18 @@ export const PER = 4; // 関節1つに、数字4つ
 export const gaitLength = (rig) => 1 + rig.hinges.length * PER;
 
 /**
- * place: { y(x), top?(x), water?: 水面の高さ, mu }。dir が -1 なら、道を左右さかさに歩く（体はいつも右向きで計算する）。
+ * place: { y(x), top?(x), water?: 水面の高さ, wind?: 下から吹く風の速さ, lift?: はじめの高さ, mu }。high は、いまの高さを引きつぐとき。
+ *dir が -1 なら、道を左右さかさに歩く（体はいつも右向きで計算する）。
+ * @returns {any}
  */
-export function createSim(rig, gait, place, { at = 0, dir = 1, warm = 0 } = {}) {
+export function createSim(rig, gait, place, { at = 0, dir = 1, warm = 0, high } = {}) {
   const n = rig.nodes.length;
   const make = () => new Float64Array(n);
   const [x, y, px, py, vx, vy, w] = [make(), make(), make(), make(), make(), make(), make()];
   const Y = (q) => place.y(at + dir * q);
   const TOP = place.top ? (q) => place.top(at + dir * q) : null;
+  /** 上へ行くほど、風は弱まる（飛びすぎて、いなくならないように）。 */
+  const gust = (h) => place.wind * Math.max(0, Math.min(1, 1 + (h + 130) / 480));
   let mass = 0;
   const xs = rig.nodes.map((p) => p.x);
   const ys = rig.nodes.map((p) => p.y);
@@ -33,6 +37,8 @@ export function createSim(rig, gait, place, { at = 0, dir = 1, warm = 0 } = {}) 
     base = Math.min(base, Y(x[i]) - (p.y - low));
   });
   if (place.water !== undefined) base = Math.min(base, place.water + (low - Math.min(...ys)) * 0.75);
+  if (place.lift !== undefined) base = Math.min(base, place.lift);
+  if (high !== undefined) base = Math.min(base, high + (low - Math.min(...ys)) / 2);
   rig.nodes.forEach((p, i) => (y[i] = p.y - low + base - 1));
   const tall = Math.max(60, low - Math.min(...ys));
   const bones = rig.bones.map(([a, b]) => ({ a, b, len: Math.hypot(x[a] - x[b], y[a] - y[b]) || 1 }));
@@ -77,6 +83,17 @@ export function createSim(rig, gait, place, { at = 0, dir = 1, warm = 0 } = {}) 
       vy[s.a] -= k * ny;
       vx[s.b] -= k * nx;
       vy[s.b] -= k * ny;
+    }
+    // 風: 線は、つばさ。風を横から受けた分だけ押される（まるい体は、重いだけ）
+    if (place.wind) for (const s of bones) {
+      const nx = -(y[s.b] - y[s.a]) / s.len;
+      const ny = (x[s.b] - x[s.a]) / s.len;
+      const u = ((vx[s.a] + vx[s.b]) / 2) * nx + ((vy[s.a] + vy[s.b]) / 2 + gust((y[s.a] + y[s.b]) / 2)) * ny;
+      const push = Math.min(0.2, Math.abs(u) * s.len * 2.6e-7 * (w[s.a] + w[s.b])) * u;
+      vx[s.a] -= push * nx;
+      vy[s.a] -= push * ny;
+      vx[s.b] -= push * nx;
+      vy[s.b] -= push * ny;
     }
     for (let i = 0; i < n; i++) {
       px[i] = x[i];
@@ -208,6 +225,17 @@ export function createSim(rig, gait, place, { at = 0, dir = 1, warm = 0 } = {}) 
     for (let i = 0; i < n; i++) h = Math.max(h, Y(x[i]) - y[i]);
     return h;
   }
+  /** いちばん低い所と、地面のあいだ。 */
+  sim.gap = () => {
+    let g = Infinity;
+    for (let i = 0; i < n; i++) g = Math.min(g, Y(x[i]) - y[i]);
+    return Math.max(0, g);
+  };
+  sim.middle = () => {
+    let c = 0;
+    for (let i = 0; i < n; i++) c += y[i] / w[i];
+    return c / mass;
+  };
   sim.t = warm;
   sim.start = center();
   sim.distance = () => center() - sim.start;
@@ -221,11 +249,14 @@ export function createSim(rig, gait, place, { at = 0, dir = 1, warm = 0 } = {}) 
 export function trial(rig, gait, place, seconds = 4, at = 0) {
   const sim = createSim(rig, gait, place, { at });
   let reach = 0;
+  let loft = 0;
   const frames = seconds * FPS;
   for (let i = 0; i < frames; i++) {
     sim.step();
-    if (i % 6 === 0) reach += sim.height();
+    if (i % 6) continue;
+    reach += sim.height();
+    if (place.wind) loft += Math.min(1, sim.gap() / 200);
   }
-  if (!sim.ok()) return { v: 0, reach: 0, bad: true };
-  return { v: Math.max(0, sim.distance() / 100 / seconds), reach: reach / (frames / 6) };
+  if (!sim.ok()) return { v: 0, reach: 0, loft: 0, bad: true };
+  return { v: Math.max(0, sim.distance() / 100 / seconds), reach: reach / (frames / 6), loft: loft / (frames / 6) };
 }
