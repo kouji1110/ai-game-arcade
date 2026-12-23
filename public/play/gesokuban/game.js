@@ -92,14 +92,19 @@ function hud() {
   $('fuda').setAttribute('aria-label', `湯札、あと${w.tickets}枚`);
   $('rest').textContent = `あと${left(w)}人`;
 }
-/** 開店の前の、今夜の知らせ。 */
+/** 開店の前の、今夜の知らせ。何も起きない夜は、すぐ開ける。 */
 function board() {
   const n = w.night;
-  const lines = n.events.length ? n.events.map((e) => EVENTS[e].note) : ['ふつうの夜。まずは、10人。'];
+  if (!n.events.length) {
+    $('sheet').hidden = true;
+    on = true;
+    return;
+  }
+  const lines = n.events.map((e) => EVENTS[e].note);
   $('card').className = '';
   $('card').innerHTML = `<h2 id="cardTitle">${n.name}</h2>
     <ul class="chalk">${lines.map((l) => `<li>${l.replace('|', '<br />')}</li>`).join('')}</ul>
-    <p class="count">客は${n.n}人。箱は${n.boxes}個。${n.events.length ? 'さて、何を目印にしまう？' : ''}</p>
+    <p class="count">客は${n.n}人。箱は${n.boxes}個。さて、何を目印にしまう？</p>
     <button class="btn main" data-do="open">開店</button>`;
   $('sheet').hidden = false;
   $('card').querySelector('button').focus({ preventScroll: true });
