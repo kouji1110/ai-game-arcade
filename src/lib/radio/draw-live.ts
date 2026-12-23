@@ -7,7 +7,8 @@ import { clamp01, ease, lerp } from '../film/engine';
 import { lightAt, mix } from './draw';
 import { EYES_SHUT, type Goal, type Live, type Pose, type Round } from './live';
 import { mulberry } from './rng';
-import { jst, skyAt, type Slot } from './schedule';
+import { jst } from './clock';
+import type { Slot } from './schedule';
 
 const TAU = Math.PI * 2;
 const BLINK = 0.22;
@@ -39,7 +40,7 @@ export function drawLive(ctx: CanvasRenderingContext2D, width: number, height: n
   const { live } = slot;
   const { hour, minute } = jst(sec);
   const light = lightAt(hour + minute / 60);
-  const sky = skyAt(sec);
+  const { sky } = slot;
   const t = still ? 0 : sec;
   const m = momentAt(slot, sec - slot.start);
 
