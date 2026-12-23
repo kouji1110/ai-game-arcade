@@ -35,12 +35,14 @@ describe('swipes on a phone scroll the page', () => {
     expect(touch).toMatch(/\.play-layer\s*\{[^}]*visibility:\s*hidden/);
   });
 
-  it('lets a finger reach a gallery work only after 「絵にさわる」', () => {
+  it('keeps a gallery work from taking a swipe: the finger is its own only over the whole screen', () => {
     const css = read('src/styles/gallery.css');
     expect(css).toMatch(/\.daily-print-stage iframe\s*\{[^}]*pointer-events:\s*none/);
     const touch = css.slice(css.indexOf('@media (hover: none) and (pointer: coarse)'));
-    expect(touch).toMatch(/\.art-stage:not\(\.touching, :fullscreen\) iframe\s*\{[^}]*pointer-events:\s*none/);
-    expect(read('src/pages/gallery/[slug].astro')).toContain('id="art-touch"');
+    expect(touch).toMatch(/\.art-stage:not\(\.is-open, :fullscreen\) iframe\s*\{[^}]*pointer-events:\s*none/);
+    expect(touch).toMatch(/\.art-stage\s*\{[^}]*touch-action:\s*pan-y/);
+    expect(css).toMatch(/\.art-stage\.is-open\s*\{[^}]*position:\s*fixed/);
+    expect(read('src/pages/gallery/[slug].astro')).toContain('id="art-open"');
   });
 
   it('has no other box that scrolls up and down on its own', () => {
