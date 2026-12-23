@@ -287,15 +287,15 @@ function teach() {
   if (KIDS || mode !== 'play') return;
   let text = tell.t > 0 ? tell.text : '';
   if (!text && on && !g.over) {
-    if (no === 0 && !g.yawns.length && night(0).tries === 0) text = 'だいだいの窓は、ねむい人。\n押すと、あくびが、となりへうつる';
+    if (no === 0 && !g.yawns.length && night(0).tries === 0) text = 'だいだいの窓は、ねむい人。\nおすと、あくびが、となりへうつる';
     else if (mark !== null && !g.yawns.length) text = `長い針が${minuteOf(g.at)}分のころ、1回でできる。\nどの窓から？`;
-    else if (!g.yawns.length && quiet > 5) text = 'ねむけの波は、1時間ごとに、また来る';
+    else if (!g.yawns.length && quiet > 5) text = 'ねむけは、1時間ごとに、また来る';
     else if (g.yawns.length && !g.rooms.some((q) => q.state === 'yawn')) {
       text = `あと${g.rooms.length - asleep(g)}部屋`;
       if (!save.miss) {
         save.miss = true;
         keep();
-        say('起きている人には、うつらない。\nねむくなる時刻は、人ごとに決まっている', 5);
+        say('起きている人には、うつらない。\nねむくなる時間は、人ごとに決まっている', 5);
       }
     }
   }
@@ -567,10 +567,10 @@ function icon(canvas, who) {
 }
 const FRESH = {
   neko: ['ねこ', 'いつでも、ねむい。いつでも、うつる'],
-  baby: ['赤ちゃん', '寝かせて1時間たつと、泣いて、となりを起こす'],
+  baby: ['赤ちゃん', 'ねて1時間たつと、泣いて、となりを起こす'],
   denwa: ['長電話のふたり', '電話の線を通って、あくびがうつる'],
-  yakin: ['夜勤の人', '帰ってくるまで、部屋はからっぽ'],
-  eiga: ['こわい映画の人', '1回めは、がまんする。2回めで、うつる'],
+  yakin: ['夜にはたらく人', '帰ってくるまで、部屋はからっぽ'],
+  eiga: ['こわいテレビの人', '1回めは、がまんする。2回めで、うつる'],
 };
 let after = null;
 function sheet(html, cls = '') {

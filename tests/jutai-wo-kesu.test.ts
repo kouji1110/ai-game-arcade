@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as sim from '../public/play/jutai-wo-kesu/sim.js';
+import * as rings from '../public/play/jutai-wo-kesu/ring.js';
 import { STAGES, dailyStage, plan } from '../public/play/jutai-wo-kesu/stages.js';
 
 /** Someone who watches the five cars ahead and keeps about 50 m. */
@@ -73,4 +74,72 @@ describe('渋滞を消す1台', () => {
       expect(drive(stage, careful).last, day).toBeLessThanOrEqual(plan(stage).limit);
     }
   }, 30_000);
+});
+
+describe('まるい道: the first half minute', () => {
+  /** Drives until the jam is gone or `sec` are over; the hand follows what it wants `late` seconds later. */
+  function round(want: (run: any) => boolean | null, sec = 60, late = 0.35) {
+    const run: any = rings.createRing();
+    const asked: (boolean | null)[] = [];
+    let closest = Infinity;
+    while (!rings.flows(run) && run.t < sec) {
+      asked.push(want(run));
+      rings.stepRing(run, asked[Math.max(0, asked.length - 1 - Math.round(late / sim.DT))] as any);
+      closest = Math.min(closest, rings.roomOf(run), ...run.cars.slice(1).map((c: any, i: number) => run.cars[i].x - c.x - sim.CAR));
+    }
+    expect(closest).toBeGreaterThan(0);
+    return { gone: rings.flows(run), run };
+  }
+
+  it('opens in the middle of a jam that never goes away by itself', () => {
+    const { gone, run } = round(() => null, 240);
+    expect(gone).toBe(false);
+    expect(Math.min(...run.log)).toBeGreaterThanOrEqual(3);
+    expect(rings.createRing().cars[0].v).toBeLessThan(0.3);
+  });
+
+  it('is not solved by the pedal to the floor, nor by never touching it', () => {
+    expect(round(() => true, 90).gone).toBe(false);
+    const idle = round(() => false, 60);
+    expect(idle.gone).toBe(false);
+    // The one who stands makes everybody stand.
+    expect(rings.standing(idle.run)).toBe(rings.COUNT);
+  });
+
+  it('dissolves within 25 seconds of the clock for a slow hand that follows the voice, without a brake light', () => {
+    let cue = true;
+    let since = -9;
+    const { gone, run } = round((r) => {
+      const want = rings.coachRing(r, cue);
+      if (want !== cue && r.t - since > 0.7) [cue, since] = [want, r.t];
+      return cue;
+    }, 60, 0.6);
+    expect(gone).toBe(true);
+    expect(run.t / 1.5).toBeLessThan(25);
+    expect(run.brakes).toBe(0);
+  });
+
+  it('and for somebody who finds it alone: go, let go when the lamps ahead are red', () => {
+    let on = true;
+    const { gone } = round((r) => {
+      const ahead = r.cars.at(-1);
+      const room = rings.roomOf(r);
+      if (on && (ahead.brake > 0 || room < 14)) on = false;
+      else if (!on && ahead.brake <= 0 && room > 22) on = true;
+      return on;
+    });
+    expect(gone).toBe(true);
+  });
+
+  it('stays free as long as the one car goes on keeping room, and comes back when it does not', () => {
+    const after = (drive: (run: any) => boolean | null) => {
+      const { run } = round((r) => r.cars[0].v < 4);
+      const from = run.log.length;
+      for (let i = 0; i < 180 / sim.DT; i++) rings.stepRing(run, drive(run));
+      return Math.max(...run.log.slice(from));
+    };
+    let cue = true;
+    expect(after((r) => (cue = rings.coachRing(r, cue)))).toBeLessThanOrEqual(1);
+    expect(after(() => null)).toBeGreaterThan(2);
+  });
 });

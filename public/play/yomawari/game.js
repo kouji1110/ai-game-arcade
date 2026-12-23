@@ -97,7 +97,7 @@ function hud() {
   if (KIDS) return;
   if ($('lamps').childElementCount !== LAMPS) $('lamps').innerHTML = LAMP.repeat(LAMPS);
   [...$('lamps').children].forEach((q, i) => q.classList.toggle('out', i >= w.lamps));
-  $('lamps').setAttribute('aria-label', `提灯、あと${Math.max(0, w.lamps)}つ`);
+  $('lamps').setAttribute('aria-label', `ちょうちん、あと${Math.max(0, w.lamps)}つ`);
   $('clock').textContent = hourOf(w);
   $('score').textContent = `${w.score}点`;
 }
@@ -141,12 +141,12 @@ const announce = (text, sec) => {
   say(text, sec);
   $('live').textContent = text;
 };
-const WHO = { hyou: '輪の中に、赤ちゃんがいた', inu: '犬の声で、赤ちゃんが起きた', aka: '泣き声で、となりの赤ちゃんも起きた', tanu: '送り拍子木で、赤ちゃんが起きた' };
+const WHO = { hyou: '輪の中に、赤ちゃんがいた', inu: '犬の声で、赤ちゃんが起きた', aka: '泣き声で、となりの赤ちゃんも起きた', tanu: 'たぬきの音で、赤ちゃんが起きた' };
 function hurt(text) {
   say(text);
   lampShake = 1;
   quake = Math.max(quake, 0.7);
-  $('live').textContent = `${text}。提灯、あと${w.lamps}つ`;
+  $('live').textContent = `${text}。ちょうちん、あと${w.lamps}つ`;
   if (w.lamps > 1) meet('lamp', '5つ消えると、そこで終わり', $('lamps'), 3.6);
   hud();
 }
@@ -168,7 +168,7 @@ function hear(e) {
       if (e.n === 2 && !first && !save.told.includes('twin')) {
         save.told.push('twin');
         keep();
-        announce('まとめて届くほど、点が高い', 3.2);
+        announce('まとめてとどくほど、点が高い', 3.2);
       }
       if (e.n >= 3) quake = 1;
       hud();
@@ -181,12 +181,12 @@ function hear(e) {
     case 'hee':
       sfx.hee();
       pop(e.h.x, e.h.y - 38, 'へえ？', 18);
-      say('耳が遠い。もう1回、聞かせる');
+      say('耳が遠い。もう1回きかせる');
       break;
     case 'wan':
       sfx.wan();
       pop(e.h.x, e.h.y - 26, 'ワン！', 20, WOOD, NAVY);
-      meet('bark', '犬の声も、まわりに届く', e.h, 3.4);
+      meet('bark', '犬の声も、まわりにとどく', e.h, 3.4);
       break;
     case 'naku':
       sfx.naku();
@@ -202,12 +202,12 @@ function hear(e) {
     case 'boya':
       sfx.boya();
       pop(e.h.x, e.h.y - 32, 'ぼや', 22, RED);
-      hurt('火に、間に合わなかった');
+      hurt('火に まにあわなかった');
       break;
     case 'nusumu':
       sfx.nusumu();
       pop(e.h.x, e.h.y - 32, 'ぬすまれた', 18, RED);
-      hurt('どろぼうに、入られた');
+      hurt('どろぼうに入られた');
       break;
     case 'kemuri':
       if (e.h.fire?.mimi) meet('mimi', NEW.mimi, e.h, 5);
@@ -222,7 +222,7 @@ function hear(e) {
       break;
     case 'kane':
       sfx.kane();
-      say('鐘が鳴った。いま、赤ちゃんは起きない', 4.6);
+      say('かねが鳴った。いま、赤ちゃんは起きない', 4.6);
       break;
     case 'lit':
       sfx.hai(1 + (w.put % 6));
@@ -340,16 +340,16 @@ function teach() {
 }
 
 /* ---- 町の中の札。いま要ることを1つだけ、その場所のそばに ---- */
-const DO = { tap: ['タップで打つ', '長押しで'], click: ['クリックで打つ', '押したままで'], key: ['スペースキーで打つ', 'スペースを押したままで'] };
+const DO = { tap: ['タップで打つ', 'おしたままで'], click: ['クリックで打つ', 'おしたままで'], key: ['スペースキーで打つ', 'スペースをおしたままで'] };
 const lines = () => ({
-  fire: '火の消し忘れ！',
-  clap: `届いた。${DO[by][0]}`,
-  far: '届かない。だまると、広がる',
+  fire: '火の消しわすれ！',
+  clap: `とどいた。${DO[by][0]}`,
+  far: 'とどかない。だまると、広がる',
   baby: '赤ちゃん。起こさないで',
   hold: `${DO[by][1]}、輪をちぢめる`,
   shrink: `${DO[by][1]}、輪をちぢめる`,
   release: 'はなすと、打つ',
-  cry: '起きて泣くと、提灯が1つ消える',
+  cry: '起きて泣くと、ちょうちんが1つ消える',
 });
 let showing = null;
 /** いま出す札 */
@@ -380,7 +380,7 @@ function intro() {
   if (n.kaze && !save.told.includes('kaze')) {
     save.told.push('kaze');
     keep();
-    announce('今夜は北風。輪が、風下へ流される', 5);
+    announce('今夜は北風。輪が、風に流される', 5);
   } else if (no >= NIGHTS.length) announce(`今夜は、${['inu', 'mimi', 'doro', 'kaze', 'tanu'].filter((k) => n[k]).map((k) => NOTE[k][0]).join('・')}`, 3.2);
 }
 /** 2けん、すんだ。ここから25日の夜 */
@@ -388,7 +388,7 @@ function dusk() {
   w = first.night(seedNow());
   first = null;
   hud();
-  tags = [{ text: '提灯は5つ。朝5時まで回る', at: $('lamps'), sec: 4 }];
+  tags = [{ text: 'ちょうちんは5つ。朝5時まで回る', at: $('lamps'), sec: 4 }];
 }
 function label(q) {
   const el = $('tag');
@@ -557,14 +557,14 @@ function poke(c, hold) {
 
 /* ---- 札（遊び方、夜の一覧、終わりのこと） ---- */
 const NOTE = {
-  hi: ['火の消し忘れ', '輪の中に入れて打つと、起きて消してくれる'],
+  hi: ['火の消しわすれ', '輪の中に入れて打つと、起きて消してくれる'],
   aka: ['赤ちゃん', '輪の中に入れて打つと、起きて泣く'],
-  inu: ['犬', '聞こえると、ほえる。その声も、まわりの家に届く'],
+  inu: ['犬', '聞こえると、ほえる。その声も、まわりの家にとどく'],
   mimi: ['耳の遠いじいちゃん', '2回聞かせると、火に気づく'],
   doro: ['どろぼう', '家に着く前に聞かせると、逃げていく'],
-  kaze: ['北風', '音の輪が、風下へ流される'],
-  tanu: ['送り拍子木', 'たぬきに届くと、同じ大きさで、もう1回鳴る'],
-  kane: ['除夜の鐘', '鳴ってから5秒、赤ちゃんは起きない'],
+  kaze: ['北風', '音の輪が、風に流される'],
+  tanu: ['たぬき', 'たぬきにとどくと、同じ大きさで、もう1回鳴る'],
+  kane: ['じょやのかね', '鳴ってから5秒、赤ちゃんは起きない'],
 };
 function icon(canvas, k) {
   const c = canvas.getContext('2d');
@@ -624,8 +624,8 @@ function sheet(html, cls = '') {
 function help() {
   const seen = ['hi', 'aka', 'inu', 'mimi', 'doro', 'kaze', 'tanu', 'kane'].filter((k, i) => i < 2 || isOpen(i - 1));
   sheet(`<h2 id="cardTitle">遊び方</h2>
-    <p class="note">タップで、拍子木を打つ。だまっているほど輪が広がり、輪の中の家ぜんぶに届きます。押したままにすると、輪がちぢみます。はなすと打ちます。</p>${notes(seen)}
-    <p class="note">提灯は5つ。失敗のたびに1つ消えます。朝5時まで回れば、次の夜へ。</p>
+    <p class="note">タップで、ひょうし木を打つ。だまっているほど輪が広がり、輪の中の家ぜんぶにとどきます。おしたままにすると、輪がちぢみます。はなすと打ちます。</p>${notes(seen)}
+    <p class="note">ちょうちんは5つ。しっぱいのたびに1つ消えます。朝5時まで回れば、次の夜へ。</p>
     <button class="btn" data-do="ok">とじる</button>`, 'long');
 }
 function list() {
@@ -664,7 +664,7 @@ function finish() {
   const lost = [w.woke && `起こした赤ちゃん${w.woke}人`, w.burnt && `ぼや${w.burnt}けん`, w.stolen && `どろぼう${w.stolen}回`].filter(Boolean).join('、');
   ended = {
     clean,
-    head: clean ? 'だれも起こさず、<em>火も出さず</em>' : w.won ? '朝まで、回りました' : `${hourOf(w)}、提灯が消えた`,
+    head: clean ? 'だれも起こさず、<em>火も出さず</em>' : w.won ? '朝まで、回りました' : `${hourOf(w)}、ちょうちんが消えた`,
     score: w.score,
     better,
     best: n.best,
@@ -680,7 +680,7 @@ function result() {
   const { head, score, better, best, lost, h } = ended;
   const why = h
     ? `間は平均${h.mean.toFixed(1)}秒。いちばん長くだまったのは${h.long.toFixed(1)}秒。${h.top.n > 1 ? `1回で${h.top.n}つ。` : ''}`
-    : '拍子木は、ほとんど鳴らなかった。';
+    : 'ひょうし木は、ほとんど鳴らなかった。';
   const nextOk = isOpen(no + 1);
   sheet(`<canvas id="shot" width="720" height="560" aria-hidden="true"></canvas>
     <div class="text"><h2 id="cardTitle">${head}</h2>
@@ -720,7 +720,7 @@ function photo() {
 function send() {
   if (parent === window) return;
   const { h, score, clean } = ended;
-  const text = `夜回り ${dateOf(no)}の夜 ${score}点${clean ? '（花丸）' : w.won ? '（朝まで回った）' : `（${hourOf(w)}に提灯が消えた）`}\n${h ? `わたしは「${h.name}」。間は平均${h.mean.toFixed(1)}秒` : '静かな夜でした'}`;
+  const text = `夜回り ${dateOf(no)}の夜 ${score}点${clean ? '（花丸）' : w.won ? '（朝まで回った）' : `（${hourOf(w)}にちょうちんが消えた）`}\n${h ? `わたしは「${h.name}」。間は平均${h.mean.toFixed(1)}秒` : '静かな夜でした'}`;
   let image;
   try {
     image = photo();

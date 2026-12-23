@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { COUNT, GOAL, H, PEOPLE, R, VMAX, W, YOU, aimFor, blocker, chance, choose, dist, faceFor, flick, habit, hand, judge, live, newGame, pairs, readYou, rng, scatter, settle, speedFor, step, test } from '../public/play/engawa-ohajiki/logic.js';
+import { COUNT, GOAL, H, PEOPLE, R, VMAX, W, YOU, aimFor, blocker, chance, choose, dist, NONE, faceFor, flick, habit, hand, judge, liftPick, live, newGame, pairs, pressPick, reachPick, readYou, rng, scatter, settle, speedFor, step, test } from '../public/play/engawa-ohajiki/logic.js';
 import { SLEEVE, TALK } from '../public/play/engawa-ohajiki/people.js';
 
 type Piece = { id: number; x: number; y: number; vx: number; vy: number; color: number; on: boolean };
@@ -194,5 +194,40 @@ describe('勝負', () => {
     const weak = habit([shot('short', 90), shot('short', 85)] as never);
     expect(weak.weak).toBe(2);
     expect(test(lay([150, 200], [150, 150]) as never, { id: 0 } as never, { id: 1 } as never, 0, -1, speedFor(60))).toBe('ok');
+  });
+});
+
+describe('choosing the two for the other one', () => {
+  type Pick = { a: Piece | null; b: Piece | null; held: Piece | null };
+  const press = pressPick as unknown as (pick: Pick, p: Piece) => Pick;
+  const reach = reachPick as unknown as (pick: Pick, p: Piece) => Pick;
+  const lift = liftPick as unknown as (pick: Pick, pulled: boolean) => [Pick, boolean];
+  const [p, q, r] = lay([50, 50], [150, 50], [250, 50]).pieces as [Piece, Piece, Piece];
+  const both: Pick = { a: p, b: q, held: null };
+
+  it('takes two presses, or one drag from stone to stone', () => {
+    expect(lift(press(lift(press(NONE as Pick, p), false)[0], q), false)).toEqual([both, false]);
+    expect(lift(reach(press(NONE as Pick, p), q), true)).toEqual([both, false]);
+  });
+
+  it('keeps both when a stone is pulled before the button is pressed', () => {
+    // Review of 2026-12-24: the second stone, the button and the words all vanished.
+    for (const stone of [p, q, r]) {
+      const during = press(both, stone);
+      expect(during).toMatchObject({ a: p, b: q });
+      expect(lift(during, true)).toEqual([both, true]);
+    }
+  });
+
+  it('changes them only for another whole pair, or for a tap on a third stone', () => {
+    expect(lift(reach(press(both, q), r), true)).toEqual([{ a: q, b: r, held: null }, false]);
+    expect(lift(press(both, r), false)).toEqual([{ a: r, b: null, held: null }, false]);
+    expect(lift(press(both, q), false)).toEqual([both, false]);
+    expect(reach(both, q)).toBe(both);
+  });
+
+  it('ends without telling the player what kind of person they are', () => {
+    const game = readFileSync('public/play/engawa-ohajiki/game.js', 'utf8');
+    expect(game).not.toMatch(/相手から見た|な人'|い人'/);
   });
 });

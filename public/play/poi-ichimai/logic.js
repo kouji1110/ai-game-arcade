@@ -568,7 +568,7 @@ export function habit(g) {
   const list = [
     [g.lost >= 4 && g.lost >= n * 0.6, '穴をあけても、気にしない人', `やぶいた回数は${g.lost}回`],
     [n >= 5 && most >= 3 && together >= n * 0.6, 'いっぺんに、すくう人', `いちばん多いときは、1回で${most}匹`],
-    [rim >= 4 && rim >= n * 0.5, 'ふちを使う、うまい人', `${n}匹のうち${rim}匹を、枠にかけてすくった`],
+    [rim >= 4 && rim >= n * 0.5, 'ふちを使う、うまい人', `${n}匹のうち${rim}匹を、わくにかけてすくった`],
     [g.lost === 0 && n >= 6, '一度も、やぶらない人', 'あいた穴は、0こ'],
     [packs.length >= 2 && together >= n * 0.5, 'そろうまで、待てる人', `2匹いっぺんが、${packs.length}回`],
     [big >= 3 && big >= n * 0.4, '大物が好きな人', `大きい金魚が${big}匹`],
@@ -585,10 +585,10 @@ export function tip(g) {
   const { got, scoops, lost } = g;
   const n = got.length;
   if (lost >= 3 && lost >= n * 0.5) return '「やぶれる」の札が出ているときは、まだすくわない。';
-  if (n && got.filter((q) => q.share < 0.86).length < 2) return '尾を枠にかけると、紙をあまり使いません。';
+  if (n && got.filter((q) => q.share < 0.86).length < 2) return 'しっぽをわくにかけると、紙をあまり使いません。';
   if (n && !scoops.some((s) => s.n > 1)) return '2匹いっしょにのるまで待つと、にじむ前に使えます。';
   if (n && got[n - 1].t / n > 7) return '水はにじんで広がります。早いほど、紙が残ります。';
-  if (n >= 4) return 'となりの跡と、同じ向きにならべると、すきまがへります。';
+  if (n >= 4) return 'となりのあとと、同じ向きにならべると、すきまがへります。';
   return '大きい金魚は、紙をたくさん使います。小さいのから。';
 }
 /** 店のおじさんが、1枚ですくう数（うまい人のまねをさせたプログラムの、まんなかの数）。 */

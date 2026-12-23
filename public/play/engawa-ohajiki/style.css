@@ -163,6 +163,19 @@ button {
   transform: translateX(-50%);
   white-space: nowrap;
 }
+#ok.look {
+  animation: look 0.7s ease;
+}
+@keyframes look {
+  20%,
+  60% {
+    box-shadow: 0 0 0 9px rgba(255, 229, 0, 0.45);
+  }
+  40%,
+  80% {
+    box-shadow: 0 0 0 0 rgba(255, 229, 0, 0.45);
+  }
+}
 .side #ok {
   left: 12px;
   bottom: 10px;
@@ -324,26 +337,54 @@ button:focus-visible {
   opacity: 0.22;
 }
 
-#card.result {
-  padding: 12px 12px 14px;
-}
-#card.result canvas {
+/* 終わり: 板の上に、チョークで */
+#sheet:has(.result) {
   display: block;
-  width: 100%;
-  border-radius: 18px;
+  padding: 0;
+  background: none;
+  pointer-events: none;
 }
-#card.result .text {
-  padding: 12px 6px 0;
+#card.result {
+  position: absolute;
+  inset: var(--bt) var(--br) var(--bb) var(--bl);
+  width: auto;
+  max-height: none;
+  padding: 18px 20px;
+  border-radius: 0;
+  background: rgba(42, 22, 11, 0.62);
+  color: #fff6dc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  pointer-events: auto;
 }
 #card.result h2 {
   margin: 0;
-  font-size: 20px;
+  padding: 6px 34px 10px;
+  border: 5px solid #fff6dc;
+  border-radius: 48% 52% 50% 50% / 58% 54% 46% 42%;
+  font-size: 30px;
+  transform: rotate(-3deg);
 }
-#card em {
-  font-style: normal;
-  padding: 0 0.14em;
-  border-radius: 0.24em;
-  background: #ffe500;
+#card.result p {
+  margin: 0;
+  max-width: 460px;
+  font-size: 17px;
+  line-height: 1.6;
+  font-weight: 800;
+  text-wrap: balance;
+}
+#card.result p + p {
+  margin-top: -10px;
+}
+#card.result .kuse {
+  color: #ffe98a;
+}
+#card.result .row {
+  width: min(400px, 100%);
 }
 #card h2 b {
   margin-left: 0.5em;
@@ -355,33 +396,6 @@ button:focus-visible {
   margin: 0 0.25em;
   font-size: 0.5em;
   font-style: normal;
-}
-#card .vs {
-  margin: 0 0 2px;
-  font-size: 15px;
-  font-weight: 800;
-}
-#card .kuse {
-  margin-top: 8px;
-  padding: 7px 12px;
-  border-radius: 14px;
-  background: #f3e9d6;
-}
-#card .kuse b {
-  display: block;
-  font-size: 13px;
-}
-#card .mine {
-  margin: 8px 0 0;
-  font-size: 18px;
-  line-height: 1.4;
-  font-weight: 900;
-}
-#card .why {
-  margin: 2px 0 0;
-  font-size: 14px;
-  line-height: 1.5;
-  font-weight: 600;
 }
 #card .row {
   margin-top: 12px;
@@ -430,13 +444,6 @@ button:focus-visible {
   #card.wide .list {
     grid-template-columns: repeat(6, 1fr);
   }
-  #card.result {
-    width: min(840px, 100%);
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: 16px;
-    align-items: center;
-  }
 }
 @media (max-height: 460px) {
   #card {
@@ -460,8 +467,44 @@ button:focus-visible {
     min-height: 44px;
     margin-top: 8px;
   }
-  #card.result .text {
-    padding-top: 0;
+  #card.result {
+    gap: 6px;
+    padding: 8px 12px;
+  }
+  #card.result h2 {
+    padding: 2px 26px 5px;
+    font-size: 20px;
+  }
+  #card.result p {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  #card.result .row {
+    margin-top: 4px;
+  }
+}
+@media (min-width: 700px) and (min-height: 700px) and (max-aspect-ratio: 1/1) {
+  #where {
+    font-size: 21px;
+  }
+}
+@media (min-width: 700px) and (min-height: 700px) {
+  #card.result p + p {
+    margin-top: -8px;
+  }
+  #say {
+    font-size: 21px;
+  }
+  .btn {
+    min-height: 60px;
+    font-size: 21px;
+  }
+  #card.result h2 {
+    font-size: 46px;
+  }
+  #card.result p {
+    max-width: 620px;
+    font-size: 23px;
   }
 }
 #live {

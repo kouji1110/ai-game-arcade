@@ -1,7 +1,7 @@
 import { CAR, LOG } from './sim.js';
 
 /** Flat colours for each hour: sky, far hills, near ground, road, line on the road, snow on the banks. */
-const SKY = {
+export const SKY = {
   evening: { sky: '#e8835a', far: '#7d4a5c', ground: '#4b3a4c', road: '#2c2733', line: '#cdb9ae', tree: '#382c3c', window: '#ffd98a' },
   dusk: { sky: '#46558c', far: '#2e3763', ground: '#262c4b', road: '#181b2e', line: '#99a2c4', tree: '#1c213a', window: '#ffd98a' },
   night: { sky: '#141a2b', far: '#1d2539', ground: '#222b3f', road: '#10141f', line: '#7e8aa6', tree: '#18203a', window: '#ffd070' },
@@ -10,10 +10,10 @@ const SKY = {
 };
 const PAINT = ['#d9d4c7', '#7d8ba0', '#b4513f', '#4f7a76', '#c9a24a', '#5a5f73', '#e6e6e6', '#8a6f8f', '#68885a', '#3f5f8f'];
 export const RED = '#ff3b2a';
-const HI = '#ffe500';
-const FONT = "-apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif";
+export const HI = '#ffe500';
+export const FONT = "-apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif";
 export const paint = (no) => (no === 0 ? HI : PAINT[(((no * 7) % 10) + 10) % 10]);
-const hash = (n) => {
+export const hash = (n) => {
   const s = Math.sin(n * 127.1) * 43758.5453;
   return s - Math.floor(s);
 };
@@ -23,18 +23,17 @@ const FROM = 175;
 const TO = 1690;
 
 /** Where the two pictures go in a w×h window: the road from behind the car, and the map. */
-export function layout(w, h, screen) {
-  if (screen === 'title') return w > h ? { road: null, map: { x: w * 0.44, y: 0, w: w * 0.56, h } } : { road: null, map: { x: 0, y: h * 0.3, w, h: h * 0.4 } };
+export function layout(w, h) {
   if (w > h) return { road: { x: 0, y: 0, w: w * 0.54, h }, map: { x: w * 0.54, y: 0, w: w * 0.46, h } };
   const cut = Math.round(h * 0.52);
   return { road: { x: 0, y: 0, w, h: cut }, map: { x: 0, y: cut, w, h: h - cut } };
 }
 
 /** A road that climbs the box in switchbacks: points every few px, and where a metre is on it. */
-function makePath(box) {
+function makePath(box, foot) {
   const pad = Math.max(24, box.w * 0.075);
   const top = box.y + 52;
-  const bottom = box.y + box.h - 34;
+  const bottom = box.y + box.h - foot;
   const rows = Math.max(4, Math.min(8, Math.round((bottom - top) / 46) + 1));
   const gap = (bottom - top) / (rows - 1);
   const r = gap / 2;
@@ -78,9 +77,10 @@ function makePath(box) {
   return { pts, at, scale, gap, box };
 }
 
+/** On an upright screen the pedal lies over the foot of the map, and the last car must not start behind it. */
 export function makeScene(w, h, dpr, screen) {
-  const lay = layout(w, h, screen);
-  return { w, h, dpr, screen, lay, path: makePath(lay.map), base: new Map() };
+  const lay = layout(w, h);
+  return { w, h, dpr, screen, lay, path: makePath(lay.map, w > h ? 34 : 92), base: new Map() };
 }
 
 /** The still part of the map: hills, trees, houses, the road and the place at its end. */
@@ -203,7 +203,7 @@ export function drawMap(g, scene, stage, run, now, calm) {
   for (const c of run.cars) {
     if (c.x > TO || c.x < FROM) continue;
     const p = path.at(c.x);
-    const mine = run.driving && c === me;
+  const mine = run.driving && c === me;
     g.save();
     g.translate(p.x, p.y);
     g.rotate(p.a);

@@ -5,10 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>毛布の取り合い</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="title.css" />
     <script src="phrase.js" defer></script>
   </head>
   <body>
     <div id="app" data-screen="title">
+      <div id="spot" aria-hidden="true"></div>
       <canvas id="bed" tabindex="0" role="img" aria-label="ふとんで寝る2人と、1枚の毛布"></canvas>
 
       <header id="bar">
@@ -24,19 +26,31 @@
 
       <footer id="foot">
         <p id="msg" role="status" aria-live="polite"></p>
-        <button class="btn" id="roll">寝返り<small>1回だけ</small></button>
+        <button class="btn" id="roll">ねがえり<small>1回だけ</small></button>
       </footer>
 
-      <section id="title" aria-label="はじめの画面">
-        <div class="t-head">
-          <h1>毛布の<br />取り合い</h1>
-          <p>朝の5時まで、寒いのはどっち？</p>
+      <section class="poster hung" id="title" aria-label="はじめの画面" style="--sheet: #0f2a23; --sheet-ink: #ffffff">
+        <div class="poster-head">
+          <h1>毛布の取り合い</h1>
+          <p>寒いのは、どっち？</p>
         </div>
-        <div class="t-menu">
-          <h2>だれと寝ますか</h2>
-          <div id="rivals" role="group" aria-label="今夜の相手"></div>
-          <button class="btn" id="two">2人で遊ぶ<small>スマホ1台で、かわりばんこ</small></button>
+        <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="go"><b>はじめる</b><span id="goNote"></span></button>
+          <button class="poster-btn" id="two"><b>2人で</b><span>この1台で、かわりばんこ</span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goPick">だれと寝る？</button>
+            <button class="poster-link" id="goHelp">遊び方</button>
+          </div>
         </div>
+      </section>
+
+      <section id="pick" aria-labelledby="pTitle">
+        <header>
+          <button class="icon" id="pHome" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <h2 id="pTitle">だれと寝る？</h2>
+        </header>
+        <div id="rivals" role="group" aria-label="今夜いっしょに寝る人"></div>
       </section>
 
       <section id="result" aria-label="朝">
@@ -44,7 +58,7 @@
         <p class="r-text" id="rText"></p>
         <canvas id="bells" role="img" aria-label="1時間ごとの毛布の形"></canvas>
         <div class="row">
-          <button class="btn" id="rHome">相手をえらぶ</button>
+          <button class="btn" id="rHome">ほかの人と寝る</button>
           <button class="btn main" id="rAgain">もう一晩</button>
         </div>
       </section>
@@ -56,13 +70,14 @@
           <h2 id="hTitle">遊び方</h2>
           <ul>
             <li><b>毛布を押す</b>と、そこを自分のほうへ引きます。布なので、となりもついてきます。</li>
-            <li>2回ずつ引いたら、時計が鳴ります。そのときの<b>黄色い数字</b>が点に。まんなかより少しでも来ていれば、もらえます。</li>
-            <li><b>ねこの下</b>と、<b>相手がにぎっている所</b>は、引けません。ねこは時計が鳴ると、足あとの所へ移ります。</li>
+            <li>2回ずつ引いたら、時計が鳴ります。そのときの<b>黄色い数字</b>が点になります。まんなかより少しでも来ていれば、もらえます。</li>
+            <li><b>ねこの下</b>と、<b>あいての手がある所</b>は、引けません。ねこは時計が鳴ると、足あとの所へ行きます。</li>
           </ul>
           <button class="btn main" id="hClose">とじる</button>
         </div>
       </div>
     </div>
+    <script src="hand.js"></script>
     <script type="module" src="game.js"></script>
   </body>
 </html>
