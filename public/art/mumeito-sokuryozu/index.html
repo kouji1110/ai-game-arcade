@@ -13,6 +13,8 @@
     font: 800 16px/1.1 "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent;
   }
   button:focus-visible { outline: 3px solid #ffe500; outline-offset: 2px; }
+  .spot { padding: 0; background: #b8402f; color: #fff; }
+  #quiz { background: #ffe500; color: #14161a; }
   button[hidden], #hint[hidden] { display: none; }
   #hint { position: absolute; left: 50%; margin: 0; padding: 0.5em 1.1em; border-radius: 99px; transform: translateX(-50%); background: rgba(59, 47, 36, 0.92); color: #fbf6e8; font: 800 16px/1.3 "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif; white-space: nowrap; pointer-events: none; }
 </style>
@@ -21,6 +23,8 @@
 <canvas id="c" aria-label="架空の島の測量図。押すと、そこから見た景色の写生が出る"></canvas>
 <button id="close" type="button" hidden>地図へ</button>
 <button id="big" type="button" hidden>大きく見る</button>
+<button id="quiz" type="button" hidden>どこから？</button>
+<button class="spot" type="button" hidden>A</button><button class="spot" type="button" hidden>B</button><button class="spot" type="button" hidden>C</button><button class="spot" type="button" hidden>D</button>
 <p id="hint">地図を押すと、そこから見た景色</p>
 <script src="sketch.js"></script>
 <script>
@@ -386,20 +390,48 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const h = view.big ? H : TOP, box = { x: 0, y: 0, w: W, h: h - CAP, text: view.big ? 38 : 34, horizon: view.big ? 0.48 : 0.56, by: view.by };
     if (!view.big) { ctx.fillStyle = '#e4dbc6'; ctx.fillRect(0, TOP, W, H - TOP); ctx.drawImage(sheet, 0, 0, sheet.width, sheet.height, MINI.x, MINI.y, W * MINI.s, H * MINI.s); }
-    const got = painter.draw(ctx, box, { x: view.x, y: view.y }, view.dir, fine), [a, b] = words(view, got);
+    const got = painter.draw(ctx, box, { x: view.x, y: view.y }, view.dir, fine), [a, b] = game ? asked(got) : words(view, got);
     ctx.fillStyle = '#f4eede'; ctx.fillRect(0, h - CAP, W, CAP); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.strokeRect(1.5, 1.5, W - 3, h - 3); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(0, h - CAP); ctx.lineTo(W, h - CAP); ctx.stroke();
     ctx.fillStyle = INK; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = `600 44px ${HAND}`; ctx.fillText(a, 34, h - CAP / 2 + 2); const w = ctx.measureText(a).width; ctx.font = `600 40px ${HAND}`; ctx.fillText(b, 34 + w + 44, h - CAP / 2 + 3, W - w - 100);
-    if (!view.big) { // the eye on the map, and how much of the island it takes in
+    if (game && !view.big) game.spots.forEach((p, i) => { const X = MINI.x + (MAP.x + p.x) * MINI.s, Y = MINI.y + (MAP.y + p.y) * MINI.s, right = game.said !== null && i === game.right; ctx.fillStyle = right ? '#ffe500' : '#b8402f'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(X, Y, 32, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = right ? '#14161a' : '#fff'; ctx.font = '800 42px "Hiragino Sans", "Noto Sans JP", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('ABCD'[i], X, Y + 2); });
+    else if (!view.big) { // the eye on the map, and how much of the island it takes in
       const X = MINI.x + (MAP.x + view.x) * MINI.s, Y = MINI.y + (MAP.y + view.y) * MINI.s; ctx.fillStyle = 'rgba(255,229,0,0.55)'; ctx.beginPath(); ctx.moveTo(X, Y); ctx.arc(X, Y, 84, view.dir - 0.81, view.dir + 0.81); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#b8402f'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(X, Y, 11, 0, 7); ctx.stroke(); ctx.fill();
     }
     buttons();
   }
   const $ = (id) => document.getElementById(id);
   const fit = () => { const s = Math.min(innerWidth / W, innerHeight / H); return { s, x: (innerWidth - W * s) / 2, y: (innerHeight - H * s) / 2 }; };
+  // ---- 「どこから？」: one view, four spots ----
+  let game = null, score = [0, 0];
+  const wet = (x, y) => metres(x, y) <= 0;
+  function ask() {
+    const spot = () => ({ x: 40 + Math.random() * (MAP.w - 80), y: 40 + Math.random() * (MAP.h - 80) }), free = (p) => clear(p.x, p.y) && things.every((t) => Math.hypot(t.x - p.x, t.y - p.y) > 60);
+    for (let tries = 0; tries < 60; tries++) {
+      const sea = Math.random() < 0.3, spots = [];
+      // Three of the four are of one sort, sea or land: the bow of the boat alone must not give it away.
+      for (let k = 0; k < 900 && spots.length < 4; k++) { const p = spot(); if (free(p) && wet(p.x, p.y) === (spots.length < 3 ? sea : !sea) && spots.every((o) => Math.hypot(o.x - p.x, o.y - p.y) > 175)) spots.push(p); }
+      if (spots.length < 4) continue;
+      const a = spots[0], order = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+      stand(a.x, a.y, 0); const got = painter.draw(ctx, { x: 0, y: 0, w: W, h: TOP - CAP, text: 34, horizon: 0.56 }, a, view.dir, false);
+      // A height on the hills, or nothing to tell by.
+      if (!got.marks && tries < 50) continue;
+      game = { spots: order.map((i) => spots[i]), right: order.indexOf(0), said: null }; return show(true);
+    }
+  }
+  function asked(got) {
+    if (game.said === null) return ['ここは、どこから？', score[1] ? `${score[1]}問で ${score[0]}つ` : 'A〜Dから、えらぶ'];
+    return [game.said === game.right ? 'あたり' : `ざんねん。${'ABCD'[game.right]}でした`, words(view, got).join('　')];
+  }
+  function answer(i) { if (!game || game.said !== null) return; game.said = i; score[1]++; if (i === game.right) score[0]++; show(true); }
   function buttons() {
     const f = fit(), h = Math.max(44, 76 * f.s), gap = 12 * f.s + 2, top = view?.big ? f.y + gap : f.y + (TOP + 14) * f.s;
-    const put = (el, left) => { el.style.fontSize = `${Math.max(14, 32 * f.s)}px`; el.style.height = `${h}px`; el.style.top = `${top}px`; el.style[left ? 'left' : 'right'] = `${f.x + gap}px`; };
-    $('close').hidden = !view || down; $('big').hidden = !view || view.big || down; put($('close'), false); put($('big'), true);
+    const put = (el, left, row = 0) => { el.style.fontSize = `${Math.max(14, 32 * f.s)}px`; el.style.height = `${h}px`; el.style.top = `${top + row * (h + gap)}px`; el.style[left ? 'left' : 'right'] = `${f.x + gap}px`; };
+    const open = !!game && game.said === null, picks = document.querySelectorAll('.spot');
+    $('close').hidden = !view || down; $('big').hidden = !view || view.big || down || open; put($('close'), false); $('close').textContent = open && !view.big ? 'やめる' : view?.big ? 'もどる' : '地図へ';
+    // While a question is open its four letters take the sides, and the way out hangs in the sky.
+    if (open && !view.big) $('close').style.top = `${f.y + gap}px`; put($('big'), true);
+    $('quiz').hidden = !view || view.big || down || open; $('quiz').textContent = game ? 'つぎの景色' : 'どこから？'; put($('quiz'), true, 1);
+    picks.forEach((el, i) => { el.hidden = !open || view.big || down; put(el, i < 2, i % 2); el.style.width = `${Math.max(56, h * 1.4)}px`; });
     // The hint keeps off the box with the island's name.
     const low = cart.y < H / 2; $('hint').hidden = !!view || told; $('hint').style.fontSize = `${Math.max(14, 26 * f.s)}px`; $('hint').style.top = `${low ? f.y + H * f.s - Math.max(50, 132 * f.s) : f.y + 84 * f.s}px`;
   }
@@ -424,6 +456,7 @@
   let hold = null;
   canvas.addEventListener('pointerdown', (e) => {
     const [x, y] = point(e), mini = view && !view.big;
+    if (game && mini && y >= TOP) { const i = game.spots.findIndex((p) => Math.hypot(MINI.x + (MAP.x + p.x) * MINI.s - x, MINI.y + (MAP.y + p.y) * MINI.s - y) < 44); if (i >= 0 && game.said === null) return answer(i); if (game.said === null) return; game = null; }
     if (view && (view.big || y < TOP)) { hold = { turn: true, x, dir: view.dir }; down = true; return; }
     const px = (mini ? (x - MINI.x) / MINI.s : x) - MAP.x, py = (mini ? (y - MINI.y) / MINI.s : y) - MAP.y; if (px < 0 || py < 0 || px > MAP.w || py > MAP.h) return;
     down = told = true; hold = { x, y }; stand(px, py, mini ? 24 : 18); show(false);
@@ -436,7 +469,9 @@
   });
   const up = () => { if (!down) return; down = false; hold = null; cancelAnimationFrame(wait); wait = 0; show(true); };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
-  $('close').addEventListener('click', () => { if (view?.big) view.big = false; else view = null; show(true); });
+  $('close').addEventListener('click', () => { if (view?.big) view.big = false; else { view = null; game = null; } show(true); });
+  $('quiz').addEventListener('click', ask);
+  document.querySelectorAll('.spot').forEach((el, i) => el.addEventListener('click', () => answer(i)));
   $('big').addEventListener('click', () => { view.big = true; show(true); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && view) $('close').click(); });
   addEventListener('resize', buttons);
