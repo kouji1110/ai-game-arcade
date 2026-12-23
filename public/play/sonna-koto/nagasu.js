@@ -3,7 +3,7 @@
  * 入れた言葉は、この端末の中だけで使う。
  */
 import { TOP, changed, split, tell, up, walk } from './logic.js';
-import { IDS } from './words.js';
+import { IDS, PLACES } from './words.js';
 
 export const LONGEST = 10;
 /** 一言は、いつも10人をまわる（町の8人と、もう一度話す2人）。 */
@@ -73,7 +73,7 @@ export function parseRun(raw) {
     const { place, who, what, n, v } = r.from;
     const from = { day: 0, place, who: clean(who, 'わたし'), what: clean(what, 'プリン'), n, v, lv: 0, neg: false };
     walk(from, r.route);
-    if (!Number.isInteger(place) || place < 0 || place > 15 || !Number.isInteger(n) || n < 1 || n > 99) return null;
+    if (!Number.isInteger(place) || place < 0 || place >= PLACES.length || !Number.isInteger(n) || n < 1 || n > 99) return null;
     changed(from, from);
     return { at: r.at, route: r.route, from, heard: r.heard === true };
   } catch {

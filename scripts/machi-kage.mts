@@ -60,6 +60,8 @@ function windows(lights: string, x0: number, y0: number, { l, r }: { l: number; 
     const fill = /fill="(#[0-9a-f]+)"/i.exec(tag)?.[1] ?? '';
     if (fill.length > 7 && parseInt(fill.slice(7), 16) < 0x99) continue;
     if (name === 'rect' && inside(a('x') - x0, a('y') - y0) && inside(a('x') + a('width') - x0, a('y') + a('height') - y0 - 1)) d += `M${n(a('x') - x0)} ${n(a('y') - y0)}h${n(a('width'))}v${n(a('height'))}h${n(-a('width'))}z`;
+    // A shape that is itself what shines (a star, the top of a mountain): class="w", only M, L and small letters.
+    if (name === 'path' && tag.includes('class="w"')) d += / d="([^"]+)"/.exec(tag)![1].replace(/[ML][^a-zA-Z]+/g, (run) => run.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `${n(x - x0)} ${n(y - y0)}`));
     if (name === 'circle' && inside(a('cx') - x0, a('cy') - y0)) d += `M${n(a('cx') - a('r') - x0)} ${n(a('cy') - y0)}a${a('r')} ${a('r')} 0 1 0 ${n(a('r') * 2)} 0a${a('r')} ${a('r')} 0 1 0 ${n(-a('r') * 2)} 0`;
   }
   return d;

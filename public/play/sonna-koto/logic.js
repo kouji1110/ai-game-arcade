@@ -2,7 +2,7 @@
  * そんなこと、言ってない: うわさの計算。画面はない。足し算とかけ算だけなので、どの端末でも同じになる。
  * 文 = { day（何日前）, place（停留所の番号）, who, what, n, v（したこと）, lv（0〜3）, neg（していない） }
  */
-import { BIGGER, IDS, LADDERS, PLACES, STEPS, VERBS, VERB_IDS } from './words.js';
+import { BIGGER, IDS, LADDERS, PLACES, ROUTE, STEPS, VERBS, VERB_IDS } from './words.js';
 
 export const TOP = 3;
 /** 1つのうわさを話せるのは、ここまで。 */
@@ -47,7 +47,7 @@ const HABITS = {
   shinbun: (s) => ({ ...s, lv: Math.min(TOP, s.lv + 1) }),
   ekichou: (s) => ({ ...s, n: s.n + 3 }),
   bucho: (s) => ({ ...s, day: s.day + 1 }),
-  unten: (s) => ({ ...s, place: (s.place + 1) % PLACES.length }),
+  unten: (s) => ({ ...s, place: ROUTE[(ROUTE.indexOf(s.place) + 1) % ROUTE.length] }),
 };
 export const tell = (id, s) => HABITS[id](s);
 export const walk = (s, path) => path.reduce((at, id) => tell(id, at), s);
@@ -83,7 +83,7 @@ export function canGrow(a, b) {
   }
   return grows.get(key);
 }
-const placeGap = (a, b) => (b - a + PLACES.length) % PLACES.length;
+const placeGap = (a, b) => (ROUTE.indexOf(b) - ROUTE.indexOf(a) + ROUTE.length) % ROUTE.length;
 /** もう goal には行けない文。 */
 export function lost(s, goal, start) {
   return (
