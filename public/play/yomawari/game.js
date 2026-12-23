@@ -663,7 +663,7 @@ function finish() {
   keep();
   ended = {
     clean,
-    head: clean ? 'だれも起こさず、火も出さず' : w.won ? '朝まで回った' : `${hourOf(w)}、ちょうちんが5つ消えた`,
+    head: clean ? 'だれも起こさず、火も出さず' : w.won ? '朝まで回った' : `${hourOf(w)}、<span class="one">ちょうちんが5つ消えた</span>`,
     score: w.score,
     better,
     best: n.best,

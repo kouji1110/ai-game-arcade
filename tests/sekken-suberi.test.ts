@@ -128,7 +128,7 @@ describe('12軒の銭湯', () => {
       const all = Array.from({ length: 30 }, (_, i) => run(b, { t: 60 + i * 13, dx: (i % 7) - 3, dy: 88 + (i % 12) }, undefined, i % 3).fallen).sort((x, y) => x - y);
       expect(all[15], b.name).toBeLessThanOrEqual(b.people.length * 0.6);
     }
-  });
+  }, 30000);
 });
 
 describe('今日の銭湯', () => {

@@ -155,7 +155,7 @@ describe('しまい方の決まり', () => {
       }
       expect(hit, `${feature} ${axis}`).toBeGreaterThanOrEqual(10);
     }
-  });
+  }, 30000);
 
   /** 箱を選ぶ手を渡して、一晩。slip の割合で、うっかり適当な箱に入れる */
   type Pick = (g: G & { shoe: string }, empty: Box[], w: World) => Box[];

@@ -425,6 +425,9 @@ button:focus-visible {
   margin: 0;
   font-size: 21px;
 }
+#card.result .one {
+  white-space: nowrap;
+}
 /* 消えた提灯。押すと、その時を絵で見せる */
 .lost {
   margin-bottom: 8px;

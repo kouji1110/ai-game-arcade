@@ -305,7 +305,7 @@ function teach() {
     const none = !g.yawns.length;
     if (tiny) text = none ? 'だいだいの窓は、ねむい人。\n押すと、あくびがとなりへうつる' : '';
     else if (mark !== null && none) text = `長い針が${minuteOf(g.at)}分のころ、1回でできる。\nどの窓から？`;
-    else if (none && no === 0 && night(0).tries === 0) text = g.t < HOUR ? 'つぎは9部屋。1回のあくびで、ぜんぶ' : '1時間ごとに、同じ順でねむくなる';
+    else if (none && no === 0 && night(0).tries === 0) text = g.t < HOUR ? 'つぎは9部屋。\n1回でぜんぶねむる窓をさがす' : '1時間ごとに、同じ順でねむくなる';
     else if (none && night(no).tries === 1 && night(no).best !== 1) text = '1回でぜんぶねむる窓が、かならずある。\n1時間見て、ねむくなる順をおぼえる';
     else if (none && quiet > 5) text = '1時間ごとに、同じ順でねむくなる';
     else if (g.yawns.length && !g.rooms.some((q) => q.state === 'yawn')) {
