@@ -6,6 +6,7 @@
  */
 import { FORMS, reader, writer } from './bits.js';
 import { boxOf, thickOf, toneOf } from './genome.js';
+import { mended } from './names.js';
 import { PER } from './sim.js';
 import { HOMES } from './world.js';
 
@@ -236,7 +237,7 @@ export function unpack(d) {
       k.type = at ? all[at - 1] : null;
       for (const e of ENDS) k.ends[e] = r.num(4);
     }
-    if (d.names[id]) k.name = d.names[id];
+    if (d.names[id]) k.name = mended(d.names[id]);
     kinds.push(k);
   }
   const history = Array.from({ length: r.num(6) }, (_, i) => {
@@ -248,7 +249,7 @@ export function unpack(d) {
     }
     return { gen: d.start + i, n, by };
   });
-  const lines = d.lines.map(([gen, type, text, big, id, kind, what]) => ({ gen, type: TYPES[type], text, ...(big && { big: true }), ...(id && { id }), ...(kind >= 0 && { kind }), ...(TYPES[type] === 'event' && { event: what }), ...(TYPES[type] === 'find' && { find: what }) }));
+  const lines = d.lines.map(([gen, type, text, big, id, kind, what]) => ({ gen, type: TYPES[type], text: mended(text), ...(big && { big: true }), ...(id && { id }), ...(kind >= 0 && { kind }), ...(TYPES[type] === 'event' && { event: what }), ...(TYPES[type] === 'find' && { find: what }) }));
   const { name, gen, goal, used, asked, births, kills, isle, finds, more } = d;
   return { name, gen, goal, used, asked, births, kills, isle, finds, more, kinds, history, lines, book, folk: new Map(folk.map((c) => [c.id, c])) };
 }

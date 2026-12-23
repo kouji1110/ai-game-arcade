@@ -97,6 +97,24 @@
   color: var(--on-hi);
 }
 
+.gf .gf-two {
+  display: block;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.gf .gf-two[hidden] {
+  display: none;
+}
+
+.gf .gf-two a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+  font-weight: 700;
+}
+
 .gf span {
   margin-left: 8px;
   color: var(--muted);

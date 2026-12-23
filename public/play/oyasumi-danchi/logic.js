@@ -21,15 +21,15 @@ const CRY = 1.4;
 /** doze: 1時間のうち、ねむそうにしている秒 */
 export const PEOPLE = {
   kodomo: { name: 'こども', why: 'まだ、あそぶ', doze: 2 },
-  jii: { name: 'おじいさん', why: 'すもうの録画', doze: 3 },
-  baa: { name: 'おばあさん', why: 'あと、ひと目だけ編む', doze: 2.6 },
-  juken: { name: '受験生', why: 'あと、1問', doze: 1.3 },
+  jii: { name: 'おじいさん', why: 'すもうのビデオ', doze: 3 },
+  baa: { name: 'おばあさん', why: 'あとすこしだけ、あむ', doze: 2.6 },
+  juken: { name: 'テスト前の人', why: 'あと、1問', doze: 1.3 },
   haha: { name: 'お母さん', why: 'あしたの、おべんとう', doze: 1.8 },
   neko: { name: 'ねこ', why: 'いつでも、ねむい', doze: HOUR },
-  baby: { name: '赤ちゃん', why: '寝かせて1時間で、泣く。となりも起きる', doze: 2.2 },
+  baby: { name: '赤ちゃん', why: 'ねて1時間で、泣く。となりも起きる', doze: 2.2 },
   denwa: { name: '長電話のふたり', why: '電話ごしにも、うつる', doze: 2 },
-  yakin: { name: '夜勤の人', why: '帰ってくるまで、部屋はからっぽ', doze: 3 },
-  eiga: { name: 'こわい映画の人', why: '1回めは、がまんする。2回めで、うつる', doze: 3 },
+  yakin: { name: '夜にはたらく人', why: '帰ってくるまで、部屋はからっぽ', doze: 3 },
+  eiga: { name: 'こわいテレビの人', why: '1回めは、がまんする。2回めで、うつる', doze: 3 },
 };
 const USUAL = ['kodomo', 'jii', 'baa', 'juken', 'haha'];
 

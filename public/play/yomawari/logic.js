@@ -463,7 +463,7 @@ export function blame(l) {
   }
   if (!l.best) return { text: `${Math.round(l.t - l.since)}秒、打たなかった`, root: null, from: null, to: null };
   const { root, x, y } = l.best;
-  const text = l.heard ? '1回しか聞かせていない' : l.gap < 14 ? 'あと少し届かなかった' : l.tries > 1 ? `${l.tries}回とも届かなかった` : 'この輪では届かなかった';
+  const text = l.heard ? '1回しか聞かせていない' : l.gap < 14 ? 'もう少しで聞こえた' : l.tries > 1 ? `${l.tries}回とも聞こえなかった` : 'この輪では聞こえない';
   return { text, root, from: null, to: { x, y } };
 }
 /** 終わったあとの、今夜の「間」。3回も打っていなければ null */

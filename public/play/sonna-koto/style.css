@@ -1,0 +1,362 @@
+/* そんなこと、言ってない: 肌色の壁、のどの奥の色、白いふだ。変わったふだだけが黄色 */
+:root {
+  --face: #ffb39c;
+  --deep: #33091a;
+  --soft: #ff9a82;
+  --lip: #d61f2c;
+  --tooth: #fffdf4;
+  --gold: #ffc21a;
+  --hi: #ffe500;
+  --ink: #17101a;
+  --world: #ffb39c;
+  --world-ink: #17101a;
+  --world-soft: #ff9a82;
+  --fuda: Fuda, -apple-system, 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', sans-serif;
+  --top: env(safe-area-inset-top, 0px);
+  --end: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--face); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif; font-size: 16px; line-height: 1.5; font-weight: 700; word-break: auto-phrase; --ph: 1; -webkit-text-size-adjust: 100%; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+button, input, select { font: inherit; color: inherit; border: 0; margin: 0; padding: 0; background: none; border-radius: 0; }
+button { cursor: pointer; touch-action: manipulation; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+p, h1, h2, h3, ol { margin: 0; padding: 0; list-style: none; }
+#app { position: fixed; inset: 0; }
+#title.poster { position: absolute; inset: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.poster-row { word-break: normal; --ph: 0; }
+#title #goOwn.home { background: var(--deep); color: var(--tooth); }
+
+/* ---------- 部品 ---------- */
+.icon { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; }
+.icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+#sound .slash { display: none; }
+#sound[aria-pressed='false'] .slash { display: inline; }
+#sound[aria-pressed='false'] .wave { display: none; }
+.btn { min-height: 48px; padding: 6px 20px; border-radius: 999px; background: var(--tooth); font-size: 15px; font-weight: 800; line-height: 1.3; word-break: normal; --ph: 0; }
+.btn.main { background: var(--hi); }
+.btn:active, .icon:active { background: var(--ink); color: #fff; }
+.btn:disabled { opacity: 0.45; }
+.bar { flex: none; display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.bar strong { font-size: 17px; font-weight: 900; line-height: 1.25; }
+.bar strong + span { margin-left: auto; font-size: 14px; font-weight: 800; white-space: nowrap; }
+.kao { display: block; width: 100%; height: 100%; overflow: visible; }
+.kao .open, .talk .kao .shut { display: none; }
+.talk .kao .open { display: inline; }
+
+/* ---------- 遊ぶ画面 ---------- */
+#play { position: absolute; inset: 0; display: none; flex-direction: column; gap: 8px; padding: max(8px, var(--top)) 12px max(10px, var(--end)); }
+#app[data-screen='play'] #play { display: flex; }
+#left { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+#right { flex: none; }
+/* 上の列: 話せる人数だけの、空いた丸。話した人が、1人ずつ入っていく */
+.bar #where { flex: none; margin: 0; line-height: 1; }
+#path { flex: 1 1 0; min-width: 0; height: 34px; display: flex; align-items: center; justify-content: center; gap: 2px; }
+#path li { flex: 0 1 28px; min-width: 7px; height: 28px; border-radius: 14px; background: var(--soft); }
+#path li:has(svg) { background: none; }
+#path li:last-child { flex-shrink: 0.4; }
+#path .kao { width: 28px; height: 28px; }
+#path .over { opacity: 0.55; }
+.bar #count { flex: none; min-width: 3.6em; margin: 0; text-align: right; font-size: 15px; font-weight: 900; }
+
+/* 町のうわさ。口の中から聞こえてくる。手もとの一言と、同じならび・同じ字 */
+#goal { flex: 1 1 0; min-height: 124px; max-height: 210px; position: relative; display: grid; gap: 4px; grid-template: 0.8fr 1fr 1fr 1fr / repeat(12, 1fr); padding: 17px 8px 8px; border-radius: 6px 6px 18px 18px; background: var(--deep); color: var(--tooth); }
+#goal::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 12px; background: radial-gradient(ellipse 50% 100% at 50% 0, var(--tooth) 92%, transparent 94%) 0 0 / 10% 100%; }
+#goalHead { grid-area: 1 / 1 / 2 / 4; align-self: center; padding-left: 8px; font-size: 14px; line-height: 1.2; font-weight: 900; color: #ffb9a6; white-space: nowrap; }
+.koma { position: relative; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; border-radius: 8px; overflow: hidden; }
+.koma[data-f='day'] { grid-area: 1 / 4 / 2 / 7; }
+.koma[data-f='place'] { grid-area: 1 / 7 / 2 / 13; }
+.koma[data-f='who'] { grid-area: 2 / 1 / 3 / 13; }
+.koma[data-f='what'] { grid-area: 3 / 1 / 4 / 10; }
+.koma[data-f='n'] { grid-area: 3 / 10 / 4 / 13; }
+.koma[data-f='verb'] { grid-area: 4 / 1 / 5 / 13; }
+/* まだちがう所は、白いふだ。同じになった所は、しるしが付いて、奥の色にもどる */
+.koma.left { background: var(--tooth); color: var(--ink); }
+.koma.ok { background: #57203a; }
+.koma.ok::after { content: ''; position: absolute; left: 9px; top: 50%; width: 11px; height: 6px; margin-top: -5px; border: solid var(--hi); border-width: 0 0 3.5px 3.5px; transform: rotate(-45deg); }
+.koma.ok:is([data-f='day'], [data-f='n'])::after { display: none; }
+/* 聞く間は、手もとの一言が主役。はじめの一言は、2段で小さく */
+#app[data-mode='hear'] #goal { flex: none; height: clamp(84px, 15vh, 130px); min-height: 0; grid-template: 1fr 1fr / repeat(24, 1fr); }
+#app[data-mode='hear'] #goalHead { display: none; }
+[data-mode='hear'] .koma[data-f='day'] { grid-area: 1 / 1 / 2 / 6; }
+[data-mode='hear'] .koma[data-f='place'] { grid-area: 1 / 6 / 2 / 14; }
+[data-mode='hear'] .koma[data-f='who'] { grid-area: 1 / 14 / 2 / 25; }
+[data-mode='hear'] .koma[data-f='what'] { grid-area: 2 / 1 / 3 / 12; }
+[data-mode='hear'] .koma[data-f='n'] { grid-area: 2 / 12 / 3 / 15; }
+[data-mode='hear'] .koma[data-f='verb'] { grid-area: 2 / 15 / 3 / 25; }
+#app[data-mode='hear'] #teller:not([data-first]) :is(#tellerFace, #tellerName) { display: none; }
+
+/* いまの一言 */
+#now { flex: 1.5 1 0; min-height: 0; max-height: 400px; display: flex; flex-direction: column; }
+#teller { flex: none; height: 48px; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+#teller b { font-weight: 900; white-space: nowrap; }
+#tellerFace { flex: none; width: 48px; height: 48px; }
+#tellerFace:empty { display: none; }
+#tellerPre { font: 900 19px/1.3 var(--fuda); }
+#tellerPost { flex: none; min-height: 28px; padding: 3px 4px 0; text-align: right; font: 900 19px/1.3 var(--fuda); }
+.board { flex: 1 1 0; min-height: 0; display: grid; gap: 6px; grid-template: 0.78fr 1fr 1fr 1fr / repeat(12, 1fr); }
+.fuda { position: relative; perspective: 500px; min-width: 0; min-height: 0; }
+.fuda[data-f='day'] { grid-area: 1 / 1 / 2 / 5; }
+.fuda[data-f='place'] { grid-area: 1 / 5 / 2 / 13; }
+.fuda[data-f='who'] { grid-area: 2 / 1 / 3 / 13; }
+.fuda[data-f='what'] { grid-area: 3 / 1 / 4 / 10; }
+.fuda[data-f='n'] { grid-area: 3 / 10 / 4 / 13; }
+.fuda[data-f='verb'] { grid-area: 4 / 1 / 5 / 13; }
+/* ふだ。まん中の細い線で、上と下に分かれている */
+.plate { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--tooth); overflow: hidden; }
+.plate::before { content: ''; position: absolute; inset: calc(50% - 1px) 0 auto; height: 2px; background: var(--soft); }
+.plate::after { content: ''; position: absolute; inset: calc(50% - 6px) -3px auto; height: 12px; border: solid var(--face); border-width: 0 8px; border-radius: 4px; }
+.plate.hi { background-color: var(--hi); }
+.t { position: relative; display: flex; flex-direction: column; align-items: center; font-family: var(--fuda); font-weight: 900; line-height: 1.02; white-space: nowrap; word-break: normal; --ph: 0; }
+.t small { line-height: 1.1; }
+.t i, .fuda > i { font-style: normal; font-size: 0.62em; margin-left: 0.06em; }
+.half { position: absolute; inset: 0; backface-visibility: hidden; transform-origin: 50% 50%; }
+.half.up { clip-path: inset(0 0 50% 0); }
+.half.down { clip-path: inset(50% 0 0 0); }
+.flap { will-change: transform; }
+
+/* 話す相手 */
+#tip { min-width: 0; font-size: 13px; line-height: 1.3; font-weight: 800; text-align: center; text-wrap: balance; }
+#tip b { font-weight: 900; }
+#tip button { min-height: 48px; padding: 0 6px; text-decoration: underline; text-underline-offset: 4px; font-size: 13px; line-height: 1.3; font-weight: 800; }
+#faces { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 6px 4px; justify-content: center; }
+.hito { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 4px 0 2px; border-radius: 18px; word-break: normal; --ph: 0; }
+.hito .pic { width: min(100%, var(--pic, 78px)); aspect-ratio: 1; display: block; transition: transform 0.12s; }
+.hito b { order: 3; width: 100%; margin-top: 1px; display: flex; justify-content: center; font-size: 13px; line-height: 1.4; font-weight: 800; white-space: nowrap; }
+.hito b span { flex: none; display: block; }
+.hito.known b { font-weight: 900; }
+.hito.turn b span::before { content: '→'; margin-right: 1px; color: var(--lip); }
+.hito.just b { opacity: 0.62; }
+.hito em { position: relative; order: 2; min-width: 34px; margin-top: -12px; padding: 0 9px; border-radius: 999px; background: var(--ink); color: #fff; font-style: normal; font-size: 13px; line-height: 21px; font-weight: 800; white-space: nowrap; }
+.hito em.no { background: var(--tooth); color: var(--ink); }
+.hito em.new { animation: pop 0.45s cubic-bezier(0.2, 1.8, 0.4, 1); background: var(--hi); color: var(--ink); }
+.few .hito { --pic: 108px; }
+.many .hito { --pic: 60px; }
+.hito .dim { opacity: 0.42; transform: scale(0.88); }
+.hito:not(.just):active .pic { transform: scale(0.92); }
+.hito.shy { animation: shy 0.36s; }
+.hito.point::after { content: ''; position: absolute; left: 56%; top: 36%; z-index: 3; width: 56px; height: 66px; background: url('finger.svg') center / contain no-repeat; animation: tap 1.15s infinite; pointer-events: none; }
+#undo.point { background: var(--hi); animation: bob 0.7s 3; }
+@keyframes bob { 50% { transform: translateY(-7px); } }
+@keyframes pop { from { transform: scale(0.2); } }
+@keyframes shy { 25% { transform: translateX(-7px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+@keyframes tap { 0%, 100% { transform: translate(0, 10px); } 45%, 60% { transform: translate(-3px, -2px) scale(0.94); } }
+#tools { min-height: 48px; margin-top: 8px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+#tools .btn { padding-inline: 15px; }
+
+/* 同じになったあと */
+#after { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 2px 4px 0; text-align: center; }
+#after .yelp { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 4px 14px; align-items: center; text-align: left; }
+#after .ha { grid-row: 1 / 3; width: 74px; }
+#after .mouth { grid-row: 1 / 3; }
+#after.loud h3 { align-self: end; }
+#after.loud .word { align-self: start; }
+#after.loud .yelp { grid-template-columns: 112px minmax(0, 1fr); }
+#after.loud .note { display: flex; align-items: center; justify-content: center; gap: 10px; text-align: left; }
+#after.loud .note .ha { flex: none; width: 46px; }
+#after h3 { font-size: 14px; line-height: 1.4; font-weight: 800; }
+#after .word { font: 900 25px/1.4 var(--fuda); word-break: auto-phrase; --ph: 1; text-wrap: balance; }
+#after .note { font-size: 14px; line-height: 1.5; font-weight: 800; text-wrap: balance; }
+.pair { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; }
+.pair .btn { min-height: 56px; font-size: 16px; }
+.pair .btn.main { font-size: 18px; font-weight: 900; }
+.ha { display: block; }
+.ha .tooth { transform-origin: 50% 0; animation: drop 0.5s 0.12s cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
+@keyframes drop { from { transform: translateY(-34px) scale(0.6); opacity: 0; } }
+
+/* 聞く画面: 1人ずつ、大きな顔 */
+#hearing { display: grid; justify-items: center; gap: 4px; }
+#hearing .big { width: min(25vh, 50vw, 210px); aspect-ratio: 1; animation: come 0.34s cubic-bezier(0.2, 1.4, 0.4, 1); }
+#hearing b { font: 900 24px/1.3 var(--fuda); }
+@keyframes come { from { transform: translateX(46%) rotate(8deg); opacity: 0; } }
+
+/* 大口。画面をふさがず、押すのもじゃましない */
+.mouth { width: 100%; aspect-ratio: 900 / 1120; object-fit: cover; object-position: 50% 0; display: block; position: relative; z-index: 5; pointer-events: none; }
+
+/* ---------- ほかの画面 ---------- */
+.page { position: absolute; inset: 0; display: none; flex-direction: column; gap: 10px; padding: max(8px, var(--top)) 12px max(12px, var(--end)); overflow-y: auto; overscroll-behavior: contain; }
+#app[data-screen='own'] #own, #app[data-screen='back'] #back, #app[data-screen='list'] #list, #app[data-screen='end'] #end { display: flex; }
+#form, #away { width: 100%; max-width: 560px; margin: auto; display: grid; gap: 10px; }
+.lead { font-size: 15px; font-weight: 800; text-align: center; }
+.board.write { min-height: 280px; height: min(46vh, 340px); }
+.write .fuda { display: flex; align-items: center; justify-content: center; padding: 0 14px; border-radius: 10px; background: var(--tooth); font: 900 26px/1.1 var(--fuda); word-break: normal; --ph: 0; }
+.write .fuda[data-f='day'], .write .fuda[data-f='n'] { background: var(--soft); padding: 0 4px; }
+.write .fuda[data-f='day'], .write .fuda[data-f='place'] { font-size: 21px; }
+.write input, .write select { flex: 0 1 auto; min-width: 0; height: 100%; text-align: center; text-align-last: center; font-family: var(--fuda); font-size: 26px; line-height: 1.2; user-select: text; -webkit-user-select: text; }
+.write select { appearance: none; -webkit-appearance: none; padding-right: 22px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'%3E%3Cpath d='M3 3l7 8 7-8' fill='none' stroke='%2317101a' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right center / 15px no-repeat; }
+.write .fuda[data-f='place'] select { font-size: 21px; }
+.write input::placeholder { color: #8a7a78; opacity: 1; }
+.write .fuda:focus-within { background: var(--hi); }
+.write input:focus-visible, .write select:focus-visible { outline: none; }
+#form .btn, #away .btn { min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; }
+#form .btn b, #away .btn b { font-size: 18px; font-weight: 900; }
+#form .btn b { white-space: nowrap; }
+#form .btn span { font-size: 13px; line-height: 1.35; text-align: right; word-break: auto-phrase; --ph: 1; }
+#form .btn.dice { justify-self: center; min-height: 44px; background: none; text-decoration: underline; text-underline-offset: 4px; font-size: 14px; }
+#form .btn.dice:active { color: var(--ink); }
+.small { font-size: 13px; line-height: 1.5; text-align: center; }
+
+#away { justify-items: center; text-align: center; }
+#away .big { width: min(34vh, 200px); aspect-ratio: 1; }
+#away h2, #back h2 { font: 900 24px/1.4 var(--fuda); text-wrap: balance; }
+#away .said { font: 900 20px/1.55 var(--fuda); }
+#away .btn { width: 100%; justify-content: center; }
+
+#back .hero { width: 100%; max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: 148px 1fr; gap: 14px; align-items: center; }
+#back .bar { position: relative; z-index: 6; }
+#back .words { display: grid; gap: 8px; width: 100%; max-width: 640px; margin: 0 auto; }
+#back h3 { font-size: 13px; line-height: 1.4; font-weight: 800; }
+#back .was { font: 900 18px/1.5 var(--fuda); }
+#back .board { height: clamp(214px, 39vh, 340px); }
+#back .pair { grid-template-columns: 1fr 1fr; }
+#back .trail { display: grid; gap: 4px; }
+#back .trail li { display: grid; grid-template-columns: 46px 1fr; gap: 2px 12px; align-items: center; padding: 6px 12px 6px 6px; border-radius: 16px; background: var(--tooth); }
+#back .trail li > span { width: 46px; height: 46px; }
+#back .trail b { font-size: 13px; }
+#back .trail p { font: 900 17px/1.4 var(--fuda); }
+#back .trail p i { font-style: normal; margin: 0 5px; color: var(--lip); }
+#back .trail p u { text-decoration: none; background: linear-gradient(var(--hi), var(--hi)) 0 88% / 100% 0.5em no-repeat; }
+#back .open { display: grid; gap: 8px; }
+
+/* おわり */
+.fin { width: 100%; max-width: 560px; margin: auto; display: grid; gap: 14px; text-align: center; }
+.grin { margin: 0 -6px; }
+.grin svg { width: 100%; display: block; }
+.fin h2 { font: 900 25px/1.35 var(--fuda); }
+.fin p { font-size: 15px; line-height: 1.7; text-wrap: balance; }
+.fin .word { font: 900 19px/1.5 var(--fuda); }
+.fin .all { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+.fin .pair { grid-template-columns: 1fr 1.3fr; }
+.fin .pair .btn { padding-inline: 12px; }
+
+/* 32問は、おとなの歯の数 */
+#teeth > .btn { min-height: 56px; font-size: 17px; }
+#teeth { width: 100%; max-width: 620px; margin: 0 auto; display: grid; gap: 14px; }
+#teeth section { padding: 14px 12px 12px; border-radius: 26px; background: var(--deep); color: var(--tooth); }
+#teeth h2 { font-size: 15px; line-height: 1.4; font-weight: 900; padding-left: 4px; }
+#teeth div { margin-top: 8px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#teeth button { position: relative; height: 66px; color: var(--ink); font: 900 24px/1 var(--fuda); }
+#teeth button svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#teeth button b { position: relative; }
+#teeth button.no { color: #d9a5a8; }
+#teeth button:active svg { transform: translateY(3px); }
+#teeth button:focus-visible { outline-color: var(--hi); }
+
+#sheet { position: absolute; inset: 0; z-index: 9; background: rgb(51 9 26 / 0.72); display: grid; place-items: center; padding: 16px; overflow-y: auto; }
+#card { width: 100%; max-width: 440px; padding: 22px 20px 18px; border-radius: 26px; background: var(--tooth); display: grid; gap: 12px; }
+#card h2 { font: 900 26px/1.3 var(--fuda); }
+#card li { display: grid; grid-template-columns: 62px 1fr; gap: 14px; align-items: center; padding: 6px 0; font-size: 15px; line-height: 1.6; }
+#card li > span { width: 62px; height: 62px; }
+#card .btn { background: var(--hi); min-height: 54px; font-size: 17px; }
+
+/* ---------- 形 ---------- */
+@media (max-height: 720px) and (max-aspect-ratio: 1/1) {
+  #play { gap: 5px; }
+  #left { gap: 6px; }
+  #tellerFace { width: 34px; height: 34px; }
+  #teller { height: 34px; }
+  #teller #tellerPre, #tellerPost { font-size: 17px; }
+  #tellerPost { min-height: 23px; padding-top: 0; }
+  .board { gap: 5px; }
+  .hito { --pic: 62px; padding-top: 2px; }
+  .few .hito { --pic: 84px; }
+  .many .hito { --pic: 56px; }
+  #faces { gap: 2px 4px; }
+  #tools { margin-top: 4px; }
+  #after .word { font-size: 21px; }
+  #after { gap: 8px; }
+  #after.loud .yelp { grid-template-columns: 92px minmax(0, 1fr); }
+  /* 同じになったら、同じ文は1つでよい。その分、大きく */
+  #app[data-done] #goal { display: none; }
+  /* 8人いるときは、ふだのために、話しかたの行をしまう */
+  #app[data-many] :is(#teller:not([data-first]), #tellerPost) { display: none; }
+}
+@media (max-height: 645px) and (max-aspect-ratio: 1/1) {
+  #app[data-many] #teller { display: none; }
+  .many .hito { --pic: 50px; }
+}
+@media (min-aspect-ratio: 1/1) {
+  #play { display: none; grid-template: auto minmax(0, 1fr) / minmax(0, 1.18fr) minmax(280px, 0.82fr); gap: 8px 24px; padding-inline: max(14px, env(safe-area-inset-left, 0px)) max(14px, env(safe-area-inset-right, 0px)); }
+  #app[data-screen='play'] #play { display: grid; }
+  #play .bar { grid-column: 1 / 3; }
+  #right { align-self: center; }
+  .hito { --pic: 92px; }
+  .few .hito { --pic: 130px; }
+  .many .hito { --pic: 78px; }
+  #back .words, #back .hero { max-width: 760px; }
+}
+@media (min-width: 640px) and (min-height: 560px) {
+  #path li { flex-basis: 34px; height: 34px; border-radius: 17px; }
+  #path .kao { width: 34px; height: 34px; }
+  .hito { --pic: 100px; }
+  .hito b { font-size: 15px; }
+  .hito em { font-size: 14px; line-height: 23px; }
+  #tip, #tip button { font-size: 15px; }
+  #goal { max-height: 250px; }
+  #goalHead { font-size: 17px; }
+  #now { max-height: 480px; }
+}
+@media (min-width: 900px) and (min-height: 560px) {
+  #play { padding: 18px clamp(20px, 5vw, 90px) 26px; }
+  #teller { font-size: 16px; height: 60px; }
+  #tellerFace { width: 60px; height: 60px; }
+  #tellerPre, #tellerPost { font-size: 24px; }
+  .hito { --pic: 112px; }
+  .few .hito { --pic: 170px; }
+  .many .hito { --pic: 92px; }
+  #after .yelp { grid-template-columns: 92px minmax(0, 1fr); }
+  #after .ha { width: 92px; }
+  #after.loud .yelp { grid-template-columns: 150px minmax(0, 1fr); }
+  #after .word { font-size: 26px; }
+  .page { padding: 18px clamp(20px, 5vw, 90px) 26px; }
+}
+/* 横に持ったスマホ: 町のうわさは、2段にたたむ */
+@media (max-height: 460px) {
+  #play { gap: 4px 18px; padding-block: 6px; }
+  #left { gap: 4px; }
+  #goal { flex: none; height: 92px; min-height: 0; grid-template: 1fr 1fr / repeat(24, 1fr); padding: 15px 6px 6px; }
+  #goalHead { display: none; }
+  .koma[data-f='day'] { grid-area: 1 / 1 / 2 / 5; }
+  .koma[data-f='place'] { grid-area: 1 / 5 / 2 / 13; }
+  .koma[data-f='who'] { grid-area: 1 / 13 / 2 / 25; }
+  .koma[data-f='what'] { grid-area: 2 / 1 / 3 / 10; }
+  .koma[data-f='n'] { grid-area: 2 / 10 / 3 / 14; }
+  .koma[data-f='verb'] { grid-area: 2 / 14 / 3 / 25; }
+  .koma.ok::after { left: 5px; width: 8px; height: 4px; border-width: 0 0 3px 3px; }
+  #teller { height: 30px; font-size: 13px; }
+  #tellerFace { width: 30px; height: 30px; }
+  #teller #tellerPre, #tellerPost { font-size: 15px; min-height: 0; }
+  .board { gap: 4px; }
+  .hito { --pic: 64px; padding: 0; }
+  .few .hito { --pic: 92px; }
+  .many .hito { --pic: 60px; }
+  .hito em { line-height: 18px; }
+  #faces { gap: 0 4px; }
+  #tools { margin-top: 4px; }
+  #after { gap: 8px; }
+  #after .word { font-size: 20px; }
+  #hearing { grid-template-columns: auto auto; column-gap: 18px; }
+  #hearing .big { grid-row: 1 / 4; }
+  #form { max-width: 800px; grid-template: auto auto auto 1fr / 1.3fr 1fr; gap: 8px 18px; align-content: center; }
+  #form .lead { grid-area: 1 / 2; }
+  #form .board { grid-area: 1 / 1 / 6 / 2; min-height: 250px; height: 270px; }
+  #away { grid-template-columns: 150px 1fr; column-gap: 24px; max-width: 760px; }
+  #away .big { grid-row: 1 / 6; }
+  .fin { max-width: 800px; grid-template-columns: 1fr 1fr; gap: 8px 24px; align-items: center; }
+  .fin .grin { grid-row: 1 / 5; }
+  .fin .pair { grid-column: 1 / 3; }
+  .fin h2 { font-size: 21px; }
+  .fin p { font-size: 13px; }
+  .fin .word { font-size: 16px; }
+  #back { display: none; }
+  #app[data-screen='back'] #back { display: grid; grid-template: auto 1fr / 250px minmax(0, 1fr); align-items: start; gap: 6px 18px; }
+  #back .bar { grid-column: 1 / 3; }
+  #back .hero { grid-template-columns: 1fr; justify-items: center; gap: 6px; text-align: center; }
+  #back .hero .mouth { width: 158px; }
+  #back .was { font-size: 15px; }
+  #back .board { height: 216px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hito em.new, .hito.shy, .hito.point::after, #undo.point, .ha .tooth, #hearing .big { animation: none; }
+}

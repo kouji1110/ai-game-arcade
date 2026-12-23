@@ -52,7 +52,9 @@ describe('swipes on a phone scroll the page', () => {
   });
 
   it('blocks touch gestures only on the open game layer, and on the drawing field of /nikki/ while drawing', () => {
-    const ALLOWED = ['src/styles/game-play.css', 'src/styles/nikki.css'];
+    // 「歩いてとどく年賀状」 is one screen like a game, never longer than the window; only its sheet of paper takes the finger.
+    const ALLOWED = ['src/styles/game-play.css', 'src/styles/nikki.css', 'src/pages/tools/aruku-nenga.astro'];
+    expect(read('src/pages/tools/aruku-nenga.astro')).toMatch(/#paper\s*\{[^}]*touch-action:\s*none/);
     expect(read('src/styles/nikki.css')).toMatch(/\.nk-field\.on\s*\{[^}]*touch-action:\s*none/);
     for (const file of sources) {
       const found = [...read(file).matchAll(/touch-action:\s*none/g)].length;

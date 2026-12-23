@@ -24,7 +24,17 @@ describe('nextPicks', () => {
     const a = nextPicks('game:zzz-a', all);
     expect(nextPicks('game:zzz-a', new Set(all))).toEqual(a);
     expect(new Set(a).size).toBe(a.length);
-    expect(a.map(shelfOf).toSorted()).toEqual(['art', 'story', 'tool']);
+    expect(a.map(shelfOf).toSorted()).toEqual(['game', 'story', 'tool']);
+  });
+
+  it('offers another game first after a game', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs');
+    const games = readdirSync('public/play').filter((g) => !JSON.parse(readFileSync(`public/play/${g}/game.json`, 'utf8')).draft).map((g): Ref => `game:${g}`);
+    for (const g of games) expect(shelfOf(nextPicks(g, [...games, ...all])[0]!), g).toBe('game');
+    expect(nextPicks('game:zzz-a', all)[0]).toMatch(/^game:/);
+    // The same after a story; a story further down among the chosen ones comes forward.
+    expect(nextPicks('story:tonari-no-wifi', ['story:tonari-no-wifi', ...all]).map(shelfOf)[0]).toBe('story');
+    expect(nextPicks('story:zzz', ['story:zzz', ...all])[0]).toMatch(/^story:/);
   });
 
   it('puts the next one of a row first', () => {

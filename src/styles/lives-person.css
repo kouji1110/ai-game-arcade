@@ -53,6 +53,18 @@
   letter-spacing: -0.03em;
 }
 
+/* A name turns only between its parts, never inside one; on a phone the longest part stands beside the portrait. */
+.life-head h1 span {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .life-head h1 {
+    font-size: min(2.25rem, 8.2vw);
+  }
+}
+
 .life-head .life-desc {
   max-width: 34em;
   margin: 0;

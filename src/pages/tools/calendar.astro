@@ -8,6 +8,7 @@ import { publishedPeople } from '../../lib/lives';
 import { USO_CASES } from '../../data/uso';
 import { joinBase, mysteryCoverPath, portraitPath, toolsPath } from '../../lib/paths';
 import { pic } from '../../lib/pic';
+import { notesOf } from '../../lib/calendar/story';
 import { YEAR } from '../../lib/calendar/year';
 
 const tool = TOOLS.find((t) => t.slug === 'calendar')!;
@@ -22,14 +23,27 @@ const shelves = [
   { title: 'ミステリー', items: [...USO_CASES.map((u) => ({ id: `uso:${u.slug}`, title: u.title, src: mysteryCoverPath(base, u.slug) })), ...mysteries.map((m) => ({ id: `mystery:${m.id}`, title: m.data.title, src: mysteryCoverPath(base, m.id) }))] },
 ];
 const list = shelves.flatMap((s) => s.items);
+/** How the story of the other family begins, as large as a headline: five notes of three hands. */
+const opening = notesOf(1).filter((n) => [1, 8, 11, 12, 13].includes(n.day));
 ---
 
 <BaseLayout title={tool.title} description={tool.summary}>
   <header class="tool-head">
     <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
     <h1><span class="nw">予定が、</span><span class="nw">もう書いてある</span><span class="nw">カレンダー</span></h1>
-    <p>{YEAR}年のカレンダーを、A4で印刷できます。書きこんであるのは、よその家の予定。1月から読んでいくと、その家で何が起きたかが分かります。</p>
+    <p>{YEAR}年の12か月ぶんに、よその家の予定が、もう書きこんであります。A4で印刷できます。</p>
   </header>
+  <section class="cal-open" aria-label="話のはじまり">
+    <ol>
+      {opening.map((n) => (
+        <li data-who={n.who}>
+          <small>1月{n.day}日</small>
+          <span>{n.text.replace(/\n/g, ' ')}</span>
+        </li>
+      ))}
+    </ol>
+    <p>書いているのは、3人です。説明は、どこにもありません。予定だけを日づけの順に読んでいくと、1年ぶんの話になります。</p>
+  </section>
 
   <div class="cal" data-calendar data-list={JSON.stringify(list)} data-fonts={joinBase(base, 'tools/calendar/')}>
     <div class="cal-desk">

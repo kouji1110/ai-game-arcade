@@ -1,0 +1,27 @@
+<!-- お連れさま: 赤い包装紙の折り目と封のシールが、大きい人と小さい人に見える。ふたりをつないでいるのは、題を書いた、いちどはがしたあとのあるテープ -->
+<style>body{background:#b3142b}svg{position:absolute;inset:0}</style>
+<svg width="600" height="900" viewBox="0 0 600 900">
+  <defs>
+    <filter id="n" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .25  0 0 0 0 0  0 0 0 0 .04  0 0 0 1.600 -.75"/></filter>
+    <filter id="e" x="-.05" y="-.05" width="1.1" height="1.1"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.500"/></filter>
+    <filter id="t" x="-.1" y="-.3" width="1.2" height="1.600"><feTurbulence type="fractalNoise" baseFrequency=".09 .16" numOctaves="3" seed="11"/><feDisplacementMap in="SourceGraphic" scale="26"/></filter>
+    <pattern id="a" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#b3142b"/><rect width="4" height="30" fill="#f3dcd2"/></pattern>
+    <pattern id="b" width="30" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(62)"><rect width="30" height="30" fill="#860d21"/><rect width="4" height="30" fill="#f3dcd2"/></pattern>
+    <pattern id="w" width="30" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(-58)"><rect width="30" height="30" fill="#f5ede4"/><rect width="4" height="30" fill="#f0d8d2"/></pattern>
+  </defs>
+  <rect width="600" height="900" fill="url(#a)"/>
+  <!-- 折った紙。小さいほうは、上が紙のうら、下が箱の色 -->
+  <g filter="url(#e)"><path d="M178 236H250L322 330 432 910H-14L106 330z" fill="#560613" transform="translate(8 5)"/><path d="M178 236H250L322 330 432 910H-14L106 330z" fill="url(#b)"/><path d="M178 236H212L250 910H-14L106 330z" fill="#560613" opacity=".17"/><path d="M106 330L178 236M322 330L250 236" stroke="#6d0918" stroke-width="2" opacity=".5"/>
+  <path d="M444 548H488L526 606 588 910H350L406 606z" fill="#560613" transform="translate(7 5)"/><path d="M444 548H488L526 606 588 910H350L406 606z" fill="url(#w)"/><path d="M384 716L550 728 588 910H350z" fill="#1c2447"/><path d="M444 548H466L486 910H350L406 606z" fill="#560613" opacity=".12"/></g>
+  <g id="s"></g>
+  <!-- いちどはがしたあと -->
+  <g transform="rotate(-10 300 704)"><path d="M52 662H556V744H52z" fill="#f7e9de" filter="url(#t)" opacity=".92"/></g>
+  <!-- テープ -->
+  <g transform="translate(0 58) rotate(4 300 650)"><path id="tape" fill="#f4e6b8" fill-opacity=".9"/><text x="300" y="692" text-anchor="middle" font-family="Klee One" font-weight="600" font-size="112" textLength="500" fill="#1c2447" stroke="#1c2447" stroke-width="5">お連れさま</text></g>
+  <rect width="600" height="900" filter="url(#n)" opacity=".5"/>
+</svg>
+<script>
+const seal=(x,y,r,n)=>{let d='';for(let i=0;i<n*2;i++){const a=i*Math.PI/n,q=i%2?r:r*.9;d+=`${i?'L':'M'}${(x+q*Math.cos(a)).toFixed(1)} ${(y+q*Math.sin(a)).toFixed(1)}`;}return `<path d="${d}z" fill="#560613" transform="translate(4 5)"/><path d="${d}z" fill="#dca63c"/><circle cx="${x}" cy="${y}" r="${r*.74}" fill="none" stroke="#a87418" stroke-width="${r*.045}"/>`;};
+document.getElementById('s').innerHTML=seal(214,164,88,26)+seal(466,500,55,20);
+let d='M22 592H578';for(let i=0;i<=8;i++)d+=`L${i%2?584:574} ${592+i*15.500}`;d+='H22';for(let i=8;i>=0;i--)d+=`L${i%2?14:24} ${592+i*15.500}`;document.getElementById('tape').setAttribute('d',d+'z');
+</script>

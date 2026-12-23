@@ -327,7 +327,7 @@ describe('提灯が消えたわけ', () => {
     }
     run(w, 3);
     const b = why(w.losses[0]);
-    expect(b.text).toBe('3回とも届かなかった');
+    expect(b.text).toBe('3回とも聞こえなかった');
     // 3回のうち、いちばん近くまで届いたもの
     const gap = (c: { x: number; y: number; r: number }) => Math.hypot(c.x - 262, c.y - 36) - c.r;
     expect(gap(b.root!)).toBeCloseTo(Math.min(...(w.claps as unknown as { x: number; y: number; r: number }[]).map(gap)), 5);

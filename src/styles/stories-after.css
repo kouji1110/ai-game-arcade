@@ -1,7 +1,12 @@
 /* ---------- After the end mark: the next episode, or other works to read ---------- */
 
+/* A story ends on an empty half of the screen: nothing asks for the reader while the last line is still there. */
 .after-read {
   margin-top: 40px;
+}
+
+#after {
+  margin-top: 48svh;
 }
 
 .read-slip {
@@ -194,7 +199,7 @@
 /* Author's note under a story. */
 .author-memo {
   margin-top: 40px;
-  padding: 24px 28px;
+  padding: 12px 28px;
   border-radius: var(--r-lg);
   background: var(--surface);
 }
@@ -203,11 +208,32 @@
   margin-top: 20px;
 }
 
+.author-memo[open] .memo-head {
+  margin-bottom: 10px;
+}
+
+.memo-head::-webkit-details-marker {
+  display: none;
+}
+
+.memo-head::after {
+  content: '＋';
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.author-memo[open] .memo-head::after {
+  content: '−';
+}
+
 .memo-head {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 10px;
+  min-height: 44px;
+  margin: 0;
+  list-style: none;
+  cursor: pointer;
   font-family: var(--display);
   font-size: var(--fs-lg);
   font-weight: 800;
@@ -317,7 +343,7 @@
   }
 
   .author-memo {
-    padding: 20px 16px;
+    padding: 10px 16px;
   }
 
   .author-memo > p,

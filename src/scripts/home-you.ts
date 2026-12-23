@@ -2,7 +2,8 @@ import { jstDayKey } from '../lib/artworks';
 import { currentStreak, dailyKey, parseDays } from '../lib/daily';
 import { LIFE_SHIORI_KEY, parseLifeShiori } from '../lib/life-shiori';
 import { VOTES_KEY, parseVotes } from '../lib/predictions';
-import { MOST, RUSU_BASE_KEY, RUSU_KEY, addTold, diaryRow, noteRow, paperRow, parseIds, parseTold, phoneRow, promiseRow, type Reply, type Row, type Settled } from '../lib/rusu';
+import { CARDS_KEY, MOST, RUSU_BASE_KEY, RUSU_KEY, UWASA_KEY, addTold, cardRow, diaryRow, islandRow, noteRow, paperRow, parseIds, parseTold, phoneRow, promiseRow, uwasaRow, type Reply, type Row, type Settled } from '../lib/rusu';
+import { RECENT_KEY, SHOW, parseLast } from '../lib/last-seen';
 import { HEARD_KEY, KASA_KEY, NIKKI_KEY, NOTES_KEY, SHINBUN_KEY, VOTER_KEY } from '../lib/storage-keys';
 import { YOU_HIDE_KEY, anyDays, lastWeek, lifeToRead, runWords, type LifeInfo } from '../lib/streak';
 
@@ -12,10 +13,17 @@ interface Data {
   go: Record<Exclude<Row['about'], 'life'>, string>;
   promises: string;
   replies: string;
+  /** The poster of the game a word is sent round the town in, and a sheep on its way with a card. */
+  uwasa: string;
+  card: string;
+  island: string;
+  /** The game's own reckoning of how long an island has waited (public/play/ichiman-nen/away.js). */
+  away: string;
 }
 /** A row, where it leads, and its picture. */
 type Found = Row & { href: string; paint: (box: HTMLElement) => void };
 
+const picture = (src: string) => (box: HTMLElement) => box.replaceChildren(Object.assign(new Image(), { src, alt: '', decoding: 'async' }));
 const read = (store: () => Storage, key: string): string | null => {
   try {
     return store().getItem(key);
@@ -60,6 +68,19 @@ async function news(data: Data, told: readonly string[], signal: AbortSignal): P
       return row && { ...row, href: `${data.go.note}${row.id}`, paint: words('返事', true) };
     }),
   );
+  const uwasa = uwasaRow(read(here, UWASA_KEY), Date.now(), told);
+  if (uwasa) jobs.push(Promise.resolve({ ...uwasa, href: data.go.uwasa, paint: picture(data.uwasa) }));
+  const card = cardRow(read(here, CARDS_KEY), Date.now(), told);
+  if (card) jobs.push(Promise.resolve({ ...card, href: `${data.go.card}?dashita#${card.code}`, paint: picture(data.card) }));
+  const isles = read(here, 'ichiman-nen:save');
+  if (isles && isles.includes('"past"'))
+    jobs.push(
+      import(/* @vite-ignore */ data.away).then(({ waiting }) => {
+        const isle = waiting(JSON.parse(isles).past, JSON.parse(read(here, 'ichiman-nen:run') ?? 'null'), Date.now());
+        const row = islandRow(isle ? { gens: isle.gens, name: String(isle.p.name || 'かいた子') } : undefined, Date.now(), told);
+        return row && { ...row, href: data.go.island, paint: picture(data.island) };
+      }),
+    );
   const diary = read(here, NIKKI_KEY);
   if (diary)
     jobs.push(
@@ -166,6 +187,23 @@ export async function showYou(signal: AbortSignal): Promise<void> {
     },
     { signal },
   );
+
+  const last = parseLast(read(here, RECENT_KEY)).slice(0, SHOW);
+  if (last.length) {
+    at('last').querySelector('ul')!.replaceChildren(
+      ...last.map((w) => {
+        const [li, a, frame] = ['li', 'a', 'span'].map((tag) => document.createElement(tag)) as [HTMLLIElement, HTMLAnchorElement, HTMLSpanElement];
+        a.href = w.href;
+        if (w.pic) frame.append(Object.assign(new Image(), { src: w.pic, alt: '', decoding: 'async', className: w.up ? 'is-up' : '' }));
+        else frame.textContent = w.shelf ?? '';
+        a.append(frame, Object.assign(document.createElement('strong'), { textContent: w.title }));
+        li.append(a);
+        return li;
+      }),
+    );
+    at('last').hidden = false;
+    show(true);
+  }
 
   // What has been told stays to be seen for the rest of this visit, and is gone at the next.
   let base = read(visit, RUSU_BASE_KEY);

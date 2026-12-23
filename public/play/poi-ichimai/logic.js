@@ -586,7 +586,7 @@ export function seenBy(g) {
   const mid = got.slice(0, 3).filter((q) => q.x * q.x + q.y * q.y < 38 * 38).length;
   const list = [
     [n >= 5 && most >= 3 && together >= n * 0.6, `いっぺんに${most}匹とは、よく待ったね`],
-    [rim >= 4 && rim >= n * 0.5, `${rim}匹も、枠に尾をかけていったね`],
+    [rim >= 4 && rim >= n * 0.5, `${rim}匹も、わくに尾をかけていったね`],
     [g.lost === 0 && n >= 6, `${n}匹で、穴が1つもないとはね`],
     [packs.length >= 2 && together >= n * 0.5, `2匹そろうのを、${packs.length}回も待ったね`],
     [big >= 3 && big >= n * 0.4, `大きいのを${big}匹。紙がよくもった`],
@@ -601,10 +601,10 @@ export function tip(g) {
   const { got, scoops, lost } = g;
   const n = got.length;
   if (lost >= 3 && lost >= n * 0.5) return '「やぶれる」の札が出ているときは、まだすくわない。';
-  if (n && got.filter((q) => q.share < 0.86).length < 2) return '尾を枠にかけると、紙をあまり使いません。';
+  if (n && got.filter((q) => q.share < 0.86).length < 2) return 'しっぽをわくにかけると、紙をあまり使いません。';
   if (n && !scoops.some((s) => s.n > 1)) return '2匹いっしょにのるまで待つと、にじむ前に使えます。';
   if (n && got[n - 1].t / n > 7) return '水はにじんで広がります。早いほど、紙が残ります。';
-  if (n >= 4) return 'となりの跡と、同じ向きにならべると、すきまがへります。';
+  if (n >= 4) return 'となりのあとと、同じ向きにならべると、すきまがへります。';
   return '大きい金魚は、紙をたくさん使います。小さいのから。';
 }
 /** 店のおじさんが、1枚ですくう数（うまい人のまねをさせたプログラムの、まんなかの数）。 */

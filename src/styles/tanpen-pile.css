@@ -73,7 +73,7 @@
   display: none;
 }
 
-/* The small pile on /lives/ and /stories/ */
+/* Three of them on /lives/ and /stories/ */
 .tp-door {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
@@ -92,41 +92,12 @@
   line-height: 1.8;
 }
 
-.tp-pile.small {
-  gap: 2px;
-  width: 100%;
-  margin: 0;
-}
 
-.tp-pile.small a {
-  grid-template-columns: minmax(0, 1fr) auto;
-  min-height: 44px;
-  padding: 6px 16px 6px 40px;
-  border-radius: 5px;
-}
 
-.tp-pile.small a::before {
-  left: 16px;
-  width: 7px;
-}
 
-.tp-pile.small strong {
-  font-size: var(--fs-md);
-}
 
-.tp-pile.small .tp-where {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
 
-.tp-pile.small .tp-where > span {
-  display: none;
-}
 
-.tp-pile.small .tp-where b {
-  font-size: var(--fs-sm);
-}
 
 @media (max-width: 900px) {
   .tp-door {
@@ -144,7 +115,7 @@
     width: 8px;
   }
 
-  .tp-pile:not(.small) .tp-where {
+  .tp-pile .tp-where {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -168,4 +139,65 @@
   line-height: 1.6;
   word-break: auto-phrase;
   --ph: 1;
+}
+
+/* On the shelves: three of them, by the line that makes one want to read. */
+.tp-three {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tp-three a {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  padding: 10px 20px 10px 10px;
+  border-radius: var(--r-md);
+  background: var(--pc-soft);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.tp-three img {
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.tp-three span {
+  display: grid;
+  gap: 8px;
+}
+
+.tp-three strong {
+  font-size: var(--fs-lg);
+  line-height: 1.6;
+  text-wrap: pretty;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.tp-three small {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.tp-three small b {
+  margin-left: 0.4em;
+}
+
+.tp-three i {
+  margin-left: 0.6em;
+  font-style: normal;
+}
+
+@media (max-width: 600px) {
+  .tp-three strong {
+    font-size: var(--fs-base);
+  }
 }

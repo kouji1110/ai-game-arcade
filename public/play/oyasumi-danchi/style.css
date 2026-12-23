@@ -492,7 +492,7 @@ button:focus-visible {
   color: #6c7590;
   cursor: default;
 }
-@media (max-width: 380px) {
+@media (max-width: 385px) {
   #count span {
     margin-left: 5px;
     padding-inline: 7px;

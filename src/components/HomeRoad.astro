@@ -1,0 +1,92 @@
+---
+import { jstDay } from '../lib/dates';
+import { joinBase, toolPath } from '../lib/paths';
+import { FACES, chipOf, faceOf } from '../lib/road-faces';
+/**
+ * The top of the home page around New Year (road-faces.ts; before and after it is HomeBig): the snowy road of となり町
+ * in the light of this very hour, and on it a sheep with a card on its back, really walking (nenga-home.js). Somebody
+ * with a creature of their own in 「らくがきが、歩きだす」 sees that one.
+ */
+const base = import.meta.env.BASE_URL;
+const day = jstDay(new Date());
+const now = faceOf(day) ?? FACES[0]!;
+const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsuhinode') };
+---
+
+<div class="road" data-road={joinBase(base, 'play/rakugaki-aruku/nenga-home.js')}>
+  <canvas aria-hidden="true"></canvas>
+  {FACES.map((f) => (
+    <div class="road-face" data-face={f.id} data-snow={f.snow && 'yes'} data-sunrise={f.sunrise && 'yes'} hidden={f !== now}>
+      <a class="road-text" href={`${toolPath(base, 'aruku-nenga')}${f.ask ?? ''}`}>
+        <span class="chip chip-ink" data-road-chip>{chipOf(f, f === now ? day : f.from)}</span>
+        <strong>{f.head.map((line) => <span>{line}</span>)}</strong>
+        <span class="road-say">{f.say.map((line) => <span class="nw">{line}</span>)}</span>
+        <span class="btn btn-hi">{f.go}</span>
+      </a>
+      {f.more && <a class="road-more" href={more[f.more.to]}>{f.more.text}</a>}
+    </div>
+  ))}
+</div>
+
+<script>
+  import { jstDay } from '../lib/dates';
+  import { onPage } from '../lib/page-life';
+  import { chipOf, faceOf } from '../lib/road-faces';
+
+  onPage('home-road', (signal) => {
+    const box = document.querySelector<HTMLElement>('[data-road]');
+    const canvas = box?.querySelector('canvas');
+    if (!box || !canvas) return;
+    const day = jstDay(new Date());
+    const face = faceOf(day);
+    if (face) for (const el of box.querySelectorAll<HTMLElement>('[data-face]')) el.hidden = el.dataset.face !== face.id;
+    const shown = box.querySelector<HTMLElement>('[data-face]:not([hidden])')!;
+    const chip = shown.querySelector('[data-road-chip]')!;
+    if (face) chip.textContent = chipOf(face, day);
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let art: ((dt: number, t: number) => void) | null = null;
+    let seen = false;
+    let raf = 0;
+    let before = 0;
+    const frame = (now: number) => {
+      raf = 0;
+      if (signal.aborted || !seen || !art) return;
+      art(Math.min(0.05, (now - before) / 1000), now / 1000);
+      before = now;
+      if (!calm) raf = requestAnimationFrame(frame);
+    };
+    const start = () => {
+      before = performance.now();
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    const load = async () => {
+      const { createRoadArt, ownPet } = await import(/* @vite-ignore */ box.dataset.road!);
+      if (signal.aborted) return;
+      let kept: string | null = null;
+      try {
+        kept = localStorage.getItem('rakugaki-aruku:save');
+      } catch {
+        /* the sheep walks */
+      }
+      const pet = ownPet(kept);
+      if (pet) chip.textContent = `あなたの「${pet.name}」が、歩いています`;
+      art = createRoadArt(canvas, { pet, day: Math.floor(Date.now() / 86_400_000), snow: shown.dataset.snow === 'yes', sunrise: shown.dataset.sunrise === 'yes', calm, room: () => shown.offsetTop });
+      box.classList.add('is-live');
+      start();
+    };
+    let asked = false;
+    const watch = new IntersectionObserver(([entry]) => {
+      seen = !!entry?.isIntersecting;
+      if (!seen) return;
+      if (asked) return start();
+      asked = true;
+      load().catch(() => {});
+    });
+    watch.observe(box);
+    if (calm) window.addEventListener('resize', start, { signal });
+    signal.addEventListener('abort', () => {
+      watch.disconnect();
+      cancelAnimationFrame(raf);
+    });
+  });
+</script>

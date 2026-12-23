@@ -3,17 +3,22 @@ import { WHO, gameFeel } from '../lib/nanpun';
 import { IDEAS } from '../lib/nanpun-ideas';
 /**
  * Two presses and the wall shows only what fits: with whom, and what one feels like doing. Whom a game suits and what
- * kind it is come from the plans of 「いま、何分ありますか」 (nanpun-ideas.ts). Somebody with records can also hide what
- * they have played. It works on every `[data-game-grid]` of the page; without scripts all games just stay.
+ * kind it is come from the plans of 「いま、何分ありますか」 (nanpun-ideas.ts), but ふたり and みんな are only the games
+ * really made for that many (`players`): whoever presses ふたり wants somebody to play against. Somebody with records
+ * can also hide what they have played. It works on every `[data-game-grid]` of the page; without scripts all games just stay.
  */
 interface Props {
-  slugs: readonly string[];
+  games: readonly { id: string; players?: readonly [number, number] }[];
 }
-const ideas = IDEAS.flatMap((i) => (i.ref.startsWith('game:') ? [{ slug: i.ref.slice(5), who: WHO.filter((w) => i.say[w]), feel: gameFeel(i.feel) }] : []));
-const kinds = Object.fromEntries(ideas.filter((i) => Astro.props.slugs.includes(i.slug)).map((i) => [i.slug, [...i.who, i.feel]]));
+const base = import.meta.env.BASE_URL;
+const people = new Map(Astro.props.games.map((g) => [g.id, g.players]));
+const forTwo = (slug: string) => (people.get(slug)?.[0] ?? 9) <= 2;
+const forMore = (slug: string) => (people.get(slug)?.[1] ?? 0) >= 3;
+const ideas = IDEAS.flatMap((i) => (i.ref.startsWith('game:') ? [{ slug: i.ref.slice(5), who: WHO.filter((w) => (w === 'futari' ? forTwo(i.ref.slice(5)) : w === 'minna' ? forMore(i.ref.slice(5)) : i.say[w])), feel: gameFeel(i.feel), laugh: i.laugh ? ['warau'] : [] }] : []));
+const kinds = Object.fromEntries(ideas.filter((i) => people.has(i.slug)).map((i) => [i.slug, [...i.who, i.feel, ...i.laugh]]));
 const rows = [
   { id: 'who', label: 'だれと', all: 'だれとでも', of: [['hitori', 'ひとり'], ['kodomo', 'こども'], ['futari', 'ふたり'], ['minna', 'みんな']] },
-  { id: 'feel', label: 'どんなゲーム', all: 'なんでも', of: [['action', '手を動かす'], ['think', '考える'], ['word', 'ことば']] },
+  { id: 'feel', label: 'どんなゲーム', all: 'なんでも', of: [['action', '動かす'], ['think', '考える'], ['word', 'ことば'], ['warau', '笑える']] },
 ];
 ---
 
@@ -27,6 +32,7 @@ const rows = [
     ))
   }
   <p class="gf-new" data-gf-new hidden><button type="button" aria-pressed="false" data-gf-fresh>まだ遊んでいないもの</button><span data-gf-note></span></p>
+  <p class="gf-two" data-gf-two hidden>1台で、いっしょに遊べるゲームです。<a href={`${base}nanpun/`}>1人用を、みんなで見て楽しむなら</a></p>
   <p class="gf-none" data-gf-none hidden>ぴったりのゲームが、まだありません。<button type="button" data-gf-clear>もとにもどす</button></p>
 </div>
 
@@ -87,6 +93,7 @@ const rows = [
         if (count) count.textContent = String(shown);
         section.hidden = shown === 0;
       }
+      $('two').hidden = !(picked.who === 'futari' || picked.who === 'minna') || !left;
       $('none').hidden = left > 0;
     };
     $('fresh').addEventListener('click', () => {

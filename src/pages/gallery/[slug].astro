@@ -80,7 +80,7 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
       }
       {(!prints || prints.length > 1) && (
         <button type="button" class="btn" id="reprint">
-          別の絵にする
+          {prints ? `ほかの1枚（ぜんぶで${prints.length}枚）` : '別の絵にする'}
         </button>
       )}
       {
@@ -191,6 +191,9 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
     let seed = parseSeed(location.search) ?? seedFrom(Math.random());
     if (prints.length && !prints.some((p) => Number(p.dataset.seed) === seed)) seed = Number(prints[0]?.dataset.seed);
     let started = false;
+    /** A question a friend sends with the link (無名島測量図): only the first picture gets it. */
+    let asked = new URLSearchParams(location.search).get('doko') ?? '';
+    if (!/^[\d.,-]{5,40}$/.test(asked)) asked = '';
     const another = () => {
       if (!prints.length) return seedFrom(Math.random());
       const at = prints.findIndex((p) => Number(p.dataset.seed) === seed);
@@ -201,7 +204,7 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
       seed = next;
       for (const p of prints) p.hidden = Number(p.dataset.seed) !== seed;
       if (frame) {
-        const src = `${frame.dataset.src}?seed=${seed}`;
+        const src = `${frame.dataset.src}?seed=${seed}${asked && !started ? `&doko=${asked}` : ''}`;
         // Replacing keeps reprints out of the iframe's own history, so Back follows our pushState entries.
         if (started && frame.contentWindow) frame.contentWindow.location.replace(src);
         else frame.src = src;
@@ -213,6 +216,7 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
       }
       const url = new URL(location.href);
       url.searchParams.set('seed', String(seed));
+      if (push) url.searchParams.delete('doko');
       // The page router keeps its own data in history.state: keep it on the entry it made,
       // and leave the new entries empty so the router lets this script handle Back on them.
       if (push) history.pushState(null, '', url);

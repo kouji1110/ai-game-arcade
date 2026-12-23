@@ -1,32 +1,47 @@
-<!-- 夜更けのおでん: 一本の串に ○△□。夜の黒に、だしの色と湯気だけ -->
-<style>
-body{background:#17100d;color:#f4e3c4}
-h1{position:absolute;right:34px;top:36px;writing-mode:vertical-rl;font:400 92px/1 "Zen Antique";letter-spacing:.02em}
-.sub{position:absolute;right:34px;bottom:36px;text-align:right;font:700 18px/1.75 "Zen Kaku Gothic New";color:#e2c394}
-.t{position:absolute;left:36px;top:36px;font:700 15px/1.5 "Zen Kaku Gothic New";letter-spacing:.12em;color:#c23b22}
-</style>
+<!-- 夜更けのおでん: 雪の夜、大きな赤ちょうちんが、そのまま屋台。紙に、鍋をはさんで話すふたりの影がうつり、下から足が出ている -->
+<style>body{background:#182a55}svg{position:absolute;inset:0}</style>
 <svg width="600" height="800" viewBox="0 0 600 800">
   <defs>
-    <filter id="g" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 -.12"/><feComposite in2="SourceGraphic" operator="in"/></filter>
-    <radialGradient id="lamp" cx=".36" cy=".56" r=".62"><stop offset="0" stop-color="#5a2f18"/><stop offset=".55" stop-color="#2a1710"/><stop offset="1" stop-color="#17100d"/></radialGradient>
-    <clipPath id="sq"><rect x="96" y="474" width="196" height="196" rx="10"/></clipPath>
+    <filter id="r" filterUnits="userSpaceOnUse" x="-60" y="-60" width="720" height="920"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="12"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+    <filter id="k" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .8  0 0 0 0 .5  0 0 0 5 -3.400"/></filter>
+    <path id="lan" d="M118 104H482C558 122 586 200 586 338 586 462 572 536 532 572H68C28 536 14 462 14 338 14 200 42 122 118 104z"/><clipPath id="c"><use href="#lan"/></clipPath>
   </defs>
-  <rect width="600" height="800" fill="url(#lamp)"/>
-  <g transform="rotate(-9 194 420)">
-    <path d="M194 92V812" stroke="#caa06a" stroke-width="11" stroke-linecap="round"/>
-    <!-- たまご -->
-    <circle cx="194" cy="178" r="80" fill="#b8703a"/><path d="M194 98a80 80 0 0 1 0 160 118 118 0 0 0 0-160z" fill="#9a5629"/><path d="M142 150a58 58 0 0 1 34-34" stroke="#edb784" stroke-width="9" stroke-linecap="round" fill="none"/>
-    <!-- こんにゃく -->
-    <path d="M194 274l112 180H82z" fill="#6f6a68" stroke="#6f6a68" stroke-width="16" stroke-linejoin="round"/><path d="M194 274l112 180h-70z" fill="#565150" stroke="#565150" stroke-width="16" stroke-linejoin="round"/>
-    <g fill="#38322f"><circle cx="150" cy="420" r="4"/><circle cx="184" cy="372" r="3.500"/><circle cx="214" cy="432" r="4"/><circle cx="246" cy="404" r="3"/><circle cx="168" cy="446" r="3"/><circle cx="196" cy="330" r="3"/><circle cx="118" cy="446" r="3"/><circle cx="224" cy="362" r="3"/></g>
-    <!-- だいこん: 四角いはんぺん -->
-    <rect x="96" y="474" width="196" height="196" rx="10" fill="#f1dcb4"/><g clip-path="url(#sq)"><path d="M292 474v196H96z" fill="#e0bf86"/><path d="M96 640h196v30H96z" fill="#c79452"/></g>
-    <path d="M194 92V120M194 258v14M194 462v12M194 670v142" stroke="#caa06a" stroke-width="11" stroke-linecap="round"/>
-  </g>
-  <!-- 湯気 -->
-  <path d="M338 640c-40-60 36-90 6-154s32-78 8-132 26-72 12-116" fill="none" stroke="#f4e3c4" stroke-width="5" stroke-linecap="round" opacity=".9"/>
-  <path d="M392 640c-28-48 32-78 10-130s24-58 8-102" fill="none" stroke="#f4e3c4" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-  <rect width="600" height="800" filter="url(#g)" opacity=".35"/>
+  <g filter="url(#r)" id="g"></g>
+  <text x="300" y="86" font-family="Potta One" font-size="66" text-anchor="middle" fill="#fff1d6" textLength="286" filter="url(#r)">夜更けの</text>
+  <rect width="600" height="800" filter="url(#k)" opacity=".3"/>
 </svg>
-<h1>夜更けのおでん</h1>
-<p class="sub">煮えごろを、お客へ。<br>常連は、出した具で話が変わる。</p>
+<script>
+const spl=(P,n=14)=>{const g=k=>P[Math.max(0,Math.min(P.length-1,k))],o=[];for(let i=0;i<P.length-1;i++)for(let q=0;q<=n;q++){const f=q/n;o.push([0,1,2].map(j=>{const a=g(i-1)[j],b=g(i)[j],d=g(i+1)[j],e=g(i+2)[j];return .5*(2*b+(d-a)*f+(2*a-5*b+4*d-e)*f*f+(3*b-a-3*d+e)*f*f*f);}));}return o;};
+const brush=(P,x,y,k,f)=>spl(P).map(([a,b,w])=>`<circle cx="${(x+a*k).toFixed(1)}" cy="${(y+b*k).toFixed(1)}" r="${(w*k/2).toFixed(1)}" fill="${f}"/>`).join('');
+const CH={お:[[[8,34,15],[34,32,13],[66,25,16]],[[38,4,17],[39,40,14],[38,74,16],[31,90,14],[14,86,14],[14,70,12],[36,54,11],[64,50,14],[86,62,17],[82,84,18],[56,95,13]],[[76,12,13],[96,32,17]]],
+で:[[[8,20,17],[40,18,14],[86,10,18]],[[84,12,14],[54,28,14],[38,54,18],[48,82,20],[80,92,16]],[[68,40,11],[78,56,13]],[[88,32,11],[98,48,13]]],
+ん:[[[60,2,17],[40,42,14],[10,96,17]],[[14,90,10],[32,60,12],[48,50,15],[56,66,16],[58,86,16],[74,92,15],[90,76,13],[98,58,8]]]};
+const put=(ch,x,y,k,f)=>CH[ch].map(s=>brush(s,x,y,k,f)).join('');
+const B='#9a5a26',K='#17131f',R='#e5402a',D='#b92a16',W='#fff1d6',O='#ffbe45';let h='';
+const ln=(d,w,c=K)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,fill=(d,c=K)=>`<path d="${d}" fill="${c}"/>`;
+// 雪
+let z=5;const rnd=()=>(z=z*16807%2147483647)/2147483647;
+for(let i=0;i<70;i++)h+=`<circle cx="${(rnd()*600).toFixed(0)}" cy="${(rnd()*740).toFixed(0)}" r="${(2.5+rnd()*5).toFixed(1)}" fill="${W}"/>`;
+h+=fill('M-10 748Q140 728 300 744 460 756 610 736V810H-10z',W);
+// 下から出ている足: 立っている店の人のげた、車輪、いすにすわった人の長ぐつ
+h+=fill('M92 590H190L184 706H146L141 640 136 706H100z','#5b86d6')+fill('M116 700H138V738H116zM150 700H172V738H150z','#f3c49a')+fill('M96 736H192V749H96zM108 746H122V764H108zM164 746H178V764H164z',B);
+h+=`<circle cx="296" cy="684" r="68" fill="none" stroke="${B}" stroke-width="15"/><circle cx="296" cy="684" r="13" fill="${B}"/>`+[0,1,2,3,4,5,6,7].map(i=>ln(`M296 684L${(296+64*Math.cos(i*Math.PI/4+.2)).toFixed(0)} ${(684+64*Math.sin(i*Math.PI/4+.2)).toFixed(0)}`,8,B)).join('');
+h+=fill('M432 652H552V668H432zM452 668L440 764H454L466 668zM528 668L540 764H554L542 668z',B);
+h+=fill('M442 590H540V656H452L446 700H410L420 640z','#8d8f45')+fill('M408 694H450L446 758H384C378 744 392 736 406 732z',D);
+// ちょうちん
+h+=`<use href="#lan" fill="${R}"/><g clip-path="url(#c)"><path d="M10 580C10 420 130 326 300 326 470 326 590 420 590 580z" fill="${O}"/>`;
+// 影: 店の人
+h+=fill('M64 590C62 530 84 500 122 490L126 474C104 462 98 432 108 412 122 386 166 386 178 412L180 424 192 436 182 442 180 458C176 470 164 474 156 474L158 488C186 494 200 516 204 590z')+fill('M112 414L84 398 90 420 78 434 110 430z')+ln('M176 520L214 536 246 496',22)+ln('M246 494L300 536M252 488L312 528',5);
+// 影: 鍋と具と湯気
+h+=fill('M252 540H378L370 590H260z')+fill('M244 532H386V546H244z')+`<circle cx="284" cy="522" r="17" fill="${K}"/>`+fill('M306 534L328 496 350 534z')+fill('M354 508H378V534H354z');
+h+=ln('M300 486C286 470 314 458 300 440 288 424 312 414 304 398',9,W)+ln('M334 476C320 458 348 446 334 428 322 412 346 400 338 384',9,W);
+// 影: 話しているお客（運転手の帽子）
+h+=fill('M400 590C404 530 426 502 456 492L454 476C444 478 432 478 426 470L432 462 414 454 430 446 412 436 426 420 428 408H398L424 396C442 366 500 366 512 402 520 432 512 464 494 476L496 490C534 500 552 530 554 590z')+ln('M440 548L400 530 384 494',20)+fill('M362 462H398L390 488H370z')+fill('M372 484L400 488 396 510 376 508z');
+h+=fill('M10 566H590V590H10z');
+// 骨は、影の上も通る
+for(let i=1;i<14;i++){const y=104+i*33.500;h+=`<path d="M0 ${y}Q300 ${(y+(y-338)*.1).toFixed(1)} 600 ${y}" fill="none" stroke="${D}" stroke-width="4" opacity="${y>330?.55:1}"/>`;}
+h+='</g>';
+h+=`<rect x="112" y="20" width="376" height="88" rx="8" fill="${K}"/><rect x="58" y="564" width="484" height="36" rx="6" fill="${K}"/>`;
+h+=put('お',56,142,1.52,K)+put('で',228,146,1.52,K)+put('ん',392,142,1.46,K);
+document.getElementById('g').innerHTML=h;
+</script>

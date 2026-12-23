@@ -2,7 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { DAILY_GAMES } from '../lib/daily';
 import { lifeEntries, lifeHues } from '../lib/lives';
-import { gamesPath, joinBase, lifePath, logPath, portraitPath } from '../lib/paths';
+import { gamePath, gamesPath, joinBase, lifePath, logPath, portraitPath } from '../lib/paths';
 import { picAt } from '../lib/pic';
 
 /**
@@ -27,9 +27,13 @@ const data = {
     href: lifePath(base, p.id),
     face: picAt(portraitPath(base, p.id), 160),
   })),
-  go: { note: `${logPath(base)}#note-`, diary: joinBase(base, 'nikki/'), paper: joinBase(base, 'shinbun/'), promise: `${logPath(base)}#promises`, phone: joinBase(base, 'radio/') },
+  go: { note: `${logPath(base)}#note-`, diary: joinBase(base, 'nikki/'), paper: joinBase(base, 'shinbun/'), promise: `${logPath(base)}#promises`, phone: joinBase(base, 'radio/'), uwasa: gamePath(base, 'sonna-koto'), card: joinBase(base, 'tools/aruku-nenga/'), island: gamePath(base, 'ichiman-nen') },
   promises: joinBase(base, 'promises.json'),
   replies: joinBase(base, 'note-replies.json'),
+  uwasa: picAt('/play/sonna-koto/poster.jpg', 160),
+  card: picAt('/tools/thumbs/aruku-nenga.jpg', 160),
+  island: picAt('/play/ichiman-nen/thumbnail.jpg', 160),
+  away: joinBase(base, 'play/ichiman-nen/away.js'),
 };
 ---
 
@@ -40,6 +44,10 @@ const data = {
   </div>
   <p class="you-say" data-you-say hidden>いない間に、あなたのものに起きたこと</p>
   <ul class="you-news" data-you-news hidden></ul>
+  <div class="you-last" data-you-last hidden>
+    <h2>さっき開いたもの</h2>
+    <ul></ul>
+  </div>
   <a class="you-run" data-you-run hidden href={`${gamesPath(base)}#daily`}>
     <span class="you-count"><b class="num" data-you-n></b><span data-you-unit></span></span>
     <span class="you-week" data-you-week aria-hidden="true"></span>
@@ -107,6 +115,59 @@ const data = {
     margin: 14px 0 0;
     padding: 0;
     list-style: none;
+  }
+
+  .you-last h2 {
+    margin: 22px 0 10px;
+    font-size: var(--fs-lg);
+  }
+
+  .you-last ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .you-last a {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .you-last span {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+  }
+
+  .you-last img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .you-last img.is-up {
+    width: auto;
+    height: 88%;
+    border-radius: 4px;
+  }
+
+  .you-last strong {
+    font-size: var(--fs-sm);
+    line-height: 1.45;
+    word-break: auto-phrase;
+    --ph: 1;
   }
 
   .you-news a {

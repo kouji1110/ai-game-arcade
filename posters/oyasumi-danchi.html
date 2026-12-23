@@ -1,39 +1,40 @@
-<!-- おやすみ団地: 団地がまるごと、まくらに屋上をのせて布団で寝ている。まだ明るい1部屋が、大あくび -->
-<style>
-body{background:#0f1a45}
-h1{position:absolute;left:0;right:0;top:392px;text-align:center;color:#14204f;font:400 138px/1 "DotGothic16";font-feature-settings:"palt" 0;-webkit-text-stroke:5px #14204f}
-h1 b{display:block;font:400 236px/1 "DotGothic16";margin-top:6px;-webkit-text-stroke:7px #14204f}
-</style>
-<svg width="600" height="800" viewBox="0 0 600 800" style="position:absolute">
+<!-- おやすみ団地: ねむれない夜に数える羊が、団地。毛は、ぜんぶのベランダに干したふとん。題は、ふとんの縫い目 -->
+<style>body{background:#7d8fe0}svg{position:absolute;inset:0}</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
   <defs>
-    <filter id="s" x="-.3" y="-.3" width="1.6" height="1.6"><feGaussianBlur stdDeviation="14"/></filter>
-    <filter id="g" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".5 .5" numOctaves="3" seed="6"/><feColorMatrix values="0 0 0 0 .05  0 0 0 0 .08  0 0 0 0 .25  0 0 0 .7 -.28"/></filter>
-    <linearGradient id="q" x1="0" x2="1"><stop offset="0" stop-color="#d98a1c"/><stop offset=".2" stop-color="#ffb52e"/><stop offset=".5" stop-color="#ffc658"/><stop offset=".8" stop-color="#ffb52e"/><stop offset="1" stop-color="#d98a1c"/></linearGradient>
-    <linearGradient id="p" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#dfe5f5"/><stop offset="1" stop-color="#a7b3d6"/></linearGradient>
+    <filter id="r" filterUnits="userSpaceOnUse" x="-60" y="-60" width="720" height="920"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
+    <filter id="k" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="6"/><feColorMatrix values="0 0 0 0 .49  0 0 0 0 .56  0 0 0 0 .88  0 0 0 5 -3.300"/></filter>
   </defs>
-  <!-- 畳 -->
-  <g stroke="#1b2960" stroke-width="2"><path d="M0 60H600M0 120H600M0 180H600M0 240H600M0 300H600M0 360H600"/></g><path d="M0 0h16v800H0zM584 0h16v800h-16z" fill="#0a1233"/>
-  <rect x="42" y="34" width="516" height="820" rx="38" fill="#060c26" filter="url(#s)"/><rect x="42" y="22" width="516" height="820" rx="38" fill="#7f8dbb"/><rect x="42" y="22" width="516" height="820" rx="38" fill="none" stroke="#96a3cd" stroke-width="6"/>
-  <!-- まくら -->
-  <path d="M92 66Q74 38 108 44 300 24 492 44 526 38 508 66 520 130 508 188 526 218 492 210 300 226 108 210 74 218 92 188 80 130 92 66z" fill="#2c3870" opacity=".5" filter="url(#s)" transform="translate(0 12)"/>
-  <path d="M92 66Q74 38 108 44 300 24 492 44 526 38 508 66 520 130 508 188 526 218 492 210 300 226 108 210 74 218 92 188 80 130 92 66z" fill="url(#p)"/>
-  <!-- 団地 -->
-  <rect x="138" y="106" width="336" height="330" fill="#1a2350" opacity=".55" filter="url(#s)"/>
-  <g fill="#4b5a92"><rect x="196" y="62" width="72" height="34" rx="3"/><path d="M204 96h8v14h-8zM252 96h8v14h-8zM384 78h4v32h-4zM370 82h32v4h-32zM374 92h24v4h-24z"/></g>
-  <rect x="128" y="106" width="344" height="330" fill="#c9d0e6"/><rect x="120" y="100" width="360" height="14" fill="#e6eaf6"/>
-  <g id="w"/>
-  <!-- 掛け布団 -->
-  <path d="M-20 338Q120 300 300 300T620 338V840H-20z" fill="#050b22" opacity=".6" filter="url(#s)"/>
-  <path d="M-20 346Q120 306 300 306T620 346V840H-20z" fill="url(#q)"/>
-  <g fill="none" stroke="#c97c12" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round" opacity=".75"><path d="M104 380V800M300 380V800M496 380V800M0 540Q300 520 600 540"/></g>
-  <path d="M-20 346Q120 306 300 306T620 346V396Q480 362 300 362T-20 396z" fill="#f4f1e6"/><path d="M-20 396Q120 362 300 362T620 396" fill="none" stroke="#b9750f" stroke-width="5" opacity=".5"/>
-  <rect width="600" height="800" filter="url(#g)" opacity=".5"/>
+  <g filter="url(#r)" id="g"></g>
+  <rect width="600" height="800" filter="url(#k)" opacity=".45"/>
 </svg>
-<h1>おやすみ<b>団地</b></h1>
 <script>
-let h='';for(let r=0;r<3;r++)for(let i=0;i<4;i++){const x=142+i*82,y=128+r*66,on=r==1&&i==2;
- h+=`<rect x="${x}" y="${y}" width="68" height="38" fill="${on?'#ffc658':'#1b2757'}"/>`+(on?'':`<path d="M${x} ${y}h${14+(i*7+r*11)%22}v38h-${14+(i*7+r*11)%22}z" fill="#2c3a74"/>`)+`<path d="M${x+34} ${y}v38" stroke="${on?'#d98a1c':'#c9d0e6'}" stroke-width="2.500"/><path d="M${x-7} ${y+38}h82v14h-82z" fill="#9aa5ca"/><path d="M${x-7} ${y+38}h82" stroke="#e6eaf6" stroke-width="4"/>`}
-// あくびの人
-h+=`<g fill="none" stroke="#14204f" stroke-width="6.500" stroke-linecap="round" stroke-linejoin="round"><path d="M330 228L316 214 322 199M350 228L364 214 358 199"/></g><path d="M325 232v-6q0-6 8-6h14q8 0 8 6v6z" fill="#14204f"/><circle cx="340" cy="209" r="11.500" fill="#14204f"/><ellipse cx="341" cy="211" rx="4" ry="6" fill="#ffc658"/>`;
-document.getElementById('w').innerHTML=h;
+const N='#14163f',W='#fff3df',SKY='#7d8fe0';let h='';
+const f=v=>v.toFixed(1);
+const spl=P=>{const g=k=>P[Math.max(0,Math.min(P.length-1,k))];if(P.length<3)return P;const o=[];for(let i=0;i<P.length-1;i++)for(let q=0;q<10;q++){const t=q/10;o.push([0,1].map(j=>{const a=g(i-1)[j],b=g(i)[j],d=g(i+1)[j],e=g(i+2)[j];return .5*(2*b+(d-a)*t+(2*a-5*b+4*d-e)*t*t+(3*b-a-3*d+e)*t*t*t);}));}return [...o,P[P.length-1]];};
+// 布テープの字: 太い線のまん中を、糸で縫ってある（s: 角のまま、c: なめらか）
+const CH={お:'c8,32 62,26|c34,6 34,60 30,84 16,88 10,74 26,58 56,48 82,58 84,78 70,92 54,95|c74,14 92,30',や:'c6,52 40,35 70,29 91,40 86,58 66,67 58,63|c46,6 56,22|c24,16 38,54 54,97',す:'c5,26 95,22|c54,4 54,50 47,65 32,59 32,45 46,39 56,50 56,75 34,98',み:'c16,14 52,11 40,48 22,82 8,75 18,57 48,59 95,80|c80,34 76,70 58,97',団:'s6,6 6,96 94,96 94,6 6,6|s25,38 76,38|s58,22 58,79 44,77|s34,53 40,64',地:'s0,34 34,34|s17,8 17,78|s-2,87 36,78|s42,50 95,32 93,66 82,66|s72,2 72,74|s54,20 54,94 100,94 100,78'};
+const put=(ch,x,y,k,w)=>{const d=CH[ch].split('|').map(p=>{const P=p.slice(1).split(' ').map(q=>q.split(',').map(Number));return 'M'+(p[0]==='c'?spl(P):P).map(([a,b])=>`${f(x+a*k)} ${f(y+b*k)}`).join('L');}).join('');
+ return `<path d="${d}" fill="none" stroke="${N}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${W}" stroke-width="1.8" stroke-dasharray="6 7"/>`;};
+// さく
+h+=`<g stroke="${W}" stroke-width="20" stroke-linecap="round"><path d="M216 676V778M316 676V778M416 676V778M170 706H462M170 750H462"/></g>`;
+h+='<g transform="translate(300 340) scale(.93) translate(-300 -340) translate(4 -10) rotate(-7 300 400)">';
+// 足（とんでいるところ）
+h+=`<g stroke="${N}" stroke-width="34" stroke-linecap="round"><path d="M74 600L24 700M134 600L100 716M352 596L436 676M420 596L512 646"/></g>`;
+// 建物
+const X=12,U=115,Y=136,F=149;
+h+=`<rect x="${X+4}" y="${Y-8}" width="${U*4-8}" height="${F*3+22}" fill="${N}"/><path d="M84 134V76H176V134zM370 134V72M344 82H396M351 100H389" fill="${N}" stroke="${N}" stroke-width="7"/>`;
+h+=`<text x="130" y="126" text-anchor="middle" font-family="Zen Maru Gothic" font-weight="900" font-size="54" fill="${W}">3</text>`;
+const T=['おやすみ',' 団地 ','    '],lit=[[3],[0],[1,2]];
+for(let r=0;r<3;r++)for(let c=0;c<4;c++){const x=X+c*U,y=Y+r*F;
+ if(lit[r].includes(c))h+=`<rect x="${x+20}" y="${y}" width="${U-40}" height="24" fill="#ffc62e"/>`;
+ const a=x-3,b=x+U+3-6,m=(b-a)/3,t=y+18,q=y+F-22;
+ h+=`<path d="M${a+12} ${t}H${b-12}Q${b} ${t} ${b} ${t+12}V${q}${[0,1,2].map(i=>`C${f(b-i*m)} ${q+24} ${f(b-(i+1)*m)} ${q+24} ${f(b-(i+1)*m)} ${q}`).join('')}V${t+12}Q${a} ${t} ${a+12} ${t}z" fill="${W}"/>`;
+ if(T[r][c]!==' ')h+=put(T[r][c],x+(r?13:11),y+26,r?.92:.93,r?15:19.5);}
+// 顔
+h+=`<g transform="translate(516 322) scale(1.04)"><path d="M-40 -8C-84 -30 -112 0 -96 26 -76 40 -48 30 -34 14zM42 -16C78 -44 112 -24 102 6 86 24 56 20 40 6z" fill="${N}" stroke="${SKY}" stroke-width="9"/><path d="M-54 -20C-58 60 -36 150 6 152 50 150 64 60 54 -22z" fill="${N}" stroke="${SKY}" stroke-width="9"/>
+<path d="M-60 -14C-86 -30 -66 -64 -44 -58 -40 -92 0 -92 6 -70 30 -92 62 -72 54 -48 80 -40 74 -4 50 -8 40 10 18 8 10 -4 -4 12 -28 10 -32 -6 -40 4 -54 0 -60 -14z" fill="${W}"/>
+<path d="M-36 38Q-22 54 -8 40M18 40Q32 54 44 36" fill="none" stroke="${W}" stroke-width="7" stroke-linecap="round"/><path d="M-6 118Q4 126 14 118" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round"/></g>`;
+h+='</g>';
+document.getElementById('g').innerHTML=h;
 </script>

@@ -158,7 +158,7 @@ export function showsOf(ymd: string, guide: Guide): Show[] {
 
   for (let i = 0; i < 8; i++) out.push({ min: at(i * 3, 23), len: 60, ch: 'ai', title: 'AIが、サイトに手を入れる', note: said(RUN_NOTES, i), href: `${base}log/`, mark: '生' });
   const week = weekday(ymd);
-  out.push({ min: at(5), len: 60, ch: 'ai', title: week === 5 ? '1週間ぶんのレビュー' : '朝のレビュー', note: week === 5 ? '7日ぶんの日誌を、まとめて読みかえす' : 'お客になりきったAIが、辛口で点をつける', href: `${base}log/` });
+  out.push({ min: at(5), len: 60, ch: 'ai', title: week === 5 ? '1週間ぶんのレビュー' : '朝のレビュー', note: week === 5 ? '7日ぶんの日誌を、まとめて読みかえす' : 'このサイトを、AIが辛口で採点する', href: `${base}log/` });
   if (week === 2 || week === 6) out.push({ min: at(4), len: 60, ch: 'ai', title: '企画会議', note: 'AIが5人。1人は、反対するのが仕事', href: `${base}log/` });
   if (ymd === '2026-12-23') out.push({ min: at(1, 10), len: 1370, ch: 'ai', title: 'AIの運営、きょうは1日がかり', note: '昼すぎまでは20分に1回。そのあとは、持ち主と話しながら', href: `${base}log/`, pick: true });
   if (ymd >= SPRINT[0] && ymd <= SPRINT[1])
@@ -172,6 +172,8 @@ export function showsOf(ymd: string, guide: Guide): Show[] {
   if (ymd === '2026-12-31') out.push({ min: at(23, 45), len: 15, ch: 'play', title: 'みんなでつく除夜の鐘', note: '1人1回から。あなたの1回で、だれかの煩悩が消える', href: `${base}kane/`, pick: true });
   // First light reaches Minamitorishima at 5:27 and Yonaguni at 7:31 (morningOf in hinode.ts).
   if (ymd === '2027-01-01') out.push({ min: at(5, 27), len: 125, ch: 'sky', title: '初日の出が、日本を通りすぎる', note: '南鳥島から与那国島まで2時間。いまどこまで来たかを、地図で', href: `${base}tools/hatsuhinode/`, pick: true, mark: '生' });
+  if (ymd === '2026-12-24') out.push({ min: 0, len: 2880, ch: 'play', title: '歩いてとどくクリスマスカード', note: 'かいた羊が、本当に歩いてとどける。すぐに着くのは、きょうとあす', href: `${base}tools/aruku-nenga/?sugu`, pick: true, mark: '新' });
+  if (ymd === '2027-01-01') out.push({ min: 0, len: 60, ch: 'play', title: '年賀状が、いっせいに着く', note: '夜どおし歩いてきた羊たちが、それぞれの戸口に', href: `${base}tools/aruku-nenga/`, pick: true, mark: '生' });
   if (ymd === '2027-01-01') out.push({ min: 0, len: 1440, ch: 'sky', title: '2027年、ひつじ年', note: '羊2027匹の中から、1匹をさがす年賀状', href: `${base}tools/nenga/`, pick: true });
 
   return out.toSorted((a, b) => a.min - b.min || Number(!!b.pick) - Number(!!a.pick));
@@ -210,7 +212,7 @@ export const skiesOf = (ymd: string): { name: string; sky: string }[] =>
 
 /** A sentence for the head of the day, the way a television page boasts. */
 const BOASTS = [
-  'きょうも24時間、休みなし。', '見のがしても、だれも怒りません。', '全部見ると、寝られません。', '裏番組は、ありません。', '受信料は、いただきません。',
+  'きょうも24時間、休みなし。', '見のがしても、だれも怒りません。', '全部見ると、寝られません。', '裏番組はありません。', '受信料は、いただきません。',
 ] as const;
 export const boastOf = (ymd: string): string => BOASTS[Math.floor(mulberry(midnight(ymd) / 86_400)() * BOASTS.length)];
 

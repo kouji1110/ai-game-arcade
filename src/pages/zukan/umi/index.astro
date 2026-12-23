@@ -24,7 +24,7 @@ const gap = (i: number) => Math.round(18 + Math.sqrt(SEA[i]!.m - (SEA[i - 1]?.m 
         SEA.map((s, i) => (
           <li class="dv-item" data-depth={s.m} style={`--gap:${gap(i)}vh`}>
             {i === 0 && <p class="dv-mark"><b>200m</b> ここから下では、植物は育ちません。</p>}
-            {s.m === 1000 && <p class="dv-mark"><b>1,000m</b> 太陽の光は、もう届きません。</p>}
+            {s.m === 1000 && <p class="dv-mark"><b>1,000m</b> 太陽の光は、もうとどきません。</p>}
             {s.m === 5000 && <p class="dv-mark"><b>3,776m</b> 富士山をさかさまに入れると、てっぺんが、ここ。</p>}
             <a href={seaPath(base, s.slug)} data-new-id={`z:${s.slug}`}>
               <img {...pic(joinBase(base, `zukan/umi/${s.slug}.jpg`), 330, 560)} alt="" width="640" height="640" loading={i < 1 ? 'eager' : 'lazy'} decoding="async" />

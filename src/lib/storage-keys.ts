@@ -31,6 +31,8 @@ export const VOTES_KEY = 'aga-votes';
 export const SEEN_KEY = 'aga-seen';
 /** sessionStorage: the seen list as it was when this visit began. */
 export const SEEN_BASE_KEY = 'aga-seen-base';
+/** The last works opened in this browser, the newest first: 「さっき開いたもの」 on the home page. */
+export const RECENT_KEY = 'aga-recent';
 /** The news 「おかえりなさい」 on the home page has told already. */
 export const RUSU_KEY = 'aga-rusu';
 /** sessionStorage: the same list as it was when this visit began. */

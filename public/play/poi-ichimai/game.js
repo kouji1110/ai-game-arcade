@@ -162,7 +162,7 @@ function hear(e) {
     if (e.rim && !save.rim) {
       save.rim = true;
       keep();
-      pop(e.f.x, e.f.y - 36, '枠が、ささえた', 25, INK, 2);
+      pop(e.f.x, e.f.y - 36, 'わくが、ささえた', 25, INK, 2);
     } else if (e.tight) pop(e.f.x, e.f.y - 34, 'ぎりぎり', 23, INK, 1);
     if (isBig(e.f.kind) && !save.big) {
       save.big = true;
@@ -202,7 +202,7 @@ function hear(e) {
   }
 }
 /** やぶれたわけ。計算で、いちばん多くかかっていたもの。 */
-const WHY = { ato: '跡の上は、もう弱い', mizu: '水のにじんだ所も、もう弱い', ana: '穴のふちは、ささえがない' };
+const WHY = { ato: 'あとの上は、もう弱い', mizu: '水のにじんだ所も、もう弱い', ana: '穴のふちは、ささえがない' };
 /** 枠から切りはなされて落ちる紙を、いまの絵から切りとる。 */
 function cutOut(cells) {
   const c = canvasOf(P, P);
@@ -364,7 +364,7 @@ function teach() {
   if (KIDS) return;
   let text = tell.t > 0 && tell.t <= tell.sec && mode === 'play' ? tell.text : '';
   if (!text && mode === 'play' && !g.over) {
-    if (!g.scoops.length && save.plays < 3) text = touch ? '押したまま、紙を金魚の下へ。\nはなすと、すくう' : '紙を金魚の下へ動かして、\nクリックで、すくう';
+    if (!g.scoops.length && save.plays < 3) text = touch ? 'おしたまま、紙を金魚の下へ。\nはなすと、すくう' : '紙を金魚の下へ動かして、\nクリックで、すくう';
     else if (g.got.length === 1 && !save.wet) text = '金魚の形に、紙がぬれた。\n次は、かわいた所へ';
     else if (g.got.length > 1 && !save.wet) {
       save.wet = true;
@@ -769,9 +769,9 @@ function help() {
   const old = num(before.best) ? `<p class="keys">前の「ポイ一枚」（点をあつめるゲーム）の記録: ${num(before.best)}点・${num(before.bestCount)}匹</p>` : '';
   $('card').innerHTML = `<h2 id="cardTitle">遊び方</h2><ul>
     <li><canvas width="148" height="148"></canvas>紙を金魚の下へ動かして、はなすと、すくう</li>
-    <li><canvas width="148" height="148"></canvas>金魚の形に、紙がぬれて跡がつく。水は、じわじわ広がる</li>
+    <li><canvas width="148" height="148"></canvas>金魚の形に、紙がぬれて、あとがつく。水は、じわじわ広がる</li>
     <li><canvas width="148" height="148"></canvas>「やぶれる」の札は、弱い所に金魚がいるしるし。まだ、すくわない</li>
-    <li><canvas width="148" height="148"></canvas>尾は、枠にかけてもいい。紙の節約になる</li></ul>
+    <li><canvas width="148" height="148"></canvas>しっぽは、わくにかけてもいい。紙がへらない</li></ul>
     <p class="keys">のせる所がなくなったら、おしまい。キーは、矢印で動かす、Spaceですくう、Mで音。</p>${old}
     <button class="btn main" data-do="ok">とじる</button>`;
   $('sheet').hidden = false;

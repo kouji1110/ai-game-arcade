@@ -267,7 +267,7 @@ describe('終わりのことば', () => {
 
   it('the man of the stall says one thing he really saw', () => {
     expect(seenBy(game({}))).toBeNull();
-    expect(seenBy(game({ got: got(8, { share: 0.6 }), scoops: one(8) }))).toBe('8匹も、枠に尾をかけていったね');
+    expect(seenBy(game({ got: got(8, { share: 0.6 }), scoops: one(8) }))).toBe('8匹も、わくに尾をかけていったね');
     expect(seenBy(game({ got: got(8), scoops: one(8), lost: 9 }))).toContain('穴が9つ');
     expect(seenBy(game({ got: got(8), scoops: one(8) }))).toContain('穴が1つもない');
     expect(seenBy(game({ got: got(6), scoops: [{ t: 1, n: 3, torn: 0 }, { t: 2, n: 3, torn: 0 }], lost: 1 }))).toContain('いっぺんに3匹');

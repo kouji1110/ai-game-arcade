@@ -69,7 +69,8 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'art:suna-no-niwa', spot: 'お寺の石庭', x: M, y: UP },
       { ref: 'game:yomawari', spot: '夜回りの詰所', x: R, y: UP },
       { ref: 'game:takoage', spot: '田んぼ', x: 132, y: LOW },
-      { ref: 'art:jimen-no-danmen', spot: '道路工事', x: 480, y: LOW },
+      { ref: 'art:jimen-no-danmen', spot: '道路工事', x: 378, y: LOW },
+      { ref: 'game:sonna-koto', spot: '井戸端', x: 592, y: LOW },
     ],
   },
   {

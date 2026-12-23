@@ -8,6 +8,8 @@ import { MICRO_PUBLISHED, microPath } from '../lib/zukan/mikuro';
 import { KNOTS_PUBLISHED, knotPath } from '../lib/zukan/musubi';
 import { ITEMS as ZUKAN, PUBLISHED, zukanPath } from '../lib/zukan/items';
 import HomeBig from '../components/HomeBig.astro';
+import HomeRoad from '../components/HomeRoad.astro';
+import { faceOf } from '../lib/road-faces';
 import FavStrip from '../components/FavStrip.astro';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -137,10 +139,12 @@ const dailies = DAILY_GAMES.flatMap((d) => {
 const homeGames = HOME_PICKS.flatMap(({ slug }) => games.filter((g) => g.id === slug));
 const homeHow = Object.fromEntries(HOME_PICKS.map(({ slug, how }) => [slug, how]));
 const toolGroup = toolGroups(jstDay(new Date()))[0]!;
+/** The one large thing at the top: around New Year the road with the cards on it, the rest of the year 1万年後. */
+const newYear = !!faceOf(jstDay(new Date()));
 ---
 
 <BaseLayout>
-  <HomeBig />
+  {newYear ? <HomeRoad /> : <HomeBig />}
   <section class="top">
     <div class="top-copy">
       <h1 class="top-title">
@@ -443,6 +447,7 @@ const toolGroup = toolGroups(jstDay(new Date()))[0]!;
   @import '../styles/nanpun-link.css';
   @import '../styles/home-shelf.css';
   @import '../styles/home-big.css';
+  @import '../styles/home-road.css';
   @import '../styles/home-today.css';
   @import '../styles/home-new.css';
 </style>

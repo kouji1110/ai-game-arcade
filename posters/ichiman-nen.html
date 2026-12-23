@@ -1,51 +1,49 @@
-<!-- らくがきの、1万年後: 地層からほり出された化石が、子どものらくがきの形をしている。地面の上を、いまの子孫が歩く -->
-<style>
-body{background:#a9dcc8}
-</style>
+<!-- らくがきの、1万年後: 題の「の」が、赤い子から今日の子までの100世代。1枚が1世代。輪郭は、ゲームの中で本当に進化した家系（sample.js）の頭を7世代ぶん使い、あいだはつないで、少しずつかきまちがえてある。色のまざり方は、この絵の作り -->
+<style>body{background:#86cfbd}canvas{position:absolute}</style>
 <canvas id="c" width="1200" height="1600" style="width:600px;height:800px"></canvas>
 <script>
-const c=document.getElementById('c').getContext('2d');c.scale(2,2);
-let s=11;const r=()=>(s=s*16807%2147483647)/2147483647,T=-.17;
-c.fillStyle='#a9dcc8';c.fillRect(0,0,600,800);
-const line=(y,x)=>y-(x-300)*.17+Math.sin(x/70+y)*7+Math.sin(x/23+y*2)*2.5;
-for(const [y,col] of [[170,'#dba95a'],[226,'#c4803c'],[368,'#9d5a2e'],[640,'#713a24'],[752,'#45231a']]){
- c.save();c.shadowColor='rgba(40,14,4,.5)';c.shadowBlur=16;c.shadowOffsetY=-8;c.fillStyle=col;c.beginPath();c.moveTo(-10,820);for(let x=-10;x<=610;x+=6)c.lineTo(x,line(y,x));c.lineTo(610,820);c.fill();c.restore();
- for(let i=0;i<170;i++){const x=r()*600,q=line(y,x)+10+r()*250;c.fillStyle=r()<.5?'rgba(255,230,180,.15)':'rgba(40,14,4,.17)';c.beginPath();c.ellipse(x,q,1+r()*6,1+r()*2.2,T,0,7);c.fill();}}
-const I='#f8ecd2',N='#5a2c17';
-function bone(x1,y1,x2,y2,w){const a=Math.atan2(y2-y1,x2-x1),l=Math.hypot(x2-x1,y2-y1);c.save();c.translate(x1,y1);c.rotate(a);c.fillStyle=I;c.beginPath();
- c.moveTo(0,-w*.5);c.bezierCurveTo(l*.25,-w*.28,l*.75,-w*.28,l,-w*.5);c.lineTo(l,w*.5);c.bezierCurveTo(l*.75,w*.28,l*.25,w*.28,0,w*.5);
- for(const x of [0,l])for(const q of [-1,1]){c.moveTo(x,q*w*.5);c.arc(x,q*w*.5,w*.6,0,7);}c.fill();c.restore();}
-const P=(pts,t)=>{const n=pts.length-1,i=Math.min(n-1,Math.floor(t*n)),f=t*n-i,g=k=>pts[Math.max(0,Math.min(n,k))],h=j=>{const a=g(i-1)[j],b=g(i)[j],d=g(i+1)[j],e=g(i+2)[j];return .5*(2*b+(d-a)*f+(2*a-5*b+4*d-e)*f*f+(3*b-a-3*d+e)*f*f*f);};return [h(0),h(1)];};
-function chain(pts,n,w0,w1){for(let i=0;i<n;i++){const t=i/(n-1),[x,y]=P(pts,t),[u,v]=P(pts,Math.min(1,t+.01)),[a,b]=P(pts,Math.max(0,t-.01)),w=w0+(w1-w0)*t;c.save();c.translate(x,y);c.rotate(Math.atan2(v-b,u-a));c.fillStyle=I;c.beginPath();c.roundRect(-w*.36,-w*.62,w*.72,w*1.24,w*.26);c.fill();c.restore();}}
-// ── 化石: まるい頭、毛が3本、だ円の胴、棒の足、ぐるぐるのしっぽ
-c.save();c.translate(306,566);c.rotate(T);
-c.shadowColor='rgba(35,10,0,.8)';c.shadowBlur=6;c.shadowOffsetX=5;c.shadowOffsetY=8;
-chain([[-70,-42],[-20,-86],[60,-98],[130,-72],[168,-22]],15,22,20);
-chain([[176,-14],[222,-34],[262,-80],[232,-122],[196,-96],[214,-66],[236,-84]],19,18,8);
-c.strokeStyle=I;c.lineCap='round';
-for(let i=0;i<8;i++){const t=i/7,x=-38+t*176,y=-78-Math.sin(t*3)*12+t*22,h=112*Math.sin(.75+t*1.75);c.lineWidth=9.5;c.beginPath();c.moveTo(x,y+14);c.bezierCurveTo(x-26,y+h*.4,x-24,y+h*.9,x+6,y+h+14);c.stroke();}
-for(const [x,y,a,b,d,e] of [[-34,46,-52,104,-40,160],[24,60,14,116,30,170],[92,56,98,114,86,168],[146,30,166,92,160,150]]){bone(x,y,a,b,12);bone(a+2,b+14,d,e,10);for(const q of [-1,0,1])bone(d+q*7,e+13,d-6+q*17,e+34,5);}
-c.fillStyle=I;c.beginPath();c.moveTo(-76,-28);c.bezierCurveTo(-82,30,-140,42,-184,34);c.bezierCurveTo(-236,24,-256,-30,-246,-76);c.bezierCurveTo(-234,-128,-184,-146,-140,-138);c.bezierCurveTo(-92,-128,-58,-92,-76,-28);c.fill();
-for(const [a,b,d,e] of [[-196,-144,-216,-186],[-160,-152,-158,-200],[-124,-146,-102,-184]])bone(a,b,d,e,8);
-c.shadowColor='transparent';c.fillStyle=N;
-c.beginPath();c.arc(-196,-72,10,0,7);c.arc(-138,-78,11.5,0,7);c.fill();
-c.strokeStyle=N;c.lineWidth=8;c.beginPath();c.moveTo(-206,-34);c.bezierCurveTo(-192,-2,-144,2,-120,-40);c.stroke();
-c.lineWidth=2.5;c.beginPath();c.moveTo(-90,-96);c.lineTo(-110,-88);c.lineTo(-104,-74);c.lineTo(-122,-60);c.stroke();
-c.restore();
-// ── いまの子孫: 頭のまるさ、3本の毛、4本足、ぐるぐるのしっぽは、そのまま
-c.save();c.translate(478,86);c.rotate(T);c.strokeStyle=c.fillStyle='#45231a';c.lineCap=c.lineJoin='round';
-const st=(w,d)=>{c.lineWidth=w;c.stroke(new Path2D(d));};
-c.fill(new Path2D('M-34-24C-26-6-30 6-20 10 6 16 30 12 46 2 52-8 46-18 34-18 10-20-14-4-26-26z'));
-st(5,'M-18 4L-30 26-22 54M-8 8L4 28-6 54M32 4L24 28 36 54M42 0L56 24 50 52');
-st(5,'M44-10C64-10 76-26 68-40 60-50 46-42 52-32 56-28 62-32 60-36');
-c.beginPath();c.ellipse(-36,-32,17,14,-.2,0,7);c.fill();
-st(3,'M-42-44Q-50-58-64-58M-36-45Q-38-62-50-70M-29-44Q-26-60-34-74');
-c.fillStyle='#a9dcc8';c.beginPath();c.arc(-42,-34,2.6,0,7);c.fill();c.restore();
-// ── 題
-document.fonts.load('60px "Yusei Magic"','らくがきの、').then(()=>document.fonts.load('60px "Dela Gothic One"','1万年後')).then(()=>{
- c.save();c.translate(300,330);c.transform(1,-.17,0,1,0,0);c.textAlign='center';c.font='150px "Dela Gothic One"';c.shadowColor='rgba(35,10,0,.75)';c.shadowBlur=8;c.shadowOffsetX=5;c.shadowOffsetY=8;c.fillStyle=I;c.fillText('1万年後',0,0);c.restore();
- c.save();c.translate(30,86);c.font='70px "Yusei Magic"';c.fillStyle='#45231a';c.fillText('らくがきの、',0,0);
- // クレヨンのかすれ
- c.fillStyle='#a9dcc8';for(let i=0;i<900;i++){const a=r()*330;c.fillRect(a,-62+r()*74,1+r()*2.2,.7+r()*.9);}c.restore();
-});
+const cv=document.getElementById('c'),c=cv.getContext('2d');c.scale(2,2);
+const BG='#86cfbd',INK='#1b1a2b',RED='#e8432a',YEL='#ffc91f';
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+c.fillStyle=BG;c.fillRect(0,0,600,800);
+// ── sample.js の家系の、頭の輪郭（世代、8点）
+const G=[[0,[56,-132,40,-99,0,-86,-40,-99,-56,-132,-40,-165,0,-178,40,-165]],
+[11,[63,-113,57,-103,9,-94,-41,-101,-63,-121,-46,-142,1,-151,51,-144]],
+[25,[108,-131,103,-119,59,-109,12,-116,-8,-139,7,-163,51,-174,98,-166]],
+[41,[132,-153,125,-139,72,-126,15,-136,-10,-163,9,-192,42,-252,119,-196]],
+[65,[145,-146,138,-135,85,-125,29,-132,4,-154,23,-177,55,-224,132,-180]],
+[82,[123,-149,116,-139,62,-134,7,-147,-16,-169,4,-189,39,-231,113,-182]],
+[100,[110,-163,103,-152,56,-147,7,-161,-14,-185,4,-207,35,-253,100,-199]]];
+const spline=(P,n)=>{const g=k=>P[Math.max(0,Math.min(P.length-1,k))],out=[];for(let i=0;i<P.length-1;i++)for(let q=0;q<n;q++){const f=q/n;out.push([0,1].map(j=>{const a=g(i-1)[j],b=g(i)[j],d=g(i+1)[j],e=g(i+2)[j];return .5*(2*b+(d-a)*f+(2*a-5*b+4*d-e)*f*f+(3*b-a-3*d+e)*f*f*f);}));}out.push(P[P.length-1]);return out;};
+// ── 「の」の道
+const road=spline([[324,312],[304,382],[264,458],[204,518],[136,522],[88,454],[100,352],[176,264],[300,224],[412,246],[478,334],[480,448],[414,542]],80);
+const far=[0];for(let i=1;i<road.length;i++)far.push(far[i-1]+Math.hypot(road[i][0]-road[i-1][0],road[i][1]-road[i-1][1]));
+const where=s=>road[Math.max(0,far.findIndex(d=>d>=s*far[far.length-1]-1e-6))];
+const N=100,size=u=>30+(122-30)*Math.pow(u,1.3);
+const step=[0];for(let i=1;i<=N;i++)step.push(step[i-1]+size(i/N));
+const mix=(a,b,f)=>a.map((v,i)=>v+(b[i]-v)*f);
+function outline(g){let i=0;while(i<G.length-2&&G[i+1][0]<g)i++;const [A,B]=[G[i],G[i+1]],o=mix(A[1],B[1],Math.max(0,Math.min(1,(g-A[0])/(B[0]-A[0]))));
+ let mx=0,my=0,lo=1e9,hi=-1e9;for(let k=0;k<16;k+=2){mx+=o[k]/8;my+=o[k+1]/8;lo=Math.min(lo,o[k]);hi=Math.max(hi,o[k]);}
+ const k=size(g/N)*2/(hi-lo);return o.map((v,q)=>(v-(q%2?my:mx))*k*(g&&g<N?1+(rnd()-.5)*.075:1));}
+function path(o,x,y){const p=[];for(let k=0;k<16;k+=2)p.push([x+o[k],y+o[k+1]]);c.beginPath();c.moveTo((p[7][0]+p[0][0])/2,(p[7][1]+p[0][1])/2);for(let i=0;i<8;i++){const q=p[(i+1)%8];c.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+q[0])/2,(p[i][1]+q[1])/2);}c.closePath();}
+function draw(g){const u=g/N,[x,y]=where(step[g]/step[N]),o=outline(g),w=2+u*4;
+ // 色の遺伝子は2つだけ: はじめは赤、だんだん黄が勝つ
+ const yellow=g>3&&(g>72||(g*.618+.1)%1<(g-3)/62);
+ path(o,x,y);c.fillStyle=yellow?YEL:RED;c.fill();c.lineWidth=w;c.strokeStyle=INK;c.lineJoin=c.lineCap='round';c.stroke();}
+function eyes(x,y,r,lx,ly,w){for(const d of [-1,1]){c.beginPath();c.ellipse(x+d*r*1.05,y,r,r*1.12,0,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=w;c.strokeStyle=INK;c.stroke();c.beginPath();c.arc(x+d*r*1.05+r*lx,y+r*ly,r*.46,0,7);c.fillStyle=INK;c.fill();}}
+for(let g=1;g<=N;g++)draw(g);
+// はじめの子（はじめの画面の、あの赤い子）
+{const [x,y]=where(0);draw(0);eyes(x,y-2,11.5,.2,.32,3);}
+// 1万年後の子: 形は変わったのに、目は、そのまま。はじめの子を見ている
+{const [x,y]=where(1),r=36,ex=x+2,ey=y-16;c.fillStyle='#fff';c.strokeStyle=INK;c.lineWidth=6;c.lineJoin='round';
+ c.beginPath();c.moveTo(ex-80,ey+56);for(let i=0;i<6;i++){c.lineTo(ex-80+i*26+13,ey+92-(i%2)*8);c.lineTo(ex-80+(i+1)*26,ey+56+Math.sin(i)*3);}c.closePath();c.fill();c.stroke();eyes(ex,ey,r,-.34,-.4,7);}
+// ── 題の「らくがき」: 赤い子をかいたのと、同じクレヨン
+const K=[[[[42,6],[64,20]],[[32,26],[25,62],[50,46],[76,54],[74,80],[34,94]]],[[[66,6],[24,48],[72,96]]],[[[8,36],[50,28],[64,40],[56,86],[40,82]],[[38,6],[32,46],[10,92]],[[72,30],[88,58]],[[76,2],[84,16]],[[92,-4],[100,10]]],[[[16,28],[82,18]],[[14,50],[86,38]],[[42,2],[68,64]],[[24,66],[30,92],[70,94]]]];
+const t=document.createElement('canvas');t.width=1200;t.height=440;const q=t.getContext('2d');q.scale(2,2);q.lineCap=q.lineJoin='round';q.strokeStyle=RED;q.lineWidth=19;
+K.forEach((ch,i)=>ch.forEach(s=>{const P=spline(s.map(([x,y])=>[36+i*139+x*1.18+(rnd()-.5)*5,26+y*1.1+[4,-2,6,-2][i]]),10);q.beginPath();P.forEach((p,k)=>k?q.lineTo(p[0]+(rnd()-.5)*1.6,p[1]+(rnd()-.5)*1.6):q.moveTo(...p));q.stroke();}));
+q.globalCompositeOperation='destination-out';for(let i=0;i<9000;i++){const s=rnd();q.globalAlpha=.35+rnd()*.65;q.fillRect(rnd()*600,rnd()*220,.6+s*s*3.4,.5+rnd()*1.1);}
+c.drawImage(t,0,0,600,220);
+document.fonts.load('140px "Reggae One"','1万年後').then(()=>{c.fillStyle=INK;c.textAlign='center';c.save();c.translate(300,776);c.scale(1,1.06);c.font='147px "Reggae One"';c.fillText('1万年後',0,0);c.restore();
+ // 紙の目
+ for(let i=0;i<5200;i++){c.globalAlpha=.10+rnd()*.25;c.fillStyle=BG;const s=rnd();c.fillRect(rnd()*600,rnd()*800,.5+s*s*2,.5+rnd()*1.1);}});
 </script>

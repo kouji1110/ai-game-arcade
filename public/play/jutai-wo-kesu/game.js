@@ -1,6 +1,8 @@
 import { DT, GOOD, PUSH, WIDE, coach, createRun, done, gapOf, step } from './sim.js';
 import { STAGES, dailyStage, plan, record } from './stages.js';
 import { drawMap, drawQueue, drawRoad, drawTraces, makeScene } from './draw.js';
+import { CREEP, coachRing, createRing, flows, standing, stepRing } from './ring.js';
+import { drawRing, makeRing } from './ring-draw.js';
 
 const SLUG = 'jutai-wo-kesu';
 const $ = (id) => document.getElementById(id);
@@ -31,6 +33,8 @@ let best = read(`${SLUG}:best`, {});
 if (!best || typeof best !== 'object' || Array.isArray(best)) best = {};
 
 let screen = 'title';
+/** まるい道（はじめの30秒）のとき: { run, … }。 */
+let ring = null;
 let scene = null;
 let stage = null;
 let usual = null;
@@ -84,7 +88,7 @@ function tone(freq, len, vol, type = 'sine', when = 0) {
 function hum() {
   if (!engine) return;
   const on = sound && screen === 'play' && !fast && !document.hidden;
-  const v = on ? run.cars[run.me].v : 0;
+  const v = !on ? 0 : ring ? ring.run.cars[0].v : run.cars[run.me].v;
   engine.osc.frequency.setTargetAtTime(38 + v * 3.4 + (down ? 9 : 0), ac.currentTime, 0.12);
   engine.gain.gain.setTargetAtTime(on ? (down ? 0.1 : 0.05) : 0, ac.currentTime, 0.1);
 }
@@ -102,7 +106,7 @@ let sayUntil = 0;
 function say(text, seconds = 3.5, red = false) {
   $('say').textContent = text;
   $('say').classList.toggle('red', red);
-  sayUntil = run ? run.t + seconds : 0;
+  sayUntil = (ring ? ring.run.t : run ? run.t : 0) + seconds;
 }
 
 /** Said on the first road, each once, when it first matters. The pressing itself is told by the coach. */
@@ -134,17 +138,28 @@ function show(name) {
   resize();
 }
 
+function label(id, b, span) {
+  $(id).querySelector('b').textContent = b;
+  $(id).querySelector('span').textContent = span;
+}
+/** Somebody who has never driven here gets the round road first, whatever road they asked for. */
+const enter = (s) => (STAGES.some((q) => best[q.id]) || read(`${SLUG}:rules`, 0) ? start(s) : startRing(s));
+
 function title() {
-  run = null;
+  run = ring = null;
+  FirstHand.hide();
   const cleared = STAGES.filter((s) => best[s.id]).length;
   const next = STAGES.find((s) => !best[s.id]) ?? STAGES[0];
-  $('go').textContent = cleared === 0 ? 'はしる' : cleared < STAGES.length ? `つづきから：${next.name}` : 'もういちど、はじめから';
-  $('go').onclick = () => (cleared || read(`${SLUG}:rules`, 0) ? start(next) : rules(next));
-  $('how').onclick = () => rules(next);
+  if (cleared === 0) label('go', 'はじめる', '');
+  else if (cleared < STAGES.length) label('go', 'つづきから', next.name);
+  else label('go', 'もういちど', next.name);
+  $('go').onclick = () => enter(next);
+  $('ringGo').onclick = () => startRing(next);
+  $('how').onclick = rules;
   const d = dailyStage(today());
   const rec = read(`${SLUG}:daily`, null);
-  $('daily').textContent = rec?.day === today() ? `今日の道（${rec.saved}秒 早くした）` : `今日の道：${d.tag}の車`;
-  $('daily').onclick = () => (cleared || read(`${SLUG}:rules`, 0) ? start(d) : rules(d));
+  label('daily', '今日の道', rec?.day === today() ? `${rec.saved}秒 早くした` : d.who);
+  $('daily').onclick = () => enter(d);
   $('roads').replaceChildren(
     ...STAGES.map((s, i) => {
       const b = document.createElement('button');
@@ -153,17 +168,90 @@ function title() {
       b.append(n, best[s.id] ? `${best[s.id]}秒` : s.tag);
       b.setAttribute('aria-label', `${i + 1} ${s.name}${best[s.id] ? `（${best[s.id]}秒 早くした）` : ''}`);
       b.classList.toggle('ok', Boolean(best[s.id]));
-      b.onclick = () => start(s);
+      b.onclick = () => enter(s);
       return b;
     }),
   );
-  // Behind the title an ordinary evening goes by, jam and all.
-  stage = STAGES[2];
-  run = createRun(stage);
-  for (let t = 0; t < 24; t += DT) step(run, null);
-  acc = 0;
   show('title');
 }
+
+/* ---------- the round road: the first half minute ---------- */
+
+/** The round road runs this much faster than the clock: a jam takes half a minute to dissolve, and that is long. */
+const QUICK = 1.5;
+function startRing(then) {
+  wake();
+  run = null;
+  ring = { run: createRing(), then, cue: true, cueAt: -9, held: 0, let: 0, free: false, most: 0, low: 9 };
+  down = fast = false;
+  acc = 0;
+  told = new Set();
+  $('say').textContent = '';
+  $('after').hidden = true;
+  $('ringNext').textContent = then.id === 'daily' ? '今日の道へ' : `${then.name}へ`;
+  app.classList.add('ringing');
+  show('play');
+  ringHud();
+}
+function ringTick() {
+  const q = ring.run;
+  // Gone, it stays gone because the yellow car goes on keeping room: ordinary drivers alone make a new jam in a minute.
+  if (ring.free) return stepRing(q, (ring.cue = coachRing(q, ring.cue)));
+  stepRing(q, down);
+  for (const e of q.events)
+    if (e.type === 'brake') {
+      tone(150, 0.25, 0.12, 'square');
+      say('近すぎて、ブレーキ。うしろも止まる', 3, true);
+    }
+  if (down) ring.held += DT;
+  else if (q.on && q.cars[0].v > CREEP + 0.3) ring.let += DT;
+  const want = ring.held < 0.7 || coachRing(q, ring.cue);
+  if (want !== ring.cue && q.t - ring.cueAt > 0.7) {
+    ring.cue = want;
+    ring.cueAt = q.t;
+    tone(want ? 660 : 440, 0.12, 0.05);
+  }
+  const n = standing(q);
+  // Every car that gets going again, for good, rings.
+  if (q.t > 6 && n < ring.low) {
+    ring.low = n;
+    if (n < 3) chime(12 - n * 3);
+  }
+  if (n === 1 && !told.has('few') && q.t > 12) {
+    told.add('few');
+    say('赤がへってきた', 4);
+  }
+  if (flows(q)) {
+    ring.free = true;
+    write(`${SLUG}:rules`, 1);
+    press(false);
+    [0, 2, 4, 5, 7].forEach((k, i) => tone(392 * 2 ** (SCALE[k % 5] / 12 + Math.floor(k / 5)), 0.6, 0.08, 'sine', i * 0.1));
+    $('say').textContent = '';
+    $('after').hidden = false;
+    $('ringNext').focus({ preventScroll: true });
+  }
+}
+function ringHud() {
+  const q = ring.run;
+  const p = $('pedal');
+  p.hidden = ring.free;
+  if (ring.free) return FirstHand.hide();
+  p.className = `pedal coach${q.auto ? ' brake' : down ? ' on' : ''}`;
+  const text = q.auto ? 'ブレーキ' : ring.cue ? (down ? 'そのまま、押す' : '押す') : down ? 'はなす' : 'はなしたまま';
+  // Why to let go, the first two times: the lamps ahead are red.
+  const why = !q.auto && !ring.cue && ring.let < 3 ? '前が赤い' : '';
+  if (p.textContent !== why + text) p.innerHTML = `${why ? `<b>${why}</b>` : ''}<span>${text}</span>`;
+  // The first press is shown on the spot. After that the road shows the rest.
+  if (ring.held < 0.7) FirstHand.show({ at: () => p.querySelector('span'), text: touch ? '押しているあいだ、進む' : 'マウスかスペースで進む', key: 'press' });
+  else FirstHand.hide();
+  if (q.t > sayUntil && $('say').textContent) $('say').textContent = '';
+}
+$('skip').onclick = () => {
+  write(`${SLUG}:rules`, 1);
+  start(ring.then);
+};
+$('ringNext').onclick = () => start(ring.then);
+$('ringAgain').onclick = () => startRing(ring.then);
 
 /* Two queues from the same evening: behind a car that brakes late, and behind one that lets go early. */
 let demo = null;
@@ -203,12 +291,11 @@ function runDemo(dt) {
   drawQueue(c, { x: 0, y: 0, w, h: h / 2 - 5 }, demo.late, 'すぐブレーキを踏む車', ink);
   drawQueue(c, { x: 0, y: h / 2 + 5, w, h: h / 2 - 5 }, demo.early, '早めにはなす車', ink);
 }
-function rules(s) {
+function rules() {
   wake();
-  write(`${SLUG}:rules`, 1);
   $('handWord').textContent = touch ? '画面のどこを押しても同じです。ブレーキはありません。' : 'マウスのボタンか、スペースキーで。ブレーキはありません。';
-  $('ready').textContent = s.id === 'daily' ? '今日の道を走る' : '走ってみる';
-  $('ready').onclick = () => start(s);
+  $('ready').textContent = 'とじる';
+  $('ready').onclick = title;
   acc = 0;
   restartDemo();
   // Without motion: the moment that shows the difference.
@@ -219,6 +306,11 @@ function rules(s) {
 
 function start(s, withCoach = s.id === STAGES[0].id && !best[s.id]) {
   wake();
+  ring = null;
+  FirstHand.hide();
+  app.classList.remove('ringing');
+  $('after').hidden = true;
+  $('pedal').hidden = false;
   stage = { ...s };
   usual = plan(stage);
   stage.limit = usual.limit;
@@ -322,20 +414,15 @@ function finish() {
   const sum = STAGES.reduce((a, s) => a + (best[s.id] ?? 0), 0);
   if (sum) write(`arcade:record:${SLUG}`, { label: `5本の道で、合わせて${sum}秒 早くした`, updatedAt: Date.now() });
 
-  $('endPlace').textContent = `${stage.name}・${stage.place}まで`;
-  const head = $('endHead');
-  head.replaceChildren();
-  if (run.over) head.append(run.over === 'close' ? 'ブレーキの踏みすぎ' : '時間ぎれ');
-  else if (saved > 0) {
-    const m = document.createElement('mark');
-    m.textContent = `${saved}秒 早く`;
-    head.append('いちばんうしろの車が、', m, '着いた');
-  } else head.append(saved === 0 ? 'いちばんうしろの車は、ふつうの日と同じ時刻に着いた' : `いちばんうしろの車が、${-saved}秒 おそく着いた`);
+  // The board over the road says how it went, as such boards do.
+  $('endPlace').textContent = `${stage.name}　${stage.place}まで`;
+  $('endHead').textContent = run.over === 'close' ? '踏みすぎ' : run.over ? '時間ぎれ' : saved > 0 ? `${saved}秒 早く着いた` : saved === 0 ? 'いつもと同じ' : `${-saved}秒 おくれ`;
+  $('end').classList.toggle('ng', !ok);
+  $('endLine').textContent = `止まった車　${usual.run.stops}台 → ${run.stops}台`;
   $('endStory').textContent = ok ? stage.ok : stage.ng;
   const d = Math.round(Math.abs(mine));
   const you = d === 0 ? 'あなたが着いた時刻は、ふつうに走ったときと同じ。' : `あなたが着いた時刻は、ふつうに走ったときと${d}秒しかちがわない。`;
-  const stops = `うしろで止まった車は、のべ${usual.run.stops}台 → ${run.stops}台。`;
-  $('endFact').textContent = (d <= 4 ? you : `あなたは、ふつうに走ったときより${d}秒 ${mine > 0 ? 'おそく' : '早く'}着いた。`) + stops + (ok ? '' : `まにあうには、あと${Math.max(1, Math.ceil(last - usual.limit))}秒。`);
+  $('endFact').textContent = (d <= 4 ? you : `あなたは、ふつうに走ったときより${d}秒 ${mine > 0 ? 'おそく' : '早く'}着いた。`) + (ok ? '' : `まにあうには、あと${Math.max(1, Math.ceil(last - usual.limit))}秒。`);
   if (run.over === 'close') $('endFact').textContent = `赤くなったまま押していられるのは、1本の道で合わせて${PUSH}秒まで。前の車が近づいてきたら、赤くなる前にはなす。`;
   else if (run.over === 'late') $('endFact').textContent = `${touch ? '画面' : 'スペースキーかマウス'}を押しているあいだだけ、アクセルになる。目盛りの黄色いところに入れたら、あとは何台も先を見る。赤いランプがついたら早めにはなし、動きだしたら早めに押す。`;
   else if (!ok) $('endFact').append(' こつは、すぐ前の車ではなく、何台も先の赤いランプを見て、早めにはなすこと。');
@@ -415,7 +502,7 @@ function chart() {
   cv.height = Math.round(h * dpr);
   const c = cv.getContext('2d');
   c.scale(dpr, dpr);
-  pair(c, { x: 0, y: 0, w, h }, 13, getComputedStyle(app).getPropertyValue('--text').trim() || '#0f1014', CHART);
+  pair(c, { x: 0, y: 0, w, h }, w > 700 ? 16 : 13, '#f3f4f6', { ...CHART, back: '#1b2030' });
 }
 function photo(saved) {
   const cv = document.createElement('canvas');
@@ -441,23 +528,21 @@ function resize() {
   const h = innerHeight;
   if (!w || !h) return;
   const dpr = Math.min(2, devicePixelRatio || 1);
-  const kind = screen === 'title' ? 'title' : 'play';
+  if (screen === 'title' || screen === 'rules') return;
+  const kind = ring ? 'ring' : 'play';
   if (!scene || scene.w !== w || scene.h !== h || scene.dpr !== dpr || scene.screen !== kind) {
     view.width = Math.round(w * dpr);
     view.height = Math.round(h * dpr);
-    scene = makeScene(w, h, dpr, kind);
+    scene = ring ? Object.assign(makeRing(w, h, dpr, h < 480 ? 76 : 128), { screen: kind }) : makeScene(w, h, dpr, kind);
   }
+  if (ring) app.style.setProperty('--say', `${scene.say}px`);
   if (screen === 'end') chart();
 }
 addEventListener('resize', resize);
 
-const TITLE_BACK = '#222b3f';
 function draw(now) {
   g.setTransform(scene.dpr, 0, 0, scene.dpr, 0, 0);
-  if (screen === 'title') {
-    g.fillStyle = TITLE_BACK;
-    g.fillRect(0, 0, scene.w, scene.h);
-  }
+  if (ring) return drawRing(g, scene, ring.run, now, { calm, free: ring.free });
   drawRoad(g, scene, stage, run, now);
   drawMap(g, scene, stage, run, now, calm);
 }
@@ -470,23 +555,18 @@ function frame(now) {
     if (demo) runDemo(calm ? 0 : dt);
     return;
   }
-  if (!run || !scene) return;
-  if (screen === 'play' || (screen === 'title' && !calm)) {
-    acc += dt * (screen === 'title' ? 2 : fast ? 6 : 1);
+  if (screen === 'title' || !(run || ring) || !scene) return;
+  if (ring) {
+    for (acc += dt * QUICK; acc >= DT; acc -= DT) ringTick();
+    ringHud();
+  } else if (screen === 'play') {
+    acc += dt * (fast ? 6 : 1);
     while (acc >= DT) {
       acc -= DT;
-      if (screen === 'title') {
-        step(run, null);
-        if (run.cars.at(-1).x > 1100) {
-          run = createRun(stage);
-          for (let t = 0; t < 12; t += DT) step(run, null);
-        }
-      } else {
-        tick();
-        if (done(run)) {
-          finish();
-          break;
-        }
+      tick();
+      if (done(run)) {
+        finish();
+        break;
       }
     }
     if (screen === 'play') hud();
@@ -498,7 +578,7 @@ function frame(now) {
 /* ---------- hands ---------- */
 
 const press = (on) => {
-  if (screen !== 'play') on = false;
+  if (screen !== 'play' || ring?.free) on = false;
   down = on;
 };
 addEventListener('pointerdown', (e) => {
@@ -543,4 +623,4 @@ $('sound').setAttribute('aria-pressed', String(sound));
 title();
 requestAnimationFrame(frame);
 /** For tests with a browser: lets a script take the wheel. */
-window.__jam = { get run() { return run; }, press, skip: (policy) => { while (screen === 'play') { down = policy(run); tick(); if (done(run)) finish(); } } };
+window.__jam = { get ring() { return ring; }, coachRing, get run() { return run; }, press, skip: (policy) => { while (screen === 'play') { down = policy(run); tick(); if (done(run)) finish(); } } };
