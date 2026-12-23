@@ -36,15 +36,15 @@ function stoodIn(stage, hand, from, to) {
   return list;
 }
 
-/** Seconds that the cars behind stood, all of them added up, over the whole drive. */
-function still(stage, hand) {
+/** Seconds that the cars behind stood, all of them added up, over the whole drive, and when the last one arrived. */
+function whole(stage, hand) {
   const run = createRun(stage);
   let ticks = 0;
   while (!done(run) && run.t < 600) {
     step(run, pedalOf(hand[Math.round(run.t / DT)]));
     for (const c of behind(run)) if (c.v < STAND) ticks++;
   }
-  return ticks * DT;
+  return { still: ticks * DT, home: run.cars.at(-1).at };
 }
 
 /** Every time the yellow car slowed down hard, with the cars it took along. */
@@ -140,6 +140,9 @@ const ROOMY = 45;
 
 /** What to show after a drive that was too late: the wave that made most cars stand and could have been prevented. */
 export function mistake(stage, hand) {
+  return { ...find(stage, hand), limit: plan(stage).limit };
+}
+function find(stage, hand) {
   const waves = wavesOf(stage, hand)
     .filter((w) => w.stood.length > 2)
     .sort((a, b) => b.stood.length - a.stood.length);
@@ -148,7 +151,7 @@ export function mistake(stage, hand) {
   // For want of room, unless there was room, or they already stood when it came to the brake.
   const near = waves[0]?.room < ROOMY && !(slow?.room >= ROOMY && slow.at < waves[0].t + 3);
   for (const w of near ? waves.filter((q) => q.room < ROOMY).slice(0, 3) : []) {
-    const from = Math.max(0, w.t - 5);
+    const from = Math.max(0, w.t - 4);
     const to = Math.min(w.t + 32, Math.max(w.t + 9, w.last + 4));
     const n = stoodIn(stage, hand, from, to).length;
     const q = { kind: w.braked ? 'brake' : 'slow', t: w.t, from, to, room: Math.round(w.room), ahead: w.ahead, n, hand, sooner: sooner(stage, hand, { t: w.t, n }, from, to) };
@@ -207,11 +210,12 @@ export function rescue(stage, hand) {
   const clean = met.filter((m) => !m.braked && m.low > STAND);
   const pick = (clean.length ? clean : met).reduce((a, b) => (!a || b.cars > a.cars ? b : a), null);
   if (!pick) return null;
-  const from = Math.max(0, pick.t - 5);
+  const from = Math.max(0, pick.t - 4);
   // Who braked all the same did better only in the end: that has to be seen too.
   const to = clean.length ? Math.min(pick.t + 24, pick.end + 8) : pick.t + 46;
   const others = hand.map(() => OTHER);
-  return { kind: 'gone', t: pick.t, from, to, room: Math.round(pick.room), least: Math.round(pick.least), ahead: pick.cars, clean: clean.length > 0, n: stoodIn(stage, hand, from, to).length, still: still(stage, hand), hand, usual: { hand: others, n: stoodIn(stage, others, from, to).length, still: still(stage, others) } };
+  const mine = whole(stage, hand);
+  return { kind: 'gone', limit: plan(stage).limit, t: pick.t, from, to, room: Math.round(pick.room), least: Math.round(pick.least), ahead: pick.cars, clean: clean.length > 0, n: stoodIn(stage, hand, from, to).length, still: mine.still, home: mine.home, hand, usual: { hand: others, n: stoodIn(stage, others, from, to).length, still: whole(stage, others).still } };
 }
 
 /** The run as it was at a time, ready to be driven on. */

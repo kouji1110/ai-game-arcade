@@ -3,9 +3,10 @@ import { describe, expect, it } from 'vitest';
 import * as sim from '../public/play/jutai-wo-kesu/sim.js';
 import * as rings from '../public/play/jutai-wo-kesu/ring.js';
 import * as replay from '../public/play/jutai-wo-kesu/replay.js';
-import { clock, views } from '../public/play/jutai-wo-kesu/film.js';
-import { STAND } from '../public/play/jutai-wo-kesu/wave.js';
-import { STAGES, dailyStage, plan } from '../public/play/jutai-wo-kesu/stages.js';
+import { share, sign, views } from '../public/play/jutai-wo-kesu/film.js';
+import { STAND, trackFront } from '../public/play/jutai-wo-kesu/wave.js';
+import { TURNS } from '../public/play/jutai-wo-kesu/days.js';
+import { STAGES, dailyRoad, dailyStage, plan, turnFor } from '../public/play/jutai-wo-kesu/stages.js';
 
 const { DT, gapOf } = sim;
 /** A hand that is always `sec` seconds late. */
@@ -134,13 +135,50 @@ describe('渋滞を消す1台', () => {
     }
   });
 
-  it('gives a road worth driving every day', () => {
-    for (let i = 0; i < 45; i++) {
-      const day = new Date(Date.UTC(2026, 11, 23 + i)).toISOString().slice(0, 10);
-      const stage = dailyStage(day);
-      expect(drive(stage, careful).last, day).toBeLessThanOrEqual(plan(stage).limit);
+  it('gives a road worth driving every day, and keeps the promise of the scale there too', () => {
+    for (let i = 0; i < 30; i++) {
+      const day = new Date(Date.UTC(2026, 11, 25 + i)).toISOString().slice(0, 10);
+      const stage = dailyRoad(day);
+      expect(stage.who, day).toBe(dailyStage(day).who);
+      const { limit } = plan(stage);
+      expect(drive(stage, careful).last, day).toBeLessThanOrEqual(limit);
+      expect(drive(stage, scale()).last, day).toBeLessThanOrEqual(limit);
+      expect(drive(stage, close()).last, day).toBeGreaterThan(limit);
     }
-  }, 30_000);
+    // A day that is out stays as it was
+    expect(dailyRoad('2026-12-24')).toEqual(dailyStage('2026-12-24'));
+    // Written down, not tried on the visitor's device, and written down right: node scripts/jutai-days.mjs
+    expect(TURNS.length).toBeGreaterThan(400);
+    for (const day of ['2026-12-25', '2027-01-01', '2027-02-14', '2027-07-07', '2027-12-31']) expect(dailyRoad(day), day).toEqual(dailyStage(day, turnFor(day)));
+    expect(readFileSync('public/play/jutai-wo-kesu/game.js', 'utf8')).not.toMatch(/turnFor/);
+  }, 60_000);
+
+  it('shows a wave from ahead on the map well before it is there, and lets it go out only where there was room', () => {
+    for (const stage of STAGES as any[]) {
+      const watch = (want: (run: any) => boolean) => {
+        const run = sim.createRun(stage);
+        const waves: any[] = [];
+        const log = { first: 0, near: 0, gone: 0, out: 0 };
+        while (!run.cars[run.me].at) {
+          sim.step(run, want(run));
+          const e = trackFront(waves, run, DT) as any;
+          if (waves.length && !log.first) log.first = run.t;
+          if (e && !e.gone && e.i === run.me - 1 && !log.near) log.near = run.t;
+          if (e?.gone && !log.gone++) {
+            expect(gapOf(run)).toBeGreaterThan(20);
+            log.out = run.t;
+          }
+        }
+        return log;
+      };
+      const good = watch(careful);
+      expect(good.near - good.first, stage.id).toBeGreaterThan(6);
+      expect(good.gone, stage.id).toBeGreaterThan(0);
+      // The first one of somebody who drives close ends in a brake, never in a yellow ring
+      const bad = watch(close());
+      expect(bad.out === 0 || bad.out > good.out + 20, stage.id).toBe(true);
+    }
+  });
 });
 
 describe('まるい道: the first half minute', () => {
@@ -243,9 +281,16 @@ describe('the seconds that decided it', () => {
     const cut = q.sooner.lead === Infinity ? 0 : Math.round((q.t - q.sooner.lead) / DT);
     expect(q.sooner.hand.slice(0, cut)).toEqual(hand.slice(0, cut));
     if (q.sooner.made) expect(replay.drive(sim.createRun(stage), q.sooner.hand, () => true).cars.at(-1).at).toBeLessThanOrEqual(plan(stage).limit);
-    const [mine, other] = views(q);
+    const [mine, other] = views(q, stage) as any[];
     expect(mine.last).toBe(`うしろの${q.n}台が止まった`);
-    expect(other.last).toBe(q.sooner.made ? 'これなら、まにあっていた' : `ここで止まったのは、${q.sooner.n}台`);
+    expect(other.last).toContain(`${q.sooner.n}台`);
+    // Both are shown to the end: the last car really arrives in the one, and is still on its way in the other.
+    const { limit } = plan(stage);
+    const [a, b] = [mine, other].map((v) => replay.drive(sim.createRun(stage), v.hand, (r: any) => r.t < v.until && !r.cars.at(-1).at));
+    expect([mine.until, other.until]).toEqual([limit, limit]);
+    expect(sign(a)).toBe(`あと${Math.ceil(stage.goal - a.cars.at(-1).x)}m`);
+    expect(mine.late).toContain('時間切れ');
+    if (q.sooner.made) expect([sign(b), b.t <= limit]).toEqual(['着いた', true]);
   });
 
   it('tells a careful driver who was too slow just that, not that the brake was pressed', () => {
@@ -254,7 +299,7 @@ describe('the seconds that decided it', () => {
     expect(run.brakes).toBe(0);
     expect(q.kind).toBe('crawl');
     expect(q.room).toBeGreaterThan(45);
-    expect(views(q)[0].lines.join()).not.toContain('ブレーキ');
+    expect(views(q, STAGES[4])[0].lines.join()).not.toContain('ブレーキ');
   });
 
   it.each(STAGES.map((s: any) => [s.id, s]))('%s: after a good drive, the jam from the front that ended at the yellow car', (_id, stage: any) => {
@@ -264,7 +309,14 @@ describe('the seconds that decided it', () => {
     expect(q.n).toBeLessThan(q.usual.n);
     expect(q.still).toBeCloseTo(still, 0);
     expect(q.still).toBeLessThan(q.usual.still);
-    expect(views(q)[0].last).toContain(clock(still));
+    // What was won: the jam against that of an ordinary driver, and where the last car would still be at that moment
+    const [mine, usual] = views(q, stage) as any[];
+    expect(mine.last).toBe(share(q));
+    expect(share(q)).toMatch(/ふつうの[1-5]割|ほとんど消えた/);
+    const end = (v: any) => replay.drive(sim.createRun(stage), v.hand, (r: any) => r.t < v.until && !r.cars.at(-1).at);
+    expect(usual.until).toBe(mine.until);
+    expect(sign(end(mine))).toBe('着いた');
+    expect(Number(sign(end(usual)).replace(/\D/g, ''))).toBeGreaterThan(100);
   });
 });
 

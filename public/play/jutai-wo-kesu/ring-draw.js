@@ -1,7 +1,7 @@
 /** まるい道、真上から。夜の道なので、赤いランプと、黄色い車の前のあいた道だけが光る。 */
 import { CAR } from './sim.js';
 import { ROUND } from './ring.js';
-import { number } from './board.js';
+import { metres, number } from './board.js';
 import { FONT, HI, RED, hash, paint } from './draw.js';
 
 const GROUND = '#1c2438';
@@ -148,20 +148,9 @@ export function drawRing(g, ring, run, now, o) {
   }
   g.globalAlpha = 1;
   run.cars.forEach((c, i) => car(g, at(c.x), scale, i ? paint(i + 2) : HI, c, !i));
-  for (const c of run.cars) if (o.counts?.has(c.no)) number(g, at(c.x), scale * CAR, String(o.counts.get(c.no)), o.fresh.get(c.no) ?? 1, c.v < 2);
+  for (const c of run.cars) if (c.v < 2 && o.counts?.has(c.no)) number(g, at(c.x), scale * CAR, String(o.counts.get(c.no)), o.fresh.get(c.no) ?? 1);
   if (o.room && room > 14) {
-    // How much room is left, on the room itself.
-    const p = at(me.x + CAR / 2 + room / 2);
-    const size = Math.max(14, scale * 2.4);
-    g.font = `900 ${size}px ${FONT}`;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.lineJoin = 'round';
-    g.lineWidth = size * 0.3;
-    g.strokeStyle = ROAD;
-    g.strokeText(`${Math.round(room)}m`, p.x, p.y);
-    g.fillStyle = '#ffffff';
-    g.fillText(`${Math.round(room)}m`, p.x, p.y);
+    metres(g, at(me.x + CAR / 2 + room / 2), scale * 3.9, `${Math.round(room)}m`, ROAD);
   }
   if (o.me) tag(g, ring, at(me.x), o.me, o.red);
   middle(g, ring, run, now, o);
