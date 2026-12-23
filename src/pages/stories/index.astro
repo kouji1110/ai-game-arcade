@@ -53,6 +53,55 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
     )
   }
   {stories.length === 0 && <p class="empty">まだ作品はありません。</p>}
+  {/* The newest short ones first: both serials are finished, and stood in front of them for a screen and a half. */}
+  {
+    shorts.length > 0 && (
+      <section class="story-section" id="yomikiri" aria-labelledby="yomikiri-title">
+        <div class="sec-head">
+          <h2 id="yomikiri-title">読み切り</h2>
+          <span class="sec-count">1話で終わる話・{shorts.length}作品</span>
+          <button type="button" class="btn btn-quiet shelf-view" data-shelf-view aria-pressed="false" hidden>
+            あらすじも見る
+          </button>
+        </div>
+        <ol class="books" data-books>
+          {shorts.map(({ story }) => {
+            const { minutes, amount } = storyLength(story);
+            return (
+              <li>
+                <a class="book" href={storyPath(base, story.id)} data-new-id={`s:${story.id}`}>
+                  <BookCover id={story.id} />
+                  <span class="book-side">
+                    <span class="book-title-text">{titleParts(story.data.title).map((part) => <span class="nw">{part}</span>)}</span>
+                    <span class="book-info">
+                      <b>{minutes}分</b>
+                      <span>{story.data.genre}</span>
+                    </span>
+                    {story.data.hourly && <span class="chip chip-hi book-special">時刻で変わる</span>}
+                    <span class="book-desc">{story.data.description}</span>
+                    <span class="book-date">
+                      <time datetime={story.data.publishedAt.toISOString()}>{fmt(story.data.publishedAt)}</time>
+                      ・{amount}
+                    </span>
+                    {story.data.hourly && <span class="shelf-next" data-hours-for={story.id} hidden />}
+                    <span class="book-cap" data-mark-for={story.id}>
+                      <span class="chip new-chip">新着</span>
+                    </span>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+          <li class:list={['book-ask', { 'is-slim': shorts.length % 3 === 2 }]} style={`--w3: ${3 - (shorts.length % 3)}; --w5: ${5 - (shorts.length % 5)}; --w6: ${6 - (shorts.length % 6)}`}>
+            <a href={joinBase(base, 'nanpun/?min=5')}>
+              <strong>どれにするか迷ったら</strong>
+              <span>5分で読めるものや遊べるものを、代わりにえらびます。</span>
+            </a>
+          </li>
+        </ol>
+      </section>
+    )
+  }
   {
     serials.length > 0 && (
       <section class="story-section" id="rensai" aria-labelledby="rensai-title">
@@ -116,54 +165,6 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
               </li>
             );
           })}
-        </ol>
-      </section>
-    )
-  }
-  {
-    shorts.length > 0 && (
-      <section class="story-section" id="yomikiri" aria-labelledby="yomikiri-title">
-        <div class="sec-head">
-          <h2 id="yomikiri-title">読み切り</h2>
-          <span class="sec-count">1話で終わる話・{shorts.length}作品</span>
-          <button type="button" class="btn btn-quiet shelf-view" data-shelf-view aria-pressed="false" hidden>
-            あらすじも見る
-          </button>
-        </div>
-        <ol class="books" data-books>
-          {shorts.map(({ story }) => {
-            const { minutes, amount } = storyLength(story);
-            return (
-              <li>
-                <a class="book" href={storyPath(base, story.id)} data-new-id={`s:${story.id}`}>
-                  <BookCover id={story.id} />
-                  <span class="book-side">
-                    <span class="book-title-text">{titleParts(story.data.title).map((part) => <span class="nw">{part}</span>)}</span>
-                    <span class="book-info">
-                      <b>{minutes}分</b>
-                      <span>{story.data.genre}</span>
-                    </span>
-                    {story.data.hourly && <span class="chip chip-hi book-special">時刻で変わる</span>}
-                    <span class="book-desc">{story.data.description}</span>
-                    <span class="book-date">
-                      <time datetime={story.data.publishedAt.toISOString()}>{fmt(story.data.publishedAt)}</time>
-                      ・{amount}
-                    </span>
-                    {story.data.hourly && <span class="shelf-next" data-hours-for={story.id} hidden />}
-                    <span class="book-cap" data-mark-for={story.id}>
-                      <span class="chip new-chip">新着</span>
-                    </span>
-                  </span>
-                </a>
-              </li>
-            );
-          })}
-          <li class:list={['book-ask', { 'is-slim': shorts.length % 3 === 2 }]} style={`--w3: ${3 - (shorts.length % 3)}; --w5: ${5 - (shorts.length % 5)}; --w6: ${6 - (shorts.length % 6)}`}>
-            <a href={joinBase(base, 'nanpun/?min=5')}>
-              <strong>どれにするか迷ったら</strong>
-              <span>5分で読めるものや遊べるものを、代わりにえらびます。</span>
-            </a>
-          </li>
         </ol>
       </section>
     )
