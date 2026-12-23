@@ -3,6 +3,7 @@ import { currentStreak, dailyKey, parseDays } from '../lib/daily';
 import { LIFE_SHIORI_KEY, parseLifeShiori } from '../lib/life-shiori';
 import { VOTES_KEY, parseVotes } from '../lib/predictions';
 import { CARDS_KEY, MOST, RUSU_BASE_KEY, RUSU_KEY, UWASA_KEY, addTold, cardRow, diaryRow, islandRow, noteRow, paperRow, parseIds, parseTold, phoneRow, promiseRow, uwasaRow, type Reply, type Row, type Settled } from '../lib/rusu';
+import { RECENT_KEY, SHOW, parseLast } from '../lib/last-seen';
 import { HEARD_KEY, KASA_KEY, NIKKI_KEY, NOTES_KEY, SHINBUN_KEY, VOTER_KEY } from '../lib/storage-keys';
 import { YOU_HIDE_KEY, anyDays, lastWeek, lifeToRead, runWords, type LifeInfo } from '../lib/streak';
 
@@ -186,6 +187,23 @@ export async function showYou(signal: AbortSignal): Promise<void> {
     },
     { signal },
   );
+
+  const last = parseLast(read(here, RECENT_KEY)).slice(0, SHOW);
+  if (last.length) {
+    at('last').querySelector('ul')!.replaceChildren(
+      ...last.map((w) => {
+        const [li, a, frame] = ['li', 'a', 'span'].map((tag) => document.createElement(tag)) as [HTMLLIElement, HTMLAnchorElement, HTMLSpanElement];
+        a.href = w.href;
+        if (w.pic) frame.append(Object.assign(new Image(), { src: w.pic, alt: '', decoding: 'async', className: w.up ? 'is-up' : '' }));
+        else frame.textContent = w.shelf ?? '';
+        a.append(frame, Object.assign(document.createElement('strong'), { textContent: w.title }));
+        li.append(a);
+        return li;
+      }),
+    );
+    at('last').hidden = false;
+    show(true);
+  }
 
   // What has been told stays to be seen for the rest of this visit, and is gone at the next.
   let base = read(visit, RUSU_BASE_KEY);

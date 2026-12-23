@@ -15,8 +15,8 @@ import { KNOTS, knotPath } from '../lib/zukan/musubi';
 import { SEA, seaPath } from '../lib/zukan/umi';
 import BookCover from './BookCover.astro';
 import { nextPicks, slugOf, type Ref, type Shelf } from '../lib/next-picks';
-import { artFilePath, joinBase, storyPath, thumbnailPath, toolPath, gamePath, artworkPath } from '../lib/paths';
-import { pic } from '../lib/pic';
+import { artFilePath, coverPath, joinBase, storyPath, thumbnailPath, toolPath, gamePath, artworkPath } from '../lib/paths';
+import { pic, picAt } from '../lib/pic';
 
 interface Props {
   current: Ref;
@@ -102,6 +102,13 @@ items.set('zukan:mikuro', volume('マニアック図鑑 ミクロ', MICRO.length
 items.set('zukan:musubi', volume('マニアック図鑑 結び目', KNOTS.length, 'ページの端から端まで、1本のひも。', knotPath(base), 'zukan/musubi/awaji.webp'));
 items.set('life:tanpen', { shelf: 'いくつもの一生', title: '1編だけ読むなら', summary: 'だれも知らなくても読める、10の場面。', href: tanpenPath(base), thumb: filmPosterPath(base, 'hayaokuri') });
 
+/** This very work, for 「さっき開いたもの」 on the home page. */
+const me = items.get(current);
+const mine = me && {
+  href: me.href,
+  title: me.title,
+  ...(me.cover ? { pic: picAt(coverPath(base, me.cover.id), 160), up: true } : me.poster ? { pic: picAt(me.poster, 160), up: true } : me.thumb ? { pic: picAt(me.thumb, 240) } : { shelf: me.shelf }),
+};
 const picks = nextPicks(current, new Set(items.keys()), 3, first)
   .map((ref) => items.get(ref))
   .filter((i): i is Item => !!i);
@@ -110,7 +117,7 @@ const headingId = `next-picks-${current.replace(/[^a-z0-9]+/gi, '-')}`;
 
 {
   picks.length > 0 && (
-    <section class="next-picks" aria-labelledby={headingId}>
+    <section class="next-picks" aria-labelledby={headingId} data-last-work={mine && JSON.stringify(mine)}>
       <div class="sec-head">
         <h2 id={headingId}>次はこれ</h2>
         <slot name="count" />
@@ -150,6 +157,20 @@ const headingId = `next-picks-${current.replace(/[^a-z0-9]+/gi, '-')}`;
     </section>
   )
 }
+
+<script>
+  import { RECENT_KEY, addLast, parseLast } from '../lib/last-seen';
+  import { onPage } from '../lib/page-life';
+
+  onPage('last-seen', () => {
+    try {
+      const work = parseLast(`[${document.querySelector<HTMLElement>('[data-last-work]')?.dataset.lastWork ?? ''}]`)[0];
+      if (work) localStorage.setItem(RECENT_KEY, addLast(localStorage.getItem(RECENT_KEY), work));
+    } catch {
+      /* nothing is remembered */
+    }
+  });
+</script>
 
 <style>
   .next-picks {

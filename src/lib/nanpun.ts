@@ -18,6 +18,8 @@ export interface Idea {
   /** About how long it takes. */
   min: number;
   feel: Feel;
+  /** People laughed at it (testers said so, not its maker). */
+  laugh?: true;
   say: Partial<Record<Who, string>>;
 }
 
