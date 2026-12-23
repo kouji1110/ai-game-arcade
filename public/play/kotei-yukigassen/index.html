@@ -946,7 +946,7 @@
           text(STAGES[stageIndex].note, 16, 26);
           y += 8;
           text('日が暮れるまで ' + ROUND_LIMIT + ' 回。', 15, 24, { color: '#555' });
-          text('日が暮れたら、元気（●の数）が', 15, 23, { color: '#555' });
+          text('日が暮れたら、元気（ハートの数）が', 15, 23, { color: '#555' });
           text('多い組の勝ち。', 15, 23, { color: '#555' });
           y += 16;
           out.start = { x: x + 24, y, w: w - 48, h: 52, label: '開始' };
@@ -1321,10 +1321,20 @@
         if (u.hp <= 0 || u.photo) return;
         // stamina pips
         for (let i = 0; i < u.maxHp; i++) {
-          const x = cx - (u.maxHp - 1) * 6 + i * 12;
-          ctx.fillStyle = i < u.hp ? (u.team === 0 ? C.our : C.their) : 'rgba(120,130,140,0.25)';
+          // hearts on a white plate: round dots under the feet looked like shoes
+          const x = cx - (u.maxHp - 1) * 7 + i * 14;
+          const y = cy + 31;
+          if (i === 0) {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.roundRect(x - 9, y - 8, u.maxHp * 14 + 4, 16, 8);
+            ctx.fill();
+          }
+          ctx.fillStyle = i < u.hp ? '#d8392b' : '#c6ccd3';
           ctx.beginPath();
-          ctx.arc(x, cy + 29, 4, 0, Math.PI * 2);
+          ctx.moveTo(x, y + 5.5);
+          ctx.bezierCurveTo(x - 8, y - 0.5, x - 5.5, y - 6.5, x, y - 2.5);
+          ctx.bezierCurveTo(x + 5.5, y - 6.5, x + 8, y - 0.5, x, y + 5.5);
           ctx.fill();
         }
         // carried snowballs
@@ -1544,7 +1554,7 @@
           if (space >= 48) {
             ctx.fillStyle = '#c3c8cf';
             ctx.font = '14px ' + FONT;
-            ctx.fillText('足元の●は元気、右の白い玉は持っている雪玉', cx, top + space / 2 - 6);
+            ctx.fillText('足元のハートは元気、右の白い玉は持っている雪玉', cx, top + space / 2 - 6);
             ctx.fillText('雪玉は4マスまで。木や壁に当たると止まる', cx, top + space / 2 + 16);
           }
         }

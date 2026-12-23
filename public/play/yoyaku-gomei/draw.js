@@ -1,11 +1,11 @@
 // 7人と旅館の絵。人は 240×240 の胸から上で、頭の中心は (120, 96)。
-const INK = '#22161f';
-const P = (d, f, x = '') => `<path d="${d}" fill="${f}" ${x}/>`;
-const L = (d, s, w, x = '') => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
-const E = (x, y, rx, ry, f, more = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${more}/>`;
-const R = (x, y, w, h, f, r = 0, more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${more}/>`;
+export const INK = '#22161f';
+export const P = (d, f, x = '') => `<path d="${d}" fill="${f}" ${x}/>`;
+export const L = (d, s, w, x = '') => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+export const E = (x, y, rx, ry, f, more = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${more}/>`;
+export const R = (x, y, w, h, f, r = 0, more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${more}/>`;
 export const G = (t, s, cls = '') => `<g transform="${t}" class="${cls}">${s}</g>`;
-const T = (x, y, s, size, f = INK, more = '') => `<text x="${x}" y="${y}" font-size="${size}" font-weight="900" text-anchor="middle" fill="${f}" ${more}>${s}</text>`;
+export const T = (x, y, s, size, f = INK, more = '') => `<text x="${x}" y="${y}" font-size="${size}" font-weight="900" text-anchor="middle" fill="${f}" ${more}>${s}</text>`;
 export const leaf = (x, y, s = 1, a = 0, f = '#5f9c3a') => G(`translate(${x} ${y}) rotate(${a}) scale(${s})`, P('M0-18C16-12 18 6 0 20C-18 6-16-12 0-18Z', f) + L('M0-12V26M0 0l7-5M0 6l-7-5', '#2f5a26', 2));
 
 export const COAT = ['#ffd400', '#2f5d8c', '#d2557a', '#3f8a5c', '#3d9aa5', '#ee7b30', '#8f7a35'];
@@ -13,13 +13,13 @@ const SKIN = ['#f4c9a2', '#dca27a', '#f7d3b4', '#e8b388', '#f1c7a3', '#f9d6b6', 
 const SHADE = ['#dfa67c', '#bf8258', '#e6ab88', '#cb9066', '#d9a37d', '#e8b08c', '#d99b73'];
 
 /** 目と口。mood: calm / talk / worry / glad / sleep / shock */
-function eyes(mood, { dx = 17, y = 98, r = 4.2, tall = 1.2, look = 0 }) {
+export function eyes(mood, { dx = 17, y = 98, r = 4.2, tall = 1.2, look = 0 }) {
   if (mood === 'sleep' || mood === 'bliss') return L(`M${120 - dx - 7} ${y}q7 6 14 0M${120 + dx - 7} ${y}q7 6 14 0`, INK, 3.4);
   if (mood === 'glad') return L(`M${120 - dx - 7} ${y + 2}q7-8 14 0M${120 + dx - 7} ${y + 2}q7-8 14 0`, INK, 3.4);
   if (mood === 'shock') return E(120 - dx, y, r + 4, r + 5, '#fff') + E(120 + dx, y, r + 4, r + 5, '#fff') + E(120 - dx, y, 2.6, 2.8, INK) + E(120 + dx, y, 2.6, 2.8, INK);
   return E(120 - dx + look, y, r, r * tall, INK) + E(120 + dx + look, y, r, r * tall, INK);
 }
-function mouth(mood, y, w = 10) {
+export function mouth(mood, y, w = 10) {
   if (mood === 'talk') return P(`M${120 - w} ${y - 3}q${w} 4 ${2 * w} 0q-2 15-${w} 15t-${w}-15Z`, '#7c2630') + P(`M${120 - w * 0.55} ${y + 8}q${w * 0.55}-6 ${w * 1.1} 0q-${w * 0.5} 6-${w * 1.1} 0Z`, '#e58a86');
   if (mood === 'worry') return L(`M${120 - w} ${y + 3}q${w * 0.5}-6 ${w} -1t${w}-2`, INK, 3.2);
   if (mood === 'shock') return E(120, y + 3, 5.5, 7.5, '#7c2630');
@@ -57,7 +57,7 @@ const hand = (i, x, y, a = 0) => G(`translate(${x} ${y}) rotate(${a})`, E(0, 0, 
 const arm = (i, d) => L(d, COAT[i], 27) + L(d, '#0000001c', 27);
 /** 上げた手: そで、うで、手 */
 const raise = (i, sx, sy, hx, hy, a = 0) => L(`M${(sx + hx) / 2} ${(sy + hy) / 2}L${hx} ${hy}`, SKIN[i], 15) + arm(i, `M${sx} 238L${sx + (hx - sx) * 0.35} ${sy}`) + hand(i, hx, hy, a);
-const mikan = (x, y) => E(x, y, 13, 11, '#f39322') + E(x, y - 8, 3, 2, '#4d7f35');
+export const mikan = (x, y) => E(x, y, 13, 11, '#f39322') + E(x, y - 8, 3, 2, '#4d7f35');
 /** しぐさ。TICS と同じ順 */
 const TIC = {
   1: [() => arm(1, 'M52 224Q90 200 150 212') + arm(1, 'M188 224Q150 196 92 214') + hand(1, 160, 210), () => arm(1, 'M60 232L106 186') + hand(1, 112, 172) + R(98, 148, 30, 30, '#5a7d63', 6) + L('M102 156h22', '#7ea287', 3), () => raise(1, 194, 168, 171, 114, -20)],
@@ -82,7 +82,7 @@ export const chip = (i, { mood = 'calm', out = '' } = {}) => `<svg viewBox="52 2
 export const tail = (s = 1, a = 0) => G(`scale(${s}) rotate(${a})`, P('M-9 4C-24-14-34-42-20-68C-12-84 12-88 22-70C36-44 24-12 10 4Z', '#8d6039') + P('M-24-58C-20-84 12-90 23-68C26-60 27-52 26-46C16-56 10-44 0-52C-8-44-16-56-26-46C-27-50-26-54-24-58Z', '#3b2a24') + L('M-14-26q4 6 2 12M8-32q6 6 3 14', '#6f4828', 3));
 
 /* ---------- 場面。390×300 ---------- */
-const svg = (inner, label = '', box = '0 0 390 300', fit = 'xMidYMax meet') => `<svg viewBox="${box}" preserveAspectRatio="${fit}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${inner}</svg>`;
+export const svg = (inner, label = '', box = '0 0 390 300', fit = 'xMidYMax meet') => `<svg viewBox="${box}" preserveAspectRatio="${fit}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${inner}</svg>`;
 /** 宴会場。どんな形の画面でも足りるように、左右と上を広く描く */
 function hall() {
   const fold = (x, up) => P(`M${x} ${up ? 60 : 70}L${x + 62} ${up ? 70 : 60}V214L${x} ${up ? 214 : 222}Z`, up ? '#e3b23c' : '#d6a22e');
@@ -129,7 +129,7 @@ export function bath(i, t) {
   return svg(R(-500, -700, 1400, 1000, '#26224a') + sky(9) + E(66, 46, 20, 20, '#fbeec2') + P('M-500 150Q-240 70-60 130T300 100T640 130T900 110V230H-500Z', '#3a3566') + Array.from({ length: 40 }, (_, k) => E(((k * 89) % 1390) - 500, (k * 47) % 170, 2, 2, '#fff')).join('') +
     G('translate(330 160)', R(-5, -60, 10, 70, '#5b4030') + P('M-26-60h52l-10-16h-32Z', '#fff') + R(-15, -60, 30, 28, '#ffd76a', 2)) +
     [-430, -300, -170, 470, 600, 740].map((x, k) => rock(x, 214, 70, k % 2 ? '#6e6a86' : '#5b5775')).join('') + rock(-30, 212, 66, '#6e6a86') + rock(80, 206, 50, '#5b5775') + rock(320, 208, 62, '#6e6a86') + rock(410, 214, 60, '#5b5775') +
-    R(-500, 204, 1400, 100, '#57a9b5') + (t ? G('translate(286 236)', `<g class="tail">${tail(1.05, 8)}</g>`) : '') + G('translate(75 60) ', P('M52 200C52 150 80 146 120 146S188 150 188 200Z', SKIN[i]) + HEADS[i](t ? 'shock' : 'bliss') + P('M92 40h56l6 16H86Z', '#fff') + L('M96 48h48', '#8fb9d4', 3)) +
+    R(-500, 204, 1400, 100, '#57a9b5') + (t ? G('translate(286 236)', `<g class="tail">${tail(1.05, 8)}</g>`) : '') + G('translate(75 60) ', P('M52 200C52 150 80 146 120 146S188 150 188 200Z', SKIN[i]) + (t ? `<g class="before">${HEADS[i]('bliss')}</g><g class="after">${HEADS[i]('shock')}</g>` : HEADS[i]('bliss')) + P('M92 40h56l6 16H86Z', '#fff') + L('M96 48h48', '#8fb9d4', 3)) +
     P('M-500 226Q-440 218-380 226T-260 226T-140 226T-20 226T100 226T220 226T340 226T460 226T580 226T700 226T820 226T900 226V300H-500Z', '#7cc6cd') + `<g class="ring">${E(195, 236, 86, 9, 'none', 'stroke="#c9ecec" stroke-width="4"')}</g>` + (t ? `<g class="ring late">${E(286, 240, 34, 6, 'none', 'stroke="#c9ecec" stroke-width="4"')}</g>` : '') + G('translate(70 246)', E(0, 14, 34, 9, '#a8733f') + P('M-34-6H34L28 16H-28Z', '#d6a15f') + E(0, -6, 34, 8, '#8a5a2f')) + steam(120, 0) + steam(268, 1.1) + steam(20, 1.8));
 }
 /** 会計。人が勝てば本物のお金、たぬきが勝てば葉っぱ */
@@ -147,3 +147,4 @@ export function poster() {
   const put = ([i, x, y, s]) => G(`translate(${x} ${y}) scale(${s})`, person(i, { mood: { 1: 'calm', 2: 'glad', 3: 'calm', 4: 'calm', 5: 'worry', 6: 'glad' }[i] }));
   return `<svg viewBox="0 0 390 330" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${G('translate(386 214)', tail(0.9, 34))}${back.map(put).join('')}${G('translate(40 262)', tail(0.95, -30))}${front.map(put).join('')}${G('translate(0 268)', R(-40, 0, 520, 80, '#a53227') + R(-40, -6, 520, 10, '#c94a38'))}${G('translate(196 296) rotate(-3)', R(-104, -28, 208, 62, INK, 5) + R(-99, -23, 198, 52, '#fff8e4', 3) + T(-46, 11, '歓迎', 20) + T(36, 14, '5名様', 32, '#c93a26'))}</svg>`;
 }
+export const RYOKAN_ART = { COAT, chip, hallScene, roomScene, morning, night, bath, bill, poster };

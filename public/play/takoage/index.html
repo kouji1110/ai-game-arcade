@@ -1360,6 +1360,12 @@
         ctx.strokeText(msg, CX, 250);
         ctx.fillStyle = '#26304d';
         ctx.fillText(msg, CX, 250);
+        const cause = KIDS ? '' : g.over === 'snap' ? '強く引きすぎました' : g.over === 'fall' ? '押して糸を引くと、上がります' : '';
+        if (cause) {
+          ctx.font = `800 24px ${SERIF}`;
+          ctx.strokeText(cause, CX, 294);
+          ctx.fillText(cause, CX, 294);
+        }
         ctx.globalAlpha = 1;
       }
 

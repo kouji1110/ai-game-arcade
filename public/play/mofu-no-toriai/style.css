@@ -73,6 +73,10 @@ button:disabled { opacity: 0.4; cursor: default; }
 .t-head h1 { margin: 0; font-size: clamp(44px, 15vw, 68px); font-weight: 900; line-height: 1.12; letter-spacing: 0.01em; }
 .t-head p { margin: 10px 0 0; font-size: 17px; font-weight: 700; }
 .t-menu { display: grid; gap: 8px; }
+.t-menu h2 { margin: 0; font-size: 16px; font-weight: 800; }
+.t-menu > .btn { background: var(--soft); color: var(--text); }
+.rival:first-child { background: var(--hi); color: var(--on-hi); }
+.rival:first-child small { color: inherit; }
 #rivals { display: grid; gap: 6px; }
 .rival { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 6px 14px 6px 8px; border-radius: 18px; background: var(--panel); text-align: left; }
 .rival img { width: 44px; height: 44px; border-radius: 99px; background: var(--soft); flex: none; }

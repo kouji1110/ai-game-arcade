@@ -124,7 +124,11 @@ function start(w) {
   $('marks').innerHTML = [1, 2, 3].map((g) => `<li data-g="${g}">${GRADES[g]}<b>${limitFor(g, w.best)}個</b></li>`).join('');
   go('play');
   update();
-  say(count(solid) < count(block.hull) ? 'つづきから始めます' : '押すと1個、長く押すと奥までけずれます');
+  say(count(solid) < count(block.hull) ? 'つづきから始めます' : '影の形はそのままで、木を減らす。長く押すと奥までけずれます');
+  if (!read(`${SLUG}:rules`, null)) {
+    write(`${SLUG}:rules`, 1);
+    help(true);
+  }
 }
 
 let sayTimer = 0;
@@ -144,7 +148,9 @@ function update() {
   $('undo').disabled = !past.length;
   $('undo').classList.toggle('call', !!open);
   $('reset').disabled = n === count(block.hull);
-  $('done').disabled = !g;
+  const left = n - limitFor(1, work.best);
+  $('done').setAttribute('aria-disabled', String(!g));
+  $('done').textContent = open ? '影に穴' : left > 0 ? `あと${left}個` : 'できた';
   write(`${SLUG}:work`, { key: keyOf(work), form: pack(solid) });
   dirty = true;
   return g;
@@ -498,7 +504,11 @@ $('reset').addEventListener('click', () => {
   play('undo');
   say('はじめの形にしました。「もどす」で取り消せます');
 });
-$('done').addEventListener('click', finish);
+$('done').addEventListener('click', () => {
+  if ($('done').getAttribute('aria-disabled') === 'false') return finish();
+  if (open) return say('影に穴があいています。「もどす」か「のりで足す」でふさぎましょう', true);
+  say(`${limitFor(1, work.best)}個まで減らすと「できた」になります。影の形は、そのままで`);
+});
 $('help').addEventListener('click', () => help(true));
 $('hClose').addEventListener('click', () => help(false));
 $('sheet').addEventListener('click', (e) => e.target === $('sheet') && help(false));

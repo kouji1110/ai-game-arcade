@@ -11,6 +11,7 @@ import { publishedArtworks } from '../lib/artworks';
 import ArtFrame from '../components/ArtFrame.astro';
 import FilmRow from '../components/FilmRow.astro';
 import Season from '../components/Season.astro';
+import KaneBell from '../components/KaneBell.astro';
 import NikkiLink from '../components/NikkiLink.astro';
 import NanpunLink from '../components/NanpunLink.astro';
 import ShinbunLink from '../components/ShinbunLink.astro';
@@ -211,6 +212,7 @@ const youLives = lifePeople.map((p) => ({
     }
   </section>
 
+  <KaneBell />
   <NikkiLink />
   <NanpunLink />
   <FavStrip games={games} />

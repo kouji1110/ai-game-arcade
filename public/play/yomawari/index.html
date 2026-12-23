@@ -91,7 +91,7 @@
         <div class="rules-card">
           <h2 id="rulesTitle">遊び方</h2>
           <ol>
-            <li>おじさんが打ったら、次の番で同じように打ち返す</li>
+            <li>四丁目まで回れば、町内一周。おじさんが打ったら、次の番で同じように打ち返す</li>
             <li>打つのは画面のどこでも。Space・Enterでも</li>
             <li>ぴったりなら家に灯りがともる。まちがえると提灯の火が弱まり、四つ消えたら終わり</li>
           </ol>
@@ -589,7 +589,7 @@
           counts.miss++;
           combo = 0;
           n.ph.flawed = true;
-          popup('ぬけ', '#9fb0d6');
+          popup('打ちわすれ', '#ffffff');
           return;
         }
         combo++;
@@ -1536,7 +1536,7 @@
         if (o.cleared) say(`「${o.rank}」`, top + 98, 32, '#f0b860', true);
         say(`${score} 点`, top + 164, 60, '#efe6cf', true);
         if (o.isBest) say('さいこう記録！', top + 200, 21, '#f0b860', true);
-        say(`良 ${counts.good}　可 ${counts.ok}　ぬけ ${counts.miss}　空打ち ${counts.extra}`, top + 250, 22, '#d6ccb2');
+        say(`良 ${counts.good}　可 ${counts.ok}　打ちわすれ ${counts.miss}　空打ち ${counts.extra}`, top + 250, 22, '#d6ccb2');
         say(`いちばん長く続いたのは ${maxCombo}`, top + 284, 22, '#d6ccb2');
         say(`灯りがともった家 ${o.litCount} 軒`, top + 318, 22, '#d6ccb2');
         say(o.remark || '', top + 366, 21, '#f0b860');
@@ -1648,7 +1648,7 @@
         }
         ctx.fillStyle = '#d6ccb2';
         ctx.font = `17px ${SERIF}`;
-        ctx.fillText(`良 ${counts.good}　可 ${counts.ok}　ぬけ ${counts.miss}　空打ち ${counts.extra}　いちばん長く ${maxCombo}`, W / 2, 336);
+        ctx.fillText(`良 ${counts.good}　可 ${counts.ok}　打ちわすれ ${counts.miss}　空打ち ${counts.extra}　いちばん長く ${maxCombo}`, W / 2, 336);
         ctx.fillText(`灯りがともった家 ${o.litCount} 軒`, W / 2, 366);
         ctx.fillStyle = '#f0b860';
         ctx.font = `17px ${SERIF}`;

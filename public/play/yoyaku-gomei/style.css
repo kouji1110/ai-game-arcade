@@ -81,6 +81,10 @@ p, h2, li { word-break: auto-phrase; text-wrap: pretty; }
 @keyframes steam { 0% { opacity: 0; transform: translateY(30px); } 40% { opacity: 0.55; } 100% { opacity: 0; transform: translateY(-46px); } }
 .tail { animation: pop 0.7s 2.1s both cubic-bezier(0.2, 1.5, 0.4, 1); }
 @keyframes pop { from { transform: translateY(110px); } }
+/* 答えが出るまでの顔と、出たあとの顔 */
+.before { animation: gone 0.25s 2.1s both; }
+.after { animation: gone 0.25s 2.1s both reverse; }
+@keyframes gone { to { opacity: 0; } }
 .ring { animation: ring 1.6s both; transform-box: fill-box; transform-origin: center; }
 .ring.late { animation-delay: 2.2s; }
 @keyframes ring { from { opacity: 0; transform: scale(0.4); } }
@@ -134,6 +138,7 @@ p, h2, li { word-break: auto-phrase; text-wrap: pretty; }
 .tics svg.f { width: 56px; height: 56px; border-radius: 14px; background: var(--world-soft); }
 .tics div > p { display: grid; grid-template-columns: 1fr auto; gap: 8px; font-size: 14px; font-weight: 700; line-height: 1.6; }
 .tics b { font-weight: 900; }
+.tics p b { white-space: nowrap; }
 .tics .hot { color: var(--hi); }
 
 @media (min-aspect-ratio: 1/1) {
@@ -183,3 +188,15 @@ p, h2, li { word-break: auto-phrase; text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01s !important; animation-delay: 0s !important; transition-duration: 0.01s !important; }
 }
+
+/* ---------- 雪の駅: 夜の紺と、ストーブの赤 ---------- */
+#app[data-place='eki'] { --world: #2a3a6b; --world-soft: #41528a; --deep: #1b2650; --red: #d5402b; background: var(--world); }
+#app[data-place='eki'] #sheet { background: #1b2650b3; }
+#app[data-place='eki'] .faces button.out { color: #a9b7de; }
+#app[data-place='eki'] .faces button.tanuki { background: #cfe6f5; color: var(--ink); }
+#app[data-place='eki'] .minds li.t svg { background: #cfe6f5; }
+#app[data-place='eki'] .words .who small { color: #cfd8f2; }
+.glow { animation: glow 1.6s infinite alternate; }
+@keyframes glow { from { opacity: 0.55; } to { opacity: 1; } }
+.blink { animation: blink 4.2s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes blink { 0%, 93%, 100% { transform: none; } 96% { transform: scaleY(0.08); } }

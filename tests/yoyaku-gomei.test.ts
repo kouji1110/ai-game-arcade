@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { N, WORLDS, YOU, add, autoplay, belief, firstNight, newGame, youSuspect } from '../public/play/yoyaku-gomei/logic.js';
-import { TICS, say, thought } from '../public/play/yoyaku-gomei/words.js';
+import { PLACES, gist, say, thought } from '../public/play/yoyaku-gomei/words.js';
 
 const seeds = Array.from({ length: 90 }, (_, i) => i * 131 + 7);
-const played = { human: seeds.map((seed) => autoplay({ seed, want: 'human' })), tanuki: seeds.map((seed) => autoplay({ seed, want: 'tanuki' })) };
-const all = [...played.human, ...played.tanuki];
+const EKI = { place: 'eki', minds: PLACES.eki.minds };
 
-describe('予約は5名様です', () => {
+describe.each([['旅館', {}], ['雪の駅', EKI]])('予約は5名様です（%s）', (_name, setup) => {
+  const played = { human: seeds.map((seed) => autoplay({ seed, want: 'human', ...setup })), tanuki: seeds.map((seed) => autoplay({ seed, want: 'tanuki', ...setup })) };
+  const all = [...played.human, ...played.tanuki];
+  const TICS = PLACES['place' in setup ? 'eki' : 'ryokan'].TICS;
+
   it('deals two tanuki, one nose, one watch, and the side that was asked for', () => {
     expect(WORLDS).toHaveLength(420);
     for (const g of all) expect(g.roles.toSorted()).toEqual(['nose', 'plain', 'plain', 'plain', 'tanuki', 'tanuki', 'watch']);
@@ -61,7 +64,8 @@ describe('予約は5名様です', () => {
       const text = say(g, l);
       expect(text).not.toMatch(/undefined|null|NaN|\{|\}/);
       expect([...text].length, text).toBeLessThanOrEqual(110);
-      expect(thought(g, l)).not.toMatch(/undefined|null|NaN|\{/);
+      expect(thought(g, l) + gist(g, l)).not.toMatch(/undefined|null|NaN|\{/);
+      if ('place' in setup) expect(text + thought(g, l) + gist(g, l)).not.toMatch(/たぬき|おかみ|ゆうべ|きのう|寝ずの番|鼻が|匹/);
       if (l.tic !== undefined && l.tic >= 0) expect(TICS[l.s][l.tic]).toBeTruthy();
       expect(l.s).toBeLessThan(N);
     }
@@ -73,5 +77,14 @@ describe('予約は5名様です', () => {
       return said.filter((l) => l.tic === 2).length / said.length;
     };
     expect(rate(true)).toBeGreaterThan(rate(false) * 2);
+  });
+});
+
+describe('予約は5名様です: the places', () => {
+  it('have the same words to fill in, so no line can be missing in one of them', () => {
+    const shape = (o: unknown): unknown => (o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.entries(o).toSorted(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => [k, shape(v)])) : Array.isArray(o) ? 'list' : typeof o);
+    const { ryokan, eki } = PLACES;
+    for (const part of ['ui', 'mind', 'why'] as const) expect(shape(eki[part]), part).toEqual(shape(ryokan[part]));
+    for (let i = 1; i < N; i++) expect(shape(eki.VOICE[i]), eki.NAMES[i]).toEqual(shape(ryokan.VOICE[i]));
   });
 });

@@ -167,7 +167,6 @@
     $('timeBox').textContent = '0:00';
     renderBar();
     $('coach').hidden = game.mode !== 'tutorial';
-    if (game.mode === 'tutorial') $('coach').innerHTML = '<b>青線</b>は動きません。<b>赤線</b>をドラッグして、赤い点を<b>黄色い帯</b>の中へ入れましょう。';
     dia.classList.remove('solved');
     buildLines();
     layout();
@@ -191,6 +190,21 @@
   }
 
   // ---------- 状態 ----------
+  /** れんしゅう: いま何が起きていて、どちらへ動かすかを、動かすたびに言う */
+  function coachText() {
+    const p = cur.puzzle;
+    const t = p.transfers[0];
+    const st = esc(p.stations[t.st]);
+    const a = p.lines[t.a].name;
+    const b = p.lines[t.b].name;
+    const arr = L.clock(L.timeAt(p.lines[t.a], cur.starts[t.a], t.st));
+    const dep = L.clock(L.timeAt(p.lines[t.b], cur.starts[t.b], t.st));
+    const g = L.transferGap(p, t, cur.starts);
+    if (L.transferOk(p, t, cur.starts)) return '<b>' + arr + ' に着いて、' + dep + ' の' + b + 'に乗れます。</b>つながりました。';
+    const how = !cur.moves && g < t.min ? '<b>' + a + 'を左へ</b>動かして、早く出しましょう。' : g < t.min ? '<b>もっと左へ。</b>' : '<b>少し右へ。</b>';
+    const now = g < 0 ? a + 'が' + st + 'に着くのは ' + arr + '。' + b + 'は ' + dep + ' に、もう出ています。' : g < t.min ? arr + ' に着いて ' + dep + ' 発。' + (g ? g + '分では足りません' : '同時では乗れません') + '（乗りかえは' + (t.min === t.max ? t.min : t.min + '〜' + t.max) + '分）。' : arr + ' に着いて ' + dep + ' 発。' + g + '分も待ちます。';
+    return now + how;
+  }
   function okSet(starts) {
     const p = cur.puzzle;
     return p.transfers.map((t) => L.transferOk(p, t, starts)).concat(p.deadlines.map((d) => L.deadlineOk(p, d, starts)));
@@ -360,7 +374,7 @@
       const x2 = gx(arr + t.max + 0.5);
       const foc = cur.focus === i ? ' focus' : '';
       o += '<line class="wait" style="stroke:var(--l' + t.a + ')" x1="' + gx(arr) + '" x2="' + x1 + '" y1="' + yy + '" y2="' + yy + '"/>';
-      o += '<rect class="band' + (good ? ' ok' : '') + foc + '" style="stroke:var(--l' + t.b + ')" x="' + x1 + '" y="' + (yy - 6) + '" width="' + (x2 - x1) + '" height="12" rx="6"/>';
+      o += '<rect class="band' + (good ? ' ok' : '') + foc + '" style="stroke:var(--l' + t.b + ')" x="' + x1 + '" y="' + (yy - 10) + '" width="' + (x2 - x1) + '" height="20" rx="4"/>';
       badges += '<circle class="bd' + (good ? ' ok' : '') + '" cx="' + gx(arr) + '" cy="' + yy + '" r="7.5"/><text class="bt" x="' + gx(arr) + '" y="' + (yy + 3.4) + '">' + (i + 1) + '</text>';
     });
     p.deadlines.forEach((d, j) => {
@@ -441,9 +455,9 @@
       p.transfers
         .map((t, i) => {
           const g = L.transferGap(p, t, cur.starts);
-          const now = ok[i] ? 'つながった' : g < 1 ? '間にあわない' : 'いまは' + g + '分待ち';
+          const now = ok[i] ? 'つながった' : g < 0 ? -g + '分前に出ている' : g < t.min ? (g ? g + '分では足りない' : '同時で乗れない') : g + '分は待ちすぎ';
           return '<li data-i="' + i + '" class="' + (ok[i] ? 'ok' : '') + (cur.focus === i ? ' focus' : '') + '"><span class="num">' + (i + 1) + '</span><span class="tx">' +
-            esc(p.stations[t.st]) + 'で <em>' + p.lines[t.a].name + '→' + p.lines[t.b].name + '</em><br>待ち ' + (t.min === t.max ? t.min + '分' : t.min + '〜' + t.max + '分') + '</span><span class="now">' + now + '</span></li>';
+            esc(p.stations[t.st]) + 'で <em>' + p.lines[t.a].name + '→' + p.lines[t.b].name + '</em><br>乗りかえに ' + (t.min === t.max ? t.min + '分' : t.min + '〜' + t.max + '分') + '</span><span class="now">' + now + '</span></li>';
         })
         .join('') +
       p.deadlines
@@ -458,6 +472,7 @@
     const lc = $('leftCount');
     lc.textContent = left === 0 ? '全部つながりました' : 'あと ' + left + '件';
     lc.className = left === 0 ? 'all' : '';
+    if (game.mode === 'tutorial') $('coach').innerHTML = coachText();
     const st = $('status');
     st.classList.toggle('done', left === 0);
     $('statusText').textContent = left === 0 ? 'ダイヤ完成' : 'あと ' + left + '件';
@@ -684,7 +699,7 @@
     const colW = wide ? ((Math.min(W, 1000) - 48) * 1.15) / 2.15 : Math.min(W, 560) - 24;
     const rows = p.lines.length >= 4 ? Math.ceil(p.lines.length / 2) : p.lines.length;
     const linesH = rows * 50;
-    const coach = game && game.mode === 'tutorial' ? 70 : 0;
+    const coach = game && game.mode === 'tutorial' ? 88 : 0;
     const scale = (colW - 8) / VW;
     const byHeight = wide ? H - 48 - 70 - linesH - 20 - coach : H - 48 - 66 - linesH - 20 - coach - 190;
     const dh = Math.max(170, Math.floor(Math.min(byHeight, wide ? 700 : 520)));

@@ -425,7 +425,7 @@ function update(quiet) {
   });
   const st = $('status');
   st.classList.toggle('done', wrong === 0);
-  $('statusText').textContent = wrong === 0 ? 'そろいました' : 'あと' + wrong + 'つ';
+  $('statusText').textContent = wrong === 0 ? 'そろいました' : 'あとお椀' + wrong + 'つ';
   $('btnUndo').classList.toggle('off', !cur.hist.length || cur.solved);
   $('btnReset').classList.toggle('off', cur.solved || cur.settings.every((s, i) => s === p.start[i]));
   renderInfo(f);
@@ -446,7 +446,7 @@ function renderInfo(f) {
   const n = f.inflow[j.id];
   const s = cur.settings[cur.sel];
   const [a, b] = split(n, s);
-  info.textContent = '分かれ目' + (cur.sel + 1) + '：' + SETTINGS[s] + '（' + n + '本が 左' + a + '・右' + b + '）';
+  info.textContent = '分かれ目' + (cur.sel + 1) + '：' + SETTINGS[s] + (n ? '（' + n + '本が 左' + a + '・右' + b + '）' : '（まだ、ここには流れてきません）');
   void p;
 }
 

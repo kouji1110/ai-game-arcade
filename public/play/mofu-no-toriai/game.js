@@ -211,7 +211,7 @@ async function next() {
   }
   busy = false;
   panel();
-  if (rival) say(g.t === 0 ? '毛布を押して、引く。' : 'あなたの番。');
+  if (rival) say(g.t === 0 ? '毛布を押して引く。時計が鳴ったとき、自分の側に来ている所が点です。' : 'あなたの番。');
   else say(`${names()[who]}の番。`);
 }
 
@@ -256,7 +256,7 @@ async function bell(before, id) {
   });
   const [a, b] = pointsOf(pos);
   const [n0, n1] = names();
-  say(`ボーン。${n0}に${a}点、${n1}に${b}点。`);
+  say(`ボーン。毛布が来ている分だけ、${n0}に${a}点、${n1}に${b}点。`);
   const d = g.score[0] - g.score[1];
   moods = [d > 2 ? 1 : d < -4 ? -1 : 0, d < -2 ? 1 : d > 4 ? -1 : 0];
   panel();

@@ -1,9 +1,9 @@
-// 6人の話し方。{x} は相手の名前、{r} はわけ。わけは、終わりまで言い切った形で入る。
-export const NAMES = ['幹事', 'ゲン', 'マチ', 'ヒロ', 'フミ', 'ナオ', 'ゴロ'];
-export const WHO = ['あなた', '81さい・元大工', '58さい・美容室', '27さい・宅配', '41さい・理科の先生', '16さい・高校生', '52さい・豆腐屋'];
-export const san = (x) => `${NAMES[x]}さん`;
+import { EKI } from './eki.js';
+// 旅館の6人の話し方と、場所によらない文の組み立て。{x} は相手の名前、{r} はわけ。わけは、終わりまで言い切った形で入る。
+const NAMES = ['幹事', 'ゲン', 'マチ', 'ヒロ', 'フミ', 'ナオ', 'ゴロ'];
+const WHO = ['あなた', '81さい・元大工', '58さい・美容室', '27さい・宅配', '41さい・理科の先生', '16さい・高校生', '52さい・豆腐屋'];
 /** しぐさ。3つ目は、うそをつくときに出やすい（遊ぶ人には、くせ手帳がたまるまで教えない） */
-export const TICS = [
+const TICS = [
   [],
   ['腕を組んでいる', 'お茶をすすっている', '耳たぶをつまんでいる'],
   ['髪をなおしている', 'みかんをむいている', 'えりを合わせている'],
@@ -12,12 +12,12 @@ export const TICS = [
   ['スマホを見ている', '前髪をさわっている', 'つめを見ている'],
   ['汗をふいている', '頭をさげている', '手をもんでいる'],
 ];
-export const CLUES = {
+const CLUES = {
   one: ['「ゆうべ、廊下で腹つづみが聞こえました。1匹ぶんです。{set}のお部屋の、どれかから」', '「お夕食の油あげが、1匹ぶんだけ、よけいに消えました。{set}のおぜんの、どれかです」'],
   trio: ['「朝、廊下に葉っぱが落ちていました。{set}の、お部屋の前です」', '「けさ、毛のついた手ぬぐいがありました。{set}の、だれかが使ったものです」'],
   pair: ['「{set}が、ならんで鏡の前を通りました。しっぽは、多くても1本でした」', '「{set}に、お酒をおつぎしました。葉っぱのういたおちょうしは、多くても1本でした」'],
 };
-export const CLUE_FACT = { one: 'この{n}人の中に、たぬきはちょうど1匹', trio: 'この3人の中に、たぬきが1匹はいる', pair: 'この2人が、2匹ともたぬきということはない' };
+const CLUE_FACT = { one: 'この{n}人の中に、たぬきはちょうど1匹', trio: 'この3人の中に、たぬきが1匹はいる', pair: 'この2人が、2匹ともたぬきということはない' };
 
 const v = {
   1: {
@@ -117,51 +117,111 @@ const v = {
     out: ['人です。すみません、まぎらわしくて。', 'いいお湯です。豆腐の気持ちが、分かりました。'], tail: ['……すみません。油あげは、わたしです。', 'すみません。しっぽも、わたしのです。'],
   },
 };
-export const VOICE = v;
 const YOU_SAY = {
   suspect: '{x}が、あやしいと思います。{r}', guess: '{x}が、なんとなく気になります。', trust: '{x}は、人だと思います。{r}', trust0: '{x}は、人のような気がします。',
   ask: '{x}は、だれがあやしいと思いますか。', nose: 'わたしは、鼻がききます。{res}', nose2: 'ゆうべもかぎました。{res}', watch: 'ゆうべは、{x}のふすまの前で、番をしていました。', watch0: 'わたしは、寝ずの番です。',
 };
+const RYOKAN = {
+  id: 'ryokan', NAMES, WHO, TICS, CLUES, CLUE_FACT, VOICE: v, YOU_SAY, minds: undefined,
+  foe: 'たぬき', day: (n) => `${n}日目`,
+  why: {
+    clueIn: (n, X, old) => `${old ? 'きのう' : ''}おかみさんの言った${n}人の中に、${X}が入っている`, clueOut: (X) => `おかみさんの話に、${X}は出てこなかった`,
+    noseTwo: '鼻がきく人は1人なのに、2人も名のっている', noseSays: (S, X, w) => `${S}の鼻が、${X}を${w}だと言っている`, watch: (X) => `${X}は、寝ずの番をしていた`,
+    quiet: (X) => `${X}は、きのう、ほとんど話さなかった`, hunt: (Y, X) => `ゆうべ化かされた${Y}は、${X}をうたがっていた`,
+  },
+  gists: { nose: '鼻がきくと言った。', watch: (X) => (X ? `寝ずの番だと言った。${X}の前にいた` : '寝ずの番だと言った'), believe: (X) => `${X}の鼻を信じた`, doubt: (X) => `${X}の鼻をうたがった` },
+  mind: {
+    nose: '鼻なんて、きかない。言ったもの勝ち。', watch: '番なんて、していない。見に行っては、いた。', bus: (X) => `なかまの${X}は、もう助からない。自分だけでも残る。`,
+    defend: 'ばれそう。しっぽが、むずむずする。', doubt: (X) => `${X}の鼻は、たぶん本物。だから、消えてほしい。`, alone: 'もう、1匹だけ。葉っぱも、あと1枚。',
+    noseHush: 'じつは鼻がきく。でも名のると、夜にねらわれる。', watchHush: '寝ずの番なのは、ないしょ。',
+  },
+  ui: {
+    title: '予約は5名様です', h1: '予約は<br />5名様です', lead: 'なのに、7人いる。みんな、知っている顔。<br />2匹のたぬきを、1人で見つける話し合い。', start: '宴会場に入る',
+    host: 'おかみ', hostSan: 'おかみさん', you: 'あなた（幹事）',
+    st: { pal: 'なかまのたぬき', night: '化かされて寝ている', foe: 'たぬきだった', out: 'お風呂。人だった' },
+    st2: { night: '化かされて、寝ています。人でした', foe: 'お風呂で、しっぽがうきました', out: 'お風呂に入りました。人でした' },
+    rules: `<h2 id="cardTitle">遊び方</h2><p>旅館の予約は5人。なのに7人います。2人は、たぬきです。1人ずつは、みんな知っている顔です。</p>
+<p><b>昼</b>は話し合い。6人が、自分で考えて話します。あなたは1日3回、口をはさめます。顔を押すと、その人が言ったことを見返せます。</p>
+<p><b>夕方</b>は票。いちばん多い人がお風呂に入り、たぬきなら、しっぽがうきます。同じ数なら、だれも入りません。</p>
+<p><b>夜</b>は、たぬきが1人を化かします。化かされた人は、朝まで寝たままです。</p>
+<p>たぬきを2匹ともお風呂に入れたら、人の勝ち。残った人が、たぬきと同じ数になったら、たぬきの勝ち。</p>
+<p>役が2つあります。<b>鼻のきく人</b>は、夜に1人をかいで、たぬきか人か分かります。<b>寝ずの番</b>は、夜に1人を守ります。どちらも、1人だけです。</p>`,
+    quit: ['旅館を出ますか', 'この話し合いは、なかったことになります。'], cluesNote: 'おかみさんの話は、いつも本当です。',
+    noseClaim: 'わたしは、鼻がきく', watchClaim: 'わたしは、寝ずの番',
+    noNews: ['新しく言えることが、ありません', '夜に1人かぐと、次の日に言えます。'], tellQ: 'かいだことを、話しますか', tellNote: '名のると、夜にねらわれやすくなります。', fakeQ: 'だれをかいだことにしますか',
+    role: {
+      plain: { title: 'あなたは、人です。', body: 'とくべつな役はありません。話を聞いて、2匹のたぬきを見つけてください。' },
+      nose: { title: 'あなたは、鼻のきく人です。', body: '夜に1人をかぐと、たぬきか人か分かります。言うか、だまっているかは、あなたしだい。' },
+      watch: { title: 'あなたは、寝ずの番です。', body: '夜に1人のふすまの前にすわります。その人は、化かされません。自分は守れません。' },
+      tanuki: { title: 'あなたは、たぬきです。', body: '幹事というのは、うそです。人のふりをして、うたがいをほかの人へ向けてください。' },
+    },
+    roleName: { tanuki: 'たぬき', nose: '鼻のきく人', watch: '寝ずの番', plain: '人' },
+    sniffed: 'かいだ人', watched: '番をした相手', drove: '（来たので、追いかえした）',
+    firstGo: '1人を、かいでみる', openGo: '朝になる', nextDay: '朝になる', before: '宴会のまえ',
+    morningHead: (d) => `${d}日目の朝`,
+    hello: 'おかみさんが来ました。「ご予約は5名様ですが、7名様いらっしゃいますね」',
+    safe: 'みんな、ぶじに起きてきました。だれかが、たぬきを追いかえしたようです。', youOut: 'あなたは、化かされました。ひたいに、葉っぱが1まい。朝まで、起きられません。',
+    taken: (X) => `${X}が、起きてきません。ひたいに葉っぱが1まい。化かされました。${X}は、人でした。`,
+    dream: '夢の中では、みんなの頭の中が見えます。', nothing: '「けさは、とくに変わったことはございません」',
+    talk: (d) => `${d}日目の話し合い`, readyH: '日が、くれてきました。', readyP: 'そろそろ、だれをお風呂に入れるか決めます。言いのこしたことがあれば、いまのうちに。',
+    ballot: (d) => `${d}日目の票`, ballotQ: 'だれを、お風呂に入れますか。', chosen: (X) => `お風呂は、${X}。`, tie: '同じ数。だれも入りません。', toBath: 'お風呂へ', toNight: '夜になる',
+    night: (d) => `${d}日目の夜`, tubHead: (d) => `${d}日目の夜`,
+    tubIn: (X) => `${X}が、お湯に入りました。`, tubT: 'しっぽが、うきました。たぬきです。', tubH: 'しっぽは、うきません。人でした。', youT: '……ばれてしまいました。', youH: '人です。いいお湯です。', youAfter: 'このあとは、長湯をしながら見物です。みんなの頭の中が見えます。', toEnd: '会計へ',
+    duskH: 'みんな、寝しずまりました。', duskAlive: '廊下で、だれかの足音がします。あなたは、ふとんの中です。', duskDead: '明かりの数だけ、人がいます。人とはかぎりませんが。',
+    pickQ: { nose: 'だれの座ぶとんを、かぎますか。', watch: 'だれのふすまの前に、すわりますか。', tanuki: 'だれを、化かしますか。' }, pickGo: { nose: 'かぐ', watch: '番をする', tanuki: '葉っぱをのせる' },
+    smelt: (X, t) => [`${X}の座ぶとんは、<br />${t ? 'たぬきのにおいがします。' : '人のにおいがします。'}`, `${t ? 'まちがいありません。' : 'せっけんと、みかん。人です。'}話すかどうかは、あなたしだいです。`],
+    last: (X) => `${X}が、化かされました。`, lastP: (n) => `残りは${n}人。その半分が、たぬきです。もう、だれもお風呂に入れられません。`,
+    endHead: 'チェックアウト', endP: '5人ぶんのお会計を、すませました。帰りのバスは、広々です。', endF: 'お会計は、葉っぱが5まい。おかみさんが気づくのは、あしたの朝です。', again: 'もう1泊',
+    winP: '人の勝ち', winF: 'たぬきの勝ち', were: (n) => `たぬきは、${n}でした。`,
+    rev: { taken: (X) => `朝、${X}が化かされていた。`, tub: (X, t) => `夜、${X}がお風呂へ。${t ? 'しっぽが、ういた。' : '人だった。'}`, no: '同じ数で、だれもお風呂に入らなかった。', best: 'たぬきのしっぽが、いちばん出ていた所: ' },
+    habitsWait: '1泊すると、6人のしぐさと、そのときうそをついていたかが、ここにたまります。',
+  },
+  san: (x) => `${NAMES[x]}さん`,
+};
+export const PLACES = { ryokan: RYOKAN, eki: EKI };
+const packOf = (g) => PLACES[g.place] ?? RYOKAN;
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');
 const at = (list, n) => list[n % list.length];
 
 /** わけ。e: できごと、x: その人のこと、g: ゲーム */
 export function reasonText(g, e, x) {
+  const { san, foe, why } = packOf(g);
   const X = san(x);
   const S = e.s === undefined ? '' : san(e.s);
   const O = e.x === undefined ? '' : san(e.x);
-  const was = (y) => { const b = g.ev.find((q) => (q.k === 'bath' || q.k === 'night') && q.x === y); return b ? (b.k === 'bath' && b.t ? 'たぬきだった' : '人だった') : ''; };
+  const was = (y) => { const b = g.ev.find((q) => (q.k === 'bath' || q.k === 'night') && q.x === y); return b ? (b.k === 'bath' && b.t ? `${foe}だった` : '人だった') : ''; };
   switch (e.k) {
-    case 'clue': return e.set.includes(x) ? `${e.day < g.day ? 'きのう' : ''}おかみさんの言った${e.set.length}人の中に、${X}が入っている` : `おかみさんの話に、${X}は出てこなかった`;
+    case 'clue': return e.set.includes(x) ? why.clueIn(e.set.length, X, e.day < g.day) : why.clueOut(X);
     case 'nose': {
       if (e.s === x) {
         const miss = e.res.find((r) => { const b = g.ev.find((q) => (q.k === 'bath' || q.k === 'night') && q.x === r.x); return b && (b.k === 'bath' && b.t) !== r.t; });
-        if (miss) return `${X}は、${san(miss.x)}を${miss.t ? 'たぬき' : '人'}だと言って、はずしている`;
-        if (g.ev.some((q) => q.k === 'nose' && q.s !== x)) return '鼻がきく人は1人なのに、2人も名のっている';
+        if (miss) return `${X}は、${san(miss.x)}を${miss.t ? foe : '人'}だと言って、はずしている`;
+        if (g.ev.some((q) => q.k === 'nose' && q.s !== x)) return why.noseTwo;
         return `${X}は、自分から名のり出た`;
       }
-      return `${S}の鼻が、${X}を${e.res.find((r) => r.x === x)?.t ? 'たぬき' : '人'}だと言っている`;
+      return why.noseSays(S, X, e.res.find((r) => r.x === x)?.t ? foe : '人');
     }
-    case 'watch': return `${X}は、寝ずの番をしていた`;
+    case 'watch': return why.watch(X);
     case 'suspect': if (e.x === x) return `${S}も、${X}をうたがっている`; return was(e.x) ? `${X}は、${was(e.x)}${O}をうたがっていた` : `${X}は、${O}のせいにしている`;
     case 'vote': if (e.x === x) return `${S}も、${X}に票を入れた`; return `${X}は、${was(e.x)}${O}に票を入れた`;
     case 'trust': return `${S}も、${X}を信じると言っている`;
     case 'wrong': return `${X}は、人だった${O}に票を入れた`;
-    case 'right': return `${X}は、たぬきの${O}に票を入れた`;
-    case 'spared': return `${X}は、たぬきの${O}に票を入れなかった`;
-    case 'cover': return `${X}は、たぬきだった${O}をかばっていた`;
+    case 'right': return `${X}は、${foe}の${O}に票を入れた`;
+    case 'spared': return `${X}は、${foe}の${O}に票を入れなかった`;
+    case 'cover': return `${X}は、${foe}だった${O}をかばっていた`;
     case 'flip': return `${X}は、信じると言った${O}に票を入れた`;
-    case 'quiet': return `${X}は、きのう、ほとんど話さなかった`;
-    case 'hunt': return `ゆうべ化かされた${san(e.y)}は、${X}をうたがっていた`;
+    case 'quiet': return why.quiet(X);
+    case 'hunt': return why.hunt(san(e.y), X);
     default: return '';
   }
 }
 /** 記録の1行を、その人の言葉にする */
 export function say(g, l) {
+  const { san, foe, VOICE, YOU_SAY: mine } = packOf(g);
   const you = l.s === 0;
-  const c = you ? null : v[l.s];
+  const c = you ? null : VOICE[l.s];
   const o = { x: l.x === null || l.x === undefined ? '' : san(l.x), y: l.y === null || l.y === undefined ? '' : san(l.y) };
-  if (l.res) o.res = l.res.map((r) => (you ? `${san(r.x)}は、${r.t ? 'たぬき' : '人'}です。` : (r.t ? c.resT : c.resH)(san(r.x)))).join('');
+  if (l.res) o.res = l.res.map((r) => (you ? `${san(r.x)}は、${r.t ? foe : '人'}です。` : (r.t ? c.resT : c.resH)(san(r.x)))).join('');
   let act = l.act;
   if ((act === 'suspect' || act === 'trust')) {
     if (l.r === null || l.r === undefined) act = act === 'suspect' ? 'guess' : 'trust0';
@@ -170,7 +230,7 @@ export function say(g, l) {
   if (act === 'watch' && l.saved && !you) act = 'saved';
   if (act === 'watch' && you && !o.x) act = 'watch0';
   if (act === 'askyou') act = 'ask';
-  if (you) return fill(YOU_SAY[act], o);
+  if (you) return fill(mine[act], o);
   // 「だから、」の前では、言い切りの形にもどす
   const t = at(c[act], l.v);
   if (o.r && t.includes('{r}だから')) o.r = o.r.replace('。これは事実です。', '。');
@@ -178,30 +238,32 @@ export function say(g, l) {
 }
 /** ほんとうは、何を考えていたか */
 export function thought(g, l) {
+  const { san, mind } = packOf(g);
   const { th } = l;
   const role = g.roles[l.s];
   const X = l.x === null || l.x === undefined ? '' : san(l.x);
   const pal = th.pal === null || th.pal === undefined ? '' : san(th.pal);
   const pc = `${Math.min(99, Math.round(th.p * 100))}%`;
   if (role === 'tanuki') {
-    if (l.act === 'nose' || l.act === 'nose2') return '鼻なんて、きかない。言ったもの勝ち。';
-    if (l.act === 'watch') return '番なんて、していない。見に行っては、いた。';
-    if (th.why === 'bus') return `なかまの${X}は、もう助からない。自分だけでも残る。`;
+    if (l.act === 'nose' || l.act === 'nose2') return mind.nose;
+    if (l.act === 'watch') return mind.watch;
+    if (th.why === 'bus') return mind.bus(X);
     if (th.why === 'cover') return `なかまの${X}を、さりげなくかばった。`;
     if (th.why === 'pal') return `なかまの${X}のうそに、乗った。`;
-    if (l.act === 'defend') return 'ばれそう。しっぽが、むずむずする。';
+    if (l.act === 'defend') return mind.defend;
     if (l.act === 'suspect' || l.act === 'still' || l.act === 'agree') return X === pal ? `なかまの${X}を、あえて言ってみた。` : `${X}が人なのは、知っている。みんなの目を、そっちへ。`;
-    if (l.act === 'doubt') return `${X}の鼻は、たぶん本物。だから、消えてほしい。`;
+    if (l.act === 'doubt') return mind.doubt(X);
     if (l.act === 'trust' || l.act === 'believe') return `${X}と仲よくしておけば、うたがわれにくい。`;
-    return g.alive[th.pal] ? `${pal}とは、目を合わせないようにしている。` : 'もう、1匹だけ。葉っぱも、あと1枚。';
+    return g.alive[th.pal] ? `${pal}とは、目を合わせないようにしている。` : mind.alone;
   }
   const lead = th.p > 0.75 ? `ほとんど${san(th.top)}だと思っている（${pc}）。` : th.p > 0.45 ? `気になるのは${san(th.top)}（${pc}）。` : `まだ、だれとも決めていない。しいて言えば${san(th.top)}（${pc}）。`;
-  if (role === 'nose' && !g.ev.some((e) => e.k === 'nose' && e.s === l.s && e.id <= (l.e ?? 1e9) && e.day <= l.day) ) return `じつは鼻がきく。でも名のると、夜にねらわれる。${lead}`;
-  if (role === 'watch' && l.act !== 'watch') return `寝ずの番なのは、ないしょ。${lead}`;
+  if (role === 'nose' && !g.ev.some((e) => e.k === 'nose' && e.s === l.s && e.id <= (l.e ?? 1e9) && e.day <= l.day) ) return `${mind.noseHush}${lead}`;
+  if (role === 'watch' && l.act !== 'watch') return `${mind.watchHush}${lead}`;
   return lead;
 }
 /** 帳面に残す、短い言い方 */
 export function gist(g, l) {
+  const { san, foe, gists } = packOf(g);
   const X = l.x === null || l.x === undefined ? '' : san(l.x);
   const why = l.r === null || l.r === undefined ? '' : `（${reasonText(g, g.ev[l.r], l.x)}）`;
   switch (l.act) {
@@ -209,10 +271,10 @@ export function gist(g, l) {
     case 'agree': return `${san(l.y)}と同じで、${X}をうたがった`;
     case 'still': return `やはり${X}だと言った`;
     case 'trust': return `${X}を信じると言った${why}`;
-    case 'nose': case 'nose2': return `鼻がきくと言った。${l.res.map((r) => `${san(r.x)}は${r.t ? 'たぬき' : '人'}`).join('、')}`;
-    case 'watch': return X ? `寝ずの番だと言った。${X}の前にいた` : '寝ずの番だと言った';
-    case 'believe': return `${X}の鼻を信じた`;
-    case 'doubt': return `${X}の鼻をうたがった`;
+    case 'nose': case 'nose2': return `${gists.nose}${l.res.map((r) => `${san(r.x)}は${r.t ? foe : '人'}`).join('、')}`;
+    case 'watch': return gists.watch(X);
+    case 'believe': return gists.believe(X);
+    case 'doubt': return gists.doubt(X);
     case 'defend': return `${X}に言いかえした`;
     case 'unsure': return '分からないと言った';
     default: return '';
