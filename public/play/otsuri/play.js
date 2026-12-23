@@ -357,6 +357,7 @@
     $('actions').hidden = true;
     $('after').hidden = false;
     $('b-retry').hidden = g === 0;
+    $('b-retry').textContent = 'もう一度';
     $('b-answer').hidden = g === 0;
     $('b-answer').disabled = false;
     $('b-next').textContent = info.nextLabel || '次の問題';
@@ -379,12 +380,14 @@
     $('after').hidden = false;
     $('b-answer').hidden = true;
     $('b-retry').hidden = r.good;
+    // 1回目は、言われたとおりに払っただけ。失敗ではないので「もう一度」とは言わない
+    $('b-retry').textContent = r.good ? 'もう一度' : 'こんどは、10円玉も出す';
     $('b-retry').classList.toggle('primary', !r.good);
     $('b-retry').classList.toggle('quiet', r.good);
     $('b-next').hidden = !r.good;
     $('b-next').textContent = hooks.onward();
     if (r.good) Snd.perfect();
-    else Snd.miss();
+    else Snd.near();
     hooks.bar();
     say(r.say);
   }
