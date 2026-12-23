@@ -12,7 +12,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:poi-ichimai', min: 3, feel: 'action', say: { hitori: '紙のポイが1枚だけ。やぶれたら、おしまいです。', kodomo: 'すくえた数を、いっしょに声に出して数えます。', futari: 'ポイは1人1枚。多くすくえたほうの勝ち。', minna: 'ポイは1人1枚。やぶれたら、次の人へまわします。' } },
   { ref: 'game:takoage', min: 4, feel: 'action', say: { kodomo: '糸が赤くなったら、はなす。となりで教えてあげてください。', futari: '元日、二日、三日。1日ずつ交代であげます。', minna: '元日、二日、三日。1日ごとに、あげる人をかえます。' } },
   { ref: 'game:engawa-ohajiki', min: 3, feel: 'action', say: { hitori: 'ほかの1枚だけに当てたら、もらえます。', kodomo: 'うしろへ引っぱって、はなす。1回ずつ交代で。', futari: '1回はじいたら、相手の番。失敗させたほうの勝ち。', minna: '1回はじいたら、となりの人へ。失敗した人がお茶をいれます。' } },
-  { ref: 'game:yomawari', min: 4, feel: 'action', say: { hitori: 'おじさんが打ったとおりに、打ち返します。', kodomo: 'おじさんのリズムを聞いて、手をたたいてから押すと合います。' } },
+  { ref: 'game:yomawari', min: 3, feel: 'action', say: { hitori: 'だまっているほど、次の拍子木が遠くまで届きます。', kodomo: '「カチ！」と声を出しながら押すと、窓からだれか出てきます。' } },
   { ref: 'game:oyasumi-danchi', min: 3, feel: 'action', say: { kodomo: 'あくびをした窓をトン。先に見つけたほうが押します。', futari: '15部屋を、右と左で半分ずつ受けもちます。' } },
   { ref: 'game:jidou-door', min: 4, feel: 'action', say: { hitori: '自動ドアになって、朝6時まで開けたり閉めたりします。' } },
   { ref: 'game:jutai-wo-kesu', min: 3, feel: 'action', say: { hitori: '早めにアクセルをはなす。それだけで、うしろの24台が動きだします。' } },

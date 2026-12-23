@@ -470,8 +470,9 @@
     gap: 24px;
   }
 
+  /* On a phone the newest run is one press away, on the page about the work itself. */
   .about-latest {
-    padding: 22px 20px;
+    display: none;
   }
 
   .about-go .btn {

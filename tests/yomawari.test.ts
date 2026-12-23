@@ -1,0 +1,283 @@
+import { describe, expect, it } from 'vitest';
+import { DT, FAR, GROW, H, LAMPS, NEAR, NIGHTS, SLOTS, SOFT, W, canReach, clap, dateOf, habit, hears, hourOf, nightOf, onRoute, open as openNight, ringOf, step } from '../public/play/yomawari/logic.js';
+
+type House = { i: number; x: number; y: number; kind: string; fire: null | { left: number; mimi: boolean; heard: boolean }; awake: number; lit: boolean };
+interface World {
+  night: { len: number };
+  t: number;
+  hold: boolean;
+  reach: number;
+  lull: number;
+  houses: House[];
+  fires: unknown[];
+  thief: { x: number; y: number; run: number }[];
+  tanu: { x: number; y: number; wait: number } | null;
+  sounds: { by: string; max: number }[];
+  claps: { r: number; n: number }[];
+  events: { k: string; h?: House; by?: string; r?: number }[];
+  lamps: number;
+  put: number;
+  woke: number;
+  burnt: number;
+  score: number;
+  over: boolean;
+  won: boolean;
+}
+type Night = ReturnType<typeof nightOf>;
+const open = openNight as unknown as (n: Night, seed: number, o?: { kids?: boolean }) => World;
+const run = (w: World, sec: number) => {
+  for (let i = 0; i < sec * 60 && !w.over; i++) step(w);
+};
+const empty = { ...NIGHTS[0], fires: 2, aka: 0 } as Night;
+/** なにも起きない町に、置きたいものだけを置く。 */
+function quiet(put: (w: World) => void) {
+  const w = open(empty, 3);
+  w.fires.length = 0;
+  put(w);
+  return w;
+}
+
+/** 輪の中を見て、火だけに届く大きさで打つ人。eyes: 赤ちゃんを見ているか、miss: 大きさの見まちがい */
+function play(night: Night, seed: number, { eyes = true, miss = 0 } = {}) {
+  const w = open(night, seed);
+  let goal = 0;
+  let cool = 0;
+  let k = 0;
+  while (!w.over) {
+    step(w);
+    w.events.length = 0;
+    if (w.hold) {
+      if (w.reach > goal) continue;
+      w.hold = false;
+      clap(w);
+      continue;
+    }
+    cool -= DT;
+    if (cool > 0) continue;
+    cool = 0.25;
+    const keep = w.reach;
+    let best = { n: 0, r: 0, left: 99 };
+    for (let r = NEAR; r <= keep; r += 6) {
+      w.reach = r;
+      const c = ringOf(w);
+      const inside = w.houses.filter((h) => hears(c, h));
+      if (eyes && !w.lull && inside.some((h) => h.kind === 'aka' && !h.awake)) continue;
+      const hot = inside.filter((h) => h.fire);
+      const n = hot.length + w.thief.filter((q) => !q.run && hears(c, q)).length;
+      if (n > best.n) best = { n, r, left: Math.min(...hot.map((h) => h.fire!.left), 90) };
+    }
+    w.reach = keep;
+    const all = w.houses.filter((h) => h.fire).length + w.thief.filter((q) => !q.run).length;
+    if (best.n && (best.n > 1 || best.n === all || best.left < 9)) {
+      goal = best.r + 4 + (((k++ * 37) % 11) / 5 - 1) * miss;
+      w.hold = true;
+    }
+  }
+  return w;
+}
+
+describe('拍子木の輪', () => {
+  it('grows while nobody claps, shrinks while the button is held, and starts again after a clap', () => {
+    const w = quiet(() => {});
+    run(w, 3);
+    expect(w.reach).toBeCloseTo(NEAR + GROW * 3, 0);
+    run(w, 9);
+    expect(w.reach).toBe(FAR);
+    w.hold = true;
+    run(w, 1);
+    expect(w.reach).toBeLessThan(FAR - SOFT * 0.7);
+    w.hold = false;
+    clap(w);
+    expect(w.reach).toBe(NEAR);
+  });
+
+  it('is heard by everybody inside and by nobody outside', () => {
+    const w = quiet((q) => q.houses.forEach((h) => (h.fire = { left: 30, mimi: false, heard: false })));
+    w.reach = 100;
+    const c = ringOf(w);
+    const inside = w.houses.filter((h) => hears(c, h)).length;
+    expect(inside).toBeGreaterThan(3);
+    clap(w);
+    run(w, 1);
+    expect(w.put).toBe(inside);
+    expect(w.houses.filter((h) => h.fire)).toHaveLength(20 - inside);
+    // 1回でまとめるほど、1つの点が大きい
+    expect(w.score).toBe((100 * inside * (inside + 1)) / 2);
+  });
+
+  it('a tap does not shrink it', () => {
+    const w = quiet(() => {});
+    run(w, 4);
+    const r = w.reach;
+    w.hold = true;
+    run(w, 0.1);
+    expect(w.reach).toBe(r);
+  });
+});
+
+describe('音が、音をよぶ', () => {
+  it('a dog passes it on to a house the clap did not reach', () => {
+    const w = quiet((q) => {
+      q.houses[12].kind = 'inu';
+      q.houses[8].fire = { left: 30, mimi: false, heard: false };
+      q.houses[1].fire = { left: 30, mimi: false, heard: false };
+    });
+    w.reach = 45;
+    expect(hears(ringOf(w), w.houses[12])).toBe(true);
+    expect(hears(ringOf(w), w.houses[8])).toBe(false);
+    clap(w);
+    run(w, 1.5);
+    expect(w.put).toBe(1); // 犬のとなり。遠い家には、犬の声も届かない
+    expect(w.houses[1].fire).toBeTruthy();
+    expect(w.claps[0].n).toBe(1);
+  });
+
+  it('a woken baby costs a lantern, once, and wakes a baby next door', () => {
+    const w = quiet((q) => (q.houses[12].kind = 'aka'));
+    w.reach = 50;
+    clap(w);
+    run(w, 1);
+    expect(w.woke).toBe(1);
+    expect(w.lamps).toBe(LAMPS - 1);
+    w.reach = 60;
+    clap(w);
+    run(w, 1);
+    expect(w.woke).toBe(1);
+  });
+
+  it('an old man has to hear it twice', () => {
+    const w = quiet((q) => (q.houses[12].fire = { left: 30, mimi: true, heard: false }));
+    w.reach = 60;
+    clap(w);
+    run(w, 0.5);
+    expect(w.put).toBe(0);
+    expect(w.houses[12].fire!.heard).toBe(true);
+    w.reach = 60;
+    clap(w);
+    run(w, 0.5);
+    expect(w.put).toBe(1);
+  });
+
+  it('the tanuki claps once more, as wide as the clap that reached him', () => {
+    const night = { ...NIGHTS[5], fires: 2, aka: 0, inu: 0 } as Night;
+    const w = open(night, 2);
+    w.reach = FAR;
+    const heard = hears(ringOf(w), w.tanu!);
+    clap(w);
+    run(w, 1.6);
+    const back = w.events.find((e) => e.k === 'okuri');
+    expect(Boolean(back)).toBe(heard);
+    for (let seed = 1; seed < 40; seed++) {
+      const q = open(night, seed);
+      q.reach = FAR;
+      if (!hears(ringOf(q), q.tanu!)) continue;
+      clap(q);
+      run(q, 1.6);
+      expect(q.events.find((e) => e.k === 'okuri')!.r).toBe(FAR);
+      return;
+    }
+    throw new Error('たぬきに届かない');
+  });
+
+  it('nobody cries just after the new year bell', () => {
+    const w = open(NIGHTS[6], 4);
+    while (!w.lull && !w.over) {
+      step(w);
+      w.houses.forEach((h) => (h.fire = null));
+      w.thief.length = 0;
+    }
+    w.reach = FAR;
+    clap(w);
+    run(w, 1);
+    expect(w.woke).toBe(0);
+  });
+});
+
+describe('一晩', () => {
+  it('lets every fire be reached without waking a baby', () => {
+    for (let i = 0; i < 12; i++)
+      for (let seed = 1; seed <= 6; seed++) {
+        const w = open(nightOf(i), seed);
+        while (!w.over && w.t < w.night.len) {
+          step(w);
+          const e = w.events.find((q) => q.k === 'kemuri');
+          w.events.length = 0;
+          w.lamps = LAMPS;
+          if (e) expect(canReach(w, e.h!, e.h!.fire!.left - 2), `${dateOf(i)} ${seed}`).toBe(true);
+        }
+      }
+  }, 30000);
+
+  it('is usually won by somebody who looks, on each of the seven nights', () => {
+    NIGHTS.forEach((n, i) => {
+      let won = 0;
+      for (let seed = 1; seed <= 14; seed++) won += play(n as Night, seed).won ? 1 : 0;
+      expect(won, dateOf(i)).toBeGreaterThanOrEqual(6); // 犬の声までは読まない人でも
+    });
+  }, 30000);
+
+  it('is lost without looking at the babies, by clapping all the time, and by doing nothing', () => {
+    let blind = 0;
+    for (let seed = 1; seed <= 12; seed++) blind += play(NIGHTS[2] as Night, seed, { eyes: false }).won ? 1 : 0;
+    expect(blind).toBeLessThanOrEqual(2);
+    for (let seed = 1; seed <= 6; seed++) {
+      const mash = open(NIGHTS[1] as Night, seed);
+      let n = 0;
+      while (!mash.over) {
+        step(mash);
+        if (n++ % 90 === 0) clap(mash);
+      }
+      expect(mash.won).toBe(false);
+      const still = open(NIGHTS[0] as Night, seed);
+      run(still, 90);
+      expect(still.over).toBe(true);
+      expect(still.won).toBe(false);
+    }
+  });
+
+  it('gets harder: a clumsy hand wakes more people, and later nights are busier', () => {
+    let good = 0;
+    let bad = 0;
+    for (let seed = 1; seed <= 12; seed++) {
+      good += play(NIGHTS[5] as Night, seed).lamps;
+      bad += play(NIGHTS[5] as Night, seed, { miss: 26 }).lamps;
+    }
+    expect(good).toBeGreaterThan(bad);
+    expect(nightOf(20).fires).toBeGreaterThan(NIGHTS[1].fires);
+    expect(nightOf(60).life).toBeGreaterThanOrEqual(9);
+  }, 30000);
+
+  it('keeps everybody inside the town and tells the time', () => {
+    for (const s of SLOTS) expect(s.x > 0 && s.x < W && s.y > 0 && s.y < H).toBe(true);
+    for (let s = 0; s < 900; s += 13) for (const h of SLOTS) expect(Math.hypot(onRoute(s).x - h.x, onRoute(s).y - h.y)).toBeGreaterThan(30);
+    const w = open(NIGHTS[0] as Night, 1);
+    expect(hourOf(w)).toBe('21時00分');
+    w.t = NIGHTS[0].len;
+    expect(hourOf(w)).toBe('5時00分');
+    expect([dateOf(0), dateOf(6), dateOf(7), dateOf(37), dateOf(38)]).toEqual(['12月25日', '12月31日', '1月1日', '1月31日', '2月1日']);
+  });
+
+  it('names the way somebody waits', () => {
+    const w = play(NIGHTS[1] as Night, 5);
+    const h = habit(w)!;
+    expect(h.name).toMatch(/夜回り$/);
+    expect(h.long).toBeGreaterThanOrEqual(h.mean);
+    expect(habit(open(NIGHTS[0] as Night, 1))).toBeNull();
+  });
+});
+
+describe('こども向け', () => {
+  it('cannot be lost, and lights the whole town by tapping alone', () => {
+    const w = open(NIGHTS[0] as Night, 1, { kids: true });
+    expect(w.houses.every((h) => h.kind === 'ie')).toBe(true);
+    let n = 0;
+    while (!w.over && w.t < 90) {
+      step(w);
+      if (n++ % 40 === 0) clap(w);
+    }
+    expect(w.won).toBe(true);
+    expect(w.lamps).toBe(LAMPS);
+    expect(w.houses.every((h) => h.lit)).toBe(true);
+    expect(w.t).toBeLessThan(40);
+  });
+});

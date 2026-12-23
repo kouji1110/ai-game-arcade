@@ -1,7 +1,8 @@
 {
+  "art/ameagari-nijuniji/prints/0003.jpg": {"v":"da24e5c3","w":[800,1200,1600]},
   "art/ameagari-nijuniji/prints/0006.jpg": {"v":"39f4027f","w":[800,1200,1600]},
   "art/ameagari-nijuniji/prints/0008.jpg": {"v":"35cffc3f","w":[800,960]},
-  "art/ameagari-nijuniji/thumbnail.jpg": {"v":"35cffc3f","w":[240,480,800]},
+  "art/ameagari-nijuniji/thumbnail.jpg": {"v":"cbd05000","w":[240,480,800]},
   "art/asa-no-mizu/prints/0003.jpg": {"v":"86e5723b","w":[800,960]},
   "art/asa-no-mizu/prints/0009.jpg": {"v":"baceb201","w":[800,1200,1600]},
   "art/asa-no-mizu/prints/0012.jpg": {"v":"c826aa31","w":[800,1200,1600]},
@@ -166,7 +167,7 @@
   "play/yofuke-oden/poster.jpg": {"v":"6da64750","w":[160,240,480,800]},
   "play/yofuke-oden/thumbnail.jpg": {"v":"37db1ef2","w":[240,480,800,1280]},
   "play/yomawari/poster.jpg": {"v":"460a9179","w":[160,240,480,800]},
-  "play/yomawari/thumbnail.jpg": {"v":"b9d8882b","w":[240,480,800,1280]},
+  "play/yomawari/thumbnail.jpg": {"v":"039c703e","w":[240,480,800,1280]},
   "play/yosoku-henkan/poster.jpg": {"v":"18594fcf","w":[160,240,480,800]},
   "play/yosoku-henkan/thumbnail.jpg": {"v":"c8a673b4","w":[240,480,800,1280]},
   "play/yoyaku-gomei/poster.jpg": {"v":"b9cd1625","w":[160,240,480,800]},

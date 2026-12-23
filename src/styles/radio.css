@@ -239,19 +239,10 @@
 }
 
 .radio-credits {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
   margin: 0;
-  padding: 0;
-  list-style: none;
+  color: var(--muted);
   font-size: var(--fs-sm);
-}
-
-.radio-credits li {
-  padding: 6px 14px;
-  border-radius: var(--r-pill);
-  background: var(--surface);
+  line-height: 1.8;
 }
 
 /* The way in, on the home page. */

@@ -16,7 +16,7 @@ export interface KidsGuide {
 
 /** Only games listed here appear on the page, in this order. */
 export const KIDS_GUIDES: Readonly<Record<string, KidsGuide>> = {
-  yomawari: { howto: 'おじさんと おなじように、カチ カチ と たたこう。', gesture: 'tap2', gestureLabel: 'トン トン' },
+  yomawari: { howto: 'カチ！と たたくと、まどに あかりが ついて、だれかが でてくるよ。', gesture: 'tap2', gestureLabel: 'トン トン' },
   takoage: { howto: 'おすと たこが あがるよ。あかくなったら はなそう。', gesture: 'hold', gestureLabel: 'おしたまま' },
   'poi-ichimai': { howto: 'ゆびで ポイを しずめて、はなすと きんぎょを すくえるよ。', gesture: 'dip', gestureLabel: 'しずめて はなす' },
   'oyasumi-danchi': { howto: 'あくびを した まどを トンと おすと、でんきが きえるよ。', gesture: 'tap2', gestureLabel: 'あくびしたら トン' },

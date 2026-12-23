@@ -81,7 +81,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       <div>
         <h2>声</h2>
         <p>声は、音声合成ソフト VOICEVOX で、前もって録音したものです。</p>
-        <ul class="radio-credits">{CREDITS.map((c) => <li>{c}</li>)}</ul>
+        <p class="radio-credits">{CREDITS.map((c, i) => <><span class="nw">{c}{i < CREDITS.length - 1 ? '、' : ''}</span><wbr /></>)}</p>
       </div>
     </section>
   </div>
