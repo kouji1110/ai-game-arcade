@@ -3,6 +3,8 @@ import { TILE } from '../machi';
 import { origins, roadX, type Shape } from '../machi-ground';
 import { STOPS, nextStop, type BusAt } from './route';
 
+/** Size of the whole map, in the units `mapAt` answers in. */
+export const mapSize = (shape: Shape): readonly [number, number] => { const { w, h } = origins(shape); return [w, h]; };
 /** Where a stop is on the whole map. */
 function onMap(shape: Shape, stop: number): readonly [number, number] {
   const { district, half = 0 } = STOPS[stop];

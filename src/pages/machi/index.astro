@@ -146,7 +146,7 @@ const spots = Object.fromEntries(districts.flatMap((d) => d.places.map((p) => [p
 
 <script>
   import { onPage } from '../../lib/page-life';
-  import { mapAt } from '../../lib/bus/on-map';
+  import { mapAt, mapSize } from '../../lib/bus/on-map';
   import { STAND, STOPS, busAt, nextStop } from '../../lib/bus/route';
   import { MACHI_KEY, jstParts, parseBeen, timeOfDay, tortoiseAt, type Tortoise } from '../../lib/machi';
   import { findNames, type MachiName } from '../../lib/machi-search';
@@ -212,7 +212,7 @@ const spots = Object.fromEntries(districts.flatMap((d) => d.places.map((p) => [p
       if (calm) state.way = 0;
       const shape = tall.matches ? 'tall' : 'wide';
       const { x, y, to } = mapAt(shape, state);
-      const [w, h] = shape === 'tall' ? [720, 548 * 16] : [1440, 548 * 8];
+      const [w, h] = mapSize(shape);
       bus.style.transform = `translate(${((x / w) * map.clientWidth).toFixed(1)}px, ${((y / h) * map.clientHeight).toFixed(1)}px)`;
       bus.dataset.to = to;
       const words = state.t < STAND ? `3番バスは、いま「${STOPS[state.stop].name}」にとまっています。` : `3番バスは、「${STOPS[nextStop(state.stop)].name}」へむかっています。`;

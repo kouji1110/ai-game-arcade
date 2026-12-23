@@ -110,9 +110,9 @@
     } catch (e) {}
   }
   /** 1回終わるごとに、ページの「いまの結果を送る」へ知らせる（200字・4行まで）。 */
-  function postResult(text) {
+  function postResult(text, image) {
     try {
-      parent.postMessage({ type: 'arcade:result', slug: SLUG, text: text }, location.origin);
+      parent.postMessage({ type: 'arcade:result', slug: SLUG, text: text, image: image }, location.origin);
     } catch (e) {}
   }
   function fmtClock(sec) {
@@ -170,17 +170,8 @@
     } catch (e) {}
   }
 
-  const MARK_SVG = [
-    '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="10.5"/></svg>',
-    '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/></svg>',
-    '<svg viewBox="0 0 48 48"><path d="M24 6 43 40H5Z"/></svg>',
-  ];
-  function markHtml(i) {
-    return '<div class="mark m' + i + '" aria-hidden="true">' + MARK_SVG[i] + '</div>';
-  }
-
   root.DaiyaKit = {
     SLUG, lsGet, lsSet, jstYmd, loadDays, addDay, currentStreak, streakLine, loadDaily, saveDaily, loadBest, saveBest, MARKS, markOf, publishRecord,
-    postResult, fmtClock, fmtJa, sfx, setSound, isSoundOn: () => soundOn, markHtml,
+    postResult, fmtClock, fmtJa, sfx, setSound, isSoundOn: () => soundOn,
   };
 })(typeof self !== 'undefined' ? self : this);

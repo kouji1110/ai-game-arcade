@@ -94,6 +94,20 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
+    // Below the school and the houses: the hill ends in a stone wall, and the shops begin.
+    id: 'saka', name: '坂の下', wide: true, places: [
+      { ref: 'uso:yukidaruma', spot: '小学校の体育館', x: L, y: UP, label: '1つ多い雪だるま' },
+      { ref: 'story:otsuresama', spot: 'デパート', x: M, y: UP },
+      { ref: 'story:tantou-fujiwara', spot: 'スーパー坂下店', x: M, y: LOW },
+      { ref: 'story:hoshi-hitotsu', spot: '中華そばの店', x: R, y: LOW },
+      { ref: 'art:yama-no-asa', spot: '山の看板', x: TILE.w + M, y: UP },
+      { ref: 'art:koori-no-shita', spot: '鯉の池', x: TILE.w + 130, y: LOW, label: '氷の下から' },
+      { ref: 'art:dareka-no-hikidashi', spot: '引き出しの家', x: TILE.w + R, y: LOW },
+      // Still free: beside the department store, left of the supermarket, on either side of the
+      // painted mountain, and between the pond and the house of drawers.
+    ],
+  },
+  {
     id: 'danchi', name: '団地', places: [
       { ref: 'game:oyasumi-danchi', spot: '一号棟', x: L, y: UP },
       { ref: 'art:danchi-monohoshi', spot: '三号棟', x: M, y: UP },

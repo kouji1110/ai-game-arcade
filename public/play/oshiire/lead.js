@@ -2,7 +2,7 @@
  * 押し入れにしまう: はじめての人への手びき。
  * 3つだけの小さな押し入れを、本番と同じ画面で先に出し、いま押す所を指でさす。
  * どんな置き方をしても、そこから先の手を実際に調べてさすので、言うとおりにしなくてもよい。
- * index.html の変数（P・board・sel・L など）をそのまま使う。
+ * game.js の変数（P・board・sel・L など）をそのまま使う。
  */
 'use strict';
 
@@ -47,10 +47,10 @@ function oshiireNext() {
 }
 
 const OSHIIRE_WORDS = {
-  drop: { touch: 'さわると、落ちる', mouse: 'クリックで、落とす', keys: '↓ で、落とす' },
-  aim: { touch: 'ここをさわる', mouse: 'ここで、クリック', keys: '← → で、ここへ' },
-  turn: { touch: '回すと、入る', mouse: '回すと、入る', keys: '↑ で回すと、入る' },
-  undo: { touch: 'もどせます', mouse: 'もどせます', keys: 'Z で、もどせます' },
+  drop: { touch: 'さわると落ちる', mouse: 'クリックで落とす', keys: '↓ で落とす' },
+  aim: { touch: 'ここをさわる', mouse: 'ここでクリック', keys: '← → でここへ' },
+  turn: { touch: '回すと入る', mouse: '回すと入る', keys: '↑ で回すと入る' },
+  undo: { touch: 'もどせます', mouse: 'もどせます', keys: 'Z でもどせます' },
 };
 
 /** 指。先が (x, y)。 */
@@ -78,13 +78,13 @@ function oshiireHand(x, y, now, calm) {
   ctx.fill();
   ctx.restore();
 }
-/** 黒い札の1行。まんなかが (x, y)。 */
+/** ふとんに書いた1行。まんなかが (x, y)。 */
 function oshiireWord(s, x, y) {
   const size = TALL ? 27 : 22;
-  ctx.font = '800 ' + size + 'px ' + SANS;
+  ctx.font = '400 ' + size + 'px ' + ROCK;
   const w = ctx.measureText(s).width + size * 1.5;
   const cx = Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, x));
-  rrect(cx - w / 2, y - size, w, size * 2, size, C.ink);
+  futon(cx - w / 2, y - size, w, size * 2, FUTON.cream);
   text(s, cx, y + 1, size, C.onInk, 'center', SANS, '800');
 }
 

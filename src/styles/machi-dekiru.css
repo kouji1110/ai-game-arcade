@@ -35,7 +35,7 @@
 .mk-map > svg.is-wide {
   grid-column: span 2;
 }
-/* The bottom of the town has a row to itself; its river starts under 川と橋, at the right. */
+/* 坂の下 and the bottom of the town have a row each; the river there starts under 川と橋, at the right. */
 .mk-map > svg.is-row {
   grid-column: 1 / -1;
   aspect-ratio: 2880 / 548;
@@ -256,6 +256,15 @@
   }
   .mk-text {
     margin: 0;
+  }
+}
+/* Four across: 坂の下 has a row to itself, so it waits until the row of the school is full. */
+@media (min-width: 721px) {
+  .mk-map > svg[data-tile='saka'] {
+    order: 1;
+  }
+  .mk-map > svg[data-tile='saka'] ~ svg:not([data-tile='danchi'], [data-tile='akichi']) {
+    order: 2;
   }
 }
 /* Upright phones: three pictures across, so the town is a square and the buildings are not specks. */
