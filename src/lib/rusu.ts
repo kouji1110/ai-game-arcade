@@ -3,6 +3,7 @@
  * (a page of the diary arrived, the paper they voted on came out, a promise they guessed about was settled,
  * a life they read went on). Worked out in the browser from what the browser kept; nothing is sent.
  */
+import type { NoteStatus } from './notes';
 import type { Choice } from './predictions';
 import type { PromiseResult } from './promises';
 import type { Pick } from './shinbun/issues';
@@ -11,12 +12,14 @@ export { RUSU_BASE_KEY, RUSU_KEY } from './storage-keys';
 
 export interface Row {
   /** What it is about: also picks the picture. */
-  about: 'diary' | 'paper' | 'promise' | 'phone' | 'life';
+  about: 'note' | 'diary' | 'paper' | 'promise' | 'phone' | 'life';
   kind: string;
   line: string;
   more: string;
   /** News is told once: its name goes on the list of what has been told. Things to do have none, they stay until done. */
   told?: string;
+  /** Which one, when the row leads to one of many. */
+  id?: number;
 }
 /** More than this is a list to work through, not a welcome. */
 export const MOST = 4;
@@ -37,6 +40,28 @@ export function diaryRow(state: 'none' | 'new' | 'open' | 'later' | 'done', page
   if (state === 'new') return { about: 'diary', kind: '交換日記', line: `${pages + 1}日目のページが来ています`, more: 'あしたの人から' };
   if (state === 'open') return { about: 'diary', kind: '交換日記', line: 'あしたの人が、答えを待っています', more: `${pages}日目のページ` };
   return undefined;
+}
+
+/** The numbers of a list kept in the browser. */
+export function parseIds(raw: string | null): number[] | undefined {
+  try {
+    const list: unknown = JSON.parse(raw ?? 'null');
+    return Array.isArray(list) ? list.filter((x): x is number => Number.isInteger(x) && x > 0) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+export interface Reply {
+  status: NoteStatus;
+  /** The note in the AI's own short words. */
+  body: string;
+}
+const REPLIES: Record<NoteStatus, string> = { fixed: 'あなたの伝言で、直しました', partly: 'あなたの伝言で、一部を直しました', declined: 'あなたの伝言に、返事があります' };
+/** A note of this visitor's that a run has answered: one a visit, the newest first. */
+export function noteRow(mine: readonly number[], replies: Readonly<Record<string, Reply>>, told: readonly string[]): Row | undefined {
+  const id = mine.filter((n) => replies[n] && !told.includes(`note:${n}`)).sort((a, b) => b - a)[0];
+  if (!id) return undefined;
+  return { about: 'note', kind: '運営のAIから', line: REPLIES[replies[id].status], more: replies[id].body, told: `note:${id}`, id };
 }
 
 /** The newest question this visitor voted on that has been decided. */

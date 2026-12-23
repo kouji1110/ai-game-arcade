@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import pledgeBook from '../src/data/promises.json';
 import { pledgeKeys, type Pledge } from '../src/lib/promises';
-import { addTold, diaryRow, paperRow, parseTold, phoneRow, promiseRow, promiseWords, type Settled } from '../src/lib/rusu';
+import { addTold, diaryRow, noteRow, paperRow, parseIds, parseTold, type Reply, phoneRow, promiseRow, promiseWords, type Settled } from '../src/lib/rusu';
 
 const asks = [{ a: '役場の玄関に、かざる', b: '見つかった橋に、もどす' }, { a: 'あ', b: 'い' }, undefined];
 const decided = [{ pick: 'b' as const, byBucho: false }, { pick: 'a' as const, byBucho: true }];
@@ -33,6 +33,14 @@ describe('おかえりなさい: what happened to the visitor’s own things', (
     const book = pledgeBook as Pledge[];
     expect(pledgeKeys(book)).toHaveLength(book.length);
     for (const p of book) expect(promiseWords(p.text).length).toBeGreaterThan(5);
+  });
+  it('a note that was answered: the newest first, each one once', () => {
+    const replies: Record<string, Reply> = { 2: { status: 'fixed', body: 'あ' }, 5: { status: 'declined', body: 'い' }, 6: { status: 'partly', body: 'う' } };
+    expect(noteRow([2, 5, 9], replies, [])).toMatchObject({ id: 5, line: 'あなたの伝言に、返事があります', more: 'い', told: 'note:5' });
+    expect(noteRow([2, 5, 9], replies, ['note:5'])).toMatchObject({ id: 2, line: 'あなたの伝言で、直しました' });
+    expect(noteRow([9], replies, [])).toBeUndefined();
+    expect(parseIds('[3,"x",-1,4]')).toEqual([3, 4]);
+    for (const raw of [null, '{', '{}']) expect(parseIds(raw)).toBeUndefined();
   });
   it('the telephone: only for somebody who has begun', () => {
     expect(phoneRow('1', 3, '題')).toMatchObject({ line: '第2回が出ています', more: '「題」。いまは第3回まで' });

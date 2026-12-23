@@ -2,8 +2,8 @@ import { jstDayKey } from '../lib/artworks';
 import { currentStreak, dailyKey, parseDays } from '../lib/daily';
 import { LIFE_SHIORI_KEY, parseLifeShiori } from '../lib/life-shiori';
 import { VOTES_KEY, parseVotes } from '../lib/predictions';
-import { MOST, RUSU_BASE_KEY, RUSU_KEY, addTold, diaryRow, paperRow, parseTold, phoneRow, promiseRow, type Row, type Settled } from '../lib/rusu';
-import { HEARD_KEY, NIKKI_KEY, SHINBUN_KEY } from '../lib/storage-keys';
+import { MOST, RUSU_BASE_KEY, RUSU_KEY, addTold, diaryRow, noteRow, paperRow, parseIds, parseTold, phoneRow, promiseRow, type Reply, type Row, type Settled } from '../lib/rusu';
+import { HEARD_KEY, NIKKI_KEY, NOTES_KEY, SHINBUN_KEY, VOTER_KEY } from '../lib/storage-keys';
 import { YOU_HIDE_KEY, anyDays, lastWeek, lifeToRead, runWords, type LifeInfo } from '../lib/streak';
 
 interface Data {
@@ -11,6 +11,7 @@ interface Data {
   lives: (LifeInfo & { slug: string; hue: number; href: string; face: string })[];
   go: Record<Exclude<Row['about'], 'life'>, string>;
   promises: string;
+  replies: string;
 }
 /** A row, where it leads, and its picture. */
 type Found = Row & { href: string; paint: (box: HTMLElement) => void };
@@ -36,9 +37,29 @@ const words = (text: string, hi = false) => (box: HTMLElement) => {
   box.classList.toggle('is-hi', hi);
 };
 
+/** The notes sent from here. Those from before the browser kept a list are asked for once. */
+async function myNotes(signal: AbortSignal): Promise<number[]> {
+  const kept = parseIds(read(here, NOTES_KEY));
+  const writer = read(here, VOTER_KEY);
+  if (kept || !writer) return kept ?? [];
+  const res = await fetch('/api/notes/mine', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writer }), signal });
+  if (!res.ok) return [];
+  const ids = parseIds(JSON.stringify(((await res.json()) as { ids?: unknown }).ids)) ?? [];
+  write(here, NOTES_KEY, JSON.stringify(ids));
+  return ids;
+}
+
 /** Each of the visitor's things loads what it needs only when there is something of theirs to look up. */
 async function news(data: Data, told: readonly string[], signal: AbortSignal): Promise<Found[]> {
   const jobs: Promise<Found | undefined>[] = [];
+  jobs.push(
+    myNotes(signal).then(async (mine) => {
+      if (!mine.length) return undefined;
+      const res = await fetch(data.replies, { signal });
+      const row = res.ok ? noteRow(mine, (await res.json()) as Record<string, Reply>, told) : undefined;
+      return row && { ...row, href: `${data.go.note}${row.id}`, paint: words('返事', true) };
+    }),
+  );
   const diary = read(here, NIKKI_KEY);
   if (diary)
     jobs.push(

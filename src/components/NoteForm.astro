@@ -46,6 +46,8 @@ const Box = folded ? 'details' : 'div';
   import { onPage } from '../lib/page-life';
   import { noteTrouble, noteLeft } from '../lib/notes';
   import { VOTER_KEY, newVoterId } from '../lib/predictions';
+  import { parseIds } from '../lib/rusu';
+  import { NOTES_KEY } from '../lib/storage-keys';
   import { safeStorage } from '../lib/solves';
 
   onPage('note-form', (signal) => {
@@ -97,7 +99,11 @@ const Box = folded ? 'details' : 'div';
           if (res.ok) {
             text.value = '';
             paint();
-            said.textContent = '届きました。ありがとうございます';
+            said.textContent = '届きました。返事をつけたら、次に来たときトップページでお知らせします';
+            // Its number, so that the answer finds its way back. Without a list yet, the home page asks for all of them (home-you.ts).
+            const { id } = (await res.json().catch(() => ({}))) as { id?: number };
+            const kept = parseIds(store.getItem(NOTES_KEY));
+            if (id && kept) store.setItem(NOTES_KEY, JSON.stringify([...kept, id].slice(-50)));
           } else if (res.status === 429) said.textContent = 'いまは受けつけられません。時間をおいて、もう一度送ってください';
           else if (res.status === 400) said.textContent = 'この文は送れませんでした。言葉を変えてみてください';
           else said.textContent = '送れませんでした。書いた文は残っています。もう一度押してください';

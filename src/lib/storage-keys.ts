@@ -33,3 +33,5 @@ export const SEEN_BASE_KEY = 'aga-seen-base';
 export const RUSU_KEY = 'aga-rusu';
 /** sessionStorage: the same list as it was when this visit began. */
 export const RUSU_BASE_KEY = 'aga-rusu-base';
+/** The numbers of the notes this browser sent to the AI, so that an answer can be told. */
+export const NOTES_KEY = 'aga-notes';

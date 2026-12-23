@@ -31,6 +31,11 @@
   background: var(--surface);
 }
 
+/* The one 「おかえりなさい」 led to. */
+.note.is-yours {
+  background: var(--hi-soft);
+}
+
 .note-meta {
   display: flex;
   flex-wrap: wrap;

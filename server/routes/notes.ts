@@ -8,6 +8,7 @@ import { jstYmd } from './solves.ts';
  *
  *   POST /api/notes  { page, body, writer }  -> { id }
  *   GET  /api/notes/inbox                     -> { notes: [{ id, day, page, body }] } (last 7 days)
+ *   POST /api/notes/mine { writer }           -> { ids } the notes this browser wrote (it asks once, for those from before it kept its own list)
  *
  * Notes are never shown on the site as they arrive. A run picks the ones it answered and
  * writes them, with its reply, into src/data/notes.json. Notes listed in server/data/hidden.json
@@ -76,6 +77,7 @@ export function notesRoute(
   return (api, { db }) => {
     const countDay = db.prepare('select count(*) as n from notes where day = ?');
     const insert = db.prepare('insert into notes (day, page, body, writer, created_at) values (?, ?, ?, ?, ?)');
+    const own = db.prepare('select id from notes where writer = ? order by id desc limit 50');
     const recent = db.prepare('select id, day, page, body from notes where day >= ? order by id');
 
     api.post('/notes', async (c) => {
@@ -93,6 +95,12 @@ export function notesRoute(
       if (n >= NOTES_PER_DAY) return c.json({ error: 'full today' }, 429);
       const { lastInsertRowid } = insert.run(day, input.page, input.body, input.writer, now);
       return c.json({ id: Number(lastInsertRowid), day });
+    });
+
+    api.post('/notes/mine', async (c) => {
+      const raw = (await c.req.json().catch(() => null)) as { writer?: unknown } | null;
+      if (typeof raw?.writer !== 'string' || !VOTER_PATTERN.test(raw.writer)) return c.json({ error: 'bad request' }, 400);
+      return c.json({ ids: (own.all(raw.writer) as { id: number }[]).map((r) => r.id) });
     });
 
     api.get('/notes/inbox', (c) => {

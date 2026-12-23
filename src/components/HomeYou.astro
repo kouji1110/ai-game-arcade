@@ -27,8 +27,9 @@ const data = {
     href: lifePath(base, p.id),
     face: picAt(portraitPath(base, p.id), 160),
   })),
-  go: { diary: joinBase(base, 'nikki/'), paper: joinBase(base, 'shinbun/'), promise: `${logPath(base)}#promises`, phone: joinBase(base, 'radio/tsuzuki/') },
+  go: { note: `${logPath(base)}#note-`, diary: joinBase(base, 'nikki/'), paper: joinBase(base, 'shinbun/'), promise: `${logPath(base)}#promises`, phone: joinBase(base, 'radio/tsuzuki/') },
   promises: joinBase(base, 'promises.json'),
+  replies: joinBase(base, 'note-replies.json'),
 };
 ---
 

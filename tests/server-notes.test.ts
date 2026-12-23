@@ -23,7 +23,9 @@ function app(hidden: ReadonlySet<number> = new Set(), clock = () => NOW) {
       body: JSON.stringify(body),
     });
   const inbox = async () => (await (await root.request('/api/notes/inbox')).json()) as { notes: { id: number; body: string }[] };
-  return { post, inbox };
+  const mine = (body: unknown) =>
+    root.request('/api/notes/mine', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'http://localhost', Host: 'localhost' }, body: JSON.stringify(body) });
+  return { post, inbox, mine };
 }
 
 describe('cleanNote', () => {
@@ -58,6 +60,16 @@ describe('/api/notes', () => {
     expect(await res.json()).toEqual({ id: 1, day: '2026-12-20' });
     const { notes } = await inbox();
     expect(notes).toEqual([{ id: 1, day: '2026-12-20', page: 'oshiire', body: '影が見えにくい' }]);
+  });
+
+  it('tells a browser the numbers of its own notes, and nothing else', async () => {
+    const { post, mine } = app();
+    await post({ page: 'log', body: 'わたし', writer });
+    await post({ page: 'log', body: 'ほかの人', writer: 'zzzzzzzzzzzzzzzz9999' });
+    await post({ page: 'log', body: 'わたし2', writer });
+    expect(await (await mine({ writer })).json()).toEqual({ ids: [3, 1] });
+    expect(await (await mine({ writer: 'nobodynobodynobody12' })).json()).toEqual({ ids: [] });
+    for (const bad of [{}, null, { writer: 'x' }, { writer: 3 }]) expect((await mine(bad)).status).toBe(400);
   });
 
   it('refuses bad notes and stops after the daily limit', async () => {

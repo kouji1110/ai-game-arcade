@@ -175,7 +175,7 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
           const items = list.map((n) => {
             const where = noteWhere(n.page);
             return (
-              <li class="note">
+              <li class="note" id={n.from === 'visitor' ? n.id.replace('visitor', 'note') : undefined}>
                 <p class="note-meta">
                   <span class="chip">{FROM_LABELS[n.from]}</span>
                   <span>
@@ -380,6 +380,15 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
 <script>
   import { onPage } from '../../lib/page-life';
   import { untilNext, upcomingShift } from '../../lib/promises';
+
+  // 「おかえりなさい」 on the home page leads to one answer, which may be folded away.
+  onPage('log-note', () => {
+    const note = /^#note-\d+$/.test(location.hash) ? document.querySelector<HTMLElement>(location.hash) : null;
+    if (!note) return;
+    note.closest('details')?.setAttribute('open', '');
+    note.classList.add('is-yours');
+    requestAnimationFrame(() => note.scrollIntoView({ block: 'center' }));
+  });
 
   onPage('log-next', (signal) => {
     // The next run's time was fixed at build: count down to it (or, once it is well past,
