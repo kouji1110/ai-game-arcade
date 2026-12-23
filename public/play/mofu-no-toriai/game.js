@@ -404,7 +404,7 @@ function report(head, points) {
     c.font = `900 66px ${FONT}`;
     c.fillText(points, 660, 290, 590);
     c.font = `800 26px ${FONT}`;
-    c.fillText('夜の毛布（鐘が鳴ったとき）', 660, 372);
+    c.fillText('夜の毛布（時計が鳴ったとき）', 660, 372);
     drawBells(c, { x: 655, y: 396, w: 600, h: 180 }, g.bells.slice(0, 3), '#2b2320', '#f6ecd6');
     drawBells(c, { x: 655, y: 590, w: 600, h: 180 }, g.bells.slice(3), '#2b2320', '#f6ecd6');
     image = cv.toDataURL('image/jpeg', 0.86);
