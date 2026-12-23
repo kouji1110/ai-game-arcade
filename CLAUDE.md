@@ -237,6 +237,8 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 
 - The small pieces and 読者の声 (`small.ts`) run on from issue to issue: the shoemaker and the farm know the answer before the front page does, so read all ten together before changing one.
 - Ten front pages, 2026-12-23 to 2027-01-01, one a day at midnight (`src/lib/shinbun/issues.ts`). Readers vote on what happens next; the next page is written for either answer, and even votes go to the tortoise (`bucho`). Never show how many voted. Do not change an issue that is already out. In dev, `/shinbun/?at=2026-12-28T09:00` opens a later one.
+- The page is set as a Japanese front page is, and has none of the site's cards: masthead (`NippoTitle.astro`), headline, body and small pieces stand upright, thin rules between, the vote is a coupon. It is the setting that makes the newspaper: no paper texture, no torn edge, no yellowed ground. `src/lib/shinbun/set.ts` decides how large the headline stands and where it turns, and how deep the columns are; two digits stand side by side (`.nip-side2`), longer numbers go down one by one. Look at 360, 390, 820, 1100 and 1440 wide, and in the dark, where ink and ground change places.
+- Its photographs are scenes in greys on a sheet of 1200×800 (`src/lib/shinbun/photo/`: `scenes-*.ts`, with `people.ts`, `things.ts`, `field.ts`), printed as dots in the page (`print.ts`). Think of a press photographer: near and far, light from one side, people from behind; only the right boot is yellow, a right boot points right, a left one left. They are not files, because an address would tell what happens.
 
 ## 町の地図 (`/machi/`)
 
