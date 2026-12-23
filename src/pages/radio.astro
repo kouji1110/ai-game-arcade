@@ -2,10 +2,12 @@
 import devlogSource from '../../docs/devlog.md?raw';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { parseDevlog } from '../lib/devlog';
-import { bangumiPath, hakoPath, storiesPath, tsuzukiPath } from '../lib/paths';
+import { bangumiPath, coverPath, hakoPath, serialPath, storiesPath } from '../lib/paths';
+import { pic } from '../lib/pic';
 import { BOX_TITLE } from '../lib/radio/box';
 import { CREDITS } from '../lib/radio/cast';
 import { SLOTS_PER_HOUR } from '../lib/radio/schedule';
+import { SERIALS } from '../lib/radio/serials';
 
 /** となり町ラジオ: a station that is always on the air. src/lib/radio/ works the programme out from the clock. */
 const base = import.meta.env.BASE_URL;
@@ -54,13 +56,17 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       <a class="btn" href={hakoPath(base)}>いま聞く</a>
     </div>
 
-    <div class="radio-serial" data-radio-serial hidden>
-      <p>
-        <strong data-radio-serial-name>つづきの電話「上の階がうるさい」</strong>
-        <span data-radio-serial-when></span>
-      </p>
-      <a class="btn" href={tsuzukiPath(base)} data-radio-serial-go>この話のページ</a>
-    </div>
+    {/* One of these is shown: the story that is on, or the newest one. */}
+    {SERIALS.map((s) => (
+      <div class="radio-serial" data-radio-story={s.id} hidden>
+        {s.cover && <img {...pic(coverPath(base, s.cover), 56, 72)} alt="" loading="lazy" width="600" height="900" />}
+        <p>
+          <strong>つづきの電話「{s.title}」</strong>
+          <span></span>
+        </p>
+        <a class="btn" href={serialPath(base, s.page)}>この話のページ</a>
+      </div>
+    ))}
 
     <section class="radio-next" aria-labelledby="radio-next-title">
       <div class="sec-head"><h2 id="radio-next-title">このあとの放送</h2><a class="sec-more" href={bangumiPath(base)}>番組表で1日ぶん見る</a></div>
@@ -94,11 +100,12 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
   import { BOX_FROM } from '../lib/radio/box';
   import { boxMoment, drawBox } from '../lib/radio/draw-box';
   import { drawLive } from '../lib/radio/draw-live';
-  import { drawSerial } from '../lib/radio/draw-serial';
   import { EYES_SHUT, LAP, LIVE_FROM, cmWords, nextLive, walkedBy } from '../lib/radio/live';
   import { SLOT, jst, lineAt, slotNumber, slotOf, type Slot } from '../lib/radio/schedule';
   import { keepRadio, radioNow } from '../lib/radio/set';
-  import { EPISODES, SERIAL_TITLE, SERIAL_FROM, episodeOn, isKnock } from '../lib/radio/serial';
+  import { isKnock, type SerialDraw, type SerialId } from '../lib/radio/serial';
+  import { pictureOf } from '../lib/radio/serial-pictures';
+  import { latestSerial } from '../lib/radio/serials';
   import { Radio } from '../lib/radio/sound';
   import { nameOf } from '../lib/radio/who';
 
@@ -124,6 +131,8 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
     let slot: Slot | undefined;
     let words = '';
     let upNext = '';
+    let band = '';
+    const pictures = new Map<SerialId, SerialDraw>();
     const two = (n: number) => String(n).padStart(2, '0');
     const timeOf = (sec: number) => `${jst(sec).hour}:${two(jst(sec).minute)}`;
 
@@ -152,7 +161,11 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       if (!slot || slotNumber(sec) !== slot.n) {
         slot = slotOf(slotNumber(sec), news);
         programme(slot);
-        upNext = slotOf(slot.n + 1, news).title;
+        const next = slotOf(slot.n + 1, news);
+        upNext = next.title;
+        // The picture of a story comes one corner early, so that it is there when the telephone rings.
+        const story = slot.serial ?? next.serial;
+        if (story && !pictures.has(story)) void pictureOf(story).then((d) => pictures.set(story, d));
       }
       const t = sec - slot.start;
       const line = lineAt(slot, t);
@@ -163,7 +176,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       if (next !== words) {
         words = next;
         setCaption($('words'), next);
-        $('who').textContent = line?.text === EYES_SHUT ? '目をつぶっています' : line ? (isKnock(line.text) ? '電話のむこう' : nameOf(line.voice, slot.kind)) : music ? 'いま作った曲' : '';
+        $('who').textContent = line?.text === EYES_SHUT ? '目をつぶっています' : line ? (isKnock(line.text) ? '電話のむこう' : nameOf(line.voice, slot.kind, slot.serial)) : music ? 'いま作った曲' : '';
       }
       const left = Math.ceil(SLOT - t);
       const wait = music ? `あと${left >= 60 ? `${Math.floor(left / 60)}分` : ''}${left % 60 || left < 60 ? `${left % 60}秒` : ''}で「${upNext}」` : '';
@@ -176,12 +189,19 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
         $('long').dataset.on = '1';
         $('long').textContent = $('long').textContent!.replace('あすから毎日', '毎日');
       }
-      const today = episodeOn(ymd);
-      $('serial-name').textContent = `${today ? '毎時48分は、' : ''}つづきの電話「${SERIAL_TITLE}」`;
-      const story = today ? `きょうは第${today}回。1日1回、1分ほど、${EPISODES.length}回で終わります。` : ymd < SERIAL_FROM ? 'あすの0時から、1日1回、10日で終わる話です。' : '全10回、ぜんぶ聞けます。';
-      if ($('serial-when').textContent !== story) $('serial-when').textContent = story;
-      if (ymd >= SERIAL_FROM) $('serial-go').textContent = 'はじめから聞く';
-      $('serial').hidden = false;
+      const serial = latestSerial(ymd);
+      const today = serial.on(ymd);
+      const story = `${ymd}${serial.id}`;
+      if (story !== band) {
+        band = story;
+        for (const box of root.querySelectorAll<HTMLElement>('[data-radio-story]')) {
+          box.hidden = box.dataset.radioStory !== serial.id;
+          if (box.hidden) continue;
+          box.querySelector('strong')!.textContent = `${today ? '毎時48分は、' : ''}つづきの電話「${serial.title}」`;
+          box.querySelector('span')!.textContent = today ? `きょうは第${today}回。1日1回、1分ほど、${serial.episodes.length}回で終わります。` : ymd < serial.from ? 'あすの0時から、1日1回、10日で終わる話です。' : `全${serial.episodes.length}回、ぜんぶ聞けます。`;
+          if (ymd >= serial.from) box.querySelector('a')!.textContent = 'はじめから聞く';
+        }
+      }
       needle.style.left = `${((sec % 3600) / 3600) * 100}%`;
     };
 
@@ -209,13 +229,14 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       // 30 pictures a second are plenty for a town; one every ten seconds when motion is not wanted.
       if (now - painted < (calm.matches ? 10_000 : 32) || !slot) return;
       painted = now;
-      const { live } = slot;
+      const { live, serial } = slot;
+      const picture = serial && pictures.get(serial);
       if (live && clock() - slot.start < slot.tune.at) drawLive(ctx, canvas.width, canvas.height, clock(), { ...slot, live }, peeking, calm.matches);
-      else if (slot.episode && clock() - slot.start < slot.tune.at) {
+      else if (slot.episode && picture && clock() - slot.start < slot.tune.at) {
         const t = clock() - slot.start;
         const said = slot.lines.findLastIndex((l) => t >= l.at);
         const line = slot.lines[said];
-        drawSerial(ctx, canvas.width, canvas.height, clock(), { n: slot.episode, said, since: line ? t - line.at : 9, ...(line && t < line.at + line.len && { voice: line.voice }) }, calm.matches);
+        picture(ctx, canvas.width, canvas.height, clock(), { n: slot.episode, said, since: line ? t - line.at : 9, ...(line && t < line.at + line.len && { voice: line.voice }) }, calm.matches);
       } else if (slot.part && clock() - slot.start < SLOT - 2) drawBox(ctx, canvas.width, canvas.height, clock(), boxMoment(slot.part, slot.lines, clock() - slot.start), calm.matches);
       else drawTown(ctx, canvas.width, canvas.height, clock(), slot, radio.playing, calm.matches);
     };

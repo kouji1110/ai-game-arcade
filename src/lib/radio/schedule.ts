@@ -7,7 +7,9 @@ import { BOX_TITLE, PARTS, boxPartAt, boxScript } from './box';
 import { CAST, recordedLength, type Actors, type Voice } from './cast';
 import { EYES_SHUT, LIVE_FROM, LIVE_SLOT, liveAt, liveLines, type Live } from './live';
 import { mulberry } from './rng';
-import { EPISODES, KNOCK_EVERY, SERIAL_SLOT, SERIAL_TITLE, episodeOn, episodeScript, isKnock, knocksIn } from './serial';
+import { KASA, herScript, type KasaSky } from './kasa/script';
+import { KNOCK_EVERY, SERIAL_SLOT, isKnock, knocksIn, type SerialId } from './serial';
+import { SERIALS, airing } from './serials';
 import { PIECES, ROADS, TUNE_FORMS, TUNE_THINGS, WEATHER_NOTES, type Corner, type Mood, type Piece } from './town';
 
 export const SLOT = 120;
@@ -44,8 +46,9 @@ export interface Slot {
   tune: Tune;
   /** The tortoise's broadcast, when this slot is one. */
   live?: Live;
-  /** The episode of つづきの電話, when this slot is one. */
+  /** The episode of つづきの電話, when this slot is one, and of which story. */
   episode?: number;
+  serial?: SerialId;
   /** The part of the long programme, when this slot is one. */
   part?: number;
 }
@@ -71,7 +74,7 @@ const HOUR_PLAN: readonly SlotKind[] = [
   'road', 'call', 'notice', 'letter', 'talk', 'notice', 'call', 'road', 'talk', 'letter',
 ];
 const planOf = (ymd: string) =>
-  HOUR_PLAN.map((k, i): SlotKind => (i === LIVE_SLOT && ymd >= LIVE_FROM ? 'live' : i === SERIAL_SLOT && episodeOn(ymd) ? 'serial' : k));
+  HOUR_PLAN.map((k, i): SlotKind => (i === LIVE_SLOT && ymd >= LIVE_FROM ? 'live' : i === SERIAL_SLOT && airing(ymd) ? 'serial' : k));
 /** At night the 当直 talks to whoever is awake, except in this slot. */
 const TALK_AT_NIGHT = 12;
 
@@ -100,10 +103,14 @@ export function jst(sec: number): JstTime {
   };
 }
 
+/** While 「傘を、お返しします」 is told, the town has the weather of its story. */
+const STORY_SKY: Record<KasaSky, Sky> = { clear: 'clear', cloud: 'cloud', snow: 'snow', wind: 'wind', sleet: 'snow' };
 /** The town's sky, one for every three hours. */
 export function skyAt(sec: number): Sky {
   const block = Math.floor((sec + JST) / (3 * HOUR));
-  const { month } = jst(sec);
+  const { month, ymd } = jst(sec);
+  const told = KASA.on(ymd);
+  if (told) return STORY_SKY[KASA.episodes[told - 1].sky];
   const winter = month === 12 || month <= 2;
   const r = mulberry(block * 7919)();
   if (r < 0.36) return 'clear';
@@ -253,16 +260,16 @@ export function slotOf(n: number, news: readonly string[] = [], pieces: readonly
   let title = '';
   let texts: string[];
   let live: Live | undefined;
-  let episode = 0;
+  let today: ReturnType<typeof airing>;
   if (kind === 'weather') {
     texts = weatherLines(start, k, i === 0);
   } else if (kind === 'live') {
     live = liveAt(start - i * SLOT, skyAt(start));
     texts = [...live.script];
   } else if (kind === 'serial') {
-    episode = episodeOn(ymd);
-    title = `${SERIAL_TITLE}（${episode}）`;
-    texts = episodeScript(episode);
+    today = airing(ymd)!;
+    title = `${today.serial.title}（${today.n}）`;
+    texts = today.serial.script(today.n);
   } else if (kind === 'box') {
     title = `${BOX_TITLE}（${part}）`;
     texts = boxScript(part);
@@ -298,7 +305,7 @@ export function slotOf(n: number, news: readonly string[] = [], pieces: readonly
     lines,
     tune: { title: name, at, len: SLOT - GAP - at, mood, seed: n },
     ...(live && { live }),
-    ...(episode && { episode }),
+    ...(today && { episode: today.n, serial: today.serial.id }),
     ...(part && { part }),
   };
 }
@@ -339,7 +346,8 @@ export function everyLine(): Pick<Line, 'voice' | 'text'>[] {
   const raw = [
     ...PIECES.flatMap(scriptOf),
     ...liveLines(),
-    ...EPISODES.flatMap((_, i) => episodeScript(i + 1)),
+    ...SERIALS.flatMap((s) => s.episodes.flatMap((_, i) => s.script(i + 1))),
+    ...KASA.episodes.flatMap((_, i) => herScript(i + 1)),
     ...PARTS.flatMap((_, i) => boxScript(i + 1)),
     ...ROADS.flatMap((r) => split(r.lines).map((l) => `road: ${l}`)),
     LETTER_IN, ROAD_IN, ROAD_OUT, WEATHER_AGAIN, WEATHER_IN, WEATHER_OUT, ...NEWS_IN, NO_NEWS,

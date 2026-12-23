@@ -4,7 +4,7 @@ import { STROKES, daysToEve, parseState } from '../lib/kane';
 import { NIKKI_KEY, parseBook, platformDay, waiting } from '../lib/nikki';
 import { drawTown } from '../lib/radio/draw';
 import { jst, slotNumber, slotOf } from '../lib/radio/schedule';
-import { SERIAL_TITLE, episodeOn } from '../lib/radio/serial';
+import { airing } from '../lib/radio/serials';
 import { SHINBUN_KEY, closesAt, dayOf, newest, parseMine } from '../lib/shinbun';
 import { drawIssue } from '../lib/shinbun/draw';
 import { ISSUES } from '../lib/shinbun/issues';
@@ -22,8 +22,8 @@ export function fillToday(signal: AbortSignal): void {
   if (radio) {
     const sec = Date.now() / 1000;
     const now = slotOf(slotNumber(sec));
-    const episode = episodeOn(jst(sec).ymd);
-    put(radio, now.title === now.corner ? now.corner : now.title, episode ? `毎時48分は「${SERIAL_TITLE}」第${episode}回` : '放送中。だれが聞いても、同じ話');
+    const story = airing(jst(sec).ymd);
+    put(radio, now.title === now.corner ? now.corner : now.title, story ? `毎時48分は「${story.serial.title}」第${story.n}回` : '放送中。だれが聞いても、同じ話');
     const canvas = radio.querySelector<HTMLCanvasElement>('[data-td-town]')!;
     const ctx = canvas.getContext('2d');
     if (ctx) drawTown(ctx, canvas.width, canvas.height, sec, now, false, true);

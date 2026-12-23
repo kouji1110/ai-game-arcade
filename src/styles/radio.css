@@ -315,3 +315,19 @@
   font-size: var(--fs-lg);
   font-weight: 800;
 }
+
+.radio-serial[hidden] {
+  display: none;
+}
+
+/* A cover stands beside the words on a phone too. */
+.radio-serial img + p {
+  flex-basis: 12em;
+}
+
+.radio-serial img {
+  flex: none;
+  width: 56px;
+  height: auto;
+  border-radius: 6px;
+}

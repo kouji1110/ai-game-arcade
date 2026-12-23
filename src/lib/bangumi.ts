@@ -14,7 +14,8 @@ import { BOX_FROM, BOX_HOURS, BOX_SLOT, BOX_TITLE, PARTS } from './radio/box';
 import { LIVE_FROM, LIVE_SLOT, liveAt } from './radio/live';
 import { mulberry } from './radio/rng';
 import { SLOTS_PER_HOUR, skyAt, slotNumber, slotOf, type Sky } from './radio/schedule';
-import { EPISODES, SERIAL_SLOT, SERIAL_TITLE, episodeOn } from './radio/serial';
+import { SERIAL_SLOT } from './radio/serial';
+import { airing } from './radio/serials';
 import { DAYS, FIRST_DAY } from './shinbun';
 
 export { icsOf };
@@ -128,14 +129,17 @@ export function showsOf(ymd: string, guide: Guide): Show[] {
     });
   }
 
-  const episode = episodeOn(ymd);
-  if (episode)
+  const story = airing(ymd);
+  if (story) {
+    const { serial, n } = story;
+    const last = serial.episodes.length;
     for (let h = 0; h < 24; h++)
       out.push({
-        min: at(h, SERIAL_SLOT * 2), len: 2, ch: 'radio', title: `つづきの電話「${SERIAL_TITLE}」第${episode}回`, href: `${base}radio/tsuzuki/`,
-        note: episode === 1 ? '10日間の電話の話。1日1回ぶん、毎時48分に' : episode === EPISODES.length ? '10日つづいた電話が、終わる' : `全${EPISODES.length}回。前の回は、いつでも聞ける`,
-        mark: episode === 1 ? '新' : episode === EPISODES.length ? '終' : undefined, pick: true, hourly: true, again: 'つづきの電話',
+        min: at(h, SERIAL_SLOT * 2), len: 2, ch: 'radio', title: `つづきの電話「${serial.title}」第${n}回`, href: `${base}radio/${serial.page}/`,
+        note: n === 1 ? '10日間の電話の話。1日1回ぶん、毎時48分に' : n === last ? '10日つづいた電話が、終わる' : `全${last}回。前の回は、いつでも聞ける`,
+        mark: n === 1 ? '新' : n === last ? '終' : undefined, pick: true, hourly: true, again: 'つづきの電話',
       });
+  }
 
   if (ymd >= BOX_FROM)
     for (const h of BOX_HOURS)

@@ -1,0 +1,320 @@
+---
+import { coverPath, radioPath, serialPath } from '../lib/paths';
+import { pic } from '../lib/pic';
+import { jst } from '../lib/radio/schedule';
+import type { SerialId } from '../lib/radio/serial';
+import { SERIALS, serialById } from '../lib/radio/serials';
+
+/** The page of one story of つづきの電話: the episodes that are out can be heard again here. */
+interface Props {
+  id: SerialId;
+  /** Said under the title, and for the picture. Neither may tell what happens. */
+  lead: string;
+  view: string;
+  voices: string;
+}
+const { id, lead, view, voices } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const serial = serialById(id);
+const days = serial.episodes.map((_, i) => jst(serial.opensAt(i + 1)));
+const at = SERIALS.indexOf(serial);
+const others = [
+  { serial: SERIALS[at - 1], kicker: '前の話' },
+  { serial: SERIALS[at + 1], kicker: '次の話' },
+].filter((o) => o.serial);
+---
+
+<article class="tsuzuki" data-tsuzuki={id}>
+  <p class="back"><a href={radioPath(base)}>← ラジオ</a></p>
+  <header class="radio-head">
+    <h1>{serial.title}</h1>
+    <p>{lead}</p>
+  </header>
+  <noscript><p>この話を聞くには JavaScript が必要です。</p></noscript>
+  <nav class="tsu-days" aria-label="回をえらぶ">
+    {days.map((d, i) => (
+      <button type="button" data-tsu-day={i + 1} disabled><span class="num">{i + 1}</span><small>{d.month}/{d.date}</small></button>
+    ))}
+  </nav>
+  <div class="radio-set">
+    <div class="radio-view">
+      <canvas data-tsu-canvas role="img" aria-label={view}></canvas>
+      {serial.cover && <div class="tsu-cover" data-tsu-cover hidden><img {...pic(coverPath(base, serial.cover), 260, 340)} alt={`「${serial.title}」の表紙`} width="600" height="900" /></div>}
+    </div>
+    <div class="radio-say">
+      <p class="radio-corner"><span data-tsu-no></span></p>
+      <p class="radio-line"><span class="radio-who" data-tsu-who></span><span data-tsu-words></span></p>
+      <div class="radio-keys">
+        <button type="button" class="btn btn-hi" data-tsu-play hidden>聞く</button>
+        <button type="button" class="btn tsu-again" data-tsu-next hidden>次の回へ</button>
+      </div>
+      <p class="radio-hint" data-tsu-hint></p>
+    </div>
+  </div>
+  {serial.again && <div class="tsu-turn" data-tsu-turn hidden><button type="button" class="btn" data-tsu-way></button><p data-tsu-note></p></div>}
+  <details class="tsu-text" data-tsu-text hidden>
+    <summary>この回を文字で読む</summary>
+    <dl data-tsu-lines></dl>
+  </details>
+  {others.map(({ serial: other, kicker }) => (
+    <a class="tsu-other" href={serialPath(base, other.page)} data-tsu-from={other.from} hidden={other.from > serial.from}>
+      {other.cover && <img {...pic(coverPath(base, other.cover), 72, 96)} alt="" loading="lazy" width="600" height="900" />}
+      <span><small>つづきの電話・{kicker}</small><strong>{other.title}</strong></span>
+    </a>
+  ))}
+  <p class="tsu-foot">ラジオでは、その日の回を毎時48分に流しています。声は VOICEVOX（{voices}）です。</p>
+</article>
+
+<script>
+  import { setCaption } from '../lib/film/caption';
+  import { onPage } from '../lib/page-life';
+  import { EpisodePlayer } from '../lib/radio/episode';
+  import { jst, layLines } from '../lib/radio/schedule';
+  import { isKnock, startAt, type SerialDraw, type SerialId, type SerialMoment } from '../lib/radio/serial';
+  import { pictureOf } from '../lib/radio/serial-pictures';
+  import { serialById } from '../lib/radio/serials';
+  import { radioNow } from '../lib/radio/set';
+  import { nameOf } from '../lib/radio/who';
+
+  onPage('tsuzuki', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-tsuzuki]');
+    const $ = <T extends HTMLElement>(name: string) => root!.querySelector<T>(`[data-tsu-${name}]`)!;
+    const canvas = root?.querySelector<HTMLCanvasElement>('[data-tsu-canvas]');
+    const ctx = canvas?.getContext('2d');
+    if (!root || !canvas || !ctx) return;
+    const id = root.dataset.tsuzuki as SerialId;
+    const serial = serialById(id);
+    const { episodes, again } = serial;
+    // In dev only, /radio/tsuzuki/?at=2026-12-30T09:00 opens a later day.
+    const asked = import.meta.env.DEV ? Date.parse(`${new URLSearchParams(location.search).get('at')}:00+09:00`) : NaN;
+    const shift = Number.isFinite(asked) ? asked / 1000 - Date.now() / 1000 : 0;
+    const clock = () => Date.now() / 1000 + shift;
+    const play = $<HTMLButtonElement>('play');
+    const next = $<HTMLButtonElement>('next');
+    const text = $<HTMLDetailsElement>('text');
+    const nav = root.querySelector<HTMLElement>('.tsu-days')!;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-tsu-day]')];
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    let out = 0;
+    let n = 0;
+    let player: EpisodePlayer | undefined;
+    let ended = false;
+    let shown = '';
+    /** The other way through the story is on: every episode in `again.order`, without a stop. */
+    let round = false;
+    /** One sound output for all of them: an iPhone asks for a new tap otherwise. */
+    let ac: AudioContext | undefined;
+    let draw: SerialDraw | undefined;
+    void pictureOf(id).then((d) => {
+      draw = d;
+      painted = 0;
+    });
+
+    const heard = () => {
+      try {
+        return localStorage.getItem(serial.key);
+      } catch {
+        return null;
+      }
+    };
+    const remember = () => {
+      try {
+        if (n > Number(heard())) localStorage.setItem(serial.key, String(n));
+      } catch {
+        // Private windows: the page opens at the first episode again.
+      }
+    };
+    const scriptOf = (i: number) => (round && again ? again.script(i) : serial.script(i));
+    /** The episode after this one, the way we are going. */
+    const after = () => (round && again ? again.order[again.order.indexOf(n) + 1] : n < out ? n + 1 : undefined);
+    const dayWords = (i: number) => {
+      const d = jst(serial.opensAt(i));
+      const today = jst(clock()).day;
+      return `${d.day === today + 1 ? 'あす' : d.day === today + 2 ? 'あさって' : `${d.month}月${d.date}日`}の0時`;
+    };
+    const say = (who: string, words: string) => {
+      if (shown === who + words) return;
+      shown = who + words;
+      $('who').textContent = who;
+      setCaption($('words'), words);
+    };
+    const keys = () => {
+      play.hidden = !n;
+      play.textContent = player?.playing ? '止める' : ended ? 'もう一度聞く' : player && player.t > 0 ? '続きを聞く' : round && again ? `${again.day(n)}日目から聞く` : 'この回を聞く';
+      next.hidden = round || !(ended && n < out);
+      $('hint').textContent = !n
+        ? '1回は1分ほど。出た回は、いつでも聞けます。'
+        : ended && !round && n === out && n < episodes.length
+          ? `第${n + 1}回は、${dayWords(n + 1)}に出ます。`
+          : '音が出せないときは、下の「文字で読む」をどうぞ。';
+      if (again) {
+        const all = out === episodes.length;
+        const ready = Number(heard()) >= episodes.length;
+        $('turn').hidden = !all;
+        // Only now: nothing on the page says it before.
+        if (all) {
+          $('way').textContent = round ? again.back : again.go;
+          $('note').textContent = round || ready ? again.note : `${again.note}さきに、もとの順でどうぞ。`;
+          $('turn').classList.toggle('is-ready', ready && !round);
+        }
+      }
+    };
+    const open = (i: number) => {
+      player?.close();
+      n = i;
+      player = i ? new EpisodePlayer(scriptOf(i), round ? ac : undefined) : undefined;
+      ended = false;
+      buttons.forEach((b) => (Number(b.dataset.tsuDay) === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+      const d = jst(serial.opensAt(i || 1));
+      $('no').textContent = !i ? 'まもなく' : round && again ? `${again.day(i)}日目　${d.month}月${d.date}日` : `第${i}回　${episodes[i - 1].name}`;
+      say(i ? '' : 'つづきの電話', !i ? `第1回は、${dayWords(1)}に出ます。` : round ? '' : `「${serial.title}」${i === 1 ? 'のはじまりです。' : 'のつづきです。'}`);
+      root.querySelector<HTMLElement>('[data-tsu-cover]')?.toggleAttribute('hidden', !!i);
+      text.hidden = !i;
+      if (!round) text.open = false;
+      if (i) {
+        $('lines').replaceChildren(
+          ...layLines(scriptOf(i)).flatMap((l) => {
+            const who = Object.assign(document.createElement('dt'), { textContent: isKnock(l.text) ? '' : nameOf(l.voice, 'serial', id) });
+            const words = Object.assign(document.createElement('dd'), { textContent: l.text });
+            return [who, words];
+          }),
+        );
+      }
+      keys();
+    };
+    const newDay = () => {
+      const now = serial.out(clock());
+      const { ymd } = jst(clock());
+      // The next story is named once this one is over: the day before it begins.
+      root.querySelectorAll<HTMLElement>('[data-tsu-from]').forEach((a) => (a.hidden = Date.parse(a.dataset.tsuFrom!) - Date.parse(ymd) > 86_400_000));
+      if (now === out && n + out > 0) return;
+      const first = out === 0;
+      out = now;
+      buttons.forEach((b) => (b.disabled = Number(b.dataset.tsuDay) > out));
+      if (first) open(startAt(heard(), out));
+      else keys();
+    };
+
+    let busy = false;
+    const start = async () => {
+      if (!player || busy) return;
+      busy = true;
+      play.textContent = '声を取りよせています';
+      const mine = player;
+      await mine.play();
+      busy = false;
+      if (signal.aborted) return mine.close();
+      keys();
+    };
+    /** Inside a tap: the one sound output for a whole round. */
+    const wake = () => {
+      radioNow()?.stop();
+      if (!round) return;
+      try {
+        ac ??= new AudioContext();
+        void ac.resume();
+      } catch {
+        // No sound here: the words still run.
+      }
+    };
+    play.addEventListener('click', () => {
+      if (!player || busy) return;
+      if (player.playing) {
+        player.pause();
+        keys();
+        return;
+      }
+      const fresh = round && !ac;
+      wake();
+      if (ended) open(round ? again!.order[0] : n);
+      else if (fresh) open(n);
+      void start();
+    });
+    next.addEventListener('click', () => {
+      open(n + 1);
+      play.click();
+    });
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        const on = round && player?.playing;
+        if (busy) return;
+        open(Number(b.dataset.tsuDay));
+        if (on) void start();
+      }),
+    );
+    if (again)
+      $('way').addEventListener('click', () => {
+        if (busy) return;
+        round = !round;
+        const order = round ? again.order : episodes.map((_, i) => i + 1);
+        const byDay = new Map(buttons.map((b) => [Number(b.dataset.tsuDay), b]));
+        nav.replaceChildren(...order.map((i) => byDay.get(i)!));
+        for (const [i, b] of byDay) b.querySelector('.num')!.textContent = String(round ? again.day(i) : i);
+        root.classList.toggle('is-round', round);
+        if (round) wake();
+        open(order[0]);
+        root.querySelector('.radio-set')?.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
+        if (round) void start();
+      });
+
+    // On a slow device the picture takes a third of the time at most, and none while it is out of sight.
+    let seen = true;
+    let rest = 32;
+    const sight = new IntersectionObserver(([e]) => (seen = e.isIntersecting));
+    sight.observe(canvas);
+    let frame = 0;
+    let painted = 0;
+    const paint = (now: number) => {
+      frame = requestAnimationFrame(paint);
+      if (!draw || now - painted < (calm.matches && !player?.playing ? 2000 : player?.playing ? rest : Math.max(60, rest))) return;
+      painted = now;
+      let m: SerialMoment = { n: n || 1, said: -1, since: 9 };
+      if (player && ended) m = { n, said: serial.told(n).length + 1, since: 9 };
+      else if (player) {
+        const t = player.t;
+        const said = player.lines.findLastIndex((l) => t >= l.at);
+        const line = player.lines[said];
+        if (line) {
+          const talking = t < line.at + line.len;
+          m = { n, said, since: t - line.at, ...(talking && player.playing && { voice: line.voice }) };
+          say(isKnock(line.text) ? '' : nameOf(line.voice, 'serial', id), line.text);
+        }
+        if (player.playing && t >= player.length) {
+          const then = round ? after() : undefined;
+          if (then) {
+            open(then);
+            void start();
+          } else {
+            player.close();
+            ended = true;
+            if (!round) remember();
+            keys();
+          }
+        }
+      }
+      if (!seen) return;
+      const began = performance.now();
+      draw(ctx, canvas.width, canvas.height, clock(), m, calm.matches);
+      rest = Math.max(32, Math.min(200, (performance.now() - began) * 3));
+    };
+    const watch = new ResizeObserver(() => {
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      canvas.width = Math.round(canvas.clientWidth * dpr);
+      canvas.height = Math.round(canvas.clientHeight * dpr);
+      painted = 0;
+    });
+    watch.observe(canvas);
+    const timer = window.setInterval(newDay, 5000);
+    signal.addEventListener('abort', () => {
+      window.clearInterval(timer);
+      cancelAnimationFrame(frame);
+      watch.disconnect();
+      sight.disconnect();
+      player?.close();
+      void ac?.close();
+    });
+    newDay();
+    if (!out) open(0);
+    frame = requestAnimationFrame(paint);
+  });
+</script>

@@ -24,6 +24,8 @@ export const LIFE_SHIORI_KEY = 'aga-lives';
 export const HOURS_KEY = 'aga-hours';
 export const BOX_KEY = 'aga-hako';
 export const HEARD_KEY = 'aga-tsuzuki';
+/** The same for 「傘を、お返しします」. */
+export const KASA_KEY = 'aga-kasa';
 export const VOTER_KEY = 'aga-voter';
 export const VOTES_KEY = 'aga-votes';
 export const SEEN_KEY = 'aga-seen';

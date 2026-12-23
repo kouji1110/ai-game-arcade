@@ -24,6 +24,7 @@ describe('siteStorage', () => {
       'aga-uso',
       'aga-film',
       'aga-tsuzuki',
+      'aga-kasa',
       'aga-hako',
     ];
     expect(siteStorage(keys, slugs)).toEqual({
@@ -31,7 +32,7 @@ describe('siteStorage', () => {
       saves: ['poi-ichimai:v1', 'sekken-suberi-v1', 'star-catcher:best'],
       tools: ['tool:koe-no-jikan:draft'],
       votes: ['aga-voter', 'aga-votes'],
-      reader: ['aga-film', 'aga-hako', 'aga-hours', 'aga-lives', 'aga-reader', 'aga-seen', 'aga-shiori', 'aga-textsize', 'aga-tsuzuki', 'aga-uso'],
+      reader: ['aga-film', 'aga-hako', 'aga-hours', 'aga-kasa', 'aga-lives', 'aga-reader', 'aga-seen', 'aga-shiori', 'aga-textsize', 'aga-tsuzuki', 'aga-uso'],
     });
   });
 

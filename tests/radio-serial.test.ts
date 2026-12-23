@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { drawSerial } from '../src/lib/radio/draw-serial';
 import { SLOTS_PER_HOUR, jst, slotNumber, slotOf, whoSays } from '../src/lib/radio/schedule';
-import { EPISODES, SERIAL_SLOT, SERIAL_TITLE, episodeOn, episodeScript, episodesOut, isKnock, opensAt, sceneAt, startAt } from '../src/lib/radio/serial';
+import { SERIAL_SLOT, isKnock, startAt } from '../src/lib/radio/serial';
+import { UE, sceneAt } from '../src/lib/radio/ue';
 import { nameOf } from '../src/lib/radio/who';
 
 const at = (iso: string) => Date.parse(`${iso}+09:00`) / 1000;
+const { episodes: EPISODES, title: SERIAL_TITLE, on: episodeOn, out: episodesOut, opensAt, script: episodeScript } = UE;
 const all = EPISODES.map((_, i) => i + 1);
 
 describe('つづきの電話', () => {

@@ -3,7 +3,7 @@ import { currentStreak, dailyKey, parseDays } from '../lib/daily';
 import { LIFE_SHIORI_KEY, parseLifeShiori } from '../lib/life-shiori';
 import { VOTES_KEY, parseVotes } from '../lib/predictions';
 import { MOST, RUSU_BASE_KEY, RUSU_KEY, addTold, diaryRow, noteRow, paperRow, parseIds, parseTold, phoneRow, promiseRow, type Reply, type Row, type Settled } from '../lib/rusu';
-import { HEARD_KEY, NIKKI_KEY, NOTES_KEY, SHINBUN_KEY, VOTER_KEY } from '../lib/storage-keys';
+import { HEARD_KEY, KASA_KEY, NIKKI_KEY, NOTES_KEY, SHINBUN_KEY, VOTER_KEY } from '../lib/storage-keys';
 import { YOU_HIDE_KEY, anyDays, lastWeek, lifeToRead, runWords, type LifeInfo } from '../lib/streak';
 
 interface Data {
@@ -90,12 +90,15 @@ async function news(data: Data, told: readonly string[], signal: AbortSignal): P
           return row && { ...row, href: data.go.promise, paint: words(row.more.includes('当たり') ? '当たり' : row.more.includes('はずれ') ? 'はずれ' : '結果', row.more.includes('当たり')) };
         }),
     );
-  const heard = read(here, HEARD_KEY);
-  if (heard)
+  if (read(here, HEARD_KEY) || read(here, KASA_KEY))
     jobs.push(
-      import('../lib/radio/serial').then(({ SERIAL_TITLE, episodesOut }) => {
-        const row = phoneRow(heard, episodesOut(Date.now() / 1000), SERIAL_TITLE);
-        return row && { ...row, href: data.go.phone, paint: words(`第${Number(heard) + 1}回`) };
+      import('../lib/radio/serials').then(({ SERIALS }) => {
+        for (const s of SERIALS.toReversed()) {
+          const heard = read(here, s.key);
+          const row = phoneRow(heard, s.out(Date.now() / 1000), s.title);
+          if (row) return { ...row, href: `${data.go.phone}${s.page}/`, paint: words(`第${Number(heard) + 1}回`) };
+        }
+        return undefined;
       }),
     );
   const life = lifeToRead(parseLifeShiori(read(here, LIFE_SHIORI_KEY)), new Map(data.lives.map((l) => [l.slug, l])));

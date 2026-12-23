@@ -28,6 +28,9 @@ describe('番組表', () => {
     expect(titles('2026-12-23').some((t) => t.startsWith('つづきの電話'))).toBe(false);
     expect(marked('2026-12-24', 'つづきの電話')).toBe('新');
     expect(marked('2027-01-02', 'つづきの電話')).toBe('終');
+    expect(titles('2027-01-03').some((t) => t.startsWith('つづきの電話'))).toBe(false);
+    expect(showsOf('2027-01-04', guide).find((s) => s.title.startsWith('つづきの電話'))).toMatchObject({ mark: '新', href: '/radio/kasa/', title: 'つづきの電話「傘を、お返しします」第1回' });
+    expect(marked('2027-01-13', 'つづきの電話')).toBe('終');
     expect(marked('2027-01-01', '日報')).toBe('終');
     expect(titles('2027-01-02').some((t) => t.includes('日報'))).toBe(false);
     expect(titles('2026-12-31')).toContain('みんなでつく除夜の鐘');

@@ -1,0 +1,62 @@
+<!-- 傘を、お返しします（ラジオのつづきの電話）: 受話器が、傘。のびた線の先が、持ち手になっている。雨は、その下にだけ降らない -->
+<style>
+body{background:#f4a9bb}
+svg{position:absolute;inset:0}
+</style>
+<svg width="600" height="900" viewBox="0 0 600 900">
+  <defs>
+    <filter id="g" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .93  0 0 0 0 .94  0 0 0 2.2 -1.35"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="e" filterUnits="userSpaceOnUse" x="-20" y="-20" width="640" height="940"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/></filter>
+  </defs>
+  <g id="rain" stroke="#fffaf3" stroke-width="5" stroke-linecap="round" filter="url(#e)"></g>
+  <g filter="url(#e)">
+    <!-- 受話器 -->
+    <path d="M300 92q7 0 8 14l4 34h-24l4-34q1-14 8-14z" fill="#221c2c"/>
+    <path d="M38 338C40 214 158 128 300 128S560 214 562 338L562 366H424C424 300 372 262 300 262S176 300 176 366H38Z" fill="#221c2c"/>
+    <path d="M28 350h158q9 0 9 9v20q0 24-24 24H43q-24 0-24-24v-20q0-9 9-9zM414 350h158q9 0 9 9v20q0 24-24 24H429q-24 0-24-24v-20q0-9 9-9z" fill="#221c2c"/>
+    <path d="M78 306C98 226 178 170 288 163" fill="none" stroke="#fffaf3" stroke-width="13" stroke-linecap="round"/>
+    <path d="M318 163q14 1 25 3" fill="none" stroke="#fffaf3" stroke-width="13" stroke-linecap="round"/>
+    <g fill="#f4a9bb"><circle cx="62" cy="385" r="4.5"/><circle cx="84" cy="385" r="4.5"/><circle cx="107" cy="385" r="4.5"/><circle cx="130" cy="385" r="4.5"/><circle cx="152" cy="385" r="4.5"/><circle cx="448" cy="385" r="4.5"/><circle cx="470" cy="385" r="4.5"/><circle cx="493" cy="385" r="4.5"/><circle cx="516" cy="385" r="4.5"/><circle cx="538" cy="385" r="4.5"/></g>
+    <!-- 線 -->
+    <path id="cord" fill="none" stroke="#221c2c" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g font-family="'Zen Antique'" fill="#221c2c" stroke="#221c2c" stroke-width="3.6" stroke-linejoin="round" style="writing-mode:vertical-rl">
+    <text x="492" y="424" font-size="138">傘を、</text>
+    <text x="196" y="428" font-size="116">お返し</text>
+    <text x="82" y="500" font-size="116">します</text>
+  </g>
+  <rect width="600" height="900" fill="#fff" filter="url(#g)" opacity=".55"/>
+</svg>
+<script>
+  // コイルの線: まっすぐ下りて、最後だけ、かさの持ち手の形に曲がる
+  const at = (s) => {
+    const straight = 446;
+    if (s < straight) return [300, 262 + s, 0];
+    const r = 54;
+    const a = Math.min((s - straight) / r, 3.5);
+    return [300 + r - r * Math.cos(a), 262 + straight + r * Math.sin(a), a];
+  };
+  let d = '';
+  const end = 446 + 54 * 3.2;
+  for (let s = 0; s <= end; s += 1.2) {
+    const [x, y, a] = at(s);
+    const wide = 25 * Math.min(1, s / 34, 1);
+    const turn = s / 4.35;
+    const [u, v] = [Math.sin(turn) * wide, Math.cos(turn) * 8];
+    d += `${d ? 'L' : 'M'}${(x + u * Math.cos(a) + v * Math.sin(a)).toFixed(1)} ${(y - u * Math.sin(a) + v * Math.cos(a)).toFixed(1)}`;
+  }
+  document.getElementById('cord').setAttribute('d', d);
+  // 雨: 受話器にあたって止まる。下には降らない
+  let seed = 11;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  let rain = '';
+  const roof = (x) => (x < 14 || x > 586 ? 960 : 338 - Math.sqrt(Math.max(0, 1 - ((x - 300) / 270) ** 2)) * 216);
+  for (let x = -40; x < 640; x += 17)
+    for (let y = -40 + rnd() * 90; y < 900; y += 74 + rnd() * 70) {
+      const len = 30 + rnd() * 34;
+      const px = x + rnd() * 8;
+      const foot = roof(px - len * 0.1) - 16;
+      if (y + len < foot) rain += `<path d="M${px.toFixed(1)} ${y.toFixed(1)}l${(-len * 0.1).toFixed(1)} ${len.toFixed(1)}"/>`;
+    }
+  document.getElementById('rain').innerHTML = rain;
+</script>

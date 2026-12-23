@@ -42,6 +42,11 @@
   display: none;
 }
 
+/* Below the header when the page goes to it by itself. */
+.tsuzuki .radio-set {
+  scroll-margin-top: 124px;
+}
+
 .tsu-again {
   background: #2a2c36;
   color: #ffffff;
@@ -89,6 +94,29 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
+  /* On a phone the picture and its button come first, and the days under them. */
+  .tsuzuki[data-tsuzuki] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tsuzuki[data-tsuzuki] > :is(.tsu-turn, .tsu-text, .tsu-other, .tsu-foot) {
+    order: 2;
+  }
+
+  .tsuzuki[data-tsuzuki] > .tsu-days {
+    order: 1;
+    margin: 12px 0 0;
+  }
+
+  .tsuzuki[data-tsuzuki] .radio-keys {
+    order: -1;
+  }
+
+  .tsuzuki[data-tsuzuki] .radio-hint {
+    order: 3;
+  }
+
   .tsu-text dl {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
@@ -97,4 +125,88 @@
   .tsu-text dd {
     margin: 0 0 12px;
   }
+}
+
+/* Before its first day a story shows its cover. */
+.tsu-cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #24262e;
+}
+
+.tsu-cover img {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  min-height: 0;
+  border-radius: 6px;
+  object-fit: contain;
+}
+
+/* The other way through a story, once all of it is out. */
+.tsu-turn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  margin: 12px 0 0;
+  padding: 16px 20px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.tsu-turn.is-ready {
+  background: var(--hi-soft);
+}
+
+.tsu-turn p {
+  flex: 1 1 16em;
+  margin: 0;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+/* The story before, the story after. */
+.tsu-other {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 20px 0 0;
+  padding: 16px 20px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.tsu-other:hover {
+  background: var(--surface-2);
+}
+
+.tsu-other img {
+  flex: none;
+  width: 72px;
+  height: auto;
+  border-radius: 6px;
+}
+
+.tsu-other small,
+.tsu-other strong {
+  display: block;
+}
+
+.tsu-other small {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.tsu-other strong {
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  word-break: auto-phrase;
+  --ph: 1;
 }

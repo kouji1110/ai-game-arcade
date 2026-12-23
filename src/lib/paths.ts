@@ -178,9 +178,9 @@ export function radioPath(base: string): string {
   return joinBase(base, 'radio/');
 }
 
-/** つづきの電話, the radio's story in episodes. */
-export function tsuzukiPath(base: string): string {
-  return joinBase(base, 'radio/tsuzuki/');
+/** つづきの電話, the radio's stories in episodes: `page` of the story (src/lib/radio/serials.ts). */
+export function serialPath(base: string, page: string): string {
+  return joinBase(base, `radio/${page}/`);
 }
 
 /** The radio's long programme, fifty letters read from the top of the pile. */

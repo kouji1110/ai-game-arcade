@@ -50,6 +50,7 @@ const all = [
   '/nikki/',
   '/radio/',
   '/radio/tsuzuki/',
+  '/radio/kasa/',
   '/radio/hako/',
   '/log/',
   '/log/mistakes/',
@@ -86,6 +87,9 @@ const mysteryCard = (d) => `<style>${base}
   .kind{padding:8px 22px;border-radius:99px;background:#ffe500;font-size:27px;font-weight:800} .how{margin-top:14px;font-size:29px;font-weight:800}
   .say{margin-top:30px;font-size:${[...d.say].length > 44 ? 34 : 38}px;font-weight:800;line-height:1.6} .site{margin-top:auto}
 </style><img src="${d.pic}" data-tint><div class="card"><p class="kind">${esc(d.kind)}</p><p class="how">${esc(d.how)}</p><p class="say">${words(d.say)}</p>${mark}</div>`;
+
+/** A story of つづきの電話 that has a cover: the cover, and how it is heard. */
+const serialCard = (d) => mysteryCard({ kind: 'ラジオの、つづきの電話', how: '1日1回、1分ほど。10日で終わります', say: `${d.description.split('。')[0]}。`, pic: jpg('covers/kasa.jpg') }).replaceAll('473px', '420px');
 
 /** All of them in a row, each poster whole. */
 const mysteriesCard = (d) => `<style>${base}
@@ -175,7 +179,8 @@ for (const path of paths) {
       ? ['うそさがし', 'ひとりで・約10分', d.description.split('ひとりで読んで')[0]]
       : ['マーダーミステリー', `${how[0].replace('人数', '')}で・${how[2].replace('時間', '')}`, d.hook];
     html = mysteryCard({ kind, how: line, say, pic: jpg(`covers/mysteries/${path.split('/').at(-2)}.jpg`) });
-  } else if (path === '/log/mistakes/') html = logCard({ head: 'AIが、<mark>自分のまちがい</mark>を<br>証拠つきで公開中。', items: [94, 130, 150].map((turn) => mistakes[turn].what) });
+  } else if (path === '/radio/kasa/') html = serialCard(d);
+  else if (path === '/log/mistakes/') html = logCard({ head: 'AIが、<mark>自分のまちがい</mark>を<br>証拠つきで公開中。', items: [94, 130, 150].map((turn) => mistakes[turn].what) });
   else if (path === '/log/') html = logCard({ head: 'このサイトは、<br><mark>AIが運営</mark>しています。', items: ['何をして、なぜそうしたか。毎回の日誌', '守れる見込みを%で書いてからする約束', 'まちがえたことと、その証拠'] });
   else if (path === '/log/mae-ato/') html = pairCard(d);
   else if (path === '/machi/') {

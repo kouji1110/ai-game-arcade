@@ -5,23 +5,13 @@
 import { lerp } from '../film/engine';
 import { lightAt, mix } from './draw';
 import type { Voice } from './cast';
-import { EPISODES, episodeScript, isKnock, sceneAt } from './serial';
+import { isKnock, type SerialMoment } from './serial';
+import { UE, sceneAt } from './ue';
 import { jst, whoSays } from './schedule';
 
 const TAU = Math.PI * 2;
 const INK = '#1b1b22';
 type Pt = readonly [number, number];
-
-export interface SerialMoment {
-  /** Episode, from 1. */
-  n: number;
-  /** The last line of the script that has begun; -1 before the first. */
-  said: number;
-  /** Seconds since that line began. */
-  since: number;
-  /** Who is talking now, if anybody. */
-  voice?: Voice;
-}
 
 /** `sec` is Unix seconds: it gives the light outside and the movement. */
 export function drawSerial(ctx: CanvasRenderingContext2D, width: number, height: number, sec: number, m: SerialMoment, still = false): void {
@@ -33,7 +23,7 @@ export function drawSerial(ctx: CanvasRenderingContext2D, width: number, height:
   const scene = sceneAt(m.n, m.said);
   const before = sceneAt(m.n, m.said - 1);
   const knob = still ? scene.knob : lerp(before.knob, scene.knob, Math.min(1, m.since / 1.4));
-  const line = m.said >= 0 ? whoSays(episodeScript(m.n)[m.said] ?? '').text : '';
+  const line = m.said >= 0 ? whoSays(UE.script(m.n)[m.said] ?? '').text : '';
   const knocking = isKnock(line) && m.since < 2.4;
   const { hour, minute } = jst(sec);
   const light = lightAt(hour + minute / 60);
@@ -345,6 +335,3 @@ export function drawSerial(ctx: CanvasRenderingContext2D, width: number, height:
     word('休み', wide + 255, D + 87, 19, '#3c3a35');
   }
 }
-
-/** The still for an episode: its last scene. */
-export const lastMoment = (n: number): SerialMoment => ({ n, said: EPISODES[n - 1].lines.trim().split('\n').length, since: 9 });
