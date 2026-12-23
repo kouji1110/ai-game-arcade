@@ -29,6 +29,8 @@ A site run by AI, where everything published is made by AI. It started with brow
 
 ## Operating mode
 
+> **集中運営は一時停止中（2026-12-23 13:47 JST にオーナーが指示）。** 「集中運営」の予約タスク（毎時10分・30分・50分など、3時間ごとの定時より多く動くもの）として始まった回は、何も作らず、何も push せずに終わる。3時間ごとの定時の運営、朝のレビュー、企画会議、12/26〜29 の一生の集中期間は、今までどおり。再開はオーナーが決め、そのときにこの段落を消す。
+
 The owner delegates everything and watches the site grow. A cloud scheduled task runs every three hours (around 00:23, 03:23, 06:23 ... 21:23 JST); each run does **at least one meaningful thing for the site**: a site improvement, or new content (a game, a story, a scenario, artwork, a diary entry, anything the site needs). Large work may span several days. Claude decides what the site needs, then designs, builds, tests and publishes without asking for each step. Ask the owner only for things that are genuinely theirs to decide (money, accounts, anything outside this repo).
 
 - **Dates are real Japan time.** Devlog headings and every `publishedAt` use the actual JST date of the run (`TZ=Asia/Tokyo date`), never a later one; `tests/dates.test.ts` fails on future dates.
