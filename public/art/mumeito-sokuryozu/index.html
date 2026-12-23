@@ -384,15 +384,30 @@
     const at = { tower: '頂上のやぐらから', tent: '天幕の前から', pine: '松の下から' }[v.by] ?? (got.sea ? '船の上から' : m < 9 ? '浜から' : `標高${Math.round(m)}米から`);
     return [`${at}、${toward(v.dir)}`, v.by === 'tower' ? 'ここが、いちばん高い' : `頂上まで ${away}`];
   }
+  /** On the small map nobody can read the heights: while a question is open they stand there large, those in the view first. */
+  function heights(seen) {
+    const list = spots.map((s, i) => ({ x: MINI.x + (MAP.x + s.x) * MINI.s, y: MINI.y + (MAP.y + s.y) * MINI.s, m: String(i ? Math.round(toM(s.h)) : METERS) })).sort((a, b) => seen.includes(b.m) - seen.includes(a.m));
+    const full = game.spots.map((p) => { const x = MINI.x + (MAP.x + p.x) * MINI.s, y = MINI.y + (MAP.y + p.y) * MINI.s; return [x - 34, y - 34, x + 34, y + 34]; });
+    ctx.font = `700 34px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    for (const { x, y, m } of list) {
+      const w = ctx.measureText(m).width / 2 + 3, at = [[x, y - 25], [x + w + 9, y], [x - w - 9, y], [x, y + 25], [x - w - 6, y - 25], [x + w + 6, y - 25], [x - w - 6, y + 25], [x + w + 6, y + 25], [x, y - 56], [x - w - 40, y], [x + w + 40, y], [x, y + 56]].find(([a, b]) => full.every((q) => a + w < q[0] || a - w > q[2] || b + 15 < q[1] || b - 15 > q[3]));
+      if (!at) continue;
+      full.push([at[0] - w, at[1] - 15, at[0] + w, at[1] + 15]);
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill();
+      if (Math.hypot(at[0] - x, at[1] - y) > w + 30) { ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(...at); ctx.stroke(); }
+      ctx.lineWidth = 9; ctx.strokeStyle = PAPER; ctx.strokeText(m, ...at); ctx.fillText(m, ...at);
+    }
+  }
   function show(fine) {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
     if (!view) { ctx.drawImage(sheet, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return buttons(); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const h = view.big ? H : TOP, box = { x: 0, y: 0, w: W, h: h - CAP, text: view.big ? 38 : 34, horizon: view.big ? 0.48 : 0.56, by: view.by };
+    const h = view.big ? H : TOP, box = { x: 0, y: 0, w: W, h: h - CAP, text: view.big ? 38 : 34, horizon: view.big ? 0.48 : 0.56, by: view.by, keep: game && !view.big && game.said === null ? 290 : 0 };
     if (!view.big) { ctx.fillStyle = '#e4dbc6'; ctx.fillRect(0, TOP, W, H - TOP); ctx.drawImage(sheet, 0, 0, sheet.width, sheet.height, MINI.x, MINI.y, W * MINI.s, H * MINI.s); }
     const got = painter.draw(ctx, box, { x: view.x, y: view.y }, view.dir, fine), [a, b] = game ? asked(got) : words(view, got);
     ctx.fillStyle = '#f4eede'; ctx.fillRect(0, h - CAP, W, CAP); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.strokeRect(1.5, 1.5, W - 3, h - 3); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(0, h - CAP); ctx.lineTo(W, h - CAP); ctx.stroke();
     ctx.fillStyle = INK; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = `600 44px ${HAND}`; ctx.fillText(a, 34, h - CAP / 2 + 2); const w = ctx.measureText(a).width; ctx.font = `600 40px ${HAND}`; ctx.fillText(b, 34 + w + 44, h - CAP / 2 + 3, W - w - 100);
+    if (game && !view.big) heights(got.names);
     if (game && !view.big) game.spots.forEach((p, i) => { const X = MINI.x + (MAP.x + p.x) * MINI.s, Y = MINI.y + (MAP.y + p.y) * MINI.s, right = game.said !== null && i === game.right; ctx.fillStyle = right ? '#ffe500' : '#b8402f'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(X, Y, 32, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = right ? '#14161a' : '#fff'; ctx.font = '800 42px "Hiragino Sans", "Noto Sans JP", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('ABCD'[i], X, Y + 2); });
     else if (!view.big) { // the eye on the map, and how much of the island it takes in
       const X = MINI.x + (MAP.x + view.x) * MINI.s, Y = MINI.y + (MAP.y + view.y) * MINI.s; ctx.fillStyle = 'rgba(255,229,0,0.55)'; ctx.beginPath(); ctx.moveTo(X, Y); ctx.arc(X, Y, 84, view.dir - 0.81, view.dir + 0.81); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#b8402f'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(X, Y, 11, 0, 7); ctx.stroke(); ctx.fill();
@@ -419,7 +434,7 @@
     }
   }
   function asked(got) {
-    if (game.said === null) return ['ここは、どこから？', score[1] ? `${score[1]}問で ${score[0]}つ` : 'A〜Dから、えらぶ'];
+    if (game.said === null) return ['ここは、どこから？', score[1] ? `${score[1]}問のうち ${score[0]}問 正解` : 'A〜Dから、えらぶ'];
     return [game.said === game.right ? 'あたり' : `ざんねん。${'ABCD'[game.right]}でした`, words(view, got).join('　')];
   }
   function answer(i) { if (!game || game.said !== null) return; game.said = i; score[1]++; if (i === game.right) score[0]++; show(true); }
