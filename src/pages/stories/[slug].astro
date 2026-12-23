@@ -38,7 +38,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
 
 <BaseLayout title={title} description={description} image={storyOgPath(base, story.id)}>
   <div class="reader-bar">
-    <p class="back"><a href={storiesPath(base)}>&larr; 小説一覧へ</a></p>
+    <p class="back"><a href={storiesPath(base)}>&larr; 小説</a></p>
     {!pictures && <div class="reader-tools" role="group" aria-label="表示の設定">
       {!stairs && <button type="button" data-toggle="night" aria-pressed="false" aria-label="暗い背景（黒っぽい背景に明るい文字）">暗い背景</button>}
       {!stairs && <button type="button" data-toggle="vertical" aria-pressed="false">縦書き</button>}

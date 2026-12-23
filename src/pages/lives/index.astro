@@ -119,7 +119,7 @@ const door = MOMENTS.find((m) => m.id === 'shunsetsusen')!;
           );
         })
       }
-      <li class="lw-more">
+      <li class="lw-more" style={`--w3:${3 - (shelf.length % 3)};--w5:${5 - (shelf.length % 5)}`}>
         <a href={lifeTimelinePath(base)}>
           <strong>同じ年に、みんなは何をしていた？</strong>
           <span>年表で、1年ずつ横に読む</span>

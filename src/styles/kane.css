@@ -1,7 +1,7 @@
 /* みんなでつく除夜の鐘 (/kane/). The scene is night in both themes. */
 .kn {
   position: relative;
-  margin-inline: calc(50% - 50vw);
+  margin: 16px calc(50% - 50vw) 0;
   background: #141a30;
   color: #f3f4f6;
 }

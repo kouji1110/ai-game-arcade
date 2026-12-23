@@ -378,6 +378,11 @@ div.machi-dusk {
     padding: 3px 5px;
     font-size: var(--fs-xs);
   }
+  /* The map is a picture and stays its size: names that grew with 文字を大きく covered their neighbours. */
+  html[data-text='large'] .machi-name {
+    font-size: var(--fs-2xs);
+    letter-spacing: -0.05em;
+  }
 }
 @media (max-width: 720px) {
   .machi-pane:nth-child(2) .yamanami {

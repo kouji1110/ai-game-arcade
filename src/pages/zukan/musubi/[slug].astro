@@ -53,8 +53,8 @@ const uses = long[item.slug as keyof typeof long][1]!;
         {up ? <a href={knotPath(base, up.slug)}><small>ひもの、上のほう</small>{up.yomi}</a> : <a href={knotPath(base)}><small>ひもの、上のほう</small>はじめの端</a>}
         {down ? <a href={knotPath(base, down.slug)}><small>ひもの、下のほう</small>{down.yomi}</a> : <a href={joinBase(base, 'zukan/')}><small>第1巻</small>宇宙へ行く</a>}
       </nav>
+      <NextPicks current="zukan:musubi" all={{ href: knotPath(base), label: 'この巻をぜんぶ見る' }} />
     </div>
-    <NextPicks current="zukan:musubi" all={{ href: knotPath(base), label: 'この巻をぜんぶ見る' }} />
   </article>
 </BaseLayout>
 

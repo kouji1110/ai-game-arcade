@@ -52,6 +52,11 @@ b,
   --ph: 1;
 }
 
+/* Ordinary lines do not end with a single letter on a line of its own. */
+:where(p, li, dt, dd, small, figcaption, summary) {
+  text-wrap-style: pretty;
+}
+
 /* Titles of works share the heading face. */
 .game-title,
 .story-title,

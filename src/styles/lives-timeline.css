@@ -206,9 +206,9 @@
 .tl-scene {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  min-height: 44px;
   margin-top: 8px;
-  padding: 0 12px;
+  padding: 0 16px;
   border-radius: var(--r-pill);
   background: var(--bg);
   font-size: var(--fs-xs);

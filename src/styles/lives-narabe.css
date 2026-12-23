@@ -163,7 +163,7 @@
   margin-top: 4px;
   padding: 0 18px;
   border-radius: var(--r-pill);
-  background: var(--pc);
+  background: var(--pc-ink);
   color: var(--bg);
   font-weight: 700;
 }

@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const site = process.env.OG_SITE ?? 'http://localhost:3000';
-const WIDTHS = [320, 360, 390, 600, 768, 820, 1000, 1180, 1181, 1200, 1280, 1290, 1291, 1366, 1440, 1500, 1536, 1600, 1728, 1920, 2560];
+const WIDTHS = [320, 344, 360, 375, 390, 393, 402, 412, 430, 480, 600, 768, 820, 1000, 1180, 1181, 1200, 1280, 1290, 1291, 1366, 1440, 1500, 1536, 1600, 1728, 1920, 2560];
 const browser = await chromium.launch();
 let bad = 0;
 for (const large of [false, true]) {
@@ -19,12 +19,15 @@ for (const large of [false, true]) {
     await page.waitForTimeout(60);
     const over = await page.evaluate(() => {
       const row = document.querySelector('.header-in');
+      // On phones the doors have a row of their own; anything else that falls out of the first row makes the header taller.
+      const rows = new Set([...row.children].filter((e) => e.offsetParent && !e.matches('.doors')).map((e) => { const r = e.getBoundingClientRect(); return Math.round((r.top + r.height / 2) / 12); }));
+      if (rows.size > 1) return 'a second row';
       const right = [...document.querySelectorAll('.header-in > *, .doors > *')].filter((e) => e.offsetParent).reduce((m, e) => Math.max(m, e.getBoundingClientRect().right), 0);
       return Math.round(Math.max(right - row.getBoundingClientRect().right, document.documentElement.scrollWidth - document.documentElement.clientWidth));
     });
-    if (over > 1) {
+    if (over === 'a second row' || over > 1) {
       bad++;
-      console.log(`${width}px${large ? ', large letters' : ''}: ${over}px too wide`);
+      console.log(`${width}px${large ? ', large letters' : ''}: ${over === 'a second row' ? over : `${over}px too wide`}`);
     }
   }
   await page.close();

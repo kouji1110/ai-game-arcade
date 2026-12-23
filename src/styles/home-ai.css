@@ -234,6 +234,7 @@
 
 .bet-score a {
   margin-left: auto;
+  padding-block: 12px;
   font-weight: 700;
   color: var(--text);
 }

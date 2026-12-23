@@ -230,6 +230,10 @@ const uses: Record<string, string> = {
     margin: 0;
     padding: 0;
   }
+  /* Five: the first one lies down over two places, so that both rows are full. */
+  .tool-cards[style*='5'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   .tool-card {
     display: flex;
     flex-direction: column;
@@ -684,6 +688,10 @@ const uses: Record<string, string> = {
     word-break: auto-phrase;
     --ph: 1;
   }
+  /* A phrase longer than the whole line may turn (large letters on a phone). */
+  .tool-card-title .nw {
+    white-space: normal;
+  }
   /* 新着: only for tools added since the last visit (NewMarks adds .is-new). */
   .tool-card-new {
     display: none;
@@ -714,16 +722,29 @@ const uses: Record<string, string> = {
     }
   }
   @media (max-width: 1000px) {
-    .tool-cards {
+    .tool-cards,
+    .tool-cards[style*='5'] {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .tool-cards[style*='3'] {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
+  @media (min-width: 641px) {
+    .tool-cards[style*='5'] li:first-child {
+      grid-column: span 2;
+    }
+    .tool-cards[style*='5'] li:first-child .tool-card {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: 24px;
+    }
+  }
   @media (max-width: 640px) {
     .tool-cards,
-    .tool-cards[style*='3'] {
+    .tool-cards[style*='3'],
+    .tool-cards[style*='5'] {
       grid-template-columns: minmax(0, 1fr);
       gap: 14px;
     }

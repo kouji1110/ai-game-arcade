@@ -269,7 +269,7 @@
 
 .pw-status.done {
   background: var(--ok);
-  color: #fff;
+  color: var(--bg);
 }
 
 /* One line whatever it says, so that a record never pushes the row under it away. The whole of it is on the game's page. */

@@ -17,7 +17,7 @@ body:has(.zmi) {
 
 .zmi {
   --text: #11151a;
-  --muted: #47515a;
+  --muted: #3f4851;
   --surface: rgb(17 21 26 / 0.075);
   --surface-2: rgb(17 21 26 / 0.14);
   --line: rgb(17 21 26 / 0.18);
@@ -47,12 +47,22 @@ body:has(.zmi) .site-header {
   background: var(--bg);
   --bg: var(--zmi-page, rgb(var(--zmi-lamp)));
   --text: #11151a;
-  --muted: #47515a;
+  --muted: #3f4851;
   --surface: rgb(17 21 26 / 0.09);
   --surface-2: rgb(17 21 26 / 0.16);
   --line: rgb(17 21 26 / 0.16);
   --accent: #11151a;
   --on-accent: #fff;
+}
+
+/* A dark pill with light words, as on the white pages (the dark theme lays it on --surface-2, which is no ground here). */
+body:has(.zmi) .live {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.zmi .next-picks {
+  --bg: transparent;
 }
 
 body:is(.zmi-night, :has(> * .zmi.zmi-night)) .site-header {

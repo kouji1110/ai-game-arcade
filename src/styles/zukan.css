@@ -400,6 +400,7 @@ main:has(> .zk) {
 /* ---- The volumes ---- */
 .zk-vols {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 18px;
 }
@@ -427,6 +428,7 @@ main:has(> .zk) {
 
 @media (max-width: 560px) {
   .zk-vols {
+    flex-wrap: nowrap;
     gap: 6px;
   }
 
@@ -519,7 +521,7 @@ main:has(> .zk) {
 
 .zk-sea {
   --deep: 0;
-  background: color-mix(in srgb, #02070d calc(var(--deep) * 100%), #1277a8);
+  background: color-mix(in srgb, #02070d calc(var(--deep) * 100%), #106a96);
 }
 
 .zk-sea .zk-head p,

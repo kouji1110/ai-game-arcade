@@ -288,10 +288,18 @@ ruby rt {
   padding-bottom: 0.3em;
 }
 
-/* A plain link back to the list above a detail page. */
+/* A plain link back to the list above a detail page. It always stands at the same height. */
 .back {
   margin: 20px 0 0;
   font-size: var(--fs-sm);
+}
+
+.page-head:has(> .back:first-child) {
+  padding-top: 20px;
+}
+
+.back + h1 {
+  margin-top: 16px;
 }
 
 .back a {

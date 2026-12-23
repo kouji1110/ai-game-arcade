@@ -66,12 +66,17 @@
   line-height: 1.7;
 }
 
-/* The last place on the wall: the way to read everybody side by side. */
+/* The last place on the wall: the way to read everybody side by side. It fills the open end of the row. */
+.life-wall .lw-more {
+  grid-column: span var(--w5);
+}
+
 .life-wall .lw-more a {
-  align-content: end;
+  align-content: center;
   gap: 8px;
-  aspect-ratio: 3 / 4;
-  padding: 20px;
+  height: 100%;
+  min-height: 160px;
+  padding: 28px;
   border-radius: 6px;
   background: var(--surface);
 }
@@ -95,6 +100,10 @@
 @media (max-width: 1000px) {
   .life-wall {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .life-wall .lw-more {
+    grid-column: span var(--w3);
   }
 }
 
@@ -127,7 +136,8 @@
   }
 
   .life-wall .lw-more a {
-    aspect-ratio: auto;
+    min-height: 0;
+    padding: 20px;
   }
 
   .life-wall .lw-more strong {

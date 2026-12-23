@@ -172,6 +172,7 @@
 
 /* いま動いている、のしるし: the run number and the time to the next one. */
 .live {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -186,6 +187,14 @@
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
+}
+
+/* The mark and the button beside it stay slim; the finger gets 44px. */
+.live::after,
+.text-size::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
 }
 
 .live:hover {
@@ -240,6 +249,7 @@
 }
 
 .text-size {
+  position: relative;
   flex: none;
   min-height: 36px;
   padding: 0 12px;
@@ -328,6 +338,30 @@ html[data-text='large'] .live-next {
   }
 }
 
+/* On a phone the larger letters pushed the last button onto a row of its own (2026-12-24): the same things, closer together. */
+@media (max-width: 430px) {
+  html[data-text='large'] .header-in {
+    gap: 0 4px;
+  }
+
+  html[data-text='large'] .logo {
+    gap: 5px;
+  }
+
+  html[data-text='large'] .live {
+    gap: 6px;
+    padding: 0 8px;
+  }
+
+  html[data-text='large'] .text-size {
+    padding: 0 7px;
+  }
+
+  html[data-text='large'] .doors small {
+    letter-spacing: -0.07em;
+  }
+}
+
 @media (max-width: 379px) {
   html[data-text='large'] .doors small {
     display: none;
@@ -373,23 +407,15 @@ html[data-text='large'] .live-next {
   }
 
   .live {
-    position: relative;
     padding: 0 11px 0 10px;
-  }
-
-  /* The mark stays slim; the finger gets 44px. */
-  .live::after {
-    content: '';
-    position: absolute;
-    inset: -4px 0;
-  }
-
-  .rooms a {
-    padding: 0 10px;
   }
 }
 
 @media (max-width: 480px) {
+  .rooms a {
+    padding: 0 10px;
+  }
+
   /* The magnifier stands for さがす (still read out). */
   .find-link span {
     position: absolute;
@@ -502,7 +528,7 @@ html[data-text='large'] .live-next {
 }
 
 /* Narrow screens: one line a door, its rooms beside it. */
-@media (max-width: 1000px) {
+@media (max-width: 1180px) {
   .footer-doors {
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;

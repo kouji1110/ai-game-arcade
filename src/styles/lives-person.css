@@ -144,8 +144,8 @@
   min-height: 30px;
   padding: 0 10px;
   border-radius: var(--r-pill);
-  background: var(--pc);
-  color: #fff;
+  background: var(--pc-ink);
+  color: var(--bg);
   font-family: var(--display);
   font-size: var(--fs-xs);
   font-weight: 800;
@@ -153,8 +153,8 @@
 }
 
 .life-scenes a:hover {
-  background: var(--pc);
-  color: #fff;
+  background: var(--pc-ink);
+  color: var(--bg);
 }
 
 .life-walk {
@@ -235,8 +235,8 @@
 }
 
 .life-jump a:hover {
-  background: var(--pc);
-  color: #fff;
+  background: var(--pc-ink);
+  color: var(--bg);
 }
 
 .life-jump .life-jump-tl {
@@ -366,8 +366,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 0 14px;
+  min-height: 44px;
+  padding: 0 16px;
   border-radius: var(--r-pill);
   background: var(--pc-soft);
   color: var(--text);

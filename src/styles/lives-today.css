@@ -60,6 +60,8 @@
 }
 
 .tl-when {
+  word-break: auto-phrase;
+  --ph: 1;
   margin: 4px 0 18px;
   font-size: var(--fs-sm);
   font-weight: 700;

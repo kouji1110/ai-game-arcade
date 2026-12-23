@@ -1,11 +1,6 @@
 @media (max-width: 1000px) {
   .daily-one-card {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    max-width: 620px;
-  }
-
-  .daily-one .daily-rest {
-    max-width: 620px;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
 
   .top,
@@ -57,7 +52,7 @@
 
   .top .you {
     order: 3;
-    margin-top: 28px;
+    margin-block: 28px;
   }
 
   .top-lead {

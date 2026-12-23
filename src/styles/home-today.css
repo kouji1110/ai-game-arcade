@@ -1,7 +1,7 @@
 /* 毎日かわるもの: four cards of one kind on the home page. */
 .td ul {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   margin: 0;
   padding: 0;
@@ -86,9 +86,15 @@
   color: var(--on-hi);
 }
 
-@media (max-width: 640px) {
+/* Four or two abreast, never three and one. */
+@media (max-width: 960px) {
   .td ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .td ul {
     gap: 10px;
   }
 

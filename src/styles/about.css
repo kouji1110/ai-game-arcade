@@ -373,6 +373,12 @@
   border-top: 1px solid var(--line);
 }
 
+/* A finger gets the whole row. */
+.storage-group li a {
+  margin-block: -10px;
+  padding-block: 10px;
+}
+
 .storage-label {
   font-weight: 700;
   font-variant-numeric: tabular-nums;

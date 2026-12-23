@@ -4,6 +4,7 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { gameSchema, isValidSlug } from '../src/lib/game-schema';
 
@@ -38,6 +39,14 @@ describe.each(gameDirs)('game "%s"', (slug) => {
     if (JSON.parse(readFileSync(join(dir, 'game.json'), 'utf8')).draft) return;
     expect(existsSync(join(dir, 'poster.jpg'))).toBe(true);
     expect(existsSync(join(import.meta.dirname, '../posters', `${slug}.html`)), `posters/${slug}.html`).toBe(true);
+  });
+
+  it('shows a picture of the game in 次はこれ, not its share card', async () => {
+    // Seven games showed the card with the site's old name on it (2026-12-24): a card is 1.91:1, a picture 16:10.
+    const { thumbnail } = JSON.parse(readFileSync(join(dir, 'game.json'), 'utf8'));
+    if (!thumbnail || thumbnail.endsWith('.svg')) return;
+    const { width, height } = await sharp(join(dir, thumbnail)).metadata();
+    expect(width / height).toBeLessThan(1.75);
   });
 
   it('says how many can play when more than one person can, and only then', () => {

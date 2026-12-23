@@ -7,7 +7,7 @@
   --sheet: min(600px, 47vw);
   --u: calc(var(--sheet) / 16);
   --text: #fff;
-  --muted: rgb(255 255 255 / 0.78);
+  --muted: rgb(255 255 255 / 0.92);
   --surface: rgb(0 0 0 / 0.24);
   --surface-2: rgb(0 0 0 / 0.36);
   --line: rgb(255 255 255 / 0.24);
@@ -22,7 +22,7 @@
 body:has(.mu) .site-header {
   --bg: var(--mu-now, #0f5b46);
   --text: #fff;
-  --muted: rgb(255 255 255 / 0.8);
+  --muted: rgb(255 255 255 / 0.94);
   --surface: rgb(0 0 0 / 0.26);
   --surface-2: rgb(0 0 0 / 0.4);
   --line: rgb(0 0 0 / 0.16);
@@ -30,6 +30,16 @@ body:has(.mu) .site-header {
   --on-accent: #fff;
   background: var(--bg);
   transition: background-color 0.3s;
+}
+
+/* On the dark theme's lighter pill the ground would shine through its words. */
+body:has(.mu) .live {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.mu .zk-name {
+  color: var(--text);
 }
 
 .mu-block {
@@ -473,6 +483,10 @@ body:has(.mu) .site-header {
 
 .mu-rest > .zk-drawn {
   max-width: none;
+}
+
+.mu .mu-rest > .next-picks {
+  margin-inline: auto;
 }
 
 @media (max-width: 760px) {

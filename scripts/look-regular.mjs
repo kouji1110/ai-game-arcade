@@ -1,23 +1,36 @@
 #!/usr/bin/env node
-// Usage: npm run build && npm start, then: node scripts/look-regular.mjs [--shots dir] [all | /games/ ...]
+// Usage: npm run build && npm start, then: node scripts/look-regular.mjs [--view 390] [--new] [--shots dir] [all | /games/ ...]
+//   --view   how it is looked at: a width, then d for dark and l for large letters: 390 (the default), 390d, 390l, 820, 1440d …
+//   --new    a first visit: nothing played, nothing kept
 // The site as somebody sees it who has been here for weeks: every game played, stories half read, favourites, marks.
 // (On 2026-12-23 a record of four lines pushed the posters of /games/ apart, and only people who had played saw it.)
-// Opens a page of every kind (all: every page) on a phone, as a browser that knows no auto-phrase (Safari), and lists what looks broken:
+// Opens a page of every kind (all: every page), as a browser that knows no auto-phrase (Safari), and lists what looks broken (scripts/lib/look-page.mjs):
 //   wide     the page can be pushed sideways
 //   sliver   words squeezed into a column of a few letters
 //   gap      one card far taller than its neighbours, so that the row under it is pushed away
-//   cut      words cut off without 「…」
+//   cut      words cut off without 「…」, at the edge of a box or of the screen
+//   alone    a last line of one letter
+//   faint    letters too close in colour to their ground (4.5:1, large ones 3:1; letters on pictures are not measured)
+//   over     words on top of other words
+//   small    less than 44px high under a finger (up to 1100 wide; links inside a sentence are left out)
+//   empty    a long stretch of the page with nothing in it
+//   twice    the row of rooms and a way back, one above the other
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
+import { look } from './lib/look-page.mjs';
 
 const args = process.argv.slice(2);
 const at = args.indexOf('--shots');
 const shots = at < 0 ? undefined : args.splice(at, 2)[1];
 if (shots) mkdirSync(shots, { recursive: true });
+const viewAt = args.indexOf('--view');
+const view = viewAt < 0 ? '390' : args.splice(viewAt, 2)[1];
+const fresh = args.includes('--new') && args.splice(args.indexOf('--new'), 1).length > 0;
 const site = process.env.OG_SITE ?? 'http://localhost:3000';
-const width = Number(process.env.WIDTH ?? 390);
-const every = () => readdirSync('dist', { recursive: true }).filter((f) => f.endsWith('index.html') && !/^(play|art)\//.test(f)).map((f) => `/${f.slice(0, -'index.html'.length)}`);
+const width = parseInt(view, 10);
+/** The page for a wrong address too. */
+const every = () => [...readdirSync('dist', { recursive: true }).filter((f) => f.endsWith('index.html') && !/^(play|art)\//.test(f)).map((f) => `/${f.slice(0, -'index.html'.length)}`), '/kono-peeji-wa-nai/'];
 /** Pages made from one template look alike: four of each, others every day. */
 const some = () => [...Map.groupBy(every(), (p) => (p.split('/').length > 3 ? p.split('/').slice(1, -2).join('/') : p)).entries()]
   .flatMap(([of, list]) => (/^(tools|lab|zukan)$/.test(of) ? list : Array.from({ length: Math.min(4, list.length) }, (_, i) => list[(new Date().getDate() * 5 + i * Math.ceil(list.length / 4)) % list.length])));
@@ -45,62 +58,18 @@ const memory = {
 const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
 const found = [];
-const look = () => {
-  const seen = [];
-  const say = (kind, el, text) => {
-    const name = el.className && typeof el.className === 'string' ? `.${el.className.trim().split(/\s+/)[0]}` : el.tagName.toLowerCase();
-    if (!seen.some((s) => s.kind === kind && s.name === name)) seen.push({ kind, name, text });
-  };
-  const shown = (el) => { const r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(el).visibility !== 'hidden' && !el.closest('[hidden],details:not([open]) > :not(summary),svg,canvas'); };
-  if (document.documentElement.scrollWidth > innerWidth + 1) {
-    const out = [...document.querySelectorAll('main *')].filter((el) => shown(el) && el.getBoundingClientRect().right > innerWidth + 1);
-    say('wide', out.at(-1) ?? document.body, `${document.documentElement.scrollWidth}px`);
-  }
-  for (const el of document.querySelectorAll('main *')) {
-    if (!shown(el)) continue;
-    const css = getComputedStyle(el);
-    if (css.writingMode !== 'horizontal-tb') continue;
-    const own = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
-    if (own.length) {
-      const range = document.createRange();
-      const lines = own.flatMap((n) => { range.selectNodeContents(n); return [...range.getClientRects()]; }).filter((r) => r.width > 1);
-      const size = parseFloat(css.fontSize);
-      const rows = Map.groupBy(lines, (r) => Math.round(r.top / 4));
-      const widest = Math.max(0, ...[...rows.values()].map((row) => Math.max(...row.map((r) => r.right)) - Math.min(...row.map((r) => r.left))));
-      const letters = own.reduce((n, t) => n + t.textContent.trim().length, 0);
-      if (rows.size >= 3 && widest < size * 5.2 && letters > 6) say('sliver', el, `${rows.size}行「${own.map((n) => n.textContent).join('').trim().slice(0, 24)}」`);
-      if (css.overflowX !== 'visible' && css.textOverflow !== 'ellipsis' && css.webkitLineClamp === 'none' && el.scrollWidth > el.clientWidth + 2 && css.overflowX === 'hidden') say('cut', el, `「${own[0].textContent.trim().slice(0, 24)}」`);
-    }
-    if (css.display === 'grid' && el.children.length >= 3) {
-      const kids = [...el.children].filter(shown).map((k) => {
-        // How far down its own contents reach, not the stretched cell.
-        const box = k.getBoundingClientRect();
-        const inside = [...k.querySelectorAll('*')].filter(shown).map((c) => c.getBoundingClientRect().bottom);
-        return { k, top: Math.round(box.top), w: Math.round(box.width / 12), h: inside.length ? Math.max(...inside) - box.top : 0 };
-      });
-      // Cards of one kind and one width, that is; not a picture beside its words.
-      const rows = Map.groupBy(kids.filter((x) => x.h > 0 && /^(LI|ARTICLE|A)$/.test(x.k.tagName)), (x) => `${x.top} ${x.w}`);
-      for (const row of rows.values()) {
-        if (row.length < 2) continue;
-        const hs = row.map((x) => x.h).toSorted((a, b) => a - b);
-        const usual = hs[Math.floor((hs.length - 1) / 2)];
-        if (hs.at(-1) - usual > 72 && hs.at(-1) > usual * 1.3) say('gap', el, `ふつう ${Math.round(usual)}px、いちばん高いもの ${Math.round(hs.at(-1))}px「${row.find((x) => x.h === hs.at(-1)).k.textContent.trim().replace(/\s+/g, ' ').slice(0, 24)}」`);
-      }
-    }
-  }
-  return seen;
-};
 const queue = [...pages];
 const started = Date.now();
 await Promise.all(Array.from({ length: 6 }, async () => {
-  const context = await browser.newContext({ viewport: { width, height: 844 }, hasTouch: width < 700, isMobile: width < 700 });
+  const context = await browser.newContext({ viewport: { width, height: width < 700 ? 844 : 900 }, hasTouch: width < 1100, isMobile: width < 1100, colorScheme: view.includes('d') ? 'dark' : 'light' });
   await context.addInitScript(() => {
     const knows = CSS.supports.bind(CSS);
     CSS.supports = (...a) => !a.join().includes('auto-phrase') && knows(...a);
     const forget = (rules) => { for (const r of rules) { if (r.style?.wordBreak === 'auto-phrase') r.style.wordBreak = ''; if (r.cssRules) forget(r.cssRules); } };
     document.addEventListener('DOMContentLoaded', () => { for (const s of document.styleSheets) forget(s.cssRules); });
   });
-  await context.addInitScript((m) => { for (const [k, v] of Object.entries(m)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); }, memory);
+  if (view.includes('l')) await context.addInitScript(() => localStorage.setItem('aga-textsize', 'large'));
+  if (!fresh) await context.addInitScript((m) => { for (const [k, v] of Object.entries(m)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); }, memory);
   while (queue.length) {
     const path = queue.shift();
     const page = await context.newPage();

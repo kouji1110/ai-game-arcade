@@ -2,7 +2,7 @@
 
 .film-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 24px 20px;
   margin: 0 0 28px;
   padding: 0;
