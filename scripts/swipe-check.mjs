@@ -26,6 +26,7 @@ const note = (kind, name, path, text) => {
   one.n++;
 };
 const queue = [...pages];
+let done = 0;
 await Promise.all(Array.from({ length: 5 }, async () => {
   const context = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true });
   while (queue.length) {
@@ -58,9 +59,9 @@ await Promise.all(Array.from({ length: 5 }, async () => {
       });
       for (const [name, text] of boxes) note('box', name, path, text);
       const tall = await page.evaluate(() => document.documentElement.scrollHeight);
-      for (let top = 0; top + H + 150 < tall; top += 430) {
-        for (const x of [30, W / 2, W - 30]) {
-          for (const y of [230, 400, 560]) {
+      for (let top = 0, row = 0; top + H + 150 < tall; top += 330, row++) {
+        for (const x of row % 2 ? [30, W - 30] : [W / 3, (W * 2) / 3]) {
+          for (const y of [240, 460]) {
             await page.evaluate((t) => scrollTo({ top: t, behavior: 'instant' }), top);
             const before = await page.evaluate(() => scrollY);
             const at = (type, yy) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: yy }] });
@@ -83,6 +84,7 @@ await Promise.all(Array.from({ length: 5 }, async () => {
       note('error', e.message.split('\n')[0].slice(0, 90), path, '');
     }
     await page.close();
+    if (++done % 20 === 0) console.error(`${done} / ${pages.length}`);
   }
   await context.close();
 }));

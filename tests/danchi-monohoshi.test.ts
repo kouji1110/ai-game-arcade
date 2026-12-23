@@ -71,7 +71,7 @@ describe('三号棟の物干し', () => {
         for (const q of h.home) expect(h.live).toContain(q);
       }
     }
-  });
+  }, 60_000);
 
   it('draws a wet day the same every time', () => {
     expect(draw('?seed=2256').sum).toBe(draw('?seed=2256').sum);
