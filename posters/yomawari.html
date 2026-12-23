@@ -1,0 +1,29 @@
+<!-- 夜回り: ふりしきる雪で、紙はまっ白。拍子木をひとつ打つと、音のぶんだけ雪がふきとんで、まるい夜がのぞく -->
+<style>body{background:#f6f7fa}canvas{width:600px;height:800px}</style>
+<canvas id="c" width="1200" height="1600"></canvas>
+<script>
+const c=document.getElementById('c').getContext('2d');c.scale(2,2);let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+const cx=306,cy=512,N='#13214a',Y='#f6f7fa';
+// 三角刀のひと彫り
+const cut=(x,y,a,l,w,col)=>{c.save();c.translate(x,y);c.rotate(a);c.fillStyle=col;c.beginPath();c.moveTo(-l/2,0);c.quadraticCurveTo(-l*.1,-w,l/2,-w*.2);c.quadraticCurveTo(0,w*.9,-l/2,0);c.fill();c.restore();};
+function draw(){c.fillStyle=N;c.fillRect(0,0,600,800);
+ for(let R=60;R<280;R+=9.500){let A=r()*6;const e=A+6.283,w=Math.max(0,1-Math.min(Math.abs(R-118),Math.abs(R-190))/14);
+  while(A<e){const l=10+r()*22+w*18;cut(cx+Math.cos(A)*R,cy+Math.sin(A)*R,A+1.571,l,1.300+r()+w*3,w>.3?Y:'#3a50a0');A+=(l+7+r()*20*(1-w))/R;}}
+ // 雪: 輪の外はびっしり。きわは、ふきとばされて尾をひく
+ c.fillStyle=Y;c.beginPath();c.rect(0,0,600,800);for(let i=0;i<=220;i++){const A=i/220*6.283,q=252+(i%220?r()*16:8);c.lineTo(cx+Math.cos(A)*q,cy+Math.sin(A)*q);}c.fill('evenodd');
+ for(let i=0;i<300;i++){const A=r()*6.283,l=14+r()*r()*60,q=262-l/2+r()*8;cut(cx+Math.cos(A)*q,cy+Math.sin(A)*q,A+3.142,l,2+r()*4,Y);}
+ for(let i=0;i<230;i++){const A=r()*6.283,l=14+r()*r()*80,q=256+l/2+r()*r()*50;cut(cx+Math.cos(A)*q,cy+Math.sin(A)*q,A,l,1+r()*2.600,N);}
+ // 遠くは、ふつうに降っている雪の影
+ for(let i=0;i<620;i++){const x=r()*600,y=r()*800,d=Math.hypot(x-cx,y-cy);if(d>300)cut(x,y,1.900+r()*.3,3+r()*7,.8+r()*1.300,r()<.7?'#9aa8d0':N);}
+ c.textAlign='center';c.font='192px "Yuji Syuku"';c.lineJoin='round';c.lineWidth=22;c.strokeStyle=Y;c.strokeText('夜回り',303,206);c.fillStyle=N;c.fillText('夜回り',303,206);
+ // 拍子木: 左の1本の角が、右の1本の腹を打つ
+ const bou=(x,y,a,w,e,k)=>{c.save();c.translate(x,y);c.rotate(a);c.fillStyle=N;c.beginPath();c.moveTo(-w/2-9,e-9);c.lineTo(w/2+4,e-9);c.lineTo(w/2+k+9,e+k*.5-6);c.lineTo(w/2+k+9,900);c.lineTo(-w/2-9,900);c.fill();
+  c.fillStyle='#dd9a4c';c.fillRect(-w/2,e,w,900);c.fillStyle='#8f4f1e';c.beginPath();c.moveTo(w/2,e);c.lineTo(w/2+k,e+k*.5);c.lineTo(w/2+k,900);c.lineTo(w/2,900);c.fill();
+  c.fillStyle='#f3c583';c.beginPath();c.moveTo(-w/2,e);c.lineTo(w/2,e);c.lineTo(w/2+k,e+k*.5);c.lineTo(w/2+k,e+k*.5+9);c.lineTo(w/2,e+10);c.lineTo(-w/2,e+10);c.fill();
+  for(let i=0;i<70;i++)cut(-w/2+8+r()*(w-16),e+58+r()*600,1.571+(r()-.5)*.04,24+r()*70,1+r()*2,'#a9652a');
+  if(k)for(let i=0;i<26;i++)cut(w/2+4+r()*(k-8),e+k+40+r()*600,1.571,40+r()*70,1+r()*1.600,'#64330f');c.restore();};
+ bou(cx+70,cy-14,.2,128,-170,40);bou(cx-160,cy+26,1.02,118,-150,0);
+ for(let i=0;i<13;i++){const A=2.9+i*.27+r()*.1,q=30+r()*10,l=(i%2?34:78)+r()*30;cut(cx-4+Math.cos(A)*(q+l/2),cy+Math.sin(A)*(q+l/2),A,l,5+r()*3,i%3?'#f4492c':'#ffd9a0');}
+}
+document.fonts.load('190px "Yuji Syuku"','夜回り').then(draw);
+</script>

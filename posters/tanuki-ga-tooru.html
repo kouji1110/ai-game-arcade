@@ -1,0 +1,37 @@
+<!-- たぬきが通ると、たがぬける: 題の「た」だけ、地面ごと抜けて穴。抜いた2つは、たぬきがかかえて紙の外へ -->
+<style>body{background:#3a2413}
+text{font:400 111px "Dela Gothic One"}</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <text id="ta" style="font-size:124px">た</text>
+    <mask id="m"><rect x="-50" y="-50" width="700" height="900" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="3"><text x="26" y="136">た</text><text x="26" y="372">た</text></g></mask>
+    <filter id="d" x="-.1" y="-.1" width="1.2" height="1.2"><feDropShadow dx="8" dy="12" stdDeviation="4" flood-color="#120802" flood-opacity=".85"/></filter>
+    <filter id="soil" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="4" seed="7"/><feColorMatrix values="0 0 0 0 .62  0 0 0 0 .4  0 0 0 0 .22  0 0 0 3 -1.7"/></filter>
+    <filter id="g" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="3" seed="2"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .25  0 0 0 0 .05  0 0 0 1.4 -.72"/></filter>
+    <filter id="fur" x="-.1" y="-.1" width="1.2" height="1.2"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="8" xChannelSelector="R" yChannelSelector="G"/></filter>
+  </defs>
+  <rect width="600" height="800" fill="#3a2413"/><rect width="600" height="800" filter="url(#soil)" opacity=".5"/>
+  <g filter="url(#d)"><g mask="url(#m)"><rect x="-50" y="-50" width="700" height="900" fill="#8ccb5a"/><rect width="600" height="800" filter="url(#g)" opacity=".6"/></g></g>
+  <g fill="#fdf6e0"><text x="138" y="136">ぬきが</text><text x="26" y="254">通ると、</text><text x="138" y="372">がぬける</text></g>
+  <!-- 足あと: 穴から、たぬきまで -->
+  <g fill="#5f9c37"><g id="f"><ellipse cx="70" cy="438" rx="14" ry="11"/><circle cx="53" cy="421" r="5.500"/><circle cx="64" cy="415" r="5.500"/><circle cx="77" cy="416" r="5.500"/><circle cx="88" cy="424" r="5.500"/></g><use href="#f" transform="translate(42 58)"/><use href="#f" transform="translate(-16 112)"/></g>
+  <g transform="translate(-6 40) scale(.95)">
+  <ellipse cx="370" cy="776" rx="270" ry="15" fill="#4f8a2c"/>
+  <!-- 抜いた「た」を2つ、背負っている -->
+  <g class="y"><g transform="rotate(-15 226 516)"><g fill="#a87206"><use href="#ta" x="167" y="559.25"/><use href="#ta" x="168" y="560.5"/><use href="#ta" x="169" y="561.75"/><use href="#ta" x="170" y="563"/><use href="#ta" x="171" y="564.25"/><use href="#ta" x="172" y="565.5"/><use href="#ta" x="173" y="566.75"/><use href="#ta" x="174" y="568"/><use href="#ta" x="175" y="569.25"/><use href="#ta" x="176" y="570.5"/><use href="#ta" x="177" y="571.75"/><use href="#ta" x="178" y="573"/><use href="#ta" x="179" y="574.25"/></g><use href="#ta" x="166" y="558" fill="#ffd21f"/></g>
+  <g transform="rotate(11 350 496)"><g fill="#a87206"><use href="#ta" x="285" y="546.25"/><use href="#ta" x="286" y="547.5"/><use href="#ta" x="287" y="548.75"/><use href="#ta" x="288" y="550"/><use href="#ta" x="289" y="551.25"/><use href="#ta" x="290" y="552.5"/><use href="#ta" x="291" y="553.75"/><use href="#ta" x="292" y="555"/><use href="#ta" x="293" y="556.25"/><use href="#ta" x="294" y="557.5"/><use href="#ta" x="295" y="558.75"/><use href="#ta" x="296" y="560"/><use href="#ta" x="297" y="561.25"/></g><use href="#ta" x="284" y="545" fill="#ffd21f"/></g></g>
+  <!-- たぬき -->
+  <g filter="url(#fur)">
+    <path d="M270 700l-28 74h54l28-70zM408 700l26 74h54l-24-80z" fill="#1d1008"/>
+    <path d="M220 590C160 560 80 580 50 640 30 690 66 730 124 720 176 712 214 696 240 670z" fill="#8a5a30"/><path d="M122 583C86 590 62 616 50 640 30 690 66 730 124 720 96 684 94 632 122 583z" fill="#2b190d"/>
+    <path d="M180 650C180 582 270 560 350 562 440 564 500 590 500 660 500 730 420 744 340 744 250 744 180 728 180 650z" fill="#8a5a30"/><path d="M182 672C220 724 420 728 498 680 488 734 410 744 340 744 262 744 192 730 182 672z" fill="#65401f"/>
+    <path d="M204 700l-6 76h56l20-70zM352 710l-4 66h54l16-70z" fill="#2b190d"/>
+    <circle cx="430" cy="530" r="27" fill="#2b190d"/><circle cx="432" cy="533" r="13" fill="#a8733f"/><circle cx="508" cy="520" r="24" fill="#2b190d"/>
+    <path d="M396 610C394 548 446 520 494 524 540 528 556 560 566 584L604 612C612 630 596 642 576 646 556 676 520 692 474 688 424 684 398 656 396 610z" fill="#a8733f"/>
+    <path d="M404 640C430 660 470 650 500 640 530 650 560 640 590 644 566 680 520 694 474 688 436 684 412 664 404 640z" fill="#fdf6e0"/>
+    <path d="M462 590C476 562 520 556 540 582 552 606 520 636 486 640 452 640 450 612 462 590z" fill="#2b190d"/>
+    <path d="M470 566Q490 546 520 552" stroke="#fdf6e0" stroke-width="9" fill="none" stroke-linecap="round"/>
+  </g>
+  <circle cx="507" cy="596" r="14" fill="#fdf6e0"/><circle cx="501" cy="596" r="7.500" fill="#1d1008"/><ellipse cx="598" cy="616" rx="15" ry="12" fill="#1d1008"/>
+  </g>
+</svg>

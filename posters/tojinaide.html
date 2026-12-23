@@ -1,0 +1,20 @@
+<!-- このページを閉じないでください: 閉じるボタンの「×」が、紙の四すみにしがみついて、閉じられまいとしている -->
+<style>
+body{background:#fff;color:#15151a}
+h1{position:absolute;left:0;right:0;text-align:center;font:900 60px/1 "M PLUS 1";letter-spacing:-.04em;white-space:nowrap}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800" style="position:absolute">
+  <defs><filter id="r"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+  <filter id="g" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="3" seed="8"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 9 -6.3"/></filter></defs>
+  <g filter="url(#r)">
+   <g fill="#15151a"><path d="M34 96L96 60Q180 206 300 318 420 206 504 60L566 96Q492 280 380 400 492 530 566 704L504 740Q420 596 300 484 180 596 96 740L34 704Q108 530 220 400 108 280 34 96z"/></g>
+   <g id="h"><circle cx="66" cy="78" r="43" fill="#15151a"/><g stroke="#15151a" stroke-width="21" stroke-linecap="round"><path d="M66 78L18 116M66 78L10 62M66 78L38 12M66 78L98 14"/></g><g fill="#15151a"><circle cx="18" cy="116" r="15"/><circle cx="12" cy="62" r="15"/><circle cx="38" cy="15" r="15"/><circle cx="98" cy="16" r="15"/></g></g>
+   <use href="#h" transform="matrix(-1 0 0 1 600 0)"/><use href="#h" transform="matrix(1 0 0 -1 0 800)"/><use href="#h" transform="matrix(-1 0 0 -1 600 800)"/>
+  </g>
+  <rect width="600" height="800" filter="url(#g)" opacity=".8"/>
+  <g transform="translate(300 398)"><g fill="#fff"><ellipse cx="-34" cy="-8" rx="30" ry="33"/><ellipse cx="34" cy="-8" rx="30" ry="33"/></g><g fill="#15151a"><circle cx="-21" cy="-6" r="14"/><circle cx="48" cy="-6" r="14"/></g><g fill="#fff"><circle cx="-16" cy="-12" r="5"/><circle cx="53" cy="-12" r="5"/></g>
+  <path d="M-22 50q22-18 44 0" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none"/></g>
+  <!-- 矢印 -->
+  <path d="M0 0L0 190 46 148 78 222 116 205 84 133 146 130z" transform="translate(388 402) rotate(-62) scale(1.18)" fill="#ff3524"/>
+</svg>
+<h1 style="top:36px;font-size:54px">このページを</h1><h1 style="bottom:112px;font-size:52px">閉じないで</h1><h1 style="bottom:26px;font-size:72px">ください</h1>

@@ -4,14 +4,19 @@ import { TRICKS, damashiePath } from '../lib/damashie/list';
 import { EXPERIMENTS, labPath } from '../lib/lab/list';
 import { ITEMS, zukanPath } from '../lib/zukan/items';
 import { SEA } from '../lib/zukan/umi';
-import { joinBase } from '../lib/paths';
+import { galleryPath, joinBase } from '../lib/paths';
 
-/** The three corners opened on 2026-12-23, with a picture each: they are not games, so nothing else on the home page shows them. */
+/** Four corners to look at and try, with a picture each: they are not games, so nothing else on the home page shows them. */
+interface Props {
+  artworks: number;
+}
+const { artworks } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const corners = [
   { href: zukanPath(base), title: 'マニアック図鑑', say: '頭がすけた魚、半分だけ黒い月。取りよせられない物の、カタログ。', count: `${ITEMS.length + SEA.length}点`, pic: joinBase(base, 'zukan/umi/kushikurage.jpg') },
   { href: labPath(base), title: '実験室', say: '同じ票なのに、勝つ人が変わる。信じられないことを、千回やってみる。', count: `${EXPERIMENTS.length}つ`, svg: labArt('monty-hall') },
   { href: damashiePath(base), title: 'だまし絵', say: 'この玉、何色に見えますか？　つまみを動かすと、たねが見えます。', count: `${TRICKS.length}点`, pic: joinBase(base, 'damashie/tama.jpg') },
+  { href: galleryPath(base), title: 'ギャラリー', say: '写真に見えて、写真ではない絵。さわると動く絵。開くたびに、ちがう1枚になります。', count: `${artworks}点`, pic: joinBase(base, 'art/kotatsu-no-mikan/thumbnail.jpg') },
 ];
 ---
 

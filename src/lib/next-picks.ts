@@ -116,10 +116,12 @@ export function nextPicks(current: Ref, available: ReadonlySet<Ref> | readonly R
   return picks;
 }
 
-/** トップの「はじめてなら、この4本」。レビューで「この日いちばん」と言われたもの。4本の相手と長さが重ならないようにする。 */
+/** トップの「はじめてなら、この6本」。レビューで「この日いちばん」と言われたもの。6本の人数と長さが重ならないようにする。 */
 export const HOME_PICKS: readonly { slug: string; how: string }[] = [
   { slug: 'yuki-no-ashiato', how: 'ひとりで・3分から' },
   { slug: 'kaiyaku', how: 'ひとりで・10分' },
   { slug: 'mofu-no-toriai', how: 'ふたりで・5分' },
   { slug: 'hitori-osouji', how: 'ひとりで・1部屋2分' },
+  { slug: 'yofuke-oden', how: 'ひとりで・1晩10分' },
+  { slug: 'muzai-no-houga', how: '3人から8人・15分' },
 ];

@@ -1,0 +1,243 @@
+/* ---------- ポスターの壁 (/games/, /tags/) ---------- */
+
+.pw {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 28px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pw-row {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.pw li[hidden] {
+  display: none;
+}
+
+.pw .pw-big {
+  grid-area: span 2 / span 2;
+}
+
+.pw a {
+  display: block;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.pw-sheet {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--surface-2);
+  transition: transform 0.25s var(--ease);
+}
+
+.pw-sheet img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+.pw a:hover .pw-sheet,
+.pw a:focus-visible .pw-sheet {
+  transform: rotate(-1.2deg) scale(1.03);
+}
+
+.pw-marks {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  gap: 4px;
+}
+
+.pw-marks span {
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: #fff;
+  color: #0f1014;
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.pw-marks .pw-new {
+  display: none;
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.pw .is-new .pw-new {
+  display: inline-block;
+}
+
+.pw-text {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: 10px 2px 0;
+}
+
+.pw-text strong {
+  font-family: var(--display);
+  font-size: var(--fs-base);
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.pw .nw {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.pw .pw-big strong {
+  font-size: var(--fs-xl);
+}
+
+.pw-players {
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+
+.pw-note {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.55;
+  word-break: auto-phrase;
+}
+
+.pw .pw-big .pw-note {
+  font-size: var(--fs-md);
+}
+
+.pw-status {
+  margin-top: 4px;
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  font-size: var(--fs-2xs);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.pw-status.done {
+  background: var(--ok);
+  color: #fff;
+}
+
+.pw .record-card {
+  margin: 4px 2px 0;
+}
+
+.pw-ask {
+  grid-column: span var(--w5);
+}
+
+.pw .pw-ask a {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  height: 100%;
+  min-height: 160px;
+  padding: 28px;
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.pw .pw-ask a:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.pw-ask strong {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+}
+
+.is-filtered .pw-ask {
+  grid-column: span 1;
+}
+
+.games-daily {
+  margin: 72px 0;
+}
+
+.games-daily[hidden] {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .pw:not(.pw-row) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .pw-ask {
+    grid-column: span var(--w4);
+  }
+}
+
+@media (max-width: 760px) {
+  .pw,
+  .pw:not(.pw-row) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px 10px;
+  }
+
+  .pw-ask {
+    grid-column: span var(--w3);
+  }
+
+  .pw .pw-ask a {
+    min-height: 120px;
+    padding: 18px;
+  }
+
+  .pw-sheet {
+    border-radius: 4px;
+  }
+
+  .pw-text {
+    padding-top: 6px;
+  }
+
+  .pw-text strong {
+    font-size: var(--fs-xs);
+  }
+
+  .pw .pw-big strong,
+  .pw-ask strong {
+    font-size: var(--fs-lg);
+  }
+
+  .pw:not(.pw-row) li:not(.pw-big) .pw-note {
+    display: none;
+  }
+
+  .pw-marks {
+    right: 5px;
+    bottom: 5px;
+  }
+
+  .pw-marks span {
+    padding: 1px 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pw-sheet {
+    transition: none;
+  }
+
+  .pw a:hover .pw-sheet {
+    transform: none;
+  }
+}

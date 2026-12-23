@@ -1,0 +1,35 @@
+<!-- せっけんすべり: 題を刻んだ石けんが、紙の端から端へはねて、紙の外へすべり出ていく -->
+<style>
+body{background:#17a398}
+h1{position:absolute;left:6px;top:492px;width:600px;transform:rotate(9deg);transform-origin:300px 140px;text-align:center;font:400 124px/1.05 "Mochiy Pop One";color:#d9436f;text-shadow:0 -3px 0 #a92c54,0 4px 1px #ffd9e3;letter-spacing:-.03em}
+p{position:absolute;right:28px;top:372px;text-align:right;font:400 21px/1.6 "Mochiy Pop One";color:#fff;-webkit-text-stroke:9px #0d756c;paint-order:stroke fill}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800" style="position:absolute">
+  <defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffbccd"/><stop offset="1" stop-color="#ff8dad"/></linearGradient>
+  <filter id="b" x="-.3" y="-.3" width="1.6" height="1.6"><feGaussianBlur stdDeviation="13"/></filter>
+  <radialGradient id="o" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#f4fffc"/><stop offset="1" stop-color="#a9ddd6"/></radialGradient></defs>
+  <g id="t"/><g id="f"/>
+  <g transform="rotate(9 306 620)">
+    <rect x="16" y="490" width="640" height="310" rx="124" fill="#04504b" opacity=".6" filter="url(#b)"/>
+    <rect x="4" y="478" width="640" height="310" rx="124" fill="#d9577f"/><rect x="4" y="456" width="640" height="306" rx="122" fill="url(#p)"/>
+    <rect x="24" y="488" width="600" height="252" rx="100" fill="none" stroke="#f2749a" stroke-width="5"/><path d="M44 556Q50 474 130 470H330M362 470h26" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity=".92"/>
+  </g><g id="u"/>
+</svg>
+<h1>せっけん<br>すべり</h1>
+<p>何かに当たるまで、<br>止まらない。</p>
+<script>
+const $=(i)=>document.getElementById(i);let s=9;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+let h='<rect width="600" height="800" fill="#d9f2ea"/>';
+for(let y=-46;y<800;y+=100)for(let x=-50;x<600;x+=100){const l=34+R()*8;h+=`<rect x="${x}" y="${y}" width="94" height="94" rx="8" fill="hsl(175 74% ${l}%)"/><path d="M${x+12} ${y+34}q0-22 22-22h22" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="${.12+R()*.3}"/>`}
+$('t').innerHTML=h;
+// はねた道: 紙の端が、壁
+const P=[[-60,20],[566,118],[34,292],[330,560]];let f='',g='';
+const bub=(x,y,r)=>`<circle cx="${x+1}" cy="${y+3}" r="${r}" fill="#0b6e66" opacity=".35"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#o)"/>`;
+for(let i=0;i<3;i++){const[a,b]=[P[i],P[i+1]],k=[20,34,54][i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+ const nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L,k0=[12,24,40][i];
+ g+=`<path d="M${a[0]+nx*k0} ${a[1]+ny*k0}L${b[0]+nx*k} ${b[1]+ny*k}A${k} ${k} 0 0 0 ${b[0]-nx*k} ${b[1]-ny*k}L${a[0]-nx*k0} ${a[1]-ny*k0}z" fill="#e9fffa"/>`;
+ const B=[];for(let n=0;n<120;n++){const t=R(),e=R()<.75?(R()<.5?-1:1)*(.8+R()*.35):(R()*2-1),q=k0+(k-k0)*t;B.push([a[0]+(b[0]-a[0])*t+nx*e*q,a[1]+(b[1]-a[1])*t+ny*e*q,1.5+Math.pow(R(),2.2)*q*.5])}
+ f+=B.map(v=>bub(...v)).join('')}
+for(const[x,y,z]of[[566,118,40],[34,292,56]])for(let n=0;n<16;n++){const a=R()*6.28,d=R()*z;f+=bub(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,4+R()*z*.3)}
+$('f').innerHTML=`<g opacity=".5">${g}</g>`+f;
+</script>

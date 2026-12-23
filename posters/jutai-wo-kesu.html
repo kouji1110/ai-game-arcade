@@ -1,0 +1,34 @@
+<!-- 渋滞を消す1台: 画面じゅうの赤いテールランプ。黄色い1台の前だけ、道があいている -->
+<style>
+body{background:#0c0d14;color:#fff}
+h1{position:absolute;left:34px;top:26px;font:400 104px/1.02 "Dela Gothic One";letter-spacing:-.04em}
+p{position:absolute;left:38px;top:262px;font:700 18px/1.7 "Zen Kaku Gothic New";color:#b9bccb}
+</style>
+<canvas id="c" width="1200" height="1600" style="width:600px;height:800px"></canvas>
+<h1>渋滞を<br>消す1台</h1><p>早めに、はなす。<br>それだけで、うしろの24台が動きだす。</p>
+<script>
+const c=document.getElementById('c').getContext('2d');c.scale(2,2);
+c.fillStyle='#0c0d14';c.fillRect(0,0,600,800);
+// 道は、右上の奥から手前へ6車線ぶん折れて下りてくる帯。赤い光をびっしり。
+let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+const lamp=(x,y,k,a)=>{const g=c.createRadialGradient(x,y,0,x,y,26*k);g.addColorStop(0,`rgba(255,60,40,${.55*a})`);g.addColorStop(1,'rgba(255,40,30,0)');c.fillStyle=g;c.fillRect(x-26*k,y-26*k,52*k,52*k);c.fillStyle=`rgba(255,${90+60*a|0},${70+40*a|0},${a})`;c.beginPath();c.roundRect(x-5.5*k,y-2.6*k,11*k,5.2*k,2*k);c.fill();};
+c.globalCompositeOperation='lighter';
+const rows=13;
+for(let i=0;i<rows;i++){const t=i/(rows-1);const y=372+Math.pow(t,1.45)*440;const k=.36+t*1.5;const step=46*k;const off=(i%2)*step*.5;
+ for(let x=-40+off;x<660;x+=step){
+  // 黄色い車（中央下）の前は、上へ向かって細くなる空き地
+  const cx=404-(1-t)*78, w=(26+t*86);
+  if(Math.abs(x-cx)<w&&t<.80)continue;
+  lamp(x-7*k+r()*2,y+r()*3,k,.62+r()*.38);lamp(x+7*k+r()*2,y+r()*3,k,.62+r()*.38);}}
+c.globalCompositeOperation='source-over';
+</script>
+<svg width="600" height="800" viewBox="0 0 600 800" style="position:absolute;inset:0">
+  <!-- 前のあいた道を照らす、2すじの光 -->
+  <defs><linearGradient id="b" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffe500" stop-opacity=".5"/><stop offset="1" stop-color="#ffe500" stop-opacity="0"/></linearGradient></defs>
+  <path d="M362 650L330 380h42L456 650z" fill="url(#b)"/>
+  <g transform="translate(409 694)">
+    <path d="M-62 40v-44l14-46q4-12 18-12h60q14 0 18 12l14 46v44q0 8-8 8H-54q-8 0-8-8z" fill="#ffe500"/>
+    <path d="M-42-8l10-34q2-6 8-6h48q6 0 8 6l10 34z" fill="#0c0d14"/><path d="M-42-8l10-34q2-6 8-6h10L-26-8z" fill="#3a3d4d"/>
+    <rect x="-54" y="6" width="24" height="12" rx="3" fill="#7d1a12"/><rect x="30" y="6" width="24" height="12" rx="3" fill="#7d1a12"/><rect x="-18" y="14" width="36" height="13" rx="2" fill="#fff"/><path d="M-62 34H62" stroke="#c9b400" stroke-width="5"/>
+  </g>
+</svg>

@@ -78,137 +78,7 @@
   box-shadow: inset 0 0 0 1.5px var(--text);
 }
 
-/* ---------- Game cards ---------- */
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 32px 20px;
-}
-
-.card[hidden] {
-  display: none;
-}
-
-.card-link {
-  display: block;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.card-thumb {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  border-radius: var(--r-md);
-  overflow: hidden;
-  background: hsl(var(--hue, 220) 60% 92%);
-}
-
-.card-thumb img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.4s var(--ease);
-}
-
-.card-link:hover .card-thumb img {
-  transform: scale(1.05);
-}
-
-.card-thumb-fallback {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 12px;
-  font-family: var(--display);
-  font-weight: 800;
-  text-align: center;
-  color: #0f1014;
-}
-
-/* Small marks on the picture: 新着 (only when new since the last visit) and 毎日. */
-.card-marks {
-  position: absolute;
-  left: 8px;
-  top: 8px;
-  display: flex;
-  gap: 4px;
-}
-
-.badge-new,
-.badge-daily,
-.badge-players {
-  padding: 3px 9px;
-  border-radius: var(--r-pill);
-  font-size: var(--fs-2xs);
-  font-weight: 800;
-  line-height: 1.5;
-}
-
-.badge-new {
-  display: none;
-  background: #0f1014;
-  color: #fff;
-}
-
-.card.is-new .badge-new {
-  display: inline-block;
-}
-
-.badge-players {
-  background: #fff;
-  color: #0f1014;
-}
-
-.badge-daily {
-  background: var(--hi);
-  color: var(--on-hi);
-}
-
-.card-body {
-  padding: 12px 2px 0;
-}
-
-.card-title {
-  margin: 0;
-  font-size: var(--fs-lg);
-  line-height: 1.4;
-}
-
-.card-link:hover .card-title {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
-}
-
-.card-desc {
-  display: -webkit-box;
-  margin: 4px 0 0;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  font-size: var(--fs-sm);
-  line-height: 1.65;
-  color: var(--muted);
-}
-
-.card-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 6px;
-  margin: 10px 0 0;
-  font-size: var(--fs-2xs);
-  color: var(--muted);
-}
-
-.card-meta time {
-  margin-right: 4px;
-  font-variant-numeric: tabular-nums;
-}
 
 .tag {
   display: inline-flex;
@@ -531,29 +401,7 @@ ruby rt {
   }
 }
 
-@media (max-width: 1100px) {
-  .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 760px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px 12px;
-  }
-
-  .card-title {
-    font-size: var(--fs-base);
-  }
-
-  .card-desc {
-    display: none;
-  }
-
-  .card-meta time {
-    display: none;
-  }
 
   .game-info {
     grid-template-columns: 1fr;
@@ -568,28 +416,6 @@ ruby rt {
   }
 }
 
-/* /games/ の毎日の問題: ぜんぶの日がわりパズル（トップには3本だけ出す） */
-.games-daily[hidden],
-.games-daily li[hidden] {
-  display: none;
-}
-
-.daily-new {
-  display: none;
-  margin-left: 8px;
-  background: var(--text);
-  color: var(--bg);
-  vertical-align: middle;
-}
-
-.daily-tile.is-new .daily-new {
-  display: inline-flex;
-}
-
-.games-daily {
-  margin: 8px 0 40px;
-}
-
 /* A phone: the tags are one row to swipe along, not five rows before the games. */
 @media (max-width: 600px) {
   .tag-list {
@@ -602,15 +428,5 @@ ruby rt {
 
   .tag-list a {
     flex: none;
-  }
-}
-
-@media (max-width: 600px) {
-  .games-daily .daily-note {
-    font-size: var(--fs-xs);
-    line-height: 1.45;
-  }
-  .games-daily .daily-art {
-    width: 72px;
   }
 }

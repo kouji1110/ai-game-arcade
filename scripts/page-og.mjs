@@ -157,6 +157,14 @@ for (const path of paths) {
     const shot = await wide.locator('.fu-door-pics').screenshot();
     await wide.close();
     html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`, '重なった瞬間を、2人それぞれの目で見る絵');
+  } else if (path === '/games/') {
+    const wide = await browser.newPage({ viewport: { width: 1240, height: 1200 }, colorScheme: 'light' });
+    await wide.goto(site + path);
+    await wide.addStyleTag({ content: '.pw{gap:8px!important;grid-template-columns:repeat(6,1fr)!important}.pw-big{grid-area:auto!important}.pw-text,.pw-marks,.record{display:none!important}.site-header,astro-dev-toolbar{display:none!important}' });
+    await wide.waitForTimeout(1500);
+    const shot = await wide.locator('.pw').first().screenshot();
+    await wide.close();
+    html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`, '登録なしで、すぐ遊べます。毎日かわる問題も');
   } else if (path === '/lives/tanpen/') {
     const wide = await browser.newPage({ viewport: { width: 1240, height: 1200 }, colorScheme: 'light' });
     await wide.goto(site + path);

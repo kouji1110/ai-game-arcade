@@ -238,7 +238,6 @@
 
 /* 2行になるときは、言葉の切れ目で折り返す（「お気に入りを消｜す」にしない） */
 .btn,
-.card-title,
 .read-title,
 .storage-group button,
 .note-box summary {

@@ -1,0 +1,32 @@
+<!-- ダイヤ: 時刻表の斜めの線が、そのまま「ダイヤ」という字になる。濁点は、すれちがう2本の電車 -->
+<style>
+body{background:#1c46c8}
+p{position:absolute;right:28px;bottom:28px;text-align:right;color:#fff;font:900 19px/1.6 "M PLUS 1"}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800" style="position:absolute">
+  <defs><filter id="g" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .04  0 0 0 0 .1  0 0 0 0 .4  0 0 0 .9 -.42"/></filter></defs>
+  <g id="t" fill="none"/><g id="k" fill="none" stroke="#fff"/><g id="o"/>
+  <rect width="600" height="800" filter="url(#g)" opacity=".45"/>
+</svg>
+<p>1本ずらすと、<br>どこかの乗りかえがくずれる。</p>
+<script>
+const $=(i)=>document.getElementById(i);let h='';
+for(let y=40;y<800;y+=80)h+=`<path d="M0 ${y}H600" stroke="#5f80e8" stroke-width="2"/>`;
+for(let x=20;x<600;x+=20)h+=`<path d="M${x} 0V800" stroke="#3a60d8" stroke-width="${x%120==20?3:1}"/>`;
+['6','7','8','9'].forEach((n,i)=>h+=`<text x="${26+i*120}" y="24" fill="#a9bdf7" font-family="\'M PLUS 1\'" font-weight="800" font-size="18">${n}時</text>`);
+$('t').innerHTML=h;
+// 字の画。[x,y]の折れ線。はしは細い線になって、紙の外まで走る
+const K=[[[196,36],[62,206]],[[150,94],[400,94],[122,412]],[[130,214],[292,312]],
+ [[570,226],[300,452]],[[452,326],[452,546]],
+ [[30,652],[396,590],[300,732]],[[138,556],[222,806]]];
+let t='',b='';
+const ext=(p,q)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);return[q[0]+(q[0]-p[0])/d*1200,q[1]+(q[1]-p[1])/d*1200]};
+K.forEach((k,i)=>{const n=k.length,a=ext(k[1],k[0]),z=ext(k[n-2],k[n-1]);
+ t+=(i==1||i==4?'':`<path d="M${a}L${k[0]}"/>`)+(i==4||i==6?'':`<path d="M${k[n-1]}L${z}"/>`);
+ b+=`<path d="M${k.join('L')}" stroke-width="46"/>`;});
+$('k').innerHTML=`<g stroke-width="4">${t}</g>${b}`;
+// 濁点の電車
+const car=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-46" y="-19" width="92" height="38" rx="9" fill="#ff4a2b"/><g fill="#1c46c8"><rect x="-34" y="-9" width="14" height="13"/><rect x="-14" y="-9" width="14" height="13"/><rect x="6" y="-9" width="14" height="13"/><path d="M28-9h10l4 13H28z"/></g></g>`;
+const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="11" fill="#ffe500"/>`;
+$('o').innerHTML=car(484,92,52)+car(546,50,52)+dot(232,287)+dot(452,325)+dot(163,630);
+</script>

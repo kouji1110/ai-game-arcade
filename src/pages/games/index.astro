@@ -1,71 +1,46 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import GameCard from '../../components/GameCard.astro';
+import PosterWall from '../../components/PosterWall.astro';
 import TagList from '../../components/TagList.astro';
 import PlayedFilter from '../../components/PlayedFilter.astro';
-import RecordBadge from '../../components/RecordBadge.astro';
-import NanpunLink from '../../components/NanpunLink.astro';
 import FavStrip from '../../components/FavStrip.astro';
 import { collectTags, publishedGames } from '../../lib/games';
 import { DAILY_GAMES } from '../../lib/daily';
-import { gamePath, thumbnailPath } from '../../lib/paths';
 
-const base = import.meta.env.BASE_URL;
 const games = publishedGames(await getCollection('games'));
-// 毎日の問題はぜんぶここに並べる（トップには今日の1問と2本だけ）
-const dailies = DAILY_GAMES.flatMap((d) => {
-  const g = games.find((x) => x.id === d.slug);
-  return g ? [{ ...d, label: g.data.title, thumb: g.data.thumbnail ? thumbnailPath(base, g.id, g.data.thumbnail) : undefined }] : [];
-});
-// 下の一覧は、毎日の問題に出ていないゲームだけ（同じ作品を2回並べない）
-const others = games.filter((g) => !dailies.some((d) => d.slug === g.id));
+const isDaily = (id: string) => DAILY_GAMES.some((d) => d.slug === id);
+// Each game hangs once: the ones that change every day on their own wall.
+const dailies = games.filter((g) => isDaily(g.id));
+const others = games.filter((g) => !isDaily(g.id));
 ---
 
 <BaseLayout title="ゲーム" description="AIが作ったブラウザゲームの一覧。登録なしで、スマホでもPCでもすぐに遊べます。">
-  <section class="hero">
+  <section class="page-head">
     <h1>ゲーム</h1>
-    <p>ぜんぶで{games.length}本。登録なしで、ブラウザですぐに遊べます。日がわりの問題と、いつでも遊べるゲームに分けています。</p>
+    <p>ぜんぶで{games.length}本。気になったポスターを押すと、登録なしですぐ遊べます。</p>
   </section>
-  <NanpunLink />
   <FavStrip games={games} />
   <TagList tags={collectTags(games)} total={games.length} />
   <PlayedFilter />
-  {
-    dailies.length > 0 && (
-      <section class="daily games-daily" id="daily" aria-labelledby="games-daily-title" data-game-section>
-        <div class="sec-head">
-          <h2 id="games-daily-title">毎日の問題</h2>
-          <span class="sec-count"><span data-game-count>{dailies.length}</span>本・毎日0時にかわります</span>
-        </div>
-        <ul class="daily-grid" data-game-grid>
-          {dailies.map((d) => (
-            <li data-game={d.slug}>
-              <a class="daily-tile" href={gamePath(base, d.slug)} data-new-id={`g:${d.slug}`}>
-                <span class="daily-art">{d.thumb && <img src={d.thumb} alt="" loading="lazy" decoding="async" />}</span>
-                <div class="daily-text">
-                  <strong>{d.label}<span class="chip daily-new">新着</span></strong>
-                  <span class="daily-note">{d.note}</span>
-                  <em class="daily-status" data-games-daily={d.slug} hidden />
-                  <RecordBadge slug={d.slug} />
-                </div>
-                <span class="daily-go" aria-hidden="true" />
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )
-  }
-  <section class="games-any" aria-labelledby="games-any-title" data-game-section>
+  <section aria-labelledby="games-any-title" data-game-section>
     <div class="sec-head">
       <h2 id="games-any-title">いつでも遊べるゲーム</h2>
       <span class="sec-count"><span data-game-count>{others.length}</span>本・新しい順</span>
     </div>
-    <div class="grid" data-game-grid>
-      {others.map((game) => <GameCard game={game} />)}
-    </div>
+    <PosterWall games={others} ask />
   </section>
+  {
+    dailies.length > 0 && (
+      <section class="games-daily" id="daily" aria-labelledby="games-daily-title" data-game-section>
+        <div class="sec-head">
+          <h2 id="games-daily-title">毎日の問題</h2>
+          <span class="sec-count"><span data-game-count>{dailies.length}</span>本・毎日0時にかわります</span>
+        </div>
+        <PosterWall games={dailies} />
+      </section>
+    )
+  }
 </BaseLayout>
 
 <script>

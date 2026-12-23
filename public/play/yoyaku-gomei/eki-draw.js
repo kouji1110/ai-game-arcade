@@ -1,5 +1,5 @@
 // 2つめの場所の絵: 雪の駅の待合室と、6人と、雪だるま。人は 240×240 の胸から上で、頭の中心は (120, 96)。
-import { E, G, INK, L, P, R, T, eyes, headOnly, mouth, svg } from './draw.js';
+import { E, G, INK, L, P, R, T, eyes, headOnly, lineWith, mouth, stirWith, svg } from './draw.js';
 
 export const COAT = ['#ffd400', '#e0473a', '#8a63b0', '#2f9e6e', '#3f8fd6', '#c2498f', '#7d6248'];
 const SKIN = ['#f4c9a2', '#f9d6b6', '#f3cfb6', '#efbf94', '#f6cfae', '#e9bd98', '#d9a077'];
@@ -134,4 +134,4 @@ export function poster() {
   const put = ([i, x, y, s, mood]) => G(`translate(${x} ${y}) scale(${s})`, person(i, { mood }));
   return `<svg viewBox="0 0 390 330" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${[[4, 100, 6, 0.6, 'glad'], [6, 194, 0, 0.68, 'calm'], [5, 0, 18, 0.64, 'calm']].map(put).join('')}${[[1, -6, 118, 0.72, 'glad'], [3, 118, 100, 0.74, 'worry'], [2, 246, 108, 0.74, 'calm']].map(put).join('')}${G('translate(0 268)', R(-40, 0, 520, 80, '#6d4527') + R(-40, -6, 520, 10, '#8a5a34'))}${E(196, 290, 74, 9, '#8fc7ec')}${P('M160 262q8 13 0 18q-8-5 0-18ZM226 258q9 14 0 20q-9-6 0-20Z', '#8fc7ec')}${G('translate(196 300) rotate(-3)', R(-104, -28, 208, 58, INK, 5) + R(-99, -23, 198, 48, '#f3d9a0', 3) + E(-99, 1, 9, 9, INK) + E(99, 1, 9, 9, INK) + T(-40, 9, 'きっぷ', 21) + T(46, 13, '5枚', 32, '#d5402b'))}</svg>`;
 }
-export const EKI_ART = { COAT, chip, hallScene, roomScene, morning, night, bath, bill, poster };
+export const EKI_ART = { COAT, chip, stir: stirWith(() => room(false), person, bench), line: lineWith(() => room(false), person), hallScene, roomScene, morning, night, bath, bill, poster };

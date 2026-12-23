@@ -146,6 +146,12 @@ export const BOOK_ART: Readonly<Record<string, BookArt>> = {
       <g transform="rotate(-7 72 240)"><path d="M20 182H124V200H20Z" fill="${INK}"/><path d="M34 200 26 290M110 200 118 278M52 200V262M92 200V262" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M30 244H114" stroke="${INK}" stroke-width="6"/></g>
       <path d="M6 296H140" stroke="${GREY}" stroke-width="6" stroke-linecap="round"/><path d="M8 262Q2 274 8 286M132 254Q140 266 134 280" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
   },
+  'matsutake-no-basho': {
+    ground: 'ink',
+    what: 'シダの上に、松茸が五本。一本だけ黄色い',
+    svg: `${range(3).map((i) => `<path d="M${10 + i * 6} ${288 - i * 34}Q74 ${262 - i * 40} 140 ${280 - i * 30}" stroke="${GREY}" stroke-width="4" fill="none"/>${range(9).map((k) => `<path d="M${22 + i * 5 + k * 13} ${279 - i * 36 - Math.round(Math.sin((k / 8) * 3.14) * 12)}l-9 -20M${22 + i * 5 + k * 13} ${279 - i * 36 - Math.round(Math.sin((k / 8) * 3.14) * 12)}l-6 19" stroke="${GREY}" stroke-width="5" stroke-linecap="round"/>`).join('')}`).join('')}
+      ${[[36, 118, -14, PAPER], [74, 98, 4, PAPER], [108, 126, 16, PAPER], [46, 196, -8, PAPER], [94, 206, 10, HI]].map(([x, y, turn, f]) => `<g transform="translate(${x} ${y}) rotate(${turn})"><path d="M-11 8Q-15 46 -9 66 0 74 9 66 15 46 11 8Z" fill="${f}" stroke="${INK}" stroke-width="4"/><path d="M-27 10Q-28 -26 0 -28 28 -26 27 10 0 22 -27 10Z" fill="${f}" stroke="${INK}" stroke-width="4"/><path d="M-15 -8l8 3M2 -17l8 4M7 0l9 -3M-6 6l8 -1M-7 32l5 2M2 46l6 -2" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></g>`).join('')}`,
+  },
   'negiri-jizo': {
     ground: 'grey',
     what: '手を合わせるお地蔵さんと、その前の五百円玉',

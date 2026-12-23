@@ -1,0 +1,48 @@
+<!-- 元日に1枚だけ: 題の「1」が切り抜き窓。のぞくと、家族はだれもカメラを見ていない。犬だけ完ぺき -->
+<style>
+body{background:#d8301f}
+h1 span{position:absolute;writing-mode:vertical-rl;font:800 136px/1 "Shippori Mincho B1";color:#fff}
+p{position:absolute;right:34px;bottom:36px;writing-mode:vertical-rl;font:800 21px/1.75 "Shippori Mincho B1";letter-spacing:.06em;color:#fff}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800" style="position:absolute">
+  <defs>
+    <path id="one" d="M396 800V34H344Q310 104 168 138V190Q202 190 204 236V800z"/>
+    <mask id="hole"><rect width="600" height="800" fill="#fff"/><use href="#one" fill="#000"/></mask>
+    <filter id="cut" x="-.1" y="-.1" width="1.2" height="1.2"><feDropShadow dx="9" dy="13" stdDeviation="7" flood-color="#3a0d06" flood-opacity=".62"/></filter>
+    <filter id="g" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".035 .4" numOctaves="4" seed="3"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .02  0 0 0 0 .0  0 0 0 1.1 -.5"/></filter>
+    <filter id="k" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .05  0 0 0 0 .03  0 0 0 1 -.42"/></filter>
+    <clipPath id="w"><use href="#one"/></clipPath>
+  </defs>
+  <g clip-path="url(#w)">
+    <rect width="600" height="800" fill="#f3e8d6"/>
+    <path d="M150 0h300v440H150z" fill="#e4d3b8"/><path d="M196 0v440M262 0v440M330 0v440M150 60h300M150 150h300" stroke="#cdb692" stroke-width="5"/>
+    <!-- じいちゃん: 呼ばれたのに、よそを見ている -->
+    <path d="M190 420Q196 236 306 232T460 300V420z" fill="#33302f"/><path d="M268 190h84v56q-40 26-84 0z" fill="#d9a582"/><path d="M262 262l34 28 66-56" fill="none" stroke="#f3e8d6" stroke-width="14"/>
+    <path d="M258 96Q282 20 356 24T440 130 368 226Q330 240 284 238 252 236 256 206L246 184Q226 184 208 176 198 168 210 156L246 118z" fill="#efc6a5"/>
+    <path d="M396 60Q372 96 378 128 360 150 372 176 384 200 366 224L460 220V60z" fill="#fff"/>
+    <path d="M230 182Q262 166 300 196 318 214 300 222 262 222 236 206 218 196 230 182z" fill="#fff"/><path d="M252 102q18-14 40-2l-4 12q-16-8-32 2z" fill="#fff"/>
+    <path d="M254 124h34q-2 20-18 20t-16-20z" fill="#fff"/><path d="M250 124h42" stroke="#1c1715" stroke-width="6" stroke-linecap="round"/><circle cx="261" cy="132" r="7" fill="#1c1715"/>
+    <path d="M330 142q26-24 34 6t-20 38" fill="#e2ae8a" stroke="#bd8360" stroke-width="4" stroke-linecap="round"/>
+    <!-- 父: まばたき -->
+    <path d="M120 560Q132 420 262 420T420 560V640H120z" fill="#6d7c86"/>
+    <path d="M168 330Q168 268 246 268T322 338 316 428 244 470 172 420z" fill="#efc6a5"/><path d="M160 350Q150 246 250 246T330 350Q300 318 292 300 230 322 176 312z" fill="#1c1715"/>
+    <path d="M176 366q24 16 48 0M254 366q24 16 48 0" fill="none" stroke="#1c1715" stroke-width="6" stroke-linecap="round"/><path d="M166 346h66v44h-66zM246 346h66v44h-66z" fill="none" stroke="#1c1715" stroke-width="5"/><path d="M232 362h14" stroke="#1c1715" stroke-width="5"/><path d="M250 392q-14 18 6 20" stroke="#bd8360" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M222 436q22-14 46 0" stroke="#1c1715" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <!-- 妹: べー -->
+    <g transform="translate(-22 -26) rotate(14 372 510)"><path d="M288 520Q284 416 372 416T462 520V640H288z" fill="#1c1715"/><path d="M306 500Q306 452 372 452T440 500 430 570 372 598 314 570z" fill="#f3cdae"/><path d="M300 506Q306 446 372 446T446 506L420 470H330z" fill="#1c1715"/>
+      <path d="M330 512q14-12 28 0" fill="none" stroke="#1c1715" stroke-width="6" stroke-linecap="round"/><path d="M350 552h44v18q0 22-22 22t-22-22z" fill="#d8301f"/><path d="M344 552h56" stroke="#1c1715" stroke-width="6" stroke-linecap="round"/></g>
+    <!-- 犬: 完ぺき -->
+<g transform="translate(0 34)">
+    <path d="M200 820Q204 716 300 712T398 820z" fill="#e09a3a"/><path d="M246 820Q256 744 300 744T354 820z" fill="#fff"/>
+    <path d="M228 632Q216 580 228 540 262 552 282 582H318Q338 552 372 540 384 580 372 632 400 690 368 722T300 752 232 722 228 632z" fill="#e09a3a"/>
+    <path d="M238 584q-4-14 0-26 18 10 28 26-18 4-28 0zM362 584q4-14 0-26-18 10-28 26 18 4 28 0z" fill="#1c1715"/>
+    <path d="M300 660Q322 640 352 660 384 690 362 720T300 751 238 720 248 660Q278 640 300 660z" fill="#fff"/><path d="M250 626q10-8 20 0M350 626q-10-8-20 0" stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none"/>
+    <circle cx="262" cy="654" r="11" fill="#1c1715"/><circle cx="338" cy="654" r="11" fill="#1c1715"/><circle cx="266" cy="650" r="4" fill="#fff"/><circle cx="342" cy="650" r="4" fill="#fff"/>
+    <path d="M284 678q16-6 32 0-2 18-16 18t-16-18z" fill="#1c1715"/><path d="M300 696v8M268 700q14 20 32 6 18 14 32-6" fill="none" stroke="#1c1715" stroke-width="5" stroke-linecap="round"/>
+    <path d="M238 742Q300 778 362 742" stroke="#d8301f" stroke-width="13" fill="none" stroke-linecap="round"/>
+    </g>
+    <rect width="600" height="800" filter="url(#k)" opacity=".5"/>
+  </g>
+  <g filter="url(#cut)"><g mask="url(#hole)"><rect x="-60" y="-60" width="720" height="920" fill="#d8301f"/><rect width="600" height="800" filter="url(#g)" opacity=".55"/></g></g>
+</svg>
+<h1><span style="right:30px;top:34px">元日に</span><span style="left:32px;bottom:26px">枚だけ</span></h1>
+<p>十年、年に一枚。<br>撮りなおしは、なし。</p>

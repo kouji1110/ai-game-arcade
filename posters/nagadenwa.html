@@ -1,0 +1,23 @@
+<!-- 相づち長電話: 話が長いので、受話器まで長くなった。題は持つところに、返事は耳と口のあいだに -->
+<style>
+body{background:#ff8fb5}
+h1{position:absolute;left:58px;top:66px;width:180px;text-align:center;font:400 119px/.945 "Dela Gothic One";color:#fff}
+h1 span{display:block}
+p{position:absolute;left:274px;top:236px;font:400 34px/1.62 "Dela Gothic One";color:#141014;white-space:nowrap}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800" style="position:absolute">
+  <defs><pattern id="d" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="5" cy="5" r="2.700" fill="#f4699a"/></pattern>
+  <linearGradient id="v" x1="0" x2="1" y1="0" y2=".6"><stop offset=".2" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="m"><rect width="600" height="800" fill="url(#v)"/></mask></defs>
+  <rect width="600" height="800" fill="url(#d)" mask="url(#m)"/>
+  <path id="co" fill="none" stroke="#141014" stroke-width="10" stroke-linecap="round"/>
+  <path d="M44 400V210C44 90 110 26 230 26H300L372 14V206L300 190C268 190 250 206 250 240V560C250 594 268 610 300 610L372 594V786L300 774H230C110 774 44 710 44 590z" fill="#141014" stroke="#141014" stroke-width="8" stroke-linejoin="round"/>
+  <g fill="#141014"><rect x="364" y="8" width="42" height="204" rx="16"/><rect x="364" y="588" width="42" height="204" rx="16"/></g>
+  <g fill="none" stroke="#ff8fb5" stroke-width="5" stroke-linecap="round"><path d="M368 26V194M368 606V774"/></g>
+  <path d="M57 262V222Q57 186 66 158M134 60Q164 41 210 39M236 38h24M57 288v16" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+</svg>
+<h1><span>相</span><span>づ</span><span>ち</span><span>長</span><span>電</span><span>話</span></h1>
+<p>うん<br>うん<br>へえ！<br>うん<br>あらまあ<br>うん</p>
+<script>
+let d='';for(let t=0;t<=1;t+=.0016){const a=t*6.283*19,X=372+Math.min(1,t*7)*120+34*Math.sin(t*5+.6)+t*26,Y=768-t*840;d+=(d?'L':'M')+(X+32*Math.cos(a+3)).toFixed(1)+' '+(Y+17*Math.sin(a+3)).toFixed(1)}
+document.getElementById('co').setAttribute('d',d);
+</script>

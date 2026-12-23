@@ -1,0 +1,39 @@
+<!-- らくがきが、歩きだす: ぬりつぶした青の中に、生きものの形の白いあと。かかれた子は紙のふちをまたいで机の上 -->
+<style>body{background:#f58f74}</style>
+<canvas id="c" width="1200" height="1600" style="width:600px;height:800px"></canvas>
+<script>
+(async()=>{
+await document.fonts.load('400 100px "Hachi Maru Pop"','らくがきが、歩きだす');
+const C=document.getElementById('c'),c=C.getContext('2d');let s=21;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+const H=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)},N=(x,y)=>{const X=Math.floor(x),Y=Math.floor(y),u=x-X,v=y-Y;return(H(X,Y)*(1-u)+H(X+1,Y)*u)*(1-v)+(H(X,Y+1)*(1-u)+H(X+1,Y+1)*u)*v};
+// クレヨン: 平らにかいてから、紙の目でかすれさせる
+const crayon=(f,th=.42,tilt=0)=>{const o=document.createElement('canvas');o.width=1200;o.height=1600;const q=o.getContext('2d');q.scale(2,2);q.lineCap='round';q.lineJoin='round';f(q);q.setTransform(1,0,0,1,0,0);const im=q.getImageData(0,0,1200,1600),P=im.data;
+ for(let y=0;y<1600;y++)for(let x=0;x<1200;x++){const i=(y*1200+x)*4+3;if(!P[i])continue;const n=N(x/3.2,y/3.2)*.6+N(x/9,y/7)*.4;P[i]*=Math.max(0,Math.min(1,(n-th+.16)*7));}q.putImageData(im,0,0);c.setTransform(1,0,0,1,0,0);c.drawImage(o,0,0);c.setTransform(2,0,0,2,0,0)};
+c.scale(2,2);
+// 机
+c.fillStyle='#f58f74';c.fillRect(0,0,600,800);
+c.strokeStyle='#e87d62';c.lineWidth=2;for(let i=0;i<34;i++){const y=520+i*9+r()*5;c.globalAlpha=.3+r()*.5;c.beginPath();c.moveTo(0,y);c.bezierCurveTo(200,y-12*r(),400,y+14*r(),600,y-6);c.stroke()}c.globalAlpha=1;
+// 紙
+const page=q=>{q.beginPath();q.moveTo(-20,-20);q.lineTo(620,-20);q.lineTo(620,548);q.lineTo(-20,644);q.closePath()};
+c.save();c.shadowColor='rgba(110,35,15,.55)';c.shadowBlur=34;c.shadowOffsetY=20;c.shadowOffsetX=6;c.fillStyle='#fffdf5';page(c);c.fill();c.restore();
+c.save();page(c);c.clip();c.strokeStyle='#bcd3ea';c.lineWidth=1.6;for(let y=-100;y<760;y+=37){c.beginPath();c.moveTo(-10,y+92);c.lineTo(610,y-1);c.stroke()}c.restore();
+// 生きもの（同じ形を、あとと本人に使う）
+const body=q=>{q.beginPath();q.ellipse(0,0,96,62,-.06,0,7)},head=q=>{q.beginPath();q.arc(112,-66,46,0,7)};
+const legs=[[-64,42,-96,84,-84,128],[-30,54,-22,98,-46,132],[38,54,58,92,40,130],[70,42,104,78,128,116]],tail=[-92,-14,-150,-30,-140,-84];
+const limb=(q,p)=>{q.beginPath();q.moveTo(p[0],p[1]);q.quadraticCurveTo(p[2],p[3],p[4],p[5]);q.stroke()};
+const ears=q=>{q.beginPath();q.moveTo(80,-98);q.lineTo(78,-140);q.lineTo(108,-114);q.moveTo(126,-112);q.lineTo(150,-140);q.lineTo(152,-96);q.stroke()};
+const shape=(q,w)=>{q.lineWidth=w;body(q);q.fill();q.stroke();head(q);q.fill();q.stroke();legs.forEach(l=>limb(q,l));limb(q,tail);ears(q)};
+// 青くぬりつぶした中の、白いあと
+crayon(q=>{q.save();q.strokeStyle='#2465b0';q.lineWidth=17;q.beginPath();let y=272;for(let i=0;i<32;i++){const y2=y+i*9.6;q.lineTo(26+r()*30-(i%5)*3,y2+42+r()*12);q.lineTo(548+r()*30,y2-40+r()*12)}q.stroke();q.restore();
+ q.save();q.translate(196,464);q.rotate(-.12);q.scale(.96,.96);q.globalCompositeOperation='destination-out';shape(q,30);q.restore()},.4);
+// 題
+crayon(q=>{q.fillStyle='#1d1a1c';q.strokeStyle='#1d1a1c';q.lineWidth=3.6;q.font='400 97px "Hachi Maru Pop"';q.rotate(-.148);['らくがきが、','歩きだす'].forEach((t,i)=>{q.fillText(t,[8,20][i],[150,258][i]);q.strokeText(t,[8,20][i],[150,258][i])})},.33);
+// 足あと
+crayon(q=>{q.fillStyle='#2465b0';[[196,618],[226,640],[262,634]].forEach(([x,y])=>{q.beginPath();q.ellipse(x,y,9,6,-.2,0,7);q.fill()})},.34);
+// 本人
+const T=q=>{q.translate(424,634);q.rotate(.04);q.scale(1.16,1.16)};
+c.save();T(c);c.fillStyle='rgba(120,35,15,.35)';c.beginPath();c.ellipse(10,134,140,14,0,0,7);c.fill();c.restore();
+crayon(q=>{T(q);q.fillStyle='#ffc62e';body(q);q.fill();head(q);q.fill()},.33);
+crayon(q=>{T(q);q.strokeStyle='#1d1a1c';q.lineWidth=13;body(q);q.stroke();head(q);q.stroke();legs.forEach(l=>limb(q,l));limb(q,tail);ears(q);q.fillStyle='#1d1a1c';[[104,-74],[134,-76]].forEach(([x,y])=>{q.beginPath();q.arc(x,y,6,0,7);q.fill()});q.lineWidth=6;q.beginPath();q.moveTo(108,-52);q.quadraticCurveTo(124,-38,138,-54);q.stroke()},.34);
+})();
+</script>

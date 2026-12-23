@@ -1,0 +1,28 @@
+<!-- 引き継ぎメモ: 3行しか書けない付せんなのに、題を大きく書きすぎて2行つかった。いちばん大事なことが、書ききれない -->
+<style>
+body{background:#7fcfb2}
+i{position:absolute;font:400 100px/1 "Yusei Magic";color:#1c1a17;transform:translate(-50%,-50%);white-space:nowrap}
+#n{position:absolute;inset:0;transform:rotate(-2.4deg)}
+</style>
+<div id="n">
+<svg width="600" height="800" viewBox="0 0 600 800" style="position:absolute;overflow:visible">
+  <defs><filter id="s" x="-.2" y="-.2" width="1.4" height="1.4"><feGaussianBlur stdDeviation="14"/></filter>
+  <filter id="g" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="3" seed="5"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .35  0 0 0 0 0  0 0 0 .5 -.2"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+  <linearGradient id="c" x1=".62" y1=".62" x2=".98" y2=".98"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".72" stop-color="#fff" stop-opacity=".6"/><stop offset=".95" stop-color="#8a6500" stop-opacity=".3"/></linearGradient>
+  <linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c79a00" stop-opacity=".35"/><stop offset="1" stop-color="#c79a00" stop-opacity="0"/></linearGradient></defs>
+  <path d="M30 40H590V790H30z" fill="#0b3b2c" opacity=".7" filter="url(#s)"/>
+  <path id="p" d="M20 24H582V640Q580 730 548 768 470 782 300 780H20z" fill="#ffdd22"/>
+  <path d="M20 24H582V110H20z" fill="url(#t)"/><path d="M20 24H582V640Q580 730 548 768 470 782 300 780H20z" fill="url(#c)"/>
+  <g stroke="#e3a900" stroke-width="4" stroke-linecap="round"><path d="M44 316H558M44 612H558M44 738H500"/></g>
+  <path d="M20 24H582V640Q580 730 548 768 470 782 300 780H20z" filter="url(#g)"/>
+<text x="46" y="66" font-family="Zen Kaku Gothic New" font-weight="900" font-size="20" fill="#8a6200">次の自分へ（3行まで）</text></svg></div>
+<script>
+const n=document.getElementById('n');
+const put=(t,x,y,z,r=0,k=1)=>{const e=document.createElement('i');e.textContent=t;e.style.cssText=`left:${x}px;top:${y}px;font-size:${z}px;transform:translate(-50%,-50%) rotate(${r}deg) scaleX(${k})`;n.append(e)};
+// 1行めと2行め: 題
+put('引',150,200,262,-2);put('き',338,218,186,2,.86);put('継',458,226,140,0,.74);put('ぎ',540,232,100,3,.58);
+put('メ',152,474,274,-3);put('モ',392,476,268,2,.94);
+// 3行め: 大事なことが、はしで折れて、のぼっていく
+let x=62,y=694,z=62;for(const h of 'いちばん大事なことは、3時'){put(h,x,y,z,-1);x+=z*(h=='、'?.5:h=='3'?.7:.88);z*=.945;y+=1.2}
+let v=668,w=30;for(const h of 'になったらかならず電話'){put(h,552,v,w,-90);v-=w*.98;w*=.955}
+</script>

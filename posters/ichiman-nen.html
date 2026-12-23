@@ -1,0 +1,51 @@
+<!-- らくがきの、1万年後: 地層からほり出された化石が、子どものらくがきの形をしている。地面の上を、いまの子孫が歩く -->
+<style>
+body{background:#a9dcc8}
+</style>
+<canvas id="c" width="1200" height="1600" style="width:600px;height:800px"></canvas>
+<script>
+const c=document.getElementById('c').getContext('2d');c.scale(2,2);
+let s=11;const r=()=>(s=s*16807%2147483647)/2147483647,T=-.17;
+c.fillStyle='#a9dcc8';c.fillRect(0,0,600,800);
+const line=(y,x)=>y-(x-300)*.17+Math.sin(x/70+y)*7+Math.sin(x/23+y*2)*2.5;
+for(const [y,col] of [[170,'#dba95a'],[226,'#c4803c'],[368,'#9d5a2e'],[640,'#713a24'],[752,'#45231a']]){
+ c.save();c.shadowColor='rgba(40,14,4,.5)';c.shadowBlur=16;c.shadowOffsetY=-8;c.fillStyle=col;c.beginPath();c.moveTo(-10,820);for(let x=-10;x<=610;x+=6)c.lineTo(x,line(y,x));c.lineTo(610,820);c.fill();c.restore();
+ for(let i=0;i<170;i++){const x=r()*600,q=line(y,x)+10+r()*250;c.fillStyle=r()<.5?'rgba(255,230,180,.15)':'rgba(40,14,4,.17)';c.beginPath();c.ellipse(x,q,1+r()*6,1+r()*2.2,T,0,7);c.fill();}}
+const I='#f8ecd2',N='#5a2c17';
+function bone(x1,y1,x2,y2,w){const a=Math.atan2(y2-y1,x2-x1),l=Math.hypot(x2-x1,y2-y1);c.save();c.translate(x1,y1);c.rotate(a);c.fillStyle=I;c.beginPath();
+ c.moveTo(0,-w*.5);c.bezierCurveTo(l*.25,-w*.28,l*.75,-w*.28,l,-w*.5);c.lineTo(l,w*.5);c.bezierCurveTo(l*.75,w*.28,l*.25,w*.28,0,w*.5);
+ for(const x of [0,l])for(const q of [-1,1]){c.moveTo(x,q*w*.5);c.arc(x,q*w*.5,w*.6,0,7);}c.fill();c.restore();}
+const P=(pts,t)=>{const n=pts.length-1,i=Math.min(n-1,Math.floor(t*n)),f=t*n-i,g=k=>pts[Math.max(0,Math.min(n,k))],h=j=>{const a=g(i-1)[j],b=g(i)[j],d=g(i+1)[j],e=g(i+2)[j];return .5*(2*b+(d-a)*f+(2*a-5*b+4*d-e)*f*f+(3*b-a-3*d+e)*f*f*f);};return [h(0),h(1)];};
+function chain(pts,n,w0,w1){for(let i=0;i<n;i++){const t=i/(n-1),[x,y]=P(pts,t),[u,v]=P(pts,Math.min(1,t+.01)),[a,b]=P(pts,Math.max(0,t-.01)),w=w0+(w1-w0)*t;c.save();c.translate(x,y);c.rotate(Math.atan2(v-b,u-a));c.fillStyle=I;c.beginPath();c.roundRect(-w*.36,-w*.62,w*.72,w*1.24,w*.26);c.fill();c.restore();}}
+// ── 化石: まるい頭、毛が3本、だ円の胴、棒の足、ぐるぐるのしっぽ
+c.save();c.translate(306,566);c.rotate(T);
+c.shadowColor='rgba(35,10,0,.8)';c.shadowBlur=6;c.shadowOffsetX=5;c.shadowOffsetY=8;
+chain([[-70,-42],[-20,-86],[60,-98],[130,-72],[168,-22]],15,22,20);
+chain([[176,-14],[222,-34],[262,-80],[232,-122],[196,-96],[214,-66],[236,-84]],19,18,8);
+c.strokeStyle=I;c.lineCap='round';
+for(let i=0;i<8;i++){const t=i/7,x=-38+t*176,y=-78-Math.sin(t*3)*12+t*22,h=112*Math.sin(.75+t*1.75);c.lineWidth=9.5;c.beginPath();c.moveTo(x,y+14);c.bezierCurveTo(x-26,y+h*.4,x-24,y+h*.9,x+6,y+h+14);c.stroke();}
+for(const [x,y,a,b,d,e] of [[-34,46,-52,104,-40,160],[24,60,14,116,30,170],[92,56,98,114,86,168],[146,30,166,92,160,150]]){bone(x,y,a,b,12);bone(a+2,b+14,d,e,10);for(const q of [-1,0,1])bone(d+q*7,e+13,d-6+q*17,e+34,5);}
+c.fillStyle=I;c.beginPath();c.moveTo(-76,-28);c.bezierCurveTo(-82,30,-140,42,-184,34);c.bezierCurveTo(-236,24,-256,-30,-246,-76);c.bezierCurveTo(-234,-128,-184,-146,-140,-138);c.bezierCurveTo(-92,-128,-58,-92,-76,-28);c.fill();
+for(const [a,b,d,e] of [[-196,-144,-216,-186],[-160,-152,-158,-200],[-124,-146,-102,-184]])bone(a,b,d,e,8);
+c.shadowColor='transparent';c.fillStyle=N;
+c.beginPath();c.arc(-196,-72,10,0,7);c.arc(-138,-78,11.5,0,7);c.fill();
+c.strokeStyle=N;c.lineWidth=8;c.beginPath();c.moveTo(-206,-34);c.bezierCurveTo(-192,-2,-144,2,-120,-40);c.stroke();
+c.lineWidth=2.5;c.beginPath();c.moveTo(-90,-96);c.lineTo(-110,-88);c.lineTo(-104,-74);c.lineTo(-122,-60);c.stroke();
+c.restore();
+// ── いまの子孫: 頭のまるさ、3本の毛、4本足、ぐるぐるのしっぽは、そのまま
+c.save();c.translate(478,86);c.rotate(T);c.strokeStyle=c.fillStyle='#45231a';c.lineCap=c.lineJoin='round';
+const st=(w,d)=>{c.lineWidth=w;c.stroke(new Path2D(d));};
+c.fill(new Path2D('M-34-24C-26-6-30 6-20 10 6 16 30 12 46 2 52-8 46-18 34-18 10-20-14-4-26-26z'));
+st(5,'M-18 4L-30 26-22 54M-8 8L4 28-6 54M32 4L24 28 36 54M42 0L56 24 50 52');
+st(5,'M44-10C64-10 76-26 68-40 60-50 46-42 52-32 56-28 62-32 60-36');
+c.beginPath();c.ellipse(-36,-32,17,14,-.2,0,7);c.fill();
+st(3,'M-42-44Q-50-58-64-58M-36-45Q-38-62-50-70M-29-44Q-26-60-34-74');
+c.fillStyle='#a9dcc8';c.beginPath();c.arc(-42,-34,2.6,0,7);c.fill();c.restore();
+// ── 題
+document.fonts.load('60px "Yusei Magic"','らくがきの、').then(()=>document.fonts.load('60px "Dela Gothic One"','1万年後')).then(()=>{
+ c.save();c.translate(300,330);c.transform(1,-.17,0,1,0,0);c.textAlign='center';c.font='150px "Dela Gothic One"';c.shadowColor='rgba(35,10,0,.75)';c.shadowBlur=8;c.shadowOffsetX=5;c.shadowOffsetY=8;c.fillStyle=I;c.fillText('1万年後',0,0);c.restore();
+ c.save();c.translate(30,86);c.font='70px "Yusei Magic"';c.fillStyle='#45231a';c.fillText('らくがきの、',0,0);
+ // クレヨンのかすれ
+ c.fillStyle='#a9dcc8';for(let i=0;i<900;i++){const a=r()*330;c.fillRect(a,-62+r()*74,1+r()*2.2,.7+r()*.9);}c.restore();
+});
+</script>

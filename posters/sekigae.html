@@ -1,0 +1,35 @@
+<!-- 席替え: 「替」の字の上にならぶ「夫」ふたつは、となりどうしの2人。黒板の上で、席を入れかわっている -->
+<style>
+body{background:#23543f}
+</style>
+<canvas id="c" width="1200" height="1600" style="width:600px;height:800px"></canvas>
+<script>
+const c=document.getElementById('c').getContext('2d',{willReadFrequently:true});let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;
+document.fonts.load('300px "Yusei Magic"','席替え').then(()=>{
+ const o=new OffscreenCanvas(1200,1600),g=o.getContext('2d',{willReadFrequently:true});g.scale(2,2);g.lineCap=g.lineJoin='round';
+ const F=z=>g.font=z+'px "Yusei Magic"',W='#fbf8ec',P='#ff9db3',Y='#ffdf70',Z=500,bx=62,by=624;
+ g.fillStyle=W;F(142);g.fillText('席',18,146);F(140);g.fillText('え',446,752);
+ // 「替」を、2人と机に分ける
+ const part=(x,y,w,h,col,dx,dy,rot,head)=>{g.save();g.translate(x+w/2+dx,y+h+dy);g.rotate(rot);g.translate(-x-w/2,-y-h);g.fillStyle=col;if(head){g.beginPath();g.arc(head,by-441,36,0,7);g.fill();}g.beginPath();g.rect(x,y,w,h);g.clip();F(Z);g.fillText('替',bx,by);g.restore();};
+ part(0,by-158,600,200,W,0,0,0);part(0,by-420,313,254,P,-2,-6,-.07,203);part(313,by-420,287,254,Y,4,-6,.07,424);
+ // 入れかわる矢印
+ const arrow=(d,h,col)=>{g.strokeStyle=col;g.lineWidth=11;g.stroke(new Path2D(d));g.stroke(new Path2D(h));};
+ arrow('M226 104C274 34 378 26 432 98','M436 60L435 102 394 94',P);arrow('M384 152C348 110 294 112 258 146','M260 112L255 149 292 152',Y);
+ // 黒板: 消しあとのむら
+ c.fillStyle='#23543f';c.fillRect(0,0,1200,1600);
+ for(let i=0;i<46;i++){const x=r()*1200,y=r()*1500,a=-.25+r()*.5,w=300+r()*500;c.save();c.translate(x,y);c.rotate(a);const q=c.createLinearGradient(0,-60,0,60);q.addColorStop(0,'rgba(225,240,228,0)');q.addColorStop(.5,`rgba(225,240,228,${.03+r()*.055})`);q.addColorStop(1,'rgba(225,240,228,0)');c.filter='blur(26px)';c.fillStyle=q;c.fillRect(-w/2,-60,w,120);c.restore();}
+ // チョーク: 板のざらざらに引っかかった分だけ残る
+ const D=o.getContext('2d').getImageData(0,0,1200,1600),B=c.getImageData(0,0,1200,1600),n=new Float32Array(1200*1600);
+ for(let i=0;i<n.length;i++)n[i]=r();
+ const low=(x,y)=>{const u=x/34,v=y/11,i=u|0,j=v|0,f=u-i,h=v-j,k=(a,b)=>n[(b*1217+a*7)%n.length];return (k(i,j)*(1-f)+k(i+1,j)*f)*(1-h)+(k(i,j+1)*(1-f)+k(i+1,j+1)*f)*h;};
+ for(let y=1;y<1599;y++)for(let x=1;x<1199;x++){const i=y*1200+x,a=D.data[i*4+3]/255;if(!a)continue;
+  const m=(n[i]+n[i-1]+n[i+1]+n[i-1200]+n[i+1200])/5,edge=Math.min(D.data[(i-5)*4+3],D.data[(i+5)*4+3],D.data[Math.max(0,i-6000)*4+3])/255;
+  const t=m*.75+low(x,y)*.42-(1-edge)*.12,v=a*Math.max(.12,Math.min(1,(t-.34)*6));
+  for(let q=0;q<3;q++)B.data[i*4+q]+=(D.data[i*4+q]-B.data[i*4+q])*v;}
+ c.putImageData(B,0,0);
+ // 木の受けざらと、短くなったチョーク
+ c.save();c.scale(2,2);c.fillStyle='#c98f4f';c.fillRect(0,768,600,32);c.fillStyle='#e6b678';c.fillRect(0,768,600,6);c.strokeStyle='#ad7539';for(let i=0;i<9;i++){c.lineWidth=1;c.beginPath();const y=779+i*2.4;c.moveTo(r()*300,y);c.lineTo(300+r()*300,y+1);c.stroke();}
+ for(const [x,w,k,a] of [[52,58,P,-.05],[132,34,Y,.09],[196,78,W,0]]){c.save();c.translate(x,760);c.rotate(a);c.fillStyle='rgba(10,30,20,.45)';c.fillRect(4,6,w-2,5);c.fillStyle=k;c.beginPath();c.roundRect(0,-6,w,14,4);c.fill();c.fillStyle='rgba(60,40,20,.16)';c.fillRect(2,2,w-4,6);c.restore();}
+ c.restore();
+});
+</script>

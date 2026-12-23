@@ -125,6 +125,15 @@
     object-fit: cover;
   }
 
+  /* A phone held upright shows the game's poster, as large as leaves the button on the first screen. */
+  @media (max-width: 640px) and (orientation: portrait) {
+    .play-cover img {
+      height: min(calc((100vw - 32px) * 4 / 3), calc(100svh - 270px));
+      aspect-ratio: auto;
+      object-fit: contain;
+    }
+  }
+
   /* A tablet on its side: the button has to be on the first screen, under a lower picture. */
   @media (orientation: landscape) and (min-width: 900px) {
     .play-cover img {

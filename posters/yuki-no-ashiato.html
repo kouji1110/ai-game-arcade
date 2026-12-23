@@ -1,0 +1,43 @@
+<!-- だれが先に通った？: 紙いっぱいの長ぐつのあと。底のみぞが、そのまま題になっている。その上を、小さな鳥が歩いていった(凹凸の影は、本当に計算している) -->
+<style>
+body{background:#eef3f8}
+p{position:absolute;right:26px;bottom:26px;writing-mode:vertical-rl;font:900 20px/1.5 "Zen Maru Gothic";color:#4f7cb4;letter-spacing:.06em}
+</style>
+<canvas id="c" width="900" height="1200" style="width:600px;height:800px"></canvas>
+<svg width="600" height="800" viewBox="0 0 600 800" style="position:absolute;left:0;top:0">
+  <defs><filter id="b" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="5"/></filter><path id="q" d="M-30 40C-38 10-40-30-30-52-18-78 22-76 30-50 36-30 34-14 32-6 40-22 56-30 64-20 72-8 52 16 36 26L32 42z"/></defs>
+  <g transform="translate(66 742) rotate(-38) scale(.62)"><use href="#q" fill="#3f6ba6" opacity=".6" filter="url(#b)" transform="translate(2 17)"/><use href="#q" fill="#e0261c"/><rect x="-37" y="36" width="76" height="28" rx="9" fill="#b8170f"/><path d="M-24 42v16M-10 42v16M4 42v16M18 42v16M30 42v16" stroke="#e0261c" stroke-width="4" stroke-linecap="round"/></g>
+</svg>
+<p>上にあるほうが、あと。</p>
+<script>
+document.fonts.load('900 100px "Zen Maru Gothic"','だれが先に通った？').then(()=>{
+const W=900,H=1200,cv=document.createElement('canvas');cv.width=W;cv.height=H;const k=cv.getContext('2d',{willReadFrequently:true});
+let s=3;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+const g8=(v)=>`rgb(${v*255},${v*255},${v*255})`;
+// 高さの絵: 白=新雪、暗い=ふまれた底
+k.fillStyle=g8(.78);k.fillRect(0,0,W,H);k.filter='blur(26px)';for(let i=0;i<40;i++){k.fillStyle=g8(.72+R()*.12);k.beginPath();k.arc(R()*W,R()*H,40+R()*70,0,7);k.fill()}
+k.scale(1.5,1.5);k.save();k.translate(284,402);k.rotate(.09);
+const sole=new Path2D(),S0=new Path2D('M4-392C100-392 176-300 184-170 190-60 158 40 152 130 150 200 158 230 154 290 148 356 92 388 6 388-80 388-138 356-146 290-152 230-142 190-144 120-148 30-186-50-184-160-182-300-100-392 4-392z');sole.addPath(S0,new DOMMatrix([1.15,0,0,1,0,0]));
+k.lineJoin=k.lineCap='round';
+k.filter='blur(9px)';k.strokeStyle=g8(.9);k.lineWidth=26;k.stroke(sole);
+k.filter='blur(2px)';k.fillStyle=g8(.5);k.fill(sole);
+// 底のふちの、ぎざぎざ
+k.save();k.clip(sole);k.filter='blur(1.5px)';k.strokeStyle=g8(.3);k.lineWidth=26;k.setLineDash([15,17]);k.lineCap='butt';k.stroke(sole);k.restore();
+k.filter='blur(1.2px)';k.fillStyle=k.strokeStyle=g8(.14);
+const col=(t,x,y,z,d)=>[...t].forEach((h,i)=>{const u=h=='通';k.font=`${u?700:900} ${z}px "Zen Maru Gothic"`;k.textAlign='center';k.lineWidth=u?.5:3;k.strokeText(h,x,y+i*d);k.fillText(h,x,y+i*d)});
+col('だれが先に',80,-226,138,136);col('通った？',-74,-90,138,136);
+k.lineWidth=13;for(const r of[50,27]){k.beginPath();k.arc(-70,-274,r,0,7);k.stroke()}k.beginPath();k.arc(-70,-274,8,0,7);k.fill();
+k.restore();
+// あとから来た、小さな鳥
+k.globalCompositeOperation='multiply';k.strokeStyle=g8(.45);k.lineCap='round';k.filter='blur(.8px)';
+for(let i=0;i<19;i++){const t=i/18,x=-14+t*640,y=610-t*330-60*Math.sin(t*5.2),a=1.1-.45*Math.cos(t*5.2);k.save();k.translate(x,y+(i%2?11:-11));k.rotate(a);k.lineWidth=5.500;k.beginPath();k.moveTo(0,13);k.lineTo(0,-17);k.moveTo(0,2);k.lineTo(-13,-10);k.moveTo(0,2);k.lineTo(13,-10);k.stroke();k.restore()}
+// 光を左上から当てる
+const g=k.getImageData(0,0,W,H).data,h=new Float32Array(W*H);for(let i=0;i<W*H;i++)h[i]=g[i*4]/255;
+const c=document.getElementById('c').getContext('2d'),im=c.createImageData(W,H),q=im.data;
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,a=h[y*W+Math.max(0,x-2)],b=h[y*W+Math.min(W-1,x+2)],d=h[Math.max(0,y-2)*W+x],e=h[Math.min(H-1,y+2)*W+x];
+ let sh=0;for(let n=2;n<26;n+=2){const X=x-n,Y=y-n;if(X<0||Y<0)break;sh=Math.max(sh,h[Y*W+X]-h[i]-n*.017)}
+ const l=.95+((b-a)+(e-d))*.6-Math.min(.62,sh*1.7)-(.78-h[i])*.5+(R()-.5)*.06,t=Math.max(0,Math.min(1,(l-.3)/.65));
+ q[i*4]=62+(251-62)*t;q[i*4+1]=108+(253-108)*t;q[i*4+2]=170+(255-170)*t;q[i*4+3]=255}
+c.putImageData(im,0,0);
+});
+</script>

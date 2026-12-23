@@ -1,0 +1,28 @@
+<!-- たてに読むと: ていねいな横書きの手紙。黄色い1列を縦に読むと、それが題。左はしの列にも、もう1つ -->
+<style>
+body{background:#efece4}
+.k,.r{position:absolute;font-family:"Shippori Mincho B1";text-align:center;white-space:nowrap;color:#1b1a1d}
+.r{width:62px;font-size:48px;line-height:62px;font-weight:400;color:#4b484c}
+.k{width:150px;font-size:112px;line-height:112px;font-weight:800;color:#121114}
+.r i{position:absolute;left:45px;top:10px;font-style:normal}
+.end{position:absolute;right:34px;bottom:29px;font:700 18px/1 "Shippori Mincho B1";color:#c5301f;letter-spacing:.06em}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800" style="position:absolute">
+  <defs><filter id="p" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="5" seed="3"/><feDiffuseLighting lighting-color="#fff" surfaceScale="1.100"><feDistantLight azimuth="50" elevation="62"/></feDiffuseLighting></filter>
+  <linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".94" stop-color="#000" stop-opacity=".07"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient></defs>
+  <rect width="600" height="800" fill="#fbf9f3"/><rect width="600" height="800" filter="url(#p)" style="mix-blend-mode:multiply" opacity=".5"/>
+  <g stroke="#c9c3b6" stroke-width="1.500" id="l"></g>
+  <path d="M262 0h138v645q-70 8-138 3z" fill="#ffe21a" style="mix-blend-mode:multiply"/>
+  <rect y="180" width="600" height="86" fill="url(#f)"/><rect y="446" width="600" height="86" fill="url(#f)"/>
+</svg>
+<div id="t"></div><div class="end">もう1列、かくれています。</div>
+<script>
+const rows=['あんなにたくさん','いただいてどれも、','たいせつにしまい','いくども読むほど','ですが、ごむりなら、','すぐ返事と言わず','よいときにどうぞ。'];
+let h='';
+rows.forEach((s,y)=>{const top=20+y*103;let x=0;
+ [...s].forEach((c,i,a)=>{if('、。'.includes(c))return;const n=a[i+1]&&'、。'.includes(a[i+1])?`<i>${a[i+1]}</i>`:'';
+  if(x===4&&y<6)h+=`<div class="k" style="left:256px;top:${top-8}px">${c}</div>`;
+  else{const l=x<4?16+x*61:x===4?300:408+(x-5)*57;h+=`<div class="r" style="left:${l}px;top:${top+26}px">${c}${n}</div>`;}x++;});
+ document.getElementById('l').innerHTML+=`<path d="M18 ${top+99}H582"/>`;});
+document.getElementById('t').innerHTML=h;
+</script>

@@ -1,0 +1,37 @@
+<!-- 重箱づめ: 題の4文字を、4つの仕切りに1字ずつ詰める。字のすきまに、黒豆・れんこん・伊達巻・昆布巻きをぎっしり -->
+<style>body{background:#7d1015}</style>
+<canvas id="c" width="1200" height="1600" style="width:600px;height:800px"></canvas>
+<script>
+document.fonts.load('800 200px "Kaisei Tokumin"','重箱づめ').then(()=>{
+const c=document.getElementById('c').getContext('2d');c.scale(2,2);
+let s=11;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+const red='#a8161c',ink='#140d0c',gold='#d9a441',cream='#f3e4c3';
+// ふち
+c.fillStyle=ink;c.fillRect(0,0,600,800);
+c.strokeStyle=gold;c.lineWidth=2.5;c.strokeRect(9,9,582,782);c.lineWidth=1;c.strokeRect(15,15,570,770);
+const ci=(x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
+const bean=(x,y,r)=>{ci(x,y,r,'#1b1213');ci(x,y,r*.93,'#2a1c1d');ci(x+r*.12,y+r*.12,r*.8,'#150d0e');c.strokeStyle='#f3e4c3';c.lineWidth=Math.max(.8,r*.13);c.lineCap='round';c.beginPath();c.arc(x,y,r*.6,3.5,4.5);c.stroke()};
+const ren=(x,y,r)=>{ci(x,y,r,cream);ci(x,y,r*.13,ink);const n=7,a=R()*6;for(let i=0;i<n;i++)ci(x+Math.cos(a+i*6.283/n)*r*.57,y+Math.sin(a+i*6.283/n)*r*.57,r*.17,ink)};
+const spin=(f,l)=>(x,y,r)=>{ci(x,y,r,f);c.strokeStyle=l;c.lineWidth=Math.max(.8,r*.13);c.beginPath();const a=R()*6;for(let t=0;t<15;t+=.2){const q=r*.86*t/15;c.lineTo(x+Math.cos(a+t)*q,y+Math.sin(a+t)*q)}c.stroke()};
+const box=(ch,x,y,w,h,draw,rm)=>{
+ c.fillStyle='#0d0807';c.beginPath();c.roundRect(x,y,w,h,12);c.fill();
+ // 字の形をはかる
+ const m=document.createElement('canvas');m.width=w;m.height=h;const k=m.getContext('2d',{willReadFrequently:true});
+ k.font='800 200px "Kaisei Tokumin"';const b=k.measureText(ch),bw=b.actualBoundingBoxRight+b.actualBoundingBoxLeft,bh=b.actualBoundingBoxAscent+b.actualBoundingBoxDescent,p=20;
+ k.translate(p,p);k.scale((w-2*p)/bw,(h-2*p)/bh);k.fillText(ch,b.actualBoundingBoxLeft,b.actualBoundingBoxAscent);
+ const d=k.getImageData(0,0,w,h).data,I=(X,Y)=>d[(Y*w+X)*4+3]>40;
+ // すきまに、大きいものから詰める
+ const pts=[];for(let Y=1;Y<h;Y+=2)for(let X=1;X<w;X+=2)if(!I(X,Y)){let r=Math.min(X,Y,w-X,h-Y);for(let e=2;e<r;e+=1.5){let hit=0;for(let a=0;a<6.28;a+=.4)if(I(Math.min(w-1,Math.max(0,X+Math.cos(a)*e|0)),Math.min(h-1,Math.max(0,Y+Math.sin(a)*e|0)))){hit=1;break}if(hit){r=e;break}}pts.push([X,Y,r])}
+ const put=[];for(let r=rm;r>=2.4;r*=.86){for(let i=pts.length;i--;){const j=R()*pts.length|0;const q=pts[j];if(q[2]<r)continue;if(put.every(o=>Math.hypot(o[0]-q[0],o[1]-q[1])>o[2]+r-.4))put.push([q[0],q[1],r])}}
+ c.save();c.beginPath();c.roundRect(x,y,w,h,12);c.clip();
+ c.shadowColor='#0009';c.shadowBlur=6;c.shadowOffsetY=4;for(const o of put)ci(x+o[0],y+o[1],o[2],'#000');c.shadowColor='transparent';
+ for(const o of put)draw(x+o[0],y+o[1],o[2]);
+ // 字は、朱の漆に金のふち
+c.translate(x+p,y+p);c.scale((w-2*p)/bw,(h-2*p)/bh);c.font='800 200px "Kaisei Tokumin"';c.lineJoin='round';
+ c.lineWidth=9;c.strokeStyle='#0d0807';c.strokeText(ch,b.actualBoundingBoxLeft,b.actualBoundingBoxAscent);c.lineWidth=4.4;c.strokeStyle=gold;c.strokeText(ch,b.actualBoundingBoxLeft,b.actualBoundingBoxAscent);const g=c.createLinearGradient(0,0,bw,bh);g.addColorStop(0,'#dd2f2c');g.addColorStop(.42,'#cf2226');g.addColorStop(.5,'#e0483c');g.addColorStop(.56,'#c21c22');g.addColorStop(1,'#9e1219');c.fillStyle=g;c.fillText(ch,b.actualBoundingBoxLeft,b.actualBoundingBoxAscent);c.restore();
+ c.strokeStyle=gold;c.lineWidth=2;c.beginPath();c.roundRect(x,y,w,h,12);c.stroke();
+};
+box('重',26,26,268,368,bean,13);box('箱',306,26,268,368,ren,22);
+box('づ',26,406,268,368,spin('#e0ac45','#7a4512'),26);box('め',306,406,268,368,spin('#1d1a14','#d9a441'),26);
+});
+</script>

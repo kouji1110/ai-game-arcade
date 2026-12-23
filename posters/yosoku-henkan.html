@@ -1,0 +1,25 @@
+<!-- 予測変換しか使えない: 題そのものが、候補をえらんで打った文。となりに「予約」「返還」「鹿」。画面は割れている -->
+<style>body{background:#ff6a55}</style>
+<canvas id="c" width="1200" height="1600" style="width:600px;height:800px"></canvas>
+<script>
+(async()=>{
+const F=z=>`900 ${z}px "M PLUS 1"`;await document.fonts.load(F(100),'予測約定変換返還しか鹿歯科使えないるばごめんこむぎ打ちたいのに、が出る「」。よそえば');
+const o=document.createElement('canvas');o.width=1200;o.height=1600;const q=o.getContext('2d');q.scale(2,2);q.textBaseline='middle';q.textAlign='center';
+const W='#fffaf3',K='#1b1517',R='#ff6a55';q.fillStyle=R;q.fillRect(-10,-10,620,820);
+const row=(y,h,z,x,list,pick)=>{q.font=F(z);const pad=z*.26,gap=12,ws=list.map(t=>q.measureText(t).width+pad*2);let X=x-ws[pick]/2;for(let i=0;i<pick;i++)X-=ws[i]+gap;
+ list.forEach((t,i)=>{q.fillStyle='rgba(120,20,10,.35)';q.beginPath();q.roundRect(X,y+9,ws[i],h,34);q.fill();q.fillStyle=i===pick?K:W;q.beginPath();q.roundRect(X,y,ws[i],h,34);q.fill();q.fillStyle=i===pick?W:K;q.fillText(t,X+ws[i]/2,y+h/2+z*.02);X+=ws[i]+gap})};
+row(26,170,142,258,['定','予測','予約','よそ'],1);row(212,170,142,318,['変','返還','変換','変'],2);row(398,170,142,214,['歯','しか','鹿','歯科'],1);row(584,142,116,316,['使','使えない','使える'],1);
+q.fillStyle=K;q.font=F(20);q.textAlign='left';q.fillText('「ごめん」と打ちたいのに、「こむぎ」が出る。',34,764);
+// 割れたガラス
+const c=document.getElementById('c').getContext('2d');let s=17;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+const P=[470,206],n=13,rings=[0,46,120,235,420,1000],A=[];for(let i=0;i<n;i++)A.push((i+r()*.7)/n*6.283);
+const V=A.map(a=>rings.map((d,k)=>{const e=a+(r()-.5)*.16*(k>0&&k<5),m=d*(.8+r()*.45);return[P[0]+Math.cos(e)*m,P[1]+Math.sin(e)*m]}));
+c.scale(2,2);c.drawImage(o,0,0,600,800);
+for(let i=0;i<n;i++)for(let k=0;k<5;k++){const a=V[i],b=V[(i+1)%n],g=[a[k],a[k+1],b[k+1],b[k]];if(k===4&&r()<.3)continue;
+ const f=[1.6,1.3,1,.7,.35][k];c.save();c.beginPath();g.forEach(p=>c.lineTo(...p));c.closePath();c.clip();
+ const X=(g[0][0]+g[2][0])/2,Y=(g[0][1]+g[2][1])/2;c.translate(X+(r()-.5)*22*f,Y+(r()-.5)*22*f);c.rotate((r()-.5)*.09*f);c.translate(-X,-Y);c.drawImage(o,0,0,600,800);c.setTransform(2,0,0,2,0,0);
+ c.fillStyle=r()<.5?`rgba(255,255,255,${r()*.2*f})`:`rgba(40,5,0,${r()*.16*f})`;c.fillRect(0,0,600,800);c.restore();
+ c.strokeStyle='rgba(40,8,4,.75)';c.lineWidth=k<2?1.6:1.1;c.beginPath();c.moveTo(...g[0]);c.lineTo(...g[1]);if(k<4&&r()<.8)c.lineTo(...g[2]);c.stroke();
+ c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=k<2?1.6:1;c.beginPath();c.moveTo(g[0][0]+1.6,g[0][1]+1.2);c.lineTo(g[1][0]+1.6,g[1][1]+1.2);c.stroke();}
+})();
+</script>

@@ -1,0 +1,22 @@
+<!-- 流しそうめん: 何十本もの白い線が流れ、題の字のところだけ太る。1本だけが分かれて、お椀に入る -->
+<style>body{background:#2f9160}canvas{position:absolute;inset:0;width:600px;height:800px}</style>
+<canvas id="c" width="1200" height="1600"></canvas>
+<script>
+const cv=document.getElementById('c'),c=cv.getContext('2d');c.scale(2,2);
+function draw(){
+ const m=document.createElement('canvas');m.width=1200;m.height=1600;const t=m.getContext('2d');t.scale(2,2);t.filter='blur(3px)';t.fillStyle='#fff';t.textAlign='center';t.font='800 194px "Kaisei Tokumin"';
+ t.fillText('流',430,186);t.fillText('し',434,376);t.font='800 166px "Kaisei Tokumin"';[...'そうめん'].forEach((g,i)=>t.fillText(g,164,164+i*156));
+ const a=t.getImageData(0,0,1200,1600).data,ink=(x,y)=>x<0||y<0||x>599||y>799?0:a[((y*2|0)*1200+(x*2|0))*4+3]/255;
+ const n=84,ss=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
+ const X=(x0,y)=>{const k=ss((y-590)/240);return x0+16*Math.sin(y/104+x0/210)-k*k*(250+x0*.55)};
+ c.fillStyle='#2f9160';c.fillRect(0,0,600,800);
+ c.fillStyle='#a6dcec';c.beginPath();c.moveTo(620,-10);for(let y=0;y<=810;y+=5)c.lineTo(X(626,y)+4,y);c.lineTo(620,810);c.fill();
+ c.fillStyle='#fff';
+ for(let i=-4;i<=n+3;i++){const x0=-4+i*608/n;for(let y=-4;y<806;y+=.8){const x=X(x0,y),w=1.900+ink(x,y)*5.400;c.beginPath();c.arc(x,y,w/2,0,7);c.fill();}}
+ // 分かれた1本
+ c.fillStyle='#0d2c20';c.beginPath();c.moveTo(322,652);c.lineTo(578,652);c.bezierCurveTo(576,740,530,772,506,776);c.lineTo(504,790);c.lineTo(396,790);c.lineTo(394,776);c.bezierCurveTo(370,772,324,740,322,652);c.fill();
+ c.fillStyle='#2f9160';c.fillRect(325,664,250,4);c.fillStyle='#ffb3bd';c.textAlign='center';c.font='900 25px "Zen Maru Gothic"';c.fillText('注文は、1本。',450,712);
+ c.strokeStyle='#ff6f86';c.lineWidth=6;c.beginPath();c.moveTo(X(572,-5),-5);for(let y=0;y<=652;y+=4){const k=ss((y-330)/330);c.lineTo(X(572,Math.min(y,590))*(1-k)+470*k,y);}c.stroke();
+}
+Promise.all([document.fonts.load('800 100px "Kaisei Tokumin"','流しそうめん'),document.fonts.load('900 25px "Zen Maru Gothic"','注文は、1本。')]).then(draw);
+</script>

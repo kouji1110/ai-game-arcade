@@ -1,0 +1,29 @@
+<!-- おつりぴったり: 題の7字が、大きさのちがう7枚の硬貨。会計トレーのくぼみに、さいごの1枚がぴったりはまる -->
+<style>
+body{background:#d3321f}
+p{position:absolute;right:36px;bottom:32px;text-align:right;font:900 18px/1.7 "Zen Kaku Gothic New";color:#ffe9d2}
+</style>
+<canvas id="c" width="1200" height="1600" style="width:600px;height:800px"></canvas>
+<p>多めに出すと、<br>小銭がへる。</p>
+<script>
+const c=document.getElementById('c').getContext('2d');c.scale(2,2);
+c.fillStyle='#cf2f1d';c.fillRect(0,0,600,800);
+// トレーのゴムの突起
+for(let y=0,j=0;y<812;y+=17,j++)for(let x=(j%2)*9.8;x<612;x+=19.6){c.fillStyle='#a92112';c.beginPath();c.arc(x+1.6,y+2.2,5.2,0,7);c.fill();c.fillStyle='#e2452f';c.beginPath();c.arc(x,y,5,0,7);c.fill();c.fillStyle='#f0654c';c.beginPath();c.arc(x-1.3,y-1.5,1.7,0,7);c.fill();}
+const M={ag:['#8f949b','#f4f5f6','#b9bec4','#dfe2e5'],cu:['#8a431d','#f2ab78','#b8632f','#dc8a55'],au:['#97751f','#ffe9a0','#c9a23c','#eccb6b']};
+function coin(ch,x,y,r,m,rot,lift=0){const [d,h,b,l]=M[m];
+ c.save();c.shadowColor='rgba(70,8,0,.6)';c.shadowBlur=(6+lift)*2;c.shadowOffsetX=(4+lift)*2;c.shadowOffsetY=(6+lift*1.4)*2;c.fillStyle=d;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.restore();
+ // ふちのぎざぎざ
+ c.strokeStyle=h;c.lineWidth=1;for(let a=0;a<6.283;a+=5/r){c.beginPath();c.moveTo(x+Math.cos(a)*(r-4),y+Math.sin(a)*(r-4));c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);c.stroke();}
+ const g=c.createConicGradient(rot,x,y);[[0,l],[.08,h],[.17,b],[.32,l],[.42,h],[.55,b],[.68,d],[.8,b],[.92,l],[1,l]].forEach(p=>g.addColorStop(...p));
+ c.fillStyle=g;c.beginPath();c.arc(x,y,r-4,0,7);c.fill();
+ c.lineWidth=2.5;c.strokeStyle=d;c.beginPath();c.arc(x,y,r*.86,0,7);c.stroke();c.strokeStyle=h;c.beginPath();c.arc(x+1.5,y+1.5,r*.86,0,7);c.stroke();
+ c.font=`${r*1.16}px "Dela Gothic One"`;c.textAlign='center';const t=c.measureText(ch);const ty=y+(t.actualBoundingBoxAscent-t.actualBoundingBoxDescent)/2,tx=x+(t.actualBoundingBoxLeft-t.actualBoundingBoxRight)/2;
+ c.fillStyle=h;c.fillText(ch,tx+2,ty+2.5);c.fillStyle='#1d1512';c.fillText(ch,tx,ty);}
+document.fonts.load('80px "Dela Gothic One"','おつりぴった').then(()=>{
+ // さいごの1枚のためのくぼみ
+ c.fillStyle='#8f180b';c.beginPath();c.arc(252,691,102,0,7);c.fill();c.save();c.beginPath();c.arc(252,691,102,0,7);c.clip();c.strokeStyle='rgba(50,4,0,.75)';c.lineWidth=26;c.shadowColor='rgba(50,4,0,.9)';c.shadowBlur=26;c.shadowOffsetX=8;c.shadowOffsetY=16;c.beginPath();c.arc(252,691,117,0,7);c.stroke();c.restore();
+ coin('お',140,150,172,'ag',.6);coin('つ',413.9,116,104,'cu',2);coin('',334.2,236.9,40.8,'cu',1);coin('り',464,338.4,124,'ag',1.2);
+ coin('ぴ',118,471.2,150,'cu',.2);coin('っ',322.9,450.2,56,'ag',2.6);coin('た',437.6,572.9,112,'ag',.9);coin('り',204,692,102,'cu',2.2,16);
+});
+</script>

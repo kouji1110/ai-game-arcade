@@ -1,0 +1,21 @@
+<!-- 切った人は、さいごに取る: 題がまるごとケーキ。包丁がまっすぐ1本、紙も字も切ってずらす。あなたの分は、うすい1切れ -->
+<style>
+body{background:#14507f}
+.w{position:absolute;inset:-40px;background:#63bdf0;padding:40px}
+.a{clip-path:polygon(0 0,100% 0,100% 290px,0 564px)}
+.b{clip-path:polygon(0 564px,100% 290px,100% 120%,0 120%);transform:translate(-30px,20px) rotate(1.4deg);transform-origin:0 564px}
+.f{position:absolute;inset:0;filter:drop-shadow(0 3px 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 3px 0 #ffcf73) drop-shadow(0 3px 0 #ffcf73) drop-shadow(0 3px 0 #ffcf73) drop-shadow(0 3px 0 #ffcf73) drop-shadow(0 3px 0 #e8273f) drop-shadow(0 3px 0 #e8273f) drop-shadow(0 3px 0 #ffcf73) drop-shadow(0 3px 0 #ffcf73) drop-shadow(0 3px 0 #ffcf73) drop-shadow(0 3px 0 #ffcf73) drop-shadow(0 3px 0 #3f9fd8) drop-shadow(0 3px 0 #3f9fd8) drop-shadow(0 3px 0 #3f9fd8)}
+h1{margin:0;font:400 180px/1 "Mochiy Pop One";color:#fff;white-space:nowrap}
+h1 span{display:block;position:absolute;left:66px}
+.p{position:absolute;right:26px;bottom:28px;text-align:center;font:400 18px/1.5 "Mochiy Pop One";color:#fff}
+</style>
+<div class="w a"><div class="f"><h1 class="w a" style="background:none;inset:0"><span style="top:44px;font-size:176px">切った</span><span style="top:226px;font-size:178px">人は</span><span style="top:436px;font-size:138px">さいごに</span><span style="top:588px;left:92px;font-size:172px">取る</span></h1></div><svg width="600" height="800" viewBox="0 0 600 800" style="position:absolute;left:40px;top:40px">
+  <g transform="translate(446 282) scale(1.15)"><path d="M0-30c34-14 58 8 50 40-8 34-34 54-54 54-22 0-48-24-50-56-2-30 24-50 54-38z" fill="#e8273f"/><path d="M-6-30c-20-8-28-8-40-2 12 14 26 14 40 8 12 10 26 10 38-4-14-8-24-6-34 0l6-18-8-2z" fill="#fff"/><g fill="#ffcf73"><circle cx="-24" cy="4" r="3.500"/><circle cx="4" cy="4" r="3.500"/><circle cx="28" cy="0" r="3.500"/><circle cx="-10" cy="24" r="3.500"/><circle cx="16" cy="24" r="3.500"/></g></g>
+</svg></div>
+
+<script>
+const A=document.querySelector('.a'),B=A.cloneNode(true);
+B.className='w b';B.querySelector('h1').className='w b';B.querySelector('h1').style.transform='none';A.after(B);
+</script>
+<svg width="190" height="150" viewBox="0 0 190 150" style="position:absolute;right:16px;bottom:64px;overflow:visible"><path d="M20 84L172 40 176 66z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round" class="f" style="position:static"/><circle cx="152" cy="50" r="11" fill="#e8273f"/></svg>
+<p class="p">あなたの分は、これ。</p>

@@ -1,0 +1,31 @@
+<!-- 解約ボタンはどこですか: 親切そうなボタンが、ふとんのように積んである。いちばん下で、豆つぶの「解約」がつぶれている -->
+<style>
+body{background:#fff3e4;color:#23160f}
+h1{position:absolute;left:0;right:0;top:22px;text-align:center;font:400 99px/1.06 "Mochiy Pop One";letter-spacing:-.05em}
+text{font-family:"Mochiy Pop One";text-anchor:middle;fill:#fff}
+</style>
+<h1>解約ボタンは<br>どこですか</h1>
+<svg width="600" height="800" viewBox="0 0 600 800" style="position:absolute;inset:0">
+  <defs>
+    <filter id="j" x="-.1" y="-.2" width="1.2" height="1.5" color-interpolation-filters="sRGB">
+      <feOffset in="SourceAlpha" dy="-20" result="o"/><feGaussianBlur in="o" stdDeviation="9" result="o"/><feComposite in="SourceAlpha" in2="o" operator="out" result="lo"/>
+      <feFlood flood-color="#7a1030" flood-opacity=".44"/><feComposite in2="lo" operator="in" result="sh"/>
+      <feOffset in="SourceAlpha" dx="5" dy="15" result="u"/><feGaussianBlur in="u" stdDeviation="7" result="u"/><feComposite in="SourceAlpha" in2="u" operator="out" result="up"/>
+      <feFlood flood-color="#fff" flood-opacity=".72"/><feComposite in2="up" operator="in" result="hi"/>
+      <feMerge result="m"><feMergeNode in="SourceGraphic"/><feMergeNode in="sh"/><feMergeNode in="hi"/></feMerge>
+      <feDropShadow in="m" dx="0" dy="9" stdDeviation="6" flood-color="#8a3a1a" flood-opacity=".38"/>
+    </filter>
+  </defs>
+  <rect y="752" width="600" height="48" fill="#f7dcc0"/>
+  <!-- つぶれている本物 -->
+  <g transform="translate(300 742)"><rect x="-41" y="-12" width="82" height="24" rx="8" fill="#c9bfb4"/><rect x="-41" y="-12" width="82" height="20" rx="8" fill="#e9e2d8"/><text y="4.500" style="font-size:13px;fill:#6b5f55">解約</text></g>
+  <g filter="url(#j)"><path d="M-34 616C-40 524 40 508 140 508Q300 522 470 508C580 508 640 528 636 616 640 710 560 742 470 738 390 742 350 730 300 725 250 730 210 742 130 738 30 742-38 706-34 616z" fill="#ff5a7e"/></g>
+  <text x="300" y="684" style="font-size:134px">つづける</text>
+  <g filter="url(#j)" transform="rotate(1.500 300 460)"><path d="M22 456C20 400 70 390 150 390Q300 402 450 390C540 390 588 402 584 458 582 514 526 526 440 524Q300 532 160 524C70 526 22 514 22 456z" fill="#ffae12"/></g>
+  <text x="303" y="488" style="font-size:74px" transform="rotate(1.500 300 460)">もっと得する</text>
+  <g filter="url(#j)" transform="rotate(-2 300 360)"><path d="M70 356C70 318 106 310 176 312Q290 320 400 310C470 310 506 320 506 358 504 398 462 406 390 406Q280 412 180 408C108 408 70 398 70 356z" fill="#2fa3ea"/></g>
+  <text x="288" y="381" style="font-size:44px" transform="rotate(-2 300 360)">やっぱりつづける</text>
+  <g filter="url(#j)" transform="rotate(5 330 285)"><path d="M232 284C230 256 254 250 296 252Q350 256 400 250C436 250 456 258 456 286 456 316 434 324 396 324Q340 328 292 326C252 326 234 316 232 284z" fill="#1dbb95"/></g>
+  <text x="344" y="303" style="font-size:42px" transform="rotate(5 330 285)">あとで</text>
+<g fill="none" stroke="#fff" stroke-linecap="round" opacity=".9"><path d="M20 566q14-26 44-32" stroke-width="13"/><path d="M52 432q12-16 34-20" stroke-width="10"/><path d="M92 352q8-14 24-18" stroke-width="8"/><path d="M246 272q6-8 16-10" stroke-width="6"/></g>
+</svg>

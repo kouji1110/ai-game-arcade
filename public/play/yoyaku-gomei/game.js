@@ -1,7 +1,9 @@
 import * as L from './logic.js';
 import { RYOKAN_ART } from './draw.js';
 import { EKI_ART } from './eki-draw.js';
-import { PLACES, gist, reasonText, say, thought } from './words.js';
+import { STRONG } from './knots.js';
+import { PLACES, askWords, clueWords, gist, heardOf, helloWords, lastWords, murmurs, pushText, reasonText, say, thought } from './words.js';
+import { cardOf, markDay, resultOf, streakLine, todayOf, ymdNow } from './daily.js';
 
 const SLUG = 'yoyaku-gomei';
 const { YOU, N } = L;
@@ -44,6 +46,8 @@ function tone(freq, len, { type = 'triangle', vol = 0.12, to = freq, at = 0 } = 
 }
 const VOICES = [330, 150, 420, 210, 300, 480, 185];
 const blip = (i) => [0, 0.07, 0.15].forEach((at, k) => tone(VOICES[i] * [1, 1.12, 0.94][k], 0.06, { at, vol: 0.06 }));
+/** 座がざわつく: 低いひとつと、ざわざわ */
+const stirSound = (hits) => { tone(98, 0.7, { to: 60, type: 'sine', vol: 0.45 }); tone(784, 0.16, { type: 'square', vol: 0.05 }); for (let k = 0; k < hits; k++) tone(420 + k * 90, 0.09, { at: 0.3 + k * 0.13, vol: 0.1, to: 620 + k * 90 }); };
 const splash = () => { tone(420, 0.4, { to: 90, type: 'sine', vol: 0.25 }); tone(900, 0.25, { to: 300, at: 0.1, vol: 0.06 }); };
 /** ストーブの火がはぜる音 */
 const crackle = () => [0, 0.13, 0.21, 0.5, 0.62, 1.1].forEach((at, k) => tone(700 + k * 130, 0.05, { type: 'square', at, vol: 0.05, to: 200 }));
@@ -90,11 +94,14 @@ const others = () => L.living(g).filter((i) => i !== YOU);
 
 function home() {
   stop();
+  remember();
   g = null;
+  setPlace(read('place', 'ryokan'));
+  dailyNote();
   view.innerHTML = '';
   $('app').dataset.screen = 'title';
   const r = read('score', { win: 0, all: 0 });
-  $('count').textContent = r.all ? `${r.all}回とまって${r.win}勝` : '';
+  $('count').textContent = r.all ? `${r.all}回とまって${r.win}勝` : '1人・5分くらい';
 }
 
 /* ---------- 重ねて出す紙 ---------- */
@@ -121,7 +128,7 @@ addEventListener('keydown', (e) => {
   if (['ArrowUp', 'ArrowDown', ' '].includes(e.key) && !e.target.closest?.('button, .review, #card')) e.preventDefault();
 });
 const rules = (then) => sheet(U.rules, [[then ? 'わかった' : 'とじる', then]]);
-const quit = () => (g.over ? home() : sheet(`<h2 id="cardTitle">${U.quit[0]}</h2><p>${U.quit[1]}</p>`, [['つづける', null], ['やめる', home]]));
+const quit = () => (g.over ? home() : ui.today && !ui.today.again ? sheet(`<h2 id="cardTitle">今日の宴会を、やめますか</h2><p>とちゅうの話は消えます。もう一度入ると、はじめからです。記録になるのは、さいごまでいた、さいしょの1回です。</p>`, [['つづける', null], ['やめる', home]]) : sheet(`<h2 id="cardTitle">${U.quit[0]}</h2><p>${U.quit[1]}</p>`, [['つづける', null], ['やめる', home]]));
 function clues() {
   const list = g.ev.filter((e) => e.k === 'clue');
   sheet(`<h2 id="cardTitle">${U.hostSan}の話</h2><p>${U.cluesNote}</p><ul class="gists" style="margin-top:12px">${list.map((e) => `<li><b>${W.day(e.day)}</b><span>${e.set.map(san).join('、')}。${factOf(e)}。</span></li>`).join('')}</ul>`, [['とじる', null]]);
@@ -159,9 +166,13 @@ function person(i) {
 /** わけをえらぶ。ほんとうにあったことだけが出る */
 function why(x, kind, { free = false } = {}) {
   const sign = kind === 'suspect' ? 1 : -1;
-  const list = L.reasons(g, YOU, x, sign, { as: 'crowd', min: 0.004, max: 3 });
-  sheet(`<h2 id="cardTitle">「${san(x)}${sign > 0 ? 'が、あやしい' : 'は、人だと思う'}」<br />どうしてですか。</h2><p>よくきくわけほど、上に出ます。</p><div class="acts">${list.map((e) => `<button data-r="${e.id}">${reasonText(g, e, x)}から</button>`).join('')}<button data-r="">なんとなく</button></div>`, [['やめる', free ? afterAsk : null]], (b) => {
-    const r = b.dataset.r === '' ? null : Number(b.dataset.r);
+  // 前に言ったつじつまは、もうみんなが知っている。いちばん下に、そう書いて出す
+  ui.said ??= new Set();
+  const said = (e) => ui.said.has(`${x}:${e.id}`);
+  const list = L.reasons(g, YOU, x, sign, { as: 'crowd', max: 4 }).toSorted((a, b) => said(a) - said(b));
+  sheet(`<h2 id="cardTitle">「${san(x)}${sign > 0 ? 'が、あやしい' : 'は、人だと思う'}」<br />どうしてですか。</h2><p>よくきくわけほど、上に出ます。</p><div class="acts">${list.map((e) => `<button data-r="${e.id}" class="${STRONG.has(e.kind) && !said(e) ? 'key' : ''}">${said(e) ? '<small>もう言った</small>' : STRONG.has(e.kind) ? '<small>つじつまが合わない</small>' : e.kind === 'me' && g.roles[YOU] !== 'tanuki' ? '<small>あなただけが知っている</small>' : ''}${reasonText(g, e, x, YOU)}から</button>`).join('')}<button data-r="">なんとなく</button></div>`, [['やめる', free ? afterAsk : null]], (b) => {
+    const r = b.dataset.r === '' ? null : /^\d+$/.test(b.dataset.r) ? Number(b.dataset.r) : b.dataset.r;
+    if (r !== null) ui.said.add(`${x}:${r}`);
     closeSheet(() => { if (!free) ui.chances -= 1; push((sign > 0 ? L.youSuspect : L.youTrust)(g, x, r)); });
   });
 }
@@ -203,12 +214,22 @@ function secrets() {
   return '';
 }
 let want = read('want', 'any');
-function begin() {
+/* 使った言いまわしは端末におぼえておき、次の回は、長く使っていないものから出す */
+const heardKey = () => (W.id === 'eki' ? 'heard-eki' : 'heard');
+const recall = () => { const h = read(heardKey(), {}); return h && typeof h === 'object' && Object.values(h).every((v) => Array.isArray(v) && v.every(Number.isInteger)) ? h : {}; };
+function remember() {
+  if (!g) return;
+  const h = recall();
+  for (const [k, now] of Object.entries(heardOf(g))) h[k] = [...(h[k] ?? []).filter((n) => !now.includes(n)), ...now];
+  write(heardKey(), h);
+}
+/** today: 今日の宴会（みんな同じ顔ぶれ）。言いまわしも同じになるように、おぼえているものは使わない */
+function begin(today = null) {
   const last = read('seed', 0);
-  const seed = (Date.now() ^ (last * 2654435761)) >>> 0;
-  write('seed', seed % 100000);
-  g = L.newGame({ seed, want, place: W.id, minds: W.minds });
-  ui = { queue: [], chances: 0, marks: Array(N).fill(''), clue: null, now: YOU, dream: false, head: W.day(1), phase: 'open', peak: 0, clues: {} };
+  const seed = today ? today.seed : (Date.now() ^ (last * 2654435761)) >>> 0;
+  if (!today) write('seed', seed % 100000);
+  g = L.newGame({ seed, want: today ? 'human' : want, place: W.id, minds: W.minds, heard: today ? {} : recall() });
+  ui = { today, mine: [], queue: [], chances: 0, marks: Array(N).fill(''), clue: null, now: YOU, dream: false, head: W.day(1), phase: 'open', peak: 0, clues: {} };
   votes = null;
   const role = g.roles[YOU];
   const pal = L.tanukis(g).find((x) => x !== YOU);
@@ -230,25 +251,24 @@ function day() {
   ui.head = U.morningHead(g.day);
   const e = L.clue(g);
   const taken = ui.night ? ui.night.taken : null;
-  const news = g.day === 1 ? U.hello
+  const news = g.day === 1 ? helloWords(g)
     : taken === null ? U.safe
       : taken === YOU ? U.youOut : U.taken(san(taken));
   let told = '';
   if (e) {
-    const set = e.set.map(san).join('、');
-    told = W.CLUES[e.how][(g.seed + g.day) % 2].replace('{set}', set);
+    told = clueWords(g, e);
     ui.clue = { short: `${e.set.map((x) => W.NAMES[x]).join('・')}。${factOf(e)}` };
   } else ui.clue = null;
   if (taken === YOU) ui.dream = true;
   show({
     stage: D.morning(taken), fact: false,
     words: `<p>${news}</p>${told ? `<p class="line" style="font-size:17px">${told}</p><p><b style="color:var(--hi)">${factOf(e)}。</b></p>` : `<p class="line">${U.nothing}</p>`}${ui.dream && !ui.dreamt ? `<p class="mind">${U.dream}</p>` : ''}`,
-    foot: go('ok', '話し合いへ'),
-    on: { ok: talk },
+    foot: (g.alive[YOU] && g.day > 1 ? go('first', '先に話す', 'dim') : '') + go('ok', '話し合いへ'),
+    on: { ok: () => { if (ui.phase !== 'talk') openTalk(); next(); }, first: () => { if (ui.phase !== 'talk') openTalk(); butt(); } },
   });
   if (taken !== null && g.day > 1) pon();
 }
-function talk() {
+function openTalk() {
   ui.phase = 'talk';
   ui.dreamt ||= ui.dream;
   ui.head = U.talk(g.day);
@@ -258,7 +278,6 @@ function talk() {
   // 相手のほうから、あなたに聞く
   ui.askAt = g.alive[YOU] && (g.day > 1 || g.rnd() < 0.6) ? 2 + Math.floor(g.rnd() * 3) : -1;
   ui.turn = 0;
-  next();
 }
 function next() {
   if (ui.pending.length) return speech(ui.pending.shift());
@@ -266,21 +285,41 @@ function next() {
   ui.turn += 1;
   const i = ui.queue.shift();
   if (i === undefined) return ready();
-  speech(keep(L.speak(g, i)));
+  const l = keep(L.speak(g, i));
+  ui.pending.push(...L.rest(g).map(keep));
+  speech(l);
 }
 /** そのときの言葉と、頭の中を、その場で書きとめておく（あとで変わらないように） */
 function keep(l) {
   l.text = say(g, l);
   l.mind = l.s === YOU ? '' : thought(g, l);
   l.gist = gist(g, l);
+  l.effect = l.s === YOU || l.act === 'expose' ? pushText(g, l) : '';
   l.graph = l.mood.map((v) => Math.round(v * 100));
   if (g.alive[YOU]) ui.peak = Math.max(ui.peak, l.graph[YOU]);
   return l;
 }
 function push(lines) { ui.pending.push(...lines.map(keep)); next(); }
-const moodOf = (l) => (l.act === 'defend' ? 'worry' : l.act === 'unsure' ? 'worry' : ['trust', 'believe', 'chat'].includes(l.act) ? 'glad' : 'talk');
+const moodOf = (l) => (l.act === 'defend' || l.act === 'caught' ? 'worry' : l.act === 'unsure' ? 'worry' : ['trust', 'believe', 'guardOk', 'chat'].includes(l.act) ? 'glad' : 'talk');
 const talkFoot = (label = 'つづきを聞く', act = 'next') => (g.alive[YOU] ? go('butt', `口をはさむ<small>あと${ui.chances}回</small>`, 'dim', ui.chances ? '' : 'disabled') : '') + go(act, label);
+/** 決定的な食いちがいが出て、座がざわつく。言われた人のまわりで、だれがはっとしたかを見せる */
+function stir(l) {
+  ui.now = l.x;
+  const said = murmurs(g, l);
+  const hits = l.push.filter((m) => m.state === 'hit').length;
+  const knew = l.push.filter((m) => m.state === 'knew').length;
+  const X = l.x === YOU ? 'あなた' : san(l.x);
+  const head = hits > 1 ? `${hits}人の顔色が、変わりました。` : hits === 1 ? `${san(l.push.find((m) => m.state === 'hit').i)}の顔色が、変わりました。` : knew === l.push.length ? `${knew > 1 ? 'みんなが' : `${san(l.push[0].i)}が`}、うなずきました。` : `みんなが、${X}を見ました。`;
+  show({
+    stage: D.stir(l.x, l.push), cls: 'stir', live: true, fact: false,
+    words: `<h2>${head}</h2><ul class="says">${said.map((m) => `<li><b>${W.NAMES[m.i]}</b><span>「${m.text}」</span></li>`).join('')}</ul>`,
+    foot: talkFoot(l.x === YOU ? 'つづきを聞く' : '答えを聞く'),
+    on: { next, butt },
+  });
+  stirSound(hits);
+}
 function speech(l) {
+  if (l.act === 'stir') return stir(l);
   ui.now = l.s;
   const mood = moodOf(l) === 'glad' && l.act !== 'chat' ? 'talk' : moodOf(l);
   show({
@@ -294,7 +333,7 @@ function speech(l) {
 function askYou() {
   const who = others()[Math.floor(g.rnd() * others().length)];
   ui.now = who;
-  const text = W.VOICE[who].ask[0];
+  const text = askWords(g, who, g.seed + g.day);
   show({
     stage: D.hallScene(who, { mood: 'talk' }), live: true,
     words: `<p class="who">${san(who)}</p><p class="line">「${text}」</p>`,
@@ -325,7 +364,7 @@ function ballot() {
     foot: '<button class="go" data-act="ok" disabled>この人に入れる</button>',
     on: {
       pick: (b) => { ui.pick = Number(b.dataset.i); for (const o of view.querySelectorAll('.pick button')) o.setAttribute('aria-pressed', String(o === b)); view.querySelector('.foot .go').disabled = false; },
-      ok: () => opened(L.vote(g, ui.pick)),
+      ok: () => { ui.mine.push(g.roles[ui.pick] === 'tanuki'); opened(L.vote(g, ui.pick)); },
     },
   });
 }
@@ -338,10 +377,22 @@ function opened(r) {
   show({
     stage: D.roomScene(),
     words: `<h2 role="status">${one ? U.chosen(r.top[0] === YOU ? 'あなた' : san(r.top[0])) : U.tie}</h2><ul class="votes">${rows}</ul>`,
-    foot: go('ok', one ? U.toBath : U.toNight),
-    on: { ok: () => (one ? tub(r.top[0], r.votes) : dusk()) },
+    foot: go('ok', r.turns.length ? 'わけを聞く' : one ? U.toBath : U.toNight),
+    on: { ok: () => (r.turns.length ? turned(r) : after(r)) },
   });
+  r.turns.forEach(keep);
   ui.votes = [...(ui.votes ?? []), { day: g.day, n: r.n, top: r.top }];
+}
+const after = (r) => (r.top.length === 1 ? tub(r.top[0], r.votes) : dusk());
+/** 言ったことと、票がちがった人が、わけを言う */
+function turned(r) {
+  show({
+    stage: D.hallScene(r.turns[0].s, { mood: 'talk' }), cls: 'talk-in', fact: false,
+    words: `<h2>言ったことと、<br />票がちがう人がいます。</h2><ul class="says big">${r.turns.map((l) => `<li>${D.chip(l.s)}<span><b>${W.NAMES[l.s]}</b>「${l.text}」${ui.dream ? `<em>${l.mind}</em>` : ''}</span></li>`).join('')}</ul>`,
+    foot: go('ok', r.top.length === 1 ? U.toBath : U.toNight),
+    on: { ok: () => after(r) },
+  });
+  blip(r.turns[0].s);
 }
 function tub(x, v) {
   votes = null;
@@ -354,8 +405,8 @@ function tub(x, v) {
   if (W.id === 'eki') crackle(); else splash();
   later(2300, () => {
     if (t) pon();
-    const lines = x === YOU ? (t ? [U.youT] : [U.youH]) : W.VOICE[x][t ? 'tail' : 'out'];
-    view.querySelector('.words').innerHTML = `<h2 role="status">${t ? U.tubT : U.tubH}</h2><p class="line">「${lines[(g.seed + x) % lines.length]}」</p>${x === YOU ? `<p class="mind">${U.youAfter}</p>` : ''}`;
+    const word = x === YOU ? (t ? U.youT : U.youH) : lastWords(g, x, t);
+    view.querySelector('.words').innerHTML = `<h2 role="status">${t ? U.tubT : U.tubH}</h2><p class="line">「${word}」</p>${x === YOU ? `<p class="mind">${U.youAfter}</p>` : ''}`;
     if (x === YOU) ui.dream = true;
     view.querySelector('.foot').innerHTML = go('ok', g.over ? U.toEnd : U.toNight);
     acts = { ok: () => (g.over ? end() : dusk()) };
@@ -418,11 +469,12 @@ function lastMorning() {
 function skip() {
   let guard = 0;
   while (!g.over && guard++ < 12) {
-    if (ui.phase !== 'talk' && ui.phase !== 'vote') { L.clue(g); ui.queue = L.order(g); }
-    for (const i of ui.queue) keep(L.speak(g, i));
+    if (ui.phase !== 'talk' && ui.phase !== 'vote') { if (ui.phase !== 'morning') L.clue(g); ui.queue = L.order(g); }
+    for (const i of ui.queue) { keep(L.speak(g, i)); L.rest(g).forEach(keep); }
     ui.queue = [];
     if (ui.phase !== 'vote' || !votes) {
       const r = L.vote(g, null);
+      r.turns.forEach(keep);
       if (r.top.length === 1) L.bathe(g, r.top[0], r.votes);
     } else {
       const last = ui.votes.at(-1);
@@ -441,7 +493,9 @@ function end() {
   const meTan = g.roles[YOU] === 'tanuki';
   const won = (g.over === 'tanuki') === meTan;
   const ts = L.tanukis(g);
-  if (!ui.saved) {
+  if (!ui.saved) remember();
+  if (ui.today && !ui.result) settle();
+  if (!ui.saved && !ui.today?.again) {
     ui.saved = true;
     const r = read('score', { win: 0, all: 0 });
     const score = { win: r.win + (won ? 1 : 0), all: r.all + 1 };
@@ -455,14 +509,15 @@ function end() {
   g.alive[YOU] = true; // 「結果まで進める」を消す（勝負はもう決まっている）
   const names = ts.map((x) => (x === YOU ? 'あなた' : san(x))).join('と');
   const how = g.over === 'people' ? U.endP : U.endF;
+  const today = ui.today;
   show({
     stage: D.bill(g.over, Array.from({ length: N }, (_, i) => ({ i, t: ts.includes(i) }))), fact: false, strip: false,
-    words: `<span class="tag">${g.over === 'people' ? U.winP : U.winF}${won ? '・あなたの勝ち' : ''}</span><h2 role="status">${U.were(names)}</h2><p>${how}</p>`,
-    foot: go('minds', 'みんなの頭の中', 'sub') + go('again', U.again),
-    on: { minds: review, again: begin, quit: home },
+    words: `<span class="tag">${g.over === 'people' ? U.winP : U.winF}${won ? '・あなたの勝ち' : ''}</span><h2 role="status">${U.were(names)}</h2><p>${how}</p>${today ? `<p class="mind">${today.again ? '今日の記録は、さいしょの1回のままです。' : `今日の宴会を、記録しました。${streakLine(ui.result.streak)}。`}あしたの宴会は、0時にかわります。</p>` : ''}`,
+    foot: go('minds', 'みんなの頭の中', 'sub') + (today ? go('home', 'はじめの画面へ') : go('again', U.again)),
+    on: { minds: review, again: () => begin(), home, quit: home },
   });
   if (won) { tone(523, 0.18); tone(659, 0.18, { at: 0.16 }); tone(784, 0.4, { at: 0.32 }); } else pon();
-  sendResult(won, names, meTan);
+  if (today) sendDaily(); else sendResult(won, names, meTan);
 }
 function graph() {
   const pts = g.log.filter((l) => l.graph);
@@ -473,19 +528,25 @@ function graph() {
   const outAt = (i) => { const e = g.ev.find((q) => (q.k === 'bath' || q.k === 'night') && q.x === i); return e ? pts.filter((p) => p.day < e.day || (p.day === e.day && e.k === 'bath')).length : pts.length; };
   const days = [...new Set(pts.map((p) => p.day))].map((d) => { const k = pts.findIndex((p) => p.day === d); return `<path d="M${X(k)} 14V${h - b}" stroke="#d6dade" stroke-width="2"/><text x="${X(k) + 5}" y="${h - 10}" font-size="19" font-weight="800" fill="#5b6470">${W.day(d)}</text>`; }).join('');
   const lines = ids.map((i) => { const col = i === YOU ? '#22161f' : D.COAT[i]; const p = pts.slice(0, outAt(i)).map((q, k) => `${k ? 'L' : 'M'}${X(k).toFixed(1)} ${Y(q.graph[i]).toFixed(1)}`).join(''); return `<path d="${p}" fill="none" stroke="${col}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" ${i === YOU ? 'stroke-dasharray="2 11"' : ''}/>`; }).join('');
-  return `<svg class="graph" viewBox="0 0 ${w} ${h}" role="img" aria-label="話が進むにつれて、みんながどれだけうたがっていたか">${[0, 50, 100].map((v) => `<path d="M${l} ${Y(v)}H${w - 14}" stroke="#e6e9ec" stroke-width="2"/><text x="${l - 6}" y="${Y(v) + 6}" font-size="17" font-weight="700" text-anchor="end" fill="#5b6470">${v}%</text>`).join('')}${days}${lines}</svg><div class="key">${ids.map((i) => `<span><i style="background:${i === YOU ? '#fff' : D.COAT[i]}"></i>${i === YOU ? 'あなた（点線）' : `${san(i)}（${W.foe}）`}</span>`).join('')}</div>`;
+  return `<svg class="graph" viewBox="0 0 ${w} ${h}" role="img" aria-label="話が進むにつれて、みんながどれだけうたがっていたか">${[0, 50, 100].map((v) => `<path d="M${l} ${Y(v)}H${w - 14}" stroke="#e6e9ec" stroke-width="2"/><text x="${l - 6}" y="${Y(v) + 6}" font-size="17" font-weight="700" text-anchor="end" fill="#5b6470">${v}%</text>`).join('')}${days}${lines}</svg><div class="key">${ids.map((i) => `<span><i style="background:${i === YOU ? 'repeating-linear-gradient(90deg,#fff 0 5px,transparent 5px 9px)' : D.COAT[i]}"></i>${i === YOU ? 'あなた（点線）' : `${san(i)}（${W.foe}）`}</span>`).join('')}</div>`;
 }
 function review() {
   const days = [...new Set(g.log.map((l) => l.day))];
   const best = L.reasons(g, YOU, L.tanukis(g).find((x) => x !== YOU), 1, { as: 'crowd', max: 1 })[0];
+  const turns = (d) => g.log.filter((l) => l.day === d && l.act === 'turn');
+  const ballots = (d) => {
+    const by = new Map();
+    for (const e of g.ev) if (e.k === 'vote' && e.day === d) by.set(e.x, [...(by.get(e.x) ?? []), e]);
+    return by.size ? `<li class="note">票　${[...by].toSorted((p, q) => q[1].length - p[1].length).map(([x, list]) => `${x === YOU ? 'あなた' : san(x)}に ${list.map((e) => (e.s === YOU ? 'あなた' : W.NAMES[e.s])).join('・')}`).join('／')}</li>` : '';
+  };
   const part = (d) => {
     const clue = g.ev.find((e) => e.k === 'clue' && e.day === d);
     const tub1 = g.ev.find((e) => e.k === 'bath' && e.day === d);
     const lost = g.ev.find((e) => e.k === 'night' && e.day === d);
     const role = U.roleName;
-    return `<h3>${W.day(d)}</h3><ul class="minds">${lost ? `<li class="note">${U.rev.taken(san(lost.x))}</li>` : ''}${clue ? `<li class="note">${U.hostSan}「${clue.set.map(san).join('、')}。${factOf(clue)}」</li>` : ''}${g.log.filter((l) => l.day === d && l.text).map((l) => `<li class="${g.roles[l.s] === 'tanuki' ? 't' : ''}">${D.chip(l.s)}<div><p>${W.NAMES[l.s]}（${role[g.roles[l.s]]}）「${l.text}」</p>${l.mind ? `<p>${l.mind}</p>` : ''}</div></li>`).join('')}${tub1 ? `<li class="note">${U.rev.tub(san(tub1.x), tub1.t)}</li>` : `<li class="note">${U.rev.no}</li>`}</ul>`;
+    return `<h3>${W.day(d)}</h3><ul class="minds">${lost ? `<li class="note">${U.rev.taken(san(lost.x))}</li>` : ''}${clue ? `<li class="note">${U.hostSan}「${clue.set.map(san).join('、')}。${factOf(clue)}」</li>` : ''}${g.log.filter((l) => l.day === d && l.text).map((l) => (l.act === 'stir' ? `<li class="note">${l.voices.map((m) => `${W.NAMES[m.i]}「${m.text}」`).join('')}</li>` : `${l.act === 'turn' && l === turns(d)[0] ? ballots(d) : ''}<li class="${g.roles[l.s] === 'tanuki' ? 't' : ''}">${D.chip(l.s)}<div><p>${W.NAMES[l.s]}（${role[g.roles[l.s]]}）「${l.text}」</p>${l.mind ? `<p>${l.mind}</p>` : ''}${l.effect ? `<p class="eff">${l.effect}</p>` : ''}</div></li>`)).join('')}${turns(d).length ? '' : ballots(d)}${tub1 ? `<li class="note">${U.rev.tub(san(tub1.x), tub1.t)}</li>` : `<li class="note">${U.rev.no}</li>`}</ul>`;
   };
-  long('みんなの頭の中', `<h2>あのとき、みんなは<br />こう思っていました。</h2><p>相手の6人は、あなたの正体を知らないまま、聞いた話と票だけで考えていました。下の%は、そのときの本人の見こみです。</p>${graph()}${best ? `<p>${U.rev.best}${reasonText(g, best, L.tanukis(g).find((x) => x !== YOU))}。</p>` : ''}${days.map(part).join('')}`, end);
+  long('みんなの頭の中', `<h2>あのとき、みんなは<br />こう思っていました。</h2><p>相手の6人は、あなたの正体を知らないまま、聞いた話と票だけで考えていました。%は、そのときの本人の見こみ。黄色は、あなたの一言で動いた分です。</p>${graph()}${best ? `<p>${U.rev.best}${reasonText(g, best, L.tanukis(g).find((x) => x !== YOU))}。</p>` : ''}${days.map(part).join('')}`, end);
 }
 function long(head, html, back) {
   stop();
@@ -515,23 +576,60 @@ function habits() {
   long('くせ手帳', `<h2>うそをつくとき、<br />何をしていましたか。</h2><p>${seen ? '終わった回の答えを、ひとりでに書きとめています。3つのしぐさのうち1つは、うそのときに出やすいくせです。' : U.habitsWait}</p>${seen ? `<ul class="tics">${[1, 2, 3, 4, 5, 6].map((i) => { const rows = all[i] ?? [[0, 0], [0, 0], [0, 0]]; return `<li>${D.chip(i).replace('<svg', '<svg class="f"')}<div><b>${san(i)}</b>${W.TICS[i].map((t, k) => { const [lie, n] = rows[k]; return `<p class="${n >= 3 && lie / n > 0.5 ? 'hot' : ''}"><span>${t}</span><b>${n ? `${n}回のうち、うそ${lie}回` : 'まだ'}</b></p>`; }).join('')}</div></li>`; }).join('')}</ul>` : ''}`, home);
 }
 
+/* ---------- 今日の宴会 ---------- */
+const placeName = (id) => (id === 'eki' ? '雪の駅' : '山の旅館');
+/** 端末にのこす、今日の記録（さいしょに終わった1回だけ） */
+const dailySaved = () => { const d = read('daily', null); return d && d.on === ymdNow() ? d : null; };
+function settle() {
+  const { on, md, place, again } = ui.today;
+  const r = { on, md, place: placeName(place), people: g.over === 'people', days: `${W.day(Math.max(...g.log.map((l) => l.day)))}まで`, votes: ui.mine, peak: ui.peak };
+  ui.result = { ...r, streak: 0 };
+  if (again) return;
+  ui.result.streak = markDay(on);
+  write('daily', ui.result);
+}
+function dailyNote() {
+  const t = todayOf();
+  const d = dailySaved();
+  $('dailyNote').innerHTML = d ? `今日は済み（${d.people ? '見つけた' : 'だまされた'}）<br />もう1回もできます` : `${t.md}・${placeName(t.place)}<br />みんな同じ7人`;
+}
+function startDaily() {
+  const today = { ...todayOf(), again: !!dailySaved() };
+  setPlace(today.place);
+  const key = W.id === 'eki' ? 'rules-eki' : 'rules';
+  const enter = () => begin(today);
+  if (read(key, false)) enter(); else rules(() => { write(key, true); enter(); });
+}
+/** 送る文と絵。だれがたぬき（雪だるま）だったかは、書かない */
+async function sendDaily() {
+  const text = resultOf(ui.result);
+  send(text);
+  const own = [];
+  for (const l of g.log) { if (g.ev.some((e) => (e.k === 'bath' || e.k === 'night') && e.x === YOU && (e.day < l.day || e.day === l.day && e.k === 'night'))) break; if (l.graph) own.push(l.graph[YOU]); }
+  const css = getComputedStyle($('app'));
+  send(text, await paint(cardOf(ui.result, D.line(ui.result.people ? 'glad' : 'worry'), own, [css.getPropertyValue('--world'), css.getPropertyValue('--deep')])));
+}
+
 /* ---------- 結果を送る ---------- */
-async function sendResult(won, names, meTan) {
-  const text = `${W.id === 'ryokan' ? '予約は5名様です' : `予約は5名様です「${U.title}」`}\n${g.over === 'people' ? U.winP : U.winF}（わたしは${meTan ? W.foe : '人'}で、${won ? '勝ち' : '負け'}）\n${W.foe}は${names.replace('あなた', 'わたし')}。${ui.peak ? `いちばんうたがわれたとき、${ui.peak}%` : ''}`;
-  const send = (image) => { try { parent.postMessage({ type: 'arcade:result', slug: SLUG, text, ...(image ? { image } : {}) }, location.origin); } catch { /* 単独で開いているとき */ } };
-  send(null);
+const send = (text, image) => { try { parent.postMessage({ type: 'arcade:result', slug: SLUG, text, ...(image ? { image } : {}) }, location.origin); } catch { /* 単独で開いているとき */ } };
+/** SVG を、1280×800 の絵にする。できなければ undefined（文は送ってある） */
+async function paint(src) {
   try {
-    const src = view.querySelector('.stage svg').outerHTML.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800"');
     const img = new Image();
     img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(src)}`;
     await img.decode();
     const cv = document.createElement('canvas');
     cv.width = 1280;
     cv.height = 800;
-    const c = cv.getContext('2d');
-    c.drawImage(img, 0, 0, 1280, 800);
-    send(cv.toDataURL('image/jpeg', 0.86));
-  } catch { /* 絵がなくても、文は送ってある */ }
+    cv.getContext('2d').drawImage(img, 0, 0, 1280, 800);
+    return cv.toDataURL('image/jpeg', 0.86);
+  } catch { return undefined; }
+}
+async function sendResult(won, names, meTan) {
+  const text = `${W.id === 'ryokan' ? '予約は5名様です' : `予約は5名様です「${U.title}」`}\n${g.over === 'people' ? U.winP : U.winF}（わたしは${meTan ? W.foe : '人'}で、${won ? '勝ち' : '負け'}）\n${W.foe}は${names.replace('あなた', 'わたし')}。${ui.peak ? `いちばんうたがわれたとき、${ui.peak}%` : ''}`;
+  const src = view.querySelector('.stage svg').outerHTML.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800"');
+  send(text);
+  send(text, await paint(src));
 }
 
 /* ---------- はじめの画面 ---------- */
@@ -547,9 +645,9 @@ function setPlace(id) {
   $('art').innerHTML = D.poster();
   for (const b of document.querySelectorAll('[data-place-id]')) b.setAttribute('aria-pressed', String(b.dataset.placeId === W.id));
 }
-setPlace(read('place', 'ryokan'));
 $('places').addEventListener('click', (e) => { const id = e.target.closest('[data-place-id]')?.dataset.placeId; if (id) { write('place', id); setPlace(id); } });
 $('start').addEventListener('click', () => { const key = W.id === 'eki' ? 'rules-eki' : 'rules'; if (read(key, false)) return begin(); rules(() => { write(key, true); begin(); }); });
+$('daily').addEventListener('click', startDaily);
 $('help').addEventListener('click', () => rules(null));
 $('habits').addEventListener('click', habits);
 const wants = () => { for (const b of document.querySelectorAll('[data-want]')) b.setAttribute('aria-pressed', String(b.dataset.want === want)); };

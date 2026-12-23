@@ -1,0 +1,25 @@
+<!-- ポイ一枚: 紙がそのままポイの和紙。金魚の形に破れていて、本人はもう、枠の外を泳いで逃げていく -->
+<style>body{background:#1f9fd0}svg{position:absolute;inset:0}text{font-family:"Yuji Syuku"}</style>
+<svg width="600" height="800" viewBox="0 0 600 800"><defs>
+ <path id="q" d="M-2-206C40-206 62-196 73-176 108-184 116-138 84-126 93-104 95-86 91-68 134-74 178-44 194 10 154 2 118-8 86-16 76 30 52 60 28 92 92 108 164 160 202 252 164 246 138 262 116 292 98 262 84 246 70 236 74 274 62 312 34 344 32 296 18 246-2 214z"/><g id="f"><use href="#q"/><use href="#q" transform="scale(-1 1)"/></g>
+ <filter id="tear" x="-.2" y="-.2" width="1.400" height="1.400"><feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="4" seed="5"/><feDisplacementMap in="SourceGraphic" scale="17" xChannelSelector="R" yChannelSelector="G"/></filter>
+ <filter id="tear2" x="-.2" y="-.2" width="1.400" height="1.400"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="5" seed="11"/><feDisplacementMap in="SourceGraphic" scale="40" xChannelSelector="R" yChannelSelector="G"/></filter>
+ <filter id="wa" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".012 .11" numOctaves="4" seed="21"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .56  0 0 0 0 .6  0 0 0 2.400 -1.200"/></filter>
+ <filter id="ca" x="0" y="0" width="1" height="1"><feTurbulence type="turbulence" baseFrequency=".016 .024" numOctaves="1" seed="8"/><feColorMatrix values="0 0 0 0 .72  0 0 0 0 .93  0 0 0 0 1  -9 0 0 0 .95"/></filter>
+ <filter id="sh" x="-.2" y="-.2" width="1.400" height="1.400"><feGaussianBlur stdDeviation="7"/></filter>
+ <g id="h"><use href="#f" transform="translate(342 374) rotate(60) scale(.930)"/></g>
+ <mask id="m"><rect x="-50" y="-50" width="700" height="900" fill="#fff"/><g filter="url(#tear)"><use href="#h" fill="#000"/></g></mask>
+ <mask id="m2"><rect width="600" height="800" fill="#fff"/><g filter="url(#tear2)"><use href="#h" fill="#000" stroke="#000" stroke-width="26"/></g></mask>
+ <clipPath id="c"><circle cx="274" cy="426" r="380"/></clipPath></defs>
+ <rect width="600" height="800" fill="#27a5d6"/>
+ <g clip-path="url(#c)">
+  <rect width="600" height="800" filter="url(#ca)" opacity=".75"/>
+  <g mask="url(#m)" transform="translate(9 13)" filter="url(#sh)" opacity=".45"><rect x="-50" y="-50" width="700" height="900" fill="#0a4a6e"/></g>
+  <g mask="url(#m)"><rect width="600" height="800" fill="#d3e9ee"/></g>
+  <g mask="url(#m2)"><rect width="600" height="800" fill="#fcfbf6"/></g>
+  <g mask="url(#m)"><rect width="600" height="800" filter="url(#wa)" opacity=".55"/>
+  <g font-size="186" fill="#1a1a1c"><text x="44" y="244">ポイ</text><text x="196" y="726" font-size="162">一枚</text></g></g>
+ </g>
+ <circle cx="274" cy="426" r="392" fill="none" stroke="#e2391f" stroke-width="34"/>
+ <use href="#f" transform="translate(552 46) rotate(42) scale(.172)" fill="#e2391f"/>
+</svg>

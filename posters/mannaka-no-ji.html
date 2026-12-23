@@ -1,0 +1,12 @@
+<!-- まんなかの字: 巨大な4つの字のまんなかが、四角く切りぬかれている。奥にあるのは「まんなかの字」という字だけ -->
+<style>
+body{background:#b8a4e3}
+b{position:absolute;font:800 440px/1 "Shippori Mincho B1";color:#17131f;width:440px;height:440px;text-align:center}
+.hole{position:absolute;left:165px;top:265px;width:270px;height:270px;background:#ffd60a;overflow:hidden}
+.hole::after{content:"";position:absolute;inset:0;box-shadow:inset 16px 18px 0 -2px #d9a900,inset 22px 26px 22px rgba(90,50,0,.35)}
+.rim{position:absolute;left:162px;top:262px;width:276px;height:276px;border:3px solid #e9e0fb;border-top-color:#8f79c4;border-left-color:#8f79c4}
+h1{position:absolute;right:48px;top:26px;writing-mode:vertical-rl;font:800 57px/1.45 "Shippori Mincho B1";color:#17131f}
+</style>
+<svg width="600" height="800" style="position:absolute"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".03 .7" numOctaves="3" seed="2"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.600 -.8"/></filter><rect width="600" height="800" filter="url(#g)" opacity=".28"/></svg>
+<b style="left:58px;top:-156px">名</b><b style="left:-240px;top:176px">友</b><b style="left:396px;top:176px;font-size:400px">間</b><b style="left:70px;top:498px">気</b>
+<div class="rim"></div><div class="hole"><h1>まんなか<br>の字</h1></div>

@@ -1,0 +1,46 @@
+<!-- 毛布の取り合い: 題を刷った毛布が、かど2つで引っぱられて伸びる。まん中でねこだけが平気 -->
+<style>body{background:#0f2b24}p{position:absolute;font:400 21px/1.6 "Potta One";color:#f2e3c6}</style>
+<canvas id="c" width="1200" height="1600" style="width:600px;height:800px"></canvas>
+<p style="left:30px;top:26px">引けば、<br>となりも来る。</p><p style="right:30px;bottom:26px;text-align:right">朝の5時まで、<br>ゆずらない。</p>
+<script>
+(async()=>{
+await document.fonts.load('400 100px "Potta One"','毛布の取り合い');
+const c=document.getElementById('c').getContext('2d');let s=5;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+c.fillStyle='#0f2b24';c.fillRect(0,0,1200,1600);
+// 毛布の柄（平ら）
+const Z=1200,t=document.createElement('canvas');t.width=t.height=Z;const q=t.getContext('2d',{willReadFrequently:true});
+q.fillStyle='#a8283a';q.fillRect(0,0,Z,Z);
+const flower=(x,y,R,a)=>{for(const[k,n,col]of[[1,8,'#8a1b2f'],[.72,7,'#bf4350'],[.44,6,'#8a1b2f'],[.2,5,'#d9a04a']]){q.fillStyle=col;for(let i=0;i<n;i++){const g=a+i/n*6.283+k;q.beginPath();q.ellipse(x+Math.cos(g)*R*k*.55,y+Math.sin(g)*R*k*.55,R*k*.5,R*k*.36,g,0,7);q.fill();}}};
+[[180,250,200],[1010,960,220],[560,640,170],[980,190,150],[250,1010,150],[640,1130,130],[610,60,120]].forEach(([x,y,R],i)=>flower(x,y,R,i));
+q.strokeStyle='#e9cf9c';q.lineWidth=52;q.strokeRect(20,20,Z-40,Z-40);q.strokeStyle='#8a1b2f';q.lineWidth=5;q.strokeRect(52,52,Z-104,Z-104);
+q.fillStyle='#fbefd6';q.textAlign='center';q.textBaseline='middle';q.font='400 300px "Potta One"';
+[...'毛布の'].forEach((h,i)=>q.fillText(h,845,240+i*265));[...'取り合い'].forEach((h,i)=>q.fillText(h,390,280+i*252));
+const T=q.getImageData(0,0,Z,Z).data;
+// 四すみと、たるんだ四辺（クーンズ曲面）
+const TL=[60,360],TR=[1120,120],BR=[1140,1260],BL=[90,1480];
+const B=(a,b,d,e,t)=>[0,1].map(j=>(1-t)**3*a[j]+3*(1-t)**2*t*b[j]+3*(1-t)*t*t*d[j]+t**3*e[j]);
+const top=t=>B(TL,[440,420],[880,380],TR,t),bot=t=>B(BL,[310,1230],[760,1190],BR,t),lef=t=>B(TL,[20,700],[190,1130],BL,t),rig=t=>B(TR,[1010,480],[1180,900],BR,t);
+const at=(u,v)=>{const a=top(u),b=bot(u),d=lef(v),e=rig(v);return[0,1].map(j=>(1-v)*a[j]+v*b[j]+(1-u)*d[j]+u*e[j]-((1-u)*(1-v)*TL[j]+u*(1-v)*TR[j]+(1-u)*v*BL[j]+u*v*BR[j]))};
+// 影
+c.save();c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=60;c.shadowOffsetX=14;c.shadowOffsetY=34;c.fillStyle='#5a1020';c.beginPath();for(let i=0;i<=40;i++)c.lineTo(...at(i/40,0));for(let i=0;i<=40;i++)c.lineTo(...at(1,i/40));for(let i=40;i>=0;i--)c.lineTo(...at(i/40,1));for(let i=40;i>=0;i--)c.lineTo(...at(0,i/40));c.fill();c.restore();
+const big=document.createElement('canvas');big.width=2000;big.height=2667;const bc=big.getContext('2d'),im=bc.createImageData(2000,2667),P=im.data,M=3300,z=5/3;
+const fold=(x,y,p,k,f)=>{const dx=x-p[0],dy=y-p[1],d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);return(Math.sin(a*k+f+Math.sin(a*5+f)*1.6)+.5*Math.sin(a*k*1.9+f*2))*Math.exp(-d/620)};
+for(let i=0;i<=M;i++)for(let j=0;j<=M;j++){const u=i/M,v=j/M,[x,y]=at(u,v);const w=fold(x,y,TR,19,1)+fold(x,y,BL,17,3);
+ const X=((x+w*4)*z)|0,Y=((y+w*9)*z)|0;if(X<0||Y<0||X>1999||Y>2666)continue;
+ const o=(Math.min(Z-1,v*Z|0)*Z+Math.min(Z-1,u*Z|0))*4,weave=((i/5|0)+(j/5|0))%2?.035:-.035;
+ const l=1+w*.36+weave+(r()-.5)*.07,k=(Y*2000+X)*4;for(let n=0;n<3;n++)P[k+n]=T[o+n]*l;P[k+3]=255;}
+bc.putImageData(im,0,0);c.imageSmoothingQuality='high';c.drawImage(big,0,0,1200,1600);
+c.scale(2,2);c.lineCap='round';c.lineJoin='round';
+// にぎる手
+const fist=(x,y,rot,a,b,sk)=>{c.save();c.translate(x,y);c.rotate(rot);c.fillStyle=a;c.fillRect(34,-46,200,92);c.fillStyle=b;for(let i=0;i<5;i++)c.fillRect(58+i*34,-46,14,92);c.fillStyle='#f2e3c6';c.beginPath();c.roundRect(26,-50,22,100,8);c.fill();
+ c.fillStyle=sk;c.beginPath();c.roundRect(-34,-40,72,80,26);c.fill();for(let i=0;i<4;i++){c.fillStyle=sk;c.strokeStyle='rgba(90,30,15,.55)';c.lineWidth=3;c.beginPath();c.roundRect(-46,-42+i*20.5,46,22,11);c.fill();c.stroke()}c.restore()};
+fist(556,62,-.86,'#3f7f8c','#2c606b','#f0c19b');fist(42,742,2.28,'#d9a04a','#b87d2c','#e8b188');
+// ねこ
+c.save();c.translate(448,538);c.scale(1.02,1.02);c.fillStyle='rgba(50,5,15,.45)';c.beginPath();c.ellipse(5,14,72,50,0,0,7);c.fill();
+c.fillStyle='#fff7e8';c.beginPath();c.ellipse(0,0,68,48,-.1,0,7);c.fill();c.fillStyle='#e39a3f';c.beginPath();c.ellipse(26,-20,38,24,.5,0,7);c.fill();
+c.strokeStyle='#e39a3f';c.lineWidth=17;c.beginPath();c.moveTo(58,18);c.quadraticCurveTo(30,54,-24,40);c.stroke();
+c.fillStyle='#fff7e8';c.beginPath();c.moveTo(-66,-6);c.lineTo(-62,-40);c.lineTo(-40,-26);c.lineTo(-24,-26);c.lineTo(-4,-42);c.lineTo(0,-4);c.quadraticCurveTo(-4,24,-34,24);c.quadraticCurveTo(-62,22,-66,-6);c.fill();
+c.fillStyle='#26201c';c.beginPath();c.moveTo(-24,-26);c.lineTo(-4,-42);c.lineTo(0,-6);c.quadraticCurveTo(-18,-8,-24,-26);c.fill();
+c.strokeStyle='#26201c';c.lineWidth=3;c.beginPath();c.moveTo(-54,-2);c.quadraticCurveTo(-47,5,-40,-1);c.moveTo(-26,-1);c.quadraticCurveTo(-19,5,-12,-2);c.moveTo(-37,9);c.lineTo(-30,9);c.stroke();c.restore();
+})();
+</script>

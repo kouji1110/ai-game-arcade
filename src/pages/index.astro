@@ -9,15 +9,13 @@ import HomeBig from '../components/HomeBig.astro';
 import FavStrip from '../components/FavStrip.astro';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import GameCard from '../components/GameCard.astro';
+import PosterWall from '../components/PosterWall.astro';
 import { firstSentence, publishedGames } from '../lib/games';
 import { countChars, publishedStories, readingMinutes, shelfEntries } from '../lib/stories';
 import ShelfMarks from '../components/ShelfMarks.astro';
 import { publishedMysteries } from '../lib/mysteries';
 import { publishedArtworks } from '../lib/artworks';
-import ArtFrame from '../components/ArtFrame.astro';
 import FilmRow from '../components/FilmRow.astro';
-import Season from '../components/Season.astro';
 import HomeToday from '../components/HomeToday.astro';
 import NanpunLink from '../components/NanpunLink.astro';
 import BookCover from '../components/BookCover.astro';
@@ -25,11 +23,12 @@ import UsoLink from '../components/UsoLink.astro';
 import MachiLink from '../components/MachiLink.astro';
 import { publishedUso } from '../data/uso';
 import TodayLife from '../components/TodayLife.astro';
-import { artworkPath, gamePath, gamesPath, galleryPath, logPath, toolPath, toolsPath, thumbnailPath, mysteryPath, usoPath, storiesPath, storyPath } from '../lib/paths';
+import { artworkPath, gamePath, gamesPath, logPath, toolPath, toolsPath, thumbnailPath, mysteryPath, usoPath, storiesPath, storyPath } from '../lib/paths';
 import devlogSource from '../../docs/devlog.md?raw';
 import { formatLogDate, parseDevlog } from '../lib/devlog';
 import { kidsPath } from '../lib/kodomo';
-import { publishedTools, toolDate } from '../lib/tools';
+import { publishedTools, toolDate, toolGroups } from '../lib/tools';
+import { jstDay } from '../lib/dates';
 import { newestWorks, shortDate } from '../lib/recent';
 import { jstDayStart } from '../lib/feed';
 import { publishedPeople } from '../lib/lives';
@@ -61,9 +60,6 @@ const covers = shelf.slice(0, 6).map((entry) => {
   };
 });
 const newestUso = publishedUso()[0];
-// となりの地面 first: the one visitors keep calling unlike anything elsewhere.
-const ART_FIRST = 'jimen-no-danmen';
-const artworks = allArtworks.toSorted((a, b) => Number(b.id === ART_FIRST) - Number(a.id === ART_FIRST)).slice(0, 3);
 const base = import.meta.env.BASE_URL;
 const logEntries = parseDevlog(devlogSource);
 const latestLog = logEntries.at(-1);
@@ -136,10 +132,9 @@ const dailies = DAILY_GAMES.flatMap((d) => {
     },
   ];
 });
-const homeGames = HOME_PICKS.flatMap(({ slug, how }) => {
-  const game = games.find((g) => g.id === slug);
-  return game ? [{ game, how }] : [];
-});
+const homeGames = HOME_PICKS.flatMap(({ slug }) => games.filter((g) => g.id === slug));
+const homeHow = Object.fromEntries(HOME_PICKS.map(({ slug, how }) => [slug, how]));
+const toolGroup = toolGroups(jstDay(new Date()))[0]!;
 // あなたの続き: each person's name, colour and written ages, for the card a returning visitor sees.
 const lifeHueOf = lifeHues(lifePeople);
 const youLives = lifePeople.map((p) => ({
@@ -222,8 +217,18 @@ const youLives = lifePeople.map((p) => ({
 
   <NanpunLink />
   <FavStrip games={games} />
+
+  <section class="home-section" id="games" aria-labelledby="home-games-title">
+    <div class="sec-head">
+      <h2 id="home-games-title">ゲーム</h2>
+      <span class="sec-count">はじめてなら、この{homeGames.length}本</span>
+      <a class="sec-more" href={gamesPath(base)}>{games.length}本のポスターを見る</a>
+    </div>
+    <PosterWall games={homeGames} row={homeHow} />
+  </section>
+
   <HomeToday />
-  <HomeNew />
+  <HomeNew artworks={allArtworks.length} />
 
   {
     lifePeople.length > 0 && (
@@ -247,20 +252,6 @@ const youLives = lifePeople.map((p) => ({
   <section class="since-last" data-since-last hidden aria-labelledby="since-last-title">
     <h2 id="since-last-title">前回来たときから増えたもの <span class="since-count"><span data-since-count></span>件</span></h2>
     <ul></ul>
-  </section>
-
-  <section class="home-section" id="games" aria-labelledby="home-games-title">
-    <div class="sec-head">
-      <h2 id="home-games-title">ゲーム</h2>
-      <span class="sec-count">はじめてなら、この4本</span>
-      <a class="sec-more" href={gamesPath(base)}>すべて見る</a>
-    </div>
-    <div class="grid">
-      {homeGames.map(({ game, how }) => <GameCard game={game} how={how} />)}
-    </div>
-    <p class="home-more">
-      <a class="btn btn-quiet" href={gamesPath(base)}>ほかの{Math.max(games.length - homeGames.length, 0)}本も見る</a>
-    </p>
   </section>
 
   {
@@ -364,45 +355,23 @@ const youLives = lifePeople.map((p) => ({
     )
   }
 
-  {
-    artworks.length > 0 && (
-      <section class="home-section" aria-labelledby="home-art-title">
-        <div class="sec-head">
-          <h2 id="home-art-title">絵</h2>
-          <span class="sec-count">絵は、開くたびにちがう1枚になります</span>
-          <a class="sec-more" href={galleryPath(base)}>絵を全部見る</a>
-        </div>
-        <Season />
-        <div class="gallery-wall">
-          {artworks.map((work) => (
-            <ArtFrame work={work} compact />
-          ))}
-        </div>
-      </section>
-    )
-  }
-
-  {
-    tools.length > 0 && (
-      <section class="home-section" aria-labelledby="home-tools-title">
-        <div class="sec-head">
-          <h2 id="home-tools-title">ツール</h2>
-          <span class="sec-count">暮らしの役に立つ、小さな道具</span>
-          <a class="sec-more" href={toolsPath(base)}>{tools.length}本を全部見る</a>
-        </div>
-        <ul class="home-tools">
-          {tools.slice(0, 5).map((tool) => (
-            <li>
-              <a href={toolPath(base, tool.slug)} data-new-id={`t:${tool.slug}`}>
-                <img src={joinBase(base, `tools/thumbs/${tool.slug}.jpg`)} alt="" width="640" height="400" loading="lazy" decoding="async" />
-                <strong>{tool.title}</strong>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )
-  }
+  <section class="home-section" aria-labelledby="home-tools-title">
+    <div class="sec-head">
+      <h2 id="home-tools-title">ツール</h2>
+      <span class="sec-count">{toolGroup.title}使えるもの</span>
+      <a class="sec-more" href={toolsPath(base)}>{tools.length}本を全部見る</a>
+    </div>
+    <ul class="home-tools">
+      {toolGroup.tools.map((tool) => (
+        <li>
+          <a href={toolPath(base, tool.slug)} data-new-id={`t:${tool.slug}`}>
+            <img src={joinBase(base, `tools/thumbs/${tool.slug}.jpg`)} alt="" width="640" height="400" loading="lazy" decoding="async" />
+            <strong>{tool.title}</strong>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
 
   <ShelfMarks />
   <PledgeVotes />

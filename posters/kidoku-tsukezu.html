@@ -1,0 +1,37 @@
+<!-- 既読をつけずに: 巨大な吹き出しのすそを、小さな人が持ち上げて、懐中電灯で下をのぞく。文は下半分しか見えない -->
+<style>
+body{background:#ff8a3c}
+</style>
+<canvas id="c" width="1200" height="1600" style="width:600px;height:800px"></canvas>
+<svg width="600" height="800" viewBox="0 0 600 800" style="position:absolute;inset:0">
+  <g transform="translate(168 746)" fill="#fffdf8" stroke="#fffdf8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-4-92L-30-48-36-6" stroke-width="21" fill="none"/><path d="M8-92L30-50 26-6" stroke-width="21" fill="none"/>
+    <path d="M-46-8Q-44-16-30-14L-14-4Q-10 2-18 3H-44Q-50 0-46-8zM16-10Q26-18 36-10L52-4Q56 2 48 3H20Q14 0 16-10z" stroke="none"/>
+    <path d="M-16-96L-2-164Q12-178 30-160L24-94Q4-82-16-96z" stroke-width="8"/>
+    <path d="M4-158L-16-196-2-242" stroke-width="14" fill="none"/><path d="M24-154L46-126 74-138" stroke-width="14" fill="none"/>
+    <path d="M22-222c16-2 27 8 28 21l6 9-7 2c-1 14-13 22-26 20-15-2-24-12-23-26 1-14 9-24 22-26z" stroke="none"/>
+    <path d="M70-137L96-145" stroke="#ff8a3c" stroke-width="18" stroke-linecap="butt" fill="none"/>
+  </g>
+</svg>
+<script>
+const c=document.getElementById('c').getContext('2d');
+document.fonts.load('900 100px "M PLUS 1"','既読をつけずにあした7時').then(()=>{
+ const o=new OffscreenCanvas(1200,1800),p=o.getContext('2d');p.scale(2,2);const B=752;
+ p.fillStyle='#fffdf8';p.beginPath();p.roundRect(34,30,538,B-30,[24,76,76,76]);p.fill();p.beginPath();p.moveTo(60,30);p.lineTo(4,30);p.quadraticCurveTo(26,60,34,110);p.fill();
+ p.fillStyle='#17130f';p.textAlign='center';p.letterSpacing='-9px';
+ p.font='900 176px "M PLUS 1"';p.fillText('既読を',298,218);p.font='900 139px "M PLUS 1"';p.fillText('つけずに',300,386);
+ const lift=x=>{const d=x-158;return d<0?Math.exp(-Math.pow(-d/84,2.6)):.55*Math.exp(-Math.pow(d/366,12))+.45*Math.exp(-Math.pow(d/122,2.6));},Y0=440;
+ c.fillStyle='#ff8a3c';c.fillRect(0,0,1200,1600);
+ c.save();c.scale(2,2);c.fillStyle='#17130f';c.beginPath();c.roundRect(42,400,522,B-402,72);c.fill();c.clip();
+ c.font='900 118px "M PLUS 1"';c.letterSpacing='-6px';const word=k=>{c.fillStyle=k;c.fillText('あした7時',0,0);};
+ c.save();c.translate(274,732);c.fillStyle='#53331d';c.font='900 188px "M PLUS 1"';c.fillText('7時',0,0);c.restore();
+ // 懐中電灯の光
+ c.beginPath();c.moveTo(265,592);c.lineTo(640,410);c.lineTo(640,880);c.lineTo(270,610);c.clip();const g=c.createLinearGradient(222,0,560,0);g.addColorStop(0,'#d9691f');g.addColorStop(1,'#6d3412');c.fillStyle=g;c.fillRect(0,0,600,800);c.fillStyle='#ffe3bd';c.font='900 188px "M PLUS 1"';c.fillText('7時',274,732);
+ c.restore();
+ const m=new OffscreenCanvas(1200,1600),v=m.getContext('2d');
+ for(let x=0;x<1200;x++){const l=lift(x/2),d=(lift(x/2+2)-lift(x/2-2))*22,k=1-l*.8;
+  v.globalCompositeOperation='source-over';v.drawImage(o,x,0,1,Y0*2,x,0,1,Y0*2);const h=(B-Y0)*2;v.drawImage(o,x,Y0*2,1,h,x,Y0*2,1,h*k);
+  {const e=Y0*2+h*k,q=v.createLinearGradient(0,e-420,0,e);q.addColorStop(0,'rgba(120,64,24,0)');q.addColorStop(1,`rgba(120,64,24,${d>0?d*.12:-d*.6})`);v.globalCompositeOperation='source-atop';v.fillStyle=q;v.fillRect(x,e-420,1,420);}}
+ c.filter='blur(.7px)';c.save();c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=22;c.shadowOffsetY=10;c.beginPath();c.roundRect(84,800,1044,(B-402)*2,144);c.clip();c.drawImage(m,0,0);c.restore();c.drawImage(m,0,0);
+});
+</script>

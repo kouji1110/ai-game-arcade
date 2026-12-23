@@ -52,7 +52,12 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
     {/* Phones and tablets: a picture and a button. The game opens over the whole screen,
         so a finger scrolling the page never lands on the game (see .play-layer in game-play.css). */}
     <a class="play-cover" id="play-cover" href={src}>
-      {thumbnail && <img src={thumbnailPath(base, game.id, thumbnail)} alt="" decoding="async" />}
+      {thumbnail && (
+        <picture>
+          <source media="(max-width: 640px) and (orientation: portrait)" srcset={thumbnailPath(base, game.id, 'poster.jpg')} />
+          <img src={thumbnailPath(base, game.id, thumbnail)} alt="" decoding="async" />
+        </picture>
+      )}
       <span class="play-cover-row">
         <span class="play-cover-note">画面いっぱいで開きます</span>
         <span class="btn btn-hi play-cover-btn" data-play-label>遊ぶ</span>

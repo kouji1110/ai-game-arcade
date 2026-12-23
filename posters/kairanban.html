@@ -1,0 +1,31 @@
+<!-- 回覧板: 1本の線が、町内の家をぜんぶ通って、切れずに題の3文字まで書いてしまう -->
+<style>body{background:#8fd07f}svg{position:absolute;inset:0}</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+  <defs><filter id="r" filterUnits="userSpaceOnUse" x="0" y="0" width="600" height="800"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="6"/><feGaussianBlur stdDeviation=".7"/></filter>
+  <filter id="k" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="6"/><feColorMatrix values="0 0 0 0 .56  0 0 0 0 .82  0 0 0 0 .5  0 0 0 4 -2.6"/></filter></defs>
+  <g fill="#fff" transform="translate(6 7)"><g id="w"></g><path d="M206 188H394V356H206z"/></g>
+  <g filter="url(#r)" fill="none" stroke="#1b1d18" stroke-linecap="round" stroke-linejoin="round"><path id="l" stroke-width="16"/><path id="t" stroke-width="6"/></g>
+  <g id="d" fill="#1b1d18"></g>
+  <g transform="translate(302 274) rotate(-10) scale(1.180)" style="mix-blend-mode:multiply"><circle r="50" fill="none" stroke="#e8412c" stroke-width="8"/><text y="21" text-anchor="middle" font-family="Zen Maru Gothic" font-weight="900" font-size="60" fill="#e8412c">済</text></g>
+  <rect width="600" height="800" filter="url(#k)" opacity=".7"/>
+</svg>
+<script>
+const L=[],T=[],W=[],D=[];
+// 回: 外の四角の4辺に、外向きの家。線は家の輪郭もなぞる
+const side=(x,y,a,len,hs)=>{const c=Math.round(Math.cos(a)),s=Math.round(Math.sin(a));const P=(u,v)=>`${(x+u*c+v*s).toFixed(0)} ${(y+u*s-v*c).toFixed(0)}`;let d='';
+ for(const [u,w,h,k] of hs){const o=k==='f'?[[u,0],[u,h],[u+w,h],[u+w,0]]:k==='s'?[[u,0],[u,h],[u+w,h*.55],[u+w,0]]:[[u,0],[u,h*.5],[u+w/2,h],[u+w,h*.5],[u+w,0]];
+  d+='L'+o.map(p=>P(...p)).join('L');W.push('M'+o.map(p=>P(...p)).join('L')+'z');D.push([P(u+w/2,h*.28),a]);}
+ return d+'L'+P(len,0);};
+const x0=92,x1=508,y0=104,y1=446;
+L.push(`M206 356V188H394V356H206L${x0} ${y1}`+side(x0,y1,-Math.PI/2,y1-y0,[[40,70,56],[190,86,60,'f']])+side(x0,y0,0,x1-x0,[[36,84,62,'s'],[166,96,76],[306,70,56,'f']])+side(x1,y0,Math.PI/2,y1-y0,[[44,78,60],[196,86,56,'s']])+side(x1,y1,Math.PI,x1-x0,[[30,76,56],[158,90,58,'f'],[300,80,60]]));
+document.getElementById('l').setAttribute('d',L.join(' '));document.getElementById('w').innerHTML=W.map(d=>`<path d="${d}"/>`).join('');
+document.getElementById('d').innerHTML=D.map(([p])=>{const[x,y]=p.split(' ');return`<circle cx="${x}" cy="${y}" r="6"/>`}).join('');
+document.getElementById('l').setAttribute('d',L.join(' ')+
+ // 覧
+ `M${x0} ${y1}C70 480 44 490 46 538M150 538H46V640H152M98 538V568H46M98 568H140V608H46M98 608V640
+  M204 530Q196 566 172 588M194 552H286M206 598H276
+  M94 664H236V742H94zM94 690H236M94 716H236M134 742Q124 772 52 780M194 742V764Q194 778 214 778H262Q282 778 282 754`+
+ // 板
+ `M322 604H432M378 536V780M378 606Q360 668 320 706M380 622L424 672M560 548H456V640Q454 726 424 780M458 606H544Q530 716 460 782M476 628Q500 728 566 780`);
+document.getElementById('t').setAttribute('d','M140 588H172M286 552C312 556 196 578 206 598M276 598C290 602 244 640 236 664M282 754C286 700 296 616 322 604M424 672C436 684 440 640 456 640');
+</script>

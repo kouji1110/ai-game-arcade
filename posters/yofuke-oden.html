@@ -1,0 +1,32 @@
+<!-- 夜更けのおでん: 一本の串に ○△□。夜の黒に、だしの色と湯気だけ -->
+<style>
+body{background:#17100d;color:#f4e3c4}
+h1{position:absolute;right:34px;top:36px;writing-mode:vertical-rl;font:400 92px/1 "Zen Antique";letter-spacing:.02em}
+.sub{position:absolute;right:34px;bottom:36px;text-align:right;font:700 18px/1.75 "Zen Kaku Gothic New";color:#e2c394}
+.t{position:absolute;left:36px;top:36px;font:700 15px/1.5 "Zen Kaku Gothic New";letter-spacing:.12em;color:#c23b22}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <filter id="g" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 -.12"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <radialGradient id="lamp" cx=".36" cy=".56" r=".62"><stop offset="0" stop-color="#5a2f18"/><stop offset=".55" stop-color="#2a1710"/><stop offset="1" stop-color="#17100d"/></radialGradient>
+    <clipPath id="sq"><rect x="96" y="474" width="196" height="196" rx="10"/></clipPath>
+  </defs>
+  <rect width="600" height="800" fill="url(#lamp)"/>
+  <g transform="rotate(-9 194 420)">
+    <path d="M194 92V812" stroke="#caa06a" stroke-width="11" stroke-linecap="round"/>
+    <!-- たまご -->
+    <circle cx="194" cy="178" r="80" fill="#b8703a"/><path d="M194 98a80 80 0 0 1 0 160 118 118 0 0 0 0-160z" fill="#9a5629"/><path d="M142 150a58 58 0 0 1 34-34" stroke="#edb784" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <!-- こんにゃく -->
+    <path d="M194 274l112 180H82z" fill="#6f6a68" stroke="#6f6a68" stroke-width="16" stroke-linejoin="round"/><path d="M194 274l112 180h-70z" fill="#565150" stroke="#565150" stroke-width="16" stroke-linejoin="round"/>
+    <g fill="#38322f"><circle cx="150" cy="420" r="4"/><circle cx="184" cy="372" r="3.500"/><circle cx="214" cy="432" r="4"/><circle cx="246" cy="404" r="3"/><circle cx="168" cy="446" r="3"/><circle cx="196" cy="330" r="3"/><circle cx="118" cy="446" r="3"/><circle cx="224" cy="362" r="3"/></g>
+    <!-- だいこん: 四角いはんぺん -->
+    <rect x="96" y="474" width="196" height="196" rx="10" fill="#f1dcb4"/><g clip-path="url(#sq)"><path d="M292 474v196H96z" fill="#e0bf86"/><path d="M96 640h196v30H96z" fill="#c79452"/></g>
+    <path d="M194 92V120M194 258v14M194 462v12M194 670v142" stroke="#caa06a" stroke-width="11" stroke-linecap="round"/>
+  </g>
+  <!-- 湯気 -->
+  <path d="M338 640c-40-60 36-90 6-154s32-78 8-132 26-72 12-116" fill="none" stroke="#f4e3c4" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+  <path d="M392 640c-28-48 32-78 10-130s24-58 8-102" fill="none" stroke="#f4e3c4" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <rect width="600" height="800" filter="url(#g)" opacity=".35"/>
+</svg>
+<h1>夜更けのおでん</h1>
+<p class="sub">煮えごろを、お客へ。<br>常連は、出した具で話が変わる。</p>

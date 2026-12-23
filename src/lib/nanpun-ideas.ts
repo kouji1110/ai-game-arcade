@@ -57,6 +57,7 @@ export const IDEAS: readonly Idea[] = [
   // ---- 読むもの
   { ref: 'story:yoku-aru-goshitsumon', min: 5, feel: 'read', say: { hitori: '質問と答えを、上から順に読むだけ。急がずにどうぞ。' } },
   { ref: 'story:sanpun-dake-rainen', min: 5, feel: 'read', say: { hitori: '駅の時計だけが、3分早く来年になります。' } },
+  { ref: 'story:matsutake-no-basho', min: 5, feel: 'read', say: { hitori: '松茸の場所を言わずに死んだ伯父の、通夜の夜の話。', futari: 'かわりばんこに読んで、だれがいちばんほしがっているか当てます。' } },
   { ref: 'story:goban-wo-tobashite', min: 6, feel: 'read', say: { hitori: '回覧板に書きこまれた、一言だけの話。' } },
   { ref: 'story:kaitai-mae-no-chouritsu', min: 7, feel: 'read', say: { hitori: '来週こわす家のピアノを、調律してほしいという依頼。' } },
   { ref: 'story:keshita-kadouka', min: 8, feel: 'read', say: { hitori: '夜の11時、もうだれも住んでいない部屋を開ける仕事。' } },

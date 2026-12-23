@@ -1,0 +1,27 @@
+<!-- ひなたねこ: 床に落ちた窓の光に、ぴったりはまって寝る -->
+<style>
+body{background:#7a3f1e}
+h1{position:absolute;left:40px;top:34px;font:900 118px/1.02 "Zen Maru Gothic";letter-spacing:-.05em;color:#ffcf6b}
+p{position:absolute;right:38px;bottom:34px;text-align:right;font:900 18px/1.7 "Zen Maru Gothic";color:#ffcf6b}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800" style="position:absolute">
+  <defs><filter id="g" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".012 .5" numOctaves="3" seed="9"/><feColorMatrix values="0 0 0 0 .25  0 0 0 0 .1  0 0 0 0 .02  0 0 0 .9 -.33"/></filter>
+  <clipPath id="w"><path d="M214 300L590 236 508 640 100 708z"/></clipPath></defs>
+  <rect width="600" height="800" fill="#8a4a24"/>
+  <g stroke="#6c3617" stroke-width="4"><path d="M0 268L600 168M0 408L600 306M0 556L600 452M0 712L600 606M0 868L600 764"/><path d="M118 248l-34 138M392 340l-36 142M206 520l-38 144M470 170l-22 160M520 466l-34 142M84 540l-30 160"/></g>
+  <rect width="600" height="800" filter="url(#g)" opacity=".5"/>
+  <!-- 窓の光 -->
+  <g clip-path="url(#w)"><rect width="600" height="800" fill="#ffc44d"/><g stroke="#f2a92e" stroke-width="4"><path d="M0 408L600 306M0 556L600 452M0 712L600 606"/></g></g>
+  <!-- ねこ: 光の四角に、角まできっちり -->
+  <path d="M236 326Q262 318 300 313L330 306 352 262 384 298 430 290 470 246 484 290Q556 282 548 330L494 600Q488 626 462 632L150 684Q116 690 124 656L196 366Q204 336 236 326z" fill="#1b1412" clip-path="url(#w)"/>
+  <path d="M330 306L352 262 384 298zM430 290L470 246 484 290z" fill="#1b1412"/>
+  <path d="M348 296l7-18 12 15zM446 284l18-20 6 20z" fill="#d97a55"/>
+  <!-- 顔 -->
+  <g fill="none" stroke="#ffc44d" stroke-width="5" stroke-linecap="round"><path d="M352 352q14 12 30 5M428 340q14 11 30 2"/></g>
+  <path d="M398 368l18-3-8 11z" fill="#d97a55"/><path d="M408 376q-2 12-14 11M408 376q4 11 16 7" fill="none" stroke="#ffc44d" stroke-width="3.500" stroke-linecap="round"/>
+  <g stroke="#ffc44d" stroke-width="2.500" stroke-linecap="round"><path d="M344 376l-44 4M346 386l-40 14M470 360l42-10M470 370l42 2"/></g>
+  <!-- しっぽと足が、四角の辺をなぞる -->
+  <path d="M486 596Q300 634 176 652Q150 654 158 624L210 420" fill="none" stroke="#4a3830" stroke-width="7" stroke-linecap="round"/>
+  <path d="M288 560q40-14 78-8M400 536q36-10 62-6" fill="none" stroke="#4a3830" stroke-width="6" stroke-linecap="round"/>
+</svg>
+<h1>ひなた<br>ねこ</h1><p>色のちがうひなたに、<br>ねこを1匹ずつ。</p>

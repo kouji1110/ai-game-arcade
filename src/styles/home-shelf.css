@@ -6,7 +6,7 @@
 
 .home-tools {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   margin: 0;
   padding: 0;
@@ -73,7 +73,6 @@
   line-height: 1.6;
 }
 
-
 .books.is-list .book-ask a {
   height: 100%;
 }
@@ -108,37 +107,4 @@
 
 .books.is-list .book-ask {
   grid-column: auto;
-}
-
-@media (max-width: 640px) {
-  /* Three pictures side by side: rows of them made this the longest part of the page. */
-  [aria-labelledby='home-art-title'] .gallery-wall {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  [aria-labelledby='home-art-title'] .art-tile.compact {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-    padding: 8px 8px 10px;
-  }
-
-  [aria-labelledby='home-art-title'] .art-tile .art-tile-pic {
-    width: auto;
-  }
-
-  [aria-labelledby='home-art-title'] .art-tile .art-tile-text {
-    padding: 0;
-  }
-
-  [aria-labelledby='home-art-title'] .art-tile .art-tile-title {
-    font-size: var(--fs-xs);
-    word-break: auto-phrase;
-  }
-
-  [aria-labelledby='home-art-title'] .art-tile::after,
-  [aria-labelledby='home-art-title'] .art-tile .art-tile-meta {
-    display: none;
-  }
 }

@@ -1,0 +1,41 @@
+<!-- 押し入れにしまう: 詰めこみすぎた押し入れ。ふすま2枚のあいだが、おなかの出たシャツのように開いて、題がはみ出す -->
+<style>body{background:#111a45}</style>
+<canvas id="c" width="1200" height="1600" style="width:600px;height:800px"></canvas>
+<svg width="600" height="800" style="position:absolute;inset:0;mix-blend-mode:multiply;opacity:.3"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".02 .5" numOctaves="3" seed="6"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .1  0 0 0 0 .3  0 0 0 1.1 -.5"/></filter><rect width="600" height="800" filter="url(#g)"/></svg>
+<script>
+(async()=>{
+await document.fonts.load('400 100px "RocknRoll One"','押し入れにしまう');
+const c=document.getElementById('c').getContext('2d');c.scale(2,2);
+const IN='#22357f',DK='#0b1132',CO='#ff6c54',CR='#fdf1dc',T=34,B=770;
+c.fillStyle=DK;c.fillRect(0,0,600,800);
+const k=y=>Math.sin(Math.PI*Math.max(0,Math.min(1,(y-T)/(B-T)))),gap=y=>62+74*Math.pow(k(y),.9);
+// 1字を、わくいっぱいに押しつぶす
+const glyph=(ch,x,y,w,h,ink)=>{const o=document.createElement('canvas');o.width=o.height=500;const q=o.getContext('2d',{willReadFrequently:true});q.font='400 380px "RocknRoll One"';q.textAlign='center';q.textBaseline='middle';q.fillStyle=q.strokeStyle=ink;q.lineWidth=12;q.lineJoin='round';q.fillText(ch,250,250);q.strokeText(ch,250,250);
+ const D=q.getImageData(0,0,500,500).data;let a=500,b=0,d=500,e=0;for(let j=0;j<500;j++)for(let i=0;i<500;i++)if(D[(j*500+i)*4+3]>60){a=Math.min(a,i);b=Math.max(b,i);d=Math.min(d,j);e=Math.max(e,j)}
+ c.imageSmoothingQuality='high';c.drawImage(o,a,d,b-a+1,e-d+1,x,y,w,h)};
+// ふすま（左右）
+const door=s=>{const X=x=>s<0?x:600-x,line=(f,t0=T,t1=B)=>{for(let i=0;i<=60;i++){const y=t0+(t1-t0)*i/60;c.lineTo(X(300-gap(y)-f),y)}};
+ c.fillStyle='#070b20';c.beginPath();c.moveTo(X(-20),T);line(0);c.lineTo(X(-20),B);c.fill();
+ c.save();c.beginPath();c.moveTo(X(-20),T+13);line(15,T+13,B-13);c.lineTo(X(-20),B-13);c.clip();c.fillStyle=CR;c.fillRect(0,0,600,800);
+ c.fillStyle='#8ea6e2';c.beginPath();c.moveTo(-10,640);c.bezierCurveTo(80,500,150,560,230,620);c.bezierCurveTo(330,560,400,470,470,540);c.quadraticCurveTo(560,620,610,560);c.lineTo(610,800);c.lineTo(-10,800);c.fill();
+ c.fillStyle=IN;c.beginPath();c.moveTo(-10,700);c.bezierCurveTo(90,640,150,640,240,720);c.bezierCurveTo(360,640,480,600,610,690);c.lineTo(610,800);c.lineTo(-10,800);c.fill();
+ // ふくらみの影
+ for(let i=0;i<20;i++){c.strokeStyle='rgba(20,28,80,.02)';c.lineWidth=i*3;c.beginPath();line(6);c.stroke()}
+ let g=c.createLinearGradient(0,T,0,B);g.addColorStop(0,'rgba(16,24,72,.34)');g.addColorStop(.2,'rgba(16,24,72,0)');g.addColorStop(.75,'rgba(16,24,72,0)');g.addColorStop(1,'rgba(16,24,72,.34)');c.fillStyle=g;c.fillRect(0,0,600,800);c.restore();
+ c.strokeStyle='#5a70bd';c.lineWidth=2.5;c.beginPath();line(4,T+60,B-60);c.stroke();
+ c.fillStyle='#070b20';c.beginPath();c.ellipse(X(104),402,25,31,0,0,7);c.fill();c.strokeStyle='#5a70bd';c.lineWidth=4;c.stroke()};
+door(-1);door(1);
+c.fillStyle='#22357f';c.fillRect(0,0,600,T-6);c.fillRect(0,B+6,600,40);c.fillStyle='#5a70bd';c.fillRect(0,T-9,600,3);c.fillRect(0,B+6,600,3);
+// たたんだふとん8枚。1枚に1字。まん中ほど、ふすまの外まではみ出す
+const BL='#5f86dc',hs=[92,72,92,106,104,84,96,84],col=[CO,CR,CO,BL,CO,CR,CO,BL];let y=T+3;const tot=hs.reduce((a,b)=>a+b),f=(B-T-6)/tot;
+const items=[...'押し入れにしまう'].map((t,i)=>{const h=hs[i]*f,m=y+h/2,w=gap(m)+(20*k(m)-2);const r=[t,y,h,w,i];y+=h;return r});
+[0,7,1,6,2,5,3,4].forEach(n=>{const[t,y,h,w,i]=items[n],q=k(y+h/2),dx=[0,5,-7,6,-6,8,-4,0][i]*q,v=col[i],lt=v===CR;c.save();c.translate(300+dx,y+h/2);c.rotate([0,.03,-.025,.012,-.012,.03,-.03,0][i]);const H=h+9;
+ const p=Math.min(27,w*.22);
+ // 折り目が片がわ、重なった布のはしが反対がわ
+ const s=i%2?1:-1,sh=()=>{c.beginPath();c.moveTo(-s*w*.94,-H/2);c.lineTo(s*(w-H*.42),-H/2);c.bezierCurveTo(s*(w+H*.12),-H/2,s*(w+H*.12),H/2,s*(w-H*.42),H/2);c.lineTo(-s*w*.94,H/2);c.quadraticCurveTo(-s*(w+3),H*.26,-s*w*.95,0);c.quadraticCurveTo(-s*(w+3),-H*.26,-s*w*.94,-H/2);c.closePath()};
+ c.shadowColor='rgba(8,10,40,.7)';c.shadowBlur=12;c.shadowOffsetY=4;c.fillStyle=v;sh();c.fill();c.shadowColor='transparent';c.save();sh();c.clip();
+ const g=c.createLinearGradient(0,-H/2,0,H/2);g.addColorStop(0,'rgba(255,255,255,.3)');g.addColorStop(.28,'rgba(255,255,255,0)');g.addColorStop(.68,'rgba(40,10,50,0)');g.addColorStop(1,'rgba(40,10,50,.34)');c.fillStyle=g;c.fillRect(-w-20,-H/2,w*2+40,H);
+ c.strokeStyle=lt?'rgba(34,53,127,.5)':'rgba(30,8,40,.38)';c.lineWidth=2.5;c.beginPath();c.moveTo(-s*w*1.1,0);c.lineTo(-s*(w-p*.8),0);c.stroke();c.restore();
+ glyph(t,-w+p,-h*.4,w*2-p*2,h*.8,lt?'#22357f':CR);c.restore()});
+})();
+</script>

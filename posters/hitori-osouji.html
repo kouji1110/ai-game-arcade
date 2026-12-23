@@ -1,0 +1,18 @@
+<!-- ひとりで大そうじ: 「大」の字がそのまま人。同じ1人を3色で3回刷ると、3人がかりでたんすが上がる -->
+<style>
+body{background:#f5edd9}svg{position:absolute;inset:0}.p{mix-blend-mode:multiply}text{font-family:"Zen Kaku Gothic New";font-weight:900;text-anchor:middle}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <mask id="k"><path fill="#fff" d="M62 34H538V290H62z"/><path fill="none" stroke="#000" stroke-width="5" d="M78 50H293V157H78zM307 50H522V157H307zM78 170H293V276H78zM307 170H522V276H307z"/>
+      <g font-size="104"><text x="185" y="141">ひ</text><text x="415" y="141">と</text><text x="185" y="260">り</text><text x="415" y="260">で</text></g></mask>
+    <filter id="g" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="6"/><feColorMatrix values="0 0 0 0 .96  0 0 0 0 .93  0 0 0 0 .85  0 0 0 3.500 -2.150"/></filter>
+    <g id="tansu"><rect y="0" width="600" height="400" mask="url(#k)" transform="rotate(-3.500 300 300)"/></g>
+    <g id="man" transform="scale(.95)"><circle cy="-97" r="41"/><path d="M-30-121l-46-20 6 24-18 16 46 6z"/>
+      <path d="M-28-72H28V-30H112Q128-32 138-58L166-46Q152 22 112 22H31Q44 118 136 162L104 212Q18 164 0 74-18 164-104 212L-136 162Q-44 118-31 22H-112Q-152 22-166-46L-138-58Q-128-32-112-30H-28z"/></g>
+  </defs>
+  <g class="p" fill="#00a3dc"><use href="#tansu" x="-6" y="2"/><use href="#man" x="158" y="430"/><text x="150" y="774" font-size="134">そ</text><text x="294" y="774" font-size="134">う</text><text x="438" y="774" font-size="134">じ</text></g>
+  <g class="p" fill="#ec2f85"><use href="#tansu" x="0" y="-3"/><use href="#man" x="300" y="421"/><text x="156" y="769" font-size="134">そ</text><text x="300" y="769" font-size="134">う</text><text x="444" y="769" font-size="134">じ</text></g>
+  <g class="p" fill="#ffd800"><use href="#tansu" x="7" y="4"/><use href="#man" x="442" y="412"/><text x="163" y="775" font-size="134">そ</text><text x="307" y="775" font-size="134">う</text><text x="451" y="775" font-size="134">じ</text></g>
+  <rect width="600" height="800" filter="url(#g)" opacity=".6"/>
+</svg>

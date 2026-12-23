@@ -34,6 +34,12 @@ describe.each(gameDirs)('game "%s"', (slug) => {
     expect(result.success, JSON.stringify(result.error?.issues)).toBe(true);
   });
 
+  it('has a poster for the wall on /games/, and the sheet it was made from', () => {
+    if (JSON.parse(readFileSync(join(dir, 'game.json'), 'utf8')).draft) return;
+    for (const file of ['poster.jpg', 'poster-s.jpg']) expect(existsSync(join(dir, file)), file).toBe(true);
+    expect(existsSync(join(import.meta.dirname, '../posters', `${slug}.html`)), `posters/${slug}.html`).toBe(true);
+  });
+
   it('says how many can play when more than one person can, and only then', () => {
     const raw = JSON.parse(readFileSync(join(dir, 'game.json'), 'utf8'));
     expect(Boolean(raw.players)).toBe(raw.tags.includes('minna'));

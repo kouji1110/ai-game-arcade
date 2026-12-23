@@ -1,0 +1,82 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { DAILY_GAMES } from '../lib/daily';
+import { cardTags, tagLabel } from '../lib/games';
+import { gamePath, joinBase } from '../lib/paths';
+import RecordBadge from './RecordBadge.astro';
+
+/**
+ * The games as posters on a wall (posters/<slug>.html, made into pictures by scripts/game-posters.mjs).
+ * The first one hangs four times as large. `ask` adds a last tile that fills the open end of the row
+ * for people who cannot decide.
+ */
+interface Props {
+  games: CollectionEntry<'games'>[];
+  ask?: boolean;
+  /** One row for the home page, with a line of its own under each (by slug) and none of them large. */
+  row?: Readonly<Record<string, string>>;
+}
+const { games, ask = false, row } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const daily = new Map(DAILY_GAMES.map((d) => [d.slug, d]));
+// Places taken on the wall: the large one takes four.
+const places = games.length + (games.length > 4 ? 3 : 0);
+const open = (columns: number) => columns - (places % columns);
+---
+
+<ul class:list={['pw', { 'pw-row': row }]} data-game-grid>
+  {
+    games.map((game, i) => {
+      const { title, tags, players } = game.data;
+      const big = !row && i === 0 && games.length > 4;
+      const src = (small: string) => joinBase(base, `play/${game.id}/poster${small}.jpg`);
+      return (
+        <li class:list={{ 'pw-big': big }} data-game={game.id}>
+          <a href={gamePath(base, game.id)} data-new-id={`g:${game.id}`}>
+            <span class="pw-sheet" transition:name={`game-${game.id}`}>
+              <img
+                src={src('-s')}
+                srcset={`${src('-s')} 420w, ${src('')} 900w`}
+                sizes={big ? '(max-width: 640px) 66vw, 480px' : '(max-width: 640px) 32vw, 240px'}
+                alt=""
+                width="420"
+                height="560"
+                loading={i < 6 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+              <span class="pw-marks">
+                <span class="pw-new">新着</span>
+              </span>
+            </span>
+            <span class="pw-text">
+              {/* A long title turns at its comma, not inside a word. */}
+              <strong>{title.split(/(?<=、)/).map((part) => <span class="nw">{part}</span>)}</strong>
+              {players && !row && <b class="pw-players">{players[0]}〜{players[1]}人で</b>}
+              <span class="pw-note">
+                {row?.[game.id] ??
+                  daily.get(game.id)?.note ??
+                  cardTags(tags)
+                    .filter((t) => t !== 'minna')
+                    .slice(0, 2)
+                    .map(tagLabel)
+                    .join('・')}
+              </span>
+              {daily.has(game.id) && <em class="pw-status" data-games-daily={game.id} hidden />}
+            </span>
+          </a>
+          <RecordBadge slug={game.id} />
+        </li>
+      );
+    })
+  }
+  {
+    ask && (
+      <li class="pw-ask" style={`--w3:${open(3)};--w4:${open(4)};--w5:${open(5)}`}>
+        <a href={joinBase(base, 'nanpun/')}>
+          <strong>どれにするか迷ったら</strong>
+          <span>あいている時間と人数から、代わりにえらびます。</span>
+        </a>
+      </li>
+    )
+  }
+</ul>

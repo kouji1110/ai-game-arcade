@@ -1,0 +1,27 @@
+<!-- 降水確率: 真上から見た傘は、円グラフ。骨は10本。30%の分だけ、雨にぬれている -->
+<style>
+body{background:#0d1636}
+h1{position:absolute;left:0;right:0;top:474px;text-align:center;font:900 142px/1 "Zen Kaku Gothic New";letter-spacing:-.05em;color:#0d1636;white-space:nowrap}
+.n{position:absolute;left:322px;top:128px;font:400 150px/1 "Anton";color:#fff;white-space:nowrap}
+.n i{font-style:normal;font-size:80px;margin-left:5px}
+p{position:absolute;left:0;right:0;top:644px;text-align:center;font:900 19px/1 "Zen Kaku Gothic New";letter-spacing:.06em;color:#0d1636}
+</style>
+<canvas id="c" width="1200" height="1600" style="width:600px;height:800px"></canvas>
+<div class="n">30<i>%</i></div><h1>降水確率</h1><p>言いきるか、50%に逃げるか。</p>
+<script>
+const c=document.getElementById('c').getContext('2d');c.scale(2,2);let s=3;const r=()=>(s=s*16807%2147483647)/2147483647;
+const X=300,Y=404,R=398,N=10,A=-Math.PI/2,W=Math.PI*2/N,at=(a,q)=>[X+Math.cos(a)*q,Y+Math.sin(a)*q];
+c.fillStyle='#0d1636';c.fillRect(0,0,600,800);
+// 地面の波もん
+c.strokeStyle='#5470b8';for(let i=0;i<70;i++){const x=300+r()*300,y=r()*330,k=4+r()*13;c.lineWidth=1.6;c.globalAlpha=.8;for(const m of [1,.5]){c.beginPath();c.ellipse(x,y,k*m,k*m*.92,0,0,7);c.stroke();}}c.globalAlpha=1;
+const seg=i=>{const a=A+i*W,b=a+W,m=a+W/2;c.beginPath();c.moveTo(X,Y);c.lineTo(...at(a,R));c.quadraticCurveTo(...at(m,R*.885),...at(b,R));c.closePath();return [a,b,m];};
+c.save();c.shadowColor='rgba(0,3,20,.8)';c.shadowBlur=60;c.shadowOffsetX=20;c.shadowOffsetY=34;c.fillStyle='#000';c.beginPath();for(let i=0;i<N;i++){const a=A+i*W;c.lineTo(...at(a,R));c.quadraticCurveTo(...at(a+W/2,R*.885),...at(a+W,R));}c.fill();c.restore();
+for(let i=0;i<N;i++){const wet=i<3,[a,b,m]=seg(i);const g=c.createConicGradient(a,X,Y),q=W/(Math.PI*2),t=(i*37%10)/10;
+ const [l,d]=wet?['#3a5fc4','#1c3482']:['#fdeeb4','#f3d987'];g.addColorStop(0,l);g.addColorStop(q*.5,d);g.addColorStop(q*.52,d);g.addColorStop(q,l);g.addColorStop(Math.min(1,q+.001),l);c.fillStyle=g;c.fill();
+ c.save();c.clip();c.fillStyle=wet?`rgba(6,14,60,${.05+t*.2})`:`rgba(190,130,20,${t*.16})`;c.fillRect(0,0,600,800);
+ const h=c.createRadialGradient(X,Y,R*.6,X,Y,R);h.addColorStop(0,wet?'rgba(6,14,60,0)':'rgba(170,96,10,0)');h.addColorStop(1,wet?'rgba(6,14,60,.3)':'rgba(170,96,10,.2)');c.fillStyle=h;c.fillRect(0,0,600,800);
+ if(wet)for(let j=0;j<230;j++){const u=a+r()*W,v=40+Math.sqrt(r())*(R-50),[x,y]=at(u,v),k=.8+Math.pow(r(),4)*7;c.fillStyle='rgba(6,14,60,.5)';c.beginPath();c.arc(x+k*.25,y+k*.35,k,0,7);c.fill();c.fillStyle='#7f9ff0';c.beginPath();c.arc(x,y,k,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(x-k*.3,y-k*.35,k*.36,0,7);c.fill();}
+ c.restore();}
+for(let i=0;i<N;i++){const a=A+i*W;c.strokeStyle=i&&i<3?'#142560':i%N===0||i===3?'#0d1636':'#c79f3a';c.lineWidth=i===0||i===3?5:2.4;c.beginPath();c.moveTo(X,Y);c.lineTo(...at(a,R));c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(...at(a,R+3),6,0,7);c.fill();}
+c.fillStyle='#0d1636';c.beginPath();c.arc(X,Y,25,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(X,Y,10,0,7);c.fill();
+</script>

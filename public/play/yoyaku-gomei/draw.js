@@ -99,6 +99,26 @@ const desk = () => R(-500, 266, 1400, 40, '#a53227') + R(-500, 262, 1400, 9, '#c
 export const hallScene = (i, o) => svg(hall() + G('translate(75 24)', person(i, o)) + desk());
 export const roomScene = () => svg(hall() + desk());
 
+/** 頭の上の印。hit はっとした／knew もうそう思っていた／calm まだ決めかねている */
+const MARK = {
+  hit: P(Array.from({ length: 20 }, (_, k) => { const r = k % 2 ? 15 : 21; const a = (k / 20) * 2 * Math.PI; return `${k ? 'L' : 'M'}${(r * Math.sin(a)).toFixed(1)} ${(-r * Math.cos(a)).toFixed(1)}`; }).join('') + 'Z', '#ffe500') + T(0, 9, '！', 25),
+  knew: R(-21, -13, 42, 26, '#fff', 13) + P('M-5 11h10l-5 9Z', '#fff') + T(0, 6, 'うん', 15),
+  calm: R(-17, -13, 34, 24, '#fff', 12) + P('M-5 9h10l-5 9Z', '#fff') + [-7, 0, 7].map((x) => E(x, 0, 2.2, 2.2, INK)).join(''),
+};
+const drop = (x, y, s = 1) => G(`translate(${x} ${y}) scale(${s})`, P('M0-10Q9 3 0 9Q-9 3 0-10Z', '#8fd4f2'));
+/** 座がざわつく: 言われた人が手前。ほかの人は両わきで、頭の上に印が出る。list: [{ i, state }] */
+export const stirWith = (room, who, front) => (x, list) => {
+  const half = Math.ceil(list.length / 2);
+  const seat = (k) => { const left = k < half; const n = left ? half : list.length - half; const j = left ? k : k - half; const gap = n > 2 ? 40 : 56; return left ? 30 + j * gap + (n === 1 ? 26 : 0) : 360 - (n - 1 - j) * gap - (n === 1 ? 26 : 0); };
+  const put = (i, cx, s, mood) => G(`translate(${(cx - 120 * s).toFixed(1)} ${(270 - 246 * s).toFixed(1)}) scale(${s})`, who(i, { mood }));
+  const rays = `<g class="flash" fill="#fff">${Array.from({ length: 30 }, (_, k) => { const a = (k / 30) * 2 * Math.PI; const w = 0.018 + (k % 3) * 0.01; const r = 118 + (k % 4) * 14; const at = (d, q) => `${(195 + d * Math.cos(q)).toFixed(0)} ${(150 + d * Math.sin(q)).toFixed(0)}`; return `<path d="M${at(r, a)}L${at(1100, a - w)}L${at(1100, a + w)}Z"/>`; }).join('')}</g>`;
+  return svg(room() + rays + list.map(({ i, state }, k) => put(i, seat(k), 0.5, { hit: 'shock', knew: 'talk', calm: 'calm' }[state])).join('') +
+    `<g class="shake">${put(x, 195, 0.82, 'worry')}${drop(142, 128)}${drop(252, 118, 1.2)}${drop(258, 150, 0.8)}</g>` + front() +
+    list.map(({ state }, k) => G(`translate(${seat(k)} ${k % 2 ? 142 : 152})`, `<g class="mark" style="animation-delay:${(0.25 + k * 0.13).toFixed(2)}s">${MARK[state]}</g>`)).join(''));
+};
+/** 7人がならんだところ。だれが何かは描かない（今日の宴会の絵） */
+export const lineWith = (room, who) => (mood) => svg(room() + Array.from({ length: 7 }, (_, k) => G(`translate(${-18 + k * 52} ${k % 2 ? 122 : 114}) scale(.48)`, who(k, { mood }))).join(''), '', '0 60 390 137', 'xMidYMid slice');
+
 /** 高い空の雪 */
 const sky = (n) => Array.from({ length: n * 5 }, (_, k) => E(((k * 131) % 1390) - 500, -10 - ((k * 61) % 440), 2, 2, '#fff')).join('');
 
@@ -147,4 +167,4 @@ export function poster() {
   const put = ([i, x, y, s]) => G(`translate(${x} ${y}) scale(${s})`, person(i, { mood: { 1: 'calm', 2: 'glad', 3: 'calm', 4: 'calm', 5: 'worry', 6: 'glad' }[i] }));
   return `<svg viewBox="0 0 390 330" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${G('translate(386 214)', tail(0.9, 34))}${back.map(put).join('')}${G('translate(40 262)', tail(0.95, -30))}${front.map(put).join('')}${G('translate(0 268)', R(-40, 0, 520, 80, '#a53227') + R(-40, -6, 520, 10, '#c94a38'))}${G('translate(196 296) rotate(-3)', R(-104, -28, 208, 62, INK, 5) + R(-99, -23, 198, 52, '#fff8e4', 3) + T(-46, 11, '歓迎', 20) + T(36, 14, '5名様', 32, '#c93a26'))}</svg>`;
 }
-export const RYOKAN_ART = { COAT, chip, hallScene, roomScene, morning, night, bath, bill, poster };
+export const RYOKAN_ART = { COAT, chip, stir: stirWith(hall, person, desk), line: lineWith(hall, person), hallScene, roomScene, morning, night, bath, bill, poster };
