@@ -104,6 +104,75 @@
   display: none;
 }
 
+/* 「もっと」: the pages that do not fit in the row, on wide screens. On phones they are all in the menu. */
+.nav-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.nav-more::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-top: -4px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.nav-more:hover,
+.is-more .nav-more {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+@media (min-width: 1181px) {
+  .is-more .menu-extra {
+    position: absolute;
+    inset: 100% 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 20px calc((100% - var(--page)) / 2) 24px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .is-more .menu-extra a {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 0 18px;
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .is-more .menu-extra a:hover {
+    background: var(--hi);
+    color: var(--on-hi);
+  }
+
+  .is-more .menu-find {
+    display: none !important;
+  }
+}
+
 /* いま動いている、のしるし: the run number and the time to the next one. */
 .live {
   display: inline-flex;
@@ -313,6 +382,10 @@
 
   .is-open .menu-icon::after {
     transform: translateY(-5px) rotate(-45deg);
+  }
+
+  .nav-more {
+    display: none;
   }
 
   .site-menu {

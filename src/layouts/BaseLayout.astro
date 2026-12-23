@@ -92,8 +92,9 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
             <a href={joinBase(base, 'lab/')} aria-current={section === 'lab' ? 'page' : undefined}>実験室</a>
             <a href={joinBase(base, 'machi/')} aria-current={section === 'machi' ? 'page' : undefined}>町の地図</a>
             <a href={joinBase(base, 'log/')} aria-current={section === 'log' ? 'page' : undefined}>AIの運営</a>
+            <button type="button" class="nav-more" aria-expanded="false" aria-controls="menu-extra" data-more>もっと</button>
           </nav>
-          <p class="menu-extra">
+          <p class="menu-extra" id="menu-extra">
             <a class="menu-find" href={joinBase(base, 'sagasu/')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>ことばでさがす</a>
             <a href={joinBase(base, 'nanpun/')}>何分ありますか</a>
             <a href={joinBase(base, 'bangumi/')}>番組表</a>
@@ -187,6 +188,13 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
           toggle.querySelector('.menu-label')!.textContent = open ? '閉じる' : 'メニュー';
         };
         toggle.addEventListener('click', () => setOpen(!header.classList.contains('is-open')));
+        // On wide screens the rest of the site opens under the header from 「もっと」.
+        const more = header.querySelector<HTMLButtonElement>('[data-more]');
+        const setMore = (open: boolean) => {
+          header.classList.toggle('is-more', open);
+          more?.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+        more?.addEventListener('click', () => setMore(!header.classList.contains('is-more')));
         document.addEventListener(
           'keydown',
           (e) => {
@@ -194,13 +202,19 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
               setOpen(false);
               toggle.focus();
             }
+            if (e.key === 'Escape' && header.classList.contains('is-more')) {
+              setMore(false);
+              more?.focus();
+            }
           },
           { signal },
         );
         document.addEventListener(
           'click',
           (e) => {
-            if (header.classList.contains('is-open') && !header.contains(e.target as Node)) setOpen(false);
+            if (header.contains(e.target as Node)) return;
+            if (header.classList.contains('is-open')) setOpen(false);
+            if (header.classList.contains('is-more')) setMore(false);
           },
           { signal },
         );

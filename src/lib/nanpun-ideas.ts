@@ -65,6 +65,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'story:douzo-goyukkuri', min: 9, feel: 'read', say: { hitori: 'よその家の居間で、とっさに「おかえり」と言ってしまった男の話。笑えます。', futari: '1人1役で、せりふを声に出して読みます。' } },
   { ref: 'story:jimaku-wa-jidou', min: 6, feel: 'read', say: { hitori: '機械がまちがえた字幕だけで読む、5年ぶんのお正月。', minna: '1人が、字幕のとおりに、まじめな声で読みあげます。' } },
   { ref: 'story:tonari-no-wifi', min: 12, feel: 'read', say: { hitori: '電波の名前しか出てこない小説。飲みものを用意して。' } },
+  { ref: 'story:tantou-fujiwara', min: 4, feel: 'read', say: { hitori: '10年ぶんのレシート12枚。上から順に、ゆっくりどうぞ。', futari: '1人がレシート、1人が調査票を、声に出して読みます。' } },
   // ---- 見るもの
   { ref: 'film:lucia-berti', min: 4, feel: 'watch', say: { hitori: '85年を3分半で。電話のベルの数をおぼえていてください。', futari: 'ならんで見て、最後の電話がだれからかを話します。' } },
   { ref: 'film:aminata-diallo', min: 4, feel: 'watch', say: { hitori: 'ラジオの人になった女の子の、41年。', futari: '画面を横にして、音を出して見ます。' } },

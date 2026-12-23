@@ -201,13 +201,14 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 ## 町の地図 (`/machi/`)
 
 - Every work stands somewhere in one town (the radio's となり町). Give a new game, story or artwork a place in `src/lib/machi.ts` and draw its building in `src/lib/machi-art.ts` (night windows go into `lights`; two rows of up to three buildings a district, at least 200 apart; `wide: true` makes a district two pictures wide). Until then it is listed under the map as 「引っ越してきたばかり」 by itself. `MachiHere` links the work's page to its place.
+- 「海のそば」 (`umi`, the last row) is where the map meets the sea: things on its lower half stand on the water or on a rock.
 - On the map the land is one picture for the whole town, `src/lib/machi-ground.ts` (one shape for wide screens, one for phones): the stream, roads, bridges and paving. Buildings stand on it, so draw land in `machi-art.ts` with `land()` (only for a district shown alone) and buildings with `put()`. The stream runs at x≈720 on the wide map and along the edges on phones; `tests/machi.test.ts` fails when a house stands in it.
 - Before drawing a building call `at('game:<slug>')`, after it `at()`: 「町ができるまで」 (`/machi/dekiru-made/`, `src/lib/machi-history.ts`) raises each building in the run whose devlog entry first names the work, so write new works' titles in the devlog as they are.
 - The tortoise 部長 is somewhere else every hour (`tortoiseAt`) and only moves while nobody looks. Why he is at the bridge on Tuesdays and Thursdays is the answer of a うそさがし: never say it there. `/machi/?at=2026-12-24T17:10` shows another moment (Japan time).
 
 ## 3番バス (`/machi/bus/`)
 
-- One bus round the town by the clock (`src/lib/bus/route.ts`: 14 stops of 28 seconds), on the map and seen from the side. The street is cut out of `machi-art.ts` building by building, so a new place on the map also stands there.
+- One bus round the town by the clock (`src/lib/bus/route.ts`: 16 stops of 28 seconds), on the map and seen from the side. The street is cut out of `machi-art.ts` building by building, so a new place on the map also stands there.
 - A new rider needs words in `src/lib/bus/riders.ts` (someone of となり町; `on`/`off` ≤34 letters, `say` ≤40; never a hint for a うそさがし, the telephone story or the newspaper) and a body in `people.ts`, told apart by shape and by what they carry. In dev and on the site, `/machi/bus/?at=2026-12-24T21:03` starts at another moment.
 
 ## Adding a murder mystery (事件簿)

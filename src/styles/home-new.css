@@ -1,0 +1,86 @@
+/* 図鑑・実験室・だまし絵 on the home page. */
+.home-new ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-new li {
+  display: grid;
+}
+
+.home-new a {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--text);
+  line-height: 1.7;
+  text-decoration: none;
+  transition: transform 0.2s var(--ease);
+}
+
+.home-new a:hover {
+  transform: translateY(-3px);
+}
+
+.home-new img,
+.home-new svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.home-new a > span {
+  display: grid;
+  gap: 4px;
+  padding: 18px 20px 20px;
+}
+
+.home-new b {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+}
+
+.home-new small {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .home-new ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .home-new a {
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr);
+  }
+
+  .home-new img,
+  .home-new svg {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .home-new a > span {
+    padding: 14px 16px;
+    font-size: var(--fs-sm);
+  }
+
+  .home-new b {
+    font-size: var(--fs-lg);
+  }
+}

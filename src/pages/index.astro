@@ -1,4 +1,5 @@
 ---
+import HomeNew from '../components/HomeNew.astro';
 import { EXPERIMENTS } from '../lib/lab/list';
 import { PUBLISHED as DAMASHIE_AT, TRICKS, damashiePath } from '../lib/damashie/list';
 import { SEA, SEA_PUBLISHED, seaPath } from '../lib/zukan/umi';
@@ -223,6 +224,7 @@ const youLives = lifePeople.map((p) => ({
   </section>
 
   <KaneBell />
+  <HomeNew />
   <NikkiLink />
   <NanpunLink />
   <FavStrip games={games} />

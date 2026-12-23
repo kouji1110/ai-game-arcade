@@ -166,6 +166,19 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'art:hodoite-amu', spot: '毛糸屋', x: TILE.w + 632, y: LOW },
     ],
   },
+  {
+    // Past the railway, where the map ends in the sea.
+    id: 'umi', name: '海のそば', wide: true, places: [
+      { ref: 'page:lab/', spot: '丘の実験室', x: 118, y: UP, label: '実験室', kind: '見る' },
+      { ref: 'page:damashie/', spot: 'かたむいた家', x: 362, y: UP, label: 'だまし絵', kind: '見る' },
+      { ref: 'page:zukan/', spot: '海べの博物館', x: 600, y: UP, label: 'マニアック図鑑', kind: '読む' },
+      { ref: 'game:ichiman-nen', spot: '島へ渡る船', x: 446, y: LOW + 14 },
+      { ref: 'art:asa-no-mizu', spot: '窓ぎわの喫茶店', x: TILE.w + 118, y: UP },
+      { ref: 'art:ameagari-nijuniji', spot: '雨あがりの小路', x: TILE.w + 362, y: UP },
+      { ref: 'art:kotatsu-no-mikan', spot: 'みかんの売店', x: TILE.w + 600, y: UP },
+      { ref: 'art:oki-no-asa', spot: '灯台', x: TILE.w + 470, y: LOW - 8 },
+    ],
+  },
 ];
 
 export const PLACES: readonly (Place & { district: District })[] = DISTRICTS.flatMap((district) =>

@@ -211,7 +211,7 @@ const spots = Object.fromEntries(districts.flatMap((d) => d.places.map((p) => [p
       if (calm) state.way = 0;
       const shape = tall.matches ? 'tall' : 'wide';
       const { x, y, to } = mapAt(shape, state);
-      const [w, h] = shape === 'tall' ? [720, 548 * 14] : [1440, 548 * 7];
+      const [w, h] = shape === 'tall' ? [720, 548 * 16] : [1440, 548 * 8];
       bus.style.transform = `translate(${((x / w) * map.clientWidth).toFixed(1)}px, ${((y / h) * map.clientHeight).toFixed(1)}px)`;
       bus.dataset.to = to;
       const words = state.t < STAND ? `3番バスは、いま「${STOPS[state.stop].name}」にとまっています。` : `3番バスは、「${STOPS[nextStop(state.stop)].name}」へむかっています。`;

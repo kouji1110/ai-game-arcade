@@ -173,4 +173,11 @@ export const BOOK_ART: Readonly<Record<string, BookArt>> = {
       <path d="M86 256 78 247M86 256 96 248M86 256V244" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
       ${range(3).map((i) => `<circle cx="${72 + i * 13}" cy="${282 + (i % 2) * 7}" r="2" fill="${INK}"/>`).join('')}`,
   },
+  'tantou-fujiwara': {
+    ground: 'mist',
+    what: '長いレシートと、なす',
+    svg: `<path d="M34 48H112V262L105 254 98 262 91 254 84 262 77 254 70 262 63 254 56 262 49 254 41 262 34 254Z" fill="${PAPER}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M46 68H100" stroke="${INK}" stroke-width="7"/>${range(7).map((i) => `<path d="M46 ${90 + i * 18}H${68 + ((i * 7) % 14)}M88 ${90 + i * 18}H100" stroke="${GREY}" stroke-width="5"/>`).join('')}<path d="M46 224H100" stroke="${INK}" stroke-width="5"/>
+      <path d="M88 226Q74 262 92 284 116 304 134 276 144 250 122 214Z" fill="${INK}"/><path d="M86 230Q92 206 108 208 124 206 126 222 114 218 108 228 98 222 86 230Z" fill="${HI}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M108 208 112 192" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`,
+  },
 };

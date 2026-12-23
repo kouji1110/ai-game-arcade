@@ -1,0 +1,101 @@
+/* 担当：ふじわら: receipts, and the slip stapled to each. */
+.story-body .rcpt {
+  width: min(100%, 20em);
+  margin: 0 auto;
+  padding: 22px 20px 26px;
+  background: #efece2;
+  color: #22242b;
+  font-family: var(--mono);
+  font-size: var(--fs-md);
+  line-height: 1.7;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), 95% 100%, 90% calc(100% - 7px), 85% 100%, 80% calc(100% - 7px), 75% 100%, 70% calc(100% - 7px), 65% 100%, 60% calc(100% - 7px), 55% 100%, 50% calc(100% - 7px), 45% 100%, 40% calc(100% - 7px), 35% 100%, 30% calc(100% - 7px), 25% 100%, 20% calc(100% - 7px), 15% 100%, 10% calc(100% - 7px), 5% 100%, 0 calc(100% - 7px));
+}
+
+.story-body .rcpt p,
+.story-body .rcpt ul,
+.story-body .rcpt li {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-indent: 0;
+  list-style: none;
+}
+
+.story-body .rcpt li::before {
+  content: none;
+}
+
+.story-body .rcpt .rc-shop {
+  margin-bottom: 8px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.story-body .rcpt ul {
+  margin: 10px 0;
+  padding: 8px 0;
+  border-block: 2px dashed #b9bcc6;
+}
+
+.story-body .rcpt li,
+.story-body .rcpt .rc-sum,
+.story-body .rcpt .rc-pay {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.story-body .rcpt b {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.story-body .rcpt .rc-x {
+  color: #6b6e78;
+}
+
+.story-body .rcpt .rc-sum {
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+
+.story-body .rcpt .rc-rec {
+  margin-top: 18px;
+  text-align: center;
+}
+
+.story-body .rcpt .rc-list {
+  width: max-content;
+  margin: 4px auto 0;
+  padding: 0;
+  border: 0;
+}
+
+.story-body .rc-memo {
+  width: min(100%, 27em);
+  margin: -6px auto 3.2em;
+  padding: 18px 20px;
+  border-radius: 4px;
+  background: var(--hi-soft);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: var(--fs-md);
+  line-height: 1.85;
+}
+
+.story-body .rc-memo p {
+  margin: 0 0 0.6em;
+  text-indent: 0;
+}
+
+.story-body .rc-memo p:last-child {
+  margin: 0;
+}
+
+.paper.is-vertical .story-body .rcpt,
+.paper.is-vertical .story-body .rc-memo {
+  writing-mode: horizontal-tb;
+  width: 20em;
+  margin: 0 0 0 1.2em;
+}

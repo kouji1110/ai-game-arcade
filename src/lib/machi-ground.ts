@@ -16,6 +16,8 @@ const WATER = '#8fc0d8';
 const FOAM = '#b9dcea';
 const BANK = '#a9c594';
 const PAVE = '#dcd6c6';
+const SAND = '#ecdcb2';
+const SEA = '#6fa9c6';
 
 /** Where the left half of each district's picture stands, in the units of the whole map. */
 export function origins(shape: Shape): { at: Record<string, Pt>; w: number; h: number } {
@@ -149,6 +151,10 @@ export function drawGround(shape: Shape): { svg: string; w: number; h: number } 
       const [a, b] = [row(from) + 30, row(till) + 520];
       out.push(area([[-60, a + 20], [200, a - 20], [480, a + 22], [780, a - 6], [790, (a + b) / 2], [780, b], [500, b + 24], [240, b - 16], [-60, b + 14], [-70, (a + b) / 2]], PAVE));
     }
+  // The beach, under the snow like everything else.
+  const [ux, uy] = at.umi;
+  const shores = shape === 'wide' ? [[ux, uy, TW * 2]] as const : [[0, uy, 0], [0, uy + TH, TW]] as const;
+  for (const [x, y, wide] of shores) out.push(wide ? area([[x - 80, y + 352], [x + wide * 0.25, y + 330], [x + wide * 0.55, y + 352], [x + wide * 0.8, y + 326], [x + wide + 80, y + 350], [x + wide + 80, y + 700], [x - 80, y + 700]], SAND) : area([[x + 268, y + 350], [x + 460, y + 330], [x + 780, y + 346], [x + 780, y + 530], [x + 520, y + 542], [x + 300, y + 520]], SAND));
   out.push(`<rect class="yuki" width="${w}" height="${h}" fill="#ffffff" opacity=".42"/>`);
 
   // Water, with a bank.
@@ -157,6 +163,14 @@ export function drawGround(shape: Shape): { svg: string; w: number; h: number } 
   out.push(fill(band(shape, 0), WATER) + `<g transform="translate(${kx} ${ky})">${fill(RIVER[shape], WATER)}${line(RIVER_LIGHT, FOAM, 4)}</g>`);
   const mid = spine[shape];
   for (let i = 6; i < mid.length - 8; i += 9) out.push(line(`M${to(mid.slice(i, i + 4).map(([x, y], k) => [x + (i % 2 ? 6 : -6), y + k] as const))}`, FOAM, 3));
+
+  // The sea. On a phone the left half of the coast is a small bay.
+  for (const [x, y, wide] of shores) {
+    const shore: Pt[] = wide ? smooth([[x - 90, y + 432], [x + wide * 0.16, y + 414], [x + wide * 0.36, y + 440], [x + wide * 0.58, y + 412], [x + wide * 0.8, y + 440], [x + wide + 90, y + 420]]) : smooth([[x + 330, y + 470], [x + 400, y + 424], [x + 560, y + 410], [x + 790, y + 424]]);
+    const rim = wide ? `L${x + wide + 90} ${y + 700}L${x - 90} ${y + 700}Z` : `L${x + 790} ${y + 508}Q${x + 560} ${y + 524} ${x + 400} ${y + 512}Q${x + 336} ${y + 500} ${x + 330} ${y + 470}Z`;
+    out.push(fill(`M${to(shore)}${rim}`, SEA) + line(`M${to(shore)}`, '#ffffff', 5) + line(`M${to(shore.map(([a, b]) => [a, b + 15] as const))}`, FOAM, 3));
+    if (wide) for (const [a, b] of [[70, 486], [220, 512], [330, 498]]) out.push(line(`M${x + a!} ${y + b!}q9-8 18 0t18 0`, FOAM, 3));
+  }
 
   // Roads. First all lines, then the crossings, then the bridges.
   const across: Pt[][] = [];
@@ -168,7 +182,9 @@ export function drawGround(shape: Shape): { svg: string; w: number; h: number } 
       return [[p.x + (p.x ? 0 : -40), y + 270], [p.x + 130, y + 270 + s * 0.8], [p.x + 242, y + 270 + s], [p.x + 420, y + 270 + s * 0.4], [p.x + 600, y + 270 - s * 0.3]];
     }).concat([[w + 40, y + 270]])));
   }
-  const down = columns.map((x) => roadDown(shape, x));
+  // The way down ends at the last road before the sea.
+  const last = halves.at(-1)!.y + 270;
+  const down = columns.map((x) => roadDown(shape, x).filter(([, y]) => y <= last));
   const lanes = LANES[shape].map((id): Pt[] => {
     const [x, y] = at[id];
     const bend = id.length % 2 ? 7 : -7;

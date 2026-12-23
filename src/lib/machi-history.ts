@@ -38,6 +38,9 @@ const OPENED: Readonly<Record<string, string>> = {
   'uso:bucho': '「うそさがし」1話目',
   'page:kane/': 'みんなでつく除夜の鐘',
   'page:shinbun/': 'となり町日報',
+  'page:lab/': '新しいコーナー「実験室」',
+  'page:zukan/': '「マニアック図鑑」',
+  'page:damashie/': '「だまし絵」',
 };
 
 const flat = (items: readonly LogItem[]): string => items.map((i) => `${i.text}\n${flat(i.children)}`).join('');

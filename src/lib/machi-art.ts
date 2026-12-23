@@ -864,10 +864,88 @@ at('game:jutai-wo-kesu');
     for (const [x, y, s] of [[16, 196, 0.7], [296, 200, 0.7], [690, 214, 0.9], [760, 400, 0.9], [1400, 210, 0.9], [1034, 190, 0.8]] as const) pine(x, y, s);
     lamp(208, 250); lamp(668, 250); lamp(906, 250); lamp(1020, 462); lamp(1380, 250);
   },
+  umi() {
+    // Land and sea of its own, for a picture that stands alone (and half a picture more on each side).
+    land(rect(-720, 0, 2880, 560, '#cbdcae') + path('M-720 350Q-300 322 60 350T760 336 1460 350 2160 330V560H-720Z', '#ecdcb2') + `<rect class="yuki" x="-720" width="2880" height="560" fill="#ffffff" opacity=".45"/>`);
+    land(path('M-720 430Q-300 408 60 434T760 412 1460 434 2160 416V560H-720Z', '#6fa9c6') + line('M-720 430Q-300 408 60 434T760 412 1460 434 2160 416', '#ffffff', 5));
+    land(rect(-720, 252, 2880, 36, ROAD) + [-494, 226, 946, 1666].map((x) => rect(x, 0, 32, 270, ROAD)).join('') + line('M-708 270H2150', '#d9d1bf', 2, ' stroke-dasharray="14 16"'));
+    if (!bare) for (const [x, y] of [[-640, 200], [-560, 180], [-400, 210], [-250, 190], [-90, 214], [1500, 200], [1600, 186], [1760, 214], [1900, 190], [2080, 206]] as const) pine(x, y);
+    // 丘の実験室: 三角のフラスコの看板。中で、点がいっせいに動いている
+    at('page:lab/');
+    shade(118, 196, 150);
+    put(rect(44, 122, 148, 74, '#e9edf2') + rect(44, 176, 148, 20, '#c3cad4')); flatRoof(118, 122, 148, '#3f4654');
+    put(rect(54, 136, 86, 42, '#1d2430', 3)); lights.push(rect(54, 136, 86, 42, '#ffe50033', 3));
+    const dots = Array.from({ length: 32 }, (_, i) => circ(61 + (i % 8) * 10.4, 143 + Math.floor(i / 8) * 9.4, 3, (i * 7) % 3 ? '#ffe500' : '#7d8590')).join('');
+    put(dots); lights.push(dots);
+    put(rect(150, 142, 30, 54, '#2f4d6e', 2)); light(155, 148, 20, 18);
+    put(path('M108 66h20v18l22 34H86l22-34Z', '#ffffff') + path('M100 98h36l13 20H87Z', '#ffe500') + rect(104, 60, 28, 8, '#3f4654', 3) + circ(112, 106, 3.5, '#ffffff') + circ(124, 111, 2.5, '#ffffff'));
+    lights.push(path('M100 98h36l13 20H87Z', '#ffe500'));
+    // かたむいた家: 家だけが、ななめ。中にいる人は、まっすぐ立っている
+    at('page:damashie/');
+    shade(362, 196, 140);
+    put(`<g transform="rotate(-11 300 196)">${rect(300, 122, 128, 82, '#b98ab6')}${rect(300, 122, 64, 82, '#a878a6')}${path('M286 124L364 70 442 124Z', '#5a3f63')}</g>`);
+    put(`<path class="yuki" d="M288 110L349 60 404 88q-20 8-32-4-14 14-30 6-18 18-54 20Z" fill="${SNOW}"/>`);
+    put(`<g transform="rotate(-11 300 196)">${rect(376, 148, 34, 56, '#5a3f63', 2)}${rect(314, 142, 38, 34, '#7f9db0', 2)}</g>`);
+    lights.push(`<g transform="rotate(-11 300 196)">${rect(314, 142, 38, 34, GLOW, 2)}</g>`);
+    const upright = circ(331, 146, 6.5, '#23262f') + rect(324, 152, 14, 20, '#23262f', 4);
+    put(upright); lights.push(upright);
+    put(line('M428 194l18-31 18 31Z', '#c79a5b', 6) + line('M446 163l-9 15', '#8a5a3c', 6));
+    // 海べの博物館: 丸い屋根に星、正面にチョウチンアンコウ
+    at('page:zukan/');
+    shade(600, 196, 170);
+    put(rect(516, 118, 168, 78, '#e3dccb') + [530, 560, 632, 662].map((x) => rect(x, 128, 11, 60, '#ffffff', 2)).join('') + rect(510, 188, 180, 10, '#b9b1a0', 2) + rect(510, 112, 180, 9, '#8b8574', 2));
+    put(path('M546 112a54 54 0 0 1 108 0Z', '#22304a') + path('M594 58h12v54h-12Z', '#101826') + line('M600 96L622 50', '#d9d3c4', 8) + [[562, 92], [574, 78], [630, 88], [640, 102]].map(([x, y]) => circ(x, y, 2, '#ffffff')).join(''));
+    put(`<path class="yuki" d="M552 90a54 54 0 0 1 40-32v8q-22 6-32 26Z" fill="${SNOW}"/>`);
+    lights.push(rect(594, 60, 12, 50, '#ffe08a88') + [[562, 92], [574, 78], [630, 88], [640, 102]].map(([x, y]) => circ(x, y, 2.4, '#fff6c4')).join(''));
+    put(rect(580, 140, 40, 56, '#123047', 3) + `<ellipse cx="596" cy="170" rx="13" ry="10" fill="#3a2c26"/>` + path('M584 170l-8-7v14Z', '#3a2c26') + line('M601 161q6-10 10-3', '#3a2c26', 2) + circ(612, 159, 3, '#8ff0ff') + path('M604 170l6-3-3 8Z', '#ffffff'));
+    lights.push(rect(580, 140, 40, 56, '#1d6a8a88', 3) + circ(612, 159, 8, '#8ff0ff88') + circ(612, 159, 3, '#dffcff'));
+    // 島へ渡る船: 桟橋と、らくがきの帆。沖に小さな島
+    at('game:ichiman-nen');
+    put(rect(330, 428, 74, 9, '#a87a3e', 1) + [338, 364, 392].map((x) => rect(x, 434, 6, 24, '#7a5b41')).join(''));
+    put(path('M404 446H486L472 470H418Z', '#d9483b') + rect(404, 442, 82, 6, '#ffffff', 2) + line('M440 446V376', '#6b4f3a', 5) + path('M444 380Q482 398 484 436H444Z', '#fffaf0') + path('M436 390Q412 410 410 436H436Z', '#fffaf0'));
+    put(circ(462, 410, 8, '#e5482f') + line('M458 417l-4 11M466 417l4 11', INK, 2.5) + circ(460, 408, 1.5, '#fff') + circ(465, 408, 1.5, '#fff'));
+    put(`<ellipse cx="640" cy="462" rx="58" ry="9" fill="#dfeef4"/>` + path('M588 460Q604 430 626 436 640 404 660 430 684 436 692 460Z', '#7dbb57') + path('M640 412q6-8 14 6l-6 6Z', '#ffffff') + line('M612 448l-3 9M618 448l3 9', INK, 2) + circ(615, 443, 6, '#2f6fde'));
+    lights.push(circ(440, 374, 4, GLOW) + circ(440, 374, 12, '#ffd45c55'));
+    // 窓ぎわの喫茶店: 屋根の上に、大きなコップとレモン
+    at('art:asa-no-mizu');
+    shade(838, 196, 136);
+    put(rect(772, 126, 132, 70, '#f6efe0')); flatRoof(838, 126, 132, '#4f7a5d');
+    for (let i = 0; i < 6; i++) put(rect(772 + i * 22, 130, 22, 13, i % 2 ? '#ffffff' : '#4f7a5d'));
+    put(rect(782, 150, 74, 36, '#7f9db0', 2) + rect(782, 150, 74, 16, '#a9c4d2', 2)); lights.push(rect(782, 150, 74, 36, '#ffd45ccc', 2));
+    put(rect(866, 148, 28, 48, '#8a5a3c', 2)); light(871, 154, 18, 18);
+    put(path('M812 68h44l-5 50h-34Z', '#ffffffcc') + path('M815 88h38l-3 30h-32Z', '#9fd0e0') + `<ellipse cx="834" cy="88" rx="19" ry="3.500" fill="#cfeaf2"/>` + circ(872, 104, 13, '#f2cf1d') + path('M884 100l7 3-6 6Z', '#f2cf1d'));
+    put(rect(796, 176, 8, 10, '#ffffffcc', 1) + rect(824, 176, 8, 10, '#ffffffcc', 1));
+    // 雨あがりの小路: 看板が2まいと、水たまり
+    at('art:ameagari-nijuniji');
+    shade(1082, 196, 160);
+    put(rect(1006, 104, 60, 92, '#4a5162') + rect(1100, 90, 58, 106, '#3d4456')); flatRoof(1036, 104, 60, '#23262f'); flatRoof(1129, 90, 58, '#23262f');
+    pane(1014, 152, 42, 36); pane(1108, 146, 42, 42); pane(1018, 116, 14, 16); pane(1132, 104, 14, 16);
+    put(rect(1064, 100, 20, 62, '#ff9f3f', 2) + rect(1084, 112, 18, 50, '#3fc4b8', 2)); lights.push(rect(1064, 100, 20, 62, '#ffa94d', 2) + rect(1084, 112, 18, 50, '#54e0d2', 2));
+    const signs = words(1074, 122, '質', 16, '#ffffff') + words(1093, 134, '薬', 14, '#ffffff') + rect(1070, 130, 8, 3, '#ffffff') + rect(1070, 138, 8, 3, '#ffffff');
+    put(signs); lights.push(signs);
+    put(`<ellipse cx="1082" cy="212" rx="50" ry="9" fill="#5b7d94"/>` + rect(1066, 206, 12, 10, '#ff9f3f99', 3) + rect(1086, 206, 10, 9, '#3fc4b899', 3)); lights.push(rect(1066, 206, 12, 10, '#ffa94dcc', 3) + rect(1086, 206, 10, 9, '#54e0d2cc', 3));
+    // みかんの売店: お金は缶へ。だれもいない
+    at('art:kotatsu-no-mikan');
+    shade(1320, 196, 124);
+    put(rect(1264, 136, 6, 60, '#7a5b41') + rect(1370, 136, 6, 60, '#7a5b41') + path('M1250 140L1266 110H1374L1390 140Z', '#c9762f') + `<path class="yuki" d="M1260 122l6-12h108l6 12q-18 8-32 0-16 10-30 0-14 9-28 0-14 8-30 0Z" fill="${SNOW}"/>`);
+    put(rect(1262, 166, 116, 30, '#d9b07a', 2) + [0, 1, 2, 3, 4, 5, 6].map((i) => circ(1276 + i * 15, 161, 8, '#f08a2c') + (i < 6 ? circ(1283.5 + i * 15, 149, 8, '#f59c42') : '') + (i > 0 && i < 6 ? circ(1276 + i * 15, 138, 7.5, '#f08a2c') : '')).join(''));
+    put(rect(1276, 172, 58, 18, '#fffaf0', 2) + words(1305, 186, '100円', 13, INK) + rect(1346, 172, 18, 20, '#8b94a0', 3) + rect(1350, 175, 10, 3, INK, 1)); lights.push(rect(1262, 128, 116, 38, '#ffd45c55', 3));
+    // 灯台: 岩の上。沖を、朝から見ている
+    at('art:oki-no-asa');
+    put(path('M1118 448Q1130 420 1160 424 1186 404 1216 420 1250 416 1262 446 1190 462 1118 448Z', '#8b8a86') + line('M1138 440q24-12 50-6t52-4', '#a9a8a2', 4));
+    put(path('M1172 428L1179 322H1201L1208 428Z', '#ffffff') + path('M1175.500 376h29l1.600 24h-32.200Z', '#d9483b') + path('M1178.200 336h23.600l1.200 18h-26Z', '#d9483b') + rect(1172, 314, 36, 9, '#3f4654', 2) + rect(1180, 292, 20, 22, '#bfe0ee', 2) + path('M1176 293q14-18 28 0Z', '#d9483b') + rect(1184, 408, 12, 20, '#5b4030', 4));
+    lights.push(path('M1190 303L1400 262V344Z', '#ffe9a540') + path('M1190 303L980 262V344Z', '#ffe9a526') + circ(1190, 303, 11, '#fff3c0'));
+    at();
+    // 波と、かもめ
+    for (const [x, y] of [[560, 496], [790, 478], [930, 508], [1040, 470], [1330, 490], [1400, 520]] as const) put(line(`M${x} ${y}q9-8 18 0t18 0`, '#b9dcea', 3));
+    for (const [x, y] of [[540, 366], [574, 380], [1010, 350], [1300, 362]] as const) put(line(`M${x - 9} ${y - 4}q5-5 9 2 4-7 9-2`, '#ffffff', 3.5));
+    for (const [x, y, s] of [[208, 214, 0.7], [470, 220, 0.8], [706, 196, 0.9], [920, 200, 0.8], [1210, 210, 0.9], [1412, 210, 0.8]] as const) pine(x, y, s);
+    lamp(286, 250); lamp(700, 250); lamp(1000, 250); lamp(1250, 250);
+  },
 };
 
 /** How far a picture goes on past each side, for /machi/dekiru-made/ where it has a row to itself. */
-export const BLEED: Readonly<Record<string, number>> = { yokocho: 720 };
+export const BLEED: Readonly<Record<string, number>> = { yokocho: 720, umi: 720 };
 
 export function drawDistrict(id: string, alone = true): Art {
   const draw = DRAW[id];
@@ -898,7 +976,7 @@ export function housesOf(id: string): Map<string, Art> {
   return new Map([...cut(base)].map(([ref, art]) => [ref, { base: art, lights: glow.get(ref) ?? '' }]));
 }
 
-const ON_WATER = new Set(['uso:bucho', 'art:mumeito-sokuryozu']);
+const ON_WATER = new Set(['uso:bucho', 'art:mumeito-sokuryozu', 'game:ichiman-nen', 'art:oki-no-asa']);
 /** Empty plots, one for each place on land: four stakes and a rope. For /machi/dekiru-made/. */
 export const lotsOf = (places: readonly { ref: string; x: number; y: number }[]): string =>
   places

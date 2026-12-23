@@ -72,8 +72,9 @@ describe('3番バス', () => {
 
   it('leaves the lunch only on Thursday nights', () => {
     const has = (when: string) => tripsOf(lapOf(when)).some((t) => t.rider.id === 'obento');
-    expect(has('2026-12-24T21:00')).toBe(true);
-    expect(has('2026-12-25T21:00')).toBe(false);
+    const night = (day: string) => Array.from({ length: 46 }, (_, i) => `2026-12-${day}T${20 + Math.floor(i / 12)}:${String((i % 12) * 5).padStart(2, '0')}`);
+    expect(night('24').some(has)).toBe(true);
+    expect(night('25').some(has)).toBe(false);
     expect(has('2026-12-24T12:00')).toBe(false);
   });
 
