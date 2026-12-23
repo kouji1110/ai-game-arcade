@@ -3,7 +3,7 @@ import { LOTS, ROUNDS, practice } from './practice.js';
 import { raceOf } from './race.js';
 import { RESIDENTS, genesOf } from './residents.js';
 import { MAX_STROKES, PAPER, buildRig, lengthOf } from './rig.js';
-import { COURSES, FPS, GOAL, PRAISES, RUN, courseOf, createSim, geneLength, praiseOf, run, secondsOf } from './sim.js';
+import { COURSES, FPS, GOAL, PRAISES, RUN, canMix, courseOf, createSim, geneLength, praiseOf, run, secondsOf } from './sim.js';
 import { card, scene } from './stages-draw.js';
 import { STAGES } from './stages.js';
 import { RUBBER, erase, mirror, toolRow } from './tools.js';
@@ -138,13 +138,7 @@ function paintPaper() {
     creature(c, rig, sim);
     // 曲がる所を、点で見せる
     for (const j of new Set(rig.hinges.map((h) => h[1]))) {
-      c.beginPath();
-      c.arc(sim.x[j], sim.y[j], 5.5, 0, 7);
-      c.fillStyle = '#ffe500';
-      c.fill();
-      c.lineWidth = 2.5;
-      c.strokeStyle = INKS[0];
-      c.stroke();
+      knee(c, sim.x[j], sim.y[j], 5.5);
     }
     c.restore();
   } else for (const s of strokes) stroke(c, s.pts, INKS[s.c], false, false, undefined, s.w);
@@ -157,6 +151,15 @@ function paintPaper() {
   $('undo').setAttribute('aria-disabled', String(!past.length));
   $('flip').setAttribute('aria-disabled', String(!strokes.length || strokes.length >= MAX_STROKES));
   $('clear').setAttribute('aria-disabled', String(!strokes.length));
+}
+function knee(c, x, y, size) {
+  c.beginPath();
+  c.arc(x, y, size, 0, 7);
+  c.fillStyle = '#ffe500';
+  c.fill();
+  c.lineWidth = 2.5;
+  c.strokeStyle = INKS[0];
+  c.stroke();
 }
 const ring = (x, y, rx, ry) => Array.from({ length: 40 }, (_, i) => [x + rx * Math.cos((i / 39) * 6.2832), y + ry * Math.sin((i / 39) * 6.2832)]);
 const still = (rig) => {
@@ -271,7 +274,7 @@ $('toStage').onclick = () => {
       editing.strokes = strokes;
       // 関節の数が同じなら、覚えたことをたたき台にする。ちがえば、はじめから
       for (const [k, v] of Object.entries(editing.learned)) {
-        if (v.g.length !== geneLength(rig)) {
+        if (!fits(k, v?.g, rig)) {
           delete editing.learned[k];
           continue;
         }
@@ -292,6 +295,8 @@ let pet = null;
 let rig = null;
 let course = COURSES[0];
 let praise = PRAISES[0];
+let chosen = PRAISES[0]; // 最後に選んだほめかた
+let touch = false; // 足のうらで感じるか
 let actors = []; // { rig, sim, ghost }
 let clock = 0;
 let work = null;
@@ -299,13 +304,20 @@ let from = ''; // どの覚えた動きから始めたか（小屋に出す）
 let notes = [];
 let shownRound = 0;
 let bestShown = 0;
+let flagAt = 0;
 let lastStats = null;
 let race = null;
 let quest = null; // いどんでいるステージ
 let ends = []; // 前の回に、だめだった所
 let blink = 0;
 const inBarn = (p) => save.pets.includes(p);
-const keyOf = () => `${praise.id}:${course.id}`;
+/** 足のうらで感じる子は、同じほめかたと道でも、べつに覚える。 */
+const keyOf = () => `${praise.id}:${course.id}${touch ? ':touch' : ''}`;
+const isTouch = (key) => key.endsWith(':touch');
+const fits = (key, g, r) => Array.isArray(g) && g.length === geneLength(r, isTouch(key));
+const praised = (id) => (praise.two || [praise]).some((p) => p.id === id);
+/** 前へ進むことをほめているか。旗と「さいこう」に使う。 */
+const forward = () => !praised('back') && (praised('far') || praised('stand'));
 
 function stopWork() {
   work?.stop();
@@ -353,18 +365,20 @@ function openStage(p) {
   rig = buildRig(p.strokes);
   race = null;
   ends = [];
-  if (quest) [course, praise] = [quest, GOAL];
+  picked = '';
+  if (quest) [course, praise, touch] = [quest, GOAL, false];
   else if (course.stage || praise === GOAL) [course, praise] = [COURSES[0], PRAISES[0]];
   idle();
 }
 let begin = ''; // はじめかた: 空ならつづき、new ならまっさら、ほかは手本にする覚えた動き
+let picked = ''; // 自分で選んだはじめかた。選んでいないのに、つづきが「まっさら」に変わらないように
 const skill = (key) => {
   const [a, z] = key.split(':');
-  return a === 'goal' ? `ステージ「${courseOf(z).name}」` : `${courseOf(z).name}の「${praiseOf(a).short}」`;
+  return a === 'goal' ? `ステージ「${courseOf(z).name}」` : `${courseOf(z).name}の「${praiseOf(a).short}」${isTouch(key) ? '（足のうら）' : ''}`;
 };
 const learned = () => {
   const v = pet.learned[keyOf()];
-  return v && Array.isArray(v.g) && v.g.length === geneLength(rig) ? v : null;
+  return v && fits(keyOf(), v.g, rig) ? v : null;
 };
 function idle() {
   mode = 'idle';
@@ -374,33 +388,50 @@ function idle() {
   $('big').textContent = '';
   $('small').textContent = '';
   if (quest) return questIdle(known);
-  $('shout').textContent = known ? `「${praise.name}」を、この道で ${known.n}回練習しました。` : Object.keys(pet.learned).length ? 'この組み合わせは、初めてです。何をしたら、ほめますか？' : 'まだ、立ちかたしか知りません。何をしたら、ほめますか？';
-  const chips = (list, now, kind) => `<div class="chips" role="group">${list.map((x) => `<button class="chip" data-${kind}="${x.id}" aria-pressed="${x === now}">${x.name}</button>`).join('')}</div>`;
+  $('shout').textContent = known ? `「${praise.name}」を、この道で ${known.n}回練習しました。` : touch ? '足が地面についたら、関節の曲げかたを変えられます。変えた関節は、黄色く光ります。' : praise.two ? '2つとも上手な子を、いちばんほめます。' : Object.keys(pet.learned).length ? 'この組み合わせは、初めてです。何をしたら、ほめますか？' : 'まだ、立ちかたしか知りません。何をしたら、ほめますか？';
+  const chips = (list, now, kind) => `<div class="chips" role="group">${list.map((x) => `<button class="chip" data-${kind}="${x.id}" aria-pressed="${[now].flat().includes(x)}">${x.name}</button>`).join('')}</div>`;
   // ほかのほめかたや道で覚えた動きから、始めることもできる
-  const others = Object.entries(pet.learned).filter(([key, v]) => key !== keyOf() && Array.isArray(v?.g) && v.g.length === geneLength(rig)).sort((p, q) => q[1].n - p[1].n).slice(0, 3);
+  const others = Object.entries(pet.learned).filter(([key, v]) => key !== keyOf() && fits(key, v?.g, rig) && (touch || !isTouch(key))).sort((p, q) => q[1].n - p[1].n).slice(0, 3);
   const starts = [...(known ? [{ id: '', name: 'つづきから' }] : []), { id: 'new', name: 'まっさらから' }, ...others.map(([key]) => ({ id: key, name: `${skill(key)}から` }))];
-  begin = starts.find((q) => q.id === begin) || starts[0];
+  begin = starts.find((q) => q.id === picked) || starts[0];
   const startWith = starts.length > 1 ? `<h2>はじめかた</h2>${chips(starts, begin, 'start')}` : '';
   begin = begin.id;
-  $('panel').innerHTML = `<h2>これをしたら、ほめる</h2>${chips(PRAISES, praise, 'praise')}<h2>練習する道</h2>${chips(COURSES, course, 'course')}${startWith}
+  const slid = [...$('panel').querySelectorAll('.chips')].map((q) => q.scrollLeft);
+  $('panel').innerHTML = `<h2>ほめること（2つまで）</h2>${chips(PRAISES, praise.two || praise, 'praise')}<h2>練習する道</h2>${chips(COURSES, course, 'course')}${startWith}
+    <div class="chips sense"><button class="chip" id="touch" aria-pressed="${touch}"><i aria-hidden="true"></i>足のうらで感じる</button></div>
     ${known && !begin ? moreButtons() : `<button class="btn main big" id="train">${known ? '30回、練習する（きょうだいが生まれる）' : '30回、練習する'}</button>`}`;
+  // 横に流したところは、選びなおしても、そのまま
+  $('panel').querySelectorAll('.chips').forEach((q, i) => (q.scrollLeft = slid[i] || 0));
   $('panel').querySelectorAll('[data-start]').forEach((b) => (b.onclick = () => {
-    begin = b.dataset.start;
+    picked = b.dataset.start;
     idle();
-    $('panel').querySelector(`[data-start="${begin}"]`).focus({ preventScroll: true });
+    $('panel').querySelector(`[data-start="${picked}"]`).focus({ preventScroll: true });
   }));
   $('panel').querySelectorAll('[data-praise]').forEach((b) => (b.onclick = () => {
-    praise = praiseOf(b.dataset.praise);
+    praise = choose(praiseOf(b.dataset.praise));
     idle();
-    $('panel').querySelector(`[data-praise="${praise.id}"]`).focus({ preventScroll: true });
+    $('panel').querySelector(`[data-praise="${b.dataset.praise}"]`).focus({ preventScroll: true });
   }));
   $('panel').querySelectorAll('[data-course]').forEach((b) => (b.onclick = () => {
     course = courseOf(b.dataset.course);
     idle();
     $('panel').querySelector(`[data-course="${course.id}"]`).focus({ preventScroll: true });
   }));
+  $('touch').onclick = () => {
+    touch = !touch;
+    idle();
+    $('touch').focus({ preventScroll: true });
+  };
   if ($('train')) $('train').onclick = () => train();
   else bindMore();
+}
+/** 押したほめかたを、足すか、はずす。2つあるときに3つめを押すと、先に選んだほうがはずれる。 */
+function choose(p) {
+  const now = praise.two || [praise];
+  if (now.includes(p)) return now.length > 1 ? (chosen = now.find((q) => q !== p)) : p;
+  const other = [chosen, ...now].find((q) => now.includes(q) && canMix(p, q));
+  chosen = p;
+  return other ? praiseOf(PRAISES.filter((q) => q === p || q === other).map((q) => q.id).join('+')) : p;
 }
 /** 60回ぶん、はっきりした伸びがない。 */
 const stuck = (v) => !!v && v.n - (v.since ?? v.n) >= 60;
@@ -426,14 +457,15 @@ function train(rounds = ROUNDS) {
     $('where').textContent = pet.name || 'なまえは、まだない';
   }
   from = model ? begin : known?.from || '';
-  begin = '';
+  begin = picked = '';
   notes = [];
   shownRound = 0;
   bestShown = 0;
+  flagAt = 0;
   mode = 'train';
   // 練習のたびに、ちがうことを試す
   const seed = 1 + (known ? known.n : 0) * 131 + (pet.id || save.next + 101 * tries++) * 17;
-  work = startWork({ strokes: pet.strokes, course: course.id, praise: praise.id, seed, rounds, floor: known?.s, from: quest ? taught(known) : known ? known.g : model ? model.g : null }, (n) => notes.push(n));
+  work = startWork({ strokes: pet.strokes, course: course.id, praise: praise.id, seed, rounds, touch, floor: known?.s, from: quest ? taught(known) : known ? known.g : model ? model.g : null }, (n) => notes.push(n));
   $('shout').textContent = '';
   $('panel').innerHTML = '<button class="btn" id="skip">とばして、本番へ</button>';
   let hurry = false;
@@ -455,9 +487,12 @@ function train(rounds = ROUNDS) {
       const hero = createSim(rig, next.hero.genes, course);
       actors = [...next.ghosts.map((g) => ({ rig, sim: createSim(rig, g, course), ghost: true })), { rig, sim: hero, hero: true }];
       clock = 0;
-      const got = praise.show(next.hero);
+      const got = praise.two ? praise.of(next.hero) : praise.show(next.hero);
       const rec = got > bestShown + (quest ? 3 : 0.3);
-      if (rec) bestShown = got;
+      if (rec) {
+        bestShown = got;
+        flagAt = forward() ? next.hero.m : 0;
+      }
       $('small').textContent = `${base + next.round}回目の練習`;
       if (next.round === 1 && from && !base) $('shout').textContent = `${skill(from)}で覚えた動きから、始めます。`;
       else if (next.round === 1 && !base) $('shout').textContent = 'どうすれば進むのか、まだ何も分かりません。';
@@ -490,7 +525,7 @@ function learn(best, n, since) {
       save.pets.push(pet);
     }
   }
-  if (praise.id === 'far' || praise.id === 'stand') save.best = Math.max(save.best, pet.learned[keyOf()].r.m);
+  if (forward()) save.best = Math.max(save.best, pet.learned[keyOf()].r.m);
   keep();
   real();
 }
@@ -508,6 +543,12 @@ function real() {
 }
 const pick = (list, seed) => list[Math.abs(Math.floor(seed * 10)) % list.length];
 function remark(r) {
+  if (praise.two) {
+    const [a, b] = praise.two;
+    const [p, q] = [a.part(r), b.part(r)];
+    if (Math.min(p, q) >= 0.6) return '両方、できています。欲ばって、よかったようです。';
+    return `「${(p < q ? a : b).short}」のほうは、これからです。`;
+  }
   if (praise.id === 'jump') return r.air < 0.4 ? 'とんだ、と言えばとんでいます。' : r.up < 0.6 ? 'とぶのは上手。着地は、これから。' : pick(['着地のことは、まだほめられていません。', 'とんでいるあいだ、本人もおどろいています。'], r.air);
   if (praise.id === 'back') return -r.m < 1 ? 'うしろが、どっちか分かっていないようです。' : '前より速いかもしれません。前は、見えていません。';
   if (r.m < 0.6) return pick(['足をばたばたしたことは、おぼえました。', '今日は、ここまで。線をもう1本たすと、変わるかも。'], r.m);
@@ -524,7 +565,7 @@ function finish() {
   const r = lastStats;
   const v = praise.show(r);
   $('big').textContent = `${v.toFixed(1)}m`;
-  $('small').textContent = `${praise.unit}・${course.name}`;
+  $('small').textContent = `${praise.unit}・${course.name}${praise.two && praised('jump') ? `・高さ ${r.air.toFixed(1)}m` : ''}`;
   $('shout').textContent = remark(r);
   if (v > 1) cheer();
   const n = learned().n;
@@ -542,7 +583,7 @@ function finish() {
   };
   $('other').onclick = () => {
     if (old) return restart();
-    if (hint.startsWith('「')) praise = PRAISES[1];
+    if (hint.startsWith('「')) praise = chosen = PRAISES[1];
     idle();
   };
   $('again').onclick = real;
@@ -550,7 +591,7 @@ function finish() {
   $('toRace').onclick = () => openRace(pet);
   bindMore();
   const title = pet.name || 'らくがき';
-  const did = praise.id === 'jump' ? `${v.toFixed(1)}m とびました` : praise.id === 'back' ? `10秒で、うしろへ ${v.toFixed(1)}m` : `10秒で ${v.toFixed(1)}m 歩きました`;
+  const did = praise.id === 'jump' ? `${v.toFixed(1)}m とびました` : `10秒で${praised('back') ? '、うしろへ' : ''} ${v.toFixed(1)}m${praised('back') ? '' : ' 歩きました'}${praised('jump') ? `・高さ ${r.air.toFixed(1)}m` : ''}`;
   send(`「${title}」が、${did}\n（${course.name}・練習 ${n}回）`, () => photo(did, `練習 ${n}回・${course.name}`));
 }
 
@@ -558,7 +599,7 @@ function finish() {
 const QUEST_SHOWN = [1, 6, 16, 30];
 /** ほかの道やほめかたで覚えた動きも、手本にする。 */
 function taught(known) {
-  const own = Object.values(pet.learned).filter((v) => v !== known && Array.isArray(v?.g) && v.g.length === geneLength(rig)).map((v) => v.g);
+  const own = Object.entries(pet.learned).filter(([key, v]) => v !== known && !isTouch(key) && fits(key, v?.g, rig)).map(([, v]) => v.g);
   const list = [...(known ? [known.g] : []), ...own];
   return list.length ? list : null;
 }
@@ -682,9 +723,9 @@ function fastest(p, on) {
   const r = buildRig(p.strokes);
   let best = null;
   for (const [k, v] of Object.entries(p.learned)) {
-    if (!Array.isArray(v?.g) || v.g.length !== geneLength(r)) continue;
+    if (!fits(k, v?.g, r)) continue;
     const m = run(r, v.g, on).m;
-    if (!best || m > best.m) best = { g: v.g, m, here: k.endsWith(`:${on.id}`) };
+    if (!best || m > best.m) best = { g: v.g, m, here: k.split(':')[1] === on.id, touch: isTouch(k) };
   }
   return best;
 }
@@ -703,6 +744,7 @@ function lineup(able) {
   mode = 'lineup';
   clock = 0;
   const mine = race.runner && fastest(race.runner, course);
+  race.touch = !!mine?.here && mine.touch;
   const lane = (r, g, name, me) => ({ rig: r, sim: createSim(r, g, course), name, me, still: true, g });
   actors = race.rivals.map((id) => {
     const r = RESIDENTS.find((x) => x.id === id);
@@ -739,7 +781,8 @@ function lineup(able) {
 }
 function practiceHere() {
   const [p, on] = [race.runner, course];
-  praise = PRAISES[0];
+  praise = chosen = PRAISES[0];
+  touch = race.touch;
   course = on;
   openStage(p);
   train();
@@ -775,7 +818,7 @@ $('goRace').onclick = () => openRace();
 
 /* ---- 小屋 ---- */
 const petCard = (p, on) => {
-  const m = Math.max(0, ...Object.entries(p.learned).filter(([k]) => /^(far|stand):/.test(k)).map(([, v]) => v.m));
+  const m = Math.max(0, ...Object.entries(p.learned).filter(([k]) => /^(far|stand)(\+stand|\+jump)?:/.test(k)).map(([, v]) => v.m));
   return `<button class="pet" data-id="${p.id}"${on === undefined ? '' : ` aria-pressed="${on}"`}><canvas></canvas><b>${esc(p.name)}</b><small>${m ? `${m.toFixed(1)}m` : 'とくわざあり'}</small></button>`;
 };
 function thumb(canvas, list) {
@@ -805,7 +848,7 @@ function paintBarn() {
     b.onclick = () => dialog(p.name, Object.entries(p.learned).map(([k, v]) => {
       const [a, z] = k.split(':');
       if (a === 'goal') return `ステージ「${courseOf(z).name}」 ${v.r?.state === 'clear' ? `${v.r.time.toFixed(1)}秒でクリア` : `${Math.round(v.m)}%`}（練習 ${v.n}回）`;
-      return `${courseOf(z).name}・「${praiseOf(a).short}」 ${v.m.toFixed(1)}m（練習 ${v.n}回${v.from ? `、${skill(v.from)}から` : ''}）`;
+      return `${courseOf(z).name}・「${praiseOf(a).short}」${isTouch(k) ? '（足のうら）' : ''} ${v.m.toFixed(1)}m${a.includes('+') && a.includes('jump') && v.r ? `・高さ ${v.r.air.toFixed(1)}m` : ''}（練習 ${v.n}回${v.from ? `、${skill(v.from)}から` : ''}）`;
     }), [['練習する', () => openStage(p)], ['絵を直す', () => openPaper(p)], ['小屋から出す（消える）', () => {
       save.pets = save.pets.filter((x) => x !== p);
       keep();
@@ -824,14 +867,15 @@ function dialog(title, lines, buttons) {
     buttons[b.dataset.i][1]();
   }));
   $('card').querySelector('[data-close]').onclick = closeDialog;
-  $('card').querySelector('button').focus();
+  $('card').querySelector('button').focus({ preventScroll: true });
+  $('card').scrollTop = 0;
 }
 function closeDialog() {
   $('sheet').hidden = true;
   opener?.focus?.();
 }
 $('sheet').onclick = (e) => e.target === $('sheet') && closeDialog();
-$('goHelp').onclick = () => dialog('遊び方', ['まるなど、閉じた形は「かたい体」。線は「曲がる足」になります。', '太い線は重くて力が強く、細い線は軽くて力が弱い足になります。', '練習では、でたらめな動きを毎回18とおり試して、ほめられたものだけを残します。', 'あなたが決めるのは、何をほめるか。言っていないことは、覚えません。', '道が変わると、練習もやり直し。前に覚えた動きから始めることもできます。どちらが早いかは、やってみないと分かりません。', 'ステージは、ゴールに着けばクリア。だめなときは、練習をふやすより、絵を変えるほうが早いこともあります。'], [['かく', () => openPaper()]]);
+$('goHelp').onclick = () => dialog('遊び方', ['まるなど、閉じた形は「かたい体」。線は「曲がる足」になります。', '太い線は重くて力が強く、細い線は軽くて力が弱い足になります。', '練習では、でたらめな動きを毎回18とおり試して、ほめられたものだけを残します。', 'あなたが決めるのは、何をほめるか。言っていないことは、覚えません。2つほめると、両方できる子が残ります。', '「足のうらで感じる」子は、足がついたことを感じて、関節の曲げかたを変えます。13の絵で試したら、石段で平均1割ほど遠くへ行きました。ほかの道や、もう練習した子にあとから足したときは、ほとんど変わりません。', '道が変わると、練習もやり直し。前に覚えた動きから始めることもできます。どちらが早いかは、やってみないと分かりません。', 'ステージは、ゴールに着けばクリア。だめなときは、練習をふやすより、絵を変えるほうが早いこともあります。'], [['かく', () => openPaper()]]);
 
 /* ---- もどる・音・キー ---- */
 document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => show(b.dataset.go)));
@@ -883,7 +927,7 @@ function paintStage() {
   c.scale(k, k);
   c.translate(-camera, -course.y(camera));
   const view = { x0: camera - mid / k - 20, x1: camera + (w - mid) / k + 20 };
-  road(c, course, view, course.y(camera) + (h - floor) / k + 60, COLORS, mode === 'train' && praise.id !== 'jump' && praise.id !== 'back' ? bestShown : 0);
+  road(c, course, view, course.y(camera) + (h - floor) / k + 60, COLORS, mode === 'train' ? flagAt : 0);
   if (course.id === 'kori') {
     c.fillStyle = '#bfe3ee';
     c.fillRect(view.x0, 0, view.x1 - view.x0, 9);
@@ -893,6 +937,7 @@ function paintStage() {
     c.fillRect(-3, course.y(0), 6, 30);
   }
   for (const a of actors) creature(c, a.rig, a.sim, { ghost: a.ghost ? '#f28a62' : '', blink: blink > 0 });
+  if (hero) for (const j of hero.sim.felt()) knee(c, hero.sim.x[j], hero.sim.y[j], 8);
   c.restore();
 }
 let level = 0;
@@ -1030,9 +1075,10 @@ function frame(now) {
       if (s.state ? s.t > s.at + 1.1 : s.frame >= secondsOf(course) * FPS) finish();
       return paintStage();
     }
-    const v = praise.id === 'jump' ? (real.air = Math.max(clock < 0.3 ? 0 : real.air || 0, s.gap() / 100)) : (praise.id === 'back' ? -1 : 1) * (s.distance() / 100);
+    if (praised('jump')) real.air = Math.max(clock < 0.3 ? 0 : real.air || 0, s.gap() / 100);
+    const v = praise.id === 'jump' ? real.air : (praised('back') ? -1 : 1) * (s.distance() / 100);
     $('big').textContent = clock < 0 ? 'よーい' : `${v.toFixed(1)}m`;
-    $('small').textContent = clock < 0 ? '' : `のこり ${Math.max(0, Math.ceil(RUN - clock))}秒`;
+    $('small').textContent = clock < 0 ? '' : `のこり ${Math.max(0, Math.ceil(RUN - clock))}秒${praise.two && praised('jump') ? `・高さ ${real.air.toFixed(1)}m` : ''}`;
     if (clock >= 0) $('shout').textContent = '';
     if (s.frame >= RUN * FPS) finish();
   } else if (mode === 'race') {

@@ -1826,9 +1826,9 @@
     "due": 211,
     "text": "第211回までに、「らくがきが、歩きだす」に、6つ目の道ができる",
     "forecast": 55,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 207,
+    "reason": "6つ目は「山ひとつ」。のぼって、くだる"
   },
   {
     "made": 192,
@@ -1853,9 +1853,9 @@
     "due": 210,
     "text": "第210回までに、「らくがきが、歩きだす」に、足が地面についたことを感じて動きを変える子が出てくる",
     "forecast": 50,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 207,
+    "reason": "「足のうらで感じる」。石段では、平均1割ほど遠くへ行く"
   },
   {
     "made": 195,
@@ -1871,9 +1871,9 @@
     "due": 210,
     "text": "第210回までに、「らくがきが、歩きだす」で、ほめかたを2つ混ぜられるようになる",
     "forecast": 60,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 207,
+    "reason": "2つまで選べる。両方できる子を、いちばんほめる"
   },
   {
     "made": 197,
@@ -1961,6 +1961,15 @@
     "due": 221,
     "text": "第221回までに、実験室に、答えを予想できない実験がもう2つふえる",
     "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 207,
+    "due": 222,
+    "text": "第222回までに、「らくがきが、歩きだす」で、2人の子から、両方の動きをつぐ子が生まれるようになる",
+    "forecast": 45,
     "result": null,
     "settled": null,
     "reason": ""

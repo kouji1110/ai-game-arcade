@@ -15,13 +15,16 @@ export function random(seed) {
   };
 }
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-function tidy(g) {
+const PUSH = 0.6; // 足のうらで感じたときに、曲げる大きさの限り
+/** n は、感じない子の長さ。そこから先は、足のうらの分。 */
+function tidy(g, n = g.length) {
   g[0] = clamp(g[0], 0.5, 2.3);
-  for (let i = 1; i < g.length; i += 3) {
+  for (let i = 1; i < n; i += 3) {
     g[i] = clamp(g[i], 0, 0.7);
     g[i + 1] -= Math.floor(g[i + 1]);
     g[i + 2] = clamp(g[i + 2], -0.35, 0.35);
   }
+  for (let i = n; i < g.length; i++) g[i] = clamp(g[i], -PUSH, PUSH);
   // 保存しても同じに歩くように、けたをそろえる
   return g.map((v) => Math.round(v * 1000) / 1000);
 }
@@ -34,25 +37,37 @@ function fresh(n, rnd) {
 /**
  * from は、前に覚えた動かしかた。あれば、そこから練習をつづける。
  * floor は、前の練習までの点。grew は、それよりはっきり（2%以上）良くなった、最後の回。
+ * touch は、足のうらで感じる子にするか。前に覚えた感じない動きには、0（なにもしない）を足して始める。
+ * @param {any} praise
  * @returns {any}
  */
-export function createSchool(rig, course, seed, from = null, praise = PRAISES[0], floor = -Infinity) {
+export function createSchool(rig, course, seed, from = null, praise = PRAISES[0], floor = -Infinity, touch = false) {
   const rnd = random(seed);
   const n = geneLength(rig);
+  const all = geneLength(rig, touch);
   const bell = () => (rnd() + rnd() + rnd() - 1.5) * 1.3;
+  const pad = (g) => [...g, ...Array(all - g.length).fill(0)];
+  /** はじめての子。感じる子なら、半分くらいの関節が、でたらめに感じる。 */
+  const newborn = () => {
+    const g = fresh(n, rnd);
+    while (g.length < all) g.push(rnd() < 0.5 ? (rnd() - 0.5) * 0.8 : 0);
+    return touch ? tidy(g, n) : g;
+  };
   let kids = [];
   // from が何とおりもあるときは、ほかで覚えた動きを順にためす（ステージ）
-  const known = (from && Array.isArray(from[0]) ? from : [from]).filter((g) => g && g.length === n).slice(0, 8);
-  for (const g of known) kids.push(g.slice());
-  while (kids.length < KIDS) kids.push(known.length && kids.length < KIDS - 5 ? vary(known[kids.length % known.length], 0.25) : fresh(n, rnd));
+  const known = (from && Array.isArray(from[0]) ? from : [from]).filter((g) => g && (g.length === n || (touch && g.length === all))).slice(0, 8);
+  for (const g of known) kids.push(pad(g));
+  while (kids.length < KIDS) kids.push(known.length && kids.length < KIDS - 5 ? vary(pad(known[kids.length % known.length]), 0.25) : newborn());
+  const jointOf = (i) => (i < n ? Math.floor((i - 1) / 3) : i - n);
   let mark0 = floor;
   const school = { round: 0, grew: 0, best: null, last: null, tryOne, done: [] };
   function vary(g, size) {
     const out = g.slice();
     const rate = 0.15 + rnd() * 0.35;
     if (rnd() < 0.4) out[0] += bell() * size * 0.7;
-    for (let i = 1; i < out.length; i++) if (rnd() < rate) out[i] += bell() * size * (i % 3 === 2 ? 0.6 : 0.8);
-    return tidy(out);
+    for (let i = 1; i < n; i++) if (rnd() < rate) out[i] += bell() * size * (i % 3 === 2 ? 0.6 : 0.8);
+    for (let i = n; i < all; i++) if (rnd() < rate) out[i] += bell() * size * 0.8;
+    return tidy(out, n);
   }
   function mark(genes) {
     const r = run(rig, genes, course);
@@ -78,11 +93,11 @@ export function createSchool(rig, course, seed, from = null, praise = PRAISES[0]
       let g = pick();
       if (rnd() < 0.5) {
         const h = pick();
-        g = g.map((v, i) => ((i === 0 ? rnd() : i) && Math.floor((i - 1) / 3) % 2 === (rnd() < 0.5 ? 0 : 1) ? h[i] : v));
+        g = g.map((v, i) => ((i === 0 ? rnd() : i) && jointOf(i) % 2 === (rnd() < 0.5 ? 0 : 1) ? h[i] : v));
       }
       kids.push(vary(g, size));
     }
-    kids.push(fresh(n, rnd));
+    kids.push(newborn());
     school.done = [];
     return true;
   }

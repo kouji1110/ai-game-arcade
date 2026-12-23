@@ -44,12 +44,37 @@ export const COURSES = [
   { id: 'dekoboko', name: 'でこぼこ道', mu: 1, y: (x) => (x < 130 ? 0 : -13 * (1 - wave(x / 150 + 0.25 - 130 / 150)) - 5 * (1 - wave(x / 61 + 0.25 - 130 / 61))) },
   { id: 'kaidan', name: '石段', mu: 1, y: (x) => (x < 160 ? 0 : -steps(x - 160, 120, 15)) },
   { id: 'kori', name: 'こおった池', mu: 0.16, y: () => 0 },
+  // 山のてっぺんは 4.2m 先、高さ 1.08m。こえた子は、向こうの下り坂で速くなる
+  { id: 'yama', name: '山ひとつ', mu: 1, y: (x) => (x < 120 ? 0 : x < 420 ? -(x - 120) * 0.36 : x < 960 ? -108 + (x - 420) * 0.2 : 0) },
 ];
 export const courseOf = (id) => COURSES.find((c) => c.id === id) || STAGES.find((c) => c.id === id) || COURSES[0];
 export const secondsOf = (course) => (course.stage ? TIME : RUN);
 
-/** 動かしかた（遺伝子）: [テンポ, 関節ごとに 大きさ・ずれ・くせ] */
-export const geneLength = (rig) => 1 + rig.hinges.length * 3;
+/**
+ * 動かしかた（遺伝子）: [テンポ, 関節ごとに 大きさ・ずれ・くせ]。
+ * 足のうらで感じる子は、そのうしろに、関節ごとの「先が地面についているあいだ、どれだけ曲げるか」が1つずつ続く。
+ */
+export const geneLength = (rig, touch = false) => 1 + rig.hinges.length * (touch ? 4 : 3);
+/** 関節ごとの「足のうら」: その関節から先（軽いほう）にある節。先がぐるりとつながっているときは、となりの節だけ。 */
+const feet = new WeakMap();
+export function solesOf(rig) {
+  if (feet.has(rig)) return feet.get(rig);
+  const near = rig.nodes.map(() => new Set());
+  for (const [a, b] of rig.bones) near[a].add(b), near[b].add(a);
+  for (const ids of rig.bodies) for (const a of ids) for (const b of ids) if (a !== b) near[a].add(b);
+  const beyond = (from, joint) => {
+    const found = [from];
+    for (const i of found) for (const k of near[i]) if (k !== joint && !found.includes(k)) found.push(k);
+    return found;
+  };
+  const weight = (ids) => ids.reduce((sum, i) => sum + rig.nodes[i].m, 0);
+  const soles = rig.hinges.map(([a, j, b]) => {
+    const [p, q] = [beyond(a, j), beyond(b, j)];
+    return p.includes(b) ? [b] : weight(p) < weight(q) ? p : q;
+  });
+  feet.set(rig, soles);
+  return soles;
+}
 
 export function createSim(rig, genes, course) {
   const n = rig.nodes.length;
@@ -89,10 +114,18 @@ export function createSim(rig, genes, course) {
     const rest = atan2((x[a] - x[j]) * (y[b] - y[j]) - (y[a] - y[j]) * (x[b] - x[j]), (x[a] - x[j]) * (x[b] - x[j]) + (y[a] - y[j]) * (y[b] - y[j]));
     return { a, j, b, rest, amp: genes[1 + i * 3], phase: genes[2 + i * 3], bias: genes[3 + i * 3], soft: soft / (rig.grip?.[i] ?? 1) };
   });
+  // 足のうらで感じる子だけ。前からいる子は、ここを通らず、計算も前のまま
+  const touch = rig.hinges.length > 0 && genes.length === geneLength(rig, true);
+  if (touch) {
+    const soles = solesOf(rig);
+    muscles.forEach((q, i) => Object.assign(q, { sole: soles[i], push: genes[geneLength(rig) + i], on: 0 }));
+  }
+  /** いま、地面を感じて、はっきり動きを変えている関節の節。画面で光らせる。 */
+  const felt = () => (touch ? muscles.filter((q) => q.on > 0.3 && Math.abs(q.push) > 0.1).map((q) => q.j) : []);
   const world = course.stage ? createWorld(course, mass) : null;
   const floaty = new Uint8Array(n);
   for (const ids of rig.bodies) for (const i of ids) floaty[i] = 1;
-  const sim = { world, state: '', far: 0, x, y, bodies, t: 0, frame: 0, mid, low: low + 1, step, center, touching: new Uint8Array(n) };
+  const sim = { world, state: '', far: 0, x, y, bodies, t: 0, frame: 0, mid, low: low + 1, step, center, felt, touching: new Uint8Array(n) };
 
   /** 風と水。 */
   function push(i) {
@@ -193,7 +226,9 @@ export function createSim(rig, genes, course) {
       y[i] += vy[i] * H;
     }
     for (const q of muscles) {
-      const target = q.rest + ease * (q.bias + q.amp * wave(sim.t * tempo + q.phase));
+      const target = touch
+        ? q.rest + ease * (q.bias + q.push * q.on + q.amp * wave(sim.t * tempo + q.phase))
+        : q.rest + ease * (q.bias + q.amp * wave(sim.t * tempo + q.phase));
       const ax = x[q.a] - x[q.j];
       const ay = y[q.a] - y[q.j];
       const bx = x[q.b] - x[q.j];
@@ -281,7 +316,16 @@ export function createSim(rig, genes, course) {
     }
     sim.t += H;
   }
+  /** 直前のコマで、足のうらが地面についていたか。on は 0〜1 で、少しおくれて変わる。 */
+  function feel() {
+    for (const q of muscles) {
+      let hit = 0;
+      for (const i of q.sole) if (sim.touching[i]) hit = 1;
+      q.on += (hit - q.on) * 0.4;
+    }
+  }
   function step() {
+    if (touch) feel();
     sim.touching.fill(0);
     const ease = Math.min(1, sim.t * 2);
     for (let i = 0; i < SUB; i++) sub(ease);
@@ -332,13 +376,25 @@ export function run(rig, genes, course, seconds = secondsOf(course)) {
   return { m, up: up / (frames / 3), air: air / 100 };
 }
 
-/** ほめかた。何をほめるかで、覚えることが変わる。 */
+/** ほめかた。何をほめるかで、覚えることが変わる。and と part は、2つまとめてほめるときの言いかたと、できぐあい（1 くらいで、よくできた）。 */
 export const PRAISES = [
-  { id: 'far', name: '遠くまで行ったら', short: '遠くへ', of: (r) => r.m, show: (r) => r.m, unit: '10秒で' },
-  { id: 'stand', name: '立って歩いたら', short: '立って', of: (r) => r.up * r.up * Math.max(0, r.m) + r.up * 2, show: (r) => r.m, unit: '10秒で' },
-  { id: 'jump', name: '高くとんだら', short: '高く', of: (r) => r.air, show: (r) => r.air, unit: '高さ' },
-  { id: 'back', name: 'うしろへ行ったら', short: 'うしろ', of: (r) => -r.m, show: (r) => -r.m, unit: 'うしろへ' },
+  { id: 'far', name: '遠くまで行ったら', and: '遠くまで行って', short: '遠くへ', of: (r) => r.m, show: (r) => r.m, unit: '10秒で', part: (r) => r.m / 4 },
+  { id: 'stand', name: '立って歩いたら', and: '立って歩いて', short: '立って', of: (r) => r.up * r.up * Math.max(0, r.m) + r.up * 2, show: (r) => r.m, unit: '10秒で', part: (r) => r.up * r.up * (0.4 + Math.abs(r.m) / 6) },
+  { id: 'jump', name: '高くとんだら', and: '高くとんで', short: '高く', of: (r) => r.air, show: (r) => r.air, unit: '高さ', part: (r) => r.air },
+  { id: 'back', name: 'うしろへ行ったら', and: 'うしろへ行って', short: 'うしろ', of: (r) => -r.m, show: (r) => -r.m, unit: 'うしろへ', part: (r) => -r.m / 4 },
 ];
+/**
+ * 2つまとめてほめる。できぐあいをかけ算するので、片方だけ上手な子より、両方できる子が残る。
+ * どちらも 0 の子にも差がつくように、少しだけ下駄をはかせる。
+ */
+function both(a, b) {
+  const main = a.id === 'far' || b.id === 'jump' ? a : b; // 数字に出すのは、進んだ長さ
+  return { id: `${a.id}+${b.id}`, name: `${a.and}、${b.name}`, short: `${a.short}＋${b.short}`, two: [a, b], show: main.show, unit: main.unit, of: (r) => 10 * (0.1 + Math.max(0, a.part(r))) * (0.1 + Math.max(0, b.part(r))) };
+}
+/** 前とうしろは、いっしょにはほめられない。 */
+export const canMix = (a, b) => a !== b && ![a.id, b.id].every((id) => id === 'far' || id === 'back');
+const MIXES = PRAISES.flatMap((a, i) => PRAISES.slice(i + 1).filter((b) => canMix(a, b)).map((b) => both(a, b)));
 /** ステージでは、ゴールへ近づいた分だけほめる。着いたら大きくほめ、早いほど、もっと。 */
 export const GOAL = { id: 'goal', name: 'ゴールに近づいたら', short: 'ゴールへ', of: (r) => r.near * 10 + (r.state === 'clear' ? 5 + (TIME - r.time) / 2 : 0), show: (r) => r.near * 100, unit: 'ゴールまで' };
-export const praiseOf = (id) => (id === 'goal' ? GOAL : PRAISES.find((p) => p.id === id) || PRAISES[0]);
+/** @type {(id: string) => any} */
+export const praiseOf = (id) => (id === 'goal' ? GOAL : [...PRAISES, ...MIXES].find((p) => p.id === id) || PRAISES[0]);

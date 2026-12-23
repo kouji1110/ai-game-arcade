@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Usage: node scripts/rakugaki-residents.mjs
-// 「らくがきが、歩きだす」の先輩たちを、5つの道で練習させて public/play/rakugaki-aruku/genes.js に書く。
+// 「らくがきが、歩きだす」の先輩たちを、6つの道で練習させて public/play/rakugaki-aruku/genes.js に書く。
 // 絵（residents.js）や計算（rig.js / sim.js / learn.js）を変えたら、もう一度走らせる。
 import { existsSync, writeFileSync } from 'node:fs';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';

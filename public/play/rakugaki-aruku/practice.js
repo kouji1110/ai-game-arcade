@@ -10,8 +10,8 @@ export const SHOWN = [1, 3, 6, 10, 16, 23, 30];
 /** まとめて練習するときは、少しだけ見せる。 */
 export const LOTS_SHOWN = [5, 25, 60, 100];
 
-export async function* practice({ strokes, course, praise, seed, from, rounds = ROUNDS, floor }, rest = null) {
-  const school = createSchool(buildRig(strokes), courseOf(course), seed, from, praiseOf(praise), floor);
+export async function* practice({ strokes, course, praise, seed, from, rounds = ROUNDS, floor = -Infinity, touch = false }, rest = null) {
+  const school = createSchool(buildRig(strokes), courseOf(course), seed, from, praiseOf(praise), floor, touch);
   const shown = rounds === ROUNDS ? SHOWN : LOTS_SHOWN;
   while (school.round < rounds) {
     const ended = school.tryOne();

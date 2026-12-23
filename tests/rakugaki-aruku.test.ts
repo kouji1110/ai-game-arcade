@@ -4,7 +4,7 @@ import { practice } from '../public/play/rakugaki-aruku/practice.js';
 import { raceOf } from '../public/play/rakugaki-aruku/race.js';
 import { RESIDENTS, genesOf } from '../public/play/rakugaki-aruku/residents.js';
 import { buildRig } from '../public/play/rakugaki-aruku/rig.js';
-import { COURSES, GOAL, PRAISES, geneLength, praiseOf, run, wave } from '../public/play/rakugaki-aruku/sim.js';
+import { COURSES, GOAL, PRAISES, canMix, courseOf, createSim, geneLength, praiseOf, run, solesOf, wave } from '../public/play/rakugaki-aruku/sim.js';
 import { STAGES, createWorld } from '../public/play/rakugaki-aruku/stages.js';
 
 const ring = (x: number, y: number, r: number) => ({ c: 1, pts: Array.from({ length: 25 }, (_, i) => [Math.round(x + r * Math.cos((i / 24) * Math.PI * 2)), Math.round(y + r * Math.sin((i / 24) * Math.PI * 2))]) });
@@ -36,7 +36,7 @@ describe('線から体を作る', () => {
       if (!rig) continue;
       expect(rig.hinges.flat().every((i: number) => i < rig.nodes.length)).toBe(true);
       const genes = Array.from({ length: geneLength(rig) }, (_, i) => (i ? rnd() * 0.6 : 1.5));
-      expect(run(rig, genes, COURSES[k % 5], 1).bad).toBeUndefined();
+      expect(run(rig, genes, COURSES[k % COURSES.length], 1).bad).toBeUndefined();
     }
   });
 });
@@ -83,6 +83,76 @@ describe('歩く練習', () => {
   });
 });
 
+describe('2つまとめてほめる', () => {
+  const rig = buildRig(WALKER)!;
+
+  it('keeps those who can do both, not those who can do one', { timeout: 30_000 }, () => {
+    const learn = (praise: string) => {
+      const school = createSchool(rig, COURSES[0], 3, null, praiseOf(praise));
+      while (school.round < 12) school.tryOne();
+      return school.best!;
+    };
+    const [far, jump, both] = ['far', 'jump', 'far+jump'].map(learn);
+    expect(both.air).toBeGreaterThan(far.air);
+    expect(both.m).toBeGreaterThan(jump.m);
+    const { of } = praiseOf('far+jump');
+    expect(of({ m: 8, air: 1, up: 1 })).toBeGreaterThan(Math.max(of({ m: 14, air: 0.3, up: 1 }), of({ m: 1, air: 1.6, up: 1 })));
+  });
+
+  it('has a name for every pair, except forward and backward together', () => {
+    for (const [i, a] of PRAISES.entries()) for (const b of PRAISES.slice(i + 1)) {
+      const mix = praiseOf(`${a.id}+${b.id}`);
+      expect(mix).toBe(canMix(a, b) ? praiseOf(mix.id) : PRAISES[0]);
+      if (canMix(a, b)) expect(mix.id).toBe(`${a.id}+${b.id}`);
+    }
+    expect(canMix(praiseOf('far'), praiseOf('back'))).toBe(false);
+  });
+});
+
+describe('足のうらで感じる', () => {
+  const rig = buildRig(WALKER)!;
+  const inu = RESIDENTS.find((r) => r.id === 'inu')!;
+
+  // 前の計算（2026-12-23 第196回）で歩いた長さ。1けたでも変われば、訪問者の子の歩きかたも変わっている
+  it('leaves those who walked before exactly as they were', () => {
+    const before: Record<string, number> = { hiroba: 14.156004243005544, saka: 7.8600963183727695, dekoboko: 8.04856953000379, kaidan: 5.256791041309671, kori: 12.87256953122127 };
+    for (const [road, m] of Object.entries(before)) expect(run(buildRig(inu.strokes), genesOf('inu', road)!, courseOf(road)).m, road).toBe(m);
+  });
+
+  it('does nothing until it is learned', () => {
+    const genes = genesOf('inu', 'kaidan')!;
+    const body = buildRig(inu.strokes)!;
+    const same = [...genes, ...Array(body.hinges.length).fill(0)];
+    expect(same).toHaveLength(geneLength(body, true));
+    expect(run(body, same, courseOf('kaidan'))).toEqual(run(body, genes, courseOf('kaidan')));
+  });
+
+  it('bends a joint only while its own foot is on the ground', () => {
+    // 右足のつけ根だけが感じる。先の節は、その足の節
+    const j = rig.hinges.findIndex((_: number[], i: number) => solesOf(rig)[i].length === 2);
+    expect(j).toBeGreaterThanOrEqual(0);
+    const genes = Array(geneLength(rig, true)).fill(0);
+    genes[0] = 1;
+    genes[geneLength(rig) + j] = 0.5;
+    const sim = createSim(rig, genes, COURSES[0]);
+    expect(sim.felt()).toEqual([]);
+    for (let i = 0; i < 12; i++) sim.step();
+    expect(sim.felt()).toEqual([rig.hinges[j][1]]);
+  });
+
+  it('learns it by practice, starting from what somebody without it knew', { timeout: 30_000 }, () => {
+    const plain = createSchool(rig, courseOf('kaidan'), 3);
+    while (plain.round < 5) plain.tryOne();
+    const school = createSchool(rig, courseOf('kaidan'), 4, plain.best!.genes, praiseOf('far'), plain.best!.score, true);
+    while (school.round < 8) school.tryOne();
+    const { genes, score } = school.best!;
+    expect(genes).toHaveLength(geneLength(rig, true));
+    expect(score).toBeGreaterThanOrEqual(plain.best!.score);
+    expect(school.last.some((k: { genes: number[] }) => k.genes.slice(geneLength(rig)).some((v) => v !== 0))).toBe(true);
+    expect(run(rig, genes, courseOf('kaidan')).m).toBe(school.best!.m);
+  });
+});
+
 describe('ステージ', () => {
   const LONG = [ring(180, 60, 26), line([175, 85], [120, 160], [100, 256]), line([188, 85], [240, 160], [262, 256])];
 
@@ -122,5 +192,18 @@ describe('先輩たちとかけっこ', () => {
       expect(race).toEqual(raceOf(`2027-01-0${d}`));
       if (d > 1) expect(race.course.id).not.toBe(raceOf(`2027-01-0${d - 1}`).course.id);
     }
+  });
+
+  it('kept the roads of the days before the sixth one, and then takes all six in turn', () => {
+    const roads = ['22', '23', '24', '25', '26', '27'].map((d) => raceOf(`2026-12-${d}`).course.id);
+    expect(roads).toEqual(['saka', 'dekoboko', 'kaidan', 'kori', 'yama', 'hiroba']);
+    expect(raceOf('2026-12-23').rivals).toEqual(['himo', 'hito', 'isu']);
+    expect(new Set(Array.from({ length: 6 }, (_, i) => raceOf(`2027-01-1${i}`).course.id)).size).toBe(6);
+  });
+
+  it('has a hill that some get over and some do not', () => {
+    const over = RESIDENTS.map((r) => run(buildRig(r.strokes), genesOf(r.id, 'yama')!, courseOf('yama')).m > 4.2);
+    expect(over.filter(Boolean).length).toBeGreaterThanOrEqual(3);
+    expect(over.filter((v) => !v).length).toBeGreaterThanOrEqual(3);
   });
 });
