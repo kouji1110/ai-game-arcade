@@ -180,6 +180,7 @@
     const locked = { 0: true };
     cur = { puzzle: p, starts: p.start.slice(), locked, hinted: {}, sel: 1, hist: [], hints: 0, elapsed: 0, solved: false, focus: -1, prevOk: null, moves: 0 };
     cur.prevOk = okSet(cur.starts);
+    if (!game.runs) game.runs = [];
     $('timeBox').textContent = '0:00';
     renderBar();
     dia.classList.remove('solved');
@@ -211,7 +212,7 @@
       $('modeLabel').textContent = '今日の問題 ' + (g.idx + 1) + '/3';
       $('subLabel').textContent = sizeText(p.tier);
     } else if (g.mode === 'endless') {
-      $('modeLabel').textContent = 'どんどん遊ぶ レベル' + g.level + (g.keep ? '・' + (g.cleared + 1) + '問目' : '');
+      $('modeLabel').textContent = 'レベル' + g.level + (g.keep ? '・' + (g.cleared + 1) + '問目' : '');
       $('subLabel').textContent = sizeText(p.tier);
     } else {
       $('modeLabel').textContent = g.then ? 'まず、1つだけつなぐ' : 'れんしゅう';
@@ -262,6 +263,7 @@
     kick(row, 'nope');
     toast(cur.hinted[k] ? L.LINES[k].name + 'は、教えてもらったので動かせません' : L.LINES[k].name + 'は動かせません（鍵のついた線です）');
   }
+  const tag = (k) => '<i style="--c:var(--l' + k + ')">' + L.LINES[k].name.charAt(0) + '</i>';
   function select(k) {
     if (!cur || cur.sel === k) return;
     cur.sel = k;
@@ -333,7 +335,7 @@
     return '<circle' + at + ' cx="' + f(x) + '" cy="' + f(y) + '" r="' + r + '"/>';
   }
   function sample(k) {
-    return '<svg class="smp" viewBox="0 0 44 16" aria-hidden="true"><path class="ln sel" style="stroke:var(--l' + k + ')" d="M4 8H40"/>' + pattern(k, 'M4 8H40', true) + mark(k, 22, 8, 4) + '</svg>';
+    return '<svg class="smp" viewBox="0 0 44 16" aria-hidden="true"><path class="lc sel" d="M2 8H42"/><path class="ln sel" style="stroke:var(--l' + k + ')" d="M4 8H40"/>' + pattern(k, 'M4 8H40', true) + mark(k, 22, 8, 4) + '</svg>';
   }
 
   // ---------- 線ごとの行 ----------
@@ -360,19 +362,23 @@
     svg.setAttribute('viewBox', '0 0 ' + VW + ' ' + H);
     svg.style.setProperty('--vh', H);
     const ok = okSet(cur.starts);
-    let o = '';
+    let o = '<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="5" fill="#ffe500"/></pattern></defs>';
+    let labels = '';
     // 時刻の目もり
     for (let m = 0; m <= L.SPAN; m += 5) {
       const big = m % 10 === 0;
-      o += '<line class="gl' + (big ? '' : ' m') + '" x1="' + gx(m) + '" x2="' + gx(m) + '" y1="' + (TOP - 8) + '" y2="' + (H - 12) + '"/>';
-      if (big) o += '<text class="tm" x="' + Math.min(gx(m), VW - 17) + '" y="29">' + L.clock(m) + '</text>';
+      if (big) labels += '<text class="tm" x="' + Math.min(gx(m), VW - 17) + '" y="29">' + L.clock(m) + '</text>';
     }
+    // 目もりは、図の外の、紙のはしまで
+    for (let m = -100; m <= 160; m += 2) o += '<line class="gl' + (m % 10 ? ' m' : ' b') + '" x1="' + gx(m) + '" x2="' + gx(m) + '" y1="-400" y2="1400"/>';
+    o += labels;
     // 軸の名前: 縦が駅、横が時刻
-    o += '<text class="ax" x="' + (PL - 26) + '" y="29" text-anchor="end">駅</text><text class="ax" x="' + (PL - 10) + '" y="13">時刻　右へ行くほど、あと</text><path class="axl" d="M' + (PL + 152) + ' 8.5H' + (VW - 22) + 'm-5 -4 5 4-5 4"/>';
+    if (game.mode === 'tutorial') o += '<text class="ax" x="' + (PL - 26) + '" y="29" text-anchor="end">駅</text><text class="ax" x="' + (PL - 10) + '" y="13">時刻　右へ行くほど、あと</text><path class="axl" d="M' + (PL + 152) + ' 8.5H' + (VW - 22) + 'm-5 -4 5 4-5 4"/>';
     for (let i = 0; i < S_; i++) {
-      o += '<line class="gl h" x1="' + (PL - 4) + '" x2="' + gx(L.SPAN) + '" y1="' + gy(i) + '" y2="' + gy(i) + '"/>';
-      o += '<text class="sn" x="' + (PL - 8) + '" y="' + (gy(i) + 4.2) + '">' + esc(p.stations[i]) + '</text>';
+      o += '<line class="gl h" x1="-900" x2="1300" y1="' + gy(i) + '" y2="' + gy(i) + '"/>';
+      o += '<text class="sn" x="' + (PL - 8) + '" y="' + (gy(i) + 4.8) + '">' + esc(p.stations[i]) + '</text>';
     }
+    if (cur.solved && game.mode !== 'tutorial') return void (svg.innerHTML = o + finished(p));
     // 乗りかえの帯と、到着時刻の目印
     const slotN = {};
     const slotI = [];
@@ -393,9 +399,9 @@
       const x1 = gx(arr + t.min - 0.5);
       const x2 = gx(arr + t.max + 0.5);
       const foc = cur.focus === i ? ' focus' : '';
-      o += '<line class="wait" style="stroke:var(--l' + t.a + ')" x1="' + gx(arr) + '" x2="' + x1 + '" y1="' + yy + '" y2="' + yy + '"/>';
-      o += '<rect class="band' + (good ? ' ok' : '') + foc + '" style="stroke:var(--l' + t.b + ')" x="' + x1 + '" y="' + (yy - 10) + '" width="' + (x2 - x1) + '" height="20" rx="4"/>';
-      badges += '<circle class="bd' + (good ? ' ok' : '') + '" cx="' + gx(arr) + '" cy="' + yy + '" r="7.5"/><text class="bt" x="' + gx(arr) + '" y="' + (yy + 3.4) + '">' + (i + 1) + '</text>';
+      o += '<line class="wait" x1="' + gx(arr) + '" x2="' + x1 + '" y1="' + yy + '" y2="' + yy + '"/>';
+      o += '<rect class="band' + (good ? ' ok' : '') + foc + '" x="' + x1 + '" y="' + (yy - 10) + '" width="' + (x2 - x1) + '" height="20"/>';
+      badges += '<circle class="bd' + (good ? ' ok' : '') + '" cx="' + gx(arr) + '" cy="' + yy + '" r="8.4"/><text class="bt" x="' + gx(arr) + '" y="' + (yy + 4.4) + '">' + (i + 1) + '</text>';
     });
     p.deadlines.forEach((d, j) => {
       const i = p.transfers.length + j;
@@ -403,9 +409,9 @@
       const last = p.lines[d.line].stops[p.lines[d.line].stops.length - 1].st;
       const yy = gy(last);
       const foc = cur.focus === i ? ' focus' : '';
-      o += '<rect class="late" x="' + gx(d.t + 0.5) + '" y="' + (yy - 12) + '" width="' + (gx(L.SPAN) - gx(d.t + 0.5)) + '" height="24" rx="6"/>';
-      o += '<line class="dl' + foc + '" style="stroke:var(--l' + d.line + ')" x1="' + gx(d.t + 0.5) + '" x2="' + gx(d.t + 0.5) + '" y1="' + (yy - 14) + '" y2="' + (yy + 14) + '"/>';
-      badges += '<circle class="bd' + (good ? ' ok' : '') + '" cx="' + (gx(d.t + 0.5) + 10) + '" cy="' + (yy - 10) + '" r="7.5"/><text class="bt" x="' + (gx(d.t + 0.5) + 10) + '" y="' + (yy - 6.6) + '">' + (i + 1) + '</text>';
+      o += '<rect class="late" x="' + gx(d.t + 0.5) + '" y="' + (yy - 12) + '" width="' + (gx(L.SPAN) - gx(d.t + 0.5)) + '" height="24"/>';
+      o += '<line class="dl' + foc + '" x1="' + gx(d.t + 0.5) + '" x2="' + gx(d.t + 0.5) + '" y1="' + (yy - 14) + '" y2="' + (yy + 14) + '"/>';
+      badges += '<circle class="bd' + (good ? ' ok' : '') + '" cx="' + (gx(d.t + 0.5) + 10) + '" cy="' + (yy - 10) + '" r="8.4"/><text class="bt" x="' + (gx(d.t + 0.5) + 10) + '" y="' + (yy - 5.6) + '">' + (i + 1) + '</text>';
     });
     // 線（えらんだ線を上にする）
     const order = p.lines.map((_, k) => k).sort((a, b) => (a === cur.sel) - (b === cur.sel));
@@ -415,14 +421,14 @@
       const pts = ln.stops.map((s) => gx(cur.starts[k] + s.off).toFixed(1) + ' ' + gy(s.st));
       const d = 'M' + pts.join(' L');
       const sel = k === cur.sel;
-      o += '<path class="ln' + (sel ? ' sel' : '') + '" style="stroke:var(--l' + k + ')" d="' + d + '"/>' + pattern(k, d, sel);
+      o += '<path class="lc' + (sel ? ' sel' : '') + '" d="' + d + '"/><path class="ln' + (sel ? ' sel' : '') + '" style="stroke:var(--l' + k + ')" d="' + d + '"/>' + pattern(k, d, sel);
       ln.stops.forEach((s, i) => {
         if (i === 0) return;
         o += mark(k, gx(cur.starts[k] + s.off), gy(s.st), sel ? 4.2 : 3.6);
       });
       const sx = gx(cur.starts[k]);
       const sy = gy(ln.stops[0].st);
-      o += '<circle class="tag" style="fill:var(--l' + k + ')" cx="' + sx + '" cy="' + sy + '" r="9.5"/><text class="tagt" x="' + sx + '" y="' + (sy + 3.8) + '">' + ln.name.charAt(0) + '</text>';
+      o += '<circle class="tag" style="fill:var(--l' + k + ')" cx="' + sx + '" cy="' + sy + '" r="11"/><text class="tagt" x="' + sx + '" y="' + (sy + 4.7) + '">' + ln.name.charAt(0) + '</text>';
       if (cur.locked[k] && game.mode !== 'tutorial') {
         const lx = sx - 24;
         o += '<rect class="lk" x="' + (lx - 5) + '" y="' + (sy - 1) + '" width="10" height="8" rx="2"/><path class="lkx" d="M' + (lx - 3) + ' ' + (sy - 1) + 'v-2.2a3 3 0 0 1 6 0v2.2"/>';
@@ -439,12 +445,34 @@
           tx = right ? sx + 14 : sx - 14;
           anchor = right ? 'start' : 'end';
         } else tx = Math.min(Math.max(sx, PL - 4 + 18), VW - 18);
-        o += '<text class="stime" style="fill:var(--l' + k + ')" x="' + tx + '" y="' + ty + '" text-anchor="' + anchor + '">' + L.clock(cur.starts[k]) + '発</text>';
+        o += '<text class="stime" x="' + tx + '" y="' + ty + '" text-anchor="' + anchor + '">' + L.clock(cur.starts[k]) + '発</text>';
       }
       hits += '<path class="hit" data-k="' + k + '" d="' + d + '"/>';
     });
     o += badges + times(p) + hits;
     svg.innerHTML = o;
+  }
+  /** できあがった図。ポスターの字と同じ太い線で、待つあいだと乗りかえた所だけ黄色 */
+  function finished(p) {
+    let thin = '';
+    let fat = '';
+    let dots = '';
+    p.lines.forEach((ln, k) => {
+      const at = ln.stops.map((s) => [gx(cur.starts[k] + s.off), gy(s.st)]);
+      const run = (a, b) => {
+        const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        return '<path class="thin" d="M' + b.join(' ') + 'L' + (b[0] + ((b[0] - a[0]) / d) * 1500).toFixed(1) + ' ' + (b[1] + ((b[1] - a[1]) / d) * 1500).toFixed(1) + '"/>';
+      };
+      thin += run(at[1], at[0]) + run(at[at.length - 2], at[at.length - 1]);
+      const d = 'M' + at.map((q) => q.map((n) => n.toFixed(1)).join(' ')).join('L');
+      fat += '<path class="fat" d="' + d + '"/><path class="fat w" d="' + d + '"/>';
+    });
+    p.transfers.forEach((t) => {
+      const [a, b] = [gx(L.timeAt(p.lines[t.a], cur.starts[t.a], t.st)), gx(L.timeAt(p.lines[t.b], cur.starts[t.b], t.st))];
+      const y = gy(t.st);
+      dots += '<path class="metl" d="M' + a + ' ' + y + 'H' + b + '"/><circle class="met" cx="' + a + '" cy="' + y + '" r="6"/><circle class="met" cx="' + b + '" cy="' + y + '" r="6"/>';
+    });
+    return thin + fat + dots;
   }
   /** れんしゅうの乗りかえと、一覧でえらんだ乗りかえに、「7:25着」「7:28発」と書く。 */
   function times(p) {
@@ -456,8 +484,8 @@
     const y = gy(t.st) + 27;
     // となりあう2つの時刻が重ならないように、近いときは外へずらす
     const out = Math.min(9, Math.abs(gx(arr) - gx(dep)) / 2 - 3);
-    const one = (m, word, k, left) => '<text class="stime" style="fill:var(--l' + k + ')" x="' + (gx(m) + (left ? out : -out)) + '" y="' + y + '" text-anchor="' + (left ? 'end' : 'start') + '">' + L.clock(m) + word + '</text>';
-    return one(arr, '着', t.a, arr <= dep) + one(dep, '発', t.b, arr > dep);
+    const one = (m, word, left) => '<text class="stime" x="' + (gx(m) + (left ? out : -out)) + '" y="' + y + '" text-anchor="' + (left ? 'end' : 'start') + '">' + L.clock(m) + word + '</text>';
+    return one(arr, '着', arr <= dep) + one(dep, '発', arr > dep);
   }
 
   function update(skipSolve) {
@@ -488,9 +516,9 @@
       p.transfers
         .map((t, i) => {
           const g = L.transferGap(p, t, cur.starts);
-          const now = ok[i] ? 'つながった' : g < 0 ? p.lines[t.b].name + 'は、' + -g + '分前に出た' : g < t.min ? (g ? g + '分では足りない' : '同時で乗れない') : g + '分は待ちすぎ';
+          const now = ok[i] ? 'つながった' : g < 0 ? -g + '分前に出た' : g < t.min ? (g ? g + '分では足りない' : '同時で乗れない') : g + '分は待ちすぎ';
           return '<li data-i="' + i + '" class="' + (ok[i] ? 'ok' : '') + (cur.focus === i ? ' focus' : '') + '"><span class="num">' + (i + 1) + '</span><span class="tx">' +
-            esc(p.stations[t.st]) + 'で <em>' + p.lines[t.a].name + '→' + p.lines[t.b].name + '</em><br>' + (t.min === t.max ? '乗りかえ ちょうど' + t.min + '分' : '乗りかえに ' + t.min + '〜' + t.max + '分') + '</span><span class="now">' + now + '</span></li>';
+            esc(p.stations[t.st]) + 'で <em>' + tag(t.a) + '→' + tag(t.b) + '</em><br>待つのは' + (t.min === t.max ? 'ちょうど' + t.min + '分' : t.min + '〜' + t.max + '分') + '</span><span class="now">' + now + '</span></li>';
         })
         .join('') +
       p.deadlines
@@ -498,15 +526,15 @@
           const i = p.transfers.length + j;
           const last = p.lines[d.line].stops[p.lines[d.line].stops.length - 1].st;
           const arrive = L.lineEnd(p.lines[d.line], cur.starts[d.line]);
-          return '<li data-i="' + i + '" class="' + (ok[i] ? 'ok' : '') + (cur.focus === i ? ' focus' : '') + '"><span class="num">' + (i + 1) + '</span><span class="tx"><em>' + p.lines[d.line].name + '</em>は ' +
+          return '<li data-i="' + i + '" class="' + (ok[i] ? 'ok' : '') + (cur.focus === i ? ' focus' : '') + '"><span class="num">' + (i + 1) + '</span><span class="tx"><em>' + tag(d.line) + '</em> は ' +
             L.clock(d.t) + ' までに<br>' + esc(p.stations[last]) + ' へ着く</span><span class="now">' + (ok[i] ? L.clock(arrive) + ' 着' : L.clock(arrive) + ' 着では遅い') + '</span></li>';
         })
         .join('');
     const lc = $('leftCount');
     // はじめての人には、最初の一手まで、ここに1行だけ言う
     const say = left > 0 && !cur.moves && cur.say;
-    lc.textContent = say || (left === 0 ? '全部つながりました' : 'あと ' + left + '件');
-    lc.className = say ? 'say' : left === 0 ? 'all' : '';
+    lc.textContent = say || '';
+    lc.className = say ? 'say' : '';
     const st = $('status');
     st.classList.toggle('done', left === 0);
     $('statusText').textContent = left === 0 ? 'ダイヤ完成' : 'あと ' + left + '件';
@@ -539,12 +567,15 @@
       if (g.level > K.loadBest()) upLvChosen = false;
       K.saveBest(g.level);
       K.publishRecord();
-      if (g.keep) K.postResult('ダイヤ レベル' + g.level + '（' + sizeText(cur.puzzle.tier) + '）のまま\n' + g.cleared + '問つづけて、ダイヤを組みました');
-      else K.postResult('ダイヤ どんどん遊ぶ レベル' + g.level + '（' + sizeText(cur.puzzle.tier) + '）まで完成\n' + g.cleared + '問つづけて、ダイヤを組みました');
+      g.runs.push({ name: g.keep ? g.cleared + '問目' : 'レベル' + g.level, r: result });
+      const run = g.runs.slice(-5);
+      const image = window.DaiyaRun.picture(g.runs.length > 5 ? '' : '発車', run);
+      if (g.keep) K.postResult('ダイヤ レベル' + g.level + '（' + sizeText(cur.puzzle.tier) + '）のまま\n' + g.cleared + '問つづけて、ダイヤを組みました', image);
+      else K.postResult('ダイヤ どんどん遊ぶ レベル' + g.level + '（' + sizeText(cur.puzzle.tier) + '）まで完成\n' + g.cleared + '問つづけて、ダイヤを組みました', image);
     }
     lead.start();
     // はじめの1問では、乗客が乗りかえるのを見とどけてから
-    doneTimer = setTimeout(() => S.solved(result), g.mode === 'tutorial' && !lead.calm ? 2900 : 900);
+    doneTimer = setTimeout(() => S.solved(result), g.mode === 'tutorial' && !lead.calm ? 2900 : 1100);
   }
   function next() {
     const g = game;
