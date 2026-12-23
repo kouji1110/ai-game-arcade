@@ -7,6 +7,7 @@
   const SND = globalThis.KairanSound;
   const F = globalThis.KairanFirst;
   const HAND = globalThis.FirstHand;
+  const root = globalThis;
   const SLUG = 'kairanban';
   const $ = (id) => document.getElementById(id);
 
@@ -101,9 +102,13 @@
       localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label: parts.join('・').slice(0, 40), updatedAt: Date.now() }));
     } catch (e) {}
   }
-  function postResult(text) {
+  function postResult(text, draw) {
+    let image;
     try {
-      parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
+      image = draw && draw();
+    } catch (e) {} // 絵がなくても、文は送れる
+    try {
+      parent.postMessage(image ? { type: 'arcade:result', slug: SLUG, text, image } : { type: 'arcade:result', slug: SLUG, text }, location.origin);
     } catch (e) {}
   }
 
@@ -122,11 +127,11 @@
 
   // ---- 決まりの説明 ----
   const RULES = {
-    wall: { name: 'へい', chip: 'へいは通れない', text: 'へい（太い棒）のある所は通れません。' },
-    chatty: { name: '長話の家', chip: '長話の家はさいごに', text: '話が長くて帰れなくなるので、いちばんさいごに届けます。' },
-    slope: { name: '坂', chip: '坂は矢印の向きだけ', text: '青い矢印のある所は、矢印の向きにしか通れません。' },
-    absent: { name: '留守の家', chip: '留守の家は半分とどけてから', text: 'いまは留守で入れません。町の半分に届けると帰ってきます。' },
-    early: { name: '早寝の家', chip: '早寝の家は半分までに', text: '早く寝てしまいます。町の半分に届けるまでに行きます。' },
+    wall: { name: 'へい', chip: '通れない', text: 'へいのある所は通れません。' },
+    chatty: { name: '長話の家', chip: 'さいごに', text: '話が長くて帰れなくなります。いちばんさいごに届けます。' },
+    slope: { name: '坂', chip: '矢印だけ', text: '矢印の向きにしか通れません。' },
+    absent: { name: '留守の家', chip: '半分から', text: 'いまは留守。町の半分に届けると帰ってきます。' },
+    early: { name: '早寝の家', chip: '半分まで', text: '町の半分に届けるころ、寝てしまいます。その前に行きます。' },
   };
   const ORDER = ['wall', 'chatty', 'slope', 'absent', 'early'];
   const WHY = {
@@ -134,11 +139,11 @@
     edge: 'そっちは町の外です',
     hole: 'そこは空き地。家はありません',
     wall: 'へいがあって通れません',
-    slope: 'この坂は、矢印の向きにしか通れません',
-    visited: 'その家には、もう届けました（同じ家は1回だけ）',
-    chatty: '長話の家は、いちばんさいごに',
+    slope: '坂は、矢印の向きにしか通れません',
+    visited: 'その家には、もう届けました',
+    chatty: '長話の家はいちばんさいごに',
     absent: 'まだ留守です。半分と\u2060どけると帰ってきます',
-    early: 'もう寝てしまいました。半分とどける前でないと',
+    early: 'もう寝てしまいました。半分までに行く家です',
   };
 
   // ---- 町の用意（同じ番号なら同じ町。先に作っておくと待たせない） ----
@@ -241,18 +246,17 @@
       return [puzzle.line, 'teach'];
     }
     if (solved) {
-      const tail = fmtTime(clock.ms) + (hints ? '・ヒント' + hints + '回' : '・ヒントなし');
-      return ['全部の家に届けました！ ' + tail, 'good'];
+      return [fmtTime(clock.ms) + (hints ? '・ヒント' + hints + '回' : '・ヒントなし'), 'good'];
     }
-    if (badFrom > 0) return ['赤い道の先では、もう全部は回れません。黄色い輪の家まで戻しましょう（タップで戻れます）', 'warn'];
-    if (hintCell >= 0) return ['黄色い輪の家が、つぎの1軒です', ''];
-    if (stuck.size) return ['ふるえている家に、もう届けられません。少し戻しましょう', 'warn'];
+    if (badFrom > 0) return ['赤い線からは、全部は回れません。赤丸の家をタップして戻します', 'warn'];
+    if (hintCell >= 0) return ['赤丸の家が、つぎの1軒です', ''];
+    if (stuck.size) return ['ふるえている家に、もう行けません。少し戻します', 'warn'];
     if (mode === 'endless' && level === 1) {
       if (novice()) return [path.length === 1 ? FIRST_LINE : '全部の家に、1回ずつ（あと' + left + '軒）', 'teach'];
-      return [path.length === 1 ? '黄色い丸が自分の家。となりの家へ指でなぞって、道をのばそう' : 'その調子。全部の家に1回ずつ届けます（あと' + left + '軒）', ''];
+      return [path.length === 1 ? 'となりの家へ、指でなぞります' : '全部の家に1回ずつ（あと' + left + '軒）', ''];
     }
-    if (path.length === 1 && newWall) return ['太い棒は、へい。通れません', ''];
-    if (path.length === 1) return ['黄色い丸の家から出発。全部の家に1回ずつ届けます', ''];
+    if (path.length === 1 && newWall) return ['へいのある所は通れません', ''];
+    if (path.length === 1) return ['全部の家に1回ずつ、とどけます', ''];
     return ['あと' + left + '軒', ''];
   }
   function showMsg(text, cls) {
@@ -303,7 +307,7 @@
     $('btnNext').hidden = !solved;
     $('btnAgain').hidden = !solved || mode !== 'endless';
     if (!solved) return;
-    if (mode === 'endless') $('btnNext').textContent = pace === 'keep' ? 'つぎの町へ（Lv.' + level + 'のまま）' : 'つぎの町へ（Lv.' + (level + 1) + '）';
+    if (mode === 'endless') $('btnNext').textContent = 'つぎの町へ';
     else $('btnNext').textContent = run.index < 2 ? run.index + 2 + '丁目へ' : '結果を見る';
   }
 
@@ -315,7 +319,8 @@
       const li = document.createElement('li');
       const b = document.createElement('button');
       b.type = 'button';
-      b.innerHTML = B.icon(type) + RULES[type].chip;
+      b.innerHTML = B.icon(type) + '<span>' + RULES[type].chip + '</span>';
+      b.setAttribute('aria-label', RULES[type].name + '。' + RULES[type].text);
       b.addEventListener('click', () => flash(RULES[type].name + '：' + RULES[type].text, ''));
       li.appendChild(b);
       el.appendChild(li);
@@ -415,7 +420,7 @@
   }
   function startDaily() {
     mode = 'daily';
-    run = { ymd: todayJST(), index: 0, times: [], hints: 0 };
+    run = { ymd: todayJST(), index: 0, times: [], towns: [], hints: 0 };
     showPlay();
     startDailyTown();
   }
@@ -565,7 +570,7 @@
     clearTimeout(flashTimer);
     flashTimer = 0;
     refresh();
-    board.celebrate(path);
+    const drawing = board.celebrate(path);
     SND.win();
     if (puzzle.tiny) {
       setBar();
@@ -583,6 +588,7 @@
         postResult(
           '回覧板 Lv.' + level + '（' + puzzle.cols + '×' + puzzle.rows + 'の町）のまま\n' +
             (keepN + 1) + '町つづけて、全部の家に届けた',
+          () => root.KairanPhoto.ofTown(puzzle, path, ['Lv.' + level, keepN + 1 + '町め', fmtTime(clock.ms)]),
         );
         return setBar();
       }
@@ -592,14 +598,16 @@
         '回覧板 Lv.' + level + '（' + puzzle.cols + '×' + puzzle.rows + 'の町・' + puzzle.n + '軒）\n' +
           fmtTime(clock.ms) + 'で全部の家に届けた・' + (hints ? 'ヒント' + hints + '回' : 'ヒントなし') +
           (first && level > 1 ? '\nさいこう記録 Lv.' + best : ''),
+        () => root.KairanPhoto.ofTown(puzzle, path, ['Lv.' + level, puzzle.n + '軒を1本の線', fmtTime(clock.ms)]),
       );
     } else {
       run.times.push(clock.ms);
-      if (run.index === 2) finishDaily();
+      run.towns.push({ p: puzzle, path: path.slice() });
+      if (run.index === 2) finishDaily(drawing);
     }
     setBar();
   }
-  function finishDaily() {
+  function finishDaily(drawing) {
     const total = run.times.reduce((a, b) => a + b, 0);
     const prev = dailyLog[run.ymd];
     if (!prev) {
@@ -625,10 +633,11 @@
         fmtTime(total) + '・' + (run.hints ? 'ヒント' + run.hints + '回' : 'ヒントなし') + '\n' +
         run.times.map((t, i) => i + 1 + '丁目 ' + fmtTime(t)).join('／') + '\n' +
         (st >= 2 ? st + '日続けています' : '同じ町、あなたは何分で回れる？'),
+      () => root.KairanPhoto.ofDay(run.towns.map((t) => t.p), run.times.map(fmtClock), fmtTime(total)),
     );
     setTimeout(() => {
       if (screen === 'play' && mode === 'daily' && run && run.result && $('sheet').hidden) resultSheet();
-    }, 1500);
+    }, drawing + 1300);
   }
   function next() {
     if (!solved) return;
@@ -642,10 +651,11 @@
 
   // ---- 重ねて出すカード ----
   let sheetClose = null;
-  function openSheet(html, onClose) {
+  function openSheet(html, onClose, cls) {
     sheetClose = onClose || null;
     HAND.hide();
     $('card').innerHTML = html;
+    $('card').className = 'card' + (cls ? ' ' + cls : '');
     $('sheet').hidden = false;
     $('sheet').scrollTop = 0;
     const main = $('card').querySelector('.btn.primary');
@@ -668,33 +678,28 @@
   }
   function helpSheet() {
     openSheet(
-      '<h2>遊び方</h2>' +
-        '<ul class="rules">' +
-        '<li>' + B.icon('home') + '<div><b>自分の家から出発</b><span>黄色い丸が、いまいる家。となりの家へ指でなぞると道がのびます（タップ・矢印キーでも）。</span></div></li>' +
-        '<li>' + B.icon('house') + '<div><b>全部の家に1回ずつ</b><span>同じ家は2回通れません。全部の家に明かりがついたら、できあがり。</span></div></li>' +
-        '</ul>' +
-        '<p class="small">戻るときは、道を逆になぞるか、道の上の家をタップ。行き止まりになると、届けられない家がふるえて知らせます。</p>' +
-        '<p class="kicker" style="margin-top:14px">町内の決まり（少しずつ出てきます）</p>' +
-        '<ul class="rules">' + ruleRows(ORDER) + '</ul>' +
-        '<p class="keys">キーボード：矢印キー（WASD）進む・戻る／Z 1手もどす／R 最初から／H ヒント／Enter つぎへ／M 音／Esc タイトルへ</p>' +
+      '<h2>遊び方</h2><ul class="rules">' +
+        '<li>' + B.icon('board') + '<div><b>となりの家へ、なぞる</b><span>回覧板のある家から、線がのびます。</span></div></li>' +
+        '<li>' + B.icon('on') + '<div><b>全部の家に1回ずつ</b><span>同じ家は2回通れません。</span></div></li>' +
+        '<li class="plain"><div><b>戻るとき</b><span>線を逆になぞるか、線の上の家をタップ。もう行けない家ができると、ふるえて知らせます。</span></div></li>' +
+        '</ul><h3>町内の決まり</h3><ul class="rules two">' + ruleRows(ORDER) + '</ul>' +
+        '<p class="keys">キーボード：矢印 進む・戻る／Z 1手もどす／R 最初から／H ヒント／Enter つぎへ／M 音／Esc タイトルへ</p>' +
         '<div class="actions"><button class="btn primary" type="button" data-act="close">とじる</button></div>',
     );
   }
+  /** 今日の結果: 町内を回ってもどってきた回覧板。判をおす欄に、1丁目ずつ済の判がならぶ。 */
   function resultSheet() {
     const r = run.result;
-    const md = run.ymd.slice(5).replace('-', '/').replace(/^0/, '');
-    const hintTxt = run.hints ? 'ヒント' + run.hints + '回' : 'ヒントなし';
+    const md = Number(run.ymd.slice(5, 7)) + '月' + Number(run.ymd.slice(8)) + '日';
     openSheet(
-      '<p class="kicker center">今日の3町内（' + md + '）</p>' +
-        '<h2 class="center">全部の町に届けました</h2>' +
-        '<div class="total"><b>' + fmtTime(r.total) + '</b><span>' + hintTxt + '</span></div>' +
-        '<div class="times">' + run.times.map((t, i) => '<div>' + (i + 1) + '丁目<b>' + fmtClock(t) + '</b></div>').join('') + '</div>' +
-        (r.prev ? '<p class="small center">今日の記録は、最初の1回（' + fmtTime(r.prev.ms) + '）のままです。</p>' : '') +
-        (r.cmp ? '<p class="center">' + r.cmp + '</p>' : '') +
-        '<p class="streak">' + streakLine(r.st) + '</p>' +
-        '<p class="small center">あしたの問題は0時にかわります</p>' +
+      '<div class="kairan"><i class="kclip" aria-hidden="true"></i><p class="kdate">' + md + '</p><h2>回覧</h2><ol>' +
+        run.times.map((t, i) => '<li>' + B.thumb(run.towns[i].p, run.towns[i].path) + '<b>' + (i + 1) + '丁目</b><span class="ktime">' + fmtClock(t) + '</span><i class="hanko" style="--k:' + i + '" aria-label="済">済</i></li>').join('') +
+        '</ol><p class="ktotal"><span>ぜんぶで</span><b>' + fmtTime(r.total) + '</b></p></div>' +
+        '<p>' + (run.hints ? 'ヒント' + run.hints + '回' : 'ヒントなし') + (r.cmp ? '。' + r.cmp : '') + '。' + (r.prev ? '今日の記録は、最初の1回（' + fmtTime(r.prev.ms) + '）のままです。' : streakLine(r.st) + '。') + '<br>あしたの町は0時にかわります。</p>' +
         '<div class="actions"><button class="btn" type="button" data-act="title">タイトルへ</button>' +
         '<button class="btn primary" type="button" data-act="endless">どんどん遊ぶ</button></div>',
+      null,
+      'result',
     );
   }
   $('sheet').addEventListener('click', (e) => {

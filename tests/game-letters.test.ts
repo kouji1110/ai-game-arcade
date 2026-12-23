@@ -15,6 +15,6 @@ describe.each(GAME_LETTERS)('$file.woff2 of $slug', (cut) => {
 
   it('is small, and has its licence beside it', () => {
     expect(statSync(join(dir, `${cut.file}.woff2`)).size).toBeLessThan(41 * 1024);
-    expect(existsSync(join(dir, `${cut.file}-LICENSE.txt`))).toBe(true);
+    expect(existsSync(join(dir, `${cut.licence ?? cut.file}-LICENSE.txt`))).toBe(true);
   });
 });
