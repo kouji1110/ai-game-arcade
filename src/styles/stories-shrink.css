@@ -1,0 +1,116 @@
+/* 読むたびに、1行なくなる話: short lines with air between them, and the button that reads them again. */
+.story-body.is-shrink {
+  min-height: 9.5em;
+  font-size: calc(clamp(1.2rem, 1.05rem + 0.8vw, 1.5rem) * var(--story-scale, 1));
+  transition: opacity 0.35s;
+}
+
+.story-body.is-shrink p {
+  margin: 0 0 0.75em;
+  text-indent: 0;
+}
+
+.story-body.is-shrink p[hidden] {
+  display: none;
+}
+
+.story-body.is-shrink.is-out {
+  opacity: 0;
+}
+
+.story-body.is-shrink p.is-gone {
+  width: fit-content;
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.shrink {
+  max-width: var(--read-col);
+  margin: 20px auto 0;
+  text-align: center;
+}
+
+.shrink-count {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.shrink-count .num {
+  font-size: var(--fs-xl);
+  color: var(--text);
+}
+
+.shrink-act {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.shrink-all {
+  margin-top: 28px;
+  text-align: left;
+}
+
+.shrink-all summary {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 20px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.shrink-all ol {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: reading;
+}
+
+.shrink-all li {
+  position: relative;
+  padding: 14px 0 14px 64px;
+  counter-increment: reading;
+}
+
+.shrink-all li::before {
+  content: counter(reading);
+  position: absolute;
+  left: 8px;
+  top: 10px;
+  font: 800 var(--fs-xl) / 1.2 var(--display);
+}
+
+.shrink-all li p {
+  margin: 0;
+}
+
+.shrink-lost {
+  color: var(--muted);
+  font-family: var(--mincho);
+}
+
+.shrink-lost[data-shrink-lost] {
+  text-decoration: line-through;
+}
+
+.shrink-note {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+/* The one line that is left. */
+.paper.is-last .story-body.is-shrink {
+  display: grid;
+  place-content: center;
+  font-size: calc(clamp(1.7rem, 1.3rem + 2vw, 2.4rem) * var(--story-scale, 1));
+}
+
+.paper.is-last .story-body.is-shrink p {
+  margin: 0;
+}

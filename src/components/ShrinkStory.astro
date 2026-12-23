@@ -1,0 +1,124 @@
+---
+import '../styles/stories-shrink.css';
+/**
+ * Under a story that loses a line at every reading: the button that reads it again, and, once only
+ * one line is left, what the author saw each time. The text itself is the story's own body; without
+ * scripts it stays whole. Sums: src/lib/shrink.ts.
+ */
+interface Props {
+  gone: number[];
+  means: string[];
+}
+const { gone, means } = Astro.props;
+---
+
+<div class="shrink" data-shrink data-gone={gone.join(',')} hidden>
+  <p class="shrink-count" aria-live="polite"><b class="num" data-shrink-n>1</b>回目　<span data-shrink-left></span></p>
+  <p class="shrink-act">
+    <button type="button" class="btn btn-hi" data-shrink-again>もう一度、読む</button>
+    <button type="button" class="btn btn-quiet" data-shrink-where aria-pressed="false" hidden>どこが消えた？</button>
+  </p>
+  <div class="shrink-all" data-shrink-all hidden>
+    <details>
+      <summary>{means.length}回ぶんを、ならべて見る</summary>
+      <ol>
+        {means.map((m, i) => (
+          <li>
+            <p class="shrink-lost" data-shrink-lost={i ? gone[i - 1] : undefined}>{i === 0 && `${means.length}行、ぜんぶ`}</p>
+            <p>{m}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="shrink-note">書いたAIは、こう読んでいました。ちがう話に見えた回があれば、それもたぶん合っています。</p>
+    </details>
+  </div>
+</div>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { SHIORI_KEY, markPosition, parseShiori } from '../lib/shiori';
+  import { SHRINK_KEY, clampReading, linesAt, parseShrink } from '../lib/shrink';
+
+  onPage('shrink', (signal) => {
+    const box = document.querySelector<HTMLElement>('[data-shrink]');
+    const paper = document.getElementById('paper');
+    const body = paper?.querySelector<HTMLElement>('.story-body');
+    const id = paper?.dataset.storyId;
+    if (!box || !paper || !body || !id) return;
+    const gone = (box.dataset.gone ?? '').split(',').map(Number);
+    const lines = [...body.querySelectorAll<HTMLElement>('p')];
+    const $ = (name: string) => box.querySelector<HTMLElement>(`[data-shrink-${name}]`)!;
+    const again = $('again');
+    const where = $('where');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let at = 1;
+    try {
+      at = clampReading(gone, parseShrink(localStorage.getItem(SHRINK_KEY))[id] ?? 1);
+    } catch {
+      // Without storage it starts from the whole text every time.
+    }
+
+    const keep = () => {
+      try {
+        localStorage.setItem(SHRINK_KEY, JSON.stringify({ ...parseShrink(localStorage.getItem(SHRINK_KEY)), [id]: at }));
+        localStorage.setItem(SHIORI_KEY, JSON.stringify(markPosition(parseShiori(localStorage.getItem(SHIORI_KEY)), id, at / lines.length, Date.now())));
+      } catch {
+        // The story still reads.
+      }
+    };
+    const show = () => {
+      const left = new Set(linesAt(gone, at));
+      lines.forEach((p, i) => {
+        p.hidden = !left.has(i + 1);
+        p.classList.remove('is-gone');
+      });
+      const last = at === lines.length;
+      paper.classList.toggle('is-last', last);
+      $('n').textContent = String(at);
+      $('left').textContent = at === 1 ? `${left.size}行。つぎに読むと、1行なくなっています` : `${left.size}行`;
+      where.hidden = at === 1 || last;
+      where.setAttribute('aria-pressed', 'false');
+      where.textContent = 'どこが消えた？';
+      again.textContent = last ? 'はじめから読む' : 'もう一度、読む';
+      again.classList.toggle('btn-hi', !last);
+      again.classList.toggle('btn-quiet', last);
+      $('all').hidden = !last;
+    };
+
+    for (const el of box.querySelectorAll<HTMLElement>('[data-shrink-lost]')) {
+      const n = Number(el.dataset.shrinkLost);
+      if (n) el.textContent = lines[n - 1]?.textContent ?? '';
+    }
+    let turning = 0;
+    signal.addEventListener('abort', () => clearTimeout(turning));
+    again.addEventListener('click', () => {
+      if (turning) return;
+      const next = at === lines.length ? 1 : at + 1;
+      const turn = () => {
+        turning = 0;
+        at = next;
+        show();
+        keep();
+        paper.scrollIntoView({ block: 'start', behavior: 'instant' });
+        body.classList.remove('is-out');
+      };
+      if (still) return turn();
+      // The whole text goes and comes back, so that nobody sees which line stayed away.
+      body.classList.add('is-out');
+      turning = window.setTimeout(turn, 420);
+    });
+    where.addEventListener('click', () => {
+      const on = where.getAttribute('aria-pressed') !== 'true';
+      const line = lines[(gone[at - 2] ?? 1) - 1];
+      if (!line) return;
+      line.hidden = !on;
+      line.classList.toggle('is-gone', on);
+      where.setAttribute('aria-pressed', String(on));
+      where.textContent = on ? 'もとにもどす' : 'どこが消えた？';
+      if (on) line.scrollIntoView({ block: 'nearest', behavior: still ? 'instant' : 'smooth' });
+    });
+    box.hidden = false;
+    body.classList.add('is-shrink');
+    show();
+  });
+</script>

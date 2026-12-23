@@ -21,7 +21,7 @@ describe('いま、何分ありますか', () => {
         expect(text).not.toMatch(/^draft: true/m);
         // Two stories are told in tables of sound captions and network names, which are not counted as text.
         if (/^pictures:/m.test(text)) expect(min, ref).toBeLessThanOrEqual(5);
-        else if (!text.includes('<ol class="cap"') && !text.includes('class="ssid"')) expect(Math.abs(readingMinutes(countChars(text)) - min), ref).toBeLessThanOrEqual(1);
+        else if (!text.includes('<ol class="cap"') && !text.includes('class="ssid"') && !text.includes('\nshrink:')) expect(Math.abs(readingMinutes(countChars(text)) - min), ref).toBeLessThanOrEqual(1);
       } else if (kind === 'film') expect(slug === 'hayaokuri' || slug in FILMS, ref).toBe(true);
       else if (kind === 'uso') expect(USO_CASES.some((c) => c.slug === slug && !c.draft), ref).toBe(true);
       else if (kind === 'tool') expect(publishedTools().some((t) => t.slug === slug), ref).toBe(true);

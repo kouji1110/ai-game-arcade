@@ -46,7 +46,7 @@ describe('町ができるまで', () => {
       const marked = [...base.matchAll(/data-b="([^"]+)"/g)].flatMap((m) => m[1].split(' '));
       expect(new Set(marked), d.id).toEqual(new Set(d.places.map((p) => p.ref)));
       for (const art of [base, lights]) expect(art.match(/<g[ >]/g)?.length, d.id).toBe(art.match(/<\/g>/g)?.length);
-      expect(lotsOf(d.places).match(/data-lot/g)).toHaveLength(d.places.length - ({ kawa: 2, umi: 3 }[d.id] ?? 0));
+      expect(lotsOf(d.places).match(/data-lot/g)).toHaveLength(d.places.length - ({ kawa: 2, umi: 4 }[d.id] ?? 0));
     }
   });
 });

@@ -1,0 +1,43 @@
+<!-- 読むたびに、1行なくなる話: 文章の行は、鳥かごの棒だった。1本くわえて、インコが出ていくところ -->
+<style>
+body{background:#6b3fb0}
+svg{position:absolute;inset:0}
+</style>
+<svg width="600" height="900" viewBox="0 0 600 900">
+  <defs>
+    <filter id="r"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+    <pattern id="d" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><circle cx="4.5" cy="4.5" r="1.5" fill="#54309a"/></pattern>
+  </defs>
+  <path d="M0 0h600v900H0z" fill="url(#d)"/>
+  <!-- かご -->
+  <g filter="url(#r)" fill="none" stroke="#fbf3e0" stroke-width="15" stroke-linecap="round">
+    <circle cx="300" cy="42" r="25" stroke-width="13"/>
+    <path d="M300 74C150 84 92 170 92 262M300 74C450 84 508 170 508 262"/>
+    <path d="M300 74v170"/>
+    <path d="M44 276h512" stroke-width="20"/><path d="M30 836h540" stroke-width="40"/>
+    <path d="M300 292v34M330 796v22"/>
+  </g>
+  <!-- 棒 = 行 -->
+  <g filter="url(#r)" font-family="'Dela Gothic One'" fill="#fbf3e0" text-anchor="middle" font-size="104">
+    <g transform="translate(508 0)"><text y="386">読</text><text y="488">む</text><text y="590">た</text><text y="692">び</text><text y="794">に</text></g>
+    <g transform="translate(92 0)"><text y="386">な</text><text y="488">く</text><text y="590">な</text><text y="692">る</text><text y="794">話</text></g>
+  </g>
+  <!-- インコ -->
+  <g filter="url(#r)" transform="translate(6 62)">
+    <path d="M192 610C180 670 168 740 150 822l28 12c26-62 54-140 68-216z" fill="#1c8f6a"/>
+    <path d="M212 640c0 60-6 120-18 190l22 2c20-60 34-128 38-192z" fill="#126b50"/>
+    <path d="M252 344c66-6 98 40 88 96 34 58 26 164-42 230-42 36-92 20-108-20-22-62-18-146 2-202-8-54 12-98 60-104z" fill="#c9e43b"/>
+    <path d="M338 470c20 56 10 134-40 190-20 18-40 24-58 22 60-40 98-130 98-212z" fill="#a9cf2a"/>
+    <path d="M186 462c-34 60-36 152 2 226 46-14 88-80 90-148 0-48-48-92-92-78z" fill="#1c8f6a"/>
+    <g fill="none" stroke="#c9e43b" stroke-width="8" stroke-linecap="round"><path d="M190 506q14 12 30 2q12 12 28-2M182 548q16 13 34 2q14 12 34-3M182 592q14 12 30 2q13 10 32-4M188 636q12 9 26 0"/></g>
+    <path d="M188 446c-10-54 12-98 64-102 54-4 90 28 92 72-6 22-20 34-34 40-14 12-26 4-38 8-12 10-24 0-38 2-18 6-34-2-46-20z" fill="#ffe14a"/>
+    <path d="M206 376q18-4 26-18M196 400q26-2 42-22M192 424q30 0 50-22M200 446q26 0 44-18" fill="none" stroke="#2a1a4a" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="294" cy="390" r="15" fill="#fff"/><circle cx="296" cy="390" r="11" fill="#2a1a4a"/><circle cx="300" cy="386" r="3.6" fill="#fff"/>
+    <path d="M268 428q14 14 32 6 2 24-14 26-18-2-18-32z" fill="#3a63d8"/><g fill="#2a1a4a"><circle cx="312" cy="450" r="6"/><circle cx="254" cy="450" r="6"/></g>
+    <path d="M330 378q10-8 18 4l-4 14-18-4z" fill="#7fa0ff"/>
+    <g stroke="#e98aa0" stroke-linecap="round" fill="none"><path d="M248 684l-2 56M288 672l8 68" stroke-width="13"/><path d="M222 752q12-14 24-10 14-2 26 12M274 752q10-14 22-10 16-2 30 12" stroke-width="13"/></g>
+  </g>
+  <!-- くわえた1行 -->
+  <g filter="url(#r)" transform="translate(6 62) rotate(8 390 470)" font-family="'Dela Gothic One'" fill="#fbf3e0" text-anchor="middle" font-size="112"><text x="392" y="462">一</text><text x="392" y="572">行</text></g>
+  <g transform="translate(8 62)"><path d="M328 392c30 0 46 16 40 50-12 2-20-4-24-12-10 0-18-6-20-14z" fill="#ff8d6b"/><path d="M326 424c10 2 16 6 18 14-8 6-18 2-22-4z" fill="#d9603f"/></g>
+</svg>

@@ -945,6 +945,14 @@ const DRAW: Record<string, () => void> = {
     const signs = words(1074, 122, '質', 16, '#ffffff') + words(1093, 134, '薬', 14, '#ffffff') + rect(1070, 130, 8, 3, '#ffffff') + rect(1070, 138, 8, 3, '#ffffff');
     put(signs); lights.push(signs);
     put(`<ellipse cx="1082" cy="212" rx="50" ry="9" fill="#5b7d94"/>` + rect(1066, 206, 12, 10, '#ff9f3f99', 3) + rect(1086, 206, 10, 9, '#3fc4b899', 3)); lights.push(rect(1066, 206, 12, 10, '#ffa94dcc', 3) + rect(1086, 206, 10, 9, '#54e0d2cc', 3));
+    // 鳥かごの岩: 棒が1本ない。インコは、もう外にいる
+    at('story:yomu-tabi-ni-ichigyou');
+    const kago = (svg: string) => `<g transform="translate(-41)">${svg}</g>`;
+    put(kago(`<ellipse cx="1394" cy="466" rx="44" ry="8" fill="#dfeef4"/>` + path('M1352 464L1366 444 1424 442 1436 464Z', '#8d8a84') + path('M1366 444L1424 442 1418 450 1372 452Z', '#a9a59d')));
+    put(kago(rect(1362, 438, 62, 8, '#6b3fb0', 3) + line('M1366 438V378M1378 438V362M1408 438V362M1420 438V378', '#6b3fb0', 4) + line('M1366 380C1366 344 1420 344 1420 380M1366 392H1420M1393 354V340', '#6b3fb0', 5) + circ(1393, 335, 6, '#6b3fb0') + circ(1393, 335, 2.5, '#dfeef4')));
+    const inko = path('M1398 428C1386 424 1386 398 1398 394 1410 392 1414 402 1410 414 1408 424 1404 428 1398 428Z', '#6fbf3a') + path('M1392 424L1386 446 1394 446 1400 428Z', '#1c8f6a') + circ(1402, 398, 8, '#ffe14a') + path('M1409 396l7 3-7 5Z', '#ff8d6b') + circ(1404, 396, 1.8, INK);
+    put(kago(`<g transform="translate(38 -54)">${inko}</g>` + line('M1420 378h24', '#6b3fb0', 4)));
+    lights.push(kago(circ(1393, 418, 7, GLOW) + circ(1393, 418, 16, '#ffd45c55')));
     // みかんの売店: お金は缶へ。だれもいない
     at('art:kotatsu-no-mikan');
     shade(1320, 196, 124);
@@ -953,9 +961,10 @@ const DRAW: Record<string, () => void> = {
     put(rect(1276, 172, 58, 18, '#fffaf0', 2) + words(1305, 186, '100円', 13, INK) + rect(1346, 172, 18, 20, '#8b94a0', 3) + rect(1350, 175, 10, 3, INK, 1)); lights.push(rect(1262, 128, 116, 38, '#ffd45c55', 3));
     // 灯台: 岩の上。沖を、朝から見ている
     at('art:oki-no-asa');
-    put(path('M1118 448Q1130 420 1160 424 1186 404 1216 420 1250 416 1262 446 1190 462 1118 448Z', '#8b8a86') + line('M1138 440q24-12 50-6t52-4', '#a9a8a2', 4));
-    put(path('M1172 428L1179 322H1201L1208 428Z', '#ffffff') + path('M1175.500 376h29l1.600 24h-32.200Z', '#d9483b') + path('M1178.200 336h23.600l1.200 18h-26Z', '#d9483b') + rect(1172, 314, 36, 9, '#3f4654', 2) + rect(1180, 292, 20, 22, '#bfe0ee', 2) + path('M1176 293q14-18 28 0Z', '#d9483b') + rect(1184, 408, 12, 20, '#5b4030', 4));
-    lights.push(path('M1190 303L1400 262V344Z', '#ffe9a540') + path('M1190 303L980 262V344Z', '#ffe9a526') + circ(1190, 303, 11, '#fff3c0'));
+    const toudai = (svg: string) => `<g transform="translate(-44)">${svg}</g>`;
+    put(toudai(path('M1118 448Q1130 420 1160 424 1186 404 1216 420 1250 416 1262 446 1190 462 1118 448Z', '#8b8a86') + line('M1138 440q24-12 50-6t52-4', '#a9a8a2', 4)));
+    put(toudai(path('M1172 428L1179 322H1201L1208 428Z', '#ffffff') + path('M1175.500 376h29l1.600 24h-32.200Z', '#d9483b') + path('M1178.200 336h23.600l1.200 18h-26Z', '#d9483b') + rect(1172, 314, 36, 9, '#3f4654', 2) + rect(1180, 292, 20, 22, '#bfe0ee', 2) + path('M1176 293q14-18 28 0Z', '#d9483b') + rect(1184, 408, 12, 20, '#5b4030', 4)));
+    lights.push(toudai(path('M1190 303L1400 262V344Z', '#ffe9a540') + path('M1190 303L980 262V344Z', '#ffe9a526') + circ(1190, 303, 11, '#fff3c0')));
     at();
     // 波と、かもめ
     for (const [x, y] of [[560, 496], [790, 478], [930, 508], [1040, 470], [1330, 490], [1400, 520]] as const) put(line(`M${x} ${y}q9-8 18 0t18 0`, '#b9dcea', 3));
@@ -997,7 +1006,7 @@ export function housesOf(id: string): Map<string, Art> {
   return new Map([...cut(base)].map(([ref, art]) => [ref, { base: art, lights: glow.get(ref) ?? '' }]));
 }
 
-const ON_WATER = new Set(['uso:bucho', 'art:mumeito-sokuryozu', 'game:ichiman-nen', 'game:ki-no-tonari', 'art:oki-no-asa']);
+const ON_WATER = new Set(['uso:bucho', 'art:mumeito-sokuryozu', 'game:ichiman-nen', 'game:ki-no-tonari', 'art:oki-no-asa', 'story:yomu-tabi-ni-ichigyou']);
 /** Empty plots, one for each place on land: four stakes and a rope. For /machi/dekiru-made/. */
 export const lotsOf = (places: readonly { ref: string; x: number; y: number }[]): string =>
   places

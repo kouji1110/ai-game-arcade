@@ -179,7 +179,8 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'art:asa-no-mizu', spot: '窓ぎわの喫茶店', x: TILE.w + 118, y: UP },
       { ref: 'art:ameagari-nijuniji', spot: '雨あがりの小路', x: TILE.w + 362, y: UP },
       { ref: 'art:kotatsu-no-mikan', spot: 'みかんの売店', x: TILE.w + 600, y: UP },
-      { ref: 'art:oki-no-asa', spot: '灯台', x: TILE.w + 470, y: LOW - 8 },
+      { ref: 'art:oki-no-asa', spot: '灯台', x: TILE.w + 426, y: LOW - 8 },
+      { ref: 'story:yomu-tabi-ni-ichigyou', spot: '鳥かごの岩', x: TILE.w + 632, y: LOW, label: '1行なくなる話' },
     ],
   },
 ];

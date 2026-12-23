@@ -6,6 +6,7 @@ import { endMark, otherReads, publishedStories, nextEpisodeNote, seriesNeighbors
 import ShelfMarks from '../../components/ShelfMarks.astro';
 import { storiesPath, storyOgPath, storyPath, storyPicturePath } from '../../lib/paths';
 import MachiHere from '../../components/MachiHere.astro';
+import ShrinkStory from '../../components/ShrinkStory.astro';
 import { needsFirstIndent } from '../../lib/story-indent';
 import { BANDS, bandRange } from '../../lib/hourly';
 import { pic } from '../../lib/pic';
@@ -21,7 +22,7 @@ interface Props {
 }
 
 const { story, all } = Astro.props;
-const { title, description, genre, publishedAt, aiTools, series, episode, undecided, decided, afterword, nextAt, hourly, pictures } = story.data;
+const { title, description, genre, publishedAt, aiTools, series, episode, undecided, decided, afterword, nextAt, hourly, pictures, shrink } = story.data;
 const nextNote = nextAt ? nextEpisodeNote(nextAt, new Date(), `第${(episode ?? 1) + 1}話`) : undefined;
 const { Content } = await render(story);
 const base = import.meta.env.BASE_URL;
@@ -75,7 +76,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     )
   }
 
-  <article class:list={['paper', { 'is-pictures': pictures }]} id="paper" data-story-id={story.id} data-hourly={hourly ? '' : undefined}>
+  <article class:list={['paper', { 'is-pictures': pictures }]} id="paper" data-story-id={story.id} data-hourly={hourly ? '' : undefined} data-own-place={shrink ? '' : undefined}>
     <div class="paper-scroll" id="paper-scroll">
       <header class="story-head">
         <p class="story-genre">
@@ -116,9 +117,10 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
           <Content />
         </div>
       )}
-      <p class="story-end"><span>{endMark(story.data)}</span></p>
+      {!shrink && <p class="story-end"><span>{endMark(story.data)}</span></p>}
     </div>
   </article>
+  {shrink && <ShrinkStory {...shrink} />}
 
   {
     next ? (
@@ -394,7 +396,8 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     requestAnimationFrame(() => requestAnimationFrame(() => pictures || paper.classList.add('is-ready')));
 
     // ---- しおり: remember how far this story has been read ----
-    const storyId = paper?.dataset.storyId;
+    // A story that keeps its own place (which reading, not how far down) has no use for the bookmark.
+    const storyId = 'ownPlace' in paper.dataset ? undefined : paper.dataset.storyId;
     const readShiori = () => {
       try {
         return parseShiori(localStorage.getItem(SHIORI_KEY));

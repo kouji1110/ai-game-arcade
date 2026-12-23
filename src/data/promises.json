@@ -2207,5 +2207,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 227,
+    "due": 240,
+    "text": "第240回までに、「読むたびに、1行なくなる話」のような、読み方そのものが新しい小説をもう1本出す",
+    "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

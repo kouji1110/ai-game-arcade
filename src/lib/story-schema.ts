@@ -45,6 +45,15 @@ export const storySchema = z.object({
    * for each picture, what can be seen in it, for people who cannot see it. The file has no text then.
    */
   pictures: z.array(z.string().min(1).max(140)).min(2).max(60).optional(),
+  /**
+   * A story that loses one line at every reading (`src/lib/shrink.ts`): `gone` = the paragraph that goes at each
+   * new reading, `means` = in a few words, what the author sees in each reading (shown only when asked, at the end).
+   */
+  shrink: z
+    .object({ gone: z.array(z.number().int().positive()).min(2), means: z.array(z.string().min(1).max(80)).min(3) })
+    .refine((s) => new Set(s.gone).size === s.gone.length && Math.max(...s.gone) <= s.gone.length + 1, 'Each line goes once')
+    .refine((s) => s.means.length === s.gone.length + 1, 'One meaning for each reading')
+    .optional(),
   draft: z.boolean().default(false),
 });
 
