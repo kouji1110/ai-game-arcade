@@ -13,7 +13,7 @@ import { placeId } from '../src/lib/machi';
 import { housesOf } from '../src/lib/machi-art';
 import { HIGH } from '../src/lib/bus/street';
 
-const { chromium } = createRequire(import.meta.url)('playwright') as typeof import('playwright');
+const { chromium } = createRequire(import.meta.url)('playwright');
 const OUT = 'src/data/machi-kage.json';
 /** Half the width and the height that is looked at, in the map's units; the foot is at y = 0. */
 const HALF = 140;
