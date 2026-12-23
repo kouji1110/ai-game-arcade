@@ -165,3 +165,10 @@ button.tile:enabled:active { transform: translateY(3px); box-shadow: 0 1px 0 #cf
 
 /* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
 body { word-break: auto-phrase; --ph: 1; }
+
+/* A small phone with the browser's bars open: the last row of the first screen stays on it. */
+@media (max-height: 540px) and (orientation: portrait) {
+  [data-screen='title'] #title { padding: 10px 20px; gap: 6px; }
+  #title .t-menu { gap: 6px; }
+  #title .btn { padding-block: 6px; }
+}
