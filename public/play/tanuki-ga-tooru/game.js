@@ -101,6 +101,12 @@ function open(next) {
   }
   begin();
 }
+/** 遊び方は、名前の形が新しくなる問題で、1行ずつ言う（例に出す動物は、その問題の答えではないもの）。 */
+const LESSONS = {
+  0: '名前が、そのまま文です。「くわがた」が通ると、「くわ」が「た」に。では「うめ」にできるのは？',
+  6: '動物の下の小さな字が、その動物のすることです。どれが通れば「わし」になる？',
+  7: '「が」をはぶいた名前もいます。「いか」なら、「い」が「か」に。では「いくら」にできるのは？',
+};
 function begin() {
   line = [];
   hinted = 0;
@@ -115,7 +121,8 @@ function begin() {
   $('hint').textContent = free ? 'できた' : 'ヒント';
   $('where').textContent = mode.kind === 'daily' ? `今日の1問 ${Number(day.slice(5, 7))}/${Number(day.slice(8))}` : free ? '名前を通す' : `${mode.n + 1}問目・${CHAPTERS[chapterOf(mode.n)].name}`;
   if (free) refill();
-  say(free ? '動物を押すと、上のことばを通ります' : mode.kind === 'stage' && game.steps === 1 ? `どの動物が通れば「${game.goal}」になる？` : `「${game.word}」を「${game.goal}」に。${game.steps}ひき通ります`);
+  const lesson = mode.kind === 'stage' && !save.solved.includes(mode.n) && LESSONS[mode.n];
+  say(lesson ? lesson : free ? '動物を押すと、上のことばを通ります' : mode.kind === 'stage' && game.steps === 1 ? `どの動物が通れば「${game.goal}」になる？` : `「${game.word}」を「${game.goal}」に。${game.steps}ひき通ります`);
   draw();
 }
 const chapterOf = (n) => {
@@ -393,13 +400,9 @@ function title() {
   $('dailyNote').textContent = save.daily.includes(ymd()) ? '今日は済み' : `「${DAILY[dailyIndex(ymd(), DAILY.length)][0]}」を、何に？`;
   $('bookCount').textContent = `${save.met.length}/${ANIMALS.length}`;
 }
-/** はじめて遊ぶ前に1回だけ、遊び方を出す。 */
 function start(what) {
   open(what);
-  if (save.rules) return;
   save.rules = 3;
-  keep();
-  rules();
 }
 
 $('go').addEventListener('click', () => start({ kind: 'stage', n: firstOpen() }));
