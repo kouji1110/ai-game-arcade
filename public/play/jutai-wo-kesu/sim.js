@@ -6,6 +6,8 @@
  * they brake a little too hard when they see brake lights, and after a full stop they need a
  * moment to notice that they may go. Those two make a small slowdown grow as it travels back.
  */
+import { STAND } from './wave.js';
+
 export const DT = 1 / 30;
 export const CAR = 5;
 export const FRONT = 7;
@@ -24,7 +26,7 @@ export function rng(seed) {
   return () => (s = (s * 48271) % 2147483647) / 2147483647;
 }
 
-/** Seconds between two entries of run.log. */
+/** Seconds between two entries of run.stopLog. */
 export const LOG = 0.5;
 
 /** What a driver wants to do now, m/s². `top` is the speed limit of the road. */
@@ -52,7 +54,6 @@ export function createRun(stage) {
       seen: [],
       k: 0,
       stopped: false,
-      stops: 0,
       brake: 0,
       at: 0,
       no: i - FRONT,
@@ -112,9 +113,12 @@ export function step(run, pedal) {
     if (nv < 0.25 && !c.stopped) {
       c.stopped = true;
       c.wait = 0;
-      c.stops++;
-      if (i > run.me) run.stops++;
     } else if (nv > 2) c.stopped = false;
+    // Cars, not stops: the same one twice is one.
+    if (i > run.me && nv < STAND && !c.stood) {
+      c.stood = true;
+      run.stops++;
+    }
     if (!c.at && c.x >= stage.goal) {
       c.at = run.t;
       if (i >= run.me) run.arrived++;
@@ -122,12 +126,15 @@ export function step(run, pedal) {
     }
   }
   merge(run);
-  if (run.log && run.t >= run.log.length * LOG) {
-    run.log.push(cars.map((c) => [c.no, c.x, c.v]));
-    run.stopLog.push(run.stops);
-  }
+  if (run.stopLog && run.t >= run.stopLog.length * LOG) run.stopLog.push(run.stops);
   return run;
 }
+
+/**
+ * Let go, the car rolls on at this speed, as a car in gear does (m/s). Without it a careful driver came nearly to a
+ * stop with 60 m of free road ahead and made the jam behind: keeping the needle in the yellow lost on every road.
+ */
+const ROLL = 4;
 
 /** The player's car. It brakes by itself when it is too close: safe, but the brake lights come on. */
 function mine(run, c, v, lv, gap, pedal) {
@@ -146,8 +153,11 @@ function mine(run, c, v, lv, gap, pedal) {
     if (pedal) run.push += DT;
     return -Math.max(1.8, need * 1.3);
   }
+  // The brakes cool down again, but slower than they get hot.
+  run.push = Math.max(0, run.push - DT * COOL);
   if (pedal) return v >= VMAX ? 0 : 2.1 * (1 - (v / (VMAX + 1.5)) ** 3);
-  return v < 0.4 ? -0.4 : -(0.55 + v * 0.045);
+  const roll = Math.max(0, Math.min(ROLL, lv + (gap - 6) * 0.4));
+  return v > roll ? -(0.55 + v * 0.045) : Math.min(0.6, (roll - v) * 2);
 }
 
 /** Leave too much room for too long and somebody from the side road takes it. */
@@ -161,7 +171,7 @@ function merge(run) {
   run.wide = 0;
   run.joined++;
   const v = Math.min(me.v + 1, front.v);
-  run.cars.splice(run.me, 0, { ...front, x: me.x + gap * 0.42 + CAR, v, a: 0, seen: [], k: 0, at: 0, stops: 0, stopped: false, wait: 0, head: HEAD, lag: 1.2, no: -99 - run.joined });
+  run.cars.splice(run.me, 0, { ...front, x: me.x + gap * 0.42 + CAR, v, a: 0, seen: [], k: 0, at: 0, stopped: false, wait: 0, head: HEAD, lag: 1.2, no: -99 - run.joined });
   run.me++;
   run.events.push({ type: 'join' });
 }
@@ -186,11 +196,12 @@ export function coach(run, was) {
 export const done = (run) => run.cars.every((c) => c.at);
 
 /**
- * Seconds a run may spend with the pedal down while the car is braking by itself. Without this,
- * one long wait at the start and then holding the pedal to the end cleared most roads (20 to 35 s
- * of it, where somebody who looks ahead has none).
+ * Seconds of pushing the pedal against the brake until the brakes are burnt, as happens on a long pass.
+ * Without this, one long wait at the start and then holding the pedal to the end cleared most roads (20 to 35 s
+ * of it, where somebody who looks ahead has none). It is seen: the wheels smoke, and the seconds left stand there.
  */
 export const PUSH = 6;
+const COOL = 0.25;
 
 /** The same evening with an ordinary driver in the player's place. */
 export function ordinary(stage, run = createRun(stage)) {
