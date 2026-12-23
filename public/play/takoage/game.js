@@ -136,7 +136,7 @@ function begin() {
   sampleInk();
   spell();
   setPhase((!save.met && n === 0) || KIDS ? 'model' : 'trace');
-  if (phase === 'model') say(KIDS ? 'ゆびで、うえと したに うごかしてね' : '上下は、指。横は、風が決める');
+  if (phase === 'model') say(KIDS ? 'ゆびで、うえと したに うごかしてね' : '上と下は指で。横は風が決める');
   else say('');
   cueSound = 0;
 }
@@ -461,7 +461,7 @@ function stage() {
 function toReady() {
   setPhase('ready');
   if (KIDS) say('さわって、うえと したに');
-  else if (n === 0 && !day(D.i).tries && D.i === 0) say('さわると飛びだす。指を、上下に動かす');
+  else if (n === 0 && !day(D.i).tries && D.i === 0) say('さわると飛びだす。指を上と下に動かす');
   else if (n === 1 && !day(D.i).tries && D.i === 0) say('白い風は右へ、青い風は左へ');
   else if (D.fade && n === 0) say('お手本は、飛びだすと消える');
 }
@@ -889,8 +889,8 @@ function sheet(html, cls = '') {
 function help() {
   sheet(`<h2 id="cardTitle">遊び方</h2>
     <canvas id="how" width="680" height="300" aria-hidden="true"></canvas>
-    <p class="note">指を上下に動かすと、凧も上下します。横には動かせません。<b>白い風は右へ、青い風は左へ</b>。高さをえらんで、風にのせて字を書きます。</p>
-    <p class="note">書いた字は、ぜんぶ合わさって、1つの絵になります。5つ書くと、風が強くなります。</p>
+    <p class="note">指を上と下に動かすと、たこも動きます。横には動かせません。<b>白い風は右へ、青い風は左へ</b>。高さをえらんで、風にのせて字を書きます。</p>
+    <p class="note">書いた字が、ぜんぶで1つの絵になります。5つ書くと、風が強くなります。</p>
     <p class="note">キーは ↑ と ↓。M で音。</p>
     <button class="btn" data-do="ok">とじる</button>`);
   const c = $('how').getContext('2d');

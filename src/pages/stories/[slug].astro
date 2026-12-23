@@ -5,7 +5,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { endMark, publishedStories, nextEpisodeNote, seriesNeighbors, storyLength } from '../../lib/stories';
 import ShelfMarks from '../../components/ShelfMarks.astro';
 import { storiesPath, storyOgPath, storyPath, storyPicturePath } from '../../lib/paths';
-import MachiHere from '../../components/MachiHere.astro';
 import NextPicks from '../../components/NextPicks.astro';
 import ShrinkStory from '../../components/ShrinkStory.astro';
 import StairStory from '../../components/StairStory.astro';
@@ -36,7 +35,7 @@ const seriesDone = seriesEpisodes.some((s) => s.data.final);
 const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
 ---
 
-<BaseLayout title={title} description={description} image={storyOgPath(base, story.id)}>
+<BaseLayout town={`story:${series ? (all.find((s) => s.data.series === series && (s.data.episode ?? 1) === 1)?.id ?? story.id) : story.id}`} title={title} description={description} image={storyOgPath(base, story.id)}>
   <div class="reader-bar">
     <p class="back"><a href={storiesPath(base)}>&larr; 小説</a></p>
     {!pictures && <div class="reader-tools" role="group" aria-label="表示の設定">
@@ -199,7 +198,6 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
       <dd><time datetime={publishedAt.toISOString()}>{dateLabel}</time></dd>
     </div>
   </dl>
-  <MachiHere current={`story:${series ? (all.find((s) => s.data.series === series && (s.data.episode ?? 1) === 1)?.id ?? story.id) : story.id}`} />
   <ShelfMarks />
 </BaseLayout>
 

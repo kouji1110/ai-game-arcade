@@ -6,6 +6,8 @@ import { TOP, changed, split, tell, up, walk } from './logic.js';
 import { IDS } from './words.js';
 
 export const LONGEST = 10;
+/** 一言は、いつも10人をまわる（町の8人と、もう一度話す2人）。 */
+export const ROUND = 10;
 /** 町に流しておくと、20分に1人ずつ。 */
 export const STEP = 20 * 60e3;
 
@@ -37,13 +39,13 @@ function taste(from, route) {
     (no[0] >= route.length * 0.45 ? 2 : 0)
   );
 }
-/** 町の8人を1回は通り、9〜11人で帰ってくる道。pick(n) は 0〜n-1 の乱数。 */
+/** 町の8人を1回は通り、10人で帰ってくる道。pick(n) は 0〜n-1 の乱数。 */
 export function routeFor(from, pick) {
   const extra = ['shinbun', 'soba', 'sankai', 'shinbun', 'sakana', 'soba', 'ekichou', 'bucho', 'kutsu', 'soba'];
   let best;
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 90; i++) {
     const route = [...IDS];
-    for (let k = 1 + pick(3); k > 0; k--) route.push(extra[pick(extra.length)]);
+    while (route.length < ROUND) route.push(extra[pick(extra.length)]);
     for (let k = route.length - 1; k > 0; k--) {
       const j = pick(k + 1);
       [route[k], route[j]] = [route[j], route[k]];

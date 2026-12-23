@@ -91,6 +91,23 @@ async function draw({ from, end, head, between, foot }) {
     return undefined; // 絵がなくても、文は送る
   }
 }
+/** 32問のおわり: その人の歯ならび。 */
+export async function endPhoto(svg, people, gold) {
+  try {
+    const c = Object.assign(document.createElement('canvas'), { width: 1280, height: 800 }).getContext('2d');
+    c.fillStyle = C.face;
+    c.fillRect(0, 0, 1280, 800);
+    const img = new Image();
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    await img.decode();
+    c.drawImage(img, 40, 40, 1200, 540);
+    text(c, `32本、そろいました（金歯${gold}本）`, 640, 660, 50, { align: 'center' });
+    text(c, `のべ${people}人が話して、そのまま伝わったものは、なし`, 640, 726, 32, { align: 'center' });
+    return c.canvas.toDataURL('image/jpeg', 0.86);
+  } catch {
+    return undefined;
+  }
+}
 export const stagePhoto = (q, path) => draw({ from: q.from, end: q.goal, head: `${q.from.who}の、はじめの一言`, between: `${path.length}人が話したら`, foot: `「${q.back}」` });
 /** 今日のうわさは、だれが話したかを絵に出さない。 */
 export const dailyPhoto = (q, n, gold, day) => draw({ from: q.from, end: q.goal, head: `今日のうわさ ${day}`, between: `${n}人に話したら、こうなった${gold ? '（いちばん短い）' : ''}`, foot: 'だれに、どの順で話した？' });

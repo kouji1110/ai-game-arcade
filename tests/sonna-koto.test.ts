@@ -2,10 +2,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { WEEK, dailyOf, ease, weekdayOf } from '../public/play/sonna-koto/daily.js';
-import { canGrow, changed, first, legal, lost, sentence, shortest, split, tell, up, walk, words } from '../public/play/sonna-koto/logic.js';
-import { LONGEST, STEP, clean, parseRun, progress, routeFor } from '../public/play/sonna-koto/nagasu.js';
+import { TOP, canGrow, changed, duet, first, legal, lost, preview, sentence, shortest, split, tell, up, walk, words } from '../public/play/sonna-koto/logic.js';
+import { LONGEST, ROUND, STEP, clean, parseRun, progress, routeFor } from '../public/play/sonna-koto/nagasu.js';
 import { STAGES } from '../public/play/sonna-koto/stages.js';
-import { BIGGER, IDS, LADDERS, PEOPLE, PLACES, VERBS } from '../public/play/sonna-koto/words.js';
+import { BIGGER, IDS, LADDERS, PEOPLE, PLACES, STEPS, VERBS } from '../public/play/sonna-koto/words.js';
 import { STOPS } from '../src/lib/bus/route';
 
 const start = first({});
@@ -50,6 +50,30 @@ describe('そんなこと、言ってない: the eight and what each of them alw
   });
 });
 
+describe('what is written under a face', () => {
+  it('is what telling that person now would do, and nothing about the way to the end', () => {
+    const under = (s: typeof start) => Object.fromEntries((IDS as Id[]).map((id) => [id, preview(id, s)]));
+    expect(under(start)).toEqual({ soba: '冷蔵庫', kutsu: 'プリンが', sakana: '2こ', sankai: 'していない', shinbun: '食べつくす', ekichou: '4こ', bucho: 'きのう', unten: '鐘の下' });
+    const far = first({ who: '町でいちばん大きなわたし', what: '町でいちばん大きな課長', n: 8, lv: TOP, neg: true, day: 1 });
+    expect(under(far)).toMatchObject({ soba: 'そのまま', kutsu: '課長が', sakana: '16こ', sankai: 'した', shinbun: 'そのまま', bucho: 'おととい' });
+    expect(preview('soba', first({ what: '課長' }))).toBe('大きな');
+    expect(preview('soba', first({ what: 'とても大きな課長' }))).toBe('町でいちばん');
+    expect(preview('kutsu', first({ who: 'ねこ', what: 'ねこ' }))).toBe('そのまま');
+  });
+  it('is short, and says そのまま exactly when nothing changes', () => {
+    for (const steps of Object.values(STEPS)) for (const w of steps) expect([...w].length, w).toBeLessThanOrEqual(6);
+    expect(Object.keys(STEPS)).toEqual(Object.keys(VERBS));
+    for (const q of STAGES) q.path.reduce((s: typeof start, id: string) => {
+      for (const other of IDS as Id[]) {
+        const line = preview(other, s);
+        expect(line === 'そのまま', `${sentence(s)} ${other}`).toBe(changed(s, tell(other, s)).length === 0);
+        expect([...line].length, line).toBeLessThanOrEqual(10);
+      }
+      return tell(id, s);
+    }, q.from);
+  });
+});
+
 describe('the words', () => {
   it('are long enough, each in one place only', () => {
     expect(LADDERS.length).toBeGreaterThanOrEqual(8);
@@ -79,10 +103,20 @@ describe('the 32 puzzles', () => {
     expect(shortest(q.from, goal, q.cast)?.len).toBe(q.best);
     expect(q.back.length).toBeLessThan(26);
   });
+  it('are never two people taking turns: that is work, not thinking', () => {
+    STAGES.forEach((q, i) => expect(duet(q.from, walk(q.from, q.path), q.cast, q.best), `${i + 1}`).toBe(false));
+  });
+  it('end with everybody, and with the word becoming true', () => {
+    const last = STAGES[31];
+    expect(new Set(last.path).size).toBe(8);
+    expect(sentence(last.from)).toBe('きょう、駅前で、わたしが、プリンを1こ、食べていない');
+    expect(sentence(walk(last.from, last.path))).toContain('プリンを14こ、食べつくした');
+    for (const q of STAGES.slice(30)) expect(ease(q.from, walk(q.from, q.path), q.cast, q.best)).toBeLessThan(0.03);
+  });
   it('bring in one new person at a time, all eight in the first eight', () => {
     const met = new Set<string>();
     for (const q of STAGES.slice(0, 8)) {
-      expect(q.cast.filter((id: string) => !met.has(id)).length).toBe(1 + Number(met.size === 1 && q.cast.length === 3));
+      expect(q.cast.filter((id: string) => !met.has(id)).length).toBe(1);
       q.cast.forEach((id: string) => met.add(id));
     }
     expect(met.size).toBe(8);
@@ -111,6 +145,7 @@ describe('今日のうわさ', () => {
       expect(q.cast, day).toHaveLength(want.cast);
       expect(best!.count, day).toBeLessThanOrEqual(want.ways);
       expect(ease(q.from, goal, q.cast, q.best), day).toBeLessThanOrEqual(want.to);
+      if (day > '2026-12-24') expect(duet(q.from, goal, q.cast, q.best), day).toBe(false);
       seen.add(sentence(q.from) + sentence(goal));
     }
     expect(seen.size).toBe(days.length);
@@ -133,7 +168,7 @@ describe('hints', () => {
     const way = shortest(now, goal, q.cast, 12, q.path[1])!;
     expect(way.path[0]).not.toBe(q.path[1]);
     expect(sentence(walk(now, way.path))).toBe(sentence(goal));
-    expect(lost(walk(q.from, ['soba']), goal, q.from)).toBe(true);
+    expect(lost(walk(q.from, ['soba', 'kutsu', 'soba']), goal, q.from)).toBe(true);
   });
 });
 
@@ -153,8 +188,7 @@ describe('自分の一言', () => {
       const from = first({ who: clean(who, 'わたし'), what: clean(what, 'プリン') });
       const route = routeFor(from, pick());
       expect(legal(route)).toBe(true);
-      expect(route.length).toBeGreaterThanOrEqual(8);
-      expect(route.length).toBeLessThanOrEqual(11);
+      expect(route).toHaveLength(ROUND);
       const end = walk(from, route);
       expect(sentence(end)).toMatch(/で、.+が、.+を\d+こ、.+/u);
       expect(Object.values(words(end)).every((w) => w.length > 0 && w.length < 60)).toBe(true);
@@ -184,11 +218,36 @@ describe('自分の一言', () => {
   });
 });
 
+describe('the screen', () => {
+  const file = (f: string) => readFileSync(join(PLAY, f), 'utf8');
+  const html = file('index.html');
+  it('says from the start how many people may be told, away from the buttons the faces once ran into', () => {
+    const bar = html.slice(html.indexOf('id="where"'), html.indexOf('id="left"'));
+    expect(bar).toContain('id="path"');
+    expect(bar).toContain('id="count"');
+    const tools = html.slice(html.indexOf('id="tools"'), html.indexOf('id="after"'));
+    expect(tools).not.toContain('id="path"');
+    // A row that may shrink, and never pushes its neighbours.
+    expect(file('style.css')).toMatch(/#path \{ flex: 1 1 0; min-width: 0;/);
+  });
+  it('is never covered by a picture without a button', () => {
+    expect(html).not.toContain('id="shout"');
+    expect(file('style.css')).toMatch(/\.mouth \{[^}]*pointer-events: none/);
+    // The buttons are written together with the big mouth, not after it.
+    expect(file('game.js').replace(/\s+/g, ' ')).toMatch(/id="next"[^;]*;( if \(loud\))? openMouth/);
+    expect(file('screen.js')).not.toMatch(/async function (shout|openMouth)/);
+  });
+  it('promises as many people for a word of one’s own as it sends round', () => {
+    expect(html).toContain(`${ROUND}人ぶんを、つづけて`);
+    expect(html).toContain(`${Math.floor((ROUND * STEP) / 3600e3)}時間${((ROUND * STEP) / 60e3) % 60}分で帰ってくる`);
+  });
+});
+
 describe('its files', () => {
   it('carry the licence of the letters on the cards', () => {
     expect(readFileSync(join(PLAY, 'fuda-LICENSE.txt'), 'utf8')).toContain('SIL Open Font License');
   });
   it('never send what was written anywhere', () => {
-    for (const f of ['game', 'own', 'save', 'nagasu', 'screen', 'photo']) expect(readFileSync(join(PLAY, `${f}.js`), 'utf8')).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon|WebSocket/);
+    for (const f of ['game', 'own', 'save', 'nagasu', 'screen', 'photo', 'end', 'teller']) expect(readFileSync(join(PLAY, `${f}.js`), 'utf8')).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon|WebSocket/);
   });
 });

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ART, SAY } from '../public/play/tanuki-ga-tooru/animals.js';
 import { ANIMALS, GROUPS, after, build, cut, dailyIndex, hiragana, pass, seeks, solve, tag, touched, why } from '../public/play/tanuki-ga-tooru/logic.js';
@@ -19,9 +20,13 @@ describe('動物が通ると', () => {
     // A player could not see why しか turns し into か (the owner, 2026-12-23): the name is cut in two and read.
     expect(tag('しか')).toBe('し→か');
     expect(tag('うさぎ')).toBe('う→さぎ');
-    expect(tag('たぬき')).toBe('た抜き');
+    expect(tag('たぬき')).toBe('たを ぬく');
+    // 「増」 under ぞう read as 「ぞうが増？」, and two things to do in one line were not seen (review, 2026-12-24).
+    expect(tag('ぞう')).toBe('さいごが\n2つに');
+    expect(tag('しまうま')).toBe('し→ま\nう→ま');
     for (const a of ANIMALS) {
-      expect([...tag(a)].length, a).toBeLessThanOrEqual(6);
+      for (const line of tag(a).split('\n')) expect([...line].length, a).toBeLessThanOrEqual(6);
+      expect(tag(a), a).not.toMatch(/\p{sc=Han}/u);
       expect(why(a), a).toMatch(/。$/);
       for (const c of seeks(a)) expect(a, `${a} ${c}`).toContain(c);
     }
@@ -41,6 +46,19 @@ describe('動物が通ると', () => {
     expect(pass('うみがめ', 'うし')).toBeNull();
     expect(touched('うみがめ', 'うみねこ')).toEqual([0, 1]);
     expect(pass('くわがた', 'くわ')).toEqual([['た', 0, true]]);
+  });
+
+  it('explains a name without が in the first question that offers one, with an animal that is there and not the answer', () => {
+    const game = readFileSync('public/play/tanuki-ga-tooru/game.js', 'utf8');
+    const lessons = Object.fromEntries([...game.match(/const LESSONS = \{([^]*?)\};/)![1]!.matchAll(/(\d+): '([^']+)'/g)].map((m) => [Number(m[1]), m[2]!]));
+    const all = CHAPTERS.flatMap((c) => c.stages.map((s) => build(s as never, c.size, c.only as never)));
+    const short = (a: string) => !a.includes('が') && cut(a) !== null;
+    const first = all.findIndex((g) => g.hand.some(short));
+    expect(lessons[first]).toMatch(/「が」をはぶいた/);
+    const shown = lessons[first]!.match(/^「(.+?)」/)![1]!;
+    expect(all[first]!.hand).toContain(shown);
+    expect(all[first]!.answer).not.toContain(shown);
+    for (const line of Object.values(lessons)) expect([...line].length, line).toBeLessThanOrEqual(36);
   });
 
   it('passes by when there is nothing to do, or nothing would be left', () => {

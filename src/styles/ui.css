@@ -237,15 +237,6 @@
   --ph: 1;
 }
 
-/* The way to the map from a work's page. */
-.machi-here {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  margin: 24px 0 0;
-}
-
 .life-pic {
   display: block;
   width: 100%;

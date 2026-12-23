@@ -19,7 +19,7 @@ export function unit(text) {
 export const forgetWidths = () => wide.clear();
 const esc = (t) => t.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
 /** 「とても大きな」は小さく上の行に、もとの言葉は大きく。助詞は小さく続ける。 */
-function plate(field, word, w, h) {
+export function plate(field, word, w, h) {
   const [big, base] = field === 'who' || field === 'what' ? split(word) : [0, word];
   const join = JOIN[field];
   const room = w - Math.max(14, h * 0.32);

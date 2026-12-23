@@ -167,6 +167,12 @@ button {
   font-weight: 800;
   white-space: pre-line;
 }
+/* 360 幅では、時計が右へはみ出した。夜の名前は、はじめの画面にもある */
+@media (max-width: 385px) {
+  #where {
+    display: none;
+  }
+}
 .low #hud {
   height: var(--quilt);
   padding: 26px 18px 6px;

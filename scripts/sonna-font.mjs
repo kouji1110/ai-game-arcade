@@ -11,7 +11,7 @@ const from = join(process.env.POSTER_FONTS ?? '/tmp/fonts', 'node_modules', '@fo
 const to = 'public/play/sonna-koto';
 const kana = Array.from({ length: 0x30ff - 0x3041 }, (_, i) => String.fromCodePoint(0x3041 + i)).join('');
 const kanji = (text) => [...new Set(text.match(/[一-龥々]/g))].join('');
-const own = kanji(['words', 'stages', 'daily', 'game', 'own', 'photo'].map((f) => readFileSync(join(to, `${f}.js`), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '')).join('') + readFileSync(join(to, 'index.html'), 'utf8'));
+const own = kanji(['words', 'stages', 'daily', 'game', 'own', 'photo', 'end', 'teller'].map((f) => readFileSync(join(to, `${f}.js`), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '')).join('') + readFileSync(join(to, 'index.html'), 'utf8'));
 const base = `${kana}ー、。・！？「」『』…〜（）×＋→0123456789０１２３４５６７８９/%&ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz ${own}`;
 // 名前と、身のまわりのもの
 const names = '田中村山川木林佐藤鈴高橋伊渡辺本小加吉山佐口松井野清斎坂岡島前内石長原後近青西福太三浦葉池安森阿部岩谷杉上丸増宮武市服桜千久保菅河今平柴酒工横崎宇柳星島翔結愛陽菜咲葵蓮悠真美香奈優斗輝翼健郎介助恵由紀裕智和彦弘明浩之隆誠彼氏姉兄弟妹母父祖孫犬猫鳥魚虫花草米酒茶牛豚鶏卵豆腐餅飯丼鍋釜皿箸椅机棚箱袋靴鞄傘帽服眼鏡鍵財布券紙筆鉛消携帯充電話機械車船';
