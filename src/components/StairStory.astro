@@ -1,0 +1,145 @@
+---
+/**
+ * A story on a staircase, in place of the usual text: twelve floors, each with a light that comes on by itself for
+ * whoever is there. It is read down, and then the same lines up again. Without scripts every floor is lit.
+ * Rules and sums: src/lib/stairs.ts.
+ */
+import { climbed, parseFloors } from '../lib/stairs';
+
+interface Props {
+  body: string;
+  /** Said at the top before the first line, at the bottom, and at the top again once the reader has climbed back. */
+  start: string;
+  down: string;
+  up: string;
+}
+const { body, start, down, up } = Astro.props;
+const floors = parseFloors(body);
+const count = floors.reduce((n, f) => n + f.lines.length, 0);
+/** Under each floor hang the steps down to the next one, to the left and to the right in turn. */
+const STEPS = 9;
+const steps = `M0 0H100${Array.from({ length: STEPS }, (_, i) => `V${i + 1}H${(100 - ((i + 1) * 100) / STEPS).toFixed(2)}`).join('')}V0Z`;
+---
+
+<div class="stairs" data-stairs>
+  <div class="st-note st-top" data-stairs-top>
+    <div class="st-start">
+      <p class="st-say">{start}</p>
+    </div>
+    <div class="st-done" inert>
+      <p class="st-say">{up}</p>
+      <p class="st-same">{count}行を、2回。文は、1文字も変えていません。</p>
+      <p class="st-acts">
+        <a class="btn btn-hi" href="#after">次に読むもの</a>
+        <button type="button" class="btn btn-quiet" data-stairs-again>もう一度、おりる</button>
+      </p>
+    </div>
+  </div>
+
+  <div class="st-well">
+    {floors.map((f, i) => (
+      <section class:list={['st-floor', { 'is-landing': !f.number }]} data-floor aria-label={f.name}>
+        <p class="st-no" aria-hidden="true">{f.number ? <><b>{f.number}</b><span>階</span></> : <span>{f.name}</span>}</p>
+        <div class="st-lines">
+          {f.lines.map((l) => <p>{l}</p>)}
+        </div>
+        {i < floors.length - 1 && (
+          <svg class:list={['st-steps', { 'is-flip': i % 2 }]} viewBox={`0 0 100 ${STEPS}`} preserveAspectRatio="none" aria-hidden="true">
+            <path d={steps} />
+          </svg>
+        )}
+      </section>
+    ))}
+  </div>
+
+  <div class="st-note st-bottom" data-stairs-bottom>
+    <p class="st-say">{down}</p>
+    <p class="st-acts" data-stairs-acts hidden><button type="button" class="btn btn-hi" data-stairs-up>のぼる</button></p>
+    <details class="st-order">
+      <summary>上へ読みにくいときは、のぼる順に並べた文で</summary>
+      {climbed(floors).map((f) => (
+        <section>
+          <h2>{f.name}</h2>
+          {f.lines.map((l) => <p>{l}</p>)}
+        </section>
+      ))}
+    </details>
+  </div>
+
+  <p class="st-way" data-stairs-way hidden aria-hidden="true">下から上へ、ひとかたまりずつ</p>
+</div>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { SHIORI_KEY, markPosition, parseShiori } from '../lib/shiori';
+  import { litFloor } from '../lib/stairs';
+
+  onPage('stairs', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-stairs]');
+    const id = document.getElementById('paper')?.dataset.storyId;
+    if (!root || !id) return;
+    const $ = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-stairs-${name}]`)!;
+    const floors = [...root.querySelectorAll<HTMLElement>('[data-floor]')];
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let climbing = false;
+    let done = false;
+
+    const mark = (p: number) => {
+      try {
+        localStorage.setItem(SHIORI_KEY, JSON.stringify(markPosition(parseShiori(localStorage.getItem(SHIORI_KEY)), id, p, Date.now())));
+      } catch {
+        /* 記録できなくても読める */
+      }
+    };
+
+    // Both notes at the top have their place from the start, so that nothing moves when they change.
+    const arrived = (yes: boolean) => {
+      $('top').classList.toggle('is-done', yes);
+      $('top').querySelector<HTMLElement>('.st-done')!.inert = !yes;
+    };
+
+    const look = () => {
+      const line = innerHeight * (climbing ? 0.52 : 0.46);
+      const at = litFloor(floors.map((f) => f.getBoundingClientRect()), line);
+      floors.forEach((f, i) => f.classList.toggle('is-lit', i === at));
+      if (climbing && !done && at === 0) {
+        done = true;
+        mark(1);
+        arrived(true);
+      }
+      $('way').hidden = !climbing || done || floors.at(-1)!.getBoundingClientRect().bottom < innerHeight + 20;
+    };
+    let waiting = 0;
+    const later = () => {
+      waiting ||= requestAnimationFrame(() => {
+        waiting = 0;
+        look();
+      });
+    };
+    addEventListener('scroll', later, { passive: true, signal });
+    addEventListener('resize', later, { signal });
+    signal.addEventListener('abort', () => cancelAnimationFrame(waiting));
+
+    $('up').addEventListener('click', () => {
+      climbing = true;
+      done = false;
+      mark(0.5);
+      root.classList.add('is-climbing');
+      // The first line of the climb, near the bottom of the screen: the rest stands above it.
+      const last = floors.at(-1)!.querySelector('.st-lines p:last-child')!;
+      const top = scrollY + last.getBoundingClientRect().bottom - innerHeight * 0.72;
+      scrollTo({ top, behavior: still ? 'instant' : 'smooth' });
+      later();
+    });
+    $('again').addEventListener('click', () => {
+      climbing = done = false;
+      root.classList.remove('is-climbing');
+      arrived(false);
+      floors[0]!.scrollIntoView({ block: 'center', behavior: still ? 'instant' : 'smooth' });
+      later();
+    });
+    $('acts').hidden = false;
+    root.classList.add('is-dark');
+    look();
+  });
+</script>

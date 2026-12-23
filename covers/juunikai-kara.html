@@ -1,0 +1,46 @@
+<!-- 十二階から、十二階まで: さかさまの階段（シュレーダーの階段）。本を半分まわすと、おりる人が、のぼる人になる。上は明かりのついた壁、下は消えた壁 -->
+<style>
+body{background:#ffd60a}
+svg{position:absolute;inset:0}
+.half{position:absolute;inset:0;color:#15161a}
+.half.r{transform:rotate(180deg);color:#ffd60a}
+h1{position:absolute;right:28px;top:32px;margin:0;font:400 96px/1 "Dela Gothic One";letter-spacing:-.02em;writing-mode:vertical-rl;text-orientation:upright}
+</style>
+<svg width="600" height="900" viewBox="0 0 600 900" id="s"></svg>
+<div class="half"><h1>十二階から</h1></div>
+<div class="half r"><h1>十二階まで</h1></div>
+<script>
+const Y='#ffd60a',K='#15161a',C='#fff7d6',G='#c98a00',R='#e2401f';
+const w=100,h=56,d=[52,-46];
+// The front edge of the steps: right, then down. Turned by half a turn about the middle of the sheet it is the back edge.
+const F=[];const y0=450-3*h+h/2-d[1]/2, x0=300-3*w-w/2-d[0]/2-0;
+for(let k=-2;k<9;k++){F.push([x0+k*w,y0+k*h-0]);F.push([x0+(k+1)*w,y0+k*h])}
+const p=a=>a.map(q=>q.map(n=>n.toFixed(1)).join(',')).join(' ');
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+let o=`<rect width="600" height="900" fill="${Y}"/>`;
+for(let i=0;i<F.length-1;i++){const a=F[i],b=F[i+1];o+=`<polygon points="${p([a,b,add(b,d),add(a,d)])}" fill="${i%2?G:C}"/>`}
+o+=`<polygon points="${p([...F,[700,1000],[-300,1000]])}" fill="${K}"/>`;
+// Who carries a box down (and, turned over, up)
+const who=(x,y,c,back,up)=>{const L=(a,s=17)=>`<path d="${a}" fill="none" stroke="${c}" stroke-width="${s}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ // feet: (0,0) on this step, the other foot on the next one (down to the right, or up to the left)
+ const other=up?[-w,-h]:[w,h];const hip=up?[-30,-96]:[34,-84];const neck=up?[hip[0]-16,hip[1]-74]:[hip[0]+4,hip[1]-76];
+ const kn1=up?[8,-46]:[2,-44], kn2=up?[-84,-104]:[78,-44];
+ let s=L(`M${hip}L${kn1}L0 -8`,19)+L(`M${hip}L${kn2}L${other[0]} ${other[1]-8}`,19);
+ s+=`<path d="M${up?-22:-10} 0h${32}v-9q0-9-10-9h-22z" fill="${c}" ${up?'transform="scale(-1 1)"':''}/>`;
+ s+=`<g transform="translate(${other})"><path d="M-10 0h32v-9q0-9-10-9h-22z" fill="${c}" ${up?'transform="scale(-1 1)"':''}/></g>`;
+ s+=L(`M${hip}L${neck}`,34);
+ const f=up?-1:1;
+ // box in front, a pan's handle out of it
+ const bx=neck[0]+f*34,by=neck[1]+8;
+ s+=`<g transform="translate(${bx} ${by}) scale(${f} 1)"><path d="M40 -6l22 -38" stroke="${c}" stroke-width="9" stroke-linecap="round"/><circle cx="63" cy="-46" r="3" fill="${back}"/><rect x="0" y="-6" width="66" height="52" rx="3" fill="${R}"/><path d="M0 8h66M33 -6v14" stroke="${back===K?'#8e2411':'#8e2411'}" stroke-width="4"/></g>`;
+ s+=L(`M${neck[0]} ${neck[1]+10}L${neck[0]+f*14} ${neck[1]+46}L${bx+f*30} ${by+47}`,14);
+ const hx=neck[0]+f*7,hy=neck[1]-36;
+ s+=up?`<circle cx="${hx}" cy="${hy}" r="23" fill="${c}"/><path d="M${hx+4} ${hy-26}q32 2 30 42l-22 4z" fill="${c}"/>`:`<circle cx="${hx}" cy="${hy}" r="23" fill="${c}"/><circle cx="${hx-22}" cy="${hy-16}" r="12" fill="${c}"/>`;
+ return `<g transform="translate(${x} ${y})">${s}</g>`};
+const mid=(k,t)=>[x0+k*w+w/2+d[0]*t,y0+k*h+d[1]*t];
+const a=mid(1,.62);o+=who(a[0]-22,a[1],K,Y,false);
+// The same stairs from the other side: this one climbs. A dark rim keeps the figure off the bright steps.
+const b=mid(3,.66);o+=`<g transform="rotate(180 300 450)" filter="url(#rim)">${who(b[0]+8,b[1],Y,K,true)}</g>`;
+o+='<defs><filter id="rim" x="-.2" y="-.2" width="1.4" height="1.4"><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="m"/><feFlood flood-color="#15161a"/><feComposite in2="m" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="grain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .08  0 0 0 0 .05  0 0 0 .8 -.3"/></filter></defs><rect width="600" height="900" filter="url(#grain)" opacity=".45"/>';
+document.getElementById('s').innerHTML=o;
+</script>

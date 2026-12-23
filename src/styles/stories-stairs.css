@@ -1,0 +1,244 @@
+/* A story on a staircase: a dark well, twelve floors, and a light that comes on for whoever is there. */
+.stairs {
+  --step: clamp(88px, 13vw, 118px);
+  position: relative;
+}
+
+.st-well {
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.st-floor {
+  position: relative;
+  display: grid;
+  grid-template-columns: clamp(76px, 15vw, 124px) minmax(0, 1fr);
+  gap: 0 clamp(6px, 3vw, 24px);
+  align-items: start;
+  min-height: 44svh;
+  padding: calc(var(--step) + 30px) clamp(18px, 5vw, 44px) 34px;
+  background: var(--floor, var(--hi));
+  color: var(--on-floor, var(--on-hi));
+  transition:
+    background-color 0.45s,
+    color 0.45s;
+}
+
+.st-floor:first-child {
+  padding-top: 40px;
+}
+
+.st-floor:last-child {
+  min-height: 60svh;
+  padding-bottom: 56px;
+}
+
+/* The steps down to the next floor have this floor's light on them. */
+.st-steps {
+  position: absolute;
+  z-index: 1;
+  inset: calc(100% - 1px) 0 auto;
+  width: 100%;
+  height: var(--step);
+  fill: var(--floor, var(--hi));
+  transition: fill 0.45s;
+}
+
+.st-steps.is-flip {
+  transform: scaleX(-1);
+}
+
+.st-no {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-base);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.st-no b {
+  font-size: clamp(2.75rem, 11vw, 5.25rem);
+  letter-spacing: -0.04em;
+}
+
+.st-no b + span {
+  margin-left: 4px;
+}
+
+.st-lines {
+  display: grid;
+  gap: 1.9em;
+  padding-top: 0.35em;
+}
+
+.st-lines p {
+  margin: 0;
+  font-size: calc(clamp(1.1rem, 1rem + 0.5vw, 1.35rem) * var(--story-scale, 1));
+  line-height: 1.75;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+/* Two flights meet: no floor, one block of text. */
+.st-floor.is-landing {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.st-floor.is-landing .st-no {
+  margin-bottom: 14px;
+}
+
+/* Whoever climbs meets the last lines first: the number stands beside those. */
+.stairs.is-climbing .st-no {
+  align-self: end;
+}
+
+.stairs.is-climbing .st-floor.is-landing .st-no {
+  order: 2;
+  margin: 18px 0 0;
+}
+
+/* ---- With scripts: dark, but for the floor where the reader is ---- */
+.stairs.is-dark .st-floor {
+  --floor: #1b1d23;
+  --on-floor: #a2a5b1;
+}
+
+.stairs.is-dark .st-floor:nth-child(even) {
+  --floor: #14161b;
+}
+
+.stairs.is-dark .st-floor.is-lit {
+  --floor: var(--hi);
+  --on-floor: var(--on-hi);
+}
+
+/* ---- What the page says at both ends ---- */
+.st-note {
+  font-family: var(--sans);
+  line-height: 1.7;
+}
+
+.st-say {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.7;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.st-same {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.st-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0 0;
+}
+
+.st-start .st-say {
+  font-size: var(--fs-xl);
+  line-height: 1.5;
+}
+
+.st-top {
+  display: grid;
+  align-items: end;
+  margin-bottom: 20px;
+}
+
+.st-top > * {
+  grid-area: 1 / 1;
+  transition: opacity 0.4s;
+}
+
+.st-done,
+.st-top.is-done .st-start {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.st-top.is-done .st-done {
+  visibility: visible;
+  opacity: 1;
+}
+
+.st-bottom {
+  margin-top: 28px;
+}
+
+.st-order {
+  margin-top: 20px;
+}
+
+.st-order summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.st-order h2 {
+  margin: 20px 0 6px;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+
+.st-order p {
+  margin: 0 0 0.8em;
+  font-family: var(--mincho);
+  font-size: calc(1.0625rem * var(--story-scale, 1));
+  line-height: 1.85;
+}
+
+/* 「次に読むもの」 lands under the header. */
+#after {
+  scroll-margin-top: 88px;
+}
+
+/* On the way up: which way to read, always in sight. */
+.st-way {
+  position: sticky;
+  bottom: 76px;
+  z-index: 2;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 8px 18px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-family: var(--sans);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+
+.st-way[hidden] {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .st-well {
+    margin-inline: -16px;
+    border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-floor,
+  .st-steps,
+  .st-top > * {
+    transition: none;
+  }
+}

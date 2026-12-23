@@ -39,6 +39,13 @@ function dry(x: number, y: number, draw: () => void) {
   for (const [list, i] of [[base, from], [lights, glow]] as const)
     if (list.length > i) list.splice(i, list.length, `<g class="${off[0]}">${list.slice(i).join('')}</g>`);
 }
+/** Draws a whole building some way to the side of where it was first put. */
+function moved(dx: number, draw: () => void) {
+  const [from, glow] = [base.length, lights.length];
+  draw();
+  for (const [list, i] of [[base, from], [lights, glow]] as const)
+    if (list.length > i) list.splice(i, list.length, `<g transform="translate(${dx})">${list.slice(i).join('')}</g>`);
+}
 /**
  * What is drawn next belongs to these places (the refs of machi.ts), until the next call. The
  * pages that show the town being built (/machi/dekiru-made/) hide and raise these groups.
@@ -789,20 +796,34 @@ const DRAW: Record<string, () => void> = {
     light(316, 462, 270, 3);
     // 新聞社: 2階建て。曲がった看板を直している
     at('page:shinbun/');
-    shade(1200, 228, 184);
-    put(rect(1112, 122, 176, 106, '#c9735a') + rect(1106, 116, 188, 10, '#6b3a2a', 2) + rect(1112, 170, 176, 6, '#efe3cf'));
-    for (const x of [1124, 1164, 1204, 1244]) pane(x, 136, 30, 24);
-    put(rect(1122, 182, 108, 40, '#fbf3dc', 3)); lights.push(rect(1122, 182, 108, 40, '#ffd45caa', 3));
-    const press = rect(1130, 208, 92, 12, '#3b3f4c', 2) + circ(1148, 199, 11, '#5d6470') + circ(1173, 199, 11, '#5d6470') + circ(1148, 199, 3, '#cfd3da') + circ(1173, 199, 3, '#cfd3da') + path('M1186 196l32-8v8l-32 10Z', '#8b94a0') + rect(1192, 186, 24, 4, '#ffffff');
-    put(press); lights.push(press);
-    put(rect(1242, 182, 30, 46, '#5b4030', 2)); light(1248, 188, 18, 14);
-    put(`<g transform="rotate(-9 1190 100)">${rect(1134, 86, 112, 30, '#fff8e6', 4)}${words(1190, 108, '日報', 20, INK)}</g>`);
-    put(line('M1268 228L1246 112M1290 228L1268 112M1265 210h22M1260 186h22M1256 162h22M1251 138h22', '#a87a3e', 4));
-    put(rect(1250, 122, 16, 24, '#3f6fa3', 5) + circ(1258, 114, 8, '#f0c8a0') + path('M1249 112a9 9 0 0 1 18 0Z', '#f2c14e') + line('M1254 128l-14-20', '#3f6fa3', 6));
-    // 新聞の束と自転車
-    for (let i = 0; i < 4; i++) put(rect(1066 + (i % 2) * 3, 220 - i * 7, 36, 6, '#ffffff', 1));
-    put(line('M1084 199v30', '#d9483b', 3));
-    put(`<circle cx="1306" cy="216" r="13" fill="none" stroke="${INK}" stroke-width="4"/><circle cx="1350" cy="216" r="13" fill="none" stroke="${INK}" stroke-width="4"/>` + line('M1306 216l13-20h22l9 20M1319 196l10 20 12-20M1341 196l-3-10h9M1314 192h11', '#d9483b', 3.5));
+    moved(-62, () => {
+      shade(1200, 228, 184);
+      put(rect(1112, 122, 176, 106, '#c9735a') + rect(1106, 116, 188, 10, '#6b3a2a', 2) + rect(1112, 170, 176, 6, '#efe3cf'));
+      for (const x of [1124, 1164, 1204, 1244]) pane(x, 136, 30, 24);
+      put(rect(1122, 182, 108, 40, '#fbf3dc', 3)); lights.push(rect(1122, 182, 108, 40, '#ffd45caa', 3));
+      const press = rect(1130, 208, 92, 12, '#3b3f4c', 2) + circ(1148, 199, 11, '#5d6470') + circ(1173, 199, 11, '#5d6470') + circ(1148, 199, 3, '#cfd3da') + circ(1173, 199, 3, '#cfd3da') + path('M1186 196l32-8v8l-32 10Z', '#8b94a0') + rect(1192, 186, 24, 4, '#ffffff');
+      put(press); lights.push(press);
+      put(rect(1242, 182, 30, 46, '#5b4030', 2)); light(1248, 188, 18, 14);
+      put(`<g transform="rotate(-9 1190 100)">${rect(1134, 86, 112, 30, '#fff8e6', 4)}${words(1190, 108, '日報', 20, INK)}</g>`);
+      put(line('M1268 228L1246 112M1290 228L1268 112M1265 210h22M1260 186h22M1256 162h22M1251 138h22', '#a87a3e', 4));
+      put(rect(1250, 122, 16, 24, '#3f6fa3', 5) + circ(1258, 114, 8, '#f0c8a0') + path('M1249 112a9 9 0 0 1 18 0Z', '#f2c14e') + line('M1254 128l-14-20', '#3f6fa3', 6));
+      // 新聞の束と自転車
+      for (let i = 0; i < 4; i++) put(rect(1066 + (i % 2) * 3, 220 - i * 7, 36, 6, '#ffffff', 1));
+      put(line('M1084 199v30', '#d9483b', 3));
+      put(`<circle cx="1306" cy="216" r="13" fill="none" stroke="${INK}" stroke-width="4"/><circle cx="1350" cy="216" r="13" fill="none" stroke="${INK}" stroke-width="4"/>` + line('M1306 216l13-20h22l9 20M1319 196l10 20 12-20M1341 196l-3-10h9M1314 192h11', '#d9483b', 3.5));
+    });
+    // 12階建て: 階段は、外から見える。明かりは、12階のはしの窓だけ
+    at('story:juunikai-kara');
+    shade(1354, 214, 92);
+    put(rect(1316, 42, 76, 172, '#cdd2cf') + rect(1311, 36, 86, 8, '#8f9893', 2) + rect(1340, 22, 26, 15, '#a9b1ad', 2) + rect(1316, 42, 24, 172, '#a9b1ad'));
+    for (let i = 0; i < 12; i++) {
+      const y = 47 + i * 13.6;
+      put(line(i % 2 ? `M1319 ${y + 12}L1337 ${y - 1.6}` : `M1337 ${y + 12}L1319 ${y - 1.6}`, '#f4f1e6', 2.6) + rect(1340, y + 10, 52, 2, '#a9b1ad'));
+      for (const x of [1345, 1361]) pane(x, y, 11, 8, (i * 5 + x) % 7 === 0);
+      if (i) pane(1377, y, 11, 8, false);
+    }
+    put(rect(1377, 47, 11, 8, '#ffe500', 1)); lights.push(rect(1377, 47, 11, 8, '#ffe98a', 1) + circ(1382, 51, 20, '#ffd45c44'));
+    put(rect(1349, 194, 20, 20, '#5d6470', 1) + rect(1354, 199, 10, 8, '#ffffff') + line('M1356 203h6', '#d9483b', 2));
     // 一字屋: 屋根の上に、大きな木の文字
     at('game:ichijiya');
     shade(1150, 462, 176);

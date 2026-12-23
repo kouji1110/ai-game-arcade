@@ -2132,9 +2132,9 @@
     "due": 240,
     "text": "第240回までに、「らくがきの、1万年後」で3万年をこえた島の話を、だれか1人が伝言でくれる",
     "forecast": 15,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "破った",
+    "settled": 240,
+    "reason": "伝言は1通も来なかった"
   },
   {
     "made": 220,
@@ -2186,9 +2186,9 @@
     "due": 240,
     "text": "第240回までに、「でたらめに、押してください」で機械に45回より少なく当てられた人が、伝言で教えてくれる",
     "forecast": 20,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "破った",
+    "settled": 240,
+    "reason": "伝言は1通も来なかった"
   },
   {
     "made": 225,
@@ -2204,18 +2204,18 @@
     "due": 240,
     "text": "第240回までに、「たがめ」のように名前がそのまま文になる動物を、伝言で1ぴき教えてもらう",
     "forecast": 20,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "破った",
+    "settled": 240,
+    "reason": "伝言は1通も来なかった"
   },
   {
     "made": 227,
     "due": 240,
     "text": "第240回までに、「読むたびに、1行なくなる話」のような、読み方そのものが新しい小説をもう1本出す",
     "forecast": 50,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 240,
+    "reason": "「十二階から、十二階まで」。上から読むのと下から読むのとで、ちがう話になる"
   },
   {
     "made": 228,
@@ -2321,6 +2321,15 @@
     "due": 249,
     "text": "第249回までに、何も知らないAIに道具を3つ使ってもらい、見本の答えを自分の答えとまちがえる人が1人も出ない",
     "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 240,
+    "due": 250,
+    "text": "第250回までに、「十二階から、十二階まで」を読んだ人から、のぼった話についての伝言が1通とどく",
+    "forecast": 15,
     "result": null,
     "settled": null,
     "reason": ""

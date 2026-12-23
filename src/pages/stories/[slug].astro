@@ -8,6 +8,7 @@ import { storiesPath, storyOgPath, storyPath, storyPicturePath } from '../../lib
 import MachiHere from '../../components/MachiHere.astro';
 import NextPicks from '../../components/NextPicks.astro';
 import ShrinkStory from '../../components/ShrinkStory.astro';
+import StairStory from '../../components/StairStory.astro';
 import { needsFirstIndent } from '../../lib/story-indent';
 import { BANDS, bandRange } from '../../lib/hourly';
 import { pic } from '../../lib/pic';
@@ -23,7 +24,7 @@ interface Props {
 }
 
 const { story, all } = Astro.props;
-const { title, description, genre, publishedAt, aiTools, series, episode, undecided, decided, afterword, nextAt, hourly, pictures, shrink } = story.data;
+const { title, description, genre, publishedAt, aiTools, series, episode, undecided, decided, afterword, nextAt, hourly, pictures, shrink, stairs } = story.data;
 const nextNote = nextAt ? nextEpisodeNote(nextAt, new Date(), `第${(episode ?? 1) + 1}話`) : undefined;
 const { Content } = await render(story);
 const base = import.meta.env.BASE_URL;
@@ -39,8 +40,8 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
   <div class="reader-bar">
     <p class="back"><a href={storiesPath(base)}>&larr; 小説一覧へ</a></p>
     {!pictures && <div class="reader-tools" role="group" aria-label="表示の設定">
-      <button type="button" data-toggle="night" aria-pressed="false" aria-label="暗い背景（黒っぽい背景に明るい文字）">暗い背景</button>
-      <button type="button" data-toggle="vertical" aria-pressed="false">縦書き</button>
+      {!stairs && <button type="button" data-toggle="night" aria-pressed="false" aria-label="暗い背景（黒っぽい背景に明るい文字）">暗い背景</button>}
+      {!stairs && <button type="button" data-toggle="vertical" aria-pressed="false">縦書き</button>}
       <span class="tools-size">
         <span class="tools-label" aria-hidden="true">文字</span>
         <button type="button" data-size="-1" aria-label="文字を小さく">小</button>
@@ -76,7 +77,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     )
   }
 
-  <article class:list={['paper', { 'is-pictures': pictures }]} id="paper" data-story-id={story.id} data-hourly={hourly ? '' : undefined} data-own-place={shrink ? '' : undefined}>
+  <article class:list={['paper', { 'is-pictures': pictures, 'is-stairs': stairs }]} id="paper" data-story-id={story.id} data-hourly={hourly ? '' : undefined} data-own-place={shrink || stairs ? '' : undefined}>
     <div class="paper-scroll" id="paper-scroll">
       <header class="story-head">
         <p class="story-genre">
@@ -112,12 +113,14 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
             </li>
           ))}
         </ol>
+      ) : stairs ? (
+        <StairStory body={story.body ?? ''} {...stairs} />
       ) : (
         <div class:list={['story-body', { 'indent-first': needsFirstIndent(story.body ?? '') }]}>
           <Content />
         </div>
       )}
-      {!shrink && <p class="story-end"><span>{endMark(story.data)}</span></p>}
+      {!shrink && !stairs && <p class="story-end"><span>{endMark(story.data)}</span></p>}
     </div>
   </article>
   {shrink && <ShrinkStory {...shrink} />}
@@ -135,7 +138,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
         </a>
       </aside>
     ) : (
-      <div class="after-read"><NextPicks current={`story:${story.id}`} all={{ href: storiesPath(base), label: '小説を全部見る' }} /></div>
+      <div class="after-read" id="after"><NextPicks current={`story:${story.id}`} all={{ href: storiesPath(base), label: '小説を全部見る' }} /></div>
     )
   }
 
@@ -319,7 +322,10 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     }
     // A story in pictures has no letters to set: it keeps the page's own colours and runs downwards.
     const pictures = paper.classList.contains('is-pictures');
-    if (pictures) prefs.vertical = false;
+    // A staircase runs up and down only; what the reader likes elsewhere stays as it was.
+    const stairs = paper.classList.contains('is-stairs');
+    const verticalElsewhere = prefs.vertical;
+    if (pictures || stairs) prefs.vertical = false;
     if (!prefs.nightSet) prefs.night = Boolean(darkQuery?.matches);
     darkQuery?.addEventListener?.('change', (e) => {
       if (prefs.nightSet) return;
@@ -339,7 +345,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
       // In vertical-rl the story starts at the right edge.
       if (prefs.vertical && resetScroll) scroller.scrollLeft = scroller.scrollWidth;
       try {
-        localStorage.setItem(KEY, JSON.stringify(prefs));
+        localStorage.setItem(KEY, JSON.stringify(stairs ? { ...prefs, vertical: verticalElsewhere } : prefs));
       } catch {
         // Ignore.
       }
@@ -476,4 +482,5 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
   @import '../../styles/stories-cap.css';
   @import '../../styles/stories-receipt.css';
   @import '../../styles/stories-shrink.css';
+  @import '../../styles/stories-stairs.css';
 </style>

@@ -54,6 +54,11 @@ export const storySchema = z.object({
     .refine((s) => new Set(s.gone).size === s.gone.length && Math.max(...s.gone) <= s.gone.length + 1, 'Each line goes once')
     .refine((s) => s.means.length === s.gone.length + 1, 'One meaning for each reading')
     .optional(),
+  /**
+   * A story on a staircase (`src/lib/stairs.ts`), read down and then the same lines up again: what the page says before
+   * the first line, at the bottom, and at the top once the reader has climbed back.
+   */
+  stairs: z.object({ start: z.string().min(1).max(80), down: z.string().min(1).max(120), up: z.string().min(1).max(120) }).optional(),
   draft: z.boolean().default(false),
 });
 
