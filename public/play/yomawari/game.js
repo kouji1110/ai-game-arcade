@@ -1,6 +1,6 @@
 import { CREAM, NAVY, PAPER, RED, SANS, WOOD, at, baby, canvasOf, cut, dashes, dog, edge, grandpa, home as drawHome, modes, print, tanuki, thief, town, walkers, wave, word } from './draw.js';
 import { firstNight } from './first.js';
-import { DT, FAR, H, LAMPS, NEAR, NIGHTS, W, clap, dateOf, habit, hears, hourOf, nightOf, open, ringOf, step } from './logic.js';
+import { DT, FAR, H, LAMPS, NEAR, NIGHTS, W, blame, clap, dateOf, hears, hourOf, nightOf, open, pauses, ringOf, step } from './logic.js';
 import { hush, sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -319,6 +319,7 @@ function frame(now) {
   if (showing && showing === tags[0] && (tags[0].sec -= dt) <= 0) tags.shift();
   paint();
   teach();
+  if (ended?.base) reel(dt);
 }
 function walkOn(dt) {
   if (w.hold || w.over || first?.halt) return;
@@ -660,16 +661,16 @@ function finish() {
   if (w.won) n.won = true;
   if (clean) n.clean = true;
   keep();
-  const h = habit(w);
-  const lost = [w.woke && `起こした赤ちゃん${w.woke}人`, w.burnt && `ぼや${w.burnt}けん`, w.stolen && `どろぼう${w.stolen}回`].filter(Boolean).join('、');
   ended = {
     clean,
-    head: clean ? 'だれも起こさず、<em>火も出さず</em>' : w.won ? '朝まで、回りました' : `${hourOf(w)}、提灯が消えた`,
+    head: clean ? 'だれも起こさず、火も出さず' : w.won ? '朝まで回った' : `${hourOf(w)}、提灯が5つ消えた`,
     score: w.score,
     better,
     best: n.best,
-    lost,
-    h,
+    h: pauses(w),
+    at: Math.max(0, w.losses.length - (calm.matches ? 1 : w.losses.length)), // いま見せている、消えた提灯
+    u: 0,
+    held: calm.matches, // 自分で選んだら、もう勝手に送らない
   };
   sfx.tick();
   $('live').textContent = `${w.score}点`;
@@ -677,22 +678,196 @@ function finish() {
   send();
 }
 function result() {
-  const { head, score, better, best, lost, h } = ended;
-  const why = h
-    ? `間は平均${h.mean.toFixed(1)}秒。いちばん長くだまったのは${h.long.toFixed(1)}秒。${h.top.n > 1 ? `1回で${h.top.n}つ。` : ''}`
-    : '拍子木は、ほとんど鳴らなかった。';
+  const { head, score, better, best, h, clean } = ended;
   const nextOk = isOpen(no + 1);
-  sheet(`<canvas id="shot" width="720" height="560" aria-hidden="true"></canvas>
-    <div class="text"><h2 id="cardTitle">${head}</h2>
-    <p class="pts"><b>${score}</b>点<span>${better ? 'いままでで、いちばん' : `いちばんは ${best}点`}</span></p>
-    ${lost ? `<p class="why">${lost}</p>` : ''}
-    <p class="mine">${h ? `あなたは、<em>${h.name}</em>` : '静かな夜でした'}</p>
-    <p class="why">${why}</p>
+  const lamps = w.losses.map((l, i) => `<button data-loss="${i}" aria-label="${i + 1}つめに消えた提灯。${hourOf({ ...w, t: l.t })}、${blame(l).text}">${LAMP}<span>${hourOf({ ...w, t: l.t }).replace('分', '')}</span></button>`);
+  sheet(`<canvas id="shot" width="720" height="640" aria-hidden="true"></canvas>
+    <div class="text">
+    ${lamps.length ? `<div class="lost">${lamps.join('')}</div>` : ''}
+    <h2 id="cardTitle">${head}</h2>
+    <p class="pts"><b>${score}</b>点<span>${better ? 'いままででいちばん' : `いちばんは${best}点`}</span></p>
+    <p class="why">${h ? `いちばん長い間は${h.long.toFixed(1)}秒${h.most > 1 ? `・まとめて${h.most}つ` : ''}` : '拍子木は、ほとんど鳴らなかった'}</p>
     <div class="row">${nextOk ? `<button class="btn ${w.won ? 'main' : ''}" data-do="next">${dateOf(no + 1)}へ</button>` : ''}<button class="btn ${w.won && nextOk ? '' : 'main'}" data-do="again">もう一度</button></div></div>`, 'result');
-  // 今夜の音の地図
-  const c = $('shot').getContext('2d');
+  // 今夜の音の地図（版画）。下に、打った時のならび
+  const base = canvasOf(720, 640);
+  const c = base.getContext('2d');
   const s = 1.62;
-  print(c, { s, sw: true, ox: (720 - H * s) / 2, oy: (560 - W * s) / 2 + 14, w: 720, h: 560 }, w, 0.3);
+  const v = { s, sw: true, ox: (720 - H * s) / 2, oy: 22, w: 720, h: 640 };
+  print(c, v, w, 0.3);
+  score2(c);
+  if (clean) seal(c, 640, 74);
+  Object.assign(ended, { base, v });
+  reel(0);
+}
+const T0 = 26;
+const T1 = 694;
+const LINE = 600;
+const timeX = (t) => T0 + (Math.min(1, t / w.night.len) * (T1 - T0));
+/** 打った時のならび。棒の高さが輪の大きさ、すきまがだまっていた時間 */
+function score2(c) {
+  c.fillStyle = PAPER;
+  c.fillRect(0, 532, 720, 108);
+  c.fillStyle = NAVY;
+  c.fillRect(0, 530, 720, 3);
+  c.fillRect(T0, LINE, T1 - T0, 3);
+  for (const q of w.claps) {
+    const h = 8 + (q.r / FAR) * 50;
+    c.fillStyle = q.n > 1 ? RED : q.n ? NAVY : '#8d9bc4';
+    c.fillRect(timeX(q.t) - 2.5, LINE - h, 5, h);
+  }
+  c.font = `800 25px ${SANS}`;
+  c.fillStyle = NAVY;
+  c.textBaseline = 'alphabetic';
+  c.textAlign = 'left';
+  c.fillText('夜9時', T0 - 8, 629);
+  c.textAlign = 'right';
+  c.fillText('朝5時', T1 + 8, 629);
+}
+/** 花丸の、赤い判子。 */
+function seal(c, x, y) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(-0.1);
+  c.fillStyle = RED;
+  c.beginPath();
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2;
+    c.moveTo(Math.cos(a) * 36 + 17, Math.sin(a) * 36);
+    c.arc(Math.cos(a) * 36, Math.sin(a) * 36, 17, 0, 7);
+  }
+  c.fill();
+  c.beginPath();
+  c.arc(0, 0, 39, 0, 7);
+  c.fill();
+  c.fillStyle = PAPER;
+  c.font = `900 34px ${SANS}`;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText('花丸', 0, 2);
+  c.restore();
+}
+/** 消えた提灯を1つずつ、町の絵の上で見せる: どの1回か、どの沈黙か。 */
+function reel(dt) {
+  const el = $('shot');
+  if (!el || $('sheet').hidden) return;
+  const c = el.getContext('2d');
+  const list = w.losses;
+  if (!list.length) {
+    if (!dt) c.drawImage(ended.base, 0, 0);
+    return;
+  }
+  if (dt && ended.u >= 1 && ended.held) return;
+  const old = ended.u;
+  ended.u += dt / 0.5;
+  if (!ended.held && ended.u > 6.4) {
+    ended.at = (ended.at + 1) % list.length;
+    ended.u = 0;
+  }
+  if (dt && old >= 1 && ended.u >= 1) return;
+  const l = list[ended.at];
+  const { text, root, from, to } = blame(l);
+  const u = calm.matches ? 1 : 1 - (1 - Math.min(1, ended.u)) ** 3;
+  const { v, base } = ended;
+  const s = v.s;
+  const [hx, hy] = at(v, l.x, l.y);
+  c.globalAlpha = 1;
+  c.drawImage(base, 0, 0);
+  // 町をうすくして、その時だけを濃く
+  c.fillStyle = 'rgba(243,245,249,0.66)';
+  c.fillRect(0, 0, 720, 530);
+  c.save();
+  c.beginPath();
+  c.rect(0, 0, 720, 530);
+  c.clip();
+  const ring = (q, color, fill) => {
+    const [x, y] = at(v, q.x, q.y);
+    c.beginPath();
+    c.arc(x, y, q.r * s * u, 0, 7);
+    c.fillStyle = fill;
+    c.fill();
+    c.strokeStyle = color;
+    c.lineWidth = 6;
+    c.stroke();
+    return [x, y];
+  };
+  const miss = l.k !== 'naku';
+  if (root) {
+    const [x, y] = ring(root, miss ? NAVY : RED, miss ? 'rgba(20,32,74,0.10)' : 'rgba(244,80,42,0.20)');
+    if (to) {
+      // 足りなかった長さ
+      const [tx, ty] = at(v, to.x, to.y);
+      const d = Math.hypot(tx - x, ty - y) || 1;
+      const r = Math.min(d, root.r * s);
+      if (l.gap > 0) {
+        c.strokeStyle = RED;
+        c.lineWidth = 6;
+        c.setLineDash([10, 8]);
+        c.beginPath();
+        c.moveTo(x + ((tx - x) / d) * r, y + ((ty - y) / d) * r);
+        c.lineTo(tx, ty);
+        c.stroke();
+        c.setLineDash([]);
+      }
+      if (l.k === 'nusumu') thief(c, tx, ty - 6, s * 1.15, tx > hx, 0, 0.2);
+    }
+    if (from) ring(from, WOOD, 'rgba(223,156,76,0.28)');
+  }
+  const house = w.houses.find((h) => h.x === l.x && h.y === l.y);
+  drawHome(c, v, modes[0], { lull: 0, tanu: null }, { ...house, fire: null, tired: 0, awake: l.k === 'naku' ? 5 : 0, burnt: miss ? 4 : 0 }, 0.4);
+  c.restore();
+  // 言うことは、家のそばに1つ
+  c.font = `900 31px ${SANS}`;
+  const half = c.measureText(text).width / 2 + 18;
+  const x = Math.max(half + 8, Math.min(712 - half, hx));
+  const over = hy > 150; // 札は家の上。いちばん上の列だけ、下
+  let y = over ? hy - 88 : hy + 84;
+  if (root) {
+    // 打った所にかさなるときは、そのぶんずらす
+    const [rx, ry] = at(v, root.x, root.y);
+    if (Math.abs(rx - x) < half + 24 && Math.abs(ry - y) < 60) y = over ? Math.max(30, ry - 62) : ry + 62;
+  }
+  c.fillStyle = RED;
+  c.beginPath();
+  c.moveTo(hx - 12, y);
+  c.lineTo(hx + 12, y);
+  c.lineTo(hx, over ? hy - 46 : hy + 42);
+  c.fill();
+  c.fillRect(x - half, y - 25, half * 2, 50);
+  c.fillStyle = '#ffffff';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText(text, x, y + 2);
+  if (root) {
+    // 打った所
+    c.save();
+    c.translate(...at(v, root.x, root.y));
+    c.scale(s, s);
+    clappers(c);
+    c.restore();
+  }
+  // 下のならびで、その沈黙
+  const x0 = timeX(l.since);
+  const x1 = timeX(l.k === 'naku' ? l.root.t : l.t);
+  c.fillStyle = 'rgba(244,80,42,0.30)';
+  c.fillRect(x0, 540, Math.max(6, (x1 - x0) * u), LINE - 540);
+  c.fillStyle = RED;
+  c.fillRect(x0, LINE, Math.max(6, x1 - x0), 5);
+  for (const q of $('card').querySelectorAll('[data-loss]')) q.setAttribute('aria-pressed', String(Number(q.dataset.loss) === ended.at));
+}
+/** 拍子木の2本。 */
+function clappers(c) {
+  for (const a of [-0.5, 0.5]) {
+    c.save();
+    c.rotate(a);
+    c.fillStyle = WOOD;
+    c.strokeStyle = NAVY;
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.roundRect(-3.4 + a * 9, -13, 6.8, 26, 2);
+    c.fill();
+    c.stroke();
+    c.restore();
+  }
 }
 function photo() {
   const cv2 = canvasOf(1280, 800);
@@ -709,8 +884,8 @@ function photo() {
     c.font = `900 ${size}px ${SANS}`;
     [...text].forEach((ch, i) => c.fillText(ch, x, 74 + size * 0.5 + i * size * 1.12));
   };
-  col(ended.h?.name ?? '静かな夜回り', 156, 66, PAPER);
-  col(`${dateOf(no)}の夜`, 70, 38, WOOD);
+  col(`${dateOf(no)}の夜`, 150, 66, PAPER);
+  col(ended.clean ? '花丸' : w.won ? '朝まで回った' : '提灯が消えた', 68, 40, ended.clean ? '#ff8a66' : WOOD);
   c.font = `900 34px ${SANS}`;
   c.fillStyle = CREAM;
   c.fillText(`${ended.score}点`, 118, 752);
@@ -720,7 +895,7 @@ function photo() {
 function send() {
   if (parent === window) return;
   const { h, score, clean } = ended;
-  const text = `夜回り ${dateOf(no)}の夜 ${score}点${clean ? '（花丸）' : w.won ? '（朝まで回った）' : `（${hourOf(w)}に提灯が消えた）`}\n${h ? `わたしは「${h.name}」。間は平均${h.mean.toFixed(1)}秒` : '静かな夜でした'}`;
+  const text = `夜回り ${dateOf(no)}の夜 ${score}点${clean ? '（花丸）' : w.won ? '（朝まで回った）' : `（${hourOf(w)}に提灯が消えた）`}\n${h ? `いちばん長くだまったのは${h.long.toFixed(1)}秒。間は平均${h.mean.toFixed(1)}秒` : '拍子木は、ほとんど鳴らなかった'}`;
   let image;
   try {
     image = photo();
@@ -775,7 +950,12 @@ function toggleSound() {
 }
 $('sheet').addEventListener('click', (e) => {
   const b = e.target.closest('button');
-  if (b?.dataset.night) {
+  if (b?.dataset.loss) {
+    ended.at = Number(b.dataset.loss);
+    ended.u = 0;
+    ended.held = true;
+    reel(0.001);
+  } else if (b?.dataset.night) {
     begin(Number(b.dataset.night));
   } else if (b?.dataset.do === 'next') {
     ended = null;

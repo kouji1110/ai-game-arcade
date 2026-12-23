@@ -61,29 +61,30 @@ export function rng(seed) {
 /**
  * 12月25日から大みそかまでの7晩。
  * len: 一晩の長さ（秒）、fires: 火の数、life: ぼやになるまでの秒、aka: 赤ちゃん、inu: 犬、mimi: 火のうち、耳の遠いじいちゃんの家の割合、
- * doro: どろぼうの数、kaze: 風、tanu: 送り拍子木、kane: 除夜の鐘。fresh: その晩に、はじめて出るもの
+ * doro: どろぼうの数、kaze: 風の強さ（0〜1）、tanu: 送り拍子木、kane: 除夜の鐘。fresh: その晩に、はじめて出るもの
+ * 数は、scripts/yomawari-sim.mjs で「見て打つ人」が勝つ割合を測り、ひと晩ごとに少しずつ下がるように決めた
  */
-const calm = { inu: 0, mimi: 0, doro: 0, kaze: false, tanu: false, kane: false };
+const calm = { inu: 0, mimi: 0, doro: 0, kaze: 0, tanu: false, kane: false };
 export const NIGHTS = [
   { ...calm, len: 56, fires: 16, life: 13, aka: 2, fresh: ['hi', 'aka'] },
-  { ...calm, len: 60, fires: 20, life: 12.5, aka: 3, inu: 2, fresh: ['inu'] },
-  { ...calm, len: 64, fires: 20, life: 12.5, aka: 3, inu: 1, mimi: 0.3, fresh: ['mimi'] },
-  { ...calm, len: 66, fires: 19, life: 12.5, aka: 3, inu: 1, doro: 5, fresh: ['doro'] },
-  { ...calm, len: 68, fires: 22, life: 12, aka: 3, inu: 1, mimi: 0.12, kaze: true, fresh: ['kaze'] },
-  { ...calm, len: 70, fires: 24, life: 12, aka: 4, inu: 1, tanu: true, fresh: ['tanu'] },
-  { ...calm, len: 80, fires: 32, life: 11.5, aka: 4, inu: 1, mimi: 0.1, doro: 3, tanu: true, kane: true, fresh: ['kane'] },
+  { ...calm, len: 60, fires: 18, life: 13, aka: 3, inu: 1, fresh: ['inu'] },
+  { ...calm, len: 64, fires: 16, life: 13.5, aka: 3, inu: 1, mimi: 0.25, fresh: ['mimi'] },
+  { ...calm, len: 66, fires: 15, life: 13.5, aka: 3, inu: 1, doro: 3, fresh: ['doro'] },
+  { ...calm, len: 68, fires: 21, life: 13, aka: 3, inu: 1, kaze: 0.35, fresh: ['kaze'] },
+  { ...calm, len: 70, fires: 23, life: 12.5, aka: 3, inu: 1, tanu: true, fresh: ['tanu'] },
+  { ...calm, len: 80, fires: 30, life: 12, aka: 3, inu: 1, mimi: 0.1, doro: 2, tanu: true, kane: true, fresh: ['kane'] },
 ];
 const MIX = [
-  { inu: 2, mimi: 0, doro: 3, kaze: true, tanu: false, kane: false },
-  { inu: 1, mimi: 0.3, doro: 0, kaze: false, tanu: true, kane: false },
-  { inu: 3, mimi: 0, doro: 4, kaze: false, tanu: false, kane: false },
-  { inu: 1, mimi: 0.2, doro: 2, kaze: true, tanu: true, kane: false },
+  { inu: 2, mimi: 0, doro: 2, kaze: 0.5, tanu: false, kane: false },
+  { inu: 1, mimi: 0.3, doro: 0, kaze: 0, tanu: true, kane: false },
+  { inu: 2, mimi: 0, doro: 3, kaze: 0, tanu: false, kane: false },
+  { inu: 1, mimi: 0.2, doro: 2, kaze: 0.5, tanu: true, kane: false },
 ];
 /** 年が明けたあとは、毎晩ちがう取り合わせで、少しずつ忙しくなる。 */
 export function nightOf(i) {
   if (i < NIGHTS.length) return NIGHTS[i];
   const k = i - NIGHTS.length;
-  return { len: 72, fires: Math.min(40, 24 + k), life: Math.max(9, 12 - k * 0.1), aka: Math.min(6, 3 + Math.floor(k / 4)), fresh: [], ...MIX[k % MIX.length] };
+  return { len: 72, fires: Math.min(40, 22 + k), life: Math.max(9, 12 - k * 0.1), aka: Math.min(6, 3 + Math.floor(k / 4)), fresh: [], ...MIX[k % MIX.length] };
 }
 /** 0番は12月25日。 */
 export function dateOf(i) {
@@ -137,7 +138,9 @@ export function open(night, seed, { kids = false } = {}) {
     lit: false, // こども向け: 灯りがついた
     burnt: 0,
   }));
-  const kaze = night.kaze ? [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }][seed % 4] : { x: 0, y: 0 };
+  const blow = Number(night.kaze); // はじめて吹く夜は弱め。輪のずれに気づかない人が、急に負けないように
+  const [kx, ky] = [[1, 0], [-1, 0], [0, 1], [0, -1]][seed % 4];
+  const kaze = { x: kx * blow, y: ky * blow };
   return {
     night,
     seed,
@@ -161,6 +164,7 @@ export function open(night, seed, { kids = false } = {}) {
     sounds: [], // いま広がっている音 { x, y, r, max, root, by, hit }
     claps: [], // 打った記録 { t, x, y, r, quiet, n }
     lamps: LAMPS,
+    losses: [], // 提灯が消えたわけ（blame が読む）
     score: 0,
     put: 0, // 間に合った火
     scared: 0, // 逃げたどろぼう
@@ -190,6 +194,8 @@ export function clap(w) {
   const c = ringOf(w);
   const root = { t: w.t, x: c.x, y: c.y, r: c.r, quiet: w.quiet, n: 0, bark: false, tanu: false, safe: 0 };
   w.claps.push(root);
+  for (const h of w.houses) if (h.fire) near(h.fire, root, h.x, h.y);
+  for (const q of w.thief) if (!q.run) near(q, root, q.x, q.y);
   sound(w, c.x, c.y, c.r, root, 'hyou');
   w.quiet = 0;
   w.held = 0;
@@ -197,8 +203,17 @@ export function clap(w) {
   w.events.push({ k: 'clap', root });
   return root;
 }
-function lose(w) {
+/** 火やどろぼうに、いちばん近くまで届いた1回を覚えておく。間に合わなかったとき、どの1回だったかを見せる */
+function near(o, root, x, y) {
+  o.tries = (o.tries ?? 0) + 1;
+  const gap = dist(root, { x, y }) - root.r;
+  if (o.best && gap >= o.gap) return;
+  o.gap = gap;
+  o.best = { root, x, y };
+}
+function lose(w, what) {
   if (w.kids) return;
+  w.losses.push({ t: w.t, ...what });
   w.lamps--;
   if (w.lamps <= 0) {
     w.over = true;
@@ -229,7 +244,7 @@ function reach(w, s, h) {
     w.woke++;
     w.events.push({ k: 'naku', h, by: s.by });
     sound(w, h.x, h.y, CRY, s.root, 'aka', 0.4);
-    lose(w);
+    lose(w, { k: 'naku', x: h.x, y: h.y, by: s.by, from: { x: s.x, y: s.y, r: s.max }, root: s.root, since: s.root.t - s.root.quiet });
   } else if (h.kind === 'inu') {
     if (h.tired > 0) return;
     h.tired = 5;
@@ -346,11 +361,12 @@ export function step(w, dt = DT) {
     if (!h.fire) continue;
     h.fire.left -= dt;
     if (h.fire.left <= 0) {
+      const { tries = 0, gap, best, heard, life } = h.fire;
       h.fire = null;
       h.burnt = 5;
       w.burnt++;
       w.events.push({ k: 'boya', h });
-      lose(w);
+      lose(w, { k: 'boya', x: h.x, y: h.y, since: Math.max(0, w.t - life), tries, gap, best, heard });
       if (w.over) return;
     }
   }
@@ -376,7 +392,7 @@ export function step(w, dt = DT) {
       q.gone = true;
       w.stolen++;
       w.events.push({ k: 'nusumu', h: q.to });
-      lose(w);
+      lose(w, { k: 'nusumu', x: q.to.x, y: q.to.y, since: w.t - q.t, tries: q.tries ?? 0, gap: q.gap, best: q.best });
       if (w.over) return;
     } else {
       q.x += ((q.to.x - q.x) / d) * v * dt;
@@ -436,12 +452,23 @@ export function canReach(w, h, sec) {
   return false;
 }
 
-/** 終わったあとの、あなたの「間」。 */
-export function habit(w) {
+/**
+ * 提灯が1つ消えたわけ。どの1回（root）か、どの沈黙（since から）か。
+ * from: 犬や赤ちゃんやたぬきの声が中に入ったときの、その輪。to: そのとき、届かせたかった所
+ */
+export function blame(l) {
+  if (l.k === 'naku') {
+    const text = { hyou: `${l.root.quiet.toFixed(1)}秒だまって打った輪`, inu: '犬がほえて、起きた', aka: 'となりの泣き声で起きた', tanu: 'たぬきの音で起きた' }[l.by];
+    return { text, root: l.root, from: l.by === 'hyou' ? null : l.from, to: null };
+  }
+  if (!l.best) return { text: `${Math.round(l.t - l.since)}秒、打たなかった`, root: null, from: null, to: null };
+  const { root, x, y } = l.best;
+  const text = l.heard ? '1回しか聞かせていない' : l.gap < 14 ? 'あと少し届かなかった' : l.tries > 1 ? `${l.tries}回とも届かなかった` : 'この輪では届かなかった';
+  return { text, root, from: null, to: { x, y } };
+}
+/** 終わったあとの、今夜の「間」。3回も打っていなければ null */
+export function pauses(w) {
   const q = w.claps.slice(1).map((c) => c.quiet);
   if (q.length < 3) return null;
-  const mean = q.reduce((a, b) => a + b, 0) / q.length;
-  const top = w.claps.reduce((a, c) => (c.n > a.n ? c : a), w.claps[0]);
-  const name = mean < 1.6 ? 'せっかちな夜回り' : mean < 2.8 ? 'まめな夜回り' : mean < 4 ? '間のいい夜回り' : 'がまん強い夜回り';
-  return { mean, name, long: Math.max(...q), top };
+  return { mean: q.reduce((a, b) => a + b, 0) / q.length, long: Math.max(...q), most: Math.max(...w.claps.map((c) => c.n)) };
 }
