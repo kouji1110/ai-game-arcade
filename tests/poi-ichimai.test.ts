@@ -112,6 +112,23 @@ describe('やぶると、高くつく', () => {
     expect(hold(p, lay(koaka({ x: 74, a: Math.PI, y: 40 }), O)).hold).toBeGreaterThan(far);
   });
 
+  it('the dotted outline is a place where that very fish can be lifted, and near', () => {
+    const fits = logic.fits as unknown as (g: Game, f: Fish) => { x: number; y: number } | null;
+    const g = open(2);
+    put(g, {});
+    scoop(g);
+    run(g, 1.3);
+    put(g, { a: 0.4 });
+    expect(above(g)[0]!.ok).toBe(false);
+    const at = fits(g, g.fish[0]!)!;
+    expect(Math.hypot(at.x, at.y)).toBeLessThan(70);
+    put(g, { a: 0.4, ...at });
+    expect(above(g)[0]!.ok).toBe(true);
+    // もう、どこにものらない紙では、なにも出さない
+    g.paper.wet.fill(1);
+    expect(fits(g, g.fish[0]!)).toBeNull();
+  });
+
   /** いちばん近い金魚の上へ行って、はなすだけ。「やぶれる」の札は見ない。 */
   function careless(seed: number) {
     const g = open(seed, { w: 326, h: 705 });
