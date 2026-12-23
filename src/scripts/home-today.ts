@@ -75,7 +75,7 @@ export function fillToday(signal: AbortSignal): void {
       .then((state) => {
         if (!state) return;
         const days = daysToEve(jstDayKey(new Date()));
-        put(bell, `108回まで、あと${STROKES - state.strokes.length}回`, days === 0 ? '今夜は、大みそか' : days > 0 && days <= 31 ? `大みそかまで、あと${days}日` : '1回つくと、煩悩が1つ出てきます');
+        put(bell, state.strokes.length ? `みんなで${state.strokes.length}回。108回まで、あと${STROKES - state.strokes.length}回` : 'まだ、だれもついていません', days === 0 ? '今夜は、大みそか' : days > 0 && days <= 31 ? `大みそかまで、あと${days}日` : '1回つくと、煩悩が1つ出てきます');
       })
       .catch(() => undefined);
 }
