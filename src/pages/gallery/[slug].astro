@@ -61,6 +61,7 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
           />
         )
       }
+      <button type="button" class="btn art-exit" id="art-exit">とじる</button>
     </div>
   </section>
 
@@ -281,7 +282,20 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
     });
 
     if (!stage || !full || !document.fullscreenEnabled) full?.remove();
-    else full.addEventListener('click', () => stage.requestFullscreen().catch(() => undefined));
+    else {
+      full.addEventListener('click', async () => {
+        await stage.requestFullscreen().catch(() => undefined);
+        // A wide picture on an upright phone: turn the screen where the device allows it.
+        const turn = screen.orientation as ScreenOrientation & { lock?: (to: string) => Promise<void> };
+        if (document.fullscreenElement && stage.clientWidth && innerHeight > innerWidth && Number(getComputedStyle(stage).getPropertyValue('--arw')) > Number(getComputedStyle(stage).getPropertyValue('--arh'))) {
+          await turn.lock?.('landscape').catch(() => undefined);
+        }
+      });
+      document.getElementById('art-exit')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        void document.exitFullscreen().catch(() => undefined);
+      });
+    }
   });
 </script>
 

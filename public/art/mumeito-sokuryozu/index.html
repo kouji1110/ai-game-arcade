@@ -6,11 +6,23 @@
 <title>無名島測量図</title>
 <style>
   html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
-  canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+  canvas { display: block; width: 100%; height: 100%; object-fit: contain; touch-action: none; }
+  /* The buttons are not in the picture, so that a saved picture is only the picture. */
+  button {
+    position: absolute; box-sizing: border-box; margin: 0; padding: 0 0.6em; border: 0; border-radius: 99px; background: #3b2f24; color: #fbf6e8;
+    font: 800 16px/1.1 "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent;
+  }
+  button:focus-visible { outline: 3px solid #ffe500; outline-offset: 2px; }
+  button[hidden], #hint[hidden] { display: none; }
+  #hint { position: absolute; left: 50%; margin: 0; padding: 0.5em 1.1em; border-radius: 99px; transform: translateX(-50%); background: rgba(59, 47, 36, 0.92); color: #fbf6e8; font: 800 16px/1.3 "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif; white-space: nowrap; pointer-events: none; }
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="架空の島の測量図"></canvas>
+<canvas id="c" aria-label="架空の島の測量図。押すと、そこから見た景色の写生が出る"></canvas>
+<button id="close" type="button" hidden>地図へ</button>
+<button id="big" type="button" hidden>大きく見る</button>
+<p id="hint">地図を押すと、そこから見た景色</p>
+<script src="sketch.js"></script>
 <script>
 (() => {
   'use strict';
@@ -330,6 +342,108 @@
   ctx.font = `12px ${SERIF}`; ctx.fillStyle = 'rgba(59,47,36,0.75)';
   ctx.textAlign = 'left'; ctx.fillText('となり町 ギャラリー', MAP.x - 8, H - 34);
   ctx.textAlign = 'right'; ctx.fillText('この島は実在しない', MAP.x + MAP.w + 8, H - 34);
+
+  // ---- what the surveyors left on the island: its own luck, so that the map above stays as it was ----
+  const luck = mulberry32(SEED * 104729 + 71);
+  const metres = (x, y) => { // between the points of the grid, as the contours are
+    const i = Math.min(GW - 2, Math.max(0, Math.floor(x / STEP))), j = Math.min(GH - 2, Math.max(0, Math.floor(y / STEP))), u = x / STEP - i, v = y / STEP - j, k = j * GW + i;
+    return toM((field[k] * (1 - u) + field[k + 1] * u) * (1 - v) + (field[k + GW] * (1 - u) + field[k + GW + 1] * u) * v);
+  };
+  const things = [{ kind: 'tower', x: peakAt[0], y: peakAt[1] }];
+  const find = (ok, tries = 900) => { for (let t = 0; t < tries; t++) { const x = 60 + luck() * (MAP.w - 120), y = 60 + luck() * (MAP.h - 120); if (ok(x, y, metres(x, y))) return { x, y }; } return null; };
+  const near = (x, y, r, test) => { for (let a = 0; a < 12; a++) if (test(metres(x + Math.cos(a * 0.5236) * r, y + Math.sin(a * 0.5236) * r))) return true; return false; };
+  const clear = (x, y) => (x < cart.x - MAP.x - 14 || x > cart.x - MAP.x + 294 || y < cart.y - MAP.y - 14 || y > cart.y - MAP.y + 144) && Math.hypot(x + MAP.x - cx, y + MAP.y - cy) > 70 && things.every((t) => Math.hypot(t.x - x, t.y - y) > 60);
+  const tent = find((x, y, h) => h > 3 && h < 26 && near(x, y, 16, (q) => q <= 0) && clear(x, y)); if (tent) things.push({ kind: 'tent', ...tent });
+  const boat = tent && find((x, y, h) => h <= 0 && Math.hypot(x - tent.x, y - tent.y) < 80 && Math.hypot(x - tent.x, y - tent.y) > 26 && !near(x, y, 12, (q) => q > 0) && clear(x, y), 6000); if (boat) things.push({ kind: 'boat', ...boat });
+  const pine = find((x, y, h) => { if (h < 5 || h > 46 || !clear(x, y) || (tent && Math.hypot(x - tent.x, y - tent.y) < 200)) return false; let wet = 0; for (let a = 0; a < 16; a++) if (metres(x + Math.cos(a * 0.3927) * 34, y + Math.sin(a * 0.3927) * 34) <= 0) wet++; return wet >= 9; }, 5000); if (pine) things.push({ kind: 'pine', ...pine });
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK;
+  for (const t of things) {
+    const x = MAP.x + t.x, y = MAP.y + t.y; ctx.lineWidth = 1.5;
+    if (t.kind === 'tent') { ctx.fillStyle = '#b8402f'; ctx.beginPath(); ctx.moveTo(x - 9, y + 5); ctx.lineTo(x, y - 9); ctx.lineTo(x + 9, y + 5); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    if (t.kind === 'boat') { ctx.fillStyle = PAPER; ctx.beginPath(); ctx.moveTo(x - 9, y); ctx.lineTo(x + 9, y); ctx.lineTo(x + 5, y + 6); ctx.lineTo(x - 5, y + 6); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 12); ctx.lineTo(x + 7, y - 3); ctx.lineTo(x, y - 3); ctx.stroke(); }
+    if (t.kind === 'pine') { ctx.fillStyle = '#5f6f45'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 9); ctx.stroke(); for (const [a, b, q] of [[-4, -8, 5], [4, -10, 5], [0, -15, 5]]) { ctx.beginPath(); ctx.ellipse(x + a, y + b, q, q * 0.55, 0, 0, 7); ctx.fill(); ctx.stroke(); } }
+  }
+
+  // ---- standing on the island ----
+  const { sketcher, HAND } = globalThis.MUMEITO_SKETCH;
+  const painter = sketcher({ height: metres, noise, w: MAP.w, h: MAP.h, top: METERS, seed: SEED, things, spots: spots.map((s, i) => ({ x: s.x, y: s.y, m: i ? Math.round(toM(s.h)) : METERS, top: i === 0 })) });
+  const sheet = document.createElement('canvas'); sheet.width = canvas.width; sheet.height = canvas.height; sheet.getContext('2d').drawImage(canvas, 0, 0);
+  let view = null, down = false, wait = 0, told = params.has('still');
+  const POINTS = ['東', '南東', '南', '南西', '西', '北西', '北', '北東'], toward = (a) => POINTS[((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8];
+
+  // With a view open the drawing keeps the upper half and the whole map stands small below it, so that any other spot can be pressed.
+  const TOP = 440, CAP = 88, MINI = { s: 0.5, x: 300, y: 446 };
+
+  /** Where one stands and what one looks at, in the surveyors' few words. */
+  function words(v, got) {
+    const m = metres(v.x, v.y), d = Math.hypot(peakAt[0] - v.x, peakAt[1] - v.y) * 6.25, away = d > 950 ? `${(d / 1000).toFixed(1)}キロ` : `${Math.round(d / 10) * 10}米`;
+    const at = { tower: '頂上のやぐらから', tent: '天幕の前から', pine: '松の下から' }[v.by] ?? (got.sea ? '船の上から' : m < 9 ? '浜から' : `標高${Math.round(m)}米から`);
+    return [`${at}、${toward(v.dir)}`, v.by === 'tower' ? 'ここが、いちばん高い' : `頂上まで ${away}`];
+  }
+  function show(fine) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+    if (!view) { ctx.drawImage(sheet, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return buttons(); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const h = view.big ? H : TOP, box = { x: 0, y: 0, w: W, h: h - CAP, text: view.big ? 38 : 34, horizon: view.big ? 0.48 : 0.56, by: view.by };
+    if (!view.big) { ctx.fillStyle = '#e4dbc6'; ctx.fillRect(0, TOP, W, H - TOP); ctx.drawImage(sheet, 0, 0, sheet.width, sheet.height, MINI.x, MINI.y, W * MINI.s, H * MINI.s); }
+    const got = painter.draw(ctx, box, { x: view.x, y: view.y }, view.dir, fine), [a, b] = words(view, got);
+    ctx.fillStyle = '#f4eede'; ctx.fillRect(0, h - CAP, W, CAP); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.strokeRect(1.5, 1.5, W - 3, h - 3); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(0, h - CAP); ctx.lineTo(W, h - CAP); ctx.stroke();
+    ctx.fillStyle = INK; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = `600 44px ${HAND}`; ctx.fillText(a, 34, h - CAP / 2 + 2); const w = ctx.measureText(a).width; ctx.font = `600 40px ${HAND}`; ctx.fillText(b, 34 + w + 44, h - CAP / 2 + 3, W - w - 100);
+    if (!view.big) { // the eye on the map, and how much of the island it takes in
+      const X = MINI.x + (MAP.x + view.x) * MINI.s, Y = MINI.y + (MAP.y + view.y) * MINI.s; ctx.fillStyle = 'rgba(255,229,0,0.55)'; ctx.beginPath(); ctx.moveTo(X, Y); ctx.arc(X, Y, 84, view.dir - 0.81, view.dir + 0.81); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#b8402f'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(X, Y, 11, 0, 7); ctx.stroke(); ctx.fill();
+    }
+    buttons();
+  }
+  const $ = (id) => document.getElementById(id);
+  const fit = () => { const s = Math.min(innerWidth / W, innerHeight / H); return { s, x: (innerWidth - W * s) / 2, y: (innerHeight - H * s) / 2 }; };
+  function buttons() {
+    const f = fit(), h = Math.max(44, 76 * f.s), gap = 12 * f.s + 2, top = view?.big ? f.y + gap : f.y + (TOP + 14) * f.s;
+    const put = (el, left) => { el.style.fontSize = `${Math.max(14, 32 * f.s)}px`; el.style.height = `${h}px`; el.style.top = `${top}px`; el.style[left ? 'left' : 'right'] = `${f.x + gap}px`; };
+    $('close').hidden = !view || down; $('big').hidden = !view || view.big || down; put($('close'), false); put($('big'), true);
+    // The hint keeps off the box with the island's name.
+    const low = cart.y < H / 2; $('hint').hidden = !!view || told; $('hint').style.fontSize = `${Math.max(14, 26 * f.s)}px`; $('hint').style.top = `${low ? f.y + H * f.s - Math.max(50, 132 * f.s) : f.y + 84 * f.s}px`;
+  }
+  const point = (e) => { const f = fit(); return [(e.clientX - f.x) / f.s, (e.clientY - f.y) / f.s]; };
+  /** From the sea one looks at the summit; on land to where most of the island lies open, best of all with the summit in it. */
+  function face(x, y) {
+    const goal = Math.atan2(peakAt[1] - y, peakAt[0] - x), here = metres(x, y); if (here <= 0) return goal;
+    let best = goal, most = -1;
+    for (let a = 0; a < 32; a++) {
+      const t = (a / 32) * Math.PI * 2; let score = 0;
+      for (const [turn, k] of [[-0.5, 0.7], [0, 1], [0.5, 0.7]]) { let max = -9; for (let m = 30; m < 5200; m *= 1.14) { const px = x + (Math.cos(t + turn) * m) / 6.25, py = y + (Math.sin(t + turn) * m) / 6.25; if (px < 0 || py < 0 || px > MAP.w || py > MAP.h) break; const g = Math.max(0, metres(px, py)), q = (g - here - 4) / m; if (q > max) { if (m > 180) score += (g > 0 ? 1 : 0.25) * k; max = q; } if (m < 160 && q > 0.45) { score -= 6 * k; break; } } }
+      if (view?.by !== 'tower' && Math.abs(Math.atan2(Math.sin(t - goal), Math.cos(t - goal))) < 0.55) score = score * 1.35 + 1; if (score > most) { most = score; best = t; }
+    }
+    return best;
+  }
+  /** Standing here: beside the tower, the tent or the pine when the press was near enough. */
+  function stand(x, y, reach) {
+    const by = things.filter((t) => t.kind !== 'boat').map((t) => [Math.hypot(t.x - x, t.y - y), t]).sort((a, b) => a[0] - b[0])[0];
+    view = by[0] < reach ? { x: by[1].x, y: by[1].y, by: by[1].kind } : { x, y, by: null };
+    view.dir = face(view.x, view.y); view.big = false;
+  }
+  let hold = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    const [x, y] = point(e), mini = view && !view.big;
+    if (view && (view.big || y < TOP)) { hold = { turn: true, x, dir: view.dir }; down = true; return; }
+    const px = (mini ? (x - MINI.x) / MINI.s : x) - MAP.x, py = (mini ? (y - MINI.y) / MINI.s : y) - MAP.y; if (px < 0 || py < 0 || px > MAP.w || py > MAP.h) return;
+    down = told = true; hold = { x, y }; stand(px, py, mini ? 24 : 18); show(false);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!down || !view) return; const [x, y] = point(e);
+    // On the drawing a finger turns the head; from the spot it stands on, it points at what to look at.
+    if (hold.turn) view.dir = hold.dir - ((x - hold.x) / W) * 2.2; else if (Math.hypot(x - hold.x, y - hold.y) > 34) view.dir = Math.atan2(y - hold.y, x - hold.x); else return;
+    if (!wait) wait = requestAnimationFrame(() => { wait = 0; show(false); });
+  });
+  const up = () => { if (!down) return; down = false; hold = null; cancelAnimationFrame(wait); wait = 0; show(true); };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  $('close').addEventListener('click', () => { if (view?.big) view.big = false; else view = null; show(true); });
+  $('big').addEventListener('click', () => { view.big = true; show(true); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && view) $('close').click(); });
+  addEventListener('resize', buttons);
+  // ?view=x,y,direction shows a drawing at once (for the picture in the list).
+  const v = (params.get('view') ?? '').split(',').map(Number);
+  if (v.length >= 2 && v.every(Number.isFinite)) { stand(v[0], v[1], 18); if (v.length > 2) view.dir = v[2]; view.big = params.has('big'); }
+  show(true);
 })();
 </script>
 </body>

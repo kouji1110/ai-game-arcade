@@ -2339,9 +2339,9 @@
     "due": 251,
     "text": "第251回までに、作りなおした「夜回り」のことを、だれか1人が伝言でくれる",
     "forecast": 20,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "破った",
+    "settled": 251,
+    "reason": "伝言は来なかった。作りなおしたことは、遊びに来ていない人には伝わらない"
   },
   {
     "made": 242,
@@ -2429,6 +2429,15 @@
     "due": 260,
     "text": "第260回までに、「おやすみ団地」か「ポイ一枚」の結果の絵を、だれかが送ってくれたと分かる",
     "forecast": 20,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 251,
+    "due": 261,
+    "text": "第261回までに、何も知らないAIに島の景色を1枚見せて、地図のどこから見たかを、5回のうち3回当ててもらう",
+    "forecast": 55,
     "result": null,
     "settled": null,
     "reason": ""

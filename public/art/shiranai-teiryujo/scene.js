@@ -43,7 +43,7 @@
   /** Snow lies on whatever looks up at the sky. */
   function snowOn(s, scale, depth) {
     const { width: w, height: h } = s.el, d = s.c.getImageData(0, 0, w, h), a = d.data, top = new Int32Array(w).fill(-1);
-    for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) if (a[(y * w + x) * 4 + 3] > 200) { top[x] = y; break; }
+    for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) if (a[(y * w + x) * 4 + 3] > 200 && a[(Math.min(h - 1, y + Math.round(4 * scale)) * w + x) * 4 + 3] > 200) { top[x] = y; break; } // a wire is too thin to hold any
     for (let x = 0; x < w; x++) {
       if (top[x] < 0) continue;
       const l = top[Math.max(0, x - 4)], q = top[Math.min(w - 1, x + 4)], slope = Math.min(l < 0 ? 99 : Math.abs(top[x] - l), q < 0 ? 99 : Math.abs(q - top[x])) / 4;
@@ -102,10 +102,13 @@
     if (town && !sea) { const q = r(); if (zone === 'town' && q < 0.6) PM.shop(104, base, 160); else PM.house(100, base, 176); if (r() < 0.7) PM.house(914, base, 176); else TM.wide(890, base, 220); if (zone === 'town') PM.shop(-46, base, 130); else TM.hedge(190, base, 70, 22); }
     if (town && sea) TM.matsu(120, 640, 210);
     if (!town && zone === 'field' && where.place !== '農家') TM.wide(70, 640, 170);
-    m.save(); m.translate(town ? 580 : 590, base); m.scale(depth, depth); PLACES[where.place](M, TM, PM, info); M.at = m.getTransform(); m.restore();
-    const toView = (q, y) => { const t = M.at, k = scale; return [(t.a * q + t.e) / k, (t.d * y + t.f) / k]; };
-    const clocks = M.clocks.map(([x, y, rad]) => [...toView(x, y), rad * depth]);
-    const smoke = M.smoke ? { at: toView(M.smoke[0], M.smoke[1]), wide: !!M.smokeWide } : null;
+    // In the snow the building gets a sheet of its own: its roof catches as much as the trees behind it.
+    if (snowy) { snowOn(S.thing, scale, 9); S.mark = sheet(scale); lamps.mark = lamps.thing; }
+    const B = snowy ? hand('mark') : M, TB = snowy ? trees(B, season) : TM; B.c.save(); B.c.translate(town ? 580 : 590, base); B.c.scale(depth, depth); PLACES[where.place](B, TB, snowy ? parts(B, TB, info) : PM, info); B.at = B.c.getTransform(); B.c.restore();
+    if (snowy) { snowOn(S.mark, scale, 11); m.drawImage(S.mark.el, 0, 0, W, H); delete S.mark; }
+    const toView = (q, y) => { const t = B.at, k = scale; return [(t.a * q + t.e) / k, (t.d * y + t.f) / k]; };
+    const clocks = B.clocks.map(([x, y, rad]) => [...toView(x, y), rad * depth]);
+    const smoke = B.smoke ? { at: toView(B.smoke[0], B.smoke[1]), wide: !!B.smokeWide } : null;
     // wires on poles along the street
     const px = town ? 800 : 842; M.poly('#8d8578', px - 6, 672, px + 6, 672, px + 4, 128, px - 4, 128); M.box(px - 44, 150, 88, 6, '#6d675c'); M.box(px - 34, 182, 68, 5, '#6d675c'); for (const d of [-38, -14, 14, 38]) M.box(px + d - 3, 141, 6, 10, '#d9d6cb'); if (r() < 0.6) { M.round(px + 8, 206, 27, 46, 6, '#9aa0a0'); M.box(px + 14, 198, 3, 9, '#54595a'); }
     M.box(px - 6, 560, 12, 60, town ? '#e0b43a' : '#8d8578'); if (town) for (let i = 0; i < 3; i++) M.poly('#33383b', px - 6, 566 + i * 20, px + 6, 560 + i * 20, px + 6, 570 + i * 20, px - 6, 576 + i * 20);
@@ -158,7 +161,7 @@
     S.lamp = lamps.ground;
     S.lamp.forEach((low, i) => { for (const name of ['thing', 'stop']) { const c2 = low.c; c2.globalCompositeOperation = 'destination-out'; c2.drawImage(S[name].el, 0, 0, W, H); c2.globalCompositeOperation = 'source-over'; c2.drawImage(lamps[name][i].el, 0, 0, W, H); } });
 
-    if (snowy) { snowOn(S.thing, scale, 11); snowOn(S.stop, scale, 9); const g = G.c; g.save(); g.globalAlpha = 0.86; G.box(0, HORIZON, W, 150, '#e9eef4'); g.globalAlpha = 0.5; for (let i = 0; i < 50; i++) G.dot(r() * W, 570 + r() * 130, 30 + r() * 60, 3 + r() * 5, r() < 0.5 ? '#cdd8e6' : '#ffffff'); g.globalAlpha = 0.72; for (let i = 0; i < 70; i++) { const y = ROAD + r() * 170; if (Math.abs(y - 757) > 12 && Math.abs(y - 837) > 12) G.dot(r() * W, y, 30 + r() * 80, 3 + r() * 5, '#e2e8f0'); } g.globalAlpha = 1; for (let x = 0; x < W; x += 14) G.dot(x, 706 + r() * 5, 16, 9 + r() * 4, '#e9eef4'); g.restore(); F.c.save(); F.c.globalCompositeOperation = 'source-atop'; F.c.globalAlpha = 0.82; F.box(0, 850, W, 110, '#e2e8f0'); F.c.restore(); for (let x = 0; x < W; x += 16) F.dot(x, 888 + r() * 5, 20, 10 + r() * 5, '#eef2f7'); }
+    if (snowy) { snowOn(S.stop, scale, 9); const g = G.c; g.save(); g.globalAlpha = 0.86; G.box(0, HORIZON, W, 150, '#e9eef4'); g.globalAlpha = 0.5; for (let i = 0; i < 50; i++) G.dot(r() * W, 570 + r() * 130, 30 + r() * 60, 3 + r() * 5, r() < 0.5 ? '#cdd8e6' : '#ffffff'); g.globalAlpha = 0.72; for (let i = 0; i < 70; i++) { const y = ROAD + r() * 170; if (Math.abs(y - 757) > 12 && Math.abs(y - 837) > 12) G.dot(r() * W, y, 30 + r() * 80, 3 + r() * 5, '#e2e8f0'); } g.globalAlpha = 1; for (let x = 0; x < W; x += 14) G.dot(x, 706 + r() * 5, 16, 9 + r() * 4, '#e9eef4'); g.restore(); F.c.save(); F.c.globalCompositeOperation = 'source-atop'; F.c.globalAlpha = 0.82; F.box(0, 850, W, 110, '#e2e8f0'); F.c.restore(); for (let x = 0; x < W; x += 16) F.dot(x, 888 + r() * 5, 20, 10 + r() * 5, '#eef2f7'); }
     return { S, zone, sea, where, snowy, clocks, smoke, pools, ridges: ridgesOf(stop, zone, sea), town, hut, roofed };
   }
 
