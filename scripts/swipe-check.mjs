@@ -63,7 +63,9 @@ await Promise.all(Array.from({ length: 5 }, async () => {
         for (const x of row % 2 ? [30, W - 30] : [W / 3, (W * 2) / 3]) {
           for (const y of [240, 460]) {
             await page.evaluate((t) => scrollTo({ top: t, behavior: 'instant' }), top);
-            const before = await page.evaluate(() => scrollY);
+            const [before, left] = await page.evaluate(() => [scrollY, document.documentElement.scrollHeight - innerHeight - scrollY]);
+            // At its end the page has nowhere to go.
+            if (left < 130) continue;
             const at = (type, yy) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: yy }] });
             const name = await page.evaluate(([px, py]) => {
               const e = document.elementFromPoint(px, py);

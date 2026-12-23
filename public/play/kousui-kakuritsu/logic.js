@@ -1,14 +1,14 @@
 // 降水確率: 空のしるしと、あしたの天気の決まり。画面は game.js。
 //
 // この町の天気は、目に見えない「天気のくずれ（前線）」が来ているかどうかで決まる。
-// くずれが来ていれば 85% で降り、来ていなければ 8% で降る。
+// くずれが来ていれば 95% で降り、来ていなければ 3% で降る。
 // 夕方に見えるしるしは、くずれが来ているときと来ていないときで、出やすさがちがう。
 // 何の関係もない「しるし」（ねこ・茶柱）もまじっている。
 // 「空をよく知る人」の予報は、見えたしるしから、降る確率をそのまま計算したもの。
 
 export const PRIOR = 0.4; // くずれが来ている日のわりあい
-export const RAIN_IF_FRONT = 0.85;
-export const RAIN_IF_CLEAR = 0.08;
+export const RAIN_IF_FRONT = 0.95;
+export const RAIN_IF_CLEAR = 0.03;
 export const SIGNS_PER_DAY = 5;
 
 /**
@@ -191,10 +191,27 @@ export function dailyRound(ymd) {
   return makeRound(hashStr('kousui:' + ymd), DAILY_DAYS);
 }
 
-/** 1日の点。p は 0〜100 の%。降った日に100%なら100点、0%なら0点。50%ならいつも75点。 */
+/**
+ * 1日の点。p は 0〜100 の%。50% は何も言わないのと同じなので、いつも0点。
+ * 言い切って当たれば100点、言い切って外れれば −300点。
+ * ずれの2乗で決まる（ブライアの点）ので、どんな空でも、本当にそう思う%を言うのが平均でいちばん高い。
+ */
 export function dayScore(p, rained) {
   const d = p / 100 - (rained ? 1 : 0);
-  return Math.round(100 * (1 - d * d));
+  return Math.round(100 * (1 - 4 * d * d)) || 0;
+}
+
+/** 点の書き方。足す点には＋、引く点には−を付ける。 */
+export const signed = (n) => (n > 0 ? '+' + n : minus(n));
+/** 合計の書き方。−は、数字の字体にある長いほう。 */
+export const minus = (n) => (n < 0 ? '−' + -n : String(n));
+
+/**
+ * 前の決まり（1日 100×(1−ずれの2乗)、50%は75点）で付けた n 日分の合計を、いまの点に直す。
+ * 言える%は10きざみなので、前の点は端数がなく、直した点はいまの決まりで付けた点とぴったり同じになる。
+ */
+export function fromOldScore(total, n) {
+  return 4 * total - 300 * n || 0;
 }
 
 /** 0〜100 を 10 きざみにそろえる。 */
@@ -260,52 +277,55 @@ export function histRows(hist) {
     .map((p) => ({ p, n: h[p][0], wet: h[p][1], rate: Math.round((100 * h[p][1]) / h[p][0]) }));
 }
 
-/**
- * 運を抜いた点（見込みの点）。その日に本当に降る確率 c（0〜1）のもとで、p% と言ったときに平均して取れる点。
- * 降ったか降らなかったかに左右されない。p が c に近いほど高い。
- */
+/** その日に本当に降る確率 c（0〜1）のもとで、p% と言ったときに平均して取れる点。p が c に近いほど高い。 */
 export function expectedScore(p, c) {
   const q = p / 100;
-  return 100 * (1 - (c * (q - 1) * (q - 1) + (1 - c) * q * q));
+  return 100 * (1 - 4 * (c * (q - 1) * (q - 1) + (1 - c) * q * q));
 }
 
+const calcOf = (d) => Math.round(d.chance * 100);
+
 /**
- * 1回分の読み: ps（言った%）と days（その日の chance）から、
- * 見込みの点（あなた・いつも50%・計算どおり）と、計算した%からの平均のずれ（%）。
+ * 1回分のふり返り。ps（言った%）と days（その日の chance と rained）から、
+ * mine・calc: あなたと「しるしから計算した人」の点。luck: たまたま降った・降らなかったで動いた点。
+ * read: 毎日50%を0、計算どおりを1としたときの、どこまで読めたか（天気の運は入らない）。
+ * miss: しるしからいちばん離れたことを言った日 { i, p, calc }。
  */
-export function readSummary(ps, days) {
-  let mine = 0;
-  let half = 0;
-  let best = 0;
-  let gap = 0;
+export function review(ps, days) {
   const n = Math.min(ps.length, days.length);
+  const r = { mine: 0, calc: 0, luck: 0, read: 0, miss: null };
+  let fair = 0;
+  let best = 0;
+  let far = 0;
   for (let i = 0; i < n; i++) {
-    const c = days[i].chance;
-    const calc = Math.round(c * 100);
-    mine += expectedScore(ps[i], c);
-    half += expectedScore(50, c);
-    best += expectedScore(calc, c);
-    gap += Math.abs(ps[i] - calc);
+    const { chance: c, rained } = days[i];
+    const calc = calcOf(days[i]);
+    r.mine += dayScore(ps[i], rained);
+    r.calc += dayScore(snap(calc), rained); // 遊ぶ人と同じ、10きざみで言う
+    fair += expectedScore(ps[i], c);
+    best += expectedScore(snap(calc), c);
+    const gap = Math.abs(ps[i] - calc);
+    if (gap > far) {
+      far = gap;
+      r.miss = { i, p: ps[i], calc };
+    }
   }
-  return {
-    mine: Math.round(mine),
-    half: Math.round(half),
-    best: Math.round(best),
-    gap: n ? Math.round(gap / n) : 0,
-  };
+  r.luck = Math.round(r.mine - fair);
+  r.read = best > 0 ? fair / best : 0;
+  return r;
 }
 
-/**
- * 読みのうまさを、ふつうの言葉で。「いつも50%」を0、計算どおりを1としたときの、どこまで来たかで決める。
- * 読まずに50%を続けた人を、わずかな差でほめない。
- */
-export function readWord(ps, rd) {
+/** ふり返りを、ふつうの言葉で。読みのことを1つと、運が大きかったときだけ運のことを1つ。 */
+export function reviewWord(ps, r) {
   const same = ps.filter((p) => p === 50).length;
-  if (ps.length && same * 2 > ps.length) return `${ps.length}日のうち${same}日が50%でした。空のしるしを1つ選んで、10%でも動かすと、当たり外れが見えてきます。`;
-  const got = rd.best > rd.half ? (rd.mine - rd.half) / (rd.best - rd.half) : 0;
-  if (got < 0) return '毎日50%と言うより低い点です。強く言い切って外れた日が、点を大きくけずりました。';
-  if (got < 0.25) return '毎日50%と言うのと、ほとんど同じ点です。下の「しるしの強さ」で、大きく動かしてよいしるしが分かります。';
-  if (got < 0.6) return '毎日50%と言うよりは、はっきり上です。まだ半分くらいは読みのがしています。';
-  if (got < 0.9) return 'よく読めています。あとは、言い切ってよい日とそうでない日の差です。';
-  return '計算した%とほとんど同じです。この町の空が読めています。';
+  if (ps.length && same * 2 > ps.length) return `${ps.length}日のうち${same}日が50%でした。50%は何も言わないのと同じで、0点です。`;
+  let word = '';
+  if (r.read >= 0.9) word = 'この町の空が読めています。';
+  else {
+    word = r.read < 0 ? '空と合わない日が多めです。' : r.read >= 0.5 ? 'よく読めています。' : r.miss && Math.abs(r.miss.p - r.miss.calc) >= 40 ? '大きく離れた日があって、読めた日の点が消えました。' : 'もっと言い切れる空でした。';
+    if (r.miss) word += `いちばん離れたのは${r.miss.i + 1}日目。${r.miss.p}%と言った空は、計算すると${r.miss.calc}%でした。`;
+  }
+  const by = Math.round(Math.abs(r.luck) / 10) * 10;
+  if (by >= 150) word += r.luck > 0 ? `運がよくて、${by}点ほど多めです。` : `運が悪く、${by}点ほど減っています。`;
+  return word;
 }

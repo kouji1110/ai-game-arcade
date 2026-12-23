@@ -5,7 +5,7 @@ import { WEEK, dailyOf, ease, weekdayOf } from '../public/play/sonna-koto/daily.
 import { TOP, canGrow, changed, duet, first, legal, lost, preview, sentence, shortest, split, tell, up, walk, words } from '../public/play/sonna-koto/logic.js';
 import { LONGEST, ROUND, STEP, clean, parseRun, progress, routeFor } from '../public/play/sonna-koto/nagasu.js';
 import { STAGES } from '../public/play/sonna-koto/stages.js';
-import { BIGGER, IDS, LADDERS, PEOPLE, PLACES, STEPS, VERBS } from '../public/play/sonna-koto/words.js';
+import { BIGGER, IDS, LADDERS, PEOPLE, PLACES, ROUTE, STEPS, VERBS } from '../public/play/sonna-koto/words.js';
 import { STOPS } from '../src/lib/bus/route';
 
 const start = first({});
@@ -29,7 +29,7 @@ describe('そんなこと、言ってない: the eight and what each of them alw
   it('goes on to 3日前, stops at the fourth step, and goes round the bus stops', () => {
     expect([1, 2, 3, 4].map((n) => words(walk(start, Array(n).fill('bucho'))).day)).toEqual(['きのう', 'おととい', '3日前', '4日前']);
     expect(words(walk(start, Array(6).fill('shinbun'))).verb).toBe('店ごと食べた');
-    expect(walk(start, Array(16).fill('unten'))).toEqual(start);
+    expect(walk(start, Array(18).fill('unten'))).toEqual(start);
     expect(walk(start, ['kutsu', 'kutsu'])).toEqual(start);
     expect(walk(start, ['sankai', 'sankai'])).toEqual(start);
   });
@@ -41,10 +41,13 @@ describe('そんなこと、言ってない: the eight and what each of them alw
     expect(canGrow('月', 'まめ')).toBe(false);
   });
   it('names the stops of 3番バス in their order', () => {
+    expect([...ROUTE].sort((a, b) => a - b)).toEqual(PLACES.map((_, i) => i));
     expect(PLACES).toHaveLength(STOPS.length);
-    const near = ['牧場', '茶屋', 'ふもと', '学校', '団地', '商店街', '駅前', '鐘', '船着き場', '灯台', '新聞社', '橋', '銭湯', '空き地', '家', '神社'];
+    // Words under way and the puzzles hold a place by its number: the first sixteen stay where they are.
+    expect(PLACES.slice(0, 16)).toEqual(['牧場', '峠の茶屋', '山のふもと', '学校', '団地', '商店街', '駅前', '鐘の下', '船着き場', '灯台', '新聞社', '橋の上', '銭湯', '空き地', '家の前', '神社']);
+    const near = ['牧場', '茶屋', 'ふもと', '学校', 'デパート', '団地', '商店街', '駅前', '鐘', '船着き場', '灯台', '新聞社', '橋', '銭湯', '空き地', '池', '家', '神社'];
     near.forEach((word, i) => {
-      expect(PLACES[i]).toContain(word);
+      expect(PLACES[ROUTE[i]]).toContain(word);
       expect(STOPS[i].name).toContain(word);
     });
   });
@@ -196,7 +199,7 @@ describe('自分の一言', () => {
   });
   it('goes past all eight, and something is changed at every one of them', () => {
     for (let i = 0; i < 40; i++) {
-      const from = first({ who: 'たけし', what: '自転車のかぎ', v: Object.keys(VERBS)[i % 12], place: i % 16 });
+      const from = first({ who: 'たけし', what: '自転車のかぎ', v: Object.keys(VERBS)[i % 12], place: i % 18 });
       const roll = pick();
       for (let k = 0; k < i; k++) roll(9);
       const route = routeFor(from, roll);

@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { RIDERS } from '../../lib/bus/riders';
 import { bodyOf, busBody, busInside, busWheels, BUS, tortoise } from '../../lib/bus/people';
-import { STOPS, placesAt } from '../../lib/bus/route';
+import { LAP_WORDS, STOPS, placesAt } from '../../lib/bus/route';
 import { VIEW, blockAt, measure } from '../../lib/bus/street';
 import { DISTRICTS, placeId } from '../../lib/machi';
 import { machiWorks } from '../../lib/machi-works';
@@ -100,7 +100,7 @@ const plan = { starts, marks, length, widths: blocks.map((b) => b.w), spots: blo
       </section>
     ))}
     <template data-bodies set:html={RIDERS.map((r) => `<svg xmlns="http://www.w3.org/2000/svg"><g data-body="${r.id}">${bodyOf(r.id)}</g></svg>`).join('')} />
-    <p class="machi-foot">バスは時計で動いているので、だれが見ても同じ所を走っています。1周は6分半。乗ってくる人は、毎回かわります。</p>
+    <p class="machi-foot">バスは時計で動いているので、だれが見ても同じ所を走っています。1周は{LAP_WORDS}。乗ってくる人は、毎回かわります。</p>
   </div>
 </BaseLayout>
 

@@ -1,20 +1,21 @@
 import { createRun, ordinary } from './sim.js';
 
-/** How much sooner than on an ordinary evening the last car has to arrive, in seconds. */
-const NEED = 10;
+const base = { need: 6, behind: 24, start: 700, goal: 1650, gap: 16, v: 12 };
 
-const base = { behind: 24, start: 700, goal: 1650, gap: 16, v: 12 };
-
-/** dips: when the head of the queue slows down, for how long, and to what speed (m/s). */
+/**
+ * need: how many seconds sooner than on an ordinary evening the last car has to arrive. Who brakes late saves 2 to 4,
+ * who keeps the needle in the yellow 8 to 14, who also looks at the cars further ahead 14 to 30.
+ * dips: when the head of the queue slows down, for how long, and to what speed (m/s).
+ */
 export const STAGES = [
   {
     id: 'toilet', name: '夕方の峠', sky: 'evening', seed: 2, dips: [[9, 5, 4]],
     who: '5歳の子が、トイレをがまんしている', tag: 'トイレ', place: '峠の茶屋',
-    ok: 'まにあった。茶屋のトイレまで、走って8歩。', ng: 'まにあわなかった。着がえは、トランクのいちばん奥。',
+    ok: 'まにあった。茶屋のトイレまで、走って8歩。', ng: '着がえは、トランクのいちばん奥だった。',
   },
   {
     id: 'ice', name: '宵の口', sky: 'dusk', seed: 2, dips: [[7, 5, 4], [34, 5, 3]],
-    who: 'おみやげのアイスを8個、ひざにのせている', tag: 'アイス', place: 'おばあちゃんの家',
+    who: 'おみやげのアイスが8個、ひざの上', tag: 'アイス', place: 'おばあちゃんの家',
     ok: 'とける前に着いた。おばあちゃんは、いちご。', ng: 'とけた。8人で、ストローで飲んだ。',
   },
   {
@@ -23,13 +24,13 @@ export const STAGES = [
     ok: '年が明ける前に、30人がすすった。', ng: '着いたら年が明けていた。そばは、うどんの太さになっていた。',
   },
   {
-    id: 'ferry', name: '雪の夜道', sky: 'snow', seed: 2, dips: [[5, 4, 6], [20, 4, 4], [38, 5, 3], [56, 5, 3]],
+    id: 'ferry', name: '雪の夜道', sky: 'snow', seed: 2, need: 7, dips: [[8, 5, 4], [26, 5, 3], [42, 5, 3], [60, 5, 2]],
     who: '島へ帰る人が、今日さいごの船に乗る', tag: '船', place: '港',
     ok: '乗れた。船の人が、ロープをもう一度持って待っていた。', ng: '船の明かりが、防波堤の先を曲がるところだった。',
   },
   {
-    id: 'sunrise', name: '元日の朝', sky: 'dawn', seed: 1, dips: [[5, 4, 5], [17, 4, 4], [29, 4, 3], [42, 4, 3], [55, 5, 2]],
-    who: '初日の出を、まだ見たことがない人が乗っている', tag: '日の出', place: '展望台',
+    id: 'sunrise', name: '元日の朝', sky: 'dawn', seed: 2, need: 8, dips: [[7, 5, 4], [21, 5, 3], [36, 4, 3], [50, 5, 3], [64, 5, 2]],
+    who: '初日の出を、まだ見たことがない人', tag: '日の出', place: '展望台',
     ok: '車をおりて、手ぶくろをはめ終わったところで、日が出た。', ng: '着いたら、もうふつうに明るかった。',
   },
 ].map((s) => ({ ...base, ...s }));
@@ -59,12 +60,11 @@ export function dailyStage(ymd) {
 export function plan(stage) {
   const run = ordinary(stage, record(createRun(stage)));
   const last = run.cars.at(-1).at;
-  return { run, last, me: run.cars[run.me].at, limit: Math.floor(last - NEED) };
+  return { run, last, me: run.cars[run.me].at, limit: Math.floor(last - stage.need) };
 }
 
-/** Keeps where every car was and how many had stopped, twice a second, for the drawing on the result screen. */
+/** Keeps how many had stopped, twice a second: what an ordinary driver would have caused by now. */
 export function record(run) {
-  run.log = [];
   run.stopLog = [];
   return run;
 }

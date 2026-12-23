@@ -1,7 +1,9 @@
+import { onAir } from '../src/lib/radio/now';
+import { nowList } from '../src/lib/radio/now-list';
 import { describe, expect, it } from 'vitest';
 import { drawTown, lightAt, mix } from '../src/lib/radio/draw';
 import { writeTune } from '../src/lib/radio/music';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import recorded from '../src/data/radio-voice.json';
 import { drawLive, momentAt } from '../src/lib/radio/draw-live';
 import { EYES_SHUT, LIVE_FROM, nextLive, walkedBy } from '../src/lib/radio/live';
@@ -197,4 +199,29 @@ describe('次に流れる時刻', () => {
     expect(airingWords(at('2026-12-23T23:56:00'), now)).toBe('きょうの23時56分に、ラジオで流れます');
     expect(airingWords(at('2026-12-24T05:04:00'), now)).toBe('あすの5時04分に、ラジオで流れます');
   });
+});
+
+describe('what is on, without the programme', () => {
+  const sec = Date.parse('2026-12-24T17:09:00+09:00') / 1000;
+  const list = nowList(sec, 2);
+
+  it('says the same as the programme at every moment', () => {
+    for (let t = sec - 10 * 3600; t < sec + 30 * 3600; t += 1861) {
+      const slot = slotOf(slotNumber(t));
+      expect(onAir(list, t)).toMatchObject({ title: slot.title, start: slot.start, sky: slot.sky });
+    }
+    expect(onAir(list, sec)!.story).toContain('第1回');
+  });
+
+  it('knows when it is out of date, and stays small', () => {
+    expect(onAir(list, sec + 3 * 86400)).toBeUndefined();
+    expect(JSON.stringify(nowList(sec)).length).toBeLessThan(14_000);
+  });
+});
+
+it('keeps the programme out of what the home page loads', () => {
+  for (const file of ['src/lib/radio/draw.ts', 'src/lib/radio/now.ts', 'src/lib/radio/clock.ts', 'src/scripts/home-today.ts']) {
+    const text = readFileSync(file, 'utf8');
+    expect(text.match(/^import (?!type)[^\n]*(schedule|serials|town|box)'/gm) ?? [], file).toEqual([]);
+  }
 });
