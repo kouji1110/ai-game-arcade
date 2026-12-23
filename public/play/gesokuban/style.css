@@ -1,0 +1,462 @@
+:root {
+  --world: #56284f;
+  --world-ink: #ffffff;
+  --world-soft: rgba(255, 255, 255, 0.18);
+  --ink: #2c1420;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #3a1a2e;
+  color: var(--ink);
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body {
+  word-break: auto-phrase;
+  --ph: 1;
+}
+button {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+#app {
+  position: fixed;
+  inset: 0;
+}
+#title {
+  position: absolute;
+  inset: 0;
+}
+#floor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#app[data-screen='title'] #floor {
+  visibility: hidden;
+}
+#play {
+  display: none;
+}
+#app[data-screen='play'] #play {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#play button {
+  pointer-events: auto;
+}
+#bar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 52px;
+  padding: max(4px, env(safe-area-inset-top, 0px)) 6px 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#where {
+  min-width: 0;
+  margin: 0 auto;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #2c1420;
+  font-size: 15px;
+  line-height: 1.25;
+  font-weight: 900;
+  text-align: center;
+}
+.icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.icon svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+/* 湯札と、残りの人数 */
+#stat {
+  position: absolute;
+  left: 10px;
+  top: 56px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+#fuda {
+  display: flex;
+  gap: 4px;
+}
+#fuda i {
+  width: 20px;
+  height: 25px;
+  border-radius: 4px;
+  background: #e0a558;
+  color: #2c1420;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+}
+#fuda i.gone {
+  background: rgba(44, 20, 32, 0.18);
+  color: transparent;
+}
+#rest {
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #2c1420;
+  font-size: 14px;
+  font-weight: 900;
+}
+.row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.row.small {
+  margin-top: 6px;
+}
+.btn {
+  min-height: 50px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #e9ecee;
+  color: #0f1014;
+  font-size: 16px;
+  font-weight: 900;
+}
+.btn.main {
+  background: #ffe500;
+}
+.btn.quiet {
+  min-height: 44px;
+  background: none;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+button:focus-visible {
+  outline: 3px solid #0f1014;
+  outline-offset: 2px;
+}
+
+/* 遊び方・銭湯の一覧 */
+#sheet {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  padding: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(6, 40, 38, 0.62);
+}
+#card {
+  width: min(460px, 100%);
+  max-height: 100%;
+  padding: 20px 18px 16px;
+  border-radius: 28px;
+  background: #ffffff;
+  color: #0f1014;
+}
+#card h2 {
+  margin: 0 0 10px;
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 900;
+}
+#card ol.how {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: n;
+  display: grid;
+  gap: 8px;
+}
+#card ol.how li {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 10px;
+  counter-increment: n;
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 700;
+  text-wrap: balance;
+}
+#card ol.how li::before {
+  content: counter(n);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #0f1014;
+  color: #ffffff;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+}
+#card .note {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 500;
+}
+#card .btn {
+  width: 100%;
+  margin-top: 14px;
+}
+#card .list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+#card .list button {
+  width: 100%;
+  height: 100%;
+  min-height: 62px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: #e3f3f1;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+#card .list b {
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 900;
+}
+#card .list span {
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 700;
+  color: #35605c;
+}
+#card .list .full {
+  background: #ffe500;
+}
+#card .list .full span {
+  color: #0f1014;
+}
+#card .list button:disabled {
+  background: #eef0f1;
+  color: #7b8285;
+  cursor: default;
+}
+#card .list button:disabled span {
+  color: #7b8285;
+}
+@media (max-height: 620px) and (max-aspect-ratio: 1/1) {
+  #card .list button {
+    min-height: 54px;
+    padding: 5px 10px;
+  }
+  #card {
+    padding: 14px 14px 12px;
+  }
+  #card .btn {
+    margin-top: 10px;
+  }
+}
+@media (min-aspect-ratio: 1/1) {
+  #card.wide {
+    width: min(860px, 100%);
+  }
+  #card.wide .list {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-height: 460px) {
+  #card {
+    padding: 12px 16px;
+  }
+  #card h2 {
+    margin-bottom: 6px;
+    font-size: 18px;
+  }
+  #card ol.how {
+    gap: 4px;
+  }
+  #card ol.how li,
+  #card .note {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  #card .note {
+    margin-top: 6px;
+  }
+  #card .btn {
+    min-height: 44px;
+    margin-top: 8px;
+  }
+  #card .list button {
+    min-height: 52px;
+    padding: 4px 10px;
+  }
+}
+/* 今夜の黒板と、結果 */
+#card .day {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+}
+#card .chalk {
+  margin: 4px 0 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #234a3d;
+  color: #fdf6dd;
+  font-size: 17px;
+  line-height: 1.6;
+  font-weight: 800;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  text-wrap: balance;
+}
+#card .count {
+  margin: 10px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+#card canvas {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+}
+#card .mine {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.45;
+  font-weight: 900;
+  text-wrap: balance;
+}
+#card .mine em {
+  font-style: normal;
+  padding: 0 0.14em;
+  border-radius: 0.24em;
+  background: #ffe500;
+}
+#card .why {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+#card .why b {
+  white-space: nowrap;
+  font-weight: 800;
+}
+#card .row {
+  margin-top: 12px;
+}
+#card .row .btn {
+  margin: 0;
+}
+#card.result {
+  padding: 16px 16px 14px;
+}
+#card.result h2 {
+  margin: 0;
+  font-size: 20px;
+}
+@media (max-height: 620px) and (max-aspect-ratio: 1/1) {
+  #card .mine {
+    font-size: 17px;
+  }
+  #card .why {
+    font-size: 13px;
+  }
+}
+@media (min-aspect-ratio: 1/1) {
+  #card.result {
+    width: min(760px, 100%);
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    column-gap: 20px;
+    align-content: center;
+  }
+  #card.result canvas {
+    grid-area: 1 / 1 / 9 / 2;
+    align-self: center;
+    margin: 0;
+  }
+  #card.result > :not(canvas) {
+    grid-column: 2;
+  }
+}
+#live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#rest {
+  white-space: nowrap;
+}
+#app.wide #bar {
+  right: auto;
+  width: var(--stage, 50%);
+}
+#app.small #where {
+  display: none;
+}
+#app.small #bar {
+  justify-content: space-between;
+}
+#app.small #stat {
+  left: 50%;
+  top: 13px;
+  transform: translateX(-50%);
+}

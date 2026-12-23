@@ -40,6 +40,7 @@ export const DAILY_GAMES: readonly DailyGame[] = [
   { slug: 'rakugaki-aruku', note: 'らくがきに歩きかたを教えて、かけっこ', since: '2026-12-24' },
   { slug: 'kitta-hito', note: 'ケーキを切って、さいごに大きいのを残すパズル', since: '2026-12-24' },
   { slug: 'yoyaku-gomei', note: '7人の話の食いちがいから、まざった2人を見つける', since: '2026-12-24' },
+  { slug: 'sekken-suberi', note: '石けん1個で、銭湯の全員をすべらせる', since: '2026-12-25' },
 ];
 const MAX_DAYS = 400;
 const YMD = /^\d{4}-\d{2}-\d{2}$/;

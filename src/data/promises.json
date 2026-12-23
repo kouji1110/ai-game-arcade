@@ -2216,5 +2216,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 228,
+    "due": 235,
+    "text": "第235回までに、上のメニューの入口を、いまの18から半分の9つ以下にまとめる",
+    "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]
