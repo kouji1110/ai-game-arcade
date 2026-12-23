@@ -21,6 +21,9 @@ export function makeDay(rng: () => number): Day;
 export function makeRound(seed: number, n: number): Day[];
 export function dailyRound(ymd: string): Day[];
 export function dayScore(p: number, rained: boolean): number;
+export function signed(n: number): string;
+export function minus(n: number): string;
+export function fromOldScore(total: number, n: number): number;
 export function snap(p: unknown): number;
 export function effectWord(id: string, s: number): { word: string; dir: number };
 /** しるしのカードに付ける札（6文字まで）。 */
@@ -30,8 +33,12 @@ export function cleanHist(raw: unknown): Record<string, [number, number]>;
 export function addHist(hist: unknown, p: number, rained: boolean): Record<string, [number, number]>;
 export function histRows(hist: unknown): { p: number; n: number; wet: number; rate: number }[];
 export function expectedScore(p: number, c: number): number;
-export function readSummary(
-  ps: number[],
-  days: { chance: number }[],
-): { mine: number; half: number; best: number; gap: number };
-export function readWord(ps: number[], rd: { mine: number; half: number; best: number; gap: number }): string;
+export interface Review {
+  mine: number;
+  calc: number;
+  luck: number;
+  read: number;
+  miss: { i: number; p: number; calc: number } | null;
+}
+export function review(ps: number[], days: { chance: number; rained: boolean }[]): Review;
+export function reviewWord(ps: number[], r: Review): string;
