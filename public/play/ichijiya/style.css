@@ -179,3 +179,10 @@ body { word-break: auto-phrase; --ph: 1; }
   #title .t-menu { gap: 6px; }
   #title .btn { padding-block: 6px; }
 }
+
+/* A small tablet on its side: the poster leaves little room, so the three levels take a line of their own. */
+@media (min-aspect-ratio: 1/1) and (max-width: 900px) {
+  #title .poster-row { flex-wrap: wrap; }
+  #levels { flex-basis: 100%; }
+  #levels button { font-size: 15px; }
+}
