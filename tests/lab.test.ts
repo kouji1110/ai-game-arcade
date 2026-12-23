@@ -1,0 +1,178 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { room, chance as sameDay, dateOf } from '../src/lib/lab/birthday';
+import { buses, expected, nextBus } from '../src/lib/lab/bus';
+import { around, grow, isLess, report } from '../src/lib/lab/friends';
+import { LAW, SEEDS, World, differ, lawName } from '../src/lib/lab/life';
+import { EXPERIMENTS, experimentOf } from '../src/lib/lab/list';
+import { type Host, chance, round, wins } from '../src/lib/lab/monty';
+import { chanceB, crowd } from '../src/lib/lab/parrondo';
+import { fresh, random } from '../src/lib/lab/rng';
+import { CARS, average, calm, minutes, nextDay } from '../src/lib/lab/road';
+import { PRESETS, duels, most, points, runoff } from '../src/lib/lab/vote';
+
+describe('実験室の一覧', () => {
+  it('has a page for every experiment, and an answer that is one of the choices', () => {
+    for (const e of EXPERIMENTS) {
+      expect(existsSync(join(import.meta.dirname, `../src/pages/lab/${e.slug}.astro`)), e.slug).toBe(true);
+      expect(experimentOf(e.slug)).toBe(e);
+      if (e.ask) expect(e.ask.choices[e.ask.answer]).toBeTruthy();
+    }
+    expect(new Set(EXPERIMENTS.map((e) => e.slug)).size).toBe(EXPERIMENTS.length);
+    expect(fresh()()).toBeLessThan(1);
+  });
+});
+
+describe('モンティ・ホール', () => {
+  const rate = (host: Host, doors: number, change: boolean) => {
+    const rnd = random(7);
+    let [won, asked] = [0, 0];
+    for (let i = 0; i < 60000; i++) {
+      const r = round(rnd, doors, host);
+      expect(r.left).not.toBe(r.pick);
+      if (r.off) continue;
+      asked++;
+      if (wins(r, change)) won++;
+    }
+    return won / asked;
+  };
+  it('pays to change when the host knows, not when the host slips, and never when the host is mean', () => {
+    expect(rate('knows', 3, true)).toBeCloseTo(2 / 3, 1);
+    expect(rate('knows', 3, false)).toBeCloseTo(1 / 3, 1);
+    expect(rate('slips', 3, true)).toBeCloseTo(0.5, 1);
+    expect(rate('mean', 3, true)).toBe(0);
+    expect(rate('knows', 100, true)).toBeCloseTo(0.99, 2);
+    expect([chance(3, 'knows'), chance(3, 'slips'), chance(3, 'mean')]).toEqual([2 / 3, 0.5, 0]);
+  });
+});
+
+describe('負ける遊び', () => {
+  it('loses alone and wins mixed', () => {
+    const end = (way: 'A' | 'B' | 'mix') => {
+      const c = crowd(random(3), way, 6000);
+      let last = 0;
+      for (let i = 0; i < 500; i++) last = c.step();
+      return last;
+    };
+    expect(end('A')).toBeLessThan(-2);
+    expect(end('B')).toBeLessThan(-2);
+    expect(end('mix')).toBeGreaterThan(4);
+    expect(chanceB(3)).toBeLessThan(chanceB(4));
+  });
+});
+
+describe('同じ誕生日', () => {
+  it('passes one half at 23 people, by the sum and by trying', () => {
+    expect(sameDay(22)).toBeLessThan(0.5);
+    expect(sameDay(23)).toBeGreaterThan(0.5);
+    const rnd = random(5);
+    const sizes = Array.from({ length: 8000 }, () => room(rnd).length).sort((a, b) => a - b);
+    expect(Math.abs(sizes[4000]! - 23)).toBeLessThanOrEqual(1);
+    expect(dateOf(0)).toEqual({ m: 1, d: 1 });
+    expect(dateOf(364)).toEqual({ m: 12, d: 31 });
+  });
+});
+
+describe('バス', () => {
+  it.each([[0, 5], [0.5, 6.25], [1, 10]])('keeps you waiting longer the messier it is (%s)', (mess, want) => {
+    const rnd = random(11);
+    const times = buses(rnd, mess, 200000);
+    expect(times[times.length - 1]! / (times.length - 1)).toBeCloseTo(10, 0);
+    let sum = 0;
+    for (let i = 0; i < 40000; i++) {
+      const t = rnd() * 199000;
+      const k = nextBus(times, t);
+      expect(times[k]!).toBeGreaterThanOrEqual(t);
+      sum += times[k]! - t;
+    }
+    expect(expected(mess)).toBe(want);
+    expect(Math.abs(sum / 40000 - want)).toBeLessThan(0.35);
+  });
+});
+
+describe('多数決', () => {
+  const of = (id: string) => PRESETS.find((p) => p.id === id)!.ballots;
+  it('gives three winners from the same nine ballots', () => {
+    expect([most(of('three')).win, runoff(of('three')).win, points(of('three')).win]).toEqual([[0], [1], [2]]);
+    expect(duels(of('three')).win).toEqual([2]);
+  });
+  it('has nobody who beats everybody when the wishes go round', () => {
+    expect(duels(of('ring')).win).toEqual([]);
+    expect(runoff(of('ring')).win).toEqual([]);
+    expect(most(of('calm')).win).toEqual(points(of('calm')).win);
+    expect(runoff(Array.from({ length: 9 }, () => [1, 0, 2] as const)).win).toEqual([1]);
+  });
+});
+
+describe('友だち', () => {
+  it('leaves most people with fewer friends than their friends', () => {
+    let less = 0;
+    for (let s = 1; s <= 20; s++) {
+      const r = report(grow(random(s), 80, 1));
+      less += r.less / 20;
+      expect(r.theirs).toBeGreaterThan(r.mine);
+    }
+    expect(less).toBeGreaterThan(0.68);
+    expect(less).toBeLessThan(0.88);
+    const town = grow(random(1), 30, 0);
+    expect(isLess(town, 5)).toBe(around(town, 5) > town.of[5]!.length);
+    expect(new Set(town.links.map(String)).size).toBe(town.links.length);
+  });
+});
+
+describe('近道', () => {
+  it('makes everybody slower, and closing it brings the time back', () => {
+    const rnd = random(2);
+    let f = calm();
+    expect(average(f)).toBe(65);
+    for (let d = 0; d < 60; d++) f = nextDay(f, true, rnd);
+    expect(average(f)).toBeGreaterThan(78);
+    expect(Math.min(...Object.values(minutes(f)))).toBeGreaterThan(76);
+    for (let d = 0; d < 60; d++) f = nextDay(f, false, rnd);
+    expect(average(f)).toBeLessThan(65.5);
+    expect(f.up + f.down + f.cut).toBe(CARS);
+  });
+});
+
+describe('ライフゲーム', () => {
+  const of = (id: string) => SEEDS.find((s) => s.id === id)!.rows;
+  it('walks a glider one step down and right every four turns', () => {
+    const w = new World(40, 40);
+    w.put(of('glider'), 10, 10);
+    const before = w.copy();
+    for (let i = 0; i < 4; i++) w.step();
+    for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) expect(w.get(x + 1, y + 1)).toBe(before.get(x, y));
+  });
+  it('sends out one glider every thirty turns, and beats in three', () => {
+    const w = new World(140, 140);
+    w.put(of('gun'), 40, 30);
+    for (let i = 0; i < 30; i++) w.step();
+    const one = w.count();
+    for (let i = 0; i < 90; i++) w.step();
+    expect(w.count()).toBe(one + 15);
+    const p = new World(30, 30);
+    p.put(of('pulsar'), 15, 15);
+    const start = p.copy();
+    p.step();
+    expect(differ(p, start)).toBeGreaterThan(0);
+    p.step();
+    p.step();
+    expect(differ(p, start)).toBe(0);
+  });
+  it('grows one different cell into a different world', () => {
+    const a = new World(120, 80);
+    a.scatter(random(4));
+    const b = a.copy();
+    b.set(60, 40, b.get(60, 40) ? 0 : 1);
+    expect(differ(a, b)).toBe(1);
+    let top = 0;
+    for (let i = 0; i < 300; i++) {
+      a.step();
+      b.step();
+      top = Math.max(top, differ(a, b));
+    }
+    expect(top).toBeGreaterThan(30);
+    expect(lawName(LAW)).toBe('B3/S23');
+  });
+});

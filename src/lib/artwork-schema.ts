@@ -29,6 +29,8 @@ export const artworkSchema = z.object({
     .array(z.object({ label: z.string().min(1).max(12), by: z.number().int().min(-9998).max(9998).refine((n) => n !== 0) }))
     .max(4)
     .optional(),
+  /** Traced from light, so it looks like a photograph: hung first in the gallery. */
+  photo: z.boolean().default(false),
   publishedAt: z.coerce.date().refine((d) => !Number.isNaN(d.getTime()), 'Invalid date'),
   aiTools: z.array(z.string().min(1)).min(1),
   thumbnail: z.string().regex(THUMBNAIL_PATTERN).refine((f) => !f.includes('..')),

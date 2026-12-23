@@ -84,6 +84,11 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'art:kirikabu', min: 3, feel: 'touch', say: { hitori: '年輪をなぞると、その年のことが読めます。', futari: '自分の生まれた年くらいの輪を、交代でさがします。' } },
   { ref: 'art:ekimae-machiawase', min: 2, feel: 'touch', say: { hitori: 'すまして待つ人の、影だけが本音で動いています。', futari: '自分に似た影を、1人ずつえらびます。', minna: '自分に似た影を、1人ずつえらびます。' } },
   { ref: 'art:danchi-monohoshi', min: 3, feel: 'touch', say: { hitori: '「次の日」へ送ると、洗濯物から三十軒の暮らしが見えてきます。' } },
+  { ref: 'art:asa-no-mizu', min: 2, feel: 'watch', say: { hitori: 'ざらざらの画面が、待つほど写真のようになっていきます。', futari: '「写真？」と聞いてから、作りかたを教えます。' } },
+  { ref: 'art:ameagari-nijuniji', min: 2, feel: 'watch', say: { hitori: '雨あがりの通りが、ゆっくり見えてきます。', futari: '看板の店から、1軒ずつ入りたい店をえらびます。' } },
+  // ---- 実験室
+  { ref: 'page:lab/monty-hall', min: 5, feel: 'think', say: { hitori: '替えるか、替えないか。1000人でやって確かめます。', futari: '1人は「替える」、1人は「替えない」で勝負します。', minna: '先に全員で予想を言ってから、ボタンを押します。' } },
+  { ref: 'page:lab/life', min: 4, feel: 'watch', say: { hitori: '自分の名前を放して、くずれていくのを見ます。', kodomo: 'お子さんの名前を入れると、字が動きだします。' } },
   // ---- 話の種になる道具
   { ref: 'tool:kiriban', min: 3, feel: 'talk', say: { hitori: '誕生日を入れると、次に来る「1万日目」のような日が出ます。', futari: '2人の誕生日を入れると、「年を足して100歳の日」が出ます。', minna: '次の「キリのいい日」がいちばん近い人を、さがします。' } },
   { ref: 'tool:nenga', min: 3, feel: 'talk', say: { hitori: '2027匹の羊の中に、1匹だけようすのちがう羊がいます。', kodomo: '1匹だけちがう羊を、いっしょにさがします。', futari: 'ちがう羊を先に見つけたほうが、初詣で甘酒をおごってもらえます。' } },

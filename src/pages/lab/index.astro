@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LabCards from '../../components/LabCards.astro';
+import { EXPERIMENTS } from '../../lib/lab/list';
+---
+
+<BaseLayout title="実験室" description="頭では納得できないことを、千回やってみて確かめる実験室。モンティ・ホール問題、誕生日のパラドックス、ライフゲームなど。">
+  <section class="page-head lab-top">
+    <h1><span class="nw">そんなはず、</span><span class="nw">ないのに。</span></h1>
+    <p>考えても納得できないことを、本当に千回やってみる実験室です。まず予想して、ボタンを押してください。結果は毎回その場で計算しています。</p>
+  </section>
+  <LabCards list={EXPERIMENTS} />
+</BaseLayout>

@@ -1,5 +1,5 @@
-/* 図鑑の30ます。どれも、起こそうとして起こせるものではない。test は、見つかった子か、true を返す。 */
-import { isRing } from './genome.js';
+/* 図鑑の32ます。どれも、起こそうとして起こせるものではない。test は、見つかった子か、true を返す。 */
+import { isRing, thickOf } from './genome.js';
 import { HOMES, LAND } from './world.js';
 
 const rings = (c) => c.strokes.filter(isRing).length;
@@ -23,6 +23,8 @@ export const FINDS = [
   { id: 'chibi', name: '小さい子', note: '背も長さも、90cmより小さい', test: one((c) => c.h < 90 && c.w < 90) },
   { id: 'omoi', name: '重たい子', note: '重さが、はじめの子の3倍', test: (w) => w.kinds[0]?.type && w.folk.find((c) => c.mass > w.kinds[0].type.mass * 3) },
   { id: 'dango', name: '3つの体', note: 'まるい体が、3つつながる', test: one((c) => rings(c) >= 3) },
+  { id: 'gonbuto', name: 'ごんぶと', note: '線の太さが、ふつうの1.8倍をこえる', test: one((c) => thickOf(c.strokes) > 1.8) },
+  { id: 'itomimi', name: '糸のような子', note: '線の太さが、ふつうの6割より細い', test: one((c) => thickOf(c.strokes) < 0.6) },
   { id: 'ippon', name: '線1本', note: '体が、線1本だけになる', test: one((c) => c.strokes.length === 1) },
   { id: 'darake', name: '線だらけ', note: '線が、10本をこえる', test: one((c) => c.strokes.length > 10) },
   { id: 'kakure', name: 'かくれんぼ', note: '暮らす場所と、同じ色の子が4ひき', test: (w) => { const got = w.folk.filter((c) => hue(c, c.home)); return got.length >= 4 && got[0]; } },

@@ -1,0 +1,135 @@
+---
+import LabPage from '../../components/LabPage.astro';
+---
+
+<LabPage slug="bus">
+  <section class="lab-stage" data-bus>
+    <div class="lab-knob"><span id="bus-mess">バスの来かた（どれも、平均10分おき）</span>
+      <div class="lab-seg" role="group" aria-labelledby="bus-mess" data-mess>
+        <button type="button" value="0" aria-pressed="false">時計どおり</button>
+        <button type="button" value="0.5" aria-pressed="false">すこし乱れる</button>
+        <button type="button" value="1" aria-pressed="true">ばらばら</button>
+      </div>
+    </div>
+    <canvas class="bus-line" data-canvas role="img" aria-label="6時間ぶんのバスと、てきとうな時刻に来た人たち。間が長くあいた所に、人がたまる"></canvas>
+    <p class="lab-key"><span><i class="k-bus"></i>バスが来た時刻</span><span><i class="k-grey"></i>待つ人</span><span><i class="k-hi"></i>10分より長く待つ人</span></p>
+    <div class="bus-nums">
+      <p class="lab-big"><b data-gap>–</b><span>バスの間隔の平均</span></p>
+      <p class="lab-big"><b data-wait>–</b><span>人が待った時間の平均</span></p>
+    </div>
+    <p class="lab-say" role="status" data-say>バス停に、てきとうな時刻に人が来ます。</p>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-run>人を来させる</button></div>
+  </section>
+
+  <Fragment slot="why">
+    <p>バスの間が20分あいた所と、2分しかあかなかった所があるとします。てきとうな時刻に行くと、どちらに当たりやすいでしょう。20分のほうが、10倍当たりやすい。広いからです。</p>
+    <p>つまり、「平均10分おき」はバスから見た平均で、あなたは、いつも長くあいた所に当たりがちです。ばらばらに来るバスなら、人が居合わせる間隔の平均は20分になり、その半分の10分を待ちます。</p>
+    <p>同じことは、あちこちで起きます。「1クラスの平均は30人」という学校で、学生に自分のクラスの人数を聞くと、30人より多い答えになります。大きいクラスには、答える学生もたくさんいるからです。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { EVERY, buses, nextBus } from '../../lib/lab/bus';
+  import { fresh } from '../../lib/lab/rng';
+  import { choose, done, font, loop, onLook, pen } from '../../scripts/lab/kit';
+
+  onPage('lab-bus', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-bus]');
+    if (!root) return;
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-canvas]')!;
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const rnd = fresh();
+    const HOURS = 6;
+    const PEOPLE = 420;
+    let mess = 1;
+    let times: number[] = [];
+    let folk: { t: number; wait: number }[] = [];
+    let seen = 0;
+    const fresh6 = () => {
+      times = buses(rnd, mess, HOURS * 60);
+      folk = [];
+      seen = 0;
+      q('[data-gap]').textContent = q('[data-wait]').textContent = '–';
+    };
+    const draw = () => {
+      const { c, w, h, t } = pen(canvas);
+      const left = 44;
+      const tall = h / HOURS;
+      const x = (min: number) => left + ((min % 60) / 60) * (w - left - 12);
+      c.font = font(13, false);
+      c.textBaseline = 'middle';
+      for (let k = 0; k < HOURS; k++) {
+        const base = (k + 1) * tall - 14;
+        c.fillStyle = t.soft;
+        c.fillRect(left, base, w - left, 6);
+        c.fillStyle = t.muted;
+        c.textAlign = 'left';
+        c.fillText(`${k + 7}時`, 0, base - 4);
+      }
+      // People pile up where they stand.
+      const r = Math.max(2.6, Math.min(4.2, w / 200));
+      const pile = new Map<number, number>();
+      for (const one of folk.slice(0, seen)) {
+        const row = Math.floor(one.t / 60);
+        const px = x(one.t);
+        const slot = row * 1000 + Math.round(px / (r * 2.1));
+        const n = pile.get(slot) ?? 0;
+        pile.set(slot, n + 1);
+        const top = (row + 1) * tall - 14 - r - n * r * 2.1;
+        c.beginPath();
+        c.arc(Math.round(px / (r * 2.1)) * r * 2.1, top, r, 0, 7);
+        c.fillStyle = one.wait > EVERY ? t.hi : t.muted;
+        c.fill();
+        if (one.wait > EVERY) {
+          c.lineWidth = 1.2;
+          c.strokeStyle = t.text;
+          c.stroke();
+        }
+      }
+      for (const b of times) {
+        if (b >= HOURS * 60) continue;
+        const base = (Math.floor(b / 60) + 1) * tall - 14;
+        c.fillStyle = t.text;
+        c.beginPath();
+        c.roundRect(x(b) - 4, base - 14, 8, 24, 3);
+        c.fill();
+      }
+    };
+    const run = loop(signal, (dt) => {
+      seen = Math.min(PEOPLE, seen + Math.max(1, Math.round((dt * PEOPLE) / 3.5)));
+      draw();
+      const part = folk.slice(0, seen);
+      q('[data-wait]').textContent = `${(part.reduce((s, p) => s + p.wait, 0) / part.length).toFixed(1)}分`;
+      if (seen < PEOPLE) return true;
+      // Six hours are few: the figures below are from a hundred days of the same line.
+      const long = buses(rnd, mess, 144000);
+      let sum = 0;
+      for (let i = 0; i < 20000; i++) {
+        const at = rnd() * 143000;
+        sum += long[nextBus(long, at)]! - at;
+      }
+      q('[data-gap]').textContent = `${(long[long.length - 1]! / (long.length - 1)).toFixed(1)}分`;
+      q('[data-wait]').textContent = `${(sum / 20000).toFixed(1)}分`;
+      q('[data-say]').textContent = mess === 1 ? '100日ぶん、2万人の平均です。間があいた所ほど、人がたまっています。' : mess ? '100日ぶん、2万人の平均です。乱れるだけで、待つ時間がのびます。' : '100日ぶん、2万人の平均です。時計どおりなら、思ったとおり5分です。';
+      if (mess === 1) done(root);
+      return false;
+    });
+    choose(q('[data-mess]'), (v) => {
+      mess = Number(v);
+      run.stop();
+      fresh6();
+      draw();
+    });
+    q('[data-run]').addEventListener('click', () => {
+      fresh6();
+      folk = Array.from({ length: PEOPLE }, () => {
+        const t = rnd() * HOURS * 60;
+        return { t, wait: times[nextBus(times, t)]! - t };
+      });
+      run.start();
+    });
+    fresh6();
+    onLook(canvas, signal, draw);
+  });
+</script>

@@ -3,8 +3,8 @@ export const INK = '#1d2430';
 const LINE = 11;
 
 export const css = ({ h, s, l }) => `hsl(${Math.round(h)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%)`;
-/** 紙で使う5色。 */
-export const CRAYONS = [{ h: 215, s: 0.2, l: 0.2 }, { h: 8, s: 0.78, l: 0.54 }, { h: 212, s: 0.72, l: 0.52 }, { h: 44, s: 0.92, l: 0.52 }, { h: 146, s: 0.5, l: 0.42 }];
+/** 紙で使う10色。たまごや前の島が番号で持っているので、足すのは後ろだけ。 */
+export const CRAYONS = [{ h: 215, s: 0.2, l: 0.2 }, { h: 8, s: 0.78, l: 0.54 }, { h: 212, s: 0.72, l: 0.52 }, { h: 44, s: 0.92, l: 0.52 }, { h: 146, s: 0.5, l: 0.42 }, { h: 26, s: 0.9, l: 0.56 }, { h: 190, s: 0.6, l: 0.62 }, { h: 268, s: 0.48, l: 0.56 }, { h: 340, s: 0.72, l: 0.72 }, { h: 24, s: 0.42, l: 0.36 }];
 
 function place(k, sim) {
   const one = (q) => {
@@ -34,16 +34,16 @@ export function smooth(c, pts, closed) {
   for (let i = 1; i < pts.length - 1; i++) c.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2);
   c.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
 }
-export function stroke(c, pts, color, closed, deco) {
+export function stroke(c, pts, color, closed, deco, wide = 1) {
   c.lineCap = c.lineJoin = 'round';
   smooth(c, pts, closed);
   if (closed) {
     c.fillStyle = color;
     c.fill();
-    c.lineWidth = deco ? 4 : 6;
+    c.lineWidth = (deco ? 4 : 6) * wide;
     c.strokeStyle = INK;
   } else {
-    c.lineWidth = deco ? 7 : LINE;
+    c.lineWidth = (deco ? 7 : LINE) * wide;
     c.strokeStyle = color;
   }
   c.stroke();
@@ -96,7 +96,7 @@ function eyes(c, x, y, r, turn, blink, fang) {
 /** one: { strokes, rig, fang }。 */
 export function creature(c, one, sim, { blink = false } = {}) {
   const { rig, strokes } = one;
-  const paint = (s) => stroke(c, s.skin ? s.skin.map((k) => place(k, sim)) : s.pts.map((p) => onBody(p, sim.bodies[s.group])), css(strokes[s.c]), s.closed, s.deco);
+  const paint = (s) => stroke(c, s.skin ? s.skin.map((k) => place(k, sim)) : s.pts.map((p) => onBody(p, sim.bodies[s.group])), css(strokes[s.c]), s.closed, s.deco, strokes[s.c].w);
   rig.ink.filter((s) => !s.closed && !s.deco).forEach(paint);
   rig.ink.filter((s) => s.closed && !s.deco).forEach(paint);
   rig.ink.filter((s) => s.deco).forEach(paint);

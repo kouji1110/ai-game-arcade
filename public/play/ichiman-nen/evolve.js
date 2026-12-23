@@ -3,7 +3,7 @@
  * どの子が生き残るかは、本物の体の計算ではかった速さ・背の高さと、食べもの・寒さ・きば・色だけで決まる。
  * 目ざす形は、どこにもない。
  */
-import { bodyOf, boxOf, found, gaitLength, inherit, miscopy, random, toneOf, varyGait } from './genome.js';
+import { bodyOf, boxOf, found, gaitLength, inherit, miscopy, random, toneOf, thickOf, varyGait } from './genome.js';
 import { trial } from './sim.js';
 import { FINDS } from './finds.js';
 import { nameFor } from './names.js';
@@ -50,6 +50,7 @@ export function createIsland(ancestor, seed = 1, guest = null) {
     child.w = box.w;
     child.h = box.h;
     child.tone = toneOf(child.strokes);
+    child.thick = thickOf(child.strokes);
     child.rig = rig;
     return child;
   }
@@ -58,6 +59,7 @@ export function createIsland(ancestor, seed = 1, guest = null) {
   function gap(a, b) {
     return Math.abs(Math.log(a.h / b.h)) * 1.3 + Math.abs(Math.log(a.w / b.w)) + Math.abs(a.strokes.length - b.strokes.length) * 0.34
       + (hueGap(a.tone.h, b.tone.h) / 180) * 1.5 * Math.min(1, (a.tone.s + b.tone.s) * 0.8) + Math.abs(a.tone.l - b.tone.l) * 1.2
+      + Math.abs(Math.log((a.thick ?? 1) / (b.thick ?? 1))) * 0.7
       + (a.home === b.home ? 0 : 0.45) + (a.fang > 0.35 === b.fang > 0.35 ? 0 : 0.8);
   }
   function kindFor(child, mom) {
@@ -72,7 +74,7 @@ export function createIsland(ancestor, seed = 1, guest = null) {
     world.kinds.push(kind);
     return kind.id;
   }
-  const slim = (c) => ({ id: c.id, mom: c.mom, gen: c.gen, kind: c.kind, home: c.home, strokes: c.strokes, gait: c.gait, fang: c.fang, face: c.face, v: c.v, reach: c.reach, loft: c.loft, mass: c.mass, w: c.w, h: c.h, tone: c.tone });
+  const slim = (c) => ({ id: c.id, mom: c.mom, gen: c.gen, kind: c.kind, home: c.home, strokes: c.strokes, gait: c.gait, fang: c.fang, face: c.face, v: c.v, reach: c.reach, loft: c.loft, mass: c.mass, w: c.w, h: c.h, tone: c.tone, thick: c.thick });
   function enter(child, mom) {
     child.id = world.next++;
     child.mom = mom ? mom.id : null;

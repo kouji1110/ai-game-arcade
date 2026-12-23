@@ -1,7 +1,7 @@
 /*
  * らくがき（線のあつまり）から、うごく体を作る（「らくがきが、歩きだす」の計算から育てたもの）。
  * 閉じた線は「かたい体」、ひらいた線は、ところどころで曲がる「足」になる。くっついている所が、関節。
- * 線は { pts: [[x,y]…], c: 色の番号 }。y は下向き。ここには画面のことを書かない。
+ * 線は { pts: [[x,y]…], c: 色の番号, w: 太さ（1 がふつう） }。太い線は、重くて強い。y は下向き。ここには画面のことを書かない。
  */
 export const PAPER = { w: 360, h: 300 };
 export const MAX_STROKES = 12;
@@ -58,7 +58,7 @@ export function buildRig(strokes, eyes = false) {
   const all = strokes
     .filter((s) => s.pts.length > 1 && lengthOf(s.pts) >= 8)
     .slice(0, MAX_STROKES)
-    .map((s, id) => ({ id, c: s.c, pts: resample(s.pts), closed: isClosed(s.pts) }));
+    .map((s, id) => ({ id, c: s.c, w: s.w ?? 1, pts: resample(s.pts), closed: isClosed(s.pts) }));
   const bodies = all.filter((s) => s.closed);
   // 体の中にかいたものと、ごく短い線は、かざり（顔など）
   for (const s of all) {
@@ -145,7 +145,7 @@ export function buildRig(strokes, eyes = false) {
     if (s.closed) {
       const k = 8;
       for (let i = 0; i < k; i++) marks.get(s).add(Math.round((n * i) / k) % n);
-      const each = Math.min(9, 1.2 + area(s.pts) / 900) / marks.get(s).size;
+      const each = (Math.min(9, 1.2 + area(s.pts) / 900) * (0.6 + 0.4 * s.w)) / marks.get(s).size;
       for (const i of marks.get(s)) s.at.set(i, add(s.pts[i], each));
       continue;
     }
@@ -160,7 +160,7 @@ export function buildRig(strokes, eyes = false) {
       for (let k = 1; k < parts; k++) cuts.push(Math.round(keep[i] + ((keep[i + 1] - keep[i]) * k) / parts));
     }
     s.cuts = [...new Set(cuts)];
-    for (const i of s.cuts) s.at.set(i, add(s.pts[i], 0.35 + (0.65 * (n * STEP)) / s.cuts.length / BONE));
+    for (const i of s.cuts) s.at.set(i, add(s.pts[i], (0.35 + (0.65 * (n * STEP)) / s.cuts.length / BONE) * s.w));
   }
   const stiff = [];
   for (const q of joins) {
@@ -224,6 +224,14 @@ export function buildRig(strokes, eyes = false) {
     for (const t of towards(q.a, at)) hinge(host, at, t);
   }
 
+  // 関節の力: 太い線ほど強い（くっついている線の、太さの平均）
+  const force = points.map(() => [0, 0]);
+  for (const s of solid) if (!s.closed) for (const i of new Set(s.chain)) {
+    force[i][0] += s.w;
+    force[i][1]++;
+  }
+  const grip = hinges.map(([, j]) => (force[j][1] ? force[j][0] / force[j][1] : 1));
+
   // 絵の点を、骨にはりつける
   const ink = [];
   const skinOpen = (s) => s.pts.map((p, i) => {
@@ -267,7 +275,7 @@ export function buildRig(strokes, eyes = false) {
     return best;
   };
   for (const s of all) {
-    const base = { c: s.c, closed: s.closed };
+    const base = { c: s.c, w: s.w, closed: s.closed };
     if (s.closed && !s.deco) ink.push({ ...base, group: s.group, pts: s.pts });
     else if (!s.deco) ink.push({ ...base, skin: skinOpen(s) });
     else {
@@ -299,6 +307,6 @@ export function buildRig(strokes, eyes = false) {
   }
   const [x0, x1] = [Math.min(...all.flatMap((s) => s.pts.map((p) => p[0]))), Math.max(...all.flatMap((s) => s.pts.map((p) => p[0])))];
   const [y0, y1] = [Math.min(...all.flatMap((s) => s.pts.map((p) => p[1]))), Math.max(...all.flatMap((s) => s.pts.map((p) => p[1])))];
-  return { nodes: points, bones, hinges: hinges.slice(0, 18), bodies: groups, ink, eye, box: { x0, x1, y0, y1 } };
+  return { nodes: points, bones, hinges: hinges.slice(0, 18), grip, bodies: groups, ink, eye, box: { x0, x1, y0, y1 } };
 }
 const top = (s) => Math.min(...s.pts.map((p) => p[1]));

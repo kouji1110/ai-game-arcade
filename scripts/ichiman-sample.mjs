@@ -22,13 +22,14 @@ const STARTERS = [
 ];
 /**
  * 見せる家系。どれも、島を1万年まわして本当に出てきたもの。
- * keep は、いまの sample.js のその番号をそのまま残す（公開した日の計算で出た2本。同じ種では、もう出てこない）。
+ * keep は、いまの sample.js のその番号をそのまま残す（そのときの計算で出たもの。遺伝のしかたを変えたので、同じ種では、もう出てこない）。
+ * 新しい家系を足すときは { starter: 1, seed: 25, home: 'tani' } のように書く。
  */
-const FAMILIES = [{ keep: 0 }, { starter: 1, seed: 25, home: 'tani' }, { keep: 1 }, { starter: 4, seed: 28, home: 'tani' }];
+const FAMILIES = [{ keep: 0 }, { keep: 1 }, { keep: 2 }, { keep: 3 }];
 const [{ createIsland, found }, { CRAYONS }, now] = await Promise.all(['evolve.js', 'draw.js', 'sample.js'].map(load));
 const STEPS = 13;
 const sample = FAMILIES.map(({ keep, starter, seed, home }) => {
-  if (keep !== undefined) return now.SAMPLE.filter((line) => line[line.length - 1].home !== 'tani')[keep].map((q) => ({ ...q, home: q.home ?? 'hara' }));
+  if (keep !== undefined) return now.SAMPLE[keep].map((q) => ({ ...q, home: q.home ?? 'hara' }));
   const isle = createIsland({ ...found(STARTERS[starter], CRAYONS), name: 'x' }, seed);
   isle.begin();
   while (isle.world.gen < 100) isle.age();

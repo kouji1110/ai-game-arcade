@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>みかん、窓ぎわ</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+      canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+      #now { position: fixed; left: 50%; bottom: 3%; transform: translateX(-50%); padding: 4px 14px; border-radius: 99px; background: rgb(15 16 20 / 62%); color: #fff; font: 700 13px/1.6 'Hiragino Sans', 'Noto Sans JP', sans-serif; white-space: nowrap; transition: opacity 1s 2s; }
+      #now.is-done { opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <canvas aria-label="窓からの光をうけた、鉢の中のみかん"></canvas>
+    <div id="now" role="status">現像中…</div>
+    <script type="module">
+      import { develop, random, seed } from './trace.js';
+      import { scene } from './scene.js';
+      // 番号: new URLSearchParams(location.search).get('seed')（trace.js が読む）
+      const rnd = random(seed);
+      const bowl = { R: 17, h: 5.6, x: 0, z: 0 };
+      const inner = bowl.R - 0.5;
+      // 鉢の中へ、みかんを1つずつ落として、つりあうまで押しあわせる
+      const fruits = [];
+      const many = 6 + Math.floor(rnd() * 4);
+      for (let i = 0; i < many; i++) {
+        const a = rnd() * Math.PI * 2;
+        const d = i < 5 ? 4 + rnd() * 3 : rnd() * 3;
+        fruits.push({ p: [Math.cos(a) * d, 6 + i * 3.4, Math.sin(a) * d], r: 2.9 + rnd() * 0.75, inside: true });
+      }
+      const loose = 1 + Math.floor(rnd() * 2);
+      for (let i = 0; i < loose; i++) {
+        const a = i ? 2.5 + rnd() * 0.7 : 0.45 + rnd() * 0.75;
+        const d = 14.4 + rnd() * 3;
+        fruits.push({ p: [Math.cos(a) * d, 3, Math.sin(a) * d], r: 2.9 + rnd() * 0.6, inside: false });
+      }
+      const FLAT = 0.84;
+      for (let step = 0; step < 1500; step++) {
+        for (const f of fruits) f.p[1] -= 0.05;
+        for (let k = 0; k < 4; k++) {
+          for (let i = 0; i < fruits.length; i++) for (let j = i + 1; j < fruits.length; j++) {
+            const [a, b] = [fruits[i], fruits[j]];
+            const d = [0, 1, 2].map((q) => (b.p[q] - a.p[q]) / (q === 1 ? FLAT : 1));
+            const l = Math.hypot(...d) || 1;
+            const push = (a.r + b.r) * 0.985 - l;
+            if (push > 0) for (let q = 0; q < 3; q++) {
+              a.p[q] -= (d[q] / l) * push * 0.5;
+              b.p[q] += (d[q] / l) * push * 0.5;
+            }
+          }
+          for (const f of fruits) {
+            if (f.inside) {
+              const c = [bowl.x, bowl.R + 0.55, bowl.z];
+              const d = [0, 1, 2].map((q) => f.p[q] - c[q]);
+              const l = Math.hypot(...d);
+              const room = inner - f.r * 0.92;
+              if (l > room) for (let q = 0; q < 3; q++) f.p[q] = c[q] + (d[q] / l) * room;
+            } else f.p[1] = Math.max(f.p[1], f.r * FLAT);
+          }
+        }
+      }
+      const spin = () => {
+        // へたの向き: だいたい上、ときどき横
+        const tilt = rnd() < 0.72 ? rnd() * 0.7 : 0.9 + rnd() * 1.1;
+        const a = rnd() * Math.PI * 2;
+        return [Math.sin(tilt) * Math.cos(a), Math.cos(tilt), Math.sin(tilt) * Math.sin(a), rnd() * 6.28];
+      };
+      const pad = (list, n, fill) => [...list, ...Array.from({ length: n - list.length }, () => fill)].flat();
+      const near = fruits.reduce((a, b) => (b.p[2] > a.p[2] ? b : a));
+      const eye = [-7 + rnd() * 14, 21 + rnd() * 9, 62];
+      const look = [0.6, 3.6, 0];
+      develop({
+        canvas: document.querySelector('canvas'), scene,
+        camera: { eye, look, fov: 27, lens: 0.72, focus: Math.hypot(near.p[0] - eye[0], near.p[1] - eye[1], near.p[2] - eye[2]) - 1.2 },
+        uniforms: {
+          uFruit: { size: 4, data: pad(fruits.map((f) => [...f.p, f.r]), 11, [0, -99, 0, 0.1]) },
+          uAxis: { size: 4, data: pad(fruits.map(spin), 11, [0, 1, 0, 0]) },
+          uSun: [0.5 + rnd() * 0.5, rnd()],
+        },
+        samples: 600, gain: 1.6, warm: 0.02, clamp: 9,
+      });
+    </script>
+  </body>
+</html>

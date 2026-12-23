@@ -87,7 +87,7 @@ export function createSim(rig, genes, course) {
   const soft = 1 / (mass * G * tall * 1.0 * H * H);
   const muscles = rig.hinges.map(([a, j, b], i) => {
     const rest = atan2((x[a] - x[j]) * (y[b] - y[j]) - (y[a] - y[j]) * (x[b] - x[j]), (x[a] - x[j]) * (x[b] - x[j]) + (y[a] - y[j]) * (y[b] - y[j]));
-    return { a, j, b, rest, amp: genes[1 + i * 3], phase: genes[2 + i * 3], bias: genes[3 + i * 3] };
+    return { a, j, b, rest, amp: genes[1 + i * 3], phase: genes[2 + i * 3], bias: genes[3 + i * 3], soft: soft / (rig.grip?.[i] ?? 1) };
   });
   const world = course.stage ? createWorld(course, mass) : null;
   const floaty = new Uint8Array(n);
@@ -210,7 +210,7 @@ export function createSim(rig, genes, course) {
       const gby = bx / lb;
       const gjx = -gax - gbx;
       const gjy = -gay - gby;
-      const k = -err / (w[q.a] * (gax * gax + gay * gay) + w[q.b] * (gbx * gbx + gby * gby) + w[q.j] * (gjx * gjx + gjy * gjy) + soft);
+      const k = -err / (w[q.a] * (gax * gax + gay * gay) + w[q.b] * (gbx * gbx + gby * gby) + w[q.j] * (gjx * gjx + gjy * gjy) + q.soft);
       x[q.a] += w[q.a] * gax * k;
       y[q.a] += w[q.a] * gay * k;
       x[q.b] += w[q.b] * gbx * k;

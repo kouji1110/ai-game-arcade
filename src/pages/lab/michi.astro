@@ -1,0 +1,181 @@
+---
+import LabPage from '../../components/LabPage.astro';
+---
+
+<LabPage slug="michi">
+  <section class="lab-stage" data-road>
+    <canvas class="rd-map" data-canvas role="img" aria-label="家から会社までの道。細い道と広い道を通る2つの行きかたと、まん中の近道"></canvas>
+    <div class="bus-nums">
+      <p class="lab-big"><b data-avg>65分</b><span>会社まで（4000台の平均）</span></p>
+      <p class="lab-big"><b data-day>1日目</b><span data-state>近道は、まだありません</span></p>
+    </div>
+    <canvas class="rd-days" data-days role="img" aria-label="毎日の、会社までの時間の線"></canvas>
+    <p class="lab-say" role="status" data-say>毎朝、「きのう、いちばん早かった道」に、少しずつ乗りかえていきます。</p>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-open>近道を開通させる</button></div>
+  </section>
+
+  <Fragment slot="why">
+    <p>細い道は、こむほど遅くなります（100台で1分）。広い道は、いつでも45分。近道ができる前は、2000台ずつに分かれて、20分＋45分＝65分でした。</p>
+    <p>近道ができると、「細い道→近道→細い道」が早く見えます。はじめに気づいた人は、本当に得をします。それを見て、つぎの人も移ります。全員が移り終わると、細い道はどちらも4000台。40分＋40分＝80分です。</p>
+    <p>それなら元の道に戻れば？　戻ると、40分＋45分＝85分。1人だけ戻ると、もっと損です。だから、だれも動けません。近道をふさぐと、みんなが早くなります。外国の街で、大きな道を閉じたら、かえって流れがよくなった例が報告されています。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { CARS, average, calm, minutes, nextDay, type Way } from '../../lib/lab/road';
+  import { fresh } from '../../lib/lab/rng';
+  import { done, font, hiLine, loop, onLook, pen } from '../../scripts/lab/kit';
+
+  onPage('lab-road', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-road]');
+    if (!root) return;
+    const map = root.querySelector<HTMLCanvasElement>('[data-canvas]')!;
+    const chart = root.querySelector<HTMLCanvasElement>('[data-days]')!;
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const rnd = fresh();
+    let flow = calm();
+    let open = false;
+    let changed = false;
+    let days = [average(flow)];
+    let when: number[] = [];
+    let since = 0;
+    let still = 0;
+    const cars = Array.from({ length: 160 }, () => ({ at: rnd(), lane: rnd(), way: 'up' as Way }));
+    const assign = () => cars.forEach((car, i) => {
+      const k = ((i * 0.618) % 1) * CARS;
+      const want: Way = k < flow.up ? 'up' : k < flow.up + flow.cut ? 'cut' : 'down';
+      if (car.way !== want && car.at < 0.02) car.way = want;
+    });
+    cars.forEach((c, i) => (c.way = i % 2 ? 'up' : 'down'));
+
+    type P = readonly [number, number];
+    const drawMap = () => {
+      const { c, w, h, t } = pen(map);
+      const [S, N, M, T]: P[] = [[34, h / 2], [w / 2, 44], [w / 2, h - 44], [w - 34, h / 2]];
+      const road = (a: P, b: P, wide: number, style: string) => {
+        c.beginPath();
+        c.moveTo(...a);
+        c.lineTo(...b);
+        c.lineWidth = wide;
+        c.lineCap = 'round';
+        c.strokeStyle = style;
+        c.stroke();
+      };
+      const [slim, wide] = [w < 500 ? 11 : 14, w < 500 ? 26 : 34];
+      road(N!, T!, wide, t.soft);
+      road(S!, M!, wide, t.soft);
+      road(S!, N!, slim, t.soft);
+      road(M!, T!, slim, t.soft);
+      if (open) hiLine(c, t, slim, () => { c.moveTo(...N!); c.lineTo(...M!); });
+      else {
+        c.setLineDash([2, 12]);
+        road(N!, M!, 5, t.line);
+        c.setLineDash([]);
+      }
+      const PATH: Record<Way, P[]> = { up: [S!, N!, T!], down: [S!, M!, T!], cut: [S!, N!, M!, T!] };
+      const m = minutes(flow);
+      const first = (flow.up + flow.cut) / 100;
+      const second = (flow.down + flow.cut) / 100;
+      // How long each piece takes decides where on it a car is.
+      const LEGS: Record<Way, number[]> = { up: [first, 45], down: [45, second], cut: [first, 1.2, second] };
+      for (const car of cars) {
+        const legs = LEGS[car.way];
+        let left = car.at * legs.reduce((a, b) => a + b);
+        let k = 0;
+        while (k < legs.length - 1 && left > legs[k]!) left -= legs[k++]!;
+        const [a, b] = [PATH[car.way][k]!, PATH[car.way][k + 1]!];
+        const f = Math.min(1, left / legs[k]!);
+        const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const broad = legs[k] === 45 ? wide * 0.55 : slim * 0.25;
+        const off = (car.lane - 0.5) * broad;
+        c.beginPath();
+        c.arc(a[0] + (b[0] - a[0]) * f - ((b[1] - a[1]) / len) * off, a[1] + (b[1] - a[1]) * f + ((b[0] - a[0]) / len) * off, w < 500 ? 3 : 3.8, 0, 7);
+        c.fillStyle = t.text;
+        c.fill();
+      }
+      const label = (text: string, p: P, align: CanvasTextAlign) => {
+        c.font = font(14);
+        c.textAlign = align;
+        c.textBaseline = 'middle';
+        c.lineWidth = 5;
+        c.strokeStyle = t.surface;
+        c.lineJoin = 'round';
+        c.strokeText(text, ...p);
+        c.fillStyle = t.text;
+        c.fillText(text, ...p);
+      };
+      const mid = (a: P, b: P, dx: number, dy: number): P => [(a[0] + b[0]) / 2 + dx, (a[1] + b[1]) / 2 + dy];
+      label(`細い道 ${Math.round(first)}分`, mid(S!, N!, -14, -18), 'right');
+      label('広い道 45分', mid(N!, T!, 18, -26), 'left');
+      label('広い道 45分', mid(S!, M!, -18, 28), 'right');
+      label(`細い道 ${Math.round(second)}分`, mid(M!, T!, 14, 20), 'left');
+      label(open ? '近道 0分' : '近道の予定', mid(N!, M!, 16, 0), 'left');
+      label('家', [S![0] - 4, S![1]], 'center');
+      label('会社', [T![0], T![1]], 'center');
+      return m;
+    };
+    const drawDays = () => {
+      const { c, w, h, t } = pen(chart);
+      const SHOWN = 90;
+      const from = Math.max(0, days.length - SHOWN);
+      const [left, low] = [44, h - 10];
+      const y = (v: number) => 14 + ((85 - v) / 25) * (low - 14);
+      const x = (i: number) => left + ((i - from) / (SHOWN - 1)) * (w - left - 8);
+      c.font = font(13, false);
+      c.textAlign = 'right';
+      c.textBaseline = 'middle';
+      for (const v of [80, 65]) {
+        c.fillStyle = t.line;
+        c.fillRect(left, y(v), w - left, 1);
+        c.fillStyle = t.muted;
+        c.fillText(`${v}分`, left - 6, y(v));
+      }
+      for (const d of when) if (d >= from) {
+        c.fillStyle = t.muted;
+        c.fillRect(x(d) - 0.5, 8, 1, low - 8);
+      }
+      if (days.length > 1) hiLine(c, t, 3.5, () => days.slice(from).forEach((v, i) => (i ? c.lineTo(x(from + i), y(v)) : c.moveTo(x(from + i), y(v)))));
+    };
+    const show = () => {
+      const avg = average(flow);
+      q('[data-avg]').textContent = `${Math.round(avg)}分`;
+      q('[data-day]').textContent = `${days.length}日目`;
+      q('[data-state]').textContent = open ? `近道を通る車 ${flow.cut}台` : changed ? '近道は、ふさがれています' : '近道は、まだありません';
+    };
+    const run = loop(signal, (dt) => {
+      for (const car of cars) {
+        const slow = 65 / minutes(flow)[car.way];
+        car.at = (car.at + dt * 0.12 * slow) % 1;
+      }
+      assign();
+      since += dt;
+      if (changed && still < 12 && since > 0.32) {
+        since = 0;
+        const before = average(flow);
+        flow = nextDay(flow, open, rnd);
+        days.push(average(flow));
+        still = Math.abs(average(flow) - before) < 0.15 && days.length - (when[when.length - 1] ?? 0) > 6 ? still + 1 : 0;
+        show();
+        drawDays();
+        if (still === 12) {
+          q('[data-say]').textContent = open ? '落ちつきました。だれも、これより早い道をえらべません。なのに、全員が遅くなりました。' : '落ちつきました。道が1本へって、全員が早くなりました。';
+          if (open) done(root);
+        }
+      }
+      drawMap();
+    });
+    const button = q('[data-open]');
+    button.addEventListener('click', () => {
+      open = !open;
+      changed = true;
+      still = 0;
+      when.push(days.length - 1);
+      button.textContent = open ? '近道をふさぐ' : '近道を開通させる';
+      q('[data-say]').textContent = open ? '開通しました。はじめに乗りかえた人は、本当に早く着きます。' : '近道をふさぎました。元の2つの道に、分かれていきます。';
+      show();
+    });
+    onLook(chart, signal, drawDays);
+    run.start();
+  });
+</script>

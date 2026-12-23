@@ -1,0 +1,95 @@
+---
+import LabPage from '../../components/LabPage.astro';
+---
+
+<LabPage slug="make-make">
+  <section class="lab-stage" data-mm>
+    <div class="mm-rules">
+      <div><h2>遊びA</h2><p>ゆがんだコイン。勝つのは 49.5%。勝てば1枚もらえて、負ければ1枚はらう。</p></div>
+      <div><h2>遊びB</h2><p>手持ちが3で割り切れるときは、勝つのは 9.5%。ほかのときは 74.5%。もらう枚数は同じ。</p></div>
+    </div>
+    <canvas class="mm-chart" data-canvas role="img" aria-label="3つの遊びかたで、手持ちがどう変わったかの線。まぜた人だけが上がっていく"></canvas>
+    <p class="lab-say" role="status" data-say>3つのグループ、それぞれ4000人。300枚から始めて、500回ずつ遊びます。</p>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-run>遊ばせる</button></div>
+  </section>
+
+  <Fragment slot="why">
+    <p>Bには、わながあります。手持ちが3で割り切れるときだけ、ほとんど負けます。Bばかりやっていると、勝っては負けて、その「3で割り切れる所」に、思ったよりしょっちゅう戻ってしまいます。だから、ほかの2つで勝ちやすくても、全体では負けます。</p>
+    <p>Aは、それだけなら少し損です。でも、間にはさむと、わなの手前で足をずらしてくれます。わなをふむ回数がへって、Bの勝ちやすい所にいる時間がふえます。Aで損をする分より、そのほうが大きいのです。</p>
+    <p>本物の賭けごとでは使えません。Bのように「自分の手持ちの数で、勝ちやすさが変わる遊び」が、売っていないからです。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { crowd, type Way } from '../../lib/lab/parrondo';
+  import { fresh } from '../../lib/lab/rng';
+  import { done, font, hiLine, loop, onLook, pen } from '../../scripts/lab/kit';
+
+  onPage('lab-parrondo', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-mm]');
+    if (!root) return;
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-canvas]')!;
+    const say = root.querySelector<HTMLElement>('[data-say]')!;
+    const button = root.querySelector<HTMLButtonElement>('[data-run]')!;
+    const TURNS = 500;
+    const WAYS: { way: Way; name: string }[] = [{ way: 'A', name: 'Aだけ' }, { way: 'B', name: 'Bだけ' }, { way: 'mix', name: 'まぜる' }];
+    let runs = WAYS.map((w) => ({ ...w, line: [0], group: crowd(fresh(), w.way, 1) }));
+    const draw = () => {
+      const { c, w, h, t } = pen(canvas);
+      const [left, right, top, low] = [44, 78, 18, h - 34];
+      const y = (v: number) => top + ((10 - v) / 18) * (low - top);
+      const x = (i: number) => left + (i / TURNS) * (w - left - right);
+      c.font = font(13, false);
+      c.textBaseline = 'middle';
+      for (const v of [10, 5, 0, -5]) {
+        c.fillStyle = v ? t.line : t.muted;
+        c.fillRect(left, y(v) - (v ? 0.5 : 1), w - left - right, v ? 1 : 2);
+        c.fillStyle = t.muted;
+        c.textAlign = 'right';
+        c.fillText(v > 0 ? `+${v}` : v ? `−${-v}` : '±0', left - 8, y(v));
+      }
+      c.textAlign = 'left';
+      c.fillText('手持ちの平均が、はじめから何枚ふえたか', left, h - 10);
+      const ends: { name: string; at: number; y: number; hi: boolean }[] = [];
+      for (const r of runs) {
+        const trace = () => r.line.forEach((v, i) => (i ? c.lineTo(x(i), y(v)) : c.moveTo(x(i), y(v))));
+        if (r.way === 'mix') hiLine(c, t, 4, trace);
+        else {
+          c.beginPath();
+          trace();
+          c.strokeStyle = t.muted;
+          c.lineWidth = 2.5;
+          c.setLineDash(r.way === 'B' ? [7, 5] : []);
+          c.stroke();
+          c.setLineDash([]);
+        }
+        const last = r.line.length - 1;
+        if (last > 0) ends.push({ name: r.name, at: x(last), y: y(r.line[last]!), hi: r.way === 'mix' });
+      }
+      ends.sort((a, b) => a.y - b.y);
+      for (let i = 1; i < ends.length; i++) ends[i]!.y = Math.max(ends[i]!.y, ends[i - 1]!.y + 18);
+      for (const e of ends) {
+        c.font = font(14);
+        c.fillStyle = t.text;
+        c.fillText(e.name, e.at + 9, e.y);
+      }
+    };
+    const signed = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}枚`;
+    const run = loop(signal, () => {
+      for (let k = 0; k < 4 && runs[0]!.line.length <= TURNS; k++) for (const r of runs) r.line.push(r.group.step());
+      draw();
+      const last = runs.map((r) => r.line[r.line.length - 1]!);
+      say.textContent = `${runs[0]!.line.length - 1}回　Aだけ ${signed(last[0]!)}　Bだけ ${signed(last[1]!)}　まぜる ${signed(last[2]!)}`;
+      if (runs[0]!.line.length <= TURNS) return true;
+      button.textContent = 'もう一度、別の人たちで';
+      done(root);
+      return false;
+    });
+    button.addEventListener('click', () => {
+      runs = WAYS.map((w) => ({ ...w, line: [0], group: crowd(fresh(), w.way, 4000) }));
+      run.start();
+    });
+    onLook(canvas, signal, draw);
+  });
+</script>

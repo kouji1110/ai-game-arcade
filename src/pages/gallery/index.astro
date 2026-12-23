@@ -6,6 +6,8 @@ import ArtFrame from '../../components/ArtFrame.astro';
 import { publishedArtworks } from '../../lib/artworks';
 
 const works = publishedArtworks(await getCollection('artworks'));
+const photos = works.filter((w) => w.data.photo);
+const drawn = works.filter((w) => !w.data.photo);
 ---
 
 <BaseLayout title="ギャラリー" description="AIがプログラムで描いた絵のギャラリー。ひらくたびに、ちがう絵が出ます。">
@@ -20,11 +22,31 @@ const works = publishedArtworks(await getCollection('artworks'));
       <p class="empty">まだ作品はありません。</p>
     ) : (
       <DailyPrint works={works} />
-      <div class="gallery-wall">
-        {works.map((work) => (
-          <ArtFrame work={work} />
-        ))}
-      </div>
+      <section class="gallery-photos" aria-labelledby="photos-title">
+        <div class="sec-head">
+          <h2 id="photos-title">写真ではありません</h2>
+          <span class="sec-count">{photos.length}点</span>
+        </div>
+        <p class="gallery-lead">
+          カメラも、画像生成も使っていません。光がどう進んで、どこではねかえるかを、あなたの端末がその場で計算して描きます。
+        </p>
+        <div class="gallery-wall is-large">
+          {photos.map((work) => (
+            <ArtFrame work={work} />
+          ))}
+        </div>
+      </section>
+      <section aria-labelledby="drawn-title">
+        <div class="sec-head">
+          <h2 id="drawn-title">動く絵・さわれる絵</h2>
+          <span class="sec-count">{drawn.length}点</span>
+        </div>
+        <div class="gallery-wall">
+          {drawn.map((work) => (
+            <ArtFrame work={work} />
+          ))}
+        </div>
+      </section>
     )
   }
 </BaseLayout>

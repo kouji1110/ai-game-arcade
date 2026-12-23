@@ -8,6 +8,7 @@ import { MAX_STROKES, PAPER, lengthOf } from './rig.js';
 import { STARTERS } from './sample.js';
 import { PAINT, backdrop, behind, birds, dusk, front, gusts, land, nightOf, strip } from './scene.js';
 import { FPS, createSim } from './sim.js';
+import { RUBBER, erase, mirror, toolRow } from './tools.js';
 import { drawTree, forget, portrait, poster } from './tree.js';
 import { closing, nearName, remark, whyOf, yearOf } from './words.js';
 import { EVENTS, HOMES, LAND, WIDE, ground, newIsland, placeOf } from './world.js';
@@ -24,7 +25,7 @@ const count = (n) => `${n}${[1, 6, 8, 0].includes(n % 10) ? 'ぴき' : n % 10 ==
 
 /* ---- 記録 ---- */
 const okPoint = (p) => Array.isArray(p) && p.length === 2 && p.every((v) => Number.isFinite(v) && Math.abs(v) < 1000);
-const okStroke = (s) => s && Array.isArray(s.pts) && s.pts.length > 1 && s.pts.length <= 40 && s.pts.every(okPoint) && [s.h, s.s, s.l].every(Number.isFinite);
+const okStroke = (s) => s && Array.isArray(s.pts) && s.pts.length > 1 && s.pts.length <= 40 && s.pts.every(okPoint) && [s.h, s.s, s.l].every(Number.isFinite) && (s.w === undefined || (s.w >= 0.3 && s.w <= 3));
 const okStrokes = (v) => Array.isArray(v) && v.length > 0 && v.length <= MAX_STROKES && v.every(okStroke);
 const read = (key) => {
   try {
@@ -157,7 +158,7 @@ const TIPS = {
   stiff: 'まだ、かたいだけの体です。線をつけると、手足になります。',
   full: `線は${MAX_STROKES}本までです。`,
 };
-const bodyFrom = (list) => (list.length ? bodyOf(list.map((s) => ({ ...CRAYONS[s.c], pts: s.pts })), false) : null);
+const bodyFrom = (list) => (list.length ? bodyOf(list.map((s) => ({ ...CRAYONS[s.c], w: s.w, pts: s.pts })), false) : null);
 function paintPaper() {
   const { c, w } = fit($('paper'));
   c.clearRect(0, 0, w, w);
@@ -181,7 +182,7 @@ function paintPaper() {
     c.stroke();
     c.restore();
   }
-  for (const s of strokes) stroke(c, s.pts, css(CRAYONS[s.c]), isRingish(s.pts), false);
+  for (const s of strokes) stroke(c, s.pts, css(CRAYONS[s.c]), isRingish(s.pts), false, s.w);
   const rig = bodyFrom(strokes);
   if (rig) for (const j of new Set(rig.hinges.map((q) => q[1]))) {
     c.beginPath();
@@ -192,11 +193,13 @@ function paintPaper() {
     c.strokeStyle = INK;
     c.stroke();
   }
-  if (pen && pen.pts.length > 1) stroke(c, pen.pts, css(CRAYONS[pen.c]), false, false);
+  if (pen && !pen.rubber && pen.pts.length > 1) stroke(c, pen.pts, css(CRAYONS[pen.c]), false, false, pen.w);
+  if (pen?.rubber) rubber(c, pen.pts[0]);
   const n = rig ? new Set(rig.hinges.map((q) => q[1])).size : 0;
   const long = strokes.some((s) => lengthOf(s.pts) > 40);
   $('tip').textContent = !strokes.length ? TIPS.empty : !long ? TIPS.small : !n ? TIPS.stiff : strokes.length >= MAX_STROKES ? TIPS.full : `曲がる所が ${n}か所。この子から、1万年が始まります。`;
   $('toIsland').setAttribute('aria-disabled', String(!n));
+  $('flip').setAttribute('aria-disabled', String(!strokes.length || strokes.length >= MAX_STROKES));
   $('undo').setAttribute('aria-disabled', String(!past.length));
   $('clear').setAttribute('aria-disabled', String(!strokes.length));
 }
@@ -209,6 +212,20 @@ function at(e) {
   const v = (n, max) => Math.round(clamp(n, 6, max - 6));
   return [v(((e.clientX - b.left) / b.width) * PAPER.w, PAPER.w), v(((e.clientY - b.top) / b.height) * PAPER.h, 268)];
 }
+const pens = toolRow($('pens'), (now) => {
+  $('tip').textContent = now.rubber ? 'こすった所が消えて、線はそこで切れます。' : now.w < 1 ? '細い線は、軽い。力は弱い。風には、よくのります。' : now.w > 1 ? '太い線は、重くて、力が強い。腹もへります。' : 'ふつうの太さです。';
+});
+function rubber(c, p) {
+  c.beginPath();
+  c.arc(p[0], p[1], RUBBER, 0, 7);
+  c.lineWidth = 2;
+  c.strokeStyle = INK;
+  c.stroke();
+}
+function rub(p) {
+  pen.pts = [p];
+  strokes = erase(strokes, p, MAX_STROKES);
+}
 const change = (next) => {
   past.push(strokes);
   past = past.slice(-40);
@@ -217,14 +234,19 @@ const change = (next) => {
 };
 $('paper').addEventListener('pointerdown', (e) => {
   e.preventDefault();
-  if (pen || strokes.length >= MAX_STROKES) return;
+  if (pen || (!pens.rubber && strokes.length >= MAX_STROKES)) return;
   $('paper').setPointerCapture(e.pointerId);
-  pen = { id: e.pointerId, c: color, pts: [at(e)] };
+  pen = { id: e.pointerId, c: color, w: pens.w, rubber: pens.rubber, before: strokes, pts: [at(e)] };
+  if (pen.rubber) rub(pen.pts[0]);
 });
 $('paper').addEventListener('pointermove', (e) => {
   if (!pen || e.pointerId !== pen.id) return;
   for (const q of e.getCoalescedEvents?.() || [e]) {
     const p = at(q);
+    if (pen.rubber) {
+      rub(p);
+      continue;
+    }
     const last = pen.pts[pen.pts.length - 1];
     if (Math.hypot(p[0] - last[0], p[1] - last[1]) >= 4) pen.pts.push(p);
   }
@@ -232,22 +254,28 @@ $('paper').addEventListener('pointermove', (e) => {
 });
 const lift = (e) => {
   if (!pen || e.pointerId !== pen.id) return;
-  const { c, pts } = pen;
+  const { c, w, pts, rubber: gone, before } = pen;
   pen = null;
+  if (gone) {
+    if (before !== strokes) past = [...past, before].slice(-40);
+    if (!strokes.length) pens.stop();
+    return paintPaper();
+  }
   if (pts.length > 1 && lengthOf(pts) >= 14) {
-    change([...strokes, { c, pts }]);
+    change([...strokes, { c, w, pts }]);
     tone(SCALE[strokes.length % 9], 0, 0.1);
   } else paintPaper();
 };
 $('paper').addEventListener('pointerup', lift);
 $('paper').addEventListener('pointercancel', lift);
-['くろ', 'あか', 'あお', 'きいろ', 'みどり'].forEach((name, i) => {
+['くろ', 'あか', 'あお', 'きいろ', 'みどり', 'オレンジ', 'みずいろ', 'むらさき', 'ピンク', 'ちゃいろ'].forEach((name, i) => {
   const b = document.createElement('button');
   b.style.setProperty('--c', css(CRAYONS[i]));
   b.setAttribute('aria-label', name);
   b.setAttribute('aria-pressed', String(i === color));
   b.onclick = () => {
     color = i;
+    pens.stop();
     [...$('crayons').children].forEach((x, k) => x.setAttribute('aria-pressed', String(k === i)));
   };
   $('crayons').append(b);
@@ -258,6 +286,12 @@ const undo = () => {
   paintPaper();
 };
 $('undo').onclick = undo;
+$('flip').onclick = () => {
+  if ($('flip').getAttribute('aria-disabled') === 'true') return;
+  const twin = mirror(strokes);
+  if (twin) change([...strokes, twin]);
+  else $('tip').textContent = 'まん中の線なので、反対がわも同じです。';
+};
 $('clear').onclick = () => strokes.length && change([]);
 let lent = Math.floor(Math.random() * STARTERS.length);
 $('borrow').onclick = () => change(STARTERS[lent++ % STARTERS.length].map((s) => ({ c: s.c, pts: s.pts.map((p) => p.slice()) })));
@@ -1140,7 +1174,7 @@ let partner = null; // 自分の子といっしょに放す、とどいたたま
 const pack = (o) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unpack = (s) => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (ch) => ch.charCodeAt(0))));
 function sendEgg(q, name) {
-  const data = { n: name.slice(0, 11), f: q.face ? 1 : 0, s: q.strokes.map((s) => [Math.round(s.h), Math.round(s.s * 100), Math.round(s.l * 100), ...s.pts.flat().map(Math.round)]), g: q.gait };
+  const data = { n: name.slice(0, 11), f: q.face ? 1 : 0, s: q.strokes.map((s) => [Math.round(s.h), Math.round(s.s * 100), Math.round(s.l * 100), ...s.pts.flat().map(Math.round), ...(s.w ? [Math.round(s.w * 100)] : [])]), g: q.gait };
   const page = (() => {
     try {
       return parent.location.pathname.includes('/games/') ? parent.location.origin + parent.location.pathname : null;
@@ -1179,7 +1213,7 @@ function findEgg() {
   if (!code) return null;
   try {
     const d = unpack(code);
-    const list = d.s.map(([h, s, l, ...p]) => ({ h: clamp(Number(h), 0, 360), s: clamp(s / 100, 0, 1), l: clamp(l / 100, 0.1, 0.9), pts: Array.from({ length: Math.floor(p.length / 2) }, (_, i) => [Number(p[i * 2]), Number(p[i * 2 + 1])]) }));
+    const list = d.s.map(([h, s, l, ...p]) => ({ h: clamp(Number(h), 0, 360), s: clamp(s / 100, 0, 1), l: clamp(l / 100, 0.1, 0.9), ...(p.length % 2 && { w: clamp(p[p.length - 1] / 100, 0.35, 2.8) }), pts: Array.from({ length: Math.floor(p.length / 2) }, (_, i) => [Number(p[i * 2]), Number(p[i * 2 + 1])]) }));
     if (!okStrokes(list)) return null;
     for (const s of list) if (isRing({ pts: s.pts })) s.pts[s.pts.length - 1] = s.pts[0].slice();
     const rig = bodyOf(list, !!d.f);
@@ -1222,6 +1256,7 @@ function hatch() {
 $('goHelp').onclick = () => sheet(`<h2 id="cardTitle">遊び方</h2><ul>
   <li>かいた絵は、本物の重さと関節をもつ体になって、島で暮らします。</li>
   <li>子どもは、親を少しだけかきまちがえた絵です。線がずれたり、ふえたり、色が変わったりします。</li>
+  <li>太い線は、重くて力が強く、腹がへります。細い線は、軽くて、風によくのります。太さも、子どもに伝わります。</li>
   <li>食べものを取れる子、寒さに負けない子、見つかりにくい子が、のこります。どの形がよいかは、島しか知りません。</li>
   <li>1000年に1度だけ、島に何かを起こせます。</li>
   <li>放すとき、もう1ぴきいっしょに放せます。友だちのたまごや、前の島の子孫と、どちらの子孫がのこるか。</li>

@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content';
 import { publishedUso } from '../data/uso';
+import { EXPERIMENTS, labPath } from './lab/list';
 import { publishedArtworks } from './artworks';
 import { publishedGames, tagLabel } from './games';
 import { chaptersOf, lifeHues, plainLine, publishedPeople } from './lives';
@@ -56,6 +57,8 @@ export async function sagasuWorks(base: string): Promise<SagasuWork[]> {
       k: '絵', t: a.data.title, h: artworkPath(base, a.id), l: [a.data.description, ...a.data.note].map(line),
     })),
     ...publishedTools().map((t): SagasuWork => ({ k: 'ツール', t: t.title, h: toolPath(base, t.slug), l: [line(t.summary)] })),
+    // The question only, never the answer.
+    ...EXPERIMENTS.map((e): SagasuWork => ({ k: '実験室', t: e.title, h: labPath(base, e.slug), l: [e.known, e.summary, ...(e.ask ? [e.ask.q] : [])].map(line) })),
     ...publishedUso().map((u): SagasuWork => ({ k: 'ミステリー', t: u.title, h: usoPath(base, u.slug), l: [u.summary, ...u.intro].map(line) })),
     ...publishedMysteries(await getCollection('mysteries')).map((m): SagasuWork => ({
       k: 'ミステリー', t: m.data.title, h: mysteryPath(base, m.id), l: [line(m.data.description)],

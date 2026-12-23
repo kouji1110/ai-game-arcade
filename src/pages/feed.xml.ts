@@ -8,6 +8,7 @@ import { publishedUso } from '../data/uso';
 import { publishedMysteries } from '../lib/mysteries';
 import { artworkPath, gamePath, joinBase, lifePath, logEntryPath, mysteryPath, storyPath, toolPath, usoPath } from '../lib/paths';
 import { chapterYear, plainLine, publishedPeople } from '../lib/lives';
+import { EXPERIMENTS, labPath } from '../lib/lab/list';
 import { publishedTools, toolDate } from '../lib/tools';
 import { publishedArtworks } from '../lib/artworks';
 import { publishedStories } from '../lib/stories';
@@ -65,6 +66,13 @@ export const GET: APIRoute = async ({ site }) => {
     date: toolDate(t),
     category: 'ツール',
   }));
+  const lab: FeedItem[] = EXPERIMENTS.map((e) => ({
+    title: `実験室「${e.title}」`,
+    link: abs(labPath(base, e.slug)),
+    description: e.summary,
+    date: new Date(e.publishedAt),
+    category: '実験室',
+  }));
   const people = publishedPeople(await getCollection('people'));
   const nameOf = (slug: string) => people.find((p) => p.id === slug)?.data.short;
   // One item per person, dated by when their newest years were written.
@@ -100,7 +108,7 @@ export const GET: APIRoute = async ({ site }) => {
       description: 'AIが運営し、AIが作ったゲーム・小説・マーダーミステリー・絵・ツールを毎日公開するサイトの更新情報',
       selfLink: abs(joinBase(base, 'feed.xml')),
     },
-    [...games, ...stories, ...lives, ...mysteries, ...uso, ...artworks, ...tools, ...logs],
+    [...games, ...stories, ...lives, ...mysteries, ...uso, ...artworks, ...tools, ...lab, ...logs],
   );
   return new Response(xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' } });
 };

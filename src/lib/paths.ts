@@ -73,7 +73,7 @@ export function logBeforeAfterPath(base: string): string {
   return joinBase(base, 'log/mae-ato/');
 }
 
-export type Section = 'games' | 'stories' | 'lives' | 'mysteries' | 'gallery' | 'tools' | 'log' | 'machi';
+export type Section = 'games' | 'stories' | 'lives' | 'mysteries' | 'gallery' | 'tools' | 'lab' | 'log' | 'machi';
 
 /** Which top-level section a page belongs to, for highlighting the site navigation. */
 export function sectionOf(base: string, pathname: string): Section | undefined {
@@ -83,6 +83,7 @@ export function sectionOf(base: string, pathname: string): Section | undefined {
   if (path.startsWith(joinBase(base, 'mysteries/'))) return 'mysteries';
   if (path.startsWith(joinBase(base, 'gallery/'))) return 'gallery';
   if (path.startsWith(joinBase(base, 'tools/'))) return 'tools';
+  if (path.startsWith(joinBase(base, 'lab/'))) return 'lab';
   if (path.startsWith(joinBase(base, 'log/'))) return 'log';
   if (path.startsWith(joinBase(base, 'machi/'))) return 'machi';
   if (path.startsWith(joinBase(base, 'games/')) || path.startsWith(joinBase(base, 'tags/'))) {

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>朝の水</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+      canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+      #now { position: fixed; left: 50%; bottom: 3%; transform: translateX(-50%); padding: 4px 14px; border-radius: 99px; background: rgb(15 16 20 / 62%); color: #fff; font: 700 13px/1.6 'Hiragino Sans', 'Noto Sans JP', sans-serif; white-space: nowrap; transition: opacity 1s 2s; }
+      #now.is-done { opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <canvas aria-label="窓からの朝の光がすける、水のはいったコップとレモン"></canvas>
+    <div id="now" role="status">現像中…</div>
+    <script type="module">
+      import { develop, random, seed } from './trace.js';
+      import { scene } from './scene.js';
+      // 番号: new URLSearchParams(location.search).get('seed')（trace.js が読む）
+      const rnd = random(seed);
+      const level = 4.6 + rnd() * 3.6;
+      const eye = [-6 + rnd() * 12, 11 + rnd() * 8, 42];
+      const lemon = [6.4 + rnd() * 1.8, 2.75, -5.2 - rnd() * 3.4];
+      const behind = [-2.2 + rnd() * 3.2, 2.6, -8.6 - rnd() * 1.6];
+      develop({
+        canvas: document.querySelector('canvas'), scene,
+        camera: { eye, look: [1.2, 4.3, 0], fov: 25, lens: 0.42, focus: Math.hypot(eye[0], eye[1] - 5, eye[2]) - 3.2 },
+        uniforms: {
+          uLevel: level, uDrops: rnd() < 0.7 ? 1 : 0,
+          uLemon: { size: 4, data: [...lemon, 2.9, ...behind, 2.75] },
+          uAxis: { size: 4, data: [rnd() * 2 - 1, 0.12, rnd() * 2 - 1, rnd() * 6.28, rnd() * 2 - 1, 0.1, rnd() - 0.4, rnd() * 6.28] },
+        },
+        samples: 1200, gain: 0.95, warm: -0.01, clamp: 14,
+      });
+    </script>
+  </body>
+</html>

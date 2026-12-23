@@ -1,0 +1,203 @@
+---
+import LabPage from '../../components/LabPage.astro';
+---
+
+<LabPage slug="monty-hall">
+  <section class="lab-stage" data-mh aria-label="自分でやってみる">
+    <h2>まず、自分で</h2>
+    <div class="mh-doors">
+      {[0, 1, 2].map((i) => (
+        <button type="button" class="mh-door" value={i} aria-label={`ドア${i + 1}`}>
+          <span class="mh-in" aria-hidden="true"><span class="mh-car" data-car hidden><svg viewBox="0 0 80 80"><path d="M8 50l7-18q2-6 8-6h32q6 0 9 6l8 18v14H8z" fill="currentColor" /><path d="M20 34h40l5 12H15z" fill="var(--mh-wall)" /><circle cx="22" cy="64" r="8" fill="currentColor" stroke="var(--mh-wall)" stroke-width="3" /><circle cx="58" cy="64" r="8" fill="currentColor" stroke="var(--mh-wall)" stroke-width="3" /></svg></span><span data-miss hidden>はずれ</span></span>
+          <span class="mh-leaf" aria-hidden="true"><b>{i + 1}</b></span>
+        </button>
+      ))}
+    </div>
+    <p class="lab-say" role="status" data-say>ドアを1つ選んでください。車が入っているのは、1つだけです。</p>
+    <div class="lab-row" data-ask-change hidden>
+      <button type="button" class="btn btn-hi" data-change="1">替える</button>
+      <button type="button" class="btn" data-change="">替えない</button>
+    </div>
+    <div class="lab-row" data-again hidden><button type="button" class="btn">もう1回</button></div>
+    <p class="lab-tally" data-tally></p>
+  </section>
+
+  <section class="lab-stage" data-mh-crowd aria-label="1000人でやってみる">
+    <h2>1000人でやってみる</h2>
+    <div class="lab-knobs">
+      <div class="lab-knob"><span id="mh-host">司会者は</span>
+        <div class="lab-seg" role="group" aria-labelledby="mh-host" data-host>
+          <button type="button" value="knows" aria-pressed="true">当たりを知っている</button>
+          <button type="button" value="slips" aria-pressed="false">知らずに、うっかり開けた</button>
+          <button type="button" value="mean" aria-pressed="false">いじわる</button>
+        </div>
+      </div>
+      <label class="lab-knob"><span>ドアの数 <b data-doors-n>3</b></span><input type="range" min="3" max="100" value="3" data-doors /></label>
+    </div>
+    <p class="lab-note" data-host-note></p>
+    <div class="mh-halves">
+      <div><h3>替えた人</h3><p class="lab-big"><b data-rate="1">–</b></p></div>
+      <div><h3>替えない人</h3><p class="lab-big"><b data-rate="0">–</b></p></div>
+    </div>
+    <canvas class="mh-crowd" data-canvas role="img" aria-label="1000人の結果。黄色が当たり、灰色がはずれ"></canvas>
+    <p class="lab-key"><span><i class="k-hi"></i>当たり</span><span><i class="k-grey"></i>はずれ</span><span data-off-key hidden><i class="k-none"></i>替えるか聞かれずに終わった</span></p>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-run>1000人、いっせいに</button></div>
+  </section>
+
+  <Fragment slot="why">
+    <p>最初に選んだドアが当たっているのは、3回に1回です。司会者が何を開けても、この「3回に1回」は変わりません。のこりの3回に2回は、当たりがほかの2つにあります。司会者は、その2つのうちの「はずれ」を、わざわざ消してくれます。だから、のこった1つに、3回に2回ぶんがぜんぶ集まります。</p>
+    <p>ドアを100にしてみてください。あなたが1つ選び、司会者が98のはずれを開けて、1つだけのこします。まだ、最初の1つを信じますか？</p>
+    <p><strong>ただし、司会者が当たりの場所を知らずに、たまたまはずれを開けたのなら、替えても替えなくても半々です。</strong>見えている景色はまったく同じなのに、答えがちがいます。司会者が当たりを開けてしまった回が、数えられずに消えているからです。いじわるな司会者は、当たりを選んだ人にだけ「替えますか？」と聞きます。替えたら、かならず負けます。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { chance, round, wins, type Host, type Round } from '../../lib/lab/monty';
+  import { fresh } from '../../lib/lab/rng';
+  import { choose, done, loop, onLook, pen } from '../../scripts/lab/kit';
+
+  onPage('lab-monty', (signal) => {
+    const own = document.querySelector<HTMLElement>('[data-mh]');
+    const crowd = document.querySelector<HTMLElement>('[data-mh-crowd]');
+    if (!own || !crowd) return;
+    const rnd = fresh();
+
+    // ---- one person: the visitor
+    const doors = [...own.querySelectorAll<HTMLButtonElement>('.mh-door')];
+    const say = own.querySelector<HTMLElement>('[data-say]')!;
+    const ask = own.querySelector<HTMLElement>('[data-ask-change]')!;
+    const again = own.querySelector<HTMLElement>('[data-again]')!;
+    const tally = own.querySelector<HTMLElement>('[data-tally]')!;
+    const score = { 1: [0, 0], 0: [0, 0] } as Record<number, [number, number]>;
+    let now: Round | null = null;
+    const open = (i: number, car: boolean) => {
+      doors[i]!.classList.add('is-open');
+      doors[i]!.querySelector<HTMLElement>('[data-car]')!.toggleAttribute('hidden', !car);
+      doors[i]!.querySelector<HTMLElement>('[data-miss]')!.toggleAttribute('hidden', car);
+    };
+    const reset = () => {
+      now = null;
+      doors.forEach((d) => d.classList.remove('is-open', 'is-mine', 'is-won'));
+      say.textContent = 'ドアを1つ選んでください。車が入っているのは、1つだけです。';
+      ask.hidden = again.hidden = true;
+    };
+    doors.forEach((d, i) =>
+      d.addEventListener('click', () => {
+        if (now) return;
+        now = round(rnd, 3, 'knows', i);
+        d.classList.add('is-mine');
+        const shown = [0, 1, 2].find((k) => k !== now!.pick && k !== now!.left)!;
+        say.textContent = `${i + 1}番ですね。`;
+        setTimeout(() => {
+          open(shown, false);
+          say.textContent = `では、${shown + 1}番を開けます。はずれです。のこりは${now!.left + 1}番。替えますか？`;
+          ask.hidden = false;
+        }, 700);
+      }),
+    );
+    ask.querySelectorAll<HTMLButtonElement>('button').forEach((b) =>
+      b.addEventListener('click', () => {
+        if (!now) return;
+        const change = !!b.dataset.change;
+        const last = change ? now.left : now.pick;
+        doors.forEach((d, i) => d.classList.toggle('is-mine', i === last));
+        [0, 1, 2].forEach((i) => open(i, i === now!.car));
+        const won = wins(now, change);
+        if (won) doors[last]!.classList.add('is-won');
+        const s = score[change ? 1 : 0]!;
+        s[1]++;
+        if (won) s[0]++;
+        say.textContent = won ? '当たりです。' : 'はずれです。';
+        const part = (k: number, name: string) => (score[k]![1] ? `${name} ${score[k]![1]}回のうち ${score[k]![0]}回当たり` : '');
+        tally.textContent = [part(1, '替えた'), part(0, '替えない')].filter(Boolean).join('　');
+        ask.hidden = true;
+        again.hidden = false;
+      }),
+    );
+    again.querySelector('button')!.addEventListener('click', reset);
+
+    // ---- a thousand people
+    const canvas = crowd.querySelector<HTMLCanvasElement>('[data-canvas]')!;
+    const note = crowd.querySelector<HTMLElement>('[data-host-note]')!;
+    const slider = crowd.querySelector<HTMLInputElement>('[data-doors]')!;
+    const rates = [0, 1].map((k) => crowd.querySelector<HTMLElement>(`[data-rate="${k}"]`)!);
+    const NOTES: Record<Host, string> = {
+      knows: 'はずれと知っているドアだけを開けて、1つのこします。',
+      slips: '中を知らずに開けます。当たりを開けてしまった回は、やり直しです。',
+      mean: '当たりを選んだ人にだけ、「替えますか？」と聞きます。',
+    };
+    const MANY = 1000;
+    let host: Host = 'knows';
+    let rounds: Round[] = [];
+    let seen = 0;
+    const draw = () => {
+      const { c, w, h, t } = pen(canvas);
+      const gap = Math.max(16, w * 0.04);
+      const half = (w - gap) / 2;
+      const cols = Math.max(20, Math.round(Math.sqrt((MANY * half) / h)));
+      const size = Math.min(half / cols, h / Math.ceil(MANY / cols));
+      const r = size * 0.38;
+      for (let side = 0; side < 2; side++) for (let i = 0; i < MANY; i++) {
+        const x = side * (half + gap) + (i % cols) * size + size / 2;
+        const y = Math.floor(i / cols) * size + size / 2;
+        const one = i < seen ? rounds[i]! : null;
+        c.beginPath();
+        c.arc(x, y, r, 0, 7);
+        if (!one || one.off) {
+          c.fillStyle = t.soft;
+          c.globalAlpha = one ? 0.35 : 0.8;
+          c.fill();
+          c.globalAlpha = 1;
+          continue;
+        }
+        const won = wins(one, side === 0);
+        c.fillStyle = won ? t.hi : t.muted;
+        c.fill();
+        if (won) {
+          c.lineWidth = Math.max(1, r * 0.3);
+          c.strokeStyle = t.text;
+          c.stroke();
+        }
+      }
+    };
+    const count = () => {
+      const part = rounds.slice(0, seen).filter((r) => !r.off);
+      for (const k of [0, 1]) rates[k]!.textContent = part.length ? `${Math.round((part.filter((r) => wins(r, k === 1)).length / part.length) * 100)}%` : '–';
+    };
+    const show = loop(signal, (dt) => {
+      seen = Math.min(MANY, seen + Math.max(1, Math.round((dt * MANY) / 2.4)));
+      draw();
+      count();
+      if (seen < MANY) return true;
+      const n = Number(slider.value);
+      const want = Math.round(chance(n, host) * 100);
+      note.textContent = `${NOTES[host]} 計算では、替えて当たるのは ${want}%、替えずに当たるのは ${100 - want}%。`;
+      if (host === 'knows') done(crowd);
+      return false;
+    });
+    const clear = () => {
+      show.stop();
+      seen = 0;
+      note.textContent = NOTES[host];
+      crowd.querySelector<HTMLElement>('[data-off-key]')!.hidden = host === 'knows';
+      draw();
+      count();
+    };
+    choose(crowd.querySelector('[data-host]')!, (v) => {
+      host = v as Host;
+      clear();
+    });
+    slider.addEventListener('input', () => {
+      crowd.querySelector('[data-doors-n]')!.textContent = slider.value;
+      clear();
+    });
+    crowd.querySelector('[data-run]')!.addEventListener('click', () => {
+      rounds = Array.from({ length: MANY }, () => round(rnd, Number(slider.value), host));
+      seen = 0;
+      show.start();
+    });
+    note.textContent = NOTES[host];
+    onLook(canvas, signal, draw);
+  });
+</script>

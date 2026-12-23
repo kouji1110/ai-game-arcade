@@ -1,5 +1,5 @@
 /* らくがきと道を描く。体の計算（sim.js）の節の場所から、かいた線そのものを曲げて描く。 */
-export const INKS = ['#1d1b22', '#e5482f', '#2f6fde', '#f2b705', '#2f9e5b'];
+export const INKS = ['#1d1b22', '#e5482f', '#2f6fde', '#f2b705', '#2f9e5b', '#ef8a2b', '#6cc3d5', '#8a63c9', '#ee93b0', '#80502f']; // 記録が番号で持っているので、足すのは後ろだけ
 const LINE = 11;
 
 /** 節の場所から、絵の点の場所を出す。 */
@@ -31,16 +31,16 @@ export function smooth(c, pts, closed) {
   for (let i = 1; i < pts.length - 1; i++) c.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2);
   c.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
 }
-export function stroke(c, pts, color, closed, deco, ghost) {
+export function stroke(c, pts, color, closed, deco, ghost, wide = 1) {
   c.lineCap = c.lineJoin = 'round';
   smooth(c, pts, closed);
   if (closed) {
     c.fillStyle = ghost || color;
     c.fill();
-    c.lineWidth = deco ? 3 : 6;
+    c.lineWidth = (deco ? 3 : 6) * wide;
     c.strokeStyle = ghost || (color === INKS[0] ? color : INKS[0]);
   } else {
-    c.lineWidth = deco ? 6 : LINE;
+    c.lineWidth = (deco ? 6 : LINE) * wide;
     c.strokeStyle = ghost || color;
   }
   c.stroke();
@@ -67,7 +67,7 @@ export function eyes(c, x, y, r, turn = 0, blink = false) {
 }
 /** ghost: 1色のかげで描く（いっしょに練習している、ほかの自分）。 */
 export function creature(c, rig, sim, { ghost = '', blink = false } = {}) {
-  const paint = (s) => stroke(c, s.skin ? s.skin.map((k) => place(k, sim)) : s.pts.map((p) => onBody(p, sim.bodies[s.group])), INKS[s.c] || INKS[0], s.closed, s.deco, ghost);
+  const paint = (s) => stroke(c, s.skin ? s.skin.map((k) => place(k, sim)) : s.pts.map((p) => onBody(p, sim.bodies[s.group])), INKS[s.c] || INKS[0], s.closed, s.deco, ghost, s.w);
   // 足がうしろ、体が前、顔はいちばん前
   rig.ink.filter((s) => !s.closed && !s.deco).forEach(paint);
   rig.ink.filter((s) => s.closed && !s.deco).forEach(paint);

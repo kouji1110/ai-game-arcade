@@ -137,8 +137,8 @@ describe('2ひきの島', () => {
 });
 
 describe('図鑑とはじめの画面', () => {
-  it('has 30 different finds', () => {
-    expect(new Set(FINDS.map((f: { id: string }) => f.id)).size).toBe(30);
+  it('has 32 different finds', () => {
+    expect(new Set(FINDS.map((f: { id: string }) => f.id)).size).toBe(32);
   });
   it('shows a real family whose gaits still fit their bodies (node scripts/ichiman-sample.mjs)', () => {
     expect(SAMPLE.map((line: unknown[]) => line.length)).toEqual([13, 13, 13, 13]);

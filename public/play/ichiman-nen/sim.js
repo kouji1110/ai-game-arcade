@@ -60,7 +60,7 @@ export function createSim(rig, gait, place, { at = 0, dir = 1, warm = 0, high } 
   const muscles = rig.hinges.map(([a, j, b], i) => {
     const rest = Math.atan2((x[a] - x[j]) * (y[b] - y[j]) - (y[a] - y[j]) * (x[b] - x[j]), (x[a] - x[j]) * (x[b] - x[j]) + (y[a] - y[j]) * (y[b] - y[j]));
     const k = 1 + i * PER;
-    return { a, j, b, rest, amp: gait[k], phase: gait[k + 1] * 2 * PI, bias: gait[k + 2], feel: gait[k + 3] };
+    return { a, j, b, rest, amp: gait[k], phase: gait[k + 1] * 2 * PI, bias: gait[k + 2], feel: gait[k + 3], soft: soft / (rig.grip?.[i] ?? 1) };
   });
   // かたむき: いちばん重い体の向き。体のない子は、いちばん長い骨の向き
   const trunk = bodies.length ? bodies.reduce((p, q) => (q.m > p.m ? q : p)) : null;
@@ -126,7 +126,7 @@ export function createSim(rig, gait, place, { at = 0, dir = 1, warm = 0, high } 
       const gby = bx / lb;
       const gjx = -gax - gbx;
       const gjy = -gay - gby;
-      const k = -err / (w[q.a] * (gax * gax + gay * gay) + w[q.b] * (gbx * gbx + gby * gby) + w[q.j] * (gjx * gjx + gjy * gjy) + soft);
+      const k = -err / (w[q.a] * (gax * gax + gay * gay) + w[q.b] * (gbx * gbx + gby * gby) + w[q.j] * (gjx * gjx + gjy * gjy) + q.soft);
       x[q.a] += w[q.a] * gax * k;
       y[q.a] += w[q.a] * gay * k;
       x[q.b] += w[q.b] * gbx * k;

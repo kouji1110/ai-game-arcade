@@ -1,0 +1,155 @@
+---
+import LabPage from '../../components/LabPage.astro';
+---
+
+<LabPage slug="tomodachi">
+  <section class="lab-stage" data-tm>
+    <canvas class="tm-net" data-canvas role="img" aria-label="人と人のつながり。黄色は、友だちより友だちが多い人。灰色は、そうでない人"></canvas>
+    <p class="lab-key"><span><i class="k-grey"></i>友だちのほうが、友だちが多い</span><span><i class="k-hi"></i>そうではない</span></p>
+    <div class="bus-nums">
+      <p class="lab-big"><b data-less>–</b><span>「友だちのほうが多い」と言える人</span></p>
+      <p class="lab-big"><b data-mine>–</b><span>自分の友だちの数（平均）</span></p>
+      <p class="lab-big"><b data-theirs>–</b><span>友だちの、友だちの数（平均）</span></p>
+    </div>
+    <div class="lab-knobs">
+      <div class="lab-knob"><span id="tm-pull">友だちの作りかた</span>
+        <div class="lab-seg" role="group" aria-labelledby="tm-pull" data-pull>
+          <button type="button" value="0" aria-pressed="false">だれとでも</button>
+          <button type="button" value="1" aria-pressed="true">人気者に集まる</button>
+          <button type="button" value="1.7" aria-pressed="false">すごく集まる</button>
+        </div>
+      </div>
+    </div>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-run>町に、人を呼ぶ</button></div>
+  </section>
+
+  <Fragment slot="why">
+    <p>友だちが50人いる人は、50人の「友だち」に数えられます。友だちが1人の人は、1人にしか数えられません。だから、だれかの友だちを見わたすと、友だちの多い人ばかりが目に入ります。</p>
+    <p>「だれとでも」を選んで、人気者がいない町にしても、なくなりません。友だちの数に少しでもちがいがあれば、かならずこうなります。</p>
+    <p>写真を見せ合うサービスで、まわりが自分より楽しそうに見えるのも、半分はこれです。よく出かける人ほど、よく目に入ります。はやり病では、逆に役に立ちます。でたらめに選んだ人より、「その人の友だち」に先に注射をするほうが、人をたくさん知っている人に届きます。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { grow, isLess, join, report, type Town } from '../../lib/lab/friends';
+  import { fresh } from '../../lib/lab/rng';
+  import { choose, done, loop, onLook, pen } from '../../scripts/lab/kit';
+
+  onPage('lab-friends', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-tm]');
+    if (!root) return;
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-canvas]')!;
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const rnd = fresh();
+    const FULL = 110;
+    let pull = 1;
+    let town: Town;
+    let spots: { x: number; y: number; vx: number; vy: number }[] = [];
+    let calm = 0;
+    let since = 0;
+    let coming = false;
+    /** The net is laid out in units, then fitted to the box. */
+    const spawn = (i: number) => {
+      const f = town.of[i]!.find((k) => k < i);
+      const near = f === undefined ? { x: 0, y: 0 } : spots[f]!;
+      spots[i] = { x: near.x + (rnd() - 0.5) * 30, y: near.y + (rnd() - 0.5) * 30, vx: 0, vy: 0 };
+    };
+    const fresh4 = () => {
+      town = grow(rnd, 4, pull);
+      spots = [];
+      town.of.forEach((_, i) => spawn(i));
+      since = calm = 0;
+    };
+    const settle = () => {
+      const n = spots.length;
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+        const [a, b] = [spots[i]!, spots[j]!];
+        const [dx, dy] = [a.x - b.x, a.y - b.y];
+        const d2 = dx * dx + dy * dy + 30;
+        const f = 380 / d2;
+        a.vx += dx * f * 0.06;
+        a.vy += dy * f * 0.06;
+        b.vx -= dx * f * 0.06;
+        b.vy -= dy * f * 0.06;
+      }
+      for (const [i, j] of town.links) {
+        const [a, b] = [spots[i]!, spots[j]!];
+        const [dx, dy] = [b.x - a.x, b.y - a.y];
+        const d = Math.hypot(dx, dy) || 1;
+        const f = (d - 34) * 0.012;
+        a.vx += (dx / d) * f;
+        a.vy += (dy / d) * f;
+        b.vx -= (dx / d) * f;
+        b.vy -= (dy / d) * f;
+      }
+      for (const s of spots) {
+        s.vx = (s.vx - s.x * 0.0011) * 0.82;
+        s.vy = (s.vy - s.y * 0.0022) * 0.82;
+        s.x += Math.max(-6, Math.min(6, s.vx));
+        s.y += Math.max(-6, Math.min(6, s.vy));
+      }
+    };
+    let fit = 1;
+    const draw = () => {
+      const { c, w, h, t } = pen(canvas);
+      const [mx, my] = [Math.max(60, ...spots.map((s) => Math.abs(s.x))), Math.max(50, ...spots.map((s) => Math.abs(s.y)))];
+      const want = Math.min((w / 2 - 20) / mx, (h / 2 - 20) / my, 2.4);
+      fit += (want - fit) * (coming ? 0.12 : 1);
+      const at = (i: number) => [w / 2 + spots[i]!.x * fit, h / 2 + spots[i]!.y * fit] as const;
+      c.strokeStyle = t.line;
+      c.lineWidth = 1.5;
+      c.beginPath();
+      for (const [i, j] of town.links) {
+        c.moveTo(...at(i));
+        c.lineTo(...at(j));
+      }
+      c.stroke();
+      town.of.forEach((f, i) => {
+        const less = isLess(town, i);
+        const r = Math.min(20, 3.2 + Math.sqrt(f.length) * 2.1) * (w < 500 ? 0.8 : 1);
+        c.beginPath();
+        c.arc(...at(i), r, 0, 7);
+        c.fillStyle = less ? t.muted : t.hi;
+        c.fill();
+        c.lineWidth = less ? 2 : 2.4;
+        c.strokeStyle = less ? t.surface : t.text;
+        c.stroke();
+      });
+    };
+    const count = () => {
+      const r = report(town);
+      q('[data-less]').textContent = `${Math.round(r.less * 100)}%`;
+      q('[data-mine]').textContent = `${r.mine.toFixed(1)}人`;
+      q('[data-theirs]').textContent = `${r.theirs.toFixed(1)}人`;
+    };
+    const run = loop(signal, (dt) => {
+      since += dt;
+      coming = true;
+      while (since > 0.045 && town.of.length < FULL) {
+        since -= 0.045;
+        spawn(join(town, rnd, pull));
+        count();
+      }
+      settle();
+      settle();
+      draw();
+      if (town.of.length < FULL) return true;
+      if (calm++ === 0) done(root);
+      return calm < 160;
+    });
+    const go = () => {
+      fresh4();
+      run.start();
+    };
+    choose(q('[data-pull]'), (v) => {
+      pull = Number(v);
+      go();
+    });
+    q('[data-run]').addEventListener('click', go);
+    fresh4();
+    for (let i = 0; i < 14; i++) spawn(join(town!, rnd, pull));
+    for (let i = 0; i < 300; i++) settle();
+    onLook(canvas, signal, draw);
+  });
+</script>

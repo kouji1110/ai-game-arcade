@@ -6,6 +6,7 @@ import { MAX_STROKES, PAPER, buildRig, lengthOf } from './rig.js';
 import { COURSES, FPS, GOAL, PRAISES, RUN, courseOf, createSim, geneLength, praiseOf, run, secondsOf } from './sim.js';
 import { card, scene } from './stages-draw.js';
 import { STAGES } from './stages.js';
+import { RUBBER, erase, mirror, toolRow } from './tools.js';
 
 const SLUG = 'rakugaki-aruku';
 const $ = (id) => document.getElementById(id);
@@ -146,13 +147,15 @@ function paintPaper() {
       c.stroke();
     }
     c.restore();
-  } else for (const s of strokes) stroke(c, s.pts, INKS[s.c], false);
-  if (pen && pen.pts.length > 1) stroke(c, pen.pts, INKS[pen.c], false);
+  } else for (const s of strokes) stroke(c, s.pts, INKS[s.c], false, false, undefined, s.w);
+  if (pen && !pen.rubber && pen.pts.length > 1) stroke(c, pen.pts, INKS[pen.c], false, false, undefined, pen.w);
+  if (pen?.rubber) rubber(c, pen.pts[0]);
   const n = rig ? new Set(rig.hinges.map((h) => h[1])).size : 0;
   const ready = n > 0;
   $('tip').textContent = !strokes.length ? TIPS.empty : !rig ? TIPS.small : !ready ? TIPS.stiff : strokes.length >= MAX_STROKES ? TIPS.full : `曲がる所が ${n}か所。黄色い点が、ひざやつけ根になります。`;
   $('toStage').setAttribute('aria-disabled', String(!ready));
   $('undo').setAttribute('aria-disabled', String(!past.length));
+  $('flip').setAttribute('aria-disabled', String(!strokes.length || strokes.length >= MAX_STROKES));
   $('clear').setAttribute('aria-disabled', String(!strokes.length));
 }
 const ring = (x, y, rx, ry) => Array.from({ length: 40 }, (_, i) => [x + rx * Math.cos((i / 39) * 6.2832), y + ry * Math.sin((i / 39) * 6.2832)]);
@@ -164,6 +167,20 @@ function at(e) {
   const v = (n, max) => Math.round(Math.max(6, Math.min(max - 6, n)));
   return [v(((e.clientX - b.left) / b.width) * PAPER.w, PAPER.w), v(((e.clientY - b.top) / b.height) * PAPER.h, 262)];
 }
+const pens = toolRow($('pens'), (now) => {
+  $('tip').textContent = now.rubber ? 'こすった所が消えて、線はそこで切れます。' : now.w < 1 ? '細い線は、軽い。でも、力は弱い。' : now.w > 1 ? '太い線は、重くて、力が強い。' : 'ふつうの太さです。';
+});
+function rubber(c, p) {
+  c.beginPath();
+  c.arc(p[0], p[1], RUBBER, 0, 7);
+  c.lineWidth = 2;
+  c.strokeStyle = INKS[0];
+  c.stroke();
+}
+function rub(p) {
+  pen.pts = [p];
+  strokes = erase(strokes, p, MAX_STROKES);
+}
 const change = (next) => {
   past.push(strokes);
   past = past.slice(-40);
@@ -172,14 +189,19 @@ const change = (next) => {
 };
 $('paper').addEventListener('pointerdown', (e) => {
   e.preventDefault();
-  if (pen || strokes.length >= MAX_STROKES) return;
+  if (pen || (!pens.rubber && strokes.length >= MAX_STROKES)) return;
   $('paper').setPointerCapture(e.pointerId);
-  pen = { id: e.pointerId, c: color, pts: [at(e)] };
+  pen = { id: e.pointerId, c: color, w: pens.w, rubber: pens.rubber, before: strokes, pts: [at(e)] };
+  if (pen.rubber) rub(pen.pts[0]);
 });
 $('paper').addEventListener('pointermove', (e) => {
   if (!pen || e.pointerId !== pen.id) return;
   for (const q of e.getCoalescedEvents?.() || [e]) {
     const p = at(q);
+    if (pen.rubber) {
+      rub(p);
+      continue;
+    }
     const last = pen.pts[pen.pts.length - 1];
     if (Math.hypot(p[0] - last[0], p[1] - last[1]) >= 4) pen.pts.push(p);
   }
@@ -187,16 +209,21 @@ $('paper').addEventListener('pointermove', (e) => {
 });
 const lift = (e) => {
   if (!pen || e.pointerId !== pen.id) return;
-  const { c, pts } = pen;
+  const { c, w, pts, rubber: gone, before } = pen;
   pen = null;
+  if (gone) {
+    if (before !== strokes) past = [...past, before].slice(-40);
+    if (!strokes.length) pens.stop();
+    return paintPaper();
+  }
   if (pts.length > 1 && lengthOf(pts) >= 8) {
-    change([...strokes, { c, pts }]);
+    change([...strokes, { c, w, pts }]);
     tone(300 + strokes.length * 40, 0, 0.08);
   } else paintPaper();
 };
 $('paper').addEventListener('pointerup', lift);
 $('paper').addEventListener('pointercancel', lift);
-const NAMES = ['くろ', 'あか', 'あお', 'きいろ', 'みどり'];
+const NAMES = ['くろ', 'あか', 'あお', 'きいろ', 'みどり', 'オレンジ', 'みずいろ', 'むらさき', 'ピンク', 'ちゃいろ'];
 INKS.forEach((ink, i) => {
   const b = document.createElement('button');
   b.style.setProperty('--c', ink);
@@ -204,6 +231,7 @@ INKS.forEach((ink, i) => {
   b.setAttribute('aria-pressed', String(i === color));
   b.onclick = () => {
     color = i;
+    pens.stop();
     [...$('crayons').children].forEach((x, k) => x.setAttribute('aria-pressed', String(k === i)));
   };
   $('crayons').append(b);
@@ -214,11 +242,17 @@ const undo = () => {
   paintPaper();
 };
 $('undo').onclick = undo;
+$('flip').onclick = () => {
+  if ($('flip').getAttribute('aria-disabled') === 'true') return;
+  const twin = mirror(strokes);
+  if (twin) change([...strokes, twin]);
+  else $('tip').textContent = 'まん中の線なので、反対がわも同じです。';
+};
 $('clear').onclick = () => strokes.length && change([]);
 let lent = Math.floor(Math.random() * 7);
 $('borrow').onclick = () => {
   const r = RESIDENTS[lent++ % (RESIDENTS.length - 1)];
-  change(r.strokes.map((s) => ({ c: s.c, pts: s.pts.map((p) => p.slice()) })));
+  change(r.strokes.map((s) => ({ c: s.c, w: s.w, pts: s.pts.map((p) => p.slice()) })));
 };
 function openPaper(pet = null) {
   editing = pet;
@@ -763,7 +797,7 @@ function paintBarn() {
     thumb(b.querySelector('canvas'), r.strokes);
     b.onclick = () => dialog(r.name, [r.say], [['この絵を借りて、かきたす', () => {
       openPaper();
-      change(r.strokes.map((s) => ({ c: s.c, pts: s.pts.map((p) => p.slice()) })));
+      change(r.strokes.map((s) => ({ c: s.c, w: s.w, pts: s.pts.map((p) => p.slice()) })));
     }]]);
   });
   $('shelf').querySelectorAll('[data-id]').forEach((b) => {
@@ -797,7 +831,7 @@ function closeDialog() {
   opener?.focus?.();
 }
 $('sheet').onclick = (e) => e.target === $('sheet') && closeDialog();
-$('goHelp').onclick = () => dialog('遊び方', ['まるなど、閉じた形は「かたい体」。線は「曲がる足」になります。', '練習では、でたらめな動きを毎回18とおり試して、ほめられたものだけを残します。', 'あなたが決めるのは、何をほめるか。言っていないことは、覚えません。', '道が変わると、練習もやり直し。前に覚えた動きから始めることもできます。どちらが早いかは、やってみないと分かりません。', 'ステージは、ゴールに着けばクリア。だめなときは、練習をふやすより、絵を変えるほうが早いこともあります。'], [['かく', () => openPaper()]]);
+$('goHelp').onclick = () => dialog('遊び方', ['まるなど、閉じた形は「かたい体」。線は「曲がる足」になります。', '太い線は重くて力が強く、細い線は軽くて力が弱い足になります。', '練習では、でたらめな動きを毎回18とおり試して、ほめられたものだけを残します。', 'あなたが決めるのは、何をほめるか。言っていないことは、覚えません。', '道が変わると、練習もやり直し。前に覚えた動きから始めることもできます。どちらが早いかは、やってみないと分かりません。', 'ステージは、ゴールに着けばクリア。だめなときは、練習をふやすより、絵を変えるほうが早いこともあります。'], [['かく', () => openPaper()]]);
 
 /* ---- もどる・音・キー ---- */
 document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => show(b.dataset.go)));

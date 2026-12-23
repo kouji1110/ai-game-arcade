@@ -92,6 +92,21 @@ describe.each(dirs)('artwork "%s"', (slug) => {
   });
 });
 
+describe('pictures traced from light', () => {
+  const traced = dirs.filter((d) => existsSync(join(ART_DIR, d, 'trace.js')));
+
+  it('share one tracer, copied unchanged', () => {
+    expect(traced.length).toBeGreaterThanOrEqual(4);
+    const first = readFileSync(join(ART_DIR, traced[0]!, 'trace.js'), 'utf8');
+    for (const d of traced) expect(readFileSync(join(ART_DIR, d, 'trace.js'), 'utf8') === first, d).toBe(true);
+  });
+
+  it('are the ones hung first in the gallery', () => {
+    const photos = dirs.filter((d) => JSON.parse(readFileSync(join(ART_DIR, d, 'work.json'), 'utf8')).photo);
+    expect(photos).toEqual(traced);
+  });
+});
+
 describe('stepSeed', () => {
   it('moves by the given amount and wraps inside 1..SEED_MAX', () => {
     expect(stepSeed(42, 1)).toBe(43);

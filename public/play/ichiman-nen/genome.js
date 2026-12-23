@@ -1,7 +1,7 @@
 /*
  * 遺伝するもの: かいた線（strokes）、動かしかた（gait）、きば（fang）。
  * 子どもは、親の線を少しずつかきまちがえた絵から生まれる。
- * 線は { pts: [[x,y]…], h: 色あい 0〜360, s: あざやかさ 0〜1, l: 明るさ 0〜1 }。閉じた線は、はじめと終わりが同じ点。
+ * 線は { pts: [[x,y]…], h: 色あい 0〜360, s: あざやかさ 0〜1, l: 明るさ 0〜1, w: 太さ（1 がふつう。なければ 1） }。閉じた線は、はじめと終わりが同じ点。
  */
 import { MAX_STROKES, buildRig, inside, isClosed, lengthOf, resample } from './rig.js';
 import { PER, gaitLength } from './sim.js';
@@ -66,7 +66,7 @@ export function found(drawing, colors) {
     const closed = isClosed(s.pts);
     const pts = simplify(s.pts);
     if (closed) pts[pts.length - 1] = pts[0].slice();
-    return { pts, ...colors[s.c] };
+    return { pts, ...colors[s.c], ...(s.w && s.w !== 1 && { w: s.w }) };
   });
   settle(strokes);
   // 顔をかいた子には、目を足さない
@@ -147,6 +147,7 @@ function nearRing(s, all) {
   }
   return best[1];
 }
+export const [THIN, THICK] = [0.35, 2.8];
 export const LIMIT = { w: 330, h: 330, small: 34 };
 
 /** 子どもの体: 親の線の、かきまちがい。多くは少しだけ。たまに、線がふえたり、なくなったり。 */
@@ -197,6 +198,10 @@ export function miscopy(strokes, rnd, wild = 1) {
       else out.push(twin);
     } else if (dice < 0.865 && out.length > 2) {
       out.splice(out.indexOf(s), 1);
+    } else if (dice < 0.9) {
+      // 太さ: 1本だけ、または、ぜんぶ
+      const k = Math.exp(rnd.bell() * 0.4);
+      for (const q of rnd() < 0.4 ? out : [s]) q.w = Math.round(clamp((q.w ?? 1) * k, THIN, THICK) * 100) / 100;
     } else {
       // 色
       const all = rnd() < 0.7;
@@ -271,12 +276,17 @@ export function round2(pts, ring) {
 }
 /** 絵から体を組む。動かせない絵なら null。インクの c は、線の番号（色はそこから引く）。 */
 export function bodyOf(strokes, face = false) {
-  const rig = buildRig(strokes.map((s, i) => ({ c: i, pts: round2(s.pts, isRing(s)) })), !face);
+  const rig = buildRig(strokes.map((s, i) => ({ c: i, w: s.w, pts: round2(s.pts, isRing(s)) })), !face);
   if (!rig || !rig.hinges.length || rig.nodes.some((p) => !Number.isFinite(p.x + p.y))) return null;
   return rig;
 }
 export { gaitLength };
 
+/** 線の太さの平均（長い線ほど、重く数える）。 */
+export function thickOf(strokes) {
+  const all = strokes.reduce((sum, s) => sum + lengthOf(s.pts), 0) || 1;
+  return strokes.reduce((sum, s) => sum + (s.w ?? 1) * lengthOf(s.pts), 0) / all;
+}
 /** 絵の、目につく色（線の長さで重みをつけた平均）。 */
 export function toneOf(strokes) {
   let [x, y, l, s, all] = [0, 0, 0, 0, 0];

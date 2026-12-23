@@ -1,0 +1,173 @@
+---
+import LabPage from '../../components/LabPage.astro';
+---
+
+<LabPage slug="tanjobi">
+  <section class="lab-stage" data-bd>
+    <canvas class="bd-year" data-year role="img" aria-label="1年ぶんのカレンダー。部屋に入った人の誕生日に、印がつく"></canvas>
+    <p class="lab-say" role="status" data-say>空っぽの部屋に、1人ずつ入ってもらいます。誕生日がかぶったら、そこで止めます。</p>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-one>1人ずつ、入ってもらう</button><button type="button" class="btn" data-many>1000部屋でやる</button></div>
+    <canvas class="bd-hist" data-hist role="img" aria-label="何人目でかぶったかの、部屋の数のグラフ" hidden></canvas>
+  </section>
+  <section class="lab-stage">
+    <h2>あなたの集まりなら</h2>
+    <label class="lab-knob"><span>集まる人数 <b data-n>30</b>人</span><input type="range" min="2" max="80" value="30" data-size /></label>
+    <p class="lab-big"><b data-chance></b><span>の見こみで、同じ誕生日の2人がいます</span></p>
+    <p class="lab-note" data-me></p>
+  </section>
+
+  <Fragment slot="why">
+    <p>「自分と同じ誕生日の人」をさがすと、なかなかいません。23人いても、6%ほどです。でも、ここで数えているのは「だれかと、だれか」です。</p>
+    <p>23人からは、253とおりの2人組ができます。1組がかぶる見こみは365分の1でも、それを253回ためせば、半分をこえます。人が2倍になると、2人組は4倍になる。頭の中で数えているのは人の数で、ふえているのは組の数です。</p>
+    <p>本当の誕生日は、少しかたよっています。かたよっているほど、かぶりやすくなるので、実際には、もう少しだけ早くかぶります。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { DAYS, chance, dateOf, room } from '../../lib/lab/birthday';
+  import { fresh } from '../../lib/lab/rng';
+  import { done, font, loop, onLook, pen, reduced } from '../../scripts/lab/kit';
+
+  onPage('lab-birthday', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-bd]');
+    if (!root) return;
+    const year = root.querySelector<HTMLCanvasElement>('[data-year]')!;
+    const hist = root.querySelector<HTMLCanvasElement>('[data-hist]')!;
+    const say = root.querySelector<HTMLElement>('[data-say]')!;
+    const rnd = fresh();
+    let days: number[] = [];
+    let inside = 0;
+    const drawYear = () => {
+      const { c, w, h, t } = pen(year);
+      const left = 40;
+      const [cw, ch] = [(w - left) / 31, h / 12];
+      const size = Math.min(cw, ch) - 2;
+      c.font = font(13, false);
+      c.textAlign = 'right';
+      c.textBaseline = 'middle';
+      const hit = days.length && inside === days.length ? days[days.length - 1]! : -1;
+      const here = new Set(days.slice(0, inside));
+      let big: [number, number] | null = null;
+      for (let i = 0; i < DAYS; i++) {
+        const { m, d } = dateOf(i);
+        const [x, y] = [left + (d - 0.5) * cw, (m - 0.5) * ch];
+        if (d === 1) {
+          c.fillStyle = t.muted;
+          c.fillText(`${m}月`, left - 8, y);
+        }
+        if (i === hit) big = [x, y];
+        c.fillStyle = here.has(i) ? t.text : t.soft;
+        c.beginPath();
+        c.roundRect(x - size / 2, y - size / 2, size, size, 3);
+        c.fill();
+      }
+      if (big) {
+        const r = Math.max(size * 0.9, 11);
+        c.beginPath();
+        c.arc(big[0], big[1], r, 0, 7);
+        c.fillStyle = t.hi;
+        c.fill();
+        c.lineWidth = 3;
+        c.strokeStyle = t.text;
+        c.stroke();
+        c.fillStyle = t.onHi;
+        c.font = font(13);
+        c.textAlign = 'center';
+        c.fillText('2', big[0], big[1] + 0.5);
+      }
+    };
+    let wait = 0;
+    const enter = loop(signal, (dt) => {
+      wait += dt;
+      const each = reduced() ? 0.02 : 0.16;
+      while (wait > each && inside < days.length) {
+        wait -= each;
+        inside++;
+      }
+      drawYear();
+      if (inside < days.length) {
+        say.textContent = `${inside}人`;
+        return true;
+      }
+      const { m, d } = dateOf(days[days.length - 1]!);
+      say.textContent = `${inside}人目で、${m}月${d}日がかぶりました。`;
+      return false;
+    });
+    root.querySelector('[data-one]')!.addEventListener('click', () => {
+      days = room(rnd);
+      inside = 0;
+      wait = 0;
+      enter.start();
+    });
+
+    // ---- a thousand rooms
+    let sizes: number[] = [];
+    let upto = 0;
+    const drawHist = () => {
+      if (hist.hidden) return;
+      const { c, w, h, t } = pen(hist);
+      const MOST = 70;
+      const bins = new Array<number>(MOST + 1).fill(0);
+      for (const s of sizes.slice(0, upto)) bins[Math.min(MOST, s)]!++;
+      const top = Math.max(45, ...bins);
+      const low = h - 34;
+      const bw = w / (MOST + 1);
+      for (let n = 2; n <= MOST; n++) {
+        const tall = (bins[n]! / top) * (low - 40);
+        c.fillStyle = n <= 23 ? t.text : t.muted;
+        c.beginPath();
+        c.roundRect(n * bw + 1, low - tall, Math.max(2, bw - 2), tall, [3, 3, 0, 0]);
+        c.fill();
+      }
+      c.fillStyle = t.line;
+      c.fillRect(0, low, w, 1);
+      c.font = font(13, false);
+      c.fillStyle = t.muted;
+      c.textBaseline = 'alphabetic';
+      c.textAlign = 'center';
+      for (const n of [10, 40, 60]) c.fillText(`${n}人`, (n + 0.5) * bw, h - 12);
+      const x = 24 * bw;
+      c.fillStyle = t.hi;
+      c.fillRect(x - 2, 26, 4, low - 26);
+      c.font = font(14);
+      c.fillStyle = t.text;
+      c.fillText('23人', x - bw / 2, h - 12);
+      if (upto) {
+        c.textAlign = 'left';
+        c.fillText(`ここまでに ${Math.round((sizes.slice(0, upto).filter((s) => s <= 23).length / upto) * 100)}% の部屋でかぶった`, Math.min(x + 10, w - 250), 20);
+      }
+    };
+    const pour = loop(signal, (dt) => {
+      upto = Math.min(sizes.length, upto + Math.max(1, Math.round((dt * sizes.length) / 2.5)));
+      drawHist();
+      say.textContent = `${upto}部屋`;
+      if (upto < sizes.length) return true;
+      const sorted = [...sizes].sort((a, b) => a - b);
+      say.textContent = `1000部屋のまん中は、${sorted[500]}人。いちばん早い部屋は${sorted[0]}人、いちばん遅い部屋は${sorted[999]}人でした。`;
+      done(root);
+      return false;
+    });
+    root.querySelector('[data-many]')!.addEventListener('click', () => {
+      enter.stop();
+      hist.hidden = false;
+      sizes = Array.from({ length: 1000 }, () => room(rnd).length);
+      upto = 0;
+      pour.start();
+    });
+
+    const size = document.querySelector<HTMLInputElement>('[data-size]')!;
+    const tell = () => {
+      const n = Number(size.value);
+      document.querySelector('[data-n]')!.textContent = String(n);
+      const p = chance(n) * 100;
+      document.querySelector('[data-chance]')!.textContent = p > 99.9 ? '99.9%より上' : `${p < 10 ? p.toFixed(1) : Math.round(p)}%`;
+      const me = (1 - (1 - 1 / DAYS) ** (n - 1)) * 100;
+      document.querySelector('[data-me]')!.textContent = `「あなたと同じ誕生日の人」がいる見こみは、${me.toFixed(1)}%しかありません。`;
+    };
+    size.addEventListener('input', tell);
+    tell();
+    onLook(year, signal, drawYear);
+    onLook(hist, signal, drawHist);
+  });
+</script>

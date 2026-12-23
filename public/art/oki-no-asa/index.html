@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>沖の朝</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+      canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+      #now { position: fixed; left: 50%; bottom: 3%; transform: translateX(-50%); padding: 4px 14px; border-radius: 99px; background: rgb(15 16 20 / 62%); color: #fff; font: 700 13px/1.6 'Hiragino Sans', 'Noto Sans JP', sans-serif; white-space: nowrap; transition: opacity 1s 2s; }
+      #now.is-done { opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <canvas aria-label="朝の沖。低い太陽と雲、うねる海"></canvas>
+    <div id="now" role="status">現像中…</div>
+    <script type="module">
+      import { develop, random, seed } from './trace.js';
+      import { scene } from './scene.js';
+      // 番号: new URLSearchParams(location.search).get('seed')（trace.js が読む）
+      const rnd = random(seed);
+      const high = rnd() < 0.7 ? 0.5 + rnd() * 5 : 6 + rnd() * 16; // 太陽の高さ（度）
+      const turn = (rnd() - 0.5) * 26;
+      const [e, a] = [(high * Math.PI) / 180, (turn * Math.PI) / 180];
+      develop({
+        canvas: document.querySelector('canvas'), scene,
+        camera: { eye: [0, 2.1 + rnd() * 2.2, 0], look: [0, 2.6 + rnd() * 0.9, -10], fov: 40, lens: 0, focus: 100 },
+        uniforms: {
+          uLight: [Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)],
+          uSea: [0.45 + rnd() * 0.75, rnd() * 100, rnd() * 6.28],
+          uCloud: [0.26 + rnd() * 0.3, rnd() * 60],
+        },
+        samples: 260, gain: high < 3 ? 0.46 : high < 8 ? 0.25 : 0.17, clamp: 40, width: 1200, height: 750,
+      });
+    </script>
+  </body>
+</html>

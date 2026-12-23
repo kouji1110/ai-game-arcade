@@ -1,0 +1,88 @@
+---
+import LabPage from '../../components/LabPage.astro';
+import { PRESETS } from '../../lib/lab/vote';
+---
+
+<LabPage slug="senkyo">
+  <section class="lab-stage" data-vote>
+    <div class="lab-seg" role="group" aria-label="票の例" data-presets>
+      {PRESETS.map((p, i) => <button type="button" value={p.id} aria-pressed={i === 0 ? 'true' : 'false'}>{p.name}</button>)}
+    </div>
+    <p class="lab-note">1枚が1人。上から、食べたい順です。押すと、その人の気が変わります。</p>
+    <div class="vt-ballots" data-ballots></div>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-run>4とおりに数える</button></div>
+    <ol class="vt-ways" data-ways aria-live="polite">
+      <li data-way="most"><h2>1位の数だけ数える</h2><p class="vt-win">?</p><p class="vt-how">ふつうの多数決</p></li>
+      <li data-way="runoff"><h2>いちばん少ないものを外して、決選</h2><p class="vt-win">?</p><p class="vt-how">上位2つで、もう一度</p></li>
+      <li data-way="points"><h2>1位は2点、2位は1点</h2><p class="vt-win">?</p><p class="vt-how">点数の合計</p></li>
+      <li data-way="duels"><h2>1対1で、総当たり</h2><p class="vt-win">?</p><p class="vt-how">ほかの2つに勝ったもの</p></li>
+    </ol>
+  </section>
+
+  <Fragment slot="why">
+    <p>カレーは、1位にした人がいちばん多い。でも、のこりの5人は、カレーを最後にしています。ふつうの多数決は「いちばん好き」しか見ないので、「いちばんいや」が多くても勝てます。</p>
+    <p>すしは、1位が2人だけ。だから決選に出られません。ところが、カレーと1対1なら勝ち、ラーメンと1対1でも勝ちます。どちらかというと、みんなすしでいいのです。</p>
+    <p>「じゃんけんになる」を選ぶと、もっと困ります。カレーはラーメンに勝ち、ラーメンはすしに勝ち、すしはカレーに勝つ。1人ずつは、すじの通った順番を書いているのに、みんなの順番は、ぐるぐる回ります。どんなときも文句の出ない数えかたは、ないことが証明されています。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { FOODS, ORDERS, PRESETS, duels, most, points, runoff, type Ballot, type Count } from '../../lib/lab/vote';
+  import { choose, done } from '../../scripts/lab/kit';
+
+  onPage('lab-vote', () => {
+    const root = document.querySelector<HTMLElement>('[data-vote]');
+    if (!root) return;
+    const box = root.querySelector<HTMLElement>('[data-ballots]')!;
+    let ballots: Ballot[] = [...PRESETS[0]!.ballots];
+    let out = false;
+    const chip = (i: number) => `<i class="vt-food f${i}">${FOODS[i]}</i>`;
+    const paper = (b: Ballot) => b.map((i, k) => `<span><small>${k + 1}</small>${chip(i)}</span>`).join('');
+    const tell = (id: string, r: Count, how: string, none: string) => {
+      const li = root.querySelector<HTMLElement>(`[data-way="${id}"]`)!;
+      li.querySelector('.vt-win')!.innerHTML = r.win.length === 1 ? chip(r.win[0]!) : none;
+      li.querySelector('.vt-how')!.textContent = how;
+    };
+    const list = (r: Count, unit: string, skip: number | null = null) => FOODS.map((f, i) => (i === skip ? '' : `${f}${r.score[i]}${unit}`)).filter(Boolean).join('・');
+    const count = () => {
+      if (!out) return;
+      const [a, b, c, d] = [most(ballots), runoff(ballots), points(ballots), duels(ballots)];
+      tell('most', a, list(a, '票'), '引き分け');
+      tell('runoff', b, b.out === null ? (b.win.length ? list(b, '票') : 'いちばん少ないものが、決まりません') : `${FOODS[b.out]}を外して、${list(b, '票', b.out)}`, '決まらない');
+      tell('points', c, list(c, '点'), '引き分け');
+      tell('duels', d, d.win.length ? '2回とも勝ち' : `${list(d, '勝')}で、ぐるぐる回ります`, 'だれも勝てない');
+      done(root);
+    };
+    const draw = () => {
+      box.replaceChildren(
+        ...ballots.map((b, k) => {
+          const el = document.createElement('button');
+          el.type = 'button';
+          el.className = 'vt-ballot';
+          el.innerHTML = paper(b);
+          el.setAttribute('aria-label', `${k + 1}人目: ${b.map((i) => FOODS[i]).join('、')}の順。押すと変わります`);
+          el.addEventListener('click', () => {
+            const at = ORDERS.findIndex((o) => o.every((v, i) => v === ballots[k]![i]));
+            ballots[k] = ORDERS[(at + 1) % ORDERS.length]!;
+            el.innerHTML = paper(ballots[k]!);
+            el.setAttribute('aria-label', `${k + 1}人目: ${ballots[k]!.map((i) => FOODS[i]).join('、')}の順。押すと変わります`);
+            root.querySelectorAll('[data-presets] button').forEach((p) => p.setAttribute('aria-pressed', 'false'));
+            count();
+          });
+          return el;
+        }),
+      );
+      count();
+    };
+    choose(root.querySelector('[data-presets]')!, (id) => {
+      ballots = [...PRESETS.find((p) => p.id === id)!.ballots];
+      draw();
+    });
+    root.querySelector('[data-run]')!.addEventListener('click', () => {
+      out = true;
+      count();
+    });
+    draw();
+  });
+</script>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>雨あがり、二十二時</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+      canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+      #now { position: fixed; left: 50%; bottom: 3%; transform: translateX(-50%); padding: 4px 14px; border-radius: 99px; background: rgb(15 16 20 / 62%); color: #fff; font: 700 13px/1.6 'Hiragino Sans', 'Noto Sans JP', sans-serif; white-space: nowrap; transition: opacity 1s 2s; }
+      #now.is-done { opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <canvas aria-label="雨あがりの夜の通り。ぬれた道に、店の明かりがうつっている"></canvas>
+    <div id="now" role="status">現像中…</div>
+    <script type="module">
+      import { develop, random, seed } from './trace.js';
+      import { scene } from './scene.js';
+      // 番号: new URLSearchParams(location.search).get('seed')（trace.js が読む）
+      const rnd = random(seed);
+      const TONES = [[9, 2.2, 0.9], [8, 5.2, 2.4], [1.4, 6.2, 5.4], [1.5, 3.2, 9], [8.5, 1.4, 4.2], [6.4, 6.6, 6.2], [2.2, 7.4, 2.4]];
+      const pick = () => TONES[Math.floor(rnd() * TONES.length)];
+      const signs = [];
+      const colors = [];
+      // 看板: 左右の壁から、道の上へ張り出す
+      for (let i = 0; i < 14; i++) {
+        const side = i % 2 ? 1 : -1;
+        const z = -5 - Math.floor(i / 2) * (4.4 + rnd() * 1.6) - rnd() * 2;
+        const tall = rnd() < 0.62;
+        signs.push([side * (2.72 - (tall ? 0.35 : 0.15) - rnd() * 0.25), 2.7 + rnd() * 2.6, z, tall ? 0.95 + rnd() * 0.7 : 0.32]);
+        colors.push([...pick(), tall ? 0.3 : 0.75]);
+      }
+      // 看板の字。どれも、どの町にもある店の種類だけ
+      const TALL = ['居酒屋', '喫茶', '焼鳥', '中華そば', 'おでん', '質', '理容', '麻雀', '純喫茶', 'すし', '旅館', '酒場', 'うなぎ', '銭湯', 'スナック', '歯科'];
+      const WIDE = ['コーヒー', 'カレー', '薬', 'クリーニング', '定食', '駐車場', '立ち飲み', 'たばこ', '写真', '古本', '花', 'パン'];
+      const ink = document.createElement('canvas');
+      ink.width = ink.height = 2048;
+      const g = ink.getContext('2d');
+      g.fillRect(0, 0, 2048, 2048);
+      Object.assign(g, { fillStyle: '#fff', textAlign: 'center', textBaseline: 'middle' });
+      signs.forEach((s, i) => {
+        const tall = s[3] > 0.5;
+        const list = tall ? TALL : WIDE;
+        const [word] = list.splice(Math.floor(rnd() * list.length), 1);
+        const font = rnd() < 0.5 ? 'sans-serif' : 'serif';
+        const [w, h] = [colors[i][3], s[3]];
+        g.save();
+        g.translate((i % 4) * 512 + 256, Math.floor(i / 4) * 512 + 256);
+        g.scale(256 / w, 256 / h); // ここから先の長さは m
+        const n = [...word].length;
+        const step = Math.min(((tall ? h : w) * 1.84) / n, (tall ? w : h) * 2);
+        const size = Math.min((tall ? w : h) * 1.62, step * 0.94);
+        g.scale(0.01, 0.01);
+        g.font = `900 ${size * 100}px ${font}`;
+        [...word].forEach((c, k) => {
+          const at = (k - (n - 1) / 2) * step * 100;
+          g.save();
+          g.translate(tall ? 0 : at, tall ? at : 0);
+          if (tall && c === 'ー') g.rotate(Math.PI / 2);
+          g.fillText(c, 0, 0);
+          g.restore();
+        });
+        g.restore();
+      });
+      const eye = [-0.55 + rnd() * 1.1, 0.42 + rnd() * 0.5, 3.4];
+      develop({
+        canvas: document.querySelector('canvas'), scene, ink,
+        camera: { eye, look: [rnd() * 0.5 - 0.25, 1.0 + rnd() * 0.25, -8], fov: 44, lens: 0.045, focus: 6.2 + rnd() * 3 },
+        uniforms: {
+          uSign: { size: 4, data: signs.flat() }, uTone: { size: 4, data: colors.flat() },
+          uWet: [0.35 + rnd() * 0.4, rnd() * 50],
+        },
+        samples: 700, gain: 1.7, clamp: 7,
+      });
+    </script>
+  </body>
+</html>

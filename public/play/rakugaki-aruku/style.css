@@ -30,7 +30,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
 .btn:active, .chip:active { transform: scale(0.97); }
 .btn[aria-disabled='true'] { opacity: 0.45; }
 .row { display: flex; gap: 8px; }
-.row.two > * { flex: 1; }
+.row.two > *, .row.three > * { flex: 1; }
+.row.three > * { padding: 0 4px; font-size: 15px; white-space: nowrap; }
 
 /* かく */
 #app[data-screen='draw'] #draw { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 10px; }
@@ -40,6 +41,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
 #tip { min-height: 3em; font-size: 15px; line-height: 1.5; font-weight: 700; }
 #crayons { justify-content: space-between; }
 #crayons button { flex: 1; height: 48px; border-radius: 16px; position: relative; background: var(--c); }
+#crayons { flex-wrap: wrap; gap: 6px; }
+#crayons button { flex: 1 0 calc(20% - 6px); }
+#pens button { flex: 1; height: 44px; border-radius: 14px; background: var(--btn, #fff); color: inherit; font-weight: 800; font-size: 15px; display: grid; place-items: center; padding: 0; }
+#pens button[aria-pressed='true'] { background: #1d2430; color: #fff; }
+#pens svg { width: 44px; height: 30px; }
+#pens path { fill: none; stroke: currentColor; stroke-linecap: round; }
 #crayons button[aria-pressed='true']::after { content: ''; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px; border-radius: 50%; background: #fff; }
 
 /* 練習と本番 */

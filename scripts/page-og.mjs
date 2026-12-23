@@ -19,6 +19,8 @@ const all = [
   ...names('src/content/lives', '.md').map((s) => `/lives/${s}/`),
   ...names('src/pages/tools', '.astro').map((s) => `/tools/${s}/`),
   ...names('src/data/uso', '.ts').map((s) => `/mysteries/uso/${s}/`),
+  '/lab/',
+  ...names('src/pages/lab', '.astro').map((s) => `/lab/${s}/`),
   '/machi/',
   '/machi/dekiru-made/',
   '/machi/bus/',
