@@ -1,5 +1,4 @@
 ---
-import MachiHere from '../../../components/MachiHere.astro';
 import NextPicks from '../../../components/NextPicks.astro';
 import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
@@ -95,7 +94,6 @@ const nextCase = cases[(cases.findIndex((c) => c.slug === item.slug) + 1) % case
         <a class="btn btn-quiet" href={mysteriesPath(base)}>ほかのミステリー</a>
       </p>
     </section>
-    <MachiHere current={`uso:${item.slug}`} />
     <p class="uso-made">作ったAI: {item.aiTools.join('、')}。町も人も、カメも架空です。</p>
     <NextPicks current={`uso:${item.slug}`} first={`uso:${nextCase.slug}`} all={{ href: mysteriesPath(base), label: 'ミステリーを見る' }} />
     <SealedContent id="uso-answer"><Fragment set:html={answer} /></SealedContent>

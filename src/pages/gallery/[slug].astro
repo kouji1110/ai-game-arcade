@@ -1,5 +1,4 @@
 ---
-import MachiHere from '../../components/MachiHere.astro';
 import type { GetStaticPaths } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -141,7 +140,6 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
     )
   }
 
-  <MachiHere current={`art:${work.id}`} />
 
   <NextPicks current={`art:${work.id}`} all={{ href: galleryPath(base), label: 'ギャラリーを見る' }} />
 </BaseLayout>

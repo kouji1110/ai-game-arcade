@@ -397,6 +397,16 @@ main:has(> .zk) {
   padding-bottom: 0;
 }
 
+/* So the town at its end stands at night, whatever the visitor's own setting. */
+main:has(> .zk) ~ :is(.town, .site-footer) {
+  --ground: #1b1d23;
+  --far-town: #14151a;
+}
+
+main:has(> .zk) + .town {
+  background: #0a0b0e;
+}
+
 /* ---- The volumes ---- */
 .zk-vols {
   display: flex;
