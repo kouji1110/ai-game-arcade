@@ -61,7 +61,7 @@ export const LOG_KIND_LABELS: Record<LogKind, string> = {
 };
 
 const KIND_PATTERNS: [LogKind, RegExp][] = [
-  ['site', /サイト|機能|改善|デザイン|実験室/],
+  ['site', /サイト|機能|改善|デザイン|実験室|図鑑/],
   ['game', /ゲーム/],
   ['story', /読み物|小説|短編|連載/],
   ['mystery', /事件簿|マーダーミステリー|マダミス|シナリオ/],

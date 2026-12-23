@@ -1,5 +1,6 @@
 ---
 import { EXPERIMENTS } from '../lib/lab/list';
+import { ITEMS as ZUKAN, PUBLISHED, zukanPath } from '../lib/zukan/items';
 import HomeBig from '../components/HomeBig.astro';
 import FavStrip from '../components/FavStrip.astro';
 import { getCollection } from 'astro:content';
@@ -109,6 +110,7 @@ const recent = newestWorks(
     { kind: 'これからのこと', title: '番組表', href: bangumiPath(base), at: new Date('2026-12-23T12:20:00+09:00') },
     { kind: 'えらぶページ', title: 'いま、何分ありますか', href: joinBase(base, 'nanpun/'), at: new Date('2026-12-23T09:15:00+09:00') },
     { kind: '町の地図', title: '3番バスに乗る', href: joinBase(base, 'machi/bus/'), at: new Date('2026-12-23T08:20:00+09:00') },
+    { kind: '新しいコーナー', title: 'マニアック図鑑 宇宙', href: zukanPath(base), at: new Date(PUBLISHED) },
     { kind: '新しいコーナー', title: '実験室', href: joinBase(base, 'lab/'), at: new Date(EXPERIMENTS[0]!.publishedAt) },
     ...tools.map((t) => ({ kind: 'ツール', title: t.title, href: toolPath(base, t.slug), at: toolDate(t) })),
   ],
@@ -117,7 +119,7 @@ const recent = newestWorks(
 const chapters = await getCollection('chapters');
 const lifeYears = lifePeople.reduce((n, p) => n + p.data.years.length, 0);
 const lifeCountries = new Set(lifePeople.map((p) => p.data.country)).size;
-const workCount = games.length + storyWorks + allMysteries.length + publishedUso().length + allArtworks.length + tools.length + EXPERIMENTS.length;
+const workCount = games.length + storyWorks + allMysteries.length + publishedUso().length + allArtworks.length + tools.length + EXPERIMENTS.length + ZUKAN.length;
 /** What the newest run did, in its own plain words (the first line of 「3行でいうと」). */
 const doneLine = latestLog?.gist[0] ? firstSentence(latestLog.gist[0].replace(/\*\*|`/g, '')) : latestLog?.title;
 const dailies = DAILY_GAMES.flatMap((d) => {

@@ -1,0 +1,221 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ITEMS, byLight, byTrain, codeOf, round, zukanPath, type Item } from '../../lib/zukan/items';
+import { joinBase } from '../../lib/paths';
+
+export const getStaticPaths = (() => ITEMS.map((item) => ({ params: { slug: item.slug }, props: { item } }))) satisfies GetStaticPaths;
+interface Props {
+  item: Item;
+}
+const { item } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const at = ITEMS.indexOf(item);
+const [prev, next] = [ITEMS[(at + ITEMS.length - 1) % ITEMS.length]!, ITEMS[(at + 1) % ITEMS.length]!];
+const pic = joinBase(base, `zukan/${item.slug}.jpg`);
+const far = item.km > 9.4607e12 ? `${round(item.km / 9.4607e12)}光年` : `${round(item.km)}km`;
+const size = item.size;
+const big = size && Math.max(size.own, size.ref);
+---
+
+<BaseLayout title={`${item.yomi}（${item.name}）`} description={`${item.pitch} マニアック図鑑 宇宙 ${codeOf(item)}。`} image={pic}>
+  <article class="zk band" data-zukan={item.slug} data-turn={item.turn ?? ''}>
+    <div class="zk-one">
+      <div class="zk-case">
+        <img src={pic} alt="" width="640" height="640" />
+        <canvas data-canvas role="img" aria-label={`${item.name}の標本`}></canvas>
+      </div>
+      <div class="zk-say">
+        <p class="back"><a href={zukanPath(base)}>← カタログ</a></p>
+        <p class="zk-code num">{codeOf(item)}</p>
+        <h1>{item.yomi}</h1>
+        <p class="zk-name">{item.name}</p>
+        <p class="zk-pitch">{item.pitch}</p>
+        <div class="zk-tools">
+          {item.turn !== null && <button type="button" class="btn btn-quiet" data-real aria-pressed="false">本当の速さで回す</button>}
+          {item.act === 'sound' && <button type="button" class="btn btn-hi" data-sound="716.36" aria-pressed="false">回る音を聞く</button>}
+        </div>
+        <p class="zk-real" role="status" data-real-say>横になぞると、まわりから見られます。</p>
+      </div>
+    </div>
+
+    <div class="zk-cols">
+      <div class="zk-text">
+        {item.body.map((p) => <p>{p}</p>)}
+      </div>
+      <dl class="zk-spec">
+        {item.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+        <div><dt>ここから</dt><dd>およそ {far}</dd></div>
+        <div class="zk-care"><dt>取りあつかい注意</dt><dd>{item.care}</dd></div>
+      </dl>
+    </div>
+
+    <div class="zk-cols">
+      <section class="zk-box" aria-labelledby="zk-ship">
+        <h2 id="zk-ship">お届けまで</h2>
+        {
+          item.act === 'chase' ? (
+            <>
+              <p class="zk-num num">永遠</p>
+              <p>新幹線は時速320km。この品は、時速95,000kmで逃げています。このページを開いてから、もう <b class="num" data-away>0</b> km 遠くなりました。</p>
+            </>
+          ) : (
+            <>
+              <p class="zk-num num">{byTrain(item.km)}</p>
+              <p>新幹線（時速320km）で、休まず走った場合。光なら {byLight(item.km)}。いま見えているのは、{byLight(item.km)}前の姿です。</p>
+            </>
+          )
+        }
+      </section>
+      {
+        size && big && (
+          <section class="zk-box" aria-labelledby="zk-size">
+            <h2 id="zk-size">大きさくらべ</h2>
+            <div class="zk-bars">
+              <p><i class="is-own" style={`width:${Math.max(0.4, (size.own / big) * 100).toFixed(2)}%`}></i><span>{size.ownName}</span></p>
+              <p><i style={`width:${Math.max(0.4, (size.ref / big) * 100).toFixed(2)}%`}></i><span>{size.refName}</span></p>
+            </div>
+          </section>
+        )
+      }
+      {
+        item.act === 'fall' && (
+          <section class="zk-box zk-fall" aria-labelledby="zk-fall" data-fall>
+            <h2 id="zk-fall">とびおりてみる</h2>
+            <div class="zk-cliff" aria-hidden="true"><i data-man></i></div>
+            <p class="zk-num num" data-left>20,000m</p>
+            <p role="status" data-fall-say>本当の時間で落ちます。着くまで、およそ12分かかります。</p>
+            <button type="button" class="btn btn-hi" data-jump>とびおりる</button>
+          </section>
+        )
+      }
+      {
+        item.act === 'sound' && (
+          <section class="zk-box" aria-labelledby="zk-other">
+            <h2 id="zk-other">ほかの回る星と、聞きくらべる</h2>
+            <div class="zk-tools">
+              <button type="button" class="btn btn-quiet" data-sound="0.7477" aria-pressed="false">はじめて見つかった星　1.3秒に1回</button>
+              <button type="button" class="btn btn-quiet" data-sound="29.9" aria-pressed="false">かに星雲の星　1秒に30回</button>
+              <button type="button" class="btn btn-quiet" data-sound="716.36" aria-pressed="false">この星　1秒に716回</button>
+            </div>
+            <p>回るたびに1回「コツ」と鳴らしているだけです。速くなると、音の高さになります。はじめの星が見つかったときは、きちんとしすぎていて、宇宙人の合図かもしれないと言われました。</p>
+          </section>
+        )
+      }
+    </div>
+
+    <p class="zk-drawn">絵について：{item.drawn} 写真は使わず、数字から計算してかいています。調べた先：<a href={item.source.url} rel="noopener" target="_blank">{item.source.name}</a></p>
+    <nav class="zk-turn" aria-label="前後の品">
+      <a href={zukanPath(base, prev.slug)}><small>前の品</small>{prev.yomi}</a>
+      <a href={zukanPath(base, next.slug)}><small>次の品</small>{next.yomi}</a>
+    </nav>
+  </article>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { CLIFF, G_MIRANDA, fallTime, fallen } from '../../lib/zukan/items';
+  import { viewer } from '../../scripts/zukan/viewer';
+
+  onPage('zukan', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-zukan]');
+    const canvas = root?.querySelector<HTMLCanvasElement>('[data-canvas]');
+    if (!root || !canvas) return;
+    const slug = root.dataset.zukan!;
+    const say = root.querySelector<HTMLElement>('[data-real-say]')!;
+    const still = () => {
+      root.classList.remove('is-live');
+      root.querySelector('[data-real]')?.remove();
+      say.textContent = 'この端末では回せないので、止まった絵です。';
+    };
+    const view = viewer(canvas, slug, signal, still);
+    if (view) root.classList.add('is-live');
+    else still();
+
+    const hours = Number(root.dataset.turn);
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : slug === 'pulsar' ? 1.6 : slug === 'haumea' ? 0.45 : 0.16;
+    if (view) view.now.speed = calm;
+    root.querySelector('[data-real]')?.addEventListener('click', (e) => {
+      const b = e.currentTarget as HTMLButtonElement;
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(on));
+      if (view) view.now.speed = on ? (Math.PI * 2) / (hours * 3600) : calm;
+      const wait = hours < 48 ? `${hours.toFixed(hours < 10 ? 1 : 0)}時間` : `${(hours / 24).toFixed(hours < 240 ? 1 : 0)}日`;
+      say.textContent = !on ? '早回しにもどしました。' : slug === 'pulsar' ? 'これが本当の速さです。1秒に716回。画面のほうが、追いつけません。' : `これが本当の速さです。1回まわるのに、${wait}。止まって見えますが、動いています。`;
+    });
+
+    // オウムアムア: how far it has gone since the page was opened
+    const away = root.querySelector<HTMLElement>('[data-away]');
+    if (away) {
+      const from = performance.now();
+      const id = setInterval(() => (away.textContent = Math.floor(((performance.now() - from) / 1000) * 26.3).toLocaleString('ja-JP')), 100);
+      signal.addEventListener('abort', () => clearInterval(id));
+    }
+
+    // ミランダ: the fall takes its real time
+    const fall = root.querySelector<HTMLElement>('[data-fall]');
+    if (fall) {
+      const [left, line, man, jump] = ['[data-left]', '[data-fall-say]', '[data-man]', '[data-jump]'].map((s) => fall.querySelector<HTMLElement>(s)!) as [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
+      const TOTAL = fallTime(CLIFF, G_MIRANDA);
+      const WORDS: [number, string][] = [[0, 'とびおりました。'], [5, 'やっと、1m。'], [14, '歩くくらいの速さになりました。'], [40, 'やっと60mほど。上のふちが、まだ近い。'], [90, 'お茶をいれて、もどってきても、まだ落ちています。'], [180, '3分。カップ麺ができました。'], [300, '5分。まだ、4分の1も落ちていません。'], [357, 'やっと、4分の1をすぎました。'], [420, '7分。だんだん速くなってきました。'], [540, '9分。がけが、流れて見えます。'], [660, '底が見えてきました。'], [700, 'まもなくです。']];
+      let id = 0;
+      signal.addEventListener('abort', () => clearInterval(id));
+      jump.addEventListener('click', () => {
+        clearInterval(id);
+        const from = Date.now();
+        jump.textContent = 'はじめから';
+        const step = () => {
+          const t = Math.min(TOTAL, (Date.now() - from) / 1000);
+          const { m, kmh } = fallen(t, G_MIRANDA);
+          man.style.top = `${(m / CLIFF) * 100}%`;
+          left.textContent = `あと${Math.max(0, Math.round(CLIFF - m)).toLocaleString('ja-JP')}m`;
+          const word = WORDS.filter(([s]) => s <= t).at(-1)![1];
+          line.textContent = t >= TOTAL ? '着きました。時速およそ200km。11分52秒、おつかれさまでした。' : `${word}　時速${kmh.toFixed(kmh < 10 ? 1 : 0)}km・${Math.floor(t / 60)}分${String(Math.floor(t % 60)).padStart(2, '0')}秒`;
+          if (t >= TOTAL) clearInterval(id);
+        };
+        step();
+        id = window.setInterval(step, 200);
+      });
+    }
+
+    // パルサー: one click for every turn
+    const keys = [...root.querySelectorAll<HTMLButtonElement>('[data-sound]')];
+    if (keys.length) {
+      let audio: AudioContext | null = null;
+      let playing: AudioBufferSourceNode | null = null;
+      const stop = () => {
+        playing?.stop();
+        playing = null;
+        keys.forEach((k) => k.setAttribute('aria-pressed', 'false'));
+      };
+      signal.addEventListener('abort', () => {
+        stop();
+        void audio?.close();
+      });
+      for (const key of keys) key.addEventListener('click', () => {
+        const same = key.getAttribute('aria-pressed') === 'true';
+        stop();
+        if (same) return;
+        audio ??= new AudioContext();
+        void audio.resume();
+        const hz = Number(key.dataset.sound);
+        const turns = Math.max(1, Math.round(hz * 2));
+        const buffer = audio.createBuffer(1, Math.round((audio.sampleRate * turns) / hz), audio.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let k = 0; k < turns; k++) {
+          const at = Math.round((k * audio.sampleRate) / hz);
+          const long = Math.min(audio.sampleRate / hz, audio.sampleRate * 0.02);
+          for (let i = 0; i < long && at + i < data.length; i++) data[at + i] = Math.sin(i * 0.11) * Math.exp(-i / (long * 0.16)) * 0.5;
+        }
+        const gain = audio.createGain();
+        gain.gain.value = hz > 100 ? 0.12 : 0.4;
+        playing = audio.createBufferSource();
+        playing.buffer = buffer;
+        playing.loop = true;
+        playing.connect(gain).connect(audio.destination);
+        playing.start();
+        key.setAttribute('aria-pressed', 'true');
+      });
+    }
+  });
+</script>

@@ -1,0 +1,380 @@
+/* マニアック図鑑 (/zukan/). A black catalogue in both themes: the things themselves are the light. */
+.zk {
+  --text: #f3f4f6;
+  --muted: #a2a5b1;
+  --surface: #1b1d23;
+  --surface-2: #2b2e37;
+  --line: #31343d;
+  --accent: #f3f4f6;
+  --on-accent: #0f1014;
+  padding-bottom: 72px;
+  background: #000;
+  color: var(--text);
+}
+
+.zk-head {
+  padding: 56px 0 40px;
+}
+
+.zk-head h1 {
+  margin: 10px 0 18px;
+  font-size: clamp(2.3rem, 7.6vw, 5.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.zk-head p {
+  max-width: 36em;
+  margin: 0;
+  color: var(--muted);
+}
+
+.zk-head .zk-vol {
+  color: var(--hi);
+  font-weight: 800;
+}
+
+.zk-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 40px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zk-grid a {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.zk-grid img {
+  width: 100%;
+  height: auto;
+  margin-bottom: 10px;
+  border-radius: var(--r-md);
+  transition: transform 0.35s var(--ease);
+}
+
+.zk-grid a:hover img {
+  transform: scale(1.04);
+}
+
+.zk-grid b {
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.4;
+  word-break: auto-phrase;
+}
+
+.zk-grid .zk-code {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  padding: 1px 9px;
+  border-radius: var(--r-pill);
+  background: #000;
+}
+
+.zk-code {
+  margin: 0;
+  color: var(--hi);
+  font-size: var(--fs-sm);
+}
+
+.zk-name {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.zk-ship {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.zk-ship strong {
+  color: var(--text);
+  font-size: var(--fs-lg);
+}
+
+/* ---- One thing ---- */
+.zk-one {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 24px 56px;
+  align-items: center;
+}
+
+.zk-case {
+  position: relative;
+  aspect-ratio: 1;
+  max-height: calc(100vh - 90px);
+}
+
+.zk-case img,
+.zk-case canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.zk-case canvas {
+  visibility: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.is-live .zk-case canvas {
+  visibility: visible;
+}
+
+.is-live .zk-case img {
+  visibility: hidden;
+}
+
+.zk-say h1 {
+  margin: 4px 0 6px;
+  font-size: clamp(2rem, 4.6vw, 3.5rem);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  word-break: auto-phrase;
+}
+
+.zk-say .back {
+  margin-bottom: 20px;
+}
+
+.zk-pitch {
+  margin: 22px 0;
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  line-height: 1.7;
+  word-break: auto-phrase;
+}
+
+.zk-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.zk .btn[aria-pressed='true'] {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.zk-real {
+  min-height: 3.2em;
+  margin: 14px 0 0;
+  color: var(--muted);
+}
+
+.zk-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 20px 56px;
+  margin-top: 56px;
+}
+
+.zk-text p {
+  margin: 0 0 1.2em;
+  max-width: 34em;
+  line-height: 2;
+}
+
+.zk-spec {
+  align-self: start;
+  margin: 0;
+}
+
+.zk-spec div {
+  display: grid;
+  grid-template-columns: 9em minmax(0, 1fr);
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.zk-spec dt {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.zk-spec dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.zk-spec .zk-care {
+  margin-top: 16px;
+  padding: 16px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.zk-care dt {
+  color: inherit;
+  font-weight: 800;
+}
+
+.zk-box {
+  padding: 24px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.zk-box h2 {
+  margin: 0 0 12px;
+  font-size: var(--fs-lg);
+}
+
+.zk-box p {
+  margin: 12px 0 0;
+}
+
+.zk-box .zk-num {
+  margin: 0;
+  font-size: clamp(2.4rem, 6vw, 3.75rem);
+  line-height: 1.15;
+}
+
+.zk-bars p {
+  display: grid;
+  gap: 6px;
+}
+
+.zk-bars i {
+  height: 22px;
+  border-radius: 6px;
+  background: var(--muted);
+}
+
+.zk-bars .is-own {
+  background: var(--hi);
+}
+
+.zk-fall {
+  position: relative;
+  padding-right: 110px;
+}
+
+.zk-cliff {
+  position: absolute;
+  right: 28px;
+  top: 24px;
+  bottom: 24px;
+  width: 44px;
+  border-radius: 8px 8px 0 0;
+  border-bottom: 6px solid var(--muted);
+  background: var(--surface-2);
+}
+
+.zk-cliff i {
+  position: absolute;
+  left: 4px;
+  top: 0;
+  width: 12px;
+  height: 12px;
+  margin-top: -12px;
+  border-radius: 50%;
+  background: var(--hi);
+}
+
+.zk-fall .btn {
+  margin-top: 16px;
+}
+
+.zk-drawn {
+  max-width: 52em;
+  margin: 40px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.zk-drawn a {
+  color: var(--text);
+}
+
+.zk-turn {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 40px;
+}
+
+.zk-turn a {
+  display: grid;
+  align-content: center;
+  min-height: 84px;
+  padding: 14px 20px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 800;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.zk-turn a:last-child {
+  text-align: right;
+}
+
+.zk-turn a:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.zk-turn small {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+@media (max-width: 960px) {
+  .zk-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .zk-one {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .zk-case {
+    max-height: none;
+    margin-inline: calc(50% - 50vw);
+  }
+}
+
+@media (max-width: 640px) {
+  .zk-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 12px;
+  }
+
+  .zk-head {
+    padding: 36px 0 28px;
+  }
+
+  .zk-cols {
+    margin-top: 36px;
+  }
+
+  .zk-spec div {
+    grid-template-columns: 7em minmax(0, 1fr);
+  }
+}
+
+/* The page is black down to the footer. */
+main:has(> .zk) {
+  padding-bottom: 0;
+}

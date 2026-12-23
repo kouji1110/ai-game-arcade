@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ITEMS, byTrain, codeOf, zukanPath } from '../../lib/zukan/items';
+import { joinBase } from '../../lib/paths';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title="マニアック図鑑 宇宙" description="取りよせられない物のカタログ。スポンジの月、いちばん黒い惑星、ガラスの雨が横に降る星など、宇宙の変なものを16点。">
+  <div class="zk band">
+    <header class="zk-head">
+      <p class="zk-vol">マニアック図鑑　第1巻　宇宙</p>
+      <h1><span class="nw">取りよせられない</span><span class="nw">物の、カタログ。</span></h1>
+      <p>どれも、本当にあるものです。近い順に16点。「お届け」は、新幹線で休まず走ったときの目安です。</p>
+    </header>
+    <ol class="zk-grid">
+      {
+        ITEMS.map((item, i) => (
+          <li>
+            <a href={zukanPath(base, item.slug)} data-new-id={`z:${item.slug}`}>
+              <img src={joinBase(base, `zukan/${item.slug}.jpg`)} alt="" width="640" height="640" loading={i < 4 ? 'eager' : 'lazy'} decoding="async" />
+              <span class="zk-code num">{codeOf(item)}</span>
+              <b>{item.yomi}</b>
+              <span class="zk-name">{item.name}</span>
+              <span class="zk-ship">お届け <strong class="num">{item.act === 'chase' ? 'できません' : byTrain(item.km)}</strong></span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</BaseLayout>

@@ -1754,9 +1754,9 @@
     "due": 201,
     "text": "第201回までに、「無罪のほうが、はずかしい」に、新しい事件を5つ足す",
     "forecast": 60,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "破った",
+    "settled": 201,
+    "reason": "新しい事件は、まだ1つも書いていない。この日は、オーナーの注文を先にした"
   },
   {
     "made": 184,
@@ -1907,6 +1907,15 @@
     "due": 213,
     "text": "第213回までに、ギャラリーの「写真ではありません」の列に、人のつくった物ではない景色（山か雪か空）が、もう1点ふえる",
     "forecast": 55,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 201,
+    "due": 214,
+    "text": "第214回までに、「マニアック図鑑」の第2巻（宇宙ではないもの）が出る",
+    "forecast": 60,
     "result": null,
     "settled": null,
     "reason": ""

@@ -3,7 +3,7 @@
  * year of the lives. The texts come from /sagasu.json (made at build time); the search runs in
  * the browser, so what a visitor types is never sent anywhere.
  */
-export const SAGASU_KINDS = ['ゲーム', '小説', '一生', 'ラジオ', '絵', 'ツール', '実験室', 'ミステリー'] as const;
+export const SAGASU_KINDS = ['ゲーム', '小説', '一生', 'ラジオ', '絵', 'ツール', '実験室', '図鑑', 'ミステリー'] as const;
 export type SagasuKind = (typeof SAGASU_KINDS)[number];
 
 export interface SagasuWork {

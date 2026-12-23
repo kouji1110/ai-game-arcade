@@ -101,6 +101,7 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
             <a href={joinBase(base, 'shinbun/')}>となり町日報</a>
             <a href={joinBase(base, 'radio/')}>となり町ラジオ</a>
             <a href={joinBase(base, 'mysteries/')}>ミステリー</a>
+            <a href={joinBase(base, 'zukan/')}>マニアック図鑑</a>
             <a href={joinBase(base, 'kodomo/')}>こどもと遊ぶ</a>
             <a href={joinBase(base, 'about/')}>このサイトについて</a>
           </p>
@@ -133,6 +134,7 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
           <li><a href={joinBase(base, 'gallery/')}>ギャラリー</a></li>
           <li><a href={joinBase(base, 'tools/')}>ツール</a></li>
           <li><a href={joinBase(base, 'lab/')}>実験室</a></li>
+          <li><a href={joinBase(base, 'zukan/')}>マニアック図鑑</a></li>
           <li><a href={joinBase(base, 'radio/')}>となり町ラジオ</a></li>
           <li><a href={joinBase(base, 'shinbun/')}>となり町日報</a></li>
           <li><a href={joinBase(base, 'nikki/')}>あしたの人と、交換日記</a></li>
@@ -162,7 +164,7 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
 
       // 行ったところ: marks the works already opened on 町の地図. Only in this browser.
       onPage('machi-been', () => {
-        if (!/\/(games|stories|gallery|mysteries|lives|radio|kodomo|tools|lab|log)\//.test(location.pathname)) return;
+        if (!/\/(games|stories|gallery|mysteries|lives|radio|kodomo|tools|lab|zukan|log)\//.test(location.pathname)) return;
         try {
           const been = parseBeen(localStorage.getItem(MACHI_KEY));
           if (!been.includes(location.pathname)) localStorage.setItem(MACHI_KEY, JSON.stringify(addBeen(been, location.pathname)));

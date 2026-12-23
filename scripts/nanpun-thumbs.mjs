@@ -17,6 +17,7 @@ const SHOTS = {
   'radio-hako': ['/radio/?at=2026-12-24T12:27', '[data-radio-town]', 0.5, 0.35],
   'lives-futari': ['/lives/futari/', '#michi .fu-stage', 0.5, 1],
   'lab-monty-hall': ['/lab/', '.lab-card svg', 0.5, 0.5],
+  zukan: ['/zukan/', '.zk-grid img', 0.5, 0.5],
   'lab-life': ['/lab/life/', '[data-canvas]', 0.5, 0.5],
   kane: ['/kane/', '.kn-pic', 0.95, 0.5],
   nikki: ['/nikki/', '.nk-two svg', 0.5, 0.5],

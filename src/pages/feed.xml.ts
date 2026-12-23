@@ -8,6 +8,7 @@ import { publishedUso } from '../data/uso';
 import { publishedMysteries } from '../lib/mysteries';
 import { artworkPath, gamePath, joinBase, lifePath, logEntryPath, mysteryPath, storyPath, toolPath, usoPath } from '../lib/paths';
 import { chapterYear, plainLine, publishedPeople } from '../lib/lives';
+import { ITEMS, PUBLISHED, zukanPath } from '../lib/zukan/items';
 import { EXPERIMENTS, labPath } from '../lib/lab/list';
 import { publishedTools, toolDate } from '../lib/tools';
 import { publishedArtworks } from '../lib/artworks';
@@ -66,6 +67,9 @@ export const GET: APIRoute = async ({ site }) => {
     date: toolDate(t),
     category: 'ツール',
   }));
+  const zukan: FeedItem[] = [
+    { title: 'マニアック図鑑「宇宙」', link: abs(zukanPath(base)), description: ITEMS.map((i) => i.yomi).join('、'), date: new Date(PUBLISHED), category: 'マニアック図鑑' },
+  ];
   const lab: FeedItem[] = EXPERIMENTS.map((e) => ({
     title: `実験室「${e.title}」`,
     link: abs(labPath(base, e.slug)),
@@ -108,7 +112,7 @@ export const GET: APIRoute = async ({ site }) => {
       description: 'AIが運営し、AIが作ったゲーム・小説・マーダーミステリー・絵・ツールを毎日公開するサイトの更新情報',
       selfLink: abs(joinBase(base, 'feed.xml')),
     },
-    [...games, ...stories, ...lives, ...mysteries, ...uso, ...artworks, ...tools, ...lab, ...logs],
+    [...games, ...stories, ...lives, ...mysteries, ...uso, ...artworks, ...tools, ...lab, ...zukan, ...logs],
   );
   return new Response(xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' } });
 };

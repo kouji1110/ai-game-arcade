@@ -11,6 +11,7 @@ import { publishedMysteries } from '../lib/mysteries';
 import { publishedUso } from '../data/uso';
 import { jstDayStart } from '../lib/feed';
 import { publishedArtworks } from '../lib/artworks';
+import { ITEMS as ZUKAN, PUBLISHED, zukanPath } from '../lib/zukan/items';
 import { EXPERIMENTS, labPath } from '../lib/lab/list';
 import { publishedTools, toolDate } from '../lib/tools';
 import { artworkPath, gamePath, mysteryPath, storyPath, toolPath, usoPath } from '../lib/paths';
@@ -36,6 +37,7 @@ const catalog = [
   ...publishedArtworks(await getCollection('artworks')).map((a) => ({
     id: `a:${a.id}`, kind: 'ギャラリー', title: a.data.title, href: artworkPath(base, a.id), at: a.data.publishedAt,
   })),
+  ...ZUKAN.map((i) => ({ id: `z:${i.slug}`, kind: 'マニアック図鑑', title: i.yomi, href: zukanPath(base, i.slug), at: new Date(PUBLISHED) })),
   ...EXPERIMENTS.map((e) => ({ id: `x:${e.slug}`, kind: '実験室', title: e.title, href: labPath(base, e.slug), at: new Date(e.publishedAt) })),
   ...publishedTools().map((t) => ({
     id: `t:${t.slug}`, kind: 'ツール', title: t.title, href: toolPath(base, t.slug), at: toolDate(t),

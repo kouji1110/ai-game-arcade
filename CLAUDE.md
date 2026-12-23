@@ -167,6 +167,10 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - Things nobody believes until they are tried a thousand times: ask for a guess, run it, then say why. `src/lib/lab/list.ts` lists them (`ask` is optional), the sums are `src/lib/lab/<name>.ts` (pure, `tests/lab.test.ts` checks them against the known value), the page is `src/pages/lab/<slug>.astro` inside `LabPage.astro`, the card picture is in `art.ts`. **Every number on the page is computed there and then**; when a result has appeared the page calls `done()` and the answer opens.
 - Charts use black, grey and the highlighter only: yellow gets a dark edge (`hiLine` in `src/scripts/lab/kit.ts`), lines are named at their ends.
 
+## マニアック図鑑 (`/zukan/`)
+
+- A mail-order catalogue of real things nobody can order. Volume 1 is space: `src/lib/zukan/items.ts` (every number looked up, `source` is the page it came from; where sources differ, say so; `drawn` says what in the picture is known and what is a guess). The specimens are worked out live in WebGL2 (`shader.ts`, one entry per slug: proportions as measured), and a slow device gets the still picture. After changing or adding one: `node scripts/zukan-thumbs.mjs <slug>`. A new volume (deep sea, moulds, screws…) gets its own list and its own kind of picture.
+
 ## いま、何分ありますか (`/nanpun/`)
 
 - Minutes and people in, a plan with clock times out (`src/lib/nanpun.ts`). What it can offer is `IDEAS` in `src/lib/nanpun-ideas.ts`: add every new work there, with how long it takes and a line (≤44 letters) for each kind of company it suits; the line says how to enjoy it with those people, never an answer or an ending. A page without a thumbnail needs a picture: `scripts/nanpun-thumbs.mjs`.
