@@ -147,6 +147,14 @@ const GAMES = {
       await p.waitForTimeout(300);
     },
   },
+  'muzai-no-houga': {
+    size: [390, 844], save: { 'muzai-no-houga:sound': 'false' }, frame: ['.shoji'], cover: true, at: [0, -0.04],
+    async play(p) {
+      await presses(p, '#sample', 300);
+      for (let k = 0; k < 3; k++) await presses(p, '#view [data-act="next"]', 300);
+      await p.waitForTimeout(1400);
+    },
+  },
 };
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json' };
