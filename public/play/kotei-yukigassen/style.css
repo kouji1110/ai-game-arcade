@@ -305,60 +305,69 @@ button:focus-visible {
   cursor: default;
 }
 
+/* 終わり: 校庭の絵の上に、はじめの声と同じ帯。文は、下の土の所 */
+#sheet:has(.result) {
+  padding: 0;
+  background: none;
+}
 #card.result {
-  padding: 12px 12px 14px;
+  position: absolute;
+  inset: 0;
+  width: auto;
+  max-height: none;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: #ffffff;
+  pointer-events: none;
 }
-#card.result canvas {
-  display: block;
-  width: 100%;
-  border-radius: 18px;
-}
-#card.result .text {
-  padding: 12px 6px 0;
+#card.result button {
+  pointer-events: auto;
 }
 #card.result h2 {
+  position: absolute;
+  top: 13%;
+  left: -5%;
+  right: -5%;
   margin: 0;
-  font-size: 20px;
+  padding: 16px 8%;
+  border-block: 5px solid #e8321e;
+  background: #ffffff;
+  color: var(--navy);
+  font-size: clamp(27px, 7.4vmin, 60px);
+  line-height: 1.2;
+  text-align: center;
+  transform: rotate(-3deg);
+  animation: band 0.28s ease-out;
 }
-#card em {
-  font-style: normal;
-  white-space: nowrap;
-  padding: 0 0.14em;
-  border-radius: 0.24em;
-  background: #ffe500;
+@keyframes band {
+  from {
+    transform: rotate(-3deg) scaleY(0);
+  }
 }
-#card .pts {
-  margin: 2px 0 0;
-  display: flex;
-  align-items: baseline;
-  gap: 3px;
+#card.result .told {
+  position: absolute;
+  inset: auto 0 0;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 18px 18px max(16px, env(safe-area-inset-bottom, 0px));
+  text-align: center;
+}
+#card.result p {
+  margin: 0;
   font-size: 15px;
-  font-weight: 900;
-}
-#card .pts b {
-  font-size: 34px;
-  line-height: 1.15;
-  font-weight: 900;
-}
-#card .pts span {
-  margin-left: 12px;
-  font-size: 13px;
+  line-height: 1.6;
   font-weight: 700;
+  text-wrap: balance;
 }
-#card .mine {
-  margin: 8px 0 0;
-  font-size: 18px;
-  line-height: 1.4;
+#card.result .pts {
+  font-size: 19px;
   font-weight: 900;
 }
-#card .why:empty {
-  display: none;
-}
-#card .why {
-  margin: 2px 0 0;
-  font-size: 14px;
-  line-height: 1.5;
-  font-weight: 600;
+#card.result .pts b {
+  font-size: 38px;
+  line-height: 1.2;
+  color: #ffe500;
 }
 #card .row {
   margin-top: 12px;
@@ -371,10 +380,6 @@ button:focus-visible {
     margin-bottom: 8px;
     font-size: 20px;
   }
-  #card.result canvas {
-    width: 84%;
-    margin: 0 auto;
-  }
 }
 @media (min-aspect-ratio: 1/1) {
   #card.long {
@@ -385,13 +390,6 @@ button:focus-visible {
   }
   #card.long .list {
     grid-template-columns: repeat(7, 1fr);
-  }
-  #card.result {
-    width: min(820px, 100%);
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 16px;
-    align-items: center;
   }
 }
 @media (max-height: 460px) {
@@ -421,8 +419,68 @@ button:focus-visible {
     min-height: 44px;
     margin-top: 8px;
   }
-  #card.result .text {
-    padding-top: 0;
+  #card.result h2 {
+    top: 15%;
+    padding-block: 6px;
+    font-size: 26px;
+  }
+  #card.result .told {
+    max-width: none;
+    padding-block: 4px 8px;
+  }
+  #card.result .pts b {
+    font-size: 24px;
+  }
+}
+/* たての画面: 言葉は、校庭のすぐ下。下の土の所には、ふたりの大きな姿 */
+@media (max-aspect-ratio: 1/1) {
+  #say {
+    bottom: calc(var(--foot, 200px) - 48px);
+  }
+}
+@media (min-width: 700px) and (min-height: 700px) {
+  #where {
+    font-size: 22px;
+    padding: 9px 26px;
+  }
+  .icon {
+    width: 60px;
+    height: 60px;
+  }
+  .icon svg {
+    width: 34px;
+    height: 34px;
+  }
+  #bar {
+    height: 72px;
+    padding-inline: 12px;
+  }
+  #say {
+    font-size: 24px;
+    padding: 10px 26px;
+    border-radius: 26px;
+  }
+  .btn {
+    min-height: 64px;
+    font-size: 21px;
+  }
+  #card.result p {
+    font-size: 21px;
+  }
+  #card.result .pts {
+    font-size: 28px;
+  }
+  #card.result .pts b {
+    font-size: 60px;
+  }
+  #card.result .told {
+    max-width: 760px;
+    padding-bottom: 30px;
+  }
+}
+@media (min-width: 700px) and (min-height: 700px) and (max-aspect-ratio: 1/1) {
+  #say {
+    bottom: calc(var(--foot, 200px) - 66px);
   }
 }
 #live {

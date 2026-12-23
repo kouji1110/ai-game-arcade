@@ -95,9 +95,9 @@ export function slump(snow, rate = 0.3) {
  * miss ねらいのずれ、lob 山なりで投げる割合、duck 雪玉が来たら、しゃがむうまさ、big 大きい雪玉、tough 何個で雪だるまになるか
  */
 export const GAMES = [
-  { name: 'となりの一組', line: 'はずれた雪は、相手の壁になる', time: 60, mine: 860, see: 0.8, gap: 2.1, who: [{ name: 'けんた', x: 180, wall: 700, wait: 2.6, up: 1.7, miss: 0.3, lob: 0.2, duck: 0, tough: 5 }] },
+  { name: 'となりの一組', line: '雪だるまに、しよう', time: 60, mine: 860, see: 0.8, gap: 2.1, who: [{ name: 'けんた', x: 180, wall: 700, wait: 2.6, up: 1.7, miss: 0.3, lob: 0.2, duck: 0, tough: 5 }] },
   { name: '二組のふたり', line: 'ふたりが、かわるがわる立つ', time: 70, mine: 900, see: 0.62, gap: 2.1, who: [{ name: 'みお', x: 142, wall: 620, wait: 3.8, up: 1.4, miss: 0.26, lob: 0.2, duck: 0.1, tough: 4 }, { name: 'たく', x: 196, wall: 720, wait: 4.2, up: 1.3, miss: 0.22, lob: 0.7, duck: 0.1, tough: 5 }] },
-  { name: '壁づくりの三組', line: '高い壁。上から落とすか、立つのを待つか', time: 75, mine: 820, see: 0.55, gap: 1.8, who: [{ name: 'りな', x: 184, wall: 1900, wait: 2.3, up: 1.3, miss: 0.17, lob: 0.8, duck: 0.35, tough: 7 }] },
+  { name: 'かべづくりの三組', line: 'かべが高い。上から落とすか、立つのを待つか', time: 75, mine: 820, see: 0.55, gap: 1.8, who: [{ name: 'りな', x: 184, wall: 1900, wait: 2.3, up: 1.3, miss: 0.17, lob: 0.8, duck: 0.35, tough: 7 }] },
   { name: '五年の三人', line: '3人。雪が、どんどん来る', time: 85, mine: 1000, see: 0.48, gap: 1.8, who: [{ name: 'こう', x: 118, wall: 480, wait: 4.4, up: 1.2, miss: 0.23, lob: 0.25, duck: 0.25, tough: 4 }, { name: 'あや', x: 159, wall: 520, wait: 5, up: 1.15, miss: 0.2, lob: 0.6, duck: 0.35, tough: 3 }, { name: 'しん', x: 200, wall: 640, wait: 5.4, up: 1.1, miss: 0.18, lob: 0.85, duck: 0.35, tough: 3 }] },
   { name: '六年の大将', line: '大将の雪玉は、2つぶん', time: 95, mine: 1150, see: 0.42, gap: 2.4, who: [{ name: 'しょう', x: 134, wall: 560, wait: 5.4, up: 1.2, miss: 0.24, lob: 0.4, duck: 0.3, tough: 3 }, { name: '大将', x: 190, wall: 1200, wait: 3.8, up: 1.6, miss: 0.22, lob: 0.45, duck: 0.35, tough: 8, big: 1.9, boss: true }] },
 ];
@@ -118,7 +118,7 @@ export function open(game, seed) {
   const r = rng(seed);
   for (let i = 0; i < N; i++) snow[i] = BASE + Math.sin(i * 0.31 + seed) * 0.7 + Math.sin(i * 0.13) * 0.8;
   const me = kid(30, 1);
-  const foes = game.who.map((q, i) => kid(q.x, -1, { ...q, big: q.big ?? 1, i, t: 1.6 + i * 1.7 + r() * 0.8, mode: 'hide' }));
+  const foes = game.who.map((q, i) => kid(q.x, -1, { ...q, up: 0, big: q.big ?? 1, i, t: 1.6 + i * 1.7 + r() * 0.8, mode: 'hide' }));
   // それぞれの前に、壁
   const wall = (k, a) => {
     // 上の平らな、かまくらのような壁
@@ -134,6 +134,11 @@ export function open(game, seed) {
 }
 /** 校庭にある雪、ぜんぶ（地面と、飛んでいる玉と、体についた雪と、手の中）。 */
 export const total = (w) => sum(w.snow) + w.balls.reduce((a, b) => a + b.a, 0) + [w.me, ...w.foes].reduce((a, k) => a + k.on + k.hold, 0);
+
+/** 体についた雪の割合（1で、雪だるま）。相手が何人もいるときは、みんなの平均。 */
+export const covered = (list) => list.reduce((a, k) => a + Math.min(1, k.hits / k.tough), 0) / list.length;
+/** いまチャイムが鳴ったら。1 勝ち、0 引き分け、-1 負け。 */
+export const leading = (w) => Math.sign(Math.round((covered(w.foes) - covered([w.me])) * 1e6));
 
 export const heightOf = (k) => LOW + (TALL - LOW) * k.up;
 /** 投げる手の場所。 */
@@ -192,6 +197,18 @@ export function trace(w, x, y, vx, vy, sec = 6) {
   }
   return out;
 }
+/** この道すじだと、どうなるか。{ hit: 当たる相手 } か、{ wall: 雪をもらう相手 } か、null。いまのしせいのままなら、の話。 */
+export function foresee(w, path) {
+  const r = Math.sqrt(BALL / Math.PI);
+  for (const [x, y] of path) for (const k of w.foes) if (bodyHit(k, x, y, r)) return { hit: k };
+  const wall = giftTo(w, path.at(-1)[0]);
+  return wall ? { wall } : null;
+}
+/** x に落ちた雪を、自分のかべにできる相手。 */
+const giftTo = (w, x) => {
+  const near = w.foes.find((k) => Math.abs(k.x + k.face * 23 - x) < 27);
+  return near && !near.out ? near : null;
+};
 const bodyHit = (k, x, y, r) => !k.out && Math.abs(x - k.x) < HALF + r * 0.7 && y > k.y - 2 && y < k.y + heightOf(k) + r * 0.6;
 
 function stick(w, k, b) {
@@ -222,12 +239,12 @@ function splash(w, b) {
   }
   heap(w.snow, x, b.a, 6.5);
   b.done = 'snow';
-  const near = w.foes.find((k) => Math.abs(k.x + k.face * 23 - x) < 27);
-  if (b.by === w.me && near && !near.out) {
+  const near = b.by === w.me ? giftTo(w, x) : null;
+  if (near) {
     w.gift++;
     near.gave++;
   }
-  w.events.push({ k: 'puff', x, y: top, by: b.by, push, gift: b.by === w.me && !!near && !near.out, near });
+  w.events.push({ k: 'puff', x, y: top, by: b.by, push, gift: !!near, near });
 }
 function fly(w) {
   for (const b of w.balls) {
@@ -369,11 +386,9 @@ export function step(w) {
   else if (w.foes.every((k) => k.out)) finish(w, true);
   else if (w.left <= 0 && !w.balls.length) {
     // チャイム: 雪のついた割合が、少ないほうの勝ち
-    const mine = w.me.hits / w.me.tough;
-    const theirs = w.foes.reduce((a, k) => a + Math.min(1, k.hits / k.tough), 0) / w.foes.length;
     w.bell = true;
-    if (mine === theirs) w.draw = true;
-    finish(w, theirs > mine);
+    w.draw = !leading(w);
+    finish(w, leading(w) > 0);
   }
 }
 function finish(w, won) {
@@ -382,35 +397,9 @@ function finish(w, won) {
   w.events.push({ k: 'over', won });
 }
 
-/* ---- 終わったあとの、投げかた ---- */
-export function habit(w) {
-  const mine = w.arcs.filter((b) => b.by === w.me && b.path.length > 1);
-  if (!mine.length) return null;
-  const rise = mine.map((b) => {
-    const top = Math.max(...b.path.map((q) => q[1]));
-    return top - b.path[0][1];
-  });
-  const high = rise.reduce((a, b) => a + b, 0) / rise.length;
-  const wall = snowNear(w, w.me);
-  const rate = w.hit / mine.length;
-  const name =
-    rate >= 0.7 && mine.length >= 3
-      ? 'ねらいのいい人'
-      : w.gift >= 6 && w.gift > w.hit
-        ? '壁をあげる人'
-        : high > 75
-          ? '山なりの人'
-          : high < 26
-            ? 'まっすぐな人'
-            : wall > w.game.mine * 0.9
-              ? '守りのかたい人'
-              : '休まず投げる人';
-  return { name, high, rate, wall, thrown: mine.length };
-}
 /** 負けたとき、次にやってみることを1つ。 */
 export function advice(w) {
-  if (snowNear(w, w.me) < BALL * 1.5) return '投げすぎて、壁がなくなった。しゃがんで待てば、相手のはずした雪が壁になる';
-  if (w.thrown && w.stood / w.thrown > 1.4) return '立っている時間が長い。引いたら、早めにはなす';
-  if (w.gift > w.hit) return 'はずれた雪で、相手の壁が高くなった。相手が立ったときにねらう';
-  return '相手が立って、腕を引いたときが、ねらい目';
+  if (snowNear(w, w.me) < BALL * 1.5) return '投げすぎて、自分のかべがなくなった。さわらずに待つと、あいてのはずした雪がかべになる。';
+  if (w.thrown && w.stood / w.thrown > 1.4) return '引っぱっているあいだは、立っている。早くはなすと、すぐしゃがめる。';
+  return 'あいてが立ったときに投げると、よく当たる。';
 }

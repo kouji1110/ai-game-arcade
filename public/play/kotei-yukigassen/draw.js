@@ -392,6 +392,12 @@ function body(c, k, look, t, pull) {
     arm(7.4, -16, sh + 8, -24, sh + 2);
     head(c, hx + 2, hy, look, t, 'shout');
     arm(7.6, 17, sh - 9, 29, sh - 18 + swing * 16);
+  } else if (k.glad > 0) {
+    // 雪をもらって、ばんざい
+    const q = Math.sin(t * 16) * 3;
+    arm(7.4, -13, sh - 6, -17, sh - 22 + q);
+    head(c, hx, hy - Math.abs(q) * 0.6, look, t, 'shout');
+    arm(7.4, 14, sh - 6, 18, sh - 22 - q);
   } else if (hurt) {
     arm(7.4, -14, sh - 4, -22, sh - 14);
     head(c, hx - 3, hy, look, t, 'ouch');
@@ -529,5 +535,26 @@ export function word(c, x, y, text, size, color = NAVY, back = WHITE, alpha = 1,
   c.fillStyle = color;
   c.fillText(text, 0, 0);
   c.restore();
+}
+/** 雪のしるし: ついた数だけ雪玉、のこりは穴。(x, y) はまんなか。 */
+export function pips(c, x, y, r, n, all) {
+  const step = r * 2.5;
+  const x0 = x - ((all - 1) * step) / 2;
+  c.fillStyle = 'rgba(13,26,77,.72)';
+  c.beginPath();
+  c.roundRect(x0 - r * 1.7, y - r * 1.7, (all - 1) * step + r * 3.4, r * 3.4, r * 1.7);
+  c.fill();
+  for (let i = 0; i < all; i++) {
+    c.beginPath();
+    c.arc(x0 + i * step, y, r, 0, 7);
+    if (i < n) {
+      c.fillStyle = WHITE;
+      c.fill();
+    } else {
+      c.strokeStyle = '#8fa9ee';
+      c.lineWidth = Math.max(1, r * 0.3);
+      c.stroke();
+    }
+  }
 }
 export const topOf = (k) => k.y + (k.out ? TALL * 0.95 : heightOf(k));
