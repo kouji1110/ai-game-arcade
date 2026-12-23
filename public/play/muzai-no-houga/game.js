@@ -285,7 +285,6 @@ async function post(text) {
 }
 
 /* ---------- はじめの画面 ---------- */
-$('art').innerHTML = `<svg viewBox="0 0 390 320" preserveAspectRatio="xMidYMid meet"><rect x="24" y="6" width="400" height="300" rx="8" fill="#ffeec2"/><g transform="translate(24 6) scale(1.25)">${scene('kasa', 'shadow', 3)}${LATTICE}</g></svg>`;
 $('start').addEventListener('click', () => { if (read('rules', false)) return members(); rules(() => { write('rules', true); members(); }); });
 $('sample').addEventListener('click', () => { game = { solo: true, names: [], case: SAMPLE, did: false, step: 0, round: 0, votes: {}, who: 0 }; charge(); });
 $('help').addEventListener('click', () => rules(null));

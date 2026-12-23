@@ -12,23 +12,12 @@
   <body>
     <div id="app" data-screen="title">
       <!-- タイトル -->
-      <section class="screen poster" id="title" aria-label="タイトル">
+      <section class="screen poster hung" id="title" aria-label="タイトル" style="--sheet: #244dca; --sheet-ink: #ffffff">
         <div class="poster-head">
           <h1>ダイヤ</h1>
           <p>線を左右に動かして、<br />乗りかえを全部まにあわせる。</p>
         </div>
-        <div class="poster-art" aria-hidden="true">
-          <svg style="clip-path: inset(0 -600px 0 0)" viewBox="0 0 390 330" preserveAspectRatio="xMidYMid meet" fill="none" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 50H1290M22 128H1290M22 206H1290M22 284H1290" stroke="#3a63d6" stroke-width="3" />
-            <path d="M66 0V330M162 0V330M258 0V330M354 0V330" stroke="#3a63d6" stroke-width="2" />
-            <path d="M22 50 128 128 232 206 356 284 620 460" stroke="#fff" stroke-width="13" />
-            <path d="M22 284 146 206 232 128 330 50 620 -160" stroke="#ff6a4d" stroke-width="13" />
-            <rect x="222" y="184" width="116" height="44" rx="22" fill="#ffe500" />
-            <path d="M22 206H72L188 128 300 206 372 284 560 460" stroke="#0f1014" stroke-width="13" />
-            <g fill="#fff" stroke="#0f1014" stroke-width="7"><circle cx="232" cy="206" r="13" /><circle cx="300" cy="206" r="13" /></g>
-            <g fill="#1b46bf"><circle cx="146" cy="206" r="5" fill="#fff" /><circle cx="128" cy="128" r="5" /></g>
-          </svg>
-        </div>
+        <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
         <div class="poster-menu">
           <button class="poster-btn main" id="goDaily"><b>今日の問題</b><span id="dailySub">3問・だれでも同じ問題</span></button>
           <button class="poster-btn" id="goEndless"><b>どんどん遊ぶ</b><span id="endlessSub">レベルがどんどん上がる</span></button>

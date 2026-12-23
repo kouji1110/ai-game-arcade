@@ -37,12 +37,12 @@
   <body>
     <canvas id="game"></canvas>
     <div id="app" data-screen="title">
-      <section class="screen poster" id="title" aria-label="タイトル">
+      <section class="screen poster hung" id="title" aria-label="タイトル" style="--sheet: #180f0c; --sheet-ink: #ffffff">
         <div class="poster-head">
           <h1>夜更けの<br />おでん</h1>
-          <p>煮えごろを、お客へ。<br />常連は、出した具で話が変わる。</p>
+          <p>鍋を見て、注文を待つ。<br />夕方6時から、夜中の2時まで。</p>
         </div>
-        <div class="poster-art" aria-hidden="true"><svg id="art" viewBox="0 -28 390 358" preserveAspectRatio="xMidYMax meet"></svg></div>
+        <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
         <div class="poster-menu">
           <button class="poster-btn main" id="goPlay"><b>はじめる</b><span id="goSub"></span></button>
           <button class="poster-btn" id="goBook"><b>常連帳</b><span id="goBookSub"></span></button>
@@ -2039,7 +2039,6 @@
         ctx.restore();
         requestAnimationFrame(frame);
       }
-      document.getElementById('art').innerHTML = JourenFaces.poster();
       const icons = {};
       for (const k of KINDS) {
         const cv = document.createElement('canvas');

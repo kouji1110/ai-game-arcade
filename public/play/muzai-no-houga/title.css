@@ -191,3 +191,96 @@
     min-height: 46px;
   }
 }
+
+/*
+ * ポスターを掛けた画面（#title.poster.hung）: ゲームのポスター（poster.jpg、posters/<slug>.html から作る）が、そのまま主役。
+ * 題はポスターの中にあるので、h1 は読み上げだけに残す。--sheet はポスターのふちの色、--sheet-ink はその上の文字の色。
+ */
+#title.poster.hung {
+  padding-top: 0;
+  background: var(--sheet);
+  color: var(--sheet-ink);
+}
+.hung .poster-art {
+  order: 0;
+  margin: 14px 0 12px;
+}
+.hung .poster-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  object-position: center top;
+}
+.hung .poster-head {
+  order: 1;
+}
+.hung .poster-menu {
+  order: 2;
+}
+.hung .poster-head h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.hung .poster-head p {
+  margin: 0 0 12px;
+}
+.hung .poster-head p,
+.hung .poster-btn span {
+  word-break: auto-phrase;
+  text-wrap: balance;
+}
+.hung .poster-row {
+  color: var(--sheet-ink);
+}
+.hung .poster-btn:not(.main) {
+  background: var(--sheet-btn, #ffffff);
+}
+.hung .poster-seg,
+.hung .poster-link {
+  background: color-mix(in srgb, var(--sheet-ink) 15%, var(--sheet));
+}
+.hung .poster-link,
+.hung .poster-seg button {
+  color: var(--sheet-ink);
+}
+.hung .poster-seg button[aria-pressed='true'] {
+  background: var(--sheet-ink);
+  color: var(--sheet);
+}
+.poster.hung button:focus-visible {
+  outline-color: var(--sheet-ink);
+}
+@media (min-aspect-ratio: 1/1) {
+  #title.poster.hung {
+    grid-template: 1fr auto / min(75vh, 58vw) minmax(0, 460px);
+    justify-content: center;
+    column-gap: clamp(20px, 4vw, 56px);
+    padding: 0 clamp(16px, 4vw, 56px) 0 0;
+  }
+  .hung .poster-art {
+    grid-area: 1 / 1 / 3 / 2;
+    margin: 0;
+  }
+  .hung .poster-art img {
+    object-position: center;
+  }
+  .hung .poster-head {
+    grid-area: 1 / 2;
+    align-self: end;
+  }
+  .hung .poster-head p {
+    margin-bottom: clamp(12px, 3vh, 28px);
+    font-size: clamp(15px, 2.6vh, 24px);
+  }
+  .hung .poster-menu {
+    grid-area: 2 / 2;
+    padding-bottom: clamp(14px, 5vh, 48px);
+  }
+}

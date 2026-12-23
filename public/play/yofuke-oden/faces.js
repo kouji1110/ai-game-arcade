@@ -1,4 +1,4 @@
-/* 常連の7人の顔。鍋の前・話の札・常連帳・はじめの画面で同じ絵を使う。1人 120×130。 */
+/* 常連の7人の顔。鍋の前・話の札・常連帳で同じ絵を使う。1人 120×130。 */
 window.JourenFaces = (function () {
   'use strict';
   const ink = '#2a1a16';
@@ -57,21 +57,5 @@ window.JourenFaces = (function () {
   }
   // はじめの画面の絵: 鍋をのぞきこむ7人
   const at = (id, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${F[id]}</g>`;
-  const poster = () => `
-    <circle cx="195" cy="150" r="172" fill="#c9482f"/>
-    ${at('gen', 2, -6, 0.95)}${at('kado', 274, -6, 0.95)}${at('mieko', 88, -24, 1)}${at('shirai', 184, -26, 1)}
-    ${at('yama', -8, 74, 1.12)}${at('nitta', 262, 74, 1.12)}${at('toki', 135, 78, 1)}
-    <path d="M-6 212h402l-16 128H10z" fill="#17120f"/>
-    <ellipse cx="195" cy="212" rx="201" ry="50" fill="#17120f"/><ellipse cx="195" cy="210" rx="186" ry="41" fill="#d98a2b"/>
-    <ellipse cx="195" cy="216" rx="172" ry="32" fill="#e9a23f"/>
-    <g stroke="#b5681a" stroke-width="3">
-      <ellipse cx="100" cy="212" rx="44" ry="22" fill="#fff3d6"/><ellipse cx="100" cy="209" rx="30" ry="13" fill="none" stroke="#e2c48e"/>
-      <path d="M165 224l34-34 34 34c-20 7-48 7-68 0z" fill="#8d8f93"/>
-      <ellipse cx="262" cy="222" rx="24" ry="19" fill="#c98b52"/>
-      <path d="M290 192l52 8 4 18-52-6z" fill="#e7b25c"/>
-    </g>
-    <g fill="#5d6066"><circle cx="190" cy="214" r="2.5"/><circle cx="203" cy="205" r="2.5"/><circle cx="212" cy="218" r="2.5"/></g>
-    <g fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="7" stroke-linecap="round"><path d="M126 176c-12-14 12-22 0-38"/><path d="M262 178c-12-14 12-22 0-38"/></g>
-    <rect x="-20" y="262" width="26" height="22" fill="#17120f"/><path d="M20 262h350" stroke="#3b302a" stroke-width="6" stroke-linecap="round"/>`;
-  return { svg, inner: (id) => F[id], images, poster };
+  return { svg, inner: (id) => F[id], images };
 })();

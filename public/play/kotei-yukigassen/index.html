@@ -63,12 +63,12 @@
   <body>
     <canvas id="game"></canvas>
     <div id="app" data-screen="title">
-      <section class="screen poster" id="title" aria-label="タイトル">
+      <section class="screen poster hung" id="title" aria-label="タイトル" style="--sheet: #1b3aa8; --sheet-ink: #ffffff">
         <div class="poster-head">
           <h1>校庭の雪合戦</h1>
           <p>3人を順に動かして、<br />全員に当てる。</p>
         </div>
-        <div class="poster-art" aria-hidden="true"></div>
+        <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
         <div class="poster-menu">
           <button class="poster-btn main" id="goPlay"><b>はじめる</b><span id="goSub"></span></button>
           <div class="poster-row">
@@ -154,7 +154,7 @@
       }
       window.addEventListener('resize', resize);
       resize();
-      // はじめの画面のボタンと「遊び方」（絵は下の drawPoster）。対戦などは後ろにある
+      // はじめの画面のボタンと「遊び方」。対戦などは後ろにある
       const poster = posterScreen({
         slug: 'kotei-yukigassen',
         start: () => {
@@ -1658,143 +1658,6 @@
       }
 
       // ---------- はじめの画面の絵 ----------
-      /** 雪玉を投げる子（足もとが 0,0、右向き、背の高さ 200 ほど）。 */
-      function posterKid(x, y, z, flip, coat, band, swing) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.scale(z * flip, z);
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        const line = (color, width, pts) => {
-          ctx.strokeStyle = color;
-          ctx.lineWidth = width;
-          ctx.beginPath();
-          pts.forEach(([px_, py_], i) => (i ? ctx.lineTo(px_, py_) : ctx.moveTo(px_, py_)));
-          ctx.stroke();
-        };
-        const dot = (color, cx, cy, r) => {
-          ctx.fillStyle = color;
-          ctx.beginPath();
-          ctx.arc(cx, cy, r, 0, Math.PI * 2);
-          ctx.fill();
-        };
-        ctx.fillStyle = 'rgba(70,100,150,0.2)';
-        ctx.beginPath();
-        ctx.ellipse(4, 0, 62, 11, 0, 0, Math.PI * 2);
-        ctx.fill();
-        // ふみこんだ足
-        line('#1b2340', 24, [[-6, -62], [-26, -34], [-40, -10]]);
-        line('#1b2340', 24, [[8, -62], [32, -38], [34, -10]]);
-        line('#0f1014', 20, [[-46, -8], [-32, -8]]);
-        line('#0f1014', 20, [[32, -8], [48, -8]]);
-        // 前にのばす腕
-        line(coat, 22, [[14, -116], [44, -100], [66, -112]]);
-        dot('#ffffff', 68, -113, 12);
-        // 体
-        ctx.fillStyle = coat;
-        ctx.beginPath();
-        ctx.moveTo(-18, -136);
-        ctx.quadraticCurveTo(2, -144, 22, -132);
-        ctx.lineTo(28, -58);
-        ctx.quadraticCurveTo(0, -48, -30, -60);
-        ctx.closePath();
-        ctx.fill();
-        // 頭と、はちまき
-        dot('#f4d3b4', 8, -170, 36);
-        ctx.fillStyle = '#26211f';
-        ctx.beginPath();
-        ctx.arc(8, -173, 37, Math.PI * 0.86, Math.PI * 1.96);
-        ctx.fill();
-        line(band, 13, [[-27, -182], [8, -188], [43, -181]]);
-        line(band, 9, [[-28, -182], [-52, -188 + swing]]);
-        line(band, 9, [[-28, -180], [-48, -166 + swing]]);
-        dot('#26211f', 18, -167, 4);
-        dot('#26211f', 34, -168, 4);
-        dot('#8a2e25', 28, -150, 6);
-        dot('rgba(232,110,100,0.55)', 8, -154, 6);
-        // ふりかぶる腕と雪玉
-        line(coat, 24, [[-10, -122], [-62, -134], [-80 - swing, -192]]);
-        dot('#ffffff', -81 - swing, -212, 21);
-        dot(coat, -79 - swing, -193, 13);
-        ctx.restore();
-      }
-      /** はじめの画面: 雪の校庭で、白はちまきと赤はちまきの投げあい。 */
-      function drawPoster(t) {
-        const dpr = window.devicePixelRatio || 1;
-        const vw = canvas.width / dpr;
-        const vh = canvas.height / dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const b = poster.box();
-        const k = Math.max(0.2, Math.min(b.width / 390, b.height / 300));
-        const ox = b.x + b.width / 2 - 195 * k;
-        const feet = b.y + b.height - Math.max(6, (b.height - 300 * k) * 0.3);
-        const horizon = feet - 120 * k;
-        ctx.fillStyle = '#2c57b4';
-        ctx.fillRect(0, 0, vw, vh);
-        // 松と、雪の地面
-        for (let i = 0, x = 20; x < vw + 40; i++, x += 74 * k + 20) {
-          const h = (44 + ((i * 29) % 34)) * k;
-          ctx.fillStyle = '#173a63';
-          ctx.beginPath();
-          ctx.moveTo(x - 26 * k, horizon + 4);
-          ctx.lineTo(x, horizon - h);
-          ctx.lineTo(x + 26 * k, horizon + 4);
-          ctx.fill();
-        }
-        ctx.fillStyle = '#eef3fa';
-        ctx.beginPath();
-        ctx.moveTo(0, horizon + 6);
-        ctx.quadraticCurveTo(vw * 0.5, horizon - 16 * k, vw, horizon + 6);
-        ctx.lineTo(vw, vh);
-        ctx.lineTo(0, vh);
-        ctx.fill();
-        ctx.save();
-        ctx.translate(ox, feet - 300 * k);
-        ctx.scale(k, k);
-        const swing = Math.sin(t * 2.2) * 5;
-        posterKid(318, 244, 0.72, -1, '#c23a2c', '#ff5a48', -swing);
-        // 赤の前の雪の壁
-        ctx.fillStyle = '#c9d7ea';
-        roundR(274, 208, 118, 50, 22);
-        ctx.fillStyle = '#ffffff';
-        roundR(274, 202, 118, 40, 20);
-        posterKid(128, 296, 1.14, 1, '#1d2c5c', '#ffffff', swing);
-        // 飛んでいく雪玉
-        const bx = 252 + Math.sin(t * 1.6) * 8;
-        const by = 74 - Math.sin(t * 1.6) * 3;
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 7;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        for (const [dx, dy, len] of [[-26, -8, 22], [-30, 10, 34], [-20, 27, 20]]) {
-          ctx.moveTo(bx + dx, by + dy);
-          ctx.lineTo(bx + dx - len, by + dy + len * 0.18);
-        }
-        ctx.stroke();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(bx, by, 21, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-        // 雪（題名と文のまわりには降らせない）
-        const range = document.createRange();
-        range.selectNodeContents(document.querySelector('.poster-head'));
-        const words = [...range.getClientRects()];
-        for (const f of flakes) {
-          const x = f.x * vw;
-          const y = ((f.y + t * f.s * 0.02) % 1) * vh;
-          if (words.some((r) => x > r.left - 16 && x < r.right + 16 && y > r.top - 14 && y < r.bottom + 14)) continue;
-          ctx.fillStyle = 'rgba(255,255,255,0.85)';
-          ctx.beginPath();
-          ctx.arc(x, y, f.r * 1.8, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-      function roundR(x, y, w, h, r) {
-        rr(x, y, w, h, r);
-        ctx.fill();
-      }
-
       let time = 0;
       let last = performance.now();
       function loop(now) {
@@ -1824,7 +1687,6 @@
 
         poster.sync(state === 'title', muted);
         if (state === 'title') {
-          drawPoster(time);
           requestAnimationFrame(loop);
           return;
         }

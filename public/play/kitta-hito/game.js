@@ -516,17 +516,6 @@ $('sheet').addEventListener('click', (e) => {
 });
 
 /* ---- はじめの画面 ---- */
-$('art').innerHTML = (() => {
-  const c = { shape: 'maru', berries: [[0, -96], [68, -68], [96, 0], [68, 68], [0, 96], [-68, 68], [-96, 0], [-68, -68]], plate: [0, 0, 6], who: [] };
-  let p = [look(outline('maru'), c)];
-  for (const l of [{ a: 65, d: 45 }, { a: 0, d: 40 }]) p = cutAll(p, l, c, 6).pieces;
-  p.sort((a, b) => middle(a.poly)[1] - middle(b.poly)[1]);
-  const head = (id, x, y, s) => `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 100 100">${FACES[id]}</svg>`;
-  return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet">${head('jii', 8, 34, 104)}${head('otouto', 292, 42, 100)}${head('chichi', 92, 4, 118)}${head('ane', 196, 8, 114)}<path d="M-900 142h2200v600H-900z" fill="#fffdf6"/><path d="M-900 142h2200v9H-900z" fill="#dfe9f7"/><ellipse cx="200" cy="222" rx="186" ry="84" fill="#dfe9f7"/><g transform="translate(200 196) scale(1.06 .6)">${p.map((q) => {
-    const [x, y] = middle(q.poly);
-    return `<g transform="translate(${x * 0.17} ${y * 0.2})">${slice(q, c)}</g>`;
-  }).join('')}</g></svg>`;
-})();
 const firstOpen = () => {
   const i = STAGES.findIndex((_, n) => !score(n));
   return i < 0 ? 0 : i;

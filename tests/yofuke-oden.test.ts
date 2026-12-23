@@ -65,10 +65,7 @@ describe('常連帳', () => {
     expect(J.PEOPLE.map((p: any) => p.id)).toEqual(['yama', 'toki', 'gen', 'mieko', 'nitta', 'kado', 'shirai']);
     expect(J.ALL).toBe(42);
     const faces = readFileSync(join(DIR, 'faces.js'), 'utf8');
-    for (const p of J.PEOPLE) {
-      expect(faces).toContain(`    ${p.id}: \`<path`);
-      expect(faces, `${p.id} on the first screen`).toContain(`at('${p.id}'`);
-    }
+    for (const p of J.PEOPLE) expect(faces).toContain(`    ${p.id}: \`<path`);
     expect(new Set(J.PEOPLE.map((p: any) => p.hello)).size).toBe(7);
     // 人数や話の数を書いた文が、古いままにならないように
     const said = JSON.parse(readFileSync(join(DIR, 'game.json'), 'utf8')).description;

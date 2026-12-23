@@ -9,7 +9,6 @@ const pic = (name) => `<svg viewBox="0 0 100 100" aria-hidden="true">${ART[name]
 const ymd = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const STAGES = CHAPTERS.flatMap((c) => c.stages.map((s) => ({ s, size: c.size })));
-const esc = (t) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /* ---- 記録 ---- */
 const KEY = `${SLUG}:save`;
@@ -383,10 +382,6 @@ $('sheet').addEventListener('click', (e) => {
 });
 
 /* ---- はじめの画面 ---- */
-$('art').innerHTML = (() => {
-  const t = (c, x, y, s, r, f = '#fffdf6') => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" rx="${s * 0.17}" fill="${f}"/><text y="${s * 0.23}" font-size="${s * 0.66}" font-weight="900" text-anchor="middle" fill="#1d1b22">${c}</text></g>`;
-  return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet"><path d="M-900 262h2200v400H-900z" fill="#5d9e4b"/>${t('わ', 52, 210, 92, -3)}${t('し', 352, 210, 92, 4)}<path d="M112 262h180" stroke="#3f7a35" stroke-width="10" stroke-linecap="round" stroke-dasharray="1 20"/><svg x="92" y="36" width="236" height="236" viewBox="0 0 100 100">${ART['たぬき']}</svg>${t('た', 212, 206, 78, -10, '#ffe500')}<ellipse cx="170" cy="212" rx="15" ry="12" fill="#5b3e2b"/><ellipse cx="253" cy="200" rx="15" ry="12" fill="#5b3e2b"/></svg>`;
-})();
 function title() {
   app.dataset.screen = 'title';
   const n = save.solved.length;

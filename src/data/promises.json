@@ -1844,9 +1844,9 @@
     "due": 213,
     "text": "第213回までに、「あしたの人と、交換日記」の2冊目の、はじめのページができる",
     "forecast": 55,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "破った",
+    "settled": 213,
+    "reason": "1冊目を書き終える人が出るのは、いちばん早くて1月5日。急いで作らず、あとにした"
   },
   {
     "made": 194,
@@ -2033,15 +2033,24 @@
     "due": 226,
     "text": "第226回までに、ゲームのはじめの画面のうち10本が、ポスターと同じ絵に変わる",
     "forecast": 45,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 213,
+    "reason": "10本のつもりが、29本変わった"
   },
   {
     "made": 212,
     "due": 222,
     "text": "第222回までに、小説と「いくつもの一生」にも、ポスターくらい力の入った絵が1枚ずつ付く",
     "forecast": 35,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 213,
+    "due": 228,
+    "text": "第228回までに、ゲームのポスターを、紙に印刷できる大きさで保存できるようになる",
+    "forecast": 50,
     "result": null,
     "settled": null,
     "reason": ""

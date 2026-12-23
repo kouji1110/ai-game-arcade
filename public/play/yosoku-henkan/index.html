@@ -153,60 +153,12 @@
   <div class="layer hide" id="dim"><div class="card" id="card"></div></div>
 </div>
 <div id="app" data-screen="title">
-  <section class="poster" id="title" aria-label="はじめの画面">
+  <section class="poster hung" id="title" aria-label="はじめの画面" style="--sheet: #ff6f5c; --sheet-ink: #0f1014">
     <div class="poster-head">
       <h1>予測変換しか<br />使えない</h1>
       <p>中古のスマホ。キーボードは壊れている。<br />前の持ち主の打ちぐせで、返事をする。</p>
     </div>
-    <div class="poster-art" aria-hidden="true">
-      <svg viewBox="0 0 390 326" preserveAspectRatio="xMidYMid meet">
-            <!-- 後ろの手のひら -->
-            <g fill="#f2bd93">
-              <path d="M118 214C84 214 66 238 62 270C58 302 44 330 30 420H120C128 380 142 350 150 318V230Z"/>
-              <path d="M272 214C306 214 324 238 328 270C332 302 346 330 360 420H270C262 380 248 350 240 318V230Z"/>
-            </g>
-            <!-- スマホ -->
-            <g transform="rotate(-3 195 260)">
-              <rect x="100" y="152" width="190" height="330" rx="32" fill="#0f1014"/>
-              <rect x="111" y="164" width="168" height="310" rx="22" fill="#ecebe6"/>
-              <rect x="167" y="155" width="56" height="17" rx="8" fill="#0f1014"/>
-              <path d="M124 196q0-14 16-14h70q16 0 16 14t-16 14h-78l-10 8z" fill="#ffffff"/>
-              <text x="174" y="202" text-anchor="middle" font-family="'Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="800" font-size="15" fill="#0f1014">いまどこ？</text>
-              <rect x="124" y="228" width="142" height="28" rx="14" fill="#ffffff"/>
-              <rect x="138" y="234" width="4" height="16" rx="2" fill="#ff6f61"/>
-              <rect x="111" y="266" width="168" height="80" fill="#cfccc2"/>
-              <g fill="#ffffff">
-                <rect x="118" y="274" width="23" height="24" rx="5"/><rect x="145" y="274" width="23" height="24" rx="5"/><rect x="199" y="274" width="23" height="24" rx="5"/><rect x="226" y="274" width="23" height="24" rx="5"/>
-                <rect x="118" y="303" width="23" height="24" rx="5"/><rect x="172" y="303" width="23" height="24" rx="5"/><rect x="199" y="303" width="23" height="24" rx="5"/><rect x="253" y="303" width="23" height="24" rx="5"/>
-                <rect x="174" y="267" width="23" height="24" rx="5" transform="rotate(24 185 279)"/>
-                <rect x="145" y="306" width="23" height="24" rx="5" transform="rotate(-17 156 318)"/>
-              </g>
-              <!-- ひび -->
-              <g fill="none" stroke="#0f1014" stroke-linejoin="bevel">
-                <path stroke-width="4" d="M279 188L252 214L262 232L232 262L244 282L214 312L222 330"/>
-                <path stroke-width="2.5" d="M252 214L232 206L214 214M262 232L279 248M232 262L196 258L172 270M244 282L268 296"/>
-              </g>
-            </g>
-            <!-- 親指 -->
-            <g fill="none" stroke="#d99a70" stroke-width="40" stroke-linecap="round">
-              <path d="M82 312Q96 282 130 274"/>
-              <path d="M308 312Q294 276 260 264"/>
-            </g>
-            <g fill="none" stroke="#f2bd93" stroke-width="40" stroke-linecap="round">
-              <path d="M82 306Q96 276 130 268"/>
-              <path d="M308 306Q294 270 260 258"/>
-            </g>
-            <g fill="#ffdcc4">
-              <rect x="114" y="258" width="28" height="18" rx="9" transform="rotate(-14 128 267)"/>
-              <rect x="248" y="249" width="28" height="18" rx="9" transform="rotate(20 262 258)"/>
-            </g>
-            <!-- 飛び出す予測変換 -->
-            <g stroke="#ffffff" stroke-width="8" stroke-linecap="round" fill="none">
-              <path d="M120 152L104 134M150 140L142 116M196 138V106M240 138L250 112M268 150L288 134"/>
-            </g>
-            <g transform="translate(82 92) rotate(-17)"><rect x="-67.0" y="-26" width="134" height="62" rx="31" fill="#c94a40"/><rect x="-67.0" y="-33" width="134" height="62" rx="31" fill="#ffffff"/><text y="9" text-anchor="middle" font-family="'Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="900" font-size="31" fill="#0f1014">ごめん</text></g><g transform="translate(318 108) rotate(16)"><rect x="-54.0" y="-26" width="108" height="62" rx="31" fill="#c94a40"/><rect x="-54.0" y="-33" width="108" height="62" rx="31" fill="#ffffff"/><text y="9" text-anchor="middle" font-family="'Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="900" font-size="31" fill="#0f1014">いま</text></g><g transform="translate(208 50) rotate(-4)"><rect x="-88.0" y="-26" width="176" height="62" rx="31" fill="#c94a40"/><rect x="-88.0" y="-33" width="176" height="62" rx="31" fill="#ffffff"/><text y="9" text-anchor="middle" font-family="'Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="900" font-size="31" fill="#0f1014">こむぎが</text></g>
-          </svg>
-    </div>
+    <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
     <div class="poster-menu">
       <button class="poster-btn main" id="start" type="button"><b>はじめる</b><span id="best"></span></button>
       <button class="poster-btn hide" id="start2" type="button"><b>つづきの5通</b></button>

@@ -268,7 +268,6 @@ function resize() {
     Object.assign($('home').style, { left: `${b.x - 51}px`, top: `${y}px` });
     Object.assign($('sound').style, { left: `${b.x + b.w + 7}px`, top: `${y}px` });
   }
-  art();
 }
 function say(big, small, hot = false) {
   for (const id of ['sayA', 'sayB']) {
@@ -277,28 +276,6 @@ function say(big, small, hot = false) {
     $(id).classList.toggle('hot', hot);
   }
   $('live').textContent = `${big} ${small}`;
-}
-/** はじめの画面の絵: こたつを囲む5人。 */
-function art() {
-  const cv = $('art'), w = cv.clientWidth, h = cv.clientHeight;
-  if (app.dataset.screen !== 'title' || !w || !h) return;
-  const d = Math.min(2, devicePixelRatio || 1);
-  cv.width = Math.round(w * d);
-  cv.height = Math.round(h * d);
-  const c = cv.getContext('2d');
-  c.scale(d, d);
-  poster(c, w, h);
-}
-function poster(c, w, h, spread = 1) {
-  const R = Math.min(w / 8.4, h / 7.7) * spread, cx = w / 2, cy = h / 2;
-  const spots = [['mio', -2.55, 'shifty'], ['chichi', 0, 'warm'], ['jii', 2.55, 'doze']];
-  const top = cy - R * 1.25, bottom = cy + R * 1.25;
-  const body = (id, x, y, up, m) => { c.save(); c.translate(x, y); if (!up) c.rotate(Math.PI); c.scale(R, R); c.beginPath(); c.ellipse(0, 1.15, 1.12, 0.6, 0, 0, 7); c.fillStyle = PEOPLE[id].coat; c.fill(); head(c, id, { mood: m, t: 1 }); c.restore(); };
-  for (const [id, dx, m] of spots) body(id, cx + dx * R, top - R * 0.95, true, m);
-  body('baa', cx - 1.5 * R, bottom + R * 0.95, false, 'joy');
-  // 1人だけ、いない
-  const F = { w, h, R, P: R, solo: true, wide: true, pill: 0, seats: [...spots.map(([, dx]) => ({ x: cx + dx * R, y: top - R * 0.95, up: true })), { x: cx - 1.5 * R, y: bottom + R * 0.95, up: false }, { x: cx + 1.6 * R, y: bottom + R * 0.95, up: false }], futon: { x: cx - R * 4, y: top, w: R * 8, h: bottom - top }, table: { x: cx - R * 1.5, y: cy - R * 0.72, w: R * 3, h: R * 1.44 } };
-  kotatsu(c, F, [false, false, false, false, true]);
 }
 
 /** 送る絵: いまの部屋を、横長に。 */
@@ -441,7 +418,6 @@ function title() {
   app.dataset.screen = 'title';
   S = null;
   pick(count);
-  art();
 }
 function pick(n) {
   count = n;

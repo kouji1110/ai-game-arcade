@@ -32,40 +32,12 @@
   <body>
     <canvas id="game"></canvas>
     <div id="app" data-screen="title">
-      <section class="screen poster" id="title" aria-label="タイトル">
+      <section class="screen poster hung" id="title" aria-label="タイトル" style="--sheet: #6e3c1c; --sheet-ink: #ffffff">
         <div class="poster-head">
           <h1>縁側おはじき</h1>
           <p>はじいて、一枚だけに当てる。<br />当たったら、もらえる。</p>
         </div>
-        <div class="poster-art" aria-hidden="true">
-          <svg viewBox="0 -10 390 350" preserveAspectRatio="xMidYMax meet">
-            <g transform="rotate(-9 195 200)">
-              <rect x="-200" y="52" width="900" height="300" fill="#dda35f"/>
-              <g fill="#b97c41"><rect x="-200" y="124" width="900" height="6"/><rect x="-200" y="200" width="900" height="6"/><rect x="-200" y="276" width="900" height="6"/><rect x="-200" y="346" width="900" height="12"/></g>
-              <g fill="none" stroke="#c58a4c" stroke-width="4" stroke-linecap="round"><path d="M30 96h90M230 80h130M70 168h60M250 252h120M20 312h100"/><ellipse cx="300" cy="166" rx="26" ry="9"/></g>
-            </g>
-            <g><circle cx="88" cy="87" r="30" fill="#000000" opacity="0.22"/><circle cx="84" cy="82" r="30" fill="#3f805a"/><circle cx="82.2" cy="79.6" r="25.8" fill="#62ab7c"/><path fill="none" stroke="#ffffff" stroke-width="3.9" stroke-linecap="round" opacity="0.75" d="M70 88c6 -18 26 -18 26 -3s-14 18 -15 3"/><ellipse cx="73" cy="68" rx="8" ry="4" fill="#ffffff" transform="rotate(-38 73 68)"/></g>
-            <g><circle cx="199" cy="56" r="24" fill="#000000" opacity="0.22"/><circle cx="196" cy="52" r="24" fill="#aab4c4"/><circle cx="194.6" cy="50.1" r="20.6" fill="#e9edf3"/><ellipse cx="187" cy="41" rx="7" ry="3" fill="#ffffff" transform="rotate(-38 187 41)"/></g>
-            <g><circle cx="398" cy="247" r="52" fill="#000000" opacity="0.22"/><circle cx="392" cy="238" r="52" fill="#6c4c99"/><circle cx="388.9" cy="233.8" r="44.7" fill="#9674c4"/><path fill="none" stroke="#ffffff" stroke-width="6.8" stroke-linecap="round" opacity="0.75" d="M369 248c10 -31 44 -31 44 -5s-23 31 -26 5"/><ellipse cx="372" cy="214" rx="15" ry="7" fill="#ffffff" transform="rotate(-38 372 214)"/></g>
-            <g><circle cx="37" cy="180" r="22" fill="#000000" opacity="0.22"/><circle cx="34" cy="176" r="22" fill="#b97c1e"/><circle cx="32.7" cy="174.2" r="18.9" fill="#e9aa44"/><ellipse cx="26" cy="166" rx="6" ry="3" fill="#ffffff" transform="rotate(-38 26 166)"/></g>
-            <!-- 当たった！ -->
-            <g stroke="#ffffff" stroke-width="9" stroke-linecap="round"><path d="M192 126l-20-24M222 112l-4-32M177 154l-32-6M240 196l20 22M210 210l2 28"/></g>
-            <g><circle cx="256" cy="137" r="50" fill="#000000" opacity="0.22"/><circle cx="250" cy="128" r="50" fill="#3a6ea4"/><circle cx="247.0" cy="124.0" r="43.0" fill="#5f9bd2"/><path fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" opacity="0.75" d="M228 138c10 -30 42 -30 42 -5s-22 30 -25 5"/><ellipse cx="231" cy="105" rx="14" ry="7" fill="#ffffff" transform="rotate(-38 231 105)"/></g>
-            <g stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity="0.9"><path d="M110 206l26-18M122 236l28-20"/></g>
-            <g><circle cx="190" cy="186" r="46" fill="#000000" opacity="0.22"/><circle cx="184" cy="178" r="46" fill="#a93c38"/><circle cx="181.2" cy="174.3" r="39.6" fill="#df625c"/><path fill="none" stroke="#ffffff" stroke-width="6.0" stroke-linecap="round" opacity="0.75" d="M163 187c9 -28 39 -28 39 -5s-21 28 -23 5"/><ellipse cx="167" cy="157" rx="13" ry="6" fill="#ffffff" transform="rotate(-38 167 157)"/></g>
-            <!-- はじいた指 -->
-            <g>
-              <path fill="#3c4f74" d="M-240 352L18 248l56 80-314 140z"/>
-              <path fill="#f4c19c" d="M8 252c18-16 42-20 62-14l26-20c10-12 24-18 34-10s8 22-4 32l-30 30c6 30-10 58-40 68z"/>
-              <path fill="#eaae86" d="M62 268c18-14 40-14 56-2 12 10 6 28-10 28-16-4-28-2-40 8z"/>
-              <path fill="#f9ddc8" d="M108 222c8-8 18-10 23-5s2 15-7 22z"/>
-            </g>
-            <!-- ねこの手 -->
-            <path fill="none" stroke="#2b2b33" stroke-width="54" stroke-linecap="round" d="M470 20Q400 44 348 82"/>
-            <circle cx="336" cy="92" r="36" fill="#2b2b33"/>
-            <g fill="#f2a0ac"><ellipse cx="334" cy="98" rx="15" ry="12" transform="rotate(-35 334 98)"/><circle cx="310" cy="92" r="7"/><circle cx="315" cy="112" r="7"/><circle cx="332" cy="120" r="7"/></g>
-          </svg>
-        </div>
+        <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
         <div class="poster-menu">
           <button class="poster-btn main" id="goPlay"><b>はじめる</b><span id="goSub"></span></button>
           <div class="poster-row">
