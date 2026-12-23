@@ -109,6 +109,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'page:zukan', min: 6, feel: 'watch', say: { hitori: '宇宙の変なものを、通販カタログのようにめくります。', kodomo: '卵の月、スポンジの月、餃子の月。どれが好きか、言いあいます。', futari: '1つずつ「買うならどれ」を決めて、わけを言います。' } },
   // ---- 話の種になる道具
   { ref: 'tool:kiriban', min: 3, feel: 'talk', say: { hitori: '誕生日を入れると、次に来る「1万日目」のような日が出ます。', futari: '2人の誕生日を入れると、「年を足して100歳の日」が出ます。', minna: '次の「キリのいい日」がいちばん近い人を、さがします。' } },
+  { ref: 'tool:aruku-nenga', min: 5, feel: 'talk', say: { hitori: '羊をかくと、歩きだして、元日までにはがきをとどけます。', kodomo: '子どもがかいた羊が、おじいちゃんの所まで歩いていきます。', futari: 'たがいに1ぴきずつかいて、送りあいます。' } },
   { ref: 'tool:nenga', min: 3, feel: 'talk', say: { hitori: '2027匹の羊の中に、1匹だけようすのちがう羊がいます。', kodomo: '1匹だけちがう羊を、いっしょにさがします。', futari: 'ちがう羊を先に見つけたほうが、初詣で甘酒をおごってもらえます。' } },
   { ref: 'tool:tegami', min: 4, feel: 'word', say: { hitori: '言いにくいひとことを、ねこの手紙にかくして送ります。', futari: 'おたがいに1通ずつ書いて、本音をさがしあいます。' } },
   { ref: 'tool:hatsuhinode', min: 3, feel: 'touch', say: { hitori: '砂浜で日の出を待って、見えたらすぐ、ねころびます。', futari: '元日の朝、どこの海へ何時に行くかを決めます。', kodomo: '100mの展望台をおりる間に、日の出を何回見られるか。' } },

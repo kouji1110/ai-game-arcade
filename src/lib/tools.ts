@@ -62,6 +62,14 @@ export const TOOLS: Tool[] = [
     aiTools: ['Claude Opus 5.6', 'Claude Sonnet 5.6'],
   },
   {
+    slug: 'aruku-nenga',
+    title: '歩いてとどく年賀状',
+    summary: 'かいた羊が、本当に歩いて、元日までにとどけてくれる年賀状。もらった人は、いまどこを歩いているかを、リンクで見られます。',
+    publishedAt: '2026-12-24',
+    draft: false,
+    aiTools: ['Claude Opus 5.6'],
+  },
+  {
     slug: 'nenga',
     title: '羊2027匹の年賀状',
     summary: 'ほんとうに2027匹いる年賀状。1匹だけようすのちがう羊を、もらった人がさがして遊べます。名前を入れると、かくれる場所が1人ずつ変わります。',
@@ -154,7 +162,7 @@ export interface ToolGroup {
 }
 /** どんなときに使うか。新しいツールは、ここにも足す（忘れても「ほかの道具」に出る）。 */
 const GROUPS: readonly { title: string; slugs: readonly string[]; newYear?: boolean }[] = [
-  { title: '年末年始に', slugs: ['calendar', 'otoshidama', 'hatsuhinode', 'nenga', 'futon'], newYear: true },
+  { title: '年末年始に', slugs: ['aruku-nenga', 'calendar', 'otoshidama', 'hatsuhinode', 'nenga', 'futon'], newYear: true },
   { title: '切る・包む・運ぶ前に', slugs: ['cake', 'tsutsumi', 'kagu'] },
   { title: 'だれかとのことに', slugs: ['warikan', 'kuji', 'tegami', 'tsumetaku-mienai'] },
   { title: '時間と日にちに', slugs: ['gyakusan', 'koe-no-jikan', 'kiriban'] },
