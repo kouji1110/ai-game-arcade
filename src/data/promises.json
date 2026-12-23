@@ -1952,9 +1952,9 @@
     "due": 219,
     "text": "第219回までに、「いくつもの一生」のワギーフが、はじめて映画に出る（顔が映るかは、まだ言えない）",
     "forecast": 60,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 217,
+    "reason": "顔が映った。役は、壁にかかった「死んだ夫」の写真"
   },
   {
     "made": 206,
@@ -2078,9 +2078,9 @@
     "due": 228,
     "text": "第228回までに、iPhone でゲームの中の文章も、言葉の途中で折れなくなる",
     "forecast": 55,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 217,
+    "reason": "40本に入れた。残る2本は、作業が終わりしだい"
   },
   {
     "made": 216,
@@ -2096,6 +2096,24 @@
     "due": 232,
     "text": "第232回までに、「らくがきが、歩きだす」の10代目を、だれか1人が育てたと伝言で教えてくれる",
     "forecast": 10,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 217,
+    "due": 223,
+    "text": "第223回までに、漢字どうしがぶつかって、本当に別の漢字になる遊びが出る",
+    "forecast": 75,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 217,
+    "due": 231,
+    "text": "第231回までに、いちばん軽いページは100KBを切る（いまは140KB）",
+    "forecast": 55,
     "result": null,
     "settled": null,
     "reason": ""

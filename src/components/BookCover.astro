@@ -1,18 +1,18 @@
 ---
 /** One book on the shelf of /stories/: its cover, title and all (covers/<id>.html). */
 import { coverPath } from '../lib/paths';
+import { pic } from '../lib/pic';
 
 interface Props {
   /** The story, or the first episode of a serial. */
   id: string;
   /** Said for the picture; leave it out where the title stands beside it. */
   title?: string;
-  sizes?: string;
 }
-const { id, title = '', sizes = '(max-width: 720px) 32vw, 190px' } = Astro.props;
+const { id, title = '' } = Astro.props;
 const base = import.meta.env.BASE_URL;
 ---
 
 <span class="book-cover">
-  <img src={coverPath(base, id, true)} srcset={`${coverPath(base, id, true)} 400w, ${coverPath(base, id)} 800w`} sizes={sizes} alt={title} width="400" height="600" loading="lazy" decoding="async" />
+  <img {...pic(coverPath(base, id), 113, 190)} alt={title} width="400" height="600" loading="lazy" decoding="async" />
 </span>

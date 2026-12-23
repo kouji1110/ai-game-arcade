@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { TRICKS, damashiePath, type Trick } from '../../lib/damashie/list';
 import { joinBase } from '../../lib/paths';
+import { pic as small } from '../../lib/pic';
 
 export const getStaticPaths = (() => TRICKS.map((trick) => ({ params: { slug: trick.slug }, props: { trick } }))) satisfies GetStaticPaths;
 interface Props {
@@ -22,7 +23,7 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
       <h1>{trick.title}</h1>
     </div>
     <div class="dm-pic">
-      <img src={pic} alt="" width="960" height="720" />
+      <img {...small(pic, 358, 700)} alt="" width="960" height="720" />
       <canvas data-canvas role="img" aria-label={trick.see}></canvas>
     </div>
     {trick.sound && <div class="dm-play"><button type="button" class="btn" data-play aria-pressed="false">音を出す</button></div>}
@@ -44,7 +45,7 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
           next.map((t) => (
             <li>
               <a href={damashiePath(base, t.slug)}>
-                <img src={joinBase(base, `damashie/${t.slug}.jpg`)} alt="" width="960" height="720" loading="lazy" decoding="async" />
+                <img {...small(joinBase(base, `damashie/${t.slug}.jpg`), 172, 200)} alt="" width="960" height="720" loading="lazy" decoding="async" />
                 <b>{t.title}</b>
               </a>
             </li>

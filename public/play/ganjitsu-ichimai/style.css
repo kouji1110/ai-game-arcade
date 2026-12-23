@@ -110,3 +110,6 @@ h1 br { display: none; }
   .cap { min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) { #flash.on { animation-duration: 0.01s; } #say.on { animation-duration: 1.4s; } }
+
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body { word-break: auto-phrase; --ph: 1; }

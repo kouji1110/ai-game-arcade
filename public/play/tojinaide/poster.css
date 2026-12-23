@@ -162,3 +162,6 @@
     font-size: min(14.5vmin, 14.2vw, 88px);
   }
 }
+
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body { word-break: auto-phrase; --ph: 1; }

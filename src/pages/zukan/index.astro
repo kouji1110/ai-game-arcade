@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { ITEMS, byTrain, codeOf, zukanPath } from '../../lib/zukan/items';
 import { seaPath } from '../../lib/zukan/umi';
 import { joinBase } from '../../lib/paths';
+import { pic } from '../../lib/pic';
 
 const base = import.meta.env.BASE_URL;
 ---
@@ -19,7 +20,7 @@ const base = import.meta.env.BASE_URL;
         ITEMS.map((item, i) => (
           <li>
             <a href={zukanPath(base, item.slug)} data-new-id={`z:${item.slug}`}>
-              <img src={joinBase(base, `zukan/${item.slug}.jpg`)} alt="" width="640" height="640" loading={i < 4 ? 'eager' : 'lazy'} decoding="async" />
+              <img {...pic(joinBase(base, `zukan/${item.slug}.jpg`), 172, 280)} alt="" width="640" height="640" loading={i < 4 ? 'eager' : 'lazy'} decoding="async" />
               <span class="zk-code num">{codeOf(item)}</span>
               <b>{item.yomi}</b>
               <span class="zk-name">{item.name}</span>

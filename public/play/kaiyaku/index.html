@@ -29,7 +29,7 @@
         transform-origin: center center;
         background: #fff;
         overflow: hidden;
-        word-break: auto-phrase;
+        word-break: auto-phrase; --ph: 1;
         text-wrap: pretty;
         box-shadow: 0 2px 18px rgba(0, 0, 0, 0.12);
       }
@@ -573,7 +573,7 @@
         font-size: 54px;
       }
       #toast {
-        word-break: auto-phrase;
+        word-break: auto-phrase; --ph: 1;
         position: absolute;
         left: 50%;
         bottom: 34px;
@@ -819,6 +819,7 @@
     <link rel="stylesheet" href="yume.css" />
     <link rel="stylesheet" href="poster.css" />
     <link rel="stylesheet" href="title.css" />
+    <script src="phrase.js" defer></script>
   </head>
   <body>
     <div id="stage">
@@ -1041,7 +1042,7 @@
         backs++;
         closeModal();
         go(home());
-        toast(msg + (svc === 'yume' ? '　（はじめの画面にもどされました）' : '　（マイページにもどされました）'), true);
+        toast(msg + (svc === 'yume' ? '　（はじめの画面に戻されました）' : '　（マイページに戻されました）'), true);
       }
 
       function tick() {
@@ -1487,7 +1488,7 @@
             fall('trick');
             backs++;
             go('mypage');
-            return toast('解約をとりやめました。ご利用ありがとうございます！（マイページにもどされました）', true);
+            return toast('解約をとりやめました。ご利用ありがとうございます！（マイページに戻されました）', true);
           case 'fakeHome':
             return kept('fakeend', '解約は確定していませんでした');
           case 'done':

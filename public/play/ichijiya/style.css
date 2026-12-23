@@ -23,7 +23,7 @@ html, body {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-p { margin: 0; word-break: auto-phrase; }
+p { margin: 0; word-break: auto-phrase; --ph: 1; }
 [hidden] { display: none !important; }
 svg.art { display: block; width: 100%; height: 100%; }
 button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
@@ -162,3 +162,6 @@ button.tile:enabled:active { transform: translateY(3px); box-shadow: 0 1px 0 #cf
   #demo .pic { width: 60px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; } }
+
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body { word-break: auto-phrase; --ph: 1; }

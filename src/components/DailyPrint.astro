@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { artFilePath, artworkPath } from '../lib/paths';
+import { pic } from '../lib/pic';
 
 interface Props {
   /** Published works, in a stable order (the rotation follows this order). */
@@ -35,7 +36,7 @@ const first = works[0];
       style={`--mat: ${first.data.mat}`}
     >
       <a class="daily-print-stage" href={artworkPath(base, first.id)} aria-label={`${first.data.title}を見る`} style={`--ar: ${data[0]?.ar}; --ratio: ${data[0]?.ratio}`}>
-        <img src={artFilePath(base, first.id, first.data.thumbnail)} alt="" loading="lazy" decoding="async" />
+        <img {...pic(artFilePath(base, first.id, first.data.thumbnail), 120, 240)} alt="" loading="lazy" decoding="async" />
       </a>
       <figcaption>
         <span class="chip chip-hi daily-print-date" data-daily-date>今日のおすすめ作品</span>

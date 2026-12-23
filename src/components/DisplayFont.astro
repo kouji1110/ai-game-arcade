@@ -1,8 +1,6 @@
 ---
-// The Japanese heading font (M PLUS 1, weight 800). The build cuts it down to the characters the
-// site uses and fills in its hashed URL in place of the placeholder (scripts/display-font.mjs).
-const url = '__DISPLAY_FONT_URL__';
+// The Japanese heading font (M PLUS 1, weight 800). The build puts it here in small pieces: what every page
+// shares, and the kanji of this page (scripts/display-font.mjs). In dev the fallback fonts show.
 ---
 
-<link rel="preload" href={url} as="font" type="font/woff2" crossorigin />
-<style is:inline set:html={`@font-face{font-family:'M PLUS 1 Display';src:url('${url}') format('woff2');font-weight:100 900;font-display:swap}`} />
+<meta name="display-font" />

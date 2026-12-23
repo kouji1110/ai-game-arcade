@@ -144,3 +144,6 @@ button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
   #chart { margin-top: 6px; min-height: 90px; }
   .row { margin-top: 8px; }
 }
+
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body { word-break: auto-phrase; --ph: 1; }

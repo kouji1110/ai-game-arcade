@@ -8,6 +8,7 @@ import { ITEMS, zukanPath } from '../../lib/zukan/items';
 import { SEA, seaPath } from '../../lib/zukan/umi';
 import { joinBase } from '../../lib/paths';
 import { publishedArtworks } from '../../lib/artworks';
+import { pic } from '../../lib/pic';
 
 const works = publishedArtworks(await getCollection('artworks'));
 const base = import.meta.env.BASE_URL;
@@ -52,10 +53,10 @@ const specimens = [
           <a class="sec-more" href={damashiePath(base)}>ぜんぶ見る</a>
         </div>
         <ol class="dm-grid">
-          {TRICKS.slice(0, 3).map((t) => (
+          {TRICKS.slice(0, 4).map((t) => (
             <li>
               <a href={damashiePath(base, t.slug)}>
-                <img src={joinBase(base, `damashie/${t.slug}.jpg`)} alt="" width="960" height="720" loading="lazy" decoding="async" />
+                <img {...pic(joinBase(base, `damashie/${t.slug}.jpg`), 172, 200)} alt="" width="960" height="720" loading="lazy" decoding="async" />
                 <b>{t.title}</b>
               </a>
             </li>
@@ -72,7 +73,7 @@ const specimens = [
           {specimens.map((s) => (
             <li>
               <a href={s.href}>
-                <img src={joinBase(base, s.pic)} alt="" width="640" height="640" loading="lazy" decoding="async" />
+                <img {...pic(joinBase(base, s.pic), 172, 200)} alt="" width="640" height="640" loading="lazy" decoding="async" />
                 <b>{s.name}</b>
               </a>
             </li>

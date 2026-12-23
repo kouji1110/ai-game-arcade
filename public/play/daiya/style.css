@@ -361,6 +361,7 @@ svg {
 .how li {
   display: flex;
   gap: 10px;
+  text-align: left;
 }
 .how b {
   flex: none;
@@ -373,3 +374,6 @@ svg {
   display: grid;
   place-items: center;
 }
+
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body { word-break: auto-phrase; --ph: 1; }

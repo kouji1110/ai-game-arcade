@@ -1,0 +1,74 @@
+import { jstDayKey } from '../lib/artworks';
+import { STROKES, daysToEve, parseState } from '../lib/kane';
+import { NIKKI_KEY, parseBook, platformDay, waiting } from '../lib/nikki';
+import { drawTown } from '../lib/radio/draw';
+import { jst, slotNumber, slotOf } from '../lib/radio/schedule';
+import { SERIAL_TITLE, episodeOn } from '../lib/radio/serial';
+import { SHINBUN_KEY, closesAt, dayOf, newest, parseMine } from '../lib/shinbun';
+import { drawIssue } from '../lib/shinbun/draw';
+import { ISSUES } from '../lib/shinbun/issues';
+import { loadDecisions } from '../lib/shinbun/load';
+
+/** 「毎日かわるもの」 on the home page: what is on now, on each of the four cards. */
+export function fillToday(signal: AbortSignal): void {
+  const card = (name: string) => document.querySelector<HTMLElement>(`[data-td="${name}"]`);
+  const put = (el: Element, line: string, more: string) => {
+    el.querySelector('[data-td-line]')!.textContent = line;
+    el.querySelector('[data-td-more]')!.textContent = more;
+  };
+
+  const radio = card('radio');
+  if (radio) {
+    const sec = Date.now() / 1000;
+    const now = slotOf(slotNumber(sec));
+    const episode = episodeOn(jst(sec).ymd);
+    put(radio, now.title === now.corner ? now.corner : now.title, episode ? `毎時48分は「${SERIAL_TITLE}」第${episode}回` : '放送中。だれが聞いても、同じ話');
+    const canvas = radio.querySelector<HTMLCanvasElement>('[data-td-town]')!;
+    const ctx = canvas.getContext('2d');
+    if (ctx) drawTown(ctx, canvas.width, canvas.height, sec, now, false, true);
+  }
+
+  const diary = card('diary');
+  if (diary) {
+    try {
+      const book = parseBook(localStorage.getItem(NIKKI_KEY));
+      const state = waiting(book, platformDay(Date.now()));
+      diary.classList.toggle('is-waiting', state === 'new' || state === 'open');
+      if (state === 'new') put(diary, `${book.length + 1}日目のページが来ています`, 'あしたの人から');
+      else if (state === 'open') put(diary, 'あしたの人が、答えを待っています', `${book.length}日目のページ`);
+      else if (state === 'later') put(diary, `${book.length + 1}日目は、今夜11時57分`, '前のページを読みかえせます');
+      else if (state !== 'none') put(diary, '14日ぶん、読みかえせます', 'おしまいまで書きました');
+    } catch {
+      /* the plain card stays */
+    }
+  }
+
+  const paper = card('paper');
+  if (paper)
+    void loadDecisions(signal).then(({ decisions }) => {
+      if (signal.aborted) return;
+      const n = Math.max(1, newest(Date.now(), decisions));
+      const picks = decisions.map((d) => d.pick);
+      const { ask, lead } = ISSUES[n - 1];
+      let mine = {} as ReturnType<typeof parseMine>;
+      try {
+        mine = parseMine(localStorage.getItem(SHINBUN_KEY));
+      } catch {
+        /* fine */
+      }
+      const d = dayOf(n);
+      paper.querySelector('[data-td-pic]')!.innerHTML = drawIssue(n, picks);
+      put(paper, lead(picks).head, ask && Date.now() < closesAt(n) ? (mine[n] ? '投票ずみ。続きは、あしたの0時' : `投票できます：${ask.q}`) : `第${n}号・${d.month}月${d.date}日`);
+    });
+
+  const bell = card('bell');
+  if (bell)
+    void fetch('/api/kane', { signal: AbortSignal.any([signal, AbortSignal.timeout(6000)]) })
+      .then(async (res) => (res.ok ? parseState(await res.json()) : undefined))
+      .then((state) => {
+        if (!state) return;
+        const days = daysToEve(jstDayKey(new Date()));
+        put(bell, `108回まで、あと${STROKES - state.strokes.length}回`, days === 0 ? '今夜は、大みそか' : days > 0 && days <= 31 ? `大みそかまで、あと${days}日` : '1回つくと、煩悩が1つ出てきます');
+      })
+      .catch(() => undefined);
+}

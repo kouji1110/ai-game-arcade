@@ -3,6 +3,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { zukanPath } from '../../../lib/zukan/items';
 import { DEEPEST, SEA, seaCode, seaPath } from '../../../lib/zukan/umi';
 import { joinBase } from '../../../lib/paths';
+import { pic } from '../../../lib/pic';
 
 const base = import.meta.env.BASE_URL;
 /** The way down between two things: deeper means longer, but not by the metre, or the page would never end. */
@@ -25,7 +26,7 @@ const gap = (i: number) => Math.round(18 + Math.sqrt(SEA[i]!.m - (SEA[i - 1]?.m 
             {s.m === 1000 && <p class="dv-mark"><b>1,000m</b> 太陽の光は、もう届きません。</p>}
             {s.m === 5000 && <p class="dv-mark"><b>3,776m</b> 富士山をさかさまに入れると、てっぺんが、ここ。</p>}
             <a href={seaPath(base, s.slug)} data-new-id={`z:${s.slug}`}>
-              <img src={joinBase(base, `zukan/umi/${s.slug}.jpg`)} alt="" width="640" height="640" loading={i < 1 ? 'eager' : 'lazy'} decoding="async" />
+              <img {...pic(joinBase(base, `zukan/umi/${s.slug}.jpg`), 330, 560)} alt="" width="640" height="640" loading={i < 1 ? 'eager' : 'lazy'} decoding="async" />
               <span class="dv-text">
                 <span class="zk-code num">{seaCode(s)}　{s.m.toLocaleString('ja-JP')}m</span>
                 <b>{s.yomi}</b>

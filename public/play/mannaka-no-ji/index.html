@@ -659,8 +659,11 @@
         outline: 3px solid var(--world-ink);
         outline-offset: 3px;
       }
+      /* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+      body { word-break: auto-phrase; --ph: 1; }
     </style>
     <link rel="stylesheet" href="title.css" />
+    <script src="phrase.js" defer></script>
   </head>
   <body>
     <div id="live" class="sr" role="log" aria-live="polite" aria-relevant="additions"></div>

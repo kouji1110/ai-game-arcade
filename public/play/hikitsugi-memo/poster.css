@@ -147,3 +147,6 @@
     color: #0f1014;
   }
 }
+
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body { word-break: auto-phrase; --ph: 1; }

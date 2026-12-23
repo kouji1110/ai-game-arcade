@@ -1,5 +1,6 @@
 ---
 import { gamePath, thumbnailPath } from '../lib/paths';
+import { pic } from '../lib/pic';
 /**
  * The big work at the very top of the home page: 「らくがきの、1万年後」. The creature on it is not a
  * film: the game's own sum walks it, through ancestors that really came out of ten thousand years
@@ -18,7 +19,7 @@ const slug = 'ichiman-nen';
     <span class="btn">かいてみる</span>
   </span>
   <span class="big-art" aria-hidden="true">
-    <img src={thumbnailPath(base, slug, 'thumbnail.jpg')} alt="" width="1280" height="800" decoding="async" />
+    <img {...pic(thumbnailPath(base, slug, 'thumbnail.jpg'), 358, 1000)} alt="" width="1280" height="800" decoding="async" />
     <canvas></canvas>
     <b class="num" data-big-year></b>
   </span>

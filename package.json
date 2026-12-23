@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/display-font.mjs",
+    "build": "astro build && node scripts/display-font.mjs && node scripts/precompress.mjs",
     "preview": "astro preview",
     "start": "node --disable-warning=ExperimentalWarning server/index.ts",
     "check": "astro check",

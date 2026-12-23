@@ -8,6 +8,7 @@ import { storiesPath, storyOgPath, storyPath, storyPicturePath } from '../../lib
 import MachiHere from '../../components/MachiHere.astro';
 import { needsFirstIndent } from '../../lib/story-indent';
 import { BANDS, bandRange } from '../../lib/hourly';
+import { pic } from '../../lib/pic';
 
 export const getStaticPaths = (async () => {
   const stories = publishedStories(await getCollection('stories'));
@@ -100,9 +101,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
           {pictures.map((alt, i) => (
             <li>
               <img
-                src={storyPicturePath(base, story.id, i + 1)}
-                srcset={`${storyPicturePath(base, story.id, i + 1, true)} 720w, ${storyPicturePath(base, story.id, i + 1)} 1200w`}
-                sizes="(max-width: 760px) 100vw, 740px"
+                {...pic(storyPicturePath(base, story.id, i + 1), 390, 740)}
                 alt={alt}
                 width="1200"
                 height="1200"

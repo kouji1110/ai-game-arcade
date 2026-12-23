@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { ITEMS, byLight, byTrain, codeOf, round, zukanPath, type Item } from '../../lib/zukan/items';
 import { joinBase } from '../../lib/paths';
+import { pic as small } from '../../lib/pic';
 
 export const getStaticPaths = (() => ITEMS.map((item) => ({ params: { slug: item.slug }, props: { item } }))) satisfies GetStaticPaths;
 interface Props {
@@ -22,7 +23,7 @@ const big = size && Math.max(size.own, size.ref);
   <article class="zk band" data-zukan={item.slug} data-turn={item.turn ?? ''}>
     <div class="zk-one">
       <div class="zk-case">
-        <img src={pic} alt="" width="640" height="640" />
+        <img {...small(pic, 358, 560)} alt="" width="640" height="640" />
         <canvas data-canvas role="img" aria-label={`${item.name}の標本`}></canvas>
       </div>
       <div class="zk-say">

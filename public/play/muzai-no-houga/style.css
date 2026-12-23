@@ -15,7 +15,7 @@ button { background: none; cursor: pointer; touch-action: manipulation; }
 button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 button:focus:not(:focus-visible) { outline: none; }
 p, h2, ol, ul { margin: 0; padding: 0; }
-p, h2, li { word-break: auto-phrase; text-wrap: pretty; }
+p, h2, li { word-break: auto-phrase; --ph: 1; text-wrap: pretty; }
 #app { position: fixed; inset: 0; }
 #title.poster { position: absolute; inset: 0; }
 #title .poster-head h1 { font-size: clamp(34px, 12vmin, 72px); white-space: nowrap; }
@@ -144,3 +144,6 @@ b.nb { font-weight: inherit; white-space: nowrap; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01s !important; animation-delay: 0s !important; transition-duration: 0.01s !important; }
 }
+
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body { word-break: auto-phrase; --ph: 1; }

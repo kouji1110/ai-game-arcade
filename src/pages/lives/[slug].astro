@@ -46,7 +46,7 @@ const sceneList = entries.filter((e) => e.scene);
 <BaseLayout title={`${name}（いくつもの一生）`} description={`${born}年、${bornPlace}（${country}）生まれ。${description}`}>
   <div class="hue" style={`--hue:${hue}`}>
     <header class="life-head">
-      <LifePicture slug={person.id} sizes="(max-width: 700px) 36vw, 340px" eager />
+      <LifePicture slug={person.id} phone={116} wide={340} eager />
       <p class="back"><a href={livesPath(base)}>&larr; いくつもの一生</a></p>
       <p class="life-born">{born}年・{bornPlace}（{country}）生まれ</p>
       <h1>{name}</h1>
@@ -193,7 +193,7 @@ const sceneList = entries.filter((e) => e.scene);
           {others.map((p) => (
             <li class="hue" style={`--hue:${hues.get(p.id) ?? 0}`}>
               <a href={lifePath(base, p.id)}>
-                <LifePicture slug={p.id} sizes="72px" />
+                <LifePicture slug={p.id} phone={72} wide={90} />
                 <span>
                   {p.data.born}年・{p.data.country}
                 </span>

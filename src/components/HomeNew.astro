@@ -5,6 +5,7 @@ import { EXPERIMENTS, labPath } from '../lib/lab/list';
 import { ITEMS, zukanPath } from '../lib/zukan/items';
 import { SEA } from '../lib/zukan/umi';
 import { galleryPath, joinBase } from '../lib/paths';
+import { pic } from '../lib/pic';
 
 /** Four corners to look at and try, with a picture each: they are not games, so nothing else on the home page shows them. */
 interface Props {
@@ -29,7 +30,7 @@ const corners = [
       corners.map((c) => (
         <li>
           <a href={c.href}>
-            {c.pic ? <img src={c.pic} alt="" width="640" height="640" loading="lazy" decoding="async" /> : <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" set:html={c.svg} />}
+            {c.pic ? <img {...pic(c.pic, 174, 280)} alt="" width="640" height="640" loading="lazy" decoding="async" /> : <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" set:html={c.svg} />}
             <span>
               <b>{c.title}<small class="num">{c.count}</small></b>
               {c.say}

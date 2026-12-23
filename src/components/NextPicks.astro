@@ -7,6 +7,7 @@ import { publishedTools, TOOLS } from '../lib/tools';
 import BookCover from './BookCover.astro';
 import { nextPicks, slugOf, type Ref, type Shelf } from '../lib/next-picks';
 import { artFilePath, joinBase, storyPath, thumbnailPath, toolPath, gamePath, artworkPath } from '../lib/paths';
+import { pic } from '../lib/pic';
 
 interface Props {
   current: Ref;
@@ -101,7 +102,7 @@ const headingId = `next-picks-${current.replace(/[^a-z0-9]+/gi, '-')}`;
                   <BookCover id={p.cover.id} />
                 </span>
               ) : (
-                <img class="next-thumb" src={p.thumb ?? joinBase(base, 'og.png')} alt="" loading="lazy" width="96" height="60" />
+                <img class="next-thumb" {...pic(p.thumb ?? joinBase(base, 'og.png'), 130, 200)} alt="" loading="lazy" width="96" height="60" />
               )}
               <span class="next-text">
                 <span class="next-shelf chip">{p.shelf}</span>

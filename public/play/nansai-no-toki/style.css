@@ -787,7 +787,7 @@ h1,
 .big-s,
 .btn,
 .r-note {
-  word-break: auto-phrase;
+  word-break: auto-phrase; --ph: 1;
   text-wrap: balance;
 }
 .r-age span,
@@ -814,3 +814,8 @@ h1,
   #title .menu { grid-column: 2; grid-row: 3 / span 3; }
   .hero { justify-self: center; }
 }
+
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body { word-break: auto-phrase; --ph: 1; }
+/* 何行も続く物語の本文は、ふつうに折る（右がそろうように） */
+#story p, .r-lines p { word-break: normal; --ph: 0; }

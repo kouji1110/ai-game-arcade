@@ -328,7 +328,7 @@ h1 span { display: inline-block; }
   line-height: 1.25;
   font-weight: 900;
 }
-.r-text { margin: 0 0 6px; font-weight: 600; white-space: pre-line; word-break: auto-phrase; }
+.r-text { margin: 0 0 6px; font-weight: 600; white-space: pre-line; word-break: auto-phrase; --ph: 1; }
 /* 細い画面: つぎへ進むボタンは、下の段に大きく。3つは横に並びきらない。 */
 @media (max-width: 439px) {
   #result .row { flex-wrap: wrap; }
@@ -384,3 +384,6 @@ h1 span { display: inline-block; }
   #tools { column-gap: 8px; }
   .now b { font-size: 26px; }
 }
+
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body { word-break: auto-phrase; --ph: 1; }

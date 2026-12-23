@@ -5,13 +5,14 @@
  */
 import type { CollectionEntry } from 'astro:content';
 import { gamePath, joinBase } from '../lib/paths';
+import { picAt } from '../lib/pic';
 
 interface Props {
   games: CollectionEntry<'games'>[];
 }
 
 const base = import.meta.env.BASE_URL;
-const data = Astro.props.games.map((g) => [g.id, g.data.title, gamePath(base, g.id), joinBase(base, `play/${g.id}/poster-s.jpg`)]);
+const data = Astro.props.games.map((g) => [g.id, g.data.title, gamePath(base, g.id), picAt(joinBase(base, `play/${g.id}/poster.jpg`), 200)]);
 ---
 
 <section class="fav-strip" data-fav-strip hidden aria-labelledby="fav-strip-title">

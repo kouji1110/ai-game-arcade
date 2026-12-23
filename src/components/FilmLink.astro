@@ -2,6 +2,7 @@
 import { FILMS } from '../lib/film';
 import { clock, filmLength } from '../lib/film/engine';
 import { filmPath, filmPosterPath, paradePath } from '../lib/paths';
+import { pic } from '../lib/pic';
 
 /** The way into a film, with its poster: one life's, or 「みんなの一生、早送り」 when no slug is given. */
 interface Props {
@@ -32,7 +33,7 @@ const card = film
 {
   card && (
     <a class="film-link" href={card.href}>
-      <img src={card.poster} alt="" width="1200" height="675" loading="lazy" decoding="async" />
+      <img {...pic(card.poster, 358, 420)} alt="" width="1200" height="675" loading="lazy" decoding="async" />
       <span class="film-link-text">
         <span class="chip chip-hi">{card.kind}</span>
         <strong>{card.title}</strong>

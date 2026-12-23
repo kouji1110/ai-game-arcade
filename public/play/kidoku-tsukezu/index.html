@@ -37,7 +37,7 @@
   .bhead .grp { color: #4b5258; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .bhead .app { margin-left: auto; font-size: 13px; color: #6f757a; white-space: nowrap; flex: none; }
   .btext { font-size: 15px; line-height: 21px; }
-  .btext, .bub, #q, .ch span, .card p, .card h2, .cmt, #verdict, .wrap { word-break: auto-phrase; overflow-wrap: anywhere; }
+  .btext, .bub, #q, .ch span, .card p, .card h2, .cmt, #verdict, .wrap { word-break: auto-phrase; --ph: 1; overflow-wrap: anywhere; }
   .kp { word-break: keep-all !important; }
   .more { flex: none; margin: 1px 0 0; text-align: center; font-size: 13px; color: #ffffff; font-weight: 700; text-shadow: 0 0 4px rgba(20,24,31,.9); padding: 3px 14px; align-self: center; }
   #dock { flex: none; padding: 8px 12px max(12px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; }
@@ -107,6 +107,7 @@
 </style>
 <link rel="stylesheet" href="poster.css" />
 <link rel="stylesheet" href="title.css" />
+  <script src="phrase.js" defer></script>
 </head>
 <body>
 <div id="live" class="sr" role="log" aria-live="polite" aria-relevant="additions"></div>

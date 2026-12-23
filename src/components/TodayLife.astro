@@ -34,7 +34,7 @@ const days = [0, 1, 2].flatMap((n) => {
         return (
           <article class="tl-day hue" style={`--hue:${hues.get(person.id) ?? 0}`} data-tl={ymd} hidden={i > 0} aria-labelledby={`tl-q-${ymd}`}>
             <a class="tl-pic" href={lifePath(base, person.id)} tabindex="-1" aria-hidden="true">
-              <LifePicture slug={person.id} sizes="(max-width: 800px) 34vw, 360px" />
+              <LifePicture slug={person.id} phone={120} wide={330} />
             </a>
             <div class="tl-told">
               <p class="tl-label"><span class="chip chip-hi">今日の1人</span>{date}</p>

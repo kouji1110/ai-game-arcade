@@ -17,6 +17,14 @@ beforeAll(() => {
   writeFileSync(join(root, '_astro', 'a.123.js'), 'console.log(1)');
   writeFileSync(join(root, 'play', 'x', 'thumb.svg'), '<svg/>');
   writeFileSync(join(root, '.secret'), 'nope');
+  for (const width of [480, 800]) {
+    mkdirSync(join(root, '_img', String(width), 'play', 'x'), { recursive: true });
+    writeFileSync(join(root, '_img', String(width), 'play', 'x', 'poster.jpg.avif'), `small ${width}`);
+  }
+  writeFileSync(join(root, 'play', 'x', 'poster.jpg'), 'original');
+  mkdirSync(join(root, 'pressed'));
+  writeFileSync(join(root, 'pressed', 'index.html'), '<p>plain</p>');
+  writeFileSync(join(root, 'pressed', 'index.html.br'), 'pressed');
 });
 
 afterAll(() => rmSync(root, { recursive: true, force: true }));
@@ -52,6 +60,30 @@ describe('server', () => {
     const svg = await app().request('/play/x/thumb.svg');
     expect(svg.headers.get('Cache-Control')).toBe('public, max-age=300');
     expect(svg.headers.get('X-Content-Type-Options')).toBe('nosniff');
+  });
+
+  it('sends pictures as AVIF to browsers that take it, and the original to the others', async () => {
+    const avif = { Accept: 'image/avif,image/webp,*/*' };
+    const small = await app().request('/_img/480/play/x/poster.jpg.avif?v=ab', { headers: avif });
+    expect(await small.text()).toBe('small 480');
+    expect(small.headers.get('Content-Type')).toBe('image/avif');
+    expect(small.headers.get('Cache-Control')).toContain('immutable');
+    expect(small.headers.get('Vary')).toContain('Accept');
+    const old = await app().request('/_img/480/play/x/poster.jpg.avif?v=ab', { headers: { Accept: 'image/webp,*/*' } });
+    expect(await old.text()).toBe('original');
+    expect(old.headers.get('Content-Type')).toBe('image/jpeg');
+    // An <img> that asks for the original gets the largest copy; a person who opens the address gets the original.
+    const shown = await app().request('/play/x/poster.jpg', { headers: { ...avif, 'Sec-Fetch-Dest': 'image' } });
+    expect(await shown.text()).toBe('small 800');
+    expect(shown.headers.get('Cache-Control')).toBe('public, max-age=300');
+    expect(await (await app().request('/play/x/poster.jpg', { headers: avif })).text()).toBe('original');
+  });
+
+  it('sends the copy that the build pressed small', async () => {
+    const br = await app().request('/pressed/', { headers: { 'Accept-Encoding': 'gzip, br' } });
+    expect(br.headers.get('Content-Encoding')).toBe('br');
+    expect(br.headers.get('Content-Type')).toContain('text/html');
+    expect(await (await app().request('/pressed/')).text()).toBe('<p>plain</p>');
   });
 
   it('shows the 404 page for unknown paths', async () => {

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { serveStatic } from '@hono/node-server/serve-static';
@@ -16,9 +16,9 @@ export interface AppOptions {
   readonly limiter?: RateLimiter;
 }
 
-/** Hashed file names under /_astro/ never change, so they may be kept for a year. */
-export function cacheControl(path: string, contentType: string | null): string {
-  if (path.startsWith('/_astro/')) return 'public, max-age=31536000, immutable';
+/** Hashed file names under /_astro/ never change, nor does a small picture asked for with its version (`?v=`), so they may be kept for a year. */
+export function cacheControl(path: string, contentType: string | null, versioned = false): string {
+  if (path.startsWith('/_astro/') || versioned) return 'public, max-age=31536000, immutable';
   // Pages change every few hours (the site is updated every three hours).
   if (contentType?.startsWith('text/html')) return 'no-cache';
   return 'public, max-age=300';
@@ -39,6 +39,19 @@ export function slashRedirect(root: string, path: string): string | undefined {
   } catch {
     return undefined;
   }
+}
+
+/** `play/x/poster.jpg` → `/_img/800/play/x/poster.jpg.avif`, its largest small copy (scripts/pics.mjs). */
+export function smallCopies(root: string): Map<string, string> {
+  const copies = new Map<string, string>();
+  const dir = join(root, '_img');
+  if (!existsSync(dir)) return copies;
+  for (const width of readdirSync(dir).filter((w) => /^\d+$/.test(w)).sort((a, b) => Number(a) - Number(b))) {
+    for (const file of readdirSync(join(dir, width), { recursive: true, encoding: 'utf8' })) {
+      if (file.endsWith('.avif')) copies.set(`/${file.slice(0, -5).replaceAll('\\', '/')}`, `/_img/${width}/${file.replaceAll('\\', '/')}`);
+    }
+  }
+  return copies;
 }
 
 /** Dotfiles, `..` and undecodable paths are never served. */
@@ -66,7 +79,7 @@ export function createApp(options: AppOptions): Hono {
     c.res.headers.set('X-Content-Type-Options', 'nosniff');
     c.res.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
     if (c.res.status === 200 && !c.res.headers.has('Cache-Control')) {
-      c.res.headers.set('Cache-Control', cacheControl(c.req.path, c.res.headers.get('Content-Type')));
+      c.res.headers.set('Cache-Control', cacheControl(c.req.path, c.res.headers.get('Content-Type'), c.req.path.startsWith('/_img/') && c.req.query('v') !== undefined));
     }
   });
 
@@ -95,7 +108,25 @@ export function createApp(options: AppOptions): Hono {
     await next();
   });
 
-  app.use('*', serveStatic({ root: staticRoot }));
+  // Pictures go out as AVIF, a tenth of the bytes, to every browser that takes it; the others get the JPEG.
+  const copies = smallCopies(staticRoot);
+  const picture = (path: string, accept: string): string => {
+    const small = /^\/_img\/\d+(\/.+)\.avif$/.exec(path);
+    if (small) return accept.includes('image/avif') ? path : small[1];
+    return (accept.includes('image/avif') && copies.get(path)) || path;
+  };
+  const isPicture = (path: string) => path.startsWith('/_img/') || copies.has(path);
+  app.use('*', async (c, next) => {
+    await next();
+    if (isPicture(c.req.path)) c.res.headers.append('Vary', 'Accept');
+  });
+  app.use('*', async (c, next) => {
+    // Only for `<img>`: somebody who opens or saves the address itself gets the original.
+    const asked = c.req.header('Sec-Fetch-Dest');
+    const accept = c.req.path.startsWith('/_img/') || asked === 'image' ? (c.req.header('Accept') ?? '') : '';
+    const path = isPicture(c.req.path) ? picture(c.req.path, accept) : c.req.path;
+    return serveStatic({ root: staticRoot, precompressed: true, rewriteRequestPath: () => path })(c, next);
+  });
 
   const notFoundFile = join(staticRoot, '404.html');
   const notFoundHtml = existsSync(notFoundFile) ? readFileSync(notFoundFile, 'utf8') : null;

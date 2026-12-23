@@ -188,7 +188,8 @@
       $('b-hint').textContent = 'ヒント ' + run.hints;
     }
     prog.classList.toggle('keep', run.mode === 'endless' && !!run.keep);
-    if (prog.innerHTML !== html) prog.innerHTML = html;
+    // innerHTML は読みくらべない（phrase.js が <wbr> を足すので、毎回ちがって見える）
+    if (prog.shownHtml !== html) prog.innerHTML = prog.shownHtml = html;
   }
 
   // ---- 今日の5問 ----

@@ -635,7 +635,7 @@ svg {
   }
 }
 /* Japanese lines break between words, and none is left with one or two letters. */
-.info { word-break: auto-phrase; text-wrap: balance; }
+.info { word-break: auto-phrase; --ph: 1; text-wrap: balance; }
 
 /* 「文字を大きく」 leaves a phone about 345px: the row of buttons still fits with room at the edge. */
 @media (max-width: 352px) {
@@ -670,7 +670,7 @@ svg {
   display: grid;
   place-items: center;
 }
-.how span, .how li { word-break: auto-phrase; text-wrap: pretty; }
+.how span, .how li { word-break: auto-phrase; --ph: 1; text-wrap: pretty; }
 
 /* はじめの画面: レベルは7つまで並ぶので、幅をつめる */
 #fromSeg button {
@@ -692,3 +692,6 @@ svg {
     font-size: 40px;
   }
 }
+
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body { word-break: auto-phrase; --ph: 1; }

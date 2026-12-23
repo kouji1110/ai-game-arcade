@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { jstDay } from '../../lib/dates';
 import { toolGroups } from '../../lib/tools';
 import { joinBase, toolPath } from '../../lib/paths';
+import { pic } from '../../lib/pic';
 
 const groups = toolGroups(jstDay(new Date()));
 const base = import.meta.env.BASE_URL;
@@ -39,7 +40,7 @@ const uses: Record<string, string> = {
           <li>
             <a href={toolPath(base, tool.slug)} class="tool-card" data-new-id={`t:${tool.slug}`}>
               {/* スマホでは、小さな絵と題名の行にする */}
-              <img class="tool-thumb" src={joinBase(base, `tools/thumbs/${tool.slug}.jpg`)} alt="" width="640" height="400" loading="lazy" decoding="async" />
+              <img class="tool-thumb" {...pic(joinBase(base, `tools/thumbs/${tool.slug}.jpg`), 125, 260)} alt="" width="640" height="400" loading="lazy" decoding="async" />
               {/* こんな結果が出る、という見本の絵 */}
               <span class="tool-demo" aria-hidden="true">
                 {tool.slug === 'koe-no-jikan' && (
@@ -186,7 +187,7 @@ const uses: Record<string, string> = {
                     <text x="132" y="68">8.8cm</text>
                   </svg>
                 )}
-                {tool.slug === 'nenga' && <img class="demo-nenga" src={`${base}tools/nenga.jpg`} alt="" width="800" height="440" loading="lazy" />}
+                {tool.slug === 'nenga' && <img class="demo-nenga" {...pic(`${base}tools/nenga.jpg`, 340, 400)} alt="" width="800" height="440" loading="lazy" />}
                 {tool.slug === 'tsumetaku-mienai' && (
                   <span class="demo-kado">
                     <span class="demo-bubble">なんで連絡くれなかったの？<br /><mark>別にいいけど。</mark></span>

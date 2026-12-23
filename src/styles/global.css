@@ -2,7 +2,6 @@
  * Entry point. Each file below covers one area of the site; tokens.css holds the colours,
  * type scale and radii that every other file uses.
  */
-@import '@fontsource-variable/bricolage-grotesque/wght.css';
 @import './tokens.css';
 @import './base.css';
 @import './layout.css';

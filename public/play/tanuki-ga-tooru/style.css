@@ -66,7 +66,7 @@ button.spot { background: var(--card); }
 #aim.won .tile { background: var(--hi); color: var(--ink); }
 
 #side { display: grid; gap: 8px; grid-row: 4; }
-#msg { font-size: 15px; line-height: 1.4; font-weight: 700; min-height: 42px; display: grid; align-content: center; word-break: auto-phrase; }
+#msg { font-size: 15px; line-height: 1.4; font-weight: 700; min-height: 42px; display: grid; align-content: center; word-break: auto-phrase; --ph: 1; }
 #hand { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 6px; }
 .beast { background: var(--card); border-radius: 16px; padding: 4px 4px 7px; display: grid; justify-items: center; gap: 2px; min-width: 0; }
 .beast svg { width: 100%; height: clamp(38px, 7.6vh, 76px); display: block; }
@@ -80,7 +80,7 @@ button.spot { background: var(--card); }
 .btn.main { background: var(--hi); }
 .btn:disabled { opacity: 0.45; cursor: default; }
 #done { display: grid; gap: 12px; }
-#note { font-size: 20px; line-height: 1.5; font-weight: 800; text-wrap: pretty; word-break: auto-phrase; }
+#note { font-size: 20px; line-height: 1.5; font-weight: 800; text-wrap: pretty; word-break: auto-phrase; --ph: 1; }
 #note small { display: block; font-size: 14px; font-weight: 700; margin-top: 4px; }
 
 #sheet { position: absolute; inset: 0; z-index: 10; background: var(--world); display: grid; grid-template-rows: minmax(0, 1fr); }
@@ -91,7 +91,7 @@ button.spot { background: var(--card); }
 .leaf { background: var(--card); border-radius: 16px; padding: 6px; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; justify-items: center; text-align: center; gap: 2px; min-height: 0; min-width: 0; align-items: center; }
 .leaf svg { width: 100%; height: 100%; min-height: 0; }
 .leaf b { font-size: 15px; font-weight: 900; }
-.leaf span { font-size: 13px; line-height: 1.3; font-weight: 700; word-break: auto-phrase; min-height: 34px; display: grid; align-items: center; }
+.leaf span { font-size: 13px; line-height: 1.3; font-weight: 700; word-break: auto-phrase; --ph: 1; min-height: 34px; display: grid; align-items: center; }
 .leaf.dim { background: var(--world-soft); }
 .leaf.dim svg { filter: brightness(0); opacity: 0.5; }
 button.leaf { width: 100%; }
@@ -106,7 +106,7 @@ button.leaf { width: 100%; }
 .list button.solved { background: var(--world-soft); }
 .list small { font-size: 13px; flex: none; margin-left: auto; }
 .rules { align-self: center; display: grid; gap: 20px; font-size: 19px; line-height: 1.6; font-weight: 700; }
-.rules p { word-break: auto-phrase; }
+.rules p { word-break: auto-phrase; --ph: 1; }
 .rules .row { grid-template-columns: 96px 1fr; align-items: center; gap: 14px; }
 .rules svg { width: 96px; height: 96px; }
 
@@ -150,3 +150,6 @@ button.leaf { width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   .pop, .hop, .shake { animation: none; }
 }
+
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body { word-break: auto-phrase; --ph: 1; }

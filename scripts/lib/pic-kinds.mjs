@@ -1,0 +1,15 @@
+/** Which pictures of the site are sent small, and in which widths (in pixels). First match wins. Used by scripts/pics.mjs. */
+export const PIC_KINDS = [
+  [/^play\/[a-z0-9-]+\/poster\.jpg$/, [160, 240, 480, 800]],
+  [/^play\/[a-z0-9-]+\/thumbnail\.(jpg|png|webp)$/, [240, 480, 800, 1280]],
+  [/^lives\/[a-z0-9-]+(?<!-s)\.jpg$/, [240, 360, 800]],
+  [/^covers\/[a-z0-9-]+(?<!-s)\.jpg$/, [160, 240, 480]],
+  [/^stories\/[a-z0-9-]+\/\d\d\.jpg$/, [800, 1200]],
+  [/^art\/[a-z0-9-]+\/thumbnail\.(jpg|png)$/, [240, 480, 800]],
+  [/^damashie\/[a-z0-9-]+\.jpg$/, [240, 480, 960]],
+  [/^zukan\/(?:[a-z]+\/)?[a-z0-9-]+\.jpg$/, [240, 480, 640]],
+  [/^tools\/(?:thumbs\/)?[a-z0-9-]+\.jpg$/, [240, 480, 800]],
+  [/^films\/[a-z0-9-]+\.jpg$/, [360, 720]],
+];
+export const widthsOf = (path) => PIC_KINDS.find(([re]) => re.test(path))?.[1];
+export const picFile = (path, width) => `_img/${width}/${path}.avif`;

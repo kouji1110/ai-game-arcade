@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALWAYS, FONT_PLACEHOLDER, fillPlaceholder, fontChars, shortHash, visibleText } from '../scripts/lib/display-font.mjs';
+import { ALWAYS, COMMON, FONT_PLACEHOLDER, displaySelectors, fillPlaceholder, fontChars, fontFace, headingText, shortHash, slices, unicodeRange, visibleText } from '../scripts/lib/display-font.mjs';
 
 describe('display font subset', () => {
   it('keeps kana and punctuation even when no page uses them', () => {
@@ -22,11 +22,29 @@ describe('display font subset', () => {
     expect(visibleText('a.js', 'const x="鷹"')).toContain('鷹');
   });
 
-  it('fills every placeholder with the built URL', () => {
-    const html = `<link href="${FONT_PLACEHOLDER}"><style>src:url('${FONT_PLACEHOLDER}')</style>`;
-    const out = fillPlaceholder(html, '/_astro/f.abc.woff2');
-    expect(out).not.toContain(FONT_PLACEHOLDER);
-    expect(out.split('/_astro/f.abc.woff2').length).toBe(3);
+  it('puts the font where the page left room for it', () => {
+    expect(fillPlaceholder(`<head>${FONT_PLACEHOLDER}</head>`, '<link>')).toBe('<head><link></head>');
+  });
+
+  it('gives a page the kanji that stand in the heading font, as the styles say', () => {
+    const css = 'h1,h2{font-family:var(--display)}.card strong:hover{font-family:var(--display);color:red}.btn.big{font-family:"M PLUS 1 Display"}p{font-family:var(--mincho)}';
+    const selectors = displaySelectors(css);
+    expect(selectors).toHaveLength(4);
+    const own = headingText('<h2 class="x">見<b>出</b>し</h2><p>長い<img src="a">文</p><div class="card"><i><strong>札</strong></i></div><strong>外</strong><a class="btn big">押</a><a class="btn">小</a><script>"裏"</script>', selectors);
+    expect(own).toBe('見出し札押');
+  });
+
+  it('puts every other character in exactly one slice, the most used first', () => {
+    const cut = slices('亜伊宇絵尾', [new Set('宇絵'), new Set('絵')], 2);
+    expect(cut).toEqual(['絵宇', '亜伊', '尾']);
+  });
+
+  it('writes ranges a browser understands, and keeps kana for every page', () => {
+    expect(unicodeRange('あいう一')).toBe('U+3042,U+3044,U+3046,U+4E00');
+    expect(unicodeRange('ぁあぃい')).toBe('U+3041-3044');
+    expect(fontFace('/f.woff2', '一')).toContain('unicode-range:U+4E00');
+    for (const c of 'ぁんァヶー、。「」！？') expect(COMMON).toContain(c);
+    for (const c of COMMON) expect(ALWAYS).toContain(c);
   });
 
   it('names the file by its content', () => {

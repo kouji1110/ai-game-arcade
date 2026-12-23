@@ -128,3 +128,6 @@ h1 { margin: 0; font-size: clamp(38px, 12.4vmin, 68px); line-height: 1.08; font-
   .title-in { display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(300px, 46%); column-gap: 24px; padding: 18px 24px; }
   .title-in .menu { grid-area: 1 / 2 / 3 / 3; align-self: center; margin: 0; }
 }
+
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body { word-break: auto-phrase; --ph: 1; }

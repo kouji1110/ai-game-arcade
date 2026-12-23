@@ -10,6 +10,7 @@ import MachiHere from '../../components/MachiHere.astro';
 import RubyTitle from '../../components/RubyTitle.astro';
 import { publishedGames, tagLabel } from '../../lib/games';
 import { gamesPath, playPath, tagPath, thumbnailPath } from '../../lib/paths';
+import { pic } from '../../lib/pic';
 
 export const getStaticPaths = (async () => {
   const games = publishedGames(await getCollection('games'));
@@ -34,6 +35,7 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
 // The picture at the top of 「画像にする」: the thumbnail itself (SVG draws fine on a canvas).
 // og.png has the title printed on it, which the card already shows.
 const cardFile = thumbnail ?? shareFile;
+const poster = pic(thumbnailPath(base, game.id, 'poster.jpg'), 358);
 const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
 ---
 
@@ -54,8 +56,8 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
     <a class="play-cover" id="play-cover" href={src}>
       {thumbnail && (
         <picture>
-          <source media="(max-width: 640px) and (orientation: portrait)" srcset={thumbnailPath(base, game.id, 'poster.jpg')} />
-          <img src={thumbnailPath(base, game.id, thumbnail)} alt="" decoding="async" />
+          <source media="(max-width: 640px) and (orientation: portrait)" srcset={poster.srcset} sizes={poster.sizes} />
+          <img {...pic(thumbnailPath(base, game.id, thumbnail), 390, 760, 0)} alt="" loading="lazy" decoding="async" />
         </picture>
       )}
       <span class="play-cover-row">

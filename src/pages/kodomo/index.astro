@@ -5,6 +5,7 @@ import RubyTitle from '../../components/RubyTitle.astro';
 import { publishedGames } from '../../lib/games';
 import { kidsGames, kidsPlayPath } from '../../lib/kodomo';
 import { gamePath, thumbnailPath } from '../../lib/paths';
+import { pic } from '../../lib/pic';
 
 const base = import.meta.env.BASE_URL;
 const entries = kidsGames(publishedGames(await getCollection('games')));
@@ -27,7 +28,7 @@ const entries = kidsGames(publishedGames(await getCollection('games')));
       entries.map(({ game, guide }) => (
         <li class="kids-item">
           <a class="kids-pic" href={kidsPlayPath(base, game.id)} aria-label={`${game.data.title}をはじめる`}>
-            {game.data.thumbnail && <img src={thumbnailPath(base, game.id, game.data.thumbnail)} alt="" loading="lazy" />}
+            {game.data.thumbnail && <img {...pic(thumbnailPath(base, game.id, game.data.thumbnail), 358, 360)} alt="" loading="lazy" />}
             <span class={`kids-finger kids-${guide.gesture}`} aria-hidden="true">
               <span class="kids-dot" />
             </span>

@@ -11,13 +11,15 @@ const base = import.meta.env.BASE_URL;
 
 <script>
   import { onPage } from '../lib/page-life';
-  import { slotNumber, slotOf } from '../lib/radio/schedule';
   import { radioNow } from '../lib/radio/set';
 
-  onPage('radio-mini', (signal) => {
+  onPage('radio-mini', async (signal) => {
     const box = document.querySelector<HTMLElement>('[data-radio-mini]');
     const radio = radioNow();
     if (!box || !radio || document.querySelector('[data-radio]')) return;
+    // The programme is long: only somebody who is listening needs it.
+    const { slotNumber, slotOf } = await import('../lib/radio/schedule');
+    if (signal.aborted) return;
     const now = box.querySelector<HTMLElement>('[data-radio-mini-now]')!;
     const show = () => {
       box.hidden = !radio.playing;

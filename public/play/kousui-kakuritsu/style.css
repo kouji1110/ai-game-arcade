@@ -175,8 +175,8 @@ svg {
   place-items: center;
 }
 .icon svg {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2.2;
@@ -277,8 +277,8 @@ svg {
 .signs li {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
+  gap: 6px;
+  padding: 7px 8px;
   border-radius: 14px;
   background: var(--card);
   min-height: 52px;
@@ -755,7 +755,7 @@ h3 {
   }
   .signs li {
     min-height: 44px;
-    padding: 4px 10px;
+    padding: 4px 8px;
   }
   .signs b {
     font-size: 13px;
@@ -828,7 +828,7 @@ h3 {
   display: grid;
   place-items: center;
 }
-.how span, .how li { word-break: auto-phrase; text-wrap: pretty; }
+.how span, .how li { word-break: auto-phrase; --ph: 1; text-wrap: pretty; }
 .how em {
   font-style: normal;
   font-weight: 800;
@@ -850,4 +850,13 @@ h3 {
   background: none;
   color: var(--sub);
   font-size: 14px;
+}
+
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body { word-break: auto-phrase; --ph: 1; }
+
+/* せまいスマホでも、しるしの言葉が途中で折れないように */
+@media (max-width: 370px) {
+  .signs li { padding-inline: 6px; }
+  .signs b { font-size: 12.5px; }
 }

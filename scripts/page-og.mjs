@@ -119,7 +119,7 @@ const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: proces
 const phone = await browser.newPage({ viewport: { width: 390, height: 620 }, deviceScaleFactor: 2, colorScheme: 'light' });
 const font = await (async () => {
   await phone.goto(`${site}/`);
-  return phone.evaluate(() => [...document.querySelectorAll('style')].map((e) => e.textContent).find((t) => t.includes('@font-face')) ?? '');
+  return phone.evaluate(() => document.querySelector('link[rel=stylesheet][href*="/_astro/mp/"]')?.outerHTML ?? '');
 })();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 for (const path of paths) {
@@ -203,7 +203,7 @@ for (const path of paths) {
     html = pageCard({ title: d.title, say: d.description.split('。')[0] + '。' }, shot);
   }
   await page.goto(`${site}/healthz`);
-  await page.setContent(`<!doctype html><meta charset="utf-8"><base href="${site}/"><style>${font}</style>${html}`);
+  await page.setContent(`<!doctype html><meta charset="utf-8"><base href="${site}/">${font}${html}`);
   await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]));
   await page.screenshot({ path: join(outDir, `${path.split('/').filter(Boolean).join('-')}.png`) });
 }

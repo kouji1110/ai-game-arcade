@@ -5,6 +5,7 @@ import { cardTags, tagLabel } from '../lib/games';
 import { gamePath, joinBase } from '../lib/paths';
 import { titleParts } from '../lib/title-parts';
 import RecordBadge from './RecordBadge.astro';
+import { pic } from '../lib/pic';
 
 /**
  * The games as posters on a wall (posters/<slug>.html, made into pictures by scripts/game-posters.mjs).
@@ -30,15 +31,12 @@ const open = (columns: number) => columns - (places % columns);
     games.map((game, i) => {
       const { title, tags, players } = game.data;
       const big = !row && i === 0 && games.length > 4;
-      const src = (small: string) => joinBase(base, `play/${game.id}/poster${small}.jpg`);
       return (
         <li class:list={{ 'pw-big': big }} data-game={game.id}>
           <a href={gamePath(base, game.id)} data-new-id={`g:${game.id}`}>
             <span class="pw-sheet" transition:name={`game-${game.id}`}>
               <img
-                src={src('-s')}
-                srcset={`${src('-s')} 420w, ${src('')} 900w`}
-                sizes={big ? '(max-width: 640px) 66vw, 480px' : '(max-width: 640px) 32vw, 240px'}
+                {...pic(joinBase(base, `play/${game.id}/poster.jpg`), big ? 236 : 113, big ? 480 : row ? 190 : 230)}
                 alt=""
                 width="420"
                 height="560"
