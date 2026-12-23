@@ -2189,5 +2189,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 225,
+    "due": 232,
+    "text": "第232回までに、決まりが分かりにくいゲームを、もう3本見つけて直す",
+    "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

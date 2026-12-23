@@ -1,4 +1,4 @@
-import { ANIMALS, after, build, dailyIndex, hiragana, how, pass, rng, shuffle, solve, touched } from './logic.js';
+import { ANIMALS, after, build, dailyIndex, hiragana, how, pass, rng, seeks, shuffle, solve, tag, touched, why } from './logic.js';
 import { ART, SAY } from './animals.js';
 import { CHAPTERS, DAILY, DAILY_SIZE } from './stages.js';
 
@@ -24,7 +24,7 @@ const save = (() => {
     met: list(d.met, (x) => ANIMALS.includes(x)),
     solved: list(d.solved, (x) => Number.isInteger(x) && x >= 0 && x < STAGES.length),
     daily: list(d.daily, (x) => typeof x === 'string'),
-    rules: d.rules === true,
+    rules: d.rules === 2, // 1 は、しか の読みかたを書いていなかったころの遊び方
     mute: d.mute === true,
   };
 })();
@@ -154,7 +154,7 @@ function draw(fresh = -1) {
 function drawHand() {
   const cols = game.hand.length <= 3 ? 3 : game.hand.length <= 6 && mode.kind !== 'free' ? 3 : 4;
   $('hand').style.setProperty('--cols', cols);
-  $('hand').innerHTML = game.hand.map((a) => `<button class="beast${line.includes(a) ? ' used' : ''}" data-a="${a}">${pic(a)}<b${a.length > 5 ? ' class="long"' : ''}>${a}</b></button>`).join('') + (mode.kind === 'free' ? '<button class="beast more" data-more><b>ほかの<br>動物</b></button>' : '');
+  $('hand').innerHTML = game.hand.map((a) => `<button class="beast${line.includes(a) ? ' used' : ''}" data-a="${a}" aria-label="${a}。${how(a)}">${pic(a)}<b${a.length > 5 ? ' class="long"' : ''}>${a}</b><small>${tag(a)}</small></button>`).join('') + (mode.kind === 'free' ? '<button class="beast more" data-more><b>ほかの<br>動物</b></button>' : '');
 }
 /** 名前を通すとき: いまのことばに手を出せる動物を7ひき。 */
 function refill() {
@@ -176,7 +176,8 @@ function press(name, from) {
   const word = words().at(-1);
   if (!after(name, word)) {
     tone(140, 0, 0.12, 'square', 0.05);
-    say(`${name}は、通りすぎました。「${word}」には、することがないようです`);
+    const lack = seeks(name).filter((c) => !word.includes(c));
+    say(lack.length && lack.length === seeks(name).length ? `「${word}」には${lack.map((c) => `「${c}」`).join('も')}がないので、${name}は通りすぎました` : `${name}は、通りすぎました。「${word}」には、することがないようです`);
     return shake(from);
   }
   const box = from.querySelector('svg').getBoundingClientRect();
@@ -189,7 +190,7 @@ function press(name, from) {
     save.met.push(name);
     keep();
   }
-  say(first ? `図鑑にのりました。${name}：${how(name)}` : `「${word}」が「${now}」になりました`);
+  say(`${why(name)}${first ? '図鑑にのりました' : `「${now}」になりました`}`);
   if (mode.kind === 'free') {
     page = 0;
     refill();
@@ -365,7 +366,7 @@ function list(at = chapterOf(firstOpen())) {
   sheet(`<h2 id="cardTitle">${CHAPTERS[at].name}<small>${at + 1} / ${CHAPTERS.length}</small></h2><div class="list">${CHAPTERS[at].stages.map((s, i) => `<button data-stage="${from + i}" class="${save.solved.includes(from + i) ? 'solved' : ''}">${s[0]}<small>${save.solved.includes(from + i) ? `→ ${s[1]}` : `${from + i + 1}`}</small></button>`).join('')}</div>${turn('list', at, CHAPTERS.length)}`);
 }
 function rules() {
-  sheet(`<h2 id="cardTitle">遊び方</h2><div class="rules"><div class="row">${pic('たぬき')}<p>「た」をぬく。<br>たわし → わし</p></div><div class="row">${pic('かに')}<p>「か」を「に」にする。<br>かかと → ににと</p></div><p>たぬき（た抜き）も、かに（か→に）も、名前のとおりのことをします。ほかの動物は？</p><p>順番に通して、下の黒いことばにすれば、できあがり。</p></div><button class="btn main" data-close>わかった</button>`);
+  sheet(`<h2 id="cardTitle">遊び方</h2><div class="rules"><p>動物の名前を、2つに切って読みます。</p>${[['しか', ['し', 'か'], '「し」が「か」に変わる', 'いし → いか'], ['うさぎ', ['う', 'さぎ'], '「う」が「さぎ」に変わる', 'うし → さぎし'], ['たぬき', ['た', 'ぬき'], '「た」をぬく', 'わたし → わし']].map(([a, cut, does, eg]) => `<div class="row">${pic(a)}<p><b class="cut"><i>${cut[0]}</i><i>${cut[1]}</i></b>${does}。<br><strong>${eg}</strong></p></div>`).join('')}<p>することは、いつも動物の下に書いてあります。順番に通して、下の黒いことばにすれば、できあがり。</p></div><button class="btn main" data-close>わかった</button>`);
 }
 $('sheet').addEventListener('click', (e) => {
   const b = e.target.closest('button');
@@ -394,7 +395,7 @@ function title() {
 function start(what) {
   open(what);
   if (save.rules) return;
-  save.rules = true;
+  save.rules = 2;
   keep();
   rules();
 }
@@ -408,6 +409,7 @@ function askName() {
 }
 $('goFree').addEventListener('click', askName);
 $('goBook').addEventListener('click', () => book());
+$('goHelp').addEventListener('click', rules);
 $('goList').addEventListener('click', () => list());
 $('book').addEventListener('click', () => book());
 $('home').addEventListener('click', title);

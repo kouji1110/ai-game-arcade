@@ -1,22 +1,22 @@
 /**
  * 動物の名前が、そのまま仕事になる。
  *  ふつうの動物: 名前の1字目を見つけると、名前ののこりに変える（かに は「か」を「に」に、うさぎ は「う」を「さぎ」に）。
- *  とくべつな動物: SPECIAL。map（字ごと）、each（字とその番号から）、all（ことば全体）のどれか。
+ *  とくべつな動物: SPECIAL。map（字ごと）、each（字とその番号から）、all（ことば全体）のどれか。tag は、名前の下に出す読みかた。
  */
 const SMALL = 'ぁぃぅぇぉっゃゅょゎ';
 const LARGE = 'あいうえおつやゆよわ';
 const SPECIAL = {
-  たぬき: { how: '「た」をぬく', map: { た: '' } },
-  にわとり: { how: '「に」と「わ」をとる', map: { に: '', わ: '' } },
-  ありくい: { how: '「あ」と「り」をくう', map: { あ: '', り: '' } },
-  しまうま: { how: '「し」は「ま」、「う」も「ま」', map: { し: 'ま', う: 'ま' } },
-  きつつき: { how: '「き」は「つ」、「つ」は「き」', map: { き: 'つ', つ: 'き' } },
-  かえる: { how: 'ひっくりかえる', all: (s) => [...s].reverse().map((c, i) => [c, s.length - 1 - i]) },
-  ぞう: { how: '字がふえる（増）', all: (s) => [...[...s].map((c, i) => [c, i]), [[...s].pop(), s.length - 1]] },
-  まむし: { how: '「ま」をむしする', map: { ま: '' } },
-  おおかみ: { how: '「っ」「ゃ」など、小さい字が大きくなる', each: (c) => LARGE[SMALL.indexOf(c)] ?? c },
-  てん: { how: 'はじめの字に、点（゛）をつける', each: (c, i) => (!i && /[か-とは-ほ]/.test(c) ? dots(c, '\u3099') : c) },
-  てんとうむし: { how: '点（゛や゜）などを、むしする', each: (c) => c.normalize('NFD')[0] },
+  たぬき: { tag: 'た抜き', how: '「た」をぬく', map: { た: '' } },
+  にわとり: { tag: 'に・わ取り', how: '「に」と「わ」をとる', map: { に: '', わ: '' } },
+  ありくい: { tag: 'あ・り食い', how: '「あ」と「り」をくう', map: { あ: '', り: '' } },
+  しまうま: { tag: 'し・う→ま', how: '「し」は「ま」、「う」も「ま」', map: { し: 'ま', う: 'ま' } },
+  きつつき: { tag: 'き⇄つ', how: '「き」は「つ」、「つ」は「き」', map: { き: 'つ', つ: 'き' } },
+  かえる: { tag: 'ひっくり返る', how: 'ひっくりかえる', all: (s) => [...s].reverse().map((c, i) => [c, s.length - 1 - i]) },
+  ぞう: { tag: '増', how: '字がふえる（増）', all: (s) => [...[...s].map((c, i) => [c, i]), [[...s].pop(), s.length - 1]] },
+  まむし: { tag: 'ま無視', how: '「ま」をむしする', map: { ま: '' } },
+  おおかみ: { tag: 'っ→つ', how: '「っ」「ゃ」など、小さい字が大きくなる', each: (c) => LARGE[SMALL.indexOf(c)] ?? c },
+  てん: { tag: '゛をつける', how: 'はじめの字に、点（゛）をつける', each: (c, i) => (!i && /[か-とは-ほ]/.test(c) ? dots(c, '\u3099') : c) },
+  てんとうむし: { tag: '点など無視', how: '点（゛や゜）などを、むしする', each: (c) => c.normalize('NFD')[0] },
 };
 /** 字に点をつける。つけられない字は、そのまま。 */
 const dots = (c, mark) => {
@@ -38,6 +38,12 @@ export const MAX_LEN = 9;
 export function how(name) {
   return SPECIAL[name]?.how ?? `「${name[0]}」を「${name.slice(1)}」にする`;
 }
+/** 名前の下に、いつも出す読みかた。しか は「し→か」、たぬき は「た抜き」。 */
+export const tag = (name) => SPECIAL[name]?.tag ?? `${name[0]}→${name.slice(1)}`;
+/** 名前を2つに切ると、わけになる。 */
+export const why = (name) => (SPECIAL[name] ? `${SPECIAL[name].how}。` : `「${name[0]}・${name.slice(1)}」だから、「${name[0]}」が「${name.slice(1)}」に。`);
+/** その動物がさがす字。ことば全体を見る動物は []。 */
+export const seeks = (name) => (SPECIAL[name] ? Object.keys(SPECIAL[name].map ?? {}) : [name[0]]);
 
 /** 1ぴき通ったあとの字。[字, 前の字の番号, 変わったか]。通っても何も起きないときは null。 */
 export function pass(name, word) {

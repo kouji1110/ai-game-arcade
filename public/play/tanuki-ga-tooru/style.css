@@ -72,6 +72,7 @@ button.spot { background: var(--card); }
 .beast svg { width: 100%; height: clamp(38px, 7.6vh, 76px); display: block; }
 .beast b { font-size: 14px; font-weight: 800; line-height: 1.15; white-space: nowrap; }
 .beast b.long { font-size: 13px; letter-spacing: -0.04em; margin: 0 -3px; }
+.beast small { font-size: 13px; font-weight: 800; line-height: 1.2; white-space: nowrap; padding: 1px 8px; border-radius: 99px; background: var(--face); }
 .beast.used { visibility: hidden; }
 .beast.tip { background: var(--hi); }
 .beast.more { align-content: center; background: var(--world-soft); font-size: 14px; }
@@ -105,10 +106,13 @@ button.leaf { width: 100%; }
 .list button { min-height: 48px; height: min(8.4vh, 64px); padding: 0 11px; white-space: nowrap; border-radius: 14px; background: var(--card); text-align: left; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; align-content: center; gap: 0 6px; line-height: 1.3; min-width: 0; }
 .list button.solved { background: var(--world-soft); }
 .list small { font-size: 13px; flex: none; margin-left: auto; }
-.rules { align-self: center; display: grid; gap: 20px; font-size: 19px; line-height: 1.6; font-weight: 700; }
+.rules { align-self: center; display: grid; gap: 16px; font-size: 17px; line-height: 1.6; font-weight: 700; }
 .rules p { word-break: auto-phrase; --ph: 1; }
 .rules .row { grid-template-columns: 96px 1fr; align-items: center; gap: 14px; }
 .rules svg { width: 96px; height: 96px; }
+.rules .cut { display: flex; gap: 4px; margin-bottom: 4px; }
+.rules .cut i { font-style: normal; font-weight: 900; font-size: 22px; line-height: 1; padding: 7px 9px; border-radius: 9px; background: var(--card); }
+.rules .cut i + i { background: var(--hi); }
 
 @media (min-aspect-ratio: 1/1) {
   #app { --spot: 100px; }
@@ -143,7 +147,9 @@ button.leaf { width: 100%; }
   .leaf.open svg { height: 34vh; }
   .leaf.open b { font-size: 24px; }
   .leaf.open span { font-size: 16px; }
-  .rules { font-size: 16px; gap: 8px; }
+  .rules { font-size: 14px; line-height: 1.4; gap: 6px; }
+  .rules .cut { display: inline-flex; margin: 0 8px 0 0; }
+  .rules .cut i { font-size: 16px; padding: 4px 7px; }
   .rules svg { width: 60px; height: 60px; }
   .list button { min-height: 44px; height: 44px; }
 }

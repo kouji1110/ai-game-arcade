@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ART, SAY } from '../public/play/tanuki-ga-tooru/animals.js';
-import { ANIMALS, GROUPS, after, build, dailyIndex, hiragana, pass, solve, touched } from '../public/play/tanuki-ga-tooru/logic.js';
+import { ANIMALS, GROUPS, after, build, dailyIndex, hiragana, pass, seeks, solve, tag, touched, why } from '../public/play/tanuki-ga-tooru/logic.js';
 import { CHAPTERS, DAILY, DAILY_SIZE } from '../public/play/tanuki-ga-tooru/stages.js';
 
 describe('動物が通ると', () => {
@@ -12,6 +12,19 @@ describe('動物が通ると', () => {
       ['てん', 'たいや', 'だいや'], ['てん', 'はいく', 'ばいく'], ['てんとうむし', 'ぱぱ', 'はは'], ['てんとうむし', 'ばっぐ', 'はっく'],
     ];
     for (const [animal, from, to] of table) expect(after(animal, from), animal).toBe(to);
+  });
+
+  it('says under every name how to read it', () => {
+    // A player could not see why しか turns し into か (the owner, 2026-12-23): the name is cut in two and read.
+    expect(tag('しか')).toBe('し→か');
+    expect(tag('うさぎ')).toBe('う→さぎ');
+    expect(tag('たぬき')).toBe('た抜き');
+    for (const a of ANIMALS) {
+      expect([...tag(a)].length, a).toBeLessThanOrEqual(6);
+      expect(why(a), a).toMatch(/。$/);
+      for (const c of seeks(a)) expect(a, `${a} ${c}`).toContain(c);
+    }
+    expect(why('しか')).toBe('「し・か」だから、「し」が「か」に。');
   });
 
   it('passes by when there is nothing to do, or nothing would be left', () => {
