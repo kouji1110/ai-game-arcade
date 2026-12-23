@@ -4,7 +4,8 @@ import { publishedArtworks } from './artworks';
 import { publishedGames, tagLabel } from './games';
 import { chaptersOf, lifeHues, plainLine, publishedPeople } from './lives';
 import { publishedMysteries } from './mysteries';
-import { artworkPath, gamePath, lifePath, mysteryPath, radioPath, storyPath, toolPath, tsuzukiPath, usoPath } from './paths';
+import { artworkPath, gamePath, hakoPath, lifePath, mysteryPath, radioPath, storyPath, toolPath, tsuzukiPath, usoPath } from './paths';
+import { BOX_TITLE, LETTERS, SENDERS } from './radio/box';
 import { PIECES } from './radio/town';
 import { scriptOf, whoSays } from './radio/schedule';
 import { EPISODES, SERIAL_TITLE, episodeScript, episodesOut } from './radio/serial';
@@ -49,6 +50,8 @@ export async function sagasuWorks(base: string): Promise<SagasuWork[]> {
     ...EPISODES.slice(0, episodesOut(Date.now() / 1000)).map((e, i): SagasuWork => ({
       k: 'ラジオ', t: `${SERIAL_TITLE} 第${i + 1}回「${e.name}」`, h: tsuzukiPath(base), l: episodeScript(i + 1).map((s) => line(whoSays(s).text)),
     })),
+    // The first letters of the long programme, not how its stories began.
+    { k: 'ラジオ', t: BOX_TITLE, h: hakoPath(base), l: LETTERS.slice(0, 30).flatMap((l) => l.lines.trim().split('\n').map((s) => line(`${s.startsWith('「') ? `${SENDERS[l.from].name}` : ''}${s.replace(/^[a-z]+:\s*/, '')}`))) },
     ...publishedArtworks(await getCollection('artworks')).map((a): SagasuWork => ({
       k: '絵', t: a.data.title, h: artworkPath(base, a.id), l: [a.data.description, ...a.data.note].map(line),
     })),

@@ -3,6 +3,7 @@
  * same moment hears the same words and the same tune. An hour is 30 slots of 2 minutes; each slot
  * is a corner that talks first and then plays a tune until the next slot begins.
  */
+import { BOX_TITLE, PARTS, boxPartAt, boxScript } from './box';
 import { CAST, recordedLength, type Actors, type Voice } from './cast';
 import { EYES_SHUT, LIVE_FROM, LIVE_SLOT, liveAt, liveLines, type Live } from './live';
 import { mulberry } from './rng';
@@ -30,7 +31,7 @@ export interface Tune {
   mood: Mood;
   seed: number;
 }
-export type SlotKind = Corner | 'weather' | 'road' | 'news' | 'live' | 'serial';
+export type SlotKind = Corner | 'weather' | 'road' | 'news' | 'live' | 'serial' | 'box';
 export interface Slot {
   /** Slots since 1970 in Japan time; also the seed of its tune. */
   n: number;
@@ -45,6 +46,8 @@ export interface Slot {
   live?: Live;
   /** The episode of つづきの電話, when this slot is one. */
   episode?: number;
+  /** The part of the long programme, when this slot is one. */
+  part?: number;
 }
 
 export const CORNERS: Record<SlotKind, string> = {
@@ -58,6 +61,7 @@ export const CORNERS: Record<SlotKind, string> = {
   news: 'この放送を作っているAIから',
   live: '部長の実況中継',
   serial: 'つづきの電話',
+  box: '長い番組',
 };
 
 /** What each of the hour's 30 slots holds. */
@@ -240,7 +244,8 @@ export function slotOf(n: number, news: readonly string[] = [], pieces: readonly
   const i = ((n % SLOTS_PER_HOUR) + SLOTS_PER_HOUR) % SLOTS_PER_HOUR;
   const mood = moodAt(hour);
   const plan = planOf(ymd).map((k, at) => (k === 'talk' && mood === 'night' && at !== TALK_AT_NIGHT ? 'night' : k));
-  const kind = plan[i];
+  const part = boxPartAt(ymd, hour, i);
+  const kind = part ? 'box' : plan[i];
   // How many slots of this kind have gone by, so that a pool is dealt right through.
   const before = (list: readonly SlotKind[]) => list.filter((x) => x === kind).length;
   const k = (day * 24 + hour) * before(plan) + before(plan.slice(0, i)) + day;
@@ -258,6 +263,9 @@ export function slotOf(n: number, news: readonly string[] = [], pieces: readonly
     episode = episodeOn(ymd);
     title = `${SERIAL_TITLE}（${episode}）`;
     texts = episodeScript(episode);
+  } else if (kind === 'box') {
+    title = `${BOX_TITLE}（${part}）`;
+    texts = boxScript(part);
   } else if (kind === 'news') {
     texts = newsLines(start, news);
   } else if (kind === 'road') {
@@ -274,7 +282,9 @@ export function slotOf(n: number, news: readonly string[] = [], pieces: readonly
   const rng = mulberry(n * 104729);
   const pick = <T,>(list: readonly T[]) => list[Math.floor(rng() * list.length)];
   const name = `${pick(TUNE_THINGS)}の${pick(TUNE_FORMS[mood])}`;
-  texts.push(pick(TUNE_CALLS), tuneWords(name));
+  const call = pick(TUNE_CALLS);
+  // The long programme only breathes between its parts.
+  if (!part) texts.push(call, tuneWords(name));
 
   const lines = layLines(texts);
   const last = lines[lines.length - 1];
@@ -289,6 +299,7 @@ export function slotOf(n: number, news: readonly string[] = [], pieces: readonly
     tune: { title: name, at, len: SLOT - GAP - at, mood, seed: n },
     ...(live && { live }),
     ...(episode && { episode }),
+    ...(part && { part }),
   };
 }
 
@@ -329,6 +340,7 @@ export function everyLine(): Pick<Line, 'voice' | 'text'>[] {
     ...PIECES.flatMap(scriptOf),
     ...liveLines(),
     ...EPISODES.flatMap((_, i) => episodeScript(i + 1)),
+    ...PARTS.flatMap((_, i) => boxScript(i + 1)),
     ...ROADS.flatMap((r) => split(r.lines).map((l) => `road: ${l}`)),
     LETTER_IN, ROAD_IN, ROAD_OUT, WEATHER_AGAIN, WEATHER_IN, WEATHER_OUT, ...NEWS_IN, NO_NEWS,
     ...hours.map(openingWords),

@@ -283,3 +283,44 @@
     font-size: var(--fs-xs);
   }
 }
+
+/* A phone on its side: the town is kept low enough that the stop button stays on the screen beside it. */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
+  .mk-stage {
+    grid-template-columns: minmax(0, 1fr) 220px;
+    gap: 16px;
+    margin-top: 12px;
+  }
+  .mk-map {
+    justify-self: center;
+    width: min(100%, calc((100svh - 80px) * 1.3));
+    scroll-margin-top: 68px;
+  }
+  .mk-side,
+  .mk-now {
+    display: block;
+  }
+  .mk-counts {
+    margin-top: 10px;
+  }
+  .mk-controls {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .mk-now {
+    min-height: 0;
+    margin-top: 10px;
+  }
+  .mk-close {
+    display: none;
+  }
+}
+
+/* Narrower than 720 the town is three pictures across and taller than wide. */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) and (max-width: 720px) {
+  .mk-map {
+    margin-inline: 0;
+    width: min(100%, calc((100svh - 80px) * 0.79));
+  }
+}

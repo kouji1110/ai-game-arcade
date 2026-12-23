@@ -170,10 +170,12 @@ export interface Cue {
   run: (when: number) => void;
 }
 
+export const tuneCues = (desk: Desk, tune: Pick<Slot['tune'], 'at' | 'len' | 'mood' | 'seed'>): Cue[] =>
+  writeTune(tune).map((n): Cue => ({ at: tune.at + n.at, run: (w) => play(desk, n, w) }));
+
 /** The tune and the time signal of a slot, in order. The voices are laid by Radio. */
 export function cuesOf(desk: Desk, slot: Slot): Cue[] {
-  const tune = writeTune(slot.tune).map((n): Cue => ({ at: slot.tune.at + n.at, run: (w) => play(desk, n, w) }));
-  return [...tune, ...knocks(desk, slot.lines), ...pips(desk, slot)].sort((a, b) => a.at - b.at);
+  return [...tuneCues(desk, slot.tune), ...knocks(desk, slot.lines), ...pips(desk, slot)].sort((a, b) => a.at - b.at);
 }
 
 const TICK = 400;

@@ -176,6 +176,11 @@ export function tsuzukiPath(base: string): string {
   return joinBase(base, 'radio/tsuzuki/');
 }
 
+/** The radio's long programme, fifty letters read from the top of the pile. */
+export function hakoPath(base: string): string {
+  return joinBase(base, 'radio/hako/');
+}
+
 /** 町の地図; with a place's element id, the place on it. */
 export function machiPath(base: string, id?: string): string {
   return joinBase(base, id ? `machi/#${id}` : 'machi/');

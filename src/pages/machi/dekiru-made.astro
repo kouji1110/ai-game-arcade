@@ -224,7 +224,12 @@ const tallest = Math.max(...runs.map((r) => r.built.length));
       timer = window.setTimeout(step, at ? 0 : 700);
     };
     play.addEventListener('click', () => (playing ? stop() : go()), { signal });
-    start.addEventListener('click', () => { go(); play.focus({ preventScroll: true }); }, { signal });
+    start.addEventListener('click', () => {
+      go();
+      play.focus({ preventScroll: true });
+      // On a phone held sideways, bring the whole town and its stop button into view.
+      if (window.matchMedia('(orientation: landscape) and (max-height: 500px)').matches) map.scrollIntoView({ block: 'start' });
+    }, { signal });
     range.addEventListener('input', () => {
       window.clearTimeout(timer);
       playing = false;

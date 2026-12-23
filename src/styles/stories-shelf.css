@@ -428,3 +428,7 @@
 .book.is-new .book-cap .new-chip {
   display: inline-flex;
 }
+
+.book-side .chip {
+  white-space: nowrap;
+}

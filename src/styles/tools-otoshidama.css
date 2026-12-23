@@ -532,3 +532,18 @@
     padding-left: 8px;
   }
 }
+
+/* 360px より細いと名前の欄が1文字も入らないので、学年は下の段に。 */
+@media (max-width: 380px) {
+  .od-kid {
+    grid-template-columns: 14px minmax(0, 1fr) 44px;
+  }
+  .od .od-kid select {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .od-kid .od-remove {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}

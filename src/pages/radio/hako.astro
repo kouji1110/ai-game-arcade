@@ -1,0 +1,242 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { radioPath } from '../../lib/paths';
+import { BOX_TITLE, LETTERS, PARTS, SENDERS, THREADS, letterDate, type SenderId } from '../../lib/radio/box';
+
+/** The radio's long programme: fifty letters read from the top of the pile, so every story runs backwards. */
+const base = import.meta.env.BASE_URL;
+const threads = THREADS.map((t) => ({ ...t, n: LETTERS.filter((l) => t.from.includes(l.from)).length }));
+const threadOf = (from: SenderId) => THREADS.find((t) => t.from.includes(from))?.id ?? '';
+const linesOf = (lines: string) =>
+  lines.trim().split('\n').map((l) => {
+    const m = /^([a-z]+):\s*(.*)$/.exec(l);
+    const text = m ? m[2] : l;
+    const own = text.startsWith('「') && m?.[1] !== 'hut' && m?.[1] !== 'desk';
+    return { text, own, who: own ? '' : m?.[1] === 'hut' ? '観測小屋' : '当直' };
+  });
+---
+
+<BaseLayout
+  title={`${BOX_TITLE}（となり町ラジオ）`}
+  description="ラジオ局の機械をのせていた箱から、おたよりが50通。上から読むので、クイズは答えが先、けんかは仲なおりが先。15分の、声と絵の番組です。"
+>
+  <article class="tsuzuki hako" data-hako>
+    <a class="back" href={radioPath(base)}>となり町ラジオ</a>
+    <header class="radio-head">
+      <h1>{BOX_TITLE}</h1>
+      <p>機械をのせていた箱から、おたよりが50通。新しいほうから読むので、どの話も、うしろから始まります。およそ15分。</p>
+    </header>
+    <noscript><p>声で聞くには JavaScript が必要です。おたよりは、下で読めます。</p></noscript>
+    <div class="radio-set">
+      <div class="radio-view"><canvas data-hako-canvas role="img" aria-label="放送局の机。箱の中のおたよりが、1通ずつへっていく"></canvas></div>
+      <div class="radio-say">
+        <p class="radio-corner"><span data-hako-no></span></p>
+        <p class="radio-line"><span class="radio-who" data-hako-who></span><span data-hako-words></span></p>
+        <div class="radio-keys">
+          <button type="button" class="btn btn-hi" data-hako-play>はじめから聞く</button>
+        </div>
+        <p class="radio-hint" data-hako-hint>音が出せないときも、文字で進みます。</p>
+      </div>
+    </div>
+    <nav class="tsu-days hako-parts" aria-label="どこから聞くか">
+      {PARTS.map((p, i) => (
+        <button type="button" data-hako-part={i + 1}><span class="num">{p.letters[0].no}–{p.letters[4].no}</span><small>通目</small></button>
+      ))}
+    </nav>
+
+    <section class="hako-all" aria-labelledby="hako-all-title">
+      <div class="sec-head"><h2 id="hako-all-title">おたより、50通</h2></div>
+      <p class="hako-lead">答えが書いてあるので、先に聞くのがおすすめです。古い順にならべると、話が前から読めます。</p>
+      <details class="hako-open" data-hako-open>
+        <summary>文字で読む・ならべかえる</summary>
+        <div class="hako-tools">
+          <div class="hako-order" role="group" aria-label="ならべる順">
+            <button type="button" data-hako-order="top" aria-pressed="true">箱の上から（新しい順）</button>
+            <button type="button" data-hako-order="old" aria-pressed="false">とどいた順（古い順）</button>
+          </div>
+          <div class="hako-who" role="group" aria-label="どの話">
+            <button type="button" data-hako-from="" aria-pressed="true">ぜんぶ</button>
+            {threads.map((w) => <button type="button" data-hako-from={w.id} aria-pressed="false">{w.name}<small>{w.n}</small></button>)}
+          </div>
+        </div>
+        <ol class="hako-list" data-hako-list>
+          {LETTERS.map((l) => (
+            <li data-no={l.no} data-from={threadOf(l.from)}>
+              <p class="hako-meta"><b class="num">{l.no}</b><span>{SENDERS[l.from].name}</span><time datetime={l.date}>{letterDate(l)}</time></p>
+              <div>{linesOf(l.lines).map((x) => (x.own ? <p>{x.text}</p> : <p class="hako-talk"><span class="sr-only">{x.who}: </span>{x.text}</p>))}</div>
+            </li>
+          ))}
+        </ol>
+      </details>
+    </section>
+    <p class="tsu-foot">ラジオでは、12月24日から、毎日12時20分と21時20分に流しています。話も声も絵もAI製です。声は VOICEVOX（剣崎雌雄・ナースロボ＿タイプＴ・冥鳴ひまり・離途・中部つるぎ・東北イタコ・東北ずん子・白上虎太郎・春日部つむぎ・中国うさぎ・麒ヶ島宗麟・WhiteCUL・雨晴はう・黒沢冴白・東北きりたん・四国めたん・雀松朱司）です。</p>
+  </article>
+</BaseLayout>
+
+<script>
+  import { setCaption } from '../../lib/film/player';
+  import { onPage } from '../../lib/page-life';
+  import { BOX_KEY, LETTERS, PARTS, boxName, boxScript } from '../../lib/radio/box';
+  import { boxMoment, drawBox } from '../../lib/radio/draw-box';
+  import { EpisodePlayer } from '../../lib/radio/episode';
+  import { layLines } from '../../lib/radio/schedule';
+  import { isKnock } from '../../lib/radio/serial';
+  import { radioNow } from '../../lib/radio/set';
+
+  onPage('hako', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-hako]');
+    const canvas = root?.querySelector<HTMLCanvasElement>('[data-hako-canvas]');
+    const ctx = canvas?.getContext('2d');
+    if (!root || !canvas || !ctx) return;
+    const $ = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-hako-${name}]`)!;
+    const play = $<HTMLButtonElement>('play');
+    const parts = [...root.querySelectorAll<HTMLButtonElement>('[data-hako-part]')];
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    let ac: AudioContext | undefined;
+    let player: EpisodePlayer | undefined;
+    let n = 1;
+    let busy = false;
+    let ended = false;
+    let shown = '';
+
+    const stored = () => {
+      try {
+        return Number(localStorage.getItem(BOX_KEY)) || 1;
+      } catch {
+        return 1;
+      }
+    };
+    const store = (part: number) => {
+      try {
+        localStorage.setItem(BOX_KEY, String(part));
+      } catch {
+        // Private windows: it opens at the top of the pile again.
+      }
+    };
+    const say = (who: string, words: string) => {
+      if (shown === who + words) return;
+      shown = who + words;
+      $('who').textContent = who;
+      setCaption($('words'), words);
+    };
+    const keys = () => {
+      play.textContent = player?.playing ? '止める' : ended ? 'もう一度、はじめから' : player && player.t > 0 ? '続きを聞く' : n > 1 ? `${PARTS[n - 1].letters[0].no}通目から聞く` : 'はじめから聞く';
+      parts.forEach((b, i) => (i + 1 === n ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+      $('hint').textContent = ended ? '下の「とどいた順」にならべかえると、話が前から読めます。' : '音が出せないときも、文字で進みます。';
+    };
+    const open = (part: number) => {
+      player?.close();
+      n = part;
+      ended = false;
+      const tune = { len: n === PARTS.length ? 24 : 9, mood: 'evening' as const, seed: 700 + n };
+      player = new EpisodePlayer(boxScript(n), ac, tune);
+      say('', n === 1 ? '箱の、いちばん上から。' : `${PARTS[n - 1].letters[0].no}通目から。`);
+      keys();
+    };
+    const start = async () => {
+      if (busy || !player) return;
+      busy = true;
+      play.textContent = '声を取りよせています';
+      const mine = player;
+      await mine.play();
+      busy = false;
+      if (signal.aborted) return mine.close();
+      store(n);
+      keys();
+    };
+    /** Inside a click: the one sound output for all ten parts. */
+    const wake = () => {
+      radioNow()?.stop();
+      if (ac) return void ac.resume();
+      try {
+        ac = new AudioContext();
+        void ac.resume();
+      } catch {
+        // No sound here: the words still run.
+      }
+    };
+    play.addEventListener('click', () => {
+      if (busy) return;
+      if (player?.playing) {
+        player.pause();
+        keys();
+        return;
+      }
+      const fresh = !ac;
+      wake();
+      if (ended) open(1);
+      else if (fresh) open(n);
+      void start();
+    });
+    parts.forEach((b, i) =>
+      b.addEventListener('click', () => {
+        if (busy) return;
+        wake();
+        open(i + 1);
+        void start();
+      }),
+    );
+
+    // The list: the pile's order or the calendar's, and one writer at a time.
+    const list = $('list');
+    const rows = [...list.children] as HTMLElement[];
+    const press = (all: NodeListOf<HTMLButtonElement>, on: HTMLButtonElement) => all.forEach((b) => b.setAttribute('aria-pressed', String(b === on)));
+    const orders = root.querySelectorAll<HTMLButtonElement>('[data-hako-order]');
+    const froms = root.querySelectorAll<HTMLButtonElement>('[data-hako-from]');
+    orders.forEach((b) =>
+      b.addEventListener('click', () => {
+        press(orders, b);
+        list.replaceChildren(...(b.dataset.hakoOrder === 'old' ? rows.toReversed() : rows));
+      }),
+    );
+    froms.forEach((b) =>
+      b.addEventListener('click', () => {
+        press(froms, b);
+        for (const li of rows) li.hidden = Boolean(b.dataset.hakoFrom) && li.dataset.from !== b.dataset.hakoFrom;
+      }),
+    );
+
+    let frame = 0;
+    let painted = 0;
+    const first = layLines(boxScript(1), 0.8);
+    const paint = (now: number) => {
+      frame = requestAnimationFrame(paint);
+      if (now - painted < (calm.matches && !player?.playing ? 2000 : 32)) return;
+      painted = now;
+      const t = player?.t ?? 0;
+      const lines = player?.lines ?? first;
+      const m = boxMoment(n, lines, ended ? 1e4 : t);
+      const line = lines.findLast((l) => t >= l.at);
+      if (line && player && !ended) say(isKnock(line.text) ? '戸のほうから' : boxName(line.voice), line.text);
+      const at = ended ? 'おしまい' : m.no ? `${m.no}通目 / ${LETTERS.length}通` : `おたより ${LETTERS.length}通`;
+      if ($('no').textContent !== at) $('no').textContent = at;
+      if (player?.playing && t >= player.length) {
+        if (n < PARTS.length) {
+          open(n + 1);
+          void start();
+        } else {
+          player.close();
+          ended = true;
+          store(1);
+          keys();
+        }
+      }
+      drawBox(ctx, canvas.width, canvas.height, now / 1000, player?.playing ? m : { ...m, voice: undefined }, calm.matches);
+    };
+    const watch = new ResizeObserver(() => {
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      canvas.width = Math.round(canvas.clientWidth * dpr);
+      canvas.height = Math.round(canvas.clientHeight * dpr);
+      painted = 0;
+    });
+    watch.observe(canvas);
+    signal.addEventListener('abort', () => {
+      cancelAnimationFrame(frame);
+      watch.disconnect();
+      player?.close();
+      void ac?.close();
+    });
+    open(Math.min(PARTS.length, Math.max(1, Math.floor(stored()))));
+    frame = requestAnimationFrame(paint);
+  });
+</script>

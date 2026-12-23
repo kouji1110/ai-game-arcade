@@ -24,6 +24,7 @@ const uso = new Map(publishedUso().map((u) => [u.slug, u]));
 // Cut from the pages themselves by scripts/nanpun-thumbs.mjs.
 const card = (name: string) => joinBase(base, `nanpun/${name}.jpg`);
 const PAGES: Record<string, { title: string; kind: string }> = {
+  'radio/hako': { title: '3年ぶんのおたより、ぜんぶ読みます', kind: 'ラジオ' },
   'machi/bus': { title: '3番バスに乗る', kind: '町の地図' },
   'machi/dekiru-made': { title: '町ができるまで', kind: '町の地図' },
   kane: { title: 'みんなでつく除夜の鐘', kind: '鐘をつく' },

@@ -260,3 +260,10 @@
     background: none;
   }
 }
+
+/* 表紙の横の細い列でも、題名の最後の1字だけが下に落ちないようにする。 */
+@media (max-width: 400px) {
+  .case-hero .case-hero-text h1 {
+    font-size: var(--fs-2xl);
+  }
+}

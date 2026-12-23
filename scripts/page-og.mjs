@@ -34,6 +34,7 @@ const all = [
   '/nanpun/',
   '/shinbun/',
   '/radio/tsuzuki/',
+  '/radio/hako/',
   '/log/',
   '/log/mistakes/',
   '/log/mae-ato/',

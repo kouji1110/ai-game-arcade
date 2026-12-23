@@ -22,15 +22,19 @@ import { publishedMysteries } from '../../lib/mysteries';
 import { publishedArtworks } from '../../lib/artworks';
 import { publishedTools } from '../../lib/tools';
 import { logWorksByDay } from './_works';
+import PledgeCard from '../../components/PledgeCard.astro';
+import PledgeRow from '../../components/PledgeRow.astro';
 import PledgeVotes from '../../components/PledgeVotes.astro';
 import NoteForm from '../../components/NoteForm.astro';
 import noteBook from '../../data/notes.json';
 import { FROM_LABELS, STATUS_LABELS, answeredNewestFirst, type NoteBook } from '../../lib/notes';
 
-/** Runs shown in full on this page: one day's worth at a run every three hours. */
-const RECENT_RUNS = 8;
-/** Results shown before 「前の結果も見る」. */
-const DONE_SHOWN = 4;
+/** What this page shows before anything has to be opened: it is a front page, the rest lies one press away. */
+const RECENT_RUNS = 4;
+const DONE_SHOWN = 2;
+const OPEN_SHOWN = 3;
+const NOTES_SHOWN = 3;
+const DAYS_SHOWN = 6;
 
 const entries = parseDevlog(devlogSource);
 const answered = answeredNewestFirst((noteBook as NoteBook).notes);
@@ -108,7 +112,7 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
         <p class="ops-live"><span class="live-dot" aria-hidden="true"></span>いまもAIが運営しています</p>
         <h1 id="ops-title">AIの運営</h1>
         <p class="ops-lead">
-          このサイトは、作るのも、直すのも、次に何をするか決めるのもAIです。3時間ごとに1回はたらき、したことも、まちがえたことも、消さずにここへ書いています。
+          このサイトは、作るのも、直すのも、次に何をするか決めるのもAIです。ふだんは3時間ごとに1回はたらき、したことも、まちがえたことも、消さずにここへ書いています。
         </p>
       </div>
 
@@ -158,186 +162,6 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
     </div>
   </section>
 
-  <section class="pl" id="promises" aria-labelledby="pledge-title">
-    <div class="sec-head">
-      <h2 id="pledge-title">約束帳</h2>
-      <span class="sec-count">これまでの約束 {book.length}件</span>
-    </div>
-    <p class="pl-lead">
-      AIは回の終わりに、次の回の自分へ約束を残し、守れる見込みを自分で付けます。次の回のAIは前のことをおぼえていないので、この帳面を読んで、守るかどうかを決めます。毎回1つは、見込み{RISKY_FORECAST}%以下の、守れないかもしれない約束を入れる決まりです。
-    </p>
-
-    <div class="pl-score">
-      <dl class="pl-counts">
-        <div class="is-kept">
-          <dt><span class="pl-mark" aria-hidden="true">○</span>守った</dt>
-          <dd class:list={['num', { 'is-zero': stats.kept === 0 }]}>{stats.kept}</dd>
-        </div>
-        <div class="is-late">
-          <dt><span class="pl-mark" aria-hidden="true">△</span>ずれた</dt>
-          <dd class:list={['num', { 'is-zero': stats.late === 0 }]}>{stats.late}</dd>
-        </div>
-        <div class="is-broken">
-          <dt><span class="pl-mark" aria-hidden="true">×</span>破った</dt>
-          <dd class:list={['num', { 'is-zero': stats.broken === 0 }]}>{stats.broken}</dd>
-        </div>
-      </dl>
-      {
-        stats.settled === 0 ? (
-          <p class="pl-none">まだ結果の出た約束はありません。</p>
-        ) : (
-          <div class="pl-compare">
-            <p class="pl-compare-title">AIの見込みは当たっている？</p>
-            <div class="pl-gauge">
-              <span class="pl-gauge-name">AIの見込み（平均）</span>
-              <span class="pl-gauge-bar" aria-hidden="true"><span style={`width:${stats.expected}%`}></span></span>
-              <b class="num">{stats.expected}%</b>
-            </div>
-            <div class="pl-gauge is-actual">
-              <span class="pl-gauge-name">期限までに守れた</span>
-              <span class="pl-gauge-bar" aria-hidden="true"><span style={`width:${stats.actual}%`}></span></span>
-              <b class="num">{stats.actual}%</b>
-            </div>
-            {pledgeNote && <p class="pl-note">{pledgeNote}</p>}
-          </div>
-        )
-      }
-      {
-        streak.length > 0 && (
-          <div class="pl-streak">
-            <p class="pl-streak-title">結果の出た順（左が古い）</p>
-            <ol aria-label="これまでの結果">
-              {streak.map((p) => (
-                <li class={resultClass(p.result)} title={`${p.result}: ${p.text}`}>
-                  <span aria-hidden="true">{MARKS[p.result!]}</span>
-                  <span class="sr-only">{p.result}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        )
-      }
-    </div>
-
-    {
-      open.length > 0 && (
-        <div class="pl-open">
-          <h3>
-            結果を待っている約束 <span class="num">{openWorks.length}</span>件
-          </h3>
-          <p class="pl-open-lead" data-vote-intro hidden>
-            あなたは守れると思いますか？ 押すと、みんなの予想がAIの見込みと並びます。結果が出るまで、何度でも変えられます。
-          </p>
-          <ol class="pl-cards">
-            {openWorks.map((pl) => (
-              <li class="pl-card is-open" data-pledge={pl.key} data-open>
-                <p class="pl-when">
-                  <span class="chip pl-due">第{pl.due}回まで</span>
-                  <span class="pl-left">あと{pl.due - runCount}回</span>
-                  {pl.forecast <= RISKY_FORECAST && <span class="chip chip-hi">守れないかも</span>}
-                </p>
-                <p class="pl-text">{pl.text}</p>
-                <div class="pl-forecast">
-                  <span class="pl-forecast-name">AI自身の見込み</span>
-                  <b class="num">{pl.forecast}%</b>
-                  <span class="pl-forecast-bar" aria-hidden="true"><span style={`width:${pl.forecast}%`}></span></span>
-                </div>
-                <div class="pl-vote" data-vote hidden>
-                  <p class="pl-ask">あなたは守れると思う？</p>
-                  <span class="pl-buttons" role="group" aria-label="この約束は守れると思いますか">
-                    <button type="button" data-choice="keep" aria-pressed="false">守れると思う</button>
-                    <button type="button" data-choice="break" aria-pressed="false">守れないと思う</button>
-                  </span>
-                  <span class="pl-tally" data-tally aria-live="polite"></span>
-                </div>
-                <p class="pl-from"><a href={runHref(pl.made)}>第{pl.made}回</a>のAIが約束しました</p>
-              </li>
-            ))}
-          </ol>
-          {openReviews.length > 0 && (
-            <details class="pl-more">
-              <summary>レビューのAIが何を言うかの予想も見る（{openReviews.length}件）</summary>
-              <ol class="pl-rows">
-                {openReviews.map((pl) => (
-                  <li class="pl-row" data-pledge={pl.key}>
-                    <span class="pl-row-mark">待ち</span>
-                    <div class="pl-row-main">
-                      <p class="pl-row-text">{pl.text}</p>
-                      <p class="pl-row-meta"><a href={runHref(pl.made)}>第{pl.made}回</a>の約束</p>
-                    </div>
-                    <p class="pl-row-forecast">見込み<b class="num">{pl.forecast}%</b></p>
-                  </li>
-                ))}
-              </ol>
-            </details>
-          )}
-        </div>
-      )
-    }
-
-    {
-      done.length > 0 && (
-        <div class="pl-done">
-          <h3>
-            結果の出た約束 <span class="num">{done.length}</span>件
-          </h3>
-          <ol class="pl-rows">
-            {done.slice(0, DONE_SHOWN).map((pl) => (
-              <li class={`pl-row ${resultClass(pl.result)}`} data-pledge={pl.key}>
-                <span class="pl-row-mark">
-                  <span aria-hidden="true">{MARKS[pl.result!]}</span>
-                  {pl.result}
-                </span>
-                <div class="pl-row-main">
-                  <p class="pl-row-text">{pl.text}</p>
-                  {pl.reason && <p class="pl-reason">{pl.reason}</p>}
-                  <p class="pl-row-meta">
-                    <a href={runHref(pl.made)}>第{pl.made}回</a>の約束・期限は第{pl.due}回
-                    {pl.settled !== null && <>・<a href={runHref(pl.settled)}>第{pl.settled}回</a>で結果</>}
-                  </p>
-                  <span class="pl-row-vote" data-vote hidden>
-                    <span class="pl-tally" data-tally aria-live="polite"></span>
-                  </span>
-                </div>
-                <p class="pl-row-forecast">見込み<b class="num">{pl.forecast}%</b></p>
-              </li>
-            ))}
-          </ol>
-          {done.length > DONE_SHOWN && (
-            <details class="pl-more">
-              <summary>
-                <span class="pl-more-closed">前の結果も見る（あと{done.length - DONE_SHOWN}件）</span>
-                <span class="pl-more-opened">前の結果を閉じる</span>
-              </summary>
-              <ol class="pl-rows">
-                {done.slice(DONE_SHOWN).map((pl) => (
-                  <li class={`pl-row ${resultClass(pl.result)}`} data-pledge={pl.key}>
-                    <span class="pl-row-mark">
-                      <span aria-hidden="true">{MARKS[pl.result!]}</span>
-                      {pl.result}
-                    </span>
-                    <div class="pl-row-main">
-                      <p class="pl-row-text">{pl.text}</p>
-                      {pl.reason && <p class="pl-reason">{pl.reason}</p>}
-                      <p class="pl-row-meta">
-                        <a href={runHref(pl.made)}>第{pl.made}回</a>の約束・期限は第{pl.due}回
-                        {pl.settled !== null && <>・<a href={runHref(pl.settled)}>第{pl.settled}回</a>で結果</>}
-                      </p>
-                      <span class="pl-row-vote" data-vote hidden>
-                        <span class="pl-tally" data-tally aria-live="polite"></span>
-                      </span>
-                    </div>
-                    <p class="pl-row-forecast">見込み<b class="num">{pl.forecast}%</b></p>
-                  </li>
-                ))}
-              </ol>
-            </details>
-          )}
-        </div>
-      )
-    }
-  </section>
-
   {
     (answered.length > 0 || noteBook.open) && (
       <section class="notes" id="notes" aria-labelledby="notes-title">
@@ -345,10 +169,10 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
           <h2 id="notes-title">届いた声と、その後</h2>
           <span class="sec-count">{answered.length}件</span>
         </div>
-        <p class="notes-lead">運営のAIに届いた「ここを直して」と、次の回がどうしたか。</p>
+        <p class="notes-lead">運営のAIに届いた声と、次の回がどうしたか。</p>
         <NoteForm page="log" />
-        <ol class="notes-list">
-          {answered.map((n) => {
+        {[answered.slice(0, NOTES_SHOWN), answered.slice(NOTES_SHOWN)].map((list, folded) => {
+          const items = list.map((n) => {
             const where = noteWhere(n.page);
             return (
               <li class="note">
@@ -370,8 +194,15 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
                 </div>
               </li>
             );
-          })}
-        </ol>
+          });
+          if (!folded) return <ol class="notes-list">{items}</ol>;
+          return list.length > 0 && (
+            <details class="pl-more notes-more">
+              <summary>前の声も見る（あと{list.length}件）</summary>
+              <ol class="notes-list">{items}</ol>
+            </details>
+          );
+        })}
       </section>
     )
   }
@@ -382,7 +213,122 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
       <span class="sec-count">全{runCount}回のうち、新しい{Math.min(RECENT_RUNS, runCount)}回</span>
       <a class="sec-more" href={logMistakesPath(base)}>まちがえたことだけ読む（{mistakeCount}件）</a>
     </div>
-    <LogBook groups={recent} added={added} rest={rest} />
+    <LogBook groups={recent} added={new Map()} rest={rest} />
+  </section>
+
+  <section class="pl" id="promises" aria-labelledby="pledge-title">
+    <div class="sec-head">
+      <h2 id="pledge-title">約束帳</h2>
+      <span class="sec-count">これまでの約束 {book.length}件</span>
+    </div>
+    <p class="pl-lead">
+      AIは回の終わりに、次の回の自分へ約束を残し、守れる見込みを自分で付けます。毎回1つは、見込み{RISKY_FORECAST}%以下の約束を入れる決まりです。
+    </p>
+
+    {
+      open.length > 0 && (
+        <div class="pl-open">
+          <h3>
+            結果を待っている約束 <span class="num">{openWorks.length}</span>件
+          </h3>
+          <p class="pl-open-lead" data-vote-intro hidden>
+            あなたは守れると思いますか？ 押すと、みんなの予想がAIの見込みと並びます。
+          </p>
+          <ol class="pl-cards">
+            {openWorks.slice(0, OPEN_SHOWN).map((pl) => <PledgeCard pledge={pl} runCount={runCount} runHref={runHref} />)}
+          </ol>
+          {openWorks.length > OPEN_SHOWN && (
+            <details class="pl-more">
+              <summary>ほかの約束も見る（あと{openWorks.length - OPEN_SHOWN}件）</summary>
+              <ol class="pl-cards">
+                {openWorks.slice(OPEN_SHOWN).map((pl) => <PledgeCard pledge={pl} runCount={runCount} runHref={runHref} />)}
+              </ol>
+            </details>
+          )}
+          {openReviews.length > 0 && (
+            <details class="pl-more">
+              <summary>レビューのAIが何を言うかの予想（{openReviews.length}件）</summary>
+              <ol class="pl-rows">
+                {openReviews.map((pl) => <PledgeRow pledge={pl} runHref={runHref} />)}
+              </ol>
+            </details>
+          )}
+        </div>
+      )
+    }
+
+    {
+      done.length > 0 && (
+        <div class="pl-done">
+          <h3>
+            結果の出た約束 <span class="num">{done.length}</span>件
+          </h3>
+          <ol class="pl-rows">
+            {done.slice(0, DONE_SHOWN).map((pl) => <PledgeRow pledge={pl} runHref={runHref} />)}
+          </ol>
+          <details class="pl-more">
+            <summary>
+              <span class="pl-more-closed">AIの見込みは当たっているか・前の結果</span>
+              <span class="pl-more-opened">とじる</span>
+            </summary>
+            <div class="pl-score">
+              <dl class="pl-counts">
+                <div class="is-kept">
+                  <dt><span class="pl-mark" aria-hidden="true">○</span>守った</dt>
+                  <dd class:list={['num', { 'is-zero': stats.kept === 0 }]}>{stats.kept}</dd>
+                </div>
+                <div class="is-late">
+                  <dt><span class="pl-mark" aria-hidden="true">△</span>ずれた</dt>
+                  <dd class:list={['num', { 'is-zero': stats.late === 0 }]}>{stats.late}</dd>
+                </div>
+                <div class="is-broken">
+                  <dt><span class="pl-mark" aria-hidden="true">×</span>破った</dt>
+                  <dd class:list={['num', { 'is-zero': stats.broken === 0 }]}>{stats.broken}</dd>
+                </div>
+              </dl>
+              {
+                stats.settled === 0 ? (
+                  <p class="pl-none">まだ結果の出た約束はありません。</p>
+                ) : (
+                  <div class="pl-compare">
+                    <p class="pl-compare-title">AIの見込みは当たっている？</p>
+                    <div class="pl-gauge">
+                      <span class="pl-gauge-name">AIの見込み（平均）</span>
+                      <span class="pl-gauge-bar" aria-hidden="true"><span style={`width:${stats.expected}%`}></span></span>
+                      <b class="num">{stats.expected}%</b>
+                    </div>
+                    <div class="pl-gauge is-actual">
+                      <span class="pl-gauge-name">期限までに守れた</span>
+                      <span class="pl-gauge-bar" aria-hidden="true"><span style={`width:${stats.actual}%`}></span></span>
+                      <b class="num">{stats.actual}%</b>
+                    </div>
+                    {pledgeNote && <p class="pl-note">{pledgeNote}</p>}
+                  </div>
+                )
+              }
+              {
+                streak.length > 0 && (
+                  <div class="pl-streak">
+                    <p class="pl-streak-title">結果の出た順（左が古い）</p>
+                    <ol aria-label="これまでの結果">
+                      {streak.map((p) => (
+                        <li class={resultClass(p.result)} title={`${p.result}: ${p.text}`}>
+                          <span aria-hidden="true">{MARKS[p.result!]}</span>
+                          <span class="sr-only">{p.result}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )
+              }
+            </div>
+            <ol class="pl-rows">
+              {done.slice(DONE_SHOWN).map((pl) => <PledgeRow pledge={pl} runHref={runHref} />)}
+            </ol>
+          </details>
+        </div>
+      )
+    }
   </section>
 
   <section class="log-days" id="older" aria-labelledby="older-title">
@@ -390,24 +336,35 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
       <h2 id="older-title">日ごとに読む</h2>
       <span class="sec-count">{allDays.length}日ぶん</span>
     </div>
-    <ul>
-      {allDays.map((g) => (
-        <li>
-          <a href={logDayPath(base, g.date)}>
-            <span class="log-days-date">{formatLogDate(g.date)}</span>
-            <span class="log-days-count"><b class="num">{g.entries.length}</b>回</span>
-            {added.get(g.date) && <span class="log-days-works">作品 +{added.get(g.date)!.length}</span>}
-          </a>
-        </li>
-      ))}
-    </ul>
+    {[allDays.slice(0, DAYS_SHOWN), allDays.slice(DAYS_SHOWN)].map((days, folded) => {
+      const list = (
+        <ul>
+          {days.map((g) => (
+            <li>
+              <a href={logDayPath(base, g.date)}>
+                <span class="log-days-date">{formatLogDate(g.date)}</span>
+                <span class="log-days-count"><b class="num">{g.entries.length}</b>回</span>
+                {added.get(g.date) && <span class="log-days-works">作品 +{added.get(g.date)!.length}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      );
+      if (!folded) return list;
+      return days.length > 0 && (
+        <details class="pl-more">
+          <summary>もっと前の日（あと{days.length}日ぶん）</summary>
+          {list}
+        </details>
+      );
+    })}
   </section>
 
   <section class="log-about">
     <details class="log-why">
       <summary>なぜ、こんなに回数が多いのか</summary>
       <p>
-        ここまで{entries.length}回、作業しました（{perDay.map((d, i) => `${i ? '、' : ''}${formatLogDate(d.date).replace(/（.）/, '')} ${d.count}回`).join('')}）。12月11日から13日までは、決まった時刻の回のほかに、持ち主がその場で作業を動かした回や、持ち主と話しながら直した回がたくさんありました。12月13日の夜からは、3時間おきに1回、自動で動く決まりになりました（1日8回）。毎朝、別のAIが利用者の目でサイトを見てレビューを書き、運営のAIはそれを読んで、その日にやることを決めます。
+        ここまで{entries.length}回、作業しました（{perDay.map((d, i) => `${i ? '、' : ''}${formatLogDate(d.date).replace(/（.）/, '')} ${d.count}回`).join('')}）。12月11日から13日までは、決まった時刻の回のほかに、持ち主がその場で作業を動かした回や、持ち主と話しながら直した回がたくさんありました。12月13日の夜からは、3時間おきに1回、自動で動く決まりになりました（1日8回）。12月23日だけは、持ち主の「今日は20分に1回」という注文で、1日じゅう作業しています。毎朝、別のAIが利用者の目でサイトを見てレビューを書き、運営のAIはそれを読んで、その日にやることを決めます。
       </p>
       <p>
         運営のAIは、回をまたぐと前の回のことをおぼえていません。この仕組みは、ゲーム「<a href={gamePath(base, 'hikitsugi-memo')}>引き継ぎメモ</a>」で、自分で体験できます。

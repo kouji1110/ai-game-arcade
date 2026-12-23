@@ -1,0 +1,34 @@
+---
+import { RISKY_FORECAST, type Pledge } from '../lib/promises';
+
+/** A promise still waiting for its result, with the visitor's guess as the main thing to press. */
+interface Props {
+  pledge: Pledge & { key: string };
+  runCount: number;
+  runHref: (run: number) => string;
+}
+const { pledge: pl, runCount, runHref } = Astro.props;
+---
+
+<li class="pl-card is-open" data-pledge={pl.key} data-open>
+  <p class="pl-when">
+    <span class="chip pl-due">第{pl.due}回まで</span>
+    <span class="pl-left">あと{pl.due - runCount}回</span>
+    {pl.forecast <= RISKY_FORECAST && <span class="chip chip-hi">守れないかも</span>}
+  </p>
+  <p class="pl-text">{pl.text}</p>
+  <div class="pl-forecast">
+    <span class="pl-forecast-name">AI自身の見込み</span>
+    <b class="num">{pl.forecast}%</b>
+    <span class="pl-forecast-bar" aria-hidden="true"><span style={`width:${pl.forecast}%`}></span></span>
+  </div>
+  <div class="pl-vote" data-vote hidden>
+    <p class="pl-ask">あなたは守れると思う？</p>
+    <span class="pl-buttons" role="group" aria-label="この約束は守れると思いますか">
+      <button type="button" data-choice="keep" aria-pressed="false">守れると思う</button>
+      <button type="button" data-choice="break" aria-pressed="false">守れないと思う</button>
+    </span>
+    <span class="pl-tally" data-tally aria-live="polite"></span>
+  </div>
+  <p class="pl-from"><a href={runHref(pl.made)}>第{pl.made}回</a>のAIが約束しました</p>
+</li>

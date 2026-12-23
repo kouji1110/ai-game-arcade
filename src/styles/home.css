@@ -625,3 +625,16 @@
 .you-last[hidden] {
   display: none;
 }
+
+/* 3つ・4つと数の決まった並びは、途中の幅で1つだけ下にこぼれないようにする */
+@media (min-width: 761px) {
+  #games .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 641px) {
+  [aria-labelledby='home-art-title'] .gallery-wall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -21,6 +21,7 @@
   border-radius: var(--r-pill);
   background: var(--surface);
   color: var(--text);
+  white-space: nowrap;
   font: inherit;
   font-size: var(--fs-sm);
   font-weight: 700;
@@ -144,6 +145,8 @@ div.machi-dusk {
 .machi-name {
   position: absolute;
   top: calc(100% - 42px);
+  /* Without this the name may only use half of its link, and breaks every four or five letters. */
+  width: max-content;
   max-width: 100%;
   padding: 4px 9px;
   border-radius: 10px;
@@ -433,4 +436,25 @@ div.machi-dusk {
     top: 16px;
     font-size: var(--fs-sm);
   }
+}
+
+@media (max-width: 400px) {
+  .machi-kinds button {
+    min-width: 44px;
+    padding: 0 12px;
+  }
+  .machi-name {
+    /* Houses stand about 26vw apart: wider names would cover the neighbour's. */
+    max-width: min(92px, 26vw);
+    padding: 3px 6px;
+    font-size: var(--fs-xs);
+  }
+  .machi-tile li a {
+    width: 100px;
+  }
+}
+
+.machi-link-text strong {
+  text-wrap: balance;
+  word-break: auto-phrase;
 }

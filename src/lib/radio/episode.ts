@@ -1,9 +1,9 @@
 import { lineKey, recordedLength } from './cast';
 import { layLines, type Line } from './schedule';
-import { episodeScript } from './serial';
-import { knocks, setDesk, type Desk } from './sound';
+import { knocks, setDesk, tuneCues, type Desk } from './sound';
+import type { Mood } from './town';
 
-/** Plays one episode of つづきの電話 on its own page, from the start, whenever somebody asks for it. */
+/** Plays one script (an episode of つづきの電話, a part of the long programme) on its own page, whenever somebody asks for it. */
 export class EpisodePlayer {
   readonly lines: Line[];
   readonly length: number;
@@ -14,11 +14,21 @@ export class EpisodePlayer {
   private zero = 0;
   private stoppedAt = 0;
   private closed = false;
+  private out: GainNode | undefined;
 
-  constructor(readonly n: number) {
-    this.lines = layLines(episodeScript(n), 0.8);
+  /**
+   * `shared` is a sound output the page keeps, so that one script can follow another without a new
+   * click (iPhones ask for one otherwise). `tune` is played after the last word.
+   */
+  constructor(script: readonly string[], private shared?: AudioContext, private tune?: { len: number; mood: Mood; seed: number }) {
+    this.lines = layLines(script, 0.8);
     const last = this.lines[this.lines.length - 1];
-    this.length = last.at + last.len + 0.6;
+    this.length = last.at + last.len + 0.6 + (tune?.len ?? 0);
+  }
+
+  /** When the words are over and only the tune is left. */
+  get wordsEnd(): number {
+    return this.length - (this.tune?.len ?? 0);
   }
 
   /** Seconds into the episode. */
@@ -38,15 +48,20 @@ export class EpisodePlayer {
     }
     let ac: AudioContext | undefined;
     try {
-      ac = new AudioContext();
+      ac = this.shared ?? new AudioContext();
       void ac.resume();
     } catch {
       // No sound here: the words still run.
     }
     const clips = ac ? await this.fetchAll(ac) : [];
-    if (this.closed) return void ac?.close();
+    if (this.closed) {
+      if (!this.shared) void ac?.close();
+      return;
+    }
     if (ac) {
-      const desk = setDesk(ac, ac.destination);
+      this.out = ac.createGain();
+      this.out.connect(ac.destination);
+      const desk = setDesk(ac, this.out);
       this.ac = ac;
       this.zero = ac.currentTime + 0.1 - this.stoppedAt;
       this.lay(desk, clips);
@@ -65,7 +80,8 @@ export class EpisodePlayer {
   close(): void {
     this.closed = true;
     this.playing = false;
-    void this.ac?.close();
+    this.out?.disconnect();
+    if (!this.shared) void this.ac?.close();
     this.ac = undefined;
   }
 
@@ -93,5 +109,6 @@ export class EpisodePlayer {
       src.start(this.zero + l.at);
     });
     for (const cue of knocks(desk, this.lines)) cue.run(this.zero + cue.at);
+    if (this.tune) for (const cue of tuneCues(desk, { ...this.tune, at: this.wordsEnd })) cue.run(this.zero + cue.at);
   }
 }

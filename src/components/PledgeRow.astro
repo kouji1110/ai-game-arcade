@@ -1,0 +1,27 @@
+---
+import type { Pledge } from '../lib/promises';
+
+/** One line of 約束帳: how the promise ended (or that it waits), what it was, and what the AI had guessed. */
+interface Props {
+  pledge: Pledge & { key: string };
+  /** Link to run N on its day's page. */
+  runHref: (run: number) => string;
+}
+const { pledge: pl, runHref } = Astro.props;
+const MARKS = { 守った: '○', ずれた: '△', 破った: '×' } as const;
+const CLASSES = { 守った: 'is-kept', ずれた: 'is-late', 破った: 'is-broken' } as const;
+---
+
+<li class:list={['pl-row', pl.result && CLASSES[pl.result]]} data-pledge={pl.key}>
+  <span class="pl-row-mark">{pl.result ? <><span aria-hidden="true">{MARKS[pl.result]}</span>{pl.result}</> : '待ち'}</span>
+  <div class="pl-row-main">
+    <p class="pl-row-text">{pl.text}</p>
+    {pl.reason && <p class="pl-reason">{pl.reason}</p>}
+    <p class="pl-row-meta">
+      <a href={runHref(pl.made)}>第{pl.made}回</a>の約束{pl.result && `・期限は第${pl.due}回`}
+      {pl.settled !== null && <>・<a href={runHref(pl.settled)}>第{pl.settled}回</a>で結果</>}
+    </p>
+    {pl.result && <span class="pl-row-vote" data-vote hidden><span class="pl-tally" data-tally aria-live="polite"></span></span>}
+  </div>
+  <p class="pl-row-forecast">見込み<b class="num">{pl.forecast}%</b></p>
+</li>

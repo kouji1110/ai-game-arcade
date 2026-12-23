@@ -17,6 +17,7 @@ const base = import.meta.env.BASE_URL;
   import { setCaption } from '../lib/film/player';
   import { onPage } from '../lib/page-life';
   import { jst, slotNumber, slotOf } from '../lib/radio/schedule';
+  import { BOX_TITLE } from '../lib/radio/box';
   import { SERIAL_TITLE, episodeOn } from '../lib/radio/serial';
 
   onPage('radio-link', () => {
@@ -28,5 +29,6 @@ const base = import.meta.env.BASE_URL;
     if (now.title !== now.corner) setCaption(link.querySelector<HTMLElement>('[data-radio-link-line]')!, `いまの話は「${now.title}」`);
     const today = episodeOn(jst(Date.now() / 1000).ymd);
     if (today) link.querySelector('[data-radio-link-more]')!.textContent = `毎時48分は、10日間の電話の話「${SERIAL_TITLE}」。きょうは第${today}回。`;
+    else link.querySelector('[data-radio-link-more]')!.textContent = `いつでも聞ける15分の番組「${BOX_TITLE}」もあります。`;
   });
 </script>

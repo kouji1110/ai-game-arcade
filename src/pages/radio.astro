@@ -2,7 +2,8 @@
 import devlogSource from '../../docs/devlog.md?raw';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { parseDevlog } from '../lib/devlog';
-import { storiesPath, tsuzukiPath } from '../lib/paths';
+import { hakoPath, storiesPath, tsuzukiPath } from '../lib/paths';
+import { BOX_TITLE } from '../lib/radio/box';
 import { CREDITS } from '../lib/radio/cast';
 import { SLOTS_PER_HOUR } from '../lib/radio/schedule';
 
@@ -45,6 +46,14 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       <span data-radio-kame>だれかが見ているあいだは動かないカメを、みんなで目をつぶって応援します。</span>
     </p>
 
+    <div class="radio-serial">
+      <p>
+        <strong>長い番組「{BOX_TITLE}」</strong>
+        <span data-radio-long>50通を、新しいほうから。どの話も、うしろから始まります。あすから毎日、12時20分と21時20分に放送します。ここからなら、いつでも聞けます。</span>
+      </p>
+      <a class="btn" href={hakoPath(base)}>いま聞く</a>
+    </div>
+
     <div class="radio-serial" data-radio-serial hidden>
       <p>
         <strong data-radio-serial-name>つづきの電話「上の階がうるさい」</strong>
@@ -82,6 +91,8 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
   import { setCaption } from '../lib/film/player';
   import { onPage } from '../lib/page-life';
   import { drawTown } from '../lib/radio/draw';
+  import { BOX_FROM } from '../lib/radio/box';
+  import { boxMoment, drawBox } from '../lib/radio/draw-box';
   import { drawLive } from '../lib/radio/draw-live';
   import { drawSerial } from '../lib/radio/draw-serial';
   import { EYES_SHUT, LAP, LIVE_FROM, cmWords, nextLive, walkedBy } from '../lib/radio/live';
@@ -161,6 +172,10 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       const kame = kameWords(sec);
       if ($('kame').textContent !== kame) $('kame').textContent = kame;
       const { ymd } = jst(sec);
+      if (ymd >= BOX_FROM && !$('long').dataset.on) {
+        $('long').dataset.on = '1';
+        $('long').textContent = $('long').textContent!.replace('あすから毎日', '毎日');
+      }
       const today = episodeOn(ymd);
       $('serial-name').textContent = `${today ? '毎時48分は、' : ''}つづきの電話「${SERIAL_TITLE}」`;
       const story = today ? `きょうは第${today}回。1日1回、1分ほど、${EPISODES.length}回で終わります。` : ymd < SERIAL_FROM ? 'あすの0時から、1日1回、10日で終わる話です。' : '全10回、ぜんぶ聞けます。';
@@ -201,7 +216,8 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
         const said = slot.lines.findLastIndex((l) => t >= l.at);
         const line = slot.lines[said];
         drawSerial(ctx, canvas.width, canvas.height, clock(), { n: slot.episode, said, since: line ? t - line.at : 9, ...(line && t < line.at + line.len && { voice: line.voice }) }, calm.matches);
-      } else drawTown(ctx, canvas.width, canvas.height, clock(), slot, radio.playing, calm.matches);
+      } else if (slot.part && clock() - slot.start < SLOT - 2) drawBox(ctx, canvas.width, canvas.height, clock(), boxMoment(slot.part, slot.lines, clock() - slot.start), calm.matches);
+      else drawTown(ctx, canvas.width, canvas.height, clock(), slot, radio.playing, calm.matches);
     };
     const fit = () => {
       const dpr = Math.min(2, devicePixelRatio || 1);

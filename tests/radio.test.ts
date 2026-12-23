@@ -28,7 +28,7 @@ describe('となり町ラジオ: the programme', () => {
 
   it('leaves every slot room for its words and a tune, all day long', () => {
     for (const slot of DAY) {
-      expect(slot.tune.len, `${slot.title}: too many words`).toBeGreaterThan(slot.live ? 30 : 40);
+      expect(slot.tune.len, `${slot.title}: too many words`).toBeGreaterThan(slot.part ? 8 : slot.live ? 30 : 40);
       slot.lines.forEach((l, i) => i && expect(l.at).toBeGreaterThanOrEqual(slot.lines[i - 1].at + slot.lines[i - 1].len));
       expect(slot.tune.at + slot.tune.len).toBeLessThan(SLOT);
     }

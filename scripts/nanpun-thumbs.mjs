@@ -14,6 +14,7 @@ mkdirSync(out, { recursive: true });
 const SHOTS = {
   'machi-bus': ['/machi/bus/?at=2026-12-24T12:03', '.bus-stage', 0.5, 1],
   'machi-dekiru-made': ['/machi/?at=2026-12-24T12:00', '.machi-map', 0.12, 0.1, 0.32],
+  'radio-hako': ['/radio/?at=2026-12-24T12:27', '[data-radio-town]', 0.5, 0.35],
   kane: ['/kane/', '.kn-pic', 0.95, 0.5],
   shinbun: ['/shinbun/?at=2026-12-23T09:00', '[data-np-pic]', 0.5, 0.5],
   'live-bucho': ['/radio/?at=2026-12-24T12:18', '[data-radio-town]', 0.5, 0.5],

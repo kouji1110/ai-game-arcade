@@ -114,7 +114,7 @@ const days = EPISODES.map((_, i) => jst(opensAt(i + 1)));
     const open = (i: number) => {
       player?.close();
       n = i;
-      player = i ? new EpisodePlayer(i) : undefined;
+      player = i ? new EpisodePlayer(episodeScript(i)) : undefined;
       ended = false;
       buttons.forEach((b, k) => (k + 1 === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
       $('no').textContent = i ? `第${i}回　${EPISODES[i - 1].name}` : 'まもなく';

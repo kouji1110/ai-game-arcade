@@ -1,3 +1,4 @@
+import { boxName } from './box';
 import type { Voice } from './cast';
 import type { SlotKind } from './schedule';
 
@@ -8,6 +9,7 @@ const IN_SERIAL: Partial<Record<Voice, string>> = { kohaku: '下の階の人', m
 
 /** The name shown over a caption. */
 export function nameOf(voice: Voice, kind: SlotKind): string {
+  if (kind === 'box') return boxName(voice);
   if (kind === 'serial') return IN_SERIAL[voice] ?? WHO[voice] ?? '電話のむこう';
   // 元・部長 is a commentator only in the broadcast and at night; otherwise he is one of the callers.
   if (voice === 'akashi' && kind !== 'live' && kind !== 'night') return kind === 'call' ? '電話のむこう' : 'おたより';

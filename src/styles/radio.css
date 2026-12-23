@@ -375,3 +375,20 @@
     flex: 1 1 auto;
   }
 }
+
+/* A phone on its side: the picture and the button in one look. */
+@media (max-height: 500px) {
+  .radio-view {
+    min-height: 250px;
+  }
+
+  .radio-say {
+    gap: 8px;
+    padding: 16px 20px;
+  }
+
+  .radio-line {
+    min-height: 5em;
+    font-size: var(--fs-lg);
+  }
+}
