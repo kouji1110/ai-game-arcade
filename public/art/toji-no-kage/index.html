@@ -51,20 +51,56 @@
     const at = (g, m, x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = g[j * (m + 1) + i], b = g[j * (m + 1) + i + 1], c = g[(j + 1) * (m + 1) + i], d = g[(j + 1) * (m + 1) + i + 1]; return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
     return (x, y) => 0.62 * at(A, 60, (x / SW) * 40, (y / SW) * 40) + 0.38 * at(B, 200, (x / SW) * 150, (y / SW) * 150);
   })();
+  /**
+   * A wall in the sun, and a trunk, melt the snow before them as well: they throw light back and give off heat, so in a real
+   * town the snow goes first at the foot of a south wall and in a ring round every tree. How much of the wall a spot sees
+   * is the view factor of an upright face, 0.5 (1 - x / sqrt(x² + h²)); what comes back is 0.55 of the sun on it.
+   */
+  function warmth() {
+    const back = 0.55 * 2, faces = [], sum = new Float32Array(SW * SH), lie = (u) => u / Math.hypot(1, u);
+    const face = (x0, y0, x1, y1, nx, ny, h) => faces.push({ nx, ny, foot: [0.1, 0.3, 0.5, 0.7, 0.9].map((k) => [5, 46].map((o) => [x0 + (x1 - x0) * k + nx * o, y0 + (y1 - y0) * k + ny * o])), spots: (() => {
+      const list = [], far = Math.min(4, h * 1.4) * M, l = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / l, uy = (y1 - y0) / l;
+      for (let v = 0.5 / K; v < far; v += 1 / K) for (let u = -far; u < l + far; u += 1 / K) {
+        const x = Math.floor((x0 + ux * u + nx * v) * K), y = Math.floor((y0 + uy * u + ny * v) * K);
+        if (x < 0 || y < 0 || x >= SW || y >= SH) continue;
+        const d = v / M, along = 0.5 * (lie(u / v) + lie((l - u) / v)), w = back * 0.5 * (1 - d / Math.hypot(d, h)) * along * Math.min(1, (far - v) / (0.4 * far));
+        if (w > 0.004) list.push(y * SW + x, w);
+      }
+      return list;
+    })() });
+    for (const t of town.things) if (t.kind === 'house' || t.kind === 'flat') { const h = t.kind === 'flat' ? 6.4 : 4.6, { x, y, w, d } = t; face(x, y + d, x + w, y + d, 0, 1, h); face(x, y, x, y + d, -1, 0, h); face(x + w, y, x + w, y + d, 1, 0, h); }
+    const rings = [];
+    for (const t of town.things) if (t.kind === 'tree' || t.kind === 'pole') { const a = t.kind === 'tree' ? 9 : 4.5; for (let y = -5 * a; y <= 5 * a; y += 1 / K) for (let x = -5 * a; x <= 5 * a; x += 1 / K) { const d = Math.max(a, Math.hypot(x, y)), px = Math.floor((t.x + x) * K), py = Math.floor((t.y + y) * K); if (d < 5 * a && px >= 0 && py >= 0 && px < SW && py < SH) rings.push(py * SW + px, back * 0.5 * (a / d) * (1 - d / (5 * a))); } }
+    /** For an hour: what every spot gets on top of the sun itself, measured in the sun on open ground. */
+    return (s, shade) => {
+      sum.fill(0);
+      const l = Math.hypot(s.vx, s.vy) || 1, tan = Math.tan(s.alt);
+      for (const f of faces) {
+        const on = (-(s.vx * f.nx + s.vy * f.ny) / l / tan); if (on <= 0) continue; // the sun on an upright face against the sun on the ground
+        let open = 0; // a low bush shades the foot of the wall only, so the spot beyond it counts as well
+        for (const two of f.foot) open += Math.max(...two.map(([x, y]) => { const px = Math.floor(x * K), py = Math.floor(y * K); return px < 0 || py < 0 || px >= SW || py >= SH ? 0.5 : 1 - shade[(py * SW + px) * 4 + 3] / 255; }));
+        const g2 = Math.min(3, on) * (open / f.foot.length); if (g2 > 0) for (let i = 0; i < f.spots.length; i += 2) sum[f.spots[i]] += f.spots[i + 1] * g2;
+      }
+      const g3 = Math.min(3, 1 / tan) * 0.6; for (let i = 0; i < rings.length; i += 2) sum[rings[i]] += rings[i + 1] * g3;
+      return sum;
+    };
+  }
   const bare = new Float32Array(SW * SH).fill(9); // 0…1 of the day, 9 = never
   const sunlight = new Float32Array(SW * SH);
   {
     const [, m] = sheet(SW, SH), deep = new Float32Array(SW * SH);
     for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) { const Y = y / K; deep[y * SW + x] = (Y > town.road && Y < town.road + 118 ? 0.2 : 0.27) + 0.22 * noise(x, y); }
+    const near = warmth();
     let whole = 0; for (let i = 0; i < STEPS; i++) whole += Math.sin(sun(FROM + ((i + 0.5) / STEPS) * (TO - FROM)).alt);
     for (let i = 0; i < STEPS; i++) {
       const s = sun(FROM + ((i + 0.5) / STEPS) * (TO - FROM)), gain = Math.sin(s.alt) / whole;
       m.setTransform(1, 0, 0, 1, 0, 0); m.clearRect(0, 0, SW, SH); m.setTransform(K, 0, 0, K, 0, 0); m.fillStyle = '#000'; cast(m, town.solids, s.vx, s.vy);
       const a = m.getImageData(0, 0, SW, SH).data;
-      for (let p = 0; p < sunlight.length; p++) { const before = sunlight[p]; if (before > deep[p]) { sunlight[p] += gain * (1 - a[p * 4 + 3] / 255); continue; } sunlight[p] = before + gain * (1 - a[p * 4 + 3] / 255); if (sunlight[p] > deep[p]) bare[p] = (i + (deep[p] - before) / Math.max(1e-6, sunlight[p] - before)) / STEPS; }
+      const more = near(s, a);
+      for (let p = 0; p < sunlight.length; p++) { const before = sunlight[p], now = gain * (1 - a[p * 4 + 3] / 255 + more[p]); sunlight[p] = before + now; if (before <= deep[p] && sunlight[p] > deep[p]) bare[p] = (i + (deep[p] - before) / Math.max(1e-6, now)) / STEPS; }
     }
     // roofs: the side that leans south lies open to the sun, the other hardly sees it
-    for (const t of town.things) if (t.kind === 'house' || t.kind === 'flat') for (let y = Math.max(0, Math.floor(t.y * K)); y < Math.min(SH, (t.y + t.d) * K); y++) for (let x = Math.max(0, Math.floor(t.x * K)); x < Math.min(SW, (t.x + t.w) * K); x++) {
+    for (const t of town.things) if (t.kind === 'house' || t.kind === 'flat') for (let o = t.kind === 'house' ? 9 : 0, y = Math.max(0, Math.floor((t.y - o) * K)); y < Math.min(SH, (t.y + t.d + o) * K); y++) for (let x = Math.max(0, Math.floor((t.x - o) * K)); x < Math.min(SW, (t.x + t.w + o) * K); x++) {
       const south = t.kind === 'flat' ? 0 : t.lie === 'x' ? (y / K - t.y) / t.d - 0.5 : 0, e = noise(x + 90, y + 40);
       bare[y * SW + x] = t.kind === 'flat' ? 0.72 + 0.9 * (e - 0.4) : t.lie !== 'x' ? 0.42 + 0.7 * (e - 0.3) : south > 0 ? 0.16 + 0.3 * e - 0.1 * south : 1.1 + e;
     }
