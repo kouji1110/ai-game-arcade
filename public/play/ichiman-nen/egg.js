@@ -5,6 +5,7 @@
  */
 import { FORMS, reader, writer } from './bits.js';
 import { bodyOf, gaitLength, isRing } from './genome.js';
+import { mended } from './names.js';
 import { MAX_STROKES } from './rig.js';
 import { PER } from './sim.js';
 
@@ -12,7 +13,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const okPoint = (p) => Array.isArray(p) && p.length === 2 && p.every((v) => Number.isFinite(v) && Math.abs(v) < 1000);
 const okStroke = (s) => s && Array.isArray(s.pts) && s.pts.length > 1 && s.pts.length <= 40 && s.pts.every(okPoint) && [s.h, s.s, s.l].every(Number.isFinite) && (s.w === undefined || (s.w >= 0.3 && s.w <= 3));
 export const okStrokes = (v) => Array.isArray(v) && v.length > 0 && v.length <= MAX_STROKES && v.every(okStroke);
-const cleanName = (s) => String(s || '').replace(/[<>&"'\p{Cc}]/gu, '').slice(0, 10);
+const cleanName = (s) => mended(String(s || '')).replace(/[<>&"'\p{Cc}]/gu, '').slice(0, 10);
 
 const VERSION = 1;
 /** 動かしかた1つの、ビットの数と、はじまりと、はば。 */

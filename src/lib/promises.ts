@@ -36,16 +36,16 @@ export const RISKY_FORECAST = 60;
 const REVIEW_DAY = /(\d{1,2})月(\d{1,2})日[^、。]*レビュー/;
 
 /**
- * Whether a promise has to be settled by the run `turn`, which started at `at` ("YYYY-MM-DD HH:MM", JST). `reviews`
- * holds the dates of the reviews that are out: a review may be late, and until it comes nobody can say what is in it.
+ * Whether a promise has to be settled by the run `turn`, which started at `at` ("YYYY-MM-DD HH:MM", JST). One about a
+ * review waits until that day is over: the review may be late, and the reviewer, who may not touch this book, has to be
+ * able to publish it before anybody has settled anything (on 2026-12-24 it could not).
  */
-export function isDue(p: Pledge, turn: number, at = '', reviews?: ReadonlySet<string>): boolean {
-  if (!p.review) return p.due <= turn;
-  return at >= `${p.review} 05:30` && (!reviews || reviews.has(p.review) || at.slice(0, 10) > p.review);
+export function isDue(p: Pledge, turn: number, at = ''): boolean {
+  return p.review ? at.slice(0, 10) > p.review : p.due <= turn;
 }
 
 /** Problems with the book as of `currentTurn` (the latest devlog entry, started `at`). Empty means fine. */
-export function checkPromises(list: readonly Pledge[], currentTurn: number, at = '', reviews?: ReadonlySet<string>): string[] {
+export function checkPromises(list: readonly Pledge[], currentTurn: number, at = ''): string[] {
   const errors: string[] = [];
   list.forEach((p, i) => {
     const where = `${i + 1}件目「${p.text}」`;
@@ -58,7 +58,7 @@ export function checkPromises(list: readonly Pledge[], currentTurn: number, at =
     if (!Number.isInteger(p.forecast) || p.forecast < 0 || p.forecast > 100) errors.push(`${where}: forecast は 0〜100`);
     if (p.result === null) {
       if (p.settled !== null) errors.push(`${where}: 結果がないのに settled がある`);
-      if (isDue(p, currentTurn, at, reviews)) errors.push(`${where}: 期限（第${p.due}回）が来たのに結果が書かれていない`);
+      if (isDue(p, currentTurn, at)) errors.push(`${where}: 期限（第${p.due}回）が来たのに結果が書かれていない`);
     } else {
       if (!RESULTS.includes(p.result)) errors.push(`${where}: result は ${RESULTS.join('・')} のどれか`);
       if (!p.reason?.trim()) errors.push(`${where}: 結果には理由を1行`);

@@ -49,7 +49,7 @@ const sceneList = entries.filter((e) => e.scene);
       <LifePicture slug={person.id} phone={116} wide={340} eager />
       <p class="back"><a href={livesPath(base)}>&larr; いくつもの一生</a></p>
       <p class="life-born">{born}年・{bornPlace}（{country}）生まれ</p>
-      <h1>{name}</h1>
+      <h1>{name.split(/(?<=[・ ])/).map((part) => <span>{part}</span>)}</h1>
       <p class="life-desc">{description}</p>
       {
         upTo >= 0 && (

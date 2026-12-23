@@ -43,6 +43,7 @@ export const IDEAS: readonly Idea[] = [
   // ---- ことばで遊ぶもの
   { ref: 'game:mannaka-no-ji', min: 4, feel: 'word', say: { hitori: 'まんなかに1字入れて、熟語を4つ作ります。', futari: '先に声に出したほうが、押せます。', minna: 'いちばん先に声に出した人に、1点。5問で勝負です。' } },
   { ref: 'game:tanuki-ga-tooru', min: 5, feel: 'word', say: { hitori: 'たぬきが通ると「わたし」が「わし」に。', kodomo: '子どもの名前を、好きな動物に通してもらいます。', futari: '次に通る動物を、「せーの」で指さします。', minna: '全員の名前を通して、いちばん変になった人の勝ち。' } },
+  { ref: 'game:sonna-koto', min: 4, feel: 'word', say: { hitori: '町の人は、1人に1つ、おかしなくせで話を伝えます。順番を考えて、町のうわさと同じに。', kodomo: '子どもの一言を町に流して、帰ってきた文を、いっしょに声に出して読みます。', futari: 'つぎに話す相手を、「せーの」で指さします。', minna: '1人1つずつ一言を流して、いちばん変わりはてた人の勝ち。' } },
   { ref: 'game:ki-no-tonari', min: 4, feel: 'word', say: { hitori: '木と人をならべると、休む。漢字の庭を、ながめながら育てます。', kodomo: '習った字を庭に落として、何が起きるか見ます。', futari: '「次は何と何？」を、交代で当てます。' } },
   { ref: 'game:ichijiya', min: 5, feel: 'word', say: { hitori: '「ねこ」の1字を入れかえて「たこ」に。たなの品物を作りかえます。', futari: '次の1手を、交代で決めます。', minna: '画面をまん中に置いて、次の1手を順番に言います。' } },
   { ref: 'game:tateyomi', min: 8, feel: 'word', say: { hitori: '1行の字数を変えると、手紙にかくれた本音が出てきます。' } },
@@ -109,6 +110,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'page:zukan', min: 6, feel: 'watch', say: { hitori: '宇宙の変なものを、通販カタログのようにめくります。', kodomo: '卵の月、スポンジの月、餃子の月。どれが好きか、言いあいます。', futari: '1つずつ「買うならどれ」を決めて、わけを言います。' } },
   // ---- 話の種になる道具
   { ref: 'tool:kiriban', min: 3, feel: 'talk', say: { hitori: '誕生日を入れると、次に来る「1万日目」のような日が出ます。', futari: '2人の誕生日を入れると、「年を足して100歳の日」が出ます。', minna: '次の「キリのいい日」がいちばん近い人を、さがします。' } },
+  { ref: 'tool:aruku-nenga', min: 5, feel: 'talk', say: { hitori: '羊をかくと、歩きだして、元日までにはがきをとどけます。', kodomo: '子どもがかいた羊が、おじいちゃんの所まで歩いていきます。', futari: 'たがいに1ぴきずつかいて、送りあいます。' } },
   { ref: 'tool:nenga', min: 3, feel: 'talk', say: { hitori: '2027匹の羊の中に、1匹だけようすのちがう羊がいます。', kodomo: '1匹だけちがう羊を、いっしょにさがします。', futari: 'ちがう羊を先に見つけたほうが、初詣で甘酒をおごってもらえます。' } },
   { ref: 'tool:tegami', min: 4, feel: 'word', say: { hitori: '言いにくいひとことを、ねこの手紙にかくして送ります。', futari: 'おたがいに1通ずつ書いて、本音をさがしあいます。' } },
   { ref: 'tool:hatsuhinode', min: 3, feel: 'touch', say: { hitori: '砂浜で日の出を待って、見えたらすぐ、ねころびます。', futari: '元日の朝、どこの海へ何時に行くかを決めます。', kodomo: '100mの展望台をおりる間に、日の出を何回見られるか。' } },

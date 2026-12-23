@@ -80,7 +80,7 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
       }
       {(!prints || prints.length > 1) && (
         <button type="button" class="btn" id="reprint">
-          別の絵にする
+          {prints ? `ほかの1枚（ぜんぶで${prints.length}枚）` : '別の絵にする'}
         </button>
       )}
       {

@@ -1,7 +1,8 @@
 /**
  * 「おかえりなさい」 on the home page: what happened to the visitor's own things while they were away
  * (a page of the diary arrived, the paper they voted on came out, a promise they guessed about was settled,
- * a life they read went on). Worked out in the browser from what the browser kept; nothing is sent.
+ * a life they read went on, the word they sent round the town came home,
+ * the card they sent is still walking). Worked out in the browser from what the browser kept; nothing is sent.
  */
 import type { NoteStatus } from './notes';
 import type { Choice } from './predictions';
@@ -12,7 +13,7 @@ export { RUSU_BASE_KEY, RUSU_KEY } from './storage-keys';
 
 export interface Row {
   /** What it is about: also picks the picture. */
-  about: 'note' | 'diary' | 'paper' | 'promise' | 'phone' | 'life';
+  about: 'note' | 'diary' | 'paper' | 'promise' | 'phone' | 'life' | 'uwasa' | 'card' | 'island';
   kind: string;
   line: string;
   more: string;
@@ -113,4 +114,52 @@ export function phoneRow(heard: string | null, out: number, title: string): Row 
   const n = Number(heard);
   if (!Number.isInteger(n) || n < 1 || n >= out) return undefined;
   return { about: 'phone', kind: 'つづきの電話', line: `第${n + 1}回が出ています`, more: `「${title}」。いまは第${out}回まで` };
+}
+
+/** The visitor's own island of 「らくがきの、1万年後」, which goes on while nobody looks: once a day, for as long as it waits. */
+export function islandRow(isle: { gens: number; name: string } | undefined, now: number, told: readonly string[]): Row | undefined {
+  const key = `island:${Math.floor((now + 9 * 3600_000) / 86400_000)}`;
+  if (!isle || isle.gens < 1 || told.includes(key)) return undefined;
+  return { about: 'island', kind: 'らくがきの、1万年後', line: `あなたの島で、${(isle.gens * 100).toLocaleString('en-US')}年たちました`, more: `「${isle.name.slice(0, 10)}」の子孫は、どうなったでしょう`, told: key };
+}
+
+/** The letters this browser sent with 「歩いてとどく年賀状」 (written by public/play/rakugaki-aruku/nenga.js). */
+export const CARDS_KEY = 'tool:aruku-nenga:sent';
+const JST = 9 * 3600_000;
+/** How far a card has come, once a day; and that it has arrived. `code` is the letter itself, for the link. */
+export function cardRow(raw: string | null | undefined, now: number, told: readonly string[]): (Row & { code: string }) | undefined {
+  try {
+    const list = JSON.parse(raw ?? '[]') as { to?: unknown; name?: unknown; depart?: unknown; due?: unknown; pace?: unknown; code?: unknown }[];
+    for (const q of list.toReversed()) {
+      const { depart, due, pace, code } = q;
+      if (typeof depart !== 'number' || typeof due !== 'number' || typeof pace !== 'number' || typeof code !== 'string' || due <= depart || now < depart + 3600_000 || now > due + 7 * 86400_000) continue;
+      const home = now >= due;
+      const key = `card:${depart}:${home ? 'home' : Math.floor((now + JST) / 86400_000)}`;
+      if (told.includes(key)) continue;
+      const km = ((Math.min(now, due) - depart) / 60_000) * pace / 1000;
+      const far = km < 1 ? `${Math.round(km * 1000)}m` : `${km < 100 ? km.toFixed(1) : Math.round(km).toLocaleString('en-US')}km`;
+      const to = typeof q.to === 'string' && q.to ? `${q.to}への` : '';
+      const name = typeof q.name === 'string' && q.name ? q.name : 'らくがき';
+      return { about: 'card', kind: '歩いてとどく年賀状', line: home ? `${to}はがきが、着きました` : `${to}はがきは、いま ${far}`, more: home ? `${name}が、${far}歩きました` : `あと${Math.ceil((due - now) / 86400_000)}日で着きます。${name}は、まだ歩いています`, told: key, code };
+    }
+  } catch {
+    /* somebody else's writing */
+  }
+  return undefined;
+}
+
+/** What the game 「そんなこと、言ってない」 keeps of a word sent round the town, and how long one person takes to tell the next. */
+export const UWASA_KEY = 'sonna-koto:nagare';
+export const UWASA_STEP = 20 * 60_000;
+/** The word has come home and has not been listened to yet. Only read: the game itself writes that it was heard. */
+export function uwasaRow(raw: string | null | undefined, now: number, told: readonly string[]): Row | undefined {
+  try {
+    const run = JSON.parse(raw ?? 'null') as { at?: unknown; route?: unknown; heard?: unknown; from?: { what?: unknown } } | null;
+    const { at, route, heard } = run ?? {};
+    if (heard || typeof at !== 'number' || !Array.isArray(route) || !route.length || now < at + route.length * UWASA_STEP || told.includes(`uwasa:${at}`)) return undefined;
+    const what = typeof run?.from?.what === 'string' ? [...run.from.what].slice(0, 10).join('') : '';
+    return { about: 'uwasa', kind: 'そんなこと、言ってない', line: 'あなたの一言が、町をまわって、帰ってきました', more: what ? `「${what}」が、${route.length}人あとに、どうなったか` : '', told: `uwasa:${at}` };
+  } catch {
+    return undefined;
+  }
 }

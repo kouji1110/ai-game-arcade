@@ -1,6 +1,6 @@
 import { INKS, creature, road, stroke } from './draw.js';
 import { litter } from './child.js';
-import { LOTS, ROUNDS, practice } from './practice.js';
+import { LOTS, ROUNDS } from './practice.js';
 import { raceOf } from './race.js';
 import { RESIDENTS, genesOf } from './residents.js';
 import { MAX_STROKES, PAPER, buildRig, lengthOf } from './rig.js';
@@ -8,6 +8,7 @@ import { COURSES, FPS, GOAL, PRAISES, RUN, canMix, courseOf, createSim, geneLeng
 import { card, scene } from './stages-draw.js';
 import { STAGES } from './stages.js';
 import { RUBBER, erase, mirror, toolRow } from './tools.js';
+import { startWork } from './work.js';
 
 const SLUG = 'rakugaki-aruku';
 const $ = (id) => document.getElementById(id);
@@ -247,7 +248,8 @@ const lift = (e) => {
 $('paper').addEventListener('pointerup', lift);
 $('paper').addEventListener('pointercancel', lift);
 const NAMES = ['くろ', 'あか', 'あお', 'きいろ', 'みどり', 'オレンジ', 'みずいろ', 'むらさき', 'ピンク', 'ちゃいろ'];
-INKS.forEach((ink, i) => {
+// 白（さいごの色）は、年賀状の羊のもの。白い紙では見えないので、ここには出さない
+INKS.slice(0, NAMES.length).forEach((ink, i) => {
   const b = document.createElement('button');
   b.style.setProperty('--c', ink);
   b.setAttribute('aria-label', NAMES[i]);
@@ -342,42 +344,6 @@ const forward = () => !praised('back') && (praised('far') || praised('stand'));
 function stopWork() {
   work?.stop();
   work = null;
-}
-/** 練習をはじめる。Worker が使えないときは、画面の合間に少しずつ。 */
-function startWork(data, onNote) {
-  let live = true;
-  const slow = async () => {
-    let t = performance.now();
-    const rest = async () => {
-      if (performance.now() - t < 7) return;
-      await new Promise((ok) => setTimeout(ok, 0));
-      t = performance.now();
-    };
-    for await (const n of practice(data, rest)) {
-      if (!live) return;
-      onNote(n);
-    }
-  };
-  let worker = null;
-  let heard = false;
-  try {
-    worker = new Worker(new URL('worker.js', import.meta.url), { type: 'module' });
-    worker.onmessage = (e) => {
-      heard = true;
-      if (live) onNote(e.data);
-    };
-    worker.onerror = () => {
-      worker.terminate();
-      if (live && !heard) slow();
-    };
-    worker.postMessage(data);
-  } catch {
-    slow();
-  }
-  return { stop: () => {
-    live = false;
-    worker?.terminate();
-  } };
 }
 function openStage(p) {
   show('stage');
@@ -878,7 +844,7 @@ function paintBarn() {
       const [a, z] = k.split(':');
       if (a === 'goal') return `ステージ「${courseOf(z).name}」 ${v.r?.state === 'clear' ? `${v.r.time.toFixed(1)}秒でクリア` : `${Math.round(v.m)}%`}（練習 ${v.n}回）`;
       return `${courseOf(z).name}・「${praiseOf(a).short}」${isTouch(k) ? '（足のうら）' : ''} ${v.m.toFixed(1)}m${a.includes('+') && a.includes('jump') && v.r ? `・高さ ${v.r.air.toFixed(1)}m` : ''}（練習 ${v.n}回${v.from ? `、${skill(v.from)}から` : ''}）`;
-    })], [['練習する', () => openStage(p)], ['子どもをもうける', () => openNest(p)], ['絵を直す', () => openPaper(p)], ['小屋から出す（消える）', () => {
+    })], [['練習する', () => openStage(p)], ['年賀状をとどけてもらう', () => window.open('../../tools/aruku-nenga/', '_top')], ['子どもをもうける', () => openNest(p)], ['絵を直す', () => openPaper(p)], ['小屋から出す（消える）', () => {
       save.pets = save.pets.filter((x) => x !== p);
       keep();
       paintBarn();

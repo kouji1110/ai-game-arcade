@@ -21,7 +21,7 @@ const others = games.filter((g) => !isDaily(g.id));
     <p>ぜんぶで{games.length}本。気になったポスターを押すと、登録なしですぐ遊べます。</p>
   </section>
   <FavStrip games={games} />
-  <GameFilter slugs={games.map((g) => g.id)} />
+  <GameFilter games={games.map((g) => ({ id: g.id, players: g.data.players }))} />
   <section aria-labelledby="games-any-title" data-game-section>
     <div class="sec-head">
       <h2 id="games-any-title">いつでも遊べるゲーム</h2>

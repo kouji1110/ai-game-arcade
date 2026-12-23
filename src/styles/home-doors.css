@@ -117,27 +117,27 @@
     padding: 14px 16px 16px;
   }
 
-  .big ~ .home-section {
+  :is(.big, .road) ~ .home-section {
     margin-top: 44px;
   }
 
   /* Three tools in a row, like the posters and the books above them. */
-  .big ~ .home-section .home-tools {
+  :is(.big, .road) ~ .home-section .home-tools {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
   }
 
-  .big ~ .home-section .home-tools a {
+  :is(.big, .road) ~ .home-section .home-tools a {
     gap: 6px;
   }
 
-  .big ~ .home-section .home-tools img {
+  :is(.big, .road) ~ .home-section .home-tools img {
     aspect-ratio: 4 / 3;
     object-fit: cover;
     border-radius: var(--r-sm);
   }
 
-  .big ~ .home-section .home-tools strong {
+  :is(.big, .road) ~ .home-section .home-tools strong {
     font-size: var(--fs-sm);
   }
 
@@ -147,21 +147,21 @@
   }
 
   /* The map's card: the name on the left, a corner of the town on the right. */
-  .big ~ .home-section .machi-link {
+  :is(.big, .road) ~ .home-section .machi-link {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  .big ~ .home-section .machi-link svg {
+  :is(.big, .road) ~ .home-section .machi-link svg {
     order: 1;
     height: 100%;
     aspect-ratio: auto;
   }
 
-  .big ~ .home-section .machi-link-text {
+  :is(.big, .road) ~ .home-section .machi-link-text {
     padding: 18px;
   }
 
-  .big ~ .home-section .machi-link-text > span:not(.machi-link-go) {
+  :is(.big, .road) ~ .home-section .machi-link-text > span:not(.machi-link-go) {
     display: none;
   }
 }
@@ -176,7 +176,7 @@ main:has(> .ai) + .site-footer {
 }
 
 /* The names of the doors, large enough to stop a thumb. */
-.big ~ .home-section .sec-head h2 {
+:is(.big, .road) ~ .home-section .sec-head h2 {
   font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.6rem);
 }
 

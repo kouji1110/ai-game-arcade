@@ -1,0 +1,629 @@
+---
+/**
+ * 歩いてとどく年賀状: a page that is only the scene, on a screen of its own (like /kodomo/<slug>/), for the person who
+ * sends and for the person who opens the link. The works are in public/play/rakugaki-aruku/nenga*.js, beside the
+ * walking they use. The letter is in the address behind the #, so no server ever sees it.
+ */
+import DisplayFont from '../../components/DisplayFont.astro';
+import { SITE_NAME } from '../../lib/site';
+import { joinBase } from '../../lib/paths';
+import { TOOLS } from '../../lib/tools';
+import globalCss from '../../styles/global.css?url';
+
+const tool = TOOLS.find((t) => t.slug === 'aruku-nenga')!;
+const base = import.meta.env.BASE_URL;
+const image = new URL(joinBase(base, 'og/pages/tools-aruku-nenga.png'), Astro.site).href;
+const script = joinBase(base, 'play/rakugaki-aruku/nenga.js');
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{tool.title} | {SITE_NAME}</title>
+    <meta name="description" content={tool.summary} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={tool.title} />
+    <meta property="og:description" content="開くと、いまどこを歩いているかが見えます。" />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href={joinBase(base, 'favicon.svg')} />
+    <link rel="stylesheet" href={globalCss} />
+    <DisplayFont />
+  </head>
+  <body class="an" data-screen="who">
+    <canvas id="road" class="an-road" aria-hidden="true"></canvas>
+    <a class="an-corner" id="home" href={base}><span aria-hidden="true">←</span> {SITE_NAME}</a>
+    <button type="button" class="an-corner" id="back" hidden><span aria-hidden="true">←</span> もどる</button>
+    <main class="an-steps" id="steps">
+      <section class="an-step" data-step="who">
+        <h1 tabindex="-1">歩いてとどく年賀状</h1>
+        <p class="an-lead">えらんだ子が本当に歩いて、元日の0時にとどけます。</p>
+        <div class="an-team">
+          <button type="button" class="an-draw" id="goDraw"><svg viewBox="0 0 64 52" aria-hidden="true"><path d="M12 38c8-26 14-26 18-10s10 14 22-14" /><path d="M46 8l8 6" /></svg><span>自分でかく</span></button>
+          <div class="an-herd" id="team"></div>
+        </div>
+        <button type="button" class="btn btn-hi an-main" id="pick">この子にたのむ</button>
+        <div class="an-sent" id="sent" hidden><h2>あなたが出したもの</h2><div id="sentList"></div></div>
+        <noscript><p>この道具は、ブラウザのスクリプトが動く状態で使えます。</p></noscript>
+      </section>
+
+      <section class="an-step an-paper" data-step="draw" hidden>
+        <h2 class="visually-hidden" tabindex="-1">とどける子をかく</h2>
+        <canvas id="paper" width="720" height="600" aria-label="絵をかく紙"></canvas>
+        <p class="an-tip" id="drawTip" role="status"></p>
+        <div class="an-inks" id="inks" role="group" aria-label="色"></div>
+        <div class="an-pens"><div id="pens" role="group" aria-label="線の太さ"></div><button type="button" id="undo">もどす</button><button type="button" id="flip">反対にも</button><button type="button" id="wipe">消す</button></div>
+        <button type="button" class="btn btn-hi an-main" id="drawn">歩く練習をする</button>
+      </section>
+
+      <section class="an-step" data-step="train" hidden>
+        <h2 class="an-big" id="trainBig" tabindex="-1">1回目</h2>
+        <p class="an-lead" id="trainSay" role="status"></p>
+        <button type="button" class="btn btn-quiet" id="skip">とばす</button>
+        <div class="an-row" id="trainDone" hidden>
+          <button type="button" class="btn btn-hi an-main" id="trainGo">この子にたのむ</button>
+          <button type="button" class="btn btn-quiet" id="trainMore">もう30回、練習する</button>
+        </div>
+      </section>
+
+      <section class="an-step" data-step="write" hidden>
+        <h2 class="visually-hidden" tabindex="-1">手紙を書く</h2>
+        <form id="write" class="an-form" autocomplete="off">
+          <label><span>だれへ</span><input id="to" maxlength="12" placeholder="おばあちゃん" /></label>
+          <label><span>あなたの名前</span><input id="from" maxlength="12" /></label>
+          <label class="an-wide"><span>ひとこと</span><textarea id="say" maxlength="60" rows="2"></textarea></label>
+          <div class="an-ideas an-wide" id="ideas"></div>
+          <label><span>この子の名前</span><input id="pet" maxlength="10" placeholder="らくがき" /></label>
+          <div class="an-field"><span>はがきの色</span><div class="an-colors" id="colors" role="group" aria-label="はがきの色"></div></div>
+          <div class="an-field an-wide"><span>とどく日</span><div class="an-when" role="group" aria-label="とどく日"><button type="button" id="whenLater"></button><button type="button" id="whenNow">すぐに</button></div></div>
+          <button class="btn btn-hi an-main an-wide">はがきを見る</button>
+        </form>
+      </section>
+
+      <section class="an-step" data-step="send" hidden>
+        <h2 class="an-big" id="sendBig" tabindex="-1"></h2>
+        <p class="an-lead" id="sendSay"></p>
+        <div class="an-row">
+          <button type="button" class="btn btn-hi an-main" id="share" hidden>送る</button>
+          <button type="button" class="btn an-main" id="copy">リンクをコピー</button>
+        </div>
+        <p class="an-tip" id="copied" role="status"></p>
+        <input id="linkText" class="an-link" readonly hidden aria-label="リンク" />
+        <p class="an-small"><a id="look" href="#" target="_blank" rel="noopener">もらった人の画面を見る</a></p>
+        <p class="an-small">書いたことは、リンクの中だけに入ります。サーバーには送りません。</p>
+      </section>
+
+      <section class="an-step" data-step="walk" hidden>
+        <p class="an-lead" id="walkWho"></p>
+        <h2 class="an-big" id="walkBig" tabindex="-1"></h2>
+        <p class="an-lead"><span id="walkAt"></span><span id="walkTown"></span></p>
+        <p class="an-small" id="walkWhen"></p>
+        <button type="button" class="btn btn-quiet" id="walkSend">わたしも、だれかに出す</button>
+        <button type="button" class="btn btn-quiet" id="walkMine" hidden>もう1通、出す</button>
+      </section>
+
+      <section class="an-step" data-step="come" hidden>
+        <h2 class="an-big an-come" id="comeSay" tabindex="-1" role="status"></h2>
+        <button type="button" class="btn btn-hi an-main" id="fetch" hidden>むかえに行く</button>
+      </section>
+
+      <section class="an-step" data-step="card" hidden>
+        <h2 class="visually-hidden" tabindex="-1">とどいたはがき</h2>
+        <p class="an-lead" id="cardSay"></p>
+        <button type="button" class="btn btn-hi an-main" id="reply"></button>
+        <div class="an-row an-three">
+          <button type="button" class="btn btn-quiet" id="save">画像で保存</button>
+          <button type="button" class="btn btn-quiet" id="mine">小屋に入れる</button>
+          <button type="button" class="btn btn-quiet" id="again">もう一度見る</button>
+        </div>
+        <p class="an-tip" role="status"><span id="barnSay"></span> <a id="barnGo" href={joinBase(base, 'games/rakugaki-aruku/')} hidden>小屋へ行く</a></p>
+      </section>
+
+      <section class="an-step" data-step="lost" hidden>
+        <h2 class="an-big" tabindex="-1">道にまよったようです</h2>
+        <p class="an-lead">リンクが、とちゅうで切れています。送ってくれた人に、もう一度送ってもらってください。</p>
+        <button type="button" class="btn btn-hi an-main" id="lostGo">わたしが出す</button>
+      </section>
+    </main>
+    <div class="an-card" id="cardBox"><canvas id="card" role="img"></canvas></div>
+    <script is:inline type="module" src={script}></script>
+  </body>
+</html>
+
+<style is:global>
+  @import '../../styles/ui.css';
+
+  /* The whole screen is the snowy road: what is written stands on the snow, so its colours do not follow the theme. */
+  .an {
+    --text: #1d1b22;
+    --ink-on-snow: #1d1b22;
+    margin: 0;
+    min-height: 100dvh;
+    background: #cfe0ea;
+    color: var(--ink-on-snow);
+    overflow-x: hidden;
+    word-break: auto-phrase;
+    --ph: 1;
+  }
+  .an-road {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .an-corner {
+    position: absolute;
+    z-index: 3;
+    top: max(12px, env(safe-area-inset-top));
+    left: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 18px 0 14px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: #fffdf6;
+    color: #1d1b22;
+    font: 700 var(--fs-sm) / 1 var(--sans);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .an-corner[hidden],
+  .an [hidden] {
+    display: none;
+  }
+  .an .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .an h1:focus-visible,
+  .an h2:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .an .an-steps {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    margin: 0;
+  }
+  .an-steps {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    align-content: end;
+    min-height: 100dvh;
+    pointer-events: none;
+  }
+  .an-step {
+    pointer-events: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    width: min(100%, 520px);
+    margin: 0 auto;
+    padding: 4px 16px max(20px, env(safe-area-inset-bottom));
+    text-align: center;
+    justify-items: center;
+  }
+  .an-step h1,
+  .an-big {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 800;
+    line-height: 1.15;
+    font-size: clamp(2.05rem, 10vw, 3.2rem);
+    letter-spacing: -0.01em;
+    outline: none;
+  }
+  .an-step h1 {
+    white-space: nowrap;
+    font-size: min(3.1rem, 10.1vw);
+  }
+  .an-come {
+    font-size: clamp(1.9rem, 8.4vw, 2.8rem);
+  }
+  .an-lead {
+    margin: 0;
+    font-weight: 700;
+    line-height: 1.6;
+    text-wrap: balance;
+  }
+  .an-lead span {
+    display: block;
+  }
+  .an-small {
+    margin: 0;
+    font-size: var(--fs-sm);
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+  .an-tip {
+    margin: 0;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    line-height: 1.5;
+  }
+  .an-tip:empty {
+    display: none;
+  }
+  .an a {
+    color: inherit;
+  }
+  .an-small a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 700;
+  }
+  .an .btn {
+    background: #1d1b22;
+    color: #fffdf6;
+  }
+  .an .btn-hi {
+    background: #ffe500;
+    color: #1d1b22;
+  }
+  .an .btn-quiet {
+    background: #fffdf6;
+    color: #1d1b22;
+  }
+  .an[data-screen='card'] .btn-quiet,
+  .an[data-screen='come'] .btn-quiet {
+    background: #eceae4;
+  }
+  .an .btn[aria-disabled='true'] {
+    opacity: 0.4;
+  }
+  .an-main {
+    width: min(100%, 340px);
+    min-height: 56px;
+    font-size: var(--fs-lg);
+  }
+  .an-row {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+    justify-items: center;
+  }
+  .an-three {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .an-three .btn {
+    width: 100%;
+    padding: 0 4px;
+    font-size: var(--fs-sm);
+  }
+
+  /* だれに */
+  .an-team {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+  }
+  .an-herd {
+    display: flex;
+    flex: 1;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .an-team button {
+    flex: 1 0 64px;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    min-width: 0;
+    padding: 6px 0 8px;
+    border: 3px solid transparent;
+    border-radius: var(--r-md);
+    background: #fffdf6;
+    color: #1d1b22;
+    font: 700 var(--fs-2xs) / 1.3 var(--sans);
+    cursor: pointer;
+  }
+  .an-team button[aria-pressed='true'] {
+    border-color: #1d1b22;
+  }
+  .an-team canvas,
+  .an-team svg {
+    width: 58px;
+    height: 47px;
+  }
+  .an-team span {
+    max-width: 68px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .an-team .an-draw {
+    flex: 0 0 76px;
+    background: #1d1b22;
+    color: #fffdf6;
+  }
+  .an-draw path {
+    fill: none;
+    stroke: #ffe500;
+    stroke-width: 6;
+    stroke-linecap: round;
+  }
+  .an-sent {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+  }
+  .an-sent h2 {
+    margin: 4px 0 0;
+    font-size: var(--fs-sm);
+  }
+  .an-sent a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    font-weight: 700;
+  }
+
+  /* 紙 */
+  .an-paper {
+    gap: 8px;
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  #paper {
+    width: min(100%, calc((100dvh - 330px) * 1.2));
+    min-width: 240px;
+    aspect-ratio: 360 / 300;
+    border-radius: var(--r-md);
+    background: #b9d3e4;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  .an-inks {
+    display: grid;
+    grid-template-columns: repeat(11, 1fr);
+    width: 100%;
+  }
+  .an-inks button {
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .an-inks button::before {
+    content: '';
+    display: block;
+    width: 26px;
+    height: 26px;
+    margin: auto;
+    border: 3px solid #1d1b22;
+    border-radius: 50%;
+    background: var(--c);
+    transition: transform 0.15s;
+  }
+  .an-inks button[aria-pressed='true']::before {
+    transform: scale(1.32);
+  }
+  .an-pens {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+  }
+  .an-pens > div {
+    display: flex;
+    flex: 2.5;
+    gap: 2px;
+  }
+  .an-pens button {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: #fffdf6;
+    color: #1d1b22;
+    font: 700 var(--fs-2xs) / 1 var(--sans);
+    cursor: pointer;
+  }
+  .an-pens button[aria-pressed='true'] {
+    background: #1d1b22;
+    color: #fffdf6;
+  }
+  .an-pens button[aria-disabled='true'] {
+    opacity: 0.45;
+  }
+  .an-pens svg {
+    width: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+  }
+
+  /* 書く */
+  .an-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    justify-items: stretch;
+  }
+  .an-wide {
+    grid-column: 1 / -1;
+  }
+  .an-form label > span,
+  .an-field > span {
+    display: block;
+    margin-bottom: 3px;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+  }
+  .an-form input,
+  .an-form textarea,
+  .an-link {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    padding: 9px 12px;
+    border: 2px solid #1d1b22;
+    border-radius: 12px;
+    background: #fffdf6;
+    color: #1d1b22;
+    font: 700 1rem / 1.5 var(--sans);
+    resize: none;
+  }
+  .an-form ::placeholder {
+    color: #6b6870;
+    font-weight: 500;
+    opacity: 1;
+  }
+  .an-ideas {
+    display: flex;
+    gap: 6px;
+    margin-top: -4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .an-ideas button {
+    flex: none;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: rgb(255 253 246 / 0.75);
+    color: #1d1b22;
+    font: 500 var(--fs-xs) / 1 var(--sans);
+    cursor: pointer;
+  }
+  .an-colors,
+  .an-when {
+    display: flex;
+    gap: 6px;
+  }
+  .an-colors button {
+    flex: 1;
+    height: 46px;
+    border: 3px solid transparent;
+    border-radius: 12px;
+    background: radial-gradient(circle at 50% 50%, var(--d) 0 9px, var(--c) 9.5px);
+    cursor: pointer;
+  }
+  .an-colors button[aria-pressed='true'] {
+    border-color: #1d1b22;
+    outline: 2px solid #fffdf6;
+    outline-offset: -5px;
+  }
+  .an-when button {
+    flex: 1;
+    min-height: 46px;
+    border: 0;
+    border-radius: 12px;
+    background: #fffdf6;
+    color: #1d1b22;
+    font: 700 1rem / 1 var(--sans);
+    cursor: pointer;
+  }
+  .an-when button[aria-pressed='true'] {
+    background: #1d1b22;
+    color: #fffdf6;
+  }
+  .an-form .an-main {
+    width: 100%;
+  }
+
+  /* はがき */
+  .an-card {
+    position: fixed;
+    z-index: 1;
+    inset: 0;
+    display: none;
+    place-items: start center;
+    padding-top: max(66px, env(safe-area-inset-top));
+    pointer-events: none;
+  }
+  .an[data-screen='card'] .an-card,
+  .an[data-screen='send'] .an-card {
+    display: grid;
+  }
+  .an-card canvas {
+    height: min(calc(var(--free, 60dvh) - 84px), 740px, 130vw);
+    aspect-ratio: 1000 / 1480;
+    border: 4px solid #1d1b22;
+    border-radius: 14px;
+    rotate: -1.5deg;
+  }
+  .an-card.fly canvas {
+    animation: an-fly 0.9s cubic-bezier(0.2, 1.2, 0.35, 1) both;
+  }
+  @keyframes an-fly {
+    from {
+      opacity: 0;
+      transform: translateY(46dvh) scale(0.08) rotate(-24deg);
+    }
+    20% {
+      opacity: 1;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .an-steps {
+      align-content: center;
+      justify-content: end;
+    }
+    .an-step {
+      width: 460px;
+      margin: 0 5vw 0 0;
+      padding: 26px;
+      border-radius: var(--r-lg);
+      background: rgb(255 253 246 / 0.92);
+    }
+    .an-step h1 {
+      font-size: clamp(2.4rem, 3vw, 2.75rem);
+    }
+    .an[data-screen='come'] .an-steps {
+      align-content: end;
+      justify-content: center;
+    }
+    .an-step[data-step='come'] {
+      width: auto;
+      margin: 0 0 4vh;
+      background: none;
+    }
+    .an-card {
+      right: calc(460px + 5vw);
+      padding: 0;
+      place-items: center;
+    }
+    .an-card canvas {
+      height: min(84dvh, 860px);
+    }
+    .an .btn-quiet,
+    .an-team button,
+    .an-pens button,
+    .an-when button,
+    .an-ideas button {
+      background: #eceae4;
+    }
+    #paper {
+      width: 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .an-card.fly canvas {
+      animation: none;
+    }
+  }
+</style>

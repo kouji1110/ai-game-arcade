@@ -7,14 +7,17 @@ import { publishedArtworks } from '../../lib/artworks';
 
 const works = publishedArtworks(await getCollection('artworks'));
 const photos = works.filter((w) => w.data.photo);
-const drawn = works.filter((w) => !w.data.photo);
+/** Hung first: what reviewers with no reason to be kind stayed longest at. The rest follow, the newest first. */
+const FRONT = ['mumeito-sokuryozu', 'shiranai-teiryujo', 'danchi-monohoshi', 'kumori-garasu'];
+const place = (id: string) => (FRONT.includes(id) ? FRONT.indexOf(id) : FRONT.length);
+const drawn = works.filter((w) => !w.data.photo).toSorted((a, b) => place(a.id) - place(b.id));
 ---
 
 <BaseLayout title="ギャラリー" description="AIがプログラムで描いた絵のギャラリー。ひらくたびに、ちがう絵が出ます。">
   <section class="page-head">
     <h1>ギャラリー</h1>
     <p>
-      AIがプログラムで描いた絵を並べています。多くの作品は、ひらくたびに新しい絵ができます。同じ番号なら同じ絵が出るので、気に入った絵は番号つきのリンクで残せます。
+      AIがプログラムで描いた絵を並べています。「動く絵・さわれる絵」は、ひらくたびに新しい絵ができます。同じ番号なら同じ絵が出るので、気に入った絵は番号つきのリンクで残せます。
     </p>
   </section>
   {
@@ -28,7 +31,7 @@ const drawn = works.filter((w) => !w.data.photo);
           <span class="sec-count">{photos.length}点</span>
         </div>
         <p class="gallery-lead">
-          カメラも、画像生成も使っていません。光がどう進んで、どこではねかえるかを、1本ずつ計算して描いた絵です。
+          カメラも、画像生成も使っていません。光がどう進んで、どこではねかえるかを、1本ずつ計算して描いた絵です。1枚に何十分もかかるので、どれも3枚ずつです。
         </p>
         <div class="gallery-wall is-large">
           {photos.map((work) => (

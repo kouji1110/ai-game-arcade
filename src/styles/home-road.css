@@ -1,0 +1,98 @@
+/* ---------- The road of となり町, at the top of the home page around New Year ----------
+ * From edge to edge: the picture is drawn by the hour, and what is written stands on its snow, so the colours are
+ * the picture's own in light and dark.
+ */
+.road {
+  position: relative;
+  display: grid;
+  align-content: end;
+  height: clamp(540px, 74svh, 640px);
+  margin: 0 calc(50% - 50vw);
+  overflow: hidden;
+  background: #cdd6ec;
+  color: #1d1b22;
+  text-align: center;
+  text-decoration: none;
+}
+.road canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.road.is-live canvas {
+  opacity: 1;
+}
+.road-text {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 0 16px 26px;
+}
+.road strong {
+  font-family: var(--display);
+  font-size: clamp(2.3rem, 11.4vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.road strong span,
+.road-say .nw {
+  display: block;
+  white-space: nowrap;
+}
+.road-say {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  line-height: 1.6;
+}
+.road .btn {
+  width: min(100%, 340px);
+  background: #ffe500;
+  color: #1d1b22;
+}
+.road:hover .btn {
+  background: #1d1b22;
+  color: #ffffff;
+}
+
+@media (min-width: 900px) {
+  .road {
+    height: clamp(560px, 70svh, 720px);
+    text-align: left;
+  }
+  .road-text {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    justify-items: start;
+    gap: 14px 40px;
+    width: var(--page);
+    margin: 0 auto;
+    padding: 0 0 40px;
+  }
+  .road-text .chip {
+    grid-column: 1;
+  }
+  .road strong {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+    font-size: clamp(3.4rem, 5.6vw, 5rem);
+    line-height: 1.04;
+  }
+  .road-say {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    font-size: var(--fs-lg);
+  }
+  .road .btn {
+    grid-column: 2;
+    grid-row: 3;
+    min-height: 60px;
+    width: 300px;
+    font-size: var(--fs-lg);
+  }
+}

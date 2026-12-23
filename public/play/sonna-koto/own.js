@@ -1,0 +1,215 @@
+/* 自分の一言を流す。書く → いま聞く（1人ずつ）／町に流しておく（20分に1人）→ 帰ってきた一言。 */
+import { FIELDS, changed, first, say, sentence, tell, walk, words } from './logic.js';
+import { STEP, clean, progress, routeFor } from './nagasu.js';
+import { face } from './faces.js';
+import { makeBoard, unit } from './board.js';
+import { board, goal, relay, teller } from './teller.js';
+import { PEOPLE, PLACES, VERBS, VERB_IDS } from './words.js';
+import { readRun, report, writeRun } from './save.js';
+import { $, calm, esc, go, live, mode, shout, turnNow, wait, where } from './screen.js';
+import { play } from './sound.js';
+import { ownPhoto } from './photo.js';
+
+/** 思いつかないとき。だれの家でも、ありそうなこと。 */
+const IDEAS = [
+  ['わたし', '夕飯のコロッケ', 'tabeta', 5], ['おとうさん', 'リモコン', 'kakushita', 14], ['ねこ', 'ティッシュの箱', 'mita', 14], ['おじいちゃん', '入れ歯', 'otoshita', 12], ['先生', 'チョーク', 'hirotta', 3], ['となりの犬', 'わたし', 'hometa', 13],
+  ['おかあさん', 'へそくり', 'kakushita', 4], ['妹', 'わたしのアイス', 'tabeta', 6], ['課長', '会議の資料', 'otoshita', 6], ['弟', 'フライパン', 'kabutta', 14], ['おばあちゃん', '金魚', 'sodateta', 4], ['わたし', '宿題', 'mita', 3], ['おとうさん', '目ざまし時計', 'mochiageta', 4], ['幹事', '社長', 'sasotta', 1],
+];
+let idea = Math.floor(Math.random() * IDEAS.length);
+const pick = (n) => Math.floor(Math.random() * n);
+const thing = (s) => { const w = words(s); return `${w.what}を${w.n}、${w.verb}`; };
+
+$('inPlace').innerHTML = PLACES.map((p, i) => `<option value="${i}"${i === 6 ? ' selected' : ''}>${p}</option>`).join('');
+$('inVerb').innerHTML = VERB_IDS.map((v) => `<option value="${v}">${VERBS[v][0][0]}</option>`).join('');
+
+/** 書く所は、書いた言葉の幅に合わせる（「が」「を」が、言葉のすぐあとに来るように）。 */
+function hug() {
+  for (const el of $('form').querySelectorAll('input, select')) {
+    const text = el.tagName === 'SELECT' ? el.selectedOptions[0].textContent : el.value || el.placeholder;
+    el.style.width = `${Math.ceil(unit(text) * parseFloat(getComputedStyle(el).fontSize)) + (el.tagName === 'SELECT' ? 26 : 10)}px`;
+  }
+}
+$('form').addEventListener('input', hug);
+$('form').addEventListener('change', hug);
+
+/** はじめの画面のボタン。流してある一言があれば、それを言う。 */
+export function ownTitle() {
+  const run = readRun();
+  const at = run && !run.heard && progress(run, Date.now());
+  $('goOwn').classList.toggle('home', Boolean(at?.home));
+  $('ownName').textContent = at?.home ? '一言が、帰ってきました' : '自分の一言を流す';
+  $('ownNote').textContent = at?.home ? 'いま聞く' : at ? `いま、${at.done}人めまで伝わった` : '町をまわって、帰ってくる';
+}
+export function openOwn() {
+  const run = readRun();
+  if (run && !run.heard) return progress(run, Date.now()).home ? hear(run) : away(run);
+  go('own');
+  $('form').hidden = false;
+  $('away').hidden = true;
+  hug();
+  return undefined;
+}
+function written() {
+  const from = first({ who: clean($('inWho').value, 'わたし'), what: clean($('inWhat').value, 'プリン'), place: Number($('inPlace').value), v: $('inVerb').value });
+  return { from, route: routeFor(from, pick), at: Date.now(), heard: false };
+}
+$('dice').onclick = () => {
+  const [who, what, v, place] = IDEAS[idea++ % IDEAS.length];
+  $('inWho').value = who;
+  $('inWhat').value = what;
+  $('inVerb').value = v;
+  $('inPlace').value = String(place);
+  hug();
+  play('back');
+};
+$('form').onsubmit = (e) => {
+  e.preventDefault();
+  document.activeElement?.blur();
+  hear(written());
+};
+$('leave').onclick = () => {
+  const run = written();
+  writeRun(run);
+  play('same');
+  away(run);
+};
+
+/* ---------- 町に流してある ---------- */
+let clock = 0;
+function away(run) {
+  const me = go('own');
+  $('form').hidden = true;
+  $('away').hidden = false;
+  const at = progress(run, Date.now());
+  const id = run.route[Math.min(at.done, run.route.length - 1)];
+  const now = walk(run.from, run.route.slice(0, at.done));
+  const min = Math.max(1, Math.ceil(at.next / 60e3));
+  const all = Math.max(1, Math.round((run.at + run.route.length * STEP - Date.now()) / 60e3));
+  const left = all >= 60 ? `${Math.floor(all / 60)}時間${all % 60 ? `${all % 60}分` : ''}` : `${all}分`;
+  $('away').innerHTML =
+    `<div class="big">${face(id)}</div><h2>${at.done ? `いま、${at.done}人めまで伝わりました` : '町に、流しました'}</h2><p class="said">${esc(at.done ? say(PEOPLE[run.route[at.done - 1]], now) : sentence(now))}</p>` +
+    `<p class="small">${min}分後に、つぎの人へ。あと${left}で、帰ってきます。<br>トップページの「おかえりなさい」にも、お知らせが出ます。</p>` +
+    `<button class="btn main" id="rest"><b>つづきを、いま聞く</b></button><button class="btn" id="quit"><b>やめて、書きなおす</b></button>`;
+  $('rest').onclick = () => hear(run);
+  $('quit').onclick = () => {
+    writeRun(null);
+    openOwn();
+  };
+  clearTimeout(clock);
+  clock = setTimeout(() => me === turnNow() && where() === 'own' && openOwn(), Math.min(at.next + 500, 60e3));
+}
+
+/* ---------- 聞く ---------- */
+let skip = null;
+/** 画面を押したら、待たずに次へ。 */
+const pause = (ms) => new Promise((done) => {
+  const t = setTimeout(done, ms);
+  skip = () => {
+    clearTimeout(t);
+    done();
+  };
+});
+$('after').addEventListener('click', (e) => e.target.closest('#hearing') && skip?.());
+$('left').addEventListener('click', () => where() === 'play' && skip?.());
+
+async function hear(run) {
+  const me = go('play');
+  mode('hear');
+  $('app').removeAttribute('data-many');
+  skip = null;
+  let ended = false;
+  const { from, route } = run;
+  $('where').textContent = '一言が、町をまわる';
+  $('count').textContent = '';
+  $('goalHead').textContent = 'はじめの一言';
+  goal(from);
+  $('folk').hidden = true;
+  $('after').hidden = false;
+  $('after').innerHTML = `<div id="hearing"><div class="big talk"></div><b></b><div class="dots">${route.map(() => '<i></i>').join('')}</div><button class="btn" id="skipAll">さいごまで、とばす</button></div>`;
+  $('skipAll').onclick = (e) => {
+    e.stopPropagation();
+    ended = true;
+    skip?.();
+  };
+  const [big, name, dots] = $('hearing').children;
+  let state = from;
+  board.set(state, { flip: false });
+  teller('', `${from.who}の、はじめの一言`);
+  live(sentence(state));
+  await pause(1300);
+  for (const [i, id] of route.entries()) {
+    if (me !== turnNow()) return;
+    if (ended) break;
+    const p = PEOPLE[id];
+    // 顔は、毎回あたらしく入ってくる
+    const next = big.cloneNode(false);
+    next.innerHTML = face(id);
+    $('hearing').replaceChild(next, $('hearing').firstChild);
+    name.textContent = p.name;
+    dots.children[i].className = 'on';
+    $('count').textContent = `${i + 1}人め`;
+    teller(id);
+    play(id);
+    const before = state;
+    state = tell(id, state);
+    await pause(calm() ? 200 : 420);
+    if (me !== turnNow()) return;
+    const flips = board.set(state);
+    live(say(p, state));
+    await flips;
+    next.classList.remove('talk');
+    // 読む長さは、変わったふだの数で。あとの人ほど、少し早口に
+    await pause((950 + changed(before, state).length * 220) * Math.max(0.72, 1.12 - i * 0.04));
+  }
+  if (me !== turnNow()) return;
+  skip = null;
+  state = walk(from, route);
+  if (ended) await board.set(state, { flip: false });
+  await wait(ended ? 200 : 500);
+  if (me !== turnNow() || !(await shout())) return;
+  // 町に流してあった一言は、聞いたらおわり
+  if (readRun()?.at === run.at) writeRun({ ...run, heard: true });
+  back(run, state);
+}
+
+/* ---------- 帰ってきた ---------- */
+let last = null;
+function back(run, end) {
+  go('back');
+  const { from, route } = run;
+  $('back').innerHTML =
+    `<header class="bar"><button class="icon" data-home aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button><strong>帰ってきた一言</strong></header>` +
+    `<div class="hero"><img src="poster.jpg" alt="${esc(from.who)}「そんなこと、言ってない！」" /><div><h3>はじめの一言</h3><p class="was">${esc(sentence(from))}</p></div></div>` +
+    `<div class="words"><h3>${route.length}人に伝わって、こうなりました</h3><div class="board" id="backBoard" role="img" aria-label="${esc(sentence(end))}"></div>` +
+    `<div class="pair"><button class="btn" id="trail" aria-expanded="false">どこで変わった？</button><button class="btn main" id="more">もう1つ流す</button></div><ol class="trail" id="steps" hidden></ol></div>`;
+  last?.disconnect();
+  const b = makeBoard($('backBoard'), { calm });
+  last = b;
+  b.set(from, { flip: false });
+  b.set(end);
+  relay(b);
+  let at = from;
+  $('steps').innerHTML = route.map((id) => {
+    const next = tell(id, at);
+    const [p, n] = [words(at), words(next)];
+    const what = FIELDS.filter((f) => p[f] !== n[f]).map((f) => `${esc(p[f])}<i>→</i><u>${esc(n[f])}</u>`);
+    at = next;
+    return `<li><span>${face(id)}</span><div><b>${PEOPLE[id].name}</b><p>${id === 'kutsu' ? `${esc(p.who)}<i>⇄</i><u>${esc(p.what)}</u>` : what.join('　') || '変わらない'}</p></div></li>`;
+  }).join('');
+  $('trail').onclick = () => {
+    const open = $('steps').hidden;
+    $('steps').hidden = !open;
+    $('trail').setAttribute('aria-expanded', String(open));
+    $('trail').textContent = open ? 'たたむ' : 'どこで変わった？';
+    if (open) $('steps').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' });
+  };
+  $('more').onclick = () => {
+    writeRun(null);
+    $('inWho').value = '';
+    $('inWhat').value = '';
+    openOwn();
+  };
+  live(`帰ってきた一言。${sentence(end)}`);
+  $('more').focus({ preventScroll: true });
+  ownPhoto(from, end, route.length).then((image) => report(`はじめ「${sentence(from)}」\n${route.length}人あと「${sentence(end)}」\n${from.who}「そんなこと、言ってない！」`, image));
+}

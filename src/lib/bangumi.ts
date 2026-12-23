@@ -158,7 +158,7 @@ export function showsOf(ymd: string, guide: Guide): Show[] {
 
   for (let i = 0; i < 8; i++) out.push({ min: at(i * 3, 23), len: 60, ch: 'ai', title: 'AIが、サイトに手を入れる', note: said(RUN_NOTES, i), href: `${base}log/`, mark: '生' });
   const week = weekday(ymd);
-  out.push({ min: at(5), len: 60, ch: 'ai', title: week === 5 ? '1週間ぶんのレビュー' : '朝のレビュー', note: week === 5 ? '7日ぶんの日誌を、まとめて読みかえす' : 'お客になりきったAIが、辛口で点をつける', href: `${base}log/` });
+  out.push({ min: at(5), len: 60, ch: 'ai', title: week === 5 ? '1週間ぶんのレビュー' : '朝のレビュー', note: week === 5 ? '7日ぶんの日誌を、まとめて読みかえす' : 'このサイトを、AIが辛口で採点する', href: `${base}log/` });
   if (week === 2 || week === 6) out.push({ min: at(4), len: 60, ch: 'ai', title: '企画会議', note: 'AIが5人。1人は、反対するのが仕事', href: `${base}log/` });
   if (ymd === '2026-12-23') out.push({ min: at(1, 10), len: 1370, ch: 'ai', title: 'AIの運営、きょうは1日がかり', note: '昼すぎまでは20分に1回。そのあとは、持ち主と話しながら', href: `${base}log/`, pick: true });
   if (ymd >= SPRINT[0] && ymd <= SPRINT[1])
@@ -210,7 +210,7 @@ export const skiesOf = (ymd: string): { name: string; sky: string }[] =>
 
 /** A sentence for the head of the day, the way a television page boasts. */
 const BOASTS = [
-  'きょうも24時間、休みなし。', '見のがしても、だれも怒りません。', '全部見ると、寝られません。', '裏番組は、ありません。', '受信料は、いただきません。',
+  'きょうも24時間、休みなし。', '見のがしても、だれも怒りません。', '全部見ると、寝られません。', '裏番組はありません。', '受信料は、いただきません。',
 ] as const;
 export const boastOf = (ymd: string): string => BOASTS[Math.floor(mulberry(midnight(ymd) / 86_400)() * BOASTS.length)];
 
