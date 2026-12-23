@@ -15,8 +15,8 @@
     hiker: { h: 0.99, hair: ['#3a3029'] }, helmet: { h: 1, hair: ['#2a2724'] }, music: { h: 0.96, hair: ['#26231f', '#4c3728'] }, flowers: { h: 0.96, hair: ['#2d2622'] }, luggage: { h: 0.98, hair: ['#2d2622', '#5a4032'] },
   };
 
-  /** One person, 148 high at most, feet at (0,0). `step`: 0 stands, else the phase of walking. */
-  function person(c, who, x, y, step = 0, dir = 1) {
+  /** One person, 148 high at most, feet at (0,0). `step`: 0 stands, else the phase of walking. `wave`: 0, or how far a greeting has got. */
+  function person(c, who, x, y, step = 0, dir = 1, wave = 0) {
     const r = mulberry32(who.seed), kind = KINDS[who.kind], H = 148 * kind.h * (0.97 + r() * 0.06);
     const pick = (l) => l[Math.floor(r() * l.length)];
     const skin = pick(SKIN), hair = pick(kind.hair), coat = who.kind === 'student' ? '#232c3f' : pick(COATS), legs = who.kind === 'student' ? '#232c3f' : pick(['#2f3338', '#4a4a4c', '#3c4a5e', '#6b5d4a']), scarf = pick(['#b8412d', '#e0b43a', '#7d9cb8', '#e9e2cf', '#4f7f5d']);
@@ -49,6 +49,7 @@
     else if (who.kind === 'flowers') { line(arm, 8.5, 11, -106, 22, -92, 16, -80); c.fillStyle = '#f1ede0'; c.beginPath(); c.moveTo(10, -72); c.lineTo(8, -98); c.lineTo(32, -104); c.lineTo(20, -72); c.closePath(); c.fill(); for (let i = 0; i < 7; i++) { c.fillStyle = pick(['#e07a86', '#f0d062', '#f4f0e6', '#c9546a']); c.beginPath(); c.arc(10 + i * 3.6, -101 - (i % 3) * 5, 4.6, 0, 7); c.fill(); } hand(17, -80); }
     else if (who.kind === 'luggage') { line(arm, 8.5, -11, -106, -21, -86, -27, -66); hand(-28, -65); line('#8d9294', 2.4, -29, -66, -33, -44); c.fillStyle = pick(['#c9a43a', '#3f6c9a', '#8a3f38']); c.beginPath(); c.roundRect(-49, -46, 30, 42, 5); c.fill(); c.fillStyle = '#26282b'; c.fillRect(-46, -4, 5, 4); c.fillRect(-28, -4, 5, 4); }
     else { line(arm, 8.5, 11, -106, 17 - s * 0.5, -84, 13 - s * 0.8, -64); hand(13 - s * 0.8, -62); if (who.kind === 'student') { c.fillStyle = '#54382c'; c.beginPath(); c.roundRect(4 - s * 0.6, -60, 25, 18, 3); c.fill(); } }
+    if (wave) { const a = Math.sin(wave) * 7; line(arm, 8.5, -11, -106, -25, -122, -23 + a, -146); hand(-23 + a * 1.2, -150); }
     // neck, scarf, head
     const hx = stoop * 1.5;
     c.fillStyle = skin; c.fillRect(hx - 4, -120, 8, 9); if (warm) { c.fillStyle = scarf; c.beginPath(); c.roundRect(hx - 11, -119, 22, 9, 4); c.fill(); if (r() < 0.6) c.fillRect(hx - 9, -114, 7, 19); }
