@@ -38,6 +38,7 @@ export const DAILY_GAMES: readonly DailyGame[] = [
   { slug: 'ichijiya', note: '1字かえて、ねこをたこにするパズル', since: '2026-12-24' },
   { slug: 'tanuki-ga-tooru', note: '動物を順番に通して、ことばを変えるパズル', since: '2026-12-24' },
   { slug: 'rakugaki-aruku', note: 'らくがきに歩きかたを教えて、かけっこ', since: '2026-12-24' },
+  { slug: 'kitta-hito', note: 'ケーキを切って、さいごに大きいのを残すパズル', since: '2026-12-24' },
 ];
 const MAX_DAYS = 400;
 const YMD = /^\d{4}-\d{2}-\d{2}$/;

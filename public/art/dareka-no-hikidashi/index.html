@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>だれかの引き出し</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  canvas { display: block; width: 100%; height: 100%; object-fit: contain; touch-action: none; cursor: grab; }
+  canvas.holding { cursor: grabbing; }
+</style>
+</head>
+<body>
+<canvas width="1500" height="1000" role="img" aria-label="開いた引き出しを真上から見た絵。だれかの持ち物が入っていて、指やマウスで動かせます。"></canvas>
+<script src="things.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, brush, shade, METAL } = window.DRAWER;
+  const TAU = Math.PI * 2;
+  const VW = 1500, VH = 1000, S = 28.5;           // logical pixels, and pixels per centimetre
+  const IW = 48, IH = 30, X0 = 66, Y0 = 58;       // inside of the drawer
+
+  const asked = Number(new URLSearchParams(location.search).get('seed'));
+  const SEED = Number.isInteger(asked) && asked >= 1 && asked <= 9999 ? asked : 1 + Math.floor(Math.random() * 9999);
+  function mulberry(a) {
+    return () => {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const stream = (salt) => { const r = mulberry((Math.imul(SEED, 2654435761) ^ Math.imul(salt, 40503)) >>> 0); r(); r(); return r; };
+  const rnd = stream(1);
+  const range = (a, b) => a + rnd() * (b - a);
+  const int = (a, b) => Math.floor(range(a, b + 1));
+  const pick = (list) => list[Math.floor(rnd() * list.length)];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const shuffle = (list) => { for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } return list; };
+
+  // ---------- whose drawer ----------
+  const AGES = {
+    young: { years: [1, 6], extra: ['badge', 'hairClips', 'earphones', 'lipBalm', 'tickets', 'usb', 'picks', 'crane'] },
+    adult: { years: [1, 12], extra: ['usb', 'earphones', 'lipBalm', 'sdCard', 'charger', 'manual', 'postcard', 'blister'] },
+    mid: { years: [3, 25], extra: ['glasses', 'phone', 'watch', 'manual', 'hanko', 'bulb', 'tagKey', 'blister'] },
+    old: { years: [8, 45], extra: ['glasses', 'hanko', 'inkPad', 'blister', 'magnifier', 'charm', 'tagKey', 'watch', 'phone', 'stamps'] },
+  };
+  // Each life: what it leaves in a drawer. "name*n" may appear up to n times.
+  const LIVES = {
+    sewing: 'bobbin*9 spool*4 pincushion thimble scissors tapeMeasure buttonBag*3 safetyPins chalk handkerchief',
+    angling: 'float*4 lure*4 hookBox pliers stone thermometer tape flashlight scissors tickets',
+    music: 'harmonica picks*2 tuningFork cassette*3 earphones tickets*2 notebook pen leaflet',
+    garden: 'seedPacket*4 shears acorn*2 spool twineYarn rubberBands stone pencils ginkgo*2',
+    office: 'stapler hanko inkPad pen*4 clips*2 envelope ruler notebook usb glue eraser rubberBands',
+    nursing: 'thermometer bandages*2 blister*2 clippers pen*3 watch lipBalm scissors notebook tape',
+    handiwork: 'screwdriver*2 spanner pliers screwLid screws*3 tapeMeasure tape batteries flashlight bulb pencils',
+    cooking: 'chopsticks*5 spoons recipe*3 soySauce*3 candles matchbox*2 rubberBands*2 leaflet',
+    painting: 'paintTube*8 paintbrush*4 ruler eraser pencils handkerchief postcard glue',
+    photo: 'film*5 sdCard*3 photo*3 magnifier batteries battery*2 envelope tickets',
+    knitting: 'twineYarn*3 needles buttonBag*2 tapeMeasure scissors safetyPins recipe thimble',
+    birds: 'feather*4 notebook pencils compass magnifier acorn*2 stone postcard ginkgo',
+    collecting: 'stamps*4 foreignCoin*3 magnifier envelope*3 coins*2 postcard*2 tickets',
+    school: 'pencils eraser ruler notebook*2 crane badge*3 tickets usb earphones glue picks',
+    travel: 'foreignCoin*5 postcard*4 tickets*3 compass charm*2 coins leaflet*2 film',
+    children: 'drawing*3 crayons toothCase marbles*2 bandages toyCar badge candles glue scissors',
+    circuits: 'usb*2 sdCard*2 batteries*2 screwLid screws*2 charger phone*2 screwdriver tape earphones',
+    boardGames: 'shogi*6 goStones*3 chess*3 notebook pen dice magnifier',
+    festivals: 'whistle handkerchief candles matchbox*3 leaflet*3 rubberBands bell marbles dice tape',
+  };
+  const COMMON = 'tagKey keys battery*2 coins rubberBands matchbox bulb pen*2 charger manual clips tape stone safetyPins button screws foreignCoin chopsticks soySauce dice card ginkgo scissors postcard batteries';
+  const ODD = ['clownNose', 'moustache', 'tiara', 'dinosaur', 'duck', 'medal', 'ringBox', 'wristband', 'toothCase', 'toyCar'];
+  const COVERS = ['manual', 'drawing', 'photo', 'handkerchief', 'envelope', 'postcard', 'notebook', 'recipe', 'seedPacket', 'leaflet'];
+
+  const ageName = pick(['young', 'adult', 'adult', 'mid', 'mid', 'old', 'old']);
+  const jobName = pick(Object.keys(LIVES));
+  const nr = rnd();
+  const rare = stream(2)();
+  const mode = rare < 0.025 ? 'alone' : rare < 0.075 ? 'triple' : rare < 0.14 ? 'sizes' : '';
+  const person = {
+    age: ageName, job: jobName,
+    neat: mode === 'sizes' || mode === 'triple' ? 'tidy' : nr < 0.3 ? 'tidy' : nr < 0.62 ? 'plain' : 'messy',
+    left: rnd() < 0.13,
+    years: int(...AGES[ageName].years),
+  };
+  const tray = person.neat === 'tidy' && mode === '' && rnd() < 0.7;
+
+  // ---------- its colours ----------
+  const PALETTES = [
+    ['#b8503f', '#d9a441', '#3d5a73', '#7a8b6a'], ['#2f6f73', '#e0b24f', '#c9664e', '#8a9ba8'],
+    ['#4f5d8a', '#c2607a', '#d8c08a', '#6f8f82'], ['#5d7a45', '#c98a3c', '#7b4b45', '#a9b89a'],
+    ['#27557d', '#d65a44', '#e3c567', '#90aeb4'], ['#8a4b63', '#c9a15a', '#56786f', '#b7a9a0'],
+    ['#3f4a52', '#b9874f', '#7c94a1', '#a84d3d'], ['#d07b8a', '#6ea6a8', '#e4bd5f', '#7b6d9b'],
+  ];
+  const pal = { c: PALETTES[int(0, PALETTES.length - 1)] };
+  const WOODS = [
+    { face: '#c99a63', top: '#ddb47e', in: '#b98a56', grain: '#a97c4c' },
+    { face: '#7a513a', top: '#94664a', in: '#694433', grain: '#5a3a2b' },
+    { face: '#e3c79c', top: '#f0dab5', in: '#d2b487', grain: '#c6a675' },
+    { face: '#8fa9a0', top: '#aac0b8', in: '#7b968d', paint: true },
+    { face: '#8796ad', top: '#a3b0c3', in: '#73829a', paint: true },
+    { face: '#e9e4da', top: '#f8f5ee', in: '#cfc9bd', paint: true },
+    { face: '#a5573f', top: '#bd6d52', in: '#8f4a36', grain: '#7d3f2e' },
+  ];
+  const wood = WOODS[int(0, WOODS.length - 1)];
+  const liner = mode === 'alone' ? pick(['wood', 'kraft', 'felt']) : rnd() < 0.14 ? 'floral' : pick(['wood', 'wood', 'felt', 'felt', 'kraft', 'gingham', 'stripe', 'news']);
+  const woodBare = { '#7a513a': '#8d6247', '#e3c79c': '#e6cda4' }[wood.face] || '#dbbb8c';
+  const feltColour = shade(pick(pal.c), pick([-0.45, 0.6, 0.55, -0.35]));
+
+  // ---------- what is in it ----------
+  const parse = (words) => words.split(' ').map((w) => { const [n, k] = w.split('*'); return { n: n === 'button' ? 'buttonBag' : n === 'twineYarn' ? 'yarn' : n, k: +k || 1 }; });
+  const own = parse(LIVES[person.job]);
+  const ownNames = new Set(own.map((o) => o.n));
+  const odd = shuffle(ODD.filter((n) => !ownNames.has(n) && !(person.job === 'children' && ['dinosaur', 'duck', 'toyCar', 'toothCase', 'tiara'].includes(n)) && !(person.job === 'nursing' && n === 'wristband')))[0];
+  const make = (name, extra = {}) => ({ t: T[name], name, key: int(1, 1e9), color: extra.color, left: person.left, x: 0, y: 0, a: 0, lift: 0, ...extra });
+
+  const wanted = [];
+  {
+    const count = {};
+    const want = (n, k = 1) => { for (let i = 0; i < k; i++) if ((count[n] = (count[n] || 0) + 1) <= 9) wanted.push(make(n)); };
+    for (const o of own) want(o.n, o.k === 1 ? 1 : int(Math.ceil(o.k / 2), o.k));
+    const n = wanted.length;
+    const extras = shuffle([...AGES[person.age].extra]).slice(0, int(2, 3 + Math.min(4, Math.floor(person.years / 6))));
+    // Only a handful of the things every home has, a different handful each time.
+    const common = shuffle(parse(COMMON)).filter((c) => !count[c.n]);
+    for (const c of common.slice(0, person.neat === 'messy' ? int(12, 18) : int(8, 13))) want(c.n, c.k > 1 && rnd() < 0.3 ? 2 : 1);
+    // A messy drawer has seconds of everything small.
+    if (person.neat === 'messy') for (const x of shuffle(['battery', 'coins', 'pen', 'clips', 'rubberBands', 'screws', 'buttonBag', 'keys', 'foreignCoin', 'eraser', 'bandages', 'tickets', 'usb', 'lipBalm', 'card', 'picks', 'marbles', 'whistle', 'badge', 'glue']).slice(0, 14)) want(x);
+  }
+  // The person's own things come first; the rest fill what room is left.
+  const coreCount = own.reduce((s, o) => s + Math.ceil(o.k * 0.75), 0);
+  const core = wanted.slice(0, coreCount), rest = shuffle(wanted.slice(coreCount));
+  const hideIt = mode === '' && rnd() < 0.6;
+  const secret = make(odd);
+
+  // ---------- where each thing lies (a grid of quarter centimetres) ----------
+  const CELL = 0.25, GW = IW / CELL, GH = IH / CELL;
+  function cells(it, x, y, a, grow = 0) {
+    const hw = it.t.w / 2 + grow, hh = it.t.h / 2 + grow, ca = Math.cos(a), sa = Math.sin(a);
+    const ex = Math.abs(ca) * hw + Math.abs(sa) * hh, ey = Math.abs(sa) * hw + Math.abs(ca) * hh;
+    const out = [];
+    for (let j = Math.max(0, Math.floor((y - ey) / CELL)); j < Math.min(GH, Math.ceil((y + ey) / CELL)); j++)
+      for (let i = Math.max(0, Math.floor((x - ex) / CELL)); i < Math.min(GW, Math.ceil((x + ex) / CELL)); i++) {
+        const dx = (i + 0.5) * CELL - x, dy = (j + 0.5) * CELL - y;
+        const u = dx * ca + dy * sa, v = -dx * sa + dy * ca;
+        if (it.t.round ? (u / hw) ** 2 + (v / hh) ** 2 <= 1 : Math.abs(u) <= hw && Math.abs(v) <= hh) out.push(j * GW + i);
+      }
+    return out;
+  }
+  const extent = (it, a = it.a) => {
+    const ca = Math.abs(Math.cos(a)), sa = Math.abs(Math.sin(a));
+    return it.t.round ? [it.t.w / 2, it.t.h / 2] : [(ca * it.t.w + sa * it.t.h) / 2, (sa * it.t.w + ca * it.t.h) / 2];
+  };
+  const inside = (it, m = 0.25) => { const [ex, ey] = extent(it); it.x = clamp(it.x, ex + m, IW - ex - m); it.y = clamp(it.y, ey + m, IH - ey - m); };
+
+  let items = [];
+  let dividers = [];
+
+  // Tidy people: columns on shelves, evenly spaced, inside a region.
+  function shelve(region, queue, gap, limit) {
+    const [rx, ry, rw, rh] = region;
+    const shelves = [];
+    let used = 0, area = 0;
+    for (let i = 0; i < queue.length; i++) {
+      const u = queue[i], w = u.w, h = u.h;
+      if (w > rw - 2 * gap || h > rh - 2 * gap || area > limit * rw * rh) continue;
+      let done = false;
+      for (const s of shelves) {
+        const col = s.cols.find((c) => c.name === u.name && c.h + gap + h <= s.h) || s.cols.find((c) => c.h + gap + h <= s.h && w <= c.w + 0.4 && w >= c.w * 0.35);
+        if (col) { col.list.push(u); col.h += gap + h; done = true; break; }
+        if (h <= s.h + 0.01 && s.w + gap + w <= rw - gap) { s.cols.push({ name: u.name, w, h, list: [u] }); s.w += gap + w; done = true; break; }
+      }
+      if (!done && used + h + gap <= rh - gap) {
+        shelves.push({ h, w: gap + w, cols: [{ name: u.name, w, h, list: [u] }] });
+        used += h + gap; done = true;
+      }
+      if (done) { area += w * h; queue.splice(i--, 1); }
+    }
+    const spareY = rh - shelves.reduce((s, q) => s + q.h, 0);
+    const gy = Math.min(2.4, spareY / (shelves.length + 1));
+    let y = ry + (rh - shelves.reduce((s, q) => s + q.h, 0) - gy * (shelves.length - 1)) / 2;
+    for (const s of shelves) {
+      const sumW = s.cols.reduce((t, c) => t + c.w, 0);
+      const gx = Math.min(2.2, (rw - sumW) / (s.cols.length + 1));
+      let x = rx + (rw - sumW - gx * (s.cols.length - 1)) / 2;
+      for (const c of s.cols) {
+        let cy = y;
+        for (const u of c.list) { u.put(x + c.w / 2, cy + u.h / 2); cy += u.h + gap; }
+        x += c.w + gx;
+      }
+      y += s.h + gy;
+    }
+  }
+  // A unit is one thing, or a thing with something hidden under it.
+  function unit(it, under, turn) {
+    const a = turn ? Math.PI / 2 : 0;
+    it.a = a;
+    const [ex, ey] = extent(it, a);
+    return {
+      name: it.name, w: ex * 2, h: ey * 2,
+      put(x, y) {
+        it.x = x; it.y = y;
+        if (under) { under.x = x + (under.dx || 0); under.y = y + (under.dy || 0); items.push(under); }
+        items.push(it);
+      },
+    };
+  }
+  function coverFor(s) {
+    const need = Math.max(s.t.w, s.t.h) + 0.6, slim = Math.min(s.t.w, s.t.h) + 0.6;
+    const names = shuffle(COVERS.filter((n) => Math.max(T[n].w, T[n].h) >= need && Math.min(T[n].w, T[n].h) >= slim));
+    const n = names.find((x) => ownNames.has(x)) || names[0];
+    const all = [...core, ...rest], i = all.findIndex((o) => o.name === n);
+    if (i < 0) return make(n);
+    const c = all[i];
+    for (const list of [core, rest]) { const k = list.indexOf(c); if (k >= 0) list.splice(k, 1); }
+    return c;
+  }
+
+  if (mode === 'alone') {
+    const it = make(pick(['ringBox', 'toothCase', 'photo', 'harmonica', 'crane', 'foreignCoin', 'wristband', 'duck', 'tagKey', 'ginkgo', 'acorn', 'shogi', 'medal']));
+    it.x = pick([IW * 0.36, IW * 0.64]) + range(-2, 2); it.y = IH * 0.55 + range(-3, 3); it.a = range(-0.5, 0.5);
+    items.push(it);
+  } else if (person.neat === 'tidy') {
+    const gap = mode === 'sizes' ? 0.55 : 0.7;
+    const queue = [];
+    if (mode === 'triple') {
+      const color = pick(pal.c);
+      for (let i = 0; i < 3; i++) queue.push(unit(make('scissors', { color })));
+      for (const list of [core, rest]) for (let i = list.length - 1; i >= 0; i--) if (list[i].name === 'scissors') list.splice(i, 1);
+    }
+    const lead = queue.length;
+    if (mode === '') {
+      if (hideIt) { const c = coverFor(secret); secret.a = c.t.h < secret.t.h ? Math.PI / 2 : 0; queue.push(unit(c, secret)); }
+      else queue.push(unit(secret));
+    }
+    const bySize = (list) => list.sort((p, q) => q.h - p.h || (p.name < q.name ? -1 : 1));
+    const all = mode === 'sizes' ? [...core, ...rest] : core;
+    const main = all.map((it) => unit(it, null, mode !== 'sizes' && it.t.w > it.t.h * 1.5 && it.t.w < 8));
+    queue.push(...main);
+    const head = queue.splice(0, lead);
+    bySize(queue); queue.unshift(...head);
+    if (tray) {
+      const a = int(13, 19), b = int(15, 20), c = int(12, 18);
+      const layout = pick([
+        [[0, 0, a, IH], [a, 0, IW - a, b], [a, b, IW - a, IH - b]],
+        [[0, 0, IW - a, b], [0, b, IW - a, IH - b], [IW - a, 0, a, IH]],
+        [[0, 0, a, IH], [a, 0, c, IH], [a + c, 0, IW - a - c, IH / 2], [a + c, IH / 2, IW - a - c, IH / 2]],
+        [[0, 0, IW, b], [0, b, a + 6, IH - b], [a + 6, b, IW - a - 6, IH - b]],
+      ]);
+      for (const r of layout) {
+        if (r[0] > 0) dividers.push([r[0] - 0.25, r[1], 0.5, r[3]]);
+        if (r[1] > 0) dividers.push([r[0], r[1] - 0.25, r[2], 0.5]);
+      }
+      shuffle([...layout]).forEach((r) => shelve([r[0] + 0.25, r[1] + 0.25, r[2] - 0.5, r[3] - 0.5], queue, gap, 0.62));
+    } else {
+      const fill = mode === 'sizes' || mode === 'triple' ? 0.75 : range(0.5, 0.62);
+      const empty = mode === '' && rnd() < 0.5 ? range(7, 11) : 0;   // a part left empty
+      const side = rnd() < 0.5 ? empty : 0;
+      for (const it of rest) if (queue.length < 34) queue.push(unit(it));
+      const first = queue.splice(0, lead + (mode === '' ? 1 : 0) + main.length);
+      bySize(queue); queue.unshift(...first);
+      if (mode !== 'sizes') { const h = queue.splice(0, lead); bySize(queue); queue.unshift(...h); }
+      shelve([0.2 + side, 0.2, IW - 0.4 - empty, IH - 0.4], queue, gap, fill);
+    }
+    // Too bare a drawer gets a few more small things, only where nothing lies yet.
+    if (mode === '' && items.length < 18) {
+      const taken = new Set();
+      for (const it of items) for (const c of cells(it, it.x, it.y, it.a, 0.5)) taken.add(c);
+      for (const [x, y, w, h] of dividers) for (let j = Math.floor(y / CELL); j < Math.ceil((y + h) / CELL); j++) for (let i = Math.floor(x / CELL); i < Math.ceil((x + w) / CELL); i++) taken.add(j * GW + i);
+      const spare = shuffle(['battery', 'coins', 'clips', 'rubberBands', 'screws', 'buttonBag', 'stone', 'foreignCoin', 'eraser', 'lipBalm', 'matchbox', 'safetyPins', 'dice', 'acorn', 'bobbin', 'keys', 'usb', 'badge']);
+      for (const n of spare) {
+        if (items.length >= 19) break;
+        if (items.some((o) => o.name === n)) continue;
+        const it = make(n), [ex, ey] = extent(it);
+        for (let k = 0; k < 120; k++) {
+          it.x = range(ex + 0.5, IW - ex - 0.5); it.y = range(ey + 0.5, IH - ey - 0.5);
+          const list = cells(it, it.x, it.y, 0, 0.5);
+          if (list.some((c) => taken.has(c))) continue;
+          for (const c of list) taken.add(c);
+          items.push(it);
+          break;
+        }
+      }
+    }
+    // The odd one always gets a place, if need be somebody else's.
+    if (mode === '' && !items.includes(secret)) {
+      secret.a = 0;
+      const i = items.findIndex((o) => { const [ex, ey] = extent(o); return ex * 2 >= secret.t.w && ey * 2 >= secret.t.h; });
+      const j = i >= 0 ? i : items.reduce((best, o, k) => (o.t.w * o.t.h > items[best].t.w * items[best].t.h ? k : best), 0);
+      secret.x = items[j].x; secret.y = items[j].y; items[j] = secret;
+    }
+  } else {
+    const messy = person.neat === 'messy';
+    const own_ = new Float32Array(GW * GH).fill(-1);
+    const shown = [];
+    const heap = { x: range(10, IW - 10), y: range(10, IH - 9) };
+    const stamp = (i, list) => {
+      shown[i] = { n: list.length, all: list.length };
+      for (const c of list) { const o = own_[c]; if (o >= 0) shown[o].n--; own_[c] = i; }
+    };
+    const place = (it, forced) => {
+      let best = null;
+      const tries = messy ? 70 : 140;
+      for (let k = 0; k < tries; k++) {
+        const flat = it.t.lay === 0;
+        const a = messy ? range(-Math.PI, Math.PI) * (flat ? 0.22 : it.t.lay === 2 ? 1 : 0.55)
+          : (rnd() < (it.t.h > 12 ? 0.3 : 0.12) ? Math.PI / 2 : 0) + range(-0.13, 0.13) + (person.left ? -0.04 : 0.04);
+        it.a = a;
+        const [ex, ey] = extent(it);
+        if (ex * 2 > IW - 0.6 || ey * 2 > IH - 0.6) continue;
+        it.x = range(ex + 0.3, IW - ex - 0.3); it.y = range(ey + 0.3, IH - ey - 0.3);
+        if (messy && !flat && k % 2) { it.x += (heap.x - it.x) * range(0.2, 0.7); it.y += (heap.y - it.y) * range(0.2, 0.7); }
+        const list = cells(it, it.x, it.y, a, messy ? 0 : 0.3);
+        if (!list.length) continue;
+        const hit = new Map();
+        for (const c of list) { const o = own_[c]; if (o >= 0) hit.set(o, (hit.get(o) || 0) + 1); }
+        let over = 0, bury = false;
+        for (const [o, n] of hit) { over += n; if ((shown[o].n - n) / shown[o].all < (messy ? 0.55 : 0.98)) bury = true; }
+        over /= list.length;
+        if (bury && !forced) continue;
+        if (!messy && over > 0 && !forced) continue;
+        const near = Math.hypot(it.x - heap.x, it.y - heap.y) / IW;
+        // Sheets lie apart; everything else likes to rest a little on its neighbours.
+        const score = messy ? (flat ? over : Math.abs(over - 0.14)) + near * 0.25 + rnd() * 0.08
+          : over * 9 + rnd() * 0.3 + Math.min(it.x - ex, IW - it.x - ex, it.y - ey, IH - it.y - ey) * 0.04;
+        if (!best || score < best.score) best = { score, x: it.x, y: it.y, a, list: messy ? list : cells(it, it.x, it.y, a, 0.3) };
+      }
+      if (!best) return false;
+      it.x = best.x; it.y = best.y; it.a = best.a;
+      stamp(items.length, best.list);
+      items.push(it);
+      return true;
+    };
+    const target = (messy ? 0.82 : 0.6) * (0.9 + Math.min(person.years, 24) / 160) * IW * IH;
+    let area = 0;
+    // The odd one out, and whatever lies over it, go in first.
+    const hidden = hideIt ? coverFor(secret) : null;
+    const flats = [...core].filter((i) => i.t.lay === 0).slice(0, messy ? 5 : 4);
+    if (hidden) {
+      secret.a = hidden.t.h < secret.t.h ? Math.PI / 2 : 0;
+      place(hidden, true);
+      secret.x = hidden.x + range(-0.4, 0.4); secret.y = hidden.y + range(-0.4, 0.4); secret.a += hidden.a + range(-0.12, 0.12);
+      items.splice(items.length - 1, 0, secret);
+      shown.splice(shown.length - 1, 0, { n: 1, all: 1 });
+      for (let c = 0; c < own_.length; c++) if (own_[c] === 0) own_[c] = 1;
+      area += hidden.t.w * hidden.t.h;
+    }
+    for (const it of flats) if (place(it)) area += it.t.w * it.t.h;
+    if (!hidden) { if (place(secret)) area += secret.t.w * secret.t.h; else { secret.x = 6; secret.y = 6; items.push(secret); } }
+    const others = [...core.filter((i) => !flats.includes(i)), ...rest];
+    const head = others.slice(0, core.length - flats.length).sort((p, q) => p.t.lay - q.t.lay || q.t.w * q.t.h - p.t.w * p.t.h);
+    for (const it of [...head, ...others.slice(head.length)]) {
+      if (area > target) break;
+      if (it.t.lay === 0 && rnd() < 0.7) continue;
+      if (place(it)) area += it.t.w * it.t.h;
+    }
+    // The odd one should not be lost under later things when it is meant to be seen.
+    if (!hidden) { items.splice(items.indexOf(secret), 1); items.push(secret); }
+  }
+  for (const it of items) inside(it, 0.15);
+
+  // ---------- painting ----------
+  const canvas = document.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const K = clamp(((canvas.clientWidth || VW) * (window.devicePixelRatio || 1)) / VW, 1, 1.5);
+  canvas.width = Math.round(VW * K); canvas.height = Math.round(VH * K);
+  const layer = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
+
+  for (const it of items) {
+    const pad = 1.6, sc = S * K;
+    const spr = layer((it.t.w + pad * 2) * sc, (it.t.h + pad * 2) * sc);
+    const g = spr.getContext('2d');
+    g.translate(spr.width / 2, spr.height / 2); g.scale(sc, sc);
+    it.t.draw(brush(g), pal, mulberry(it.key), it);
+    const sil = layer(spr.width, spr.height), s = sil.getContext('2d');
+    s.drawImage(spr, 0, 0);
+    s.globalCompositeOperation = 'source-in'; s.fillStyle = 'rgb(46,28,18)'; s.fillRect(0, 0, sil.width, sil.height);
+    it.spr = spr; it.sil = sil;
+  }
+
+  const bg = layer(canvas.width, canvas.height);
+  (function paintDrawer() {
+    const g = bg.getContext('2d'), r = stream(7), b = brush(g);
+    g.scale(K, K);
+    const iw = IW * S, ih = IH * S;
+    const grain = (x, y, w, h, n) => {
+      if (!wood.grain) return;
+      g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+      const across = w > h;
+      for (let i = 0; i < n; i++) {
+        const u = r() * (across ? h : w), len = 80 + r() * 500, at = r() * (across ? w : h) - 80;
+        g.strokeStyle = wood.grain; g.globalAlpha = 0.25 + r() * 0.45; g.lineWidth = 1 + r() * 2;
+        g.beginPath();
+        if (across) { g.moveTo(x + at, y + u); g.quadraticCurveTo(x + at + len / 2, y + u + r() * 7 - 3.5, x + at + len, y + u); }
+        else { g.moveTo(x + u, y + at); g.quadraticCurveTo(x + u + r() * 7 - 3.5, y + at + len / 2, x + u, y + at + len); }
+        g.stroke();
+      }
+      g.restore();
+    };
+    // sides and back
+    b.rect(30, 30, VW - 60, 885, wood.top, 6); grain(30, 30, VW - 60, 885, 90);
+    // inside floor
+    g.save(); g.beginPath(); g.rect(X0, Y0, iw, ih); g.clip();
+    if (liner === 'wood') {
+      const bare = woodBare;
+      b.rect(X0, Y0, iw, ih, bare);
+      for (let y = Y0; y < Y0 + ih; y += 5 + r() * 16) { g.strokeStyle = shade(bare, -0.13); g.lineWidth = 0.8 + r() * 1.8; g.beginPath(); g.moveTo(X0, y); for (let x = X0; x <= X0 + iw + 80; x += 160) g.quadraticCurveTo(x - 80, y + r() * 9 - 4.5, x, y + r() * 4 - 2); g.stroke(); }
+    } else if (liner === 'felt') {
+      b.rect(X0, Y0, iw, ih, feltColour);
+      for (let i = 0; i < 5000; i++) b.rect(X0 + r() * iw, Y0 + r() * ih, 2, 2, r() < 0.5 ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.09)');
+    } else if (liner === 'kraft') {
+      b.rect(X0, Y0, iw, ih, '#c8ab80');
+      for (let i = 0; i < 2600; i++) { const x = X0 + r() * iw, y = Y0 + r() * ih; b.line([[x, y], [x + r() * 12 - 6, y + r() * 5 - 2.5]], 1, r() < 0.5 ? 'rgba(90,60,30,0.2)' : 'rgba(255,240,210,0.3)'); }
+      for (const t of [0.33, 0.67]) b.rect(X0 + iw * t, Y0, 2, ih, 'rgba(90,60,30,0.14)');
+    } else if (liner === 'floral') {
+      const base = shade(pal.c[3], 0.72);
+      b.rect(X0, Y0, iw, ih, base);
+      for (let j = 0; j * 66 < ih + 66; j++) for (let i = 0; i * 78 < iw + 78; i++) {
+        const x = X0 + i * 78 + (j % 2) * 39, y = Y0 + j * 66 + 14;
+        b.oval(x + 17, y + 13, 11, 5, shade('#7a9a70', 0.4), 0.6); b.oval(x - 16, y + 14, 10, 4.5, shade('#7a9a70', 0.4), -0.6);
+        for (let k = 0; k < 5; k++) b.disc(x + Math.cos((k * TAU) / 5) * 9, y + Math.sin((k * TAU) / 5) * 9, 7.5, shade(pal.c[(i + j) % 2], 0.45));
+        b.disc(x, y, 5, shade('#d9a441', 0.3));
+        b.disc(x + 39, y + 33, 3.5, shade(pal.c[1], 0.45));
+      }
+    } else if (liner === 'gingham') {
+      const c = pick2(r, pal.c);
+      b.rect(X0, Y0, iw, ih, '#f2ede1');
+      g.globalAlpha = 0.17;
+      for (let x = X0; x < X0 + iw; x += 56) b.rect(x, Y0, 28, ih, c);
+      for (let y = Y0; y < Y0 + ih; y += 56) b.rect(X0, y, iw, 28, c);
+      g.globalAlpha = 1;
+    } else if (liner === 'stripe') {
+      const base = shade(pick2(r, pal.c), 0.68);
+      b.rect(X0, Y0, iw, ih, base);
+      for (let x = X0 + 20; x < X0 + iw; x += 64) { b.rect(x, Y0, 17, ih, shade(base, 0.35)); b.rect(x + 25, Y0, 3, ih, shade(base, -0.1)); }
+    } else {
+      b.rect(X0, Y0, iw, ih, '#d9d6cc');
+      for (let col = 0; col < 6; col++) {
+        const x = X0 + 14 + col * 228;
+        let y = Y0 + 12 + r() * 30;
+        while (y < Y0 + ih) {
+          if (r() < 0.12) { b.rect(x, y, 208, 22, '#b0ada3'); y += 34; }
+          else if (r() < 0.06) { b.rect(x, y, 208, 130, '#c8c5bb'); b.disc(x + 40 + r() * 120, y + 66, 34, '#b7b4aa'); y += 144; }
+          else { b.rect(x, y, 208 - (r() < 0.14 ? r() * 130 : 0), 5, '#bfbcb2'); y += 12; }
+        }
+        b.rect(x + 217, Y0, 1.5, ih, '#bfbcb2');
+      }
+    }
+    // years: faint rings and marks on an old drawer
+    for (let i = 0; i < Math.min(14, person.years / 3); i++) {
+      const x = X0 + r() * iw, y = Y0 + r() * ih;
+      if (r() < 0.15) { const t = r() * TAU; g.strokeStyle = 'rgba(110,70,30,0.11)'; g.lineWidth = 6; g.beginPath(); g.arc(x, y, 30 + r() * 14, t, t + 2 + r() * 2.5); g.stroke(); }
+      else b.line([[x, y], [x + r() * 90 - 45, y + r() * 30 - 15]], 1.6, 'rgba(60,40,25,0.16)');
+    }
+    // the walls stand up: their shade on the floor, flat
+    b.rect(X0, Y0, iw, 20, 'rgba(45,25,10,0.2)'); b.rect(X0, Y0 + 20, 17, ih - 20, 'rgba(45,25,10,0.15)');
+    b.rect(X0 + iw - 6, Y0 + 20, 6, ih - 20, 'rgba(255,245,225,0.18)');
+    for (const [x, y, w, h] of dividers) {
+      const px = X0 + x * S, py = Y0 + y * S;
+      b.rect(px + 7, py + 8, w * S, h * S, 'rgba(45,25,10,0.18)'); b.rect(px, py, w * S, h * S, wood.top);
+      b.rect(px, py, w < h ? 3 : w * S, w < h ? h * S : 3, shade(wood.top, 0.25));
+    }
+    g.restore();
+    // inner lip of the walls
+    g.strokeStyle = wood.in; g.lineWidth = 7; g.strokeRect(X0 - 3.5, Y0 - 3.5, iw + 7, ih + 7);
+    // joints at the back corners
+    for (let i = 0; i < 3; i++) for (const x of [30, VW - 66]) b.rect(x + (i % 2) * 18, 31 + i * 9, 18, 9, wood.in);
+    // front board and handle
+    b.rect(12, 913, VW - 24, 72, wood.face, 9); grain(12, 913, VW - 24, 72, 26);
+    b.rect(12, 913, VW - 24, 8, wood.top, 4);
+    if (r() < 0.5) {
+      for (const x of [VW / 2 - 108, VW / 2 + 108]) b.disc(x, 950, 15, METAL.lo);
+      b.rect(VW / 2 - 130, 938, 260, 23, METAL.mid, 11); b.rect(VW / 2 - 118, 942, 236, 6, METAL.hi, 3);
+    } else {
+      b.disc(VW / 2, 953, 27, shade(wood.face, -0.3)); b.disc(VW / 2, 949, 26, '#c2a25a'); b.disc(VW / 2 - 7, 942, 8, '#ead595');
+    }
+  })();
+  function pick2(r, list) { return list[Math.floor(r() * list.length)]; }
+
+  // ---------- drawing a frame ----------
+  let slide = 0;   // how far the drawer is still shut, in pixels
+  function paint() {
+    const sc = S * K;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 30 * K, canvas.width, canvas.height); ctx.clip();
+    ctx.drawImage(bg, 0, Math.round(-slide * K));
+    ctx.translate(0, -slide * K);
+    ctx.beginPath(); ctx.rect(X0 * K, Y0 * K, IW * sc, IH * sc); ctx.clip();
+    for (const it of items) {
+      const x = X0 * K + (it.x + (it.ox || 0)) * sc, y = Y0 * K + (it.y + (it.oy || 0)) * sc;
+      const d = (0.07 + it.t.z * 0.075 + it.lift * 0.8) * sc, grow = 1 + it.lift * 0.05, a = it.a + (it.oa || 0);
+      ctx.save(); ctx.translate(x + d * 0.75, y + d); ctx.rotate(a); ctx.scale(grow, grow);
+      ctx.globalAlpha = it.lift ? 0.2 : 0.25; ctx.drawImage(it.sil, -it.sil.width / 2, -it.sil.height / 2); ctx.restore();
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(grow, grow);
+      ctx.drawImage(it.spr, -it.spr.width / 2, -it.spr.height / 2); ctx.restore();
+    }
+    ctx.restore();
+    // the cabinet the drawer comes out of
+    ctx.setTransform(K, 0, 0, K, 0, 0);
+    ctx.fillStyle = shade(wood.face, -0.45); ctx.beginPath(); ctx.roundRect(4, 0, VW - 8, 31, 6); ctx.fill();
+    ctx.fillStyle = shade(wood.face, -0.2); ctx.fillRect(4, 8, VW - 8, 7);
+  }
+  let queued = false;
+  const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; paint(); }); } };
+
+  // ---------- opening ----------
+  let opening = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const settle = () => { opening = false; slide = 0; for (const it of items) it.ox = it.oy = it.oa = 0; };
+  if (opening) {
+    const loose = items.map((it, i) => {
+      const small = clamp(1 - (it.t.w * it.t.h) / 90, 0.06, 1) * (it.t.lay === 0 ? 0.3 : 1);
+      // Things under other things are held; only those on top have room to move.
+      return { it, amp: small * (0.6 + ((i * 37) % 10) / 14), spin: small * (((i * 53) % 11) - 5) / 26, delay: ((i * 29) % 13) / 130 };
+    });
+    let t0 = null;
+    const step = (now) => {
+      if (!opening) return;
+      if (t0 === null) t0 = now;
+      const t = (now - t0) / 1000;
+      const p = clamp(t / 1.2, 0, 1);
+      slide = (1 - p * p * (3 - 2 * p)) * (IH * S + 40);
+      for (const q of loose) {
+        const u = t - 1.05 - q.delay;
+        const k = u < 0 ? 1 : Math.exp(-5.5 * u) * Math.cos(11 * u) * clamp((0.85 - u) / 0.3, 0, 1);
+        const [, ey] = extent(q.it);
+        q.it.oy = Math.max(-q.amp * k, Math.min(0, ey + 0.1 - q.it.y));
+        q.it.oa = q.spin * k;
+      }
+      if (t > 2.05) settle();
+      paint();
+      if (opening) requestAnimationFrame(step);
+    };
+    slide = IH * S + 40;
+    for (const q of loose) { q.it.oy = 0; }
+    paint();
+    requestAnimationFrame(step);
+  } else paint();
+
+  // ---------- the visitor's hand ----------
+  function point(e) {
+    const r = canvas.getBoundingClientRect();
+    const s = Math.min(r.width / VW, r.height / VH);
+    return { x: ((e.clientX - r.left - (r.width - VW * s) / 2) / s - X0) / S, y: ((e.clientY - r.top - (r.height - VH * s) / 2) / s - Y0) / S };
+  }
+  function touches(it, p, spare) {
+    const dx = p.x - it.x, dy = p.y - it.y, ca = Math.cos(it.a), sa = Math.sin(it.a);
+    const u = dx * ca + dy * sa, v = -dx * sa + dy * ca;
+    if (Math.abs(u) > it.t.w / 2 + spare + 0.5 || Math.abs(v) > it.t.h / 2 + spare + 0.5) return false;
+    if (spare) return Math.abs(u) <= Math.max(it.t.w / 2, 0.9) + spare * 0.3 && Math.abs(v) <= Math.max(it.t.h / 2, 0.9) + spare * 0.3;
+    const sc = S * K, x = Math.round(it.spr.width / 2 + u * sc), y = Math.round(it.spr.height / 2 + v * sc);
+    if (x < 0 || y < 0 || x >= it.spr.width || y >= it.spr.height) return false;
+    return it.spr.getContext('2d').getImageData(x, y, 1, 1).data[3] > 40;
+  }
+  const topAt = (p) => { for (const spare of [0, 0.7]) for (let i = items.length - 1; i >= 0; i--) if (touches(items[i], p, spare)) return items[i]; return null; };
+
+  let hold = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (hold || e.button > 0) return;
+    e.preventDefault();
+    if (opening) settle();
+    const p = point(e), it = topAt(p);
+    if (it) {
+      items.splice(items.indexOf(it), 1); items.push(it);
+      it.lift = 1;
+      hold = { id: e.pointerId, it, dx: it.x - p.x, dy: it.y - p.y, last: p };
+      canvas.classList.add('holding');
+    } else hold = { id: e.pointerId, it: null, last: p };
+    canvas.setPointerCapture?.(e.pointerId);
+    redraw();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!hold || e.pointerId !== hold.id) return;
+    const p = point(e), mx = p.x - hold.last.x, my = p.y - hold.last.y;
+    hold.last = p;
+    if (hold.it) {
+      hold.it.x = p.x + hold.dx; hold.it.y = p.y + hold.dy;
+      inside(hold.it, 0.1);
+    } else {
+      // A finger that starts on bare wood sweeps things along.
+      const len = Math.hypot(mx, my);
+      if (len) for (const it of items) {
+        const dx = it.x - p.x, dy = it.y - p.y, d = Math.hypot(dx, dy) || 0.01;
+        const reach = 0.9 + Math.min(it.t.w, it.t.h) / 2;
+        if (d < reach && dx * mx + dy * my > 0) {
+          const push = Math.min(reach - d, len * 1.4);
+          it.x += (dx / d) * push; it.y += (dy / d) * push; it.a += ((dx * my - dy * mx) / d) * 0.03;
+          inside(it, 0.1);
+        }
+      }
+    }
+    redraw();
+  });
+  const drop = (e) => {
+    if (!hold || e.pointerId !== hold.id) return;
+    if (hold.it) hold.it.lift = 0;
+    hold = null;
+    canvas.classList.remove('holding');
+    redraw();
+  };
+  canvas.addEventListener('pointerup', drop);
+  canvas.addEventListener('pointercancel', drop);
+
+  // for checking from outside: how many things, whose they are
+  canvas.dataset.things = String(items.length);
+  canvas.dataset.owner = [person.age, person.job, person.neat, mode, items.includes(secret) ? odd : '', hideIt ? 'hidden' : '', liner].join(' ');
+  // and where the odd one lies, as a share of the picture
+  if (items.includes(secret)) canvas.dataset.odd = [(X0 + secret.x * S) / VW, (Y0 + secret.y * S) / VH].map((v) => v.toFixed(4)).join(' ');
+})();
+</script>
+</body>
+</html>

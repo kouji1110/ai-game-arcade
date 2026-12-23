@@ -1,0 +1,546 @@
+/* ---------- ケーキを、5人で同じに切る ----------
+ * Narrow: inputs, picture, how to cut. Wide: the picture stays on the left, everything else on the right.
+ * Every selector starts with .ck; the SVG is made by src/scripts/cake-draw.ts.
+ */
+
+.ck {
+  /* The cake's own colours (a picture). Yellow only behind the marks and numbers. */
+  --ck-plate: #d8dae1;
+  --ck-cream: #fffdf7;
+  --ck-dollop: #ffffff;
+  --ck-shade: #e3dac6;
+  --ck-berry: #d8362b;
+  --ck-leaf: #3f8a4a;
+  --ck-wood: #b9844c;
+  --ck-ink: #0f1014;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-areas: 'view inputs' 'view side';
+  grid-template-rows: auto 1fr;
+  gap: 16px 24px;
+  align-items: start;
+}
+@media (prefers-color-scheme: dark) {
+  .ck {
+    --ck-plate: #3a3e49;
+    --ck-cream: #f4f0e6;
+    --ck-dollop: #fdfaf2;
+    --ck-shade: #d5ccb6;
+  }
+}
+.ck p,
+.ck figure,
+.ck h2,
+.ck ol,
+.ck ul {
+  margin: 0;
+  padding: 0;
+}
+.ck li {
+  list-style: none;
+}
+.ck-head.tool-head {
+  padding-bottom: 16px;
+}
+.ck-head.tool-head h1 {
+  margin: 12px 0 0;
+}
+
+/* ---- Inputs ---- */
+
+.ck .ck-inputs {
+  grid-area: inputs;
+  gap: 8px;
+  padding: 12px;
+}
+.ck-inputs button {
+  border: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 800;
+  line-height: 1.3;
+}
+.ck-inputs button[aria-pressed='true'],
+.ck-inputs button[aria-pressed='true'] small {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.ck-seg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.ck-seg button {
+  min-height: 44px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-base);
+}
+.ck-sizes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+.ck-sizes button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 48px;
+  padding: 2px;
+  border-radius: var(--r-md);
+  font-size: var(--fs-sm);
+}
+.ck-sizes small {
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+.ck-free {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.ck-free label {
+  display: grid;
+  gap: 2px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--muted);
+}
+.tool .ck-free input {
+  min-width: 0;
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  text-align: center;
+}
+.tool .ck-free input[aria-invalid] {
+  border-color: var(--bad);
+}
+.ck-error {
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  color: var(--bad);
+}
+.ck-people {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+.ck-people button {
+  min-height: 44px;
+  padding: 0;
+  border-radius: var(--r-md);
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+}
+.ck-people small {
+  margin-left: 1px;
+  font-family: var(--sans);
+  font-size: var(--fs-2xs);
+}
+.ck-inputs .ck-big-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-sm);
+  word-break: auto-phrase;
+  text-wrap: balance;
+}
+.ck-inputs .ck-big-toggle[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.ck-box {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  background: var(--surface-2);
+}
+.ck-big-toggle[aria-pressed='true'] .ck-box {
+  background: var(--hi);
+}
+
+/* ---- The picture ---- */
+
+.ck-view {
+  grid-area: view;
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+@media (min-width: 901px) {
+  .ck-view {
+    position: sticky;
+    top: 84px;
+  }
+}
+.ck-view svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: max(300px, calc(100vh - 300px));
+  overflow: visible;
+}
+.ck-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.ck-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+.ck-btn[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.ck-plate {
+  fill: var(--ck-plate);
+}
+.ck-cream {
+  fill: var(--ck-cream);
+  stroke: var(--ck-shade);
+  stroke-width: 5;
+}
+.ck-dollop {
+  fill: var(--ck-dollop);
+  stroke: var(--ck-shade);
+  stroke-width: 1.5;
+}
+.ck-berry path {
+  fill: var(--ck-berry);
+}
+.ck-berry .ck-seed {
+  fill: #ffd9a0;
+}
+.ck-berry .ck-leaf {
+  fill: var(--ck-leaf);
+}
+.ck-candle rect {
+  fill: #5a8fd6;
+}
+.ck-candle path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+.ck-candle .ck-flame {
+  fill: #f5a21b;
+  stroke: #c9541c;
+  stroke-width: 1;
+}
+.ck-cut {
+  stroke: var(--ck-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.ck-mark circle,
+circle.ck-mark {
+  fill: var(--hi);
+  stroke: var(--ck-ink);
+  stroke-width: 2.5;
+}
+.ck-badge {
+  fill: var(--hi);
+}
+.ck-figure {
+  fill: var(--on-hi);
+  font-family: var(--display);
+  font-weight: 800;
+}
+.ck-name {
+  fill: var(--text);
+  font-weight: 800;
+}
+.ck-stick {
+  stroke: var(--ck-wood);
+  stroke-width: 9;
+  stroke-linecap: round;
+  opacity: 0;
+}
+.ck-tick {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+.ck-five {
+  stroke: var(--text);
+  stroke-width: 2.5;
+}
+
+/* 切る順の動き。--d が始まる秒。 */
+.ck-anim .ck-mark,
+.ck-anim .ck-num {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ck-pop 0.3s var(--ease) var(--d) both;
+}
+.ck-anim .ck-cut {
+  stroke-dasharray: 1;
+  animation: ck-draw 0.3s linear var(--d) both;
+}
+.ck-anim .ck-stick {
+  animation: ck-stick var(--t) linear var(--d) both;
+}
+@keyframes ck-pop {
+  from {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+@keyframes ck-draw {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ck-stick {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ck-anim * {
+    animation: none !important;
+  }
+  .ck [data-replay] {
+    display: none;
+  }
+}
+
+/* ---- How to cut ---- */
+
+.ck-side {
+  grid-area: side;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.ck-side h2 {
+  font-size: var(--fs-xl);
+  line-height: 1.4;
+}
+.ck-how {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+.ck-answer {
+  padding: 14px 20px 16px;
+  border-radius: var(--r-lg);
+  background: var(--hi);
+  color: var(--on-hi);
+}
+.ck-label {
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  word-break: auto-phrase;
+}
+.ck .ck-big {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+}
+.ck-big span {
+  display: grid;
+}
+.ck-big small {
+  margin-top: 4px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.ck-big strong {
+  font-family: var(--display);
+  font-size: clamp(2.25rem, 11vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.ck-steps {
+  display: grid;
+  gap: 6px;
+}
+.ck-steps li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.ck-steps li > b,
+.ck-marks b,
+.ck-bars b {
+  display: grid;
+  place-items: center;
+  width: 1.8em;
+  height: 1.8em;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--display);
+}
+.ck-steps p,
+.ck-side p {
+  word-break: auto-phrase;
+  text-wrap: pretty;
+}
+.ck-sub {
+  padding: 0 4px;
+  font-size: var(--fs-sm);
+}
+.ck-marks {
+  display: grid;
+  gap: 4px;
+}
+.ck-marks li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-weight: 700;
+}
+.ck-answer .ck-marks {
+  margin-top: 8px;
+}
+.ck-answer .ck-marks li {
+  background: var(--bg);
+  color: var(--text);
+}
+.ck-marks b {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+.ck-marks strong {
+  margin-left: 4px;
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  white-space: nowrap;
+}
+.ck-even,
+.ck-tips {
+  display: grid;
+  gap: 8px;
+  padding: 18px 20px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.ck-why {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.ck-bars {
+  display: grid;
+  gap: 4px;
+}
+.ck-bars li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 4.5em;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.ck-bars i {
+  width: calc(var(--w) * 100%);
+  height: 10px;
+  border-radius: var(--r-pill);
+  background: var(--text);
+}
+.ck-slip {
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  background: var(--hi-soft);
+  font-weight: 700;
+}
+.ck-slip strong {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  white-space: nowrap;
+}
+.ck-slip small {
+  display: block;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+.ck-tips li {
+  position: relative;
+  padding-left: 18px;
+}
+.ck-tips li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.65em;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--text);
+}
+.ck-send {
+  display: grid;
+  gap: 8px;
+}
+.ck-send .btn {
+  width: 100%;
+}
+.ck-send .tool-note:empty {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .ck {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'inputs' 'view' 'side';
+    grid-template-rows: none;
+    gap: 12px;
+  }
+}
+@media (max-width: 640px) {
+  .ck-head.tool-head {
+    padding: 0 0 8px;
+  }
+  .ck-head.tool-head h1 {
+    margin: 4px 0 0;
+    font-size: var(--fs-xl);
+  }
+}
+@media (max-width: 360px) {
+  .ck .ck-inputs {
+    padding: 6px;
+  }
+  .ck-people {
+    gap: 2px;
+  }
+}

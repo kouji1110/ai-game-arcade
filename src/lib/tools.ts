@@ -102,6 +102,14 @@ export const TOOLS: Tool[] = [
     aiTools: ['Claude Sonnet 5.6', 'Claude Opus 5.6'],
   },
   {
+    slug: 'cake',
+    title: 'ケーキを、5人で同じに切る',
+    summary: '丸いケーキも四角いケーキも、わりばし1本かものさしで、同じ大きさに分けられます。切る順番が絵で動きます。',
+    publishedAt: '2026-12-23T13:20:00+09:00',
+    draft: false,
+    aiTools: ['Claude Sonnet 5.6', 'Claude Opus 5.6'],
+  },
+  {
     slug: 'tegami',
     title: '本音を、たてにかくす手紙',
     summary: '言いにくいひとことを入れると、関係のない話ばかりの手紙になります。もらった人が1行の字数を変えると、たての列に本音が出てきます。',

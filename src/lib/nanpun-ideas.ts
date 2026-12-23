@@ -8,6 +8,7 @@ export const IDEAS: readonly Idea[] = [
   // ---- すぐ始まる、体で遊ぶもの
   { ref: 'game:mofu-no-toriai', min: 5, feel: 'action', say: { kodomo: '親子で1枚の毛布を取り合います。ねこが寝ている所は動きません。', futari: 'スマホ1台で、かわりばんこに引っぱります。', minna: '勝った人が残る、勝ちぬき戦で。' } },
   { ref: 'game:kotatsu-kara', min: 4, feel: 'action', say: { hitori: '父の「もぞもぞ」は、半分うそ。じいちゃんの「どっこい」は本当です。', kodomo: 'スマホをまん中に。指をはなした人が、こたつから出ていきます。', futari: '行くか、待つか。相手の顔を見ていてかまいません。', minna: '3人から5人で1台。点の低い人には、本当の用事が出ます。' } },
+  { ref: 'game:kitta-hito', min: 4, feel: 'think', say: { hitori: 'みんなが先に取って、残りが自分の分。大きいのを残します。', kodomo: 'だれがどれを取るか、切る前にいっしょに予想します。', futari: '1人が切って、1人が先に選ぶ。交代で4個。', minna: '家族の役を1人ずつ受けもって、どれを取るか言いあいます。' } },
   { ref: 'game:poi-ichimai', min: 3, feel: 'action', say: { hitori: '紙のポイが1枚だけ。やぶれたら、おしまいです。', kodomo: 'すくえた数を、いっしょに声に出して数えます。', futari: 'ポイは1人1枚。多くすくえたほうの勝ち。', minna: 'ポイは1人1枚。やぶれたら、次の人へまわします。' } },
   { ref: 'game:takoage', min: 4, feel: 'action', say: { kodomo: '糸が赤くなったら、はなす。となりで教えてあげてください。', futari: '元日、二日、三日。1日ずつ交代であげます。', minna: '元日、二日、三日。1日ごとに、あげる人をかえます。' } },
   { ref: 'game:engawa-ohajiki', min: 3, feel: 'action', say: { hitori: 'ほかの1枚だけに当てたら、もらえます。', kodomo: 'うしろへ引っぱって、はなす。1回ずつ交代で。', futari: '1回はじいたら、相手の番。失敗させたほうの勝ち。', minna: '1回はじいたら、となりの人へ。失敗した人がお茶をいれます。' } },
@@ -76,6 +77,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'page:shinbun', min: 2, feel: 'read', say: { hitori: '町の一面を読んで、つづきを投票で決めます。', minna: '1人が記事を読みあげて、投票は手をあげて決めます。' } },
   // ---- さわる絵
   { ref: 'art:kumori-garasu', min: 2, feel: 'touch', say: { hitori: 'くもった窓に、指で何か描きます。すぐにまたくもります。', kodomo: '「絵にさわる」を押して、指でおえかき。すぐにくもります。', futari: '1人が指で描いて、くもる前にもう1人が当てます。', minna: '指で描いて、くもる前に当ててもらいます。当てた人が、次に描く人。' } },
+  { ref: 'art:dareka-no-hikidashi', min: 2, feel: 'touch', say: { hitori: '知らない人の引き出し。どけると、下から何か出てきます。', kodomo: '「はさみ、どこ？」と聞いて、いっしょにさがします。', futari: 'どんな人の引き出しか、せーので言います。' } },
   { ref: 'art:hodoite-amu', min: 2, feel: 'touch', say: { hitori: '編み目にさわると、そこまでほどけて、別の柄になります。', kodomo: 'さわった所まで、毛糸がするするほどけます。' } },
   { ref: 'art:suna-no-niwa', min: 3, feel: 'touch', say: { hitori: '指で砂に筋を引きます。うまい・へたは、ありません。' } },
   { ref: 'art:kirikabu', min: 3, feel: 'touch', say: { hitori: '年輪をなぞると、その年のことが読めます。', futari: '自分の生まれた年くらいの輪を、交代でさがします。' } },
@@ -87,6 +89,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'tool:tegami', min: 4, feel: 'word', say: { hitori: '言いにくいひとことを、ねこの手紙にかくして送ります。', futari: 'おたがいに1通ずつ書いて、本音をさがしあいます。' } },
   { ref: 'tool:hatsuhinode', min: 3, feel: 'touch', say: { hitori: '砂浜で日の出を待って、見えたらすぐ、ねころびます。', futari: '元日の朝、どこの海へ何時に行くかを決めます。', kodomo: '100mの展望台をおりる間に、日の出を何回見られるか。' } },
   { ref: 'tool:futon', min: 3, feel: 'talk', say: { hitori: '帰省の前に、実家の6畳に何人ねられるかを見ます。', minna: 'だれが入口の近くにねるか、絵を見ながら決めます。' } },
+  { ref: 'tool:cake', min: 2, feel: 'talk', say: { hitori: '5人や7人で同じに切る印を、わりばし1本でつけます。', kodomo: '「何人で切る？」と聞いて、人数を押してもらいます。', minna: '切る前に、誕生日の人を大きくするかを決めます。' } },
   { ref: 'tool:tsutsumi', min: 3, feel: 'talk', say: { hitori: 'プレゼントを包む前に、手元の紙で足りるかを見ます。', kodomo: '出てきた折り方の絵を見ながら、いっしょに包みます。', futari: '1人が箱をはかり、1人が絵のとおりに折ります。' } },
   { ref: 'tool:kagu', min: 3, feel: 'talk', say: { hitori: 'ほしいソファの大きさを入れて、廊下の角をまがれるか見ます。', futari: '1人がメジャーで廊下をはかり、1人が数字を入れます。' } },
   { ref: 'tool:otoshidama', min: 3, feel: 'talk', say: { futari: '今年いくら包むかを、いま決めてしまいます。' } },
