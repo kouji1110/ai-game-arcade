@@ -4,6 +4,7 @@ import { BERRY, CAKES, outline, seatOf } from './logic.js';
 const f = (n) => Math.round(n * 10) / 10;
 export const path = (p) => `M${p.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}Z`;
 const DEEP = 34; // ケーキの高さ
+const SHADE = 9; // その下にずれて見える、皿の上の影（ポスターの字と同じ、ふちのはっきりした青）
 
 /** 1切れの横がわ。包丁で切った面には、スポンジといちごの層が見える。 */
 function sides(p) {
@@ -13,11 +14,11 @@ function sides(p) {
     const b = p[(i + 1) % p.length];
     if (b[0] - a[0] > -0.01) continue; // 手前を向いている面だけ（右まわりなので、右から左へ進む辺）
     const band = (from, to, fill) => `<path d="M${f(a[0])} ${f(a[1] + from)}L${f(b[0])} ${f(b[1] + from)}V${f(b[1] + to)}L${f(a[0])} ${f(a[1] + to)}Z" fill="${fill}" stroke="${fill}" stroke-width=".7"/>`;
-    out += a[2] ? band(0, 5, '#fffaf0') + band(5, 16, '#f2c46d') + band(16, 21, '#fffaf0') + band(17.4, 19.8, '#e8384f') + band(21, DEEP, '#f2c46d') : band(0, DEEP, '#eadfd0');
+    out += band(DEEP, DEEP + SHADE, '#3f9fd8') + (a[2] ? band(0, 6, '#ffffff') + band(6, 17, '#ffcf73') + band(17, 23, '#e8273f') + band(23, DEEP, '#ffcf73') : band(0, DEEP, '#dcebf6'));
   }
   return out;
 }
-const berry = ([x, y], i) => `<g transform="translate(${x} ${y}) rotate(${(i * 67) % 360})"><path d="M0 -15.5C9 -16 16 -9 15.5 -1C15 8 6 15 0 16.5C-6 15 -15 8 -15.5 -1C-16 -9 -9 -16 0 -15.5Z" fill="#e8384f"/><path d="M-7 -5v2M0 -8v2M7 -5v2M-4 3v2M4 3v2M0 9v2" stroke="#ffd0a8" stroke-width="2" stroke-linecap="round"/></g>`;
+const berry = ([x, y], i) => `<g transform="translate(${x} ${y}) rotate(${(i * 67) % 360})"><path d="M0 -15.5C9 -16 16 -9 15.5 -1C15 8 6 15 0 16.5C-6 15 -15 8 -15.5 -1C-16 -9 -9 -16 0 -15.5Z" fill="#e8273f"/><path d="M-7 -5v2M0 -8v2M7 -5v2M-4 3v2M4 3v2M0 9v2" stroke="#ffcf73" stroke-width="2.6" stroke-linecap="round"/></g>`;
 const board = ([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-42" y="-17" width="84" height="34" rx="6" fill="#5a3220"/><path d="M-29 2c4 -9 8 -9 8 -1s6 6 9 -2s8 -4 7 2s8 3 11 -3s8 -2 7 3s8 2 13 -4" fill="none" stroke="#fff3df" stroke-width="3.4" stroke-linecap="round"/></g>`;
 
 function rim(shape) {
@@ -39,14 +40,23 @@ function rim(shape) {
     }
     len += l;
   });
-  return `<g fill="#ffffff" stroke="#ecdfcf" stroke-width="1.6">${dots.join('')}</g>`;
+  return `<g fill="#ffffff" stroke="#cfe3f2" stroke-width="2">${dots.join('')}</g>`;
 }
 const rims = {};
 
 /** ケーキの上の面。1切れの形に切りぬいて使う。 */
 export function top(cake) {
-  return `<path d="${path(outline(cake.shape))}" fill="#fffaf0"/>${(rims[cake.shape] ??= rim(cake.shape))}${cake.plate ? board(cake.plate) : ''}${cake.berries.map(berry).join('')}`;
+  return `<path d="${path(outline(cake.shape))}" fill="#fdfbf6"/>${(rims[cake.shape] ??= rim(cake.shape))}${cake.plate ? board(cake.plate) : ''}${cake.berries.map(berry).join('')}`;
 }
+/** ケーキの下の、レースの紙。 */
+export const lace = (r = 176, y = 10) => {
+  const n = 28;
+  const at = (i, q) => [q * Math.cos((i * 2 * Math.PI) / n), y + q * Math.sin((i * 2 * Math.PI) / n)].map(f);
+  const ring = Array.from({ length: n }, (_, i) => i);
+  return `<g><g fill="#95d5f8"><circle cy="${y}" r="${r - 9}"/>${ring.map((i) => { const [x, z] = at(i, r - 12); return `<circle cx="${x}" cy="${z}" r="17"/>`; }).join('')}</g><g fill="#63bdf0">${ring.map((i) => { const [x, z] = at(i, r - 11); return `<circle cx="${x}" cy="${z}" r="4.600"/>`; }).join('')}</g></g>`;
+};
+/** 自分の分をのせる、白い皿。 */
+export const dish = (r = 176, y = 14) => `<ellipse cy="${y + 9}" rx="${r}" ry="${r * 0.9}" fill="#3f9fd8"/><ellipse cy="${y}" rx="${r}" ry="${r * 0.9}" fill="#ffffff"/><ellipse cy="${y}" rx="${r - 18}" ry="${r * 0.9 - 17}" fill="#cfeafb"/>`;
 let count = 0;
 /** 1切れ。cx を付けると、その分だけ外へ動かして描く。 */
 export function slice(piece, cake) {
@@ -67,6 +77,15 @@ export const middle = (poly) => {
   return [x / (3 * s), y / (3 * s)];
 };
 export const cakeName = (cake) => CAKES[cake.shape].name;
+/** 1切れだけの絵。k は、みんなの皿でそろえた縮尺（1あたりの px）。 */
+export function onPlate(piece, cake, k) {
+  const xs = piece.poly.map((p) => p[0]);
+  const ys = piece.poly.map((p) => p[1]);
+  const [x, y] = [Math.min(...xs) - 1, Math.min(...ys) - 1];
+  const [w, h] = [Math.max(...xs) - x + 1, Math.max(...ys) - y + DEEP + SHADE + 1];
+  return `<svg class="bit" viewBox="${f(x)} ${f(y)} ${f(w)} ${f(h)}" width="${f(w * k)}" height="${f(h * k)}" aria-hidden="true">${slice(piece, cake)}</svg>`;
+}
+export const sizeOf = (piece) => [0, 1].map((k) => Math.max(...piece.poly.map((p) => p[k])) - Math.min(...piece.poly.map((p) => p[k])) + (k ? DEEP + SHADE : 0));
 export const table = (cake) => {
   if (cake.seat === undefined) return '';
   const [x, y] = seatOf(cake);

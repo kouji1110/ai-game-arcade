@@ -1,5 +1,5 @@
 import { CAKES, PEOPLE, THIN, WHOLE, cutAll, dailyOf, inside, lineOf, look, outline, serve, stars } from './logic.js';
-import { FACES, face, middle, slice, table } from './draw.js';
+import { FACES, dish, face, lace, middle, onPlate, path, sizeOf, slice, table, top } from './draw.js';
 import { DAILY, MORE, STAGES } from './cakes.js';
 
 const $ = (id) => document.getElementById(id);
@@ -93,7 +93,18 @@ let duel = null;
 const need = () => (duel ? 2 : cake.who.length + 1);
 const gram = (g) => `${Math.round(g)}`;
 const wait = (ms) => new Promise((r) => setTimeout(r, calm.matches ? Math.min(ms, 350) : ms));
-const starRow = (n, small) => `<span class="stars${small ? ' small' : ''}" role="img" aria-label="星${n}">${[1, 2, 3].map((i) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.9 6.2 6.7.8-5 4.6 1.4 6.7-6-3.4-6 3.4 1.4-6.7-5-4.6 6.7-.8z" fill="${i <= n ? '#ffe500' : 'none'}" stroke="#1d1b22" stroke-width="1.8" stroke-linejoin="round"/></svg>`).join('')}</span>`;
+const STAR = 'M12 1.800l3 6.500 7 .9-5.200 4.900 1.400 7-6.200-3.500-6.200 3.500 1.400-7L2 9.200l7-.9z';
+/** 星の形のクリーム。もらえなかった分は、皿に形だけ残る。 */
+const icing = (on) => (on ? [[8, '#3f9fd8'], [6, '#ffcf73'], [5, '#e8273f'], [3.5, '#ffcf73'], [1.5, '#ffffff'], [0, '#ffffff']] : [[3, '#4aa3da']]).map(([y, c]) => `<path d="${STAR}" transform="translate(0 ${y})" fill="${c}" stroke="${c}" stroke-width="1.600" stroke-linejoin="round"/>`).join('');
+const starRow = (n, small) => `<span class="stars${small ? ' small' : ''}" role="img" aria-label="星${n}">${[1, 2, 3].map((i) => `<svg viewBox="0 0 24 31" aria-hidden="true">${icing(i <= n)}</svg>`).join('')}</span>`;
+/** 題とおなじ、ケーキの字。自分が最後に入れた包丁の向きに、切れてずれる。 */
+const cakeWord = (t, a) => {
+  // 向きは包丁のまま。字が読めなくならないように、ねかせすぎない
+  const lean = a === undefined ? -20 : ((((a + 90) % 180) + 180) % 180) - 90;
+  const k = Math.sign(lean || -1) * Math.max(38, Math.min(52, Math.abs(lean)));
+  const [l, r] = [46 - k, 46 + k].map((n) => Math.round(n * 10) / 10);
+  return `<span class="word" style="--l:${l}%;--r:${r}%"><span class="up">${t}</span><span class="down" aria-hidden="true">${t}</span></span>`;
+};
 const say = (html) => ($('msg').innerHTML = html);
 
 const HANDLE = 174;
@@ -122,18 +133,18 @@ const shift = (piece) => {
   const l = Math.hypot(x, y) || 1;
   return [(x / l) * 11, (y / l) * 11];
 };
-const tag = (piece, big) => {
+/** 重さは、つまようじの旗に書いて、1切れにさす。 */
+const tag = (piece) => {
   const [x, y] = spot(piece.poly);
-  const t = gram(piece.g) + 'g';
-  const w = big ? 104 : 50;
-  const h = big ? 48 : 28;
-  return `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${h / 2}" fill="${big ? '#ffe500' : '#ffffff'}"/><text class="tag${big ? ' big' : ''}" x="${x}" y="${y + (big ? 12 : 6.4)}">${t}</text>`;
+  const t = `${gram(piece.g)}g`;
+  const w = t.length * 11.500 + 14;
+  return `<path d="M${x} ${y + 9}V${y - 34}" stroke="#0b3556" stroke-width="3" stroke-linecap="round"/><rect x="${x - w / 2}" y="${y - 36}" width="${w}" height="28" rx="3" fill="#ffffff" stroke="#0b3556" stroke-width="2.400"/><text class="tag" x="${x}" y="${y - 15}">${t}</text>`;
 };
 /** 手前のものが上になる順に描く。 */
 function draw() {
   const order = [...pieces].sort((p, q) => middle(p.poly)[1] - middle(q.poly)[1]);
   const hide = duel && phase !== 'done';
-  board.innerHTML = `${table(cake)}<g id="slices">${order.map((p) => {
+  board.innerHTML = `${lace()}<g id="dish"></g>${table(cake)}<g id="slices">${order.map((p) => {
     const [x, y] = shift(p);
     const open = duel && phase === 'choose';
     return `<g class="piece${open ? ' pick' : ''}" data-p="${pieces.indexOf(p)}"${open ? ` tabindex="0" role="button" aria-label="${pieces.indexOf(p) + 1}つめを取る"` : ''} style="transform:translate(${x}px,${y}px)">${slice(p, cake)}${pieces.length > 1 && !hide ? `<g class="label">${tag(p)}</g>` : ''}</g>`;
@@ -150,14 +161,22 @@ function drawLine() {
   $('cut').disabled = !line || phase !== 'cut';
   if (!line || phase !== 'cut') return (g.innerHTML = firstCut());
   const [[x1, y1], [x2, y2]] = ends(line);
-  g.innerHTML = `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#fff" stroke-width="7"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="#1d1b22" stroke-width="3" stroke-dasharray="9 6"/>${[[x1, y1], [x2, y2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="14" fill="#1d1b22"/><circle cx="${x}" cy="${y}" r="6" fill="#ffe500"/>`).join('')}`;
+  // 真上から見た包丁。刃の線が、そのまま切れる線
+  const h = Math.hypot(x2 - x1, y2 - y1) / 2;
+  const turn = Math.abs((((line.a + 90) % 360) + 360) % 360 - 90) <= 90 ? line.a : line.a + 180;
+  g.innerHTML = `<g transform="translate(${(x1 + x2) / 2} ${(y1 + y2) / 2}) rotate(${turn})"><path d="M${-h - 8} 0L${-h + 10} -5H${h}V5H${-h + 10}z" fill="#ffffff"/><path d="M${-h - 4} 0H${h}" stroke="#14507f" stroke-width="4.600" stroke-linecap="round"/><circle cx="${-h}" r="8" fill="#ffffff" stroke="#14507f" stroke-width="4.600"/><rect x="${h - 13}" y="-12" width="40" height="24" rx="11" fill="#0b3556"/><rect x="${h - 13}" y="-12" width="8" height="24" rx="3" fill="#ffcf73"/><circle cx="${h + 6}" r="2.800" fill="#fff"/><circle cx="${h + 17}" r="2.800" fill="#fff"/></g>`;
 }
 function drawWho(at = -1, taken = [], mine) {
+  const got = [...taken, ...(mine ? [mine] : [])];
+  // みんなの皿は同じ縮尺。のっている1切れの大きさを、そのまま見くらべられる
+  const k = Math.min(0.42, ...got.map((p) => { const [w, h] = sizeOf(p); return Math.min(74 / w, 50 / h); }));
+  const plate = (inner, cls = '') => `<span class="plate${cls}">${inner}</span>`;
+  const served = (p) => `${plate(onPlate(p, cake, k), ' full')}<strong>${gram(p.g)}<small>g</small></strong>`;
   const cards = duel
-    ? ['ひだりの人', 'みぎの人'].map((n, i) => `<li><div class="who${at === i ? ' now' : ''}">${face(i ? 'ane' : 'you')}<span><b>${n}</b><strong>${gram(duel.sum[i])}<small>g</small></strong></span></div></li>`)
+    ? ['ひだりの人', 'みぎの人'].map((n, i) => `<li><div class="who${at === i ? ' now' : ''}">${face(i ? 'ane' : 'you')}${plate(`<b>${n}</b>`)}<strong>${gram(duel.sum[i])}<small>g</small></strong></div></li>`)
     : [
-        ...cake.who.map((id, i) => `<li><button class="who${at === i ? ' now' : ''}" data-folk>${face(id)}<span>${taken[i] ? `<strong>${gram(taken[i].g)}<small>g</small></strong>` : `<b>${PEOPLE[id].wish}</b>`}</span></button></li>`),
-        `<li><button class="who you${mine ? ' got' : ''}" data-folk>${face('you')}<span>${mine ? `<strong>${gram(mine.g)}<small>g</small></strong>` : '<b>のこりが<br>あなた</b>'}</span></button></li>`,
+        ...cake.who.map((id, i) => `<li><button class="who${at === i ? ' now' : ''}" data-folk aria-label="${PEOPLE[id].name}。${taken[i] ? `${gram(taken[i].g)}g` : PEOPLE[id].wish.replace('<br>', '')}">${face(id)}${taken[i] ? served(taken[i]) : plate(`<b>${PEOPLE[id].wish}</b>`)}</button></li>`),
+        `<li><button class="who you" data-folk aria-label="あなた。${mine ? `${gram(mine.g)}g` : 'のこりが、あなたの分'}">${face('you')}${mine ? served(mine) : plate('<b>のこりが<br>あなた</b>')}</button></li>`,
       ];
   $('line').innerHTML = cards.join('');
   const n = cards.length;
@@ -182,6 +201,7 @@ function fresh() {
   line = null;
   cuts = [];
   pieces = [look(outline(cake.shape), cake)];
+  delete app.dataset.done;
   $('tools').hidden = false;
   $('done').hidden = true;
   $('reset').hidden = mode.kind === 'daily' || !!duel;
@@ -201,7 +221,7 @@ function open(what) {
     duel = { at: 0, cutter: 0, sum: [0, 0] };
     cake = DUEL[0];
   }
-  $('where').textContent = { stage: () => `${what.n + 1}　${cake.title}`, daily: () => '今日のケーキ', more: () => 'つぎつぎ切る', two: () => `2人で　${duel.at + 1}／${DUEL.length}個め` }[what.kind]();
+  $('where').textContent = { stage: () => `${what.n + 1}. ${cake.title}`, daily: () => '今日のケーキ', more: () => 'つぎつぎ切る', two: () => `2人で ${duel.at + 1}／${DUEL.length}個め` }[what.kind]();
   app.dataset.screen = 'play';
   fresh();
 }
@@ -271,7 +291,11 @@ async function hand() {
     if (run !== me) return;
     const el = board.querySelector(`[data-p="${pieces.indexOf(taken[i])}"]`);
     el.classList.add('go');
-    el.style.transform = 'translate(0px,-250px) scale(0.35)';
+    // 切れはしは、その人の皿まで飛ぶ
+    const to = $('line').children[i].querySelector('.plate').getBoundingClientRect();
+    const q = new DOMPoint(to.x + to.width / 2, to.y + to.height / 2).matrixTransform(board.getScreenCTM().inverse());
+    const [mx, my] = middle(taken[i].poly);
+    el.style.transform = `translate(${q.x - mx * 0.3}px,${q.y - my * 0.3}px) scale(0.3)`;
     tone(520 + i * 60, 0, 0.12, 'sine', 0.12, 780 + i * 60);
     await wait(460);
     if (run !== me) return;
@@ -282,22 +306,23 @@ async function hand() {
   const el = board.querySelector(`[data-p="${pieces.indexOf(mine)}"]`);
   const [x, y] = middle(mine.poly);
   const span = (k) => Math.max(...mine.poly.map((p) => p[k])) - Math.min(...mine.poly.map((p) => p[k]));
-  const big = Math.min(1.7, 320 / span(0), 290 / span(1));
+  const big = Math.min(1.6, 262 / span(0), 214 / span(1));
   el.classList.add('mine');
   el.querySelector('.label').innerHTML = '';
-  el.style.transform = `translate(${-x * big}px,${-y * big}px) scale(${big})`;
+  $('dish').innerHTML = dish();
+  el.style.transform = `translate(${-x * big}px,${-y * big - 6}px) scale(${big})`;
   drawWho(-1, taken, mine);
   finish(taken, mine);
 }
 function remark(taken, mine, n) {
   const others = taken.map((p) => p.g);
-  if (demo) return '同じケーキです。まねして切っても、かまいません。';
-  if (n === 3) return mine.g > cake.best + 1 ? 'AIが見つけた切り方より、多く残っています。' : 'AIが見つけた切り方と、ほとんど同じです。';
-  if (mine.g < Math.min(...others)) return '切った人が、いちばん小さい。よくある話です。';
+  if (demo) return 'まねして切ってもかまいません。';
+  if (n === 3) return mine.g > cake.best + 1 ? `AIが見つけた切り方（${cake.best}g）より多く残りました。` : `AIが見つけた切り方（${cake.best}g）とほとんど同じです。`;
+  if (mine.g < Math.min(...others)) return 'みんなのより小さいのが残りました。';
   if (mine.g > Math.max(...others) * 2) return '「……そっち、大きくない？」';
-  if (cake.who.includes('jii') && result.taken[cake.who.indexOf('jii')].g > 90) return 'じいちゃんは、もっと小さくても、にこにこしています。';
-  if (cake.who.includes('oba') && taken[cake.who.indexOf('oba')].g > 90) return 'おばさんは、前の人が小さければ、小さいのでよろこびます。';
-  return n ? 'まだ、だれかが持っていきすぎています。' : 'みんなは、よろこんでいます。';
+  if (cake.who.includes('jii') && result.taken[cake.who.indexOf('jii')].g > 90) return 'じいちゃんは、もっと小さくてもにこにこしています。';
+  if (cake.who.includes('oba') && taken[cake.who.indexOf('oba')].g > 90) return 'おばさんは、前の人が小さければ小さいので喜びます。';
+  return n ? 'もっと大きいのを持っていった人がいます。' : 'みんなは喜んでいます。';
 }
 function finish(taken, mine) {
   phase = 'done';
@@ -317,8 +342,9 @@ function finish(taken, mine) {
   }
   [0, 1, 2].slice(0, Math.max(1, n)).forEach((i) => tone([523, 659, 784][i], i * 0.11, 0.3, 'triangle', 0.14));
   const out = mode.kind === 'daily' && save.day.used >= TRIES;
-  const ai = demo ? '' : n === 3 || tries >= 3 || out ? `　AIは${cake.best}g` : '';
-  say(`<span><span class="won">${demo ? `AIの分　${g}g` : `あなたの分　${g}g${starRow(n)}`}</span>${remark(taken, mine, n)}${ai}</span>`);
+  const ai = demo || n === 3 ? '' : tries >= 3 || out ? `AIは${cake.best}g。` : '';
+  app.dataset.done = '';
+  say(`<span><span class="won"><small>${demo ? 'AIの分' : 'あなたの分'}</small>${cakeWord(`${g}g`, (demo ? cake.cuts : cuts).at(-1)?.[0])}${demo ? '' : starRow(n)}</span>${ai}${remark(taken, mine, n)}</span>`);
   $('done').hidden = false;
   $('again').textContent = demo ? '切ってみる' : 'もう一度';
   $('again').hidden = mode.kind === 'daily' && out;
@@ -368,10 +394,11 @@ function choose(i) {
   draw();
   tone(got >= rest ? 660 : 300, 0, 0.25, 'triangle', 0.14, got >= rest ? 880 : 220);
   const last = duel.at === DUEL.length - 1;
+  if (last) app.dataset.done = '';
   const [l, r] = duel.sum.map(Math.round);
   const gap = Math.abs(got - rest);
   const eye = gap < 6 ? '見分けがつかない切り方でした。' : got > rest ? `大きいほうでした。${Math.round(gap)}gの差。` : `小さいほうでした。${Math.round(gap)}gの差。`;
-  say(`<span>${last ? `<span class="won">${l === r ? 'ぴったり同じ' : `${l > r ? 'ひだり' : 'みぎ'}の人が、${Math.abs(l - r)}g多い`}</span>` : ''}${eye}</span>`);
+  say(`<span>${last ? `<span class="won">${l === r ? '<small>2人とも</small>' + cakeWord(`${l}g`) : `<small>${l > r ? 'ひだり' : 'みぎ'}の人が多い</small>${cakeWord(`+${Math.abs(l - r)}g`)}`}</span>` : ''}${eye}</span>`);
   $('done').hidden = false;
   $('again').hidden = !last;
   $('peek').hidden = true;
@@ -385,7 +412,7 @@ function nextDuel() {
   duel.at++;
   duel.cutter = 1 - duel.cutter;
   cake = DUEL[duel.at];
-  $('where').textContent = `2人で　${duel.at + 1}／${DUEL.length}個め`;
+  $('where').textContent = `2人で ${duel.at + 1}／${DUEL.length}個め`;
   fresh();
 }
 
@@ -399,19 +426,75 @@ function send(msg) {
 }
 /** 今日のケーキは、切り方を見せない（切る前のケーキと、みんなの分の重さだけ）。 */
 function cardSvg(taken, mine) {
-  const font = 'font-family="Hiragino Sans, Noto Sans JP, Yu Gothic UI, sans-serif" font-weight="900"';
   const daily = mode.kind === 'daily';
   const shown = daily ? [look(outline(cake.shape), cake)] : [...pieces].sort((p, q) => middle(p.poly)[1] - middle(q.poly)[1]);
-  const rows = [...cake.who.map((id, i) => [id, taken[i].g]), ['you', mine.g]];
-  const h = Math.min(120, 720 / rows.length);
-  const y0 = 400 - (rows.length * h) / 2;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800"><rect width="1280" height="800" fill="#86b5f2"/><g transform="translate(410 385) scale(1.95)">${shown.map((p) => {
+  const rows = [...cake.who.map((id, i) => [id, taken[i]]), ['you', mine]];
+  const seats = rows.map(([id], i) => {
+    const [x, y] = seatAt(i, rows.length);
+    return `<g transform="translate(${x} ${y})"><ellipse cx="118" cy="66" rx="74" ry="42" fill="#3f9fd8"/><ellipse cx="118" cy="58" rx="74" ry="42" fill="${id === 'you' ? '#ffe9bd' : '#ffffff'}"/><svg width="92" height="92" viewBox="0 0 100 100">${FACES[id]}</svg></g>`;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800"><g transform="translate(352 392) scale(1.78)">${lace()}${shown.map((p) => {
     const [x, y] = daily ? [0, 0] : shift(p);
     return `<g transform="translate(${x} ${y})">${slice(p, cake)}</g>`;
-  }).join('')}</g>${rows.map(([id, g], i) => {
-    const me = id === 'you';
-    return `<g transform="translate(830 ${y0 + i * h})"><rect width="390" height="${h - 12}" rx="26" fill="${me ? '#ffe500' : '#fffdf6'}"/><svg x="14" y="6" width="${h - 24}" height="${h - 24}" viewBox="0 0 100 100">${FACES[id]}</svg><text x="362" y="${h / 2 + 14}" font-size="${me ? 60 : 48}" text-anchor="end" fill="#1d1b22" ${font}>${gram(g)}g</text></g>`;
-  }).join('')}</svg>`;
+  }).join('')}</g>${seats.join('')}</svg>`;
+}
+const seatAt = (i, n) => [690 + (i % 3) * 196, (n > 3 ? 40 : 96) + Math.floor(i / 3) * 128];
+/** 送る絵。ポスターと同じに、紙ごと1本、まっすぐ切ってずらす。 */
+function card(img, taken, mine, n) {
+  const sheet = () => Object.assign(document.createElement('canvas'), { width: 1280, height: 800 });
+  const [one, out] = [sheet(), sheet()];
+  const c = one.getContext('2d');
+  c.fillStyle = '#63bdf0';
+  c.fillRect(0, 0, 1280, 800);
+  c.drawImage(img, 0, 0);
+  c.textBaseline = 'alphabetic';
+  c.textAlign = 'center';
+  c.fillStyle = '#5a3220';
+  c.font = '400 31px Cream, sans-serif';
+  [...taken, mine].forEach((p, i, all) => {
+    const [x, y] = seatAt(i, all.length);
+    c.fillText(`${gram(p.g)}g`, x + 128, y + 70);
+  });
+  const layers = [[26, '#3f9fd8'], [20, '#ffcf73'], [14, '#e8273f'], [10, '#ffcf73'], [4, '#ffffff'], [0, '#ffffff']];
+  c.textAlign = 'right';
+  c.font = '400 236px Cream, sans-serif';
+  const thick = (draw, k = 1) => layers.forEach(([to, color], j) => {
+    c.fillStyle = c.strokeStyle = color;
+    for (let y = to; y >= (layers[j + 1]?.[0] ?? 0); y -= 1.5) draw(y * k);
+  });
+  thick((y) => c.fillText(`${gram(mine.g)}g`, 1238, 672 + y));
+  const star = new Path2D(STAR);
+  c.lineWidth = 1.6;
+  c.lineJoin = 'round';
+  for (let i = 0; i < n; i++) thick((y) => {
+    c.save();
+    c.translate(708 + i * 74, 352 + y);
+    c.scale(2.5, 2.5);
+    c.fill(star);
+    c.stroke(star);
+    c.restore();
+  }, 0.5);
+  const o = out.getContext('2d');
+  o.fillStyle = '#14507f';
+  o.fillRect(0, 0, 1280, 800);
+  const [l, r] = [730, 356]; // 切り口の、左はしと右はしの高さ
+  const half = (pts, x, y, turn) => {
+    o.save();
+    o.translate(x, y);
+    o.rotate(turn);
+    o.beginPath();
+    pts.forEach((p) => o.lineTo(...p));
+    o.clip();
+    o.drawImage(one, 0, 0);
+    o.restore();
+  };
+  half([[-20, -20], [1300, -20], [1300, r - 6], [-20, l + 6]], 0, 0, 0);
+  o.fillStyle = '#63bdf0';
+  o.beginPath();
+  [[-74, l + 37], [1325, r + 13.5], [1325, 810], [-74, 810]].forEach((p) => o.lineTo(...p));
+  o.fill();
+  half([[-60, l + 17], [1340, r - 12], [1340, 860], [-60, 860]], -14, 20, 0.004);
+  return out.toDataURL('image/jpeg', 0.88);
 }
 async function report(taken, mine, n) {
   const g = Math.round(mine.g);
@@ -422,11 +505,7 @@ async function report(taken, mine, n) {
     const img = new Image();
     img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(cardSvg(taken, mine))}`;
     await img.decode();
-    const c = document.createElement('canvas');
-    c.width = 1280;
-    c.height = 800;
-    c.getContext('2d').drawImage(img, 0, 0);
-    image = c.toDataURL('image/jpeg', 0.86);
+    image = card(img, taken, mine, n);
   } catch {
     /* 絵がなくても、文は送る */
   }
@@ -498,16 +577,16 @@ function close() {
 function rules() {
   const c = { shape: 'maru', berries: [[-60, -70], [60, -70], [-90, 20], [90, 20], [0, 90]], plate: null };
   const [a, b] = cutAll([look(outline('maru'), c)], { a: 12, d: 52 }, c, 2).pieces.sort((p, q) => q.g - p.g);
-  sheet(`<h2 id="cardTitle">遊び方</h2><div class="rules"><svg viewBox="-260 -190 520 390" aria-hidden="true"><g transform="translate(-60 -8)">${slice(a, c)}</g><g transform="translate(-40 34)">${slice(b, c)}</g><svg x="142" y="60" width="104" height="104" viewBox="0 0 100 100">${FACES.jii}</svg><svg x="142" y="-130" width="104" height="104" viewBox="0 0 100 100">${FACES.you}</svg></svg><ol><li>ケーキに線を引いて、人数ぶんに切ります。</li><li>みんなが、好きなのを先に取ります。</li><li>残った1切れが、あなたの分。大きいほど、星がふえます。</li></ol></div><button class="btn main" data-close>わかった</button>`);
+  sheet(`<h2 id="cardTitle">${cakeWord('遊び方', 12)}</h2><div class="rules"><svg viewBox="-260 -196 520 410" aria-hidden="true"><g transform="translate(-60 0)">${lace(184, 16)}</g><g transform="translate(-60 -8)">${slice(a, c)}</g><g transform="translate(-40 34)">${slice(b, c)}</g><svg x="146" y="70" width="104" height="104" viewBox="0 0 100 100">${FACES.jii}</svg><svg x="146" y="-120" width="104" height="104" viewBox="0 0 100 100">${FACES.you}</svg></svg><ol><li>ケーキに線を引いて、人数ぶんに切ります。</li><li>みんなが先に、好きなのを取ります。</li><li>残った1切れがあなたの分。大きいほど星がふえます。</li></ol></div><button class="btn main" data-close>わかった</button>`);
 }
 function folk() {
   if (duel) return rules();
   const ids = [...new Set(cake?.who ?? Object.keys(PEOPLE))];
-  sheet(`<h2 id="cardTitle">だれが、どれを取るか</h2><div class="folk">${ids.map((id) => `<div>${face(id)}<p><b>${PEOPLE[id].name}</b><br>${PEOPLE[id].rule}</p></div>`).join('')}<div>${face('you')}<p><b>あなた</b><br>${cake?.who.length > 1 ? '上から順に取って、' : ''}さいごに残った1切れです。</p></div></div><button class="btn main" data-close>とじる</button>`);
+  sheet(`<h2 id="cardTitle">だれが、どれを取るか</h2><div class="folk">${ids.map((id) => `<div>${face(id)}<p><b>${PEOPLE[id].name}</b>${PEOPLE[id].rule}</p></div>`).join('')}<div>${face('you')}<p><b>あなた</b>${cake?.who.length > 1 ? '上から順に取って、' : ''}さいごに残った1切れです。</p></div></div><button class="btn main" data-close>とじる</button>`);
 }
 const opened = (i) => i === 0 || score(i - 1) > 0 || score(i) > 0;
 function list() {
-  sheet(`<h2 id="cardTitle">ケーキの一覧</h2><div class="list">${STAGES.map((s, i) => `<button data-stage="${i}"${opened(i) ? '' : ' disabled'}><span>${opened(i) ? s.title : `${i + 1}`}</span>${opened(i) ? starRow(score(i), true) : ''}</button>`).join('')}</div><button class="btn main" data-close>とじる</button>`);
+  sheet(`<h2 id="cardTitle">ケーキの一覧</h2><div class="list">${STAGES.map((s, i) => `<button data-stage="${i}"${opened(i) ? '' : ' disabled'}>${opened(i) ? `<svg viewBox="-172 -172 344 372" aria-hidden="true"><path d="${path(outline(s.shape))}" transform="translate(0 28)" fill="#3f9fd8"/>${top(s)}</svg>${starRow(score(i), true)}<span class="name">${s.title}</span>` : `<i>${i + 1}</i>`}</button>`).join('')}</div><button class="btn main" data-close>とじる</button>`);
 }
 $('sheet').addEventListener('click', (e) => {
   const b = e.target.closest('button');
@@ -542,13 +621,14 @@ function daily() {
   if (save.day.used < TRIES) return start({ kind: 'daily' });
   open({ kind: 'daily' });
   phase = 'done';
+  app.dataset.done = '';
   $('tools').hidden = true;
   $('done').hidden = false;
   $('again').hidden = true;
   $('peek').hidden = $('next').hidden = false;
   $('next').textContent = 'はじめの画面へ';
   drawLine();
-  say(`<span><span class="won">今日は ${save.day.g}g</span>AIは${cake.best}g。あしたは、べつのケーキです。</span>`);
+  say(`<span><span class="won"><small>今日のいちばん</small>${cakeWord(`${save.day.g}g`)}</span>AIは${cake.best}g。あしたは別のケーキです。</span>`);
 }
 $('go').addEventListener('click', () => start({ kind: 'stage', n: firstOpen() }));
 $('goDaily').addEventListener('click', daily);

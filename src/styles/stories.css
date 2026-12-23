@@ -111,6 +111,11 @@ a:hover > .door-go::after {
   scroll-margin-top: 88px;
 }
 
+/* The first shelf comes up into the first view. */
+.bookshelf + .story-section:has(.books) {
+  margin-top: 24px;
+}
+
 /* A row of small facts above a title: state, length, the reader's bookmark. */
 .story-flags {
   display: flex;

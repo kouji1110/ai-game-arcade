@@ -7,7 +7,7 @@ const WORDS = (
   'しごといやだ あけおめ らーめん ごはんまだ さみしい にげたい じつはかぜ むりしないで おもち いつもどうも'
 ).split(' ');
 
-describe('本音を、たてにかくす手紙', () => {
+describe('本音をたてにかくす手紙', () => {
   it.each(['hito', 'neko'] as VoiceId[])('hides nearly every everyday word (%s)', (voice) => {
     const made = WORDS.map((w) => [w, makeLetter(voice, w, 5)] as const);
     const missed = made.filter(([, l]) => !l).map(([w]) => w);

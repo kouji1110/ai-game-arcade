@@ -37,20 +37,20 @@
     'カナ', 'ダイ', 'シン', 'ヒナ', 'コウ', 'タク', 'メイ', 'エリ', 'ゴウ', 'チカ', 'フミ', 'モモ',
     'ヨウ', 'ワカ', 'イオ', 'ウタ', 'オト', 'キヨ', 'セナ', 'テツ', 'ニコ', 'ルイ', 'ノア', 'ジュン',
   ];
-  // 色は 12、形は 6。色だけに頼らないよう、形と名前でも見分けられる。eye は目の色（0 = 黒、1 = 白）
+  // 色つきのチョーク 12 本、形は 6。色だけに頼らないよう、形と名前でも見分けられる。目は、黒板の地の色で抜く
   const COLORS = [
-    { id: 'red', hex: '#ef3b36', eye: 1 },
-    { id: 'orange', hex: '#ff8a1f', eye: 0 },
-    { id: 'green', hex: '#17a34a', eye: 1 },
-    { id: 'lime', hex: '#8fce1b', eye: 0 },
-    { id: 'teal', hex: '#0fb5ae', eye: 0 },
-    { id: 'sky', hex: '#33b1ff', eye: 0 },
-    { id: 'blue', hex: '#2f5bff', eye: 1 },
-    { id: 'purple', hex: '#8b4dff', eye: 1 },
-    { id: 'pink', hex: '#ff5fa2', eye: 0 },
-    { id: 'brown', hex: '#a0623a', eye: 1 },
-    { id: 'slate', hex: '#69708a', eye: 1 },
-    { id: 'magenta', hex: '#c2289b', eye: 1 },
+    { id: 'red', hex: '#ff8a7d', eye: 0 },
+    { id: 'orange', hex: '#ffb057', eye: 0 },
+    { id: 'green', hex: '#7fdc93', eye: 0 },
+    { id: 'lime', hex: '#d9ec6e', eye: 0 },
+    { id: 'teal', hex: '#5fd9cd', eye: 0 },
+    { id: 'sky', hex: '#a3dcff', eye: 0 },
+    { id: 'blue', hex: '#86a5ff', eye: 0 },
+    { id: 'purple', hex: '#c2a0ff', eye: 0 },
+    { id: 'pink', hex: '#ffb9d3', eye: 0 },
+    { id: 'brown', hex: '#d39a6c', eye: 0 },
+    { id: 'slate', hex: '#cfd6da', eye: 0 },
+    { id: 'magenta', hex: '#ef82d6', eye: 0 },
   ];
   const SHAPES = ['circle', 'square', 'triangle', 'diamond', 'hexagon', 'dome'];
 

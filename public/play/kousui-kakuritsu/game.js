@@ -1,4 +1,5 @@
 // 降水確率: 画面の動きと保存。天気の決まりは logic.js。
+import { badge, days as umbrellaOfDays, dial, icon, rng } from './kasa.js';
 import { photo } from './photo.js';
 import {
   DAILY_DAYS,
@@ -98,7 +99,7 @@ function publishRecord() {
 function postResult(text) {
   let image;
   try {
-    image = photo(S.days, S.ps, S.days.map((d, i) => dayScore(S.ps[i], d.rained)));
+    image = photo(S.days, S.ps, S.days.map((d, i) => dayScore(S.ps[i], d.rained)), S.mode === 'daily');
   } catch (e) {} // 絵がなくても、文は送れる
   try {
     parent.postMessage({ type: 'arcade:result', slug: SLUG, text: text, image: image }, location.origin);
@@ -150,15 +151,15 @@ function setSound(on) {
 
 // ---------- 絵（夕方の窓の外） ----------
 const SC = {
-  sky: '#26304a',
-  sky2: '#344062',
-  sunset: '#ef8a55',
-  sunset2: '#f6b26b',
-  grey: '#59627a',
-  far: '#3b4766',
-  near: '#1c2235',
-  town: '#12161f',
-  win: '#ffe500',
+  sky: '#152358',
+  sky2: '#22347a',
+  sunset: '#ee7f45',
+  sunset2: '#f3c065',
+  grey: '#5c6a9c',
+  far: '#2f427f',
+  near: '#070d24',
+  town: '#04081a',
+  win: '#f3d987',
   moon: '#f4efd9',
   cloud: '#d9dde8',
 };
@@ -173,7 +174,7 @@ function sceneSvg(obs, w, h) {
   // 西の空（左）
   if (st.sunset === 0) {
     p.push(`<path d="M0 ${H * 0.45}H${W * 0.55}Q${W * 0.3} ${H * 0.62} 0 ${H * 0.66}z" fill="${SC.sunset2}"/>`);
-    p.push(`<path d="M0 ${H * 0.55}H${W * 0.7}V${H * 0.75}H0z" fill="${SC.sunset}"/>`);
+    p.push(`<path d="M0 ${H * 0.55}H${W * 0.92}L${W * 0.6} ${H * 0.75}H0z" fill="${SC.sunset}"/>`);
   } else if (st.sunset === 1) {
     p.push(`<rect y="${H * 0.5}" width="${W}" height="${H * 0.25}" fill="${SC.grey}" opacity=".45"/>`);
   }
@@ -231,6 +232,23 @@ function sceneSvg(obs, w, h) {
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" role="img">${p.join('')}</svg>`;
 }
 
+/** あくる朝の窓の外。降れば青い雨、降らなければ金色の空。 */
+function morningSvg(rained, W, H) {
+  const p = [`<rect width="${W}" height="${H}" fill="${rained ? '#2c4aa3' : '#f7e3a0'}"/>`];
+  const [far, near, town] = rained ? ['#1f3a8c', '#16296b', '#0d1636'] : ['#e3bd62', '#b98a35', '#0d1636'];
+  if (!rained) p.push(`<circle cx="${W * 0.8}" cy="${H * 0.36}" r="${H * 0.19}" fill="#ffffff"/>`);
+  p.push(`<path d="M0 ${H * 0.7}L${W * 0.14} ${H * 0.52}L${W * 0.26} ${H * 0.64}L${W * 0.42} ${H * 0.48}L${W * 0.6} ${H * 0.66}L${W * 0.78} ${H * 0.54}L${W} ${H * 0.68}V${H}H0z" fill="${far}"/><path d="M${W * 0.02} ${H}L${W * 0.34} ${H * 0.4}L${W * 0.72} ${H}z" fill="${near}"/>`);
+  for (const [x, w, h] of [[0.5, 22, 18], [0.58, 26, 24], [0.67, 20, 16], [0.75, 30, 22], [0.86, 24, 18], [0.94, 22, 26]]) p.push(`<path d="M${W * x} ${H * 0.86}v${-h}l${w / 2} -9l${w / 2} 9v${h}z" fill="${town}"/>`);
+  p.push(`<rect y="${H * 0.86}" width="${W}" height="${H * 0.14}" fill="${town}"/>`);
+  if (rained) {
+    const r = rng(7);
+    let d = '';
+    for (let i = 0; i < 60; i++) d += `M${(r() * W * 1.05).toFixed(1)} ${(r() * H - 8).toFixed(1)}l-4 15`;
+    p.push(`<path class="rain" d="${d}" stroke="#a9c0ff" stroke-width="1.800" stroke-linecap="round"/>`);
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice">${p.join('')}</svg>`;
+}
+
 // しるしの小さな絵（線）
 const ICON = {
   baro: '<circle cx="12" cy="12" r="8"/><path d="M12 12 8.5 8.5"/>',
@@ -267,13 +285,15 @@ function renderStrip() {
   ol.innerHTML = '';
   S.days.forEach((d, i) => {
     const li = document.createElement('li');
+    li.innerHTML = badge() + '<b></b>';
+    const mark = li.querySelector('b');
     if (i < S.ps.length) {
       li.className = d.rained ? 'wet' : 'dry';
-      li.textContent = d.rained ? '雨' : '晴';
+      mark.textContent = d.rained ? '雨' : '晴';
       li.title = i + 1 + '日目 ' + S.ps[i] + '%';
     } else {
       li.className = i === S.i ? 'now' : '';
-      li.textContent = String(i + 1);
+      mark.textContent = String(i + 1);
     }
     ol.appendChild(li);
   });
@@ -283,19 +303,72 @@ function total() {
   return S.ps.reduce((a, p, i) => a + dayScore(p, S.days[i].rained), 0);
 }
 
+// ---------- 傘の目もり ----------
+const cv = $('umbrella');
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const U = { size: 0, p: 50, marks: null, raf: 0 };
+const paint = () => U.size && dial(cv, U.size, U.p, U.marks);
+/** ぬれた布を、いまの%から to まで広げる（たたむ）。 */
+function wetTo(to, ms) {
+  cancelAnimationFrame(U.raf);
+  const from = U.p;
+  if (calm.matches || from === to || app.dataset.screen !== 'play') {
+    U.p = to;
+    return paint();
+  }
+  const t0 = performance.now();
+  const step = (t) => {
+    const k = Math.max(0, Math.min(1, (t - t0) / ms));
+    U.p = k === 1 ? to : from + (to - from) * (1 - (1 - k) ** 3);
+    paint();
+    if (k < 1) U.raf = requestAnimationFrame(step);
+  };
+  U.raf = requestAnimationFrame(step);
+}
+function fit() {
+  const box = $('kasa');
+  const size = Math.floor(Math.min(box.clientWidth, box.clientHeight));
+  if (size < 40) return;
+  U.size = size;
+  box.style.setProperty('--u', size + 'px');
+  paint();
+}
+new ResizeObserver(fit).observe($('kasa'));
+
 function setPct(v, silent) {
   const n = snap(v);
   if (n !== S.pct && !silent) tick();
   S.pct = n;
   $('pct').innerHTML = n + '<small>%</small>';
+  $('pct').className = n === 100 ? 'long' : '';
   const sc = $('scale');
   sc.setAttribute('aria-valuenow', String(n));
   sc.setAttribute('aria-valuetext', n + '%');
-  sc.style.setProperty('--v', String(n));
-  sc.querySelectorAll('i').forEach((el) => el.classList.toggle('on', Number(el.dataset.p) <= n));
-  $('ifs').innerHTML = `降れば <b>${dayScore(n, true)}点</b>　降らなければ <b>${dayScore(n, false)}点</b>`;
+  U.marks = null;
+  wetTo(n, 180);
+  $('ifWet').textContent = dayScore(n, true) + '点';
+  $('ifDry').textContent = dayScore(n, false) + '点';
   $('minus').disabled = n <= 0;
   $('plus').disabled = n >= 100;
+}
+/** 夕方（%を決める）と、あくる朝（答え）の切りかえ。 */
+function phase(name) {
+  S.phase = name;
+  const night = name === 'evening';
+  app.dataset.phase = name;
+  for (const id of ['evening', 'send']) $(id).hidden = !night;
+  for (const id of ['morning', 'next', 'verdict', 'voice']) $(id).hidden = night;
+  if (night) delete app.dataset.sky;
+  $('scale').tabIndex = night ? 0 : -1;
+}
+/** 窓の絵の高さ（はば 360 のとき）。月や雲が切れないように、窓の形に合わせてかく。 */
+function viewH() {
+  const { clientWidth: w, clientHeight: h } = $('scene');
+  return w && h ? Math.max(48, Math.min(330, Math.round((360 * h) / w))) : 130;
+}
+function lead(word) {
+  $('lead').textContent = word;
+  $('lead').hidden = !word;
 }
 
 /** しるしのカードに、効きめの札を付ける（あくる朝。はじめての人の1日目は、夕方から）。 */
@@ -312,11 +385,11 @@ function tagSigns() {
 
 function renderDay() {
   const d = S.days[S.i];
-  S.phase = 'evening';
+  phase('evening');
   $('modeLabel').textContent = S.mode === 'daily' ? '今日の7日' : '14日つづける';
-  $('dayLabel').textContent = S.i + 1 + '日目の夕方（' + S.days.length + '日のうち）';
+  $('dayLabel').textContent = S.i + 1 + '日目の夕方';
   $('totalBox').textContent = total() + '点';
-  $('scene').innerHTML = sceneSvg(d.obs, 360, 130);
+  $('scene').innerHTML = sceneSvg(d.obs, 360, viewH());
   const ul = $('signs');
   ul.innerHTML = '';
   d.obs.forEach((o) => {
@@ -331,20 +404,17 @@ function renderDay() {
     tagSigns();
     $('scene').insertAdjacentHTML('beforeend', '<p>1日目だけ、しるしの意味が見えます</p>');
   }
-  const word = !S.teach ? '' : S.i === 0 ? 'この空なら、あしたは降る？　%で言う' : S.i === 1 ? 'ここからは、札なし。天気に関係ないしるしも、まじっています' : '';
-  $('lead').textContent = word;
-  $('lead').hidden = !word;
-  $('evening').hidden = false;
-  $('morning').hidden = true;
+  const word = !S.teach ? '' : S.i === 0 ? 'あしたは降る？　傘を回して%で言う' : S.i === 1 ? 'ここからは札なし。天気に関係ないしるしもまじっています' : '';
+  lead(word);
   renderStrip();
   setPct(S.ps.length ? S.ps[S.ps.length - 1] : 50, true);
 }
 
 const VOICES = {
-  wetHigh: ['傘を持って出た人が、ちゃんと助かりました。', '「ゆうべの放送のとおりだね」と、駅の人。'],
-  wetLow: ['八百屋さんの店先が、びしょぬれです。', '「傘、持ってなかったよ」と、郵便屋さん。'],
-  dryHigh: ['布団を干さなかった人が、空を見上げています。', '「傘、一日じゅう持って歩いたよ」と、郵便屋さん。'],
-  dryLow: ['洗濯物が、よく乾きました。', '「ゆうべの放送、たすかったよ」と、パン屋さん。'],
+  wetHigh: ['傘を持って出た人が助かりました。', '「ゆうべの放送のとおりだね」と、駅の人。'],
+  wetLow: ['八百屋さんの店先がびしょぬれです。', '「傘、持ってなかったよ」と、郵便屋さん。'],
+  dryHigh: ['布団を干さなかった人が空を見上げています。', '「傘、一日じゅう持って歩いたよ」と、郵便屋さん。'],
+  dryLow: ['洗濯物がよく乾きました。', '「ゆうべの放送、たすかったよ」と、パン屋さん。'],
   mid: ['「で、結局どっちだったの」と、パン屋さん。', '半分の人が傘を持ち、半分の人が持たずに出ました。'],
 };
 
@@ -354,14 +424,21 @@ function send() {
   const d = S.days[S.i];
   const p = S.pct;
   S.ps.push(p);
-  S.phase = 'morning';
+  phase('morning');
   lsSet(SLUG + ':hist', JSON.stringify(addHist(loadHist(), p, d.rained)));
   const mine = dayScore(p, d.rained);
   const calc = Math.round(d.chance * 100);
   const calcScore = dayScore(calc, d.rained);
   const v = $('verdict');
   v.className = 'verdict ' + (d.rained ? 'wet' : 'dry');
-  v.textContent = d.rained ? 'あくる日、降りました' : 'あくる日、降りませんでした';
+  v.textContent = d.rained ? '降りました' : '降りませんでした';
+  app.dataset.sky = d.rained ? 'wet' : 'dry';
+  $('scene').innerHTML = morningSvg(d.rained, 360, viewH());
+  // 降れば傘ぜんぶがぬれ、降らなければぜんぶかわく。言った%と計算した%は、骨で残す
+  $('pct').innerHTML = mine + '<small>点</small>';
+  $('pct').className = mine === 100 ? 'long' : '';
+  U.marks = [{ p: calc, color: '#ff9e3d', dash: true }, { p, color: '#ffffff' }];
+  wetTo(d.rained ? 100 : 0, 900);
   $('mineP').textContent = p + '%';
   $('mineS').textContent = mine + '点';
   $('calcP').textContent = calc + '%';
@@ -374,8 +451,7 @@ function send() {
   if (S.teach && !S.i) $('voice').textContent = p === 50 ? '50%なら、どちらでも75点。言い切るほど、当たれば高く、外すと大きく減ります。' : (d.rained ? p : 100 - p) > 50 ? '当たり。もっと言い切れば、もっと高い点。外すと、大きく減ります。' : 'はずれ。言い切って外すほど、大きく減ります。迷う日は、50%の近くへ。';
   $('next').textContent = S.i + 1 >= S.days.length ? '結果を見る' : '次の夕方へ';
   if (!$('signs').querySelector('em')) tagSigns();
-  $('evening').hidden = true;
-  $('morning').hidden = false;
+  lead('');
   $('totalBox').textContent = total() + '点';
   renderStrip();
   chime();
@@ -404,7 +480,7 @@ function start(mode) {
 
 function bar(label, value, max, cls) {
   const w = Math.max(2, Math.round((100 * value) / max));
-  return `<div class="cmp ${cls || ''}"><span>${label}</span><div class="track"><i style="width:${w}%"></i></div><b>${value}点</b></div>`;
+  return `<div class="cmp ${cls || ''}"><span>${label}</span><b>${value}<small>点</small></b><div class="track"><i style="width:${w}%"></i></div></div>`;
 }
 
 function honestHtml() {
@@ -418,10 +494,10 @@ function honestHtml() {
       if (r.n < 3) word = 'まだ少ない';
       else if (gap >= 20) word = '言うより降る';
       else if (gap <= -20) word = '言うほど降らない';
-      return `<li><span class="hp">${r.p}%</span><div class="htrack"><i class="said" style="left:${r.p}%"></i><i class="real" style="left:${r.rate}%"></i></div><span class="hn">${r.n}日で${r.wet}日降った<br /><b>${word}</b></span></li>`;
+      return `<li><span class="hp">${icon(r.p)}${r.p}%</span><div class="htrack"><i class="said" style="left:${r.p}%"></i><i class="real" style="left:${r.rate}%"></i></div><span class="hn">${r.n}日で${r.wet}日降った<br /><b>${word}</b></span></li>`;
     })
     .join('');
-  return `<p class="note">これまで <b>${n}日</b> 放送しました。黒い線があなたの言った%、黄色い丸が本当に降ったわりあい。重なるほど正直です。</p><ul class="honest">${lines}</ul>`;
+  return `<p class="note">これまで <b>${n}日</b> 放送しました。白い線が言った%、しずくが本当に降ったわりあい。重なるほど正直です。</p><ul class="honest">${lines}</ul>`;
 }
 
 function finish() {
@@ -438,7 +514,7 @@ function finish() {
     addDay(S.ymd);
   } else if (mine > loadBest()) {
     lsSet(SLUG + ':best', String(mine));
-    headline = '<p class="badge">14日の、さいこうの点です</p>';
+    headline = '<p class="badge">14日のさいこうの点です</p>';
   }
   publishRecord();
   const luck = mine - rd.mine;
@@ -463,28 +539,29 @@ function finish() {
   const dayRows = S.days
     .map((d, i) => {
       const p = S.ps[i];
-      return `<li class="${d.rained ? 'wet' : 'dry'}"><span>${i + 1}日目</span><b>${p}%</b><em>${d.rained ? '雨' : '晴'}</em><i>${dayScore(p, d.rained)}点</i><small>計算 ${Math.round(d.chance * 100)}%</small></li>`;
+      return `<li class="${d.rained ? 'wet' : 'dry'}"><span>${i + 1}日目</span>${icon(p)}<b>${p}%</b><em>${d.rained ? '雨' : '晴'}</em><i>${dayScore(p, d.rained)}点</i><small>計算 ${Math.round(d.chance * 100)}%</small></li>`;
     })
     .join('');
   const st = currentStreak();
   $('resultIn').innerHTML = `
-    <p class="eyebrow">${S.mode === 'daily' ? S.ymd.slice(5).replace('-', '月') + '日の、今日の7日' : '14日つづける'}</p>
-    <h2 class="score"><b>${mine}</b>点<small>／${max}</small></h2>
+    <h2 class="eyebrow">${S.mode === 'daily' ? Number(S.ymd.slice(5, 7)) + '月' + Number(S.ymd.slice(8)) + '日の7日' : '14日'}</h2>
+    <div class="grand" role="img" aria-label="${mine}点。${max}点まで"><canvas id="grand"></canvas><p><b>${mine}</b>点</p></div>
+    <p class="note mid">布1まいが1日。青は降った日、長さはその日の点。</p>
     ${headline}
     <div class="luck">
-      <p><span>読みの点</span><b>${rd.mine}点</b></p>
-      <p><span>運で動いた点</span><b class="${luck < 0 ? 'minus' : 'plus'}">${luck < 0 ? '−' + -luck : '＋' + luck}点</b></p>
-      <p><span>計算した%との差</span><b>1日 ${rd.gap}%</b></p>
+      <p><span>読みの点</span><b>${rd.mine}</b></p>
+      <p><span>運で動いた点</span><b>${luck < 0 ? '−' + -luck : '+' + luck}</b></p>
+      <p><span>計算との差</span><b>${rd.gap}%</b></p>
     </div>
     <p class="say">${say}</p>
-    <p class="note">「読みの点」は、同じ空の日が何百回もあったら平均で何点になるか、です。たまたま降った・降らなかったは入りません。</p>
+    <p class="note">「読みの点」は、同じ空の日が何百回もあったら平均で何点になるか。たまたま降った・降らなかったは入りません。</p>
     <h3>読みの点でくらべる</h3>
     <div class="cmps">
       ${bar('あなた', rd.mine, max, 'me')}
       ${bar('いつも50%と言う人', rd.half, max)}
       ${bar('しるしから計算した%で言う人', rd.best, max)}
     </div>
-    <p class="note">降った・降らなかったを入れた点では、「いつも50%」は${half}点、「計算した%」は${calc}点でした。</p>
+    <p class="note">降った・降らなかったを入れると、「いつも50%」は${half}点、「計算した%」は${calc}点でした。</p>
     ${S.mode === 'daily' ? `<p class="streak">${st >= 2 ? st + '日続けています' : '今日が1日目。あしたは別の空です'}</p>` : ''}
     <h3>放送した日</h3>
     <ol class="days">${dayRows}</ol>
@@ -510,13 +587,29 @@ function finish() {
       rd.gap +
       '%）\n' +
       S.ps.join(' ') +
-      '\n' +
-      strip,
+      // 今日の7日は、だれでも同じ空。降ったかどうかは言わない
+      (S.mode === 'daily' ? '' : '\n' + strip),
   );
   show('result');
+  paintGrand();
   $('result').scrollTop = 0;
   chime();
 }
+
+/** 終わりの大きな傘。1日が布1まいで、点の高い日ほど長い。 */
+function paintGrand() {
+  const g = $('grand');
+  if (!g || app.dataset.screen !== 'result') return;
+  const size = g.parentElement.clientWidth;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  g.width = g.height = Math.round(size * dpr);
+  const c = g.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const list = S.days.map((d, i) => ({ wet: d.rained, R: 0.62 + (0.38 * dayScore(S.ps[i], d.rained)) / 100, text: S.ps[i] + '%' }));
+  umbrellaOfDays(c, size / 2, size / 2, size / 2 - 6, list, "Suuji, 'Arial Narrow', sans-serif");
+}
+window.addEventListener('resize', paintGrand);
+document.fonts?.ready.then(paintGrand);
 
 // ---------- タイトル ----------
 function toTitle() {
@@ -531,6 +624,7 @@ function toTitle() {
   sl.hidden = !loadDays().length;
   sl.textContent = st >= 2 ? st + '日続けています' : '今日の7日を' + loadDays().length + '日';
   $('goHonest').hidden = !histRows(loadHist()).length;
+  delete app.dataset.sky;
   show('title');
 }
 
@@ -543,7 +637,7 @@ function begin(mode) {
 }
 function openSheet(html) {
   sheetBack = document.activeElement;
-  $('sheetCard').innerHTML = html + '<button class="go" id="sheetClose">とじる</button>';
+  $('sheetCard').innerHTML = '<div>' + html + '</div><button class="go" id="sheetClose">とじる</button>';
   $('sheet').hidden = false;
   $('sheetClose').addEventListener('click', closeSheet);
   $('sheetClose').focus({ preventScroll: true });
@@ -556,28 +650,28 @@ function helpHtml() {
   return `<h2 id="sheetTitle">点のつき方</h2>
   <p>1日の点は、あなたの言った%と、本当に降ったかで決まります。</p>
   <table class="pts"><thead><tr><th>言った%</th><th>降った日</th><th>降らなかった日</th></tr></thead><tbody>
-  ${[0, 20, 50, 80, 100].map((p) => `<tr><td>${p}%</td><td>${dayScore(p, true)}点</td><td>${dayScore(p, false)}点</td></tr>`).join('')}
+  ${[0, 20, 50, 80, 100].map((p) => `<tr><td>${icon(p)}${p}%</td><td>${dayScore(p, true)}点</td><td>${dayScore(p, false)}点</td></tr>`).join('')}
   </tbody></table>
   <p><b>50%はいつも75点</b>。言い切ると、当たれば少し増え、外れると大きく減ります。だから「本当にそう思う%」をそのまま言うのが、いちばん点が伸びます。</p>
   <p>町の空には決まりがあります。効くしるしと、何の関係もないしるしがまじっています。どちらだったかは、あくる朝、しるしの札で分かります。</p>
   <p>7日だけだと、たまたま外れる日もあります。終わりの画面の<b>「読みの点」</b>は、同じ空の日が何百回もあったら平均で何点になるか、です。たまたま降った・降らなかったは入りません。</p>
-  <p class="small">操作: ＋−のボタン、下の目もりを押す・なぞる。キーボードは ←→ で10%ずつ、数字キーで 0〜90%、Enter で放送。</p>`;
+  <p class="small">操作: 傘をなぞって回す。＋−のボタンでも。キーボードは ←→ で10%ずつ、数字キーで 0〜90%、Enter で放送。</p>`;
 }
 
-// ---------- 目もり ----------
-function buildScale() {
+// ---------- 傘を回して決める ----------
+function turnable() {
   const sc = $('scale');
-  sc.innerHTML = '';
-  for (let p = 0; p <= 100; p += 10) {
-    const i = document.createElement('i');
-    i.dataset.p = String(p);
-    if (p % 50 === 0) i.innerHTML = `<span>${p}</span>`;
-    sc.appendChild(i);
-  }
   let dragging = false;
-  const fromX = (x) => {
+  const fromAt = (e, first) => {
     const r = sc.getBoundingClientRect();
-    setPct(((x - r.left) / r.width) * 110 - 5);
+    const [x, y] = [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2];
+    if (Math.hypot(x, y) < r.width * 0.05) return;
+    let p = ((Math.atan2(x, -y) / (Math.PI * 2) + 1) % 1) * 100;
+    // 押したときは、押した布のところまでぬらす。なぞるときは近い骨へ
+    if (first) p = Math.ceil(p / 10) * 10;
+    // 真上をまたいでも、0% と 100% のあいだを飛ばない
+    if (!first && Math.abs(p - S.pct) > 60) p = S.pct > 50 ? 100 : 0;
+    setPct(p);
   };
   sc.addEventListener('pointerdown', (e) => {
     if (S.phase !== 'evening') return;
@@ -586,15 +680,20 @@ function buildScale() {
     try {
       sc.setPointerCapture(e.pointerId);
     } catch (err) {}
-    fromX(e.clientX);
+    fromAt(e, true);
     e.preventDefault();
   });
   sc.addEventListener('pointermove', (e) => {
-    if (dragging) fromX(e.clientX);
+    if (dragging) fromAt(e);
   });
   const end = () => (dragging = false);
   sc.addEventListener('pointerup', end);
   sc.addEventListener('pointercancel', end);
+}
+/** 地面の波もん。場所は、いつも同じ。 */
+function rings() {
+  const r = rng(3);
+  $('rings').innerHTML = Array.from({ length: 18 }, () => `<i style="left:${(r() * 100).toFixed(1)}%;top:${(r() * 100).toFixed(1)}%;--s:${(10 + r() * 30).toFixed(0)}px;--d:${(-r() * 2.4).toFixed(2)}s"></i>`).join('');
 }
 
 // ---------- 入力 ----------
@@ -641,7 +740,8 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-buildScale();
+turnable();
+rings();
 setSound(soundOn);
 publishRecord();
 toTitle();

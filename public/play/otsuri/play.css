@@ -1,5 +1,6 @@
 /* おつりぴったり: 遊ぶ画面・動き・画面の大きさごとの並べ方（style.css のあとに読む）。 */
-/* ---- 遊ぶ画面 ---- */
+
+/* ---- 上の帯 ---- */
 .bar {
   display: flex;
   align-items: center;
@@ -12,123 +13,122 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  font-weight: 800;
+  gap: 0.6rem;
+  font-family: var(--moji);
   font-size: 1.5rem;
   white-space: nowrap;
 }
 .prog .time {
-  color: var(--mute);
-  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  font-size: 1.35rem;
+  font-size: 1.4rem;
 }
 .dots {
   display: inline-flex;
-  gap: 0.35rem;
+  gap: 0.3rem;
 }
-.dot {
-  width: 2.2rem;
-  height: 2.2rem;
+/* 5問ぶんのくぼみ。終わった問に、硬貨がはまる */
+.dot,
+.life {
+  width: 2.15rem;
+  height: 2.15rem;
   border-radius: 50%;
-  border: 0.2rem solid var(--line);
-  background: var(--surface);
+  background: var(--well);
+  box-shadow: inset 0.1rem 0.25rem 0 var(--well-dark);
   display: grid;
   place-items: center;
+  font-family: system-ui, sans-serif;
   font-size: 1.3rem;
-  font-weight: 800;
+  font-weight: 900;
   line-height: 1;
+  color: var(--ink);
 }
 .dot.now {
-  border-color: var(--ink);
-  background: var(--yellow);
+  box-shadow: 0 0 0 0.25rem var(--brass), inset 0.1rem 0.25rem 0 var(--well-dark);
 }
-.dot.g0 {
-  border-color: var(--ok);
-  background: var(--ok);
-  color: #fff;
+.dot.g0,
+.life:not(.lost) {
+  background: conic-gradient(from 100deg, #dfe2e5, #f4f5f6 8%, #b9bec4 17%, #dfe2e5 32%, #f4f5f6 42%, #b9bec4 55%, #a5aab1 68%, #b9bec4 80%, #dfe2e5 92%);
+  box-shadow: none;
+}
+.life:not(.lost) {
+  background: conic-gradient(from 100deg, #eccb6b, #ffe9a0 8%, #c9a23c 17%, #eccb6b 32%, #ffe9a0 42%, #c9a23c 55%, #b08d2e 68%, #c9a23c 80%, #eccb6b 92%);
 }
 .dot.g1 {
-  border-color: var(--ink);
+  background: radial-gradient(circle closest-side, #f0b083 78%, transparent 80%), var(--well);
+  box-shadow: none;
 }
 .dot.g2 {
-  border-color: var(--ng);
-  color: var(--ng);
-}
-.life {
-  width: 1.7rem;
-  height: 1.7rem;
-  border-radius: 50%;
-  background: var(--yellow);
-  border: 0.2rem solid var(--ink);
-}
-.life.lost {
-  background: none;
-  border-color: var(--line);
+  color: var(--cream);
 }
 
+/* ---- レジの紙: お会計 ---- */
 .reg {
   flex: none;
-  background: var(--surface);
-  border-radius: 1.8rem;
-  padding: 1rem 1.6rem 1.1rem;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 1.1rem 1.6rem 1.9rem;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 1rem;
-  min-height: 8.4rem;
+  min-height: 9rem;
+  /* 下は、レジの刃で切ったぎざぎざ */
+  -webkit-mask: conic-gradient(from -45deg at 50% 100%, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 1.6rem 100%;
+  mask: conic-gradient(from -45deg at 50% 100%, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 1.6rem 100%;
 }
 .price .lab,
 .read dt {
-  font-size: 1.25rem;
+  font-size: 1.35rem;
   font-weight: 700;
-  color: var(--mute);
 }
 .price strong {
   display: block;
-  font-size: 4.6rem;
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  font-family: var(--moji);
+  font-size: 5rem;
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 .price strong i,
 .read dd i {
   font-style: normal;
-  font-size: 0.5em;
+  font-size: max(0.45em, 1.3rem);
   margin-left: 0.1em;
   letter-spacing: 0;
 }
 .read {
   margin: 0;
   display: grid;
-  gap: 0.3rem;
-  min-width: 13.5rem;
+  min-width: 15.2rem;
+}
+.read dt {
+  white-space: nowrap;
 }
 .read > div {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.6rem;
+  border-top: 0.15rem dashed #c9b495;
+  padding-top: 0.25rem;
 }
 .read dd {
   margin: 0;
-  font-size: 2.2rem;
-  font-weight: 800;
+  font-family: var(--moji);
+  font-size: 2.1rem;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  letter-spacing: -0.03em;
+  line-height: 1.35;
 }
-.read .short dd {
-  color: var(--mute);
+.read .short :is(dt, dd) {
+  color: #a81f10;
 }
-.read .flash dd {
-  color: var(--ng);
-}
-.read .got dd {
-  color: var(--ok);
+.read .flash {
+  background: #ffd9c4;
 }
 
+/* ---- トレー ---- */
 .mid {
   flex: 1 1 13rem;
   min-height: 13rem;
@@ -139,10 +139,7 @@
 }
 .traybox {
   flex: 1;
-  background: var(--surface);
-  border: 0.2rem dashed var(--mute);
-  border-radius: 1.8rem;
-  padding: 0.4rem 1rem 0.6rem;
+  padding: 0;
   display: flex;
   flex-direction: column;
 }
@@ -151,24 +148,22 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.8rem;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 700;
-  color: var(--mute);
   min-height: 2rem;
   line-height: 2rem;
   flex: none;
 }
 .head b {
-  color: var(--ink);
-  font-weight: 800;
-  font-size: 1.5rem;
+  font-family: var(--moji);
+  font-weight: 400;
+  font-size: 1.7rem;
 }
 .hintline {
-  background: var(--yellow);
-  color: #0f1014;
+  background: var(--brass);
+  color: var(--ink);
   border-radius: 1.1rem;
-  padding: 0.1rem 0.9rem;
-  font-weight: 800;
+  padding: 0.1rem 1rem;
 }
 .tray {
   flex: 1;
@@ -176,33 +171,19 @@
   flex-wrap: wrap;
   align-content: center;
   justify-content: center;
-  gap: 0.3rem 0.5rem;
+  gap: 0.5rem 0.55rem;
   position: relative;
 }
 .slot {
   appearance: none;
   border: 0;
   padding: 0;
-  width: 5rem;
-  height: 4.65rem;
-  border-radius: 1.4rem;
-  background: var(--well);
-  display: grid;
-  place-items: center;
+  width: 5.05rem;
+  height: 5.05rem;
   position: relative;
 }
-.slot.empty::before {
-  content: '';
-  width: 1rem;
-  height: 1rem;
-  border-radius: 50%;
-  background: var(--line);
-}
 .slot .bill {
-  --w: 4.5rem;
-}
-.slot .hole::after {
-  background: var(--well);
+  --w: 5.6rem;
 }
 .tray .tip {
   position: absolute;
@@ -210,27 +191,25 @@
   display: grid;
   place-items: center;
   pointer-events: none;
-  font-size: 1.4rem;
+  font-size: 1.5rem;
   font-weight: 700;
-  color: var(--mute);
   text-align: center;
 }
 .tray .tip span {
-  background: var(--surface);
-  padding: 0.2rem 1rem;
-  border-radius: 1.2rem;
+  background: var(--ink);
+  padding: 0.3rem 1.2rem;
+  border-radius: 1.6rem;
 }
-
 .toast {
   position: absolute;
   left: 50%;
   top: 0.2rem;
   transform: translate(-50%, -50%);
   background: var(--ink);
-  color: var(--bg);
+  color: var(--cream);
   font-size: 1.4rem;
   font-weight: 700;
-  padding: 0.6rem 1.5rem;
+  padding: 0.7rem 1.6rem;
   border-radius: 2rem;
   white-space: nowrap;
   max-width: 100%;
@@ -245,43 +224,61 @@
   opacity: 1;
 }
 .toast.ng {
-  background: var(--ng);
-  color: #fff;
+  color: #ffd27a;
 }
 
+/* ---- 財布: 口金のついた、黒い革 ---- */
 .wallet {
+  position: relative;
   flex: 2 1 19.4rem;
   min-height: 19.4rem;
-  max-height: 27rem;
-  background: var(--surface);
-  border-radius: 1.8rem;
-  padding: 0.6rem 0.8rem 0.4rem;
+  max-height: 27.5rem;
+  margin-top: 0.8rem;
+  background: var(--purse);
+  border-radius: 1rem 1rem 3.4rem 3.4rem;
+  padding: 1.5rem 1rem 1rem;
   display: flex;
   flex-direction: column;
 }
+.wallet::before {
+  content: '';
+  position: absolute;
+  left: -0.3rem;
+  right: -0.3rem;
+  top: -0.5rem;
+  height: 1rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(#ffe9a0 0 24%, #d9b450 24% 74%, #97751f 74%);
+}
+.wallet::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -1.5rem;
+  width: 4.1rem;
+  height: 1.9rem;
+  margin-left: -2.05rem;
+  background: radial-gradient(circle at 25% 50%, #ffe9a0 0 0.3rem, #d9b450 0.35rem 0.75rem, #97751f 0.8rem 0.92rem, transparent 0.96rem), radial-gradient(circle at 75% 50%, #ffe9a0 0 0.3rem, #d9b450 0.35rem 0.75rem, #97751f 0.8rem 0.92rem, transparent 0.96rem);
+}
 .wallet .head {
-  padding: 0 0.6rem;
+  padding: 0 0.8rem;
+  color: var(--purse-text);
 }
 .wallet .count {
-  color: var(--ink);
-  font-size: 1.35rem;
+  font-size: 1.45rem;
   display: inline-flex;
   align-items: baseline;
   gap: 0.3rem;
-  border-radius: 1.2rem;
-  padding: 0 0.8rem;
 }
 .wallet .count b {
-  font-size: 2rem;
+  font-size: 2.2rem;
+  color: var(--cream);
   font-variant-numeric: tabular-nums;
   display: inline-block;
 }
-.wallet .count.done {
-  background: var(--yellow);
-  color: #0f1014;
-}
+.wallet .count.done,
 .wallet .count.done b {
-  color: #0f1014;
+  color: #ffe08a;
 }
 .bills,
 .coins {
@@ -329,6 +326,10 @@
 .pile .stack .bill {
   margin-left: calc(var(--w) / -2);
 }
+/* 重ねた硬貨は、手前の1枚だけに影 */
+.pile .stack .coin:not(:first-child) {
+  box-shadow: 0 0 0 0.08rem var(--purse);
+}
 .pile .stack .slotmark {
   position: absolute;
   left: 50%;
@@ -337,26 +338,25 @@
   height: var(--s0);
   margin-left: calc(var(--s0) / -2);
   border-radius: 50%;
-  border: 0.2rem dashed var(--line);
+  border: 0.15rem dashed var(--purse-line);
   display: grid;
   place-items: center;
-  font-size: 1.2rem;
+  font-size: 1.3rem;
   font-weight: 700;
-  color: var(--mute);
-  opacity: 0.8;
+  color: #b98f7d;
 }
 .bills .pile .stack .slotmark {
   width: 6.4rem;
   height: 3.3rem;
   margin-left: -3.2rem;
-  border-radius: 0.6rem;
+  border-radius: 0.3rem;
 }
 .pile .n {
-  font-size: 1.3rem;
-  font-weight: 800;
-  line-height: 1.9rem;
-  height: 1.9rem;
-  color: var(--mute);
+  font-family: var(--moji);
+  font-size: 1.4rem;
+  line-height: 2.1rem;
+  height: 2.1rem;
+  color: var(--purse-text);
   font-variant-numeric: tabular-nums;
 }
 .pile.empty .n {
@@ -373,11 +373,10 @@
     transform: translateY(0.2rem);
   }
 }
-
 .actions {
   flex: none;
   display: flex;
-  gap: 0.7rem;
+  gap: 0.8rem;
 }
 .actions .btn {
   flex: 1;
@@ -390,85 +389,47 @@
 .actions .btn.primary,
 .actions .btn.wide {
   flex: 1.5;
-  font-size: 1.9rem;
-  font-weight: 800;
+  font-size: 2rem;
 }
 
-/* ---- 結果（1問ごと） ---- */
+/* ---- 1問ごとの結果: 字をきざんだ硬貨が、くぼみにはまる ---- */
 .verdict {
   flex: 1;
-  background: var(--surface);
-  border-radius: 1.8rem;
-  padding: 0.9rem 1.4rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 0.3rem;
-  border: 0.3rem solid var(--ink);
-}
-.verdict.g0 {
-  border-color: var(--ok);
-}
-.verdict.g2 {
-  border-color: var(--ng);
+  gap: 0.9rem;
 }
 .vhead {
   display: flex;
   align-items: center;
   gap: 0.8rem;
-}
-.mark {
-  width: 3.6rem;
-  height: 3.6rem;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 2.3rem;
-  font-weight: 800;
-  line-height: 1;
-  flex: none;
-  background: var(--yellow);
-  color: #0f1014;
-}
-.g0 .mark {
-  background: var(--ok);
-  color: #fff;
-}
-.g2 .mark {
-  background: var(--ng);
-  color: #fff;
-}
-.vhead strong {
-  font-size: 2.6rem;
-  font-weight: 800;
-  line-height: 1.2;
-  white-space: nowrap;
+  position: relative;
 }
 .vnote {
-  margin-left: auto;
-  font-size: 1.25rem;
-  font-weight: 800;
+  position: absolute;
+  right: 0;
+  bottom: -0.4rem;
+  font-family: var(--moji);
+  font-size: 1.4rem;
   white-space: nowrap;
-  border: 0.2rem solid var(--line);
-  border-radius: 1.3rem;
-  padding: 0.15rem 0.9rem;
+  background: var(--ink);
+  border-radius: 1.4rem;
+  padding: 0.1rem 1.1rem;
 }
 .vnote.up {
-  background: var(--yellow);
-  border-color: var(--yellow);
-  color: #0f1014;
-}
-.g0 .vhead strong {
-  color: var(--ok);
+  background: var(--brass);
+  color: var(--ink);
 }
 .vsub {
   margin: 0;
-  font-size: 1.45rem;
-  font-weight: 500;
+  font-size: 1.6rem;
+  font-weight: 700;
 }
 .vsub b {
-  font-weight: 800;
-  font-size: 1.25em;
+  font-family: var(--moji);
+  font-weight: 400;
+  font-size: 1.35em;
   font-variant-numeric: tabular-nums;
 }
 .answer {
@@ -476,29 +437,38 @@
   align-items: center;
   gap: 0.3rem 0.7rem;
   flex-wrap: wrap;
-  font-size: 1.35rem;
+  font-size: 1.45rem;
   font-weight: 700;
   min-height: 2.9rem;
-}
-.answer .lab {
-  color: var(--mute);
 }
 .apieces {
   display: flex;
   align-items: center;
 }
+.apieces .coin,
+.cset .coin {
+  font-size: calc(var(--s) * 0.45);
+}
+.apieces :is(.c100, .c500) b,
+.cset :is(.c100, .c500) b {
+  transform: scaleX(0.7);
+}
+.cset .hole b {
+  font-size: 0.9em;
+  transform: translateY(72%);
+}
 .apieces .coin {
-  --s: 2.5rem;
+  --s: 3rem;
 }
 .apieces .c500 {
-  --s: 2.9rem;
+  --s: 3.4rem;
 }
 .apieces .bill {
-  --w: 4rem;
+  --w: 4.4rem;
   margin-right: 0.3rem;
 }
 .apieces .coin + .coin {
-  margin-left: -0.7rem;
+  margin-left: -0.3rem;
 }
 .apieces .hole b {
   display: none;
@@ -506,7 +476,12 @@
 
 /* ---- はじめての1問: 残った小銭を並べて見くらべる ---- */
 .lesson .mid {
+  flex: 1 0 18rem;
   max-height: 20rem;
+}
+.lesson .wallet {
+  --stack-h: 6.6rem;
+  min-height: 20rem;
 }
 .lesson .tray .tip {
   display: none;
@@ -514,10 +489,17 @@
 .compare {
   gap: 0.5rem;
 }
+.compare .vhead strong {
+  font-family: var(--moji);
+  font-weight: 400;
+  font-size: 2.6rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
 .cmove {
   margin-left: auto;
+  font-family: var(--moji);
   font-size: 2rem;
-  font-weight: 800;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -525,21 +507,22 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  min-height: 3.8rem;
+  min-height: 4rem;
   margin: 0 -0.6rem;
-  padding: 0 0.6rem;
-  border-radius: 1.2rem;
+  padding: 0 0.8rem;
+  border-radius: 2rem;
+  background: var(--well);
 }
 .crow.good {
-  background: var(--yellow);
-  color: #0f1014;
+  background: var(--brass);
+  color: var(--ink);
 }
 .crow.cap {
+  background: none;
   min-height: 1.8rem;
-  font-size: 1.25rem;
+  font-size: 1.35rem;
   font-weight: 700;
   line-height: 1.4;
-  color: var(--mute);
 }
 .cset {
   flex: 1;
@@ -549,13 +532,10 @@
 }
 .cset.out {
   flex: none;
-  width: 6.6rem;
+  width: 6.8rem;
 }
 .cset .coin {
   --s: 3.2rem;
-}
-.good .hole::after {
-  background: var(--yellow);
 }
 .crow .arr {
   flex: none;
@@ -565,8 +545,9 @@
 }
 .cn {
   flex: none;
+  font-family: var(--moji);
   font-size: 2.6rem;
-  font-weight: 800;
+  font-weight: 400;
   line-height: 1;
 }
 .cn i {
@@ -577,14 +558,11 @@
 .compare .goal {
   margin: 0.4rem 0 0;
   font-size: 1.6rem;
-  font-weight: 800;
-  text-align: center;
+  font-weight: 700;
 }
-
 @media (min-aspect-ratio: 11/10) and (max-height: 460px) {
   .compare {
     gap: 0;
-    padding: 0.4rem 1.4rem;
   }
   .compare .crow:not(.cap) {
     min-height: 3.5rem;
@@ -636,7 +614,7 @@
 .shake {
   animation: shake 0.3s;
 }
-.pop {
+.pop:not(.verdict) {
   animation: pop 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .bump {
@@ -647,9 +625,10 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .shake,
-  .pop,
+  .pop:not(.verdict),
   .bump,
-  .rise {
+  .rise,
+  .stamped .medal {
     animation: none;
   }
   .btn,
@@ -659,7 +638,7 @@
     transition: none;
   }
   .shake {
-    outline: 0.3rem solid var(--ng);
+    outline: 0.3rem solid var(--cream);
   }
 }
 
@@ -672,8 +651,44 @@
   .screen {
     gap: 1rem;
   }
+  .mid {
+    max-height: 20rem;
+  }
   .wallet {
-    min-height: 22.8rem;
+    min-height: 23.4rem;
+  }
+  .stamped {
+    --hole: 8.3rem;
+  }
+}
+
+/* ---- 幅のあるたて長（タブレット）: 山を低く、おわりの硬貨を少し小さく ---- */
+@media (min-aspect-ratio: 5/8) and (max-aspect-ratio: 11/10) {
+  :root {
+    --stack-h: 6.4rem;
+    --bstack-h: 4.2rem;
+  }
+  .wallet {
+    min-height: 20.4rem;
+  }
+  .lesson .mid {
+    flex-basis: 16.4rem;
+  }
+  .compare {
+    gap: 0.2rem;
+    justify-content: flex-start;
+  }
+  .compare .crow:not(.cap) {
+    min-height: 3.6rem;
+  }
+  .lesson .wallet {
+    --stack-h: 5rem;
+    min-height: 18.8rem;
+  }
+  .spread {
+    height: 25rem;
+    transform: scale(0.82);
+    transform-origin: 0 0;
   }
 }
 
@@ -711,9 +726,40 @@
     --stack-h: 9.4rem;
     --bstack-h: 5.6rem;
   }
+  .stamped {
+    --hole: 8.3rem;
+  }
   .screen.final {
-    max-width: 40rem;
-    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 37rem 1fr;
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: 3rem;
+    row-gap: 0.8rem;
+  }
+  .final .spread {
+    grid-row: 1 / 5;
+    align-self: center;
+  }
+  .final h2 {
+    align-self: end;
+    font-size: 2.8rem;
+  }
+  .final .menu {
+    align-self: start;
+  }
+  .sheet-card {
+    max-width: 66rem;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.6rem 4rem;
+    align-items: center;
+  }
+  .sheet-card h2 {
+    grid-column: 1 / 3;
+  }
+  .sheet-card .btn {
+    grid-column: 1 / 3;
+    max-width: 34rem;
+    justify-self: center;
   }
   /* 財布: お札と硬貨をまんなかに寄せる */
   .play .wallet .head {
@@ -736,7 +782,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 0.2rem;
-  font-size: 1.3rem;
+  font-size: 1.35rem;
   line-height: 1.2;
 }
 .prog .kp-row {

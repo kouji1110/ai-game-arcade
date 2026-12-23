@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { Hono } from 'hono';
 import { describe, expect, it } from 'vitest';
 import { createApi } from '../server/api.ts';
@@ -47,9 +48,17 @@ describe('parseNote', () => {
   it('needs a known page and a browser id', () => {
     expect(parseNote({ page: 'log', body: 'よい', writer }, pages)).toEqual({ page: 'log', body: 'よい', writer });
     expect(parseNote({ page: 'nope', body: 'よい', writer }, pages)).toBeUndefined();
+    expect(parseNote({ page: 'stories-otsuresama', body: 'よい', writer }, pages)?.page).toBe('stories-otsuresama');
+    expect(parseNote({ page: `stories-${'a'.repeat(80)}`, body: 'よい', writer }, pages)).toBeUndefined();
     expect(parseNote({ page: 'log', body: 'よい', writer: 'x' }, pages)).toBeUndefined();
     expect(parseNote(null, pages)).toBeUndefined();
   });
+});
+
+it('takes a note from every room of the site', () => {
+  const rooms = readdirSync('src/pages').filter((f) => !/\.ts$|^404/.test(f)).map((f) => f.replace(/\.astro$/, '').replace('index', 'home'));
+  expect(rooms.length).toBeGreaterThan(18);
+  expect(rooms.filter((page) => !parseNote({ page, body: 'よい', writer }, pages))).toEqual([]);
 });
 
 describe('/api/notes', () => {
