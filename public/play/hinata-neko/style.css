@@ -680,7 +680,11 @@ body { word-break: auto-phrase; --ph: 1; }
 }
 /* 最初の盤では、言葉を盤のすぐ下に、大きく */
 #app[data-first='true'] .boardwrap {
-  align-items: end;
+  flex: none;
+  height: min(100vw, 58vh);
+}
+#app[data-first='true'] .actions {
+  margin-top: auto;
 }
 #app[data-first='true'] .info {
   font-size: 18px;

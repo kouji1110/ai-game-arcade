@@ -426,11 +426,23 @@ function update() {
   renderInfo(cats, bad);
   if (ok && !cur.solved) solve();
 }
+/** ぶつかっている2匹の、わけを1つだけ言う。 */
+function whyBad(cats) {
+  const n = cur.p.n;
+  for (const [say, hit] of [
+    ['同じ色のひなたに、2匹います', (a, b) => cur.p.regions[a] === cur.p.regions[b]],
+    ['同じ横の列に、2匹います', (a, b) => ((a / n) | 0) === ((b / n) | 0)],
+    ['同じ縦の列に、2匹います', (a, b) => a % n === b % n],
+    ['となりあっています。ななめも、だめ', (a, b) => Math.abs(((a / n) | 0) - ((b / n) | 0)) <= 1 && Math.abs((a % n) - (b % n)) <= 1],
+  ])
+    if (cats.some((a, i) => cats.some((b, k) => k > i && hit(a, b)))) return say;
+  return '';
+}
 function renderInfo(cats, bad) {
   const info = $('info');
   if (cur.solved) info.textContent = 'みんな、ひなたで丸くなりました';
   else if (cur.note) info.textContent = cur.note;
-  else if (bad.size) info.textContent = '同じ列かひなたに2匹いるか、となりあっています';
+  else if (bad.size) info.textContent = whyBad(cats);
   else if (game.mode === 'first') info.textContent = lead().say;
   else if (!cats.length && cur.marks.every((m) => m === EMPTY)) info.textContent = '1回押すと ×、2回で ねこ。な\u2060ぞると × をまとめて付けられます';
   else info.textContent = '';
