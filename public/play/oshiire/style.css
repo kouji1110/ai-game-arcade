@@ -1,0 +1,66 @@
+/*
+ * 押し入れにしまう。ポスターと同じ、紺の押し入れに、たたんだふとん（朱鷺色・クリーム・青）。
+ * 見出しとボタンの字は rock.woff2（scripts/game-letters.mjs が切り出す）。絵は futon.js。
+ */
+@font-face { font-family: Rock; font-weight: 100 900; src: url(rock.woff2) format('woff2'); font-display: swap; }
+:root {
+  color-scheme: dark;
+  --bg: #111a45;
+  --navy: #22357f;
+  --deep: #0b1132;
+  --cream: #fdf1dc;
+  --coral: #ff6c54;
+  --blue: #8ea6e2;
+  --rock: Rock, 'Hiragino Maru Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --sans: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  --world: #1c2a6b;
+  --world-ink: #ffffff;
+  --world-soft: #3a4989;
+}
+html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+#game { display: block; width: 100%; height: 100%; }
+#app, .dlg, #codebox { font-family: var(--sans); line-height: 1.5; }
+#app { position: fixed; inset: 0; pointer-events: none; }
+#app #title { position: absolute; inset: 0; box-sizing: border-box; pointer-events: auto; }
+#title *, .dlg *, #codebox * { box-sizing: border-box; }
+:where(#title, .dlg, #codebox) button { background: none; padding: 0; color: inherit; font-family: inherit; border: 0; margin: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#title [hidden], .dlg[hidden] { display: none !important; }
+
+/* ---- はじめの画面（形は title.css）: ボタンは、たたんだふとん。右が折り目 ---- */
+#title .poster-btn { border-radius: 6px 26px 26px 6px; background: var(--cream); color: var(--deep); box-shadow: inset 0 -7px 0 rgba(30, 14, 70, 0.16); }
+#title .poster-btn.main { background: var(--coral); }
+#title .poster-btn b { font-family: var(--rock); font-weight: 400; font-size: 21px; }
+#title :is(.poster-link, .poster-seg, .poster-seg button) { border-radius: 6px 18px 18px 6px; }
+@media (min-aspect-ratio: 1/1) and (min-height: 461px) {
+  #title .poster-head h1 { font-size: clamp(40px, min(14.5vmin, 7.6vw), 88px); }
+}
+
+/* ---- 遊び方・番号: クリームのふとん ---- */
+.dlg, #codebox { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(11, 17, 50, 0.8); }
+#codebox { display: none; }
+#codebox.open { display: flex; }
+.dlg-card, #codebox form { width: min(410px, 100%); max-height: 100%; overflow-y: auto; touch-action: pan-y; padding: 20px 22px 24px; border-radius: 8px 34px 34px 8px; background: var(--cream); color: var(--deep); box-shadow: inset 0 -8px 0 rgba(30, 14, 70, 0.14); }
+.dlg h2, #codebox label { display: block; margin: 0; font-family: var(--rock); font-weight: 400; font-size: 27px; line-height: 1.3; }
+#howPic { display: block; width: 100%; height: auto; margin-top: 8px; }
+.how { list-style: none; margin: 6px 0 0; padding: 0; font-size: 16px; font-weight: 700; }
+.how li { padding: 8px 0; border-top: 2px dashed #c9bfae; }
+.how li:first-child { border-top: 0; }
+.dlg .btns, #codebox .row { display: grid; gap: 8px; margin-top: 10px; }
+#codebox .row { grid-template-columns: 1fr 1fr; margin-top: 14px; }
+.dlg .btns button, #codebox button { min-height: 50px; border-radius: 6px 24px 24px 6px; font-family: var(--rock); font-size: 18px; background: var(--navy); color: var(--cream); box-shadow: inset 0 -6px 0 rgba(8, 10, 40, 0.3); }
+.dlg .btns button.go, #codebox button[type='submit'] { background: var(--coral); color: var(--deep); box-shadow: inset 0 -6px 0 rgba(30, 14, 70, 0.2); }
+.dlg button:focus-visible, #codebox button:focus-visible { outline: 3px solid var(--deep); outline-offset: 2px; }
+#codebox p { margin: 6px 0 12px; font-size: 15px; font-weight: 700; }
+#codebox input { width: 100%; height: 54px; padding: 0 16px; border: 0; border-radius: 6px; background: #fff; color: var(--deep); box-shadow: inset 0 0 0 2px var(--navy); font: 400 24px/1 var(--rock); font-variant-numeric: tabular-nums; }
+#codebox input:focus { outline: 3px solid var(--coral); outline-offset: 2px; }
+#codebox .err { min-height: 1.2em; margin: 6px 0 0; }
+#codebox .err:not(:empty) { display: inline-block; padding: 4px 10px; border-radius: 6px; background: var(--coral); }
+@media (min-width: 700px) and (min-height: 700px) {
+  .dlg-card { width: 560px; padding: 30px 34px 36px; }
+  .dlg h2 { font-size: 38px; }
+  .how { font-size: 20px; }
+  .dlg .btns button { min-height: 60px; font-size: 22px; }
+}
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body { word-break: auto-phrase; --ph: 1; }
