@@ -7,7 +7,7 @@
   "aiTools": ["Claude Opus 5.5"],
   "fill": true,
   "controls": "指・マウス：おはじきをつまみ、うしろへ引いてはなす（引いた長さが強さ）\nキーボード：X・Z 玉を選ぶ／←→ 向き／↑↓ 強さ（Shift で細かく）／Space・Enter はじく\nその他：M 音のオン・オフ",
-  "thumbnail": "thumbnail.svg",
+  "thumbnail": "thumbnail.jpg",
   "ogImage": "og.png",
   "aspectRatio": "3:4",
   "draft": false

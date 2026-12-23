@@ -35,7 +35,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:kotei-yukigassen', min: 12, feel: 'think', say: { hitori: '投げる前に、どこが危ないかを読む雪合戦です。', futari: '1人が作戦、1人が操作。作戦の人は、画面にさわれません。' } },
   { ref: 'game:sekken-suberi', min: 6, feel: 'think', say: { hitori: 'すべりだした石けんは、何かに当たるまで止まりません。' } },
   { ref: 'game:jubako-zume', min: 5, feel: 'think', say: { hitori: 'おせちの札を、縦と横の役がそろうようにつめます。' } },
-  { ref: 'game:yofuke-oden', min: 10, feel: 'think', say: { hitori: '注文を見ながら、大根を先に煮るかどうか考えます。' } },
+  { ref: 'game:yofuke-oden', min: 10, feel: 'think', say: { hitori: '出した具で、常連の思い出す話が変わります。1晩で6つまで。' } },
   { ref: 'game:kaiyaku', min: 10, feel: 'think', say: { hitori: '解約ボタンをさがすゲーム。980円を取りもどします。', futari: '1人が押して、1人が横から止めます。', minna: '大きい画面で。「そこじゃない」と言う係が多いほど楽しめます。' } },
   // ---- ことばで遊ぶもの
   { ref: 'game:mannaka-no-ji', min: 4, feel: 'word', say: { hitori: 'まんなかに1字入れて、熟語を4つ作ります。', futari: '先に声に出したほうが、押せます。', minna: 'いちばん先に声に出した人に、1点。5問で勝負です。' } },

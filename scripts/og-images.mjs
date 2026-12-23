@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 // Usage: node scripts/og-images.mjs [slug ...]
-// Renders each game's SVG thumbnail to a 1200x630 og.png (1.91:1, the large link-card size; link previews ignore SVG)
+// Renders each game's thumbnail to a 1200x630 og.png (1.91:1, the large link-card size; link previews ignore SVG)
 // and sets "ogImage": "og.png" in its game.json. Needs Playwright with Chromium.
 // The picture sits on top; a band below carries the game's title and its first sentence, so a card pasted into
 // a chat says what it is even when the preview shows no text.
-// Without slugs, only games that have an SVG thumbnail but no ogImage are processed.
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+// Without slugs, only games that have a thumbnail but no ogImage are processed.
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { posterShot } from './lib/poster-shot.mjs';
 
 // Playwright is not a project dependency; use the one installed on the machine.
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -28,8 +29,16 @@ try {
   for (const slug of slugs) {
     const jsonPath = join(playDir, slug, 'game.json');
     const game = JSON.parse(readFileSync(jsonPath, 'utf8'));
-    if (!game.thumbnail?.endsWith('.svg') || (game.ogImage && !requested.length)) continue;
-    const svg = readFileSync(join(playDir, slug, game.thumbnail), 'utf8');
+    if (!game.thumbnail || (game.ogImage && !requested.length)) continue;
+    const file = join(playDir, slug, game.thumbnail);
+    // A raster picture is wrapped in an SVG so that both kinds go through the same page.
+    const wrap = (w, h, type, bytes) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><image width="${w}" height="${h}" href="data:image/${type};base64,${bytes.toString('base64')}"/></svg>`;
+    // A game that opens on a poster is photographed again in the band's own shape, so its colour fills the whole width.
+    const svg = game.thumbnail.endsWith('.svg')
+      ? readFileSync(file, 'utf8')
+      : existsSync(join(playDir, slug, 'title.css'))
+        ? wrap(1200, 482, 'jpeg', await posterShot(browser, join(playDir, slug), 1200, 482))
+        : wrap(1280, 800, game.thumbnail.endsWith('.png') ? 'png' : 'jpeg', readFileSync(file));
     await page.setContent(`<!doctype html><meta charset="utf-8">
       <style>
         html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#ffffff;

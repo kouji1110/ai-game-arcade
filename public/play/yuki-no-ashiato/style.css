@@ -120,3 +120,11 @@ h1 { margin: 0; font-size: clamp(38px, 12.4vmin, 68px); line-height: 1.08; font-
 @media (prefers-reduced-motion: no-preference) {
   .card { transition: transform 0.16s ease-out; }
 }
+
+/* スマホを横にしたとき: 題名は左、ボタンは右。雪の庭を画面の幅いっぱいに使う */
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+  #app[data-screen='title'] { max-width: none; }
+  #title::before { height: 62%; }
+  .title-in { display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(300px, 46%); column-gap: 24px; padding: 18px 24px; }
+  .title-in .menu { grid-area: 1 / 2 / 3 / 3; align-self: center; margin: 0; }
+}

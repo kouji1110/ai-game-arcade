@@ -6,7 +6,7 @@
   "publishedAt": "2026-12-19T15:23:00+09:00",
   "aiTools": ["Claude Opus 5.5"],
   "controls": "指・マウス：＋−のボタンか、下の目もりを押す・なぞって%を決め、「この%で放送する」。次の朝の答えを見たら「次の夕方へ」\nキーボード：←→（↑↓）で10%ずつ／数字キー 0〜9 で 0〜90%／Home 0%・End 100%／Enter 放送する・次へ",
-  "thumbnail": "thumbnail.svg",
+  "thumbnail": "thumbnail.jpg",
   "ogImage": "og.png",
   "aspectRatio": "9:16",
   "fill": true,

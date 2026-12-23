@@ -21,10 +21,69 @@
         height: 100%;
         touch-action: none;
       }
+      #app {
+        --world: #5a211c;
+        --world-ink: #fff3dc;
+        --world-soft: #7b352c;
+      }
+      #app #goBook {
+        background: #fff3dc;
+      }
     </style>
+    <link rel="stylesheet" href="poster.css" />
+    <link rel="stylesheet" href="title.css" />
+    <link rel="stylesheet" href="jouren.css" />
   </head>
   <body>
     <canvas id="game"></canvas>
+    <div id="app" data-screen="title">
+      <section class="screen poster" id="title" aria-label="タイトル">
+        <div class="poster-head">
+          <h1>夜更けの<br />おでん</h1>
+          <p>煮えごろを、お客へ。<br />常連は、出した具で話が変わる。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true"><svg id="art" viewBox="0 -28 390 358" preserveAspectRatio="xMidYMax meet"></svg></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="goPlay"><b>はじめる</b><span id="goSub"></span></button>
+          <button class="poster-btn" id="goBook"><b>常連帳</b><span id="goBookSub"></span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goHelp">遊び方</button>
+            <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
+          </div>
+        </div>
+      </section>
+      <div id="rules" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+        <div class="rules-card">
+          <h2 id="rulesTitle">遊び方</h2>
+          <ol>
+            <li>具の札をタップして、鍋の空きに入れる</li>
+            <li>「30分すすめる」で煮える。煮えた具をタップすると、お客の皿へ</li>
+            <li>「いちばん」のときに出すと、代金が倍</li>
+            <li>「おまかせ」の常連には、好きな具を2つ。「いちばん」なら、話を最後まで聞ける</li>
+          </ol>
+          <p>待たせすぎて、ちょうちんが3つ消えたら店じまい。札の長押しで捨てる。</p>
+          <button class="rules-go" id="rulesGo">とじる</button>
+        </div>
+      </div>
+      <div id="talk" hidden role="dialog" aria-modal="true" aria-label="常連の話">
+        <div class="talk-card">
+          <div class="talk-who" id="talkWho"></div>
+          <img class="talk-food" id="talkFood" alt="" />
+          <div class="talk-text" id="talkText" aria-live="polite"></div>
+          <button class="big-btn" id="talkGo">つづける</button>
+        </div>
+      </div>
+      <div id="book" hidden role="dialog" aria-modal="true" aria-labelledby="bookTitle">
+        <div class="book-head"><h2 id="bookTitle">常連帳</h2><span id="bookCount"></span></div>
+        <div class="book-grid" id="bookGrid"></div>
+        <div class="book-text" id="bookText" aria-live="polite"></div>
+        <button class="big-btn" id="bookClose">とじる</button>
+      </div>
+    </div>
+    <script src="jouren.js"></script>
+    <script src="faces.js"></script>
+    <script src="poster.js"></script>
+    <script src="jouren-ui.js"></script>
     <script>
       'use strict';
 
@@ -45,13 +104,6 @@
       const HAND_MAX = 5;
       // chance that a customer walks in at the start of turn index t (0-based)
       const ARRIVE = [1, 0.55, 0.55, 0.6, 0.65, 0.7, 0.8, 0.85, 0.9, 0.9, 0.85, 0.75, 0.6, 0.4, 0.15, 0];
-      const REGULARS = [
-        { name: 'ヤマさん', fav: 'daikon', line: '大根、よく染みてるかい' },
-        { name: 'おトキ婆', fav: 'tamago', line: 'たまごが無いと始まらないよ' },
-        { name: '運転手の源', fav: 'hanpen', line: 'はんぺん、ふわっとな' },
-        { name: 'ミエ子', fav: 'atsuage', line: '今夜も厚揚げで締めるわ' },
-      ];
-
       function mulberry32(a) {
         return function () {
           a |= 0;
@@ -80,7 +132,10 @@
       function isPeak(p) {
         return !!p && p.sim === ING[p.k].peak;
       }
+      // 常連は「おまかせ」で2つ。同じ具は2度受けとらない
+      const OMAKASE = 2;
       function needsOf(c) {
+        if (c.regular) return Array(OMAKASE - c.plated.length).fill('any');
         const rem = c.order.slice();
         for (const p of c.plated) {
           const i = rem.indexOf(p.k);
@@ -91,9 +146,11 @@
       function clockMinutes(turn) {
         return 18 * 60 + 30 * turn;
       }
-      function newState(rng) {
+      function newState(rng, plan) {
         const s = {
           rng,
+          plan: (plan || []).slice(), // 今夜くる常連 [{turn, id}]
+          heard: 0,
           turn: 0,
           pot: Array(9).fill(null),
           hand: [],
@@ -112,7 +169,7 @@
       }
       function supplyWeights(s) {
         const demand = new Set();
-        for (const c of s.seats) if (c) for (const k of needsOf(c)) demand.add(k);
+        for (const c of s.seats) if (c) for (const k of c.regular ? c.wish : needsOf(c)) demand.add(k); // 常連は、まだ聞いていない話の具
         return KINDS.map((k) => {
           const inPot = s.pot.filter((p) => p && p.k === k && !isBroken(p)).length;
           const inHand = s.hand.filter((h) => h === k).length;
@@ -136,31 +193,26 @@
         const t = s.turn;
         const r = s.rng();
         const probs = t < 5 ? [0.55, 0.4, 0.05] : t < 8 ? [0.25, 0.5, 0.25] : [0.15, 0.45, 0.4];
-        let size = r < probs[0] ? 1 : r < probs[0] + probs[1] ? 2 : 3;
-        const anyRegular = s.seats.some((c) => c && c.regular);
-        let regular = null;
-        if (!anyRegular && t >= 1 && s.rng() < 0.16) regular = REGULARS[Math.floor(s.rng() * REGULARS.length)];
+        const size = r < probs[0] ? 1 : r < probs[0] + probs[1] ? 2 : 3;
         const order = [];
-        if (regular) {
-          order.push(regular.fav);
-          if (size < 2 && s.rng() < 0.5) size = 2;
-        }
         while (order.length < size) {
           const k = KINDS[Math.floor(s.rng() * KINDS.length)];
           if (!order.includes(k)) order.push(k);
         }
         const pr = s.rng();
-        let patience = size === 1 ? (pr < 0.5 ? 5 : 4) : size === 2 ? (pr < 0.5 ? 6 : 5) : pr < 0.5 ? 7 : 6;
-        if (regular) patience += 1;
+        const patience = size === 1 ? (pr < 0.5 ? 5 : 4) : size === 2 ? (pr < 0.5 ? 6 : 5) : pr < 0.5 ? 7 : 6;
         return {
           id: s.nextId++,
           order,
           plated: [],
           patience,
           maxPat: patience,
-          regular,
+          regular: null,
           look: { shade: Math.floor(s.rng() * 4), hat: Math.floor(s.rng() * 3), size: 0.92 + s.rng() * 0.16 },
         };
+      }
+      function makeRegular(s, { id, wish }) {
+        return { id: s.nextId++, order: ['any', 'any'], plated: [], patience: 9, maxPat: 9, regular: id, wish: wish || [], look: { shade: 0, hat: 0, size: 1 } };
       }
       function spawn(s, force) {
         const empty = [];
@@ -168,12 +220,13 @@
           if (!c) empty.push(i);
         });
         if (!empty.length) return null;
+        const due = s.plan.length && s.turn >= s.plan[0].turn;
         const noOne = s.seats.every((c) => !c);
         let p = ARRIVE[Math.min(s.turn, TURNS - 1)];
         if (noOne && p > 0) p = Math.max(p, 0.85);
-        if (!force && s.rng() >= p) return null;
+        if (!force && !due && s.rng() >= p) return null;
         const seat = empty[Math.floor(s.rng() * empty.length)];
-        const c = makeCustomer(s);
+        const c = due ? makeRegular(s, s.plan.shift()) : makeCustomer(s);
         s.seats[seat] = c;
         return { seat, cust: c };
       }
@@ -194,11 +247,13 @@
         return true;
       }
       function pickSeat(s, k, pref) {
-        const wants = (c) => c && needsOf(c).includes(k);
+        const wants = (c) => c && (c.regular ? needsOf(c).length > 0 && !c.plated.some((p) => p.k === k) : needsOf(c).includes(k));
         if (pref != null && wants(s.seats[pref])) return pref;
         let best = -1;
         s.seats.forEach((c, i) => {
-          if (wants(c) && (best < 0 || c.patience < s.seats[best].patience)) best = i;
+          // 注文のあるお客が先。常連のおまかせは、そのあと
+          const key = c ? c.patience + (c.regular ? 100 : 0) : 0;
+          if (wants(c) && (best < 0 || key < s.seats[best].patience + (s.seats[best].regular ? 100 : 0))) best = i;
         });
         return best;
       }
@@ -217,7 +272,6 @@
         if (needsOf(c).length === 0) {
           let sum = 0;
           for (const it of c.plated) sum += ING[it.k].price * (it.peak ? 2 : 1);
-          sum = Math.round((sum * (c.regular ? 1.5 : 1)) / 10) * 10;
           s.yen += sum;
           s.served++;
           s.seats[seat] = null;
@@ -234,7 +288,7 @@
           c.patience--;
           if (c.patience <= 0) {
             s.seats[i] = null;
-            s.lanterns--;
+            if (!c.regular) s.lanterns--; // 常連は、怒らずに帰る
             events.push({ t: 'leave', seat: i, cust: c });
           }
         });
@@ -348,6 +402,9 @@
         save('arcade:record:' + SLUG, { label: `さいこう ${best.yen}円`, updatedAt: Date.now() });
       }
       publishRecord();
+      let book = Jouren.cleanBook(load(SLUG + ':book', null));
+      let nights = load(SLUG + ':nights', 0);
+      let talking = false; // 常連が話しているあいだは、鍋にさわれない
 
       let audio = null;
       function ensureAudio() {
@@ -452,7 +509,6 @@
       let steam = [];
       let drag = null; // {hi, x, y, moved}
       let walkouts = []; // 待ちきれずに帰ったお客（送る絵に使う）
-      let showHelp = false;
       let pressInfo = null;
       let shake = 0;
       let flash = 0;
@@ -466,7 +522,10 @@
       }
 
       function startGame() {
-        S = newState(Math.random);
+        S = newState(Math.random, Jouren.plan(book, Math.random, nights === 0));
+        nights = (Number(nights) || 0) + 1;
+        save(SLUG + ':nights', nights);
+        talking = false;
         selCard = -1;
         selSeat = -1;
         cursor = 4;
@@ -476,7 +535,6 @@
         ghosts = [];
         walkouts = [];
         steam = [];
-        showHelp = false;
         mode = 'play';
         modeT = now();
         newBest = false;
@@ -486,8 +544,7 @@
       function announceRegular(seat) {
         const c = seat >= 0 ? S.seats[seat] : null;
         if (!c || !c.regular) return;
-        floatText('「' + c.regular.line + '」', seatX(seat), tall ? SC.pat + 34 : SC.slip - 8, '#f0c070', 17, 2.8);
-        floatText('― ' + c.regular.name, seatX(seat), tall ? SC.pat + 70 : SC.slip + 16, '#d6b27a', 15, 2.8);
+        floatText('「' + Jouren.person(book, c.regular).hello + '」', Math.max(250, Math.min(350, seatX(seat))), SC.noren + SC.norenH / 2 - 2, '#ffe0a0', tall ? 24 : 19, 3);
       }
 
       function finishNight(reason) {
@@ -521,10 +578,10 @@
       let endRemark = '';
       function odenRemark() {
         if (S.endReason === 'lanterns') return S.served === 0 ? 'だれも食べないまま、火が落ちた' : 'ちょうちんが消えて、お客さんも帰った';
-        if (S.yen >= 4500) return 'となりの屋台が、行列を見にきた';
+        if (S.yen >= 5500) return 'となりの屋台が、行列を見にきた';
         if (S.peaks >= 4) return '常連「このだいこん、味がしみてるねえ」';
-        if (S.yen >= 3000) return 'お客さん「また明日も、やってるかい」';
-        if (S.yen >= 1500) return '大将「まあ、冷めない程度には売れたな」';
+        if (S.yen >= 3800) return 'お客さん「また明日も、やってるかい」';
+        if (S.yen >= 2000) return '大将「まあ、冷めない程度には売れたな」';
         return 'おでんだけが、ずっとあったかかった';
       }
 
@@ -567,6 +624,16 @@
           sfx.peak();
           floatText('いちばん！', to.x, to.y - 30, '#ffd37a', 26, 1.3, 0.28);
         }
+        const who = res.cust.regular;
+        if (who) {
+          const r = Jouren.hear(book, who, piece.k, res.peak);
+          if (r.level) {
+            if (r.level === 2) S.heard++;
+            save(SLUG + ':book', book);
+            talking = true;
+            setTimeout(() => ui.say(who, piece.k, r), res.peak ? 900 : 600);
+          } else floatText('「' + Jouren.person(book, who).again + '」', Math.max(200, Math.min(400, to.x)), COUNTER_Y - 126, '#ffe0a0', tall ? 24 : 19, 1.8, 0.5);
+        }
         if (res.done) {
           const sx = seatX(res.seat);
           ghosts.push({ cust: res.cust, seat: res.seat, t0: land, happy: true });
@@ -577,21 +644,22 @@
           for (let i = 0; i < 9; i++)
             coins.push({ x: sx + (Math.random() - 0.5) * 50, y: COUNTER_Y - 14, vx: (Math.random() - 0.5) * 90, vy: -120 - Math.random() * 90, t0: land });
           selSeat = selSeat === res.seat ? -1 : selSeat;
-          if (res.cust.regular) floatText('うまい！', sx, COUNTER_Y - 126, '#f0c070', 20, 1.3, 0.5);
         }
       }
       function doEndTurn() {
-        if (mode !== 'play') return;
+        if (mode !== 'play' || talking) return;
         sfx.turn();
         const ev = endTurn(S);
         flash = 1;
         for (const e of ev) {
           if (e.t === 'leave') {
             ghosts.push({ cust: e.cust, seat: e.seat, t0: now(), happy: false });
-            walkouts.push(e.cust);
-            floatText('帰ってしまった…', seatX(e.seat), COUNTER_Y - 184, '#e07a5f', 20, 1.6, 0, 'leave' + e.seat);
-            sfx.sigh();
-            shake = 0.5;
+            if (!e.cust.regular) walkouts.push(e.cust);
+            floatText(e.cust.regular ? '「また来るよ」' : '帰ってしまった…', seatX(e.seat), COUNTER_Y - 184, '#e07a5f', 20, 1.6, 0, 'leave' + e.seat);
+            if (!e.cust.regular) {
+              sfx.sigh();
+              shake = 0.5;
+            }
             if (selSeat === e.seat) selSeat = -1;
           } else if (e.t === 'arrive') {
             born[e.cust.id] = now();
@@ -648,21 +716,21 @@
         return -1;
       }
       let longTimer = null;
+      let endPress = ''; // 指をはなしてから動かす（出てきたボタンを、同じ指が押さないように）
       canvas.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         ensureAudio();
         const p = toLogical(e);
         kbd = false;
-        if (mode === 'title') {
-          if (showHelp) showHelp = false;
-          else if (inRect(p, titleLayout().help)) showHelp = true;
-          else if (now() - modeT > 0.3) startGame();
-          return;
-        }
+        if (mode === 'title') return;
         if (mode === 'end') {
-          if (now() - modeT > 1.8) startGame();
+          if (now() - modeT > 1.2) {
+            if (inRect(p, endButtons().book)) endPress = 'book';
+            else if (inRect(p, endButtons().go)) endPress = 'go';
+          }
           return;
         }
+        if (talking) return;
         if (mode !== 'play') return;
         try {
           canvas.setPointerCapture(e.pointerId);
@@ -696,7 +764,14 @@
       });
       function release(e) {
         clearTimeout(longTimer);
-        if (mode !== 'play' || !pressInfo) {
+        if (mode === 'end' && endPress) {
+          const go = endPress;
+          endPress = '';
+          if (go === 'book') setTimeout(() => ui.open(), 30);
+          else startGame();
+          return;
+        }
+        if (mode !== 'play' || talking || !pressInfo) {
           drag = null;
           return;
         }
@@ -743,21 +818,25 @@
       canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
       window.addEventListener('keydown', (e) => {
+        if (ui.key(e)) return;
+        if (mode === 'title' && poster.key(e)) return;
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
         if (e.repeat) return;
         ensureAudio();
         if (e.code === 'KeyM') return toggleMute();
         if (mode === 'title') {
-          if (e.code === 'KeyH') showHelp = !showHelp;
-          else if (e.code === 'Escape') showHelp = false;
-          else if ((e.code === 'Enter' || e.code === 'Space') && showHelp) showHelp = false;
-          else if ((e.code === 'Enter' || e.code === 'Space') && now() - modeT > 0.2) startGame();
+          if (e.code === 'KeyB') ui.open();
+          else if (e.code === 'Enter' || e.code === 'Space') poster.play();
           return;
         }
         if (mode === 'end') {
-          if ((e.code === 'Enter' || e.code === 'Space') && now() - modeT > 1.8) startGame();
+          if (now() - modeT < 1.2) return;
+          if (e.code === 'Enter' || e.code === 'Space') startGame();
+          else if (e.code === 'KeyB') ui.open();
+          else if (e.code === 'Escape') mode = 'title';
           return;
         }
+        if (talking) return;
         if (mode !== 'play') return;
         kbd = true;
         const dig = /^Digit([1-5])$/.exec(e.code);
@@ -1094,6 +1173,12 @@
         ctx.globalAlpha = alpha;
         ctx.translate(x + lean, COUNTER_Y);
         ctx.scale(SC.person, SC.person);
+        if (c.regular) {
+          const im = JourenFaces.images[c.regular];
+          if (im.complete && im.naturalWidth) ctx.drawImage(im, -45, -92 + bob, 90, 97.5);
+          ctx.restore();
+          return;
+        }
         const s = L.size;
         // body
         ctx.fillStyle = col;
@@ -1111,7 +1196,7 @@
         if (L.hat === 1) {
           ctx.beginPath();
           ctx.arc(0, -68 + bob, 19.5 * s, Math.PI, 0);
-          ctx.fillStyle = c.regular ? '#6a2a24' : '#3a3f58';
+          ctx.fillStyle = '#3a3f58';
           ctx.fill();
         } else if (L.hat === 2) {
           ctx.fillStyle = '#d9d2c0';
@@ -1126,11 +1211,25 @@
         ctx.restore();
       }
 
+      // おまかせの札: 6つの具。もう全部聞いた話の具は、うすくなる
+      function drawOmakase(c, x, y, w, h, alpha) {
+        const left = needsOf(c).length;
+        text('おまかせ ' + left + 'つ', x + w / 2, y + h * 0.27, tall ? 22 : 15, '#0f1014');
+        const st = (w - 14) / 6;
+        Jouren.KINDS.forEach((k, j) => {
+          const ix = x + 7 + st / 2 + j * st;
+          const iy = y + h * 0.7;
+          const lv = c.plated.some((p) => p.k === k) ? 2 : book[c.regular][k] || 0;
+          ctx.globalAlpha = alpha * (lv === 2 ? 0.22 : 1);
+          drawIng(k, ix, iy, tall ? 11 : 9, 0.2, false);
+        });
+        ctx.globalAlpha = alpha;
+      }
       function drawOrderSlip(c, i, tm, alpha) {
         const cx = seatX(i);
         const n = c.order.length;
         const step = SC.step;
-        const w = n * step + 14;
+        const w = c.regular ? (tall ? 192 : 168) : n * step + 14;
         const x = cx - w / 2;
         const y = SC.slip;
         const h = SC.slipH;
@@ -1148,7 +1247,8 @@
         ctx.lineWidth = c.regular ? 2 : 1;
         ctx.stroke();
         const rem = needsOf(c);
-        c.order.forEach((k, j) => {
+        if (c.regular) drawOmakase(c, x, y, w, h, alpha);
+        else c.order.forEach((k, j) => {
           const ix = x + 7 + step / 2 + j * step;
           const done = !rem.includes(k);
           ctx.globalAlpha = alpha * (done ? 0.3 : 1);
@@ -1164,18 +1264,6 @@
             ctx.stroke();
           }
         });
-        if (c.regular) {
-          ctx.fillStyle = '#b8372b';
-          if (tall) {
-            rr(x - 4, y - 14, 56, 28, 4);
-            ctx.fill();
-            text('常連', x + 24, y + 1, 22, '#f6e8d0');
-          } else {
-            rr(x - 4, y - 8, 36, 17, 2);
-            ctx.fill();
-            text('常連', x + 14, y + 1, 13, '#f6e8d0');
-          }
-        }
         // patience lanterns
         const dots = c.maxPat;
         const sp = tall ? 21 : 15;
@@ -1540,7 +1628,7 @@
       function guideStep() {
         if (!S || S.served > 0 || S.turn >= 8) return null;
         const wants = [];
-        S.seats.forEach((c, i) => { if (c) for (const k of needsOf(c)) wants.push(k); });
+        S.seats.forEach((c, i) => { if (c && !c.regular) for (const k of needsOf(c)) wants.push(k); });
         const servable = S.pot.findIndex((p) => p && isReady(p) && wants.includes(p.k));
         if (servable >= 0) return { msg: 'ちょうどよく煮えた。具をタップしてお客に出す', cell: servable };
         const cooking = S.pot.findIndex((p) => p && !isBroken(p) && wants.includes(p.k));
@@ -1572,7 +1660,7 @@
       }
 
       function drawSteam(tm, dt) {
-        const box = mode === 'title' ? titleLayout().pot : { x: GX, y: GY, w: CELL * 3 };
+        const box = { x: GX, y: GY, w: CELL * 3 };
         if (steam.length < 34 && Math.random() < 0.5) {
           steam.push({ x: box.x + Math.random() * box.w, y: box.y + Math.random() * 40, vx: (Math.random() - 0.5) * 8, vy: -(18 + Math.random() * 20), r: 8 + Math.random() * 10, life: 0, max: 2.2 + Math.random() * 1.6 });
         }
@@ -1702,104 +1790,19 @@
           drawIng(p.k, x + pad + cw * (i % 3) + cw / 2, y + pad + ch * Math.floor(i / 3) + ch / 2 + bob, r, Math.min(1, p.sim / (ING[p.k].max + 1)), broken);
         });
       }
-      const TITLE_ITEMS = [
-        { k: 'daikon', sim: 5 }, { k: 'chikuwa', sim: 2 }, { k: 'tamago', sim: 5 },
-        { k: 'konnyaku', sim: 4 }, { k: 'daikon', sim: 2 }, { k: 'hanpen', sim: 1 },
-        { k: 'atsuage', sim: 3 }, { k: 'tamago', sim: 2 }, { k: 'chikuwa', sim: 3 },
-      ];
-      function titleLayout() {
-        const btn = { x: 90, y: H - (tall ? 210 : 166), w: 420, h: tall ? 100 : 76 };
-        const help = { x: 180, y: btn.y + btn.h + 14, w: 240, h: tall ? 76 : 60 };
-        const roof = tall ? Math.max(204, H * 0.2) : 176;
-        const potY = roof + (tall ? 150 : 112);
-        const counter = btn.y - (tall ? 92 : 62);
-        const potH = Math.min(tall ? 470 : 280, counter - potY + 20);
-        const potW = tall ? 456 : 380;
-        return { btn, help, roof, counter, pot: { x: 300 - potW / 2, y: counter + 20 - potH, w: potW, h: potH } };
-      }
-      function drawBigLantern(x, y, k, tm) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.scale(k, k);
-        drawLantern(0, 0, true, tm);
-        ctx.restore();
-      }
-      // 屋台: 屋根、のれん、柱、ちょうちん、台
-      function drawStall(L, tm) {
-        const top = L.roof;
-        ctx.fillStyle = '#2a1b10';
-        ctx.fillRect(26, top, 18, H - top);
-        ctx.fillRect(556, top, 18, H - top);
-        ctx.fillStyle = '#4a3020';
-        ctx.beginPath();
-        ctx.moveTo(-10, top + 14);
-        ctx.lineTo(48, top - 40);
-        ctx.lineTo(552, top - 40);
-        ctx.lineTo(610, top + 14);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#6b4528';
-        ctx.fillRect(0, top + 8, W, 14);
-        const nh = tall ? 92 : 70;
-        ['お', 'で', 'ん'].forEach((c, i) => {
-          const x = 50 + i * 168;
-          const sway = Math.sin(tm * 1.1 + i * 1.7) * 3;
-          ctx.fillStyle = '#2c3a6a';
-          ctx.beginPath();
-          ctx.moveTo(x, top + 22);
-          ctx.lineTo(x + 164, top + 22);
-          ctx.lineTo(x + 164 + sway, top + 22 + nh);
-          ctx.lineTo(x + sway, top + 22 + nh);
-          ctx.closePath();
-          ctx.fill();
-          text(c, x + 82 + sway / 2, top + 24 + nh / 2, tall ? 58 : 44, '#f1e9d6');
-        });
-        drawCounter(L.counter, H - L.counter);
-      }
-      function drawTitle(tm, dt) {
-        const L = titleLayout();
-        drawBackground(tm);
-        text('夜更けのおでん', 300, tall ? 62 : 46, tall ? 60 : 46, '#f6e3b4');
-        text('具を鍋で煮て、煮えごろをお客へ。', 300, tall ? 118 : 92, tall ? 26 : 19, '#e6d5b4', 'center', 'normal');
-        text('ちょうちんが3つ消えたら店じまい。', 300, tall ? 152 : 118, tall ? 26 : 19, '#e6d5b4', 'center', 'normal');
-        drawStall(L, tm);
-        drawStillPot(L.pot.x, L.pot.y, L.pot.w, L.pot.h, TITLE_ITEMS, tm);
-        drawSteam(tm, dt);
-        drawBigLantern(46, L.roof + (tall ? 150 : 128), tall ? 2.4 : 2.2, tm);
-        drawBigLantern(554, L.roof + (tall ? 150 : 128), tall ? 2.4 : 2.2, tm);
-        if (best.yen) text('さいこう ' + best.yen + '円', 300, L.btn.y - (tall ? 34 : 24), tall ? 28 : 19, '#ffe0a0');
-        pill(L.btn.x, L.btn.y, L.btn.w, L.btn.h, '#ffe14d', 'はじめる', tall ? 42 : 30, '#0f1014');
-        pill(L.help.x, L.help.y, L.help.w, L.help.h, 'rgba(16,10,8,0.82)', '遊び方', tall ? 28 : 21, '#f6e3b4');
-        if (!touch) text('Enter ではじめる　H 遊び方　M 音', 300, H - 10, 14, '#e6d5b4', 'center', 'normal');
-        if (showHelp) drawHelp();
-      }
-      function drawHelp() {
-        const u = UI();
-        ctx.fillStyle = 'rgba(8,5,12,0.7)';
-        ctx.fillRect(0, 0, W, H);
-        const y = H / 2 - 230;
-        ctx.fillStyle = u.card;
-        rr(20, y, 560, 460, 32);
-        ctx.fill();
-        text('遊び方', 300, y + 52, 34, u.ink);
-        const lines = [
-          '具の札をタップして、鍋の空きに入れる',
-          '「30分すすめる」で煮える',
-          '煮えた具をタップすると、お客の皿へ',
-          '「いちばん」で出すと、代金が倍',
-          '札の長押しで、捨てる',
-          '夜中の2時で店じまい',
-        ];
-        lines.forEach((l, i) => text(l, 300, y + 118 + i * 40, 23, u.ink, 'center', 'normal'));
-        pill(160, y + 360, 280, 76, u.btn, 'とじる', 28, u.onBtn);
-      }
       function rankOf(y) {
-        if (y < 1500) return 'ひまな夜';
-        if (y < 3000) return 'まずまずの夜';
-        if (y < 4500) return 'にぎわった夜';
+        if (y < 2000) return 'ひまな夜';
+        if (y < 3800) return 'まずまずの夜';
+        if (y < 5500) return 'にぎわった夜';
         return '行列のできる屋台';
       }
+      function endButtons() {
+        return tall
+          ? { book: { x: 40, y: H - 146, w: 196, h: 104 }, go: { x: 248, y: H - 146, w: 312, h: 104 } }
+          : { book: { x: 80, y: 612, w: 170, h: 68 }, go: { x: 262, y: 612, w: 258, h: 68 } };
+      }
       function drawEnd(tm) {
+        const eb = endButtons();
         sceneBackdrop(tm);
         const u = UI();
         const x = tall ? 16 : 40;
@@ -1810,11 +1813,11 @@
         rr(x, y, w, h, 40);
         ctx.fill();
         const head = S.endReason === 'lanterns' ? 'ちょうちんが消えた夜' : '店じまい';
-        const ready = now() - modeT > 0.9;
+        const ready = now() - modeT > 1.2;
         const rows = [
           ['お客さん', S.served + ' 人'],
           ['いちばん', S.peaks + ' 品'],
-          ['ちょうちん', S.lanterns + ' / 3'],
+          ['聞いた話', S.heard + ' つ'],
         ];
         const yenPill = (cy, size, ph) => {
           ctx.font = `800 ${size}px ${FONT}`;
@@ -1844,7 +1847,8 @@
             const pw = Math.min(440, ph * 1.4);
             drawStillPot(300 - pw / 2, y + 386 + (space - ph) / 2, pw, ph, S.pot);
           }
-          pill(60, by, 480, 104, ready ? u.btn : u.soft, 'もう一晩', 40, ready ? u.onBtn : u.sub);
+          pill(eb.book.x, eb.book.y, eb.book.w, eb.book.h, u.soft, '常連帳', 30, u.onSoft);
+          pill(eb.go.x, eb.go.y, eb.go.w, eb.go.h, ready ? u.btn : u.soft, 'もう一晩', 38, ready ? u.onBtn : u.sub);
           return;
         }
         text(head, 300, y + 50, 28, u.ink);
@@ -1861,8 +1865,9 @@
           ctx.fillStyle = u.rule;
           ctx.fillRect(x + 48, ry + 22, w - 96, 2);
         });
-        pill(110, y + h - 118, 380, 68, ready ? u.btn : u.soft, 'もう一晩', 26, ready ? u.onBtn : u.sub);
-        if (!touch) text('Enter でもう一晩', 300, y + h - 28, 15, u.sub, 'center', 'normal');
+        pill(eb.book.x, eb.book.y, eb.book.w, eb.book.h, u.soft, '常連帳', 24, u.onSoft);
+        pill(eb.go.x, eb.go.y, eb.go.w, eb.go.h, ready ? u.btn : u.soft, 'もう一晩', 26, ready ? u.onBtn : u.sub);
+        if (!touch) text('Enter でもう一晩　B 常連帳　Esc はじめの画面', 300, y + h - 28, 15, u.sub, 'center', 'normal');
       }
 
       // ---- 送る絵: 閉店のときの鍋、残ったお客、帰ったお客、ちょうちん、売上 ----
@@ -1973,7 +1978,7 @@
         }
         ctx.lineCap = 'butt';
         if (!S.pot.some(Boolean)) bubble('すっからかん', 640, 530);
-        waiting.forEach((c, i) => bubble(ING[needsOf(c)[0]].name + '、まだ？', spots[i], 320 + i * 30));
+        waiting.forEach((c, i) => bubble(c.regular ? 'おまかせ、まだ？' : ING[needsOf(c)[0]].name + '、まだ？', spots[i], 320 + i * 30));
       }
 
       // ============================================================
@@ -1992,8 +1997,8 @@
         ctx.beginPath();
         ctx.rect(0, 0, W, H);
         ctx.clip();
-        if (mode === 'title') drawTitle(tm, dt);
-        else {
+        poster.sync(mode === 'title', muted);
+        if (mode !== 'title') {
           if (shake > 0) {
             shake = Math.max(0, shake - dt);
             ctx.translate((Math.random() - 0.5) * 6 * shake, (Math.random() - 0.5) * 4 * shake);
@@ -2034,6 +2039,40 @@
         ctx.restore();
         requestAnimationFrame(frame);
       }
+      document.getElementById('art').innerHTML = JourenFaces.poster();
+      const icons = {};
+      for (const k of KINDS) {
+        const cv = document.createElement('canvas');
+        cv.width = cv.height = 96;
+        const keep = ctx;
+        ctx = cv.getContext('2d');
+        drawIng(k, 48, 48, 34, 0.35, false);
+        ctx = keep;
+        icons[k] = cv.toDataURL();
+      }
+      const ui = jourenUI({
+        icon: (k) => icons[k],
+        name: (k) => ING[k].name,
+        book: () => book,
+        onTalkEnd() {
+          talking = false;
+        },
+      });
+      document.getElementById('goBook').addEventListener('click', () => ui.open());
+      const poster = posterScreen({
+        slug: SLUG,
+        start() {
+          ensureAudio();
+          startGame();
+        },
+        // 「おまかせ」が入る前に遊んだ人にも、きまりを1回見せる
+        played: () => false,
+        sound: toggleMute,
+        refresh() {
+          document.getElementById('goSub').textContent = best.yen ? 'さいこう ' + best.yen + '円' : '夕方6時に開店';
+          document.getElementById('goBookSub').textContent = Jouren.total(book) + ' / ' + Jouren.ALL + 'の話';
+        },
+      });
       modeT = now();
       requestAnimationFrame(frame);
 
@@ -2045,6 +2084,10 @@
         get mode() {
           return mode;
         },
+        get talking() {
+          return talking;
+        },
+        points: () => ({ cell: (c) => [cellX(c), cellY(c)], card: (i) => [cardX(i) + CARD_W / 2, HAND_Y + CARD_H / 2], end: BTN_END, scale, offsetX, offsetY }),
       };
     </script>
   </body>

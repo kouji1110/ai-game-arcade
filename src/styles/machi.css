@@ -453,6 +453,12 @@ div.machi-dusk {
     width: 100px;
   }
 }
+/* After the rule above: on the smallest phones a 100px link reaches past the right edge. */
+@media (max-width: 350px) {
+  .machi-tile li a {
+    width: 88px;
+  }
+}
 
 .machi-link-text strong {
   text-wrap: balance;

@@ -6,7 +6,7 @@
   "publishedAt": "2026-12-17T03:00:00+09:00",
   "aiTools": ["Claude Opus 5.5", "Claude Sonnet 5.5"],
   "controls": "指・マウス：丸い分かれ目をタップ（クリック）して、流す向きを切りかえる。「もどす」「最初から」のボタンもある\nキーボード：Tab・矢印キー 分かれ目をえらぶ／Space・Enter 切りかえ／Z もどす／R 最初から",
-  "thumbnail": "thumbnail.svg",
+  "thumbnail": "thumbnail.jpg",
   "ogImage": "og.png",
   "aspectRatio": "9:16",
   "fill": true,

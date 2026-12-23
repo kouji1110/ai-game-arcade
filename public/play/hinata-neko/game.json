@@ -6,7 +6,7 @@
   "publishedAt": "2026-12-19T00:45:00+09:00",
   "aiTools": ["Claude Opus 5.5"],
   "controls": "指・マウス：マスを1回押すと ×、もう1回で ねこ、もう1回で空。押したままなぞると × をまとめて付ける（× から始めると消す）。「もどす」「最初から」「ヒント」のボタンもある\nキーボード：矢印キー マスをえらぶ／Space × → ねこ → 空／X ×／Z もどす／R 最初から／H ヒント／M 音",
-  "thumbnail": "thumbnail.svg",
+  "thumbnail": "thumbnail.jpg",
   "ogImage": "og.png",
   "aspectRatio": "9:16",
   "fill": true,

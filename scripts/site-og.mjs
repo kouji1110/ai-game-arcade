@@ -16,10 +16,10 @@ const dataUrl = (file) => {
   return `data:${type};base64,${readFileSync(join(pub, file)).toString('base64')}`;
 };
 const pictures = [
-  ['play/sekigae/thumbnail.svg', 'ゲーム'],
-  ['play/kairanban/thumbnail.svg', 'ゲーム'],
+  ['play/sekigae/thumbnail.jpg', 'ゲーム'],
+  ['play/kairanban/thumbnail.jpg', 'ゲーム'],
   ['art/danchi-monohoshi/thumbnail.jpg', 'ギャラリー'],
-  ['play/otsuri/thumbnail.svg', 'ゲーム'],
+  ['play/otsuri/thumbnail.jpg', 'ゲーム'],
 ];
 
 // PW_CHANNEL=chrome uses the Chrome already on this machine instead of Playwright's own browser.

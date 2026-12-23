@@ -271,6 +271,8 @@
 }
 
 .daily-note {
+  text-wrap: pretty;
+  word-break: auto-phrase;
   font-size: var(--fs-xs);
   line-height: 1.5;
   color: var(--muted);

@@ -6,7 +6,7 @@
   "publishedAt": "2026-12-16T03:00:00+09:00",
   "aiTools": ["Claude Opus 5.5", "Claude Sonnet 5.5"],
   "controls": "指：線をドラッグして発車の時刻をずらす（1分ずつ）。線の行の「−」「＋」でも動かせる。乗りかえの行をタップすると図で強調\nマウス：ドラッグで同じ操作\nキーボード：Tab・↑↓ 線をえらぶ／←→ 1分ずらす／Shift＋←→ 5分ずらす／Z もどす／R 最初から／H 教えて／M 音",
-  "thumbnail": "thumbnail.svg",
+  "thumbnail": "thumbnail.jpg",
   "ogImage": "og.png",
   "aspectRatio": "9:16",
   "fill": true,

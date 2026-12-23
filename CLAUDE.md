@@ -104,7 +104,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 
 1. `npm run new-game <slug>` (slug: lowercase, numbers, single hyphens, e.g. `jelly-jump`). Creates `public/play/<slug>/` from `templates/game/`.
 2. Build the game in `public/play/<slug>/index.html` (more files in that folder are fine).
-3. Fill in `public/play/<slug>/game.json` (schema: `src/lib/game-schema.ts`). Add a `thumbnail` (svg/png/jpg/webp, 16:10 works best). For an SVG thumbnail, run `node scripts/og-images.mjs <slug>` to make the raster share image `og.png` (sets `ogImage`). Set `"draft": false` when ready.
+3. Fill in `public/play/<slug>/game.json` (schema: `src/lib/game-schema.ts`). Add a `thumbnail` (svg/png/jpg/webp, 16:10 works best). For an SVG thumbnail, run `node scripts/og-images.mjs <slug>` to make the raster share image `og.png` (sets `ogImage`). A game that opens on a poster (`title.css`) gets both from its first screen instead: `node scripts/poster-thumbs.mjs <slug>`, then `node scripts/og-images.mjs <slug>`. Set `"draft": false` when ready.
 4. `npm test && npm run check && npm run build`, then play it with `npm run dev` (http://localhost:4321/games/<slug>/). Check keyboard and touch, start, game over and restart.
 5. Commit with `feat(game): add <title>` and push.
 
@@ -124,6 +124,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - **The first screen is a poster**, the same kind in every game: the game's own flat colour over the whole screen, the title huge at the top left, one or two short lines, one big picture, a yellow main button at the bottom. No white card of numbered rules, no dark veil with long text. HTML games copy `templates/title.css` unchanged (`tests/game-title.test.ts`) and set `--world`; see `public/play/hinata-neko/`. The rules come up once, before a person's first round (key `<slug>:rules`), and stay behind 「遊び方」.
 - Use `templates/game/index.html` as the starting skeleton (fixed logical resolution, input, state machine, loop).
 - Tags are lowercase slugs; Japanese labels live in `TAG_LABELS` in `src/lib/games.ts` (add new ones there).
+- 「夜更けのおでん」's regulars (`public/play/yofuke-oden/jouren.js`): six people times six foods. The same food is the same day seen by six people, so read all six together when a line changes; nobody lies, they only saw different parts, and the 町の記録 is what really happened.
 - A new daily game in `DAILY_GAMES` needs `since` = the day after it is published, so 今日の1問 does not change during a day (`tests/daily.test.ts`).
 - Vary genres across days (action, puzzle, rhythm, strategy, physics, etc.) so the catalogue stays diverse.
 
