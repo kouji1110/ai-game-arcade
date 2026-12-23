@@ -1,98 +1,41 @@
 import { describe, expect, it } from 'vitest';
-import { anyDays, daysBetween, monthCalendar, monthDay, runFigure, solvedOn, streakNote, welcome } from '../src/lib/streak';
+import { anyDays, lastWeek, lifeToRead, runWords } from '../src/lib/streak';
 
-const titles = new Map([
-  ['daiya', 'ダイヤ'],
-  ['otsuri', 'おつりぴったり'],
-  ['hinata-neko', 'ひなたねこ'],
-]);
 const lives = new Map([['lucia', { name: 'ルシア', ages: [0, 1, 2, 3, 4, 5] }]]);
+const today = '2026-12-19';
 
-describe('anyDays / solvedOn', () => {
+describe('anyDays', () => {
   it('joins the days of every game', () => {
-    expect(anyDays({ a: ['2026-12-02', '2026-12-01'], b: ['2026-12-02', '2026-12-03'] })).toEqual([
-      '2026-12-01',
-      '2026-12-02',
-      '2026-12-03',
-    ]);
-  });
-  it('lists the games of a day in the given order', () => {
-    const s = { otsuri: ['2026-12-01'], daiya: ['2026-12-01'], zzz: ['2026-12-01'], hinata: [] };
-    expect(solvedOn(s, '2026-12-01', ['daiya', 'otsuri'])).toEqual(['daiya', 'otsuri', 'zzz']);
+    expect(anyDays([['2026-12-02', '2026-12-01'], ['2026-12-02', '2026-12-03'], []])).toEqual(['2026-12-01', '2026-12-02', '2026-12-03']);
   });
 });
 
-describe('monthCalendar', () => {
-  it('starts on Sunday and marks the days', () => {
-    const weeks = monthCalendar('2026-12-19', ['2026-12-01', '2026-12-19', '2026-11-30']);
-    // 2026-12-01 is a Tuesday: two empty cells first.
-    expect(weeks[0].slice(0, 3).map((c) => c.day)).toEqual([0, 0, 1]);
-    const cells = weeks.flat().filter((c) => c.day);
-    expect(cells).toHaveLength(31);
-    expect(cells.filter((c) => c.done).map((c) => c.day)).toEqual([1, 19]);
-    expect(cells.find((c) => c.today)?.day).toBe(19);
-    expect(cells.find((c) => c.day === 20)?.future).toBe(true);
-    expect(weeks.every((w) => w.length <= 7)).toBe(true);
+describe('lastWeek', () => {
+  it('ends today, across the turn of a month', () => {
+    const week = lastWeek('2027-01-02', ['2026-12-31', '2027-01-02', '2026-12-20']);
+    expect(week.map((d) => d.day)).toEqual([27, 28, 29, 30, 31, 1, 2]);
+    expect(week.map((d) => d.week).join('')).toBe('日月火水木金土');
+    expect(week.filter((d) => d.done).map((d) => d.day)).toEqual([31, 2]);
+    expect(week.filter((d) => d.today).map((d) => d.day)).toEqual([2]);
   });
 });
 
-describe('dates', () => {
-  it('counts days and names them', () => {
-    expect(daysBetween('2026-12-30', '2027-01-02')).toBe(3);
-    expect(monthDay('2026-12-05')).toBe('12月5日');
+describe('runWords', () => {
+  it('says what the next step does', () => {
+    expect(runWords(2, 0, today, [])).toEqual({ n: 2, unit: '日続いています', note: '今日1本解くと、つながります' });
+    expect(runWords(3, 2, today, []).note).toBe('今日は2本解きました');
+  });
+  it('counts the month instead of scolding a broken run', () => {
+    expect(runWords(0, 0, today, ['2026-11-30', '2026-12-01', '2026-12-05', '2026-12-25'])).toEqual({ n: 2, unit: '日、今月は解きました', note: 'どれか1本解くと、今日に印がつきます' });
   });
 });
 
-describe('welcome', () => {
-  const today = '2026-12-19';
-  it('is empty for a first-time visitor', () => {
-    expect(welcome({}, {}, today, titles, lives)).toBeUndefined();
-    expect(welcome({ unknown: ['2026-12-18'] }, { nobody: { read: 1, seen: 2, at: 1 } }, today, titles, lives)).toBeUndefined();
-  });
-  it('tells what was solved yesterday', () => {
-    const w = welcome({ 'hinata-neko': ['2026-12-17', '2026-12-18'] }, {}, today, titles, lives)!;
-    expect(w.head).toBe('おかえりなさい。今日の分はまだです');
-    expect(w.last).toBe('きのうは「ひなたねこ」を解きました');
-    expect(w.streak).toBe(2);
-    expect(w.doneToday).toBe(0);
-    expect(w.total).toBe(3);
-  });
-  it('welcomes back after a few days without scolding', () => {
-    const w = welcome({ daiya: ['2026-12-15'], otsuri: ['2026-12-15'], 'hinata-neko': ['2026-12-15'] }, {}, today, titles, lives)!;
-    expect(w.head).toBe('4日ぶりです。続きはここから');
-    expect(w.last).toBe('12月15日は「ダイヤ」など3本を解きました');
-    expect(w.streak).toBe(0);
-  });
-  it('counts today', () => {
-    const w = welcome({ daiya: [today], otsuri: [today] }, {}, today, titles, lives)!;
-    expect(w.head).toBe('今日は2本解きました');
-    expect(w.last).toBe('解いたのは「ダイヤ」と「おつりぴったり」');
-    const all = welcome({ daiya: [today], otsuri: [today], 'hinata-neko': [today] }, {}, today, titles, lives)!;
-    expect(all.head).toBe('今日の問題は、ぜんぶ解きました');
-  });
-  it('ignores days after today (a wrong clock)', () => {
-    expect(welcome({ daiya: ['2026-12-25'] }, {}, today, titles, lives)).toBeUndefined();
-  });
+describe('lifeToRead', () => {
   it('picks up a life where reading stopped, or where years were added', () => {
-    const read = welcome({}, { lucia: { read: 2, seen: 5, at: 9 } }, today, titles, lives)!;
-    expect(read.head).toBe('おかえりなさい');
-    expect(read.life).toEqual({ slug: 'lucia', name: 'ルシア', age: 3, text: 'ルシアは3歳から続きがあります' });
-    const added = welcome({}, { lucia: { read: 5, seen: 3, at: 9 } }, today, titles, lives)!;
-    expect(added.life?.text).toBe('ルシアの一生が、前に来たときから2年ぶん増えています');
-    expect(added.life?.age).toBe(4);
-    const caughtUp = welcome({ daiya: ['2026-12-18'] }, { lucia: { read: 5, seen: 5, at: 9 } }, today, titles, lives)!;
-    expect(caughtUp.life).toBeUndefined();
+    expect(lifeToRead({ lucia: { read: 2, seen: 5, at: 9 } }, lives)).toEqual({ slug: 'lucia', age: 3, line: 'ルシアは、3歳から続きがあります' });
+    expect(lifeToRead({ lucia: { read: 5, seen: 3, at: 9 } }, lives)?.line).toBe('ルシアの一生が、2年ぶん進みました');
   });
-});
-
-describe('streakNote / runFigure', () => {
-  it('never scolds', () => {
-    expect(streakNote(5, true)).toBe('あしたも来ると6日になります');
-    expect(streakNote(1, false)).toBe('今日解くとつながります');
-    expect(streakNote(0, false)).toBe('どれか1本解いた日に、印がつきます');
-  });
-  it('shows the run, or this month\'s days when the run is over', () => {
-    expect(runFigure(3, '2026-12-19', [])).toEqual({ n: 3, unit: '日続いています' });
-    expect(runFigure(0, '2026-12-19', ['2026-11-30', '2026-12-02', '2026-12-10', '2026-12-25'])).toEqual({ n: 2, unit: '日 今月解いた日' });
+  it('has nothing to say about a life read to its last year, or about somebody unknown', () => {
+    expect(lifeToRead({ lucia: { read: 5, seen: 5, at: 9 }, nobody: { read: 1, seen: 2, at: 10 } }, lives)).toBeUndefined();
   });
 });

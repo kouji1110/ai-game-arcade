@@ -19,6 +19,7 @@ import ShelfMarks from '../components/ShelfMarks.astro';
 import { publishedMysteries } from '../lib/mysteries';
 import { publishedArtworks } from '../lib/artworks';
 import HomeToday from '../components/HomeToday.astro';
+import HomeYou from '../components/HomeYou.astro';
 import NanpunLink from '../components/NanpunLink.astro';
 import BookCover from '../components/BookCover.astro';
 import UsoLink from '../components/UsoLink.astro';
@@ -39,8 +40,7 @@ import { DAILY_GAMES } from '../lib/daily';
 import pledgeBook from '../data/promises.json';
 import { nextShift, nextShiftAt, pledgeKeys, pledgesForVisitors, promiseStats, type Pledge } from '../lib/promises';
 import { mistakesOf } from '../lib/devlog';
-import { logMistakesPath, lifePath } from '../lib/paths';
-import { lifeEntries, lifeHues } from '../lib/lives';
+import { logMistakesPath } from '../lib/paths';
 import PledgeVotes from '../components/PledgeVotes.astro';
 import { pic } from '../lib/pic';
 
@@ -137,15 +137,6 @@ const dailies = DAILY_GAMES.flatMap((d) => {
 const homeGames = HOME_PICKS.flatMap(({ slug }) => games.filter((g) => g.id === slug));
 const homeHow = Object.fromEntries(HOME_PICKS.map(({ slug, how }) => [slug, how]));
 const toolGroup = toolGroups(jstDay(new Date()))[0]!;
-// あなたの続き: each person's name, colour and written ages, for the card a returning visitor sees.
-const lifeHueOf = lifeHues(lifePeople);
-const youLives = lifePeople.map((p) => ({
-  slug: p.id,
-  name: p.data.short,
-  hue: lifeHueOf.get(p.id) ?? 0,
-  ages: lifeEntries(p, chapters).map((e) => e.age),
-  href: lifePath(base, p.id),
-}));
 ---
 
 <BaseLayout>
@@ -159,37 +150,7 @@ const youLives = lifePeople.map((p) => ({
         ゲームが{games.length}本、毎日かわる問題が{dailies.length}本。小説も絵もあります。登録なしで、すぐ遊べます。
       </p>
     </div>
-    <section class="you" data-you hidden aria-labelledby="you-head">
-      <p class="eyebrow">あなたの続き</p>
-      <h2 class="you-head" id="you-head" data-you-head></h2>
-      <p class="you-last" data-you-last hidden></p>
-      <div class="you-run" data-you-run hidden>
-        <div class="you-count">
-          <p class="you-streak"><b class="num" data-you-streak></b><span data-you-unit></span></p>
-          <p class="you-note" data-you-note></p>
-          <p class="you-today">今日の問題 <b class="num" data-you-done></b> / {dailies.length}本</p>
-        </div>
-        <div class="you-cal">
-          <p class="you-month" data-you-month></p>
-          <table class="you-days" data-you-cal>
-            <thead><tr>{['日', '月', '火', '水', '木', '金', '土'].map((d) => <th scope="col">{d}</th>)}</tr></thead>
-            <tbody></tbody>
-          </table>
-          <p class="you-key"><span class="you-key-done" aria-hidden="true"></span>今日の問題を1本でも解いた日<span class="you-key-today" aria-hidden="true"></span>今日</p>
-          <p class="you-key">1日だけあいても、続きは切れません</p>
-        </div>
-      </div>
-      <a class="you-life hue" data-you-life hidden href={livesPath(base)}>
-        <span class="you-life-kind">いくつもの一生</span>
-        <span class="you-life-text" data-you-life-text></span>
-        <span class="you-life-go" aria-hidden="true">続きを読む</span>
-      </a>
-      <p class="top-cta">
-        <a class="btn btn-quiet" href={`${gamesPath(base)}#daily`}>毎日の問題を全部見る</a>
-        <button type="button" class="btn btn-quiet" data-you-hide>今日はこの欄を出さない</button>
-      </p>
-      <script type="application/json" data-you-data set:html={JSON.stringify({ titles: dailies.map((d) => [d.slug, d.label]), lives: youLives }).replace(/</g, '\\u003c')} />
-    </section>
+    <HomeYou people={lifePeople} chapters={chapters} />
     {
       dailies.length > 0 && (
         <div class="daily-one top-daily" id="daily" data-daily-count>
@@ -376,99 +337,6 @@ const youLives = lifePeople.map((p) => ({
   import { DAILY_GAMES, dailyKey, dailyPick, dailyStatus, parseDays, shiftYmd } from '../lib/daily';
   import { SHOW_PEOPLE_COUNTS, postSolve, reportSolves, safeStorage, solversLine } from '../lib/solves';
   import { untilNext, upcomingShift } from '../lib/promises';
-  import { YOU_HIDE_KEY, anyDays, monthCalendar, runFigure, streakNote, welcome, type LifeInfo, type SolvedDays } from '../lib/streak';
-  import { LIFE_SHIORI_KEY, parseLifeShiori } from '../lib/life-shiori';
-
-  /** あなたの続き: for a returning visitor, the top-left of the first screen shows their own continuation. */
-  function showWelcome(today: string, signal: AbortSignal): void {
-    const box = document.querySelector<HTMLElement>('[data-you]');
-    const copy = document.querySelector<HTMLElement>('.top-copy');
-    const dataEl = document.querySelector<HTMLElement>('[data-you-data]');
-    if (!box || !copy || !dataEl) return;
-    let data: { titles: [string, string][]; lives: (LifeInfo & { slug: string; hue: number; href: string })[] };
-    try {
-      data = JSON.parse(dataEl.textContent ?? '');
-    } catch {
-      return;
-    }
-    const read = (key: string) => {
-      try {
-        return localStorage.getItem(key);
-      } catch {
-        return null;
-      }
-    };
-    const hiddenOn = read(YOU_HIDE_KEY);
-    if (hiddenOn === today) return;
-    const titles = new Map(data.titles);
-    const solved: SolvedDays = Object.fromEntries(data.titles.map(([slug]) => [slug, parseDays(read(dailyKey(slug)))]));
-    const lives = new Map(data.lives.map((l) => [l.slug, l]));
-    const w = welcome(solved, parseLifeShiori(read(LIFE_SHIORI_KEY)), today, titles, lives);
-    if (!w) return;
-    const set = (sel: string, text: string) => {
-      const el = box.querySelector<HTMLElement>(sel);
-      if (el) el.textContent = text;
-      return el;
-    };
-    set('[data-you-head]', w.head);
-    const last = set('[data-you-last]', w.last ?? '');
-    if (last) last.hidden = !w.last;
-    const days = anyDays(solved).filter((d) => d <= today);
-    const run = box.querySelector<HTMLElement>('[data-you-run]');
-    if (run && days.length) {
-      run.hidden = false;
-      const fig = runFigure(w.streak, today, days);
-      set('[data-you-streak]', String(fig.n));
-      set('[data-you-unit]', fig.unit);
-      set('[data-you-note]', streakNote(w.streak, w.doneToday > 0));
-      set('[data-you-done]', String(w.doneToday));
-      set('[data-you-month]', `${Number(today.slice(5, 7))}月に解いた日`);
-      const body = box.querySelector('[data-you-cal] tbody');
-      if (body) {
-        body.replaceChildren(
-          ...monthCalendar(today, days).map((week) => {
-            const tr = document.createElement('tr');
-            for (let i = 0; i < 7; i++) {
-              const c = week[i];
-              const td = document.createElement('td');
-              if (c?.day) {
-                td.textContent = String(c.day);
-                td.classList.toggle('is-done', c.done);
-                td.classList.toggle('is-today', c.today);
-                td.classList.toggle('is-future', c.future);
-                if (c.done) td.setAttribute('aria-label', `${c.day}日 解いた日`);
-              }
-              tr.append(td);
-            }
-            return tr;
-          }),
-        );
-      }
-    }
-    const lifeLink = box.querySelector<HTMLAnchorElement>('[data-you-life]');
-    if (lifeLink && w.life) {
-      const info = lives.get(w.life.slug);
-      lifeLink.href = `${info?.href ?? lifeLink.href}#age-${w.life.age}`;
-      lifeLink.style.setProperty('--hue', String(info?.hue ?? 0));
-      set('[data-you-life-text]', w.life.text);
-      lifeLink.hidden = false;
-    }
-    copy.hidden = true;
-    box.hidden = false;
-    box.querySelector('[data-you-hide]')?.addEventListener(
-      'click',
-      () => {
-        try {
-          localStorage.setItem(YOU_HIDE_KEY, today);
-        } catch {
-          /* ignore */
-        }
-        box.hidden = true;
-        copy.hidden = false;
-      },
-      { signal },
-    );
-  }
 
   onPage('home', (signal) => {
     // The next run's time was fixed at build; once it is well past, say so instead of a stale promise.
@@ -490,7 +358,6 @@ const youLives = lifePeople.map((p) => ({
     }
     // 今日の1問: 日がわりで1本を大きく出す
     const today = jstDayKey(new Date());
-    showWelcome(today, signal);
     const one = document.querySelector<HTMLElement>('[data-daily-count]');
     if (one) {
       const cards = [...one.querySelectorAll<HTMLElement>('[data-daily-one]')];

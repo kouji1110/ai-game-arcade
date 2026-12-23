@@ -1,0 +1,159 @@
+import { jstDayKey } from '../lib/artworks';
+import { currentStreak, dailyKey, parseDays } from '../lib/daily';
+import { LIFE_SHIORI_KEY, parseLifeShiori } from '../lib/life-shiori';
+import { VOTES_KEY, parseVotes } from '../lib/predictions';
+import { MOST, RUSU_BASE_KEY, RUSU_KEY, addTold, diaryRow, paperRow, parseTold, phoneRow, promiseRow, type Row, type Settled } from '../lib/rusu';
+import { HEARD_KEY, NIKKI_KEY, SHINBUN_KEY } from '../lib/storage-keys';
+import { YOU_HIDE_KEY, anyDays, lastWeek, lifeToRead, runWords, type LifeInfo } from '../lib/streak';
+
+interface Data {
+  daily: string[];
+  lives: (LifeInfo & { slug: string; hue: number; href: string; face: string })[];
+  go: Record<Exclude<Row['about'], 'life'>, string>;
+  promises: string;
+}
+/** A row, where it leads, and its picture. */
+type Found = Row & { href: string; paint: (box: HTMLElement) => void };
+
+const read = (store: () => Storage, key: string): string | null => {
+  try {
+    return store().getItem(key);
+  } catch {
+    return null;
+  }
+};
+const write = (store: () => Storage, key: string, value: string): void => {
+  try {
+    store().setItem(key, value);
+  } catch {
+    /* told again next time */
+  }
+};
+const here = () => localStorage;
+const visit = () => sessionStorage;
+const words = (text: string, hi = false) => (box: HTMLElement) => {
+  box.textContent = text;
+  box.classList.toggle('is-hi', hi);
+};
+
+/** Each of the visitor's things loads what it needs only when there is something of theirs to look up. */
+async function news(data: Data, told: readonly string[], signal: AbortSignal): Promise<Found[]> {
+  const jobs: Promise<Found | undefined>[] = [];
+  const diary = read(here, NIKKI_KEY);
+  if (diary)
+    jobs.push(
+      Promise.all([import('../lib/nikki'), import('../lib/nikki-draw')]).then(([{ parseBook, platformDay, waiting }, { doodle }]) => {
+        const book = parseBook(diary);
+        const row = diaryRow(waiting(book, platformDay(Date.now())), book.length);
+        return row && { ...row, href: data.go.diary, paint: (box) => ((box.innerHTML = `<svg viewBox="130 0 360 360" preserveAspectRatio="xMidYMid slice">${doodle([], 0)}</svg>`), box.classList.add('is-hi')) };
+      }),
+    );
+  const paper = read(here, SHINBUN_KEY);
+  if (paper)
+    jobs.push(
+      Promise.all([import('../lib/shinbun'), import('../lib/shinbun/load'), import('../lib/shinbun/issues'), import('../lib/shinbun/draw')]).then(async ([{ newest, parseMine }, { loadDecisions }, { ISSUES }, { drawIssue }]) => {
+        const { decisions, online } = await loadDecisions(signal);
+        if (!online) return undefined;
+        const out = newest(Date.now(), decisions);
+        const row = paperRow(parseMine(paper), decisions, out, ISSUES.map((i) => i.ask), told);
+        return row && { ...row, href: data.go.paper, paint: (box) => (box.innerHTML = drawIssue(out, decisions.map((d) => d.pick))) };
+      }),
+    );
+  const votes = parseVotes(read(here, VOTES_KEY));
+  if (Object.keys(votes).length)
+    jobs.push(
+      fetch(data.promises, { signal })
+        .then((res) => (res.ok ? res.json() : {}))
+        .then((book: { settled?: Record<string, Settled> }) => {
+          const row = promiseRow(votes, book.settled ?? {}, told);
+          return row && { ...row, href: data.go.promise, paint: words(row.more.includes('当たり') ? '当たり' : row.more.includes('はずれ') ? 'はずれ' : '結果', row.more.includes('当たり')) };
+        }),
+    );
+  const heard = read(here, HEARD_KEY);
+  if (heard)
+    jobs.push(
+      import('../lib/radio/serial').then(({ SERIAL_TITLE, episodesOut }) => {
+        const row = phoneRow(heard, episodesOut(Date.now() / 1000), SERIAL_TITLE);
+        return row && { ...row, href: data.go.phone, paint: words(`第${Number(heard) + 1}回`) };
+      }),
+    );
+  const life = lifeToRead(parseLifeShiori(read(here, LIFE_SHIORI_KEY)), new Map(data.lives.map((l) => [l.slug, l])));
+  const person = life && data.lives.find((l) => l.slug === life.slug);
+  if (life && person)
+    jobs.push(
+      Promise.resolve({
+        about: 'life',
+        kind: 'いくつもの一生',
+        line: life.line,
+        more: '',
+        href: `${person.href}#age-${life.age}`,
+        paint: (box) => box.replaceChildren(Object.assign(new Image(), { src: person.face, alt: '', decoding: 'async' })),
+      }),
+    );
+  const done = await Promise.allSettled(jobs);
+  return done.flatMap((d) => (d.status === 'fulfilled' && d.value ? [d.value] : [])).slice(0, MOST);
+}
+
+function rowOf(row: Found): HTMLLIElement {
+  const li = document.createElement('li');
+  const a = Object.assign(document.createElement('a'), { href: row.href });
+  const pic = Object.assign(document.createElement('span'), { className: 'you-pic' });
+  pic.setAttribute('aria-hidden', 'true');
+  row.paint(pic);
+  const text = Object.assign(document.createElement('span'), { className: 'you-words' });
+  text.append(Object.assign(document.createElement('small'), { textContent: row.kind }), Object.assign(document.createElement('strong'), { textContent: row.line }));
+  if (row.more) text.append(Object.assign(document.createElement('small'), { textContent: row.more }));
+  a.append(pic, text);
+  li.append(a);
+  return li;
+}
+
+/** The box on the home page for somebody who has been here before (HomeYou.astro). */
+export async function showYou(signal: AbortSignal): Promise<void> {
+  const box = document.querySelector<HTMLElement>('[data-you]');
+  const copy = document.querySelector<HTMLElement>('.top-copy');
+  const today = jstDayKey(new Date());
+  if (!box || !copy || read(here, YOU_HIDE_KEY) === today) return;
+  const data = JSON.parse(box.querySelector('[data-you-data]')?.textContent ?? '{}') as Data;
+  const at = <T extends HTMLElement>(name: string) => box.querySelector<T>(`[data-you-${name}]`)!;
+  const show = (on: boolean) => {
+    box.hidden = !on;
+    copy.hidden = on;
+  };
+
+  const solved = data.daily.map((slug) => parseDays(read(here, dailyKey(slug))));
+  const days = anyDays(solved).filter((d) => d <= today);
+  if (days.length) {
+    const run = runWords(currentStreak(days, today), solved.filter((d) => d.includes(today)).length, today, days);
+    at('n').textContent = String(run.n);
+    at('unit').textContent = run.unit;
+    at('note').textContent = run.note;
+    at('week').replaceChildren(
+      ...lastWeek(today, days).map((d) => Object.assign(document.createElement('i'), { textContent: d.week, className: `${d.done ? 'is-done' : ''} ${d.today ? 'is-today' : ''}`.trim() })),
+    );
+    at('run').hidden = false;
+    show(true);
+  }
+  at('hide').addEventListener(
+    'click',
+    () => {
+      write(here, YOU_HIDE_KEY, today);
+      show(false);
+    },
+    { signal },
+  );
+
+  // What has been told stays to be seen for the rest of this visit, and is gone at the next.
+  let base = read(visit, RUSU_BASE_KEY);
+  if (base === null) {
+    base = read(here, RUSU_KEY) ?? '[]';
+    write(visit, RUSU_BASE_KEY, base);
+  }
+  const rows = await news(data, parseTold(base), signal);
+  if (signal.aborted || !rows.length) return;
+  at('news').replaceChildren(...rows.map(rowOf));
+  at('news').hidden = false;
+  at('say').hidden = false;
+  if (rows.some((r) => r.told)) write(here, RUSU_KEY, addTold(read(here, RUSU_KEY), rows));
+  show(true);
+}
