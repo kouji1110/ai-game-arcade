@@ -27,11 +27,13 @@ const data = {
     href: lifePath(base, p.id),
     face: picAt(portraitPath(base, p.id), 160),
   })),
-  go: { note: `${logPath(base)}#note-`, diary: joinBase(base, 'nikki/'), paper: joinBase(base, 'shinbun/'), promise: `${logPath(base)}#promises`, phone: joinBase(base, 'radio/'), uwasa: gamePath(base, 'sonna-koto'), card: joinBase(base, 'tools/aruku-nenga/') },
+  go: { note: `${logPath(base)}#note-`, diary: joinBase(base, 'nikki/'), paper: joinBase(base, 'shinbun/'), promise: `${logPath(base)}#promises`, phone: joinBase(base, 'radio/'), uwasa: gamePath(base, 'sonna-koto'), card: joinBase(base, 'tools/aruku-nenga/'), island: gamePath(base, 'ichiman-nen') },
   promises: joinBase(base, 'promises.json'),
   replies: joinBase(base, 'note-replies.json'),
   uwasa: picAt('/play/sonna-koto/poster.jpg', 160),
   card: picAt('/tools/thumbs/aruku-nenga.jpg', 160),
+  island: picAt('/play/ichiman-nen/thumbnail.jpg', 160),
+  away: joinBase(base, 'play/ichiman-nen/away.js'),
 };
 ---
 

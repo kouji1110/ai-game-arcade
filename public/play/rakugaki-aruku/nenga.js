@@ -182,7 +182,7 @@ $('back').onclick = () => back?.();
 
 /* ---- だれに、とどけてもらうか ---- */
 /** とどける子と、手紙の中身。 */
-const letter = { strokes: null, genes: null, name: '', to: '', from: '', say: '', color: 0, trips: 1, walked: 0, back: false, now: false };
+const letter = { strokes: null, genes: null, name: '', to: '', from: '', say: '', color: 0, trips: 1, walked: 0, back: false, now: location.search.includes('sugu') };
 let rig = null;
 let pace = 0;
 const pets = (() => {

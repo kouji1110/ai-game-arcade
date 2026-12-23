@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { STEP } from '../public/play/sonna-koto/nagasu.js';
 import pledgeBook from '../src/data/promises.json';
 import { pledgeKeys, type Pledge } from '../src/lib/promises';
-import { cardRow, addTold, diaryRow, noteRow, paperRow, parseIds, parseTold, type Reply, phoneRow, promiseRow, promiseWords, UWASA_STEP, uwasaRow, type Settled } from '../src/lib/rusu';
+import { cardRow, islandRow, addTold, diaryRow, noteRow, paperRow, parseIds, parseTold, type Reply, phoneRow, promiseRow, promiseWords, UWASA_STEP, uwasaRow, type Settled } from '../src/lib/rusu';
 
 const asks = [{ a: '役場の玄関に、かざる', b: '見つかった橋に、もどす' }, { a: 'あ', b: 'い' }, undefined];
 const decided = [{ pick: 'b' as const, byBucho: false }, { pick: 'a' as const, byBucho: true }];
@@ -72,6 +72,14 @@ describe('おかえりなさい: what happened to the visitor’s own things', (
     // Sent to arrive at once: nothing to tell.
     expect(row('2026-12-25T18:00:00', [], [{ ...sent, due: sent.depart }])).toBeUndefined();
     for (const raw of [null, '{', '{}', '[1]', '[null]']) expect(cardRow(raw, at('2026-12-25T18:00:00'), [])).toBeUndefined();
+  });
+  it('the island: how long it has waited, once a day', () => {
+    const now = Date.parse('2026-12-25T08:00:00+09:00');
+    const row = islandRow({ gens: 24, name: 'まめぞう' }, now, [])!;
+    expect(row).toMatchObject({ line: 'あなたの島で、2,400年たちました', more: '「まめぞう」の子孫は、どうなったでしょう' });
+    expect(islandRow({ gens: 24, name: 'まめぞう' }, now + 3600_000, [row.told!])).toBeUndefined();
+    expect(islandRow({ gens: 48, name: 'まめぞう' }, now + 86400_000, [row.told!])).toBeDefined();
+    expect(islandRow(undefined, now, [])).toBeUndefined();
   });
   it('remembers what was told, and survives rubbish', () => {
     const row = paperRow({ 1: 'b' }, decided, 2, asks, [])!;

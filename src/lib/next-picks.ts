@@ -141,10 +141,10 @@ export function nextPicks(current: Ref, available: ReadonlySet<Ref> | readonly R
 
 /** トップの「はじめてなら、この6本」。レビューで「この日いちばん」と言われたもの。6本の人数と長さが重ならないようにする。 */
 export const HOME_PICKS: readonly { slug: string; how: string }[] = [
-  { slug: 'yuki-no-ashiato', how: 'ひとりで・3分から' },
+  { slug: 'sonna-koto', how: 'ひとりで・1問1分' },
+  { slug: 'ichiman-nen', how: 'ひとりで・6分' },
   { slug: 'kaiyaku', how: 'ひとりで・10分' },
   { slug: 'mofu-no-toriai', how: 'ふたりで・5分' },
-  { slug: 'hitori-osouji', how: 'ひとりで・1部屋2分' },
-  { slug: 'yofuke-oden', how: 'ひとりで・1晩10分' },
+  { slug: 'gesokuban', how: 'ひとりで・1晩3分' },
   { slug: 'muzai-no-houga', how: '3人から8人・15分' },
 ];

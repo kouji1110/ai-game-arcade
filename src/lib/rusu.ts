@@ -13,7 +13,7 @@ export { RUSU_BASE_KEY, RUSU_KEY } from './storage-keys';
 
 export interface Row {
   /** What it is about: also picks the picture. */
-  about: 'note' | 'diary' | 'paper' | 'promise' | 'phone' | 'life' | 'uwasa' | 'card';
+  about: 'note' | 'diary' | 'paper' | 'promise' | 'phone' | 'life' | 'uwasa' | 'card' | 'island';
   kind: string;
   line: string;
   more: string;
@@ -114,6 +114,13 @@ export function phoneRow(heard: string | null, out: number, title: string): Row 
   const n = Number(heard);
   if (!Number.isInteger(n) || n < 1 || n >= out) return undefined;
   return { about: 'phone', kind: 'つづきの電話', line: `第${n + 1}回が出ています`, more: `「${title}」。いまは第${out}回まで` };
+}
+
+/** The visitor's own island of 「らくがきの、1万年後」, which goes on while nobody looks: once a day, for as long as it waits. */
+export function islandRow(isle: { gens: number; name: string } | undefined, now: number, told: readonly string[]): Row | undefined {
+  const key = `island:${Math.floor((now + 9 * 3600_000) / 86400_000)}`;
+  if (!isle || isle.gens < 1 || told.includes(key)) return undefined;
+  return { about: 'island', kind: 'らくがきの、1万年後', line: `あなたの島で、${(isle.gens * 100).toLocaleString('en-US')}年たちました`, more: `「${isle.name.slice(0, 10)}」の子孫は、どうなったでしょう`, told: key };
 }
 
 /** The letters this browser sent with 「歩いてとどく年賀状」 (written by public/play/rakugaki-aruku/nenga.js). */

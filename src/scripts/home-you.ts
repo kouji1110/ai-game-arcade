@@ -2,7 +2,7 @@ import { jstDayKey } from '../lib/artworks';
 import { currentStreak, dailyKey, parseDays } from '../lib/daily';
 import { LIFE_SHIORI_KEY, parseLifeShiori } from '../lib/life-shiori';
 import { VOTES_KEY, parseVotes } from '../lib/predictions';
-import { CARDS_KEY, MOST, RUSU_BASE_KEY, RUSU_KEY, UWASA_KEY, addTold, cardRow, diaryRow, noteRow, paperRow, parseIds, parseTold, phoneRow, promiseRow, uwasaRow, type Reply, type Row, type Settled } from '../lib/rusu';
+import { CARDS_KEY, MOST, RUSU_BASE_KEY, RUSU_KEY, UWASA_KEY, addTold, cardRow, diaryRow, islandRow, noteRow, paperRow, parseIds, parseTold, phoneRow, promiseRow, uwasaRow, type Reply, type Row, type Settled } from '../lib/rusu';
 import { HEARD_KEY, KASA_KEY, NIKKI_KEY, NOTES_KEY, SHINBUN_KEY, VOTER_KEY } from '../lib/storage-keys';
 import { YOU_HIDE_KEY, anyDays, lastWeek, lifeToRead, runWords, type LifeInfo } from '../lib/streak';
 
@@ -15,10 +15,14 @@ interface Data {
   /** The poster of the game a word is sent round the town in, and a sheep on its way with a card. */
   uwasa: string;
   card: string;
+  island: string;
+  /** The game's own reckoning of how long an island has waited (public/play/ichiman-nen/away.js). */
+  away: string;
 }
 /** A row, where it leads, and its picture. */
 type Found = Row & { href: string; paint: (box: HTMLElement) => void };
 
+const picture = (src: string) => (box: HTMLElement) => box.replaceChildren(Object.assign(new Image(), { src, alt: '', decoding: 'async' }));
 const read = (store: () => Storage, key: string): string | null => {
   try {
     return store().getItem(key);
@@ -64,9 +68,18 @@ async function news(data: Data, told: readonly string[], signal: AbortSignal): P
     }),
   );
   const uwasa = uwasaRow(read(here, UWASA_KEY), Date.now(), told);
-  if (uwasa) jobs.push(Promise.resolve({ ...uwasa, href: data.go.uwasa, paint: (box) => box.replaceChildren(Object.assign(new Image(), { src: data.uwasa, alt: '', decoding: 'async' })) }));
+  if (uwasa) jobs.push(Promise.resolve({ ...uwasa, href: data.go.uwasa, paint: picture(data.uwasa) }));
   const card = cardRow(read(here, CARDS_KEY), Date.now(), told);
-  if (card) jobs.push(Promise.resolve({ ...card, href: `${data.go.card}?dashita#${card.code}`, paint: (box) => box.replaceChildren(Object.assign(new Image(), { src: data.card, alt: '', decoding: 'async' })) }));
+  if (card) jobs.push(Promise.resolve({ ...card, href: `${data.go.card}?dashita#${card.code}`, paint: picture(data.card) }));
+  const isles = read(here, 'ichiman-nen:save');
+  if (isles && isles.includes('"past"'))
+    jobs.push(
+      import(/* @vite-ignore */ data.away).then(({ waiting }) => {
+        const isle = waiting(JSON.parse(isles).past, JSON.parse(read(here, 'ichiman-nen:run') ?? 'null'), Date.now());
+        const row = islandRow(isle ? { gens: isle.gens, name: String(isle.p.name || 'かいた子') } : undefined, Date.now(), told);
+        return row && { ...row, href: data.go.island, paint: picture(data.island) };
+      }),
+    );
   const diary = read(here, NIKKI_KEY);
   if (diary)
     jobs.push(

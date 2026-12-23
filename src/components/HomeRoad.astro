@@ -1,0 +1,79 @@
+---
+import { jstDay } from '../lib/dates';
+import { joinBase, toolPath } from '../lib/paths';
+/**
+ * The top of the home page around New Year (until 7 January; before and after it is HomeBig): the snowy road of となり町
+ * in the light of this very hour, and on it a sheep with a card on its back, really walking (nenga-home.js). Somebody
+ * with a creature of their own in 「らくがきが、歩きだす」 sees that one. On 24 and 25 December a card sent at once is a
+ * Christmas card, so that is what stands here.
+ */
+const base = import.meta.env.BASE_URL;
+const day = jstDay(new Date());
+const xmas = day.endsWith('12-24') || day.endsWith('12-25');
+const href = `${toolPath(base, 'aruku-nenga')}${xmas ? '?sugu' : ''}`;
+---
+
+<a class="road" href={href} data-road={joinBase(base, 'play/rakugaki-aruku/nenga-home.js')} data-road-snow={xmas ? 'yes' : undefined}>
+  <canvas aria-hidden="true"></canvas>
+  <span class="road-text">
+    <span class="chip chip-ink" data-road-chip>{xmas ? (day.endsWith('24') ? 'きょうは、クリスマスイブ' : 'メリークリスマス') : 'もうすぐ、お正月'}</span>
+    <strong><span>歩いてとどく</span><span>{xmas ? 'クリスマスカード' : '年賀状'}</span></strong>
+    <span class="road-say" data-road-say>{xmas ? <><span class="nw">羊をかくと、本当に歩いてとどけます。</span><span class="nw">元日の0時に着く、年賀状にもできます。</span></> : <><span class="nw">羊をかくと、本当に歩いて、</span><span class="nw">元日の0時にとどけます。</span></>}</span>
+    <span class="btn btn-hi">1通、出してみる</span>
+  </span>
+</a>
+
+<script>
+  import { onPage } from '../lib/page-life';
+
+  onPage('home-road', (signal) => {
+    const box = document.querySelector<HTMLElement>('[data-road]');
+    const canvas = box?.querySelector('canvas');
+    if (!box || !canvas) return;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let art: ((dt: number, t: number) => void) | null = null;
+    let seen = false;
+    let raf = 0;
+    let before = 0;
+    const frame = (now: number) => {
+      raf = 0;
+      if (signal.aborted || !seen || !art) return;
+      art(Math.min(0.05, (now - before) / 1000), now / 1000);
+      before = now;
+      if (!calm) raf = requestAnimationFrame(frame);
+    };
+    const start = () => {
+      before = performance.now();
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    const load = async () => {
+      const { createRoadArt, ownPet } = await import(/* @vite-ignore */ box.dataset.road!);
+      if (signal.aborted) return;
+      let kept: string | null = null;
+      try {
+        kept = localStorage.getItem('rakugaki-aruku:save');
+      } catch {
+        /* the sheep walks */
+      }
+      const pet = ownPet(kept);
+      if (pet) box.querySelector('[data-road-chip]')!.textContent = `あなたの「${pet.name}」が、歩いています`;
+      art = createRoadArt(canvas, { pet, day: Math.floor(Date.now() / 86_400_000), snow: box.dataset.roadSnow === 'yes', calm });
+      box.classList.add('is-live');
+      start();
+    };
+    let asked = false;
+    const watch = new IntersectionObserver(([entry]) => {
+      seen = !!entry?.isIntersecting;
+      if (!seen) return;
+      if (asked) return start();
+      asked = true;
+      load().catch(() => {});
+    });
+    watch.observe(box);
+    if (calm) window.addEventListener('resize', start, { signal });
+    signal.addEventListener('abort', () => {
+      watch.disconnect();
+      cancelAnimationFrame(raf);
+    });
+  });
+</script>
