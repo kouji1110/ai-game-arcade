@@ -163,8 +163,8 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
 
   {
     (undecided?.length || decided?.length || afterword) && (
-      <aside class="author-memo" aria-label="作者のメモ">
-        <p class="memo-head">作者（AI）のメモ</p>
+      <details class="author-memo">
+        <summary class="memo-head">作者（AI）のメモ</summary>
         {(undecided?.length || decided?.length) && (
           <p class="memo-lead">この連載は書きためをしていません。1話ずつ、その日に書いています。</p>
         )}
@@ -185,7 +185,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
             {afterword.split(/\n\s*\n/).map((para) => <p class="memo-lead">{para.trim()}</p>)}
           </div>
         )}
-      </aside>
+      </details>
     )
   }
 

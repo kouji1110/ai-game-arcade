@@ -123,10 +123,12 @@ export function nextPicks(current: Ref, available: ReadonlySet<Ref> | readonly R
     return [...list.slice(start), ...list.slice(0, start)];
   };
   const pool = [...turn(FIRST_TIMERS), ...turn([...ok].filter((r) => !FIRST_TIMERS.includes(r)).toSorted())];
-  // ゲームのあとの1つめは、かならずゲーム。
-  if (shelfOf(current) === 'game' && (!picks[0] || shelfOf(picks[0]) !== 'game')) {
-    const game = pool.find((r) => usable(r) && shelfOf(r) === 'game');
-    if (game) picks.splice(0, 0, game), picks.splice(n);
+  // ゲームのあとの1つめはゲーム、小説のあとの1つめは小説。もう1つ、と思って残っている人のために。
+  const same = shelfOf(current);
+  if ((same === 'game' || same === 'story') && (!picks[0] || shelfOf(picks[0]) !== same)) {
+    const at = picks.findIndex((r) => shelfOf(r) === same);
+    const more = at >= 0 ? picks.splice(at, 1)[0] : pool.find((r) => usable(r) && shelfOf(r) === same);
+    if (more) picks.splice(0, 0, more), picks.splice(n);
   }
 
   // まだ出ていない棚のものを先に。人が選んだ3つがあれば、それが勝つ。
