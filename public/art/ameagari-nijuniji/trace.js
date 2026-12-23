@@ -101,19 +101,21 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
  * ink: 看板の字などを描いた canvas（GLSL では uniform sampler2D uInk）
  * camera: { eye, look, fov（たての画角、度）, lens（レンズの半径）, focus（ピントの距離。なければ look まで） }
  */
+/* 見る人の端末では動かさない（iPhone が固まった。2026-12-23）。絵を作るときだけ、?draw=1 を付けて開く。できた絵は prints/ に置く。 */
 export function develop({ canvas, scene, camera, uniforms = {}, ink, samples = 700, gain = 1, warm = 0, clamp = 12, width = 960, height = 720 }) {
   const label = document.getElementById('now');
   const fail = () => {
-    // WebGL2 が使えない端末では、できあがった1枚を見せる
+    // できあがった1枚を見せる
     const img = new Image();
     img.onload = () => {
       Object.assign(canvas, { width: img.width, height: img.height });
       (canvas.getContext('2d') ?? { drawImage() {} }).drawImage(img, 0, 0);
     };
     img.src = 'thumbnail.jpg';
-    if (label) label.textContent = 'この端末では計算できないので、できあがった1枚です';
+    label?.remove();
   };
   const query = new URLSearchParams(location.search);
+  if (!query.has('draw')) return fail();
   const scale = Number(query.get('scale')) || 1; // 作るとき、小さく試すため
   Object.assign(canvas, { width: Math.round(width * scale), height: Math.round(height * scale) });
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });

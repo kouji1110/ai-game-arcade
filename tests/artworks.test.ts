@@ -105,6 +105,16 @@ describe('pictures traced from light', () => {
     const photos = dirs.filter((d) => JSON.parse(readFileSync(join(ART_DIR, d, 'work.json'), 'utf8')).photo);
     expect(photos).toEqual(traced);
   });
+
+  it('are finished pictures: nothing is traced in a visitor’s browser', () => {
+    // Opening one froze the owner's iPhone (2026-12-23).
+    for (const d of traced) {
+      const { prints } = JSON.parse(readFileSync(join(ART_DIR, d, 'work.json'), 'utf8')) as { prints?: number[] };
+      expect(prints?.length, d).toBeGreaterThan(0);
+      for (const n of prints!) expect(existsSync(join(ART_DIR, d, 'prints', `${String(n).padStart(4, '0')}.jpg`)), `${d} ${n}`).toBe(true);
+      expect(readFileSync(join(ART_DIR, d, 'trace.js'), 'utf8')).toContain("if (!query.has('draw')) return fail();");
+    }
+  });
 });
 
 describe('stepSeed', () => {

@@ -88,7 +88,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'art:kirikabu', min: 3, feel: 'touch', say: { hitori: '年輪をなぞると、その年のことが読めます。', futari: '自分の生まれた年くらいの輪を、交代でさがします。' } },
   { ref: 'art:ekimae-machiawase', min: 2, feel: 'touch', say: { hitori: 'すまして待つ人の、影だけが本音で動いています。', futari: '自分に似た影を、1人ずつえらびます。', minna: '自分に似た影を、1人ずつえらびます。' } },
   { ref: 'art:danchi-monohoshi', min: 3, feel: 'touch', say: { hitori: '「次の日」へ送ると、洗濯物から三十軒の暮らしが見えてきます。' } },
-  { ref: 'art:asa-no-mizu', min: 2, feel: 'watch', say: { hitori: 'ざらざらの画面が、待つほど写真のようになっていきます。', futari: '「写真？」と聞いてから、作りかたを教えます。' } },
+  { ref: 'art:asa-no-mizu', min: 2, feel: 'watch', say: { hitori: '光を計算だけで追った絵。水のむこうのレモンが、ゆがんでいます。', futari: '「写真？」と聞いてから、作りかたを教えます。' } },
   { ref: 'art:ameagari-nijuniji', min: 2, feel: 'watch', say: { hitori: '雨あがりの通りが、ゆっくり見えてきます。', futari: '看板の店から、1軒ずつ入りたい店をえらびます。' } },
   { ref: 'art:yama-no-asa', min: 3, feel: 'watch', say: { hitori: '山の上だけに朝日が当たるところを、待って見ます。', futari: '番号を変えて、登りたい山を1つずつえらびます。' } },
   // ---- 実験室

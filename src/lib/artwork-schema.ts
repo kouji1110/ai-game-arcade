@@ -31,6 +31,11 @@ export const artworkSchema = z.object({
     .optional(),
   /** Traced from light, so it looks like a photograph: hung first in the gallery. */
   photo: z.boolean().default(false),
+  /**
+   * The finished pictures of a traced work, as seeds: prints/0042.jpg. Visitors get only these. Tracing in their own
+   * browser froze an iPhone (the owner, 2026-12-23), so the tracer runs on our side alone.
+   */
+  prints: z.array(z.number().int().min(1).max(9999)).min(1).max(12).optional(),
   publishedAt: z.coerce.date().refine((d) => !Number.isNaN(d.getTime()), 'Invalid date'),
   aiTools: z.array(z.string().min(1)).min(1),
   thumbnail: z.string().regex(THUMBNAIL_PATTERN).refine((f) => !f.includes('..')),

@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { artFilePath, artworkPath } from '../lib/paths';
-import { pic } from '../lib/pic';
+import { pic, picAt } from '../lib/pic';
 
 interface Props {
   /** Published works, in a stable order (the rotation follows this order). */
@@ -24,6 +24,8 @@ const data = works.map((w) => ({
   ratio: w.data.aspectRatio.split(':').map(Number).reduce((a, b) => a / b),
   src: artFilePath(base, w.id),
   page: artworkPath(base, w.id),
+  /** Works traced from light hang as finished pictures: tracing here would stop a phone. */
+  prints: (w.data.prints ?? []).map((seed) => ({ seed, src: picAt(artFilePath(base, w.id, `prints/${String(seed).padStart(4, '0')}.jpg`), 800) })),
 }));
 const first = works[0];
 ---
@@ -65,6 +67,7 @@ const first = works[0];
       ratio: number;
       src: string;
       page: string;
+      prints: { seed: number; src: string }[];
     }
 
     const fig = document.querySelector<HTMLElement>('.daily-print');
@@ -72,8 +75,10 @@ const first = works[0];
       const works = JSON.parse(fig.dataset.works ?? '[]') as Work[];
       const now = new Date();
       const key = jstDayKey(now);
-      const { index, seed } = dailyPrint(key, works.length);
+      const { index, seed: drawn } = dailyPrint(key, works.length);
       const work = works[index];
+      const print = work?.prints[drawn % work.prints.length];
+      const seed = print?.seed ?? drawn;
       if (work) {
         const [, m, d] = key.split('-').map(Number);
         const page = `${work.page}?seed=${seed}`;
@@ -87,12 +92,18 @@ const first = works[0];
           stage.style.setProperty('--ratio', String(work.ratio));
           stage.href = page;
           stage.setAttribute('aria-label', `${work.title}を見る`);
-          const frame = document.createElement('iframe');
-          frame.src = `${work.src}?seed=${seed}`;
-          frame.title = `${work.title}（${printLabel(seed)}）`;
-          frame.loading = 'lazy';
-          frame.tabIndex = -1;
-          stage.replaceChildren(frame);
+          if (print) {
+            const img = document.createElement('img');
+            Object.assign(img, { src: print.src, alt: '', decoding: 'async' });
+            stage.replaceChildren(img);
+          } else {
+            const frame = document.createElement('iframe');
+            frame.src = `${work.src}?seed=${seed}`;
+            frame.title = `${work.title}（${printLabel(seed)}）`;
+            frame.loading = 'lazy';
+            frame.tabIndex = -1;
+            stage.replaceChildren(frame);
+          }
         }
         const set = (sel: string, text: string) => {
           const el = fig.querySelector(sel);

@@ -4,9 +4,10 @@ import type { GetStaticPaths } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArtFrame from '../../components/ArtFrame.astro';
-import { publishedArtworks } from '../../lib/artworks';
+import { printLabel, publishedArtworks } from '../../lib/artworks';
 import { placeVisits, publishedPeople } from '../../lib/lives';
 import { artFilePath, galleryPath, lifePath, livesPath } from '../../lib/paths';
+import { pic } from '../../lib/pic';
 
 export const getStaticPaths = (async () => {
   const works = publishedArtworks(await getCollection('artworks'));
@@ -19,9 +20,10 @@ interface Props {
 }
 
 const { work, others } = Astro.props;
-const { title, description, medium, note, howTo, touch, seedSteps, publishedAt, aiTools, thumbnail, aspectRatio, mat } = work.data;
+const { title, description, medium, note, howTo, touch, seedSteps, prints, publishedAt, aiTools, thumbnail, aspectRatio, mat } = work.data;
 const base = import.meta.env.BASE_URL;
 const [w, h] = aspectRatio.split(':');
+const printName = (seed: number) => artFilePath(base, work.id, `prints/${String(seed).padStart(4, '0')}.jpg`);
 const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
 const visits = placeVisits(publishedPeople(await getCollection('people')), work.id);
 const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.id, thumbnail);
@@ -35,19 +37,36 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
 
   <section class="art-room" style={`--mat: ${mat}; --ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
     <div class="art-stage" id="art-stage" transition:name={`art-${work.id}`}>
-      <iframe
-        id="art-frame"
-        data-src={artFilePath(base, work.id)}
-        data-slug={work.id}
-        title={title}
-        allow="fullscreen"
-        loading="eager"></iframe>
+      {
+        prints ? (
+          prints.map((seed, i) => (
+            <img
+              class="art-print"
+              {...pic(printName(seed), 390, 1100)}
+              data-seed={seed}
+              data-file={printName(seed)}
+              alt={`${title}。${description}`}
+              hidden={i > 0}
+              loading={i > 0 ? 'lazy' : 'eager'}
+            />
+          ))
+        ) : (
+          <iframe
+            id="art-frame"
+            data-src={artFilePath(base, work.id)}
+            data-slug={work.id}
+            title={title}
+            allow="fullscreen"
+            loading="eager"
+          />
+        )
+      }
     </div>
   </section>
 
   <div class="art-bar">
     <p class="art-no">
-      <span class="num" id="print-label" aria-live="polite">準備中</span>
+      <span class="num" id="print-label" aria-live="polite">{prints ? printLabel(prints[0]!) : '準備中'}</span>
       <span class="art-medium">{medium}</span>
     </p>
     <div class="art-actions">
@@ -58,7 +77,11 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
           </button>
         )
       }
-      <button type="button" class="btn" id="reprint">別の絵にする</button>
+      {(!prints || prints.length > 1) && (
+        <button type="button" class="btn" id="reprint">
+          別の絵にする
+        </button>
+      )}
       {
         seedSteps && seedSteps.length > 0 && (
           <span class="art-steps">
@@ -140,8 +163,10 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
 
   onPage('art-detail', (signal) => {
     const frame = document.getElementById('art-frame') as HTMLIFrameElement | null;
-    if (!frame) return;
     const stage = document.getElementById('art-stage');
+    // Finished pictures, for the works traced from light: nothing is calculated here.
+    const prints = [...(stage?.querySelectorAll<HTMLImageElement>('.art-print') ?? [])];
+    if (!frame && !prints.length) return;
     const label = document.getElementById('print-label');
     const reprint = document.getElementById('reprint');
     const copy = document.getElementById('copy-link') as HTMLButtonElement | null;
@@ -159,16 +184,24 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
     });
 
     let seed = parseSeed(location.search) ?? seedFrom(Math.random());
+    if (prints.length && !prints.some((p) => Number(p.dataset.seed) === seed)) seed = Number(prints[0]?.dataset.seed);
     let started = false;
+    const another = () => {
+      if (!prints.length) return seedFrom(Math.random());
+      const at = prints.findIndex((p) => Number(p.dataset.seed) === seed);
+      return Number(prints[(at + 1) % prints.length]?.dataset.seed);
+    };
 
     function show(next: number, push: boolean) {
       seed = next;
-      if (!frame) return;
-      const src = `${frame.dataset.src}?seed=${seed}`;
-      // Replacing keeps reprints out of the iframe's own history, so Back follows our pushState entries.
-      if (started && frame.contentWindow) frame.contentWindow.location.replace(src);
-      else frame.src = src;
-      started = true;
+      for (const p of prints) p.hidden = Number(p.dataset.seed) !== seed;
+      if (frame) {
+        const src = `${frame.dataset.src}?seed=${seed}`;
+        // Replacing keeps reprints out of the iframe's own history, so Back follows our pushState entries.
+        if (started && frame.contentWindow) frame.contentWindow.location.replace(src);
+        else frame.src = src;
+        started = true;
+      }
       if (label) label.textContent = printLabel(seed);
       for (const li of document.querySelectorAll<HTMLElement>('.art-lives li')) {
         li.classList.toggle('is-here', li.dataset.seed === String(seed));
@@ -182,7 +215,7 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
     }
 
     show(seed, false);
-    reprint?.addEventListener('click', () => show(seedFrom(Math.random()), true));
+    reprint?.addEventListener('click', () => show(another(), true));
     for (const button of document.querySelectorAll<HTMLButtonElement>('.seed-step')) {
       button.addEventListener('click', () => show(stepSeed(seed, Number(button.dataset.by)), true));
     }
@@ -213,6 +246,14 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
     });
 
     save?.addEventListener('click', () => {
+      const print = prints.find((p) => !p.hidden);
+      if (print?.dataset.file) {
+        const a = document.createElement('a');
+        a.href = print.dataset.file;
+        a.download = print.dataset.file.split('/').pop() ?? 'print.jpg';
+        a.click();
+        return;
+      }
       const canvas = frame?.contentDocument?.querySelector('canvas');
       if (!canvas) return flash(save, '保存できませんでした');
       canvas.toBlob((blob) => {
