@@ -1,5 +1,5 @@
 import { INKS, creature, road, stroke } from './draw.js';
-import { ROUNDS, SHOWN, practice } from './practice.js';
+import { LOTS, ROUNDS, practice } from './practice.js';
 import { raceOf } from './race.js';
 import { RESIDENTS, genesOf } from './residents.js';
 import { MAX_STROKES, PAPER, buildRig, lengthOf } from './rig.js';
@@ -349,7 +349,7 @@ function idle() {
   const startWith = starts.length > 1 ? `<h2>はじめかた</h2>${chips(starts, begin, 'start')}` : '';
   begin = begin.id;
   $('panel').innerHTML = `<h2>これをしたら、ほめる</h2>${chips(PRAISES, praise, 'praise')}<h2>練習する道</h2>${chips(COURSES, course, 'course')}${startWith}
-    <button class="btn main big" id="train">${known && begin ? '30回、練習する（きょうだいが生まれる）' : known ? 'もう30回、練習する' : '30回、練習する'}</button>`;
+    ${known && !begin ? moreButtons() : `<button class="btn main big" id="train">${known ? '30回、練習する（きょうだいが生まれる）' : '30回、練習する'}</button>`}`;
   $('panel').querySelectorAll('[data-start]').forEach((b) => (b.onclick = () => {
     begin = b.dataset.start;
     idle();
@@ -365,13 +365,27 @@ function idle() {
     idle();
     $('panel').querySelector(`[data-course="${course.id}"]`).focus({ preventScroll: true });
   }));
-  $('train').onclick = train;
+  if ($('train')) $('train').onclick = () => train();
+  else bindMore();
 }
-function train() {
+/** 60回ぶん、はっきりした伸びがない。 */
+const stuck = (v) => !!v && v.n - (v.since ?? v.n) >= 60;
+const moreButtons = (main = true) => `<div class="row two"><button class="btn big${main ? ' main' : ''}" id="more">もう30回練習</button><button class="btn big" id="lots">まとめて100回</button></div>`;
+function bindMore() {
+  $('more').onclick = () => train();
+  $('lots').onclick = () => train(LOTS);
+}
+/** まっさらから。前に覚えたことは、もとの子に残る。 */
+const restart = () => {
+  begin = 'new';
+  train();
+};
+let tries = 0; // 小屋に入れない子でも、やり直すたびにちがう練習になるように
+function train(rounds = ROUNDS) {
   stopWork();
   let known = learned();
   const model = !quest && begin && begin !== 'new' ? pet.learned[begin] : null;
-  if (!quest && begin && known) {
+  if (begin && known && (!quest || begin === 'new')) {
     // 前に覚えたことは、もとの子に残す
     pet = { id: 0, name: inBarn(pet) ? `${pet.name.slice(0, 8)}・2` : '', strokes: pet.strokes, learned: model ? { [begin]: model } : {} };
     known = null;
@@ -384,8 +398,8 @@ function train() {
   bestShown = 0;
   mode = 'train';
   // 練習のたびに、ちがうことを試す
-  const seed = 1 + (known ? known.n : 0) * 131 + (pet.id || 1) * 17;
-  work = startWork({ strokes: pet.strokes, course: course.id, praise: praise.id, seed, from: quest ? taught(known) : known ? known.g : model ? model.g : null }, (n) => notes.push(n));
+  const seed = 1 + (known ? known.n : 0) * 131 + (pet.id || save.next + 101 * tries++) * 17;
+  work = startWork({ strokes: pet.strokes, course: course.id, praise: praise.id, seed, rounds, floor: known?.s, from: quest ? taught(known) : known ? known.g : model ? model.g : null }, (n) => notes.push(n));
   $('shout').textContent = '';
   $('panel').innerHTML = '<button class="btn" id="skip">とばして、本番へ</button>';
   let hurry = false;
@@ -398,10 +412,10 @@ function train() {
   const base = known ? known.n : 0;
   const look = quest ? 5 : 3.3;
   train.tick = () => {
-    const end = notes.find((n) => n.round === ROUNDS);
-    if (end && (hurry || shownRound === ROUNDS) && (hurry || clock > look + 0.3)) return learn(end.best, base + ROUNDS);
+    const end = notes.find((n) => n.round === rounds);
+    if (end && (hurry || shownRound === rounds) && (hurry || clock > look + 0.3)) return learn(end.best, base + rounds, end.grew ? base + end.grew : known?.since ?? base);
     const wait = clock > look || !actors.length;
-    const next = notes.find((n) => n.round > shownRound && (!quest || QUEST_SHOWN.includes(n.round)));
+    const next = notes.find((n) => n.round > shownRound && (!quest || rounds === LOTS || QUEST_SHOWN.includes(n.round)));
     if (wait && next) {
       shownRound = next.round;
       const hero = createSim(rig, next.hero.genes, course);
@@ -429,11 +443,11 @@ function train() {
   };
   train.tick();
 }
-function learn(best, n) {
+function learn(best, n, since) {
   stopWork();
   const before = learned();
   const better = !before || best.score >= before.s;
-  pet.learned[keyOf()] = { g: better ? best.genes : before.g, m: praise.show(better ? best : before.r), s: better ? best.score : before.s, n, ...(from && { from }), r: better ? { m: best.m, up: best.up, air: best.air, ...(quest && { near: best.near, state: best.state, time: best.time }) } : before.r };
+  pet.learned[keyOf()] = { g: better ? best.genes : before.g, m: praise.show(better ? best : before.r), s: better ? best.score : before.s, n, since, ...(from && { from }), r: better ? { m: best.m, up: best.up, air: best.air, ...(quest && { near: best.near, state: best.state, time: best.time }) } : before.r };
   if (!inBarn(pet)) {
     pet.full = save.pets.length >= BARN;
     if (!pet.full) {
@@ -468,6 +482,7 @@ function remark(r) {
   if (r.air > 0.9) return '歩くより、とんだほうが早いと気づきました。';
   return pick(['ちゃんと歩いています。だれにも教わっていません。', 'どこへ行くのかは、本人も知りません。', 'この歩きかたは、世界でこの子だけです。'], r.m);
 }
+const STUCK = 'この子は、もう伸びきったようです。絵を直すか、まっさらからやり直すと、変わるかもしれません。';
 function finish() {
   mode = 'done';
   begin = '';
@@ -479,10 +494,12 @@ function finish() {
   $('shout').textContent = remark(r);
   if (v > 1) cheer();
   const n = learned().n;
+  const old = stuck(learned());
+  if (old) $('shout').textContent = STUCK;
   const hint = praise.id === 'far' && r.up < 0.6 ? '「立って歩いたら」をほめてみる' : 'ほめかたを変える';
   $('panel').innerHTML = `${pet.full ? '<p>小屋がいっぱいで、この子は残せません。小屋で1ぴき出すと、入れます。</p>' : `<div class="name"><label for="nm">なまえ</label><input id="nm" maxlength="10" autocomplete="off" enterkeyhint="done" value="${esc(pet.name)}" /></div>`}
-    <div class="grid"><button class="btn" id="other">${hint}</button><button class="btn" id="again">もう一度見る</button><button class="btn" id="fix">絵を直す</button><button class="btn" id="toRace">今日のかけっこへ</button></div>
-    <button class="btn main big" id="more">もう30回、練習する</button>`;
+    <div class="grid"><button class="btn" id="other">${old ? 'まっさらから' : hint}</button><button class="btn" id="again">もう一度見る</button><button class="btn${old ? ' main' : ''}" id="fix">絵を直す</button><button class="btn" id="toRace">今日のかけっこへ</button></div>
+    ${moreButtons(!old)}`;
   const nm = $('nm');
   if (nm) nm.onchange = () => {
     pet.name = nm.value.trim().slice(0, 10) || pet.name;
@@ -490,13 +507,14 @@ function finish() {
     keep();
   };
   $('other').onclick = () => {
+    if (old) return restart();
     if (hint.startsWith('「')) praise = PRAISES[1];
     idle();
   };
   $('again').onclick = real;
   $('fix').onclick = () => openPaper(pet);
   $('toRace').onclick = () => openRace(pet);
-  $('more').onclick = train;
+  bindMore();
   const title = pet.name || 'らくがき';
   const did = praise.id === 'jump' ? `${v.toFixed(1)}m とびました` : praise.id === 'back' ? `10秒で、うしろへ ${v.toFixed(1)}m` : `10秒で ${v.toFixed(1)}m 歩きました`;
   send(`「${title}」が、${did}\n（${course.name}・練習 ${n}回）`, () => photo(did, `練習 ${n}回・${course.name}`));
@@ -530,6 +548,7 @@ function openQuest(q, runner = null) {
 }
 const conditions = (q) => ['クリア', `線 ${q.few}本まで`, `${q.fast}秒まで`];
 function questIdle(known) {
+  begin = '';
   $('where').textContent = `${quest.name}${inBarn(pet) ? `・${pet.name}` : ''}`;
   $('big').textContent = '';
   const got = starsOf(quest.id);
@@ -538,18 +557,20 @@ function questIdle(known) {
   $('panel').innerHTML = `<ul class="goals">${conditions(quest).map((t, i) => `<li class="${got[i] ? 'on' : ''}">${STAR}${t}</li>`).join('')}</ul>
     <div class="pick" role="group" aria-label="いどむ子"><button class="pet new" id="newPet"><b>この道のために、かく</b></button>${others.map((p) => petCard(p, p === pet)).join('')}</div>
     ${known?.r?.state === 'clear' ? '<button class="btn" id="watch">クリアしたところを見る</button>' : ''}
-    <button class="btn main big" id="train">${known ? `もう30回、練習する` : '30回、練習する'}</button>`;
+    ${known ? moreButtons() : '<button class="btn main big" id="train">30回、練習する</button>'}`;
   paintCards($('panel'));
   $('newPet').onclick = () => openPaper();
   $('panel').querySelectorAll('.pet[data-id]').forEach((b) => (b.onclick = () => openStage(save.pets.find((p) => p.id === Number(b.dataset.id)))));
   if ($('watch')) $('watch').onclick = real;
-  $('train').onclick = train;
+  if ($('train')) $('train').onclick = () => train();
+  else bindMore();
 }
 function questDone() {
   const r = lastStats;
   const won = r.state === 'clear';
   const n = learned().n;
   const lines = linesOf(rig);
+  const old = !won && stuck(learned());
   const now = [won, won && lines <= quest.few, won && r.time <= quest.fast];
   const before = starsOf(quest.id);
   if (won) {
@@ -560,16 +581,17 @@ function questDone() {
   $('big').textContent = won ? 'クリア！' : `${Math.round(r.near * 100)}%`;
   $('small').textContent = won ? `${r.time.toFixed(1)}秒・線 ${lines}本・練習 ${n}回` : `${r.state === 'fell' ? '落ちました' : 'あと少し'}・練習 ${n}回`;
   if (!won && r.near < 0.8 && r.state !== 'fell') $('small').textContent = `ここまで来ました・練習 ${n}回`;
-  $('shout').textContent = won ? (r.up < 0.45 ? 'ほとんど立っていませんが、着いたので、クリアです。' : now.every(Boolean) ? '星、3つ。言うことがありません。' : `次の星は、${now[1] ? `${quest.fast}秒までに着くこと` : `線を${quest.few}本までにすること`}。`) : quest.hint;
+  $('shout').textContent = won ? (r.up < 0.45 ? 'ほとんど立っていませんが、着いたので、クリアです。' : now.every(Boolean) ? '星、3つ。言うことがありません。' : `次の星は、${now[1] ? `${quest.fast}秒までに着くこと` : `線を${quest.few}本までにすること`}。`) : old ? `${quest.hint}この絵のままでは、もう伸びないようです。` : quest.hint;
   const at = STAGES.indexOf(quest);
   const next = STAGES[at + 1];
   $('panel').innerHTML = `<ul class="goals">${conditions(quest).map((t, i) => `<li class="${now[i] || before[i] ? 'on' : ''}">${STAR}${t}</li>`).join('')}</ul>
-    <div class="grid"><button class="btn" id="again">もう一度見る</button><button class="btn" id="fix">絵を直す</button><button class="btn" id="swap">ほかの子にする</button><button class="btn" id="${won ? 'more' : 'list'}">${won ? 'もう30回、練習' : 'ほかのステージ'}</button></div>
-    <button class="btn main big" id="${won ? 'go' : 'more'}">${won ? (next ? `次は「${next.name}」` : 'ステージの一覧へ') : 'もう30回、練習する'}</button>`;
+    <div class="grid"><button class="btn" id="again">もう一度見る</button><button class="btn${old ? ' main' : ''}" id="fix">絵を直す</button><button class="btn" id="swap">ほかの子にする</button><button class="btn" id="${old ? 'anew' : 'list'}">${old ? 'まっさらから' : 'ほかのステージ'}</button></div>
+    ${moreButtons(!won && !old)}${won ? `<button class="btn main big" id="go">${next ? `次は「${next.name}」` : 'ステージの一覧へ'}</button>` : ''}`;
   $('again').onclick = real;
   $('fix').onclick = () => openPaper(pet);
   $('swap').onclick = () => openStage(pet);
-  $('more').onclick = train;
+  bindMore();
+  if ($('anew')) $('anew').onclick = restart;
   if ($('list')) $('list').onclick = () => show('stages');
   if ($('go')) $('go').onclick = () => (next ? openQuest(next, inBarn(pet) ? pet : null) : show('stages'));
   const line = won ? `「${quest.name}」を ${r.time.toFixed(1)}秒でクリア` : `「${quest.name}」の ${Math.round(r.near * 100)}%まで`;

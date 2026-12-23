@@ -33,9 +33,10 @@ function fresh(n, rnd) {
 
 /**
  * from は、前に覚えた動かしかた。あれば、そこから練習をつづける。
+ * floor は、前の練習までの点。grew は、それよりはっきり（2%以上）良くなった、最後の回。
  * @returns {any}
  */
-export function createSchool(rig, course, seed, from = null, praise = PRAISES[0]) {
+export function createSchool(rig, course, seed, from = null, praise = PRAISES[0], floor = -Infinity) {
   const rnd = random(seed);
   const n = geneLength(rig);
   const bell = () => (rnd() + rnd() + rnd() - 1.5) * 1.3;
@@ -44,7 +45,8 @@ export function createSchool(rig, course, seed, from = null, praise = PRAISES[0]
   const known = (from && Array.isArray(from[0]) ? from : [from]).filter((g) => g && g.length === n).slice(0, 8);
   for (const g of known) kids.push(g.slice());
   while (kids.length < KIDS) kids.push(known.length && kids.length < KIDS - 5 ? vary(known[kids.length % known.length], 0.25) : fresh(n, rnd));
-  const school = { round: 0, best: null, last: null, tryOne, done: [] };
+  let mark0 = floor;
+  const school = { round: 0, grew: 0, best: null, last: null, tryOne, done: [] };
   function vary(g, size) {
     const out = g.slice();
     const rate = 0.15 + rnd() * 0.35;
@@ -65,6 +67,10 @@ export function createSchool(rig, course, seed, from = null, praise = PRAISES[0]
     school.last = ranked;
     if (!school.best || ranked[0].score > school.best.score) school.best = ranked[0];
     school.round++;
+    if (school.best.score > mark0 + Math.max(0.1, Math.abs(mark0) * 0.02) || mark0 === -Infinity) {
+      mark0 = school.best.score;
+      school.grew = school.round;
+    }
     const pick = () => ranked[Math.floor(rnd() * rnd() * 9)].genes;
     kids = [ranked[0].genes, ranked[1].genes];
     const size = Math.max(0.12, 0.5 - school.round * 0.01);

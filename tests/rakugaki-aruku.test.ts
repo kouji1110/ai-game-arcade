@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createSchool } from '../public/play/rakugaki-aruku/learn.js';
+import { practice } from '../public/play/rakugaki-aruku/practice.js';
 import { raceOf } from '../public/play/rakugaki-aruku/race.js';
 import { RESIDENTS, genesOf } from '../public/play/rakugaki-aruku/residents.js';
 import { buildRig } from '../public/play/rakugaki-aruku/rig.js';
@@ -62,6 +63,16 @@ describe('歩く練習', () => {
       while (!school.round) school.tryOne();
       expect(school.best!.m).toBeGreaterThanOrEqual(far.m);
     }
+  });
+
+  it('says in which round it last got clearly better, and never when it did not', { timeout: 30_000 }, async () => {
+    const last = async (floor?: number) => {
+      let note;
+      for await (const n of practice({ strokes: WALKER, course: 'hiroba', praise: 'far', seed: 3, from: null, rounds: 4, floor })) note = n;
+      return note!;
+    };
+    expect((await last()).grew).toBeGreaterThan(0);
+    expect(await last(500)).toMatchObject({ round: 4, grew: 0 });
   });
 
   it('walks the same way every time', { timeout: 30_000 }, () => {

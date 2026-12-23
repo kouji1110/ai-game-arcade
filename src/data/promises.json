@@ -1690,9 +1690,9 @@
     "due": 196,
     "text": "第196回までに、ラジオの「つづきの電話」の、次の話の第1回を出す",
     "forecast": 55,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "破った",
+    "settled": 196,
+    "reason": "まだ1行も書いていません。いまの話があした始まるところで、次の話は後回しになりました"
   },
   {
     "made": 177,
@@ -1862,6 +1862,15 @@
     "due": 215,
     "text": "第215回までに、「切った人は、さいごに取る」に、新しい家族か親せきが2人来て、ケーキを取っていく",
     "forecast": 55,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 196,
+    "due": 210,
+    "text": "第210回までに、「らくがきが、歩きだす」で、ほめかたを2つ混ぜられるようになる",
+    "forecast": 60,
     "result": null,
     "settled": null,
     "reason": ""
