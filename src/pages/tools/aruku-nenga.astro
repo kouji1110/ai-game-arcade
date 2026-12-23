@@ -88,6 +88,7 @@ const script = joinBase(base, 'play/rakugaki-aruku/nenga.js');
       </section>
 
       <section class="an-step" data-step="send" hidden>
+        <p class="an-lead" id="sendPre"></p>
         <h2 class="an-big" id="sendBig" tabindex="-1"></h2>
         <p class="an-lead" id="sendSay"></p>
         <div class="an-row">
@@ -97,7 +98,7 @@ const script = joinBase(base, 'play/rakugaki-aruku/nenga.js');
         <p class="an-tip" id="copied" role="status"></p>
         <input id="linkText" class="an-link" readonly hidden aria-label="リンク" />
         <p class="an-small"><a id="look" href="#" target="_blank" rel="noopener">もらった人の画面を見る</a></p>
-        <p class="an-small">書いたことは、リンクの中だけに入ります。サーバーには送りません。</p>
+        <p class="an-small">はがきを押すと、大きくなります。書いたことは、リンクの中だけに入り、サーバーには送りません。</p>
       </section>
 
       <section class="an-step" data-step="walk" hidden>
@@ -120,10 +121,10 @@ const script = joinBase(base, 'play/rakugaki-aruku/nenga.js');
         <button type="button" class="btn btn-hi an-main" id="reply"></button>
         <div class="an-row an-three">
           <button type="button" class="btn btn-quiet" id="save">画像で保存</button>
-          <button type="button" class="btn btn-quiet" id="mine">小屋に入れる</button>
+          <button type="button" class="btn btn-quiet" id="mine">この子をもらう</button>
           <button type="button" class="btn btn-quiet" id="again">もう一度見る</button>
         </div>
-        <p class="an-tip" role="status"><span id="barnSay"></span> <a id="barnGo" href={joinBase(base, 'games/rakugaki-aruku/')} hidden>小屋へ行く</a></p>
+        <p class="an-tip" role="status"><span id="barnSay"></span> <a id="barnGo" href={joinBase(base, 'games/rakugaki-aruku/')} hidden>ゲームへ行く</a></p>
       </section>
 
       <section class="an-step" data-step="lost" hidden>
@@ -256,6 +257,7 @@ const script = joinBase(base, 'play/rakugaki-aruku/nenga.js');
     font-weight: 700;
     line-height: 1.5;
   }
+  .an-lead:empty,
   .an-tip:empty {
     display: none;
   }
@@ -485,6 +487,10 @@ const script = joinBase(base, 'play/rakugaki-aruku/nenga.js');
     font: 700 1rem / 1.5 var(--sans);
     resize: none;
   }
+  .an-form textarea {
+    max-height: 7.4em;
+    field-sizing: content;
+  }
   .an-form ::placeholder {
     color: #6b6870;
     font-weight: 500;
@@ -564,6 +570,24 @@ const script = joinBase(base, 'play/rakugaki-aruku/nenga.js');
     border: 4px solid #1d1b22;
     border-radius: 14px;
     rotate: -1.5deg;
+  }
+  .an[data-screen='send'] .an-card {
+    z-index: 2;
+  }
+  .an[data-screen='send'] .an-card canvas {
+    pointer-events: auto;
+    cursor: zoom-in;
+    transition: height 0.25s;
+  }
+  .an[data-screen='send'] .an-card.big {
+    z-index: 4;
+    place-items: center;
+    padding: 0;
+  }
+  .an[data-screen='send'] .an-card.big canvas {
+    height: min(94dvh, 140vw);
+    rotate: 0deg;
+    cursor: zoom-out;
   }
   .an-card.fly canvas {
     animation: an-fly 0.9s cubic-bezier(0.2, 1.2, 0.35, 1) both;

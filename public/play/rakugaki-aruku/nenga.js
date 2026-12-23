@@ -55,9 +55,11 @@ function measure(jump = false) {
   const [fw, fh] = wide ? [panel ? panel.left : w, h] : [w, Math.max(120, panel ? panel.top + scrollY : h)];
   const tall = scene.home ? 560 : 440;
   const room = page.dataset.screen === 'write' || page.dataset.screen === 'draw' ? 0.88 : wide ? 0.72 : 0.8;
-  const low = fh * room;
+  const scale = Math.min(w >= 900 ? 1.3 : 1, fw / (scene.home ? 760 : 620), (fh * room) / tall);
+  // 道ばたの札が、下の字にかからないように
+  const low = wide || !scene.marks ? fh * room : Math.min(fh * room, fh - 158 * scale);
   page.style.setProperty('--free', `${fh}px`);
-  view.to = { mid: fw / 2, low, scale: Math.min(w >= 900 ? 1.3 : 1, fw / (scene.home ? 760 : 620), low / tall) };
+  view.to = { mid: fw / 2, low, scale };
   if (jump || !view.low || calm.matches) Object.assign(view, view.to);
 }
 addEventListener('resize', () => measure());
@@ -528,8 +530,10 @@ function openSend() {
   const all = whereIs(ready, pace, due).all;
   showCard({ ...ready }, letter.walked + all, false);
   const who = letter.name || 'この子';
+  $('sendPre').textContent = letter.now ? '' : `${kindOf(due) === 'nenga' && newYear(depart) ? '元日の0時' : 'あしたの朝7時'}までに歩くのは`;
   $('sendBig').textContent = letter.now ? 'すぐに、とどきます' : lengthText(all);
-  $('sendSay').textContent = letter.now ? `リンクをひらくと、${who}が歩いて入ってきます。` : `いま出発すると、${kindOf(due) === 'nenga' && newYear(depart) ? '元日の0時' : 'あしたの朝7時'}までに歩く長さです。もらった人は、いまどこを歩いているかを、いつでも見られます。`;
+  $('sendSay').textContent = letter.now ? `リンクをひらくと、${who}が歩いて入ってきます。` : 'もらった人は、いまどこまで来たかを、いつでも見られます。';
+  $('cardBox').classList.remove('big');
   $('copied').textContent = '';
   $('look').href = `#${code}`;
   $('share').hidden = !navigator.share;
@@ -578,6 +582,8 @@ function showCard(card, m, fly) {
   k.setAttribute('aria-label', cardWords(card));
   $('cardBox').classList.toggle('fly', fly && !calm.matches);
 }
+// 送る前に、大きくして読みなおせる
+$('cardBox').onclick = () => page.dataset.screen === 'send' && $('cardBox').classList.toggle('big');
 $('save').onclick = () => $('card').toBlob(async (blob) => {
   const file = new File([blob], 'nenga.png', { type: 'image/png' });
   try {
@@ -603,7 +609,7 @@ function openWalk() {
   $('walkWho').textContent = mine ? `${got.to ? `${got.to}への` : ''}${kind}は、いまここです` : `${got.from ? `${got.from}から、` : ''}${kind}が歩いてきます`;
   const day = new Date(got.due + 9 * 3600e3);
   const h = day.getUTCHours();
-  $('walkWhen').textContent = `${day.getUTCMonth() + 1}月${day.getUTCDate()}日の${h}時に着きます。${mine ? '' : 'そのとき、もう一度このリンクをひらいてください。'}`;
+  $('walkWhen').textContent = `${day.getUTCMonth() + 1}月${day.getUTCDate()}日の${h}時に着きます。${mine ? '' : '朝になってからでも、だいじょうぶ。送られてきたリンクを、もう一度押してください。'}`;
   $('walkSend').hidden = mine;
   $('walkMine').hidden = !mine;
   let last = 0;
@@ -676,7 +682,7 @@ function openCard(all, total) {
 }
 $('reply').onclick = () => {
   const all = whereIs(got, pace, got.due).all;
-  Object.assign(letter, { strokes: got.strokes, genes: got.genes, name: got.name, to: got.from, from: got.to, say: '', color: (got.color + 1) % COLORS.length, trips: Math.min(64, got.trips + 1), walked: got.walked + all, back: !got.back, now: false });
+  Object.assign(letter, { strokes: got.strokes, genes: got.genes, name: got.name, to: got.from, from: got.to, say: '', color: (got.color + 1) % COLORS.length, trips: Math.min(64, got.trips + 1), walked: got.walked + all, back: !got.back, now: got.due === got.depart });
   openWrite(openArrive);
 };
 $('again').onclick = () => openArrive();
@@ -684,15 +690,15 @@ $('mine').onclick = () => {
   const d = read(BARN) || {};
   const list = Array.isArray(d.pets) ? d.pets : [];
   const same = JSON.stringify(got.strokes);
-  if (list.some((p) => JSON.stringify(p?.strokes) === same)) return ($('barnSay').textContent = `${got.name}は、もう小屋にいます。`);
-  if (list.length >= 24) return ($('barnSay').textContent = '小屋がいっぱいです。1ぴき出すと、入れます。');
+  if (list.some((p) => JSON.stringify(p?.strokes) === same)) return ($('barnSay').textContent = `${got.name}は、もうあなたの所にいます。`);
+  if (list.length >= 24) return ($('barnSay').textContent = 'ゲームの小屋がいっぱいです。1ぴき出すと、もらえます。');
   const touch = got.genes.length > geneLength(rig);
   const r = run(rig, got.genes, courseOf('hiroba'));
   const next = Number(d.next) || list.length + 1;
   list.push({ id: next, name: got.name, strokes: got.strokes, learned: { [`stand:hiroba${touch ? ':touch' : ''}`]: { g: got.genes, m: r.m, s: r.up * r.up * Math.max(0, r.m) + r.up * 2, n: 30, since: 30, r: { m: r.m, up: r.up, air: r.air } } } });
   try {
     localStorage.setItem(BARN, JSON.stringify({ ...d, pets: list, next: next + 1 }));
-    $('barnSay').textContent = `「らくがきが、歩きだす」の小屋に入りました。`;
+    $('barnSay').textContent = `${got.name}をもらいました。練習させたり、かけっこに出したりできます。`;
     $('barnGo').hidden = false;
   } catch {
     $('barnSay').textContent = 'この画面では、おぼえておけませんでした。';

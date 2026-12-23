@@ -162,9 +162,9 @@ const THINGS = {
     c.textBaseline = 'middle';
     c.fillText('3', 0, -194);
     box(c, -34, -142, 68, 54, '#fffdf6');
-    cap(c, 74, 214, -8, 14, L);
-    box(c, 78, -40, 132, 12, '#80502f');
-    cap(c, 74, 214, -40, 18, L);
+    for (const x of [92, 184]) box(c, x, -34, 12, 38, '#80502f');
+    box(c, 78, -44, 132, 12, '#80502f');
+    cap(c, 74, 214, -44, 18, L);
   },
   kamakura(c, L, r) {
     c.beginPath();
