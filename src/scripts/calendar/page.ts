@@ -107,7 +107,7 @@ export function calendar(box: HTMLElement, signal: AbortSignal): void {
     big.setAttribute('aria-label', `${YEAR}年${month}月のカレンダー。絵は「${pictureOf(month).title}」`);
     const wait = $('[data-wait]');
     wait.hidden = !kept.story || openMonth(month, new Date());
-    wait.textContent = `${month}月の書きこみは、${month}月1日から、ここで読めます。印刷すると、先に出ます。`;
+    wait.textContent = `${month}月の書きこみは、${month}月1日になると、ここに出ます。待てない人は、紙に印刷すると、12月まで読めます。`;
     // スマホでは紙の字が小さいので、書きこみだけを下に大きく並べる
     const open = kept.story && openMonth(month, new Date());
     $('[data-notes]').replaceChildren(...(open ? notesOf(month) : []).map((n) => {
