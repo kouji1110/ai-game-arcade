@@ -9,6 +9,7 @@ import { KNOTS_PUBLISHED, knotPath } from '../lib/zukan/musubi';
 import { ITEMS as ZUKAN, PUBLISHED, zukanPath } from '../lib/zukan/items';
 import HomeBig from '../components/HomeBig.astro';
 import HomeRoad from '../components/HomeRoad.astro';
+import { faceOf } from '../lib/road-faces';
 import FavStrip from '../components/FavStrip.astro';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -139,7 +140,7 @@ const homeGames = HOME_PICKS.flatMap(({ slug }) => games.filter((g) => g.id === 
 const homeHow = Object.fromEntries(HOME_PICKS.map(({ slug, how }) => [slug, how]));
 const toolGroup = toolGroups(jstDay(new Date()))[0]!;
 /** The one large thing at the top: around New Year the road with the cards on it, the rest of the year 1万年後. */
-const newYear = jstDay(new Date()) >= '2026-12-24' && jstDay(new Date()) <= '2027-01-07';
+const newYear = !!faceOf(jstDay(new Date()));
 ---
 
 <BaseLayout>

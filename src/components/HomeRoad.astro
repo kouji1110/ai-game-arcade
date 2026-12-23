@@ -1,35 +1,48 @@
 ---
 import { jstDay } from '../lib/dates';
 import { joinBase, toolPath } from '../lib/paths';
+import { FACES, chipOf, faceOf } from '../lib/road-faces';
 /**
- * The top of the home page around New Year (until 7 January; before and after it is HomeBig): the snowy road of となり町
+ * The top of the home page around New Year (road-faces.ts; before and after it is HomeBig): the snowy road of となり町
  * in the light of this very hour, and on it a sheep with a card on its back, really walking (nenga-home.js). Somebody
- * with a creature of their own in 「らくがきが、歩きだす」 sees that one. On 24 and 25 December a card sent at once is a
- * Christmas card, so that is what stands here.
+ * with a creature of their own in 「らくがきが、歩きだす」 sees that one.
  */
 const base = import.meta.env.BASE_URL;
 const day = jstDay(new Date());
-const xmas = day.endsWith('12-24') || day.endsWith('12-25');
-const href = `${toolPath(base, 'aruku-nenga')}${xmas ? '?sugu' : ''}`;
+const now = faceOf(day) ?? FACES[0]!;
+const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsuhinode') };
 ---
 
-<a class="road" href={href} data-road={joinBase(base, 'play/rakugaki-aruku/nenga-home.js')} data-road-snow={xmas ? 'yes' : undefined}>
+<div class="road" data-road={joinBase(base, 'play/rakugaki-aruku/nenga-home.js')}>
   <canvas aria-hidden="true"></canvas>
-  <span class="road-text">
-    <span class="chip chip-ink" data-road-chip>{xmas ? (day.endsWith('24') ? 'きょうは、クリスマスイブ' : 'メリークリスマス') : 'もうすぐ、お正月'}</span>
-    <strong><span>歩いてとどく</span><span>{xmas ? 'クリスマスカード' : '年賀状'}</span></strong>
-    <span class="road-say" data-road-say>{xmas ? <><span class="nw">羊をかくと、本当に歩いてとどけます。</span><span class="nw">元日の0時に着く、年賀状にもできます。</span></> : <><span class="nw">羊をかくと、本当に歩いて、</span><span class="nw">元日の0時にとどけます。</span></>}</span>
-    <span class="btn btn-hi">1通、出してみる</span>
-  </span>
-</a>
+  {FACES.map((f) => (
+    <div class="road-face" data-face={f.id} data-snow={f.snow && 'yes'} data-sunrise={f.sunrise && 'yes'} hidden={f !== now}>
+      <a class="road-text" href={`${toolPath(base, 'aruku-nenga')}${f.ask ?? ''}`}>
+        <span class="chip chip-ink" data-road-chip>{chipOf(f, f === now ? day : f.from)}</span>
+        <strong>{f.head.map((line) => <span>{line}</span>)}</strong>
+        <span class="road-say">{f.say.map((line) => <span class="nw">{line}</span>)}</span>
+        <span class="btn btn-hi">{f.go}</span>
+      </a>
+      {f.more && <a class="road-more" href={more[f.more.to]}>{f.more.text}</a>}
+    </div>
+  ))}
+</div>
 
 <script>
+  import { jstDay } from '../lib/dates';
   import { onPage } from '../lib/page-life';
+  import { chipOf, faceOf } from '../lib/road-faces';
 
   onPage('home-road', (signal) => {
     const box = document.querySelector<HTMLElement>('[data-road]');
     const canvas = box?.querySelector('canvas');
     if (!box || !canvas) return;
+    const day = jstDay(new Date());
+    const face = faceOf(day);
+    if (face) for (const el of box.querySelectorAll<HTMLElement>('[data-face]')) el.hidden = el.dataset.face !== face.id;
+    const shown = box.querySelector<HTMLElement>('[data-face]:not([hidden])')!;
+    const chip = shown.querySelector('[data-road-chip]')!;
+    if (face) chip.textContent = chipOf(face, day);
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let art: ((dt: number, t: number) => void) | null = null;
     let seen = false;
@@ -56,8 +69,8 @@ const href = `${toolPath(base, 'aruku-nenga')}${xmas ? '?sugu' : ''}`;
         /* the sheep walks */
       }
       const pet = ownPet(kept);
-      if (pet) box.querySelector('[data-road-chip]')!.textContent = `あなたの「${pet.name}」が、歩いています`;
-      art = createRoadArt(canvas, { pet, day: Math.floor(Date.now() / 86_400_000), snow: box.dataset.roadSnow === 'yes', calm });
+      if (pet) chip.textContent = `あなたの「${pet.name}」が、歩いています`;
+      art = createRoadArt(canvas, { pet, day: Math.floor(Date.now() / 86_400_000), snow: shown.dataset.snow === 'yes', sunrise: shown.dataset.sunrise === 'yes', calm, room: () => shown.offsetTop });
       box.classList.add('is-live');
       start();
     };
