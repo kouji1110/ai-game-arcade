@@ -5,7 +5,7 @@
 import { creature } from './draw.js';
 import { slim } from './nenga-code.js';
 import { HERD } from './nenga-herd.js';
-import { lightAt, paintRoad, parcel } from './nenga-road.js';
+import { NEW_YEAR, lightAt, paintRoad, parcel } from './nenga-road.js';
 import { createWalker, paceOf } from './nenga-walk.js';
 import { buildRig } from './rig.js';
 import { FPS, geneLength } from './sim.js';
@@ -24,7 +24,7 @@ export function ownPet(raw) {
   }
   return null;
 }
-export function createRoadArt(canvas, { pet = null, day = 0, snow = false, calm = false } = {}) {
+export function createRoadArt(canvas, { pet = null, day = 0, snow = false, sunrise = false, calm = false, room = () => Infinity } = {}) {
   const c = canvas.getContext('2d');
   const who = pet || HERD[day % HERD.length];
   const rig = buildRig(who.strokes);
@@ -44,7 +44,7 @@ export function createRoadArt(canvas, { pet = null, day = 0, snow = false, calm 
     });
     prints = prints.slice(-90);
   }
-  /** dt 秒ぶん進めて、1まい描く。t は秒。 */
+  /** dt 秒ぶん進めて、1まい描く。t は秒。room は、字のはじまる高さ（足をその上に置く）。 */
   return function frame(dt, t) {
     late = Math.min(4 / FPS, late + dt);
     while (!calm && late >= 1 / FPS) {
@@ -57,13 +57,15 @@ export function createRoadArt(canvas, { pet = null, day = 0, snow = false, calm 
     const [pw, ph] = [Math.round(w * r), Math.round(h * r)];
     if (canvas.width !== pw || canvas.height !== ph) Object.assign(canvas, { width: pw, height: ph });
     const wide = w >= 900;
-    const low = h * (wide ? 0.6 : 0.56);
+    const low = wide ? h * 0.6 : Math.min(h * 0.56, room() - 16);
     const scale = Math.min(w / (wide ? 1300 : 640), low / 400);
     const mid = w * (wide ? 0.6 : 0.5);
     const x = from + walker.at;
     cam = cam === null ? x : cam + (x - cam) * (1 - Math.exp(-dt * 5));
     c.setTransform(r, 0, 0, r, 0, 0);
-    paintRoad(c, { at: cam, w, h, scale, low, mid, light: lightAt(Date.now()), marks: false, prints, t, flakes: snow && !calm ? Math.min(1, w / 1100 + 0.15) : 0 });
+    const hour = ((Date.now() / 3600e3 + 9) % 24);
+    const dawn = sunrise && hour > 5.8 && hour < 16.5;
+    paintRoad(c, { at: cam, w, h, scale, low, mid, light: dawn ? NEW_YEAR : lightAt(Date.now()), sun: dawn ? { x: wide ? 0.5 : 0.68, y: wide ? 0.72 : 0.5, r: 0.26, color: '#e0432b' } : null, marks: false, prints, t, peaks: wide ? 0.6 : 1, flakes: snow && !calm ? Math.min(1, w / 1100 + 0.15) : 0 });
     c.save();
     c.translate(mid, low);
     c.scale(scale, scale);

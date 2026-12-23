@@ -12,7 +12,6 @@
   background: #cdd6ec;
   color: #1d1b22;
   text-align: center;
-  text-decoration: none;
 }
 .road canvas {
   position: absolute;
@@ -25,12 +24,40 @@
 .road.is-live canvas {
   opacity: 1;
 }
-.road-text {
+.road-face {
   position: relative;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 0 16px 26px;
+}
+.road-face[hidden] {
+  display: none;
+}
+.road-text {
   display: grid;
   justify-items: center;
   gap: 10px;
-  padding: 0 16px 26px;
+  width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+/* The whole picture opens it, not only the words on the snow. */
+.road-text::before {
+  content: '';
+  position: absolute;
+  inset: -100svh 0 0;
+}
+.road-text > * {
+  position: relative;
+}
+.road-more {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-weight: 700;
 }
 .road strong {
   font-family: var(--display);
@@ -54,7 +81,7 @@
   background: #ffe500;
   color: #1d1b22;
 }
-.road:hover .btn {
+.road-text:hover .btn {
   background: #1d1b22;
   color: #ffffff;
 }
@@ -64,14 +91,17 @@
     height: clamp(560px, 70svh, 720px);
     text-align: left;
   }
+  .road-face {
+    justify-items: end;
+    width: var(--page);
+    margin: 0 auto;
+    padding: 0 0 40px;
+  }
   .road-text {
     grid-template-columns: 1fr auto;
     align-items: end;
     justify-items: start;
     gap: 14px 40px;
-    width: var(--page);
-    margin: 0 auto;
-    padding: 0 0 40px;
   }
   .road-text .chip {
     grid-column: 1;
