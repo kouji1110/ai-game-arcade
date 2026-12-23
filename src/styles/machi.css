@@ -2,13 +2,75 @@
 .machi-head {
   padding-bottom: 0;
 }
+/* 作品の名前でさがす */
+.machi-find {
+  margin: 16px 0 0;
+}
+.machi-find input {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 440px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-base);
+}
+.machi-find input::placeholder {
+  color: var(--muted);
+}
+.machi-find ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.machi-find ul[hidden] {
+  display: none;
+}
+.machi-find button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  width: 100%;
+  height: 100%;
+  min-height: 48px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.machi-find button span {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.machi-find p {
+  margin: 8px 0 0;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.machi-find p:empty {
+  margin: 0;
+}
 .machi-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 24px;
-  margin: 20px 0 0;
+  margin: 12px 0 0;
 }
 .machi-kinds {
   display: flex;
@@ -179,6 +241,38 @@ div.machi-dusk {
 }
 .machi-tile li.is-off {
   visibility: hidden;
+}
+/* The place just asked for by name: a yellow frame round the whole building for a few seconds. */
+.machi-tile li.is-found {
+  z-index: 1;
+}
+.machi-tile li.is-found a,
+.machi-tile li.is-found a:focus-visible {
+  border-radius: var(--r-md);
+  outline: 6px solid var(--hi);
+  outline-offset: 0;
+}
+.machi-tile li.is-found a .machi-name,
+.machi-tile li.is-found a:focus-visible .machi-name {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .machi-tile li.is-found a {
+    animation: machi-found 0.7s ease-in-out 3 alternate;
+  }
+}
+@keyframes machi-found {
+  to {
+    outline-offset: 8px;
+  }
+}
+.machi-new li {
+  scroll-margin-top: 40vh;
+  border-radius: var(--r-pill);
+}
+.machi-new li.is-found {
+  outline: 6px solid var(--hi);
 }
 
 /* The light of the hour, by Japan's clock: one wash of colour over the picture, windows on top. */

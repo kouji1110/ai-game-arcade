@@ -4,6 +4,7 @@ import { DISTRICTS, PLACES, TILE, placeId, tortoiseAt } from '../../lib/machi';
 import { drawDistrict } from '../../lib/machi-art';
 import { drawGround } from '../../lib/machi-ground';
 import { machiWorks } from '../../lib/machi-works';
+import type { MachiName } from '../../lib/machi-search';
 import { joinBase } from '../../lib/paths';
 import { BUS, busBody, busInside, busWheels } from '../../lib/bus/people';
 
@@ -20,6 +21,7 @@ const districts = DISTRICTS.map((d) => ({
     return [{
       ...p,
       id: placeId(p.ref),
+      also: work && p.label ? work.title : undefined,
       title: p.label ?? work!.title,
       kind: work?.kind ?? p.kind!,
       href: work?.href ?? joinBase(base, p.ref.slice('page:'.length)),
@@ -29,7 +31,11 @@ const districts = DISTRICTS.map((d) => ({
 const grounds = (['wide', 'tall'] as const).map((shape) => ({ shape, ...drawGround(shape) }));
 const count = districts.reduce((n, d) => n + d.places.length, 0);
 const housed = new Set(PLACES.map((p) => p.ref));
-const newcomers = [...works].filter(([ref]) => !housed.has(ref)).map(([, w]) => w);
+const newcomers = [...works].filter(([ref]) => !housed.has(ref)).map(([ref, w]) => ({ ...w, id: placeId(ref) }));
+const names: MachiName[] = [
+  ...districts.flatMap((d) => d.places.map((p) => ({ id: p.id, names: p.also ? [p.title, p.also] : [p.title], near: d.name }))),
+  ...newcomers.map((w) => ({ id: w.id, names: [w.title], near: '引っ越してきたばかり' })),
+];
 const kinds = ['遊ぶ', '読む', '見る', '使う'] as const;
 const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(2)}%`;
 const start = tortoiseAt(Date.now());
@@ -43,6 +49,12 @@ const spots = Object.fromEntries(districts.flatMap((d) => d.places.map((p) => [p
       <h1>町の地図</h1>
       <p>ここの作品は、ぜんぶこの町のどこかにあります。気になる建物を押すと、入れます。</p>
     </header>
+    <form class="machi-find" role="search" data-find autocomplete="off">
+      <label class="sr-only" for="machi-find-q">作品の名前でさがす</label>
+      <input id="machi-find-q" type="search" placeholder="作品の名前でさがす" enterkeyhint="search" data-find-q />
+      <ul data-find-hits aria-label="見つかった作品" hidden></ul>
+      <p data-find-say role="status"></p>
+    </form>
     <div class="machi-bar">
       <div class="machi-kinds" role="group" aria-label="地図に出すもの">
         <button type="button" data-kind="" aria-pressed="true">ぜんぶ</button>
@@ -121,12 +133,13 @@ const spots = Object.fromEntries(districts.flatMap((d) => d.places.map((p) => [p
           <h2 id="machi-new-title">引っ越してきたばかり</h2>
           <p>まだ家が決まっていない、新しい作品です。</p>
           <ul>
-            {newcomers.map((w) => <li><a href={w.href}><span class="chip">{w.kind}</span>{w.title}</a></li>)}
+            {newcomers.map((w) => <li id={w.id}><a href={w.href}><span class="chip">{w.kind}</span>{w.title}</a></li>)}
           </ul>
         </section>
       )
     }
     <p class="machi-foot">昼は明るく、夜は窓に明かりがつきます（日本時間）。行ったところの名前には、黄色い印がつきます。印は、このブラウザの中だけに残ります。</p>
+    <script type="application/json" data-machi-names set:html={JSON.stringify(names).replace(/</g, '\\u003c')} />
     <script type="application/json" data-machi-spots set:html={JSON.stringify(spots).replace(/</g, '\\u003c')} />
   </div>
 </BaseLayout>
@@ -135,6 +148,7 @@ const spots = Object.fromEntries(districts.flatMap((d) => d.places.map((p) => [p
   import { onPage } from '../../lib/page-life';
   import { STAND, STOPS, busAt, mapAt, nextStop } from '../../lib/bus/route';
   import { MACHI_KEY, jstParts, parseBeen, timeOfDay, tortoiseAt, type Tortoise } from '../../lib/machi';
+  import { findNames, type MachiName } from '../../lib/machi-search';
 
   onPage('machi', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-machi]');
@@ -231,18 +245,80 @@ const spots = Object.fromEntries(districts.flatMap((d) => d.places.map((p) => [p
       for (const o of buttons) o.setAttribute('aria-pressed', String(o.dataset.kind === kind));
       for (const li of root.querySelectorAll<HTMLElement>('[data-place-kind]')) li.classList.toggle('is-off', !!kind && li.dataset.placeKind !== kind);
     };
-    for (const b of buttons)
-      b.addEventListener('click', () => {
-        const kind = b.dataset.kind ?? '';
-        only(kind);
-        // Kept in the address, so coming back from a work finds the map as it was.
-        const url = new URL(location.href);
-        if (kind) url.searchParams.set('kind', kind);
-        else url.searchParams.delete('kind');
-        history.replaceState(history.state, '', url);
-      }, { signal });
+    /** Kept in the address, so coming back from a work finds the map as it was. */
+    const choose = (kind: string) => {
+      only(kind);
+      const url = new URL(location.href);
+      if (kind) url.searchParams.set('kind', kind);
+      else url.searchParams.delete('kind');
+      history.replaceState(history.state, '', url);
+    };
+    for (const b of buttons) b.addEventListener('click', () => choose(b.dataset.kind ?? ''), { signal });
     const kept = new URLSearchParams(location.search).get('kind') ?? '';
     if ([...buttons].some((b) => b.dataset.kind === kept)) only(kept);
+
+    // 作品の名前でさがす
+    const names = JSON.parse(root.querySelector('[data-machi-names]')!.textContent ?? '[]') as MachiName[];
+    const form = root.querySelector<HTMLFormElement>('[data-find]')!;
+    const q = root.querySelector<HTMLInputElement>('[data-find-q]')!;
+    const hits = root.querySelector<HTMLUListElement>('[data-find-hits]')!;
+    const found = root.querySelector<HTMLElement>('[data-find-say]')!;
+    let timer = 0;
+    let marked: HTMLElement | null = null;
+    const unmark = () => {
+      clearTimeout(timer);
+      marked?.classList.remove('is-found');
+      marked = null;
+    };
+    signal.addEventListener('abort', unmark);
+    const close = () => {
+      hits.replaceChildren();
+      hits.hidden = true;
+      found.textContent = '';
+    };
+    const goTo = (id: string) => {
+      const target = document.getElementById(id);
+      const link = target?.querySelector('a');
+      if (!target || !link) return;
+      // Closed first, so that the map has stopped moving before the page scrolls to the place.
+      close();
+      if (target.classList.contains('is-off')) choose('');
+      unmark();
+      marked = target;
+      target.classList.add('is-found');
+      link.focus({ preventScroll: true });
+      link.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      timer = window.setTimeout(unmark, 6000);
+    };
+    const list = () => {
+      const all = findNames(names, q.value);
+      hits.replaceChildren(...all.slice(0, 6).map((h) => {
+        const li = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        const title = document.createElement('b');
+        title.textContent = h.name;
+        const near = document.createElement('span');
+        near.textContent = h.near;
+        button.append(title, near);
+        button.addEventListener('click', () => goTo(h.id));
+        li.append(button);
+        return li;
+      }));
+      hits.hidden = !all.length;
+      found.textContent =
+        !q.value.trim() ? ''
+        : !all.length ? '見つかりません。名前の一部だけでも、さがせます。'
+        : all.length > 6 ? `ほかに${all.length - 6}件あります。続けて入れると、しぼれます。`
+        : '';
+    };
+    q.addEventListener('input', list, { signal });
+    q.addEventListener('focus', list, { signal });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const first = findNames(names, q.value)[0];
+      if (first) goTo(first.id);
+    }, { signal });
 
     // 行ったところ
     let been = new Set<string>();
