@@ -27,6 +27,7 @@ const kinds: Kind[] = ['a', 'k', 'b'];
 
   <div class="tool ft" data-futon>
     <div class="ft-main">
+      <p class="tool-example" data-example><span class="nw">これは見本です（6畳に4人）</span><a href="#ft-people-title">自分の部屋に直す</a></p>
       <div class="ft-answer" aria-live="polite" data-answer>
         <p class="ft-headline" data-headline><span class="nw">4人</span><span class="nw">ねられます</span></p>
         <p class="ft-sub" data-sub><span class="nw">6畳に、</span><span class="nw">おとな2・子ども2</span></p>
@@ -166,6 +167,7 @@ const kinds: Kind[] = ['a', 'k', 'b'];
       /* 保存できない設定でも使える */
     }
     const state: State = fromQuery(new URLSearchParams(location.search).has('p') ? location.search : saved);
+    const SAMPLE = toQuery(fromQuery(''));
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const svg = q<SVGSVGElement>('[data-svg]');
 
@@ -250,6 +252,7 @@ const kinds: Kind[] = ['a', 'k', 'b'];
       svg.innerHTML = picture();
       const seats = total(solved.counts);
       const want = total(state.counts);
+      q<HTMLElement>('[data-example]').hidden = toQuery(state) !== SAMPLE;
       const answer = q<HTMLElement>('[data-answer]');
       answer.dataset.v = want && seats < want ? 'no' : 'ok';
       if (!want) chunks(q('[data-headline]'), 'だれが', 'ねますか？');

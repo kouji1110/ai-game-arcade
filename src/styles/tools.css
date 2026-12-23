@@ -416,3 +416,41 @@
     max-height: 13.5em;
   }
 }
+
+/* ---- "This is only an example": above an answer that stands before its inputs, until something is changed ---- */
+
+.tool-example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.tool-example[hidden] {
+  display: none;
+}
+.tool-example a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 800;
+  text-decoration: none;
+}
+/* Beside each other the inputs are in sight already. */
+@media (min-width: 901px) {
+  .tool-example a {
+    display: none;
+  }
+}
+/* Where its link lands: under the header that stays on top. */
+:is(.ft-pane, .tz-pane) h2 {
+  scroll-margin-top: 80px;
+}

@@ -29,7 +29,7 @@ const limits = [
     <div class="od-bench">
       <div class="od-out">
         <div class="tool-result od-answer" aria-live="polite">
-          <p class="tool-label">{YEAR}年の元日</p>
+          <p class="tool-label"><span data-example>見本の3人なら、</span>{YEAR}年の元日に</p>
           <p class="od-total" data-total></p>
           <p class="od-bags" data-bags></p>
           <ul class="od-money" data-money>
@@ -56,7 +56,17 @@ const limits = [
       </div>
 
       <div class="od-in">
-        <section class="pane" aria-labelledby="od-rule-title">
+        <section class="pane od-who" aria-labelledby="od-kids-title">
+          <h2 class="od-h2" id="od-kids-title">子どもと、いまの学年</h2>
+          <ul class="od-kids" data-kids></ul>
+          <p class="tool-picks">
+            <button type="button" class="tool-pick" data-add>子どもを足す</button>
+            <button type="button" class="tool-pick tool-pick-quiet" data-reset>見本にもどす</button>
+          </p>
+          <p class="tool-note"><span data-example>いまは見本の3人です。名前と学年を、あなたの家の子に直してください。</span>入れたことは、このブラウザの中だけに保存します。</p>
+        </section>
+
+        <section class="pane od-rule" aria-labelledby="od-rule-title">
           <h2 class="od-h2" id="od-rule-title">金額の決め方</h2>
           <div class="tool-seg od-seg" role="radiogroup" aria-labelledby="od-rule-title">
             {modes.map((m) => (
@@ -114,16 +124,6 @@ const limits = [
           </div>
           <p class="tool-note">金額は数字を打っても直せます。100円きざみで、{yen(MAX_AMOUNT)}まで（年齢×は{yen(MAX_PER_AGE)}まで）。</p>
           <p class="od-live" data-live></p>
-        </section>
-
-        <section class="pane" aria-labelledby="od-kids-title">
-          <h2 class="od-h2" id="od-kids-title">子どもと、いまの学年</h2>
-          <ul class="od-kids" data-kids></ul>
-          <p class="tool-picks">
-            <button type="button" class="tool-pick" data-add>子どもを足す</button>
-            <button type="button" class="tool-pick tool-pick-quiet" data-reset>見本にもどす</button>
-          </p>
-          <p class="tool-note">入れたことは、このブラウザの中だけに保存します。どこにも送りません。</p>
         </section>
       </div>
     </div>
@@ -230,6 +230,9 @@ const limits = [
 
     const renderNow = () => {
       const now = newYear(state);
+      // The large sum was taken for one's own answer: until something is changed it says whose it is.
+      const example = JSON.stringify(state) === JSON.stringify(sampleState());
+      for (const e of all('[data-example]')) e.hidden = !example;
       q('[data-total]').textContent = yen(now.total);
       q('[data-bags]').textContent = state.kids.length ? `ポチ袋 ${now.bags}枚` : '子どもを足してください';
       for (const li of all<HTMLLIElement>('[data-m]')) {

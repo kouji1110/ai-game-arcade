@@ -2315,5 +2315,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 239,
+    "due": 249,
+    "text": "第249回までに、何も知らないAIに道具を3つ使ってもらい、見本の答えを自分の答えとまちがえる人が1人も出ない",
+    "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

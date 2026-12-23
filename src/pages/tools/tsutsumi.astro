@@ -29,6 +29,7 @@ const dims = [
 
   <div class="tool tz" data-tsutsumi>
     <div class="tz-top">
+      <p class="tool-example" data-example><span class="nw">これは見本の箱と紙です</span><a href="#tz-box-title">自分の箱に直す</a></p>
       <div class="tz-answer" aria-live="polite" data-answer data-v="yoyu">
         <p class="tz-tier" data-tier>余裕</p>
         <p class="tz-headline" data-headline><span class="nw">ななめなら、</span><span class="nw">包めます</span></p>
@@ -157,6 +158,7 @@ const dims = [
       /* 保存できない設定でも使える */
     }
     const state: State = fromQuery(new URLSearchParams(location.search).has('box') ? location.search : saved);
+    const SAMPLE = toQuery(fromQuery(''));
     const svg = q<SVGSVGElement>('[data-svg]');
 
     /** いま見せている包み方。 */
@@ -178,6 +180,7 @@ const dims = [
       const both = !!(result.straight && result.diagonal);
       shown = (both && state.way !== 'auto' ? result[state.way] : result.best) ?? null;
 
+      q<HTMLElement>('[data-example]').hidden = toQuery(state) !== SAMPLE;
       const answer = q<HTMLElement>('[data-answer]');
       const head = q('[data-headline]');
       const sub = q('[data-sub]');

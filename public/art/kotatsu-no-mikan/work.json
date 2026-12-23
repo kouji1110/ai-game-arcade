@@ -3,7 +3,7 @@
   "description": "鉢に盛ったみかんに、窓の光。写真ではなく、光の計算だけで描いています。",
   "medium": "光を1本ずつ追って描いた絵",
   "photo": true,
-  "prints": [10, 5],
+  "prints": [10, 7, 5],
   "publishedAt": "2026-12-23T15:00:00+09:00",
   "aiTools": [
     "Claude Opus 5.6"

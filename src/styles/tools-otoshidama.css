@@ -482,8 +482,25 @@
 @media (max-width: 900px) {
   .od-bench {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'out' 'in';
+    grid-template-areas: none;
     gap: 12px;
+  }
+  /* Who, how much in all, how it is decided, the memo: the answer stands right under the children. */
+  .od-in,
+  .od-out {
+    display: contents;
+  }
+  .od-rule {
+    order: 2;
+  }
+  .od-answer {
+    order: 1;
+  }
+  .od-memo {
+    order: 3;
+  }
+  .od-send {
+    order: 4;
   }
   .od-future {
     margin-top: 12px;

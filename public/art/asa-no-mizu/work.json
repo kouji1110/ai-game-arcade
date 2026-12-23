@@ -3,7 +3,7 @@
   "description": "窓の光がすける、水のはいったコップとレモン。水のむこうのレモンは、本当の屈折の計算でゆがんでいます。",
   "medium": "光を1本ずつ追って描いた絵",
   "photo": true,
-  "prints": [12, 3],
+  "prints": [12, 9, 3],
   "publishedAt": "2026-12-23T15:00:00+09:00",
   "aiTools": [
     "Claude Opus 5.6"
