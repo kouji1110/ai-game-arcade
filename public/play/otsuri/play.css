@@ -504,6 +504,96 @@
   display: none;
 }
 
+/* ---- はじめての1問: 残った小銭を並べて見くらべる ---- */
+.lesson .mid {
+  max-height: 20rem;
+}
+.lesson .tray .tip {
+  display: none;
+}
+.compare {
+  gap: 0.5rem;
+}
+.cmove {
+  margin-left: auto;
+  font-size: 2rem;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.crow {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3.8rem;
+  margin: 0 -0.6rem;
+  padding: 0 0.6rem;
+  border-radius: 1.2rem;
+}
+.crow.good {
+  background: var(--yellow);
+  color: #0f1014;
+}
+.crow.cap {
+  min-height: 1.8rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--mute);
+}
+.cset {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.cset.out {
+  flex: none;
+  width: 6.6rem;
+}
+.cset .coin {
+  --s: 3.2rem;
+}
+.good .hole::after {
+  background: var(--yellow);
+}
+.crow .arr {
+  flex: none;
+  width: 2.4rem;
+  font-size: 2rem;
+  font-weight: 800;
+}
+.cn {
+  flex: none;
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.cn i {
+  font-style: normal;
+  font-size: 0.5em;
+  margin-left: 0.1em;
+}
+.compare .goal {
+  margin: 0.4rem 0 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+@media (min-aspect-ratio: 11/10) and (max-height: 460px) {
+  .compare {
+    gap: 0;
+    padding: 0.4rem 1.4rem;
+  }
+  .compare .crow:not(.cap) {
+    min-height: 3.5rem;
+  }
+  .compare .goal {
+    margin: 0;
+  }
+}
+
 /* ---- 動き ---- */
 @keyframes shake {
   20% {

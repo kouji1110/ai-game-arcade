@@ -101,6 +101,10 @@
       .arrow {
         stroke: var(--ink-soft);
       }
+      .arrow.now {
+        stroke: var(--ink);
+        stroke-width: 6;
+      }
 
       /* ---- 字の札 ---- */
       .cell,
@@ -122,6 +126,11 @@
       .cell.blank {
         background: var(--hi-soft);
         color: var(--ink);
+      }
+      /* はじめの1問: いま読んでいる2字 */
+      .cell.read {
+        outline: 4px solid var(--ink);
+        outline-offset: -1px;
       }
       .cell.pop {
         animation: pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
@@ -290,6 +299,29 @@
       .chip:active {
         background: var(--soft-2);
       }
+      .slim .bar {
+        padding: 0 42px;
+      }
+      /* 低い横長の画面（スマホを横にしたとき）: 十字を左、候補を右に */
+      #stage.wide {
+        width: 840px;
+        height: 420px;
+      }
+      .wide #tiles {
+        position: absolute;
+        left: 398px;
+        top: -286px;
+      }
+      .wide #info {
+        left: 464px;
+        right: 24px;
+        top: 98px;
+      }
+      .wide #reveal {
+        left: 448px;
+        top: 142px;
+        width: 368px;
+      }
       #tm {
         min-width: 52px;
         text-align: right;
@@ -312,6 +344,9 @@
       #info .txt {
         flex: 1;
         line-height: 1.35;
+      }
+      #info .txt b.big {
+        font-size: 16px;
       }
       #info .txt b {
         color: var(--ink);
@@ -385,6 +420,12 @@
       .btn.sel {
         outline: 3px solid var(--ink);
         outline-offset: 3px;
+      }
+      #reveal .row {
+        border-radius: 8px;
+      }
+      #reveal .row.now {
+        background: var(--hi-soft);
       }
       #reveal .btn {
         margin-top: 12px;
@@ -729,20 +770,20 @@
     </div>
     <div class="dlg" id="how" hidden>
       <div class="dlg-card" role="dialog" aria-modal="true" aria-labelledby="howTitle">
-        <h2 id="howTitle">きまりは3つ</h2>
+        <h2 id="howTitle">遊び方</h2>
         <ol class="how">
-          <li><b>1</b><span>まんなかの□に入る1字を、6つから選ぶ</span></li>
-          <li><b>2</b><span>矢印の向きに読むと、四つとも熟語になる</span></li>
+          <li><b>1</b><span>矢印の向きに、2字ずつ読む</span></li>
+          <li><b>2</b><span>四つとも熟語になる1字を、まんなかに入れる</span></li>
           <li><b>3</b><span>今日の5問は、はやく、まちがえずに答えるほど高い点</span></li>
         </ol>
         <div class="btns">
-          <button type="button" class="go" id="howGo">はじめる</button>
-          <button type="button" id="howAlt" hidden></button>
+          <button type="button" class="go" id="howGo">とじる</button>
         </div>
       </div>
     </div>
 
     <script src="puzzles.js"></script>
+    <script src="hand.js"></script>
     <script>
       'use strict';
       const SLUG = 'mannaka-no-ji';
@@ -854,12 +895,17 @@
 
 
       // ---------- stage scaling ----------
+      let scale = 1;
       function fit() {
-        const s = Math.min(window.innerWidth / 480, window.innerHeight / 640);
-        $('stage').style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+        // たて長のスマホでは、左右の余白をつめて大きく見せる（.slim）
+        const slim = window.innerWidth / window.innerHeight < 0.62;
+        const wide = state === 'play' && window.innerHeight < 500 && window.innerWidth / window.innerHeight > 1.5;
+        scale = wide ? Math.min(window.innerWidth / 840, window.innerHeight / 420) : Math.min(window.innerWidth / (slim ? 420 : 480), window.innerHeight / 640);
+        $('stage').classList.toggle('slim', slim);
+        $('stage').classList.toggle('wide', wide);
+        $('stage').style.transform = 'translate(-50%,-50%) scale(' + scale + ')';
       }
-      window.addEventListener('resize', fit);
-      fit();
+      window.addEventListener('resize', () => fit());
 
       // ---------- audio ----------
       let sound = lsGet(SLUG + ':sound') !== '0';
@@ -1007,6 +1053,7 @@
           [line, hd].forEach((p) => {
             p.setAttribute('fill', 'none');
             p.setAttribute('class', 'arrow');
+            p.dataset.k = ['top', 'left', 'right', 'bottom'][i];
             p.setAttribute('stroke-width', '2.2');
             p.setAttribute('stroke-linecap', 'round');
             p.setAttribute('stroke-linejoin', 'round');
@@ -1043,6 +1090,7 @@
       let cur = null; // current puzzle state
       let session = null; // daily session
       let practice = null; // practice session
+      let lesson = null; // はじめの1問（数えない）: { p, go, name }
       let kb = false; // keyboard focus visible
       // Phones and tablets: no keyboard hints on screen.
       const TOUCH = (() => {
@@ -1073,7 +1121,9 @@
       let copyText = '';
 
       function show(name) {
+        if (name !== 'play') stopGuide();
         state = name;
+        fit();
         $('app').dataset.screen = name;
         ['title', 'play', 'result'].forEach((n) => ($(n).hidden = n !== name));
       }
@@ -1099,7 +1149,7 @@
         const pool = (lv) => shuffle(P.filter((p) => p.lv === lv), rnd);
         return [...pool(1).slice(0, 1), ...pool(2).slice(0, 2), ...pool(3).slice(0, 2)];
       }
-      function startDaily() {
+      function startDaily(first) {
         const td = jstToday();
         const d = loadDaily(td.ymd);
         mode = 'daily';
@@ -1107,7 +1157,7 @@
           showResult(d, true);
           return;
         }
-        session = { ymd: td.ymd, m: td.m, day: td.day, list: dailyList(td.ymd), idx: 0, rows: [] };
+        session = { ymd: td.ymd, m: td.m, day: td.day, list: dailyList(td.ymd), idx: 0, rows: [], first: first === true };
         beginPuzzle();
       }
 
@@ -1134,8 +1184,8 @@
       function beginPuzzle() {
         armAt = performance.now() + 400;
         show('play');
-        const p = mode === 'daily' ? session.list[session.idx] : nextPracticePuzzle();
-        const rnd = mulberry32(hash((mode === 'daily' ? session.ymd : (Math.random() * 1e9) | 0) * 31 + (session ? session.idx : 0) + p.c.charCodeAt(0)));
+        const p = mode === 'lesson' ? lesson.p : mode === 'daily' ? session.list[session.idx] : nextPracticePuzzle();
+        const rnd = mulberry32(hash((mode === 'daily' ? session.ymd : (Math.random() * 1e9) | 0) * 31 + (mode === 'daily' ? session.idx : 0) + p.c.charCodeAt(0)));
         const order = shuffle([p.c, ...p.decoys], rnd);
         cur = { p, order, crossed: new Set(), miss: 0, t: 0, solved: false, hints: [] };
         canNext = false;
@@ -1166,20 +1216,112 @@
           tiles.appendChild(b);
         });
         tiles.hidden = false;
-        $('lbl').textContent = mode === 'daily' ? '第 ' + (session.idx + 1) + ' 問 / 5' : 'れんしゅう' + (practice.lv === 'mix' ? '' : '・' + lvText(practice.lv)) + '・' + practice.count + '問目';
+        const named = mode === 'lesson' ? 'はじめの1問' : '';
+        $('lbl').textContent = named || (mode === 'daily' ? '第 ' + (session.idx + 1) + ' 問 / 5' : 'れんしゅう' + (practice.lv === 'mix' ? '' : '・' + lvText(practice.lv)) + '・' + practice.count + '問目');
         renderInfo();
         renderFocus();
         const open = (k) => (k === 'top' || k === 'left' ? p[k][0] + '□' : '□' + p[k][0]);
-        const clue = (mode === 'daily' ? '第' + (session.idx + 1) + '問。' : 'れんしゅう' + (practice.lv === 'mix' ? '' : '、' + lvText(practice.lv)) + '、' + practice.count + '問目。') + 'まんなかの□に同じ字を入れて、' + SLOTS.map((k) => SLOT_JA[k] + '、' + open(k)).join('。') + '。この四つが熟語になる字を選びます。選べる字は、' + order.map((c, i) => i + 1 + '番、' + c).join('。') + '。';
+        const clue = (named ? named + '。' : mode === 'daily' ? '第' + (session.idx + 1) + '問。' : 'れんしゅう' + (practice.lv === 'mix' ? '' : '、' + lvText(practice.lv)) + '、' + practice.count + '問目。') + 'まんなかの□に同じ字を入れて、' + SLOTS.map((k) => SLOT_JA[k] + '、' + open(k)).join('。') + '。この四つが熟語になる字を選びます。選べる字は、' + order.map((c, i) => i + 1 + '番、' + c).join('。') + '。';
         $('srClue').textContent = clue;
         focusEl($('srClue'));
+        if (mode === 'lesson') startGuide();
+      }
+
+      // ---------- はじめの1問: 矢印の向きに2字ずつ読むことを、手で見せる ----------
+      const READS = ['top', 'bottom', 'left', 'right']; // 上 → 下、左 → 右 と、続けて読む順
+      let guideTimer = null;
+      let guideAt = 0;
+      function readCells(k) {
+        for (const n in crossCells) crossCells[n].classList.toggle('read', !!k && (n === k || n === 'c'));
+        $('cross').querySelectorAll('.arrow').forEach((a) => a.classList.toggle('now', a.dataset.k === k));
+      }
+      function mid(el) {
+        const r = el.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      }
+      function startGuide() {
+        clearTimeout(guideTimer);
+        guideAt = 0;
+        guideTimer = setTimeout(guideStep, 500);
+      }
+      function guideStep() {
+        if (state !== 'play' || mode !== 'lesson' || cur.solved) return stopGuide();
+        const k = READS[guideAt % 5];
+        guideAt++;
+        readCells(k);
+        if (k) {
+          if (guideAt % 5 === 1) renderInfo();
+          const first = k === 'top' || k === 'left';
+          const from = crossCells[first ? k : 'c'];
+          const to = crossCells[first ? 'c' : k];
+          FirstHand.show({
+            key: 'g' + guideAt,
+            text: first ? cur.p[k][0] + '□' : '□' + cur.p[k][0],
+            size: 26,
+            label: () => {
+              // 十字の、あいている角へ
+              const c = mid(crossCells.c);
+              const s = PITCH * scale;
+              return k === 'top' ? { x: c.x + s, y: c.y - s } : k === 'bottom' ? { x: c.x + s, y: c.y + s } : k === 'left' ? { x: c.x - s, y: c.y - s } : { x: c.x + s, y: c.y - s };
+            },
+            at: () => {
+              // 線は、字にかからない所から
+              const a = mid(from);
+              const b = mid(to);
+              const cut = (p, q) => ({ x: p.x + (q.x - p.x) * 0.36, y: p.y + (q.y - p.y) * 0.36 });
+              return first ? [cut(a, b), b] : [a, cut(b, a)];
+            },
+          });
+          guideTimer = setTimeout(guideStep, 1500);
+        } else {
+          FirstHand.hide();
+          renderInfo();
+          [...$('tiles').children].forEach((t, i) => t.animate([{ transform: 'none' }, { transform: 'translateY(-9px)' }, { transform: 'none' }], { duration: 420, delay: 250 + i * 110, easing: 'ease-in-out' }));
+          guideTimer = setTimeout(guideStep, 3200);
+        }
+      }
+      function stopGuide() {
+        clearTimeout(guideTimer);
+        FirstHand.hide();
+        if (crossCells) readCells(null);
+      }
+      /** 正解のあと: 四つの熟語を、読む順に1つずつ光らせる。 */
+      function readBack(i) {
+        clearTimeout(guideTimer);
+        if (state !== 'play' || mode !== 'lesson' || !cur.solved) return;
+        const k = READS[i];
+        readCells(k);
+        document.querySelectorAll('#reveal .row').forEach((r) => r.classList.toggle('now', r.dataset.k === k));
+        if (k) guideTimer = setTimeout(() => readBack(i + 1), 700);
+      }
+      function startLesson(go, name) {
+        mode = 'lesson';
+        const today = dailyList(jstToday().ymd).map((p) => p.c);
+        const easy = ['水', '人', '火', '山', '学', '電'].find((c) => !today.includes(c));
+        lesson = { p: P.find((p) => p.c === easy), go, name };
+        beginPuzzle();
+      }
+      function endLesson() {
+        if (mode !== 'lesson') return;
+        stopGuide();
+        lsSet(SLUG + ':rules', '1');
+        lesson.go(true);
       }
       function renderInfo() {
         const el = $('info');
         el.innerHTML = '';
         const txt = document.createElement('div');
         txt.className = 'txt';
-        if (mode === 'practice') {
+        if (mode === 'lesson') {
+          const b = document.createElement('button');
+          b.className = 'chip';
+          b.textContent = 'とばす';
+          b.type = 'button';
+          b.style.order = 1;
+          b.addEventListener('click', endLesson);
+          el.appendChild(b);
+          txt.innerHTML = '<b class="big">' + (guideAt > 0 && guideAt % 5 === 0 ? '四つとも熟語になる字は？' : '矢印の向きに、2字ずつ読む') + '</b>';
+        } else if (mode === 'practice') {
           const b = document.createElement('button');
           b.className = 'chip';
           b.textContent = 'ヒント';
@@ -1195,7 +1337,10 @@
             txt.textContent = 'れんぞく ' + practice.streak + '問　（ミスなしの連続）';
           }
         } else {
-          txt.textContent = cur.miss ? 'まちがい ' + cur.miss + ' 回' : '字を選ぼう';
+          // 点の決まりは、初めて遊ぶ日の、その場で
+          const rule = !session.first ? '' : cur.miss ? '（1回で150点へる）' : session.idx === 0 ? 'はやく答えるほど、高い点' : '';
+          txt.textContent = cur.miss ? 'まちがい ' + cur.miss + ' 回' + rule : rule || '字を選ぼう';
+          if (rule) txt.innerHTML = '<b class="big">' + txt.textContent + '</b>';
         }
         el.appendChild(txt);
         $('tm').textContent = mode === 'daily' ? fmt(sessionTime()) : '';
@@ -1229,6 +1374,7 @@
       }
       function pickTile(i) {
         if (state !== 'play' || cur.solved || cur.crossed.has(i)) return;
+        if (mode === 'lesson') stopGuide();
         const ch = cur.order[i];
         const tile = $('tiles').children[i];
         if (ch === cur.p.c) {
@@ -1246,7 +1392,7 @@
           if (mode === 'daily') {
             pts = Math.max(100, 1000 - Math.floor(cur.t) * 10 - 150 * cur.miss);
             session.rows.push({ c: cur.p.c, miss: cur.miss, t: cur.t, pts });
-          } else {
+          } else if (mode === 'practice') {
             if (cur.miss === 0) practice.streak++;
             else practice.streak = 0;
             practice.solved++;
@@ -1279,6 +1425,10 @@
               c.firstChild.textContent = '';
             }
           }, 520);
+          if (mode === 'lesson') {
+            guideAt = 5; // 「四つとも熟語になる字は？」を出して、もう一度、上から
+            guideTimer = setTimeout(guideStep, 1600);
+          }
           if (mode === 'practice') practice.streak = 0;
           renderInfo();
           // move keyboard focus to the next open tile
@@ -1302,16 +1452,23 @@
         const rows = [...SLOTS].map((k) => {
           const w = compound(cur.p, k);
           const html = k === 'top' || k === 'left' ? w[0] + '<em>' + w[1] + '</em>' : '<em>' + w[0] + '</em>' + w[1];
-          return '<div class="row"><div class="w">' + html + '</div><div class="y">' + cur.p[k][1] + '</div></div>';
+          return '<div class="row" data-k="' + k + '"><div class="w">' + html + '</div><div class="y">' + cur.p[k][1] + '</div></div>';
         });
         r.innerHTML = '<div class="rows">' + rows.join('') + '</div>';
         const last = mode === 'daily' && session.idx === 4;
         const b = document.createElement('button');
         b.className = 'btn dark';
-        b.textContent = last ? 'けっかを見る' : 'つぎへ';
+        b.textContent = mode === 'lesson' ? lesson.name + 'へ' : last ? 'けっかを見る' : 'つぎへ';
         b.type = 'button';
         b.addEventListener('click', nextPuzzle);
         r.appendChild(b);
+        if (mode === 'lesson') readBack(0);
+        if (mode === 'daily' && session.first) {
+          const got = document.createElement('div');
+          got.className = 'txt';
+          got.innerHTML = '<b class="big">＋' + session.rows[session.rows.length - 1].pts + '点</b>';
+          $('info').appendChild(got);
+        }
         canNext = true;
         say(SLOTS.map((k) => compound(cur.p, k) + '、' + cur.p[k][1]).join('。') + '。');
         focusEl(b);
@@ -1320,6 +1477,7 @@
         if (!canNext) return;
         canNext = false;
         sfx('tap');
+        if (mode === 'lesson') return endLesson();
         if (mode === 'daily') {
           session.idx++;
           if (session.idx >= 5) {
@@ -1401,18 +1559,10 @@
       }
 
       // ---------- wiring ----------
-      // ---- きまり（初めての人に1回。あとは「遊び方」から） ----
+      // ---- 遊び方の紙 ----
       const howBox = document.getElementById('how');
       const howGo = document.getElementById('howGo');
-      const howAlt = document.getElementById('howAlt');
-      let howThen = null;
-      let howAltThen = null;
-      function openHow(then, altText, altThen) {
-        howThen = then;
-        howAltThen = altThen || null;
-        howGo.textContent = then ? 'はじめる' : 'とじる';
-        howAlt.hidden = !altThen;
-        howAlt.textContent = altText || '';
+      function openHow() {
         howBox.hidden = false;
         howGo.focus({ preventScroll: true });
       }
@@ -1420,16 +1570,7 @@
         howBox.hidden = true;
         if (document.activeElement) document.activeElement.blur();
       }
-      howGo.addEventListener('click', () => {
-        const f = howThen;
-        closeHow();
-        if (f) f();
-      });
-      howAlt.addEventListener('click', () => {
-        const f = howAltThen;
-        closeHow();
-        if (f) f();
-      });
+      howGo.addEventListener('click', closeHow);
       howBox.addEventListener('click', (e) => {
         if (e.target === howBox) closeHow();
       });
@@ -1437,17 +1578,14 @@
         e.stopPropagation();
         if (e.key === 'Escape') closeHow();
       });
-      function withRules(go, altText, altThen) {
-        let seen = best > 0 || bestStreak > 0 || loadDays().length > 0 || lsGet(SLUG + ':daily') !== null;
-        try {
-          seen = seen || localStorage.getItem('mannaka-no-ji:rules') === '1';
-          localStorage.setItem('mannaka-no-ji:rules', '1');
-        } catch (e) {}
+      // はじめての人には、紙を読ませずに、数えない1問から。終わったら、選んだほうへ進む
+      function begin(go, name) {
+        const seen = best > 0 || bestStreak > 0 || loadDays().length > 0 || lsGet(SLUG + ':daily') !== null || lsGet(SLUG + ':rules') === '1';
         if (seen) return go();
-        openHow(go, altText, altThen);
+        startLesson(go, name);
       }
-      const playDaily = () => withRules(startDaily, 'れんしゅうをしてから', startPractice);
-      const playPractice = () => withRules(startPractice);
+      const playDaily = () => begin(startDaily, '今日の5問');
+      const playPractice = () => begin(startPractice, 'れんしゅう');
       $('bDaily').addEventListener('click', () => {
         sfx('tap');
         playDaily();
@@ -1458,7 +1596,7 @@
       });
       $('bHow').addEventListener('click', () => {
         sfx('tap');
-        openHow(null);
+        openHow();
       });
       document.querySelectorAll('#title [data-lv]').forEach((b) =>
         b.addEventListener('click', () => {

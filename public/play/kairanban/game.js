@@ -5,6 +5,8 @@
   const G = globalThis.KairanLogic;
   const B = globalThis.KairanBoard;
   const SND = globalThis.KairanSound;
+  const F = globalThis.KairanFirst;
+  const HAND = globalThis.FirstHand;
   const SLUG = 'kairanban';
   const $ = (id) => document.getElementById(id);
 
@@ -120,7 +122,7 @@
 
   // ---- 決まりの説明 ----
   const RULES = {
-    wall: { name: 'へい', chip: 'へいは通れない', text: 'へい（黒い棒）のある所は通れません。' },
+    wall: { name: 'へい', chip: 'へいは通れない', text: 'へい（太い棒）のある所は通れません。' },
     chatty: { name: '長話の家', chip: '長話の家はさいごに', text: '話が長くて帰れなくなるので、いちばんさいごに届けます。' },
     slope: { name: '坂', chip: '坂は矢印の向きだけ', text: '青い矢印のある所は、矢印の向きにしか通れません。' },
     absent: { name: '留守の家', chip: '留守の家は半分とどけてから', text: 'いまは留守で入れません。町の半分に届けると帰ってきます。' },
@@ -135,7 +137,7 @@
     slope: 'この坂は、矢印の向きにしか通れません',
     visited: 'その家には、もう届けました（同じ家は1回だけ）',
     chatty: '長話の家は、いちばんさいごに',
-    absent: 'まだ留守です。半分とどけると帰ってきます',
+    absent: 'まだ留守です。半分と\u2060どけると帰ってきます',
     early: 'もう寝てしまいました。半分とどける前でないと',
   };
 
@@ -177,10 +179,13 @@
   let restore = null; // 「最初から」や、道の途中をタップして戻した直前の道（取り消せる）
   let clock = { ms: 0, since: 0, running: false };
   let flashTimer = 0;
+  let queue = []; // 本物の町の前に出す、小さな町の名前（first.js）
+  let then = null; // 小さな町が終わったら始めるもの
+  let tinyTimer = 0;
   let backArmed = 0;
 
   function startClock() {
-    if (clock.running || solved) return;
+    if (clock.running || solved || puzzle.tiny) return;
     clock.running = true;
     clock.since = performance.now();
   }
@@ -207,9 +212,34 @@
     }
   });
 
+  // ---- 初めての人に、手で見せる ----
+  const FIRST_LINE = HAND.touch ? 'となりの家へ、指でなぞる' : 'となりの家へ。クリックか矢印キー';
+  let newWall = false; // この町で、初めてへいを見る
+  function novice() {
+    return !load('rules', 0) && best < 1 && !seen.length && !loadDays().length && !Object.keys(dailyLog).length;
+  }
+  function teach() {
+    const showing = screen === 'play' && !solved && $('sheet').hidden && (puzzle.tiny || (mode === 'endless' && level === 1 && novice()));
+    if (showing && stuck.size && path.length > 1) {
+      return HAND.show({ key: 'undo', at: () => $('btnUndo') });
+    }
+    if (showing && path.length === 1 && (!puzzle.tiny || puzzle.tiny === 'home')) {
+      const way = puzzle.solution.slice(0, 3);
+      return HAND.show({ key: 'go', at: HAND.touch ? () => way.map(board.pointOf) : () => board.svg.querySelector('.tile[data-c="' + way[1] + '"]') });
+    }
+    HAND.hide();
+  }
+
   // ---- 文の表示 ----
   function baseMsg() {
     const left = puzzle.n - path.length;
+    if (puzzle.tiny) {
+      if (solved) return ['全部の家にとどけた！', 'good'];
+      if (stuck.size) return ['ふるえている家に、もう行けない', 'warn'];
+      if (puzzle.tiny === 'home' && path.length === 1) return [FIRST_LINE, 'teach'];
+      if (puzzle.tiny === 'absent' && path.length - 1 >= puzzle.half) return ['半分とどけたら、帰ってきた', 'teach'];
+      return [puzzle.line, 'teach'];
+    }
     if (solved) {
       const tail = fmtTime(clock.ms) + (hints ? '・ヒント' + hints + '回' : '・ヒントなし');
       return ['全部の家に届けました！ ' + tail, 'good'];
@@ -218,8 +248,10 @@
     if (hintCell >= 0) return ['黄色い輪の家が、つぎの1軒です', ''];
     if (stuck.size) return ['ふるえている家に、もう届けられません。少し戻しましょう', 'warn'];
     if (mode === 'endless' && level === 1) {
+      if (novice()) return [path.length === 1 ? FIRST_LINE : '全部の家に、1回ずつ（あと' + left + '軒）', 'teach'];
       return [path.length === 1 ? '黄色い丸が自分の家。となりの家へ指でなぞって、道をのばそう' : 'その調子。全部の家に1回ずつ届けます（あと' + left + '軒）', ''];
     }
+    if (path.length === 1 && newWall) return ['太い棒は、へい。通れません', ''];
     if (path.length === 1) return ['黄色い丸の家から出発。全部の家に1回ずつ届けます', ''];
     return ['あと' + left + '軒', ''];
   }
@@ -256,10 +288,18 @@
     $('btnUndo').textContent = restore ? '取り消す' : '1手もどす';
     $('btnUndo').classList.toggle('nudge', stuck.size > 0 && !restore);
     $('time').textContent = fmtClock(elapsed());
+    teach();
   }
 
   function setBar() {
-    for (const id of ['btnUndo', 'btnHint', 'btnReset']) $(id).hidden = solved;
+    const tiny = !!puzzle.tiny;
+    $('btnUndo').hidden = solved && !tiny;
+    for (const id of ['btnHint', 'btnReset']) $(id).hidden = solved || tiny;
+    $('btnSkip').hidden = !tiny;
+    if (tiny) {
+      $('btnNext').hidden = $('btnAgain').hidden = true;
+      return;
+    }
     $('btnNext').hidden = !solved;
     $('btnAgain').hidden = !solved || mode !== 'endless';
     if (!solved) return;
@@ -271,7 +311,7 @@
     const el = $('legend');
     el.innerHTML = '';
     for (const type of ORDER) {
-      if (!puzzle.rules.includes(type)) continue;
+      if (puzzle.tiny || !puzzle.rules.includes(type)) continue;
       const li = document.createElement('li');
       const b = document.createElement('button');
       b.type = 'button';
@@ -283,7 +323,52 @@
   }
 
   // ---- 町を始める ----
+  /** この町で初めて出てくる決まりがあれば、先に、その決まりだけの小さな町を1つずつ。 */
   function startPuzzle(p) {
+    const fresh = ORDER.filter((t) => p.rules.includes(t) && !seen.includes(t));
+    const label = $('label').textContent;
+    const sub = $('sublabel').textContent;
+    queue = (mode === 'daily' && novice() ? ['home'] : []).concat(fresh.filter((t) => F.types.includes(t)));
+    then = () => {
+      then = null;
+      $('label').textContent = label;
+      $('sublabel').textContent = sub;
+      newWall = fresh.includes('wall');
+      learned(fresh);
+      layPuzzle(p);
+    };
+    if (queue.length) nextTiny();
+    else then();
+  }
+  function learned(types) {
+    const add = types.filter((t) => !seen.includes(t));
+    if (!add.length) return;
+    seen = seen.concat(add);
+    save('seen', seen);
+  }
+  function nextTiny() {
+    clearTimeout(tinyTimer);
+    if (!then || screen !== 'play') return;
+    if (puzzle && puzzle.tiny && solved) {
+      if (puzzle.tiny === 'home') save('rules', 1);
+      else learned([puzzle.tiny]);
+    }
+    if (!queue.length) {
+      if (mode === 'daily') save('rules', 1);
+      return then();
+    }
+    const p = F.town(queue.shift());
+    $('label').textContent = p.label;
+    $('sublabel').textContent = '';
+    layPuzzle(p);
+  }
+  function skipTiny() {
+    queue = [];
+    save('rules', 1);
+    nextTiny();
+  }
+  function layPuzzle(p) {
+    const slide = !!p.tiny || !!(puzzle && puzzle.tiny);
     puzzle = p;
     path = [p.start];
     stuck = new Set();
@@ -296,17 +381,18 @@
     clearTimeout(flashTimer);
     flashTimer = 0;
     backArmed = 0;
+    clearTimeout(tinyTimer);
+    $('play').classList.toggle('tiny', !!p.tiny);
     board = B.create($('board'), p);
+    $('board').classList.remove('enter');
+    if (slide) {
+      void $('board').getBoundingClientRect();
+      $('board').classList.add('enter');
+    }
     $('board').setAttribute('aria-label', '町の地図。たて' + p.rows + '軒、よこ' + p.cols + '軒');
     renderLegend();
     setBar();
     refresh();
-    const fresh = ORDER.filter((t) => p.rules.includes(t) && !seen.includes(t));
-    if (fresh.length) {
-      seen = seen.concat(fresh);
-      save('seen', seen);
-      ruleSheet(fresh);
-    }
   }
   function showPlay() {
     screen = 'play';
@@ -366,7 +452,11 @@
     const d = path.length - 1;
     if (kind === 'step') {
       const timed = puzzle.rules.includes('absent') || puzzle.rules.includes('early');
-      if (timed && d === puzzle.half) {
+      if (timed && d === puzzle.half && puzzle.tiny) {
+        clearTimeout(flashTimer);
+        flashTimer = 0;
+        SND.half();
+      } else if (timed && d === puzzle.half) {
         flash(puzzle.rules.includes('absent') ? '半分とどけました。留守の家に人が帰ってきました' : '半分とどけました', '');
         SND.half();
       } else {
@@ -450,7 +540,7 @@
     flash('最初からにしました（「取り消す」で、元の道に戻せます）', '');
   }
   function hint() {
-    if (solved) return;
+    if (solved || puzzle.tiny) return;
     const h = G.hint(puzzle, path);
     hints++;
     if (run) run.hints++;
@@ -477,6 +567,12 @@
     refresh();
     board.celebrate(path);
     SND.win();
+    if (puzzle.tiny) {
+      setBar();
+      tinyTimer = setTimeout(nextTiny, 1150);
+      return;
+    }
+    save('rules', 1);
     if (mode === 'endless') {
       const first = level > best;
       if (first) levelChosen = false;
@@ -536,6 +632,7 @@
   }
   function next() {
     if (!solved) return;
+    if (puzzle.tiny) return nextTiny();
     if (mode === 'endless') return pace === 'keep' ? startEndless(level, keepN + 1) : startEndless(level + 1);
     if (run.index < 2) {
       run.index++;
@@ -547,6 +644,7 @@
   let sheetClose = null;
   function openSheet(html, onClose) {
     sheetClose = onClose || null;
+    HAND.hide();
     $('card').innerHTML = html;
     $('sheet').hidden = false;
     $('sheet').scrollTop = 0;
@@ -565,17 +663,8 @@
     sheetClose = null;
     if (fn) fn();
   }
-  function ruleRows(types, noName) {
-    return types.map((t) => '<li>' + B.icon(t) + '<div>' + (noName ? '' : '<b>' + RULES[t].name + '</b>') + '<span>' + RULES[t].text + '</span></div></li>').join('');
-  }
-  function ruleSheet(types) {
-    openSheet(
-      '<p class="kicker">' + (types.length > 1 ? 'この町の決まり' : 'あたらしい決まり') + '</p>' +
-        '<h2>' + (types.length > 1 ? '決まりが' + types.length + 'つあります' : RULES[types[0]].name) + '</h2>' +
-        '<ul class="rules">' + ruleRows(types, types.length === 1) + '</ul>' +
-        '<p class="small">決まりは、町の下にいつも出ています。</p>' +
-        '<div class="actions"><button class="btn primary" type="button" data-act="close">わかった</button></div>',
-    );
+  function ruleRows(types) {
+    return types.map((t) => '<li>' + B.icon(t) + '<div><b>' + RULES[t].name + '</b><span>' + RULES[t].text + '</span></div></li>').join('');
   }
   function helpSheet() {
     openSheet(
@@ -615,13 +704,14 @@
     closeSheet();
     if (act === 'title') showTitle();
     else if (act === 'endless') startEndless(level);
-    else if (act === 'daily') startDaily();
   });
 
   // ---- タイトル ----
   function showTitle() {
     screen = 'title';
     $('app').dataset.screen = 'title';
+    clearTimeout(tinyTimer);
+    HAND.hide();
     stopClock();
     closeSheet();
     $('play').hidden = true;
@@ -671,7 +761,7 @@
   }
   function goBack() {
     if (screen !== 'play') return;
-    const losing = mode === 'daily' && run && !run.result && (run.index > 0 || path.length > 1);
+    const losing = mode === 'daily' && run && !run.result && (run.index > 0 || (path.length > 1 && !puzzle.tiny));
     if (losing && Date.now() - backArmed > 3000) {
       backArmed = Date.now();
       return flash('もう一度押すと、今日の3町内を途中でやめます', 'warn');
@@ -679,28 +769,9 @@
     showTitle();
   }
 
-  // ---- はじめての人には、今日の町へ行く前に、遊び方を1回だけ出す ----
-  // （どんどん遊ぶの Lv.1 は、町の中で教えるので出さない）
-  function beginDaily() {
-    const played = load('rules', 0) || loadDays().length > 0 || best > 0 || Object.keys(dailyLog).length > 0 || seen.length > 0;
-    save('rules', 1);
-    if (played) return startDaily();
-    openSheet(
-      '<h2>遊び方</h2>' +
-        '<ul class="rules">' +
-        '<li>' + B.icon('home') + '<div><b>黄色い丸の家から出発</b><span>となりの家へ指でなぞると、道がのびます。</span></div></li>' +
-        '<li>' + B.icon('house') + '<div><b>全部の家に1回ずつ</b><span>全部の家にとどけたら、できあがり。</span></div></li>' +
-        '</ul>' +
-        '<div class="actions"><button class="btn primary" type="button" data-act="daily">はじめる</button></div>',
-    );
-  }
-
   // ---- ボタン ----
-  $('btnDaily').addEventListener('click', beginDaily);
-  $('btnEndless').addEventListener('click', () => {
-    save('rules', 1);
-    startEndless(level);
-  });
+  $('btnDaily').addEventListener('click', startDaily);
+  $('btnEndless').addEventListener('click', () => startEndless(level));
   $('lvDown').addEventListener('click', () => {
     if (level > 1) level--;
     levelChosen = true;
@@ -719,6 +790,7 @@
   $('btnHint').addEventListener('click', hint);
   $('btnReset').addEventListener('click', reset);
   $('btnNext').addEventListener('click', next);
+  $('btnSkip').addEventListener('click', skipTiny);
   $('btnAgain').addEventListener('click', () => startEndless(level, keepN));
   $('paceSeg').addEventListener('click', (e) => {
     const b = e.target.closest('button');
@@ -793,7 +865,7 @@
     if (screen === 'title') {
       if (press) {
         e.preventDefault();
-        beginDaily();
+        startDaily();
       }
       return;
     }

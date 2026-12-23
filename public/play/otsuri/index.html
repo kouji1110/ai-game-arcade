@@ -86,6 +86,7 @@
               <span id="v-change"></span>
             </div>
           </div>
+          <div class="verdict compare" id="compare" hidden></div>
           <div class="toast" id="toast" aria-hidden="true"></div>
         </div>
 
@@ -130,10 +131,10 @@
           <ol class="how">
             <li><span>財布のお金を押して、トレーにのせる</span></li>
             <li><span>「払う」を押すと、おつりが返ってくる</span></li>
-            <li><span>財布の<b>小銭がいちばん減る</b>払い方をさがそう</span></li>
+            <li><span><b>小銭がいちばん減る</b>払い方をさがす</span></li>
           </ol>
-          <p>たとえば 680円に 1,280円 出すと、おつりは 600円。小銭6枚が、2枚になります。</p>
-          <button type="button" class="btn primary big" id="sheet-ok">はじめる</button>
+          <p>60円に100円玉だけだと、おつりは10円玉4枚。10円玉も出すと、50円玉1枚ですみます。</p>
+          <button type="button" class="btn primary big" id="sheet-ok">とじる</button>
         </div>
       </div>
 
@@ -144,6 +145,8 @@
     <script src="store.js"></script>
     <script src="sound.js"></script>
     <script src="view.js"></script>
+    <script src="hand.js"></script>
+    <script src="first.js"></script>
     <script src="play.js"></script>
     <script src="main.js"></script>
   </body>

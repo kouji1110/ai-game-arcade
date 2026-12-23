@@ -5,6 +5,7 @@
   const L = root.OtsuriLogic;
   const V = root.OtsuriView;
   const Snd = root.OtsuriSound;
+  const First = root.OtsuriFirst; // はじめての1問（2回払って見くらべる）
   const D = L.DENOMS;
   const N = D.length;
   const FC = L.FIRST_COIN;
@@ -19,6 +20,7 @@
     shown: new Array(N).fill(0), // 財布に見えている枚数
     phase: 'idle', // pick | reveal | verdict
     retry: false,
+    lesson: false,
     hintStep: 0,
     token: 0,
     cursor: -1,
@@ -45,7 +47,9 @@
     $('b-next').addEventListener('click', next);
   }
 
-  function say(text) {
+  // はじめての1問では、いま手で指していることも言う
+  function say(words) {
+    const text = words + (st.lesson && First.line() ? '。' + First.line() : '');
     const live = $('live');
     live.textContent = '';
     setTimeout(() => (live.textContent = text), 30);
@@ -74,6 +78,7 @@
     const o = opt || {};
     st.puzzle = puzzle;
     st.retry = !!o.retry;
+    st.lesson = !!o.lesson;
     st.pay.fill(0);
     st.order = [];
     st.shown = puzzle.wallet.slice();
@@ -83,10 +88,15 @@
     st.result = null;
     st.cursor = -1;
     $('s-play').classList.remove('busy');
+    $('s-play').classList.toggle('lesson', st.lesson);
     hideToast();
     $('price').innerHTML = yen(puzzle.price) + '<i>円</i>';
     $('tray-max').textContent = String(puzzle.tray);
     $('verdict').hidden = true;
+    $('compare').hidden = true;
+    $('b-retry').classList.remove('primary');
+    $('b-retry').classList.add('quiet');
+    $('b-next').hidden = false;
     $('traybox').hidden = false;
     $('actions').hidden = false;
     $('after').hidden = true;
@@ -98,7 +108,13 @@
     renderHint();
     hooks.bar();
     if (o.tip) toast(o.tip, '', 3200);
+    point();
     say('お会計 ' + yen(puzzle.price) + '円。トレーにのるのは' + puzzle.tray + '枚まで。財布の小銭は' + L.coinCount(puzzle.wallet) + '枚');
+  }
+
+  function point() {
+    if (st.lesson) First.step(st);
+    else First.hide();
   }
 
   function slotButton(idx) {
@@ -186,6 +202,7 @@
     Snd.put(D[i]);
     renderRead();
     renderCount();
+    point();
     const sum = L.total(st.pay);
     say(V.name(i) + 'をのせた。出したお金 ' + yen(sum) + '円。' + (sum < st.puzzle.price ? 'あと' + yen(st.puzzle.price - sum) + '円' : 'おつり ' + yen(sum - st.puzzle.price) + '円'));
   }
@@ -204,6 +221,7 @@
     Snd.back();
     renderRead();
     renderCount();
+    point();
     say(V.name(i) + 'を財布に戻した。出したお金 ' + yen(L.total(st.pay)) + '円');
   }
   function undo() {
@@ -229,6 +247,7 @@
     Snd.back();
     renderRead();
     renderCount();
+    point();
     say('ぜんぶ財布に戻した');
   }
 
@@ -249,6 +268,7 @@
   async function reveal(e) {
     const token = ++st.token;
     st.phase = 'reveal';
+    point();
     $('s-play').classList.add('busy');
     hideToast();
     hooks.paid();
@@ -298,6 +318,7 @@
 
   // ---- 採点を見せる ----
   function verdict(e) {
+    if (st.lesson) return compared(e);
     const p = st.puzzle;
     const g = L.grade(e.coinsLeft, p.best);
     st.phase = 'verdict';
@@ -345,6 +366,28 @@
     hooks.bar();
     say(title + ' 小銭' + before + '枚が' + e.coinsLeft + '枚になりました。' + (g ? 'いちばん少ない払い方では' + p.best + '枚。' : '') + (info.note || ''));
   }
+  // はじめての1問: ふえた・へったを、残った小銭を並べて見せる
+  function compared(e) {
+    st.phase = 'verdict';
+    $('s-play').classList.remove('busy');
+    const r = First.result(e, $('compare'));
+    $('traybox').hidden = true;
+    $('compare').hidden = false;
+    V.restart($('compare'), 'pop');
+    $('count').classList.add('done');
+    $('actions').hidden = true;
+    $('after').hidden = false;
+    $('b-answer').hidden = true;
+    $('b-retry').hidden = r.good;
+    $('b-retry').classList.toggle('primary', !r.good);
+    $('b-retry').classList.toggle('quiet', r.good);
+    $('b-next').hidden = !r.good;
+    $('b-next').textContent = hooks.onward();
+    if (r.good) Snd.perfect();
+    else Snd.miss();
+    hooks.bar();
+    say(r.say);
+  }
   function showAnswer() {
     if (st.phase !== 'verdict') return;
     const p = st.puzzle;
@@ -364,7 +407,7 @@
   }
   function retry() {
     if (st.phase !== 'verdict') return;
-    load(st.puzzle, { retry: true });
+    load(st.puzzle, st.lesson ? { lesson: true } : { retry: true });
   }
   function next() {
     if (st.phase !== 'verdict') return;
@@ -373,6 +416,7 @@
 
   // ---- ヒント ----
   function hint() {
+    if (st.lesson) return hooks.skip();
     if (st.phase !== 'pick') return;
     if (st.hintStep >= 2) return toast($('hintline').textContent, '', 2200);
     if (!st.retry) {

@@ -1,6 +1,6 @@
 /*
  * はじめの画面と「遊び方」。ゲームの画面の上に重ねた HTML（#app）。
- * o: slug, start(), played()（前に遊んだ記録があるか）, sound()（音を切りかえる）, refresh()（出すたびに文を直す）, off（こども向けでは使わない）
+ * o: slug, start(), first(start)（初めての人には、紙を読ませずに、これから始める）, played()（前に遊んだ記録があるか）, sound()（音を切りかえる）, refresh()（出すたびに文を直す）, off（こども向けでは使わない）
  */
 function posterScreen(o) {
   const $ = (id) => document.getElementById(id);
@@ -12,7 +12,6 @@ function posterScreen(o) {
   const rules = $('rules');
   const title = $('title');
   const KEY = o.slug + ':rules';
-  let pending = null;
   let shown = null;
 
   function seen() {
@@ -26,37 +25,30 @@ function posterScreen(o) {
   function blur() {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   }
-  /** start を渡すと、読んだあと「はじめる」でそのまま始まる。 */
-  function open(start) {
-    pending = start || null;
-    $('rulesGo').textContent = pending ? 'はじめる' : 'とじる';
+  function open() {
     rules.hidden = false;
     title.inert = true;
-    try {
-      localStorage.setItem(KEY, '1');
-    } catch (e) {}
     $('rulesGo').focus({ preventScroll: true });
   }
   function close() {
     rules.hidden = true;
     title.inert = false;
-    pending = null;
     blur();
   }
   function play(start) {
     const s = start || o.start;
-    if (!seen()) return open(s);
     blur();
-    s();
+    if (seen()) return s();
+    o.first(s, () => {
+      try {
+        localStorage.setItem(KEY, '1');
+      } catch (e) {}
+    });
   }
   $('goPlay').addEventListener('click', () => play());
   $('goHelp').addEventListener('click', () => open());
   if ($('titleSound')) $('titleSound').addEventListener('click', () => o.sound());
-  $('rulesGo').addEventListener('click', () => {
-    const s = pending;
-    close();
-    if (s) s();
-  });
+  $('rulesGo').addEventListener('click', close);
   rules.addEventListener('click', (e) => {
     if (e.target === rules) close();
   });

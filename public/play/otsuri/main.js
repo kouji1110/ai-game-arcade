@@ -6,6 +6,7 @@
   const Store = root.OtsuriStore;
   const Snd = root.OtsuriSound;
   const Play = root.OtsuriPlay;
+  const First = root.OtsuriFirst;
   const $ = (id) => document.getElementById(id);
   const MARK = Play.MARK;
   const ABOUT = '財布の小銭をいちばん減らす払い方をさがすパズル';
@@ -119,27 +120,32 @@
       .join('');
     renderSound();
   }
-  // ---- 遊び方の紙。はじめての人には、遊ぶ前に1回だけ出す ----
-  let sheetGo = null;
-  function openSheet(go) {
-    sheetGo = go || null;
-    $('sheet-ok').textContent = go ? 'はじめる' : 'とじる';
+  // ---- 遊び方の紙 ----
+  function openSheet() {
     $('sheet').hidden = false;
     $('sheet-ok').focus({ preventScroll: true });
   }
-  function closeSheet(run) {
-    const go = sheetGo;
-    sheetGo = null;
+  function closeSheet() {
     $('sheet').hidden = true;
-    if (run && go) go();
   }
-  function begin(go) {
+  // はじめての人には、紙を読ませずに、60円の買い物を2回（first.js）。終わったら、選んだほうへ進む
+  function begin(go, name) {
     const seen = Store.load('rules', 0) || Store.loadDays().length > 0 || Store.best() || Store.load('runs', 0) || Store.load('run', null) || Store.load('daily', null);
-    Store.save('rules', 1);
     if (seen) return go();
-    openSheet(go);
+    First.start();
+    run = { mode: 'lesson', go, name };
+    show('play');
+    Play.load(First.PUZZLE, { lesson: true });
+  }
+  function endLesson() {
+    if (!run || run.mode !== 'lesson') return;
+    const go = run.go;
+    First.hide();
+    Store.save('rules', 1);
+    go();
   }
   function goTitle() {
+    First.hide();
     stopClock();
     run = null;
     Play.state.token++;
@@ -166,7 +172,10 @@
     if (!run) return;
     const prog = $('prog');
     let html;
-    if (run.mode === 'daily') {
+    if (run.mode === 'lesson') {
+      html = '<span>はじめの買い物</span>';
+      $('b-hint').textContent = 'とばす';
+    } else if (run.mode === 'daily') {
       const now = Play.state.phase === 'verdict' ? -1 : run.index;
       const dots = [0, 1, 2, 3, 4]
         .map((k) => {
@@ -306,6 +315,8 @@
   const hooks = {
     bar: renderBar,
     paid: stopClock,
+    skip: endLesson,
+    onward: () => run.name + 'へ',
     useHint() {
       if (run.mode === 'endless') {
         if (run.hints <= 0) return false;
@@ -344,6 +355,7 @@
       return info;
     },
     next() {
+      if (run.mode === 'lesson') return endLesson();
       if (run.mode === 'daily') {
         if (run.grades.length >= 5) return finishDaily();
         run.index = run.grades.length;
@@ -369,6 +381,7 @@
 
   // やめる: 2回押すと動く（うっかり押しても消えない）
   function quit() {
+    if (run && run.mode === 'lesson') return goTitle();
     const now = Date.now();
     if (now - quitArmed > 2600) {
       quitArmed = now;
@@ -407,10 +420,9 @@
     if (e.repeat && isGo) return;
     if (!$('sheet').hidden) {
       if (arrows[k]) return;
-      if (k === 'Escape') closeSheet(false);
-      else if (isGo) {
+      if (k === 'Escape' || isGo) {
         e.preventDefault();
-        closeSheet(true);
+        closeSheet();
       }
       return;
     }
@@ -419,7 +431,7 @@
       if (arrows[k]) (document.activeElement === $('b-daily') ? $('b-endless') : $('b-daily')).focus();
       else if (isGo) {
         e.preventDefault();
-        begin(startDaily);
+        begin(startDaily, '今日の5問');
       }
       return;
     }
@@ -434,7 +446,8 @@
     if (phase === 'verdict') {
       if (isGo || k === 'n' || k === 'N') {
         e.preventDefault();
-        Play.next();
+        if ($('b-next').hidden) Play.retry();
+        else Play.next();
       } else if (k === 'r' || k === 'R') {
         if (!$('b-retry').hidden) Play.retry();
       } else if (k === 'a' || k === 'A') {
@@ -452,7 +465,7 @@
       e.preventDefault();
       Play.undo();
     } else if (k === 'r' || k === 'R' || k === 'Delete') Play.clear();
-    else if (k === 'h' || k === 'H') Play.hint();
+    else if ((k === 'h' || k === 'H') && run.mode !== 'lesson') Play.hint();
   }
   function onKeyUp(e) {
     // Space を自分で処理したとき、ブラウザがもう一度ボタンを押さないように
@@ -461,10 +474,10 @@
 
   // ---- はじめる ----
   Play.init(hooks);
-  $('b-daily').addEventListener('click', () => begin(startDaily));
-  $('b-endless').addEventListener('click', () => begin(startEndless));
-  $('b-help').addEventListener('click', () => openSheet(null));
-  $('sheet-ok').addEventListener('click', () => closeSheet(true));
+  $('b-daily').addEventListener('click', () => begin(startDaily, '今日の5問'));
+  $('b-endless').addEventListener('click', () => begin(startEndless, 'レベル1'));
+  $('b-help').addEventListener('click', openSheet);
+  $('sheet-ok').addEventListener('click', closeSheet);
   $('paceSeg').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;

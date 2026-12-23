@@ -309,6 +309,24 @@ button:focus-visible {
   font-size: 16px;
   font-weight: 800;
 }
+/* 遊びながら覚える1行（小さな町と、初めての Lv.1） */
+.msg.teach {
+  color: var(--text);
+  font-size: 19px;
+  font-weight: 800;
+}
+.tiny .msg {
+  min-height: 60px;
+  font-size: 17px;
+  font-weight: 800;
+}
+.tiny .msg.teach,
+.tiny .msg.good {
+  font-size: 21px;
+}
+.tiny .time {
+  visibility: hidden;
+}
 .msg.pulse {
   animation: msgpulse 0.25s ease;
 }
@@ -363,6 +381,14 @@ button:focus-visible {
   padding: 6px 16px;
 }
 
+/* 小さな町: 町と1行を、画面のまん中に寄せる */
+#play.tiny {
+  grid-template-rows: auto auto minmax(0, 1fr) auto minmax(0, 0.3fr) auto;
+}
+#board.enter {
+  animation: townin 0.3s ease-out;
+}
+
 /* 横長の画面: 町を左、操作を右に */
 @media (min-aspect-ratio: 11/10) and (min-width: 620px) {
   #play {
@@ -374,6 +400,17 @@ button:focus-visible {
   }
   .msg {
     min-height: 60px;
+  }
+  #play.tiny {
+    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+  }
+  .tiny .msg {
+    min-height: 34vh;
+    font-size: clamp(17px, 2.2vw, 22px);
+  }
+  .tiny .msg.teach,
+  .tiny .msg.good {
+    font-size: clamp(21px, 2.6vw, 28px);
   }
 }
 /* ---- 町の絵 ---- */
@@ -512,6 +549,10 @@ button:focus-visible {
 }
 .badge .fg {
   fill: #ffffff;
+}
+/* 小さな町では、目印が鼓動して、どの家のことかを知らせる */
+.tiny .badge:not(.done) .beat {
+  animation: beat 1.1s ease-in-out infinite;
 }
 .badge.done {
   opacity: 0.35;
@@ -723,6 +764,13 @@ button:focus-visible {
   0% { transform: scale(1); }
   50% { transform: scale(1.05); }
   100% { transform: scale(1); }
+}
+@keyframes beat {
+  0%, 60%, 100% { transform: scale(1); }
+  25% { transform: scale(1.32); }
+}
+@keyframes townin {
+  from { transform: translateX(24px); opacity: 0; }
 }
 @keyframes fade {
   from { opacity: 0; }

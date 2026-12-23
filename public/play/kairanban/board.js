@@ -45,7 +45,8 @@
     const H = p.rows * U;
     const N = p.cols * p.rows;
     svg.setAttribute('viewBox', '-6 -6 ' + (W + 12) + ' ' + (H + 12));
-    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    // 小さな町は、すぐ下の1行に近づける
+    svg.setAttribute('preserveAspectRatio', p.tiny ? (window.innerWidth > window.innerHeight ? 'xMaxYMid meet' : 'xMidYMax meet') : 'xMidYMid meet');
     let tiles = '';
     let houses = '';
     let badges = '';
@@ -68,7 +69,7 @@
       tiles += '<rect class="tile' + (k ? ' ' + k : '') + (c === p.start ? ' start' : '') + '" data-c="' + c + '" x="' + (x + 4) + '" y="' + (y + 4) + '" width="92" height="92" rx="20"/>';
       houses += '<g class="house' + (k ? ' ' + k : '') + '" data-c="' + c + '" transform="translate(' + (x + 50) + ',' + (y + 52) + ')"><g class="hs">' + HOUSE + '</g></g>';
       if (BADGE[k]) {
-        badges += '<g class="badge ' + k + '" data-c="' + c + '" transform="translate(' + (x + 74) + ',' + (y + 25) + ') scale(0.86)">' + BADGE[k] + '</g>';
+        badges += '<g class="badge ' + k + '" data-c="' + c + '" transform="translate(' + (x + 74) + ',' + (y + 25) + ') scale(0.86)"><g class="beat">' + BADGE[k] + '</g></g>';
       }
       if (c % p.cols < p.cols - 1) {
         if (p.wallR[c]) walls += '<rect class="wall" x="' + (x + 93) + '" y="' + (y + 7) + '" width="14" height="86" rx="7"/>';
@@ -178,6 +179,12 @@
       return Math.floor(y / U) * p.cols + Math.floor(x / U);
     }
 
+    // マスのまん中の、画面の上の場所（手本の手に使う）
+    function pointOf(c) {
+      const m = svg.getScreenCTM();
+      return m && { x: cx(p, c) * m.a + m.e, y: cy(p, c) * m.d + m.f };
+    }
+
     function restart(el, cls) {
       if (!el) return;
       el.classList.remove(cls);
@@ -204,7 +211,7 @@
       });
     }
 
-    return { update, cellAt, bump, celebrate, svg };
+    return { update, cellAt, pointOf, bump, celebrate, svg };
   }
 
   root.KairanBoard = { create, icon };
