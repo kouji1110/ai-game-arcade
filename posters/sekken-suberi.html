@@ -1,35 +1,45 @@
-<!-- せっけんすべり: 題を刻んだ石けんが、紙の端から端へはねて、紙の外へすべり出ていく -->
-<style>
-body{background:#17a398}
-h1{position:absolute;left:6px;top:492px;width:600px;transform:rotate(9deg);transform-origin:300px 140px;text-align:center;font:400 124px/1.05 "Mochiy Pop One";color:#d9436f;text-shadow:0 -3px 0 #a92c54,0 4px 1px #ffd9e3;letter-spacing:-.03em}
-p{position:absolute;right:28px;top:372px;text-align:right;font:400 21px/1.6 "Mochiy Pop One";color:#fff;-webkit-text-stroke:9px #0d756c;paint-order:stroke fill}
-</style>
-<svg width="600" height="800" viewBox="0 0 600 800" style="position:absolute">
-  <defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffbccd"/><stop offset="1" stop-color="#ff8dad"/></linearGradient>
-  <filter id="b" x="-.3" y="-.3" width="1.6" height="1.6"><feGaussianBlur stdDeviation="13"/></filter>
-  <radialGradient id="o" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#f4fffc"/><stop offset="1" stop-color="#a9ddd6"/></radialGradient></defs>
-  <g id="t"/><g id="f"/>
-  <g transform="rotate(9 306 620)">
-    <rect x="16" y="490" width="640" height="310" rx="124" fill="#04504b" opacity=".6" filter="url(#b)"/>
-    <rect x="4" y="478" width="640" height="310" rx="124" fill="#d9577f"/><rect x="4" y="456" width="640" height="306" rx="122" fill="url(#p)"/>
-    <rect x="24" y="488" width="600" height="252" rx="100" fill="none" stroke="#f2749a" stroke-width="5"/><path d="M44 556Q50 474 130 470H330M362 470h26" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity=".92"/>
-  </g><g id="u"/>
+<!-- せっけんすべり: 相撲の決まり手みたいな題。小さい石けんが、おすもうさんに勝ったところ。題は、上を向いたおなかに -->
+<style>body{background:#12a594}svg{position:absolute;inset:0}</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <filter id="r" filterUnits="userSpaceOnUse" x="-60" y="-60" width="720" height="920"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="9"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+    <filter id="k" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="2"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .93  0 0 0 0 .84  0 0 0 5 -3.500"/></filter>
+  </defs>
+  <g filter="url(#r)">
+    <path id="tile" stroke="#f9ead2" stroke-width="3" opacity=".5" fill="none"/>
+    <g id="man"></g>
+  </g>
+  <g filter="url(#r)" font-family="Yuji Syuku" font-size="122" fill="#17202b" stroke="#17202b" stroke-width="10" stroke-linejoin="round" text-anchor="middle" transform="translate(4 14) rotate(-3 296 350)"><text x="166" y="350">せ</text><text x="250" y="350" font-size="84">っ</text><text x="334" y="350">け</text><text x="436" y="350">ん</text><text x="190" y="484" stroke-width="7">す</text><text x="304" y="478">べ</text><text x="412" y="478">り</text></g>
+  <rect width="600" height="800" filter="url(#k)" opacity=".35"/>
 </svg>
-<h1>せっけん<br>すべり</h1>
-<p>ふむと、<br>すべる。</p>
 <script>
-const $=(i)=>document.getElementById(i);let s=9;const R=()=>(s=(s*16807)%2147483647)/2147483647;
-let h='<rect width="600" height="800" fill="#d9f2ea"/>';
-for(let y=-46;y<800;y+=100)for(let x=-50;x<600;x+=100){const l=34+R()*8;h+=`<rect x="${x}" y="${y}" width="94" height="94" rx="8" fill="hsl(175 74% ${l}%)"/><path d="M${x+12} ${y+34}q0-22 22-22h22" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="${.12+R()*.3}"/>`}
-$('t').innerHTML=h;
-// はねた道: 紙の端が、壁
-const P=[[-60,20],[566,118],[34,292],[330,560]];let f='',g='';
-const bub=(x,y,r)=>`<circle cx="${x+1}" cy="${y+3}" r="${r}" fill="#0b6e66" opacity=".35"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#o)"/>`;
-for(let i=0;i<3;i++){const[a,b]=[P[i],P[i+1]],k=[20,34,54][i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
- const nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L,k0=[12,24,40][i];
- g+=`<path d="M${a[0]+nx*k0} ${a[1]+ny*k0}L${b[0]+nx*k} ${b[1]+ny*k}A${k} ${k} 0 0 0 ${b[0]-nx*k} ${b[1]-ny*k}L${a[0]-nx*k0} ${a[1]-ny*k0}z" fill="#e9fffa"/>`;
- const B=[];for(let n=0;n<120;n++){const t=R(),e=R()<.75?(R()<.5?-1:1)*(.8+R()*.35):(R()*2-1),q=k0+(k-k0)*t;B.push([a[0]+(b[0]-a[0])*t+nx*e*q,a[1]+(b[1]-a[1])*t+ny*e*q,1.5+Math.pow(R(),2.2)*q*.5])}
- f+=B.map(v=>bub(...v)).join('')}
-for(const[x,y,z]of[[566,118,40],[34,292,56]])for(let n=0;n<16;n++){const a=R()*6.28,d=R()*z;f+=bub(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,4+R()*z*.3)}
-$('f').innerHTML=`<g opacity=".5">${g}</g>`+f;
+const INK='#17202b',SKIN='#ffeed8',PINK='#ff6f91';
+let t='';for(let x=50;x<600;x+=100)t+=`M${x} -10V810`;for(let y=0;y<=800;y+=100)t+=`M-10 ${y}H610`;document.getElementById('tile').setAttribute('d',t);
+// 墨の線: 黒い形の上に、少しずらした肌の形。線が太くなったり細くなったりする
+const part=(d,w=16,dx=-3,dy=-3,f=SKIN)=>`<path d="${d}" fill="${INK}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"/><path d="${d}" fill="${f}" transform="translate(${dx} ${dy})"/>`;
+const line=(d,w=9,s=INK)=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const both=d=>part(d)+`<g transform="matrix(-1 0 0 1 600 0)">${part(d,16,3,-3)}</g>`;
+let h='';
+// すべった跡と、泡
+h+=`<path d="M-20 752C120 716 330 700 470 736L474 776C330 752 130 760 -20 800z" fill="${SKIN}"/>`+[[60,740,15],[24,770,11],[100,768,9],[152,734,10],[206,752,13],[420,722,9],[452,784,8],[388,760,11]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${SKIN}" stroke="${INK}" stroke-width="4"/>`).join('');
+h+='<g transform="translate(6 10) rotate(7 300 400)">';
+// 腕（さかさの、ばんざい）
+h+=both('M176 470C130 480 92 500 70 530 52 528 38 520 24 524 6 530 8 546 22 548 4 552 2 568 18 570 4 580 10 596 26 590 24 606 42 610 50 598 60 608 78 604 80 590 88 580 96 578 104 574 130 570 170 580 206 600z');
+// 足
+h+=both('M124 280C70 226 40 150 62 88 50 70 26 52 34 32 46 10 104 12 140 32 162 46 160 72 150 92 156 132 206 164 290 180L290 300z');
+h+=[[34,30],[52,14],[72,8],[92,9],[111,14]].map(([x,y],i)=>line(`M${x} ${y+4}l${6-i} 14`,6)+line(`M${600-x} ${y+4}l${i-6} 14`,6)).join('');
+// 頭と、まげ
+h+=part('M218 660C216 590 384 590 382 660 384 728 344 752 300 752 256 752 216 728 218 660z');
+h+=`<path d="M212 694C232 708 262 713 300 713 338 713 368 708 388 694 386 742 346 766 300 766 254 766 214 742 212 694z" fill="${INK}"/><path d="M286 756L256 806H344L314 756z" fill="${INK}"/>`;
+h+=`<ellipse cx="300" cy="651" rx="14" ry="10" fill="${PINK}" stroke="${INK}" stroke-width="7"/><ellipse cx="243" cy="654" rx="13" ry="9" fill="${PINK}"/><ellipse cx="357" cy="654" rx="13" ry="9" fill="${PINK}"/>`+line('M293 672Q300 677 307 672',5)+
+ [268,332].map(x=>`<circle cx="${x}" cy="683" r="13" fill="#fff" stroke="${INK}" stroke-width="6"/><circle cx="${x}" cy="687" r="5" fill="${INK}"/>`).join('');
+// 胸と腹
+h+=part('M300 160C424 160 512 246 512 366 512 450 470 490 450 530 430 584 380 616 300 616 220 616 170 584 150 530 130 490 88 450 88 366 88 246 176 160 300 160z',18,-5,-5);
+h+=line('M168 556C182 510 262 506 290 560M310 560C338 506 418 510 432 556',9)+`<circle cx="226" cy="568" r="8" fill="${PINK}"/><circle cx="374" cy="568" r="8" fill="${PINK}"/>`;
+// まわし
+h+=`<path d="M112 262C150 190 220 152 300 152 380 152 450 190 488 262 440 214 370 202 300 202 230 202 160 214 112 262z" fill="${INK}" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/><path d="M262 156L286 60H314L338 156z" fill="${INK}"/>`;
+h+='</g>';
+// 石けん
+h+='<g transform="rotate(8 520 740)">'+part('M456 730Q456 704 482 704H562Q590 704 590 730V746Q590 774 562 774H482Q456 774 456 746z',13,-3,-4,PINK)+`<ellipse cx="520" cy="735" rx="44" ry="17" fill="none" stroke="${INK}" stroke-width="4"/></g>`;
+document.getElementById('man').innerHTML=h;
 </script>

@@ -1,32 +1,49 @@
-<!-- 夜更けのおでん: 一本の串に ○△□。夜の黒に、だしの色と湯気だけ -->
-<style>
-body{background:#17100d;color:#f4e3c4}
-h1{position:absolute;right:34px;top:36px;writing-mode:vertical-rl;font:400 92px/1 "Zen Antique";letter-spacing:.02em}
-.sub{position:absolute;right:34px;bottom:36px;text-align:right;font:700 18px/1.75 "Zen Kaku Gothic New";color:#e2c394}
-.t{position:absolute;left:36px;top:36px;font:700 15px/1.5 "Zen Kaku Gothic New";letter-spacing:.12em;color:#c23b22}
-</style>
+<!-- 夜更けのおでん: 夜道の道路標識。よく見ると、くしにささったおでん（ちくわ・大根・こんにゃく・厚揚げ）。朝ごはんに来る犬が、まだ夜なのに待っている -->
+<style>body{background:#14294f}svg{position:absolute;inset:0}</style>
 <svg width="600" height="800" viewBox="0 0 600 800">
   <defs>
-    <filter id="g" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 -.12"/><feComposite in2="SourceGraphic" operator="in"/></filter>
-    <radialGradient id="lamp" cx=".36" cy=".56" r=".62"><stop offset="0" stop-color="#5a2f18"/><stop offset=".55" stop-color="#2a1710"/><stop offset="1" stop-color="#17100d"/></radialGradient>
-    <clipPath id="sq"><rect x="96" y="474" width="196" height="196" rx="10"/></clipPath>
+    <filter id="r" filterUnits="userSpaceOnUse" x="-60" y="-60" width="720" height="920"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="12"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
+    <filter id="k" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".02 .5" numOctaves="3" seed="8"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .75  0 0 0 0 .4  0 0 0 4 -2.300"/></filter>
+    <filter id="d" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .1  0 0 0 0 .15  0 0 0 9 -6"/></filter>
+    <path id="tri" d="M94 344H506Q528 344 516 364L320 578Q300 598 280 578L84 364Q72 344 94 344z"/><clipPath id="tc"><use href="#tri"/></clipPath>
   </defs>
-  <rect width="600" height="800" fill="url(#lamp)"/>
-  <g transform="rotate(-9 194 420)">
-    <path d="M194 92V812" stroke="#caa06a" stroke-width="11" stroke-linecap="round"/>
-    <!-- たまご -->
-    <circle cx="194" cy="178" r="80" fill="#b8703a"/><path d="M194 98a80 80 0 0 1 0 160 118 118 0 0 0 0-160z" fill="#9a5629"/><path d="M142 150a58 58 0 0 1 34-34" stroke="#edb784" stroke-width="9" stroke-linecap="round" fill="none"/>
-    <!-- こんにゃく -->
-    <path d="M194 274l112 180H82z" fill="#6f6a68" stroke="#6f6a68" stroke-width="16" stroke-linejoin="round"/><path d="M194 274l112 180h-70z" fill="#565150" stroke="#565150" stroke-width="16" stroke-linejoin="round"/>
-    <g fill="#38322f"><circle cx="150" cy="420" r="4"/><circle cx="184" cy="372" r="3.500"/><circle cx="214" cy="432" r="4"/><circle cx="246" cy="404" r="3"/><circle cx="168" cy="446" r="3"/><circle cx="196" cy="330" r="3"/><circle cx="118" cy="446" r="3"/><circle cx="224" cy="362" r="3"/></g>
-    <!-- だいこん: 四角いはんぺん -->
-    <rect x="96" y="474" width="196" height="196" rx="10" fill="#f1dcb4"/><g clip-path="url(#sq)"><path d="M292 474v196H96z" fill="#e0bf86"/><path d="M96 640h196v30H96z" fill="#c79452"/></g>
-    <path d="M194 92V120M194 258v14M194 462v12M194 670v142" stroke="#caa06a" stroke-width="11" stroke-linecap="round"/>
+  <rect id="bg" width="600" height="800" fill="#14294f"/><rect width="600" height="800" filter="url(#k)" opacity=".13"/>
+  <g transform="translate(20 10) translate(300 0) scale(1.05) translate(-300 0) rotate(-6 300 800)">
+  <g filter="url(#r)">
+    <path d="M300 -4L309 28V900H291V28z" fill="#e8b04a"/>
+    <!-- ちくわ: 地名の板 -->
+    <rect x="106" y="24" width="388" height="82" rx="14" fill="#fff4dc"/><path d="M142 24H458V106H142z" fill="#b8651f"/>
+    <!-- ○ 大根: 速度の標識 -->
+    <circle cx="300" cy="225" r="113" fill="#fff4dc"/><circle cx="300" cy="225" r="95" fill="none" stroke="#e0402a" stroke-width="20"/><circle cx="300" cy="225" r="76" fill="none" stroke="#e9cf9c" stroke-width="3" stroke-dasharray="26 7"/><circle cx="300" cy="225" r="68" fill="none" stroke="#e9cf9c" stroke-width="3" stroke-dasharray="15 9"/>
+    <!-- ▽ こんにゃく: 止まれ -->
+    <use href="#tri" fill="#8d8a92"/><g clip-path="url(#tc)"><rect x="60" y="330" width="480" height="300" filter="url(#d)"/></g>
+    <path d="M116 360H484Q496 360 488 371L311 563Q300 574 289 563L112 371Q104 360 116 360z" fill="none" stroke="#fff4dc" stroke-width="9"/>
+    <!-- □ 厚揚げ: 駐車場 -->
+    <rect x="210" y="594" width="180" height="156" rx="16" fill="#c98130"/><rect x="223" y="606" width="154" height="132" rx="8" fill="#fff4dc"/>
+    <g id="w"></g>
   </g>
-  <!-- 湯気 -->
-  <path d="M338 640c-40-60 36-90 6-154s32-78 8-132 26-72 12-116" fill="none" stroke="#f4e3c4" stroke-width="5" stroke-linecap="round" opacity=".9"/>
-  <path d="M392 640c-28-48 32-78 10-130s24-58 8-102" fill="none" stroke="#f4e3c4" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-  <rect width="600" height="800" filter="url(#g)" opacity=".35"/>
+  <text x="300" y="90" font-family="Potta One" font-size="70" text-anchor="middle" fill="#fff4dc" textLength="286">夜更けの</text>
+  </g>
+  <g filter="url(#r)">
+    <!-- 湯気 -->
+    <g id="st"></g>
+    <!-- 犬（茶色で、しっぽの先が白い） -->
+    <g fill="none" stroke-linecap="round" stroke-width="22"><path d="M538 786C572 788 588 762 578 738" stroke="#fff4dc"/><path d="M538 786C566 787 580 774 582 758" stroke="#c8752a" stroke-linecap="butt"/></g>
+    <path d="M448 650L454 602 486 634z" fill="#8c4715" stroke="#8c4715" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M412 648C420 632 444 634 462 641L486 598 508 640C514 648 516 656 516 664 546 692 568 742 562 812H438C434 800 440 790 452 788 448 758 450 730 460 710 442 704 418 678 411 665 408 659 408 653 412 648z" fill="#c8752a" stroke="#c8752a" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M411 666C418 680 442 706 459 712 452 728 449 746 449 764 466 748 474 724 470 702 462 686 436 670 411 666z" fill="#fff4dc"/>
+    <path d="M412 648C416 640 426 637 432 641 434 651 424 660 412 661 408 657 409 652 412 648z" fill="#16121c"/><circle cx="466" cy="664" r="6.500" fill="#16121c"/>
+    <path d="M434 686Q448 691 458 681" stroke="#16121c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M478 792C474 766 478 748 486 734" stroke="#8c4715" stroke-width="6" fill="none" stroke-linecap="round"/>
+  </g>
 </svg>
-<h1>夜更けのおでん</h1>
-<p class="sub">煮えごろを、お客へ。<br>常連は、出した具で話が変わる。</p>
+<script>
+// 筆の字: 点は [x, y, 太さ]。なめらかにつないで、太さも変えていく
+const spl=(P,n=14)=>{const g=k=>P[Math.max(0,Math.min(P.length-1,k))],o=[];for(let i=0;i<P.length-1;i++)for(let q=0;q<=n;q++){const f=q/n;o.push([0,1,2].map(j=>{const a=g(i-1)[j],b=g(i)[j],d=g(i+1)[j],e=g(i+2)[j];return .5*(2*b+(d-a)*f+(2*a-5*b+4*d-e)*f*f+(3*b-a-3*d+e)*f*f*f);}));}return o;};
+const brush=(P,x,y,k,f)=>{const q=spl(P),L=[],R=[];q.forEach(([a,b,w],i)=>{const u=q[Math.max(0,i-1)],v=q[Math.min(q.length-1,i+1)],t=Math.atan2(v[1]-u[1],v[0]-u[0]),n=[-Math.sin(t)*w/2,Math.cos(t)*w/2];L.push([a+n[0],b+n[1]]);R.unshift([a-n[0],b-n[1]]);});const c=i=>`M${(x+(q[i][0]-q[i][2]/2)*k).toFixed(1)} ${(y+q[i][1]*k).toFixed(1)}a${(q[i][2]*k/2).toFixed(1)} ${(q[i][2]*k/2).toFixed(1)} 0 1 0 ${(q[i][2]*k).toFixed(1)} 0a${(q[i][2]*k/2).toFixed(1)} ${(q[i][2]*k/2).toFixed(1)} 0 1 0 ${(-q[i][2]*k).toFixed(1)} 0z`;return `<path fill="${f}" d="M${[...L,...R].map(([a,b])=>`${(x+a*k).toFixed(1)} ${(y+b*k).toFixed(1)}`).join('L')}z"/><path fill="${f}" d="${c(0)}${c(q.length-1)}"/>`;};
+const CH={お:[[[8,34,15],[34,32,13],[66,25,16]],[[38,4,17],[39,40,14],[38,74,16],[31,90,14],[14,86,14],[14,70,12],[36,54,11],[64,50,14],[86,62,17],[82,84,18],[56,95,13]],[[76,12,13],[96,32,17]]],
+で:[[[8,20,17],[40,18,14],[86,10,18]],[[84,12,14],[54,28,14],[38,54,18],[48,82,20],[80,92,16]],[[68,40,11],[78,56,13]],[[88,32,11],[98,48,13]]],
+ん:[[[60,2,17],[40,42,14],[10,96,17]],[[14,90,10],[32,60,12],[48,50,15],[56,66,16],[58,86,16],[74,92,15],[90,76,13],[98,58,8]]]};
+const put=(ch,x,y,k,f)=>CH[ch].map(s=>brush(s,x,y,k,f)).join('');
+document.getElementById('st').innerHTML=[[[506,356,4],[524,318,18],[500,264,23],[528,200,16],[512,150,3]],[[570,330,3],[590,284,16],[566,230,21],[592,170,14],[578,126,3]]].map(q=>brush(q,0,0,1,'#fff4dc')).join('');
+document.getElementById('w').innerHTML=put('お',239,162,1.24,'#16121c')+put('で',226,372,1.32,'#fff4dc')+put('ん',245,617,1.06,'#16121c');
+</script>

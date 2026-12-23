@@ -1,39 +1,38 @@
-<!-- おやすみ団地: 団地がまるごと、まくらに屋上をのせて布団で寝ている。まだ明るい1部屋が、大あくび -->
-<style>
-body{background:#0f1a45}
-h1{position:absolute;left:0;right:0;top:392px;text-align:center;color:#14204f;font:400 138px/1 "DotGothic16";font-feature-settings:"palt" 0;-webkit-text-stroke:5px #14204f}
-h1 b{display:block;font:400 236px/1 "DotGothic16";margin-top:6px;-webkit-text-stroke:7px #14204f}
-</style>
-<svg width="600" height="800" viewBox="0 0 600 800" style="position:absolute">
+<!-- おやすみ団地: 大きなあくび。口の中の歯が、団地。題は、明かりの消えた窓でできている。のどちんこは、まだついている明かり -->
+<style>body{background:#f2a23a}svg{position:absolute;inset:0}</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
   <defs>
-    <filter id="s" x="-.3" y="-.3" width="1.6" height="1.6"><feGaussianBlur stdDeviation="14"/></filter>
-    <filter id="g" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".5 .5" numOctaves="3" seed="6"/><feColorMatrix values="0 0 0 0 .05  0 0 0 0 .08  0 0 0 0 .25  0 0 0 .7 -.28"/></filter>
-    <linearGradient id="q" x1="0" x2="1"><stop offset="0" stop-color="#d98a1c"/><stop offset=".2" stop-color="#ffb52e"/><stop offset=".5" stop-color="#ffc658"/><stop offset=".8" stop-color="#ffb52e"/><stop offset="1" stop-color="#d98a1c"/></linearGradient>
-    <linearGradient id="p" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#dfe5f5"/><stop offset="1" stop-color="#a7b3d6"/></linearGradient>
+    <filter id="r" filterUnits="userSpaceOnUse" x="0" y="0" width="600" height="800"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+    <filter id="k" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="6"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .64  0 0 0 0 .23  0 0 0 5 -3.300"/></filter>
+    <path id="o" d="M300 122C476 122 572 236 572 436 572 648 474 774 300 774 126 774 28 648 28 436 28 236 124 122 300 122z"/><clipPath id="m"><use href="#o"/></clipPath>
   </defs>
-  <!-- 畳 -->
-  <g stroke="#1b2960" stroke-width="2"><path d="M0 60H600M0 120H600M0 180H600M0 240H600M0 300H600M0 360H600"/></g><path d="M0 0h16v800H0zM584 0h16v800h-16z" fill="#0a1233"/>
-  <rect x="42" y="34" width="516" height="820" rx="38" fill="#060c26" filter="url(#s)"/><rect x="42" y="22" width="516" height="820" rx="38" fill="#7f8dbb"/><rect x="42" y="22" width="516" height="820" rx="38" fill="none" stroke="#96a3cd" stroke-width="6"/>
-  <!-- まくら -->
-  <path d="M92 66Q74 38 108 44 300 24 492 44 526 38 508 66 520 130 508 188 526 218 492 210 300 226 108 210 74 218 92 188 80 130 92 66z" fill="#2c3870" opacity=".5" filter="url(#s)" transform="translate(0 12)"/>
-  <path d="M92 66Q74 38 108 44 300 24 492 44 526 38 508 66 520 130 508 188 526 218 492 210 300 226 108 210 74 218 92 188 80 130 92 66z" fill="url(#p)"/>
-  <!-- 団地 -->
-  <rect x="138" y="106" width="336" height="330" fill="#1a2350" opacity=".55" filter="url(#s)"/>
-  <g fill="#4b5a92"><rect x="196" y="62" width="72" height="34" rx="3"/><path d="M204 96h8v14h-8zM252 96h8v14h-8zM384 78h4v32h-4zM370 82h32v4h-32zM374 92h24v4h-24z"/></g>
-  <rect x="128" y="106" width="344" height="330" fill="#c9d0e6"/><rect x="120" y="100" width="360" height="14" fill="#e6eaf6"/>
-  <g id="w"/>
-  <!-- 掛け布団 -->
-  <path d="M-20 338Q120 300 300 300T620 338V840H-20z" fill="#050b22" opacity=".6" filter="url(#s)"/>
-  <path d="M-20 346Q120 306 300 306T620 346V840H-20z" fill="url(#q)"/>
-  <g fill="none" stroke="#c97c12" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round" opacity=".75"><path d="M104 380V800M300 380V800M496 380V800M0 540Q300 520 600 540"/></g>
-  <path d="M-20 346Q120 306 300 306T620 346V396Q480 362 300 362T-20 396z" fill="#f4f1e6"/><path d="M-20 396Q120 362 300 362T620 396" fill="none" stroke="#b9750f" stroke-width="5" opacity=".5"/>
-  <rect width="600" height="800" filter="url(#g)" opacity=".5"/>
+  <g filter="url(#r)">
+    <!-- 目と、ねむい涙 -->
+    <path d="M92 58Q138 106 184 58M416 58Q462 106 508 58" fill="none" stroke="#14163f" stroke-width="16" stroke-linecap="round"/>
+    <path d="M546 72C558 94 566 104 566 117A20 20 0 0 1 526 117C526 104 534 94 546 72z" fill="#fff3df"/>
+    <use href="#o" fill="#14163f"/>
+    <g clip-path="url(#m)">
+      <path d="M58 800C50 590 170 478 300 506 430 478 550 590 542 800z" fill="#e8503a"/>
+      <path d="M300 200V420" stroke="#ffd23c" stroke-width="6"/><circle cx="300" cy="432" r="33" fill="#ffd23c"/>
+      <g id="t"></g>
+    </g>
+  </g>
+  <rect width="600" height="800" filter="url(#k)" opacity=".45"/>
 </svg>
-<h1>おやすみ<b>団地</b></h1>
 <script>
-let h='';for(let r=0;r<3;r++)for(let i=0;i<4;i++){const x=142+i*82,y=128+r*66,on=r==1&&i==2;
- h+=`<rect x="${x}" y="${y}" width="68" height="38" fill="${on?'#ffc658':'#1b2757'}"/>`+(on?'':`<path d="M${x} ${y}h${14+(i*7+r*11)%22}v38h-${14+(i*7+r*11)%22}z" fill="#2c3a74"/>`)+`<path d="M${x+34} ${y}v38" stroke="${on?'#d98a1c':'#c9d0e6'}" stroke-width="2.500"/><path d="M${x-7} ${y+38}h82v14h-82z" fill="#9aa5ca"/><path d="M${x-7} ${y+38}h82" stroke="#e6eaf6" stroke-width="4"/>`}
-// あくびの人
-h+=`<g fill="none" stroke="#14204f" stroke-width="6.500" stroke-linecap="round" stroke-linejoin="round"><path d="M330 228L316 214 322 199M350 228L364 214 358 199"/></g><path d="M325 232v-6q0-6 8-6h14q8 0 8 6v6z" fill="#14204f"/><circle cx="340" cy="209" r="11.500" fill="#14204f"/><ellipse cx="341" cy="211" rx="4" ry="6" fill="#ffc658"/>`;
-document.getElementById('w').innerHTML=h;
+const NAVY='#14163f',WALL='#fff3df',PANE='#f6e4c6';
+document.fonts.load('16px DotGothic16','おやすみ団地').then(()=>{
+ const c=Object.assign(document.createElement('canvas'),{width:16,height:16}).getContext('2d',{willReadFrequently:true});
+ // 16×16 の窓。消えている窓が、字になる。細い線は、窓2つぶんの太さにする
+ const bits=(ch,bold)=>{c.clearRect(0,0,16,16);c.font='16px DotGothic16';c.fillText(ch,0,14);const d=c.getImageData(0,0,16,16).data,o=new Set();for(let i=0;i<256;i++)if(d[i*4+3]>120){o.add(i);if(bold&&i%16<15)o.add(i+1);}return o;};
+ let h='';const sq=(x,y,u,f)=>`<rect x="${(x+u*.07).toFixed(1)}" y="${(y+u*.07).toFixed(1)}" width="${(u*.86).toFixed(1)}" height="${(u*.86).toFixed(1)}" fill="${f}"/>`;
+ // 上の歯は、天井からさかさに建っている。下の歯は、地面から
+ const block=(ch,x,w,y0,y1,top,bold,lit)=>{const u=(w-12)/16,ox=x+6,on=bits(ch,bold);
+  h+=top<y0+9?`<path d="M${x} ${y1+20}V${y0+6}q0-6 6-6h${w-12}q6 0 6 6V${y1+20}z" fill="${WALL}"/>`:`<path d="M${x} ${y0}h${w}V${y1-14}q0 14-14 14h${28-w}q-14 0-14-14z" fill="${WALL}"/>`;
+  for(let r=Math.ceil((y0-top)/u);top+(r+1)*u<=y1+(top<y0+9?20:-3);r++)for(let a=0;a<16;a++)h+=sq(ox+a*u,top+r*u,u,r>=0&&r<16&&on.has(r*16+a)?NAVY:lit&&lit[0]===a&&lit[1]===r?'#ff8a1c':PANE);};
+ block('お',62,117,100,336,210,1);block('や',183,115,100,362,238,1);block('す',302,115,100,362,238,1);block('み',421,117,100,336,210,1);
+ h+=`<path d="M160 542v-34h50v34z" fill="${WALL}"/><path d="M416 542v-48M398 502h36M402 516h28" stroke="${WALL}" stroke-width="6"/>`;
+ block('団',124,173,538,800,546,0);block('地',303,173,538,800,546,0,[14,1]);
+ document.getElementById('t').innerHTML=h;
+});
 </script>
