@@ -1,5 +1,6 @@
 // 流しそうめん: 画面の動きと保存。問題づくりと流れの計算は logic.js。
 import { DAILY_LEVELS, SETTINGS, bowls, dailyBase, dailyPuzzle, endlessPuzzle, firstPuzzle, flow, hash32, isSolved, split } from './logic.js';
+import { fall, picture, thread, threads } from './noodles.js';
 import * as snd from './sound.js';
 
 const SLUG = 'nagashi-somen';
@@ -91,9 +92,9 @@ function publishRecord() {
   } catch (e) {}
 }
 /** 1回終わるごとに、ページの「いまの結果を送る」へ知らせる（200字・4行まで）。 */
-function postResult(text) {
+function postResult(text, image) {
   try {
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: text }, location.origin);
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text, image }, location.origin);
   } catch (e) {}
 }
 const fmtClock = (sec) => Math.floor(Math.max(0, sec) / 60) + ':' + String(Math.floor(Math.max(0, sec)) % 60).padStart(2, '0');
@@ -234,18 +235,9 @@ function startPuzzle(p) {
 function renderBar() {
   const g = game;
   $('timeBox').hidden = g.mode === 'first';
-  if (g.mode === 'first') {
-    $('modeLabel').textContent = 'まず、1つだけ分ける';
-    $('subLabel').textContent = g.then === startDaily ? 'このあと、今日の問題' : g.then === startEndless ? 'このあと、どんどん遊ぶ' : '';
-    return;
-  }
-  if (g.mode === 'daily') {
-    $('modeLabel').textContent = '今日の問題 ' + (g.idx + 1) + '/3';
-    $('subLabel').textContent = 'Lv.' + cur.p.level;
-  } else {
-    $('modeLabel').textContent = 'どんどん遊ぶ Lv.' + g.level + (g.keep ? '・' + (g.cleared + 1) + '問目' : '');
-    $('subLabel').textContent = g.keep ? 'このレベルのまま、次々に出ます' : '解くたびにレベルが上がります';
-  }
+  if (g.mode === 'first') $('modeLabel').textContent = 'まず、1つだけ分ける';
+  else $('modeLabel').textContent = g.mode === 'daily' ? '今日の問題 ' + (g.idx + 1) + '/3' : 'レベル' + g.level;
+  $('subLabel').textContent = g.mode === 'daily' ? 'Lv.' + cur.p.level : g.keep ? g.cleared + 1 + '問目' : '';
 }
 
 // ---------- 盤の絵 ----------
@@ -263,13 +255,16 @@ function buildBoard() {
   H = TOP + (rowsN - 1) * rowH + 54;
   board.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
   board.innerHTML = '';
+  board.classList.remove('solved');
+  board.style.transform = '';
   refs.edges = [];
   refs.jn = [];
   refs.tot = [];
   refs.bowl = [];
   refs.mg = [];
   refs.pos = p.nodes.map((nd) => ({ x: PADX + nd.x * (W - PADX * 2), y: TOP + nd.layer * rowH }));
-  const gEdge = el('g', {}, board);
+  // 重なる所で、となりの流れの線をけさないように、ふち・みぞ・線の順に重ねる
+  const layers = [el('g', {}, board), el('g', {}, board), el('g', {}, board)];
   const gLbl = el('g', {}, board);
   const gNode = el('g', {}, board);
   const indeg = p.nodes.map(() => 0);
@@ -287,20 +282,14 @@ function buildBoard() {
       const y2 = b.y - (p.nodes[c].kind === 'b' ? 24 : 0);
       const ym = (y1 + y2) / 2;
       const d = 'M' + a.x + ' ' + y1 + 'C' + a.x + ' ' + ym + ' ' + b.x + ' ' + ym + ' ' + b.x + ' ' + y2;
-      // 竹の樋: 外の皮・節・内側・水・そうめん3本（流れていないときは乾いた竹）
-      const tube = el('g', { class: 'tube empty' }, gEdge);
-      const path = el('path', { class: 'edge', d }, tube);
-      const knots = el('path', { class: 'knots', d }, tube);
-      const inner = el('path', { class: 'inner', d }, tube);
-      const water = el('path', { class: 'water', d }, tube);
-      const noodle = el('g', { class: 'noodle off' }, tube);
-      const strands = [-1, 0, 1].map((k) =>
-        el('path', { class: 's' + (k + 1), d, transform: 'translate(' + k * 2.6 + ' 0)' }, noodle),
-      );
+      // 樋: 水のふち・みぞ・そうめん（1本ずつの線）・桃色の1本・水のひかり
+      const tube = layers.map((g) => el('g', {}, g));
+      const path = (cls, i) => el('path', { class: cls, d }, tube[Math.min(2, i)]);
+      const [bank, bed, white, pink, glint] = ['bank', 'bed', 'thread', 'pink', 'glint'].map(path);
       const lbl = el('g', { class: 'lbl off', transform: 'translate(' + (a.x + b.x) / 2 + ' ' + (y1 + y2) / 2 + ')' }, gLbl);
-      const rect = el('rect', { x: -13, y: -10, width: 26, height: 20, rx: 10 }, lbl);
-      const text = el('text', { y: 4.5 }, lbl);
-      refs.edges.push({ id: nd.id, side, cx: (a.x + b.x) / 2, cy: (y1 + y2) / 2, tube, path, knots, inner, water, noodle, strands, lbl, rect, text });
+      const rect = el('rect', { x: -13, y: -11, width: 26, height: 22, rx: 11 }, lbl);
+      const text = el('text', { y: 5.4 }, lbl);
+      refs.edges.push({ id: nd.id, side, a: { x: a.x, y: y1 }, b: { x: b.x, y: y2 }, cx: (a.x + b.x) / 2, cy: (y1 + y2) / 2, tube, bank, bed, white, pink, glint, lbl, rect, text });
     });
   });
   // 流し口・分かれ目・合流点・お椀
@@ -308,9 +297,19 @@ function buildBoard() {
     const { x, y } = refs.pos[nd.id];
     if (nd.kind === 's') {
       const g = el('g', { class: 'src', transform: 'translate(' + x + ' ' + y + ')' }, gNode);
-      el('rect', { x: -66, y: -18, width: 132, height: 36, rx: 18 }, g);
-      const t = el('text', { y: 7 }, g);
-      t.innerHTML = '<tspan class="n">' + p.n + '</tspan><tspan dx="1">本が流れる</tspan>';
+      // 本数だけの線が、画面の上から流れてくる
+      const { pitch, width } = thread(p.n);
+      const k = Math.floor(p.n * 0.7);
+      let lines = '';
+      for (let i = 0; i < p.n; i++) {
+        const lx = ((i - (p.n - 1) / 2) * pitch).toFixed(1);
+        lines += '<path d="M' + lx + ' -600V20" stroke="' + (i === k ? 'var(--rose)' : '#fff') + '" stroke-width="' + width.toFixed(2) + '"/>';
+      }
+      const w = p.n * pitch + 6;
+      g.innerHTML = '<path d="M0 -600V20" stroke="var(--water)" stroke-width="' + (w + 4) + '"/><path d="M0 -600V20" stroke="var(--gutter)" stroke-width="' + w + '"/>' + lines;
+      el('rect', { x: -38, y: -18, width: 76, height: 36, rx: 18 }, g);
+      const t = el('text', { y: 9 }, g);
+      t.innerHTML = '<tspan class="n">' + p.n + '</tspan><tspan dx="1">本</tspan>';
     } else if (nd.kind === 'j') {
       const g = el('g', { class: 'jn', tabindex: 0, role: 'button', transform: 'translate(' + x + ' ' + y + ')', 'data-j': nd.j }, gNode);
       el('circle', { class: 'hit', r: 32 }, g);
@@ -337,70 +336,73 @@ function buildBoard() {
       el('circle', { r: 7 }, g);
     } else {
       const g = el('g', { class: 'bowl', transform: 'translate(' + x + ' ' + y + ')' }, gNode);
-      el('path', { class: 'foot', d: 'M-12 41H12' }, g);
-      el('path', { class: 'body', d: 'M-31 -22H31V4A31 33 0 0 1 -31 4Z' }, g);
-      // お椀の口: 水の面と、届いたそうめんのとぐろ
-      el('ellipse', { class: 'mouth', cx: 0, cy: -22, rx: 31, ry: 6 }, g);
+      el('path', { class: 'body', d: 'M-33 -22H33C32.5 8 23 26 14 29V34H-14V29C-23 26 -32.5 8 -33 -22Z' }, g);
+      el('path', { class: 'band', d: 'M-32 -17.5H32' }, g);
+      // お椀の口と、届いたそうめん
+      el('ellipse', { class: 'mouth', cx: 0, cy: -22, rx: 33, ry: 5.4 }, g);
       const coil = el('g', { class: 'coil' }, g);
-      el('path', { class: 'rim', d: 'M-31 -22H31' }, g);
-      const now = el('text', { class: 'now', y: 3 }, g);
-      const want = el('text', { y: 20 }, g);
-      want.innerHTML = '<tspan>ほしい</tspan><tspan class="mid" dx="2">' + nd.order + '</tspan>';
+      el('path', { class: 'stick', d: 'M-20 -31L37 -24M-22 -27L38 -20' }, g);
+      const want = el('text', { class: 'want', y: 3 }, g);
+      want.innerHTML = '<tspan>ほしい</tspan><tspan class="big" dx="1">' + nd.order + '</tspan>';
+      const now = el('text', { class: 'now', y: 21 }, g);
       refs.bowl[nd.id] = { g, now, coil, shown: -1 };
     }
     // 2本以上が合わさるノードには、合計を出す
     if (indeg[nd.id] >= 2 && nd.kind !== 'b') {
       const t = el('g', { class: 'tot off', transform: 'translate(' + (x + (nd.kind === 'j' ? 27 : 17)) + ' ' + (y - (nd.kind === 'j' ? 24 : 16)) + ')' }, gNode);
-      el('rect', { x: -22, y: -10, width: 44, height: 20, rx: 10 }, t);
-      const text = el('text', { y: 4 }, t);
+      el('rect', { x: -25, y: -11, width: 50, height: 22, rx: 11 }, t);
+      const text = el('text', { y: 5 }, t);
       refs.tot[nd.id] = { g: t, text };
     }
   });
 }
 
-// お椀の口に見える、そうめんのすじ。本数が多いほど重なる（多すぎるときは5すじまで）
-function coilFor(n, order) {
-  if (n <= 0) return '';
-  const k = Math.min(5, n);
+// お椀にもり上がる、そうめん。本数が多いほど高い（12すじまで）。桃色の1本が来たお椀には、桃色が1すじ
+function coilFor(n, pink) {
   let out = '';
+  const k = Math.min(12, n);
   for (let i = 0; i < k; i++) {
-    const x = -20 + (40 * (i + 0.5)) / k;
-    const dy = i % 2 ? 1.5 : -1.5;
-    out += '<path d="M' + (x - 9).toFixed(1) + ' ' + (-22 + dy) + 'q4.5 -4 9 0t9 0"/>';
+    const row = i < 5 ? 0 : i < 9 ? 1 : 2;
+    const inRow = Math.min([5, 4, 3][row], k - [0, 5, 9][row]);
+    const x = (i - [0, 5, 9][row] - (inRow - 1) / 2) * 11;
+    out += '<path' + (pink && i === k - 1 ? ' class="p"' : '') + ' d="M' + (x - 7).toFixed(1) + ' ' + (-21 - row * 4.4) + 'q3.5 -6 7 -1t7 -1"/>';
   }
-  return out + (n > order ? '<path class="over" d="M22 -30l4 -5M26 -28l5 -3"/>' : '');
+  return out;
 }
 
 function iconFor(setting) {
-  // 上から入って、下に左・右の2本へ出ていく形。使う側が太く、使わない側はうすい
-  const stem = '<path d="M0 -13V0"/>';
-  const l = '<path class="' + (setting === 1 ? 'dim' : '') + '" d="M0 0L-10 11"/>';
-  const r = '<path class="' + (setting === 0 ? 'dim' : '') + '" d="M0 0L10 11"/>';
-  return stem + l + r;
+  // 上から3すじ入って、下の左・右へ出ていく形。使わない側は暗い
+  const stem = '<path d="M-3.6 -15V-4M0 -15V-3M3.6 -15V-4"/>';
+  const side = (s, off) => '<path class="' + (off ? 'dim' : '') + '" d="M' + s * 3.6 + ' -4C' + s * 4 + ' 2 ' + s * 8 + ' 5 ' + s * 13 + ' 9M0 -3C' + s * 1.5 + ' 6 ' + s * 6 + ' 9 ' + s * 10 + ' 13"/>';
+  const l = side(-1, setting === 1);
+  const r = side(1, setting === 0);
+  return (setting === 1 ? l + r : r + l) + stem;
 }
 
 function update(quiet) {
   const p = cur.p;
   const f = flow(p, cur.settings);
   let liveEdges = 0;
-  refs.edges.forEach((e) => {
+  const { pitch, width } = thread(p.n);
+  const line = threads(p, f, refs.edges, pitch);
+  refs.edges.forEach((e, i) => {
     const c = f.out[e.id][e.side];
     const live = c > 0;
     if (live) liveEdges++;
-    e.tube.setAttribute('class', 'tube ' + (live ? 'live' : 'empty'));
-    // 本数が多いほど太い樋に見える（外の皮・節・内側を同じ割合で）
-    const w = live ? 11 + 9 * Math.sqrt(c / p.n) : 10;
-    e.path.setAttribute('stroke-width', w.toFixed(1));
-    e.knots.setAttribute('stroke-width', (w + 3).toFixed(1));
-    e.inner.setAttribute('stroke-width', (w - 5).toFixed(1));
-    e.water.setAttribute('stroke-width', Math.max(2, w - 8).toFixed(1));
-    // そうめんは本数に合わせて1〜3すじ
-    e.strands.forEach((sp, k) => sp.classList.toggle('off', !live || k >= Math.min(3, c)));
-    e.noodle.setAttribute('class', 'noodle' + (live ? '' : ' off'));
+    e.tube.forEach((g) => g.setAttribute('class', 'tube ' + (live ? 'live' : 'empty')));
+    // 樋の幅は、流れている本数のぶん
+    const w = live ? c * pitch + 6 : 9;
+    e.bank.setAttribute('stroke-width', (w + 4).toFixed(1));
+    e.bed.setAttribute('stroke-width', w.toFixed(1));
+    e.glint.setAttribute('stroke-width', Math.max(1, w - 4).toFixed(1));
+    e.white.setAttribute('d', line.out[i].white || 'M0 0');
+    e.pink.setAttribute('d', line.out[i].pink || 'M0 0');
+    e.white.setAttribute('stroke-width', width.toFixed(2));
+    e.pink.setAttribute('stroke-width', (width * 1.25).toFixed(2));
     e.lbl.setAttribute('class', 'lbl' + (live ? '' : ' off'));
     if (live) {
       e.text.textContent = c;
-      const w = 14 + 8 * String(c).length;
+      const w = 13 + 9 * String(c).length;
       e.rect.setAttribute('width', w);
       e.rect.setAttribute('x', -w / 2);
     }
@@ -426,7 +428,10 @@ function update(quiet) {
     const ok = n === b.order;
     if (!ok) wrong++;
     r.g.classList.toggle('ok', ok);
-    r.now.innerHTML = '<tspan>いま </tspan><tspan class="big">' + n + '</tspan>';
+    r.now.innerHTML = '<tspan>いま</tspan><tspan class="big" dx="1">' + n + '</tspan>';
+    const pink = line.at === b.id;
+    if (r.shown !== n || r.pink !== pink) r.coil.innerHTML = coilFor(n, pink);
+    r.pink = pink;
     if (r.shown !== n) {
       // 最初の絵では鳴らさない。変わったお椀だけ、左から順に「ぽちゃ」
       if (r.shown !== undefined) {
@@ -435,13 +440,12 @@ function update(quiet) {
         heard++;
       }
       r.shown = n;
-      r.coil.innerHTML = coilFor(n, b.order);
     }
     r.g.setAttribute('aria-label', 'お椀、いま' + n + '本、ほしい' + b.order + '本');
   });
   const st = $('status');
   st.classList.toggle('done', wrong === 0);
-  $('statusText').textContent = wrong === 0 ? 'そろいました' : 'あとお椀' + wrong + 'つ';
+  $('statusText').textContent = wrong === 0 ? 'そろいました' : 'あと' + wrong + 'つ';
   $('btnUndo').classList.toggle('off', !cur.hist.length || cur.solved);
   $('btnReset').classList.toggle('off', cur.solved || cur.settings.every((s, i) => s === p.start[i]));
   renderInfo(f);
@@ -450,25 +454,23 @@ function update(quiet) {
 }
 function renderInfo(f) {
   const info = $('info');
-  const p = cur.p;
   if (cur.solved) {
-    info.textContent = 'どのお椀もぴったり届きました';
+    info.textContent = '';
     return;
   }
   if (game.mode === 'first' && !cur.moves) {
-    info.textContent = 'お椀の「ほしい」本数に、そうめんを分けます';
+    info.textContent = 'お椀の「ほしい」本数に分ける';
     return;
   }
   if (cur.sel < 0) {
-    info.textContent = '分かれ目をタップして、流す向きを切りかえます';
+    info.textContent = '丸い分かれ目を押すと、流れがかわる';
     return;
   }
   const j = refs.jn[cur.sel];
   const n = f.inflow[j.id];
   const s = cur.settings[cur.sel];
   const [a, b] = split(n, s);
-  info.textContent = '分かれ目' + (cur.sel + 1) + '：' + SETTINGS[s] + (n ? '（' + n + '本が 左' + a + '・右' + b + '）' : '（まだ、ここには流れてきません）');
-  void p;
+  info.textContent = n ? SETTINGS[s] + '：左' + a + '・右' + b : SETTINGS[s] + '（まだ流れてこない）';
 }
 
 // ---------- 手びき（はじめての人だけ） ----------
@@ -479,7 +481,7 @@ function word(x, y, text, parent, left) {
   if (left) x += w / 2;
   const cx = Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, x));
   const g = el('g', { class: 'word', transform: 'translate(' + cx + ' ' + y + ')' }, parent);
-  el('rect', { x: -w / 2, y: -17, width: w, height: 34, rx: 17 }, g);
+  el('rect', { x: -w / 2, y: -17, width: w, height: 34, rx: 8 }, g);
   el('text', { y: 5.6 }, g).textContent = text;
 }
 function teach(f) {
@@ -564,7 +566,8 @@ function solve() {
     if (g.level > loadBest()) upLvChosen = false;
     saveBest(g.level);
     publishRecord();
-    postResult('流しそうめん ' + (g.keep ? 'Lv.' + g.level + 'のまま' : 'どんどん遊ぶ Lv.' + g.level + 'まで') + '\n' + g.cleared + '問、ぴったり分けました');
+    g.time = (g.time || 0) + t;
+    postResult('流しそうめん ' + (g.keep ? 'Lv.' + g.level + 'のまま' : 'どんどん遊ぶ Lv.' + g.level + 'まで') + '\n' + g.cleared + '問、ぴったり分けました', picture('Lv.' + g.level, [g.cleared + '問 ぴったり', fmtClock(g.time)]));
   }
   update(true);
   snd.chime();
@@ -605,7 +608,7 @@ function closeSheet() {
 function show(html, acts, opts) {
   const o = opts || {};
   card.innerHTML = html;
-  sheet.className = 'sheet' + (o.clear ? ' clear' : '');
+  sheet.className = 'sheet' + (o.clear ? ' clear' : '') + (o.page ? ' page' : '');
   sheet.hidden = false;
   card.scrollTop = 0;
   sheetOpen = true;
@@ -629,44 +632,29 @@ function dismiss() {
   closeSheet();
   f();
 }
-const statLine = (r) => '<p><span class="num">' + fmtClock(r.t) + '</span>　' + r.m + '回タップ</p>';
+const statLine = (r) => '<p><span class="num">' + fmtClock(r.t) + '</span>' + r.m + '回タップ</p>';
 function showSolved(result) {
   const g = game;
+  const go = (label, more) => '<div class="btns"><button class="btn primary" data-act="next">' + label + '</button>' + (more || '') + '</div>';
+  const stop = '<button class="btn plain" data-act="title">やめる</button>';
+  const put = (title, body, buttons) => {
+    show('<h2 id="sheetTitle">' + title + '</h2>' + body + buttons, { next, title: goTitle }, { clear: true });
+    // そろったお椀が紙にかくれるぶんだけ、盤を上へ
+    const over = board.getBoundingClientRect().bottom - card.getBoundingClientRect().top + 6;
+    if (over > 0 && innerHeight > 460) board.style.transform = 'translateY(' + -Math.ceil(over) + 'px)';
+  };
   if (g.mode === 'first') {
     const to = g.then === startDaily ? '今日の問題へ' : g.then === startEndless ? 'どんどん遊ぶへ' : 'タイトルへ';
-    return show(
-      '<h2 id="sheetTitle">そろいました</h2><p>どのお椀も「ほしい」本数なら、完成です。</p><div class="btns"><button class="btn primary" data-act="next">' + to + '</button></div>',
-      { next },
-      { clear: true },
-    );
+    return put('そろいました', '<p>どのお椀も「ほしい」本数なら完成。</p>', go(to));
   }
   if (g.mode === 'daily') {
     if (g.results.length >= 3) return dailyDone();
-    return show(
-      '<h2 id="sheetTitle">そろいました</h2>' + statLine(result) +
-        '<div class="btns"><button class="btn primary" data-act="next">次の問題へ（Lv.' + DAILY_LEVELS[g.results.length] + '）</button></div>',
-      { next },
-      { clear: true },
-    );
+    return put('そろいました', statLine(result), go('次の問題へ（Lv.' + DAILY_LEVELS[g.results.length] + '）'));
   }
-  if (g.keep) {
-    return show(
-      '<h2 id="sheetTitle">そろいました</h2>' + statLine(result) + '<p class="strong">レベル' + g.level + 'で ' + g.cleared + '問目</p>' +
-        '<div class="btns"><button class="btn primary" data-act="next">次の問題へ（レベル' + g.level + 'のまま）</button>' +
-        '<button class="btn plain" data-act="title">ここでやめる</button></div>',
-      { next, title: goTitle },
-      { clear: true },
-    );
-  }
-  const fresh = g.level > g.prevBest;
-  show(
-    '<h2 id="sheetTitle">Lv.' + g.level + ' そろいました</h2>' + statLine(result) + (fresh ? '<p class="strong">さいこう記録です</p>' : '') +
-      '<div class="btns"><button class="btn primary" data-act="next">Lv.' + (g.level + 1) + ' へ</button>' +
-      '<button class="btn plain" data-act="title">ここでやめる</button></div>',
-    { next, title: goTitle },
-    { clear: true },
-  );
+  if (g.keep) return put(g.cleared + '問目 そろいました', statLine(result), go('次の問題へ', stop));
+  put('レベル' + g.level + ' そろいました', statLine(result) + (g.level > g.prevBest ? '<p>さいこう記録です</p>' : ''), go('レベル' + (g.level + 1) + 'へ', stop));
 }
+/** 今日の3問が終わったとき。流れてくるそうめんが、3問の時間の字になる。 */
 function dailyDone() {
   const g = game;
   const official = loadDaily(g.date);
@@ -675,35 +663,59 @@ function dailyDone() {
   const sum = (list, key) => list.reduce((a, r) => a + r[key], 0);
   const streak = currentStreak();
   const md = parseInt(g.date.slice(5, 7), 10) + '/' + parseInt(g.date.slice(8, 10), 10);
-  postResult('流しそうめん ' + md + ' 今日の問題\n3問そろいました・' + fmtClock(sum(rec, 't')) + '・' + sum(rec, 'm') + '回タップ' + (streak >= 2 ? '\n' + streak + '日続けています' : ''));
-  const tiles = shown.map((r, i) => '<div class="tile">Lv.' + DAILY_LEVELS[i] + '<b>' + fmtClock(r.t) + '</b>' + r.m + '回タップ</div>').join('');
-  show(
-    '<h2 id="sheetTitle">今日の3問、そろいました</h2><div class="tiles">' + tiles + '</div><p class="strong">合計 ' + fmtClock(sum(shown, 't')) + '</p>' +
-      (g.replay ? '<p>もう一度遊んだ結果です。記録は最初の1回のままです。</p>' : '') +
-      '<p class="strong">' + streakLine(streak) + '</p><p>あしたの問題は0時にかわります</p>' +
-      '<div class="btns"><button class="btn primary" data-act="endless">どんどん遊ぶ</button><button class="btn plain" data-act="title">タイトルへ</button></div>',
-    { endless: startEndless, title: goTitle },
+  postResult(
+    '流しそうめん ' + md + ' 今日の問題\n3問そろいました・' + fmtClock(sum(rec, 't')) + '・' + sum(rec, 'm') + '回タップ' + (streak >= 2 ? '\n' + streak + '日続けています' : ''),
+    picture(fmtClock(sum(rec, 't')), ['3問 ぴったり', sum(rec, 'm') + '回タップ']),
   );
+  const total = fmtClock(sum(shown, 't'));
+  show(
+    '<canvas aria-hidden="true"></canvas><p class="sr">合計 ' + total + '</p><div class="big-bowl"><h2 id="sheetTitle">今日の3問 ぴったり</h2>' +
+      '<div class="each">' + shown.map((r, i) => '<span>Lv.' + DAILY_LEVELS[i] + '<b>' + fmtClock(r.t) + '</b>' + r.m + '回</span>').join('') + '</div>' +
+      '<p>' + (g.replay ? '記録は最初の1回のまま' : streakLine(streak).replace('。', '<br />')) + '</p></div>' +
+      '<div class="btns row"><button class="btn plain" data-act="title">タイトルへ</button><button class="btn primary" data-act="endless">どんどん遊ぶ</button></div>',
+    { endless: startEndless, title: goTitle },
+    { page: true },
+  );
+  // 縦長では「分」と「秒」を2段に、横長では1行に
+  fall(card.querySelector('canvas'), card.querySelector('.big-bowl'), (W, bottom) => {
+    const [m, sec] = total.split(':');
+    if (innerHeight < 460) return [{ t: total, x: W * 0.24, y: bottom * 0.5, size: bottom * 0.7, max: W * 0.42 }];
+    if (W > 600 && bottom < W) return [{ t: total, x: W / 2, y: bottom * 0.5, size: bottom * 0.9, max: W * 0.8 }];
+    if (m === '0') return [{ t: Number(sec) + '秒', x: W / 2, y: bottom * 0.5, size: bottom * 0.8, max: W * 0.86 }];
+    const row = { x: W / 2, size: bottom * 0.4, max: W * 0.86 };
+    return [{ ...row, t: m + '分', y: bottom * 0.27 }, { ...row, t: Number(sec) + '秒', y: bottom * 0.74 }];
+  });
 }
 function confirmLeave() {
   show(
-    '<h2 id="sheetTitle">ここでやめますか</h2><p>解いたレベルの記録は残ります。この問題のつづきは残りません。</p>' +
+    '<h2 id="sheetTitle">ここでやめますか</h2><p>この問題のつづきは残りません。レベルの記録は残ります。</p>' +
       '<div class="btns row"><button class="btn" data-act="yes">やめる</button><button class="btn primary" data-act="no">つづける</button></div>',
     { no: closeSheet, yes: () => { closeSheet(); goTitle(); } },
     { dismiss: () => {} },
   );
 }
+/** 遊び方の絵: 5本が、左へ全部・右へ全部・半分ずつ */
+function ways() {
+  return [0, 1, 2].map((s) => {
+    const [a, b] = split(5, s);
+    const lines = Array.from({ length: 5 }, (_, i) => {
+      const left = i < a;
+      const x = 50 + (i - 2) * 5;
+      const to = left ? 24 + (i - (a - 1) / 2) * 5 : 76 + (i - a - (b - 1) / 2) * 5;
+      return '<path d="M' + x + ' 0V30C' + x + ' 52 ' + to + ' 48 ' + to + ' 74" fill="none" stroke="' + (i === 3 ? '#ff6f86' : '#fff') + '" stroke-width="3"/>';
+    }).join('');
+    return '<figure><svg viewBox="0 0 100 74" aria-hidden="true">' + lines + '</svg>' + SETTINGS[s] + '</figure>';
+  }).join('');
+}
 function help(fromTitle) {
   show(
-    '<h2 id="sheetTitle">遊び方</h2><ul class="words">' +
-      '<li><b>丸い分かれ目</b>を押すたびに、<b>左へ全部 → 右へ全部 → 半分ずつ</b>と切りかわります。</li>' +
-      '<li>半分に割りきれないときは、<b>左に1本多く</b>流れます。</li>' +
-      '<li>流れが合わさると、本数は<b>足し算</b>（「計」の数字）。</li>' +
-      '<li>お椀の「いま」が「ほしい」と同じになると、黄色くなります。<b>全部のお椀がそろえば、完成</b>です。</li>' +
-      '<li>キーボード：Tab か ←→↑↓ で分かれ目をえらぶ、Space か Enter で切りかえ、Z もどす、R 最初から、M 音を消す・出す。</li>' +
-      '<li>上のスピーカーの印で、水とお椀の音を消せます。</li>' +
+    '<h2 id="sheetTitle">遊び方</h2><div class="ways">' + ways() + '</div><ul class="words">' +
+      '<li>丸い分かれ目を押すたびに、この3つがかわる。割りきれないときは、左が1本多い。</li>' +
+      '<li>合わさると足し算。</li>' +
+      '<li>どのお椀も「ほしい」本数になれば完成。</li>' +
+      '<li class="keys">キー：←→ 分かれ目をえらぶ、Space 切りかえ、Z もどす、R 最初から、M 音</li>' +
       '</ul><div class="btns"><button class="btn primary" data-act="ok">とじる</button>' +
-      (fromTitle ? '<button class="btn plain" data-act="first">小さい問題で、ためす</button>' : '') + '</div>',
+      (fromTitle ? '<button class="btn plain" data-act="first">小さい問題でためす</button>' : '') + '</div>',
     { ok: closeSheet, first: () => startFirst(goTitle) },
     { dismiss: () => {} },
   );
