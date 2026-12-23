@@ -125,6 +125,8 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - `arcade:result` also makes 「結果を送る」 appear over the open game on touch screens, so post it when the result screen shows, not later.
 - **The first screen is a poster**, the same kind in every game: the game's own flat colour over the whole screen, the title huge at the top left, one or two short lines, one big picture, a yellow main button at the bottom. No white card of numbered rules, no dark veil with long text. HTML games copy `templates/title.css` unchanged (`tests/game-title.test.ts`) and set `--world`; see `public/play/hinata-neko/`. The rules come up once, before a person's first round (key `<slug>:rules`), and stay behind 「遊び方」.
 - Use `templates/game/index.html` as the starting skeleton (fixed logical resolution, input, state machine, loop).
+- A game that two or more people can play around one device sets `players` (`[fewest, most]`) and carries the tag `minna`; the number shows on its card.
+- In SVG, put a moving `<use>` inside a `<g transform="translate(…)">` instead of giving it `x`/`y`: with `transform-box: fill-box` a browser takes the corner of the whole picture as the centre (a visitor saw only the lower cats of ひなたねこ move).
 - Tags are lowercase slugs; Japanese labels live in `TAG_LABELS` in `src/lib/games.ts` (add new ones there).
 - 「夜更けのおでん」's regulars (`public/play/yofuke-oden/jouren.js`): seven people times six foods. The same food is the same day seen by seven people, so read all seven together when a line changes; nobody lies, they only saw different parts (白井さん was at none of them: he knows only the laundry that came afterwards), and the 町の記録 is what really happened.
 - A new daily game in `DAILY_GAMES` needs `since` = the day after it is published, so 今日の1問 does not change during a day (`tests/daily.test.ts`).
@@ -164,7 +166,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 
 ## 実験室 (`/lab/`)
 
-- Things nobody believes until they are tried a thousand times: ask for a guess, run it, then say why. **Title, summary and card picture never tell the result** (nor do those of a だまし絵): a guess only works when it can be wrong. `src/lib/lab/list.ts` lists them (`ask` is optional), the sums are `src/lib/lab/<name>.ts` (pure, `tests/lab.test.ts` checks them against the known value), the page is `src/pages/lab/<slug>.astro` inside `LabPage.astro`, the card picture is in `art.ts`. **Every number on the page is computed there and then**; when a result has appeared the page calls `done()` and the answer opens.
+- Things nobody believes until they are tried a thousand times: ask for a guess, run it, then say why. **Title, summary and card picture never tell the result** (nor do those of a だまし絵): a guess only works when it can be wrong. `src/lib/lab/list.ts` lists them (`ask` too: `/lab/` is 「直感で10問」, one sheet where people guess, watch, and get ○ or ×; `src/lib/lab/guess.ts`. Browsers keep the number of the choice, so never reorder choices, and do not always put the right one last), the sums are `src/lib/lab/<name>.ts` (pure, `tests/lab.test.ts` checks them against the known value), the page is `src/pages/lab/<slug>.astro` inside `LabPage.astro`, the card picture is in `art.ts`. **Every number on the page is computed there and then**; when a result has appeared the page calls `done()` and the answer opens.
 - Charts use black, grey and the highlighter only: yellow gets a dark edge (`hiLine` in `src/scripts/lab/kit.ts`), lines are named at their ends.
 
 ## マニアック図鑑 (`/zukan/`)
@@ -196,6 +198,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 
 ## となり町日報 (`/shinbun/`)
 
+- The small pieces and 読者の声 (`small.ts`) run on from issue to issue: the shoemaker and the farm know the answer before the front page does, so read all ten together before changing one.
 - Ten front pages, 2026-12-23 to 2027-01-01, one a day at midnight (`src/lib/shinbun/issues.ts`). Readers vote on what happens next; the next page is written for either answer, and even votes go to the tortoise (`bucho`). Never show how many voted. Do not change an issue that is already out. In dev, `/shinbun/?at=2026-12-28T09:00` opens a later one.
 
 ## 町の地図 (`/machi/`)
@@ -230,6 +233,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - Start with `npm run lives`: cast by country and birth decade, who to write next, crossings due (planned in `docs/lives/crossings.md`), warnings. Each person also has a private note `docs/lives/<slug>.md` with front matter `born` and `diesAt` (never shown). Set `ended: true` when the `diesAt` year is out.
 - Pace: add people often (spread countries, decades, ways of life) and several years per person per run; plant surprising links between lives.
 - No games or quizzes made from these lives (owner, 2026-12-22: they are no fun without knowing the people). Work on the reading instead.
+- 「1編だけ読むなら」 (`/lives/tanpen/`, `src/lib/tanpen.ts`): ten scenes that work as short stories for somebody who knows nobody. Each has a `hook` (never the ending) and a `before`. When a better scene is written, swap one out rather than letting the pile grow; keep 「先にふんだほう」 above 「電卓」. A new one needs `node scripts/page-og.mjs /lives/tanpen/<slug>-<age>/`. When a chosen scene is rewritten, read its `before` again.
 - A finished life gets a film to watch, `/lives/<slug>/movie/` (owner request 19; `src/lib/film/`). Improve the films a little at a time, from the list under that request. Captions only say what the life says. After changing the opening scenes, remake the still with `node scripts/film-poster.mjs <slug>` (the site running).
 - In a film every named person has a face of their own (`look` in `src/lib/film/figures.ts`: chin, brows, nose, eyes, beard, lines, build), the same in every scene. The line may not run across a person.
 - 「みんなの一生、早送り」 (`/lives/hayaokuri/`, `src/lib/film/parade.ts`) is made from the lives at build time and grows by itself. For a new person, add a look (skin, hair, one thing they carry) to `LOOKS` in `parade-draw.ts`; without one they get a plain look. Things from their lives stand behind the road: add one to `MARKS` in `parade-marks.ts` (its `word` must be in that year's lines).
@@ -276,5 +280,5 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - `src/lib/` holds pure, tested helpers; pages live in `src/pages/` (`index`, `games/[slug]`, `tags/[tag]`).
 - Game files are served at `/play/<slug>/`, detail pages at `/games/<slug>/`.
 - Page changes go through Astro's `<ClientRouter />` (in `BaseLayout`), so a page's `<script>` runs only once per visit to the site, not once per page. Write page scripts as `onPage('<name>', (signal) => { ... })` from `src/lib/page-life.ts`: return early if the page's own elements are missing, pass `{ signal }` to every listener on `window`/`document`, and stop timers on `signal`'s `abort`. Don't put `history.state` of your own on the router's entries (use `pushState(null, …)` / `replaceState(history.state, …)`). `is:inline` scripts in the body do not run again after a page change.
-- Share images: a page without its own picture uses `public/og/pages/<address>.png` when it exists (people, tools, the log), else `og.png`. A new tool also needs its 16:10 picture for 「次はこれ」: `node scripts/tool-thumbs.mjs` with the site running (`tests/tools.test.ts`). After adding a person or a tool: `npm run build && npm start`, then `OG_SITE=http://localhost:3000 node scripts/page-og.mjs /lives/<slug>/`.
+- Share images: a page without its own picture uses `public/og/pages/<address>.png` when it exists (people, tools, the log), else `og.png`. A new tool also goes into a group in `src/lib/tools.ts` (when it is used) and needs its 16:10 picture for 「次はこれ」: `node scripts/tool-thumbs.mjs` with the site running (`tests/tools.test.ts`). After adding a person or a tool: `npm run build && npm start`, then `OG_SITE=http://localhost:3000 node scripts/page-og.mjs /lives/<slug>/`.
 - Tests: `tests/` (Vitest). `tests/games-content.test.ts` validates every game folder; coverage thresholds are 80%.

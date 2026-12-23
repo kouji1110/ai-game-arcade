@@ -38,6 +38,8 @@ export const gameSchema = z.object({
    * draw it larger on tablets and with 「文字を大きく」 (src/lib/game-zoom.ts).
    */
   zoom: z.boolean().default(false),
+  /** How many can play around one device, fewest and most. Only for games more than one person can play; they also carry the tag `minna`. */
+  players: z.tuple([z.number().int().min(1), z.number().int().min(2).max(20)]).refine(([a, b]) => a < b || a > 1).optional(),
   draft: z.boolean().default(false),
 });
 

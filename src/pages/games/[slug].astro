@@ -21,7 +21,7 @@ interface Props {
 }
 
 const { game } = Astro.props;
-const { title, titleKana, description, tags, publishedAt, aiTools, controls, thumbnail, ogImage: ogFile, aspectRatio, fill, zoom } = game.data;
+const { title, titleKana, description, tags, publishedAt, aiTools, controls, thumbnail, ogImage: ogFile, aspectRatio, fill, zoom, players } = game.data;
 const base = import.meta.env.BASE_URL;
 const src = playPath(base, game.id);
 const [w, h] = aspectRatio.split(':');
@@ -126,6 +126,8 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
   <section class="game-info">
     <p>{description}</p>
     <dl>
+      {players && <dt>人数</dt>}
+      {players && <dd>{players[0]}〜{players[1]}人（1台を囲んで）</dd>}
       <dt>操作方法</dt>
       <dd>
         <table class="controls">

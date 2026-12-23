@@ -7,6 +7,7 @@ import { PEOPLE, TRIES, chance as allFind, circles, fill, rings, search } from '
 import { buses, expected, nextBus } from '../src/lib/lab/bus';
 import { around, grow, isLess, report } from '../src/lib/lab/friends';
 import { LAW, SEEDS, World, differ, lawName, spread } from '../src/lib/lab/life';
+import { guessed, markOf, parseGuesses, score, shareLine, watched } from '../src/lib/lab/guess';
 import { EXPERIMENTS, experimentOf } from '../src/lib/lab/list';
 import { type Host, chance, round, wins } from '../src/lib/lab/monty';
 import { chanceB, crowd, gain } from '../src/lib/lab/parrondo';
@@ -270,5 +271,36 @@ describe('アリ', () => {
       expect(Math.max(...a.cells)).toBeLessThan(id.length);
       expect(id).toMatch(/^[RL]+$/);
     }
+  });
+});
+
+describe('直感で10問', () => {
+  const [a, b, c] = EXPERIMENTS;
+  const wrong = (n: number) => (n === 0 ? 1 : 0);
+
+  it('lets a guess change until the result has been seen, and never after', () => {
+    let all = guessed({}, a!.slug, 1);
+    all = guessed(all, a!.slug, a!.ask!.answer);
+    expect(markOf(a!, all)).toBe('open');
+    all = guessed(watched(all, a!.slug), a!.slug, wrong(a!.ask!.answer));
+    expect(markOf(a!, all)).toBe('right');
+    all = watched(guessed(all, b!.slug, wrong(b!.ask!.answer)), b!.slug);
+    all = watched(all, c!.slug);
+    expect(score(EXPERIMENTS, all)).toMatchObject({ right: 1, wrong: 1, open: EXPERIMENTS.length - 3 });
+    expect(markOf(c!, all)).toBe('seen');
+    expect(shareLine(EXPERIMENTS, all)).toBe(`直感で${EXPERIMENTS.length}問　○×${'・'.repeat(EXPERIMENTS.length - 2)}\n2問こたえて、当たったのは1問でした。`);
+    expect(shareLine(EXPERIMENTS, {})).toBeNull();
+  });
+
+  it('reads back what it kept, and only that', () => {
+    const all = watched(guessed({}, a!.slug, 2), a!.slug);
+    expect(parseGuesses(JSON.stringify(all))).toEqual(all);
+    for (const raw of [null, 'nope', '[1]', '7', '{"a":{"pick":99},"B c":{"pick":1},"d":null}']) expect(parseGuesses(raw)).toEqual({});
+  });
+
+  it('does not always put the right choice in the same place', () => {
+    const at = EXPERIMENTS.map((e) => e.ask!.answer);
+    for (const n of [0, 1, 2]) expect(at.filter((x) => x === n).length, `choice ${n}`).toBeLessThanOrEqual(5);
+    for (const e of EXPERIMENTS) expect(e.ask!.choices[e.ask!.answer], e.slug).toBeTruthy();
   });
 });

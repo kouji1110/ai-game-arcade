@@ -8,6 +8,7 @@ import * as server from '../server/routes/shinbun.ts';
 import { DAYS, FIRST_DAY, closesAt, dayOf, decide, newest, opensAt, parseMine, parseResults } from '../src/lib/shinbun';
 import { drawIssue } from '../src/lib/shinbun/draw';
 import { ISSUES, type Pick } from '../src/lib/shinbun/issues';
+import { INSIDE } from '../src/lib/shinbun/small';
 
 const jst = (s: string) => Date.parse(`${s}:00+09:00`);
 
@@ -17,12 +18,17 @@ describe('となり町日報', () => {
       const picks = Array.from({ length: DAYS - 1 }, (_, i): Pick => ((bits >> i) & 1 ? 'b' : 'a'));
       ISSUES.forEach((issue, i) => {
         const lead = issue.lead(picks);
-        const all = [lead.head, lead.deck, ...lead.body, issue.fix(picks), issue.sky.hut(picks)].join('\n');
+        const inside = INSIDE[i + 1];
+        const small = inside ? [...inside.news(picks), { head: '', body: inside.voice(picks).said }] : [];
+        if (small.some(({ head, body }) => head.length > 16 || body.length > 125)) throw new Error(`第${i + 1}号の小さな記事が長い`);
+        const all = [...small.flatMap((s) => [s.head, s.body]), lead.head, lead.deck, ...lead.body, issue.fix(picks), issue.sky.hut(picks)].join('\n');
         if (/undefined|\[object|\$\{/.test(all) || lead.body.length < 2 || lead.head.length > 22) throw new Error(`第${i + 1}号 ${all}`);
         if (/NaN|undefined/.test(drawIssue(i + 1, picks))) throw new Error(`picture ${i + 1} ${picks}`);
       });
     }
     expect(ISSUES.every((issue, i) => Boolean(issue.ask) === i < DAYS - 1)).toBe(true);
+    // The first issue was out before the small pieces existed, and an issue that is out never changes.
+    expect(Object.keys(INSIDE).map(Number)).toEqual(Array.from({ length: DAYS - 1 }, (_, i) => i + 2));
   });
 
   it('comes out at midnight in Japan, and the last one by the clock that won', () => {

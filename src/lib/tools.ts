@@ -139,3 +139,31 @@ export function toolDate(tool: Tool): Date {
   const at = tool.publishedAt;
   return new Date(at.includes('T') ? at : `${at}T00:00:00+09:00`);
 }
+
+export interface ToolGroup {
+  title: string;
+  tools: Tool[];
+}
+/** どんなときに使うか。新しいツールは、ここにも足す（忘れても「ほかの道具」に出る）。 */
+const GROUPS: readonly { title: string; slugs: readonly string[]; newYear?: boolean }[] = [
+  { title: '年末年始に', slugs: ['otoshidama', 'hatsuhinode', 'nenga', 'futon'], newYear: true },
+  { title: '切る・包む・運ぶ前に', slugs: ['cake', 'tsutsumi', 'kagu'] },
+  { title: 'だれかとのことに', slugs: ['warikan', 'kuji', 'tegami', 'tsumetaku-mienai'] },
+  { title: '時間と日にちに', slugs: ['gyakusan', 'koe-no-jikan', 'kiriban'] },
+];
+
+/** 使うときごとにまとめたツール。年末年始のものは、12月から1月7日までだけ先頭に出す。`day` は日本の日付 YYYY-MM-DD。 */
+export function toolGroups(day: string, tools: readonly Tool[] = TOOLS): ToolGroup[] {
+  const open = publishedTools(tools);
+  const season = day.slice(5) <= '01-07' || day.slice(5) >= '12-01';
+  const groups = GROUPS.map(({ title, slugs, newYear }) => ({
+    title,
+    rank: newYear ? (season ? 0 : 2) : 1,
+    tools: slugs.flatMap((slug) => open.filter((t) => t.slug === slug)),
+  }));
+  const rest = open.filter((t) => !GROUPS.some((g) => g.slugs.includes(t.slug)));
+  return [...groups, { title: 'ほかの道具', rank: 3, tools: rest }]
+    .filter((g) => g.tools.length > 0)
+    .toSorted((a, b) => a.rank - b.rank)
+    .map(({ title, tools: list }) => ({ title, tools: list }));
+}

@@ -16,9 +16,10 @@ const SHOTS = {
   'machi-dekiru-made': ['/machi/?at=2026-12-24T12:00', '.machi-map', 0.12, 0.1, 0.32],
   'radio-hako': ['/radio/?at=2026-12-24T12:27', '[data-radio-town]', 0.5, 0.35],
   'lives-futari': ['/lives/futari/', '#michi .fu-stage', 0.5, 1],
-  'lab-monty-hall': ['/lab/', '.lab-card svg', 0.5, 0.5],
-  'lab-hako': ['/lab/', '.lab-card[href$="/hako/"] svg', 0.5, 0.5],
-  'lab-ari': ['/lab/', '.lab-card[href$="/ari/"] svg', 0.5, 0.5],
+  'lives-tanpen': ['/lives/', '.tp-door .tp-pile', 0, 0.5],
+  'lab-monty-hall': ['/lab/', '.lq-pic svg', 0.5, 0.5],
+  'lab-hako': ['/lab/', '.lq-pic[href$="/hako/"] svg', 0.5, 0.5],
+  'lab-ari': ['/lab/', '.lq-pic[href$="/ari/"] svg', 0.5, 0.5],
   damashie: ['/damashie/', '.dm-grid img', 0.5, 0.5],
   'zukan-umi': ['/zukan/umi/kushikurage/', '.zk-case img', 0.5, 0.5],
   zukan: ['/zukan/', '.zk-grid img', 0.5, 0.5],
@@ -39,6 +40,7 @@ await Promise.all(
     .map(async ([name, [address, selector, x, y, part = 1]]) => {
       const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, colorScheme: 'light' });
       await page.goto(site + address);
+      await page.addStyleTag({ content: 'astro-dev-toolbar{display:none}' });
       const el = page.locator(selector).first();
       await el.scrollIntoViewIfNeeded();
       await page.waitForTimeout(1500);

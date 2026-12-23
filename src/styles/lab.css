@@ -1,7 +1,243 @@
-/* 実験室 (/lab/) */
+/* 実験室 (/lab/): a sheet of questions */
 .lab-top h1 {
   font-size: clamp(2.6rem, 8.5vw, 5.5rem);
   line-height: 1.08;
+}
+
+.lq-score {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+.lq-score ol {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lq-score p {
+  margin: 0;
+  font-weight: 700;
+}
+
+.lq-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* A number until the experiment has been watched; then a ring or a cross. */
+.lq-tile {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-md);
+  text-decoration: none;
+}
+
+.lq-tile b {
+  font-family: var(--display);
+  font-weight: 800;
+}
+
+.lq-tile svg {
+  display: none;
+  width: 72%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+[data-mark='picked'].lq-tile,
+[data-mark='picked'] > .lq-tile {
+  background: var(--surface-2);
+}
+
+[data-mark='right'].lq-tile,
+[data-mark='right'] > .lq-tile {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+[data-mark='wrong'].lq-tile,
+[data-mark='wrong'] > .lq-tile {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+[data-mark='right'].lq-tile b,
+[data-mark='right'] > .lq-tile b,
+[data-mark='wrong'].lq-tile b,
+[data-mark='wrong'] > .lq-tile b {
+  display: none;
+}
+
+[data-mark='right'].lq-tile svg,
+[data-mark='right'] > .lq-tile svg,
+[data-mark='wrong'].lq-tile svg,
+[data-mark='wrong'] > .lq-tile svg {
+  display: block;
+}
+
+[data-mark='right'].lq-tile .x,
+[data-mark='right'] > .lq-tile .x,
+[data-mark='wrong'].lq-tile .o,
+[data-mark='wrong'] > .lq-tile .o {
+  display: none;
+}
+
+.lq {
+  display: grid;
+  gap: 72px;
+  margin: 56px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lq > li {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) minmax(0, 340px);
+  gap: 8px 32px;
+  align-items: start;
+  scroll-margin-top: 96px;
+}
+
+.lq-big {
+  width: 88px;
+  height: 88px;
+  border-radius: var(--r-lg);
+  font-size: var(--fs-3xl);
+}
+
+.lq-body h2 {
+  margin: 0;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.lq-q {
+  max-width: 36em;
+  margin: 10px 0 18px;
+  line-height: 1.8;
+}
+
+.lq-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lq-choices button {
+  min-height: 48px;
+  padding: 8px 20px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lq-choices button:not(:disabled):hover {
+  background: var(--surface-2);
+}
+
+.lq-choices button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.lq-choices button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.lq-choices button.is-right {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.lq-after {
+  max-width: 36em;
+  margin: 14px 0 0;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.lq-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 16px 0 0;
+}
+
+.lq-go small {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.lq-pic svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  border-radius: var(--r-lg);
+}
+
+@media (max-width: 1000px) {
+  .lq-score {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .lq-score ol {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .lq-score .lq-tile {
+    width: 100%;
+  }
+
+  .lq {
+    gap: 56px;
+    margin-top: 40px;
+  }
+
+  /* Number and picture side by side, then everything to read across the whole width. */
+  .lq > li {
+    grid-template: auto auto / 88px minmax(0, 1fr);
+    gap: 14px 12px;
+  }
+
+  .lq-pic {
+    grid-area: 1 / 2;
+  }
+
+  .lq-pic svg {
+    height: 88px;
+    aspect-ratio: auto;
+  }
+
+  .lq-body {
+    grid-column: 1 / -1;
+  }
+
+  .lq-go .btn {
+    flex: 1 0 auto;
+  }
 }
 
 .lab-cards {

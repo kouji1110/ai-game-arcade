@@ -1,0 +1,42 @@
+/**
+ * 1編だけ読むなら (/lives/tanpen/): ten scenes of いくつもの一生 that stand by themselves, chosen out of 61
+ * by an AI in the part of an editor. The order matters: 「先にふんだほう」 comes before 「電卓」 because a
+ * mark in the first one changes how the end of the second reads. Do not tell that on any page.
+ */
+export interface Tanpen {
+  /** The person, and how old they are in the scene: src/content/lives/<slug>/<age>.md. */
+  slug: string;
+  age: number;
+  /** One line for the list: what pulls the reader in, never how it ends (42 letters at most). */
+  hook: string;
+  /** What somebody who has not read the life needs to know first (90 letters at most). May be empty. */
+  before: string;
+}
+
+export const TANPEN: readonly Tanpen[] = [
+  { slug: 'olafur-bjarnason', age: 33, hook: 'いつも三倍に話す男が、もぐりのラジオで、うっかり三十倍に話してしまう。', before: 'アイスランドの小さな島のパン屋オーラヴルは、何でも三倍に話す。島の人は、いつも三で割って聞く。1984年の秋、国のラジオがストライキで止まった。' },
+  { slug: 'nguyen-thi-thu', age: 27, hook: '市場の店番を娘にまかせたら、朝7時に売り切れた。母は、まったく喜ばない。', before: 'トゥーは日本で溶接の仕事をしている。夏に三週間、ベトナムの村へ帰り、腰の悪い母のかわりに市場で魚を売った。語るのは、その母。' },
+  { slug: 'mitsuhashi-yoko', age: 35, hook: '期限のすぎた本をめぐって、声の大きい男が、毎日4時ちょうどに図書館へ来る。', before: '' },
+  { slug: 'sevim-arslan', age: 21, hook: '役所の結婚式。誓いの言葉のあいだ、机の下では、花嫁と花むこがもう戦っている。', before: 'トルコには、式で先に相手の足をふんだほうが家で強くなる、という言い伝えがある。花嫁のセヴィムは、言い合いに勝つと帳面の名前に丸をつける。相手は時計屋。' },
+  { slug: 'toma-kautu', age: 24, hook: '息子が撮ってきた柱の写真に、父は返事をしなかった。一年たって、そのわけを話しだす。', before: 'トマの一家は移住のくじに当たり、海面すれすれの低い島からニュージーランドへ移った。前の年、トマは島のいとこの家で、高潮の高さを刻んだ古い柱を撮ってきた。' },
+  { slug: 'gilson-amaral', age: 19, hook: 'でまかせで作った「前の持ち主」に会わせろと言われ、車の売り子は祖母を借りに行く。', before: '1996年、ブラジルのサンパウロ。ジルソンは19歳で、中古車の店の売り子をしている。' },
+  { slug: 'iwanaga-teruyo', age: 40, hook: '別れる夫婦の家のものを、14歳の娘がノートに分けていく。6時のテレビまでに。', before: '1995年の大阪。照代は電話で注文を受ける仕事、夫の勝は自分のトラックで夜の道を走り、無線で仲間としゃべる。照代は夫の借金の保証人になっている。' },
+  { slug: 'hanna-kowalska', age: 46, hook: '言葉がひとつも通じない店で、革の上着を値切る。使えるのは、顔と数字だけ。', before: '1991年。ポーランドの絵描きハンナは、隣のバシャさんに誘われて、バスでイスタンブールへ来た。革の上着を買って帰り、市で売るつもりでいる。' },
+  { slug: 'wagih-nassar', age: 15, hook: '初めて映画に出た兄を、近所の19人で見に行く。前の席にも、同じことを言う一家がいた。', before: '1959年のカイロ。アイロン屋の息子ワギーフは15歳。届けに行った警官の衣装を自分で着て、映画に出た。見ているのは、妹のナワール。' },
+  { slug: 'lucia-berti', age: 77, hook: '34年前の夜につないだ一本の電話のことを、元交換手が、初めて人に話しに行く。', before: 'アルゼンチンでは1970年代の後半、軍が国を動かし、大勢の人が急に姿を消した。ルシアはそのころ、外国への電話をつなぐ交換手だった。' },
+];
+
+export const tanpenId = (t: Pick<Tanpen, 'slug' | 'age'>) => `${t.slug}-${t.age}`;
+/** The scene's id in the `chapters` collection. */
+export const tanpenChapter = (t: Pick<Tanpen, 'slug' | 'age'>) => `${t.slug}/${String(t.age).padStart(2, '0')}`;
+
+/** Which of them have been read to the end, in this browser only. */
+export const TANPEN_KEY = 'aga-tanpen';
+export function parseRead(raw: string | null): string[] {
+  try {
+    const list: unknown = JSON.parse(raw ?? '[]');
+    return Array.isArray(list) ? TANPEN.map(tanpenId).filter((id) => list.includes(id)) : [];
+  } catch {
+    return [];
+  }
+}

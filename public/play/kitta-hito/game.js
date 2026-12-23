@@ -164,6 +164,9 @@ const guide = () => {
   const left = need() - pieces.length;
   if (duel) return `<span><b>${duel.cutter ? 'みぎ' : 'ひだり'}の人</b>が、2つに切ってください。先に選ぶのは、${duel.cutter ? 'ひだり' : 'みぎ'}の人です。</span>`;
   if (pieces.length > 1) return `あと${left}切れ。線を引いてください。`;
+  // はじめて来た人の決まりは、顔を押さなくても読めるように、ここで1度だけ言う
+  const come = mode.kind === 'stage' && mode.n > 1 && cake.who.find((id) => !STAGES.slice(0, mode.n).some((c) => c.who.includes(id)));
+  if (come) return `<span><b>${PEOPLE[come].name}</b>が来ました。${PEOPLE[come].rule}</span>`;
   const first = mode.kind === 'stage' && mode.n < 2 ? '指で線を引いて、「ここで切る」。' : '';
   return `<span>${first}${need()}人ぶん、${need()}切れに切ります。${mode.kind === 'daily' ? `<b>${save.day.used + 1}個め／${TRIES}個</b>` : ''}</span>`;
 };

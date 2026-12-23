@@ -1,13 +1,145 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import LabCards from '../../components/LabCards.astro';
 import { EXPERIMENTS } from '../../lib/lab/list';
+import { labArt } from '../../lib/lab/art';
+import { joinBase } from '../../lib/paths';
+
+/** 直感で10問: the experiments as one sheet of questions. The answers appear here only after an experiment has been watched. */
+const base = import.meta.env.BASE_URL;
+const MARKS = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="o" cx="20" cy="20" r="12.5"/><path class="x" d="M10 10l20 20M30 10L10 30"/></svg>';
 ---
 
-<BaseLayout title="実験室" description="頭では納得できないことを、千回やってみて確かめる実験室。モンティ・ホール問題、誕生日のパラドックス、ライフゲームなど。">
+<BaseLayout title={`実験室：直感で${EXPERIMENTS.length}問`} description="まず予想して、本当に千回やってみて確かめる実験室。モンティ・ホール問題、誕生日のパラドックス、ライフゲームなど。">
   <section class="page-head lab-top">
-    <h1><span class="nw">そんなはず、</span><span class="nw">ないのに。</span></h1>
-    <p>考えても納得できないことを、本当に千回やってみる実験室です。まず予想して、ボタンを押してください。結果は毎回その場で計算しています。</p>
+    <p class="eyebrow">実験室</p>
+    <h1>直感で{EXPERIMENTS.length}問</h1>
+    <p>答えだと思うものを選んでください。正しいかどうかは、その場で本当に何度もやってみて確かめます。</p>
   </section>
-  <LabCards list={EXPERIMENTS} />
+  <div class="lq-score" data-lq-score>
+    <ol>
+      {
+        EXPERIMENTS.map((e, i) => (
+          <li>
+            <a href={`#q-${e.slug}`} class="lq-tile" data-lq-tile={e.slug} aria-label={`${i + 1}問め`}>
+              <b class="num">{i + 1}</b>
+              <Fragment set:html={MARKS} />
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+    <p data-lq-say role="status"></p>
+    <p class="lq-tools" data-lq-tools hidden>
+      <button type="button" class="btn" data-lq-share>結果を送る</button>
+      <button type="button" class="btn btn-quiet" data-lq-reset>はじめからやり直す</button>
+    </p>
+  </div>
+
+  <ol class="lq">
+    {
+      EXPERIMENTS.map((e, i) => (
+        <li id={`q-${e.slug}`} data-lq={e.slug}>
+          <span class="lq-tile lq-big" aria-hidden="true">
+            <b class="num">{i + 1}</b>
+            <Fragment set:html={MARKS} />
+          </span>
+          <div class="lq-body">
+            <h2>{e.title}</h2>
+            <p class="lq-q">{e.ask?.q ?? e.summary}</p>
+            {e.ask && (
+              <div class="lq-choices" role="group" aria-label={`${e.title}の予想`}>
+                {e.ask.choices.map((c, n) => (
+                  <button type="button" value={n} aria-pressed="false">
+                    {c}
+                  </button>
+                ))}
+              </div>
+            )}
+            <p class="lq-after" data-lq-after hidden />
+            <p class="lq-go">
+              <a class="btn btn-quiet" href={joinBase(base, `lab/${e.slug}/`)} data-new-id={`x:${e.slug}`} data-lq-go>
+                やってみて確かめる
+              </a>
+              <small>{e.known}</small>
+            </p>
+          </div>
+          <a class="lq-pic" href={joinBase(base, `lab/${e.slug}/`)} tabindex="-1" aria-hidden="true">
+            <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" set:html={labArt(e.slug)} />
+          </a>
+        </li>
+      ))
+    }
+  </ol>
 </BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { EXPERIMENTS } from '../../lib/lab/list';
+  import { LAB_KEY, guessed, markOf, parseGuesses, score, shareLine } from '../../lib/lab/guess';
+
+  onPage('lab-list', () => {
+    const box = document.querySelector<HTMLElement>('[data-lq-score]');
+    if (!box) return;
+    const q = <T extends HTMLElement = HTMLElement>(s: string) => box.querySelector<T>(s)!;
+    const load = () => {
+      try { return parseGuesses(localStorage.getItem(LAB_KEY)); } catch { return {}; }
+    };
+    let mine = load();
+    const keep = () => {
+      try { localStorage.setItem(LAB_KEY, JSON.stringify(mine)); } catch { /* the marks stay until the page is left */ }
+    };
+
+    function show() {
+      for (const e of EXPERIMENTS) {
+        const mark = markOf(e, mine);
+        const pick = mine[e.slug]?.pick ?? -1;
+        const row = document.querySelector<HTMLElement>(`[data-lq="${e.slug}"]`)!;
+        for (const el of [row, q(`[data-lq-tile="${e.slug}"]`)]) el.dataset.mark = mark === 'open' && pick >= 0 ? 'picked' : mark;
+        row.querySelectorAll<HTMLButtonElement>('.lq-choices button').forEach((b, i) => {
+          b.setAttribute('aria-pressed', String(i === pick));
+          b.disabled = mark !== 'open';
+          b.classList.toggle('is-right', mark !== 'open' && i === e.ask?.answer);
+        });
+        const after = row.querySelector<HTMLElement>('[data-lq-after]')!;
+        after.hidden = mark === 'open';
+        after.textContent = mark === 'open' ? '' : e.ask?.after ?? '';
+        const go = row.querySelector<HTMLElement>('[data-lq-go]')!;
+        go.textContent = mark === 'open' ? 'やってみて確かめる' : 'もう一度見る';
+        go.classList.toggle('btn-quiet', !(mark === 'open' && pick >= 0));
+        go.classList.toggle('btn-hi', mark === 'open' && pick >= 0);
+      }
+      const { right, wrong, open } = score(EXPERIMENTS, mine);
+      q('[data-lq-say]').textContent = right + wrong === 0
+        ? '予想を選んで、確かめると、ここに○と×がつきます。'
+        : `${right + wrong}問こたえて、当たりは${right}問。${open ? `のこりは${open}問です。` : wrong > right ? 'たいていの人は、半分も当たりません。' : '直感を信じても、だいじょうぶそうです。'}`;
+      q('[data-lq-tools]').hidden = right + wrong === 0;
+    }
+    for (const row of document.querySelectorAll<HTMLElement>('[data-lq]')) {
+      row.querySelector('.lq-choices')?.addEventListener('click', (e) => {
+        const b = (e.target as Element).closest('button');
+        if (!b) return;
+        mine = guessed(mine, row.dataset.lq!, Number(b.value));
+        keep();
+        show();
+      });
+    }
+    q('[data-lq-share]').addEventListener('click', async (e) => {
+      const b = e.currentTarget as HTMLButtonElement;
+      const text = `${shareLine(EXPERIMENTS, mine)}\n${location.origin}${location.pathname}`;
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) return void navigator.share({ text }).catch(() => {});
+      try {
+        await navigator.clipboard.writeText(text);
+        b.textContent = 'コピーしました';
+        window.setTimeout(() => (b.textContent = '結果を送る'), 2500);
+      } catch {
+        window.prompt('この文をコピーしてください', text);
+      }
+    });
+    q('[data-lq-reset]').addEventListener('click', () => {
+      mine = {};
+      keep();
+      show();
+    });
+    show();
+  });
+</script>

@@ -444,8 +444,8 @@ svg {
 }
 #board .cat.pop {
   animation: pop 0.22s ease-out;
-  transform-box: fill-box;
-  transform-origin: center;
+  transform-box: view-box;
+  transform-origin: 17px 17px;
 }
 @keyframes pop {
   0% {
@@ -508,8 +508,8 @@ svg {
 }
 #board.solved .cat {
   animation: nap 1.6s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: 50% 90%;
+  transform-box: view-box;
+  transform-origin: 17px 31px;
 }
 @keyframes nap {
   0%,
@@ -517,7 +517,7 @@ svg {
     transform: scaleY(1);
   }
   50% {
-    transform: scaleY(0.9);
+    transform: scale(1.05, 0.84);
   }
 }
 #board .zz {

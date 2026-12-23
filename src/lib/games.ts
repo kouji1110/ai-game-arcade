@@ -28,6 +28,7 @@ const TAG_LABELS: Readonly<Record<string, string>> = {
   'retro': 'レトロ',
   'touch': 'タッチ対応',
   kodomo: 'こどもも遊べる',
+  minna: 'みんなで遊べる',
   management: 'お店',
   simulation: '育てる・見守る',
   card: 'カード',
@@ -38,6 +39,7 @@ const TAG_LABELS: Readonly<Record<string, string>> = {
 
 /** One-line notes shown on a tag's page, for tags whose meaning is not obvious from the label. */
 const TAG_NOTES: Readonly<Record<string, string>> = {
+  minna: 'スマホやタブレット1台を囲んで、2人以上で遊べるゲームです。人数は、絵の上に書いてあります。',
   'screen-reader':
     '画面を見なくても、キーボードと画面読み上げ（スクリーンリーダー）だけで最後まで遊べるゲームです。文字とボタンだけでできています。',
 };

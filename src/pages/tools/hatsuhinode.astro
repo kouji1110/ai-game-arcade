@@ -134,6 +134,7 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
     type Run, type SceneId,
   } from '../../lib/hinode';
   import { morningPath } from '../../lib/hinode-map';
+  import { saveCalendar } from '../../scripts/calendar-file';
   import { drawEye, drawSide } from '../../scripts/hinode-scene';
 
   onPage('tool-hatsuhinode', (signal) => {
@@ -391,12 +392,7 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
       const place = placeOf(placeEl.value);
       const min = Math.floor((riseAt(day, place, eyeOf(place)) - midnightOf(day)) / 60_000);
       const show = { min: min - 15, len: 25, ch: 'sky' as const, title: `日の出 ${clock(riseAt(day, place, eyeOf(place)))}ごろ（${place.name}）`, note: '見えたら、すぐねころぶ。太陽をじっと見つづけない', href: location.pathname };
-      const url = URL.createObjectURL(new Blob([icsOf(day, show, location.origin, Date.now())], { type: 'text/calendar' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `hinode-${day}.ics`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      saveCalendar(icsOf(day, show, location.origin, Date.now()), `hinode-${day}.ics`, $('[data-ics]'));
     });
 
     /* ---- The map ---- */

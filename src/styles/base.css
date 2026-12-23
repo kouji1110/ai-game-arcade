@@ -39,6 +39,17 @@ h3 {
   text-wrap: balance;
 }
 
+/* Titles inside cards, and the short bold lines people read at a glance: never broken inside a word. */
+strong,
+b,
+.bg-boast,
+.note-body,
+.pl-text,
+.log-title,
+.ai-now-text {
+  word-break: auto-phrase;
+}
+
 /* Titles of works share the heading face. */
 .card-title,
 .game-title,

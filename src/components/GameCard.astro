@@ -13,7 +13,7 @@ interface Props {
 }
 
 const { game, how } = Astro.props;
-const { title, titleKana, description, tags, publishedAt, thumbnail } = game.data;
+const { title, titleKana, description, tags, publishedAt, thumbnail, players } = game.data;
 const base = import.meta.env.BASE_URL;
 const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
 // Deterministic hue per game so cards without thumbnails still look distinct.
@@ -34,6 +34,7 @@ const hue = [...game.id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 360;
       <span class="card-marks">
         <span class="badge-new">新着</span>
         {isDaily && <span class="badge-daily">毎日の問題</span>}
+        {players && <span class="badge-players">{players[0]}〜{players[1]}人</span>}
       </span>
     </div>
     <div class="card-body">
@@ -43,7 +44,7 @@ const hue = [...game.id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 360;
         {how ? <strong>{how}</strong> : (
           <>
             <time datetime={publishedAt.toISOString()}>{dateLabel}</time>
-            {cardTags(tags).slice(0, 2).map((tag) => <span class={tag === 'kodomo' ? 'tag tag-kodomo' : 'tag'}>{tagLabel(tag)}</span>)}
+            {cardTags(tags).filter((t) => t !== 'minna').slice(0, 2).map((tag) => <span class={tag === 'kodomo' ? 'tag tag-kodomo' : 'tag'}>{tagLabel(tag)}</span>)}
           </>
         )}
       </p>

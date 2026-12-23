@@ -267,6 +267,7 @@ const kinds = Object.entries(KINDS);
 
 <script>
   import { onPage } from '../../lib/page-life';
+  import { saveCalendar } from '../../scripts/calendar-file';
   import {
     KINDS,
     allMilestones,
@@ -473,14 +474,7 @@ const kinds = Object.entries(KINDS);
     q('[data-ics]').addEventListener('click', () => {
       if (!first) return;
       const ics = icsEvent(first.at, first.title, Date.now(), `kiriban-${first.at}`);
-      const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'kiriban.ics';
-      document.body.append(a);
-      a.click();
-      a.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      saveCalendar(ics, 'kiriban.ics', q('[data-ics]'));
     });
 
     // 日付が変わったら数えなおす

@@ -16,7 +16,6 @@
 
 .notes-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   gap: 16px;
   margin: 0;
   padding: 0;
@@ -58,8 +57,20 @@
   line-height: 1.6;
 }
 
+/* On a wide screen the voice stands on the left and the answer beside it: cards side by side left holes under the short ones. */
+@media (min-width: 900px) {
+  .note {
+    display: grid;
+    grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 6fr);
+    gap: 12px 28px;
+  }
+
+  .note-reply {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+}
+
 .note-reply {
-  margin-top: auto;
   padding: 16px 18px;
   border-radius: var(--r-md);
   background: var(--bg);

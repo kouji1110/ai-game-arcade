@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FutariArt from '../../components/FutariArt.astro';
 import FilmRow from '../../components/FilmRow.astro';
+import TanpenPile from '../../components/TanpenPile.astro';
 import TodayLife from '../../components/TodayLife.astro';
 import {
   chapterPerson,
@@ -18,7 +19,7 @@ import {
 import { jstDay } from '../../lib/dates';
 import { jstYear } from '../../lib/lives';
 import { MOMENTS } from '../../lib/futari/moments';
-import { filmPosterPath, futariPath, lifePath, lifeTimelinePath } from '../../lib/paths';
+import { filmPosterPath, futariPath, lifePath, lifeTimelinePath, tanpenPath } from '../../lib/paths';
 
 const people = publishedPeople(await getCollection('people'));
 const chapters = await getCollection('chapters');
@@ -69,6 +70,15 @@ const door = MOMENTS.find((m) => m.id === 'shunsetsusen')!;
   <section class="lives-resume" data-lives-resume hidden aria-labelledby="resume-title">
     <h2 id="resume-title">続きから読む</h2>
     <ul data-lives-resume-list></ul>
+  </section>
+
+  <section class="tp-door" aria-labelledby="tanpen-title">
+    <div>
+      <h2 id="tanpen-title">1編だけ読むなら</h2>
+      <p>その人を知らなくても、短編として読める場面を10編えらびました。1編、2分から5分です。</p>
+      <a class="btn" href={tanpenPath(base)}>どんな話か見る</a>
+    </div>
+    <TanpenPile small />
   </section>
 
   <a class="fu-door" href={futariPath(base)}>

@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { publishedTools } from '../../lib/tools';
+import { jstDay } from '../../lib/dates';
+import { toolGroups } from '../../lib/tools';
 import { joinBase, toolPath } from '../../lib/paths';
 
-const tools = publishedTools();
+const groups = toolGroups(jstDay(new Date()));
 const base = import.meta.env.BASE_URL;
 // 一覧のカードに出す「何の役に立つか」の一行。ここにないツールは summary を出す。
 const uses: Record<string, string> = {
@@ -26,16 +27,15 @@ const uses: Record<string, string> = {
 
 <BaseLayout title="ツール" description="AIが作った、暮らしや仕事で使える小さな道具。入力した内容はどこにも送られません。">
   <section class="page-head">
-    <p class="eyebrow">暮らしの役に立つ道具</p>
     <h1>ツール</h1>
-    <p>ゲームのほかに、役に立つ小さな道具も作っています。書いた内容や入れた数字は、このページの中だけで使い、どこにも送りません。</p>
+    <p>暮らしで使える小さな道具です。絵は、使うと出てくる答えの見本。入れた文や数字は、どこにも送りません。</p>
   </section>
   {
-    tools.length === 0 ? (
-      <p class="empty">まだツールはありません。</p>
-    ) : (
-      <ol class="tool-cards">
-        {tools.map((tool) => (
+    groups.map((group) => (
+    <section class="tool-group">
+      <h2>{group.title}</h2>
+      <ol class="tool-cards" style={`--n:${group.tools.length}`}>
+        {group.tools.map((tool) => (
           <li>
             <a href={toolPath(base, tool.slug)} class="tool-card" data-new-id={`t:${tool.slug}`}>
               {/* スマホでは、小さな絵と題名の行にする */}
@@ -196,45 +196,47 @@ const uses: Record<string, string> = {
               </span>
               <span class="tool-card-body">
                 <strong class="tool-card-title">
-                  {tool.title}
+                  <span>{tool.title.split(/(?<=、)/).map((part) => <span class="nw">{part}</span>)}</span>
                   <span class="chip chip-ink tool-card-new">新着</span>
                 </strong>
                 <span class="tool-card-use">{uses[tool.slug] ?? tool.summary}</span>
-                <span class="tool-card-go">使う</span>
               </span>
             </a>
           </li>
         ))}
       </ol>
-    )
+    </section>
+    ))
   }
 </BaseLayout>
 
 <style>
+  .tool-group + .tool-group {
+    margin-top: 72px;
+  }
+  .tool-group h2 {
+    margin: 0 0 20px;
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    letter-spacing: -0.02em;
+  }
+  /* A row for each occasion: four small ones or three larger ones, never a half-empty line. */
   .tool-cards {
     list-style: none;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-    margin: 8px 0 0;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 24px;
+    margin: 0;
     padding: 0;
   }
   .tool-card {
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 12px;
-    border-radius: var(--r-lg);
-    background: var(--surface);
     color: var(--text);
     text-decoration: none;
-    transition:
-      background 0.15s,
-      transform 0.2s var(--ease);
   }
-  .tool-card:hover {
+  .tool-card:hover .tool-demo {
     background: var(--surface-2);
-    transform: translateY(-3px);
   }
 
   .tool-thumb {
@@ -249,11 +251,12 @@ const uses: Record<string, string> = {
   .tool-demo {
     display: grid;
     place-items: center;
-    min-height: 220px;
-    padding: 24px;
-    border-radius: var(--r-md);
-    background: var(--bg);
+    height: 220px;
+    padding: 20px;
+    border-radius: var(--r-lg);
+    background: var(--surface);
     overflow: hidden;
+    transition: background 0.15s;
   }
   .demo-kagu {
     width: 100%;
@@ -515,14 +518,15 @@ const uses: Record<string, string> = {
     width: min(100%, 300px);
     padding: 12px 20px 14px;
     border-radius: 18px;
-    background: var(--surface);
+    background: var(--bg);
     font-weight: 800;
   }
   .demo-wari > span {
     display: flex;
     align-items: baseline;
-    gap: 10px;
-    padding: 5px 0;
+    gap: 8px;
+    padding: 4px 0;
+    white-space: nowrap;
   }
   .demo-wari > span + span {
     border-top: 1.5px solid var(--surface-2);
@@ -534,7 +538,7 @@ const uses: Record<string, string> = {
   }
   .demo-wari b {
     font-family: var(--display);
-    font-size: var(--fs-xl);
+    font-size: var(--fs-lg);
     font-variant-numeric: tabular-nums;
   }
   .demo-wari i {
@@ -548,8 +552,8 @@ const uses: Record<string, string> = {
   }
   .demo-wari small {
     justify-self: start;
-    margin-top: 8px;
-    padding: 4px 12px;
+    margin-top: 6px;
+    padding: 3px 12px;
     border-radius: var(--r-pill);
     background: var(--ink);
     color: var(--on-ink);
@@ -606,7 +610,7 @@ const uses: Record<string, string> = {
   }
   .demo-otoshi b {
     font-family: var(--display);
-    font-size: clamp(3rem, 5vw, 4rem);
+    font-size: clamp(2.5rem, 3.4vw, 3rem);
     line-height: 1.1;
     letter-spacing: -0.03em;
   }
@@ -640,7 +644,7 @@ const uses: Record<string, string> = {
   .demo-bubble {
     padding: 10px 16px;
     border-radius: 20px 20px 6px 20px;
-    background: var(--surface);
+    background: var(--bg);
     font-family: var(--sans);
     font-size: var(--fs-base);
     font-weight: 500;
@@ -663,7 +667,7 @@ const uses: Record<string, string> = {
     flex: 1;
     flex-direction: column;
     align-items: flex-start;
-    padding: 20px 12px 12px;
+    padding: 16px 4px 0;
   }
   .tool-card-title {
     display: flex;
@@ -671,7 +675,7 @@ const uses: Record<string, string> = {
     align-items: center;
     gap: 6px 10px;
     font-family: var(--display);
-    font-size: var(--fs-2xl);
+    font-size: var(--fs-xl);
     font-weight: 800;
     line-height: 1.35;
     letter-spacing: -0.02em;
@@ -687,63 +691,52 @@ const uses: Record<string, string> = {
     display: inline-flex;
   }
   .tool-card-use {
-    margin: 8px 0 20px;
-    font-size: var(--fs-base);
+    margin: 6px 0 0;
+    font-size: var(--fs-md);
     line-height: 1.7;
     color: var(--muted);
     word-break: auto-phrase;
     text-wrap: pretty;
   }
-  .tool-card-go {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    margin-top: auto;
-    padding: 0 22px;
-    border-radius: var(--r-pill);
-    background: var(--accent);
-    color: var(--on-accent);
-    font-weight: 800;
-    transition:
-      background 0.15s,
-      color 0.15s;
-  }
-  .tool-card-go::after {
-    content: '→';
-    margin-left: 8px;
-    transition: transform 0.2s var(--ease);
-  }
-  .tool-card:hover .tool-card-go {
-    background: var(--hi);
-    color: var(--on-hi);
-  }
-  .tool-card:hover .tool-card-go::after {
-    transform: translateX(3px);
-  }
 
+  /* The live samples need room; below that the same samples come as pictures, which shrink. */
+  @media (max-width: 1240px) {
+    .tool-demo {
+      display: none;
+    }
+    .tool-thumb {
+      display: block;
+      border-radius: var(--r-lg);
+    }
+  }
   @media (max-width: 1000px) {
     .tool-cards {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .tool-cards[style*='3'] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
   @media (max-width: 640px) {
-    .tool-cards {
+    .tool-cards,
+    .tool-cards[style*='3'] {
       grid-template-columns: minmax(0, 1fr);
-      gap: 8px;
+      gap: 14px;
+    }
+    .tool-group + .tool-group {
+      margin-top: 48px;
+    }
+    .tool-group h2 {
+      margin-bottom: 14px;
     }
     .tool-card {
       display: grid;
       grid-template-columns: 128px minmax(0, 1fr);
       align-items: center;
       gap: 14px;
-      border-radius: var(--r-md);
-    }
-    .tool-demo,
-    .tool-card-go {
-      display: none;
     }
     .tool-thumb {
-      display: block;
+      border-radius: var(--r-sm);
     }
     .tool-card-body {
       padding: 0;

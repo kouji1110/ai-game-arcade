@@ -44,7 +44,8 @@ const next = [1, 2, 3].map((n) => EXPERIMENTS[(at + n) % EXPERIMENTS.length]!);
     </details>
     <section class="lab-next" aria-labelledby="lab-next-title">
       <div class="sec-head">
-        <h2 id="lab-next-title">つぎの実験</h2>
+        <h2 id="lab-next-title">つぎの問題</h2>
+        <span class="sec-count" data-lab-count></span>
         <a class="sec-more" href={joinBase(base, 'lab/')}>ぜんぶ見る</a>
       </div>
       <LabCards list={next} />
@@ -54,6 +55,8 @@ const next = [1, 2, 3].map((n) => EXPERIMENTS[(at + n) % EXPERIMENTS.length]!);
 
 <script>
   import { onPage } from '../lib/page-life';
+  import { EXPERIMENTS } from '../lib/lab/list';
+  import { LAB_KEY, guessed, parseGuesses, score, watched, type Guesses } from '../lib/lab/guess';
 
   onPage('lab-ask', () => {
     const root = document.querySelector<HTMLElement>('[data-lab]');
@@ -63,9 +66,26 @@ const next = [1, 2, 3].map((n) => EXPERIMENTS[(at + n) % EXPERIMENTS.length]!);
     let mine = -1;
     let shown = false;
     const right = Number(line.dataset.right);
+    const slug = root.dataset.lab!;
+    const load = (): Guesses => {
+      try { return parseGuesses(localStorage.getItem(LAB_KEY)); } catch { return {}; }
+    };
+    const keep = (next: Guesses) => {
+      try { localStorage.setItem(LAB_KEY, JSON.stringify(next)); } catch { /* the page works without it */ }
+      const { right: hits, wrong } = score(EXPERIMENTS, next);
+      if (hits + wrong) root.querySelector('[data-lab-count]')!.textContent = `${EXPERIMENTS.length}問のうち${hits + wrong}問こたえて、当たりは${hits}問`;
+    };
+    const press = (i: number) => {
+      mine = i;
+      all.forEach((o, n) => o.setAttribute('aria-pressed', String(n === i)));
+      line.textContent = '答えは、下で本当にやってみて、確かめてください。';
+    };
     /** Told twice: up beside the question, and right under what was just pressed, where the eyes are. */
     const tell = (at: Element) => {
       shown = true;
+      const had = load();
+      // Somebody who comes back has already seen it: the first guess stays the one that counts.
+      keep(had[slug]?.seen ? had : watched(had, slug));
       line.classList.add('is-out');
       const words = () => {
         const say = document.createElement('b');
@@ -84,11 +104,15 @@ const next = [1, 2, 3].map((n) => EXPERIMENTS[(at + n) % EXPERIMENTS.length]!);
     all.forEach((b, i) =>
       b.addEventListener('click', () => {
         if (shown) return;
-        mine = i;
-        for (const o of all) o.setAttribute('aria-pressed', String(o === b));
-        line.textContent = '答えは、下で本当にやってみて、確かめてください。';
+        press(i);
+        keep(guessed(load(), slug, i));
       }),
     );
+    // A guess made on the list comes along.
+    const before = load();
+    const had = before[slug];
+    if (had && had.pick >= 0 && !had.seen) press(had.pick);
+    keep(before);
     root.addEventListener('lab:done', (e) => shown || tell(e.target as Element));
   });
 </script>

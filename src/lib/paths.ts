@@ -142,6 +142,11 @@ export function livesPath(base: string): string {
   return joinBase(base, 'lives/');
 }
 
+/** 1編だけ読むなら: scenes of the lives that stand by themselves; with an id, one of them. */
+export function tanpenPath(base: string, id?: string): string {
+  return joinBase(base, `lives/tanpen/${id ? `${id}/` : ''}`);
+}
+
 /** One person's life, optionally at one year. */
 export function lifePath(base: string, slug: string, age?: number): string {
   return joinBase(base, `lives/${slug}/${age === undefined ? '' : `#age-${age}`}`);

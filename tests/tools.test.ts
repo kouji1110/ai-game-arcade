@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { TOOLS, publishedTools, toolDate, type Tool } from '../src/lib/tools';
+import { TOOLS, publishedTools, toolDate, toolGroups, type Tool } from '../src/lib/tools';
 import { sectionOf, toolPath, toolsPath } from '../src/lib/paths';
 import { isFutureDay } from '../src/lib/dates';
 
@@ -42,5 +42,27 @@ describe('tool pictures', () => {
   it('has one for every published tool (node scripts/tool-thumbs.mjs)', () => {
     const missing = publishedTools().filter((t) => !existsSync(`public/tools/thumbs/${t.slug}.jpg`));
     expect(missing.map((t) => t.slug)).toEqual([]);
+  });
+});
+
+describe('toolGroups', () => {
+  const titles = (day: string) => toolGroups(day).map((g) => g.title);
+
+  it('shows every published tool once, and none waits outside the groups', () => {
+    const all = toolGroups('2026-12-23').flatMap((g) => g.tools.map((t) => t.slug));
+    expect(all.toSorted()).toEqual(publishedTools().map((t) => t.slug).toSorted());
+    expect(titles('2026-12-23')).not.toContain('ほかの道具');
+  });
+
+  it('puts the New Year tools first only around New Year', () => {
+    expect(titles('2026-12-01')[0]).toBe('年末年始に');
+    expect(titles('2027-01-07')[0]).toBe('年末年始に');
+    expect(titles('2027-01-08').at(-1)).toBe('年末年始に');
+  });
+
+  it('still shows a tool nobody has sorted yet', () => {
+    const list = toolGroups('2027-03-01', [make('atarashii', '2027-02-01')]);
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ title: 'ほかの道具' });
   });
 });

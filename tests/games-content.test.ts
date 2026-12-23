@@ -34,6 +34,11 @@ describe.each(gameDirs)('game "%s"', (slug) => {
     expect(result.success, JSON.stringify(result.error?.issues)).toBe(true);
   });
 
+  it('says how many can play when more than one person can, and only then', () => {
+    const raw = JSON.parse(readFileSync(join(dir, 'game.json'), 'utf8'));
+    expect(Boolean(raw.players)).toBe(raw.tags.includes('minna'));
+  });
+
   it('lays itself out for a phone held upright when it is wider than tall', () => {
     const raw = JSON.parse(readFileSync(join(dir, 'game.json'), 'utf8'));
     const [w, h] = (raw.aspectRatio ?? '4:3').split(':').map(Number);

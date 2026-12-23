@@ -8,6 +8,7 @@ import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { TANPEN, tanpenId } from '../src/lib/tanpen.ts';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -34,6 +35,8 @@ const all = [
   '/stories/',
   '/lives/',
   '/lives/futari/',
+  '/lives/tanpen/',
+  ...TANPEN.map((t) => `/lives/tanpen/${tanpenId(t)}/`),
   '/about/',
   '/sagasu/',
   '/nanpun/',
@@ -102,6 +105,14 @@ const mapCard = (d, shot, say = 'ゲームも小説も絵も、この町のど�
   h1{font-size:72px;font-weight:900;line-height:1.2} .say{font-size:27px;font-weight:700;line-height:1.5}
 </style><img src="${shot}"><div class="card"><div><h1>${esc(d.title)}</h1><p class="say">${say}</p></div>${mark}</div>`;
 
+/** One of 1編だけ読むなら: the front of the book whose spine lies in the pile. */
+const bookCard = (d) => `<style>${base}
+  body{display:grid;grid-template-rows:1fr auto;padding:64px 72px 54px 150px;background:oklch(0.82 0.11 ${d.hue});color:#14151a}
+  body::before{content:"";position:absolute;inset:0 auto 0 62px;width:34px;background:oklch(0.42 0.13 ${d.hue})}
+  h1{align-self:center;font-size:${d.title.length > 7 ? 116 : 150}px;font-weight:900;line-height:1.15;letter-spacing:-.03em}
+  .say{font-size:36px;font-weight:700;line-height:1.55} .foot{display:flex;align-items:flex-end;justify-content:space-between;gap:40px} .site{flex:none}
+</style><h1>${esc(d.title)}</h1><div class="foot"><p class="say">${words(d.description)}</p>${mark}</div>`;
+
 const mistakes = JSON.parse(readFileSync('src/data/mistakes.json', 'utf8'));
 mkdirSync(outDir, { recursive: true });
 const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
@@ -146,6 +157,14 @@ for (const path of paths) {
     const shot = await wide.locator('.fu-door-pics').screenshot();
     await wide.close();
     html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`, '重なった瞬間を、2人それぞれの目で見る絵');
+  } else if (path === '/lives/tanpen/') {
+    const wide = await browser.newPage({ viewport: { width: 1240, height: 1200 }, colorScheme: 'light' });
+    await wide.goto(site + path);
+    const shot = await wide.locator('.tp-pile').screenshot();
+    await wide.close();
+    html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`, '人を知らなくても読める、短い話を10編');
+  } else if (path.startsWith('/lives/tanpen/')) {
+    html = bookCard(d);
   } else if (path === '/machi/bus/') {
     const wide = await browser.newPage({ viewport: { width: 1248, height: 1000 }, colorScheme: 'light' });
     // The shopping street at noon, with the bus standing in front of it.

@@ -354,7 +354,8 @@ function update() {
     const y = ((i / n) | 0) * CELL;
     const m = cur.marks[i];
     if (m === CAT) {
-      h += '<use href="#neko" class="cat' + (bad.has(i) ? ' bad' : '') + (cur.pop === i ? ' pop' : '') + '" x="' + (x + 3) + '" y="' + (y + 3) + '" width="34" height="34"/>';
+      // 場所は外の g で決める。use の x・y で決めると、伸び縮みの中心が盤の左上になり、下の猫だけ大きくはねた（2026-12-23、訪問者の声）
+      h += '<g transform="translate(' + (x + 3) + ' ' + (y + 3) + ')"><use href="#neko" class="cat' + (bad.has(i) ? ' bad' : '') + (cur.pop === i ? ' pop' : '') + '" width="34" height="34"' + (cur.solved ? ' style="animation-delay:' + (-((i * 0.29) % 1.6)).toFixed(2) + 's"' : '') + '/></g>';
       if (cur.solved) h += '<text class="zz" x="' + (x + 27) + '" y="' + (y + 11) + '" style="animation-delay:' + ((i * 0.37) % 2).toFixed(2) + 's">z</text>';
     } else if (m === MARK) {
       h += '<path class="x" d="M' + (x + 14) + ' ' + (y + 14) + 'l12 12M' + (x + 26) + ' ' + (y + 14) + 'l-12 12"/>';

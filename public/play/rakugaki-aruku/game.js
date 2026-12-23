@@ -117,11 +117,13 @@ function paintPaper() {
   c.setTransform(k, 0, 0, k, 0, 0);
   c.fillStyle = '#f3e3d3';
   c.fillRect(0, 262, PAPER.w, 40);
+  if (quest?.roof) ceiling(c, quest.roof[0].y);
   const rig = strokes.length ? buildRig(strokes) : null;
   if (!strokes.length && !pen) {
     c.save();
     c.globalAlpha = 0.16;
-    for (const s of [{ c: 0, pts: ring(180, 120, 66, 48) }, { c: 0, pts: [[156, 160], [146, 256]] }, { c: 0, pts: [[204, 160], [214, 256]] }]) {
+    const low = quest?.roof?.[0].y > -100; // 天井が低いステージの見本は、天井の下に
+    for (const s of low ? [{ pts: ring(180, 210, 72, 17) }, { pts: [[132, 222], [122, 256]] }, { pts: [[228, 222], [238, 256]] }] : [{ pts: ring(180, 120, 66, 48) }, { pts: [[156, 160], [146, 256]] }, { pts: [[204, 160], [214, 256]] }]) {
       c.setLineDash([12, 12]);
       c.lineWidth = 7;
       c.lineCap = 'round';
@@ -151,6 +153,20 @@ function paintPaper() {
   $('undo').setAttribute('aria-disabled', String(!past.length));
   $('flip').setAttribute('aria-disabled', String(!strokes.length || strokes.length >= MAX_STROKES));
   $('clear').setAttribute('aria-disabled', String(!strokes.length));
+}
+/** トンネルのステージの子をかくときは、天井の高さを紙に引く（紙の1目もりは、そのまま1cm）。 */
+function ceiling(c, y) {
+  c.save();
+  c.strokeStyle = c.fillStyle = '#c2410c';
+  c.lineWidth = 2;
+  c.setLineDash([7, 6]);
+  c.beginPath();
+  c.moveTo(0, 262 + y);
+  c.lineTo(PAPER.w, 262 + y);
+  c.stroke();
+  c.font = '800 13px "Hiragino Sans", "Noto Sans JP", sans-serif';
+  c.fillText(`天井 ${-y}cm`, 8, 262 + y - 6);
+  c.restore();
 }
 function knee(c, x, y, size) {
   c.beginPath();

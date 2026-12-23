@@ -1,8 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import TanpenPile from '../../components/TanpenPile.astro';
 import { countChars, nextEpisodeNote, publishedStories, readingMinutes, shelfEntries } from '../../lib/stories';
-import { joinBase, livesPath, storyPath } from '../../lib/paths';
+import { joinBase, livesPath, storyPath, tanpenPath } from '../../lib/paths';
 import { publishedPeople } from '../../lib/lives';
 import BookCover from '../../components/BookCover.astro';
 import ShelfMarks from '../../components/ShelfMarks.astro';
@@ -166,6 +167,14 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
       </section>
     )
   }
+  <section class="tp-door" aria-labelledby="tanpen-title">
+    <div>
+      <h2 id="tanpen-title">1編だけ読むなら</h2>
+      <p>架空の人たちの人生を書きつづける「いくつもの一生」から、短編として読める場面を10編。1編、2分から5分です。</p>
+      <a class="btn" href={tanpenPath(base)}>どんな話か見る</a>
+    </div>
+    <TanpenPile small />
+  </section>
   {
     people.length > 0 && (
       <a class="lives-door band-ink" href={livesPath(base)}>

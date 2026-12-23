@@ -272,7 +272,8 @@ function finish() {
     const all = words();
     $('note').textContent = free ? `「${all[0]}」は、${line.length}ひき通ると「${all.at(-1)}」です。` : game.note;
     const last = mode.kind === 'stage' && mode.n === STAGES.length - 1;
-    if (last) $('note').insertAdjacentHTML('beforeend', `<small>${STAGES.length}問、ぜんぶ通りました。</small>`);
+    if (mode.kind === 'stage' && save.solved.length === STAGES.length) $('note').insertAdjacentHTML('beforeend', `<small>${STAGES.length}問、ぜんぶ通りました。</small>`);
+    else if (last) $('note').insertAdjacentHTML('beforeend', `<small>さいごの問題でした。のこりは${STAGES.length - save.solved.length}問です。</small>`);
     else if (mode.kind === 'daily') $('note').insertAdjacentHTML('beforeend', '<small>あしたは、べつのことばが通ります。</small>');
     $('again').textContent = free ? 'べつのことば' : 'もう一度';
     $('next').textContent = free || last || (mode.kind === 'daily' && save.solved.length === STAGES.length) ? 'はじめの画面へ' : mode.kind === 'daily' ? 'ほかの問題へ' : 'つぎの問題';

@@ -26,16 +26,17 @@ const card = (name: string) => joinBase(base, `nanpun/${name}.jpg`);
 const PAGES: Record<string, { title: string; kind: string }> = {
   'radio/hako': { title: '3年ぶんのおたより、ぜんぶ読みます', kind: 'ラジオ' },
   'lives/futari': { title: 'ふたりの目で', kind: '絵とお話' },
+  'lives/tanpen': { title: '1編だけ読むなら', kind: '短い話' },
   'machi/bus': { title: '3番バスに乗る', kind: '町の地図' },
   'machi/dekiru-made': { title: '町ができるまで', kind: '町の地図' },
   kane: { title: 'みんなでつく除夜の鐘', kind: '鐘をつく' },
   shinbun: { title: 'となり町日報', kind: '新聞' },
   nikki: { title: 'あしたの人と、交換日記', kind: '毎日の読みもの' },
-  'lab/monty-hall': { title: 'ドアを、替える？替えない？', kind: '実験室' },
+  'lab/monty-hall': { title: 'ドアは替える？替えない？', kind: '実験室' },
   damashie: { title: 'だまし絵', kind: '絵' },
   'zukan/umi': { title: 'マニアック図鑑 深海', kind: '図鑑' },
   zukan: { title: 'マニアック図鑑 宇宙', kind: '図鑑' },
-  'lab/life': { title: '1マスだけ、ちがう世界', kind: '実験室' },
+  'lab/life': { title: '1マスだけちがう世界', kind: '実験室' },
 };
 
 interface Item {

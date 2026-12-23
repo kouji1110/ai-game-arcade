@@ -44,7 +44,7 @@ button:focus-visible, #cake:focus-visible { outline: 3px solid var(--ink); outli
 .tag { font-weight: 900; font-size: 18px; text-anchor: middle; fill: var(--ink); pointer-events: none; }
 .tag.big { font-size: 34px; }
 .pick { cursor: pointer; }
-#side { min-height: 106px; display: grid; align-content: end; }
+#side { min-height: 134px; display: grid; align-content: end; gap: 8px; }
 #msg { min-height: 48px; display: grid; align-content: center; font-size: 16px; line-height: 1.45; font-weight: 700; word-break: auto-phrase; text-wrap: pretty; }
 #msg b { font-weight: 900; }
 #msg .won { font-size: 22px; line-height: 1.3; font-weight: 900; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -108,7 +108,7 @@ button:focus-visible, #cake:focus-visible { outline: 3px solid var(--ink); outli
   .who strong { font-size: 17px; }
   #msg { font-size: 14px; min-height: 40px; }
   #msg .won { font-size: 17px; }
-  #side { padding-top: 0; }
+  #side { min-height: 0; padding-top: 0; gap: 4px; }
   .btn { min-height: 44px; }
   .rules { font-size: 15px; gap: 6px; grid-template-columns: 1fr 1.4fr; align-items: center; }
   .folk { gap: 4px; }

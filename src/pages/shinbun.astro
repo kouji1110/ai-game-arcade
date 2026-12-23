@@ -53,6 +53,7 @@ const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
           <ol data-np-list></ol>
         </section>
       </div>
+      <section class="np-small" data-np-small aria-label="町の小さな記事" hidden></section>
       <div class="np-side">
         <section class="np-ask" data-np-ask aria-labelledby="np-ask-h">
           <p class="np-ask-when" data-np-when></p>
@@ -67,6 +68,11 @@ const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
         <section class="np-fix">
           <h3>訂正</h3>
           <p data-np-fix></p>
+        </section>
+        <section class="np-voice" data-np-voice hidden>
+          <h3>読者の声</h3>
+          <p data-np-said></p>
+          <p class="np-by" data-np-by></p>
         </section>
         <section>
           <h3>町の天気</h3>
@@ -93,6 +99,7 @@ const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
   import { loadDecisions } from '../lib/shinbun/load';
   import { drawIssue } from '../lib/shinbun/draw';
   import { ISSUES, type Pick } from '../lib/shinbun/issues';
+  import { INSIDE } from '../lib/shinbun/small';
   import { VOTER_KEY, newVoterId } from '../lib/predictions';
 
   onPage('shinbun', (signal) => {
@@ -139,6 +146,18 @@ const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
       }
       $('pic').innerHTML = drawIssue(n, picks);
       $('body').replaceChildren(...lead.body.map((s) => Object.assign(document.createElement('p'), { textContent: s })));
+      const inside = INSIDE[n];
+      $('small').hidden = $('voice').hidden = !inside;
+      if (inside) {
+        $('small').replaceChildren(...inside.news(picks).map(({ head, body }) => {
+          const el = document.createElement('article');
+          el.append(Object.assign(document.createElement('h3'), { textContent: head }), Object.assign(document.createElement('p'), { textContent: body }));
+          return el;
+        }));
+        const voice = inside.voice(picks);
+        text('said', `「${voice.said}」`);
+        text('by', `${voice.by}${voice.desk ? `　——${voice.desk}（編集部）` : ''}`);
+      }
       text('fix', issue.fix(picks));
       text('sky', issue.sky.word);
       text('hut', `観測小屋「${issue.sky.hut(picks)}」`);

@@ -51,6 +51,7 @@ const d = dayWords(ymd);
   import { boastOf, dayWords, hoursHtml, icsOf, nowIn, picksHtml, picksOf, showsOf, skiesOf, type Guide, type Show } from '../lib/bangumi';
   import { shiftYmd } from '../lib/daily';
   import { onPage } from '../lib/page-life';
+  import { saveCalendar } from '../scripts/calendar-file';
 
   onPage('bangumi', (signal) => {
     const page = document.querySelector<HTMLElement>('[data-bangumi]');
@@ -128,14 +129,7 @@ const d = dayWords(ymd);
       const button = (e.target as Element).closest<HTMLElement>('[data-ics]');
       const show = button && picks[Number(button.dataset.ics)];
       if (!button || !show) return;
-      const url = URL.createObjectURL(new Blob([icsOf(day, show, location.origin, Date.now())], { type: 'text/calendar' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `bangumi-${day}.ics`;
-      document.body.append(a);
-      a.click();
-      a.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      saveCalendar(icsOf(day, show, location.origin, Date.now()), `bangumi-${day}.ics`, button);
     });
 
     // The minute moves on; at midnight the day does too.

@@ -62,9 +62,38 @@
 
 .np-page {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template: auto 1fr / minmax(0, 1fr) 340px;
   gap: 40px;
   outline: none;
+}
+
+.np-side {
+  grid-area: 1 / 2 / 3 / 3;
+}
+
+/* The small pieces under the front page: on a phone they come after the vote. */
+.np-small {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 24px 36px;
+}
+
+.np-small h3 {
+  margin: 0 0 6px;
+  font-size: var(--fs-xl);
+  line-height: 1.3;
+}
+
+.np-small p {
+  margin: 0;
+  line-height: 1.85;
+}
+
+.np-voice .np-by {
+  margin-top: 4px;
+  font-size: var(--fs-sm);
+  color: var(--muted);
 }
 
 .np-no {
@@ -246,8 +275,24 @@
 /* The entrance */
 @media (max-width: 900px) {
   .np-page {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template: none / minmax(0, 1fr);
     gap: 28px;
+  }
+
+  .np-side {
+    display: contents;
+  }
+
+  .np-ask {
+    order: 1;
+  }
+
+  .np-small {
+    order: 2;
+  }
+
+  .np-side > section:not(.np-ask) {
+    order: 3;
   }
 }
 
@@ -272,4 +317,7 @@
     font-size: var(--fs-base);
   }
 
+  .np-small {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

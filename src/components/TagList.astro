@@ -12,7 +12,10 @@ interface Props {
 const { tags, current, total } = Astro.props;
 const base = import.meta.env.BASE_URL;
 // Tags nearly every game has are left out of the list too (their page still exists).
-const shown = narrowingTags(tags, total).filter((t) => t.tag === current || cardTags([t.tag]).length > 0).concat(tags.filter((t) => t.tag === current && t.count >= total));
+// Whom a game is for comes before what kind it is: that is what people look for first.
+const rank = (t: TagCount) => ['minna', 'kodomo'].indexOf(t.tag) + 1 || 9;
+const shown = narrowingTags(tags, total).filter((t) => t.tag === current || cardTags([t.tag]).length > 0).concat(tags.filter((t) => t.tag === current && t.count >= total))
+  .toSorted((a, b) => rank(a) - rank(b));
 ---
 
 <nav class="tag-list" aria-label="タグで絞り込む">

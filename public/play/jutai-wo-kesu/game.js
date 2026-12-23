@@ -337,7 +337,8 @@ function finish() {
   const stops = `うしろで止まった車は、のべ${usual.run.stops}台 → ${run.stops}台。`;
   $('endFact').textContent = (d <= 4 ? you : `あなたは、ふつうに走ったときより${d}秒 ${mine > 0 ? 'おそく' : '早く'}着いた。`) + stops + (ok ? '' : `まにあうには、あと${Math.max(1, Math.ceil(last - usual.limit))}秒。`);
   if (run.over === 'close') $('endFact').textContent = `赤くなったまま押していられるのは、1本の道で合わせて${PUSH}秒まで。前の車が近づいてきたら、赤くなる前にはなす。`;
-  if (run.over === 'late') $('endFact').textContent = `${touch ? '画面' : 'スペースキーかマウス'}を押しているあいだだけ、アクセルになる。前の車とのあいだは、上の目盛りの黄色いところに。`;
+  else if (run.over === 'late') $('endFact').textContent = `${touch ? '画面' : 'スペースキーかマウス'}を押しているあいだだけ、アクセルになる。目盛りの黄色いところに入れたら、あとは何台も先を見る。赤いランプがついたら早めにはなし、動きだしたら早めに押す。`;
+  else if (!ok) $('endFact').append(' こつは、すぐ前の車ではなく、何台も先の赤いランプを見て、早めにはなすこと。');
   const box = $('endButtons');
   box.replaceChildren();
   const add = (text, act, main) => {
