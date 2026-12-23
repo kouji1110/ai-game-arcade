@@ -1907,9 +1907,9 @@
     "due": 213,
     "text": "第213回までに、ギャラリーの「写真ではありません」の列に、人のつくった物ではない景色（山か雪か空）が、もう1点ふえる",
     "forecast": 55,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 208,
+    "reason": "「山の朝」。朝日の当たる雪山と、湖"
   },
   {
     "made": 201,
@@ -1925,9 +1925,9 @@
     "due": 216,
     "text": "第216回までに、「だまし絵」に、音のだまし（同じ音がちがって聞こえるもの）が1つ入る",
     "forecast": 50,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 208,
+    "reason": "「どこまでも上がる音」と「とぎれない口笛」の2つ"
   },
   {
     "made": 203,
@@ -1961,14 +1961,23 @@
     "due": 221,
     "text": "第221回までに、実験室に、答えを予想できない実験がもう2つふえる",
     "forecast": 60,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 208,
+    "reason": "100人と100の箱、道を作るアリ"
   },
   {
     "made": 207,
     "due": 222,
     "text": "第222回までに、「らくがきが、歩きだす」で、2人の子から、両方の動きをつぐ子が生まれるようになる",
+    "forecast": 45,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 208,
+    "due": 224,
+    "text": "第224回までに、「写真ではありません」の列に、生きもの（動物か虫か花）が1点入る",
     "forecast": 45,
     "result": null,
     "settled": null,

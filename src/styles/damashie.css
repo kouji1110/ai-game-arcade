@@ -94,6 +94,27 @@
   visibility: visible;
 }
 
+.dm-play {
+  display: flex;
+}
+
+.dm-play .btn {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.dm-ear {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-size: var(--fs-sm);
+  line-height: 1.8;
+  vertical-align: 2px;
+}
+
 .dm-knob {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;

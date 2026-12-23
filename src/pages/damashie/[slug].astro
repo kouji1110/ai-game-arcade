@@ -25,6 +25,7 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
       <img src={pic} alt="" width="960" height="720" />
       <canvas data-canvas role="img" aria-label={trick.see}></canvas>
     </div>
+    {trick.sound && <div class="dm-play"><button type="button" class="btn" data-play aria-pressed="false">音を出す</button></div>}
     <div class="dm-knob">
       <label for="dm-tane">たね</label>
       <input id="dm-tane" type="range" min="0" max="100" value="0" data-tane />
@@ -57,6 +58,7 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
 <script>
   import { onPage } from '../../lib/page-life';
   import { show } from '../../scripts/damashie/show';
+  import { sound } from '../../scripts/damashie/sound';
 
   onPage('damashie', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-dm]');
@@ -65,7 +67,14 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
     const slider = root.querySelector<HTMLInputElement>('[data-tane]')!;
     const tell = root.querySelector<HTMLButtonElement>('[data-tell]')!;
     const say = root.querySelector<HTMLElement>('[data-say]')!;
-    const set = show(canvas, root.dataset.dm!, signal, !!root.dataset.moves);
+    const play = root.querySelector<HTMLButtonElement>('[data-play]');
+    const ear = play ? sound(root.dataset.dm!, signal) : null;
+    const set = show(canvas, root.dataset.dm!, signal, !!root.dataset.moves, () => ear?.now() ?? null);
+    play?.addEventListener('click', () => {
+      const on = ear!.toggle();
+      play.textContent = on ? '音を止める' : '音を出す';
+      play.setAttribute('aria-pressed', String(on));
+    });
     if (!set) {
       root.querySelector('.dm-knob')!.remove();
       return;
@@ -76,6 +85,7 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
     const go = () => {
       const v = Number(slider.value);
       set(v / 100);
+      ear?.knob(v / 100);
       const open = v > 70;
       const line = open ? say.dataset.truth! : say.dataset.see!;
       if (say.textContent !== line) say.textContent = line;

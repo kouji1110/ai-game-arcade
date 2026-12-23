@@ -1,7 +1,7 @@
 /** 実験室 (/lab/). One entry per experiment; its page is src/pages/lab/<slug>.astro. Every result is really computed. */
 export interface Experiment {
   slug: string;
-  /** What happens, in everyday words. */
+  /** What it is about, in everyday words. Never the result: the page asks for a guess first. The same goes for `summary`. */
   title: string;
   /** The name people know it by. */
   known: string;
@@ -11,6 +11,7 @@ export interface Experiment {
   publishedAt: string;
 }
 const at = '2026-12-23T15:02:00+09:00';
+const second = '2026-12-23T17:40:00+09:00';
 
 export const EXPERIMENTS: readonly Experiment[] = [
   {
@@ -26,40 +27,52 @@ export const EXPERIMENTS: readonly Experiment[] = [
     publishedAt: at,
   },
   {
-    slug: 'make-make', title: '負ける遊びを2つまぜると、勝つ', known: 'パロンドの逆説',
-    summary: 'やればやるほど損をする遊びが2つ。まぜると、もうかりはじめます。いちばんもうかる順番も、さがせます。',
+    slug: 'make-make', title: '負ける遊びを、2つまぜると', known: 'パロンドの逆説',
+    summary: 'やればやるほど損をする遊びが2つ。まぜて遊ぶと、どうなるでしょう。いちばんもうかる順番も、さがせます。',
     ask: { q: 'つづけると損をする遊びAと、つづけると損をする遊びB。でたらめにまぜて遊ぶと？', choices: ['もっと損をする', '同じくらい損をする', '得をする'], answer: 2, after: 'まぜた人だけ、お金がふえていきます。AもBも、1つだけなら、平均するとへっていくのに。' },
     publishedAt: at,
   },
   {
-    slug: 'tanjobi', title: '同じ誕生日の人が、もういる', known: '誕生日のパラドックス',
+    slug: 'tanjobi', title: '同じ誕生日の人は、何人目で出る？', known: '誕生日のパラドックス',
     summary: '1人ずつ部屋に入ってもらって、誕生日がかぶった所で止めます。それを1000部屋。',
     ask: { q: '同じ誕生日の2人がいる見こみが、半分をこえるのは、何人あつまったとき？', choices: ['23人', '57人', '100人', '183人'], answer: 0, after: 'たったの23人。学校の1クラスなら、かぶっているほうがふつうです。' },
     publishedAt: at,
   },
   {
-    slug: 'bus', title: '10分おきのバスを、10分待つ', known: '待ち時間のパラドックス',
+    slug: 'bus', title: '10分おきのバスを、何分待つ？', known: '待ち時間のパラドックス',
     summary: 'バスは平均10分おき。てきとうな時刻に行くと、待つのは平均5分……とは、かぎりません。',
     ask: { q: 'バスは「平均10分おき」。でも、来る時刻はばらばらです。てきとうに行くと、平均で何分待つ？', choices: ['5分より短い', 'ちょうど5分くらい', '10分くらい'], answer: 2, after: '10分くらい。「平均10分おき」なのに、平均10分待ちます。運が悪いのではありません。' },
     publishedAt: at,
   },
   {
-    slug: 'senkyo', title: '同じ票なのに、勝つ人が変わる', known: '投票のパラドックス',
-    summary: '9人のお昼ごはんを、多数決で。だれも気が変わっていないのに、数えかたで答えが3つ出ます。',
+    slug: 'senkyo', title: '同じ票で、勝つのはどれ？', known: '投票のパラドックス',
+    summary: '9人のお昼ごはんを、多数決で。だれも気は変わっていません。変えるのは、数えかただけです。',
     ask: { q: '9人が、食べたい順を書きました。数えかたを変えると、勝つものは？', choices: ['どう数えても同じ', '2とおりに分かれる', '3つとも、勝つことがある'], answer: 2, after: '3つとも勝てます。票は、1枚も変えていません。' },
     publishedAt: at,
   },
   {
-    slug: 'tomodachi', title: '友だちのほうが、友だちが多い', known: '友だちのパラドックス',
-    summary: '人をふやして、つながりを線で結んでいくと、ほとんどの人が「自分は少ないほう」になります。',
+    slug: 'tomodachi', title: '友だちが多いのは、自分？友だち？', known: '友だちのパラドックス',
+    summary: '町に人をふやして、つながりを線で結んでいきます。「あなた」は、多いほうでしょうか、少ないほうでしょうか。',
     ask: { q: '「自分の友だちは、平均すると、自分より友だちが多い」。こう言える人は、全体のどのくらい？', choices: ['4人に1人', 'ちょうど半分', 'ほとんどの人'], answer: 2, after: 'ほとんどの人です。この町では、だいたい5人に4人。さびしいのは、あなただけではありません。算数のせいです。' },
     publishedAt: at,
   },
   {
-    slug: 'michi', title: '近道を作ると、みんな遅くなる', known: 'ブラエスのパラドックス',
-    summary: '渋滞する町に、信号のない近道を1本。4000台が毎朝、いちばん早い道をえらび直します。',
+    slug: 'michi', title: '渋滞の町に、近道を1本', known: 'ブラエスのパラドックス',
+    summary: '信号のない、0分で通れる近道です。4000台が毎朝、いちばん早い道をえらび直します。会社まで、何分になる？',
     ask: { q: '会社まで65分かかる町に、0分で通れる近道ができました。みんながいちばん早い道をえらぶと、何分になる？', choices: ['40分くらい', '65分のまま', '80分くらい'], answer: 2, after: '80分。だれも損な道はえらんでいないのに、全員が15分遅くなりました。' },
     publishedAt: at,
+  },
+  {
+    slug: 'hako', title: '100人と、100の箱', known: '100人の囚人の問題',
+    summary: '100の箱から、自分の札を50箱までに見つける。100人のだれか1人でも失敗したら、全員の負け。勝てる作戦は、あるでしょうか。',
+    ask: { q: '100人が1人ずつ、100の箱から自分の札をさがします。開けていいのは50箱まで。1人でも見つけられなければ、全員の負け。話しあえるのは、始まる前だけです。いちばんいい作戦で、勝てる見こみは？', choices: ['ほとんど0%', '1%くらい', '30%くらい'], answer: 2, after: '31%です。箱の開けかたを1つ決めておくだけ。でたらめに開けると、1兆回やっても、まず1回も勝てません。' },
+    publishedAt: second,
+  },
+  {
+    slug: 'ari', title: 'アリを、1万歩あるかせる', known: 'ラングトンのアリ',
+    summary: 'きまりは2つだけ。それなのに、1万歩ほど歩かせると、だれも予想しなかったことが起きます。なぜかは、いまも、だれも知りません。',
+    ask: { q: '方眼紙に、アリが1ぴき。白いマスでは右へ曲がって、黒くぬる。黒いマスでは左へ曲がって、白くもどす。これだけで1万歩あるくと？', choices: ['同じ所を、ぐるぐる回る', 'ずっと、散らかしつづける', 'とつぜん、道を作りはじめる'], answer: 2, after: '1万歩ほど散らかしてから、とつぜん、まっすぐな道を作りはじめました。かならずそうなるのかは、まだだれも証明できていません。' },
+    publishedAt: second,
   },
 ];
 export const labPath = (base: string, slug = '') => `${base.replace(/\/$/, '')}/lab/${slug ? `${slug}/` : ''}`;

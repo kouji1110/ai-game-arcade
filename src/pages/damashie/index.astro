@@ -6,11 +6,11 @@ import { galleryPath, joinBase } from '../../lib/paths';
 const base = import.meta.env.BASE_URL;
 ---
 
-<BaseLayout title="だまし絵" description="玉は、何色ある？　ありえない三角、こっちを向きつづけるねこなど、つまみを動かすと「たね」が見えるだまし絵12点。">
+<BaseLayout title="だまし絵" description="玉は、何色ある？　ありえない三角、こっちを向きつづけるねこなど、つまみを動かすと「たね」が見えるだまし絵と、耳をだます音。">
   <section class="page-head dm-top">
     <p class="back"><a href={galleryPath(base)}>← ギャラリー</a></p>
     <h1><span class="nw">見たものを、</span><span class="nw">信じないこと。</span></h1>
-    <p>どの絵にも「たね」のつまみが付いています。右へ動かすと、本当のことが少しずつ見えてきます。</p>
+    <p>どの絵にも「たね」のつまみが付いています。右へ動かすと、本当のことが少しずつ見えてきます。さいごの2つは、耳をだます音です。</p>
   </section>
   <ol class="dm-grid">
     {
@@ -18,7 +18,7 @@ const base = import.meta.env.BASE_URL;
         <li class={i < 2 ? 'is-big' : undefined}>
           <a href={damashiePath(base, t.slug)} data-new-id={`d:${t.slug}`}>
             <img src={joinBase(base, `damashie/${t.slug}.jpg`)} alt="" width="960" height="720" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
-            <b>{t.title}</b>
+            <b>{t.title}{t.sound && <small class="dm-ear">音</small>}</b>
           </a>
         </li>
       ))

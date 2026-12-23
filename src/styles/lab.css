@@ -602,6 +602,16 @@
   display: grid;
 }
 
+.hk-boxes {
+  aspect-ratio: 4 / 1;
+}
+.hk-hist {
+  height: 380px;
+}
+.ar-paper {
+  height: clamp(320px, 56vh, 560px);
+  border-radius: var(--r-md);
+}
 .tm-net {
   height: clamp(340px, 56vh, 560px);
 }
@@ -862,6 +872,9 @@
 
   .mh-crowd {
     aspect-ratio: 1.15 / 1;
+  }
+  .hk-boxes {
+    aspect-ratio: 1;
   }
 
   .lab-top h1 .nw {

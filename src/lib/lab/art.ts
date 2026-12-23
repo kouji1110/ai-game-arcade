@@ -1,3 +1,5 @@
+import { Ant } from './ant';
+import { fill, rings } from './boxes';
 import { SEEDS, World } from './life';
 import { grow, isLess } from './friends';
 import { random } from './rng';
@@ -25,8 +27,8 @@ function doors(): string {
   return `${ground(HI)}<rect y="170" width="320" height="30" fill="${INK}"/>${door(28, INK).replace(`r="4.500" fill="${INK}"`, `r="4.500" fill="${HI}"`)}${door(136, PALE, true)}${door(228, PALE)}`;
 }
 function lines(): string {
-  const run = (slope: number, wob: number) => Array.from({ length: 33 }, (_, i) => `${i ? 'L' : 'M'}${i * 10} ${(104 - slope * i + Math.sin(i * 1.7) * wob + Math.sin(i * 0.6) * wob).toFixed(1)}`).join('');
-  return `${ground(PALE)}<path d="M0 104H320" stroke="#c9ccd6" stroke-width="2"/><path d="${run(-2, 3)}" fill="none" stroke="#8a8d99" stroke-width="6" stroke-linejoin="round"/><path d="${run(-1.5, 4)}" fill="none" stroke="#b9bcc6" stroke-width="6" stroke-linejoin="round"/><path d="${run(2.4, 4)}" fill="none" stroke="${INK}" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><path d="${run(2.4, 4)}" fill="none" stroke="${HI}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const run = (slope: number, wob: number, n = 33) => Array.from({ length: n }, (_, i) => `${i ? 'L' : 'M'}${i * 10} ${(104 - slope * i + Math.sin(i * 1.7) * wob + Math.sin(i * 0.6) * wob).toFixed(1)}`).join('');
+  return `${ground(PALE)}<path d="M0 104H320" stroke="#c9ccd6" stroke-width="2"/><path d="${run(-2, 3)}" fill="none" stroke="#8a8d99" stroke-width="6" stroke-linejoin="round"/><path d="${run(-1.5, 4)}" fill="none" stroke="#b9bcc6" stroke-width="6" stroke-linejoin="round"/><path d="${run(0.4, 4, 13)}" fill="none" stroke="${INK}" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><path d="${run(0.4, 4, 13)}" fill="none" stroke="${HI}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M168 62q0-26 27-26t27 24q0 17-18 25-9 5-9 17" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><circle cx="195" cy="126" r="8.500" fill="${INK}"/>`;
 }
 function days(): string {
   const rnd = random(23);
@@ -68,5 +70,33 @@ function roads(): string {
   const cars = (list: string) => list.split(' ').map((p) => `<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="5.500" fill="${INK}"/>`).join('');
   return `${ground('#c9ccd6')}<path d="M24 100L160 34 296 100M24 100L160 166 296 100" fill="none" stroke="#fff" stroke-width="20" stroke-linejoin="round"/><path d="M160 34V166" stroke="${HI}" stroke-width="20"/>${cars('50,88 66,80 82,72 98,64 114,57 130,49 146,41 160,48 160,64 160,80 160,96 160,112 160,128 160,146 174,159 190,152 206,144 222,136 238,128 254,120 270,112')}`;
 }
-const ART: Record<string, () => string> = { life, 'monty-hall': doors, 'make-make': lines, tanjobi: days, bus, senkyo: vote, tomodachi: friends, michi: roads };
+function boxes(): string {
+  // A real filling of 40 boxes, with its longest ring drawn in
+  const names = fill(random(11), 40);
+  const ring = rings(names)[0]!;
+  const at = (b: number) => [26 + (b % 8) * 38.3, 28 + Math.floor(b / 8) * 36] as const;
+  const line = `M${ring.map((b) => at(b).map((v) => v.toFixed(0)).join(' ')).join('L')}Z`;
+  return ground(PALE)
+    + names.map((_, b) => `<rect x="${(at(b)[0] - 14).toFixed(1)}" y="${at(b)[1] - 14}" width="28" height="28" rx="6" fill="${ring.includes(b) ? INK : '#c9ccd6'}"/>`).join('')
+    + `<path d="${line}" fill="none" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="${line}" fill="none" stroke="${HI}" stroke-width="4" stroke-linejoin="round"/>`;
+}
+function ant(): string {
+  const a = new Ant('RL', 512);
+  for (let i = 0; i < 8600; i++) a.step(); // before anything happens: the card must not tell
+  const { x0, y0, x1, y1 } = a.box;
+  const s = Math.min(320 / (x1 - x0 + 5), 200 / (y1 - y0 + 5));
+  const [ox, oy] = [160 - ((x0 + x1 + 1) / 2) * s, 100 - ((y0 + y1 + 1) / 2) * s];
+  let d = '';
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    // Squares side by side become one bar
+    if (!a.cells[y * a.size + x]) continue;
+    const from = x;
+    while (a.cells[y * a.size + x + 1]) x++;
+    d += `M${(ox + from * s).toFixed(1)} ${(oy + y * s).toFixed(1)}h${((x - from + 1) * s).toFixed(1)}v${s.toFixed(2)}h-${((x - from + 1) * s).toFixed(1)}z`;
+  }
+  const [x, y] = [ox + (a.x + 0.5) * s, oy + (a.y + 0.5) * s];
+  return `${ground(HI)}<path d="${d}" fill="${INK}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="${PALE}" stroke="${INK}" stroke-width="4"/>`;
+}
+const ART: Record<string, () => string> = {
+  hako: boxes, ari: ant, life, 'monty-hall': doors, 'make-make': lines, tanjobi: days, bus, senkyo: vote, tomodachi: friends, michi: roads };
 export const labArt = (slug: string) => ART[slug]?.() ?? ground(INK);

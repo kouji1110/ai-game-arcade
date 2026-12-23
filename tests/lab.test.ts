@@ -1,7 +1,9 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { Ant, LAWS } from '../src/lib/lab/ant';
 import { room, chance as sameDay, dateOf } from '../src/lib/lab/birthday';
+import { PEOPLE, TRIES, chance as allFind, circles, fill, rings, search } from '../src/lib/lab/boxes';
 import { buses, expected, nextBus } from '../src/lib/lab/bus';
 import { around, grow, isLess, report } from '../src/lib/lab/friends';
 import { LAW, SEEDS, World, differ, lawName, spread } from '../src/lib/lab/life';
@@ -200,5 +202,73 @@ describe('ライフゲーム', () => {
     const wild = new World(120, 80);
     wild.scatter(random(4));
     expect(Math.max(...[[60, 40], [50, 30], [70, 45]].map(([x, y]) => spread(wild, x!, y!, 200)))).toBeGreaterThan(60);
+  });
+});
+
+describe('100人と100の箱', () => {
+  it('lets everybody win three times in ten by following the names', () => {
+    const rnd = random(12);
+    let won = 0;
+    for (let i = 0; i < 3000; i++) if (rings(fill(rnd))[0]!.length <= TRIES) won++;
+    expect(allFind()).toBeCloseTo(0.3118, 4);
+    expect(Math.abs(won / 3000 - allFind())).toBeLessThan(0.03);
+  });
+  it('finds a name exactly when its ring is short enough, and half the time by chance', () => {
+    const rnd = random(5);
+    let blind = 0;
+    for (let k = 0; k < 20; k++) {
+      const names = fill(rnd);
+      const all = rings(names);
+      expect(all.flat().toSorted((a, b) => a - b)).toEqual(Array.from({ length: PEOPLE }, (_, i) => i));
+      for (let who = 0; who < PEOPLE; who++) {
+        const path = search(names, who, 'follow', rnd);
+        const ring = all.find((r) => r.includes(who))!;
+        expect(path.length).toBe(Math.min(TRIES, ring.length));
+        expect(names[path.at(-1)!] === who).toBe(ring.length <= TRIES);
+        const other = search(names, who, 'blind', rnd);
+        expect(new Set(other).size).toBe(other.length);
+        if (names[other.at(-1)!] === who) blind++;
+      }
+    }
+    expect(Math.abs(blind / 2000 - 0.5)).toBeLessThan(0.05);
+  });
+  it('stands the boxes in rings without one on top of another', () => {
+    const rnd = random(31);
+    const whole = [Array.from({ length: PEOPLE }, (_, i) => i)];
+    for (const [w, h] of [[326, 326], [1180, 295]] as const) for (const list of [whole, ...Array.from({ length: 12 }, () => rings(fill(rnd)))]) {
+      const { size, at } = circles(list, w, h);
+      expect(size).toBeGreaterThan(w > 400 ? 5 : 6);
+      for (let a = 0; a < PEOPLE; a++) {
+        expect(at[a]![0] >= size / 2 && at[a]![0] <= w - size / 2 && at[a]![1] >= size / 2 && at[a]![1] <= h - size / 2).toBe(true);
+        for (let b = a + 1; b < PEOPLE; b++) expect(Math.hypot(at[a]![0] - at[b]![0], at[a]![1] - at[b]![1])).toBeGreaterThan(size * 1.05);
+      }
+    }
+  });
+});
+
+describe('アリ', () => {
+  const walk = (a: Ant, most: number) => {
+    while (a.road === null && a.steps < most && a.step());
+    return a.road;
+  };
+  it('begins its road about ten thousand steps in, on clean paper', () => {
+    const road = walk(new Ant(), 20000)!;
+    expect(road).toBeGreaterThan(9900);
+    expect(road).toBeLessThan(10100);
+  });
+  it('finds a road on littered paper too', () => {
+    for (let s = 1; s <= 8; s++) {
+      const [a, rnd] = [new Ant(), random(s)];
+      for (let i = 0; i < 260; i++) a.set(512 + Math.floor((rnd() - 0.5) * 44), 512 + Math.floor((rnd() - 0.5) * 30));
+      expect(walk(a, 150000), String(s)).not.toBeNull();
+    }
+  });
+  it('knows every colour its laws can make', () => {
+    for (const { id } of LAWS) {
+      const a = new Ant(id, 256);
+      for (let i = 0; i < 20000; i++) a.step();
+      expect(Math.max(...a.cells)).toBeLessThan(id.length);
+      expect(id).toMatch(/^[RL]+$/);
+    }
   });
 });

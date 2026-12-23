@@ -1,3 +1,5 @@
+import { ROUND, holeSpans, lead, pickLead, voices, whistleHz } from './oto.ts';
+
 /** The flat tricks, drawn on a 1000 × 750 sheet. `k` is the knob (0 fools, 1 tells), `t` seconds. */
 export const SHEET = { w: 1000, h: 750 };
 type C = CanvasRenderingContext2D;
@@ -399,4 +401,136 @@ const rouka: Draw = (c, k) => {
     c.globalAlpha = 1;
   }
 };
-export const DRAW: Record<string, Draw> = { tama, kage, ashi, mawaru, kabe, uzu, ugoku, kieru, tooku, rouka };
+/** An escalator that never arrives; behind it, the nine voices as they really go. */
+const agari: Draw = (c, k, t) => {
+  const e = ease(k);
+  if (k < 0.05) pickLead(t);
+  fill(c, '#1f6f78');
+  // The wall goes down past us: one floor every 5.5 seconds
+  const floor = 300;
+  const down = (t / 5.5) * floor;
+  const first = Math.floor(down / floor);
+  for (let f = first - 1; f < first + 4; f++) {
+    const y = 610 - (f * floor - down);
+    c.fillStyle = '#185a62';
+    c.fillRect(0, y, W, 26);
+    for (const x of [70, 330, 590, 850]) {
+      c.fillStyle = (f * 7 + x) % 3 ? '#f6d9a8' : '#174f56';
+      c.beginPath();
+      c.roundRect(x, y - 190, 120, 130, 10);
+      c.fill();
+    }
+    c.fillStyle = '#ffffff';
+    c.font = `800 46px ${FONT}`;
+    c.textAlign = 'left';
+    c.textBaseline = 'middle';
+    c.fillText(`${f + 31}階`, 208, y - 214);
+  }
+  // The stairs and the cat stay with us
+  c.fillStyle = '#0e3a40';
+  c.beginPath();
+  c.moveTo(0, H);
+  c.lineTo(0, 706);
+  for (let i = 0; i < 10; i++) {
+    c.lineTo(i * 110 + 50, 706 - i * 62);
+    c.lineTo(i * 110 + 50, 706 - (i + 1) * 62);
+  }
+  c.lineTo(W, 706 - 10 * 62);
+  c.lineTo(W, H);
+  c.closePath();
+  c.fill();
+  c.strokeStyle = '#ffe500';
+  c.lineWidth = 10;
+  c.lineCap = 'butt';
+  for (let i = 0; i < 10; i++) {
+    c.beginPath();
+    c.moveTo(i * 110 + 48, 706 - (i + 1) * 62 + 5);
+    c.lineTo(i * 110 + 162, 706 - (i + 1) * 62 + 5);
+    c.stroke();
+  }
+  cat(c, 550, 706 - 5 * 62, 1.25, '#f4f1ea');
+  if (e <= 0) return;
+  c.globalAlpha = Math.min(1, e * 1.4);
+  fill(c, '#0f1014');
+  c.fillStyle = '#5d6470';
+  c.font = `700 26px ${FONT}`;
+  c.textAlign = 'left';
+  c.textBaseline = 'middle';
+  c.fillText('高い音', 40, 60);
+  c.fillText('低い音', 40, 690);
+  voices(t).forEach((v, i) => {
+    const y = 690 - v.height * 630;
+    const left = i === lead.is;
+    c.globalAlpha = Math.min(1, e * 1.4) * (0.10 + 0.90 * v.loud) * (left ? 1 : 1 - 0.72 * e);
+    c.fillStyle = left ? '#ffe500' : '#e9eaee';
+    const wide = 90 + 560 * v.loud;
+    c.beginPath();
+    c.roundRect(560 - wide / 2, y - 13, wide, 26, 13);
+    c.fill();
+  });
+  c.globalAlpha = 1;
+};
+/** The whistle as a line, the hiss as posts in front of it. The eye joins the line just as the ear does. */
+const kuchibue: Draw = (c, k, t) => {
+  fill(c, '#bfe3ee');
+  const [left, wide] = [50, W - 100];
+  const at = (u: number): [number, number] => [left + u * wide, 375 - 460 * Math.log2(whistleHz(u * ROUND) / 1080)];
+  const holes = holeSpans();
+  const silent = (u: number) => holes.some(([a, b]) => (u >= a && u < b) || u + 1 < b);
+  c.strokeStyle = '#0f1014';
+  c.lineWidth = 22;
+  c.lineCap = 'butt';
+  c.lineJoin = 'round';
+  c.beginPath();
+  let on = false;
+  for (let i = 0; i <= 600; i++) {
+    const u = i / 600;
+    if (silent(u)) {
+      on = false;
+      continue;
+    }
+    const p = at(u);
+    if (on) c.lineTo(...p);
+    else c.moveTo(...p);
+    on = true;
+  }
+  c.stroke();
+  c.globalAlpha = 1 - ease(k);
+  for (const [a, b] of [...holes, [0, holes.at(-1)![1] - 1] as const]) {
+    const x0 = left + Math.max(0, a) * wide - 9;
+    const x1 = left + Math.min(1, b) * wide + 9;
+    c.fillStyle = '#d9483b';
+    c.beginPath();
+    c.roundRect(x0, 60, x1 - x0, H - 120, 10);
+    c.fill();
+  }
+  c.globalAlpha = 1;
+  // The bird that whistles
+  const u = (t % ROUND) / ROUND;
+  const [x, y] = at(u);
+  const open = !silent(u) || k < 0.5;
+  c.fillStyle = '#ffffff';
+  c.beginPath();
+  c.arc(x, y - 6, 34, 0, 7);
+  c.fill();
+  c.beginPath();
+  c.moveTo(x - 26, y - 14);
+  c.lineTo(x - 66, y - 34);
+  c.lineTo(x - 26, y + 14);
+  c.fill();
+  c.fillStyle = '#ee7a2f';
+  c.beginPath();
+  c.moveTo(x + 28, y - 16);
+  c.lineTo(x + 58, y - (open ? 18 : 6));
+  c.lineTo(x + 30, y - 4);
+  if (open) {
+    c.lineTo(x + 54, y + 6);
+    c.lineTo(x + 28, y + 6);
+  }
+  c.fill();
+  c.fillStyle = '#0f1014';
+  c.beginPath();
+  c.arc(x + 11, y - 16, 5.5, 0, 7);
+  c.fill();
+};
+export const DRAW: Record<string, Draw> = { tama, kage, ashi, mawaru, kabe, uzu, ugoku, kieru, tooku, rouka, agari, kuchibue };

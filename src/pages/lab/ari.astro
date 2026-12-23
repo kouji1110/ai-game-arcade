@@ -1,0 +1,186 @@
+---
+import LabPage from '../../components/LabPage.astro';
+import { LAWS } from '../../lib/lab/ant';
+---
+
+<LabPage slug="ari">
+  <section class="lab-stage" data-ari>
+    <canvas class="ar-paper" data-canvas role="img" aria-label="方眼紙の上を歩くアリと、アリがぬったマス"></canvas>
+    <div data-result></div>
+    <p class="lab-big"><b data-steps>0</b><span>歩</span></p>
+    <p class="lab-say" role="status" data-say>白いマスでは右へ曲がって、黒くぬる。黒いマスでは左へ曲がって、白くもどす。</p>
+    <div class="lab-row">
+      <button type="button" class="btn btn-hi" data-go>歩かせる</button>
+      <button type="button" class="btn" data-mess>先に、紙を散らかしてから</button>
+    </div>
+    <div class="lab-knob"><span id="ar-law">きまりを変える</span>
+      <div class="lab-seg" role="group" aria-labelledby="ar-law" data-law>
+        {LAWS.map((l, i) => <button type="button" value={l.id} aria-pressed={i === 0 ? 'true' : 'false'}>{l.name}</button>)}
+      </div>
+      <p class="lab-note" data-note>{LAWS[0]!.note}</p>
+    </div>
+  </section>
+
+  <Fragment slot="why">
+    <p>じつは、だれにも分かっていません。</p>
+    <p>アリのすることは、曲がる向きも、ぬる色も、1歩ごとに全部決まっています。でたらめな所は、1つもありません。それなのに、はじめの1万歩ほどは、規則が見えません。そのあと、とつぜん、104歩で同じことをくり返しながら、ななめに進みはじめます。</p>
+    <p>紙を先に散らかしておいても、いつかは道ができます。いままで試された紙では、いつも、そうなりました。でも「かならずそうなる」ことは、まだだれも証明できていません。どこまでも行きつづけて、同じ所にとどまらないことだけが、証明されています。</p>
+    <p>1986年に、クリストファー・ラングトンが考えたアリです。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { Ant, LAWS } from '../../lib/lab/ant';
+  import { fresh } from '../../lib/lab/rng';
+  import { choose, done, loop, onLook, reduced, tones } from '../../scripts/lab/kit';
+
+  onPage('lab-ant', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-ari]');
+    if (!root) return;
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-canvas]')!;
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const rnd = fresh();
+    const pad = document.createElement('canvas');
+    let ant = new Ant();
+    let walking = false;
+    let owed = 0;
+    let told = false;
+    let view = { x: 0, y: 0, w: 40 };
+    const first = q('[data-say]').textContent!;
+    const rgb = (text: string) => {
+      const c = document.createElement('canvas').getContext('2d')!;
+      c.fillStyle = text;
+      const hex = c.fillStyle as string;
+      return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    };
+    const draw = () => {
+      const r = Math.min(2, window.devicePixelRatio || 1);
+      const [w, h] = [Math.round(canvas.clientWidth * r), Math.round(canvas.clientHeight * r)];
+      if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
+      const c = canvas.getContext('2d')!;
+      const t = tones(canvas);
+      // The paper is always just large enough for everything the ant has touched.
+      const b = ant.box;
+      const want = Math.max(b.x1 - b.x0 + 9, (b.y1 - b.y0 + 9) * (w / h), 26);
+      view.w = Math.max(view.w, want) === view.w && view.w - want < 60 ? view.w : want;
+      const cell = w / view.w;
+      const [cx, cy] = [(b.x0 + b.x1 + 1) / 2, (b.y0 + b.y1 + 1) / 2];
+      const [x0, y0] = [Math.max(0, Math.floor(cx - view.w / 2)), Math.max(0, Math.floor(cy - h / cell / 2))];
+      const [nx, ny] = [Math.min(ant.size - x0, Math.ceil(view.w) + 2), Math.min(ant.size - y0, Math.ceil(h / cell) + 2)];
+      if (pad.width !== nx || pad.height !== ny) Object.assign(pad, { width: nx, height: ny });
+      const p = pad.getContext('2d')!;
+      const image = p.createImageData(nx, ny);
+      const n = ant.law.length;
+      // From the paper to the ink; the last colour of a many-coloured ant is the highlighter.
+      const [from, to, hi] = [rgb(t.bg), rgb(t.text), rgb(t.hi)];
+      const shades = Array.from({ length: n }, (_, i) => (n > 2 && i === n - 1 ? hi : from.map((v, k) => Math.round(v + ((to[k]! - v) * i) / Math.max(1, n > 2 ? n - 2 : 1)))));
+      for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
+        const s = shades[ant.cells[(y + y0) * ant.size + x + x0]!]!;
+        const k = (y * nx + x) * 4;
+        image.data[k] = s[0]!;
+        image.data[k + 1] = s[1]!;
+        image.data[k + 2] = s[2]!;
+        image.data[k + 3] = 255;
+      }
+      p.putImageData(image, 0, 0);
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.fillStyle = t.bg;
+      c.fillRect(0, 0, w, h);
+      c.imageSmoothingEnabled = false;
+      const [ox, oy] = [(x0 - (cx - view.w / 2)) * cell, (y0 - (cy - h / cell / 2)) * cell];
+      c.drawImage(pad, ox, oy, nx * cell, ny * cell);
+      if (cell > 9) {
+        c.strokeStyle = t.line;
+        c.lineWidth = 1;
+        c.beginPath();
+        for (let i = 0; i <= nx; i++) c.moveTo(ox + i * cell, 0), c.lineTo(ox + i * cell, h);
+        for (let i = 0; i <= ny; i++) c.moveTo(0, oy + i * cell), c.lineTo(w, oy + i * cell);
+        c.stroke();
+      }
+      // The ant, never too small to see
+      const s = Math.max(cell, 9 * r);
+      c.save();
+      c.translate(ox + (ant.x - x0 + 0.5) * cell, oy + (ant.y - y0 + 0.5) * cell);
+      c.rotate((ant.way * Math.PI) / 2);
+      for (const [fill, grow] of [[t.text, 1.3], [t.hi, 1]] as const) {
+        c.fillStyle = fill;
+        c.beginPath();
+        c.moveTo(0, -0.62 * s * grow);
+        c.lineTo(0.46 * s * grow, 0.48 * s * grow);
+        c.lineTo(-0.46 * s * grow, 0.48 * s * grow);
+        c.fill();
+      }
+      c.restore();
+      q('[data-steps]').textContent = ant.steps.toLocaleString('ja-JP');
+    };
+    /** Slow enough to follow at first, then faster and faster. */
+    const pace = () => (ant.steps < 24 ? 4 : ant.steps < 90 ? 16 : ant.steps < 400 ? 90 : ant.steps < 1500 ? 500 : ant.law === 'RL' ? 2300 : 9000);
+    const run = loop(signal, (dt) => {
+      if (!walking) return false;
+      owed += dt * pace();
+      let ok = true;
+      while (owed >= 1 && ok) {
+        owed--;
+        ok = ant.step();
+      }
+      draw();
+      if (ant.law === 'RL') {
+        if (ant.road !== null && !told) {
+          told = true;
+          q('[data-say]').textContent = `道ができました。${ant.road.toLocaleString('ja-JP')}歩目のあたりから、104歩ごとに同じことをくり返しています。`;
+          done(root);
+        } else if (!told && ant.steps > 700) q('[data-say]').textContent = '規則は、見えますか？';
+      }
+      // A long road says no more than a short one
+      if (!ok || (ant.road !== null && ant.steps > ant.road + 9000) || ant.steps > 600000) {
+        walking = false;
+        q('[data-go]').textContent = 'もう一度、白い紙から';
+        return false;
+      }
+    });
+    const start = () => {
+      walking = true;
+      owed = 0;
+      q('[data-go]').textContent = 'とめる';
+      run.start();
+    };
+    const clean = (law = ant.law) => {
+      ant = new Ant(law);
+      view = { x: 0, y: 0, w: 40 };
+      told = false;
+      walking = false;
+      q('[data-go]').textContent = '歩かせる';
+      q('[data-say]').textContent = law === 'RL' ? first : 'どんな形に育つか、見ていてください。';
+      draw();
+    };
+    const over = () => ant.steps > 0 && !walking && (ant.road !== null || ant.steps > 600000);
+    q('[data-go]').addEventListener('click', () => {
+      if (walking) {
+        walking = false;
+        q('[data-go]').textContent = 'つづける';
+        return;
+      }
+      if (over()) clean();
+      canvas.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+      start();
+    });
+    q('[data-mess]').addEventListener('click', () => {
+      clean('RL');
+      root.querySelectorAll<HTMLButtonElement>('[data-law] button').forEach((b) => b.setAttribute('aria-pressed', String(b.value === 'RL')));
+      q('[data-note]').textContent = LAWS[0]!.note;
+      const mid = ant.size >> 1;
+      for (let i = 0; i < 260; i++) ant.set(mid + Math.floor((rnd() - 0.5) * 44), mid + Math.floor((rnd() - 0.5) * 30));
+      q('[data-say]').textContent = '紙を散らかしました。これでも、道はできるでしょうか。';
+      canvas.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+      start();
+    });
+    choose(q('[data-law]'), (id) => {
+      clean(id);
+      q('[data-note]').textContent = LAWS.find((l) => l.id === id)!.note;
+      canvas.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+      start();
+    });
+    onLook(canvas, signal, draw);
+  });
+</script>

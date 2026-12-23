@@ -87,8 +87,11 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'art:danchi-monohoshi', min: 3, feel: 'touch', say: { hitori: '「次の日」へ送ると、洗濯物から三十軒の暮らしが見えてきます。' } },
   { ref: 'art:asa-no-mizu', min: 2, feel: 'watch', say: { hitori: 'ざらざらの画面が、待つほど写真のようになっていきます。', futari: '「写真？」と聞いてから、作りかたを教えます。' } },
   { ref: 'art:ameagari-nijuniji', min: 2, feel: 'watch', say: { hitori: '雨あがりの通りが、ゆっくり見えてきます。', futari: '看板の店から、1軒ずつ入りたい店をえらびます。' } },
+  { ref: 'art:yama-no-asa', min: 3, feel: 'watch', say: { hitori: '山の上だけに朝日が当たるところを、待って見ます。', futari: '番号を変えて、登りたい山を1つずつえらびます。' } },
   // ---- 実験室
   { ref: 'page:lab/monty-hall', min: 5, feel: 'think', say: { hitori: '替えるか、替えないか。1000人でやって確かめます。', futari: '1人は「替える」、1人は「替えない」で勝負します。', minna: '先に全員で予想を言ってから、ボタンを押します。' } },
+  { ref: 'page:lab/hako', min: 5, feel: 'think', say: { hitori: '作戦を1つ考えてから、答えを見ます。', futari: '答えを見る前に、2人で作戦会議をします。', minna: '先に全員で作戦を1つ決めてから、動かします。' } },
+  { ref: 'page:lab/ari', min: 4, feel: 'watch', say: { hitori: 'アリが何か始めるまで、気長に見ています。', kodomo: '紙を散らかして、アリに片づけさせてみます。' } },
   { ref: 'page:lab/life', min: 4, feel: 'watch', say: { hitori: '自分の名前を放して、くずれていくのを見ます。', kodomo: 'お子さんの名前を入れると、字が動きだします。' } },
   { ref: 'page:damashie', min: 5, feel: 'watch', say: { hitori: 'まずだまされて、それから「たね」を右へ。', kodomo: '「何色ある？」と聞いてから、線を消してみせます。', futari: '見えたとおりに言いあいます。ちがっていても、けんかしないこと。', minna: '全員が答えてから、たねを見せます。' } },
   { ref: 'page:zukan/umi', min: 6, feel: 'watch', say: { hitori: 'ページを下へ送るだけで、5,000mまでもぐります。', kodomo: 'いま何メートル？と聞きながら、下へ送ります。', futari: '1人が送って、1人が「止めて」と言います。' } },

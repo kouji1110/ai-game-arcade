@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BALL, DARK, DRAW } from '../src/lib/damashie/draw';
 import { TRICKS, damashiePath, trickOf } from '../src/lib/damashie/list';
+import { HOLES, LOUD, OCTAVE, ROUND, holeAt, lead, pickLead, voices, whistle } from '../src/lib/damashie/oto';
 import { SOLIDS } from '../src/lib/damashie/solid';
 
 /** A canvas that only remembers which colours it was asked to fill, and where. */
@@ -49,5 +50,35 @@ describe('だまし絵', () => {
     }
     expect(at['#ffe500']!.length).toBeGreaterThan(50);
     expect(at['#ffe500']).toEqual(at['#10107a']);
+  });
+  it('climbs for ever and is, after one octave, the sound it was', () => {
+    const set = (t: number) => voices(t).map((v) => `${v.hz.toFixed(2)} ${v.loud.toFixed(5)}`).toSorted();
+    for (const t of [0, 1.3, 4]) expect(set(t + OCTAVE)).toEqual(set(t));
+    // Every voice only ever goes up, but for the one that leaves at the top, where it cannot be heard.
+    const [a, b] = [voices(2), voices(2.05)];
+    a.forEach((v, i) => expect(b[i]!.hz > v.hz || (v.loud < 1e-4 && b[i]!.loud < 1e-4)).toBe(true));
+    pickLead(3);
+    expect(Math.abs(voices(3)[lead.is]!.height - 0.5)).toBeLessThan(0.06);
+  });
+  it('really stops the whistle in every hole, and hisses only there', () => {
+    const rate = 8000;
+    let n = 7;
+    const { tone, hiss } = whistle(rate, () => (n = (n * 16807) % 2147483647) / 2147483647);
+    expect(tone).toHaveLength(Math.round(ROUND * rate));
+    let loud = 0;
+    tone.forEach((v, i) => {
+      if (holeAt(i / rate)) expect(Math.abs(v)).toBe(0);
+      else expect(hiss[i]).toBe(0);
+      loud = Math.max(loud, Math.abs(v));
+      expect(Math.abs(hiss[i]!) * LOUD.hiss).toBeLessThan(1.2);
+    });
+    expect(loud).toBeGreaterThan(0.95);
+    expect(HOLES).toHaveLength(7);
+    const power = (list: Float32Array, on: boolean) => {
+      const part = [...list].filter((_, i) => holeAt(i / rate) === on);
+      return part.reduce((s, v) => s + v * v, 0) / part.length;
+    };
+    // Loud enough to hide a whistle, or the ear would not fill it in: more than the whistle itself.
+    expect(power(hiss, true) * LOUD.hiss ** 2).toBeGreaterThan(power(tone, false) * LOUD.tone ** 2 * 7);
   });
 });

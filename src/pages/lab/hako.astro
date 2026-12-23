@@ -1,0 +1,253 @@
+---
+import LabPage from '../../components/LabPage.astro';
+---
+
+<LabPage slug="hako">
+  <section class="lab-stage" data-hako>
+    <div class="lab-knob"><span id="hk-way">さがしかた</span>
+      <div class="lab-seg" role="group" aria-labelledby="hk-way" data-way>
+        <button type="button" value="blind" aria-pressed="false">でたらめに50箱</button>
+        <button type="button" value="follow" aria-pressed="true">番号をたどる</button>
+      </div>
+      <p class="lab-note" data-note></p>
+    </div>
+    <canvas class="hk-boxes" data-canvas role="img" aria-label="100の箱。いまの人が開けた箱と、その順番の線"></canvas>
+    <p class="lab-say" role="status" data-say>100人に、1番から100番までの番号があります。箱の中には、番号の札が1枚ずつ。</p>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-one>100人、順番にさがす</button><button type="button" class="btn" data-many>これを1000回</button></div>
+    <h2 data-many-name hidden>1000回やった結果</h2>
+    <canvas class="hk-hist" data-hist role="img" aria-label="見つけられた人数ごとの、回数のグラフ" hidden></canvas>
+    <div data-result></div>
+  </section>
+
+  <Fragment slot="why">
+    <p>箱の中の番号をたどっていくと、かならず、どこかでぐるりと元の箱に戻ります。100の箱は、いくつかの「輪」に分かれているのです。自分の番号の箱から始めれば、自分の札は、その輪のいちばんさいごにあります。</p>
+    <p>だから、いちばん長い輪が50箱までなら、100人全員が見つけます。51箱より長い輪があると、その輪の人は、全員そろって失敗します。長い輪ができない見こみが、およそ31%です。</p>
+    <p>1人ずつの見こみは、どちらのやりかたでも、ちょうど半分。何も良くなっていません。変わったのは、当たりと外れの「ならびかた」です。外れるときは、大勢がいっしょに外れる。そのかわり、だれも外れない回が、ちゃんとできます。</p>
+    <p>でたらめに開けると、100人とも当たる見こみは、コインを100回投げて全部おもてになるのと同じ。1兆回やっても、まず1回も起きません。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { PEOPLE, TRIES, chance, circles, fill, rings, search, type Way } from '../../lib/lab/boxes';
+  import { fresh } from '../../lib/lab/rng';
+  import { choose, done, font, hiLine, loop, onLook, pen, reduced } from '../../scripts/lab/kit';
+
+  onPage('lab-boxes', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-hako]');
+    if (!root) return;
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-canvas]')!;
+    const hist = root.querySelector<HTMLCanvasElement>('[data-hist]')!;
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const rnd = fresh();
+    const NOTES: Record<Way, string> = {
+      blind: '1人ずつ部屋に入って、すきな箱を50まで開けます。',
+      follow: 'まず、自分の番号の箱を開ける。入っていた番号の箱を、つぎに開ける。それをくり返します。',
+    };
+    let way: Way = 'follow';
+    let names = fill(rnd);
+    let paths: number[][] = [];
+    let now = 0;
+    let shown = 0;
+    let over = false;
+    const found = (p: number[], who: number) => names[p[p.length - 1]!] === who;
+    /** 0: the boxes stand in rows; 1: they have moved into the rings they always belonged to. */
+    let melt = 0;
+    let round: { key: string; size: number; at: [number, number][] } | null = null;
+    const draw = () => {
+      const { c, w, h, t } = pen(canvas);
+      const cols = w < 560 ? 10 : 20;
+      const rows = PEOPLE / cols;
+      const cell = Math.min(w / cols, h / rows);
+      const [ox, oy] = [(w - cell * cols) / 2, (h - cell * rows) / 2];
+      const path = paths[now]?.slice(0, shown) ?? [];
+      const open = new Set(path);
+      const won = !over && path.length > 0 && names[path[path.length - 1]!] === now;
+      const all = over && way === 'follow' ? rings(names) : [];
+      const key = `${w}x${h}:${names.join()}`;
+      if (all.length && round?.key !== key) round = { key, ...circles(all, w, h) };
+      const e = all.length ? melt * melt * (3 - 2 * melt) : 0;
+      const at = (b: number): [number, number] => {
+        const [x, y] = [ox + ((b % cols) + 0.5) * cell, oy + (Math.floor(b / cols) + 0.5) * cell];
+        const to = e && round ? round.at[b]! : [x, y];
+        return [x + (to[0]! - x) * e, y + (to[1]! - y) * e];
+      };
+      const size = cell * 0.8 + (e && round ? round.size - cell * 0.8 : 0) * e;
+      const good = new Set(all.filter((r) => r.length <= TRIES).flat());
+      const lost = over && way === 'blind' ? new Set(paths.flatMap((p, who) => (found(p, who) ? [] : [who]))) : null;
+      const kind = (b: number): 'hit' | 'open' | 'shut' => {
+        if (all.length) return good.has(b) ? 'hit' : 'open';
+        if (lost) return lost.has(b) ? 'open' : 'hit';
+        return won && b === path[path.length - 1] ? 'hit' : open.has(b) ? 'open' : 'shut';
+      };
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.lineJoin = 'round';
+      if (e) {
+        c.strokeStyle = t.muted;
+        c.lineWidth = 2;
+        c.globalAlpha = e;
+        for (const r of all) if (r.length > 1) {
+          c.beginPath();
+          r.forEach((b, i) => (i ? c.lineTo(...at(b)) : c.moveTo(...at(b))));
+          c.closePath();
+          c.stroke();
+        }
+        c.globalAlpha = 1;
+      }
+      for (let b = 0; b < PEOPLE; b++) {
+        const [x, y] = at(b);
+        const k = kind(b);
+        c.fillStyle = k === 'hit' ? t.hi : k === 'open' ? t.text : t.soft;
+        c.beginPath();
+        c.roundRect(x - size / 2, y - size / 2, size, size, size * 0.2);
+        c.fill();
+        if (k === 'hit') {
+          c.lineWidth = Math.min(2, size * 0.12);
+          c.strokeStyle = t.text;
+          c.stroke();
+        }
+      }
+      if (!over && path.length > 1 && way === 'follow') hiLine(c, t, 2.5, () => path.forEach((b, i) => (i ? c.lineTo(...at(b)) : c.moveTo(...at(b)))));
+      if (size < 17) return;
+      c.font = font(Math.max(11, Math.min(15, size * 0.45)));
+      for (let b = 0; b < PEOPLE; b++) {
+        const [x, y] = at(b);
+        const k = kind(b);
+        // The number stands on its own box, above the lines
+        c.fillStyle = k === 'hit' ? t.hi : k === 'open' ? t.text : t.soft;
+        const wide = Math.min(size - 4, c.measureText(String(b + 1)).width + 6);
+        if (!over) c.fillRect(x - wide / 2, y - 8, wide, 16);
+        c.fillStyle = k === 'hit' ? t.onHi : k === 'open' ? t.bg : t.muted;
+        c.fillText(String(b + 1), x, y + 0.5);
+      }
+    };
+    const ending = () => {
+      const good = paths.filter(found).length;
+      const longest = rings(names)[0]!.length;
+      q('[data-say]').textContent =
+        way === 'blind'
+          ? `見つけたのは、100人のうち${good}人。${good === PEOPLE ? '全員です！' : 'だれか1人でも見つけられなければ、負けです。'}`
+          : good === PEOPLE
+            ? `100人、全員が見つけました。番号のとおりに並べると、箱は${rings(names).length}つの輪になります。いちばん長い輪でも${longest}箱。50箱で足りました。`
+            : `見つけたのは${good}人。番号のとおりに並べると、箱は輪になります。いちばん長い輪が${longest}箱あって、その輪の${longest}人が、全員失敗しました。`;
+    };
+    let wait = 0;
+    const walk = loop(signal, (dt) => {
+      wait += dt;
+      // The first three people box by box, the rest in a rush.
+      const each = reduced() ? 0.001 : now < 1 ? 0.09 : now < 4 ? 0.035 : 0.0012;
+      while (wait > each && !over) {
+        wait -= each;
+        if (shown < paths[now]!.length) shown++;
+        else if (now < PEOPLE - 1) {
+          if (now < 3) wait = -0.55;
+          now++;
+          shown = now < 4 ? 1 : paths[now]!.length;
+          if (now >= 4) wait -= 0.028;
+        } else over = true;
+      }
+      if (over && melt < 1) melt = reduced() ? 1 : Math.min(1, melt + dt / 1.6);
+      draw();
+      if (!over) {
+        const good = paths.slice(0, now + (shown === paths[now]!.length ? 1 : 0)).filter(found).length;
+        q('[data-say]').textContent = `${now + 1}番の人　${shown}箱目${shown === paths[now]!.length ? (found(paths[now]!, now) ? '……あった！' : '……見つからない') : ''}　（見つけた人 ${good}人）`;
+        return true;
+      }
+      ending();
+      return way === 'follow' && melt < 1;
+    });
+    q('[data-one]').addEventListener('click', () => {
+      pour.stop();
+      names = fill(rnd);
+      paths = names.map((_, who) => search(names, who, way, rnd));
+      [now, shown, wait, over, melt] = [0, 1, 0, false, 0];
+      walk.start();
+      canvas.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+    });
+
+    // ---- a thousand times, both ways
+    const GAMES = 1000;
+    let scores: Record<Way, number[]> = { blind: [], follow: [] };
+    let upto = 0;
+    const drawHist = () => {
+      if (hist.hidden) return;
+      const { c, w, h, t } = pen(hist);
+      const half = (h - 10) / 2;
+      const count = (k: Way) => {
+        const bins = new Array<number>(PEOPLE + 1).fill(0);
+        for (const s of scores[k].slice(0, upto)) bins[s]!++;
+        return bins;
+      };
+      // One scale for both, so that the bars can be compared
+      const both = { blind: count('blind'), follow: count('follow') };
+      const high = Math.max(20, ...both.blind, ...both.follow);
+      (['blind', 'follow'] as const).forEach((k, side) => {
+        const top = side * half + 24;
+        const low = (side + 1) * half - 20;
+        const bins = both[k];
+        const bw = (w - 8) / (PEOPLE + 1);
+        c.fillStyle = t.line;
+        c.fillRect(0, low, w, 1);
+        for (let n = 0; n <= PEOPLE; n++) if (bins[n]) {
+          const tall = (bins[n]! / high) * (low - top);
+          const win = n === PEOPLE;
+          c.fillStyle = win ? t.hi : t.muted;
+          c.fillRect(n * bw + (win ? -3 : 0.5), low - tall, win ? bw + 6 : Math.max(1.5, bw - 1), tall);
+          if (win) {
+            c.strokeStyle = t.text;
+            c.lineWidth = 2;
+            c.strokeRect(n * bw - 3, low - tall, bw + 6, tall);
+          }
+        }
+        c.font = font(14);
+        c.fillStyle = t.text;
+        c.textAlign = 'left';
+        c.textBaseline = 'alphabetic';
+        c.fillText(`${k === 'blind' ? 'でたらめ' : '番号をたどる'}：全員が見つけたのは ${bins[PEOPLE]}回`, 0, top - 8);
+        c.font = font(12, false);
+        c.fillStyle = t.muted;
+        for (const [n, a] of [[0, 'left'], [50, 'center'], [100, 'right']] as const) {
+          c.textAlign = a;
+          c.fillText(`${n}人`, n === 100 ? w : n * bw, low + 15);
+        }
+      });
+    };
+    const pour = loop(signal, (dt) => {
+      upto = Math.min(GAMES, upto + Math.max(1, Math.round((dt * GAMES) / 3)));
+      drawHist();
+      q('[data-say]').textContent = `${upto}回`;
+      if (upto < GAMES) return true;
+      const wins = scores.follow.filter((s) => s === PEOPLE).length;
+      q('[data-say]').textContent = `番号をたどると、1000回のうち${wins}回、全員が見つけました。計算では${(chance() * 100).toFixed(0)}%です。`;
+      done(root);
+      return false;
+    });
+    q('[data-many]').addEventListener('click', () => {
+      walk.stop();
+      hist.hidden = q('[data-many-name]').hidden = false;
+      scores = { blind: [], follow: [] };
+      for (let i = 0; i < GAMES; i++) {
+        const n = fill(rnd);
+        scores.follow.push(rings(n).reduce((sum, r) => sum + (r.length <= TRIES ? r.length : 0), 0));
+        // Fifty boxes out of a hundred, anywhere: each person has an even chance, whatever the others do.
+        let good = 0;
+        for (let p = 0; p < PEOPLE; p++) if (rnd() < TRIES / PEOPLE) good++;
+        scores.blind.push(good);
+      }
+      upto = 0;
+      pour.start();
+      hist.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+    });
+    choose(q('[data-way]'), (v) => {
+      way = v as Way;
+      walk.stop();
+      [paths, now, shown, over, melt] = [[], 0, 0, false, 0];
+      q('[data-note]').textContent = NOTES[way];
+      draw();
+    });
+    q('[data-note]').textContent = NOTES[way];
+    onLook(canvas, signal, draw);
+    onLook(hist, signal, drawHist);
+  });
+</script>

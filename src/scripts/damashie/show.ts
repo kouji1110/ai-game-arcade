@@ -3,7 +3,7 @@ import { SOLIDS } from '../../lib/damashie/solid';
 import { VERTEX } from '../../lib/zukan/shader';
 
 /** Draws one trick on `canvas`; the returned function sets the knob. `once` stops after the first picture (cards). */
-export function show(canvas: HTMLCanvasElement, slug: string, signal: AbortSignal, moves: boolean): ((knob: number) => void) | null {
+export function show(canvas: HTMLCanvasElement, slug: string, signal: AbortSignal, moves: boolean, clock: () => number | null = () => null): ((knob: number) => void) | null {
   let knob = 0;
   let paint: (seconds: number) => void;
   const solid = SOLIDS[slug];
@@ -51,6 +51,7 @@ export function show(canvas: HTMLCanvasElement, slug: string, signal: AbortSigna
   const tick = (now: number) => {
     t += last ? Math.min(0.1, (now - last) / 1000) : 0;
     last = now;
+    t = clock() ?? t;
     paint(t);
     id = requestAnimationFrame(tick);
   };
