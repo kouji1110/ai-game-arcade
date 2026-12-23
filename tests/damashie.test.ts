@@ -26,6 +26,7 @@ describe('だまし絵', () => {
     for (const t of TRICKS) {
       expect(existsSync(`public/damashie/${t.slug}.jpg`), `${t.slug}: node scripts/damashie-thumbs.mjs`).toBe(true);
       expect(!!t.solid).toBe(t.slug in SOLIDS);
+      if (t.solid) expect(existsSync(`public/damashie/${t.slug}-tane.jpg`), t.slug).toBe(true);
       expect(trickOf(t.slug)).toBe(t);
     }
     expect(damashiePath('/', 'neko')).toBe('/damashie/neko/');

@@ -2153,5 +2153,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 222,
+    "due": 238,
+    "text": "第238回までに、「マニアック図鑑」の第4巻が出る（宇宙・深海・ミクロのどれでもないもの）",
+    "forecast": 55,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

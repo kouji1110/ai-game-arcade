@@ -139,16 +139,11 @@ body:has(.zk) .site-header {
 }
 
 .zk-case canvas {
-  visibility: hidden;
   cursor: grab;
   touch-action: pan-y;
 }
 
-.is-live .zk-case canvas {
-  visibility: visible;
-}
-
-.is-live .zk-case img {
+.zk-case.is-live img {
   visibility: hidden;
 }
 
@@ -402,9 +397,12 @@ main:has(> .zk) {
 
 .zk-vols a {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
+  gap: 6px;
   min-height: 44px;
   padding: 0 18px;
+  line-height: 44px;
+  white-space: nowrap;
   border-radius: var(--r-pill);
   background: var(--surface);
   color: var(--text);
@@ -412,9 +410,88 @@ main:has(> .zk) {
   text-decoration: none;
 }
 
+.zk-vols small {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  opacity: 0.75;
+}
+
+@media (max-width: 420px) {
+  .zk-vols a {
+    flex: 1;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 8px;
+  }
+}
+
 .zk-vols a[aria-current] {
   background: var(--hi);
   color: var(--on-hi);
+}
+
+/* The other volumes, at the end of the first */
+.zk-doors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 72px;
+}
+
+.zk-doors a {
+  position: relative;
+  display: grid;
+  grid-template-columns: 38% minmax(0, 1fr);
+  align-items: center;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.zk-doors img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zk-doors span {
+  display: grid;
+  gap: 4px;
+  padding: 20px 24px;
+}
+
+.zk-doors small {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.zk-doors b {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  line-height: 1.4;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.zk-doors a:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.zk-doors a:hover small {
+  color: inherit;
+}
+
+@media (max-width: 760px) {
+  .zk-doors {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 48px;
+  }
 }
 
 /* ---- 第2巻 深海: scrolling is diving ---- */
@@ -583,5 +660,36 @@ main:has(> .zk) {
 
   .dv-meter {
     top: 64px;
+  }
+}
+
+/* ---- The finished picture, and the button that sets the thing itself turning ---- */
+.zk [hidden] {
+  display: none;
+}
+
+/* On a phone the button and what it did stand right under the picture. */
+@media (max-width: 960px) {
+  .zk .zk-say {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .zk .zk-tools {
+    order: -2;
+    margin-top: -6px;
+  }
+
+  .zk .zk-real {
+    order: -1;
+    min-height: 0;
+    margin: 6px 0 18px;
+    font-size: var(--fs-sm);
+  }
+
+  .zk .zk-say .back {
+    order: 2;
+    margin: 0;
   }
 }

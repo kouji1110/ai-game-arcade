@@ -4,7 +4,8 @@ import { publishedTools } from './tools';
 import { publishedUso } from '../data/uso';
 import { ITEMS } from './zukan/items';
 import { SEA } from './zukan/umi';
+import { MICRO } from './zukan/mikuro';
 
 /** Everything on the site that can be opened and enjoyed by itself. The home page, the log and the about page all say this number, so it is added up in one place. */
 export const countWorks = (n: { games: number; stories: number; mysteries: number; artworks: number }): number =>
-  n.games + n.stories + n.mysteries + n.artworks + publishedUso().length + publishedTools().length + EXPERIMENTS.length + ITEMS.length + SEA.length + TRICKS.length;
+  n.games + n.stories + n.mysteries + n.artworks + publishedUso().length + publishedTools().length + EXPERIMENTS.length + ITEMS.length + SEA.length + MICRO.length + TRICKS.length;

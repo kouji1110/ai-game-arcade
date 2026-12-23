@@ -92,8 +92,28 @@
   visibility: hidden;
 }
 
-.is-live .dm-pic canvas {
+.is-live .dm-pic canvas,
+.dm-pic.is-live canvas {
   visibility: visible;
+}
+
+.dm-pic [hidden] {
+  display: none;
+}
+
+.dm-go {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  z-index: 1;
+  min-height: 48px;
+  translate: -50% 0;
+}
+
+.dm-pic.is-live .dm-go {
+  left: auto;
+  right: 14px;
+  translate: none;
 }
 
 .dm-play {

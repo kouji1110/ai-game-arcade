@@ -21,6 +21,7 @@ const SHOTS = {
   'lab-hako': ['/lab/', '.lq-pic[href$="/hako/"] svg', 0.5, 0.5],
   'lab-ari': ['/lab/', '.lq-pic[href$="/ari/"] svg', 0.5, 0.5],
   damashie: ['/damashie/', '.dm-grid img', 0.5, 0.5],
+  'zukan-mikuro': ['/zukan/mikuro/kumamushi/', '.zk-case img', 0.5, 0.42],
   'zukan-umi': ['/zukan/umi/kushikurage/', '.zk-case img', 0.5, 0.5],
   zukan: ['/zukan/', '.zk-grid img', 0.5, 0.5],
   'lab-life': ['/lab/life/', '[data-canvas]', 0.5, 0.5],

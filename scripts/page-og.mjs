@@ -23,6 +23,7 @@ const all = [
   ...names('src/content/mysteries', '.md').map((s) => `/mysteries/${s}/`),
   '/lab/',
   '/zukan/',
+  '/zukan/mikuro/',
   '/damashie/',
   ...names('src/pages/lab', '.astro').map((s) => `/lab/${s}/`),
   '/machi/',
@@ -226,6 +227,21 @@ for (const path of paths) {
     const shot = await wide.locator('[data-stage]').screenshot();
     await wide.close();
     html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`, '羊も、荷物も乗ってきます。気になる所でおりられます');
+  } else if (path === '/zukan/mikuro/') {
+    // You on a hair, and what stands beside you when you are a tenth of a millimetre tall.
+    const wide = await browser.newPage({ viewport: { width: 1200, height: 484 }, colorScheme: 'light' });
+    await wide.goto(site + path);
+    await wide.addStyleTag({ content: '.site-header,.zmi-meter,.zmi-hair,astro-dev-toolbar{visibility:hidden!important}' });
+    for (const _ of [1, 2, 3]) {
+      await wide.evaluate(() => {
+        const r = document.querySelector('a[href*="/kumamushi/"] .zmi-pic').getBoundingClientRect();
+        scrollBy({ top: r.top + r.height / 2 - 200, behavior: 'instant' });
+      });
+      await wide.waitForTimeout(700);
+    }
+    const shot = await wide.screenshot();
+    await wide.close();
+    html = mapCard({ title: 'マニアック図鑑 ミクロ' }, `data:image/png;base64,${shot.toString('base64')}`, '下へ送ると、小さくなります。足もとは、髪の毛1本');
   } else {
     await phone.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
     const shot = `data:image/png;base64,${(await phone.screenshot()).toString('base64')}`;

@@ -3,7 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { ITEMS, byLight, byTrain, codeOf, round, zukanPath, type Item } from '../../lib/zukan/items';
 import { joinBase } from '../../lib/paths';
-import { pic as small } from '../../lib/pic';
+import SpecimenCase from '../../components/SpecimenCase.astro';
 
 export const getStaticPaths = (() => ITEMS.map((item) => ({ params: { slug: item.slug }, props: { item } }))) satisfies GetStaticPaths;
 interface Props {
@@ -22,10 +22,7 @@ const big = size && Math.max(size.own, size.ref);
 <BaseLayout title={`${item.yomi}（${item.name}）`} description={`${item.pitch} マニアック図鑑 宇宙 ${codeOf(item)}。`} image={pic}>
   <article class="zk band" data-zukan={item.slug} data-turn={item.turn ?? ''}>
     <div class="zk-one">
-      <div class="zk-case">
-        <img {...small(pic, 358, 560)} alt="" width="640" height="640" />
-        <canvas data-canvas role="img" aria-label={`${item.name}の標本`}></canvas>
-      </div>
+      <SpecimenCase picture={`/zukan/${item.slug}.jpg`} label={`${item.name}の標本`} />
       <div class="zk-say">
         <p class="back"><a href={zukanPath(base)}>← カタログ</a></p>
         <p class="zk-code num">{codeOf(item)}</p>
@@ -33,10 +30,11 @@ const big = size && Math.max(size.own, size.ref);
         <p class="zk-name">{item.name}</p>
         <p class="zk-pitch">{item.pitch}</p>
         <div class="zk-tools">
+          <button type="button" class="btn btn-hi" data-go hidden>回して見る</button>
           {item.turn !== null && <button type="button" class="btn btn-quiet" data-real aria-pressed="false">本当の速さで回す</button>}
-          {item.act === 'sound' && <button type="button" class="btn btn-hi" data-sound="716.36" aria-pressed="false">回る音を聞く</button>}
+          {item.act === 'sound' && <button type="button" class="btn btn-quiet" data-sound="716.36" aria-pressed="false">回る音を聞く</button>}
         </div>
-        <p class="zk-real" role="status" data-real-say>横になぞると、まわりから見られます。</p>
+        <p class="zk-real" role="status" data-say></p>
       </div>
     </div>
 
@@ -116,34 +114,42 @@ const big = size && Math.max(size.own, size.ref);
 <script>
   import { onPage } from '../../lib/page-life';
   import { CLIFF, G_MIRANDA, fallTime, fallen } from '../../lib/zukan/items';
-  import { fragment } from '../../lib/zukan/shader';
-  import { viewer } from '../../scripts/zukan/viewer';
+  import { poseOf } from '../../lib/zukan/pose';
+  import { CALM, viewer } from '../../scripts/zukan/viewer';
 
   onPage('zukan', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-zukan]');
-    const canvas = root?.querySelector<HTMLCanvasElement>('[data-canvas]');
-    if (!root || !canvas) return;
+    if (!root) return;
     const slug = root.dataset.zukan!;
-    const say = root.querySelector<HTMLElement>('[data-real-say]')!;
-    const still = () => {
-      root.classList.remove('is-live');
-      root.querySelector('[data-real]')?.remove();
-      say.textContent = 'この端末では回せないので、止まった絵です。';
-    };
-    const view = viewer(canvas, fragment(slug), signal, still, { up: slug === 'hexagon' ? 0 : slug === 'miranda' ? -0.42 : 0.25, flat: slug === 'hexagon' });
-    if (view) root.classList.add('is-live');
-    else still();
-
     const hours = Number(root.dataset.turn);
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : slug === 'pulsar' ? 1.6 : slug === 'haumea' ? 0.45 : 0.16;
-    if (view) view.now.speed = calm;
-    root.querySelector('[data-real]')?.addEventListener('click', (e) => {
-      const b = e.currentTarget as HTMLButtonElement;
-      const on = b.getAttribute('aria-pressed') !== 'true';
-      b.setAttribute('aria-pressed', String(on));
-      if (view) view.now.speed = on ? (Math.PI * 2) / (hours * 3600) : calm;
+    const calm = CALM() ? 0 : slug === 'pulsar' ? 1.6 : slug === 'haumea' ? 0.45 : 0.16;
+    const real = root.querySelector<HTMLButtonElement>('[data-real]');
+    const view = viewer(root, {
+      name: `uchuu:${slug}`,
+      pose: poseOf('uchuu', slug),
+      signal,
+      speed: calm,
+      knob: 1,
+      flows: /^(hd189733b|tres-2b|hexagon)$/.test(slug),
+      load: () => import('../../lib/zukan/shader').then((m) => ({ VERTEX: m.VERTEX, fragment: m.fragment(slug) })),
+      onState: (state) => {
+        if (!real) return;
+        real.hidden = state === 'heavy';
+        if (state === 'live' || state === 'loading') return;
+        // A finished picture has no speed
+        real.setAttribute('aria-pressed', 'false');
+        queueMicrotask(() => {
+          view.now.speed = calm;
+          view.tell(null);
+        });
+      },
+    });
+    real?.addEventListener('click', () => {
+      const on = real.getAttribute('aria-pressed') !== 'true';
+      real.setAttribute('aria-pressed', String(on));
       const wait = hours < 48 ? `${hours.toFixed(hours < 10 ? 1 : 0)}時間` : `${(hours / 24).toFixed(hours < 240 ? 1 : 0)}日`;
-      say.textContent = !on ? '早回しにもどしました。' : slug === 'pulsar' ? 'これが本当の速さです。1秒に716回。画面のほうが、追いつけません。' : `これが本当の速さです。1回まわるのに、${wait}。止まって見えますが、動いています。`;
+      void view.change((now) => (now.speed = on ? (Math.PI * 2) / (hours * 3600) : calm));
+      view.tell(!on ? '早回しにもどしました。' : slug === 'pulsar' ? 'これが本当の速さです。1秒に716回。画面のほうが、追いつけません。' : `これが本当の速さです。1回まわるのに、${wait}。止まって見えますが、動いています。`);
     });
 
     // オウムアムア: how far it has gone since the page was opened

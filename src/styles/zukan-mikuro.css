@@ -1,0 +1,330 @@
+/*
+ * マニアック図鑑 第3巻「ミクロ」 (/zukan/mikuro/): scrolling is getting smaller. The page is the lit plate of a
+ * microscope in both themes (a little dimmer at night). Its colour is the light that is left: script takes red,
+ * green and violet away in turn, and after that nothing on the page has a colour, not even the header.
+ */
+.zmi,
+body:has(.zmi) {
+  --zmi-lamp: 236 240 241;
+}
+
+@media (prefers-color-scheme: dark) {
+  .zmi,
+  body:has(.zmi) {
+    --zmi-lamp: 205 211 213;
+  }
+}
+
+.zmi {
+  --text: #11151a;
+  --muted: #47515a;
+  --surface: rgb(17 21 26 / 0.075);
+  --surface-2: rgb(17 21 26 / 0.14);
+  --line: rgb(17 21 26 / 0.18);
+  --accent: #11151a;
+  --on-accent: #fff;
+  background: var(--zmi-page, rgb(var(--zmi-lamp)));
+}
+
+.zmi.zmi-night {
+  --text: #f1f1f1;
+  --muted: #acacac;
+  --surface: #202020;
+  --surface-2: #343434;
+  --line: #3a3a3a;
+  --accent: #f1f1f1;
+  --on-accent: #101010;
+}
+
+.zmi.zmi-grey {
+  --zmi-page: #101010;
+  --hi: #dadada;
+  --on-hi: #101010;
+}
+
+/* The header stands in the same light as the page. */
+body:has(.zmi) .site-header {
+  background: var(--bg);
+  --bg: var(--zmi-page, rgb(var(--zmi-lamp)));
+  --text: #11151a;
+  --muted: #47515a;
+  --surface: rgb(17 21 26 / 0.09);
+  --surface-2: rgb(17 21 26 / 0.16);
+  --line: rgb(17 21 26 / 0.16);
+  --accent: #11151a;
+  --on-accent: #fff;
+}
+
+body:is(.zmi-night, :has(> * .zmi.zmi-night)) .site-header {
+  --text: #f1f1f1;
+  --muted: #acacac;
+  --surface: #242424;
+  --surface-2: #343434;
+  --line: #2c2c2c;
+  --accent: #f1f1f1;
+  --on-accent: #101010;
+}
+
+body:is(.zmi-grey, :has(> * .zmi.zmi-grey)) .site-header {
+  --bg: #101010;
+  --hi: #dadada;
+  --on-hi: #101010;
+}
+
+/* ---- The way down ---- */
+.zmi-list {
+  position: relative;
+  overflow-x: clip;
+  padding-bottom: 0;
+}
+
+.zmi-meter {
+  position: sticky;
+  top: 74px;
+  z-index: 4;
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  width: max-content;
+  margin: 0;
+  padding: 7px 18px;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+
+.zmi-meter > :first-child {
+  margin-right: 10px;
+}
+
+.zmi-meter .num {
+  font-size: var(--fs-2xl);
+  line-height: 1.25;
+}
+
+.zmi-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zmi-item {
+  padding-top: var(--gap);
+}
+
+.zmi-item a {
+  display: grid;
+  grid-template-columns: minmax(0, 540px) minmax(0, 400px);
+  align-items: center;
+  gap: 28px;
+  width: fit-content;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.zmi-item:nth-child(even of .zmi-item) a {
+  margin-left: 90px;
+}
+
+.zmi-pic {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+}
+
+.zmi-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.zmi-text {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 4px;
+}
+
+.zmi-text b {
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.25;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.zmi .zk-code {
+  justify-self: start;
+  width: max-content;
+  padding: 1px 10px;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-weight: 700;
+}
+
+.zmi-pitch {
+  margin-top: 10px;
+  font-size: var(--fs-lg);
+  line-height: 1.8;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.zmi-item a:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+
+.zmi-unseen {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 0 9px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.zmi-mark {
+  max-width: 34em;
+  padding-top: var(--gap);
+}
+
+.zmi-mark p {
+  margin: 0;
+  line-height: 1.9;
+}
+
+.zmi-mark h2 {
+  width: max-content;
+}
+
+.zmi-mark b {
+  display: block;
+  font-family: var(--display);
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.zmi-mark h2,
+.zmi-end h2 {
+  margin: 0 0 18px;
+  font-size: clamp(2.1rem, 6.4vw, 4.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.zmi-end {
+  position: relative;
+  z-index: 3;
+  padding: 58vh 0 46vh;
+}
+
+.zmi-end p {
+  max-width: 34em;
+  margin: 0 0 24px;
+  line-height: 1.9;
+}
+
+.zmi-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* One sheet over the whole screen: the hair, you, the waves of light. It takes no touch, so the page moves as always. */
+.zmi-hold {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: none;
+  height: 100vh;
+  margin: -100vh calc(50% - 50vw) 0;
+  pointer-events: none;
+}
+
+.is-live > .zmi-hold {
+  display: block;
+}
+
+.zmi-hold canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.zmi-hair {
+  position: absolute;
+  left: max(16px, calc(50% - 620px));
+  top: 100%;
+  margin: 0;
+  line-height: 20px;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.zmi-hair.is-on {
+  color: #fff;
+}
+
+/* ---- One thing ---- */
+.zmi.zmi-day .zk-care,
+.zmi.zmi-grey .zk-care {
+  background: var(--hi);
+}
+
+.zmi .zk-num small {
+  margin-left: 4px;
+  font-size: var(--fs-xl);
+}
+
+@media (max-width: 760px) {
+  .zmi .zk-care {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .zmi-item a {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    width: auto;
+  }
+
+  .zmi-item:nth-child(even of .zmi-item) a {
+    margin-left: 0;
+  }
+
+  .zmi-pic {
+    margin-inline: -8px;
+  }
+
+  /* You stand on the right: no line reaches under you. */
+  .zmi-text,
+  .zmi-mark {
+    padding-right: 58px;
+  }
+
+  .zmi-mark h2 {
+    width: auto;
+    margin-right: -48px;
+    font-size: clamp(1.8rem, 8vw, 2.4rem);
+  }
+
+  .zmi-meter {
+    top: 72px;
+    padding-inline: 14px;
+  }
+
+  .zmi-hair {
+    max-width: calc(100% - 100px);
+    font-size: var(--fs-xs);
+  }
+}

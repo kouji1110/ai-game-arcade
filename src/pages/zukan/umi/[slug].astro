@@ -2,8 +2,10 @@
 import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { SEA, byLift, onHand, pressure, seaCode, seaPath, type Sea } from '../../../lib/zukan/umi';
+import { microPath } from '../../../lib/zukan/mikuro';
 import { joinBase } from '../../../lib/paths';
 import { pic as small } from '../../../lib/pic';
+import SpecimenCase from '../../../components/SpecimenCase.astro';
 
 export const getStaticPaths = (() => SEA.map((item) => ({ params: { slug: item.slug }, props: { item } }))) satisfies GetStaticPaths;
 interface Props {
@@ -20,19 +22,16 @@ const lift = byLift(item.m);
 ---
 
 <BaseLayout title={`${item.yomi}（${item.name}）`} description={`${item.pitch} マニアック図鑑 深海 ${seaCode(item)}。`} image={pic}>
-  <article class="zk zk-deep band" data-sea={item.slug}>
+  <article class="zk zk-deep band" data-sea={item.slug} data-stills={JSON.stringify([small(`/zukan/umi/${item.slug}.jpg`, 390, 640, 960), small(`/zukan/umi/${item.slug}-dark.jpg`, 390, 640, 960)])}>
     <div class="zk-one">
-      <div class="zk-case">
-        <img {...small(pic, 358, 560)} alt="" width="640" height="640" />
-        <canvas data-canvas role="img" aria-label={`${item.name}の標本`}></canvas>
-      </div>
+      <SpecimenCase picture={`/zukan/umi/${item.slug}.jpg`} label={`${item.name}の標本`} />
       <div class="zk-say">
         <p class="back"><a href={seaPath(base)}>← 海面から、もぐりなおす</a></p>
         <p class="zk-code num">{seaCode(item)}　{item.m.toLocaleString('ja-JP')}m</p>
         <h1>{item.yomi}</h1>
         <p class="zk-name">{item.name}</p>
         <p class="zk-pitch">{item.pitch}</p>
-        <div class="zk-tools"><button type="button" class="btn btn-quiet" data-lamp aria-pressed="false">ライトを消す</button></div>
+        <div class="zk-tools"><button type="button" class="btn btn-hi" data-go hidden>回して見る</button><button type="button" class="btn btn-quiet" data-lamp aria-pressed="false">ライトを消す</button></div>
         {
           item.act === 'press' && (
             <label class="zk-press">
@@ -41,7 +40,7 @@ const lift = byLift(item.m);
             </label>
           )
         }
-        <p class="zk-real" role="status" data-say data-dark={item.dark}>横になぞると、まわりから見られます。</p>
+        <p class="zk-real" role="status" data-say data-dark={item.dark}></p>
       </div>
     </div>
 
@@ -76,48 +75,58 @@ const lift = byLift(item.m);
     <p class="zk-drawn">絵について：{item.drawn} 写真は使わず、形を計算してかいています。調べた先：<a href={item.source.url} rel="noopener" target="_blank">{item.source.name}</a></p>
     <nav class="zk-turn" aria-label="上と下の品">
       {up ? <a href={seaPath(base, up.slug)}><small>上へ {up.m.toLocaleString('ja-JP')}m</small>{up.yomi}</a> : <a href={seaPath(base)}><small>0m</small>海面</a>}
-      {down ? <a href={seaPath(base, down.slug)}><small>もっと下へ {down.m.toLocaleString('ja-JP')}m</small>{down.yomi}</a> : <a href={joinBase(base, 'zukan/')}><small>第1巻</small>宇宙へ行く</a>}
+      {down ? <a href={seaPath(base, down.slug)}><small>もっと下へ {down.m.toLocaleString('ja-JP')}m</small>{down.yomi}</a> : <a href={microPath(base)}><small>第3巻</small>小さくなる</a>}
     </nav>
   </article>
 </BaseLayout>
 
 <script>
   import { onPage } from '../../../lib/page-life';
-  import { umiFragment } from '../../../lib/zukan/umi-shader';
-  import { viewer } from '../../../scripts/zukan/viewer';
+  import { poseOf } from '../../../lib/zukan/pose';
+  import { viewer, type Still } from '../../../scripts/zukan/viewer';
 
   onPage('zukan-sea', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-sea]');
-    const canvas = root?.querySelector<HTMLCanvasElement>('[data-canvas]');
-    if (!root || !canvas) return;
+    if (!root) return;
+    const slug = root.dataset.sea!;
     const say = root.querySelector<HTMLElement>('[data-say]')!;
-    const still = () => {
-      root.classList.remove('is-live');
-      root.querySelectorAll('[data-lamp], .zk-press').forEach((e) => e.remove());
-      say.textContent = 'この端末では動かせないので、止まった絵です。';
-    };
-    const view = viewer(canvas, umiFragment(root.dataset.sea!), signal, still, { up: -0.32 });
-    if (!view) return still();
-    root.classList.add('is-live');
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) view.now.speed = 0;
-    const start = say.textContent!;
-    root.querySelector('[data-lamp]')!.addEventListener('click', (e) => {
-      const b = e.currentTarget as HTMLButtonElement;
-      const off = b.getAttribute('aria-pressed') !== 'true';
-      b.setAttribute('aria-pressed', String(off));
-      b.textContent = off ? 'ライトをつける' : 'ライトを消す';
-      view.now.lamp = off ? 0 : 1;
-      say.textContent = off ? say.dataset.dark! : start;
-    });
+    const stills = JSON.parse(root.dataset.stills!) as [Still, Still];
     const press = root.querySelector<HTMLInputElement>('[data-press]');
-    const sink = () => {
-      if (!press) return;
-      const m = Number(press.value);
-      view.now.knob = m / 5000;
+    const cup = () => {
+      const m = Number(press!.value);
       root.querySelector('[data-press-m]')!.textContent = `${m.toLocaleString('ja-JP')}m`;
-      say.textContent = `右のカップは、高さ ${(13.5 - (7 * m) / 5000).toFixed(1)}cm。${m === 5000 ? 'つまみを左へ動かすと、海面へもどります。' : ''}`;
+      view.tell(`右のカップは、高さ ${(13.5 - (7 * m) / 5000).toFixed(1)}cm。${m === 5000 ? 'つまみを左へ動かすと、海面へもどります。' : ''}`);
+      return m / 5000;
     };
-    press?.addEventListener('input', sink);
-    sink();
+    const view = viewer(root, {
+      name: `umi:${slug}`,
+      pose: poseOf('umi', slug),
+      signal,
+      knob: 1,
+      flows: true,
+      load: () => import('../../../lib/zukan/umi-shader').then((m) => ({ VERTEX: m.VERTEX, fragment: m.umiFragment(slug) })),
+      onState: (state) => {
+        if (!press || state === 'live' || state === 'loading') return;
+        // The finished picture has the cup as it came back from 5,000 m
+        press.closest('label')!.hidden = state === 'heavy';
+        press.value = '5000';
+        queueMicrotask(() => {
+          view.now.knob = view.now.knobTo = 1;
+          cup();
+        });
+      },
+    });
+    const lamp = root.querySelector<HTMLButtonElement>('[data-lamp]')!;
+    lamp.addEventListener('click', () => {
+      const off = lamp.getAttribute('aria-pressed') !== 'true';
+      lamp.setAttribute('aria-pressed', String(off));
+      lamp.textContent = off ? 'ライトをつける' : 'ライトを消す';
+      view.tell(off ? say.dataset.dark! : null);
+      void view.change((now) => (now.lamp = off ? 0 : 1), stills[off ? 1 : 0]);
+    });
+    press?.addEventListener('input', () => {
+      const k = cup();
+      void view.change((now) => (now.knob = now.knobTo = k));
+    });
   });
 </script>

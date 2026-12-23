@@ -1,5 +1,6 @@
 /** The specimens of 第2巻「深海」: the same way of drawing as the first volume, but under water, by the light of a lamp. */
 import { COMMON, MAIN } from './shader.ts';
+export { VERTEX } from './shader.ts';
 
 const WATER = `
 uniform float uLamp;  // 1: our lamp is on, 0: off, only what glows by itself

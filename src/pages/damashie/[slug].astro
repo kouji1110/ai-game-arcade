@@ -17,14 +17,15 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
 ---
 
 <BaseLayout title={`${trick.title}（だまし絵）`} description={`${trick.see} つまみを動かすと、たねが見えます。`} image={pic}>
-  <article class="dm" data-dm={trick.slug} data-moves={trick.moves ? '1' : ''}>
+  <article class="dm" data-dm={trick.slug} data-moves={trick.moves ? '1' : ''} data-solid={trick.solid && JSON.stringify([small(pic, 358, 700), small(joinBase(base, `damashie/${trick.slug}-tane.jpg`), 358, 700)])}>
     <div class="dm-head">
       <p class="back"><a href={damashiePath(base)}>← だまし絵</a></p>
       <h1>{trick.title}</h1>
     </div>
     <div class="dm-pic">
-      <img {...small(pic, 358, 700)} alt="" width="960" height="720" />
-      <canvas data-canvas role="img" aria-label={trick.see}></canvas>
+      <img {...small(pic, 358, 700)} alt={trick.solid ? trick.see : ''} width="960" height="720" />
+      {!trick.solid && <canvas data-canvas role="img" aria-label={trick.see}></canvas>}
+      {trick.solid && trick.moves && <button type="button" class="btn btn-hi dm-go" data-go hidden>動かす</button>}
     </div>
     {trick.sound && <div class="dm-play"><button type="button" class="btn" data-play aria-pressed="false">音を出す</button></div>}
     <div class="dm-knob">
@@ -59,53 +60,89 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
 <script>
   import { onPage } from '../../lib/page-life';
   import { show } from '../../scripts/damashie/show';
+  import { solid } from '../../scripts/damashie/solid';
   import { sound } from '../../scripts/damashie/sound';
 
   onPage('damashie', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-dm]');
     if (!root) return;
-    const canvas = root.querySelector<HTMLCanvasElement>('[data-canvas]')!;
+    const slug = root.dataset.dm!;
     const slider = root.querySelector<HTMLInputElement>('[data-tane]')!;
     const tell = root.querySelector<HTMLButtonElement>('[data-tell]')!;
     const say = root.querySelector<HTMLElement>('[data-say]')!;
     const play = root.querySelector<HTMLButtonElement>('[data-play]');
-    const ear = play ? sound(root.dataset.dm!, signal) : null;
-    const set = show(canvas, root.dataset.dm!, signal, !!root.dataset.moves, () => ear?.now() ?? null);
-    play?.addEventListener('click', () => {
-      const on = ear!.toggle();
-      play.textContent = on ? '音を止める' : '音を出す';
-      play.setAttribute('aria-pressed', String(on));
-    });
-    if (!set) {
-      root.querySelector('.dm-knob')!.remove();
-      return;
-    }
-    root.classList.add('is-live');
+    const ear = play ? sound(slug, signal) : null;
     let id = 0;
     signal.addEventListener('abort', () => cancelAnimationFrame(id));
-    const go = () => {
-      const v = Number(slider.value);
-      set(v / 100);
-      ear?.knob(v / 100);
-      const open = v > 70;
+    const words = () => {
+      const open = Number(slider.value) > 70;
       const line = open ? say.dataset.truth! : say.dataset.see!;
       if (say.textContent !== line) say.textContent = line;
       say.classList.toggle('is-true', open);
       tell.textContent = open ? 'もう一度だまされる' : 'たねを見る';
     };
+
+    // The two that are things have finished pictures of both ends; what lies between, the device works out when asked.
+    const go = root.querySelector<HTMLButtonElement>('[data-go]');
+    let thing: ReturnType<typeof solid> | null = null;
+    const rest = () => {
+      const open = Number(slider.value) > 70;
+      slider.value = open ? '100' : '0';
+      const at = JSON.parse(root.dataset.solid!)[open ? 1 : 0] as { src: string; srcset?: string; sizes?: string };
+      const img = root.querySelector<HTMLImageElement>('.dm-pic img')!;
+      if (img.getAttribute('src') !== at.src) Object.assign(img, { sizes: at.sizes ?? '', srcset: at.srcset ?? '', src: at.src });
+      queueMicrotask(() => thing?.set(open ? 1 : 0));
+      words();
+    };
+    thing = root.dataset.solid
+      ? solid(root, slug, signal, !!root.dataset.moves, (state) => {
+          if (go) {
+            go.hidden = state === 'heavy';
+            go.disabled = state === 'loading';
+            go.textContent = state === 'live' ? '止める' : state === 'loading' ? '用意しています…' : '動かす';
+          }
+          if (state === 'live' || state === 'loading') return;
+          cancelAnimationFrame(id);
+          rest();
+        })
+      : null;
+    go?.addEventListener('click', () => (thing?.view.state === 'live' ? thing.view.stop('visitor') : void thing?.view.start().then((ok) => {
+      if (!ok && thing?.view.state === 'heavy') say.textContent = 'この端末には重いので、止まった絵でお見せしています。';
+    })));
+    const set = thing ? thing.set : show(root.querySelector<HTMLCanvasElement>('[data-canvas]')!, slug, signal, !!root.dataset.moves, () => ear?.now() ?? null);
+    if (!thing) root.classList.add('is-live');
+
+    play?.addEventListener('click', () => {
+      const on = ear!.toggle();
+      play.textContent = on ? '音を止める' : '音を出す';
+      play.setAttribute('aria-pressed', String(on));
+    });
+    const turn = () => {
+      const v = Number(slider.value);
+      set(v / 100);
+      ear?.knob(v / 100);
+      words();
+    };
+    /** Runs already, or can be started; false: there are only the two finished pictures. */
+    const ready = () => (thing ? thing.view.start() : Promise.resolve(true));
     slider.addEventListener('input', () => {
       cancelAnimationFrame(id);
-      go();
+      turn();
+      if (thing) void ready().then((ok) => (ok ? turn() : rest()));
     });
-    tell.addEventListener('click', () => {
+    tell.addEventListener('click', async () => {
       cancelAnimationFrame(id);
       const from = Number(slider.value);
       const to = from > 70 ? 0 : 100;
+      if (!(await ready())) {
+        slider.value = String(to);
+        return rest();
+      }
       const start = performance.now();
       const step = (now: number) => {
         const f = Math.min(1, Math.max(0, now - start) / 1600);
         slider.value = String(from + (to - from) * f);
-        go();
+        turn();
         if (f < 1) id = requestAnimationFrame(step);
       };
       id = requestAnimationFrame(step);

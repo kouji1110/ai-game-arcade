@@ -1,0 +1,15 @@
+---
+import { pic } from '../lib/pic';
+
+/** The finished picture of a specimen. The thing itself takes its place when somebody presses 「回して見る」 (src/scripts/zukan/viewer.ts). */
+interface Props {
+  /** Under public/. */
+  picture: string;
+  label: string;
+}
+const { picture, label } = Astro.props;
+---
+
+<div class="zk-case" data-case>
+  <img {...pic(picture, 390, 640, 960)} alt={label} width="960" height="960" fetchpriority="high" />
+</div>

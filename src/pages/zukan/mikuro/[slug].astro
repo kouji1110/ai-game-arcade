@@ -1,0 +1,116 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { HAIR, MICRO, farText, hairFor, isBeyond, lengthText, microCode, microPath, perMilli, type Micro } from '../../../lib/zukan/mikuro';
+import { joinBase } from '../../../lib/paths';
+import { pic } from '../../../lib/pic';
+import SpecimenCase from '../../../components/SpecimenCase.astro';
+
+export const getStaticPaths = (() => MICRO.map((item) => ({ params: { slug: item.slug }, props: { item } }))) satisfies GetStaticPaths;
+interface Props {
+  item: Micro;
+}
+const { item } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const at = MICRO.indexOf(item);
+const [up, down] = [MICRO[at - 1], MICRO[at + 1]];
+const grey = isBeyond(item);
+const stills = Object.fromEntries(['', ...(item.act ? ['-act'] : []), ...(grey ? ['-paint'] : []), ...(item.act && grey ? ['-act-paint'] : [])].map((k) => [k, pic(`/zukan/mikuro/${item.slug}${k}.webp`, 390, 640, 960)]));
+const row = perMilli(item.m);
+const inHair = HAIR / item.m;
+---
+
+<BaseLayout title={`${item.yomi}（${item.name}）`} description={`${item.pitch} マニアック図鑑 ミクロ ${microCode(item)}。`} image={joinBase(base, `zukan/mikuro/${item.slug}.jpg`)}>
+  <article class:list={['zk zmi band', grey ? 'zmi-night zmi-grey' : 'zmi-day']} data-micro={item.slug} data-stills={JSON.stringify(stills)}>
+    <div class="zk-one">
+      <SpecimenCase picture={`/zukan/mikuro/${item.slug}.webp`} label={`${item.name}の標本`} />
+      <div class="zk-say">
+        <p class="back"><a href={microPath(base)}>← 第3巻の、はじめへ</a></p>
+        <p class="zk-code num">{microCode(item)}　{item.of} {lengthText(item.m)}</p>
+        <h1>{item.yomi}</h1>
+        <p class="zk-name">{item.name}{grey && <span class="zmi-unseen">光では見えない</span>}</p>
+        <p class="zk-pitch">{item.pitch}</p>
+        <div class="zk-tools">
+          <button type="button" class="btn btn-hi" data-go hidden>回して見る</button>
+          {item.act && <button type="button" class="btn" data-act data-on={item.act.on} data-off={item.act.off} data-say-on={item.act.say} data-moving={item.act.moving} aria-pressed="false">{item.act.on}</button>}
+          {grey && <button type="button" class="btn btn-quiet" data-paint aria-pressed="false">うその色をぬる</button>}
+        </div>
+        <p class="zk-real" role="status" data-say></p>
+      </div>
+    </div>
+
+    <div class="zk-cols">
+      <div class="zk-text">{item.body.map((p) => <p>{p}</p>)}</div>
+      <dl class="zk-spec">
+        {item.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+        <div class="zk-care"><dt>取りあつかい注意</dt><dd>{item.care}</dd></div>
+      </dl>
+    </div>
+
+    <div class="zk-cols">
+      <section class="zk-box" aria-labelledby="zmi-as">
+        <h2 id="zmi-as">あなたが、これと同じ背になったら</h2>
+        <p class="zk-num num">{farText(hairFor(item.m))}</p>
+        <p>髪の毛1本が、この太さに見えます。{item.hair}（身長170cmの人として、くらべました）</p>
+      </section>
+      <section class="zk-box" aria-labelledby="zmi-row">
+        <h2 id="zmi-row">1ミリの中に、ならべると</h2>
+        <p class="zk-num num">{row.toLocaleString('ja-JP')}<small>個</small></p>
+        <p>{inHair >= 1.5 ? `髪の毛1本の太さの上にも、${inHair >= 100 ? (Math.round(inHair / 10) * 10).toLocaleString('ja-JP') : Math.round(inHair)}個ならびます。` : inHair >= 0.95 ? '髪の毛1本の太さと、同じ長さです。' : `髪の毛の太さなら、${Math.round(1 / inHair)}本分です。`}</p>
+      </section>
+    </div>
+
+    <p class="zk-drawn">
+      絵について：{item.drawn}
+      {grey ? '光の波より小さいので、本当の色はありません。明るい所と暗い所は、電子顕微鏡の写真に似せてつけたものです。' : ''}
+      写真は使わず、形を計算してかいています。調べた先：{[item.source, ...(item.more ?? [])].map((s, i) => <>{i > 0 && '、'}<a href={s.url} rel="noopener" target="_blank">{s.name}</a></>)}
+    </p>
+    <nav class="zk-turn" aria-label="前と次の品">
+      {up ? <a href={microPath(base, up.slug)}><small>もっと大きいもの {lengthText(up.m)}</small>{up.yomi}</a> : <a href={microPath(base)}><small>ここから小さくなる</small>はじめの大きさ</a>}
+      {down ? <a href={microPath(base, down.slug)}><small>もっと小さいもの {lengthText(down.m)}</small>{down.yomi}</a> : <a href={joinBase(base, 'zukan/')}><small>第1巻</small>宇宙へ行く</a>}
+    </nav>
+  </article>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../../lib/page-life';
+  import { poseOf } from '../../../lib/zukan/pose';
+  import { viewer, type Still } from '../../../scripts/zukan/viewer';
+
+  onPage('zukan-micro', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-micro]');
+    if (!root) return;
+    const slug = root.dataset.micro!;
+    const stills = JSON.parse(root.dataset.stills!) as Record<string, Still>;
+    const [r = 1, g = 1, b = 1] = (getComputedStyle(root).backgroundColor.match(/[\d.]+/g) ?? []).map((v) => Number(v) / 255);
+    const [act, paint] = ['act', 'paint'].map((n) => root.querySelector<HTMLButtonElement>(`[data-${n}]`));
+    const view = viewer(root, {
+      name: `mikuro:${slug}`,
+      pose: poseOf('mikuro', slug),
+      signal,
+      back: [r, g, b],
+      flows: true,
+      load: () => import('../../../lib/zukan/mikuro-shader').then((m) => ({ VERTEX: m.VERTEX, fragment: m.mikuroFragment(slug) })),
+      onState: (state) => {
+        if (act?.hasAttribute('data-moving')) act.hidden = state === 'heavy';
+      },
+    });
+    const on = (b?: HTMLButtonElement | null) => b?.getAttribute('aria-pressed') === 'true';
+    const press = (b: HTMLButtonElement, words: [string, string], line: string) => {
+      b.addEventListener('click', () => {
+        b.setAttribute('aria-pressed', String(!on(b)));
+        b.textContent = words[on(b) ? 1 : 0];
+        view.tell(on(b) ? line : null);
+        void view.change(
+          (now) => {
+            now.knobTo = on(act) ? 1 : 0;
+            now.lamp = on(paint) ? 0 : 1;
+          },
+          stills[`${on(act) ? '-act' : ''}${on(paint) ? '-paint' : ''}`],
+        );
+      });
+    };
+    if (act) press(act, [act.dataset.on!, act.dataset.off!], act.dataset.sayOn!);
+    if (paint) press(paint, ['うその色をぬる', '色をとる'], 'これは、うその色です。本やニュースのウイルスに色がついているのは、あとから人がぬったものです。');
+  });
+</script>

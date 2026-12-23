@@ -175,6 +175,8 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 ## マニアック図鑑 (`/zukan/`)
 
 - A mail-order catalogue of real things nobody can order. Volume 1 is space: `src/lib/zukan/items.ts` (every number looked up, `source` is the page it came from; where sources differ, say so; `drawn` says what in the picture is known and what is a guess). The specimens are worked out live in WebGL2 (`shader.ts`, one entry per slug: proportions as measured), and a slow device gets the still picture. After changing or adding one: `node scripts/zukan-thumbs.mjs <slug>`. Volume 2 is the deep sea (`umi.ts`, `umi-shader.ts`, `/zukan/umi/`): scrolling down the page is diving, and 「ライトを消す」 leaves only what glows by itself (`uLamp`); nothing may glow that does not in life, or `drawn` says it is a guess. A new volume (moulds, screws, knots…) gets its own list and its own kind of picture.
+- Volume 3 is the microscopic (`mikuro.ts`, `mikuro-shader.ts`, `/zukan/mikuro/`): scrolling down is shrinking, and one hair always stands there at its true size. Below the length of a light wave nothing has a colour (`DARK_FROM`), page and header included; false colours only behind their button.
+- **No specimen may work anything out before it is asked to**: `src/scripts/live-gl.ts` is the one door to WebGL (`tests/gl-guard.test.ts`): one at a time, small first and timed, back to the finished picture when the device is slow. After changing a specimen: `node scripts/zukan-thumbs.mjs <slug>`, `node scripts/pics.mjs`, then with the built site running `node scripts/gl-quiet.mjs`, which counts on every such page.
 
 ## いま、何分ありますか (`/nanpun/`)
 

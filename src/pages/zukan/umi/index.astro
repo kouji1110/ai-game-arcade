@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { zukanPath } from '../../../lib/zukan/items';
+import ZukanVols from '../../../components/ZukanVols.astro';
+import { microPath } from '../../../lib/zukan/mikuro';
 import { DEEPEST, SEA, seaCode, seaPath } from '../../../lib/zukan/umi';
 import { joinBase } from '../../../lib/paths';
 import { pic } from '../../../lib/pic';
@@ -13,7 +14,7 @@ const gap = (i: number) => Math.round(18 + Math.sqrt(SEA[i]!.m - (SEA[i - 1]?.m 
 <BaseLayout title="マニアック図鑑 深海" description="ページを下へ送ると、海にもぐっていくカタログ。頭がすけた魚、鉄のうろこの貝、5年食べなかった虫など12点。" image={joinBase(base, 'zukan/umi/chouchinankou.jpg')}>
   <div class="zk zk-sea band" data-dive>
     <header class="zk-head">
-      <nav class="zk-vols" aria-label="巻"><a href={zukanPath(base)}>第1巻 宇宙</a><a href={seaPath(base)} aria-current="page">第2巻 深海</a></nav>
+      <ZukanVols at="umi" />
       <h1><span class="nw">下へ送ると、</span><span class="nw">もぐります。</span></h1>
       <p>どれも、本当にいるもの、あるものです。すぐ上の数字が、いまいる深さです。</p>
     </header>
@@ -39,7 +40,7 @@ const gap = (i: number) => Math.round(18 + Math.sqrt(SEA[i]!.m - (SEA[i - 1]?.m 
       }
     </ol>
     <p class="dv-end" data-depth={DEEPEST / 2 + 50}>まだ、半分です。<br />いちばん深い所は、およそ {DEEPEST.toLocaleString('ja-JP')}m。</p>
-    <p class="dv-up"><a class="btn btn-hi" href="#main">海面へもどる</a><a class="btn btn-quiet" href={zukanPath(base)}>宇宙へ行く</a></p>
+    <p class="dv-up"><a class="btn btn-hi" href="#main">海面へもどる</a><a class="btn btn-quiet" href={microPath(base)}>つぎは、小さくなる</a></p>
   </div>
 </BaseLayout>
 
