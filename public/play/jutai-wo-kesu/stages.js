@@ -1,4 +1,4 @@
-import { createRun, ordinary } from './sim.js';
+import { createRun, done, gapOf, ordinary, step } from './sim.js';
 
 const base = { need: 6, behind: 24, start: 700, goal: 1650, gap: 16, v: 12 };
 
@@ -46,14 +46,43 @@ const DAILY = [
 ];
 const SKIES = ['evening', 'dusk', 'night', 'snow', 'dawn'];
 
-/** The day's road: the same for everyone on that date (YYYY-MM-DD). */
-export function dailyStage(ymd) {
+/** The day's road: the same for everyone on that date (YYYY-MM-DD). turn: another road for the same passenger. */
+export function dailyStage(ymd, turn = 0) {
   const n = Math.round(Date.parse(`${ymd}T00:00:00Z`) / 86400e3);
-  const pick = (k, m) => (((n * 7919 + k * 104729) % 9973) * 31 + n + k) % m;
+  const m = n + turn * 1000;
+  const pick = (k, of) => (((m * 7919 + k * 104729) % 9973) * 31 + m + k) % of;
   const count = 2 + pick(1, 3);
   const every = [27, 20, 15.5][count - 2];
   const dips = Array.from({ length: count }, (_, i) => [5 + i * every + pick(i + 2, 4), 4 + pick(i + 9, 2), 3 + pick(i + 5, 2)]);
   return { ...base, id: 'daily', name: '今日の道', sky: SKIES[pick(20, 5)], seed: 1 + pick(21, 900), dips, ...DAILY[((n % 7) + 7) % 7] };
+}
+
+/** Somebody who only looks at the scale and brings the needle to the middle, half a second late. */
+function needle(run, said) {
+  const off = gapOf(run) + 5 * (run.cars[run.me - 1].v - run.cars[run.me].v) - 50;
+  const was = said.at(-1) ?? false;
+  said.push(was ? off > -4 : off > 4);
+  return said[Math.max(0, said.length - 16)];
+}
+/** Whether keeping the needle in the yellow is enough on a stage. */
+function fair(stage) {
+  const run = createRun(stage);
+  const said = [];
+  while (!done(run) && run.t < 400) step(run, run.cars[run.me].at ? null : needle(run, said));
+  return run.cars.at(-1).at <= plan(stage).limit;
+}
+/** Up to this day the roads were not tried first; what somebody may have driven already stays as it was. */
+const TRIED_FROM = '2026-12-25';
+/**
+ * The day's road to drive. The needle in the yellow has to win here too: one day in four it did not (2026-12-24),
+ * so another road is taken for that day. Worked out when the road is opened (some tenths of a second on a phone).
+ */
+export function dailyRoad(ymd) {
+  for (let turn = 0; turn < 12; turn++) {
+    const stage = dailyStage(ymd, turn);
+    if (ymd < TRIED_FROM || fair(stage)) return stage;
+  }
+  return dailyStage(ymd);
 }
 
 /** The ordinary evening for a stage, and by when the last car has to be there. */
@@ -63,8 +92,8 @@ export function plan(stage) {
   return { run, last, me: run.cars[run.me].at, limit: Math.floor(last - stage.need) };
 }
 
-/** Keeps how many had stopped, twice a second: what an ordinary driver would have caused by now. */
+/** Keeps how many stand behind, twice a second: how long the jam behind an ordinary driver is by now. */
 export function record(run) {
-  run.stopLog = [];
+  run.stillLog = [];
   return run;
 }

@@ -110,18 +110,37 @@ function base(board, sky) {
   return cv;
 }
 
-/** Where every car stands on the board, along the road. */
+/** Car lengths from the front of a car to a point `s` metres ahead of it: the length of a car, and then pitch(). */
+const span = (s) => (s < CAR ? Math.max(0, s) / CAR : pitch(s - CAR));
+/**
+ * Where every car stands on the board, along the road, and where the goal lies. When the yellow car has reached the
+ * goal, the goal stays where it is, and those behind come to it one by one. Who has arrived has no place any more.
+ */
 function places(board, run) {
   const d = new Array(run.cars.length);
+  const { goal } = run.stage;
+  if (run.cars[run.me].x >= goal) {
+    let i = run.me;
+    while (i < run.cars.length && run.cars[i].x >= goal) i++;
+    for (let from = null; i < run.cars.length; i++) {
+      d[i] = from === null ? board.me - span(goal - run.cars[i].x) * board.car : from - pitch(run.cars[i - 1].x - run.cars[i].x - CAR) * board.car;
+      from = d[i];
+    }
+    return { d, goal: board.me };
+  }
   d[run.me] = board.me;
   for (let i = run.me - 1; i >= 0; i--) d[i] = d[i + 1] + pitch(run.cars[i].x - run.cars[i + 1].x - CAR) * board.car;
   for (let i = run.me + 1; i < run.cars.length; i++) d[i] = d[i - 1] - pitch(run.cars[i - 1].x - run.cars[i].x - CAR) * board.car;
-  return d;
+  const next = run.cars.findIndex((c) => c.x < goal);
+  const line = d[next] + span(goal - run.cars[next].x) * board.car;
+  for (let i = 0; i < next; i++) d[i] = undefined;
+  return { d, goal: line };
 }
 
 /**
- * o: { sky, tag (words over the last car), now (ms), calm, counts: Map(no → n), pops: [{ no, n, u }],
- *      glow: how many cars from the end are lit, for the introduction, meTag, goal: false to leave the bar out }
+ * o: { sky, tag (words over the last car), now (ms), calm, counts: Map(no → n), fresh: Map(no → 0…1),
+ *      glow: how many cars from the end are lit, for the introduction, meTag, goal: the name of the place at the goal,
+ *      room: write the metres on the yellow road, front: the waves coming from ahead (wave.js) }
  */
 export function drawBoard(g, board, run, o) {
   const { box, car, at } = board;
@@ -131,14 +150,15 @@ export function drawBoard(g, board, run, o) {
   g.rect(box.x, box.y, box.w, box.h);
   g.clip();
   g.drawImage(base(board, o.sky), box.x, box.y, box.w, box.h);
-  const d = places(board, run);
+  const { d, goal } = places(board, run);
   const me = run.cars[run.me];
+  const home = me.x >= run.stage.goal;
   // The dashes run backwards under the cars: that is how fast the yellow car goes.
   g.strokeStyle = c.line;
   g.globalAlpha = 0.5;
   g.lineWidth = Math.max(1, car * 0.05);
   const dash = car * 1.6;
-  for (let q = -((me.x / CAR) * car * 0.5) % dash; q < board.total; q += dash) {
+  for (let q = -((Math.min(me.x, run.stage.goal) / CAR) * car * 0.5) % dash; q < board.total; q += dash) {
     if (q < 0) continue;
     const a = at(q);
     const b = at(q + dash * 0.4);
@@ -149,19 +169,23 @@ export function drawBoard(g, board, run, o) {
   }
   g.globalAlpha = 1;
   // The room in front of the yellow car.
-  if (run.me > 0) {
+  const end = d[run.me - 1] === undefined ? goal : d[run.me - 1] - car * 0.5;
+  if (run.me > 0 && !home) {
     g.lineWidth = car * 0.6;
     g.strokeStyle = `color-mix(in srgb, ${HI} 62%, ${c.road})`;
     g.beginPath();
-    for (let q = d[run.me] + car * 0.5; q <= d[run.me - 1] - car * 0.5; q += 3) {
+    for (let q = d[run.me] + car * 0.5; q <= end; q += 3) {
       const p = at(q);
       g.lineTo(p.x, p.y);
     }
     g.stroke();
   }
+  // From the start it would only stand in the way: it comes when the road is nearly over.
+  const soon = o.goal && (home || run.stage.goal - me.x < 450) && goal < board.total;
+  if (soon) finish(g, at(goal), car);
   // Brake lamps first, under all the cars: a wave reads as one red stretch that walks.
   run.cars.forEach((q, i) => {
-    if (q.brake <= 0) return;
+    if (q.brake <= 0 || d[i] === undefined) return;
     const p = at(d[i] - car * 0.3);
     if (p.out) return;
     const r = car * (q.v < 1 ? 1.15 : 0.85);
@@ -175,20 +199,30 @@ export function drawBoard(g, board, run, o) {
     g.fill();
   });
   const last = run.cars.length - 1;
+  for (const w of o.front ?? []) spark(g, board, w, d, run, o);
   run.cars.forEach((q, i) => {
+    if (d[i] === undefined) return;
     const p = at(d[i]);
     if (p.out) return;
     const lit = o.glow !== undefined && i > run.me && i >= run.cars.length - o.glow;
     body(g, p, car, q, i === run.me ? HI : i === last ? '#ffffff' : paint(q.no || 3), i === run.me || i === last || lit, c.road, lit);
   });
-  // How many already stand, each on its own car.
+  // Who stands, and the how manieth it was. Rolling again, the number goes: what stays red is the jam.
   if (o.counts) {
     run.cars.forEach((q, i) => {
       const n = o.counts.get(q.no);
-      if (n) number(g, at(d[i]), car, String(n), o.fresh?.get(q.no) ?? 1, q.v < 2);
+      if (n && q.v < 2 && d[i] !== undefined) number(g, at(d[i]), car, String(n), o.fresh?.get(q.no) ?? 1);
     });
   }
-  if (o.meTag) flag(g, board, at(d[run.me]), o.meTag, HI);
+  if (o.room && !home && end - d[run.me] > car * 1.7) metres(g, at((d[run.me] + car * 0.5 + end) / 2), car, `${Math.round((run.cars[run.me - 1]?.x ?? run.stage.goal) - me.x - CAR)}m`);
+  if (soon) {
+    // The names of the two cars go first: where they would lie on it, the line alone says enough.
+    const q = at(goal);
+    const near = [home ? null : d[run.me], d[last]].some((e) => e !== null && e !== undefined && Math.abs(at(e).x - q.x) < car * 4 && at(e).y > q.y + board.gap * 0.5 && at(e).y < q.y + board.gap * 1.5);
+    if (!near) flag(g, board, q, o.goal, '#05060a', 0, true);
+  }
+  if (o.meTag && !home) flag(g, board, at(d[run.me]), o.meTag, HI);
+  if (d[last] === undefined) return g.restore();
   const p = at(d[last]);
   if (o.tag && !p.out) flag(g, board, p, o.tag, '#ffffff', o.calm ? 0 : Math.sin((o.now ?? 0) / 260) * 1.5);
   g.restore();
@@ -223,15 +257,92 @@ function body(g, p, car, c, color, edge, road, lit) {
   g.restore();
 }
 
-/** Which one it was to come to stand, red while it stands. u: 0 just now, 1 and more some time ago. */
-export function number(g, p, car, text, u, stands) {
+/** The line at the goal: black and white squares across the road. */
+function finish(g, p, car) {
+  g.save();
+  g.translate(p.x, p.y);
+  g.rotate(p.a);
+  const s = (car * 0.86) / 4;
+  for (let i = 0; i < 4; i++)
+    for (let k = 0; k < 2; k++) {
+      g.fillStyle = (i + k) % 2 ? '#0f1014' : '#ffffff';
+      g.fillRect((k - 1) * s, (i - 2) * s, s, s);
+    }
+  g.restore();
+}
+
+/**
+ * A wave on its way to the yellow car: a spark that runs back along the road from car to car, as on a fuse. Where it
+ * finds room it goes out in a yellow ring; else the yellow car brakes, and it runs on behind as red numbers.
+ */
+function spark(g, board, w, d, run, o) {
+  const { car, at } = board;
+  if (w.out !== null) {
+    if (d[run.me] === undefined) return;
+    const u = Math.min(1, w.out);
+    const p = at(d[run.me] + car * 0.9);
+    g.strokeStyle = HI;
+    g.globalAlpha = 1 - u;
+    g.lineWidth = car * 0.3 * (1 - u) + 1;
+    g.beginPath();
+    g.arc(p.x, p.y, car * (0.5 + u * 2.2), 0, 7);
+    g.stroke();
+    g.globalAlpha = 1;
+    return;
+  }
+  const [a, b] = [Math.max(0, Math.floor(w.pos)), Math.min(run.me - 1, Math.ceil(w.pos))];
+  if (d[a] === undefined || d[b] === undefined) return;
+  const q = d[a] + (d[b] - d[a]) * (w.pos - a) - car * 0.55;
+  const p = at(q);
+  if (p.out) return;
+  // What it has run through still glows.
+  g.lineWidth = car * 0.5;
+  g.lineCap = 'round';
+  const tail = Math.min(board.total, q + car * 3.2);
+  for (let m = q; m < tail; m += car * 0.25) {
+    const [f, t] = [at(m), at(m + car * 0.27)];
+    g.strokeStyle = `rgba(255,59,42,${(0.85 * (1 - (m - q) / (car * 3.2))).toFixed(2)})`;
+    g.beginPath();
+    g.moveTo(f.x, f.y);
+    g.lineTo(t.x, t.y);
+    g.stroke();
+  }
+  g.lineCap = 'butt';
+  const r = car * (0.42 + (o.calm ? 0 : 0.1 * Math.sin((o.now ?? 0) / 55)));
+  g.fillStyle = RED;
+  g.beginPath();
+  g.arc(p.x, p.y, r * 1.45, 0, 7);
+  g.fill();
+  g.fillStyle = '#ffffff';
+  g.beginPath();
+  g.arc(p.x, p.y, r * 0.72, 0, 7);
+  g.fill();
+}
+
+/** How much room there is, on the room itself: the same in the round road and in the replay. */
+export function metres(g, p, car, text, road = '#0a0d16') {
+  const size = Math.max(14, car * 0.62);
+  g.font = `900 ${size}px ${FONT}`;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.lineJoin = 'round';
+  g.lineWidth = size * 0.3;
+  g.strokeStyle = road;
+  g.strokeText(text, p.x, p.y);
+  g.fillStyle = '#ffffff';
+  g.fillText(text, p.x, p.y);
+  g.textAlign = 'left';
+}
+
+/** The how manieth it was to come to stand. u: 0 just now, 1 and more some time ago. */
+export function number(g, p, car, text, u) {
   if (p.out) return;
   const r = Math.max(8, car * 0.4) * (u < 1 ? 1.7 - 0.7 * u : 1);
-  g.fillStyle = stands ? RED : '#ffffff';
+  g.fillStyle = RED;
   g.beginPath();
   g.arc(p.x, p.y, r, 0, 7);
   g.fill();
-  g.fillStyle = stands ? '#ffffff' : '#0f1014';
+  g.fillStyle = '#ffffff';
   g.font = `900 ${r * (text.length > 1 ? 1.05 : 1.3)}px ${FONT}`;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
@@ -240,7 +351,8 @@ export function number(g, p, car, text, u, stands) {
 }
 
 /** A label in the free strip between two bends, never on a car. */
-function flag(g, board, p, text, back, dy = 0) {
+function flag(g, board, p, text, back, dy = 0, below = false) {
+  const ink = back === '#05060a' ? '#ffb52e' : '#0f1014';
   const { box, gap, car } = board;
   const size = Math.max(12, Math.min(20, (gap - car) * 0.46));
   g.font = `800 ${size}px ${FONT}`;
@@ -262,13 +374,13 @@ function flag(g, board, p, text, back, dy = 0) {
     g.lineTo(edge, y + 5);
     g.lineTo(edge - s * 7, y + Math.max(-6, Math.min(6, p.y - y)));
     g.fill();
-    g.fillStyle = '#0f1014';
+    g.fillStyle = ink;
     g.fillText(text, (s < 0 ? edge - w : edge) + size / 2, y + 0.5);
     return;
   }
   const x = Math.max(box.x + 3, Math.min(box.x + box.w - w - 3, p.x - w / 2));
   const top = p.y - car * 0.42 - h - 5;
-  const up = top > box.y + 1;
+  const up = !below && top > box.y + 1;
   const y = (up ? top : p.y + car * 0.42 + 6) + dy * 0.6;
   g.fillStyle = back;
   g.beginPath();
@@ -281,6 +393,6 @@ function flag(g, board, p, text, back, dy = 0) {
   g.lineTo(p.x + 5, edge);
   g.lineTo(p.x, edge + 6 * s);
   g.fill();
-  g.fillStyle = '#0f1014';
+  g.fillStyle = ink;
   g.fillText(text, x + size / 2, y + h / 2 + 0.5);
 }

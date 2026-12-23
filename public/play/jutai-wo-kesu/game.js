@@ -1,12 +1,12 @@
-import { DT, GOOD, PUSH, WIDE, coach, createRun, done, gapOf, step } from './sim.js';
-import { STAGES, dailyStage, plan, record } from './stages.js';
+import { DT, GOOD, PUSH, WIDE, coach, createRun, done, gapOf, standing, step } from './sim.js';
+import { STAGES, dailyRoad, dailyStage, plan, record } from './stages.js';
 import { FONT, HI, drawQueue, drawRoad, layout } from './draw.js';
 import { drawBoard, makeBoard } from './board.js';
-import { newWave, trackWave } from './wave.js';
+import { newWave, trackFront, trackWave } from './wave.js';
 import { coachRing, createRing, flows, stepRing } from './ring.js';
 import { drawRing, makeRing } from './ring-draw.js';
 import { OTHER, mistake, rescue } from './replay.js';
-import { clock as minutes, openFilm } from './film.js';
+import { openFilm, share, sign } from './film.js';
 
 const SLUG = 'jutai-wo-kesu';
 const $ = (id) => document.getElementById(id);
@@ -109,6 +109,8 @@ function chime(n) {
 }
 /** Every car that comes to stand knocks one note lower than the last. */
 const knock = (n) => tone(330 * 2 ** (-Math.min(n, 14) / 12), 0.13, 0.09, 'square');
+/** A wave from ahead: every car it runs through ticks one note higher, until it is the player's turn. */
+const tickAhead = (n) => tone(392 * 2 ** (n / 12), 0.09, 0.05, 'triangle');
 const squeal = () => tone(150, 0.25, 0.12, 'square');
 
 /* ---------- words ---------- */
@@ -131,6 +133,8 @@ function voice(text) {
 /* ---------- the cars that stand because of your brake ---------- */
 
 let wave = null;
+/** The waves on their way from ahead. */
+let front = [];
 let counts = new Map();
 let fresh = new Map();
 function newCounts(w) {
@@ -178,6 +182,14 @@ function label(id, b, span) {
 /** Somebody who has never driven here gets the round road first, whatever road they asked for. */
 const enter = (s) => (STAGES.some((q) => best[q.id]) || read(`${SLUG}:rules`, 0) ? start(s) : startRing(s));
 
+/** The day's road takes a moment to find (stages.js): it is looked for while the poster is being looked at. */
+let dayRoad = null;
+function roadOf(day) {
+  if (dayRoad?.day !== day) dayRoad = { day, stage: dailyRoad(day) };
+  return dayRoad.stage;
+}
+setTimeout(() => screen === 'title' && roadOf(today()), 700);
+
 function title() {
   run = ring = film = null;
   ready = null;
@@ -193,7 +205,7 @@ function title() {
   const d = dailyStage(today());
   const rec = read(`${SLUG}:daily`, null);
   label('daily', '今日の道', rec?.day === today() ? `${rec.saved}秒 早くした` : d.who);
-  $('daily').onclick = () => enter(d);
+  $('daily').onclick = () => enter(roadOf(today()));
   $('roads').replaceChildren(
     ...STAGES.map((s, i) => {
       const b = document.createElement('button');
@@ -418,6 +430,7 @@ function start(s, withCoach = s.id === STAGES[0].id && !best[s.id]) {
   cue = true;
   cueAt = -9;
   why = '';
+  front = [];
   newCounts(null);
   $('whose').textContent = `「${s.tag}」の車`;
   $('say').textContent = '';
@@ -440,9 +453,10 @@ function hud() {
   const left = stage.limit - run.t;
   $('left').textContent = left >= 0 ? mmss(left) : `+${mmss(-left)}`;
   $('left').classList.toggle('late', left < 15);
-  $('stops').textContent = `${run.stops}台`;
-  const same = usual.run.stopLog[Math.min(run.stopLog.length, usual.run.stopLog.length) - 1] ?? 0;
-  $('usual').textContent = same > run.stops ? `ふつうなら ${same}台` : '';
+  const now = standing(run);
+  $('stops').textContent = `${now}台`;
+  const same = usual.run.stillLog[Math.min(run.stillLog.length, usual.run.stillLog.length) - 1] ?? 0;
+  $('usual').textContent = same || now ? `ふつうなら ${same}台` : '';
   const gap = gapOf(run);
   // While the pedal is pushed against the brake, the seconds left stand where the scale was: under the car.
   const hot = !fast && down && (run.auto || run.t - (run.last ?? -9) < 0.7);
@@ -450,7 +464,8 @@ function hud() {
   if (hot) $('burn').lastElementChild.textContent = `${Math.max(0, PUSH - run.push).toFixed(1)}秒`;
   $('gauge').hidden = fast || hot || ready !== null;
   $('gauge').dataset.at = gap < GOOD[0] ? 0 : gap > GOOD[1] ? 2 : 1;
-  $('needle').style.left = `${Math.min(98, Math.max(2, gap))}%`;
+  $('needle').style.setProperty('--n', String(Math.min(100, Math.max(0, gap))));
+  $('needle').firstElementChild.textContent = `${Math.max(0, Math.round(gap))}m`;
   $('pedal').classList.toggle('on', down);
   if (coached && ready === null) voice(advice());
   if (ready === null) hush();
@@ -479,6 +494,12 @@ function tick() {
   // Past the goal the car drives on by itself: a hand off the pedal used to stop it there and block everybody.
   hand.push(fast ? OTHER : Number(down));
   step(run, fast ? null : down);
+  const ahead = fast ? null : trackFront(front, run, DT);
+  if (ahead && !ahead.gone) tickAhead(ahead.i);
+  else if (ahead) {
+    tone(660, 0.3, 0.08);
+    tone(990, 0.4, 0.08, 'sine', 0.12);
+  }
   for (const e of run.events) {
     if (e.type === 'brake' && !fast) {
       squeal();
@@ -511,6 +532,7 @@ function tick() {
   if (!fast && run.cars[run.me].at) {
     fast = true;
     newCounts(null);
+    front = [];
     say(`あなたは着いた。あとは「${stage.tag}」の車`, 40);
   }
 }
@@ -539,7 +561,7 @@ function finish() {
   $('endHead').textContent = ok ? `${saved}秒 早く着いた` : run.over === 'burnt' ? 'ブレーキが焼けた' : 'まにあわなかった';
   $('end').classList.toggle('ng', !ok);
   const short = Math.max(1, Math.ceil(last - usual.limit));
-  $('endLine').textContent = ok ? (mine > 0 ? `あなたがゆずったのは ${mine}秒` : mine < 0 ? `あなたも ${-mine}秒 早い` : 'あなたの時刻は いつものまま') : run.over === 'burnt' ? 'ブレーキ中は アクセルをはなす' : run.over ? `${stage.place}は まだ先` : `${short}秒 足りなかった`;
+  $('endLine').textContent = ok ? (mine > 0 ? `あなたの到着は ${mine}秒 おそいだけ` : mine < 0 ? `あなたの到着も ${-mine}秒 早い` : 'あなたの到着は いつもと同じ') : run.over === 'burnt' ? 'ブレーキ中は アクセルをはなす' : run.over ? `${stage.place}は まだ先` : `${short}秒 足りなかった`;
   // One sentence a line: a name must not be cut in the middle.
   $('endStory').textContent = (ok ? stage.ok : stage.ng).replace(/。(?=.)/g, '。\n');
   const box = $('endButtons');
@@ -561,6 +583,7 @@ function finish() {
   if (ok) add('もう一度', () => start(again));
   else if (coached) add('はじめの画面へ', title);
   $('filmSay').textContent = 'この運転を、上から見ると';
+  $('filmLeft').textContent = '';
   $('filmTabs').replaceChildren();
   film = null;
   show('end');
@@ -570,12 +593,16 @@ function finish() {
   setTimeout(() => {
     if (screen !== 'end' || run !== mineNow) return;
     const q = ok ? rescue(stage, hand) : mistake(stage, hand);
-    if (q) film = openFilm(q, { canvas: $('filmView'), say: filmSay, tabs: filmTabs, stood: knock, stage, dpr: Math.min(3, devicePixelRatio || 1), calm });
+    if (q) film = openFilm(q, { canvas: $('filmView'), say: filmSay, left: filmLeft, tabs: filmTabs, stood: knock, end: (home) => home && chime(9), stage, dpr: Math.min(3, devicePixelRatio || 1), calm });
     send({ ok, saved, isDaily, q });
   }, 60);
 }
 const filmSay = (text) => {
   if ($('filmSay').textContent !== text) $('filmSay').textContent = text;
+};
+const filmLeft = (s) => {
+  const text = mmss(Math.max(0, s));
+  if ($('filmLeft').textContent !== text) $('filmLeft').textContent = text;
 };
 function filmTabs(names, at) {
   if (names.length < 2) return $('filmTabs').replaceChildren();
@@ -601,7 +628,7 @@ function send({ ok, saved, isDaily, q }) {
     /* the words alone will do */
   }
   try {
-    const lines = [`${isDaily ? `今日の道（${today().slice(5).replace('-', '/')}）` : `「${stage.name}」`}で、いちばんうしろの車が${ok ? `${saved}秒 早く着いた` : 'まにあわなかった'}`, q?.usual ? `うしろの車が止まった時間は、合計${minutes(q.still)}。ふつうなら${minutes(q.usual.still)}` : `うしろの24台のうち、${run.stops}台が止まった`];
+    const lines = [`${isDaily ? `今日の道（${today().slice(5).replace('-', '/')}）` : `「${stage.name}」`}で、いちばんうしろの車が${ok ? `${saved}秒 早く着いた` : 'まにあわなかった'}`, q?.usual ? share(q) : `うしろの24台のうち、${run.stops}台が止まった`];
     parent.postMessage({ type: 'arcade:result', slug: SLUG, image, text: lines.join('\n') }, location.origin);
   } catch {
     /* opened on its own */
@@ -622,7 +649,7 @@ function photo(ok, saved) {
   c.fillStyle = '#ffffff';
   c.font = `800 30px ${FONT}`;
   c.fillText(`うしろの車：${stage.who}`, 42, 126, 1196);
-  film?.ends((n, v, r, seen) => {
+  film?.ends((n, v, r, look, light) => {
     const x = 40 + n * 612;
     const w = film.at.views > 1 ? 588 : 1200;
     c.fillStyle = n ? '#ffffff' : HI;
@@ -630,8 +657,14 @@ function photo(ok, saved) {
     c.textAlign = 'left';
     c.textBaseline = 'middle';
     c.fillText(v.name, x, 188);
-    drawBoard(c, makeBoard({ x, y: 216, w, h: 484 }, 1), r, { sky: stage.sky, tag: stage.tag, calm: true, counts: seen });
-    c.fillStyle = seen.size ? '#ffffff' : HI;
+    drawBoard(c, makeBoard({ x, y: 216, w, h: 484 }, 1), r, { ...look, calm: true });
+    c.save();
+    c.translate(x, 216);
+    light(c, w, 484, sign(r), 1);
+    c.restore();
+    c.fillStyle = r.cars.at(-1).at ? HI : '#ffffff';
+    c.textAlign = 'left';
+    c.textBaseline = 'middle';
     c.font = `900 32px ${FONT}`;
     c.fillText(v.last, x, 740, w);
   });
@@ -655,7 +688,7 @@ function resize() {
     view.height = Math.round(h * dpr);
     if (ring) scene = Object.assign(makeRing(w, h, dpr, Math.max(foot, h < 480 ? 76 : 120)), { kind });
     else {
-      const lay = layout(w, h, foot, h < 480 ? 54 : Math.min(w, h) >= 700 ? 74 : 60);
+      const lay = layout(w, h, foot, h < 480 ? 58 : Math.min(w, h) >= 700 ? 100 : 78);
       scene = { w, h, dpr, kind, lay, board: makeBoard(lay.board, dpr) };
       app.style.setProperty('--cut', `${lay.road.h}px`);
     }
@@ -678,7 +711,7 @@ function draw(now) {
   drawRoad(g, scene, stage, run, now, down);
   const intro = ready !== null;
   const lit = intro && ready.t > INTRO.who ? Math.ceil(Math.min(1, (ready.t - INTRO.who) / (INTRO.chain * 0.7)) * 24) : intro ? 1 : undefined;
-  drawBoard(g, scene.board, run, { sky: stage.sky, tag: stage.tag, meTag: intro && ready.t < INTRO.who ? '' : 'あなた', now, calm, counts, fresh, glow: lit });
+  drawBoard(g, scene.board, run, { sky: stage.sky, tag: stage.tag, meTag: intro && ready.t < INTRO.who ? '' : 'あなた', goal: stage.place, front, now, calm, counts, fresh, glow: lit });
 }
 
 function frame(now) {
