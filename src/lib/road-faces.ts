@@ -25,7 +25,7 @@ export const FACES: readonly Face[] = [
   { id: 'xmas', from: '2026-12-25', to: '2026-12-25', chip: 'メリークリスマス', ...CARD },
   { id: 'nenga', from: '2026-12-26', to: '2026-12-30', chip: '元日まで、あと{days}日', head: ['歩いてとどく', '年賀状'], say: ['羊をかくと、本当に歩いて、', '元日の0時にとどけます。'], go: '1通、出してみる' },
   { id: 'omisoka', from: '2026-12-31', to: '2026-12-31', chip: 'きょうは、大みそか', head: ['今夜0時に着く', '年賀状'], say: ['いまから出しても、間に合います。', '羊が、夜どおし歩きます。'], go: '1通、出してみる', more: { to: 'kane', text: '除夜の鐘を、みんなで108回つく' } },
-  { id: 'ganjitsu', from: '2027-01-01', to: '2027-01-01', chip: '2027年1月1日', head: ['あけまして', 'おめでとう'], say: ['年賀状が、歩いて着くころです。', '返事は、同じ羊にもたせて帰せます。'], go: '年賀状を出す', more: { to: 'hatsuhinode', text: '初日の出を、2回見る' }, sunrise: true },
+  { id: 'ganjitsu', from: '2027-01-01', to: '2027-01-01', chip: '2027年1月1日', head: ['あけまして', 'おめでとう'], say: ['年賀状が、歩いて着くころです。', '返事は、同じ羊にもたせて帰せます。'], go: '年賀状を出す', more: { to: 'hatsuhinode', text: '初日の出を2回見る' }, sunrise: true },
   { id: 'matsunouchi', from: '2027-01-02', to: '2027-01-07', chip: 'まだ、間に合います', head: ['歩いてとどく', '年賀状'], say: ['羊をかくと、本当に歩いて、', 'あしたの朝7時にとどけます。'], go: '1通、出してみる', sunrise: true },
 ];
 /** The face of a day in Japan (YYYY-MM-DD), if the road is there at all. */

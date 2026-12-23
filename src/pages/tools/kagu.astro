@@ -50,7 +50,7 @@ const ways = [
 <BaseLayout title={tool.title} description={tool.summary}>
   <header class="tool-head kg-head">
     <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
-    <h1><span class="nw">その家具、</span><span class="nw">部屋まで入る？</span></h1>
+    <h1><span class="nw">その家具は</span><span class="nw">部屋まで入る？</span></h1>
   </header>
 
   <div class="tool kg" data-kagu>
@@ -447,7 +447,7 @@ const ways = [
     signal.addEventListener('abort', () => resize.disconnect());
 
     q<HTMLButtonElement>('[data-send]').addEventListener('click', async () => {
-      const title = 'その家具、部屋まで入る？';
+      const title = 'その家具は部屋まで入る？';
       const url = `${location.origin}${location.pathname}?${toQuery(state)}`;
       const said = q('[data-sent]');
       if (navigator.share && matchMedia('(pointer: coarse)').matches) {

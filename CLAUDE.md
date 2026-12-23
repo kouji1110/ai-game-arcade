@@ -181,7 +181,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 
 - One word through every work, life and radio talk (`src/lib/sagasu.ts`, texts from `src/lib/sagasu-works.ts` → `/sagasu.json` at build). New games, stories, lives and talks are in it by themselves; a new *kind* of content needs a few lines in `sagasu-works.ts`. Never put an answer or a sealed text there: a story gives only its first 70%, a mystery only its introduction.
 
-## 本音を、たてにかくす手紙 (`/tools/tegami/`)
+## 本音をたてにかくす手紙 (`/tools/tegami/`)
 
 - The letters are only lines from `src/lib/kakushi-bank.ts`, put in an order that makes the hidden word stand in one column (`src/lib/kakushi.ts`). A sent link holds line numbers, so **append lines at the end only**; never edit, move or delete one (`tests/kakushi.test.ts` opens old links). At most 511 lines a voice.
 
@@ -209,11 +209,11 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - Minutes and people in, a plan with clock times out (`src/lib/nanpun.ts`). What it can offer is `IDEAS` in `src/lib/nanpun-ideas.ts`: add every new work there, with how long it takes and a line (≤44 letters) for each kind of company it suits; the line says how to enjoy it with those people, never an answer or an ending. A page without a thumbnail needs a picture: `scripts/nanpun-thumbs.mjs`.
 - A plan under way lives in `sessionStorage` and shows as a bar on the works' pages (`NanpunBar.astro`).
 
-## 初日の出を、2回見る (`/tools/hatsuhinode/`)
+## 初日の出を2回見る (`/tools/hatsuhinode/`)
 
 - Sunrise at a sea horizon for any day, place and eye height (`src/lib/hinode.ts`, checked against almanac times in `tests/hinode.test.ts`); the two scenes run in real time on the same numbers. Until noon on 1 January it opens on New Year's Day, after that on tomorrow, and while the sun is coming up over Japan the map is live. Keep the warning about not staring at the sun. `?at=2027-01-01T06:50` shows another moment.
 
-## 予定が、もう書いてあるカレンダー (`/tools/calendar/`)
+## 予定がもう書いてあるカレンダー (`/tools/calendar/`)
 
 - Twelve A4 sheets for 2027, drawn on a canvas (`src/scripts/calendar/sheet.ts`, lengths in mm), printed or saved as a PDF (`src/lib/calendar/pdf.ts`). The notes of another family on it are a story told in about 170 calendar notes and one mark a morning (`src/lib/calendar/story.ts`): no page, summary or log may tell what happens. On screen a month's notes open when that month comes (January at once); paper shows all of them.
 - After changing a word there: read the whole year again (dates, weekdays and the counted mornings hang together), then `node scripts/calendar-fonts.mjs` (four handwritings, cut to their letters). The child writes only characters she has learned by then (`tests/calendar.test.ts`). For 2028 the holidays (`year.ts`) come from the 暦要項 of 国立天文台.
