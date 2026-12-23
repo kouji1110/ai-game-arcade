@@ -136,8 +136,10 @@ export function poster(canvas, d) {
     fitted(`「${d.guest.name}」の`, y += 40, 42);
   } else fitted(`「${d.name}」の`, y, 50);
   c.fillStyle = '#ffe500';
-  c.font = `900 98px ${FONT}`;
-  c.fillText(`${d.years}後`, 40, y += 106, inner);
+  let big = 98;
+  do c.font = `900 ${big}px ${FONT}`;
+  while (c.measureText(`${d.years}後`).width > inner && (big -= 2) > 40);
+  c.fillText(`${d.years}後`, 40, y += 40 + big * 0.67, inner);
   c.fillStyle = '#ffffff';
   c.font = `800 33px ${FONT}`;
   // 2ひきの島では、数は下の札にあるので、どちらが多いかだけ

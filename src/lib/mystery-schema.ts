@@ -7,6 +7,8 @@ export const mysterySchema = z.object({
   title: z.string().min(1).max(60),
   /** Shown in lists. Must not spoil anything. */
   description: z.string().min(1).max(200),
+  /** One or two short sentences under the poster on /mysteries/: what happened, and nothing that helps. */
+  hook: z.string().min(1).max(60),
   /** Number of players, not counting the game master. */
   players: z.number().int().min(2).max(12),
   /** e.g. 約2時間 */
@@ -19,11 +21,6 @@ export const mysterySchema = z.object({
   gameMaster: z.boolean().default(true),
   /** Short note on heavy themes, shown as 「おとな向け・…」 in lists and on the intro page. */
   contentNote: z.string().min(1).max(40).optional(),
-  /** Cover picture (3:4), a file name under public/covers/mysteries/, e.g. saigo-no-juji.svg. */
-  cover: z
-    .string()
-    .regex(/^[a-z0-9-]+\.(svg|png|jpg|webp)$/)
-    .optional(),
   publishedAt: date,
   aiTools: z.array(z.string().min(1)).min(1),
   draft: z.boolean().default(false),

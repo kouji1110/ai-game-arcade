@@ -1,4 +1,6 @@
 import { createArt } from './art.js';
+import { createDirector, createLight, lotAt } from './auto.js';
+import { LAST, awayStory, partly, since, waiting } from './away.js';
 import { LATER, effect, later, measure } from './change.js';
 import { CRAYONS, INK, creature, css, stroke } from './draw.js';
 import { okStrokes, packEgg, readEgg } from './egg.js';
@@ -15,6 +17,7 @@ import { FAVS, KEEP, createShelf, okPast } from './shelf.js';
 import { FPS, createSim } from './sim.js';
 import { RUBBER, erase, mirror, toolRow } from './tools.js';
 import { drawTree, forget, portrait } from './tree.js';
+import { createWhole } from './whole.js';
 import { closing, nearName, remark, whyOf, yearOf } from './words.js';
 import { EVENTS, HOMES, LAND, WIDE, ground, newIsland, placeOf } from './world.js';
 
@@ -45,7 +48,7 @@ const write = (key, value) => {
 };
 const save = (() => {
   const d = read('save') || {};
-  return { finds: d.finds && typeof d.finds === 'object' ? d.finds : {}, past: (Array.isArray(d.past) ? d.past : []).filter(okPast).slice(-KEEP), mute: d.mute === true, told: d.told === true };
+  return { finds: d.finds && typeof d.finds === 'object' ? d.finds : {}, past: (Array.isArray(d.past) ? d.past : []).filter(okPast).slice(-KEEP), mute: d.mute === true, told: d.told === true, auto: d.auto === true };
 })();
 const shelf = createShelf(save.past, { put: write, get: read, drop: (key) => write(key, null) });
 const foundCount = () => FINDS.filter((f) => save.finds[f.id]).length;
@@ -142,8 +145,26 @@ function fit(canvas) {
 /** 年を、短く。1万年ちょうどなら「1万年」。 */
 const span4 = (gen) => (gen && gen % 100 === 0 ? `${gen / 100}万年` : yearOf(gen));
 let artEgg = null;
+/** 待っている年の合計。はじめの画面を開いたまま時間がたったら、出しなおす。 */
+const owed = () => save.past.reduce((sum, p) => sum + (p.id ? since(p, Date.now()).gens : 0), 0);
+let [titled, looked] = [0, 0];
 function refreshTitle() {
   const run = read('run');
+  const now = Date.now();
+  // 端末の時計がもどっていたら、そこから数えなおす
+  const odd = save.past.filter((p) => p.id && since(p, now).broken);
+  odd.forEach((p) => (p.at = now));
+  if (odd.length) keep();
+  const wait = egg ? null : waiting(save.past, run, now);
+  titled = owed();
+  $('goSeeIsle').hidden = !wait;
+  // いちばん目立つボタンは、いつも1つ
+  $('goSeeIsle').classList.toggle('main', !!wait);
+  $('goDraw').classList.toggle('main', !wait);
+  if (wait) {
+    $('isleNote').innerHTML = `「${esc(wait.p.name)}」の島は、<br />あれから${yearOf(wait.gens)}`;
+    $('goSeeIsle').onclick = () => openPast(wait.p);
+  }
   $('goOn').hidden = !run;
   if (run) $('onNote').textContent = `「${run.name}」の島・${yearOf(run.gen)}`;
   $('findCount').textContent = ` ${foundCount()} / ${FINDS.length}`;
@@ -154,8 +175,10 @@ function refreshTitle() {
     artEgg = egg;
     art.only(egg, egg && `「${egg.name}」`);
   }
-  $('shelf').hidden = !save.past.length || !!egg;
-  $('shelfRow').innerHTML = save.past.map((p, i) => `<button data-p="${i}" aria-label="「${esc(p.name)}」の島をひらく"><canvas></canvas><b>${esc(p.name)}</b><span>${p.fav ? '★ ' : ''}${span4(p.years)}</span></button>`).reverse().join('');
+  $('lead').hidden = !!wait;
+  $('shelf').hidden = !save.past.length || !!egg || (!!wait && save.past.length === 1);
+  const more = (p) => (p.id && p.id !== run?.id ? since(p, now).gens : 0);
+  $('shelfRow').innerHTML = save.past.map((p, i) => `<button data-p="${i}" aria-label="「${esc(p.name)}」の島をひらく"><canvas></canvas><b>${esc(p.name)}</b><span>${p.fav ? '★ ' : ''}${span4(p.years)}</span>${more(p) ? `<span class="more">＋${yearOf(more(p))}</span>` : ''}</button>`).reverse().join('');
   $('shelfRow').querySelectorAll('button').forEach((b) => {
     const p = save.past[b.dataset.p];
     const { c, w, h } = fit(b.querySelector('canvas'));
@@ -383,6 +406,7 @@ function ready(first) {
 
 /* ---- 島 ---- */
 let isl = null;
+let isleFrom = 'end'; // 1万年たった島を見ているとき、「もどる」で帰る画面
 let queued = null;
 let busy = false;
 let playing = true;
@@ -419,6 +443,8 @@ function reset(first, guest = null) {
   playing = true;
   timer = 0;
   [cam, camTo] = [2400, null];
+  film.clear();
+  [zoom, zoomTo, touched] = [1, 1, -1e9];
   for (const t of ['0', '1']) $('count').dataset[`n${t}`] = '';
   $('news').disabled = false;
   $('newsYear').textContent = '';
@@ -429,6 +455,8 @@ function buttons() {
   $('speed').hidden = !!isl?.done;
   $('speed').setAttribute('aria-pressed', String(fast));
   $('speed').textContent = fast ? 'ゆっくり' : 'はやく';
+  $('auto').hidden = !!isl?.done;
+  $('auto').setAttribute('aria-pressed', String(save.auto));
 }
 
 /* 島にいる子。体は、ほんとうに計算して動かす */
@@ -452,7 +480,8 @@ function turn(one, dir) {
   one.sim = createSim(one.rig, one.q.gait, placeOf(one.q.home, isl.isle), { at: clamp(one.sim.where(), a, b), dir, warm: one.sim.t, ...((one.q.home === 'tani' || one.q.home === 'umi') && { high: one.sim.middle() }) });
 }
 
-function apply(snap) {
+/** 計算のほうから来た1世代を、島に入れる（まだ、画面には何も出さない）。 */
+function absorb(snap) {
   isl.gen = snap.gen;
   isl.kinds = snap.kinds;
   isl.kills = snap.kills;
@@ -478,9 +507,6 @@ function apply(snap) {
   }
   if (changed) for (const one of actors.values()) if (!one.gone && one.sim.frame > 0) turn(one, one.sim.dir);
   for (const l of snap.lines) isl.lines.push(l);
-  if (snap.lines.some((l) => l.type === 'arrive')) isl.arrived = snap.lines.find((l) => l.type === 'arrive').id;
-  const after = afterwards();
-  if (after) isl.lines.push(after);
   for (const [id, gen] of Object.entries(snap.finds)) {
     isl.finds[id] = gen;
     if (!save.finds[id]) {
@@ -489,7 +515,14 @@ function apply(snap) {
       keep();
     }
   }
+}
+function apply(snap) {
+  absorb(snap);
+  if (snap.lines.some((l) => l.type === 'arrive')) isl.arrived = snap.lines.find((l) => l.type === 'arrive').id;
+  const after = afterwards();
+  if (after) isl.lines.push(after);
   tell(after ? [...snap.lines, after] : snap.lines);
+  if (save.auto) lastOnes();
   if ($('effect').hidden === false && isl.gen > isl.effectAt + (fast ? 4 : 1)) $('effect').hidden = true;
   $('year').textContent = yearOf(isl.gen);
   const kinds = isl.kinds.filter((k) => k.known && k.alive).length;
@@ -510,15 +543,34 @@ function afterwards() {
   isl.watch = null;
   return { gen: isl.gen, type: 'after', text: later(one.id, one.before, measure([...isl.folk.values()], isl.isle, isl.kills)), place: one.place };
 }
+/** 下の帯に出す文。id は、「見に行く」で行ける子。 */
+function news(small, text, id = null) {
+  $('newsYear').textContent = small;
+  $('newsText').textContent = text;
+  isl.see = id;
+  $('see').hidden = save.auto || !actors.has(id);
+}
+const yearly = (gen) => `${yearOf(gen)}　くわしい年表`;
+function jingle(line) {
+  if (line.type === 'find' && isl.fresh.some((f) => f.find === line.find)) chime([4, 5, 7], 0.08);
+  else if (line.type === 'kind' || line.type === 'land') chime([2, 4], 0.09, 0.06);
+  else if (line.type === 'event') chime([4, 2, 0], 0.14);
+}
 /** いちばん言いたいことを1つ、下の帯に。 */
 function tell(lines) {
+  // 自動のときは、カメラの番が、1つずつ見せる
+  if (save.auto && !isl.done) {
+    for (const l of lines) {
+      const q = isl.folk.get(l.id);
+      if (l.type !== 'event') film.cue({ ...l, kind: q?.kind ?? l.kind, home: q?.home ?? l.place ?? isl.kinds[l.kind]?.home });
+    }
+    lines.forEach(jingle);
+    return;
+  }
   const order = ['start', 'arrive', 'end', 'event', 'after', 'land', 'find', 'kind', 'lost'];
   const top = lines.slice().sort((a, b) => Number(!!b.big) - Number(!!a.big) || order.indexOf(a.type) - order.indexOf(b.type))[0];
   if (!top) return;
-  $('newsYear').textContent = `${yearOf(top.gen)}　くわしい年表`;
-  $('newsText').textContent = top.text;
-  isl.see = top.id ?? null;
-  $('see').hidden = !actors.has(isl.see);
+  news(yearly(top.gen), top.text, top.id ?? null);
   // しばらくだれもさわっていなければ、画面のほうから見に行く（同じ景色のまま、時間だけが過ぎないように）
   const now = performance.now();
   if (!calm.matches && isl.gen > 0 && !hold && now - touched > 9000 && now - moved > (fast ? 7000 : 4000)) {
@@ -526,9 +578,7 @@ function tell(lines) {
     else if (actors.has(isl.see) && Math.abs(actors.get(isl.see).sim.where() - cam) > 500) visit(actors.get(isl.see));
     if (camTo !== null) moved = now;
   }
-  if (top.type === 'find' && isl.fresh.some((f) => f.find === top.find)) chime([4, 5, 7], 0.08);
-  else if (top.type === 'kind' || top.type === 'land') chime([2, 4], 0.09, 0.06);
-  else if (top.type === 'event') chime([4, 2, 0], 0.14);
+  jingle(top);
 }
 /** とちゅうの島をしまう。いつ閉じても、同じ年から始められるように。 */
 function store() {
@@ -609,21 +659,55 @@ function march(dt) {
 }
 
 /* 1000年に1度のできごと */
-function choose() {
-  hold = true;
-  timer = 0;
-  if (isl.arrived) return arrival();
+/** 島に、いま起こせることを3つ。同じ島の同じ年なら、いつも同じ3つ。 */
+function offers() {
   const rnd = random(isl.gen * 7919 + (isl.births || 1) * 31 + isl.used.length);
   const pool = EVENTS.filter((e) => (!e.ok || e.ok(isl.isle)) && !(e.once && isl.used.includes(e.id)) && !(e.crash && isl.folk.size < 30) && isl.used[isl.used.length - 1] !== e.id);
   const list = [];
   while (list.length < 3 && pool.length) list.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+  return { list, rnd };
+}
+const choiceOf = (e) => `<button class="choice" data-e="${e.id}">${icon(e.id)}<b>${e.name}</b><span>${e.note}</span></button>`;
+function choose() {
+  hold = true;
+  timer = 0;
+  if (isl.arrived) return arrival();
+  const { list, rnd } = offers();
   sheet(`<h2 id="cardTitle">${yearOf(isl.gen)}たちました。島に何を起こしますか？</h2>
-    ${list.map((e) => `<button class="choice" data-e="${e.id}">${icon(e.id)}<b>${e.name}</b><span>${e.note}</span></button>`).join('')}
-    <button class="btn" data-e="">何もしない</button>`, false);
-  $('card').querySelectorAll('[data-e]').forEach((b) => (b.onclick = () => happen(b.dataset.e)));
+    ${list.map(choiceOf).join('')}
+    <div class="grid2"><button class="btn" data-e="">何もしない</button><button class="btn" id="byLot"></button></div><p id="lotSay" role="status"></p>`, false);
+  const buttons = [...$('card').querySelectorAll('[data-e]')];
+  buttons.forEach((b) => (b.onclick = () => happen(b.dataset.e)));
+  isl.lot = { t: 0, buttons, win: Math.floor(rnd() * buttons.length) };
+  lotState();
+  $('byLot').onclick = () => {
+    setAuto(!save.auto);
+    lotState();
+  };
+}
+/** 自動のときは、くじで決まる。そのことを、札にも書く。 */
+function lotState() {
+  isl.lot.t = 0;
+  isl.lot.buttons.forEach((b) => b.classList.remove('on'));
+  $('byLot').textContent = save.auto ? '自動をやめる' : '自動で進む';
+  $('lotSay').textContent = save.auto ? 'くじで決まります。押せば、えらべます。' : '「自動で進む」にすると、ここもくじで決まり、見ているだけで1万年たちます。';
+}
+function drawLot(dt) {
+  const { lot } = isl;
+  if (!lot || !save.auto || $('sheet').hidden || !hold) return;
+  lot.t += dt;
+  const { on, over } = lotAt(lot.t, lot.buttons.length, lot.win, fast ? 'fast' : 'slow', calm.matches);
+  if (on !== lot.on) {
+    lot.on = on;
+    lot.buttons.forEach((b, i) => b.classList.toggle('on', i === on));
+    if (on >= 0) tone(SCALE[on * 2], 0, 0.08, 'triangle', 0.05);
+  }
+  if (over) happen(lot.buttons[lot.win].dataset.e);
 }
 async function happen(id) {
+  if (!hold) return;
   closeSheet();
+  isl.lot = null;
   const mine = isl;
   if (id) {
     busy = true;
@@ -643,7 +727,10 @@ async function happen(id) {
     const fang = id === 'kiba' && [...isl.folk.values()].filter((q) => q.fang > 0.35).sort((a, b) => b.id - a.id)[0];
     // 数がへったときは、のこった子がいちばん多い所へ
     const most = (id === 'inseki' || id === 'hashika') && HOMES.reduce((p, q) => (now.here[q] > now.here[p] ? q : p));
-    if (place || most) camTo = middleOf(place || most);
+    if (save.auto) {
+      film.clear();
+      film.cue({ ...snap.lines.find((l) => l.type === 'event'), id: fang?.id, home: place || most || undefined });
+    } else if (place || most) camTo = middleOf(place || most);
     else if (fang && actors.has(fang.id)) visit(actors.get(fang.id));
     moved = performance.now();
   } else {
@@ -666,6 +753,7 @@ function showEffect(id, rows) {
 function arrival() {
   const q = isl.folk.get(isl.arrived) || [...isl.folk.values()].find((o) => isl.kinds[o.kind].root === 1);
   isl.arrived = null;
+  isl.lot = null;
   const n = [...isl.folk.values()].filter((o) => isl.kinds[o.kind].root === 0).length;
   const [a, b] = [0, 1].map((k) => esc(isl.kinds[k].name));
   sheet(`<h2 id="cardTitle">「${b}」のたまごが、流れつきました</h2><canvas id="portrait"></canvas>
@@ -673,6 +761,7 @@ function arrival() {
     <button class="btn main big" id="goSee">見に行く</button>`, false);
   walker($('portrait'), q, 'hara');
   $('goSee').onclick = () => {
+    isl.wait = null;
     closeSheet();
     isl.asked = isl.gen;
     hold = false;
@@ -680,6 +769,7 @@ function arrival() {
     const o = actors.get(q.id);
     if (o) visit(o);
   };
+  if (save.auto) isl.wait = { t: 0, go: $('goSee').onclick };
 }
 const middleOf = (home) => (LAND[home].x0 + LAND[home].x1) / 2 - (home === 'umi' ? 60 : 0);
 /** その子を、画面のまん中に。 */
@@ -688,14 +778,99 @@ function visit(o) {
   o.ring = 3;
 }
 
+/* ---- 自動で進む（auto.js） ---- */
+const film = createDirector();
+const light = createLight();
+/** 画面にさわった人がいれば、しばらくカメラをまかせる。 */
+const handsOff = () => performance.now() - touched > 8000;
+function setAuto(on) {
+  save.auto = on;
+  keep();
+  film.clear();
+  [zoomTo, camTo] = [1, null];
+  if (on) {
+    [playing, touched] = [true, -1e9];
+    if (isl?.lines.length) film.cue({ ...isl.lines[isl.lines.length - 1], gen: isl.gen });
+  } else if (isl) news(yearly(isl.gen), '自動をやめました。1000年に1度、手でえらびます。');
+  buttons();
+}
+$('auto').onclick = () => {
+  setAuto(!save.auto);
+  tone(SCALE[save.auto ? 5 : 2], 0, 0.14);
+};
+/** 名前のある種類の、さいごの1ぴきになったとき。 */
+function lastOnes() {
+  for (const k of isl.kinds) {
+    if (!k.known || k.alive > 3) (isl.lasts ??= new Set()).delete(k.id);
+    if (!k.known || k.alive !== 1 || k.peak < 8 || isl.lasts?.has(k.id)) continue;
+    (isl.lasts ??= new Set()).add(k.id);
+    const q = [...isl.folk.values()].find((c) => c.kind === k.id);
+    if (q) film.cue({ type: 'last', gen: isl.gen, id: q.id, kind: k.id, still: () => isl.kinds[k.id]?.alive === 1 && isl.folk.has(q.id), text: `「${k.name}」は、いま、この1ぴきだけ。いちばん多いときは、${heads(k.peak)}いました。` });
+  }
+}
+/** 見まわりの場面に付ける文。 */
+function words(shot) {
+  if (shot.type === 'wide') {
+    const here = [...isl.folk.values()].filter((q) => q.home === shot.home);
+    const top = isl.kinds.filter((k) => k.name).map((k) => [k, here.filter((q) => q.kind === k.id).length]).sort((a, b) => b[1] - a[1])[0];
+    return { small: LAND[shot.home].name, text: `いま、${heads(here.length)}が暮らしています。${top?.[1] ? `いちばん多いのは、${top[0].name}。` : ''}` };
+  }
+  const q = isl.folk.get(shot.id);
+  const kind = isl.kinds[q.kind];
+  return { small: `${nearName(kind, isl.kinds)}${kind.name ? '' : 'の、変わった子'}　${LAND[q.home].name}`, text: remark(q, { isle: isl.isle }) };
+}
+/** カメラを、いまの場面へ。遠いところへは、流れずに切りかわる。 */
+function shoot(shot) {
+  news(shot.small ?? yearly(shot.gen), shot.text);
+  if (!handsOff()) return;
+  const o = actors.get(shot.id);
+  if (!o && !shot.home) return void (zoomTo = 1);
+  camTo = o ? o.sim.where() : middleOf(shot.home);
+  const { half } = viewOf($('view').clientWidth, $('view').clientHeight);
+  zoomTo = o && !calm.matches ? closeTo(o) : 1;
+  if (calm.matches || Math.abs(camTo - cam) > half * 2.4) {
+    [cam, camTo, zoom] = [camTo, null, o ? 1 + (zoomTo - 1) * 0.5 : 1];
+    level = null;
+  }
+  if (o && !shot.small) o.ring = 3;
+}
+function autoTick(dt) {
+  if (!isl || !save.auto) return;
+  if (isl.wait && !$('sheet').hidden) {
+    isl.wait.t += dt;
+    if (isl.wait.t > (fast ? 3 : 6)) isl.wait.go();
+    return;
+  }
+  drawLot(dt);
+  if (isl.done || !playing || hold || !$('sheet').hidden) return;
+  const shot = film.step(dt, { gen: isl.gen, fast, words, folk: [...actors.values()].filter((o) => !o.gone).map((o) => o.q) });
+  if (shot) shoot(shot);
+  // 追っている子が動けば、カメラも動く
+  const o = actors.get(film.now?.id);
+  if (!o || !handsOff()) return;
+  if (o.gone && !o.seen) {
+    o.seen = true;
+    film.gone();
+  }
+  camTo = o.sim.where();
+}
+
 /* ---- 島を見る ---- */
+let [zoom, zoomTo] = [1, 1];
 const viewOf = (w, h) => {
   const deck = $('deck').offsetHeight;
   const wide = w > h;
-  const k = wide ? clamp((h - deck) / 640, 0.34, 0.95) : clamp(w / 1000, 0.34, 0.8);
+  const k = zoom * (wide ? clamp((h - deck) / 640, 0.34, 0.95) : clamp(w / 1000, 0.34, 0.8));
   const base = (h - deck) * (wide ? 0.76 : 0.82);
   return { k, base, half: w / 2 / k };
 };
+/** 1ぴきに寄るときの大きさ: 小さい子ほど、近くへ。 */
+function closeTo(o) {
+  const [w, h] = [$('view').clientWidth, $('view').clientHeight];
+  const { k, base } = viewOf(w, h);
+  const size = Math.max(o.q.h, o.q.w * 0.8, 90);
+  return clamp(Math.min(base * 0.42, w * 0.5) / (size * (k / zoom)), 1.1, 1.9);
+}
 /** 画面にさわった時と、画面がひとりで動いた時。 */
 let [touched, moved] = [0, 0];
 /** 絵にかく島。できごとのあとは、前の形から少しずつ変わっていくところを見せる（計算のほうは、もう変わっている）。 */
@@ -727,6 +902,7 @@ const levelAt = (x) => {
 };
 function paintIsland(dt, time) {
   const { c, w, h } = fit($('view'));
+  zoom += (zoomTo - zoom) * Math.min(1, dt * 1.8);
   const { k, base, half } = viewOf(w, h);
   const isle = (scenery = drawn(dt));
   if (camTo !== null) {
@@ -735,7 +911,7 @@ function paintIsland(dt, time) {
   }
   const lo = Math.min(half, WIDE / 2);
   cam = clamp(cam, lo, WIDE - lo);
-  level += (levelAt(cam) - level) * Math.min(1, dt * 5);
+  level = level === null ? levelAt(cam) : level + (levelAt(cam) - level) * Math.min(1, dt * 5);
   const y1 = level + (h - base) / k + 20;
   const view = { x0: cam - half, x1: cam + half, y1, isle };
   const night = calm.matches ? 0 : nightOf(time - (isl.dawn ??= time));
@@ -895,7 +1071,7 @@ function placesState() {
 }
 $('places').innerHTML = HOMES.map((q) => `<button data-h="${q}">${LAND[q].name.replace('吹きあげ', '')}</button>`).join('');
 $('places').querySelectorAll('button').forEach((b) => (b.onclick = () => {
-  touched = performance.now();
+  [touched, zoomTo] = [performance.now(), 1];
   camTo = middleOf(b.dataset.h);
 }));
 
@@ -910,7 +1086,7 @@ $('view').addEventListener('pointermove', (e) => {
   const d = e.clientX - drag.x;
   if (Math.hypot(d, e.clientY - drag.y) > 8) drag.moved = true;
   if (!drag.moved) return;
-  camTo = null;
+  [camTo, zoomTo] = [null, 1];
   cam = drag.cam - d / viewOf($('view').clientWidth, $('view').clientHeight).k;
 });
 $('view').addEventListener('pointerup', (e) => {
@@ -1049,7 +1225,7 @@ $('speed').onclick = () => {
   buttons();
 };
 $('leave').onclick = () => {
-  if (isl?.done) return show('end');
+  if (isl?.done) return show(isleFrom);
   store();
   isl = null;
   show('title');
@@ -1300,6 +1476,13 @@ function entryOf() {
   };
 }
 const drawEntry = (canvas, p) => poster(canvas, { ...p, years: span4(p.years), closing: String(p.words || ''), isle: p.isle || { cold: Number(p.cold) || 0 }, guest: p.guest && okStrokes(p.guest.strokes) ? p.guest : null });
+/** はじめの画面と、サイトのトップを歩く先祖たち。 */
+function keepMine() {
+  const { line = [], from } = pickLine() || {};
+  const steps = [...new Set(Array.from({ length: 13 }, (_, i) => line[Math.round((i * (line.length - 1)) / 12)]))].filter(Boolean);
+  if (steps.length > 1) write('mine', { name: from, id: isl.id, line: steps.map((q, i) => [i === steps.length - 1 ? isl.gen : q.gen, q.home, q.fang, packEgg(q, '')]) });
+  art.mine();
+}
 function finish() {
   isl.done = true;
   timer = 0;
@@ -1309,11 +1492,7 @@ function finish() {
   if (fav) isl.entry.fav = true;
   isl.id = isl.entry.id;
   const whole = shelf.add(isl.entry, pack(isl));
-  // はじめの画面と、サイトのトップを歩く先祖たち
-  const { line = [], from } = pickLine() || {};
-  const steps = [...new Set(Array.from({ length: 13 }, (_, i) => line[Math.round((i * (line.length - 1)) / 12)]))].filter(Boolean);
-  if (steps.length > 1) write('mine', { name: from, id: isl.id, line: steps.map((q, i) => [i === steps.length - 1 ? isl.gen : q.gen, q.home, q.fang, packEgg(q, '')]) });
-  art.mine();
+  keepMine();
   keep();
   write('run', null);
   paintEnd({ news, note: whole ? `この島は「いままでの島」に残りました。${KEEP}つまで残り、それより前の島は、お気に入りのほかは消えていきます。` : 'この端末に空きがないため、残せたのは絵だけです。家系図と先祖は、いまのうちに見てください。' });
@@ -1330,16 +1509,21 @@ function paintEnd({ news = [], note = '' } = {}) {
   $('poster').setAttribute('aria-label', `「${p.name}」の${years}後の絵。${p.words}`);
   $('endWords').innerHTML = `<h2>${esc(p.words)}</h2>
     ${news.length ? `<p class="new"><b>図鑑が${news.length}ますうまりました。</b>${news.slice(0, 5).map((id) => `「${FINDS.find((f) => f.id === id).name}」`).join('')}${news.length > 5 ? 'など' : ''}</p>` : ''}
+    ${p.id && isl.gen < LAST ? '<p class="going">この島は、閉じているあいだも、1時間で100年ずつ進みます。</p>' : ''}
     ${way ? `<button class="btn main big" id="eTrace">「${esc(way.from)}」からの${span4(isl.gen - way.line[0].gen)}を見る</button>` : ''}
     <div class="grid2"><button class="btn" id="eTree">家系図</button><button class="btn" id="eIsle">島を見る</button><button class="btn" id="eMore">もう1万年</button><button class="btn" id="eEgg">たまごを送る</button></div>
     <h3>いま島にいる${alive.length}種類</h3>
     <div class="kinds">${alive.map((k) => `<button data-k="${k.id}"><canvas></canvas><b>${esc(k.name)}</b><span>${LAND[sampleOf(k).home].name}</span><span>${heads(k.alive)}</span></button>`).join('')}</div>
     <div class="nums"><div>生まれた子<b>${isl.births.toLocaleString('ja-JP')}</b></div><div>いまいる種類<b>${alive.length}</b></div><div>消えた種類<b>${p.lost ?? isl.kinds.filter((k) => k.known && !k.alive).length}</b></div></div>
+    ${wishBox()}
     ${note ? `<p>${note}</p>` : ''}
     <div class="grid2"><button class="btn" id="eNew">新しい島</button><button class="btn" id="eDrop">この島を消す</button></div>`;
   if (way) $('eTrace').onclick = () => trace(way.line[way.line.length - 1].id, way.kind.name);
   $('eTree').onclick = openTree;
-  $('eIsle').onclick = () => show('island');
+  $('eIsle').onclick = () => {
+    isleFrom = 'end';
+    show('island');
+  };
   $('eEgg').onclick = () => sendEgg(isl.folk.get(top.id), top.name);
   $('eMore').onclick = () => goOnward();
   $('eNew').onclick = () => {
@@ -1351,18 +1535,19 @@ function paintEnd({ news = [], note = '' } = {}) {
     sheet(`<h2 id="cardTitle">「${esc(p.name)}」の島を消しますか？</h2><p>家系図も先祖の行列も、見られなくなります。もとにはもどせません。</p><button class="btn main big" data-close>残しておく</button><button class="btn big" id="drop">消す</button>`);
     $('drop').onclick = () => {
       closeSheet();
-      forgetIsle(p);
+      forgetIsle(isl.shelved ?? p);
       show('title');
     };
   };
   $('endWords').querySelectorAll('[data-k]').forEach((b) => (b.onclick = () => kindCard(isl.kinds[b.dataset.k])));
+  wishReady($('endWords'));
   star();
   buttons();
   show('end');
   $('endBox').scrollTop = 0;
   $('endWords').querySelectorAll('[data-k]').forEach((b) => {
     const { c, w, h } = fit(b.querySelector('canvas'));
-    portrait(c, sampleOf(isl.kinds[b.dataset.k]), w / 2, h - 3, Math.min(w, h) - 4, 1);
+    portrait(c, sampleOf(isl.kinds[b.dataset.k]), w / 2, h - 3, w - 6, 1, h - 4);
   });
   const msg = { type: 'arcade:result', slug: SLUG, text: `らくがき「${p.name}」の${years}後\n${p.words}`.slice(0, 190) };
   try {
@@ -1426,6 +1611,11 @@ async function goOnward(sure = false) {
   [playing, hold, timer] = [true, false, 0];
   buttons();
   show('island');
+  // 起こしておくと決めたことがあれば、まず、それから
+  if (EVENTS.some((e) => e.id === isl.entry.wish)) {
+    hold = true;
+    happen(isl.entry.wish);
+  }
 }
 
 /* ---- いままでの島 ---- */
@@ -1438,6 +1628,8 @@ function openPast(p) {
   }
   if (!u) return openPicture(p);
   revive(u, { ...u.kinds[0].type, name: p.name }, p.guest);
+  const time = since(p, Date.now());
+  if (time.gens && read('run')?.id !== p.id) return catchUp(p, u, time);
   Object.assign(isl, { folk: u.folk, done: true, shut: true, id: p.id, entry: p });
   for (const q of isl.folk.values()) enter(q, false);
   $('year').textContent = yearOf(isl.gen);
@@ -1445,6 +1637,249 @@ function openPast(p) {
   tell(isl.lines.slice(-1));
   paintEnd();
 }
+/* ---- 見ていないあいだの時間（away.js） ---- */
+const whole = createWhole();
+let gapNow = null; // 早送りの途中（told になる前）と、そのあとの知らせ
+const SLOW = 8000; // これより長くかかる端末では、途中で見ることもできる
+const halt = (ms) => new Promise((ok) => setTimeout(ok, ms));
+/** 閉じていたぶんを、いま計算する。見せるのは、計算できた世代だけ。途中でやめたら、何も残さない（次に、同じことが起きる）。 */
+async function catchUp(p, u, time) {
+  Object.assign(isl, { done: true, id: p.id, entry: p, newFinds: [] });
+  const mine = isl;
+  const [gen0, from] = [isl.gen, isl.lines.length];
+  gapNow = { told: false };
+  $('while').className = '';
+  $('whileStop').hidden = true;
+  $('report').hidden = true;
+  $('whole').hidden = false;
+  const count = () => {
+    $('whileYear').textContent = yearOf(isl.gen - gen0);
+    $('whileNote').textContent = `いま${yearOf(isl.gen)}・${heads(isl.folk.size)}・${livingKinds().length}種類`;
+  };
+  $('whileNote').textContent = '';
+  $('whileYear').textContent = yearOf(0);
+  show('while');
+  connect();
+  const step = async (name, args) => {
+    const snap = await ask(name, args);
+    if (mine !== isl) return false;
+    absorb(snap);
+    count();
+    return true;
+  };
+  try {
+    if (!(await step('restore', { data: toEngine(u) }))) return;
+    await halt(900);
+    if (mine !== isl) return;
+    const wish = EVENTS.find((e) => e.id === p.wish);
+    let before = null;
+    if (wish) {
+      if (!wish.crash && !wish.plague) before = measure([...isl.folk.values()], isl.isle, isl.kills);
+      if (!(await step('happen', { id: wish.id }))) return;
+      isl.used.push(wish.id);
+      // 数がへるできごとは、へった後からをくらべる
+      before ??= measure([...isl.folk.values()], isl.isle, isl.kills);
+      await halt(700);
+    }
+    const pace = clamp(4800 / time.gens, 190, 620);
+    const began = performance.now();
+    let done = 0;
+    for (; done < time.gens && !gapNow.stop; done++) {
+      $('whileStop').hidden = performance.now() - began < SLOW || time.gens - done < 3;
+      const next = performance.now() + pace;
+      if (!(await step('age'))) return;
+      tone(SCALE[(done * 2) % 5] / 2, 0, 0.3, 'sine', 0.05);
+      await halt(Math.max(0, next - performance.now()));
+      if (mine !== isl) return;
+    }
+    $('whileStop').hidden = true;
+    const after = wish && later(wish.id, before, measure([...isl.folk.values()], isl.isle, isl.kills), done);
+    if (after) isl.lines.push({ gen: isl.gen, type: 'after', text: after });
+    const story = awayStory(isl, gen0, from);
+    const entry = { ...entryOf(), at: partly(time, done), ...(p.fav && { fav: true }) };
+    const kept = shelf.renew(p, entry, pack(isl));
+    isl.entry = entry;
+    if (!kept) {
+      delete entry.id; // しまえなかった。棚には、前のままの島が残っている
+      isl.shelved = p;
+    }
+    if (kept && [undefined, isl.id].includes(read('mine')?.id)) keepMine();
+    keep();
+    await halt(700);
+    if (mine === isl) tellAway(story, { full: time.full && done === time.gens, rest: time.gens - done, kept, wish, after });
+  } catch {
+    if (mine !== isl) return;
+    isl = null;
+    show('title');
+  }
+}
+const kindButton = (k, words, lost) => `<button data-k="${k.id}"${lost ? ' class="lost"' : ''}><canvas></canvas><b>${esc(k.name)}</b>${words.map((t) => `<span>${t}</span>`).join('')}</button>`;
+function tellAway(s, { full, rest, kept, wish, after }) {
+  const { most } = s;
+  const now = yearOf(isl.gen);
+  $('whileYear').textContent = yearOf(s.years);
+  $('whileNote').innerHTML = `たちました。${esc(`「${isl.name}」`)}の島は、<span class="nw">いま${now}です。</span>${full ? '<br />これより先は、進まずに待っていました。' : rest ? `<br />のこりの${yearOf(rest)}は、次にひらいたときに。` : ''}`;
+  const lived = (k) => `${yearOf(k.died - k.born)}いた`;
+  const part = (title, list, words, lost, note = '') => (list.length ? `<h3>${title} <i>${list.length}</i></h3>${note && `<p>${note}</p>`}<div class="kinds">${list.map((k) => kindButton(k, words(k), lost)).join('')}</div>` : '');
+  $('report').innerHTML = `${most ? '<canvas id="turn"></canvas>' : ''}<div id="reportWords">
+    <h2>${most ? `いちばん変わったのは、<span>${esc(most.kind.from === null ? `「${most.kind.name}」` : most.kind.name)}の</span><span>1ぴき。</span>` : '姿の変わった子は、まだいません。'}</h2>
+    ${most ? (most.rows.length ? `<div class="turned">${most.rows.map(([what, a, b]) => `<div>${what}<b${/\d/.test(b) || b.length < 4 ? '' : ' class="long"'}><s>${a}</s>${b}</b></div>`).join('')}</div>` : '<p>それでも、見た目はほとんど同じです。</p>') : ''}
+    <div class="grid2" id="reportGo"><button class="btn main" id="rIsle">島を見に行く</button><button class="btn" id="rEnd">${now}の記録</button></div>
+    ${after ? `<div class="came">${icon(wish.id)}<p>${esc(after)}</p></div>` : ''}
+    ${part('新しい種類', s.born, (k) => [LAND[k.home].name, heads(k.alive)])}
+    ${part('いなくなった種類', s.lost, (k) => [lived(k)], true)}
+    ${part('会えなかった種類', s.missed, (k) => [lived(k)], true, 'いないあいだに生まれて、いなくなりました。')}
+    ${s.born.length + s.lost.length + s.missed.length ? '' : '<p>新しい種類も、いなくなった種類も、ありませんでした。</p>'}
+    ${wishBox()}
+    ${s.lines.length ? `<h3>そのあいだの年表</h3><ul class="log">${s.lines.map((l) => `<li${l.big ? ' class="big"' : ''}><b>${yearOf(l.gen)}</b><span>${esc(l.text)}</span></li>`).join('')}</ul>` : ''}
+    ${kept ? '' : '<p>この端末に空きがないため、進んだぶんは、しまえませんでした。古い島を消すと、しまえるようになります。</p>'}
+  </div>`;
+  $('whole').hidden = true;
+  $('report').hidden = false;
+  $('while').className = 'told';
+  $('while').scrollTop = $('whileMain').scrollTop = 0;
+  gapNow = { told: true, turn: most && createTurn(most.line, isl.gen, isl.gen - s.years) };
+  if (most) $('turn').setAttribute('aria-label', `${now}の${most.kind.name}と、その${yearOf(s.years)}前の先祖の絵`);
+  $('report').querySelectorAll('[data-k]').forEach((b) => {
+    const k = isl.kinds[b.dataset.k];
+    const { c, w, h } = fit(b.querySelector('canvas'));
+    portrait(c, k.alive ? sampleOf(k) : k.type, w / 2, h - 3, w - 6, 1, h - 4);
+    b.onclick = () => kindCard(k);
+  });
+  $('rIsle').onclick = () => {
+    isleFrom = 'while';
+    show('island');
+    buttons();
+    $('year').textContent = now;
+    $('count').textContent = `${heads(isl.folk.size)}・${livingKinds().length}種類`;
+    const last = most?.line.at(-1);
+    news(last ? most.kind.name : '島', last ? remark(last, { isle: isl.isle }) : '', last?.id);
+    if (last && actors.has(last.id)) visit(actors.get(last.id));
+  };
+  $('rEnd').onclick = () => paintEnd();
+  wishReady($('report'));
+  chime([0, 2, 4, 7], 0.12);
+}
+$('whileStop').onclick = () => {
+  gapNow.stop = true;
+  $('whileStop').hidden = true;
+};
+$('whileBack').onclick = () => {
+  [isl, gapNow] = [null, null];
+  show('title');
+};
+/** 次に来るまでに、島に起こしておくこと。 */
+function wishBox() {
+  if (!isl.entry?.id) return '';
+  if (isl.gen >= LAST) return '<h3>この島は、もう待っているだけです</h3><p>10万年をこえた島は、見ていないあいだは進みません。</p>';
+  return `<h3>次に来るまでに、起こしておくこと</h3><p>島は、閉じているあいだに、1時間で100年ずつ進みます。1つえらんでおくと、まず、それが起きます。</p>
+    <div class="wish">${offers().list.map(choiceOf).join('')}</div><p class="wished" role="status"></p>`;
+}
+function wishReady(box) {
+  const list = [...box.querySelectorAll('.wish [data-e]')];
+  if (!list.length) return;
+  const p = isl.entry;
+  const mark = () => {
+    list.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.e === p.wish)));
+    box.querySelector('.wished').textContent = p.wish ? `「${EVENTS.find((e) => e.id === p.wish).name}」にしました。どうなったかは、次に来たときに。もう一度押すと、やめられます。` : '';
+  };
+  list.forEach((b) => (b.onclick = () => {
+    if (p.wish === b.dataset.e) delete p.wish;
+    else p.wish = b.dataset.e;
+    keep();
+    mark();
+    tone(SCALE[p.wish ? 5 : 2], 0, 0.14);
+  }));
+  mark();
+}
+/** 前とあと。左は、島を出たときにそこにいた先祖。右は、その先祖から、いまの子まで、本当にいた子を順に。 */
+function createTurn(line, gen, gen0) {
+  const make = (q, old) => {
+    const rig = bodyOf(q.strokes, q.face);
+    return { q, rig, sim: createSim(rig, q.gait, stand(q.home), { warm: old?.sim.t ?? 0 }), off: old ? old.off + old.cx : 0, cx: 0, y: null };
+  };
+  const big = (get) => Math.max(...line.map(get), 60);
+  const [tall, wide] = [big((q) => q.h), big((q) => q.w)];
+  return { line, gen, gen0, tall, wide, make, a: make(line[0]), b: make(line[calm.matches ? line.length - 1 : 0]), i: calm.matches ? line.length - 1 : 0, t: -0.6 };
+}
+function paintTurn(steps, dt, time) {
+  const s = gapNow.turn;
+  const last = s.line.length - 1;
+  s.t += dt;
+  if (!calm.matches && s.t > (s.i === last ? 5 : clamp(4 / last, 0.32, 0.9))) {
+    s.i = s.i === last ? 0 : s.i + 1;
+    s.t = s.i ? 0 : -0.6;
+    s.b = s.make(s.line[s.i], s.b);
+  }
+  const { c, w, h } = fit($('turn'));
+  // 上の 74 は、年と場所の札
+  const k = Math.min((h * 0.84 - 74) / s.tall, (h - 92) / Math.max(s.tall, s.wide * 0.75), (w * 0.42) / s.wide, 1.4);
+  for (const [o, x] of [[s.a, 0], [s.b, w / 2]]) {
+    for (let i = 0; i < steps; i++) o.sim.step();
+    o.cx += (o.sim.center() - o.cx) * 0.25;
+    const up = floats(o.q.home);
+    const mid = up ? o.sim.middle() : 0;
+    o.y = o.y === null ? mid : o.y + (mid - o.y) * 0.1;
+    const floor = up ? h - 18 : h * 0.84;
+    c.save();
+    c.beginPath();
+    c.rect(x, 0, w / 2, h);
+    c.clip();
+    c.translate(x, 0);
+    c.fillStyle = wallOf(o.q.home);
+    c.fillRect(0, 0, w / 2, h);
+    c.fillStyle = PAINT[o.q.home];
+    c.fillRect(0, floor, w / 2, h);
+    c.fillStyle = 'rgb(29 36 48 / 16%)';
+    const off = ((((o.off + o.cx) * k) % 70) + 70) % 70;
+    if (!up) for (let i = -1; i < w / 140 + 1; i++) c.fillRect(i * 70 - off, floor + 12, 28, 6);
+    if (o.q.home === 'tani') {
+      c.strokeStyle = '#ffffff';
+      c.lineWidth = 4;
+      c.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        const y = floor - ((time * 150 + i * 97) % (floor + 40));
+        c.beginPath();
+        c.moveTo(((i * 71) % (w / 2 - 20)) + 10, y);
+        c.lineTo(((i * 71) % (w / 2 - 20)) + 12, y - 24);
+        c.stroke();
+      }
+    }
+    c.translate(w / 4, up ? h / 2 + 28 : floor);
+    c.scale(k, k);
+    c.translate(-o.cx, -(up ? o.y : 0));
+    creature(c, { rig: o.rig, strokes: o.q.strokes, fang: o.q.fang }, o.sim, { blink: blinks(o === s.a ? 1 : 2, time) });
+    c.restore();
+  }
+  const label = (gen, home, x, hot) => {
+    c.font = "900 22px 'Hiragino Sans','Noto Sans JP','Yu Gothic UI',sans-serif";
+    const wide = c.measureText(yearOf(gen)).width;
+    c.fillStyle = hot ? '#ffe500' : '#fffaf3';
+    c.beginPath();
+    c.roundRect(x, 12, wide + 24, 36, 18);
+    c.fill();
+    c.fillStyle = INK;
+    c.textAlign = 'left';
+    c.textBaseline = 'middle';
+    c.fillText(yearOf(gen), x + 12, 31);
+    c.font = "800 14px 'Hiragino Sans','Noto Sans JP','Yu Gothic UI',sans-serif";
+    c.fillText(LAND[home].name, x + 12, 63);
+  };
+  label(s.gen0, s.a.q.home, 12, false);
+  label(s.i === last ? s.gen : Math.max(s.gen0, s.b.q.gen), s.b.q.home, w / 2 + 12, s.i === last);
+}
+function paintWhole(time) {
+  const { c, w, h, r } = fit($('whole'));
+  if (!w || !h) return;
+  [scenery, field] = [isl.isle, 60];
+  const air = Object.fromEntries(HOMES.map((q) => [q, airOf(q, isl.isle, 0)]));
+  const all = [...actors.values()].sort((a, b) => a.lane - b.lane || a.q.id - b.q.id);
+  whole(c, w, h, r, isl.isle, time, {
+    count: (home) => all.filter((o) => o.q.home === home && !o.gone).length,
+    draw: (home) => all.filter((o) => o.q.home === home).forEach((o) => paintOne(c, Object.assign(o, { air: air[home] }), time)),
+  });
+}
+
 /** 前の版の島と、空きが足りなかった島は、絵だけ。 */
 function openPicture(p) {
   sheet(`<h2 id="cardTitle">「${esc(p.name)}」の${span4(p.years)}後</h2><canvas id="picture"></canvas><p>${esc(p.words || '')}</p><p>この島は、絵だけが残っています。</p>
@@ -1568,9 +2003,10 @@ $('goHelp').onclick = () => sheet(`<h2 id="cardTitle">遊び方</h2><ul>
   <li>子どもは、親を少しだけかきまちがえた絵です。線がずれたり、ふえたり、色が変わったりします。</li>
   <li>食べものを取れた子だけが、次の子どもをのこします。どんな形が生きのこるかは、作ったAIも知りません。</li>
   <li>1000年に1度、島に起こすことを1つえらべます。</li>
+  <li>「自動で進む」にすると、えらぶ所はくじで決まり、見ているだけで1万年まで進みます。いつでも、やめられます。</li>
   <li>生きものを押すと、その子の先祖を、かいた1ぴきまでたどれます。</li>
   <li>太い線は重くて力が強く、細い線は軽くて風にのります。太さも、子どもに伝わります。</li>
-  <li>とじているあいだは、島の時間も止まります。1万年たった島は、${KEEP}つまでこの端末に残ります。</li></ul><button class="btn main big" data-close>とじる</button>`);
+  <li>1万年たった島は、${KEEP}つまでこの端末に残ります。閉じているあいだも、1時間で100年ずつ進みます（いちどに2,400年まで）。とちゅうの島は、閉じると止まります。</li></ul><button class="btn main big" data-close>とじる</button>`);
 document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => show(b.dataset.go)));
 const sound = () => $('sound').setAttribute('aria-pressed', String(!save.mute));
 $('sound').onclick = () => {
@@ -1620,7 +2056,13 @@ function frame(now) {
     look = now;
     const gone = shut();
     if (gone && !asleep && screen === 'island') store();
+    // 開いたまま、時間がたっていたとき
+    if (screen === 'title' && !gone && (asleep || now - looked > 20000)) {
+      looked = now;
+      if (owed() !== titled) refreshTitle();
+    }
     asleep = gone;
+    light(!gone && save.auto && screen === 'island' && playing && !!isl && !isl.done);
   }
   if (asleep) return void (before = now);
   const dt = Math.min(0.05, (now - before) / 1000 || 0);
@@ -1631,11 +2073,19 @@ function frame(now) {
   const time = now / 1000;
   if (screen === 'title') art(steps, dt, time);
   else if (screen === 'island' && isl) {
+    autoTick(dt);
     march(dt);
     const w = $('view').clientWidth;
     stepActors(dt, steps, viewOf(w, $('view').clientHeight).half);
     if (isl) paintIsland(dt, time);
   } else if (screen === 'march' && trail) paintMarch(steps, dt, time);
+  else if (screen === 'while' && isl && gapNow) {
+    if (gapNow.turn) paintTurn(steps, dt, time);
+    else if (!gapNow.told) {
+      stepActors(dt, steps, Infinity);
+      paintWhole(time);
+    }
+  }
   if (paintCard && !$('sheet').hidden) paintCard(steps, time);
 }
 addEventListener('resize', () => {

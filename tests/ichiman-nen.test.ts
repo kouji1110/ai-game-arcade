@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { createDirector, createLight, lengthOfShot, lotAt } from '../public/play/ichiman-nen/auto.js';
+import { HOUR, LAST, MOST, awayStory, changes, partly, since, waiting } from '../public/play/ichiman-nen/away.js';
 import { effect, later, measure } from '../public/play/ichiman-nen/change.js';
 import { CRAYONS } from '../public/play/ichiman-nen/draw.js';
 import { packEgg, readEgg } from '../public/play/ichiman-nen/egg.js';
@@ -13,6 +16,7 @@ import { SAMPLE, STARTERS } from '../public/play/ichiman-nen/sample.js';
 import { FAVS, KEEP, createShelf, okPast } from '../public/play/ichiman-nen/shelf.js';
 import { createSim, trial } from '../public/play/ichiman-nen/sim.js';
 import { bands } from '../public/play/ichiman-nen/tree.js';
+import { cells } from '../public/play/ichiman-nen/whole.js';
 import { EVENTS, HOMES, START, newIsland, placeOf } from '../public/play/ichiman-nen/world.js';
 
 type Pt = [number, number];
@@ -257,6 +261,110 @@ describe('島をしまう', () => {
   });
 });
 
+describe('見ていないあいだの時間', () => {
+  const T = Date.UTC(2026, 11, 24, 3);
+  it('is 100 years an hour, one day at most, and keeps the minutes left over', () => {
+    expect(since({ at: T, years: 100 }, T + 59 * 60e3)).toMatchObject({ gens: 0, full: false, at: T });
+    expect(since({ at: T, years: 100 }, T + 2.9 * HOUR)).toMatchObject({ gens: 2, full: false, at: T + 2 * HOUR });
+    expect(since({ at: T, years: 100 }, T + MOST * HOUR)).toMatchObject({ gens: MOST, full: false });
+    expect(since({ at: T, years: 100 }, T + 900 * HOUR)).toMatchObject({ gens: MOST, full: true, at: T + 900 * HOUR });
+    // The island waits: it does not go on past 100,000 years.
+    expect(since({ at: T, years: LAST - 3 }, T + 900 * HOUR)).toMatchObject({ gens: 3, full: false });
+    expect(since({ at: T, years: LAST + 50 }, T + 9 * HOUR).gens).toBe(0);
+    // Seen half-way on a slow device: the rest is still waiting.
+    const time = since({ at: T, years: 100 }, T + 10.5 * HOUR);
+    expect(since({ at: partly(time, 4), years: 104 }, T + 10.5 * HOUR).gens).toBe(6);
+  });
+  it('starts again from now when the clock was wrong', () => {
+    for (const at of [T + 5 * HOUR, undefined, null, Number.NaN, '2026', -1, 0]) expect(since({ at, years: 100 } as any, T)).toEqual({ gens: 0, full: false, at: T, broken: true });
+  });
+  it('finds the island that waits, but not a picture, nor one that is being watched right now', () => {
+    const past = [{ id: 'a', at: T, years: 100 }, { id: 'b', at: T, years: 100 }, { at: T, years: 100 }, { id: 'c', at: T + 8 * HOUR, years: 100 }];
+    expect(waiting(past, null, T + 5 * HOUR)).toMatchObject({ gens: 5, p: { id: 'b' } });
+    expect(waiting(past, { id: 'b' }, T + 5 * HOUR)).toMatchObject({ p: { id: 'a' } });
+    expect(waiting(past, null, T)).toBeNull();
+    expect(waiting(undefined, null, T)).toBeNull();
+  });
+
+  // Kept by the game as it was on 2026-12-23. Such islands are in people's browsers.
+  const OLD = JSON.parse(readFileSync(new URL('fixtures/ichiman-island.json', import.meta.url), 'utf8'));
+  const goOn = (gens: number, event = '') => {
+    const u = unpack(structuredClone(OLD.island));
+    const engine = createEngine();
+    const { isl, take } = watch(engine, engine.restore({ data: toEngine(u) }));
+    Object.assign(isl, { lines: [...u.lines], history: [...u.history], book: new Map([...u.book, ...isl.book]) });
+    if (event) take(engine.happen({ id: event }));
+    for (let i = 0; i < gens; i++) take(engine.age());
+    return { u, isl };
+  };
+  it('opens an island kept before, and works out the same years for the same time away', { timeout: 60_000 }, () => {
+    const a = goOn(6, 'samuku');
+    expect([...a.u.folk.keys()]).toEqual(OLD.first);
+    expect(a.isl.gen).toBe(a.u.gen + 6);
+    expect(JSON.stringify(pack(goOn(6, 'samuku').isl))).toBe(JSON.stringify(pack(a.isl)));
+  });
+  it('tells only what happened: the one before was really there, and the one after is its descendant', { timeout: 60_000 }, () => {
+    const { u, isl } = goOn(9);
+    const s = awayStory(isl, u.gen, u.lines.length);
+    expect(s.years).toBe(9);
+    const line = s.most!.line as { id: number; mom: number; gen: number }[];
+    expect(u.folk.has(line[0]!.id)).toBe(true);
+    expect(isl.folk.has(line.at(-1)!.id)).toBe(true);
+    line.slice(1).forEach((q, i) => {
+      expect(q.mom).toBe(line[i]!.id);
+      expect(q.gen).toBeGreaterThan(u.gen);
+    });
+    expect(s.most!.rows.length).toBeLessThanOrEqual(3);
+    for (const [what, a, b] of s.most!.rows) expect(a, what).not.toBe(b);
+    expect(s.lines).toEqual(isl.lines.slice(u.lines.length));
+    for (const k of s.born) expect(isl.folk.size && [...isl.folk.values()].some((q) => q.kind === k.id)).toBe(true);
+    for (const k of [...s.lost, ...s.missed]) expect([...isl.folk.values()].some((q) => q.kind === k.id)).toBe(false);
+    // Nobody was born since: nothing to show, and nothing made up.
+    expect(awayStory(goOn(0).isl, u.gen, u.lines.length)).toMatchObject({ most: null, born: [], lost: [], missed: [] });
+  });
+  it('says how a body changed, largest first, and leaves out what stayed', () => {
+    const q = { h: 100, w: 100, mass: 20, v: 1, fang: 0, home: 'hara', strokes: [1, 2, 3], tone: { h: 8, s: 0.8, l: 0.5 } } as any;
+    expect(changes(q, q)).toEqual([]);
+    expect(changes(q, { ...q, h: 240, home: 'tani', mass: 21 })).toEqual([['背', '1.0m', '2.4m'], ['くらす所', '草原', '谷']]);
+    expect(changes(q, { ...q, tone: { h: 212, s: 0.8, l: 0.5 } })).toEqual([['色', 'アカ', 'アオ']]);
+  });
+  it('keeps an island older than 4,096 ancestors whole', { timeout: 60_000 }, () => {
+    const { isl } = goOn(0);
+    const top = [...isl.folk.values()][0]!;
+    let id = Math.max(...isl.book.keys());
+    let mom = top;
+    for (let i = 0; i < 4200; i++) {
+      mom = { ...mom, id: ++id, mom: mom.id };
+      isl.book.set(id, mom);
+    }
+    isl.folk = new Map([[id, mom], [top.id, top]]);
+    const form = pack(isl);
+    expect(form.v).toBe(2);
+    const u = unpack(JSON.parse(JSON.stringify(form)));
+    expect([...u.folk.keys()]).toEqual([id, top.id]);
+    expect(pack(goOn(0).isl).v).toBe(1);
+  });
+  it('puts all six places on one screen, on any shape of screen', () => {
+    for (const [w, h] of [[390, 640], [360, 430], [950, 900], [560, 390]] as const) {
+      const all = cells(w, h);
+      expect(all.map((q) => q.home).sort()).toEqual([...HOMES].sort());
+      expect(all.reduce((sum, q) => sum + q.w * q.h, 0)).toBeCloseTo(w * h, 0);
+      for (const q of all) expect(q.w / q.k).toBeGreaterThanOrEqual(1740);
+    }
+  });
+  it('replaces the kept island, or leaves everything as it was when there is no room', () => {
+    let full = false;
+    const kept = new Map<string, unknown>([['isle-a', 1], ['isle-b', 2]]);
+    const shelf = createShelf([{ id: 'a' }, { id: 'b' }] as any, { put: (k: string, v: unknown) => !full && !!kept.set(k, v), get: (k: string) => kept.get(k), drop: (k: string) => void kept.delete(k) });
+    expect(shelf.renew(shelf.list[0], { id: 'a', years: 124 }, 3)).toBe(true);
+    expect(shelf.list).toEqual([{ id: 'b' }, { id: 'a', years: 124 }]);
+    full = true;
+    expect(shelf.renew(shelf.list[0], { id: 'b', years: 124 }, 4)).toBe(false);
+    expect(shelf.list).toEqual([{ id: 'b' }, { id: 'a', years: 124 }]);
+    expect([...kept]).toEqual([['isle-a', 3], ['isle-b', 2]]);
+  });
+});
+
 describe('たまごのリンク', () => {
   // Sent before 2026-12-23: JSON as letters. These links are in people's messages, so they must open for good.
   const OLD = 'eyJuIjoi44G-44KT44G-44KLIiwiZiI6MCwicyI6W1s4LDc4LDU0LDU2LC0xMzIsNDAsLTk5LDAsLTg2LC00MCwtOTksLTU2LC0xMzIsLTQwLC0xNjUsMCwtMTc4LDQwLC0xNjUsNTYsLTEzMl0sWzIxNSwyMCwyMCwtMjAsLTkyLC0zMiwwXSxbMjE1LDIwLDIwLDIyLC05MiwzNCwwXV0sImciOlsxLjQ1NiwwLjc0LDAuNjUxLDAuMDI3LC0wLjQ5MywwLjM3NywwLjc3OSwtMC4yMTgsMC4yMTUsMC4zNjQsMC4yMDYsMC4wODQsMC4xODgsMCwwLjQ3NiwwLjAwNiwtMC42MzVdfQ';
@@ -296,6 +404,79 @@ describe('えらんで変わったこと', () => {
     isle.world.isle.fruit = 90;
     const after = measure(isle.world.folk, isle.world.isle);
     expect(effect('hikuku', before, after).rows[0]).toEqual(['実の高さ', '1.5m', '0.9m']);
+  });
+});
+
+describe('自動で進む', () => {
+  it('lets the lot stop where it was drawn, and never before there was time to read', () => {
+    for (const pace of ['slow', 'fast'] as const) for (const win of [0, 1, 2, 3]) {
+      expect(lotAt(0.3, 4, win, pace)).toEqual({ on: -1, over: false });
+      const seen = Array.from({ length: 80 }, (_, i) => lotAt(i * 0.1, 4, win, pace));
+      const end = seen.findIndex((q) => q.over);
+      expect(end * 0.1).toBeGreaterThan(pace === 'slow' ? 5 : 2);
+      expect(seen[end]!.on).toBe(win);
+      // Nothing hops for people who asked for less movement.
+      expect(new Set(Array.from({ length: 80 }, (_, i) => lotAt(i * 0.1, 4, win, pace, true).on))).toEqual(new Set([-1, win]));
+    }
+  });
+
+  const folk = [{ id: 1, kind: 0, home: 'hara' }, { id: 2, kind: 1, home: 'hara' }, { id: 3, kind: 2, home: 'umi' }];
+  const words = () => ({ small: '', text: 'いま' });
+  const tick = (film: ReturnType<typeof createDirector>, gen: number, seconds: number, list = folk) => {
+    const shots = [];
+    for (let t = 0; t < seconds; t += 0.05) shots.push(film.step(0.05, { gen, fast: false, folk: list, words }));
+    return shots.filter(Boolean) as { type: string; id?: number; home?: string; text: string }[];
+  };
+  it('goes round the whole island while nothing happens', () => {
+    const shots = tick(createDirector(random(3)), 5, 40);
+    expect(new Set(shots.map((s) => s.home))).toEqual(new Set(['hara', 'umi']));
+    expect(new Set(shots.map((s) => s.id).filter(Boolean))).toEqual(new Set([1, 2, 3]));
+    expect(shots.some((s) => s.type === 'wide')).toBe(true);
+  });
+  it('shows the largest news first, and nothing that is old, gone or no longer true', () => {
+    const film = createDirector(random(3));
+    film.cue({ type: 'kind', gen: 5, id: 2, kind: 1, home: 'hara', text: 'b' });
+    film.cue({ type: 'land', gen: 5, id: 9, kind: 2, home: 'umi', text: 'a' });
+    film.cue({ type: 'kind', gen: 1, id: 1, text: 'old' });
+    film.cue({ type: 'last', gen: 5, id: 1, text: 'untrue', still: () => false });
+    const shots = tick(film, 5, 12);
+    expect(shots.slice(0, 2)).toMatchObject([{ text: 'a', id: 3 }, { text: 'b', id: 2 }]);
+    expect(shots.map((s) => s.text)).not.toContain('old');
+    expect(shots.map((s) => s.text)).not.toContain('untrue');
+    expect(tick(film, 6, 12, [])).toEqual([]);
+  });
+  it('leaves time to read, and goes on soon after the creature it followed has died', () => {
+    expect(lengthOfShot('あ'.repeat(60), false)).toBeGreaterThan(6);
+    const film = createDirector(random(1));
+    film.cue({ type: 'kind', gen: 5, id: 1, text: 'あ'.repeat(60) });
+    expect(tick(film, 5, 1)).toHaveLength(1);
+    film.gone();
+    expect(tick(film, 5, 2)).toHaveLength(1);
+  });
+
+  it('keeps the screen awake only while asked, and lives without it', async () => {
+    let held = 0;
+    const lock = () => ({ release: async () => void held--, addEventListener: () => {} });
+    const light = createLight({ wakeLock: { request: async () => (held++, lock()) } } as any, () => 0);
+    light(true);
+    light(true);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(held).toBe(1);
+    light(false);
+    expect(held).toBe(0);
+    // Switched off before the browser answered.
+    light(true);
+    light(false);
+    await new Promise((ok) => setTimeout(ok));
+    expect(held).toBe(0);
+    let asked = 0;
+    const poor = createLight({ wakeLock: { request: async () => (asked++, Promise.reject(new Error('battery'))) } } as any, () => 0);
+    poor(true);
+    await new Promise((ok) => setTimeout(ok));
+    poor(true);
+    expect(asked).toBe(1);
+    expect(() => createLight({} as any)(true)).not.toThrow();
   });
 });
 

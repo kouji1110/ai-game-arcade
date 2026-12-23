@@ -153,7 +153,6 @@ describe('stories told in pictures', () => {
     expect(storyLength({ body: '', data: { pictures: Array.from({ length: 18 }, () => 'え') } })).toEqual({ minutes: 3, amount: '絵18枚' });
     expect(storyLength({ body: 'あ'.repeat(1200), data: {} })).toEqual({ minutes: 2, amount: '約1,200字' });
     expect(storyPicturePath('/', 'x', 3)).toBe('/stories/x/03.jpg');
-    expect(storyPicturePath('/', 'x', 12, true)).toBe('/stories/x/12-s.jpg');
   });
 
   it('has every picture in both sizes, and no more pictures than descriptions', () => {
@@ -163,7 +162,7 @@ describe('stories told in pictures', () => {
       const list = /^pictures:\n((?: {2}- .*\n)+)/m.exec(head)?.[1].trim().split('\n').length;
       if (!list) continue;
       const slug = f.replace(/\.md$/, '');
-      for (let n = 1; n <= list; n++) for (const small of [false, true]) expect(existsSync(`public${storyPicturePath('/', slug, n, small)}`), `${slug} ${n}`).toBe(true);
+      for (let n = 1; n <= list; n++) expect(existsSync(`public${storyPicturePath('/', slug, n)}`), `${slug} ${n}`).toBe(true);
       expect(existsSync(`public${storyPicturePath('/', slug, list + 1)}`), slug).toBe(false);
     }
   });
@@ -177,6 +176,6 @@ describe('book covers', () => {
       const later = /^episode: (\d+)/m.exec(text)?.[1];
       return /^draft: true/m.test(text) || (later && later !== '1') ? [] : [f.replace(/\.md$/, '')];
     });
-    for (const id of books) for (const file of [`covers/${id}.html`, `public/covers/${id}.jpg`, `public/covers/${id}-s.jpg`]) expect(existsSync(file), file).toBe(true);
+    for (const id of books) for (const file of [`covers/${id}.html`, `public/covers/${id}.jpg`]) expect(existsSync(file), file).toBe(true);
   });
 });

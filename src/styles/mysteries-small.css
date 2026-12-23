@@ -1,18 +1,15 @@
 /* ---------- マーダーミステリー: narrow screens, less motion and print (after the other mystery files) ---------- */
 
+@media (max-width: 1080px) {
+  .my-tables {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 900px) {
-  .case-card.has-cover {
-    grid-template-columns: 168px minmax(0, 1fr);
-    gap: 20px 28px;
-  }
-
   .case-hero {
-    padding: 36px;
-  }
-
-  .case-hero.has-cover {
-    grid-template-columns: minmax(0, 1fr) 200px;
     gap: 24px 32px;
+    padding: 28px;
   }
 
   .case-files {
@@ -20,7 +17,66 @@
   }
 }
 
+/* /mysteries/: the newest poster takes the row, the older ones stand two by two. */
+@media (max-width: 760px) {
+  .my-wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 14px;
+  }
+
+  .my-wall li:first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .my-wall .btn {
+    width: 100%;
+    padding: 0 8px;
+  }
+
+  /* Two by two there is no room for a sentence, and the poster says its own. */
+  .my-wall li:not(:first-child) .my-say {
+    display: none;
+  }
+
+  .my-wall a {
+    gap: 12px;
+  }
+
+  .my-tables {
+    gap: 48px;
+  }
+}
+
 @media (max-width: 640px) {
+  .my-group {
+    margin-top: 56px;
+    padding: 28px 18px;
+  }
+
+  .my-tables {
+    margin-top: 24px;
+  }
+
+  .my-tables a {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .my-table {
+    width: 100%;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px 18px;
+    align-items: center;
+  }
+
+  .my-table > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+
+  .my-table .btn {
+    width: 100%;
+  }
+
   .case-fact {
     flex: 1 1 0;
     min-width: 0;
@@ -36,78 +92,15 @@
     margin: 0;
   }
 
-  /* The cover shrinks beside the title; everything else takes the full width. */
-  .case-card,
-  .case-card.has-cover {
+  /* The poster first, as wide as the dark sheet allows. */
+  .case-hero {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-    padding: 18px 18px 20px;
+    gap: 22px;
+    padding: 18px 18px 24px;
   }
 
-  .case-card.has-cover {
-    grid-template-columns: 84px minmax(0, 1fr);
-  }
-
-  .case-card-body {
-    display: contents;
-  }
-
-  .case-card-body > * {
-    grid-column: 1 / -1;
-  }
-
-  .case-card.has-cover .case-card-title {
-    grid-column: 2;
-    align-self: center;
-  }
-
-  .case-card .case-facts {
+  .case-hero .case-facts {
     align-self: stretch;
-  }
-
-  .case-card-go {
-    flex: 1 1 100%;
-    justify-content: center;
-    min-height: 48px;
-  }
-
-  .case-hero,
-  .case-hero.has-cover {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-    padding: 22px 20px 24px;
-  }
-
-  .case-hero.has-cover {
-    grid-template-columns: minmax(0, 1fr) 84px;
-  }
-
-  .case-hero-text {
-    display: contents;
-  }
-
-  .case-hero-text > * {
-    grid-column: 1 / -1;
-  }
-
-  .case-hero.has-cover .case-kicker,
-  .case-hero.has-cover h1 {
-    grid-column: 1;
-  }
-
-  .case-hero .case-kicker {
-    justify-self: start;
-    align-self: end;
-  }
-
-  .case-hero h1 {
-    align-self: start;
-  }
-
-  .case-hero .case-cover {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    align-self: center;
   }
 
   .case-lead {
@@ -235,7 +228,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .case-card:hover,
   .envelope:hover {
     transform: none;
   }
@@ -258,12 +250,5 @@
   .handout-body h2 {
     padding: 0;
     background: none;
-  }
-}
-
-/* 表紙の横の細い列でも、題名の最後の1字だけが下に落ちないようにする。 */
-@media (max-width: 400px) {
-  .case-hero .case-hero-text h1 {
-    font-size: var(--fs-2xl);
   }
 }

@@ -1,87 +1,91 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Heads from '../../components/Heads.astro';
+import MysteryCover from '../../components/MysteryCover.astro';
 import { publishedMysteries } from '../../lib/mysteries';
-import UsoLink from '../../components/UsoLink.astro';
 import { publishedUso } from '../../data/uso';
-import { mysteryCoverPath, mysteryPath } from '../../lib/paths';
+import { mysteryPath, usoPath } from '../../lib/paths';
 
-const mysteries = publishedMysteries(await getCollection('mysteries'));
 const base = import.meta.env.BASE_URL;
-const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
+const solo = publishedUso();
+const group = publishedMysteries(await getCollection('mysteries'));
 ---
 
 <BaseLayout title="ミステリー" description="ひとりで読んで解く「うそさがし」と、集まって遊ぶマーダーミステリー。どちらもAIが書いたオリジナルです。">
   <section class="page-head">
     <h1>ミステリー</h1>
-    <p>
-      記録を読みくらべて、1行だけのうそを見つけます。準備も、相手もいりません。
-    </p>
   </section>
-  {publishedUso().map((item) => <UsoLink item={item} />)}
-  <div class="sec-head home-section">
-    <h2>集まって遊ぶ</h2>
-    <span class="sec-count">マーダーミステリーの台本</span>
-  </div>
-  <p class="uso-others">
-    ひとりが進行役、ほかの人は登場人物になって、自分の秘密を守りながら犯人を探します（進行役なしで遊べる短い作品もあります）。資料はスマホで読めるので、印刷はいりません。
-  </p>
-  {
-    mysteries.length === 0 ? (
-      <p class="empty">まだ作品はありません。</p>
-    ) : (
-      <ol class="case-list">
-        {mysteries.map((m) => (
-          <li>
-            <a
-              href={mysteryPath(base, m.id)}
-              class:list={['case-card', 'band-ink', { 'has-cover': m.data.cover }]}
-              data-new-id={`m:${m.id}`}
-            >
-              {m.data.cover && (
-                <img
-                  class="case-card-cover"
-                  src={mysteryCoverPath(base, m.data.cover)}
-                  alt=""
-                  width="300"
-                  height="400"
-                  loading="lazy"
-                  decoding="async"
-                />
-              )}
-              <span class="case-card-body">
-                <span class="case-card-title">
-                  {m.data.title}
-                  <span class="chip chip-hi case-card-new">新着</span>
-                </span>
-                <span class="case-facts">
-                  <span class="case-fact">
-                    <span class="case-fact-label">人数</span>
-                    <span class="case-fact-value">{m.data.players}人</span>
-                  </span>
-                  <span class="case-fact">
-                    <span class="case-fact-label">進行役</span>
-                    <span class="case-fact-value">
-                      {m.data.gameMaster ? 'あり' : 'なし'}
-                      {m.data.gameMaster && <small>＋1人</small>}
-                    </span>
-                  </span>
-                  <span class="case-fact">
-                    <span class="case-fact-label">時間</span>
-                    <span class="case-fact-value">{m.data.playTime}</span>
-                  </span>
-                </span>
-                <span class="case-card-desc">{m.data.description}</span>
-                {m.data.contentNote && <span class="content-note">おとな向け・{m.data.contentNote}</span>}
-                <span class="case-card-foot">
-                  <span class="case-card-go">みんなで遊ぶ</span>
-                  <time datetime={m.data.publishedAt.toISOString()}>{fmt(m.data.publishedAt)}</time>
-                </span>
+
+  <section class="my-solo" aria-labelledby="solo-title">
+    <div class="my-head">
+      <h2 id="solo-title"><Heads players={1} />ひとりで解く</h2>
+      <p>町の記録を読みくらべて、1行だけのうそを見つけます。1作10分くらい。</p>
+    </div>
+    <ol class="my-wall" style={`--n: ${solo.length}`}>
+      {solo.map((item, i) => (
+        <li>
+          <a href={usoPath(base, item.slug)} data-new-id={`u:${item.slug}`}>
+            <span class="my-hang">
+              <MysteryCover slug={item.slug} alt={item.title} phone={i === 0 ? 358 : 175} wide={400} eager={i < 3} />
+              <span class="my-marks"><span class="my-new">新着</span><span data-uso-mark={item.slug} hidden></span></span>
+            </span>
+            <span class="my-say">{item.summary}</span>
+            <span class="btn">うそをさがす</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="my-group band-ink" aria-labelledby="group-title">
+    <div class="my-head">
+      <h2 id="group-title"><Heads players={4} />集まって遊ぶ</h2>
+      <p>マーダーミステリーの台本です。ひとり1役で、自分の秘密を守りながら犯人をさがします。資料はスマホで読めます。</p>
+    </div>
+    <ol class="my-tables">
+      {group.map(({ id, data }) => (
+        <li>
+          <a href={mysteryPath(base, id)} data-new-id={`m:${id}`}>
+            <span class="my-hang">
+              <MysteryCover slug={id} alt={data.title} phone={328} wide={300} />
+              <span class="my-marks"><span class="my-new">新着</span></span>
+            </span>
+            <span class="my-table">
+              <span class="my-many">
+                <b class="num">{data.players}人</b>
+                <Heads players={data.players} host={data.gameMaster} />
               </span>
-            </a>
-          </li>
-        ))}
-      </ol>
-    )
-  }
+              <span class="my-facts">{data.gameMaster ? 'と、進行役が1人' : '進行役はいりません'}<br />{data.playTime}</span>
+              <span class="my-say">{data.hook}</span>
+              {data.contentNote && <span class="content-note">おとな向け・{data.contentNote}</span>}
+              <span class="btn btn-hi">みんなで遊ぶ</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
 </BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { USO_KEY, parseUso } from '../../lib/uso';
+
+  /** Which of the three this browser has solved. */
+  onPage('mysteries-done', () => {
+    const marks = document.querySelectorAll<HTMLElement>('[data-uso-mark]');
+    if (!marks.length) return;
+    try {
+      const all = parseUso(localStorage.getItem(USO_KEY));
+      for (const mark of marks) {
+        const state = all[mark.dataset.usoMark!];
+        if (!state?.done) continue;
+        mark.textContent = state.done === 'found' ? '解きました' : '答えを見ました';
+        mark.hidden = false;
+      }
+    } catch {
+      // Private windows: no marks.
+    }
+  });
+</script>

@@ -9,7 +9,7 @@
 }
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; overflow: hidden; background: var(--world); }
-body { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', sans-serif; color: var(--ink); -webkit-text-size-adjust: 100%; user-select: none; -webkit-user-select: none; }
+body { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', sans-serif; color: var(--ink); -webkit-text-size-adjust: 100%; user-select: none; -webkit-user-select: none; word-break: auto-phrase; --ph: 1; }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; touch-action: manipulation; }
 [hidden] { display: none !important; }
 #app { position: relative; width: 100%; height: 100%; }
@@ -41,6 +41,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
 #shelfRow canvas { width: 94px; height: 58px; display: block; border-radius: 12px; }
 #shelfRow b { display: block; margin: 5px 5px 0; font-size: 13px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #shelfRow span { display: block; margin: 0 5px; font-size: 13px; font-weight: 700; }
+#shelfRow .more { width: fit-content; margin: 2px 0 0 1px; padding: 0 6px; border-radius: 99px; background: var(--hi); font-weight: 900; }
 
 /* かく */
 #app[data-screen='draw'] #draw { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 10px; }
@@ -65,7 +66,14 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
 .fill { flex: 1; }
 .bar { pointer-events: none; }
 .bar > button { pointer-events: auto; }
-#island .icon, #march .icon { background: rgb(255 255 255 / 72%); }
+#island .icon, #march .icon, #auto { background: rgb(255 255 255 / 72%); }
+/* 自動で進む: 入れると、つまみが右へ */
+#auto { display: flex; align-items: center; gap: 9px; padding: 0 16px 0 10px; }
+#auto i { width: 34px; height: 22px; border-radius: 99px; background: #8b959e; position: relative; transition: background 0.15s; }
+#auto i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+#auto[aria-pressed='true'] { background: var(--hi); }
+#auto[aria-pressed='true'] i { background: var(--ink); }
+#auto[aria-pressed='true'] i::after { transform: translateX(12px); background: var(--hi); }
 #meter, #marchMeter { position: relative; z-index: 1; padding: 4px 6px 0; pointer-events: none; }
 #meter b, #marchMeter b { display: block; font-size: clamp(44px, 14.5vmin, 92px); line-height: 1.02; font-weight: 900; font-variant-numeric: tabular-nums; }
 #meter span, #marchMeter span { white-space: pre-line; display: block; margin-top: 4px; font-size: 15px; line-height: 1.5; font-weight: 800; }
@@ -79,13 +87,13 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
 #effect b { display: block; font-size: 19px; line-height: 1.25; font-weight: 900; font-variant-numeric: tabular-nums; }
 #effect i { font-style: normal; margin: 0 6px; }
 @keyframes come { from { transform: translateY(-10px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { #effect { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #effect { animation: none; } #auto i, #auto i::after { transition: none; } }
 #movie { width: 100%; max-height: 52vh; border-radius: 18px; background: var(--ink); }
 #marchDeck .btn { padding: 6px 6px; font-size: 14px; }
 #deck, #marchDeck { position: relative; z-index: 1; margin: auto -12px calc(-1 * max(12px, env(safe-area-inset-bottom, 0px))); padding: 12px 12px max(12px, env(safe-area-inset-bottom, 0px)); display: grid; gap: 10px; background: var(--paper); border-radius: 24px 24px 0 0; }
 #newsRow { display: flex; align-items: center; gap: 8px; min-width: 0; }
 #see { flex: none; font-size: 14px; min-height: 44px; }
-#news { flex: 1; min-width: 0; display: grid; gap: 2px; min-height: 68px; align-content: center; text-align: left; padding: 0 4px; }
+#news { flex: 1; min-width: 0; display: grid; gap: 2px; min-height: 68px; align-content: start; text-align: left; padding: 0 4px; }
 #newsYear { font-size: 13px; font-weight: 800; color: #55606b; }
 #newsText { font-size: 15px; line-height: 1.5; font-weight: 800; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 #stripBox { position: relative; height: 62px; border-radius: 14px; overflow: hidden; }
@@ -113,7 +121,6 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
 #poster { width: 100%; max-width: min(900px, 96vh); margin: 0 auto; display: block; border-radius: 20px; aspect-ratio: 16 / 10; }
 #endWords { display: grid; gap: 12px; width: 100%; max-width: 760px; margin: 0 auto; }
 #endWords .new { font-size: 15px; line-height: 1.65; font-weight: 700; }
-#endWords h3 { font-size: 17px; font-weight: 900; margin-top: 8px; }
 #endWords p { font-size: 14px; line-height: 1.6; font-weight: 700; }
 .kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .kinds button { border-radius: 16px; background: #e6eeea; padding: 8px 3px 10px; line-height: 1.3; min-width: 0; }
@@ -128,6 +135,41 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
 .nums b { display: block; font-size: 26px; line-height: 1.2; font-weight: 900; font-variant-numeric: tabular-nums; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #end .btn:not(.main) { background: #e6eeea; }
+
+/* 見ていないあいだのこと: 上（横長の画面では左）の黒い所に、たった年。島ぜんぶの早送りのあと、同じ場所に知らせが出る */
+#app > #while { padding: 0; background: var(--ink); color: #fff; }
+#app[data-screen='while'] #while { display: flex; flex-direction: column; }
+#while .bar { flex: none; padding: max(8px, env(safe-area-inset-top, 0px)) 12px 0; background: var(--ink); }
+#whileHead { flex: none; padding: 2px 20px 16px; }
+#whileHead p { font-size: 16px; line-height: 1.5; font-weight: 800; min-height: 1.5em; }
+#whileYear { display: block; font-size: clamp(58px, 19.5vmin, 128px); line-height: 1.05; font-weight: 900; color: var(--hi); font-variant-numeric: tabular-nums; }
+#whileStop { margin-top: 10px; color: var(--ink); }
+#whileMain { flex: 1 0 auto; background: var(--paper); color: var(--ink); position: relative; }
+#while:not(.told) #whileMain { flex: 1; min-height: 0; }
+#whole { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#while.told { overflow-y: auto; }
+#while.told .bar { position: sticky; top: 0; z-index: 2; }
+#turn { display: block; width: 100%; height: clamp(230px, 42vh, 440px); }
+#reportWords { display: grid; gap: 12px; max-width: 760px; margin: 0 auto; padding: 18px 14px max(24px, env(safe-area-inset-bottom, 0px)); }
+#report h2 { font-size: 23px; line-height: 1.4; font-weight: 900; }
+#report h3, #endWords h3 { font-size: 18px; line-height: 1.45; font-weight: 900; margin-top: 14px; }
+#report h2 span, .nw { display: inline-block; }
+#report h3 i { font-style: normal; margin-left: 4px; }
+#report p { font-size: 15px; line-height: 1.65; font-weight: 700; }
+#report .btn:not(.main) { background: #e6eeea; }
+.turned { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.turned div { background: #e6eeea; border-radius: 16px; padding: 10px 9px 10px 11px; font-size: 13px; font-weight: 700; }
+.turned b { display: block; font-size: 24px; line-height: 1.2; font-weight: 900; font-variant-numeric: tabular-nums; }
+.turned .long { font-size: 19px; line-height: 1.5; }
+.turned s { display: block; line-height: 1.35; font-size: 14px; white-space: nowrap; text-decoration: none; }
+.turned s::after { content: 'から'; margin-left: 2px; font-size: 12px; font-weight: 700; }
+.came { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 20px; background: var(--hi); }
+.came svg { flex: none; width: 62px; height: 62px; border-radius: 14px; }
+.kinds .lost { background: #d8d6d3; }
+#report .log { list-style: none; padding: 0; display: grid; gap: 10px; font-size: 15px; line-height: 1.6; font-weight: 700; }
+.wish { display: grid; gap: 8px; }
+.wish .choice[aria-pressed='true'] { background: var(--hi); }
+.wished:empty { display: none; }
 
 /* 札 */
 #sheet { position: absolute; inset: 0; z-index: 5; background: rgb(29 36 48 / 55%); display: grid; place-items: center; padding: 14px; }
@@ -144,6 +186,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
 .choice svg { width: 58px; height: 58px; grid-row: 1 / 3; border-radius: 14px; }
 .choice b { font-size: 17px; line-height: 1.3; font-weight: 900; align-self: end; }
 .choice span { font-size: 14px; line-height: 1.4; font-weight: 700; align-self: start; }
+.choice.on, #card .btn.on:not(.main) { background: var(--hi); }
+#card #lotSay { font-size: 14px; line-height: 1.5; }
 .finds { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
 .finds div { background: #e6eeea; border-radius: 14px; padding: 9px 11px; min-height: 74px; font-size: 13px; line-height: 1.4; font-weight: 700; }
 .finds .on { background: var(--hi); }
@@ -168,6 +212,17 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
   #newsText { -webkit-line-clamp: 2; }
   #shelf { margin-inline: 0; }
   #shelfName, #shelfRow { padding-inline: 0; }
+  #app[data-screen='while'] #while { display: grid; grid-template: auto minmax(0, 1fr) / minmax(250px, 34%) minmax(0, 1fr); overflow: hidden; }
+  #whileHead { padding: 8px 28px 90px; align-self: center; }
+  /* ボタンは、左の黒い所の下に、いつも見えるように */
+  #reportGo { position: fixed; left: 28px; bottom: 28px; width: calc(max(34vw, 250px) - 56px); }
+  #report .kinds { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  #report .kinds canvas { height: 96px; }
+  #whileYear { font-size: min(7.6vw, 24vh); white-space: nowrap; }
+  #whileHead p { font-size: clamp(15px, 1.6vw, 22px); }
+  #whileMain { grid-area: 1 / 2 / 3 / 3; min-height: 0; }
+  #while.told #whileMain { overflow-y: auto; }
+  #reportWords { padding: 24px 24px 40px; }
   #marchDeck { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 10px 20px; gap: 6px 18px; align-items: center; }
   #film { grid-column: 1 / -1; }
 }
@@ -177,6 +232,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
   #shelfRow canvas { width: 76px; height: 34px; }
   #shelfRow span, #shelfName { display: none; }
   #effect { margin-top: 4px; }
+  #reportGo { grid-template-columns: 1fr; bottom: 12px; }
   #card { padding: 14px 16px; gap: 8px; }
   #card h2 { font-size: 19px; }
   #card:has(#portrait), #card:has(.choice) { width: min(100%, 720px); grid-template-columns: 1fr 1.25fr; align-content: start; }
@@ -185,7 +241,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
   #card:has(#portrait) > #portrait { grid-column: 1; grid-row: 2 / span 7; height: 210px; }
   #card .btn.big { min-height: 46px; }
   .choice { min-height: 70px; }
-  .choice + .btn { min-height: 70px; border-radius: 20px; }
+  .choice + .grid2 .btn { border-radius: 20px; padding-inline: 8px; }
+  #card #lotSay { grid-column: 1 / -1; }
   .btn.big { min-height: 48px; }
   .side { gap: 6px; }
   #tip { font-size: 14px; min-height: 0; }

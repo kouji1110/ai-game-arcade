@@ -27,7 +27,7 @@ describe('いま、何分ありますか', () => {
       else if (kind === 'tool') expect(publishedTools().some((t) => t.slug === slug), ref).toBe(true);
       else if (kind === 'mystery') expect(existsSync(`src/content/mysteries/${slug}.md`), ref).toBe(true);
       else expect(existsSync(`src/pages/${slug}.astro`) || existsSync(`src/pages/${slug}/index.astro`), ref).toBe(true);
-      if (kind === 'uso' || kind === 'page') expect(existsSync(`public/nanpun/${kind === 'uso' ? ref.replace(':', '-') : slug.replace('/', '-')}.jpg`), `${ref}: node scripts/nanpun-thumbs.mjs`).toBe(true);
+      if (kind === 'page') expect(existsSync(`public/nanpun/${slug.replace('/', '-')}.jpg`), `${ref}: node scripts/nanpun-thumbs.mjs`).toBe(true);
       for (const line of Object.values(say)) expect([...line].length, line).toBeLessThanOrEqual(44);
     }
   });

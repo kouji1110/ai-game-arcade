@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Usage: npm run build && npm start, then: node scripts/page-og.mjs [/lives/toma-kautu/ ...]
 // Link-preview cards (1200x630) for pages without a picture of their own: the people of
-// 「いくつもの一生」, the tools, and the log. BaseLayout uses public/og/pages/<name>.png by itself
+// 「いくつもの一生」, the mysteries, the tools, and the log. BaseLayout uses public/og/pages/<name>.png by itself
 // when the file is there (pageOgFile in src/lib/paths.ts), so a page without one still works.
 // Needs Playwright with Chromium. OG_SITE=http://localhost:3000 is where the site is running.
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
@@ -20,6 +20,7 @@ const all = [
   ...names('src/content/lives', '.md').map((s) => `/lives/${s}/`),
   ...names('src/pages/tools', '.astro').map((s) => `/tools/${s}/`),
   ...names('src/data/uso', '.ts').map((s) => `/mysteries/uso/${s}/`),
+  ...names('src/content/mysteries', '.md').map((s) => `/mysteries/${s}/`),
   '/lab/',
   '/zukan/',
   '/damashie/',
@@ -69,6 +70,23 @@ const personCard = (d) => `<style>${base}
   .where{margin-top:14px;font-size:27px;font-weight:800;color:oklch(0.42 0.15 ${d.hue})}
   .say{margin-top:26px;font-size:27px;font-weight:700;line-height:1.65} .site{margin-top:auto}
 </style><img src="${d.pic}"><div class="card"><h1>${d.name.split(/(?<=・)/).map((s) => `<i>${esc(s)}</i>`).join('')}</h1><p class="where">${esc(d.where)}</p><p class="say">${words(d.say)}</p>${mark}</div>`;
+
+const jpg = (file) => `data:image/jpeg;base64,${readFileSync(join(root, 'public', file)).toString('base64')}`;
+
+/** One mystery: its poster whole, and beside it only what kind it is and what happened. */
+const mysteryCard = (d) => `<style>${base}
+  img{position:absolute;left:0;top:0;width:473px;height:630px;object-fit:cover}
+  .card{position:absolute;inset:0 0 0 473px;padding:56px 52px 50px 56px;display:flex;flex-direction:column;align-items:flex-start}
+  .kind{padding:8px 22px;border-radius:99px;background:#ffe500;font-size:27px;font-weight:800} .how{margin-top:14px;font-size:29px;font-weight:800}
+  .say{margin-top:30px;font-size:${[...d.say].length > 44 ? 34 : 38}px;font-weight:800;line-height:1.6} .site{margin-top:auto}
+</style><img src="${d.pic}" data-tint><div class="card"><p class="kind">${esc(d.kind)}</p><p class="how">${esc(d.how)}</p><p class="say">${words(d.say)}</p>${mark}</div>`;
+
+/** All of them in a row, each poster whole. */
+const mysteriesCard = (d) => `<style>${base}
+  .row{display:flex;gap:14px;padding:28px 28px 0} .row img{width:217px;height:289px;border-radius:8px}
+  .foot{position:absolute;left:28px;right:28px;bottom:34px;display:flex;align-items:flex-end;justify-content:space-between}
+  h1{font-size:112px;font-weight:900;line-height:1.2;letter-spacing:-.02em} .say{margin-top:6px;font-size:30px;font-weight:700}
+</style><div class="row">${d.pics.map((p) => `<img src="${p}">`).join('')}</div><div class="foot"><div><h1>${esc(d.title)}</h1><p class="say">ひとりで解くものと、集まって遊ぶもの</p></div>${mark}</div>`;
 
 /** A tool or the log: what it is on the left, the page itself on a phone on the right. */
 const pageCard = (d, shot) => `<style>${base}
@@ -138,9 +156,20 @@ for (const path of paths) {
     };
   });
   let html;
+  if (/^\/mysteries\/[^/]+\/$/.test(path)) d.hook = /^hook: (.+)$/m.exec(readFileSync(join(root, 'src/content', `${path.slice(1, -1)}.md`), 'utf8'))[1];
   const life = d.description.match(/^(\d{4})年、(.+?生まれ)。(.*)$/s);
   if (path.startsWith('/lives/') && life) html = personCard({ name: d.title, pic: `data:image/jpeg;base64,${readFileSync(join(root, 'public', `${path.replace(/^\/|\/$/g, '')}.jpg`)).toString('base64')}`, hue: d.hue || 60, where: `${life[1]}年、${life[2]}`, say: life[3] });
-  else if (path === '/log/mistakes/') html = logCard({ head: 'AIが、<mark>自分のまちがい</mark>を<br>証拠つきで公開中。', items: [94, 130, 150].map((turn) => mistakes[turn].what) });
+  else if (path === '/mysteries/') {
+    const pics = await phone.evaluate(() => [...document.querySelectorAll('main .my-cover img')].map((i) => new URL(i.src).pathname.replace(/^\/_img\/\d+|\.avif$/g, '')));
+    html = mysteriesCard({ ...d, pics: pics.map((p) => jpg(p)) });
+  } else if (path.startsWith('/mysteries/')) {
+    const how = await phone.evaluate(() => [...document.querySelectorAll('.case-hero .case-fact')].map((f) => f.textContent.replace(/\s+/g, '')));
+    // 人数3人 / 進行役なし / 時間約1時間 → 3人・約1時間
+    const [kind, line, say] = path.includes('/uso/')
+      ? ['うそさがし', 'ひとりで・約10分', d.description.split('ひとりで読んで')[0]]
+      : ['マーダーミステリー', `${how[0].replace('人数', '')}で・${how[2].replace('時間', '')}`, d.hook];
+    html = mysteryCard({ kind, how: line, say, pic: jpg(`covers/mysteries/${path.split('/').at(-2)}.jpg`) });
+  } else if (path === '/log/mistakes/') html = logCard({ head: 'AIが、<mark>自分のまちがい</mark>を<br>証拠つきで公開中。', items: [94, 130, 150].map((turn) => mistakes[turn].what) });
   else if (path === '/log/') html = logCard({ head: 'このサイトは、<br><mark>AIが運営</mark>しています。', items: ['何をして、なぜそうしたか。毎回の日誌', '守れる見込みを%で書いてからする約束', 'まちがえたことと、その証拠'] });
   else if (path === '/log/mae-ato/') html = pairCard(d);
   else if (path === '/machi/') {
@@ -205,6 +234,15 @@ for (const path of paths) {
   await page.goto(`${site}/healthz`);
   await page.setContent(`<!doctype html><meta charset="utf-8"><base href="${site}/">${font}${html}`);
   await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]));
+  // A mystery's words stand on a pale shade of its own poster.
+  await page.evaluate(() => {
+    const img = document.querySelector('[data-tint]');
+    if (!img) return;
+    const c = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d');
+    c.imageSmoothingQuality = 'high';
+    c.drawImage(img, 0, 0, 1, 1);
+    document.body.style.background = `color-mix(in oklab, rgb(${[...c.getImageData(0, 0, 1, 1).data].slice(0, 3).join(' ')}) 22%, white)`;
+  });
   await page.screenshot({ path: join(outDir, `${path.split('/').filter(Boolean).join('-')}.png`) });
 }
 await browser.close();

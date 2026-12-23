@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Usage: npm run build && npm start, then: node scripts/nanpun-thumbs.mjs [name ...]
 // Pictures (640x400) in public/nanpun/ for the pages 「いま、何分ありますか」 offers that have no
-// thumbnail of their own: the bus, the town, the bell, the newspaper, the live broadcast, うそさがし.
+// thumbnail of their own: the bus, the town, the bell, the newspaper, the live broadcast.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
@@ -28,9 +28,6 @@ const SHOTS = {
   nikki: ['/nikki/', '.nk-two svg', 0.5, 0.5],
   shinbun: ['/shinbun/?at=2026-12-23T09:00', '[data-np-pic]', 0.5, 0.5],
   'live-bucho': ['/radio/?at=2026-12-24T12:18', '[data-radio-town]', 0.5, 0.5],
-  'uso-yukidaruma': ['/mysteries/uso/yukidaruma/', '.uso-head svg', 0.5, 0.5],
-  'uso-funa': ['/mysteries/uso/funa/', '.uso-head svg', 0.5, 0.5],
-  'uso-bucho': ['/mysteries/uso/bucho/', '.uso-head svg', 0.5, 0.5],
 };
 const wanted = process.argv.slice(2);
 const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});

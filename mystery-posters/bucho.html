@@ -1,0 +1,56 @@
+<!-- 部長が、橋のむこうにいた: 橋だと思ったら、部長の首。体はこちらの岸、顔はむこう岸。ちぎった紙で -->
+<style>body{background:#f0b429}svg{position:absolute;inset:0}</style>
+<svg id="s" width="600" height="800" viewBox="0 0 600 800"></svg>
+<script>
+const s=document.getElementById('s'),{sin,cos,PI}=Math;let sd=5;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+let defs='',h='',n=0;
+// one piece of torn paper: the coloured face, its white torn edge showing on one side, and a thin shade under it
+const torn=(d,col,{rim=5,dx=1.5,dy=2.5,sh=1,rough=9,fine=.05}={})=>{const id='t'+n++,seed=(R()*900)|0;
+ defs+=`<filter id="${id}" x="-60" y="-60" width="720" height="920" filterUnits="userSpaceOnUse"><feTurbulence type="fractalNoise" baseFrequency="${fine}" numOctaves="4" seed="${seed}" result="n"/><feTurbulence type="fractalNoise" baseFrequency="${fine*1.6}" numOctaves="3" seed="${seed+7}" result="m"/>
+ <feDisplacementMap in="SourceGraphic" in2="n" scale="${rough}" xChannelSelector="R" yChannelSelector="G" result="face"/>
+ <feMorphology in="SourceAlpha" operator="dilate" radius="${rim*.62}" result="f"/><feDisplacementMap in="f" in2="m" scale="${rough*1.5}" xChannelSelector="G" yChannelSelector="B" result="e0"/><feOffset in="e0" dx="${dx}" dy="${dy}" result="e"/>
+ <feFlood flood-color="#fbf4e4"/><feComposite in2="e" operator="in" result="edge"/>
+ <feGaussianBlur in="e" stdDeviation="${2.4*sh}" result="b"/><feOffset in="b" dx="${2.5*sh}" dy="${4.5*sh}" result="b2"/><feComponentTransfer in="b2" result="shade"><feFuncR type="linear" slope="0"/><feFuncG type="linear" slope="0"/><feFuncB type="linear" slope="0"/><feFuncA type="linear" slope=".42"/></feComponentTransfer>
+ <feMerge><feMergeNode in="shade"/><feMergeNode in="edge"/><feMergeNode in="face"/></feMerge></filter>`;
+ h+=`<g filter="url(#${id})"><path d="${d}" fill="${col}"/></g>`};
+const cut=(inner,col,sh=1)=>{const id='c'+n++;defs+=`<filter id="${id}" x="-20" y="-20" width="640" height="840" filterUnits="userSpaceOnUse"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="${(R()*900)|0}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="f"/><feGaussianBlur in="f" stdDeviation="${1.8*sh}"/><feOffset dx="${2*sh}" dy="${4*sh}"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="f"/></feMerge></filter>`;h+=`<g filter="url(#${id})" fill="${col}">${inner}</g>`};
+// 川: 青い紙を何枚も
+torn('M-40 168L120 150 330 172 640 140V640H-40z','#1f3f86',{rim:9,sh:.6});
+const blues=['#2a55a8','#183470','#3466bb','#1c3c80','#4a7fd0'];
+for(let i=0;i<13;i++){const y=196+i*30+R()*12,x=(i%2?-60:300)+R()*130,w=140+R()*240,t=12+R()*16,a=-14+R()*10;torn(`M${x} ${y+6}Q${x+w*.4} ${y-t*.7} ${x+w} ${y+a}L${x+w-14} ${y+a+t*.6}Q${x+w*.5} ${y+t*.9} ${x+8} ${y+t+4}z`,blues[(R()*5)|0],{rim:1.6,sh:.35,rough:6,dy:1.6})}
+// こちらの岸
+torn('M-40 598L90 580 240 604 420 586 640 606V840H-40z','#f0b429',{rim:9,dy:-3,sh:.9});
+torn('M-40 690L60 676 160 700 210 840H-40z','#e08a1e',{rim:5,sh:.4});torn('M640 668L560 690 470 720 430 840H640z','#e08a1e',{rim:5,sh:.4});
+torn('M-40 60L100 44 210 62 150 100 20 108-40 98z','#e08a1e',{rim:4,sh:.4});torn('M640 30L520 26 430 60 530 92 640 84z','#e08a1e',{rim:4,sh:.4});
+const G='#589540',DG='#2f6e3a',LG='#93c04e';
+// 足
+const claw=(x,y,a)=>[-1,0,1].map(i=>`M${x+i*19-8} ${y}l8-26 9 25z`).join('');
+torn('M150 730Q70 700 44 628Q40 590 82 586Q124 588 146 640L214 700z',G,{rim:4});torn('M450 730Q540 706 566 634Q572 594 530 588Q488 588 464 640L392 700z',G,{rim:4});
+torn('M40 612l-6-32 20 22zM66 598l4-34 14 32zM98 604l14-28 4 34z','#fbf4e4',{rim:0,sh:.5,rough:4});torn('M572 616l8-32-22 22zM546 600l-2-34-16 32zM514 606l-14-28-4 34z','#fbf4e4',{rim:0,sh:.5,rough:4});
+// 首。そのまま橋
+torn('M262 640Q300 540 296 440Q290 330 306 230Q312 180 306 128L374 128Q382 190 374 240Q360 340 368 440Q376 540 398 640z',G,{rim:4,sh:1.3});
+for(let i=0;i<9;i++){const y=208+i*44+(i>3?0:0);if(i===4)continue;const x=[340,337,333,330,0,332,333,333,331][i];torn(`M${x-5} ${y}h10l1 24h-12z`,'#fbf4e4',{rim:0,sh:.25,rough:3})}
+// 顔。むこう岸で、ひと息ついている
+torn('M340 18Q398 20 400 78Q400 124 372 148Q340 164 308 148Q280 124 280 78Q282 20 340 18z',G,{rim:4,sh:1.3});
+torn('M312 60Q340 44 368 60L362 34Q340 24 318 34z',LG,{rim:2,sh:.3,rough:5});
+h+=`<g fill="none" stroke="#14241a" stroke-linecap="round" stroke-width="7"><path d="M292 78q12 14 28 4M360 82q16 10 28-4"/></g>`;
+torn('M326 24l4-1 1 6-5 1zM349 23l4 0 1 6-5 0z','#14241a',{rim:0,sh:0,rough:1});
+// 3番バス
+cut(`<g transform="translate(332 402) rotate(-1)"><rect x="-22" y="-40" width="44" height="80" rx="9"/></g>`,'#e23a26',.8);
+h+=`<g transform="translate(332 402)"><path d="M-17-30h34v9h-34z" fill="#1b2a55"/><path d="M-17 27h34v7h-34z" fill="#1b2a55"/><circle cy="3" r="15" fill="#fbf4e4"/><text y="11" text-anchor="middle" font-family="'M PLUS 1'" font-weight="900" font-size="23" fill="#14241a">3</text></g>`;
+// こうら
+torn('M302 604Q470 608 528 760Q540 800 540 850H62Q62 800 76 760Q134 608 302 604z','#5b3517',{rim:6,sh:1.6});
+const sc=(d,c)=>torn(d,c,{rim:3,sh:.5,rough:6});
+sc('M262 634L340 634 366 684 338 730 264 730 236 684z','#d98a2b');sc('M250 746L350 746 378 800 372 850H228L222 800z','#e6a63c');
+sc('M246 640L220 684 246 734 204 776 122 740Q160 664 246 640z','#c9741f');sc('M356 640L382 684 356 734 398 776 482 740Q440 664 356 640z','#c9741f');
+sc('M108 762L196 794 208 850H84Q88 796 108 762z','#e6a63c');sc('M496 762L406 794 394 850H518Q514 796 496 762z','#d98a2b');
+// 題
+const T=(t,x,y,z,g)=>[...t].map((c,i)=>`<text x="${x}" y="${y+i*g}" font-size="${z}" text-anchor="middle" transform="rotate(${((R()-.5)*5).toFixed(1)} ${x} ${y+i*g-z*.35})">${c}</text>`).join('');
+cut(`<g font-family="Dela Gothic One">${T('部長が',490,276,130,124)}</g>`,'#fbf4e4');
+cut(`<g font-family="Dela Gothic One">${T('橋のむこう',218,250,86,80)}</g>`,'#fbf4e4');
+cut(`<g font-family="Dela Gothic One">${T('にいた',98,300,112,112)}</g>`,'#fbf4e4');
+// 紙の目
+defs+=`<filter id="p" x="0" y="0" width="600" height="800" filterUnits="userSpaceOnUse"><feTurbulence type="fractalNoise" baseFrequency=".16 .2" numOctaves="5" seed="3"/><feDiffuseLighting surfaceScale="1.1" diffuseConstant="1.05" lighting-color="#fff"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting></filter>`;
+h+=`<rect width="600" height="800" filter="url(#p)" style="mix-blend-mode:multiply" opacity=".62"/>`;
+s.innerHTML=`<defs>${defs}</defs>${h}`;
+</script>

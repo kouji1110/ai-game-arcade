@@ -2,8 +2,8 @@
 .uso-head {
   margin-top: 20px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(20px, 4vw, 56px);
+  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+  gap: clamp(20px, 5vw, 72px);
   align-items: center;
 }
 
@@ -28,13 +28,6 @@
   margin: 0;
   font-size: var(--fs-sm);
   font-weight: 700;
-}
-
-.uso-art {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: var(--r-lg);
 }
 
 .uso-rule {
@@ -465,64 +458,12 @@ body:has(.uso-bar:not([hidden])) .radio-mini {
   font-size: var(--fs-sm);
 }
 
-/* Above the scripts to play together, on the list. */
-.uso-others {
-  max-width: 44em;
-  margin: 0 0 20px;
-}
-
-/* The way in, on the list and the home page. */
-.uso-link {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  color: var(--text);
-  text-decoration: none;
-  overflow: hidden;
-}
-
-.uso-link .uso-art {
-  height: 100%;
-  min-height: 220px;
-  border-radius: 0;
-}
-
-.uso-link-text {
-  display: grid;
-  align-content: center;
-  justify-items: start;
-  gap: 10px;
-  padding: clamp(22px, 3vw, 40px);
-}
-
-.uso-link-text strong {
-  font-family: var(--display);
-  font-size: clamp(1.5rem, 3vw, 2.25rem);
-  font-weight: 800;
-  line-height: 1.3;
-  text-wrap: balance;
-  word-break: auto-phrase;
-  --ph: 1;
-}
-
 @media (max-width: 760px) {
   .uso-head,
   .uso-rule,
   .uso-sum,
-  .uso-after,
-  .uso-link {
+  .uso-after {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .uso-head .uso-art,
-  .uso-link .uso-art {
-    order: -1;
-    min-height: 0;
-  }
-
-  .uso-link .uso-art {
-    height: auto;
   }
 
   .uso-docs {
@@ -574,8 +515,4 @@ body:has(.uso-bar:not([hidden])) .radio-mini {
   .uso-bar .btn:disabled {
     background: #454955;
   }
-}
-
-.uso-link + .uso-link {
-  margin-top: 16px;
 }

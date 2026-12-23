@@ -1,0 +1,20 @@
+---
+/** How many people a mystery takes, as small figures; the one who runs the game is only an outline. */
+interface Props {
+  players: number;
+  host?: boolean;
+}
+const { players, host = false } = Astro.props;
+const all = Array.from({ length: players + (host ? 1 : 0) }, (_, i) => i >= players);
+---
+
+<svg class="my-heads" viewBox={`0 0 ${all.length * 19 + 1} 24`} width={all.length * 19 + 1} height="24" aria-hidden="true">
+  {
+    all.map((outline, i) => (
+      <g transform={`translate(${i * 19 + 1} 1)`} fill={outline ? 'none' : 'currentColor'} stroke="currentColor" stroke-width="2">
+        <circle cx="9" cy="6" r="4.4" />
+        <path d="M2 21c0-6 3-8.400 7-8.400s7 2.400 7 8.400z" stroke-linejoin="round" />
+      </g>
+    ))
+  }
+</svg>

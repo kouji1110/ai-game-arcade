@@ -2,9 +2,10 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import MysteryCover from '../../../components/MysteryCover.astro';
 import SealedClues from '../../../components/SealedClues.astro';
 import { handoutsOf, publishedMysteries, splitHandoutId } from '../../../lib/mysteries';
-import { handoutPath, mysteriesPath, mysteryCoverPath } from '../../../lib/paths';
+import { handoutPath, mysteriesPath } from '../../../lib/paths';
 
 export const getStaticPaths = (async () => {
   const mysteries = publishedMysteries(await getCollection('mysteries'));
@@ -21,7 +22,7 @@ interface Props {
 }
 
 const { mystery, handouts } = Astro.props;
-const { title, description, publishedAt, aiTools, gameMaster, players, playTime, cover, contentNote } = mystery.data;
+const { title, description, publishedAt, aiTools, gameMaster, players, playTime, contentNote } = mystery.data;
 const { Content, headings } = await render(mystery);
 /** The 遊び方 part of the introduction, if it has one (the button at the top jumps to it). */
 const howTo = headings.find((h) => h.depth === 2 && h.text.startsWith('遊び方'));
@@ -33,9 +34,10 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
 ---
 
 <BaseLayout title={title} description={description}>
-  <p class="back"><a href={mysteriesPath(base)}>&larr; マーダーミステリー一覧へ</a></p>
+  <p class="back"><a href={mysteriesPath(base)}>&larr; ミステリー</a></p>
 
-  <header class:list={['case-hero', 'band-ink', { 'has-cover': cover }]}>
+  <header class="case-hero band-ink">
+    <MysteryCover slug={mystery.id} phone={328} wide={480} eager />
     <div class="case-hero-text">
       <p class="chip chip-hi case-kicker">マーダーミステリー</p>
       <h1>{title}</h1>
@@ -63,7 +65,6 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
         {howTo && <a class="btn btn-quiet" href={`#${howTo.slug}`}>遊び方を見る</a>}
       </p>
     </div>
-    {cover && <img class="case-cover" src={mysteryCoverPath(base, cover)} alt="" width="300" height="400" />}
   </header>
 
   <article class="case-intro">

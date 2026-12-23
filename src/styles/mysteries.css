@@ -46,119 +46,185 @@
   color: var(--muted);
 }
 
-/* ---------- List: one large dark card per case ---------- */
+/* ---------- /mysteries/: the posters. Three to solve alone, and a dark table to sit round together ---------- */
 
-.case-list {
+.my-head {
+  margin: 0 0 24px;
+}
+
+.my-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 6px;
+  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.my-head p {
+  max-width: 44em;
+  margin: 0;
+  line-height: 1.8;
+  text-wrap: balance;
+}
+
+.my-heads {
+  flex: none;
+  height: 0.86em;
+  width: auto;
+}
+
+.my-wall,
+.my-tables {
   display: grid;
-  gap: 16px;
-  margin: 8px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.case-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: 20px 40px;
-  padding: 28px;
-  border-radius: var(--r-lg);
+.my-wall {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px 28px;
+}
+
+.my-wall a,
+.my-tables a {
+  color: var(--text);
   text-decoration: none;
-  transition: transform 0.2s var(--ease);
 }
 
-.case-card.has-cover {
-  grid-template-columns: 216px minmax(0, 1fr);
+.my-wall a {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: start;
+  gap: 14px;
+  height: 100%;
 }
 
-.case-card:hover {
-  transform: translateY(-3px);
-}
-
-.case-card-cover,
-.case-cover {
+.my-hang {
+  position: relative;
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 4;
-  border-radius: var(--r-md);
-  background: var(--surface);
-  object-fit: cover;
+  transition: transform 0.25s var(--ease);
 }
 
-.case-card-body {
+/* Only for a mouse: on a phone the poster touched last would stay tilted. */
+@media (hover: hover) {
+  .my-wall a:hover .my-hang,
+  .my-tables a:hover .my-hang {
+    transform: rotate(-1.2deg) scale(1.02);
+  }
+
+  .my-wall a:hover .btn {
+    background: var(--hi);
+    color: var(--on-hi);
+  }
+
+  .my-tables a:hover .btn {
+    background: var(--text);
+    color: var(--bg);
+  }
+}
+
+.my-wall a:focus-visible,
+.my-tables a:focus-visible {
+  outline: none;
+}
+
+.my-wall a:focus-visible .my-cover,
+.my-tables a:focus-visible .my-cover {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.my-marks {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-  min-width: 0;
+  gap: 4px;
 }
 
-.case-card-title {
-  font-family: var(--display);
-  font-size: clamp(1.75rem, 3.6vw, 2.75rem);
-  font-weight: 800;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-}
-
-.case-card .case-card-new {
-  display: none;
-  margin-left: 12px;
-  vertical-align: middle;
-}
-
-.case-card.is-new .case-card-new {
-  display: inline-flex;
-}
-
-.case-card-desc {
-  max-width: 40em;
-  line-height: 1.8;
-  color: var(--muted);
-}
-
-.case-card .content-note {
-  margin: 0;
-}
-
-.case-card-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 18px;
-  font-size: var(--fs-xs);
-  color: var(--muted);
-}
-
-.case-card-go {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 22px;
+.my-marks span {
+  padding: 4px 12px;
   border-radius: var(--r-pill);
-  background: var(--hi);
-  font-size: var(--fs-base);
+  background: #fff;
+  color: #0f1014;
+  font-size: var(--fs-xs);
   font-weight: 800;
+  line-height: 1.5;
+}
+
+.my-marks .my-new {
+  display: none;
+  background: var(--hi);
   color: var(--on-hi);
-  transition:
-    background 0.15s,
-    color 0.15s;
 }
 
-.case-card-go::after {
-  content: '→';
-  margin-left: 8px;
-  transition: transform 0.2s var(--ease);
+.is-new .my-marks .my-new {
+  display: block;
 }
 
-.case-card:hover .case-card-go {
-  background: var(--text);
-  color: var(--bg);
+.my-say {
+  line-height: 1.75;
+  word-break: auto-phrase;
+  --ph: 1;
 }
 
-.case-card:hover .case-card-go::after {
-  transform: translateX(3px);
+.my-group {
+  margin-top: 72px;
+  padding: clamp(24px, 4vw, 48px);
+  border-radius: var(--r-lg);
+}
+
+/* On a dark page the black sheet steps up from the ground. */
+@media (prefers-color-scheme: dark) {
+  .my-group {
+    background: var(--surface);
+  }
+}
+
+.my-tables {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 48px;
+  margin-top: 32px;
+}
+
+.my-tables a {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 28px;
+}
+
+.my-table {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.my-many {
+  display: grid;
+  gap: 8px;
+}
+
+.my-many b {
+  font-size: clamp(3rem, 5vw, 4.25rem);
+  line-height: 1;
+}
+
+.my-many .my-heads {
+  height: 24px;
+}
+
+.my-facts {
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.my-table .content-note {
+  margin: 0;
 }
 
 /* ---------- One case: what it is ---------- */
@@ -169,12 +235,12 @@
   align-items: center;
   gap: 24px 56px;
   margin: 16px 0 0;
-  padding: 44px 48px;
+  padding: 40px;
   border-radius: var(--r-lg);
 }
 
-.case-hero.has-cover {
-  grid-template-columns: minmax(0, 1fr) 264px;
+.case-hero {
+  grid-template-columns: minmax(0, 11fr) minmax(0, 13fr);
 }
 
 .case-hero-text {

@@ -3,7 +3,7 @@
  * すぐに変わったこと（effect）と、500年たって変わっていたこと（later）。どちらも、数えたとおりにしか言わない。
  */
 import { heads } from './poster.js';
-import { eventOf } from './words.js';
+import { eventOf, yearOf } from './words.js';
 import { HOMES, LAND } from './world.js';
 
 /** 何世代あとに、その後を見るか。 */
@@ -53,10 +53,10 @@ export function effect(id, before, after) {
 }
 
 const shift = (a, b, unit = heads) => (unit(a) === unit(b) ? `${unit(b)}のまま` : `${unit(a)}から${unit(b)}に`);
-/** 500年たった、その後。 */
-export function later(id, a, b) {
+/** 500年（または、gens 世代）たった、その後。 */
+export function later(id, a, b, gens = LATER) {
   const place = EFFECT[id][0];
-  const head = `「${eventOf(id).name}」から500年。`;
+  const head = `「${eventOf(id).name}」から${yearOf(gens)}。`;
   if (place) {
     const name = LAND[place].name;
     if (!a.here[place] && !b.here[place]) return `${head}${name}には、まだだれもいません。`;

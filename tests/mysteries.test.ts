@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { handoutsOf, mysteryFormat, publishedMysteries, splitHandoutId } from '../src/lib/mysteries';
+import { USO_CASES } from '../src/data/uso';
 import { handoutPath, mysteriesPath, mysteryCoverPath, mysteryPath, sectionOf } from '../src/lib/paths';
 
 const mystery = (id: string, publishedAt: string, draft = false) => ({
@@ -47,7 +48,7 @@ describe('handouts', () => {
     expect(mysteryPath('/base', 'case')).toBe('/base/mysteries/case/');
     expect(handoutPath('/base/', 'case', 'gm')).toBe('/base/mysteries/case/gm/');
     expect(sectionOf('/base/', '/base/mysteries/case/gm/')).toBe('mysteries');
-    expect(mysteryCoverPath('/base', 'case.svg')).toBe('/base/covers/mysteries/case.svg');
+    expect(mysteryCoverPath('/base', 'case')).toBe('/base/covers/mysteries/case.jpg');
   });
 });
 
@@ -66,10 +67,13 @@ describe('mystery content', () => {
     expect(kinds.filter((k) => k === 'character')).toHaveLength(players);
   });
 
-  it.each(slugs)('%s has a cover picture that exists', (slug) => {
-    const intro = readFileSync(`${dir}/${slug}.md`, 'utf8');
-    const cover = /^cover:\s*(\S+)/m.exec(intro)?.[1];
-    expect(cover).toBeDefined();
-    expect(existsSync(`public/covers/mysteries/${cover}`)).toBe(true);
+  // Scripts to play and うそさがし hang on the same page, each by a poster of its own.
+  it.each([...slugs, ...USO_CASES.map((c) => c.slug)])('%s has a poster, its sheet and a share card', (slug) => {
+    const card = slugs.includes(slug) ? slug : `uso-${slug}`;
+    for (const file of [
+      `mystery-posters/${slug}.html`,
+      `public/covers/mysteries/${slug}.jpg`,
+      `public/og/pages/mysteries-${card}.png`,
+    ]) expect(existsSync(file), file).toBe(true);
   });
 });

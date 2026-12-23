@@ -1,0 +1,47 @@
+---
+/** The poster of a mystery, title and all (mystery-posters/<slug>.html). It never shows a clue. */
+import { mysteryCoverPath } from '../lib/paths';
+import { pic } from '../lib/pic';
+
+interface Props {
+  slug: string;
+  /** How wide it stands on a phone and on a computer, in CSS pixels. */
+  phone: number;
+  wide: number;
+  /** Give the title only where nothing beside the picture says it. */
+  alt?: string;
+  eager?: boolean;
+}
+const { slug, phone, wide, alt = '', eager = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<span class="my-cover">
+  <img
+    {...pic(mysteryCoverPath(base, slug), phone, wide)}
+    alt={alt}
+    width="420"
+    height="560"
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+  />
+</span>
+
+<style is:global>
+  /* A printed thing: its colours stay the same in the dark theme, and it is always seen whole. */
+  .my-cover {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--surface-2);
+  }
+
+  .my-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

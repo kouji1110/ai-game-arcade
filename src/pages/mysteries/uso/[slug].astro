@@ -6,7 +6,7 @@ import BuchoTruth from '../../../components/BuchoTruth.astro';
 import FunaTruth from '../../../components/FunaTruth.astro';
 import YukidarumaTruth from '../../../components/YukidarumaTruth.astro';
 import SealedContent from '../../../components/SealedContent.astro';
-import UsoArt from '../../../components/UsoArt.astro';
+import MysteryCover from '../../../components/MysteryCover.astro';
 import { publishedUso } from '../../../data/uso';
 import { mysteriesPath } from '../../../lib/paths';
 import type { UsoCase } from '../../../lib/uso';
@@ -30,12 +30,12 @@ const answer = JSON.stringify(item.answer);
   <article class="uso" data-uso={item.slug} data-title={item.title}>
     <p class="back"><a href={mysteriesPath(base)}>&larr; ミステリー</a></p>
     <header class="uso-head">
+      <MysteryCover slug={item.slug} phone={358} wide={400} eager />
       <div>
         <p class="uso-kind"><span class="chip chip-hi">うそさがし</span>ひとりで・約{item.minutes}分</p>
         <h1>{item.title}</h1>
         {item.intro.map((p) => <p>{p}</p>)}
       </div>
-      <UsoArt slug={item.slug} />
     </header>
 
     <section class="uso-rule" aria-labelledby="uso-rule-title">

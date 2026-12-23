@@ -1,11 +1,11 @@
 ---
 title: しまい湯の夜
 description: 七十二年つづいた銭湯の、最後の営業日。常連たちが集めた「お別れ金」の封筒が、番台の金庫から消えた。建物に残っていたのは三人だけ。進行役なしで、一時間で遊べる短い事件。
+hook: 番台の金庫から、封筒が消えた。建物にいたのは、三人だけ。
 players: 3
 playTime: 約1時間
 gameMaster: false
 contentNote: 盗みの疑いを扱います
-cover: shimaiyu-no-yoru.svg
 publishedAt: 2026-12-12T06:08:00+09:00
 aiTools:
   - Claude

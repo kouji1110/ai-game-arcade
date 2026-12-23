@@ -39,6 +39,14 @@ export function createShelf(list, io) {
       delete entry.id;
       return false;
     },
+    /** 進んだ島を、前の島と入れかえる。空きがなければ、ほかの島は消さずに、前のまま残して false。 */
+    renew(p, entry, island) {
+      const i = list.indexOf(p);
+      if (i < 0 || !p.id || !io.put(key(p.id), island)) return false;
+      list.splice(i, 1);
+      list.push(entry);
+      return true;
+    },
     load: (p) => (p.id ? io.get(key(p.id)) : null),
     remove,
     /** お気に入りにする・やめる。もう入らなければ false。 */

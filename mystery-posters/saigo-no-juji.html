@@ -1,0 +1,54 @@
+<!-- 最後の十時: 床に置いた証拠の番号札が、1から12まで、時計の文字盤になっている。倒れた人のうでが、針 -->
+<style>body{background:#0f1f20}canvas{position:absolute;inset:0;width:600px;height:800px}</style>
+<canvas id="c" width="900" height="1200"></canvas>
+<script>
+(async()=>{
+const F='"Dela Gothic One"',NF='"Anton"';await Promise.all([document.fonts.load('100px '+F,'最後の十時'),document.fonts.load('100px '+NF,'0123456789')]);
+const W=900,H=1200,c=document.getElementById('c'),g=c.getContext('2d'),im=g.createImageData(W,H),D=im.data,{sin,cos,sqrt,max,min,floor,abs,PI,pow,exp}=Math,hyp=(a,b,c)=>sqrt(a*a+b*b+c*c);
+let sd=4;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const P=new Float32Array(65536);for(let i=0;i<65536;i++)P[i]=R();
+const n2=(x,y)=>{const i=floor(x),j=floor(y);let u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);const q=(a,b)=>P[((a&255)<<8|(b&255))];return (q(i,j)*(1-u)+q(i+1,j)*u)*(1-v)+(q(i,j+1)*(1-u)+q(i+1,j+1)*u)*v};
+// ---- the cards: folded, standing, facing us
+const card=(s,w,h,font,yel)=>{const k=document.createElement('canvas');k.width=256;k.height=round(256*h/w);const t=k.getContext('2d',{willReadFrequently:true});t.fillStyle=yel;t.fillRect(0,0,k.width,k.height);t.fillStyle='#14140f';t.font='200px '+font;const m=t.measureText(s),a=m.actualBoundingBoxAscent,b=m.actualBoundingBoxDescent,l=m.actualBoundingBoxLeft,r=m.actualBoundingBoxRight,ph=k.height*(font===NF?.70:.80),q=min(ph/(a+b),216/(l+r));t.translate(128,k.height/2);const v=font===NF?1:1.16;t.scale(q,q*v);t.fillText(s,(l-r)/2,(a-b)/2);return {d:t.getImageData(0,0,k.width,k.height).data,w:k.width,h:k.height}};
+const round=Math.round;
+const T=[];for(let i=1;i<=12;i++){const a=i*PI/6;T.push({x:sin(a)*1.08,z:-cos(a)*1.08,w:.128,h:.17,d:.15,r:(R()-.5)*.26,t:card(''+i,.256,.227,NF,'#ffcf14')})}
+[...'最後の十時'].forEach((s,i)=>T.push({x:(i-2)*.462,z:1.66+(R()-.5)*.04,w:.211,h:.41,d:.235,r:(R()-.5)*.11,t:card(s,.422,.472,F,'#ffcf14')}));
+for(const q of T){q.c=cos(q.r);q.s=sin(q.r);q.l=sqrt(q.h*q.h+q.d*q.d);q.R=hyp(q.w,q.h/2,q.d)+.01}
+// ray against one card: distance, face (1 front, -1 back), place on it
+let hu=0,hv=0,hf=0;const cross=(q,ox,oy,oz,dx,dy,dz,far)=>{const X=ox-q.x,Z=oz-q.z,mx=-X,my=q.h/2-oy,mz=-Z,b=mx*dx+my*dy+mz*dz;if(mx*mx+my*my+mz*mz-b*b>q.R*q.R)return far;
+ const a=X*q.c+Z*q.s,e=-X*q.s+Z*q.c,p=dx*q.c+dz*q.s,r=-dx*q.s+dz*q.c;let best=far;
+ for(const f of [1,-1]){const den=dy*q.d+f*r*q.h;if(abs(den)<1e-9)continue;const t=(q.h*q.d-oy*q.d-f*e*q.h)/den;if(t<=1e-4||t>=best)continue;const y=oy+dy*t,x=a+p*t;if(y<0||y>q.h||abs(x)>q.w)continue;best=t;hf=f;hu=(x*f/q.w+1)/2;hv=1-y/q.h}return best};
+// ---- chalk on the floor
+const CS=360,cw=1100,ch=1100,K=document.createElement('canvas');K.width=cw;K.height=ch;const t=K.getContext('2d',{willReadFrequently:true});t.translate(cw/2,ch/2);t.scale(CS,CS);t.lineCap=t.lineJoin='round';t.strokeStyle='#fff';
+{t.save();t.translate(-.03,-.03);t.rotate(303*PI/180);t.scale(.93,.93);t.fillStyle='#fff'; // up = the way the arms go. A figure of limbs, then only its edge
+ const Q=document.createElement('canvas');Q.width=cw;Q.height=ch;const q=Q.getContext('2d');q.setTransform(t.getTransform());q.fillStyle='#000';
+ const fig=(g,e)=>{const limb=(p)=>{for(let i=0;i<p.length-1;i++)for(let k=0;k<=24;k++){const s=k/24,z=s*s*(3-2*s);g.beginPath();g.arc(p[i][0]+(p[i+1][0]-p[i][0])*s,p[i][1]+(p[i+1][1]-p[i][1])*s,(p[i][2]+(p[i+1][2]-p[i][2])*z)/2+e,0,7);g.fill()}};
+  const el=(x,y,a,b,r)=>{g.beginPath();g.ellipse(x,y,a+e,b+e,r,0,7);g.fill()};
+  el(.0,-.375,.103,.128,.10);limb([[0,-.26,.085],[0,-.12,.13]]);
+  limb([[-.13,-.08,.15],[-.285,-.33,.105],[-.262,-.55,.08],[-.255,-.62,.068]]);el(-.255,-.68,.045,.07,.05);limb([[-.235,-.65,.04],[-.185,-.70,.034]]);
+  limb([[.13,-.08,.15],[.272,-.37,.105],[.262,-.66,.08],[.262,-.76,.068]]);el(.266,-.83,.045,.073,-.02);limb([[.245,-.79,.04],[.195,-.835,.034]]);
+  limb([[-.10,-.08,.21],[-.06,.14,.20],[-.085,.32,.20]]);limb([[.10,-.08,.21],[.06,.14,.20],[.075,.32,.20]]);
+  limb([[-.09,.33,.19],[-.28,.55,.13],[-.27,.84,.08]]);el(-.325,.875,.085,.044,-.35);
+  limb([[.08,.33,.19],[.085,.63,.13],[.03,.90,.08]]);el(.075,.94,.085,.044,.35)};
+ fig(q,.0);t.fillStyle='#fff';fig(t,.027);t.restore();t.save();t.setTransform(1,0,0,1,0,0);t.globalCompositeOperation='destination-out';t.drawImage(Q,0,0);t.restore()}
+const kd=t.getImageData(0,0,cw,ch).data,chalk=(x,z)=>{const a=cw/2+x*CS+(n2(x*11,z*11)-.5)*7+(n2(x*60,z*60)-.5)*2.5,b=ch/2+z*CS+(n2(x*11+9,z*11+5)-.5)*7+(n2(x*60+4,z*60)-.5)*2.5;if(a<1||b<1||a>cw-2||b>ch-2)return 0;const v=kd[((b|0)*cw+(a|0))*4+3]/255;return v*max(0,min(1,(n2(x*170,z*170)*.6+n2(x*62,z*62)*.75-.36)*2.6))};
+// ---- the camera, and one lamp hanging over the middle
+const pit=61*PI/180,dist=11,look=[0,0,.52],fw=[0,-sin(pit),-cos(pit)],up=[0,cos(pit),-sin(pit)],O=look.map((v,i)=>v-fw[i]*dist),Kx=2.52/W/dist;
+const LP=[-.05,1.55,-.05],SN=10,LS=[];for(let i=0;i<SN;i++){const r=sqrt((i+.5)/SN)*.055,a=i*2.4;LS.push([LP[0]+cos(a)*r,LP[1],LP[2]+sin(a)*r])}
+const lit=(x,y,z,self,rot)=>{let s=0;for(const l of LS){const dx=l[0]-x,dy=l[1]-y,dz=l[2]-z,m=hyp(dx,dy,dz);let o=0;for(const q of T){if(q===self)continue;const ex=q.x-x,ez=q.z-z;if(ex*ex+ez*ez>1.6)continue;if(cross(q,x,y,z,dx/m,dy/m,dz/m,m)<m){o=1;break}}s+=1-o}return s/SN};
+const shade=(i,j,cheap)=>{const u=(i-W/2)*Kx,v=-(j-H/2)*Kx;let dx=fw[0]+u,dy=fw[1]+up[1]*v,dz=fw[2]+up[2]*v;const m=hyp(dx,dy,dz);dx/=m;dy/=m;dz/=m;
+ const tg=-O[1]/dy;let best=tg,who=null,U=0,V=0,fc=0;for(const q of T){const n=cross(q,O[0],O[1],O[2],dx,dy,dz,best);if(n<best){best=n;who=q;U=hu;V=hv;fc=hf}}
+ const x=O[0]+dx*best,y=O[1]+dy*best,z=O[2]+dz*best,lx=LP[0]-x,ly=LP[1]-y,lz=LP[2]-z,ll=hyp(lx,ly,lz),fall=pow(1.55/ll,2.9);
+ if(who){const q=who,ny=q.d/q.l,nz=fc*q.h/q.l,nx=-nz*q.s,nzz=nz*q.c,nl=max(0,(nx*lx+ny*ly+nzz*lz)/ll),tx=min(q.t.w-1,floor(U*q.t.w)),ty=min(q.t.h-1,floor(V*q.t.h)),o=(ty*q.t.w+tx)*4,a=fc>0?[q.t.d[o]/255,q.t.d[o+1]/255,q.t.d[o+2]/255]:[1,.81,.08];
+  const s=nl>0?lit(x+nx*.004,y+ny*.004,z+nzz*.004,q):0,e=.50*nl*s*fall*1.25+.40*max(0,nz)*(1-.35*V)+.10,cr=y>q.h*.965?1.12:1;return a.map((v,i)=>pow(v,2.0)*e*[2.0,1.78,1.5][i]*cr)}
+ const s=lit(x,.0005,z,null),nl=ly/ll;
+ // old floor tiles
+ const A=(x*.7071+z*.7071)/.315+40.25,B=(x*.7071-z*.7071)/.315+40.6,fa=A-floor(A),fb=B-floor(B),odd=(floor(A)+floor(B))&1,gap=min(fa,1-fa,fb,1-fb)<.012?.45:1,id=P[(floor(A)*7+floor(B)*131)&65535];
+ const gr=.72+.38*n2(x*3.1,z*3.1)+.26*(n2(x*17,z*17)-.5)+.30*(n2(x*90,z*90)-.5)+.12*(id-.5),scr=n2(x*4+z*60,z*3-x*2)>.88?1.14:1;
+ let al=odd?[.046,.118,.132]:[.020,.056,.068];al=al.map(v=>v*gr*gap*scr);const k=chalk(x,z);al=al.map((v,i)=>v*(1-k)+k*[.86,.84,.77][i]);
+ const e=(nl*s*fall*1.5+.030);return al.map((v,i)=>v*e*[2.35,1.95,1.5][i])};
+const f=v=>255*pow(1-exp(-max(0,v)*1.55),1/2.1);
+for(let j=0;j<H;j++)for(let i=0;i<W;i++){const o=(j*W+i)*4;let r=0,q=0,b=0;for(const [x,y] of [[.25,.25],[.75,.75]]){const p=shade(i+x,j+y);r+=f(p[0]);q+=f(p[1]);b+=f(p[2])}const n=(P[(i*31+j*57)&65535]-.5)*9;D[o]=r/2+n;D[o+1]=q/2+n;D[o+2]=b/2+n;D[o+3]=255}
+g.putImageData(im,0,0);
+})();
+</script>

@@ -6,17 +6,19 @@ import { pic } from '../lib/pic';
  * film: the game's own sum walks it, through ancestors that really came out of ten thousand years
  * (public/play/ichiman-nen/art.js). Until it is in there is only the ground; the still picture is for browsers where it never comes
  * (it is a whole row of creatures, and stood on top of the title on wide screens while it waited).
+ * Somebody who already has an island in this browser is told how many years have passed there since (away.js):
+ * the island goes on while nobody looks, 100 years an hour, and the game works them out when it is opened.
  */
 const base = import.meta.env.BASE_URL;
 const slug = 'ichiman-nen';
 ---
 
-<a class="big" href={gamePath(base, slug)} data-big={`${base}play/${slug}/art.js`}>
+<a class="big" href={gamePath(base, slug)} data-big={`${base}play/${slug}/art.js`} data-big-away={`${base}play/${slug}/away.js`}>
   <span class="big-text">
-    <span class="chip chip-ink">いちばん大きい新作</span>
+    <span class="chip chip-ink" data-big-chip>いちばん大きい新作</span>
     <strong><span>らくがきの、</span><span>1万年後</span></strong>
-    <span class="big-say"><span class="nw">かいた生きものを、島に放します。</span><span class="nw">1万年たつと、子孫はどんな姿に？</span></span>
-    <span class="btn">かいてみる</span>
+    <span class="big-say" data-big-say><span class="nw">かいた生きものを、島に放します。</span><span class="nw">1万年たつと、子孫はどんな姿に？</span></span>
+    <span class="btn" data-big-go>かいてみる</span>
   </span>
   <span class="big-art" aria-hidden="true">
     <img {...pic(thumbnailPath(base, slug, 'thumbnail.jpg'), 358, 1000)} alt="" width="1280" height="800" decoding="async" />
@@ -41,6 +43,26 @@ const slug = 'ichiman-nen';
     let raf = 0;
     let before = 0;
     let due = 0;
+    /** The visitor's own island, if it has been left for an hour or more. Read here only; nothing is written. */
+    const away = async () => {
+      try {
+        const kept = JSON.parse(localStorage.getItem('ichiman-nen:save') ?? 'null');
+        if (!kept?.past?.length) return;
+        const { waiting } = await import(/* @vite-ignore */ box.dataset.bigAway!);
+        const isle = waiting(kept.past, JSON.parse(localStorage.getItem('ichiman-nen:run') ?? 'null'), Date.now());
+        if (!isle || signal.aborted) return;
+        const put = (key: string, ...words: string[]) => {
+          const parts = words.map((text) => Object.assign(document.createElement('span'), { className: 'nw', textContent: text }));
+          box.querySelector(`[data-big-${key}]`)?.replaceChildren(...parts);
+        };
+        put('chip', `あなたの島で、${(isle.gens * 100).toLocaleString('ja-JP')}年たちました`);
+        put('say', `「${String(isle.p.name).slice(0, 10)}」の子孫は、`, 'どうなったでしょう。');
+        put('go', '見に行く');
+      } catch {
+        /* the card stays as it was printed */
+      }
+    };
+    void away();
     const frame = (now: number) => {
       raf = 0;
       if (signal.aborted || !seen || !art) return;

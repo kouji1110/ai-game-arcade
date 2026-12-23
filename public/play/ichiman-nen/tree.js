@@ -9,8 +9,8 @@ const FONT = "'Hiragino Sans','Noto Sans JP','Yu Gothic UI',sans-serif";
 const FLAT = { y: () => 0, mu: 1 };
 const rigs = new Map();
 export const forget = () => rigs.clear();
-/** 立っているだけの絵。x は足もとのまん中、size は枠の大きさ。 */
-export function portrait(c, one, x, y, size, grow = 1.25) {
+/** 立っているだけの絵。x は足もとのまん中、size は枠の大きさ（high は、枠の高さが幅とちがうとき）。 */
+export function portrait(c, one, x, y, size, grow = 1.25, high = size) {
   const key = one.id ?? one;
   let rig = rigs.get(key);
   if (!rig) rigs.set(key, (rig = bodyOf(one.strokes, one.face)));
@@ -18,7 +18,7 @@ export function portrait(c, one, x, y, size, grow = 1.25) {
   if (rigs.size > 400) rigs.clear();
   const sim = createSim(rig, Array(gaitLength(rig)).fill(0), FLAT);
   const b = rig.box;
-  const k = Math.min(size / (b.x1 - b.x0 + 24), size / (b.y1 - b.y0 + 24), grow);
+  const k = Math.min(size / (b.x1 - b.x0 + 24), high / (b.y1 - b.y0 + 24), grow);
   c.save();
   c.translate(x, y);
   c.scale(k, k);

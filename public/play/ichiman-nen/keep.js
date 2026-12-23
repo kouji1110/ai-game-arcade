@@ -15,6 +15,8 @@ const ten = (v) => Math.round(v * 10);
 const milli = (v) => Math.round(v * 1000);
 /** 動かしかたの数字の、はばと幅のはじまり（tidy が収める範囲）。 */
 const GAIT = [[10, 0], [10, 0], [10, -450], [11, -800]];
+/** 記録の形ごとの、子の番号のビット数。 */
+const SEAT = { 1: 12, 2: 18 };
 const dye = (a, b) => a.h === b.h && a.s === b.s && a.l === b.l;
 
 /** 親の線を、ずらしただけの線か。 */
@@ -133,9 +135,11 @@ export function pack(isl) {
     last = c;
   }
   const at = new Map(all.map((c, i) => [c.id, i]));
+  // 何万年もつづいた島は、残す子が 4096 をこえる。そのときだけ、番号の幅を広げた、新しい形（v: 2）で書く
+  const v = all.length > 2 ** SEAT[1] ? 2 : 1;
   w.num(folk.length, 6);
   for (const c of folk) {
-    w.put(at.get(c.id), 12);
+    w.put(at.get(c.id), SEAT[v]);
     w.num(c.age, 3);
     w.put(c.e * 90, 8);
     w.num(c.ate || 0, 1);
@@ -175,7 +179,7 @@ export function pack(isl) {
     w.bit(0);
   }
   return {
-    v: 1, b: w.end(), name: isl.name, gen: isl.gen, goal: isl.goal, used: isl.used, asked: isl.asked, births: isl.births, kills: isl.kills, isle: isl.isle, finds: isl.finds, more: isl.more,
+    v, b: w.end(), name: isl.name, gen: isl.gen, goal: isl.goal, used: isl.used, asked: isl.asked, births: isl.births, kills: isl.kills, isle: isl.isle, finds: isl.finds, more: isl.more,
     start: isl.history[0]?.gen ?? 0,
     names: Object.fromEntries(isl.kinds.filter((k) => k.name).map((k) => [k.id, k.name])),
     lines: isl.lines.map((l) => [l.gen, TYPES.indexOf(l.type), l.text, l.big ? 1 : 0, l.id ?? 0, l.kind ?? -1, l.event ?? l.find ?? 0]),
@@ -183,7 +187,7 @@ export function pack(isl) {
 }
 
 export function unpack(d) {
-  if (d?.v !== 1) throw new Error('form');
+  if (!SEAT[d?.v]) throw new Error('form');
   const r = reader(FORMS.disk, d.b);
   const all = [];
   const book = new Map();
@@ -207,7 +211,7 @@ export function unpack(d) {
     last = c;
   }
   const folk = Array.from({ length: r.num(6) }, () => {
-    const c = { ...all[r.put(12)] };
+    const c = { ...all[r.put(SEAT[d.v])] };
     Object.assign(c, { age: r.num(3), e: r.put(8) / 90 });
     const ate = r.num(1);
     if (ate) c.ate = ate;

@@ -1,0 +1,48 @@
+<!-- プールに、魚が1匹いた: 題はプールの底のタイル。「魚」の字だけが底をはなれて、泳いでいる -->
+<style>body{background:#58c4dc}canvas{position:absolute;inset:0;width:600px;height:800px}</style>
+<canvas id="c" width="900" height="1200"></canvas>
+<script>
+(async()=>{
+const FONT='900 100px "M PLUS 1"';
+await Promise.all([document.fonts.load(FONT,'プールに、魚が1匹いた'),document.fonts.load('100px "Yuji Syuku"','魚')]);
+const W=900,H=1200,c=document.getElementById('c'),g=c.getContext('2d'),{sin,cos,sqrt,max,min,floor,abs,PI,pow}=Math;
+let sd=11;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const sheet=(w=W,h=H)=>{const k=document.createElement('canvas');k.width=w;k.height=h;const t=k.getContext('2d',{willReadFrequently:true});return t};
+// ---- the floor: small tiles, the letters laid in dark ones
+const N=10,CW=W/N,CH=H/N,SS=8,L=sheet(CW*SS,CH*SS);L.fillStyle='#000';L.textBaseline='alphabetic';
+const put=(ch,x,y,w,h)=>{L.save();L.font='900 200px "M PLUS 1"';const m=L.measureText(ch),a=m.actualBoundingBoxAscent,b=m.actualBoundingBoxDescent,l=m.actualBoundingBoxLeft,r=m.actualBoundingBoxRight,k=SS*1.5/N;L.translate(x*k,y*k);L.scale(w*k/(l+r),h*k/(a+b));L.fillText(ch,l,a);L.restore()};
+put('プ',26,38,138,132);put('ー',180,92,108,32);put('ル',302,42,132,126);put('に',448,42,106,126);put('、',560,142,26,30);
+put('が',432,330,142,146);
+put('1',30,612,66,152);put('匹',122,614,146,150);put('い',292,622,132,138);put('た',444,612,134,150);
+const ld=L.getImageData(0,0,CW*SS,CH*SS).data,F=sheet();
+F.fillStyle='#a3d6df';F.fillRect(0,0,W,H);
+for(let j=0;j<CH;j++)for(let i=0;i<CW;i++){let k=0;for(let y=0;y<SS;y++)for(let x=0;x<SS;x++)k+=ld[((j*SS+y)*CW*SS+i*SS+x)*4+3];k/=SS*SS*255;const v=R();
+ F.fillStyle=k>.46?`hsl(${222+v*8} ${78+v*10}% ${19+v*8}%)`:`hsl(${186+v*10} ${46+v*18}% ${86+v*8}%)`;const e=k>.46?.45:.8;F.beginPath();F.roundRect(i*N+e,j*N+e,N-2*e,N-2*e,1.6);F.fill()}
+const fl=F.getImageData(0,0,W,H).data;
+// ---- the character that swims
+const Q=sheet(900,900);Q.font='760px "Yuji Syuku"';Q.textAlign='center';Q.lineWidth=16;Q.lineJoin='round';Q.fillText('魚',450,720);Q.strokeText('魚',450,720);
+const qd=Q.getImageData(0,0,900,900).data,kd=new Uint8ClampedArray(W*H*4),ql=(x,y)=>x<0||y<0||x>898||y>898?0:qd[((y|0)*900+(x|0))*4+3];
+// its body bends, and the four dots at the end sweep like a tail
+{const cx=322,cy=588,an=.20,sc=.80;for(let y=0;y<H;y++)for(let x=0;x<W;x++){let s=0;for(const [i,j] of [[.25,.25],[.75,.25],[.25,.75],[.75,.75]]){const dx=(x+i-cx)/sc,dy=(y+j-cy)/sc;let u=dx*cos(an)+dy*sin(an),v=-dx*sin(an)+dy*cos(an);const t=(v+330)/660;u-=58*sin(t*3.6-1.2)*(.25+t*t*.9);const w=v>170?170+(v-170)*.72:v;s+=ql(450+u*(1+max(0,t-.55)*-.0),440+w)}kd[(y*W+x)*4+3]=s/4}}
+// ---- the water: slopes of a surface made of many small waves
+const S=3,M=90,gw=(W+2*M)/S+2,gh=(H+2*M)/S+2,GX=new Float32Array(gw*gh),GY=new Float32Array(gw*gh),wv=[];
+for(let i=0;i<34;i++){const a=R()*2*PI,l=70+R()*R()*330,k=2*PI/l;wv.push([cos(a)*k,sin(a)*k,R()*7,pow(l,1.2)*.00085])}
+for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const x=i*S-M,y=j*S-M;let a=0,b=0;for(const [kx,ky,p,m] of wv){const q=cos(kx*x+ky*y+p)*m;a+=q*kx;b+=q*ky}GX[j*gw+i]=a;GY[j*gw+i]=b}
+const slope=(A,x,y)=>{const u=(x+M)/S,v=(y+M)/S,i=max(0,min(gw-2,floor(u))),j=max(0,min(gh-2,floor(v))),a=u-i,b=v-j,o=j*gw+i;return (A[o]*(1-a)+A[o+1]*a)*(1-b)+(A[o+gw]*(1-a)+A[o+gw+1]*a)*b};
+// light through that surface, counted where it lands (the bright net on the floor)
+const land=(d)=>{const C=new Float32Array(W*H),st=.5;for(let y=-M;y<H+M;y+=st)for(let x=-M;x<W+M;x+=st){const X=x+slope(GX,x,y)*d-.5,Y=y+slope(GY,x,y)*d-.5,i=floor(X),j=floor(Y);if(i<0||j<0||i>W-2||j>H-2)continue;const a=X-i,b=Y-j,o=j*W+i;C[o]+=(1-a)*(1-b);C[o+1]+=a*(1-b);C[o+W]+=(1-a)*b;C[o+W+1]+=a*b}for(let i=0;i<C.length;i++)C[i]*=st*st;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(x<2||y<2||x>W-4||y>H-4)C[y*W+x]=C[max(2,min(H-4,y))*W+max(2,min(W-4,x))];return C};
+const C1=land(300),C2=land(140);
+const im=g.createImageData(W,H),D=im.data,mir=(v,n)=>(v=v<0?-v:v,v>n-1?2*n-2-v:v)|0,at=(d,x,y,k)=>d[(mir(y,H)*W+mir(x,W))*4+k];
+const smooth=(d,x,y,k)=>{const i=floor(x),j=floor(y),a=x-i,b=y-j;return (at(d,i,j,k)*(1-a)+at(d,i+1,j,k)*a)*(1-b)+(at(d,i,j+1,k)*(1-a)+at(d,i+1,j+1,k)*a)*b};
+const sh=(x,y)=>{let s=0;for(let i=0;i<12;i++){const r=sqrt((i+.5)/12)*7,a=i*2.4;s+=at(kd,x-46+cos(a)*r,y-58+sin(a)*r,3)}return s/3060};
+const tint=[.30,.80,.93];
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=(y*W+x)*4,sx=slope(GX,x,y),sy=slope(GY,x,y),fx=x+sx*85,fy=y+sy*85,
+ k=C1[mir(fy,H)*W+mir(fx,W)],s=sh(fx,fy);
+ const li=.56+.54*min(2.6,pow(k,.8))*(1-s*.92)-s*.12;let r=smooth(fl,fx,fy,0)/255*tint[0]*li,q=smooth(fl,fx,fy,1)/255*tint[1]*li,b=smooth(fl,fx,fy,2)/255*tint[2]*li;
+ const px=x+sx*62,py=y+sy*62,m=smooth(kd,px,py,3)/255;
+ if(m>0){const e=C2[mir(py,H)*W+mir(px,W)],l2=.62+.42*e;r=r*(1-m)+m*1.0*l2;q=q*(1-m)+m*.27*l2;b=b*(1-m)+m*.07*l2}
+ const gl=pow(max(0,min(1,(sx*.8-sy*.6)*2.2-.42)),1.5)*.5;r+=gl;q+=gl;b+=gl;
+ const f=v=>255*pow(max(0,min(1,v)),1/1.25);D[o]=f(r);D[o+1]=f(q);D[o+2]=f(b);D[o+3]=255}
+g.putImageData(im,0,0);
+})();
+</script>

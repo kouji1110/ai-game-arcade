@@ -52,7 +52,7 @@ export const IDEAS: readonly Idea[] = [
   // ---- ミステリー
   { ref: 'uso:yukidaruma', min: 10, feel: 'solve', say: { hitori: '足あとのない雪だるま。うそは、1行だけです。', futari: '1人が人の話、もう1人が記録を読んで、つき合わせます。' } },
   { ref: 'uso:funa', min: 10, feel: 'solve', say: { hitori: '全員の話の中に、うそが1つだけあります。', futari: '分かっても言わずに、紙に書いて同時に見せます。', minna: '1人が記録を読みあげて、ほかの全員がうそをさがします。' } },
-  { ref: 'uso:bucho', min: 10, feel: 'solve', say: { hitori: 'カメの甲羅を2色に塗ったのは、だれでしょう。', futari: '証言を1人ずつ分けて、本人になったつもりで読みあげます。' } },
+  { ref: 'uso:bucho', min: 10, feel: 'solve', say: { hitori: 'カメが、歩いて行けるはずのない所に。うそは1行だけです。', futari: '証言を1人ずつ分けて、本人になったつもりで読みあげます。' } },
   { ref: 'mystery:shimaiyu-no-yoru', min: 60, feel: 'solve', say: { minna: 'ちょうど3人なら、これ1本で。1人ずつ、ちがう秘密を持って話し合います。' } },
   // ---- 読むもの
   { ref: 'story:yoku-aru-goshitsumon', min: 5, feel: 'read', say: { hitori: '質問と答えを、上から順に読むだけ。急がずにどうぞ。' } },

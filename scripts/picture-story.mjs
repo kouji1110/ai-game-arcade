@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Usage: node scripts/picture-story.mjs <slug> [--only 3,7] [--out dir]
 // A story told in pictures only: pictures/<slug>/people.js (how things are drawn) and scenes.js (SCENES, one SVG
-// string each, 1000x1000) → public/stories/<slug>/01.jpg … (1200x1200) and 01-s.jpg (720x720).
+// string each, 1000x1000) → public/stories/<slug>/01.jpg … (1200x1200).
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -30,19 +30,17 @@ await Promise.all([0, 1, 2, 3].map(async () => {
     await page.setContent('<!doctype html><style>body{margin:0}svg{display:block}</style><body>');
     await page.evaluate(`(()=>{${code}\ndocument.body.innerHTML=picture(SCENES[${n - 1}]())})()`);
     const png = (await page.screenshot()).toString('base64');
-    for (const [small, size, q] of [['', 1200, 0.84], ['-s', 720, 0.82]]) {
-      const jpg = await page.evaluate(async ([data, w, quality]) => {
-        const img = new Image();
-        img.src = `data:image/png;base64,${data}`;
-        await img.decode();
-        const c = Object.assign(document.createElement('canvas'), { width: w, height: w });
-        const p = c.getContext('2d');
-        p.imageSmoothingQuality = 'high';
-        p.drawImage(img, 0, 0, w, w);
-        return c.toDataURL('image/jpeg', quality).split(',')[1];
-      }, [png, size, q]);
-      writeFileSync(join(dir, `${String(n).padStart(2, '0')}${small}.jpg`), Buffer.from(jpg, 'base64'));
-    }
+    const jpg = await page.evaluate(async ([data, w, quality]) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${data}`;
+      await img.decode();
+      const c = Object.assign(document.createElement('canvas'), { width: w, height: w });
+      const p = c.getContext('2d');
+      p.imageSmoothingQuality = 'high';
+      p.drawImage(img, 0, 0, w, w);
+      return c.toDataURL('image/jpeg', quality).split(',')[1];
+    }, [png, 1200, 0.84]);
+    writeFileSync(join(dir, `${String(n).padStart(2, '0')}.jpg`), Buffer.from(jpg, 'base64'));
     await page.close();
   }
 }));

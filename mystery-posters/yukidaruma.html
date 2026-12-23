@@ -1,0 +1,80 @@
+<!-- 雪だるまが、1つふえていた: 朝の低い日。雪だるまは3つなのに、影は4本ある。持ち主のない影に「1つ」 -->
+<style>body{background:#ffd9c0}canvas{position:absolute;inset:0;width:600px;height:800px}</style>
+<canvas id="c" width="900" height="1200"></canvas>
+<script>
+(async()=>{
+await Promise.all(['雪だるまが、1つふえていた'].map(t=>document.fonts.load('900 100px "M PLUS 1"',t)));
+const W=900,H=1200,c=document.getElementById('c'),g=c.getContext('2d'),im=g.createImageData(W,H),D=im.data;
+const {sin,cos,sqrt,max,min,abs,floor,PI,exp,pow}=Math,hyp=(a,b,c)=>sqrt(a*a+b*b+c*c);
+// noise
+const P=new Float32Array(65536);let sd=7;for(let i=0;i<65536;i++){sd=(sd*16807)%2147483647;P[i]=sd/2147483647}
+const n2=(x,y)=>{const i=floor(x),j=floor(y);let u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);const q=(a,b)=>P[((a&255)<<8|(b&255))];return (q(i,j)*(1-u)+q(i+1,j)*u)*(1-v)+(q(i,j+1)*(1-u)+q(i+1,j+1)*u)*v};
+const fbm=(x,y,o)=>{let s=0,a=.5;for(;o--;){s+=a*n2(x,y);x=x*2.03+17;y=y*2.03+9;a*=.5}return s};
+// camera: long lens, looking down
+const pit=50*PI/180,dist=62,look=[0,0,4.35],ex=[1,0,0],fw=[0,-sin(pit),-cos(pit)],up=[0,cos(pit),-sin(pit)];
+const O=look.map((v,i)=>v-fw[i]*dist),K=9.9/W/dist;
+// the snowmen; the third place from the left has nobody in it
+const X=[-3.62,-1.21,1.21,3.62],NO=2,EL=15.6*PI/180,L=[0,sin(EL),-cos(EL)];
+const B=[.98,.82],Hd=[.7,2.22];
+// letters that let the sun through, laid on the ground
+const T=document.createElement('canvas');T.width=2400;T.height=3000;const t=T.getContext('2d');t.textAlign='center';t.textBaseline='alphabetic';t.fillStyle='#fff';
+const Z0=-1,ZS=210,XS=220,tx=x=>1200+x*XS,tz=z=>(z-Z0)*ZS;
+const put=(ch,x,z,w,h)=>{t.save();t.translate(tx(x),tz(z));const f='900 400px "M PLUS 1"';t.font=f;const m=t.measureText(ch),a=m.actualBoundingBoxAscent,b=m.actualBoundingBoxDescent,l=m.actualBoundingBoxLeft,r=m.actualBoundingBoxRight;t.scale(w*XS/(l+r),h*ZS/(a+b));t.fillText(ch,(l-r)/2,a);t.restore()};
+const col=(x,list)=>list.forEach(([ch,z,w,h,dx=0])=>put(ch,x+dx,z,w,h));
+col(X[3],[['雪',.72,1.44,1.42],['だ',2.28,1.5,1.4],['る',3.82,1.3,1.3],['ま',5.72,1.06,1.34],['が',7.24,1.1,1.36],['、',8.66,.3,.4]]);
+col(X[2],[['1',.72,1.0,4.1],['つ',5.86,1.12,2.6]]);
+col(X[1],[['ふ',.74,1.46,2.1],['え',3.0,1.4,2.0],['て',5.86,1.06,2.6]]);
+col(X[0],[['い',.9,1.5,3.7],['た',5.8,1.14,2.75]]);
+const td=t.getImageData(0,0,2400,3000).data,txt=(x,z)=>{let s=0;const a=floor(tx(x)),b=floor(tz(z));if(a<2||b<2||a>2396||b>2996)return 0;for(const [i,j] of [[-1,-1],[1,-1],[-1,1],[1,1]])s+=td[((b+j)*2400+a+i)*4+3];return s/1020};
+// how much of the sun a point sees: rays to a small disc
+const SN=20,SD=[];for(let i=0;i<SN;i++){const r=sqrt((i+.5)/SN)*.0062,a=i*2.39996;SD.push([cos(a)*r,sin(a)*r])}
+const hit=(ox,oy,oz,dx,dy,dz,cx,cy,cz,r)=>{const x=cx-ox,y=cy-oy,z=cz-oz,b=x*dx+y*dy+z*dz;if(b<=0)return false;const q=x*x+y*y+z*z-b*b;return q<r*r};
+const ARM=[[.6,1.25,.1,1.16,2.0,.2],[-.6,1.25,.1,-1.17,1.86,.2]];
+const sun=(x,y,z,self,rot)=>{let k=0;if(hyp(x-X[NO],0,z)<.55)return 0;for(let s=0;s<SN;s++){const ca=cos(rot),sa=sin(rot),u=SD[s][0]*ca-SD[s][1]*sa,v=SD[s][0]*sa+SD[s][1]*ca;let dx=L[0]+u,dy=L[1]+v,dz=L[2];let q=0;
+ for(let i=0;i<4&&!q;i++){if(abs(X[i]-x)>2.2)continue;if(i===self){if(self>=0)continue}
+  if(hit(x,y,z,dx,dy,dz,X[i],B[1],0,B[0])||hit(x,y,z,dx,dy,dz,X[i],Hd[1],0,Hd[0]))q=1;
+  else for(const a of ARM){const tt=(a[2]-z)/dz;const px=x+dx*tt-X[i],py=y+dy*tt;const ax=a[0],ay=a[1],bx=a[3]-ax,by=a[4]-ay;const w=min(1,max(0,((px-ax)*bx+(py-ay)*by)/(bx*bx+by*by)));if((px-ax-bx*w)**2+(py-ay-by*w)**2<.0021){q=1;break}}}
+ k+=1-q}return k/SN};
+const ghost=(x,y,z)=>0;
+// snowman surface (distance)
+const smin=(a,b,k)=>{const h=max(0,min(1,.5+.5*(b-a)/k));return b+(a-b)*h-k*h*(1-h)};
+let mat=0;
+const map=(x,y,z,i)=>{const X9=x+i*7,bump=(fbm(X9*3.4,y*3.4+4,4)*z*z+fbm(z*3.4+9,y*3.4,4)*x*x+fbm(X9*3.4+3,z*3.4,4)*(y>1.6?(y-Hd[1])**2:(y-B[1])**2))/(z*z+x*x+(y>1.6?(y-Hd[1])**2:(y-B[1])**2)+1e-6)*.13-.065;
+ const a=hyp(x,y-B[1],z)-B[0]-bump,b=hyp(x,y-Hd[1],z)-Hd[0]-bump*.8;let d=smin(a,b,.12);mat=0;
+ // scarf
+ const ry=y-1.63-.05*sin(x*4+i),q=sqrt(x*x+z*z)-.56,sc=sqrt(q*q+ry*ry*1.0)-.135;if(sc<d){d=sc;mat=1}
+ // eyes, nose
+ for(const s of [-1,1]){const e=hyp(x-s*.24,y-2.36,z-.63)-.085;if(e<d){d=e;mat=2}}
+ const nz=z-.62,nt=max(0,min(1,nz/.62)),no=(hyp(x-.0,y-2.17+nt*.03,nz-nt*.62)-.115*(1-nt)-.012)*.8;if(no<d){d=no;mat=3}
+ for(const a of ARM){const bx=a[3]-a[0],by=a[4]-a[1],bz=a[5]-a[2],w=min(1,max(0,((x-a[0])*bx+(y-a[1])*by+(z-a[2])*bz)/(bx*bx+by*by+bz*bz)));const r=hyp(x-a[0]-bx*w,y-a[1]-by*w,z-a[2]-bz*w)-.05;if(r<d){d=r;mat=4}}
+ return d};
+const SCARF=[[.08,.26,.80],[1,.18,.10],[0,0,0],[1,.74,.10]];
+const warm=[1.90,1.24,.66],cool=[.085,.145,.50];
+const h=(x,z)=>fbm(x*.42+3,z*.42+8,2)*.62+fbm(x*4.2+30,z*4.2,4)*.036;
+const shade=(i,j)=>{
+ const u=(i+.5-W/2)*K,v=-(j+.5-H/2)*K;let dx=fw[0]+ex[0]*u+up[0]*v,dy=fw[1]+up[1]*v,dz=fw[2]+up[2]*v;const l=hyp(dx,dy,dz);dx/=l;dy/=l;dz/=l;
+ const tg=-O[1]/dy,gx=O[0]+dx*tg,gz=O[2]+dz*tg;let r=0,gg=0,b=0,done=0;
+ const rnd=P[(floor(i)*73+floor(j)*179)&65535];
+ // snowmen: only where they can be
+ if(gz<3&&gz>-5){let who=-1;for(let k=0;k<4;k++)if(k!==NO&&!done&&abs(gx-X[k])<1.5){who=k;let tt=(3.2-O[1])/dy;for(let s=0;s<70&&tt<tg;s++){const px=O[0]+dx*tt,py=O[1]+dy*tt,pz=O[2]+dz*tt,d=map(px-X[who],py,pz,who);
+    if(d<.004){const m=mat,e=.012,lx=px-X[who];let nx=map(lx+e,py,pz,who)-map(lx-e,py,pz,who),ny=map(lx,py+e,pz,who)-map(lx,py-e,pz,who),nz=map(lx,py,pz+e,who)-map(lx,py,pz-e,who);const q=hyp(nx,ny,nz);nx/=q;ny/=q;nz/=q;
+     const nl=nx*L[0]+ny*L[1]+nz*L[2],wrap=max(0,(nl+.38)/1.38),lit=(m===0?pow(wrap,1.5)*1.15:max(0,nl));const amb=(.62+.38*ny)*(m?1.7:1),bnc=max(0,-ny*.3+nz*.55)*(m?.62:.36);
+     const al=m===0?[.97,.97,.98]:m===1?SCARF[who]:m===2?[.03,.03,.05]:m===3?[1,.40,.06]:[.20,.12,.09];
+     const rim=pow(1-max(0,-(nx*dx+ny*dy+nz*dz)),3)*max(0,ny+.25)*1.9;
+     r=al[0]*(warm[0]*lit+cool[0]*amb*2.1+bnc*1.1+(m===0?rim*.9:0));gg=al[1]*(warm[1]*lit+cool[1]*amb*1.9+bnc*.78+(m===0?rim*.55:0));b=al[2]*(warm[2]*lit+cool[2]*amb*1.35+bnc*.6+(m===0?rim*.3:0));done=1;break}
+    tt+=max(.004,d*.8)}}}
+ if(!done){const e=.03,h0=h(gx,gz);let nx=-(h(gx+e,gz)-h0)/e*.55,nz=-(h(gx,gz+e)-h0)/e*.55,ny=1;const q=hyp(nx,ny,nz);nx/=q;ny/=q;nz/=q;
+  const nl=max(0,nx*L[0]+ny*L[1]+nz*L[2])/sin(EL);let s=sun(gx,.0,gz,-1,rnd*6.28);if(s<1){const k=txt(gx,gz);s=s+(1-s)*k}
+  // snow against a snowman's foot
+  let ao=1;for(let k=0;k<4;k++)if(k!==NO){const d=hyp(gx-X[k],0,gz*1.0);ao*=1-.42*exp(-max(0,d-.55)*2.6)}
+  const lit=s*(.30+.70*nl)*.62,amb=(.80+.5*nz*-1*.0+.9*(nx*.2-nz*.35))*ao;
+  const sp=rnd>.9965&&s>.6?.5:0;
+  r=warm[0]*lit+cool[0]*amb+sp;gg=warm[1]*lit+cool[1]*amb+sp;b=warm[2]*lit+cool[2]*amb+sp}
+ return [r,gg,b]};
+const f=v=>{v=max(0,v);v=v/(1+v*.16);return 255*pow(min(1,v),1/1.9)};
+for(let j=0;j<H;j++)for(let i=0;i<W;i++){const o=(j*W+i)*4,gr=(P[(i*31+j*57)&65535]-.5)*7,q=j>90&&j<360?[[-.25,-.25],[.25,-.25],[-.25,.25],[.25,.25]]:[[0,0]];let r=0,gg=0,b=0;
+ for(const [x,y] of q){const c=shade(i+x,j+y);r+=f(c[0]);gg+=f(c[1]);b+=f(c[2])}
+ D[o]=r/q.length+gr;D[o+1]=gg/q.length+gr;D[o+2]=b/q.length+gr;D[o+3]=255}
+g.putImageData(im,0,0);
+})();
+</script>

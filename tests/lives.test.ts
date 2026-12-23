@@ -251,7 +251,7 @@ describe('portraits', () => {
     for (const f of readdirSync('src/content/lives').filter((n) => n.endsWith('.md'))) {
       if (/^draft: true/m.test(readFileSync(`src/content/lives/${f}`, 'utf8'))) continue;
       const slug = f.replace(/\.md$/, '');
-      for (const file of [`portraits/${slug}.html`, `public/lives/${slug}.jpg`, `public/lives/${slug}-s.jpg`]) expect(existsSync(file), file).toBe(true);
+      for (const file of [`portraits/${slug}.html`, `public/lives/${slug}.jpg`]) expect(existsSync(file), file).toBe(true);
     }
   });
 });

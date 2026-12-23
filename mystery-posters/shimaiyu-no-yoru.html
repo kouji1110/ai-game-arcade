@@ -1,0 +1,60 @@
+<!-- しまい湯の夜: のれんの温泉マーク。3本の湯気が手になって、となりを指さしている。中のあかりは、まだついている -->
+<style>body{background:#0c1024}canvas{position:absolute;inset:0;width:600px;height:800px}</style>
+<canvas id="c" width="900" height="1200"></canvas>
+<script>
+(async()=>{
+const F='"Potta One"';await document.fonts.load('100px '+F,'しまい湯の夜');
+const W=900,H=1200,c=document.getElementById('c'),g=c.getContext('2d'),{sin,cos,sqrt,max,min,floor,abs,PI,pow,exp}=Math;
+let sd=21;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const P=new Float32Array(65536);for(let i=0;i<65536;i++)P[i]=R();
+const n2=(x,y)=>{const i=floor(x),j=floor(y);let u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);const q=(a,b)=>P[((a&255)<<8|(b&255))];return (q(i,j)*(1-u)+q(i+1,j)*u)*(1-v)+(q(i,j+1)*(1-u)+q(i+1,j+1)*u)*v};
+// ---- what is left white in the dye: the mark, its three hands, the letters
+const k=document.createElement('canvas');k.width=W;k.height=H;const t=k.getContext('2d',{willReadFrequently:true});t.scale(1.5,1.5);t.lineCap=t.lineJoin='round';t.fillStyle=t.strokeStyle='#fff';
+const arm=(x0,y0,wx,wy,f,S)=>{ // a wisp from (x0,y0) up, turning into a wrist at (wx,wy)
+ const m=[],top=wy+62,n=90;for(let i=0;i<=n;i++){const y=y0+(top-y0)*i/n;m.push([x0+15*sin((y0-y)/132*2*PI),y])}
+ const [ax,ay]=m.at(-1),[bx,by]=m.at(-3),dx=(ax-bx)*8,dy=(ay-by)*8;for(let i=1;i<=30;i++){const s=i/30,u=1-s;m.push([u*u*u*ax+3*u*u*s*(ax+dx)+3*u*s*s*(wx-f*58)+s*s*s*wx,u*u*u*ay+3*u*u*s*(ay+dy)+3*u*s*s*wy+s*s*s*wy])}
+ for(let i=0;i<m.length;i++){const s=i/m.length,w=13+25*pow(min(1,s*2.2),.7);t.beginPath();t.arc(m[i][0],m[i][1],w/2,0,7);t.fill()}
+ t.save();t.translate(wx,wy);t.scale(f*S,S);
+ t.fill(new Path2D('M-20-22C6-34 30-44 58-41L150-37C172-36 172-8 150-8L104-7C114-2 112 14 100 17 110 22 107 38 94 40 100 46 95 60 78 60 46 62 14 48-20 24z'));
+ t.globalCompositeOperation='destination-out';t.lineWidth=4.6;t.stroke(new Path2D('M104-7H70M100 17H72M94 40H70M26-14C50-24 74-18 74-4 74 10 56 6 44 13'));t.lineWidth=5;t.stroke(new Path2D('M-14-34L-14 36'));t.restore()};
+arm(88,392,116,276,1,.86);arm(296,392,310,182,1,.86);arm(500,392,474,90,-1,.86);
+t.lineWidth=27;t.stroke(new Path2D('M42 372C36 480 34 590 76 650 118 706 210 716 300 716S482 706 524 650C566 590 564 480 558 372'));
+const put=(ch,x,y,w,h)=>{t.save();t.font='200px '+F;const m=t.measureText(ch),a=m.actualBoundingBoxAscent,b=m.actualBoundingBoxDescent,l=m.actualBoundingBoxLeft,r=m.actualBoundingBoxRight;t.translate(x-w/2,y-h/2);t.scale(w/(l+r),h/(a+b));t.fillText(ch,l,a);t.restore()};
+put('し',134,470,92,112);put('ま',300,470,116,118);put('い',468,472,120,98);put('湯',148,598,104,110);put('の',300,602,122,102);put("夜",455,596,100,108);
+const wd=t.getImageData(0,0,W,H).data,white=(x,y)=>{const i=max(0,min(W-2,floor(x))),j=max(0,min(H-2,floor(y))),a=x-i,b=y-j,q=(p,r)=>wd[((j+r)*W+i+p)*4+3];return ((q(0,0)*(1-a)+q(1,0)*a)*(1-b)+(q(0,1)*(1-a)+q(1,1)*a)*b)/255};
+// ---- three cloths on one pole, moving a little
+const im=g.createImageData(W,H),D=im.data,pw=290,X0=[15,305,595],Y0=62;
+const fold=(i,u,y)=>{const s=max(0,(y-Y0)/1100),a=3+30*s*s+10*s;return a*(sin(2*PI*(1.35*u+.21*i+.10*sin(y*.0042+i*2))+i*1.9)+.45*sin(2*PI*(2.9*u+.13*i)+y*.0031+i*4)+.18*sin(2*PI*5.3*u+i+y*.006))};
+const edge=(i,s,y)=>{const v=max(0,(y-150)/1000);return s*(-3-9*v)+sin(y*.0052+i*2.1+s)*9*v+(i-1)*-5*v};
+const hem=(i,u)=>1146+fold(i,u,1150)*.42+[6,-4,3][i];
+const inside=(x,y)=>{const d=sqrt(((x-450)/560)**2+((y-1010)/520)**2);return 1.25*exp(-d*1.15)+.22};
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=(y*W+x)*4,gr=(P[(x*31+y*57)&65535]-.5);let r,q,b,L=inside(x,y);
+ // behind: the light of the bath house, steam in it
+ const st=.75+.5*n2(x*.006+3,y*.004);r=1.10*L*st+.05;q=.66*L*st+.03;b=.24*L*st+.02;
+ if(y<Y0+6){r=.018;q=.022;b=.05}
+ const jm=x<X0[0]+10?X0[0]+10-x:x>W-X0[0]-10?x-(W-X0[0]-10):0;if(jm>0&&y>=Y0+6){const wd=.7+.5*n2(x*.25,y*.008),e=jm<4?1.9*L:0;r=.055*wd+e*.6;q=.040*wd+e*.32;b=.045*wd+e*.1}
+ let on=-1,u=0;for(let i=0;i<3;i++){const l=X0[i]+edge(i,-1,y),rr=X0[i]+pw+edge(i,1,y);if(x>=l+0&&x<=rr){u=(x-l)/(rr-l);on=i}}
+ // shade of the cloth's edge on what is behind it
+ if(on>=0&&y>Y0&&y<hem(on,u)){const i=on,e=1.5,h0=fold(i,u,y),hx=(fold(i,u+e/pw,y)-h0)/e,hy=(fold(i,u,y+e)-h0)/e;
+  const nl=1/sqrt(1+hx*hx*3.2+hy*hy),lx=-hx*1.8*nl,ly=-hy*nl;
+  const sx=X0[i]+u*pw+hx*5,sy=y+h0*.10,w0=white(sx,sy),dye=n2(sx*.02+i*9,sy*.013)*.5+n2(sx*.11,sy*.07)*.3;
+  const w=max(0,min(1,(w0-.42+(n2(sx*.35,sy*.35)-.5)*.35)*3.2+.5));
+  // threads
+  const tw=.90+.10*sin(sx*2.05)*sin(sy*2.05)+(n2(sx*.9,sy*.09)-.5)*.16+(n2(sx*.09,sy*.9)-.5)*.13;
+  const front=max(0,.50+lx*.55+ly*.2)*.40+.05,thin=.55+.45*nl-h0*.006,edgeS=min(1,min(u,1-u)*pw/6);
+  const back=L*max(.15,thin)*(.62+.38*edgeS);
+  const A=[[.72,.055,.045],[.97,.93,.83]],T=[[1.05,.085,.03],[1.10,.80,.46]];
+  const m=(a,j)=>(a[0][j]*(1-w)*(1-.38*dye)+a[1][j]*w*(1-.06*dye));
+  const hemd=(hem(i,u)-y),hs=hemd<26?(hemd<24&&hemd>20?.55:.86):1;
+  r=(m(A,0)*front*(1.05+.35*w)+m(T,0)*back*.62)*tw*hs;q=(m(A,1)*front*(1.12+.33*w)+m(T,1)*back*.62)*tw*hs;b=(m(A,2)*front*(1.35+.12*w)+m(T,2)*back*.62)*tw*hs;
+  if(y<Y0+30){const s=1-(Y0+30-y)/30*.6;r*=s;q*=s;b*=s}
+ }
+ const f=v=>255*pow(1-exp(-v*2.1),1/1.9);D[o]=f(r)+gr*7;D[o+1]=f(q)+gr*7;D[o+2]=f(b)+gr*7;D[o+3]=255}
+g.putImageData(im,0,0);
+// ---- the pole, through its loops
+for(let y=30;y<66;y++)for(let x=0;x<W;x++){const v=(y-30)/36,l=sin(v*PI),kn=abs((x+40)%330-165)<3?.55:abs((x+40)%330-172)<4?1.25:1,s=(.18+.75*pow(l,1.4)*(1-v*.35))*kn*(.9+.2*n2(x*.02,y*.6));g.fillStyle=`rgb(${168*s|0},${128*s|0},${74*s|0})`;g.fillRect(x,y,1,1)}
+for(const x0 of X0)for(const a of [.06,.36,.64,.94]){const x=x0+pw*a-19;for(let i=0;i<38;i++){const s=.42+.5*sin(i/38*PI)+(R()-.5)*.05;g.fillStyle=`rgb(${172*s|0},${26*s|0},${24*s|0})`;g.fillRect(x+i,22,1,46)}g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x+38,30,5,36)}
+// ---- snow, on this side
+for(let i=0;i<46;i++){const x=R()*W,y=R()*H,z=R(),r=1.6+z*z*7;g.filter=z>.75?'blur(3px)':'blur(.6px)';g.fillStyle=`rgba(236,232,240,${.5+.4*R()})`;g.beginPath();g.ellipse(x,y,r,r*1.12,0,0,7);g.fill()}
+})();
+</script>
