@@ -104,7 +104,7 @@ function jubakoLight(li, res) {
   says.forEach((text, k) => jubakoRibbons.push({ text, x, y: y + k * (tall ? 38 : 50), t0: t + k * 0.7, off: t + 2.7 }));
   jubakoTell(says.join('。'));
 }
-/** 数えた札の、数や色の字を黄色で囲む。 */
+/** 数えた札の、数や色の字を囲む。 */
 function drawJubakoMarks() {
   lineRes.forEach((lr, li) => {
     if (!lr || !lr.counted) return;
@@ -118,34 +118,30 @@ function drawJubakoMarks() {
       const cell = LINES[li][k];
       const card = board[cell];
       const { x, y } = cellXY(cell);
-      const s = CELL - 10;
-      const nf = Math.max(s * 0.19, tall ? 17 : 0) * 1.12;
+      const s = CELL - 4;
       const sc = easeBack(p) * Math.min(1, Math.max(0, (long - age) / 0.2));
-      const dot = (cx, cy, r, fill, label, size, color) => {
-        ctx.save();
-        ctx.translate(x + 5 + cx, y + 5 + cy);
-        ctx.scale(sc, sc);
-        ctx.fillStyle = C.hi;
+      // 数で数えた札は、数の字を金の輪で。色で数えた札は、色の名を大きく
+      ctx.save();
+      ctx.translate(x + 2 + s / 2, y + 2 + s / 2);
+      ctx.scale(sc, sc);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = tall ? 4 : 5;
+      if (by.includes('n')) {
         ctx.beginPath();
-        ctx.arc(0, 0, r + 4, 0, 7);
-        ctx.fill();
-        ctx.strokeStyle = '#0f1014';
-        ctx.lineWidth = tall ? 2 : 2.6;
+        ctx.arc(0, 0, s * 0.45, 0, 7);
         ctx.stroke();
-        if (fill) {
-          ctx.fillStyle = fill;
-          ctx.beginPath();
-          ctx.arc(0, 0, r - 1, 0, 7);
-          ctx.fill();
-        }
-        txt(label, 0, size * 0.37, size, color, 'center', 'bold');
-        ctx.restore();
-      };
-      const u = C.suits[card.s];
-      const kf = Math.max(s * 0.115, tall ? 15 : 0);
-      const kr = Math.max(s * 0.085, kf * 0.68);
-      if (by.includes('n')) dot(s * 0.075 + nf * 0.45, Math.max(s * 0.2, nf / 1.12) - nf * 0.33, nf * 0.62, null, NUM[card.n], nf, C.onHi);
-      if (by.includes('s')) dot(s - Math.max(s * 0.13, kr + 2), Math.max(s * 0.13, kr + 2), kr + 2, u.color, SUITS[card.s].kanji, kf, u.on);
+      } else {
+        rr(-s / 2 + 2, -s / 2 + 2, s - 4, s - 4, s * 0.06);
+        ctx.stroke();
+      }
+      if (by.includes('s')) {
+        const b = s * 0.42;
+        const [cx, cy] = [s / 2 - b / 2 - 2, -s / 2 + b / 2 + 2];
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(cx - b / 2, cy - b / 2, b, b);
+        kai(SUITS[card.s].kanji, cx, cy + b * 0.29, b * 0.82, ['#b3151b', '#7a4512', '#140d0c', '#16482b'][card.s], 'center');
+      }
+      ctx.restore();
     });
   });
 }
@@ -157,7 +153,7 @@ function jubakoPill(text, x, y, size, back, fore, sc) {
   ctx.translate(cx, y);
   if (sc != null) ctx.scale(sc, sc);
   ctx.fillStyle = back;
-  rr(-w / 2, -size, w, size * 2, size);
+  rr(-w / 2, -size, w, size * 2, 4);
   ctx.fill();
   txt(text, 0, size * 0.36, size, fore, 'center', 'bold', w - size);
   ctx.restore();
@@ -269,13 +265,13 @@ function drawJubakoTaught() {
   const label = next ? `${next}へ` : 'タイトルへ';
   const total = Math.round(scoreShown);
   if (tall) {
-    txt(`8つの列で、${total}点`, W / 2, TRAY_Y + 40, 26, C.ink, 'center', 'bold');
-    txt('からの箱から始めて、110点ならまずまず', W / 2, TRAY_Y + 68, 16, C.sub, 'center', 'bold');
+    kai(`8つの列で${total}点`, W / 2, TRAY_Y + 42, 28, C.ink, 'center');
+    txt('からの箱から始めて、110点ならまずまず', W / 2, TRAY_Y + 70, 16, C.ink, 'center', 'bold');
     btn('firstdone', 40, Math.min(TRAY_Y + 92, H - 78), 340, 60, label, { primary: true, size: 20 });
     return;
   }
-  txt(`8つの列で、${total}点`, 200, 832, 32, C.ink, 'center', 'bold');
-  txt('からの箱から始めて、110点ならまずまず', 200, 868, 18, C.sub, 'center', 'bold');
+  kai(`8つの列で${total}点`, 200, 832, 32, C.ink, 'center');
+  txt('からの箱から始めて、110点ならまずまず', 200, 868, 18, C.ink, 'center', 'bold');
   btn('firstdone', 384, 800, 296, 76, label, { primary: true, size: 24 });
 }
 function jubakoFirstDone() {
