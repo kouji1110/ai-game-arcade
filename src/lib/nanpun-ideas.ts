@@ -109,5 +109,6 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'tool:cake', min: 2, feel: 'talk', say: { hitori: '5人や7人で同じに切る印を、わりばし1本でつけます。', kodomo: '「何人で切る？」と聞いて、人数を押してもらいます。', minna: '切る前に、誕生日の人を大きくするかを決めます。' } },
   { ref: 'tool:tsutsumi', min: 3, feel: 'talk', say: { hitori: 'プレゼントを包む前に、手元の紙で足りるかを見ます。', kodomo: '出てきた折り方の絵を見ながら、いっしょに包みます。', futari: '1人が箱をはかり、1人が絵のとおりに折ります。' } },
   { ref: 'tool:kagu', min: 3, feel: 'talk', say: { hitori: 'ほしいソファの大きさを入れて、廊下の角をまがれるか見ます。', futari: '1人がメジャーで廊下をはかり、1人が数字を入れます。' } },
+  { ref: 'tool:calendar', min: 5, feel: 'talk', say: { hitori: '来年のカレンダーを、好きな絵12枚で作って印刷します。', futari: '1か月ずつ、交代で絵をえらびます。', kodomo: 'たんじょう日を書きこんでから、印刷します。' } },
   { ref: 'tool:otoshidama', min: 3, feel: 'talk', say: { futari: '今年いくら包むかを、いま決めてしまいます。' } },
 ];

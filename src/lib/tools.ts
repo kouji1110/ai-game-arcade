@@ -125,6 +125,14 @@ export const TOOLS: Tool[] = [
     draft: false,
     aiTools: ['Claude Opus 5.6'],
   },
+  {
+    slug: 'calendar',
+    title: '予定が、もう書いてあるカレンダー',
+    summary: '2027年のカレンダーを、A4で印刷。絵は60枚から月ごとにえらべます。よその家の予定が書きこんであって、毎月読むと、その家に起きたことが分かります。',
+    publishedAt: '2026-12-23T23:30:00+09:00',
+    draft: false,
+    aiTools: ['Claude Opus 5.6'],
+  },
 ];
 
 /** 下書きをのぞき、新しい順（同じ日はタイトル順）。新しい配列を返す。 */
@@ -146,7 +154,7 @@ export interface ToolGroup {
 }
 /** どんなときに使うか。新しいツールは、ここにも足す（忘れても「ほかの道具」に出る）。 */
 const GROUPS: readonly { title: string; slugs: readonly string[]; newYear?: boolean }[] = [
-  { title: '年末年始に', slugs: ['otoshidama', 'hatsuhinode', 'nenga', 'futon'], newYear: true },
+  { title: '年末年始に', slugs: ['calendar', 'otoshidama', 'hatsuhinode', 'nenga', 'futon'], newYear: true },
   { title: '切る・包む・運ぶ前に', slugs: ['cake', 'tsutsumi', 'kagu'] },
   { title: 'だれかとのことに', slugs: ['warikan', 'kuji', 'tegami', 'tsumetaku-mienai'] },
   { title: '時間と日にちに', slugs: ['gyakusan', 'koe-no-jikan', 'kiriban'] },

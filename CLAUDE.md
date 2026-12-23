@@ -185,6 +185,11 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 
 - Sunrise at a sea horizon for any day, place and eye height (`src/lib/hinode.ts`, checked against almanac times in `tests/hinode.test.ts`); the two scenes run in real time on the same numbers. Until noon on 1 January it opens on New Year's Day, after that on tomorrow, and while the sun is coming up over Japan the map is live. Keep the warning about not staring at the sun. `?at=2027-01-01T06:50` shows another moment.
 
+## 予定が、もう書いてあるカレンダー (`/tools/calendar/`)
+
+- Twelve A4 sheets for 2027, drawn on a canvas (`src/scripts/calendar/sheet.ts`, lengths in mm), printed or saved as a PDF (`src/lib/calendar/pdf.ts`). The notes of another family on it are a story told in about 170 calendar notes and one mark a morning (`src/lib/calendar/story.ts`): no page, summary or log may tell what happens. On screen a month's notes open when that month comes (January at once); paper shows all of them.
+- After changing a word there: read the whole year again (dates, weekdays and the counted mornings hang together), then `node scripts/calendar-fonts.mjs` (four handwritings, cut to their letters). The child writes only characters she has learned by then (`tests/calendar.test.ts`). For 2028 the holidays (`year.ts`) come from the 暦要項 of 国立天文台.
+
 ## あしたの人と、交換日記 (`/nikki/`)
 
 - One page a day for 14 days, counted from the day each visitor starts, from somebody who has already lived the reader's today (`src/lib/nikki-pages.ts`, rules in `nikki.ts`, pictures in `nikki-draw.ts`). The day turns at 23:57, because the station clock runs 3 minutes fast. Answers and drawings stay in the browser (`aga-nikki`): do not reorder pages or options, a notebook under way holds their numbers.

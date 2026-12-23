@@ -187,6 +187,7 @@ const uses: Record<string, string> = {
                     <text x="132" y="68">8.8cm</text>
                   </svg>
                 )}
+                {tool.slug === 'calendar' && <img class="demo-nenga" {...pic(`${base}tools/calendar.jpg`, 340, 400)} alt="" width="800" height="440" loading="lazy" />}
                 {tool.slug === 'nenga' && <img class="demo-nenga" {...pic(`${base}tools/nenga.jpg`, 340, 400)} alt="" width="800" height="440" loading="lazy" />}
                 {tool.slug === 'tsumetaku-mienai' && (
                   <span class="demo-kado">

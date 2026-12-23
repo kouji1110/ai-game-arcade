@@ -1,0 +1,351 @@
+/* 予定が、もう書いてあるカレンダー (/tools/calendar/) */
+.cal-desk {
+  display: grid;
+  gap: 20px;
+}
+
+.cal-big {
+  padding: clamp(10px, 2.4vw, 28px);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+}
+
+.cal-big canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 210 / 297;
+  background: #fff;
+  cursor: pointer;
+}
+
+.cal-wait {
+  margin: 12px 2px 0;
+  font-weight: 700;
+}
+
+.cal-notes {
+  display: grid;
+  gap: 2px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cal-notes:empty {
+  display: none;
+}
+
+.cal-notes li {
+  display: grid;
+  grid-template-columns: 34px 44px 1fr;
+  align-items: baseline;
+  padding: 4px 12px;
+  background: #fff;
+  color: #46454c;
+}
+
+.cal-notes li:first-child {
+  padding-top: 12px;
+  border-radius: 10px 10px 0 0;
+}
+
+.cal-notes li:last-child {
+  padding-bottom: 12px;
+  border-radius: 0 0 10px 10px;
+}
+
+.cal-notes b {
+  color: #17171a;
+  font-family: var(--display);
+  font-size: var(--fs-md);
+}
+
+.cal-notes small {
+  color: #6a6972;
+  font-size: var(--fs-xs);
+}
+
+.cal-notes span {
+  font-family: 'Calendar Child', var(--mincho);
+  font-size: var(--fs-xl);
+  line-height: 1.4;
+}
+
+.cal-notes [data-who='h'] span {
+  color: #c0281c;
+  font-family: 'Calendar Red', var(--mincho);
+}
+
+.cal-notes [data-who='s'] span {
+  color: #17171a;
+  font-family: 'Calendar Brush', var(--mincho);
+}
+
+.cal-notes [data-who='c'] span {
+  color: #1d4fae;
+  font-family: 'Calendar Blue', var(--mincho);
+}
+
+.cal-side {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.cal-turn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cal-turn strong {
+  font-family: var(--display);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+}
+
+.cal-row {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+}
+
+.cal-row[hidden] {
+  display: none;
+}
+
+.cal-row > .btn {
+  flex: 1;
+}
+
+.cal-set {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cal-set legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.cal-set .tool-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.cal-set .tool-seg span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+}
+
+.cal-out {
+  display: grid;
+  gap: 10px;
+}
+
+.cal-make {
+  min-height: 60px;
+  font-size: var(--fs-lg);
+}
+
+.cal-h2 {
+  margin: 44px 0 14px;
+}
+
+.cal-year {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cal-year button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+
+.cal-year button[aria-current='true'] {
+  outline: 4px solid var(--hi);
+  outline-offset: 2px;
+}
+
+.cal-year canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 210 / 297;
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
+.cal-dialog {
+  width: min(760px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  padding: 18px;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.cal-dialog::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+.cal-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cal-dialog h2 {
+  margin: 0;
+}
+
+.cal-dialog h3 {
+  margin: 18px 0 8px;
+  font-size: var(--fs-md);
+}
+
+.cal-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cal-wall button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+
+.cal-wall button[aria-pressed='true'] {
+  outline: 4px solid var(--hi);
+  outline-offset: 1px;
+}
+
+.cal-wall img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  border-radius: 6px;
+}
+
+.cal-plan {
+  width: min(460px, calc(100vw - 24px));
+}
+
+.cal-day {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  margin: 14px 0 8px;
+}
+
+.cal-day select,
+.cal-day input {
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+
+@media (min-width: 900px) {
+  /* 紙の字がそのまま読める大きさなので、読み上げのためだけに残す */
+  .cal-notes:not(:empty) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .cal-desk {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 36px;
+  }
+
+  .cal-side {
+    position: sticky;
+    top: 90px;
+  }
+
+  .cal-year {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
+  }
+}
+
+/* 紙: 画面にあるものは全部かくして、12枚だけ */
+.cal-paper {
+  display: none;
+}
+
+@page {
+  margin: 0;
+}
+
+@media print {
+  html.cal-printing body {
+    background: #fff;
+  }
+
+  html.cal-printing body * {
+    visibility: hidden;
+  }
+
+  html.cal-printing :is(header, footer, main > :not(.cal-paper)) {
+    display: none;
+  }
+
+  html.cal-printing .cal-paper,
+  html.cal-printing .cal-paper * {
+    visibility: visible;
+  }
+
+  html.cal-printing .cal-paper {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  html.cal-printing .cal-paper img {
+    display: block;
+    width: 210mm;
+    height: 296.6mm;
+    break-after: page;
+  }
+
+  html.cal-printing .cal-paper img:last-child {
+    break-after: auto;
+  }
+}

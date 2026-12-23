@@ -1,0 +1,136 @@
+---
+import '../../styles/calendar.css';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import { TOOLS } from '../../lib/tools';
+import { publishedGames } from '../../lib/games';
+import { publishedPeople } from '../../lib/lives';
+import { USO_CASES } from '../../data/uso';
+import { joinBase, mysteryCoverPath, portraitPath, toolsPath } from '../../lib/paths';
+import { pic } from '../../lib/pic';
+import { YEAR } from '../../lib/calendar/year';
+
+const tool = TOOLS.find((t) => t.slug === 'calendar')!;
+const base = import.meta.env.BASE_URL;
+const games = publishedGames(await getCollection('games'));
+const people = publishedPeople(await getCollection('people'));
+const mysteries = (await getCollection('mysteries')).filter((m) => !m.data.draft);
+/** 3:4 の絵がある作品、ぜんぶ。 */
+const shelves = [
+  { title: 'ゲーム', items: games.map((g) => ({ id: `game:${g.id}`, title: g.data.title, src: joinBase(base, `play/${g.id}/poster.jpg`) })) },
+  { title: 'いくつもの一生', items: people.map((p) => ({ id: `life:${p.id}`, title: p.data.name, src: portraitPath(base, p.id) })) },
+  { title: 'ミステリー', items: [...USO_CASES.map((u) => ({ id: `uso:${u.slug}`, title: u.title, src: mysteryCoverPath(base, u.slug) })), ...mysteries.map((m) => ({ id: `mystery:${m.id}`, title: m.data.title, src: mysteryCoverPath(base, m.id) }))] },
+];
+const list = shelves.flatMap((s) => s.items);
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <header class="tool-head">
+    <p class="back"><a href={toolsPath(base)}>← ツール一覧</a></p>
+    <h1><span class="nw">予定が、</span><span class="nw">もう書いてある</span><span class="nw">カレンダー</span></h1>
+    <p>{YEAR}年のカレンダーを、A4で印刷できます。書きこんであるのは、よその家の予定。1月から読んでいくと、その家で何が起きたかが分かります。</p>
+  </header>
+
+  <div class="cal" data-calendar data-list={JSON.stringify(list)} data-fonts={joinBase(base, 'tools/calendar/')}>
+    <div class="cal-desk">
+      <div class="cal-big">
+        <canvas data-big width="840" height="1188" role="img" aria-label="1月のカレンダー"></canvas>
+        <p class="cal-wait" data-wait hidden></p>
+        <ol class="cal-notes" data-notes aria-label="よその家の書きこみ"></ol>
+      </div>
+      <div class="cal-side">
+        <div class="cal-turn">
+          <button type="button" class="btn btn-quiet" data-turn="-1" aria-label="前の月">←</button>
+          <strong class="num" data-month aria-live="polite">1月</strong>
+          <button type="button" class="btn btn-quiet" data-turn="1" aria-label="次の月">→</button>
+        </div>
+        <div class="cal-row">
+          <button type="button" class="btn" data-pick>絵をかえる</button>
+          <button type="button" class="btn" data-plan>予定を書く</button>
+        </div>
+        <fieldset class="cal-set">
+          <legend>よその家の書きこみ</legend>
+          <div class="tool-seg">
+            <label><input type="radio" name="cal-story" value="1" checked /><span>あり</span></label>
+            <label><input type="radio" name="cal-story" value="0" /><span>なし</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="cal-set">
+          <legend>週のはじまり</legend>
+          <div class="tool-seg">
+            <label><input type="radio" name="cal-first" value="0" checked /><span>日曜</span></label>
+            <label><input type="radio" name="cal-first" value="1" /><span>月曜</span></label>
+          </div>
+        </fieldset>
+        <div class="cal-out">
+          <button type="button" class="btn btn-hi cal-make" data-make>12か月ぶんを作る</button>
+          <div class="cal-row" data-ready hidden>
+            <button type="button" class="btn btn-hi" data-print>印刷する</button>
+            <button type="button" class="btn" data-pdf>PDFで保存</button>
+          </div>
+          <button type="button" class="btn btn-quiet" data-one>この月だけ、画像で保存</button>
+          <p class="tool-note" role="status" data-say>PDFは、コンビニのコピー機でも印刷できます。</p>
+        </div>
+      </div>
+    </div>
+    <h2 class="cal-h2">12枚の絵</h2>
+    <ol class="cal-year" data-year>
+      {Array.from({ length: 12 }, (_, i) => (
+        <li>
+          <button type="button" data-go={i + 1} aria-label={`${i + 1}月を見る`}>
+            <canvas width="240" height="340" aria-hidden="true"></canvas>
+          </button>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <dialog class="cal-dialog" data-picker aria-labelledby="cal-pick-title">
+    <div class="cal-dialog-head">
+      <h2 id="cal-pick-title"><span data-pick-month>1月</span>の絵</h2>
+      <button type="button" class="btn btn-quiet" data-close>とじる</button>
+    </div>
+    {shelves.map((s) => (
+      <section>
+        <h3>{s.title}</h3>
+        <ul class="cal-wall">
+          {s.items.map((i) => (
+            <li>
+              <button type="button" data-use={i.id} aria-label={i.title}>
+                <img {...pic(i.src, 82, 130)} alt="" width="300" height="400" loading="lazy" decoding="async" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </dialog>
+
+  <dialog class="cal-dialog cal-plan" data-planner aria-labelledby="cal-plan-title">
+    <form method="dialog">
+      <h2 id="cal-plan-title">予定を書く</h2>
+      <p class="cal-day">
+        <select data-day aria-label="日にち"></select>
+        <input type="text" data-words maxlength="10" placeholder="母の誕生日" aria-label="予定（10字まで）" autocomplete="off" enterkeyhint="done" />
+      </p>
+      <p class="tool-note">10字まで。書いた予定は、このブラウザの中にだけ残ります。</p>
+      <p class="cal-row">
+        <button type="submit" class="btn btn-hi" value="ok">書く</button>
+        <button type="submit" class="btn btn-quiet" value="no" formnovalidate>やめる</button>
+      </p>
+    </form>
+  </dialog>
+  <div class="cal-paper" data-paper aria-hidden="true"></div>
+
+  <NextPicks current="tool:calendar" intro />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+
+  onPage('calendar', (signal) => {
+    const box = document.querySelector<HTMLElement>('[data-calendar]');
+    if (box) void import('../../scripts/calendar/page').then(({ calendar }) => !signal.aborted && calendar(box, signal));
+  });
+</script>
