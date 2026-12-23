@@ -1256,7 +1256,7 @@
           const to = crossCells[first ? 'c' : k];
           FirstHand.show({
             key: 'g' + guideAt,
-            text: first ? cur.p[k][0] + '□' : '□' + cur.p[k][0],
+            text: first ? cur.p[k][0] + '？' : '？' + cur.p[k][0],
             size: 26,
             label: () => {
               // 十字の、あいている角へ
@@ -1365,7 +1365,7 @@
         const left = SLOTS.filter((k) => !cur.hints.some((h) => h.k === k));
         if (!left.length) return;
         const k = left[Math.floor(Math.random() * left.length)];
-        const w = k === 'top' || k === 'left' ? cur.p[k][0] + '□' : '□' + cur.p[k][0];
+        const w = k === 'top' || k === 'left' ? cur.p[k][0] + '？' : '？' + cur.p[k][0];
         cur.hints.push({ k, w, y: cur.p[k][1] });
         crossCells[k].classList.remove('pop');
         renderInfo();

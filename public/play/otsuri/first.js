@@ -67,7 +67,7 @@
     const good = e.coinsLeft <= PUZZLE.best;
     const before = L.coinCount(PUZZLE.wallet);
     box.textContent = '';
-    box.className = 'verdict compare ' + (good ? 'g0' : 'g2');
+    box.className = 'verdict compare ' + (good ? 'g0' : 'calm');
     const head = V.el('div', 'vhead');
     head.appendChild(V.el('strong', '', good ? '小銭が へった！' : '小銭が ふえた'));
     head.appendChild(V.el('span', 'cmove', before + '枚 → ' + e.coinsLeft + '枚'));
