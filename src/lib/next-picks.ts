@@ -5,12 +5,28 @@ export type Ref = `${Shelf}:${string}`;
 
 /** 人が選んだ「これの次はこれ」。ここにない作品は、下の順で自動で埋める。 */
 export const CURATED: Record<Ref, Ref[]> = {
+  // ゲームのあとは、1つめをいつもゲームに。もう1本遊びたくて残っている人が多い（12月24日のレビュー）
+  'game:yomawari': ['game:kotei-yukigassen', 'game:oyasumi-danchi', 'story:mikan-ga-hitotsu'],
+  'game:poi-ichimai': ['game:sekken-suberi', 'game:hinata-neko', 'zukan:umi'],
+  'game:gesokuban': ['game:yofuke-oden', 'game:oshiire', 'art:danchi-monohoshi'],
+  'game:hinata-neko': ['game:oshiire', 'game:mae-neko-yoko-sakana', 'trick:neko'],
+  'game:sekken-suberi': ['game:poi-ichimai', 'game:kitta-hito', 'story:douzo-goyukkuri'],
+  'game:engawa-ohajiki': ['game:mofu-no-toriai', 'game:takoage', 'art:furitsumoru'],
+  'game:kotei-yukigassen': ['game:takoage', 'game:engawa-ohajiki', 'art:furitsumoru'],
+  'game:takoage': ['game:kotei-yukigassen', 'game:ki-no-tonari', 'art:mumeito-sokuryozu'],
+  'game:ki-no-tonari': ['game:tanuki-ga-tooru', 'game:ichijiya', 'art:mumeito-sokuryozu'],
+  'game:yofuke-oden': ['game:gesokuban', 'game:nagadenwa', 'story:mikan-ga-hitotsu'],
+  'game:nagadenwa': ['game:kidoku-tsukezu', 'game:yofuke-oden', 'story:jimaku-wa-jidou'],
+  'game:daiya': ['game:jutai-wo-kesu', 'game:sekigae', 'art:shiranai-teiryujo'],
+  'game:kousui-kakuritsu': ['game:yuki-no-ashiato', 'game:daiya', 'lab:monty-hall'],
+  'game:nagashi-somen': ['game:kairanban', 'game:otsuri', 'lab:senkyo'],
+  'game:yuki-no-ashiato': ['game:gesokuban', 'uso:yukidaruma', 'art:mumeito-sokuryozu'],
   'game:oshiire': ['game:mannaka-no-ji', 'story:yoku-aru-goshitsumon', 'art:danchi-monohoshi'],
   'game:mannaka-no-ji': ['game:oshiire', 'game:tateyomi', 'story:nijuuyojikan-eigyou'],
   'game:jubako-zume': ['game:oshiire', 'tool:koe-no-jikan', 'art:shiranai-teiryujo'],
   'game:yosoku-henkan': ['game:kidoku-tsukezu', 'story:yoku-aru-goshitsumon', 'tool:tsumetaku-mienai'],
   'game:kidoku-tsukezu': ['game:yosoku-henkan', 'tool:tsumetaku-mienai', 'story:yoku-aru-goshitsumon'],
-  'game:tojinaide': ['story:nijuuyojikan-eigyou', 'game:yosoku-henkan', 'art:shiranai-teiryujo'],
+  'game:tojinaide': ['game:yosoku-henkan', 'story:nijuuyojikan-eigyou', 'art:shiranai-teiryujo'],
   'game:jidou-door': ['game:oyasumi-danchi', 'game:yosoku-henkan', 'story:yoku-aru-goshitsumon'],
   'game:oyasumi-danchi': ['game:jidou-door', 'art:danchi-monohoshi', 'story:nijuuyojikan-eigyou'],
   'tool:tsumetaku-mienai': ['story:yoku-aru-goshitsumon', 'game:kidoku-tsukezu', 'game:yosoku-henkan'],
@@ -27,7 +43,7 @@ export const CURATED: Record<Ref, Ref[]> = {
   'tool:kagu': ['tool:gyakusan', 'tool:warikan', 'game:jubako-zume'],
   'tool:tegami': ['game:tateyomi', 'tool:tsumetaku-mienai', 'tool:nenga'],
   'tool:hatsuhinode': ['tool:nenga', 'game:ganjitsu-ichimai', 'art:jimen-no-danmen'],
-  'game:tateyomi': ['tool:tegami', 'game:mannaka-no-ji', 'story:jimaku-wa-jidou'],
+  'game:tateyomi': ['game:mannaka-no-ji', 'tool:tegami', 'story:jimaku-wa-jidou'],
   'tool:tsutsumi': ['tool:otoshidama', 'tool:nenga', 'game:jubako-zume'],
   'tool:futon': ['tool:otoshidama', 'game:kotatsu-kara', 'game:mofu-no-toriai'],
   'game:mae-neko-yoko-sakana': ['game:oshiire', 'art:ekimae-machiawase', 'game:hitori-osouji'],
@@ -44,12 +60,12 @@ export const CURATED: Record<Ref, Ref[]> = {
   'game:kotatsu-kara': ['game:mofu-no-toriai', 'game:ganjitsu-ichimai', 'story:mikan-ga-hitotsu'],
   'game:ganjitsu-ichimai': ['game:mofu-no-toriai', 'story:douzo-goyukkuri', 'art:hodoite-amu'],
   'game:yoyaku-gomei': ['game:muzai-no-houga', 'game:mofu-no-toriai', 'story:kanpai-no-mae-ni-sanpun'],
-  'game:muzai-no-houga': ['story:douzo-goyukkuri', 'game:kaiyaku', 'game:mofu-no-toriai'],
+  'game:muzai-no-houga': ['game:kaiyaku', 'story:douzo-goyukkuri', 'game:mofu-no-toriai'],
   'game:tanuki-ga-tooru': ['game:ichijiya', 'game:mannaka-no-ji', 'story:hoshi-hitotsu'],
   'story:hoshi-hitotsu': ['story:douzo-goyukkuri', 'game:tanuki-ga-tooru', 'game:muzai-no-houga'],
   'game:ichiman-nen': ['game:rakugaki-aruku', 'art:kirikabu', 'art:jimen-no-danmen'],
   'game:rakugaki-aruku': ['game:ichiman-nen', 'game:hitori-osouji', 'art:kumori-garasu'],
-  'game:kitta-hito': ['tool:cake', 'game:mofu-no-toriai', 'game:kotatsu-kara'],
+  'game:kitta-hito': ['game:mofu-no-toriai', 'tool:cake', 'game:kotatsu-kara'],
   'tool:cake': ['game:kitta-hito', 'tool:tsutsumi', 'game:ganjitsu-ichimai'],
   'art:dareka-no-hikidashi': ['art:danchi-monohoshi', 'story:tonari-no-wifi', 'game:oshiire'],
   'story:negiri-jizo': ['story:douzo-goyukkuri', 'story:hoshi-hitotsu', 'game:otsuri'],
@@ -105,6 +121,11 @@ export function nextPicks(current: Ref, available: ReadonlySet<Ref> | readonly R
     return [...list.slice(start), ...list.slice(0, start)];
   };
   const pool = [...turn(FIRST_TIMERS), ...turn([...ok].filter((r) => !FIRST_TIMERS.includes(r)).toSorted())];
+  // ゲームのあとの1つめは、かならずゲーム。
+  if (shelfOf(current) === 'game' && (!picks[0] || shelfOf(picks[0]) !== 'game')) {
+    const game = pool.find((r) => usable(r) && shelfOf(r) === 'game');
+    if (game) picks.splice(0, 0, game), picks.splice(n);
+  }
 
   // まだ出ていない棚のものを先に。人が選んだ3つがあれば、それが勝つ。
   const seen = () => new Set([shelfOf(current), ...picks.map(shelfOf)]);
