@@ -127,6 +127,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - 「夜更けのおでん」's regulars (`public/play/yofuke-oden/jouren.js`): six people times six foods. The same food is the same day seen by six people, so read all six together when a line changes; nobody lies, they only saw different parts, and the 町の記録 is what really happened.
 - A new daily game in `DAILY_GAMES` needs `since` = the day after it is published, so 今日の1問 does not change during a day (`tests/daily.test.ts`).
 - 「たぬきが通ると、たがぬける」 (`public/play/tanuki-ga-tooru/`): an animal's name is its rule (`logic.js`: first letter becomes the rest; seven exceptions in `SPECIAL`). A new animal needs a name that works, a picture and a line in `animals.js`; it may open a shorter way through old puzzles, and the test says which. Append daily puzzles at the end of `DAILY` only (day number modulo its length: safe until the first round of 66 ends on 2027-02-26, after that a longer list moves the day's puzzle).
+- 「わたしは自動ドア」 (`public/play/jidou-door/`): one button, a new workplace each time. A workplace is an entry in `places.js` (who may pass, who may not, words, colours) plus its insides (`INSIDE`), who comes when (`MIXES`), and pictures seen from above (`above.js`) and from the front (`front.js`). Playing the last one once to any ending brings the 辞令 for the next, so append at the end only.
 - Vary genres across days (action, puzzle, rhythm, strategy, physics, etc.) so the catalogue stays diverse.
 
 ## Adding a story (小説)
@@ -149,6 +150,10 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 ## ことばでさがす (`/sagasu/`)
 
 - One word through every work, life and radio talk (`src/lib/sagasu.ts`, texts from `src/lib/sagasu-works.ts` → `/sagasu.json` at build). New games, stories, lives and talks are in it by themselves; a new *kind* of content needs a few lines in `sagasu-works.ts`. Never put an answer or a sealed text there: a story gives only its first 70%, a mystery only its introduction.
+
+## 本音を、たてにかくす手紙 (`/tools/tegami/`)
+
+- The letters are only lines from `src/lib/kakushi-bank.ts`, put in an order that makes the hidden word stand in one column (`src/lib/kakushi.ts`). A sent link holds line numbers, so **append lines at the end only**; never edit, move or delete one (`tests/kakushi.test.ts` opens old links). At most 511 lines a voice.
 
 ## いま、何分ありますか (`/nanpun/`)
 

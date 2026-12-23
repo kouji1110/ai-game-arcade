@@ -9,7 +9,7 @@
       body {
         margin: 0;
         height: 100%;
-        background: #2b241c;
+        background: #ffffff;
         overflow: hidden;
         touch-action: none;
         user-select: none;
@@ -23,9 +23,9 @@
         width: 600px;
         height: 800px;
         transform-origin: 0 0;
-        background: #f6f1e4;
-        color: #23201b;
-        font-family: 'Hiragino Mincho ProN', 'Yu Mincho', YuMincho, 'Noto Serif JP', 'Noto Serif CJK JP', serif;
+        background: #ffffff;
+        color: #0f1014;
+        font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
         overflow: hidden;
       }
       .sans {
@@ -76,94 +76,6 @@
         outline: none;
       }
 
-      /* ---- title: an envelope ---- */
-      #title {
-        background: #2b241c;
-      }
-      .envelope {
-        position: absolute;
-        left: 40px;
-        top: 70px;
-        width: 520px;
-        height: 330px;
-        background: #efe3c8;
-        box-shadow: 0 2px 0 #c9b48b;
-      }
-      .envelope::before {
-        content: '';
-        position: absolute;
-        left: 0;
-        top: 0;
-        border-left: 260px solid transparent;
-        border-right: 260px solid transparent;
-        border-top: 150px solid #e6d6b4;
-      }
-      .stamp {
-        position: absolute;
-        right: 26px;
-        top: 22px;
-        width: 64px;
-        height: 78px;
-        border: 3px dotted #c4482f;
-        background: #fbf6ea;
-        display: grid;
-        place-items: center;
-        color: #c4482f;
-        font-size: 30px;
-        font-weight: 700;
-      }
-      .addr {
-        position: absolute;
-        left: 46px;
-        top: 168px;
-        font-size: 52px;
-        font-weight: 700;
-        letter-spacing: 0.06em;
-      }
-      .addr small {
-        display: block;
-        font-size: 20px;
-        font-weight: 400;
-        letter-spacing: 0.04em;
-        margin-top: 10px;
-        color: #5a4e3e;
-      }
-      .howto {
-        position: absolute;
-        left: 40px;
-        top: 432px;
-        width: 520px;
-        color: #efe3c8;
-        font-size: 19px;
-        line-height: 1.75;
-      }
-      .howto b {
-        color: #ffb59c;
-        font-weight: 600;
-      }
-      .title-buttons {
-        position: absolute;
-        left: 40px;
-        bottom: 54px;
-        display: flex;
-        gap: 14px;
-      }
-      .big {
-        min-width: 200px;
-        padding: 16px 26px;
-        font-size: 22px;
-        background: #c4482f;
-        color: #fff;
-        border: 0;
-      }
-      .plain {
-        padding: 16px 22px;
-        font-size: 20px;
-        background: transparent;
-        color: #efe3c8;
-        border: 1px solid #8d7c63;
-      }
-
       /* ---- play ---- */
       .head {
         position: absolute;
@@ -173,17 +85,18 @@
       }
       .head .no {
         font-size: 15px;
-        color: #8a3a26;
+        font-weight: 800;
+        color: #5b5e6a;
         letter-spacing: 0.1em;
       }
       .head .who {
         font-size: 25px;
-        font-weight: 700;
+        font-weight: 800;
         margin-top: 2px;
       }
       .head .ask {
         font-size: 17px;
-        color: #4a4237;
+        color: #4a4d57;
         margin-top: 4px;
       }
       .sound {
@@ -191,10 +104,13 @@
         right: 0;
         top: 0;
         font-size: 14px;
-        background: none;
-        border: 1px solid #cdbfa5;
-        padding: 4px 10px;
-        color: #6b604f;
+        font-weight: 800;
+        min-height: 44px;
+        border-radius: 999px;
+        background: #f1f2f5;
+        border: 0;
+        padding: 4px 16px;
+        color: #0f1014;
       }
       #paper {
         position: absolute;
@@ -204,14 +120,15 @@
         height: 500px;
       }
       .cell {
+        font-family: 'Hiragino Mincho ProN', 'Yu Mincho', YuMincho, 'Noto Serif JP', 'Noto Serif CJK JP', serif;
         position: absolute;
         left: 0;
         top: 0;
         display: grid;
         place-items: center;
         box-sizing: border-box;
-        border-right: 1px solid rgb(196 72 47 / 0.35);
-        border-bottom: 1px solid rgb(196 72 47 / 0.35);
+        border-right: 1px solid #d9dbe1;
+        border-bottom: 1px solid #d9dbe1;
         transition: transform 0.38s cubic-bezier(0.3, 0.7, 0.2, 1);
         will-change: transform;
       }
@@ -220,7 +137,7 @@
         z-index: 1;
       }
       .cell.sel {
-        background: #f3dc8e;
+        background: #ffe500;
       }
       .cell.cur {
         outline: 3px solid #2f6fb0;
@@ -234,7 +151,7 @@
         content: '';
         position: absolute;
         inset: 9%;
-        border: 3px solid #c4482f;
+        border: 3px solid #d8362a;
         border-radius: 50%;
         transform: rotate(-8deg) scale(0.2);
         opacity: 0;
@@ -248,8 +165,8 @@
       }
       .gridtop {
         position: absolute;
-        border-top: 1px solid rgb(196 72 47 / 0.35);
-        border-left: 1px solid rgb(196 72 47 / 0.35);
+        border-top: 1px solid #d9dbe1;
+        border-left: 1px solid #d9dbe1;
         pointer-events: none;
         transition: width 0.38s, height 0.38s, left 0.38s;
       }
@@ -278,8 +195,10 @@
         height: 64px;
         font-size: 34px;
         line-height: 1;
-        background: #fff;
-        border: 2px solid #23201b;
+        background: #f1f2f5;
+        border: 0;
+        border-radius: 999px;
+        font-weight: 800;
       }
       .step:disabled {
         opacity: 0.3;
@@ -297,8 +216,11 @@
         margin-left: auto;
         padding: 14px 16px;
         font-size: 18px;
-        background: transparent;
-        border: 1px solid #8d7c63;
+        font-weight: 800;
+        min-height: 52px;
+        border-radius: 999px;
+        background: #f1f2f5;
+        border: 0;
       }
       .msg {
         position: absolute;
@@ -308,21 +230,23 @@
         min-height: 60px;
         font-size: 18px;
         line-height: 1.55;
-        color: #3c352c;
+        color: #24262d;
       }
       .msg .next {
         float: right;
         margin: 2px 0 0 12px;
         padding: 12px 20px;
         font-size: 19px;
-        background: #c4482f;
-        color: #fff;
+        font-weight: 800;
+        border-radius: 999px;
+        background: #ffe500;
+        color: #0f1014;
         border: 0;
       }
       .msg em {
         font-style: normal;
-        color: #c4482f;
-        font-weight: 700;
+        color: #c0261a;
+        font-weight: 800;
       }
 
       /* ---- end ---- */
@@ -336,25 +260,25 @@
       }
       #end .lead {
         font-size: 18px;
-        color: #4a4237;
+        color: #4a4d57;
         margin: 0 0 18px;
       }
       .list {
-        border-top: 1px solid #23201b;
+        border-top: 2px solid #0f1014;
         font-size: 18px;
       }
       .list div {
         display: flex;
         gap: 12px;
         padding: 9px 0;
-        border-bottom: 1px solid #d9ccb3;
+        border-bottom: 1px solid #e2e3e8;
       }
       .list span:first-child {
         flex: 1;
       }
       .list span:last-child {
-        color: #c4482f;
-        font-weight: 700;
+        color: #c0261a;
+        font-weight: 800;
       }
       .end-buttons {
         position: absolute;
@@ -363,28 +287,96 @@
         display: flex;
         gap: 14px;
       }
-      .end-buttons .plain {
-        color: #23201b;
+      .big {
+        min-width: 200px;
+        padding: 16px 26px;
+        font-size: 22px;
+        font-weight: 800;
+        border-radius: 999px;
+        background: #ffe500;
+        color: #0f1014;
+        border: 0;
+      }
+      .plain {
+        padding: 16px 22px;
+        font-size: 20px;
+        font-weight: 800;
+        border-radius: 999px;
+        background: #f1f2f5;
+        color: #0f1014;
+        border: 0;
+      }
+      :root {
+        --world: #d8362a;
+        --world-ink: #ffffff;
+        --world-soft: rgba(255, 255, 255, 0.2);
       }
     </style>
+    <link rel="stylesheet" href="poster.css" />
+    <link rel="stylesheet" href="title.css" />
   </head>
   <body>
     <div id="live" class="sr" role="log" aria-live="polite" aria-relevant="additions"></div>
-    <div id="stage">
-      <section id="title" class="screen on">
-        <div class="envelope">
-          <div class="stamp" aria-hidden="true">縦</div>
-          <div class="addr">たてに読むと<small>横書きの手紙に、言えなかったことがひとつ。</small></div>
+    <div id="app" data-screen="title">
+      <section class="poster" id="title" aria-label="タイトル">
+        <div class="poster-head">
+          <h1>たてに<br />読むと</h1>
+          <p>1行の字数を変えると、<br />手紙の本音が出てくる。</p>
         </div>
-        <div class="howto sans">
-          8通の手紙が届きます。<b>1行の字数</b>を「－」「＋」で変えると、文字が並びかわります。うまく合うと、<b>たての列に本音</b>が出てきます。見つけたら、その列を上から下へ指でなぞってください。
+        <div class="poster-art" aria-hidden="true">
+          <svg viewBox="0 0 390 360" preserveAspectRatio="xMidYMax meet">
+            <!-- 封筒の内がわ -->
+            <path fill="#2c2e37" d="M2 262L156 156q12-8 24 0l162 96V900H2z"/>
+            <!-- 手紙 -->
+            <g transform="rotate(-4 180 190)">
+              <rect x="34" y="20" width="290" height="352" rx="10" fill="#ffffff"/>
+              <rect x="152" y="32" width="60" height="264" rx="30" fill="#ffe500"/>
+              <g fill="#3a3d47"><rect x="50" y="48" width="24" height="7" rx="3.5"/><rect x="55" y="60" width="18" height="7" rx="3.5"/><rect x="88" y="48" width="24" height="7" rx="3.5"/><rect x="93" y="60" width="18" height="7" rx="3.5"/><rect x="127" y="49" width="8" height="21" rx="4"/><rect x="140" y="49" width="10" height="9" rx="4"/><rect x="139" y="62" width="11" height="7" rx="3.5"/><rect x="214" y="48" width="24" height="7" rx="3.5"/><rect x="219" y="60" width="18" height="7" rx="3.5"/><rect x="253" y="49" width="8" height="21" rx="4"/><rect x="266" y="49" width="10" height="9" rx="4"/><rect x="265" y="62" width="11" height="7" rx="3.5"/><rect x="51" y="85" width="8" height="21" rx="4"/><rect x="64" y="85" width="10" height="9" rx="4"/><rect x="63" y="98" width="11" height="7" rx="3.5"/><rect x="88" y="84" width="24" height="7" rx="3.5"/><rect x="93" y="96" width="18" height="7" rx="3.5"/><rect x="127" y="85" width="8" height="21" rx="4"/><rect x="140" y="85" width="10" height="9" rx="4"/><rect x="139" y="98" width="11" height="7" rx="3.5"/><rect x="214" y="84" width="24" height="7" rx="3.5"/><rect x="219" y="96" width="18" height="7" rx="3.5"/><rect x="253" y="85" width="8" height="21" rx="4"/><rect x="266" y="85" width="10" height="9" rx="4"/><rect x="265" y="98" width="11" height="7" rx="3.5"/><rect x="50" y="120" width="24" height="7" rx="3.5"/><rect x="55" y="132" width="18" height="7" rx="3.5"/><rect x="88" y="120" width="24" height="7" rx="3.5"/><rect x="93" y="132" width="18" height="7" rx="3.5"/><rect x="127" y="121" width="8" height="21" rx="4"/><rect x="140" y="121" width="10" height="9" rx="4"/><rect x="139" y="134" width="11" height="7" rx="3.5"/><rect x="215" y="121" width="22" height="20" rx="7"/><rect x="252" y="120" width="24" height="7" rx="3.5"/><rect x="257" y="132" width="18" height="7" rx="3.5"/><rect x="50" y="156" width="24" height="7" rx="3.5"/><rect x="55" y="168" width="18" height="7" rx="3.5"/><rect x="89" y="157" width="8" height="21" rx="4"/><rect x="102" y="157" width="10" height="9" rx="4"/><rect x="101" y="170" width="11" height="7" rx="3.5"/><rect x="127" y="157" width="22" height="20" rx="7"/><rect x="215" y="157" width="8" height="21" rx="4"/><rect x="228" y="157" width="10" height="9" rx="4"/><rect x="227" y="170" width="11" height="7" rx="3.5"/><rect x="253" y="157" width="8" height="21" rx="4"/><rect x="266" y="157" width="10" height="9" rx="4"/><rect x="265" y="170" width="11" height="7" rx="3.5"/><rect x="51" y="193" width="22" height="20" rx="7"/><rect x="88" y="192" width="24" height="7" rx="3.5"/><rect x="93" y="204" width="18" height="7" rx="3.5"/><rect x="127" y="193" width="22" height="20" rx="7"/><rect x="214" y="192" width="24" height="7" rx="3.5"/><rect x="219" y="204" width="18" height="7" rx="3.5"/><rect x="252" y="192" width="24" height="7" rx="3.5"/><rect x="257" y="204" width="18" height="7" rx="3.5"/><rect x="50" y="228" width="24" height="7" rx="3.5"/><rect x="55" y="240" width="18" height="7" rx="3.5"/><rect x="88" y="228" width="24" height="7" rx="3.5"/><rect x="93" y="240" width="18" height="7" rx="3.5"/><rect x="127" y="229" width="22" height="20" rx="7"/><rect x="214" y="228" width="24" height="7" rx="3.5"/><rect x="219" y="240" width="18" height="7" rx="3.5"/><rect x="253" y="229" width="8" height="21" rx="4"/><rect x="266" y="229" width="10" height="9" rx="4"/><rect x="265" y="242" width="11" height="7" rx="3.5"/><rect x="51" y="265" width="8" height="21" rx="4"/><rect x="64" y="265" width="10" height="9" rx="4"/><rect x="63" y="278" width="11" height="7" rx="3.5"/><rect x="89" y="265" width="8" height="21" rx="4"/><rect x="102" y="265" width="10" height="9" rx="4"/><rect x="101" y="278" width="11" height="7" rx="3.5"/><rect x="127" y="265" width="8" height="21" rx="4"/><rect x="140" y="265" width="10" height="9" rx="4"/><rect x="139" y="278" width="11" height="7" rx="3.5"/><rect x="214" y="264" width="24" height="7" rx="3.5"/><rect x="219" y="276" width="18" height="7" rx="3.5"/><rect x="252" y="264" width="24" height="7" rx="3.5"/><rect x="257" y="276" width="18" height="7" rx="3.5"/><rect x="50" y="300" width="24" height="7" rx="3.5"/><rect x="55" y="312" width="18" height="7" rx="3.5"/><rect x="89" y="301" width="22" height="20" rx="7"/><rect x="127" y="301" width="8" height="21" rx="4"/><rect x="140" y="301" width="10" height="9" rx="4"/><rect x="139" y="314" width="11" height="7" rx="3.5"/></g>
+              <g fill="#0f1014" font-family="'Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="900" text-anchor="middle"><text x="182" y="92" font-size="44">だ</text><text x="182" y="150" font-size="44">い</text><text x="182" y="208" font-size="44">す</text><text x="182" y="266" font-size="44">き</text></g>
+            </g>
+            <!-- 封筒の手前 -->
+            <path fill="#0f1014" d="M2 262L172 352 342 252V900H2z"/>
+            <path fill="none" stroke="#3b3e4a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M6 266L172 354 339 256"/>
+            <!-- 引っぱる手 -->
+            <path fill="#f7c59f" d="M338 144q26-20 54-6l30 8v72l-44 6q-30 2-42-20z"/>
+            <g fill="#f7c59f" stroke="#e09a74" stroke-width="3">
+              <rect x="306" y="196" width="66" height="25" rx="12.5" transform="rotate(10 340 208)"/>
+              <rect x="314" y="216" width="56" height="23" rx="11.5" transform="rotate(13 342 228)"/>
+            </g>
+            <path fill="none" stroke="#f7c59f" stroke-width="32" stroke-linecap="round" d="M364 158L300 180"/>
+            <rect x="285" y="171" width="22" height="15" rx="7.5" fill="#fbe0cc" transform="rotate(-19 296 178)"/>
+            <path fill="none" stroke="#e09a74" stroke-width="3" stroke-linecap="round" d="M340 178q14 4 24-2"/>
+            <rect x="396" y="130" width="260" height="100" rx="14" fill="#1f3f8f"/>
+            <rect x="382" y="132" width="34" height="96" rx="10" fill="#ffffff"/>
+            <!-- 横にのびる -->
+            <g fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M334 60h44M364 46l16 14-16 14"/>
+              <path d="M338 100h26M338 262h34"/>
+            </g>
+          </svg>
         </div>
-        <div class="title-buttons sans">
-          <button class="big" id="startBtn">はじめる</button>
-          <button class="plain" id="restartBtn" hidden>はじめから</button>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="goPlay"><b id="goName">はじめる</b><span id="goSub">全8通</span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goHelp">遊び方</button>
+            <button class="poster-link" id="restartBtn" hidden>はじめから</button>
+            <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
+          </div>
         </div>
       </section>
-
+      <div id="rules" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+        <div class="rules-card">
+          <h2 id="rulesTitle">遊び方</h2>
+          <ol>
+            <li><span>8通の手紙が届きます</span></li>
+            <li><span>「－」「＋」で1行の字数を変えると、文字が並びかわります</span></li>
+            <li><span>うまく合うと、たての列に本音が出てきます。その列を上から下へ指でなぞってください</span></li>
+          </ol>
+          <button class="rules-go" id="rulesGo">とじる</button>
+        </div>
+      </div>
+    </div>
+    <div id="stage">
       <section id="play" class="screen">
         <div class="head sans">
           <div class="no" id="no"></div>
@@ -409,8 +401,8 @@
       </section>
 
       <section id="end" class="screen sans">
-        <div class="no" style="color: #8a3a26; letter-spacing: 0.1em">ぜんぶ読みました</div>
-        <h1 id="endH" tabindex="-1" style="font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif">8通の本音</h1>
+        <div class="no" style="color: #5b5e6a; font-weight: 800">ぜんぶ読みました</div>
+        <h1 id="endH" tabindex="-1">8通の本音</h1>
         <p class="lead" id="endLead"></p>
         <div class="list" id="endList"></div>
         <div class="end-buttons">
@@ -420,6 +412,7 @@
       </section>
     </div>
 
+    <script src="poster.js"></script>
     <script>
       'use strict';
       const SLUG = 'tateyomi';
@@ -585,8 +578,10 @@
         } catch (e) {}
       }
       const soundBtn = document.getElementById('soundBtn');
+      let poster = null;
       function setSound(on) {
         soundOn = on;
+        if (poster) poster.sync(onTitle(), !on);
         soundBtn.textContent = on ? '音 入' : '音 切';
         soundBtn.setAttribute('aria-label', on ? '音のオン・オフ。いまは入' : '音のオン・オフ。いまは切');
         try {
@@ -621,7 +616,11 @@
       const plus = document.getElementById('plus');
 
       function show(id) {
-        for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id);
+        for (const s of document.querySelectorAll('#stage .screen')) s.classList.toggle('on', s.id === id);
+        if (poster) poster.sync(id === 'title', !soundOn);
+      }
+      function onTitle() {
+        return document.getElementById('app').dataset.screen === 'title';
       }
 
       function rows() {
@@ -927,8 +926,10 @@
         // A focused button handles Enter/Space itself.
         if ((k === 'Enter' || k === ' ') && e.target instanceof HTMLButtonElement) return;
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(k)) e.preventDefault();
-        if (document.getElementById('title').classList.contains('on')) {
-          if (k === 'Enter' || k === ' ') begin(false);
+        if (onTitle()) {
+          if (poster.key(e)) return;
+          if (k === 'Enter' || k === ' ') poster.play();
+          if (k === 'm' || k === 'M') setSound(!soundOn);
           return;
         }
         if (document.getElementById('end').classList.contains('on')) {
@@ -990,12 +991,24 @@
       function toTitle(fromUser) {
         const saved = load();
         const resume = saved && !saved.cleared && saved.stage > 0;
-        document.getElementById('startBtn').textContent = resume ? `つづきから（${saved.stage + 1}通目）` : 'はじめる';
+        document.getElementById('goName').textContent = resume ? 'つづきから' : 'はじめる';
+        document.getElementById('goSub').textContent = resume ? `${saved.stage + 1}通目` : '全8通';
         document.getElementById('restartBtn').hidden = !resume;
         show('title');
-        if (fromUser === true) focusEl(document.getElementById('startBtn'));
+        if (fromUser === true) focusEl(document.getElementById('goPlay'));
       }
-      document.getElementById('startBtn').addEventListener('click', () => begin(false));
+      poster = posterScreen({
+        slug: SLUG,
+        start: () => begin(false),
+        played: () => {
+          try {
+            return !!(localStorage.getItem(SLUG + ':progress') || localStorage.getItem(SLUG + ':best'));
+          } catch (e) {
+            return false;
+          }
+        },
+        sound: () => setSound(!soundOn),
+      });
       document.getElementById('restartBtn').addEventListener('click', () => begin(true));
       document.getElementById('againBtn').addEventListener('click', () => begin(true));
       document.getElementById('titleBtn').addEventListener('click', () => toTitle(true));

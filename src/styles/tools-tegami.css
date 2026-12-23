@@ -1,0 +1,263 @@
+/* ---------- 本音を、たてにかくす手紙 ----------
+ * The sheet of letter paper is the page: every character sits in its own square and slides to its
+ * new place when the line length changes. src/scripts/tegami-sheet.ts builds it.
+ */
+.tg .bench {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+}
+.tg {
+  scroll-margin-top: 84px;
+}
+.tg p {
+  margin: 0;
+}
+.tg-names {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.tg-names .field-label small {
+  display: block;
+  margin: 0;
+}
+.tg-samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tg-sample {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+.tg-sample:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+.tg .tool-note:empty {
+  display: none;
+}
+.tg .is-bad {
+  color: var(--text);
+  font-weight: 800;
+}
+
+/* ---- The sheet ---- */
+.tg-out,
+.tg-solve {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.tg-sheet {
+  container-type: inline-size;
+  padding: 22px clamp(14px, 5vw, 30px);
+  border-radius: var(--r-md);
+  background: #ffffff;
+  color: #0f1014;
+  font-family: var(--mincho);
+  font-size: 18px;
+  box-sizing: border-box;
+}
+.tg-out {
+  max-width: 520px;
+}
+.tg-out .tg-sheet {
+  background: var(--surface);
+  color: var(--text);
+}
+.tg-to,
+.tg-from {
+  font-size: var(--fs-md);
+  overflow-wrap: anywhere;
+}
+.tg-to:empty,
+.tg-from:empty {
+  display: none;
+}
+.tg-to {
+  padding-bottom: 14px;
+}
+.tg-from {
+  padding-top: 14px;
+  text-align: right;
+}
+.tg-grid {
+  --s: calc(100cqw / var(--w));
+  position: relative;
+  height: calc(var(--s) * var(--rows));
+  transition: height 0.35s;
+}
+.tg-grid span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--s);
+  height: var(--s);
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--s) * 0.62);
+  line-height: 1;
+  transform: translate(calc(var(--s) * var(--x)), calc(var(--s) * var(--y)));
+  transition: transform 0.35s, width 0.35s, height 0.35s, font-size 0.35s;
+}
+.tg-grid span.is-hit {
+  background: var(--hi);
+  color: var(--on-hi);
+  font-weight: 700;
+  animation: tg-hit 0.3s calc(var(--i) * 0.12s) backwards;
+}
+.tg-grid span.is-miss {
+  background: #e4e5ea;
+}
+.tg-grid span.is-at {
+  outline: 2px solid #0f1014;
+  outline-offset: -2px;
+}
+.tg-grid.is-live {
+  cursor: pointer;
+}
+.tg-grid:focus-visible {
+  outline: 3px solid #0f1014;
+  outline-offset: 6px;
+}
+@keyframes tg-hit {
+  from {
+    background: transparent;
+    color: inherit;
+  }
+}
+.tg-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---- For the one who gets it ---- */
+.tg-read {
+  max-width: 560px;
+  margin-inline: auto;
+  padding: clamp(14px, 4vw, 28px);
+  border-radius: var(--r-lg);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.tg-envelope {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 16px 0 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tg-envelope svg {
+  width: min(100%, 340px);
+  margin-bottom: 14px;
+  transition: transform 0.2s;
+}
+.tg-envelope:hover svg {
+  transform: rotate(-2deg);
+}
+.tg-envelope b {
+  font-family: var(--display);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.tg-envelope:focus-visible {
+  outline: 3px solid var(--hi);
+  border-radius: var(--r-md);
+}
+.tg-say {
+  min-height: 3.2em;
+  line-height: 1.6;
+  font-weight: 700;
+  word-break: auto-phrase;
+  overflow-wrap: anywhere;
+}
+.tg-width {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.tg-width p {
+  min-width: 5.6em;
+  text-align: center;
+  font-weight: 700;
+}
+.tg-width p b {
+  font-family: var(--display);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+}
+.tg-step {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: #ffffff;
+  color: #0f1014;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+.tg-step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.tg-step:focus-visible {
+  outline: 3px solid var(--hi);
+  outline-offset: 3px;
+}
+[data-solved] .tg-width,
+[data-solved] .tg-say {
+  display: none;
+}
+.tg-found {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding-top: 6px;
+  text-align: center;
+  font-weight: 700;
+}
+.tg-found b {
+  font-family: var(--display);
+  font-size: clamp(2.5rem, 12vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.15;
+  outline: 0;
+}
+.tg-found .btn {
+  margin-top: 10px;
+}
+
+@media (max-width: 900px) {
+  .tg .bench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-grid,
+  .tg-grid span,
+  .tg-envelope svg {
+    transition: none;
+    animation: none;
+  }
+}

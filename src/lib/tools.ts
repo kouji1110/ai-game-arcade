@@ -93,6 +93,14 @@ export const TOOLS: Tool[] = [
     draft: false,
     aiTools: ['Claude Sonnet 5.6', 'Claude Opus 5.6'],
   },
+  {
+    slug: 'tegami',
+    title: '本音を、たてにかくす手紙',
+    summary: '言いにくいひとことを入れると、関係のない話ばかりの手紙になります。もらった人が1行の字数を変えると、たての列に本音が出てきます。',
+    publishedAt: '2026-12-23T11:50:00+09:00',
+    draft: false,
+    aiTools: ['Claude Opus 5.6'],
+  },
 ];
 
 /** 下書きをのぞき、新しい順（同じ日はタイトル順）。新しい配列を返す。 */

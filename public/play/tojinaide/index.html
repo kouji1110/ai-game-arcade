@@ -139,44 +139,6 @@
         background: #23201c;
         color: #f4efe6;
       }
-      #title {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        padding: 0 56px;
-        user-select: none;
-        -webkit-user-select: none;
-      }
-      #title h1 {
-        font-size: 40px;
-        line-height: 1.45;
-        font-weight: 600;
-        margin: 0 0 28px;
-      }
-      #title p {
-        font-size: 20px;
-        line-height: 1.75;
-        margin: 0 0 12px;
-        color: #4d483f;
-        text-wrap: pretty;
-      }
-      #title .small {
-        font-size: 17px;
-        color: #6b655b;
-      }
-      #title .row {
-        margin-top: 26px;
-        display: flex;
-        gap: 14px;
-        align-items: center;
-        flex-wrap: wrap;
-      }
-      #seen {
-        font-size: 17px;
-        color: #6b655b;
-      }
       #end {
         position: absolute;
         left: 40px;
@@ -190,6 +152,21 @@
         font-size: 20px;
         margin: 0 0 16px;
         color: #4d483f;
+      }
+      /* 終わりのボタンの分だけ、読んだ字を上へ */
+      #lines:has(~ #end:not(.hide)) {
+        bottom: 200px;
+      }
+      #again {
+        min-height: 92px;
+        min-width: 260px;
+        border: 0;
+        border-radius: 999px;
+        background: #ffe500;
+        color: #0f1014;
+        font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+        font-size: 24px;
+        font-weight: 900;
       }
       .hide {
         display: none !important;
@@ -263,20 +240,22 @@
           background: #ece4d6;
           color: #181512;
         }
-        #title p,
         #end p {
           color: #c9c0b1;
-        }
-        #title .small,
-        #seen {
-          color: #a39a8b;
         }
         #nextBtn:focus {
           border-color: #ece4d6;
           background: #181512;
         }
       }
+      :root {
+        --world: #e4e5ea;
+        --world-ink: #0f1014;
+        --world-soft: #c6c9d3;
+      }
     </style>
+    <link rel="stylesheet" href="poster.css" />
+    <link rel="stylesheet" href="title.css" />
   </head>
   <body>
     <div id="stage">
@@ -290,13 +269,63 @@
         <p id="endText"></p>
         <button id="again" class="main" aria-describedby="endText">最初から</button>
       </div>
-      <div id="title">
-        <h1>このページを<br />閉じないでください</h1>
-        <p>ページが話しかけてくる、読むゲームです。<br />画面を押すか Space・Enter で次へ進みます。</p>
-        <p class="small">このページは、あなたの読む速さ、よそへ行ったこと、じっとしている時間を見て、話を変えます。結末は5つ。音は出ません。記録はこの端末の中にだけ残ります。</p>
-        <div class="row">
-          <button id="open" class="main">読みはじめる</button>
-          <span id="seen"></span>
+    </div>
+    <div id="app" data-screen="title">
+      <section class="poster" id="title" aria-label="はじめの画面">
+        <div class="poster-head">
+          <h1>このページを<br />閉じないで<br />ください</h1>
+          <p>ページが、あなたに話しかけてくる。<br />読むゲーム。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true">
+          <svg viewBox="0 0 390 326" preserveAspectRatio="xMidYMid meet">
+            <g transform="translate(0 14)">
+            <!-- ブラウザの窓 -->
+            <rect x="18" y="164" width="520" height="520" rx="30" fill="#0f1014"/>
+            <rect x="26" y="172" width="504" height="504" rx="23" fill="#ffffff"/>
+            <path d="M26 228V195q0-23 23-23h458q23 0 23 23v33z" fill="#b9bcc6"/>
+            <path d="M46 228v-27q0-13 13-13h96q13 0 13 13v27z" fill="#ffffff"/>
+            <rect x="62" y="203" width="64" height="11" rx="5.5" fill="#0f1014"/>
+            <g fill="#d5d7de"><rect x="52" y="254" width="126" height="15" rx="7.5"/><rect x="52" y="282" width="94" height="15" rx="7.5"/><rect x="52" y="310" width="144" height="15" rx="7.5"/></g>
+            <!-- 腕 -->
+            <g fill="none" stroke="#0f1014" stroke-width="13" stroke-linecap="round">
+              <path d="M214 212Q156 190 205 144"/>
+              <path d="M340 208Q390 166 286 122"/>
+            </g>
+            <g transform="translate(278 240) scale(0.86) translate(-278 -240)">
+            <!-- × ボタン -->
+            <ellipse cx="278" cy="312" rx="76" ry="12" fill="#000000" opacity="0.13"/>
+            <g fill="none" stroke="#0f1014" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M248 296l-10 18h-16M308 296l12 18h16"/>
+            </g>
+            <circle cx="278" cy="226" r="84" fill="#ff5a4f" stroke="#0f1014" stroke-width="8"/>
+            <path d="M231 179L325 273M325 179L231 273" fill="none" stroke="#ffffff" stroke-width="19" stroke-linecap="round"/>
+            <g fill="#ffffff" stroke="#0f1014" stroke-width="5"><ellipse cx="228" cy="226" rx="22" ry="26"/><ellipse cx="328" cy="226" rx="22" ry="26"/></g>
+            <g fill="#0f1014"><circle cx="225" cy="216" r="8"/><circle cx="321" cy="216" r="8"/></g>
+            <path d="M255 300C255 270 301 270 301 300C292 292 264 292 255 300Z" fill="#0f1014"/>
+            </g>
+            <!-- 降りてくる矢印 -->
+            <g transform="translate(263 162) rotate(176) scale(1.2)" stroke-linejoin="round">
+              <path d="M0 0V98L23 77L40 116L62 107L45 69L76 68Z" fill="#0f1014" stroke="#ffffff" stroke-width="12"/>
+              <path d="M0 0V98L23 77L40 116L62 107L45 69L76 68Z" fill="#0f1014" stroke="#0f1014" stroke-width="4"/>
+            </g>
+            <g fill="#ffffff" stroke="#0f1014" stroke-width="12"><circle cx="207" cy="139" r="18"/><ellipse cx="219" cy="125" rx="8" ry="10"/></g><g fill="#ffffff"><circle cx="207" cy="139" r="18"/><ellipse cx="219" cy="125" rx="8" ry="10"/></g><g fill="#ffffff" stroke="#0f1014" stroke-width="12"><circle cx="277" cy="119" r="18"/><ellipse cx="264" cy="106" rx="8" ry="10"/></g><g fill="#ffffff"><circle cx="277" cy="119" r="18"/><ellipse cx="264" cy="106" rx="8" ry="10"/></g>
+            <g fill="none" stroke="#0f1014" stroke-width="7" stroke-linecap="round"><path d="M76 48L96 76M62 108L88 118M134 14L138 42"/></g>
+            <path fill="#5fc4f0" d="M372 122q17 25 0 33-17-8 0-33zM386 160q9 13 0 18-9-5 0-18z"/>
+          </svg>
+        </div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="open" type="button" aria-describedby="seen"><b>読みはじめる</b><span id="seen"></span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goHelp" type="button">遊び方</button>
+          </div>
+        </div>
+      </section>
+      <div id="rules" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+        <div class="rules-card">
+          <h2 id="rulesTitle">遊び方</h2>
+          <p>ページが話しかけてくる、読むゲームです。画面を押すか Space・Enter で次へ進みます。</p>
+          <p>このページは、あなたの読む速さ、よそへ行ったこと、じっとしている時間を見て、話を変えます。結末は5つ。音は出ません。記録はこの端末の中にだけ残ります。</p>
+          <button class="rules-go" id="rulesGo" type="button">とじる</button>
         </div>
       </div>
     </div>
@@ -810,9 +839,40 @@
       }
 
       // ---- input ----
+      // 遊び方: shown once before the first reading, and behind its button.
+      const rules = document.getElementById('rules');
+      const rulesGo = document.getElementById('rulesGo');
+      let pending = false;
+      function openRules(thenRead) {
+        pending = !!thenRead;
+        rulesGo.textContent = pending ? 'はじめる' : 'とじる';
+        rules.hidden = false;
+        titleEl.inert = true;
+        save('rules', 1);
+        rulesGo.focus({ preventScroll: true });
+      }
+      function closeRules() {
+        const had = rules.contains(document.activeElement);
+        rules.hidden = true;
+        titleEl.inert = false;
+        if (had) document.getElementById('goHelp').focus({ preventScroll: true });
+      }
+      function play() {
+        if (!load('rules', 0) && !load('visits', 0)) openRules(true);
+        else run();
+      }
       document.getElementById('open').addEventListener('click', (e) => {
         e.stopPropagation();
-        run();
+        play();
+      });
+      document.getElementById('goHelp').addEventListener('click', () => openRules(false));
+      rulesGo.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeRules();
+        if (pending) run();
+      });
+      rules.addEventListener('click', (e) => {
+        if (e.target === rules) closeRules();
       });
       document.getElementById('again').addEventListener('click', (e) => {
         e.stopPropagation();
@@ -834,11 +894,19 @@
       });
       window.addEventListener('keydown', (e) => {
         const k = e.code;
+        if (!rules.hidden) {
+          if (k === 'Escape') closeRules();
+          else if ((k === 'Space' || k === 'Enter') && !(document.activeElement && document.activeElement.tagName === 'BUTTON')) {
+            e.preventDefault();
+            rulesGo.click();
+          }
+          return;
+        }
         if (['Space', 'Enter', 'ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(k)) {
           if (document.activeElement && document.activeElement.tagName === 'BUTTON') return; // let the button work
           e.preventDefault();
           if (!titleEl.classList.contains('hide')) {
-            if (k === 'Space' || k === 'Enter') run();
+            if (k === 'Space' || k === 'Enter') play();
             return;
           }
           if (k === 'Space' || k === 'Enter' || k === 'ArrowDown' || k === 'ArrowRight') press();

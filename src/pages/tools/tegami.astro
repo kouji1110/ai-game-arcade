@@ -1,0 +1,294 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import { TOOLS } from '../../lib/tools';
+import { toolsPath, gamePath } from '../../lib/paths';
+import { MAX_HONNE, MAX_NAME } from '../../lib/kakushi';
+
+const tool = TOOLS.find((t) => t.slug === 'tegami')!;
+const base = import.meta.env.BASE_URL;
+const samples = ['ありがとう', 'ごめんね', 'だいすき', 'おなかすいた', 'かねかえせ'];
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <header class="tool-head tg-head">
+    <p class="back"><a href={toolsPath(base)}>← ツール一覧</a></p>
+    <h1>{tool.title}</h1>
+    <p data-lead>言いにくいひとことを入れると、ふつうの手紙になります。もらった人は、1行の字数を変えて、かくれた本音をさがします。</p>
+  </header>
+
+  <div class="tool tg" data-tegami>
+    {/* もらった人の画面 */}
+    <section class="tg-read" data-read hidden aria-label="届いた手紙">
+      <button type="button" class="tg-envelope" data-open>
+        <svg viewBox="0 0 320 200" aria-hidden="true">
+          <rect width="320" height="200" rx="16" fill="#fff" />
+          <path d="M0 184L122 84M320 184L198 84" fill="none" stroke="#d9dbe2" stroke-width="5" />
+          <path d="M4 10L143 118Q160 130 177 118L316 10" fill="none" stroke="#0f1014" stroke-width="7" stroke-linejoin="round" />
+          <circle cx="160" cy="120" r="25" fill="#ffe500" />
+          <path d="M160 107v24M151 123l9 9 9-9" fill="none" stroke="#0f1014" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <b data-open-name></b>
+        <span>押して、ひらく</span>
+      </button>
+      <div class="tg-solve" data-solve hidden>
+        <p class="tg-say" data-say role="status"></p>
+        <div class="tg-sheet" data-read-sheet></div>
+        <div class="tg-width">
+          <button type="button" class="tg-step" data-less aria-label="1行の字数をへらす">−</button>
+          <p>1行 <b data-width></b> 字</p>
+          <button type="button" class="tg-step" data-more aria-label="1行の字数をふやす">＋</button>
+          <button type="button" class="btn btn-quiet" data-hint>ヒント</button>
+        </div>
+        <div class="tg-found" data-found hidden>
+          <p>たてに読むと</p>
+          <b data-found-word tabindex="-1"></b>
+          <button type="button" class="btn btn-hi" data-reply>返事を、かくして送る</button>
+        </div>
+      </div>
+    </section>
+
+    {/* 作る人の画面 */}
+    <div class="bench" data-make>
+      <section class="pane" aria-label="手紙の中身">
+        <div class="field">
+          <label class="field-label" for="tg-honne">かくす本音<small>ひらがな2〜{MAX_HONNE}字</small></label>
+          <input type="text" id="tg-honne" value="ありがとう" autocomplete="off" enterkeyhint="done" aria-describedby="tg-note" />
+          <p class="tool-note" id="tg-note" role="status" data-note></p>
+          <div class="tg-samples">
+            {samples.map((s) => <button type="button" class="tg-sample" data-sample={s}>{s}</button>)}
+          </div>
+        </div>
+        <fieldset class="tool-seg">
+          <legend>だれが書いた手紙にする？</legend>
+          <label><input type="radio" name="tg-voice" value="hito" checked /><span>わたし<small>近況ばかりの手紙</small></span></label>
+          <label><input type="radio" name="tg-voice" value="neko" /><span>ねこ<small>言いぶんばかりの手紙</small></span></label>
+        </fieldset>
+        <div class="tg-names">
+          <div class="field">
+            <label class="field-label" for="tg-to">だれへ<small>なくてもよい</small></label>
+            <input type="text" id="tg-to" maxlength={MAX_NAME} autocomplete="off" placeholder="ミカさん" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="tg-from">だれより<small>なくてもよい</small></label>
+            <input type="text" id="tg-from" maxlength={MAX_NAME} autocomplete="off" placeholder="たろう" />
+          </div>
+        </div>
+      </section>
+
+      <section class="tg-out" aria-label="できた手紙">
+        <div class="tg-sheet" data-make-sheet></div>
+        <div class="tg-acts">
+          <button type="button" class="btn btn-hi" data-send>この手紙を送る</button>
+          <button type="button" class="btn btn-quiet" data-again>文を変える</button>
+          <button type="button" class="btn btn-quiet" data-try>もらった人の画面を見る</button>
+        </div>
+        <p class="tool-note" role="status" data-sent>黄色い所は、送った相手には見えません。</p>
+      </section>
+    </div>
+  </div>
+
+  <section class="tool-about">
+    <div class="tool-about-block">
+      <h2>しくみ</h2>
+      <p>
+        AIがあらかじめ書いておいた、わたしの文とねこの文が、それぞれ250行ほどあります。文は作りかえず、選んでならべる順番だけで、本音の字がたてにそろうようにしています。だから手紙の中身は、本音とぜんぜん関係ありません。
+      </p>
+      <p>手紙はリンクの中に入っています。本音も名前も、このサイトのサーバーには届かず、保存もしません。リンクを持っている人は、だれでも読めます。この道具と文は、{tool.aiTools.join('と')}が作りました。</p>
+      <p><a href={gamePath(base, 'tateyomi')}>かくれた本音をさがすゲーム「たてに読むと」</a>もあります。</p>
+    </div>
+  </section>
+  <NextPicks current="tool:tegami" intro />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import {
+    MAX_HONNE, MAX_WIDTH, MIN_WIDTH, cleanName, columnText, decodeLetter, encodeLetter, hasOther, letterText, makeLetter, toHonne,
+    type Letter, type VoiceId,
+  } from '../../lib/kakushi';
+  import { makeSheet } from '../../scripts/tegami-sheet';
+
+  onPage('tool-tegami', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-tegami]');
+    if (!root) return;
+    const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const on = (sel: string, run: () => void) => q(sel).addEventListener('click', run, { signal });
+    const lead = document.querySelector<HTMLElement>('[data-lead]')!;
+    const leadText = lead.textContent;
+    const honne = q<HTMLInputElement>('#tg-honne');
+    const to = q<HTMLInputElement>('#tg-to');
+    const from = q<HTMLInputElement>('#tg-from');
+    const sent = q('[data-sent]');
+    const sentText = sent.textContent!;
+
+    /* ---- 作る ---- */
+    const made = makeSheet(q('[data-make-sheet]'));
+    let letter: Letter | null = null;
+    let seed = 1 + Math.floor(Math.random() * 9999);
+
+    const note = (text: string, bad = false) => {
+      const el = q('[data-note]');
+      el.textContent = text;
+      el.classList.toggle('is-bad', bad);
+    };
+    const compose = () => {
+      const word = toHonne(honne.value);
+      const size = [...word].length;
+      sent.textContent = sentText;
+      if (hasOther(honne.value)) return note('漢字や英字は入れられません。ひらがなで書いてください。', true);
+      if (size < 2) return note('2字から入れられます。', true);
+      if (size > MAX_HONNE) return note(`いま${size}字です。${MAX_HONNE}字までにしてください。`, true);
+      const voice = q<HTMLInputElement>('input[name="tg-voice"]:checked').value as VoiceId;
+      const next = makeLetter(voice, word, seed);
+      if (!next) return note('この言葉は、うまくかくせませんでした。少し言いかえるか、「だれが書いた」を変えてみてください。', true);
+      note('');
+      letter = next;
+      sign();
+    };
+    const sign = () => {
+      if (!letter) return;
+      letter = { ...letter, to: cleanName(to.value), from: cleanName(from.value) };
+      made.show(letterText(letter), letter.width, letter);
+      made.mark(letter.column, [...letter.honne].length);
+    };
+    const ready = () => {
+      // 書きかけの言葉のまま、前の手紙を送らないように
+      const same = letter && toHonne(honne.value) === letter.honne && !hasOther(honne.value);
+      if (!same) {
+        honne.focus();
+        compose();
+      }
+      return same ? letter : null;
+    };
+    const link = (l: Letter) => `${location.origin}${location.pathname}#${encodeLetter(l)}`;
+
+    honne.addEventListener('input', (e) => {
+      if (!(e as InputEvent).isComposing) compose();
+    }, { signal });
+    honne.addEventListener('compositionend', compose, { signal });
+    to.addEventListener('input', sign, { signal });
+    from.addEventListener('input', sign, { signal });
+    for (const r of root.querySelectorAll('input[name="tg-voice"]')) r.addEventListener('change', compose, { signal });
+    for (const b of root.querySelectorAll<HTMLElement>('[data-sample]')) {
+      b.addEventListener('click', () => {
+        honne.value = b.dataset.sample!;
+        compose();
+      }, { signal });
+    }
+    on('[data-again]', () => {
+      seed++;
+      compose();
+    });
+    on('[data-send]', async () => {
+      const l = ready();
+      if (!l) return;
+      const text = `${l.to ? `${l.to}へ。` : ''}手紙を書きました。たてに、本音がかくれています。`;
+      const touch = matchMedia('(pointer: coarse)').matches;
+      try {
+        if (touch && navigator.share) {
+          await navigator.share({ text, url: link(l) });
+          return;
+        }
+        await navigator.clipboard.writeText(`${text}\n${link(l)}`);
+        sent.textContent = 'リンクをコピーしました。トークやメールに貼って送れます。';
+      } catch (e) {
+        if ((e as Error).name === 'AbortError') return;
+        sent.textContent = link(l); // コピーできないブラウザでは、リンクをそのまま出す
+      }
+    });
+    on('[data-try]', () => {
+      const l = ready();
+      if (l) location.hash = encodeLetter(l);
+    });
+
+    /* ---- 読む ---- */
+    const sheet = makeSheet(q('[data-read-sheet]'));
+    let got: Letter | null = null;
+    let width = MAX_WIDTH;
+    let hints = 0;
+    let solved = false;
+    const say = (text: string) => (q('[data-say]').textContent = text);
+
+    const fold = (w: number) => {
+      width = w;
+      sheet.fold(w);
+      q('[data-width]').textContent = String(w);
+      q<HTMLButtonElement>('[data-less]').disabled = w <= MIN_WIDTH;
+      q<HTMLButtonElement>('[data-more]').disabled = w >= MAX_WIDTH;
+    };
+    const step = (by: number) => {
+      if (solved) return;
+      fold(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, width + by)));
+      if (hints && got && width === got.width) sheet.mark(got.column, 1);
+    };
+    const pick = (column: number) => {
+      if (!got || solved) return;
+      if (width !== got.width || column !== got.column) {
+        sheet.miss(column);
+        const read = columnText(letterText(got), width, column);
+        say(`「${read.replace(/[、。]+$/, '')}」は、ちがうようです。`);
+        return;
+      }
+      solved = true;
+      sheet.mark(got.column, [...got.honne].length);
+      say('');
+      root.dataset.solved = '';
+      q('[data-found-word]').textContent = got.honne;
+      q('[data-found]').hidden = false;
+      q('[data-found-word]').focus({ preventScroll: true });
+      q('[data-found]').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
+    sheet.onPick(pick, (by) => step(by), signal);
+    on('[data-less]', () => step(-1));
+    on('[data-more]', () => step(1));
+    on('[data-hint]', () => {
+      if (!got || solved) return;
+      hints++;
+      say(hints > 1 || width === got.width ? `1行を${got.width}字にすると、はじめの字が黄色くなります。` : `1行を、${got.width}字にしてみてください。`);
+      if (width === got.width) sheet.mark(got.column, 1);
+    });
+    on('[data-open]', () => {
+      if (!got) return;
+      q('[data-open]').hidden = true;
+      q('[data-solve]').hidden = false;
+      sheet.show(letterText(got), MAX_WIDTH, got);
+      fold(got.width === MAX_WIDTH ? MAX_WIDTH - 2 : MAX_WIDTH);
+      say('たてに、本音がかくれています。字数を変えて、読める列を見つけたら、その列を押してください。');
+    });
+    on('[data-reply]', () => {
+      const back = got!;
+      history.replaceState(history.state, '', location.pathname);
+      to.value = back.from;
+      from.value = back.to;
+      honne.value = '';
+      enter();
+      honne.focus();
+    });
+
+    /** # のうしろに手紙があれば読む画面、なければ作る画面。 */
+    const enter = () => {
+      const code = location.hash.slice(1);
+      got = code ? decodeLetter(code) : null;
+      solved = false;
+      hints = 0;
+      delete root.dataset.solved;
+      q('[data-read]').hidden = !got;
+      q('[data-make]').hidden = !!got;
+      q('[data-open]').hidden = false;
+      q('[data-solve]').hidden = true;
+      q('[data-found]').hidden = true;
+      lead.textContent = got ? '手紙が1通、届いています。' : leadText;
+      if (got) q('[data-open-name]').textContent = got.to ? `${got.to}へ` : 'あなたへ';
+      else {
+        compose();
+        if (code) note('リンクの手紙を読めませんでした。リンクが途中で切れていないか、確かめてください。', true);
+      }
+    };
+    window.addEventListener('hashchange', () => {
+      enter();
+      root.scrollIntoView({ block: 'start' });
+    }, { signal });
+    enter();
+  });
+</script>

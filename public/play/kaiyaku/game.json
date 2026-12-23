@@ -13,7 +13,7 @@
     "Claude Opus 5.6"
   ],
   "controls": "指・マウス：ボタンやチェックを押す。ページは上下にスクロール\nキーボード：Tab で移る・Enter か Space で押す・↑↓ でスクロール・Esc で案内を閉じる",
-  "thumbnail": "thumbnail.svg",
+  "thumbnail": "thumbnail.jpg",
   "ogImage": "og.png",
   "aspectRatio": "3:4",
   "zoom": true,

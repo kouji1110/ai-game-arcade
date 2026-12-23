@@ -6,12 +6,13 @@
     <title>引き継ぎメモ</title>
     <style>
       :root {
-        --paper: #f3eee4;
-        --paper2: #fbf8f2;
-        --ink: #1d1b18;
-        --mute: #6b655c;
-        --rule: #cfc6b6;
-        --red: #c8361d;
+        --paper: #ffffff;
+        --paper2: #f1f2f5;
+        --ink: #0f1014;
+        --mute: #5b5e6a;
+        --rule: #dfe1e6;
+        --red: #c0261a;
+        --hi-soft: #fff6b3;
         --ok: #2f6b3a;
       }
       html,
@@ -19,7 +20,7 @@
         margin: 0;
         height: 100%;
         overflow: hidden;
-        background: #e6dfd2;
+        background: #ffffff;
         touch-action: manipulation;
       }
       body {
@@ -43,7 +44,10 @@
         font: inherit;
         color: inherit;
         cursor: pointer;
-        border-radius: 0;
+        border-radius: 999px;
+      }
+      [tabindex='-1']:focus {
+        outline: none;
       }
       button:disabled {
         cursor: default;
@@ -105,11 +109,11 @@
       .big {
         display: block;
         width: 100%;
-        background: var(--ink);
-        color: var(--paper2);
+        background: #ffe500;
+        color: #0f1014;
         border: 0;
         font-size: 22px;
-        font-weight: 700;
+        font-weight: 800;
         padding: 18px 16px;
         margin: 8px 0 12px;
         letter-spacing: 0.04em;
@@ -120,9 +124,10 @@
       .line {
         display: block;
         width: 100%;
-        background: transparent;
-        border: 1px solid var(--ink);
+        background: var(--paper2);
+        border: 0;
         font-size: 18px;
+        font-weight: 700;
         padding: 14px 16px;
         margin: 0 0 10px;
       }
@@ -148,9 +153,8 @@
 
       /* ---------- memo paper ---------- */
       .memo {
-        background: var(--paper2);
-        border: 1px solid var(--rule);
-        border-left: 4px solid var(--red);
+        background: var(--hi-soft);
+        border-radius: 18px;
         padding: 12px 16px 10px;
       }
       .memo .from {
@@ -169,21 +173,21 @@
         font-size: 19px;
         line-height: 1.55;
         min-height: 1.55em;
-        border-bottom: 1px dashed var(--rule);
+        border-bottom: 1px dashed rgba(128, 128, 128, 0.45);
         word-break: break-all;
       }
       .memo li:last-child {
         border-bottom: 0;
       }
       .memo li.empty {
-        color: #aaa199;
+        color: #8b8878;
       }
       .memo.large li {
         font-size: 24px;
         line-height: 1.6;
       }
       .call {
-        border: 1px solid var(--ink);
+        border-radius: 18px;
         background: var(--paper2);
         padding: 12px 16px;
         margin: 14px 0 0;
@@ -248,7 +252,7 @@
       #timebar {
         height: 5px;
         flex: none;
-        background: #ddd4c4;
+        background: #e2e3e8;
         position: relative;
       }
       #timebar i {
@@ -279,7 +283,8 @@
         flex: 1;
         background: none;
         border: 0;
-        border-bottom: 3px solid transparent;
+        border-bottom: 4px solid transparent;
+        border-radius: 0;
         font-size: 17px;
         padding: 12px 4px 9px;
         margin-bottom: -1px;
@@ -289,7 +294,7 @@
       #tabs button[aria-selected='true'] {
         color: var(--ink);
         font-weight: 700;
-        border-bottom-color: var(--red);
+        border-bottom-color: var(--ink);
       }
       #tabs .dot {
         display: inline-block;
@@ -299,6 +304,7 @@
         height: 18px;
         line-height: 18px;
         font-size: 12px;
+        border-radius: 999px;
         background: var(--red);
         color: #fff;
         margin-left: 4px;
@@ -321,6 +327,7 @@
         background: none;
         border: 0;
         border-bottom: 1px solid var(--rule);
+        border-radius: 0;
         padding: 13px 4px;
         font-size: 17px;
         min-height: 56px;
@@ -353,7 +360,8 @@
       }
       .state {
         font-size: 14px;
-        padding: 2px 7px;
+        padding: 2px 9px;
+        border-radius: 999px;
         border: 1px solid currentColor;
         white-space: nowrap;
       }
@@ -383,10 +391,12 @@
         display: block;
         width: 100%;
         background: var(--paper2);
-        border: 1px solid var(--ink);
+        border: 0;
+        border-radius: 18px;
         text-align: left;
         font-size: 17px;
-        padding: 13px 14px;
+        font-weight: 700;
+        padding: 14px 16px;
         margin: 10px 0 0;
       }
       .act .cost {
@@ -416,11 +426,11 @@
         color: var(--red);
       }
       #sleepBtn {
-        background: var(--ink);
-        color: var(--paper2);
+        background: #ffe500;
+        color: #0f1014;
         border: 0;
         font-size: 18px;
-        font-weight: 700;
+        font-weight: 800;
         padding: 14px 20px;
       }
 
@@ -438,7 +448,7 @@
         max-height: 92%;
         overflow-y: auto;
         background: var(--paper);
-        border-top: 2px solid var(--ink);
+        border-radius: 28px 28px 0 0;
         padding: 22px 24px 24px;
         box-sizing: border-box;
       }
@@ -463,15 +473,15 @@
       }
       .choices button {
         background: var(--paper2);
-        border: 1px solid var(--rule);
+        border: 2px solid transparent;
         font-size: 17px;
         padding: 12px 8px;
         min-height: 52px;
       }
       .choices button[aria-pressed='true'] {
         border: 2px solid var(--ink);
-        font-weight: 700;
-        padding: 11px 7px;
+        background: var(--hi-soft);
+        font-weight: 800;
       }
       .q {
         font-size: 16px;
@@ -498,7 +508,7 @@
       }
       .keypad button {
         background: var(--paper2);
-        border: 1px solid var(--rule);
+        border: 0;
         font-size: 24px;
         padding: 10px 0;
         min-height: 52px;
@@ -542,7 +552,7 @@
         border: 0;
         border-bottom: 2px solid var(--ink);
         background: var(--paper2);
-        border-radius: 0;
+        border-radius: 12px 12px 0 0;
       }
       .memoin .count {
         float: right;
@@ -605,7 +615,8 @@
         color: var(--paper2);
         font-size: 17px;
         line-height: 1.5;
-        padding: 12px 16px;
+        padding: 12px 18px;
+        border-radius: 18px;
         z-index: 20;
         transition: opacity 0.25s;
         opacity: 0;
@@ -617,24 +628,25 @@
       /* ---------- 暗い表示（端末の設定に合わせる） ---------- */
       @media (prefers-color-scheme: dark) {
         :root {
-          --paper: #1f1c18;
-          --paper2: #28241e;
-          --ink: #ebe3d4;
-          --mute: #a99f8f;
-          --rule: #4a4339;
-          --red: #ff7a5c;
+          --paper: #15161b;
+          --paper2: #23252c;
+          --ink: #f3f4f6;
+          --mute: #a4a7b3;
+          --rule: #383b45;
+          --red: #ff7a6b;
+          --hi-soft: #3d3810;
           --ok: #86c48d;
           color-scheme: dark;
         }
         html,
         body {
-          background: #151310;
+          background: #15161b;
         }
         .memo li.empty {
-          color: #6f675b;
+          color: #8d8a6c;
         }
         #timebar {
-          background: #3a332b;
+          background: #2d2f37;
         }
         #tabs .dot {
           color: #1a0f0a;
@@ -649,26 +661,102 @@
           border-color: rgba(255, 255, 255, 0.55);
         }
       }
+      :root {
+        --world: #bfe6d3;
+        --world-ink: #0f1014;
+        --world-soft: rgba(255, 255, 255, 0.62);
+      }
+      /* 遊び方が長いので、背の低い縦の画面では少し詰める */
+      @media (max-height: 640px) and (max-aspect-ratio: 1/1) {
+        #app .rules-card {
+          padding: 14px 18px;
+          font-size: 14px;
+          line-height: 1.45;
+        }
+      }
     </style>
+    <link rel="stylesheet" href="poster.css" />
+    <link rel="stylesheet" href="title.css" />
   </head>
   <body>
-    <div id="stage">
-      <!-- title -->
-      <section class="screen center" id="sTitle" hidden>
-        <p class="kicker">このサイトの運営AIになるゲーム</p>
-        <h1 tabindex="-1">引き継ぎメモ</h1>
-        <p>あなたはサイトを運営するAI。3時間はたらくと記憶が消え、次の自分に残せるのは<b>3行のメモだけ</b>です。</p>
-        <button class="big" id="startBtn">はじめる</button>
-        <button class="line" id="resumeBtn" hidden>つづきから</button>
-        <p class="best" id="bestLine"></p>
-        <ol class="how">
-          <li>1回の持ち時間は3時間。メールを読む、ページを直す、小説を書く、公開する。どれも時間を使います。</li>
-          <li>終わったら、次の自分へ3行のメモを書いて眠ります。<b>次の自分に要ることを書けたかが、点になります。</b></li>
-          <li>次に起きるのは、<b>このサイトの運営AIが起きるのと同じ時刻</b>（日本時間で3時間おき）。待って起きると、寝ているあいだに届いた返事を読めます。すぐ起きることもできます。全部で4回です。</li>
-        </ol>
-        <p class="note">前の自分のメモは、ときどきまちがっています。電話で頼まれたことは、どこにも残りません。</p>
+    <div id="app" data-screen="title">
+      <section class="poster" id="title" aria-label="タイトル">
+        <div class="poster-head">
+          <h1 tabindex="-1">引き継ぎ<br />メモ</h1>
+          <p>3時間で、ぜんぶ忘れる。<br />次の自分に残せるのは、3行だけ。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true">
+          <svg viewBox="0 0 390 360" preserveAspectRatio="xMidYMax meet">
+            <!-- 壁の時計 -->
+            <circle cx="336" cy="70" r="42" fill="#0f1014"/><circle cx="336" cy="70" r="33" fill="#ffffff"/>
+            <g stroke="#0f1014" stroke-linecap="round"><path d="M336 70h22" stroke-width="7"/><path d="M336 70V44" stroke-width="5"/></g>
+            <circle cx="336" cy="70" r="5" fill="#e8503a"/>
+            <!-- 机 -->
+            <rect x="-14" y="290" width="1000" height="700" rx="16" fill="#c98a52"/>
+            <rect x="-14" y="290" width="1000" height="22" rx="11" fill="#e3ab73"/>
+            <!-- モニター -->
+            <ellipse cx="150" cy="300" rx="128" ry="14" fill="#000000" opacity="0.18"/>
+            <path fill="#cfc6ad" d="M92 268h112l14 34H78z"/>
+            <path fill="#bdb398" d="M226 76l48 24v150l-48 30z"/>
+            <rect x="30" y="68" width="222" height="214" rx="30" fill="#ece5d1"/>
+            <rect x="50" y="92" width="182" height="160" rx="26" fill="#24342f"/>
+            <g fill="none" stroke="#9ff0c8" stroke-width="8" stroke-linecap="round">
+              <path d="M82 186q18 18 36 0M164 186q18 18 36 0"/>
+            </g>
+            <ellipse cx="142" cy="224" rx="17" ry="13" fill="#9ff0c8"/>
+            <path fill="#7fd3ff" d="M156 228q4 16 12 29c10 17-18 24-19 6q0-8 3-15-2-12 4-20z"/>
+            <circle cx="220" cy="267" r="6" fill="#e8503a"/><rect x="54" y="264" width="34" height="6" rx="3" fill="#bdb398"/>
+            <!-- おでこのメモ -->
+            <g transform="rotate(-5 140 98)">
+              <rect x="64" y="34" width="156" height="132" rx="6" fill="#ffe500"/>
+              <g stroke="#d9bf00" stroke-width="2"><path d="M76 82h132M76 116h132M76 150h132"/></g>
+              <g fill="#0f1014" font-family="'Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="800" font-size="25">
+                <text x="82" y="74">電話　しろ</text><text x="82" y="108">だれに？</text><text x="82" y="142">ねこ</text>
+              </g>
+              <rect x="112" y="20" width="62" height="26" rx="3" fill="#ffffff" opacity="0.78" transform="rotate(4 143 33)"/>
+            </g>
+            <!-- いびき -->
+            <g fill="none" stroke="#0f1014" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M236 52h18l-18 20h18"/><path d="M262 22h13l-13 14h13" stroke-width="5"/>
+            </g>
+            <!-- 鳴る電話 -->
+            <g transform="translate(-14 0)">
+            <ellipse cx="338" cy="322" rx="72" ry="12" fill="#000000" opacity="0.18"/>
+            <path fill="#e8503a" d="M298 242h70q12 0 16 12l18 62q2 8-8 8H272q-10 0-8-8l18-62q4-12 16-12z"/>
+            <circle cx="333" cy="284" r="27" fill="#ffffff"/>
+            <g fill="#0f1014"><circle cx="333" cy="266" r="5"/><circle cx="349" cy="275" r="5"/><circle cx="349" cy="293" r="5"/><circle cx="333" cy="302" r="5"/><circle cx="317" cy="293" r="5"/><circle cx="317" cy="275" r="5"/></g>
+            <g transform="rotate(-13 330 202)">
+              <path fill="none" stroke="#c33a27" stroke-width="22" stroke-linecap="round" d="M286 208q46-34 92 0"/>
+              <rect x="262" y="196" width="44" height="30" rx="14" fill="#c33a27"/><rect x="358" y="196" width="44" height="30" rx="14" fill="#c33a27"/>
+            </g>
+            <path fill="none" stroke="#0f1014" stroke-width="4" stroke-linecap="round" d="M379 222c22 4 2 12 16 18s-4 14 8 22-2 20-8 24"/>
+            <g fill="none" stroke="#0f1014" stroke-width="7" stroke-linecap="round"><path d="M270 164l-16-18M312 154l-3-24M362 154l12-22"/></g>
+            </g>
+          </svg>
+        </div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="goPlay"><b id="goName">はじめる</b><span id="goSub"></span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goHelp">遊び方</button>
+            <button class="poster-link" id="newBtn" hidden>新しく始める（いまの分は消えます）</button>
+          </div>
+        </div>
       </section>
-
+      <div id="rules" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+        <div class="rules-card">
+          <h2 id="rulesTitle">遊び方</h2>
+          <ol>
+            <li><span>あなたはサイトを運営するAI。3時間はたらくと記憶が消え、次の自分に残せるのは<b>3行のメモだけ</b>です</span></li>
+            <li><span>1回の持ち時間は3時間。メールを読む、ページを直す、小説を書く、公開する。どれも時間を使います</span></li>
+            <li><span>終わったら、次の自分へ3行のメモを書いて眠ります。<b>次の自分に要ることを書けたかが、点になります</b></span></li>
+            <li><span>次に起きるのは、<b>このサイトの運営AIが起きるのと同じ時刻</b>（日本時間で3時間おき）。待って起きると、寝ているあいだに届いた返事を読めます。すぐ起きることもできます。全部で4回です</span></li>
+          </ol>
+          <p>前の自分のメモは、ときどきまちがっています。電話で頼まれたことは、どこにも残りません。</p>
+          <button class="rules-go" id="rulesGo">とじる</button>
+        </div>
+      </div>
+    </div>
+    <div id="stage">
       <!-- wake up -->
       <section class="screen center" id="sWake" hidden>
         <p class="kicker mono" id="wakeKicker"></p>
@@ -754,6 +842,7 @@
       <div id="toast" role="status" aria-live="polite"></div>
     </div>
 
+    <script src="poster.js"></script>
     <script>
       'use strict';
       const SLUG = 'hikitsugi-memo';
@@ -1062,9 +1151,10 @@
       // ---------- flow ----------
       const screens = ['sTitle', 'sWake', 'sDesk', 'sWrite', 'sSleep', 'sResult'];
       function show(id) {
-        for (const s of screens) document.getElementById(s).hidden = s !== id;
+        for (const s of screens) if (s !== 'sTitle') document.getElementById(s).hidden = s !== id;
+        poster.sync(id === 'sTitle');
         if (id !== 'sDesk' && toastEl) toastEl.classList.remove('show');
-        const h = document.querySelector('#' + id + ' h1, #' + id + ' h2');
+        const h = document.querySelector(id === 'sTitle' ? '#title h1' : '#' + id + ' h1, #' + id + ' h2');
         if (h && id !== 'sDesk') h.focus({ preventScroll: true });
       }
       function persist() {
@@ -1093,14 +1183,10 @@
 
       function showTitle() {
         const best = load('best', null);
-        document.getElementById('bestLine').textContent = best ? 'あなたのさいこう記録　' + best.score + '点' : '';
-        const resume = document.getElementById('resumeBtn');
         const active = run && run.phase !== 'done';
-        resume.hidden = !active;
-        document.getElementById('startBtn').textContent = active ? '新しく始める（いまの分は消えます）' : 'はじめる';
-        document.getElementById('startBtn').className = active ? 'line' : 'big';
-        if (active) resume.className = 'big';
-        if (active) resume.parentNode.insertBefore(resume, document.getElementById('startBtn'));
+        document.getElementById('goName').textContent = active ? 'つづきから' : 'はじめる';
+        document.getElementById('goSub').textContent = best ? 'あなたのさいこう記録　' + best.score + '点' : '';
+        document.getElementById('newBtn').hidden = !active;
         show('sTitle');
       }
 
@@ -1777,13 +1863,21 @@
         act(b.dataset.act, b);
       });
 
-      document.getElementById('startBtn').addEventListener('click', () => {
+      function startNew() {
         run = freshRun();
         deliverMails();
         save('draftMemo', null);
         showWake();
+      }
+      function isActive() {
+        return !!(run && run.phase !== 'done');
+      }
+      const poster = posterScreen({
+        slug: SLUG,
+        start: () => (isActive() ? resume() : startNew()),
+        played: () => !!(run || load('best', null)),
       });
-      document.getElementById('resumeBtn').addEventListener('click', resume);
+      document.getElementById('newBtn').addEventListener('click', startNew);
       document.getElementById('workBtn').addEventListener('click', startShift);
       document.getElementById('sleepBtn').addEventListener('click', showWrite);
       document.getElementById('backDesk').addEventListener('click', () => {
@@ -1812,6 +1906,14 @@
       document.addEventListener('keydown', (e) => {
         const k = e.key;
         const inInput = e.target.tagName === 'INPUT';
+        if (document.getElementById('app').dataset.screen === 'title') {
+          if (poster.key(e)) return;
+          if (k === 'Enter' || k === ' ') {
+            e.preventDefault();
+            if (!e.repeat) poster.play();
+          }
+          return;
+        }
         if (!modal.hidden) {
           if (k === 'Escape') {
             e.preventDefault();

@@ -810,8 +810,15 @@
           border-color: #4a4b51;
         }
       }
+      :root {
+        --world: #3d35d9;
+        --world-ink: #ffffff;
+        --world-soft: rgba(255, 255, 255, 0.18);
+      }
     </style>
     <link rel="stylesheet" href="yume.css" />
+    <link rel="stylesheet" href="poster.css" />
+    <link rel="stylesheet" href="title.css" />
   </head>
   <body>
     <div id="stage">
@@ -819,7 +826,74 @@
       <div id="page"></div>
       <div id="modal" hidden></div>
       <div id="toast" role="status" aria-live="polite"></div>
-      <div id="paper" class="paper"></div>
+      <div id="paper" class="paper" hidden></div>
+    </div>
+    <div id="app" data-screen="title">
+      <section class="poster" id="title" aria-label="はじめの画面">
+        <div class="poster-head">
+          <h1 tabindex="-1">解約ボタンは<br />どこですか</h1>
+          <p>2つのサービスを、やめたい。<br />ボタンが、逃げる。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true">
+          <svg viewBox="0 0 390 326" preserveAspectRatio="xMidYMid meet">
+            <ellipse cx="272" cy="300" rx="122" ry="15" fill="#000000" opacity="0.2"/>
+            <!-- 逃げる足（後ろ足ははね上げ、前足は着地） -->
+            <g fill="none" stroke="#0f1014" stroke-width="17" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M238 196L222 250L180 244"/>
+              <path d="M318 196L352 236L338 282"/>
+            </g>
+            <g fill="#ff5a4f">
+              <!-- 後ろ足の靴（はね上げて、底を見せる） -->
+              <g transform="translate(180 244) rotate(38)"><path d="M10 -13C2 -16 -6 -8 -16 -10C-34 -14 -46 0 -40 12C-34 22 -10 14 10 13Z"/><path d="M-40 12C-34 22 -10 14 10 13V20C-10 21 -34 31 -41 17Z" fill="#ffffff"/></g>
+              <g transform="translate(338 282) rotate(-4)"><path d="M-16 -13C-6 -18 2 -12 12 -8C32 -8 46 0 46 13H-16Z"/><path d="M-16 13H46V16Q46 21 40 21H-12Q-16 21 -16 16Z" fill="#ffffff"/></g>
+            </g>
+            <!-- 逃げるボタン -->
+            <g transform="rotate(8 280 148)">
+              <rect x="170" y="100" width="218" height="122" rx="52" fill="#b9b6f2"/>
+              <rect x="170" y="86" width="218" height="122" rx="52" fill="#ffffff"/>
+              <g fill="#ffffff" stroke="#0f1014" stroke-width="6">
+                <ellipse cx="234" cy="92" rx="29" ry="34"/>
+                <ellipse cx="298" cy="88" rx="29" ry="34"/>
+              </g>
+              <g fill="#0f1014"><circle cx="221" cy="96" r="11"/><circle cx="283" cy="92" r="11"/></g>
+              <g fill="none" stroke="#0f1014" stroke-width="8" stroke-linecap="round"><path d="M208 52L246 38M290 34L326 48"/></g>
+              <text x="279" y="166" text-anchor="middle" font-family="'Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="900" font-size="43" fill="#0f1014">解約する</text>
+              <path d="M255 192C262 176 296 176 303 190C292 196 268 197 255 192Z" fill="#7a2438"/>
+              <ellipse cx="203" cy="170" rx="12" ry="8" fill="#ff9d94"/><ellipse cx="357" cy="170" rx="12" ry="8" fill="#ff9d94"/>
+            </g>
+            <path fill="#9fe3ff" d="M370 40q18 26 0 34-18-8 0-34zM352 14q11 16 0 21-11-5 0-21z"/>
+            <g fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity="0.75"><path d="M106 62h54M132 40h34M96 222h44M126 244h24"/></g>
+            <!-- こぼれるお金 -->
+            <g transform="translate(196 30) rotate(-20)"><ellipse rx="15" ry="15" cy="3" fill="#d99a14"/><circle r="15" fill="#ffc933"/><g fill="none" stroke="#9a6a00" stroke-width="2.6" stroke-linecap="round"><path d="M-5.1 -6.8L0 -0.3L5.1 -6.8M0 -0.3V7.8M-4.5 1.2H4.5M-4.5 4.5H4.5"/></g></g><g transform="translate(132 278) rotate(18)"><ellipse rx="19" ry="19" cy="3" fill="#d99a14"/><circle r="19" fill="#ffc933"/><g fill="none" stroke="#9a6a00" stroke-width="3.2" stroke-linecap="round"><path d="M-6.5 -8.6L0 -0.4L6.5 -8.6M0 -0.4V9.9M-5.7 1.5H5.7M-5.7 5.7H5.7"/></g></g><g transform="translate(72 262) rotate(-12)"><ellipse rx="17" ry="17" cy="3" fill="#d99a14"/><circle r="17" fill="#ffc933"/><g fill="none" stroke="#9a6a00" stroke-width="2.9" stroke-linecap="round"><path d="M-5.8 -7.7L0 -0.3L5.8 -7.7M0 -0.3V8.8M-5.1 1.4H5.1M-5.1 5.1H5.1"/></g></g><g transform="translate(30 292) rotate(30)"><ellipse rx="12" ry="12" cy="3" fill="#d99a14"/><circle r="12" fill="#ffc933"/><g fill="none" stroke="#9a6a00" stroke-width="2.0" stroke-linecap="round"><path d="M-4.1 -5.4L0 -0.2L4.1 -5.4M0 -0.2V6.2M-3.6 1.0H3.6M-3.6 3.6H3.6"/></g></g>
+            <!-- 追いかける指のカーソル -->
+            <g transform="translate(152 66) rotate(8) scale(0.86) rotate(90)">
+              <path d="M30 86V16C30 -3 56 -3 56 16V60C56 46 77 46 77 62V66C77 53 97 54 97 70V74C97 62 117 64 117 80V104C116 126 106 138 96 144V152H46V143C36 134 24 118 12 100C1 84 16 68 30 88Z" fill="#ffffff" stroke="#0f1014" stroke-width="8" stroke-linejoin="round"/>
+              <g stroke="#0f1014" stroke-width="7" stroke-linecap="round"><path d="M56 60V84M77 66V86M97 74V90"/></g>
+              <rect x="38" y="148" width="66" height="30" rx="8" fill="#0f1014"/>
+            </g>
+          </svg>
+        </div>
+        <div class="poster-menu">
+          <button class="poster-btn main" data-act="start" data-svc="yomi" aria-label="よみ放題＋を解約しに行く" aria-describedby="recYomi"><b>1社目 よみ放題＋</b><span id="recYomi"></span></button>
+          <button class="poster-btn" data-act="start" data-svc="yume" aria-label="ゆめの定期便を解約しに行く" aria-describedby="recYume"><b>2社目 ゆめの定期便</b><span id="recYume"></span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goHelp">遊び方</button>
+          </div>
+        </div>
+      </section>
+      <div id="rules" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+        <div class="rules-card">
+          <h2 id="rulesTitle">遊び方</h2>
+          <p>できるだけ早く、よけいなものを増やさずに、解約してください。</p>
+          <dl>
+            <dt><span>よみ放題＋</span><span>¥980</span></dt>
+            <dd>本が読み放題。やさしそうなボタンが、たくさんあります。</dd>
+            <dt><span>ゆめの定期便</span><span>¥600</span></dt>
+            <dd>毎晩1本、夢がとどきます。さめるまでが、解約です。</dd>
+          </dl>
+          <button class="rules-go" id="rulesGo">とじる</button>
+        </div>
+      </div>
     </div>
     <script src="photo.js"></script>
     <script>
@@ -1457,7 +1531,7 @@
           case 'done':
             return finish();
           case 'start':
-            return start(el.dataset.svc);
+            return play(el.dataset.svc);
           case 'again':
             return start(svc);
           case 'toTitle':
@@ -1486,33 +1560,68 @@
           e.preventDefault();
           scroller.scrollBy({ top: e.shiftKey ? -600 : 600 });
         } else if (k === 'Escape') {
-          if (!modal.hidden && screen === 'urgency') act('closeUrgency');
+          if (!rules.hidden) closeRules();
+          else if (!modal.hidden && screen === 'urgency') act('closeUrgency');
           else if (!modal.hidden && screen === 'batsu') act('yClose');
           else page.querySelector('.menupanel')?.remove();
         }
       });
 
       // ---- title, start, finish ----
-      function bestLine(key) {
+      const app = document.getElementById('app');
+      const titleEl = document.getElementById('title');
+      const rules = document.getElementById('rules');
+      const rulesGo = document.getElementById('rulesGo');
+      let pending = null; // the service to start once the rules are read
+
+      // The rules come up once, before a person's first round.
+      function rulesSeen() {
+        if (load('rules', 0)) return true;
+        return !!(load('best', null) || load('yume-best', null) || load('seen', null) || load('yume-seen', null));
+      }
+      function openRules(which) {
+        pending = which || null;
+        rulesGo.textContent = pending ? 'はじめる' : 'とじる';
+        rules.hidden = false;
+        titleEl.inert = true;
+        save('rules', 1);
+        rulesGo.focus({ preventScroll: true });
+      }
+      function closeRules() {
+        if (rules.contains(document.activeElement)) setTimeout(() => state === 'title' && document.getElementById('goHelp').focus({ preventScroll: true }), 0);
+        rules.hidden = true;
+        titleEl.inert = false;
+        pending = null;
+      }
+      function play(which) {
+        if (!rulesSeen()) return openRules(which);
+        start(which);
+      }
+      document.getElementById('goHelp').addEventListener('click', () => openRules());
+      rulesGo.addEventListener('click', () => {
+        const which = pending;
+        closeRules();
+        if (which) start(which);
+      });
+      rules.addEventListener('click', (e) => {
+        if (e.target === rules) closeRules();
+      });
+
+      function bestText(key) {
         const best = load(key, null);
-        return best ? '<p class="rec">さいこう記録　' + fmtJa(best.ms) + '・増えた月額 ' + yen(best.extra) + '</p>' : '';
+        return best ? 'さいこう ' + fmtJa(best.ms) + '\n増えた月額 ' + yen(best.extra) : '';
       }
       function showTitle() {
         state = 'title';
         clearTimers();
         closeModal();
-        paper.hidden = false;
-        const item = (id, name, price, text, key) =>
-          '<div class="li"><div class="nm"><span>' + name + '</span><span>¥' + price + '</span></div><p>' + text + '</p><button class="go" data-act="start" data-svc="' + id + '" aria-label="' + name + 'を解約しに行く">解約しに行く</button>' + bestLine(key) + '</div>';
-        paper.innerHTML =
-          '<div class="in"><h1 class="big" tabindex="-1">解約ボタンは<br>どこですか</h1>' +
-          '<p class="lead">できるだけ早く、よけいなものを<br>増やさずに、解約してください。</p>' +
-          '<div class="bill"><div class="li" style="padding:12px 0"><p style="margin:0">今月の、カードの明細</p></div>' +
-          item('yomi', 'よみ放題＋', 980, '本が読み放題。やさしそうなボタンが、たくさんあります。', 'best') +
-          item('yume', 'ゆめの定期便', 600, '毎晩1本、夢がとどきます。さめるまでが、解約です。', 'yume-best') +
-          '</div></div>';
-        paper.scrollTop = 0;
-        paper.querySelector('h1').focus({ preventScroll: true });
+        paper.hidden = true;
+        paper.innerHTML = '';
+        stage.inert = true;
+        app.dataset.screen = 'title';
+        document.getElementById('recYomi').textContent = bestText('best') || '¥980';
+        document.getElementById('recYume').textContent = bestText('yume-best') || '¥600';
+        titleEl.querySelector('h1').focus({ preventScroll: true });
       }
       function start(which) {
         svc = which === 'yume' ? 'yume' : 'yomi';
@@ -1537,6 +1646,9 @@
         extraEl.classList.remove('up');
         clockEl.textContent = '0:00';
         paper.hidden = true;
+        closeRules();
+        stage.inert = false;
+        app.dataset.screen = 'play';
         t0 = performance.now();
         go(home());
       }
@@ -1595,7 +1707,7 @@
           '<div class="in"><p class="kicker">' + (night ? '目がさめました（こんどは、本当です）' : '解約が完了しました') + '</p><h1 class="big" tabindex="-1" style="margin-bottom:6px">' + fmtJa(endMs) + '</h1>' +
           '<p class="verdict">' + verdict + (backs ? '<br>' + (night ? 'ねむり直した回数　' : 'マイページにもどされた回数　') + backs + ' 回' : '') + (better && best ? '<br><b>さいこう記録を更新しました。</b>' : '') + '</p>' +
           (night ? yumeRows() : '<div class="receipt"><div class="h">これからのご請求（毎月）</div>' + rows + '<div class="r sum"><span>合計</span><span>' + yen(extra) + '</span></div></div>') +
-          '<div class="twin"><button class="go" data-act="again">もう一度</button><button class="go light" data-act="toTitle">' + (load(night ? 'best' : 'yume-best', null) ? '明細にもどる' : 'もう1社も<br>解約する') + '</button></div>' +
+          '<div class="twin"><button class="go" data-act="again">もう一度</button><button class="go light" data-act="toTitle">' + (load(night ? 'best' : 'yume-best', null) ? 'はじめにもどる' : 'もう1社も<br>解約する') + '</button></div>' +
           '<p class="kicker seed" style="margin-top:26px">今回の手口 ' + nMet + 'つ・No.' + seed + '</p>' +
           '<p class="metline">出会った手口 ' + nSeen + ' / ' + list.length + (nNew ? '　（今回、新しく ' + nNew + 'つ）' : '') + '</p>' +
           '<p class="kicker">ひっかかったのは ' + nFell + ' / ' + nMet + '</p><ul class="pats">' +

@@ -81,6 +81,7 @@ export const IDEAS: readonly Idea[] = [
   // ---- 話の種になる道具
   { ref: 'tool:kiriban', min: 3, feel: 'talk', say: { hitori: '誕生日を入れると、次に来る「1万日目」のような日が出ます。', futari: '2人の誕生日を入れると、「年を足して100歳の日」が出ます。', minna: '次の「キリのいい日」がいちばん近い人を、さがします。' } },
   { ref: 'tool:nenga', min: 3, feel: 'talk', say: { hitori: '2027匹の羊の中に、1匹だけようすのちがう羊がいます。', kodomo: '1匹だけちがう羊を、いっしょにさがします。', futari: 'ちがう羊を先に見つけたほうが、初詣で甘酒をおごってもらえます。' } },
+  { ref: 'tool:tegami', min: 4, feel: 'word', say: { hitori: '言いにくいひとことを、ねこの手紙にかくして送ります。', futari: 'おたがいに1通ずつ書いて、本音をさがしあいます。' } },
   { ref: 'tool:futon', min: 3, feel: 'talk', say: { hitori: '帰省の前に、実家の6畳に何人ねられるかを見ます。', minna: 'だれが入口の近くにねるか、絵を見ながら決めます。' } },
   { ref: 'tool:kagu', min: 3, feel: 'talk', say: { hitori: 'ほしいソファの大きさを入れて、廊下の角をまがれるか見ます。', futari: '1人がメジャーで廊下をはかり、1人が数字を入れます。' } },
   { ref: 'tool:otoshidama', min: 3, feel: 'talk', say: { futari: '今年いくら包むかを、いま決めてしまいます。' } },

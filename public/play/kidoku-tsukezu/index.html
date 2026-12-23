@@ -14,7 +14,7 @@
   #wall svg { display: block; width: 100%; height: 100%; }
   #wall .sky { fill: var(--sky); } #wall .band { fill: var(--band); } #wall .ground { fill: var(--ground); } #wall .hill { fill: #000; opacity: .18; }
   #moon { position: absolute; right: 12%; top: 80%; width: 28px; height: 28px; border-radius: 50%; background: #ece3d4; opacity: .9; }
-  #app { position: absolute; top: 0; bottom: 0; left: 0; right: 0; max-width: 500px; margin: 0 auto; }
+  #column { position: absolute; top: 0; bottom: 0; left: 0; right: 0; max-width: 500px; margin: 0 auto; }
   /* Shades cover the whole window, not only the column. */
   #dim.layer, #result.layer { left: 50%; right: auto; width: 100vw; margin-left: -50vw; }
   #status { position: absolute; left: 0; right: 0; top: 0; height: 44px; color: #fff; font-size: 14px; line-height: 44px; z-index: 40; pointer-events: none; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
@@ -57,20 +57,6 @@
   }
   @media (min-height: 700px) { .btext { font-size: 16px; line-height: 23px; } .banner { padding-top: 10px; padding-bottom: 11px; } #banners { gap: 8px; } }
   @media (hover: none) { #sheet .ch:focus { outline: none; } }
-  /* ---- title: a live lock screen ---- */
-  #titlebox { background: #f4f3ee; border-radius: 20px; padding: 14px 14px 12px; }
-  #titlebox h1 { margin: 0; font-size: 31px; line-height: 40px; font-weight: 800; letter-spacing: .5px; }
-  #titletext { margin: 2px 0 10px; font-size: 15px; line-height: 23px; }
-  #titletext p { margin: 0; }
-  #titletext .keys { font-size: 13px; color: #6b665d; margin-top: 2px; }
-  #titlego { display: flex; align-items: center; justify-content: center; width: 100%; height: 54px; border-radius: 13px; background: #23272b; color: #fff; font-size: 18px; font-weight: 700; }
-  #titlego:hover { background: #3f4d66; }
-  #best { text-align: center; font-size: 13px; color: #6b665d; margin-top: 8px; }
-  #stage.intitle .banner { padding-top: 7px; padding-bottom: 8px; }
-  @media (max-height: 640px) {
-    #stage.intitle #clock { margin-top: 34px; margin-bottom: 8px; font-size: 48px; }
-    #titlebox h1 { font-size: 27px; line-height: 34px; }
-  }
   /* ---- cards ---- */
   #dim { background: rgba(18,22,30,.62); z-index: 30; display: flex; align-items: center; justify-content: center; }
   .card { width: min(360px, calc(100% - 36px)); box-sizing: border-box; background: #f4f1ea; color: #23272b; padding: 22px 22px 18px; border-radius: 18px; }
@@ -111,14 +97,97 @@
   .rows { font-size: 15px; line-height: 27px; border-top: 1px solid #d9d3c6; padding-top: 8px; margin-bottom: 14px; }
   .rows div { display: flex; justify-content: space-between; gap: 8px; }
   .rows .r-ok { color: #2f5a41; font-weight: 700; } .rows .r-ng { color: #8c2f1d; font-weight: 700; } .rows .r-op { color: #62676b; }
-  @media (hover: none) { .kb, #titletext .keys { display: none; } }
+  @media (hover: none) { .kb { display: none; } }
   .hide { display: none !important; }
   .sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
   #verdict:focus, .score:focus { outline: none; }
+  @media (hover: none) { .rules-card .keys { display: none; } }
+  #goSub { white-space: pre-line; }
+  :root { --world: #ff8a3d; --world-ink: #0f1014; --world-soft: rgba(255, 255, 255, 0.7); }
 </style>
+<link rel="stylesheet" href="poster.css" />
+<link rel="stylesheet" href="title.css" />
 </head>
 <body>
 <div id="live" class="sr" role="log" aria-live="polite" aria-relevant="additions"></div>
+    <div id="app" data-screen="title">
+      <section class="poster" id="title" aria-label="タイトル">
+        <div class="poster-head">
+          <h1>既読を<br />つけずに</h1>
+          <p>開いたら、既読がつく。<br />通知だけで、当てる。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true">
+          <svg viewBox="0 0 390 360" preserveAspectRatio="xMidYMax meet">
+            <!-- スマホ -->
+            <g transform="translate(0 40) rotate(-13 140 260)">
+              <ellipse cx="156" cy="250" rx="156" ry="190" fill="#000000" opacity="0.14"/>
+              <rect x="18" y="78" width="248" height="600" rx="40" fill="#0f1014"/>
+              <rect x="28" y="88" width="228" height="580" rx="31" fill="#3f4d66"/>
+              <rect x="102" y="97" width="80" height="19" rx="9.5" fill="#0f1014"/>
+              <g fill="#0f1014" font-family="'Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif">
+                <rect x="34" y="130" width="216" height="54" rx="15" fill="#ffffff"/><rect x="44" y="141" width="30" height="30" rx="8" fill="#7c8f86"/>
+                <text x="84" y="152" font-size="13" font-weight="900">ユイ</text><text x="84" y="173" font-size="16" font-weight="700">起きてる？じつは…</text>
+                <rect x="34" y="190" width="216" height="54" rx="15" fill="#ffffff"/><rect x="44" y="201" width="30" height="30" rx="8" fill="#7c8f86"/>
+                <text x="84" y="212" font-size="13" font-weight="900">ユイ</text><text x="84" y="233" font-size="16" font-weight="700">怒らないで聞いて…</text>
+                <rect x="34" y="250" width="216" height="54" rx="15" fill="#ffffff"/><rect x="44" y="261" width="30" height="30" rx="8" fill="#8c7f9a"/>
+                <text x="84" y="272" font-size="13" font-weight="900">ケン</text><text x="84" y="293" font-size="16" font-weight="700">それ、言っちゃう…</text>
+                <rect x="34" y="310" width="216" height="54" rx="15" fill="#ffffff"/><rect x="44" y="321" width="30" height="30" rx="8" fill="#7c8f86"/>
+                <text x="84" y="332" font-size="13" font-weight="900">ユイ</text><text x="84" y="353" font-size="16" font-weight="700">ハルのことなんだ…</text>
+              </g>
+              <ellipse cx="220" cy="156" rx="36" ry="19" fill="#000000" opacity="0.28"/>
+            </g>
+            <!-- 右手 -->
+            <g transform="translate(-10 -24)">
+              <path fill="none" stroke="#f7c59f" stroke-width="74" stroke-linecap="round" d="M304 112L420 58"/>
+              <rect x="398" y="10" width="250" height="90" rx="14" fill="#2b59c3" transform="rotate(-25 410 60)"/>
+              <path fill="#f7c59f" d="M250 112c4-38 46-58 82-42 30 14 34 56 8 76-24 18-66 14-82-6z"/>
+              <g fill="#f7c59f" stroke="#e09a74" stroke-width="3">
+                <rect x="232" y="68" width="76" height="28" rx="14" transform="rotate(-24 270 82)"/>
+                <rect x="232" y="92" width="62" height="27" rx="13.5" transform="rotate(-20 262 106)"/>
+              </g>
+              <path fill="none" stroke="#e09a74" stroke-width="52" stroke-linecap="round" d="M304 130Q256 132 222 182"/>
+              <path fill="none" stroke="#f7c59f" stroke-width="46" stroke-linecap="round" d="M304 130Q256 132 222 182"/>
+              <path fill="#fbe0cc" stroke="#e09a74" stroke-width="2.5" d="M206 188q-3-18 14-31 9-6 17 1t2 16q-10 17-24 20-8 1-9-6z"/>
+              <path fill="none" stroke="#e09a74" stroke-width="3" stroke-linecap="round" d="M250 134q4 14 16 20"/>
+            </g>
+            <!-- 止める左手 -->
+            <g transform="translate(-14 -42)">
+            <path fill="none" stroke="#e9ac83" stroke-width="62" stroke-linecap="round" d="M376 150L396 236"/>
+            <rect x="358" y="232" width="92" height="700" rx="18" fill="#1f7a5c" transform="rotate(-10 404 240)"/>
+            <g fill="#e9ac83" stroke="#c67f5b" stroke-width="3.5">
+              <rect x="304" y="62" width="30" height="104" rx="15" transform="rotate(26 340 130)"/>
+              <rect x="328" y="50" width="30" height="112" rx="15" transform="rotate(24 355 125)"/>
+              <rect x="356" y="44" width="30" height="108" rx="15" transform="rotate(22 370 118)"/>
+              <rect x="384" y="44" width="28" height="94" rx="14" transform="rotate(20 395 110)"/>
+            </g>
+            <path fill="#e9ac83" d="M322 138q40-28 82-20 24 30 10 66-24 22-60 10-32-18-32-56z"/>
+            </g>
+            <!-- ふるえ、汗 -->
+            <g fill="none" stroke="#0f1014" stroke-width="7" stroke-linecap="round"><path d="M184 98q-14 12-15 30M164 82q-22 20-23 50M262 156q-5 17-19 27M282 164q-8 27-30 42"/></g>
+            <path fill="#bfe8ff" stroke="#0f1014" stroke-width="4" d="M206 8q26 34 3 44-24 8-21-12 3-14 18-32z"/>
+          </svg>
+        </div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="goPlay"><b>開かずに はじめる</b><span id="goSub">全6話</span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goHelp">遊び方</button>
+            <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
+          </div>
+        </div>
+      </section>
+      <div id="rules" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+        <div class="rules-card">
+          <h2 id="rulesTitle">遊び方</h2>
+          <ol>
+            <li><span>グループの通知が届きます。見えるのは最初の20文字だけ</span></li>
+            <li><span>開かずに読み取って、質問に答えます。全6話</span></li>
+            <li><span>開くと、既読がつきます</span></li>
+          </ol>
+          <p class="keys">キーボード: 1〜3 で答える／O で開く／M で音</p>
+          <button class="rules-go" id="rulesGo">とじる</button>
+        </div>
+      </div>
+    </div>
 <div id="stage">
   <div class="layer" id="wall">
     <svg viewBox="0 0 360 640" preserveAspectRatio="none" aria-hidden="true">
@@ -129,21 +198,12 @@
     </svg>
     <div id="moon"></div>
   </div>
-  <div id="app">
+  <div id="column">
   <div id="status"><span class="st" id="st"></span></div>
   <div class="layer" id="lock">
     <div id="clock" aria-hidden="true">22:41</div>
     <div id="banners"></div>
     <div id="dock">
-      <div id="titlebox" class="hide">
-        <h1>既読をつけずに</h1>
-        <div id="titletext">
-          <p class="wrap">開くと既読。<wbr>通知だけで当てる、<wbr>全6話。</p>
-          <p class="keys">キーボード: 1〜3 で答える／O で開く／M で音</p>
-        </div>
-        <button id="titlego" type="button" aria-label="はじめる" aria-describedby="titletext">開かずに はじめる</button>
-        <div id="best" class="hide"></div>
-      </div>
       <div id="sheet"><div class="q" id="q"></div><div id="chs"></div></div>
       <div id="skiphint" class="hide">画面をタップ<span class="kb">／Space</span>で次の通知へ</div>
       <button id="openbtn" type="button" class="hide">開いて読む（既読がつく）</button>
@@ -160,6 +220,7 @@
   <button id="mute" type="button"><span>音あり</span></button>
   </div>
 </div>
+<script src="poster.js"></script>
 <script>
 'use strict';
 const SLUG = 'kidoku-tsukezu';
@@ -278,6 +339,8 @@ let hasBest = lsGet(SLUG + ':best') !== null;
 
 // ---- sound ----
 let actx = null;
+let poster = null;
+let phase = 'title'; // title | premise | arrive | question | reveal | opened | result
 function ensureAudio() {
   if (actx) return;
   try { const C = window.AudioContext || window.webkitAudioContext; if (C) actx = new C(); } catch (e) { actx = null; }
@@ -293,7 +356,7 @@ function pon() {
     o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.25);
   } catch (e) {}
 }
-function renderMute() { $('mute').firstChild.textContent = muted ? '音なし' : '音あり'; }
+function renderMute() { $('mute').firstChild.textContent = muted ? '音なし' : '音あり'; if (poster) poster.sync(phase === 'title', muted); }
 function toggleMute() { muted = !muted; lsSet(SLUG + ':mute', muted ? '1' : '0'); renderMute(); ensureAudio(); if (!muted) pon(); }
 renderMute();
 
@@ -305,7 +368,7 @@ function say(text) {
 }
 function focusEl(e) { try { e.focus({ preventScroll: true }); } catch (x) {} }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-function show(e, on) { e.classList.toggle('hide', !on); if (e.id === 'chat') stage.classList.toggle('inchat', on); if (e.id === 'titlebox') stage.classList.toggle('intitle', on); }
+function show(e, on) { e.classList.toggle('hide', !on); if (e.id === 'chat') stage.classList.toggle('inchat', on); }
 function showSheet(on) { $('sheet').classList.toggle('show', on); stage.classList.toggle('asking', on); }
 function keyOf(st, m) { return st.group === null ? !!m[3] : !!m[2]; }
 function groupOf(st, m) { return st.group === null ? m[2] : st.group; }
@@ -351,7 +414,6 @@ function avatar(name) {
 const STK_SVG = '<svg aria-hidden="true" viewBox="0 0 44 44"><rect x="3" y="3" width="38" height="38" rx="9" fill="#fff" stroke="#9aa0a4" stroke-width="2" stroke-dasharray="4 3"/><circle cx="16" cy="19" r="2.3" fill="#7d8387"/><circle cx="28" cy="19" r="2.3" fill="#7d8387"/><path d="M15 28q7 6 14 0" fill="none" stroke="#7d8387" stroke-width="2.2" stroke-linecap="round"/></svg>';
 
 // ---- state ----
-let phase = 'title'; // title | premise | arrive | question | reveal | opened | result
 let run = 0;
 let si = 0, mi = 0;
 let results = [];
@@ -365,44 +427,20 @@ function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
 function setPalette(i) { const p = PALETTES[i % PALETTES.length]; stage.style.setProperty('--sky', p[0]); stage.style.setProperty('--band', p[1]); stage.style.setProperty('--ground', p[2]); }
 
-// The title is a lock screen that keeps receiving: these lines show the rules by happening.
-const DEMO = [
-  ['ユイ', 'ハル、起きてる？'],
-  ['ケン', '開いたら既読ついちゃうよ'],
-  ['ユイ', '通知で見えるのは最初の20文字だけだから、その先は想像してね'],
-  ['ケン', RETRACT],
-  ['ユイ', 'え、今なに消したの'],
-  ['ケン', STICKER],
-  ['ユイ', '開かずに、どこまで分かる？'],
-  ['ケン', 'とりあえず通知だけ見て当ててみて'],
-  ['ユイ', '既読つけたら負けね'],
-];
 function showTitle(focus) {
   run++; clearTimers();
   phase = 'title'; setPalette(0);
-  $('clock').textContent = '22:41'; $('st').textContent = '';
-  showSheet(false); show($('titlebox'), true); show($('openbtn'), false); show($('skiphint'), false);
+  $('clock').textContent = '22:41'; $('st').textContent = ''; $('banners').innerHTML = '';
+  showSheet(false); show($('openbtn'), false); show($('skiphint'), false);
   show($('dim'), false); show($('chat'), false); show($('result'), false);
-  const b = $('best');
-  if (hasBest) { b.textContent = 'ベスト　既読なしで ' + best + ' / 6'; show(b, true); } else show(b, false);
-  const box = $('banners'); box.innerHTML = '';
-  let n = 0;
-  const next = () => {
-    const [who, text] = DEMO[n % DEMO.length]; n++;
-    const node = mkBanner('いつもの', who, preview(text));
-    node.classList.add('in');
-    box.insertBefore(node, box.firstChild);
-    // Only whole notifications: the oldest leaves when the screen is full.
-    while (box.childNodes.length > 1 && (box.childNodes.length > 6 || box.scrollHeight > box.clientHeight + 1)) box.removeChild(box.lastChild);
-    later(n < 2 ? 700 : 1700, next);
-  };
-  next();
-  if (focus) focusEl($('titlego'));
+  $('goSub').textContent = hasBest ? 'ベスト\n既読なしで ' + best + ' / 6' : '全6話';
+  poster.sync(true, muted);
+  if (focus) focusEl($('goPlay'));
 }
 function startRound() {
   run++; clearTimers();
   results = []; picks = []; si = 0;
-  show($('titlebox'), false);
+  poster.sync(false, muted);
   show($('result'), false); show($('chat'), false);
   showPremise();
 }
@@ -646,8 +684,7 @@ $('openbtn').addEventListener('click', (e) => { e.stopPropagation(); ensureAudio
 $('nextbtn').addEventListener('click', (e) => { e.stopPropagation(); nextStep(); });
 stage.addEventListener('pointerdown', () => ensureAudio());
 stage.addEventListener('click', () => {
-  if (phase === 'title') startRound();
-  else if (phase === 'premise') beginArrive();
+  if (phase === 'premise') beginArrive();
   else if (phase === 'arrive') skipWait();
 });
 window.addEventListener('keydown', (e) => {
@@ -656,9 +693,10 @@ window.addEventListener('keydown', (e) => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(e.code) && !(e.code === 'ArrowUp' || e.code === 'ArrowDown')) e.preventDefault();
   if (e.repeat) return;
   ensureAudio();
+  if (phase === 'title' && poster.key(e)) return;
   if (e.code === 'KeyM') { toggleMute(); return; }
   const go = e.code === 'Space' || e.code === 'Enter';
-  if (phase === 'title' && go) startRound();
+  if (phase === 'title' && go) poster.play();
   else if (phase === 'premise' && go) beginArrive();
   else if (phase === 'arrive' && go) skipWait();
   else if (phase === 'question' && /^(Digit|Numpad)[123]$/.test(e.code)) answer(parseInt(e.code.slice(-1), 10) - 1);
@@ -669,6 +707,12 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('keyup', (e) => { if (e.code === 'Space') e.preventDefault(); });
 document.addEventListener('wheel', (e) => { if (!e.target.closest || !e.target.closest('#msgs')) e.preventDefault(); }, { passive: false });
 
+poster = posterScreen({
+  slug: SLUG,
+  start: () => { ensureAudio(); startRound(); },
+  played: () => lsGet(SLUG + ':best') !== null,
+  sound: toggleMute,
+});
 showTitle();
 </script>
 </body>

@@ -18,27 +18,13 @@
 
   .ph-run { display: inline-block; max-width: 100%; }
 
-  /* title: the phone itself, to try before starting */
-  #title { background: #ecebe6; display: flex; flex-direction: column; z-index: 30; }
-  #thead { flex: none; background: #f7f6f2; border-bottom: 1px solid #d8d5cc; padding: 14px 16px 12px; }
-  #thead h1 { margin: 0; font-size: clamp(22px, 7.2vw, 32px); line-height: 1.25; font-weight: 800; }
-  #thead h1 span { display: inline-block; }
-  #thead p { margin: 6px 0 0; font-size: 14px; line-height: 21px; color: #3e3b36; }
-  #tchat { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px 12px; }
+  /* the try-it keyboard inside 遊び方 */
+  .try { margin-top: 10px; border-radius: 18px; overflow: hidden; background: #ecebe6; color: #22211f; font-weight: 400; }
+  #tchat { padding: 8px 12px 6px; }
   #tchat .from { font-size: 13px; color: #6b665d; margin: 0 0 3px 4px; }
-  #tchat .row { margin-bottom: 8px; }
-  #tchat .hint { text-align: center; font-size: 13px; line-height: 19px; color: #6b665d; margin: 0; }
+  #tchat .row { margin: 0; }
   #tfield { min-height: 44px; }
-  #tbase { flex: none; position: relative; background: #d3d0c7; padding: 12px 24px 10px; display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: clamp(132px, 24vh, 200px); }
-  #tbase > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  #tbase button, #tbase .best { position: relative; }
-  #title .go { min-height: 52px; background: #22211f; color: #f4f1ea; font-size: 19px; font-weight: 700; border-radius: 26px; }
-  #title .go:hover { background: #3a3835; }
-  #title .go2 { min-height: 44px; background: #ecebe6; color: #22211f; border: 1.5px solid #22211f; font-size: 16px; font-weight: 700; border-radius: 22px; }
-  #title .go2:hover { background: #dcd7ca; }
-  #title .best { text-align: center; font-size: 13px; line-height: 18px; color: #3e3b36; }
-  #title .best:empty { display: none; }
-  #title .best span { display: inline-block; margin: 0 .4em; }
+  .hint { margin: 10px 0 0; font-size: 13px; }
 
   /* chat */
   #chat { display: flex; flex-direction: column; }
@@ -116,29 +102,19 @@
   .big { font-size: 40px; font-weight: 300; line-height: 46px; }
   .quote { background: #fff; border-left: 4px solid #c2410c; padding: 8px 10px; font-size: 15px; line-height: 23px; margin: 6px 0 10px; overflow-wrap: anywhere; }
   .learn { font-size: 13px !important; color: #6b665d; }
-  @media (min-height: 720px) {
-    #thead { padding: 30px 20px 22px; }
-    #thead h1 { font-size: clamp(32px, 11vw, 46px); }
-    #thead h1 span { display: block; }
-    #thead p { font-size: 16px; line-height: 26px; margin-top: 12px; }
-    #tchat .bub { font-size: 20px; line-height: 30px; padding: 12px 18px; border-radius: 22px 22px 22px 6px; }
-    #tchat .hint { font-size: 15px; line-height: 23px; margin-top: 10px; }
-  }
   @media (max-height: 660px) {
     #chat { --kh: 108px; }
     #kbd { padding: 6px; gap: 5px; }
-    #thead { padding: 8px 14px; }
-    #thead h1 { font-size: 22px; }
-    #thead p { font-size: 13px; line-height: 19px; margin-top: 3px; }
-    #tbase { min-height: 0; padding: 10px 24px 8px; gap: 6px; }
-    #title .go { min-height: 46px; }
     .cbody { padding-top: 12px; }
     .big { font-size: 32px; line-height: 36px; }
     .cfoot { display: flex; gap: 8px; padding: 8px 14px 10px; }
     .card .btn.sub { margin-top: 0; }
   }
   @media (hover: none) { .chip i { display: none; } }
+:root { --world: #ff6f61; --world-ink: #0f1014; --world-soft: #ffc4bd; }
 </style>
+<link rel="stylesheet" href="poster.css" />
+<link rel="stylesheet" href="title.css" />
 </head>
 <body>
 <div id="live" class="sr" role="log" aria-live="polite" aria-relevant="additions"></div>
@@ -174,37 +150,98 @@
     <div id="nextwrap" class="hide"><button id="next" type="button">次へ</button></div>
   </div>
 
-  <div class="layer" id="title">
-    <div id="thead">
-      <h1><span>予測変換しか</span><span>使えない</span></h1>
-      <p><span class="ph-run">中古で買ったスマホ。</span><span class="ph-run">キーボードが壊れていて、</span><span class="ph-run">使えるのは<b>予測変換</b>だけです。</span></p>
+  <div class="layer hide" id="dim"><div class="card" id="card"></div></div>
+</div>
+<div id="app" data-screen="title">
+  <section class="poster" id="title" aria-label="はじめの画面">
+    <div class="poster-head">
+      <h1>予測変換しか<br />使えない</h1>
+      <p>中古のスマホ。キーボードは壊れている。<br />前の持ち主の打ちぐせで、返事をする。</p>
     </div>
-    <div id="tchat">
-      <div class="from">リョウ</div>
-      <div class="row"><div class="bub">いまどこ？</div></div>
-      <p class="hint"><span class="ph-run">出てくる言葉は、</span><span class="ph-run">前の持ち主の打ちぐせ。</span><br><span class="ph-run">下の言葉を押して、</span><span class="ph-run">ためしに打てます。</span></p>
+    <div class="poster-art" aria-hidden="true">
+      <svg viewBox="0 0 390 326" preserveAspectRatio="xMidYMid meet">
+            <!-- 後ろの手のひら -->
+            <g fill="#f2bd93">
+              <path d="M118 214C84 214 66 238 62 270C58 302 44 330 30 420H120C128 380 142 350 150 318V230Z"/>
+              <path d="M272 214C306 214 324 238 328 270C332 302 346 330 360 420H270C262 380 248 350 240 318V230Z"/>
+            </g>
+            <!-- スマホ -->
+            <g transform="rotate(-3 195 260)">
+              <rect x="100" y="152" width="190" height="330" rx="32" fill="#0f1014"/>
+              <rect x="111" y="164" width="168" height="310" rx="22" fill="#ecebe6"/>
+              <rect x="167" y="155" width="56" height="17" rx="8" fill="#0f1014"/>
+              <path d="M124 196q0-14 16-14h70q16 0 16 14t-16 14h-78l-10 8z" fill="#ffffff"/>
+              <text x="174" y="202" text-anchor="middle" font-family="'Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="800" font-size="15" fill="#0f1014">いまどこ？</text>
+              <rect x="124" y="228" width="142" height="28" rx="14" fill="#ffffff"/>
+              <rect x="138" y="234" width="4" height="16" rx="2" fill="#ff6f61"/>
+              <rect x="111" y="266" width="168" height="80" fill="#cfccc2"/>
+              <g fill="#ffffff">
+                <rect x="118" y="274" width="23" height="24" rx="5"/><rect x="145" y="274" width="23" height="24" rx="5"/><rect x="199" y="274" width="23" height="24" rx="5"/><rect x="226" y="274" width="23" height="24" rx="5"/>
+                <rect x="118" y="303" width="23" height="24" rx="5"/><rect x="172" y="303" width="23" height="24" rx="5"/><rect x="199" y="303" width="23" height="24" rx="5"/><rect x="253" y="303" width="23" height="24" rx="5"/>
+                <rect x="174" y="267" width="23" height="24" rx="5" transform="rotate(24 185 279)"/>
+                <rect x="145" y="306" width="23" height="24" rx="5" transform="rotate(-17 156 318)"/>
+              </g>
+              <!-- ひび -->
+              <g fill="none" stroke="#0f1014" stroke-linejoin="bevel">
+                <path stroke-width="4" d="M279 188L252 214L262 232L232 262L244 282L214 312L222 330"/>
+                <path stroke-width="2.5" d="M252 214L232 206L214 214M262 232L279 248M232 262L196 258L172 270M244 282L268 296"/>
+              </g>
+            </g>
+            <!-- 親指 -->
+            <g fill="none" stroke="#d99a70" stroke-width="40" stroke-linecap="round">
+              <path d="M82 312Q96 282 130 274"/>
+              <path d="M308 312Q294 276 260 264"/>
+            </g>
+            <g fill="none" stroke="#f2bd93" stroke-width="40" stroke-linecap="round">
+              <path d="M82 306Q96 276 130 268"/>
+              <path d="M308 306Q294 270 260 258"/>
+            </g>
+            <g fill="#ffdcc4">
+              <rect x="114" y="258" width="28" height="18" rx="9" transform="rotate(-14 128 267)"/>
+              <rect x="248" y="249" width="28" height="18" rx="9" transform="rotate(20 262 258)"/>
+            </g>
+            <!-- 飛び出す予測変換 -->
+            <g stroke="#ffffff" stroke-width="8" stroke-linecap="round" fill="none">
+              <path d="M120 152L104 134M150 140L142 116M196 138V106M240 138L250 112M268 150L288 134"/>
+            </g>
+            <g transform="translate(82 92) rotate(-17)"><rect x="-67.0" y="-26" width="134" height="62" rx="31" fill="#c94a40"/><rect x="-67.0" y="-33" width="134" height="62" rx="31" fill="#ffffff"/><text y="9" text-anchor="middle" font-family="'Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="900" font-size="31" fill="#0f1014">ごめん</text></g><g transform="translate(318 108) rotate(16)"><rect x="-54.0" y="-26" width="108" height="62" rx="31" fill="#c94a40"/><rect x="-54.0" y="-33" width="108" height="62" rx="31" fill="#ffffff"/><text y="9" text-anchor="middle" font-family="'Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="900" font-size="31" fill="#0f1014">いま</text></g><g transform="translate(208 50) rotate(-4)"><rect x="-88.0" y="-26" width="176" height="62" rx="31" fill="#c94a40"/><rect x="-88.0" y="-33" width="176" height="62" rx="31" fill="#ffffff"/><text y="9" text-anchor="middle" font-family="'Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="900" font-size="31" fill="#0f1014">こむぎが</text></g>
+          </svg>
     </div>
-    <div id="tcompose"><div id="tfield"></div></div>
-    <div id="tbar" role="group" aria-label="予測変換（ためし打ち）">
-      <button class="tchip" type="button" data-i="0"></button>
-      <button class="tchip" type="button" data-i="1"></button>
-      <button class="tchip" type="button" data-i="2"></button>
-      <button id="tmore" type="button" aria-label="ほかの候補を見る">›</button>
-      <button id="tdel" type="button" aria-label="1つ消す">⌫</button>
+    <div class="poster-menu">
+      <button class="poster-btn main" id="start" type="button"><b>はじめる</b><span id="best"></span></button>
+      <button class="poster-btn hide" id="start2" type="button"><b>つづきの5通</b></button>
+      <div class="poster-row">
+        <button class="poster-link" id="goHelp" type="button">遊び方</button>
+        <button class="poster-link" id="sound" type="button">音 入</button>
+      </div>
     </div>
-    <div id="tbase">
-      <svg viewBox="0 0 360 168" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M296 0 L286 30 L304 48 L278 76 L293 92 L266 126 L276 140 L258 168" fill="none" stroke="#5a564e" stroke-width="1.6"/>
-        <path d="M278 76 L326 84 L360 78" fill="none" stroke="#5a564e" stroke-width="1"/>
-        <path d="M266 126 L230 118 L200 132 L120 124" fill="none" stroke="#5a564e" stroke-width=".8"/>
-      </svg>
-      <button class="go" id="start" type="button">はじめる</button>
-      <button class="go2 hide" id="start2" type="button">つづきの5通</button>
-      <div class="best" id="best"></div>
+  </section>
+  <div id="rules" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+    <div class="rules-card">
+      <h2 id="rulesTitle">遊び方</h2>
+      <div class="rules-cols">
+        <div>
+          <p>中古で買ったスマホ。キーボードが壊れていて、使えるのは<b>予測変換</b>だけです。</p>
+          <p class="hint">出てくる言葉は、前の持ち主の打ちぐせ。下の言葉を押して、ためしに打てます。</p>
+        </div>
+        <div class="try">
+          <div id="tchat">
+            <div class="from">リョウ</div>
+            <div class="row"><div class="bub">いまどこ？</div></div>
+          </div>
+          <div id="tcompose"><div id="tfield"></div></div>
+          <div id="tbar" role="group" aria-label="予測変換（ためし打ち）">
+            <button class="tchip" type="button" data-i="0"></button>
+            <button class="tchip" type="button" data-i="1"></button>
+            <button class="tchip" type="button" data-i="2"></button>
+            <button id="tmore" type="button" aria-label="ほかの候補を見る">›</button>
+            <button id="tdel" type="button" aria-label="1つ消す">⌫</button>
+          </div>
+        </div>
+      </div>
+      <button class="rules-go" id="rulesGo" type="button">とじる</button>
     </div>
   </div>
-
-  <div class="layer hide" id="dim"><div class="card" id="card"></div></div>
 </div>
 <script>
 'use strict';
@@ -458,7 +495,8 @@ function say(t) {
   while (live.childNodes.length > 20) live.removeChild(live.firstChild);
 }
 function focusEl(e) { try { if (e) e.focus({ preventScroll: true }); } catch (x) {} }
-function syncInert() { $('chat').inert = !$('title').classList.contains('hide') || !$('dim').classList.contains('hide'); }
+function onTitle() { return $('app').dataset.screen === 'title'; }
+function syncInert() { $('chat').inert = onTitle() || !$('dim').classList.contains('hide'); }
 function sayCands() {
   if (phase !== 'input') return;
   const c = candidates(); const pages = Math.max(1, Math.ceil(c.length / 3));
@@ -526,7 +564,7 @@ function startGame(p) {
   part = p === 2 ? 2 : 1;
   ROUNDS = part === 2 ? ROUNDS_B : ROUNDS_A; FINAL = part === 2 ? FINAL_B : FINAL_A; ENDINGS = part === 2 ? ENDINGS_B : ENDINGS_A;
   run++; round = 0; taps = 0; results = []; weight = {}; sentTexts = []; log = [];
-  $('title').classList.add('hide'); $('dim').classList.add('hide'); syncInert();
+  closeRules(); $('app').dataset.screen = 'play'; $('dim').classList.add('hide'); syncInert();
   startRound();
 }
 function current() { return round < ROUNDS.length ? ROUNDS[round] : FINAL; }
@@ -735,10 +773,10 @@ function picture(n) {
 
 function showTitle(focus) {
   run++; phase = 'title';
-  $('dim').classList.add('hide'); $('title').classList.remove('hide'); syncInert();
+  $('dim').classList.add('hide'); $('app').dataset.screen = 'title'; syncInert(); soundLabel();
   if (focus) focusEl($('start'));
   $('best').textContent = '';
-  if (best >= 0) ['さいこう 伝わった ' + best + ' / 5', '見た結末 ' + seen.length + ' / ' + ALL_ENDINGS].forEach((t) => { const s = document.createElement('span'); s.textContent = t; $('best').appendChild(s); });
+  if (best >= 0) $('best').textContent = 'さいこう 伝わった ' + best + ' / 5\n見た結末 ' + seen.length + ' / ' + ALL_ENDINGS;
   tryWords = []; tryPage = 0; renderTry();
   $('start2').classList.toggle('hide', seenIn(ENDINGS_A) === 0);
   msgs.textContent = ''; words = []; render();
@@ -771,14 +809,34 @@ document.querySelectorAll('.tchip').forEach((b) => b.addEventListener('click', (
 $('tmore').addEventListener('click', () => { ensureAudio(); tryMore(); });
 $('tdel').addEventListener('click', () => { ensureAudio(); tryDel(); if ($('tdel').disabled) focusEl(document.querySelector('.tchip:not([disabled])')); });
 
+// ---- 遊び方: shown once before the first round, and behind its button ----
+let pending = 0;
+function rulesSeen() { return lsGet(SLUG + ':rules') === '1' || best >= 0; }
+function openRules(p) {
+  pending = p || 0;
+  $('rulesGo').textContent = pending ? 'はじめる' : 'とじる';
+  tryWords = []; tryPage = 0; renderTry();
+  $('rules').hidden = false; $('title').inert = true;
+  lsSet(SLUG + ':rules', '1');
+  focusEl($('rulesGo'));
+}
+function closeRules() { const had = $('rules').contains(document.activeElement); $('rules').hidden = true; $('title').inert = false; pending = 0; if (had) focusEl($('goHelp')); }
+function play(p) { if (!rulesSeen()) openRules(p); else startGame(p); }
+function soundLabel() { $('sound').textContent = muted ? '音 切' : '音 入'; $('sound').setAttribute('aria-pressed', String(!muted)); }
+function toggleSound() { muted = !muted; lsSet(SLUG + ':mute', muted ? '1' : '0'); soundLabel(); }
+$('goHelp').addEventListener('click', () => { ensureAudio(); openRules(); });
+$('sound').addEventListener('click', () => { ensureAudio(); toggleSound(); });
+$('rulesGo').addEventListener('click', () => { ensureAudio(); const p = pending; closeRules(); if (p) startGame(p); });
+$('rules').addEventListener('click', (e) => { if (e.target === $('rules')) closeRules(); });
+
 // ---- input ----
 document.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => { ensureAudio(); pick(parseInt(b.dataset.i, 10)); }));
 $('more').addEventListener('click', () => { ensureAudio(); morePage(); });
 $('del').addEventListener('click', () => { ensureAudio(); del(); });
 $('send').addEventListener('click', () => { ensureAudio(); send(); });
 $('next').addEventListener('click', () => { ensureAudio(); nextRound(); });
-$('start').addEventListener('click', () => { ensureAudio(); startGame(1); });
-$('start2').addEventListener('click', () => { ensureAudio(); startGame(2); });
+$('start').addEventListener('click', () => { ensureAudio(); play(1); });
+$('start2').addEventListener('click', () => { ensureAudio(); play(2); });
 $('kbd').addEventListener('pointerdown', () => { if (phase === 'input') shakeKbd(); });
 window.addEventListener('keydown', (e) => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Backspace'].includes(e.code)) e.preventDefault();
@@ -786,13 +844,17 @@ window.addEventListener('keydown', (e) => {
   if (e.repeat) return;
   ensureAudio();
   const go = e.code === 'Space' || e.code === 'Enter';
-  if (e.code === 'KeyM') { muted = !muted; lsSet(SLUG + ':mute', muted ? '1' : '0'); return; }
+  if (e.code === 'KeyM') { toggleSound(); return; }
   if (phase === 'title') {
     const m = /^(?:Digit|Numpad)([123])$/.exec(e.code);
-    if (go) { e.preventDefault(); startGame(1); }
-    else if (m) tryPick(parseInt(m[1], 10) - 1);
-    else if (e.code === 'ArrowRight' || e.code === 'Digit0' || e.code === 'Numpad0') tryMore();
-    else if (e.code === 'Backspace') tryDel();
+    if (!$('rules').hidden) {
+      if (e.code === 'Escape') closeRules();
+      else if (go) { e.preventDefault(); $('rulesGo').click(); }
+      else if (m) tryPick(parseInt(m[1], 10) - 1);
+      else if (e.code === 'ArrowRight' || e.code === 'Digit0' || e.code === 'Numpad0') tryMore();
+      else if (e.code === 'Backspace') tryDel();
+    }
+    else if (go) { e.preventDefault(); play(1); }
   }
   else if (phase === 'input') {
     const m = /^(?:Digit|Numpad)([123])$/.exec(e.code);

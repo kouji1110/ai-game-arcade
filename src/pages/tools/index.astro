@@ -16,6 +16,7 @@ const uses: Record<string, string> = {
   nenga: 'もらった人がさがして遊べる、2027年の年賀状を作る',
   otoshidama: '用意するお札の枚数と、この先のお年玉の合計が分かる',
   kagu: '買う前に、玄関や曲がり角を通るかを、動く絵で確かめる',
+  tegami: 'トークで言いにくいひとことを、さがさないと読めない手紙にして送る',
   futon: '帰省の前に、布団が何枚しけるか、夜中にだれをまたぐかを確かめる',
 };
 ---
@@ -99,6 +100,15 @@ const uses: Record<string, string> = {
                       <path class="l" d="M46 13v62M46 35h15M46 55h15" />
                     </g>
                     <text x="112" y="44">入る</text>
+                  </svg>
+                )}
+                {tool.slug === 'tegami' && (
+                  <svg class="demo-tegami" viewBox="0 0 160 100">
+                    <rect class="sheet" x="8" y="2" width="144" height="96" rx="8" />
+                    <rect class="mark" x="128" y="7" width="18" height="69" rx="4" />
+                    {['わたしです。心配だ', 'からです。もったい', 'ないです。運動です', '。くせです。水はき', 'らいです。じゃ口の'].map((row, y) =>
+                      [...row].map((ch, x) => <text class={x === 8 && y < 4 ? 'on' : ''} x={21 + x * 14.5} y={20 + y * 17}>{ch}</text>),
+                    )}
                   </svg>
                 )}
                 {tool.slug === 'futon' && (
@@ -215,6 +225,26 @@ const uses: Record<string, string> = {
     font-family: var(--display);
     font-size: 22px;
     font-weight: 800;
+  }
+  .demo-tegami {
+    width: 100%;
+    max-width: 320px;
+  }
+  .demo-tegami .sheet {
+    fill: #ffffff;
+  }
+  .demo-tegami .mark {
+    fill: var(--hi);
+  }
+  .demo-tegami text {
+    fill: #0f1014;
+    font-family: var(--mincho);
+    font-size: 11px;
+    text-anchor: middle;
+  }
+  .demo-tegami .on {
+    font-size: 14px;
+    font-weight: 700;
   }
   .demo-futon {
     width: 100%;

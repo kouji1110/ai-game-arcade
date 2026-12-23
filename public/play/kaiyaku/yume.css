@@ -69,15 +69,7 @@
 .yume.asa .y-faint { color: #95804a; }
 .yume.asa .y-clock { font-size: 96px; font-weight: 800; line-height: 1; margin: 12px 0 8px; }
 
-/* bill on the title, dreams on the result */
-.bill { background: var(--card); border-radius: 24px; padding: 12px 26px; margin: 0 0 20px; }
-.bill .li { padding: 20px 0; border-bottom: 2px solid var(--line); }
-.bill .li:last-child { border: 0; }
-.bill .nm { display: flex; justify-content: space-between; align-items: baseline; font-size: 27px; font-weight: 800; }
-.bill .nm span:last-child { font-variant-numeric: tabular-nums; }
-.bill p { margin: 4px 0 14px; font-size: 20px; line-height: 1.55; color: var(--ink-mid); word-break: auto-phrase; overflow-wrap: anywhere; }
-.bill .go { margin: 0; border-radius: 40px; padding: 18px; }
-.bill .rec { margin: 12px 0 0; }
+/* dreams on the result */
 .dreams { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 22px; }
 .dreams > div { background: #1d2340; color: #fff; border-radius: 18px; overflow: hidden; }
 .dreams svg { display: block; width: 100%; height: auto; }
