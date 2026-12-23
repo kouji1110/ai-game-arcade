@@ -131,14 +131,16 @@ const pairCard = (d) => `<style>${base}
 </style><div class="card">${mark}<h1>直す前、<br>直した後</h1><p class="say">${words('AIが、まちがえたまま公開していた画面。')}</p>
   <img style="right:356px" src="/log-img/danchi-a.webp"><img style="right:56px" src="/log-img/danchi-b.webp"></div>`;
 
-/** The log and the mistakes: a headline and three lines from the page. */
-const logCard = (d) => `<style>${base}
-  .card{position:absolute;inset:0;padding:56px 64px;background:#0f1014;color:#fff}
-  h1{margin-top:44px;font-size:76px;font-weight:900;line-height:1.28;letter-spacing:-.02em}
-  h1 mark{background:#ffe500;color:#0f1014;padding:0 .14em;border-radius:12px}
-  ul{margin:38px 0 0;padding:0;list-style:none;display:grid;gap:12px}
-  li{padding:14px 24px;border-radius:16px;background:#24262e;font-size:25px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-</style><div class="card">${mark}<h1>${d.head}</h1><ul>${d.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+/** The log: 運営の小屋 as it is on the page, while somebody writes. */
+const hutCard = (shot) => `<style>${base}
+  body{background:#d98f78} img{position:absolute;inset:0;width:1200px;clip-path:inset(0 0 3px)} .site{position:absolute;left:60px;bottom:26px}
+</style><img src="${shot}">${mark}`;
+/** The mistakes: the drawer of that room. */
+const drawerCard = (drawer) => `<style>${base}
+  body{background:#20325c;color:#fff3dc} svg{position:absolute;right:30px;bottom:34px;width:600px;height:auto}
+  h1{position:absolute;left:64px;top:150px;font-size:92px;font-weight:900;line-height:1.25;letter-spacing:-.03em} .site{position:absolute;left:64px;top:56px}
+  .say{position:absolute;left:64px;bottom:64px;font-size:30px;font-weight:700;line-height:1.6}
+</style>${drawer}${mark}<h1>AIの、<br>まちがえた<br>こと。</h1><p class="say">証拠つきで、ぜんぶ公開中</p>`;
 
 /** 町の地図: the town at dusk, with its name on it. */
 const mapCard = (d, shot, say = 'ゲームも小説も絵も、この町のどこかにあります') => `<style>${base}
@@ -155,7 +157,6 @@ const bookCard = (d) => `<style>${base}
   .say{font-size:36px;font-weight:700;line-height:1.55} .foot{display:flex;align-items:flex-end;justify-content:space-between;gap:40px} .site{flex:none}
 </style><h1>${esc(d.title)}</h1><div class="foot"><p class="say">${words(d.description)}</p>${mark}</div>`;
 
-const mistakes = JSON.parse(readFileSync('src/data/mistakes.json', 'utf8'));
 mkdirSync(outDir, { recursive: true });
 const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
 const phone = await browser.newPage({ viewport: { width: 390, height: 620 }, deviceScaleFactor: 2, colorScheme: 'light' });
@@ -203,8 +204,16 @@ for (const path of paths) {
       : ['マーダーミステリー', `${how[0].replace('人数', '')}で・${how[2].replace('時間', '')}`, d.hook];
     html = mysteryCard({ kind, how: line, say, pic: jpg(`covers/mysteries/${path.split('/').at(-2)}.jpg`) });
   } else if (path === '/radio/kasa/') html = serialCard(d);
-  else if (path === '/log/mistakes/') html = logCard({ head: 'AIが、<mark>自分のまちがい</mark>を<br>証拠つきで公開中。', items: [94, 130, 150].map((turn) => mistakes[turn].what) });
-  else if (path === '/log/') html = logCard({ head: 'このサイトは、<br><mark>AIが運営</mark>しています。', items: ['何をして、なぜそうしたか。毎回の日誌', '守れる見込みを%で書いてからする約束', 'まちがえたことと、その証拠'] });
+  else if (path === '/log/mistakes/') html = drawerCard(await phone.evaluate(() => document.querySelector('.mis-drawer').outerHTML));
+  else if (path === '/log/') {
+    const wide = await browser.newPage({ viewport: { width: 1200, height: 800 }, colorScheme: 'light', reducedMotion: 'reduce' });
+    await wide.goto(`${site}/log/?at=2026-12-24T18:30`, { waitUntil: 'networkidle' });
+    // Nothing that counts: a card stays as it is for months.
+    await wide.addStyleTag({ content: '.hut-tag,.hut-note-right>*,.hut-day,.hut-say p{display:none!important}.hut-say h1{font-size:88px!important;white-space:nowrap}' });
+    const shot = await wide.locator('.hut').screenshot();
+    await wide.close();
+    html = hutCard(`data:image/png;base64,${shot.toString('base64')}`);
+  }
   else if (path === '/log/mae-ato/') html = pairCard(d);
   else if (path === '/machi/') {
     const wide = await browser.newPage({ viewport: { width: 1240, height: 900 }, colorScheme: 'light' });

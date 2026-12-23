@@ -1,0 +1,427 @@
+/* ---------- 運営の小屋の中 (/log/): HutRoom.astro ----------
+   The room is as wide as the screen and measured in its own units: --u is one of them. A thing says where it
+   stands (--x, --y) and how wide it is (--w). Three rooms: upright on phones, squarer on tablets, wide on computers. */
+
+.hut {
+  --wall: #20325c;
+  --paper: #fff3dc;
+  --pencil: #1d1c2a;
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  background: var(--wall);
+  color: var(--paper);
+  overflow: clip;
+}
+
+.hut-in {
+  position: relative;
+  max-width: 1440px;
+  margin: 0 auto;
+  container-type: inline-size;
+}
+
+.hut-say h1 {
+  margin: 0 0 10px;
+  font-size: clamp(2.25rem, 4.4vw, 3.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.hut-say p {
+  margin: 0;
+  max-width: 27em;
+  line-height: 1.75;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.hut-room {
+  --u: calc(100cqw / 1440);
+  --floor: 634;
+  position: relative;
+  height: calc(748 * var(--u));
+}
+
+.hut-floor {
+  position: absolute;
+  inset: calc(var(--floor) * var(--u)) -50vw 0;
+  background: #d98f78;
+}
+
+.hut-things {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:is(.hut-thing, .hut-lamp, .hut-pencil, .hut-kame, .hut-desk, .hut-light) {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+}
+
+.hut-room svg {
+  height: auto;
+  overflow: visible;
+}
+
+/* What is no door lets the finger through to the one behind it. */
+:is(.hut-lamp, .hut-pencil, .hut-kame, .hut-desk, .hut-light) {
+  pointer-events: none;
+}
+
+.hut-light {
+  height: calc(var(--h) * var(--u));
+  background: #2d4579;
+  clip-path: polygon(16% 0, 25% 3%, 100% 100%, 0 100%);
+}
+
+.hut-room .hut-desk {
+  height: calc(var(--h) * var(--u));
+}
+
+/* ---------- a thing is a link: its picture and its name on a strip of paper ---------- */
+
+.hut-thing {
+  display: grid;
+  grid-template-columns: 100%;
+  justify-items: center;
+  gap: 6px;
+  color: var(--pencil);
+  text-decoration: none;
+}
+
+.hut-thing > svg {
+  display: block;
+  width: 100%;
+  transition: transform 0.25s var(--ease);
+}
+
+.hut-tag {
+  position: relative;
+  padding: 3px 9px;
+  background: var(--paper);
+  clip-path: polygon(0 4%, 100% 0, 99% 97%, 1% 100%);
+  font-family: var(--display);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: center;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.hut-thing:hover .hut-tag,
+.hut-thing:focus-visible .hut-tag {
+  background: var(--hi);
+}
+
+.hut-thing:hover > svg {
+  transform: translateY(-4px) rotate(-0.8deg);
+}
+
+.hut-thing:focus-visible {
+  outline: 3px solid var(--hi);
+  outline-offset: 4px;
+}
+
+/* The newest notebook, open on the desk: handwriting on the left page, what was done on the right one. */
+.hut-note {
+  grid-template-columns: 27% 1fr;
+  gap: 0;
+}
+
+.hut-note-left,
+.hut-note-right {
+  justify-self: stretch;
+  min-height: calc(var(--w) * 0.56 * var(--u));
+}
+
+.hut-note-left {
+  background: #f6e4c0;
+  clip-path: polygon(4% 2%, 100% 0, 100% 100%, 0 98%);
+}
+
+.hut-note-left svg {
+  width: 100%;
+}
+
+.hut-note-right {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  padding: 10px 12px;
+  background: var(--paper);
+  clip-path: polygon(0 0, 98.5% 2%, 100% 98%, 0 100%);
+}
+
+.hut-note-no {
+  font-family: var(--display);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.hut-note-no b {
+  margin: 0 1px;
+  font-size: var(--fs-xl);
+}
+
+.hut-note-no small {
+  margin-left: 4px;
+  font-size: var(--fs-2xs);
+}
+
+.hut-note-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.55;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.hut-note .hut-tag {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+}
+
+/* The drawers have their names on their fronts. */
+.hut-drawer .hut-tag {
+  position: absolute;
+  top: 56%;
+}
+
+.hut-photos {
+  align-content: center;
+  height: calc(var(--h) * var(--u));
+  min-height: 44px;
+}
+
+/* ---------- where things stand, on a computer ---------- */
+
+.hut-say {
+  position: absolute;
+  z-index: 1;
+  top: calc(56 * 100cqw / 1440);
+  left: calc(72 * 100cqw / 1440);
+  width: calc(400 * 100cqw / 1440);
+}
+
+.hut-shelf { --x: 72; --y: 350; --w: 384; }
+.hut-window { --x: 530; --y: 48; --w: 286; }
+.hut-clock { --x: 868; --y: 46; --w: 104; }
+.hut-day { --x: 876; --y: 206; --w: 88; }
+.hut-slips { --x: 1030; --y: 52; --w: 346; }
+.hut-town { --x: 1062; --y: 330; --w: 132; }
+.hut-letters { --x: 1224; --y: 330; --w: 138; }
+.hut-light { --x: 484; --y: 374; --w: 560; --h: 300; }
+.hut-desk { --x: 494; --y: 440; --w: 540; --h: 284; }
+.hut-lamp { --x: 508; --y: 322; --w: 108; }
+.hut-coat { --x: 566; --y: 412; --w: 224; }
+.hut-note { --x: 768; --y: 408; --w: 244; }
+.hut-pencil { --x: 806; --y: 436; --w: 40; }
+.hut-drawer { --x: 1072; --y: 490; --w: 288; }
+.hut-photos { --x: 1100; --y: 680; --w: 232; --h: 50; }
+.hut-kame { --x: 440; --y: 676; --w: 64; }
+
+/* ---------- at work, and between (the coat itself: hut-coat.css) ---------- */
+
+.hut-room :is(.hut-pencil, .hut-kame) {
+  display: none;
+}
+
+.hut[data-state='work'] .hut-pencil,
+.hut-room .hut-kame.is-here {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hut[data-state='work'] .hut-pencil {
+    animation: hut-write 2.4s linear infinite;
+  }
+
+  .hut-loose {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+    animation: hut-sway 4s ease-in-out var(--d) infinite;
+  }
+}
+
+@keyframes hut-write {
+  0% { transform: translate(0, 0); }
+  12% { transform: translate(6%, -9%); }
+  24% { transform: translate(18%, 0); }
+  36% { transform: translate(26%, -9%); }
+  48% { transform: translate(38%, 0); }
+  60% { transform: translate(46%, -9%); }
+  78%, 100% { transform: translate(0, 0); }
+}
+
+@keyframes hut-sway {
+  0%, 100% { transform: rotate(-3.5deg); }
+  50% { transform: rotate(4deg); }
+}
+
+/* ---------- the upright room ---------- */
+
+@media (max-width: 1059px) {
+  .hut-room {
+    --u: calc(100cqw / 820);
+    --floor: 640;
+    height: calc(744 * var(--u));
+  }
+
+  .hut-say {
+    top: calc(28 * 100cqw / 820);
+    left: 24px;
+    width: calc(340 * 100cqw / 820);
+  }
+
+  .hut-tag {
+    font-size: var(--fs-xs);
+  }
+
+  .hut-tag-pre {
+    display: block;
+  }
+
+  .hut-shelf { --x: 24; --y: 250; --w: 340; }
+  .hut-window { --x: 400; --y: 28; --w: 188; }
+  .hut-clock { --x: 606; --y: 26; --w: 74; }
+  .hut-day { --x: 716; --y: 28; --w: 64; }
+  .hut-slips { --x: 408; --y: 212; --w: 388; }
+  .hut-light { --x: 106; --y: 470; --w: 480; --h: 200; }
+  .hut-desk { --x: 104; --y: 520; --w: 480; --h: 206; }
+  .hut-lamp { --x: 116; --y: 446; --w: 72; }
+  .hut-coat { --x: 152; --y: 492; --w: 184; }
+  .hut-note { --x: 336; --y: 496; --w: 232; }
+  .hut-pencil { --x: 366; --y: 522; --w: 34; }
+  .hut-drawer { --x: 604; --y: 512; --w: 200; }
+  .hut-photos { --x: 622; --y: 650; --w: 164; --h: 40; }
+  .hut-letters { --x: 20; --y: 604; --w: 96; }
+  .hut-kame { --x: 480; --y: 690; --w: 52; }
+
+  .hut-shelf {
+    justify-items: start;
+  }
+
+  .hut-town {
+    display: none;
+  }
+}
+
+@media (max-width: 699px) {
+  .hut-say {
+    position: static;
+    width: auto;
+    padding: 22px 16px 0;
+  }
+
+  .hut-say span {
+    display: none;
+  }
+
+  .hut-room {
+    --u: calc(100cqw / 390);
+    --floor: 482;
+    height: calc(650 * var(--u));
+  }
+
+  .hut-clock { --x: 22; --y: 18; --w: 78; }
+  .hut-window { --x: 118; --y: 18; --w: 160; }
+  .hut-day { --x: 298; --y: 18; --w: 66; }
+  .hut-shelf { --x: 14; --y: 172; --w: 196; }
+  .hut-slips { --x: 224; --y: 174; --w: 154; }
+  .hut-light { --x: 2; --y: 330; --w: 380; --h: 160; }
+  .hut-desk { --x: 6; --y: 374; --w: 378; --h: 160; }
+  .hut-lamp { --x: 4; --y: 306; --w: 64; }
+  .hut-coat { --x: 22; --y: 344; --w: 146; }
+  .hut-note { --x: 162; --y: 338; --w: 214; }
+  .hut-pencil { --x: 178; --y: 364; --w: 28; }
+  .hut-letters { --x: 18; --y: 526; --w: 104; }
+  .hut-drawer { --x: 194; --y: 494; --w: 180; }
+  .hut-photos { --x: 206; --y: 604; --w: 156; --h: 44; }
+  .hut-kame { --x: 138; --y: 606; --w: 46; }
+
+  .hut-note-right {
+    padding: 8px 10px;
+  }
+
+  .hut-note-text {
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+
+  /* Large letters take the whole notebook. */
+  html[data-text='large'] .hut-note {
+    grid-template-columns: 1fr;
+  }
+
+  html[data-text='large'] :is(.hut-note-left, .hut-note small) {
+    display: none;
+  }
+
+  html[data-text='large'] .hut-note-text {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    word-break: normal;
+  }
+
+  html[data-text='large'] .hut-room {
+    height: calc(672 * var(--u));
+  }
+
+  html[data-text='large'] .hut-day { --x: 288; }
+  html[data-text='large'] .hut-drawer { --y: 516; }
+  html[data-text='large'] .hut-photos { --y: 626; }
+}
+
+/* ---------- the window: the hour and the weather of the town ---------- */
+
+.hut-sky { fill: #8fbcd6; }
+.hut-sun { fill: #fff3dc; }
+.hut-cloud { fill: #dfe6ea; }
+.hut-hill { fill: #6d9a7d; }
+.hut-house { fill: #cf6a4c; }
+.hut-lit { fill: #20325c; }
+.hut-river { fill: #5c97bd; }
+.hut-fog { fill: #dfe6ea; opacity: 0.82; }
+.hut-stars { fill: none; stroke: #fff3dc; stroke-width: 3; stroke-linecap: round; }
+.hut-rain { fill: none; stroke: #e6f1f7; stroke-width: 2.5; }
+.hut-snow { fill: none; stroke: #ffffff; stroke-width: 6; stroke-linecap: round; }
+
+.hut-stars,
+.hut-cloud,
+.hut-rain,
+.hut-snow,
+.hut-fog,
+.hut:is([data-sky='rain'], [data-sky='snow'], [data-sky='fog'], [data-sky='cloud']) :is(.hut-sun, .hut-stars) {
+  display: none;
+}
+
+.hut[data-time='night'] .hut-stars,
+.hut:is([data-sky='cloud'], [data-sky='wind'], [data-sky='rain'], [data-sky='snow']) .hut-cloud,
+.hut[data-sky='rain'] .hut-rain,
+.hut[data-sky='snow'] .hut-snow,
+.hut[data-sky='fog'] .hut-fog {
+  display: block;
+}
+
+.hut:is([data-sky='rain'], [data-sky='snow'], [data-sky='fog']) .hut-sky { fill: #a9bac4; }
+
+.hut[data-time='morning'] .hut-sky { fill: #f0b48f; }
+.hut[data-time='evening'] .hut-sky { fill: #e58a5c; }
+.hut:is([data-time='evening'], [data-time='night']) .hut-lit { fill: #ffe500; }
+
+.hut[data-time='night'] .hut-sky { fill: #101a38; }
+.hut[data-time='night'] .hut-hill { fill: #1d3350; }
+.hut[data-time='night'] .hut-house { fill: #39406b; }
+.hut[data-time='night'] .hut-river { fill: #1b2f5d; }
+.hut[data-time='night'] :is(.hut-cloud, .hut-fog) { fill: #4a5478; }

@@ -37,31 +37,28 @@
   color: var(--on-hi);
 }
 
-.ai-stats {
-  display: grid;
-  grid-template-columns: repeat(4, auto);
-  justify-content: start;
-  gap: 16px 36px;
-  margin: 0 0 28px;
+/* A corner of 運営の小屋 (/log/): the shelf, the desk, the coat. */
+.ai-corner {
+  display: block;
+  margin: 0 0 14px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
 }
 
-.ai-stats dt {
-  font-size: var(--fs-xs);
-  font-weight: 700;
+.ai-corner svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ai-corner:focus-visible {
+  outline: 3px solid var(--hi);
+  outline-offset: 4px;
+}
+
+.ai-count {
+  margin: 0 0 24px;
   color: var(--muted);
-}
-
-.ai-stats dd {
-  margin: 0;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.ai-stats b {
-  margin: 0 2px;
-  font-size: clamp(1.75rem, 2.6vw, 2.25rem);
-  line-height: 1.1;
 }
 
 .ai-links {
@@ -306,11 +303,6 @@
   html[data-text='large'] .ai h2 .nw {
     display: inline;
     white-space: normal;
-  }
-
-  html[data-text='large'] .ai-stats {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
   }
 }
 
