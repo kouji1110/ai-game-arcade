@@ -3,6 +3,8 @@
  * あくびは、うつる。うつるのは、そのとき「ねむそう」にしている、となり（上下左右）の人だけ。
  * ねむけは波になって団地を通りすぎ、1時間ごとに、同じ波がまた来る。屋上の時計の長い針が、その目もりになる。
  * だからどの夜にも、1回のあくびで団地がまるごとねむる「窓と時刻」が、かならずある（つくるときに、そう決めている）。
+ * 起きている人の窓や、ねた人の窓をたたくと、目がさめる。その人は、つぎの波が来ても、ねむくならない。
+ * だから、かたっぱしから押す人には朝が来て、見て待つ人だけが寝かせられる。
  */
 export const DT = 1 / 30;
 export const HOUR = 8; // 団地の1時間は、8秒
@@ -12,6 +14,7 @@ export const PASS = 0.6; // あくびをはじめてから、となりに届く�
 export const LINGER = 0.45; // 届いてから、消えるまで。このあいだにねむくなれば、うつる
 export const YAWN = 1.15; // あくびの長さ。終わると、明かりが消える
 const KIDS_DOZE = 0.4; // こども向けは、そのぶん長くねむい
+const LATE = 0.18; // だいだいが消えたすぐあとに押した指は、まだ間に合う
 const NAP = HOUR; // 赤ちゃんは、寝て1時間で泣く
 const CRY = 1.4;
 
@@ -176,18 +179,28 @@ export function open(night, { kids = false, turn = false } = {}) {
     cols: turn ? night.rows : night.cols,
     rows: turn ? night.cols : night.rows,
     t: 0,
-    rooms: list.map((q) => ({ ...q, state: q.home > 0 && !kids ? 'away' : 'up', t0: 0, held: false, slept: -1, cry: false })),
+    rooms: list.map((q) => ({ ...q, state: q.home > 0 && !kids ? 'away' : 'up', t0: 0, held: false, slept: -1, cry: false, alert: -1 })),
     puffs: [], // 部屋から部屋へ、うつりに行くあくび { i, by, at, end, root }
     yawns: [], // 押した記録 { t, i, n, last }
+    knocks: 0, // 起きている人や、ねた人を、たたいて起こした回数
     order: [], // 眠った順 { i, by, t, root }
     events: [],
     over: false,
     won: false,
   };
 }
+/** はじめての人のための、3部屋だけの夜。端から順にねむくなる。早く押すと、となりはまだ起きている。 */
+export function first() {
+  const who = ['jii', 'kodomo', 'baa'];
+  const from = [1, 3.4, 4.4];
+  const doze = [5.7, 3.5, 3.1];
+  const g = open({ cols: 3, rows: 1, seed: 1 });
+  g.rooms = g.rooms.map((q, i) => ({ ...q, who: who[i], from: from[i], doze: doze[i], home: 0, link: -1, state: 'up', look: [40, 77, 12][i] }));
+  return Object.assign(g, { tiny: true, tries: 0, rest: 0, start: 0, at: 4 });
+}
 export const isDozy = (g, i) => {
   const q = g.rooms[i];
-  if (q.state !== 'up') return false;
+  if (q.state !== 'up' || g.t < q.alert) return false;
   return g.kids ? kidsDozy(q, g.t) : drowsy(q, g.t);
 };
 /** こども向けは、ねむそうな時間が長い。 */
@@ -196,6 +209,7 @@ const kidsDozy = (q, t) => q.who === 'neko' || phase(q, t) < q.doze + KIDS_DOZE;
 export function drowse(g, i) {
   const q = g.rooms[i];
   if (q.who === 'neko') return { dozy: true, left: 1, near: 1 };
+  if (g.t < q.alert) return { dozy: false, left: 0, near: 0, alert: true };
   const p = phase(q, g.t);
   const doze = g.kids ? q.doze + KIDS_DOZE : q.doze;
   return p < doze ? { dozy: true, left: 1 - p / doze, near: 1 } : { dozy: false, left: 0, near: (p - doze) / (HOUR - doze) };
@@ -217,18 +231,30 @@ function yawn(g, i, by, root) {
     if (s === 'up' || s === 'away') g.puffs.push({ i: j, by: i, from: g.t, at: g.t + PASS, end: g.t + PASS + (g.kids ? 0.5 : LINGER), root, phone: j === q.link });
   }
 }
-/** 窓を押す。ねむそうな人だけが、あくびをはじめる。 */
+/** 目がさめた。つぎの波が通りすぎるまで、ねむくならない。 */
+function startle(g, q) {
+  q.alert = g.t + HOUR - phase(q, g.t) + q.doze;
+  g.knocks++;
+}
+/** 窓を押す。ねむそうな人だけが、あくびをはじめる。ほかの人は、たたかれて目がさめる。 */
 export function press(g, i) {
   const q = g.rooms[i];
   if (g.over || !q) return null;
-  if (q.state === 'up' && (g.kids || isDozy(g, i))) {
+  const late = q.state === 'up' && g.t >= q.alert && phase(q, g.t) < q.doze + LATE;
+  if (q.state === 'up' && (g.kids || isDozy(g, i) || late)) {
     const root = { t: g.t, i, n: 0, last: g.t, k: g.yawns.length };
     g.yawns.push(root);
     q.held = true; // 自分から出たあくびは、がまんできない
     yawn(g, i, -1, root);
     return 'yawn';
   }
-  g.events.push({ k: q.state === 'up' ? 'no' : q.state === 'away' ? 'empty' : 'sh', i });
+  if (!g.kids && q.state === 'sleep' && q.who !== 'neko') {
+    startle(g, q);
+    rouse(g, i, 'knock');
+  } else {
+    if (q.state === 'up') startle(g, q);
+    g.events.push({ k: q.state === 'up' ? 'no' : q.state === 'away' ? 'empty' : 'sh', i });
+  }
   return null;
 }
 function rouse(g, i, why) {
@@ -282,7 +308,18 @@ export function step(g, dt = DT) {
   }
   g.puffs = g.puffs.filter((p) => !p.done);
   if (g.rooms.every((q) => q.state === 'sleep')) finish(g, true);
+  else if (g.tiny) retry(g, dt);
   else if (!g.kids && g.t >= DAWN) finish(g, false);
+}
+/** 3部屋の夜は、1回で全部ねむるまで、みんなが起きてやり直しになる。朝は来ない。 */
+function retry(g, dt) {
+  const quiet = !g.puffs.length && !g.rooms.some((q) => q.state === 'yawn') && g.rooms.some((q) => q.state === 'sleep');
+  g.rest = quiet ? g.rest + dt : 0;
+  if (g.rest < 0.9) return;
+  g.rest = 0;
+  g.tries++;
+  g.yawns = [];
+  for (const q of g.rooms) if (q.state === 'sleep') rouse(g, q.i, 'again');
 }
 function finish(g, won) {
   g.over = true;
@@ -330,30 +367,10 @@ export const dayOf = (i) => `${i >= 7 ? `${Math.floor(i / 7) + 1}週めの` : ''
 /** 部屋の番号。いちばん下が1階。 */
 export const roomNo = (g, i) => `${g.rows - Math.floor(i / g.cols)}0${(i % g.cols) + 1}`;
 
-/** その人の寝かせ方。いちばん目立つものを1つ。 */
-export function habit(g) {
-  const { yawns, order, cols, rows } = g;
-  if (!yawns.length) return null;
-  const n = yawns.length;
-  const first = yawns[0];
-  const c = first.i % cols;
-  const r = Math.floor(first.i / cols);
-  const edge = c === 0 || c === cols - 1;
-  const top = Math.max(...yawns.map((y) => y.n));
-  const ones = yawns.filter((y) => y.n === 1).length;
-  const phone = order.some((o) => o.by >= 0 && g.rooms[o.i].link === o.by && !beside(o.i, cols, rows).includes(o.by));
-  const list = [
-    [n === 1 && g.won, 'ひとあくびの人', `${clockOf(first.t)}、${roomNo(g, first.i)}号室から、ぜんぶ`],
-    [n >= 4 && ones >= n * 0.6, 'ひとりずつ寝かせる人', `1人だけで終わったあくびが、${ones}回`],
-    [first.t >= HOUR, '1時間、見てから動く人', `最初のあくびは、${clockOf(first.t)}`],
-    [first.t < 2.2 && n >= 3, 'すぐ、押す人', `最初のあくびは、${clockOf(first.t)}`],
-    [phone, '電話で寝かせる人', 'あくびが、電話の線を通った'],
-    [top >= g.rooms.length * 0.7, '大きな波に乗る人', `いちばん長くうつったのは、${top}人`],
-    [r === rows - 1, '下の階から寝かせる人', `最初は、${roomNo(g, first.i)}号室`],
-    [r === 0, '上の階から寝かせる人', `最初は、${roomNo(g, first.i)}号室`],
-    [edge, 'はしから寝かせる人', `最初は、${roomNo(g, first.i)}号室`],
-    [true, 'まんなかから寝かせる人', `最初は、${roomNo(g, first.i)}号室`],
-  ];
-  const [, name, why] = list.find(([ok]) => ok);
-  return { name, why, top };
+/**
+ * その夜の糸。あくび1回が1本で、うつった人の数だけ結び目ができる。1回で全部ねむると、とぎれない1本になる。
+ * { at: '21:45', room: '203', n: 9, t }。赤ちゃんに起こされてほどけた分も、そのまま残る
+ */
+export function threads(g) {
+  return g.yawns.map((y) => ({ at: clockOf(y.t), room: roomNo(g, y.i), n: y.n }));
 }
