@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import { DAILY_GAMES } from '../lib/daily';
 import { cardTags, tagLabel } from '../lib/games';
 import { gamePath, joinBase } from '../lib/paths';
+import { titleParts } from '../lib/title-parts';
 import RecordBadge from './RecordBadge.astro';
 
 /**
@@ -49,8 +50,7 @@ const open = (columns: number) => columns - (places % columns);
               </span>
             </span>
             <span class="pw-text">
-              {/* A long title turns at its comma, not inside a word. */}
-              <strong>{title.split(/(?<=、)/).map((part) => <span class="nw">{part}</span>)}</strong>
+              <strong>{titleParts(title).map((part) => <span class="nw">{part}</span>)}</strong>
               {players && !row && <b class="pw-players">{players[0]}〜{players[1]}人で</b>}
               <span class="pw-note">
                 {row?.[game.id] ??

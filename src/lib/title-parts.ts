@@ -1,0 +1,20 @@
+/**
+ * Where a title may turn when it stands under a small picture. Not every browser breaks Japanese between
+ * phrases (Safari does not), so longer titles say it here; the others turn after their commas only.
+ */
+const TURNS: readonly string[] = [
+  'このページを|閉じないで|ください',
+  'たぬきが|通ると、|たがぬける',
+  '切った人は、|さいごに取る',
+  '解約ボタンは|どこですか',
+  '予測変換しか|使えない',
+  'だれが|こたつを|出る？',
+  'だれが先に|通った？',
+  'みかんが一つ|足りない',
+  '字幕は|自動生成です',
+  'となりの|Wi-Fi',
+];
+const BY_TITLE = new Map(TURNS.map((t) => [t.replaceAll('|', ''), t.split('|')]));
+
+/** The pieces of a title that stay whole on a line. */
+export const titleParts = (title: string): string[] => BY_TITLE.get(title) ?? title.split(/(?<=、)/);

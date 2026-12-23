@@ -44,7 +44,13 @@
   object-fit: cover;
 }
 
-.pw a:hover .pw-sheet,
+/* Only for a mouse: on a phone the poster touched last would stay tilted. */
+@media (hover: hover) {
+  .pw a:hover .pw-sheet {
+    transform: rotate(-1.2deg) scale(1.03);
+  }
+}
+
 .pw a:focus-visible .pw-sheet {
   transform: rotate(-1.2deg) scale(1.03);
 }
@@ -133,8 +139,35 @@
   color: #fff;
 }
 
+/* One line whatever it says, so that a record never pushes the row under it away. The whole of it is on the game's page. */
 .pw .record-card {
-  margin: 4px 2px 0;
+  display: block;
+  max-width: max-content;
+  margin: 3px 0 0;
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.6;
+}
+
+.pw .record-card[hidden] {
+  display: none;
+}
+
+.pw .record-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.pw .record-value {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  text-wrap: nowrap;
 }
 
 .pw-ask {
@@ -220,6 +253,10 @@
 
   .pw:not(.pw-row) li:not(.pw-big) .pw-note {
     display: none;
+  }
+
+  .pw-row .pw-note {
+    font-size: var(--fs-2xs);
   }
 
   .pw-marks {
