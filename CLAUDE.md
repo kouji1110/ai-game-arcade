@@ -227,6 +227,12 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - One page a day for 14 days, counted from the day each visitor starts, from somebody who has already lived the reader's today (`src/lib/nikki-pages.ts`, rules in `nikki.ts`, pictures in `nikki-draw.ts`). The day turns at 23:57, because the station clock runs 3 minutes fast. Answers and drawings stay in the browser (`aga-nikki`): do not reorder pages or options, a notebook under way holds their numbers.
 - The writer never says what will happen to the reader (no weather, no results), only the moon, the sunset and the station. The first letters of pages 1–4 hide the four things of page 6, which are used again on page 13; do not tell this on any other page. `/nikki/?at=2026-12-24T09:00` keeps a separate notebook for trying other days.
 
+## こどもの えにっき (`/kodomo/`)
+
+- The page is a child's picture diary: `src/lib/enikki.ts` (days, book, squares), `src/scripts/enikki/` (sheet, eyes, player). Three games a day by the date; a round in `?kodomo=1` sends `kids` (kana only, true for that round, at most three columns of ten squares) and a 4:3 picture without words. The sentences are in each game's `diary.js`; `tests/enikki.test.ts` plays the rounds.
+- No streaks, no totals, no reproach for an empty day; three pictures and it is enough for today. 部長 never moves while the child looks. Everything stays in this browser.
+- A new kids' game needs a name in `KIDS_GUIDES`, an outline in `lines.ts`, `diary.js` and `public/kodomo/<slug>.jpg`; after a new word on the sheet `node scripts/enikki-font.mjs`. `/kodomo/?at=2026-12-25T09:00` opens another day with a separate diary.
+
 ## 番組表 (`/bangumi/`)
 
 - The site's own hours, laid out like a newspaper's television page, for today and ten days on (`showsOf` in `src/lib/bangumi.ts`): anything new that starts or changes at a set time gets a few lines there, and `pick: true` puts it among the large cards of the day. Blurbs never tell: no hint for the telephone story, not where the tortoise is or how far he gets, nothing the newspaper's readers still vote on. A blurb has to read right both the day before and while the thing is on. `/bangumi/?at=2026-12-31T23:40` shows another moment.

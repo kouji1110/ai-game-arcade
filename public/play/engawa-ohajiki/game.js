@@ -1,3 +1,4 @@
+import { said } from './diary.js';
 import { CREAM, DARK, SANS, YELLOW, at, bead, canvasOf, chalk, dirFrom, dirTo, eyelid, from, hand as drawHand, ring, room, scratch, shade, sling, tray, trayAt, word } from './draw.js';
 import { DT, GOAL, H, PEOPLE, R, VMAX, W, aimFor, blocker, chance, chooser, dist, faceFor, flick, habit, hand, judge, liftPick, live, newGame, pairs, pressPick, reachPick, readYou, rng, settle, speedFor, step } from './logic.js';
 import { SLEEVE, TALK, portrait } from './people.js';
@@ -79,6 +80,7 @@ let lid = 0;
 let slowmo = 0;
 let ended = null;
 let kidsGot = [];
+let kidsBest = 0; // 1回で、いちばん多く当てた数
 const talk = (k) => {
   const q = TALK[man.id][k];
   return Array.isArray(q) ? q[Math.floor(Math.random() * q.length)] : q;
@@ -111,6 +113,7 @@ function start(i, sd = Math.floor(Math.random() * 1e6) + 1) {
   flying = [];
   sparks = [];
   kidsGot = [];
+  kidsBest = 0;
   pair = pick = pull = s = shot = ended = null;
   lid = 0;
   mood = 1;
@@ -256,6 +259,7 @@ function kidsAfter() {
     kidsGot.push(p.color);
     flying.push({ x: p.x, y: p.y, color: p.color, to: 0, i: kidsGot.length - 1, t: -0.3 - i * 0.15 });
   });
+  kidsBest = Math.max(kidsBest, hits.size);
   if (hits.size) {
     sfx.get(Math.min(6, kidsGot.length));
     mood = 5;
@@ -828,7 +832,7 @@ function finish() {
     $('sheet').hidden = false;
     $('card').className = 'kids';
     $('card').innerHTML = `<button class="btn main" data-do="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1" /><path d="M17.4 2.8v4.6h-4.6" /></svg>もういちど</button>`;
-    return;
+    return toDiary(said({ got: kidsGot, left: live(g.w).map((p) => p.color), best: kidsBest }), kidsPicture);
   }
   const [me, he] = g.got.map((q) => Math.min(GOAL, q.length));
   const won = g.winner === 0;
@@ -896,6 +900,40 @@ function photo() {
   const { me, he, won } = ended;
   word(c, 800, 734, ended.mode === 'vs' ? `${man.name}に、${me}対${he}で${won ? '勝ち' : '負け'}` : `${nameOf(g.winner)}の勝ち`, 56, YELLOW, DARK);
   return cv2.toDataURL('image/jpeg', 0.88);
+}
+/** とったおはじきを、ともだちの前に、花の形にならべたところ。 */
+function kidsPicture(c, w, h) {
+  const k = (h * 1.12) / W;
+  const v = { sw: true, s: k, ox: w * 0.3, oy: (h - W * k) / 2, w, h, px: k / 1.3, u: k / 1.3 };
+  v.panel = { x: 0, y: 0, w: v.ox - 7 * k, h };
+  v.garden = { x: w + 40, y: 0, w: 60 * k, h };
+  v.layer = canvasOf(w, h);
+  room(v.layer.getContext('2d'), v, g.w);
+  c.drawImage(v.layer, 0, 0);
+  portrait(c, man.id, 0, h - v.panel.w * 1.02, v.panel.w, 5, 0.4);
+  const base = { img: v.layer, k: 1, x: 0, y: 0 };
+  const [x, y, r] = [w * 0.65, h * 0.5, h * 0.076];
+  const n = kidsGot.length - 1;
+  const spots = kidsGot.map((color, i) => ({ color, x: x + (i ? Math.cos((i / n) * 6.283 - 1.57) * h * 0.31 : 0), y: y + (i ? Math.sin((i / n) * 6.283 - 1.57) * h * 0.31 : 0) }));
+  for (const q of spots) shade(c, q.x, q.y, r, q.color);
+  for (const q of spots) bead(c, q.x, q.y, r, q.color, base);
+}
+/** こどもの えにっき（/kodomo/）へ: この1回の絵と、1文。 */
+function toDiary(kids, paint) {
+  if (parent === window) return;
+  let image;
+  try {
+    const q = canvasOf(960, 720);
+    paint(q.getContext('2d'), 960, 720);
+    image = q.toDataURL('image/jpeg', 0.88);
+  } catch {
+    /* 絵が作れなくても、文は送る */
+  }
+  try {
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: kids, kids, image }, location.origin);
+  } catch {
+    /* サイトの外 */
+  }
 }
 function send() {
   if (parent === window) return;

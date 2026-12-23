@@ -183,6 +183,11 @@ const shelves = [
           <p class="storage-note">縦書き・横書き、文字の大きさ、どこまで読んだか。前に来たときにあった作品の一覧（「新着」の印に使います）。お気に入りに入れたゲーム。「うそさがし」を何回目で解いたか。ムービーを止めた場所と、音を消したか。「町の地図」の印のための、開いたページの一覧。「つづきの電話」を何回目まで聞いたか。ラジオの長い番組を、どこまで聞いたか。「あしたの人と、交換日記」の答えと絵。「いくつもの一生」と並べるために入れた、生まれた年。前の版の「今日の1人」で選んだ答え（いまは保存しません）。</p>
           <button type="button" data-clear="reader">表示・しおり・新着マーク・お気に入りを消す</button>
         </div>
+        <div class="storage-group" data-group="enikki" hidden>
+          <h3>こどもの えにっき</h3>
+          <p class="storage-note">「こどもと遊ぶ」で遊んだ日の、小さな絵と文。絵は60枚までで、古いものから消えます。どこにも送っていません。</p>
+          <button type="button" data-clear="enikki">えにっきを消す</button>
+        </div>
         <p class="storage-status" data-storage-status role="status" aria-live="polite"></p>
       </div>
     </section>
@@ -245,13 +250,14 @@ const shelves = [
   import { parseRecord } from '../lib/records';
 
   onPage('about', (signal) => {
-    type Group = 'records' | 'saves' | 'tools' | 'votes' | 'reader';
+    type Group = 'records' | 'saves' | 'tools' | 'votes' | 'reader' | 'enikki';
     const LABELS: Record<Group, string> = {
       records: 'あなたの記録',
       saves: 'ゲームの続きと設定',
       tools: 'ツールで入れたこと',
       votes: '約束帳の予想・日報の投票・解いた人の数',
       reader: '表示の設定・しおり・新着マーク・お気に入り',
+      enikki: 'こどもの えにっき',
     };
 
     const root = document.querySelector<HTMLElement>('[data-storage]');
@@ -280,7 +286,7 @@ const shelves = [
       const render = () => {
         const found = siteStorage(readKeys(), slugs);
         let any = false;
-        for (const group of ['records', 'saves', 'tools', 'votes', 'reader'] as Group[]) {
+        for (const group of ['records', 'saves', 'tools', 'votes', 'reader', 'enikki'] as Group[]) {
           const box = root.querySelector<HTMLElement>(`[data-group="${group}"]`)!;
           const keys = found[group];
           box.hidden = keys.length === 0;
@@ -302,7 +308,7 @@ const shelves = [
               li.append(name, label);
               list.append(li);
             }
-          } else if (group !== 'tools' && group !== 'votes') {
+          } else if (group !== 'tools' && group !== 'votes' && group !== 'enikki') {
             // One line per game, however many keys it keeps.
             const titles = new Set(keys.map((k) => games[slugOfKey(k, slugs) ?? '']?.title ?? k));
             for (const title of titles) {

@@ -40,6 +40,10 @@ const fill = game.data.fill === true;
         title={game.data.title}
         allow="autoplay; fullscreen"></iframe>
     </div>
+    {/* What was just played is written into the diary on /kodomo/ (src/scripts/enikki/player.ts) */}
+    <a class="kp-diary" data-diary href={kidsPath(base)} data-slug={game.id} hidden>
+      <span class="kp-pic"><img data-diary-pic alt="" /></span><b data-diary-say></b>
+    </a>
     <div class="kp-turn" data-turn hidden>
       <div class="kp-phone" aria-hidden="true"><span></span></div>
       <p>{wide ? 'よこに してね' : 'たてに してね'}</p>
@@ -77,6 +81,11 @@ const fill = game.data.fill === true;
           frame.focus();
         });
       })();
+    </script>
+    <script>
+      import { listenForRounds } from '../../scripts/enikki/player';
+
+      listenForRounds();
     </script>
   </body>
 </html>
@@ -131,6 +140,79 @@ const fill = game.data.fill === true;
     outline-offset: 3px;
     box-shadow: none;
     border-radius: var(--r-pill);
+  }
+  /* The same corner on the other side: a round has come in and stands in the diary. */
+  .kp-diary {
+    position: absolute;
+    top: max(8px, env(safe-area-inset-top));
+    right: max(10px, env(safe-area-inset-right));
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 4px 18px 4px 6px;
+    border-radius: var(--r-md);
+    background: #fff;
+    color: #0f1014;
+    font-family: var(--display);
+    font-size: var(--fs-lg);
+    font-weight: 800;
+    line-height: 1.25;
+    text-decoration: none;
+    animation: kp-come 0.3s var(--ease) both;
+  }
+  .kp-diary[hidden] {
+    display: none;
+  }
+  .kp-diary:active {
+    transform: scale(0.97);
+  }
+  .kp-diary:focus-visible {
+    outline: 3px solid var(--hi);
+    outline-offset: 3px;
+  }
+  .kp-diary b {
+    white-space: pre-line;
+  }
+  .kp-pic {
+    display: block;
+    flex: none;
+    width: 64px;
+    height: 48px;
+  }
+  .kp-pic img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    object-fit: cover;
+  }
+  @keyframes kp-come {
+    from { transform: translateY(-120%); }
+  }
+  /* Phone held sideways: under もどる, beside the game. */
+  @media (orientation: landscape) and (max-height: 600px) {
+    .kp-diary {
+      top: 74px;
+      right: auto;
+      left: max(10px, env(safe-area-inset-left));
+      flex-direction: column;
+      gap: 4px;
+      width: 116px;
+      padding: 6px;
+      font-size: var(--fs-md);
+      text-align: center;
+    }
+    .kp-pic {
+      width: 100%;
+      height: 78px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kp-diary {
+      animation: none;
+    }
   }
   .kp-stage {
     flex: 1;
