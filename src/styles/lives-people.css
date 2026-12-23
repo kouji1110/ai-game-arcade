@@ -100,23 +100,39 @@
 
 @media (max-width: 700px) {
   .life-wall {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 26px 12px;
+    gap: 20px 10px;
     margin-bottom: 56px;
   }
 
-  /* Two abreast there is room for the picture and how far the life has come. */
-  .lw-desc {
+  /* Three abreast, like the games and the books: the picture, the name, and how far the life has come. */
+  .lw-desc,
+  .lw-scenes {
     display: none;
   }
 
   .life-wall strong {
-    margin-top: 8px;
+    margin-top: 6px;
+    font-size: var(--fs-sm);
+  }
+
+  .lw-state {
+    font-size: var(--fs-2xs);
+    letter-spacing: -0.03em;
+    word-break: auto-phrase;
+    --ph: 1;
+  }
+
+  .life-wall .lw-more {
+    grid-column: 1 / -1;
+  }
+
+  .life-wall .lw-more a {
+    aspect-ratio: auto;
   }
 
   .life-wall .lw-more strong {
     margin: 0;
-    font-size: var(--fs-lg);
+    font-size: var(--fs-base);
   }
 }
 

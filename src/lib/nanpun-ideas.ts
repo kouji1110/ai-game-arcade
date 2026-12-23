@@ -93,6 +93,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'art:asa-no-mizu', min: 2, feel: 'watch', say: { hitori: '光を計算だけで追った絵。水のむこうのレモンが、ゆがんでいます。', futari: '「写真？」と聞いてから、作りかたを教えます。' } },
   { ref: 'art:ameagari-nijuniji', min: 2, feel: 'watch', say: { hitori: '雨あがりの通りが、ゆっくり見えてきます。', futari: '看板の店から、1軒ずつ入りたい店をえらびます。' } },
   { ref: 'art:yama-no-asa', min: 3, feel: 'watch', say: { hitori: '山の上だけに朝日が当たるところを、待って見ます。', futari: '番号を変えて、登りたい山を1つずつえらびます。' } },
+  { ref: 'art:koori-no-shita', min: 2, feel: 'watch', say: { hitori: '枝はまだつぼみ。氷にうつった枝を、よく見てください。', futari: '写真なら撮れない所が1つ。先に気づいたほうの勝ち。' } },
   // ---- 実験室
   { ref: 'page:lab/monty-hall', min: 5, feel: 'think', say: { hitori: '替えるか、替えないか。1000人でやって確かめます。', futari: '1人は「替える」、1人は「替えない」で勝負します。', minna: '先に全員で予想を言ってから、ボタンを押します。' } },
   { ref: 'page:lab/hako', min: 5, feel: 'think', say: { hitori: '作戦を1つ考えてから、答えを見ます。', futari: '答えを見る前に、2人で作戦会議をします。', minna: '先に全員で作戦を1つ決めてから、動かします。' } },

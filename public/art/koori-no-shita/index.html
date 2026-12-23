@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>春は、氷の下から</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+      canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+      #now { position: fixed; left: 50%; bottom: 3%; transform: translateX(-50%); padding: 4px 14px; border-radius: 99px; background: rgb(15 16 20 / 62%); color: #fff; font: 700 13px/1.6 'Hiragino Sans', 'Noto Sans JP', sans-serif; white-space: nowrap; transition: opacity 1s 2s; }
+      #now.is-done { opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <canvas aria-label="雪のつもった池の氷の下を泳ぐ鯉と、氷にうつった、花の咲く枝"></canvas>
+    <div id="now" role="status">現像中…</div>
+    <script type="module">
+      import { develop, random, seed } from './trace.js';
+      import { scene } from './scene.js';
+      // 番号: new URLSearchParams(location.search).get('seed')（trace.js が読む）
+      const rnd = random(seed);
+      const pick = (a, b) => a + rnd() * (b - a);
+      const pad = (list, n) => ({ size: 4, data: [...list, ...Array.from({ length: n - list.length }, () => [0, -999, 0, 0])].flat() });
+      const eye = [0, 78, 86];
+      const near = seed % 3 === 1; // 3枚に1枚は、近よって撮る
+      const m = rnd() < 0.62 ? 1 : -1; // 左右をひっくり返す
+      // 日の向き: 手前の横から、低く。4回に1回は、夕方の近い赤い日
+      const late = rnd() < 0.25;
+      const [high, turn] = [late ? pick(0.36, 0.45) : pick(0.52, 0.8), (rnd() < 0.7 ? -1 : 1) * pick(1.75, 2.5)];
+      const sun = [Math.sin(turn) * Math.cos(high), Math.sin(high), -Math.cos(turn) * Math.cos(high)];
+      // 鯉: 1ぴきめは浅く、あとは深く。体のまん中の場所から、鼻先の場所を出す
+      const [koi, bend, coat] = [[], [], []];
+      const swim = (x, y, z, a, long, kind, bow) => {
+        koi.push([x - Math.cos(a) * long * 0.52, y, z - Math.sin(a) * long * 0.52, a]);
+        bend.push([bow, pick(0.03, 0.085), pick(0, 6.28), long]);
+        coat.push([kind, pick(0, 90), pick(0.55, 1), pick(0.45, 0.8) * (rnd() < 0.5 ? -1 : 1)]);
+      };
+      const turned = (a) => (m > 0 ? a : Math.PI - a);
+      const kind = [0, 0, 0, 0, 0, 1, 1, 1, 2][Math.floor(rnd() * 9)];
+      const main = [pick(-9, 7) * m, pick(5, 13), turned(pick(2.3, 3.35))];
+      swim(main[0], -13.5 - rnd() * 2, main[1], main[2], pick(50, 58), kind, pick(-0.5, 0.5));
+      const others = [0, 1, 1, 2, 2][Math.floor(rnd() * 5)];
+      const kinds = [3, 2, 0, 1, 3].filter((k) => k !== kind || k === 3);
+      for (let i = 0; i < others; i++) swim((i ? pick(-46, -12) : pick(14, 40)) * m, -27 - i * 9 - rnd() * 4, i ? pick(-24, 0) : pick(8, 30), turned(main[2] * (rnd() < 0.5 ? 1 : 0) + pick(0, 6.28) * 0.6), pick(38, 50), kinds[Math.floor(rnd() * kinds.length)], pick(-0.5, 0.5));
+      const cracks = [[pick(-20, 0) * m, pick(-6, 14), (rnd() < 0.5 ? -1 : 1) * pick(0.16, 0.7), pick(0.6, 0.95)], [pick(16, 34) * m, pick(-10, 6), pick(1.2, 2.2), pick(0.25, 0.7)]];
+      while (cracks.length < 5 && rnd() < 0.6) cracks.push([pick(-40, 40), pick(-44, 30), pick(-1.57, 1.57), pick(0.2, 0.75)]);
+      const leaves = Array.from({ length: Math.floor(rnd() * 4) }, () => [pick(-36, 36), pick(-34, 30), pick(0, 6.28), pick(3.6, 6.4)]);
+      // 枝
+      const [ta, tb, flowers] = [[], [], []];
+      const bloom = (p, q, many) => {
+        for (let k = 0; k < many && flowers.length < 90; k++) {
+          const [u, r] = [rnd(), pick(0.95, 1.5)];
+          const v = [pick(-1, 1), pick(-1, 0.6), pick(-0.4, 1)];
+          const l = Math.hypot(...v) / (r * 0.75);
+          flowers.push([...p.map((c, i) => c + (q[i] - c) * u + v[i] / l), r]);
+        }
+      };
+      // 枝: こまかい節をつないで曲げる。太い枝を先までのばしてから、小枝、とげのような枝の順に
+      const grow = (p, a, len, r, depth) => {
+        const steps = [18, 7, 3][depth];
+        const forks = [];
+        let bend = pick(-0.05, 0.05);
+        let rise = depth ? pick(-0.08, 0.16) : pick(0, 0.06);
+        for (let i = 0; i < steps && ta.length < 100; i++) {
+          // ところどころの芽のあとで、急に向きがかわる。そのほかは、ゆるく曲がる
+          const knot = i > 0 && rnd() < [0.45, 0.35, 0.2][depth];
+          if (knot) bend = pick(-0.13, 0.13);
+          a += bend + (knot ? pick(-0.42, 0.42) : pick(-0.06, 0.06));
+          if (!depth) a += (Math.PI + 0.02 - a) * 0.3;
+          rise = rise * 0.9 + pick(-0.05, 0.055);
+          const l = (len / steps) * pick(0.75, 1.25);
+          const q = [p[0] + Math.cos(a) * l, p[1] + rise * l, p[2] + Math.sin(a) * l];
+          const r2 = Math.max(0.1, r * [0.905, 0.86, 0.8][depth]);
+          ta.push([...p, r]);
+          tb.push([...q, r2]);
+          if (rnd() < 0.82) bloom(p, q, 1 + (rnd() < 0.5 ? 1 : 0));
+          p = q;
+          r = r2;
+          if (depth < 2 && i > 0 && i < steps - 1 && rnd() < (depth ? 0.42 : 0.6)) {
+            const spur = depth > 0 || rnd() < 0.4;
+            const side = rnd() < 0.5 ? 1 : -1; // -1 は手前へのびる。長いと、うつった枝とかさなる
+            forks.push([q, a + side * pick(0.5, 1.15), spur ? pick(2, 6.5) : side > 0 ? pick(9, 24) : pick(6, 12), Math.min(spur ? 0.26 : 0.42, r * 0.6), spur ? 2 : 1]);
+          }
+        }
+        for (const f of forks) grow(...f);
+      };
+      const look = near ? [main[0] * 0.8, 0, main[1] - 14] : [0, 0, 0];
+      const fov = near ? 25 : 31;
+      // 枝は、画面の上から 1/8 くらいの所へ。氷にうつった枝が、鯉とのあいだに入る
+      const lift = pick(10, 12.5);
+      const down = Math.atan2(eye[1], eye[2] - look[2]) - Math.atan(pick(0.66, 0.78) * Math.tan((fov * Math.PI) / 360));
+      const branch = eye[2] - (eye[1] - lift) / Math.tan(down);
+      grow([look[0] * m + 50, lift, branch], Math.PI + pick(-0.06, 0.14), pick(60, 84), pick(0.85, 1.15), 0);
+      const wood = ta.length;
+      // 枝につもった雪。となりの節と同じ太さでつないで、段がつかないようにする
+      const puff = new Map();
+      const heap = (p, r) => {
+        const key = p.join();
+        if (!puff.has(key)) puff.set(key, r * pick(0.5, 1.02));
+        return [p[0], p[1] + r * 0.55, p[2], puff.get(key)];
+      };
+      for (let i = 0; i < wood && ta.length < 128; i++) {
+        if (ta[i][3] < 0.2 || rnd() < 0.08) continue;
+        ta.push(heap(ta[i].slice(0, 3), ta[i][3]));
+        tb.push(heap(tb[i].slice(0, 3), tb[i][3]));
+      }
+      const snowed = ta.length;
+      // 花の咲く所に、つぼみをつける。うつった枝では、ここが咲いている
+      for (const f of flowers) {
+        if (ta.length >= 150 || rnd() < 0.5) continue;
+        let best = null;
+        for (let i = 0; i < wood; i++) {
+          const [a, b] = [ta[i], tb[i]];
+          const ab = [0, 1, 2].map((k) => b[k] - a[k]);
+          const u = Math.max(0, Math.min(1, [0, 1, 2].reduce((t, k) => t + ab[k] * (f[k] - a[k]), 0) / (ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2)));
+          const q = [0, 1, 2].map((k) => a[k] + ab[k] * u);
+          const d = Math.hypot(...q.map((c, k) => f[k] - c));
+          if (!best || d < best.d) best = { d, q, r: a[3] + (b[3] - a[3]) * u };
+        }
+        const out = best.q.map((c, k) => (f[k] - c) / best.d);
+        ta.push([...best.q.map((c, k) => c + out[k] * best.r * 0.7), 0.2]);
+        tb.push([...best.q.map((c, k) => c + out[k] * (best.r + pick(0.14, 0.26))), 0.14]);
+      }
+      const mirror = (list) => list.map(([x, ...rest]) => [x * m, ...rest]);
+      develop({
+        canvas: document.querySelector('canvas'), scene,
+        camera: { eye, look, fov, lens: 0.62, focus: 124 },
+        uniforms: {
+          uSun: sun, uSunCol: late ? [10.4, 6.6, 3.3] : [9.2, 7.8, 5.9], uSky: late ? [0.40, 0.44, 0.58] : [0.42, 0.52, 0.68],
+          uKoi: pad(koi, 3), uBend: pad(bend, 3), uCoat: pad(coat, 3),
+          uTwigA: pad(mirror(ta), 150), uTwigB: pad(mirror(tb), 150), uWood: [wood, snowed], uFlower: pad(mirror(flowers), 90), uTwigBox: [look[0] + 13 * m, 13, branch, 60],
+          uCrack: pad(cracks, 6), uLeaf: pad(leaves, 4),
+          uSnow: [rnd() * 300, rnd() * 300, 0.0, rnd() * 60], uOpen: [pick(-6, 6), pick(-12, -4), pick(42, 56), pick(36, 47)], uGlow: [main[0] - Math.cos(main[2]) * 8, main[1] - Math.sin(main[2]) * 8, 30],
+        },
+        samples: 360, width: 1600, height: 1200, gain: 0.62, warm: 0, clamp: 9,
+      });
+    </script>
+  </body>
+</html>

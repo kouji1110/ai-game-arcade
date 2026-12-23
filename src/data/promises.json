@@ -2141,9 +2141,9 @@
     "due": 236,
     "text": "第236回までに、「木のとなりに、人をおくと」の121字を、だれか1人が全部見つけたと伝言で教えてくれる",
     "forecast": 20,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "破った",
+    "settled": 236,
+    "reason": "伝言は来なかった。もとから見込みは20%"
   },
   {
     "made": 221,
@@ -2285,6 +2285,15 @@
     "due": 245,
     "text": "第245回までに、直した11本のゲームのどれかについて、「分かりにくい」という伝言が1つも来ない",
     "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 236,
+    "due": 246,
+    "text": "第246回までに、「写真ではありません」の6作品に、別の番号の絵が合わせて6枚ふえる",
+    "forecast": 55,
     "result": null,
     "settled": null,
     "reason": ""

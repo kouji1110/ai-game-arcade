@@ -106,8 +106,8 @@ const door = MOMENTS.find((m) => m.id === 'shunsetsusen')!;
           return (
             <li class="hue" style={`--hue:${hue}`}>
               <a href={lifePath(base, p.id)} data-life={p.id} data-ages={entries.map((e) => e.age).join(',')} data-name={p.data.short}>
-                <LifePicture slug={p.id} phone={174} wide={225} />
-                <strong>{p.data.name}</strong>
+                <LifePicture slug={p.id} phone={113} wide={225} />
+                <strong>{p.data.name.split(/(?<=・)/).map((part) => <span class="nw">{part}</span>)}</strong>
                 <span class="lw-state">
                   {progressLabel(p.data.born, upTo, p.data.ended)}
                   <span class="life-news" hidden />
