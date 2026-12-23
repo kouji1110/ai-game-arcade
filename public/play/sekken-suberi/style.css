@@ -119,24 +119,27 @@ button {
   height: var(--foot, 100px);
   padding: 0 14px max(6px, env(safe-area-inset-bottom, 0px));
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template: auto auto / minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
+  align-content: center;
+  gap: 2px 10px;
   color: #ffffff;
 }
 #foot p {
   margin: 0;
 }
 #count {
-  display: flex;
-  align-items: baseline;
+  display: grid;
+  grid-template: 1fr 1fr / auto 1fr;
+  align-items: center;
+  column-gap: 8px;
   font-weight: 900;
   line-height: 1;
 }
 #fell {
-  display: inline-block;
-  min-width: 0.9em;
-  font-size: min(64px, calc(var(--foot, 100px) * 0.62));
+  grid-row: 1 / 3;
+  min-width: 1.15em;
+  font-size: min(62px, calc(var(--foot, 100px) * 0.6));
   color: #ffe500;
   transform-origin: 50% 80%;
   text-align: right;
@@ -153,42 +156,68 @@ button {
   }
 }
 #of {
-  margin-left: 4px;
-  font-size: 17px;
+  grid-area: 2 / 2;
+  align-self: start;
+  padding: 3px 0 0 6px;
+  font-size: 16px;
+}
+#goal {
+  grid-area: 1 / 2;
+  place-self: end start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 13px;
+  line-height: 1.2;
+  font-style: normal;
+  white-space: nowrap;
+}
+#goal.ok {
+  background: #ffe500;
+  color: #12312f;
 }
 #msg {
+  grid-area: 2 / 1 / 3 / 3;
+  min-height: 1.45em;
+  text-align: center;
   font-size: 14px;
   line-height: 1.45;
   font-weight: 800;
   text-wrap: balance;
 }
 #soaps {
+  grid-area: 1 / 2;
   display: flex;
   gap: 4px;
 }
 #soaps i {
-  width: 30px;
-  height: 19px;
+  width: 34px;
+  height: 22px;
   border-radius: 8px;
   background: #ffa3b8;
   box-shadow: inset 0 -4px 0 #d9567a, inset 0 3px 0 #ffd3dd;
   transition: transform 0.2s, opacity 0.2s;
 }
+/* 使った石けんには、その1個ですべった人数 */
 #soaps i.used {
   background: rgba(255, 255, 255, 0.2);
   box-shadow: none;
-  transform: scale(0.8);
+  color: #ffffff;
+  font-size: 15px;
+  line-height: 22px;
+  font-style: normal;
+  font-weight: 900;
+  text-align: center;
+}
+#soaps i.top {
+  color: #ffe500;
 }
 @media (max-width: 375px) {
   #foot {
-    padding: 0 10px 4px;
-    gap: 8px;
-  }
-  #fell {
-    font-size: 40px;
+    padding: 0 12px 4px;
   }
   #of {
-    font-size: 14px;
+    font-size: 15px;
   }
   #msg {
     font-size: 13px;
@@ -197,48 +226,124 @@ button {
     gap: 3px;
   }
   #soaps i {
-    width: 24px;
-    height: 16px;
+    width: 27px;
+    height: 20px;
     border-radius: 7px;
   }
+  #soaps i.used {
+    font-size: 14px;
+    line-height: 20px;
+  }
 }
+/* 終わり: 湯のれん。石けん1個に布が1枚、その1個ですべった人数 */
 #done {
   position: absolute;
-  left: 50%;
-  bottom: max(10px, env(safe-area-inset-bottom, 0px));
-  width: min(440px, calc(100% - 20px));
-  padding: 16px 16px 12px;
-  border-radius: 26px;
-  background: #ffffff;
-  color: #0f1014;
+  inset: auto 0 0;
+  padding: 0 16px max(10px, env(safe-area-inset-bottom, 0px));
+  background-color: #0f6d63;
+  background-image: linear-gradient(#0c5f56 2px, transparent 2px), linear-gradient(90deg, #0c5f56 2px, transparent 2px);
+  background-size: 34px 34px;
+  background-position: 50% 0;
+  color: #ffffff;
   pointer-events: auto;
-  transform: translateX(-50%);
   animation: up 0.28s ease-out;
 }
 @keyframes up {
   from {
-    transform: translate(-50%, 40px);
+    transform: translateY(40px);
     opacity: 0;
   }
 }
+#done > * {
+  width: min(460px, 100%);
+  margin-inline: auto;
+}
+#noren {
+  position: relative;
+  margin-top: -58px;
+  padding-top: 9px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 5px;
+}
+/* 竹ざお */
+#noren::before {
+  content: '';
+  position: absolute;
+  inset: 0 -9px auto;
+  height: 11px;
+  border-radius: 6px;
+  background: linear-gradient(#e9c67c, #b98a3d);
+  box-shadow: 0 3px 0 rgba(6, 40, 38, 0.35);
+}
+#noren span {
+  height: 108px;
+  padding: 14px 4px 0;
+  border-radius: 0 0 4px 4px;
+  background: #21407c;
+  box-shadow: 0 5px 0 rgba(6, 40, 38, 0.3);
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  transform-origin: 50% 0;
+  animation: sway 0.9s ease-out both;
+}
+#noren span:nth-child(2) {
+  animation-delay: 0.06s;
+}
+#noren span:nth-child(3) {
+  animation-delay: 0.12s;
+}
+@keyframes sway {
+  0% {
+    transform: skewX(9deg) scaleY(0.3);
+  }
+  45% {
+    transform: skewX(-4deg);
+  }
+  75% {
+    transform: skewX(2deg);
+  }
+}
+#noren i {
+  width: 26px;
+  height: 16px;
+  border-radius: 7px;
+  background: #ffa3b8;
+  box-shadow: inset 0 -4px 0 #d9567a, inset 0 3px 0 #ffd3dd;
+}
+#noren b {
+  font-size: 50px;
+  line-height: 1.1;
+  font-weight: 900;
+  color: #8ea6d6;
+}
+#noren .top {
+  background: #d33a2c;
+}
+#noren .top b {
+  color: #ffffff;
+}
 #done p {
-  margin: 0;
   text-align: center;
   text-wrap: balance;
 }
 #head {
-  font-size: 26px;
+  margin-block: 14px 0;
+  font-size: 23px;
   line-height: 1.25;
   font-weight: 900;
 }
 #head em {
+  margin-left: 0.12em;
+  font-size: 1.5em;
   font-style: normal;
-  padding: 0 0.14em;
-  border-radius: 0.24em;
-  background: #ffe500;
+  color: #ffe500;
 }
-#done #sub {
-  margin: 4px 0 12px;
+#sub {
+  margin-block: 2px 12px;
   font-size: 14px;
   line-height: 1.5;
   font-weight: 700;
@@ -267,6 +372,7 @@ button {
 .btn.quiet {
   min-height: 44px;
   background: none;
+  color: inherit;
   font-size: 14px;
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -374,6 +480,9 @@ button:focus-visible {
   font-weight: 700;
   color: #35605c;
 }
+#card .list .hit {
+  background: #a9ddd6;
+}
 #card .list .full {
   background: #ffe500;
 }
@@ -441,14 +550,21 @@ button:focus-visible {
   inset: 52px 0 0 auto;
   width: var(--sidew, 260px);
   height: auto;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto 1fr auto;
+  grid-template: auto 1fr auto / minmax(0, 1fr);
   justify-items: start;
   align-items: start;
+  align-content: stretch;
   padding: 6px 14px 14px;
 }
 #app.side #fell {
   font-size: 72px;
+}
+#app.side #soaps {
+  grid-area: 3 / 1;
+}
+#app.side #msg {
+  grid-area: 2 / 1;
+  text-align: left;
 }
 #app.side #bar {
   left: auto;
@@ -459,19 +575,33 @@ button:focus-visible {
   font-size: 14px;
 }
 #app.side #done {
-  left: auto;
-  right: 8px;
-  bottom: 8px;
-  width: calc(var(--sidew, 260px) - 16px);
-  padding: 12px 12px 6px;
-  transform: none;
+  inset: 52px 0 0 auto;
+  width: var(--sidew, 260px);
+  padding: 4px 14px 6px;
+  overflow: hidden;
   animation: none;
 }
-#app.side #head {
-  font-size: 20px;
+#app.side #noren {
+  margin-top: 0;
 }
-#app.side #done #sub {
-  margin-bottom: 8px;
+#app.side #noren span {
+  height: 66px;
+  padding-top: 7px;
+  gap: 0;
+}
+#app.side #noren i {
+  width: 20px;
+  height: 11px;
+}
+#app.side #noren b {
+  font-size: 34px;
+}
+#app.side #head {
+  margin-top: 8px;
+  font-size: 18px;
+}
+#app.side #sub {
+  margin-bottom: 6px;
   font-size: 13px;
   line-height: 1.4;
 }
@@ -482,6 +612,7 @@ button:focus-visible {
 }
 @media (prefers-reduced-motion: reduce) {
   #fell.pop,
+  #noren span,
   #done {
     animation: none;
   }

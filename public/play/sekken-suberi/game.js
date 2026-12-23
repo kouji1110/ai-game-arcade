@@ -3,7 +3,7 @@ import { BEST } from './best.js';
 import { DAILY } from './daily.js';
 import { aimLine, at, band, bubble, room, scene, soapShape, word } from './draw.js';
 import { dailyNo, make } from './make.js';
-import { DT, L, SOAPS, W, canShoot, open, over, shoot, step, total } from './sim.js';
+import { DT, L, SOAPS, W, canShoot, goalOf, open, shoot, step, total } from './sim.js';
 import { sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -24,7 +24,8 @@ const save = (() => {
   } catch {
     /* はじめから */
   }
-  const row = (r) => ({ n: num(r?.n), soaps: num(r?.soaps), tries: num(r?.tries) });
+  // one: 石けん1個でいちばん多かった人数。n と soaps は、3個つづけて使えたころの記録（そのまま残す）
+  const row = (r) => ({ n: num(r?.n), soaps: num(r?.soaps), tries: num(r?.tries), one: num(r?.one) || (num(r?.soaps) === 1 ? num(r?.n) : 0) });
   return {
     baths: BATHS.map((_, i) => row(d.baths?.[i])),
     day: d.day?.on === ymd() ? { on: d.day.on, ...row(d.day) } : { on: ymd(), ...row(null) },
@@ -33,14 +34,16 @@ const save = (() => {
   };
 })();
 const full = (i) => save.baths[i].n >= BATHS[i].people.length;
-const isOpen = (i) => i === 0 || full(i - 1) || full(i) || save.baths[i - 1].tries >= 3;
-const cleared = () => BATHS.filter((_, i) => full(i)).length;
-const ones = () => BATHS.filter((_, i) => full(i) && save.baths[i].soaps === 1).length;
+const hit = (i) => save.baths[i].one >= goalOf(BATHS[i]) || full(i); // 目標に届いた
+const every = (i) => save.baths[i].one >= BATHS[i].people.length; // 1個で全員
+const isOpen = (i) => i === 0 || hit(i - 1) || hit(i) || save.baths[i - 1].tries >= 3;
+const cleared = () => BATHS.filter((_, i) => hit(i)).length;
+const ones = () => BATHS.filter((_, i) => every(i)).length;
 function keep() {
   try {
     localStorage.setItem(KEY, JSON.stringify(save));
     if (cleared()) {
-      const label = `全員すべった ${cleared()}/${BATHS.length}軒${ones() ? `・石けん1個で${ones()}軒` : ''}`;
+      const label = `石けん1個で全員 ${ones()}軒・目標 ${cleared()}/${BATHS.length}軒`;
       localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label, updatedAt: Date.now() }));
     }
   } catch {
@@ -62,12 +65,16 @@ sound.on = !save.mute;
 let bath = BATHS[0];
 let where = 0; // 銭湯の番号。今日の銭湯は -1
 let w = open(bath);
+let goal = goalOf(bath);
+let tries = []; // この回に使った石けん { n, shot, turn, w, trail, bubbles }
+let look = 0; // 止まったあと、ながめている時間
+let rise = null; // みんなが立って、もとの所へもどるところ { t, old }
 let trail = [];
 let bubbles = [];
 let words = [];
 let aim = null; // { dx, dy, len }
 let ended = null; // 終わったときの成績
-let replay = null; // { shots, i, tag }
+let replay = null; // { shot, done, ai }
 let clock = 0;
 let acc = 0;
 let pace = 1;
@@ -91,6 +98,10 @@ function begin(i) {
 }
 function restart() {
   w = open(bath);
+  goal = goalOf(bath);
+  tries = [];
+  look = 0;
+  rise = null;
   ended = null;
   replay = null;
   aim = null;
@@ -99,6 +110,7 @@ function restart() {
   $('foot').hidden = false;
   $('where').textContent = bath.name;
   $('of').textContent = `／${total(w)}人`;
+  $('goal').textContent = `目標${goal}人`;
   say(bath.line || `${total(w)}人が、入っている。`);
   hud();
 }
@@ -115,11 +127,14 @@ function clearFloor() {
 const say = (t) => {
   if ($('msg').textContent !== t) $('msg').textContent = t;
 };
+const most = () => tries.reduce((a, q) => Math.max(a, q.n), 0);
 function hud() {
   $('fell').textContent = w.fallen;
-  const left = SOAPS - w.shots.length;
-  $('soaps').innerHTML = Array.from({ length: SOAPS }, (_, i) => `<i class="${i < left ? '' : 'used'}"></i>`).join('');
-  $('soaps').setAttribute('aria-label', `石けん、あと${left}個`);
+  $('goal').classList.toggle('ok', Math.max(replay ? 0 : most(), w.fallen) >= goal);
+  const left = SOAPS - tries.length - (w.shots.length && !tries.some((q) => q.w === w) ? 1 : 0);
+  $('soaps').hidden = !!replay;
+  $('soaps').innerHTML = Array.from({ length: SOAPS }, (_, i) => (tries[i] ? `<i class="used ${tries[i].n === most() ? 'top' : ''}">${tries[i].n}</i>` : `<i class="${i < SOAPS - left ? 'used' : ''}"></i>`)).join('');
+  $('soaps').setAttribute('aria-label', `石けん、あと${left}個${tries.length ? `。これまで${tries.map((q) => `${q.n}人`).join('、')}` : ''}`);
 }
 
 /* ---- 画面の大きさ ---- */
@@ -171,8 +186,14 @@ function layout() {
   const fh = (sw ? W : L) * view.s;
   view.bands = canvasOf(fw, fh);
   view.foams = canvasOf(fw, fh);
+  redraw();
+}
+/** 残っている跡を、もう一度かく。 */
+function redraw() {
   for (const [l, list, draw] of [[view.bands, trail, band], [view.foams, bubbles, foam]]) {
     const c = l.getContext('2d');
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, l.width, l.height);
     c.scale(view.s, view.s);
     for (const q of list) draw(c, view, q);
   }
@@ -245,6 +266,13 @@ function hear(e) {
       void f.offsetWidth;
       f.classList.add('pop');
       if (p.kind === 'sumo') quake = 1;
+      if (w.fallen === goal && !replay) {
+        $('goal').classList.add('ok');
+        if (most() < goal) {
+          sfx.goal();
+          shout(150, 44, `目標の${goal}人！`, 30, '#ffe500', 1.6);
+        }
+      }
       if (w.fallen === total(w)) {
         sfx.all();
         quake = 0.7;
@@ -299,13 +327,34 @@ function splash(x, y, n) {
   for (let i = 0; i < n; i++) drops.push({ x, y, vx: (Math.random() - 0.5) * 120, vy: 20 + Math.random() * 90, z: 0, vz: 60 + Math.random() * 110, r: 1.5 + Math.random() * 3 });
 }
 function settled() {
+  if (!replay) tries.push({ n: w.fallen, shot: w.shots[0], turn: tries.length, w, trail, bubbles });
   hud();
-  if (over(w)) {
+  if (replay || tries.length === SOAPS || w.fallen === total(w)) {
     wait = 0.75;
     return;
   }
-  if (replay) return;
-  say(`あと${total(w) - w.fallen}人。`);
+  look = 1.1;
+  say(w.fallen ? `いまの1個で${w.fallen}人。立ったら、もう1個` : 'だれもすべらなかった。もう1個');
+}
+/** みんな立って、もとの所へもどる。桶もつみなおす。 */
+function stand() {
+  look = 0;
+  rise = { t: 0, old: w.people };
+  w = open(bath, tries.length);
+}
+function rising() {
+  const u = Math.min(1, rise.t / 0.8);
+  const e = u * u * (3 - 2 * u);
+  const people = w.people.map((p, i) => {
+    const o = rise.old[i];
+    const y0 = o.st === 'bath' ? 72 : o.y;
+    if (u < 0.2 && o.st === 'down') return { ...o, at: -99 };
+    const dx = p.x - o.x;
+    const dy = p.y - y0;
+    const d = Math.sqrt(dx * dx + dy * dy);
+    return { ...p, x: o.x + dx * e, y: y0 + dy * e, st: d > 4 && u < 0.97 ? 'walk' : 'stand', hx: dx / (d || 1), hy: dy / (d || 1) };
+  });
+  return { ...w, people, soaps: [], okes: [], waves: [] };
 }
 
 /* ---- 1コマ ---- */
@@ -343,13 +392,13 @@ function tick() {
 }
 function skip() {
   // 見なおすときは、だれも打っていない時間をとばす
-  const next = replay.shots[replay.i];
-  if (!next || w.busy) return;
+  const next = replay.shot;
+  if (replay.done) return;
   while (w.t < next.t - 40) step(w);
   if (w.t >= next.t) {
     shoot(w, next.dx, next.dy);
     sfx.flick(80);
-    replay.i++;
+    replay.done = true;
     hud();
   }
 }
@@ -363,7 +412,14 @@ function frame(now) {
   if (!still) {
     clock += dt;
     pace += (drama() - pace) * Math.min(1, dt * 14);
-    acc += (dt * pace) / DT;
+    if (look > 0 && (look -= dt) <= 0) stand();
+    if (rise && (rise.t += dt) >= 0.8) {
+      rise = null;
+      clearFloor();
+      hud();
+      say(tries.length === SOAPS - 1 ? 'さいごの1個' : '2個め');
+    }
+    if (!rise) acc += (dt * pace) / DT;
     let n = 0;
     while (acc >= 1 && n++ < 12) {
       acc -= 1;
@@ -391,22 +447,24 @@ function paint(c, v, live) {
   const jx = live && !calm.matches && quake > 0 ? Math.sin(clock * 90) * quake * 5 * v.px : 0;
   const jy = live && !calm.matches && quake > 0 ? Math.cos(clock * 77) * quake * 4 * v.px : 0;
   c.translate(v.ox + jx, v.oy + jy);
-  c.globalAlpha = 0.5;
+  const fade = live && rise ? Math.max(0, 1 - rise.t / 0.6) : 1;
+  c.globalAlpha = 0.5 * fade;
   c.drawImage(v.bands, 0, 0);
-  c.globalAlpha = 1;
+  c.globalAlpha = fade;
   c.drawImage(v.foams, 0, 0);
+  c.globalAlpha = 1;
   c.scale(v.s, v.s);
   water(c, v);
-  if (live && !w.busy && !replay && !ended && canShoot(w)) {
+  if (live && !replay && !ended && !rise && canShoot(w)) {
     if (aim && aim.len >= 12) aimLine(c, v, bath, aim.dx, aim.dy, Math.min(100, aim.len), clock);
-    else if (!save.baths[0].tries && where === 0 && !w.shots.length) teach(c, v);
+    else if (!save.baths[0].tries && where === 0 && !tries.length) teach(c, v);
     const [sx, sy] = at(v, bath.start[0], bath.start[1]);
     const k = aim ? 1.12 : 1 + Math.sin(clock * 5) * 0.05;
     let wob = 0;
     if (aim && aim.len >= 12) wob = Math.sin(clock * 40) * 0.05 * (aim.len / 100);
     soapShape(c, sx, sy, wob, k * 1.15);
   }
-  scene(c, v, w, clock, { frac: live ? Math.min(1, acc) : 0, look: w.busy ? lastSoap : null });
+  scene(c, v, live && rise ? rising() : w, clock, { frac: live ? Math.min(1, acc) : 0, look: w.busy ? lastSoap : null });
   c.fillStyle = '#d6f1ff';
   for (const d of drops) {
     const [x, y] = at(v, d.x, d.y);
@@ -472,16 +530,18 @@ function teach(c, v) {
 }
 
 /* ---- 終わったとき ---- */
-function voice(n, all, soaps) {
-  if (n === all) {
-    if (soaps === 1) return '番台「……石けん、1個だよね？」';
-    if (soaps === 2) return '番台「もう1個は、とっておきなさい」';
-    return '番台「みんな、入りなおし！」';
-  }
+/** 3個とも、ほとんど同じ向きへはじいた。 */
+function same(list) {
+  if (list.length < SOAPS) return false;
+  const [a, ...rest] = list.map((q) => [q.shot.dx, q.shot.dy]);
+  return rest.every((b) => (a[0] * b[0] + a[1] * b[1]) / Math.sqrt((a[0] ** 2 + a[1] ** 2) * (b[0] ** 2 + b[1] ** 2)) > 0.992);
+}
+function voice(n, all) {
+  if (n === all) return '番台「……石けん、1個だよね？」';
   if (n === 0) return '石けんは、だれにも会わなかった。';
   if (all - n === 1) return 'その1人は、なにも気づいていない。';
-  if (all - n <= 3) return `立っている${all - n}人が、手を貸しています。`;
-  return '番台「床は、ふいておいてね」';
+  if (n >= goal) return all - n <= 3 ? `立っている${all - n}人が、手を貸しています。` : `目標の${goal}人に届いた。`;
+  return same(tries) ? '番台「3個とも、同じ向きだったね」' : `目標まで、あと${goal - n}人。`;
 }
 function finish() {
   if (replay) {
@@ -490,47 +550,54 @@ function finish() {
     show();
     if (ai) {
       $('head').innerHTML = `AIは、石けん1個で<em>${w.fallen}人</em>`;
-      $('sub').textContent = `あなたは、石けん${ended.soaps}個で${ended.n === ended.all ? '全員' : `${ended.n}人`}。`;
+      $('sub').textContent = `あなたは${ended.n === ended.all ? '全員' : `${ended.n}人`}。`;
     }
     return;
   }
-  const n = w.fallen;
+  const n = most();
   const all = total(w);
-  const soaps = w.shots.length;
+  const top = tries.find((q) => q.n === n);
   const row = where < 0 ? save.day : save.baths[where];
-  if (where < 0 && row.on !== ymd()) Object.assign(row, { on: ymd(), n: 0, soaps: 0, tries: 0 });
-  const better = n > row.n || (n === row.n && n === all && soaps < row.soaps);
+  if (where < 0 && row.on !== ymd()) Object.assign(row, { on: ymd(), n: 0, soaps: 0, tries: 0, one: 0 });
+  const better = n > row.one;
   const first = row.tries === 0;
   row.tries++;
-  if (better) {
-    row.n = n;
-    row.soaps = soaps;
-  }
+  if (better) row.one = n;
   if (where < 0) markDaily();
   keep();
-  ended = { n, all, soaps, better: better && !first, shots: w.shots.slice(), line: voice(n, all, soaps) };
-  if (n < all) sfx.end();
+  ended = { n, all, better: better && !first, top, list: tries.map((q) => q.n), line: voice(n, all) };
+  if (n < goal) sfx.end();
+  // 床には、いちばん多かった1個のあとを残す
+  if (top.w !== w) {
+    ({ w, trail, bubbles } = top);
+    words = [];
+    lastSoap = null;
+    redraw();
+  }
   show();
   send();
 }
 function show() {
-  const { n, all, soaps, better, line } = ended;
-  const win = n === all;
-  $('head').innerHTML = win ? `石けん${soaps}個で、<em>全員</em>` : all - n === 1 ? 'おしい。あと<em>1人</em>' : `${all}人のうち、<em>${n}人</em>`;
+  const { n, all, better, line, list, top } = ended;
   const row = where < 0 ? save.day : save.baths[where];
-  const mine = better ? 'これまでで、いちばん。' : row.n >= all && !(win && soaps === row.soaps) ? `いちばんは、石けん${row.soaps}個で全員。` : row.n > n ? `いちばんは、${row.n}人。` : '';
+  // のれん: 石けん1個に、布が1枚
+  $('noren').innerHTML = list.map((k, i) => `<span class="${i === top.turn ? 'top' : ''}"><i></i><b>${k}</b></span>`).join('');
+  $('noren').setAttribute('aria-label', list.map((k, i) => `${i + 1}個めは${k}人`).join('、'));
+  $('head').innerHTML = n === all ? '石けん1個で<em>全員</em>' : `石けん1個で<em>${n}人</em>`;
+  const mine = better ? 'これまででいちばん多い。' : row.one > n ? `これまでのいちばんは${row.one}人。` : '';
   $('sub').textContent = `${line}${mine ? ` ${mine}` : ''}`;
   const next = where >= 0 && where + 1 < BATHS.length && isOpen(where + 1);
+  const ok = n >= goal;
   $('next').hidden = !next;
-  $('next').classList.toggle('main', win);
-  $('again').classList.toggle('main', !win || !next);
-  $('ai').hidden = !(win || row.tries >= 3);
+  $('next').classList.toggle('main', ok);
+  $('again').classList.toggle('main', !ok || !next);
+  $('ai').hidden = !(ok || row.tries >= 3);
   $('done').hidden = false;
   $('foot').hidden = true;
 }
-function watch(shots, tag, ai) {
-  replay = { shots, i: 0, ai };
-  w = open(bath);
+function watch(shot, turn, tag, ai) {
+  replay = { shot, done: false, ai };
+  w = open(bath, turn);
   clearFloor();
   $('done').hidden = true;
   $('foot').hidden = false;
@@ -560,13 +627,13 @@ function photo(plain = false) {
   if (plain) return c.toDataURL('image/jpeg', 0.9); // 一覧の絵を作るとき
   g.setTransform(1, 0, 0, 1, 0, 0);
   word(g, 1050, 640, `${ended.n}人`, 170, -0.06, '#ffe500');
-  word(g, 1040, 748, ended.n === ended.all ? `石けん${ended.soaps}個で、全員` : `${ended.all}人のうち`, 42, -0.03, '#ffffff');
+  word(g, 1040, 748, ended.n === ended.all ? '石けん1個で全員' : `石けん1個で、${ended.all}人のうち`, 36, -0.03, '#ffffff');
   return c.toDataURL('image/jpeg', 0.86);
 }
 function send() {
   if (parent === window) return;
-  const { n, all, soaps, line } = ended;
-  const text = `せっけんすべり「${bath.name}」\n${n === all ? `石けん${soaps}個で、${all}人ぜんぶ すべった` : `${all}人のうち、${n}人すべった`}\n${line}`;
+  const { n, all, line } = ended;
+  const text = `せっけんすべり「${bath.name}」\n${n === all ? `石けん1個で、${all}人ぜんぶ すべった` : `石けん1個で、${all}人のうち${n}人すべった`}\n${line}`;
   let image;
   try {
     image = photo();
@@ -582,7 +649,7 @@ function send() {
 
 /* ---- 操作 ---- */
 let from = null;
-const free = () => app.dataset.screen === 'play' && $('sheet').hidden && !replay && !ended && canShoot(w);
+const free = () => app.dataset.screen === 'play' && $('sheet').hidden && !replay && !ended && !rise && canShoot(w);
 function pullOf(e) {
   const k = 100 / Math.max(90, Math.min(150, Math.min(innerWidth, innerHeight) * 0.3));
   const x = (e.clientX - from.x) * k;
@@ -594,6 +661,7 @@ function pullOf(e) {
 }
 cv.addEventListener('pointerdown', (e) => {
   sfx.wake();
+  if (look > 0) return stand(); // 待たずに、つぎの1個へ
   if (!free() || from) return;
   from = { id: e.pointerId, x: e.clientX, y: e.clientY };
   aim = { dx: 0, dy: 0, len: 0 };
@@ -656,15 +724,15 @@ function home() {
   notes();
 }
 function current() {
-  const i = BATHS.findIndex((_, k) => isOpen(k) && !full(k));
+  const i = BATHS.findIndex((_, k) => isOpen(k) && !hit(k));
   return i < 0 ? 0 : i;
 }
 function notes() {
   const i = current();
-  $('goNote').textContent = cleared() === BATHS.length ? `${ones()}軒は、石けん1個` : `${i + 1}軒目 ${BATHS[i].name}`;
+  $('goNote').textContent = cleared() === BATHS.length ? `1個で全員は${ones()}軒` : `${i + 1}軒目 ${BATHS[i].name}`;
   const all = make(best(-1).seed).people.length;
-  const d = save.day.on === ymd() ? save.day : { n: 0, tries: 0 };
-  $('dailyNote').textContent = d.n >= all ? `石けん${d.soaps}個で全員` : d.tries ? `${all}人のうち ${d.n}人` : `${all}人。みんな同じ`;
+  const d = save.day.on === ymd() ? save.day : { n: 0, tries: 0, one: 0 };
+  $('dailyNote').textContent = d.one >= all ? '石けん1個で全員' : d.one ? `${all}人のうち ${d.one}人` : `${all}人。みんな同じ`;
   $('sound').setAttribute('aria-pressed', String(sound.on));
 }
 let after = null;
@@ -677,7 +745,8 @@ function rules(then) {
     <ol class="how">
       <li>画面のどこでも、引いて、はなす。石けんが、逆へすべる</li>
       <li>ふんだ人は、すべる。すべった人にぶつかった人も、すべる</li>
-      <li>石けんは3個。1個で全員すべらせたら、最高</li>
+      <li>石けんは3個。1個ごとに、みんな立ってやりなおす</li>
+      <li>数えるのは、1個でいちばん多くすべった人数。1個で全員をめざす</li>
     </ol>
     <p class="note">湯船に人が落ちると、波が立ちます。<br />けがをする人はいません。</p>
     <button class="btn main" data-do="ok">${after ? 'はじめる' : 'とじる'}</button>`;
@@ -690,8 +759,9 @@ function list() {
   $('card').innerHTML = `<h2 id="cardTitle">銭湯をえらぶ</h2><ul class="list">${BATHS.map((b, i) => {
     const r = save.baths[i];
     const openNow = isOpen(i);
-    const state = full(i) ? `石けん${r.soaps}個で全員` : r.tries ? `${b.people.length}人のうち ${r.n}人` : openNow ? `${b.people.length}人` : 'まだ';
-    return `<li><button data-bath="${i}" class="${full(i) && r.soaps === 1 ? 'full' : ''}" ${openNow ? '' : 'disabled'}><b>${b.name}</b><span>${state}</span></button></li>`;
+    const all = b.people.length;
+    const state = every(i) ? '石けん1個で全員' : r.one ? `1個で${r.one}人／${all}人` : full(i) ? `前に${r.soaps}個で全員` : openNow ? `${all}人・目標${goalOf(b)}人` : 'まだ';
+    return `<li><button data-bath="${i}" class="${every(i) ? 'full' : hit(i) ? 'hit' : ''}" ${openNow ? '' : 'disabled'}><b>${b.name}</b><span>${state}</span></button></li>`;
   }).join('')}</ul><button class="btn" data-do="ok">とじる</button>`;
   $('sheet').hidden = false;
 }
@@ -730,10 +800,10 @@ $('home').addEventListener('click', home);
 $('sound').addEventListener('click', toggleSound);
 $('again').addEventListener('click', restart);
 $('next').addEventListener('click', () => begin(where + 1));
-$('see').addEventListener('click', () => watch(ended.shots, 'いまのを、もう一度。'));
+$('see').addEventListener('click', () => watch(ended.top.shot, ended.top.turn, `いちばん多かった1個。`));
 $('ai').addEventListener('click', () => {
   const b = best(where);
-  watch([{ t: b.t, dx: b.dx, dy: b.dy }], 'AIが見つけた、1個。', true);
+  watch(b, 0, 'AIが見つけた1個。', true);
 });
 document.addEventListener('visibilitychange', () => (before = performance.now()));
 
@@ -742,4 +812,4 @@ layout();
 requestAnimationFrame(frame);
 
 // 調べるとき用（画面の検査から使う）
-globalThis.sekken = { state: () => ({ w, where, ended, view }), begin, shoot: (dx, dy) => fire({ dx, dy, len: 100 }), photo };
+globalThis.sekken = { state: () => ({ w, where, ended, view, tries, rise, look }), begin, shoot: (dx, dy) => fire({ dx, dy, len: 100 }), photo };

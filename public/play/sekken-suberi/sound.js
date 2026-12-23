@@ -111,6 +111,7 @@ export const sfx = {
   },
   pochan: () => (tone(520, 1300, 0.09, 0.2), tone(900, 380, 0.12, 0.1, 'sine', 0.08)),
   kame: () => gate('kame', 80) && tone(220, 200, 0.1, 0.26, 'square'),
+  goal: () => [784, 1175].forEach((f, i) => tone(f, f, 0.3, 0.15, 'triangle', i * 0.1)),
   all: () => {
     kapon(392, 0.42);
     [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, 0.42, 0.13, 'triangle', 0.32 + i * 0.09));
