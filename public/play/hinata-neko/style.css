@@ -655,3 +655,34 @@ svg {
 
 /* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
 body { word-break: auto-phrase; --ph: 1; }
+
+/* 最初の小さな盤で、押すマスを指す指 */
+.yubi {
+  fill: #fff;
+  stroke: #1b1613;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  animation: yubi 1.9s ease-in-out infinite;
+}
+.yubi.one {
+  animation-name: yubi-one;
+}
+@keyframes yubi {
+  0%, 12%, 34%, 60%, 100% { transform: translateY(5px); }
+  20%, 46% { transform: translateY(-1px); }
+}
+@keyframes yubi-one {
+  0%, 20%, 60%, 100% { transform: translateY(5px); }
+  36% { transform: translateY(-1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yubi { animation: none; }
+}
+/* 最初の盤では、言葉を盤のすぐ下に、大きく */
+#app[data-first='true'] .boardwrap {
+  align-items: end;
+}
+#app[data-first='true'] .info {
+  font-size: 18px;
+  line-height: 1.5;
+}

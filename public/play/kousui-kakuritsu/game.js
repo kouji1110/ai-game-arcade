@@ -331,6 +331,9 @@ function renderDay() {
     tagSigns();
     $('scene').insertAdjacentHTML('beforeend', '<p>1日目だけ、しるしの意味が見えます</p>');
   }
+  const word = !S.teach ? '' : S.i === 0 ? 'この空なら、あしたは降る？　%で言う' : S.i === 1 ? 'ここからは、札なし。天気に関係ないしるしも、まじっています' : '';
+  $('lead').textContent = word;
+  $('lead').hidden = !word;
   $('evening').hidden = false;
   $('morning').hidden = true;
   renderStrip();
@@ -367,6 +370,8 @@ function send() {
   if (p >= 60) key = d.rained ? 'wetHigh' : 'dryHigh';
   else if (p <= 40) key = d.rained ? 'wetLow' : 'dryLow';
   $('voice').textContent = VOICES[key][S.i % 2];
+  // 点の決まりは、はじめて点が付いたここで言う
+  if (S.teach && !S.i) $('voice').textContent = p === 50 ? '50%なら、どちらでも75点。言い切るほど、当たれば高く、外すと大きく減ります。' : (d.rained ? p : 100 - p) > 50 ? '当たり。もっと言い切れば、もっと高い点。外すと、大きく減ります。' : 'はずれ。言い切って外すほど、大きく減ります。迷う日は、50%の近くへ。';
   $('next').textContent = S.i + 1 >= S.days.length ? '結果を見る' : '次の夕方へ';
   if (!$('signs').querySelector('em')) tagSigns();
   $('evening').hidden = true;
@@ -531,28 +536,12 @@ function toTitle() {
 
 // ---------- 紙（遊び方・正直さ） ----------
 let sheetBack = null;
-let sheetGo = null; // きまりを出している間だけ、Enter で始められる
-/** はじめての人にだけ、遊ぶ前にきまりを1回出す。 */
+/** はじめての人も、すぐ1日目の夕方から。言うことは、1日目と2日目の画面で1つずつ（renderDay と send）。 */
 function begin(mode) {
-  const seen = lsGet(SLUG + ':rules') === '1' || loadDays().length > 0 || loadBest() > 0 || loadHist() !== null || lsGet(SLUG + ':today') !== null || lsGet('arcade:record:' + SLUG) !== null;
   lsSet(SLUG + ':rules', '1');
-  if (seen) return start(mode);
-  openSheet(
-    '<h2 id="sheetTitle">きまりは3つ</h2><ol class="how">' +
-    '<li><b>1</b><span>夕方の空と町のようすを見る。<em>天気に関係ないしるし</em>もまじっている</span></li>' +
-    '<li><b>2</b><span>あした降る確率を、0〜100%で言う</span></li>' +
-    '<li><b>3</b><span>当たれば高い点。<em>言い切って外す</em>と大きく減る。どのしるしが効いたかは、あくる朝に分かる</span></li>' +
-    '</ol><button class="go" id="sheetGo">はじめる</button>',
-  );
-  sheetGo = () => {
-    closeSheet();
-    start(mode);
-  };
-  $('sheetGo').addEventListener('click', sheetGo);
-  $('sheetGo').focus({ preventScroll: true });
+  start(mode);
 }
 function openSheet(html) {
-  sheetGo = null;
   sheetBack = document.activeElement;
   $('sheetCard').innerHTML = html + '<button class="go" id="sheetClose">とじる</button>';
   $('sheet').hidden = false;
@@ -626,8 +615,7 @@ window.addEventListener('keydown', (e) => {
   if (!$('sheet').hidden) {
     if (e.key === 'Escape' || e.key === 'Enter') {
       e.preventDefault();
-      if (e.key === 'Enter' && sheetGo && document.activeElement === $('sheetGo')) sheetGo();
-      else closeSheet();
+      closeSheet();
     }
     return;
   }

@@ -931,3 +931,16 @@ body { word-break: auto-phrase; --ph: 1; }
   #play .scene { aspect-ratio: auto; min-height: 0; }
   #play .panel { grid-column: 2; grid-row: 2 / 5; align-self: center; margin-top: 0; }
 }
+
+/* はじめての人の1日目と2日目だけの、1行 */
+.lead {
+  margin: 0 0 2px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.lead[hidden] {
+  display: none;
+}

@@ -2468,5 +2468,23 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 255,
+    "due": 260,
+    "text": "第260回までに、ひとりで遊ぶゲームはぜんぶ、説明文を読まずに、押したらすぐ始まる形になる",
+    "forecast": 70,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 255,
+    "due": 262,
+    "text": "第262回までに、説明文をなくしたゲーム3本を何も知らないAIに1問ずつ遊んでもらい、3本とも、決まりをぜんぶ言ってもらう",
+    "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

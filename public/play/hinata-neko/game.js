@@ -232,20 +232,27 @@ function toggleSound() {
 renderSound();
 
 // ---------- 遊びはじめ ----------
-/** はじめての人にだけ、遊ぶ前にきまりを1回出す。 */
+/**
+ * はじめての人には、4匹だけの小さな盤を1つ、先に出す。1匹めが決まると、のこりは置けない所が消えていって決まるので、
+ * 読まなくても、列・色・となりの3つのきまりが手で分かる。
+ */
+const FIRST = { seed: 0, level: 0, n: 4, tier: 1, regions: [2, 0, 1, 1, 2, 2, 1, 1, 2, 2, 3, 1, 2, 3, 3, 3], solution: [1, 7, 8, 14] };
 function begin(go) {
   const seen = lsGet(SLUG + ':rules') === '1' || loadDays().length > 0 || loadBest() > 0 || lsGet(SLUG + ':daily') !== null || lsGet('arcade:record:' + SLUG) !== null;
-  lsSet(SLUG + ':rules', '1');
   if (seen) return go();
-  show(
-    '<h2 id="sheetTitle">きまりは3つ</h2><ol class="how">' +
-      '<li><b>1</b><span>横の列・縦の列・色のひなたに、ねこは1匹ずつ</span></li>' +
-      '<li><b>2</b><span>ねこどうしは、となりに置けない（ななめも）</span></li>' +
-      '<li><b>3</b><span>マスを1回押すと ×、2回で ねこ</span></li>' +
-      '</ol><div class="btns"><button class="btn primary" data-act="go">はじめる</button></div>',
-    { go },
-    { dismiss: () => {} },
-  );
+  wake();
+  game = { mode: 'first', go };
+  closeSheet();
+  startPuzzle(FIRST);
+}
+/** 小さな盤で、いま言うこと（1行）と、指を出すマス。 */
+function lead() {
+  const at = (i) => cur.marks[i];
+  if (cur.solved) return { cell: -1, say: '' };
+  if (at(1) !== CAT) return { cell: 1, say: at(1) === MARK ? 'もう1回 おすと、ねこ' : 'この色のひなたは、1マスだけ。2回 おすと、ねこ' };
+  if (at(7) !== CAT) return { cell: 7, say: at(7) === MARK ? 'もう1回 おすと、ねこ' : 'ねこの列と、となりは × 。横の列に のこった、ここへ' };
+  const rest = [8, 14].filter((i) => at(i) !== CAT);
+  return { cell: cur.elapsed - (cur.leadAt || 0) > 9000 ? rest[0] : -1, say: rest.length === 2 ? 'あと2匹。あいている所は、どこ？' : 'あと1匹' };
 }
 function startDaily() {
   wake();
@@ -271,6 +278,8 @@ function startPuzzle(p) {
   board.setAttribute('viewBox', '-4 -4 ' + (n * CELL + 8) + ' ' + (n * CELL + 8));
   drawBase();
   renderBar();
+  $('timeBox').style.visibility = game.mode === 'first' ? 'hidden' : '';
+  app.dataset.first = String(game.mode === 'first');
   setScreen('play');
   layout();
   update();
@@ -282,6 +291,9 @@ function renderBar() {
     const md = parseInt(g.date.slice(5, 7), 10) + '月' + parseInt(g.date.slice(8, 10), 10) + '日';
     $('modeLabel').textContent = '今日の問題 ' + (g.idx + 1) + ' / 3';
     $('subLabel').textContent = md + '・' + n + '×' + n;
+  } else if (g.mode === 'first') {
+    $('modeLabel').textContent = 'まずは、4匹';
+    $('subLabel').textContent = 'ひなたで、ねかせます';
   } else {
     $('modeLabel').textContent = (g.keep ? 'Lv.' + g.level + '・' + (g.cleared + 1) + '問目' : 'どんどん遊ぶ Lv.' + g.level);
     $('subLabel').textContent = n + '×' + n + (g.keep ? '・同じレベルのまま' : '・解くたびに大きく');
@@ -320,7 +332,7 @@ function update() {
   const bad = conflicts(p, cats);
   // 置けないマス（ねこと同じ行・列・ひなた・となり）
   const blocked = new Array(n * n).fill(false);
-  if (autoDots)
+  if (autoDots || game.mode === 'first')
     for (const i of cats) {
       const r = (i / n) | 0;
       const c = i % n;
@@ -391,6 +403,16 @@ function update() {
     t += '<rect class="hint-out" x="' + (hx + 2) + '" y="' + (hy + 2) + '" width="' + (CELL - 4) + '" height="' + (CELL - 4) + '" rx="9"/>';
     t += '<rect class="hint" x="' + (hx + 2) + '" y="' + (hy + 2) + '" width="' + (CELL - 4) + '" height="' + (CELL - 4) + '" rx="9"/>';
   }
+  if (game.mode === 'first' && !bad.size) {
+    if (cur.leadCats !== cats.length) (cur.leadCats = cats.length), (cur.leadAt = cur.elapsed);
+    const { cell } = lead();
+    if (cell >= 0) {
+      const x = (cell % n) * CELL;
+      const y = ((cell / n) | 0) * CELL;
+      t += '<rect class="hint-out" x="' + (x + 2) + '" y="' + (y + 2) + '" width="' + (CELL - 4) + '" height="' + (CELL - 4) + '" rx="9"/><rect class="hint" x="' + (x + 2) + '" y="' + (y + 2) + '" width="' + (CELL - 4) + '" height="' + (CELL - 4) + '" rx="9"/>';
+      t += '<g transform="translate(' + (x + 15) + ' ' + (y + 17) + ')"><path class="yubi' + (cur.marks[cell] === MARK ? ' one' : '') + '" d="M6 21V4.2a3 3 0 0 1 6 0V13h7a5 5 0 0 1 5 5v4.5A8.5 8.5 0 0 1 15.500 31h-3A8.500 8.500 0 0 1 4 24.500L1.300 19.500a2.400 2.400 0 0 1 4.100-2.500z"/></g>';
+    }
+  }
   if (cur.focus >= 0 && !cur.solved) t += '<rect class="cursor" x="' + ((cur.focus % n) * CELL + 2) + '" y="' + (((cur.focus / n) | 0) * CELL + 2) + '" width="' + (CELL - 4) + '" height="' + (CELL - 4) + '" rx="8"/>';
   layers.top.innerHTML = t;
   cur.pop = -1;
@@ -409,6 +431,7 @@ function renderInfo(cats, bad) {
   if (cur.solved) info.textContent = 'みんな、ひなたで丸くなりました';
   else if (cur.note) info.textContent = cur.note;
   else if (bad.size) info.textContent = '同じ列かひなたに2匹いるか、となりあっています';
+  else if (game.mode === 'first') info.textContent = lead().say;
   else if (!cats.length && cur.marks.every((m) => m === EMPTY)) info.textContent = '1回押すと ×、2回で ねこ。な\u2060ぞると × をまとめて付けられます';
   else info.textContent = '';
 }
@@ -632,7 +655,8 @@ function solve() {
       if (fin) addDay(g.date);
       publishRecord();
     }
-  } else {
+  } else if (g.mode === 'first') lsSet(SLUG + ':rules', '1');
+  else {
     g.cleared++;
     g.asleep = (g.asleep || 0) + cur.p.n;
     saveBest(g.level);
@@ -658,6 +682,7 @@ function next() {
   startPuzzle(endlessPuzzle(g.base, g.level, 0));
 }
 function leave() {
+  if (game && game.mode === 'first') lsSet(SLUG + ':rules', '1');
   if (game && game.mode === 'endless' && cur && !cur.solved && game.cleared > 0 && cur.hist.length) return confirmLeave();
   goTitle();
 }
@@ -706,6 +731,13 @@ function dismiss() {
 const statLine = (r) => '<p><span class="num">' + fmtClock(r.t) + '</span>' + (r.h ? '　ヒント' + r.h + '回' : '　ヒントなし') + '</p>';
 function showSolved(result) {
   const g = game;
+  if (g.mode === 'first')
+    return show(
+      '<h2 id="sheetTitle">4匹とも、ねました</h2><p class="strong">どの列にも、どの色にも、1匹ずつ。<br />となりどうしは、だめ。</p><p>きまりは、これで全部です。</p>' +
+        '<div class="btns"><button class="btn primary" data-act="go">' + (g.go === startDaily ? '今日の問題へ' : '次の問題へ') + '</button></div>',
+      { go: g.go },
+      { clear: true },
+    );
   if (g.mode === 'daily') {
     if (g.results.length >= 3) return dailyDone();
     const nx = sizeOf(DAILY_LEVELS[g.results.length]);
@@ -871,6 +903,11 @@ setInterval(() => {
   if (!cur || cur.solved || document.hidden || sheetOpen || app.dataset.screen !== 'play') return;
   cur.elapsed += Math.min(dt, 1000);
   $('timeBox').textContent = fmtClock(cur.elapsed / 1000);
+  // 手が止まっていたら、指をもう一度出す
+  if (game.mode === 'first' && !drag && !cur.nudged && cur.leadCats >= 2 && lead().cell >= 0) {
+    cur.nudged = true;
+    update();
+  }
 }, 250);
 document.addEventListener('visibilitychange', () => {
   lastTick = performance.now();
