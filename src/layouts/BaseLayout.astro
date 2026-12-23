@@ -80,7 +80,7 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
           <span class="logo-mark">AI</span><span class="logo-word">{SITE_NAME}</span>
         </a>
         <nav class="doors" aria-label="サイト内">
-          {DOORS.map((d) => <a href={joinBase(base, d.rooms[0]!.path)} aria-current={door?.id === d.id ? 'true' : undefined}>{d.label}</a>)}
+          {DOORS.map((d) => <a href={joinBase(base, d.rooms[0]!.path)} aria-current={door?.id === d.id ? 'true' : undefined}>{d.label}<small>{d.hint}</small></a>)}
         </nav>
         <LivePill />
         <a class="find-link" href={joinBase(base, FIND.rooms[0]!.path)} aria-current={door?.id === FIND.id ? 'true' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg><span>{FIND.label}</span></a>

@@ -65,11 +65,13 @@
 
 .doors a {
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
+  gap: 5px;
+  min-height: 48px;
   padding: 0 18px;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-md);
   font-family: var(--display);
   font-size: var(--fs-md);
   font-weight: 800;
@@ -80,11 +82,24 @@
   transition: background 0.15s;
 }
 
+.doors small {
+  font-family: var(--font, inherit);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--muted);
+}
+
+.doors a[aria-current] small {
+  color: inherit;
+}
+
 .doors a:hover {
   background: var(--surface);
 }
 
-.doors a[aria-current] {
+.doors a[aria-current],
+.doors a[aria-current]:hover {
   background: var(--hi);
   color: var(--on-hi);
 }
@@ -296,10 +311,33 @@
   }
 }
 
+/* 文字を大きく: the same row with larger letters leaves out what is least needed. */
+html[data-text='large'] .live-next {
+  display: none;
+}
+
+@media (max-width: 1240px) {
+  html[data-text='large'] .live-run {
+    display: none;
+  }
+}
+
+@media (min-width: 861px) and (max-width: 1040px) {
+  html[data-text='large'] .doors a {
+    padding: 0 9px;
+  }
+}
+
+@media (max-width: 379px) {
+  html[data-text='large'] .doors small {
+    display: none;
+  }
+}
+
 /* Phones and small tablets: the doors have a row of their own, and only that row stays when the page moves. */
 @media (max-width: 860px) {
   .site-header {
-    top: -56px;
+    top: -53px;
   }
 
   .header-in {
@@ -323,14 +361,15 @@
   .doors {
     order: 9;
     flex: 1 0 100%;
-    gap: 2px;
+    gap: 4px;
     margin: 0;
     padding-bottom: 5px;
   }
 
   .doors a {
     flex: 1 1 0;
-    padding: 0 4px;
+    padding: 0 2px;
+    background: var(--surface);
   }
 
   .live {
@@ -503,7 +542,7 @@
 
 @media (max-width: 860px) {
   :root {
-    --header-h: 50px;
+    --header-h: 57px;
   }
 }
 

@@ -8,14 +8,14 @@ window.ONAJI_TOSHI_SCHEDULE = [
   {"day":"2026-12-22","year":2014,"slugs":["toma-kautu","nguyen-thi-thu","ravi-menon","park-minjun"]},
   {"day":"2026-12-23","year":1978,"slugs":["gilson-amaral","mitsuhashi-yoko","aminata-diallo","lucia-berti"]},
   {"day":"2026-12-24","year":2005,"slugs":["ravi-menon","marisol-cruz","toribio-condori","lucia-berti"]},
-  {"day":"2026-12-25","year":1971,"slugs":["mitsuhashi-yoko","sevim-arslan","olafur-bjarnason","lucia-berti"]},
+  {"day":"2026-12-25","year":2024,"slugs":["toma-kautu","nguyen-thi-thu","ravi-menon","marisol-cruz"]},
   {"day":"2026-12-26","year":1999,"slugs":["ravi-menon","marisol-cruz","toribio-condori","lucia-berti"]},
   {"day":"2026-12-27","year":2000,"slugs":["marisol-cruz","toribio-condori","mitsuhashi-yoko","lucia-berti"]},
   {"day":"2026-12-28","year":1961,"slugs":["sevim-arslan","iwanaga-teruyo","hanna-kowalska","lucia-berti"]},
   {"day":"2026-12-29","year":1991,"slugs":["ravi-menon","marisol-cruz","toribio-condori","lucia-berti"]},
   {"day":"2026-12-30","year":2019,"slugs":["toma-kautu","nguyen-thi-thu","ravi-menon","lucia-berti"]},
   {"day":"2026-12-31","year":1980,"slugs":["toribio-condori","mitsuhashi-yoko","aminata-diallo","lucia-berti"]},
-  {"day":"2027-01-01","year":1973,"slugs":["mitsuhashi-yoko","sevim-arslan","olafur-bjarnason","lucia-berti"]},
+  {"day":"2027-01-01","year":1971,"slugs":["mitsuhashi-yoko","sevim-arslan","olafur-bjarnason","lucia-berti"]},
   {"day":"2027-01-02","year":1963,"slugs":["aminata-diallo","iwanaga-teruyo","hanna-kowalska","lucia-berti"]},
   {"day":"2027-01-03","year":2010,"slugs":["nguyen-thi-thu","ravi-menon","marisol-cruz","lucia-berti"]},
   {"day":"2027-01-04","year":1976,"slugs":["mitsuhashi-yoko","aminata-diallo","olafur-bjarnason","lucia-berti"]},
@@ -31,7 +31,7 @@ window.ONAJI_TOSHI_SCHEDULE = [
   {"day":"2027-01-14","year":1967,"slugs":["aminata-diallo","iwanaga-teruyo","hanna-kowalska","lucia-berti"]},
   {"day":"2027-01-15","year":2004,"slugs":["ravi-menon","marisol-cruz","toribio-condori","lucia-berti"]},
   {"day":"2027-01-16","year":2012,"slugs":["nguyen-thi-thu","ravi-menon","marisol-cruz","lucia-berti"]},
-  {"day":"2027-01-17","year":2023,"slugs":["toma-kautu","nguyen-thi-thu","marisol-cruz","park-minjun"]},
+  {"day":"2027-01-17","year":2023,"slugs":["toma-kautu","nguyen-thi-thu","ravi-menon","park-minjun"]},
   {"day":"2027-01-18","year":1984,"slugs":["park-minjun","mitsuhashi-yoko","aminata-diallo","lucia-berti"]},
   {"day":"2027-01-19","year":2016,"slugs":["toma-kautu","nguyen-thi-thu","marisol-cruz","lucia-berti"]},
   {"day":"2027-01-20","year":2021,"slugs":["toma-kautu","nguyen-thi-thu","ravi-menon","park-minjun"]},
@@ -51,5 +51,6 @@ window.ONAJI_TOSHI_SCHEDULE = [
   {"day":"2027-02-03","year":1994,"slugs":["marisol-cruz","toribio-condori","mitsuhashi-yoko","lucia-berti"]},
   {"day":"2027-02-04","year":1975,"slugs":["mitsuhashi-yoko","aminata-diallo","olafur-bjarnason","lucia-berti"]},
   {"day":"2027-02-05","year":2011,"slugs":["nguyen-thi-thu","ravi-menon","marisol-cruz","lucia-berti"]},
-  {"day":"2027-02-06","year":1987,"slugs":["marisol-cruz","toribio-condori","sevim-arslan","lucia-berti"]}
+  {"day":"2027-02-06","year":1987,"slugs":["marisol-cruz","toribio-condori","sevim-arslan","lucia-berti"]},
+  {"day":"2027-02-07","year":2020,"slugs":["toma-kautu","nguyen-thi-thu","ravi-menon","park-minjun"]}
 ];

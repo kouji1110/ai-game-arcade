@@ -295,6 +295,7 @@
   text-decoration-color: transparent;
   text-underline-offset: 3px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .ly-when a:hover {

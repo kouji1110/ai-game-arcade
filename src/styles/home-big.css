@@ -92,14 +92,28 @@
   right: 28px;
   font-size: var(--fs-2xl);
 }
+/* A phone: the words, the creatures, and the button under their feet, one below the other. It used to lie over them, and
+   covered the years written under each. */
 @media (max-width: 760px) {
   .big {
+    justify-items: start;
+    gap: 8px;
     min-height: 0;
     margin-top: 14px;
+    padding: 20px 20px 18px;
+  }
+  .big::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 76px;
+    background: #7dbb57;
   }
   .big-text {
-    gap: 8px;
-    padding: 20px 20px 0;
+    display: contents;
+  }
+  .big-text > * {
+    z-index: 1;
   }
   .big strong {
     font-size: clamp(2.5rem, 13vw, 3.5rem);
@@ -111,19 +125,20 @@
   .big-art {
     position: relative;
     inset: auto;
-    height: 250px;
-    margin-top: -4px;
+    justify-self: stretch;
+    height: 200px;
+    margin: -40px -20px 0;
+  }
+  .big-art img {
+    object-position: bottom;
   }
   .big-art b {
-    top: 6px;
+    top: 30px;
     right: 20px;
     font-size: var(--fs-xl);
   }
   .big .btn {
-    position: absolute;
-    left: 20px;
-    right: 20px;
-    bottom: -246px;
-    z-index: 2;
+    order: 1;
+    justify-self: stretch;
   }
 }

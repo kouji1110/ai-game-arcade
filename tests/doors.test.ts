@@ -8,7 +8,12 @@ describe('the doors of the site', () => {
   it('are five in the header, each a word of at most three letters', () => {
     // Owner request 29: the header had grown to 18 entries. A new kind of work becomes a room behind a door.
     expect(DOORS).toHaveLength(5);
-    for (const d of DOORS) expect([...d.label].length, d.label).toBeLessThanOrEqual(3);
+    for (const d of DOORS) {
+      expect([...d.label].length, d.label).toBeLessThanOrEqual(3);
+      // Under the word stands what is behind it: a visitor could not guess 「見る」 or 「きょう」 alone.
+      expect([...(d.hint ?? '')].length, d.label).toBeGreaterThan(0);
+      expect([...(d.hint ?? '')].length, d.label).toBeLessThanOrEqual(6);
+    }
   });
 
   it('lead to pages that exist, each behind one door only, with short names', () => {

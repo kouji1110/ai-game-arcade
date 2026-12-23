@@ -13,6 +13,8 @@ export interface Room {
 export interface Door {
   id: 'asobu' | 'yomu' | 'miru' | 'tsukau' | 'kyou' | 'sagasu' | 'ai';
   label: string;
+  /** What is behind it, in a few letters under the word: 「見る」「きょう」 alone could not be guessed. */
+  hint?: string;
   /** The door opens on the first of these. */
   rooms: readonly Room[];
   /** Other addresses that belong to it. */
@@ -20,20 +22,20 @@ export interface Door {
 }
 
 export const DOORS: readonly Door[] = [
-  { id: 'asobu', label: '遊ぶ', rooms: [{ path: 'games/', label: 'ゲーム' }, { path: 'kodomo/', label: 'こどもと遊ぶ' }], also: ['tags/'] },
+  { id: 'asobu', label: '遊ぶ', hint: 'ゲーム', rooms: [{ path: 'games/', label: 'ゲーム' }, { path: 'kodomo/', label: 'こどもと遊ぶ' }], also: ['tags/'] },
   {
-    id: 'yomu', label: '読む', rooms: [
+    id: 'yomu', label: '読む', hint: '小説・謎とき', rooms: [
       { path: 'stories/', label: '小説' }, { path: 'lives/', label: 'いくつもの一生' }, { path: 'mysteries/', label: 'ミステリー' }, { path: 'nikki/', label: '交換日記' },
     ],
   },
   {
-    id: 'miru', label: '見る', rooms: [
+    id: 'miru', label: '見る', hint: '絵・図鑑', rooms: [
       { path: 'gallery/', label: 'ギャラリー' }, { path: 'zukan/', label: '図鑑' }, { path: 'damashie/', label: 'だまし絵' }, { path: 'lab/', label: '実験室' },
     ],
   },
-  { id: 'tsukau', label: '使う', rooms: [{ path: 'tools/', label: 'ツール' }] },
+  { id: 'tsukau', label: '使う', hint: 'ツール', rooms: [{ path: 'tools/', label: 'ツール' }] },
   {
-    id: 'kyou', label: 'きょう', rooms: [
+    id: 'kyou', label: 'きょう', hint: 'ラジオ・新聞', rooms: [
       { path: 'bangumi/', label: '番組表' }, { path: 'radio/', label: 'ラジオ' }, { path: 'shinbun/', label: 'となり町日報' }, { path: 'kane/', label: '除夜の鐘' },
     ],
   },
