@@ -54,112 +54,105 @@
   transform: rotate(-8deg) scale(1.06);
 }
 
-/* On wide screens the menu wrapper is invisible: the nav and the buttons sit in the header row. */
-.site-menu {
-  display: contents;
-}
-
-.site-nav {
+/* The five doors (src/lib/doors.ts). */
+.doors {
   display: flex;
   align-items: center;
-  gap: 2px;
-  margin-left: 4px;
+  gap: 4px;
+  margin-left: 8px;
   margin-right: auto;
 }
 
-.site-nav a {
-  padding: 8px 12px;
+.doors a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
   border-radius: var(--r-pill);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  line-height: 1.3;
+  font-family: var(--display);
+  font-size: var(--fs-md);
+  font-weight: 800;
+  line-height: 1;
   color: var(--text);
   text-decoration: none;
   white-space: nowrap;
   transition: background 0.15s;
 }
 
-.site-nav a:hover {
+.doors a:hover {
   background: var(--surface);
 }
 
-.site-nav a[aria-current='page'] {
-  background: var(--text);
-  color: var(--bg);
-}
-
-.menu-toggle,
-.menu-extra {
-  display: none;
-}
-
-/* 「もっと」: the pages that do not fit in the row, on wide screens. On phones they are all in the menu. */
-.nav-more {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.nav-more::after {
-  content: '';
-  width: 7px;
-  height: 7px;
-  margin-top: -4px;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
-
-.nav-more:hover,
-.is-more .nav-more {
+.doors a[aria-current] {
   background: var(--hi);
   color: var(--on-hi);
 }
 
-@media (min-width: 1181px) {
-  .is-more .menu-extra {
-    position: absolute;
-    inset: 100% 0 auto;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-    gap: 8px;
-    margin: 0;
-    padding: 20px calc((100% - var(--page)) / 2) 24px;
-    background: var(--bg);
-    border-bottom: 1px solid var(--line);
-  }
+/* さがす */
+.find-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
 
-  .is-more .menu-extra a {
-    display: flex;
-    align-items: center;
-    min-height: 52px;
-    padding: 0 18px;
-    border-radius: var(--r-md);
-    background: var(--surface);
-    color: var(--text);
-    font-weight: 700;
-    text-decoration: none;
-  }
+.find-link:hover {
+  background: var(--surface);
+}
 
-  .is-more .menu-extra a:hover {
-    background: var(--hi);
-    color: var(--on-hi);
-  }
+.find-link[aria-current] {
+  background: var(--hi);
+  color: var(--on-hi);
+}
 
-  .is-more .menu-find {
-    display: none !important;
-  }
+.find-link svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+/* The rooms behind a door, on top of the first page of each. */
+.rooms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 16px 0 0;
+}
+
+.rooms a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.rooms a:hover {
+  background: var(--surface-2);
+}
+
+.rooms a[aria-current] {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 /* いま動いている、のしるし: the run number and the time to the next one. */
@@ -257,255 +250,19 @@
   display: none;
 }
 
-@media (min-width: 1181px) {
-  .find-link {
-    order: 1;
-  }
-
-  .live {
-    order: 2;
-  }
-
-  .text-size {
-    order: 3;
-  }
-}
-
-/* What stands in the row on wide screens has to fit into --page (1240px at most), in both letter sizes: scripts/header-fit.mjs measures it. */
-.more-late,
-.more-wide {
-  display: none !important;
-}
-
-@media (min-width: 1181px) {
-  .live-next,
-  .nav-menu {
-    display: none;
-  }
-
-  .is-more .more-wide {
-    display: flex !important;
-  }
-
-  html[data-text='large'] .live-run,
-  html[data-text='large'] .ts-label {
-    display: none;
-  }
-
-  html[data-text='large'] .ts-short {
-    display: inline-flex;
-  }
-
-  html[data-text='large'] .nav-late {
-    display: none;
-  }
-
-  html[data-text='large'] .is-more .more-late {
-    display: flex !important;
-  }
-}
-
-@media (min-width: 1181px) and (max-width: 1290px) {
-  .live-run {
-    display: none;
-  }
-
-  .site-nav a,
-  .nav-more {
-    padding: 8px 9px;
-  }
-}
-
-/* Phones and tablets: one row (logo, the live mark, メニュー). The links open below as large rows. */
-@media (max-width: 1180px) {
-  .header-in {
-    flex-wrap: wrap;
-    min-height: 56px;
-    gap: 0 8px;
-  }
-
-  .logo {
-    font-size: var(--fs-base);
-    margin-right: auto;
-  }
-
-  .logo-mark {
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
-  }
-
-  .live {
-    position: relative;
-    min-height: 36px;
-    padding: 0 11px 0 10px;
-  }
-
-  /* The mark stays slim; the finger gets 44px. */
-  .live::after {
-    content: '';
-    position: absolute;
-    inset: -4px 0;
-  }
-
+/* What stands in the row has to fit into --page, in both letter sizes: scripts/header-fit.mjs measures it. */
+@media (max-width: 1320px) {
   .live-next {
     display: none;
   }
+}
 
-  .menu-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 40px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: var(--r-pill);
-    background: var(--surface);
-    font-size: var(--fs-sm);
-    font-weight: 700;
+@media (max-width: 1100px) {
+  .doors a {
+    padding: 0 13px;
   }
 
-  .menu-icon,
-  .menu-icon::before,
-  .menu-icon::after {
-    display: block;
-    width: 16px;
-    height: 2px;
-    border-radius: 2px;
-    background: currentColor;
-    transition: transform 0.2s var(--ease);
-  }
-
-  .menu-icon {
-    position: relative;
-  }
-
-  .menu-icon::before,
-  .menu-icon::after {
-    content: '';
-    position: absolute;
-    left: 0;
-  }
-
-  .menu-icon::before {
-    top: -5px;
-  }
-
-  .menu-icon::after {
-    top: 5px;
-  }
-
-  .is-open .menu-icon {
-    background: transparent;
-  }
-
-  .is-open .menu-icon::before {
-    transform: translateY(5px) rotate(45deg);
-  }
-
-  .is-open .menu-icon::after {
-    transform: translateY(-5px) rotate(-45deg);
-  }
-
-  .nav-more {
-    display: none;
-  }
-
-  .site-menu {
-    display: none;
-    flex-basis: 100%;
-    padding: 8px 0 20px;
-  }
-
-  .is-open .site-menu {
-    display: block;
-  }
-
-  .site-nav {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    margin: 0;
-  }
-
-  .site-nav a {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 56px;
-    padding: 0 4px;
-    border-radius: 0;
-    border-bottom: 1px solid var(--line);
-    font-family: var(--display);
-    font-size: var(--fs-xl);
-    font-weight: 800;
-  }
-
-  .site-nav a::after {
-    content: '→';
-    font-size: var(--fs-base);
-    color: var(--muted);
-  }
-
-  .site-nav a:hover {
-    background: transparent;
-  }
-
-  .site-nav a[aria-current='page'] {
-    background: transparent;
-    color: var(--text);
-  }
-
-  .site-nav a[aria-current='page']::before {
-    content: '';
-    order: -1;
-    flex: none;
-    width: 10px;
-    height: 10px;
-    margin-right: 10px;
-    border-radius: 50%;
-    background: var(--hi);
-    box-shadow: 0 0 0 1px var(--text);
-  }
-
-  .site-nav a[aria-current='page']::after {
-    margin-left: auto;
-  }
-
-  .menu-extra {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 16px 0 12px;
-  }
-
-  .menu-extra a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 16px;
-    border-radius: var(--r-pill);
-    background: var(--surface);
-    font-size: var(--fs-sm);
-    font-weight: 700;
-    text-decoration: none;
-  }
-
-  /* 文字を大きく: outside the menu, next to it, as a short 「文字 大」 (the full name is the aria-label). */
-  .text-size {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    min-height: 40px;
-    padding: 0 10px;
-    border: 0;
-    background: var(--surface);
-    font-family: var(--display);
-    font-weight: 800;
-    line-height: 1;
-  }
-
+  .live-run,
   .ts-label {
     display: none;
   }
@@ -523,13 +280,80 @@
   .ts-sign {
     font-size: var(--fs-lg);
   }
+
+  .text-size {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 40px;
+    padding: 0 10px;
+    border: 0;
+    background: var(--surface);
+    font-family: var(--display);
+    font-weight: 800;
+    line-height: 1;
+  }
 }
 
-@media (max-width: 420px) {
+/* Phones and small tablets: the doors have a row of their own, and only that row stays when the page moves. */
+@media (max-width: 860px) {
+  .site-header {
+    top: -56px;
+  }
 
-  /* Phones: the yellow 「AI」 mark stands for the site name, so the row has room for 「文字 大」
-     (the name is still read out). */
-  .logo-word {
+  .header-in {
+    flex-wrap: wrap;
+    gap: 0 8px;
+    min-height: 0;
+  }
+
+  .logo {
+    min-height: 56px;
+    margin-right: auto;
+    font-size: var(--fs-base);
+  }
+
+  .logo-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+
+  .doors {
+    order: 9;
+    flex: 1 0 100%;
+    gap: 2px;
+    margin: 0;
+    padding-bottom: 5px;
+  }
+
+  .doors a {
+    flex: 1 1 0;
+    padding: 0 4px;
+  }
+
+  .live {
+    position: relative;
+    padding: 0 11px 0 10px;
+  }
+
+  /* The mark stays slim; the finger gets 44px. */
+  .live::after {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
+  }
+
+  .rooms a {
+    padding: 0 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  /* The yellow 「AI」 mark stands for the site name, and the magnifier for さがす (both names are still read out). */
+  .logo-word,
+  .find-link span {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -538,24 +362,11 @@
     white-space: nowrap;
   }
 
-  .live-run {
-    display: none;
-  }
-}
-
-/* Narrow phones: the menu button keeps its name for screen readers but shows only the icon. */
-@media (max-width: 420px) {
-  .menu-toggle {
-    padding: 0 13px;
-  }
-
-  .menu-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
+  .find-link {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+    background: var(--surface);
   }
 }
 
@@ -571,8 +382,7 @@
   width: var(--page);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 32px 64px;
+  gap: 40px;
 }
 
 .footer-say {
@@ -598,26 +408,35 @@
   color: #a2a5b1;
 }
 
-.footer-links {
+.footer-doors {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 28px 20px;
+}
+
+.footer-doors p {
+  margin: 0 0 4px;
+  color: #a2a5b1;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.footer-doors ul {
   margin: 0;
   padding: 0;
   list-style: none;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 24px;
-  align-content: start;
 }
 
-.footer-links a {
+.footer-doors a {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   font-size: var(--fs-sm);
   font-weight: 700;
   text-decoration: none;
 }
 
-.footer-links a:hover {
+.footer-doors a:hover {
   text-decoration: underline;
   text-decoration-color: var(--hi);
   text-decoration-thickness: 2px;
@@ -632,13 +451,19 @@
   color: #a2a5b1;
 }
 
+@media (max-width: 1000px) {
+  .footer-doors {
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  }
+}
+
 @media (max-width: 760px) {
   .site-footer {
     padding: 40px 0 32px;
   }
 
   .footer-in {
-    grid-template-columns: 1fr;
+    gap: 28px;
   }
 }
 
@@ -647,8 +472,8 @@
   --header-h: 65px;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 860px) {
   :root {
-    --header-h: 57px;
+    --header-h: 50px;
   }
 }

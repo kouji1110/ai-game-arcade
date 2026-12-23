@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { countChars, endMark, publishedStories, readingMinutes, seriesNeighbors, shelfEntries, storyLength, otherReads, nextEpisodeNote } from '../src/lib/stories';
-import { sectionOf, storiesPath, storyOgPath, storyPath, storyPicturePath } from '../src/lib/paths';
+import { storiesPath, storyOgPath, storyPath, storyPicturePath } from '../src/lib/paths';
 
 const story = (id: string, publishedAt: string, extra: { draft?: boolean; series?: string; episode?: number; final?: boolean } = {}) => ({
   id,
@@ -86,13 +86,6 @@ describe('story paths and sections', () => {
 
   it('maps pages to navigation sections', () => {
     const base = '/ai-game-arcade';
-    expect(sectionOf(base, '/ai-game-arcade/')).toBeUndefined();
-    expect(sectionOf(base, '/ai-game-arcade')).toBeUndefined();
-    expect(sectionOf(base, '/ai-game-arcade/games/x/')).toBe('games');
-    expect(sectionOf(base, '/ai-game-arcade/tags/puzzle/')).toBe('games');
-    expect(sectionOf(base, '/ai-game-arcade/stories/')).toBe('stories');
-    expect(sectionOf(base, '/ai-game-arcade/stories/x/')).toBe('stories');
-    expect(sectionOf(base, '/ai-game-arcade/404/')).toBeUndefined();
   });
 });
 

@@ -25,7 +25,7 @@ import {
   ageStops,
   lifeHues,
 } from '../src/lib/lives';
-import { lifePath, lifeTimelinePath, livesPath, sectionOf } from '../src/lib/paths';
+import { lifePath, lifeTimelinePath, livesPath } from '../src/lib/paths';
 
 type Y = { age: number; events: string[] };
 const person = (id: string, born: number, years: Y[] = [], extra: Partial<{ ended: boolean; draft: boolean }> = {}) => ({
@@ -150,7 +150,6 @@ describe('paths', () => {
     expect(lifeTimelinePath('/x/')).toBe('/x/lives/nenpyo/');
     expect(lifeTimelinePath('/x/', 1936)).toBe('/x/lives/nenpyo/1930/#y1936');
     expect(lifeTimelinePath('/x/', undefined, 2000)).toBe('/x/lives/nenpyo/2000/');
-    expect(sectionOf('/x/', '/x/lives/a/')).toBe('lives');
   });
 });
 

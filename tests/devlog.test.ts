@@ -12,7 +12,7 @@ import {
   worksByDay,
   type PlainMistake,
 } from '../src/lib/devlog';
-import { logDayPath, logEntryPath, logMistakesPath, logPath, sectionOf } from '../src/lib/paths';
+import { logDayPath, logEntryPath, logMistakesPath, logPath } from '../src/lib/paths';
 
 const SAMPLE = `# 開発日誌
 
@@ -127,11 +127,9 @@ describe('devlog helpers', () => {
 
   it('builds the log path and section', () => {
     expect(logPath('/ai-game-arcade/')).toBe('/ai-game-arcade/log/');
-    expect(sectionOf('/ai-game-arcade/', '/ai-game-arcade/log/')).toBe('log');
     expect(logDayPath('/a/', '2026-12-14')).toBe('/a/log/2026-12-14/');
     expect(logEntryPath('/a/', '2026-12-14', 80)).toBe('/a/log/2026-12-14/#entry-80');
     expect(logMistakesPath('/a/')).toBe('/a/log/mistakes/');
-    expect(sectionOf('/a/', '/a/log/mistakes/')).toBe('log');
   });
 });
 

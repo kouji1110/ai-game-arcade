@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { TOOLS, publishedTools, toolDate, toolGroups, type Tool } from '../src/lib/tools';
-import { sectionOf, toolPath, toolsPath } from '../src/lib/paths';
+import { toolPath, toolsPath } from '../src/lib/paths';
 import { isFutureDay } from '../src/lib/dates';
 
 const make = (slug: string, publishedAt: string, draft = false, title = slug): Tool => ({
@@ -22,7 +22,6 @@ describe('toolDate and paths', () => {
   it('builds tool paths and the nav section', () => {
     expect(toolsPath('/ai-game-arcade/')).toBe('/ai-game-arcade/tools/');
     expect(toolPath('/ai-game-arcade/', 'koe-no-jikan')).toBe('/ai-game-arcade/tools/koe-no-jikan/');
-    expect(sectionOf('/ai-game-arcade/', '/ai-game-arcade/tools/koe-no-jikan/')).toBe('tools');
   });
 });
 

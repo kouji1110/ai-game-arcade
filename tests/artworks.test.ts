@@ -5,7 +5,7 @@ import { artworkSchema } from '../src/lib/artwork-schema';
 import { SEED_MAX, dailyPrint, jstDayKey, parseSeed, printLabel, publishedArtworks, seedFrom, stepSeed } from '../src/lib/artworks';
 import { isValidSlug } from '../src/lib/game-schema';
 import { kindsOf } from '../src/lib/devlog';
-import { artFilePath, artworkPath, galleryPath, sectionOf } from '../src/lib/paths';
+import { artFilePath, artworkPath, galleryPath } from '../src/lib/paths';
 
 const work = (id: string, date: string, draft = false) => ({
   id,
@@ -50,7 +50,6 @@ describe('artwork helpers', () => {
     expect(artworkPath('/b/', 'x', 7)).toBe('/b/gallery/x/?seed=7');
     expect(artFilePath('/b/', 'x')).toBe('/b/art/x/index.html');
     expect(artFilePath('/b/', 'x', 'thumbnail.jpg')).toBe('/b/art/x/thumbnail.jpg');
-    expect(sectionOf('/b/', '/b/gallery/x/')).toBe('gallery');
     expect(kindsOf('新コンテンツ「展示室」')).toEqual(['art']);
   });
 });

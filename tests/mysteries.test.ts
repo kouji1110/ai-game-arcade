@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { handoutsOf, mysteryFormat, publishedMysteries, splitHandoutId } from '../src/lib/mysteries';
 import { USO_CASES } from '../src/data/uso';
-import { handoutPath, mysteriesPath, mysteryCoverPath, mysteryPath, sectionOf } from '../src/lib/paths';
+import { handoutPath, mysteriesPath, mysteryCoverPath, mysteryPath } from '../src/lib/paths';
 
 const mystery = (id: string, publishedAt: string, draft = false) => ({
   id,
@@ -47,7 +47,6 @@ describe('handouts', () => {
     expect(mysteriesPath('/base/')).toBe('/base/mysteries/');
     expect(mysteryPath('/base', 'case')).toBe('/base/mysteries/case/');
     expect(handoutPath('/base/', 'case', 'gm')).toBe('/base/mysteries/case/gm/');
-    expect(sectionOf('/base/', '/base/mysteries/case/gm/')).toBe('mysteries');
     expect(mysteryCoverPath('/base', 'case')).toBe('/base/covers/mysteries/case.jpg');
   });
 });

@@ -1,5 +1,10 @@
 /* マニアック図鑑 (/zukan/). A black catalogue in both themes: the things themselves are the light, so the header goes dark with it. */
-body:has(.zk) .site-header {
+body:has(.rooms ~ .zk) {
+  background: #000;
+}
+
+body:has(.zk) .site-header,
+body:has(.zk) .rooms {
   --bg: #000;
   --text: #f3f4f6;
   --muted: #a2a5b1;

@@ -19,7 +19,7 @@ for (const large of [false, true]) {
     await page.waitForTimeout(60);
     const over = await page.evaluate(() => {
       const row = document.querySelector('.header-in');
-      const right = [...document.querySelectorAll('.header-in > *, .site-nav > *')].filter((e) => e.offsetParent).reduce((m, e) => Math.max(m, e.getBoundingClientRect().right), 0);
+      const right = [...document.querySelectorAll('.header-in > *, .doors > *')].filter((e) => e.offsetParent).reduce((m, e) => Math.max(m, e.getBoundingClientRect().right), 0);
       return Math.round(Math.max(right - row.getBoundingClientRect().right, document.documentElement.scrollWidth - document.documentElement.clientWidth));
     });
     if (over > 1) {

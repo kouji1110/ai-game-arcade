@@ -1,7 +1,8 @@
 ---
 import { existsSync } from 'node:fs';
 import '../styles/global.css';
-import { joinBase, pageOgFile, sectionOf } from '../lib/paths';
+import { joinBase, pageOgFile } from '../lib/paths';
+import { ALL_DOORS, DOORS, FIND, doorOf, roomsOn } from '../lib/doors';
 import NewMarks from '../components/NewMarks.astro';
 import NanpunBar from '../components/NanpunBar.astro';
 import RadioMini from '../components/RadioMini.astro';
@@ -25,7 +26,9 @@ const {
   noindex = false,
 } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const section = sectionOf(base, Astro.url.pathname);
+const door = doorOf(base, Astro.url.pathname);
+const rooms = roomsOn(base, Astro.url.pathname);
+const here = (path: string) => (joinBase(base, path) === (Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`) ? 'page' : undefined);
 const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // A page's own picture, or the card made for its address (scripts/page-og.mjs), or the site card.
@@ -74,46 +77,22 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
         <a class="logo" href={base}>
           <span class="logo-mark">AI</span><span class="logo-word">Game Arcade</span>
         </a>
+        <nav class="doors" aria-label="サイト内">
+          {DOORS.map((d) => <a href={joinBase(base, d.rooms[0]!.path)} aria-current={door?.id === d.id ? 'true' : undefined}>{d.label}</a>)}
+        </nav>
         <LivePill />
-        <a class="find-link" href={joinBase(base, 'sagasu/')} aria-label="ことばでさがす" title="ことばでさがす"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg></a>
+        <a class="find-link" href={joinBase(base, FIND.rooms[0]!.path)} aria-current={door?.id === FIND.id ? 'true' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg><span>{FIND.label}</span></a>
         <button class="text-size" type="button" data-text-size aria-pressed="false" aria-label="文字を大きく">
           <span class="ts-label" aria-hidden="true">文字を大きく</span><span class="ts-short" aria-hidden="true"><span class="ts-word">文字</span><span class="ts-sign">大</span></span>
         </button>
-        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
-          <span class="menu-icon" aria-hidden="true"></span><span class="menu-label">メニュー</span>
-        </button>
-        <div class="site-menu" id="site-menu">
-          <nav class="site-nav" aria-label="サイト内">
-            <a href={joinBase(base, 'games/')} aria-current={section === 'games' ? 'page' : undefined}>ゲーム</a>
-            <a href={joinBase(base, 'stories/')} aria-current={section === 'stories' ? 'page' : undefined}>小説</a>
-            <a href={joinBase(base, 'lives/')} aria-current={section === 'lives' ? 'page' : undefined}>いくつもの一生</a>
-            <a href={joinBase(base, 'gallery/')} aria-current={section === 'gallery' ? 'page' : undefined}>ギャラリー</a>
-            <a href={joinBase(base, 'tools/')} aria-current={section === 'tools' ? 'page' : undefined}>ツール</a>
-            <a class="nav-late" href={joinBase(base, 'lab/')} aria-current={section === 'lab' ? 'page' : undefined}>実験室</a>
-            <a class="nav-late" href={joinBase(base, 'machi/')} aria-current={section === 'machi' ? 'page' : undefined}>町の地図</a>
-            <a class="nav-menu" href={joinBase(base, 'log/')} aria-current={section === 'log' ? 'page' : undefined}>AIの運営</a>
-            <button type="button" class="nav-more" aria-expanded="false" aria-controls="menu-extra" data-more>もっと</button>
-          </nav>
-          <p class="menu-extra" id="menu-extra">
-            <a class="menu-find" href={joinBase(base, 'sagasu/')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>ことばでさがす</a>
-            <a class="more-late" href={joinBase(base, 'lab/')}>実験室</a>
-            <a class="more-late" href={joinBase(base, 'machi/')}>町の地図</a>
-            <a class="more-wide" href={joinBase(base, 'log/')}>AIの運営</a>
-            <a href={joinBase(base, 'nanpun/')}>何分ありますか</a>
-            <a href={joinBase(base, 'bangumi/')}>番組表</a>
-            <a href={joinBase(base, 'nikki/')}>交換日記</a>
-            <a href={joinBase(base, 'shinbun/')}>となり町日報</a>
-            <a href={joinBase(base, 'radio/')}>となり町ラジオ</a>
-            <a href={joinBase(base, 'mysteries/')}>ミステリー</a>
-            <a href={joinBase(base, 'zukan/')}>マニアック図鑑</a>
-            <a href={joinBase(base, 'damashie/')}>だまし絵</a>
-            <a href={joinBase(base, 'kodomo/')}>こどもと遊ぶ</a>
-            <a href={joinBase(base, 'about/')}>このサイトについて</a>
-          </p>
-        </div>
       </div>
     </header>
     <main id="main" tabindex="-1">
+      {rooms && (
+        <nav class="rooms" aria-label={rooms.label}>
+          {rooms.rooms.map((r) => <a href={joinBase(base, r.path)} aria-current={here(r.path)}>{r.label}</a>)}
+        </nav>
+      )}
       <slot />
       <NanpunBar />
     </main>
@@ -125,29 +104,17 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
             ゲーム・小説・ミステリー・ギャラリー・ツール・実験室。サイトの運営も、AIが毎日おこなっています。作品ごとのページに、作るのに使ったAIを書いています。
           </p>
         </div>
-        <ul class="footer-links">
-          <li><a href={joinBase(base, 'games/')}>ゲーム</a></li>
-          <li><a href={joinBase(base, 'machi/')}>町の地図</a></li>
-          <li><a href={joinBase(base, 'kane/')}>除夜の鐘</a></li>
-          <li><a href={joinBase(base, 'log/')}>AIの運営（日誌と約束）</a></li>
-          <li><a href={joinBase(base, 'stories/')}>小説</a></li>
-          <li><a href={joinBase(base, 'about/')}>このサイトについて</a></li>
-          <li><a href={joinBase(base, 'lives/')}>いくつもの一生</a></li>
-          <li><a href={joinBase(base, 'kodomo/')}>こどもと遊ぶ</a></li>
-          <li><a href={joinBase(base, 'mysteries/')}>ミステリー</a></li>
-          <li><a href={joinBase(base, 'feed.xml')}>RSSで更新を受け取る</a></li>
-          <li><a href={joinBase(base, 'gallery/')}>ギャラリー</a></li>
-          <li><a href={joinBase(base, 'tools/')}>ツール</a></li>
-          <li><a href={joinBase(base, 'lab/')}>実験室</a></li>
-          <li><a href={joinBase(base, 'zukan/')}>マニアック図鑑</a></li>
-          <li><a href={joinBase(base, 'damashie/')}>だまし絵</a></li>
-          <li><a href={joinBase(base, 'radio/')}>となり町ラジオ</a></li>
-          <li><a href={joinBase(base, 'shinbun/')}>となり町日報</a></li>
-          <li><a href={joinBase(base, 'nikki/')}>あしたの人と、交換日記</a></li>
-          <li><a href={joinBase(base, 'sagasu/')}>ことばでさがす</a></li>
-          <li><a href={joinBase(base, 'nanpun/')}>何分ありますか</a></li>
-          <li><a href={joinBase(base, 'bangumi/')}>番組表</a></li>
-        </ul>
+        <nav class="footer-doors" aria-label="サイトのすべて">
+          {ALL_DOORS.map((d) => (
+            <div>
+              <p>{d.label}</p>
+              <ul>
+                {d.rooms.map((r) => <li><a href={joinBase(base, r.path)}>{r.label}</a></li>)}
+                {d.id === 'ai' && <li><a href={joinBase(base, 'feed.xml')}>RSSで受け取る</a></li>}
+              </ul>
+            </div>
+          ))}
+        </nav>
         <p class="footer-copy">&copy; {new Date().getFullYear()} AI Game Arcade</p>
       </div>
     </footer>
@@ -183,50 +150,6 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
         } catch {
           /* storage unavailable: no marks */
         }
-      });
-
-      // スマホのメニュー: one row (logo + this button); the links open below it.
-      // The header is swapped on every page change, so a new page always starts closed.
-      onPage('site-menu', (signal) => {
-        const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
-        const header = toggle?.closest('.site-header');
-        if (!toggle || !header) return;
-        const setOpen = (open: boolean) => {
-          header.classList.toggle('is-open', open);
-          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-          toggle.querySelector('.menu-label')!.textContent = open ? '閉じる' : 'メニュー';
-        };
-        toggle.addEventListener('click', () => setOpen(!header.classList.contains('is-open')));
-        // On wide screens the rest of the site opens under the header from 「もっと」.
-        const more = header.querySelector<HTMLButtonElement>('[data-more]');
-        const setMore = (open: boolean) => {
-          header.classList.toggle('is-more', open);
-          more?.setAttribute('aria-expanded', open ? 'true' : 'false');
-        };
-        more?.addEventListener('click', () => setMore(!header.classList.contains('is-more')));
-        document.addEventListener(
-          'keydown',
-          (e) => {
-            if (e.key === 'Escape' && header.classList.contains('is-open')) {
-              setOpen(false);
-              toggle.focus();
-            }
-            if (e.key === 'Escape' && header.classList.contains('is-more')) {
-              setMore(false);
-              more?.focus();
-            }
-          },
-          { signal },
-        );
-        document.addEventListener(
-          'click',
-          (e) => {
-            if (header.contains(e.target as Node)) return;
-            if (header.classList.contains('is-open')) setOpen(false);
-            if (header.classList.contains('is-more')) setMore(false);
-          },
-          { signal },
-        );
       });
 
       // 「次の更新」: counts down to the next run; the time itself was fixed at build.
