@@ -13,9 +13,9 @@ export const FRONT = 7;
 export const VMAX = 20;
 
 const S0 = 2.6;
-const HEAD = 1.05;
+export const HEAD = 1.05;
 /** Ticks before a driver sees what the car in front just did. */
-const REACT = 16;
+export const REACT = 16;
 const ACC = 1.1;
 const DEC = 2.0;
 
@@ -27,10 +27,10 @@ export function rng(seed) {
 /** Seconds between two entries of run.log. */
 export const LOG = 0.5;
 
-/** What a driver wants to do now, m/s². */
-function follow(v, vl, gap, head) {
+/** What a driver wants to do now, m/s². `top` is the speed limit of the road. */
+export function follow(v, vl, gap, head, top = VMAX) {
   const want = S0 + Math.max(0, v * head + (v * (v - vl)) / (2 * Math.sqrt(ACC * DEC)));
-  return ACC * (1 - (v / VMAX) ** 4 - (want / Math.max(gap, 0.5)) ** 2);
+  return ACC * (1 - (v / top) ** 4 - (want / Math.max(gap, 0.5)) ** 2);
 }
 
 /**

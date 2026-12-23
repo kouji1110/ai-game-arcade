@@ -50,17 +50,13 @@ button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
 .btn.quiet { background: #0f1014; color: #fff; }
 .btn:active { transform: translateY(1px); }
 
-#title { flex-direction: column; justify-content: space-between; padding: max(22px, env(safe-area-inset-top)) 22px max(20px, env(safe-area-inset-bottom)); }
-#title h1 { font-size: clamp(46px, 14vmin, 84px); line-height: 1.04; font-weight: 900; letter-spacing: 0; }
-#title .lead { font-size: 16px; line-height: 1.6; margin-top: 12px; }
-#title .menu { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
 .roads { display: flex; gap: 8px; }
 .roads button {
   flex: 1 1 0;
   min-width: 0;
   min-height: 56px;
   border-radius: 16px;
-  background: #0f1014;
+  background: #262a38;
   color: #fff;
   font-size: 13px;
   line-height: 1.3;
@@ -69,7 +65,18 @@ button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
 .roads button b { display: block; font-size: 17px; }
 .roads button.ok { background: #fff; color: #0f1014; }
 
+#title .roads b { font-weight: 900; }
+#title .poster-btn span:empty { display: none; }
+
 #play { flex-direction: column; pointer-events: none; }
+.skip { min-height: 44px; padding: 0 16px; border-radius: 99px; background: #0f1014; font-size: 14px; font-weight: 800; display: none; margin-left: auto; }
+.ringing .skip { display: block; }
+.ringing :is(.clock, .gauge) { display: none; }
+.ringing .say { position: absolute; left: 50%; top: var(--say); margin: 0; transform: translateX(-50%); width: max-content; max-width: 210px; text-wrap: balance; }
+.pedal[hidden], #after[hidden] { display: none; }
+#after { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); width: min(460px, calc(100% - 28px)); transform: translateX(-50%); margin: 0; }
+#after .btn { background: #fff; color: #0f1014; }
+#after .btn.main { background: var(--hi); flex: 1.7; }
 #play button { pointer-events: auto; }
 .bar { display: flex; align-items: center; gap: 8px; padding: max(8px, env(safe-area-inset-top)) 8px 0; }
 .icon { width: 44px; height: 44px; border-radius: 50%; background: #0f1014; color: #fff; flex: none; display: grid; place-items: center; }
@@ -98,16 +105,26 @@ button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
 .pedal.on span { background: var(--hi); color: #0f1014; }
 .pedal.brake span { background: #d92c20; color: #fff; }
 .pedal.coach span { min-width: 260px; font-size: 24px; line-height: 1.4; font-weight: 900; }
+.pedal b { display: block; width: max-content; margin: 0 auto 8px; padding: 4px 14px 5px; border-radius: 10px; background: #d92c20; font-size: 16px; }
 .pedal:empty { display: none; }
 
-#rules, #end { align-items: center; justify-content: center; padding: 12px; overflow: hidden; }
+#rules { align-items: center; justify-content: center; padding: 12px; overflow: hidden; }
+/* 終わり: 道の上の、電光の板。その下は夜の道の色のまま */
+#end { flex-direction: column; justify-content: center; gap: 12px; padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); background: #0c0c14; overflow: hidden; }
+#end > * { width: 100%; max-width: 760px; margin: 0 auto; }
+.board { flex: none; padding: 14px 18px 16px; border: 5px solid #59617a; border-radius: 10px; background: #05060a; text-align: center; }
+.board h2 { -webkit-mask: radial-gradient(circle at 50% 50%, #000 52%, rgba(0, 0, 0, 0.5) 62%) 0 0 / 3px 3px; mask: radial-gradient(circle at 50% 50%, #000 52%, rgba(0, 0, 0, 0.5) 62%) 0 0 / 3px 3px; }
+.board p { color: #7dff9a; font-size: 17px; font-weight: 800; }
+.board h2 { margin: 2px 0; color: #ffb52e; font-size: clamp(31px, 9.4vmin, 58px); line-height: 1.25; font-weight: 900; }
+#end.ng .board h2 { color: #ff5a45; }
+#end .story { font-size: 18px; line-height: 1.5; font-weight: 800; margin: 0 auto; text-align: center; text-wrap: balance; }
+#end .fact { color: #c3c9d8; font-size: 14px; margin: 0 auto; }
+#end .row { margin: 4px auto 0; }
+#end .row .btn { background: #262a38; color: #fff; }
+#end .row .btn.main { background: var(--hi); color: #0f1014; }
 .sheet { width: 100%; max-width: 620px; max-height: 100%; background: var(--card); color: var(--text); border-radius: 24px; padding: 20px 20px 18px; display: flex; flex-direction: column; }
-.place { font-size: 13px; color: var(--sub); }
 .sheet h2 { font-size: clamp(23px, 6.4vmin, 30px); line-height: 1.25; font-weight: 900; margin-top: 2px; }
-.sheet h2 mark { white-space: nowrap; background: var(--hi); color: #0f1014; padding: 0 0.12em; border-radius: 0.14em; }
-.story { font-size: 15px; margin-top: 6px; }
-#chart { width: 100%; flex: 0 1 300px; min-height: 120px; height: 300px; margin-top: 12px; display: block; }
-.fact { font-size: 13px; line-height: 1.6; color: var(--sub); margin-top: 8px; }
+#chart { flex: 0 1 340px; min-height: 120px; height: 340px; display: block; }
 #demo { width: 100%; height: 150px; margin-top: 12px; display: block; flex: none; }
 .ways { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: w; display: grid; gap: 10px; font-size: 14px; line-height: 1.55; font-weight: 500; }
 .ways li { counter-increment: w; position: relative; padding-left: 36px; }
@@ -118,12 +135,32 @@ button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
 .row .btn.main { background: var(--hi); color: #0f1014; }
 
 @media (min-aspect-ratio: 1/1) {
-  #title .menu { width: min(400px, 46%); }
   .say { align-self: flex-start; margin-left: 60px; max-width: 48%; }
   .clock { max-width: 460px; }
   #play .bar #sound { margin-left: auto; }
   .pedal { right: 46%; }
   .gauge { right: calc(46% + 14px); top: auto; bottom: 84px; }
+  .ringing .pedal { right: 0; }
+  .ringing #play .bar #sound { margin-left: 0; }
+  .ringing .say { margin-left: 0; max-width: 300px; }
+}
+/* 大きな画面では、字も大きく */
+@media (min-width: 700px) and (min-height: 700px) {
+  .pedal.coach span { min-width: 330px; padding: 13px 28px; font-size: 31px; }
+  .pedal span { font-size: 18px; }
+  .pedal b { font-size: 21px; }
+  .say { font-size: 19px; padding: 9px 22px; border-radius: 22px; }
+  .gauge { font-size: 16px; }
+  .clock .stops b { font-size: 21px; }
+  .clock span, .clock i { font-size: 15px; }
+  #after .btn, #end .btn { min-height: 62px; font-size: 20px; }
+  .roads button { font-size: 16px; min-height: 66px; }
+  .roads button b { font-size: 21px; }
+  .board p { font-size: 23px; }
+  #end { gap: 20px; }
+  #end .story { font-size: 25px; }
+  #end .fact { font-size: 17px; }
+  #chart { flex-basis: 460px; height: 460px; }
 }
 @media (max-height: 480px) {
   .pedal { left: 54%; right: 0; }
@@ -133,15 +170,20 @@ button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
   #demo { height: 92px; margin-top: 6px; }
   .ways { gap: 4px; margin-top: 6px; font-size: 13px; line-height: 1.4; }
   .ways b { font-size: 14px; }
-  #title { padding: 12px 18px; }
-  #title h1 { font-size: 40px; }
-  #title .lead { font-size: 14px; margin-top: 6px; }
-  #title .menu { gap: 6px; }
   .btn { min-height: 46px; }
   .roads button { min-height: 46px; }
   .sheet { padding: 12px 18px; }
-  .story { margin-top: 2px; }
-  #chart { margin-top: 6px; min-height: 90px; }
+  .ringing .pedal { left: 0; }
+  #end { display: none; grid-template: auto auto 1fr auto / minmax(0, 1fr) minmax(0, 1fr); gap: 6px 14px; padding: 10px 14px; }
+  #app[data-screen='end'] #end { display: grid; }
+  #end > * { margin: 0; }
+  #chart { grid-area: 1 / 2 / 4 / 3; height: 100%; min-height: 90px; }
+  #end .row { grid-column: 1 / -1; }
+  .board { padding: 6px 10px 8px; }
+  .board h2 { font-size: 26px; }
+  .board p { font-size: 13px; }
+  #end .story { font-size: 14px; }
+  #end .fact { font-size: 13px; line-height: 1.45; }
   .row { margin-top: 8px; }
 }
 
