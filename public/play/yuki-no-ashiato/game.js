@@ -1,6 +1,7 @@
 // だれが先に通った？: 画面の動きと保存。問題は logic.js、絵は paint.js。
-import { H, MAX_LEVEL, W, along, broken, dailyLevels, dailyPuzzle, endlessPuzzle, generate, hash32, hintFor, lengthOf, mulberry32, params } from './logic.js';
+import { H, MAX_LEVEL, W, along, broken, dailyLevels, dailyPuzzle, endlessPuzzle, hash32, hintFor, lengthOf, mulberry32, params } from './logic.js';
 import { NAMES, cardArt, freshSnow, ground, paintItem, paintYard, snowman, sprite, mitten } from './paint.js';
+import { bootPrint } from './print.js';
 
 const SLUG = 'yuki-no-ashiato';
 const $ = (id) => document.getElementById(id);
@@ -71,7 +72,7 @@ function photo() {
   const { c, ctx } = yardCanvas(1);
   c.width = 1280;
   c.height = 800;
-  ctx.fillStyle = '#0f1014';
+  ctx.fillStyle = '#4f7cb4';
   ctx.fillRect(0, 0, 1280, 800);
   ctx.drawImage(cur.art, 24, 24, (752 * W) / H, 752);
   const left = 48 + (752 * W) / H;
@@ -96,8 +97,8 @@ function photo() {
     ctx.scale(k, k);
     cardArt(ctx, id, w / k, 38);
     ctx.restore();
-    ctx.fillStyle = '#0f1014';
-    ctx.font = "800 30px 'Hiragino Sans', 'Noto Sans JP', sans-serif";
+    ctx.fillStyle = '#1f4478';
+    ctx.font = "900 33px Maru, 'Hiragino Maru Gothic ProN', sans-serif";
     ctx.textAlign = 'center';
     ctx.fillText(NAMES[id], w / 2, h - 15);
     ctx.restore();
@@ -248,33 +249,6 @@ let yscale = 1; // 庭の1が、画面の何 px か
 const dpr = () => Math.min(3, window.devicePixelRatio || 1);
 
 // ---------- はじめの画面 ----------
-let demo = null;
-function titleLoop() {
-  cancelAnimationFrame(anim);
-  const scene = $('scene');
-  const box = scene.getBoundingClientRect();
-  if (!box.width) return;
-  const s = Math.max(box.width / W, box.height / H);
-  scene.width = Math.round(box.width * dpr());
-  scene.height = Math.round(box.height * dpr());
-  const ctx = scene.getContext('2d');
-  demo ||= generate(2212, 6);
-  const run = replayOf(demo, Math.min(3, s * dpr()), 2.4);
-  const began = performance.now();
-  const show = (t) => {
-    const c = run.draw(t);
-    const [w, h] = [W * s * dpr(), H * s * dpr()];
-    ctx.drawImage(c, (scene.width - w) / 2, (scene.height - h) / 2, w, h);
-  };
-  if (calm) return show(999);
-  const frame = (now) => {
-    if (app.dataset.screen !== 'title') return;
-    const t = (now - began) / 1000;
-    show(t);
-    if (t < run.length) anim = requestAnimationFrame(frame);
-  };
-  anim = requestAnimationFrame(frame);
-}
 function levelChoices() {
   const best = Math.min(loadBest(), MAX_LEVEL);
   return [...new Set([1, 3, 5, 7, 9].filter((n) => n === 1 || n <= best).concat(best || 1))];
@@ -285,19 +259,18 @@ function chosenLevel() {
 }
 function renderTitle() {
   const d = loadDaily(jstYmd());
-  $('dailySub').textContent = d.finished ? '今日は済み。もう一度遊べます' : d.done.length ? 'つづきから・' + (d.done.length + 1) + '問目' : '3問・だれでも同じ問題';
-  $('goDaily').classList.toggle('primary', !d.finished);
-  $('goEndless').classList.toggle('primary', d.finished);
+  $('dailySub').textContent = d.finished ? '今日は済み' : d.done.length ? 'つづきから・' + (d.done.length + 1) + '問目' : '3問・だれでも同じ問題';
+  $('goDaily').classList.toggle('main', !d.finished);
+  $('goEndless').classList.toggle('main', d.finished);
   const best = loadBest();
   $('endlessSub').textContent = pace === 'keep' ? 'Lv.' + chosenLevel() + ' のまま続く' : best ? 'さいこう Lv.' + best : '通るものが増えていく';
   for (const b of $('paceSeg').children) b.setAttribute('aria-pressed', String(b.dataset.pace === pace));
   const opts = levelChoices();
-  $('fromSeg').hidden = opts.length < 2;
-  $('fromSeg').style.display = opts.length < 2 ? 'none' : '';
-  $('fromSeg').innerHTML = opts.map((n) => `<button data-lv="${n}" aria-pressed="${n === chosenLevel()}" aria-label="レベル${n}から">${opts.length > 4 ? n : 'Lv.' + n}</button>`).join('');
+  $('fromRow').hidden = opts.length < 2;
+  $('fromSeg').innerHTML = opts.map((n) => `<button data-lv="${n}" aria-pressed="${n === chosenLevel()}" aria-label="レベル${n}から">${n}</button>`).join('');
   const st = currentStreak();
   $('streakLine').hidden = !st;
-  $('streakLine').textContent = d.finished ? streakLine(st) : st + '日続けています。今日の問題は、まだです';
+  $('streakLine').textContent = st >= 2 ? st + '日続けています' : d.finished ? '今日が1日目' : 'きのうで1日目';
 }
 function goTitle() {
   closeSheet();
@@ -305,7 +278,6 @@ function goTitle() {
   game = cur = loupe = null;
   app.dataset.screen = 'title';
   renderTitle();
-  titleLoop();
 }
 
 // ---------- 遊びはじめ ----------
@@ -346,15 +318,15 @@ function begin(puzzle) {
   const lv = game.mode === 'daily' ? dailyLevels(game.date)[game.idx] : game.level;
   if (game.mode === 'daily') {
     const [, m, d] = game.date.split('-').map(Number);
-    $('modeLabel').textContent = `今日の問題 ${game.idx + 1} / 3`;
+    $('modeLabel').textContent = `今日の問題 ${game.idx + 1}/3`;
     $('subLabel').textContent = `${m}月${d}日・${n}枚`;
   } else {
-    $('modeLabel').textContent = 'どんどん遊ぶ Lv.' + game.level;
+    $('modeLabel').textContent = 'レベル' + game.level;
     $('subLabel').textContent = game.keep ? `${game.cleared + 1}問目・${n}枚` : `${n}枚`;
   }
   const p = params(lv);
   say(
-    p.back ? '同じ足あとが2本、行きと帰りです。\nつま先が縁側を向くほうが、帰り' : p.glove ? (p.snow ? '手ぶくろが落ちて、雪もふりました。\n手ぶくろの下と上の足あとを、見てみてください' : '手ぶくろが落ちています。下になった足あとと、\n上からふんだ足あとを、さがしてください') : p.snow && p.man ? 'とちゅうで雪だるまができて、雪もふりました' : p.snow ? 'とちゅうで、雪がもう一度ふりました。前の足あとは、うすくなっています' : p.man ? '雪だるまは、いつできたのでしょう。足あとと同じように、順番に入れます' : '庭にさわると、大きく見えます。カードは、通った順に押します',
+    p.back ? '同じ足あとが2本、行きと帰りです。\nつま先が縁側を向くほうが、帰り' : p.glove ? (p.snow ? '手ぶくろが落ちて、雪もふりました。\n手ぶくろの下と上の足あとを、見てみてください' : '手ぶくろが落ちています。下になった足あとと、\n上からふんだ足あとを、さがしてください') : p.snow && p.man ? 'とちゅうで雪だるまができて、雪もふりました' : p.snow ? 'とちゅうで、雪がもう一度ふりました。前の足あとは、うすくなっています' : p.man ? '雪だるまは、いつできたのでしょう。足あとと同じように、順番に入れます' : '庭にさわると、大きく見える。\nカードは、通った順に押す',
   );
   app.dataset.screen = 'play';
   buildCards();
@@ -367,7 +339,6 @@ function say(text, warn) {
 
 // ---------- 庭をかく ----------
 function layout() {
-  if (app.dataset.screen === 'title') return titleLoop();
   if (!cur) return;
   const wrap = $('yardwrap');
   const s = Math.min((wrap.clientWidth - 16) / W, (wrap.clientHeight - 4) / H);
@@ -390,7 +361,7 @@ function draw(art = cur && cur.art) {
   if (loupe && !cur.done) drawLoupe();
 }
 function circle(x, y, r) {
-  for (const [w, c] of [[7, 'rgba(255,255,255,0.95)'], [3.2, '#d3301f']]) {
+  for (const [w, c] of [[7, 'rgba(255,255,255,0.95)'], [3.6, '#d2281a']]) {
     yctx.lineWidth = w;
     yctx.strokeStyle = c;
     yctx.beginPath();
@@ -423,11 +394,11 @@ function drawLoupe() {
   yctx.drawImage(cur.art, (x - q) * 3, (y - q) * 3, q * 6, q * 6, cx - r, cy - r, r * 2, r * 2);
   yctx.restore();
   yctx.lineWidth = 5;
-  yctx.strokeStyle = '#0f1014';
+  yctx.strokeStyle = '#1f4478';
   yctx.stroke();
   yctx.restore();
   if (loupe.lift) {
-    yctx.fillStyle = '#0f1014';
+    yctx.fillStyle = '#1f4478';
     yctx.beginPath();
     yctx.arc(x, y, 3, 0, Math.PI * 2);
     yctx.fill();
@@ -711,8 +682,9 @@ function closeSheet() {
   card.innerHTML = '';
   $('title').inert = $('play').inert = false;
 }
-function show(html, acts) {
+function show(html, acts, page) {
   card.innerHTML = html;
+  sheet.classList.toggle('page', !!page);
   sheet.hidden = false;
   card.scrollTop = 0;
   sheetOpen = true;
@@ -725,16 +697,26 @@ function show(html, acts) {
   (card.querySelector('.primary') || card.querySelector('button')).focus({ preventScroll: true });
 }
 const scoreLine = (r) => fmtClock(r.t) + '・' + (r.m ? 'まちがい' + r.m + '回' : '一度で正解') + (r.h ? '・ヒント' + r.h + '回' : '');
-const logList = () => '<ol class="log">' + morning(cur.puzzle).map(([t, n]) => `<li><b>${t}</b>${n}</li>`).join('') + '</ol>';
+const logList = () => `<ol class="log" style="--n:${Math.ceil(cur.puzzle.order.length / 2)}">` + morning(cur.puzzle).map(([t, n]) => `<li><canvas></canvas><span><b>${t}</b>${n}</span></li>`).join('') + '</ol>';
+/** 通った順の行に、その足あとの絵を入れる */
+function logArt() {
+  [...card.querySelectorAll('.log canvas')].forEach((c, i) => {
+    Object.assign(c, { width: 58 * dpr(), height: 34 * dpr() });
+    const ctx = c.getContext('2d');
+    ctx.scale(dpr(), dpr());
+    cardArt(ctx, cur.puzzle.order[i], 58, 34);
+  });
+}
 function showSolved(r) {
   const g = game;
   if (g.mode === 'daily' && g.results.length >= 3) return dailyDone();
-  const more = g.mode === 'daily' ? '次の問題へ' : g.keep ? '次の問題へ（Lv.' + g.level + 'のまま）' : 'Lv.' + (g.level + 1) + ' へ';
+  const more = g.mode === 'daily' ? '次の問題へ' : g.keep ? '次の問題へ' : 'レベル' + (g.level + 1) + 'へ';
   show(
-    `<h2 id="sheetTitle">この朝、通った順</h2>${logList()}<p class="strong">${scoreLine(r)}</p>` +
-      `<div class="btns"><button class="primary" data-act="next">${more}</button>${g.mode === 'daily' ? '' : '<button data-act="title">ここでやめる</button>'}</div>`,
+    `<h2 id="sheetTitle">通った順</h2>${logList()}<p class="strong">${scoreLine(r)}</p>` +
+      `<div class="btns"><button class="primary" data-act="next">${more}</button>${g.mode === 'daily' ? '' : '<button data-act="title">やめる</button>'}</div>`,
     { next, title: goTitle },
   );
+  logArt();
   if (g.mode === 'endless') setTimeout(() => game === g && coming(), 400);
 }
 function dailyDone() {
@@ -744,25 +726,36 @@ function dailyDone() {
   const [, m, d] = g.date.split('-').map(Number);
   const st = currentStreak();
   postResult(`だれが先に通った？ ${m}/${d}\n${rec.map((r) => (r.m || r.h ? '○' : '◎')).join('')} ${fmtClock(sum('t'))}（◎は一度で正解）` + (st >= 2 ? `\n${st}日続けています` : ''));
+  const line = g.results.map((r, i) => `${i + 1}問目 ${fmtClock(r.t)} ${r.m || r.h ? '○' : '◎'}`).join('、');
   show(
-    `<h2 id="sheetTitle">今日の3問、解けました</h2><div class="tiles">` +
-      g.results.map((r, i) => `<div class="tile">${i + 1}問目<b>${fmtClock(r.t)}</b>${r.m ? 'まちがい' + r.m + '回' : '一度で正解'}${r.h ? '<br>ヒント' + r.h + '回' : ''}</div>`).join('') +
-      `</div>${g.replay ? '<p>記録は、今日最初に解いたときのままです。</p>' : ''}<p class="strong">${streakLine(st)}</p><p>あしたの問題は0時にかわります。</p>` +
-      `<div class="btns"><button class="primary" data-act="endless">どんどん遊ぶ</button><button data-act="title">はじめの画面へ</button></div>`,
+    `<canvas role="img" aria-label="${line}"></canvas><h2 id="sheetTitle">今日の3問、解けました</h2><div class="boot"></div>` +
+      `<p class="strong">${g.replay ? '記録は、最初に解いたときのまま' : streakLine(st)}</p><p>◎ 一度で正解　○ まちがいかヒントあり</p>` +
+      `<div class="btns"><button data-act="title">はじめの画面へ</button><button class="primary" data-act="endless">どんどん遊ぶ</button></div>`,
     { endless: startEndless, title: goTitle },
+    true,
   );
+  stamp();
+  if (document.fonts) document.fonts.load("900 40px Maru", '今日の3問0').then(stamp, () => {});
+}
+/** 結果の画面の雪に、長ぐつのあとをつける */
+function stamp() {
+  const c = card.querySelector('.boot') && card.querySelector('canvas');
+  if (!c || !c.clientWidth) return;
+  const k = Math.min(2, dpr(), 1500 / Math.max(c.clientWidth, c.clientHeight));
+  Object.assign(c, { width: Math.round(c.clientWidth * k), height: Math.round(c.clientHeight * k) });
+  const b = card.querySelector('.boot').getBoundingClientRect();
+  bootPrint(c, { x: b.left * k, y: b.top * k, w: b.width * k, h: b.height * k }, '今日の3問', game.results.map((r) => ({ mark: r.m || r.h ? 1 : 2, text: fmtClock(r.t) })));
 }
 function help() {
   show(
     '<h2 id="sheetTitle">遊び方</h2><ul class="words">' +
-      '<li>足あとが重なったところは、<b>上にあるほうが、あと</b>から通りました。庭にさわると、大きく見えます。</li>' +
-      '<li>下のカードを、<b>通った順に押す</b>と番号がつきます。もう一度押すとはずれます。横に動かして入れかえもできます。</li>' +
-      '<li><b>雪がふった</b>：とちゅうでもう一度ふった雪です。前の足あとはうすく、あとの足あとははっきり見えます。</li>' +
-      '<li><b>雪だるま</b>：下にもぐっている足あとは、できる前。よけて歩いた足あとは、できたあと。</li>' +
-      '<li><b>手ぶくろ</b>：下になった足あとは、落ちる前。上からふんだ足あとは、落ちたあと。</li>' +
-      '<li><b>行き・帰り</b>：同じ足あとが2本あるときは、縁側から出かけて、帰ってきたあとです。つま先が縁側を向いているほうが、帰り。</li>' +
-      '<li>答えはかならず1とおりです。</li>' +
-      '<li>キーボード：矢印でむしめがね、Tab と Enter でカード、[ と ] で前後へ、H ヒント、M 音。</li>' +
+      '<li>足あとが重なったら、<b>上にあるほうが、あと</b>。庭にさわると、大きく見える。</li>' +
+      '<li>カードを<b>通った順</b>に押す。もう一度押すとはずれ、横に動かすと入れかわる。</li>' +
+      '<li><b>雪がふった</b>　うすい足あとは、ふる前。はっきりしていれば、ふったあと。</li>' +
+      '<li><b>雪だるま</b>　下にもぐった足あとは、できる前。よけていれば、できたあと。</li>' +
+      '<li><b>手ぶくろ</b>　下になった足あとは、落ちる前。ふんでいれば、落ちたあと。</li>' +
+      '<li><b>行きと帰り</b>　つま先が縁側を向くほうが、帰り。</li>' +
+      '<li class="keys">キー: 矢印 むしめがね、Tab と Enter カード、[ ] 前後へ、H ヒント、M 音</li>' +
       '</ul><div class="btns"><button class="primary" data-act="ok">とじる</button></div>',
     { ok: closeSheet },
   );
@@ -790,6 +783,7 @@ $('goDaily').addEventListener('click', startDaily);
 $('goEndless').addEventListener('click', startEndless);
 $('btnHome').addEventListener('click', goTitle);
 $('btnHelp').addEventListener('click', help);
+$('goHelp').addEventListener('click', help);
 $('btnSound').addEventListener('click', toggleSound);
 $('btnHint').addEventListener('click', hint);
 $('btnClear').addEventListener('click', clearAll);
@@ -839,8 +833,8 @@ setInterval(() => {
   last = now;
 }, 250);
 window.addEventListener('resize', layout);
+window.addEventListener('resize', stamp);
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 renderSound();
 renderTitle();
-titleLoop();
 publishRecord();

@@ -22,6 +22,7 @@ export const GAME_LETTERS = [
   { slug: 'nagashi-somen', file: 'maru', font: 'zen-maru-gothic', weight: 900, from: ['index.html', 'game.js', 'logic.js'] },
   { slug: 'nagashi-somen', file: 'some', font: 'kaisei-tokumin', weight: 800, more: '0123456789:Lv.分秒今日の問ぴったり目そろいましレベル遊び方ここでやめすか？' },
   { slug: 'oshiire', file: 'rock', font: 'rocknroll-one', weight: 400, from: ['index.html', 'game.js', 'lead.js'] },
+  { slug: 'yuki-no-ashiato', file: 'maru', font: 'zen-maru-gothic', weight: 900, from: ['index.html', 'game.js', 'paint.js'] },
   ...mannaka(),
 ];
 /** 「まんなかの字」 shows characters as large as the screen: one file a puzzle (about 3KB), only the ones it needs. */
