@@ -1,171 +1,449 @@
-/* 番組表 (/bangumi/): the television page of a newspaper. */
-
-.bg-head {
-  padding-bottom: 20px;
+/*
+ * 番組表 (/bangumi/), on top of press.css: the television page of となり町日報. Hours down the side, dense lines, boxed marks,
+ * thin rules. The yellow is the reader's highlighter: it lies only on what is on now.
+ */
+.bg {
+  padding-top: 8px;
 }
 
-.bg-days {
-  display: flex;
-  gap: 6px;
-  min-height: 64px;
-  margin-inline: calc(50% - 50vw);
-  padding: 0 calc(50vw - 50%) 4px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-}
-
-.bg-days button {
-  flex: 1 0 74px;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  min-height: 60px;
-  padding: 6px 8px;
-  border: 0;
-  border-radius: var(--r-md);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  line-height: 1.25;
-  cursor: pointer;
-}
-
-.bg-days small {
-  font-size: var(--fs-xs);
-  font-weight: 700;
-}
-
-.bg-days b {
-  font-size: var(--fs-lg);
-}
-
-.bg-days button:hover {
-  background: var(--surface-2);
-}
-
-.bg-days [aria-pressed='true'] {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.bg-day {
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  gap: 28px;
-  margin-top: 28px;
-}
-
-.bg-date h2 {
-  display: grid;
+.bg p,
+.bg h1,
+.bg h2,
+.bg h3,
+.bg dl,
+.bg dd {
   margin: 0;
-  font-size: var(--fs-lg);
-  line-height: 1.3;
 }
 
-.bg-date h2 b {
-  font-size: clamp(3.5rem, 8vw, 5.5rem);
-  line-height: 0.95;
-  letter-spacing: -0.05em;
-}
-
-.bg-boast,
-.bg-pick .bg-note {
-  word-break: auto-phrase;
-  --ph: 1;
-}
-
-.bg-boast {
-  margin: 14px 0 0;
-  font-weight: 700;
-}
-
-.bg-sky-name {
-  margin: 18px 0 0;
-  color: var(--muted);
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-}
-
-.bg-sky {
-  display: flex;
-  gap: 6px;
-  margin: 6px 0 0;
-}
-
-.bg-sky div {
-  flex: 1;
-  padding: 8px 0;
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  text-align: center;
-  line-height: 1.4;
-}
-
-.bg-sky dt {
-  color: var(--muted);
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-}
-
-.bg-sky dd {
-  margin: 0;
-  font-size: var(--fs-sm);
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.bg-picks {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 12px;
+.bg ul,
+.bg ol {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.bg-pick {
-  position: relative;
+/* ---------- the head of the page ---------- */
+.bg-mast {
+  display: grid;
+  grid-template: 'name date paper' auto 'ear ear ear' auto / auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding-bottom: 8px;
+}
+
+.bg-mast h1 {
+  grid-area: name;
+  padding: 7px 12px 8px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: clamp(1.75rem, 8vw, 3.5rem);
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+}
+
+.bg-date {
+  grid-area: date;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 18px 20px 12px;
-  border-radius: var(--r-lg);
+  align-items: baseline;
+  gap: 5px;
+  outline: none;
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.bg-date b {
+  font-size: clamp(2.75rem, 13vw, 5.25rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+
+.bg-date small {
+  font-size: var(--fs-xs);
+}
+
+.bg-boast {
+  display: none;
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.4;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+/* The name of the paper this page belongs to, while it comes out. */
+.bg-paper {
+  grid-area: paper;
+  display: none;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.bg-ear {
+  grid-area: ear;
+  border-block: 1px solid var(--rule);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+
+.bg-ear > p:first-child {
+  padding-top: 5px;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+}
+
+.bg-ear > p:first-child small {
+  color: var(--muted);
+  font-size: inherit;
+  font-weight: 500;
+}
+
+.bg-ear dl {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+}
+
+.bg-ear dl div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 0 6px;
+}
+
+.bg-ear dl div + div {
+  padding-left: 7px;
+  border-left: 1px solid var(--rule);
+}
+
+.bg-ear dt {
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: var(--fs-2xs);
+}
+
+.bg-ear dd {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.bg-ear .nip-mark {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  stroke-width: 2.6;
+}
+
+.bg-sun {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  min-height: 1.9rem;
+  border-top: 1px solid var(--rule);
+  font-size: var(--fs-xs);
+}
+
+.bg-sun b {
+  font-size: var(--fs-md);
+}
+
+.bg-sun span:first-of-type {
+  margin-left: -6px;
+}
+
+.bg-days {
+  border-block: 3px solid var(--text);
+  border-bottom-width: 1px;
+}
+
+.bg-days button {
+  flex-basis: 58px;
+}
+
+/* ---------- now, and next ---------- */
+.bg-air {
+  margin-top: 12px;
+}
+
+.bg-now {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 10px;
+  min-height: 72px;
+  padding: 8px 12px 9px;
+  background: var(--hi);
+  color: var(--on-hi);
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.bg-now b {
+  writing-mode: vertical-rl;
+  padding: 5px 2px;
+  background: var(--on-hi);
+  color: var(--hi);
+  font-family: var(--display);
+  font-size: var(--fs-md);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.bg-now time {
+  font-size: clamp(2.25rem, 11vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.bg-now small {
+  display: block;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+}
+
+.bg-now strong {
+  display: block;
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.25;
+  text-wrap: balance;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.bg-air h2 {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.bg-air li > * {
+  display: grid;
+  grid-template-columns: 4.1rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 8px;
+  min-height: 46px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--text);
+  font-size: var(--fs-md);
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.bg-air li:nth-child(n + 5) {
+  display: none;
+}
+
+.bg-air li time {
+  font-size: var(--fs-xl);
+  text-align: right;
+}
+
+.bg-air li small {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bg-air .bg-note {
+  display: none;
+}
+
+.bg-air .bg-title {
+  font-weight: 800;
+}
+
+.bg-air a:hover,
+.bg-show:is(a):hover,
+.bg-strip:is(a):hover {
+  background: var(--hi-soft);
+}
+
+.bg-air .bg-now:hover {
+  background: var(--hi);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.bg-lead {
+  padding: 10px 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.55;
+}
+
+/* ---------- one-letter marks, in a box ---------- */
+.bg-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.3em;
+  height: 1.3em;
+  margin-right: 0.3em;
+  border: 1.5px solid currentcolor;
+  font-family: var(--display);
+  font-size: 0.8em;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  vertical-align: 0.08em;
+}
+
+.bg-mark:is([title='はじまる日'], [title='最終回']) {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* ---------- the programme of the day ---------- */
+.bg-top {
+  display: grid;
+  grid-template: 'pic title' 13.5rem 'words words' auto / minmax(0, 1fr) 8.2rem;
+  gap: 0 8px;
+  border-top: 3px solid var(--text);
+  padding-top: 10px;
+}
+
+.bg-top[hidden] {
+  display: none;
+}
+
+.bg-pic {
+  grid-area: pic;
   background: var(--surface);
 }
 
-.bg-pick:first-child {
-  background: var(--hi);
-  color: var(--on-hi);
+.bg-top h2 {
+  grid-area: title;
+  height: 13.5rem;
+  writing-mode: vertical-rl;
+  font-family: var(--display);
+  font-size: clamp(1.1rem, var(--fs, 2rem), 6rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: 0;
+  contain: size;
 }
 
-.bg-pick:hover {
-  background: var(--surface-2);
+.bg-top h2 a {
+  color: inherit;
+  text-decoration: none;
 }
 
-.bg-pick:first-child:hover {
-  background: var(--hi);
+.bg-top h2 a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+}
+
+.bg-top h2 span {
+  display: block;
+  white-space: nowrap;
+}
+
+.bg-top h2 .nip-side2 {
+  display: inline;
+  font-size: 0.88em;
+}
+
+.bg-top-words {
+  grid-area: words;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 12px;
+  padding: 8px 0 10px;
 }
 
 .bg-when {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 0;
-  font-size: var(--fs-xs);
+  display: grid;
+  align-content: start;
+  font-size: var(--fs-2xs);
   font-weight: 700;
+  line-height: 1.4;
 }
 
 .bg-when b {
   font-family: var(--display);
-  font-size: var(--fs-2xl);
+  font-size: var(--fs-xl);
   line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.bg-top .bg-when b {
+  font-size: var(--fs-2xl);
+}
+
+.bg-note {
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+
+.bg-ics {
+  position: relative;
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.bg-ics:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.bg-top .bg-ics {
+  grid-column: 2;
+}
+
+/* ---------- what else to look forward to, a row each ---------- */
+.bg-picks {
+  border-top: 1px solid var(--text);
+}
+
+.bg-pick {
+  position: relative;
+  display: grid;
+  grid-template: 'when words' auto 'when ics' auto / 4.6rem minmax(0, 1fr);
+  padding: 10px 0 8px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.bg-pick .bg-when {
+  grid-area: when;
+}
+
+.bg-pick .bg-words {
+  grid-area: words;
+}
+
+.bg-pick .bg-ics {
+  grid-area: ics;
 }
 
 .bg-pick h3 {
-  margin: 6px 0 0;
   font-size: var(--fs-lg);
-  line-height: 1.45;
+  font-weight: 800;
+  line-height: 1.35;
   word-break: auto-phrase;
   --ph: 1;
 }
@@ -175,12 +453,15 @@
   text-decoration: none;
 }
 
-/* The whole card opens it; the calendar button stays above. */
+/* The whole row opens it; the calendar button stays above. */
 .bg-pick h3 a::before {
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: var(--r-lg);
+}
+
+.bg-pick:has(h3 a):hover {
+  background: var(--hi-soft);
 }
 
 .bg-pick h3 a:focus-visible {
@@ -189,158 +470,144 @@
 
 .bg-pick h3 a:focus-visible::before {
   outline: 3px solid var(--text);
-  outline-offset: 2px;
+  outline-offset: -3px;
 }
 
-.bg-pick .bg-note {
-  margin: 6px 0 8px;
-  font-size: var(--fs-sm);
-  line-height: 1.6;
+/* ---------- hour by hour ---------- */
+.bg-table {
+  margin-top: 30px;
 }
 
-.bg-ics {
-  position: relative;
+.bg-table-head {
+  display: flex;
+  align-items: center;
+  gap: 0 12px;
+  min-height: 48px;
+  border-bottom: 3px solid var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.bg-table-head > * {
+  white-space: nowrap;
+}
+
+.bg-table-head h2 {
+  font-size: var(--fs-xl);
+}
+
+.bg-all,
+.bg-rest {
   min-height: 44px;
-  margin: auto 0 0 -2px;
-  padding: 0 2px;
-  border: 0;
+  border: 1.5px solid var(--text);
   background: none;
-  color: inherit;
+  color: var(--text);
   font: inherit;
   font-size: var(--fs-sm);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  font-weight: 800;
   cursor: pointer;
 }
 
-.bg-mark {
-  display: inline-grid;
-  place-items: center;
-  width: 1.45em;
-  height: 1.45em;
-  margin-right: 0.35em;
-  border-radius: 0.25em;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-family: var(--display);
-  font-size: 0.8em;
-  font-weight: 800;
-  line-height: 1;
-  text-decoration: none;
-  vertical-align: 0.05em;
-}
-
-.bg-pick:first-child .bg-mark {
-  background: var(--on-hi);
-  color: var(--hi);
-}
-
-.bg-table {
-  margin-top: 56px;
-}
-
 .bg-all {
-  margin-left: auto;
-  min-height: 44px;
+  margin: 2px 0 2px auto;
+  padding: 0 12px;
+  border-width: 0 0 0 1px;
+  border-color: var(--rule);
 }
 
 .bg-rest {
   width: 100%;
-  margin-top: 16px;
+  min-height: 52px;
+  margin-top: 14px;
 }
 
 .bg-rest[hidden] {
   display: none;
 }
 
-/* Read down each column, then across, as in the paper. */
-.bg-hours {
-  columns: 4 260px;
-  column-gap: 28px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.bg-all:hover,
+.bg-rest:hover {
+  background: var(--hi);
+  color: var(--on-hi);
 }
 
 .bg-hour {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  gap: 10px;
-  padding: 10px 0 14px;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  border-bottom: 1px solid var(--text);
   break-inside: avoid;
 }
 
-.bg-hour h3 {
-  align-self: start;
-  margin: 0;
-  padding: 7px 0 6px;
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
-  font-size: var(--fs-xl);
+.bg-hour h3,
+.bg-h {
+  padding-top: 7px;
+  font-size: var(--fs-2xl);
   line-height: 1;
+  letter-spacing: -0.03em;
   text-align: center;
 }
 
-.bg-hour h3 small {
+.bg-hour h3 small,
+.bg-h small {
   display: block;
   margin-top: 2px;
   font-size: var(--fs-2xs);
   letter-spacing: 0;
 }
 
-.bg-hour.is-now h3 {
+.bg-hour.is-now h3,
+.bg-h.is-now {
   background: var(--hi);
   color: var(--on-hi);
 }
 
 .bg-hour ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  padding: 3px 0 4px;
+  border-left: 1px solid var(--rule);
 }
 
 .bg-show {
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
-  gap: 8px;
-  padding: 5px 8px;
-  border-radius: var(--r-sm);
+  grid-template-columns: 1.7em minmax(0, 1fr);
+  gap: 5px;
+  align-items: baseline;
+  padding: 3px 0 3px 7px;
   color: var(--text);
   font-size: var(--fs-sm);
-  line-height: 1.5;
+  line-height: 1.45;
   text-decoration: none;
 }
 
 .bg-show time {
-  color: var(--muted);
+  font-family: var(--display);
+  font-size: 0.94em;
+  font-weight: 800;
 }
 
-.bg-show .bg-note {
-  color: var(--muted);
-  font-size: var(--fs-xs);
-}
-
-.bg-title {
-  margin-right: 0.4em;
+.bg-show:has(.is-long) {
+  grid-template-columns: auto minmax(0, 1fr);
 }
 
 a.bg-show {
   min-height: 44px;
-  align-items: baseline;
   align-content: center;
 }
 
-a.bg-show .bg-title {
+.bg-show .bg-note {
+  font-size: var(--fs-xs);
+}
+
+.bg-title {
+  margin-right: 0.35em;
+}
+
+a.bg-show .bg-title,
+.bg-show.is-pick .bg-title {
   font-weight: 800;
 }
 
-a.bg-show:hover {
-  background: var(--surface-2);
-}
-
-.bg-show.is-pick {
-  background: var(--surface);
+.bg-show.is-pick .bg-title {
+  font-size: 1.08em;
 }
 
 /* 終わった番組: うすくせず、弱い字にするだけ（うすくすると読めなかった） */
@@ -350,106 +617,358 @@ a.bg-show:hover {
   font-weight: 500;
 }
 
-.bg-show.is-over svg,
-.bg-show.is-over img {
-  opacity: 0.55;
-}
-
 .bg-show.is-on {
   background: var(--hi);
-  color: var(--on-hi);
-}
-
-.bg-show.is-on time,
-.bg-show.is-on .bg-note {
   color: var(--on-hi);
 }
 
 .bg-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 18px;
-  margin: 20px 0 0;
+  gap: 6px 16px;
+  padding-top: 14px;
   font-size: var(--fs-xs);
   font-weight: 700;
 }
 
-.bg-ch {
-  display: none;
-}
-
 .bg-small {
-  margin: 8px 0 0;
+  padding-top: 6px;
   color: var(--muted);
   font-size: var(--fs-xs);
 }
 
-/* このあと: the next three, on the home page under the radio. */
-@media (max-width: 860px) {
-  .bg-day {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-  }
-
-  .bg-date {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: end;
-    gap: 0 20px;
-  }
-
-  .bg-date h2 b {
-    font-size: clamp(3.25rem, 17vw, 5rem);
-  }
-
-  .bg-sky {
-    grid-column: 1 / -1;
-    margin-top: 14px;
+/* A phone: the yellow box has just said what hour it is. */
+@media (max-width: 640px) {
+  .bg-table-head span {
+    display: none;
   }
 }
 
-@media (max-width: 640px) {
-  .bg-picks {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+/* ---------- a tablet: two columns of hours, read down and then across ---------- */
+@media (min-width: 641px) {
+  .bg-mast {
+    grid-template: 'name date boast paper' auto 'ear ear ear ear' auto / auto auto minmax(0, 1fr) auto;
+    gap: 8px 22px;
   }
 
-  .bg-pick {
+  .bg-boast {
+    grid-area: boast;
+    display: block;
+  }
+
+  .bg-paper:not([hidden]) {
     display: grid;
-    grid-template-columns: 78px minmax(0, 1fr);
-    gap: 0 12px;
-    padding: 14px 16px 6px;
   }
 
-  .bg-when {
-    grid-row: 1 / 4;
-    flex-direction: column;
+  .bg-ear {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 22px;
+  }
+
+  .bg-ear > p:first-child {
+    padding: 0;
+  }
+
+  .bg-ear dl {
+    flex: 1;
     gap: 0;
   }
 
-  .bg-when b {
-    font-size: var(--fs-xl);
+  .bg-sun {
+    border: 0;
+  }
+
+  .bg-air {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 24px;
+  }
+
+  .bg-now {
+    align-content: center;
+  }
+
+  .bg-top {
+    grid-template: 'pic title words' 18rem / minmax(0, 1fr) 11rem 13rem;
+    gap: 0 18px;
+    padding-bottom: 14px;
+  }
+
+  .bg-top h2 {
+    height: 18rem;
+  }
+
+  .bg-top-words {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 10px;
+    padding: 0;
+  }
+
+  .bg-top .bg-ics {
+    grid-column: 1;
+  }
+
+  .bg-picks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+
+  .bg-hours {
+    columns: 2;
+    column-gap: 24px;
+  }
+}
+
+/* ---------- a wide screen: the page of a paper ---------- */
+@media (min-width: 1024px) {
+  .bg-ear {
+    flex-wrap: nowrap;
+  }
+
+  .bg-ear dl {
+    max-width: 34rem;
+  }
+
+  .bg-sun {
+    margin-left: auto;
+  }
+
+  /* One shelf: now and next, the programme of the day, and the rest of what is worth a wait. */
+  .bg-shelf {
+    display: grid;
+    grid-template: 'top picks' 1fr 'lead picks' auto / minmax(0, 1fr) 23rem;
+    gap: 0 22px;
+    margin-top: 14px;
+  }
+
+  .is-today .bg-shelf {
+    grid-template: 'air top picks' auto 'lead top picks' 1fr / 19.5rem minmax(0, 1fr) 20rem;
+  }
+
+  .bg-shelf > :not(:first-child) {
+    margin-top: 0;
+  }
+
+  .bg-air {
+    grid-area: air;
+    display: block;
+    margin: 0;
+  }
+
+  .bg-air[hidden] {
+    display: none;
+  }
+
+  .bg-air li:nth-child(n + 5) {
+    display: block;
+  }
+
+  .bg-now {
+    min-height: 92px;
+  }
+
+  .bg-lead {
+    grid-area: lead;
+  }
+
+  .bg-top {
+    grid-area: top;
+    grid-template: 'pic title' minmax(19rem, 1fr) 'words words' auto / minmax(0, 1fr) 27%;
+    gap: 0 14px;
+    padding: 0;
+    border-top: 0;
+  }
+
+  .bg-top h2 {
+    height: auto;
+  }
+
+  .bg-top-words {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 8px 0 2px;
+  }
+
+  .bg-top .bg-ics {
+    grid-column: auto;
+  }
+
+  .bg-picks {
+    grid-area: picks;
+    display: block;
+    border-top: 0;
+    border-left: 1px solid var(--rule);
+    padding-left: 18px;
+  }
+
+  .bg-pick {
+    padding: 7px 0 5px;
+  }
+
+  .bg-pick:first-child {
+    padding-top: 0;
+  }
+
+  .bg-pick:last-child {
+    border-bottom: 0;
   }
 
   .bg-pick h3 {
-    margin: 0;
     font-size: var(--fs-base);
   }
 
   .bg-pick .bg-note {
-    margin: 2px 0 0;
+    font-size: var(--fs-xs);
   }
 
-  .bg-pick:not(:has(.bg-ics)) {
-    padding-bottom: 14px;
+  .bg-grid {
+    display: grid;
+    grid-template: auto repeat(var(--rows), minmax(3.7rem, auto)) / 3.4rem var(--tracks);
+    border-bottom: 3px solid var(--text);
   }
 
-  .bg-ics {
-    justify-self: start;
+  /* The channels stay in sight under the header of the site. */
+  .bg-chan {
+    position: sticky;
+    z-index: 2;
+    top: var(--header-h);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--text);
+    border-left: 1px solid var(--text);
+    background: var(--text);
+    color: var(--bg);
+    font-size: var(--fs-sm);
+    font-weight: 800;
+    white-space: nowrap;
   }
 
-  .bg-table {
-    margin-top: 40px;
+  .bg-chan b {
+    font-size: var(--fs-xl);
+    line-height: 1.1;
   }
 
+  .bg-chan + .bg-chan {
+    border-left-color: var(--bg);
+  }
+
+  .bg-h {
+    grid-column: 1;
+    padding-top: 5px;
+    border-top: 1px solid var(--text);
+  }
+
+  .bg-line {
+    border-left: 1px solid var(--rule);
+  }
+
+  .bg-line.is-first {
+    border-left-color: var(--text);
+  }
+
+  /* The ground of the masthead (NippoTitle.astro): left boots. */
+  .bg-ground {
+    margin: 1px 0 0 1px;
+    background: color-mix(in srgb, var(--text) 15%, transparent);
+    -webkit-mask: var(--boots) 6px 6px / 30px 49px;
+    mask: var(--boots) 6px 6px / 30px 49px;
+
+    --boots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 35.4 58'%3E%3Cpath d='M27 9h-9v11q-1 3-5.5 4-4.5 1-4.5 4.5h19zM9.3 38h-9v11q-1 3-5.5 4-4.5 1-4.5 4.5h19zM44.7 38h-9v11q-1 3-5.5 4-4.5 1-4.5 4.5h19z'/%3E%3C/svg%3E");
+  }
+
+  .bg-cell,
+  .bg-strip {
+    border-top: 1px solid var(--rule);
+    border-left: 1px solid transparent;
+  }
+
+  .bg-cell {
+    padding: 2px 3px 4px 0;
+  }
+
+  .bg-cell .bg-show {
+    font-size: var(--fs-xs);
+    line-height: 1.4;
+  }
+
+  .bg-cell .bg-show .bg-note {
+    font-size: var(--fs-xs);
+  }
+
+  .bg-cell.is-deep .bg-show {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    font-size: var(--fs-sm);
+  }
+
+  .bg-cell.is-deep .bg-title {
+    display: block;
+    font-family: var(--display);
+    font-size: var(--fs-base);
+    font-weight: 800;
+    line-height: 1.35;
+    word-break: auto-phrase;
+    --ph: 1;
+  }
+
+  /* The radio fills its hour twice over: two columns of lines. */
+  .bg-cell[style*='--lines'] {
+    display: grid;
+    grid-template: repeat(var(--lines), auto) / repeat(2, minmax(0, 1fr));
+    grid-auto-flow: column;
+    align-content: start;
+  }
+
+  /* A programme that goes on all day runs down the page; its name follows the reader. */
+  .bg-strip {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .bg-strip > span {
+    position: sticky;
+    top: calc(var(--header-h) + 2.9rem);
+    display: block;
+    height: min(calc(var(--span) * 3.6rem), 27rem);
+    padding: 8px 5px;
+    writing-mode: vertical-rl;
+  }
+
+  .bg-strip time {
+    display: block;
+    font-family: var(--display);
+    font-size: var(--fs-xs);
+    font-weight: 800;
+    writing-mode: horizontal-tb;
+  }
+
+  .bg-strip time:empty {
+    display: none;
+  }
+
+  .bg-strip .bg-title {
+    display: block;
+    margin: 0;
+    font-family: var(--display);
+    font-size: var(--fs-xl);
+    font-weight: 800;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .bg-strip .bg-note {
+    display: block;
+    font-size: var(--fs-xs);
+    line-height: 1.5;
+  }
+
+  .bg-strip .bg-mark {
+    margin: 0 0 0.3em;
+  }
 }

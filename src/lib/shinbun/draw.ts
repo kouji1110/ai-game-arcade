@@ -1,9 +1,9 @@
 import type { Picks } from './issues';
-import { printPlates } from './photo/print';
+import { hangPhoto, type Photo } from './photo/hang';
 import { one, three, two } from './photo/scenes-a';
 import { five, four, seven, six } from './photo/scenes-b';
 import { eight, nine, ten } from './photo/scenes-c';
-import { type MakeCanvas, type Stage, stage } from './photo/stage';
+import type { Stage } from './photo/stage';
 
 /**
  * The photograph of each front page, for whatever the readers decided: a scene (photo/scenes-*.ts, 1200×800, greys) put
@@ -30,47 +30,6 @@ const ALT: readonly ((q: Picks) => string)[] = [
 
 export const pictureAlt = (n: number, picks: Picks): string => ALT[n - 1](picks);
 
-const make: MakeCanvas = (width, height) => Object.assign(document.createElement('canvas'), { width, height });
-/** Paints issue `n` over the whole canvas and prints it. `pitch`: pixels from dot to dot. */
-export function printIssue(canvas: HTMLCanvasElement, n: number, picks: Picks, pitch: number, night: boolean, maker: MakeCanvas = make): void {
-  const st = stage(canvas, maker, KEEP[n][picks[n - 2] === 'b' ? 1 : 0]);
-  SCENES[n - 1](picks)(st);
-  const { width, height } = canvas;
-  const image = st.c.getImageData(0, 0, width, height);
-  // The yellow plate is off by less than a dot, the same way every day: the machine is old.
-  printPlates(image.data, width, height, { pitch, night, slip: [Math.round(pitch * 0.5), -Math.round(pitch * 0.35)] });
-  st.c.putImageData(image, 0, 0);
-}
-
-/**
- * Hangs the photograph into `box`, which has a size of its own, and prints it again when that size or the theme changes.
- * Returns what takes it down.
- */
-export function hangIssue(box: HTMLElement, n: number, picks: Picks): () => void {
-  const canvas = make(1, 1);
-  canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', pictureAlt(n, picks));
-  box.replaceChildren(canvas);
-  const theme = matchMedia('(prefers-color-scheme: dark)');
-  let done = '';
-  const print = () => {
-    const { width, height } = box.getBoundingClientRect();
-    if (width < 8 || height < 8) return;
-    const sharp = Math.min(2, devicePixelRatio || 1);
-    const now = `${Math.round(width * sharp)} ${Math.round(height * sharp)} ${theme.matches}`;
-    if (now === done) return;
-    done = now;
-    canvas.width = Math.round(width * sharp);
-    canvas.height = Math.round(height * sharp);
-    // A screen as coarse as a newspaper's, but never so coarse that a small picture falls apart.
-    const pitch = Math.min(4.6, Math.max(2.2, 1.9 + width / 230));
-    printIssue(canvas, n, picks, pitch * sharp, theme.matches);
-  };
-  const size = new ResizeObserver(print);
-  size.observe(box);
-  theme.addEventListener('change', print);
-  return () => {
-    size.disconnect();
-    theme.removeEventListener('change', print);
-  };
-}
+/** The photograph of issue `n`. */
+export const photoOf = (n: number, picks: Picks): Photo => ({ paint: SCENES[n - 1](picks), alt: pictureAlt(n, picks), keep: KEEP[n][picks[n - 2] === 'b' ? 1 : 0] });
+export const hangIssue = (box: HTMLElement, n: number, picks: Picks): (() => void) => hangPhoto(box, photoOf(n, picks));
