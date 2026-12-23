@@ -1,18 +1,20 @@
 ---
 import { jstDayKey } from '../lib/artworks';
 import { doodle } from '../lib/nikki-draw';
-import { artworkPath, bangumiPath, joinBase, radioPath } from '../lib/paths';
+import { artworkPath, bangumiPath, joinBase, radioPath, serialPath } from '../lib/paths';
 import { pic } from '../lib/pic';
+import { airing } from '../lib/radio/serials';
 /**
  * 毎日かわるもの: four cards of one kind, each saying where it is today. (They were seven calls of seven shapes, one under
  * the other, and nobody could tell which one mattered.) The newspaper and the bell end with the first days of January:
- * then the bus and the bus stop, which run by the clock all year, take their places.
+ * then the story on the telephone, while there is one, and the bus and the bus stop, which run by the clock all year, take their places.
  */
 const base = import.meta.env.BASE_URL;
 const today = jstDayKey(new Date());
 const bell = today <= '2027-01-03';
 const paper = today <= '2027-01-04';
-const free = 2 - Number(bell) - Number(paper);
+const story = !bell && airing(today);
+const free = 2 - Number(bell) - Number(paper) - Number(!!story);
 ---
 
 <section class="home-section td" aria-labelledby="td-title">
@@ -71,6 +73,18 @@ const free = 2 - Number(bell) - Number(paper);
             <span class="td-kind">除夜の鐘</span>
             <strong data-td-line>みんなで108回</strong>
             <small data-td-more>1回つくと、煩悩が1つ出てきます</small>
+          </a>
+        </li>
+      )
+    }
+    {
+      story && (
+        <li>
+          <a href={serialPath(base, story.serial.page)}>
+            <span class="td-pic" aria-hidden="true"><img {...pic(`/nanpun/radio-${story.serial.id}.jpg`, 176, 270)} alt="" loading="lazy" decoding="async" /></span>
+            <span class="td-kind">つづきの電話</span>
+            <strong>{story.serial.title}</strong>
+            <small>きょうは第{story.n}回。1日1回、1分ほど</small>
           </a>
         </li>
       )
