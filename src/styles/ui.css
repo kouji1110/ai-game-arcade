@@ -19,6 +19,10 @@
   color: var(--muted);
 }
 
+.page-head p.back:not(.eyebrow) {
+  margin-bottom: 16px;
+}
+
 .eyebrow {
   display: inline-flex;
   align-items: center;

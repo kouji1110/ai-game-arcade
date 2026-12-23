@@ -350,3 +350,16 @@
     border-radius: 10px;
   }
 }
+
+.mis-rest {
+  width: 100%;
+  margin: 16px 0 24px;
+}
+
+.mis-rest[hidden] {
+  display: none;
+}
+
+.mis-list h2:focus {
+  outline: none;
+}

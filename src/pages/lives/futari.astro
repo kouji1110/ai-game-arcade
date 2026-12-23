@@ -46,7 +46,10 @@ const others = people
       <p>別々の一生が、重なった瞬間が{MOMENTS.length}あります。絵を押すと、同じことを、相手の目で見られます。</p>
     </header>
 
-    <ol class="fu-list">
+    <nav class="fu-years" data-fu-years aria-label="年でえらぶ" hidden>
+      {moments.map((m) => <a class="num" href={`#${m.id}`} aria-label={`${m.year}年 ${m.title}`}>{m.year}</a>)}
+    </nav>
+    <ol class="fu-list" data-fu-list>
       {
         moments.map((m) => (
           <li class="fu" id={m.id} data-fu style={`--x:${m.at[0]}%;--y:${m.at[1]}%`}>
@@ -89,6 +92,7 @@ const others = people
                 <b>2人の知らないこと</b>
                 {m.later}
               </p>
+              <button type="button" class="btn btn-quiet fu-next" data-fu-next>つぎの瞬間へ</button>
             </div>
           </li>
         ))
@@ -101,7 +105,7 @@ const others = people
           <div class="sec-head">
             <h2 id="fu-more-title">まだ絵のない、重なったところ</h2>
           </div>
-          <ul class="fu-rest">
+          <ul class="fu-rest" data-fu-rest>
             {others.map((l) => (
               <li class="hue" style={`--hue:${hues.get(l.p.id) ?? 0}`}>
                 <a class="who" href={lifePath(base, l.p.id, l.age)}>
@@ -113,6 +117,7 @@ const others = people
               </li>
             ))}
           </ul>
+          <button type="button" class="btn btn-quiet fu-all" data-fu-all>ぜんぶ見る（{others.length}か所）</button>
         </section>
       )
     }
@@ -139,6 +144,35 @@ const others = people
       button.addEventListener('click', flip, { signal });
       stage.addEventListener('click', flip, { signal });
     }
+
+    // A phone shows one moment at a time, and the years on top turn to it.
+    const list = document.querySelector<HTMLElement>('[data-fu-list]');
+    const years = document.querySelector<HTMLElement>('[data-fu-years]');
+    if (!list || !years) return;
+    const narrow = matchMedia('(max-width: 800px)');
+    const boxes = [...list.querySelectorAll<HTMLElement>('[data-fu]')];
+    const turnTo = (at: number, look = true) => {
+      boxes.forEach((b, i) => b.classList.toggle('is-here', i === at));
+      [...years.children].forEach((a, i) => a.setAttribute('aria-current', String(i === at)));
+      if (look) years.scrollIntoView({ block: 'start', behavior: 'instant' });
+    };
+    const asked = boxes.findIndex((b) => `#${b.id}` === location.hash);
+    turnTo(Math.max(0, asked), asked >= 0 && narrow.matches);
+    years.hidden = false;
+    list.classList.add('is-one');
+    years.addEventListener('click', (e) => {
+      const at = [...years.children].indexOf((e.target as Element).closest('a')!);
+      if (at < 0 || !narrow.matches) return;
+      e.preventDefault();
+      turnTo(at, false);
+    });
+    list.addEventListener('click', (e) => {
+      const from = (e.target as Element).closest('[data-fu-next]')?.closest<HTMLElement>('[data-fu]');
+      if (from) turnTo((boxes.indexOf(from) + 1) % boxes.length);
+    });
+    const rest = document.querySelector('[data-fu-rest]');
+    rest?.classList.add('is-short');
+    document.querySelector('[data-fu-all]')?.addEventListener('click', () => rest?.classList.remove('is-short'));
   });
 </script>
 

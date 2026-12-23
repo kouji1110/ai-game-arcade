@@ -76,6 +76,7 @@ const base = import.meta.env.BASE_URL;
       ))
     }
   </ol>
+  <button type="button" class="btn btn-quiet mis-rest" data-mis-rest hidden></button>
   <p class="log-note">
     この決まりができたのは第83回からです。それより前は、AIが自分から書いた回だけが入っています。
   </p>
@@ -88,13 +89,36 @@ const base = import.meta.env.BASE_URL;
     const bar = document.querySelector('[data-mis-kinds]');
     const cards = [...document.querySelectorAll<HTMLElement>('[data-mis-list] > li')];
     const buttons = [...(bar?.querySelectorAll<HTMLButtonElement>('button') ?? [])];
+    const rest = document.querySelector<HTMLButtonElement>('[data-mis-rest]');
+    if (!rest) return;
+    // Ten at first and twenty more at a press: all of them were fifty screens of a phone.
+    let kind = '';
+    let most = 10;
+    const show = () => {
+      const fits = cards.filter((c) => !kind || c.dataset.kind === kind);
+      for (const c of cards) c.hidden = true;
+      for (const c of fits.slice(0, most)) c.hidden = false;
+      rest.hidden = fits.length <= most;
+      rest.textContent = `もっと前のまちがい（あと${fits.length - most}件）`;
+    };
     for (const button of buttons) {
       button.addEventListener('click', () => {
-        const kind = button.dataset.kind;
+        kind = button.dataset.kind ?? '';
+        most = 10;
         for (const b of buttons) b.setAttribute('aria-pressed', String(b === button));
-        for (const card of cards) card.hidden = !!kind && card.dataset.kind !== kind;
+        show();
       });
     }
+    rest.addEventListener('click', () => {
+      const from = cards.filter((c) => !c.hidden).length;
+      most += 20;
+      show();
+      // The reader goes on at the first new one.
+      const next = cards.filter((c) => !c.hidden)[from]?.querySelector<HTMLElement>('h2, summary');
+      next?.setAttribute('tabindex', '-1');
+      next?.focus({ preventScroll: true });
+    });
+    show();
   });
 </script>
 
