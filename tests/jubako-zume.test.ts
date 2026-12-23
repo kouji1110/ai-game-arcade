@@ -44,3 +44,48 @@ describe('まだ何になれるか', () => {
     expect(look([1, 0], [3, 1], [5, 2], [7, 3])).toEqual({ left: 0, name: '四色', pts: 15 });
   });
 });
+
+describe('そろった列が、札の上で光る（はじめての人の3枚）', () => {
+  type Pair = [number, number];
+  const lead = new Function('window', `${readFileSync('public/play/jubako-zume/lead.js', 'utf8')}\nreturn { counted: jubakoCounted, say: jubakoSay, first: JUBAKO_FIRST };`)({}) as {
+    counted: (c: Card[], r: Hand, num: string[], suits: { kanji: string }[]) => { cells: number[]; by: string };
+    say: (c: Card[], r: Hand, num: string[], suits: { kanji: string }[]) => string[];
+    first: { board: (Pair | null)[]; deck: Pair[] };
+  };
+  const num = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+  const suits = ['紅', '金', '黒', '緑'].map((kanji) => ({ kanji }));
+  const row = (...cards: Pair[]) => cards.map(([n, s]) => ({ n, s }));
+  const tell = (...cards: Pair[]) => {
+    const c = row(...cards);
+    return { ...lead.counted(c, judge(c), num, suits), say: lead.say(c, judge(c), num, suits) };
+  };
+
+  it('rings only the cards that count, and says why in one line', () => {
+    // The table of hands was read by nobody; now the cards themselves show what matched (2026-12-24).
+    expect(tell([5, 0], [8, 1], [5, 2], [2, 0])).toMatchObject({ cells: [0, 2], by: 'n', say: ['五が2枚＝ひと組 10点'] });
+    expect(tell([6, 0], [3, 1], [5, 3], [4, 2])).toMatchObject({ cells: [1, 3, 2, 0], by: 'n', say: ['三四五六＝順 50点', '4枚とも色ちがいで +15点'] });
+    expect(tell([2, 0], [7, 0], [4, 0], [9, 0])).toMatchObject({ cells: [0, 1, 2, 3], by: 's', say: ['紅が4枚＝同じ色 60点'] });
+    expect(tell([3, 1], [4, 1], [6, 1], [5, 1])).toMatchObject({ by: 'ns', say: ['金で三四五六＝彩りの順 150点'] });
+    expect(tell([3, 1], [8, 1], [3, 2], [8, 3]).say).toEqual(['三と八が2枚ずつ＝二つぞろい×2 25点']);
+    expect(tell([7, 0], [7, 1], [7, 2], [7, 3]).say[0]).toBe('七が4枚＝四つぞろい 160点');
+    expect(tell([1, 0], [3, 1], [5, 2], [7, 3])).toMatchObject({ by: 's', say: ['4枚とも色ちがい＝四色 15点'] });
+    expect(tell([1, 0], [3, 0], [5, 1], [7, 1])).toMatchObject({ cells: [], say: ['そろわず 0点'] });
+  });
+
+  it('shows three different hands in the three first cards, whichever five goes where', () => {
+    const { board, deck: hand } = lead.first;
+    const used = [...board.filter((c): c is Pair => !!c), ...hand];
+    expect(new Set(used.map(String)).size).toBe(16);
+    const empty = board.flatMap((c, i) => (c ? [] : [i]));
+    expect(empty).toEqual([3, 7, 11]);
+    for (const [a, b] of [[1, 2], [2, 1]] as [number, number][]) {
+      const put = board.slice();
+      put[3] = hand[0]!;
+      put[7] = hand[a]!;
+      put[11] = hand[b]!;
+      const hands = [0, 4, 8].map((r) => judge(row(...(put.slice(r, r + 4) as Pair[]))).name);
+      expect(hands).toEqual(['同じ色', '順', '三つぞろい']);
+      expect(judge(row(...([3, 7, 11, 15].map((i) => put[i]) as Pair[])))).toMatchObject({ name: 'ひと組', bonus: 15 });
+    }
+  });
+});

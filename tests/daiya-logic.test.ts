@@ -63,6 +63,21 @@ describe('daiya generator', () => {
   });
 });
 
+describe('the first puzzle of a new player', () => {
+  it('is one missed train, put right by one pull to the left', () => {
+    const p = L.tutorial();
+    expect(p.transfers).toHaveLength(1);
+    const [t] = p.transfers;
+    // 青は、赤が着く前に出てしまっている
+    expect(L.transferGap(p, t, p.start)).toBeLessThan(0);
+    expect(L.unmet(p, p.solution)).toBe(0);
+    const good = [...Array(L.RANGE + 1).keys()].filter((s) => L.unmet(p, [p.fixed, s]) === 0);
+    // 1分きざみをねらわなくてよい広さがあり、どれも左にある
+    expect(good.length).toBeGreaterThanOrEqual(4);
+    expect(Math.max(...good)).toBeLessThan(p.start[1]);
+  });
+});
+
 describe('the sample train', () => {
   it('stands at each station at the minute the line says, and waits before and after', () => {
     // Nobody could tell that a slanting line is a train: until the first touch, one runs along it (2026-12-24).

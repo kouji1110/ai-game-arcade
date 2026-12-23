@@ -103,27 +103,15 @@
 .miss.hit {
   animation: shake 0.4s;
 }
-.coach {
-  flex: none;
-  min-height: 80px;
-  margin: 0 0 8px;
-  padding: 9px 14px;
-  border-radius: 16px;
-  background: var(--ink);
-  color: var(--bg);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.45;
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.coach b {
-  color: var(--yel);
-}
-@media (prefers-color-scheme: dark) {
-  .coach b {
-    color: #8a6f00;
-  }
-}
-
 
 /* ---------- ダイヤグラム ---------- */
 .left {
@@ -183,9 +171,63 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* 見本: 時刻の線と、走る電車 */
-#run {
+/* 時刻の線と、走る電車と乗客。はじめての人への手びき（lead.js） */
+#run,
+#guide {
   pointer-events: none;
+}
+.pb {
+  fill: var(--ink);
+  stroke: var(--card);
+  stroke-width: 1.6;
+}
+.ph {
+  fill: var(--ink);
+  stroke: var(--card);
+  stroke-width: 1.6;
+}
+.dia .pn {
+  fill: var(--card);
+  font-size: 9.5px;
+  text-anchor: middle;
+}
+.dia .ps {
+  font-size: 13.5px;
+  paint-order: stroke;
+  stroke: var(--card);
+  stroke-width: 4px;
+}
+.hand rect {
+  fill: #fff;
+}
+.hand.back rect {
+  stroke: #0f1014;
+  stroke-width: 3.6;
+}
+.tap {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+.wb {
+  fill: var(--ink);
+}
+.dia .wt {
+  fill: var(--bg);
+  font-size: 15.5px;
+  text-anchor: middle;
+}
+.ga,
+.gab {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gab {
+  stroke: var(--card);
+  stroke-width: 9;
 }
 .nowl {
   stroke: var(--ink);
@@ -467,6 +509,12 @@
   font-size: 12.5px;
   color: var(--sub);
 }
+.tr-head span.say {
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: var(--yel);
+  color: var(--on-yel);
+}
 .tr-head span.all {
   color: var(--ok);
 }
@@ -643,16 +691,13 @@
   max-width: 1000px;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  grid-template-areas: 'bar bar' 'coach tr' 'left tr' 'actions tr';
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'bar bar' 'left tr' 'actions tr';
   column-gap: 16px;
   padding: 0 16px 10px;
 }
 #app.wide .bar {
   grid-area: bar;
-}
-#app.wide .coach {
-  grid-area: coach;
 }
 #app.wide .left {
   grid-area: left;
@@ -665,8 +710,8 @@
   margin-top: 0;
 }
 #app.wide.short[data-screen='play'] #play {
-  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
-  grid-template-areas: 'bar bar' 'dia coach' 'dia lines' 'dia tr' 'dia actions';
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: 'bar bar' 'dia lines' 'dia tr' 'dia actions';
 }
 #app.wide.short .left {
   display: contents;
@@ -677,9 +722,6 @@
 }
 #app.wide.short .lines {
   grid-area: lines;
-}
-#app.wide.short .coach {
-  min-height: 0;
 }
 #app.wide.short .tr-wrap {
   margin-top: 6px;

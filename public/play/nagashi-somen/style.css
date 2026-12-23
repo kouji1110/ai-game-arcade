@@ -385,6 +385,9 @@ svg {
   font-size: 12px;
   fill: var(--sub);
 }
+#board .bowl text .mid {
+  font-size: 16px;
+}
 #board .bowl text.now {
   font-size: 13px;
   fill: var(--ink);
@@ -604,6 +607,69 @@ svg {
   padding: 7px 12px;
 }
 
+/* スマホの横向きでは右に出して、そろったお椀を隠さない */
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+  .sheet.clear {
+    justify-content: flex-end;
+  }
+  .sheet.clear .sheet-card {
+    max-width: 296px;
+  }
+}
+
+/* はじめての人への手びき */
+#guide {
+  pointer-events: none;
+}
+.word rect {
+  fill: var(--ink);
+}
+#board .word text {
+  fill: var(--bg);
+  font-size: 16px;
+  text-anchor: middle;
+}
+.fin rect {
+  fill: #fff;
+}
+.fin rect.back {
+  stroke: #0f1014;
+  stroke-width: 5;
+}
+.tap {
+  fill: none;
+  stroke: var(--card);
+  stroke-width: 3;
+  animation: tap 1.15s infinite;
+}
+.fin {
+  animation: press 1.15s infinite;
+}
+@keyframes press {
+  0%,
+  100% {
+    transform: translateY(12px);
+  }
+  45%,
+  70% {
+    transform: none;
+  }
+}
+@keyframes tap {
+  0%,
+  42% {
+    opacity: 0;
+  }
+  50%,
+  66% {
+    opacity: 1;
+  }
+  80%,
+  100% {
+    opacity: 0;
+  }
+}
+
 @keyframes pop {
   0% {
     transform: scale(0.9);
@@ -642,35 +708,6 @@ svg {
   .actions { gap: 5px; }
   .mini { padding: 0 11px 0 9px; }
 }
-
-/* はじめて遊ぶ人に、1回だけ出すきまり */
-.how {
-  list-style: none;
-  margin: 10px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 10px;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.5;
-  text-align: left;
-}
-.how li {
-  display: flex;
-  gap: 10px;
-}
-.how b {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--bg);
-  font-size: 13px;
-  display: grid;
-  place-items: center;
-}
-.how span, .how li { word-break: auto-phrase; --ph: 1; text-wrap: pretty; }
 
 /* はじめの画面: レベルは7つまで並ぶので、幅をつめる */
 #fromSeg button {

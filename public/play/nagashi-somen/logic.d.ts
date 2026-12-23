@@ -33,6 +33,7 @@ export function isSolved(p: SomenPuzzle, settings: number[]): boolean;
 export function countSolutions(p: SomenPuzzle, cap?: number): number;
 export function findSolution(p: SomenPuzzle): number[] | null;
 export function generate(seed: number, level: number, opts?: { legacy?: boolean; effort?: boolean }): SomenPuzzle;
+export function firstPuzzle(): SomenPuzzle;
 export function minMoves(p: SomenPuzzle, start?: number[]): { presses: number; changed: number };
 export function effortFloor(level: number): { presses: number; changed: number } | null;
 export const LEGACY_UNTIL: number;

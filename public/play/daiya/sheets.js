@@ -60,7 +60,7 @@ window.DaiyaSheets = function (api) {
     if (g.mode === 'tutorial') {
       const label = g.then === 'daily' ? '今日の問題へ' : g.then === 'endless' ? 'どんどん遊ぶへ' : 'タイトルへ';
       return show(
-        '<h2 id="sheetTitle">ダイヤ完成</h2><p>ルールはこれだけです。<br />乗りかえが全部つながる並べ方は、いつも1とおり。</p>' +
+        '<h2 id="sheetTitle">乗りかえ、成功</h2><p>黄色の中で次の電車が出れば、まにあいます。</p>' +
           '<div class="btns"><button class="btn primary" data-act="next">' + label + '</button></div>',
         { next: api.next },
         { clear: true },
@@ -153,29 +153,17 @@ window.DaiyaSheets = function (api) {
       { mid: true, dismiss: () => {} },
     );
   }
-  /** はじめての人にだけ、遊ぶ前に1回出す。 */
-  function firstRules(go, practice) {
-    show(
-      '<h2 id="sheetTitle">きまりは3つ</h2><ol class="how">' +
-        '<li><b>1</b><span>斜めの線は、電車1本ぶん。左右に動かすと、発車の時刻が変わる</span></li>' +
-        '<li><b>2</b><span>乗りかえは、着いたすぐあとの「黄色い帯」の中で、次の電車が出るようにする</span></li>' +
-        '<li><b>3</b><span>乗りかえが全部つながれば、ダイヤ完成</span></li>' +
-        '</ol><div class="btns"><button class="btn primary" data-act="practice">れんしゅうの1問から</button><button class="btn" data-act="go">れんしゅうなしで、はじめる</button></div>',
-      { go: go, practice: practice },
-      { mid: true, dismiss: () => {} },
-    );
-  }
   function help() {
     show(
       '<h2 id="sheetTitle">遊び方</h2><ul class="words">' +
-        '<li>横が<b>時刻</b>（7:00〜8:00）、縦が<b>駅</b>。斜めの線が、1本の電車の走りです。</li>' +
-        '<li>線を<b>左右にドラッグ</b>すると、発車の時刻が1分ずつずれます。下の「−」「＋」でも動かせます。</li>' +
-        '<li>始発の駅を出る時刻は、<b>7:00〜7:30</b> のあいだだけです。それより早くも遅くも出せません。この決まりも手がかりになります。</li>' +
-        '<li><b>鍵のマーク</b>の線は動かせません。ほかの線は、これに合わせます。</li>' +
-        '<li><b>黄色い帯</b>は、着いた電車から乗りかえられる時刻です。次の電車がその中で出れば、乗りかえ成功。帯は、着く電車といっしょに動きます。</li>' +
-        '<li>線は、色のほかに、<b>中の模様</b>と<b>駅の印の形</b>（丸・四角・三角・ひし形・横長）でも見分けられます。</li>' +
-        '<li><b>○○までに</b>は、終点にそれまでに着く決まりです。灰色の部分より左に着かせます。</li>' +
-        '<li>全部の乗りかえが成功したら完成。答えは、いつも1とおりです。</li>' +
+        '<li>斜めの線は、<b>電車1本の走り</b>。横が時刻、縦が駅です。</li>' +
+        '<li>線を<b>左右に引く</b>と、発車が1分ずつずれます。下の「−」「＋」でも同じです。</li>' +
+        '<li><b>黄色い帯</b>の中で次の電車が出れば、乗りかえ成功。帯は、着く電車といっしょに動きます。</li>' +
+        '<li>乗りかえが<b>全部つながれば、完成</b>。答えは、いつも1とおりです。</li>' +
+        '<li><b>鍵のマーク</b>の線は動かせません。</li>' +
+        '<li>発車できるのは、<b>7:00〜7:30</b> のあいだだけです。</li>' +
+        '<li><b>「○時○分までに」</b>の線は、灰色の所より左に着かせます。</li>' +
+        '<li>線は、中の模様と、駅の印の形でも見分けられます。</li>' +
         '<li>キーボード: Tab・↑↓ で線をえらぶ、←→ で1分、Shift＋←→ で5分。Z もどす、R 最初から、H 教えて、M 音。</li>' +
         '</ul><div class="btns"><button class="btn primary" data-act="ok">とじる</button></div>',
       { ok: close },
@@ -183,5 +171,5 @@ window.DaiyaSheets = function (api) {
     );
   }
 
-  return { close, dismiss, isOpen: () => open, solved, confirmHint, confirmLeave, firstRules, help };
+  return { close, dismiss, isOpen: () => open, solved, confirmHint, confirmLeave, help };
 };

@@ -8,6 +8,7 @@ import {
   effortFloor,
   endlessPuzzle,
   findSolution,
+  firstPuzzle,
   flow,
   generate,
   isSolved,
@@ -142,5 +143,15 @@ describe('low levels need more than one press (from 2026-12-20)', () => {
       for (let n = 0; n < 5; n++) expect(minMoves(endlessPuzzle(7, level, n)).presses).toBeGreaterThanOrEqual(f.presses);
     }
     expect(effortFloor(5)).toBeNull();
+  });
+});
+
+describe('はじめての人の1問', () => {
+  it('takes two presses of the one junction, and ends on the odd one going left', () => {
+    const p = firstPuzzle();
+    expect(bowlCounts(p, p.start)).toEqual([7, 0]);
+    expect(minMoves(p)).toEqual({ presses: 2, changed: 1 });
+    expect(bowlCounts(p, [2])).toEqual([4, 3]);
+    expect(countSolutions(p)).toBe(1);
   });
 });

@@ -1,4 +1,4 @@
-// ダイヤ: 画面の動き。問題づくりは logic.js、保存・音は kit.js、結果の紙は sheets.js。
+// ダイヤ: 画面の動き。問題づくりは logic.js、保存・音は kit.js、結果の紙は sheets.js、走る電車とはじめての手びきは lead.js。
 (function () {
   'use strict';
   const L = window.DaiyaLogic;
@@ -26,6 +26,7 @@
     if (localStorage.getItem('daiya:pace') === 'keep') pace = 'keep';
   } catch (e) {}
   let toastTimer = 0;
+  let drag = null;
   let doneTimer = 0;
 
   // ---------- 図の寸法 ----------
@@ -131,15 +132,30 @@
   }
 
   // ---------- 遊びはじめ ----------
+  /** はじめての人には、同じ画面で1つだけつなぐ小さな問題を先に。きまりは、そこで起きることで伝える。 */
   function begin(mode) {
-    const go = mode === 'daily' ? startDaily : startEndless;
-    let seen = K.loadDays().length > 0;
+    let seen = K.loadDays().length > 0 || K.loadBest() > 0;
     try {
       seen = seen || localStorage.getItem('daiya:rules') === '1';
       localStorage.setItem('daiya:rules', '1');
+      if (!seen) localStorage.setItem('daiya:learn', 'two,late');
     } catch (err) {}
-    if (seen) return go();
-    S.firstRules(go, () => startTutorial(mode));
+    if (!seen) return startTutorial(mode);
+    if (mode === 'daily') startDaily();
+    else startEndless();
+  }
+  /** はじめての人にだけ、それが初めて出たときに1回言う。 */
+  function learn(what) {
+    try {
+      const left = (localStorage.getItem('daiya:learn') || '').split(',').filter(Boolean);
+      if (left.indexOf(what) < 0) return false;
+      const rest = left.filter((x) => x !== what);
+      if (rest.length) localStorage.setItem('daiya:learn', rest.join(','));
+      else localStorage.removeItem('daiya:learn');
+      return true;
+    } catch (err) {
+      return false;
+    }
   }
   function startDaily() {
     const ymd = K.jstYmd();
@@ -166,14 +182,27 @@
     cur.prevOk = okSet(cur.starts);
     $('timeBox').textContent = '0:00';
     renderBar();
-    $('coach').hidden = game.mode !== 'tutorial';
     dia.classList.remove('solved');
     buildLines();
     layout();
     update();
     setScreen('play');
-    runAt = 0;
-    requestAnimationFrame(run);
+    hideToast();
+    $('live').textContent = '';
+    if (game.mode === 'tutorial') {
+      const t = p.transfers[0];
+      const a = p.lines[t.a].name;
+      const b = p.lines[t.b].name;
+      setTimeout(() => ($('live').textContent = a + 'を左へ動かして、' + p.stations[t.st] + 'で' + b + 'に乗りかえられるようにします。左右の矢印キーで1分ずつ動きます。'), 300);
+    } else if (p.deadlines.length && learn('late')) {
+      cur.focus = p.transfers.length;
+      cur.say = p.transfers.length + 1 + 'は、灰色にかかる前に着く';
+    } else if (learn('two')) cur.say = p.transfers.length === 2 ? '2つとも、つなぐ' : p.transfers.length + 'つとも、つなぐ';
+    if (cur.say) {
+      update(true);
+      $('live').textContent = cur.say;
+    }
+    lead.start();
   }
   function renderBar() {
     const g = game;
@@ -185,28 +214,14 @@
       $('modeLabel').textContent = 'どんどん遊ぶ レベル' + g.level + (g.keep ? '・' + (g.cleared + 1) + '問目' : '');
       $('subLabel').textContent = sizeText(p.tier);
     } else {
-      $('modeLabel').textContent = 'れんしゅう';
-      $('subLabel').textContent = sizeText(p.tier);
+      $('modeLabel').textContent = g.then ? 'まず、1つだけつなぐ' : 'れんしゅう';
+      $('subLabel').textContent = g.then ? 'このあと、' + (g.then === 'daily' ? '今日の問題' : 'どんどん遊ぶ') : '1つだけつなぐ';
     }
+    $('timeBox').hidden = g.mode === 'tutorial';
     $('missBox').textContent = cur.hints ? '教えて ' + cur.hints + '回' : '';
   }
 
   // ---------- 状態 ----------
-  /** れんしゅう: いま何が起きていて、どちらへ動かすかを、動かすたびに言う */
-  function coachText() {
-    const p = cur.puzzle;
-    const t = p.transfers[0];
-    const st = esc(p.stations[t.st]);
-    const a = p.lines[t.a].name;
-    const b = p.lines[t.b].name;
-    const arr = L.clock(L.timeAt(p.lines[t.a], cur.starts[t.a], t.st));
-    const dep = L.clock(L.timeAt(p.lines[t.b], cur.starts[t.b], t.st));
-    const g = L.transferGap(p, t, cur.starts);
-    if (L.transferOk(p, t, cur.starts)) return '<b>' + arr + ' に着いて、' + dep + ' の' + b + 'に乗れます。</b>つながりました。';
-    const how = !cur.moves && g < t.min ? '<b>' + a + 'を左へ</b>動かして、早く出しましょう。' : g < t.min ? '<b>もっと左へ。</b>' : '<b>少し右へ。</b>';
-    const now = g < 0 ? a + 'が' + st + 'に着くのは ' + arr + '。' + b + 'は ' + dep + ' に、もう出ています。' : g < t.min ? arr + ' に着いて ' + dep + ' 発。' + (g ? g + '分では足りません' : '同時では乗れません') + '（乗りかえは' + (t.min === t.max ? t.min : t.min + '〜' + t.max) + '分）。' : arr + ' に着いて ' + dep + ' 発。' + g + '分も待ちます。';
-    return now + how;
-  }
   function okSet(starts) {
     const p = cur.puzzle;
     return p.transfers.map((t) => L.transferOk(p, t, starts)).concat(p.deadlines.map((d) => L.deadlineOk(p, d, starts)));
@@ -238,6 +253,7 @@
     }
     pushHist();
     cur.moves++;
+    lead.again();
     setStart(k, nv);
   }
   function nope(k) {
@@ -407,7 +423,7 @@
       const sx = gx(cur.starts[k]);
       const sy = gy(ln.stops[0].st);
       o += '<circle class="tag" style="fill:var(--l' + k + ')" cx="' + sx + '" cy="' + sy + '" r="9.5"/><text class="tagt" x="' + sx + '" y="' + (sy + 3.8) + '">' + ln.name.charAt(0) + '</text>';
-      if (cur.locked[k]) {
+      if (cur.locked[k] && game.mode !== 'tutorial') {
         const lx = sx - 24;
         o += '<rect class="lk" x="' + (lx - 5) + '" y="' + (sy - 1) + '" width="10" height="8" rx="2"/><path class="lkx" d="M' + (lx - 3) + ' ' + (sy - 1) + 'v-2.2a3 3 0 0 1 6 0v2.2"/>';
       }
@@ -438,47 +454,10 @@
     const arr = L.timeAt(p.lines[t.a], cur.starts[t.a], t.st);
     const dep = L.timeAt(p.lines[t.b], cur.starts[t.b], t.st);
     const y = gy(t.st) + 27;
-    const one = (m, word, k, left) => '<text class="stime" style="fill:var(--l' + k + ')" x="' + (gx(m) + (left ? 9 : -9)) + '" y="' + y + '" text-anchor="' + (left ? 'end' : 'start') + '">' + L.clock(m) + word + '</text>';
+    // となりあう2つの時刻が重ならないように、近いときは外へずらす
+    const out = Math.min(9, Math.abs(gx(arr) - gx(dep)) / 2 - 3);
+    const one = (m, word, k, left) => '<text class="stime" style="fill:var(--l' + k + ')" x="' + (gx(m) + (left ? out : -out)) + '" y="' + y + '" text-anchor="' + (left ? 'end' : 'start') + '">' + L.clock(m) + word + '</text>';
     return one(arr, '着', t.a, arr <= dep) + one(dep, '発', t.b, arr > dep);
-  }
-
-  // ---------- 見本: 電車が走る ----------
-  // まだ1問も解いていない人には、さわるまで、時刻の線と電車を左から右へ走らせる。斜めの線が電車だと分かるように
-  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let runAt = 0;
-  function place(k, m) {
-    const ln = cur.puzzle.lines[k];
-    const w = L.whereAt(ln, cur.starts[k], m);
-    return w.out ? [gx(m), gy(w.at)] : null;
-  }
-  function run(now) {
-    const on = cur && !cur.solved && !cur.moves && !drag && !calm && app.dataset.screen === 'play' && (game.mode === 'tutorial' || (!K.loadBest() && !K.loadDays().length));
-    let el = $('run');
-    if (!on) {
-      if (el) el.remove();
-      runAt = 0;
-      return;
-    }
-    requestAnimationFrame(run);
-    if (S.isOpen()) return;
-    if (!runAt) runAt = now + 500;
-    const last = Math.max(...cur.puzzle.lines.map((ln, k) => L.lineEnd(ln, cur.starts[k]))) + 3;
-    const m = Math.max(0, ((now - runAt) / 1000) * 7) % (last + 9);
-    if (!el) {
-      el = document.createElementNS(NS, 'g');
-      el.id = 'run';
-      svg.appendChild(el);
-    }
-    if (m > last) return void (el.style.opacity = 0);
-    el.style.opacity = 1;
-    const x = gx(m);
-    const bottom = gy(cur.puzzle.stations.length - 1) + 12;
-    const tx = Math.min(x, VW - 20);
-    el.innerHTML = '<path class="nowl" d="M' + x.toFixed(1) + ' ' + (TOP - 8) + 'V' + bottom + '"/><rect class="nowb" x="' + (tx - 19) + '" y="17" width="38" height="17" rx="8.5"/><text class="nowt" x="' + tx + '" y="29.5">' + L.clock(Math.floor(m)) + '</text>' +
-      cur.puzzle.lines.map((_, k) => {
-        const at = place(k, m);
-        return at && '<g transform="translate(' + at[0].toFixed(1) + ' ' + at[1].toFixed(1) + ')"><rect class="car" x="-10" y="-7" width="20" height="13" rx="3.5" style="fill:var(--l' + k + ')"/><path class="carw" d="M-6 -3h4v4h-4zM2 -3h4v4h-4z"/></g>';
-      }).filter(Boolean).join('');
   }
 
   function update(skipSolve) {
@@ -524,9 +503,10 @@
         })
         .join('');
     const lc = $('leftCount');
-    lc.textContent = left === 0 ? '全部つながりました' : 'あと ' + left + '件';
-    lc.className = left === 0 ? 'all' : '';
-    if (game.mode === 'tutorial') $('coach').innerHTML = coachText();
+    // はじめての人には、最初の一手まで、ここに1行だけ言う
+    const say = left > 0 && !cur.moves && cur.say;
+    lc.textContent = say || (left === 0 ? '全部つながりました' : 'あと ' + left + '件');
+    lc.className = say ? 'say' : left === 0 ? 'all' : '';
     const st = $('status');
     st.classList.toggle('done', left === 0);
     $('statusText').textContent = left === 0 ? 'ダイヤ完成' : 'あと ' + left + '件';
@@ -562,7 +542,9 @@
       if (g.keep) K.postResult('ダイヤ レベル' + g.level + '（' + sizeText(cur.puzzle.tier) + '）のまま\n' + g.cleared + '問つづけて、ダイヤを組みました');
       else K.postResult('ダイヤ どんどん遊ぶ レベル' + g.level + '（' + sizeText(cur.puzzle.tier) + '）まで完成\n' + g.cleared + '問つづけて、ダイヤを組みました');
     }
-    doneTimer = setTimeout(() => S.solved(result), 900);
+    lead.start();
+    // はじめの1問では、乗客が乗りかえるのを見とどけてから
+    doneTimer = setTimeout(() => S.solved(result), g.mode === 'tutorial' && !lead.calm ? 2900 : 900);
   }
   function next() {
     const g = game;
@@ -585,7 +567,6 @@
   }
 
   // ---------- 操作: ドラッグ ----------
-  let drag = null;
   function unitsPerPx() {
     const r = svg.getBoundingClientRect();
     const vb = svg.viewBox.baseVal;
@@ -756,19 +737,22 @@
     const colW = wide ? ((Math.min(W, 1000) - 48) * 1.15) / 2.15 : Math.min(W, 560) - 24;
     const rows = p.lines.length >= 4 ? Math.ceil(p.lines.length / 2) : p.lines.length;
     const linesH = rows * 50;
-    const coach = game && game.mode === 'tutorial' ? 88 : 0;
     const scale = (colW - 8) / VW;
-    const byHeight = short ? H - 48 - 24 : wide ? H - 48 - 70 - linesH - 20 - coach : H - 48 - 66 - linesH - 20 - coach - 190;
+    const byHeight = short ? H - 48 - 24 : wide ? H - 48 - 70 - linesH - 20 : H - 48 - 66 - linesH - 20 - 190;
     const dh = Math.max(170, Math.floor(Math.min(byHeight, wide ? 700 : 520)));
     // 縦に余裕があるときは、駅のあいだを広げて見やすくする
     const n = p.stations.length;
-    RH = Math.max(42, Math.min(80, (dh / scale - TOP - 32) / (n - 1)));
+    RH = Math.max(42, Math.min(game && game.mode === 'tutorial' ? 128 : 80, (dh / scale - TOP - 32) / (n - 1)));
     document.documentElement.style.setProperty('--dh', Math.min(Math.round(vbH(n) * scale), short ? dh : 9999) + 'px');
     if (cur) update(true);
   }
   window.addEventListener('resize', layout);
   document.addEventListener('contextmenu', (e) => e.preventDefault());
 
+  const lead = window.DaiyaLead({
+    svg, gx, gy, VW, TOP,
+    state: () => ({ cur, first: !!game && game.mode === 'tutorial', playing: app.dataset.screen === 'play', paused: S.isOpen(), dragging: !!drag }),
+  });
   const S = window.DaiyaSheets({
     getGame: () => game,
     getCur: () => cur,

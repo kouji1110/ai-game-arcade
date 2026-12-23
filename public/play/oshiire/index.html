@@ -169,6 +169,15 @@
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
       }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
       #title [hidden],
       .dlg[hidden] {
         display: none !important;
@@ -280,6 +289,7 @@
   </head>
   <body>
     <canvas id="game" aria-label="押し入れにしまう"></canvas>
+    <p class="sr" id="live" role="status" aria-live="polite"></p>
     <div id="app" data-screen="title">
       <section class="poster hung" id="title" aria-label="タイトル" style="--sheet: #1c2a6b; --sheet-ink: #ffffff">
         <div class="poster-head">
@@ -312,15 +322,15 @@
     </div>
     <div class="dlg" id="how" hidden>
       <div class="dlg-card" role="dialog" aria-modal="true" aria-labelledby="howTitle">
-        <h2 id="howTitle">きまりは3つ</h2>
+        <h2 id="howTitle">遊び方</h2>
         <ol class="how">
           <li><b>1</b><span>荷物は上から落ちて、下にあるものの上で止まる</span></li>
           <li><b>2</b><span>回すと向きが変わる。入れる順番が大事</span></li>
           <li><b>3</b><span>すきまなく全部しまえたら、ふすまが閉まる</span></li>
         </ol>
         <div class="btns">
-          <button type="button" class="go" id="howGo">はじめる</button>
-          <button type="button" id="howAlt" hidden></button>
+          <button type="button" class="go" id="howGo">とじる</button>
+          <button type="button" id="howTry">小さい押し入れで、ためす</button>
         </div>
       </div>
     </div>
@@ -338,6 +348,7 @@
     </div>
     <script src="gen.js"></script>
     <script src="hard.js"></script>
+    <script src="lead.js"></script>
     <script>
       'use strict';
       const G = window.OshiireGen;
@@ -529,7 +540,9 @@
 
       // ---- 状態 ----
       let screen = 'title'; // title | play | clear | dailyDone
-      let mode = 'endless'; // daily | endless | code
+      let mode = 'endless'; // daily | endless | code | first（はじめての人の、小さな押し入れ）
+      let firstThen = null; // first のあとに始めるもの
+      let touched = window.matchMedia && matchMedia('(hover: none)').matches ? 'touch' : 'mouse'; // さいごにさわったもの（手びきの言葉を変える）
       let P = null; // いまの押し入れ
       let board = null;
       let placed = []; // { pid, shape, x, y, at }
@@ -558,7 +571,18 @@
       }
 
       function startPuzzle(level, seed) {
-        P = G.generate(level, seed);
+        setPuzzle(G.generate(level, seed));
+      }
+      function startFirst(then) {
+        mode = 'first';
+        firstThen = then;
+        oshiireLead.key = '';
+        oshiireLead.next = null;
+        oshiireLead.told = {};
+        setPuzzle(oshiireFirst());
+      }
+      function setPuzzle(puzzle) {
+        P = puzzle;
         board = G.emptyBoard(P.w, P.h);
         placed = [];
         tray = P.tray.slice();
@@ -620,7 +644,7 @@
         if (!P) return;
         const keepTime = elapsed;
         const keepHints = hints;
-        startPuzzle(P.level, P.seed);
+        setPuzzle(mode === 'first' ? oshiireFirst() : G.generate(P.level, P.seed));
         elapsed = keepTime; // やりなおしても時計は戻らない
         hints = keepHints;
         say('最初からにしました');
@@ -821,7 +845,9 @@
         clearAt = performance.now();
         sfx.clear();
         const code = P.code;
-        if (mode === 'endless') {
+        if (mode === 'first') {
+          document.getElementById('live').textContent = 'すきまなく、全部しまえました。';
+        } else if (mode === 'endless') {
           bestLevel = Math.max(bestLevel, P.level);
           if (pace === 'keep') keepN++;
           else endlessLevel = P.level + 1;
@@ -843,7 +869,8 @@
         clearInfo = { level: P.level, code, ms: elapsed, hints };
       }
       function afterClear() {
-        if (mode === 'daily') {
+        if (mode === 'first') firstThen();
+        else if (mode === 'daily') {
           if (dailyIndex < dailyCodes.length - 1) {
             dailyIndex++;
             const c = dailyCodes[dailyIndex];
@@ -909,7 +936,7 @@
           return;
         }
         closeCode();
-        startCode(c.level, c.seed);
+        withRules(() => startCode(c.level, c.seed));
       });
       codebox.addEventListener('keydown', (e) => {
         e.stopPropagation();
@@ -923,6 +950,7 @@
       window.addEventListener('keydown', (e) => {
         if (codebox.classList.contains('open') || !howBox.hidden) return;
         const k = e.key;
+        touched = 'keys';
         // はじめの画面のボタンは、Enter・Space を自分で受ける
         if (screen === 'title' && (k === 'Enter' || k === ' ') && e.target instanceof HTMLButtonElement) return;
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(k)) e.preventDefault();
@@ -936,7 +964,7 @@
           else if (k === 'p' || k === 'P') {
             setPace(pace === 'keep' ? 'up' : 'keep');
             renderTitle();
-          } else if (k === '3') withRules(openCode);
+          } else if (k === '3') openCode();
           return;
         }
         if (screen === 'clear') {
@@ -1001,6 +1029,14 @@
         const w = G.width(shapes[sel]);
         return clampX(columnAt(p) - Math.floor((w - 1) / 2), sel);
       }
+      // 指が、いまの影の上にあるか。影のどこをさわっても「影の場所」（右半分をさわると影が1つずれていた）
+      function onShadow(p) {
+        const y = G.dropY(board, shapes[sel], cursorX);
+        if (y === null) return false;
+        const x0 = L.left + cursorX * L.cell;
+        const y0 = L.bottom - y * L.cell;
+        return p.x >= x0 && p.x <= x0 + G.width(shapes[sel]) * L.cell && p.y <= y0 && p.y >= y0 - G.height(shapes[sel]) * L.cell;
+      }
       // 指の上に浮かせた荷物の位置から、落とす列を決める（影がちょうど真下に出る）
       function aimDrag(p) {
         const w = G.width(shapes[sel]);
@@ -1009,6 +1045,7 @@
       canvas.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         if (e.pointerType !== 'mouse') touchSeen = true;
+        touched = e.pointerType === 'mouse' ? 'mouse' : 'touch';
         const p = toLogical(e);
         Object.assign(pointer, p, { inside: true });
         try {
@@ -1037,8 +1074,9 @@
           // 指は、影のある場所をもう一度さわるか、さわったまま左右になぞってはなすと落ちる
           const mouse = e.pointerType === 'mouse';
           const before = cursorX;
-          cursorX = aimAt(p);
-          press = { kind: 'closet', mouse, sx: p.x, sy: p.y, moved: false, same: cursorX === before };
+          const held = !mouse && onShadow(p) ? columnAt(p) - cursorX : null; // 影をつかんだ所
+          if (held === null) cursorX = aimAt(p);
+          press = { kind: 'closet', mouse, held, sx: p.x, sy: p.y, moved: false, same: cursorX === before };
           return;
         }
         press = null;
@@ -1059,7 +1097,7 @@
           if (press.moved && overCloset(p)) cursorX = aimDrag(p);
         } else if (press.kind === 'closet') {
           if (!press.moved && Math.abs(p.x - press.sx) > L.cell * 0.6) press.moved = true;
-          if (inCloset(p)) cursorX = aimAt(p);
+          if (inCloset(p)) cursorX = press.held === null ? aimAt(p) : clampX(columnAt(p) - press.held, sel);
         }
       });
       canvas.addEventListener('pointerleave', () => (pointer.inside = false));
@@ -1342,23 +1380,25 @@
       function header(now) {
         rect(0, 0, W, 64, C.card);
         let label;
-        if (mode === 'daily') label = '今日の5問　' + (dailyIndex + 1) + ' / 5' + (dailyCodes[dailyIndex].hard ? '　むずかしい' : '');
+        if (mode === 'first') label = 'まず、3つしまう';
+        else if (mode === 'daily') label = '今日の5問　' + (dailyIndex + 1) + ' / 5' + (dailyCodes[dailyIndex].hard ? '　むずかしい' : '');
         else if (mode === 'endless' && pace === 'keep') label = 'どんどん遊ぶ Lv.' + P.level + '・' + (screen === 'clear' ? keepN : keepN + 1) + '問目';
         else label = 'Lv.' + P.level;
+        const code = mode !== 'first' ? '番号 ' + P.code : firstNext() ? 'このあと、' + firstNext() : '';
         if (TALL) {
           text(label, 24, 21, 25, C.ink, 'left', SANS, '800');
-          text('番号 ' + P.code, 24, 48, 21, C.sub, 'left', SANS, '500');
+          text(code, 24, 48, 21, C.sub, 'left', SANS, '500');
         } else {
           text(label, 24, 33, 22, C.ink, 'left', SANS, '800');
           const lw = ctx.measureText(label).width;
-          text('番号 ' + P.code, 24 + lw + 18, 34, 16, C.sub, 'left', SANS, '500');
+          text(code, 24 + lw + 18, 34, 16, C.sub, 'left', SANS, '500');
         }
         // しまえたあとは elapsed がもう dailyMs に入っているので、二重に足さない
         const t = mode === 'daily' ? dailyMs + (running ? elapsed : 0) : elapsed;
         if (mode === 'daily') {
           text(fmtClock(t), W - 24, TALL ? 22 : 26, TALL ? 30 : 24, C.ink, 'right', SANS, '800');
           text('5問の合計', W - 24, TALL ? 50 : 50, TALL ? 20 : 12, C.sub, 'right');
-        } else text(fmtClock(t), W - 24, 33, TALL ? 32 : 26, C.ink, 'right', SANS, '800');
+        } else if (mode !== 'first') text(fmtClock(t), W - 24, 33, TALL ? 32 : 26, C.ink, 'right', SANS, '800');
         const by = 70;
         const bw = TALL ? 135 : 128;
         const gap = TALL ? 8 : 12;
@@ -1372,6 +1412,8 @@
         button(armed('restart') ? 'もう一度押す' : '最初から', bx + (bw + gap) * 2, by, bw, L.hbH || 52, () => askThen('restart', restart), { size: armed('restart') ? afs : fs, warn: armed('restart') });
         button(armed('quit') ? 'もう一度押す' : 'やめる', bx + (bw + gap) * 3, by, bw, L.hbH || 52, () => askThen('quit', quit), { size: armed('quit') ? afs : fs, warn: armed('quit') });
       }
+      const firstNext = () => (firstThen === startDaily ? '今日の5問' : firstThen === beginEndless ? 'どんどん遊ぶ' : firstThen === toTitle ? '' : '番号の押し入れ');
+      const toTitle = () => (screen = 'title');
       let confirmAsk = null; // { name, until }
       function askThen(name, act) {
         const now = performance.now();
@@ -1436,6 +1478,8 @@
             guide(!inCloset(pointer) ? 'ここではなすと、落としません' : willDrop ? 'はなすと、影のところへ落ちます' : 'はなすと、影がここへ動きます', C.ink);
           } else if (dragging()) {
             guide(overCloset(pointer) ? 'はなすと、影のところへ落ちます' : '押し入れの上まで運んではなす', C.ink);
+          } else if (mode === 'first') {
+            guide('3つとも、すきまなくしまう', C.sub);
           } else if (placed.length < 3 && sel !== null) {
             const how = touchSeen ? '影の場所をさわると落ちる・ほかをさわると影が動く' : 'クリックで落とす・右クリックかホイールで回す';
             guide(TALL && touchSeen ? '影の場所をさわると落ちます\nほかをさわると影が動きます' : how, C.sub);
@@ -1464,6 +1508,7 @@
           }
         }
         if (screen === 'clear') drawClear(now);
+        else drawOshiireLead(now);
       }
 
       function panel(y, h) {
@@ -1482,6 +1527,11 @@
         panel(y0, Math.max(290, H - y0 - 8));
         text('しまえました', W / 2, y0 + 52, 40, C.ink, 'center', SANS, '800');
         const info = clearInfo;
+        if (mode === 'first') {
+          text('すきまなく全部しまうと、ふすまが閉まる', W / 2, y0 + 114, 22, C.ink, 'center');
+          button(firstNext() ? firstNext() + 'へ' : 'タイトルへ', 140, y0 + 196, 320, 64, afterClear, { primary: true, size: 22 });
+          return;
+        }
         text((mode === 'daily' ? 'この問 ' : '') + fmtTime(info.ms) + (info.hints ? '　ヒント' + info.hints + '回' : ''), W / 2, y0 + 104, 24, C.ink, 'center');
         if (mode === 'daily') {
           const left = dailyCodes.length - 1 - dailyIndex;
@@ -1512,7 +1562,10 @@
         let notes;
         let main;
         let sub = null;
-        if (mode === 'daily') {
+        if (mode === 'first') {
+          notes = [];
+          main = firstNext() ? firstNext() + 'へ' : 'タイトルへ';
+        } else if (mode === 'daily') {
           const left = dailyCodes.length - 1 - dailyIndex;
           const nextHard = left === 1 && dailyCodes[dailyIndex + 1].hard;
           notes = ['5問の合計 ' + fmtTime(dailyMs), nextHard ? 'つぎは最後の、むずかしい押し入れ' : left ? 'のこり ' + left + ' 問' : 'これで5問おわりです'];
@@ -1533,7 +1586,8 @@
         ctx.fillRect(0, y0 - 14, W, H - y0 + 14);
         rrect(16, y0, W - 32, ph, 28, C.card);
         text('しまえました', W / 2, y0 + 46, 44, C.ink, 'center', SANS, '800');
-        text((mode === 'daily' ? 'この問 ' : '') + fmtTime(info.ms) + (info.hints ? '　ヒント' + info.hints + '回' : ''), W / 2, y0 + 100, 28, C.ink, 'center', SANS, '800');
+        if (mode === 'first') text('すきまなく全部しまうと、ふすまが閉まる', W / 2, y0 + 104, 25, C.ink, 'center', SANS, '800');
+        else text((mode === 'daily' ? 'この問 ' : '') + fmtTime(info.ms) + (info.hints ? '　ヒント' + info.hints + '回' : ''), W / 2, y0 + 100, 28, C.ink, 'center', SANS, '800');
         notes.forEach((n, i) => text(n, W / 2, y0 + 138 + i * 32, 23, C.sub, 'center'));
         const y = y0 + 150 + notes.length * 32;
         button(main, 40, y, W - 80, bh, afterClear, { primary: true, size: 27 });
@@ -1745,18 +1799,10 @@
         renderTitle();
       }
 
-      // ---- きまり（初めての人に1回。あとは「遊び方」から） ----
+      // ---- 遊び方 ----
       const howBox = document.getElementById('how');
       const howGo = document.getElementById('howGo');
-      const howAlt = document.getElementById('howAlt');
-      let howThen = null;
-      let howAltThen = null;
-      function openHow(then, altText, altThen) {
-        howThen = then;
-        howAltThen = altThen || null;
-        howGo.textContent = then ? 'はじめる' : 'とじる';
-        howAlt.hidden = !altThen;
-        howAlt.textContent = altText || '';
+      function openHow() {
         howBox.hidden = false;
         howGo.focus({ preventScroll: true });
       }
@@ -1764,15 +1810,10 @@
         howBox.hidden = true;
         if (document.activeElement) document.activeElement.blur();
       }
-      howGo.addEventListener('click', () => {
-        const f = howThen;
+      howGo.addEventListener('click', closeHow);
+      document.getElementById('howTry').addEventListener('click', () => {
         closeHow();
-        if (f) f();
-      });
-      howAlt.addEventListener('click', () => {
-        const f = howAltThen;
-        closeHow();
-        if (f) f();
+        startFirst(toTitle);
       });
       howBox.addEventListener('click', (e) => {
         if (e.target === howBox) closeHow();
@@ -1781,14 +1822,15 @@
         e.stopPropagation();
         if (e.key === 'Escape') closeHow();
       });
-      function withRules(go, altText, altThen) {
+      /** はじめての人には、読ませるかわりに、3つだけの小さな押し入れを先に。 */
+      function withRules(go) {
         let seen = bestLevel > 0 || endlessLevel > 1 || loadDays().length > 0 || Object.keys(daily).length > 0;
         try {
           seen = seen || localStorage.getItem('oshiire:rules') === '1';
           localStorage.setItem('oshiire:rules', '1');
         } catch (e) {}
-        if (seen) return go();
-        openHow(go, altText, altThen);
+        if (seen) go();
+        else startFirst(go);
       }
 
       // ---- はじめの画面（HTML） ----
@@ -1825,8 +1867,8 @@
         if (!b || performance.now() - titleAt < 300) return;
         if (b.id === 'goDaily') withRules(startDaily);
         else if (b.id === 'goEndless') withRules(beginEndless);
-        else if (b.id === 'goCode') withRules(openCode);
-        else if (b.id === 'goHelp') openHow(null);
+        else if (b.id === 'goCode') openCode();
+        else if (b.id === 'goHelp') openHow();
         else if (b.id === 'titleSound') toggleSound();
         else if (b.dataset.pace) {
           setPace(b.dataset.pace);
@@ -1867,7 +1909,7 @@
       try {
         const q = new URLSearchParams(location.search).get('p');
         const c = q && G.parseCode(q);
-        if (c) startCode(c.level, c.seed);
+        if (c) withRules(() => startCode(c.level, c.seed));
       } catch (e) {}
       syncScreen();
       requestAnimationFrame(loop);

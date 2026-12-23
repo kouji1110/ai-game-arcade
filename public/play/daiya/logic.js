@@ -46,7 +46,7 @@
   const SPAN = 60; // 7:00〜8:00
   const RANGE = 30; // 動かせる発車時刻は 7:00〜7:30
   const TIERS = [
-    { S: 4, L: 2, deadline: false }, // 0: れんしゅう
+    { S: 4, L: 2, deadline: false }, // 0
     { S: 4, L: 3, deadline: false },
     { S: 5, L: 3, deadline: false },
     { S: 5, L: 4, deadline: true },
@@ -323,8 +323,22 @@
     throw new Error('daiya: could not build ' + seed + ':' + tier);
   }
 
+  /** はじめての人の1問: 赤で来て、青に乗りかえる。青は、赤が着く8分前に出てしまっている。帯が広いので、左へひと引きで届く。 */
   function tutorial() {
-    return generate(7, 0);
+    return {
+      tier: 0,
+      seed: 0,
+      stations: ['本町', '川口', '港'],
+      lines: [
+        { name: LINES[0].name, stops: [{ st: 1, off: 0 }, { st: 2, off: 12 }] },
+        { name: LINES[1].name, stops: [{ st: 0, off: 0 }, { st: 1, off: 10 }] },
+      ],
+      fixed: 24,
+      transfers: [{ a: 1, b: 0, st: 1, min: 2, max: 5 }],
+      deadlines: [],
+      start: [24, 22],
+      solution: [24, 10],
+    };
   }
 
   // ---------- 文 ----------

@@ -1,4 +1,5 @@
 /** 押し入れにしまう: 作った盤面がかならず埋められることを確かめる。 */
+import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -170,5 +171,20 @@ describe('oshiire hint solver', () => {
     expect(G.solve(board, [{ id: 1, shape: [[0, 0]] }])).toBeNull();
     // 入れる場所がない荷物しか残っていないときも null
     expect(G.solve(G.emptyBoard(2, 1), [{ id: 0, shape: [[0, 0], [1, 0], [2, 0]] }])).toBeNull();
+  });
+});
+
+describe('the first closet of a new player', () => {
+  it('can be finished from wherever the first thing falls, and not without turning something', () => {
+    const src = readFileSync('public/play/oshiire/lead.js', 'utf8');
+    const p = new Function('window', `${src}\nreturn oshiireFirst();`)({});
+    const [box, ...rest] = p.pieces;
+    for (let x = 0; x + G.width(box.shape) <= p.w; x++) {
+      const board = G.emptyBoard(p.w, p.h);
+      G.place(board, box.shape, x, G.dropY(board, box.shape, x), box.id);
+      const plan = G.solve(board, rest);
+      expect(plan, `column ${x}`).toBeTruthy();
+      expect(plan.some((m: { id: number; shape: number[][] }) => G.shapeKey(m.shape) !== G.shapeKey(p.pieces[m.id].shape))).toBe(true);
+    }
   });
 });

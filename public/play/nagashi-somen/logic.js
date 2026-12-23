@@ -343,6 +343,17 @@ function fallback(seed, level) {
   return { seed, level, n: 8, nodes, junctions: 1, start: [0], solution: [2], nSolutions: 1 };
 }
 
+/** はじめての人の1問: 7本を2つのお椀へ。2回押すと「半分ずつ」になり、左が1本多いことも、そこで見える。 */
+export function firstPuzzle() {
+  const nodes = [
+    { id: 0, kind: 's', layer: 0, x: 0.5, l: 1, r: -1 },
+    { id: 1, kind: 'j', layer: 1, x: 0.5, l: 2, r: 3, j: 0 },
+    { id: 2, kind: 'b', layer: 2, x: 0.25, l: -1, r: -1, order: 4 },
+    { id: 3, kind: 'b', layer: 2, x: 0.75, l: -1, r: -1, order: 3 },
+  ];
+  return { seed: 0, level: 0, n: 7, nodes, junctions: 1, start: [0], solution: [2], nSolutions: 1 };
+}
+
 // ---------- 今日の問題 ----------
 export const DAILY_LEVELS = [2, 5, 8];
 export function dailyBase(ymd) {
