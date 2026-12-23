@@ -4,8 +4,8 @@
   'use strict';
   const KEY = '#1b2233';
 
-  /** A brush on one canvas: filled shapes with the dark key line of a woodblock print. */
-  function brush(c) {
+  /** A brush on one canvas: filled shapes with the dark key line of a woodblock print. Letters stay readable on a `mirrored` one. */
+  function brush(c, mirrored = false) {
     const b = {
       c,
       fill(color, draw, line = 2.4) {
@@ -20,7 +20,7 @@
       dot(x, y, r, color, line = 2.4) { return b.fill(color, (k) => k.arc(x, y, r, 0, 7), line); },
       /** Shade inside the shape drawn last by `draw`. */
       shade(draw, color, dark) { c.save(); c.beginPath(); draw(c); c.clip(); c.beginPath(); dark(c); c.fillStyle = color; c.fill(); c.restore(); return b; },
-      text(t, x, y, size, color, font = '700') { c.font = `${font} ${size}px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = color; c.fillText(t, x, y); return b; },
+      text(t, x, y, size, color, font = '700') { c.font = `${font} ${size}px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = color; if (!mirrored) c.fillText(t, x, y); else { c.save(); c.translate(x, y); c.scale(-1, 1); c.fillText(t, 0, 0); c.restore(); } return b; },
     };
     return b;
   }
