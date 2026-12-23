@@ -177,6 +177,13 @@ const entries = kidsGames(publishedGames(await getCollection('games')));
   .kids-pull .kids-dot {
     animation: kids-pull 2.8s ease-in infinite;
   }
+  .kids-updown .kids-dot {
+    animation: kids-updown 2.6s ease-in-out infinite;
+  }
+  @keyframes kids-updown {
+    0%, 100% { transform: translateY(44px) scale(0.8); background: var(--hi); }
+    50% { transform: translateY(-44px) scale(0.8); background: var(--hi); }
+  }
   @keyframes kids-hold {
     0%, 15% { transform: scale(1); background: #fff; }
     25%, 75% { transform: scale(0.8); background: var(--hi); }

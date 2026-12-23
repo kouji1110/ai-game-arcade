@@ -4,7 +4,7 @@
  */
 
 /** How the finger moves over the thumbnail. */
-export type KidsGesture = 'hold' | 'tap2' | 'pull' | 'dip';
+export type KidsGesture = 'hold' | 'tap2' | 'pull' | 'dip' | 'updown';
 
 export interface KidsGuide {
   /** One short line, mostly hiragana, spaces between words. */
@@ -17,7 +17,7 @@ export interface KidsGuide {
 /** Only games listed here appear on the page, in this order. */
 export const KIDS_GUIDES: Readonly<Record<string, KidsGuide>> = {
   yomawari: { howto: 'カチ！と たたくと、まどに あかりが ついて、だれかが でてくるよ。', gesture: 'tap2', gestureLabel: 'トン トン' },
-  takoage: { howto: 'おすと たこが あがるよ。あかくなったら はなそう。', gesture: 'hold', gestureLabel: 'おしたまま' },
+  takoage: { howto: 'ゆびを うえと したに うごかすと、たこが そらに えを かくよ。', gesture: 'updown', gestureLabel: 'うえ した' },
   'poi-ichimai': { howto: 'きんぎょを おして、はなすと すくえるよ。かみに きんぎょの あとが つくよ。', gesture: 'dip', gestureLabel: 'おして はなす' },
   'oyasumi-danchi': { howto: 'まどを トンと おすと、あくびが となりに うつって、ねむるよ。', gesture: 'tap2', gestureLabel: 'トン' },
   'engawa-ohajiki': { howto: 'おはじきを うしろへ ひっぱって、はなすと とんでいくよ。', gesture: 'pull', gestureLabel: 'ひっぱって はなす' },
