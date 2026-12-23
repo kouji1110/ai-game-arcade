@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { STEP } from '../public/play/sonna-koto/nagasu.js';
 import pledgeBook from '../src/data/promises.json';
 import { pledgeKeys, type Pledge } from '../src/lib/promises';
-import { addTold, diaryRow, noteRow, paperRow, parseIds, parseTold, type Reply, phoneRow, promiseRow, promiseWords, type Settled } from '../src/lib/rusu';
+import { cardRow, addTold, diaryRow, noteRow, paperRow, parseIds, parseTold, type Reply, phoneRow, promiseRow, promiseWords, UWASA_STEP, uwasaRow, type Settled } from '../src/lib/rusu';
 
 const asks = [{ a: '役場の玄関に、かざる', b: '見つかった橋に、もどす' }, { a: 'あ', b: 'い' }, undefined];
 const decided = [{ pick: 'b' as const, byBucho: false }, { pick: 'a' as const, byBucho: true }];
@@ -45,6 +46,32 @@ describe('おかえりなさい: what happened to the visitor’s own things', (
   it('the telephone: only for somebody who has begun', () => {
     expect(phoneRow('1', 3, '題')).toMatchObject({ line: '第2回が出ています', more: '「題」。いまは第3回まで' });
     for (const heard of [null, '0', '3', 'x']) expect(phoneRow(heard, 3, '題')).toBeUndefined();
+  });
+  it('a word sent round the town: once it is home, until it has been listened to', () => {
+    expect(UWASA_STEP).toBe(STEP);
+    const run = { at: 1000, route: ['soba', 'kutsu', 'sakana'], from: { what: '自転車のかぎ' }, heard: false };
+    const home = 1000 + 3 * STEP;
+    expect(uwasaRow(JSON.stringify(run), home - 1, [])).toBeUndefined();
+    expect(uwasaRow(JSON.stringify(run), home, [])).toMatchObject({ about: 'uwasa', line: 'あなたの一言が、町をまわって、帰ってきました', more: '「自転車のかぎ」が、3人あとに、どうなったか', told: 'uwasa:1000' });
+    expect(uwasaRow(JSON.stringify(run), home, ['uwasa:1000'])).toBeUndefined();
+    expect(uwasaRow(JSON.stringify({ ...run, heard: true }), home, [])).toBeUndefined();
+    for (const raw of [null, '', '{', '[]', '3', '{"at":"x","route":[1]}']) expect(uwasaRow(raw, home, [])).toBeUndefined();
+  });
+  it('a card on its way: how far it is, once a day, and that it has arrived', () => {
+    const at = (t: string) => Date.parse(`${t}+09:00`);
+    const sent = { to: 'おばあちゃん', name: 'ぽんた', depart: at('2026-12-24T18:00:00'), due: at('2027-01-01T00:00:00'), pace: 50, code: 'BEAg' };
+    const row = (now: string, told: string[] = [], list: object[] = [sent]) => cardRow(JSON.stringify(list), at(now), told);
+    expect(row('2026-12-24T18:30:00')).toBeUndefined();
+    const next = row('2026-12-25T18:00:00')!;
+    expect(next).toMatchObject({ about: 'card', line: 'おばあちゃんへのはがきは、いま 72.0km', more: 'あと7日で着きます。ぽんたは、まだ歩いています', code: 'BEAg' });
+    expect(row('2026-12-25T23:00:00', [next.told!])).toBeUndefined();
+    expect(row('2026-12-26T00:10:00', [next.told!])).toBeDefined();
+    expect(row('2027-01-01T08:00:00')).toMatchObject({ line: 'おばあちゃんへのはがきが、着きました', more: 'ぽんたが、522km歩きました' });
+    expect(row('2027-01-09T08:00:00')).toBeUndefined();
+    expect(row('2026-12-25T18:00:00', [], [{ ...sent, to: '', name: '' }])).toMatchObject({ line: 'はがきは、いま 72.0km' });
+    // Sent to arrive at once: nothing to tell.
+    expect(row('2026-12-25T18:00:00', [], [{ ...sent, due: sent.depart }])).toBeUndefined();
+    for (const raw of [null, '{', '{}', '[1]', '[null]']) expect(cardRow(raw, at('2026-12-25T18:00:00'), [])).toBeUndefined();
   });
   it('remembers what was told, and survives rubbish', () => {
     const row = paperRow({ 1: 'b' }, decided, 2, asks, [])!;

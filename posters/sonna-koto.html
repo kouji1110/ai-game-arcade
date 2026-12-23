@@ -1,0 +1,33 @@
+<!-- そんなこと、言ってない: 大口をあけて言いはる。歯が、上5本「そんなこと」、下5本「言ってない」。でも舌の上には、プリン -->
+<style>
+body{background:#ffb39c}
+p{position:absolute;left:0;right:0;bottom:15px;text-align:center;font:800 19px/1 "M PLUS 1";letter-spacing:.06em;color:#33091a}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800" style="position:absolute" id="s"></svg>
+<script>
+const LIP='#d61f2c',DARK='#33091a',INK='#17101a',W='#fffdf4',GOLD='#ffc21a';
+const s=document.getElementById('s');
+// [字, 左, 上, 幅, 高さ, 傾き]。上の歯は歯ぐきから下へ、下の歯は上へ
+const UP=[['そ',50,196,97,172,-6],['ん',143,160,105,218,-2],['な',247,168,108,232,0],['こ',354,160,105,218,2],['と',454,196,97,172,6]];
+const LOW=[['言',86,508,88,140,8],['っ',165,552,88,142,3],['て',254,562,92,146,0],['な',347,552,88,142,-3],['い',426,508,88,140,-8]];
+const tooth=(w,h,up)=>{const a=w*.13,r=w*.3;return up?`M${a} 0H${w-a}Q${w+2} ${h*.5} ${w} ${h-r}Q${w-1} ${h} ${w-r} ${h}L${w*.5} ${h+4}L${r} ${h}Q1 ${h} 0 ${h-r}Q-2 ${h*.5} ${a} 0z`:`M${a} ${h}H${w-a}Q${w+2} ${h*.5} ${w} ${r}Q${w-1} 0 ${w-r} 0L${w*.5} -4L${r} 0Q1 0 0 ${r}Q-2 ${h*.5} ${a} ${h}z`};
+const c=document.createElement('canvas').getContext('2d');
+const FONT='"Dela Gothic One"';
+const glyph=(ch,x,y,w,h,fill)=>{c.font=`200px ${FONT}`;const m=c.measureText(ch),l=-m.actualBoundingBoxLeft,t=-m.actualBoundingBoxAscent,gw=m.actualBoundingBoxRight-l,gh=m.actualBoundingBoxDescent-t;const kx=w/gw,ky=h/gh;return `<text font-family='${FONT}' font-size="200" fill="${fill}" transform="translate(${x} ${y}) scale(${kx} ${ky}) translate(${-l} ${-t})">${ch}</text>`};
+const draw=async()=>{
+await document.fonts.load(`200px ${FONT}`,'そんなこと言ってない');
+let h=`<defs><filter id="r" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+<clipPath id="m"><path d="M300 176C392 134 516 150 546 262 570 372 560 560 476 652 408 716 192 716 124 652 40 560 30 372 54 262 84 150 208 134 300 176z"/></clipPath></defs><g filter="url(#r)">`;
+h+=`<path d="M224 44q26-20 46 2 6 20-20 18-24 0-26-20zM376 44q-26-20-46 2-6 20 20 18 24 0 26-20z" fill="${INK}"/>`;
+h+=`<path d="M300 132C384 76 552 88 582 240 608 400 588 606 500 696 420 768 180 768 100 696 12 606-8 400 18 240 48 88 216 76 300 132z" fill="${LIP}"/>`;
+h+=`<path d="M300 176C392 134 516 150 546 262 570 372 560 560 476 652 408 716 192 716 124 652 40 560 30 372 54 262 84 150 208 134 300 176z" fill="${DARK}"/><g clip-path="url(#m)">`;
+h+=`<path d="M100 720C90 560 180 474 264 478 288 480 300 490 300 490 300 490 312 480 336 478 420 474 510 560 500 720z" fill="#ff8088"/>`;
+for(const [ch,x,y,w,hh,a] of LOW){const g=ch==='い';h+=`<g transform="translate(${x+w/2} ${y+hh/2}) rotate(${a}) translate(${-w/2} ${-hh/2})"><path d="${tooth(w,hh+60,false)}" fill="${g?GOLD:W}" stroke="${DARK}" stroke-width="7"/>${glyph(ch,w*(ch==='言'?.18:.13),hh*.1+(ch==='っ'?hh*.2:0),w*(ch==='言'?.7:.74),hh*(ch==='っ'?.58:ch==='言'?.7:.78),INK)}</g>`}
+for(const [ch,x,y,w,hh,a] of UP)h+=`<g transform="translate(${x+w/2} ${y+hh/2}) rotate(${a}) translate(${-w/2} ${-hh/2})"><path d="${tooth(w,hh+60,true)}" transform="translate(0 -60)" fill="${W}" stroke="${DARK}" stroke-width="7"/>${glyph(ch,w*(ch==='そ'?.2:.12),hh*.1,w*(ch==='そ'||ch==='と'?.7:.76),hh*.78,INK)}</g>`;
+h+=`</g></g>`;
+// プリン。左の上の角が、もう無い
+h+=`<g transform="translate(304 514) rotate(-3) scale(1.5)"><path d="M-62 0C-60-10-58-18-55-27-46-24-40-30-41-38-31-38-27-45-31-53-22-55-19-63-23-72 0-78 22-75 46-66 52-46 58-26 62 0Q0 20-62 0z" fill="#ffd45e"/><path d="M-23-72C0-78 22-75 46-66L51-48Q42-28 31-44 22-20 9-40-2-22-14-42-21-32-28-42-29-48-31-53-22-55-19-63-23-72z" fill="#7a2f12"/><path d="M14-67Q30-65 37-60" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/></g>`;
+s.innerHTML=h;};
+draw();
+</script>
+<p>プリンを1こ食べた、とは言いました。</p>

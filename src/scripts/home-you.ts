@@ -2,7 +2,7 @@ import { jstDayKey } from '../lib/artworks';
 import { currentStreak, dailyKey, parseDays } from '../lib/daily';
 import { LIFE_SHIORI_KEY, parseLifeShiori } from '../lib/life-shiori';
 import { VOTES_KEY, parseVotes } from '../lib/predictions';
-import { MOST, RUSU_BASE_KEY, RUSU_KEY, addTold, diaryRow, noteRow, paperRow, parseIds, parseTold, phoneRow, promiseRow, type Reply, type Row, type Settled } from '../lib/rusu';
+import { CARDS_KEY, MOST, RUSU_BASE_KEY, RUSU_KEY, UWASA_KEY, addTold, cardRow, diaryRow, noteRow, paperRow, parseIds, parseTold, phoneRow, promiseRow, uwasaRow, type Reply, type Row, type Settled } from '../lib/rusu';
 import { HEARD_KEY, KASA_KEY, NIKKI_KEY, NOTES_KEY, SHINBUN_KEY, VOTER_KEY } from '../lib/storage-keys';
 import { YOU_HIDE_KEY, anyDays, lastWeek, lifeToRead, runWords, type LifeInfo } from '../lib/streak';
 
@@ -12,6 +12,9 @@ interface Data {
   go: Record<Exclude<Row['about'], 'life'>, string>;
   promises: string;
   replies: string;
+  /** The poster of the game a word is sent round the town in, and a sheep on its way with a card. */
+  uwasa: string;
+  card: string;
 }
 /** A row, where it leads, and its picture. */
 type Found = Row & { href: string; paint: (box: HTMLElement) => void };
@@ -60,6 +63,10 @@ async function news(data: Data, told: readonly string[], signal: AbortSignal): P
       return row && { ...row, href: `${data.go.note}${row.id}`, paint: words('返事', true) };
     }),
   );
+  const uwasa = uwasaRow(read(here, UWASA_KEY), Date.now(), told);
+  if (uwasa) jobs.push(Promise.resolve({ ...uwasa, href: data.go.uwasa, paint: (box) => box.replaceChildren(Object.assign(new Image(), { src: data.uwasa, alt: '', decoding: 'async' })) }));
+  const card = cardRow(read(here, CARDS_KEY), Date.now(), told);
+  if (card) jobs.push(Promise.resolve({ ...card, href: `${data.go.card}?dashita#${card.code}`, paint: (box) => box.replaceChildren(Object.assign(new Image(), { src: data.card, alt: '', decoding: 'async' })) }));
   const diary = read(here, NIKKI_KEY);
   if (diary)
     jobs.push(
