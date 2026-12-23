@@ -85,6 +85,15 @@
     el.classList.add(cls);
     setTimeout(() => el.classList.remove(cls), 600);
   }
+  /** 黒板消しが、座席の図をひとふきする。 */
+  function wipe() {
+    const old = roomEl.querySelector('.wipe');
+    if (old) old.remove();
+    const d = document.createElement('i');
+    d.className = 'duster wipe';
+    roomEl.appendChild(d);
+    setTimeout(() => d.remove(), 520);
+  }
   const count = (n) => (n <= 9 ? n + 'つ' : n + 'こ');
   /** できないことをしたとき: 揺らして、短い文を出す。 */
   function nope(el, text) {
@@ -450,7 +459,8 @@
     staleBad();
     K.sfx('off');
     update();
-    toast('全員を席からはずしました（「もどす」で取り消せます）');
+    wipe();
+    toast('全員を消しました（「もどす」で取り消せます）');
   }
   // 「教えて」で決まった生徒は、もどしても動かない
   function enforceLocks() {
@@ -576,17 +586,28 @@
       spendMiss();
     });
   }
+  const drawRun = (level, n) => (pen) => {
+    pen.text(level, 80, 170, 104, pen.YELLOW);
+    pen.text(n + '問', 1200, 170, 104, pen.WHITE, 'right');
+    const cols = n > 12 ? 9 : n > 5 ? 6 : Math.max(1, n);
+    const size = Math.min(300, 1120 / cols, 460 / Math.ceil(n / cols || 1));
+    if (!n) for (let i = 0; i < 3; i++) pen.mark(3, 220 + i * 300, 320, 240, pen.WHITE);
+    for (let i = 0; i < Math.min(n, 27); i++) pen.mark(0, 640 - (cols * size) / 2 + (i % cols) * size, 460 - (Math.ceil(n / cols) * size) / 2 + Math.floor(i / cols) * size, size * 0.92);
+  };
   function postEndless() {
     const top = game.level - (cur.solved ? 0 : 1);
     K.publishRecord();
     if (game.keep) {
-      K.postResult('席替え レベル' + game.level + '（' + cur.puzzle.N + '席）のまま\n' + game.cleared + '問つづけて、みんなの席を決めました');
+      K.postResult('席替え レベル' + game.level + '（' + cur.puzzle.N + '席）のまま\n' + game.cleared + '問つづけて、みんなの席を決めました', drawRun('レベル' + game.level + 'のまま', game.cleared));
       return top;
     }
+    // 送る絵: 決めた席の数だけの花丸
+    const n = game.cleared;
     K.postResult(
       top >= game.from
         ? '席替え どんどん遊ぶ レベル' + top + 'までクリア（' + seatsOfTier(tierOfLevel(top)) + '席）\n' + game.cleared + '問つづけて、みんなの席を決めました'
         : '席替え どんどん遊ぶ レベル' + game.level + '（' + cur.puzzle.N + '席）で、席が決まりませんでした',
+      drawRun(top >= game.from ? 'レベル' + top + 'まで' : 'レベル' + game.level, n),
     );
     return top;
   }
@@ -709,21 +730,23 @@
     if (!cur) return;
     const R = cur.puzzle.R;
     const C = cur.puzzle.C;
-    const colW = wide ? (Math.min(W, 1000) - 48) / 2 : Math.min(W, 560) - 24;
-    const availW = colW - 20 - 52 - (C - 1) * 6 - 4;
-    const trayRows = Math.ceil(cur.puzzle.N / Math.max(1, Math.floor((colW + 4) / 56)));
+    const big = wide ? W >= 1000 && H >= 680 : W >= 700 && H >= 900; // タブレットや PC
+    app.classList.toggle('big', big);
+    const colW = wide ? (Math.min(W, 1040) - 48) / 2 : Math.min(W, big ? 720 : 560) - 24;
+    const availW = colW - 56 - (C - 1) * 8 - 4;
+    const trayRows = Math.ceil(cur.puzzle.N / Math.max(1, Math.floor((colW + 4) / (big ? 88 : 56))));
     const coach = game && game.mode === 'tutorial' ? 70 : 0;
     // 縦長のときは、ヒントが3つ半は見えるだけの高さを残して、教室をできるだけ大きくする
     const rows = Math.min(cur.puzzle.clues.length, 3.4);
-    const availH = H - 48 - 50 - 66 - trayRows * 58 - 12 - coach - (wide ? 0 : 28 + rows * 48);
-    let sw = Math.min(104, availW / C, (availH - (R - 1) * 6) / R / 0.8);
+    const availH = H - 48 - 42 - 92 - trayRows * (big ? 92 : 58) - 12 - coach - (wide ? 0 : 28 + rows * (big ? 58 : 46));
+    let sw = Math.min(big ? (wide ? 136 : 150) : 108, availW / C, (availH - (R - 1) * 8) / R / 0.8);
     sw = Math.max(48, Math.floor(sw));
     const sh = Math.max(46, Math.round(sw * 0.8));
     const st = document.documentElement.style;
     st.setProperty('--sw', sw + 'px');
     st.setProperty('--sh', sh + 'px');
     st.setProperty('--fs', Math.round(Math.min(sh * 0.56, sw * 0.5)) + 'px');
-    st.setProperty('--fn', Math.max(10.5, Math.min(14, sw * 0.17)).toFixed(1) + 'px');
+    st.setProperty('--fn', Math.max(13, Math.min(20, sw * 0.18)).toFixed(1) + 'px');
   }
   window.addEventListener('resize', layout);
   document.addEventListener('visibilitychange', () => {
@@ -731,7 +754,9 @@
   });
   document.addEventListener('contextmenu', (e) => e.preventDefault());
 
-  // 結果の紙（sheets.js）に、ここの動きを渡す
+  window.SekigaeSlate.mount();
+
+  // 結果（sheets.js）に、ここの動きを渡す
   const S = window.SekigaeSheets({
     getGame: () => game,
     getCur: () => cur,

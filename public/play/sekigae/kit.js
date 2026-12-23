@@ -110,9 +110,13 @@
     } catch (e) {}
   }
   /** 1回終わるごとに、ページの「いまの結果を送る」へ知らせる（200字・4行まで）。 */
-  function postResult(text) {
+  function postResult(text, write) {
+    let image;
     try {
-      parent.postMessage({ type: 'arcade:result', slug: SLUG, text: text }, location.origin);
+      image = write && root.SekigaeSlate.photo(write);
+    } catch (e) {} // 絵がなくても、文は送れる
+    try {
+      parent.postMessage(image ? { type: 'arcade:result', slug: SLUG, text: text, image: image } : { type: 'arcade:result', slug: SLUG, text: text }, location.origin);
     } catch (e) {}
   }
   function fmtClock(sec) {
@@ -171,7 +175,7 @@
   }
 
   // ---------- 顔の絵（色と形で見分ける。SVG） ----------
-  const INK = '#0f1014';
+  const INK = '#17392b';
   function face(st, happy) {
     const c = st.color;
     const e = st.eye ? '#ffffff' : INK;
@@ -205,13 +209,8 @@
     }
     return '<svg viewBox="0 0 40 40" aria-hidden="true">' + body + eyes + '</svg>';
   }
-  const MARK_SVG = [
-    '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="10.5"/></svg>',
-    '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/></svg>',
-    '<svg viewBox="0 0 48 48"><path d="M24 6 43 40H5Z"/></svg>',
-  ];
   function markHtml(i) {
-    return '<div class="mark m' + i + '" aria-hidden="true">' + MARK_SVG[i] + '</div>';
+    return '<div class="mark m' + i + '" aria-hidden="true">' + root.SekigaeSlate.markSvg(i) + '</div>';
   }
 
   root.SekigaeKit = {
