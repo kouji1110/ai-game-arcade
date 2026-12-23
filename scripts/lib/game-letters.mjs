@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { runInNewContext } from 'node:vm';
 
 /**
  * Which game carries which poster font inside, and the files whose words are set in it (`more`: letters made elsewhere).
- * @typedef {{ slug: string, file: string, font: string, weight: number, part?: string, from?: string[], more?: string }} Cut
+ * @typedef {{ slug: string, file: string, font: string, weight: number, part?: string, from?: string[], more?: string, licence?: string }} Cut
  * @type {Cut[]}
  */
 export const GAME_LETTERS = [
@@ -15,7 +16,17 @@ export const GAME_LETTERS = [
   { slug: 'kousui-kakuritsu', file: 'suuji', font: 'anton', part: 'latin', weight: 400, more: '0123456789%+-−/' },
   { slug: 'kairanban', file: 'sen', font: 'stick', weight: 400, from: ['index.html', 'game.js', 'first.js', 'photo.js'] },
   { slug: 'kairanban', file: 'han', font: 'zen-maru-gothic', weight: 900, more: '済' },
+  { slug: 'mannaka-no-ji', file: 'mon', font: 'shippori-mincho-b1', weight: 800, more: 'まんなかの字今日の5問第問目はじめの1問れんしゅうむずかしさ遊び方つぎの問題へ結果を見るとじる画面コピーヒントとばす四つとも熟語になる字は矢印の向きに字ずつ読むはやく答えるほど高い点回で点へるまちがい（）？・、＋月日済み0123456789:' },
+  ...mannaka(),
 ];
+/** 「まんなかの字」 shows characters as large as the screen: one file a puzzle (about 3KB), only the ones it needs. */
+function mannaka() {
+  const box = { window: /** @type {any} */ ({}) };
+  runInNewContext(readFileSync(join('public/play/mannaka-no-ji', 'puzzles.js'), 'utf8'), box);
+  return box.window.PUZZLES.map((/** @type {any} */ p, /** @type {number} */ i) => ({
+    slug: 'mannaka-no-ji', file: `ji/${String(i).padStart(2, '0')}`, font: 'shippori-mincho-b1', weight: 800, licence: 'mon', more: [...new Set([p.c, ...p.decoys, p.top[0], p.left[0], p.right[0], p.bottom[0]])].join(''),
+  }));
+}
 const kana = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => String.fromCodePoint(from + i)).join('');
 const PLAIN = `${kana(0x3041, 0x3093)}${kana(0x30a1, 0x30f4)}ー々、。・！？「」（）…：／×−+-/:.%&'0123456789０１２３４５６７８９ `;
 
