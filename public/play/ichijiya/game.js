@@ -1,4 +1,4 @@
-import { DAILY_LEVEL, DICT, FIRST, LEVELS, daily, make, met, seedOf, solve, spelled, swap } from './logic.js';
+import { DAILY_LEVEL, DICT, FIRST, LEGS, LEVELS, WANTED, daily, make, met, seedOf, solve, spelled, swap } from './logic.js';
 import { grip, leg } from './leg.js';
 
 const $ = (id) => document.getElementById(id);
@@ -13,9 +13,9 @@ const load = () => {
   try {
     const d = JSON.parse(localStorage.getItem(KEY)) ?? {};
     const nums = (a) => LEVELS.map((_, i) => (Number.isInteger(a?.[i]) && a[i] > 0 ? a[i] : 0));
-    return { first: d.first === true, sold: nums(d.sold), best: nums(d.best), daily: d.daily && typeof d.daily === 'object' ? d.daily : {}, mute: d.mute === true };
+    return { first: d.first === true, sold: nums(d.sold), best: nums(d.best), daily: d.daily && typeof d.daily === 'object' ? d.daily : {}, mute: d.mute === true, goods: d.goods && typeof d.goods === 'object' ? d.goods : {} };
   } catch {
-    return { first: false, sold: [0, 0, 0], best: [0, 0, 0], daily: {}, mute: false };
+    return { first: false, sold: [0, 0, 0], best: [0, 0, 0], daily: {}, mute: false, goods: {} };
   }
 };
 const save = load();
@@ -103,12 +103,12 @@ function begin() {
   cheer('face', 'come');
   $('msg').textContent =
     mode.kind !== 'first'
-      ? '赤い字と、うき上がった字を入れかえる'
+      ? `足は${LEGS}本。${game.best}本で売れるお客です`
       : mode.n === 0
         ? '「ぬ」を押すと、赤い「す」と入れかわる'
         : mode.n === 1
           ? '2回かけて変える'
-          : 'ほしい字は、となりの品物の中にある';
+          : 'ほしい字は、となりの品物の中にある。1手に、足を1本つかう';
   draw();
   shelf().querySelector('button')?.focus({ preventScroll: true });
 }
@@ -144,8 +144,24 @@ function drawGuest() {
   $('slots').hidden = !shades;
   $('slots').innerHTML = shades ? game.wants.map((w) => `<div><span class="shade${hints > 1 ? ' clear' : ''}">${art(w)}</span>${hints > 1 ? `<b>${w}</b>` : ''}</div>`).join('') : '';
 }
+/** 足が8本ともふさがって、もう入れかえられない */
+const stuck = () => !over && past.length >= LEGS;
+/** のこりの足。いちばん短い手数の所に、朱の印 */
+const LEG = {
+  free: '<path d="M4 31C3 22 13 21 13 13S6 6 8 2" />',
+  used: '<path d="M4 31C3 20 16 24 16 15S5 9 6 15s7 5 7 0" />',
+};
+function drawLegs() {
+  const box = $('legs');
+  box.hidden = mode.kind === 'first' && mode.n < 2;
+  const left = LEGS - past.length;
+  box.setAttribute('aria-label', `のこりの足 ${left}本。いちばん短くて${game.best}手`);
+  box.innerHTML = Array.from({ length: LEGS }, (_, i) => `<i class="${i < past.length ? 'used' : ''}${i === game.best - 1 ? ' goal' : ''}"><svg viewBox="0 0 20 33" aria-hidden="true">${LEG[i < past.length ? 'used' : 'free']}</svg></i>`).join('');
+}
 function draw(changed = -1) {
   drawGuest();
+  drawLegs();
+  shelf().dataset.n = state.items.length;
   shelf().replaceChildren(
     ...state.items.map((word, i) => {
       const item = document.createElement('div');
@@ -155,10 +171,10 @@ function draw(changed = -1) {
         const b = document.createElement('button');
         // 手の字を入れると言葉になる字だけ、うき上がっている
         const fits = Boolean(swap(state, i, p));
-        b.className = `tile${fits || over ? '' : ' flat'}`;
+        b.className = `tile${(fits && !stuck()) || over ? '' : ' flat'}`;
         b.textContent = c;
         b.dataset.at = `${i}${p}`;
-        b.disabled = over;
+        b.disabled = over || stuck();
         b.setAttribute('aria-label', fits ? `${word}の「${c}」を、手の「${state.hand}」と入れかえる` : `${word}の「${c}」。手の「${state.hand}」では、言葉にならない`);
         b.addEventListener('click', () => press(i, p));
         item.querySelector('.kana').append(b);
@@ -168,9 +184,8 @@ function draw(changed = -1) {
   );
   $('hand').textContent = state.hand;
   hold();
-  $('moves').textContent = `${past.length}手`;
   $('undo').disabled = !past.length;
-  $('hint').textContent = hints === 0 ? 'ヒント' : hints === 1 ? 'もっと' : 'つぎの手';
+  $('hint').textContent = stuck() ? 'はじめから' : hints === 0 ? 'ヒント' : hints === 1 ? 'もっと' : 'つぎの手';
 }
 /** 手の字の札を持つ、たこの足 */
 function hold() {
@@ -226,16 +241,23 @@ function press(i, p) {
   cheer(tileAt(i, p), 'pop');
   tileAt(i, p).focus({ preventScroll: true });
   if (met(state, game.wants)) finish();
+  else if (stuck()) {
+    badSound();
+    cheer('legs', 'shake');
+    $('msg').textContent = '足が8本とも、からまった';
+    $('undo').focus({ preventScroll: true });
+  }
 }
 function undo() {
   if (over || !past.length) return;
   state = past.pop().state;
-  $('msg').textContent = '1手もどしました';
+  $('msg').textContent = '足が1本、あいた';
   tone(300, 0, 0.09);
   draw();
 }
 function hint() {
   if (over) return;
+  if (stuck()) return begin();
   hints++;
   if (hints <= 2) {
     draw();
@@ -243,8 +265,9 @@ function hint() {
     return;
   }
   const path = solve(state, game.wants);
-  if (!path) {
-    $('msg').textContent = 'ここからは遠いので、もどすか、はじめからやると早いです';
+  if (!path || path.length > LEGS - past.length) {
+    draw();
+    $('msg').textContent = 'のこりの足では、とどかない。もどしてください';
     return;
   }
   const [i, p] = path[0];
@@ -269,15 +292,20 @@ function finish() {
     if (!was || n < was.moves) save.daily[day] = { moves: n, best: game.best, hints: was ? was.hints : hints };
     markDaily(day);
   }
+  const isNew = game.wants.some((w) => !save.goods[w]);
+  if (mode.kind !== 'first') for (const w of game.wants) save.goods[w] = Math.max(save.goods[w] ?? 0, clean ? 2 : 1);
   keep();
   draw();
   setTimeout(() => {
     if (!over) return;
     winSound();
     cheer('face', 'glad');
-    $('handrow').hidden = $('msg').hidden = true;
+    $('handrow').hidden = $('msg').hidden = $('legs').hidden = true;
     $('done').hidden = false;
     $('score').textContent = best ? `${n}手。いちばん短い売り方` : `${n}手で売れた（いちばん短くて${game.best}手）`;
+    $('stamp').hidden = !clean;
+    $('toGoods').hidden = mode.kind === 'first';
+    $('toGoods').innerHTML = `品書き ${sold()}／${WANTED.length}${isNew ? '<b>新しい品</b>' : ''}`;
     $('leg').width = $('legtip').width = 0;
     // 手の字を入れて変わった字だけ、朱に
     const words = past.map((x) => ({ w: x.word, at: x.at }));
@@ -293,6 +321,29 @@ function next() {
   else if (mode.kind === 'daily') open({ kind: 'level', level: DAILY_LEVEL, n: save.sold[DAILY_LEVEL] });
   else open({ ...mode, n: mode.n + 1 });
 }
+
+/* ---- 品書き: 売ったことのある品物の札。まだの品は、影だけ ---- */
+const sold = () => WANTED.filter((w) => save.goods[w]).length;
+let from = 'title';
+function goods() {
+  from = app.dataset.screen;
+  app.dataset.screen = 'goods';
+  const n = WANTED.filter((w) => save.goods[w] === 2).length;
+  $('goodsNote').textContent = `${WANTED.length}品のうち ${sold()}品を売った。朱の札は、いちばん短い手で売った品（${n}品）`;
+  $('goodsList').innerHTML = WANTED.map((w) => {
+    const at = save.goods[w];
+    return `<li class="${at === 2 ? 'best' : at ? 'sold' : ''}"${at ? '' : ' aria-label="まだ売っていない品"'}>${art(w)}<b>${at ? w : ''}</b></li>`;
+  }).join('');
+  $('goodsBack').focus({ preventScroll: true });
+}
+function goodsBack() {
+  if (from === 'title') return title();
+  app.dataset.screen = 'play';
+  $('next').focus({ preventScroll: true });
+}
+$('toGoods').addEventListener('click', goods);
+$('goGoods').addEventListener('click', goods);
+$('goodsBack').addEventListener('click', goodsBack);
 
 /* ---- 結果を送る ---- */
 /** 店の絵。はじめのたなだけを描くので、答えは分からない。 */
@@ -373,6 +424,8 @@ function title() {
   $('dailyNote').textContent = today ? `${today.moves}手で売れた` : '毎日ひとり来ます';
   $('goFirst').hidden = save.first;
   $('goDaily').classList.toggle('main', save.first);
+  $('goGoods').hidden = !save.first;
+  $('goGoods').querySelector('span').textContent = sold() ? `${WANTED.length}品のうち ${sold()}品を売った` : `ぜんぶで${WANTED.length}品`;
   $('goFirst').classList.toggle('main', !save.first);
   $('levels').replaceChildren(
     ...LEVELS.map((l, level) => {
@@ -404,7 +457,7 @@ addEventListener('keydown', (e) => {
     if (e.key !== ' ' || document.activeElement === document.body) e.preventDefault();
     const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
     if (!step) return;
-    const list = [...document.querySelectorAll(app.dataset.screen === 'title' ? '#title button' : over ? '#done button' : '#shelf button')].filter((b) => b.offsetParent && !b.disabled);
+    const list = [...document.querySelectorAll(app.dataset.screen === 'title' ? '#title button' : app.dataset.screen === 'goods' ? '#goodsBack' : over ? '#done button' : '#shelf button')].filter((b) => b.offsetParent && !b.disabled);
     const at = list.indexOf(document.activeElement);
     list[at < 0 ? 0 : (at + step + list.length) % list.length]?.focus();
   } else if (app.dataset.screen === 'play') {
@@ -414,6 +467,7 @@ addEventListener('keydown', (e) => {
     else if (k === 'r') begin();
     else if (e.key === 'Escape') title();
   }
+  else if (app.dataset.screen === 'goods' && e.key === 'Escape') goodsBack();
   if (e.key.toLowerCase() === 'm') mute();
 });
 title();

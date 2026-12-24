@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { DICT, FIRST, GUESTS, LEVELS, daily, make, met, solve, swap } from '../public/play/ichijiya/logic.js';
+import { DICT, FIRST, GUESTS, LEVELS, daily, luck, make, met, solve, swap } from '../public/play/ichijiya/logic.js';
 import { WORDS } from '../public/play/ichijiya/words.js';
 
 type State = { items: string[]; hand: string };
@@ -53,6 +53,25 @@ describe('一字屋の問題', () => {
     const wants = Array.from({ length: 30 }, (_, i) => daily(`2027-01-${String(i + 1).padStart(2, '0')}`).wants[0]);
     // The order is dealt again once in a while, so one repeat may slip in there.
     expect(new Set(wants).size).toBeGreaterThan(24);
+  });
+});
+
+describe('でたらめに押す人', () => {
+  // Until 2026-12-24 six puzzles of ten had one road only: whoever pressed the raised letters sold it.
+  it.each([0, 1, 2])('seldom sells at level %i before the eight legs are used up', (level) => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const g = make(seed * 53, level);
+      expect(luck(g, g.wants)).toBeLessThanOrEqual(LEVELS[level].luck!);
+    }
+  });
+
+  it('keeps the guest of 24 December as people met him, and asks for thought from the 25th', () => {
+    expect(daily('2026-12-24').items).toHaveLength(3);
+    for (let d = 25; d <= 31; d++) {
+      const g = daily(`2026-12-${d}`);
+      expect(g.items).toHaveLength(4);
+      expect(luck(g, g.wants)).toBeLessThanOrEqual(0.15);
+    }
   });
 });
 

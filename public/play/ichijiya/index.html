@@ -21,6 +21,7 @@
         <div class="poster-menu">
           <button class="poster-btn main" id="goFirst"><b>はじめる</b><span>やさしいお客が3人</span></button>
           <button class="poster-btn" id="goDaily"><b>今日のお客</b><span id="dailyNote"></span></button>
+          <button class="poster-btn" id="goGoods" hidden><b>品書き</b><span></span></button>
           <div class="poster-row">
             <span class="t-label">どんどん<br />売る</span>
             <div id="levels"></div>
@@ -31,7 +32,6 @@
       <header id="bar">
         <button class="icon" id="home" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
         <strong id="where"></strong>
-        <span id="moves"></span>
         <button class="icon" id="sound" aria-pressed="true" aria-label="音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg></button>
       </header>
 
@@ -47,6 +47,7 @@
         <div id="counter">
           <canvas id="leg" aria-hidden="true"></canvas>
           <canvas id="legtip" aria-hidden="true"></canvas>
+          <div id="legs" role="img"></div>
           <p id="msg" role="status" aria-live="polite"></p>
           <div id="handrow">
             <button class="btn small" id="undo">もどす</button>
@@ -55,7 +56,9 @@
           </div>
           <div id="done" hidden>
             <p id="score"></p>
+            <span id="stamp" aria-hidden="true" hidden>最短</span>
             <ol id="trail" aria-label="品物の変わり方"></ol>
+            <button class="btn small" id="toGoods" hidden></button>
             <div class="row">
               <button class="btn small" id="again">もう一度</button>
               <button class="btn main" id="next">つぎのお客</button>
@@ -63,6 +66,15 @@
           </div>
         </div>
       </main>
+
+      <section id="goods" aria-label="品書き">
+        <div class="goods-head">
+          <button class="icon" id="goodsBack" aria-label="もどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <h2>品書き</h2>
+          <p id="goodsNote"></p>
+        </div>
+        <ol id="goodsList"></ol>
+      </section>
     </div>
     <script type="module" src="game.js"></script>
   </body>

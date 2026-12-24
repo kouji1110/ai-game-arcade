@@ -7,11 +7,16 @@ import { WORDS } from './words.js';
 export const DICT = new Map(WORDS.map(([w, clue, art]) => [w, { clue, art }]));
 /** お客になれる生きもの。 */
 export const GUESTS = ['いぬ', 'ねこ', 'たこ', 'かに', 'わに', 'さる', 'とり', 'くま', 'うし', 'うま', 'かめ', 'ふぐ', 'ぶた', 'しか', 'ぞう', 'とら', 'おに', 'はと', 'かも', 'つる'];
-/** むずかしさ: 品物の数、注文の数、いちばん短い手数の幅。 */
+/** たこの足は8本。1手に1本つかい、ぜんぶからまると、もう売れない。 */
+export const LEGS = 8;
+/**
+ * むずかしさ: 品物の数、注文の数、いちばん短い手数の幅、luck は「うき上がった字をでたらめに押した人が、
+ * 8本の足のうちに売れてしまう割合」の上限。前は6割の問題が、道が1本しかなくて、だれが押しても解けた。
+ */
 export const LEVELS = [
-  { name: 'やさしい', shelf: 2, want: 1, min: 2, max: 3 },
-  { name: 'ふつう', shelf: 3, want: 1, min: 4, max: 5 },
-  { name: 'むずかしい', shelf: 3, want: 2, min: 5, max: 7 },
+  { name: 'やさしい', shelf: 3, want: 1, min: 3, max: 4, luck: 0.3 },
+  { name: 'ふつう', shelf: 4, want: 1, min: 4, max: 5, luck: 0.15 },
+  { name: 'むずかしい', shelf: 4, want: 2, min: 5, max: 7, luck: 0.08 },
 ];
 export const DAILY_LEVEL = 1;
 /** はじめて遊ぶ人の3人。字を1つ動かす、2つ動かす、となりの品物から字をもらう。 */
@@ -76,12 +81,38 @@ export function solve(start, wants, depth = 14) {
   return null;
 }
 
+/** うき上がった字をでたらめに押す人（いま押した所は、つづけて押さない）が、legs 手のうちに売れる割合。 */
+export function luck(start, wants, legs = LEGS) {
+  const memo = new Map();
+  const from = (state, last, left) => {
+    if (met(state, wants)) return 1;
+    if (!left) return 0;
+    const id = `${key(state)}${last}${left}`;
+    if (memo.has(id)) return memo.get(id);
+    let sum = 0;
+    let ways = 0;
+    state.items.forEach((_, i) => {
+      for (const p of [0, 1]) {
+        const to = i * 2 + p === last ? null : swap(state, i, p);
+        if (!to) continue;
+        ways++;
+        sum += from(to, i * 2 + p, left - 1);
+      }
+    });
+    const chance = ways ? sum / ways : 0;
+    memo.set(id, chance);
+    return chance;
+  };
+  return from(start, -1, legs);
+}
+
 /**
  * 問題を1つ作る。同じ seed なら同じ問題。入れかえは逆にもたどれるので、注文の品がそろった
- * たなから後ろ向きに歩き、着いた所を「はじめのたな」にする。手数は前から数えなおす。
+ * たなから後ろ向きに歩き、着いた所を「はじめのたな」にする。手数は前から数えなおし、
+ * でたらめに押しても売れてしまうものは捨てる。
  */
-export function make(seed, level, first) {
-  const { shelf, want, min, max } = LEVELS[level];
+export function make(seed, level, first, rule = LEVELS[level]) {
+  const { shelf, want, min, max, luck: most = 1 } = rule;
   const rand = rng(seed);
   const pick = (list) => list[Math.floor(rand() * list.length)];
   const words = [...DICT.keys()];
@@ -106,14 +137,17 @@ export function make(seed, level, first) {
     const path = solve(start, wants, max);
     // 1つの品物だけで終わる問題は、つまらない。
     if (!path || path.length < min || new Set(path.map(([i]) => i)).size < 2) continue;
+    if (most < 1 && luck(start, wants) > most) continue;
     const guest = pick(GUESTS.filter((g) => !wants.includes(g) && !start.items.includes(g)));
     return { ...start, wants, guest, best: path.length };
   }
 }
+/** 12月24日までの「今日のお客」の作り方。その日のうちに問題が変わらないように残した（25日からは使わない）。 */
+const OLD = { shelf: 3, want: 1, min: 4, max: 5 };
 /** 今日のお客。注文は、全部の言葉がひとまわりするまで、同じものが出ない。 */
 export function daily(ymd) {
   const n = Math.round(Date.parse(`${ymd}T00:00:00Z`) / 86400e3);
   const rand = rng(seedOf(`ichijiya ${Math.floor(n / WANTED.length)}`));
   const order = WANTED.map((w) => [rand(), w]).sort((a, b) => a[0] - b[0]);
-  return make(seedOf(`ichijiya ${ymd}`), DAILY_LEVEL, order[n % WANTED.length][1]);
+  return make(seedOf(`ichijiya ${ymd}`), DAILY_LEVEL, order[n % WANTED.length][1], ymd < '2026-12-25' ? OLD : undefined);
 }
