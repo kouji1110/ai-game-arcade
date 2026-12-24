@@ -2,6 +2,7 @@ import { RECORD_PREFIX } from './records';
 import {
   BORN_KEY,
   BOX_KEY,
+  ENIKKI_KEY,
   FAV_KEY,
   FILM_KEY,
   HEAVY_KEY,
@@ -54,12 +55,15 @@ export interface SiteStorage {
   tools: string[];
   votes: string[];
   reader: string[];
+  /** A child's picture diary (`aga-enikki`): on its own, so that nobody deletes it with the marks. */
+  enikki: string[];
 }
 
 export function siteStorage(keys: readonly string[], slugs: readonly string[]): SiteStorage {
-  const result: SiteStorage = { records: [], saves: [], tools: [], votes: [], reader: [] };
+  const result: SiteStorage = { records: [], saves: [], tools: [], votes: [], reader: [], enikki: [] };
   for (const key of [...keys].sort()) {
     if (key.startsWith(RECORD_PREFIX)) result.records.push(key);
+    else if (key === ENIKKI_KEY) result.enikki.push(key);
     else if (key.startsWith(TOOL_PREFIX)) result.tools.push(key);
     else if (key === VOTER_KEY || key === VOTES_KEY || key === NOTES_KEY || key === SOLVED_KEY || key === SHINBUN_KEY || key === LAB_KEY) result.votes.push(key);
     else if (key === READER_KEY || key === TEXT_SIZE_KEY || key === SHIORI_KEY || key === SEEN_KEY || key === HOURS_KEY || key === SHRINK_KEY || key === LIFE_SHIORI_KEY || key === YOU_HIDE_KEY || key === RUSU_KEY || key === FAV_KEY || key === BORN_KEY || key === TODAY_LIFE_KEY || key === USO_KEY || key === FILM_KEY || key === MACHI_KEY || key === RECENT_KEY || key === HEARD_KEY || key === KASA_KEY || key === BOX_KEY || key === NIKKI_KEY || key === TANPEN_KEY || key === HEAVY_KEY) result.reader.push(key);

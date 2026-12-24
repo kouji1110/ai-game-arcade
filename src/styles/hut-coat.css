@@ -1,0 +1,23 @@
+/* The yellow coat and the lamp of 運営の小屋 (src/lib/hut/desk.ts), on /log/ and on the home page: data-state says whether a run is at work. */
+[data-state='work'] .hut-coat-rest,
+[data-state='rest'] .hut-coat-work {
+  display: none;
+}
+
+[data-state] svg text {
+  font-family: var(--display);
+  font-weight: 800;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-state='work'] .hut-lamp-head {
+    transform-box: fill-box;
+    transform-origin: 0 0;
+    animation: hut-nod 5s var(--ease) infinite;
+  }
+}
+
+@keyframes hut-nod {
+  0%, 60%, 100% { transform: rotate(0); }
+  70%, 84% { transform: rotate(9deg); }
+}

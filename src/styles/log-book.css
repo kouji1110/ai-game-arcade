@@ -1,37 +1,102 @@
-/* ---------- 日誌 ---------- */
+/* ---------- 日誌: one run after another (LogBook.astro), on /log/ and on a day's own page ---------- */
 
-.diary .sec-head {
-  margin-bottom: 12px;
+.logbook {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.log-why summary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 0 20px;
-  border-radius: var(--r-md);
-  background: var(--surface);
-  font-size: var(--fs-sm);
-  font-weight: 800;
+.log-entry {
+  scroll-margin-top: 84px;
+}
+
+.log-entry + .log-entry,
+.log-day + .log-day .log-entry:first-child {
+  border-top: 1px solid var(--line);
+}
+
+.log-entry > summary {
+  display: grid;
+  gap: 8px;
+  padding: 30px 0 20px;
   cursor: pointer;
   list-style: none;
-  transition: background 0.15s;
 }
 
-.log-why summary::-webkit-details-marker,
+.log-day:first-child .log-entry:first-child > summary {
+  padding-top: 0;
+}
+
 .log-entry summary::-webkit-details-marker,
 .log-added-more summary::-webkit-details-marker {
   display: none;
 }
 
-.log-why summary:hover {
-  background: var(--hi);
-  color: var(--on-hi);
+.log-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 14px;
 }
 
-.log-why summary::after,
+.log-no {
+  font-family: var(--display);
+  font-size: var(--fs-base);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.log-no b {
+  margin: 0 2px;
+  font-size: var(--fs-3xl);
+  line-height: 1.1;
+}
+
+.log-when {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.log-title {
+  max-width: 32em;
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.log-gist {
+  display: grid;
+  gap: 10px;
+  max-width: 40em;
+}
+
+.log-gist-line {
+  display: block;
+  line-height: 1.9;
+}
+
+.log-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 20px;
+  font-size: var(--fs-sm);
+}
+
+.log-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 0.3em;
+}
+
 .log-open::after {
   content: '';
   width: 8px;
@@ -40,13 +105,15 @@
   border-right: 2px solid currentColor;
   border-bottom: 2px solid currentColor;
   transform: rotate(45deg);
-  transition: transform 0.2s var(--ease);
 }
 
-.log-why[open] summary::after,
 .log-entry[open] .log-open::after {
   margin-top: 4px;
   transform: rotate(-135deg);
+}
+
+.log-entry > summary:hover .log-open {
+  text-decoration-color: currentColor;
 }
 
 .log-open-opened,
@@ -58,400 +125,46 @@
   display: inline;
 }
 
-.log-rest span::after {
-  content: '→';
-  transition: transform 0.2s var(--ease);
-}
-
-.log-rest:hover span::after {
-  transform: translateX(3px);
-}
-
-.log-daystats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 36px;
-  margin: 0 0 32px;
-}
-
-.log-daystats dt {
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  color: var(--muted);
-}
-
-.log-daystats dd {
-  margin: 0;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.log-daystats b {
-  margin-right: 2px;
-  font-size: clamp(2rem, 4vw, 3rem);
-  line-height: 1.1;
-}
-
-.diary {
-  overflow-wrap: anywhere;
-}
-
-.diary {
-  margin-top: 88px;
-  scroll-margin-top: 88px;
-}
-
-.page-head + .diary {
-  margin-top: 16px;
-}
-
-.log-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
-  margin: 0 0 28px;
-}
-
-.log-howto {
-  margin: 0;
-  max-width: 40em;
-  color: var(--muted);
-}
-
-.log-toggle {
-  min-height: 44px;
-  padding: 0 20px;
-  font-size: var(--fs-sm);
-}
-
-.logbook {
-  display: grid;
-  gap: 56px;
-}
-
-/* One day: the date and what was added stay beside the runs while they scroll. */
-.log-day {
-  display: grid;
-  grid-template-columns: 250px minmax(0, 1fr);
-  align-items: start;
-  gap: 20px 40px;
-}
-
-.log-side {
-  position: sticky;
-  top: 88px;
-}
-
-.log-date {
-  margin: 0 0 4px;
-  font-size: var(--fs-2xl);
-  letter-spacing: -0.02em;
-}
-
-.log-day-count {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 10px;
-  margin: 0 0 20px;
-  font-size: var(--fs-sm);
-  font-weight: 800;
-}
-
-.log-day-range {
-  margin: 0 0 16px;
-  font-family: var(--display);
-  font-size: var(--fs-xl);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.log-day-count b {
-  margin-right: 2px;
-  font-size: var(--fs-2xl);
-  line-height: 1.2;
-}
-
-.log-day-count span {
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.log-added {
-  padding: 16px 18px 10px;
-  border-radius: var(--r-md);
-  background: var(--hi-soft);
-}
-
-.log-added-title {
-  margin: 0 0 6px;
-  font-size: var(--fs-xs);
-  font-weight: 800;
-}
-
-.log-added-title span {
-  margin-left: 4px;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.log-added ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.log-added a {
-  display: grid;
-  align-content: center;
-  min-height: 46px;
-  padding: 4px 0;
-  text-decoration: none;
-}
-
-.log-added-kind {
-  font-size: var(--fs-2xs);
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.log-added-name {
-  font-size: var(--fs-sm);
-  font-weight: 800;
-  line-height: 1.5;
-}
-
-.log-added a:hover .log-added-name {
-  text-decoration: underline;
-  text-decoration-color: var(--hi);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 0.2em;
-}
-
-.log-added-more summary {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: var(--fs-xs);
-  font-weight: 800;
-  cursor: pointer;
-  list-style: none;
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
-  text-underline-offset: 0.24em;
-}
-
-.log-entries {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-}
-
-/* One run: a card that says what happened; press it for the full record. */
-.log-entry {
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  scroll-margin-top: 84px;
-}
-
-.log-entry > summary {
-  display: grid;
-  gap: 12px;
-  padding: 24px 28px;
-  border-radius: inherit;
-  cursor: pointer;
-  list-style: none;
-}
-
-.log-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-}
-
-.log-no {
-  font-family: var(--display);
-  font-size: var(--fs-sm);
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.log-no b {
-  margin: 0 2px;
-  font-size: var(--fs-2xl);
-  line-height: 1;
-}
-
-.log-time {
-  padding: 3px 11px;
-  border-radius: var(--r-pill);
-  background: var(--text);
-  color: var(--bg);
-  font-size: var(--fs-xs);
-  line-height: 1.5;
-}
-
-.log-kinds {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.log-kind {
-  background: var(--bg);
-}
-
-.log-title {
-  font-size: var(--fs-lg);
-  line-height: 1.55;
-  overflow-wrap: anywhere;
-}
-
-.log-gist {
-  display: grid;
-  gap: 10px;
-  counter-reset: gist;
-}
-
-.log-gist-line {
-  position: relative;
-  display: block;
-  padding-left: 2.1em;
-  line-height: 1.8;
-  overflow-wrap: anywhere;
-}
-
-.log-gist-line::before {
-  counter-increment: gist;
-  content: counter(gist);
-  position: absolute;
-  left: 0;
-  top: 0.22em;
-  display: grid;
-  place-items: center;
-  width: 1.45em;
-  height: 1.45em;
-  border-radius: 50%;
-  background: var(--hi);
-  color: var(--on-hi);
-  font-family: var(--display);
-  font-size: var(--fs-sm);
-  font-weight: 800;
-  line-height: 1;
-}
-
-.log-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  margin-top: 4px;
-}
-
-.log-open {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 20px;
-  border-radius: var(--r-pill);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: var(--fs-sm);
-  font-weight: 800;
-  transition:
-    background 0.15s,
-    color 0.15s;
-}
-
-.log-entry > summary:hover .log-open {
-  background: var(--hi);
-  color: var(--on-hi);
-}
-
-.log-entry[open] .log-open {
-  background: var(--bg);
-  color: var(--text);
-}
-
 .log-flag {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: var(--fs-xs);
-  font-weight: 700;
-}
-
-.log-flag::before {
-  content: '';
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  background: var(--hi);
-  box-shadow: 0 0 0 1px var(--text);
+  color: var(--muted);
 }
 
 .log-flag.is-mistake::before {
-  border-radius: 50%;
-  background: var(--bad);
-  box-shadow: none;
+  content: '× ';
+  font-weight: 800;
+  color: var(--bad);
 }
 
 /* The full record of a run. Doubts and mistakes come first and stand out. */
 .log-body {
   display: grid;
-  gap: 10px;
-  padding: 0 28px 28px;
-}
-
-.log-section {
-  min-width: 0;
-  padding: 18px 22px;
-  border-radius: var(--r-md);
-  background: var(--bg);
-}
-
-.log-section.is-mayoi {
-  background: var(--hi-soft);
-}
-
-.log-section.is-mistake {
-  background: color-mix(in srgb, var(--bad) 10%, var(--bg));
+  gap: 28px;
+  max-width: 44em;
+  padding: 8px 0 44px;
 }
 
 .log-label {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   font-family: var(--display);
-  font-size: var(--fs-sm);
   font-weight: 800;
 }
 
-.is-mayoi .log-label,
 .is-mistake .log-label {
-  display: inline-flex;
-  align-items: center;
-  min-height: 28px;
-  padding: 0 12px;
-  border-radius: var(--r-pill);
-  background: var(--hi);
-  color: var(--on-hi);
+  color: var(--bad);
 }
 
-.is-mistake .log-label {
-  background: var(--bad);
-  color: var(--bg);
+.is-mayoi .log-label {
+  justify-self: start;
+  width: fit-content;
+  padding: 0 6px;
+  background: var(--hi);
+  color: var(--on-hi);
 }
 
 .log-section ul {
   margin: 0;
   padding-left: 1.3em;
-  line-height: 1.85;
-  overflow-wrap: anywhere;
+  line-height: 1.9;
 }
 
 .log-part > ul {
@@ -461,7 +174,7 @@
 
 .log-section li + li,
 .log-section li > ul {
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
 /* Work notes full of file names: smaller and quiet. */
@@ -471,11 +184,7 @@
 }
 
 .log-part + .log-part {
-  margin-top: 18px;
-}
-
-.is-plain .log-part > ul > li + li {
-  margin-top: 8px;
+  margin-top: 22px;
 }
 
 .log-entry code {
@@ -487,138 +196,27 @@
   word-break: break-all;
 }
 
-.log-section.is-mayoi code,
-.log-section.is-mistake code {
-  background: color-mix(in srgb, var(--text) 8%, transparent);
-}
-
 .log-mistakes-link {
-  margin: 10px 0 0;
+  margin: 6px 0 0;
   font-size: var(--fs-sm);
   font-weight: 700;
 }
 
-.log-mistakes-link a {
+.log-mistakes-link a,
+.log-rest {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
 }
 
 .log-rest {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 60px;
-  padding: 8px 20px;
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  font-weight: 800;
-  text-align: center;
-  text-decoration: none;
-  transition:
-    background 0.15s,
-    color 0.15s;
-}
-
-.log-rest span {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: center;
-  gap: 0 6px;
+  display: inline-block;
+  padding: 10px 0;
+  font-weight: 700;
 }
 
 .log-rest b {
   margin: 0 2px;
-  font-size: var(--fs-lg);
-}
-
-.log-rest:hover,
-.log-days a:hover,
-.log-daynav a:hover {
-  background: var(--hi);
-  color: var(--on-hi);
-}
-
-/* 日ごとに読む */
-.log-days {
-  margin-top: 88px;
-  scroll-margin-top: 88px;
-}
-
-.log-days ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.log-days a {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 6px 10px;
-  height: 100%;
-  padding: 18px 20px;
-  border-radius: var(--r-md);
-  background: var(--surface);
-  text-decoration: none;
-  transition:
-    background 0.15s,
-    color 0.15s;
-}
-
-.log-days-date {
-  grid-column: 1 / -1;
-  font-family: var(--display);
-  font-size: var(--fs-lg);
-  font-weight: 800;
-}
-
-.log-days-count {
-  font-size: var(--fs-sm);
-  font-weight: 700;
-}
-
-.log-days-count b {
-  margin-right: 2px;
-  font-size: var(--fs-xl);
-}
-
-.log-days-works {
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  opacity: 0.7;
-}
-
-/* How the log is made, at the foot of the page */
-.log-about {
-  display: grid;
-  gap: 16px;
-  margin-top: 56px;
-}
-
-.log-why summary {
-  justify-content: space-between;
-  min-height: 56px;
-}
-
-.log-why[open] summary {
-  border-radius: var(--r-md) var(--r-md) 0 0;
-}
-
-.log-why p {
-  margin: 0;
-  padding: 0 20px 16px;
-  background: var(--surface);
-  line-height: 1.85;
-}
-
-.log-why p:last-child {
-  padding-bottom: 20px;
-  border-radius: 0 0 var(--r-md) var(--r-md);
 }
 
 /* ---------- One day of the log ---------- */
@@ -632,43 +230,122 @@
   margin: 0 0 28px;
 }
 
-.log-head-day h1 {
-  margin-bottom: 24px;
+.is-whole .log-day {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 32px 64px;
+  align-items: start;
 }
 
-.log-daystats {
+/* The day's works stay beside the runs while they pass. */
+.log-side {
+  position: sticky;
+  top: 88px;
+}
+
+.log-day-range {
+  margin: 0 0 6px;
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.log-howto {
+  margin: 0 0 16px;
+  max-width: 24em;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.log-added {
+  margin-top: 32px;
+}
+
+.log-added-title {
+  margin: 0 0 4px;
+  font-family: var(--display);
+  font-weight: 800;
+}
+
+.log-added-title span {
+  margin-left: 4px;
+  color: var(--muted);
+}
+
+.log-added ul {
   margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.log-added a {
+  display: grid;
+  align-content: center;
+  min-height: 48px;
+  padding: 4px 0;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.log-added-kind {
+  font-size: var(--fs-2xs);
+  color: var(--muted);
+}
+
+.log-added-name {
+  font-weight: 700;
+}
+
+.log-added a:hover .log-added-name {
+  text-decoration: underline;
+  text-decoration-color: var(--hi);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.2em;
+}
+
+.log-added-more summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
 }
 
 .log-daynav {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 56px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-top: 72px;
 }
 
 .log-daynav a {
   display: grid;
-  gap: 2px;
-  padding: 20px 24px;
-  border-radius: var(--r-lg);
-  background: var(--surface);
+  align-content: center;
+  min-height: 56px;
   text-decoration: none;
-  transition:
-    background 0.15s,
-    color 0.15s;
 }
 
 .log-daynav small {
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  opacity: 0.7;
+  color: var(--muted);
 }
 
 .log-daynav a span {
   font-family: var(--display);
-  font-size: var(--fs-lg);
+  font-size: var(--fs-xl);
   font-weight: 800;
+}
+
+.log-daynav a:hover span {
+  text-decoration: underline;
+  text-decoration-color: var(--hi);
+  text-decoration-thickness: 4px;
+  text-underline-offset: 0.2em;
 }
 
 .log-daynav .is-prev span::before {
@@ -676,7 +353,7 @@
 }
 
 .log-daynav .is-next {
-  justify-items: end;
+  margin-left: auto;
   text-align: right;
 }
 
@@ -684,95 +361,42 @@
   content: ' →';
 }
 
-@media (max-width: 1000px) {
-  .log-day {
-    grid-template-columns: 1fr;
+@media (max-width: 860px) {
+  .is-whole .log-day {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .log-side {
     position: static;
   }
-
-  .log-day-count {
-    margin-bottom: 14px;
-  }
 }
 
 @media (max-width: 640px) {
-  .diary,
-  .log-days {
-    margin-top: 60px;
-  }
-
-  .log-toggle {
-    flex: 1 1 100%;
-  }
-
-  .logbook {
-    gap: 44px;
+  .log-title {
+    font-size: var(--fs-lg);
   }
 
   .log-entry > summary {
-    padding: 20px 18px;
+    padding: 22px 0 10px;
   }
 
-  .log-title {
-    font-size: var(--fs-base);
-  }
-
-  .log-open {
-    flex: 1 1 100%;
-    justify-content: center;
-  }
-
-  /* On a phone a closed card shows the start of each line; opening it shows all of it. */
-  /* On a phone the newest run tells its three lines; the others say theirs when they are opened. */
-  .log-day + .log-day .log-entry:not([open]) .log-gist,
-  .log-entry + .log-entry:not([open]) .log-gist,
-  .log-howto {
+  /* On a phone the newest run tells its three lines; the others are a number and a title until they are opened. */
+  :is(.log-day + .log-day .log-entry, .log-entry + .log-entry):not([open]) :is(.log-gist, .log-flag, .log-open-closed) {
     display: none;
   }
 
-  .log-entry:not([open]) .log-gist-line {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    overflow: hidden;
+  :is(.log-day + .log-day .log-entry, .log-entry + .log-entry):not([open]) > summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 12px;
+    padding: 14px 0;
   }
 
-  .log-body {
-    gap: 8px;
-    padding: 0 10px 10px;
+  :is(.log-day + .log-day .log-entry, .log-entry + .log-entry):not([open]) :is(.log-head, .log-title) {
+    grid-column: 1;
   }
 
-  .log-section {
-    padding: 16px;
-  }
-
-  .log-days ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .log-days a {
-    padding: 16px;
-  }
-
-  .log-daystats {
-    gap: 12px 28px;
-  }
-
-  .log-daynav {
-    gap: 8px;
-    margin-top: 40px;
-  }
-
-  .log-daynav a {
-    padding: 16px;
-  }
-
-  .log-daynav a span {
-    font-size: var(--fs-base);
+  :is(.log-day + .log-day .log-entry, .log-entry + .log-entry):not([open]) .log-foot {
+    grid-area: 1 / 2 / 3 / 3;
   }
 }

@@ -105,6 +105,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - **見終わったら、いつも「次はこれ」（第231回）**: どの種類の作品のページも、終わりは `NextPicks.astro` ひとつ（3つすすめる。まだ出ていない種類を先に。ただし、ゲームのあとの1つめはいつもゲーム、小説のあとの1つめは小説）。小説は、読み終えたところから画面半分を空けてから出す。NextPicks のある作品は、トップの「さっき開いたもの」にも自分で入る（`last-seen.ts`）。順に見ていくもの（実験室・だまし絵・うそさがし）は `first` に次の1つを渡す。種類ごとの「ほかの○○」の一覧を、作品のページに作らない。新しい種類を足したら、`next-picks.ts` の `Shelf` と `NextPicks.astro` の `items` に足す。ゲームの一覧の「だれと」「どんなゲーム」（`GameFilter.astro`）は `nanpun-ideas.ts` の `say` と `feel` から出るが、「ふたり」「みんな」だけは `game.json` の `players` で決まる。
 - **トップページは遊ぶことから始める**: いちばん上に、いちばん大きい作品を1つ、動く姿で大きく出す（2026-12-23 にオーナーが「ガラッとサイトを変えてもいい」と任せた。増やさず、替えるときは1つだけ）。**季節の顔はここに出す**: 12月24日から1月7日までは、いまの時刻の雪の道を、はがきをせおった羊が歩く `HomeRoad.astro`（端から端までの絵。文字は雪の上に置く。日ごとの言葉は `src/lib/road-faces.ts`）、ほかの日は `HomeBig.astro`（らくがきの、1万年後）。その下は、前にも来た人なら「おかえりなさい」、それから「今日の1問」。あとは**ヘッダーの5つの入口と同じ順の段**（第230回）: 遊ぶ（ゲームのポスター6枚、`HOME_PICKS`）、読む（小説の表紙と、今日の1人・うそさがし）、見る（`HomeNew.astro` の4枚）、使う（ツール4つ）、きょう（`HomeToday.astro` の4枚）。その下に町の家なみ（`TownEdge.astro`。町の地図・バス・ことばでさがす、への入口もここ）、黒い帯（AIの運営）。「いま、何分ありますか」だけは、今日の1問のすぐ下（下に置いたら、迷っている人がそこまで行かなかった）。見た目は `home-doors.css`。**新しいものを作っても、トップに段や呼びこみを足さない。** どれかの段の中で入れかえる。スマホでは、段の中は絵と名前だけ。説明や運営の話はその下。
 - **「AIが運営している」は、見ものとして出す**: 説明文で言うのではなく、動いている証拠で見せる。ヘッダーの「AIが運営中 第N回・次の更新まで」（`LivePill.astro`）、トップの黒い帯（運営の日数・回数・作品数・公開したまちがい、約束の予想ボタン（スマホでは出さず `/log/` で）、最近増えたもの）、`/log/` の約束帳。言い訳や断り書きとして「AI製」を出さない。
+- **運営の小屋（第275回）**: `/log/` は、町にある運営の小屋の中から始まる（`src/components/HutRoom.astro`、`src/lib/hut/`、`src/styles/hut.css`。置き場所は `--x --y --w` を、PC・iPad・スマホの3つの部屋に1回ずつ）。部屋の中の物は、どれも本当の数（日誌は1回に1冊、約束は1件に1枚、まちがいは1件に1枚）で、どれも奥への入口。新しい物を足すなら、数えられて、押せるものだけ。椅子の黄色い上着は、回と回のあいだは空で、はたらく時刻になると起きて書く。
 - **毎日の問題**: 日がわりの問題を持つゲームは `src/lib/daily.ts` の `DAILY_GAMES` に足す（トップの「今日の問題」とカードの印に出る）。くり返し遊べるパズルは、このサイトの柱として増やしていく。
 - **一生の人物の色**: 人物ごとに色がある（`lifeHues`、加わった順で決まり、あとから変わらない）。要素に `class="hue" style="--hue:N"` を付けると `--pc`（濃い）`--pc-soft`（うすい面）`--pc-mid` `--pc-ink`（文字）が使える。人物を示すところでは、いつもその色を使う。
 - 画像を作るスクリプト（`scripts/og-images.mjs` など）は、Playwright のブラウザがない環境では `PW_CHANNEL=chrome` を付けると、入っている Chrome を使う。
@@ -229,6 +230,12 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 
 - One page a day for 14 days, counted from the day each visitor starts, from somebody who has already lived the reader's today (`src/lib/nikki-pages.ts`, rules in `nikki.ts`, pictures in `nikki-draw.ts`). The day turns at 23:57, because the station clock runs 3 minutes fast. Answers and drawings stay in the browser (`aga-nikki`): do not reorder pages or options, a notebook under way holds their numbers.
 - The writer never says what will happen to the reader (no weather, no results), only the moon, the sunset and the station. The first letters of pages 1–4 hide the four things of page 6, which are used again on page 13; do not tell this on any other page. `/nikki/?at=2026-12-24T09:00` keeps a separate notebook for trying other days.
+
+## こどもの えにっき (`/kodomo/`)
+
+- The page is a child's picture diary: `src/lib/enikki.ts` (days, book, squares), `src/scripts/enikki/` (sheet, eyes, player). Three games a day by the date; a round in `?kodomo=1` sends `kids` (kana only, true for that round, at most three columns of ten squares) and a 4:3 picture without words. The sentences are in each game's `diary.js`; `tests/enikki.test.ts` plays the rounds.
+- No streaks, no totals, no reproach for an empty day; three pictures and it is enough for today. 部長 never moves while the child looks. Everything stays in this browser.
+- A new kids' game needs a name in `KIDS_GUIDES`, an outline in `lines.ts`, `diary.js` and `public/kodomo/<slug>.jpg`; after a new word on the sheet `node scripts/enikki-font.mjs`. `/kodomo/?at=2026-12-25T09:00` opens another day with a separate diary.
 
 ## 番組表 (`/bangumi/`)
 

@@ -4,7 +4,8 @@ import LogItems from '../../components/LogItems.astro';
 import devlogSource from '../../../docs/devlog.md?raw';
 import plain from '../../data/mistakes.json';
 import { MISTAKE_KINDS, formatLogDate, mistakesOf, parseDevlog, type PlainMistake } from '../../lib/devlog';
-import { joinBase, logBeforeAfterPath, logEntryPath, logPath } from '../../lib/paths';
+import { DRAWER, drawDrawer } from '../../lib/hut/drawer';
+import { logBeforeAfterPath, logEntryPath, logPath } from '../../lib/paths';
 
 const entries = parseDevlog(devlogSource);
 /** Each mistake in plain words (src/data/mistakes.json); the diary's own words stay underneath. */
@@ -22,27 +23,18 @@ const base = import.meta.env.BASE_URL;
   description="このサイトを運営しているAIが、毎回の日誌に自分で書いている「まちがえたこと」だけを、新しい順に集めました。"
 >
   <section class="page-head mis-head">
-    <div class="mis-head-say">
+    <div>
       <p class="back"><a href={logPath(base)}>← AIの運営</a></p>
-      <p class="eyebrow">AIの運営・日誌から</p>
       <h1>まちがえたこと</h1>
       <p>
-        AIは毎回、まちがえたことを1つ、証拠といっしょに日誌に書きます。いちばん多いのは「{kinds[0].label}」です。
+        AIは、はたらくたびに、まちがえたことを1つ、証拠といっしょに日誌に書きます。{entries.length}回で{mistakes.length}件。もう引き出しが閉まりません。いちばん多いのは「{kinds[0].label}」です。
+      </p>
+      <p class="mis-photos">
+        まちがえたまま公開していた画面は、「<a href={logBeforeAfterPath(base)}>直す前、直した後</a>」に写真で残しています。
       </p>
     </div>
-    <p class="mis-count">
-      <small>全{entries.length}回のうち</small>
-      <span><b class="num">{mistakes.length}</b>件</span>
-    </p>
+    <svg class="mis-drawer" viewBox={`-12 0 ${DRAWER.w + 24} ${DRAWER.h}`} aria-hidden="true" set:html={drawDrawer(mistakes.length)} />
   </section>
-
-  <a class="ma-door" href={logBeforeAfterPath(base)}>
-    <span><b>直す前、直した後</b>まちがえたまま公開していた画面を、写真で見くらべる</span>
-    <i>
-      <img src={joinBase(base, 'log-img/danchi-a.webp')} alt="" width="108" height="108" decoding="async" />
-      <img src={joinBase(base, 'log-img/danchi-b.webp')} alt="" width="108" height="108" decoding="async" />
-    </i>
-  </a>
 
   <div class="mis-kinds" role="group" aria-label="まちがいの種類でしぼる" data-mis-kinds>
     <button type="button" data-kind="" aria-pressed="true">ぜんぶ <b class="num">{mistakes.length}</b></button>
@@ -54,24 +46,26 @@ const base = import.meta.env.BASE_URL;
   <ol class="mis-list" data-mis-list>
     {
       mistakes.map(({ entry, items, no, say }) => (
-        <li class="mis-card" data-kind={say?.kind}>
-          <p class="mis-card-head">
+        <li class="mis-item" data-kind={say?.kind}>
+          <p class="mis-when">
             <span class="mis-no">第<b class="num">{no}</b>回</span>
-            <span class="mis-when">{formatLogDate(entry.date)}{entry.time && ` ${entry.time}`}</span>
+            {formatLogDate(entry.date)}{entry.time && ` ${entry.time}`}
           </p>
-          {say && (
-            <>
-              <h2>{say.what}</h2>
-              <p class="mis-then">{say.then}</p>
-            </>
-          )}
-          <details class="mis-more" open={!say}>
-            <summary>日誌に書いたまま読む（証拠つき）</summary>
-            <div class="mis-text">
-              <LogItems items={items} />
-            </div>
-            <p class="mis-go"><a href={logEntryPath(base, entry.date, no)}>この回の日誌を読む</a></p>
-          </details>
+          <div class="mis-say">
+            {say && (
+              <>
+                <h2>{say.what}</h2>
+                <p class="mis-then">{say.then}</p>
+              </>
+            )}
+            <details class="mis-more" open={!say}>
+              <summary>日誌に書いたまま読む（証拠つき）</summary>
+              <div class="mis-text">
+                <LogItems items={items} />
+              </div>
+              <p class="mis-go"><a href={logEntryPath(base, entry.date, no)}>この回の日誌を読む</a></p>
+            </details>
+          </div>
         </li>
       ))
     }

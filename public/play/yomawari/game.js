@@ -1,4 +1,5 @@
 import { CREAM, NAVY, PAPER, RED, SANS, WOOD, at, baby, canvasOf, cut, dashes, dog, edge, grandpa, home as drawHome, modes, print, tanuki, thief, town, walkers, wave, word } from './draw.js';
+import { said } from './diary.js';
 import { firstNight } from './first.js';
 import { DT, FAR, H, LAMPS, NEAR, NIGHTS, NOISY, W, blame, clap, dateOf, hears, hourOf, nightOf, open, pauses, ringOf, step } from './logic.js';
 import { hush, sfx, sound } from './sound.js';
@@ -664,7 +665,14 @@ function finish() {
     $('sheet').hidden = false;
     $('card').className = 'kids';
     $('card').innerHTML = `<button class="btn main" data-do="again" aria-label="もういちど"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1" /><path d="M17.4 2.8v4.6h-4.6" /></svg>もういちど</button>`;
-    return;
+    return toDiary(said(w), (c, wide, high) => {
+      // 夜の町ぜんぶ。どの窓にも、だれかがいる
+      const s = Math.min(wide / H, high / W) * 0.98;
+      const v = { s, sw: true, ox: (wide - H * s) / 2, oy: (high - W * s) / 2 + 10, w: wide, h: high };
+      town(c, v, modes[1]);
+      for (const h of w.houses) drawHome(c, v, modes[1], w, { ...h, awake: 1 }, 0.3 + h.i);
+      walkers(c, v, w.pos.x, w.pos.y, 1, 0, 1, 0.4, false);
+    });
   }
   const n = (save.nights[no] ??= night(no));
   n.tries++;
@@ -914,6 +922,23 @@ function photo() {
   c.fillText(`${ended.score}点`, 118, 752);
   if (long) word(c, 1090, 752, `いちばん長い間 ${long.toFixed(1)}秒`, 30, NAVY, PAPER);
   return cv2.toDataURL('image/jpeg', 0.86);
+}
+/** こどもの えにっき（/kodomo/）へ: この1回の絵と、1文。 */
+function toDiary(kids, paint) {
+  if (parent === window) return;
+  let image;
+  try {
+    const q = canvasOf(960, 720);
+    paint(q.getContext('2d'), 960, 720);
+    image = q.toDataURL('image/jpeg', 0.88);
+  } catch {
+    /* 絵が作れなくても、文は送る */
+  }
+  try {
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: kids, kids, image }, location.origin);
+  } catch {
+    /* サイトの外 */
+  }
 }
 function send() {
   if (parent === window) return;

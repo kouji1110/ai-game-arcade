@@ -101,11 +101,6 @@
     padding-bottom: 40px;
   }
 
-  .ai-stats {
-    grid-template-columns: repeat(2, auto);
-    gap: 16px 40px;
-  }
-
   .ai-card {
     padding: 18px;
   }
@@ -116,20 +111,6 @@
 
   .ai-recent ul {
     grid-template-columns: 1fr;
-  }
-}
-
-/* Phones: the home page was eight and a half screens long. Rows instead of tall cards; every link stays. */
-@media (max-width: 640px) {
-
-  .ai-stats {
-    grid-template-columns: repeat(4, auto);
-    justify-content: space-between;
-    gap: 0 12px;
-  }
-
-  .ai-stats dd b {
-    font-size: var(--fs-2xl);
   }
 }
 
