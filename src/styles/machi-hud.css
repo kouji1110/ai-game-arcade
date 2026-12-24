@@ -312,6 +312,13 @@
   cursor: pointer;
 }
 
+/* It glides along the edge, out of the way of the names (scripts/machi/marks.ts). */
+@media (prefers-reduced-motion: no-preference) {
+  .peek {
+    transition: translate 0.22s ease-out;
+  }
+}
+
 .peek[hidden] {
   display: none;
 }

@@ -1,4 +1,4 @@
-import { CAKES, HALF, NIGHTS, PASS, TOP, anyNight, judge, lightOf, open, walk } from './logic.js';
+import { CAKES, FOOT, HALF, NIGHTS, PASS, TOP, anyNight, judge, lightOf, open, slips, walk } from './logic.js';
 import { CREAM, DEEP, GOLD, WINE, flakes, me, street } from './draw.js';
 import { table, waiting } from './open.js';
 import { GRADE, TO, moment, sound as noise } from './words.js';
@@ -11,6 +11,12 @@ const cv = $('view');
 const c = cv.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+/* 指が 人から DEAD(cm) より はなれた分の GAIN 倍が、行きたい速さ */
+const DEAD = 26;
+const GAIN = 0.88;
+/** 立ったまま いきなり押しても、箱の中が 動かない 指の きょり（cm） */
+const gentle = (cake) => DEAD + (0.9 * FOOT * slips(cake)) / GAIN;
+const FIRST = 100; // 出だしの 1m
 
 /* ---- 記録 ---- */
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -19,7 +25,7 @@ const num = (v) => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
 const save = (() => {
   const d = read(`${SLUG}:nights`) ?? {};
   const l = Array.isArray(d.list) ? d.list : [];
-  return { list: NIGHTS.map((_, i) => ({ tries: num(l[i]?.tries), best: Math.min(100, num(l[i]?.best)), fails: num(l[i]?.fails), why: typeof l[i]?.why === 'string' ? l[i].why : null })), no: num(d.no), safe: num(d.safe), all: num(d.all), held: d.held === true };
+  return { list: NIGHTS.map((_, i) => ({ tries: num(l[i]?.tries), best: Math.min(100, num(l[i]?.best)), fails: num(l[i]?.fails), why: typeof l[i]?.why === 'string' ? l[i].why : null })), no: num(d.no), safe: num(d.safe), all: num(d.all), held: d.held === true, jerked: d.jerked === true };
 })();
 sound.on = read(`${SLUG}:muted`) !== true;
 const isOpen = (i) => i === 0 || save.list[i].tries > 0 || save.list[i - 1].best >= PASS || save.list[i - 1].tries >= 2;
@@ -47,6 +53,7 @@ let steps = 0;
 let rung = 0;
 let told = {};
 let res = null;
+let jerk = null; // 急に出たことを 知らせた時刻
 let jolt = 0;
 let sw = { x: 0, y: 0, vx: 0, vy: 0 }; // 手の中の箱の ゆれ
 let felt = null; // もう音を出した、急な力
@@ -78,7 +85,7 @@ function begin(m) {
   felt = null;
   seen = steps = rung = jolt = 0;
   told = {};
-  res = null;
+  res = jerk = null;
   app.dataset.screen = 'play';
   $('sheet').hidden = $('end').hidden = $('lift').hidden = true;
   $('bar').hidden = false;
@@ -86,12 +93,9 @@ function begin(m) {
   $('to').textContent = `${TO[g.ev.to].name}まで`;
   say(`${CAKES[g.ev.cake].name}`, 3);
   size();
-  const v = view();
-  $('spot').style.left = `${v.cx}px`;
-  $('spot').style.top = `${v.cy - 150 * v.s}px`;
   const at = (what) => () => (phase === 'walk' && app.dataset.screen === 'play' && g.y < 60 && !finger ? what() : null);
   const past = mode.no ? (endless.no === mode.no ? endless : null) : save.list[mode.i];
-  if (!save.held) FirstHand.show({ at: at(() => $('spot')), text: '押さえたほうへ 歩く' });
+  if (!save.held) FirstHand.show({ at: at(() => route(SOFT)), text: '近くを押して、ゆっくり前へ', label: () => route([[0, -66]])[0] });
   else if (past?.fails >= 2) {
     const [text, way] = TIPS[past.why] ?? TIPS.walk;
     FirstHand.show({ at: at(() => route(way)), text, side: 'down' });
@@ -99,6 +103,8 @@ function begin(m) {
   cv.focus({ preventScroll: true });
   wake();
 }
+/* はじめの手。人の すぐ前に 指を置いて、前へ すべらす */
+const SOFT = [[0, 40], [0, 150]];
 /* 2回つづけて くずしたら、出だしに 手で見せる。道すじは、人を まん中にした cm（横、前） */
 const TIPS = {
   stop: ['はなさず、手前へ すべらす', [[0, 190], [0, 25]]],
@@ -139,7 +145,7 @@ function want(dt) {
     const dx = (finger.x - (v.cx + g.x * v.s)) / v.s;
     const dy = (v.cy - finger.y) / v.s;
     const d = Math.hypot(dx, dy);
-    const s = clamp((d - 26) * 0.88, 0, TOP);
+    const s = clamp((d - DEAD) * GAIN, 0, TOP);
     return d ? { x: (dx / d) * s, y: (dy / d) * s } : { x: 0, y: 0 };
   }
   const has = (...k) => k.some((q) => keys.has(q));
@@ -155,6 +161,13 @@ function want(dt) {
 }
 function advance(dt) {
   walk(g, want(dt), dt);
+  // 出だしの 1mで、箱の中の物が すべるほど 急に出たら、1回だけ 知らせる（中の ようすは 言わない）
+  if (!save.jerked && g.y < FIRST && !g.onIce && g.ax * g.vx + g.ay * g.vy > 0 && Math.hypot(g.ax, g.ay) > slips(g.ev.cake) * 1.1) {
+    save.jerked = true;
+    jerk = now;
+    keep();
+    $('live').textContent = JERK;
+  }
   while (seen < g.log.length) {
     const l = g.log[seen++];
     if (l.k === 'bump') { const k = clamp(l.size / 90); sfx.bump(k); jolt = Math.max(0.35, k); try { navigator.vibrate?.(Math.round(30 + k * 60)); } catch { /* ふるえない機械 */ } continue; }
@@ -263,7 +276,8 @@ function finish() {
   res.grade >= 3 ? sfx.good() : res.grade >= 1 ? sfx.fair() : sfx.sad();
   $('endTitle').textContent = GRADE[res.grade];
   $('endScore').firstElementChild.textContent = `${res.score}%`;
-  $('endScore').lastElementChild.textContent = e && before && res.score > before ? `前は ${before}%` : e && before > res.score ? `いちばんは ${before}%` : '無事の 度合い';
+  const past = e && before && res.score > before ? `前は ${before}%` : e && before > res.score ? `いちばんは ${before}%` : '無事の 度合い';
+  $('endScore').lastElementChild.textContent = `${past}\n${PASS}%から 無事`;
   $('endLine').textContent = TO[g.ev.to].say[res.grade >= 3 ? 2 : res.grade >= 1 ? 1 : 0];
   result(why);
   const next = mode.no ? { no: mode.no + 1 } : mode.i + 1 < NIGHTS.length ? { i: mode.i + 1 } : { no: Math.max(1, save.no + 1) };
@@ -307,6 +321,29 @@ function result(why) {
 }
 
 /* ---- 絵 ---- */
+const JERK = '急に出た。近くから そっと';
+/** 出だしの 1mの あいだ、そっと出られる きょりの 輪。急に出たときは、人の 下に 1行 */
+function start(v) {
+  const x = v.cx + g.x * v.s;
+  const tell = jerk !== null && now - jerk < 4;
+  if (g.y < FIRST && (tell || (!mode.no && mode.i < 2))) {
+    c.save(); c.globalAlpha = clamp((FIRST - g.y) / 30);
+    c.beginPath(); c.arc(x, v.cy, gentle(g.ev.cake) * v.s, 0, 7);
+    c.lineCap = 'round'; c.setLineDash([9, 11]);
+    c.lineWidth = 7; c.strokeStyle = DEEP; c.stroke(); c.lineWidth = 3; c.strokeStyle = GOLD; c.stroke();
+    c.restore();
+  }
+  if (!tell) return;
+  c.save();
+  const z = Math.round(19 * clamp(v.s, 1, 1.3));
+  c.font = `400 ${z}px Kiwi, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const w = c.measureText(JERK).width + z * 1.4;
+  const tx = clamp(x, w / 2 + 8, W - w / 2 - 8);
+  const y = Math.min(v.cy + 66 * v.s, H - z * 1.6);
+  c.fillStyle = CREAM; c.beginPath(); c.roundRect(tx - w / 2, y - z, w, z * 2, z); c.fill();
+  c.fillStyle = DEEP; c.fillText(JERK, tx, y + 1);
+  c.restore();
+}
 function room(k, w, h, cx, base, unit, mood, open01, t) {
   // 部屋: 上が夜の窓のかべ、下がテーブル
   const edge = base - unit * 12.2;
@@ -352,6 +389,7 @@ function draw() {
     me(c, g, v, g.t, g.bell, sw);
     marks(v);
     flakes(c, v, calm ? 0 : g.t);
+    start(v);
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
     words = words.filter((w) => now - w.t < 1.2);
     for (const w of words) {
@@ -484,7 +522,7 @@ $('goHelp').onclick = () => sheet(`<h2 id="cardTitle">遊び方</h2>
 <p>ゆっくりすぎると、保冷剤が 切れて、クリームが やわらかくなります。無事の度合いが ${PASS}%で「だいたい無事」です。</p>
 <button class="btn main" data-shut>とじる</button>`);
 $('goList').onclick = () => {
-  sheet(`<h2 id="cardTitle">ケーキをえらぶ</h2><div class="cakes">${NIGHTS.map((n, i) => `<button data-i="${i}"${isOpen(i) ? '' : ' disabled'}><canvas width="222" height="174"></canvas><span><b>${CAKES[n.cake].name}</b><small>${n.where}</small></span><em>${save.list[i].best ? `${save.list[i].best}%` : ''}</em></button>`).join('')}<button data-no="1"><canvas width="222" height="174"></canvas><span><b>${save.no + 1}本めの 帰り道</b><small>毎回 ちがう 道とケーキ</small></span><em></em></button></div><button class="btn" data-shut>とじる</button>`);
+  sheet(`<h2 id="cardTitle">ケーキをえらぶ</h2><p>${PASS}%から 無事</p><div class="cakes">${NIGHTS.map((n, i) => `<button data-i="${i}"${isOpen(i) ? '' : ' disabled'}><canvas width="222" height="174"></canvas><span><b>${CAKES[n.cake].name}</b><small>${n.where}</small></span><em>${save.list[i].best ? `${save.list[i].best}%` : ''}</em></button>`).join('')}<button data-no="1"><canvas width="222" height="174"></canvas><span><b>${save.no + 1}本めの 帰り道</b><small>毎回 ちがう 道とケーキ</small></span><em></em></button></div><button class="btn" data-shut>とじる</button>`);
   $('card').querySelectorAll('.cakes button').forEach((b, i) => {
     const k = b.querySelector('canvas').getContext('2d');
     table(k, open(NIGHTS[i] ?? anyNight(save.no + 1)), { x: 111, y: 106, f: 7.4 * 78 }, i < NIGHTS.length ? 1 : 0);

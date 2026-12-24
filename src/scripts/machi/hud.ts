@@ -1,6 +1,7 @@
 /** The bar at the foot of 町の地図 (MachiHud.astro) and the two marks at the edge of the window. */
 import { findNames, type MachiName } from '../../lib/machi-search';
 import { OTOSHI_KEY } from '../../lib/storage-keys';
+import { openPlates, placeMark, type Spot } from './marks';
 
 type Panel = 'go' | 'kinds' | 'find' | 'lost';
 export interface Hud {
@@ -98,6 +99,8 @@ export function openHud(root: HTMLElement, { signal, calm }: { signal: AbortSign
     if (cell && what.parentElement !== cell) cell.append(what);
   };
 
+  const plates = openPlates(root.querySelector<HTMLElement>('[data-map]')!, signal);
+
   /* ---------- 遊ぶ・読む・見る・使う ---------- */
   const buttons = [...hud.querySelectorAll<HTMLButtonElement>('[data-kind]')];
   const which = hud.querySelector<HTMLElement>('[data-hud-kind]')!;
@@ -106,6 +109,7 @@ export function openHud(root: HTMLElement, { signal, calm }: { signal: AbortSign
     for (const li of root.querySelectorAll<HTMLElement>('[data-place-kind]')) li.classList.toggle('is-off', !!kind && li.dataset.placeKind !== kind);
     which.textContent = kind || 'ぜんぶ';
     which.parentElement!.classList.toggle('is-on', !!kind);
+    plates.stale();
   };
   /** Kept in the address, so coming back from a work finds the map as it was. */
   const choose = (kind: string) => {
@@ -192,6 +196,8 @@ export function openHud(root: HTMLElement, { signal, calm }: { signal: AbortSign
     busEl.focus({ preventScroll: true });
   }, { signal });
   let last = '';
+  /** Where each mark stands, so that it stays there while the place is still clear. */
+  const stood = new Map<HTMLElement, Spot>();
   return {
     kame(el, district, words, asleep) {
       tortoise = el;
@@ -203,7 +209,7 @@ export function openHud(root: HTMLElement, { signal, calm }: { signal: AbortSign
     look(map, [bx, by], district) {
       const box = map.getBoundingClientRect();
       const him = tortoise?.getBoundingClientRect();
-      const key = `${box.top.toFixed(0)} ${bx.toFixed(0)} ${by.toFixed(0)} ${innerHeight} ${innerWidth} ${open}`;
+      const key = `${box.top.toFixed(0)} ${bx.toFixed(0)} ${by.toFixed(0)} ${innerHeight} ${innerWidth} ${open} ${plates.version()}`;
       if (key === last) return;
       last = key;
       put(sign.bus, district);
@@ -214,6 +220,7 @@ export function openHud(root: HTMLElement, { signal, calm }: { signal: AbortSign
       // At the end of the map they would lie over what comes after it.
       if (box.bottom < top + 160) {
         peek.kame.hidden = peek.bus.hidden = true;
+        stood.clear();
         return;
       }
       for (const [el, x, y] of [[peek.kame, him ? him.left + him.width / 2 : -1, him ? him.top + him.height / 2 : -1], [peek.bus, box.left + bx, box.top + by]] as const) {
@@ -221,18 +228,21 @@ export function openHud(root: HTMLElement, { signal, calm }: { signal: AbortSign
         el.hidden = x < 0 || (!up && y < floor - 10);
         if (!el.hidden) sides.push({ el, up, x: Math.min(innerWidth - SIZE - 10, Math.max(10, x - SIZE / 2)) });
       }
-      // Side by side, never on top of each other.
-      if (sides.length === 2 && sides[0]!.up === sides[1]!.up && Math.abs(sides[0]!.x - sides[1]!.x) < SIZE + 6) {
-        const [a, b] = sides[0]!.x <= sides[1]!.x ? [sides[0]!, sides[1]!] : [sides[1]!, sides[0]!];
-        if (a.x + SIZE + 6 <= innerWidth - SIZE - 10) b.x = a.x + SIZE + 6;
-        else a.x = b.x - SIZE - 6;
-      }
+      // At the edge, and along it to where no name is: the second also keeps clear of the first.
+      const names = sides.length ? plates.rects(box) : [];
+      const taken = [...names];
+      for (const el of [peek.kame, peek.bus]) if (el.hidden) stood.delete(el);
       for (const { el, x, up } of sides) {
+        const base = up ? top + 14 : floor - SIZE - 16;
+        const spot = placeMark({ x, base, up, size: SIZE, width: document.documentElement.clientWidth }, taken, stood.get(el));
+        stood.set(el, spot);
+        taken.push({ left: spot.x, right: spot.x + SIZE, top: base + spot.dy, bottom: base + spot.dy + SIZE });
         el.classList.toggle('is-up', up);
-        el.style.transform = `translate(${x.toFixed(1)}px, ${(up ? top + 14 : floor - SIZE - 16).toFixed(1)}px)`;
+        el.style.transform = `translateY(${base.toFixed(1)}px)`;
+        el.style.translate = `${spot.x.toFixed(1)}px ${spot.dy}px`;
       }
     },
-    away() { peek.kame.hidden = peek.bus.hidden = true; last = ''; },
+    away() { peek.kame.hidden = peek.bus.hidden = true; stood.clear(); last = ''; },
     mark(id) { const li = document.getElementById(id); if (li?.matches('[data-place]')) frame(li); },
   };
 }

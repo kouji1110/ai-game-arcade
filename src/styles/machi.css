@@ -85,11 +85,12 @@ div.machi-dusk {
 }
 .machi-tile ul {
   position: absolute;
-  z-index: 3;
   inset: 0;
   margin: 0;
   padding: 0;
   list-style: none;
+  /* No z-index and no transform from here down to the name: the names lie over the bus, the houses' buttons do not. */
+  pointer-events: none;
 }
 .machi-tile li {
   position: absolute;
@@ -100,18 +101,21 @@ div.machi-dusk {
 /* The whole building is the button: the link reaches up over the picture, the name sits at its foot. */
 .machi-tile li a {
   position: absolute;
+  --w: clamp(112px, 13.4vw, 260px);
   bottom: -46px;
   left: 0;
+  margin-left: calc(var(--w) / -2);
+  pointer-events: auto;
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  width: clamp(112px, 13.4vw, 260px);
+  width: var(--w);
   height: clamp(106px, 12.4vw, 230px);
-  transform: translateX(-50%);
   text-decoration: none;
 }
 .machi-name {
   position: absolute;
+  z-index: 5;
   top: calc(100% - 42px);
   /* Without this the name may only use half of its link, and breaks every four or five letters. */
   width: max-content;
@@ -151,7 +155,7 @@ div.machi-dusk {
 }
 /* The place just asked for by name: a yellow frame round the whole building for a few seconds. */
 .machi-tile li.is-found {
-  z-index: 1;
+  z-index: 5;
 }
 .machi-tile li.is-found a,
 .machi-tile li.is-found a:focus-visible {
@@ -198,6 +202,10 @@ div.machi-dusk {
   border: 0;
   background: none;
   cursor: pointer;
+}
+/* What he says lies over the names. */
+.kame:has(.kame-say:not([hidden])) {
+  z-index: 6;
 }
 .kame[hidden],
 .kame-say[hidden] {
@@ -276,7 +284,7 @@ div.machi-dusk {
 /* Neighbours are about 200 of 720 apart, so a name must stay narrower than that. */
 @media (max-width: 1000px) {
   .machi-tile li a {
-    width: 13vw;
+    --w: 13vw;
   }
   .machi-name {
     overflow-wrap: anywhere;
@@ -306,7 +314,7 @@ div.machi-dusk {
     display: inline;
   }
   .machi-tile li a {
-    width: min(112px, 25.5vw);
+    --w: min(112px, 25.5vw);
   }
 }
 @media (max-width: 350px) {
@@ -324,7 +332,7 @@ div.machi-dusk {
     font-size: var(--fs-xs);
   }
   .machi-tile li a {
-    width: 100px;
+    --w: 100px;
   }
 }
 /* Seven letters fit on one line, and the browser would cut them in the middle of a word (マニアック図／鑑). */
@@ -335,6 +343,6 @@ div.machi-dusk {
 /* After the rule above: on the smallest phones a 100px link reaches past the right edge. */
 @media (max-width: 350px) {
   .machi-tile li a {
-    width: 88px;
+    --w: 88px;
   }
 }

@@ -136,7 +136,7 @@ const GAMES = {
     async play(p) { await presses(p, '#levels button:nth-child(3)', 800); await presses(p, '[data-at="20"]', 700); },
   },
   'hitori-osouji': {
-    size: [390, 844], save: { 'hitori-osouji:save': '{"best":{"0":2},"sound":false}' }, frame: ['#board'], cover: true, zoom: 0.62, at: [-0.28, 0.065],
+    size: [390, 844], save: { 'hitori-osouji:save': '{"best":{"0":2},"sound":false}' }, frame: ['#board'], cover: true, zoom: 0.86, at: [-0.08, -0.06],
     async play(p) {
       await presses(p, '#goRooms');
       const { i, a } = await p.evaluate(async () => { const { ROOMS } = await import('./rooms.js'); const n = ROOMS.findIndex((r) => r.need === 3); return { i: n, a: ROOMS[n].answer }; });

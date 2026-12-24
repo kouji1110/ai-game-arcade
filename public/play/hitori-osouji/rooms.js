@@ -5,7 +5,7 @@
 export const ROOMS = [
   {
     name: '玄関', need: 2, steps: 5, floor: 'tile',
-    hint: '矢印で歩いて、ほこりの上を通ると、はける。5歩で時間切れ。まず左から。',
+    hint: '5歩で時間切れ。1人では、両方まで行けない。',
     map: [
       '#########',
       '#*..S..*#',
@@ -15,7 +15,7 @@ export const ROOMS = [
   },
   {
     name: 'ろうか', need: 2, steps: 10, floor: 'wood',
-    hint: '「2人」のたんすは、2人がならんで同じほうへ押すと動く。下にもほこりがある。',
+    hint: '「2人」のたんすは、2人がならんで、いっしょに押すと動く。',
     map: [
       '######',
       '#..*.#',
@@ -137,7 +137,7 @@ export const ROOMS = [
   },
   {
     name: '書斎', need: 3, steps: 13, floor: 'wood',
-    hint: 'この本棚は3人分。3人の自分が、横1列にならぶ。',
+    hint: 'この本棚は3人分。3人の自分が、1列にならんで押す。',
     map: [
       '#######',
       '#..*.*#',
@@ -283,3 +283,8 @@ export const ROOMS = [
     answer: ['WWWWUURRRR', 'WDRRRRLLL', 'WWRRRRLLD', 'DDRRRRUUD'],
   },
 ];
+
+/** The same room turned over its diagonal: what runs across a wide screen runs down an upright phone. */
+export const TURN = { U: 'L', L: 'U', D: 'R', R: 'D', W: 'W' };
+export const turnTake = (take) => [...take].map((a) => TURN[a]).join('');
+export const turnRoom = (r) => ({ ...r, map: [...r.map[0]].map((_, x) => r.map.map((row) => row[x]).join('')), answer: r.answer.map(turnTake) });

@@ -159,3 +159,17 @@ describe('ケーキは無事か', () => {
     expect(won).toBeGreaterThanOrEqual(9);
   }, 30_000); // twelve whole walks: more than five seconds on a busy machine
 });
+
+describe('the gentle start shown in the first metre', () => {
+  it('moves nothing in any cake, even pressed all at once, and a finger far away does', () => {
+    for (const night of L.NIGHTS as G[]) {
+      const first = (speed: number) => {
+        const g: G = L.open(night);
+        while (g.y < 100) L.walk(g, { x: 0, y: speed }, 1 / 60);
+        return g.log.length;
+      };
+      expect(first(0.9 * L.FOOT * L.slips(night.cake)), night.id).toBe(0);
+      expect(first(L.TOP), night.id).toBeGreaterThan(0);
+    }
+  });
+});

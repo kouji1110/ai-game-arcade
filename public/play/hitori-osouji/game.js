@@ -1,5 +1,5 @@
-import { parseRoom, run, openDoors } from './logic.js';
-import { ROOMS } from './rooms.js';
+import { parseRoom, run, openDoors, ahead, walkTo } from './logic.js';
+import { ROOMS, turnRoom, turnTake } from './rooms.js';
 import { COLORS, drawRoom, drawRest, drawPhoto } from './draw.js';
 
 const $ = (id) => document.getElementById(id);
@@ -82,6 +82,7 @@ let says = [];
 let doorOpen = new Map();
 let time = 0;
 let replayAt = 0;
+let turned = false; // on an upright screen a wide room is turned, so that the floor is large enough for a finger
 
 const maxTakes = () => Math.min(5, R.need + 1);
 const all = () => [...takes, cur];
@@ -91,9 +92,11 @@ function resim() {
   sim = run(parsed, all(), R.steps);
 }
 
+const wantsTurn = (r) => r.map[0].length > r.map.length && innerHeight > innerWidth;
 function load(n) {
   roomNo = n;
-  R = ROOMS[n];
+  turned = wantsTurn(ROOMS[n]);
+  R = turned ? turnRoom(ROOMS[n]) : ROOMS[n];
   parsed = parseRoom(R.map);
   takes = [];
   cur = '';
@@ -101,6 +104,25 @@ function load(n) {
   screen('play');
   $('roomName').textContent = R.name;
   say(R.hint || `${R.need}人の自分で、きれいになる。`);
+}
+
+/** The device was turned round in the middle of a room: the same steps, in the room as it lies now. */
+function turnOver() {
+  if (!R || wantsTurn(ROOMS[roomNo]) === turned) return;
+  turned = !turned;
+  R = turned ? turnRoom(ROOMS[roomNo]) : ROOMS[roomNo];
+  parsed = parseRoom(R.map);
+  takes = takes.map(turnTake);
+  cur = turnTake(cur);
+  anim = null;
+  queue = [];
+  puffs = [];
+  says = [];
+  resim();
+  facesAt(shown);
+  settleDoors();
+  if (mode === 'auto') play(0.07);
+  ui();
 }
 
 /** Begin a take from the first tick (or stand at the end of `cur` after going back). */
@@ -136,7 +158,7 @@ function say(text, big) {
 function act(a) {
   if (mode !== 'walk') return;
   if (anim) {
-    if (queue.length < 2) queue.push(a);
+    if (queue.length < 24) queue.push(a);
     return;
   }
   if (cur.length >= R.steps) return;
@@ -173,6 +195,8 @@ function landed() {
   shown = anim.from + 1;
   anim = null;
   if (mode === 'won') return;
+  // a way that turned out to be blocked is not walked on blindly
+  if (ev.bumped.includes(takes.length)) queue = [];
   const s = sim.states[shown];
   if (!s.dust.size) return won();
   if (mode === 'auto') {
@@ -217,10 +241,10 @@ function nextSelf() {
   start();
   say(
     takes.length === 1 && roomNo === 0
-      ? 'いまは2人目。1人目は、さっきと同じように動く。右のほこりへ。'
-      : roomNo > 2
+      ? 'いまは2人目。1人目は、さっきと同じように動く。'
+      : roomNo > 2 || !ahead(parsed, sim, takes, 0).some((x) => x.push)
         ? `${takes.length + 1}人目。`
-        : `${takes.length + 1}人目。1歩動くと、ほかの自分も1歩動く。▶は、次に行く向き。`,
+        : `${takes.length + 1}人目。丸い数字は、${takes.length}人目がそこを押すまでの歩数。`,
   );
 }
 function redo() {
@@ -267,7 +291,7 @@ function won() {
   if (last && first) button(box, 'ぜんぶ終わった。茶の間へ', () => tea(true), true);
   else if (roomNo + 1 < ROOMS.length) button(box, `次は「${ROOMS[roomNo + 1].name}」`, () => load(roomNo + 1), true);
   else button(box, 'はじめの画面へ', () => title(), true);
-  button(box, used > R.need ? `${R.need}人でやってみる` : 'もう一度この部屋', () => load(roomNo));
+  button(box, used > R.need ? `${R.need}人でやってみる` : 'もう一度', () => load(roomNo));
   let image;
   try {
     image = photo(used);
@@ -287,16 +311,20 @@ function photo(used) {
   const cv = document.createElement('canvas');
   cv.width = 1280;
   cv.height = 800;
-  const end = { people: [], pieces: sim.states[sim.states.length - 1].pieces, dust: new Set() };
-  drawPhoto(cv.getContext('2d'), 1280, 800, parsed, end, { floor: R.floor, used, name: R.name, words: `${used}人で${sim.cleanAt}歩` });
+  // always lying as in the list of rooms, so that everybody's picture of one room can be compared
+  const flat = parseRoom(ROOMS[roomNo].map);
+  const done = run(flat, all().map((t) => (turned ? turnTake(t) : t)), R.steps).states.slice(0, sim.cleanAt + 1);
+  const end = { people: [], pieces: done.at(-1).pieces, dust: new Set() };
+  const trails = all().map((_, i) => done.map((s) => s.people[i]));
+  drawPhoto(cv.getContext('2d'), 1280, 800, flat, end, { floor: R.floor, used, name: R.name, words: `${used}人で${sim.cleanAt}歩`, trails });
   return cv.toDataURL('image/jpeg', 0.85);
 }
 
 // ---------- the screen round the room ----------
-const ARROW = { U: '↑', R: '→', D: '↓', L: '←', W: '・' };
+const ARROW = { U: '↑', R: '→', D: '↓', L: '←', W: '待' };
 function ui() {
   const now = mode === 'won' || mode === 'choice' ? -1 : shown;
-  $('left').textContent = mode === 'won' ? '' : `あと${R.steps - shown}歩`;
+  $('left').textContent = mode === 'won' ? '▶ 再生' : `ほこり${sim.states[shown].dust.size}・あと${R.steps - shown}歩`;
   const rows = [];
   const list = all();
   for (let i = 0; i < maxTakes(); i++) {
@@ -321,8 +349,8 @@ function ui() {
   $('choice').hidden = !pick;
   $('ctrl').hidden = pick;
   $('undo').disabled = mode !== 'walk' || (!cur && !takes.length);
-  $('undo').textContent = !cur && takes.length ? `${takes.length}人目にもどる` : '1歩もどす';
-  $('again').disabled = mode !== 'walk' || !cur;
+  $('undo').textContent = !cur && takes.length ? `${takes.length}人目に\nもどる` : '1歩もどす';
+  $('wait').disabled = mode !== 'walk';
   $('next').disabled = mode !== 'walk';
   $('next').textContent = takes.length + 1 < maxTakes() ? '次の自分へ' : '最後まで待つ';
 }
@@ -390,7 +418,10 @@ function resize() {
   }
 }
 new ResizeObserver(resize).observe($('stage'));
-addEventListener('resize', resize);
+addEventListener('resize', () => {
+  if (app.dataset.screen === 'play') turnOver();
+  resize();
+});
 
 function frame(dt) {
   time += dt;
@@ -439,7 +470,7 @@ function frame(dt) {
   const rim = 0.62;
   const cw = parsed.w - rim * 2;
   const ch = parsed.h - top - rim;
-  view.s = Math.floor(Math.min((W - 12) / cw, (H - 8) / ch, 96) * dpr) / dpr;
+  view.s = Math.floor(Math.min((W - 12) / cw, (H - 8) / ch, 150) * dpr) / dpr;
   const left = Math.round(((W - view.s * cw) / 2) * dpr) / dpr;
   const up = Math.round(((H - view.s * ch) / 2) * dpr) / dpr;
   view.ox = left - Math.round(view.s * rim * dpr) / dpr;
@@ -456,9 +487,12 @@ function frame(dt) {
     doorOpen,
     puffs,
     says,
+    // everything walked so far, one plate over the other; and where the earlier selves are going
+    trails: list.map((_, i) => sim.states.slice(0, shown + 1).map((s) => s.people[i])),
+    ahead: mode === 'walk' ? ahead(parsed, sim, takes, shown) : [],
     strained: anim ? anim.ev.strained : [],
     bumped: anim ? anim.ev.bumped : [],
-    people: list.map((kk, i) => {
+    people: list.map((_, i) => {
       const a = anim ? anim.acts[i] : 'W';
       const pushing = anim && a !== 'W' && touches(i, a, [...anim.ev.moved, ...anim.ev.strained]);
       return {
@@ -470,7 +504,6 @@ function frame(dt) {
         push: pushing,
         happy: finished,
         sweep: anim && a !== 'W' ? k : 0,
-        next: mode === 'walk' && i < takes.length ? kk[shown] : '',
       };
     }),
   });
@@ -480,11 +513,25 @@ function frame(dt) {
   c.fillRect(0, 0, W, H);
   c.restore();
 }
+/** The first move is shown on the floor itself: from yourself to the dust. */
+function firstMove() {
+  const hand = window.FirstHand;
+  const on = app.dataset.screen === 'play' && roomNo === 0 && mode === 'walk' && !cur && takes.length < 2 && !(0 in save.best);
+  if (!on) return hand?.hide();
+  const dust = [...sim.states.at(-1).dust].sort((a, b) => a - b)[0];
+  if (dust === undefined) return hand?.hide();
+  const at = (cell) => {
+    const b = board.getBoundingClientRect();
+    return { x: b.left + view.ox + ((cell % parsed.w) + 0.5) * view.s, y: b.top + view.oy + (Math.floor(cell / parsed.w) + 0.5) * view.s };
+  };
+  hand?.show({ key: `take${takes.length}`, at: () => (view.W ? [at(parsed.start), at(dust)] : null), text: takes.length ? '2人目は こっち' : 'ほこりまで なぞる', side: 'up', ...(turned && { label: () => ({ x: innerWidth - 90, y: at(parsed.start).y + (takes.length ? 1 : -1) * view.s }) }) });
+}
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   frame(dt);
+  firstMove();
   requestAnimationFrame(loop);
 }
 
@@ -499,8 +546,8 @@ addEventListener('keydown', (e) => {
   }
   const a = KEYS[e.code];
   if (a) {
-    // Space on a focused button presses that button, except on the direction pad
-    if (e.code === 'Space' && e.target.closest?.('.choice, .bar, .acts')) return;
+    // Space on a focused button presses that button
+    if (e.code === 'Space' && e.target.closest?.('.ctrl, .bar')) return;
     e.preventDefault();
     if (e.code === 'Space' && (mode === 'choice' || mode === 'won')) {
       if (!e.repeat) $('choice').firstElementChild?.click();
@@ -519,40 +566,51 @@ function redoKey() {
   if (mode === 'won') load(roomNo);
   else if (mode !== 'auto') redo();
 }
-document.querySelectorAll('.pad button').forEach((b) => {
-  b.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    act(b.dataset.a);
-  });
-  b.addEventListener('click', (e) => e.detail === 0 && act(b.dataset.a)); // keyboard and screen readers
-});
-// swipe on the room, or tap to the side of yourself
-let down = null;
+// The floor is the control. A finger draws the way and the self follows, square by square;
+// a press on a square walks there, a press on yourself waits, a press on a chest beside you pushes it.
+const cellAt = (e) => {
+  const b = board.getBoundingClientRect();
+  const x = Math.floor((e.clientX - b.left - view.ox) / view.s);
+  const y = Math.floor((e.clientY - b.top - view.oy) / view.s);
+  return x < 0 || y < 0 || x >= parsed.w || y >= parsed.h ? -1 : y * parsed.w + x;
+};
+const STEP = () => ({ U: -parsed.w, R: 1, D: parsed.w, L: -1 });
+/** Where the self will stand once everything asked for is walked. */
+function planned() {
+  const p = sim.states[anim ? shown + 1 : shown].people.at(-1);
+  return queue.reduce((q, a) => q + (STEP()[a] || 0), p);
+}
+function go(cell) {
+  if (mode !== 'walk' || cell < 0) return;
+  const from = planned();
+  if (cell === from) return;
+  const beside = Object.entries(STEP()).find(([, d]) => from + d === cell);
+  if (beside) return parsed.wall[cell] ? undefined : act(beside[0]);
+  const way = walkTo(parsed, sim.states[anim ? shown + 1 : shown], from, cell);
+  for (const a of way || []) act(a);
+}
+let drag = null;
 $('stage').addEventListener('pointerdown', (e) => {
-  down = { x: e.clientX, y: e.clientY, moved: false };
+  if (mode !== 'walk') return;
+  const cell = cellAt(e);
+  drag = { id: e.pointerId, cell, self: cell === planned(), moved: false };
+  if (!drag.self) go(cell);
 });
 $('stage').addEventListener('pointermove', (e) => {
-  if (!down) return;
-  const dx = e.clientX - down.x;
-  const dy = e.clientY - down.y;
-  if (Math.max(Math.abs(dx), Math.abs(dy)) < 34) return;
-  act(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : dy > 0 ? 'D' : 'U');
-  down = { x: e.clientX, y: e.clientY, moved: true };
+  if (!drag || e.pointerId !== drag.id) return;
+  const cell = cellAt(e);
+  if (cell === drag.cell) return;
+  drag.cell = cell;
+  drag.moved = true;
+  go(cell);
 });
-addEventListener('pointerup', (e) => {
-  if (down && !down.moved && mode === 'walk') {
-    const b = board.getBoundingClientRect();
-    const p = sim.states[shown].people.at(-1);
-    const dx = (e.clientX - b.left - view.ox) / view.s - ((p % parsed.w) + 0.5);
-    const dy = (e.clientY - b.top - view.oy) / view.s - (Math.floor(p / parsed.w) + 0.5);
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 0.5) act('W');
-    else act(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : dy > 0 ? 'D' : 'U');
-  }
-  down = null;
+addEventListener('pointerup', () => {
+  if (drag?.self && !drag.moved) act('W');
+  drag = null;
 });
-addEventListener('pointercancel', () => (down = null));
+addEventListener('pointercancel', () => (drag = null));
 $('undo').addEventListener('click', undo);
-$('again').addEventListener('click', redo);
+$('wait').addEventListener('click', () => act('W'));
 $('next').addEventListener('click', handOver);
 $('home').addEventListener('click', () => title());
 $('roomsBack').addEventListener('click', () => title());

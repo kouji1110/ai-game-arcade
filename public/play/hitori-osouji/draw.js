@@ -163,12 +163,16 @@ export function drawRoom(c, view, room, from, to, k, info) {
     const [px, py] = [X(i), Y(i)];
     c.fillStyle = f.base;
     c.fillRect(px, py, s + 0.6, s + 0.6);
-    const n = info.floor === 'tatami' ? 8 : info.floor === 'wood' ? 4 : 2;
-    const grain = [];
-    for (let j = 1; j < n; j++) {
-      grain.push([px, py + (s * j) / n, px + s, py + (s * j) / n]);
-      if (n === 2) grain.push([px + s / 2, py, px + s / 2, py + s]);
+    // one step, one square: tiles take turns in two tints, boards and mats keep their fine grain
+    if (info.floor === 'tile' && ((i % w) + Math.floor(i / w)) % 2) {
+      c.fillStyle = f.line;
+      c.globalAlpha = 0.55;
+      c.fillRect(px, py, s + 0.6, s + 0.6);
+      c.globalAlpha = 1;
     }
+    const n = info.floor === 'tatami' ? 8 : info.floor === 'wood' ? 4 : 1;
+    const grain = [];
+    for (let j = 1; j < n; j++) grain.push([px, py + (s * j) / n, px + s, py + (s * j) / n]);
     line(grain, f.line, Math.max(1, s * 0.022));
     line([[px, py, px + s, py], [px, py, px, py + s]], PAPER, Math.max(1.5, s * 0.045));
   }
@@ -219,6 +223,34 @@ export function drawRoom(c, view, room, from, to, k, info) {
     c.fill();
     c.restore();
   }
+  // the way each self has walked, printed on the floor in its own ink; the way it still has to go, as dots
+  c.save();
+  c.globalCompositeOperation = 'multiply';
+  c.lineCap = c.lineJoin = 'round';
+  const lane = (i) => (i - ((info.trails?.length || 1) - 1) / 2) * s * 0.13;
+  (info.trails || []).forEach((cells, i) => {
+    const q = lane(i);
+    c.strokeStyle = info.inks ? info.inks[i] : info.people[i].color;
+    c.lineWidth = s * 0.3;
+    c.beginPath();
+    c.moveTo(X(cells[0]) + s / 2 + q, Y(cells[0]) + s / 2 + q);
+    for (const p of cells) c.lineTo(X(p) + s / 2 + q, Y(p) + s / 2 + q);
+    if (k < 1) c.lineTo(mix(X(from.people[i]), X(to.people[i])) + s / 2 + q, mix(Y(from.people[i]), Y(to.people[i])) + s / 2 + q);
+    c.stroke();
+  });
+  (info.ahead || []).forEach(({ way }, i) => {
+    const q = lane(i);
+    c.fillStyle = info.people[i].color;
+    for (let t = 1; t < way.length; t++) {
+      if (way[t] === way[t - 1]) continue;
+      for (const u of [0.33, 0.66, 1]) {
+        c.beginPath();
+        c.arc(X(way[t - 1]) + (X(way[t]) - X(way[t - 1])) * u + s / 2 + q, Y(way[t - 1]) + (Y(way[t]) - Y(way[t - 1])) * u + s / 2 + q, s * (u === 1 ? 0.12 : 0.055), 0, 7);
+        c.fill();
+      }
+    }
+  });
+  c.restore();
   // everything that stands, from the back to the front
   const list = [];
   const covered = new Set();
@@ -228,14 +260,15 @@ export function drawRoom(c, view, room, from, to, k, info) {
     const y = Y(d);
     if (!covered.has(d)) list.push({ z: y + s * 0.4, f: () => drawDust(c, X(d) + s / 2, y + s * 0.52, s, info.time * 2 + d) });
     else {
+      const at = covered.has(d + w) ? 0.24 : 0.8; // clear of the 「2人」 in the middle of a tall chest
       list.push({
-        z: y + s * 1.02,
+        z: 1e6 + y, // over every chest, however tall: dust nobody can see is dust nobody can sweep
         f: () => {
           c.fillStyle = PAPER;
           c.beginPath();
-          c.arc(X(d) + s * 0.2, y + s * 0.9, s * 0.17, 0, 7);
+          c.arc(X(d) + s * 0.24, y + s * at, s * 0.2, 0, 7);
           c.fill();
-          drawDust(c, X(d) + s * 0.2, y + s * 0.9, s * 0.48, info.time * 3 + d);
+          drawDust(c, X(d) + s * 0.24, y + s * at, s * 0.56, info.time * 3 + d);
         },
       });
     }
@@ -289,25 +322,26 @@ export function drawRoom(c, view, room, from, to, k, info) {
       c.lineTo(x + s * 0.13, y - s * 1.19);
       c.fill();
     }
-    const t = { L: [-1, 0], R: [1, 0], U: [0, -1], D: [0, 1] }[who.next];
-    if (t && k >= 1) {
-      c.save();
-      c.translate(x + t[0] * s * 0.58, y - s * 0.45 + t[1] * s * 0.62);
-      c.rotate(Math.atan2(t[1], t[0]));
-      c.fillStyle = who.color;
-      c.strokeStyle = BLACK;
-      c.lineWidth = s * 0.05;
-      c.lineJoin = 'round';
-      c.beginPath();
-      c.moveTo(s * 0.16, 0);
-      c.lineTo(-s * 0.09, -s * 0.16);
-      c.lineTo(-s * 0.09, s * 0.16);
-      c.closePath();
-      c.fill();
-      c.stroke();
-      c.restore();
-    }
   }
+  // when an earlier self will lean on something heavy: a round stamp of its ink on that edge, with the steps until then
+  (info.ahead || []).forEach(({ push }, i) => {
+    if (!push || k < 1) return;
+    const x = (X(push.from) + X(push.cell)) / 2 + s / 2;
+    const y = (Y(push.from) + Y(push.cell)) / 2 + s / 2;
+    const r = Math.max(12, s * 0.23);
+    c.fillStyle = info.people[i].color;
+    c.strokeStyle = BLACK;
+    c.lineWidth = Math.max(2, s * 0.05);
+    c.beginPath();
+    c.arc(x, y, r, 0, 7);
+    c.fill();
+    c.stroke();
+    c.fillStyle = BLACK;
+    c.font = `900 ${r * (push.in ? 1.35 : 0.85)}px ${FONT}`;
+    c.textAlign = 'center';
+    c.textBaseline = 'alphabetic';
+    c.fillText(push.in || 'いま', x, y + r * (push.in ? 0.48 : 0.3));
+  });
   // puffs where dust went
   for (const p of info.puffs) {
     const u = (info.time - p.t) / 0.45;
@@ -423,7 +457,7 @@ export function drawRest(c, W, H, n, time, night, all) {
 }
 
 /** The picture to send, after the poster: everyone who did it, all of them me, printed side by side; the clean room above. */
-export function drawPhoto(c, W, H, room, state, { floor, used, name, words }) {
+export function drawPhoto(c, W, H, room, state, { floor, used, name, words, trails }) {
   c.fillStyle = PAPER;
   c.fillRect(0, 0, W, H);
   // the room
@@ -434,7 +468,7 @@ export function drawPhoto(c, W, H, room, state, { floor, used, name, words }) {
   c.beginPath();
   c.rect(x0, y0, w, h);
   c.clip();
-  drawRoom(c, { s, ox: x0 - s * 0.62, oy: y0 - s * 0.32, W }, room, state, state, 1, { floor, time: 0, doorOpen: new Map(), strained: [], bumped: [], people: [], puffs: [], says: [] });
+  drawRoom(c, { s, ox: x0 - s * 0.62, oy: y0 - s * 0.32, W }, room, state, state, 1, { floor, time: 0, doorOpen: new Map(), strained: [], bumped: [], people: [], puffs: [], says: [], trails, inks: COLORS });
   c.restore();
   // its name and the count, in letters printed out of register
   c.globalCompositeOperation = 'multiply';

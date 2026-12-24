@@ -29,7 +29,7 @@ button:disabled { cursor: default; }
 .btn { min-height: 50px; padding: 8px 16px; border-radius: 2px; background: var(--card); box-shadow: inset 0 0 0 2.5px var(--ink); font-family: var(--kaku); font-size: 17px; font-weight: 900; line-height: 1.25; }
 /* 版のずれ: 藍は左、桃は上、黄は右下 */
 .btn.main, #title .poster-btn.main { background: var(--ink); color: var(--paper); box-shadow: -4px 3px 0 var(--c), 3px -3px 0 var(--m), 5px 5px 0 var(--y); font-size: 20px; }
-.btn:active:not(:disabled), .pad button:active { transform: scale(0.96); }
+.btn:active:not(:disabled) { transform: scale(0.96); }
 .btn:disabled { background: none; box-shadow: inset 0 0 0 2px #b9ad92; color: #756b57; }
 
 /* ---- はじめの画面（形は title.css） ---- */
@@ -49,8 +49,9 @@ button:disabled { cursor: default; }
 .bar { flex: none; display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 4px 8px; }
 .bar strong { font-family: var(--kaku); font-size: 24px; font-weight: 900; }
 .bar-r { margin-left: auto; font-family: var(--kaku); font-weight: 900; font-size: 20px; }
+@media (max-width: 420px) { .bar strong { font-size: 21px; white-space: nowrap; } .bar-r { font-size: 17px; white-space: nowrap; } }
 .icon { width: 44px; height: 44px; }
-.icon svg, .pad svg { display: block; width: 26px; height: 26px; margin: auto; fill: none; stroke: currentColor; stroke-width: 3.4; }
+.icon svg { display: block; width: 26px; height: 26px; margin: auto; fill: none; stroke: currentColor; stroke-width: 3.4; }
 #sound[aria-pressed='true'] .off, #sound[aria-pressed='false'] .on { display: none; }
 
 /* ---- 部屋えらび: おわった部屋は、何人で刷ったか ---- */
@@ -76,26 +77,17 @@ button:disabled { cursor: default; }
 .row i.gone { background: var(--k); }
 .row.empty b { color: #756b57; }
 .row.empty i { background: none; box-shadow: inset 0 0 0 1.5px #cfc3a6; }
-.msg { margin: 8px 0; min-height: 3em; display: flex; align-items: center; font-size: 16px; line-height: 1.5; }
+.msg { margin: 8px 0; height: 72px; display: flex; align-items: center; font-size: 16px; line-height: 1.5; }
 .msg.big { flex-wrap: wrap; column-gap: 12px; font-size: 16px; }
 .msg.big strong { font: 900 42px/1.15 var(--kaku); text-shadow: -3px 2px 0 var(--c), 2px -2px 0 var(--m), 4px 4px 0 var(--y); }
-.ctrl { display: flex; gap: 14px; align-items: stretch; height: 178px; }
-.pad { flex: none; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 58px); grid-template-areas: '. u .' 'l w r' '. d .'; gap: 4px; }
-.pad button { border-radius: 2px; background: var(--ink); color: var(--paper); }
-.pad .u { grid-area: u; }
-.pad .l { grid-area: l; }
-.pad .r { grid-area: r; }
-.pad .d { grid-area: d; }
-.pad .w { grid-area: w; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 2.5px var(--ink); font: 900 16px/1 var(--kaku); }
-.acts { flex: 1; min-width: 0; display: grid; gap: 6px; }
-.acts .btn { padding: 4px 8px; font-size: 16px; }
-.choice { flex-direction: column; gap: 10px; padding: 4px 6px 0 5px; }
-.choice .btn { flex: 1 1 0; }
+.ctrl { display: flex; gap: 8px; align-items: stretch; height: 62px; }
+.ctrl .btn { white-space: pre-line; flex: 1 1 0; min-width: 0; padding: 4px 6px; font-size: 16px; }
+.ctrl #next { flex-grow: 1.5; }
+.btn.ink:not(:disabled) { background: var(--ink); color: var(--paper); box-shadow: none; }
+.choice .btn.main { flex-grow: 1.9; margin-left: 4px; font-size: 18px; }
 @media (max-height: 700px) and (orientation: portrait) {
-  .ctrl { height: 154px; }
-  .choice { gap: 6px; }
-  .choice .btn { min-height: 44px; padding-block: 2px; } /* 3つ並んでも、低い画面で下が切れない */
-  .msg { margin: 5px 0; font-size: 15px; line-height: 1.4; }
+  .ctrl { height: 52px; }
+  .msg { margin: 5px 0; height: 63px; font-size: 15px; line-height: 1.4; }
   .msg.big strong { font-size: 32px; }
   .row b, .row i { height: 20px; line-height: 20px; font-size: 13px; }
 }
@@ -103,12 +95,10 @@ button:disabled { cursor: default; }
   #app[data-screen='play'] #play { display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(290px, 36%); }
   .bar { grid-column: 1 / -1; }
   .side { display: flex; flex-direction: column; justify-content: center; padding-right: 16px; }
-  .msg { min-height: 4.5em; }
-  .ctrl { height: auto; flex-direction: column; align-items: stretch; }
-  .pad { grid-template-rows: repeat(3, 50px); justify-content: center; }
-  .acts { flex: none; grid-template-columns: 1fr 1fr; }
-  .acts #next { grid-column: 1 / -1; }
-  .choice .btn { flex: none; min-height: 60px; }
+  .msg { height: auto; min-height: 4.5em; }
+  .ctrl { height: auto; flex-wrap: wrap; }
+  .ctrl .btn { min-height: 56px; }
+  .ctrl #next, .choice .btn.main { flex: 1 0 100%; margin: 0 0 4px; order: -1; }
 }
 @media (min-aspect-ratio: 1/1) and (max-height: 460px) {
   .side { justify-content: flex-start; }
@@ -116,12 +106,7 @@ button:disabled { cursor: default; }
   .row b, .row i { height: 18px; line-height: 18px; font-size: 13px; }
   .msg { min-height: 0; margin: 4px 0; font-size: 14px; line-height: 1.35; }
   .msg.big strong { font-size: 28px; }
-  .ctrl { flex-direction: row; gap: 10px; }
-  .pad { grid-template-rows: repeat(3, 44px); grid-template-columns: repeat(3, 46px); }
-  .acts { flex: 1; grid-template-columns: 1fr; }
-  .acts .btn { min-height: 0; font-size: 14px; }
-  .choice { flex-direction: column; }
-  .choice .btn { min-height: 46px; }
+  .ctrl .btn { min-height: 46px; font-size: 14px; }
 }
 
 /* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */

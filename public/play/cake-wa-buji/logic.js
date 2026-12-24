@@ -7,6 +7,8 @@ export const TOP = 150; // いちばん速い歩き
 const STEP = 1 / 120;
 /** ぶつかった力が、腕と箱に伝わりきるまでの時間。人も自分も、ぶつかれば すこし たわむ */
 const GIVE = 0.18;
+/** 足が、行きたい速さへ 寄っていく時間 */
+export const FOOT = 0.24;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 export function lottery(seed) {
@@ -34,6 +36,9 @@ export const CAKES = {
   tall: { name: '3段のケーキ', grip: 0.8, parts: () => [{ k: 'cream', r: 7.6, h: 4.4, mu: 0.33 }, { k: 'cream', r: 5.5, h: 4, mu: 0.31, on: 0 }, { k: 'cream', r: 3.5, h: 3.6, mu: 0.31, on: 1 }, ...ring(6, 6.5, berry(0), Math.PI / 6), santa(0, 0, 2)] },
 };
 const bake = (id) => CAKES[id].parts().map((p) => ({ x: 0, y: 0, on: -1, ...p, vx: 0, vy: 0, ax: 0, ay: 0, fx: 0, fy: 0, x0: p.x ?? 0, y0: p.y ?? 0, home: p.on ?? -1, fell: false, flat: false, tipped: null, roll: 0, trail: [], dents: null }));
+
+/** 箱の中の どれかが すべりだす、急な力（cm/s²） */
+export const slips = (id) => Math.min(...bake(id).map((p) => p.muRoll ?? p.mu)) * CAKES[id].grip * G;
 
 /* ---- 帰り道 ---- 5晩。y は、店を出てからの道のり */
 export const NIGHTS = [
@@ -121,7 +126,7 @@ function one(g, want, dt) {
   const s = Math.hypot(wx, wy);
   if (s > TOP) { wx *= TOP / s; wy *= TOP / s; }
   // 足は、行きたい速さへ 0.24秒で寄っていく。こおった所では、なかなか変わらない
-  const k = dt / (g.onIce ? 1.5 : 0.24);
+  const k = dt / (g.onIce ? 1.5 : FOOT);
   g.vx += (wx - g.vx) * k;
   g.vy += (wy - g.vy) * k;
   const dv = Math.hypot(wx - g.vx, wy - g.vy);

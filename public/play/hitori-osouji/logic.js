@@ -133,3 +133,44 @@ export function run(room, takes, ticks) {
   }
   return { states, events, cleanAt: states.findIndex((x) => x.dust.size === 0) };
 }
+
+/**
+ * What the takes that are already printed will do next, as far as it matters to the one walking now:
+ * for every self the way that is left, and when it will next lean on a piece of furniture (`cell` from `from`).
+ */
+export function ahead(room, sim, takes, shown) {
+  return takes.map((take, i) => {
+    const way = sim.states.slice(shown).map((s) => s.people[i]);
+    let push = null;
+    for (let t = shown; t < sim.events.length && !push; t++) {
+      const [dx, dy] = DIRS[take[t]] || DIRS.W;
+      if (!dx && !dy) continue;
+      const from = sim.states[t].people[i];
+      const cell = from + dy * room.w + dx;
+      const k = sim.states[t].pieces.findIndex((p, q) => room.pieces[q].off.some((o) => p + o === cell));
+      if (k >= 0 && room.pieces[k].weight > 1) push = { in: t - shown, from, cell };
+    }
+    return { way, push };
+  });
+}
+
+/** The shortest walk over the floor that is free right now: the steps to `to`, or null. */
+export function walkTo(room, s, from, to) {
+  const open = openDoors(room, s);
+  const blocked = new Set();
+  s.pieces.forEach((p, k) => room.pieces[k].off.forEach((o) => blocked.add(p + o)));
+  const free = (c) => !room.wall[c] && !blocked.has(c) && (!room.doorAt.has(c) || open.has(c));
+  const seen = new Map([[from, '']]);
+  const todo = [from];
+  while (todo.length) {
+    const c = todo.shift();
+    if (c === to) return seen.get(c);
+    for (const a of 'URDL') {
+      const n = c + DIRS[a][0] + DIRS[a][1] * room.w;
+      if (seen.has(n) || !free(n)) continue;
+      seen.set(n, seen.get(c) + a);
+      todo.push(n);
+    }
+  }
+  return null;
+}

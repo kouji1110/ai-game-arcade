@@ -181,13 +181,6 @@ button {
 #say:empty {
   display: none;
 }
-#spot {
-  position: absolute;
-  width: 56px;
-  height: 56px;
-  margin: -28px 0 0 -28px;
-  pointer-events: none;
-}
 #lift {
   position: absolute;
   z-index: 3;
@@ -255,6 +248,7 @@ button {
 }
 #endScore span {
   display: block;
+  white-space: pre-line;
   font-size: 13px;
 }
 #endLine {

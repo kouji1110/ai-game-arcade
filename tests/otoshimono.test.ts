@@ -40,8 +40,8 @@ describe('落とし物', () => {
     expect(lyingToday(pocket, now + 40 * 86_400_000)).toBeUndefined();
   });
   it('a wrong house knows more each time, but asking twice at one door teaches nothing', () => {
-    const owner = houseOf('game:yomawari');
-    let pocket: Pocket = { ...empty, have: 'hyoshigi' };
+    const owner = houseOf('art:hodoite-amu');
+    let pocket: Pocket = { ...empty, have: 'keito' };
     const ask = (ref: string) => {
       const a = handOver(pocket, { ref }, owner, at('2026-12-24T19:00:00'))!;
       expect(a.right).toBe(false);
@@ -50,7 +50,7 @@ describe('落とし物', () => {
     };
     expect(ask('game:otsuri')).toContain(owner.district);
     expect(ask('game:otsuri')).not.toContain(owner.spot);
-    expect(ask('game:sekigae')).toContain('遊べる家');
+    expect(ask('game:sekigae')).toContain('見るものがある家');
     expect(ask('game:daiya')).toContain(owner.spot);
     expect(pocket.said).toContain(owner.spot);
     expect(parsePocket(JSON.stringify(pocket))).toEqual(pocket);
@@ -64,6 +64,14 @@ describe('落とし物', () => {
     expect(row).toMatchObject({ about: 'lost', told: 'lost:nasu', ref: 'story:tantou-fujiwara' });
     expect(lostRow(kept, at('2026-12-26T09:00:00'), [row.told!])).toBeUndefined();
     expect(lostRow(JSON.stringify({ have: 'keito' }), 0, [])).toMatchObject({ item: 'keito', line: '毛糸の玉の持ち主を、さがしています' });
+  });
+  it('where the first house one thinks of is the wrong one, that house says why', () => {
+    const first = { teruteru: 'game:kousui-kakuritsu', poi: 'game:poi-ichimai', mokuhen: 'game:mae-neko-yoko-sakana', hyoshigi: 'game:yomawari' };
+    for (const [id, ref] of Object.entries(first)) {
+      const item = LOST.find((l) => l.id === id)!;
+      expect(item.owner).not.toBe(ref);
+      expect(item.near?.[ref], id).toBeDefined();
+    }
   });
   it('survives rubbish', () => {
     for (const raw of [null, '', '{', '[]', '3', 'null', '{"have":"x","tried":3,"done":{"y":1}}']) expect(parsePocket(raw)).toEqual(empty);

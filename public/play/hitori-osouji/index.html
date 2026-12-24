@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="title.css" />
     <script src="phrase.js" defer></script>
+    <script src="hand.js"></script>
   </head>
   <body>
     <div id="app" data-screen="title">
@@ -57,18 +58,9 @@
           <div class="sheet" id="sheet" aria-hidden="true"></div>
           <p class="msg" id="msg" role="status" aria-live="polite"></p>
           <div class="ctrl" id="ctrl">
-            <div class="pad">
-              <button data-a="U" aria-label="上へ" class="u"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 11l6-6 6 6" /></svg></button>
-              <button data-a="L" aria-label="左へ" class="l"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></svg></button>
-              <button data-a="W" aria-label="1歩ぶん待つ" class="w">待つ</button>
-              <button data-a="R" aria-label="右へ" class="r"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
-              <button data-a="D" aria-label="下へ" class="d"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6" /></svg></button>
-            </div>
-            <div class="acts">
-              <button class="btn" id="undo">1歩もどす</button>
-              <button class="btn" id="again">やり直す</button>
-              <button class="btn" id="next">次の自分へ</button>
-            </div>
+            <button class="btn" id="wait">待つ</button>
+            <button class="btn" id="undo">1歩もどす</button>
+            <button class="btn ink" id="next">次の自分へ</button>
           </div>
           <div class="ctrl choice" id="choice" hidden></div>
         </div>
