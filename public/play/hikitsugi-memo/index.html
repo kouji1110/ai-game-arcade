@@ -1763,12 +1763,13 @@
         document.getElementById('wakeNowBtn').textContent = ready ? '起きる' : 'すぐ起きる';
         document.getElementById('sleepLead').textContent = ready
           ? '返事が、ぜんぶ届いています。'
-          : hhmm(run.wakeAt) + 'まで待って起きると（' + untilText(ms) + '）、オーナーや読者の返事も届いています。画面は閉じてもかまいません。';
+          : (run.wakeAt > run.shiftBase ? hhmm(run.wakeAt) + 'まで待って起きると（' + untilText(ms) + '）、オーナー' : '本当に待って起きると（' + untilText(ms) + '）、オーナー') + 'や読者の返事も届いています。画面は閉じてもかまいません。';
       }
       function wake(waited) {
         clearInterval(sleepTimer);
         run.waited.push(!!waited);
-        run.shiftBase = waited ? slotStart(Date.now()) : run.wakeAt;
+        // すぐ起きても、ゲームの中では3時間がすぎている
+        run.shiftBase = Math.max(waited ? slotStart(Date.now()) : run.wakeAt, run.shiftBase + 3 * HOUR);
         run.shift++;
         run.diary[run.shift - 1] = [];
         const before = run.missed.length;
