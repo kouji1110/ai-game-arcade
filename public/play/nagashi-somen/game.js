@@ -1,5 +1,5 @@
 // 流しそうめん: 画面の動きと保存。問題づくりと流れの計算は logic.js。
-import { DAILY_LEVELS, SETTINGS, bowls, dailyBase, dailyPuzzle, endlessPuzzle, firstPuzzle, flow, hash32, isSolved, split } from './logic.js';
+import { DAILY_LEVELS, SETTINGS, bowls, dailyBase, dailyPuzzle, endlessPuzzle, firstPuzzle, flow, hash32, isSolved, minMoves, split } from './logic.js';
 import { fall, picture, thread, threads } from './noodles.js';
 import * as snd from './sound.js';
 
@@ -60,11 +60,11 @@ function currentStreak() {
   return n;
 }
 const streakLine = (n) => (n >= 2 ? n + '日続けています' : '今日が1日目。あしたも来ると2日続きます');
-// { date, done: [{ t: 秒, m: 手数 }], finished }
+// { date, done: [{ t: 秒, m: 手数, least: 最少の手か }], finished }
 function loadDaily(ymd) {
   const o = readJson(SLUG + ':daily');
   if (o && o.date === ymd && Array.isArray(o.done)) {
-    const done = o.done.filter((r) => r && typeof r === 'object').slice(0, 3).map((r) => ({ t: r.t | 0, m: r.m | 0 }));
+    const done = o.done.filter((r) => r && typeof r === 'object').slice(0, 3).map((r) => ({ t: r.t | 0, m: r.m | 0, least: !!r.least }));
     return { date: ymd, done, finished: done.length >= 3 };
   }
   return { date: ymd, done: [], finished: false };
@@ -223,7 +223,7 @@ function startEndless() {
 }
 function startPuzzle(p) {
   clearTimeout(doneTimer);
-  cur = { p, settings: p.start.slice(), hist: [], moves: 0, elapsed: 0, solved: false, sel: -1 };
+  cur = { p, settings: p.start.slice(), hist: [], moves: 0, elapsed: 0, solved: false, sel: -1, least: minMoves(p).presses };
   $('timeBox').textContent = '0:00';
   renderBar();
   closeSheet();
@@ -446,6 +446,10 @@ function update(quiet) {
   const st = $('status');
   st.classList.toggle('done', wrong === 0);
   $('statusText').textContent = wrong === 0 ? 'そろいました' : 'あと' + wrong + '椀';
+  // 押した回数は、いまの形までの回数。もどすと1回ぶん、最初からなら0にもどる
+  $('count').hidden = game.mode === 'first' || cur.solved;
+  $('count').innerHTML = '<b>' + cur.moves + '</b>回／最少 ' + cur.least + '回';
+  $('count').classList.toggle('over', cur.moves > cur.least);
   $('btnUndo').classList.toggle('off', !cur.hist.length || cur.solved);
   $('btnReset').classList.toggle('off', cur.solved || cur.settings.every((s, i) => s === p.start[i]));
   renderInfo(f);
@@ -517,7 +521,7 @@ const HAND = '<rect x="-5.4" y="0" width="10.8" height="27" rx="5.4"/><rect x="-
 // ---------- 操作 ----------
 function tapJunction(k) {
   if (!cur || cur.solved) return;
-  cur.hist.push(cur.settings.slice());
+  cur.hist.push({ s: cur.settings.slice(), m: cur.moves });
   if (cur.hist.length > 300) cur.hist.shift();
   cur.settings[k] = (cur.settings[k] + 1) % 3;
   cur.moves++;
@@ -527,13 +531,16 @@ function tapJunction(k) {
 }
 function undo() {
   if (!cur || cur.solved || !cur.hist.length) return;
-  cur.settings = cur.hist.pop();
+  const back = cur.hist.pop();
+  cur.settings = back.s;
+  cur.moves = back.m;
   update(true);
 }
 function resetAll() {
   if (!cur || cur.solved || cur.settings.every((s, i) => s === cur.p.start[i])) return;
-  cur.hist.push(cur.settings.slice());
+  cur.hist.push({ s: cur.settings.slice(), m: cur.moves });
   cur.settings = cur.p.start.slice();
+  cur.moves = 0;
   update(true);
 }
 function moveFocus(d) {
@@ -551,9 +558,11 @@ function solve() {
   cur.solved = true;
   board.classList.add('solved');
   const t = Math.round(cur.elapsed / 1000);
-  const result = { t, m: cur.moves };
+  const result = { t, m: cur.moves, least: cur.moves <= cur.least };
   const g = game;
-  if (g.mode === 'daily') {
+  if (cur.again) {
+    // もう一度といた問題は、記録に数えない
+  } else if (g.mode === 'daily') {
     g.results.push(result);
     if (!g.replay) {
       const fin = g.results.length >= 3;
@@ -563,21 +572,28 @@ function solve() {
     }
   } else if (g.mode === 'endless') {
     g.cleared++;
+    if (result.least) g.least = (g.least || 0) + 1;
     if (g.level > loadBest()) upLvChosen = false;
     saveBest(g.level);
     publishRecord();
     g.time = (g.time || 0) + t;
-    postResult('流しそうめん ' + (g.keep ? 'Lv.' + g.level + 'のまま' : 'どんどん遊ぶ Lv.' + g.level + 'まで') + '\n' + g.cleared + '問、ぴったり分けました', picture('Lv.' + g.level, [g.cleared + '問 ぴったり', fmtClock(g.time)]));
+    postResult('流しそうめん ' + (g.keep ? 'Lv.' + g.level + 'のまま' : 'どんどん遊ぶ Lv.' + g.level + 'まで') + '\n' + g.cleared + '問、ぴったり分けました' + (g.least ? '（最少の手で' + g.least + '問）' : ''), picture('Lv.' + g.level, [g.cleared + '問 ぴったり', fmtClock(g.time)]));
   }
   update(true);
   snd.chime();
   doneTimer = setTimeout(() => showSolved(result), g.mode === 'first' ? 1900 : 1100);
+}
+/** 同じ問題を、こんどは最少の手で。 */
+function again() {
+  startPuzzle(cur.p);
+  cur.again = true;
 }
 function next() {
   const g = game;
   closeSheet();
   if (g.mode === 'first') return g.then();
   if (g.mode === 'daily') {
+    if (g.results.length >= 3) return dailyDone();
     g.idx++;
     return startPuzzle(dailyPuzzle(g.date, g.idx));
   }
@@ -632,13 +648,14 @@ function dismiss() {
   closeSheet();
   f();
 }
-const statLine = (r) => '<p><span class="num">' + fmtClock(r.t) + '</span>' + r.m + '回タップ</p>';
+const statLine = (r) => '<p><span class="num">' + fmtClock(r.t) + '</span>' + (r.least ? '<b class="least">最少の' + r.m + '回</b>' : r.m + '回（最少は' + cur.least + '回）') + '</p>';
 function showSolved(result) {
   const g = game;
   const go = (label, more) => '<div class="btns"><button class="btn primary" data-act="next">' + label + '</button>' + (more || '') + '</div>';
-  const stop = '<button class="btn plain" data-act="title">やめる</button>';
+  const retry = result.least ? '' : '<button class="btn plain" data-act="again">' + cur.least + '回でとく</button>';
+  const stop = retry || '<button class="btn plain" data-act="title">やめる</button>';
   const put = (title, body, buttons) => {
-    show('<h2 id="sheetTitle">' + title + '</h2>' + body + buttons, { next, title: goTitle }, { clear: true });
+    show('<h2 id="sheetTitle">' + title + '</h2>' + body + buttons, { next, again, title: goTitle }, { clear: true });
     // そろったお椀が紙にかくれるぶんだけ、盤を上へ
     const over = board.getBoundingClientRect().bottom - card.getBoundingClientRect().top + 6;
     if (over > 0 && innerHeight > 460) board.style.transform = 'translateY(' + -Math.ceil(over) + 'px)';
@@ -648,8 +665,8 @@ function showSolved(result) {
     return put('そろいました', '<p>どのお椀も「ほしい」本数なら完成。</p>', go(to));
   }
   if (g.mode === 'daily') {
-    if (g.results.length >= 3) return dailyDone();
-    return put('そろいました', statLine(result), go('次の問題へ（Lv.' + DAILY_LEVELS[g.results.length] + '）'));
+    if (g.results.length >= 3) return retry ? put('そろいました', statLine(result), go('3問の結果へ', retry)) : dailyDone();
+    return put('そろいました', statLine(result), go('次の問題へ', retry));
   }
   if (g.keep) return put(g.cleared + '問目 そろいました', statLine(result), go('次の問題へ', stop));
   put('レベル' + g.level + ' そろいました', statLine(result) + (g.level > g.prevBest ? '<p>さいこう記録です</p>' : ''), go('レベル' + (g.level + 1) + 'へ', stop));
@@ -664,13 +681,13 @@ function dailyDone() {
   const streak = currentStreak();
   const md = parseInt(g.date.slice(5, 7), 10) + '/' + parseInt(g.date.slice(8, 10), 10);
   postResult(
-    '流しそうめん ' + md + ' 今日の問題\n3問そろいました・' + fmtClock(sum(rec, 't')) + '・' + sum(rec, 'm') + '回タップ' + (streak >= 2 ? '\n' + streak + '日続けています' : ''),
-    picture(fmtClock(sum(rec, 't')), ['3問 ぴったり', sum(rec, 'm') + '回タップ']),
+    '流しそうめん ' + md + ' 今日の問題\n3問そろいました・' + fmtClock(sum(rec, 't')) + '・' + sum(rec, 'm') + '回' + (rec.filter((r) => r.least).length ? '（最少の手で' + rec.filter((r) => r.least).length + '問）' : '') + (streak >= 2 ? '\n' + streak + '日続けています' : ''),
+    picture(fmtClock(sum(rec, 't')), ['3問 ぴったり', sum(rec, 'm') + '回']),
   );
   const total = fmtClock(sum(shown, 't'));
   show(
     '<canvas aria-hidden="true"></canvas><p class="sr">合計 ' + total + '</p><div class="big-bowl"><h2 id="sheetTitle">今日の3問 ぴったり</h2>' +
-      '<div class="each">' + shown.map((r, i) => '<span>Lv.' + DAILY_LEVELS[i] + '<b>' + fmtClock(r.t) + '</b>' + r.m + '回</span>').join('') + '</div>' +
+      '<div class="each">' + shown.map((r, i) => '<span>Lv.' + DAILY_LEVELS[i] + '<b>' + fmtClock(r.t) + '</b>' + (r.least ? '最少の' : '') + r.m + '回</span>').join('') + '</div>' +
       '<p>' + (g.replay ? '記録は最初の1回のまま' : streakLine(streak).replace('。', '<br />')) + '</p></div>' +
       '<div class="btns row"><button class="btn plain" data-act="title">タイトルへ</button><button class="btn primary" data-act="endless">どんどん遊ぶ</button></div>',
     { endless: startEndless, title: goTitle },
@@ -712,7 +729,7 @@ function help(fromTitle) {
     '<h2 id="sheetTitle">遊び方</h2><div class="ways">' + ways() + '</div><ul class="words">' +
       '<li>丸い分かれ目を押すたびに、この3つがかわる。割りきれないときは、左が1本多い。</li>' +
       '<li>合わさると足し算。</li>' +
-      '<li>どのお椀も「ほしい」本数になれば完成。</li>' +
+      '<li>どのお椀も「ほしい」本数になれば完成。押す前に頭の中で流して、最少の回数をねらう。</li>' +
       '<li class="keys">キー：←→ 分かれ目をえらぶ、Space 切りかえ、Z もどす、R 最初から、M 音</li>' +
       '</ul><div class="btns"><button class="btn primary" data-act="ok">とじる</button>' +
       (fromTitle ? '<button class="btn plain" data-act="first">小さい問題でためす</button>' : '') + '</div>',

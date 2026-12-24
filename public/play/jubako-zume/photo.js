@@ -80,7 +80,7 @@ function jubakoScene() {
   // 役の名前を書いた札を、箱のふちに立てる
   LINES.map((l) => evalLine(l.map((i) => board[i]))).forEach((r, li) => {
     if (!r.total) return;
-    const name = r.pts ? r.name : '四色';
+    const name = r.name;
     const mid = g + (li % 4) * pitch + cell / 2;
     const [back, fg] = tagLook(r.total);
     ctx.font = `800 27px ${KAI}`;

@@ -21,7 +21,7 @@ function jubakoCounted(cards, res, num, suits) {
     case '順':
       return { cells: byNum, by: 'n', why: run };
     case 'そろわず':
-      return { cells: res.bonus ? all : [], by: 's', why: '' };
+      return { cells: [], by: 's', why: '' };
     case '二つぞろい×2':
       return { cells: same, by: 'n', why: `${num[n(same[0])]}と${num[n(same[2])]}が2枚ずつ` };
     default:
@@ -33,7 +33,7 @@ function jubakoSay(cards, res, num, suits) {
   const { why } = jubakoCounted(cards, res, num, suits);
   const out = [];
   if (res.pts) out.push(`${why}＝${res.name} ${res.pts}点`);
-  if (res.bonus) out.push(res.pts ? '4枚とも色ちがいで +15点' : '4枚とも色ちがい＝四色 15点');
+  if (res.bonus) out.push('4枚とも色ちがいで +10点');
   return out.length ? out : ['そろわず 0点'];
 }
 
@@ -266,12 +266,12 @@ function drawJubakoTaught() {
   const total = Math.round(scoreShown);
   if (tall) {
     kai(`8つの列で${total}点`, W / 2, TRAY_Y + 42, 28, C.ink, 'center');
-    txt('からの箱から始めて、110点ならまずまず', W / 2, TRAY_Y + 70, 16, C.ink, 'center', 'bold');
+    txt('からの箱から始めて、130点ならまずまず', W / 2, TRAY_Y + 70, 16, C.ink, 'center', 'bold');
     btn('firstdone', 40, Math.min(TRAY_Y + 92, H - 78), 340, 60, label, { primary: true, size: 20 });
     return;
   }
   kai(`8つの列で${total}点`, 200, 832, 32, C.ink, 'center');
-  txt('からの箱から始めて、110点ならまずまず', 200, 868, 18, C.ink, 'center', 'bold');
+  txt('からの箱から始めて、130点ならまずまず', 200, 868, 18, C.ink, 'center', 'bold');
   btn('firstdone', 384, 800, 296, 76, label, { primary: true, size: 24 });
 }
 function jubakoFirstDone() {

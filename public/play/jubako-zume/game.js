@@ -90,13 +90,15 @@ const SUITS = [
   { kanji: '緑' },
 ];
 const NUM = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+// 色は4つしかなく、1つの列に同じ色を入れるだけなら考えなくてもできるので、安い。
+// 前は同じ色が60点で、横の列にも四色の15点がつき、色で分けるだけの人（まん中245点）が、よく考える人（235点）に勝っていた
 const HANDS = [
   { name: '四つぞろい', pts: 160, desc: '同じ数が4つ' },
   { name: '彩りの順', pts: 150, desc: '同じ色で4つ連続' },
-  { name: '同じ色', pts: 60, desc: '4つとも同じ色' },
-  { name: '順', pts: 50, desc: '4つ連続の数（並びは自由）' },
-  { name: '三つぞろい', pts: 35, desc: '同じ数が3つ' },
-  { name: '二つぞろい×2', pts: 25, desc: '同じ数のペアが2組' },
+  { name: '順', pts: 60, desc: '4つ連続の数（並びは自由）' },
+  { name: '三つぞろい', pts: 50, desc: '同じ数が3つ' },
+  { name: '二つぞろい×2', pts: 35, desc: '同じ数のペアが2組' },
+  { name: '同じ色', pts: 20, desc: '4つとも同じ色' },
   { name: 'ひと組', pts: 10, desc: '同じ数のペアが1組' },
 ];
 function evalLine(c) {
@@ -111,20 +113,21 @@ function evalLine(c) {
   let pts = 0;
   if (m[0] === 4) [name, pts] = ['四つぞろい', 160];
   else if (straight && flush) [name, pts] = ['彩りの順', 150];
-  else if (flush) [name, pts] = ['同じ色', 60];
-  else if (straight) [name, pts] = ['順', 50];
-  else if (m[0] === 3) [name, pts] = ['三つぞろい', 35];
-  else if (m[0] === 2 && m[1] === 2) [name, pts] = ['二つぞろい×2', 25];
+  else if (flush) [name, pts] = ['同じ色', 20];
+  else if (straight) [name, pts] = ['順', 60];
+  else if (m[0] === 3) [name, pts] = ['三つぞろい', 50];
+  else if (m[0] === 2 && m[1] === 2) [name, pts] = ['二つぞろい×2', 35];
   else if (m[0] === 2) [name, pts] = ['ひと組', 10];
-  return { name, pts, bonus: four ? 15 : 0, total: pts + (four ? 15 : 0) };
+  const bonus = four && pts ? 10 : 0; // 四色は、数で役ができた列にだけ
+  return { name, pts, bonus, total: pts + bonus };
 }
 const LINES = [];
 for (let i = 0; i < 4; i++) LINES.push([0, 1, 2, 3].map((c) => i * 4 + c)); // rows 0-3
 for (let i = 0; i < 4; i++) LINES.push([0, 1, 2, 3].map((r) => r * 4 + i)); // cols 4-7
 const RANKS = [
   { min: 0, name: 'ふだんのお弁当' },
-  { min: 110, name: 'まずまずのおせち' },
-  { min: 170, name: 'なかなかのおせち' },
+  { min: 130, name: 'まずまずのおせち' },
+  { min: 190, name: 'なかなかのおせち' },
   { min: 250, name: '料亭のおせち' },
   { min: 330, name: '家宝の重箱' },
 ];
@@ -198,13 +201,6 @@ function currentStreak() {
   return streakOf(loadDays(), ymdStr(jstToday().ymd));
 }
 // 遊びに来られるよう、コピーする文の最後にゲームのページの URL を付ける（サイトの「いまの結果をコピー」と同じ形）
-function pageUrl() {
-  try {
-    return new URL('../../games/' + SLUG + '/', location.href).href;
-  } catch (e) {
-    return '';
-  }
-}
 function postResult(text) {
   const msg = { type: 'arcade:result', slug: SLUG, text };
   try {
@@ -227,10 +223,12 @@ function makeDeck(rand) {
 }
 
 // ---------- records ----------
-let best = parseInt(lsGet('jubako-zume:best') || '0', 10) || 0;
+// 2026-12-24 に点のつけ方を替えたので、前の「さいこう」とは別に数える
+let best = parseInt(lsGet('jubako-zume:best2') || '0', 10) || 0;
+const oldBest = parseInt(lsGet('jubako-zume:best') || '0', 10) || 0;
 function dailyBest(ymd) {
   try {
-    const o = JSON.parse(lsGet('jubako-zume:daily') || 'null');
+    const o = JSON.parse(lsGet('jubako-zume:daily2') || 'null');
     if (o && o.date === ymd) return o.best | 0;
   } catch (e) {}
   return 0;
@@ -616,45 +614,35 @@ function finishGame() {
   let newBest = total > prevBest;
   if (total > best) {
     best = total;
-    lsSet('jubako-zume:best', String(best));
+    lsSet('jubako-zume:best2', String(best));
   }
   if (mode === 'daily' && total > dayBest) {
-    lsSet('jubako-zume:daily', JSON.stringify({ date: dayInfo.ymd, best: total }));
+    lsSet('jubako-zume:daily2', JSON.stringify({ date: dayInfo.ymd, best: total }));
   }
   if (mode === 'daily') markDailyDone(dayInfo.ymd);
   publishRecord();
-  final = { total, newBest, rank: rankOf(total), shown: 0 };
+  const ai = jubakoAi(deck, LINES, evalLine);
+  final = { total, newBest, rank: rankOf(total), ai, mine: { board, lineRes } };
   if (mode === 'daily') postResult(dailyBody());
   state = 'over';
   resultAt = t;
   sfxFinal(final.rank);
 }
+/** できあがりの画面で、箱の中を AIの詰めかた・自分の詰めかた に入れかえる。 */
+function showAi(on) {
+  const { ai, mine } = final;
+  if (on && !ai.lineRes) ai.lineRes = LINES.map((l) => ({ res: evalLine(l.map((i) => ai.board[i])), t0: 0 }));
+  ai.lineRes?.forEach((lr) => (lr.t0 = t));
+  anims = {};
+  board = on ? ai.board : mine.board;
+  lineRes = on ? ai.lineRes : mine.lineRes;
+  scoreTarget = on ? ai.total : final.total;
+  sfxSwap();
+  jubakoTell(on ? `AIの重箱、${ai.total}点。` : `あなたの重箱、${final.total}点。`);
+}
 function dailyBody() {
-  return `重箱づめ ${dayInfo.m}/${dayInfo.day} 今日の重箱 ${final.total}点「${RANKS[final.rank].name}」` + (currentStreak() >= 2 ? `\n${currentStreak()}日続けています` : '');
+  return `重箱づめ ${dayInfo.m}/${dayInfo.day} 今日の重箱 ${final.total}点「${RANKS[final.rank].name}」\n同じ札でAIは${final.ai.total}点` + (currentStreak() >= 2 ? `\n${currentStreak()}日続けています` : '');
 }
-function copyResult() {
-  const text = dailyBody() + (pageUrl() ? '\n' + pageUrl() : '');
-  const ok = () => (toast = { text: 'コピーしました', until: t + 2 });
-  const ng = () => (toast = { text: tall ? 'コピー失敗' : 'コピーできませんでした', until: t + 2 });
-  try {
-    navigator.clipboard.writeText(text).then(ok, () => {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-        ok();
-      } catch (e) {
-        ng();
-      }
-    });
-  } catch (e) {
-    ng();
-  }
-}
-
 // ---------- input ----------
 function toLogical(e) {
   const rect = canvas.getBoundingClientRect();
@@ -692,8 +680,8 @@ function act(id) {
       return jubakoFirstDone();
     case 'restart':
       return startGame(mode);
-    case 'copy':
-      return copyResult();
+    case 'ai':
+      return showAi(final.mine.board === board);
     case 'title':
       state = 'title';
       return;
@@ -877,9 +865,7 @@ function drawTallTag(cx, cy, w, lr) {
     ctx.lineWidth = 1.6;
     ctx.stroke();
   }
-  // 四色だけの列は、名前のところに「四色」と書く
-  if (!res.pts && res.bonus) lines.splice(0, lines.length, '四色');
-  if (res.pts && res.bonus) lines.push('四色');
+  if (res.bonus) lines.push('四色');
   const size = lines.length > 2 ? 14 : 15;
   let y = -(lines.length * 17) / 2 + 3;
   lines.forEach((l) => {
@@ -905,8 +891,7 @@ function drawTag(cx, cy, w, h, lr, row) {
     ctx.lineWidth = 2;
     ctx.stroke();
   }
-  const only4 = !res.pts && res.bonus;
-  txt(only4 ? '四色' : res.name + (res.bonus ? '・四色' : ''), 0, -h * 0.1, row ? 18 : 17, fg, 'center', 'bold', w - 12);
+  txt(res.name + (res.bonus ? '・四色' : ''), 0, -h * 0.1, row ? 18 : 17, fg, 'center', 'bold', w - 12);
   kai(`${res.total}`, 0, h * 0.38, row ? 26 : 23, fg, 'center');
   ctx.restore();
 }
@@ -958,10 +943,15 @@ function drawNerai(c, w, h, look, hot) {
 function neraiSay() {
   const [a, b] = [pick >> 2, 4 + (pick & 3)].map((li) => nerai.list[li]).sort((x, y) => (y ? y.pts : 0) - (x ? x.pts : 0));
   const look = a && a.pts ? a : b;
-  const hand = look && look.name === '四色' ? { desc: '4枚の色がぜんぶちがう' } : look && HANDS.find((x) => x.name === look.name);
+  const hand = look && HANDS.find((x) => x.name === look.name);
   return hand ? `${look.name}＝${hand.desc.replace(/（.*）/, '')}。` : '';
 }
 function drawHeader() {
+  if (state === 'over' && board === final.ai.board) {
+    kai(`AIの重箱 ${final.ai.total}点`, tall ? 14 : 28, tall ? 32 : 62, tall ? 24 : 44, C.hi, 'left');
+    txt('先の札は知らずに、同じ順で詰めた', tall ? 14 : 30, tall ? 56 : 98, tall ? 15 : 20, C.sub, 'left', 'bold');
+    return;
+  }
   if (tall) {
     kai(mode === 'first' ? 'まず3枚だけ' : mode === 'daily' ? '今日の重箱' : 'ふだんの重箱', 14, 32, 22, C.ink, 'left', 148);
     txt(state === 'over' ? (mode === 'daily' ? `${dayInfo.m}月${dayInfo.day}日` : 'できあがり') : `あと${16 - placedN}か所`, 14, 55, 15, C.sub, 'left', 'bold');
@@ -1169,7 +1159,7 @@ function drawHelp() {
     kai(pts, R, yy + step * 0.7, 32 * k, strong ? '#b3151b' : ink, 'right');
   };
   HANDS.forEach((d, i) => row(i, d.name, d.desc, `${d.pts}`, d.pts >= 150));
-  row(7, '四色', '4枚の色がすべて違うと、足される', '+15', false);
+  row(7, '四色', '数の役に、色が4つとも入ると', '+10', false);
   txt('順は9から1へつながりません。ななめは数えません。', W / 2, y + h - (tall ? 88 : 96), tall ? 15 : 18, '#4a332b', 'center', 'normal', w - 48);
   btn('closehelp', x + 30, y + h - (tall ? 74 : 78), w - 60, tall ? 54 : 58, 'とじる', { primary: true, size: tall ? 21 : 26 });
 }
@@ -1197,7 +1187,7 @@ function howPicture() {
   try {
     lacquer(c, 0, 14, 276, 74, 6, '#0d0807');
     [[5, 0], [5, 2], [5, 1], [8, 3]].forEach(([n, su], i) => drawCard({ n, s: su }, 5 + i * 67, 19, 64, {}));
-    drawTallTag(316, 51, 66, { t0: -9, res: { name: '三つぞろい', pts: 35, bonus: 0, total: 35 } });
+    drawTallTag(316, 51, 66, { t0: -9, res: { name: '三つぞろい', pts: 50, bonus: 0, total: 50 } });
   } finally {
     ctx = keep;
   }
@@ -1220,7 +1210,7 @@ howBox.addEventListener('keydown', (e) => {
 });
 /** はじめる。はじめての人には、読ませるかわりに、さいごの3枚だけを詰める小さな1回を先に。 */
 function begin(m) {
-  let seen = best > 0 || loadDays().length > 0 || dailyBest(jstToday().ymd) > 0;
+  let seen = best > 0 || oldBest > 0 || loadDays().length > 0 || dailyBest(jstToday().ymd) > 0;
   try {
     seen = seen || localStorage.getItem('jubako-zume:rules') === '1';
     localStorage.setItem('jubako-zume:rules', '1');
@@ -1235,7 +1225,7 @@ function renderTitle() {
   const dd = dailyBest(jstToday().ymd);
   const st = currentStreak();
   $('dailySub').textContent = dd ? `今日 ${dd}点` : 'みんな同じ札の順';
-  $('freeSub').textContent = best ? `さいこう ${best}点` : '毎回ちがう札の順';
+  $('freeSub').textContent = best ? `さいこう ${best}点` : oldBest ? `前の点のつけ方で ${oldBest}点` : '毎回ちがう札の順';
   $('titleSound').setAttribute('aria-pressed', String(sound));
   $('titleSound').textContent = sound ? '音 入' : '音 切';
   $('streakLine').hidden = st < 2;
@@ -1274,8 +1264,11 @@ function drawResult() {
   const by = H - bh - (tall ? 14 : 18);
   const room = by - top;
   const st = mode === 'daily' ? currentStreak() : 0;
-  const lines = [`さいこう ${best}点${final.newBest ? '（新記録）' : ''}` + (mode === 'daily' && dailyBest(dayInfo.ymd) !== final.total ? `・今日は${dailyBest(dayInfo.ymd)}点` : '')];
-  if (mode === 'daily') lines.push(st >= 2 ? `${st}日続けています` : '今日が1日目。あしたも来ると2日続きます');
+  const d = final.total - final.ai.total;
+  const lines = [
+    `同じ札で、AIは${final.ai.total}点。${d > 0 ? 'あなたの勝ち！' : d ? `あと${-d}点` : '引き分け'}`,
+    [`さいこう ${best}点${final.newBest ? '（新記録）' : ''}`, st >= 2 && `${st}日続けています`].filter(Boolean).join('・'),
+  ];
   const gap = tall ? 23 : 28;
   const one = room < 150;
   const nh = Math.min(tall ? 190 : 150, room - (one ? 1 : lines.length) * gap - 14);
@@ -1298,14 +1291,14 @@ function drawResult() {
   kai(`${shown}`, x + w * (flat ? 0.79 : 0.5), top + nh * (flat ? 0.38 : 0.45) + score * 0.36, score, '#b3151b', 'center');
   ctx.restore();
   ctx.globalAlpha = p;
-  const cut = one ? [lines.join('・')] : lines;
+  const cut = one ? lines.slice(0, 1) : lines;
   cut.forEach((l, i) => txt(l, W / 2, top + nh + gap * (i + 1) - 1, tall ? 16 : 19, i ? C.sub : C.ink, 'center', 'bold', W - 24));
-  const n = mode === 'daily' ? 3 : 2;
+  const n = 3;
   const g = 8;
   const bw = (w - g * (n - 1)) / n;
   const size = tall ? 18 : 23;
   btn('title', x, by, bw, bh, 'タイトルへ', { size, inner: 10 });
-  if (n === 3) btn('copy', x + bw + g, by, bw, bh, t < toast.until && tall ? toast.text : '結果をコピー', { size, inner: 10 });
+  btn('ai', x + bw + g, by, bw, bh, board === final.mine.board ? 'AIの重箱' : '自分の重箱', { size, inner: 10 });
   btn('restart', x + (bw + g) * (n - 1), by, bw, bh, 'もう一度', { primary: true, size: size + 2, inner: 10 });
   ctx.globalAlpha = 1;
 }

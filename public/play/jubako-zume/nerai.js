@@ -11,8 +11,8 @@ function jubakoNerai(cards, rest, judge) {
   let best = { pts: -1 };
   const look = (four) => {
     const r = judge(four);
-    const pts = left ? r.pts || r.bonus : r.total; // これから先のぶんは、得点表に書いてある点で
-    if (pts > best.pts) best = { name: r.pts ? r.name : r.bonus ? '四色' : r.name, pts };
+    const pts = left ? r.pts : r.total; // これから先のぶんは、得点表に書いてある点で
+    if (pts > best.pts) best = { name: r.name, pts };
   };
   if (left === 0) look(cards);
   if (left === 1) for (const a of rest) look([...cards, a]);

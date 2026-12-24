@@ -20,7 +20,7 @@ export const GAME_LETTERS = [
   { slug: 'kairanban', file: 'sen', font: 'stick', weight: 400, from: ['index.html', 'game.js', 'first.js', 'photo.js'] },
   { slug: 'kairanban', file: 'han', font: 'zen-maru-gothic', weight: 900, more: '済' },
   { slug: 'mannaka-no-ji', file: 'mon', font: 'shippori-mincho-b1', weight: 800, more: 'まんなかの字今日の5問第問目はじめの1問れんしゅうむずかしさ遊び方つぎの問題へ結果を見るとじる画面コピーヒントとばす四つとも熟語になる字は矢印の向きに字ずつ読むはやく答えるほど高い点回で点へるまちがい（）？・、＋月日済み0123456789:' },
-  { slug: 'jubako-zume', file: 'kai', font: 'kaisei-tokumin', weight: 800, more: '今日の重箱ふだんまず3枚だけ得点表音入切とじるタイトルへもう一度結果をコピーしました失敗遊び方ためす四つぞろい彩り順同じ色三二×2ひと組＋なかのお弁当ませち料亭家宝寿一五六七八九紅金黒緑列でつぎから始め0123456789+' },
+  { slug: 'jubako-zume', file: 'kai', font: 'kaisei-tokumin', weight: 800, more: '今日の重箱ふだんまず3枚だけ得点表音入切とじるタイトルへもう一度結果をコピーしました失敗遊び方ためす四つぞろい彩り順同じ色三二×2ひと組＋なかのお弁当ませち料亭家宝寿一五六七八九紅金黒緑列でつぎから始め0123456789+AI自分' },
   { slug: 'daiya', file: 'dia', font: 'm-plus-1', weight: 900, from: ['index.html', 'game.js', 'sheets.js', 'lead.js', 'logic.js', 'photo.js'] },
   { slug: 'nagashi-somen', file: 'maru', font: 'zen-maru-gothic', weight: 900, from: ['index.html', 'game.js', 'logic.js'] },
   { slug: 'nagashi-somen', file: 'some', font: 'kaisei-tokumin', weight: 800, more: '0123456789:Lv.分秒今日の問ぴったり目そろいましレベル遊び方ここでやめすか？' },
