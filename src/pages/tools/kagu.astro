@@ -18,6 +18,7 @@ const ways = [
   {
     id: 'door',
     name: '玄関のドア',
+    short: '玄関',
     note: 'ドアを開けて、枠の内がわを測ります。開いたドアの厚みとドアノブのぶん、せまくなります。',
     fields: [
       { key: 'width', label: '開く幅', value: r.door.width },
@@ -27,6 +28,7 @@ const ways = [
   {
     id: 'corner',
     name: '廊下の曲がり角',
+    short: '曲がり角',
     note: '壁から壁まで測ります。手すりや置き物があれば、その内がわを測ります。',
     fields: [
       { key: 'before', label: '曲がる前の幅', value: r.corner.before },
@@ -37,6 +39,7 @@ const ways = [
   {
     id: 'room',
     name: '部屋のドア',
+    short: '部屋',
     note: '廊下の横にあるドアです。開く幅は、枠の内がわで測ります。',
     fields: [
       { key: 'corridor', label: '廊下の幅', value: r.room.corridor },
@@ -62,11 +65,11 @@ const ways = [
       <div class="kg-answer" aria-live="polite" data-answer>
         <p class="kg-headline" data-headline>計算中</p>
         <p class="kg-sub" data-sub></p>
-        <button type="button" class="kg-play" data-play aria-pressed="true">止める</button>
+        <button type="button" class="kg-play" data-play aria-pressed="true">動きを止める</button>
       </div>
       <div class="kg-tabs" role="group" aria-label="大きさを入れる所">
         <button type="button" data-tab="size" aria-pressed="true"><b>家具</b><span data-tab-name>{first.name}</span></button>
-        {ways.map((w) => <button type="button" data-tab={w.id} aria-pressed="false"><b data-mark={w.id}>○通れる</b><span>{w.name.replace('廊下の', '')}</span></button>)}
+        {ways.map((w) => <button type="button" data-tab={w.id} aria-pressed="false"><b data-mark={w.id}>{w.short}</b><span data-from={w.id} class="is-sample">見本の寸法</span></button>)}
       </div>
 
       <div class="kg-pane" data-pane="size">
@@ -89,8 +92,9 @@ const ways = [
           <input type="checkbox" data-upright />
           <span>立てたまま運ぶ<small>（冷蔵庫など、ねかせられない物）</small></span>
         </label>
+        <button type="button" class="kg-next" data-next="size">つぎは、家の寸法（玄関のドア）</button>
       </div>
-      {ways.map((w) => (
+      {ways.map((w, i) => (
         <div class="kg-pane" data-pane={w.id} hidden>
           <p class="kg-note">{w.note}</p>
           <div class="kg-nums" data-body={w.id}>
@@ -107,6 +111,7 @@ const ways = [
             <input type="checkbox" data-on={w.id} checked />
             <span>この場所を通る</span>
           </label>
+          <button type="button" class="kg-next" data-next={w.id}>{i < 2 ? `この寸法でよい。つぎは${ways[i + 1]!.name}` : 'この寸法でよい'}</button>
         </div>
       ))}
     </div>
@@ -182,7 +187,8 @@ const ways = [
     let help: Advice | undefined;
     let shown = 0;
 
-    const MARK = { ok: '○通れる', tight: '△ぎりぎり', no: '×むり' } as const;
+    const MARK = { ok: '○', tight: '△', no: '×' } as const;
+    const SHORT = { door: '玄関', corner: '曲がり角', room: '部屋' } as const;
     const WORD = { ok: '入る', tight: 'ぎりぎり', no: '入らない' } as const;
 
     /** Which numbers are on the desk: the piece's, or those of one place. */
@@ -242,7 +248,7 @@ const ways = [
     );
     const setPlayLabel = () => {
       const on = scene.playing();
-      playBtn.textContent = on ? '止める' : '動かす';
+      playBtn.textContent = on ? '動きを止める' : '動かす';
       playBtn.setAttribute('aria-pressed', String(on));
     };
     setPlayLabel();
@@ -258,18 +264,26 @@ const ways = [
       if (bad.length) {
         // Only the cut that gets it through the whole way: a smaller number for one place would sell somebody the wrong sofa.
         const cut = help?.short;
-        return `${names(bad)}で、ひっかかります。${cut ? `${EDGE_NAME[cut.edge]}があと${cut.cm}cm小さければ、部屋まで通れます。` : ''}`;
+        // To hear that a sofa of 80cm would do if it were 57cm lower helps nobody.
+        const real = cut && cut.cm <= state.size[cut.edge] * 0.3;
+        return `${names(bad)}で、ひっかかります。${real ? `${EDGE_NAME[cut.edge]}があと${cut.cm}cm小さければ、部屋まで通れます。` : ''}`;
       }
       if (near.length) {
         const least = Math.min(...near.map((s) => spare[s.id] ?? Infinity));
-        return `${names(near)}で、${least >= 1 && Number.isFinite(least) ? `余りが${least}cmだけです` : '余りが1cmもありません'}。手が入りません。`;
+        return `${names(near)}で、${least >= 1 && Number.isFinite(least) ? `余りが${least}cmだけです` : '余りが1cmもありません'}。運ぶ人の手が入るすきまが、ありません。`;
       }
       const least = Math.min(...p.steps.map((s) => spare[s.id] ?? Infinity));
       if (!Number.isFinite(least)) return 'この道を通れます。';
       return least >= 60 ? 'どこも60cm以上の余裕があります。' : `いちばんせまい所で、あと${least}cm大きくても通れます。`;
     };
-    /** The house is still the one the page brought along: say so before anybody believes the answer. */
-    const sample = () => JSON.stringify(state.route) === JSON.stringify(DEFAULT_ROUTE);
+    /** The places whose numbers are still the ones the page brought along: said until each has been measured or agreed to. */
+    const agreed = new Set<StepId>();
+    const isSample = (id: StepId) => state.route[id].on && !agreed.has(id) && JSON.stringify(state.route[id]) === JSON.stringify(DEFAULT_ROUTE[id]);
+    const samples = () => (['door', 'corner', 'room'] as const).filter(isSample);
+    const sampleNote = () => {
+      const left = samples().length;
+      return left === 3 ? '家の寸法は、まだ見本です。' : left ? `見本の寸法が、あと${left}か所。` : '';
+    };
 
     const renderAnswer = () => {
       const p = plan;
@@ -277,13 +291,16 @@ const ways = [
       for (const id of ['door', 'corner', 'room'] as const) {
         const s = p?.steps.find((x) => x.id === id);
         const mark = q<HTMLElement>(`[data-mark="${id}"]`);
-        mark.textContent = s ? MARK[s.verdict] : '通らない';
+        mark.textContent = `${s ? MARK[s.verdict] : ''}${SHORT[id]}`;
         mark.dataset.v = s?.verdict ?? '';
+        const from = q<HTMLElement>(`[data-from="${id}"]`);
+        from.textContent = !state.route[id].on ? '通らない' : isSample(id) ? '見本の寸法' : `幅${fmt(id === 'corner' ? state.route.corner.before : state.route[id].width)}cm`;
+        from.classList.toggle('is-sample', isSample(id));
       }
       const answer = q<HTMLElement>('[data-answer]');
       answer.dataset.v = p?.verdict ?? '';
       q('[data-headline]').textContent = p ? WORD[p.verdict] : 'どこを通る？';
-      q('[data-sub]').textContent = p ? `${sample() ? '家の寸法は、まだ見本です。' : ''}${sentence(p)}` : '通り道を1つ以上えらんでください。';
+      q('[data-sub]').textContent = p ? `${sampleNote()}${sentence(p)}` : '通り道を1つ以上えらんでください。';
       const tips = p?.verdict === 'no' ? (help?.tips ?? []) : [];
       after.querySelector<HTMLElement>('[data-tips-box]')!.hidden = !tips.length;
       after.querySelector('[data-tips]')!.replaceChildren(...tips.map((t) => el('li', '', t)));
@@ -331,10 +348,12 @@ const ways = [
       return (a === 'size' ? state.size : state.route[a as StepId]) as unknown as Record<string, number>;
     };
     const inputs = all<HTMLInputElement>('[data-field]');
+    /** The field in which somebody is writing keeps what they wrote. */
+    let typing: HTMLInputElement | null = null;
     const render = () => {
       for (const input of inputs) {
         const key = input.dataset.field!.split('.')[1]!;
-        input.value = fmt(read(input.dataset.field!)[key]!);
+        if (input !== typing) input.value = fmt(read(input.dataset.field!)[key]!);
       }
       q<HTMLInputElement>('[data-upright]').checked = state.upright;
       for (const box of all<HTMLInputElement>('[data-on]')) {
@@ -368,6 +387,14 @@ const ways = [
         changed(wait);
       };
       input.addEventListener('focus', () => input.select());
+      // The answer follows while a number is being written, as soon as it is one that can be meant.
+      input.addEventListener('input', () => {
+        const n = Number(input.value.normalize('NFKC'));
+        if (!input.value.trim() || !(n >= Math.max(limit.min, 10) && n <= limit.max) || n === read(path)[key]) return;
+        typing = input;
+        set(Math.round(n * 10) / 10, 600);
+        typing = null;
+      });
       input.addEventListener('change', () => {
         const v = clampNumber(input.value, limit);
         if (v === null || v === read(path)[key]) render();
@@ -428,6 +455,17 @@ const ways = [
         // The plan plays the place whose numbers are open.
         const i = plan?.steps.findIndex((s) => s.id === id) ?? -1;
         if (i >= 0) scene.go(i);
+      });
+    }
+
+    for (const b of all<HTMLButtonElement>('[data-next]')) {
+      b.addEventListener('click', () => {
+        const id = b.dataset.next as typeof tab;
+        if (id !== 'size') agreed.add(id);
+        const next = ({ size: 'door', door: 'corner', corner: 'room', room: null } as const)[id];
+        renderAnswer();
+        if (next) q<HTMLElement>(`[data-tab="${next}"]`).click();
+        q<HTMLElement>(`[data-tab="${next ?? id}"]`).focus({ preventScroll: true });
       });
     }
 

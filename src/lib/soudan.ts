@@ -83,6 +83,7 @@ export const TOWNSPEOPLE: readonly Townsman[] = [
   { id: 'madoguchi', name: '窓口の人', ref: 'game:kaiyaku', ask: '会員をやめたいのですが、ボタンが見つかりません。', say: 'その悩みを、やめますか？　ボタンは、いちばん下です。', done: '「本当にやめますか」を、7回押しました。' },
   { id: 'daruma', name: 'とまっている子', ref: 'game:ugoitenaimon', ask: '（動いていません）', say: '（動いていません）', done: '（動いていません。でも、さっきより近いです）' },
   { id: 'kine', name: 'きねの人', ref: 'game:mochi-wo-kaesu', ask: 'もちをつくと、となりの家の時計が進みます。', say: '相手の手が引っこむまで、待つんです。', done: '時計は、あきらめました。もちは、できました。' },
+  { id: 'uriko', name: '福袋の店のもぐら', ref: 'game:uri-nokori', ask: '左の長ぐつを仕入れたら、左の長ぐつがとどきました。', say: 'いいことは、いちばん底に入っています。たいてい。', done: '左足が2本ある人を、3人見つけました。' },
 ];
 
 export interface Talk {

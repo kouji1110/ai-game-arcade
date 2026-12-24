@@ -38,7 +38,7 @@ export const HAND = 3;
 export const SIZE_LIMIT = { min: 1, max: 350 };
 export const WAY_LIMIT = { min: 40, max: 300 };
 
-export type Kind = 'sofa' | 'fridge' | 'shelf' | 'mattress' | 'washer' | 'piano';
+export type Kind = 'sofa' | 'fridge' | 'shelf' | 'mattress' | 'washer' | 'piano' | 'desk';
 
 export interface Preset {
   id: Kind;
@@ -51,6 +51,7 @@ export interface Preset {
 export const PRESETS: Preset[] = [
   { id: 'shelf', name: '本棚', size: { w: 90, d: 30, h: 180 }, upright: false },
   { id: 'sofa', name: '3人がけソファ', size: { w: 200, d: 90, h: 80 }, upright: false },
+  { id: 'desk', name: '机', size: { w: 120, d: 70, h: 72 }, upright: false, note: '足が外せる机なら、外した大きさでも、たしかめてみてください。たいてい、ずっと通りやすくなります。' },
   { id: 'fridge', name: '冷蔵庫', size: { w: 69, d: 70, h: 183 }, upright: true, note: '冷蔵庫は、ねかせて運ぶと故障することがあります。説明書をたしかめてください。' },
   { id: 'mattress', name: 'ダブルのマットレス', size: { w: 140, d: 25, h: 195 }, upright: false, note: '曲がるマットレスなら、ここでの結果より入りやすいことがあります。' },
   { id: 'washer', name: '洗濯機', size: { w: 64, d: 72, h: 105 }, upright: true },

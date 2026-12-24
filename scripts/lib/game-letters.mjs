@@ -59,6 +59,7 @@ export const GAME_LETTERS = [
   { slug: 'oriru-eki', file: 'eki', font: 'm-plus-1', weight: 900, more: said('oriru-eki', ['index.html', 'game.js', 'logic.js', 'words.js', 'train.js', 'people.js', 'saturday.js']) },
   { slug: 'ippo-juunen', file: 'kaisei', font: 'kaisei-tokumin', weight: 800, more: said('ippo-juunen', ['index.html', 'game.js', 'words.js']) + '+' },
   { slug: 'mochi-wo-kaesu', file: 'mochi', font: 'mochiy-pop-one', weight: 400, more: said('mochi-wo-kaesu', ['index.html', 'game.js', 'logic.js', 'words.js']) + '+cm：' },
+  { slug: 'uri-nokori', file: 'pop', font: 'yusei-magic', weight: 400, more: said('uri-nokori', ['index.html', 'game.js', 'goods.js', 'logic.js', 'draw.js']) + ',+' },
   ...mannaka(),
 ];
 /** Only the Japanese letters, marks and figures that these files really say (comments left out). */

@@ -8,9 +8,8 @@
 import type { Shape } from './machi-ground';
 import { INK, at, circ, land, lights, line, off, pane, path, put, rect, words } from './machi-pen';
 
-type Empty = 'mogura' | 'tane';
+type Empty = 'tane';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [842, 456, 'mogura'],
   [1320, 456, 'tane'],
 ];
 const ROOMS = [122, 362, 600, 842, 1082, 1320].flatMap((x) => [[x, 196], [x, 456]] as const);
@@ -72,14 +71,6 @@ function person(x: number, y: number, shirt: string, skin: string, hair = INK, a
 
 const board = (x: number, y: number) => put(line(`M${x} ${y}v-18`, '#7a5b41', 5) + rect(x - 23, y - 42, 46, 25, '#fffaf0', 3) + words(x, y - 24, '空き', 16, INK));
 const EMPTY: Record<Empty, (x: number, y: number) => void> = {
-  /** A mole digs here still, and has a helmet for it. */
-  mogura(x, y) {
-    put(path(`M${x - 84} ${y + 3}q14-30 38-31t42 31Z`, '#8f6b4c') + path(`M${x - 66} ${y + 3}q10-18 24-18t22 18Z`, '#7d5a43'));
-    put(path(`M${x - 26} ${y + 2}q-6-54 25-56t27 56Z`, '#4c4650') + oval(x + 1, y - 30, 11, 7, '#f0b7a4') + circ(x + 1, y - 33, 4, '#d9786a') + line(`M${x - 9} ${y - 41}l5 1M${x + 11} ${y - 41}l-5 1`, INK, 2.5) + path(`M${x - 21} ${y - 46}q2-19 22-19t21 19Z`, '#ffd21e') + rect(x - 25, y - 48, 51, 5, '#e0a800', 2.5) + circ(x + 1, y - 56, 5, '#fff3c4'));
-    put(path(`M${x - 24} ${y - 14}l-13-5-3 7 5 7 11 1ZM${x + 26} ${y - 14}l13-5 3 7-5 7-11 1Z`, '#f0b7a4'));
-    lights.push(circ(x + 1, y - 56, 5, '#fff3c4') + path(`M${x + 4} ${y - 60}L${x + 62} ${y - 82}q10 20 2 42Z`, '#ffe9a566'));
-    board(x + 62, y);
-  },
   /** A seed on its way up. */
   tane(x, y) {
     put(line(`M${x - 6} ${y - 48}Q${x - 30} ${y - 78} ${x - 4} ${y - 92}T${x + 8} ${y - 130}`, '#86b04f', 8) + path(`M${x - 6} ${y - 93}q-42-7-46 21 34 6 46-21ZM${x} ${y - 98}q36-16 46 10-28 14-46-10Z`, '#9cc764'));
@@ -91,6 +82,14 @@ const EMPTY: Record<Empty, (x: number, y: number) => void> = {
 
 /* ---------- who lives here ---------- */
 
+/** 売れ残りで、福袋: 前からここを掘っていたもぐらの店。棚と、笑っている袋が2つ */
+function fukubukuro(x: number, y: number) {
+  put(rect(x - 82, y - 78, 62, 5, '#8a5a34', 2) + rect(x - 82, y - 46, 62, 5, '#8a5a34', 2) + circ(x - 70, y - 85, 7, '#f7962e') + rect(x - 55, y - 94, 13, 16, '#2f7d83', 2) + oval(x - 31, y - 83, 9, 5, '#8c3f8f') + oval(x - 68, y - 52, 11, 6, '#97999c') + boot(x - 34, y - 57, 0, 0.8));
+  put(path(`M${x - 30} ${y + 2}q-5-50 23-52t25 52Z`, '#4c4650') + oval(x - 6, y - 27, 10, 6, '#f0b7a4') + circ(x - 6, y - 30, 4, '#d9786a') + line(`M${x - 15} ${y - 38}l5 1M${x + 3} ${y - 38}l-5 1`, INK, 2.5) + path(`M${x - 26} ${y - 42}q2-17 20-17t20 17Z`, '#ffd21e') + rect(x - 30, y - 44, 48, 5, '#e0a800', 2.5) + rect(x - 18, y - 17, 25, 19, '#fffaf0', 3));
+  const bag = (bx: number, s: number) => path(`M${bx - 19 * s} ${y - 48 * s}h${38 * s}l${5 * s} ${50 * s}h${-48 * s}Z`, '#e0312b') + path(`M${bx - 19 * s} ${y - 48 * s}l${6 * s} ${-6 * s} ${7 * s} ${5 * s} ${6 * s} ${-6 * s} ${7 * s} ${5 * s} ${6 * s} ${-5 * s} ${6 * s} ${7 * s}Z`, '#ffffff') + circ(bx - 10 * s, y - 32 * s, 3, '#7a100d') + circ(bx + 10 * s, y - 32 * s, 3, '#7a100d') + line(`M${bx - 10 * s} ${y - 32 * s}q${10 * s} ${20 * s} ${20 * s} 0`, '#ffffff', 3.2);
+  put(boot(x + 44, y - 68, 14, 1) + bag(x + 42, 1.2) + bag(x + 74, 0.62));
+  lights.push(circ(x - 6, y - 52, 5, '#fff3c4'));
+}
 /** 貝がらの日記: アンモナイトの家。口がそのまま戸口で、線は1年に1本 */
 function kaigara(x: number, y: number) {
   // Whorl after whorl, each one smaller: ribs are the seams between them.
@@ -222,7 +221,7 @@ export function drawChika() {
   const homes: [string, number, number, (x: number, y: number) => void][] = [
     ['art:kaigara-no-nikki', 122, 196, kaigara], ['page:log/mistakes/', 362, 196, machigai], ['page:zukan/uchuu/', 600, 196, inseki],
     ['page:lab/koukan/', 842, 196, koukan], ['page:lab/tomodachi/', 1082, 196, ito],
-    ['game:mochi-wo-kaesu', 1320, 196, mochi], ['page:tools/gyouretsu/', 122, 456, retsu], ['page:lab/kensa/', 362, 456, kensa], ['page:tools/atete/', 600, 456, owan],
+    ['game:mochi-wo-kaesu', 1320, 196, mochi], ['page:tools/gyouretsu/', 122, 456, retsu], ['page:lab/kensa/', 362, 456, kensa], ['game:uri-nokori', 842, 456, fukubukuro], ['page:tools/atete/', 600, 456, owan],
     ['story:maiku-haittemasu', 1082, 456, housou],
   ];
   for (const [ref, x, y, draw] of homes) {

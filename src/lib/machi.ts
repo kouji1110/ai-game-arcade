@@ -301,6 +301,7 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'page:tools/gyouretsu/', spot: '行列のできるほこら', x: L, y: 456, label: 'この行列、あと何分？', kind: '使う' },
       { ref: 'page:tools/atete/', spot: 'ふせたおわんの部屋', x: R, y: 456, label: 'わたしが何て答えたか、当てて', kind: '使う' },
       { ref: 'page:lab/kensa/', spot: '全員が手をあげる部屋', x: M, y: 456, label: '99%当たる検査', kind: '見る' },
+      { ref: 'game:uri-nokori', spot: 'もぐらの売れ残りの店', x: TILE.w + L, y: 456 },
       { ref: 'story:maiku-haittemasu', spot: '地下の放送室', x: TILE.w + M, y: 456 },
     ],
   },

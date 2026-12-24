@@ -78,6 +78,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:kinou-no-jibun', min: 30, feel: 'think', say: { hitori: 'カードで10日、きのうの自分に勝ちつづけます。', futari: '1人があしたの分まで考えて、口を出します。' } },
   { ref: 'game:futon-made', min: 4, feel: 'touch', say: { hitori: '息をそろえて寝たふり。前の席の話が聞こえてきます。', kodomo: '押すと、すう。はなすと、はく。いっしょに息をして。', futari: '1人が息の係、もう1人が前の席の声を読みます。' } },
   { ref: 'game:ippo-juunen', min: 7, feel: 'think', say: { hitori: '1歩で10年。家に囲まれる前に、どちらへ歩くか。', kodomo: 'カメが歩くと、町ができます。どこに家が建つかな。', futari: '1歩ずつ交代で。待つか歩くかを、相談して。' } },
+  { ref: 'game:uri-nokori', min: 4, feel: 'think', say: { hitori: '売れ残りを、うれしくなる順番に、袋へつめます。', kodomo: '子どもがつめて、大人が福袋をあける係で。', futari: '4つつめて、となりの人にわたして、あけてもらいます。' } },
   { ref: 'game:mochi-wo-kaesu', min: 5, feel: 'action', say: { hitori: 'きねが上がっているあいだに、返して、手をぬく。', kodomo: 'つぶつぶの所を、丸の中へ。手は、はやくひっこめて。', futari: '1人が返して、1人が「いま！」と声をかけます。' } },
   { ref: 'story:maiku-haittemasu', min: 8, feel: 'read', say: { hitori: '役場のマイクの切り忘れ。町の人が、切りに走ります。', futari: '役場の二人の声を、1人ずつ受けもって、読みあげます。' } },
   { ref: 'story:chouji-no-naoshi', min: 5, feel: 'read', say: { hitori: '友だちが書いた自分の弔辞を、本人が直す話です。' } },

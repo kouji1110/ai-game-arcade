@@ -113,10 +113,10 @@
   border-radius: var(--r-lg) var(--r-lg) 0 0;
   background: var(--paper);
 }
-.kg-answer { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; min-height: 52px; }
+.kg-answer { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; }
 .kg-headline { font-family: var(--display); font-size: var(--fs-xl); font-weight: 800; line-height: 1.1; }
 .kg-answer[data-v='no'] .kg-headline { color: #c22a10; }
-.kg-sub { font-size: var(--fs-sm); line-height: 1.45; word-break: auto-phrase; --ph: 1; }
+.kg-sub { grid-row: 2; grid-column: 1 / -1; min-height: 2.9em; font-size: var(--fs-sm); line-height: 1.45; word-break: auto-phrase; --ph: 1; }
 .kg-play { min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: #ebe7da; color: inherit; font-size: var(--fs-sm); font-weight: 800; }
 .kg-tabs { display: grid; grid-template-columns: 1.15fr 1fr 1fr 1fr; gap: 5px; margin-top: 10px; }
 .kg-tabs button {
@@ -137,6 +137,9 @@
 .kg-tabs b[data-v='no'] { color: #c22a10; }
 .kg-tabs button[aria-pressed='true'] { background: var(--ink); color: #fff; }
 .kg-tabs button[aria-pressed='true'] b[data-v='no'] { color: #ff9c85; }
+.kg-tabs span { white-space: nowrap; letter-spacing: -0.03em; }
+.kg-tabs .is-sample { padding: 0 5px; border-radius: var(--r-pill); background: var(--hi); color: var(--on-hi); font-size: var(--fs-2xs); font-weight: 800; }
+.kg-next { width: 100%; min-height: 44px; margin-top: 6px; padding: 0 12px; border: 0; border-radius: var(--r-pill); background: var(--ink); color: #fff; font-size: var(--fs-sm); font-weight: 800; }
 .kg-pane { margin-top: 10px; }
 .kg-pane[hidden] { display: none; }
 .kg-chips { display: flex; gap: 6px; margin: 0 -14px 10px; padding: 0 14px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
@@ -189,7 +192,7 @@
   .kg-head h1 .nw { display: block; }
   .kg-desk { position: relative; inset: auto; width: 420px; margin: 0 0 32px 32px; padding: 14px 24px 18px; border-radius: 0 0 var(--r-lg) var(--r-lg); }
   .kg-headline { font-size: var(--fs-2xl); }
-  .kg-answer { grid-template-columns: minmax(0, 1fr) auto; min-height: 104px; }
-  .kg-sub { grid-row: 2; grid-column: 1 / -1; font-size: var(--fs-base); }
+  .kg-answer { min-height: 104px; }
+  .kg-sub { font-size: var(--fs-base); }
   .kg-chips { flex-wrap: wrap; margin-inline: 0; padding: 0; }
 }

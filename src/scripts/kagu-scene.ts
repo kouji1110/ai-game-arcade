@@ -35,6 +35,12 @@ export function art(kind: Kind, w: number, d: number): SVGElement {
     const seats = Math.max(1, Math.round((w - arm * 2) / 55));
     const seat = (w - arm * 2 - 8) / seats;
     for (let i = 0; i < seats; i++) g.append(rect(x + arm + 4 + i * seat + 1, y + back + 3, seat - 2, d - back - 7, 'kg-soft', 7));
+  } else if (kind === 'desk') {
+    // Its drawers on the right, a mat to write on, one leg at each corner.
+    g.append(rect(x + w * 0.72, y + 3, w * 0.25, d - 6, 'kg-part', 4));
+    for (let i = 1; i < 3; i++) g.append(line(x + w * 0.72, y + (d * i) / 3, x + w * 0.97, y + (d * i) / 3, 'kg-line'));
+    g.append(rect(x + w * 0.16, y + d * 0.42, w * 0.42, d * 0.46, 'kg-soft', 4));
+    for (const [a, b] of [[4, 4], [w - 11, 4], [4, d - 11], [w - 11, d - 11]] as const) g.append(rect(x + a, y + b, 7, 7, 'kg-dark', 2));
   } else if (kind === 'fridge') {
     g.append(line(x, y + d * 0.82, x + w, y + d * 0.82, 'kg-line'));
     g.append(rect(x + w * 0.12, y + d * 0.89, w * 0.3, d * 0.07, 'kg-dark', 2));

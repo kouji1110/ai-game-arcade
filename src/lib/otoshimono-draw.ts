@@ -103,6 +103,14 @@ const pip = (x: number, y: number, r = 6, fill = '#3a2410') => `<ellipse cx="${x
 const ticket = p('M24 62h152v24q-10 2-10 14t10 14v24h-152v-24q10-2 10-14t-10-14z', '#f3e3bd') + p('M166 62h10v24q-10 2-10 14t10 14v24h-10z', '#d6c294') + p('M24 132h152v6h-152z', '#d6c294');
 
 /** Front and back of each thing, by its id. */
+const GLOVE =
+  p('M58 176v-70l-22-24q-8-12 4-18 10-4 18 8l10 12v-52q0-12 10-12t10 12v40l2-50q0-12 10-12t10 12l1 50 5-42q2-11 11-10t9 13l-4 46 7-20q4-9 11-6t6 13l-10 54v56z', '#f1ede2') +
+  p('M126 78l5-42q12 0 5 23l-4 46 7-20q4-9 11-6t6 13l-10 54v30h-28q18-40 8-98z', '#d0c9b8') +
+  p('M56 152h92v26q0 6-6 6h-80q-6 0-6-6z', '#e4ddcd') + line('M70 158v20M84 158v20M98 158v20M112 158v20M126 158v20', '#c4bba6', 3);
+const SACK = p('M46 52l10-10 10 9 11-9 11 9 12-9 12 9 11-9 11 9 10-9 10 10v116q0 8-8 8h-92q-8 0-8-8z', '#dcb988') + p('M134 42l10 9 10-9 0 10v116q0 8-8 8h-24q18-60 12-134z', '#bf9862') + line('M60 60v100', '#ecd2a8', 4);
+const KEY =
+  '<circle cx="64" cy="56" r="26" fill="none" stroke="#a87a10" stroke-width="16"/><circle cx="64" cy="56" r="26" fill="none" stroke="#f0c040" stroke-width="9"/>' +
+  line('M84 74l66 78', '#a87a10', 15) + line('M83 72l66 78', '#f0c040', 8) + line('M132 132l16-14M148 150l16-14', '#a87a10', 12) + line('M80 80q14 4 26 14', '#e9e2cf', 3);
 const SIDES: Readonly<Record<string, readonly [string, string]>> = {
   kutsushita: [
     sock + heel,
@@ -181,6 +189,18 @@ const SIDES: Readonly<Record<string, readonly [string, string]>> = {
   teiki: [
     turn(-6, p('M30 56q0-8 8-8h124q8 0 8 8v78q0 8-8 8h-124q-8 0-8-8z', '#5b6b86') + p('M42 60h116v70h-116z', '#f3d9a4') + p('M42 60h116v15h-116z', '#c8402f') + t(100, 72, 11, '#ffffff', '定　期　券') + t(64, 118, 12, '#1d2028', '氏名') + line('M84 113q14-6 26 1t30-2', '#d9bd86', 9) + line('M54 92h42M54 100h30', '#a98a52', 3) + line('M48 128q30-60 60-66', '#ffffff', 5, 'opacity=".4"')),
     turn(7, p('M30 58q70-22 140 0v78q-70-22-140 0z', '#5b6b86') + p('M42 63q58-17 116 0v64q-58-17-116 0z', '#f3d9a4') + t(100, 82, 15, '#1d2028', 'となり町') + t(100, 97, 11, '#c8402f', '↓') + t(100, 114, 17, '#1d2028', '中央') + line('M34 72q12 24 0 48M166 72q-12 24 0 48', '#3d4a62', 3)),
+  ],
+  gunte: [
+    turn(-10, GLOVE + `<circle cx="78" cy="118" r="5" fill="#ffffff"/><circle cx="116" cy="104" r="4" fill="#ffffff"/><circle cx="96" cy="138" r="3" fill="#ffffff"/>` + line('M62 40q-4-10 2-18M88 24q-4-8 2-16M114 30q-4-8 2-16', '#ffffff', 3.500, 'opacity=".7"')),
+    turn(10, flip(GLOVE) + `<circle cx="98" cy="116" r="30" fill="#c98d4e" opacity=".35"/><circle cx="98" cy="116" r="30" fill="none" stroke="#a86c33" stroke-width="4" stroke-dasharray="26 5"/>` + line('M84 104q14-8 28 0M82 118q16-8 32 0M86 131q12-6 24 0', '#a86c33', 2.500)),
+  ],
+  kamibukuro: [
+    turn(-5, SACK + p('M56 96q18-14 34 2t26 24q-10 26-36 18-30-8-24-44z', '#b98a4a', 'opacity=".55"') + `<circle cx="132" cy="84" r="9" fill="#b98a4a" opacity=".5"/>` + `<ellipse cx="112" cy="70" rx="24" ry="15" fill="#c4742a"/><path d="M90 66q8-10 24-10M98 78h22" fill="none" stroke="#e8a45a" stroke-width="3" stroke-linecap="round"/>`),
+    turn(5, flip(SACK) + t(100, 78, 21, '#3a2f22', '2こ', HAND) + t(98, 104, 10, '#3a2f22', 'お代は、いりません', HAND) + t(98, 122, 9.500, '#3a2f22', 'ぜんぶ、聞こえたので', HAND)),
+  ],
+  nefuda: [
+    turn(-12, KEY + p('M104 92l58 10-7 42-58-10z', '#fffaf0') + `<g transform="rotate(10 128 118)">${t(128, 127, 25, '#1d2028', '40円', HAND)}</g>`),
+    turn(8, flip(KEY) + p('M36 84h92v88h-92z', '#fffaf0') + [[104, '300円'], [122, '150円'], [140, '80円']].map(([y, w]) => t(82, y as number, 14, '#1d2028', w as string, HAND) + line(`M58 ${(y as number) - 5}h48`, '#d33a32', 2.500)).join('') + t(82, 155, 8, '#1d2028', 'だれか、開くものを', HAND) + t(82, 166, 8, '#1d2028', '知りませんか', HAND)),
   ],
 };
 export const LOST_DRAWN = Object.keys(SIDES);
