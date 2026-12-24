@@ -17,11 +17,11 @@ interface Props {
   openIndex?: number;
   /** Runs of a day that this page leaves out ("YYYY-MM-DD" → how many): linked to the day's page. */
   rest?: Map<string, number>;
-  /** False on a day's own page, where the page title already says the date. */
-  showDate?: boolean;
+  /** On a day's own page: what the day brought beside the runs, and one press opens them all. */
+  whole?: boolean;
 }
 
-const { groups, added, openIndex, rest, showDate = true } = Astro.props;
+const { groups, added, openIndex, rest, whole = false } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const mistakesHref = logMistakesPath(base);
 /** How many of a day's new works show before 「ほか N 件」. */
@@ -56,11 +56,7 @@ const hasDoubt = (e: LogEntry) => says(e.sections.find((s) => s.label === '迷�
 const hasMistake = (e: LogEntry) => mistakesOf([e]).length > 0;
 ---
 
-<div class="log-bar">
-  <p class="log-howto">カードを押すと、その回のくわしい記録が開きます。理由、迷ったこと、まちがえたことまで、そのまま読めます。</p>
-  <button type="button" class="btn btn-quiet log-toggle" id="log-toggle">すべて開く</button>
-</div>
-<div class="logbook">
+<div class:list={['logbook', whole && 'is-whole']}>
   {
     groups.map((group) => {
       const works = added.get(group.date) ?? [];
@@ -69,20 +65,10 @@ const hasMistake = (e: LogEntry) => mistakesOf([e]).length > 0;
       const last = group.entries[0].index + 1;
       return (
         <section class="log-day" aria-label={formatLogDate(group.date)}>
-          <div class="log-side">
-            {showDate && (
-              <h3 class="log-date">
-                <time datetime={group.date}>{formatLogDate(group.date)}</time>
-              </h3>
-            )}
-            {showDate ? (
-              <p class="log-day-count">
-                <strong><b class="num">{group.entries.length + left}</b>回</strong>
-                <span>{left > 0 ? `この日の作業（下は新しい${group.entries.length}回）` : `第${first}回${first !== last ? `〜第${last}回` : ''}`}</span>
-              </p>
-            ) : (
-              <p class="log-day-range">第{first}回{first !== last && `〜第${last}回`}</p>
-            )}
+          {whole && <div class="log-side">
+            <p class="log-day-range">第{first}回{first !== last && `〜第${last}回`}</p>
+            <p class="log-howto">「くわしく」を押すと、理由、迷ったこと、まちがえたことまで、書いたまま読めます。</p>
+            <button type="button" class="btn btn-quiet log-toggle" id="log-toggle">すべて開く</button>
             {works.length > 0 && (
               <div class="log-added">
                 <p class="log-added-title">この日増えた作品 <span>{works.length}件</span></p>
@@ -113,19 +99,20 @@ const hasMistake = (e: LogEntry) => mistakesOf([e]).length > 0;
                 )}
               </div>
             )}
-          </div>
+          </div>}
           <div class="log-entries">
             {group.entries.map((entry) => (
               <details class="log-entry" id={`entry-${entry.index + 1}`} open={entry.index === openIndex}>
                 <summary>
                   <span class="log-head">
                     <span class="log-no">第<b class="num">{entry.index + 1}</b>回</span>
-                    {entry.time && <span class="log-time num">{entry.time}</span>}
-                    <span class="log-kinds">
-                      {entry.kinds.map((k) => (
-                        <span class={`chip log-kind log-kind-${k}`}>{LOG_KIND_LABELS[k]}</span>
-                      ))}
-                      {withOwner([entry]).length > 0 && <span class="chip log-kind">持ち主と話しながら</span>}
+                    <span class="log-when">
+                      {[
+                        !whole && formatLogDate(entry.date),
+                        entry.time,
+                        ...entry.kinds.map((k) => LOG_KIND_LABELS[k]),
+                        withOwner([entry]).length > 0 && '持ち主と話しながら',
+                      ].filter(Boolean).join('・')}
                     </span>
                   </span>
                   <span class="log-title">{plainTitle(entry.title)}</span>
@@ -138,8 +125,8 @@ const hasMistake = (e: LogEntry) => mistakesOf([e]).length > 0;
                   )}
                   <span class="log-foot">
                     <span class="log-open" aria-hidden="true">
-                      <span class="log-open-closed">くわしい記録を開く</span>
-                      <span class="log-open-opened">閉じる</span>
+                      <span class="log-open-closed">くわしく</span>
+                      <span class="log-open-opened">とじる</span>
                     </span>
                     {hasDoubt(entry) && <span class="log-flag is-mayoi">迷ったことあり</span>}
                     {hasMistake(entry) && <span class="log-flag is-mistake">まちがえたことあり</span>}
@@ -164,7 +151,7 @@ const hasMistake = (e: LogEntry) => mistakesOf([e]).length > 0;
             ))}
             {left > 0 && (
               <a class="log-rest" href={logDayPath(base, group.date)}>
-                <span>{formatLogDate(group.date)}の、ほかの<b class="num">{left}</b>回を読む</span>
+                {formatLogDate(group.date)}の、ほかの<b class="num">{left}</b>回を読む
               </a>
             )}
           </div>
