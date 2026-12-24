@@ -139,12 +139,16 @@ describe('writing', () => {
   it('shows where the kite left the sample, and which way', () => {
     const model = parts[0]!.p.path;
     expect(slip(model, model).d).toBeLessThan(1);
-    const moved = (x: number, y: number) => slip(model.map((q) => [q[0]! + x, q[1]! + y]), model);
-    expect(moved(0, 40)).toMatchObject({ say: '高すぎ' });
-    expect(moved(0, -40)).toMatchObject({ say: '低すぎ' });
-    // へ is written to the right: farther right is too far, farther left is not enough
-    expect(moved(40, 0)).toMatchObject({ say: 'のびすぎ' });
-    expect(moved(-40, 0)).toMatchObject({ say: 'たりない' });
+    const moved = (m: Point[], x: number, y: number) => slip(m.map((q) => [q[0]! + x, q[1]! + y]), m);
+    expect(moved(model, 0, 40)).toMatchObject({ say: '高すぎ' });
+    expect(moved(model, 0, -40)).toMatchObject({ say: '低すぎ' });
+    // Only the end is wrong: the mark stands there, not where the line was still good
+    const late = slip(model.map((q, i) => (i < model.length * 0.7 ? q : [q[0]!, q[1]! + 60])), model);
+    expect(late.x).toBeGreaterThan(model[Math.floor(model.length * 0.65)]![0]!);
+    // Left and right are said only where the line stands upright
+    const down = Array.from({ length: 60 }, (_, i) => [100 + i * 0.6, 280 - i * 4, i * 4]);
+    expect(moved(down, 50, 0)).toMatchObject({ say: '右すぎ' });
+    expect(moved(down, -50, 0)).toMatchObject({ say: '左すぎ' });
   });
 
   it('knows during the flight whether the kite is on the line', () => {

@@ -875,7 +875,7 @@ function tip() {
   const h = mean('h');
   const w = mean('w');
   if (Math.max(Math.abs(h), Math.abs(w)) < 0.1) return '';
-  if (Math.abs(h) > Math.abs(w)) return h > 0 ? '上下に動かしすぎ。曲がる所の、少し前で返す' : '上下が小さめ。もう少し大きく動かす';
+  if (Math.abs(h) > Math.abs(w)) return h > 0 ? '上下に動かしすぎ。曲がる所の、少し前で返す' : '上下が小さめ。もっと大きく動かす';
   return w > 0 ? '横にのびすぎ。強い風の高さに、長くいない' : '横が足りない。風にのる時間を、もう少し長く';
 }
 function finish() {
@@ -896,7 +896,8 @@ function finish() {
   keep();
   const name = nameOf(D.work.id, oddities(D.work, paths), score);
   const heard = marks.map((m, i) => (m.read === D.work.parts[i].c ? shown(i) : (m.read ?? '？'))).join('');
-  ended = { score, better, best: q.best, name, heard, tip: tip() };
+  // 花丸の日は、ほめるだけ
+  ended = { score, better, best: q.best, name, heard, tip: score < 85 ? tip() : '' };
   $('live').textContent = `${name}。${score}点`;
   result();
   send();
@@ -907,7 +908,7 @@ function result() {
   const next = D.i + 1 < DAYS;
   const right = heard === D.work.word;
   sheet(`<div class="fuda"><canvas id="mark" width="240" height="240" role="img" aria-label="${score}点"></canvas>
-    <div class="text"><h2 id="cardTitle">${name}</h2>
+    <div class="text"><h2 id="cardTitle"${name.split('、').some((q) => q.length > 8) ? ' class="long"' : ''}>${name}</h2>
     <p>${right ? `下の人は、ちゃんと<i>「${heard}」と</i>読んだ` : `下の人には<i>「${heard}」と</i>読めた`}</p>
     <p class="why${better ? ' good' : ''}">${better ? 'いままでで、いちばん' : help || (best > score ? `いちばんは ${best}点` : '')}</p></div></div>
     <div class="row">${next ? `<button class="btn main" data-do="next">${dayOf(D.i + 1).name}へ</button>` : ''}<button class="btn ${next ? '' : 'main'}" data-do="again">もう一度</button></div>`, 'result');

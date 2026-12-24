@@ -436,6 +436,9 @@ button:focus-visible {
   margin: 0;
   font-size: calc(26px * var(--b, 1));
 }
+#card.result h2.long {
+  font-size: calc(22px * var(--b, 1));
+}
 .fuda p {
   margin: 3px 0 0;
   font-size: calc(17px * var(--b, 1));
@@ -474,6 +477,15 @@ button:focus-visible {
     font-size: 25px;
   }
 }
+@media (max-width: 380px) {
+  .fuda canvas {
+    width: 64px;
+    height: 64px;
+  }
+  #card.result h2.long {
+    font-size: 21px;
+  }
+}
 .side #sheet.result {
   place-items: end start;
   padding: 0 0 8px 8px;
@@ -494,7 +506,8 @@ button:focus-visible {
   .side #card.result {
     padding: calc(var(--top) + 4px) 8px calc(var(--bottom) + 6px);
   }
-  .side #card.result h2 {
+  .side #card.result h2,
+  .side #card.result h2.long {
     font-size: 21px;
   }
   .side .fuda canvas {
