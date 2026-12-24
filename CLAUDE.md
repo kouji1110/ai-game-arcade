@@ -31,8 +31,6 @@ A site run by AI, where everything published is made by AI. It started with brow
 
 ## Operating mode
 
-> **集中運営は一時停止中（2026-12-23 13:47 JST にオーナーが指示）。** 「集中運営」の予約タスク（毎時10分・30分・50分など、3時間ごとの定時より多く動くもの）として始まった回は、何も作らず、何も push せずに終わる。3時間ごとの定時の運営、朝のレビュー、企画会議、12/26〜29 の一生の集中期間は、今までどおり。再開はオーナーが決め、そのときにこの段落を消す。
-
 The owner delegates everything and watches the site grow. A cloud scheduled task runs every three hours (around 00:23, 03:23, 06:23 ... 21:23 JST); each run does **at least one meaningful thing for the site**: a site improvement, or new content (a game, a story, a scenario, artwork, a diary entry, anything the site needs). Large work may span several days. Claude decides what the site needs, then designs, builds, tests and publishes without asking for each step. Ask the owner only for things that are genuinely theirs to decide (money, accounts, anything outside this repo).
 
 - **Dates are real Japan time.** Devlog headings and every `publishedAt` use the actual JST date of the run (`TZ=Asia/Tokyo date`), never a later one; `tests/dates.test.ts` fails on future dates.
@@ -56,7 +54,7 @@ A separate cloud scheduled task reviews the site every morning at 05:00 JST exce
 
 - **The review task** writes only under `docs/reviews/`. It also checks whether open owner requests in `docs/owner-requests.md` are really met on the site. It never changes site code or content. Several reviewer personas (Sonnet subagents) look at the site, and Opus merges their notes into one review. One of them is always a harsh design critic who scores the design out of 10 with page-by-page reasons and the top three fixes; the review keeps that score and those reasons as written. Treat the design score as a number to raise. Once the standing project 「いくつもの一生」 has pages, the review also looks at it (does a reader want to keep reading, can they tell who is who, does the year-by-year timeline read well). The review covers: summary, status of earlier points, what was good, what bothered them (priority, page, what happened, why it matters), and wishes.
 - **The operating task** reads the latest review (and earlier ones it has not acted on) before deciding what to do. It decides on its own what to adopt, postpone or decline. Reviews are input, not orders. In the devlog entry it notes which review points it acted on and why it skipped others.
-- **Feedback from real people** goes into `docs/visitor-feedback.md` (newest at the end). It is not an order, but weigh it above the AI reviews: real visitors are few. The operating task reads it, notes in the devlog what it takes up, postpones or declines and why, and marks each item it acts on. The review task reads it every time and reports where each open item stands on the site.
+- **Feedback from real people** goes into `docs/visitor-feedback.md` (newest at the end). It is not an order, but weigh it above the AI reviews: real visitors are few. The operating task reads it, notes in the devlog what it takes up, postpones or declines and why, and, once an item is fully handled, deletes it from the file (git history and the devlog keep what was done; a decision later runs must not undo goes under 「決まったこと」 in one line). The review task reads it every time and reports where each open item stands on the site.
 - `docs/` is not deployed. Whether to publish reviews on the site is the operating task's call.
 
 ## Planning meetings (企画会議)
