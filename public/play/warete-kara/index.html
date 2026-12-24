@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>割れてからの皿</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="title.css" />
+    <script src="phrase.js" defer></script>
+    <script src="hand.js"></script>
+  </head>
+  <body>
+    <div id="app" data-screen="title">
+      <section class="screen poster hung" id="title" aria-label="はじめの画面" style="--sheet: #11192c; --sheet-ink: #ffffff">
+        <div class="poster-head">
+          <h1>割れてからの皿</h1>
+          <p>かけらをつないで、<br />金でとめる。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="go"><b>はじめる</b><span id="goNote"></span></button>
+          <button class="poster-btn" id="goDaily"><b>今日の皿</b><span id="dayNote"></span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goFree">自分で割る</button>
+            <button class="poster-link" id="goShelf">食器棚</button>
+            <button class="poster-link" id="goHelp">遊び方</button>
+            <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
+          </div>
+        </div>
+      </section>
+
+      <main id="play" aria-label="割れてからの皿" data-phase="look">
+        <canvas id="view" tabindex="0" aria-label="机の上のかけら。Nで次のかけら、矢印キーで動かす、Rでまわす、Enterで置く"></canvas>
+        <header id="bar">
+          <button class="icon" id="home" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <p id="who"></p>
+          <button class="icon" id="sound" aria-label="音" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg></button>
+        </header>
+        <p id="say"></p>
+        <i id="spot" aria-hidden="true"></i>
+        <div id="tools">
+          <button class="icon big" id="left" aria-label="左にまわす"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7.6A7 7 0 1 1 5 13M7.4 3v5h5" /></svg></button>
+          <button class="btn" id="hint">ヒント</button>
+          <button class="icon big" id="right" aria-label="右にまわす"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7.6A7 7 0 1 0 19 13M16.6 3v5h-5" /></svg></button>
+        </div>
+        <div id="lend">
+          <div id="donors"></div>
+          <button class="btn main" id="lendOk" disabled>ここを借りる</button>
+        </div>
+        <section id="end" hidden>
+          <h2 id="endLine"></h2>
+          <p id="endMore"></p>
+          <div class="row"><button class="btn main" id="on"></button><button class="btn" id="again">もう一度</button></div>
+        </section>
+      </main>
+      <p id="live" role="status" aria-live="polite"></p>
+      <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle"></div></div>
+    </div>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>

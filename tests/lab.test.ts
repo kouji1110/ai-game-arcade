@@ -9,6 +9,7 @@ import { chanceNone, own, parties, ringSwap, shuffle } from '../src/lib/lab/kouk
 import { board, rides } from '../src/lib/lab/seki';
 import { DICE, answerTo, arrows, odds, toss, totals } from '../src/lib/lab/saikoro';
 import { bestPass, chance as getLargest, rankOf, run as boxes100, take, widths } from '../src/lib/lab/mikan';
+import { needed, share, start, walk, wetWalks } from '../src/lib/lab/kasa';
 import { PEOPLE, TRIES, chance as allFind, circles, fill, rings, search } from '../src/lib/lab/boxes';
 import { buses, expected, nextBus } from '../src/lib/lab/bus';
 import { around, grow, isLess, report } from '../src/lib/lab/friends';
@@ -543,5 +544,26 @@ describe('いちばん大きいみかん', () => {
       expect(w[11]).toBeLessThanOrEqual(1);
       for (let k = 1; k < 12; k++) expect(w[k]! - w[k - 1]!).toBeGreaterThan(0.015);
     }
+  });
+});
+
+describe('傘が何本あればぬれない', () => {
+  it('moves an umbrella only when it rains and there is one', () => {
+    const day = start(3);
+    expect(day.at).toEqual([2, 1]);
+    expect(walk(day, false)).toEqual({ rain: false, took: false, wet: false });
+    expect(day.at).toEqual([2, 1]);
+    expect(walk(day, true).took).toBe(true);
+    expect(day.at).toEqual([3, 0]);
+    const none = start(0);
+    expect(walk(none, true).wet).toBe(true);
+    expect([none.walked, none.wet]).toEqual([1, 1]);
+  });
+  it('gets wet as often as the formula says, and needs 21 umbrellas', () => {
+    expect(share(1)).toBeCloseTo(0.1235, 3);
+    expect(share(2)).toBeCloseTo(0.0778, 3);
+    expect(share(5)).toBeCloseTo(0.0368, 3);
+    expect(needed()).toBe(21);
+    for (const n of [1, 2, 5]) expect(wetWalks(random(n), n, 200000) / 200000).toBeCloseTo(share(n), 2);
   });
 });

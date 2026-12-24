@@ -9,7 +9,7 @@ const SKIN = '#f0c8a0';
 const SEA = '#6fa9c6';
 const FOAM = '#b9dcea';
 const PLANK = '#e3cfa8';
-export const FREE: readonly (readonly [number, number])[] = [[600, 204], [842, 188], [1320, 196], [122, 456], [600, 462], [842, 468], [1320, 456]];
+export const FREE: readonly (readonly [number, number])[] = [[122, 456], [600, 462], [842, 468], [1320, 456]];
 
 const n = (v: number) => Math.round(v * 10) / 10;
 /** Snow lies on it in winter, and one sees it is an island: sand and a rim of foam all round. */
@@ -82,6 +82,45 @@ function tsutsumi() {
   put(person(1172, 454, '#2f7a6d', '#23307f') + path('M1180 424l24-7 5 14-26 6Z', '#d9483b'));
 }
 
+/** 金でつないだ大皿の島: 立てかけた皿のうらが、直す人の仕事場 */
+function sara() {
+  at('game:warete-kara');
+  islet(600, 204);
+  put(circ(600, 118, 82, '#a98660') + circ(600, 114, 82, '#f3efda') + circ(600, 114, 60, '#e6dfc4') + circ(600, 114, 56, '#f3efda'));
+  put(line('M578 194l6-34-10-28 14-26-8-30 14-42M588 106l34-14 12-26M622 92l54 6M574 132l-52 4M584 160l38 6 24-20 34 4M622 166l8 24', '#6b2f12', 7) + line('M578 194l6-34-10-28 14-26-8-30 14-42M588 106l34-14 12-26M622 92l54 6M574 132l-52 4M584 160l38 6 24-20 34 4M622 166l8 24', '#e9b93a', 4.5));
+  put(path('M536 66q22-34 64-34t64 34q-14 7-30-3t-34 1-34 0-30 2Z', SNOW).replace('<path', '<path class="yuki"'));
+  put(line('M532 206l14-34M668 206l-14-34', '#8a5a3c', 7) + rect(586, 170, 26, 32, '#5d2a24', 10));
+  light(589, 174, 20, 26, 8);
+  put(person(692, 200, '#26365c', '#f3c23c') + line('M684 178l-12-8', '#26365c', 5) + circ(669, 168, 4, '#e9b93a'));
+}
+
+/** 角だけ残った たばこ屋: まわりの町は、もうない。電話のほうを見ると、道が見える人がいる */
+function tabako() {
+  at('story:tabakoya-no-kado');
+  islet(842, 188);
+  put(rect(790, 98, 88, 86, '#fffaf0', 2) + rect(790, 160, 88, 24, '#1e6a5a') + path('M778 100l10-26h92l12 26Z', '#3d6f8f') + snowOn('M786 80q2-8 12-9h76q10 2 12 9-20 7-46 1t-54-1Z'));
+  put(rect(798, 112, 72, 18, '#d8322b', 2) + words(834, 126, 'たばこ', 15, '#ffffff') + rect(800, 134, 44, 24, '#31455a', 2) + circ(822, 149, 6, SKIN) + path('M814 148a8 8 0 0 1 16 0Z', '#c9cfd6'));
+  light(800, 134, 44, 24, 2);
+  put(rect(850, 136, 18, 48, '#8a5a3c', 2) + rect(884, 142, 26, 42, '#e3483b', 3) + rect(888, 147, 18, 12, '#ffd9b8', 2));
+  put(line('M766 186v-72', '#8b94a0', 5) + `<g transform="rotate(-6 766 112)">${rect(742, 100, 48, 18, '#2f6fde', 3)}</g>` + path('M752 109l10-6v4h16v5h-16v4Z', '#ffffff'));
+  lights.push(rect(798, 112, 72, 18, '#ff8a70', 2));
+}
+
+/** 傘の島: 傘が21本。それなのに、出かけた人の手には1本もない */
+function kasa() {
+  at('page:lab/kasa/');
+  islet(1320, 196);
+  const cols = ['#d8322b', '#2f6fde', '#ffd21e', '#3f8a4f', '#8a56c2', '#f59a23', '#3fa3a0'];
+  const one = (x: number, y: number, r: number, i: number) => line(`M${x} ${y}v${n(r * 1.05)}`, INK, 2.4) + path(`M${x - r} ${y}a${r} ${n(r * 0.86)} 0 0 1 ${r * 2} 0q-${n(r / 3)}-${n(r / 4)}-${n((r * 2) / 3)} 0t-${n((r * 2) / 3)} 0-${n((r * 2) / 3)} 0Z`, cols[i % 7]!) + line(`M${x} ${n(y - r * 0.86)}v-5`, INK, 2.4);
+  put(rect(1284, 128, 72, 62, '#fffaf0', 2) + rect(1308, 150, 24, 40, '#5d2a24', 2));
+  light(1290, 138, 13, 15, 2);
+  light(1338, 138, 13, 15, 2);
+  const spots = [[1268, 132, 24], [1372, 132, 24], [1296, 118, 26], [1344, 118, 26], [1320, 104, 28], [1282, 96, 22], [1358, 96, 22], [1304, 78, 22], [1338, 78, 22], [1320, 56, 24]];
+  put(spots.map(([x, y, r], i) => one(x!, y!, r!, i * 3)).join('') + snowOn('M1302 47q6-13 18-14t19 13q-9 5-19 1t-18 0Z'));
+  put(Array.from({ length: 11 }, (_, i) => line(`M${1232 + i * 5} ${186 - (i % 2) * 3}l${2 - (i % 3)}-30q0-6 5-5`, cols[(i * 2) % 7]!, 3.4)).join('') + rect(1229, 172, 58, 18, '#8b94a0', 2));
+  put(person(1396, 190, '#3f7fb5', '#5d3a2a') + line('M1378 128l-5 10M1396 122l-5 10M1414 130l-5 10M1404 144l-4 8', '#ffffff', 3));
+}
+
 export function drawKojima() {
   land(rect(-720, 0, 2880, 560, SEA));
   // Water
@@ -110,6 +149,9 @@ export function drawKojima() {
   const ferry = path('M676 322H784L768 346H694Z', '#2f4d6e') + rect(676, 318, 108, 6, '#ffffff', 2) + rect(700, 292, 56, 27, '#fffaf0', 3) + rect(738, 276, 12, 17, '#d8322b', 1);
   put(ferry + [706, 723, 740].map((x) => rect(x, 299, 12, 11, '#7f9db0', 2)).join('') + snowOn('M698 293q0-7 7-7h30v7q-18 5-37 0Z') + line('M662 350q9-8 18 0t18 0 18 0 18 0 18 0 18 0 18 0', '#ffffff', 4));
   lights.push([706, 723, 740].map((x) => rect(x, 299, 12, 11, '#ffd45c', 2)).join('') + circ(780, 314, 4, '#ff5a4a'));
+  sara();
+  tabako();
+  kasa();
   mikan();
   tegami();
   doors();

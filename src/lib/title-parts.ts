@@ -14,6 +14,8 @@ const TURNS: readonly string[] = [
   '字幕は|自動生成です',
   'となりの|Wi-Fi',
   'そこじゃない|福笑い',
+  '割れてからの|皿',
+  'たばこ屋の|あった角',
   '雪、|うちの前に|置かないで',
 ];
 const BY_TITLE = new Map(TURNS.map((t) => [t.replaceAll('|', ''), t.split('|')]));

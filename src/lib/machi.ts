@@ -258,6 +258,9 @@ export const DISTRICTS: readonly District[] = [
   {
     // Off the shore: twelve islets, some still empty (`FREE` in machi-kojima.ts). The next works go here.
     id: 'kojima', name: '沖の小島', wide: true, sea: true, places: [
+      { ref: 'game:warete-kara', spot: '直した大皿の島', x: 600, y: UP + 6, label: '割れてからの皿' },
+      { ref: 'story:tabakoya-no-kado', spot: '角だけのたばこ屋', x: TILE.w + 122, y: UP - 8, label: 'たばこ屋のあった角' },
+      { ref: 'page:lab/kasa/', spot: '傘が21本の島', x: TILE.w + 600, y: UP, label: '傘は何本いる？', kind: '見る' },
       { ref: 'page:lab/mikan/', spot: 'みかんの木の島', x: L, y: UP, label: 'いちばん大きいみかん', kind: '見る' },
       { ref: 'page:tools/tegami/', spot: '流れついたびん', x: M, y: UP - 6, label: 'たてにかくす手紙', kind: '使う' },
       { ref: 'page:lab/monty-hall/', spot: '3つのドア', x: TILE.w + M, y: UP + 2, label: '3つのドア', kind: '見る' },

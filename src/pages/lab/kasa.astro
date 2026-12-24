@@ -1,0 +1,240 @@
+---
+import LabPage from '../../components/LabPage.astro';
+import { MOST, RAIN, WALKS, needed, share } from '../../lib/lab/kasa';
+
+const percent = (p: number) => `${(p * 100).toFixed(1)}%`;
+const enough = needed();
+const rainy = Math.round(RAIN * 10);
+---
+
+<LabPage slug="kasa">
+  <section class="lab-stage ks" data-ks aria-label="傘2本で歩いてみる">
+    <h2>まず、傘2本で歩いてみる</h2>
+    <p class="ks-lead">朝は家から会社へ、夕方は会社から家へ。出るときに雨で、そこに傘があれば持っていきます。雨は10回に{rainy}回です。</p>
+    <canvas class="ks-scene" data-scene role="img" aria-label="左に家、右に会社。それぞれの傘立てに残っている傘と、歩いている人"></canvas>
+    <p class="lab-say" role="status" data-say>はじめは、家に1本、会社に1本。</p>
+    <div class="ks-keys">
+      <button type="button" class="btn btn-hi" data-one>1回歩く</button>
+      <button type="button" class="btn" data-many>30日ぶん早送り</button>
+    </div>
+    <dl class="ks-count">
+      <div><dt>歩いた</dt><dd><b data-walked>0</b>回</dd></div>
+      <div><dt>ぬれた</dt><dd><b data-wet>0</b>回</dd></div>
+    </dl>
+    <button type="button" class="btn btn-quiet" data-reset>はじめから</button>
+  </section>
+
+  <section class="lab-stage ks" data-ks-many aria-label="傘の本数を変えて1万回">
+    <h2>傘をふやして、{WALKS / 10000}万回歩く</h2>
+    <p class="ks-lead">傘は、はじめに家と会社へ半分ずつ置きます。</p>
+    <label class="lab-knob"><span>傘の本数 <output class="num" data-count>2本</output></span><input type="range" min="1" max={MOST} value="2" data-knob /></label>
+    <div class="lab-row">
+      <button type="button" class="btn" data-less aria-label="傘を1本へらす">− 1本</button>
+      <button type="button" class="btn" data-more aria-label="傘を1本ふやす">＋ 1本</button>
+      <button type="button" class="btn" data-run>この本数で1万回</button>
+    </div>
+    <p class="lab-big ks-big" data-tally hidden><b data-pct></b><span data-num></span></p>
+    <button type="button" class="btn btn-hi ks-sweep" data-sweep>1本から{MOST}本まで、ぜんぶためす</button>
+    <p class="lab-say" role="status" data-say></p>
+    <canvas class="ks-chart" data-chart role="img" aria-label="傘の本数ごとの、ぬれた割合。1%の線が引いてある"></canvas>
+    <div data-result></div>
+  </section>
+
+  <Fragment slot="why">
+    <p>晴れた日は、傘を持たずに出ます。行きが雨で帰りが晴れなら、傘は会社に置いたまま。そうして傘は片方にかたより、雨の日に、いる側の傘立てが空になります。</p>
+    <p>長く続けると、出かけるときにその場にある傘が1本の場合、2本の場合……全部ある場合は、どれも同じくらい起こります。0本の場合だけは少なくて、その0.7倍（晴れの割合のぶん）です。0本で、そのうえ雨（0.3）だと、ぬれます。</p>
+    <p class="ks-sum">ぬれる割合 ＝ 0.3 × 0.7 ÷（傘の本数 ＋ 0.7）</p>
+    <p>1本なら{percent(share(1))}、2本で{percent(share(2))}、5本で{percent(share(5))}。分母に本数があるだけなので、ふやすほど、1本ぶんの効き目は小さくなります。{enough - 1}本でもまだ{(share(enough - 1) * 100).toFixed(3)}%で、{enough}本でやっと{(share(enough) * 100).toFixed(3)}%と、1%を下回ります。</p>
+    <p>じつは、もっと簡単な手があります。折りたたみ傘を1本、かばんに入れっぱなしにすることです。これなら1本で、ぬれません。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { MOST, WALKS, needed, start, walk, wetWalks, type Walk } from '../../lib/lab/kasa';
+  import { fresh } from '../../lib/lab/rng';
+  import { done, loop, onLook, reduced } from '../../scripts/lab/kit';
+  import { drawChart, drawScene } from '../../scripts/lab/kasa-draw';
+
+  onPage('lab-kasa', (signal) => {
+    const first = document.querySelector<HTMLElement>('[data-ks]');
+    const second = document.querySelector<HTMLElement>('[data-ks-many]');
+    if (!first || !second) return;
+    const q = <T extends Element = HTMLElement>(from: Element, s: string) => from.querySelector<T>(s)!;
+    const rnd = fresh();
+    // The title turns between its words.
+    document.querySelector('.lab-head h1')!.replaceChildren('傘が', document.createElement('wbr'), '何本あれば', document.createElement('wbr'), 'ぬれない？');
+
+    // ---- two umbrellas, walk by walk
+    const scene = q<HTMLCanvasElement>(first, '[data-scene]');
+    const oneKey = q<HTMLButtonElement>(first, '[data-one]');
+    const manyKey = q<HTMLButtonElement>(first, '[data-many]');
+    const say = q(first, '[data-say]');
+    let day = start(2);
+    /** The walk under way: what happened, who stood where before it, how far it has got. */
+    let now: { w: Walk; stands: [number, number]; from: 0 | 1; t: number } | undefined;
+    let last: Walk | undefined;
+    let left = 0;
+    let clock = 0;
+    const draw = () => {
+      if (now) {
+        const where = now.from ? 1 - now.t : now.t;
+        drawScene(scene, { stands: now.stands, where, rain: now.w.rain, carrying: now.w.took, wet: now.w.wet, clock });
+      } else drawScene(scene, { stands: day.at, where: day.here, rain: last ? last.rain : null, carrying: false, wet: !!last?.wet, clock });
+    };
+    const counts = () => {
+      q(first, '[data-walked]').textContent = String(day.walked);
+      q(first, '[data-wet]').textContent = String(day.wet);
+    };
+    const go = () => {
+      const from = day.here;
+      const stands: [number, number] = [...day.at];
+      const w = walk(day, rnd() < 0.3);
+      if (w.took) stands[from]--;
+      now = { w, stands, from, t: 0 };
+    };
+    const words = (w: Walk) => {
+      const from = day.here ? '家' : '会社';
+      const to = day.here ? '会社' : '家';
+      return w.took ? `雨。傘を持って、${to}へ。` : w.wet ? `雨なのに、${from}に傘がない！ ぬれました。` : `晴れ。傘は持たずに、${to}へ。`;
+    };
+    const pile = () => (day.at[day.here] === 0 ? `傘は2本とも、${day.here ? '家' : '会社'}にあります。` : '');
+    const arrive = () => {
+      last = now!.w;
+      now = undefined;
+      counts();
+    };
+    const idle = () => {
+      oneKey.disabled = manyKey.disabled = false;
+      manyKey.textContent = '30日ぶん早送り';
+    };
+    const anim = loop(signal, (dt) => {
+      if (!now) return false;
+      clock += dt;
+      const fast = left > 0;
+      now.t += dt / (fast ? 0.14 : 1);
+      if (now.t < 1) {
+        draw();
+        return true;
+      }
+      arrive();
+      if (fast && --left > 0) {
+        go();
+        say.textContent = `${Math.floor(day.walked / 2) + 1}日め…`;
+        draw();
+        return true;
+      }
+      say.textContent = fast ? `${day.walked}回歩いて、ぬれたのは${day.wet}回。${pile()}` : words(last!) + pile();
+      idle();
+      draw();
+      return false;
+    });
+    const begin = (walks: number) => {
+      if (now) return;
+      if (reduced()) {
+        for (let i = 0; i < Math.max(1, walks); i++) {
+          go();
+          arrive();
+        }
+        say.textContent = walks ? `${day.walked}回歩いて、ぬれたのは${day.wet}回。${pile()}` : words(last!) + pile();
+        return draw();
+      }
+      left = walks;
+      oneKey.disabled = manyKey.disabled = true;
+      go();
+      say.textContent = walks ? '早送り中…' : now!.w.rain ? '雨です。' : '晴れです。';
+      anim.start();
+    };
+    oneKey.addEventListener('click', () => begin(0));
+    manyKey.addEventListener('click', () => begin(60));
+    q(first, '[data-reset]').addEventListener('click', () => {
+      anim.stop();
+      day = start(2);
+      now = last = undefined;
+      left = 0;
+      idle();
+      counts();
+      say.textContent = 'はじめは、家に1本、会社に1本。';
+      draw();
+    });
+    onLook(scene, signal, draw);
+
+    // ---- ten thousand walks
+    const knob = q<HTMLInputElement>(second, '[data-knob]');
+    const chart = q<HTMLCanvasElement>(second, '[data-chart]');
+    const sweepKey = q<HTMLButtonElement>(second, '[data-sweep]');
+    const tallyLine = q(second, '[data-tally]');
+    let dots: (number | undefined)[] = [];
+    let full = false;
+    let next = 1;
+    const n = () => Number(knob.value);
+    const guess = () => {
+      const b = document.querySelector('[data-lab="kasa"] [data-guess] button[aria-pressed="true"]');
+      return b ? parseInt(b.textContent!, 10) : undefined;
+    };
+    const paint = () => drawChart(chart, { dots, n: n(), guess: guess(), full });
+    const set = (v: number) => {
+      knob.value = String(v);
+      q(second, '[data-count]').textContent = `${n()}本`;
+      tallyLine.hidden = true;
+      paint();
+    };
+    knob.addEventListener('input', () => set(n()));
+    q(second, '[data-less]').addEventListener('click', () => set(Math.max(1, n() - 1)));
+    q(second, '[data-more]').addEventListener('click', () => set(Math.min(MOST, n() + 1)));
+    q(second, '[data-run]').addEventListener('click', () => {
+      const wet = wetWalks(rnd, n());
+      dots[n()] = wet / WALKS;
+      q(second, '[data-pct]').textContent = `${((wet / WALKS) * 100).toFixed(1)}%`;
+      q(second, '[data-num]').textContent = `傘${n()}本で、1万回のうち${wet}回ぬれた`;
+      tallyLine.hidden = false;
+      paint();
+    });
+    document.querySelector('[data-lab="kasa"] [data-guess]')?.addEventListener('click', () => queueMicrotask(paint), { signal });
+
+    const finish = () => {
+      full = true;
+      paint();
+      const under = dots.findIndex((p) => p !== undefined && p < 0.01);
+      q(second, '[data-say]').textContent = `${under < 0 ? 'この実験では、1%を下回る点はありませんでした。' : `この実験の点が、はじめて1%を下回ったのは${under}本。`}1%の近くは点がゆれます。計算（黄色い線）では${needed()}本です。`;
+      sweepKey.disabled = false;
+      sweepKey.textContent = 'もう一度、ぜんぶためす';
+      done(second);
+    };
+    const step = () => {
+      dots[next] = wetWalks(rnd, next) / WALKS;
+      next++;
+    };
+    const sweep = loop(signal, () => {
+      step();
+      q(second, '[data-say]').textContent = `傘${next - 1}本で、1万回歩きました。`;
+      if (next <= MOST) {
+        paint();
+        return true;
+      }
+      finish();
+      return false;
+    });
+    sweepKey.addEventListener('click', () => {
+      dots = [];
+      full = false;
+      next = 1;
+      sweepKey.disabled = true;
+      tallyLine.hidden = true;
+      const { top, bottom } = chart.getBoundingClientRect();
+      if (bottom > innerHeight || top < 0) chart.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' });
+      if (reduced()) {
+        while (next <= MOST) step();
+        return finish();
+      }
+      sweep.start();
+    });
+    onLook(chart, signal, paint);
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-kasa.css';
+  @import '../../styles/lab-why.css';
+</style>

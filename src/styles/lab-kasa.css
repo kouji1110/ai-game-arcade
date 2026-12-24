@@ -1,0 +1,124 @@
+/* 実験室: umbrellas at home and at work (lab/kasa.astro). */
+.lab[data-lab='kasa'] h1 {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  --ph: 0;
+}
+
+.ks {
+  justify-items: center;
+  text-align: center;
+}
+
+.ks > * {
+  min-width: 0;
+}
+
+.ks h2,
+.ks p {
+  word-break: auto-phrase;
+  --ph: 1;
+  text-wrap: balance;
+}
+
+.ks-lead {
+  margin: 0;
+  max-width: 34em;
+}
+
+.ks-scene {
+  height: 290px;
+  max-width: 680px;
+}
+
+.ks .lab-say {
+  min-height: 3.5em;
+}
+
+.ks-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+  max-width: 480px;
+}
+
+.ks-keys .btn {
+  flex: 1 1 150px;
+  justify-content: center;
+  min-height: 60px;
+  font-size: var(--fs-lg);
+}
+
+.ks-count {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0;
+}
+
+.ks-count div {
+  flex: 1;
+  padding: 10px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.ks-count dt {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.ks-count dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.ks-count b {
+  margin-right: 4px;
+  font-family: var(--display);
+  font-size: var(--fs-2xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.ks .lab-knob {
+  width: 100%;
+  max-width: 560px;
+}
+
+.ks .lab-row {
+  justify-content: center;
+}
+
+.ks-big {
+  justify-content: center;
+}
+
+.ks-big[hidden] {
+  display: none;
+}
+
+.ks-sweep {
+  min-height: 56px;
+  text-align: center;
+}
+
+.ks-chart {
+  height: clamp(320px, 48vh, 440px);
+  max-width: 860px;
+}
+
+.ks [data-result] {
+  width: 100%;
+}
+
+.ks .lab-result {
+  text-wrap: pretty;
+}
+
+.lab-why .ks-sum {
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}

@@ -149,7 +149,14 @@ function mikans(): string {
   // On the belt, small and large by turns; the list and the card cut the edges.
   return `${ground(HI)}<rect x="-20" y="150" width="360" height="32" rx="16" fill="${INK}"/>${rollers}${mikan(90, 20)}${mikan(153, 40)}${mikan(224, 27)}`;
 }
+function umbrella(): string {
+  const rnd = random(5);
+  const rain = Array.from({ length: 46 }, () => `M${(rnd() * 340).toFixed(0)} ${(rnd() * 180).toFixed(0)}l-6 18`).join('');
+  // One walker under one umbrella; the list and the card cut the edges, so all stays in the middle.
+  return `${ground(INK)}<path d="${rain}" stroke="${GREY}" stroke-width="3" stroke-linecap="round"/><g transform="translate(160 104) scale(.68) translate(-160 -110)"><path d="M160 34v6" stroke="${PALE}" stroke-width="7" stroke-linecap="round"/><path d="M76 102a84 66 0 0 1 168 0q-21-16-42 0q-21-16-42 0q-21-16-42 0q-21-16-42 0z" fill="${HI}"/><path d="M160 96v46" stroke="${PALE}" stroke-width="6" stroke-linecap="round"/><circle cx="142" cy="116" r="13" fill="${PALE}"/><path d="M140 134v22l-14 22m14-22l15 22M140 140l20 2" fill="none" stroke="${PALE}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+}
 const ART: Record<string, () => string> = {
+  kasa: umbrella,
   mikan: mikans,
   saikoro: dice,
   seki: car,

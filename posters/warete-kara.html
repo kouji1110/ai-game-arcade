@@ -1,0 +1,39 @@
+<!-- 割れてからの皿: 直した皿の金のつぎめが、冬の木の枝。白い皿は、枝のむこうの月。小鳥は、金の枝にとまる -->
+<style>body{background:#10182c}svg,canvas{position:absolute;inset:0}</style>
+<canvas id="c" width="900" height="1200" style="width:600px;height:800px"></canvas>
+<svg width="600" height="800" viewBox="0 0 600 800">
+<g id="birds" fill="#10182c"></g>
+<g font-family="Kaisei Opti" font-weight="700" fill="#173a74">
+<text x="300" y="733" text-anchor="middle" font-size="76" textLength="520" fill="#f7f4e8">割れてからの皿</text></g>
+</svg>
+<script>
+const g=document.getElementById('c').getContext('2d');g.scale(1.5,1.5);
+let s=73;const r=()=>(s=(s*16807)%2147483647)/2147483647;const rr=(a,b)=>a+r()*(b-a);
+const CX=300,CY=326,R=286;
+// 夜に、刺し子の十字
+g.fillStyle='#10182c';g.fillRect(0,0,600,800);g.strokeStyle='rgba(150,176,226,.13)';g.lineWidth=2;g.lineCap='round';
+for(let y=0;y<30;y++)for(let x=-1;x<22;x++){const X=x*30+(y%2?15:0),Y=y*30;g.beginPath();g.moveTo(X-6,Y);g.lineTo(X+6,Y);g.moveTo(X,Y-6);g.lineTo(X,Y+6);g.stroke()}
+// 皿
+g.fillStyle='rgba(3,6,16,.6)';g.beginPath();g.arc(CX+10,CY+22,R,0,7);g.fill();
+g.fillStyle='#a98660';g.beginPath();g.arc(CX,CY+9,R,0,7);g.fill();
+g.fillStyle='#f3efda';g.beginPath();g.arc(CX,CY,R,0,7);g.fill();
+g.save();g.beginPath();g.arc(CX,CY,R,0,7);g.clip();
+const w=g.createRadialGradient(CX-40,CY-50,40,CX,CY,R);w.addColorStop(0,'rgba(255,255,255,.75)');w.addColorStop(.7,'rgba(255,255,255,0)');w.addColorStop(.76,'rgba(120,100,60,.2)');w.addColorStop(.82,'rgba(255,255,255,.35)');w.addColorStop(1,'rgba(120,100,60,.24)');g.fillStyle=w;g.fillRect(0,0,600,800);
+for(const [x,y,q] of [[190,190,46],[250,140,20],[420,400,36],[160,330,24],[388,170,28],[330,470,30]]){g.fillStyle='rgba(196,176,120,.2)';g.beginPath();g.arc(x,y,q,0,7);g.fill()}
+g.restore();
+// 木: ふちから、ふちへ
+const segs=[];
+function grow(x,y,a,w,len,d){let px=x,py=y;const n=Math.round(len/9);
+ for(let i=0;i<n;i++){a+=rr(-.24,.24)+(-Math.PI/2-a)*.012;const nx=px+Math.cos(a)*9,ny=py+Math.sin(a)*9;const ww=w*(1-i/n*.36);
+  segs.push([px,py,nx,ny,ww]);px=nx;py=ny;if(Math.hypot(px-CX,py-CY)>R+1)return;
+  if(d>0&&i>1&&i<n-1&&r()<(d>3?.1:.03)){const side=r()<.5?-1:1;grow(px,py,a+side*rr(.5,.95),ww*.6,len*rr(.7,1),d-1)}}
+ if(d>0){grow(px,py,a-rr(.25,.55),w*.66,len*.9,d-1);grow(px,py,a+rr(.25,.6),w*.6,len*.88,d-1)}else if(d===0&&r()<.0)0}
+grow(268,CY+R-4,-Math.PI/2+.06,17,168,4);
+const line=(dx,dy,k,c)=>{g.strokeStyle=c;for(const [a,b,x,y,ww] of segs){g.lineWidth=Math.max(1.1,ww*k);g.beginPath();g.moveTo(a+dx,b+dy);g.lineTo(x+dx,y+dy);g.stroke()}};
+line(1.6,2.4,1.25,'#6b2f12');line(0,0,1,'#c98d17');line(-.8,-1,.62,'#eebf3f');
+for(const [a,b,x,y,ww] of segs){const k=Math.abs(Math.cos(Math.atan2(y-b,x-a)+1.0))**5;if(k<.1)continue;g.strokeStyle=`rgba(255,250,214,${k})`;g.lineWidth=Math.max(.8,ww*.34);g.beginPath();g.moveTo(a-1.4,b-1.6);g.lineTo(x-1.4,y-1.6);g.stroke()}
+// 小鳥: 横に近い枝に
+const flat=segs.filter(q=>Math.abs(q[3]-q[1])<3.4&&q[4]>2.6&&q[4]<9&&Math.hypot(q[0]-CX,q[1]-CY)<R*.82);
+const at=[];for(const q of flat.sort((a,b)=>a[1]-b[1])){if(at.every(p=>Math.hypot(p[0]-q[0],p[1]-q[1])>74))at.push(q);if(at.length>4)break}
+document.getElementById('birds').innerHTML=at.map(([x,y,,,w],i)=>`<g transform="translate(${x} ${y-w/2}) scale(${i%2?-1.15:1.15} 1.15)"><path d="M-17 -3 -31 6 -27 -1Q-17 -16 -5 -19Q0 -30 9 -28Q16 -27 17 -20L24 -17 17 -15Q15 -1 0 0Q-9 1 -17 -3Z"/><circle cx="11" cy="-22" r="1.8" fill="#f3efda"/><path d="M-1 0v5M4 -1v5" stroke="#10182c" stroke-width="2"/></g>`).join('');
+</script>

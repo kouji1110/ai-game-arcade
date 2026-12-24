@@ -2990,5 +2990,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 308,
+    "due": 322,
+    "text": "第322回までに、「割れてからの皿」の8枚めを、仕組みを知らないAI3人に遊んでもらい、2人以上が、ヒント3回以内で直す",
+    "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]
