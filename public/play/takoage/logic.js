@@ -219,6 +219,35 @@ export function stepLetter(s) {
   if (s.t > 16) s.done = 'kasure';
 }
 
+/**
+ * お手本から、大きくはなれた、はじめの所。{ x, y 書いた所、tx, ty お手本の所、d はなれた長さ、say ひとこと }
+ * 横のずれは、そのあともずっと残る。だから、いちばん遠い所ではなく、はなれはじめた山を言う。
+ * 指で変えられるのは高さだけなので、高さのちがいを先に言う。
+ */
+export function slip(path, tehon) {
+  const n = 48;
+  const p = spread(path, n);
+  const q = spread(tehon, n);
+  const gap = (i) => Math.sqrt((p[i][0] - q[i][0]) ** 2 + (p[i][1] - q[i][1]) ** 2);
+  let most = 0;
+  for (let i = 1; i < n; i++) most = Math.max(most, gap(i));
+  let i = 1;
+  while (i < n - 1 && gap(i) < Math.min(most * 0.55, BOX * 0.15)) i++;
+  while (i < n - 1 && gap(i + 1) > gap(i) && gap(i) < Math.min(most * 0.8, BOX * 0.23)) i++;
+  const [dx, dy] = [p[i][0] - q[i][0], p[i][1] - q[i][1]];
+  const b = q[Math.max(0, i - 3)];
+  const on = (q[i][0] - b[0]) * dx > 0; // 書く向きに、先へ出たか
+  return { x: p[i][0], y: p[i][1], tx: q[i][0], ty: q[i][1], d: gap(i), say: Math.abs(dy) > Math.abs(dx) * 0.7 ? (dy > 0 ? '高すぎ' : '低すぎ') : on ? 'のびすぎ' : 'たりない' };
+}
+/** いま、お手本の線の上にいるか（1 は線の上、0 は大きくはなれている）。 */
+export function onLine(s) {
+  const { x, y } = s.k;
+  const at = Math.min(s.tehon.length - 1, Math.round((s.went / s.len) * s.tehon.length));
+  let d = Infinity;
+  for (let i = Math.max(0, at - 40); i < Math.min(s.tehon.length, at + 40); i++) d = Math.min(d, (s.tehon[i][0] - x) ** 2 + (s.tehon[i][1] - y) ** 2);
+  return Math.max(0, Math.min(1, 1.25 - Math.sqrt(d) / 30));
+}
+
 /* ---- 下で見ている人が、字を読む ---- */
 const known = [];
 for (const o of WORKS) for (const p of o.parts) known.push({ c: p.c, path: p.path });

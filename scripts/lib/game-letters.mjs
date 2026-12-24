@@ -2,9 +2,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 
+const TAKO = ['index.html', 'game.js', 'alive.js', 'logic.js', 'letters.js'];
 /**
- * Which game carries which poster font inside, and the files whose words are set in it (`more`: letters made elsewhere).
- * @typedef {{ slug: string, file: string, font: string, weight: number, part?: string, from?: string[], more?: string, licence?: string }} Cut
+ * Which game carries which poster font inside, and the files whose words are set in it (`more`: letters made elsewhere; `only`: for a heavy
+ * brush, just the Japanese letters really used, of this sort).
+ * @typedef {{ slug: string, file: string, font: string, weight: number, part?: string, from?: string[], more?: string, only?: RegExp, licence?: string }} Cut
  * @type {Cut[]}
  */
 export const GAME_LETTERS = [
@@ -25,6 +27,8 @@ export const GAME_LETTERS = [
   { slug: 'yuki-no-ashiato', file: 'maru', font: 'zen-maru-gothic', weight: 900, from: ['index.html', 'game.js', 'paint.js'] },
   { slug: 'ichijiya', file: 'anti', font: 'zen-antique', weight: 400, more: 'ぁあぃいぅうぇえぉおかがきぎくぐけげこごさざしじすずせぜそぞただちぢっつづてでとどなにぬねのはばぱひびぴふぶぷへべぺほぼぽまみむめもゃやゅゆょよらりるれろわをんー、。「」（）！・／0123456789一字屋今日客売入目人手回赤品物影遠早同店短方度次光押言葉組ヒントしょう' },
   { slug: 'hitori-osouji', file: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, from: ['index.html', 'game.js', 'draw.js', 'rooms.js'] },
+  { slug: 'takoage', file: 'fude', font: 'yuji-syuku', weight: 400, from: TAKO, only: /[^一-龥]/, more: '0123456789' },
+  { slug: 'takoage', file: 'fude-kanji', font: 'yuji-syuku', weight: 400, licence: 'fude', from: TAKO, only: /[一-龥]/ },
   ...mannaka(),
 ];
 /** 「まんなかの字」 shows characters as large as the screen: one file a puzzle (about 3KB), only the ones it needs. */
@@ -42,8 +46,9 @@ const PLAIN = `${kana(0x3041, 0x3093)}${kana(0x30a1, 0x30f4)}ー々、。・！�
  * Every letter the game can show: kana, figures, marks and the kanji of its own words. Comments are not shown.
  * @param {Cut} cut
  */
-export function lettersOf({ slug, from = [], more = '' }) {
+export function lettersOf({ slug, from = [], more = '', only }) {
   if (!from.length) return more;
   const text = from.map((f) => readFileSync(join('public/play', slug, f), 'utf8').replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|(^|[^:'"])\/\/.*/g, '$1')).join('');
+  if (only) return [...new Set(more + (text.match(/[ぁ-んァ-ヶー一-龥々、。・！？「」…]/g) ?? []).filter((ch) => only.test(ch)).join(''))].sort().join('');
   return [...new Set(PLAIN + more + (text.match(/[A-Za-z0-9一-龥々！-～×→＋]/g) ?? []).join(''))].sort().join('');
 }
