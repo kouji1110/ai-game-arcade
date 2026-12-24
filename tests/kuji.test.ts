@@ -100,6 +100,9 @@ describe('draw', () => {
     const b = await draw(TOPIC, ps.toReversed());
     expect(a.order).toEqual(b.order);
     expect(a.order?.toSorted()).toEqual(['じろう', 'たろう', 'はなこ']);
+    // Codes people have already sent must go on opening, and give the same order.
+    expect(ps.map((p) => p.code)).toEqual(['5TKY-4C3S', 'TP7W-AE8K', 'DVAJ-X82H']);
+    expect(a.order).toEqual(['じろう', 'たろう', 'はなこ']);
   });
   it('changes the order when any one secret changes', async () => {
     const base = await Promise.all(

@@ -6,20 +6,36 @@ import { toolsPath } from '../../lib/paths';
 
 const tool = TOOLS.find((t) => t.slug === 'kuji')!;
 const base = import.meta.env.BASE_URL;
+// 見本のくじ。「くじを引く」を押すと、本物と同じ計算で引く。
+const example = { topic: '大掃除 1番がお風呂、2番が窓', names: ['たろう', 'はなこ', 'じろう'] };
 ---
 
 <BaseLayout title={tool.title} description={tool.summary}>
-  <header class="tool-head">
+  <header class="tool-head is-lean">
     <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
     <h1>{tool.title}</h1>
-    <p>当番や順番を、グループのトークで決めるくじです。全員の合言葉がそろうまで、言い出した人にも、このサイトにも、結果は分かりません。</p>
   </header>
 
-  <div class="tool kuji" data-kuji>
-    <section class="kuji-part" aria-labelledby="kuji-join">
-      <h2 id="kuji-join" class="kuji-h"><span class="kuji-no">1</span>くじに入る<small>ひとりずつ、自分のスマホで</small></h2>
-      <div class="bench">
-        <div class="pane">
+  <div class="tool kuji" data-kuji data-example-topic={example.topic} data-example-names={example.names.join(' ')}>
+    <section class="kuji-draw" aria-label="くじ">
+      <p class="kuji-topic"><span class="tool-sample" data-whose>見本</span><b data-board-topic>{example.topic}</b></p>
+      <ol class="kuji-lots" data-lots>
+        {example.names.map((n) => (
+          <li class="kuji-lot">
+            <span class="kuji-env" aria-hidden="true"><span class="kuji-mark">？</span></span>
+            <b>{n}</b>
+          </li>
+        ))}
+      </ol>
+      <p class="kuji-go"><button type="button" class="btn" data-draw>くじを引く</button></p>
+      <div class="kuji-result" data-result aria-live="polite"></div>
+      <p class="kuji-share" data-share-row hidden><button type="button" class="btn" data-share>結果の文をコピーする</button></p>
+    </section>
+
+    <div class="kuji-forms">
+      <section aria-labelledby="kuji-join">
+        <h2 id="kuji-join" class="kuji-h"><span class="kuji-no">1</span>自分たちで引く<small>ひとりずつ、自分のスマホで</small></h2>
+        <div class="kuji-col">
           <label class="field">
             <span class="field-label">お題</span>
             <input type="text" data-topic maxlength="80" placeholder="トークに送られたお題を、そのままコピー" />
@@ -30,10 +46,7 @@ const base = import.meta.env.BASE_URL;
           </label>
           <button type="button" class="btn kuji-make" data-make>コードを作る</button>
           <p class="kuji-error" data-join-error role="alert"></p>
-        </div>
 
-        <div class="out kuji-out">
-          <p class="out-wait tool-empty">コードを作ると、トークに送る文がここに出ます。</p>
           <div class="kuji-mine" data-mine hidden>
             <div class="kuji-send kuji-now">
               <p class="tool-label">いま送るのは、これだけ</p>
@@ -52,39 +65,25 @@ const base = import.meta.env.BASE_URL;
             </p>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="kuji-part" aria-labelledby="kuji-open">
-      <h2 id="kuji-open" class="kuji-h"><span class="kuji-no">2</span>結果を見る<small>だれがやっても同じ</small></h2>
-      <div class="bench">
-        <div class="pane">
+      <section aria-labelledby="kuji-open">
+        <h2 id="kuji-open" class="kuji-h"><span class="kuji-no">2</span>結果を見る<small>だれがやっても同じ</small></h2>
+        <div class="kuji-col">
           <label class="field">
             <span class="field-label">お題</span>
             <input type="text" data-topic2 maxlength="80" placeholder="1 と同じお題" />
           </label>
           <div class="field">
             <label class="field-label" for="kuji-chat">トークを貼る</label>
-            <textarea id="kuji-chat" rows="7" data-chat spellcheck="false" placeholder="トークの画面から、【くじ】で始まる文をまとめてコピーして貼ってください。ほかの文がまざっていてもかまいません。"></textarea>
+            <textarea id="kuji-chat" rows="6" data-chat spellcheck="false" placeholder="トークの画面から、【くじ】で始まる文をまとめてコピーして貼ってください。ほかの文がまざっていてもかまいません。"></textarea>
           </div>
           <p class="tool-picks">
-            <button type="button" class="tool-pick" data-sample>3人ぶんの例を入れて試す</button>
+            <button type="button" class="tool-pick" data-sample>トークの例を入れて試す</button>
           </p>
         </div>
-
-        <div class="out kuji-out">
-          <p class="out-wait tool-empty">トークを貼ると、ここに順番が出ます。</p>
-          <div class="kuji-result" data-result aria-live="polite"></div>
-          <div class="kuji-table-wrap" data-table-wrap hidden>
-            <table class="kuji-table">
-              <thead><tr><th scope="col">名前</th><th scope="col">コード</th><th scope="col">合言葉の確認</th></tr></thead>
-              <tbody data-rows></tbody>
-            </table>
-          </div>
-          <p class="kuji-share" data-share-row hidden><button type="button" class="btn" data-share>結果の文をコピーする</button></p>
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
   </div>
 
   <section class="kuji-how" aria-labelledby="kuji-how">
@@ -123,10 +122,188 @@ const base = import.meta.env.BASE_URL;
 </style>
 
 <style is:global>
-  /* Two parts, each a bench: what you type on the left, what to send or the result on the right. */
-  .kuji {
+  .kuji-draw {
+    scroll-margin-top: 80px;
+  }
+  /* One object: the lots lying on the table, and under them what one types to make their own. */
+  .kuji-draw {
     display: grid;
-    gap: 44px;
+    justify-items: center;
+    gap: 16px;
+    text-align: center;
+  }
+  .kuji-topic {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 12px;
+    margin: 0;
+    font-size: var(--fs-xl);
+    overflow-wrap: anywhere;
+    word-break: auto-phrase;
+    --ph: 1;
+  }
+  .kuji-lots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px 12px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .kuji-lot {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 4px;
+    width: clamp(100px, 22vw, 220px);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .kuji-lot > b {
+    font-size: var(--fs-lg);
+  }
+  .kuji-lot code {
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: var(--fs-xs);
+  }
+  .kuji-lot small {
+    font-size: var(--fs-xs);
+    font-weight: 800;
+    color: var(--muted);
+  }
+  .kuji-lot small.is-ok {
+    color: var(--ok);
+  }
+  .kuji-lot small.is-bad {
+    color: var(--bad);
+  }
+  /* A sealed envelope: a flap folded down, a yellow seal on its point. */
+  .kuji-env {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    margin-bottom: 4px;
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+  }
+  .kuji-env::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--accent);
+    clip-path: polygon(0 0, 100% 0, 50% 58%);
+  }
+  .kuji-mark {
+    position: absolute;
+    top: 56%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 2.2em;
+    height: 2.2em;
+    border-radius: 50%;
+    background: var(--hi);
+    color: var(--on-hi);
+    font-family: var(--display);
+    font-size: var(--fs-xl);
+    font-weight: 800;
+    transform: translate(-50%, -50%);
+  }
+  /* Opened: the slip with the number stands out of the pocket. */
+  .is-open .kuji-env {
+    background: transparent;
+    animation: kuji-in 0.35s var(--ease) both;
+  }
+  .is-open .kuji-env::before {
+    inset: auto 0 0;
+    height: 46%;
+    border-radius: 0 0 var(--r-md) var(--r-md);
+    background: var(--accent);
+    clip-path: polygon(0 0, 50% 45%, 100% 0, 100% 100%, 0 100%);
+    z-index: 1;
+  }
+  .is-open .kuji-mark {
+    top: 0;
+    bottom: 12%;
+    left: 10%;
+    right: 10%;
+    display: block;
+    width: auto;
+    height: auto;
+    padding-top: 6%;
+    border-radius: var(--r-md);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 2px var(--text);
+    color: var(--text);
+    font-size: var(--fs-2xl);
+    line-height: 1.2;
+    transform: none;
+  }
+  .is-open.is-first .kuji-mark {
+    background: var(--hi);
+    box-shadow: none;
+    color: var(--on-hi);
+    font-size: var(--fs-3xl);
+  }
+  .kuji-more .kuji-env {
+    background: transparent;
+    border: 3px dashed var(--surface-2);
+  }
+  .kuji-more .kuji-env::before {
+    display: none;
+  }
+  .kuji-go,
+  .kuji-share {
+    margin: 0;
+  }
+  .kuji-go .btn,
+  .kuji-make {
+    min-height: 56px;
+    padding: 0 40px;
+    font-size: var(--fs-lg);
+  }
+  .kuji-result {
+    display: grid;
+    gap: 8px;
+    max-width: 34em;
+  }
+  .kuji-result:empty {
+    display: none;
+  }
+  .kuji-result p {
+    margin: 0;
+    padding: 12px 20px;
+    border-radius: var(--r-md);
+    background: var(--hi-soft);
+    font-weight: 700;
+    line-height: 1.7;
+  }
+
+  .kuji-forms {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 40px 32px;
+    margin-top: 48px;
+  }
+  .kuji-col {
+    display: grid;
+    gap: 16px;
+  }
+  .kuji .kuji-col :is(input, textarea) {
+    background: var(--surface);
+  }
+  .kuji .kuji-col input[readonly] {
+    background: transparent;
+  }
+  .kuji-col .tool-pick {
+    background: var(--surface);
   }
   .kuji-h {
     display: flex;
@@ -134,7 +311,7 @@ const base = import.meta.env.BASE_URL;
     flex-wrap: wrap;
     gap: 6px 12px;
     margin: 0 0 16px;
-    font-size: var(--fs-2xl);
+    font-size: var(--fs-xl);
     line-height: 1.3;
   }
   .kuji-no {
@@ -143,10 +320,8 @@ const base = import.meta.env.BASE_URL;
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: var(--hi);
-    color: var(--on-hi);
-    font-size: var(--fs-xl);
-    box-shadow: 0 0 0 1.5px var(--text);
+    background: var(--ink);
+    color: var(--on-ink);
   }
   .kuji-h small {
     font-family: var(--sans);
@@ -157,9 +332,6 @@ const base = import.meta.env.BASE_URL;
   }
   .kuji-make {
     justify-self: start;
-    min-height: 56px;
-    padding: 0 32px;
-    font-size: var(--fs-lg);
   }
   .kuji-error {
     margin: 0;
@@ -168,13 +340,6 @@ const base = import.meta.env.BASE_URL;
     color: var(--bad);
   }
   .kuji-error:empty {
-    display: none;
-  }
-
-  /* The placeholder gives way as soon as there is something to show. */
-  .kuji-out:has([data-mine]:not([hidden])) > .out-wait,
-  .kuji-out:has([data-result]:not(:empty)) > .out-wait,
-  .kuji-out:has([data-table-wrap]:not([hidden])) > .out-wait {
     display: none;
   }
 
@@ -214,12 +379,12 @@ const base = import.meta.env.BASE_URL;
   }
   /* On yellow the button is always black, in dark mode too. */
   .kuji-now .btn {
-    background: var(--ink);
-    color: var(--on-ink);
+    background: var(--on-hi);
+    color: var(--hi);
   }
   .kuji-now .btn:hover {
-    background: #fff;
-    color: #0f1014;
+    background: var(--on-hi);
+    color: var(--hi);
   }
   .kuji-later summary {
     display: flex;
@@ -237,20 +402,17 @@ const base = import.meta.env.BASE_URL;
   }
   /* A plus that turns into a minus. */
   .kuji-later summary::after {
-    content: '';
+    content: '＋';
     flex: none;
+    display: grid;
+    place-items: center;
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background:
-      linear-gradient(var(--text), var(--text)) center / 14px 2.5px no-repeat,
-      linear-gradient(var(--text), var(--text)) center / 2.5px 14px no-repeat,
-      var(--bg);
+    background: var(--bg);
   }
   .kuji-later[open] summary::after {
-    background:
-      linear-gradient(var(--text), var(--text)) center / 14px 2.5px no-repeat,
-      var(--bg);
+    content: '－';
   }
   .kuji-later[open] summary {
     margin-bottom: 10px;
@@ -261,122 +423,11 @@ const base = import.meta.env.BASE_URL;
   .kuji-keep .tool-note {
     flex: 1 1 16em;
   }
-
-  /* The order: the loudest thing on the page. */
-  .kuji-result {
-    display: grid;
-    gap: 12px;
-  }
-  .kuji-result:empty {
-    display: none;
-  }
-  .kuji-result p {
-    margin: 0;
-    padding: 16px 20px;
-    border-radius: var(--r-md);
-    background: var(--hi-soft);
-    font-weight: 700;
-    line-height: 1.7;
-  }
-  .kuji-order {
-    order: -1;
-    list-style: none;
-    margin: 0;
-    padding: 10px 28px 14px;
-    border-radius: var(--r-lg);
-    background: var(--hi);
-    color: var(--on-hi);
-  }
-  .kuji-order li {
-    display: flex;
-    align-items: baseline;
-    gap: 16px;
-    padding: 10px 0;
-    border-top: 1.5px solid color-mix(in srgb, var(--on-hi) 18%, transparent);
-    font-family: var(--display);
-    font-size: var(--fs-2xl);
-    font-weight: 800;
-    line-height: 1.3;
-    overflow-wrap: anywhere;
-    opacity: 0;
-    transform: translateY(6px);
-    animation: kuji-in 0.35s var(--ease) forwards;
-  }
-  .kuji-order li b {
-    flex: none;
-    min-width: 3em;
-    font-size: var(--fs-base);
-    font-weight: 800;
-  }
-  .kuji-order li:first-child {
-    border-top: 0;
-    font-size: clamp(2.5rem, 6vw, 4rem);
-    letter-spacing: -0.02em;
-  }
-  .kuji-order li:first-child b {
-    align-self: center;
-    min-width: 0;
-    padding: 4px 14px;
-    border-radius: var(--r-pill);
-    background: var(--ink);
-    color: var(--on-ink);
-    font-size: var(--fs-lg);
-    letter-spacing: 0;
-  }
   @keyframes kuji-in {
-    to {
-      opacity: 1;
-      transform: none;
+    from {
+      opacity: 0;
+      transform: translateY(8px);
     }
-  }
-
-  .kuji-table-wrap {
-    padding: 8px 24px;
-    border-radius: var(--r-lg);
-    background: var(--surface);
-    overflow-x: auto;
-    overflow-y: hidden;
-  }
-  .kuji-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: var(--fs-base);
-  }
-  .kuji-table th,
-  .kuji-table td {
-    padding: 12px 16px 12px 0;
-    border-bottom: 1px solid var(--line);
-    text-align: left;
-    white-space: nowrap;
-  }
-  .kuji-table tbody tr:last-child td {
-    border-bottom: 0;
-  }
-  .kuji-table th {
-    font-size: var(--fs-xs);
-    font-weight: 700;
-    color: var(--muted);
-  }
-  .kuji-table td:first-child {
-    font-weight: 800;
-  }
-  .kuji-table code {
-    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-    font-size: var(--fs-sm);
-  }
-  .kuji-table td:last-child {
-    padding-right: 0;
-    font-weight: 800;
-    color: var(--ok);
-  }
-  .kuji-table td.is-bad {
-    color: var(--bad);
-  }
-  .kuji-table td.is-wait {
-    color: var(--muted);
-  }
-  .kuji-share {
-    margin: 0;
   }
 
   /* やり方: four numbered cards under the tool. */
@@ -437,11 +488,18 @@ const base = import.meta.env.BASE_URL;
     }
   }
   @media (max-width: 640px) {
-    .kuji {
-      gap: 36px;
+    .kuji-forms {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: 36px;
     }
-    .kuji-h {
-      font-size: var(--fs-xl);
+    .kuji-topic {
+      font-size: var(--fs-md);
+    }
+    .kuji-lots {
+      gap: 16px 10px;
+    }
+    .kuji-lot {
+      width: calc((100% - 20px) / 3);
     }
     .kuji-make {
       justify-self: stretch;
@@ -451,16 +509,6 @@ const base = import.meta.env.BASE_URL;
     }
     .kuji-msg {
       font-size: var(--fs-base);
-    }
-    .kuji-order {
-      padding: 8px 20px 12px;
-    }
-    .kuji-table-wrap {
-      padding: 6px 16px;
-    }
-    .kuji-table th,
-    .kuji-table td {
-      padding-right: 12px;
     }
     .kuji-steps {
       grid-template-columns: minmax(0, 1fr);
@@ -483,10 +531,8 @@ const base = import.meta.env.BASE_URL;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .kuji-order li {
+    .is-open .kuji-env {
       animation: none;
-      opacity: 1;
-      transform: none;
     }
   }
 </style>
@@ -525,8 +571,15 @@ const base = import.meta.env.BASE_URL;
       const msg2 = q('[data-msg2]');
       const topic2 = q<HTMLInputElement>('[data-topic2]');
       const chat = q<HTMLTextAreaElement>('[data-chat]');
-      const tableWrap = q('[data-table-wrap]');
-      const rows = q('[data-rows]');
+      const lots = q('[data-lots]');
+      const boardTopic = q('[data-board-topic]');
+      const whose = q('[data-whose]');
+      const goRow = q('.kuji-go');
+      const drawBtn = q<HTMLButtonElement>('[data-draw]');
+      const exampleTopic = root.dataset.exampleTopic!;
+      const exampleNames = root.dataset.exampleNames!.split(' ');
+      /** トークの欄に、例を入れたまま。 */
+      let sampled = false;
       const result = q('[data-result]');
       const shareRow = q('[data-share-row]');
       let lastOrder: string[] | undefined;
@@ -554,12 +607,16 @@ const base = import.meta.env.BASE_URL;
         mineBox.hidden = !mine;
         topic.readOnly = name.readOnly = !!mine;
         make.hidden = !!mine;
-        if (!mine) return;
+        if (!mine) {
+          check();
+          return;
+        }
         topic.value = mine.topic;
         name.value = mine.name;
         msg1.textContent = firstMessage(mine.name, mine.code);
         msg2.textContent = secondMessage(mine.name, mine.code, mine.secret);
         if (!topic2.value) topic2.value = mine.topic;
+        check();
       };
 
       make.addEventListener('click', async () => {
@@ -602,47 +659,81 @@ const base = import.meta.env.BASE_URL;
         btn.addEventListener('click', () => copy((btn.dataset.copy === '1' ? msg1 : msg2).textContent ?? '', btn)),
       );
 
-      const cell = (text: string, cls = '', code = false) => {
-        const td = document.createElement('td');
-        if (code) {
-          const c = document.createElement('code');
-          c.textContent = text;
-          td.append(c);
-        } else td.textContent = text;
-        if (cls) td.className = cls;
-        return td;
+      interface Lot {
+        name: string;
+        code?: string;
+        state?: string;
+        tone?: 'is-ok' | 'is-bad';
+      }
+      const put = (tag: string, text: string, cls = '') => {
+        const el = document.createElement(tag);
+        el.textContent = text;
+        if (cls) el.className = cls;
+        return el;
       };
+      /** 封筒を並べる。order があれば、その順に開けて番号を出す。more は、まだ来ていない人の場所。 */
+      const lay = (list: Lot[], order?: string[], more = false) => {
+        const sorted = order ? order.map((n) => list.find((l) => l.name === n)!) : list;
+        lots.replaceChildren(
+          ...sorted.map((l, i) => {
+            const li = document.createElement('li');
+            li.className = `kuji-lot${order ? ' is-open' : ''}${order && i === 0 ? ' is-first' : ''}`;
+            const env = put('span', '', 'kuji-env');
+            env.append(put('span', order ? `${i + 1}番` : '？', 'kuji-mark'));
+            const mark = env.firstElementChild as HTMLElement;
+            env.style.animationDelay = `${i * 0.15}s`;
+            if (!order) mark.setAttribute('aria-hidden', 'true');
+            li.append(env, put('b', l.name));
+            if (l.code) li.append(put('code', l.code));
+            if (l.state) li.append(put('small', l.state, l.tone ?? ''));
+            return li;
+          }),
+        );
+        if (more) {
+          const li = put('li', '', 'kuji-lot kuji-more');
+          li.append(put('span', '', 'kuji-env'), put('small', 'ほかの人'));
+          lots.append(li);
+        }
+      };
+      const note = (text: string) => result.append(put('p', text));
 
       let run = 0;
       const check = async () => {
         const id = ++run;
+        const pasted = chat.value.trim() !== '';
         const entries = parseMessages(chat.value);
         const t = normalize(topic2.value);
         const d = await draw(t, entries);
         if (id !== run) return;
-        rows.replaceChildren();
-        for (const c of d.checked) {
-          const tr = document.createElement('tr');
-          const state =
-            c.status === 'ok'
-              ? cell('合っている')
-              : c.status === 'waiting'
-                ? cell('まだ', 'is-wait')
-                : cell('コードと合わない', 'is-bad');
-          tr.append(cell(c.name), cell(c.code, '', true), state);
-          rows.append(tr);
-        }
-        tableWrap.hidden = d.checked.length === 0;
         result.replaceChildren();
         lastOrder = d.order;
         shareRow.hidden = !d.order;
-        const note = (text: string) => {
-          const p = document.createElement('p');
-          p.textContent = text;
-          result.append(p);
-        };
+        const n = cleanName(name.value);
+        const guest = !mine && !pasted && !topic.value && !name.value && !topic2.value;
+        whose.hidden = !(guest || sampled);
+        goRow.hidden = !guest;
+        drawBtn.textContent = 'くじを引く';
+        boardTopic.textContent = guest ? exampleTopic : (pasted && t) || mine?.topic || normalize(topic.value) || t || 'お題';
+
+        if (guest) {
+          lay(exampleNames.map((x) => ({ name: x })));
+          return;
+        }
+        if (!pasted) {
+          lay([{ name: mine?.name ?? (n || 'あなた'), code: mine?.code }], undefined, true);
+          return;
+        }
+        lay(
+          d.checked.map((c) => ({
+            name: c.name,
+            code: c.code,
+            state: c.status === 'ok' ? '合っている' : c.status === 'waiting' ? 'まだ' : 'コードと合わない',
+            tone: c.status === 'ok' ? ('is-ok' as const) : c.status === 'mismatch' ? ('is-bad' as const) : undefined,
+          })),
+          d.order,
+        );
         if (d.checked.length === 0) {
-          if (chat.value.trim()) note('【くじ】で始まる文が見つかりません。');
+          note('【くじ】で始まる文が見つかりません。');
           return;
         }
         const bad = d.checked.filter((c) => c.status === 'mismatch').length;
@@ -656,28 +747,36 @@ const base = import.meta.env.BASE_URL;
           );
         else if (waiting > 0) note(`いま ${d.checked.length}人。あと${waiting}人の合言葉を待っています。まだ、だれにも結果は分かりません。`);
         else if (d.checked.length < 2) note('2人以上いないと、くじになりません。');
-        if (!d.order) return;
-        note(`${d.order.length}人の合言葉がそろいました。`);
-        const ol = document.createElement('ol');
-        ol.className = 'kuji-order';
-        d.order.forEach((n, i) => {
-          const li = document.createElement('li');
-          li.style.animationDelay = `${i * 0.12}s`;
-          const b = document.createElement('b');
-          b.textContent = `${i + 1}番`;
-          li.append(b, n);
-          ol.append(li);
-        });
-        result.append(ol);
+        if (d.order) note(`${d.order.length}人の合言葉がそろいました。`);
       };
+
+      /** 見本のくじを、本物と同じ計算で引く。合言葉はそのつど作る。 */
+      drawBtn.addEventListener('click', async () => {
+        const id = ++run;
+        const entries = await Promise.all(
+          exampleNames.map(async (n) => {
+            const secret = makeSecureSecret();
+            return { name: n, secret, code: await sealCode(exampleTopic, n, secret) };
+          }),
+        );
+        const { order } = await draw(exampleTopic, entries);
+        if (id !== run || !order) return;
+        lay(exampleNames.map((x) => ({ name: x })), order);
+        drawBtn.textContent = 'もう一度引く';
+      });
 
       let timer: number | undefined;
       const soon = () => {
         clearTimeout(timer);
         timer = window.setTimeout(check, 200);
       };
-      chat.addEventListener('input', soon);
+      chat.addEventListener('input', () => {
+        sampled = false;
+        soon();
+      });
       topic2.addEventListener('input', soon);
+      topic.addEventListener('input', soon);
+      name.addEventListener('input', soon);
 
       q('[data-share]').addEventListener('click', (e) => {
         if (!lastOrder) return;
@@ -705,11 +804,12 @@ const base = import.meta.env.BASE_URL;
         made.forEach((m) => lines.push(`${m.n}: ${secondMessage(m.n, m.c, m.s)}`));
         topic2.value = t;
         chat.value = lines.join('\n');
-        check();
+        sampled = true;
+        await check();
+        q('.kuji-draw').scrollIntoView({ block: 'start', behavior: 'smooth' });
       });
 
       showMine();
-      if (chat.value || topic2.value) check();
     }
   });
 </script>
