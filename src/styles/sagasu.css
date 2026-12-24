@@ -1,69 +1,152 @@
 /* ---------- ことばでさがす (/sagasu/) ---------- */
 
 .sg-head {
-  padding-bottom: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 28px;
+  padding: 20px 0 16px;
+}
+.sg-head h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 3vw, 2.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.sg-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
 }
 
-.sg-form {
+/* One word in the middle; every line on the page meets in it. What one types stands in the same column. */
+.sg-page {
   display: flex;
-  gap: 8px;
-  max-width: 760px;
-  padding: 8px;
-  border-radius: var(--r-pill);
+  flex-direction: column;
+  /* The lines run from edge to edge of the window. */
+  margin-inline: calc(50% - 50vw);
+  overflow: clip;
+  scroll-margin-top: 80px;
+}
+.sg-rows {
+  display: contents;
+  list-style: none;
+}
+.sg-rows li {
+  order: 1;
+}
+.sg-rows li:nth-child(n + 4) {
+  order: 3;
+}
+.sg-form {
+  position: relative;
+  order: 2;
+  width: min(100% - 32px, 620px);
+  margin: 12px auto;
+}
+.sg-form input {
+  width: 100%;
+  min-height: 104px;
+  padding: 0 116px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-family: var(--display);
+  font-size: clamp(2.5rem, 5vw, 3.75rem);
+  font-weight: 800;
+  text-align: center;
+  appearance: none;
+}
+.sg-form input:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+.sg-form input::placeholder {
+  color: var(--on-hi);
+  opacity: 1;
+}
+.sg-form input::-webkit-search-cancel-button {
+  display: none;
+}
+.sg-form .btn {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  min-height: 52px;
+  background: var(--on-hi);
+  color: var(--hi);
+  transform: translateY(-50%);
+}
+.sg-rows a {
+  display: block;
+  padding: 7px 0 6px;
+  border-radius: var(--r-sm);
+  color: var(--text);
+  text-align: center;
+  text-decoration: none;
+}
+.sg-rows a:hover {
   background: var(--surface);
 }
-
-.sg-form:focus-within {
-  outline: 3px solid var(--hi);
-  outline-offset: 2px;
+.sg-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: baseline;
+  font-size: clamp(1.25rem, 2.1vw, 1.875rem);
+  font-weight: 700;
+  line-height: 1.45;
+  white-space: nowrap;
 }
-
-.sg-form input {
-  flex: 1;
-  min-width: 0;
-  min-height: 56px;
-  padding: 0 24px;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: transparent;
-  color: var(--text);
+.sg-row i {
+  font-style: normal;
+}
+.sg-l,
+.sg-r {
+  display: flex;
+  overflow: hidden;
+}
+.sg-l {
+  justify-content: flex-end;
+}
+.sg-row mark {
+  padding: 0 0.2em;
+  background: var(--hi);
+  color: var(--on-hi);
   font-family: var(--display);
-  font-size: var(--fs-xl);
   font-weight: 800;
-  outline: 0;
 }
-
-.sg-form input::placeholder {
+.sg-rows small {
+  display: block;
   color: var(--muted);
-  font-weight: 600;
-  opacity: 0.8;
+  font-size: var(--fs-xs);
+  line-height: 1.4;
 }
-
-.sg-form .btn {
-  flex: none;
-  min-height: 56px;
+@media (prefers-reduced-motion: no-preference) {
+  .sg-l i {
+    animation: sg-from-left 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .sg-r i {
+    animation: sg-from-right 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes sg-from-left {
+    from {
+      transform: translateX(-120px);
+    }
+  }
+  @keyframes sg-from-right {
+    from {
+      transform: translateX(120px);
+    }
+  }
 }
 
 .sg-words {
-  margin-top: 28px;
-}
-
-.sg-words h2 {
-  margin: 0 0 10px;
-  font-size: var(--fs-base);
-}
-
-.sg-words p {
-  margin: 10px 0 0;
-  font-size: var(--fs-xs);
-  color: var(--muted);
-}
-
-.sg-words ul {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
-  margin: 0;
+  margin: 24px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -285,15 +368,31 @@
 }
 
 @media (max-width: 640px) {
+  .sg-head {
+    padding: 12px 0 8px;
+  }
+  .sg-form {
+    margin: 8px auto;
+  }
   .sg-form input {
+    min-height: 76px;
+    padding: 0 88px;
+    font-size: var(--fs-3xl);
+  }
+  .sg-form .btn {
+    right: 10px;
     min-height: 48px;
     padding: 0 16px;
-    font-size: var(--fs-lg);
+    font-size: var(--fs-sm);
   }
-
-  .sg-form .btn {
-    min-height: 48px;
-    padding: 0 20px;
+  .sg-row {
+    font-size: var(--fs-md);
+  }
+  .sg-rows a {
+    padding: 5px 0 4px;
+  }
+  .sg-words {
+    margin-top: 16px;
   }
 
   .sg-years {

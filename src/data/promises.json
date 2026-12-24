@@ -2684,5 +2684,23 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 276,
+    "due": 285,
+    "text": "第285回までに、「町の地図」を開くと、最初の画面から町の中に立っているようにする",
+    "forecast": 75,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 276,
+    "due": 285,
+    "text": "第285回までに、直したゲーム10本の、ゲームデザイナー役のAIの点を、平均7点以上にする",
+    "forecast": 45,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

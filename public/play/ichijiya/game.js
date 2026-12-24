@@ -103,7 +103,7 @@ function begin() {
   cheer('face', 'come');
   $('msg').textContent =
     mode.kind !== 'first'
-      ? '赤い字と、品物の1字を入れかえる'
+      ? '赤い字と、うき上がった字を入れかえる'
       : mode.n === 0
         ? '「ぬ」を押すと、赤い「す」と入れかわる'
         : mode.n === 1
@@ -138,7 +138,11 @@ function drawGuest() {
     tail.textContent = 'ありがとう。また来ます';
   }
   say.append(tail);
-  $('slots').innerHTML = !over && hints ? game.wants.map((w) => `<div><span class="shade${hints > 1 ? ' clear' : ''}">${art(w)}</span>${hints > 1 ? w : ''}</div>`).join('') : '';
+  // ヒントの影は、お客の顔の所に出す。ふきだしに足すと、たながその分ずれる
+  const shades = !over && hints > 0;
+  $('face').hidden = shades;
+  $('slots').hidden = !shades;
+  $('slots').innerHTML = shades ? game.wants.map((w) => `<div><span class="shade${hints > 1 ? ' clear' : ''}">${art(w)}</span>${hints > 1 ? `<b>${w}</b>` : ''}</div>`).join('') : '';
 }
 function draw(changed = -1) {
   drawGuest();
@@ -149,11 +153,13 @@ function draw(changed = -1) {
       item.innerHTML = `<div class="pic${i === changed ? ' pop' : ''}">${art(word)}</div><div class="plank"></div><div class="kana"></div>`;
       [...word].forEach((c, p) => {
         const b = document.createElement('button');
-        b.className = 'tile';
+        // 手の字を入れると言葉になる字だけ、うき上がっている
+        const fits = Boolean(swap(state, i, p));
+        b.className = `tile${fits || over ? '' : ' flat'}`;
         b.textContent = c;
         b.dataset.at = `${i}${p}`;
         b.disabled = over;
-        b.setAttribute('aria-label', `${word}の「${c}」を、手の「${state.hand}」と入れかえる`);
+        b.setAttribute('aria-label', fits ? `${word}の「${c}」を、手の「${state.hand}」と入れかえる` : `${word}の「${c}」。手の「${state.hand}」では、言葉にならない`);
         b.addEventListener('click', () => press(i, p));
         item.querySelector('.kana').append(b);
       });

@@ -26,7 +26,7 @@ export const GAME_LETTERS = [
   { slug: 'nagashi-somen', file: 'some', font: 'kaisei-tokumin', weight: 800, more: '0123456789:Lv.分秒今日の問ぴったり目そろいましレベル遊び方ここでやめすか？' },
   { slug: 'oshiire', file: 'rock', font: 'rocknroll-one', weight: 400, from: ['index.html', 'game.js', 'lead.js'] },
   { slug: 'yuki-no-ashiato', file: 'maru', font: 'zen-maru-gothic', weight: 900, from: ['index.html', 'game.js', 'paint.js'] },
-  { slug: 'ichijiya', file: 'anti', font: 'zen-antique', weight: 400, more: 'ぁあぃいぅうぇえぉおかがきぎくぐけげこごさざしじすずせぜそぞただちぢっつづてでとどなにぬねのはばぱひびぴふぶぷへべぺほぼぽまみむめもゃやゅゆょよらりるれろわをんー、。「」（）！・／0123456789一字屋今日客売入目人手回赤品物影遠早同店短方度次光押言葉組ヒントしょう' },
+  { slug: 'ichijiya', file: 'anti', font: 'zen-antique', weight: 400, more: 'ぁあぃいぅうぇえぉおかがきぎくぐけげこごさざしじすずせぜそぞただちぢっつづてでとどなにぬねのはばぱひびぴふぶぷへべぺほぼぽまみむめもゃやゅゆょよらりるれろわをんー、。「」（）！・／0123456789一字屋今日客売入目人手回赤品物影遠早上同店短方度次光押言葉組ヒントしょう' },
   { slug: 'hitori-osouji', file: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, from: ['index.html', 'game.js', 'draw.js', 'rooms.js'] },
   { slug: 'takoage', file: 'fude', font: 'yuji-syuku', weight: 400, from: TAKO, only: /[^一-龥]/, more: '0123456789' },
   { slug: 'takoage', file: 'fude-kanji', font: 'yuji-syuku', weight: 400, licence: 'fude', from: TAKO, only: /[一-龥]/ },
