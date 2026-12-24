@@ -16,6 +16,8 @@ export function listenForRounds(): void {
   const slug = link.dataset.slug!;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   link.href += atQuery();
+  // With ?at= the game is asked for that day too: 凧あげ begins with another picture every day.
+  if (atQuery()) frame.src += atQuery().replace('?', '&');
   // もどる goes to the same page of the same diary (unless it leads back to a plan).
   if (back && !back.href.includes('nanpun')) back.href += atQuery();
 

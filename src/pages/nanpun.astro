@@ -10,6 +10,7 @@ import { publishedGames } from '../lib/games';
 import { KIDS_GUIDES, kidsPlayPath } from '../lib/kodomo';
 import { publishedMysteries } from '../lib/mysteries';
 import { LIVE_AT, LIVE_MIN, LIVE_REF, MINUTES, WHO, WHO_LABEL } from '../lib/nanpun';
+import { DIAL, onDial } from '../lib/nanpun-dial';
 import { IDEAS } from '../lib/nanpun-ideas';
 import { artFilePath, artworkPath, filmPath, filmPosterPath, gamePath, joinBase, mysteryPath, paradePath, radioPath, storyPath, thumbnailPath, toolPath, usoPath } from '../lib/paths';
 import { publishedStories } from '../lib/stories';
@@ -104,20 +105,45 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
   <section class="np" data-nanpun>
     <header class="npn-head">
       <h1>いま、何分ありますか</h1>
-      <p>遊ぶもの、読むもの、見るものを、その時間に合わせてならべます。</p>
-    </header>
-
-    <div class="npn-ask">
       <div class="npn-who" role="group" aria-label="だれと">
         {WHO.map((w) => <button type="button" data-who={w} aria-pressed={w === 'hitori' ? 'true' : 'false'}>{WHO_LABEL[w]}</button>)}
       </div>
-      <div class="npn-min" role="group" aria-label="何分">
+    </header>
+
+    <div class="npn-dial" data-dial>
+      <svg viewBox={`${-DIAL.half} ${-DIAL.half} ${DIAL.half * 2} ${DIAL.half * 2}`} aria-hidden="true">
+        <circle class="npn-face" r={DIAL.face} />
+        <defs data-cuts></defs>
+        <g data-slices></g>
         {
-          MINUTES.map((m) => (
-            <button type="button" data-min={m} aria-pressed="false">
-              {m === 60 ? <><b class="num">1</b>時間</> : <><b class="num">{m}</b>分</>}
-            </button>
-          ))
+          Array.from({ length: 60 }, (_, m) => {
+            const [x1, y1] = onDial(m, m % 5 ? 234 : 230);
+            const [x2, y2] = onDial(m, 241);
+            return <line data-mark={m} class:list={['npn-tick', m % 5 === 0 && 'is-five']} {x1} {y1} {x2} {y2} />;
+          })
+        }
+        {
+          [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((h) => {
+            const [x, y] = onDial(h * 5, 208);
+            return <text data-mark={(h * 5) % 60} class="npn-hour" {x} {y} dy="0.36em">{h}</text>;
+          })
+        }
+        <g class="npn-hands" data-hands visibility="hidden">
+          <g data-hour><line class="is-rim" x2="0" y2="-112" /><line x2="0" y2="-112" /></g>
+          <g data-minute><line class="is-rim" x2="0" y2="-214" /><line x2="0" y2="-214" /></g>
+          <circle r="17" />
+        </g>
+      </svg>
+      <div role="group" aria-label="何分">
+        {
+          MINUTES.map((m) => {
+            const [x, y] = onDial(m, DIAL.label);
+            return (
+              <button type="button" class="npn-rim" data-min={m} aria-pressed="false" style={`--x:${x / (DIAL.half * 2)};--y:${y / (DIAL.half * 2)}`}>
+                {m === 60 ? <><b class="num">1</b>時間</> : <><b class="num">{m}</b>分</>}
+              </button>
+            );
+          })
         }
       </div>
     </div>
@@ -131,7 +157,6 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
           <button type="button" class="btn btn-quiet" data-all>ぜんぶ入れかえる</button>
         </div>
       </div>
-      <ol class="npn-strip" data-strip aria-hidden="true"></ol>
       <ol class="npn-list" data-list></ol>
       <p class="npn-end"><b class="num" data-end></b><span data-end-text>おしまい</span></p>
       <p class="npn-send">
@@ -170,6 +195,7 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
     LIVE_REF, PLAN_KEY, clockAt, makePlan, minutesFor, parseMinutes, parseRunning, parseWho, planCode, planEnd, planFromCode, swapSlot,
     type Idea, type Minutes, type Running, type Slot, type Who,
   } from '../lib/nanpun';
+  import { DIAL, onDial, sliceBox, slicePath } from '../lib/nanpun-dial';
 
   onPage('nanpun', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-nanpun]');
@@ -180,7 +206,11 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
     const rows = new Map([...root.querySelectorAll<HTMLElement>('[data-ref]')].map((el) => [el.dataset.ref!, el]));
     const pool = $('[data-pool]');
     const list = $('[data-list]');
-    const strip = $('[data-strip]');
+    const slices = root.querySelector<SVGGElement>('[data-slices]')!;
+    const cuts = root.querySelector<SVGDefsElement>('[data-cuts]')!;
+    const marks = [...root.querySelectorAll<SVGElement>('[data-mark]')];
+    const hands = root.querySelector<SVGGElement>('[data-hands]')!;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
     let who: Who = 'hitori';
     let minutes: Minutes | null = null;
@@ -188,6 +218,8 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
     let start = Date.now();
     let opened: string[] = [];
     let turn = 0;
+    /** Until somebody has said how long they have, the clock shows a quarter of an hour as an example. */
+    let said = false;
 
     const store = (run: Running | null) => {
       try {
@@ -205,6 +237,57 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
       store({ who, minutes, start, plan, items, opened });
     };
 
+    const svg = (name: string, set: Record<string, string | number>) => {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', name);
+      for (const [k, v] of Object.entries(set)) el.setAttribute(k, String(v));
+      return el;
+    };
+    /** The clock: the hands stand at now, and the plan is the slice that begins at the minute hand. `sweep` 0–1 opens it. */
+    const face = (sweep = 1) => {
+      const jst = new Date((running() ? start : Date.now()) + 9 * 3_600_000);
+      const from = jst.getUTCMinutes() + jst.getUTCSeconds() / 60;
+      hands.removeAttribute('visibility');
+      hands.querySelector('[data-hour]')!.setAttribute('transform', `rotate(${((jst.getUTCHours() % 12) + from / 60) * 30})`);
+      hands.querySelector('[data-minute]')!.setAttribute('transform', `rotate(${from * 6})`);
+      for (const b of root.querySelectorAll<HTMLElement>('.npn-rim')) {
+        const [x, y] = onDial(from + Number(b.dataset.min), DIAL.label);
+        b.style.setProperty('--x', String(x / (DIAL.half * 2)));
+        b.style.setProperty('--y', String(y / (DIAL.half * 2)));
+      }
+      const span = plan.length && minutes ? minutes * sweep : 0;
+      for (const m of marks) m.classList.toggle('is-on', (Number(m.dataset.mark) - from + 60) % 60 < span);
+      if (!span) return void slices.replaceChildren();
+      cuts.replaceChildren();
+      slices.replaceChildren(svg('path', { class: 'npn-slice', d: slicePath(from, span, 240) }));
+      plan.forEach((s, i) => {
+        const min = Math.min(s.min, span - s.at);
+        if (min <= 0) return;
+        const img = rows.get(s.ref)!.querySelector<HTMLImageElement>('.npn-pic img');
+        const a = svg('a', { href: hrefOf(rows.get(s.ref)!), tabindex: -1 });
+        const cut = svg('clipPath', { id: `npn-cut-${i}` });
+        cut.append(svg('path', { d: slicePath(from + s.at, min, DIAL.picture) }));
+        cuts.append(cut);
+        if (img) {
+          const [x, y, width, height] = sliceBox(from + s.at, s.min, DIAL.picture);
+          a.append(svg('image', { href: img.currentSrc || img.src, x, y, width, height, preserveAspectRatio: 'xMidYMid slice', 'clip-path': `url(#npn-cut-${i})` }));
+        }
+        a.append(svg('path', { class: 'npn-edge', d: slicePath(from + s.at, min, DIAL.picture) }));
+        slices.append(a);
+      });
+    };
+    let sweeping = 0;
+    const open = () => {
+      cancelAnimationFrame(sweeping);
+      if (calm.matches) return face();
+      const began = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - began) / 480);
+        face(1 - (1 - t) ** 3);
+        sweeping = t < 1 && !signal.aborted ? requestAnimationFrame(step) : 0;
+      };
+      sweeping = requestAnimationFrame(step);
+    };
+
     const times = () => {
       if (!running()) start = Date.now();
       $('[data-from]').textContent = `${clockAt(start)}に始めて、`;
@@ -220,7 +303,7 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
         b.hidden = !minutesFor(who).includes(Number(b.dataset.min) as Minutes);
       }
       $('[data-plan]').hidden = !plan.length;
-      if (!plan.length || !minutes) return;
+      if (!plan.length || !minutes) return face();
       for (const el of [...list.children]) if (!plan.some((s) => rows.get(s.ref) === el)) pool.append(el);
       for (const s of plan) {
         const el = rows.get(s.ref)!;
@@ -231,17 +314,6 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
         el.querySelector<HTMLElement>('[data-done]')!.hidden = !opened.includes(href);
         list.append(el);
       }
-      // The whole stretch of time as one strip, each work as wide as it is long.
-      strip.replaceChildren(
-        ...plan.map((s) => {
-          const li = document.createElement('li');
-          li.style.flexGrow = String(s.min);
-          const pic = rows.get(s.ref)!.querySelector('.npn-pic')?.firstElementChild?.cloneNode(true) as HTMLElement | undefined;
-          if (pic instanceof HTMLImageElement) pic.loading = 'eager';
-          if (pic) li.append(pic);
-          return li;
-        }),
-      );
       const upNext = plan.find((s) => !opened.includes(hrefOf(rows.get(s.ref)!)));
       const first = $<HTMLAnchorElement>('[data-first]');
       first.hidden = !upNext;
@@ -251,6 +323,8 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
       }
       $('[data-end-text]').textContent = running() && !upNext ? 'おつかれさまでした' : 'おしまい';
       times();
+      face();
+      if (!said) return;
       const q = new URLSearchParams({ who, min: String(minutes) });
       history.replaceState(history.state, '', `${location.pathname}?${q}`);
       $('[data-sent]').textContent = '';
@@ -277,13 +351,20 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
       const minBtn = t.closest<HTMLElement>('button[data-min]');
       if (whoBtn) {
         who = parseWho(whoBtn.dataset.who!) ?? who;
-        return fresh();
+        said = true;
+        fresh();
+        return open();
       }
       if (minBtn) {
         minutes = parseMinutes(minBtn.dataset.min!) ?? null;
-        return fresh();
+        said = true;
+        fresh();
+        return open();
       }
-      if (t.closest('[data-all]')) return fresh();
+      if (t.closest('[data-all]')) {
+        fresh();
+        return open();
+      }
       const swap = t.closest<HTMLButtonElement>('[data-swap]');
       if (swap && minutes) {
         const i = plan.findIndex((s) => rows.get(s.ref) === swap.closest('[data-ref]'));
@@ -301,8 +382,8 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
       }
       if (t.closest('[data-send]')) return void send();
       const a = t.closest<HTMLAnchorElement>('a');
-      if (a && plan.length && (a.closest('[data-list]') || a.matches('[data-first]'))) {
-        const href = new URL(a.href).pathname;
+      if (a && plan.length && (a.closest('[data-list]') || a.closest('[data-slices]') || a.matches('[data-first]'))) {
+        const href = new URL(a.getAttribute('href')!, location.href).pathname;
         if (!opened.includes(href)) opened.push(href);
         keep();
       }
@@ -311,15 +392,15 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
     const send = async () => {
       const url = `${location.origin}${location.pathname}?${new URLSearchParams({ who, min: String(minutes), p: planCode(plan) })}`;
       const text = plan.filter((s) => s.ref !== LIVE_REF).map((s) => `・${rows.get(s.ref)!.dataset.title}（${s.min}分）`).join('\n');
-      const said = $('[data-sent]');
+      const told = $('[data-sent]');
       try {
         if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ text: `${minutes === 60 ? '1時間' : `${minutes}分`}で、これをしませんか。\n${text}`, url });
         else {
           await navigator.clipboard.writeText(`${text}\n${url}`);
-          said.textContent = 'コピーしました。貼りつけて送れます。';
+          told.textContent = 'コピーしました。貼りつけて送れます。';
         }
       } catch (error) {
-        if ((error as Error).name !== 'AbortError') said.textContent = '送れませんでした。アドレスをコピーして送ってください。';
+        if ((error as Error).name !== 'AbortError') told.textContent = '送れませんでした。アドレスをコピーして送ってください。';
       }
     };
 
@@ -334,20 +415,27 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
     })();
     const asked = { who: parseWho(q.get('who')), min: parseMinutes(q.get('min')) };
     who = asked.who ?? 'hitori';
-    minutes = asked.min ?? null;
+    said = Boolean(asked.min);
+    minutes = asked.min ?? 15;
     const code = q.get('p');
     const mine = kept && kept.plan.every((s) => rows.has(s.ref)) && !code && (!asked.min || (asked.min === kept.minutes && (asked.who ?? kept.who) === kept.who));
     if (kept && mine) {
+      said = true;
       ({ who, minutes, start, plan, opened } = kept);
       show();
-    } else if (code && minutes) {
+    } else if (code) {
       plan = planFromCode(code, ideas, who);
       if (plan.length) show();
       else fresh();
-    } else if (minutes) fresh();
-    else show();
+    } else fresh();
+    if (!mine) open();
+    // The pictures of the list are chosen by the browser a moment later: take the ones it chose.
+    list.addEventListener('load', () => !sweeping && face(), { capture: true, signal });
 
-    const timer = window.setInterval(() => plan.length && times(), 10_000);
+    const timer = window.setInterval(() => {
+      if (plan.length) times();
+      face();
+    }, 10_000);
     signal.addEventListener('abort', () => window.clearInterval(timer));
   });
 </script>
