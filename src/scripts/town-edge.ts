@@ -1,16 +1,33 @@
-/** Raises the town at the end of a page (TownEdge.astro): a near row and, behind it, a far one. */
-import shadows from '../data/machi-kage.json';
-import { MACHI_KEY, parseBeen } from '../lib/machi-been';
+/**
+ * Raises the town at the end of a page (TownEdge.astro): a near row and, behind it, a far one. How wide the houses are
+ * is known at once, so only the parts of the town that stand in this window are fetched.
+ */
+import widths from '../data/machi-kage.json';
+import { KAGE_PART, MACHI_KEY, parseBeen } from '../lib/machi-been';
 
 interface Shadow {
   /** One house, or two in one building with a space between. */
   id: string;
   l: number;
   r: number;
+}
+interface Outline {
   d: string;
   w: string;
 }
-const TOWN = shadows as Shadow[];
+const TOWN = widths as Shadow[];
+const PARTS = import.meta.glob<Outline[]>('../data/machi-kage/*.json', { import: 'default' });
+const outlines = new Map<number, Outline>();
+/** Fetches the outlines of these houses. A part that does not come leaves a gap in the row, nothing worse. */
+async function fetchHouses(houses: ReadonlySet<number>): Promise<void> {
+  const parts = new Set([...houses].filter((i) => !outlines.has(i)).map((i) => Math.floor(i / KAGE_PART)));
+  await Promise.all(
+    [...parts].map(async (part) => {
+      const list = await PARTS[`../data/machi-kage/${part}.json`]?.().catch(() => undefined);
+      list?.forEach((o, i) => outlines.set(part * KAGE_PART + i, o));
+    }),
+  );
+}
 const GAP = 9;
 const HUT = 'p-page-log';
 /** A tree in every third gap, tall or round, always the same ones. */
@@ -38,15 +55,23 @@ export function raise(town: HTMLElement, signal: AbortSignal): void {
   const centre = own || last || HUT;
   const middle = Math.max(0, TOWN.findIndex((s) => s.id.split(' ').includes(centre)));
 
-  const draw = () => {
+  const draw = async () => {
     const wide = row.clientWidth;
     if (!wide) return;
     const k = wide < 700 ? 0.56 : 0.72;
     const tall = Math.round(206 * k);
     // The far row is another part of the town, smaller, and is seen between the houses.
     const half = Math.round(TOWN.length / 2);
-    row.innerHTML = `<svg width="${wide}" height="${tall}" viewBox="0 0 ${wide} ${tall}">${line(middle + half, k * 0.66, wide, tall, 'far')}${line(middle, k, wide, tall + 1, 'near')}</svg>`;
+    const both = () => `${line(middle + half, k * 0.66, wide, tall, 'far')}${line(middle, k, wide, tall + 1, 'near')}`;
+    // Once without outlines, to learn who stands here.
+    needed.clear();
+    both();
+    await fetchHouses(needed);
+    if (signal.aborted || row.clientWidth !== wide) return;
+    row.innerHTML = `<svg width="${wide}" height="${tall}" viewBox="0 0 ${wide} ${tall}">${both()}</svg>`;
+    town.classList.add('is-up');
   };
+  const needed = new Set<number>();
   /** Houses from the middle to both sides until the screen is full. */
   const line = (from: number, k: number, wide: number, foot: number, name: string) => {
     const near = name === 'near';
@@ -57,8 +82,11 @@ export function raise(town: HTMLElement, signal: AbortSignal): void {
     const put = (i: number, x: number) => {
       const s = at(i);
       const t = treeAfter(nr(i));
+      needed.add(nr(i));
+      const shape = outlines.get(nr(i));
+      if (!shape) return '';
       return (
-        `<g transform="translate(${(x - s.l * k).toFixed(1)} ${foot}) scale(${k.toFixed(3)})"${near && s.id.split(' ').includes(own) ? ' class="is-own"' : ''}><path d="${s.d}"/>${near && shines(s) ? `<path class="lit" d="${s.w}"/>` : ''}` +
+        `<g transform="translate(${(x - s.l * k).toFixed(1)} ${foot}) scale(${k.toFixed(3)})"${near && s.id.split(' ').includes(own) ? ' class="is-own"' : ''}><path d="${shape.d}"/>${near && shines(s) ? `<path class="lit" d="${shape.w}"/>` : ''}` +
         `${t ? `<path transform="translate(${s.r + GAP} 0)" d="${t.d}"/>` : ''}</g>`
       );
     };
@@ -75,13 +103,12 @@ export function raise(town: HTMLElement, signal: AbortSignal): void {
     }
     return `<g class="${name}">${out}</g>`;
   };
-  draw();
-  town.classList.add('is-up');
+  void draw();
   let wide = row.clientWidth;
   const size = new ResizeObserver(() => {
     if (row.clientWidth === wide) return;
     wide = row.clientWidth;
-    draw();
+    void draw();
   });
   size.observe(row);
   signal.addEventListener('abort', () => size.disconnect());

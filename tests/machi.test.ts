@@ -56,7 +56,7 @@ describe('町の地図', () => {
     for (const shape of ['wide', 'tall'] as const) {
       const { svg, w, h } = drawGround(shape);
       expect(svg).not.toMatch(/NaN|undefined|Infinity/);
-      expect(h / TILE.h).toBe(shape === 'wide' ? 11 : 22);
+      expect(h / TILE.h).toBe(shape === 'wide' ? 12 : 24);
       expect(w).toBe(shape === 'wide' ? 1440 : 720);
       expect(Object.keys(origins(shape).at)).toEqual(DISTRICTS.map((d) => d.id));
       // The boat is the one place that belongs on water.
@@ -122,7 +122,7 @@ describe('カメの部長', () => {
 
   it('gets to every place in the end', () => {
     const seen = new Set<string>();
-    for (let h = 0; h < 24 * 28; h++) seen.add(tortoiseAt(jst('2026-12-23T00:10') + h * 3_600_000).ref);
+    for (let h = 0; h < 24 * 42; h++) seen.add(tortoiseAt(jst('2026-12-23T00:10') + h * 3_600_000).ref);
     expect(seen.size).toBe(PLACES.length);
   });
 

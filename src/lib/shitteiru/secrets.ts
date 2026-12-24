@@ -132,6 +132,11 @@ export const SECRETS: readonly Secret[] = [
     halves: [half('toribio-condori', 26, 'ミシンで縫い合わせる'), half('marisol-cruz', 40, 'まん中に縫い目が一本あります')],
     know: '学校の海は、青いシーツです。半分は、出かせぎに行った母の荷物を包んでいました。マリソルは、布の海の縮尺を出したのです。',
   },
+  {
+    id: 'haitatsu',
+    halves: [half('gilson-amaral', 26, 'その客に海を売った'), half('toma-kautu', 32, '海は、まだ、来ていますか')],
+    know: '「配達、一日に二回」は、ジルソンが領収書のすみに書いた、潮のことです。42年後、海の向こうで、それを本当にたしかめた人がいます。',
+  },
 ];
 
 export const halfId = (h: Pick<Half, 'slug' | 'age' | 'part'>) => `${h.slug}:${h.age}${h.part ? `:${h.part}` : ''}`;

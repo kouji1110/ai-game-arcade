@@ -205,6 +205,18 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
+    // The old marshalling yard: carriages people live in (machi-sousha.ts). Five of its twelve places are free.
+    id: 'sousha', name: '操車場のあと', wide: true, places: [
+      { ref: 'page:tools/futon/', spot: '寝台車', x: L, y: UP, label: '何人ねられる？', kind: '使う' },
+      { ref: 'page:tools/kagu/', spot: '貨車', x: M, y: UP, label: '家具は入る？', kind: '使う' },
+      { ref: 'page:tools/gyakusan/', spot: '信号所', x: L, y: LOW, label: '何時に始めればいい？', kind: '使う' },
+      { ref: 'page:tools/koe-no-jikan/', spot: '車掌車', x: R, y: LOW, label: '声に出すと何秒？', kind: '使う' },
+      { ref: 'page:lab/ari/', spot: '転車台', x: TILE.w + L, y: UP, label: 'アリを1万歩', kind: '見る' },
+      { ref: 'page:tools/warikan/', spot: '食堂車', x: TILE.w + 600, y: UP, label: 'もめない割り勘', kind: '使う' },
+      { ref: 'page:tools/aruku-nenga/', spot: '郵便車', x: TILE.w + M, y: LOW, label: '歩いてとどく年賀状', kind: '使う' },
+    ],
+  },
+  {
     // Between the railway and the sea. Twelve places, all taken (machi-yuen.ts).
     id: 'yuen', name: '海べの遊園地', wide: true, places: [
       { ref: 'page:lab/gacha/', spot: 'ガチャの小屋', x: L, y: UP, label: 'ガチャが全部そろうまで', kind: '見る' },

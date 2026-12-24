@@ -20,16 +20,19 @@ export const CELLS = {
     calm: ['x---x-x-x-----..', 'x-xxx---x---....', '..x-x-x-x-------', 'x-----x-x-----..', 'x---x---x-x-x-..'],
     lively: ['x-xxx-x-x-xxx---', 'x-x-xxx-x---x-..', '.xxxx-x-x-----..', 'xxx-x-x-x-x-x...', 'x-x-x-xxx---x-..'],
     lazy: ['x--x--x-x-----..', 'x--x---xx-----..', '.x-xx--x--x-....', 'x--xx-x-------..', '..x--x-xx----...'],
+    // Few notes and long breaths: 「喫茶」 late at night.
+    late: ['x-----x-x-------', '..x---x---------', 'x---x-----......', '....x-x-x-------', 'x-------x---....'],
     close: ['x-x-x-x-x-------', 'x--xx-x-x-------', 'x-xxx---x-------'],
   },
   3: {
     calm: ['x---x-x-----', 'x---x-x---..', 'x-----x---x-', '..x-x-x-----'],
     lively: ['x-x-x-x---x-', 'x-xxx-x-----', '..x-x-x---x-', 'x-x-x-x-x-..'],
+    late: ['x-----x-----', '..x---x-----', 'x---x-------'],
     lazy: ['x---x-x-----', '..x-x-x---x-', 'x-----x-x-..'],
     close: ['x-x-x-x-----', 'x---x-x-----'],
   },
 } as const;
-export type Feel = 'calm' | 'lively' | 'lazy';
+export type Feel = 'calm' | 'lively' | 'lazy' | 'late';
 
 const mod = (n: number) => ((n % 12) + 12) % 12;
 const readCell = (cell: string) => {
@@ -133,7 +136,7 @@ export function writeMelody(plan: Plan): Sung[] {
   const cells = CELLS[perBar === 6 ? 3 : 4];
   const one = readCell(pick(cells[feel], rng));
   const two = readCell(pick(cells[feel].filter((c) => readCell(c).length !== one.length || c.indexOf('x') > 0).concat(cells[feel][0]), rng));
-  const shapes = [one, one, two, readCell(pick(cells.close, rng))];
+  const shapes = [one, one, two, readCell(feel === 'late' ? cells.late[0] : pick(cells.close, rng))];
   const middle = (voice.low + voice.high) / 2 + (plan.lift ?? 0);
   // Where the line is heading in each of the four cells; the third is the summit.
   const heights = [-2 + rng() * 2, 0 + rng() * 2, 3 + rng() * 2, -2];

@@ -34,6 +34,17 @@ describe('喫茶: the records', () => {
     }
   });
 
+  it('is quiet while the sign is on (owner request 30)', () => {
+    const drums = ['brush', 'swish', 'shaker', 'hat', 'rim', 'kick'];
+    const minutes = DAY.filter((n) => sideAt(n).at > 0).map((n) => ({ seated: cafeAt(n).seated, band: sideAt(n).band, notes: cafeNotes(n) }));
+    const mean = (list: number[]) => list.reduce((a, b) => a + b, 0) / list.length;
+    const seated = minutes.filter((m) => m.seated);
+    expect(mean(seated.map((m) => m.notes.length / 2))).toBeLessThan(190);
+    expect(mean(seated.map((m) => m.notes.filter((x) => drums.includes(x.inst)).length / 2))).toBeLessThan(60);
+    // Slow, and no bossa nova: that is for the six minutes on one's feet.
+    expect(seated.every((m) => CAFE_BANDS[m.band].bpm <= 80 && (CAFE_BANDS[m.band].comp as string) !== 'bossa')).toBe(true);
+  });
+
   it('never plays the same band twice running, and keeps one title to a side', () => {
     let last = sideAt(FROM);
     for (const n of DAY.slice(1)) {

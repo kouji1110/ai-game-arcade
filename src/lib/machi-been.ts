@@ -18,3 +18,6 @@ export function parseBeen(raw: string | null | undefined): string[] {
 export function addBeen(been: readonly string[], path: string): string[] {
   return been.includes(path) ? [...been] : [...been, path].slice(-MAX_BEEN);
 }
+
+/** So many houses to a file of outlines for the end of a page (scripts/machi-kage.mts). */
+export const KAGE_PART = 12;

@@ -132,7 +132,7 @@ export const CALL_AT = 2.9;
 
 // ---- The records ----
 
-type Beat = 'none' | 'brush' | 'bossa' | 'slow' | 'waltz';
+type Beat = 'none' | 'brush' | 'bossa' | 'slow' | 'waltz' | 'hush';
 interface Band {
   beats: 3 | 4;
   /** Two minutes of it are a whole number of eight bars, so that a record runs on over the edge of a slot. */
@@ -143,24 +143,29 @@ interface Band {
   lead: Player;
   second: Player;
   chords: Player;
-  comp: 'swing' | 'bossa' | 'held' | 'waltz' | 'pick';
-  bass: 'two' | 'bossa' | 'waltz';
+  comp: 'swing' | 'bossa' | 'held' | 'waltz' | 'pick' | 'laid';
+  bass: 'none' | 'two' | 'bossa' | 'waltz' | 'long';
   beat: Beat;
+  /** How hard they play. Chosen so that no record is more than about 4 dB louder than the one before it. */
+  soft?: number;
   /** The last word of its titles. */
   words: readonly string[];
 }
 export const CAFE_BANDS = {
-  trio: { beats: 4, bpm: 96, swing: 0.3, feel: 'lazy', songs: 'cafe', lead: 'piano', second: 'vibes', chords: 'piano', comp: 'swing', bass: 'two', beat: 'brush', words: ['窓側', '二杯め', '通路'] },
-  bossa: { beats: 4, bpm: 112, swing: 0, feel: 'lazy', songs: 'cafe', lead: 'flute', second: 'guitar', chords: 'guitar', comp: 'bossa', bass: 'bossa', beat: 'bossa', words: ['滑走路', '機内食', '日なた'] },
-  slow: { beats: 4, bpm: 80, swing: 0.2, feel: 'calm', songs: 'cafe', lead: 'epiano', second: 'guitar', chords: 'epiano', comp: 'held', bass: 'two', beat: 'slow', words: ['うたたね', 'ひざかけ', '湯気'] },
-  waltz: { beats: 3, bpm: 96, swing: 0.16, feel: 'calm', songs: 'jazz', lead: 'piano', second: 'vibes', chords: 'guitar', comp: 'waltz', bass: 'waltz', beat: 'waltz', words: ['雲', 'スプーン', '小さい窓'] },
-  duo: { beats: 4, bpm: 80, swing: 0, feel: 'calm', songs: 'folk', lead: 'guitar', second: 'piano', chords: 'guitar', comp: 'pick', bass: 'two', beat: 'none', words: ['荷物', '角砂糖', '切符'] },
-  rest: { beats: 4, bpm: 128, swing: 0, feel: 'lively', songs: 'cafe', lead: 'vibes', second: 'melodica', chords: 'guitar', comp: 'bossa', bass: 'bossa', beat: 'bossa', words: ['背のび', 'お手洗い', 'おかわり'] },
+  // The owner asked for quieter jazz (2026-12-24): these four have most of the 24 minutes to themselves.
+  ballad: { beats: 4, bpm: 64, swing: 0.3, feel: 'late', songs: 'ballad', lead: 'piano', second: 'vibes', chords: 'piano', comp: 'laid', bass: 'long', beat: 'hush', soft: 0.98, words: ['夜の窓', '消しゴム', '静かな席'] },
+  solo: { beats: 4, bpm: 64, swing: 0.22, feel: 'late', songs: 'ballad', lead: 'piano', second: 'piano', chords: 'piano', comp: 'laid', bass: 'none', beat: 'none', soft: 1.12, words: ['うたたね', 'ひとり', '余白'] },
+  strings: { beats: 4, bpm: 64, swing: 0.24, feel: 'late', songs: 'ballad', lead: 'guitar', second: 'guitar', chords: 'guitar', comp: 'laid', bass: 'long', beat: 'none', soft: 1.02, words: ['ひざかけ', '角砂糖', '荷物'] },
+  slow: { beats: 4, bpm: 80, swing: 0.2, feel: 'late', songs: 'ballad', lead: 'epiano', second: 'vibes', chords: 'epiano', comp: 'laid', bass: 'long', beat: 'hush', soft: 0.86, words: ['湯気', '曇りガラス', '毛布'] },
+  trio: { beats: 4, bpm: 80, swing: 0.3, feel: 'lazy', songs: 'cafe', lead: 'piano', second: 'vibes', chords: 'piano', comp: 'swing', bass: 'two', beat: 'brush', soft: 0.8, words: ['窓側', '二杯め', '通路'] },
+  waltz: { beats: 3, bpm: 72, swing: 0.16, feel: 'calm', songs: 'jazz', lead: 'piano', second: 'vibes', chords: 'guitar', comp: 'waltz', bass: 'waltz', beat: 'waltz', soft: 0.74, words: ['雲', 'スプーン', '小さい窓'] },
+  // Only while the sign is off.
+  rest: { beats: 4, bpm: 128, swing: 0, feel: 'lazy', songs: 'cafe', lead: 'flute', second: 'guitar', chords: 'guitar', comp: 'bossa', bass: 'bossa', beat: 'bossa', soft: 0.68, words: ['背のび', '滑走路', 'おかわり'] },
 } as const satisfies Record<string, Band>;
 export type CafeBand = keyof typeof CAFE_BANDS;
-const DAY_RECORDS: readonly CafeBand[] = ['trio', 'bossa', 'slow', 'waltz', 'duo'];
+const DAY_RECORDS: readonly CafeBand[] = ['ballad', 'trio', 'strings', 'slow', 'solo', 'waltz', 'ballad', 'strings', 'slow', 'solo'];
 /** After ten the drummer has gone home, or plays as if. */
-const NIGHT_RECORDS: readonly CafeBand[] = ['slow', 'duo', 'waltz'];
+const NIGHT_RECORDS: readonly CafeBand[] = ['solo', 'ballad', 'strings', 'slow'];
 
 /** A side of a record: four slots, or the three of the rest. */
 export interface Side {
@@ -230,7 +235,7 @@ export function cafeNotes(n: number): MusicNote[] {
     const from = k * partLen;
     const clock = (e: number) => from + (e + (Math.floor(e) % 2 === 1 && e === Math.floor(e) ? band.swing : 0)) * eighth;
     const put = (inst: Inst, e: number, len: number, key: number, gain: number, wide = 0.014) =>
-      out.push({ at: Math.max(0, clock(e) + (loose() - 0.35) * wide), len: Math.max(0.05, len * eighth), key, gain: gain * (0.86 + loose() * 0.28), inst });
+      out.push({ at: Math.max(0, clock(e) + (loose() - 0.35) * wide), len: Math.max(0.05, len * eighth), key, gain: gain * (band.soft ?? 1) * (0.86 + loose() * 0.28), inst });
     const chords = part === 'open' ? song.a : song[part];
     const final = p === parts.length - 1;
     let held: number[] | undefined;
@@ -288,6 +293,13 @@ function accompany(put: (inst: Inst, e: number, len: number, key: number, gain: 
     hit(0, 4, 1.1);
     if (later !== chord || odd) hit(4, 3.6, 0.85);
   }
+  if (band.comp === 'laid') {
+    // Put down once and left alone; the hand rolls it from below, and only a change of chord moves it again.
+    v1.forEach((k, j) => put(band.chords, e + j * 0.09, later === chord ? 7 : 3.8, k, 0.95 * COMP));
+    if (band.bass === 'none') put(band.chords, e, 6.5, nearest(chord.bass, 43), 1.15 * COMP);
+    if (later !== chord) hit(4, 3.6, 0.8);
+    else if (odd) put(band.chords, e + 5, 2.6, v1[1] + (v1[1] + 12 <= 72 ? 12 : 0), 0.5 * COMP);
+  }
   if (band.comp === 'waltz') {
     hit(2, 1.8, 1.5);
     if (odd) hit(4, 1.5, 1.2);
@@ -303,6 +315,11 @@ function accompany(put: (inst: Inst, e: number, len: number, key: number, gain: 
     bass(0, 3.7, low);
     bass(4, odd ? 2.8 : 3.6, lowLater, 0.86);
     if (odd && !thin) bass(7, 0.9, nearest(next.bass, low) + (next.bass % 2 ? -1 : 2), 0.5);
+  }
+  if (band.bass === 'long') {
+    bass(0, later === chord ? 6.6 : 3.8, low, 0.92);
+    if (later !== chord) bass(4, 3.5, lowLater, 0.74);
+    else if (odd && !thin) bass(6, 1.7, lowLater, 0.5);
   }
   if (band.bass === 'waltz') {
     bass(0, 3.8, low);
@@ -330,6 +347,11 @@ function accompany(put: (inst: Inst, e: number, len: number, key: number, gain: 
     if (odd) drum('kick', 5, 0.12);
     [2, 6].forEach((i) => drum('brush', i, 0.085));
     for (let i = 0; i < 8; i++) drum('shaker', i, i % 2 ? 0.022 : 0.04);
+  }
+  if (band.beat === 'hush') {
+    // The brush lies on the skin and goes round; nothing is hit.
+    [0, 4].forEach((i) => drum('swish', i, i ? 0.034 : 0.044));
+    if (odd) drum('brush', 6, 0.02);
   }
   if (band.beat === 'waltz') {
     drum('swish', 0, 0.07);

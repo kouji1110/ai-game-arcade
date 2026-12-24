@@ -32,13 +32,13 @@ describe('3番バス', () => {
   });
 
   it('says how long a lap takes, on the bus as on the page', () => {
-    expect(LAP_WORDS).toBe('10分半');
+    expect(LAP_WORDS).toBe('11分');
     // Somebody aboard says it too, and it went stale once when two stops were added.
     expect(RIDERS.flatMap((r) => r.say).filter((s) => s.includes('1周')).every((s) => s.includes(LAP_WORDS))).toBe(true);
     // 夜勤あけの人 wanted to get off at the stop after his own.
     const yakin = RIDERS.find((r) => r.id === 'yakin')!;
     expect(yakin.off).toContain(`${yakin.to - yakin.from - 1}個前`);
-    expect(mapSize('wide')).toEqual([1440, 548 * 11]);
+    expect(mapSize('wide')).toEqual([1440, 548 * 12]);
   });
 
   it('has riders with a body, short lines and a way to go', () => {

@@ -55,6 +55,13 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:tools/katagami/': '切り紙の型紙',
   'page:tools/kuji/': 'くじ引き',
   'page:lives/futari/': 'ふたりの目で',
+  'page:tools/futon/': 'その部屋に、何人ねられる？',
+  'page:tools/kagu/': '部屋まで入る？',
+  'page:tools/gyakusan/': '何時に始めればいい？',
+  'page:tools/koe-no-jikan/': '声に出すと何秒？',
+  'page:tools/warikan/': 'もめない割り勘',
+  'page:tools/aruku-nenga/': '歩いてとどく年賀状',
+  'page:lab/ari/': 'アリを',
   'page:lives/shitteiru/': 'あなただけが知っていること',
 };
 

@@ -73,6 +73,13 @@ export const SONGS = {
     song(0, 'Cmaj7 Em7 Fmaj7 Fm6 Em7 A7 Dm7 G7', 'Cmaj7 Em7 Fmaj7 Fm6 Em7,A7 Dm7,G7 C6 C6', 'Am7 D7 Am7 D7 Dm7 Dm7 Fm6 G7'),
     song(0, 'Dm7 G7 Cmaj7 Cmaj7 Fmaj7 Em7 Dm7 G7', 'Dm7 G7 Em7 A7 Dm7 G7 C6 C6', 'Fmaj7 Fm6 Em7 A7 Fmaj7 Em7 Dm7 G7'),
   ],
+  // Slower still, a chord a bar: they fall by steps and take their time.
+  ballad: [
+    song(0, 'Cmaj7 Am7 Dm7 G7 Em7 Am7 Fmaj7 G7', 'Cmaj7 Am7 Dm7 G7 Em7,A7 Dm7,G7 C6 C6', 'Fmaj7 Fm6 Em7 Am7 Dm7 Dm7 Fm6 G7'),
+    song(0, 'Fmaj7 Em7 Dm7 Cmaj7 Fmaj7 Em7 Dm7 G7', 'Fmaj7 Em7 Dm7 Cmaj7 Fm6 G7 C6 C6', 'Am7 Am7/G Fmaj7 Fmaj7 Bm7b5 E7 Am7 G7'),
+    song(9, 'Am7 Am7/G Fmaj7 Fmaj7 Dm7 Dm7 Bm7b5 E7', 'Am7 Am7/G Fmaj7 Fmaj7 Bm7b5 E7 Am6 Am6', 'Dm7 G7 Cmaj7 Fmaj7 Bm7b5 E7 Am7 E7'),
+    song(0, 'Cmaj7 Bm7b5,E7 Am7 Gm7,C7 Fmaj7 Fm6 Em7 G7', 'Cmaj7 Bm7b5,E7 Am7 Gm7,C7 Fmaj7 Fm6 C6 C6', 'Fmaj7 Em7 Dm7 Cmaj7 Fmaj7 Em7 Dm7 G7'),
+  ],
   minor: [
     song(9, 'Am Dm G C F Dm E7 E7', 'Am Dm G C F Dm,E7 Am Am', 'C G Dm Am C G F E7'),
     song(9, 'Am Am/G F E7 Am Am/G Dm E7', 'Am Am/G F E7 Dm Am E7 Am', 'F G C Am Dm G C E7'),

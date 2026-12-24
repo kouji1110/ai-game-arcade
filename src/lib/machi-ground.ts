@@ -160,6 +160,11 @@ export function drawGround(shape: Shape): { svg: string; w: number; h: number } 
       const [a, b] = [row(from) + 30, row(till) + 520];
       out.push(area([[-60, a + 20], [200, a - 20], [480, a + 22], [780, a - 6], [790, (a + b) / 2], [780, b], [500, b + 24], [240, b - 16], [-60, b + 14], [-70, (a + b) / 2]], PAVE));
     }
+  // The gravel of the old marshalling yard.
+  for (const [i, x] of (shape === 'wide' ? [0, TW] : [0, 0]).entries()) {
+    const y = at.sousha[1] + (shape === 'tall' ? i * TH : 0);
+    for (const [a, b] of [[128, 232], [392, 500]]) out.push(area([[x - 60, y + a + 14], [x + 160, y + a - 6], [x + 380, y + a + 10], [x + 600, y + a - 8], [x + TW + 60, y + a + 8], [x + TW + 60, y + b], [x + 540, y + b + 10], [x + 300, y + b - 6], [x + 120, y + b + 8], [x - 60, y + b - 4]], '#cdc8b8'));
+  }
   // The beach, under the snow like everything else.
   const [ux, uy] = at.umi;
   const shores = shape === 'wide' ? [[ux, uy, TW * 2]] as const : [[0, uy, 0], [0, uy + TH, TW]] as const;

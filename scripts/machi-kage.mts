@@ -4,14 +4,16 @@
  *
  *   node scripts/ts.mjs scripts/machi-kage.mts      after a building was added or drawn anew
  *
- * Writes src/data/machi-kage.json (loaded once, when somebody nears the end of a page).
+ * Writes src/data/machi-kage.json (which house, and how wide) and src/data/machi-kage/N.json (the outlines, `PART`
+ * houses each): the end of a page fetches the first and then only the parts that stand in its window.
  */
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { STOPS, placesAt } from '../src/lib/bus/route';
 import { placeId } from '../src/lib/machi';
 import { housesOf } from '../src/lib/machi-art';
 import { HIGH } from '../src/lib/bus/street';
+import { KAGE_PART as PART } from '../src/lib/machi-been';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 // `--fine file`: the same with rounder curves, for a large print (scripts/site-og.mjs).
@@ -47,7 +49,14 @@ for (let stop = STOPS.length - 1; stop >= 0; stop--) {
   }
 }
 await browser.close();
-writeFileSync(OUT, JSON.stringify(out));
+if (fine > 0) writeFileSync(OUT, JSON.stringify(out));
+else {
+  const dir = OUT.replace(/\.json$/, '');
+  mkdirSync(dir, { recursive: true });
+  for (const old of readdirSync(dir)) if (/^\d+\.json$/.test(old)) rmSync(`${dir}/${old}`);
+  writeFileSync(OUT, JSON.stringify(out.map(({ id, l, r }) => ({ id, l, r }))));
+  for (let i = 0; i * PART < out.length; i++) writeFileSync(`${dir}/${i}.json`, JSON.stringify(out.slice(i * PART, (i + 1) * PART).map(({ d, w }) => ({ d, w }))));
+}
 console.log(`${out.length} buildings, ${JSON.stringify(out).length} bytes`);
 
 /** The windows as one path: only what shines itself, not the light it throws on the ground. */

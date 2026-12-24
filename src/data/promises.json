@@ -2927,5 +2927,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 301,
+    "due": 314,
+    "text": "第314回までに、「操車場のあと」の空いた線路5つのうち、3つ以上に車両が建つ",
+    "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]
