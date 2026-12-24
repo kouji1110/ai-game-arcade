@@ -1,0 +1,301 @@
+/* ---------- この返事、冷たく見えない？ ----------
+ * The screen of a chat: the message as it will lie there, what the reader thinks without saying it beside it,
+ * and the field one writes in at the foot. Every selector starts with .kd.
+ * The inside is made by src/scripts/kado-chat.ts, so these are global.
+ */
+
+.kd p,
+.kd ol,
+.kd h2 {
+  margin: 0;
+}
+.kd ol {
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- Who reads it: one row, with the number of places that would bother each of them ---- */
+
+.kd-readers {
+  position: relative;
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.kd-readers label {
+  position: relative;
+  flex: none;
+}
+.kd-readers input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.kd-readers span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 10px 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.kd-readers b,
+.kd-no {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 1.65em;
+  height: 1.65em;
+  border-radius: var(--r-pill);
+  background: var(--text);
+  color: var(--bg);
+  font-family: var(--display);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  line-height: 1;
+}
+.kd-readers b {
+  background: var(--bg);
+  color: var(--text);
+}
+.kd-readers input:checked + span {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.kd-readers input:focus-visible + span {
+  outline: 3px solid var(--text);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 6px var(--hi);
+}
+
+/* ---- The window ---- */
+
+.kd-window {
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.kd-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 14px;
+  padding: 14px 22px;
+  background: var(--hi);
+  color: var(--on-hi);
+}
+.kd-head[data-level='1'] {
+  background: var(--hi-soft);
+  color: var(--text);
+}
+.kd-head[data-level='0'] {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.kd-face {
+  grid-row: 1 / span 2;
+  width: 64px;
+}
+.kd-face svg {
+  display: block;
+  fill: #ffffff;
+  stroke: #0f1014;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.kd-face path {
+  fill: none;
+}
+.kd-face .kd-eyes {
+  stroke-width: 4.5;
+}
+.kd-who {
+  align-self: end;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+.kd-verdict {
+  align-self: start;
+  font-family: var(--display);
+  font-size: clamp(1.125rem, 5.2vw, 2rem);
+  font-weight: 800;
+  line-height: 1.25;
+  word-break: auto-phrase;
+  --ph: 1;
+  text-wrap: balance;
+}
+
+.kd-talk {
+  display: grid;
+  gap: 14px;
+  padding: 20px 22px 18px;
+}
+.kd-mine {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.kd-bubble {
+  max-width: 88%;
+  margin-left: auto !important;
+  padding: 10px 18px;
+  border-radius: 22px 22px 6px 22px;
+  background: var(--bg);
+  font-size: var(--fs-lg);
+  line-height: 1.95;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.kd-bubble mark {
+  padding: 3px 1px;
+  border-radius: 4px;
+  background: var(--hi);
+  color: var(--on-hi);
+  font-weight: 700;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.kd-bubble mark[data-level='1'] {
+  background: var(--hi-soft);
+  color: var(--text);
+}
+.kd-bubble .kd-no {
+  margin: 0 3px 0 2px;
+  vertical-align: 0.15em;
+}
+
+/* What is thought and not said: on the reader's side, without a bubble's body. */
+.kd-voices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 94%;
+}
+.kd-voices:empty {
+  display: none;
+}
+.kd-voices li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 4px 14px 4px 8px;
+  border: 2px dotted var(--muted);
+  border-radius: 19px;
+  font-size: var(--fs-base);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+/* The field one writes in. */
+.kd-write {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px;
+  background: var(--surface-2);
+}
+.kd .kd-write textarea {
+  min-height: 52px;
+  max-height: 40vh;
+  padding: 11px 18px;
+  border-radius: 26px;
+  line-height: 1.6;
+  resize: none;
+}
+.kd-write .tool-pick {
+  flex: none;
+  min-height: 52px;
+}
+
+/* ---- What to say instead ---- */
+
+.kd-fixes {
+  display: grid;
+  gap: 14px;
+}
+.kd-fixes h2 {
+  font-size: var(--fs-xl);
+}
+.kd-fixes ol {
+  display: grid;
+}
+.kd-fixes li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  padding: 14px 0;
+  border-top: 1.5px solid var(--line);
+}
+.kd-nos {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+}
+.kd-fixes li .kd-nos {
+  margin-top: 2px;
+}
+.kd-fix {
+  font-weight: 800;
+  line-height: 1.6;
+}
+.kd-fixes .kd-why {
+  grid-column: 2;
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+  color: var(--muted);
+}
+.kd-fixes .is-none {
+  display: block;
+  line-height: 1.8;
+}
+
+@media (max-width: 640px) {
+  .kd-readers {
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
+  .kd-head {
+    gap: 0 10px;
+    padding: 8px 14px;
+  }
+  .kd-face {
+    width: 46px;
+  }
+  .kd-talk {
+    gap: 8px;
+    padding: 10px 14px;
+  }
+  .kd-bubble {
+    padding: 5px 14px;
+    font-size: var(--fs-base);
+    line-height: 1.85;
+  }
+  .kd-voices {
+    gap: 6px;
+  }
+  .kd-voices li {
+    min-height: 32px;
+    padding: 2px 11px 2px 6px;
+    font-size: var(--fs-sm);
+  }
+  .kd-write {
+    gap: 6px;
+    padding: 6px;
+  }
+  .kd .kd-write textarea {
+    padding-inline: 14px;
+  }
+}

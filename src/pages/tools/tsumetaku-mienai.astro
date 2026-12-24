@@ -2,429 +2,182 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
 import { TOOLS } from '../../lib/tools';
-import { LIMITS, READERS, RULE_COUNT, corpusScore } from '../../lib/kado';
+import { READERS, RULE_COUNT, corpusScore, readAll, type Reader } from '../../lib/kado';
 import { CORPUS } from '../../lib/kado-corpus';
 import { toolsPath } from '../../lib/paths';
+import { SAMPLES, bubbleHtml, faceSvg, fixesHtml, voicesHtml } from '../../scripts/kado-chat';
 
 const tool = TOOLS.find((t) => t.slug === 'tsumetaku-mienai')!;
 const base = import.meta.env.BASE_URL;
-const readers = Object.entries(READERS);
+const readers = Object.entries(READERS) as [Reader, (typeof READERS)[Reader]][];
 const score = corpusScore(CORPUS);
-// 貼る前に試せる見本（このサイトで書いたもの）
-const samples = [
-  { label: '待ち合わせに遅れた友だちへ', text: 'なんで連絡くれなかったの？\n別にいいけど。\n次は早く言って。' },
-  {
-    label: '上司への報告',
-    text: '了解です。\nとりあえず資料は作りましたが、前にも言いましたが数字がまだ出ていません。\n普通は先方から来るはずなので、確認してください。明日までに返事してください。',
-  },
-  { label: '落ちこんでいる友だちへ', text: 'そっか。\nでも、みんな同じだよ。がんばって！' },
-  { label: '同僚への催促', text: '資料まだですか？\n今日中に必要です。ちゃんと確認してから送ってください。' },
-];
+
+// はじめの見本は、ビルドのときに読んでおく（スクリプトが動く前から見える）。
+const first = SAMPLES[0];
+const all = readAll(first.text);
+const r = all[first.reader];
+const count = (id: Reader) => all[id].hits.length + all[id].whole.length;
 ---
 
 <BaseLayout title={tool.title} description={tool.summary}>
-  <header class="tool-head">
+  <header class="tool-head is-lean">
     <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
     <h1>{tool.title}</h1>
-    <p>送る前のメッセージを貼って、読む人を選んでください。きつく読まれそうな言い方に印が付き、読んだ人の心の声と、かわりの言い方が出ます。</p>
   </header>
 
-  <div class="tool" data-kado>
-    <div class="bench">
-      <section class="pane bench-stick" aria-label="メッセージと読む人">
-        <div class="field">
-          <label class="field-label" for="kado-text">送る前のメッセージ</label>
-          <textarea id="kado-text" rows="5" maxlength="3000" placeholder="ここに貼るか、書いてください。" spellcheck="false"></textarea>
-          <p class="tool-picks">
-            <span class="tool-picks-label">見本で試す</span>
-            {
-              samples.map((x) => (
-                <button type="button" class="tool-pick" data-sample={x.text}>
-                  {x.label}
-                </button>
-              ))
-            }
-            <button type="button" class="tool-pick tool-pick-quiet" data-clear>消す</button>
-          </p>
-        </div>
-
-        <fieldset class="tool-seg kado-readers">
-          <legend>だれが読む？</legend>
-          {
-            readers.map(([id, r]) => (
-              <label>
-                <input type="radio" name="kado-reader" value={id} checked={id === 'friend'} />
-                <span>
-                  {r.label}
-                  <small data-reader-label={id}>{r.hint}</small>
-                </span>
-              </label>
-            ))
-          }
-        </fieldset>
-
-        <p class="tool-note">同じ文でも、読む人によって引っかかる所が変わります。書いた文はこの端末の中だけに保存され、どこにも送られません。</p>
-      </section>
-
-      <div class="out">
-        <div class="tool-result" aria-live="polite">
-          <p class="tool-label">この人が読むと</p>
-          <p class="kado-verdict" data-verdict>—</p>
-          <p class="kado-limits" data-limits hidden>{LIMITS}</p>
-        </div>
-
-        <div class="kado-chat">
-          <div class="kado-bubble" data-bubble>
-            <p class="tool-empty">メッセージを入れると、ここに印つきで出ます。</p>
-          </div>
-        </div>
-
-        <ol class="kado-notes" data-notes></ol>
-      </div>
+  <div class="tool kd duo" data-kado>
+    <div class="kd-readers" role="radiogroup" aria-label="だれが読む？" data-readers>
+      {readers.map(([id, info]) => (
+        <label>
+          <input type="radio" name="kado-reader" value={id} checked={id === first.reader} />
+          <span>{info.label}<b data-count={id} title="気になる所">{count(id)}</b></span>
+        </label>
+      ))}
     </div>
+
+    <section class="kd-window" aria-label="トークの画面">
+      <div class="kd-head" aria-live="polite" data-head data-level={r.overall}>
+        <span class="kd-face" data-face set:html={faceSvg(r.overall)} />
+        <p class="kd-who"><span data-who>{READERS[first.reader].label}</span>が読むと</p>
+        <p class="kd-verdict" data-verdict>{r.label}</p>
+      </div>
+      <div class="kd-talk">
+        <div class="kd-mine">
+          <span class="chip chip-ink" data-example>見本</span>
+          <p class="kd-bubble" data-bubble set:html={bubbleHtml(first.text, r)} />
+        </div>
+        <ol class="kd-voices" aria-label="口には出さないこと" data-voices set:html={voicesHtml(r)} />
+      </div>
+      <div class="kd-write">
+        <textarea id="kado-text" rows="1" maxlength="3000" placeholder="送る前の文を、ここに" aria-label="送る前のメッセージ" spellcheck="false" data-text></textarea>
+        <button type="button" class="tool-pick" data-another data-example>別の見本</button>
+        <button type="button" class="tool-pick" data-clear hidden>消す</button>
+      </div>
+    </section>
+
+    <section class="kd-fixes" aria-labelledby="kd-fixes-title">
+      <h2 id="kd-fixes-title" data-fixes-title>かわりの言い方</h2>
+      <ol data-fixes set:html={fixesHtml(r)} />
+      <p class="tool-note">書いた文は、この端末の中だけに保存します。</p>
+    </section>
   </div>
 
   <section class="tool-about">
     <div class="tool-about-block">
       <h2>しくみ</h2>
       <p>
-        「なんで〜？」「まだですか？」「今日は無理です」「聞いていません」「がんばって」など、文字だけだときつく読まれやすい言い方を{RULE_COUNT}の組にまとめた表と、文の長さ・質問の数・頼みごとの前置きがあるかで見ています。言い方ごとに、読む人によって気になる度合いを変えています（たとえば短い返事の「。」は、友だちには気になっても、上司あてなら自然です）。職場の相手を選ぶと、かわりの言い方はていねいな言葉で出ます。
+        文字だけだときつく読まれやすい言い方を{RULE_COUNT}の組にまとめた表と、文の長さ・質問の数・頼みごとの前置きがあるかで見ています。気になる度合いは、読む人によって変えています（短い返事の「。」は、友だちには気になっても、上司あてなら自然です）。
       </p>
     </div>
     <div class="tool-about-block">
       <h2>どこまで当たるか</h2>
       <p>
-        ふつうの人が送りそうな{score.total}の文（断り・催促・言い切り・短い返事・指摘・お礼のない頼みごと・やさしい文）で、直すたびにたしかめています。いまは、きつい文{score.harsh}のうち{score.caught}に印が付き、やさしい文{score.gentle}のうち{score.falseMarks}に印が付きます。拾えないのは「はいはい」「また遅刻？」「私ならこうしますけどね」のような、言葉そのものはふつうで、言い方や流れできつくなる文です。
+        ふつうの人が送りそうな{score.total}の文で、直すたびにたしかめています。いまは、きつい文{score.harsh}のうち{score.caught}に印が付き、やさしい文{score.gentle}のうち{score.falseMarks}に印が付きます。拾えないのは「はいはい」「また遅刻？」「私ならこうしますけどね」のような、言葉そのものはふつうで、言い方や流れできつくなる文です。
       </p>
       <p>
-        人の気持ちを読みきれるものではありません。あくまで、送る前にもう一度読み返すきっかけとして使ってください。入力した文章は、ほかのどこにも送られません。このツールも、このサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。
+        人の気持ちを読みきれるものではありません。送る前にもう一度読み返すきっかけとして使ってください。入力した文章は、どこにも送られません。このツールも、このサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。
       </p>
     </div>
   </section>
-<NextPicks current="tool:tsumetaku-mienai" intro />
+  <NextPicks current="tool:tsumetaku-mienai" intro />
 </BaseLayout>
-
-<style is:global>
-  @import '../../styles/tools.css';
-</style>
-
-<style is:global>
-  /* Five readers. Each shows how many places would bother them, so they can be compared. */
-  .kado-readers {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .kado-readers > label:last-of-type {
-    grid-column: 1 / -1;
-  }
-  .kado-readers span {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 2px 10px;
-    min-height: 56px;
-  }
-  .kado-readers small {
-    white-space: nowrap;
-  }
-
-  /* The verdict: green when nothing was found, pale yellow for a little, full yellow for more. */
-  .kado-verdict {
-    margin-top: 6px !important;
-    font-family: var(--display);
-    font-size: clamp(1.625rem, 3.2vw, 2.375rem);
-    font-weight: 800;
-    line-height: 1.35;
-    letter-spacing: -0.01em;
-    word-break: auto-phrase;
-    --ph: 1;
-    text-wrap: balance;
-  }
-  .tool-result:has([data-level='0']) {
-    background: color-mix(in srgb, var(--ok) 16%, var(--bg));
-    color: var(--text);
-  }
-  .tool-result:has([data-level='1']) {
-    background: var(--hi-soft);
-    color: var(--text);
-  }
-  .kado-limits {
-    margin-top: 12px !important;
-    font-size: var(--fs-sm);
-    line-height: 1.8;
-  }
-
-  /* The message as the other person will see it: a chat bubble, with the marked places highlighted. */
-  .kado-chat {
-    display: flex;
-    justify-content: flex-end;
-    padding: 20px 20px 20px 48px;
-    border-radius: var(--r-lg);
-    background: var(--surface);
-  }
-  .kado-bubble {
-    max-width: 100%;
-    padding: 12px 18px;
-    border-radius: 22px 22px 6px 22px;
-    background: var(--bg);
-    font-size: var(--fs-lg);
-    line-height: 2.1;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-  .kado-bubble .tool-empty {
-    white-space: normal;
-    line-height: 1.8;
-  }
-  .kado-bubble mark {
-    padding: 3px 2px;
-    border-radius: 4px;
-    background: var(--hi);
-    color: var(--on-hi);
-    font-weight: 700;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-  }
-  .kado-bubble mark[data-level='1'] {
-    background: var(--hi-soft);
-    color: var(--text);
-  }
-  .kado-bubble sup,
-  .kn-no {
-    display: inline-grid;
-    place-items: center;
-    min-width: 1.7em;
-    height: 1.7em;
-    padding: 0 0.4em;
-    border-radius: var(--r-pill);
-    background: var(--text);
-    color: var(--bg);
-    font-family: var(--display);
-    font-weight: 800;
-    line-height: 1;
-  }
-  .kado-bubble sup {
-    margin: 0 3px 0 2px;
-    font-size: var(--fs-2xs);
-    vertical-align: 0.5em;
-  }
-
-  /* One card per marked place: what the reader hears, why, and what to say instead. */
-  .kado-notes {
-    list-style: none;
-    display: grid;
-    gap: 12px;
-    margin: 0;
-    padding: 0;
-  }
-  .kado-notes:empty {
-    display: none;
-  }
-  .kado-notes li {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 8px 14px;
-    padding: 20px 24px 22px;
-    border-radius: var(--r-lg);
-    background: var(--surface);
-  }
-  .kn-no {
-    grid-row: 1 / span 3;
-    align-self: start;
-    margin-top: 3px;
-    font-size: var(--fs-sm);
-  }
-  .kn-voice {
-    margin: 0;
-    font-family: var(--display);
-    font-size: var(--fs-xl);
-    font-weight: 800;
-    line-height: 1.5;
-  }
-  .kn-voice q {
-    quotes: '「' '」';
-  }
-  .kn-voice small {
-    display: block;
-    margin-top: 2px;
-    font-family: var(--sans);
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    color: var(--muted);
-  }
-  /* Nothing found: one plain sentence, not a quoted voice. */
-  .kado-notes li:not(:has(q)) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .kado-notes li:not(:has(q)) .kn-no {
-    display: none;
-  }
-  .kn-voice:not(:has(q)) {
-    font-family: var(--sans);
-    font-size: var(--fs-base);
-    font-weight: 500;
-    line-height: 1.8;
-    letter-spacing: 0;
-  }
-  .kn-note,
-  .kn-fix {
-    margin: 0;
-    font-size: var(--fs-base);
-    line-height: 1.8;
-  }
-  .kn-fix {
-    margin-top: 4px;
-    padding: 12px 16px;
-    border-radius: var(--r-md);
-    background: var(--bg);
-    font-weight: 700;
-  }
-  .kn-fix b {
-    display: block;
-    font-size: var(--fs-xs);
-    font-weight: 800;
-    color: var(--ok);
-  }
-
-  @media (max-width: 640px) {
-    /* Phone: the count goes under the name, so the names never break mid-word. */
-    .kado-readers span {
-      grid-template-columns: minmax(0, 1fr);
-      min-height: 60px;
-    }
-    .kado-chat {
-      padding: 16px 16px 16px 32px;
-    }
-    .kado-bubble {
-      font-size: var(--fs-base);
-    }
-    .kado-notes li {
-      gap: 8px 12px;
-      padding: 18px 16px 18px;
-    }
-    .kn-voice {
-      font-size: var(--fs-lg);
-    }
-  }
-</style>
 
 <script>
   import { onPage } from '../../lib/page-life';
   import { READERS, readAll, type Reader } from '../../lib/kado';
+  import { SAMPLES, bubbleHtml, faceSvg, fixesHtml, voicesHtml } from '../../scripts/kado-chat';
 
   onPage('tool-kado', () => {
     const KEY = 'tool:tsumetaku-mienai:draft';
     const root = document.querySelector<HTMLElement>('[data-kado]');
     if (!root) return;
     const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
-    const text = q<HTMLTextAreaElement>('#kado-text');
-    const verdict = q('[data-verdict]');
-    const limits = q('[data-limits]');
-    const bubble = q('[data-bubble]');
-    const notes = q('[data-notes]');
+    const text = q<HTMLTextAreaElement>('[data-text]');
+    const readers = q('[data-readers]');
+    const radios = [...readers.querySelectorAll<HTMLInputElement>('input')];
 
-    const reader = (): Reader =>
-      (root.querySelector<HTMLInputElement>('input[name="kado-reader"]:checked')?.value as Reader) ?? 'friend';
+    /** 出している見本の番号と、読む人を自分で選んだか（選んだら、そのままにする）。 */
+    let sample = 0;
+    let picked = false;
+    let who: Reader = SAMPLES[0].reader;
 
     try {
-      const saved = localStorage.getItem(KEY);
-      if (saved) text.value = saved;
+      text.value = localStorage.getItem(KEY) || text.value;
     } catch {
       /* storage unavailable */
     }
 
-    const el = (tag: string, cls?: string, txt?: string) => {
-      const e = document.createElement(tag);
-      if (cls) e.className = cls;
-      if (txt !== undefined) e.textContent = txt;
-      return e;
+    const grow = () => {
+      text.style.height = 'auto';
+      text.style.height = `${Math.min(text.scrollHeight + 4, innerHeight * 0.4)}px`;
     };
 
     const render = () => {
-      const src = text.value;
+      const example = text.value.trim() === '';
+      const src = example ? SAMPLES[sample]!.text : text.value;
+      if (!picked) who = example ? SAMPLES[sample]!.reader : 'friend';
       const all = readAll(src);
-      const who = reader();
       const r = all[who];
-      const empty = src.trim() === '';
-      // 4人の読み手の小さな札に、それぞれの読み方を出す（くらべられるように）
-      for (const [id, info] of Object.entries(READERS) as [Reader, (typeof READERS)[Reader]][]) {
-        const small = root.querySelector<HTMLElement>(`[data-reader-label="${id}"]`);
-        if (!small) continue;
+      for (const input of radios) {
+        const id = input.value as Reader;
+        input.checked = id === who;
         const n = all[id].hits.length + all[id].whole.length;
-        small.textContent = empty ? info.hint : n === 0 ? '気になる所なし' : `気になる所 ${n}`;
+        q(`[data-count="${id}"]`).textContent = String(n);
       }
-      verdict.textContent = empty ? '—' : r.label;
-      verdict.dataset.level = empty ? '' : String(r.overall);
-      limits.hidden = empty || r.overall > 0;
+      // 選んだ人が、横に流れる列の外にいたら、列だけを動かす
+      const label = radios.find((x) => x.checked)!.parentElement!;
+      const out = label.offsetLeft < readers.scrollLeft || label.offsetLeft + label.offsetWidth > readers.scrollLeft + readers.clientWidth;
+      if (out) readers.scrollLeft = label.offsetLeft - (readers.clientWidth - label.offsetWidth) / 2;
 
-      bubble.replaceChildren();
-      notes.replaceChildren();
-      if (empty) {
-        bubble.append(el('p', 'tool-empty', 'メッセージを入れると、ここに印つきで出ます。'));
-        return;
-      }
-      // hits の位置は UTF-16 の位置なので、文字列のまま切る
-      let pos = 0;
-      r.hits.forEach((h, i) => {
-        if (h.start > pos) bubble.append(src.slice(pos, h.start));
-        const m = el('mark', undefined, src.slice(h.start, h.end));
-        m.dataset.level = String(h.level);
-        bubble.append(m, el('sup', undefined, String(i + 1)));
-        pos = h.end;
-      });
-      if (pos < src.length) bubble.append(src.slice(pos));
-
-      const items = [
-        ...r.hits.map((h, i) => ({ no: String(i + 1), voice: h.voice, where: `「${h.text}」`, note: h.note, fix: h.fix })),
-        ...r.whole.map((w) => ({ no: '全体', voice: w.voice, where: '', note: w.note, fix: w.fix })),
-      ];
-      if (items.length === 0) {
-        const li = el('li');
-        li.append(el('span', 'kn-no', '—'), el('p', 'kn-voice', `${READERS[who].label}あてで、表にある言い方は見つかりませんでした。送る前に、相手の顔を思いうかべて、もう一度だけ読み返してください。`));
-        notes.append(li);
-        return;
-      }
-      for (const it of items) {
-        const li = el('li');
-        const voice = el('p', 'kn-voice');
-        voice.append(el('q', undefined, it.voice));
-        if (it.where) voice.append(el('small', undefined, it.where));
-        const fix = el('p', 'kn-fix');
-        fix.append(el('b', undefined, 'かわりに：'), it.fix);
-        li.append(el('span', 'kn-no', it.no), voice, el('p', 'kn-note', it.note), fix);
-        notes.append(li);
-      }
+      for (const el of root.querySelectorAll<HTMLElement>('[data-example]')) el.hidden = !example;
+      q('[data-clear]').hidden = text.value === '';
+      q('[data-head]').dataset.level = String(r.overall);
+      q('[data-face]').innerHTML = faceSvg(r.overall);
+      q('[data-who]').textContent = READERS[who].label;
+      q('[data-verdict]').textContent = r.label;
+      q('[data-bubble]').innerHTML = bubbleHtml(src, r);
+      q('[data-voices]').innerHTML = voicesHtml(r);
+      q('[data-fixes-title]').textContent = r.overall === 0 ? 'この道具に分からないこと' : 'かわりの言い方';
+      q('[data-fixes]').innerHTML = fixesHtml(r);
+      grow();
     };
 
+    const keep = () => {
+      try {
+        if (text.value) localStorage.setItem(KEY, text.value);
+        else localStorage.removeItem(KEY);
+      } catch {
+        /* ignore */
+      }
+    };
     let saveTimer: number | undefined;
     text.addEventListener('input', () => {
       render();
       window.clearTimeout(saveTimer);
-      saveTimer = window.setTimeout(() => {
-        try {
-          if (text.value) localStorage.setItem(KEY, text.value);
-          else localStorage.removeItem(KEY);
-        } catch {
-          /* ignore */
-        }
-      }, 400);
+      saveTimer = window.setTimeout(keep, 400);
     });
-    root.addEventListener('change', render);
-    for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-sample]')) {
-      btn.addEventListener('click', () => {
-        if (text.value.trim() && text.value !== btn.dataset.sample && !confirm('いまの文を見本に入れかえますか？')) return;
-        text.value = btn.dataset.sample ?? '';
-        text.dispatchEvent(new Event('input'));
-      });
-    }
+    readers.addEventListener('change', (e) => {
+      picked = true;
+      who = (e.target as HTMLInputElement).value as Reader;
+      render();
+    });
+    q('[data-another]').addEventListener('click', () => {
+      sample = (sample + 1) % SAMPLES.length;
+      picked = false;
+      render();
+    });
     q('[data-clear]').addEventListener('click', () => {
       text.value = '';
-      try {
-        localStorage.removeItem(KEY);
-      } catch {
-        /* ignore */
-      }
+      window.clearTimeout(saveTimer);
+      keep();
       render();
       text.focus();
     });
     render();
   });
 </script>
+
+<style is:global>
+  @import '../../styles/tools.css';
+  @import '../../styles/tools-kado.css';
+</style>
