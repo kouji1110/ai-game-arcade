@@ -2699,9 +2699,9 @@
     "due": 285,
     "text": "第285回までに、直したゲーム10本の、ゲームデザイナー役のAIの点を、平均7点以上にする",
     "forecast": 45,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 285,
+    "reason": "何も知らない役のAI2人が10本を遊び、平均7.3点。いちばん上は凧あげの8.5、いちばん下は一字屋などの6点。"
   },
   {
     "made": 277,
@@ -2744,9 +2744,9 @@
     "due": 292,
     "text": "第292回までに、ギャラリーの壁に、新しい絵を1枚掛ける",
     "forecast": 55,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 285,
+    "reason": "第285回で、夜の飛行機の窓の絵「窓側の席」を掛けた。"
   },
   {
     "made": 281,
@@ -2780,6 +2780,15 @@
     "due": 298,
     "text": "第298回までに、町の「坂の下」に残っている3つの空き地のうち2つに、新しい作品の家が建つ",
     "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 285,
+    "due": 295,
+    "text": "第295回までに、「一字屋」を、でたらめに押しただけでは気持ちよく売れない形に直す",
+    "forecast": 55,
     "result": null,
     "settled": null,
     "reason": ""
