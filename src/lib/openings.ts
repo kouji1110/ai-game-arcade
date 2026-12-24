@@ -43,6 +43,7 @@ export const OPENINGS: readonly Opening[] = [
   { id: 'tabakoya-no-kado', ground: '#bfe0cf', lines: ['「道なら、言えますよ」と、その人は言った。', '「毎日、帰ってきた道ですから。駅からで、いいですか」'] },
   { id: 'san-jikan-oki', ground: '#e4ebee', lines: ['約束の三時間です。生きています。', '橋をわたったので、もう家は見えません。'] },
   { id: 'kikoeru-eiga', ground: '#d4501c', lines: ['夕暮れの台所。流しの前に、男のさびしげな背中。', '男は水を出し、たったひとりで、まな板を洗いはじめる。'] },
+  { id: 'tate-wa-otto', ground: '#c3c787', lines: ['作っているのは、ひと組の夫婦です。', 'タテのカギは夫が、ヨコのカギは妻が書きます。'] },
 ];
 
 /** 2026-12-24 opens on the first; after the last it begins again. */

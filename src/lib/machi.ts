@@ -273,7 +273,7 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
-    // Under the water, below the islets: the next works go here (`FREE` in machi-kaitei.ts, two places).
+    // Under the water, below the islets: the next works go here (`FREE` in machi-kaitei.ts, full since 2026-12-25: make new land first).
     id: 'kaitei', name: '海の底', wide: true, sea: true, places: [
       { ref: 'page:lab/soba/', spot: '海草のそば屋', x: M, y: UP, label: 'そばの端を結ぶと', kind: '見る' },
       { ref: 'page:tools/kagi/', spot: 'たこが留守番の家', x: R, y: LOW, label: '鍵しめたっけ？', kind: '使う' },
@@ -283,6 +283,8 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'game:hiza-neko', spot: 'ねこのおもりの家', x: TILE.w + L, y: UP },
       { ref: 'page:lab/osaki/', spot: 'カメの両替所', x: L, y: UP, label: 'お先にどうぞ', kind: '見る' },
       { ref: 'game:zenbu-ka', spot: 'かるたの家', x: L, y: LOW },
+      { ref: 'game:kono-ashi', spot: '海底こたつ', x: R, y: UP },
+      { ref: 'story:tate-wa-otto', spot: '黒いマスの新聞社', x: TILE.w + M, y: LOW },
       { ref: 'page:lab/kiru/', spot: 'カニのカード屋', x: M, y: LOW, label: '何回きればまざる？', kind: '見る' },
       { ref: 'page:tools/shinseki/', spot: '貝の本家', x: TILE.w + L, y: LOW, label: 'あの人、だれだっけ？', kind: '使う' },
     ],

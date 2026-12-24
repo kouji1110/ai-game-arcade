@@ -9,8 +9,6 @@ import { GLOW, INK, at, circ, land, light, lights, line, path, put, rect, words 
 
 type Empty = 'kai' | 'tsubo' | 'kane' | 'fune';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [600, 196, 'fune'],
-  [1082, 462, 'fune'],
 ];
 
 const SAND = '#dcc995';
@@ -306,6 +304,36 @@ function lampPost() {
   lights.push(`<circle cx="${x}" cy="${y - 108}" r="52" fill="#ffd45c33"/>` + circ(x, y - 108, 29, '#ffe08a66') + path(`M${x - 17} ${y - 122}h34l-7 30h-20Z`, '#fff3b8'));
 }
 
+/** 海底こたつ: こたつぶとんのすそから、靴下の足が何本も。1ぴきはたこなので、数が合わない */
+function ashi() {
+  at('game:kono-ashi');
+  const [x, y] = [600, 196];
+  const sock = (dx: number, a: number, f: string, cuff: string) => `<g transform="translate(${x + dx} ${y - 14}) rotate(${a})">${path('M-7-24V2Q-7 11 3 11H17Q24 11 24 4T16-3L7-5V-24Z', f) + rect(-9, -27, 18, 8, cuff, 2)}</g>`;
+  put(sock(-66, 24, '#2f5fa8', '#f6e7cf') + sock(-40, 6, '#f0b429', '#7a3b12') + sock(-14, -4, '#c8323a', '#f6e7cf') + sock(16, 4, '#3f9a6b', '#f6e7cf') + sock(44, -12, '#ee8fa5', '#fff4ea'));
+  put(path(`M${x - 62} ${y - 92}H${x + 62}Q${x + 80} ${y - 60} ${x + 98} ${y - 30}Q${x + 70} ${y - 20} ${x + 48} ${y - 30}T${x} ${y - 29}T${x - 48} ${y - 29}T${x - 98} ${y - 30}Q${x - 80} ${y - 60} ${x - 62} ${y - 92}Z`, '#c23b32'));
+  put(line(`M${x - 84} ${y - 48}H${x + 84}`, '#f6e9d0', 5, ' stroke-dasharray="9 9"') + line(`M${x - 73} ${y - 66}H${x + 73}`, '#f0b429', 4));
+  put(rect(x - 70, y - 104, 140, 13, '#8a5a3c', 5));
+  put(circ(x - 12, y - 111, 8, '#f59a1b') + circ(x + 6, y - 111, 8, '#f59a1b') + circ(x - 3, y - 122, 8, '#f59a1b'));
+  lights.push(path(`M${x - 92} ${y - 30}Q${x - 70} ${y - 22} ${x - 48} ${y - 30}T${x} ${y - 29}T${x + 48} ${y - 30}T${x + 92} ${y - 30}L${x + 84} ${y - 24}H${x - 84}Z`, GLOW));
+}
+
+/** 黒いマスの新聞社: 窓のならびが、クロスワード。明かりのつかない窓は、黒いマス */
+function shinbunsha() {
+  at('story:tate-wa-otto');
+  const [x, y] = [1082, 462];
+  put(rect(x - 62, y - 132, 124, 134, '#f1ead8', 3) + rect(x - 68, y - 140, 136, 11, '#4a4f5b', 3));
+  const rows = ['.#...', '...#.', '#...#', '.#...'];
+  rows.forEach((r, j) => [...r].forEach((c, i) => {
+    const [wx, wy] = [x - 53 + i * 22, y - 122 + j * 22];
+    put(rect(wx, wy, 18, 18, c === '#' ? '#14181a' : '#fffdf6', 1));
+    if (c !== '#') lights.push(rect(wx, wy, 18, 18, GLOW, 1));
+  }));
+  put(rect(x - 15, y - 30, 30, 32, '#7a5b41', 2) + circ(x + 9, y - 13, 2.4, '#f1d9a0'));
+  // 夫のえんぴつは立ち、妻のえんぴつは寝ている
+  put(rect(x + 72, y - 62, 10, 52, '#e0a21a') + path(`M${x + 72} ${y - 62}l5-13 5 13Z`, '#f0c8a0') + rect(x + 72, y - 14, 10, 10, '#d5482f'));
+  put(rect(x - 104, y - 10, 34, 10, '#3f9a6b') + path(`M${x - 104} ${y - 10}l-12 5 12 5Z`, '#f0c8a0') + rect(x - 74, y - 10, 9, 10, '#d5482f'));
+}
+
 export function drawKaitei() {
   land(rect(-720, 0, 2880, 560, '#6fa9c6') + deeps(-720, 2160, 'wide', 0));
   for (const x of [122, 362, 600, 842, 1082, 1320]) ledge(x, 196);
@@ -319,6 +347,8 @@ export function drawKaitei() {
   for (const [x, y, h] of [[26, 470, 96], [178, 466, 50], [716, 472, 128], [1198, 470, 46], [1420, 466, 108]] as const) weed(x, y, h);
   for (const [x, y, what] of FREE) EMPTY[what](x, y);
   soba();
+  ashi();
+  shinbunsha();
   karuta();
   kani();
   eiga();

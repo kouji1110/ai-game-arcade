@@ -67,6 +67,8 @@ export const storySchema = z.object({
   guide: z.boolean().default(false),
   /** A story that grows by one line every three hours and never changes one (`src/lib/relay.ts`). */
   relay: z.boolean().default(false),
+  /** A story in crosswords, one a Sunday (`src/lib/cross.ts`). */
+  cross: z.boolean().default(false),
   draft: z.boolean().default(false),
 });
 

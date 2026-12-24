@@ -88,6 +88,11 @@ const sole = p('M74 20q32-14 50 8q16 22 10 60q-4 26 2 50q4 38-28 46q-34 4-42-30q
 const type = p('M58 58l26-22h62l-20 22z', '#dfe5ee') + p('M126 58l20-22v112l-20 28z', '#6f788c') + p('M58 58h68v118h-68z', '#a2abbd') + line('M64 66v102', '#cfd6e2', 4) + line('M58 146h68', '#7d869a', 5);
 
 /* スプーン */
+/** A small knitted sock, its toe to the left. */
+const SOCKS = p('M82 44h58v66q0 42-40 42H62q-26 0-26-22t24-24q22-2 22-20z', '#8d2227') + p('M80 40h58v66q0 42-40 42H60q-26 0-26-22t24-24q22-2 22-20z', '#c8323a') + p('M76 34h66v18h-66z', '#f6e7cf') + line('M84 66l9 9 9-9 9 9 9-9 9 9 8-8M84 84l9 9 9-9 9 9 9-9 9 9 8-8', '#f6e7cf', 4) + line('M44 122l8 9 8-9 8 9 8-9 8 9', '#f6e7cf', 4);
+/** A pencil sharpened at both ends. */
+const PENCIL = p('M44 116h114l28-10-28-16H44z', '#0002') + p('M42 90h116v22H42z', '#e0a21a') + p('M42 105h116v7H42z', '#b97f12') + p('M158 90l30 11-30 11z', '#f0c8a0') + p('M178 97l12 4-12 4z', '#1d2028') + p('M42 90l-24 6v10l24 6z', '#f0c8a0') + p('M26 94l-10 3v8l10 3z', '#1d2028');
+const REMOTE = p('M70 34q0-10 10-10h48q10 0 10 10v134q0 10-10 10H80q-10 0-10-10z', '#0002') + p('M66 30q0-10 10-10h48q10 0 10 10v134q0 10-10 10H76q-10 0-10-10z', '#3a4152') + line('M72 32v130', '#5b6376', 4);
 const spoon = `<ellipse cx="104" cy="54" rx="31" ry="41" fill="#6f788c"/><ellipse cx="100" cy="50" rx="31" ry="41" fill="#cdd4e0"/>` + p('M94 88h12l5 88q-11 12-22 0z', '#cdd4e0') + p('M101 88h5l5 88q-5 6-10 6z', '#8c95a8');
 
 /* サイコロ */
@@ -160,6 +165,18 @@ const SIDES: Readonly<Record<string, readonly [string, string]>> = {
   kaisuuken: [
     turn(-7, ticket + t(100, 86, 13, '#8a5a2c', '回数券 11') + t(96, 113, 24, '#3a2410', '1回') + line('M124 122h34', '#8a5a2c', 2.500) + t(140, 118, 10, '#8a7650', '月　日') + line('M24 62h152', '#b98b4a', 3, 'stroke-dasharray="3 6"')),
     turn(6, flip(ticket) + t(100, 88, 12, '#3a2410', 'つぎの便まで') + t(100, 110, 18, '#c23b32', '4時間10分') + t(100, 128, 10.5, '#3a2410', 'おかけになって')),
+  ],
+  'kame-kutsu': [
+    turn(-8, SOCKS + p('M40 150q-4-20 14-24l4 26z', '#8f6a3c') + line('M44 152q6-14 12-24', '#5d4326', 2.500) + `<circle cx="66" cy="152" r="4" fill="#6b4f3a"/><circle cx="78" cy="156" r="3" fill="#6b4f3a"/>`),
+    turn(8, flip(SOCKS) + p('M64 62h56v28h-56z', '#f6e7cf') + t(92, 82, 18, '#1d2028', '春まで', HAND) + line('M67 65h50M67 87h50', '#8d2227', 1.6, 'stroke-dasharray="5 4"') + line('M84 104l10 13M94 101l10 13M104 99l10 13', '#7d1f24', 3.500)),
+  ],
+  enpitsu: [
+    turn(-24, PENCIL + line('M40 101h120', '#f6cf5a', 5)),
+    turn(-24, PENCIL + [58, 76, 94, 112, 130].map((x, i) => p(`M${x} 95h12v16h-12z`, i === 1 || i === 4 ? '#2b2118' : '#fbeec0')).join('') + p('M130 95h12v5h-12z', '#d33a32')),
+  ],
+  rimokon: [
+    turn(18, REMOTE + [[84, 52, '#d5482f'], [116, 52, '#8a93a5']].map(([x, y, f]) => `<circle cx="${x}" cy="${y}" r="8" fill="${f}"/>`).join('') + [80, 100, 120].flatMap((x) => [78, 98, 118].map((y) => p(`M${x - 7} ${y}h14v11h-14z`, '#dfe3ea'))).join('') + p('M88 140h24v10h-24z', '#ffd21e')) + line('M124 170q34 16 40-12t26-26', '#e9e2cf', 4) + line('M108 162q10 12 26 6', '#e9e2cf', 5),
+    turn(-14, flip(REMOTE) + p('M76 108h48v56h-48z', '#262b38') + line('M76 108h48M92 116h16', '#5b6376', 3) + line('M80 108q-8-10-16-10M88 108q-2-12-10-18M118 108q8-8 16-6M110 108q2-10 10-14', '#111318', 2.500)),
   ],
 };
 export const LOST_DRAWN = Object.keys(SIDES);

@@ -3152,5 +3152,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 326,
+    "due": 340,
+    "text": "第340回までに、「タテは夫、ヨコは妻」を初めてのAI3人に読んでもらい、パズルの点の平均が7点以上になる（はじめの1人は5点）",
+    "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

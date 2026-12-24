@@ -1,0 +1,215 @@
+---
+/** A story in crosswords, solved Sunday by Sunday; the next one opens when this one is full. src/lib/cross.ts. */
+import { parseCross } from '../lib/cross';
+
+const { body } = Astro.props as { body: string };
+const weeks = parseCross(body);
+/** 編集部より stands in bold in the file. */
+const note = (t: string) => t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+---
+
+<div data-cross>
+  {weeks.map((w, i) => (
+    <section class="cw" data-week={i} data-words={JSON.stringify(w.words.map(({ way, word, clue, cells }) => ({ way, word, clue, cells })))} aria-label={w.name}>
+      <h2>{w.name}</h2>
+      {w.before.map((t) => <p class="cw-note" set:html={note(t)} />)}
+      <div class="cw-desk">
+        <div class="cw-play">
+          <div class="cw-grid" style={`--n:${w.width}`} role="group" aria-label="盤">
+            {w.rows.flatMap((r, y) => [...r].map((c, x) => {
+              const at = y * w.width + x;
+              return c === '#' ? <i class="cw-black" data-black /> : (
+                <button type="button" data-at={at} disabled aria-label={`${y + 1}段め ${x + 1}つめ`}>{w.numbers[at] && <small>{w.numbers[at]}</small>}<b /></button>
+              );
+            }))}
+          </div>
+          <div class="cw-type" data-type hidden>
+            <p data-now aria-live="polite"></p>
+            <div class="cw-tiles" data-tiles></div>
+            <div class="cw-acts"><button type="button" data-back>1字消す</button><button type="button" data-tell>この言葉の答え</button></div>
+          </div>
+          <div class="cw-hidden" data-found hidden></div>
+        </div>
+        <div class="cw-clues">
+          {(['タテ', 'ヨコ'] as const).map((way) => (
+            <section>
+              <h3>{way}のカギ</h3>
+              {w.words.some((c) => c.way === way) ? (
+                <ol>{w.words.map((c, n) => c.way === way && <li><button type="button" data-word={n} disabled><i>{c.no}</i><span>{c.clue}</span></button></li>)}</ol>
+              ) : <p class="cw-none">（ありません）</p>}
+            </section>
+          ))}
+          <p class="cw-by">作者　{w.by}</p>
+        </div>
+      </div>
+      <details class="cw-answer" data-answer><summary>答え</summary><p>{w.rows.map((r) => r.replaceAll('#', '■')).join('／')}</p></details>
+      <div data-after>{w.after.map((t) => <p class="cw-note" set:html={note(t)} />)}</div>
+      {i < weeks.length - 1 && <p class="cw-skip" data-skip hidden><button type="button">解かずに、答えを見て次の日曜へ</button></p>}
+    </section>
+  ))}
+</div>
+
+<script>
+  import { tiles } from '../lib/cross';
+  import { onPage } from '../lib/page-life';
+  import { CROSS_KEY } from '../lib/storage-keys';
+
+  onPage('cross-story', () => {
+    const root = document.querySelector<HTMLElement>('[data-cross]');
+    if (!root) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    interface Word { way: string; word: string; clue: string; cells: number[] }
+    const weeks = [...root.querySelectorAll<HTMLElement>('[data-week]')];
+    const end = document.querySelector<HTMLElement>('.story-end');
+    // Which squares are found, so that one can go on another day.
+    let kept: Record<string, number[]> = {};
+    try {
+      kept = JSON.parse(localStorage.getItem(CROSS_KEY) ?? '{}') ?? {};
+    } catch {
+      kept = {};
+    }
+    if (end) end.hidden = true;
+
+    weeks.forEach((box, no) => {
+      const $ = <T extends HTMLElement>(name: string) => box.querySelector<T>(`[data-${name}]`)!;
+      const words = JSON.parse(box.dataset.words!) as Word[];
+      const cells = new Map([...box.querySelectorAll<HTMLButtonElement>('[data-at]')].map((b) => [Number(b.dataset.at), b]));
+      const clues = [...box.querySelectorAll<HTMLButtonElement>('[data-word]')];
+      const right = new Map(words.flatMap((w) => w.cells.map((c, i) => [c, w.word[i]!] as const)));
+      const typed = new Map<number, string>();
+      const sure = new Set<number>();
+      let now = 0;
+      let full = false;
+      const open = (n: number) => words[n]!.cells.some((c) => !sure.has(c));
+
+      const show = () => {
+        const word = words[now]!;
+        const next = full ? -1 : word.cells.find((c) => !typed.has(c));
+        for (const [at, b] of cells) {
+          b.querySelector('b')!.textContent = typed.get(at) ?? '';
+          b.classList.toggle('is-word', !full && word.cells.includes(at));
+          b.classList.toggle('is-next', at === next);
+          b.classList.toggle('is-sure', sure.has(at));
+        }
+        clues.forEach((b) => {
+          const n = Number(b.dataset.word);
+          b.classList.toggle('is-now', !full && n === now);
+          b.classList.toggle('is-done', !open(n));
+        });
+      };
+      const pick = (n: number, look = false) => {
+        now = n;
+        const w = words[n]!;
+        $('now').textContent = `${w.way}　${w.clue}（${w.word.length}文字）`;
+        $('tiles').replaceChildren(...tiles(w.word).map((t) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = t;
+          b.addEventListener('click', () => type(t));
+          return b;
+        }));
+        show();
+        if (look) box.querySelector('.cw-play')!.scrollIntoView({ block: 'nearest', behavior: still ? 'instant' : 'smooth' });
+      };
+      const settle = (quiet = false) => {
+        // A crossing may finish another word by itself.
+        words.forEach((w) => {
+          if (w.cells.every((c, i) => typed.get(c) === w.word[i])) w.cells.forEach((c) => sure.add(c));
+        });
+        if (!quiet) {
+          kept[no] = [...sure];
+          try {
+            localStorage.setItem(CROSS_KEY, JSON.stringify(kept));
+          } catch {
+            /* It can be solved all the same. */
+          }
+        }
+        if ([...right.keys()].every((c) => sure.has(c))) finish(quiet);
+        else if (!open(now)) pick(words.findIndex((_, n) => open(n)));
+        else show();
+      };
+      const type = (t: string) => {
+        const w = words[now]!;
+        const at = w.cells.find((c) => !typed.has(c));
+        if (at === undefined) return;
+        typed.set(at, t);
+        if (w.cells.some((c) => !typed.has(c))) return show();
+        if (w.cells.every((c, i) => typed.get(c) === w.word[i])) return settle();
+        show();
+        const grid = box.querySelector('.cw-grid')!;
+        grid.classList.add('is-wrong');
+        setTimeout(() => {
+          grid.classList.remove('is-wrong');
+          w.cells.forEach((c) => !sure.has(c) && typed.delete(c));
+          show();
+        }, 650);
+      };
+      const finish = (quiet: boolean) => {
+        full = true;
+        $('type').hidden = true;
+        const skip = box.querySelector<HTMLElement>('[data-skip]');
+        if (skip) skip.hidden = true;
+        // The direction without clues has filled itself.
+        const only = new Set(words.map((w) => w.way));
+        if (only.size === 1) {
+          const width = Number(getComputedStyle(box.querySelector('.cw-grid')!).getPropertyValue('--n'));
+          const side = Array.from({ length: width }, (_, i) => i);
+          const other = only.has('タテ') ? 'ヨコ' : 'タテ';
+          const lines = side.map((a) => side.map((b) => right.get(other === 'ヨコ' ? a * width + b : b * width + a) ?? '■').join(''));
+          const found = $('found');
+          found.innerHTML = `<p>${other}に、ならんだ字</p>${lines.filter((l) => other === 'ヨコ' || l !== '■'.repeat(width)).map((l) => `<b>${l}</b>`).join('')}`;
+          found.hidden = false;
+        }
+        show();
+        $('after').hidden = false;
+        const next = weeks[no + 1];
+        if (next) next.hidden = false;
+        else if (end) end.hidden = false;
+        if (!quiet && !next) document.getElementById('paper')?.dispatchEvent(new CustomEvent('cross-end'));
+      };
+      const tell = (w: Word) => w.cells.forEach((c, i) => typed.set(c, w.word[i]!));
+
+      if (no) box.hidden = true;
+      $('answer').hidden = true;
+      $('after').hidden = true;
+      $('type').hidden = false;
+      const skip = box.querySelector<HTMLElement>('[data-skip]');
+      if (skip) {
+        skip.hidden = false;
+        skip.firstElementChild!.addEventListener('click', () => {
+          words.forEach(tell);
+          settle();
+          weeks[no + 1]!.scrollIntoView({ block: 'start', behavior: still ? 'instant' : 'smooth' });
+        });
+      }
+      for (const [at, b] of cells) {
+        b.disabled = false;
+        b.addEventListener('click', () => {
+          if (full) return;
+          // Pressing the same square again turns to the other word through it.
+          const here = words.map((w, n) => (w.cells.includes(at) ? n : -1)).filter((n) => n >= 0);
+          if (here.length) pick(here[(here.indexOf(now) + 1) % here.length]!);
+        });
+      }
+      for (const b of clues) {
+        b.disabled = false;
+        b.addEventListener('click', () => !full && pick(Number(b.dataset.word), true));
+      }
+      $('back').addEventListener('click', () => {
+        const last = words[now]!.cells.findLast((c) => typed.has(c) && !sure.has(c));
+        if (last !== undefined) typed.delete(last);
+        show();
+      });
+      $('tell').addEventListener('click', () => {
+        tell(words[now]!);
+        settle();
+      });
+      pick(0);
+      const old = Array.isArray(kept[no]) ? kept[no] : [];
+      if (old.length) {
+        for (const c of old) if (right.has(c)) typed.set(c, right.get(c)!);
+        settle(true);
+      }
+    });
+  });
+</script>

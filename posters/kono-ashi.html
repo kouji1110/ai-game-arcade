@@ -1,0 +1,58 @@
+<!-- この足、だれの？: 1枚ぜんぶが編み物。こたつぶとんから出た足の指5本が、ならんで寝ている5人の顔 -->
+<style>body{background:#17403a}canvas{position:absolute;inset:0;width:600px;height:800px}</style>
+<canvas id="c" width="1200" height="1600"></canvas>
+<script type="module">
+const F='"Dela Gothic One"';
+await document.fonts.load(`400 40px ${F}`,'この足、だれの？');
+// 1目 = 6×6。まず 100×134 の小さい絵をかいて、1点ずつ編む
+const NX=100,NY=134,S=6;
+const s=new OffscreenCanvas(NX,NY),g=s.getContext('2d',{willReadFrequently:true});
+const GREEN='#17403a',CREAM='#f6e9d0',RED='#c02f34',SKIN='#f1b98f',SHADE='#d98f69',K='#2a1a16',Y='#f3b92b',W='#ffffff';
+const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+const E=(x,y,rx,ry,c)=>{g.fillStyle=c;for(let j=Math.floor(y-ry);j<=y+ry;j++)for(let i=Math.floor(x-rx);i<=x+rx;i++)if(((i+.5-x)/rx)**2+((j+.5-y)/ry)**2<=1)g.fillRect(i,j,1,1)};
+R(0,0,NX,NY,GREEN);
+// 雪
+for(const[x,y]of[[6,44],[92,40],[50,43],[24,40],[74,45],[97,56],[3,58]]){R(x,y-1,1,3,CREAM);R(x-1,y,3,1,CREAM)}
+// 足のうら
+for(let y=84;y<NY;y++){const k=(y-84)/40,l=6+Math.max(0,k*14-1.5),r=97-Math.max(0,(y-93)*.62);R(Math.round(l),y,Math.round(r-l),1,SKIN)}
+// 指5本 = 5人。大きい順に、お父さん・おばあさん・むすめ・むすこ・赤ちゃん
+const toe=(x,y,rx,ry)=>{E(x,y,rx,ry,SKIN);R(Math.round(x-rx+.5),y,Math.round(2*rx-1),18,SKIN)};
+toe(20,67,14,17);toe(43,69,9.5,14);toe(61,73,8.5,12.5);toe(77,79,7.5,11);toe(90.5,87,6.5,9);
+// 指のあいだ
+for(const[x,y,h]of[[33,76,12],[52,79,11],[69,83,9],[84,88,6]])R(x,y,1,h,SHADE);
+const shut=(x,y,d,w=3)=>{for(const k of[-1,1]){const a=x+k*d-Math.floor(w/2);R(a,y,w,1,K);R(a-1,y-1,1,1,K);R(a+w,y-1,1,1,K)}};
+// お父さん: 髪とひげ
+E(20,59,14,10,K);R(6,59,3,6,K);R(31,59,3,6,K);E(20,67,10.5,7.5,SKIN);
+shut(20,68,6,4);R(14,75,12,2,K);R(12,76,3,2,K);R(25,76,3,2,K);R(19,79,3,2,'#8d3a2c');
+// おばあさん: おだんご
+E(43,49.5,4,3.5,W);E(43,61,10,8,W);R(33,61,2,6,W);R(51,61,2,6,W);E(43,69,7.5,6,SKIN);R(37,50,12,1,RED);
+shut(43,70,4,3);R(42,76,2,2,'#8d3a2c');
+// むすめ: おさげと赤いリボン
+E(61,67,9.5,8,'#6b2f1c');E(61,74,7,5,SKIN);R(52,66,2,13,'#6b2f1c');R(68,66,2,13,'#6b2f1c');R(51,77,4,2,RED);R(67,77,4,2,RED);R(65,60,5,2,RED);R(67,59,1,4,RED);
+shut(61,75,4,2);R(60,80,2,2,'#8d3a2c');
+// むすこ: つんつん
+for(const[x,h]of[[71,3],[73,5],[75,4],[77,6],[79,4],[81,5],[83,3]])R(x,73-h,2,h+1,K);R(70,72,15,2,K);R(70,74,1,2,K);R(84,74,1,2,K);
+shut(77,81,3,2);R(77,85,1,2,'#8d3a2c');R(80,85,3,1,W);
+// 赤ちゃん
+R(90,75,1,3,K);R(91,74,2,1,K);R(93,75,1,1,K);shut(90,88,3,2);R(90,91,1,1,'#8d3a2c');R(86,90,2,1,'#e2735e');R(93,90,2,1,'#e2735e');
+// 足のうらの、しわ
+for(let i=0;i<30;i++)R(34+i,111+Math.round(Math.sin(i/9)*2),1,1,SHADE);
+// ふとん（下から、のぼってくる）: 雪の結晶の帯
+const top=x=>Math.round(116+Math.sin(x/11)*2.2);
+for(let x=0;x<NX;x++){R(x,top(x),1,NY,RED);R(x,top(x)+2,1,1,CREAM);R(x,top(x)+14,1,1,CREAM)}
+for(let k=0;k<7;k++){const x=5+k*15,y=top(x)+8;for(let i=-4;i<=4;i++){R(x+i,y,1,1,CREAM);R(x,y+i,1,1,CREAM);if(Math.abs(i)<4){R(x+i,y+i,1,1,CREAM);R(x+i,y-i,1,1,CREAM)}}R(x,y,1,1,Y);if(k<6){const u=x+7,v=top(u)+8;R(u,v-2,1,5,Y);R(u-1,v-1,3,3,Y)}}
+// 題
+const big=new OffscreenCanvas(NX,50),b=big.getContext('2d',{willReadFrequently:true});
+const letters=(t,x,y,z,w)=>{b.clearRect(0,0,NX,50);b.fillStyle='#fff';b.font=`400 ${z}px ${F}`;b.textBaseline='alphabetic';b.fillText(t,x,z,w);const d=b.getImageData(0,0,NX,50).data;for(let j=0;j<50;j++)for(let i=0;i<NX;i++)if(d[(j*NX+i)*4+3]>118)R(i,y+j-2,1,1,CREAM)};
+letters('この足、',4,2,25,100);
+letters('だれの？',14,25,22,84);
+// 編む
+const c=document.getElementById('c').getContext('2d');c.scale(2,2);
+const px=g.getImageData(0,0,NX,NY).data;let q=9;const r=()=>(q=(q*16807)%2147483647)/2147483647;
+const mix=(o,k)=>`rgb(${o.map(v=>Math.max(0,Math.min(255,Math.round(v*k)))).join()})`;
+for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){
+ const o=[...px.slice((j*NX+i)*4,(j*NX+i)*4+3)],x=i*S,y=j*S-3,n=.95+r()*.1;
+ c.fillStyle=mix(o,.62);c.fillRect(x,y,S,S);
+ for(const[k,l]of[[-1,1.04],[1,.9]]){c.save();c.translate(x+S/2+k*1.45,y+S/2+.6);c.rotate(k*-.46);c.fillStyle=mix(o,l*n);c.beginPath();c.ellipse(0,0,1.75,4.3,0,0,7);c.fill();c.strokeStyle=mix(o,l*n*1.14);c.lineWidth=.5;c.beginPath();c.moveTo(-.5,-2.6);c.lineTo(-.5,2.4);c.stroke();c.restore()}
+}
+</script>

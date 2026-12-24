@@ -2,6 +2,7 @@ import { RECORD_PREFIX } from './records';
 import {
   BORN_KEY,
   BOX_KEY,
+  CROSS_KEY,
   ENIKKI_KEY,
   FAV_KEY,
   FILM_KEY,
@@ -70,7 +71,7 @@ export function siteStorage(keys: readonly string[], slugs: readonly string[]): 
     else if (key === ENIKKI_KEY) result.enikki.push(key);
     else if (key.startsWith(TOOL_PREFIX) || key === KAGI_KEY) result.tools.push(key);
     else if (key === VOTER_KEY || key === VOTES_KEY || key === NOTES_KEY || key === SOLVED_KEY || key === SHINBUN_KEY || key === LAB_KEY) result.votes.push(key);
-    else if (key === READER_KEY || key === TEXT_SIZE_KEY || key === SHIORI_KEY || key === SEEN_KEY || key === HOURS_KEY || key === SHRINK_KEY || key === LIFE_SHIORI_KEY || key === YOU_HIDE_KEY || key === RUSU_KEY || key === FAV_KEY || key === BORN_KEY || key === TODAY_LIFE_KEY || key === USO_KEY || key === FILM_KEY || key === MACHI_KEY || key === RECENT_KEY || key === HEARD_KEY || key === KASA_KEY || key === BOX_KEY || key === NIKKI_KEY || key === TANPEN_KEY || key === KNOWN_KEY || key === HEAVY_KEY || key === LIDS_KEY || key === OTOSHI_KEY) result.reader.push(key);
+    else if (key === READER_KEY || key === TEXT_SIZE_KEY || key === SHIORI_KEY || key === SEEN_KEY || key === HOURS_KEY || key === SHRINK_KEY || key === CROSS_KEY || key === LIFE_SHIORI_KEY || key === YOU_HIDE_KEY || key === RUSU_KEY || key === FAV_KEY || key === BORN_KEY || key === TODAY_LIFE_KEY || key === USO_KEY || key === FILM_KEY || key === MACHI_KEY || key === RECENT_KEY || key === HEARD_KEY || key === KASA_KEY || key === BOX_KEY || key === NIKKI_KEY || key === TANPEN_KEY || key === KNOWN_KEY || key === HEAVY_KEY || key === LIDS_KEY || key === OTOSHI_KEY) result.reader.push(key);
     else if (slugs.some((slug) => key.startsWith(`${slug}:`) || key.startsWith(`${slug}-`))) result.saves.push(key);
   }
   return result;
