@@ -246,7 +246,8 @@ async function postResult(text, d) {
     image = window.mannakaPhoto(d);
   } catch (e) {} // 絵がなくても、文は送れる
   try {
-    parent.postMessage(image ? { type: 'arcade:result', slug: SLUG, text, image } : { type: 'arcade:result', slug: SLUG, text }, location.origin);
+    const day = { date: d.date, value: d.score, unit: '点' };
+    parent.postMessage(image ? { type: 'arcade:result', slug: SLUG, text, image, day } : { type: 'arcade:result', slug: SLUG, text, day }, location.origin);
   } catch (e) {}
 }
 function publishRecord() {

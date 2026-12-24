@@ -73,6 +73,14 @@
   font-size: var(--fs-sm);
   font-weight: 700;
 }
+/* Solved: how it is played need not be said any more. */
+.is-done .hd-note {
+  display: none;
+}
+.hd-own {
+  flex-basis: 100%;
+  font-size: var(--fs-md);
+}
 .hd-more .daily-status {
   margin: 0;
 }

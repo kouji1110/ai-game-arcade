@@ -106,13 +106,13 @@ function publishRecord() {
     localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label: label.slice(0, 40), updatedAt: Date.now() }));
   } catch (e) {}
 }
-function postResult(text) {
+function postResult(text, day) {
   let image;
   try {
     image = photo(S.days, S.ps, S.days.map((d, i) => dayScore(S.ps[i], d.rained)), S.mode === 'daily');
   } catch (e) {} // 絵がなくても、文は送れる
   try {
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: text, image: image }, location.origin);
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: text, image: image, day: day }, location.origin);
   } catch (e) {}
 }
 
@@ -584,6 +584,8 @@ function finish() {
       S.ps.join(' ') +
       // 今日の7日は、だれでも同じ空。降ったかどうかは言わない
       (S.mode === 'daily' ? '' : '\n' + strip),
+    // きのうの自分とくらべるのは、その日の最初の1回
+    S.mode === 'daily' ? { date: S.ymd, value: loadToday()?.score ?? mine, unit: '点' } : undefined,
   );
   show('result');
   paintGrand();

@@ -30,6 +30,7 @@ const dailies = DAILY_GAMES.flatMap((d) => {
         <strong>{titleParts(d.label).map((part) => <span class="nw">{part}</span>)}</strong>
         <span class="hd-note">{d.note}</span>
         <span class="hd-more">
+          <span class="hd-own" data-daily-own hidden />
           <em class="daily-status" data-daily-slug={d.slug} hidden />
           <span data-solvers={d.slug} hidden />
           <span data-daily-next hidden />

@@ -55,6 +55,7 @@ const memory = {
   'aga-seen': JSON.stringify(['g:daiya']),
   // Something picked up in the street, and one question of 実験室 answered: both once broke a screen nobody looked at.
   'aga-otoshimono': JSON.stringify({ have: 'kutsushita', tried: [], done: {} }),
+  'aga-days': JSON.stringify([1, 2, 3].flatMap((n) => [{ date: day(n), game: 'hinata-neko', value: 1284, unit: '秒', hints: 12 }, { date: day(n), game: 'kousui-kakuritsu', value: -1240, unit: '点', hints: 0 }, { date: day(n), game: 'mannaka-no-ji', value: 14, unit: '点', hints: 0 }])),
   'aga-lab': JSON.stringify({ 'monty-hall': { pick: 0, seen: true } }),
 };
 

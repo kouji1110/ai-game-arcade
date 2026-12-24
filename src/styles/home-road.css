@@ -6,7 +6,8 @@
   position: relative;
   display: grid;
   align-content: end;
-  height: clamp(440px, 72svh, 640px);
+  /* It grows when the words need more room (large letters on a small phone cut the top off). */
+  min-height: clamp(440px, 72svh, 640px);
   margin: 0 calc(50% - 50vw);
   overflow: hidden;
   background: #cdd6ec;
@@ -80,7 +81,7 @@
 }
 @media (min-width: 900px) {
   .road {
-    height: clamp(540px, calc(100svh - 230px), 700px);
+    min-height: clamp(540px, calc(100svh - 230px), 700px);
   }
   .road-snow {
     grid-template-columns: minmax(0, 1fr) auto;

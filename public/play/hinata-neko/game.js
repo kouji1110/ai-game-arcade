@@ -100,13 +100,13 @@ function publishRecord() {
   } catch (e) {}
 }
 /** 1回終わるごとに、ページの「いまの結果を送る」へ知らせる（200字・4行まで）。 */
-function postResult(text, draw) {
+function postResult(text, draw, day) {
   let image;
   try {
     image = draw && draw();
   } catch (e) {} // 絵がなくても、文は送れる
   try {
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: text, image: image }, location.origin);
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: text, image: image, day: day }, location.origin);
   } catch (e) {}
 }
 const fmtClock = (sec) => Math.floor(Math.max(0, sec) / 60) + ':' + String(Math.floor(Math.max(0, sec)) % 60).padStart(2, '0');
@@ -808,7 +808,7 @@ function dailyDone() {
   const streak = currentStreak();
   const md = parseInt(g.date.slice(5, 7), 10) + '/' + parseInt(g.date.slice(8, 10), 10);
   const hs = sum(rec, 'h');
-  postResult('ひなたねこ ' + md + ' 今日の問題\n3問解きました・' + fmtClock(sum(rec, 't')) + (hs ? '・ヒント' + hs + '回' : '・ヒントなし') + (streak >= 2 ? '\n' + streak + '日続けています' : ''), g.boards && g.boards.length === shown.length ? () => photoOfDay(g.boards, shown, fmtClock) : null);
+  postResult('ひなたねこ ' + md + ' 今日の問題\n3問解きました・' + fmtClock(sum(rec, 't')) + (hs ? '・ヒント' + hs + '回' : '・ヒントなし') + (streak >= 2 ? '\n' + streak + '日続けています' : ''), g.boards && g.boards.length === shown.length ? () => photoOfDay(g.boards, shown, fmtClock) : null, { date: g.date, value: sum(rec, 't'), unit: '秒', hints: hs });
   show(
     '<h2 id="sheetTitle">今日のねこは、みんな寝ました</h2>' + longCat(shown) + '<p class="sr">' + shown.map((r, i) => i + 1 + '問目 ' + fmtClock(r.t) + (r.h ? ' ヒント' + r.h + '回' : ' ヒントなし')).join('、') + '</p>' +
       '<p class="stat"><span class="num">' + fmtClock(sum(shown, 't')) + '</span>3問の合計</p>' +

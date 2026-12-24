@@ -182,6 +182,26 @@
   font-size: var(--fs-xs);
 }
 
+/* A phone: what is pressed, and under it what that does. Beside each other the second column was a few letters wide. */
+@media (max-width: 640px) {
+  .game-info .controls :is(tr, th, td) {
+    display: block;
+  }
+
+  .game-info .controls th {
+    padding-bottom: 0;
+  }
+
+  html[data-text='large'] .game-info dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html[data-text='large'] .game-info dt {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+}
+
 /* 縦持ちのスマホで横長のゲームを開いたときだけ出す案内 */
 .rotate-hint {
   display: none;
@@ -245,6 +265,41 @@
   fill: currentColor;
 }
 
+/* After the day's puzzle: what was got, beside the last time. */
+.day-line {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 16px;
+  order: 5;
+  margin: 0;
+  font-weight: 700;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.day-line[hidden],
+.day-line span:empty {
+  display: none;
+}
+
+.day-line b {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+}
+
+.game-title:focus {
+  outline: none;
+}
+
+/* Brought up here when a round is over. */
+html .game-head + .next-picks {
+  margin-top: 0;
+  margin-bottom: 40px;
+}
+
 /* Narrow screens: the name and the star on one line, the rest below. */
 @media (max-width: 640px) {
   .game-head {
@@ -254,6 +309,15 @@
 
   .player-actions {
     margin: 0;
+  }
+
+  /* After a round: what was got and the way on; the rest can wait, so that 「次はこれ」 stands on the same screen. */
+  .game-head:has(+ .next-picks) :is(.back, .share-preview) {
+    display: none;
+  }
+
+  .game-head .day-line {
+    order: 0;
   }
 }
 

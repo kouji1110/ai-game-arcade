@@ -7,20 +7,24 @@ import RecordBadge from '../../components/RecordBadge.astro';
 import NoteForm from '../../components/NoteForm.astro';
 import NextPicks from '../../components/NextPicks.astro';
 import RubyTitle from '../../components/RubyTitle.astro';
+import { DAILY_FACES } from '../../lib/daily';
 import { publishedGames, tagLabel } from '../../lib/games';
 import { gamesPath, playPath, tagPath, thumbnailPath } from '../../lib/paths';
 import { pic } from '../../lib/pic';
 
 export const getStaticPaths = (async () => {
   const games = publishedGames(await getCollection('games'));
-  return games.map((game) => ({ params: { slug: game.id }, props: { game } }));
+  const titles = Object.fromEntries(DAILY_FACES.flatMap((slug) => games.filter((g) => g.id === slug).map((g) => [slug, g.data.title])));
+  return games.map((game) => ({ params: { slug: game.id }, props: { game, faces: game.id in titles ? titles : {} } }));
 }) satisfies GetStaticPaths;
 
 interface Props {
   game: CollectionEntry<'games'>;
+  /** The titles of the puzzles that take turns as 今日の1問, for the game that is one of them. */
+  faces: Record<string, string>;
 }
 
-const { game } = Astro.props;
+const { game, faces } = Astro.props;
 const { title, titleKana, description, tags, publishedAt, aiTools, controls, thumbnail, ogImage: ogFile, aspectRatio, fill, zoom, players } = game.data;
 const base = import.meta.env.BASE_URL;
 const src = playPath(base, game.id);
@@ -100,8 +104,10 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
   }
   {/* Under the game, as the label under a picture: its name, and what one can do with it. */}
   <div class="game-head">
-    <h1 class="game-title"><RubyTitle title={title} kana={titleKana} /></h1>
+    <h1 class="game-title" tabindex="-1"><RubyTitle title={title} kana={titleKana} /></h1>
     <RecordBadge slug={game.id} variant="detail" />
+    {/* The day's puzzle just done: what was got, beside the last time (src/lib/day-marks.ts). */}
+    <p class="day-line" data-day-line data-faces={JSON.stringify(faces)} hidden><b data-day-got></b><span data-day-before></span><span data-day-next></span></p>
     <div class="player-actions">
       <button type="button" id="share-btn" class="share-btn" data-slug={game.id} data-title={title} hidden aria-describedby="share-preview">結果をコピー</button>
       <button type="button" id="card-btn" class="card-btn" data-img={cardImage} hidden>画像にする</button>
@@ -170,7 +176,9 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
   import { parseRecord, recordKey } from '../../lib/records';
   import { parseResultImage, parseResultMessage, startsNextRound, shareBody, shareLabel, sharePreview, shareText } from '../../lib/share';
   import { CARD_H, CARD_W, cardBody, cardFileName, drawShareCard } from '../../lib/share-card';
-  import { DAILY_GAMES, dailyKey, parseDays } from '../../lib/daily';
+  import { DAILY_GAMES, dailyKey, dailyPick, parseDays, shiftYmd } from '../../lib/daily';
+  import { addMark, compareLine, markBefore, markOf, markText, parseDayMark, parseMarks } from '../../lib/day-marks';
+  import { DAYS_KEY } from '../../lib/storage-keys';
   import { jstDayKey } from '../../lib/artworks';
   import { gameZoom } from '../../lib/game-zoom';
   import { DAILY_BUTTONS, DAILY_HASH, begins, isNewTo } from '../../lib/quick-start';
@@ -574,6 +582,46 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
     };
     // Where the page was when the game opened: it is put back there on closing.
     let pageTop = 0;
+    // After a round (or a good while of play) 「次はこれ」 comes up to just under the title, and closing the game leads
+    // there: it used to stand a screen and a half below, after the explanation and the table of keys.
+    let openedAt = 0;
+    let played = false;
+    const title = document.querySelector<HTMLElement>('.game-title');
+    const nextUp = () => {
+      const picks = document.querySelector('.next-picks');
+      const head = document.querySelector('.game-head');
+      if (picks && head && head.nextElementSibling !== picks) head.after(picks);
+      document.querySelector('.game-title')?.after(...document.querySelectorAll('[data-day-line]'));
+    };
+    /** きのうの自分とくらべる: kept when the day's puzzle ends; what is better is said over the result. */
+    const keepDay = (data: unknown) => {
+      const mark = parseDayMark(data, shareSlug);
+      const line = document.querySelector<HTMLElement>('[data-day-line]');
+      if (!mark || !line) return;
+      let marks = parseMarks(null);
+      try {
+        marks = parseMarks(localStorage.getItem(DAYS_KEY));
+        const fresh = !markOf(marks, shareSlug, mark.date);
+        marks = addMark(marks, mark);
+        localStorage.setItem(DAYS_KEY, JSON.stringify(marks));
+        const before = markBefore(marks, shareSlug, mark.date);
+        if (fresh && before) showSolved(compareLine(mark, before));
+      } catch {
+        return;
+      }
+      const put = (name: string, text: string) => {
+        const el = line.querySelector<HTMLElement>(`[data-day-${name}]`);
+        if (el) el.textContent = text;
+      };
+      const kept = markOf(marks, shareSlug, mark.date) ?? mark;
+      const before = markBefore(marks, shareSlug, mark.date);
+      const faces = JSON.parse(line.dataset.faces ?? '{}') as Record<string, string>;
+      const tomorrow = faces[dailyPick(shiftYmd(mark.date, 1))];
+      put('got', `今日は ${markText(kept)}`);
+      put('before', before ? compareLine(kept, before) : 'あした解くと、今日とくらべられます');
+      put('next', dailyPick(mark.date) === shareSlug && tomorrow ? `あしたの1問は「${tomorrow}」` : '');
+      line.hidden = false;
+    };
     // While the game covers the screen it is a dialog: Tab and screen readers stay inside it.
     const layer = player?.querySelector<HTMLElement>('.play-layer');
     let reopenPage: (() => void) | null = null;
@@ -587,9 +635,15 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       layer?.removeAttribute('aria-label');
       player.classList.remove('playing');
       root.classList.remove('game-open');
-      scrollTo({ top: pageTop, behavior: 'instant' });
+      const done = refocus && title && (played || performance.now() - openedAt > 30_000);
+      if (done) {
+        nextUp();
+        const under = document.querySelector<HTMLElement>('.site-header')?.offsetHeight ?? 0;
+        scrollTo({ top: scrollY + title.getBoundingClientRect().top - under - 16, behavior: 'instant' });
+      } else scrollTo({ top: pageTop, behavior: 'instant' });
+      played = false;
       // Taking focus out of the frame gives the game a blur, so games that pause on blur pause.
-      if (refocus) cover?.focus({ preventScroll: true });
+      if (refocus) (done ? title : cover)?.focus({ preventScroll: true });
     };
     const slug = location.pathname.split('/').filter(Boolean).at(-1) ?? '';
     /** From 「今日の1問」: its button is pressed as soon as the game is there. */
@@ -623,6 +677,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
     const openGame = () => {
       if (!player) return;
       pageTop = scrollY;
+      openedAt = performance.now();
       beginAtOnce();
       loadGame();
       player.classList.add('playing');
@@ -753,6 +808,10 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       lastResult = text;
       lastImage = parseResultImage(event.data);
       refreshShare();
+      keepDay(event.data);
+      played = true;
+      // On a computer it moves below the edge of the window, where nobody is looking.
+      if (!touchMode.matches) nextUp();
       if (playSend) playSend.hidden = false;
       resultAt = performance.now();
       resultDoc = iframe?.contentDocument ?? null;

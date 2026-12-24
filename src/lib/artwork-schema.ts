@@ -31,6 +31,8 @@ export const artworkSchema = z.object({
     .array(z.object({ label: z.string().min(1).max(12), by: z.number().int().min(-9998).max(9998).refine((n) => n !== 0) }))
     .max(4)
     .optional(),
+  /** The button that draws another number, where 「別の絵にする」 does not say what one gets. */
+  another: z.string().min(1).max(14).optional(),
   /** Traced from light, so it looks like a photograph: hung first in the gallery. */
   photo: z.boolean().default(false),
   /**

@@ -133,6 +133,7 @@
   font-size: var(--fs-base);
   font-weight: 800;
   line-height: 1.2;
+  text-align: center;
   text-decoration: none;
   transition:
     background 0.15s,

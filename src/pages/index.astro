@@ -311,6 +311,8 @@ const newYear = !!faceOf(jstDay(new Date()));
   import { dailyKey, dailyPick, dailyStatus, parseDays, shiftYmd } from '../lib/daily';
   import { SHOW_PEOPLE_COUNTS, postSolve, reportSolves, safeStorage, solversLine } from '../lib/solves';
   import { untilNext, upcomingShift } from '../lib/promises';
+  import { compareLine, markBefore, markOf, markText, dayName, parseMarks } from '../lib/day-marks';
+  import { DAYS_KEY } from '../lib/storage-keys';
 
   onPage('home', (signal) => {
     // The next run's time was fixed at build; once it is well past, say so instead of a stale promise.
@@ -351,9 +353,24 @@ const newYear = !!faceOf(jstDay(new Date()));
       } catch {
         done = false;
       }
+      // きのうの自分とくらべる: before it is solved, what there is to beat; afterwards, how it came out.
+      const slug = card?.dataset.dailyOne ?? '';
+      const own = card?.querySelector<HTMLElement>('[data-daily-own]');
+      try {
+        const marks = parseMarks(localStorage.getItem(DAYS_KEY));
+        const now = markOf(marks, slug, today);
+        const before = markBefore(marks, slug, today);
+        if (own && (now || before)) {
+          own.textContent = now ? `今日は ${markText(now)}${before ? `。${compareLine(now, before)}` : ''}` : `あなたの${dayName(before!.date, today)}は ${markText(before!)}`;
+          own.hidden = false;
+        }
+      } catch {
+        /* nothing kept */
+      }
       if (next && tomorrow && done) {
         next.textContent = `あしたの1問は「${tomorrow.querySelector('strong')?.textContent ?? ''}」`;
         next.hidden = false;
+        card?.classList.add('is-done');
         const go = card?.querySelector<HTMLElement>('[data-daily-go]');
         if (go) go.textContent = '今日の1問を、もう一度ひらく';
       }

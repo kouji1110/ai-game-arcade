@@ -20,6 +20,7 @@
   "aspectRatio": "1:1",
   "mat": "#d6cfc0",
   "draft": false,
+  "another": "どれか1つをあける",
   "seedSteps": [
     {
       "label": "← となりの引き出し",

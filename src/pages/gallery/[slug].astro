@@ -18,7 +18,7 @@ interface Props {
 }
 
 const { work } = Astro.props;
-const { title, description, medium, note, howTo, touch, seedSteps, prints, publishedAt, aiTools, thumbnail, aspectRatio, mat } = work.data;
+const { title, description, medium, note, howTo, touch, seedSteps, prints, another, publishedAt, aiTools, thumbnail, aspectRatio, mat } = work.data;
 const base = import.meta.env.BASE_URL;
 const [w, h] = aspectRatio.split(':');
 const printName = (seed: number) => artFilePath(base, work.id, `prints/${String(seed).padStart(4, '0')}.jpg`);
@@ -66,7 +66,7 @@ const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.
         <button type="button" class="btn btn-hi art-open" id="art-open">{touch ? '画面いっぱいで、さわる' : '画面いっぱいで見る'}</button>
         {(!prints || prints.length > 1) && (
           <button type="button" class="btn" id="reprint">
-            {prints ? `ほかの1枚（ぜんぶで${prints.length}枚）` : '別の絵にする'}
+            {prints ? `ほかの1枚（ぜんぶで${prints.length}枚）` : (another ?? '別の絵にする')}
           </button>
         )}
         {

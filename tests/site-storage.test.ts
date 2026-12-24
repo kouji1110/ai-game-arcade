@@ -1,9 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { siteStorage, slugOfKey } from '../src/lib/site-storage';
+import * as KEYS from '../src/lib/storage-keys';
 
 const slugs = ['poi-ichimai', 'sekken-suberi', 'star-catcher'];
 
 describe('siteStorage', () => {
+  it('knows every key the site keeps, so that a visitor can find and delete it', () => {
+    // These live in sessionStorage and go with the tab.
+    const session: string[] = [KEYS.PLAN_KEY, KEYS.SEEN_BASE_KEY, KEYS.RUSU_BASE_KEY, KEYS.GAMES_PICKED_KEY];
+    const lasting = Object.values(KEYS).filter((k) => !session.includes(k));
+    const known = Object.values(siteStorage(lasting, slugs)).flat();
+    expect(lasting.filter((k) => !known.includes(k))).toEqual([]);
+  });
+
   it('sorts only this site’s keys into records, saves and reader settings', () => {
     const keys = [
       'other-site:token',

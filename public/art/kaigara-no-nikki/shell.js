@@ -63,12 +63,14 @@
       if (form.spines && !plain) {
         let ds = s - form.spineAt;
         const turn = (w / TAU) * form.spineCount, u = turn - Math.floor(turn) - 0.5;
-        const many = shell.family.id === 'bai' ? [0, 0.17, 0.33] : [0];
+        const bai = shell.family.id === 'bai', many = bai ? [0, 0.17, 0.33] : [0];
+        // seven and more thorns to a turn have to be slim, or they stand there like thumbs
+        const thick = bai ? 0.052 : 0.036, broad = bai ? 0.19 : 0.125, high = bai ? 1 : 0.8;
         for (let q = 0; q < many.length; q++) {
-          const a = (ds - many[q]) / 0.052, b = u / 0.19;
+          const a = (ds - many[q]) / thick, b = u / broad;
           const e = Math.exp(-(a * a) - b * b * (1 + 0.5 * a * a));
           if (e < 0.002) continue;
-          const h = form.spines * (q ? 0.5 : 0.85) * e * Math.sqrt(e) * (1 - smooth(end - 0.25, end, w) * 0.3);
+          const h = high * form.spines * (q ? 0.5 : 0.85) * e * Math.sqrt(e) * (1 - smooth(end - 0.25, end, w) * 0.3);
           const dx = r - m.cr, dy = d - m.cd, l = Math.hypot(dx, dy) || 1;
           ex += (dx / l) * h * 1.25; ey += (dy / l) * h * 0.9 - h * 0.25;
         }
@@ -258,6 +260,10 @@
           // which side of the hollow: up to the left (−1) lies under the lip's shadow, down to the right (1) faces the lamp
           B.n[i * 3] = Math.max(-1, Math.min(1, (((x - cx) * 0.6 + (y - cy) * 0.8) / size) * 3)) * 32000;
           B.n[i * 3 + 1] = ((((Math.atan2(y - cy, x - cx) / TAU + 1) % 1) * 200) | 0);
+          // the pillar the whole shell is wound about stands on the inner side, a little twisted:
+          // 0 at the edge of the mouth, 1 where it turns away from us, more than 1 in the hollow behind it
+          const down = (((x - cx) * ux + (y - cy) * uy) / size) * 2, edge = -0.4 + 0.15 * Math.sin(down * 2.6 + 0.5);
+          B.n[i * 3 + 2] = shell.family.id === 'hira' ? 32000 : clamp((out + 1.05) / (edge + 1.05) / 4) * 32000;
         }
       }
       if (y % 24 === 23) yield;
@@ -411,13 +417,24 @@
         // the glaze: a curved gleam on the side that faces the lamp
         const g = B.c[i] - 0.34 + side * 0.04, gleam = (Math.exp(-g * g * 260) * 58 + Math.exp(-g * g * 25) * 16) * lamp;
         col[0] += gleam; col[1] += gleam; col[2] += gleam;
+        const q = (B.n[i * 3 + 2] / 32000) * 4;
+        // behind the pillar the tube winds away into the dark
+        const gone = smooth(2.3, 1, q) * smooth(0.05, 0.3, B.c[i] + 0.12);
+        if (q > 1) { const k = 1 - 0.42 * gone; col[0] *= k; col[1] *= k * 0.97; col[2] *= k * 0.97; }
+        const on = 1 - smooth(0.93, 1.05, q);
+        if (on > 0) {
+          // round, lit from the left like everything else, with a wet gleam down its length
+          const lit = 0.99 - 0.36 * smooth(0.35, 1, q) - 0.1 * smooth(0.4, 0, q), shine = Math.exp(-(q - 0.42) * (q - 0.42) * 70) * 20;
+          const k = on * smooth(0.02, 0.12, B.c[i]);
+          col[0] += (238 * lit + shine - col[0]) * k; col[1] += (212 * lit + shine - col[1]) * k; col[2] += (190 * lit + shine - col[2]) * k;
+        }
         return col;
       }
       let nx = B.n[i * 3], ny = B.n[i * 3 + 1], nz = B.n[i * 3 + 2];
       const d = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; nx /= d; ny /= d; nz /= d;
       // a wall seen from its other side is the inside of the shell
       let inside = mat === 1;
-      if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; if (mat === 0) inside = true; }
+      if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; if (mat === 0 && rows - B.r[i] < rows / shell.form.whorls / 4) inside = true; } // only at the lip: the back of a thorn is no hollow
       const row = B.r[i], cc = B.c[i];
       let R, G2, Bl, gloss = 0.5;
       // second colour in broad soft clouds, so the ground is never one flat tint
