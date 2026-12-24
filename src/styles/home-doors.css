@@ -37,10 +37,15 @@
 }
 
 .home-read .tl-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.35em;
   margin-top: 8px;
 }
 
 .home-read .tl-name b {
+  margin-left: 0;
   font-size: clamp(2.5rem, 4vw, 3.5rem);
 }
 
