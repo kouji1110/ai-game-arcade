@@ -56,6 +56,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:tojinaide', min: 5, feel: 'word', laugh: true, say: { hitori: '3つしか覚えられないページと、話します。' } },
   { ref: 'game:hikitsugi-memo', min: 8, feel: 'word', say: { hitori: '3時間で記憶が消えるAIになって、次の自分にメモを残します。' } },
   // ---- ミステリー
+  { ref: 'uso:tebukuro', min: 10, feel: 'solve', say: { hitori: 'なくした手ぶくろが、2つ見つかります。うそは1行だけ。', futari: '1人が人の話、もう1人が残りの記録を読んで。' } },
   { ref: 'uso:tokei', min: 10, feel: 'solve', say: { hitori: '時計が正しかった夜の話です。紙に時刻を書くと早い。', futari: '1人が人の話、もう1人が時刻の記録を読んで。' } },
   { ref: 'uso:yukidaruma', min: 10, feel: 'solve', say: { hitori: '足あとのない雪だるま。うそは、1行だけです。', futari: '1人が人の話、もう1人が記録を読んで、つき合わせます。' } },
   { ref: 'uso:funa', min: 10, feel: 'solve', say: { hitori: '全員の話の中に、うそが1つだけあります。', futari: '分かっても言わずに、紙に書いて同時に見せます。', minna: '1人が記録を読みあげて、ほかの全員がうそをさがします。' } },

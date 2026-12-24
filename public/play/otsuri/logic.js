@@ -380,9 +380,49 @@
     return d <= 0 ? 0 : d === 1 ? 1 : 2;
   }
 
-  // 今日の5問。日本時間の日付（YYYY-MM-DD）から決まる。だんだんむずかしくなり、5問目だけ手ごわい。
+  /**
+   * もっと減らせたとき、いちばん分かりやすい直し方を1つ: 少しだけ出し方を変えて、いちばん多く減るもの。
+   * 正解そのものではない（続きは自分で考えられる）。直しようがなければ null。
+   * 返すのは { add, drop, e }: 足す枚数・しまう枚数（種類ごと）と、直したときの結果。
+   */
+  function improve(puzzle, pay) {
+    const mine = evaluate(puzzle, pay);
+    if (!mine.valid) return null;
+    const p = new Array(N).fill(0);
+    let found = null;
+    let bestKey = 0;
+    const suffix = new Array(N + 1).fill(0);
+    for (let i = N - 1; i >= 0; i--) suffix[i] = suffix[i + 1] + puzzle.wallet[i] * DENOMS[i];
+    function go(i, sum, used, moved) {
+      if (sum + suffix[i] < puzzle.price) return;
+      if (i === N) {
+        const e = moved > 0 ? evaluate(puzzle, p) : null;
+        if (!e || !e.valid || e.coinsLeft >= mine.coinsLeft) return;
+        // 1枚動かすごとに何枚減るか。同じなら、動かす枚数の少ないほう、しまうより足すほう
+        const key = (mine.coinsLeft - e.coinsLeft) / moved - moved * 1e-3 + used * 1e-4;
+        if (key > bestKey) {
+          bestKey = key;
+          found = { add: p.map((c, k) => Math.max(0, c - pay[k])), drop: p.map((c, k) => Math.max(0, pay[k] - c)), e };
+        }
+        return;
+      }
+      const max = Math.min(puzzle.wallet[i], puzzle.tray - used);
+      for (let k = 0; k <= max; k++) {
+        p[i] = k;
+        go(i + 1, sum + k * DENOMS[i], used + k, moved + Math.abs(k - pay[i]));
+      }
+      p[i] = 0;
+    }
+    go(0, 0, 0, 0);
+    return found;
+  }
+
+  // 今日の5問。日本時間の日付（YYYY-MM-DD）から決まる。1問ずつ、1つか2つだけむずかしくなる。
+  // 12月24日までは、3問目から急にむずかしかった。前の日の問題は変えない。
+  const GENTLE_FROM = '2026-12-25';
   function dailyLevels(ymd) {
     const r = rng(hash('otsuri:daily:' + ymd));
+    if (ymd >= GENTLE_FROM) return [1, 2, 3, 4 + Math.floor(r() * 2), 6 + Math.floor(r() * 3)];
     return [1, 2 + Math.floor(r() * 2), 4 + Math.floor(r() * 2), 6 + Math.floor(r() * 2), 8 + Math.floor(r() * 4)];
   }
   function dailyPuzzle(ymd, index) {
@@ -395,7 +435,7 @@
   const api = {
     DENOMS, FIRST_COIN, MAX_LEVEL, MAX_TRAY,
     rng, hash, total, pieces, coinCount, makeChange, evaluate, solve, lazyPay, smallFirstPay, idealPay, analyze,
-    levelSpec, generate, grade, dailyLevels, dailyPuzzle, daily,
+    levelSpec, generate, grade, improve, dailyLevels, dailyPuzzle, daily,
   };
   root.OtsuriLogic = api;
 })(typeof window !== 'undefined' ? window : globalThis);

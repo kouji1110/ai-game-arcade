@@ -128,6 +128,19 @@
   background: #ffd9c4;
 }
 
+/* 4けたの代金でも、右の「出したお金」が切れない */
+.reg.wide {
+  padding-inline: 1.4rem;
+  gap: 0.6rem;
+}
+.wide .price strong {
+  font-size: 3.3rem;
+  line-height: 1.45;
+}
+.wide .read {
+  min-width: 0;
+}
+
 /* ---- トレー ---- */
 .mid {
   flex: 1 1 13rem;
@@ -432,24 +445,9 @@
   font-size: 1.35em;
   font-variant-numeric: tabular-nums;
 }
-.answer {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem 0.7rem;
-  flex-wrap: wrap;
-  font-size: 1.45rem;
-  font-weight: 700;
-  min-height: 2.9rem;
-}
-.apieces {
-  display: flex;
-  align-items: center;
-}
-.apieces .coin,
 .cset .coin {
   font-size: calc(var(--s) * 0.45);
 }
-.apieces :is(.c100, .c500) b,
 .cset :is(.c100, .c500) b {
   transform: scaleX(0.7);
 }
@@ -457,21 +455,136 @@
   font-size: 0.9em;
   transform: translateY(72%);
 }
-.apieces .coin {
-  --s: 3rem;
+
+/* ---- まちがえたとき: 直し方を1つと、おつりの硬貨。答えは、自分の払い方の下に並べる ---- */
+.missed .stamped {
+  --hole: 6.2rem;
 }
-.apieces .c500 {
-  --s: 3.4rem;
+.missed .verdict {
+  gap: 0.6rem;
 }
-.apieces .bill {
-  --w: 4.4rem;
-  margin-right: 0.3rem;
+@media (max-aspect-ratio: 11/10) {
+  .missed .mid {
+    flex: 1 0 23rem;
+    max-height: none;
+  }
+  .missed .bills {
+    display: none;
+  }
+  .missed .wallet {
+    --stack-h: 6.4rem;
+    flex: 0 1 13rem;
+    min-height: 12.4rem;
+  }
 }
-.apieces .coin + .coin {
-  margin-left: -0.3rem;
+@media (min-aspect-ratio: 5/8) and (max-aspect-ratio: 11/10) {
+  .missed .stamped {
+    --hole: 4.4rem;
+  }
+  .missed .verdict {
+    gap: 0.3rem;
+  }
 }
-.apieces .hole b {
+.why,
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0 -0.6rem;
+}
+.why[hidden],
+.answer[hidden] {
   display: none;
+}
+.wrow,
+.arow {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3.2rem;
+  padding: 0.2rem 1rem;
+  border-radius: 1.6rem;
+  background: var(--well);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.wrow.good,
+.arow.good {
+  background: var(--brass);
+  color: var(--ink);
+}
+.wy,
+.wn,
+.an {
+  flex: none;
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wl,
+.al {
+  flex: none;
+  white-space: nowrap;
+}
+.whow {
+  margin: 0;
+  padding: 0 1rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.why .cset,
+.answer .cset {
+  gap: 0;
+}
+.why .cset .coin,
+.answer .cset .coin {
+  --s: 2.3rem;
+}
+.why .cset .pc + .pc,
+.answer .cset .pc + .pc {
+  margin-left: -0.35rem;
+}
+.why .cset .bill,
+.answer .cset .bill {
+  --w: 3.2rem;
+}
+.why .cset .bill + .bill,
+.answer .cset .bill + .bill {
+  margin-left: -2rem;
+}
+/* 1段めに金額と小銭の枚数、2段めに硬貨 */
+.wrow {
+  flex-wrap: wrap;
+  gap: 0 0.6rem;
+  padding-block: 0.3rem 0.4rem;
+}
+.wrow .cset {
+  order: 1;
+  flex: 1 0 100%;
+}
+.wrow .wn {
+  margin-left: auto;
+}
+.wrow .cset .coin {
+  --s: 2.7rem;
+}
+.arow {
+  flex-wrap: wrap;
+  gap: 0.1rem 0.6rem;
+}
+.al {
+  width: 5.6rem;
+}
+.aback {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding-left: 6.2rem;
+}
+.aback i {
+  font-style: normal;
 }
 
 /* ---- はじめての1問: 残った小銭を並べて見くらべる ---- */

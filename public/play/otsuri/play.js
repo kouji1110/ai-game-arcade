@@ -90,7 +90,9 @@
     $('s-play').classList.remove('busy');
     $('s-play').classList.toggle('lesson', st.lesson);
     hideToast();
+    $('s-play').classList.remove('missed');
     $('price').innerHTML = yen(puzzle.price) + '<i>円</i>';
+    $('reg').classList.toggle('wide', puzzle.price >= 1000);
     $('tray-max').textContent = String(puzzle.tray);
     $('verdict').hidden = true;
     $('compare').hidden = true;
@@ -328,6 +330,7 @@
     const info = hooks.graded(g, e, st.retry) || {};
     const box = $('verdict');
     box.className = 'verdict g' + g;
+    $('s-play').classList.toggle('missed', g > 0); // 財布のお札をしまって、わけを見せる場所をあける
     const moved = '小銭 <b>' + before + '</b>枚 → <b>' + e.coinsLeft + '</b>枚。';
     let title;
     let sub;
@@ -339,13 +342,14 @@
       sub = moved + 'あと<b>1</b>枚 減らせます';
     } else {
       title = 'まだ減らせる';
-      sub = moved + 'いちばん少なくて <b>' + p.best + '</b>枚';
+      sub = moved + '最少は<b>' + p.best + '</b>枚';
     }
     $('v-title').textContent = title;
     $('v-stamp').replaceChildren(V.stamped(g === 0 ? (st.retry ? 'できた' : 'ぴったり') : g === 1 ? 'おしい' : 'まだへる', g));
     $('v-sub').innerHTML = sub;
     $('v-sub').hidden = false;
     $('v-answer').hidden = true;
+    const why = g ? explain(e) : '';
     const note = $('v-note');
     note.hidden = !info.note;
     note.textContent = info.note || '';
@@ -365,7 +369,37 @@
     else if (g === 1) Snd.near();
     else Snd.miss();
     hooks.bar();
-    say(title + ' 小銭' + before + '枚が' + e.coinsLeft + '枚になりました。' + (g ? 'いちばん少ない払い方では' + p.best + '枚。' : '') + (info.note || ''));
+    say(title + ' 小銭' + before + '枚が' + e.coinsLeft + '枚になりました。' + (g ? 'いちばん少ない払い方では' + p.best + '枚。' : '') + why + (info.note || ''));
+  }
+
+  // ---- なぜ減らせるのか ----
+  function coins(counts, cls) {
+    const box = V.el('span', 'cset' + (cls ? ' ' + cls : ''));
+    counts.forEach((c, i) => {
+      for (let k = 0; k < c; k++) box.appendChild(V.piece(i));
+    });
+    return box;
+  }
+  function names(counts) {
+    return counts.map((c, i) => (c ? V.name(i) + (c > 1 ? c + '枚' : '') : '')).filter(Boolean).join('と');
+  }
+  /** 直し方を1つだけ、おつりの硬貨を並べて見せる。答えは言わない。返すのは読みあげる文 */
+  function explain(e) {
+    const box = $('v-why');
+    const tip = L.improve(st.puzzle, st.pay);
+    box.textContent = '';
+    box.hidden = !tip;
+    if (!tip) return '';
+    const add = names(tip.add);
+    const drop = names(tip.drop);
+    const how = add && drop ? drop + 'のかわりに、' + add + 'を出すと' : add ? add + 'も出すと' : drop + 'を出さないと';
+    const row = (r, good) => {
+      const line = V.el('div', 'wrow' + (good ? ' good' : ''));
+      line.append(V.el('span', 'wl', 'おつり'), V.el('b', 'wy', r.change ? yen(r.change) + '円' : 'なし'), coins(r.changeCounts), V.el('b', 'wn', '小銭' + r.coinsLeft + '枚'));
+      return line;
+    };
+    box.append(row(e, false), V.el('p', 'whow', how + '…'), row(tip.e, true));
+    return how + '、おつりは' + (tip.e.change ? yen(tip.e.change) + '円' : 'なし') + '。小銭は' + tip.e.coinsLeft + '枚になります。';
   }
   // はじめての1問: ふえた・へったを、残った小銭を並べて見せる
   function compared(e) {
@@ -394,14 +428,18 @@
   function showAnswer() {
     if (st.phase !== 'verdict') return;
     const p = st.puzzle;
-    const box = $('v-pieces');
-    box.textContent = '';
-    p.answer.forEach((c, i) => {
-      for (let k = 0; k < c; k++) box.appendChild(V.piece(i));
-    });
     const e = L.evaluate(p, p.answer);
-    $('v-change').textContent = '→ おつり ' + (e.change ? yen(e.change) + '円' : 'なし') + '・小銭' + p.best + '枚';
+    // 自分の払い方と、いちばん少ない払い方を、上下に並べる
+    const row = (label, pay, r, good) => {
+      const line = V.el('div', 'arow' + (good ? ' good' : ''));
+      const back = V.el('span', 'aback');
+      back.append(V.el('i', '', 'おつり'), r.change ? coins(r.changeCounts) : V.el('b', '', 'なし'));
+      line.append(V.el('span', 'al', label), coins(pay, 'apay'), V.el('b', 'an', r.coinsLeft + '枚'), back);
+      return line;
+    };
+    $('v-answer').replaceChildren(row('あなた', st.pay, st.result.e, false), row('いちばん', p.answer, e, true));
     $('v-sub').hidden = true;
+    $('v-why').hidden = true;
     $('v-answer').hidden = false;
     V.restart($('v-answer'), 'rise');
     $('b-answer').hidden = true;

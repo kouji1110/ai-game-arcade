@@ -131,11 +131,11 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
-    // Above 商店街: a street of a morning market. One of its twelve pitches is still open
-    // (drawn as land in machi-asaichi.ts): TILE.w + 600 low.
+    // Above 商店街: a street of a morning market. Its twelve places are taken.
     id: 'asaichi', name: '朝市の通り', wide: true, places: [
       { ref: 'game:cake-wa-buji', spot: 'ケーキ屋', x: L, y: UP },
       { ref: 'art:yuki-no-michi', spot: '雪の観測小屋', x: R, y: UP },
+      { ref: 'uso:tebukuro', spot: '落とし物の小屋', x: TILE.w + 600, y: LOW, label: '左の手ぶくろ' },
       { ref: 'page:bangumi/', spot: '電器屋', x: M, y: UP, label: '番組表', kind: '見る' },
       { ref: 'page:tools/calendar/', spot: '印刷所', x: TILE.w + L, y: UP, label: '2027年のカレンダー', kind: '使う' },
       { ref: 'page:lives/tanpen/', spot: '町の本屋', x: TILE.w + R, y: UP, label: '1編だけ読むなら', kind: '読む' },

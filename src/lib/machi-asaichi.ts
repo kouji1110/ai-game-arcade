@@ -1,7 +1,6 @@
 /**
  * 朝市の通り, above 商店街 on 町の地図: one picture of 1440 like 坂の下, with twelve places for a
- * stall. Eleven are built; the last is a pitch the market has not filled yet (chalk, a hand cart). It is land,
- * not a building: a new work takes it over.
+ * stall. All twelve are built: the next new work needs a new street.
  */
 import { INK, PAVE, ROAD, SNOW, at, bare, circ, ground, lamp, lights, line, path, put, rect, shade, tree, words } from './machi-pen';
 
@@ -18,33 +17,11 @@ const shine = (s: string) => {
 const person = (x: number, y: number, coat: string, hat: string) =>
   line(`M${x - 3.5} ${y - 11}v10M${x + 3.5} ${y - 11}v10`, INK, 4) + rect(x - 8, y - 30, 16, 21, coat, 5) + circ(x, y - 37, 7.5, SKIN) + path(`M${x - 8} ${y - 38}a8 8 0 0 1 16 0Z`, hat);
 
-/* ---------- the pitches nobody has taken yet ---------- */
-
-/** A swept place with its corners marked in chalk. */
-function pitch(x: number, y: number) {
-  put(path(`M${x - 66} ${y - 52}H${x + 66}L${x + 78} ${y + 2}H${x - 78}Z`, '#1c24300d'));
-  put(line(`M${x - 66} ${y - 36}v-16h20M${x + 46} ${y - 52}h20v16M${x + 76} ${y - 14}l2 16h-22M${x - 56} ${y + 2}h-22l3-16`, '#ffffff', 4));
-}
-/** A tarpaulin folded and tied, lying flat. */
-const tarp = (x: number, y: number, f: string, dark: string) =>
-  path(`M${x - 32} ${y - 16}L${x + 24} ${y - 20} ${x + 34} ${y - 2} ${x - 26} ${y + 2}Z`, dark) + path(`M${x - 32} ${y - 23}L${x + 24} ${y - 27} ${x + 34} ${y - 9} ${x - 26} ${y - 5}Z`, f) +
-  line(`M${x - 8} ${y - 25}l6 19M${x + 10} ${y - 26}l7 18`, '#e3cfa8', 2.5) + snowOn(`M${x - 30} ${y - 23}l26-2q-4 8-13 6t-11 2Z`);
 /** A white fish box; `open` shows the ice. */
 const box = (x: number, y: number) =>
   rect(x - 19, y - 15, 38, 15, '#f7f7f2', 2) + rect(x - 21, y - 19, 42, 6, '#dfe4e6', 2) + line(`M${x - 9} ${y - 7}h18`, '#3f7fb5', 3);
-const crate = (x: number, y: number) =>
-  rect(x - 17, y - 22, 34, 22, '#c79a5b', 2) + line(`M${x - 15} ${y - 15}h30M${x - 15} ${y - 7}h30`, '#8a6236', 2.5) + line(`M${x - 11} ${y - 20}v18M${x + 11} ${y - 20}v18`, '#a97a3f', 3);
-const cart = (x: number, y: number) =>
-  line(`M${x + 26} ${y - 22}L${x + 56} ${y - 34}M${x + 52} ${y - 38}l8 8`, WOOD, 4.5) + rect(x - 36, y - 28, 66, 9, '#b08050', 2) + line(`M${x - 34} ${y - 28}v-10M${x + 28} ${y - 28}v-10M${x - 34} ${y - 37}h62`, WOOD, 3) +
-  `<circle cx="${x - 8}" cy="${y - 13}" r="12.5" fill="none" stroke="${INK}" stroke-width="4"/>` + line(`M${x - 8} ${y - 24}v22M${x - 19} ${y - 13}h22`, '#6d7480', 2) + line(`M${x + 24} ${y - 19}v17`, WOOD, 4) +
-  snowOn(`M${x - 34} ${y - 28}q8-9 19-4t17-2 14 6Z`);
 const gull = (x: number, y: number) =>
   line(`M${x - 2} ${y - 5}v5M${x + 3} ${y - 5}v5`, '#e0a02e', 2) + path(`M${x - 11} ${y - 12}q2 8 12 8t9-10l6-2-6-4q-6-2-8 5Z`, '#ffffff') + path(`M${x - 11} ${y - 12}l14 0q-4 7-10 4Z`, '#9aa2ae') + circ(x + 9, y - 16, 1.2, INK);
-
-function pitches() {
-  pitch(1320, 462);
-  put(cart(1296, 458) + crate(1372, 450) + box(1365, 428) + tarp(1346, 468, '#3f7f7a', '#2f625e'));
-}
 
 /* ---------- the ones that are open ---------- */
 
@@ -266,6 +243,26 @@ function ichiba() {
   put(box(1056, 464) + gull(1176, 340));
 }
 
+/** 落とし物の小屋: 棚に傘と、左の長ぐつ。軒のひもに、おなじ手ぶくろが2つ */
+function otoshimono() {
+  shade(1320, 462, 176);
+  put(rect(1242, 352, 156, 110, '#5f8a7d') + line('M1242 380h156M1242 408h156M1242 436h156', '#527a6e', 2.5));
+  put(path('M1228 354L1250 316H1390L1412 354Z', '#6b3428') + snowOn('M1238 338L1250 312H1390L1402 338q-14 7-30 0t-36 3-36-3-32 3-20-3Z'));
+  put(rect(1268, 330, 104, 21, '#f7f0df', 3) + words(1320, 346, '落とし物', 15, INK));
+  // 棚の見える、大きな窓
+  shine(rect(1252, 378, 98, 66, '#ffe9b8', 3));
+  put(line('M1252 412h98', WOOD, 4) + rect(1248, 442, 106, 7, WOOD, 2));
+  const boot = (x: number, y: number, f: string) => path(`M${x} ${y - 20}h9v11q9 1 9 9h-18Z`, f);
+  put(boot(1258, 410, '#d9a21b') + boot(1280, 410, '#3f7fb5') + boot(1302, 410, '#5f9a4a') + boot(1324, 410, '#2f4d6e'));
+  const umbrella = (x: number, f: string) => path(`M${x - 5} 419l5-3 5 3-3 20h-4Z`, f) + line(`M${x} 417v-1`, INK, 2);
+  put(umbrella(1262, '#8c4a6e') + umbrella(1278, '#3f7f7a') + umbrella(1294, '#d9483b') + path('M1310 440v-13q0-8 9-8t9 8v13Z', '#8a5a3c') + rect(1334, 428, 11, 12, '#f2b705', 2));
+  put(rect(1360, 384, 32, 78, WOOD, 3)); shine(rect(1365, 391, 22, 26, '#ffe9a5', 2)); put(circ(1386, 430, 2.6, '#e0b04a'));
+  // ひもと、おなじ向きの手ぶくろ
+  put(line('M1244 358Q1300 372 1356 358', '#f7f0df', 2));
+  const mitt = (x: number, y: number) => path(`M${x} ${y}h15v5l5-3q5 0 4 5l-8 10q-1 6-8 6t-8-7Z`, '#d3212c') + rect(x - 1, y - 2, 17, 5, '#fff3ea', 1.5) + rect(x + 6, y - 7, 3, 7, '#e0a02e');
+  put(mitt(1282, 366) + mitt(1308, 367));
+}
+
 export function drawAsaichi() {
   ground(PAVE);
   if (!bare) {
@@ -276,7 +273,6 @@ export function drawAsaichi() {
     put(rect(-720, 252, 2880, 36, ROAD) + line('M-708 270H2150', '#d9d1bf', 2, ' stroke-dasharray="14 16"'));
     for (const [x, y] of [[-650, 200], [-520, 440], [-300, 200], [-120, 440], [1520, 210], [1650, 440], [1860, 200], [2040, 430]] as const) tree(x, y);
   }
-  pitches();
   at('game:cake-wa-buji');
   cakeya();
   at('art:yuki-no-michi');
@@ -287,6 +283,8 @@ export function drawAsaichi() {
   shashinkan();
   at('story:saisho-no-hakushu');
   shoHall();
+  at('uso:tebukuro');
+  otoshimono();
   at('page:bangumi/');
   denkiya();
   at('page:tools/calendar/');
