@@ -1,0 +1,104 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import { TOOLS } from '../../lib/tools';
+import { pic } from '../../lib/pic';
+
+const tool = TOOLS.find((t) => t.slug === 'kakizome')!;
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <section class="kz" data-kz>
+    <div class="kz-hang" data-kz-hang>
+      <img {...pic('/tools/kakizome-mirai.jpg', 270, 480)} width="640" height="880" alt="筆で「未来」と書いた半紙。未の2本めの線の書きはじめが、大きくにじんでいる" fetchpriority="high" />
+    </div>
+    <div class="kz-side">
+      <div data-kz-own>
+        <h1><span>迷うと</span><span>にじむ</span><span>書き初め</span></h1>
+        <p class="kz-lead">指が筆になります。<br />止まると、墨がにじみます。</p>
+        <div class="kz-buttons">
+          <button type="button" class="kz-go" data-kz-write>書く</button>
+          <button type="button" class="kz-quiet" data-kz-sample>この「未来」を書くところを見る</button>
+        </div>
+      </div>
+      <div data-kz-came hidden>
+        <p class="kz-title">書き初めが<br />とどいています</p>
+        <p class="kz-lead">ひらくと、書いたときの速さのまま、筆が動きます。</p>
+        <div class="kz-buttons">
+          <button type="button" class="kz-go" data-kz-open>ひらく</button>
+          <button type="button" class="kz-quiet" data-kz-write>自分も書く</button>
+        </div>
+      </div>
+      <p class="kz-broken" data-kz-broken hidden>このリンクは、とちゅうで切れているようです。送った人に、もう一度送ってもらってください。</p>
+      <noscript><p class="kz-lead">このページは、JavaScript を使える状態で開いてください。</p></noscript>
+    </div>
+  </section>
+
+  <section class="kz-kept" data-kz-kept hidden>
+    <h2>あなたが書いた紙</h2>
+    <ul data-kz-shelf></ul>
+    <p class="kz-erase"><button type="button" class="btn btn-quiet" data-kz-clear>全部すてる</button></p>
+  </section>
+
+  <section class="kz-why">
+    <h2>送ると、迷ったところまで届きます</h2>
+    <p>リンクに入っているのは、絵ではなく、筆の動きです。どこを何秒で書いて、どこで何秒止まったか。ひらいた人の画面で、その動きのとおりに、もう一度書かれます。</p>
+    <p>にじみは、だれかがかいた模様ではありません。筆から紙に入った水が、紙のすじをつたって広がるようすを、その場で計算しています。だから、同じ字を書いても、同じにじみにはなりません。</p>
+    <p>書いたものは、このブラウザの中と、送ったリンクの中にだけあります。このサイトには届きません。</p>
+  </section>
+
+  <NextPicks current="tool:kakizome" />
+
+  <div class="kz-desk" data-kz-desk role="dialog" aria-modal="true" aria-label="書き初めの紙" tabindex="-1" hidden>
+    <div class="kz-top">
+      <button type="button" class="kz-tool" data-kz-close>とじる</button>
+      <button type="button" class="kz-tool kz-guide" data-kz-guide aria-expanded="false"><small>お手本</small><b data-kz-word></b><span aria-hidden="true">▾</span></button>
+      <p class="kz-say" data-kz-say aria-live="polite"></p>
+    </div>
+    <div class="kz-felt" data-kz-felt>
+      <div class="kz-paper" data-kz-paper>
+        <canvas data-kz-under aria-hidden="true"></canvas>
+        <canvas data-kz-ink role="img" aria-label="半紙"></canvas>
+        <canvas data-kz-red aria-hidden="true"></canvas>
+        <div class="kz-words" data-kz-words hidden role="group" aria-label="お手本をえらぶ"></div>
+        <div class="kz-brush" data-kz-brush aria-hidden="true" hidden><svg viewBox="0 0 120 300">
+          <path d="M53 88 60 0Q64-4 68 0L75 88Z" transform="translate(0 40)" fill="#b98a55" />
+          <path d="M48 128h32v26H48Z" fill="#2a2320" />
+          <path d="M48 154h32Q88 210 64 262Q40 210 48 154Z" fill="#e9dfcb" />
+          <path d="M46 186h36Q82 226 64 262Q46 226 46 186Z" fill="#1a191e" />
+        </svg></div>
+      </div>
+    </div>
+    <p class="kz-note" data-kz-note aria-live="polite"></p>
+    <div class="kz-bar" data-kz-bar="write">
+      <button type="button" class="kz-tool kz-dip" data-kz-dip><i aria-hidden="true"><i data-kz-level></i></i><span>墨<em>をつける</em></span></button>
+      <button type="button" class="kz-tool" data-kz-size aria-pressed="false">細い筆</button>
+      <button type="button" class="kz-tool" data-kz-back disabled>1画もどす</button>
+      <button type="button" class="kz-tool" data-kz-new disabled>新しい紙</button>
+      <button type="button" class="kz-tool kz-main" data-kz-done disabled>書けた</button>
+    </div>
+    <div class="kz-bar" data-kz-bar="done" hidden>
+      <button type="button" class="kz-tool" data-kz-new>もう1枚</button>
+      <button type="button" class="kz-tool" data-kz-again>見なおす</button>
+      <button type="button" class="kz-tool" data-kz-rub aria-pressed="false">赤い字を消す</button>
+      <button type="button" class="kz-tool" data-kz-save>画像</button>
+      <button type="button" class="kz-tool kz-main" data-kz-send>送る</button>
+    </div>
+    <div class="kz-bar" data-kz-bar="watch" hidden>
+      <button type="button" class="kz-tool" data-kz-again>はじめから</button>
+      <button type="button" class="kz-tool" data-kz-fast aria-pressed="false">3倍の速さ</button>
+      <button type="button" class="kz-tool kz-main" data-kz-write>自分も書く</button>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { startKakizome } from '../../scripts/kakizome/page';
+
+  onPage('tool-kakizome', startKakizome);
+</script>
+
+<style is:global>
+  @import '../../styles/tools-kakizome.css';
+</style>

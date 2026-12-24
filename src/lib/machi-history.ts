@@ -72,6 +72,7 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:tools/tsutsumi/': 'この紙で、包める？',
   'page:lives/shitteiru/': 'あなただけが知っていること',
   'page:lab/soba/': 'そばの端を結ぶと',
+  'page:tools/kakizome/': '迷うとにじむ書き初め',
   'page:tools/kagi/': '鍵しめたっけ',
   'page:lab/osaki/': 'お先にどうぞ',
   'page:tools/shinseki/': 'あの人、だれだっけ？',

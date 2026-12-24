@@ -181,6 +181,14 @@ export const TOOLS: Tool[] = [
     draft: false,
     aiTools: ['Claude Opus 5.6', 'Claude Sonnet 5.6'],
   },
+  {
+    slug: 'kakizome',
+    title: '迷うとにじむ書き初め',
+    summary: '指が筆になる書き初め。止まったところは、墨が本当ににじみます。リンクで送ると、相手の画面で、書いたときの速さのまま、もう一度筆が動きます。',
+    publishedAt: '2026-12-25T01:00:00+09:00',
+    draft: false,
+    aiTools: ['Claude Opus 5.6'],
+  },
 ];
 
 /** 下書きをのぞき、新しい順（同じ日はタイトル順）。新しい配列を返す。 */
@@ -202,7 +210,7 @@ export interface ToolGroup {
 }
 /** どんなときに使うか。新しいツールは、ここにも足す（忘れても「ほかの道具」に出る）。 */
 const GROUPS: readonly { title: string; slugs: readonly string[]; newYear?: boolean }[] = [
-  { title: '年末年始に', slugs: ['aruku-nenga', 'shinseki', 'calendar', 'otoshidama', 'pochibukuro', 'hatsuhinode', 'nenga', 'futon', 'shugo-shashin'], newYear: true },
+  { title: '年末年始に', slugs: ['aruku-nenga', 'shinseki', 'calendar', 'otoshidama', 'pochibukuro', 'kakizome', 'hatsuhinode', 'nenga', 'futon', 'shugo-shashin'], newYear: true },
   { title: '切る・包む・運ぶ前に', slugs: ['cake', 'tsutsumi', 'kagu', 'katagami'] },
   { title: 'だれかとのことに', slugs: ['warikan', 'kuji', 'tegami', 'tsumetaku-mienai'] },
   { title: '出かける前と、時間のことに', slugs: ['kagi', 'gyakusan', 'koe-no-jikan', 'kiriban'] },
@@ -248,6 +256,7 @@ const FOR_WHOM: Readonly<Record<string, string>> = {
   'shugo-shashin': 'みんなで写真を撮る人に',
   katagami: '窓をかざる人に',
   pochibukuro: 'お年玉をわたす人に',
+  kakizome: '書き初めを書く人に',
   kagi: '鍵をしめたか不安になる人に',
   shinseki: '親せきが集まる前の人に',
 };
@@ -259,7 +268,8 @@ const SEASON: readonly { from: string; to: string; slug: string }[] = [
   { from: '12-26', to: '12-30', slug: 'futon' },
   { from: '12-31', to: '12-31', slug: 'hatsuhinode' },
   { from: '01-01', to: '01-01', slug: 'hatsuhinode' },
-  { from: '01-02', to: '01-03', slug: 'otoshidama' },
+  { from: '01-02', to: '01-02', slug: 'kakizome' },
+  { from: '01-03', to: '01-03', slug: 'otoshidama' },
 ];
 
 /**

@@ -1,4 +1,8 @@
-/** 試遊のための、画面の係。 node scripts/play-driver.mjs <port> <写真の置き場所>（/open?url=// 試遊のための、画面の係。node driver.mjs <port> <dir>freeze=1、/tap?x=// 試遊のための、画面の係。node driver.mjs <port> <dir>y=// 試遊のための、画面の係。node driver.mjs <port> <dir>ms=、/drag?x0=// 試遊のための、画面の係。node driver.mjs <port> <dir>y0=// 試遊のための、画面の係。node driver.mjs <port> <dir>x1=// 試遊のための、画面の係。node driver.mjs <port> <dir>y1=// 試遊のための、画面の係。node driver.mjs <port> <dir>hold=// 試遊のための、画面の係。node driver.mjs <port> <dir>ms=、/move、/up、/wait?ms=、/scroll?y=）。freeze のときは、求められたぶんだけ時計が進む */
+/**
+ * 試遊のための、画面の係: node scripts/play-driver.mjs <port> <写真の置き場所>
+ * /open?url=…[&freeze=1][&keep=1]  /tap?x=&y=[&ms=]  /drag?x0=&y0=&x1=&y1=[&hold=][&ms=]  /move  /up  /wait?ms=  /scroll?y=
+ * freeze のときは、求められたぶんだけ時計が進む。keep なら、同じブラウザのまま（記録を残して）別のページをひらく。
+ */
 import http from 'node:http';
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
@@ -22,6 +26,13 @@ http
     try {
       const a = u.pathname;
       if (a == '/open') {
+        if (g('keep') === '1' && p) {
+          await p.goto('about:blank');
+          await p.goto(g('url'));
+          await p.waitForTimeout(900);
+          r.end(await shot());
+          return;
+        }
         await c?.close();
         c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
         p = await c.newPage();

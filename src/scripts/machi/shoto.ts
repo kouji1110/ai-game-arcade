@@ -49,9 +49,13 @@ export function openShoto(root: HTMLElement, { refs, titles, now, clock, fixed, 
     const { now: on, next: coming, past } = eventAt(clock());
     const left = coming ? Math.ceil(-coming.since) : 0;
     const gone = on && on.since > EVENTS[on.kind].gone ? on : past;
-    const lines = on && gone !== on ? [`${EVENTS[on.kind].soon}`]
+    const lines = on && gone !== on ? ['はじまりました。', '町を見ていてください']
       : left && left <= 90 ? [`あと${left}秒。`, EVENTS[coming!.kind].soon]
-      : [...(gone && (!coming || gone.since < 150) ? [`${EVENTS[gone.kind].after}。`] : []), ...(coming ? [`${coming.time}。`, EVENTS[coming.kind].soon] : ['あしたの22時は、また別のものが'])];
+      : [...(gone && (!coming || gone.since < 150) ? [`${EVENTS[gone.kind].after}。`] : []), ...(coming ? [`${coming.time}（あと${Math.ceil(left / 60)}分）。`, EVENTS[coming.kind].soon] : ['あしたの22時は、また別のものが'])];
+    // Nobody should miss it behind their own constellation.
+    if (on && on.since < 2 && dialog.open) dialog.close();
+    // While something passes, the button makes room for the town.
+    button.hidden = Boolean((on && gone !== on) || (left && left <= 30));
     const html = lines.map((l) => `<span>${l}</span>`).join('');
     if (next.innerHTML !== html) next.innerHTML = html;
     const near = on ?? (coming && coming.since > -EVENT_BEFORE ? coming : undefined);

@@ -28,7 +28,7 @@ export function untilTurn(ms: number): number {
 /** What passes over the dark town, three times a night: the same for everybody, by the clock. `soon` never tells what it is; after `gone` seconds nothing of it is left to see. */
 export const EVENTS = {
   stars: { soon: '空を見ていてください', after: '流れ星がたくさん', gone: 77 },
-  lanterns: { soon: 'だれか歩いてきます', after: 'ちょうちんの列でした', gone: 74 },
+  lanterns: { soon: 'だれか歩いてきます', after: 'ちょうちんの列でした', gone: 66 },
   beam: { soon: '海のほうから光が来ます', after: '沖の船のサーチライト', gone: 78 },
   swans: { soon: '空がさわがしくなります', after: '白鳥の引っこしでした', gone: 70 },
   signals: { soon: '暗い家の窓を見ていてください', after: '懐中電灯のないしょ話', gone: 75 },

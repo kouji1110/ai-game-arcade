@@ -231,6 +231,11 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 
 - The letters are only lines from `src/lib/kakushi-bank.ts`, put in an order that makes the hidden word stand in one column (`src/lib/kakushi.ts`). A sent link holds line numbers, so **append lines at the end only**; never edit, move or delete one (`tests/kakushi.test.ts` opens old links). At most 511 lines a voice.
 
+## 迷うとにじむ書き初め (`/tools/kakizome/`)
+
+- Paper and brush are really worked out (`src/lib/kakizome/ink.ts`, only + − × ÷ and square roots): water beyond what the fibres hold runs on and takes ink along, so a brush that stands still makes the blot, and a dry one splits into hairs. Never draw a blot. After changing a number there, look at the picture of `node scripts/ts.mjs scripts/kakizome-sample.mts out.png` (without a name it writes the 「未来」 of the page anew; then `node scripts/pics.mjs`): とめ must not become a ball, はらい must not run past the finger.
+- A link holds the movement of the hand, not a picture (`code.ts`; people keep them: new form, new first letter, old reader stays; never change `SHEETS`). The red words (`marks.ts`) say only what was measured, and fetching ink is no hesitation. After a new model word or red word: `node scripts/kakizome-font.mjs`.
+
 ## 歩いてとどく年賀状 (`/tools/aruku-nenga/`)
 
 - A drawing learns to walk and carries a card; the whole letter (drawing, walk, words, times) is in the link behind the `#` (`public/play/rakugaki-aruku/nenga-code.js`), about 270 letters, and no server sees it. **People hold these links: keep the old readers when the form changes** (`VERSION`), and never change `sim.js`, `rig.js` or `INKS` so that an old creature walks differently (same sums as the game's saved creatures).

@@ -72,7 +72,7 @@ describe('todaysTool', () => {
 
   it('follows the days around New Year', () => {
     expect(['2026-12-01', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-30'].map(slugOn)).toEqual(['tsutsumi', 'tsutsumi', 'cake', 'cake', 'futon', 'futon']);
-    expect(['2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03'].map(slugOn)).toEqual(['hatsuhinode', 'hatsuhinode', 'otoshidama', 'otoshidama']);
+    expect(['2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03'].map(slugOn)).toEqual(['hatsuhinode', 'hatsuhinode', 'kakizome', 'otoshidama']);
   });
 
   it('takes another tool of the whole year each other day, each with its own words', () => {

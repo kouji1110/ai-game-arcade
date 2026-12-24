@@ -10,7 +10,7 @@ import { GLOW, INK, at, circ, land, light, lights, line, path, put, rect, words 
 type Empty = 'kai' | 'tsubo' | 'kane' | 'fune';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
   [600, 196, 'fune'],
-  [122, 462, 'tsubo'], [362, 462, 'kane'], [1082, 462, 'fune'], [1320, 462, 'kai'],
+  [122, 462, 'tsubo'], [362, 462, 'kane'], [1082, 462, 'fune'],
 ];
 
 const SAND = '#dcc995';
@@ -106,6 +106,27 @@ function soba() {
   light(x + 30, y - 58, 28, 26);
   // 客
   put(line(`M${x + 80} ${y - 4}v-16M${x + 72} ${y - 20}h18`, '#8a5a3c', 4) + oval(x + 82, y - 34, 17, 13, '#f2a23c') + path(`M${x + 95} ${y - 34}l14-11v22Z`, '#f2a23c') + circ(x + 74, y - 37, 2.4, INK) + line(`M${x + 67} ${y - 30}q-9-2-10-12`, '#b4d65f', 3.5));
+}
+
+/** いかの書道教室: 先生は、墨には困らない。干した半紙は、どれも少しにじんでいる */
+function ika() {
+  at('page:tools/kakizome/');
+  const [x, y] = [1320, 462];
+  const sheet = (dx: number, dy: number, w: number, blot: string) => rect(x + dx, y + dy, w, w * 1.34, '#fbf9f2', 1) + blot;
+  // A shed of red planks, open in front.
+  put(path(`M${x - 88} ${y - 96}L${x - 74} ${y - 122}H${x + 40}L${x + 54} ${y - 96}Z`, '#23304a') + rect(x - 78, y - 96, 122, 96, '#c63f2a') + rect(x - 66, y - 70, 98, 70, '#f7e3b4'));
+  light(x - 66, y - 70, 98, 70);
+  // Two sheets drying in the light, both with a blot.
+  put(line(`M${x - 66} ${y - 64}H${x + 32}`, '#8a5a3c', 3));
+  put(sheet(-60, -63, 22, line(`M${x - 56} ${y - 54}h13M${x - 49} ${y - 59}v20`, INK, 4) + circ(x - 55, y - 54, 4, INK)) + sheet(-33, -63, 22, line(`M${x - 28} ${y - 56}l11 14M${x - 17} ${y - 56}l-11 14`, INK, 4) + circ(x - 17, y - 41, 5, INK)));
+  // The teacher: a squid with a brush as long as itself, in front of a sheet on the ground.
+  const S = '#f4c9c0';
+  const leg = (d: string) => line(d, S, 6);
+  put(leg(`M${x + 58} ${y - 40}q-8 20-16 36`) + leg(`M${x + 66} ${y - 38}q0 22-4 36`) + leg(`M${x + 76} ${y - 38}q4 20 12 34`) + leg(`M${x + 84} ${y - 42}q12 14 22 22`) + leg(`M${x + 56} ${y - 46}q-22 2-30-16`));
+  put(path(`M${x + 70} ${y - 128}Q${x + 98} ${y - 92} ${x + 90} ${y - 44}Q${x + 70} ${y - 32} ${x + 50} ${y - 44}Q${x + 42} ${y - 92} ${x + 70} ${y - 128}Z`, S) + path(`M${x + 70} ${y - 132}L${x + 104} ${y - 98}Q${x + 70} ${y - 108} ${x + 36} ${y - 98}Z`, '#e89c92'));
+  put(circ(x + 60, y - 58, 7, '#ffffff') + circ(x + 80, y - 58, 7, '#ffffff') + circ(x + 58, y - 56, 3.4, INK) + circ(x + 78, y - 56, 3.4, INK) + line(`M${x + 65} ${y - 45}h9`, '#8c4a4a', 3));
+  put(line(`M${x + 30} ${y - 92}L${x + 20} ${y - 30}`, '#b98a55', 6) + path(`M${x + 14} ${y - 32}l12 2q0 14-10 24-6-12-2-26Z`, INK));
+  put(path(`M${x - 40} ${y - 3}l64-1 12 14-86 1Z`, '#fbf9f2') + circ(x + 12, y + 3, 6, INK) + line(`M${x - 24} ${y + 4}h28`, INK, 6));
 }
 
 /** たこが留守番の家: 鍵穴の形のドア。8本の足が、窓や郵便受けから出ていて、1本が鍵を持っている */
@@ -275,6 +296,7 @@ export function drawKaitei() {
   eiga();
   futago();
   tako();
+  ika();
   omori();
   ryogae();
   honke();

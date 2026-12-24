@@ -15,7 +15,7 @@ window.NANSAI_SCHEDULE = [
   {"day":"2027-01-01","slug":"gilson-amaral","ages":[5,10,16,22,29]},
   {"day":"2027-01-02","slug":"mitsuhashi-yoko","ages":[0,9,18,23,34]},
   {"day":"2027-01-03","slug":"toribio-condori","ages":[6,10,18,23,28]},
-  {"day":"2027-01-04","slug":"wagih-nassar","ages":[6,12,20,26,27]},
+  {"day":"2027-01-04","slug":"wagih-nassar","ages":[6,13,21,28,29]},
   {"day":"2027-01-05","slug":"aminata-diallo","ages":[1,16,18,24,40]},
   {"day":"2027-01-06","slug":"park-minjun","ages":[1,15,31,35,43]},
   {"day":"2027-01-07","slug":"sevim-arslan","ages":[0,11,15,25,32]},
@@ -30,7 +30,7 @@ window.NANSAI_SCHEDULE = [
   {"day":"2027-01-16","slug":"gilson-amaral","ages":[4,6,15,22,25]},
   {"day":"2027-01-17","slug":"mitsuhashi-yoko","ages":[4,8,15,27,30]},
   {"day":"2027-01-18","slug":"toribio-condori","ages":[2,9,16,24,28]},
-  {"day":"2027-01-19","slug":"wagih-nassar","ages":[0,12,20,24,29]},
+  {"day":"2027-01-19","slug":"wagih-nassar","ages":[0,12,21,25,31]},
   {"day":"2027-01-20","slug":"aminata-diallo","ages":[3,10,22,26,36]},
   {"day":"2027-01-21","slug":"park-minjun","ages":[5,15,29,37,40]},
   {"day":"2027-01-22","slug":"sevim-arslan","ages":[3,9,14,25,35]},
@@ -45,9 +45,10 @@ window.NANSAI_SCHEDULE = [
   {"day":"2027-01-31","slug":"gilson-amaral","ages":[1,10,13,22,26]},
   {"day":"2027-02-01","slug":"mitsuhashi-yoko","ages":[3,11,16,26,34]},
   {"day":"2027-02-02","slug":"toribio-condori","ages":[2,7,20,26,29]},
-  {"day":"2027-02-03","slug":"wagih-nassar","ages":[2,12,21,25,31]},
+  {"day":"2027-02-03","slug":"wagih-nassar","ages":[2,12,22,27,36]},
   {"day":"2027-02-04","slug":"aminata-diallo","ages":[1,13,22,24,35]},
   {"day":"2027-02-05","slug":"park-minjun","ages":[5,25,29,37,45]},
   {"day":"2027-02-06","slug":"sevim-arslan","ages":[2,11,19,24,34]},
-  {"day":"2027-02-07","slug":"nguyen-thi-thu","ages":[0,9,13,19,33]}
+  {"day":"2027-02-07","slug":"nguyen-thi-thu","ages":[0,9,13,19,33]},
+  {"day":"2027-02-08","slug":"iwanaga-teruyo","ages":[0,16,25,29,39]}
 ];

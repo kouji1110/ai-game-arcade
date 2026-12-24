@@ -27,6 +27,8 @@ export function moment(g, score) {
   const s = worst(g);
   const warm = g.warm * 18;
   if (warm > 1 && warm > (s?.harm ?? 0)) return { y: null, why: 'warm', text: '保冷剤が 切れて、とけた', what: '' };
+  // ぶつかっても 平気だったときは、なぜかを言う: 力は、腕のたわみのぶん おくれて届く（logic.js の GIVE）
+  if (g.bumps > 0 && (score >= 97 || !s)) return { y: null, why: null, text: `${g.bumps}回 ぶつかったのに、中は 無事`, what: '腕が たわんで、力を 受けとめた' };
   if (score >= 97 || !s) return { y: null, why: null, text: '箱の中は、ほとんど 動かなかった', what: '' };
   const what = [];
   for (const l of g.log) {
