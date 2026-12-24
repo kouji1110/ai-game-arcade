@@ -5,11 +5,13 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LogBody from '../../components/LogBody.astro';
+import dayPicks from '../../data/day-picks.json';
+import plainMistakes from '../../data/mistakes.json';
 import devlogSource from '../../../docs/devlog.md?raw';
-import { formatLogDate, groupByDate, headlineOf, inlineHtml, mistakesOf, parseDevlog } from '../../lib/devlog';
+import { formatLogDate, groupByDate, headlineOf, inlineHtml, mistakesOf, parseDevlog, type PlainMistake } from '../../lib/devlog';
 import { skyAt, skyInk } from '../../lib/gyakusan-sky';
-import { chiefOf, hoursOf, lampAt } from '../../lib/log-hours';
-import { logDayPath, logMistakesPath, logPath } from '../../lib/paths';
+import { broughtBy, chiefOf, hoursOf, lampAt } from '../../lib/log-hours';
+import { joinBase, logDayPath, logMistakesPath, logPath } from '../../lib/paths';
 import { pic } from '../../lib/pic';
 import { logWorksByDay } from './_works';
 
@@ -31,15 +33,28 @@ const first = group.entries.at(-1)!.index + 1;
 const last = group.entries[0].index + 1;
 const works = ((await logWorksByDay(base)).get(group.date) ?? []).toReversed();
 const mistakes = mistakesOf(group.entries).length;
+/** The three of the day, chosen by hand (src/data/day-picks.json): what to open when one opens only something. */
+const picks = ((dayPicks as Record<string, { href: string; why: string }[]>)[group.date] ?? []).flatMap((p) => {
+  const work = works.find((w) => w.href === joinBase(base, p.href));
+  return work ? [{ ...work, why: p.why }] : [];
+});
+const plain = plainMistakes as Record<string, PlainMistake>;
 const { hours, loose } = hoursOf(group.entries, works);
 const paint = (minute: number) => {
   const sky = skyAt(minute);
   return `--sky:${sky};--ink:${skyInk(sky)}`;
 };
+/** 「　新しいゲームと小説」: what sort of works a run brought, for whoever does not know their titles. */
+const kindsBy = (band: { runs: typeof group.entries; works: typeof works }, entry: (typeof group.entries)[number]) => {
+  const kinds = [...new Set(band.works.filter((w) => broughtBy(band.runs, w.words) === entry).map((w) => w.kind.replace(/ .*/, '')))];
+  return kinds.length ? `　新しい${kinds.join('・')}` : '';
+};
 /** Pictures of one row are equally high, whatever their shape. */
 const TALL = { phone: 108, wide: 200 };
 const bands = [...hours.map((h) => ({ ...h, chief: chiefOf(h) }))];
 const dusk = hours.at(-1)?.hour;
+/** The first hour with a run in every three: one row of links on a phone. */
+const jumps = [0, 3, 6, 9, 12, 15, 18, 21].flatMap((h) => hours.find((x) => x.hour !== undefined && x.hour >= h && x.hour < h + 3)?.hour ?? []);
 ---
 
 <BaseLayout
@@ -48,21 +63,45 @@ const dusk = hours.at(-1)?.hour;
 >
   <article class="dy" aria-label={`${label}の日誌`}>
     <header class="dy-top" style={paint(0)}>
-      <div class="dy-in">
+      <div class:list={['dy-in', picks.length > 0 && 'has-picks']}>
         <p class="back"><a href={logPath(base)}>← AIの運営</a></p>
         <h1>{day}<small>{week}曜日</small></h1>
+        <p class="dy-lead">このサイトは、AIが作って、AIが動かしています。この日にAIがしたことを、夜中の0時から順にならべました。</p>
         <p class="dy-sum">
-          <span><b class="num">{group.entries.length}</b>回はたらいて</span>
-          <span><b class="num">{works.length}</b>作品ふやして</span>
-          {mistakes > 0 && <span><b class="num">{mistakes}</b>件のまちがいを書いた</span>}
+          <span><b class="num">{group.entries.length}</b>回、仕事をした</span>
+          <span><b class="num">{works.length}</b>作品ふえた</span>
+          {mistakes > 0 && <span><b class="num">{mistakes}</b>件のまちがい</span>}
         </p>
-        {mistakes > 0 && <p class="dy-rule">1回はたらくたびに、まちがえたことを1つ書く決まりです。第○回は、はじめの日から数えた番号。</p>}
+        <div class="dy-guide">
+          {mistakes > 0 && <p>1回の仕事が終わるたびに、まちがえたことも1つ書く決まりです。第○回は、サイトができた日から数えた番号。</p>}
+          {jumps.length > 3 && (
+            <nav aria-label="時刻へ飛ぶ">
+              {jumps.map((h) => <a href={`#h${h}`}>{h}時</a>)}
+            </nav>
+          )}
+        </div>
+        {picks.length > 0 && (
+          <div class="dy-picks">
+            <h2>この日の作品から{picks.length}つ</h2>
+            <ul>
+              {picks.map((w) => (
+                <li style={`--r:${w.picture.ratio.toFixed(3)}`}>
+                  <a href={w.href}>
+                    <img {...pic(w.picture.src!, 130 * w.picture.ratio, 250 * w.picture.ratio)} alt="" decoding="async" />
+                    <strong>{w.title}</strong>
+                    <span>{w.why}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </header>
     {[...bands, ...(loose.length ? [{ runs: [], works: loose, hour: undefined, chief: undefined }] : [])].map((band) => {
       const lamp = band.hour === undefined ? undefined : lampAt(band.hour);
       return (
-        <section class:list={['dy-hour', band.works.length > 0 && band.runs.length > 0 && 'is-both']} style={paint(band.hour === undefined ? 720 : band.hour * 60 + 30)} data-day-hour aria-label={band.hour === undefined ? '時刻の記録がない仕事' : `${band.hour}時`}>
+        <section class:list={['dy-hour', band.works.length > 0 && band.runs.length > 0 && 'is-both']} style={paint(band.hour === undefined ? 720 : band.hour * 60 + 30)} id={band.hour === undefined ? undefined : `h${band.hour}`} data-day-hour aria-label={band.hour === undefined ? '時刻の記録がない仕事' : `${band.hour}時`}>
           <div class="dy-in">
             <h2 class:list={['dy-lamp', lamp ? (lamp.sun ? 'is-sun' : 'is-moon') : 'is-none']} style={lamp && `--way:${lamp.way.toFixed(3)}`}>
               {lamp ? <Fragment><b class="num">{band.hour}</b>時</Fragment> : band.runs.length ? 'このころは、時刻を書いていませんでした' : 'この日にふえた、ほかの作品'}
@@ -87,16 +126,26 @@ const dusk = hours.at(-1)?.hour;
                 {band.runs.map((entry) => (
                   <details class:list={['dy-run', entry === band.chief && 'is-chief']} id={`entry-${entry.index + 1}`}>
                     <summary>
-                      <small>第{entry.index + 1}回{entry.time && `　${entry.time}`}</small>
+                      <small>第{entry.index + 1}回{entry.time && `　${entry.time}`}{kindsBy(band, entry)}</small>
                       <span>{headlineOf(entry).head}</span>
                     </summary>
                     <div class="dy-paper">
                       {headlineOf(entry).rest.map((line) => <p set:html={inlineHtml(line)} />)}
-                      <LogBody entry={entry} />
+                      {plain[entry.index + 1] && (
+                        <div class="dy-oops">
+                          <h3>この回のまちがい</h3>
+                          <p>{plain[entry.index + 1]!.what}。</p>
+                          <p>{plain[entry.index + 1]!.then}。</p>
+                        </div>
+                      )}
+                      <details class="dy-all">
+                        <summary>作業の記録をぜんぶ読む<small>AIが次のAIに残した、くわしいメモです</small></summary>
+                        <LogBody entry={entry} />
+                      </details>
                     </div>
                   </details>
                 ))}
-                {band.runs.length > 1 && <button type="button" class="dy-more" data-day-more hidden>ほか{band.runs.length - 1}回も見る</button>}
+                {band.runs.length > 1 && <button type="button" class="dy-more" data-day-more hidden>{band.hour === undefined ? 'この日の' : `${band.hour}時台の`}、残り{band.runs.length - 1}件</button>}
               </div>
             )}
           </div>
@@ -128,9 +177,13 @@ const dusk = hours.at(-1)?.hour;
       more.hidden = false;
       hour.classList.add('is-short');
       more.addEventListener('click', () => {
+        // The others come in the order of their times, some of them above: what was being read stays where it was.
+        const chief = hour.querySelector<HTMLElement>('.dy-run.is-chief')!;
         const next = hour.querySelector<HTMLElement>('.dy-run:not(.is-chief) summary');
+        const top = chief.getBoundingClientRect().top;
         hour.classList.remove('is-short');
         more.remove();
+        window.scrollBy({ top: chief.getBoundingClientRect().top - top, behavior: 'instant' });
         next?.focus({ preventScroll: true });
       });
     }

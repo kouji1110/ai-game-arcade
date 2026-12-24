@@ -24,7 +24,7 @@ import {
   type Box,
   type Paper,
 } from '../src/lib/tsutsumi';
-import { clip, drawSheet, drawShort, drawSteps } from '../src/scripts/tsutsumi-draw';
+import { clip, diagonalPieces, drawDesk, phases, shortJob, straightPieces, type Piece } from '../src/scripts/tsutsumi-scene';
 
 const sheet = (p: number, q: number): Paper => ({ kind: 'sheet', p, q });
 const roll = (w: number): Paper => ({ kind: 'roll', w });
@@ -176,27 +176,58 @@ describe('numbers and links', () => {
   });
 });
 
-describe('the pictures', () => {
-  const view = { w: 350, h: 320 };
-  const sane = (svg: string) => expect(svg).not.toMatch(/NaN|Infinity|undefined/);
-  it.each([
-    [box(20, 20, 4), sheet(38, 38), 'diagonal', 5],
-    [box(15, 11, 2), sheet(54, 40), 'straight', 6],
-    [box(20, 20, 4), sheet(44, 26), 'patch', 7],
-    [box(30, 4, 4), sheet(34, 34), 'diagonal', 5],
-    [box(40, 30, 1), roll(70), 'straight', 6],
-  ])('draws %o on %o', (b, paper, method, count) => {
+describe('the paper on the desk', () => {
+  const view = { w: 390, h: 700, fit: { x: 20, y: 160, w: 350, h: 340 } };
+  const every = (count: number) => Array.from({ length: count * 4 + 1 }, (_, i) => i / 4);
+  const cases = [
+    [box(20, 20, 4), sheet(38, 38), 'diagonal'],
+    [box(15, 11, 2), sheet(54, 40), 'straight'],
+    [box(20, 20, 4), sheet(44, 26), 'patch'],
+    [box(30, 4, 4), sheet(34, 34), 'diagonal'],
+    [box(40, 30, 1), roll(70), 'straight'],
+  ] as const;
+
+  it.each(cases)('draws every moment of wrapping %o in %o', (b, paper, method) => {
     const plan = solve(b, paper).best!;
     expect(plan.method).toBe(method);
-    sane(drawSheet(plan, view).body);
-    const steps = drawSteps(plan);
-    expect(steps).toHaveLength(count);
-    for (const s of steps) sane(s.body + s.viewBox + s.text);
+    for (const t of every(phases(plan).length)) expect(drawDesk(plan, t, view)).not.toMatch(/NaN|Infinity|undefined/);
   });
-  it('draws the paper against the size it needs', () => {
-    sane(drawShort(box(20, 20, 4), sheet(29.7, 21), view).body);
-    sane(drawShort(box(90, 90, 40), roll(20), view).body);
+
+  it.each([[box(20, 20, 4), sheet(29.7, 21)], [box(90, 90, 40), roll(20)], [box(33, 20, 12), sheet(5, 5)]])('shows how far too little paper goes: %o in %o', (b, paper) => {
+    const job = shortJob(b, paper);
+    expect(phases(job).some((p) => p.id === 'ribbon')).toBe(false);
+    for (const t of every(phases(job).length)) expect(drawDesk(job, t, view)).not.toMatch(/NaN|Infinity|undefined/);
   });
+
+  /** Folding moves the paper, it never stretches it: on every flat bit the sides stay as long as they were. */
+  const rigid = (pieces: Piece[]) => {
+    for (const { shape, at } of pieces) {
+      shape.forEach((p, i) => {
+        const q = shape[(i + 1) % shape.length]!;
+        const [v, w] = [at(p[0], p[1]), at(q[0], q[1])];
+        expect(Math.hypot(v[0] - w[0], v[1] - w[1], v[2] - w[2])).toBeCloseTo(Math.hypot(p[0] - q[0], p[1] - q[1]), 5);
+      });
+    }
+  };
+  const lay = (p: { under: Piece[]; over: Piece[] }) => [...p.under, ...p.over].filter((x) => x.shape.length > 2);
+  const surface = (pieces: Piece[]) =>
+    pieces.reduce((sum, { shape }) => sum + Math.abs(shape.reduce((s, p, i) => s + p[0] * shape[(i + 1) % shape.length]![1] - shape[(i + 1) % shape.length]![0] * p[1], 0) / 2), 0);
+
+  it('neither loses nor stretches paper, flat or folded', () => {
+    const s = straight(box(20, 14, 6), sheet(60, 40))!;
+    const d = diagonal(box(20, 14, 6), sheet(40, 40))!;
+    const flat = [lay(straightPieces(s, {})), lay(diagonalPieces(d, {}))];
+    const done = [
+      lay(straightPieces(s, { left: 1, right: 1, sides: 1, down: 1, up: 1 })),
+      lay(diagonalPieces(d, { near: 1, left: 1, right: 1, far: 1 })),
+    ];
+    expect(surface(flat[0]!)).toBeCloseTo(s.L * s.U, 5);
+    expect(surface(done[0]!)).toBeCloseTo(s.L * s.U, 5);
+    expect(surface(flat[1]!)).toBeCloseTo(d.S * d.S, 5);
+    expect(surface(done[1]!)).toBeCloseTo(d.S * d.S, 5);
+    [...flat, ...done].forEach(rigid);
+  });
+
   it('cuts a shape by a line', () => {
     expect(clip([[0, 0], [2, 0], [2, 2], [0, 2]], 1, 0, 1)).toEqual([[0, 0], [1, 0], [1, 2], [0, 2]]);
   });

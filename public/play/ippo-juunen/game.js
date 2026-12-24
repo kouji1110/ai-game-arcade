@@ -1,5 +1,5 @@
 import { arrived, begin, choices, dayNo, isBridge, isHouse, isOpen, lostGift, prep, solve, step } from './logic.js';
-import { clouds, counts, eraOf, layout, map, say, seasons, tortoise } from './draw.js';
+import { APART, clouds, counts, eraOf, layout, map, say, seasons, tortoise } from './draw.js';
 import { BRIDGE, HOUSE, NOTE, TALK, WAIT, WOOD } from './words.js';
 import { STAGES } from './stages.js';
 import { DAYS } from './days.js';
@@ -113,16 +113,23 @@ function paint(x, geo, now, k) {
   const u = ease(k);
   const lean = now - shake < 380 ? Math.sin((now - shake) / 24) * geo.c * 0.05 : 0;
   const me = { x: a.x + (b.x - a.x) * u + lean, y: a.y + (b.y - a.y) * u, walk: move && move.from !== s.at ? u * 2 : 0, flip, gifts: s.got.filter(Boolean).length, happy: phase === 'win' };
-  const friend = { happy: phase === 'win', dx: phase === 'win' ? 0.42 : 0 };
-  if (phase === 'win') (me.x -= geo.c * 0.42), (me.flip = false);
+  const friend = { happy: phase === 'win' };
+  const meet = phase === 'win' ? meeting(geo) : null;
+  if (meet) (me.x = meet.x - geo.c * APART), (me.flip = false);
   if (after?.tag) me.tag = after.tag;
   const free = phase === 'walk' && !move ? choices(p, s).filter((i) => i !== s.at) : null;
-  map(x, geo, { p, s, was: move?.was ?? after?.was, k: after ? Math.min(1, (now - after.t0) / 260) : k, year: year() + (after?.years ?? 0), edges: edges(), me, friend, dots: free, t: now / 1000, still });
+  map(x, geo, { p, s, was: move?.was ?? after?.was, k: after ? Math.min(1, (now - after.t0) / 260) : k, year: year() + (after?.years ?? 0), edges: edges(), me, friend, meet, dots: free, t: now / 1000, still });
   if (move && !still) seasons(x, geo, k);
   x.drawImage(sky, 0, 0, geo.W, geo.H);
   if (phase === 'walk' && !move) counts(x, p, geo, s);
   if (arrow && phase === 'walk' && !move) point(x, geo, now);
-  if (voice && now < voice.until && (!move || k > 0.75)) say(x, geo, voice.text, geo.at(voice.at).x, geo.at(voice.at).y - geo.c * (voice.up ?? 0.42));
+  if (voice && now < voice.until && (!move || k > 0.75)) say(x, geo, voice.text, meet ? meet.x : geo.at(voice.at).x, geo.at(voice.at).y - geo.c * (voice.up ?? 0.42));
+}
+/** 着いたあと、2ひきが向かい合うまん中。はしの土地でも、雲にかくれない所まで寄せる */
+function meeting(geo) {
+  const a = geo.at(p.goal);
+  const side = geo.c * (APART + 0.39);
+  return { x: Math.max(geo.ox + side, Math.min(geo.ox + geo.cols * geo.c - side, a.x)), y: a.y };
 }
 /** ヒントの矢印 */
 function point(x, geo, now) {
@@ -412,7 +419,7 @@ async function tell() {
     x.fillText(`${n}歩で、友だちに会えた`, 96 + wide, 116);
     const a = gg.at(21);
     tortoise(x, a.x, 180 + a.y + 60, 210, { gifts, happy: true });
-    tortoise(x, a.x + 270, 180 + a.y + 60, 200, { shell: '#b8674a', rim: '#f0cf7a', flip: true, happy: true });
+    tortoise(x, a.x + 340, 180 + a.y + 60, 200, { shell: '#b8674a', rim: '#f0cf7a', flip: true, happy: true });
     image = c.toDataURL('image/jpeg', 0.86);
   } catch {
     image = undefined;

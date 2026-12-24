@@ -88,4 +88,11 @@ describe('styles of the pages', () => {
     }
     expect(missing).toEqual([]);
   });
+
+  it('draws no ring round what only scripts give the focus to, as <main> after a page change', () => {
+    const css = readFileSync('src/styles/base.css', 'utf8');
+    const ring = /:where\(([^{]*)\):focus-visible \{/.exec(css)![1]!;
+    expect(ring).toContain("[tabindex]:not([tabindex='-1'])");
+    expect(/:where\(\[tabindex='-1'\][^{]*:focus \{([^}]*)\}/.exec(css)![1]).toMatch(/outline: none;\s*box-shadow: none;/);
+  });
 });

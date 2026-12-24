@@ -57,9 +57,112 @@
   line-height: 1.1;
 }
 
-.dy-rule {
+.dy-lead {
+  max-width: 34em;
+  margin: 20px 0 0;
+  font-weight: 700;
+  line-height: 1.8;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.dy-guide p {
+  max-width: 44em;
   margin: 12px 0 0;
   font-size: var(--fs-sm);
+  line-height: 1.7;
+}
+
+.dy-guide nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(38px, 1fr));
+  gap: 4px;
+  max-width: 480px;
+  margin-top: 14px;
+}
+
+.dy-guide nav a {
+  display: grid;
+  place-content: center;
+  min-height: 44px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--sky);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.dy-hour {
+  scroll-margin-top: 56px;
+}
+
+.dy-picks {
+  margin: 36px 0 0;
+}
+
+.dy-picks h2 {
+  margin: 0 0 14px;
+  font-size: var(--fs-lg);
+}
+
+.dy-picks ul {
+  --tall: 250px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* All three equally high, whatever their shape. */
+.dy-picks li {
+  flex: var(--r) 1 0;
+  min-width: 0;
+  max-width: calc(var(--tall) * var(--r));
+}
+
+.dy-picks a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.dy-picks img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--r);
+  object-fit: cover;
+  border-radius: var(--r-sm);
+}
+
+.dy-picks strong,
+.dy-picks span {
+  display: block;
+  word-break: auto-phrase;
+  --ph: 1;
+  overflow-wrap: anywhere;
+}
+
+.dy-picks strong {
+  margin-top: 10px;
+  font-family: var(--display);
+  line-height: 1.4;
+}
+
+.dy-picks span {
+  margin-top: 4px;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.dy-picks a:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
 }
 
 .dy-hour .dy-in {
@@ -241,6 +344,38 @@
   line-height: 1.9;
 }
 
+/* The mistake in plain words, then everything else behind one more line. */
+.dy-oops {
+  max-width: 44em;
+  margin: 0 0 20px;
+  padding: 14px 18px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.dy-oops h3 {
+  margin: 0 0 6px;
+  font-size: var(--fs-base);
+}
+
+.dy-oops p {
+  margin: 0;
+  line-height: 1.8;
+}
+
+.dy-all > summary {
+  min-height: 44px;
+  padding: 10px 0 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dy-all > summary small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
 .dy-more {
   justify-self: start;
   display: none;
@@ -287,6 +422,30 @@
 .dy-yet {
   flex-basis: 100%;
   margin: 0;
+}
+
+@media (min-width: 1240px) {
+  .has-picks {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 500px;
+    gap: 0 40px;
+    align-items: end;
+  }
+
+  .has-picks > * {
+    grid-column: 1;
+  }
+
+  .has-picks .dy-picks {
+    grid-column: 2;
+    grid-row: 1 / 6;
+  }
+
+  .has-picks .dy-picks ul {
+    --tall: 210px;
+    flex-wrap: nowrap;
+    gap: 18px;
+  }
 }
 
 /* With room beside each other: what came on the left, how on the right. The hour goes over both. */
@@ -366,13 +525,21 @@
     display: none;
   }
 
-  /* On the line of the run's number, so that it costs no height. */
   .dy-hour.is-short .dy-more {
-    position: absolute;
-    top: -9px;
-    right: 0;
     display: block;
-    padding-left: 24px;
+  }
+
+  .dy-picks ul {
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+
+  .dy-picks strong {
+    font-size: var(--fs-sm);
+  }
+
+  .dy-picks span {
+    font-size: var(--fs-xs);
   }
 
   .dy-paper {

@@ -265,7 +265,7 @@ function photo(won) {
 }
 
 /* ---- 1コマ ---- */
-const ui = (gone) => ({ t: clock, rough: g.over ? 0 : rough, away: gone, short, far, wet, kitten, since });
+const ui = (gone) => ({ t: clock, rough: g.over ? 0 : rough, away: gone, short, far, wet, kitten, since, wide: V.wide });
 let before = 0;
 function frame(now) {
   requestAnimationFrame(frame);
@@ -343,17 +343,22 @@ function paint(dt) {
   for (const w of words) {
     w.t += dt;
     const p = toWindow(w);
-    const size = (w.loud ? 25 : 18) * Math.max(1, V.s * 0.85) * (w.t < 0.1 ? 0.6 + w.t * 4 : 1);
+    const size = (w.loud ? 28 : 21) * Math.max(1, V.s * 0.85) * (w.t < 0.1 ? 0.6 + w.t * 4 : 1);
     c.font = `400 ${size}px Omori, sans-serif`;
+    c.letterSpacing = `${size * 0.1}px`;
     c.globalAlpha = clamp((1.2 - w.t) * 4);
-    c.lineWidth = 6;
+    c.lineWidth = 7;
     c.strokeStyle = '#fff4dc';
-    const x = clamp(p.x, size * 1.6, V.vw - size * 1.6);
-    c.strokeText(w.text, x, p.y - w.t * 14);
+    // 画面の端で切れないように、字の幅ぶん内へ。手の先の声は、ほしい物を隠さないよう、手の横に
+    const half = c.measureText(w.text).width / 2 + 8;
+    const at = w.beside ? { x: p.x + (p.x > V.vw / 2 ? -1 : 1) * (half + 28), y: p.y + 40 } : p;
+    const x = clamp(at.x, half, V.vw - half);
+    c.strokeText(w.text, x, at.y - w.t * 14);
     c.fillStyle = w.loud ? '#c22a1c' : INK;
-    c.fillText(w.text, x, p.y - w.t * 14);
+    c.fillText(w.text, x, at.y - w.t * 14);
     c.globalAlpha = 1;
   }
+  c.letterSpacing = '0px';
   words = words.filter((w) => w.t < 1.2);
   const f = V.face;
   const tip = toWindow(g.tip);
@@ -427,7 +432,7 @@ function down(p) {
     short = 1;
     sfx.short();
     const d = Math.hypot(p.x - SEAT.x, p.y - SEAT.y) || 1;
-    words.push({ x: SEAT.x + ((p.x - SEAT.x) / d) * (Math.min(d, 194 + reach(g))), y: SEAT.y + ((p.y - SEAT.y) / d) * Math.min(d, 194 + reach(g)) - 16, text: 'とどかない', t: 0 });
+    words.push({ x: SEAT.x + ((p.x - SEAT.x) / d) * (Math.min(d, 194 + reach(g))), y: SEAT.y + ((p.y - SEAT.y) / d) * Math.min(d, 194 + reach(g)) - 16, text: 'とどかない', t: 0, beside: true });
   }
 }
 cv.addEventListener('pointermove', (e) => {

@@ -599,8 +599,22 @@ export function clouds(g, geo, seed) {
   }
 }
 
+/* ---- 会えた2ひき ---- */
+/** まん中から、それぞれの座布団の中心まで（1マスの幅を 1 として） */
+export const APART = 0.66;
+const FRIEND = { shell: '#b8674a', rim: '#f0cf7a', flip: true };
+/** 向かい合って、1ひきに1まい。まわりの家や岩にかくれないよう、いちばん手前に描く */
+function together(g, c, v) {
+  const { x, y } = v.meet;
+  const feet = y + c * 0.2;
+  const u = c * 0.86;
+  for (const side of [-1, 1]) mat(g, x + side * APART * c - u * 0.03, feet - u * 0.06, u);
+  tortoise(g, v.me.x, feet, c * 0.72, v.me);
+  tortoise(g, x + APART * c, feet, c * 0.66, { ...FRIEND, ...v.friend });
+}
+
 /* ---- 1枚ぶん ---- */
-/** v: { p, s, was, k（was から s への変わりぐあい 0–1）, year, edges, me: {x, y, …}, dots: 入れるマス, t } */
+/** v: { p, s, was, k（was から s への変わりぐあい 0–1）, year, edges, me: {x, y, …}, meet: 会えた場所, dots: 入れるマス, t } */
 export function map(g, geo, v) {
   const { p, s, was, k = 1, year, edges } = v;
   const { c, r, at, W, H } = geo;
@@ -654,7 +668,7 @@ export function map(g, geo, v) {
   // 立っているものは、奥から
   const list = [];
   p.ground.forEach((_, i) => list.push({ y: at(i).y, i }));
-  if (v.me) list.push({ y: v.me.y + 0.5, me: true });
+  if (v.me && !v.meet) list.push({ y: v.me.y + 0.5, me: true });
   list.sort((a, b) => a.y - b.y);
   for (const o of list) {
     if (o.me) {
@@ -667,9 +681,9 @@ export function map(g, geo, v) {
     if (s.land[i] === ROCK) rock(g, a.x, a.y, c, i);
     else if (s.land[i] === FOREST) forest(g, a.x, a.y, c, i, p.near[i].some((j) => isHouse(s, j)));
     else if (s.land[i] === GOAL) {
+      if (v.meet) continue;
       mat(g, a.x, a.y, c);
-      const f = v.friend ?? {};
-      tortoise(g, a.x + (f.dx ?? 0) * c, a.y + c * 0.2, c * 0.66, { shell: '#b8674a', rim: '#f0cf7a', flip: true, ...f });
+      tortoise(g, a.x, a.y + c * 0.2, c * 0.66, { ...FRIEND, ...v.friend });
     } else if (s.land[i] === GRASS && !s.road[i]) {
       const gift = p.gifts.indexOf(i);
       if (gift >= 0 && !s.got[gift] && !isHouse(s, i)) peach(g, a.x, a.y - c * 0.03, c * 0.62);
@@ -683,6 +697,7 @@ export function map(g, geo, v) {
       } else if (s.n[i]) works(g, a.x, foot - c * 0.02, c, s.n[i], era);
     }
   }
+  if (v.meet) together(g, c, v);
 }
 /** あと何歩で変わるか: 家と、森が切られるのは朱、橋は青 */
 export function counts(g, p, geo, s) {

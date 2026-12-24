@@ -1,331 +1,139 @@
 /* ---------- この紙で包める？ ----------
- * The paper drawn to scale is the page. Narrow: answer and picture, inputs, folding steps.
- * Wide: picture and steps on the left, inputs on the right.
- * Every selector starts with .tz; the SVGs are made by src/scripts/tsutsumi-draw.ts.
+ * The first screen is a cutting mat (one square = 5cm) from edge to edge, with the box on the paper in the middle of it.
+ * The answer is written on the mat; below stand the hand control of the folding and one bar: box, paper, wrap.
+ * Pressing box or paper pulls up a tray with their true sizes side by side. The picture is src/scripts/tsutsumi-scene.ts.
+ * The colours are those of the desk and do not change with the dark setting.
  */
-
 .tz {
-  /* The wrapping paper's own colours (a picture, like the futon's quilts). */
-  --tz-in: #fdfaf2;
-  --tz-out: #b8433a;
-  --tz-dot: #f6d9cf;
-  --tz-box: var(--hi);
-  --tz-ink: #0f1014;
-  --tz-halo: #ffffff;
-  --tz-edge: #6f6a5e;
-  --tz-waste: #cbcdd4;
-  --tz-tape: #cfe0ee;
+  --ink: #14211d;
+  --cream: #fffaf0;
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-  grid-template-areas: 'top side' 'how side';
-  grid-template-rows: auto 1fr;
-  gap: 16px 24px;
-  align-items: start;
+  grid-template-rows: auto auto minmax(200px, 1fr) auto;
+  margin-inline: calc(50% - 50vw);
+  min-height: calc(100svh - var(--head-top));
+  overflow: clip;
+  background: #1d5446;
+  color: #fff;
+  color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  .tz {
-    --tz-in: #e9e4d8;
-    --tz-out: #9d3a32;
-    --tz-edge: #55514a;
-    --tz-waste: #80838d;
-    --tz-tape: #b5cadb;
-    --tz-halo: #f3f4f6;
-  }
-}
-.tz p,
-.tz figure {
-  margin: 0;
-}
-.tz-head.tool-head {
-  padding-bottom: 16px;
-}
-.tz-head.tool-head h1 {
-  margin: 12px 0 0;
-}
-.tz-top,
-.tz-side,
-.tz-how {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-}
-.tz-top {
-  grid-area: top;
-}
-.tz-side {
-  grid-area: side;
-}
-.tz-how {
-  grid-area: how;
-}
+.tz > * { position: relative; }
+.tz p { margin: 0; }
+.tz [hidden] { display: none; }
+.tz button { touch-action: manipulation; }
+.tz :is(button, a, input):focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+.tz > .tz-desk { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-/* ---- The answer ---- */
+/* ---- the picture ---- */
+.tz-grid { fill: none; stroke: #2d6757; stroke-width: 1; }
+.tz-grid-4 { stroke: #3f7c6a; stroke-width: 1.5; }
+.tz-shadow { fill: rgb(8 28 22 / 0.35); }
+.tz-back { fill: #fbf5e6; stroke: #cfc4a8; stroke-width: 1; stroke-linejoin: round; }
+.tz-print { fill: #c63a2e; stroke: #a52b21; stroke-width: 1; stroke-linejoin: round; }
+.tz-dot { fill: #f8e3d3; }
+.tz-other { fill: #2f4f8a; stroke: #213a69; stroke-width: 1; }
+.tz-shade { fill: #1c1010; }
+.tz-waste { fill: #d9d2bf; stroke: #a89f86; stroke-width: 1; }
+.tz-box { fill: #e0b071; }
+.tz-box-front { fill: #c48e4c; }
+.tz-box-side { fill: #a87638; }
+.tz-box-line { fill: none; stroke: #8d6128; stroke-width: 1.5; }
+.tz-fold { fill: none; stroke: #8b8169; stroke-width: 1.3; stroke-dasharray: 5 5; }
+.tz-tape { fill: rgb(240 247 250 / 0.8); stroke: #7d97a3; stroke-width: 0.8; }
+.tz-crease { fill: none; stroke: #8f2018; stroke-width: 1.5; }
+.tz-ribbon { fill: #ffe600; }
+.tz-bow { fill: #ffe600; stroke: #b89b00; stroke-width: 1.5; stroke-linejoin: round; }
+.tz-rule { fill: none; stroke: #fff; stroke-width: 1.5; }
+.tz-gap { fill: none; stroke: #c63a2e; stroke-width: 1.5; }
+.tz-size, .tz-num { font-family: var(--display); font-weight: 800; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke-linejoin: round; }
+.tz-size { fill: #fff; stroke: #1d5446; stroke-width: 8; font-size: 18px; }
+.tz-num { fill: #a52b21; stroke: #fbf5e6; stroke-width: 6; font-size: 14px; }
 
-.tz-answer {
-  display: grid;
-  justify-items: start;
-  gap: 4px;
-  padding: 14px 20px 16px;
-  border-radius: var(--r-lg);
-  background: var(--hi);
-  color: var(--on-hi);
-}
-.tz-answer[data-v='no'],
-.tz-answer[data-v='patch'] {
-  background: var(--ink);
-  color: var(--on-ink);
-}
-.tz-tier {
-  padding: 0 12px;
-  border-radius: var(--r-pill);
-  background: var(--ink);
-  color: var(--on-ink);
-  font-size: var(--fs-xs);
-  font-weight: 800;
-}
-.tz-answer[data-v='no'] .tz-tier,
-.tz-answer[data-v='patch'] .tz-tier {
-  background: var(--hi);
-  color: var(--on-hi);
-}
-.tz-headline {
-  font-family: var(--display);
-  font-size: clamp(1.75rem, 7.4vw, 3rem);
-  font-weight: 800;
-  line-height: 1.2;
-}
-.tz-sub {
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  line-height: 1.6;
-  word-break: auto-phrase;
-  --ph: 1;
-  text-wrap: pretty;
-}
+/* ---- the words on the mat ---- */
+.tz-head { display: flex; align-items: center; gap: 12px; padding: 10px 14px 6px; }
+.tz-head .back { margin: 0; }
+.tz-head .back a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--r-pill); background: var(--cream); color: var(--ink); font-size: var(--fs-sm); font-weight: 800; text-decoration: none; }
+.tz-head h1 { margin: 0; font-size: var(--fs-lg); white-space: nowrap; }
+.tz-answer { padding: 4px 16px 0; }
+.tz-whose { font-size: var(--fs-sm); font-weight: 700; }
+.tz-headline { font-family: var(--display); font-size: clamp(1.9rem, 9vw, 2.6rem); font-weight: 800; line-height: 1.15; }
+.tz-answer[data-v='no'] .tz-headline { width: fit-content; padding: 0 0.25em; margin-left: -0.1em; background: var(--hi); color: var(--ink); }
+.tz-sub { max-width: 34em; margin-top: 6px; font-size: var(--fs-sm); font-weight: 700; line-height: 1.5; word-break: auto-phrase; --ph: 1; }
+.tz-ways { display: flex; gap: 6px; margin-top: 8px; }
+.tz-ways button { min-height: 44px; padding: 0 14px; border: 2px solid var(--cream); border-radius: var(--r-pill); background: #1d5446; color: #fff; font: inherit; font-size: var(--fs-sm); font-weight: 800; cursor: pointer; }
+.tz-ways [aria-pressed='true'] { background: var(--cream); color: var(--ink); }
+.tz-fit { margin: 14px 46px 34px 28px; pointer-events: none; }
 
-.tz-ways,
-.tz-seg {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-.tz-ways button,
-.tz-seg button {
-  min-height: 48px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--fs-sm);
-  font-weight: 800;
-}
-.tz-seg button {
-  background: var(--bg);
-}
-.tz-ways button[aria-pressed='true'],
-.tz-seg button[aria-pressed='true'],
-.tz-chips button[aria-pressed='true'],
-.tz-chips button[aria-pressed='true'] small {
-  background: var(--accent);
-  color: var(--on-accent);
-}
+/* ---- the hand control and the bar ---- */
+.tz-foot { display: grid; background: var(--cream); color: var(--ink); }
+.tz-play { display: grid; gap: 2px; padding: 10px 14px 0; }
+.tz-caption { display: grid; align-items: center; min-height: 3em; font-size: var(--fs-sm); font-weight: 700; line-height: 1.5; word-break: auto-phrase; --ph: 1; }
+.tz-steps { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; }
+.tz-steps button { height: 44px; padding: 0; border: 0; border-radius: 50%; background: #ebe4d2; color: var(--ink); font-size: var(--fs-sm); cursor: pointer; }
+.tz-steps button:disabled { opacity: 0.35; cursor: default; }
+.tz-steps input { --at: 0%; width: 100%; height: 44px; margin: 0; appearance: none; background: none; cursor: pointer; }
+.tz-steps input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #c63a2e var(--at), #ddd3ba var(--at)); }
+.tz-steps input::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #c63a2e var(--at), #ddd3ba var(--at)); }
+.tz-steps input::-webkit-slider-thumb { width: 26px; height: 26px; margin-top: -9px; appearance: none; border: 0; border-radius: 50%; background: var(--ink); }
+.tz-steps input::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--ink); }
+.tz-bar { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 6px; padding: 6px 12px 14px; }
+.tz-bar button { min-width: 0; min-height: 56px; padding: 6px 4px; border: 0; border-radius: var(--r-md); color: var(--ink); font: inherit; cursor: pointer; }
+.tz-set { display: grid; align-content: center; background: #ebe4d2; line-height: 1.3; }
+.tz-set small { font-size: var(--fs-2xs); font-weight: 700; }
+.tz-set b { font-family: var(--display); font-size: var(--fs-sm); font-weight: 800; white-space: nowrap; }
+.tz-set[aria-expanded='true'] { background: var(--ink); color: #fff; }
+.tz-bar .tz-go { background: var(--hi); font-weight: 800; }
 
-/* ---- The picture ---- */
+/* ---- the trays ---- */
+.tz-tray { grid-row: 4; grid-column: 1; align-self: end; display: grid; gap: 10px; padding: 14px 14px 16px; border-radius: var(--r-lg) var(--r-lg) 0 0; background: var(--cream); color: var(--ink); }
+.tz[data-picking] .tz-foot { visibility: hidden; }
+.tz-tray-top { display: flex; align-items: center; justify-content: space-between; }
+.tz-tray h2 { margin: 0; font-size: var(--fs-md); }
+.tz-tray h2 small { margin-left: 6px; font-size: var(--fs-xs); }
+.tz-tray-top button { min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--r-pill); background: var(--hi); color: var(--ink); font: inherit; font-size: var(--fs-sm); font-weight: 800; cursor: pointer; }
+.tz-nums { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.tz-nums label { display: grid; gap: 2px; font-size: var(--fs-xs); font-weight: 800; }
+.tz-nums input { width: 100%; min-width: 0; height: 48px; padding: 0; border: 2px solid var(--ink); border-radius: 8px; background: #fff; color: var(--ink); font-family: var(--display); font-size: var(--fs-lg); font-weight: 800; text-align: center; }
+.tz-nums [aria-invalid] { border-color: #c63a2e; }
+.tz .tz-error { color: #a52312; font-size: var(--fs-sm); font-weight: 700; }
+.tz-label { font-size: var(--fs-xs); font-weight: 700; }
+.tz-row { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 10px; }
+.tz-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 2px; border-radius: 10px; background: #ebe4d2; }
+.tz-seg button { min-height: 44px; padding: 0 4px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; font-size: var(--fs-xs); font-weight: 800; cursor: pointer; }
+.tz-seg [aria-pressed='true'] { background: var(--ink); color: #fff; }
+.tz-shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tz-shelf button { display: grid; align-content: end; justify-items: center; gap: 6px; min-width: 0; min-height: 84px; padding: 8px 2px 6px; border: 0; border-radius: var(--r-md); background: #f1ead9; color: inherit; font: inherit; cursor: pointer; }
+.tz-shelf b { display: grid; align-items: center; min-height: 2.5em; font-size: var(--fs-xs); line-height: 1.25; word-break: auto-phrase; --ph: 1; }
+.tz-shelf [aria-pressed='true'] { background: var(--hi); }
+.tz-papers { grid-template-columns: repeat(4, 1fr); }
+.tz-papers button { gap: 3px; }
+.tz-papers small { font-size: var(--fs-2xs); font-weight: 800; }
+.tz-papers small[data-no] { font-weight: 500; opacity: 0.75; }
+.tz-papers i { display: block; background: #c63a2e radial-gradient(circle, #f8e3d3 1.2px, transparent 1.5px) 0 0 / 7px 7px; }
+.tz-papers i.is-roll { border-radius: 3px; }
 
-.tz-view {
-  display: grid;
-  gap: 4px;
-  padding: 8px;
-  border-radius: var(--r-lg);
-  background: var(--surface);
-}
-.tz-view svg {
-  width: 100%;
-  height: clamp(280px, 52vh, 500px);
-  height: clamp(280px, 52svh, 500px);
-}
-.tz-view figcaption {
-  font-size: var(--fs-xs);
-  color: var(--muted);
-  text-align: center;
-}
+.tz-after { max-width: 40rem; padding: 28px 0 8px; }
+.tz-after .tz-ribbon { margin: 0 0 14px; font-weight: 700; }
+.tz-ribbon strong { font-family: var(--display); font-size: var(--fs-xl); white-space: nowrap; }
+.tz-ribbon small { display: block; color: var(--muted); }
+.tz-after h2 { margin: 28px 0 6px; font-size: var(--fs-lg); }
 
-/* ---- Inputs ---- */
-
-.tz .tz-pane {
-  gap: 12px;
-  padding: 20px;
-}
-.tz-pane h2,
-.tz-how h2 {
-  margin: 0;
-  font-size: var(--fs-xl);
-}
-.tz-pane h2 small {
-  margin-left: 8px;
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--muted);
-}
-.tz-nums {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.tz-two {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.tz-one {
-  grid-template-columns: minmax(0, 1fr);
-}
-.tz-nums label {
-  display: grid;
-  gap: 2px;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  color: var(--muted);
-}
-.tool .tz-nums input {
-  min-width: 0;
-  padding: 0 4px;
-  font-family: var(--display);
-  font-size: var(--fs-xl);
-  font-weight: 800;
-  text-align: center;
-}
-.tool .tz-nums input[aria-invalid] {
-  border-color: var(--bad);
-}
-.tz-error {
-  font-size: var(--fs-sm);
-  font-weight: 800;
-  color: var(--bad);
-}
-.tz-label {
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  color: var(--muted);
-}
-.tz-chips {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-.tz-chips button {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  min-height: 52px;
-  padding: 4px 8px;
-  border: 0;
-  border-radius: var(--r-md);
-  background: var(--bg);
-  color: var(--text);
-  font-size: var(--fs-xs);
-  font-weight: 800;
-  line-height: 1.4;
-}
-.tz-chips small {
-  font-size: var(--fs-2xs);
-  font-weight: 600;
-  color: var(--muted);
-}
-.tz-send {
-  display: grid;
-  gap: 8px;
-}
-.tz-send .btn {
-  justify-content: center;
-  width: 100%;
-}
-.tz-send .tool-note:empty {
-  display: none;
-}
-.tz-ribbon {
-  padding: 12px 16px;
-  border-radius: var(--r-md);
-  background: var(--surface);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-}
-.tz-ribbon strong {
-  font-family: var(--display);
-  font-size: var(--fs-lg);
-  white-space: nowrap;
-}
-
-/* ---- Folding steps ---- */
-
-.tz-how {
-  margin-top: 8px;
-}
-.tz-place {
-  padding: 14px 18px;
-  border-radius: var(--r-md);
-  background: var(--hi-soft);
-  font-weight: 700;
-}
-.tz-steps {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.tz-steps li {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  gap: 8px;
-  align-content: start;
-  padding: 10px;
-  border-radius: var(--r-md);
-  background: var(--surface);
-}
-.tz-steps svg {
-  width: 100%;
-  height: 170px;
-}
-.tz-steps p {
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  line-height: 1.6;
-}
-.tz-steps b {
-  display: inline-grid;
-  place-items: center;
-  width: 1.7em;
-  height: 1.7em;
-  margin-right: 6px;
-  border-radius: var(--r-pill);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-family: var(--display);
-}
-
-@media (max-width: 900px) {
-  .tz {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'top' 'side' 'how';
-    grid-template-rows: none;
-  }
-}
-@media (max-width: 640px) {
-  .tz-head.tool-head {
-    padding: 0 0 10px;
-  }
-  .tz-head.tool-head h1 {
-    margin: 6px 0 0;
-    font-size: var(--fs-xl);
-  }
-  .tz-answer {
-    padding: 10px 16px 12px;
-  }
-  .tz .tz-pane {
-    padding: 16px;
-  }
-  .tz-view svg {
-    height: clamp(260px, 46svh, 400px);
-  }
+@media (min-width: 900px) {
+  .tz { grid-template: auto auto 1fr auto / minmax(340px, 34%) 1fr; min-height: max(620px, calc(100svh - var(--head-top))); }
+  .tz > .tz-head, .tz > .tz-answer { grid-column: 1; padding-left: 40px; }
+  .tz-head { padding-top: 20px; }
+  .tz-answer { padding-top: 26px; }
+  .tz-headline { font-size: clamp(2.6rem, 4.6vw, 4.4rem); }
+  .tz-headline .nw { display: block; width: fit-content; }
+  .tz-sub { margin-top: 14px; font-size: var(--fs-base); }
+  .tz-fit { grid-column: 2; grid-row: 1 / 4; margin: 44px 90px 60px 20px; }
+  .tz-size { font-size: 24px; }
+  .tz-num { font-size: 17px; }
+  .tz-foot, .tz-tray { grid-column: 1 / -1; }
+  .tz-foot { grid-template-columns: 1.2fr 1fr; align-items: center; padding: 0 28px; }
+  .tz-play { padding-block: 10px; }
+  .tz-caption { min-height: 0; font-size: var(--fs-base); }
+  .tz-bar { padding-block: 14px; }
+  .tz > .tz-tray { position: absolute; bottom: 96px; left: 28px; width: 500px; border-radius: var(--r-lg); }
+  .tz[data-picking] .tz-foot { visibility: visible; }
 }

@@ -523,17 +523,21 @@ export function scene(c, g, ui) {
     c.stroke(disc(g.stage.spot.x, g.stage.spot.y, 40 + Math.sin(t * 3) * 1.5));
     // どこまで運べばいいか（点線の丸だけでは、だれにも伝わらなかった）
     c.setLineDash([]);
-    c.font = '400 15px Omori, sans-serif';
+    c.font = '400 17px Omori, sans-serif';
+    c.letterSpacing = '1.5px';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.lineWidth = 5;
     c.lineJoin = 'round';
+    // 部屋を横に倒した画面でも、字は立てたまま
+    c.translate(g.stage.spot.x, g.stage.spot.y);
+    if (ui.wide) c.rotate(-Math.PI / 2);
     for (const [i, w] of ['ねこを', 'ここへ'].entries()) {
-      const y = g.stage.spot.y - 9 + i * 18;
+      const y = -13 + i * 22;
       c.strokeStyle = '#fff4d6';
-      c.strokeText(w, g.stage.spot.x, y);
+      c.strokeText(w, 5, y);
       c.fillStyle = '#c23a22';
-      c.fillText(w, g.stage.spot.x, y);
+      c.fillText(w, 5, y);
     }
     c.restore();
   }

@@ -159,8 +159,12 @@ button {
 }
 #say {
   margin: 0;
-  font: 400 clamp(17px, 4.7vmin, 27px)/1.4 'Omori', sans-serif;
+  font: 400 clamp(19px, 5.2vmin, 28px)/1.45 'Omori', sans-serif;
+  letter-spacing: 0.08em;
   text-wrap: balance;
+  /* 板の間の上でも読めるように、こい色のふち */
+  paint-order: stroke fill;
+  -webkit-text-stroke: 4px var(--ink);
 }
 #endTitle {
   margin: 0;

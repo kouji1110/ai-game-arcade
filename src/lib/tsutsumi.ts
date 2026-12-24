@@ -107,10 +107,14 @@ function lays(paper: Paper): [number, number][] {
   return [[paper.p, paper.q], [paper.q, paper.p]];
 }
 
+/** 余りがこれより少ないなら、切らずにそのまま使う。 */
+const KEEP = 2;
+const trim = (have: number, want: number) => (have - want <= KEEP ? have : want);
+
 /** 使う長さと、持っている紙の形を決める。 */
 function used(paper: Paper, L: number, U: number, wantL: number, wantU: number) {
-  const useL = Math.min(L, ceilHalf(wantL));
-  const useU = Math.min(U, ceilHalf(wantU));
+  const useL = trim(L, Math.min(L, ceilHalf(wantL)));
+  const useU = trim(U, Math.min(U, ceilHalf(wantU)));
   const cut = paper.kind === 'roll' ? (L === Infinity ? useL : useU) : null;
   return { L: useL, U: useU, W: L === Infinity ? useL : L, H: U === Infinity ? useU : U, cut };
 }
@@ -140,9 +144,9 @@ export function diagonal(box: Box, paper: Paper): Diagonal | null {
   const side = diagonalSide(pose.a, pose.b, pose.h);
   const room = paper.kind === 'roll' ? paper.w : Math.min(paper.p, paper.q);
   if (room < side.min - EPS) return null;
-  const S = Math.min(room, ceilHalf(side.comfy));
+  const S = trim(room, Math.min(room, ceilHalf(side.comfy)));
   const tier: Tier = room >= side.comfy - EPS ? 'yoyu' : 'girigiri';
-  const cut = paper.kind === 'roll' ? ceilHalf(side.comfy) : null;
+  const cut = paper.kind === 'roll' ? S : null;
   const [W, H] = paper.kind === 'roll' ? [cut!, paper.w] : [Math.max(paper.p, paper.q), Math.min(paper.p, paper.q)];
   return { method: 'diagonal', tier, ...pose, S, W, H, cut };
 }
@@ -292,7 +296,7 @@ export const PAPERS: { name: string; approx: boolean; paper: Paper }[] = [
   { name: 'B4', approx: false, paper: { kind: 'sheet', p: 36.4, q: 25.7 } },
   { name: '新聞紙1枚（広げて）', approx: true, paper: { kind: 'sheet', p: 81, q: 54 } },
   { name: '新聞紙の半分', approx: true, paper: { kind: 'sheet', p: 54, q: 40 } },
-  { name: '包装紙（半才くらい）', approx: true, paper: { kind: 'sheet', p: 76, q: 54 } },
+  { name: '包装紙1枚', approx: true, paper: { kind: 'sheet', p: 76, q: 54 } },
   { name: 'ロール はば50', approx: false, paper: { kind: 'roll', w: 50 } },
   { name: 'ロール はば70', approx: false, paper: { kind: 'roll', w: 70 } },
 ];

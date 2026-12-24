@@ -63,7 +63,8 @@
   @media (max-height: 720px) and (max-aspect-ratio: 1/1) { #dock { padding-top: 5px; gap: 6px; } #sheet { padding: 8px 10px 9px; } #sheet .q { font-size: 17px; margin-bottom: 3px; } #sheet .ch { min-height: 44px; margin-top: 3px; } .asking #openbtn { height: 46px; } .asking .banner { padding-top: 6px; padding-bottom: 7px; } }
   @media (max-height: 640px) and (max-aspect-ratio: 1/1) { .asking #banners { gap: 4px; } .asking .banner { padding-top: 3px; padding-bottom: 4px; } .asking .btext { font-size: 15px; line-height: 19px; } .asking .appicon { width: 26px; height: 26px; margin-top: 5px; } .asking .sign.down { min-height: 0; padding: 4px 16px; margin-bottom: 7px; font-size: 15px; line-height: 20px; } }
   @media (min-height: 700px) { .btext { font-size: 16px; line-height: 23px; } .banner { padding-top: 10px; padding-bottom: 11px; } #banners { gap: 8px; } }
-  @media (hover: none) { #sheet .ch:focus { outline: none; } }
+  #sheet .ch:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
+  @media (hover: none) { #sheet .ch:focus:not(:focus-visible) { outline: none; } }
   /* 横に持ったスマホ: 左に通知、右に問い。問いが通知にかぶらない */
   @media (min-aspect-ratio: 1/1) and (max-height: 480px) {
     #column { max-width: 860px; }

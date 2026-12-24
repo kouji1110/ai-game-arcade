@@ -98,7 +98,7 @@ canvas {
 }
 
 /* A clear ring for keyboard users: dark line, yellow halo, readable on every surface. */
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex='-1'])):focus-visible {
   outline: 3px solid var(--text);
   outline-offset: 2px;
   box-shadow: 0 0 0 6px var(--hi);
@@ -112,8 +112,11 @@ main {
   padding-bottom: 96px;
 }
 
-main:focus {
+/* <main> after a page change, a heading, a sheet: only scripts put the focus there, nobody can press them, and Safari
+   counts that as keyboard use. The owner once had the yellow halo round every page (25 December 2026). */
+:where([tabindex='-1']:not(a, button, input, select, textarea, summary)):focus {
   outline: none;
+  box-shadow: none;
 }
 
 /* Read aloud, invisible on screen. */
