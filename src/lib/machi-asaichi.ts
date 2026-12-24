@@ -1,7 +1,7 @@
 /**
  * 朝市の通り, above 商店街 on 町の地図: one picture of 1440 like 坂の下, with twelve places for a
- * stall. Eight are built; the other four are pitches the market has not filled yet (tarpaulins, fish
- * boxes, chalk, a hand cart). They are land, not buildings: a new work takes one of them over.
+ * stall. Eleven are built; the last is a pitch the market has not filled yet (chalk, a hand cart). It is land,
+ * not a building: a new work takes it over.
  */
 import { INK, PAVE, ROAD, SNOW, at, bare, circ, ground, lamp, lights, line, path, put, rect, shade, tree, words } from './machi-pen';
 
@@ -38,22 +38,10 @@ const cart = (x: number, y: number) =>
   line(`M${x + 26} ${y - 22}L${x + 56} ${y - 34}M${x + 52} ${y - 38}l8 8`, WOOD, 4.5) + rect(x - 36, y - 28, 66, 9, '#b08050', 2) + line(`M${x - 34} ${y - 28}v-10M${x + 28} ${y - 28}v-10M${x - 34} ${y - 37}h62`, WOOD, 3) +
   `<circle cx="${x - 8}" cy="${y - 13}" r="12.5" fill="none" stroke="${INK}" stroke-width="4"/>` + line(`M${x - 8} ${y - 24}v22M${x - 19} ${y - 13}h22`, '#6d7480', 2) + line(`M${x + 24} ${y - 19}v17`, WOOD, 4) +
   snowOn(`M${x - 34} ${y - 28}q8-9 19-4t17-2 14 6Z`);
-/** A market umbrella, shut and tied to its post. */
-const shut = (x: number, y: number, f: string) =>
-  rect(x - 11, y - 8, 22, 9, '#8b94a0', 3) + line(`M${x} ${y - 6}V${y - 96}`, '#6b7080', 4) + path(`M${x} ${y - 98}L${x + 10} ${y - 44} ${x} ${y - 36} ${x - 10} ${y - 44}Z`, f) +
-  line(`M${x - 8} ${y - 57}h16`, '#e3cfa8', 3) + circ(x, y - 99, 3, INK) + snowOn(`M${x - 3} ${y - 84}l3-14 4 14Z`);
 const gull = (x: number, y: number) =>
   line(`M${x - 2} ${y - 5}v5M${x + 3} ${y - 5}v5`, '#e0a02e', 2) + path(`M${x - 11} ${y - 12}q2 8 12 8t9-10l6-2-6-4q-6-2-8 5Z`, '#ffffff') + path(`M${x - 11} ${y - 12}l14 0q-4 7-10 4Z`, '#9aa2ae') + circ(x + 9, y - 16, 1.2, INK);
 
 function pitches() {
-  // 左の半分
-  pitch(362, 462);
-  put(shut(316, 452, '#d65061') + box(380, 456) + box(421, 460) + box(382, 438) + box(420, 442) + box(400, 420) + gull(405, 401));
-  // 右の半分
-  pitch(1082, 196);
-  put(shut(1040, 190, '#e0a02e') + shut(1062, 196, '#3f7f7a') + crate(1128, 190) + tarp(1116, 160, '#b8ac94', '#94886f'));
-  pitch(842, 462);
-  put(tarp(818, 432, '#e0a02e', '#b57e1c') + tarp(818, 420, '#3f7fb5', '#2f5d8c') + crate(880, 456) + box(806, 462));
   pitch(1320, 462);
   put(cart(1296, 458) + crate(1372, 450) + box(1365, 428) + tarp(1346, 468, '#3f7f7a', '#2f625e'));
 }
@@ -88,6 +76,41 @@ function yukigoya() {
   put(Array.from({ length: 6 }, (_, i) => `<g transform="rotate(${i * 60} ${x} ${y})">` + line(`M${x} ${y}v-15M${x} ${y - 7}l-5-5M${x} ${y - 7}l5-5`, '#ffffff', 2.4) + `</g>`).join(''));
   // 百葉箱
   put(line('M660 196v-42M688 196v-42M660 176h28', '#dfe4e6', 4) + rect(652, 118, 44, 38, '#ffffff', 2) + line('M657 127h34M657 134h34M657 141h34M657 148h34', '#c3cbd1', 2.4) + path('M646 119l28-13 28 13Z', '#dfe4e6') + snowOn('M645 119l29-16 29 16q-14 4-29 0t-29 0Z'));
+}
+
+/** 空き地: 土管と、1本のほそい木。立っている子の影だけが、ありえないほど長い */
+function akichi() {
+  shade(1082, 196, 150);
+  put(path('M1000 172Q1040 150 1090 154T1166 176L1158 200Q1080 210 1006 198Z', '#c4b03a'));
+  put(path('M1034 194L1048 188 1152 146 1168 152 1160 164 1052 196Z', '#221c4c'));
+  for (const [x, y] of [[1096, 118], [1126, 118], [1111, 94]] as const) put(rect(x - 14, y - 26, 28, 30, '#cfcabf', 4) + circ(x, y + 4, 14.5, '#d9d3c6') + circ(x, y + 4, 9, '#4a4150'));
+  put(snowOn('M1096 70q15-9 30 0v6q-15 5-30 0Z'));
+  put(line('M1034 180l-7 14M1040 180l8 12', '#2f4f9e', 5) + path('M1026 154q11-6 22 0l5 28h-32Z', '#ffe100') + line('M1026 158l-12-8M1048 158l12 6', '#ffe100', 5) + circ(1037, 142, 13, '#ffe100') + path('M1030 132l7-11 7 11Z', '#ffe100') + circ(1036, 143, 9, SKIN) + circ(1033, 142, 1.4, INK) + circ(1040, 142, 1.4, INK));
+}
+
+/** 写真館: 店が、三脚にのった古いカメラ。レンズの中に、ならんだ家族 */
+function shashinkan() {
+  shade(842, 462, 150);
+  put(line('M800 392L778 462M884 392L906 462M842 392v70', WOOD, 8));
+  put(rect(776, 316, 132, 88, '#2b2f3a', 6) + rect(784, 324, 116, 72, '#3b4150', 4) + rect(806, 292, 72, 26, '#8c5a3c', 3) + words(842, 311, '写真', 17, '#fff6dc'));
+  put(snowOn('M772 318q2-10 14-10h20v8h72v-8h18q14 1 16 10-18 6-34 1t-40 2-38-1Z'));
+  put(circ(842, 362, 37, '#c9a25a') + circ(842, 362, 31, '#1c2430'));
+  shine(circ(842, 362, 27, '#ffd98a'));
+  put([[826, 366, 5.5, '#2f5d8c'], [842, 360, 6, '#8a5bb5'], [858, 366, 5.5, '#3f7f7a']].map(([x, y, r, f]) => path(`M${Number(x) - 8} ${Number(y) + 19}q0-14 8-14t8 14Z`, String(f)) + circ(Number(x), Number(y), Number(r), SKIN)).join('') + path('M833 387q0-12 9-12t9 12Z', '#d9483b') + circ(842, 372, 4.6, SKIN));
+  put(path('M908 330q34 4 30 44t-14 58q-12-30-8-60t-8-34Z', '#221c2c'));
+  put(person(930, 462, '#6b4a34', '#22202a'));
+}
+
+/** 小ホール: 大屋根が、あいたままのグランドピアノのふた。入口の両わきは、鳴る前の手 */
+function shoHall() {
+  shade(362, 462, 168);
+  put(path('M290 352L434 290 444 304 304 368Z', '#20242c') + line('M418 304v56', '#20242c', 5));
+  put(snowOn('M288 351L432 287q6 1 7 7L296 356Z'));
+  put(rect(282, 358, 160, 104, '#7f8f5e', 4) + rect(282, 358, 160, 14, '#20242c', 3));
+  shine(rect(330, 384, 64, 78, '#ffe3a0'));
+  put(path('M330 462v-30q-12-26-9-44t9 2 9 26 3 46Z', SKIN) + path('M394 462v-30q12-26 9-44t-9 2-9 26-3 46Z', SKIN));
+  put(circ(354, 432, 4.5, '#20242c') + path('M349 438h9l2 10h10v3h-9v11h-3v-8h-9Z', '#20242c') + path('M364 440l20-8v18h-20Z', '#20242c') + line('M368 449v13M381 449v13', '#20242c', 2.4));
+  put(words(362, 402, 'ホール', 12, '#20242c'));
 }
 
 /** 電器屋: テレビが壁いっぱい。屋根には、大きなアンテナ */
@@ -258,6 +281,12 @@ export function drawAsaichi() {
   cakeya();
   at('art:yuki-no-michi');
   yukigoya();
+  at('game:kagefumi');
+  akichi();
+  at('page:tools/shugo-shashin/');
+  shashinkan();
+  at('story:saisho-no-hakushu');
+  shoHall();
   at('page:bangumi/');
   denkiya();
   at('page:tools/calendar/');

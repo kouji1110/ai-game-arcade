@@ -131,8 +131,8 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
-    // Above 商店街: a street of a morning market. Four of its twelve pitches are still open
-    // (drawn as land in machi-asaichi.ts): x 362 low; TILE.w + 362 up, + 122 and + 600 low.
+    // Above 商店街: a street of a morning market. One of its twelve pitches is still open
+    // (drawn as land in machi-asaichi.ts): TILE.w + 600 low.
     id: 'asaichi', name: '朝市の通り', wide: true, places: [
       { ref: 'game:cake-wa-buji', spot: 'ケーキ屋', x: L, y: UP },
       { ref: 'art:yuki-no-michi', spot: '雪の観測小屋', x: R, y: UP },
@@ -141,6 +141,9 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'page:lives/tanpen/', spot: '町の本屋', x: TILE.w + R, y: UP, label: '1編だけ読むなら', kind: '読む' },
       { ref: 'page:nikki/', spot: '交換ノートの家', x: L, y: LOW, label: '交換日記', kind: '読む' },
       { ref: 'page:nanpun/', spot: '待合所', x: R, y: LOW, label: '何分ありますか', kind: '使う' },
+      { ref: 'game:kagefumi', spot: '空き地', x: TILE.w + M, y: UP },
+      { ref: 'page:tools/shugo-shashin/', spot: '写真館', x: TILE.w + L, y: LOW, label: '集合写真', kind: '使う' },
+      { ref: 'story:saisho-no-hakushu', spot: '小ホール', x: M, y: LOW },
       { ref: 'page:tools/hatsuhinode/', spot: '魚市場', x: TILE.w + M, y: LOW, label: '初日の出', kind: '使う' },
     ],
   },

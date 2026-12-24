@@ -1,0 +1,31 @@
+<!-- 最初の拍手: 鳴る前の両手が、舞台の幕。そのすきまの、いちばん下で、だれかがピアノを弾いている -->
+<style>body{background:#7f8f5e}svg{position:absolute;inset:0}</style>
+<svg width="600" height="900" viewBox="0 0 600 900">
+<defs>
+<filter id="g" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.02"/></filter>
+<g id="hand">
+<!-- そで -->
+<path d="M-20 900V742Q70 700 176 734L188 900Z" fill="#20242c"/>
+<path d="M-6 746Q80 704 172 738L176 706Q86 672 0 706Z" fill="#fff8e6"/>
+<!-- 手のひらの厚み（こちらに親指） -->
+<path d="M8 712C-14 600-26 520-8 420C2 330 30 214 66 118C76 86 116 84 122 116C126 146 118 210 122 262C132 236 150 238 156 262C164 330 170 390 176 450C184 540 184 630 168 710Q88 676 8 712Z" fill="#f4d9b0"/>
+<path d="M122 262C118 210 126 146 122 116C116 84 76 86 66 118C30 214 2 330-8 420C-14 456-16 486-15 520C10 420 52 330 84 280C96 262 112 254 122 262Z" fill="#e2b98a"/>
+<path d="M176 468C196 440 214 394 222 354C228 326 258 330 260 356C264 420 246 500 214 552C200 580 186 600 176 622Z" fill="#f4d9b0"/>
+<path d="M222 354C228 326 258 330 260 356Q261 376 258 392Q238 372 219 372Z" fill="#fff0d2"/>
+<path d="M176 474C194 446 212 398 222 356" stroke="#8a5a34" stroke-width="5" fill="none" stroke-linecap="round"/>
+<g stroke="#8a5a34" stroke-width="4.5" fill="none" stroke-linecap="round"><path d="M124 270C126 340 118 400 104 452M60 300Q78 296 92 304M36 398Q60 390 84 400M196 454Q210 460 224 454M20 660Q60 640 98 642"/></g>
+</g>
+</defs>
+<!-- すきまの光 -->
+<path d="M170 0H430L470 900H130Z" fill="#fff3cf"/>
+<path d="M170 0H430L470 900H130Z" fill="#f3d98f" opacity=".45"/>
+<!-- 舞台 -->
+<path d="M120 806H480V900H120Z" fill="#20242c"/>
+<!-- ピアノと、弾いている人 -->
+<g fill="#20242c"><path d="M286 744L388 690L394 700L302 752Z"/><path d="M282 750H398Q402 772 384 774H282Z"/><path d="M292 772h7v36h-7zM376 772h7v36h-7zM330 772h6v24h-6z"/><path d="M364 706l4 46h-5z"/>
+<circle cx="238" cy="722" r="13"/><path d="M226 736Q240 730 250 740L256 754 282 750 283 758 252 764 252 782 270 782 270 808 262 808 261 792 226 792Z"/><path d="M218 790h38v6h-38zM222 796h5v12h-5zM248 796h5v12h-5z"/></g>
+<use href="#hand" transform="translate(-52 0)"/>
+<use href="#hand" transform="translate(652 0) scale(-1 1)"/>
+<rect width="600" height="900" filter="url(#g)" opacity=".16"/>
+</svg>
+<p style="position:absolute;left:0;width:600px;top:44px;text-align:center;font:400 124px/1.02 'Zen Antique';color:#20242c;margin:0">最<br>初<br>の<br>拍<br>手</p>

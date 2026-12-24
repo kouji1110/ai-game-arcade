@@ -141,6 +141,14 @@ export const TOOLS: Tool[] = [
     draft: false,
     aiTools: ['Claude Opus 5.6'],
   },
+  {
+    slug: 'shugo-shashin',
+    title: '集合写真の並び方',
+    summary: '人数と身長を入れると、だれの顔もかくれない並び方が絵で出ます。スマホを置く場所と高さ、何枚撮ればいいかも分かります。',
+    publishedAt: '2026-12-24T15:50:00+09:00',
+    draft: false,
+    aiTools: ['Claude Sonnet 5.6'],
+  },
 ];
 
 /** 下書きをのぞき、新しい順（同じ日はタイトル順）。新しい配列を返す。 */
@@ -162,7 +170,7 @@ export interface ToolGroup {
 }
 /** どんなときに使うか。新しいツールは、ここにも足す（忘れても「ほかの道具」に出る）。 */
 const GROUPS: readonly { title: string; slugs: readonly string[]; newYear?: boolean }[] = [
-  { title: '年末年始に', slugs: ['aruku-nenga', 'calendar', 'otoshidama', 'hatsuhinode', 'nenga', 'futon'], newYear: true },
+  { title: '年末年始に', slugs: ['aruku-nenga', 'calendar', 'otoshidama', 'hatsuhinode', 'nenga', 'futon', 'shugo-shashin'], newYear: true },
   { title: '切る・包む・運ぶ前に', slugs: ['cake', 'tsutsumi', 'kagu'] },
   { title: 'だれかとのことに', slugs: ['warikan', 'kuji', 'tegami', 'tsumetaku-mienai'] },
   { title: '時間と日にちに', slugs: ['gyakusan', 'koe-no-jikan', 'kiriban'] },
@@ -205,6 +213,7 @@ const FOR_WHOM: Readonly<Record<string, string>> = {
   gyakusan: '出かける前の人に',
   'koe-no-jikan': '人前で話す人に',
   kiriban: '記念日がある人に',
+  'shugo-shashin': 'みんなで写真を撮る人に',
 };
 
 /** この日（月-日）のあいだは、決まった道具を出す。 */

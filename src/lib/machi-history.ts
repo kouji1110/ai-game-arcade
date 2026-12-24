@@ -45,6 +45,7 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:bangumi/': '「番組表」を公開',
   'page:nanpun/': 'いま、何分ありますか',
   'page:tools/calendar/': '予定が、もう書いてあるカレンダー',
+  'page:tools/shugo-shashin/': '集合写真の並び方',
   'page:tools/hatsuhinode/': '初日の出を、2回見る',
   'page:lives/tanpen/': '1編だけ読むなら',
 };
