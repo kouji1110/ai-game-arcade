@@ -30,7 +30,7 @@ export const DAILY_GAMES: readonly DailyGame[] = [
   { slug: 'kairanban', note: '全部の家を1回ずつ回る、道のパズル' },
   { slug: 'mannaka-no-ji', note: 'まんなかの1字を当てる、漢字のパズル' },
   { slug: 'oshiire', note: '荷物をすきまなくしまう、形のパズル' },
-  { slug: 'jubako-zume', note: '札を重箱にならべる、カードのパズル' },
+  { slug: 'jubako-zume', note: 'おせちを重箱にならべる、カードのパズル' },
   { slug: 'nagashi-somen', note: '流れを分けて注文どおりにする、数のパズル' },
   { slug: 'hinata-neko', note: 'ひなたに、ねこを1匹ずつ置くパズル' },
   { slug: 'kousui-kakuritsu', note: '空のしるしを読んで、あしたの雨を%で言う' },

@@ -248,7 +248,7 @@ function drawJubakoLead() {
     if (!jubakoLead.plate) jubakoLead.plate = placedN;
     if (placedN > jubakoLead.plate + 1) return jubakoLearn.done('plate');
     jubakoHand(HOLD.cx + HOLD.r * 0.35, HOLD.cy + HOLD.r * 0.1);
-    line('いらない札は、取り皿へ');
+    line('いらないカードは、取り皿へ');
   }
 }
 /** 取り皿を初めて使ったとき。 */

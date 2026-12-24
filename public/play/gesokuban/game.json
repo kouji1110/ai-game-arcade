@@ -4,7 +4,7 @@
   "tags": ["memory", "strategy", "brain-teaser", "touch"],
   "publishedAt": "2026-12-12T08:41:00+09:00",
   "aiTools": ["Claude Opus 5.5", "Claude Sonnet 5.5", "Claude Opus 5.6"],
-  "controls": "指・マウス：札のある箱（空き）を押すと、靴をしまう／札のない箱を押すと、上がった人に靴を返す\nキーボード：1〜9・0 その番号の箱（0 は10番）／矢印で選んで Enter・Space／Esc もどる\nその他：M 音のオン・オフ",
+  "controls": "指・マウス：番号の出ている箱（空き）を押すと、靴をしまう／番号のかくれた箱を押すと、上がった人に靴を返す\nキーボード：1〜9・0 その番号の箱（0 は10番）／矢印で選んで Enter・Space／Esc もどる\nその他：M 音のオン・オフ",
   "thumbnail": "thumbnail.jpg",
   "ogImage": "og.png",
   "aspectRatio": "4:3",

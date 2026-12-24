@@ -12,7 +12,7 @@ import LabPage from '../../components/LabPage.astro';
       <p class="lab-note" data-note></p>
     </div>
     <canvas class="hk-boxes" data-canvas role="img" aria-label="100の箱。いまの人が開けた箱と、その順番の線"></canvas>
-    <p class="lab-say" role="status" data-say>100人に、1番から100番までの番号があります。箱の中には、番号の札が1枚ずつ。</p>
+    <p class="lab-say" role="status" data-say>100人に、1番から100番までの番号があります。箱の中には、番号のカードが1枚ずつ。</p>
     <div class="lab-row"><button type="button" class="btn btn-hi" data-one>100人、順番にさがす</button><button type="button" class="btn" data-many>これを1000回</button></div>
     <h2 data-many-name hidden>1000回やった結果</h2>
     <canvas class="hk-hist" data-hist role="img" aria-label="見つけられた人数ごとの、回数のグラフ" hidden></canvas>
@@ -20,7 +20,7 @@ import LabPage from '../../components/LabPage.astro';
   </section>
 
   <Fragment slot="why">
-    <p>箱の中の番号をたどっていくと、かならず、どこかでぐるりと元の箱に戻ります。100の箱は、いくつかの「輪」に分かれているのです。自分の番号の箱から始めれば、自分の札は、その輪のいちばんさいごにあります。</p>
+    <p>箱の中の番号をたどっていくと、かならず、どこかでぐるりと元の箱に戻ります。100の箱は、いくつかの「輪」に分かれているのです。自分の番号の箱から始めれば、自分のカードは、その輪のいちばんさいごにあります。</p>
     <p>だから、いちばん長い輪が50箱までなら、100人全員が見つけます。51箱より長い輪があると、その輪の人は、全員そろって失敗します。長い輪ができない見こみが、およそ31%です。</p>
     <p>1人ずつの見こみは、どちらのやりかたでも、ちょうど半分。何も良くなっていません。変わったのは、当たりと外れの「ならびかた」です。外れるときは、大勢がいっしょに外れる。そのかわり、だれも外れない回が、ちゃんとできます。</p>
     <p>でたらめに開けると、100人とも当たる見こみは、コインを100回投げて全部おもてになるのと同じ。1兆回やっても、まず1回も起きません。</p>

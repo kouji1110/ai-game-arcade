@@ -90,7 +90,7 @@ function set(i, seed = seedNow()) {
 }
 function hud() {
   $('fuda').innerHTML = Array.from({ length: TICKETS }, (_, i) => `<i class="${i < w.tickets ? '' : 'gone'}">湯</i>`).join('');
-  $('fuda').setAttribute('aria-label', `湯札、あと${w.tickets}枚`);
+  $('fuda').setAttribute('aria-label', `入浴券、あと${w.tickets}枚`);
   $('rest').textContent = `あと${left(w)}人`;
 }
 /** 開店の前の、今夜の知らせ。何も起きない夜は、すぐ開ける。 */
@@ -134,7 +134,7 @@ function layout() {
     cab = { cw, ch, x: 8, y: vh - ch * rows - Math.max(8, Math.min(14, vh * 0.012)) };
     stage = { w: vw, h: cab.y - 12 };
   }
-  const small = !wide && vh < 660; // 背の低いスマホでは、湯札を上の段に入れて、人を大きく
+  const small = !wide && vh < 660; // 背の低いスマホでは、入浴券を上の段に入れて、人を大きく
   app.classList.toggle('small', small);
   const k = clamp(Math.min((stage.h - 34 - (small ? 64 : 98)) / 204, stage.w / 372), 0.5, wide ? 1.5 : 1.25);
   const floor = stage.h - (wide ? Math.max(34, (stage.h - 215 * k - 110) * 0.35) : 34);
@@ -207,7 +207,7 @@ function tap(i) {
   const r = press(w, w.boxes[i]);
   if (r === 'no') {
     looks[i].shake = 0.5;
-    if (w.arrival && w.boxes[i].who) hint = '札のある箱が、空いている箱';
+    if (w.arrival && w.boxes[i].who) hint = '番号の出ている箱が、空いている箱';
     return;
   }
   drain();
@@ -272,7 +272,7 @@ function paint() {
     if (hint) help = hint;
     else if (w.arrival?.eye) help = 'ほかの箱を押せば、まだ間に合う';
     else if (w.queue.length && w.done < 2) help = 'この人の靴を入れた箱は？';
-    else if (w.arrival && w.log.length < 2) help = '札のある箱を押すと、しまえます';
+    else if (w.arrival && w.log.length < 2) help = '番号の出ている箱を押すと、しまえます';
     if (w.log.length > 1) hint = '';
   }
   if (beat > 0 && w.log.length) help = `待ちきれずに、${NUMS[w.log.at(-1).box.n]}番へ入れた`;
@@ -519,9 +519,9 @@ function rules(then) {
   $('card').className = '';
   $('card').innerHTML = `<h2 id="cardTitle">遊び方</h2>
     <ol class="how">
-      <li>客が来たら、札のある箱を押して、靴をしまう。どの箱でもいい</li>
+      <li>客が来たら、番号の出ている箱を押して、靴をしまう。どの箱でもいい</li>
       <li>風呂から上がった人の、靴を入れた箱を押して返す</li>
-      <li>まちがえるか、待たせすぎると、湯札が1枚へる。5枚でおしまい</li>
+      <li>まちがえるか、待たせすぎると、入浴券が1枚へる。5枚でおしまい</li>
     </ol>
     <p class="note">20人をぜんぶ覚えるのは、むりです。服の色、帽子、持ちもの……何かを目印に、しまう場所を決めておくと、忘れても当てられます。</p>
     <button class="btn main" data-do="ok">${after ? 'はじめる' : 'とじる'}</button>`;

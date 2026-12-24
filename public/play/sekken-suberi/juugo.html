@@ -451,7 +451,7 @@
       const BUTTONS = [
         { id: 'undo', label: 'もどす', key: 'Z', x: 150, y: 552, w: 150, h: 40 },
         { id: 'reset', label: 'やりなおし', key: 'R', x: 325, y: 552, w: 150, h: 40 },
-        { id: 'menu', label: '札にもどる', key: 'Esc', x: 500, y: 552, w: 150, h: 40 },
+        { id: 'menu', label: '一覧にもどる', key: 'Esc', x: 500, y: 552, w: 150, h: 40 },
       ];
       const SOUND_BTN = { x: 742, y: 14, w: 44, h: 32 };
       /** Where the board and the buttons go; the window decides (see resize). */
@@ -1155,7 +1155,7 @@
         ctx.fillStyle = C.ink;
         ctx.textAlign = 'left';
         ctx.font = `bold 13px ${SANS}`;
-        ctx.fillText(`${cur + 1}番の札`, 28, 34);
+        ctx.fillText(`${cur + 1}番の問題`, 28, 34);
         ctx.font = `bold 24px ${SERIF}`;
         ctx.fillText(LEVELS[cur].name, 28, 63);
         ctx.textAlign = 'right';
@@ -1219,7 +1219,7 @@
           say(`${clearInfo.moves}手でクリア`, top + 168, 24);
           say((clearInfo.moves <= least ? '最短手数！' : `最短は ${least}手`) + (clearInfo.improved ? '　さいこう記録！' : ''), top + 198, 18);
           say(clearInfo.remark || '', top + 228, 17, '#6a6459', SANS, false);
-          tallButton(cur + 1 < LEVELS.length ? '次の札へ' : 'つぎへ', top + 282);
+          tallButton(cur + 1 < LEVELS.length ? '次の問題へ' : 'つぎへ', top + 282);
           ctx.globalAlpha = 1;
           return;
         }
@@ -1240,7 +1240,7 @@
         ctx.fillText(clearInfo.remark || '', 400, y + 172);
         ctx.font = `bold 17px ${SANS}`;
         ctx.fillStyle = C.red;
-        ctx.fillText(cur + 1 < LEVELS.length ? 'タップ / スペースで次の札へ' : 'タップ / スペースで…', 400, y + 196);
+        ctx.fillText(cur + 1 < LEVELS.length ? 'タップ / スペースで次の問題へ' : 'タップ / スペースで…', 400, y + 196);
         ctx.fillStyle = '#7d776a';
         ctx.font = `13px ${SANS}`;
         ctx.fillText('R でもう一度', 400, y + 218);
@@ -1256,8 +1256,8 @@
           say('ぜんぶの石けんを石けん置きへ。', y + 126, 19);
           say(`あつめた星 ${totalStars()} / ${LEVELS.length * 3}`, y + 162, 20);
           stars(W / 2, y + 200, Math.round((totalStars() / (LEVELS.length * 3)) * 3), 38);
-          say(totalStars() < LEVELS.length * 3 ? '星が足りない札は、最短をねらおう' : 'すべて最短。おみごと。', y + 252, 17, '#6a6459');
-          tallButton('札にもどる', y + 304);
+          say(totalStars() < LEVELS.length * 3 ? '星が足りない問題は、最短をねらおう' : 'すべて最短。おみごと。', y + 252, 17, '#6a6459');
+          tallButton('一覧にもどる', y + 304);
           return;
         }
         card(170, 150, 460, 300);
@@ -1271,10 +1271,10 @@
         stars(400, 350, Math.round((totalStars() / (LEVELS.length * 3)) * 3), 34);
         ctx.font = `15px ${SANS}`;
         ctx.fillStyle = '#7d776a';
-        ctx.fillText(totalStars() < LEVELS.length * 3 ? '星が足りない札は、最短手数をねらってみよう' : 'すべて最短。おみごと。', 400, 400);
+        ctx.fillText(totalStars() < LEVELS.length * 3 ? '星が足りない問題は、最短手数をねらってみよう' : 'すべて最短。おみごと。', 400, 400);
         ctx.fillStyle = C.red;
         ctx.font = `bold 17px ${SANS}`;
-        ctx.fillText('タップ / スペースで札にもどる', 400, 428);
+        ctx.fillText('タップ / スペースで一覧にもどる', 400, 428);
         for (let i = 0; i < 8; i++) {
           const x = ((i * 113 + time * 40) % (W + 60)) - 30;
           drawBubble(x, 520 - ((time * 30 + i * 47) % 80), 6 + (i % 3) * 4, 0.8);

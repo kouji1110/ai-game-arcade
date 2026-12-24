@@ -179,7 +179,7 @@ const first = byId.get(parade.leads[0].id)!;
         if (carded) {
           cardTitle.textContent = m.phase === 'title' ? `${parade.walkers.length}人の一生` : 'つづく';
           const led = names.get(parade.leads[0].id);
-          cardLine.textContent = (m.phase === 'title' ? `${led?.short}について歩きます。黄色い札が目じるし` : cardLine.dataset.close) ?? '';
+          cardLine.textContent = (m.phase === 'title' ? `${led?.short}について歩きます。黄色い名札が目じるし` : cardLine.dataset.close) ?? '';
         }
       },
       onChange: (playing, t) => {

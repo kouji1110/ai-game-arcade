@@ -41,7 +41,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:kousui-kakuritsu', min: 5, feel: 'think', say: { hitori: '「50%」は0点です。空を見て、どこまで言い切りますか。', futari: '雨か晴れかで意見が割れたら、あいだの数字にします。', minna: '全員が数字を言ってから、まん中の人の数字にします。' } },
   { ref: 'game:kotei-yukigassen', min: 4, feel: 'action', say: { hitori: 'はずれた雪は、相手の壁に。相手が立つのを待って投げます。', futari: '1試合ずつ交代。見ている人は「いま立った！」と教える係です。' } },
   { ref: 'game:sekken-suberi', min: 4, feel: 'action', laugh: true, say: { hitori: '石けん1個で、銭湯の全員をすべらせます。', futari: '1回ずつ交代で。何人すべるか、先に言ってから。', minna: '交代で1回ずつ。いちばん多くすべらせた人の勝ち。' } },
-  { ref: 'game:jubako-zume', min: 5, feel: 'think', say: { hitori: 'おせちの札を、縦と横の役がそろうようにつめます。' } },
+  { ref: 'game:jubako-zume', min: 5, feel: 'think', say: { hitori: 'おせちのカードを、縦と横の役がそろうようにつめます。' } },
   { ref: 'game:yofuke-oden', min: 10, feel: 'think', say: { hitori: '出した具で、常連の思い出す話が変わります。1晩で6つまで。' } },
   { ref: 'game:kaiyaku', min: 10, feel: 'think', laugh: true, say: { hitori: '解約ボタンをさがすゲーム。980円を取りもどします。', futari: '1人が押して、1人が横から止めます。', minna: '大きい画面で。「そこじゃない」と言う係が多いほど楽しめます。' } },
   { ref: 'game:ichiman-nen', min: 6, feel: 'watch', say: { hitori: '1ぴきかいて島に放し、1万年ながめます。', futari: '1人1本ずつ線をかいて、その子の1万年後を見ます。', kodomo: 'かくのは子ども。何に進化するかは、だれも知りません。', minna: 'みんなで1本ずつ線を足した子を、島に放します。' } },

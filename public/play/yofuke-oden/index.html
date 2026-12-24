@@ -63,13 +63,13 @@
         <div class="rules-card">
           <h2 id="rulesTitle">遊び方</h2>
           <ol>
-            <li>具の札をおして、鍋のあいている所へ</li>
+            <li>具のカードをおして、鍋のあいている所へ</li>
             <li>「30分すすめる」で煮える。煮えた具をおすと、お客の皿へ</li>
             <li>赤い丸が「いちばん」。このときに出すと、代金が倍</li>
             <li>「おまかせ」の常連には、好きな具を2つ。「いちばん」なら、話を最後まで聞ける</li>
           </ol>
           <p>待たせすぎると、ちょうちんが1つ消える。3つで店じまい。</p>
-          <p>札は5枚まで。2回おすと鍋へ、長おしで捨てる。「30分すすめる」をおしつづけると、何か起きるまで進む。</p>
+          <p>カードは5枚まで。2回おすと鍋へ、長おしで捨てる。「30分すすめる」をおしつづけると、何か起きるまで進む。</p>
           <button class="rules-go" id="rulesGo">とじる</button>
         </div>
       </div>
@@ -699,7 +699,7 @@
             sfx.arrive();
             announceRegular(e.seat);
           } else if (e.t === 'draw' && e.lost) {
-            floatText('札が' + e.lost + '枚あふれた（持てるのは' + HAND_MAX + '枚まで）', 300, SC.guide, C.snow, 22, 1.6, 0, 'lost');
+            floatText('カードが' + e.lost + '枚あふれた（持てるのは' + HAND_MAX + '枚まで）', 300, SC.guide, C.snow, 22, 1.6, 0, 'lost');
           }
         }
         first.turned(S, ev);

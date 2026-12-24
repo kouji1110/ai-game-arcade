@@ -41,8 +41,8 @@ function firstNight(o) {
     if (cells.length) return wait('30分すすめると、煮える');
     if (sel >= 0) return { msg: key ? 'Enter で、鍋に入れる' : '鍋の、あいている所へ', cell: [4, 1, 7, 3, 5, 0, 2, 6, 8].find((i) => !S.pot[i]) };
     const card = S.hand.findIndex((k) => seatOf(k) >= 0);
-    if (card >= 0) return { msg: '注文は「' + ING[S.hand[card]].name + '」。' + (key ? o.slot(card) + ' のキーで、えらぶ' : '札をおす'), card, slip: seatOf(S.hand[card]) };
-    return wait('30分すすめて、札を待つ');
+    if (card >= 0) return { msg: '注文は「' + ING[S.hand[card]].name + '」。' + (key ? o.slot(card) + ' のキーで、えらぶ' : '具をおす'), card, slip: seatOf(S.hand[card]) };
+    return wait('30分すすめて、次の具を待つ');
   }
   /** 1品めのあと: 先に煮ておける、と気づくまで */
   function ahead(S) {

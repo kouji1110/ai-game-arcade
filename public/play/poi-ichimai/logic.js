@@ -616,7 +616,7 @@ export function seenBy(g) {
 export function tip(g) {
   const { got, scoops, lost } = g;
   const n = got.length;
-  if (lost >= 3 && lost >= n * 0.5) return '「やぶれる」の札が出ているときは、まだすくわない。';
+  if (lost >= 3 && lost >= n * 0.5) return '「やぶれる」の文字が出ているときは、まだすくわない。';
   if (n && got.filter((q) => q.share < 0.86).length < 2) return 'しっぽをわくにかけると、紙をあまり使いません。';
   if (n && !scoops.some((s) => s.n > 1)) return '2匹いっしょにのるまで待つと、にじむ前に使えます。';
   if (n && got[n - 1].t / n > 7) return '水はにじんで広がります。早いほど、紙が残ります。';

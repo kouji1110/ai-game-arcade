@@ -329,7 +329,7 @@ function goods() {
   from = app.dataset.screen;
   app.dataset.screen = 'goods';
   const n = WANTED.filter((w) => save.goods[w] === 2).length;
-  $('goodsNote').textContent = `${WANTED.length}品のうち ${sold()}品を売った。朱の札は、いちばん短い手で売った品（${n}品）`;
+  $('goodsNote').textContent = `${WANTED.length}品のうち ${sold()}品を売った。朱色の品は、いちばん短い手で売った品（${n}品）`;
   $('goodsList').innerHTML = WANTED.map((w) => {
     const at = save.goods[w];
     return `<li class="${at === 2 ? 'best' : at ? 'sold' : ''}"${at ? '' : ' aria-label="まだ売っていない品"'}>${art(w)}<b>${at ? w : ''}</b></li>`;

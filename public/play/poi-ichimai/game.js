@@ -889,7 +889,7 @@ function help() {
   $('card').innerHTML = `<h2 id="cardTitle">遊び方</h2><ul>
     <li><canvas width="148" height="148"></canvas>紙を金魚の下へ動かして、はなすと、すくう</li>
     <li><canvas width="148" height="148"></canvas>金魚の形に、紙がぬれて、あとがつく。水は、じわじわ広がる</li>
-    <li><canvas width="148" height="148"></canvas>「やぶれる」の札は、弱い所に金魚がいるしるし。まだ、すくわない</li>
+    <li><canvas width="148" height="148"></canvas>「やぶれる」の文字は、弱い所に金魚がいるしるし。まだ、すくわない</li>
     <li><canvas width="148" height="148"></canvas>しっぽは、わくにかけてもいい。紙がへらない</li></ul>
     <p class="keys">のせる所がなくなったら、おしまい。キーは、矢印で動かす、Spaceですくう、Mで音。</p>${old}
     <button class="btn main" data-do="ok">とじる</button>`;

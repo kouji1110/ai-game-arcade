@@ -641,7 +641,7 @@ function showAi(on) {
   jubakoTell(on ? `AIの重箱、${ai.total}点。` : `あなたの重箱、${final.total}点。`);
 }
 function dailyBody() {
-  return `重箱づめ ${dayInfo.m}/${dayInfo.day} 今日の重箱 ${final.total}点「${RANKS[final.rank].name}」\n同じ札でAIは${final.ai.total}点` + (currentStreak() >= 2 ? `\n${currentStreak()}日続けています` : '');
+  return `重箱づめ ${dayInfo.m}/${dayInfo.day} 今日の重箱 ${final.total}点「${RANKS[final.rank].name}」\n同じカードでAIは${final.ai.total}点` + (currentStreak() >= 2 ? `\n${currentStreak()}日続けています` : '');
 }
 // ---------- input ----------
 function toLogical(e) {
@@ -949,7 +949,7 @@ function neraiSay() {
 function drawHeader() {
   if (state === 'over' && board === final.ai.board) {
     kai(`AIの重箱 ${final.ai.total}点`, tall ? 14 : 28, tall ? 32 : 62, tall ? 24 : 44, C.hi, 'left');
-    txt('先の札は知らずに、同じ順で詰めた', tall ? 14 : 30, tall ? 56 : 98, tall ? 15 : 20, C.sub, 'left', 'bold');
+    txt('先のカードは知らずに、同じ順で詰めた', tall ? 14 : 30, tall ? 56 : 98, tall ? 15 : 20, C.sub, 'left', 'bold');
     return;
   }
   if (tall) {
@@ -1224,8 +1224,8 @@ let titleAt = -1000; // 出た直後の押し間違い（前の画面のボタ�
 function renderTitle() {
   const dd = dailyBest(jstToday().ymd);
   const st = currentStreak();
-  $('dailySub').textContent = dd ? `今日 ${dd}点` : 'みんな同じ札の順';
-  $('freeSub').textContent = best ? `さいこう ${best}点` : oldBest ? `前の点のつけ方で ${oldBest}点` : '毎回ちがう札の順';
+  $('dailySub').textContent = dd ? `今日 ${dd}点` : 'みんな同じカードの順';
+  $('freeSub').textContent = best ? `さいこう ${best}点` : oldBest ? `前の点のつけ方で ${oldBest}点` : '毎回ちがうカードの順';
   $('titleSound').setAttribute('aria-pressed', String(sound));
   $('titleSound').textContent = sound ? '音 入' : '音 切';
   $('streakLine').hidden = st < 2;
@@ -1266,7 +1266,7 @@ function drawResult() {
   const st = mode === 'daily' ? currentStreak() : 0;
   const d = final.total - final.ai.total;
   const lines = [
-    `同じ札で、AIは${final.ai.total}点。${d > 0 ? 'あなたの勝ち！' : d ? `あと${-d}点` : '引き分け'}`,
+    `同じカードで、AIは${final.ai.total}点。${d > 0 ? 'あなたの勝ち！' : d ? `あと${-d}点` : '引き分け'}`,
     [`さいこう ${best}点${final.newBest ? '（新記録）' : ''}`, st >= 2 && `${st}日続けています`].filter(Boolean).join('・'),
   ];
   const gap = tall ? 23 : 28;
