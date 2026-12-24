@@ -46,7 +46,7 @@ export async function catalogOf(base: string): Promise<CatalogItem[]> {
     ...publishedArtworks(await getCollection('artworks')).map((a) => ({
       id: `a:${a.id}`, kind: 'ギャラリー', title: a.data.title, href: artworkPath(base, a.id), at: a.data.publishedAt,
     })),
-    ...TRICKS.map((t) => ({ id: `d:${t.slug}`, kind: 'だまし絵', title: t.title, href: damashiePath(base, t.slug), at: new Date(DAMASHIE_AT) })),
+    ...TRICKS.map((t) => ({ id: `d:${t.slug}`, kind: 'だまし絵', title: t.title, href: damashiePath(base, t.slug), at: new Date(t.publishedAt ?? DAMASHIE_AT) })),
     ...KNOTS.map((i) => ({ id: `z:${i.slug}`, kind: 'マニアック図鑑', title: i.yomi, href: knotPath(base, i.slug), at: new Date(KNOTS_PUBLISHED) })),
     ...MICRO.map((i) => ({ id: `z:${i.slug}`, kind: 'マニアック図鑑', title: i.yomi, href: microPath(base, i.slug), at: new Date(MICRO_PUBLISHED) })),
     ...SEA.map((i) => ({ id: `z:${i.slug}`, kind: 'マニアック図鑑', title: i.yomi, href: seaPath(base, i.slug), at: new Date(SEA_PUBLISHED) })),

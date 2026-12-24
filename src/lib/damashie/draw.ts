@@ -1,4 +1,5 @@
 import { ROUND, holeSpans, lead, pickLead, voices, whistleHz } from './oto.ts';
+import { dots } from './walk.ts';
 
 /** The flat tricks, drawn on a 1000 × 750 sheet. `k` is the knob (0 fools, 1 tells), `t` seconds. */
 export const SHEET = { w: 1000, h: 750 };
@@ -276,6 +277,17 @@ const kieru: Draw = (c, k, t) => {
   c.fillRect(497, 359, 6, 32);
 };
 
+/** 13 dots and nothing else: no line, no outline (walk.ts). */
+const ten: Draw = (c, k, t) => {
+  fill(c, '#0f1014');
+  c.fillStyle = '#f4f5f7';
+  for (const [x, y] of dots(k, t)) {
+    c.beginPath();
+    c.arc(x, y, 13, 0, 7);
+    c.fill();
+  }
+};
+
 /** Fine lines of one word over the blur of another. Worked out once, without canvas filters (Safari has none). */
 let hybrid: HTMLCanvasElement | null = null;
 function makeHybrid(): HTMLCanvasElement {
@@ -535,4 +547,4 @@ const kuchibue: Draw = (c, k, t) => {
   c.arc(x + 11, y - 16, 5.5, 0, 7);
   c.fill();
 };
-export const DRAW: Record<string, Draw> = { tama, kage, ashi, mawaru, kabe, uzu, ugoku, kieru, tooku, rouka, agari, kuchibue };
+export const DRAW: Record<string, Draw> = { tama, kage, ashi, mawaru, kabe, uzu, ugoku, kieru, tooku, rouka, ten, agari, kuchibue };

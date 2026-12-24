@@ -4,6 +4,7 @@ import { BALL, DARK, DRAW } from '../src/lib/damashie/draw';
 import { TRICKS, damashiePath, trickOf } from '../src/lib/damashie/list';
 import { HOLES, LOUD, OCTAVE, ROUND, holeAt, lead, pickLead, voices, whistle } from '../src/lib/damashie/oto';
 import { SOLIDS } from '../src/lib/damashie/solid';
+import { STRIDE } from '../src/lib/damashie/walk';
 
 /** A canvas that only remembers which colours it was asked to fill, and where. */
 function paper() {
@@ -51,6 +52,41 @@ describe('だまし絵', () => {
     }
     expect(at['#ffe500']!.length).toBeGreaterThan(50);
     expect(at['#ffe500']).toEqual(at['#10107a']);
+  });
+  it('draws 13 dots and nothing else, each moving the same way wherever the knob stands', () => {
+    const FRAMES = 44;
+    const drawn = (k: number) =>
+      Array.from({ length: FRAMES }, (_, f) => {
+        const arcs: [number, number, number][] = [];
+        const used = new Set<string>();
+        const c = new Proxy({} as Record<string, unknown>, {
+          get: (o, key: string) => (key in o ? o[key] : (...a: number[]) => (used.add(key), key === 'arc' && arcs.push([a[0]!, a[1]!, a[2]!]))),
+          set: (o, key: string, v) => ((o[key] = v), true),
+        });
+        DRAW.ten!(c as unknown as CanvasRenderingContext2D, k, (f / FRAMES) * STRIDE);
+        // The dark sheet, then only filled circles: no line, no outline.
+        expect([...used].toSorted()).toEqual(['arc', 'beginPath', 'fill', 'fillRect']);
+        expect(arcs).toHaveLength(13);
+        expect(new Set(arcs.map((a) => a[2])).size).toBe(1);
+        for (const [x, y, r] of arcs) expect(x > r && x < 1000 - r && y > r && y < 750 - r, `${x} ${y}`).toBe(true);
+        return arcs;
+      });
+    /** Each dot's movement about its own middle. */
+    const moves = (frames: ReturnType<typeof drawn>) =>
+      frames[0]!.map((_, d) => {
+        const mid = [0, 1].map((q) => frames.reduce((s, f) => s + f[d]![q]!, 0) / FRAMES);
+        return frames.map((f) => [f[d]![0] - mid[0]!, f[d]![1] - mid[1]!]);
+      });
+    const [person, half, apart] = [drawn(0), drawn(0.5), drawn(1)];
+    const first = moves(person).flat(2);
+    for (const other of [half, apart]) {
+      moves(other).flat(2).forEach((v, i) => expect(v).toBeCloseTo(first[i]!, 8));
+      expect(other[0]).not.toEqual(person[0]);
+    }
+    // They really move, and the knob really takes them apart.
+    for (const dot of moves(person)) expect(Math.max(...dot.flat().map(Math.abs))).toBeGreaterThan(3);
+    const wide = (f: [number, number, number][]) => Math.max(...f.map((a) => a[0])) - Math.min(...f.map((a) => a[0]));
+    expect(wide(apart[0]!)).toBeGreaterThan(wide(person[0]!) * 2);
   });
   it('climbs for ever and is, after one octave, the sound it was', () => {
     const set = (t: number) => voices(t).map((v) => `${v.hz.toFixed(2)} ${v.loud.toFixed(5)}`).toSorted();

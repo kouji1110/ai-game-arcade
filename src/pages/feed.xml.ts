@@ -78,7 +78,7 @@ export const GET: APIRoute = async ({ site }) => {
   zukan.push({ title: 'マニアック図鑑「深海」', link: abs(seaPath(base)), description: SEA.map((i) => i.yomi).join('、'), date: new Date(SEA_PUBLISHED), category: 'マニアック図鑑' });
   zukan.push({ title: 'マニアック図鑑「結び目」', link: abs(knotPath(base)), description: KNOTS.map((i) => i.yomi).join('、'), date: new Date(KNOTS_PUBLISHED), category: 'マニアック図鑑' });
   zukan.push({ title: 'マニアック図鑑「ミクロ」', link: abs(microPath(base)), description: MICRO.map((i) => i.yomi).join('、'), date: new Date(MICRO_PUBLISHED), category: 'マニアック図鑑' });
-  zukan.push({ title: 'だまし絵 12点', link: abs(damashiePath(base)), description: TRICKS.map((t) => t.title).join('、'), date: new Date(DAMASHIE_AT), category: 'ギャラリー' });
+  zukan.push({ title: `だまし絵 ${TRICKS.length}点`, link: abs(damashiePath(base)), description: TRICKS.map((t) => t.title).join('、'), date: new Date(Math.max(...TRICKS.map((t) => Date.parse(t.publishedAt ?? DAMASHIE_AT)))), category: 'ギャラリー' });
   const lab: FeedItem[] = EXPERIMENTS.map((e) => ({
     title: `実験室「${e.title}」`,
     link: abs(labPath(base, e.slug)),
