@@ -2819,5 +2819,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 289,
+    "due": 305,
+    "text": "第305回までに、ラジオに、声で話す局をもう1つ増やす",
+    "forecast": 45,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]
