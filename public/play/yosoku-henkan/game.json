@@ -5,7 +5,7 @@
   "tags": ["word", "reading", "puzzle", "screen-reader", "touch"],
   "publishedAt": "2026-12-12T16:02:00+09:00",
   "aiTools": ["Claude Opus 5.5"],
-  "controls": "指・マウス：下の候補を押して言葉をつなぐ。「›」でほかの候補、「⌫」で1つ消す、「送信」で送る\nキーボード：1・2・3 で候補を選ぶ、→ でほかの候補、Backspace で1つ消す、Enter で送る\nその他：M で音の入り切り",
+  "controls": "指・マウス：下の候補を押して言葉をつなぐ。「あと6」でほかの候補、「⌫」で1つ消す、「送信」で送る\nキーボード：1〜9 で候補を選ぶ、→ でほかの候補、Backspace で1つ消す、Enter で送る\nその他：M で音の入り切り",
   "thumbnail": "thumbnail.jpg",
   "ogImage": "og.png",
   "aspectRatio": "9:16",

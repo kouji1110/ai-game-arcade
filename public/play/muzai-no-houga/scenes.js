@@ -2,7 +2,7 @@
 // 影では、ちがいの出るもの（ラベル、顔、外にいた犬やねこ）を描かない。だから影だけでは、どちらか分からない。
 export const W = 320;
 export const H = 240;
-const SHADE = '#3a2c36';
+const SHADE = '#14100e';
 const SKIN = '#f3c7a0';
 const SKIN2 = '#e0a67c';
 const INK = '#1d1822';
