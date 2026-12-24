@@ -119,6 +119,11 @@ function speak(text) {
 }
 const mark = (w) => $('cross').querySelectorAll('button').forEach((b) => b.classList.toggle('now', b.dataset.w === w));
 
+/** 言葉は、十字のボタンの左上のあいた所に。「上」の上に置くと、押せなく見える */
+function corner() {
+  const [up, left] = ['up', 'left'].map((w) => $('cross').querySelector(`[data-w="${w}"]`).getBoundingClientRect());
+  return { x: left.left + left.width / 2 - 8, y: up.top + up.height / 2 };
+}
 function call(word) {
   if (!g || g.over || !$('sheet').hidden) return;
   sfx.say(word);
@@ -127,7 +132,7 @@ function call(word) {
   if (hint === 0 && word !== 'soko') {
     hint = 1;
     FirstHand.hide();
-    setTimeout(() => hint === 1 && g && !g.over && FirstHand.show({ at: () => $('cross').querySelector('[data-w="soko"]'), text: '目の場所に来たら', side: 'up' }), 900);
+    setTimeout(() => hint === 1 && g && !g.over && FirstHand.show({ at: () => $('cross').querySelector('[data-w="soko"]'), text: '目の所で', side: 'up', label: corner }), 900);
   } else if (word === 'soko' && hint < 2) {
     hint = 2;
     save.told = true;

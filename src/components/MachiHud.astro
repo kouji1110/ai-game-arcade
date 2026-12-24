@@ -32,6 +32,7 @@ const others = FIND.rooms.filter((r) => r.path !== 'machi/');
       <button type="button" data-hud-close aria-label="家さがしをやめる">×</button>
     </div>
   </form>
+  <div class="hud-lost" id="hud-lost" data-hud-panel="lost" role="group" aria-label="持っている落とし物" hidden></div>
   <div class="hud-bar">
     <button type="button" data-hud-open="go" aria-expanded="false" aria-controls="hud-go">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.500s7-6.6 7-11.700a7 7 0 1 0-14 0c0 5.1 7 11.7 7 11.700Z" /><circle cx="12" cy="9.8" r="2.3" /></svg>行き先
@@ -44,6 +45,7 @@ const others = FIND.rooms.filter((r) => r.path !== 'machi/');
     <button type="button" data-hud-open="find" aria-expanded="false" aria-controls="hud-find">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>家さがし
     </button>
+    <button type="button" class="hud-hand" data-hud-open="lost" aria-expanded="false" aria-controls="hud-lost" aria-label="持っている落とし物を見る" hidden></button>
   </div>
 </div>
 <button type="button" class="peek" data-peek="kame" hidden><i aria-hidden="true"></i><svg viewBox="0 0 64 44" aria-hidden="true"><use class="kame-head" href="#kame-head" /><use href="#kame-shell" /></svg></button>

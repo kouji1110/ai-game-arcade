@@ -202,3 +202,10 @@ export function machiPath(base: string, id?: string): string {
 export function bangumiPath(base: string, ymd?: string): string {
   return joinBase(base, `bangumi/${ymd ? `?d=${ymd}` : ''}`);
 }
+
+const WAYS: Record<string, (base: string, slug: string) => string> = { game: gamePath, art: artworkPath, story: storyPath, uso: usoPath, page: joinBase };
+/** The page of a place in the town, from its `ref` in machi.ts (`game:slug`, `page:address` …). */
+export function placePath(base: string, ref: string): string {
+  const cut = ref.indexOf(':');
+  return WAYS[ref.slice(0, cut)]!(base, ref.slice(cut + 1));
+}

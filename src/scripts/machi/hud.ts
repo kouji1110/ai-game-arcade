@@ -1,7 +1,8 @@
 /** The bar at the foot of 町の地図 (MachiHud.astro) and the two marks at the edge of the window. */
 import { findNames, type MachiName } from '../../lib/machi-search';
+import { OTOSHI_KEY } from '../../lib/storage-keys';
 
-type Panel = 'go' | 'kinds' | 'find';
+type Panel = 'go' | 'kinds' | 'find' | 'lost';
 export interface Hud {
   /** The tortoise has a new place: his button, his district, what the mark says. */
   kame(el: HTMLElement, district: string, words: string, asleep: boolean): void;
@@ -28,6 +29,7 @@ export function openHud(root: HTMLElement, { signal, calm }: { signal: AbortSign
     open = which;
     panels.go.hidden = which !== 'go';
     panels.find.hidden = which !== 'find';
+    panels.lost.hidden = which !== 'lost';
     panels.kinds.classList.toggle('is-open', which === 'kinds');
     for (const b of openers) b.setAttribute('aria-expanded', String(b.dataset.hudOpen === which));
   };
@@ -51,6 +53,25 @@ export function openHud(root: HTMLElement, { signal, calm }: { signal: AbortSign
   }, { signal });
   document.addEventListener('click', (e) => { if (open && !hud.contains(e.target as Node)) show(null); }, { signal });
   hud.querySelector('[data-hud-close]')!.addEventListener('click', () => show(null), { signal });
+
+  /* ---------- the 落とし物 somebody carries ---------- */
+  const hold = () => {
+    let pocket: string | null = null;
+    try {
+      pocket = localStorage.getItem(OTOSHI_KEY);
+    } catch {
+      /* storage unavailable */
+    }
+    const button = openers.find((b) => b.dataset.hudOpen === 'lost')!;
+    button.hidden = !pocket?.includes('"have"');
+    if (button.hidden) {
+      if (open === 'lost') show(null);
+      return;
+    }
+    void import('../otoshimono').then(({ inHand }) => signal.aborted || inHand(button, panels.lost));
+  };
+  hold();
+  root.ownerDocument.addEventListener('otoshimono', hold, { signal });
 
   /* ---------- 行き先 ---------- */
   const cells = [...panels.go.querySelectorAll<HTMLAnchorElement>('[data-hud-to]')];

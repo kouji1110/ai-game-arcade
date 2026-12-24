@@ -296,6 +296,11 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - Before drawing a building call `at('game:<slug>')`, after it `at()`: 「町ができるまで」 (`/machi/dekiru-made/`, `src/lib/machi-history.ts`) raises each building in the run whose devlog entry first names the work, so write new works' titles in the devlog as they are.
 - The tortoise 部長 is somewhere else every hour (`tortoiseAt`) and only moves while nobody looks. Why he is at the bridge on Tuesdays and Thursdays is the answer of a うそさがし: never say it there. `/machi/?at=2026-12-24T17:10` shows another moment (Japan time).
 
+## 落とし物 (the end of every page)
+
+- One thing a day lies before the houses of `TownEdge.astro`; whoever picks it up looks at both sides, finds the house (= the page of a work) it belongs to and hands it over there; thanks come the next morning in 「おかえりなさい」. Words and rules in `src/lib/otoshimono.ts`, pictures in `otoshimono-draw.ts`, the screen in `src/scripts/otoshimono.ts` (its CSS travels with it as `?inline`, so a page where nobody reaches the end sends none of it). It has no page of its own and no list: do not make one.
+- A new thing goes at the end of `LOST` (saved by id): two sides, the deciding clue on the back, no word of the work's title or spot on it, nothing the work hides. Houses that come close get their own answer in `near`. The 15 there are last one visitor 15 days, so add some before 7 January.
+
 ## 観覧車に乗る (`/machi/kanransha/`)
 
 - One turn of the wheel of 海べの遊園地, two and a half minutes. `src/lib/kanransha.ts` turns a point of the map into a point of the window at any height and holds what the loudspeaker says (`SIGHTS`, by how far one can see; ≤44 letters, never a hint or an ending); `kanransha-sheet.ts` puts every building of the map on one sheet at build time, so a new house stands in the window by itself (one wider than 280 needs a line in `WIDE`). Houses the visitor has not been to are pointed out first. A sled is seen on the evening of 24 December only: no page says so. `?at=2026-12-24T20:30&t=64` shows a moment of a ride.

@@ -59,9 +59,10 @@ describe('styles of the pages', () => {
     expect(pages.map((p) => [p, text(ownSheet(p)).length] as const).filter(([, size]) => size > 42_000)).toEqual([]);
   });
 
+  // `?inline` is text, not a sheet: a script puts it into its own box, after everything else.
   it('brings styles in by @import only, so that their order is the one written down', () => {
     for (const [file, text] of source) {
-      expect([...text.matchAll(/^import .*\.css.*$/gm)].map((m) => m[0]).filter((l) => !l.includes('global.css?url')), file).toEqual([]);
+      expect([...text.matchAll(/^import .*\.css(?!\?inline).*$/gm)].map((m) => m[0]).filter((l) => !l.includes('global.css?url')), file).toEqual([]);
     }
   });
 

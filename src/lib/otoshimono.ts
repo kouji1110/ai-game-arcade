@@ -1,0 +1,243 @@
+/**
+ * 落とし物: once a day something lies before the houses at the end of every page (TownEdge.astro). Whoever picks it up
+ * looks at both its sides, works out which house of the town it belongs to, goes to the page of that work, and hands it
+ * over at the end of it. A wrong house knows a little about where it belongs. The next morning a line of thanks is on the
+ * home page (rusu.ts). Everything stays in this browser.
+ *
+ * Nothing here may tell what a work hides: a thing says only what can be read on the work's own card.
+ * The numbers people have saved are the ids: add new things at the end, never take one out.
+ */
+import type { PlaceKind } from './machi';
+import type { Row } from './rusu';
+
+export { OTOSHI_KEY } from './storage-keys';
+
+export interface Lost {
+  id: string;
+  /** What it is, as somebody would say who finds it. */
+  name: string;
+  /** What one sees on this side and on the other. */
+  front: string;
+  back: string;
+  /** The house it belongs to (a `ref` of machi.ts). */
+  owner: string;
+  /** What is said at the door, and the letter of the next morning. */
+  thanks: string;
+  letter: string;
+  /** Houses that come close have an answer of their own. */
+  near?: Readonly<Record<string, string>>;
+}
+
+export const LOST: readonly Lost[] = [
+  {
+    id: 'kutsushita', name: '大きな赤いくつ下', owner: 'game:santa-no-shitami',
+    front: '片方だけ。だれかがはいた跡は、ありません。',
+    back: 'クレヨンの字で「ここに入れてね」。',
+    thanks: '「それ、まくらもとに置くやつ！　床のブロック、ふまないように入ってきてね」',
+    letter: 'くつ下は、まくらもとにもどりました。床は、まだ散らかっています。',
+  },
+  {
+    id: 'teruteru', name: 'てるてるぼうず', owner: 'game:kousui-kakuritsu',
+    front: '首のひもが切れて、ぬれています。',
+    back: '背中に、えんぴつで「あした 70%」。',
+    thanks: '「よかった。これがないと、毎晩の放送で言いきる勇気が出なくてね」',
+    letter: 'てるてるぼうずを、窓につるしました。きょうの降水確率には、入れていません。',
+    near: { 'page:radio/': '「天気を言う人なら、うちじゃなくて、山の小屋ですよ。毎晩、数字で言うんです」' },
+  },
+  {
+    id: 'poi', name: '紙をはった、まるいわく', owner: 'game:poi-ichimai',
+    front: 'うすい紙のまん中に、穴。まだ、ぬれています。',
+    back: 'すかして見ると、穴は、尾びれのある形です。',
+    thanks: '「おや、いいやぶれ方だ。大物に逃げられた人のだね。店の柱にかざっておくよ」',
+    letter: 'やぶれた紙をかざったら、「自分のだ」と言う人が、もう3人来ました。',
+  },
+  {
+    id: 'mokuhen', name: '木のかたまり', owner: 'game:mae-neko-yoko-sakana',
+    front: 'こちらから見ると、耳が2つ。けずりかけです。',
+    back: '横へまわすと、尾びれ。だれの顔だったのでしょう。',
+    thanks: '「さがしてたんだ。もうひとけずりで、いちばん軽くなるところだった」',
+    letter: 'あれから、もうひとけずりしました。ねこのひげが、1本なくなりました。',
+  },
+  {
+    id: 'hari', name: '人の背たけほどある、時計の針', owner: 'art:ekimae-machiawase',
+    front: '鉄でできた、長いほうの針。雪がついています。',
+    back: '紙がむすんであります。「3分すすめて付けること」。',
+    thanks: '待ち合わせの人たちが、みんなで持ちあげてくれました。その影だけが、バンザイをしています。',
+    letter: '針は、もとの所にもどりました。もちろん、3分すすめて。',
+    near: {
+      'uso:tokei': '「うちで直すには、大きすぎるね。外に立っている時計の針だよ」',
+      'story:sanpun-dake-rainen': '「うちのホームが三分早いのは、その針のせいです。持ち主は、駅を出てすぐの所に立っています」',
+    },
+  },
+  {
+    id: 'keito', name: '毛糸の玉', owner: 'art:hodoite-amu',
+    front: '黄色い毛糸。糸のはしが、どこまでも道にのびています。',
+    back: '糸をたどったら、あなたのセーターのそででした。',
+    thanks: '「あらあら。そでが、ひじまでなくなってる。ほどいたぶんは、ちがう柄で編みなおしますね」',
+    letter: 'セーターのそでが、編みあがりました。たのんでいない、さかなの柄です。',
+  },
+  {
+    id: 'geta', name: '木の、平たいかぎ', owner: 'game:gesokuban',
+    front: '「七」と焼き印。だれかの靴が、箱から出られません。',
+    back: '石けんのにおいがします。湯気で、少しふくらんでいます。',
+    thanks: '「七番！　はだしで待ってるお客さんがいるんです。すぐ返してきます」',
+    letter: '七番のお客さんは、はだしのまま、牛乳を2本飲んで待っていました。',
+    near: { 'game:sekken-suberi': '「ここは、はだかの人しかいないよ。靴のことなら、入口の人に」' },
+  },
+  {
+    id: 'coaster', name: 'コーヒーの輪がついた、まるい紙', owner: 'art:madogawa-no-seki',
+    front: '小さく「窓側・12A」。',
+    back: '「当店は、もう飛びません。ベルトは、お好みで」。',
+    thanks: '「おそれいります。12Aのお客さまは、町の明かりを見たまま、朝までいらっしゃいました」',
+    letter: '12Aの席に、あなたの名前のない予約席のカードを立てました。いつでもどうぞ。',
+    near: { 'art:asa-no-mizu': '「うちも喫茶店だけど、窓の外は海だよ。それは、坂の下の、つばさのある店のだね」' },
+  },
+  {
+    id: 'hyoshigi', name: '四角い、かたい木の棒', owner: 'game:yomawari',
+    front: '片方だけ。ひもが切れています。',
+    back: '角が、まるくなるまで打ってあります。1本では、鳴りません。',
+    thanks: '「助かった。ゆうべは1本しかなくて、口で『カチ』と言って回ったんだ」',
+    letter: '拍子木がそろいました。口で「カチ」と言うほうが、よかったという家もあります。',
+  },
+  {
+    id: 'nasu', name: 'スーパーのレシート', owner: 'story:tantou-fujiwara',
+    front: '「なす 33本」。',
+    back: '買った人の字で「41点」。',
+    thanks: '「……33本。おあずかりします。すぐに、確認いたします」',
+    letter: 'きのうのお客さまへ。なすは、3本でした。',
+    near: { 'game:otsuri': '「うちはパン屋です。なすのパンも、33本は焼きません」' },
+  },
+  {
+    id: 'fusen', name: '3行だけのメモ', owner: 'game:hikitsugi-memo',
+    front: '「3時に電話。相手は、知っている人。わたしは、忘れている」',
+    back: '「これを書いたのは、あなたです。覚えていないと思うけど」',
+    thanks: '「これを書いたのは、わたしです。覚えていませんけど、字がわたしです。ありがとう」',
+    letter: '3時の電話に、間に合いました。きのう、だれがメモをとどけてくれたかは、書きわすれました。',
+    near: {
+      'page:log/': '「となりの部屋です。いま起きた人が、それをさがしています」',
+      'game:tojinaide': '「わたしが覚えていられるのは、3つだけ。3行も書けるなら、川の小屋の人です」',
+    },
+  },
+  {
+    id: 'ohajiki', name: '平たいガラスの玉', owner: 'game:engawa-ohajiki',
+    front: 'まん中に、青いすじ。日なたの板のにおいがします。',
+    back: 'すかして見ると、カメがさかさまに見えます。',
+    thanks: '「それ、おばあちゃんに取られたやつ！　もう1回、線を引くところからやろう」',
+    letter: 'ガラスの玉は、また、おばあちゃんに取られました。',
+  },
+  {
+    id: 'shippo', name: '長い紙のしっぽ', owner: 'game:takoage',
+    front: '細い竹と、糸が少し。空から落ちてきました。',
+    back: '墨で「もへじ」。前の字は、ちぎれています。',
+    thanks: '「『へのへの』は、まだ飛んでるんだ。つなげたら、やっと顔になる」',
+    letter: '顔がそろいました。いま、田んぼの上で、こちらを見ています。',
+    near: { 'game:fukuwarai': '「顔を作る家だけど、うちは、紙を飛ばさないよ」' },
+  },
+  {
+    id: 'gohyakuen', name: '五百円玉', owner: 'story:negiri-jizo',
+    front: 'にぎっていた手のあたたかさが、まだ少し残っています。',
+    back: '紙がはってあります。「お礼なんだから、ぜんぶわたすこと」。',
+    thanks: 'だれも、返事をしません。六人とも、だまって前を見ています。いちばん右の人の手のひらが、上を向いていました。',
+    letter: '六地蔵の前に、五百円玉が置いてありました。となりに、おつりも置いてありました。',
+    near: { 'game:otsuri': '「うちのおつりは、ぴったりのはずです。お礼なら、峠のほうに、受けとる人が六人いますよ」' },
+  },
+  {
+    id: 'jishaku', name: '方位磁石', owner: 'art:mumeito-sokuryozu',
+    front: 'ガラスに、しおがついています。針が、ずっと回っています。',
+    back: '「海図にない島で使うこと。帰ってきたら、合わせなおすこと」。',
+    thanks: '「これで帰れます。いや、島へです。家へは、磁石がなくても帰れるので」',
+    letter: '隊は、また島へ出ました。地図には、あなたの知らない岬が1つふえています。',
+    near: { 'game:ichiman-nen': '「うちの船は、いつも同じ島へ行くから、磁石はいらないんだ。測っている船の人のだよ」' },
+  },
+];
+
+/* ---------- what the browser keeps ---------- */
+
+export interface Pocket {
+  /** The thing being carried. */
+  have?: string;
+  /** The houses asked about it. */
+  tried: string[];
+  /** What was said at the last wrong door: one looks at the map with it. */
+  said?: string;
+  /** Things handed over, and the day (Japan) on which it was. */
+  done: Record<string, string>;
+}
+export const lostOf = (id: string | undefined): Lost | undefined => LOST.find((l) => l.id === id);
+
+export function parsePocket(raw: string | null | undefined): Pocket {
+  try {
+    const p = JSON.parse(raw ?? '') as Partial<Record<keyof Pocket, unknown>> | null;
+    if (!p || typeof p !== 'object') return { tried: [], done: {} };
+    const have = typeof p.have === 'string' && lostOf(p.have) ? p.have : undefined;
+    const tried = have && Array.isArray(p.tried) ? p.tried.filter((t): t is string => typeof t === 'string') : [];
+    const done = Object.fromEntries(Object.entries(p.done ?? {}).filter(([id, day]) => lostOf(id) && typeof day === 'string'));
+    const said = have && typeof p.said === 'string' ? p.said.slice(0, 120) : undefined;
+    return { ...(have && { have }), tried, ...(said && { said }), done: done as Record<string, string> };
+  } catch {
+    return { tried: [], done: {} };
+  }
+}
+
+const DAY = 86_400_000;
+/** Whole days of Japan since 1970. */
+const dayNumber = (ms: number) => Math.floor((ms + 9 * 3600_000) / DAY);
+export const dayOf = (ms: number): string => new Date(dayNumber(ms) * DAY).toISOString().slice(0, 10);
+const FIRST = Date.parse('2026-12-24') / DAY;
+
+/** What lies on the street today: nothing while something is carried, one a day, and never a thing already handed over. */
+export function lyingToday(pocket: Pocket, now: number): Lost | undefined {
+  if (pocket.have || Object.values(pocket.done).includes(dayOf(now))) return undefined;
+  const n = LOST.length;
+  const from = (((dayNumber(now) - FIRST) % n) + n) % n;
+  return [...LOST.slice(from), ...LOST.slice(0, from)].find((l) => !pocket.done[l.id]);
+}
+
+export interface House {
+  ref: string;
+  spot: string;
+  district: string;
+  kind: PlaceKind;
+}
+const WORD: Record<PlaceKind, string> = { 遊ぶ: '遊べる家', 読む: '読むものがある家', 見る: '見るものがある家', 使う: '道具のある家' };
+/**
+ * What a house says that is not the owner's. Each one knows more than the last: the street, then what sort of house,
+ * then which one it is.
+ */
+export function wrongDoor(item: Lost, owner: House, tried: number): string {
+  const own = item.name;
+  if (tried <= 1) return `「${own}？　うちのじゃないなあ。${owner.district}で、さがしている人を見ましたよ」`;
+  if (tried === 2) return `「うちのではないです。${owner.district}の、${WORD[owner.kind]}だと思いますよ」`;
+  return `「ああ、それなら知っています。${owner.district}の『${owner.spot}』ですよ」`;
+}
+
+export interface Answer {
+  pocket: Pocket;
+  words: string;
+  right: boolean;
+}
+/** Knocks at the house `here` with what is carried. */
+export function handOver(pocket: Pocket, here: Pick<House, 'ref'>, owner: House, now: number): Answer | undefined {
+  const item = lostOf(pocket.have);
+  if (!item) return undefined;
+  if (here.ref === item.owner) return { pocket: { tried: [], done: { ...pocket.done, [item.id]: dayOf(now) } }, words: item.thanks, right: true };
+  const tried = pocket.tried.includes(here.ref) ? pocket.tried : [...pocket.tried, here.ref];
+  const words = item.near?.[here.ref] ?? wrongDoor(item, owner, tried.length);
+  return { pocket: { ...pocket, tried, said: words }, words, right: false };
+}
+
+/** What sort of house stands there, for places that do not say it themselves. */
+export const kindOfRef = (ref: string, kind?: PlaceKind): PlaceKind => kind ?? (ref.startsWith('game:') ? '遊ぶ' : ref.startsWith('art:') ? '見る' : '読む');
+
+/* ---------- 「おかえりなさい」 ---------- */
+
+/** A line of thanks on the morning after, once; or else the thing still in the pocket. */
+export function lostRow(raw: string | null | undefined, now: number, told: readonly string[]): (Row & { item: string; ref?: string }) | undefined {
+  const pocket = parsePocket(raw);
+  const today = dayOf(now);
+  const given = LOST.find((l) => (pocket.done[l.id] ?? today) < today && !told.includes(`lost:${l.id}`));
+  if (given) return { about: 'lost', kind: '落とし物の持ち主から', line: given.letter, more: `あなたがとどけた、${given.name}`, told: `lost:${given.id}`, item: given.id, ref: given.owner };
+  const have = lostOf(pocket.have);
+  if (have) return { about: 'lost', kind: '持っている落とし物', line: `${have.name}の持ち主を、さがしています`, more: have.front, item: have.id };
+  return undefined;
+}

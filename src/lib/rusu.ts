@@ -2,7 +2,7 @@
  * 「おかえりなさい」 on the home page: what happened to the visitor's own things while they were away
  * (a page of the diary arrived, the paper they voted on came out, a promise they guessed about was settled,
  * a life they read went on, the word they sent round the town came home,
- * the card they sent is still walking). Worked out in the browser from what the browser kept; nothing is sent.
+ * the card they sent is still walking, somebody thanks them for a thing they brought back). Worked out in the browser from what the browser kept; nothing is sent.
  */
 import type { NoteStatus } from './notes';
 import type { Choice } from './predictions';
@@ -13,7 +13,7 @@ export { RUSU_BASE_KEY, RUSU_KEY } from './storage-keys';
 
 export interface Row {
   /** What it is about: also picks the picture. */
-  about: 'note' | 'diary' | 'paper' | 'promise' | 'phone' | 'life' | 'uwasa' | 'card' | 'island';
+  about: 'note' | 'diary' | 'paper' | 'promise' | 'phone' | 'life' | 'uwasa' | 'card' | 'island' | 'lost';
   kind: string;
   line: string;
   more: string;

@@ -85,9 +85,23 @@
   display: none;
 }
 
+/* What is carried: the thing itself is the button. */
+.hud-bar .hud-hand {
+  padding: 0 4px;
+}
+
+.hud-bar .hud-hand svg {
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  stroke: none;
+  fill: currentColor;
+}
+
 /* ---------- 行き先: the town in small ---------- */
 .hud-go,
-.hud-find {
+.hud-find,
+.hud-lost {
   position: absolute;
   bottom: calc(100% + 10px);
   left: 50%;

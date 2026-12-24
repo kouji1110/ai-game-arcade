@@ -134,7 +134,7 @@ export function programme(turn: number, been: ReadonlySet<string>, night: boolea
     return { from, to: from + HOLD, text: one.say, ref: one.ref };
   });
   lines.push(
-    { from: 0.5, to: 11, text: 'ご乗車、ありがとうございます。1周、2分半です。ドアは、下まで開きません。' },
+    { from: 0.5, to: 11, text: 'ご乗車、ありがとうございます。窓の家を押すと、だれの家か、お知らせします。' },
     { from: TOP.from, to: TOP.to, text: night ? 'いちばん上です。町の明かりを、いちど消して、手前からつけます。' : 'いちばん上です。これより上は、まだ、できておりません。' },
     { from: SEA_FROM, to: 106, text: 'ゴンドラが、海のほうを向きます。' },
     sled

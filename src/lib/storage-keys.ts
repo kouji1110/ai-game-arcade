@@ -45,3 +45,5 @@ export const RUSU_BASE_KEY = 'aga-rusu-base';
 export const NOTES_KEY = 'aga-notes';
 /** 「ふたをする」 of the catalogue of microscopic things: '1' when what lives there is to stay covered. */
 export const LIDS_KEY = 'aga-futa';
+/** 落とし物: the thing being carried, the houses asked, and what was handed over (src/lib/otoshimono.ts). */
+export const OTOSHI_KEY = 'aga-otoshimono';

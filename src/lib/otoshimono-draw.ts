@@ -1,0 +1,135 @@
+/**
+ * The pictures of the 落とし物 (otoshimono.ts), both sides of each, on a sheet of 200×200 that lies on something dark.
+ * Daylight colours, the light from the upper left: every thing has a lit and a shaded side and one detail that tells.
+ */
+const FONT = 'font-family="system-ui,sans-serif" font-weight="800"';
+const HAND = 'font-family="system-ui,sans-serif" font-weight="600" font-style="italic"';
+const t = (x: number, y: number, size: number, fill: string, words: string, more = '') => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="middle" ${more || FONT}>${words}</text>`;
+const p = (d: string, fill: string, more = '') => `<path d="${d}" fill="${fill}" ${more}/>`;
+const line = (d: string, stroke: string, w: number, more = '') => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
+const turn = (deg: number, inner: string) => `<g transform="rotate(${deg} 100 100)">${inner}</g>`;
+/** The same thing seen from behind. */
+const flip = (inner: string) => `<g transform="translate(200 0) scale(-1 1)">${inner}</g>`;
+
+/* くつ下 */
+const SOCK = 'M66 18h62l-2 78q0 12 10 22l26 24q16 16 4 32q-13 17-34 8l-52-24q-22-11-20-36z';
+const sock =
+  p(SOCK, '#d33a32') +
+  p('M108 18h20l-2 78q0 12 10 22l26 24q16 16 4 32q-13 17-34 8l-14-6q22 0 24-16q1-10-10-20l-18-18q-9-9-8-22z', '#a92823') +
+  [62, 74, 86, 98].map((y) => line(`M68 ${y}q28 7 57 0`, '#e9675c', 2, 'stroke-dasharray="5 5"')).join('') +
+  p('M60 14h74q6 0 6 7v20q0 7-6 7h-74q-6 0-6-7v-20q0-7 6-7z', '#fbf4e6') +
+  p('M118 14h16q6 0 6 7v20q0 7-6 7h-16z', '#ded3bd') +
+  line('M66 22v18M76 21v20M86 22v18M96 21v20M106 22v18', '#e4dac6', 2.500);
+const heel = p('M60 130q-4-14 6-24q14 4 18 18q0 18-13 23q-8-5-11-17z', '#fbf4e6') + p('M140 178q20 4 28-10q7-14-6-28l-6-5q-16 10-16 43z', '#fbf4e6');
+
+/* てるてるぼうず */
+const teru =
+  p('M100 78q-20 2-26 24l-28 74q12 10 22 1q10 11 22 2q12 10 22 0q12 9 21-2q11 7 21-4l-27-71q-7-22-27-24z', '#f4f1ea') +
+  p('M112 80q12 6 15 22l27 71q-10 11-21 4q-5 6-11 6q4-50-10-103z', '#cfcbc2') +
+  line('M84 104l-14 66M100 106l-1 68M114 104l10 66', '#dcd8cf', 3) +
+  `<circle cx="100" cy="50" r="33" fill="#fbf9f4"/>` + p('M112 19a33 33 0 0 1-4 63q26-24 4-63z', '#d8d4cb');
+const teruString = line('M76 82q24 12 48 0', '#4f7fb8', 5) + line('M122 84q14 8 10 22', '#4f7fb8', 4) + line('M126 82l12-12', '#4f7fb8', 4);
+const drops = p('M58 128q-8 12 0 17q8-5 0-17zM146 118q-7 11 0 16q7-5 0-16z', '#8fc3e8') + p('M88 186q-6 8 0 12q6-4 0-12z', '#8fc3e8');
+
+/* ポイ */
+const poiRim = (paper: string) => `<circle cx="100" cy="76" r="60" fill="${paper}"/>` + `<circle cx="100" cy="76" r="60" fill="none" stroke="#e85f86" stroke-width="10"/>` + `<path d="M51 48A57 57 0 0 1 96 18" fill="none" stroke="#f9b1c6" stroke-width="4" stroke-linecap="round"/>` + p('M91 134h18l5 58q-14 6-28 0z', '#e85f86') + p('M101 134h8l5 58q-6 3-11 3z', '#bf3f66');
+/** A goldfish, as a hole. */
+const FISH = 'M66 78q14-24 42-17q10 3 15 11q8-14 21-15q-5 11-4 21q1 10 7 19q-15-1-24-13q-6 8-16 10q-27 5-41-16z';
+
+/* 木のかたまり */
+const catShape = 'M58 186v-64q-16-20-13-46l-3-42l27 19q31-11 62 0l27-19l-3 42q3 26-13 46v64z';
+const fishShape = 'M16 104q38-54 96-42q24 5 39 24l34-32q-8 26-5 48q2 26 9 48l-37-29q-22 28-60 28q-48 0-76-45z';
+const grain = (d: string) => line(d, '#a9793f', 2, 'opacity=".55"');
+
+/* 針 */
+const hand = p('M100 6l13 26l-6 110h-14l-6-110z', '#97a1b6') + p('M100 6l13 26l-6 110h-7z', '#5d667b') + line('M95 36l3 96', '#dfe5f0', 2.500) + `<circle cx="100" cy="152" r="21" fill="#97a1b6"/><path d="M100 131a21 21 0 0 1 0 42z" fill="#5d667b"/><circle cx="100" cy="152" r="8" fill="#3a4152"/>` + p('M94 172h12l5 22h-22z', '#7b859b');
+const snowBit = p('M88 30q12-10 24 0q-2 8-12 6q-9 3-12-6z', '#eef4fa') + p('M80 146q8-16 22-15q-3 9-10 10q-5 9-12 5z', '#eef4fa');
+
+/* 毛糸 */
+const ball = (x: number, y: number, r: number) =>
+  `<circle cx="${x}" cy="${y}" r="${r}" fill="#f2b92f"/>` + `<path d="M${x + r * 0.35} ${y - r * 0.94}a${r} ${r} 0 0 1 -${r * 0.35} ${r * 1.94}q${r * 0.9} -${r * 0.8} ${r * 0.35} -${r * 1.94}z" fill="#c98d17"/>` +
+  [-0.55, -0.25, 0.05, 0.35].map((k) => line(`M${x - r * 0.8} ${y + r * k}q${r * 0.7} -${r * 0.55} ${r * 1.45} ${r * 0.1}`, '#fbdc80', 3)).join('') +
+  [-0.4, -0.1, 0.2].map((k) => line(`M${x + r * k} ${y + r * 0.86}q${r * 0.55} -${r * 0.5} ${r * 0.4} -${r * 1.1}`, '#d99c1f', 3)).join('');
+
+/* 下足のかぎ */
+const key = p('M62 14h76q6 0 6 6v128q0 6-6 6h-10v30h-14v-18h-10v26h-14v-20h-10v12h-14v-30h-4q-6 0-6-6v-128q0-6 6-6z', '#c99a5b') + p('M130 14h8q6 0 6 6v128q0 6-6 6h-10v30h-6v-36q8 0 8-8z', '#9c7039') + line('M70 30q2 50-1 108M84 26q-3 60 2 118M118 26q3 50-2 116', '#b48448', 2) + `<circle cx="100" cy="32" r="7" fill="#22252d"/>`;
+
+/* コースター */
+const coaster = `<circle cx="103" cy="105" r="82" fill="#b9a27e"/><circle cx="100" cy="100" r="82" fill="#f5ead2"/><circle cx="100" cy="100" r="73" fill="none" stroke="#c9b48c" stroke-width="2.500" stroke-dasharray="1 7" stroke-linecap="round"/>`;
+
+/* 拍子木 */
+const stick = (end: string) => turn(28, p('M76 14h34l12 9v156l-12 9h-34q-4 0-4-4v-166q0-4 4-4z', '#d8a765') + p('M110 14l12 9v156l-12 9z', '#93642d') + line('M82 22v158M94 20q4 80-1 162', '#c08c49', 2) + end);
+
+/* レシート */
+const receipt = turn(-5, p('M52 10l8 6l8-6l8 6l8-6l8 6l8-6l8 6l8-6l8 6l8-6l8 6l8-6v176l-8 7l-8-7l-8 7l-8-7l-8 7l-8-7l-8 7l-8-7l-8 7l-8-7l-8 7l-8-7z', '#fbfaf6') + p('M124 13l8-3l8 6l8-6v176l-8 7l-8-7z', '#e4e1d8'));
+
+/* ふせん */
+const note = turn(4, p('M28 30h144v112q-6 24-30 30h-114z', '#ffe25a') + p('M172 142q-6 24-30 30q8-14 4-28q14 4 26-2z', '#d9b21c') + p('M28 30h144v18h-144z', '#f3d23c'));
+
+/* おはじき */
+const glass = (inside: string) => `<ellipse cx="106" cy="118" rx="76" ry="70" fill="#0c0e13" opacity=".5"/><ellipse cx="100" cy="102" rx="78" ry="74" fill="#bfe6ea"/><ellipse cx="100" cy="102" rx="78" ry="74" fill="none" stroke="#7fbfc9" stroke-width="7"/>${inside}` + `<path d="M44 78q14-32 48-36" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/><circle cx="38" cy="98" r="5" fill="#ffffff"/>`;
+
+/* しっぽ */
+const tail = p('M74 38l50 6q-12 28 8 52q18 24-6 50q-14 18-6 46l-46-6q-8-30 8-52q14-20-2-40q-20-26-6-56z', '#f8f5ec') + p('M114 43l10 1q-12 28 8 52q18 24-6 50q-14 18-6 46l-12-2q-6-28 10-48q16-22-2-44q-16-24-2-55z', '#d5d0c2') + line('M60 34L144 48', '#b98b4a', 7) + line('M100 40Q92 20 112 6', '#e9e4d6', 2.500);
+
+/* 五百円玉 */
+const coin = `<circle cx="104" cy="106" r="80" fill="#7b6528"/><circle cx="100" cy="100" r="80" fill="#dcbf63"/><circle cx="100" cy="100" r="69" fill="#cfae4e"/><path d="M100 31a69 69 0 0 1 0 138a88 88 0 0 0 0-138z" fill="#b8963a"/><path d="M36 78a69 69 0 0 1 44-44" fill="none" stroke="#fbeeb4" stroke-width="7" stroke-linecap="round"/>`;
+
+/* 磁石 */
+const brass = `<circle cx="104" cy="112" r="76" fill="#6d4f1b"/><circle cx="100" cy="106" r="76" fill="#d9a441"/><rect x="88" y="10" width="24" height="24" rx="6" fill="#b9842b"/><circle cx="100" cy="12" r="10" fill="none" stroke="#d9a441" stroke-width="5"/>`;
+
+const TICKS = Array.from({ length: 12 }, (_, i) => `<path d="M100 50v${i % 3 ? 6 : 12}" stroke="#5b6170" stroke-width="3" transform="rotate(${i * 30} 100 106)"/>`).join('');
+
+/** Front and back of each thing, by its id. */
+const SIDES: Readonly<Record<string, readonly [string, string]>> = {
+  kutsushita: [
+    sock + heel,
+    flip(sock + heel) + `<g transform="rotate(-4 86 88)">${p('M52 66h70v46h-70z', '#fff7dc')}${t(87, 86, 15, '#2f6fb3', 'ここに', HAND)}${t(87, 105, 15, '#2f6fb3', '入れてね', HAND)}</g>`,
+  ],
+  teruteru: [
+    teru + teruString + drops + `<circle cx="88" cy="48" r="4" fill="#2b2f3a"/><circle cx="112" cy="48" r="4" fill="#2b2f3a"/>` + line('M92 62q8 6 16 0', '#2b2f3a', 3),
+    flip(teru + teruString) + drops + t(100, 134, 17, '#5a5f6c', 'あした', HAND) + t(100, 160, 24, '#5a5f6c', '70%', HAND),
+  ],
+  poi: [
+    poiRim('#f3f0ea') + p('M66 78l8-16l16-5l14 3l18 0l9 17l-3 17l-14 13l-20 2l-18-8z', '#22252d') + p('M66 78l-7-6l15-10z', '#cfd9e2') + p('M128 94l12 6l-26 7z', '#cfd9e2') + p('M60 104q-8 12 0 17q8-5 0-17z', '#8fc3e8'),
+    flip(poiRim('#dbe6ee')) + `<circle cx="100" cy="76" r="44" fill="#c3d5e2"/>` + p(FISH, '#22252d') + `<circle cx="80" cy="74" r="0"/>`,
+  ],
+  mokuhen: [
+    p(catShape, '#d9a566') + p('M131 53l27-19l-3 42q3 26-13 46v64h-24q22-60 13-133z', '#a87438') + line('M76 88q8-9 16 0M108 88q8-9 16 0', '#5e3c16', 5) + p('M94 100h12l-6 8z', '#5e3c16') + line('M58 104h20M59 114l19-3M122 104h20M122 111l19 3', '#8a5c28', 3) + grain('M62 70q30-10 60 2M58 126q36-8 70 4M62 150q30-6 58 2M62 172q30-6 56 0') + line('M46 38l14 10M154 38l-14 10', '#f0c88f', 3),
+    p(fishShape, '#d9a566') + p('M22 112q30 38 78 38q38 0 60-28l37 28q-7-22-9-48l-36 14q-24 20-58 20q-42 0-72-24z', '#a87438') + grain('M34 96q50-30 106 2M44 116q52-14 100 0M60 80q34-12 66 0') + line('M66 78q12 26 0 50', '#a87438', 4),
+  ],
+  hari: [turn(34, hand + snowBit), turn(-34, hand) + p('M22 118h112v40h-112z', '#fbfaf6') + t(78, 136, 14, '#1d2028', '3分すすめて') + t(78, 152, 13, '#1d2028', '付けること')],
+  keito: [
+    line('M150 128q34 22 22 44q-16 22-60 12q-52-12-104 8', '#f2b92f', 5) + ball(100, 88, 66),
+    line('M66 146q-24 14-48-4', '#f2b92f', 5) + ball(38, 158, 24) + p('M74 40l24-12q14 12 28 0l24 12l34 60l-22 14l-14-22v78h-72v-30q-8-6 0-12v-10q-8-4 0-10v-16z', '#f2b92f') + p('M126 28l24 12l34 60l-22 14l-14-22v78h-20q14-70-10-138z', '#c98d17') + line('M66 146l10-14M76 118l8-6', '#f2b92f', 5) + line('M80 128h60M80 142h62M80 156h62M96 56h44M94 70h48', '#fbdc80', 3, 'stroke-dasharray="6 5"') + p('M98 28q14 22 28 0l-6-3q-8 12-16 0z', '#fbdc80'),
+  ],
+  geta: [key + t(100, 108, 52, '#4a2c10', '七'), flip(key) + line('M52 60q-14-12-2-24t2-24M158 96q14-12 2-24t2-24M34 120q-12-10-2-20', '#cfe0ea', 5, 'opacity=".8"') + `<circle cx="92" cy="96" r="14" fill="#eef7fb" opacity=".9"/><circle cx="110" cy="112" r="9" fill="#eef7fb" opacity=".9"/><circle cx="112" cy="88" r="6" fill="#eef7fb" opacity=".9"/>`],
+  coaster: [
+    coaster + `<circle cx="112" cy="110" r="46" fill="none" stroke="#7a4a22" stroke-width="6" opacity=".75"/><path d="M66 114a46 46 0 0 0 22 36" fill="none" stroke="#7a4a22" stroke-width="10" stroke-linecap="round" opacity=".6"/><circle cx="52" cy="70" r="5" fill="#7a4a22" opacity=".7"/>` + t(100, 60, 14, '#5b4a2c', '窓側') + t(104, 118, 30, '#5b4a2c', '12A'),
+    coaster + turn(0, `<g transform="translate(100 72) rotate(62) scale(.9)">${p('M0-46q8 8 8 26l44 28v11l-44-13l-3 24l14 11v8l-19-5l-19 5v-8l14-11l-3-24l-44 13v-11l44-28q0-18 8-26z', '#40557c')}</g>`) + t(100, 138, 14, '#5b4a2c', 'もう飛びません') + t(100, 156, 9.5, '#8a7650', 'ベルトは、お好みで'),
+  ],
+  hyoshigi: [stick(line('M78 30q-26 10-34 30M80 30q-6 20-24 34', '#c23b32', 5) + `<circle cx="80" cy="30" r="6" fill="#5e3c16"/>`), flip(stick(p('M72 162v18q0 4 4 4h20q-18-4-24-22z', '#22252d') + p('M122 168v7l-12 9h-10q16-4 22-16z', '#22252d') + p('M82 96q14-8 30 0v34q-16 8-30 0z', '#f0cd97') + line('M86 104h20M86 112h22M86 120h20', '#d8a765', 2) + `<circle cx="80" cy="30" r="6" fill="#5e3c16"/>`))],
+  nasu: [
+    receipt + turn(-5, t(100, 42, 13, '#4a4f5b', 'スーパー') + line('M62 54h76', '#b9b6ad', 2, 'stroke-dasharray="4 4"') + t(80, 92, 22, '#1d2028', 'なす') + t(124, 92, 13, '#4a4f5b', '1袋') + t(100, 130, 32, '#1d2028', '33本') + line('M62 146h76M62 158h50', '#b9b6ad', 3)),
+    flip(receipt) + turn(5, `<circle cx="100" cy="92" r="42" fill="none" stroke="#d33a32" stroke-width="4"/>` + t(100, 104, 34, '#d33a32', '41点', HAND) + line('M70 148q30-8 60 0', '#d33a32', 4)),
+  ],
+  fusen: [note + turn(4, t(100, 82, 15, '#3b3410', '3時に電話', HAND) + t(100, 110, 13, '#3b3410', '相手は知っている人', HAND) + t(100, 138, 13, '#3b3410', 'わたしは忘れている', HAND)), flip(note) + turn(-4, t(100, 86, 17, '#3b3410', '書いたのは', HAND) + t(100, 118, 20, '#3b3410', 'あなたです', HAND))],
+  ohajiki: [
+    glass('<path d="M34 118q40-60 72-20t60-22q6 14 5 30q-34 38-66 6t-60 40q-9-14-11-34z" fill="#2f78c4"/><path d="M40 132q34-52 64-18t66-10" fill="none" stroke="#8cc4f2" stroke-width="5"/>'),
+    glass('<g transform="rotate(180 100 104)"><path d="M58 112q6-40 44-40t44 40z" fill="#5d7a3c"/><path d="M74 108l10-24h20l12 24M94 84l8-11M116 108l12-18" fill="none" stroke="#3e5626" stroke-width="4"/><path d="M144 108q4-18 18-16q12 4 8 14q-4 8-18 8z" fill="#8da862"/><circle cx="162" cy="100" r="2.500" fill="#1d2028"/><path d="M66 112h16v12h-14zM120 112h16l-2 12h-14z" fill="#8da862"/></g>'),
+  ],
+  shippo: [tail, flip(tail) + t(100, 84, 27, '#1d2028', 'も') + t(92, 122, 27, '#1d2028', 'へ') + t(97, 158, 27, '#1d2028', 'じ') + line('M88 52l18 4', '#1d2028', 6)],
+  gohyakuen: [
+    coin + t(100, 118, 54, '#6f5720', '500') + line('M62 136h76', '#6f5720', 3),
+    coin + turn(-7, p('M34 62h132v80h-132z', '#fffdf4') + p('M34 142h132l-8 7h-124z', '#c9c4b2') + t(100, 88, 15, '#1d2028', 'お礼なんだから', HAND) + t(100, 110, 15, '#1d2028', 'ぜんぶ', HAND) + t(100, 131, 15, '#1d2028', 'わたすこと', HAND)),
+  ],
+  jishaku: [
+    brass + `<circle cx="100" cy="106" r="60" fill="#f7f4ea"/>` + TICKS + `<g transform="rotate(38 100 106)">${p('M100 60l12 46h-24z', '#d33a32')}${p('M100 152l12-46h-24z', '#3a4152')}</g><circle cx="100" cy="106" r="6" fill="#1d2028"/>` + line('M146 74q12 16 10 36M54 138q-12-14-12-34', '#8b93a5', 4) + p('M156 116l-8-10h15zM42 98l-7 11h15z', '#8b93a5') + p('M64 72q8-16 24-20q-4 12-24 20zM126 148q14-4 20-18q2 14-20 18z', '#ffffff', 'opacity=".9"'),
+    flip(brass) + `<circle cx="100" cy="106" r="62" fill="#c48f33"/>` + t(100, 90, 15, '#4a3208', '海図にない') + t(100, 112, 15, '#4a3208', '島で使うこと') + line('M66 128q10-9 20 0t20 0t20 0', '#4a3208', 4),
+  ],
+};
+export const LOST_DRAWN = Object.keys(SIDES);
+
+export function drawLost(id: string, side: 0 | 1 = 0): string {
+  return `<svg viewBox="0 0 200 200" aria-hidden="true">${SIDES[id]?.[side] ?? ''}</svg>`;
+}

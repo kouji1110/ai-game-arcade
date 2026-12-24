@@ -4,7 +4,7 @@ import { LIFE_SHIORI_KEY, parseLifeShiori } from '../lib/life-shiori';
 import { VOTES_KEY, parseVotes } from '../lib/predictions';
 import { CARDS_KEY, MOST, RUSU_BASE_KEY, RUSU_KEY, UWASA_KEY, addTold, cardRow, diaryRow, islandRow, noteRow, paperRow, parseIds, parseTold, phoneRow, promiseRow, uwasaRow, type Reply, type Row, type Settled } from '../lib/rusu';
 import { RECENT_KEY, SHOW, parseLast } from '../lib/last-seen';
-import { HEARD_KEY, KASA_KEY, NIKKI_KEY, NOTES_KEY, SHINBUN_KEY, VOTER_KEY } from '../lib/storage-keys';
+import { HEARD_KEY, KASA_KEY, NIKKI_KEY, NOTES_KEY, OTOSHI_KEY, SHINBUN_KEY, VOTER_KEY } from '../lib/storage-keys';
 import { YOU_HIDE_KEY, anyDays, lastWeek, lifeToRead, runWords, type LifeInfo } from '../lib/streak';
 
 interface Data {
@@ -79,6 +79,14 @@ async function news(data: Data, told: readonly string[], signal: AbortSignal): P
         const isle = waiting(JSON.parse(isles).past, JSON.parse(read(here, 'ichiman-nen:run') ?? 'null'), Date.now());
         const row = islandRow(isle ? { gens: isle.gens, name: String(isle.p.name || 'かいた子') } : undefined, Date.now(), told);
         return row && { ...row, href: data.go.island, paint: picture(data.island) };
+      }),
+    );
+  const pocket = read(here, OTOSHI_KEY);
+  if (pocket)
+    jobs.push(
+      Promise.all([import('../lib/otoshimono'), import('../lib/otoshimono-draw'), import('../lib/paths')]).then(([{ lostRow }, { drawLost }, { placePath }]) => {
+        const row = lostRow(pocket, Date.now(), told);
+        return row && { ...row, href: row.ref ? placePath(import.meta.env.BASE_URL, row.ref) : data.go.lost, paint: (box) => (box.innerHTML = drawLost(row.item)) };
       }),
     );
   const diary = read(here, NIKKI_KEY);
