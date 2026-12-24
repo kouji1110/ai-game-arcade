@@ -13,12 +13,18 @@
 
       <section id="title" class="over" aria-label="はじめの画面">
         <div class="t-head">
-          <h1><span>前はねこ、</span><span>横はさかな</span></h1>
-          <p>1つのかたまりから、2つの影。<br />影をくずさずに、どこまで軽くけずれる？</p>
+          <h1 aria-label="前はねこ、横はさかな"><span class="wl" aria-hidden="true">前は<br />ねこ、</span><span class="wr" aria-hidden="true">横は<br />さかな</span></h1>
         </div>
         <div class="t-menu">
-          <button class="btn main" id="goDaily"><b>今日の1つ</b><span id="dailySub"></span></button>
-          <button class="btn" id="goList"><b>作品をえらぶ</b><span id="listSub"></span></button>
+          <p>1個ずつ、木をぬく。<br />影に穴をあけたら、負け。</p>
+          <button class="btn main" id="go"><b>ぬきっこ</b><span id="goSub"></span></button>
+          <button class="btn" id="goDaily"><b>ひとりで</b><span id="dailySub"></span></button>
+          <div class="small">
+            <button id="goTwo">ふたりで</button>
+            <button id="goWho">あいて</button>
+            <button id="goList">ひとり用20作</button>
+            <button id="goHelp">遊び方</button>
+          </div>
         </div>
       </section>
 
@@ -30,6 +36,14 @@
         <div class="cards" id="cards"></div>
       </section>
 
+      <section id="who" aria-label="あいてをえらぶ">
+        <header class="bar">
+          <button class="icon" data-home aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <strong>だれとぬく？</strong>
+        </header>
+        <div id="people"></div>
+      </section>
+
       <header class="bar" id="bar">
         <button class="icon" data-home aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
         <strong id="name"></strong>
@@ -38,7 +52,7 @@
       </header>
 
       <footer id="tools" aria-label="道具">
-        <p id="msg" role="status" aria-live="polite"></p>
+        <p class="msg" id="msg" role="status" aria-live="polite"></p>
         <div class="weight">
           <div class="now"><span>いま</span><b id="n"></b><span>個</span></div>
           <ol id="marks"></ol>
@@ -58,6 +72,20 @@
         </div>
       </footer>
 
+      <footer id="match" aria-label="ぬきっこ">
+        <p class="msg" id="msg2" role="status" aria-live="polite"></p>
+        <div class="turns"><span id="pYou"></span><span class="rest">のこり <b id="left"></b>個</span><span id="pFoe"></span></div>
+        <div class="row">
+          <button class="icon big" id="spinL" aria-label="左へ回す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5c0 2.6 3.4 4.5 7.5 4.5s7.5-1.9 7.5-4.5S16.1 8 12 8H6M9 4.8 5.8 8 9 11.2" /></svg></button>
+          <button class="btn main" id="pull" disabled>これをぬく</button>
+          <button class="icon big" id="spinR" aria-label="右へ回す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12.5c0 2.6-3.4 4.5-7.5 4.5s-7.5-1.9-7.5-4.5S7.9 8 12 8h6M15 4.8 18.2 8 15 11.2" /></svg></button>
+        </div>
+        <div class="under">
+          <button id="yield">お先にどうぞ</button>
+          <button id="lamp">あかりで調べる <b id="lampLeft">3</b></button>
+        </div>
+      </footer>
+
       <section id="result" aria-label="できあがり">
         <p class="r-grade" id="rGrade"></p>
         <p class="r-text" id="rText"></p>
@@ -71,16 +99,17 @@
       <div id="sheet" hidden>
         <div class="card" role="dialog" aria-modal="true" aria-labelledby="hTitle">
           <h2 id="hTitle">遊び方</h2>
-          <p class="goal">前からの影と、横からの影。どちらの形も変えないで、木をできるだけ<b>減らします</b>。</p>
-          <ul>
-            <li><b>押す</b>と、木を1個けずります。<b>長く押す</b>と、影に穴があく手前まで、奥へけずります。</li>
-            <li>つながりが切れたほうの木は、<b>まとめて落ちます</b>。</li>
-            <li><b>なぞる</b>と、台が回ります。</li>
-          </ul>
+          <h3>ぬきっこ</h3>
+          <p>1個ずつ、かわりばんこに木をぬきます。前か横、どちらかの<b>影に穴をあけた人の負け</b>です。同じ影を作る木が、うしろか前にもう1つあれば、ぬけます。つながりの切れた木は、いっしょに落ちます。</p>
+          <p><b>あかりで調べる</b>と、えらんだ木と同じ影を作る木が光ります。1回の勝負に3回まで。「お先にどうぞ」で、はじめの1手をゆずれます。</p>
+          <h3>ひとりで</h3>
+          <p>影の形をどちらも変えないで、木をできるだけ<b>減らします</b>。押すと1個、長く押すと、奥までつづけてけずります。影に穴があきそうになると、止まります。</p>
+          <p>どちらも、<b>なぞる</b>と台が回ります。</p>
           <button class="btn main" id="hClose">とじる</button>
         </div>
       </div>
     </div>
+    <script src="hand.js"></script>
     <script type="module" src="game.js"></script>
   </body>
 </html>

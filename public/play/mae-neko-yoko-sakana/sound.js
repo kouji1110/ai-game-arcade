@@ -58,6 +58,7 @@ const SOUNDS = {
     tone(392, 0, 0.3, 0.1, 'triangle', 370);
     tone(277, 0.12, 0.4, 0.1, 'triangle', 262);
   },
+  pick: () => tone(520, 0, 0.05, 0.09, 'triangle', 500),
   glue: () => tone(300, 0, 0.09, 0.16, 'triangle', 420),
   undo: () => tone(420, 0, 0.09, 0.09, 'triangle', 520),
   no: () => tone(170, 0, 0.12, 0.14, 'triangle', 130),

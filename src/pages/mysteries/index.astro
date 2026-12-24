@@ -32,7 +32,7 @@ const group = publishedMysteries(await getCollection('mysteries'));
           <div class="liar-case">
             <strong>{item.title}</strong>
             <p>{item.summary}</p>
-            <a class="btn" href={usoPath(base, item.slug)} aria-label={`${item.title}を読む`}>この事件を読む</a>
+            <a class="btn" href={usoPath(base, item.slug)} aria-label={`${item.title}を読む`}><span class="liar-long">この事件を</span>読む</a>
           </div>
         </li>
       ))}

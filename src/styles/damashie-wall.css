@@ -299,3 +299,17 @@
     transition: none;
   }
 }
+
+/* On a phone the button would lie on the names, so it gets a strip of the wall of its own. */
+@media (max-width: 640px) {
+  .nw-foot {
+    margin-inline: calc(50% - 50vw);
+    padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
+    background: inherit;
+  }
+
+  .nw-foot .btn {
+    width: 100%;
+    min-height: 52px;
+  }
+}

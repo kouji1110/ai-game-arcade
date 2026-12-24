@@ -3,6 +3,7 @@ import { PICTURES } from './pictures.js';
 import { STAGES, DAILY } from './forms.js';
 import { createView } from './view.js';
 import { play, setSound, wake } from './sound.js';
+import { createMatch, face, LADDER } from './match.js';
 
 const SLUG = 'mae-neko-yoko-sakana';
 const $ = (id) => document.getElementById(id);
@@ -47,6 +48,8 @@ let yawTo = 0;
 let dirty = true;
 let time = 0;
 
+const calmNow = () => calm.matches;
+const duelling = () => match.on;
 const todays = () => {
   const day = jstYmd(Date.now());
   return { ...DAILY[dailyIndex(day, DAILY.length)], daily: day };
@@ -64,6 +67,122 @@ function fit() {
   view.resize();
   dirty = true;
 }
+/* ---------- ぬきっこ ---------- */
+const beaten = new Set((Array.isArray(read(`${SLUG}:beat`, [])) ? read(`${SLUG}:beat`, []) : []).filter((w) => LADDER.some((f) => f.who === w)));
+const nextFoe = () => LADDER.find((f) => !beaten.has(f.who)) ?? LADDER.at(-1);
+/** この木が、いまの向きで指にさわるか。 */
+function touchable(i) {
+  return view.faces.some((f) => f.i === i && view.pick(...view.middle(f))?.i === i);
+}
+let mineYaw = 0;
+/** その木が見える向きまで、台を回す。 */
+function lookAt(i) {
+  const was = view.yaw;
+  mineYaw = yawTo;
+  const base = Math.round(yawTo / QUARTER) * QUARTER;
+  for (const k of [0, 1, -1, 2]) {
+    view.yaw = base + k * QUARTER;
+    drawNow();
+    if (touchable(i)) {
+      yawTo = view.yaw;
+      break;
+    }
+  }
+  view.yaw = calm.matches ? yawTo : was;
+  dirty = true;
+}
+const match = createMatch({
+  $, view, play, lookAt,
+  /** 相手の番のあとは、自分が見ていた向きへ戻す。 */
+  lookBack() {
+    if (press) return;
+    yawTo = mineYaw;
+    if (calm.matches) view.yaw = yawTo;
+    dirty = true;
+  },
+  say: (text, warn) => say(text, warn),
+  calm: calmNow,
+  after: (ms, fn) => setTimeout(fn, ms),
+  show(m) {
+    solid = m.solid;
+    open = m.open;
+    aim = m.aim;
+    dirty = true;
+  },
+  over(m) {
+    if (!m.two && m.won) {
+      beaten.add(m.foe.who);
+      write(`${SLUG}:beat`, [...beaten]);
+      write(`${SLUG}:wins`, (Number(read(`${SLUG}:wins`, 0)) || 0) + 1);
+    }
+    $('rGrade').textContent = m.two ? `${m.who === '先の人' ? '後の人' : '先の人'}の勝ち` : m.won ? `${m.foe.name}に勝った` : `${m.foe.name}の勝ち`;
+    $('rText').textContent = `${m.why}${m.two ? '' : `\n${m.foe.name}「${m.won ? m.foe.win : m.foe.lose}」`}`;
+    $('rMore').textContent = m.turned ? '勝てた手を見る' : 'もう1回';
+    $('rAi').textContent = 'あいてをかえる';
+    $('rAi').hidden = m.two;
+    $('rNext').textContent = !m.two && m.won && nextFoe() !== m.foe ? `つぎは${nextFoe().name}` : 'もう1回';
+    $('rMore').hidden = !m.turned && $('rNext').textContent === 'もう1回';
+    record();
+    let image;
+    try {
+      image = photo({ holes: open, glow: null });
+    } catch {
+      /* 絵がなくても、文は送れる */
+    }
+    try {
+      const pair = `前は${nameOf(m.work.front)}、横は${nameOf(m.work.side)}`;
+      const text = m.two ? `ふたりで、ぬきっこ。${m.moves}個めで、${m.who}が影に穴をあけた。` : m.won ? `${m.foe.name}と、ぬきっこ。${m.moves}個めで、${m.foe.name}が影に穴をあけた。勝ち！` : `${m.foe.name}と、ぬきっこ。${m.moves}個めで、影に穴をあけた。負け。`;
+      parent.postMessage({ type: 'arcade:result', slug: SLUG, image, text: `${pair}\n${text}` }, location.origin);
+    } catch {
+      /* 枠の外でもそのまま遊べる */
+    }
+    if (m.two || m.won) play('great');
+    go('result');
+  },
+});
+function duel(foe) {
+  wake();
+  match.stop();
+  screen = 'match';
+  // 部長に勝ったあとは、大きい木で
+  match.start(foe?.who === 'bucho' && beaten.has('bucho') ? { ...foe, small: false } : foe);
+  setWork(match.work);
+  solid = match.solid;
+  $('name').textContent = foe ? `${foe.name}とぬきっこ` : 'ふたりでぬきっこ';
+  go('match');
+  match.busy = false;
+  const first = !read(`${SLUG}:rules`, 0);
+  if (first && foe?.hint) teach();
+  write(`${SLUG}:rules`, 1);
+}
+/** はじめての1手: ぬいても だいじょうぶな木を、手が押す。 */
+function teach() {
+  drawNow();
+  const spot = view.faces.find((f) => match.safeAt(f.i) && touchable(f.i));
+  if (!spot) return;
+  const at = () => {
+    const f = view.faces.find((q) => q.i === spot.i && touchable(q.i));
+    if (!f) return null;
+    const [x, y] = view.middle(f);
+    const r = canvas.getBoundingClientRect();
+    const box = { left: r.left + x - 12, top: r.top + y - 12, width: 24, height: 24, right: r.left + x + 12, bottom: r.top + y + 12 };
+    return { isConnected: true, getBoundingClientRect: () => box };
+  };
+  window.FirstHand?.show({ at, text: '木を1つ、押す', key: 'pick', side: 'down' });
+}
+function people() {
+  match.stop();
+  $('people').replaceChildren(
+    ...LADDER.map((f) => {
+      const b = document.createElement('button');
+      b.innerHTML = `${face(f.who)}<b>${f.name}</b><small>${beaten.has(f.who) ? (f.who === 'bucho' ? '勝った。つぎは大きい木で' : '勝った') : f === nextFoe() ? 'つぎの相手' : ''}</small>`;
+      b.addEventListener('click', () => duel(f));
+      return b;
+    }),
+  );
+  go('who');
+}
+
 function setWork(w) {
   work = w;
   block = makeBlock(w.front, w.side);
@@ -76,17 +195,18 @@ function setWork(w) {
 }
 
 function title() {
+  match.stop();
   setWork(STAGES.find((s) => s.front === 'neko' && s.side === 'sakana'));
   solid = unpack(work.form, block.size);
   const t = todays();
   const mine = best[keyOf(t)];
-  $('dailySub').textContent = mine ? `${mine.n}個・${GRADES[grade(mine.n, t.best)] || 'とちゅう'}` : `${nameOf(t.front)}と${nameOf(t.side)}`;
-  const got = STAGES.filter((s) => best[keyOf(s)] && grade(best[keyOf(s)].n, s.best) > 0).length;
-  $('listSub').textContent = got ? `${got}／${STAGES.length} できた` : `${STAGES.length}作`;
+  $('dailySub').textContent = `今日の1つ ${mine ? `${mine.n}個・${GRADES[grade(mine.n, t.best)] || 'とちゅう'}` : `${nameOf(t.front)}と${nameOf(t.side)}`}`;
+  $('goSub').textContent = `あいては${nextFoe().name}`;
   go('title');
 }
 
 function list() {
+  match.stop();
   const pic = (id) => {
     const rows = PICTURES[id].rows;
     const n = rows.length;
@@ -109,6 +229,7 @@ function list() {
 
 function start(w) {
   wake();
+  match.stop();
   setWork(w);
   const kept = read(`${SLUG}:work`, null);
   solid = new Uint8Array(block.hull);
@@ -131,8 +252,9 @@ function start(w) {
 let sayTimer = 0;
 function say(text, warn = false) {
   clearTimeout(sayTimer);
-  $('msg').textContent = text;
-  $('msg').classList.toggle('warn', warn);
+  const at = $(screen === 'match' ? 'msg2' : 'msg');
+  at.textContent = text;
+  at.classList.toggle('warn', warn);
 }
 
 function update() {
@@ -257,7 +379,7 @@ function stopDrill() {
 }
 
 /* ---------- 送る絵: いまけずった形と、2つの影 ---------- */
-function photo() {
+function photo(extra = null) {
   const cv = document.createElement('canvas');
   const dpr = Math.min(3, window.devicePixelRatio || 1);
   cv.getBoundingClientRect = () => ({ width: 1280 / dpr, height: 800 / dpr });
@@ -265,7 +387,7 @@ function photo() {
   v.setBlock(block);
   v.pitch = 0.5;
   v.resize();
-  v.draw({ solid, holes: { front: [], side: [] }, aim: null, time: 0, still: true, names: null });
+  v.draw({ solid, holes: { front: [], side: [] }, aim: null, time: 0, still: true, names: nameOf, sides: true, ...extra });
   return cv.toDataURL('image/jpeg', 0.85);
 }
 
@@ -286,6 +408,9 @@ function finish() {
   let text = g === 4 ? `AIの${work.best}個を、${work.best - n}個ぬきました。\nこの形は、AIには見つけられませんでした。` : g === 3 ? 'AIが見つけた、いちばん軽い形とならびました。' : `AIは${work.best}個。あと${n - work.best}個、けずれます。`;
   if (work.daily) text += `\n${keepDay(work.daily)}`;
   $('rText').textContent = text;
+  $('rAi').hidden = false;
+  $('rMore').hidden = false;
+  $('rMore').textContent = 'もっとけずる';
   $('rNext').textContent = work.daily ? '作品をえらぶ' : work.no < STAGES.length - 1 ? 'つぎの作品' : '一覧へもどる';
   $('rAi').textContent = 'AIの形を見る';
   record();
@@ -332,7 +457,7 @@ function record() {
     if (g) made++;
     if (g >= 3) same++;
   }
-  write(`arcade:record:${SLUG}`, { label: `${made}作できた${same ? `・AIと同じか軽い ${same}作` : ''}`, updatedAt: Date.now() });
+  write(`arcade:record:${SLUG}`, { label: [beaten.has('bucho') ? '部長に勝った' : beaten.size ? `ぬきっこ ${beaten.size}人に勝った` : '', made ? `${made}作できた` : '', same ? `AIなみ ${same}作` : ''].filter(Boolean).join('・') || 'ぬきっこで遊んだ', updatedAt: Date.now() });
 }
 
 /* ---------- 台を回す ---------- */
@@ -340,7 +465,7 @@ const QUARTER = Math.PI / 2;
 function turnBy(k) {
   yawTo = (Math.round(yawTo / QUARTER) + k) * QUARTER;
   if (calm.matches) view.yaw = yawTo;
-  aim = null;
+  if (!duelling()) aim = null;
   dirty = true;
   play('turn');
 }
@@ -351,28 +476,29 @@ const local = (e) => {
   return [e.clientX - r.left, e.clientY - r.top];
 };
 function aimAt(face) {
+  if (duelling()) return;
   aim = face ? { cell: face.i, face, glue: tool === 'glue' ? glueSpot(face) : undefined } : null;
   canvas.classList.toggle('aim', !!face);
   dirty = true;
 }
 canvas.addEventListener('pointerdown', (e) => {
-  if (screen === 'list' || press) return;
+  if (screen === 'list' || screen === 'who' || press) return;
   wake();
   const [x, y] = local(e);
-  const face = screen === 'play' ? view.pick(x, y) : null;
-  press = { id: e.pointerId, x, y, yaw: view.yaw, pitch: view.pitch, face, moved: false };
+  const at = screen === 'play' || screen === 'match' ? view.pick(x, y) : null;
+  press = { id: e.pointerId, x, y, yaw: view.yaw, pitch: view.pitch, face: at, moved: false };
   try {
     canvas.setPointerCapture(e.pointerId);
   } catch {
     /* 作りものの操作では捕まえられない */
   }
-  aimAt(face);
-  if (face && tool === 'chip')
+  aimAt(at);
+  if (at && tool === 'chip' && screen === 'play')
     press.hold = setTimeout(() => {
       if (!press || press.moved) return;
       press.held = true;
       aimAt(null);
-      startDrill(face);
+      startDrill(at);
     }, 330);
 });
 canvas.addEventListener('pointermove', (e) => {
@@ -403,12 +529,15 @@ function release(e, cancelled) {
   clearTimeout(p.hold);
   stopDrill();
   if (p.moved) yawTo = Math.round(view.yaw / QUARTER) * QUARTER;
+  else if (p.face && !cancelled && screen === 'match') match.choose(p.face);
   else if (p.face && !p.held && !cancelled && screen === 'play') {
     if (tool === 'glue') glue(p.face);
     else if (solid[p.face.i]) cut(p.face.i);
   }
-  if (e.pointerType !== 'mouse') aimAt(null);
-  else aim = null;
+  if (!duelling()) {
+    if (e.pointerType !== 'mouse') aimAt(null);
+    else aim = null;
+  }
   dirty = true;
 }
 canvas.addEventListener('pointerup', (e) => release(e, false));
@@ -417,7 +546,10 @@ canvas.addEventListener('pointerleave', () => !press && aimAt(null));
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
 /* ---------- キーボード ---------- */
-function moveAim(dx, dy) {
+function keyPick(dx, dy) {
+  moveAim(dx, dy, (f) => f.i !== match.aim?.cell && match.choose(f));
+}
+function moveAim(dx, dy, put = aimAt) {
   // One face for each cube that can be seen: the one drawn last.
   const faces = new Map();
   for (const f of view.faces) {
@@ -426,7 +558,7 @@ function moveAim(dx, dy) {
   }
   if (!faces.size) return;
   if (!aim || !faces.has(aim.cell)) {
-    aimAt([...faces.values()].at(-1));
+    put([...faces.values()].at(-1));
     return;
   }
   const [ax, ay] = view.middle(faces.get(aim.cell));
@@ -441,7 +573,7 @@ function moveAim(dx, dy) {
       next = f;
     }
   }
-  if (next) aimAt(next);
+  if (next) put(next);
 }
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 window.addEventListener('keydown', (e) => {
@@ -450,9 +582,14 @@ window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') help(false);
     return;
   }
-  if (screen === 'list') return;
+  if (screen === 'list' || screen === 'who') return;
   const k = e.key.toLowerCase();
-  if (ARROWS[e.key] && screen === 'play') {
+  if (screen === 'match' && (ARROWS[e.key] || (e.key === ' ' && document.activeElement?.tagName !== 'BUTTON'))) {
+    e.preventDefault();
+    canvas.focus({ preventScroll: true });
+    if (e.key === ' ') match.take();
+    else keyPick(...ARROWS[e.key]);
+  } else if (ARROWS[e.key] && screen === 'play') {
     e.preventDefault();
     canvas.focus({ preventScroll: true });
     moveAim(...ARROWS[e.key]);
@@ -470,6 +607,8 @@ window.addEventListener('keydown', (e) => {
     }
   } else if (k === 'q') turnBy(-1);
   else if (k === 'e') turnBy(1);
+  else if (screen === 'match' && k === 'm') $('sound').click();
+  else if (screen === 'match' && k === 'l') match.lamp();
   else if (screen !== 'play') return;
   else if (k === 'z') undo();
   else if (k === 'g') pickTool(tool === 'chip' ? 'glue' : 'chip');
@@ -486,12 +625,22 @@ function pickTool(t) {
   aimAt(null);
 }
 function help(on) {
+  window.FirstHand?.hide();
   $('sheet').hidden = !on;
   if (on) $('hClose').focus();
-  else $('help').focus();
+  else $(screen === 'title' ? 'goHelp' : 'help').focus();
 }
 $('goDaily').addEventListener('click', () => start(todays()));
 $('goList').addEventListener('click', list);
+$('go').addEventListener('click', () => duel(nextFoe()));
+$('goTwo').addEventListener('click', () => duel(null));
+$('goWho').addEventListener('click', people);
+$('goHelp').addEventListener('click', () => help(true));
+$('pull').addEventListener('click', () => match.take());
+$('lamp').addEventListener('click', () => match.lamp());
+$('yield').addEventListener('click', () => match.after());
+$('spinL').addEventListener('click', () => turnBy(-1));
+$('spinR').addEventListener('click', () => turnBy(1));
 for (const b of document.querySelectorAll('[data-home]')) b.addEventListener('click', title);
 $('turnL').addEventListener('click', () => turnBy(-1));
 $('turnR').addEventListener('click', () => turnBy(1));
@@ -513,6 +662,16 @@ $('help').addEventListener('click', () => help(true));
 $('hClose').addEventListener('click', () => help(false));
 $('sheet').addEventListener('click', (e) => e.target === $('sheet') && help(false));
 $('rMore').addEventListener('click', () => {
+  if (duelling()) {
+    if (!match.turned) return duel(match.foe);
+    solid = match.turned.solid;
+    open = null;
+    match.glow = new Set(match.turned.good);
+    $('rText').textContent = `${match.turned.ago}つ前の、あなたの番。\n黄色の木をぬくと、そのあとまちがえなければ、${match.foe.name}の番で、ぬける木がなくなります。`;
+    $('rMore').hidden = true;
+    lookAt(match.turned.good[0]);
+    return;
+  }
   yawTo = Math.round(yawTo / QUARTER) * QUARTER;
   solid = unpack(best[keyOf(work)].form, block.size);
   if (showing === 'mine' && lastMine) solid = lastMine;
@@ -523,6 +682,7 @@ $('rMore').addEventListener('click', () => {
 });
 let lastMine = null;
 $('rAi').addEventListener('click', () => {
+  if (duelling()) return people();
   if (showing === 'mine') {
     lastMine = solid;
     solid = unpack(work.form, block.size);
@@ -536,6 +696,7 @@ $('rAi').addEventListener('click', () => {
   dirty = true;
 });
 $('rNext').addEventListener('click', () => {
+  if (duelling()) return duel(match.two ? null : match.won ? nextFoe() : match.foe);
   lastMine = null;
   if (work.daily || work.no >= STAGES.length - 1) list();
   else start({ ...STAGES[work.no + 1], no: work.no + 1 });
@@ -551,17 +712,17 @@ $('sound').addEventListener('click', () => {
 
 /* ---------- 動かす ---------- */
 function drawNow() {
-  view.draw({ solid, holes: open, aim, time, still: calm.matches, sides: true, names: screen === 'title' ? null : nameOf });
+  view.draw({ solid, holes: open, aim, time, still: calm.matches, sides: screen !== 'title', names: nameOf, ...(duelling() ? { backed: match.backed, mates: match.mates, gone: match.gone, glow: match.glow, dark: match.dark } : null) });
 }
 let last = 0;
-let hold = 0;
+let hold = 1.8;
 function frame(t) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (t - last) / 1000 || 0);
   last = t;
   time = t;
-  if (screen === 'list' || !block) return;
-  const showOff = (screen === 'title' || screen === 'result') && !press && !calm.matches;
+  if (screen === 'list' || screen === 'who' || !block) return;
+  const showOff = (screen === 'title' || (screen === 'result' && !duelling())) && !press && !calm.matches;
   if (showOff) {
     // Stands square for a moment at every quarter turn, so the pictures can be read.
     if (hold > 0) hold -= dt;
@@ -591,4 +752,5 @@ new ResizeObserver(fit).observe(canvas);
 
 canvas.tabIndex = 0;
 title();
+document.fonts?.load('20px kage', '前ねこ').then(() => (dirty = true), () => {});
 requestAnimationFrame(frame);

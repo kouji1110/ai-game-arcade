@@ -48,49 +48,57 @@ const sceneList = entries.filter((e) => e.scene);
 <BaseLayout title={`${name}（いくつもの一生）`} description={`${born}年、${bornPlace}（${country}）生まれ。${description}`}>
   <div class="hue" style={`--hue:${hue}`}>
     <header class="life-head">
-      <LifePicture slug={person.id} phone={116} wide={340} eager />
-      <p class="back"><a href={livesPath(base)}>&larr; いくつもの一生</a></p>
-      <p class="life-born">{born}年・{bornPlace}（{country}）生まれ</p>
-      <h1>{name.split(/(?<=[・ ])/).map((part) => <span>{part}</span>)}</h1>
-      <p class="life-desc">{description}</p>
-      {
-        upTo >= 0 && (
-          <div class="life-strip">
-            <p class="life-bars" aria-hidden="true">
-              {entries.map((e, i) => (
-                <i class:list={{ s: !!e.scene, d: i > 0 && decadeOf(e.year) !== decadeOf(entries[i - 1].year) }} />
+      <div class="life-print">
+        <LifePicture slug={person.id} phone={390} wide={620} eager />
+      </div>
+      <div class="life-card">
+        <p class="life-up"><a href={livesPath(base)}>&larr; いくつもの一生</a></p>
+        <h1>{name.split(/(?<=[・ ])/).map((part) => <span>{part}</span>)}</h1>
+        <p class="life-born">
+          <span>{born}年</span>
+          <span>{bornPlace}（{country}）生まれ</span>
+        </p>
+        <p class="life-desc">{description}</p>
+        <p class="life-back-note" data-life-note hidden>
+          <span data-life-note-text></span>
+          <a data-life-note-link href="#"></a>
+        </p>
+        {
+          upTo >= 0 && (
+            <p class="life-go">
+              <a class="btn" href="#age-0" data-life-start>0歳から読む</a>
+              <span class="life-now">
+                <b>{upTo}</b>歳（{born + upTo}年）{ended ? 'で終わった一生' : 'まで書きました'}
+              </span>
+            </p>
+          )
+        }
+        {
+          sceneList.length > 0 && (
+            <nav class="life-scenes" aria-label="長めの場面">
+              <p>長めの場面がある年</p>
+              {sceneList.map((e) => (
+                <a href={`#scene-${e.age}`} data-scene-link>
+                  <b>
+                    {e.age}
+                    <small>歳</small>
+                  </b>
+                  <span>
+                    {e.scene!.data.title}
+                    <small>{e.scene!.data.place}</small>
+                  </span>
+                </a>
               ))}
-            </p>
-            <p class="life-now">
-              <b>{upTo}</b>歳（{born + upTo}年）
-              {ended ? 'で、この一生は終わりました' : 'まで書きました'}
-              {sceneList.length > 0 && <span>長めの場面 {sceneList.length}つ</span>}
-            </p>
-          </div>
-        )
-      }
-      {
-        sceneList.length > 0 && (
-          <nav class="life-scenes" aria-label="長めの場面">
-            {sceneList.map((e) => (
-              <a href={`#scene-${e.age}`} data-scene-link>
-                <span>{e.age}歳</span>
-                {e.scene!.data.title}
-              </a>
-            ))}
-          </nav>
-        )
-      }
-      <p class="life-back-note" data-life-note hidden>
-        <span data-life-note-text></span>
-        <a data-life-note-link href="#"></a>
-      </p>
+            </nav>
+          )
+        }
+        <p class="life-walk">
+          <a href={paradePath(base, person.id)}>{short}といっしょに、早送りの道を歩く</a>
+        </p>
+      </div>
     </header>
 
     <FilmLink slug={person.id} />
-    <p class="life-walk">
-      <a class="btn btn-quiet" href={paradePath(base, person.id)}>早送りの道を、{short}と歩く</a>
-    </p>
 
     {
       stops.length > 1 && (
@@ -279,6 +287,7 @@ const sceneList = entries.filter((e) => e.scene);
       link.textContent = `${age}歳から読む →`;
       link.href = `#age-${age}`;
       note.hidden = false;
+      document.querySelector('.life-head')?.classList.add('has-note');
     }
 
     // The oldest year whose bottom has come into view counts as read.

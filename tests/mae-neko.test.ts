@@ -1,6 +1,8 @@
 /** 前はねこ、横はさかな: every work can be done as light as the page says, and pieces fall as they should. */
 import { describe, expect, it } from 'vitest';
 import { canGlue, chip, count, dailyIndex, grade, holeSides, holes, index, limitFor, makeBlock, pack, pieces, unpack } from '../public/play/mae-neko-yoko-sakana/logic.js';
+import { backed, deal, lottery, pull, safe, think, turningPoint, wins } from '../public/play/mae-neko-yoko-sakana/duel.js';
+import { LADDER, SMALL } from '../public/play/mae-neko-yoko-sakana/match.js';
 import { DAILY, STAGES } from '../public/play/mae-neko-yoko-sakana/forms.js';
 
 interface Work { front: string; side: string; best: number; form: string }
@@ -60,5 +62,75 @@ describe('which shadow has the hole', () => {
     expect(holeSides(with1('side'))).toBe('横');
     expect(holeSides(with1('side', front))).toBe('前と横');
     expect(holeSides(with1('side', front), front)).toBe('横');
+  });
+});
+
+describe('ぬきっこ: one cube each, whoever opens a hole loses', () => {
+  type Who = 'ko' | 'jii' | 'daiku' | 'bucho';
+  /** Somebody who takes any of the cubes that may go (careful), or any cube at all. Whether they win. */
+  const plays = (n: number, who: Who, careful: boolean) => {
+    const { small, turns } = LADDER.find((f) => f.who === who)!;
+    const st = (small ? SMALL[n % SMALL.length] : STAGES[4 + (n % (STAGES.length - 4))]) as Work;
+    const b = makeBlock(st.front, st.side);
+    let solid = deal(b, n * 31 + 7, turns);
+    const luck = lottery(n * 31 + 12);
+    let moves = 0;
+    for (let mine = true; ; mine = !mine, moves++) {
+      const from = careful ? safe(b, solid) : [...solid.keys()].filter((i) => solid[i]);
+      if (mine && !from.length) return false;
+      const r = pull(b, solid, mine ? from[Math.floor(luck() * from.length)]! : think(b, solid, who, luck, moves < 2));
+      if (r.open) return !mine;
+      solid = r.solid;
+    }
+  };
+  const share = (who: Who, careful: boolean, n = 150) => Array.from({ length: n }, (_, k) => plays(k, who, careful)).filter(Boolean).length / n;
+
+  it('begins whole, with cubes that may go', () => {
+    for (let n = 0; n < 12; n++) {
+      const st = STAGES[n] as Work;
+      const b = makeBlock(st.front, st.side);
+      const solid = deal(b, n, 10);
+      expect(holes(b, solid).total).toBe(0);
+      expect(pieces(b, solid)).toHaveLength(1);
+      const may = safe(b, solid);
+      expect(may.length).toBeGreaterThan(3);
+      for (const i of may) expect(backed(b, solid, i)).toEqual({ front: true, side: true });
+    }
+  });
+  it('who looks beats the first two nearly always, who presses anything never the last two', () => {
+    const got = { ko: share('ko', true), jii: share('jii', true), daiku: share('daiku', true), bucho: share('bucho', true) };
+    expect(got.ko, JSON.stringify(got)).toBeGreaterThan(0.65);
+    expect(got.jii, JSON.stringify(got)).toBeGreaterThan(0.6);
+    expect(got.bucho, JSON.stringify(got)).toBeLessThan(0.45);
+    expect(share('daiku', false)).toBeLessThan(0.25);
+    expect(share('bucho', false)).toBeLessThan(0.25);
+  }, 20000);
+  it('the tortoise takes the winning cube when few are left', () => {
+    let read = 0;
+    for (let n = 0; n < 40 && read < 5; n++) {
+      const b = makeBlock('jugi', 'yane');
+      const solid = deal(b, n, 2);
+      const good = safe(b, solid).filter((i) => wins(b, pull(b, solid, i).solid, { n: 160 }) === false);
+      if (!good.length || safe(b, solid).length > 5) continue;
+      read++;
+      expect(good).toContain(think(b, solid, 'bucho', lottery(n)));
+    }
+    expect(read).toBeGreaterThan(2);
+  });
+});
+
+describe('the move that would have won', () => {
+  it('is really a winning one, and stands in a round that was lost', () => {
+    let seen = 0;
+    for (let n = 0; n < 30 && seen < 4; n++) {
+      const p = SMALL[n % SMALL.length]!;
+      const b = makeBlock(p.front, p.side);
+      const steps = [deal(b, n, 5), deal(b, n, 3), deal(b, n, 1)];
+      const t = turningPoint(b, steps);
+      if (!t) continue;
+      seen++;
+      for (const i of t.good) expect(wins(b, pull(b, t.solid, i).solid, { n: 2000 })).toBe(false);
+    }
+    expect(seen).toBe(4);
   });
 });

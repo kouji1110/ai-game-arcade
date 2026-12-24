@@ -1,180 +1,217 @@
 /* ---------- One person ---------- */
 
+/* The person's print fills one side of the window (on a phone, its width); the rest is the dark of the same print. */
 .life-head {
-  margin: 16px 0 0;
-  padding: 40px 44px;
-  border-radius: var(--r-lg);
-  background: var(--pc-soft);
+  --deep: oklch(0.31 0.075 var(--hue));
+  --paper: #f3efe3;
+  display: grid;
+  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
+  margin: 0 calc(50% - 50vw);
+  background: var(--deep);
+  color: var(--paper);
 }
 
-.life-head .life-pic {
-  float: right;
-  width: min(34%, 340px);
-  margin: 0 0 16px 40px;
+.life-print {
+  position: relative;
+  min-height: calc(100svh - var(--head-top, 110px));
 }
 
-.life-head::after {
-  content: '';
-  display: block;
-  clear: both;
+.life-print .life-pic {
+  position: sticky;
+  top: var(--header-h, 60px);
+  width: 100%;
+  height: calc(100svh - var(--header-h, 60px));
+  max-height: 1000px;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: 50% 0;
 }
 
-.life-head .back {
-  margin: 0 0 28px;
+.life-up {
+  margin: 0 0 14px;
 }
 
-.life-head .back a {
-  background: var(--bg);
-}
-
-.life-head .life-born {
-  display: flex;
+.life-up a,
+.life-walk a {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  margin: 0 0 8px;
+  min-height: 44px;
+  color: inherit;
   font-size: var(--fs-sm);
-  font-weight: 800;
-  color: var(--pc-ink);
+  font-weight: 700;
+  text-underline-offset: 5px;
 }
 
-.life-head .life-born::before {
-  content: '';
-  flex: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--pc);
+.life-up a:not(:hover) {
+  text-decoration: none;
+}
+
+.life-card {
+  align-self: center;
+  max-width: 780px;
+  padding: 48px clamp(20px, 5vw, 88px);
 }
 
 .life-head h1 {
-  margin: 0 0 14px;
-  font-size: clamp(2.25rem, 6vw, 4.25rem);
-  line-height: 1.12;
+  margin: 0;
+  font-size: clamp(2.25rem, 5vw, 5rem);
+  line-height: 1.1;
   letter-spacing: -0.03em;
 }
 
-/* A name turns only between its parts, never inside one; on a phone the longest part stands beside the portrait. */
-.life-head h1 span {
+/* A name turns only between its parts, never inside one. */
+.life-head h1 span,
+.life-born span {
   display: inline-block;
+}
+
+.life-head h1 span {
   white-space: nowrap;
 }
 
-@media (max-width: 600px) {
-  .life-head h1 {
-    font-size: min(2.25rem, 8.2vw);
-  }
+.life-head .life-born {
+  margin: 12px 0 0;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.life-born span:first-child {
+  margin-right: 0.8em;
 }
 
 .life-head .life-desc {
   max-width: 34em;
-  margin: 0;
+  margin: 20px 0 0;
   font-size: var(--fs-lg);
   line-height: 1.8;
 }
 
-/* One bar per written year; years with a longer scene stand taller. */
-.life-strip {
-  margin-top: 28px;
-}
-
-.life-bars {
+.life-go {
   display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 44px;
-  max-width: 760px;
-  margin: 0 0 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  margin: 26px 0 0;
 }
 
-.life-bars i {
-  flex: 1 1 0;
-  min-width: 1px;
-  max-width: 14px;
-  height: 18px;
-  border-radius: 2px;
-  background: var(--pc-mid);
+.life-go .btn,
+.life-head .life-back-note a {
+  min-height: 52px;
+  background: var(--paper);
+  color: #14181a;
 }
 
-.life-bars i.d {
-  margin-left: 6px;
+.life-go .btn:hover,
+.life-head .life-back-note a:hover {
+  background: var(--hi);
+  color: var(--on-hi);
 }
 
-.life-bars i.s {
-  height: 44px;
-  background: var(--pc);
+.has-note .life-go .btn {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--paper);
+  color: var(--paper);
 }
 
 .life-now {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 4px;
-  margin: 0;
   font-size: var(--fs-sm);
   font-weight: 700;
-  line-height: 1.5;
 }
 
 .life-now b {
+  margin-right: 1px;
   font-family: var(--display);
-  font-size: var(--fs-2xl);
+  font-size: var(--fs-xl);
   font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
-}
-
-.life-now span {
-  margin-left: 12px;
-  color: var(--pc-ink);
 }
 
 /* The longer scenes, straight from the head: the best way into a life. */
 .life-scenes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 18px;
+  margin-top: 30px;
+}
+
+.life-scenes p {
+  margin: 0 0 4px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
 }
 
 .life-scenes a {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: 3.4rem minmax(0, 1fr);
+  align-items: baseline;
   min-height: 44px;
-  padding: 0 18px 0 8px;
-  border-radius: var(--r-pill);
-  background: var(--bg);
-  color: var(--text);
-  font-weight: 700;
+  padding: 7px 10px;
+  margin-inline: -10px;
+  border-radius: var(--r-sm, 10px);
+  color: inherit;
   text-decoration: none;
 }
 
-.life-scenes a span {
-  display: inline-flex;
-  align-items: center;
-  min-height: 30px;
-  padding: 0 10px;
-  border-radius: var(--r-pill);
-  background: var(--pc-ink);
-  color: var(--bg);
+.life-scenes a:hover {
+  background: var(--paper);
+  color: #14181a;
+}
+
+.life-scenes b {
   font-family: var(--display);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-xl);
   font-weight: 800;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
 
-.life-scenes a:hover {
-  background: var(--pc-ink);
-  color: var(--bg);
+.life-scenes b small {
+  margin-left: 1px;
+  font-size: var(--fs-2xs);
+}
+
+.life-scenes span {
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.life-scenes span small {
+  display: block;
+  overflow: hidden;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .life-walk {
-  margin: 20px 0;
+  margin: 18px 0 0;
+}
+
+/* A window taller than wide: the print whole, beside the words. */
+@media (max-width: 1000px) and (min-width: 641px) {
+  .life-head {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .life-print {
+    min-height: 0;
+  }
+
+  .life-print .life-pic {
+    height: auto;
+    max-height: none;
+  }
+
+  .life-card {
+    padding: 28px 32px;
+  }
+}
+
+.life-head + .film-link {
+  margin-top: 24px;
 }
 
 .life-head .life-back-note {
-  margin-top: 18px;
+  margin-top: 20px;
 }
 
 /* しおり: 「前は12歳まで読みました」 with a button to carry on. */
@@ -598,33 +635,43 @@
   }
 }
 
-@media (max-width: 900px) {
-  .life-head {
-    padding: 28px 24px;
-  }
-}
-
 @media (max-width: 640px) {
   .life-head {
-    margin-inline: -8px;
-    padding: 20px 18px 24px;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .life-now span {
-    flex-basis: 100%;
-    margin-left: 0;
+  /* The top of the print, so that the name and the first button stand in the same window. */
+  .life-print {
+    min-height: 0;
   }
 
-  .life-bars i.d {
-    margin-left: 3px;
+  .life-print .life-pic {
+    position: static;
+    height: auto;
+    max-height: calc(100svh - var(--head-top, 110px) - 190px);
+    aspect-ratio: 3 / 4;
   }
 
-  .life-head .back {
-    margin-bottom: 20px;
+  .life-card {
+    padding: 4px 18px 28px;
+  }
+
+  .life-up {
+    margin: 0;
+  }
+
+  .life-head .life-born {
+    margin-top: 4px;
+    font-size: var(--fs-sm);
   }
 
   .life-head .life-desc {
+    margin-top: 12px;
     font-size: var(--fs-base);
+  }
+
+  .life-go {
+    margin-top: 18px;
   }
 
   .ly,

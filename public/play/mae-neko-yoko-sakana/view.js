@@ -1,12 +1,17 @@
-// The room: two paper screens, a turntable, and the wooden solid on it.
+// The corner of a plastered room, as on the poster: two lamps throw the two shadows of the wooden solid on its two walls.
 import { cellOf, index } from './logic.js';
 
 const TONES = {
-  wood: { top: '#f0c886', left: '#d69c58', right: '#b27a3f', line: '#8c5c2d' },
-  lit: { top: '#fff2a0', left: '#ffe500', right: '#e3c200', line: '#8c7400' },
-  glue: { top: '#ffffff', left: '#ece8f2', right: '#cfc9dc', line: '#857d99' },
+  wood: { top: '#f7bd84', left: '#e8954f', right: '#b8672c', line: '#7a3f17' },
+  lit: { top: '#fff6bf', left: '#ffe500', right: '#e3c200', line: '#7a5f00' },
+  mate: { top: '#fffbe6', left: '#fbe9ae', right: '#dfc67c', line: '#7a5f00' },
+  glue: { top: '#ffffff', left: '#eee9df', right: '#cfc7b8', line: '#857b6b' },
 };
-const ROOM = { wall: '#332f3f', wallLow: '#2a2734', floor: '#5b463b', plank: '#4d3a31', disc: '#83583c', discRim: '#60402c', frame: '#20161a', paper: '#fbeccb', bars: '#d9bd8d', shadow: '#2c2230', hole: '#ff7043', mark: '#ffe500' };
+const INK = '#1a1714';
+const ROOM = { dark: '#8f877b', wall: '#bdb5a7', light: '#f6efe0', floor: '#655a4d', floorFar: '#4e453b', disc: '#39322b', discRim: '#211d19', paper: '#fbf3e4', hole: '#fffbe0', holeRim: '#f2552c', mark: '#ffe500' };
+/** どれだけ壁がななめに見えるか。左右の壁は、まん中の角へむかって上がる。 */
+const SLANT = 0.17;
+const SERIF = 'kage';
 
 const FACES = [
   { n: [1, 0, 0], c: [[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]] },
@@ -57,18 +62,18 @@ export function createView(canvas, biggest = 58) {
     const wide = w > view.h * 1.12;
     // The first page keeps room above and below for its words.
     const h = view.h - view.bottom;
-    const m = Math.max(10, Math.min(22, w * 0.03));
-    const label = 32;
+    const m = Math.max(12, Math.min(26, w * 0.035));
+    const label = 34;
     let q;
     let y0;
     let area;
     if (wide) {
-      q = Math.min((w * 0.29) / cols, (h * 0.52) / rows);
-      y0 = Math.max(m, h * 0.09);
+      q = Math.min((w * 0.29) / cols, ((h - view.top * 0.62) * 0.52) / rows);
+      y0 = Math.max(m, h * 0.09) + view.top * 0.62;
       area = { x: q * cols * 0.98 + m, y: m + view.top * 0.5, w: w - 2 * (q * cols * 0.98 + m), h: h - view.top * 0.5 - m * 1.4 - (view.top || h > 420 ? 0 : 30) };
     } else {
       q = Math.min((w - 3 * m) / 2 / cols, ((h - view.top) * (h - view.top < 470 ? 0.29 : 0.34)) / rows);
-      y0 = m + view.top;
+      y0 = m + 6 + view.top;
       area = { x: 0, y: y0 + q * rows + label + 6, w, h: h - (y0 + q * rows + label + 6) - (view.top ? 8 : 34) }; // 遊ぶ画面では、下のひとことが、台の札にかからないように
     }
     const pw = q * cols;
@@ -83,7 +88,7 @@ export function createView(canvas, biggest = 58) {
       cx: w / 2,
       // Middle of the turntable's top.
       cy: area.y + area.h / 2 + (block.h * Math.cos(0.5) * s) / 2 - 2,
-      floor: area.y + area.h * (wide ? 0.6 : 0.42),
+      floor: y0 + ph + (wide ? 74 : 40),
     };
   }
 
@@ -122,25 +127,80 @@ export function createView(canvas, biggest = 58) {
     ][k];
   };
 
+  /** 部屋は、大きさが変わったときだけ描く。 */
+  let kept = null;
+  function plaster() {
+    const { w, h, lay } = view;
+    const key = [w, h, lay.floor, lay.left.x, lay.pw, canvas.width].join();
+    if (kept?.key === key) return kept.sheet;
+    const sheet = document.createElement('canvas');
+    sheet.width = canvas.width;
+    sheet.height = canvas.height;
+    const k = sheet.getContext('2d');
+    k.scale(canvas.width / w, canvas.width / w);
+    k.fillStyle = ROOM.wall;
+    k.fillRect(0, 0, w, h);
+    for (const [at, from, to] of [[lay.left, 0, lay.cx], [lay.right, lay.cx, w]]) {
+      k.save();
+      k.beginPath();
+      k.rect(from, 0, to - from, h);
+      k.clip();
+      const x = at.x + lay.pw / 2;
+      const y = at.y + lay.ph * 0.55;
+      const r = Math.max(lay.pw, lay.ph) * 1.25;
+      const pool = k.createRadialGradient(x, y, r * 0.1, x, y, r);
+      pool.addColorStop(0, ROOM.light);
+      pool.addColorStop(0.55, '#e2dacb');
+      pool.addColorStop(1, 'rgb(189 181 167 / 0)');
+      k.fillStyle = pool;
+      k.fillRect(from, 0, to - from, h);
+      const corner = k.createLinearGradient(lay.cx, 0, from ? lay.cx + 70 : lay.cx - 70, 0);
+      corner.addColorStop(0, `rgb(58 48 38 / ${from ? 0.34 : 0.24})`);
+      corner.addColorStop(1, 'rgb(58 48 38 / 0)');
+      k.fillStyle = corner;
+      k.fillRect(from, 0, to - from, h);
+      k.restore();
+    }
+    const top = k.createLinearGradient(0, 0, 0, Math.max(60, h * 0.25));
+    top.addColorStop(0, 'rgb(58 48 38 / 0.4)');
+    top.addColorStop(1, 'rgb(58 48 38 / 0)');
+    k.fillStyle = top;
+    k.fillRect(0, 0, w, h);
+    // ゆか。角から、左右の手前へ
+    const drop = (w / 2) * SLANT * 1.5;
+    const floor = k.createLinearGradient(0, lay.floor, 0, h);
+    floor.addColorStop(0, ROOM.floorFar);
+    floor.addColorStop(1, ROOM.floor);
+    k.fillStyle = floor;
+    k.beginPath();
+    k.moveTo(lay.cx, lay.floor);
+    k.lineTo(w, lay.floor + drop);
+    k.lineTo(w, h);
+    k.lineTo(0, h);
+    k.lineTo(0, lay.floor + drop);
+    k.fill();
+    // しっくいの、こまかい粒
+    let n = 7;
+    k.fillStyle = 'rgb(40 32 24 / 0.05)';
+    for (let i = 0; i < 2600; i++) {
+      n = (n * 16807) % 2147483647;
+      const x = (n / 2147483647) * w;
+      n = (n * 16807) % 2147483647;
+      k.fillRect(x, (n / 2147483647) * h, 1.3, 1.3);
+    }
+    kept = { key, sheet };
+    return sheet;
+  }
   function room() {
     const { w, h, lay } = view;
-    g.fillStyle = ROOM.wall;
-    g.fillRect(0, 0, w, h);
-    g.fillStyle = ROOM.wallLow;
-    g.fillRect(0, lay.floor - 10, w, 10);
-    g.fillStyle = ROOM.floor;
-    g.fillRect(0, lay.floor, w, h - lay.floor);
-    g.strokeStyle = ROOM.plank;
-    g.lineWidth = 2;
-    for (let y = lay.floor + 22, d = 26; y < h; y += d, d *= 1.22) {
-      g.beginPath();
-      g.moveTo(0, y);
-      g.lineTo(w, y);
-      g.stroke();
-    }
+    g.drawImage(plaster(), 0, 0, w, h);
     const r = (lay.n * Math.SQRT2 * 0.5 + 0.45) * lay.s;
     const ry = r * Math.sin(view.pitch);
     const t = lay.s * 0.36 * Math.cos(view.pitch);
+    g.fillStyle = 'rgb(20 16 12 / 0.28)';
+    g.beginPath();
+    g.ellipse(lay.cx, lay.cy + t + r * 0.09, r * 1.06, ry * 1.08, 0, 0, Math.PI * 2);
+    g.fill();
     g.fillStyle = ROOM.discRim;
     g.beginPath();
     g.ellipse(lay.cx, lay.cy + t, r, ry, 0, 0, Math.PI);
@@ -156,7 +216,7 @@ export function createView(canvas, biggest = 58) {
       const a = view.yaw + (i * Math.PI) / 6;
       const X = Math.cos(a) * r * 0.93;
       const Y = Math.sin(a) * r * 0.93;
-      g.fillStyle = i % 3 ? ROOM.discRim : '#c99a6b';
+      g.fillStyle = i % 3 ? '#5d5245' : '#d9a06a';
       g.beginPath();
       g.ellipse(lay.cx + X, lay.cy - Y * Math.sin(view.pitch), 2.4, 2.4 * Math.sin(view.pitch) + 0.6, 0, 0, Math.PI * 2);
       g.fill();
@@ -165,13 +225,13 @@ export function createView(canvas, biggest = 58) {
 
   /** 「前」「横」の札。台のふちと、影の名前の横に、同じ形で出す。 */
   function tag(x, y, word) {
-    const r = view.lay.wide ? 15 : 13;
+    const r = Math.max(9, Math.min(view.lay.wide ? 15 : 13, view.lay.s * 0.5));
     g.fillStyle = ROOM.paper;
     g.beginPath();
     g.roundRect(x - r, y - r, r * 2, r * 2, r * 0.55);
     g.fill();
-    g.fillStyle = '#20161a';
-    g.font = `800 ${r * 1.2}px ${FONT}`;
+    g.fillStyle = INK;
+    g.font = `400 ${r * 1.3}px ${SERIF}, ${FONT}`;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillText(word, x, y + 1);
@@ -185,71 +245,117 @@ export function createView(canvas, biggest = 58) {
     for (const [word, X, Y] of [['前', s, -c], ['横', c, s]]) tag(lay.cx + (X + Y) * HALF * r, lay.cy - (Y - X) * HALF * Math.sin(view.pitch) * r, word);
   }
 
+  /** 壁にそって、ななめに描く。 */
+  function along(at, draw) {
+    const left = at === view.lay.left;
+    const mid = at.x + view.lay.pw / 2;
+    g.save();
+    g.transform(1, left ? -SLANT : SLANT, 0, 1, 0, (left ? 1 : -1) * SLANT * mid);
+    draw();
+    g.restore();
+  }
   function screen(at, axis, pic, solid, state) {
     const { q, pw, ph, n } = view.lay;
-    const f = Math.max(5, q * 0.34);
-    g.fillStyle = ROOM.frame;
-    g.fillRect(at.x - f, at.y - f, pw + f * 2, ph + f * 2);
-    g.fillStyle = ROOM.paper;
-    g.fillRect(at.x, at.y, pw, ph);
     const mid = at.x + pw / 2;
     const base = at.y + ph;
-    g.save();
-    g.beginPath();
-    g.rect(at.x, at.y, pw, ph);
-    g.clip();
-    const wide = Math.abs(Math.cos(view.yaw)) + Math.abs(Math.sin(view.yaw));
-    const shade = (x, y, z) => {
-      const p = turn(x + 0.5, y + 0.5)[axis];
-      g.fillRect(mid + (p - wide / 2) * q - 0.3, base - (z + 1) * q - 0.3, wide * q + 0.6, q + 0.6);
-    };
-    g.fillStyle = ROOM.shadow;
-    for (let i = 0; i < block.size; i++)
-      if (solid[i]) {
-        const c = cellOf(block, i);
-        shade(c.x, c.y, c.z);
+    const front = pic.cells === block.front;
+    along(at, () => {
+      const wide = Math.abs(Math.cos(view.yaw)) + Math.abs(Math.sin(view.yaw));
+      // 影は1まいの形にしてから、ふちをぼかして1回で塗る
+      g.beginPath();
+      const shade = (x, y, z) => {
+        const p = turn(x + 0.5, y + 0.5)[axis];
+        g.rect(mid + (p - wide / 2) * q - 0.3, base - (z + 1) * q - 0.3, wide * q + 0.6, q + 0.6);
+      };
+      const done = new Set();
+      for (let i = 0; i < block.size; i++)
+        if (solid[i]) {
+          const c = cellOf(block, i);
+          const spot = Math.round(turn(c.x, c.y)[axis] * 20) * 100 + c.z;
+          if (done.has(spot)) continue;
+          done.add(spot);
+          shade(c.x, c.y, c.z);
+        }
+      for (const c of view.falling) if (c.z > -1.5) shade(c.x, c.y, c.z);
+      g.fillStyle = INK;
+      g.shadowColor = 'rgb(26 23 20 / 0.75)';
+      g.shadowBlur = Math.max(4, q * 0.35) * (canvas.width / view.w);
+      g.fill();
+      g.shadowBlur = 0;
+      g.shadowColor = 'transparent';
+      const sq = square();
+      const cellAt = (c, z) => {
+        const col = pic.flip ? pic.w - 1 - c : c;
+        return [mid + (col - pic.w / 2) * q, base - (z + 1) * q];
+      };
+      // 木1個ぶんの目もり
+      g.globalAlpha = 0.17 * sq;
+      g.strokeStyle = '#8a7a63';
+      g.lineWidth = 1;
+      g.beginPath();
+      for (let k = 0; k <= n; k++) {
+        g.moveTo(mid + (k - n / 2) * q, base);
+        g.lineTo(mid + (k - n / 2) * q, base - block.h * q);
       }
-    for (const c of view.falling) shade(c.x, c.y, c.z);
-    const sq = square();
-    const cellAt = (c, z) => {
-      const col = pic.flip ? pic.w - 1 - c : c;
-      return [mid + (col - pic.w / 2) * q, base - (z + 1) * q];
-    };
-    if (sq > 0 && state.holes) {
-      const open = pic.id === block.frontId && pic.cells === block.front ? state.holes.front : state.holes.side;
-      g.globalAlpha = sq * (state.still ? 1 : 0.72 + 0.28 * Math.sin(state.time / 130));
-      g.fillStyle = ROOM.hole;
-      open.forEach((v, i) => {
-        if (!v) return;
-        const [x, y] = cellAt(i % pic.w, Math.floor(i / pic.w));
-        g.fillRect(x + 1, y + 1, q - 2, q - 2);
-      });
+      for (let k = 0; k <= block.h; k++) {
+        g.moveTo(mid - (n / 2) * q, base - k * q);
+        g.lineTo(mid + (n / 2) * q, base - k * q);
+      }
+      g.stroke();
       g.globalAlpha = 1;
-    }
-    // The wooden bars of the screen, one square to a cube.
-    g.strokeStyle = ROOM.bars;
-    g.globalAlpha = 0.55;
-    g.lineWidth = 1;
-    const x0 = mid - (n / 2) * q;
-    g.beginPath();
-    for (let x = x0 - q; x <= at.x + pw + 1; x += q) {
-      g.moveTo(x, at.y);
-      g.lineTo(x, base);
-    }
-    for (let y = base; y >= at.y - 1; y -= q) {
-      g.moveTo(at.x, y);
-      g.lineTo(at.x + pw, y);
-    }
-    g.stroke();
-    g.globalAlpha = 1;
-    if (state.aim && sq > 0.5) {
-      const c = cellOf(block, state.aim.cell);
-      const p = turn(c.x + 0.5, c.y + 0.5)[axis];
-      g.strokeStyle = ROOM.mark;
-      g.lineWidth = 3;
-      g.strokeRect(mid + (p - 0.5) * q + 0.5, base - (c.z + 1) * q + 0.5, q - 1, q - 1);
-    }
-    g.restore();
+      if (sq > 0 && state.holes) {
+        const open = front ? state.holes.front : state.holes.side;
+        g.globalAlpha = sq * (state.still ? 1 : 0.8 + 0.2 * Math.sin(state.time / 150));
+        open.forEach((v, i) => {
+          if (!v) return;
+          const [x, y] = cellAt(i % pic.w, Math.floor(i / pic.w));
+          g.fillStyle = ROOM.hole;
+          g.fillRect(x, y, q, q);
+          g.strokeStyle = ROOM.holeRim;
+          g.lineWidth = Math.max(2.5, q * 0.16);
+          g.strokeRect(x, y, q, q);
+        });
+        g.globalAlpha = 1;
+      }
+      if (state.aim && sq > 0.5) {
+        const c = cellOf(block, state.aim.cell);
+        const p = turn(c.x + 0.5, c.y + 0.5)[axis];
+        const x = mid + (p - 0.5) * q;
+        const y = base - (c.z + 1) * q;
+        const only = state.backed && !(front ? state.backed.front : state.backed.side);
+        if (state.backed) {
+          g.fillStyle = only ? ROOM.holeRim : ROOM.mark;
+          g.fillRect(x, y, q, q);
+          g.strokeStyle = INK;
+          g.lineWidth = Math.max(2, q * 0.14);
+          g.lineCap = 'round';
+          g.beginPath();
+          if (only) {
+            g.moveTo(x + q * 0.28, y + q * 0.28);
+            g.lineTo(x + q * 0.72, y + q * 0.72);
+            g.moveTo(x + q * 0.72, y + q * 0.28);
+            g.lineTo(x + q * 0.28, y + q * 0.72);
+          } else g.arc(x + q / 2, y + q / 2, q * 0.24, 0, Math.PI * 2);
+          g.stroke();
+        } else {
+          g.strokeStyle = ROOM.mark;
+          g.lineWidth = 3;
+          g.strokeRect(x + 0.5, y + 0.5, q - 1, q - 1);
+        }
+      }
+      // 壁に書いた、影の名前
+      if (state.sides && sq > 0) {
+        const name = state.names?.(pic.id) ?? '';
+        const big = view.lay.wide ? 24 : 18;
+        g.globalAlpha = sq;
+        g.font = `400 ${big}px ${SERIF}, ${FONT}`;
+        g.textAlign = 'center';
+        g.textBaseline = 'alphabetic';
+        g.fillStyle = INK;
+        g.fillText(`${front ? '前' : '横'}は${name}`, mid, base + big + 6, pw);
+        g.globalAlpha = 1;
+      }
+    });
   }
 
   const quad = (p) => {
@@ -259,7 +365,7 @@ export function createView(canvas, biggest = 58) {
     g.closePath();
   };
 
-  /** state: { solid, holes, aim, time, still, names, sides } */
+  /** state: { solid, holes, aim, time, still, names, sides, backed, mates, gone, glow, dark } */
   view.draw = (state) => {
     if (!block || !view.lay) return;
     const { solid } = state;
@@ -268,23 +374,6 @@ export function createView(canvas, biggest = 58) {
     const pics = view.screens();
     screen(view.lay.left, 0, pics.left, solid, state);
     screen(view.lay.right, 1, pics.right, solid, state);
-    if (state.sides) {
-      g.globalAlpha = square();
-      for (const [at, pic] of [[view.lay.left, pics.left], [view.lay.right, pics.right]]) {
-        const name = state.names?.(pic.id) ?? '';
-        const [x, y] = [at.x + view.lay.pw / 2, at.y + view.lay.ph + (view.lay.wide ? 31 : 26)];
-        g.font = `800 ${view.lay.wide ? 17 : 15}px ${FONT}`;
-        const w = name ? g.measureText(name).width + 8 : 0;
-        g.textAlign = 'left';
-        g.textBaseline = 'middle';
-        g.fillStyle = '#fbeccb';
-        const r = view.lay.wide ? 15 : 13;
-        g.fillText(name, x - (w + r * 2) / 2 + r * 2 + 8, y + 1);
-        tag(x - w / 2, y, pic.cells === block.front ? '前' : '横');
-      }
-      g.globalAlpha = 1;
-    }
-
     // Faces that look at the viewer, far to near.
     const cy = Math.cos(view.yaw);
     const sy = Math.sin(view.yaw);
@@ -304,7 +393,7 @@ export function createView(canvas, biggest = 58) {
     view.faces = [];
     g.lineJoin = 'round';
     for (const c of cubes) {
-      const tones = c.i >= 0 && state.aim?.cell === c.i ? TONES.lit : TONES.wood;
+      const tones = c.i >= 0 && (state.aim?.cell === c.i || state.glow?.has(c.i)) ? TONES.lit : state.mates?.has(c.i) ? TONES.mate : TONES.wood;
       for (const f of seen) {
         const nx = c.x + f.n[0];
         const ny = c.y + f.n[1];
@@ -319,6 +408,21 @@ export function createView(canvas, biggest = 58) {
         g.stroke();
         if (c.i >= 0) view.faces.push({ i: c.i, n: f.n, pts });
       }
+    }
+    // かくれている木も、ふちだけは見える。gone は、いまぬかれた所
+    for (const set of [state.mates, state.gone]) {
+      if (!set) continue;
+      g.strokeStyle = set === state.gone ? '#fbf3e4' : ROOM.mark;
+      g.setLineDash(set === state.gone ? [4, 4] : []);
+      g.lineWidth = 2;
+      for (const i of set) {
+        const c = cellOf(block, i);
+        for (const f of seen) {
+          quad(f.c.map((k) => project(c.x + k[0], c.y + k[1], c.z + k[2])));
+          g.stroke();
+        }
+      }
+      g.setLineDash([]);
     }
     if (state.aim?.glue !== undefined && state.aim.glue >= 0) {
       const c = cellOf(block, state.aim.glue);
@@ -339,6 +443,10 @@ export function createView(canvas, biggest = 58) {
       g.fillStyle = p.f;
       g.fillRect(-p.r, -p.r * 0.5, p.r * 2, p.r);
       g.restore();
+    }
+    if (state.dark > 0) {
+      g.fillStyle = `rgb(10 8 6 / ${state.dark})`;
+      g.fillRect(0, 0, view.w, view.h);
     }
   };
 
@@ -370,7 +478,7 @@ export function createView(canvas, biggest = 58) {
     for (let k = 0; k < n; k++) {
       const a = Math.random() * Math.PI * 2;
       const v = 60 + Math.random() * 170;
-      view.chips.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, a, va: (Math.random() - 0.5) * 16, r: view.lay.s * (0.08 + Math.random() * 0.13), f: ['#f0c886', '#d69c58', '#fbeccb'][k % 3], t: 0 });
+      view.chips.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, a, va: (Math.random() - 0.5) * 16, r: view.lay.s * (0.08 + Math.random() * 0.13), f: ['#f7bd84', '#e8954f', '#fbf3e4'][k % 3], t: 0 });
     }
   };
   view.drop = (cells) => {

@@ -255,27 +255,71 @@
   }
 }
 
+/* On a phone the five have to be compared, so all of them stand in one window. */
 @media (max-width: 640px) {
+  .liar {
+    padding-top: 18px;
+  }
+
+  .liar-wall {
+    gap: 14px;
+    margin-top: 12px;
+  }
+
+  .liar-wall li {
+    grid-template-columns: 25% minmax(0, 1fr);
+    gap: 0 16px;
+  }
+
   .liar-says {
-    padding: 10px 12px 18px;
+    min-height: 58px;
+    margin-top: 0;
+    padding: 7px 58px 7px 12px;
+    font-size: var(--fs-md);
+    line-height: 1.45;
+  }
+
+  .liar-says::before {
+    right: 8px;
+    bottom: 8px;
+    padding-inline: 10px;
+  }
+
+  .liar-says.is-liar::before {
     font-size: var(--fs-md);
   }
 
-  .liar-case {
-    gap: 8px;
+  .liar-says::after {
+    top: 20px;
   }
 
-  .liar-case p {
+  .liar-case {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 8px;
+  }
+
+  .liar-case strong {
+    font-size: var(--fs-md);
+    line-height: 1.35;
+  }
+
+  .liar-case p,
+  .liar-long {
     display: none;
   }
 
   .liar-case .btn {
-    width: 100%;
-    padding-inline: 8px;
+    flex: none;
+    min-height: 44px;
+    padding-inline: 18px;
   }
 
   .liar [data-liar-say] {
     min-height: 3.4em;
+    margin-top: 4px;
     font-size: var(--fs-base);
   }
 }
