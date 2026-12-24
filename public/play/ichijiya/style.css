@@ -67,10 +67,12 @@ button:disabled { cursor: default; }
 #say { font: 800 17px/1.45 -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; }
 #say span { display: block; }
 #say small { font-size: 14px; }
-#slots { display: flex; gap: 10px; margin-top: 6px; }
-#slots:empty { display: none; }
-#slots div { display: flex; align-items: center; gap: 6px; font-size: 23px; }
-#slots .shade { width: 50px; height: 50px; padding: 4px; border-radius: 5px; background: var(--jade); }
+/* お客の顔と同じ大きさ。1つなら大きく、2つなら上と下に */
+#slots { flex: none; width: clamp(76px, 22vw, 110px); aspect-ratio: 1; display: grid; grid-auto-rows: minmax(0, 1fr); gap: 4px; }
+#slots div { min-height: 0; display: flex; align-items: center; justify-content: center; gap: 4px; }
+#slots div:only-child { flex-direction: column; gap: 0; }
+#slots b { font-weight: 400; font-size: 21px; line-height: 1.1; white-space: nowrap; }
+#slots .shade { flex: 0 1 auto; min-height: 0; height: 100%; aspect-ratio: 1; padding: 3px; border-radius: 5px; background: var(--cream); }
 #slots .shade svg { filter: brightness(0); }
 #slots .shade.clear svg { filter: none; }
 
@@ -85,7 +87,10 @@ button:disabled { cursor: default; }
 .kana .tile:last-child { transform: rotate(1.4deg); }
 .item:nth-child(even) .tile:first-child { transform: rotate(1.2deg); }
 .item:nth-child(even) .tile:last-child { transform: rotate(-1.8deg); }
-button.tile:enabled:hover { background: #fff8e6; }
+/* 手の字では言葉にならない字は、板にはまって、しずんでいる */
+.tile.flat { background: #a9b79b; box-shadow: inset 0 3px 0 rgba(14, 63, 51, 0.35); }
+button.tile.flat:enabled:hover { background: #b3c0a5; }
+button.tile:not(.flat):enabled:hover { background: #fff8e6; }
 button.tile:enabled:active { transform: translate(2px, 3px); }
 button.tile:enabled:active { box-shadow: none; }
 .tile.new { color: var(--red); }
@@ -126,9 +131,6 @@ button.tile:enabled:active { box-shadow: none; }
   .btn.small { font-size: 17px; }
   .t-label { flex: 1 0 100%; margin-bottom: -4px; }
   .t-label br { display: none; }
-  #slots { gap: 8px; }
-  #slots div { gap: 5px; font-size: 19px; }
-  #slots .shade { width: 44px; height: 44px; }
 }
 @media (max-height: 700px) {
   #hand { width: 70px; height: 70px; font-size: 60px; }
@@ -142,7 +144,7 @@ button.tile:enabled:active { box-shadow: none; }
 @media (min-aspect-ratio: 1/1) {
   #shop { grid-template: 'guest shelf' minmax(0, 1fr) 'counter shelf' auto / minmax(260px, 38%) minmax(0, 1fr); }
   #guest { grid-area: guest; flex-direction: column; justify-content: center; padding: 4px 18px 14px; }
-  #face { width: clamp(70px, 26vh, 190px); }
+  #face, #slots { width: clamp(70px, 26vh, 190px); }
   #bubble { flex: none; width: 100%; }
   #bubble::before { left: 50%; top: -12px; margin: 0 0 0 -9px; border-width: 0 9px 13px; border-color: transparent transparent var(--cream); }
   #shelf { grid-area: shelf; }
@@ -153,14 +155,12 @@ button.tile:enabled:active { box-shadow: none; }
   #bar { height: 44px; }
   #shop { height: calc(100% - 44px); }
   #guest { flex-direction: row; padding: 0 12px 6px; gap: 14px; }
-  #face { width: 72px; }
+  #face, #slots { width: 72px; }
   #bubble { flex: 1; padding: 7px 12px; }
   #bubble::before { left: -12px; top: 50%; margin: -9px 0 0; border-width: 9px 13px 9px 0; border-color: transparent var(--cream) transparent transparent; }
   #say { font-size: 15px; line-height: 1.35; }
   #say small { font-size: 13px; }
-  #slots { margin-top: 2px; }
-  #slots .shade { width: 34px; height: 34px; padding: 2px; }
-  #slots div { font-size: 18px; }
+  #slots b { font-size: 17px; }
   #msg { min-height: 24px; font-size: 16px; }
   #hand { width: 60px; height: 60px; font-size: 50px; }
   #trail { margin: 4px 0 8px; }
