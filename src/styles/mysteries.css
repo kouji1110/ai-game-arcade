@@ -83,7 +83,6 @@
   width: auto;
 }
 
-.my-wall,
 .my-tables {
   display: grid;
   margin: 0;
@@ -91,35 +90,9 @@
   list-style: none;
 }
 
-.my-wall {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 40px 28px;
-}
-
-/* Four or five in one row: under three, the rest would leave a hole. */
-@media (min-width: 1000px) {
-  .my-wall:has(> li:nth-child(4):last-child) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 24px;
-  }
-  .my-wall:has(> li:nth-child(5):last-child) {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 20px;
-  }
-}
-
-.my-wall a,
 .my-tables a {
   color: var(--text);
   text-decoration: none;
-}
-
-.my-wall a {
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  justify-items: start;
-  gap: 14px;
-  height: 100%;
 }
 
 .my-hang {
@@ -131,14 +104,8 @@
 
 /* Only for a mouse: on a phone the poster touched last would stay tilted. */
 @media (hover: hover) {
-  .my-wall a:hover .my-hang,
   .my-tables a:hover .my-hang {
     transform: rotate(-1.2deg) scale(1.02);
-  }
-
-  .my-wall a:hover .btn {
-    background: var(--hi);
-    color: var(--on-hi);
   }
 
   .my-tables a:hover .btn {
@@ -147,12 +114,10 @@
   }
 }
 
-.my-wall a:focus-visible,
 .my-tables a:focus-visible {
   outline: none;
 }
 
-.my-wall a:focus-visible .my-cover,
 .my-tables a:focus-visible .my-cover {
   outline: 3px solid var(--text);
   outline-offset: 3px;

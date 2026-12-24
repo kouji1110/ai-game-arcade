@@ -17,33 +17,7 @@
   }
 }
 
-/* /mysteries/: the newest poster takes the row, the older ones stand two by two. */
 @media (max-width: 760px) {
-  .my-wall {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px 14px;
-  }
-
-  .my-wall li:first-child:nth-last-child(odd) {
-    grid-column: 1 / -1;
-  }
-
-  .my-wall .btn {
-    width: 100%;
-    padding: 0 8px;
-  }
-
-  /* Two by two there is no room for a sentence, and the poster says its own. */
-  .my-wall li:not(:first-child:nth-last-child(odd)) .my-say {
-    display: none;
-  }
-
-  .my-wall a {
-    grid-template-rows: none;
-    align-content: start;
-    gap: 12px;
-  }
-
   .my-tables {
     gap: 48px;
   }

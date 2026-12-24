@@ -13,6 +13,7 @@ import type { UsoCase } from '../../lib/uso';
  */
 export const TOKEI: UsoCase = {
   slug: 'tokei',
+  nick: '時計',
   title: 'ひと晩だけ正しかった時計',
   summary: '駅前の時計は、いつも3分進んでいる。12月22日の夜、1時間足らずのあいだだけ、ぴったり正しくなった。',
   publishedAt: '2026-12-24',

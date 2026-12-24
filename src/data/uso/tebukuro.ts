@@ -14,6 +14,7 @@ import type { UsoCase } from '../../lib/uso';
  */
 export const TEBUKURO: UsoCase = {
   slug: 'tebukuro',
+  nick: '手ぶくろ',
   title: '2つ見つかった左の手ぶくろ',
   summary: 'なくした手ぶくろは、左の1つだけ。それなのに、おなじ朝、おなじ左の手ぶくろが、駅に2つとどいた。',
   publishedAt: '2026-12-24',

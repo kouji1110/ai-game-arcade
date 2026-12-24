@@ -12,6 +12,7 @@ import type { UsoCase } from '../../lib/uso';
  */
 export const FUNA: UsoCase = {
   slug: 'funa',
+  nick: 'プール',
   title: 'プールに、魚が1匹いた',
   summary: '魚のいないプールでつりをする「つれない会」。会長の最後の日、いるはずのないフナが1匹、泳いでいた。',
   publishedAt: '2026-12-23',

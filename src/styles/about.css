@@ -1,4 +1,146 @@
-/* ---------- このサイトについて (/about/): the one page that is only text ---------- */
+/* ---------- このサイトについて (/about/): the label on the back of the packet, then the small print ---------- */
+.label-wall {
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - var(--head-top));
+  margin-inline: calc(50% - 50vw);
+  padding: 44px 24px;
+  background: var(--hi);
+}
+
+/* Printed: black on white in the dark as well. */
+.label {
+  width: min(100%, 940px);
+  padding: 30px 36px 26px;
+  border-radius: var(--r-sm);
+  background: #ffffff;
+  color: #0f1014;
+}
+
+.label h1 {
+  margin: 0 0 18px;
+  font-size: clamp(1.9rem, 4.6vw, 3.4rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.label dl {
+  margin: 0;
+  border: 2px solid #0f1014;
+}
+
+.label dl > div {
+  display: grid;
+  grid-template-columns: 6.6em minmax(0, 1fr);
+}
+
+.label dl > div + div {
+  border-top: 2px solid #0f1014;
+}
+
+.label dt,
+.label dd {
+  margin: 0;
+  padding: 10px 16px;
+  line-height: 1.7;
+}
+
+.label dt {
+  border-right: 2px solid #0f1014;
+  font-weight: 800;
+}
+
+.label dd {
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.label a {
+  color: inherit;
+  font-weight: 800;
+  text-underline-offset: 0.25em;
+}
+
+.label-name dd {
+  font-family: var(--display);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.label-part {
+  display: inline-block;
+}
+
+.label-all {
+  display: block;
+  font-family: var(--display);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.label-warn {
+  margin: 16px 0 0;
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+
+.label-warn a,
+.label dd a {
+  display: inline-block;
+  padding-block: 6px;
+}
+
+.label .label-code {
+  display: block;
+  margin-top: 14px;
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.label-code svg {
+  display: block;
+  width: 100%;
+  height: 74px;
+}
+
+.label-code span {
+  display: block;
+  margin-top: 6px;
+}
+
+@media (max-width: 640px) {
+  .label-wall {
+    padding: 18px 12px;
+  }
+
+  .label {
+    padding: 18px 14px 16px;
+  }
+
+  .label dl > div {
+    grid-template-columns: 5.4em minmax(0, 1fr);
+  }
+
+  .label dt,
+  .label dd {
+    padding: 6px 9px;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+  }
+
+  .label-name dd,
+  .label-all {
+    font-size: var(--fs-lg);
+  }
+
+  .label-code svg {
+    height: 54px;
+  }
+}
 
 .plain {
   max-width: 34em;
@@ -7,24 +149,6 @@
   font-size: var(--fs-lg);
   line-height: 2;
   overflow-wrap: anywhere;
-}
-
-.plain h1 {
-  margin: 0 0 28px;
-  font-size: clamp(2.25rem, 6vw, 3.75rem);
-  line-height: 1.2;
-  letter-spacing: -0.03em;
-  word-break: auto-phrase;
-  --ph: 1;
-}
-
-.plain-lead {
-  font-family: var(--display);
-  font-size: var(--fs-xl);
-  font-weight: 800;
-  line-height: 1.75;
-  word-break: auto-phrase;
-  --ph: 1;
 }
 
 .plain section {
@@ -140,10 +264,6 @@
     padding-top: 40px;
     font-size: var(--fs-base);
     line-height: 1.95;
-  }
-
-  .plain-lead {
-    font-size: var(--fs-lg);
   }
 
   .plain section {

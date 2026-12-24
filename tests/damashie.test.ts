@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { BALL, DARK, DRAW, ROAD, onRoad } from '../src/lib/damashie/draw';
 import { TRICKS, damashiePath, trickOf } from '../src/lib/damashie/list';
 import { HOLES, LOUD, OCTAVE, ROUND, holeAt, lead, pickLead, voices, whistle } from '../src/lib/damashie/oto';
+import { NAWA, nails, ropeFrame, titleSpan } from '../src/lib/damashie/nawa';
 import { copyAt, topOf } from '../src/lib/damashie/kotatsu';
 import { SOLIDS } from '../src/lib/damashie/solid';
 import { STRIDE } from '../src/lib/damashie/walk';
@@ -143,5 +144,23 @@ describe('だまし絵', () => {
     };
     // Loud enough to hide a whistle, or the ear would not fill it in: more than the whistle itself.
     expect(power(hiss, true) * LOUD.hiss ** 2).toBeGreaterThan(power(tone, false) * LOUD.tone ** 2 * 7);
+  });
+  it('hangs the frames of the entrance straight: only the strands lie aslant', () => {
+    const turns = (lean: 1 | -1) => [...ropeFrame(lean).matchAll(/rotate\((-?\d+)\)/g)].map((m) => Number(m[1]));
+    expect(turns(1)).toEqual([90, 180, -90]);
+    expect(turns(-1)).toEqual(turns(1));
+    expect(ropeFrame(1)).not.toBe(ropeFrame(-1));
+    // As many white strands as black ones, or the wall would no longer be halfway between them.
+    expect(ropeFrame(1).split('#fff').length).toBe(ropeFrame(1).split("stroke='#0b0b0b'").length);
+    expect((Math.atan(NAWA.drop / NAWA.long) * 180) / Math.PI).toBeLessThan(25);
+  });
+  it('fills the last row of the wall for any number of pictures', () => {
+    for (let n = 1; n < 60; n++) {
+      for (const c of [4, 5]) {
+        const span = titleSpan(n, c);
+        expect(span).toBeGreaterThanOrEqual(2);
+        expect((n + span + (span === c ? nails(n, c) : 0)) % c).toBe(0);
+      }
+    }
   });
 });

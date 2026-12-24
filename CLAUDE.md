@@ -336,6 +336,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 ## Adding a うそさがし (ひとりで解くミステリー)
 
 - Case data: `src/data/uso/<slug>.ts` (types in `src/lib/uso.ts`), listed in `src/data/uso/index.ts`; what really happened is a component in `TRUTHS` of `src/pages/mysteries/uso/[slug].astro`. Both ship sealed. Set in the となり町 of the radio; keep its facts. Each record has a `kind` (the paper it is set as: `UsoPaper.astro`, `uso-papers.css`) and a `tab` (at most 4 letters); no rule may pick out one line. A pressed line is held up at the foot of the window (`src/scripts/uso.ts`). After changing a word: `node scripts/ts.mjs scripts/uso-fonts.mts`. Never made from the people of いくつもの一生.
+- 「うそつき」 at the head of `/mysteries/` (`src/lib/uso-wall.ts`): every poster of a うそさがし says one thing that can be checked on the wall, one of them lies, another one each day. It is worked out from titles and `nick` only, so a new case joins by itself.
 - Exactly one line is a lie its speaker knows to be false; everything else is true or an honest mistake. Every other line needs a note. Before publishing, have an agent that has not seen the answer solve it from the documents alone and look for a second contradiction.
 - Share image: `node scripts/page-og.mjs /mysteries/uso/<slug>/` with the site running.
 
@@ -381,6 +382,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 
 ### だまし絵 (`/damashie/`)
 
+- The entrance is one itself (第316回): frames of rope (`src/lib/damashie/nawa.ts`) whose strands lie aslant, so that every picture seems to hang askew, and 「定規をあてる」 lays rulers against them. Nothing on that wall may ever be turned (the test looks), and its ground stays the grey halfway between the strands, dark setting or not.
 - `src/lib/damashie/list.ts` (words), `draw.ts` (flat tricks on a 1000×750 sheet, `k` = the knob 「たね」: 0 fools, 1 tells) and `solid.ts` (the two that are things, WebGL2). A new trick must fool at 0 **by itself, honestly** (no swapped colours or sizes: `tests/damashie.test.ts`), and prove it by 1. Then `node scripts/damashie-thumbs.mjs <slug>` with the site running.
 
 ## Hosting

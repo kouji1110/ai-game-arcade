@@ -12,6 +12,7 @@ import type { UsoCase } from '../../lib/uso';
  */
 export const YUKIDARUMA: UsoCase = {
   slug: 'yukidaruma',
+  nick: '雪だるま',
   title: '雪だるまが、1つふえていた',
   summary: '3人が1つずつ作った、3つの雪だるま。朝になったら4つある。足あとは、どこにもない。',
   publishedAt: '2026-12-23',

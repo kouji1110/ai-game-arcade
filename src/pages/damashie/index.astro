@@ -1,32 +1,68 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { TRICKS, damashiePath } from '../../lib/damashie/list';
+import { nails, ropeUrl, titleSpan } from '../../lib/damashie/nawa';
 import { joinBase } from '../../lib/paths';
 import { pic } from '../../lib/pic';
 
+/** The entrance is a だまし絵 itself: frames of rope that seem to hang askew, and a ruler to lay against them. */
 const base = import.meta.env.BASE_URL;
+const n = TRICKS.length;
+const walls = [2, 3, 4, 5].map((c) => {
+  const span = c < 4 ? c : titleSpan(n, c);
+  return [c, span, span === c ? nails(n, c) : 0] as const;
+});
+const style = [`--rope-r:${ropeUrl(1)}`, `--rope-l:${ropeUrl(-1)}`, ...walls.map(([c, span]) => `--t${c}:${span}`)].join(';');
+const most = Math.max(...walls.map(([, , empty]) => empty));
+/** The columns at which the i-th nail is needed. */
+const at = (i: number) => walls.filter(([, , empty]) => empty > i).map(([c]) => `is-${c}`);
 ---
 
-<BaseLayout title="だまし絵" description="玉は何色ある？　ありえない三角、こっちを向きつづけるねこなど、つまみを動かすと「しかけ」が見えるだまし絵と、耳をだます音。">
-  <section class="page-head dm-top">
-    <h1><span class="nw">見たものを、</span><span class="nw">信じないこと。</span></h1>
-    <p>どの絵にも「しかけ」のつまみが付いています。右へ動かすと、本当のことが少しずつ見えてきます。さいごの2つは、耳をだます音です。</p>
+<BaseLayout title="だまし絵" description="ぜんぶかたむいて見えるのに、定規をあてると、どの額もまっすぐ。玉は何色ある？　こっちを向きつづけるねこなど、「しかけ」のつまみが付いただまし絵と、耳をだます音。">
+  <section class="nw-wall" data-nawa style={style}>
+    <ol class="nw-grid">
+      <li class="nw-title">
+        <h1>だまし絵</h1>
+        <p class="nw-claim" role="status">
+          <span class="nw-see"><b>1枚も、</b><b>かたむいて</b><b>いません。</b></span>
+          <span class="nw-told"><b>ほら、</b><b>ぜんぶ</b><b>まっすぐ。</b><small>ななめなのは、ふちの白と黒の線だけ。</small></span>
+        </p>
+      </li>
+      {
+        TRICKS.map((t, i) => (
+          <li class:list={['nw-pic', { 'is-left': i % 2 === 1 }]}>
+            <a href={damashiePath(base, t.slug)} data-new-id={`d:${t.slug}`}>
+              <span class="nw-frame">
+                <img {...pic(joinBase(base, `damashie/${t.slug}.jpg`), 172, 300)} alt="" width="960" height="720" loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
+              </span>
+              <b class="nw-name">{t.title}{t.sound && <small>音</small>}</b>
+            </a>
+          </li>
+        ))
+      }
+      {Array.from({ length: most }, (_, i) => <li class:list={['nw-nail', ...at(i)]} aria-hidden="true" />)}
+    </ol>
+    <div class="nw-foot">
+      <button type="button" class="btn btn-hi" data-nawa-go aria-pressed="false">定規をあてる</button>
+    </div>
   </section>
-  <ol class="dm-grid">
-    {
-      TRICKS.map((t, i) => (
-        <li class={i < 2 ? 'is-big' : undefined}>
-          <a href={damashiePath(base, t.slug)} data-new-id={`d:${t.slug}`}>
-            <img {...pic(joinBase(base, `damashie/${t.slug}.jpg`), 172, 300)} alt="" width="960" height="720" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
-            <b>{t.title}{t.sound && <small class="dm-ear">音</small>}</b>
-          </a>
-        </li>
-      ))
-    }
-  </ol>
 </BaseLayout>
 
+<script>
+  import { onPage } from '../../lib/page-life';
+
+  onPage('damashie-wall', () => {
+    const wall = document.querySelector<HTMLElement>('[data-nawa]');
+    const go = wall?.querySelector<HTMLButtonElement>('[data-nawa-go]');
+    if (!wall || !go) return;
+    go.addEventListener('click', () => {
+      const told = wall.classList.toggle('is-told');
+      go.setAttribute('aria-pressed', String(told));
+      go.textContent = told ? '定規をはずす' : '定規をあてる';
+    });
+  });
+</script>
+
 <style is:global>
-  @import '../../styles/damashie-grid.css';
-  @import '../../styles/damashie.css';
+  @import '../../styles/damashie-wall.css';
 </style>

@@ -13,29 +13,31 @@ const group = publishedMysteries(await getCollection('mysteries'));
 ---
 
 <BaseLayout title="ミステリー" description="ひとりで読んで解く「うそさがし」と、集まって遊ぶマーダーミステリー。どちらもAIが書いたオリジナルです。">
-  <section class="page-head">
-    <h1>ミステリー</h1>
-  </section>
-
-  <section class="my-solo" aria-labelledby="solo-title">
-    <div class="my-head">
-      <h2 id="solo-title"><Heads players={1} />ひとりで解く</h2>
-      <p>町の記録を読みくらべて、1行だけのうそを見つけます。1作10分くらい。</p>
+  <section class="liar" data-liar={JSON.stringify(solo.map(({ title, nick }) => ({ title, nick })))} aria-labelledby="solo-title">
+    <div class="liar-head">
+      <h1>ミステリー</h1>
+      <h2 id="solo-title">{solo.length}枚のうち1枚は、<span class="nw">うそつき。</span></h2>
+      <p role="status" data-liar-say>どのせりふが、うそ？　題名とくらべて、押してください。「、」は数えません。</p>
     </div>
-    <ol class="my-wall" style={`--n: ${solo.length}`}>
+    <ol class="liar-wall" style={`--n: ${solo.length}`}>
       {solo.map((item, i) => (
         <li>
-          <a href={usoPath(base, item.slug)} data-new-id={`u:${item.slug}`}>
+          <button type="button" class="liar-says" data-liar-says disabled><span></span><small hidden></small></button>
+          <a href={usoPath(base, item.slug)} data-new-id={`u:${item.slug}`} aria-label={item.title}>
             <span class="my-hang">
-              <MysteryCover slug={item.slug} alt={item.title} phone={i === 0 ? 358 : 175} wide={400} eager={i < 3} />
+              <MysteryCover slug={item.slug} phone={170} wide={260} eager={i < 3} />
               <span class="my-marks"><span class="my-new">新着</span><span data-uso-mark={item.slug} hidden></span></span>
             </span>
-            <span class="my-say">{item.summary}</span>
-            <span class="btn">うそをさがす</span>
           </a>
+          <div class="liar-case">
+            <strong>{item.title}</strong>
+            <p>{item.summary}</p>
+            <a class="btn" href={usoPath(base, item.slug)} aria-label={`${item.title}を読む`}>この事件を読む</a>
+          </div>
         </li>
       ))}
     </ol>
+    <p class="liar-how">どの事件も、町の記録のなかに、うそが1行だけ。1つ10分くらい、ひとりで解けます。</p>
   </section>
 
   <section class="my-group band-ink" aria-labelledby="group-title">
@@ -71,6 +73,37 @@ const group = publishedMysteries(await getCollection('mysteries'));
 <script>
   import { onPage } from '../../lib/page-life';
   import { USO_KEY, parseUso } from '../../lib/uso';
+  import { claimsOf, type Poster } from '../../lib/uso-wall';
+  import { jstDay } from '../../lib/dates';
+
+  /** Today's liar among the posters. */
+  onPage('mysteries-liar', () => {
+    const wall = document.querySelector<HTMLElement>('[data-liar]');
+    const say = wall?.querySelector<HTMLElement>('[data-liar-say]');
+    if (!wall || !say) return;
+    const posters = JSON.parse(wall.dataset.liar!) as Poster[];
+    const claims = claimsOf(posters, Date.parse(jstDay(new Date())) / 86_400_000);
+    let tries = 0;
+    wall.querySelectorAll<HTMLButtonElement>('[data-liar-says]').forEach((button, i) => {
+      const claim = claims[i]!;
+      button.firstElementChild!.textContent = claim.text.replace(/「.+?」/, (name) => [...name].join('\u2060'));
+      button.disabled = false;
+      button.addEventListener('click', () => {
+        if (wall.classList.contains('is-found') || button.classList.contains('is-honest')) return;
+        tries += 1;
+        button.classList.add(claim.honest ? 'is-honest' : 'is-liar');
+        if (claim.honest) {
+          say.textContent = `「${posters[i]!.nick}」は、本当のことを言っています。`;
+          return;
+        }
+        wall.classList.add('is-found');
+        const small = button.querySelector('small')!;
+        small.textContent = claim.truth!.startsWith('うそ') ? claim.truth! : `本当は、「${claim.truth}」`;
+        small.hidden = false;
+        say.textContent = `${tries === 1 ? '1回で' : `${tries}回めで`}見つけました！　うそつきは「${posters[i]!.nick}」。あしたは、べつの1枚です。`;
+      });
+    });
+  });
 
   /** Which of the three this browser has solved. */
   onPage('mysteries-done', () => {
@@ -93,4 +126,5 @@ const group = publishedMysteries(await getCollection('mysteries'));
 <style is:global>
   @import '../../styles/mysteries.css';
   @import '../../styles/mysteries-small.css';
+  @import '../../styles/mysteries-liar.css';
 </style>

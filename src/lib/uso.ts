@@ -49,6 +49,8 @@ export interface UsoAnswer {
 
 export interface UsoCase {
   slug: string;
+  /** What the other posters call it on /mysteries/ (at most 5 letters). */
+  nick: string;
   title: string;
   summary: string;
   publishedAt: string;

@@ -13,6 +13,7 @@ import type { UsoCase } from '../../lib/uso';
  */
 export const BUCHO: UsoCase = {
   slug: 'bucho',
+  nick: '部長',
   title: '部長が、橋のむこうにいた',
   summary: 'カメの「部長」が、歩いて行けるはずのない場所で見つかった。5つの記録の中に、うそが1行だけある。',
   publishedAt: '2026-12-22',

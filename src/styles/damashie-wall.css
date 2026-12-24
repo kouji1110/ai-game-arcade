@@ -1,0 +1,301 @@
+/* ---------- The wall of /damashie/: ropes round the pictures that seem to hang askew ---------- */
+.nw-wall {
+  --cols: 5;
+  --gap: 34px;
+  --rope: 14px;
+  /* The trick needs a grey halfway between the white and the black strands, in the dark as well. */
+  --wall: #8f9194;
+  margin: 16px calc(50% - 50vw) 0;
+  background: var(--wall);
+  color: #0b0b0b;
+}
+
+.nw-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 0;
+  max-width: 1760px;
+  margin: 0 auto;
+  padding: 20px 20px 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+.nw-grid li {
+  position: relative;
+  padding: 26px calc(var(--gap) / 2) 0;
+}
+
+.nw-title {
+  grid-column: span var(--t5);
+  align-self: center;
+}
+
+.nw-title h1 {
+  margin: 0 0 6px;
+  font-size: var(--fs-xl);
+  line-height: 1.4;
+}
+
+.nw-claim {
+  display: grid;
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(2.5rem, 5.4vw, 6rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.nw-claim span {
+  grid-area: 1 / 1;
+  transition: opacity 0.3s var(--ease), visibility 0.3s;
+}
+
+.nw-claim b {
+  display: inline-block;
+}
+
+.nw-told,
+.is-told .nw-see {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.is-told .nw-told {
+  visibility: visible;
+  opacity: 1;
+}
+
+.nw-claim small {
+  display: block;
+  margin-top: 10px;
+  font-family: var(--sans);
+  font-size: var(--fs-base);
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+.nw-pic a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.nw-frame {
+  position: relative;
+  display: block;
+  padding: calc(var(--rope) / 2);
+}
+
+.nw-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The rope, and under it the same frame as a plain bar. */
+.nw-frame::before,
+.nw-frame::after {
+  position: absolute;
+  inset: 0;
+  border: var(--rope) solid transparent;
+  content: '';
+  transition: opacity 0.45s var(--ease), border-color 0.45s var(--ease);
+}
+
+.nw-frame::before {
+  border-color: var(--wall);
+}
+
+.nw-frame::after {
+  border-image: var(--rope-r) 14 / var(--rope) round;
+}
+
+.is-left .nw-frame::after {
+  border-image-source: var(--rope-l);
+}
+
+.is-told .nw-frame::before {
+  border-color: #0b0b0b;
+}
+
+.is-told .nw-frame::after {
+  opacity: 0;
+}
+
+/* The rulers: every frame carries its piece, and the pieces of a row meet in one line. */
+.nw-pic a::before,
+.nw-pic a::after {
+  position: absolute;
+  z-index: 1;
+  background: var(--hi);
+  outline: 1px solid #0b0b0b;
+  content: '';
+  pointer-events: none;
+  transition: scale 0.6s var(--ease);
+}
+
+.nw-pic a::before {
+  top: 21px;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  scale: 0 1;
+}
+
+.nw-pic a::after {
+  top: 0;
+  left: calc(var(--gap) / 2 - 5px);
+  width: 4px;
+  height: 100%;
+  scale: 1 0;
+}
+
+.is-told .nw-pic a::before,
+.is-told .nw-pic a::after {
+  scale: 1;
+}
+
+.nw-name {
+  display: block;
+  padding: 8px 0 0 4px;
+  font-family: var(--display);
+  font-size: var(--fs-base);
+  font-weight: 800;
+  line-height: 1.4;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.nw-name small {
+  margin-left: 8px;
+  padding: 0 9px;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+}
+
+.nw-pic a:hover .nw-name {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+.nw-pic a:focus-visible {
+  outline: none;
+}
+
+.nw-pic a:focus-visible .nw-frame {
+  outline: 4px solid var(--hi);
+}
+
+/* A place where nothing hangs yet. */
+.nw-grid .nw-nail {
+  display: none;
+}
+
+.nw-nail::before {
+  position: absolute;
+  top: 60px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #0b0b0b;
+  content: '';
+}
+
+.nw-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  padding: 22px 16px calc(18px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.nw-foot .btn {
+  min-height: 56px;
+  padding-inline: 34px;
+  font-size: var(--fs-lg);
+  pointer-events: auto;
+}
+
+@media (min-width: 1200px) {
+  .nw-grid .nw-nail.is-5 {
+    display: block;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1199px) {
+  .nw-wall {
+    --cols: 4;
+  }
+
+  .nw-title {
+    grid-column: span var(--t4);
+  }
+
+  .nw-grid .nw-nail.is-4 {
+    display: block;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 899px) {
+  .nw-wall {
+    --cols: 3;
+    --gap: 28px;
+  }
+
+  .nw-title {
+    grid-column: span var(--t3);
+  }
+
+  .nw-grid .nw-nail.is-3 {
+    display: block;
+  }
+}
+
+@media (max-width: 640px) {
+  .nw-wall {
+    --cols: 2;
+    --gap: 18px;
+    --rope: 11px;
+  }
+
+  .nw-grid {
+    padding: 8px 7px 0;
+  }
+
+  .nw-title {
+    grid-column: span var(--t2);
+  }
+
+  .nw-grid .nw-nail.is-2 {
+    display: block;
+  }
+
+  .nw-claim {
+    font-size: clamp(2.25rem, 12.4vw, 3.5rem);
+  }
+
+  .nw-name {
+    font-size: var(--fs-sm);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nw-wall * {
+    transition: none;
+  }
+
+  .nw-wall *::before,
+  .nw-wall *::after {
+    transition: none;
+  }
+}

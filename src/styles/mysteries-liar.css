@@ -1,0 +1,281 @@
+/* ---------- The head of /mysteries/: posters on a dark wall, each saying one thing, one of them lying ---------- */
+.liar {
+  --wall: #3a1717;
+  margin: 16px calc(50% - 50vw) 0;
+  padding: clamp(24px, 3vw, 44px) clamp(16px, 3vw, 48px) 40px;
+  background: var(--wall);
+  color: #ffffff;
+}
+
+.liar-head,
+.liar-wall,
+.liar-how {
+  max-width: 1500px;
+  margin-inline: auto;
+}
+
+.liar h1 {
+  margin: 0;
+  font-size: var(--fs-xl);
+  line-height: 1.4;
+}
+
+.liar h2 {
+  margin: 0;
+  font-size: clamp(2.2rem, 5.2vw, 5rem);
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+}
+
+.liar [data-liar-say] {
+  min-height: 1.7em;
+  margin: 8px 0 0;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.liar-wall {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 0 clamp(14px, 1.8vw, 28px);
+  margin-block: 18px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.liar-wall li {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  min-width: 0;
+}
+
+.liar-says {
+  position: relative;
+  align-self: end;
+  min-height: 100px;
+  margin-bottom: 20px;
+  padding: 12px 16px 18px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: #ffffff;
+  color: #0f1014;
+  font: inherit;
+  font-weight: 800;
+  line-height: 1.55;
+  text-align: left;
+  word-break: auto-phrase;
+  --ph: 1;
+  cursor: pointer;
+}
+
+.liar-says::after {
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 28px;
+  border: solid transparent;
+  border-width: 14px 9px 0;
+  border-top-color: #ffffff;
+  content: '';
+}
+
+@media (hover: hover) {
+  .liar:not(.is-found) .liar-says:not(.is-honest):hover {
+    background: var(--hi);
+  }
+
+  .liar:not(.is-found) .liar-says:not(.is-honest):hover::after {
+    border-top-color: var(--hi);
+  }
+
+  .liar-wall a:hover .my-hang {
+    transform: scale(1.02);
+  }
+}
+
+.liar-says.is-honest,
+.is-found .liar-says:not(.is-liar) {
+  background: #d9cccc;
+  cursor: default;
+}
+
+.liar-says.is-honest::after,
+.is-found .liar-says:not(.is-liar)::after {
+  border-top-color: #d9cccc;
+}
+
+.liar-says::before {
+  position: absolute;
+  right: 10px;
+  bottom: -13px;
+  z-index: 1;
+  padding: 2px 14px;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-family: var(--display);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+  content: 'うそ？';
+}
+
+.liar-says[disabled]::before,
+.is-found .liar-says:not(.is-honest, .is-liar)::before {
+  content: none;
+}
+
+.liar-says.is-honest::before,
+.liar-says.is-liar::before {
+  background: #0f1014;
+  color: #ffffff;
+  content: '本当';
+}
+
+.liar-says small {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.liar-says small[hidden] {
+  display: none;
+}
+
+.liar-says.is-liar {
+  background: var(--hi);
+}
+
+.liar-says.is-liar::before {
+  font-size: var(--fs-xl);
+  content: 'うそ！';
+}
+
+.liar-says.is-liar::after {
+  border-top-color: var(--hi);
+}
+
+.liar :focus-visible {
+  outline: 3px solid var(--hi);
+  outline-offset: 3px;
+}
+
+.liar-wall li > a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.liar-case {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 14px;
+}
+
+.liar-case strong {
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.4;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.liar-case p {
+  flex: 1;
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: 1.7;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.liar-case .btn {
+  min-height: 48px;
+  background: #ffffff;
+  color: #0f1014;
+}
+
+.is-found .liar-case .btn {
+  background: var(--hi);
+}
+
+.liar-how {
+  margin-block: 28px 0;
+  line-height: 1.7;
+}
+
+/* A row for every poster: it stands on the left, and what it says and what happened beside it. */
+@media (max-width: 999px) {
+  .liar-wall {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+    max-width: 720px;
+  }
+
+  .liar-wall li {
+    grid-template: auto 1fr / 42% minmax(0, 1fr);
+    grid-row: auto;
+    gap: 0 20px;
+  }
+
+  .liar-wall li > a {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+
+  .liar-says {
+    grid-area: 1 / 2;
+    align-self: start;
+    min-height: 64px;
+    margin: 6px 0 0;
+  }
+
+  .liar-says::after {
+    top: 24px;
+    left: -13px;
+    border-width: 9px 14px 9px 0;
+    border-top-color: transparent !important;
+    border-right-color: var(--say, #ffffff);
+  }
+
+  .liar-says.is-honest,
+  .is-found .liar-says:not(.is-liar) {
+    --say: #d9cccc;
+  }
+
+  .liar-says.is-liar {
+    --say: var(--hi);
+  }
+
+  .liar-case {
+    grid-area: 2 / 2;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 640px) {
+  .liar-says {
+    padding: 10px 12px 18px;
+    font-size: var(--fs-md);
+  }
+
+  .liar-case {
+    gap: 8px;
+  }
+
+  .liar-case p {
+    display: none;
+  }
+
+  .liar-case .btn {
+    width: 100%;
+    padding-inline: 8px;
+  }
+
+  .liar [data-liar-say] {
+    min-height: 3.4em;
+    font-size: var(--fs-base);
+  }
+}
