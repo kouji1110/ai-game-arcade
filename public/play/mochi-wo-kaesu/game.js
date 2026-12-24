@@ -1,9 +1,9 @@
-import { PEOPLE, TALK, under, anybody, auntIn, cm, drag, foldOf, grainy, handFold, heightOf, open, release, shareOf, strike, tick, touch, won } from './logic.js';
+import { PEOPLE, TALK, under, anybody, auntIn, blame, cm, drag, foldOf, grainy, handFold, heightOf, open, release, shareOf, strike, tick, touch, won } from './logic.js';
 import { INK, RED, dough, hand, hourOf, mallet, mark, mortar, place, px, swing, un, yard } from './draw.js';
 import { LOOKS, person } from './people.js';
 import { pull } from './pull.js';
 import { hush, sfx, sound } from './sound.js';
-import { SAID } from './words.js';
+import { SAID, WHY } from './words.js';
 
 const $ = (id) => document.getElementById(id);
 const SLUG = 'mochi-wo-kaesu';
@@ -220,13 +220,17 @@ function finish() {
   $('endLine').textContent = said ? (ok ? said.win : said.lose) : ok ? 'よく のびる、いい もち。' : `めざすのは ${g.who.need}cm。`;
   const left = Math.round((1 - shareOf(g)) * 100);
   $('endNote').textContent = `のこった つぶ ${left}%・返した ${g.folds}回・${g.who.swap ? '手を ついた' : '手を つかれた'} ${g.ouch}回${g.cold ? '・さめて おしまい' : ''}`;
+  const why = ok ? null : blame(g);
+  $('endWhy').hidden = !why;
+  $('endNote').hidden = !!why;
+  if (why) $('endWhy').textContent = (g.who.swap ? (n) => `手が あるうちに、${n}回 ついた。` : WHY[why.why])(why.n);
   const more = !mode.no && mode.i + 1 < PEOPLE.length;
   $('on').textContent = !ok ? 'もう一度' : more ? `つぎは ${PEOPLE[mode.i + 1].name}` : 'もう1うす';
   $('again').textContent = ok ? 'もう一度' : 'えらぶ';
   $('on').disabled = $('again').disabled = true;
   unlock = now + 0.5;
   $('end').hidden = false;
-  $('live').textContent = `${$('endTitle').textContent}。${$('endLine').textContent}`;
+  $('live').textContent = `${$('endTitle').textContent}。${$('endLine').textContent}${why ? $('endWhy').textContent : ''}`;
   if (ok) sfx.win();
   report(n, ok);
 }

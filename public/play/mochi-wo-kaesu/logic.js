@@ -10,6 +10,8 @@ export const HIT = 0.4; // きねの当たる大きさ
 export const FALL = 0.34; // ふりおろしにかかる秒
 const MERCY = 0.05; // ぎりぎりで はなした手は、つかれなかったことに
 export const SMOOTH = 0.16;
+const THIN = 14; // 丸の中の つぶが これより少ない1回は、むだ
+const SHALLOW = 0.85; // これより浅い返しは、つぶが 丸まで とどかない
 
 export function lot(seed) {
   let s = (seed * 48271) % 2147483647 || 1;
@@ -48,7 +50,7 @@ export function open(who, seed = 1) {
   }
   const g = {
     who, p, r, t: 0, k: 0, done: 0, ouch: 0, folds: 0, hand: null, over: false, log: [],
-    from: 0, next: 0, wait: false, spot: who.at(0), last: null, layer: 0, still: 0, calls: [], aunt: null, swing: null, streak: 0,
+    from: 0, next: 0, wait: false, spot: who.at(0), last: null, layer: 0, still: 0, calls: [], lost: { ouch: 0, idle: 0, shallow: 0, smooth: 0 }, aunt: null, swing: null, streak: 0,
   };
   for (let i = 0; i < 60; i++) settle(g);
   // 2人めからは、ひと晩ねかせた もち。つぶの かたまりが、いくつか残っている。そこを見つけて、きねの下へ
@@ -231,6 +233,11 @@ function pound(g) {
   const w = g.who;
   const [x, y] = g.spot;
   const before = cm(g);
+  // ほとんど つぶのない所を ついた1回は、なぜそうなったかを おぼえておく
+  if (under(g, null) < THIN && g.p.reduce((n, q) => n + (q.g >= SMOOTH ? 1 : 0), 0) > THIN * 4) {
+    const f = g.last && g.last.t >= g.from ? g.last.f : null;
+    g.lost[!f ? 'idle' : f.run < SHALLOW ? 'shallow' : 'smooth']++;
+  }
   press(g, x, y, w.power ?? 1.3);
   g.streak++;
   g.calls.push({ kind: 'hit', x, y, up: cm(g) - before });
@@ -252,6 +259,7 @@ function after(g) {
 }
 function hurt(g) {
   g.ouch++;
+  g.lost.ouch++;
   g.hand = null;
   g.pinch = null;
   g.streak = 0;
@@ -359,6 +367,11 @@ export function cm(g) {
   const s = shareOf(g);
   const rest = g.p.reduce((n, q) => n + q.g, 0) / N;
   return Math.round(8 + 72 * s + 120 * s * s * s * (1 - rest));
+}
+/** とどかなかったとき、いちばん多かった むだを1つだけ。なければ null。 */
+export function blame(g) {
+  const [why, n] = Object.entries(g.lost).reduce((a, b) => (b[1] > a[1] ? b : a));
+  return n ? { why, n } : null;
 }
 export const won = (g) => cm(g) >= g.who.need;
 

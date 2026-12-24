@@ -71,6 +71,8 @@ export const storySchema = z.object({
   cross: z.boolean().default(false),
   /** A story in a builder's job book, one plan of the house a job (`src/lib/plans.ts`). */
   plans: z.boolean().default(false),
+  /** A story out of a loudspeaker somebody forgot to switch off (`src/lib/onair.ts`). */
+  onair: z.boolean().default(false),
   draft: z.boolean().default(false),
 });
 

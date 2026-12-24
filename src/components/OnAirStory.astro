@@ -1,0 +1,167 @@
+---
+/** 「マイク、入ってます」: what comes out of the loudspeaker is loud, the town is quiet, and the road under it shows who has come how far. */
+import { FARTHEST, RUNNERS, parseOnAir } from '../lib/onair';
+
+const { body } = Astro.props as { body: string };
+const minutes = parseOnAir(body);
+const NAMES = { eguchi: '江口さん', kakari: '柴田係長' };
+/** The name stands over each voice the first time it is heard. */
+const first = new Set<string>();
+const isNew = (who: string) => !first.has(who) && !!first.add(who);
+const kids = '<path d="M14 15v9l-6 9M14 24l7 8M14 18l-7 3M14 18l7-2"/>';
+const FIGURES: Record<string, string> = {
+  nikuya: `<circle cx="14" cy="8" r="5"/><path d="M9 4h10v-3h-10z"/>${kids}<path class="oa-thing" d="M10 17h8l1 9h-10z"/>`,
+  fukubiki: `<g transform="translate(-9 3) scale(.9)"><circle cx="14" cy="8" r="5"/>${kids}</g><g transform="translate(10 3) scale(.9)"><circle cx="14" cy="8" r="5"/>${kids}</g><circle cx="14" cy="9" r="5"/>${kids}<path class="oa-thing" d="M17 12h9l4 5-4 6h-9l-4-6z"/>`,
+  taku: `<g transform="translate(4 10) scale(.7)"><circle cx="14" cy="8" r="6"/>${kids}</g><path class="oa-thing" d="M8 13h12v3h-12z"/>`,
+  okusan: '<circle cx="15" cy="7" r="5"/><path d="M14 12l-3 9 7 3M14 14l7 4"/><circle class="oa-wheel" cx="5" cy="27" r="6"/><circle class="oa-wheel" cx="24" cy="27" r="6"/><path d="M5 27l7-6h9l3 6M21 21v-4"/>',
+  sensei: `<circle cx="14" cy="8" r="5"/>${kids}<path class="oa-thing" d="M18 18h9v7h-9z"/>`,
+  chocho: `<path class="oa-thing" d="M14 13l-13 4 3 9 11-6z"/><circle cx="14" cy="8" r="5"/><path d="M14 3q6 0 6 6l-6-1z"/>${kids}`,
+  nikai: `<circle cx="14" cy="8" r="5"/><path d="M9 6l-3-4M12 3l-1-3M17 4l3-4"/>${kids}<path class="oa-thing" d="M9 14h10l3 12h-15z"/>`,
+};
+---
+
+<div class="oa" data-onair data-farthest={FARTHEST}>
+  {minutes.map((m) => (
+    <section class="oa-minute">
+      <h2>{m.at}</h2>
+      {m.lines.map((l) =>
+        l.kind === 'voice' ? (
+          <p class:list={['oa-voice', `is-${l.who}`, { 'is-far': l.far }]}>
+            <b class:list={[{ 'oa-sr': !isNew(l.who) }]}>{NAMES[l.who]}{l.far && '（遠くで）'}</b><span>{l.text}</span>
+          </p>
+        ) : l.kind === 'sound' ? (
+          <p class="oa-sound" data-lamp={l.lamp}>{l.text}</p>
+        ) : (
+          <div class="oa-town" data-who={l.metres === undefined ? undefined : RUNNERS.find((r) => r.who === l.who)?.id} data-metres={l.metres}>
+            <p class="oa-place"><b>{l.who}</b>{l.metres !== undefined && <span>{l.metres ? <>役場まで<i>{l.metres}</i>m</> : '役場'}</span>}</p>
+            <p>{l.text}</p>
+          </div>
+        ),
+      )}
+    </section>
+  ))}
+  <div class="oa-road" aria-hidden="true" data-road>
+    <div class="oa-lane">
+      {RUNNERS.map((r) => (
+        <svg class="oa-runner is-away" data-runner={r.id} data-n={r.n} viewBox="-8 -2 42 38" set:html={FIGURES[r.id]} />
+      ))}
+      <b class="oa-name" data-name></b>
+    </div>
+    <svg class="oa-office" viewBox="0 0 64 56"><path class="oa-wall" d="M4 16h56v40H4z" /><path class="oa-win" d="M10 38h10v9H10zM44 38h10v9H44z" /><path class="oa-door" d="M26 38h12v18H26z" /><path class="oa-sign" d="M8 19h48v15H8z" /><circle class="oa-lamp" cx="32" cy="8" r="6" /><text x="32" y="31.5" data-inside>役場</text></svg>
+  </div>
+</div>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { RUNNERS } from '../lib/onair';
+
+  /** Everybody on the road stands where the last line read so far says. */
+  onPage('story-onair', (signal) => {
+    const story = document.querySelector<HTMLElement>('[data-onair]');
+    const road = story?.querySelector<HTMLElement>('[data-road]');
+    if (!story || !road) return;
+    const far = Number(story.dataset.farthest);
+    const lines = [...story.querySelectorAll<HTMLElement>('[data-who], [data-lamp]')];
+    const runners = new Map([...road.querySelectorAll<SVGElement>('[data-runner]')].map((r) => [r.dataset.runner!, r]));
+    const name = road.querySelector<HTMLElement>('[data-name]')!;
+    const inside = road.querySelector('[data-inside]')!;
+    let shown = -2;
+    let waiting = 0;
+    const look = () => {
+      waiting = 0;
+      const eye = innerHeight * 0.66;
+      let last = -1;
+      while (last + 1 < lines.length && lines[last + 1]!.getBoundingClientRect().top < eye) last++;
+      if (last === shown) return;
+      shown = last;
+      const at = new Map<string, number>();
+      let lamp = 'on';
+      let now = '';
+      for (const l of lines.slice(0, last + 1)) {
+        if (l.dataset.lamp) lamp = l.dataset.lamp;
+        else at.set((now = l.dataset.who!), Number(l.dataset.metres));
+      }
+      let there = 0;
+      for (const [id, el] of runners) {
+        const metres = at.get(id);
+        el.classList.toggle('is-away', metres === undefined);
+        el.classList.toggle('is-now', id === now);
+        el.classList.toggle('is-in', metres === 0);
+        if (metres === undefined) continue;
+        el.style.setProperty('--x', String(1 - metres / far));
+        if (id === now) {
+          // Whose turn it is, over their head; the name never runs out of the road.
+          name.textContent = metres ? RUNNERS.find((r) => r.id === id)!.who : '';
+          name.style.setProperty('--x', String(1 - metres / far));
+        }
+        if (metres === 0) there += Number(el.dataset.n);
+      }
+      inside.textContent = there ? `${there}人` : '役場';
+      road.classList.toggle('is-off', lamp === 'off');
+    };
+    const ask = () => (waiting ||= requestAnimationFrame(look));
+    addEventListener('scroll', ask, { passive: true, signal });
+    addEventListener('resize', ask, { signal });
+    signal.addEventListener('abort', () => cancelAnimationFrame(waiting));
+    look();
+  });
+</script>
+
+<style is:global>
+  .oa { position: relative; font-family: var(--mincho); }
+  .story-body .oa :where(p) { margin: 0; padding: 0; text-indent: 0; }
+  .oa-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .story-body .oa-minute h2 {
+    margin: 2.4em 0 0.9em;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-family: var(--display);
+    font-size: 2.6em;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .story-body .oa-minute:first-child h2 { margin-top: 0; }
+
+  /* The loudspeaker: too loud for the page. */
+  .story-body .oa-voice { width: fit-content; max-width: 100%; margin-block: 10px; font-family: var(--display); font-size: 1.28em; font-weight: 800; line-height: 1.5; }
+  .oa-voice b:not(.oa-sr) { display: block; font-size: 0.62em; line-height: 1.6; }
+  .oa-voice > span { display: block; padding: 9px 18px 10px; border-radius: 22px; }
+  .oa-voice.is-eguchi > span { border-bottom-left-radius: 4px; background: var(--hi); color: var(--on-hi); }
+  .story-body .oa-voice.is-kakari { margin-left: auto; }
+  .oa-voice.is-kakari b { text-align: right; }
+  .oa-voice.is-kakari > span { border-bottom-right-radius: 4px; background: var(--ink); color: #fff; }
+  .is-night .oa-voice.is-kakari > span { background: #f3f4f6; color: #0f1014; }
+  .story-body .oa-voice.is-far { font-size: 0.95em; }
+  .story-body .oa-sound { margin-block: 18px; font-family: var(--display); font-size: 1.28em; font-weight: 800; text-align: center; line-height: 1.5; letter-spacing: 0.06em; }
+
+  /* The town, heard by nobody. */
+  .oa-town { margin-block: 22px; padding-left: 16px; border-left: 4px solid var(--surface-2); }
+  .story-body .oa-place { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; font-family: var(--sans, sans-serif); font-size: 0.78em; line-height: 1.7; }
+  .oa-place span { color: var(--muted); font-weight: 700; }
+  .oa-place i { font-family: var(--display); font-style: normal; font-weight: 800; margin-inline: 0.2em; }
+
+  /* The road to the town office, at the foot of the window while the story is read. */
+  .oa-road { position: sticky; bottom: 0; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) 76px; align-items: end; height: 92px; margin: 40px calc(min(var(--paper-pad), 16px) * -1) 0; padding: 0 10px 0 4px; background: #14161f; color: #fff; pointer-events: none; }
+  .oa-road::before { content: ''; position: absolute; inset: auto 0 0; height: 8px; background: #3a3e52; }
+  .oa-lane { position: relative; height: 100%; }
+  .oa-runner { position: absolute; bottom: 5px; left: calc(var(--x, 0) * (100% - 48px)); width: 56px; height: 51px; overflow: visible; fill: #9ba1bb; stroke: #9ba1bb; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; transition: left 0.9s cubic-bezier(0.3, 0.1, 0.3, 1), opacity 0.4s 0.6s; }
+  .oa-runner.is-away { display: none; }
+  .oa-runner path { fill: none; }
+  .oa-runner .oa-thing { fill: #fff; stroke: none; }
+  .oa-runner .oa-wheel { fill: none; stroke-width: 2.4; }
+  .oa-runner.is-now { z-index: 1; fill: var(--hi); stroke: var(--hi); }
+  .oa-runner.is-in { opacity: 0; }
+  .oa-name { position: absolute; top: 5px; left: calc(var(--x, 0) * 100%); translate: calc(var(--x, 0) * -100%) 0; padding-left: 8px; color: var(--hi); font-family: var(--sans); font-size: 13px; font-weight: 800; line-height: 1.4; white-space: nowrap; transition: left 0.9s cubic-bezier(0.3, 0.1, 0.3, 1); }
+  .oa-office { position: relative; width: 76px; height: 67px; }
+  .oa-wall { fill: #d9dbe6; }
+  .oa-win { fill: #ffe58a; }
+  .oa-door { fill: #14161f; }
+  .oa-sign { fill: #14161f; }
+  .oa-lamp { fill: #ff3b30; stroke: #ff3b3066; stroke-width: 5; }
+  .is-off .oa-lamp { fill: #565a6b; stroke: none; }
+  .oa-office text { fill: #fff; font-family: var(--display); font-size: 13px; font-weight: 800; text-anchor: middle; }
+  @media (prefers-reduced-motion: reduce) { .oa-runner, .oa-name { transition: none; } }
+</style>

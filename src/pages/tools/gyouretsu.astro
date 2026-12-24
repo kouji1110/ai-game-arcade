@@ -37,9 +37,9 @@ const base = import.meta.env.BASE_URL;
         </div>
         <button type="button" class="gr-go" data-gr-go>1列すすんだ</button>
         <div class="gr-small" data-gr-small>
-          <button type="button" data-gr-undo disabled>押しまちがえた</button>
+          <button type="button" data-gr-undo hidden>1回もどす</button>
           <button type="button" data-gr-many aria-expanded="false" aria-controls="gr-many">まとめて進んだ</button>
-          <button type="button" data-gr-jump>間にあう？</button>
+          <label class="gr-by"><span data-gr-by>何時までに着きたい？</span><input type="time" data-gr-until aria-label="何時までに着きたい？" /></label>
         </div>
         <div class="gr-many" id="gr-many" data-gr-many-box role="group" aria-label="まとめて進んだ列の数" hidden>
           {[2, 3, 5, 10].map((n) => <button type="button" data-gr-k={n}>{n}列</button>)}
@@ -48,15 +48,6 @@ const base = import.meta.env.BASE_URL;
     </section>
 
     <section class="gr-more">
-      <div class="gr-block">
-        <h2><label for="gr-until">何時までに着きたい？</label></h2>
-        <p>終電があるときは、おまいりと駅までの時間を引いて入れます。</p>
-        <p class="gr-until">
-          <input type="time" id="gr-until" data-gr-until />
-          <button type="button" class="btn btn-quiet" data-gr-until-clear>消す</button>
-        </p>
-      </div>
-
       <div class="gr-block">
         <h2>待っている人に送る</h2>
         <p class="gr-msg" data-gr-msg></p>
@@ -77,6 +68,7 @@ const base = import.meta.env.BASE_URL;
       <div class="gr-block">
         <h2>しくみ</h2>
         <p>ボタンを押した時刻から、1列が進むのにかかる時間を見ます。押すたびに、見こみの幅はせまくなります。前が見えないときは、自分が1人ぶん進むたびに押して、前の人の数を「列」にします。</p>
+        <p>「何時までに着きたい？」に時刻を入れると、間にあう見こみが出ます。終電があるときは、おまいりと駅までの時間を引いて入れます。</p>
         <p>列がいつもより長く止まると、見こみはのびます。幅は「10回のうち8回は、この中」が目安です。</p>
         <p>入れたことは、このブラウザの中にだけ残り、どこにも送られません。このツールは{tool.aiTools.join('と')}が作りました。</p>
         <p><button type="button" class="btn btn-quiet" data-gr-reset>はじめからにする</button></p>

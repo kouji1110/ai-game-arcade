@@ -31,7 +31,7 @@
 .gr-answer .gr-chance { width: fit-content; max-width: 100%; margin: 4px auto 0; padding: 3px 14px; column-gap: 12px; line-height: 1.45; border-radius: var(--r-md); background: #f4efe2; color: #1d1c2a; font-size: var(--fs-sm); font-weight: 800; text-shadow: none; }
 .gr-answer .gr-chance.is-low { background: #c4261a; color: #fff; }
 
-.gr-panel { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 8px; padding: 10px 12px max(10px, env(safe-area-inset-bottom)); border-radius: var(--r-lg) var(--r-lg) 0 0; background: #171b33; }
+.gr-panel { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 12px max(10px, env(safe-area-inset-bottom)); border-radius: var(--r-lg) var(--r-lg) 0 0; background: #171b33; }
 .gr-count { display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; gap: 10px; align-items: center; }
 .gr-count button { height: 52px; border: 0; border-radius: var(--r-pill); background: #2d3357; color: #fff; font-size: var(--fs-xl); font-weight: 800; }
 .gr-count label { display: grid; text-align: center; }
@@ -42,6 +42,14 @@
 .gr-go:active { transform: scale(0.98); }
 .gr-small, .gr-many { display: flex; justify-content: center; gap: 6px; }
 .gr-small button, .gr-many button { flex: 1; min-height: 44px; padding: 0 4px; border: 0; border-radius: var(--r-pill); background: transparent; color: #cdd4f5; font-size: var(--fs-xs); font-weight: 800; white-space: nowrap; }
+/* The hour stands in the same row: it is filled in before the first press. */
+.gr-by { flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-height: 44px; color: #cdd4f5; font-size: var(--fs-xs); font-weight: 800; white-space: nowrap; }
+/* Once the line has moved there is less room: 「21:40 まで」 */
+.gr-by .is-after { order: 1; }
+.is-moving .gr-by input { width: 88px; }
+.is-moving .gr-by input::-webkit-calendar-picker-indicator { display: none; }
+.gr-by input::-webkit-calendar-picker-indicator { margin: 0; padding: 0; }
+.gr-by input { width: 100px; min-height: 44px; padding: 0 6px; border: 0; border-radius: var(--r-md); background: #2d3357; color: #fff; font: inherit; font-size: var(--fs-base); }
 .gr-many button { background: #2d3357; color: #fff; }
 
 .gr-more { max-width: 640px; margin: 8px auto; }
@@ -49,7 +57,7 @@
 .gr-block h2, .gr-block summary { margin: 0 0 6px; font-size: var(--fs-lg); font-weight: 800; }
 .gr-block summary { min-height: 44px; cursor: pointer; }
 .gr-block p { margin: 6px 0; }
-.gr-until, .gr-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.gr-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .gr-block input { min-height: 48px; padding: 0 14px; border: 0; border-radius: var(--r-md); background: var(--surface); color: var(--text); font: inherit; font-weight: 800; }
 .gr-steps input { width: 7em; }
 .gr-msg { width: fit-content; padding: 14px 18px; border-radius: 18px 18px 18px 4px; background: var(--surface); }

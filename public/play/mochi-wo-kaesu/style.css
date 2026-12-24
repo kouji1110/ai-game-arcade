@@ -191,6 +191,12 @@ button {
   white-space: pre-line;
   text-wrap: balance;
 }
+#endWhy {
+  margin: 0 0 8px;
+  font: 400 17px/1.45 'Mochi', sans-serif;
+  color: var(--sun);
+  text-wrap: balance;
+}
 #endNote {
   margin: 0 0 14px;
   font-size: 13px;

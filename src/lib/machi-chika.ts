@@ -8,11 +8,10 @@
 import type { Shape } from './machi-ground';
 import { INK, at, circ, land, lights, line, off, pane, path, put, rect, words } from './machi-pen';
 
-type Empty = 'mogura' | 'hone' | 'kame' | 'tane';
+type Empty = 'mogura' | 'hone' | 'tane';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
   [600, 456, 'hone'],
   [842, 456, 'mogura'],
-  [1082, 456, 'kame'],
   [1320, 456, 'tane'],
 ];
 const ROOMS = [122, 362, 600, 842, 1082, 1320].flatMap((x) => [[x, 196], [x, 456]] as const);
@@ -87,12 +86,6 @@ const EMPTY: Record<Empty, (x: number, y: number) => void> = {
     const ribs = (f: string, more: number) => line(`M${x - 84} ${y - 84}q80-26 160 2`, f, 11 + more) + line([-66, -40, -14, 12, 38, 62].map((d, i) => `M${x + d} ${y - 93 + Math.abs(i - 2) * 2}q${-15 + i * 2} 44 ${2 - i} ${78 - Math.abs(i - 2) * 5}`).join(''), f, 7 + more);
     put(ribs('#a98a6a', 5) + ribs('#fffdf6', 0) + path(`M${x - 72} ${y - 50}q42 46 84 0q-42 22-84 0Z`, '#d8452e'));
     board(x + 48, y);
-  },
-  /** An old jar as large as a hut, mended once. */
-  kame(x, y) {
-    put(path(`M${x - 50} ${y + 2}Q${x - 82} ${y - 40} ${x - 48} ${y - 74}L${x - 34} ${y - 84}V${y - 98}H${x + 24}V${y - 84}L${x + 38} ${y - 74}Q${x + 70} ${y - 40} ${x + 38} ${y + 2}Z`, '#a85a3a') + rect(x - 41, y - 103, 72, 10, '#8a4329', 4));
-    put(line(`M${x - 59} ${y - 58}l12 8 12-8 12 8 12-8 12 8 12-8 12 8 12-8 11 8`, '#f3dcae', 4) + path(`M${x - 28} ${y + 2}v-26q0-19 20-19t20 19v26Z`, '#3a211c') + line(`M${x + 22} ${y - 92}l-6 14 9 9-5 11`, '#ffd21e', 3.5));
-    board(x + 62, y);
   },
   /** A seed on its way up. */
   tane(x, y) {
@@ -200,6 +193,15 @@ function kensa(x: number, y: number) {
   put(rect(x - 44, y - 33, 12, 16, '#e6cda0', 1.5));
 }
 
+/** マイク、入ってます: 机の二人と、赤いランプ。スピーカーは、部屋の天井を突きぬけている */
+function housou(x: number, y: number) {
+  put(line(`M${x + 46} ${y + 2}v-112`, '#7a5b41', 6) + path(`M${x + 42} ${y - 94}l-30-15v38l30-9ZM${x + 50} ${y - 94}l30-15v38l-30-9Z`, '#ffffff') + oval(x + 12, y - 90, 5, 19, '#c9ccd6') + oval(x + 80, y - 90, 5, 19, '#c9ccd6'));
+  person(x - 58, y + 1, '#ffd21e', SKIN[0], '#3a2f2a', `M${x - 50} ${y - 30}l14 8M${x - 66} ${y - 30}l-3 13`);
+  person(x + 22, y + 1, '#4a5a78', SKIN[2], '#8d8f96', `M${x + 14} ${y - 30}l-12 6M${x + 30} ${y - 30}l3 13`);
+  put(rect(x - 44, y - 19, 56, 6, '#8a5a3c', 2) + line(`M${x - 38} ${y - 14}v16M${x + 6} ${y - 14}v16`, '#8a5a3c', 4) + rect(x - 26, y - 24, 20, 6, INK, 2) + line(`M${x - 16} ${y - 24}v-10`, INK, 3) + oval(x - 16, y - 40, 7, 9, '#e39a35') + circ(x - 2, y - 24, 4, '#ff3b30'));
+  lights.push(circ(x - 2, y - 24, 4, '#ff5a4a') + circ(x - 2, y - 24, 9, '#ff3b3044'));
+}
+
 export function drawChika() {
   land(rect(-720, 0, 2880, 560, '#6d4d3f'));
   const buried: string[] = [];
@@ -219,6 +221,7 @@ export function drawChika() {
     ['art:kaigara-no-nikki', 122, 196, kaigara], ['page:log/mistakes/', 362, 196, machigai], ['page:zukan/uchuu/', 600, 196, inseki],
     ['page:lab/koukan/', 842, 196, koukan], ['page:lab/tomodachi/', 1082, 196, ito],
     ['game:mochi-wo-kaesu', 1320, 196, mochi], ['page:tools/gyouretsu/', 122, 456, retsu], ['page:lab/kensa/', 362, 456, kensa],
+    ['story:maiku-haittemasu', 1082, 456, housou],
   ];
   for (const [ref, x, y, draw] of homes) {
     at(ref);

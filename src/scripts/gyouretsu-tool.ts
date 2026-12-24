@@ -161,7 +161,10 @@ export function initGyouretsu(signal: AbortSignal): void {
     range.value = String(state.rows);
     q('count').hidden = done;
     q('go').textContent = done ? 'もう一度ならぶ' : '1列すすんだ';
-    q<HTMLButtonElement>('undo').disabled = state.presses.length === 0;
+    q('undo').hidden = state.presses.length === 0;
+    q('by').textContent = !state.presses.length ? '何時までに着きたい？' : state.until ? 'まで' : '何時まで？';
+    q('by').classList.toggle('is-after', state.presses.length > 0 && !!state.until);
+    q('small').classList.toggle('is-moving', state.presses.length > 0);
     q<HTMLButtonElement>('many').disabled = done;
     canvas.setAttribute('aria-label', done ? '夜の参道を歩いて、拝殿の前に着いた絵' : `夜の参道に、前に${state.rows}列の人がならんでいる絵`);
     answer();
@@ -219,18 +222,9 @@ export function initGyouretsu(signal: AbortSignal): void {
     many(false);
     advance(Number(b.dataset.grK));
   });
-  q('jump').addEventListener('click', () => {
-    until.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
-    until.focus({ preventScroll: true });
-  });
   until.value = state.until;
   until.addEventListener('input', () => {
     state = { ...state, until: until.value };
-    changed();
-  });
-  q('until-clear').addEventListener('click', () => {
-    until.value = '';
-    state = { ...state, until: '' };
     changed();
   });
   q('reset').addEventListener('click', () => {

@@ -300,6 +300,7 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'game:mochi-wo-kaesu', spot: 'もちが天井につく部屋', x: TILE.w + R, y: UP },
       { ref: 'page:tools/gyouretsu/', spot: '行列のできるほこら', x: L, y: 456, label: 'この行列、あと何分？', kind: '使う' },
       { ref: 'page:lab/kensa/', spot: '全員が手をあげる部屋', x: M, y: 456, label: '99%当たる検査', kind: '見る' },
+      { ref: 'story:maiku-haittemasu', spot: '地下の放送室', x: TILE.w + M, y: 456 },
     ],
   },
   {

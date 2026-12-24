@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as L from '../public/play/mochi-wo-kaesu/logic.js';
-import { SAID } from '../public/play/mochi-wo-kaesu/words.js';
+import { SAID, WHY } from '../public/play/mochi-wo-kaesu/words.js';
 
 type Who = (typeof L.PEOPLE)[number];
 const rad = (a: number) => [Math.cos(a), Math.sin(a)] as [number, number];
@@ -28,6 +28,25 @@ describe('もちを返す係', () => {
     }
     // ミオ strikes two places: turning from side to side is enough
     expect(L.won(play(man('mio'), (g) => rad(g.folds * 1.57)))).toBe(true);
+  }, 30000);
+
+  it('says what went wrong most, and only that', () => {
+    const lose = (run: number) => {
+      const g: any = L.open(man('jii'), 2);
+      while (!g.over) {
+        const k = g.k;
+        const [x, y] = L.grainy(g);
+        if (run && L.touch(g, -x * 0.98, -y * 0.98)) {
+          L.drag(g, x * (run - 0.98), y * (run - 0.98));
+          L.release(g);
+        }
+        while (g.k === k && !g.over) L.tick(g, 1 / 60);
+      }
+      return L.blame(g)?.why;
+    };
+    expect([lose(0), lose(0.5)]).toEqual(['idle', 'shallow']);
+    expect(L.blame(play(man('jii'), () => [1, 0], 2))?.why).toBe('smooth');
+    for (const say of Object.values(WHY)) expect(say(3)).toContain('3回');
   }, 30000);
 
   it('hits a hand that is still there, but not one that has just left', () => {

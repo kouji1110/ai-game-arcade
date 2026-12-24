@@ -79,6 +79,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:futon-made', min: 4, feel: 'touch', say: { hitori: '息をそろえて寝たふり。前の席の話が聞こえてきます。', kodomo: '押すと、すう。はなすと、はく。いっしょに息をして。', futari: '1人が息の係、もう1人が前の席の声を読みます。' } },
   { ref: 'game:ippo-juunen', min: 7, feel: 'think', say: { hitori: '1歩で10年。家に囲まれる前に、どちらへ歩くか。', kodomo: 'カメが歩くと、町ができます。どこに家が建つかな。', futari: '1歩ずつ交代で。待つか歩くかを、相談して。' } },
   { ref: 'game:mochi-wo-kaesu', min: 5, feel: 'action', say: { hitori: 'きねが上がっているあいだに、返して、手をぬく。', kodomo: 'つぶつぶの所を、丸の中へ。手は、はやくひっこめて。', futari: '1人が返して、1人が「いま！」と声をかけます。' } },
+  { ref: 'story:maiku-haittemasu', min: 8, feel: 'read', say: { hitori: '役場のマイクの切り忘れ。町の人が、切りに走ります。', futari: '役場の二人の声を、1人ずつ受けもって、読みあげます。' } },
   { ref: 'story:chouji-no-naoshi', min: 5, feel: 'read', say: { hitori: '友だちが書いた自分の弔辞を、本人が直す話です。' } },
   { ref: 'art:kaigara-no-nikki', min: 3, feel: 'watch', say: { hitori: '貝がらを横になぞると、小さいころまでもどります。' } },
   { ref: 'game:oriru-eki', min: 6, feel: 'think', say: { hitori: '毎朝の電車です。降りる駅を、覚えていって。', kodomo: '持っている物で、降りる駅が分かることも。', futari: 'どの人が次に降りるか、1人ずつ予想して。' } },
