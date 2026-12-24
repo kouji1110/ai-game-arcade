@@ -54,7 +54,7 @@ describe('夜更けのおでん: はじめての夜', () => {
 describe('予測変換しか使えない: さいしょの1通', () => {
   const html = read('yosoku-henkan/index.html');
   const data = html.slice(html.indexOf('const START = '), html.indexOf('const FINAL_A'));
-  const { START, NEXT, LEAKS, ROUNDS_A } = new Function(`${data}; return { START, NEXT, LEAKS, ROUNDS_A };`)();
+  const { START, NEXT, LEAKS, ROUNDS_A, MAXW, arrange } = new Function(`${data}; return { START, NEXT, LEAKS, ROUNDS_A, MAXW, arrange };`)();
   const firstReply = new Function('document', `${read('yosoku-henkan/first.js')}; return firstReply;`)(documentStub);
 
   it('names a next word from which every message can be answered', () => {
@@ -83,6 +83,31 @@ describe('予測変換しか使えない: さいしょの1通', () => {
         if (hit) return hit.head;
       }
       return undefined;
+    }
+  });
+});
+
+describe('予測変換しか使えない: 候補の順', () => {
+  const html = read('yosoku-henkan/index.html');
+  const { START, NEXT, MAXW, arrange } = new Function(`${html.slice(html.indexOf('const START = '), html.indexOf('const ROUNDS_A'))}; return { START, NEXT, MAXW, arrange };`)();
+
+  it('puts what was chosen before in front, and what this sentence has said already at the end', () => {
+    expect(arrange(NEXT['ごめん'], { 明日は: 2 }, ['ごめん'])[0]).toBe('明日は');
+    const c = arrange(NEXT['ほんとに'], { ごめん: 3 }, ['ごめん', 'ほんとに']);
+    expect(c[0]).toBe('ありがとう');
+    expect(c.at(-1)).toBe('ごめん');
+    expect([...c].sort()).toEqual([...NEXT['ほんとに']].sort());
+  });
+
+  it('never goes round in circles while there is another word, and opens on one screen', () => {
+    for (const list of [START, ...Object.values(NEXT)] as string[][]) expect(list.length).toBeLessThanOrEqual(9);
+    for (const begin of START) {
+      const words = [begin];
+      while (words.length < MAXW) {
+        const list = arrange(NEXT[words.at(-1)!] ?? START, {}, words) as string[];
+        if (words.includes(list[0]) && !/^[。！？…、]$/.test(list[0])) expect(list.every((w) => words.includes(w)), words.join('')).toBe(true);
+        words.push(list[0]);
+      }
     }
   });
 });
