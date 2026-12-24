@@ -1,4 +1,4 @@
-import { STAGES, broken, daily, donors, fewest, flow, heart, inside, join, makeRoom, pair, place, scatter, turn, unplace, whole } from './logic.js';
+import { STAGES, broken, daily, donors, fewest, flow, heart, inside, join, makeRoom, pair, place, scatter, turn, unplace, whole, why } from './logic.js';
 import { ART_NAMES, EDGE, GOLD, goldSegs, mended, outline, patch, plateArt, rimPath } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
 
@@ -57,6 +57,8 @@ let hints = 0;
 let joined = 0;
 let hold = null; // { id, g, dx, dy, sx, sy, moved }
 let sel = null;
+let asked = null; // ヒントで見せた2つ
+let told = null; // 「向きがちがう」と言った2つ
 let glow = null; // { a, b, t } 合う所
 let flash = []; // つながった所が光る
 let since = 0;
@@ -122,7 +124,7 @@ function start(m) {
   $('who').textContent = m.kind === 'stage' ? `${m.i + 1}／${STAGES.length}　${spec.name}` : m.kind === 'daily' ? `今日の皿 ${md(today())}` : spec.name;
   table = { plates: spec.plates.map((p) => (m.kind === 'free' && !p.hit ? { ...p, pieces: [], cracks: [] } : broken(p))), groups: [] };
   moves = joined = hints = 0;
-  hold = sel = glow = back = null;
+  hold = sel = glow = back = told = asked = null;
   flash = [];
   view = null;
   hintStep = m.kind === 'stage' && m.i === 0 && !save.told ? 0 : 9;
@@ -145,6 +147,7 @@ function drop() {
     const p = table.plates[g.plate].pieces[g.ids[0]].c;
     g.fly = { x: (l.x + p[0] * l.R - view.x) / view.S, y: (l.y + p[1] * l.R - view.y) / view.S, s: l.R / view.S };
   }
+  $('moto').replaceChildren(before(spec.plates[0], 120));
   setPhase('fall');
   sfx.crash(table.groups.length);
 }
@@ -155,7 +158,8 @@ function status() {
 const lost = () => table.plates.findIndex((p) => p.lost >= 0);
 
 /* ---- つなぐ ---- */
-const tol = () => Math.max(17 / view.S, 0.095);
+// はじめの1枚は、指が少しずれてもつながる
+const tol = () => Math.max((spec.id === 'sakana' ? 28 : 17) / view.S, 0.095);
 function settle(g, turnOnly) {
   fitIn(g, turnOnly);
   if (phase !== 'mend') return;
@@ -173,6 +177,16 @@ function fitIn(g, turnOnly) {
   const n = join(table, g, tol());
   if (!n) {
     if (!turnOnly) sfx.put();
+    // つながらなかったわけを、ひとことで
+    const w = why(table, g, tol());
+    if (w?.kind === 'turn') told = { g, mate: w.mate };
+    // 「向きがちがう」と言われてまわしたら、合ったときに知らせる
+    else if (turnOnly && told?.g === g && table.groups.includes(told.mate)) {
+      const right = told.mate.r === g.r;
+      return tell(right ? '向きが合った。割れ目へ、重ねる' : '相手は、合っている。向きがちがう');
+    }
+    if (w && !(turnOnly && w.kind === 'other')) tell({ turn: '相手は、合っている。向きがちがう', near: 'おしい。あと少し、ずれている', other: 'この2つは、となりではない' }[w.kind]);
+    else if (hintStep === 9 && !glow) status();
     return;
   }
   joined += n;
@@ -184,6 +198,8 @@ function fitIn(g, turnOnly) {
   }
   flash.push({ g, mine: g.ids.slice(0, before), t: now() });
   glow = null;
+  // つぎに「まわす」を押したとき、大きいほうがまわらないように
+  if (!hold) sel = null;
   $('say').textContent = '';
   if (whole(table)) return ready();
   status();
@@ -336,7 +352,8 @@ cv.addEventListener('pointerdown', (e) => {
     if (!g) return void (sel = null);
     sel = g;
     top(g);
-    glow = null;
+    // ヒントの2つをさわっているあいだは、線を残す
+    if (glow && g !== glow.a && g !== glow.b) glow = null;
     grab({ g, dx: g.x - q[0], dy: g.y - q[1], q });
     return sfx.pick();
   }
@@ -402,13 +419,13 @@ $('right').onclick = () => spinSel(1);
 $('hint').onclick = () => {
   const p = phase === 'mend' && pair(table);
   if (p) {
-    // 1回めは、どの2つか。同じ2つでもう一度押すと、どこが合うか
-    const step = glow?.a === p[0] && glow.b === p[1] ? Math.min(3, glow.step + 1) : 1;
+    // 1回めは、どの2つか。もう一度押すと、向きがそろい、合う所に線が出る。つながるまで、何度でも見られる
+    const step = asked?.a === p[0] && asked.b === p[1] ? 2 : 1;
     if (step === 1) hints++;
-    // 3回めは、向きをそろえる
-    if (step === 3 && p[0].r !== p[1].r) rotate(p[1], ((p[0].r - p[1].r + 12) % 8) - 4, heart(table, p[1]));
-    glow = { a: p[0], b: p[1], t: now(), at: step > 1, step };
-    tell(['この2つが、つながる', 'オレンジの線どうしが、合う', '向きを、そろえました'][step - 1]);
+    if (step === 2 && p[0].r !== p[1].r) rotate(p[1], ((p[0].r - p[1].r + 12) % 8) - 4, heart(table, p[1]));
+    asked = { a: p[0], b: p[1] };
+    glow = { ...asked, t: now(), at: step > 1 };
+    tell(['この2つが、つながる（もう一度で、向き）', '向きが合った。オレンジの線を、重ねる'][step - 1]);
     top(p[1]);
     sel = p[1];
     if (p[0].r !== p[1].r) $('live').textContent = '向きがちがいます';
@@ -678,11 +695,12 @@ function frame(t) {
       }
     }
     flash = flash.filter((f) => t - f.t < 520);
-    if (glow && t - glow.t > 6000) glow = null;
+    if (glow && !glow.at && t - glow.t > 6000) glow = null;
     if (phase === 'fall' && k >= 1) {
       for (const g of table.groups) g.fly = null;
       setPhase('mend');
       if (hintStep === 0) teach();
+      else if (spec.id === 'mae') tell('前の金の線は、となりのかけらへ続いている');
       else if (mode.kind === 'free') status();
     }
     return;
@@ -906,6 +924,17 @@ function shelf() {
   if (save.day?.date === today()) add(small(daily(today()).plates, save.day.patch, true), '今日の皿', `${save.day.m}手`, () => start({ kind: 'daily' }));
   for (const f of save.free) add(small([f], null, true), `${ART_NAMES[f.art]}の皿`, '自分で割った', () => start({ kind: 'free', plate: { ...f, hit: undefined } }));
 }
+/** 割れる前の皿。なおすあいだ、いつでも見られる */
+const before = (p, size) => {
+  const k = document.createElement('canvas');
+  k.width = k.height = size;
+  k.getContext('2d').drawImage(plateArt(p.art, p.shape ?? 'maru', size * 0.94), size * 0.03, size * 0.03, size * 0.94, size * 0.94);
+  return k;
+};
+$('moto').onclick = () => {
+  card(`<h2 id="cardTitle">割れる前</h2><div class="moto" style="--n:${spec.plates.length}"></div><button class="btn main" data-close>つづける</button>`);
+  $('card').querySelector('.moto').append(...spec.plates.map((p) => before(p, 600)));
+};
 let pieces = 9;
 function choose() {
   const arts = ['sakana', 'shima', 'tsubaki', 'nami', 'karakusa', 'tsuki', 'yama', 'mizutama', 'ichimatsu'];
@@ -931,9 +960,11 @@ function choose() {
 function help() {
   card(`<h2 id="cardTitle">遊び方</h2><ul>
     <li>かけらをなぞって動かし、割れ目どうしを合わせて、はなすとつながります。</li>
-    <li>「ヒント」は、1回めでどの2つか、2回めでどこが合うかを見せ、3回めで向きをそろえます。</li>
+    <li>「ヒント」は、1回めでどの2つかを見せ、2回めで向きをそろえて、合う所に線を出します。</li>
+    <li>つながらないときは、向きがちがうのか、少しずれているのか、となりではないのかが、上に出ます。</li>
     <li>押すと、右へ45度まわります。左右のボタンでもまわせます。</li>
     <li>かけらが足りない皿は、ほかの割れた皿から、もようを選んで借ります。昔からある直し方で、「呼び継ぎ」といいます。</li>
+    <li>左下の小さな皿を押すと、割れる前の皿が見られます。</li>
     <li>ぜんぶつながったら、割れ目を押すと、金が流れます。</li>
     <li>動かした回数が「手」です。まわすのは、数えません。</li>
     <li>キーボード: N 次のかけら／矢印 動かす／R まわす／Enter 置く／H ヒント</li>

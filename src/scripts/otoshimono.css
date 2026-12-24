@@ -282,3 +282,25 @@
     bottom: 96px;
   }
 }
+
+/* In the pocket, on the pages after the one where it lay: one low row. */
+.lost-lying.is-pocket {
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  gap: 14px;
+  padding: 8px 14px 8px 12px;
+}
+
+.lost-lying.is-pocket .lost-face {
+  grid-row: auto;
+  width: 52px;
+  height: 52px;
+}
+
+.lost-lying.is-pocket .btn {
+  grid-column: auto;
+  width: auto;
+}
+
+.lost-lying.is-pocket strong {
+  font-size: var(--fs-base);
+}

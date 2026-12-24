@@ -205,6 +205,33 @@ export function join(table, g, tol) {
   }
   return count;
 }
+/** g と o が分け合う割れ目の、まん中（皿の上の点） */
+function seam(table, g, o) {
+  const { pieces } = table.plates[g.plate];
+  const theirs = new Set(o.ids.flatMap((i) => pieces[i].outline.map(String)));
+  const both = g.ids.flatMap((i) => pieces[i].outline.filter((v) => theirs.has(String(v))));
+  return [0, 1].map((k) => both.reduce((s, v) => s + v[k], 0) / both.length);
+}
+/**
+ * 置いたのに、つながらなかったわけ。'turn' 相手は合っているが、向きがちがう／'near' あと少しずれている／
+ * 'other' 重ねた相手が、となりではない／null 何もない所に置いた
+ */
+export function why(table, g, tol) {
+  const mates = table.groups.filter((o) => o !== g && o.plate === g.plate && near(table, g, o));
+  for (const o of mates) {
+    const m = seam(table, g, o);
+    const [a, b] = [place(g, m), place(o, m)];
+    const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (o.r === g.r ? d < tol * 2.6 : d < tol * 3) return { kind: o.r === g.r ? 'near' : 'turn', mate: o };
+  }
+  const solid = (h) => {
+    const list = shapeOf(table, h);
+    return { list, box: boxOf(list) };
+  };
+  const me = solid(g);
+  const under = table.groups.filter((o) => o !== g && lap(me, solid(o), 0, 0));
+  return under.length && !under.some((o) => mates.includes(o)) ? { kind: 'other', mate: null } : null;
+}
 /** なくしたかけら（lost）のほかは、ぜんぶつながった */
 export const whole = (table) => table.groups.length === table.plates.length;
 /** いま合わせられる2つ。大きなかたまりから。ヒントに使う */

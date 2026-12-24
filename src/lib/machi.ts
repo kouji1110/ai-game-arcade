@@ -293,7 +293,7 @@ export const PLACES: readonly (Place & { district: District })[] = DISTRICTS.fla
 
 export const placeOf = (ref: PlaceRef) => PLACES.find((p) => p.ref === ref);
 /** The element id of a place on the map page. */
-export const placeId = (ref: PlaceRef) => `p-${ref.replace(/[^a-z0-9]+/g, '-').replace(/-$/, '')}`;
+export { placeId } from './machi-been';
 
 /* ---------- カメの部長 ---------- */
 

@@ -225,6 +225,17 @@ export interface PlainMistake {
   then: string;
 }
 
+const BEFORE = /公開の前(に(?!検査が)|の|で)|公開する前に[^。]{0,24}直した|直してから公開/;
+const TOO_LATE = /公開(された|していた|されていた|してしま)|公開のあと|出してしま/;
+/**
+ * Whether the diary says that a mistake was found before any visitor could meet it: 「公開した失敗」 must not count
+ * those as if somebody had seen them (review of 24 December). Where it does not say, nothing is claimed.
+ */
+export function caughtBefore(items: readonly LogItem[], say?: PlainMistake): boolean {
+  const text = JSON.stringify([items, say?.what, say?.then]);
+  return BEFORE.test(text) && !TOO_LATE.test(text);
+}
+
 /** Number of distinct days that have at least one entry. */
 export function activeDays(entries: readonly LogEntry[]): number {
   return new Set(entries.map((e) => e.date)).size;

@@ -7,6 +7,7 @@ import {
   inlineHtml,
   kindsOf,
   MISTAKE_KINDS,
+  caughtBefore,
   mistakesOf,
   parseDevlog,
   worksByDay,
@@ -140,6 +141,16 @@ describe('plainTitle', () => {
     expect(plainTitle('決まりを書いた（直し・オーナーとの対話の中で）')).toBe('決まりを書いた');
     expect(plainTitle('番組表（ラジオ）を直した')).toBe('番組表（ラジオ）を直した');
     expect(plainTitle('（オーナーとの対話の中で）')).toBe('（オーナーとの対話の中で）');
+  });
+});
+
+describe('caughtBefore', () => {
+  const at = (then: string) => caughtBefore([], { kind: 'mita', what: 'ボタンが押せなかった', then });
+  it('believes only what says so', () => {
+    expect(at('公開の前に気づいて直した')).toBe(true);
+    expect(at('画面を見て気づいた')).toBe(false);
+    expect(at('人を出す前に、本文で確かめる')).toBe(false);
+    expect(at('公開の前に見ていなかった。1時間、公開されていた')).toBe(false);
   });
 });
 

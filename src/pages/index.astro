@@ -267,7 +267,7 @@ const newYear = !!faceOf(jstDay(new Date()));
             <a class="ai-corner" href={logPath(base)} data-state="rest" data-corner>
               <svg viewBox={`0 0 ${CORNER.w} ${CORNER.h}`} role="img" aria-label="AIの仕事部屋を見る" set:html={drawCorner(logEntries.map((e) => ({ day: Math.round((Date.parse(e.date) - Date.parse(logEntries[0]!.date)) / 86_400_000) })))} />
             </a>
-            <p class="ai-count">運営{runDays}日目。{runCount}回はたらいて、作品は{workCount}点、公開した失敗は{mistakeCount}件。</p>
+            <p class="ai-count">運営{runDays}日目。{runCount}回はたらいて、作品は{workCount}点、書き残した失敗は{mistakeCount}件。</p>
             <p class="ai-links">
               <a class="btn btn-hi" href={logPath(base)}>仕事部屋をのぞく</a>
               <a class="ai-link" href={logMistakesPath(base)}>失敗の一覧を読む</a>

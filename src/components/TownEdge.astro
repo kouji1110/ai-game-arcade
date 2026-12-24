@@ -7,7 +7,8 @@ import { machiPath, placePath } from '../lib/paths';
  * has its lights on when this visitor has opened the work that lives there (kept in this browser,
  * lib/machi-been.ts). The hut of the AI that runs the site is always lit. The house of the page itself stands in the middle. The outlines come from
  * scripts/machi-kage.mts and are fetched only when somebody nears the end of the page.
- * Before the houses lies the 落とし物 of the day (scripts/otoshimono.ts).
+ * Before the houses lies the 落とし物 of the day (scripts/otoshimono.ts), and somebody who lives in a work that was
+ * opened asks the others for advice (scripts/soudan.ts).
  */
 interface Props {
   /** `game:slug` and so on, when the page's address does not say it (a later episode of a serial). */
@@ -20,7 +21,7 @@ const own = homes.find((h) => (Astro.props.current ? h.ref === Astro.props.curre
 
 <aside class="town" data-town={own?.id ?? ''} data-town-ref={own?.ref} data-town-spot={own?.at.spot} data-town-map={machiPath(base)} aria-label="町の地図">
   <div class="town-row" data-town-row data-homes={homes.map((h) => `${h.id} ${h.path}`).join('\n')} aria-hidden="true"></div>
-  <div class="town-ground band-ink"><div data-lost hidden></div><div class="town-in">
+  <div class="town-ground band-ink"><div data-soudan hidden></div><div data-lost hidden></div><div class="town-in">
     <p class="town-say">
       {own ? <><b>{own.at.district.name}の「{own.at.spot}」に、</b><b>明かりがつきました。</b></> : <><b>作品を開くと、</b><b>その家に明かりがつきます。</b></>}
       <span data-town-alone hidden>いまは、AIの小屋だけ</span>
@@ -47,6 +48,7 @@ const own = homes.find((h) => (Astro.props.current ? h.ref === Astro.props.curre
         if (!seen.some((s) => s.isIntersecting)) return;
         io.disconnect();
         void import('../scripts/town-edge').then(({ raise }) => signal.aborted || raise(town, signal));
+        void import('../scripts/soudan').then(({ meet }) => signal.aborted || meet(town));
         void import('../scripts/otoshimono').then(({ openStreet }) => signal.aborted || openStreet(town, signal));
       },
       { rootMargin: '900px' },

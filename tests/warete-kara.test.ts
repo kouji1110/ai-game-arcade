@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { STAGES, broken, daily, donors, fewest, flow, heart, inside, join, pair, place, scatter, turn, unplace, whole } from '../public/play/warete-kara/logic.js';
+import { STAGES, broken, daily, donors, fewest, flow, heart, inside, join, pair, place, scatter, turn, unplace, whole, why } from '../public/play/warete-kara/logic.js';
 
 type Piece = { outline: [number, number][]; area: number; next: number[] };
 const days = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2026, 11, 25 + i)).toISOString().slice(0, 10));
@@ -46,6 +46,34 @@ describe('割れてからの皿', () => {
     const other = table.groups.find((o) => o.plate !== a.plate)!;
     [other.x, other.y, other.r] = [a.x, a.y, a.r];
     expect(join(table, other, 0.095)).toBe(0);
+  });
+
+  it('says why two pieces did not join, and says it truly', () => {
+    for (const s of STAGES) {
+      const table = scatter(s.plates.map(broken), { w: 3, h: 4, seed: 3 });
+      const [a, g] = pair(table)!;
+      table.groups = [a, g];
+      while (g.r !== a.r) turn(g, 1, [0, 0]);
+      [g.x, g.y] = [a.x + 0.15, a.y];
+      expect(why(table, g, 0.095)?.kind).toBe('near');
+      [g.x, g.y] = [a.x + 2.5, a.y];
+      expect(why(table, g, 0.095)).toBeNull();
+      // On its place, but turned about the crack they share.
+      [g.x, g.y] = [a.x, a.y];
+      const pieces = table.plates[a.plate]!.pieces as Piece[];
+      const theirs = new Set(a.ids.flatMap((i: number) => pieces[i]!.outline.map(String)));
+      const both = g.ids.flatMap((i: number) => pieces[i]!.outline.filter((v: [number, number]) => theirs.has(String(v))));
+      const m = [0, 1].map((k) => both.reduce((sum: number, v: [number, number]) => sum + v[k]!, 0) / both.length) as [number, number];
+      turn(g, 3, place(a, m) as [number, number]);
+      expect(why(table, g, 0.095)?.kind).toBe('turn');
+      const far = pieces.findIndex((_, i) => i !== a.ids[0] && !pieces[a.ids[0]!]!.next.includes(i));
+      if (far < 0) continue;
+      const h = { ...a, ids: [far], r: a.r };
+      table.groups = [a, h];
+      const [from, to] = [heart(table, h), heart(table, a)];
+      [h.x, h.y] = [h.x + to[0]! - from[0]!, h.y + to[1]! - from[1]!];
+      expect(why(table, h, 0.095)?.kind).toBe('other');
+    }
   });
 
   it('turns about the finger', () => {

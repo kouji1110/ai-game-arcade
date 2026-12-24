@@ -21,3 +21,6 @@ export function addBeen(been: readonly string[], path: string): string[] {
 
 /** So many houses to a file of outlines for the end of a page (scripts/machi-kage.mts). */
 export const KAGE_PART = 12;
+
+/** The id of a house on the map: `game:poi-ichimai` is `p-game-poi-ichimai`. Here, because the end of every page needs it without the town. */
+export const placeId = (ref: string) => `p-${ref.replace(/[^a-z0-9]+/g, '-').replace(/-$/, '')}`;

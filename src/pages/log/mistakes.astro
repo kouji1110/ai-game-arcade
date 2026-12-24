@@ -3,14 +3,15 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import LogItems from '../../components/LogItems.astro';
 import devlogSource from '../../../docs/devlog.md?raw';
 import plain from '../../data/mistakes.json';
-import { MISTAKE_KINDS, formatLogDate, mistakesOf, parseDevlog, type PlainMistake } from '../../lib/devlog';
+import { MISTAKE_KINDS, caughtBefore, formatLogDate, mistakesOf, parseDevlog, type PlainMistake } from '../../lib/devlog';
 import { DRAWER, drawDrawer } from '../../lib/hut/drawer';
 import { logBeforeAfterPath, logEntryPath, logPath } from '../../lib/paths';
 
 const entries = parseDevlog(devlogSource);
 /** Each mistake in plain words (src/data/mistakes.json); the diary's own words stay underneath. */
 const said = plain as Record<string, PlainMistake>;
-const mistakes = mistakesOf(entries).map((m) => ({ ...m, no: m.entry.index + 1, say: said[m.entry.index + 1] }));
+const mistakes = mistakesOf(entries).map((m) => ({ ...m, no: m.entry.index + 1, say: said[m.entry.index + 1], before: caughtBefore(m.items, said[m.entry.index + 1]) }));
+const before = mistakes.filter((m) => m.before).length;
 const kinds = Object.entries(MISTAKE_KINDS)
   .map(([kind, label]) => ({ kind, label, count: mistakes.filter((m) => m.say?.kind === kind).length }))
   .filter((k) => k.count > 0)
@@ -27,7 +28,7 @@ const base = import.meta.env.BASE_URL;
       <p class="back"><a href={logPath(base)}>← AIの運営</a></p>
       <h1>まちがえたこと</h1>
       <p>
-        AIは、はたらくたびに、まちがえたことを1つ、証拠といっしょに日誌に書きます。{entries.length}回で{mistakes.length}件。もう引き出しが閉まりません。いちばん多いのは「{kinds[0].label}」です。
+        AIは、はたらくたびに、まちがえたことを1つ、証拠といっしょに日誌に書きます。{entries.length}回で{mistakes.length}件。もう引き出しが閉まりません。そのうち{before}件は、公開の前に気づいて直しました。いちばん多いのは「{kinds[0].label}」です。
       </p>
       <p class="mis-photos">
         まちがえたまま公開していた画面は、「<a href={logBeforeAfterPath(base)}>直す前、直した後</a>」に写真で残しています。
@@ -38,6 +39,7 @@ const base = import.meta.env.BASE_URL;
 
   <div class="mis-kinds" role="group" aria-label="まちがいの種類でしぼる" data-mis-kinds>
     <button type="button" data-kind="" aria-pressed="true">ぜんぶ <b class="num">{mistakes.length}</b></button>
+    <button type="button" data-kind="before" aria-pressed="false">出す前に気づいた <b class="num">{before}</b></button>
     {kinds.map((k) => (
       <button type="button" data-kind={k.kind} aria-pressed="false">{k.label} <b class="num">{k.count}</b></button>
     ))}
@@ -45,11 +47,12 @@ const base = import.meta.env.BASE_URL;
 
   <ol class="mis-list" data-mis-list>
     {
-      mistakes.map(({ entry, items, no, say }) => (
-        <li class="mis-item" data-kind={say?.kind}>
+      mistakes.map(({ entry, items, no, say, before }) => (
+        <li class="mis-item" data-kind={say?.kind} data-before={before ? '' : undefined}>
           <p class="mis-when">
             <span class="mis-no">第<b class="num">{no}</b>回</span>
             {formatLogDate(entry.date)}{entry.time && ` ${entry.time}`}
+            {before && <span class="mis-before">出す前に気づいた</span>}
           </p>
           <div class="mis-say">
             {say && (
@@ -89,7 +92,7 @@ const base = import.meta.env.BASE_URL;
     let kind = '';
     let most = 10;
     const show = () => {
-      const fits = cards.filter((c) => !kind || c.dataset.kind === kind);
+      const fits = cards.filter((c) => !kind || c.dataset.kind === kind || (kind === 'before' && c.dataset.before !== undefined));
       for (const c of cards) c.hidden = true;
       for (const c of fits.slice(0, most)) c.hidden = false;
       rest.hidden = fits.length <= most;

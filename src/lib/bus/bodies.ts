@@ -22,7 +22,7 @@ interface Look {
   glasses?: boolean;
 }
 /** Somebody looking to the left, the way the bus goes. */
-function person({ coat, hair, top = '#2c2a2e', skin = '#eec7a2', legs = '#3a4053', h = 1, wide = 1, glasses }: Look): string {
+export function person({ coat, hair, top = '#2c2a2e', skin = '#eec7a2', legs = '#3a4053', h = 1, wide = 1, glasses }: Look): string {
   const y = (v: number) => -v * h;
   const w = 12 * wide;
   const head = y(52);
@@ -45,8 +45,8 @@ function person({ coat, hair, top = '#2c2a2e', skin = '#eec7a2', legs = '#3a4053
     (glasses ? `<circle cx="-5.5" cy="${head - 0.5}" r="3.6" fill="none" stroke="${INK}" stroke-width="1.4"/>` + line(`M-2 ${head - 1}h7`, INK, 1.4) : '')
   );
 }
-const hand = (x: number, y: number, skin = '#eec7a2') => circ(x, y, 3.4, skin);
-const at = (x: number, y: number, s: string, scale = 1) => `<g transform="translate(${x} ${y}) scale(${scale})">${s}</g>`;
+export const hand = (x: number, y: number, skin = '#eec7a2') => circ(x, y, 3.4, skin);
+export const at = (x: number, y: number, s: string, scale = 1) => `<g transform="translate(${x} ${y}) scale(${scale})">${s}</g>`;
 
 const PEOPLE: Readonly<Record<string, string>> = {
   hitsuji:

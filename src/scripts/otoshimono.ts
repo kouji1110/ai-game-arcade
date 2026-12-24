@@ -86,6 +86,20 @@ export function openStreet(town: HTMLElement, signal: AbortSignal): void {
     put('is-lying', all);
   };
 
+  /** On the next pages it stays in the pocket: one row, and it comes out when pressed. */
+  const pocketed = (item: Lost) => {
+    const all = button('lost-lying is-pocket', '', () => {
+      carrying(item);
+      box.querySelector<HTMLElement>('.lost-pic')?.focus({ preventScroll: true });
+    });
+    const face = el('span', 'lost-face');
+    face.innerHTML = drawLost(item.id);
+    const words = el('span', 'lost-what');
+    words.append(el('small', '', 'ひろった物'), el('strong', '', item.name));
+    all.append(face, words, el('span', 'btn btn-quiet', ref && !read().tried.includes(ref) ? 'この家の？' : '見る'));
+    put('is-lying', all);
+  };
+
   const carrying = (item: Lost, fresh = false) => {
     const pocket = read();
     const { pic, words } = look(item, pocket.said);
@@ -133,7 +147,7 @@ export function openStreet(town: HTMLElement, signal: AbortSignal): void {
   const street = () => {
     const pocket = read();
     const have = lostOf(pocket.have);
-    if (have) return carrying(have);
+    if (have) return pocketed(have);
     const home = LOST.find((l) => l.owner === ref && pocket.done[l.id] && pocket.done[l.id]! < dayOf(Date.now()));
     const item = lyingToday(pocket, Date.now());
     if (item && write(pocket)) return lying(item);
