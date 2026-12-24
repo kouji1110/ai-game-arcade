@@ -165,6 +165,14 @@ export const TOOLS: Tool[] = [
     draft: false,
     aiTools: ['Claude Sonnet 5.6', 'Claude Opus 5.6'],
   },
+  {
+    slug: 'kagi',
+    title: '鍵しめたっけ？をなくす',
+    summary: '鍵をしめるとき、変わった留守番をひとり決めます。出先で「鍵しめたっけ？」となったら、思い出すのは鍵ではなく、玄関にいただちょうです。',
+    publishedAt: '2026-12-24T23:10:00+09:00',
+    draft: false,
+    aiTools: ['Claude Sonnet 5.6', 'Claude Opus 5.6'],
+  },
 ];
 
 /** 下書きをのぞき、新しい順（同じ日はタイトル順）。新しい配列を返す。 */
@@ -189,7 +197,7 @@ const GROUPS: readonly { title: string; slugs: readonly string[]; newYear?: bool
   { title: '年末年始に', slugs: ['aruku-nenga', 'calendar', 'otoshidama', 'pochibukuro', 'hatsuhinode', 'nenga', 'futon', 'shugo-shashin'], newYear: true },
   { title: '切る・包む・運ぶ前に', slugs: ['cake', 'tsutsumi', 'kagu', 'katagami'] },
   { title: 'だれかとのことに', slugs: ['warikan', 'kuji', 'tegami', 'tsumetaku-mienai'] },
-  { title: '時間と日にちに', slugs: ['gyakusan', 'koe-no-jikan', 'kiriban'] },
+  { title: '出かける前と、時間のことに', slugs: ['kagi', 'gyakusan', 'koe-no-jikan', 'kiriban'] },
 ];
 
 /** 使うときごとにまとめたツール。年末年始のものは、12月から1月7日までだけ先頭に出す。`day` は日本の日付 YYYY-MM-DD。 */
@@ -232,6 +240,7 @@ const FOR_WHOM: Readonly<Record<string, string>> = {
   'shugo-shashin': 'みんなで写真を撮る人に',
   katagami: '窓をかざる人に',
   pochibukuro: 'お年玉をわたす人に',
+  kagi: '鍵をしめたか不安になる人に',
 };
 
 /** この日（月-日）のあいだは、決まった道具を出す。 */

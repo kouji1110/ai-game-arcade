@@ -77,6 +77,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'art:rousoku', min: 5, feel: 'watch', say: { hitori: '5分半で燃えつきる、ろうそくを1本。', futari: '電気を消して、火の前でだまっていられます。' } },
   { ref: 'story:san-jikan-oki', min: 2, feel: 'read', say: { hitori: '歩いている人から3時間おきに1通。元日の0時まで。' } },
   { ref: 'story:tabakoya-no-kado', min: 5, feel: 'read', say: { hitori: '119番の電話。もうない店を目印に、救急車が走ります。' } },
+  { ref: 'story:kikoeru-eiga', min: 5, feel: 'read', say: { hitori: '映画を言葉にする人の原稿。書きなおすたびに、同じ台所が変わります。' } },
   { ref: 'story:tameshigaki', min: 3, feel: 'read', say: { hitori: '文房具屋の試し書きの紙10枚。ペンの色で人が分かります。' } },
   { ref: 'story:mokutekichi', min: 4, feel: 'read', say: { hitori: '中古の車に残っていた行き先へ、近い順に行ってみる話。' } },
   { ref: 'story:saisho-no-hakushu', min: 5, feel: 'read', say: { hitori: '拍手をするのが仕事の人の、いちばん長い14秒。' } },
@@ -152,6 +153,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'tool:cake', min: 2, feel: 'talk', say: { hitori: '5人や7人で同じに切る印を、わりばし1本でつけます。', kodomo: '「何人で切る？」と聞いて、人数を押してもらいます。', minna: '切る前に、誕生日の人を大きくするかを決めます。' } },
   { ref: 'tool:tsutsumi', min: 3, feel: 'talk', say: { hitori: 'プレゼントを包む前に、手元の紙で足りるかを見ます。', kodomo: '出てきた折り方の絵を見ながら、いっしょに包みます。', futari: '1人が箱をはかり、1人が絵のとおりに折ります。' } },
   { ref: 'tool:kagu', min: 3, feel: 'talk', say: { hitori: 'ほしいソファの大きさを入れて、廊下の角をまがれるか見ます。', futari: '1人がメジャーで廊下をはかり、1人が数字を入れます。' } },
+  { ref: 'tool:kagi', min: 2, feel: 'talk', say: { hitori: '出かける前に。今日の留守番の名前を言いながら、鍵をしめます。', kodomo: '「よろしくね」を言う係は子ども。鍵は大人がしめます。' } },
   { ref: 'tool:calendar', min: 5, feel: 'talk', say: { hitori: '来年のカレンダーを、好きな絵12枚で作って印刷します。', futari: '1か月ずつ、交代で絵をえらびます。', kodomo: 'たんじょう日を書きこんでから、印刷します。' } },
   { ref: 'tool:otoshidama', min: 3, feel: 'talk', say: { futari: '今年いくら包むかを、いま決めてしまいます。' } },
 ];

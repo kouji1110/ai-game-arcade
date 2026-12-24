@@ -20,6 +20,24 @@ const PAVE = '#dcd6c6';
 const SAND = '#ecdcb2';
 const SEA = '#6fa9c6';
 
+/**
+ * 海の底: under 沖の小島 the sea gets deeper in flat bands with wavy edges. `top` is where the picture of that district
+ * begins. On a phone its two halves stand one over the other (`part`), so the last band waits for the second half.
+ */
+export function deeps(x0: number, x1: number, shape: Shape, top: number, end = 560): string {
+  const edge = (y: number, f: string) => {
+    const waves = Math.ceil((x1 - x0) / 80);
+    return fill(`M${x0} ${y}q40-13 80 0${`t80 0`.repeat(waves - 1)}V${top + (shape === 'wide' ? end : TH * 2)}H${x0}Z`, f);
+  };
+  // Light from above, falling through the water.
+  const rays = Array.from({ length: Math.ceil((x1 - x0) / 430) }, (_, i) => {
+    const x = x0 + 150 + i * 430;
+    return fill(`M${x} ${top - 2}h44l-58 210h-70ZM${x + 72} ${top - 2}h18l-52 168h-30Z`, '#ffffff14');
+  }).join('');
+  return edge(top - 4, '#5b98b9') + line(`M${x0} ${top - 4}q40-13 80 0${'t80 0'.repeat(Math.ceil((x1 - x0) / 80) - 1)}`, '#9fcde0', 4) + rays +
+    edge(top + 258, '#4b85a9') + edge(top + (shape === 'wide' ? 524 : TH + 258), '#3d7299');
+}
+
 /** Where the left half of each district's picture stands, in the units of the whole map. */
 export function origins(shape: Shape): { at: Record<string, Pt>; w: number; h: number } {
   const at: Record<string, Pt> = {};
@@ -177,6 +195,7 @@ export function drawGround(shape: Shape): { svg: string; w: number; h: number } 
   // Beyond the shore there is only water.
   const coast = landEnd(shape);
   out.push(`<rect y="${coast}" width="${w}" height="${h - coast}" fill="${SEA}"/>`);
+  out.push(deeps(-80, w + 80, shape, at.kaitei[1], h - at.kaitei[1]));
 
   // The hill ends at 坂の下: a stone wall, over which the stream comes down. On a phone it runs along the top instead.
   const foot = row('saka');

@@ -15,13 +15,14 @@ export interface House {
   /** Drawn so many times larger than it is on the sheet: the hill of the bell and the platform are wider than a cell. */
   k: number;
 }
+/* 海の底 is left out too: nothing under the water can be seen from the wheel. */
 const WIDE: Readonly<Record<string, number>> = { 'page:kane/': 1.65, 'story:sanpun-dake-rainen': 1.35 };
 const AT = origins('wide').at;
 /** The wheel stands in the upper row of its district; what is beside it there is not in the window. */
 const HERE = AT.yuen[1] + 300;
 
 interface Cut extends House { base: string; lights: string }
-const cuts: Cut[] = DISTRICTS.filter((d) => d.id !== 'yuen').flatMap((district) => {
+const cuts: Cut[] = DISTRICTS.filter((d) => d.id !== 'yuen' && d.id !== 'kaitei').flatMap((district) => {
   const [ox, oy] = AT[district.id];
   const art = housesOf(district.id);
   const done = new Set<string>();

@@ -51,3 +51,5 @@ export const LIDS_KEY = 'aga-futa';
 export const OTOSHI_KEY = 'aga-otoshimono';
 /** sessionStorage: with whom and what kind, on the wall of /games/ (GameFilter.astro); gone with the tab. */
 export const GAMES_PICKED_KEY = 'aga-games-picked';
+/** 「鍵しめたっけ？をなくす」: who is minding the house, when it was locked, and the other things to check. */
+export const KAGI_KEY = 'aga-kagi';

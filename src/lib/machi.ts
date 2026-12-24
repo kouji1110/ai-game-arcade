@@ -256,7 +256,7 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
-    // Off the shore: twelve islets, some still empty (`FREE` in machi-kojima.ts). The next works go here.
+    // Off the shore: twelve islets, all taken (machi-kojima.ts).
     id: 'kojima', name: '沖の小島', wide: true, sea: true, places: [
       { ref: 'game:warete-kara', spot: '直した大皿の島', x: 600, y: UP + 6, label: '割れてからの皿' },
       { ref: 'story:tabakoya-no-kado', spot: '角だけのたばこ屋', x: TILE.w + 122, y: UP - 8, label: 'たばこ屋のあった角' },
@@ -270,6 +270,14 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'art:rousoku', spot: 'ろうそくの灯台', x: TILE.w + 600, y: LOW, label: 'ろうそくが短くなるまで' },
       { ref: 'page:tools/otoshidama/', spot: '貯金箱の家', x: M, y: LOW + 2, label: 'お年玉の新札', kind: '使う' },
       { ref: 'page:tools/tsutsumi/', spot: '包まれた岩', x: TILE.w + M, y: LOW, label: 'その紙で包める？', kind: '使う' },
+    ],
+  },
+  {
+    // Under the water, below the islets: the next works go here (`FREE` in machi-kaitei.ts, nine places).
+    id: 'kaitei', name: '海の底', wide: true, sea: true, places: [
+      { ref: 'page:lab/soba/', spot: '海草のそば屋', x: M, y: UP, label: 'そばの端を結ぶと', kind: '見る' },
+      { ref: 'page:tools/kagi/', spot: 'たこが留守番の家', x: R, y: LOW, label: '鍵しめたっけ？', kind: '使う' },
+      { ref: 'story:kikoeru-eiga', spot: 'しずんだ映画館', x: TILE.w + M, y: UP },
     ],
   },
 ];

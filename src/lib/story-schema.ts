@@ -63,6 +63,8 @@ export const storySchema = z.object({
   pillar: z.boolean().default(false),
   /** A story on the trial sheets of a stationer's, one paragraph a line of one pen (`src/lib/pad.ts`). */
   pad: z.boolean().default(false),
+  /** A story in the drafts of an audio description, with letters between them (`src/lib/guide.ts`). */
+  guide: z.boolean().default(false),
   /** A story that grows by one line every three hours and never changes one (`src/lib/relay.ts`). */
   relay: z.boolean().default(false),
   draft: z.boolean().default(false),

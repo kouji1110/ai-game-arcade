@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import { TOOLS } from '../../lib/tools';
+import { CHECKS, SITTERS } from '../../lib/kagi';
+import { ANIMAL, PEEK, leaf } from '../../scripts/kagi/art';
+
+const tool = TOOLS.find((t) => t.slug === 'kagi')!;
+const first = SITTERS[1]!;
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <section class="kg" data-kg data-phase="ready" style={`--wall:${first.wall};--door:${first.door};--inside:${first.inside};--on-wall:${first.ink}`}>
+    <h1 class="kg-title">鍵しめたっけ？をなくす</h1>
+
+    <div class="kg-words" aria-live="polite">
+      <div data-in="ready">
+        <p class="kg-big"><span class="nw">今日の留守番は、</span><span class="nw"><b data-name>{first.name}</b>。</span></p>
+        <p class="kg-fact" data-now>{first.now}</p>
+      </div>
+      <div data-in="out" hidden>
+        <p class="kg-time"><span data-day></span> <b class="num" data-time></b> <span class="nw">にしめました</span></p>
+        <p class="kg-who"><span class="nw">留守番は、<b data-name></b></span> <span class="nw kg-ago" data-ago></span></p>
+      </div>
+      <div data-in="home" hidden>
+        <p class="kg-big">おかえりなさい。</p>
+        <p class="kg-bubble kg-report" data-back></p>
+      </div>
+    </div>
+
+    <div class="kg-stage">
+      <div class="kg-house" role="img" data-picture aria-label={`開いた玄関に、${first.name}がいます。`}>
+        <div class="kg-hall"><svg viewBox="0 0 300 440" data-animal data-id={first.id} set:html={ANIMAL[first.id]} /></div>
+        <svg class="kg-leaf" viewBox="0 0 300 440" set:html={leaf()} />
+        <svg class="kg-peek" viewBox="0 0 300 440" data-peek set:html={PEEK[first.id]} />
+      </div>
+    </div>
+
+    <div class="kg-act">
+      <div class="kg-aloud" data-in="ready">
+        <p>声に出しながら、鍵をしめる</p>
+        <p class="kg-bubble" data-say>「{first.say}」</p>
+      </div>
+      <div class="kg-mine" data-mine hidden role="group" aria-label="ほかに確かめること">
+        {CHECKS.map((c) => <button type="button" data-check={c.id} aria-pressed="false" hidden><i aria-hidden="true"></i><span>{c.name}</span><small></small></button>)}
+      </div>
+      <p class="kg-watch" data-watch aria-live="polite" hidden></p>
+      <ul class="kg-list" data-list hidden></ul>
+      <p class="kg-unkept" data-unkept hidden>このブラウザには残せないので、ページを開いたままにしてください。</p>
+      <button type="button" class="btn btn-hi kg-main" data-main>鍵をしめた</button>
+      <div class="kg-small" data-in="ready">
+        <button type="button" data-other>ほかの留守番</button>
+        <button type="button" data-more aria-expanded="false" aria-controls="kg-chips">ほかにも確かめる</button>
+      </div>
+      <div class="kg-small" data-in="out home" hidden>
+        <button type="button" data-undo>まちがえて押した</button>
+      </div>
+      <div data-in="ready">
+        <div class="kg-chips" id="kg-chips" data-chips hidden role="group" aria-label="ほかにも確かめるものをえらぶ">
+          {CHECKS.map((c) => <button type="button" data-check={c.id} aria-pressed="false">{c.name}</button>)}
+        </div>
+      </div>
+    </div>
+    <noscript><p class="kg-noscript">このページは、JavaScript を使える状態で開いてください。</p></noscript>
+  </section>
+
+  <section class="kg-why">
+    <h2>なぜ、忘れにくくなるの？</h2>
+    <p>いつもと同じ動きは、覚えていにくいものです。変なことが1つあると、その日のこととして残りやすくなります。</p>
+    <p>ただし、このページに分かるのは、ボタンが押されたことだけです。<b>鍵をしめて、ドアを一度引いてから、</b>押してください。</p>
+    <p>毎日使うなら、ブラウザの「ホーム画面に追加」で、このページをスマホの画面に置いておけます。</p>
+    <p>記録は、このブラウザの中だけに残ります。どこにも送りません。</p>
+    <p class="kg-erase"><button type="button" class="btn btn-quiet" data-kg-clear>記録を消す</button><span role="status" data-kg-cleared></span></p>
+  </section>
+
+  <NextPicks current="tool:kagi" intro />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { startKagi } from '../../scripts/kagi/page';
+
+  onPage('tool-kagi', startKagi);
+</script>
+
+<style is:global>
+  @import '../../styles/tools-kagi.css';
+</style>

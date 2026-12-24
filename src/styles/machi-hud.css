@@ -161,12 +161,19 @@
   background: #8fc0d8;
 }
 
+.hud-go .is-deep {
+  background: #4b85a9;
+  color: #ffffff;
+}
+
 .hud-go a:is(:hover, :focus-visible) {
   background: #ffffff;
+  color: #17231b;
 }
 
 .hud-go a[aria-current] {
   background: var(--hi);
+  color: #17231b;
 }
 
 /* Where the tortoise and the bus are, moved into the cell by the script. */

@@ -46,7 +46,7 @@ export const NIGHTS = [
   { id: 'kosaten', cake: 'log', where: '信号が2つの交差点', to: 'oba', len: 2500, pack: 65, plan: { walk: 5, sign: 3, cross: [800, 1720] } },
   { id: 'yokocho', cake: 'chou', where: '忘年会のよこ丁', to: 'office', len: 2400, pack: 65, plan: { walk: 3, sway: 6, sign: 5, kid: 2 } },
   { id: 'dote', cake: 'ice', where: '犬のさんぽ道', to: 'cat', len: 2400, pack: 34, plan: { walk: 2, dog: 5, sign: 3, kid: 1 } },
-  { id: 'saka', cake: 'tall', where: 'こおった坂', to: 'kame', len: 2600, pack: 65, plan: { walk: 5, sign: 3, kid: 2, dog: 1, ice: 6, cross: [1500] } },
+  { id: 'saka', cake: 'tall', where: 'こおった坂', to: 'kame', len: 2600, pack: 65, plan: { walk: 5, sign: 3, kid: 3, dog: 1, ice: 6, cross: [1500] } },
 ];
 /** 6つめから先: 番号で決まる道。 */
 export function anyNight(no) {
@@ -79,6 +79,8 @@ function street(ev) {
   spread(plan.ice ?? 0, 380, ev.len - 220, (y) => ice.push({ x: (r() * 2 - 1) * 60, y, rx: 60 + r() * 35, ry: 60 + r() * 40 }));
   return { bands, people, things, ice };
 }
+/** 赤い線の手前、足がゆるみはじめる所まで（cm） */
+const EASE = 10;
 export const RED = 6.5;
 export const GREEN = 7.5;
 /** 信号: { red, left } */
@@ -125,6 +127,11 @@ function one(g, want, dt) {
   let wy = want?.y ?? 0;
   const s = Math.hypot(wx, wy);
   if (s > TOP) { wx *= TOP / s; wy *= TOP / s; }
+  // 赤い線の すぐ手前では、足が ひとりでに ゆるむ（そっと来た人は、そっと 止まれる。急いで来た人は、急に 止まる）
+  for (const b of g.bands) {
+    const left = b.y - 46 - g.y;
+    if (left >= 0 && left < EASE && lightOf(b, g.t).red) wy = Math.min(wy, left * 2.2);
+  }
   // 足は、行きたい速さへ 0.24秒で寄っていく。こおった所では、なかなか変わらない
   const k = dt / (g.onIce ? 1.5 : FOOT);
   g.vx += (wx - g.vx) * k;

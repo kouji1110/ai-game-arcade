@@ -7,6 +7,8 @@ import ShelfMarks from '../../components/ShelfMarks.astro';
 import { coverPath, storiesPath, storyOgPath, storyPath, storyPicturePath } from '../../lib/paths';
 import NextPicks from '../../components/NextPicks.astro';
 import ListenWhile from '../../components/ListenWhile.astro';
+import { titleParts } from '../../lib/title-parts';
+import GuideStory from '../../components/GuideStory.astro';
 import PadStory from '../../components/PadStory.astro';
 import PillarStory from '../../components/PillarStory.astro';
 import RelayStory from '../../components/RelayStory.astro';
@@ -27,7 +29,7 @@ interface Props {
 }
 
 const { story, all } = Astro.props;
-const { title, description, genre, publishedAt, aiTools, series, episode, undecided, decided, afterword, nextAt, hourly, pictures, shrink, stairs, pillar, pad, relay } = story.data;
+const { title, description, genre, publishedAt, aiTools, series, episode, undecided, decided, afterword, nextAt, hourly, pictures, shrink, stairs, pillar, pad, guide, relay } = story.data;
 const nextNote = nextAt ? nextEpisodeNote(nextAt, new Date(), `第${(episode ?? 1) + 1}話`) : undefined;
 const { Content } = await render(story);
 const base = import.meta.env.BASE_URL;
@@ -46,7 +48,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     <p class="back"><a href={storiesPath(base)}>&larr; 小説</a></p>
     {!pictures && <div class="reader-tools" role="group" aria-label="表示の設定">
       {!stairs && !relay && <button type="button" data-toggle="night" aria-pressed="false" aria-label="暗い背景（黒っぽい背景に明るい文字）">暗い背景</button>}
-      {!stairs && !pillar && !pad && !relay && <button type="button" data-toggle="vertical" aria-pressed="false">縦書き</button>}
+      {!stairs && !pillar && !pad && !guide && !relay && <button type="button" data-toggle="vertical" aria-pressed="false">縦書き</button>}
       <span class="tools-size">
         <span class="tools-label" aria-hidden="true">文字</span>
         <button type="button" data-size="-1" aria-label="文字を小さく">小</button>
@@ -82,7 +84,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     )
   }
 
-  <article class:list={['paper', { 'is-pictures': pictures, 'is-stairs': stairs, 'is-pillar': pillar || pad || relay }]} id="paper" data-story-id={story.id} data-hourly={hourly ? '' : undefined} data-own-place={shrink || stairs || relay ? '' : undefined}>
+  <article class:list={['paper', { 'is-pictures': pictures, 'is-stairs': stairs, 'is-pillar': pillar || pad || guide || relay }]} id="paper" data-story-id={story.id} data-hourly={hourly ? '' : undefined} data-own-place={shrink || stairs || relay ? '' : undefined}>
     <div class="paper-scroll" id="paper-scroll">
       <header class="story-head">
         <img class="story-cover" {...pic(coverPath(base, coverOf), 132, 236, 0)} alt="" width="400" height="600" />
@@ -100,7 +102,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
             <span class="chip">{genre}</span>
           )}
         </p>
-        <h1 class="story-title">{title}</h1>
+        <h1 class="story-title">{titleParts(title).map((part) => <span style="display:inline-block">{part}</span>)}</h1>
         <p class="story-meta">
           {relay ? <>いま <span class="num">{amount}</span>・元日の0時まで</> : <><span class="num">{minutes}</span>分で読めます・{amount}</>}
         </p>
@@ -126,6 +128,8 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
         <StairStory body={story.body ?? ''} {...stairs} />
       ) : pad ? (
         <div class="story-body"><PadStory body={story.body ?? ''} /></div>
+      ) : guide ? (
+        <div class="story-body"><GuideStory body={story.body ?? ''} /></div>
       ) : relay ? null : pillar ? (
         <div class="story-body"><PillarStory body={story.body ?? ''} /></div>
       ) : (

@@ -1,0 +1,167 @@
+---
+/** A story in four drafts of an audio description; the last one can be watched at its real length. src/lib/guide.ts. */
+import { LENGTH, parseGuide } from '../lib/guide';
+
+const { body } = Astro.props as { body: string };
+const blocks = parseGuide(body);
+const final = blocks.findLast((b) => b.kind === 'draft')!;
+const long = `${Math.floor(LENGTH / 60)}分${LENGTH % 60}秒`;
+---
+
+{blocks.map((b) =>
+  b.kind === 'say' ? (
+    <p class="gd-say">{b.text}</p>
+  ) : b.kind === 'letter' ? (
+    <section class="gd-letter">
+      <h3><span>{b.who}</span> <time>{b.when}</time></h3>
+      {b.text.map((t) => <p>{t}</p>)}
+    </section>
+  ) : (
+    <section class="gd-draft">
+      <h2>{b.name}</h2>
+      <div role="list">
+        {b.cues.map((c) => (
+          <div role="listitem" class:list={['gd-cue', { 'is-sound': c.sound, 'is-fresh': c.fresh }]} style={`--room:${c.room}`}>
+            <time>{c.at}</time>
+            <span>{c.text}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  ),
+)}
+
+<div class="gd-end" data-guide hidden>
+  <button type="button" class="btn btn-hi" data-guide-play>第4稿を、場面の長さで流す（{long}）</button>
+</div>
+<dialog class="gd-dark" data-guide-dark aria-label="第4稿">
+  <p class="gd-line" data-guide-line aria-live="polite"></p>
+  <p class="gd-foot"><span class="num" data-guide-time>0:00</span><button type="button" data-guide-close>とじる</button></p>
+</dialog>
+<script type="application/json" data-guide-cues set:html={JSON.stringify(final.kind === 'draft' ? final.cues : [])} />
+
+<script>
+  import { cueAt, LENGTH, type Cue } from '../lib/guide';
+  import { onPage } from '../lib/page-life';
+
+  onPage('guide-story', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-guide]');
+    const dark = document.querySelector<HTMLDialogElement>('[data-guide-dark]');
+    const data = document.querySelector('[data-guide-cues]');
+    if (!root || !dark || !data) return;
+    const cues = JSON.parse(data.textContent ?? '[]') as Cue[];
+    const line = dark.querySelector<HTMLElement>('[data-guide-line]')!;
+    const time = dark.querySelector<HTMLElement>('[data-guide-time]')!;
+    let timer = 0;
+    let began = 0;
+    let shown: Cue | undefined;
+    const tick = () => {
+      const sec = Math.min(LENGTH, (performance.now() - began) / 1000);
+      const cue = cueAt(cues, sec);
+      if (cue !== shown) {
+        shown = cue;
+        line.classList.toggle('is-on', !!cue);
+        if (cue) {
+          line.textContent = cue.text;
+          line.classList.toggle('is-sound', cue.sound);
+        }
+      }
+      time.textContent = `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+      if (sec >= LENGTH) dark.close();
+    };
+    root.querySelector('[data-guide-play]')!.addEventListener('click', () => {
+      began = performance.now();
+      shown = undefined;
+      line.textContent = '';
+      dark.showModal();
+      tick();
+      timer = window.setInterval(tick, 200);
+    });
+    dark.querySelector('[data-guide-close]')!.addEventListener('click', () => dark.close());
+    dark.addEventListener('close', () => clearInterval(timer));
+    signal.addEventListener('abort', () => clearInterval(timer));
+    root.hidden = false;
+  });
+</script>
+
+<style is:global>
+  .story-body .gd-say { text-indent: 0; }
+  .gd-draft {
+    max-width: 620px;
+    margin: 44px auto;
+    padding: 20px clamp(16px, 5vw, 36px) 26px;
+    border-radius: var(--r-md);
+    background: #101114;
+    color: #f3f2ec;
+  }
+  .story-body .gd-draft h2 {
+    margin: 0 0 20px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #f3f2ec;
+    font-family: var(--display);
+    font-size: var(--fs-xl);
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  /* Six pixels a second: where the guide is silent, there is nothing. */
+  .gd-cue {
+    display: grid;
+    grid-template-columns: 46px 1fr;
+    align-items: start;
+    min-height: calc(var(--room) * 6px);
+    line-height: 1.55;
+  }
+  .gd-draft time { padding-top: 0.25em; color: #a3a6ad; font-family: var(--display); font-size: var(--fs-2xs); font-variant-numeric: tabular-nums; }
+  .gd-cue > span { justify-self: start; }
+  .gd-draft .is-fresh > span { border-left: 3px solid var(--hi); padding-left: 9px; margin-left: -12px; }
+  .gd-draft .is-sound > span { color: #b9bcc3; }
+  .gd-letter { max-width: 620px; margin: 0 auto 30px; }
+  .story-body .gd-letter h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 12px;
+    margin: 0 0 6px;
+    padding: 0;
+    font-family: var(--display);
+    font-size: var(--fs-sm);
+    font-weight: 800;
+    line-height: 1.5;
+  }
+  .gd-letter h3 time { color: var(--muted); font-weight: 500; }
+  .story-body .gd-letter p { margin: 0 0 0.7em; text-indent: 0; }
+  .gd-end { margin: 48px 0 0; text-align: center; }
+  .gd-end[hidden] { display: none; }
+  .gd-dark {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: #000;
+    color: #f3f2ec;
+  }
+  .gd-dark[open] { display: grid; place-items: center; }
+  .gd-dark::backdrop { background: #000; }
+  .gd-line {
+    max-width: 20em;
+    margin: 0;
+    padding: 0 24px;
+    font-family: var(--mincho);
+    font-size: clamp(1.25rem, 4.6vw, 2rem);
+    line-height: 1.9;
+    text-align: center;
+    word-break: auto-phrase;
+    --ph: 1;
+    opacity: 0;
+    transition: opacity 0.7s;
+  }
+  .gd-line.is-on { opacity: 1; }
+  .gd-line.is-sound { color: #a3a6ad; }
+  .gd-foot { position: absolute; inset: auto 0 calc(18px + env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; gap: 18px; margin: 0; color: #a3a6ad; }
+  .gd-foot button { min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--r-pill); background: #24262c; color: #f3f2ec; font: inherit; cursor: pointer; }
+</style>

@@ -9,6 +9,7 @@
 import { DISTRICTS } from './machi';
 import { drawAsaichi } from './machi-asaichi';
 import { drawSaka } from './machi-saka';
+import { drawKaitei } from './machi-kaitei';
 import { drawKojima } from './machi-kojima';
 import { drawSousha } from './machi-sousha';
 import { drawYuen } from './machi-yuen';
@@ -379,6 +380,7 @@ const DRAW: Record<string, () => void> = {
   sousha: drawSousha,
   yuen: drawYuen,
   kojima: drawKojima,
+  kaitei: drawKaitei,
   danchi() {
     ground(PAVE);
     land(rect(0, 56, 226, 152, '#cfe0b4') + rect(258, 56, 462, 152, '#cfe0b4'));
@@ -873,7 +875,7 @@ const DRAW: Record<string, () => void> = {
 };
 
 /** How far a picture goes on past each side, for /machi/dekiru-made/ where it has a row to itself. */
-export const BLEED: Readonly<Record<string, number>> = { saka: 720, asaichi: 720, yokocho: 720, sousha: 720, yuen: 720, umi: 720, kojima: 720 };
+export const BLEED: Readonly<Record<string, number>> = { saka: 720, asaichi: 720, yokocho: 720, sousha: 720, yuen: 720, umi: 720, kojima: 720, kaitei: 720 };
 
 export function drawDistrict(id: string, alone = true): Art {
   const draw = DRAW[id];

@@ -1,0 +1,25 @@
+<!-- せりふのない1分58秒: おかゆの湯気が、音の波になっている。小さい茶碗ひとつ -->
+<style>
+body{background:#d4501c}
+svg{position:absolute;inset:0}
+h1{position:absolute;left:40px;top:34px;margin:0;color:#fbeecb;font:900 88px/1.08 "Zen Kaku Gothic New";letter-spacing:-.05em}
+h1 b{display:block;font:400 138px/1 "Dela Gothic One";letter-spacing:-.06em;margin-top:8px;white-space:nowrap}
+h1 b i{font-style:normal;font-size:78px;letter-spacing:0;margin:0 14px}
+</style>
+<svg id="s" width="600" height="900" viewBox="0 0 600 900"></svg>
+<h1>せりふのない<b>1<i>分</i>58<i>秒</i></b></h1>
+<script>
+let o='<defs><filter id="g" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 .25  0 0 0 0 .06  0 0 0 0 0  0 0 0 .8 -.34"/></filter><filter id="r"><feTurbulence baseFrequency=".05" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></defs>';
+// the steam: a recording standing on end, one loud place low down, two small ones
+const amp=t=>{const p=(c,w,h)=>h*Math.exp(-(((t-c)/w)**2));return 12+p(.12,.07,70)+p(.36,.05,200)+p(.47,.05,96)+p(.72,.08,52)+p(.93,.05,20)};
+let k=5;const rnd=()=>(k=(k*16807)%2147483647)/2147483647;
+o+='<g filter="url(#r)">';
+for(let i=0;i<21;i++){const t=i/20,y=648-i*15.6,w=amp(t)*(.72+.42*rnd());const x=300+Math.sin(t*5.2)*20*t;
+ o+=`<rect x="${x-w}" y="${y}" width="${w*2}" height="8.6" rx="4.3" fill="#fbeecb"/>`}
+o+='</g><g filter="url(#r)">';
+// the bowl
+o+='<path d="M150 688H450Q446 800 372 826H228Q154 800 150 688Z" fill="#fbeecb"/><path d="M238 824H362L354 852H246Z" fill="#fbeecb"/>';
+o+='<path d="M150 688H450L449 706H151Z" fill="#1b2a4a"/><path d="M158 742q24-20 48 0t48 0 48 0 48 0 48 0 42-4" fill="none" stroke="#1b2a4a" stroke-width="9" stroke-linecap="round"/><path d="M250 838h100" stroke="#1b2a4a" stroke-width="6"/>';
+o+='</g><rect width="600" height="900" filter="url(#g)" opacity=".55"/>';
+document.getElementById('s').innerHTML=o;
+</script>
