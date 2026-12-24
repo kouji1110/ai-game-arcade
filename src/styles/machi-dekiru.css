@@ -1,4 +1,7 @@
 /* 町ができるまで (/machi/dekiru-made/): the whole town in one picture, going up run by run. */
+.mk .page-head {
+  padding-bottom: 0;
+}
 .mk .page-head h1 {
   margin-top: 16px;
 }

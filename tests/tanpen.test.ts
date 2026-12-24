@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { TANPEN, parseRead, tanpenChapter, tanpenId } from '../src/lib/tanpen';
+import { TANPEN_DOOR, tanpenBooks } from '../src/lib/tanpen-shelf';
 
 const scene = (id: string) => readFileSync(`src/content/lives/${id}.md`, 'utf8');
 
@@ -27,5 +28,15 @@ describe('1編だけ読むなら', () => {
   it('remembers only scenes that are on the list', () => {
     expect(parseRead(JSON.stringify(['toribio-condori-23', 'x', 'olafur-bjarnason-33']))).toEqual(['olafur-bjarnason-33', 'toribio-condori-23']);
     for (const raw of [null, 'nope', '{}', '7']) expect(parseRead(raw)).toEqual([]);
+  });
+
+  it('puts three of them on other pages, in the order of the list, and stops when a scene is gone', () => {
+    const people = TANPEN.map((t) => ({ id: t.slug, data: { born: 1950, country: '国' } }));
+    const chapters = TANPEN.map((t) => ({ id: tanpenChapter(t), body: 'あ'.repeat(1500), data: { title: `題 ${t.slug}`, draft: false } }));
+    expect(tanpenBooks(people, chapters)).toHaveLength(TANPEN.length);
+    const three = tanpenBooks(people, chapters, TANPEN_DOOR);
+    expect(three.map((b) => b.t.slug)).toEqual(TANPEN.map((t) => t.slug).filter((s) => TANPEN_DOOR.includes(s)));
+    expect(three[0]!.minutes).toBeGreaterThan(0);
+    expect(() => tanpenBooks(people, chapters.slice(1))).toThrow('がない');
   });
 });

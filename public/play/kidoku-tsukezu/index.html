@@ -39,6 +39,7 @@
   .btext { font-size: 15px; line-height: 21px; }
   .btext, .bub, #q, .ch span, .card p, .card h2, .cmt, #verdict, .wrap { word-break: auto-phrase; --ph: 1; overflow-wrap: anywhere; }
   .kp { word-break: keep-all !important; }
+  .asking .more { visibility: hidden; } /* 問いの紙が半分かくすので、出さない */
   .more { flex: none; margin: 1px 0 0; text-align: center; font-size: 13px; color: #ffffff; font-weight: 700; text-shadow: 0 0 4px rgba(20,24,31,.9); padding: 3px 14px; align-self: center; }
   #dock { flex: none; padding: 8px 12px max(12px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; }
   #openbtn { height: 48px; border-radius: 15px; background: #5a6377; color: #fff; font-size: 16px; font-weight: 700; flex: none; }
@@ -49,12 +50,15 @@
   @keyframes rise { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
   #sheet .q { font-size: 16px; font-weight: 700; line-height: 22px; margin: 0 2px 4px; }
   #sheet .ch { display: flex; align-items: center; width: 100%; min-height: 44px; margin-top: 4px; border-radius: 11px; background: #fff; color: #23272b; font-size: 17px; text-align: left; padding: 4px 12px; box-sizing: border-box; border: 1px solid #d3d5d0; }
+  #chs { transition: opacity .2s; } #chs.wait { opacity: .35; }
   #sheet .ch:hover { background: #ecf0ec; border-color: #7c8f86; }
   #sheet .ch i { font-style: normal; color: #5f736a; font-weight: 700; margin-right: 12px; }
   /* A short phone while answering: the clock moves up into the status line so every notification stays in sight. */
   @media (max-height: 800px) {
     #stage.asking #clock { margin: 0; font-size: 20px; font-weight: 500; line-height: 44px; }
   }
+  /* もっと低い画面でも、新しい4件はぜんぶ見える */
+  @media (max-height: 560px) and (max-aspect-ratio: 1/1) { .banner { padding-top: 3px; padding-bottom: 4px; } #banners { gap: 4px; } .appicon { width: 26px; height: 26px; margin-top: 6px; } .btext { line-height: 20px; } }
   @media (min-height: 700px) { .btext { font-size: 16px; line-height: 23px; } .banner { padding-top: 10px; padding-bottom: 11px; } #banners { gap: 8px; } }
   @media (hover: none) { #sheet .ch:focus { outline: none; } }
   /* 横に持ったスマホ: 左に通知、右に問い。問いが通知にかぶらない */
@@ -195,110 +199,14 @@
   </div>
 </div>
 <script src="poster.js"></script>
-<script>
-'use strict';
+<script type="module">
+import { RETRACT, SHOWN, STAGES, STICKER, preview } from './stages.js';
+
 const SLUG = 'kidoku-tsukezu';
-const STICKER = 'スタンプを送信しました';
-const RETRACT = 'メッセージの送信を取り消しました';
-const STAGES = [
- { title: 'バイトのシフト', time: '21:12', group: 'カフェ青葉 バイト', premise: 'バイト先のグループ。明日、自分が何時に入ればいいのか知りたい。',
-   msgs: [
-    ['店長','明日の件です'],
-    ['店長','佐藤さんが急に休みになりました'],
-    ['店長','代わりに入れる人いますか'],
-    ['木村','私、夕方からなら行けます'],
-    ['店長','木村さん助かります！17時からお願いします'],
-    ['店長','あと朝の10時もひとり足りない'],
-    ['店長','ハルさん、朝お願いできる？前に朝なら大丈夫って言ってたよね', true],
-   ],
-   q: '明日、ハルは何時に入る？', choices: ['10時','17時','休み'], answer: 0,
-   afterRead: [['店長','既読ついた！ハルさん、10時でよろしくね']] },
- { title: '教室が変わる', time: '20:03', group: '西村ゼミ', premise: 'ゼミのグループ。明日のゼミの教室が変わるらしい。どこへ行けばいい？',
-   msgs: [
-    ['西村先生','明日のゼミですが、いつもの302教室が工事のため使えなくなりましたので、図書館3階のグループ学習室Bに変更します。', true],
-    ['西田','えっ、どこですか'],
-    ['西村先生','上に書いたとおりです。'],
-    ['西田','すみません、通知しか見てなくて'],
-    ['大森','図書館の3階だって'],
-    ['西田','3階のどこ？'],
-    ['大森','Aじゃなかった？'],
-    ['西村先生','Bです。', true],
-    ['大森','Bでした'],
-   ],
-   q: '明日のゼミはどこ？', choices: ['302教室','図書館3階 学習室A','図書館3階 学習室B'], answer: 2,
-   afterRead: [['西村先生','既読が1つ増えましたね。']] },
- { title: '土曜の店', time: '23:20', group: '三高 いつもの', premise: '高校の友だちのグループ。土曜に集まる店が、いま決まるところ。',
-   msgs: [
-    ['ユイ','土曜の店どうする？'],
-    ['ケン','駅前の焼き鳥は？'],
-    ['ユイ','いいね'],
-    ['ケン','メッセージの送信を取り消しました'],
-    ['ユイ','え、なに消したの'],
-    ['ケン','焼き鳥屋、土曜は休みだった'],
-    ['ケン','代わりにとなりのお好み焼き'],
-    ['ユイ','了解！お好み焼きね'],
-    ['サキ','ごめん、粉ものがちょっと苦手で…'],
-    ['ケン','じゃあ駅の反対側のカレーは'],
-    ['ユイ','カレー賛成'],
-    ['サキ','カレーなら行ける！', true],
-   ],
-   q: '土曜はどの店？', choices: ['焼き鳥','お好み焼き','カレー'], answer: 2,
-   afterRead: [['ユイ','あ、ハル見てる'],['ケン','ハルもカレーでいい？']] },
- { title: 'スタンプの嵐', time: '18:47', group: '家族', premise: '家族のグループ。お父さんが帰りに夕飯を買ってくるらしい。何を？（スタンプが多いので気をつけて）',
-   msgs: [
-    ['父','帰りに買って帰るもの、何がいい？'],
-    ['母','お寿司'],
-    ['弟','寿司！'],
-    ['父','スタンプを送信しました'],
-    ['弟','スタンプを送信しました'],
-    ['弟','スタンプを送信しました'],
-    ['母','スタンプを送信しました'],
-    ['父','寿司屋、今日は休みだった', true],
-    ['弟','スタンプを送信しました'],
-    ['父','唐揚げにする', true],
-    ['弟','スタンプを送信しました'],
-    ['弟','スタンプを送信しました'],
-    ['母','スタンプを送信しました'],
-    ['弟','スタンプを送信しました'],
-    ['弟','スタンプを送信しました'],
-   ],
-   q: 'お父さんは何を買ってくる？', choices: ['お寿司','唐揚げ','何も買わない'], answer: 1,
-   afterRead: [['弟','姉ちゃん既読つけたならスタンプ返して'],['弟','スタンプを送信しました']] },
- { title: 'ふたつのグループ', time: '19:30', group: null, premise: '会社のグループと友だちのグループが、同時に動いている。明日の会議は何時から？',
-   msgs: [
-    ['課長','明日の会議、時間を変えます','営業二課'],
-    ['アヤ','明日の飲み、19時でいい？','いつもの4人'],
-    ['課長','10時から14時に変更です','営業二課'],
-    ['リク','19時OK','いつもの4人'],
-    ['森','14時、了解です','営業二課'],
-    ['アヤ','やっぱ18時にしよ','いつもの4人'],
-    ['課長','すみません、15時でした','営業二課', true],
-    ['リク','18時OK','いつもの4人'],
-    ['森','15時、了解です','営業二課'],
-   ],
-   q: '明日の会議は何時から？', choices: ['14時','15時','18時'], answer: 1,
-   afterRead: [['課長','ハルさんも確認お願いします。15時です','営業二課']] },
- { title: '母からの長い文章', time: '21:58', group: '家族', premise: '母から、めずらしく長い文章が届いた。見えるのは最初の20文字だけ。', final: true,
-   msgs: [
-    ['母','話があります。落ち着いて読んでね。じつは、お母さん、六十歳で大学に受かりました。春から、ハルの後輩です。', true],
-    ['母','スタンプを送信しました'],
-    ['父','それは直接言うって決めただろう'],
-    ['兄','え、なに？こわいんだけど'],
-    ['母','メッセージの送信を取り消しました'],
-    ['兄','消すなよ'],
-    ['父','ハル、週末は帰ってこれるか'],
-    ['兄','俺はもう見ちゃった。おめでとう', true],
-    ['母','お兄ちゃん！'],
-    ['兄','ハルは自分で開いて読みな'],
-   ],
-   q: '家族の話は、どんな知らせ？', choices: ['悪い知らせ','いい知らせ','まだ分からない'], answer: 1,
-   afterRead: [['母','既読ついた！'],['母','春から、よろしくお願いします。先輩。']] },
-];
 const PALETTES = [
   ['#3f4d66', '#b98a80', '#232a38'], ['#4a5870', '#a9928a', '#26303e'], ['#2f3a52', '#7d6f86', '#1c2230'],
   ['#4d5e78', '#c79a82', '#2a3342'], ['#43536c', '#b08c88', '#242d3b'], ['#33405a', '#8b7889', '#1e2533'],
 ];
-const COMMENTS = [[6, '通知だけで生きていける人。'], [4, 'だいたい、開かずにすんだ。'], [2, 'ときどき、開いてしまった。'], [0, '既読、つけまくり。']];
 const AVCOLORS = ['#7c8f86', '#8c7f9a', '#9a8268', '#6f8aa0', '#a0777a', '#7f9468'];
 
 const $ = (id) => document.getElementById(id);
@@ -346,7 +254,6 @@ function show(e, on) { e.classList.toggle('hide', !on); if (e.id === 'chat') sta
 function showSheet(on) { $('sheet').classList.toggle('show', on); stage.classList.toggle('asking', on); }
 function keyOf(st, m) { return st.group === null ? !!m[3] : !!m[2]; }
 function groupOf(st, m) { return st.group === null ? m[2] : st.group; }
-function preview(text) { const a = Array.from(text); return a.length > 20 ? a.slice(0, 20).join('') + '…' : text; }
 function isSticker(t) { return t === STICKER; }
 // Line breaks only between phrases (Safari has no word-break: auto-phrase): a <wbr> before each
 // new word that is not a particle or an ending, and word-break: keep-all for the rest.
@@ -484,7 +391,7 @@ function skipWait() {
 }
 function renderBanners(newest) {
   const st = STAGES[si]; const box = $('banners'); box.innerHTML = '';
-  const vis = shown.slice(-4).reverse();
+  const vis = shown.slice(-SHOWN).reverse();
   vis.forEach((m, i) => {
     const b = mkBanner(groupOf(st, m), m[0], preview(m[1]));
     if (i === 0 && newest) b.classList.add('in');
@@ -501,8 +408,8 @@ function arrive() {
   say(groupOf(st, m) + '、' + m[0] + '：' + preview(m[1]));
   const nx = st.msgs[mi];
   if (first && lesson(m)) { arriveTimer = later(HOLD, arrive); return; }
-  if (!nx) { phase = 'waitq'; show($('skiphint'), false); later(800, askQuestion); return; }
-  arriveTimer = later(isSticker(nx[1]) ? 550 : 1300 + 45 * Array.from(nx[1]).length, arrive);
+  if (!nx) { phase = 'waitq'; show($('skiphint'), false); later(1000, askQuestion); return; }
+  arriveTimer = later(isSticker(m[1]) ? 700 : 1500 + 60 * Math.min(20, Array.from(m[1]).length), arrive);
 }
 function askQuestion() {
   const st = STAGES[si];
@@ -518,11 +425,29 @@ function askQuestion() {
   show($('skiphint'), false);
   if (first) { renderBanners(false); show($('goal'), false); tip(FIRST.open); }
   showSheet(true);
+  offer(chs);
   say('通知は以上です。' + st.q + ' ' + st.choices.map((c, i) => (i + 1) + '、' + c).join('、'));
-  focusEl(chs.firstChild);
+}
+/**
+ * 答えは、指がぜんぶ離れて、0.7秒たってから押せる。通知を急いで送っている指の下に、答えが出てくるから。
+ * そのあいだに画面を押すと、また0.7秒。
+ */
+let ready = false;
+let lastDown = 0;
+const fingers = new Set();
+function offer(chs) {
+  ready = false; chs.inert = true; chs.classList.add('wait');
+  const from = performance.now();
+  const look = () => {
+    if (phase !== 'question') return;
+    if (fingers.size || performance.now() - Math.max(from, lastDown) < 700) return void later(60, look);
+    ready = true; chs.inert = false; chs.classList.remove('wait');
+    focusEl(chs.firstChild);
+  };
+  look();
 }
 function answer(i) {
-  if (phase !== 'question' || answered) return;
+  if (phase !== 'question' || answered || !ready) return;
   answered = true; clearTimers();
   const st = STAGES[si]; const ok = i === st.answer;
   results[si] = ok ? 'ok' : 'ng'; picks[si] = i;
@@ -572,7 +497,8 @@ function openChat(read, verdict) {
     show($('chatnote'), !!st.final);
     // scroll to first key message
     const k = box.querySelector('.bub.key');
-    if (k) box.scrollTop = Math.max(0, k.offsetTop - 70); else box.scrollTop = 0;
+    box.scrollTop = 0;
+    if (k) box.scrollTop = k.getBoundingClientRect().top - box.getBoundingClientRect().top - 40; // 名前まで見える所
     if (st.final) box.scrollTop = 0;
   }
 }
@@ -607,7 +533,13 @@ function adv() {
   if (si >= STAGES.length - 1) { showResult(); return; }
   si++; showPremise();
 }
-function commentFor(n) { for (const [min, t] of COMMENTS) if (n >= min) return t; return COMMENTS[3][1]; }
+/** 終わりの1文。この6話で、本当にあったこと。 */
+function commentFor(n) {
+  if (n === STAGES.length) return '6話とも、開かずに分かった。';
+  const opened = results.filter((r) => r === 'op').length;
+  const wrong = STAGES.length - n - opened;
+  return opened >= wrong ? opened + '話は、開いて読んだ。' : wrong + '話は、通知だけ見て思いちがい。';
+}
 // The picture to send: this round as a stack of notifications. A right answer is never written out,
 // so the friend who receives it can still play; a wrong one shows what this player chose.
 function photo(n, comment) {
@@ -687,6 +619,8 @@ $('mute').addEventListener('click', (e) => { e.stopPropagation(); toggleMute(); 
 $('openbtn').addEventListener('click', (e) => { e.stopPropagation(); ensureAudio(); openRead(); });
 $('nextbtn').addEventListener('click', (e) => { e.stopPropagation(); nextStep(); });
 stage.addEventListener('pointerdown', () => ensureAudio());
+addEventListener('pointerdown', (e) => { fingers.add(e.pointerId); lastDown = performance.now(); }, true);
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, (e) => fingers.delete(e.pointerId), true);
 stage.addEventListener('click', () => {
   if (phase === 'premise') beginArrive();
   else if (phase === 'arrive') skipWait();

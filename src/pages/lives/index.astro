@@ -1,308 +1,97 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import FutariArt from '../../components/FutariArt.astro';
 import FilmRow from '../../components/FilmRow.astro';
-import LifePicture from '../../components/LifePicture.astro';
-import TanpenPile from '../../components/TanpenPile.astro';
-import TodayLife from '../../components/TodayLife.astro';
-import {
-  chapterPerson,
-  chapterYear,
-  lifeEntries,
-  lifeHues,
-  newestScenes,
-  opening,
-  progressLabel,
-  publishedPeople,
-  writtenUpTo,
-} from '../../lib/lives';
+import FutariArt from '../../components/FutariArt.astro';
+import LifeLines from '../../components/LifeLines.astro';
+import LifeWall from '../../components/LifeWall.astro';
+import { backlinks, lifeEntries, lifeHues, plainLine, publishedPeople } from '../../lib/lives';
 import { jstDay } from '../../lib/dates';
-import { jstYear } from '../../lib/lives';
 import { MOMENTS } from '../../lib/futari/moments';
-import { filmPosterPath, futariPath, lifePath, lifeTimelinePath, tanpenPath } from '../../lib/paths';
+import { futariPath, lifePath, lifeTimelinePath } from '../../lib/paths';
 
 const people = publishedPeople(await getCollection('people'));
 const chapters = await getCollection('chapters');
 const base = import.meta.env.BASE_URL;
-const thisYear = jstYear(new Date());
 const hues = lifeHues(people);
-const shelf = people
+const ymd = jstDay(new Date());
+const names = new Map(people.map((p) => [p.id, p.data.short]));
+const wall = people
   .map((p) => {
     const entries = lifeEntries(p, chapters);
-    return { p, entries, upTo: writtenUpTo(entries), hue: hues.get(p.id) ?? 0 };
+    return {
+      id: p.id,
+      short: p.data.short,
+      name: p.data.name,
+      born: p.data.born,
+      country: p.data.country,
+      ended: p.data.ended,
+      hue: hues.get(p.id) ?? 0,
+      ages: entries.map((e) => e.age).toSorted((a, b) => a - b),
+      scenes: entries.filter((e) => e.scene).map((e) => e.age),
+      lines: Object.fromEntries(entries.filter((e) => e.events.length > 0).map((e) => [String(e.age), plainLine(e.events[0]!, (s) => names.get(s))])),
+    };
   })
-  .toSorted((a, b) => a.p.data.born - b.p.data.born || a.p.id.localeCompare(b.p.id));
-const total = shelf.reduce((n, s) => n + s.entries.length, 0);
-const countries = new Set(people.map((p) => p.data.country)).size;
-// The newest scenes first: readers coming back look for what was added since last time.
-const byId = new Map(people.map((p) => [p.id, p]));
-const fresh = newestScenes(chapters, new Set(byId.keys()), 3).map((c) => {
-  const p = byId.get(chapterPerson(c.id))!;
-  const [, m, d] = jstDay(c.data.publishedAt).split('-').map(Number);
-  return { c, p, hue: hues.get(p.id) ?? 0, year: chapterYear(p.data.born, c.data.age), added: `${m}月${d}日` };
+  .toSorted((a, b) => a.born - b.born || a.id.localeCompare(b.id));
+/** Every year in which one of them turns up in the life of another. */
+const meets = [...backlinks(people)].flatMap(([key, list]) => {
+  const [slug, year] = key.split(':') as [string, string];
+  return list.map(({ from }) => ({ a: slug, b: from.id, year: Number(year) }));
 });
 const door = MOMENTS.find((m) => m.id === 'shunsetsusen')!;
 ---
 
 <BaseLayout
   title="いくつもの一生"
-  description="架空の人たちの一生を、1年ずつ短く書いていく企画。全員が同じ世界に住んでいて、思わぬところでつながります。年表で同じ年をみんなの目で読めます。"
-  image={filmPosterPath(base, 'hayaokuri')}
+  description="架空の人たちの一生を、1年ずつ短く書いていく企画。全員が同じ世界に住んでいて、思わぬところでつながります。年を動かすと、みんなが生まれ、年をとっていきます。"
 >
-  <section class="lives-hero">
-    <p class="eyebrow">ずっと続く企画</p>
-    <h1>いくつもの一生</h1>
-    <p class="lives-lead">
-      架空の人たちの一生を、0歳から1年ずつ書いています。全員が同じ世界に住んでいて、ときどき、だれかの一生に別の人が出てきます。
-    </p>
-  </section>
+  <LifeWall people={wall} meets={meets} ymd={ymd} />
 
-  <div class="sec-head">
-    <h2>ムービーで見る</h2>
-    <span class="sec-count">再生したら、見ているだけで進みます</span>
-  </div>
-  <FilmRow />
-
-  <section class="lives-resume" data-lives-resume hidden aria-labelledby="resume-title">
+  <section class="lv-part" data-lives-resume hidden aria-labelledby="resume-title">
     <h2 id="resume-title">続きから読む</h2>
-    <ul data-lives-resume-list></ul>
+    <ul class="lv-rows is-across" data-lives-resume-list></ul>
   </section>
 
-  <section class="tp-door" aria-labelledby="tanpen-title">
-    <div>
-      <h2 id="tanpen-title">1編だけ読むなら</h2>
-      <p>その人を知らなくても、短編として読める場面を10編えらびました。1編、2分から5分です。</p>
-      <a class="btn" href={tanpenPath(base)}>ほかの7編も見る</a>
+  <section class="lv-part" id="beside" data-beside hidden aria-labelledby="beside-title">
+    <h2 id="beside-title">あなたの一生と並べる</h2>
+    <div class="lv-rows">
+      <div class="hue"><a href={lifePath(base, wall[0]!.id)} data-peer><strong></strong><span data-peer-who></span></a></div>
     </div>
-    <TanpenPile small />
+    <h3 data-same></h3>
+    <ol class="lv-rows is-across is-lines" data-same-list></ol>
+    <template><li class="hue"><a href={base}><strong></strong><span></span></a></li></template>
+    <p class="lv-foot">生まれた年は、このブラウザの中にだけ残ります（サーバーには送りません）。<button type="button" data-forget>消す</button></p>
   </section>
 
-  <a class="fu-door" href={futariPath(base)}>
-    <span class="fu-door-pics">
-      <FutariArt id={door.id} side={0} hue={hues.get(door.left.slug) ?? 0} />
-      <FutariArt id={door.id} side={1} hue={hues.get(door.right.slug) ?? 0} />
-    </span>
-    <span class="fu-door-text">
-      <strong>ふたりの目で</strong>
-      <span>別々に生きている2人の一生が、ふと重なる。その瞬間を、かたほうの目で見てから、相手の目で見ます。</span>
-      <span class="btn">{MOMENTS.length}の瞬間を見る</span>
-    </span>
-  </a>
+  <LifeLines people={people} chapters={chapters} hues={hues} ymd={ymd} />
 
-  <section class="lives-today" aria-label="今日の1人">
-    <TodayLife />
-  </section>
-
-  <section id="people" aria-labelledby="people-title">
-    <div class="sec-head">
-      <h2 id="people-title">1人を0歳から読む</h2>
-      <span class="sec-count">{people.length}人・{countries}か国・{total}年ぶん</span>
-    </div>
-    <ol class="life-wall">
-      {
-        shelf.map(({ p, entries, upTo, hue }) => {
-          const scenes = entries.filter((e) => e.scene).length;
-          return (
-            <li class="hue" style={`--hue:${hue}`}>
-              <a href={lifePath(base, p.id)} data-life={p.id} data-ages={entries.map((e) => e.age).join(',')} data-name={p.data.short}>
-                <LifePicture slug={p.id} phone={113} wide={225} />
-                <strong>{p.data.name.split(/(?<=・)/).map((part) => <span class="nw">{part}</span>)}</strong>
-                <span class="lw-state">
-                  {progressLabel(p.data.born, upTo, p.data.ended)}
-                  <span class="life-news" hidden />
-                </span>
-                <span class="lw-desc">{p.data.description}</span>
-                {scenes > 0 && <span class="lw-scenes">短編くらいの場面 {scenes}つ</span>}
-              </a>
-            </li>
-          );
-        })
-      }
-      <li class="lw-more" style={`--w3:${3 - (shelf.length % 3)};--w5:${5 - (shelf.length % 5)}`}>
-        <a href={lifeTimelinePath(base)}>
-          <strong>同じ年に、みんなは何をしていた？</strong>
-          <span>年表で、1年ずつ横に読む</span>
+  <section class="lv-part" aria-labelledby="see-title">
+    <h2 id="see-title">見る</h2>
+    <FilmRow>
+      <li>
+        <a href={futariPath(base)}>
+          <span class="film-row-still lv-two">
+            <span><FutariArt id={door.id} side={0} hue={hues.get(door.left.slug) ?? 0} /></span>
+            <span><FutariArt id={door.id} side={1} hue={hues.get(door.right.slug) ?? 0} /></span>
+            <span class="film-row-length">{MOMENTS.length}組の絵</span>
+          </span>
+          <strong>ふたりの目で</strong>
+          <span class="film-row-text">2人の一生が重なる瞬間を、それぞれの目で。</span>
         </a>
       </li>
-    </ol>
+    </FilmRow>
   </section>
 
-  {
-    fresh.length > 0 && (
-      <section class="lives-new" aria-labelledby="new-title">
-        <div class="sec-head">
-          <h2 id="new-title">新しい場面</h2>
-          <span class="sec-count">1年を長めに書いたもの。新しい順</span>
-        </div>
-        <ol class="lives-new-list">
-          {fresh.map(({ c, p, hue, year, added }) => (
-            <li class="hue" style={`--hue:${hue}`}>
-              <a href={lifePath(base, p.id, c.data.age)}>
-                <span class="lives-new-who">
-                  {p.data.short}・{c.data.age}歳（{year}年）
-                </span>
-                <span class="lives-new-title">{c.data.title}</span>
-                <span class="lives-new-open">{opening(c.body ?? '', 60)}</span>
-                <span class="lives-new-date">{added}に足しました</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </section>
-    )
-  }
-
-  <section class="narabe" aria-labelledby="narabe-title" data-narabe data-src={`${base}lives/narabe.json`} data-this-year={thisYear}>
-    <h2 id="narabe-title" class="narabe-title">あなたの一生と並べる</h2>
-    <p class="narabe-lead">生まれた年を入れると、その年にこの人たちが何をしていたかが出ます。</p>
-    <form class="narabe-form" data-narabe-form>
-      <label for="narabe-year">生まれた年</label>
-      <input id="narabe-year" name="year" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="例 1990" required />
-      <button class="btn" type="submit">並べて見る</button>
-    </form>
-    <p class="narabe-msg" data-narabe-msg hidden></p>
-    <div class="narabe-out" data-narabe-out hidden>
-      <a class="narabe-peer hue" data-narabe-peer href={lifePath(base, people[0]?.id ?? '')}>
-        <span class="narabe-peer-k">あなたにいちばん年が近い人</span>
-        <strong class="narabe-peer-name" data-narabe-peer-name></strong>
-        <span class="narabe-peer-meta" data-narabe-peer-meta></span>
-        <span class="narabe-peer-go">0歳から読む</span>
-      </a>
-      <h3 data-narabe-h1></h3>
-      <ol class="narabe-list" data-narabe-born></ol>
-      <h3 data-narabe-h2></h3>
-      <ol class="narabe-list" data-narabe-age></ol>
-      <p class="narabe-foot">生まれた年は、このブラウザの中にだけ残ります（サーバーには送りません）。<button type="button" class="btn btn-quiet" data-narabe-clear>消す</button></p>
-    </div>
-  </section>
-
-  <p class="lives-note">
-    いつ亡くなるかは、生まれたときに決めてあります。読む人には知らせません。大事な年には、長めの場面もあります。今日より先の年は、AIが考えた未来として書きます。人物はすべて架空です。
+  <p class="lv-part lv-foot">
+    いつ亡くなるかは、生まれたときに決めてあります。読む人には知らせません。今日より先の年は、AIが考えた未来として書きます。人物はすべて架空です。10年ごとに読むなら、<a href={lifeTimelinePath(base)}>年表</a>へ。
   </p>
 </BaseLayout>
 
 <script>
   import { onPage } from '../../lib/page-life';
-  import { BORN_KEY, alongside, nearestPeer, parseBorn, type NarabePerson, type NarabeRow } from '../../lib/lives-narabe';
-
-  /** 「あなたの一生と並べる」: the lives lined up against the visitor's birth year. */
-  onPage('lives-narabe', (signal) => {
-    const box = document.querySelector<HTMLElement>('[data-narabe]');
-    const form = box?.querySelector<HTMLFormElement>('[data-narabe-form]');
-    const input = form?.querySelector<HTMLInputElement>('input');
-    const out = box?.querySelector<HTMLElement>('[data-narabe-out]');
-    const msg = box?.querySelector<HTMLElement>('[data-narabe-msg]');
-    if (!box || !form || !input || !out || !msg) return;
-    const thisYear = Number(box.dataset.thisYear) || new Date().getFullYear();
-    let data: NarabePerson[] | undefined;
-    const load = async () => {
-      if (data) return data;
-      const res = await fetch(box.dataset.src ?? '', { signal });
-      if (!res.ok) throw new Error(String(res.status));
-      data = (await res.json()) as NarabePerson[];
-      return data;
-    };
-    const lifeHref = (r: NarabeRow) => `${box.dataset.src?.replace(/narabe\.json$/, '') ?? ''}${r.id}/#age-${r.age}`;
-    const fill = (list: HTMLElement, rows: NarabeRow[], empty: string, withYear: boolean) => {
-      list.replaceChildren();
-      if (!rows.length) {
-        const li = document.createElement('li');
-        li.className = 'narabe-empty';
-        li.textContent = empty;
-        list.append(li);
-        return;
-      }
-      for (const r of rows) {
-        const li = document.createElement('li');
-        li.className = 'hue';
-        li.style.setProperty('--hue', String(r.hue));
-        const a = document.createElement('a');
-        a.href = lifeHref(r);
-        const who = document.createElement('span');
-        who.className = 'narabe-who';
-        who.textContent = `${r.short}・${r.age}歳`;
-        const line = document.createElement('span');
-        line.className = 'narabe-line';
-        line.textContent = r.line;
-        const when = document.createElement('span');
-        when.className = 'narabe-when';
-        when.textContent = `${r.year}年`;
-        a.append(who, line);
-        if (withYear) a.append(when);
-        li.append(a);
-        list.append(li);
-      }
-    };
-    const show = async (born: number, save: boolean) => {
-      msg.hidden = true;
-      let people: NarabePerson[];
-      try {
-        people = await load();
-      } catch {
-        if (signal.aborted) return;
-        msg.textContent = '読みこめませんでした。少しあとで、もう一度押してください。';
-        msg.hidden = false;
-        return;
-      }
-      const r = alongside(people, born, thisYear);
-      const peer = nearestPeer(people, born);
-      const peerEl = box.querySelector<HTMLAnchorElement>('[data-narabe-peer]');
-      if (peerEl) {
-        peerEl.hidden = !peer;
-        if (peer) {
-          peerEl.href = `${box.dataset.src?.replace(/narabe\.json$/, '') ?? ''}${peer.id}/`;
-          peerEl.style.setProperty('--hue', String(peer.hue));
-          peerEl.querySelector('[data-narabe-peer-name]')!.textContent = peer.short;
-          peerEl.querySelector('[data-narabe-peer-meta]')!.textContent = `${peer.born}年生まれ・${peer.label}`;
-          peerEl.querySelector('.narabe-peer-go')!.textContent = `${peer.short}の一生を0歳から読む`;
-        }
-      }
-      box.querySelector('[data-narabe-h1]')!.textContent = `あなたが生まれた${born}年`;
-      box.querySelector('[data-narabe-h2]')!.textContent = `いまのあなたと同じ${r.age}歳のとき`;
-      fill(box.querySelector('[data-narabe-born]')!, r.bornYear, `${born}年は、まだだれの一生にも書かれていません。`, false);
-      const above = r.bornYear.some((x) => x.age === r.age) ? '上の人のほかには、' : '';
-      fill(box.querySelector('[data-narabe-age]')!, r.sameAge, `${r.age}歳まで書かれた人は、${above}まだいません。`, true);
-      out.hidden = false;
-      input.value = String(born);
-      if (save) {
-        try {
-          localStorage.setItem(BORN_KEY, String(born));
-        } catch {
-          /* private mode: still shown, just not kept */
-        }
-      }
-    };
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const born = parseBorn(input.value, thisYear);
-      if (born === undefined) {
-        msg.textContent = `西暦の4けたで入れてください（1920〜${thisYear}）。`;
-        msg.hidden = false;
-        return;
-      }
-      void show(born, true);
-    });
-    box.querySelector('[data-narabe-clear]')?.addEventListener('click', () => {
-      try {
-        localStorage.removeItem(BORN_KEY);
-      } catch {
-        /* nothing to remove */
-      }
-      out.hidden = true;
-      input.value = '';
-    });
-    let stored: number | undefined;
-    try {
-      stored = parseBorn(localStorage.getItem(BORN_KEY), thisYear);
-    } catch {
-      stored = undefined;
-    }
-    if (stored !== undefined) void show(stored, false);
-  });
   import { LIFE_SHIORI_KEY, lifeNews, newsBadge, newsLabel, nextAge, parseLifeShiori } from '../../lib/life-shiori';
 
-  /** 「前に来たときから2年ぶん増えました」 on the cards, and a 続きから row for returning readers. */
+  /** 「前に来たときから2年ぶん増えました」 under the prints, and a 続きから row for returning readers. */
   onPage('lives-shelf', () => {
     const cards = document.querySelectorAll<HTMLAnchorElement>('a[data-life]');
     const box = document.querySelector<HTMLElement>('[data-lives-resume]');
@@ -330,6 +119,8 @@ const door = MOMENTS.find((m) => m.id === 'shunsetsusen')!;
       const li = document.createElement('li');
       const a = document.createElement('a');
       a.href = `${card.pathname}#age-${age}`;
+      li.className = 'hue';
+      li.style.setProperty('--hue', card.closest('li')!.style.getPropertyValue('--hue'));
       const name = document.createElement('strong');
       name.textContent = `${card.dataset.name ?? ''}の${age}歳から`;
       const note = document.createElement('span');
@@ -345,11 +136,7 @@ const door = MOMENTS.find((m) => m.id === 'shunsetsusen')!;
 </script>
 
 <style is:global>
-  @import '../../styles/lives.css';
-  @import '../../styles/lives-narabe.css';
-  @import '../../styles/lives-today.css';
   @import '../../styles/film-row.css';
   @import '../../styles/futari-door.css';
-  @import '../../styles/tanpen-pile.css';
-  @import '../../styles/lives-people.css';
+  @import '../../styles/lives-wall.css';
 </style>

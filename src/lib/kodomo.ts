@@ -1,26 +1,22 @@
 /**
- * 「こどもと遊ぶ」page: games a small child can start right away, with a
- * one-line hiragana how-to and a moving finger that shows the gesture.
+ * 「こどもと遊ぶ」 (/kodomo/): the games a small child can start right away. The page itself is a picture diary of what
+ * was played (enikki.ts).
  */
 
-/** How the finger moves over the thumbnail. */
-export type KidsGesture = 'hold' | 'tap2' | 'pull' | 'dip' | 'updown';
-
 export interface KidsGuide {
-  /** One short line, mostly hiragana, spaces between words. */
+  /** The game's name as a five-year-old reads it. */
+  name: string;
+  /** One short line, mostly hiragana, spaces between words: read out by a screen reader. */
   howto: string;
-  gesture: KidsGesture;
-  /** What the gesture label under the picture says, e.g. 「おしたまま」. */
-  gestureLabel: string;
 }
 
 /** Only games listed here appear on the page, in this order. */
 export const KIDS_GUIDES: Readonly<Record<string, KidsGuide>> = {
-  yomawari: { howto: 'カチ！と たたくと、まどに あかりが ついて、だれかが でてくるよ。', gesture: 'tap2', gestureLabel: 'トン トン' },
-  takoage: { howto: 'ゆびを うえと したに うごかすと、たこが そらに えを かくよ。', gesture: 'updown', gestureLabel: 'うえ した' },
-  'poi-ichimai': { howto: 'きんぎょを おして、はなすと すくえるよ。かみに きんぎょの あとが つくよ。', gesture: 'dip', gestureLabel: 'おして はなす' },
-  'oyasumi-danchi': { howto: 'まどを トンと おすと、あくびが となりに うつって、ねむるよ。', gesture: 'tap2', gestureLabel: 'トン' },
-  'engawa-ohajiki': { howto: 'おはじきを うしろへ ひっぱって、はなすと とんでいくよ。', gesture: 'pull', gestureLabel: 'ひっぱって はなす' },
+  yomawari: { name: 'よまわり', howto: 'カチ！と たたくと、まどに あかりが ついて、だれかが でてくるよ。' },
+  takoage: { name: 'たこあげ', howto: 'ゆびを うえと したに うごかすと、たこが そらに えを かくよ。' },
+  'poi-ichimai': { name: 'きんぎょすくい', howto: 'きんぎょを おして、はなすと すくえるよ。かみに きんぎょの あとが つくよ。' },
+  'oyasumi-danchi': { name: 'おやすみだんち', howto: 'まどを トンと おすと、あくびが となりに うつって、ねむるよ。' },
+  'engawa-ohajiki': { name: 'おはじき', howto: 'おはじきを うしろへ ひっぱって、はなすと とんでいくよ。' },
 };
 
 interface GameLike {

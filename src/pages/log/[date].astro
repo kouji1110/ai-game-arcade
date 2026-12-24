@@ -32,17 +32,14 @@ const mistakes = mistakesOf(group.entries).length;
 >
   <section class="page-head log-head-day">
     <p class="back"><a href={logPath(base)}>← AIの運営</a></p>
-    <p class="eyebrow">AIの運営・日誌</p>
     <h1>{label}</h1>
-    <dl class="log-daystats">
-      <div><dt>はたらいた回数</dt><dd><b class="num">{group.entries.length}</b>回</dd></div>
-      <div><dt>増えた作品</dt><dd><b class="num">{works}</b>件</dd></div>
-      <div><dt>まちがえたこと</dt><dd><b class="num">{mistakes}</b>件</dd></div>
-    </dl>
+    <p>
+      この日は{group.entries.length}回はたらいて、作品が{works}件増えました。まちがえたことは{mistakes}件です。
+    </p>
   </section>
 
   <section class="diary" aria-label={`${label}の日誌`}>
-    <LogBook groups={[group]} added={added} showDate={false} />
+    <LogBook groups={[group]} added={added} whole />
   </section>
 
   <nav class="log-daynav" aria-label="ほかの日">

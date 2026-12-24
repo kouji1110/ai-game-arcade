@@ -1,32 +1,25 @@
 /* ---------- いま、何分ありますか (/nanpun/) ---------- */
 
-.npn-head {
-  padding: 48px 0 24px;
+/* A clock one can press: the minutes one has are the slice after the minute hand. */
+.np {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 20px;
 }
 .npn-head h1 {
-  margin: 0 0 10px;
-  font-size: clamp(2rem, 6vw, 3.75rem);
+  margin: 0 0 18px;
+  font-size: clamp(1.85rem, 4vw, 3.25rem);
   line-height: 1.2;
   letter-spacing: -0.03em;
 }
-.npn-head p {
-  margin: 0;
-  color: var(--muted);
-}
-
-.npn-ask {
-  display: grid;
-  gap: 12px;
-}
-.npn-who,
-.npn-min {
+.npn-who {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 .npn-who button {
   min-height: 48px;
-  padding: 0 22px;
+  padding: 0 20px;
   border: 0;
   border-radius: var(--r-pill);
   background: var(--surface);
@@ -39,50 +32,142 @@
   background: var(--accent);
   color: var(--on-accent);
 }
-/* The minutes, as wide as they are long (a little evened out so that 5 stays easy to press). */
-.npn-min button {
-  flex: 1 1 0;
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  min-width: 0;
-  min-height: 112px;
-  padding: 14px 20px;
-  border: 0;
-  border-radius: var(--r-md);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--fs-base);
-  font-weight: 800;
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.15s;
+
+.npn-dial {
+  position: relative;
+  width: min(100%, 620px);
+  margin: 0 auto;
+  aspect-ratio: 1;
 }
-.npn-min button[hidden] {
+.npn-dial svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.npn-face {
+  fill: var(--surface);
+}
+.npn-tick {
+  stroke: var(--text);
+  stroke-width: 2.5;
+}
+.npn-tick.is-five {
+  stroke-width: 7;
+}
+.npn-hour {
+  fill: var(--text);
+  font-family: var(--display);
+  font-size: 34px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+/* On the yellow, ink in light and dark alike */
+.npn-tick.is-on {
+  stroke: var(--on-hi);
+}
+.npn-hour.is-on {
+  fill: var(--on-hi);
+}
+.npn-slice {
+  fill: var(--hi);
+}
+.npn-edge {
+  fill: transparent;
+  stroke: var(--hi);
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+.npn-dial a:hover .npn-edge {
+  fill: color-mix(in oklab, var(--hi) 35%, transparent);
+}
+.npn-hands line {
+  stroke: var(--text);
+  stroke-linecap: round;
+}
+.npn-hands [data-hour] line {
+  stroke-width: 20;
+}
+.npn-hands [data-minute] line {
+  stroke-width: 11;
+}
+.npn-hands [data-hour] .is-rim {
+  stroke: var(--bg);
+  stroke-width: 30;
+}
+.npn-hands [data-minute] .is-rim {
+  stroke: var(--bg);
+  stroke-width: 21;
+}
+.npn-hands circle {
+  fill: var(--text);
+}
+/* The lengths stand on the rim, where the minute hand will be by then. */
+.npn-rim {
+  position: absolute;
+  top: calc(50% + var(--y) * 100%);
+  left: calc(50% + var(--x) * 100%);
+  display: grid;
+  grid-auto-flow: column;
+  align-items: baseline;
+  align-content: center;
+  justify-content: center;
+  width: clamp(62px, 15%, 92px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-size: clamp(0.8125rem, 2.4vw, 1rem);
+  font-weight: 800;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+.npn-rim b {
+  font-size: 1.75em;
+  line-height: 1;
+}
+.npn-rim[hidden] {
   display: none;
 }
-.npn-min button:nth-child(2) {
-  flex-grow: 1.35;
-}
-.npn-min button:nth-child(3) {
-  flex-grow: 1.9;
-}
-.npn-min button:nth-child(4) {
-  flex-grow: 2.8;
-}
-.npn-min b {
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
-  line-height: 1.1;
-}
-.npn-min button:hover,
-.npn-min button[aria-pressed='true'] {
+.npn-rim:hover,
+.npn-rim[aria-pressed='true'] {
   background: var(--hi);
   color: var(--on-hi);
 }
+.npn-rim[aria-pressed='true'] {
+  outline: 5px solid var(--bg);
+}
+.npn-rim:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+@media (min-width: 960px) {
+  .np {
+    grid-template-columns: min(52%, calc(100svh - 150px)) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(24px, 4vw, 64px);
+    padding-top: 32px;
+  }
+  .npn-dial {
+    position: sticky;
+    top: 92px;
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: start;
+    width: 100%;
+  }
+  .npn-head,
+  .npn-plan {
+    grid-column: 2;
+  }
+}
 
 .npn-plan {
-  margin-top: 48px;
+  margin-top: 32px;
 }
 .npn-plan[hidden] {
   display: none;
@@ -97,7 +182,7 @@
 }
 .npn-top h2 {
   margin: 0;
-  font-size: clamp(1.5rem, 3.4vw, 2.25rem);
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
   line-height: 1.35;
   letter-spacing: -0.02em;
 }
@@ -113,35 +198,6 @@
   max-width: 100%;
 }
 
-.npn-strip {
-  display: flex;
-  gap: 4px;
-  height: 76px;
-  margin: 0 0 12px;
-  padding: 0;
-  overflow: hidden;
-  border-radius: var(--r-md);
-  list-style: none;
-}
-.npn-strip li {
-  flex: 1 1 0;
-  min-width: 0;
-  overflow: hidden;
-  background: var(--surface-2);
-}
-.npn-strip img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.npn-strip .book-cover,
-.npn-strip .my-cover {
-  width: 100%;
-  height: 100%;
-  border-radius: 0;
-}
-
 .npn-list {
   margin: 0;
   padding: 0;
@@ -149,10 +205,10 @@
 }
 .npn-item {
   display: grid;
-  grid-template-columns: 136px 240px minmax(0, 1fr);
+  grid-template-columns: 92px 176px minmax(0, 1fr);
   align-items: center;
-  gap: 32px;
-  padding: 14px 0;
+  gap: 20px;
+  padding: 10px 0;
 }
 .npn-time {
   margin: 0;
@@ -204,8 +260,10 @@
   line-height: 1.4;
 }
 .npn-text h3 a {
-  display: inline-block;
-  padding: 4px 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 2px 0;
   color: var(--text);
   text-decoration: none;
 }
@@ -234,12 +292,12 @@
 .npn-end {
   display: flex;
   align-items: baseline;
-  gap: 32px;
+  gap: 20px;
   margin: 10px 0 0;
   font-weight: 800;
 }
 .npn-end b {
-  width: 136px;
+  width: 92px;
   font-size: var(--fs-3xl);
   line-height: 1.1;
 }
@@ -262,8 +320,11 @@
 }
 
 @media (max-width: 720px) {
-  .npn-head {
-    padding: 28px 0 18px;
+  .npn-head h1 {
+    margin-bottom: 12px;
+  }
+  .npn-dial {
+    margin-top: 6px;
   }
   .npn-who {
     display: grid;
@@ -274,24 +335,8 @@
     padding: 0 4px;
     font-size: var(--fs-sm);
   }
-  .npn-min {
-    gap: 6px;
-  }
-  .npn-min button {
-    flex-direction: column;
-    gap: 0;
-    min-height: 84px;
-    padding: 10px 12px;
-    font-size: var(--fs-sm);
-  }
-  .npn-min button:nth-child(n) {
-    flex-grow: 1;
-  }
-  .npn-min b {
-    font-size: var(--fs-3xl);
-  }
   .npn-plan {
-    margin-top: 28px;
+    margin-top: 12px;
   }
   .npn-act {
     width: 100%;
@@ -299,9 +344,6 @@
   .npn-act .btn {
     flex: 1 1 auto;
     padding: 0 16px;
-  }
-  .npn-strip {
-    height: 60px;
   }
   .npn-item {
     grid-template-columns: 116px minmax(0, 1fr);

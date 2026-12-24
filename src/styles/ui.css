@@ -253,7 +253,7 @@
 
 /* 2行になるときは、言葉の切れ目で折り返す（「お気に入りを消｜す」にしない） */
 .btn,
-.storage-group button,
+.plain button,
 .note-box summary {
   text-wrap: balance;
   word-break: auto-phrase;

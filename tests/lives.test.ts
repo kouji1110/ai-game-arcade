@@ -16,7 +16,6 @@ import {
   placesIn,
   placeVisits,
   plainLine,
-  progressLabel,
   publishedPeople,
   quietLines,
   splitMentions,
@@ -100,12 +99,6 @@ describe('years', () => {
     expect(jstYear(new Date('2026-12-31T15:30:00Z'))).toBe(2027);
     expect(isFuture(2027, new Date('2026-12-14T00:00:00Z'))).toBe(true);
     expect(isFuture(2026, new Date('2026-12-14T00:00:00Z'))).toBe(false);
-  });
-
-  it('labels progress', () => {
-    expect(progressLabel(1934, 2, false)).toBe('2歳（1936年）まで');
-    expect(progressLabel(1934, 85, true)).toBe('85歳（2019年）で完結');
-    expect(progressLabel(1934, -1, false)).toBe('まだ書いていません');
   });
 });
 

@@ -131,14 +131,20 @@ const pairCard = (d) => `<style>${base}
 </style><div class="card">${mark}<h1>直す前、<br>直した後</h1><p class="say">${words('AIが、まちがえたまま公開していた画面。')}</p>
   <img style="right:356px" src="/log-img/danchi-a.webp"><img style="right:56px" src="/log-img/danchi-b.webp"></div>`;
 
-/** The log and the mistakes: a headline and three lines from the page. */
-const logCard = (d) => `<style>${base}
-  .card{position:absolute;inset:0;padding:56px 64px;background:#0f1014;color:#fff}
-  h1{margin-top:44px;font-size:76px;font-weight:900;line-height:1.28;letter-spacing:-.02em}
-  h1 mark{background:#ffe500;color:#0f1014;padding:0 .14em;border-radius:12px}
-  ul{margin:38px 0 0;padding:0;list-style:none;display:grid;gap:12px}
-  li{padding:14px 24px;border-radius:16px;background:#24262e;font-size:25px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-</style><div class="card">${mark}<h1>${d.head}</h1><ul>${d.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+/** The log: 運営の小屋 as it is on the page, while somebody writes. */
+const hutCard = (shot) => `<style>${base}
+  body{background:#d98f78} img{position:absolute;inset:0;width:1200px;clip-path:inset(0 0 3px)} .site{position:absolute;left:60px;bottom:26px}
+</style><img src="${shot}">${mark}`;
+/** 町の地図: its first view, whose sign says the name of the site already. */
+const townCard = (shot) => `<style>${base}
+  img{position:absolute;inset:0;width:1200px} .site{position:absolute;right:40px;top:40px;font-size:0} .site>*{font-size:28px}
+</style><img src="${shot}">${mark}`;
+/** The mistakes: the drawer of that room. */
+const drawerCard = (drawer) => `<style>${base}
+  body{background:#20325c;color:#fff3dc} svg{position:absolute;right:30px;bottom:34px;width:600px;height:auto}
+  h1{position:absolute;left:64px;top:150px;font-size:92px;font-weight:900;line-height:1.25;letter-spacing:-.03em} .site{position:absolute;left:64px;top:56px}
+  .say{position:absolute;left:64px;bottom:64px;font-size:30px;font-weight:700;line-height:1.6}
+</style>${drawer}${mark}<h1>AIの、<br>まちがえた<br>こと。</h1><p class="say">証拠つきで、ぜんぶ公開中</p>`;
 
 /** 町の地図: the town at dusk, with its name on it. */
 const mapCard = (d, shot, say = 'ゲームも小説も絵も、この町のどこかにあります') => `<style>${base}
@@ -155,7 +161,6 @@ const bookCard = (d) => `<style>${base}
   .say{font-size:36px;font-weight:700;line-height:1.55} .foot{display:flex;align-items:flex-end;justify-content:space-between;gap:40px} .site{flex:none}
 </style><h1>${esc(d.title)}</h1><div class="foot"><p class="say">${words(d.description)}</p>${mark}</div>`;
 
-const mistakes = JSON.parse(readFileSync('src/data/mistakes.json', 'utf8'));
 mkdirSync(outDir, { recursive: true });
 const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
 const phone = await browser.newPage({ viewport: { width: 390, height: 620 }, deviceScaleFactor: 2, colorScheme: 'light' });
@@ -203,16 +208,27 @@ for (const path of paths) {
       : ['マーダーミステリー', `${how[0].replace('人数', '')}で・${how[2].replace('時間', '')}`, d.hook];
     html = mysteryCard({ kind, how: line, say, pic: jpg(`covers/mysteries/${path.split('/').at(-2)}.jpg`) });
   } else if (path === '/radio/kasa/') html = serialCard(d);
-  else if (path === '/log/mistakes/') html = logCard({ head: 'AIが、<mark>自分のまちがい</mark>を<br>証拠つきで公開中。', items: [94, 130, 150].map((turn) => mistakes[turn].what) });
-  else if (path === '/log/') html = logCard({ head: 'このサイトは、<br><mark>AIが運営</mark>しています。', items: ['何をして、なぜそうしたか。毎回の日誌', '守れる見込みを%で書いてからする約束', 'まちがえたことと、その証拠'] });
+  else if (path === '/log/mistakes/') html = drawerCard(await phone.evaluate(() => document.querySelector('.mis-drawer').outerHTML));
+  else if (path === '/log/') {
+    const wide = await browser.newPage({ viewport: { width: 1200, height: 800 }, colorScheme: 'light', reducedMotion: 'reduce' });
+    await wide.goto(`${site}/log/?at=2026-12-24T18:30`, { waitUntil: 'networkidle' });
+    // Nothing that counts: a card stays as it is for months.
+    await wide.addStyleTag({ content: '.hut-tag,.hut-note-right>*,.hut-day,.hut-say p{display:none!important}.hut-say h1{font-size:88px!important;white-space:nowrap}' });
+    const shot = await wide.locator('.hut').screenshot();
+    await wide.close();
+    html = hutCard(`data:image/png;base64,${shot.toString('base64')}`);
+  }
   else if (path === '/log/mae-ato/') html = pairCard(d);
   else if (path === '/machi/') {
-    const wide = await browser.newPage({ viewport: { width: 1240, height: 900 }, colorScheme: 'light' });
-    await wide.goto(`${site}/machi/?at=2026-12-24T18:30`);
-    const box = await wide.locator('[aria-labelledby="d-eki"]').boundingBox();
-    const shot = await wide.screenshot({ fullPage: true, clip: { x: box.x, y: box.y, width: box.width * 2, height: box.width * 2 * 0.4 } });
+    // The page's own first view at nightfall: the sign is its title.
+    const wide = await browser.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 2, colorScheme: 'light' });
+    await wide.goto(`${site}/machi/?at=2026-12-24T19:30`);
+    await wide.addStyleTag({ content: '.hud,.peek,.kame,.pass-post,.site-header{display:none!important}.pass-sign{transform:scale(1.35);transform-origin:0 100%}' });
+    await wide.waitForTimeout(800);
+    const box = await wide.locator('.machi-town').boundingBox();
+    const shot = await wide.screenshot({ clip: { x: 0, y: box.y, width: 1200, height: 630 } });
     await wide.close();
-    html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`);
+    html = townCard(`data:image/png;base64,${shot.toString('base64')}`);
   } else if (path === '/lives/futari/') {
     // One moment twice, as it stands on the list of lives.
     const wide = await browser.newPage({ viewport: { width: 1700, height: 1000 }, colorScheme: 'light' });
@@ -233,7 +249,7 @@ for (const path of paths) {
     const [wall, say] = path === '/stories/' ? ['.books', 'AIが書いた短編と連載。3分から読めます'] : ['.life-wall', '架空の人たちの一生を、0歳から1年ずつ'];
     const wide = await browser.newPage({ viewport: { width: 1240, height: 1200 }, colorScheme: 'light' });
     await wide.goto(site + path);
-    await wide.addStyleTag({ content: `${wall}{gap:8px!important;grid-template-columns:repeat(6,1fr)!important}.book-side,.book-ask,.life-wall a>:not(img),.lw-more{display:none!important}.site-header{display:none!important}` });
+    await wide.addStyleTag({ content: `${wall}{gap:8px!important;grid-template-columns:repeat(6,1fr)!important}.book-side,.book-ask,.life-wall a>:not(img),.lw-you,.lw-dock{display:none!important}.life-wall .life-pic{opacity:1!important;outline:0!important}.site-header{display:none!important}` });
     await wide.locator(wall).scrollIntoViewIfNeeded();
     await wide.waitForTimeout(1500);
     const shot = await wide.locator(wall).screenshot();
@@ -252,8 +268,9 @@ for (const path of paths) {
     // The shopping street at noon, with the bus standing in front of it.
     await wide.addInitScript(() => {
       const [real, from] = [Date.now, Date.now()];
-      const lap = Math.ceil(Date.parse('2026-12-23T12:00:00+09:00') / 392000) * 392000;
-      Date.now = () => lap + 5 * 28000 + 4000 + real() - from;
+      // 18 stops of 28 seconds; the seventh is 商店街 (src/lib/bus/route.ts).
+      const lap = Math.ceil(Date.parse('2026-12-23T12:00:00+09:00') / 504000) * 504000;
+      Date.now = () => lap + 6 * 28000 + 4000 + real() - from;
     });
     await wide.goto(site + path);
     await wide.waitForTimeout(3500);
@@ -283,6 +300,37 @@ for (const path of paths) {
     const shot = await wide.screenshot();
     await wide.close();
     html = mapCard({ title: 'マニアック図鑑 ミクロ' }, `data:image/png;base64,${shot.toString('base64')}`, '下へ送ると、小さくなります。足もとは、髪の毛1本');
+  } else if (path === '/kodomo/') {
+    // A finished page of the diary, on its yellow desk.
+    const wide = await browser.newPage({ viewport: { width: 640, height: 1400 }, colorScheme: 'light' });
+    await wide.goto(`${site}/healthz`);
+    const said = { takoage: 'そらに ひつじを かいた。めえと ないた。', 'poi-ichimai': 'きんぎょを 10ぴき すくった。くろい でめきんも いた。', 'oyasumi-danchi': 'あくび 3かいで、みんな ねた。さいごは おじいさん。' };
+    const p = Object.entries(said).map(([g, s]) => ({ g, s, i: jpg(`kodomo/${g}.jpg`) }));
+    await wide.evaluate((book) => sessionStorage.setItem('aga-enikki', book), JSON.stringify({ '2026-12-25': { p, h: 1 } }));
+    await wide.goto(`${site}/kodomo/?at=2026-12-25T09:00`);
+    await wide.waitForTimeout(1800);
+    const shot = await wide.locator('[data-ki-sheet]').screenshot();
+    await wide.close();
+    html = pageCard({ title: 'こどもの えにっき', say: '遊んだことが、その日の絵日記になります。' }, `data:image/png;base64,${shot.toString('base64')}`).replace('width:390px;border-radius:34px;border:10px solid #0f1014', 'width:470px;border-radius:12px').replace(words('こどもの えにっき'), 'こどもの<br>えにっき');
+  } else if (path === '/nanpun/') {
+    // The clock itself, with half an hour in it.
+    const wide = await browser.newPage({ viewport: { width: 1300, height: 900 }, colorScheme: 'light', reducedMotion: 'reduce', timezoneId: 'Asia/Tokyo' });
+    await wide.clock.setFixedTime(new Date('2026-12-24T10:08:00+09:00'));
+    // A plan whose three pictures can be told apart
+    await wide.goto(`${site}/nanpun/?who=hitori&min=30&p=game.poi-ichimai~story.matsutake-no-basho~game.ichiman-nen~game.sekken-suberi~game.takoage~game.kidoku-tsukezu`, { waitUntil: 'networkidle' });
+    await wide.addStyleTag({ content: '.npn-dial{width:620px!important}' });
+    const shot = await wide.locator('.npn-dial').screenshot();
+    await wide.close();
+    html = `<style>${base} img{position:absolute;right:16px;top:0;height:630px} .site{position:absolute;left:64px;top:56px}
+      h1{position:absolute;left:64px;top:158px;font-size:84px;font-weight:900;line-height:1.24;letter-spacing:-.03em} .say{position:absolute;left:64px;bottom:64px;font-size:30px;font-weight:700;line-height:1.6}
+    </style><img src="data:image/png;base64,${shot.toString('base64')}">${mark}<h1>いま、<br>何分<br>ありますか</h1><p class="say">その時間にちょうど入る、<br>遊ぶものと読むもの</p>`;
+  } else if (path === '/sagasu/') {
+    const wide = await browser.newPage({ viewport: { width: 1200, height: 900 }, colorScheme: 'light', reducedMotion: 'reduce' });
+    await wide.goto(`${site}/sagasu/?q=${encodeURIComponent('長ぐつ')}`, { waitUntil: 'networkidle' });
+    await wide.addStyleTag({ content: '.sg-rows li:nth-child(n+7){display:none}.sg-rows small{display:none!important}.sg-form .btn{display:none}.sg-page{padding:14px 0}' });
+    const shot = await wide.locator('.sg-page').screenshot();
+    await wide.close();
+    html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`, 'ゲームも小説も、だれかの一生も、1つの言葉から');
   } else if (path.startsWith('/tools/') && signs.has(path.split('/')[2])) {
     html = signCard({ title: d.title, lines: LINES[path.split('/')[2]], full: path === '/tools/nenga/' }, signs.get(path.split('/')[2]));
   } else {

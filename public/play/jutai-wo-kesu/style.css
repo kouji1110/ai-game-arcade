@@ -75,7 +75,7 @@ button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
 .icon { width: 44px; height: 44px; border-radius: 50%; background: #0f1014; color: #fff; flex: none; display: grid; place-items: center; }
 .icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 #sound[aria-pressed='true'] .off, #sound[aria-pressed='false'] .on { display: none; }
-.clock { flex: 1; min-width: 0; min-height: 52px; border-radius: 26px; background: #0f1014; padding: 5px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; white-space: nowrap; }
+.clock { flex: 1; min-width: 0; min-height: 52px; border-radius: 26px; background: #0f1014; padding: 5px 17px; display: flex; align-items: center; justify-content: space-between; gap: 8px; white-space: nowrap; }
 .clock span { font-size: 13px; line-height: 1.25; }
 .clock i { display: block; font-style: normal; font-size: 13px; }
 .clock b { font-weight: 900; font-variant-numeric: tabular-nums; }
@@ -87,14 +87,17 @@ button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
 .say { align-self: center; margin-top: 8px; padding: 7px 18px; border-radius: 18px; background: #fff; color: #0f1014; font-size: 16px; font-weight: 800; line-height: 1.4; text-align: center; text-wrap: balance; white-space: pre-line; max-width: min(92%, 520px); }
 .say:empty { display: none; }
 
-/* 赤は、ブレーキのランプだけの色。目盛りは黄色と灰色で、言葉はしるしの下に */
-.gauge { position: absolute; left: 16px; right: 16px; top: calc(var(--cut) - 52px); height: 12px; border-radius: 6px; background: linear-gradient(90deg, #56607c 25%, var(--hi) 25% 75%, #56607c 75%); border: 2px solid #0f1014; box-sizing: content-box; margin: 0 -2px; }
-.gauge i { position: absolute; top: -9px; width: 10px; height: 26px; margin-left: -8px; border-radius: 7px; background: #fff; border: 3px solid #0f1014; box-sizing: content-box; }
-.gauge p { position: absolute; left: 0; right: 0; top: 19px; display: flex; font-size: 13px; line-height: 1; font-weight: 800; text-align: center; }
-.gauge p span { width: 25%; opacity: 0.75; }
-.gauge p span:nth-child(2) { width: 50%; }
-.gauge[data-at='0'] span:nth-child(1), .gauge[data-at='1'] span:nth-child(2), .gauge[data-at='2'] span:nth-child(3) { opacity: 1; font-size: 15px; font-weight: 900; }
-.burn { position: absolute; left: 50%; top: calc(var(--cut) - 56px); transform: translateX(-50%); min-height: 44px; display: flex; align-items: center; padding: 2px 18px 3px; border-radius: 14px; background: #fff; color: #0f1014; font-size: 15px; font-weight: 800; white-space: nowrap; }
+/* 赤は、ブレーキのランプだけの色。目盛りは黄色と灰色で、言葉はその中に。間の長さは、針の上に m で */
+.gauge { --tall: 30px; position: absolute; left: 14px; right: 14px; top: calc(var(--cut) - var(--tall) - 8px); height: var(--tall); border-radius: 9px; background: linear-gradient(90deg, #56607c 25%, var(--hi) 25% 75%, #56607c 75%); box-shadow: 0 0 0 2px #0f1014; }
+.gauge p { display: flex; height: 100%; align-items: center; font-size: 16px; line-height: 1; font-weight: 900; text-align: center; white-space: nowrap; word-break: normal; }
+.gauge p span { width: 25%; opacity: 0.7; }
+.gauge p span:nth-child(2) { width: 50%; color: #0f1014; opacity: 0.6; }
+.gauge[data-at='0'] span:nth-child(1), .gauge[data-at='1'] span:nth-child(2), .gauge[data-at='2'] span:nth-child(3) { opacity: 1; font-size: 19px; }
+/* --n は 0〜100。ふきだしは、はしでも目盛りからはみ出さない */
+.gauge i { position: absolute; left: calc(var(--n, 50) * 1%); bottom: 100%; font-style: normal; }
+.gauge i::before { content: ''; position: absolute; left: -9px; bottom: -5px; border: solid transparent; border-width: 12px 9px 0; border-top-color: #fff; }
+.gauge i b { position: absolute; bottom: 6px; left: 0; min-width: 54px; padding: 0 9px; border-radius: 9px; background: #fff; color: #0f1014; font-size: 21px; line-height: 28px; font-weight: 900; text-align: center; font-variant-numeric: tabular-nums; transform: translateX(calc(var(--n, 50) * -1%)); }
+.burn { position: absolute; left: 50%; top: calc(var(--cut) - 58px); transform: translateX(-50%); min-height: 44px; display: flex; align-items: center; padding: 2px 18px 3px; border-radius: 14px; background: #fff; color: #0f1014; font-size: 15px; font-weight: 800; white-space: nowrap; }
 .burn b { margin-left: 8px; font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; }
 
 /* 足もと: となりの人の言葉と、ひとつのペダル */
@@ -122,7 +125,11 @@ button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
 .board h2 { color: #ffb52e; font-size: clamp(29px, 8.6vmin, 56px); line-height: 1.25; font-weight: 900; -webkit-mask: radial-gradient(circle at 50% 50%, #000 52%, rgba(0, 0, 0, 0.5) 62%) 0 0 / 3px 3px; mask: radial-gradient(circle at 50% 50%, #000 52%, rgba(0, 0, 0, 0.5) 62%) 0 0 / 3px 3px; }
 #end .story { font-size: 17px; line-height: 1.45; font-weight: 800; text-align: center; text-wrap: balance; white-space: pre-line; }
 #end .film { flex: 1 1 auto; min-height: 0; max-height: 640px; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: #171a26; }
-#filmSay { flex: none; min-height: 42px; padding: 8px 12px; background: #fff; color: #0f1014; font-size: 17px; line-height: 1.5; font-weight: 900; text-align: center; }
+.tell { flex: none; min-height: 46px; padding: 5px 10px; display: flex; align-items: center; gap: 8px; background: #fff; color: #0f1014; }
+#filmSay { flex: 1; min-width: 0; font-size: 17px; line-height: 1.3; font-weight: 900; text-align: center; text-wrap: balance; }
+.left { flex: none; font-size: 13px; line-height: 1.15; font-weight: 800; text-align: center; }
+.left:has(b:empty) { display: none; }
+.left b { display: block; min-width: 44px; font-size: 19px; font-weight: 900; font-variant-numeric: tabular-nums; }
 #filmView { flex: 1; min-height: 0; width: 100%; display: block; }
 .tabs { flex: none; display: flex; gap: 6px; padding: 6px; }
 .tabs:empty { display: none; }
@@ -143,7 +150,7 @@ button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
 .row .btn.main { background: var(--hi); color: #0f1014; }
 
 @media (max-width: 379px) {
-  .clock { padding: 5px 14px; }
+  .clock { padding: 5px 11px; gap: 6px; }
 }
 /* 横長: 左に道、右に列の全部 */
 @media (min-aspect-ratio: 1/1) {
@@ -152,7 +159,7 @@ button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
   .bar { max-width: 50%; }
   .ringing .bar { max-width: none; }
   .deck, .gauge, .burn { right: 50%; }
-  .gauge { top: auto; bottom: calc(var(--deck) + 34px); right: calc(50% + 16px); }
+  .gauge { top: auto; bottom: calc(var(--deck) + 6px); right: calc(50% + 14px); }
   .burn { left: 25%; right: auto; top: auto; bottom: calc(var(--deck) + 6px); }
   .ringing .deck { right: 0; }
   .ringing .say { align-self: auto; }
@@ -168,11 +175,11 @@ button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
   .pedal span { font-size: 24px; padding: 16px 24px 17px; border-radius: 20px; }
   .say { font-size: 22px; padding: 10px 24px; border-radius: 24px; max-width: min(92%, 680px); }
   .ringing .say { font-size: 26px; }
-  .gauge { height: 16px; border-radius: 10px; top: calc(var(--cut) - 62px); }
-  .gauge i { height: 30px; }
-  .gauge p { top: 25px; font-size: 16px; }
-  .gauge[data-at='0'] span:nth-child(1), .gauge[data-at='1'] span:nth-child(2), .gauge[data-at='2'] span:nth-child(3) { font-size: 19px; }
-  .burn { top: calc(var(--cut) - 68px); min-height: 56px; font-size: 19px; }
+  .gauge { --tall: 40px; border-radius: 12px; }
+  .gauge p { font-size: 20px; }
+  .gauge i b { font-size: 28px; line-height: 38px; min-width: 74px; }
+  .gauge[data-at='0'] span:nth-child(1), .gauge[data-at='1'] span:nth-child(2), .gauge[data-at='2'] span:nth-child(3) { font-size: 25px; }
+  .burn { top: calc(var(--cut) - 76px); min-height: 56px; font-size: 19px; }
   .burn b { font-size: 31px; }
   .clock { min-height: 64px; border-radius: 32px; padding: 6px 28px; }
   .clock span, .clock i { font-size: 16px; }
@@ -185,7 +192,10 @@ button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
   #end { gap: 16px; }
   #end .story { font-size: 24px; }
   #end .film { max-height: 760px; }
-  #filmSay { font-size: 24px; min-height: 56px; }
+  .tell { min-height: 62px; padding-inline: 18px; }
+  #filmSay { font-size: 24px; }
+  .left { font-size: 16px; }
+  .left b { font-size: 26px; }
   .tabs button { font-size: 18px; min-height: 52px; }
 }
 @media (min-width: 700px) and (min-height: 700px) and (min-aspect-ratio: 1/1) {
@@ -206,6 +216,11 @@ button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
   .pedal.on span { margin-top: 4px; }
   .say { font-size: 14px; margin-top: 4px; padding: 5px 12px; }
   .ringing .deck { left: auto; right: 8px; width: 250px; padding: 0 0 8px; }
+  .gauge { --tall: 22px; }
+  .gauge p { font-size: 13px; }
+  .gauge[data-at='0'] span:nth-child(1), .gauge[data-at='1'] span:nth-child(2), .gauge[data-at='2'] span:nth-child(3) { font-size: 15px; }
+  .gauge i b { font-size: 16px; line-height: 21px; min-width: 44px; bottom: 5px; }
+  .gauge i::before { border-width: 9px 7px 0; left: -7px; bottom: -3px; }
   .burn b { font-size: 19px; }
   .burn { font-size: 13px; padding: 1px 12px; min-height: 30px; }
   #demo { height: 92px; margin-top: 6px; }
@@ -224,7 +239,10 @@ button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
   .board { padding: 4px 8px 6px; }
   .board h2 { font-size: 24px; }
   .board p { font-size: 13px; }
-  #filmSay { font-size: 14px; min-height: 0; padding: 4px 10px; }
+  .tell { min-height: 36px; padding: 2px 10px; }
+  #filmSay { font-size: 14px; }
+  .left { display: flex; align-items: baseline; gap: 6px; }
+  .left b { font-size: 16px; }
 }
 
 /* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */

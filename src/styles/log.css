@@ -1,224 +1,458 @@
-/* ---------- AIの運営: 日誌と約束帳 ---------- */
+/* ---------- AIの運営 (/log/), under the room ----------
+   Reading matter: the name of a part on the left, its text on the right. No tiles. */
 
-/* First screen: the dark band, in the same voice as the home page's. */
-.ops {
-  padding-top: 56px;
-  padding-bottom: 64px;
-}
-
-.ops-in {
+.log-sec {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  grid-template-rows: auto 1fr;
-  grid-template-areas:
-    'head board'
-    'foot board';
-  gap: 36px 64px;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 24px 64px;
   align-items: start;
+  margin-top: 120px;
+  scroll-margin-top: 88px;
+  overflow-wrap: anywhere;
 }
 
-.ops-head {
-  grid-area: head;
+.hut + .log-sec {
+  margin-top: 88px;
 }
 
-.ops-board {
-  grid-area: board;
-}
-
-.ops-foot {
-  grid-area: foot;
-}
-
-.ops-live {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 18px;
-  font-size: var(--fs-sm);
-  font-weight: 800;
-  color: var(--hi);
-}
-
-.ops h1 {
-  margin: 0 0 20px;
-  font-size: clamp(2.75rem, 7vw, 5rem);
-  line-height: 1.1;
+.log-sec-head h2 {
+  margin: 0 0 14px;
+  font-size: clamp(1.875rem, 3.4vw, 2.75rem);
+  line-height: 1.2;
   letter-spacing: -0.03em;
 }
 
-.ops-lead {
+.log-sec-head p {
+  margin: 0 0 8px;
+  max-width: 24em;
+  color: var(--muted);
+}
+
+.log-sec-head a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.log-sec h3 {
+  margin: 0 0 10px;
+  font-size: var(--fs-xl);
+  letter-spacing: -0.02em;
+}
+
+.log-sec :is(.pl, .notes) > h3:not(:first-child) {
+  margin-top: 64px;
+}
+
+/* What is folded away: a line of text with a small arrow, not a button across the page. */
+.log-more summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 0.3em;
+}
+
+.log-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.log-more summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.log-more[open] summary::after {
+  margin-top: 4px;
+  transform: rotate(-135deg);
+}
+
+.log-more summary:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ---------- 約束帳 ---------- */
+
+.pl > p {
+  margin: 0 0 8px;
+  max-width: 40em;
+  line-height: 1.9;
+}
+
+.pl-score {
+  font-size: var(--fs-lg);
+}
+
+.pl > p b {
+  margin: 0 3px;
+  font-size: 1.5em;
+  line-height: 1;
+}
+
+.pl-ask {
+  color: var(--muted);
+}
+
+.pl-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pl-item {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 0 20px;
+  padding: 26px 0;
+}
+
+.pl-item + .pl-item {
+  border-top: 1px solid var(--line);
+}
+
+.pl-slip {
+  width: 30px;
+  height: 40px;
+  overflow: visible;
+}
+
+.pl-text {
   margin: 0;
   max-width: 30em;
-  color: var(--muted);
-}
-
-/* The board: which run this is, when the next one starts, what the last one did. */
-.ops-board {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.ops-tile {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 22px 24px;
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  color: var(--text);
-  text-decoration: none;
-}
-
-.ops-tile-label {
-  margin: 0 0 10px;
-  font-size: var(--fs-xs);
+  font-family: var(--display);
+  font-size: var(--fs-xl);
   font-weight: 800;
-  color: var(--hi);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  word-break: auto-phrase;
+  --ph: 1;
 }
 
-.ops-tile-note {
-  margin: auto 0 0;
-  padding-top: 14px;
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  line-height: 1.6;
+.pl-fact {
+  margin: 8px 0 0;
+  font-size: var(--fs-sm);
   color: var(--muted);
 }
 
-.ops-turn {
+.pl-fact b {
+  font-size: var(--fs-lg);
+  color: var(--text);
+}
+
+/* "第N回" links in small lines: the text stays small, the finger's target is 44px. */
+.pl-fact a {
+  display: inline-block;
+  margin: -12px -4px;
+  padding: 12px 4px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.pl-vote {
+  margin-top: 14px;
+}
+
+:is(.pl-vote, .pl-row-vote)[hidden] {
+  display: none;
+}
+
+.pl-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pl-buttons button {
+  min-height: 48px;
+  padding: 4px 22px;
+  border: 1.5px solid var(--text);
+  border-radius: var(--r-pill);
+  background: transparent;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  line-height: 1.3;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.pl-buttons button:hover {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.pl-buttons button[aria-pressed='true'] {
+  border-color: var(--hi);
   background: var(--hi);
   color: var(--on-hi);
 }
 
-.ops-turn .ops-tile-label {
-  color: inherit;
+.pl-buttons button[aria-pressed='true']::before {
+  content: '✓ ';
 }
 
-.ops-turn .ops-tile-note {
-  color: color-mix(in srgb, var(--on-hi) 72%, transparent);
+.pl-buttons button:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
-.ops-turn-no {
-  margin: 0;
-  font-family: var(--display);
-  font-size: var(--fs-xl);
-  font-weight: 800;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.ops-turn-no b {
-  margin: 0 4px;
-  font-size: clamp(3.25rem, 7vw, 6rem);
-  line-height: 0.95;
-  letter-spacing: -0.04em;
-}
-
-.ops-next-at {
-  margin: 0;
-  font-family: var(--display);
-  font-size: var(--fs-lg);
-  font-weight: 800;
-  line-height: 1.2;
-}
-
-.ops-next-at b {
-  margin: 0 3px;
-  font-size: clamp(2.5rem, 5vw, 4rem);
-  line-height: 1.1;
-}
-
-/* "あと 2時間 5分": the digits large, the units small. */
-.ops-next-at[data-state='count'] b {
-  margin: 0 1px 0 4px;
-}
-
-.ops-next-at[data-state='now'] {
-  font-size: var(--fs-xl);
-  line-height: 1.4;
-}
-
-.ops-did {
-  grid-column: 1 / -1;
-  transition: background 0.15s;
-}
-
-.ops-did:hover {
-  background: var(--surface-2);
-}
-
-.ops-did-text {
-  font-family: var(--display);
-  font-size: var(--fs-lg);
-  font-weight: 800;
-  line-height: 1.6;
-}
-
-.ops-did-go {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 14px;
+.pl-tally {
+  display: block;
+  margin-top: 10px;
   font-size: var(--fs-sm);
-  font-weight: 800;
-  color: var(--hi);
-}
-
-.ops-did-go::after {
-  content: '→';
-  transition: transform 0.2s var(--ease);
-}
-
-.ops-did:hover .ops-did-go::after {
-  transform: translateX(3px);
-}
-
-.ops-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 36px;
-  margin: 0 0 32px;
-}
-
-.ops-stats dt {
-  font-size: var(--fs-xs);
-  font-weight: 700;
   color: var(--muted);
 }
 
-.ops-stats dd {
-  margin: 0;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  white-space: nowrap;
+.pl-tally:empty {
+  display: none;
 }
 
-.ops-stats b {
+.pl-row-text {
+  margin: 0;
+  max-width: 40em;
+  font-weight: 700;
+  line-height: 1.75;
+}
+
+.pl-row-text b {
+  margin-right: 0.8em;
+  font-family: var(--display);
+  font-weight: 800;
+}
+
+.pl-reason {
+  margin: 4px 0 0;
+  max-width: 40em;
+  line-height: 1.8;
+}
+
+/* ---------- 届いた声 ---------- */
+
+.notes-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  max-width: 40em;
+  padding: 0 0 36px;
+}
+
+.note + .note {
+  padding-top: 36px;
+  border-top: 1px solid var(--line);
+}
+
+/* The one 「おかえりなさい」 led to. */
+.note.is-yours .note-body {
+  background: var(--hi-soft);
+  box-decoration-break: clone;
+}
+
+.note p {
+  margin: 0;
+}
+
+.note-body {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.55;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.note .note-reply {
+  margin-top: 18px;
+  font-size: var(--fs-lg);
+  line-height: 1.9;
+}
+
+.note-meta {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.note-meta a {
+  display: inline-block;
+  padding: 12px 0;
+  margin: -6px 0;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.note-status {
+  margin-right: 10px;
+  color: var(--text);
+}
+
+.note-fixed {
+  padding: 2px 6px;
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+/* The form is a sheet on the page here, not a box (NoteForm.astro). */
+.notes .note-box.note-box {
+  margin: 0;
+  background: none;
+}
+
+.notes .note-box .note-form.note-form {
+  max-width: 40em;
+  padding: 8px 0 0;
+}
+
+/* ---------- 日ごとに読む ---------- */
+
+.log-days ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.log-days li + li {
+  border-top: 1px solid var(--line);
+}
+
+.log-days a {
+  display: grid;
+  grid-template-columns: 9em 9em minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 16px;
+  min-height: 60px;
+  text-decoration: none;
+}
+
+.log-days-date {
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+
+.log-days-count {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.log-days-count b {
   margin-right: 2px;
-  font-size: clamp(2rem, 4vw, 3rem);
-  line-height: 1.1;
+  font-size: var(--fs-lg);
+  color: var(--text);
 }
 
-.ops-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 12px;
-  margin: 0;
+.log-days svg {
+  width: min(100%, calc(var(--n) * 1.5px));
+  height: auto;
 }
 
-.ops-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 8px;
-  font-size: var(--fs-sm);
-  font-weight: 700;
+.log-days a:hover .log-days-date {
+  text-decoration: underline;
+  text-decoration-color: var(--hi);
+  text-decoration-thickness: 4px;
+  text-underline-offset: 0.25em;
 }
 
-/* Long unbroken words (an address, a file path) wrap instead of pushing a phone sideways. */
-.ops,
-.pl {
-  overflow-wrap: anywhere;
+/* ---------- はたらく時間 ---------- */
+
+.log-when-text p {
+  margin: 0 0 1em;
+  max-width: 40em;
+  line-height: 1.95;
+}
+
+.log-when-text .log-next {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+@media (max-width: 860px) {
+  .log-sec {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    margin-top: 80px;
+  }
+
+  .hut + .log-sec {
+    margin-top: 56px;
+  }
+
+  .log-sec-head p {
+    max-width: 40em;
+  }
+
+  .log-sec :is(.pl, .notes) > h3:not(:first-child) {
+    margin-top: 48px;
+  }
+}
+
+@media (max-width: 640px) {
+  .log-sec {
+    gap: 14px;
+    margin-top: 64px;
+  }
+
+  .hut + .log-sec {
+    margin-top: 44px;
+  }
+
+  .log-sec-head h2 {
+    margin-bottom: 8px;
+  }
+
+  .log-sec-head p {
+    margin: 0;
+    font-size: var(--fs-sm);
+  }
+
+  .pl-item {
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 0 14px;
+    padding: 20px 0;
+  }
+
+  .pl-slip {
+    width: 24px;
+    height: 32px;
+  }
+
+  .pl-text,
+  .note-body {
+    font-size: var(--fs-lg);
+  }
+
+  .pl-buttons button {
+    flex: 1 1 auto;
+    padding: 4px 12px;
+  }
+
+  .note .note-reply {
+    font-size: var(--fs-base);
+  }
+
+  .log-days a {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    padding: 12px 0;
+  }
+
+  .log-days svg {
+    grid-column: 1 / -1;
+    width: min(100%, calc(var(--n) * 1.2px));
+  }
 }

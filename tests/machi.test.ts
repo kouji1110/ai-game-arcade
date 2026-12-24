@@ -72,6 +72,39 @@ describe('町の地図', () => {
   });
 });
 
+describe('the first view of the map', () => {
+  const file = (f: string) => readFileSync(f, 'utf8');
+
+  it('has the right light before anything is painted: the same clock, sent as text', () => {
+    // The page writes this function into itself, so it may lean on nothing outside of it.
+    const sent = new Function(`return (${timeOfDay})`)() as typeof timeOfDay;
+    for (let h = 0; h < 24; h++) expect(sent(h)).toBe(timeOfDay(h));
+  });
+
+  it('paints the hills of the pass in the light that lies over the map below them', () => {
+    const light = file('src/styles/machi-light.css');
+    const pass = file('src/components/MachiPass.astro');
+    for (const time of ['morning', 'evening', 'night']) {
+      const wash = new RegExp(`data-time='${time}'\\] \\.machi-dusk \\{\\s*fill: (#[0-9a-f]{6})`).exec(light)?.[1];
+      expect(wash, time).toBeTruthy();
+      expect(pass, time).toContain(`${time}: '${wash}'`);
+    }
+    // The far hills of the map's own first row, which the sky stands on.
+    expect(drawDistrict('touge', false).base).toContain('#769877');
+    expect(pass).toContain("near: '#769877'");
+  });
+
+  it('starts with the town: no row of rooms, no search field and no sentence before the map', () => {
+    const page = file('src/pages/machi/index.astro');
+    expect(page).toContain('roomsRow={false}');
+    expect(page.indexOf('<MachiPass')).toBeLessThan(page.indexOf('data-map'));
+    expect(page).not.toContain('page-head');
+    // On a phone nothing on it may keep a finger, and the ground is drawn in the page, not fetched.
+    const css = ['machi', 'machi-pass', 'machi-hud'].map((f) => file(`src/styles/${f}.css`)).join('');
+    expect(css).not.toMatch(/touch-action|overflow(-y)?: (auto|scroll)/);
+  });
+});
+
 describe('カメの部長', () => {
   it('sleeps at home at night and moves every hour of the day', () => {
     expect(tortoiseAt(jst('2026-12-23T03:00'))).toEqual({ ref: 'game:engawa-ohajiki', mood: 'asleep', until: 7 });
@@ -94,7 +127,8 @@ describe('カメの部長', () => {
   });
 
   it('never lets the page give away the answer of うそさがし', () => {
-    expect(readFileSync('src/pages/machi/index.astro', 'utf8')).not.toContain('大江');
+    for (const f of ['src/pages/machi/index.astro', 'src/components/MachiPass.astro', 'src/components/MachiHud.astro', 'src/scripts/machi/town.ts', 'src/scripts/machi/hud.ts'])
+      expect(readFileSync(f, 'utf8'), f).not.toContain('大江');
   });
 });
 

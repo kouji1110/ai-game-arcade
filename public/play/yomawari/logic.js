@@ -245,6 +245,8 @@ function reach(w, s, h) {
     if (!h.lit) {
       h.lit = true;
       h.awake = 3;
+      s.root.lit = (s.root.lit ?? 0) + 1;
+      w.final = h.i;
       w.put++;
       w.events.push({ k: 'lit', h });
     }

@@ -59,13 +59,7 @@ const days = [0, 1, 2].flatMap((n) => {
 
 <script>
   import { onPage } from '../lib/page-life';
-  import { jstDayKey } from '../lib/artworks';
+  import { todayCard } from '../scripts/today-life';
 
-  onPage('today-life', () => {
-    const cards = [...document.querySelectorAll<HTMLElement>('[data-tl-set] [data-tl]')];
-    const today = jstDayKey(new Date());
-    // A page older than its three days keeps showing the last one.
-    const card = cards.find((c) => c.dataset.tl === today) ?? cards.at(-1);
-    for (const c of cards) c.hidden = c !== card;
-  });
+  onPage('today-life', todayCard);
 </script>

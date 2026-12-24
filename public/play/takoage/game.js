@@ -1,7 +1,8 @@
+import { firstOf, said } from './diary.js';
 import { ALIVE, nameOf } from './alive.js';
 import { ink, press, strokeOf } from './brush.js';
-import { PAPER, RED, SANS, along, arrows, bands, canvasOf, crow, dart, dog, finger, ground, kite, line, person, seal, sky, wind, word } from './draw.js';
-import { BEAT, BOX, DAYS, DT, INK, WORKS, alike, dayOf, frame as fitIn, handAt, letter, oddities, place, readOut, rng, shape, stepLetter, windAt } from './logic.js';
+import { FUDE, PAPER, RED, along, arrows, bands, brush, canvasOf, crow, dart, dog, finger, ground, kite, line, person, seal, sheetOf, sky, wind, word } from './draw.js';
+import { BEAT, BOX, DAYS, DT, INK, WORKS, alike, dayOf, frame as fitIn, handAt, letter, oddities, onLine, place, readOut, rng, shape, slip, stepLetter, windAt } from './logic.js';
 import { STRINGS, hush, pluck, sfx, sound, weather } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -83,6 +84,10 @@ let cue = 0;
 let heard = ''; // 下の人の声
 let tumble = 0;
 let rest = 0; // 書き終わった凧が、地面へもどっていく
+let close = 0; // お手本の線に、どのくらいのっているか。下の人の手が、これであがる
+let miss = null; // いちばんはなれた所（点が低いときだけ、見せる）
+/** 書いた字を読む時間。直す所があるときは、見えるように長く。 */
+const reading = () => (miss ? 2.5 : 1.65);
 const keys = new Set();
 
 const part = () => D.work.parts[n];
@@ -113,7 +118,10 @@ function open(i, seed = Math.floor(Math.random() * 1e6) + 1) {
   drops = [];
   crows = [];
   ended = null;
-  quake = cheer = gust = tumble = 0;
+  quake = cheer = gust = tumble = close = 0;
+  miss = null;
+  eye = null;
+  app.classList.remove('over');
   hand = null;
   calmA = 0;
   bandNow = null;
@@ -136,7 +144,7 @@ function begin() {
   sampleInk();
   spell();
   setPhase((!save.met && n === 0) || KIDS ? 'model' : 'trace');
-  if (phase === 'model') say(KIDS ? 'ゆびで、うえと したに うごかしてね' : '上と下は指で。横は風が決める');
+  if (phase === 'model') say(KIDS ? 'ゆびで、うえと したに うごかしてね' : '');
   else say('');
   cueSound = 0;
 }
@@ -156,11 +164,13 @@ function layout() {
   app.classList.toggle('side', side);
   const left = side ? clamp(vw * 0.27, 216, 300) : 0;
   app.style.setProperty('--left', `${left}px`);
-  const foot = clamp(vh * 0.17, 54, 130);
+  const foot = KIDS ? clamp(vh * 0.2, 54, 150) : clamp(vh * 0.17, 54, 130); // 小さい子の画面では、大きいボタンが人の足もとに入る
   const top = side ? 12 : KIDS ? 18 : 150;
   const s = Math.min((vw - left - 18) / (BOX + 14), (vh - top - foot) / (BOX + 8));
   const free = vh - top - foot - BOX * s;
   V = { side, px, w: cv.width, h: cv.height, s: s * px, ox: (left + (vw - left - BOX * s) / 2) * px, oy: (top + Math.max(0, free * 0.55)) * px, left: left * px, land: (vh - foot) * px, vw, vh };
+  V.man = 1.18 * px * clamp(Math.min(vh / 700, vw / 340), 0.78, 1.6); // 下の人の大きさ
+  V.zoom = px * clamp(Math.min(vw, vh) / 430, 0.86, 1.7); // 空に書くことばの大きさ
   V.hi = Math.ceil(V.oy / V.s / 10) * 10; // 空のはしまで、同じ風
   V.lo = Math.ceil((V.land - V.oy) / V.s / 10) * 10 - BOX;
   V.sp = (V.land - Math.max(V.oy - 24 * V.s, side ? 40 * px : 118 * px)) / 334;
@@ -189,10 +199,12 @@ const box = (x, y) => [X(x), Y(y)];
 /** 絵の点 → 画面 */
 let F = { k: 1, dx: 0, dy: 0 }; // はみ出した絵を、枠に収める
 const pic = (x, y) => [V.px0 + (x * F.k + F.dx) * V.sp, V.py0 - (y * F.k + F.dy) * V.sp];
-const mini = (x, y) => [V.mini.x + V.mini.w * (0.08 + ((x * F.k + F.dx) / 300) * 0.84), V.mini.y + V.mini.h * (0.93 - ((y * F.k + F.dy) / 330) * 0.86)];
+const mini = (x, y) => [V.mini.x + V.mini.w * (0.08 + ((x * F.k + F.dx) / 300) * 0.84), V.mini.y + V.mini.h * (0.91 - ((y * F.k + F.dy) / 330) * 0.76)];
 const fat = (k) => Math.pow(k, 0.55);
 addEventListener('resize', () => {
-  if (app.dataset.screen === 'play') layout();
+  if (app.dataset.screen !== 'play') return;
+  layout();
+  if (ended) step();
 });
 /** 朱の、お手本。 */
 function sampleInk() {
@@ -243,7 +255,9 @@ function advance() {
   // 琴の糸
   const j0 = Math.floor((y / BOX) * STRINGS);
   const j1 = Math.floor((L.k.y / BOX) * STRINGS);
-  if (j0 !== j1) pluck(clamp(Math.max(j0, j1), 0, STRINGS - 1), 0.13 + Math.min(0.12, Math.abs(L.k.vy) / 1100));
+  close = onLine(L);
+  // 線の上にいるほど、よく鳴る
+  if (j0 !== j1) pluck(clamp(Math.max(j0, j1), 0, STRINGS - 1), (0.13 + Math.min(0.12, Math.abs(L.k.vy) / 1100)) * (KIDS ? 1 : 0.4 + close * 0.7));
   if (L.done) land();
 }
 /** お手本の、書いた長さの割合 u にあたる所。 */
@@ -264,6 +278,7 @@ function land() {
   const c = part().c;
   const good = got?.c === c;
   marks.push({ score, read: got?.c ?? null });
+  miss = !KIDS && score < 85 ? slip(L.path, L.tehon) : null;
   paths.push(L.path.map((q) => [q[0], q[1]]));
   strokes.push(thin(dots));
   F = fitIn(D.work, strokes);
@@ -311,7 +326,7 @@ function cues() {
     const q = a.cues[cue++];
     const [x, y] = pic(q.x ?? 150, q.y ?? 0);
     if (q.k === 'say') {
-      pop(V.px0 + 150 * V.sp, Math.max(V.py0 - 352 * V.sp, (V.side ? 24 : KIDS ? 40 : 160) * V.px), q.text, q.big ? 30 : 24, q.big ? 1.9 : 0.75);
+      pop(V.px0 + 150 * V.sp, Math.max(V.py0 - 352 * V.sp, (V.side ? 34 : KIDS ? 40 : 60) * V.px + (V.side || KIDS ? 0 : 22 * V.zoom)), q.text, q.big ? 30 : 24, q.big ? 1.9 : 0.75);
       ({ 'は…': sfx.sniff, 'はっ…': sfx.sniff, めえ: sfx.mee, 'あけまして、めえでとう': sfx.mee, ざぶん: sfx.splash, 'がおー！': sfx.roar, '…にゃ': sfx.nya })[q.text]?.();
       if (q.big) cheer = 1;
     } else if (q.k === 'blow') {
@@ -384,6 +399,7 @@ addEventListener('keyup', (e) => {
 });
 
 /* ---- 1コマ ---- */
+let arms = 0;
 let prev = 0;
 function frame(now) {
   requestAnimationFrame(frame);
@@ -419,12 +435,14 @@ function tick(dt, quiet = false) {
     gust = Math.max(0, gust - dt * 0.9);
     if (tumble) tumble = Math.max(0, tumble - dt * 0.42);
   }
+  arms += ((phase === 'fly' && pt > 0.5 ? close : 0) - arms) * Math.min(1, dt * 5);
   rest = phase === 'gather' || phase === 'alive' ? Math.min(1, rest + dt * 1.3) : 0;
   const blow = ['model', 'trace', 'ready', 'fly', 'read'].includes(phase) ? 1 : 0;
   calmA += (blow - calmA) * Math.min(1, dt * 4);
   if (L && !calm.matches) for (let i = 0; i < go.length; i++) go[i] += windAt(L.part.w, BOX + V.hi - (i + 0.5) * 10) * force * dt;
   const v = L && phase === 'fly' ? Math.abs(windAt(L.part.w, L.k.y)) / 86 : 0.25;
   weather(clamp(v * force + gust), phase === 'fly' ? clamp(L.path[L.path.length - 1][2] / 150) : 0);
+  if (eye) eye.u = calm.matches ? 1 : Math.min(1, eye.u + dt * 1.6);
   if (!quiet) paint();
 }
 function stage() {
@@ -438,12 +456,13 @@ function stage() {
     trace(ease(pt / 0.75));
     if (pt > 0.75) toReady();
   } else if (phase === 'read') {
-    if (pt > 1.2 && cueSound < 1) {
+    if (pt > reading() - 0.45 && cueSound < 1) {
       cueSound = 1;
       sfx.kami();
     }
-    if (pt > 1.65) {
+    if (pt > reading()) {
       n++;
+      miss = null;
       if (n >= D.work.parts.length) gather();
       else begin();
     }
@@ -461,7 +480,6 @@ function stage() {
 function toReady() {
   setPhase('ready');
   if (KIDS) say('さわって、うえと したに');
-  else if (n === 0 && !day(D.i).tries && D.i === 0) say('さわると飛びだす。指を上と下に動かす');
   else if (n === 1 && !day(D.i).tries && D.i === 0) say('白い風は右へ、青い風は左へ');
   else if (D.fade && n === 0) say('お手本は、飛びだすと消える');
 }
@@ -471,17 +489,20 @@ function paint() {
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.globalAlpha = 1;
   c.drawImage(V.back, 0, 0);
+  if (eye && ended) return after(c);
   const jolt = calm.matches ? 0 : (quake * 5 + (phase === 'alive' ? ALIVE[D.work.id].shake(pt) * 5 : 0)) * V.px;
   c.setTransform(1, 0, 0, 1, Math.sin(clock * 83) * jolt, Math.cos(clock * 71) * jolt * 0.7);
   if (L && bandNow) wind(c, V, L.part.w, bandNow, go, calmA, clock);
   c.drawImage(V.field, 0, 0);
   const flying = ['model', 'trace', 'ready', 'fly', 'read'].includes(phase);
   // お手本
-  if (flying && phase !== 'read') {
-    c.globalAlpha = phase === 'fly' && D.fade ? 0.6 * clamp(1 - pt * 0.8) : 0.6;
+  if (flying && (phase !== 'read' || miss)) {
+    // 直す所があるときは、読んでもらうあいだ、朱のお手本を下に出しておく
+    c.globalAlpha = phase === 'fly' && D.fade ? 0.6 * clamp(1 - pt * 0.8) : phase === 'read' ? 0.6 * clamp((reading() - 0.4 - pt) * 5) : 0.6;
     c.drawImage(red.cv, 0, 0);
     c.globalAlpha = 1;
-    if (phase !== 'fly') way(c);
+    if (phase === 'read') c.globalAlpha = 1;
+    else if (phase !== 'fly') way(c);
     else if (!D.fade) {
       c.globalAlpha = 0.55;
       way(c);
@@ -494,7 +515,7 @@ function paint() {
       ink(layer.c, dots, box, V.s, { from: inked, seed: n + 1 });
       inked = dots.length;
     }
-    const u = phase === 'read' ? ease((pt - 1.2) / 0.45) : 0;
+    const u = phase === 'read' ? ease((pt - reading() + 0.45) / 0.45) : 0;
     if (u > 0) moving(c, n, (x, y) => box(x, y), mini, u, V.s, (V.mini.w / 300) * 0.84 * 1.25);
     else c.drawImage(layer.cv, 0, 0);
   }
@@ -507,14 +528,20 @@ function paint() {
     const w = Math.sin(clock * 3.4);
     const [x, y] = box(bird.x, bird.y);
     const right = x > V.w - 90 * V.px ? -1 : 1;
-    const hx = x + right * 52 * V.px;
-    const hy = y + 34 * V.px - w * 9 * V.px;
-    arrows(c, hx, hy + 14 * V.px, 1.05 * V.px, w > 0.2 ? 1 : 0, w < -0.2 ? 1 : 0);
-    finger(c, hx, hy, 0.95 * V.px);
+    const z = V.zoom;
+    const hx = x + right * 54 * z;
+    const hy = y + 36 * z - w * 9 * z;
+    arrows(c, hx, hy + 14 * z, 1.05 * z, w > 0.2 ? 1 : 0, w < -0.2 ? 1 : 0);
+    finger(c, hx, hy, 0.95 * z);
+    if (!KIDS && !n && D.i === 0 && !day(0).tries) hint(c, hx + 100 * z, y + 58 * z, 'さわると、とぶ', clamp(pt * 3));
     drift(c, 1);
   }
   if (phase === 'fly' && (D.i < 2 || KIDS)) drift(c, 0.9);
-  if (phase === 'read') verdict(c);
+  if (phase === 'read') {
+    if (miss) correct(c);
+    verdict(c);
+  }
+  hints(c);
   for (const q of drops) {
     if (q.t < 0) continue;
     c.globalAlpha = clamp((1 - q.t / q.life) * 2.2);
@@ -528,10 +555,21 @@ function paint() {
     if (q.t < 0) continue;
     const u = q.t / q.life;
     const grow = q.t < 0.1 ? 0.5 + q.t * 7 : q.t < 0.2 ? 1.2 - (q.t - 0.1) * 2 : 1;
-    const size = q.size * V.px * grow * (V.vw > 700 && !V.side ? 1.2 : 1);
+    const size = q.size * V.zoom * 1.12 * grow;
     const half = (q.text.length * size) / 2 + 6 * V.px;
     word(c, clamp(q.x, V.left + half, V.w - half), q.y - u * 6 * V.px, q.text, size, q.color, PAPER, u > 0.8 ? (1 - u) * 5 : 1, q.tilt * 0.6);
   }
+}
+/** 終わりの空: 生きている絵と人を、紙の上へ寄せる。 */
+function after(c) {
+  const u = ease(eye.u);
+  const y = mix(V.land, eye.y, u);
+  const k = mix(1, eye.k, u);
+  c.drawImage(eye.snow, 0, y - eye.y);
+  c.setTransform(k, 0, 0, k, (V.w / 2) * (1 - k), y - V.land * k);
+  picAlive(c);
+  people(c);
+  c.setTransform(1, 0, 0, 1, 0, 0);
 }
 /** i 番めの字を、場所 a から b へ動かしながらかく。 */
 function moving(c, i, a, b, u, ka, kb) {
@@ -550,12 +588,7 @@ function paperOf(c) {
   const u = phase === 'gather' ? clamp(1 - pt * 3) : 1;
   if (u <= 0) return;
   c.globalAlpha = u;
-  c.fillStyle = PAPER;
-  c.beginPath();
-  c.roundRect(m.x, m.y, m.w, m.h, 7 * V.px);
-  c.fill();
-  c.fillStyle = RED;
-  c.fillRect(m.x, m.y + 6 * V.px, m.w, 3 * V.px);
+  sheetOf(c, m.x, m.y, m.w, m.h, 2.5 * V.px);
   c.globalAlpha = 1;
   if (phase === 'gather') return;
   const upto = phase === 'read' ? n : strokes.length;
@@ -621,10 +654,10 @@ function picAlive(c) {
 /** 下の人の声と、点。1組にして、人の頭の上に出す。 */
 function verdict(c) {
   const { score } = marks[n];
-  const out = clamp((1.62 - pt) * 6);
+  const out = clamp((reading() - 0.03 - pt) * 6);
   const u = clamp((pt - 0.12) / 0.16);
   if (u <= 0 || out <= 0) return;
-  const z = V.px * clamp(V.vh / 640, 0.82, 1.25);
+  const z = V.zoom * 0.95;
   const x = V.left + (V.w - V.left) * 0.2;
   const y = V.land - 50 * z;
   c.globalAlpha = out;
@@ -637,6 +670,49 @@ function verdict(c) {
   if (score >= 62) seal(c, rx, y, r, score >= 85 ? 8 : 0, v);
   if (!KIDS && v > 0.2) word(c, rx, y + z, score >= 62 ? `${score}` : `${score}点`, 25 * z, RED, PAPER, out);
   c.globalAlpha = 1;
+}
+/** 先生の朱: いちばんはなれた所に丸をつけて、お手本の線まで引く。 */
+function correct(c) {
+  const u = clamp((pt - 0.5) / 0.35);
+  const out = clamp((reading() - 0.5 - pt) * 5);
+  if (u <= 0 || out <= 0) return;
+  const z = V.zoom;
+  const inside = (v) => clamp(v, V.left + 26 * z, V.w - 26 * z);
+  const [x, y] = [inside(X(miss.x)), Y(miss.y)];
+  const [tx, ty] = box(miss.tx, miss.ty);
+  const half = (miss.say.length * 25 * z) / 2 + 9 * z;
+  c.globalAlpha = out;
+  c.strokeStyle = RED;
+  c.lineCap = 'round';
+  c.lineWidth = 3.6 * z;
+  c.beginPath();
+  c.arc(x, y, 19 * z, -1.9, -1.9 + 6.5 * u);
+  c.stroke();
+  const d = Math.hypot(tx - x, ty - y) || 1;
+  if (u >= 1 && d > 24 * z) {
+    c.beginPath();
+    c.moveTo(x + ((tx - x) / d) * 19 * z, y + ((ty - y) / d) * 19 * z);
+    c.lineTo(tx, ty);
+    c.stroke();
+  }
+  c.globalAlpha = 1;
+  const size = 25 * z;
+  // お手本と反対の側へ。空のはしでは、内がわへ
+  const over = ty >= y ? y - 44 * z : y + 44 * z;
+  const at = over < V.oy - 20 * z || over < 40 * z ? y + 44 * z : over > V.land - 90 * z ? y - 44 * z : over;
+  word(c, clamp(x, V.left + half, V.w - half), at, miss.say, size, RED, PAPER, out * clamp((pt - 0.75) * 6));
+}
+/** 空に書く、ひとこと。はしでは、画面の中へ。 */
+function hint(c, x, y, text, a) {
+  const size = 24 * V.zoom;
+  const half = (text.length * size) / 2 + 10 * V.zoom;
+  word(c, clamp(x, V.left + half, V.w - half), y, text, size, undefined, PAPER, a);
+}
+/** はじめての日の1字めだけ: 指のことと、風のこと。 */
+function hints(c) {
+  if (KIDS || n || D.i !== 0 || day(0).tries) return;
+  if (phase === 'model') hint(c, V.w, Y(238), '指は、上と下だけ', clamp(pt * 3));
+  else if (phase === 'fly') hint(c, X(150), V.oy + 24 * V.zoom, '横は、風まかせ', clamp((pt - 0.5) * 4) * clamp((3.4 - pt) * 3));
 }
 /** 書きはじめの点と、書く向き。 */
 function way(c) {
@@ -669,12 +745,12 @@ function drift(c, a) {
   if (Math.abs(u) < 14 || a <= 0) return;
   const dir = u > 0 ? 1 : -1;
   const [x, y] = box(bird.x, bird.y);
-  const len = (26 + Math.abs(u) * 0.5) * V.px;
-  const at = x + dir * (V.s * 24 + len + Math.sin(clock * 7) * 4 * V.px);
+  const len = (26 + Math.abs(u) * 0.5) * V.zoom;
+  const at = x + dir * (V.s * 24 + len + Math.sin(clock * 7) * 4 * V.zoom);
   const h = y - V.s * 26;
   c.globalAlpha = a;
-  dart(c, at + dir * 2.4 * V.px, h, len + 5 * V.px, dir, 7.4 * V.px, u > 0 ? '#ffffff' : PAPER);
-  dart(c, at, h, len, dir, 5 * V.px, INKY);
+  dart(c, at + dir * 2.4 * V.zoom, h, len + 5 * V.zoom, dir, 7.4 * V.zoom, u > 0 ? '#ffffff' : PAPER);
+  dart(c, at, h, len, dir, 5 * V.zoom, INKY);
   c.globalAlpha = 1;
 }
 const INKY = '#1c1a1c';
@@ -685,19 +761,19 @@ function guide(c) {
   const p = L.tehon[Math.round(u * (L.tehon.length - 1))];
   const h = handAt(part().h, u * span * force, BEAT);
   const [x, y] = box(p[0], p[1]);
-  const fx = Math.min(V.w - 26 * V.px, X(BOX) - 8 * V.px);
+  const fx = Math.min(V.w - 26 * V.zoom, X(BOX) - 8 * V.zoom);
   const fy = Y(h);
   c.strokeStyle = 'rgba(28,26,28,0.55)';
-  c.lineWidth = 2 * V.px;
-  c.setLineDash([3 * V.px, 6 * V.px]);
+  c.lineWidth = 2 * V.zoom;
+  c.setLineDash([3 * V.zoom, 6 * V.zoom]);
   c.beginPath();
-  c.moveTo(x + 20 * V.px, y - 14 * V.px);
-  c.lineTo(fx - 10 * V.px, fy + 8 * V.px);
+  c.moveTo(x + 20 * V.zoom, y - 14 * V.zoom);
+  c.lineTo(fx - 10 * V.zoom, fy + 8 * V.zoom);
   c.stroke();
   c.setLineDash([]);
   const go1 = h - handAt(part().h, Math.max(0, u * span * force - 0.2), BEAT);
-  arrows(c, fx, fy + 16 * V.px, 1.2 * V.px, go1 > 2 ? 1 : 0, go1 < -2 ? 1 : 0);
-  finger(c, fx, fy, 1.15 * V.px);
+  arrows(c, fx, fy + 16 * V.zoom, 1.2 * V.zoom, go1 > 2 ? 1 : 0, go1 < -2 ? 1 : 0);
+  finger(c, fx, fy, 1.15 * V.zoom);
 }
 const CROWD = [
   { x: 0.1, look: { coat: '#2b6f9e', skirt: true, stick: true, hair: '#8795a1' }, s: 1 },
@@ -705,14 +781,16 @@ const CROWD = [
   { x: 0.33, look: { coat: '#1f3f5c' }, s: 1.08 },
 ];
 function people(c) {
-  const z = 1.18 * V.px * clamp(V.vh / 700, 0.78, 1.15);
+  const z = V.man;
   const y = V.land + 25 * z;
   const wide = V.w - V.left;
   V.crowd = V.left + wide * 0.22;
   const kid = V.left + wide * 0.72;
   const hop = (i) => (cheer > 0.4 ? Math.abs(Math.sin(clock * 11 + i * 1.3)) * 9 * cheer : 0);
   for (const [i, q] of CROWD.entries()) {
-    const up = cheer > 0.4 ? 2.5 + Math.sin(clock * 14 + i) * 0.3 : 0.35;
+    // 線にのっているあいだ、手があがっていく。はなれると、さがる
+    const lift = phase === 'fly' && !KIDS ? mix(0.35, 2.4 - i * 0.18, arms) + arms * Math.sin(clock * 9 + i) * 0.12 : 0.35;
+    const up = cheer > 0.4 ? 2.5 + Math.sin(clock * 14 + i) * 0.3 : lift;
     const lost = tumble > 0.3 ? 1 : 0;
     person(c, V.left + wide * q.x, y + (i % 2) * 5 * z, z * q.s, q.look, { arms: [up, i === 0 ? 0.5 : up], hop: hop(i), lean: lost * 0.24 });
   }
@@ -797,14 +875,15 @@ function tip() {
   const h = mean('h');
   const w = mean('w');
   if (Math.max(Math.abs(h), Math.abs(w)) < 0.1) return '';
-  if (Math.abs(h) > Math.abs(w)) return h > 0 ? '上下に動かしすぎ。曲がる所の、少し前で返す' : '上下が小さめ。もう少し大きく動かす';
+  if (Math.abs(h) > Math.abs(w)) return h > 0 ? '上下に動かしすぎ。曲がる所の、少し前で返す' : '上下が小さめ。もっと大きく動かす';
   return w > 0 ? '横にのびすぎ。強い風の高さに、長くいない' : '横が足りない。風にのる時間を、もう少し長く';
 }
 function finish() {
   if (KIDS) {
     ended = { kids: true };
+    toDiary(said(D.work.id), (c, w, h) => picture(c, w, h, D.work, strokes, { x: 0.46, crowd: true }));
     $('sheet').hidden = false;
-    $('card').className = 'kids';
+    $('card').className = $('sheet').className = 'kids';
     $('card').innerHTML = `<button class="btn main" data-do="next">つぎの え<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.500 6l6 6-6 6" /></svg></button>`;
     return;
   }
@@ -817,22 +896,46 @@ function finish() {
   keep();
   const name = nameOf(D.work.id, oddities(D.work, paths), score);
   const heard = marks.map((m, i) => (m.read === D.work.parts[i].c ? shown(i) : (m.read ?? '？'))).join('');
-  ended = { score, better, best: q.best, name, heard, tip: tip() };
+  // 花丸の日は、ほめるだけ
+  ended = { score, better, best: q.best, name, heard, tip: score < 85 ? tip() : '' };
   $('live').textContent = `${name}。${score}点`;
   result();
   send();
 }
+/** 終わり: 空の絵はそのまま。下の雪の上に、名前と点を書いた凧の紙を置く。 */
 function result() {
   const { score, better, best, name, heard, tip: help } = ended;
   const next = D.i + 1 < DAYS;
   const right = heard === D.work.word;
-  sheet(`<canvas id="shot" width="720" height="600" aria-hidden="true"></canvas>
-    <div class="text"><p class="day">${D.name}の空</p><h2 id="cardTitle">${name}</h2>
-    <p class="pts"><b>${score}</b>点<span>${better ? 'いままでで、いちばん' : `いちばんは ${best}点`}</span></p>
-    <p class="why">${right ? `下の人は、ちゃんと<em>${heard}</em>と読んだ` : `下の人には<em>${heard}</em>と読めた`}</p>
-    ${help ? `<p class="why">${help}</p>` : ''}
-    <div class="row">${next ? `<button class="btn main" data-do="next">${dayOf(D.i + 1).name}へ</button>` : ''}<button class="btn ${next ? '' : 'main'}" data-do="again">もう一度</button></div></div>`, 'result');
-  picture($('shot').getContext('2d'), 720, 600, D.work, strokes);
+  sheet(`<div class="fuda"><canvas id="mark" width="240" height="240" role="img" aria-label="${score}点"></canvas>
+    <div class="text"><h2 id="cardTitle"${name.split('、').some((q) => q.length > 8) ? ' class="long"' : ''}>${name}</h2>
+    <p>${right ? `下の人は、ちゃんと<i>「${heard}」と</i>読んだ` : `下の人には<i>「${heard}」と</i>読めた`}</p>
+    <p class="why${better ? ' good' : ''}">${better ? 'いままでで、いちばん' : help || (best > score ? `いちばんは ${best}点` : '')}</p></div></div>
+    <div class="row">${next ? `<button class="btn main" data-do="next">${dayOf(D.i + 1).name}へ</button>` : ''}<button class="btn ${next ? '' : 'main'}" data-do="again">もう一度</button></div>`, 'result');
+  app.classList.add('over');
+  stamp($('mark').getContext('2d'), 120, 120, 92, score);
+  step();
+}
+/** 先生の朱の丸と、点。 */
+function stamp(c, x, y, r, score) {
+  c.lineWidth = 1;
+  if (score >= 62) seal(c, x, y, r, score >= 85 ? 8 : 0, 1);
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  // 丸のつかない点には「点」をつける。数字だけだと、何の数か分からない
+  c.font = `400 ${r * (score < 62 ? 0.82 : score > 99 ? 0.8 : 0.98)}px ${FUDE}`;
+  brush(c, score < 62 ? `${score}点` : String(score), x, y - r * 0.02, r, RED);
+}
+let eye = null; // 終わりの、空の寄せかた { k, y, snow }
+/** 終わったら、絵を紙の上の空にぜんぶ収める。 */
+function step() {
+  eye = null;
+  if (!ended || KIDS || V.side) return;
+  const y = V.vh - $('card').offsetHeight - 20 - (38 * V.man) / V.px;
+  const high = (V.land - (V.py0 - 336 * V.sp)) / V.px;
+  const snow = canvasOf(V.w, V.h);
+  ground(snow.getContext('2d'), V.w, V.h, y * V.px, Math.max(1, Math.min(1.5, V.vw / 700)) * V.px);
+  eye = { k: Math.min(1, (y - 60) / high), y: y * V.px, snow, u: 0 };
 }
 /** 送る絵: 空の絵と、右に縦書きの札。 */
 function photo() {
@@ -842,26 +945,42 @@ function photo() {
   c.fillStyle = PAPER;
   c.fillRect(1010, 0, 270, 800);
   c.fillStyle = RED;
-  c.fillRect(1010, 0, 270, 26);
-  c.fillRect(1010, 774, 270, 26);
+  c.fillRect(1010, 0, 270, 44);
+  c.fillRect(1010, 776, 270, 24);
+  c.fillStyle = INKY;
+  c.fillRect(1004, 0, 8, 800);
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   const col = (text, x, size, color, y0 = 74) => {
-    c.fillStyle = color;
     [...text].forEach((ch, i) => {
       const low = '、。'.includes(ch);
-      c.font = `900 ${size}px ${SANS}`;
-      c.fillText(ch, x + (low ? size * 0.5 : 0), y0 + size * 0.5 + i * size * 1.1 - (low ? size * 0.5 : 0));
+      c.font = `400 ${size}px ${FUDE}`;
+      brush(c, ch, x + (low ? size * 0.5 : 0), y0 + size * 0.5 + i * size * 1.04 - (low ? size * 0.5 : 0), size, color);
     });
   };
   const word0 = D.work.word;
-  col(word0, 1196, Math.min(96, 660 / word0.length / 1.1), '#1c1a1c');
+  col(word0, 1194, Math.min(128, 690 / word0.length / 1.04), INKY, 66);
   const name = ended.name;
-  col(name, 1086, Math.min(46, 580 / name.length / 1.1), '#1c1a1c');
-  c.font = `900 40px ${SANS}`;
-  c.fillStyle = RED;
-  c.fillText(`${ended.score}点`, 1086, 728);
+  col(name, 1076, Math.min(50, 520 / name.length / 1.04), INKY, 72);
+  stamp(c, 1084, 690, 52, ended.score);
   return cv2.toDataURL('image/jpeg', 0.86);
+}
+/** こどもの えにっき（/kodomo/）へ: この1回の絵と、1文。 */
+function toDiary(kids, paint) {
+  if (parent === window) return;
+  let image;
+  try {
+    const q = canvasOf(960, 720);
+    paint(q.getContext('2d'), 960, 720);
+    image = q.toDataURL('image/jpeg', 0.88);
+  } catch {
+    /* 絵が作れなくても、文は送る */
+  }
+  try {
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: kids, kids, image }, location.origin);
+  } catch {
+    /* サイトの外 */
+  }
 }
 function send() {
   if (parent === window) return;
@@ -882,6 +1001,7 @@ function send() {
 /* ---- 札 ---- */
 function sheet(html, cls = '') {
   $('card').className = cls;
+  $('sheet').className = cls;
   $('card').innerHTML = html;
   $('sheet').hidden = false;
   $('card').querySelector('.main, .btn')?.focus({ preventScroll: true });
@@ -892,7 +1012,7 @@ function help() {
     <p class="note">指を上と下に動かすと、たこも動きます。横には動かせません。<b>白い風は右へ、青い風は左へ</b>。高さをえらんで、風にのせて字を書きます。</p>
     <p class="note">書いた字が、ぜんぶで1つの絵になります。5つ書くと、風が強くなります。</p>
     <p class="note">キーは ↑ と ↓。M で音。</p>
-    <button class="btn" data-do="ok">とじる</button>`);
+    <button class="btn" data-do="ok">とじる</button>`, 'paper');
   const c = $('how').getContext('2d');
   sky(c, 680, 300, 330);
   const p = WORKS[1].parts[0];
@@ -910,14 +1030,18 @@ function list() {
   const rows = Array.from({ length: m }, (_, i) => {
     const q = day(i);
     const d = dayOf(i);
-    return `<li><button data-day="${i}" class="${q.best >= 85 ? 'full' : ''}" ${isOpen(i) ? '' : 'disabled'}><canvas data-art="${i}" width="200" height="180" aria-hidden="true"></canvas><b>${d.name}</b><span>${q.tries ? `${q.best}点` : isOpen(i) ? 'まだ' : 'このつぎ'}</span></button></li>`;
+    return `<li><button data-day="${i}" aria-label="${d.name}${q.tries ? `、${q.best}点` : ''}" ${isOpen(i) ? '' : 'disabled'}><canvas data-art="${i}" width="200" height="180" aria-hidden="true"></canvas><b>${d.name}</b>${q.tries ? '' : `<span class="${isOpen(i) ? 'can' : ''}">${isOpen(i) ? '書く' : 'まだ'}</span>`}</button></li>`;
   });
   sheet(`<h2 id="cardTitle">日をえらぶ</h2><ul class="list">${rows.join('')}</ul>${before ? `<p class="note">前の「凧あげ」（高く上げるゲーム）の記録: ${before.toLocaleString('ja-JP')}点</p>` : ''}<button class="btn" data-do="ok">とじる</button>`, 'long');
+  // つぎに書く日が見える所まで
+  const ul = $('card').querySelector('.list');
+  ul.scrollTop = (ul.querySelector('.can')?.closest('li').offsetTop ?? 0) - ul.clientHeight * 0.6;
   for (const q of $('card').querySelectorAll('[data-art]')) {
     const i = Number(q.dataset.art);
     const c = q.getContext('2d');
     try {
       picture(c, 200, 180, dayOf(i).work, unpack(day(i).art ?? []), { full: false, person: false });
+      if (day(i).tries) stamp(c, 158, 140, 30, day(i).best);
     } catch {
       sky(c, 200, 180, 170);
     }
@@ -985,8 +1109,11 @@ document.addEventListener('visibilitychange', () => {
 
 if (KIDS) {
   app.classList.add('kids');
-  open(0);
+  // /kodomo/?at=… で、ほかの日をためすとき
+  const at = Date.parse(`${new URLSearchParams(location.search).get('at')}:00+09:00`);
+  open(firstOf(Number.isNaN(at) ? Date.now() : at, WORKS.length));
 } else refresh();
+document.fonts?.load('400 20px Fude', '凧あ').catch(() => {}); // キャンバスの字のために、先に読む
 requestAnimationFrame(frame);
 
 // 調べるとき用（画面の検査から使う）

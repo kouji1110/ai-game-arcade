@@ -77,8 +77,8 @@
       </div>
     </div>
     <script src="poster.js"></script>
-    <script>
-      'use strict';
+    <script type="module">
+      import { AGAIN, FOR, KINDS, LABEL, LESSON, createCall, lastWord } from './logic.js';
 
       // ---------------------------------------------------------------
       // 相づち長電話 — the landlady phones late at night and talks.
@@ -208,161 +208,6 @@
         },
       };
 
-      // ---- Script ----
-      // A line ending in "、" runs straight on (no reply wanted).
-      // Otherwise "|u" = うん (plain talk, 〜よね, questions), "|h" = へえ！ (surprise, boasts),
-      // "|a" = あらまあ (trouble, bad luck).
-      const OPENING = [
-        'もしもし、トミですけどね、夜おそくにごめんなさいね。|u',
-        'ちょっと聞いてほしいことがあって、',
-        'うちの裏の柿の木、ことしは百個もなったのよ！|h',
-        'でも、ほとんどカラスに食べられちゃって。|a',
-        'まあ、毎年そうなんだけどね。|u',
-      ];
-      // はじめての電話だけ: トミさんが、話しながら1つずつ教える。返事があるまで待ってくれる（点も機嫌も動かない）。
-      // show = このとき出てくるボタン（1つずつ増える）、tip = 黄色い札。
-      const LESSON = [
-        { text: 'もしもし、トミです。聞こえる？', kind: 'u', show: 1, tip: '「うん」と返す' },
-        { text: '夜おそくに、ごめんなさいね、', kind: null, tip: '「、」は、まだ続く' },
-        { text: 'ちょっと、聞いてほしいことがあるの。', kind: 'u', tip: '「。」で止まったら、返す' },
-        { text: 'うちの柿の木、ことしは百個もなったのよ！', kind: 'h', show: 2, tip: 'おどろく話は「へえ！」' },
-        { text: 'でも、ほとんどカラスに食べられちゃって。', kind: 'a', show: 3, tip: '困った話は「あらまあ」' },
-        { text: 'わたし、せっかちなの。返事は早めにね。', kind: 'u', tip: '線がなくなる前に、返す', timed: true },
-      ];
-      const TOPICS = [
-        [
-          'それでね、きのう二階の窓を開けたら、',
-          '屋根の上に、うちのタマがいたのよ！|h',
-          'あの子、ふだんは縁側から動かないでしょ。|u',
-          'おりられなくなって、ひと晩じゅう鳴いてたの。|a',
-          'で、けさ見たら、',
-          '自分でちゃんとおりてきてたのよ！|h',
-          '猫って、そういうものよね。|u',
-        ],
-        [
-          'そうそう、孫のピアノの発表会に行ってきたの、',
-          'あの子、いちばん最後に弾いたのよ！|h',
-          'ところが途中で、楽譜が床に落ちちゃって。|a',
-          '会場がしーんとなってね、',
-          'そしたら楽譜なしで、最後まで弾いたの！|h',
-          'うちの家系は、本番に強いのよね。|u',
-        ],
-        [
-          'それと駅前のスーパーね、',
-          '火曜日は卵が安いでしょ。|u',
-          'けさ、開店前に並んだら、',
-          'わたしが一番乗りだったのよ！|h',
-          'なのに、お財布を家に忘れてて。|a',
-          '取りに帰ったら、もう売り切れ。|a',
-          '早起きは三文の得って、うそよね。|u',
-        ],
-        [
-          'このごろ膝が痛くてね、',
-          '階段をおりるのが、ひと苦労なの。|a',
-          'お医者さんに行ったら、',
-          '年のせいですねって、それだけ。|a',
-          'そんなの、言われなくても分かるわよね。|u',
-          'でもその先生、わたしより十も上なのよ！|h',
-        ],
-        [
-          '町内会の旅行、ことしは温泉でしょ。|u',
-          'バスの席を決めるくじでね、',
-          '会長さんのとなりを引いちゃったの。|a',
-          'あの人、ずっと演歌を歌うのよ。|a',
-          'ところが帰りのバスで、',
-          '会長さん、声がぴたっと出なくなったの！|h',
-          '行きで歌いすぎたのね。|u',
-        ],
-        [
-          'ほら、月曜の夜のドラマ、見てる？|u',
-          'あれの犯人、ずっと奥さんだと思ってたのよ、',
-          'そしたら、まさかの飼い犬だったの！|h',
-          '犬にどうやってできるのって思うでしょ。|u',
-          'それなのに最終回、録画しそこねちゃって。|a',
-          'だから、どうやったのか分からないまま。|a',
-        ],
-        [
-          '年末の宝くじ、ことしも買ったの、',
-          '十枚買ったらね、',
-          'なんと、一万円が当たったのよ！|h',
-          'お祝いに、帰りにおすしを食べたの。|u',
-          'そしたら、ちょうど一万円だったのよ。|a',
-          'まあ、おいしかったからいいのよね。|u',
-        ],
-        [
-          'おとなりの田中さん、車を買いかえたのよ、',
-          'まっ赤なスポーツカー！|h',
-          'でも、おうちの車庫が狭くてね、',
-          '入れるたびに、こすってるの。|a',
-          'ああいうのは、買う前に測るものよね。|u',
-        ],
-        [
-          'そうそう、台所の電球が切れちゃって。|a',
-          'いすに乗って替えようとしたら、',
-          'いすがぐらっとしてね、',
-          'あぶなく落ちるところだったの。|a',
-          'でも見て、ちゃんとついたのよ！|h',
-          'あら、電話じゃ見えないわね。|u',
-        ],
-        [
-          'わたし、俳句の教室に通ってるでしょ。|u',
-          'こないだ出した句がね、',
-          '先生に、いちばんいいって言われたの！|h',
-          'ところが名前を書きまちがえられて、',
-          'トミが、トミーになってたのよ。|a',
-          '外国の人みたいよね。|u',
-        ],
-        [
-          'きょう、知らない人から手紙が来たのよ、',
-          '開けてみたら、',
-          '五十年前の同級生だったの！|h',
-          'でも、名前を見ても思い出せなくて。|a',
-          'ところが手紙の最後に、',
-          '「給食のプリン、まだ返してもらってません」って！|h',
-          'それで、すっかり思い出したわよ。|u',
-        ],
-        [
-          'このあいだ、駅で道を聞かれたの、',
-          '若い男の人でね、',
-          'ていねいに教えてあげたのよ。|u',
-          'そしたら、その人が行きたかったのは、',
-          'わたしの家だったの！|h',
-          '甥っ子だったのよ、十年ぶりで分からなかったの。|u',
-        ],
-      ];
-      const CLOSING = 'あら、もうこんな時間。長々とごめんなさいね。おやすみなさい。';
-      const ANGRY = 'もういいわ。おやすみ。';
-      const TOPICS_PER_CALL = 6;
-
-      const KINDS = ['u', 'h', 'a'];
-      const LABEL = { u: 'うん', h: 'へえ！', a: 'あらまあ' };
-      const FOR = { u: 'ふつうの話', h: 'おどろく話', a: '困った話' };
-      const KEY_HINT = { u: '←', h: '↓', a: '→' };
-      const WRONG = {
-        'u>h': 'そんなに驚くこと？',
-        'u>a': 'べつに困ってないわよ。',
-        'h>u': 'もうちょっと驚いてよ。',
-        'h>a': 'なんで残念がるのよ。',
-        'a>u': '「うん」じゃないのよ。',
-        'a>h': 'へえって、ひとごとねえ。',
-      };
-      const SILENT = ['もしもし？ 聞いてる？', 'ちょっと、寝てるの？', 'あら、聞こえてる？'];
-      const CUTIN = ['ちょっと、最後まで聞いて。', 'まだ話の途中よ。', 'せっかちねえ。'];
-
-      function parseLine(raw) {
-        const bar = raw.lastIndexOf('|');
-        if (bar < 0) return { text: raw, kind: null };
-        return { text: raw.slice(0, bar), kind: raw.slice(bar + 1) };
-      }
-      function shuffle(list) {
-        const a = list.slice();
-        for (let i = a.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [a[i], a[j]] = [a[j], a[i]];
-        }
-        return a;
-      }
-
       // はじめの画面（絵と題名は HTML）と「遊び方」
       const poster = posterScreen({
         slug: SLUG,
@@ -382,6 +227,9 @@
       resize();
       let pressedKind = null;
       let pressedAt = 0;
+      const KEY_HINT = { u: '←', h: '↓', a: '→' };
+      /** 「困った話は「あらまあ」」など、教えるときと同じ札。 */
+      const TIP = { u: 'ふつうの話は「うん」', h: LESSON[3].tip, a: LESSON[4].tip };
 
       window.addEventListener('keydown', (e) => {
         // タイトルのボタンの上では、Space・Enter はそのボタンを押す
@@ -432,33 +280,14 @@
       let state = 'title'; // title | ring | talk | over
       let stateTime = 0;
       let now = 0;
-      let script = []; // [{ text, kind, topic }]
-      let lineIndex = 0;
-      let phase = 'typing'; // typing | breath | window | after | closing
-      let phaseTime = 0;
-      let shown = 0; // characters typed so far
-      let transcript = []; // [{ text, who: 'her' | 'me' | 'aside', kind }]
-      let mood = 60;
-      let score = 0;
-      let combo = 0;
-      let maxCombo = 0;
-      let goodCount = 0;
-      let replies = 0;
-      let callTime = 0;
-      let lastCutIn = -9;
-      let cutIns = 0;
-      let flash = null; // { text, t }
-      let ended = null; // 'happy' | 'angry'
+      let call = null; // logic.js の電話
       let newBest = false;
       let tutorialLeft = 0;
-      let first = false; // はじめての電話
-      let onStage = 3; // 出ているボタンの数
-      let lessonEnd = -9; // 教えおわった時刻
       let warned = false; // 機嫌が下がったときの1行を出したか
       let warnAt = -9;
 
       const live = document.getElementById('live');
-      const lesson = () => (state === 'talk' && phase !== 'closing' && script[lineIndex] && script[lineIndex].lesson ? script[lineIndex] : null);
+      const WARN = 'ここが0になると、切られる';
 
       function startIfReady() {
         if (state === 'over' && stateTime > 1) startCall();
@@ -470,303 +299,90 @@
 
       function startCall() {
         audio();
-        first = poster.first();
-        const topics = shuffle(TOPICS).slice(0, TOPICS_PER_CALL);
-        script = first ? LESSON.map((l) => ({ ...l, topic: 0, lesson: true, no: 0, asked: 0 })) : OPENING.map((raw) => ({ ...parseLine(raw), topic: 0 }));
-        topics.forEach((topic, i) => topic.forEach((raw) => script.push({ ...parseLine(raw), topic: i + 1 })));
-        lineIndex = 0;
-        transcript = [];
-        mood = 60;
-        score = 0;
-        combo = 0;
-        maxCombo = 0;
-        goodCount = 0;
-        replies = 0;
-        callTime = 0;
-        cutIns = 0;
-        flash = null;
-        ended = null;
+        const first = poster.first();
+        call = createCall({ first, on: hear });
+        for (const b of buttons) b.at = -9;
         newBest = false;
         tutorialLeft = first ? 0 : 3;
-        onStage = first ? 1 : 3;
         warned = !first;
-        lessonEnd = first ? 1e9 : -9;
-        for (const b of buttons) b.at = -9;
+        now = 0;
         state = 'ring';
         stateTime = 0;
         sfx.ring();
       }
-
-      // Pace by topic: faster talk, shorter pauses as the night goes on.
-      function pace() {
-        const line = script[lineIndex];
-        if (line && line.lesson) return { cps: 9, window: 4, breath: 2 };
-        const d = line ? line.topic : TOPICS_PER_CALL;
-        return {
-          cps: 9 + d * 1.6,
-          window: Math.max(0.95, 1.75 - d * 0.16),
-          breath: Math.max(0.28, 0.5 - d * 0.04),
-        };
-      }
-
-      function beginLine() {
-        phase = 'typing';
-        phaseTime = 0;
-        shown = 0;
-        transcript.push({ text: '', full: script[lineIndex].text, who: 'her', kind: null });
-        trimTranscript();
-      }
-      function trimTranscript() {
-        if (transcript.length > 9) transcript.splice(0, transcript.length - 9);
-      }
-      function nextLine() {
-        const taught = script[lineIndex].lesson;
-        lineIndex++;
-        if (taught && !script[lineIndex].lesson) {
-          lessonEnd = now;
+      let babbleAcc = 0;
+      /** 電話からの合図: 音と、読み上げる文。 */
+      function hear(name, value) {
+        if (name === 'babble') {
+          babbleAcc += value;
+          if (babbleAcc >= 2) {
+            babbleAcc = 0;
+            sfx.babble();
+          }
+        } else if (name === 'good') sfx.good();
+        else if (name === 'ok') sfx.ok();
+        else if (name === 'ask') sfx.babble();
+        else if (name === 'bad') sfx.bad();
+        else if (name === 'worse' && !warned) {
+          warned = true;
+          warnAt = call.now;
+          live.textContent = WARN;
+        } else if (name === 'taught') {
+          if (value.show) {
+            buttons[value.show - 1].at = call.now;
+            sfx.pop();
+          }
+          live.textContent = value.text + ' ' + value.tip;
+        } else if (name === 'learned') {
           live.textContent = '';
           poster.learned();
+        } else if (name === 'end') {
+          sfx.hangup();
+          finish();
         }
-        if (lineIndex >= script.length) {
-          phase = 'closing';
-          phaseTime = 0;
-          shown = 0;
-          transcript.push({ text: '', full: CLOSING, who: 'her', kind: null, closing: true });
-          trimTranscript();
-          return;
-        }
-        beginLine();
-      }
-      function aside(text) {
-        transcript.push({ text, who: 'aside' });
-        trimTranscript();
-      }
-      function changeMood(delta) {
-        mood = Math.max(0, Math.min(100, mood + delta));
-        if (delta < 0 && !warned) {
-          warned = true;
-          warnAt = now;
-          live.textContent = WARN;
-        }
-      }
-      const WARN = 'ここが0になると、切られる';
-
-      function cutIn(kind) {
-        if (now - lastCutIn < 0.6) return false;
-        lastCutIn = now;
-        sfx.bad();
-        transcript.push({ text: LABEL[kind], who: 'me', kind, bad: true });
-        aside(CUTIN[Math.floor(Math.random() * CUTIN.length)]);
-        return true;
-      }
-
-      /** はじめての電話の返事。ちがっても、点も機嫌も動かない。2回ちがったら、話を先へ進める。 */
-      function answer(line, kind) {
-        if (phase !== 'window') {
-          // 「もしもし」の途中の「うん」は、とがめない
-          if (lineIndex > 0) cutIn(kind);
-          return;
-        }
-        transcript.push({ text: LABEL[kind], who: 'me', kind });
-        if (kind === line.kind) {
-          sfx.good();
-          if (line.timed && phaseTime / pace().window < 0.5) flash = { text: 'ばっちり', t: now };
-        } else {
-          sfx.bad();
-          aside(WRONG[line.kind + '>' + kind]);
-          line.no++;
-          if (line.no < 2) {
-            phaseTime = 0;
-            return;
-          }
-        }
-        phase = 'after';
-        phaseTime = 0;
       }
 
       function reply(kind) {
-        if (KINDS.indexOf(kind) >= onStage) return;
+        if (KINDS.indexOf(kind) >= call.onStage) return;
         pressedKind = kind;
         pressedAt = now;
-        if (phase === 'closing' || phase === 'after') return;
-        const line = script[lineIndex];
-        if (line.lesson) return answer(line, kind);
-        if (phase === 'typing' || phase === 'breath') {
-          // Cutting in while she is still talking.
-          if (!cutIn(kind)) return;
-          cutIns++;
-          combo = 0;
-          changeMood(-7);
-          flash = { text: '口をはさんだ', t: now };
-          return checkHangUp();
-        }
-        // phase === 'window'
-        replies++;
-        const t = phaseTime / pace().window;
-        transcript.push({ text: LABEL[kind], who: 'me', kind, bad: kind !== line.kind });
-        if (kind === line.kind) {
-          const perfect = t < 0.5;
-          combo++;
-          maxCombo = Math.max(maxCombo, combo);
-          const bonus = Math.min(combo, 20) * 5;
-          if (perfect) {
-            goodCount++;
-            score += 100 + bonus;
-            changeMood(6);
-            sfx.good();
-            flash = { text: combo >= 3 ? 'ばっちり ×' + combo : 'ばっちり', t: now };
-          } else {
-            score += 50 + Math.floor(bonus / 2);
-            changeMood(3);
-            sfx.ok();
-            flash = { text: 'すこし遅い', t: now };
-          }
-        } else {
-          combo = 0;
-          changeMood(-12);
-          sfx.bad();
-          aside(WRONG[line.kind + '>' + kind]);
-          flash = { text: 'ちがう相づち', t: now };
-        }
-        if (tutorialLeft > 0) tutorialLeft--;
-        phase = 'after';
-        phaseTime = 0;
-        checkHangUp();
-      }
-
-      function checkHangUp() {
-        if (mood > 0 || ended) return;
-        ended = 'angry';
-        transcript.push({ text: ANGRY, full: ANGRY, who: 'her' });
-        trimTranscript();
-        sfx.hangup();
-        finish();
+        const before = call.replies;
+        call.reply(kind);
+        if (call.replies > before && tutorialLeft > 0) tutorialLeft--;
       }
 
       function finish() {
         state = 'over';
         stateTime = 0;
-        if (ended === 'happy') score += mood * 10;
-        if (score > best) {
-          best = score;
+        if (call.score > best) {
+          best = call.score;
           newBest = true;
           save('best', best);
           publishRecord('さいこう ' + best + '点');
         }
-        const minutes = Math.floor(callTime / 60);
-        const seconds = Math.floor(callTime % 60);
         const text =
-          '相づち長電話 ' + score + '点' +
-          '（' + (ended === 'happy' ? 'おやすみまで聞いた' : 'とちゅうで切られた') + '・通話 ' + minutes + '分' + String(seconds).padStart(2, '0') + '秒・ばっちり ' + goodCount + '回）\n' +
-          '評価：' + rankOf();
+          '相づち長電話 ' + call.score + '点' +
+          '（' + (call.ended === 'happy' ? 'おやすみまで聞いた' : 'とちゅうで切られた') + '・通話 ' + clock(call.now).replace(':', '分') + '秒・ばっちり ' + call.good + '回）\n' +
+          lastWord(call);
         try {
           if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
         } catch (e) {
           /* not embedded on the site */
         }
       }
+      const clock = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 
-      function rankOf() {
-        if (ended !== 'happy') return cutIns >= 3 ? 'せっかちな人' : replies < 8 ? '電話は苦手な人' : 'もう少しの人';
-        const rate = replies ? goodCount / replies : 0;
-        if (rate > 0.85 && mood >= 90) return 'トミさんの心の友';
-        if (rate > 0.6) return '聞き上手';
-        if (rate > 0.35) return 'ふつうの住人';
-        return 'なんとか最後まで';
-      }
-
-      // ---- Update ----
-      let babbleAcc = 0;
-      /** 話が止まったとき。はじめての電話では、ここで新しいボタンと札が出る。 */
-      function pause() {
-        const line = script[lineIndex];
-        phase = line.kind ? 'window' : 'breath';
-        phaseTime = 0;
-        if (!line.lesson) return;
-        if (line.show) {
-          onStage = line.show;
-          buttons[onStage - 1].at = now;
-          sfx.pop();
-        }
-        live.textContent = line.text + ' ' + line.tip;
-      }
-      /** はじめての電話の、返事を待つあいだ。だまっていると、声をかけてくれる。 */
-      function patience(line) {
-        const limit = line.timed ? pace().window : 7;
-        if (phaseTime < limit) return;
-        phaseTime = 0;
-        line.asked++;
-        if (line.asked > 3) {
-          phase = 'after';
-          return;
-        }
-        sfx.babble();
-        aside(SILENT[(line.asked - 1) % SILENT.length]);
-      }
       function update(dt) {
         now += dt;
         stateTime += dt;
-        if (state === 'ring') {
-          if (stateTime > (first ? 1 : 1.4)) {
-            state = 'talk';
-            stateTime = 0;
-            beginLine();
-          }
-          return;
-        }
-        if (state !== 'talk') return;
-        callTime += dt;
-        phaseTime += dt;
-        const p = pace();
-        if (phase === 'typing' || phase === 'closing') {
-          const text = phase === 'closing' ? CLOSING : script[lineIndex].text;
-          const target = Math.min(text.length, Math.floor(phaseTime * p.cps));
-          if (target > shown) {
-            babbleAcc += target - shown;
-            if (babbleAcc >= 2) {
-              babbleAcc = 0;
-              sfx.babble();
-            }
-            shown = target;
-          }
-          // Keep the line being typed at the end of the transcript.
-          const herLine = transcript.filter((l) => l.who === 'her').pop();
-          if (herLine) herLine.text = text.slice(0, shown);
-          if (shown >= text.length) {
-            if (phase === 'closing') {
-              if (phaseTime > text.length / p.cps + 1.2) {
-                ended = 'happy';
-                sfx.hangup();
-                finish();
-              }
-              return;
-            }
-            pause();
-          }
-          return;
-        }
-        if (phase === 'breath') {
-          if (phaseTime >= p.breath) nextLine();
-          return;
-        }
-        if (phase === 'window') {
-          if (script[lineIndex].lesson) return patience(script[lineIndex]);
-          if (phaseTime >= p.window) {
-            replies++;
-            combo = 0;
-            changeMood(-15);
-            sfx.bad();
-            aside(SILENT[Math.floor(Math.random() * SILENT.length)]);
-            flash = { text: 'だまってしまった', t: now };
-            if (tutorialLeft > 0) tutorialLeft--;
-            phase = 'after';
-            phaseTime = 0;
-            checkHangUp();
-          }
-          return;
-        }
-        if (phase === 'after') {
-          if (phaseTime >= 0.45) nextLine();
+        if (state === 'ring' && stateTime > (call.lessonEnd > 0 ? 1 : 1.4)) {
+          state = 'talk';
+          stateTime = 0;
+          now = 0;
+          call.begin();
+        } else if (state === 'talk') {
+          call.step(dt);
+          if (state === 'talk') now = call.now;
         }
       }
 
@@ -788,7 +404,7 @@
         let prev = '';
         for (const { segment: w } of segmenter.segment(text)) {
           const stop = /[、。！？」]$/.test(prev) && !/^[、。！？」]/.test(w);
-          const word = /^[一-鿿ァ-ヶ「]/.test(w) && !/[一-鿿ァ-ヶー「]$/.test(prev) && !/(^|[^ぁ-ん])[おご]$/.test(prev);
+          const word = /^[一-鿿ァ-ヶ「0-9]/.test(w) && !/[0-9]$/.test(prev) && !/[一-鿿ァ-ヶー「]$/.test(prev) && !/(^|[^ぁ-ん])[おご]$/.test(prev);
           if (!out.length || stop || word) out.push(w);
           else out[out.length - 1] += w;
           prev = w;
@@ -883,7 +499,7 @@
       }
       /** トミさんの顔。機嫌で、口と眉が変わる。talk は、話しているときの口の開き（0〜1）。 */
       function drawFace(cx, cy, r, talk = 0) {
-        const m = Math.max(-1, Math.min(1, (mood - 42) / 40));
+        const m = Math.max(-1, Math.min(1, (call.mood - 42) / 40));
         ctx.save();
         ctx.translate(cx, cy);
         ctx.scale(r / 16, r / 16);
@@ -957,19 +573,18 @@
       // ---- Screens ----
       const HEAD = 78;
       function drawHeader() {
-        const m = Math.floor(callTime / 60);
-        const s = Math.floor(callTime % 60);
+        const { mood, lessonEnd } = call;
         ctx.textAlign = 'left';
         ctx.fillStyle = INK;
         ctx.font = font(15, 700);
-        ctx.fillText('トミさんと通話中　' + m + ':' + String(s).padStart(2, '0'), 16, 31);
+        ctx.fillText('トミさんと通話中　' + clock(call.now), 16, 31);
         // 点と機嫌は、教えおわってから
         const on = ease((now - lessonEnd) / 0.5);
         if (now < lessonEnd) return;
         ctx.globalAlpha = on;
         ctx.textAlign = 'right';
         ctx.font = font(20, 900);
-        ctx.fillText(score + '点', W - 54, 32);
+        ctx.fillText(call.score + '点', W - 54, 32);
 
         // mood bar
         const bx = 54;
@@ -987,6 +602,7 @@
         // Returns drawable rows from the transcript, newest at the bottom.
         const rows = [];
         const maxW = W - 40;
+        const { transcript } = call;
         for (let i = 0; i < transcript.length; i++) {
           const item = transcript[i];
           const latest = item.who === 'her' && i === lastHerIndex();
@@ -1002,8 +618,7 @@
         return rows;
       }
       function lastHerIndex() {
-        for (let i = transcript.length - 1; i >= 0; i--) if (transcript[i].who === 'her') return i;
-        return -1;
+        return call.transcript.findLastIndex((l) => l.who === 'her');
       }
 
       const barY = () => buttons[0].y - (low ? 20 : 26);
@@ -1012,9 +627,10 @@
       let faceAt = 0; // 話がまだ短いあいだ、上のあいた所に顔を出す
       function drawTranscript() {
         const rows = layoutTranscript();
+        const { lessonEnd } = call;
         const top = now < lessonEnd ? 48 : HEAD;
         // はじめての電話では、ボタンの上に札の場所をあける
-        let y = barY() - (now < lessonEnd ? (low ? 44 : 62) : low ? 22 : 34);
+        let y = barY() - (now < lessonEnd ? (low ? 44 : 62) : low ? 24 : 38);
         ctx.save();
         ctx.beginPath();
         ctx.rect(0, top, W, y - top + 6);
@@ -1062,30 +678,36 @@
         faceAt += Math.max(-0.05, Math.min(0.05, want - faceAt));
         if (faceAt > 0.01) {
           ctx.globalAlpha = faceAt;
-          drawFace(W / 2, 152, 58, phase === 'typing' ? Math.abs(Math.sin(now * 13)) : 0);
+          drawFace(W / 2, 152, 58, call.phase === 'typing' && call.hold <= 0 ? Math.abs(Math.sin(now * 13)) : 0);
         }
         ctx.globalAlpha = 1;
       }
 
       function drawPauseBar() {
-        const line = script[lineIndex];
+        const line = call.line();
+        const { flash, time } = call;
         const y = barY();
         const x = 20;
         const w = W - 40;
-        const timed = line && (!line.lesson || line.timed);
-        if (phase === 'window' && timed) {
-          const left = Math.max(0, 1 - phaseTime / pace().window);
+        if (call.phase === 'window' && (!line.lesson || line.timed)) {
+          // 前の半分が「ばっちり」。聞きなおされたあとは、待ってくれる残りだけ
+          const p = call.pace();
+          const all = call.asked ? AGAIN : p.window;
+          const left = Math.max(0, 1 - time / all);
           pill(x, y, w, 10, 5, SOFT);
-          if (left > 0.02) pill(x, y, w * left, 10, 5, left > 0.5 ? INK : WHITE);
-          ctx.fillStyle = PINK;
-          ctx.fillRect(x + w / 2 - 1.5, y, 3, 10);
-          ctx.fillStyle = INK;
-          ctx.font = font(13, 800);
-          if (!line.lesson) {
-            ctx.textAlign = 'left';
-            ctx.fillText('すこし遅い', x + 4, y - 7);
-            ctx.textAlign = 'right';
-            ctx.fillText('ばっちり', x + w - 4, y - 7);
+          if (left > 0.02) pill(x, y, w * left, 10, 5, !call.asked && time < p.prompt ? INK : WHITE);
+          if (!call.asked) {
+            const mark = x + w * (1 - p.prompt / all);
+            ctx.fillStyle = PINK;
+            ctx.fillRect(mark - 1.5, y, 3, 10);
+            if (!line.lesson) {
+              ctx.fillStyle = INK;
+              ctx.font = font(13, 800);
+              ctx.textAlign = 'left';
+              ctx.fillText('すこし遅い', x + 4, y - 7);
+              ctx.textAlign = 'right';
+              ctx.fillText('ばっちり', x + w - 4, y - 7);
+            }
           }
         }
         if (flash && now - flash.t < 0.9) {
@@ -1099,12 +721,14 @@
         }
       }
 
+      /** まちがえたときに押すはずだった字（だまっていたとき、ちがう相づちのとき）。 */
+      const due = () => (call.phase === 'after' && call.miss ? call.miss.due : null);
       function drawButtons() {
-        const line = script[lineIndex];
-        const teach = tutorialLeft > 0 && phase === 'window' && line && line.kind;
-        const quiet = lesson() && phase !== 'window'; // はじめての電話だけ: 話のあいだは、ボタンも休む
-        for (const b of buttons.slice(0, onStage)) {
-          if (now < lessonEnd && b.at < 0) continue; // はじめの「もしもし」までは、出しておかない
+        const line = call.line();
+        const teach = due() ?? (tutorialLeft > 0 && call.phase === 'window' && line ? line.kind : null);
+        const quiet = call.lesson() && call.phase !== 'window'; // はじめての電話だけ: 話のあいだは、ボタンも休む
+        for (const b of buttons.slice(0, call.onStage)) {
+          if (now < call.lessonEnd && b.at < 0) continue; // はじめの「もしもし」までは、出しておかない
           const pressed = pressedKind === b.kind && now - pressedAt < 0.15;
           const k = 1 + 0.16 * Math.sin(Math.min(1, (now - b.at) / 0.35) * Math.PI) - (pressed ? 0.04 : 0);
           ctx.save();
@@ -1117,7 +741,7 @@
             ctx.fillStyle = YELLOW;
             ctx.fill();
           }
-          pill(-b.w / 2, -b.h / 2, b.w, b.h, 22, pressed ? INK : WHITE);
+          pill(-b.w / 2, -b.h / 2, b.w, b.h, 22, pressed ? INK : due() === b.kind ? YELLOW : WHITE);
           ctx.textAlign = 'center';
           ctx.fillStyle = pressed ? WHITE : INK;
           ctx.font = font(b.kind === 'a' ? 22 : 25, 900);
@@ -1128,12 +752,21 @@
         }
       }
 
-      /** はじめての電話の札。いま要る1つだけを、それが要る場所に。 */
-      function drawLesson() {
-        const line = lesson();
+      /** 札は、いつも1つ。はじめての電話では、いま要ることを。そのあとは、まちがえたその時に、まちがえたその場所に。 */
+      function drawSign() {
+        const { miss, phase } = call;
+        if (miss && miss.type === 'early') {
+          if (now - miss.at < 1.6 && phase !== 'window' && miss.text === call.line().text) sign('まだ続く', tail.x, tail.y, true);
+          return;
+        }
+        if (due()) {
+          const b = buttons[KINDS.indexOf(miss.due)];
+          return sign(miss.type === 'late' ? 'おそかった' : TIP[miss.due], b.x + b.w / 2, b.y - 7);
+        }
+        const line = call.lesson();
         if (!line || phase === 'typing' || phase === 'after') return;
         if (phase === 'breath') return sign(line.tip, tail.x, tail.y, true);
-        if (line.timed) return sign(line.tip, W / 2 + (W - 40) * (0.5 - phaseTime / pace().window) * 0.9, barY() - 2);
+        if (line.timed) return sign(line.tip, W / 2 + (W - 40) * (0.5 - call.time / line.window) * 0.9, barY() - 2);
         const b = buttons[KINDS.indexOf(line.kind)];
         sign(line.tip, b.x + b.w / 2, b.y - 2);
       }
@@ -1150,13 +783,12 @@
       }
 
       function drawOver() {
-        const m = Math.floor(callTime / 60);
-        const s = Math.floor(callTime % 60);
+        const happy = call.ended === 'happy';
         const stats = [
-          ['通話時間', m + '分' + String(s).padStart(2, '0') + '秒'],
-          ['ばっちり', goodCount + '回 ／ ' + replies + '回'],
-          ['いちばん続いた', maxCombo + '回'],
-          ['のこりの機嫌', ended === 'happy' ? mood + '（×10点）' : '0'],
+          ['ばっちり', call.good + '回 ／ ' + call.replies + '回'],
+          ['通話時間', clock(call.now)],
+          ['いちばん続いた', call.maxCombo + '回'],
+          ['のこりの機嫌', happy ? call.mood + '（×10点）' : '0'],
         ];
         // 横のスマホでは、左に結果、右に内わけ
         const lx = low ? W * 0.27 : W / 2;
@@ -1167,16 +799,19 @@
         ctx.fillStyle = INK;
         ctx.font = font(17, 700);
         y += 52;
-        for (const l of wrap(ended === 'happy' ? '「長々とごめんなさいね。おやすみなさい。」' : '「' + ANGRY + '」', lw)) {
+        for (const l of wrap(happy ? '「長々とごめんなさいね。おやすみなさい。」' : '「もういいわ。おやすみ。」', lw)) {
           ctx.fillText(l, lx, y);
           y += 26;
         }
         y += low ? 14 : 20;
-        ctx.font = font(low ? 27 : 31, 900);
-        ctx.fillText(rankOf(), lx, y);
-        y += low ? 52 : 66;
+        ctx.font = font(low ? 20 : 23, 900);
+        for (const l of wrap(lastWord(call), lw)) {
+          ctx.fillText(l, lx, y);
+          y += low ? 28 : 33;
+        }
+        y += low ? 24 : 36;
         ctx.font = font(low ? 46 : 58, 900);
-        ctx.fillText(score + '点', lx, y);
+        ctx.fillText(call.score + '点', lx, y);
         y += 28;
         ctx.font = font(15, 700);
         ctx.fillText(newBest ? 'さいこう記録！' : best > 0 ? 'さいこう ' + best + '点' : '', lx, y);
@@ -1184,9 +819,12 @@
         const cw = low ? W * 0.4 : Math.min(W - 48, 380);
         const cx = low ? W * 0.55 : (W - cw) / 2;
         let cy = low ? 40 : y + 20;
-        pill(cx, cy, cw, 146, 24, WHITE);
+        const by = low ? 40 + 146 + 20 : H - 128;
+        // 低い画面では、入る行だけ
+        const rows = Math.min(stats.length, Math.floor((by - 12 - cy - 26) / 30));
+        if (rows > 0) pill(cx, cy, cw, rows * 30 + 26, 24, WHITE);
         cy += 34;
-        for (const [k, v] of stats) {
+        for (const [k, v] of stats.slice(0, Math.max(0, rows))) {
           ctx.textAlign = 'left';
           ctx.font = font(15, 600);
           ctx.fillStyle = INK;
@@ -1196,7 +834,6 @@
           ctx.fillText(v, cx + cw - 20, cy);
           cy += 30;
         }
-        const by = low ? 40 + 146 + 20 : H - 128;
         endBtns.again = { x: cx, y: by, w: cw, h: 58 };
         endBtns.home = { x: cx + cw / 2 - 70, y: by + 64, w: 140, h: 46 };
         if (stateTime < 1) return;
@@ -1224,7 +861,7 @@
           drawTranscript();
           drawPauseBar();
           drawButtons();
-          drawLesson();
+          drawSign();
           drawHeader();
         } else drawOver();
         drawSoundButton();
@@ -1239,6 +876,8 @@
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
+      /** 検査のために: 電話の中身と、時間を進める手。 */
+      window.__naga = { get call() { return call; }, step: update, reply };
     </script>
   </body>
 </html>

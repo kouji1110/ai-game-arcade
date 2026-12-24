@@ -92,7 +92,7 @@ export const look = () => {
   };
   const over = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
   const light = (c) => { const [r, g, b] = c.map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-  const pictures = all.filter((el) => /^(IMG|CANVAS|VIDEO|IFRAME|PICTURE)$/.test(el.tagName)).concat([...document.querySelectorAll('svg')]).map((el) => ({ el, r: el.getBoundingClientRect() })).filter((p) => p.r.width > 60);
+  const pictures = all.filter((el) => /^(IMG|CANVAS|VIDEO|IFRAME|PICTURE)$/.test(el.tagName)).concat([...document.querySelectorAll('svg')].filter((s) => s.checkVisibility())).map((el) => ({ el, r: el.getBoundingClientRect() })).filter((p) => p.r.width > 60);
   for (const { el, c, size, lines } of texts) {
     let seeing = 1;
     let known = true;
@@ -167,14 +167,14 @@ export const look = () => {
       if (hs.at(-1) - usual > 72 && hs.at(-1) > usual * 1.3) say('gap', el, `ふつう ${Math.round(usual)}px、いちばん高いもの ${Math.round(hs.at(-1))}px「${words(row.find((x) => x.h === hs.at(-1)).k)}」`);
     }
   }
-  const things = all.filter((el) => own(el).length || /^(IMG|CANVAS|VIDEO|IFRAME|INPUT|SELECT|TEXTAREA|HR)$/.test(el.tagName)).concat([...document.querySelectorAll('svg')]).filter((el) => main.contains(el) && !floats(el, /fixed/))
+  const things = all.filter((el) => own(el).length || /^(IMG|CANVAS|VIDEO|IFRAME|INPUT|SELECT|TEXTAREA|HR)$/.test(el.tagName)).concat([...document.querySelectorAll('svg')].filter((s) => s.checkVisibility())).filter((el) => main.contains(el) && !floats(el, /fixed/))
     .map((el) => ({ el, r: el.getBoundingClientRect() })).filter(({ r }) => r.height > 1).toSorted((a, b) => a.r.top - b.r.top);
   let low = { el: main, b: main.getBoundingClientRect().top };
   for (const { el, r } of things) {
     // In the sea and under the microscope the distance is the thing itself.
     if (document.querySelector('.zk-sea, .zmi-list')) break;
-    // Meant to be empty: the half screen after a story, and the snow of 歩いてとどく年賀状.
-    if (!el.closest('#after, .an') && r.top - low.b > (innerWidth < 700 ? 150 : 190)) say('empty', el, `${Math.round(r.top - low.b)}px あいたあとの「${words(el)}」（上は ${nameOf(low.el)}）`);
+    // Meant to be empty: the half screen after a story, the snow of 歩いてとどく年賀状, and the place of the ruler of いくつもの一生, which floats.
+    if (!el.closest('#after, .an, .lw-all') && r.top - low.b > (innerWidth < 700 ? 150 : 190)) say('empty', el, `${Math.round(r.top - low.b)}px あいたあとの「${words(el)}」（上は ${nameOf(low.el)}）`);
     if (r.bottom > low.b) low = { el, b: r.bottom };
   }
 

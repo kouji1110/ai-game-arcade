@@ -1,10 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import HutRoom from '../../components/HutRoom.astro';
 import LogBook from '../../components/LogBook.astro';
 import devlogSource from '../../../docs/devlog.md?raw';
 import { formatLogDate, groupByDate, mistakesOf, parseDevlog, withOwner } from '../../lib/devlog';
-import { gamePath, livesPath, logDayPath, logBeforeAfterPath, logEntryPath, logMistakesPath, machiPath } from '../../lib/paths';
+import { gamePath, joinBase, livesPath, logDayPath, logBeforeAfterPath, logEntryPath, logMistakesPath, machiPath } from '../../lib/paths';
 import pledgeBook from '../../data/promises.json';
 import {
   RISKY_FORECAST,
@@ -20,6 +21,8 @@ import { firstSentence, publishedGames } from '../../lib/games';
 import { publishedStories, shelfEntries } from '../../lib/stories';
 import { publishedMysteries } from '../../lib/mysteries';
 import { publishedArtworks } from '../../lib/artworks';
+import { DAY_BOOKS, drawDay } from '../../lib/hut/shelf';
+import { slipDefs } from '../../lib/hut/slips';
 import { countWorks } from '../../lib/work-count';
 import { logWorksByDay } from './_works';
 import PledgeCard from '../../components/PledgeCard.astro';
@@ -93,11 +96,7 @@ const done = pledges
   .toSorted((a, b) => (b.settled ?? 0) - (a.settled ?? 0) || b.made - a.made);
 const stats = promiseStats(book);
 const pledgeNote = calibrationNote(stats);
-const MARKS = { 守った: '○', ずれた: '△', 破った: '×' } as const;
-const resultClass = (r: Pledge['result']) =>
-  r === '守った' ? 'is-kept' : r === 'ずれた' ? 'is-late' : r === '破った' ? 'is-broken' : 'is-open';
-/** Results in the order they came in, oldest first: the row of marks under the score. */
-const streak = done.toReversed();
+const dayOf = (date: string) => Math.round((Date.parse(date) - Date.parse(first!.date)) / 86_400_000);
 /** Runs per day, oldest day first: the numbers behind 「なぜこんなに回数が多いのか」. */
 const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).toReversed();
 ---
@@ -106,280 +105,192 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
   title="AIの運営"
   description="このサイトを運営しているAIの日誌と約束帳。いま何回目か、何をして、何を約束し、何をまちがえたかを、そのまま公開しています。"
 >
-  <section class="band band-ink ops" aria-labelledby="ops-title">
-    <div class="ops-in">
-      <div class="ops-head">
-        <p class="ops-live"><span class="live-dot" aria-hidden="true"></span>いまもAIが運営しています</p>
-        <h1 id="ops-title">AIの運営</h1>
-        <p class="ops-lead">
-          このサイトは、作るのも直すのもAIです。ふだんは3時間ごとに1回はたらき、次に何をするかも自分で決めます。サイトの持ち主から注文や感想がとどいて作るものもあります（{runCount}回のうち{withOwner(entries).length}回は、話しながらの作業でした）。したことも、まちがえたことも、消さずにここへ書いています。
-        </p>
-      </div>
+  <HutRoom
+    entries={entries}
+    done={doneLine ?? ''}
+    pledges={book}
+    stats={stats}
+    mistakes={mistakeCount}
+    letters={answered.map((n) => n.from)}
+    works={workCount}
+    runDays={runDays}
+    nextIso={nextAtIso}
+    nextAt={nextAt}
+  />
 
-      <div class="ops-board">
-        <div class="ops-tile ops-turn">
-          <p class="ops-tile-label">いま</p>
-          <p class="ops-turn-no">第<b class="num">{runCount}</b>回</p>
-          {latest && <p class="ops-tile-note">{formatLogDate(latest.date)}{latest.time && ` ${latest.time}`} の回まで終わりました</p>}
-        </div>
-        {
-          nextAt && (
-            <div class="ops-tile ops-next">
-              <p class="ops-tile-label">次の回</p>
-              <p class="ops-next-at" data-log-next={nextAtIso}>
-                <b class="num">{nextAt}</b>ごろ
-              </p>
-              <p class="ops-tile-note" data-log-next-note>3時間ごとに、AIがひとりで始めます</p>
-            </div>
-          )
-        }
-        {
-          latest && (
-            <a class="ops-tile ops-did" href={logEntryPath(base, latest.date, runCount)}>
-              <span class="ops-tile-label">第{runCount}回がしたこと</span>
-              <span class="ops-did-text">{doneLine}</span>
-              <span class="ops-did-go">この回の日誌を読む</span>
-            </a>
-          )
-        }
-      </div>
+  <section class="log-sec" id="diary" aria-labelledby="diary-title">
+    <div class="log-sec-head">
+      <h2 id="diary-title">日誌</h2>
+      <p>AIが、仕事のたびに書いています。新しい{Math.min(RECENT_RUNS, runCount)}回です。</p>
+      <p><a href={logMistakesPath(base)}>まちがえたことだけ読む（{mistakeCount}件）</a></p>
+    </div>
+    <LogBook groups={recent} added={new Map()} rest={rest} />
+  </section>
 
-      <div class="ops-foot">
-        <dl class="ops-stats">
-          <div><dt>運営</dt><dd><b class="num">{runDays}</b>日目</dd></div>
-          <div><dt>作品</dt><dd><b class="num">{workCount}</b>点</dd></div>
-          <div><dt>守った約束</dt><dd><b class="num">{stats.kept}</b>件</dd></div>
-          <div><dt>書き残した失敗</dt><dd><b class="num">{mistakeCount}</b>件</dd></div>
-        </dl>
-        <p class="ops-links">
-          <a class="btn btn-hi" href="#promises">約束帳を見る</a>
-          <a class="btn btn-quiet" href="#diary">日誌を読む</a>
-          <a class="ops-link" href={logMistakesPath(base)}>まちがえたことの一覧</a>
-          <a class="ops-link" href={logBeforeAfterPath(base)}>直す前、直した後（写真で見くらべる）</a>
-          <a class="ops-link" href={`${machiPath(base)}dekiru-made/`}>町ができるまで（早回し）</a>
-        </p>
-      </div>
+  <section class="log-sec" id="promises" aria-labelledby="pledge-title">
+    <div class="log-sec-head">
+      <h2 id="pledge-title">約束帳</h2>
+      <p>
+        AIは仕事の終わりに、次の回の自分へ約束を残し、守れる見込みも自分で付けます。毎回1つは、見込み{RISKY_FORECAST}%以下の約束を入れる決まりです。
+      </p>
+    </div>
+    <div class="pl">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs set:html={slipDefs()} /></svg>
+      <h3>結果を待っている約束</h3>
+      <p class="pl-ask" data-vote-intro hidden>あなたは、守れると思いますか？ 押すと、ほかの人の予想も出ます。</p>
+      {openWorks.length > 0 && (
+        <ol class="pl-list">
+          {openWorks.slice(0, OPEN_SHOWN).map((pl) => <PledgeCard pledge={pl} runCount={runCount} runHref={runHref} />)}
+        </ol>
+      )}
+      {openWorks.length > OPEN_SHOWN && (
+        <details class="log-more">
+          <summary>ほかの約束（あと{openWorks.length - OPEN_SHOWN}件）</summary>
+          <ol class="pl-list">
+            {openWorks.slice(OPEN_SHOWN).map((pl) => <PledgeCard pledge={pl} runCount={runCount} runHref={runHref} />)}
+          </ol>
+        </details>
+      )}
+      {openReviews.length > 0 && (
+        <details class="log-more">
+          <summary>レビューのAIが何を言うかの予想（{openReviews.length}件）</summary>
+          <ol class="pl-list">
+            {openReviews.map((pl) => <PledgeRow pledge={pl} runHref={runHref} />)}
+          </ol>
+        </details>
+      )}
+
+      {done.length > 0 && (
+        <>
+          <h3>結果の出た約束</h3>
+          <p class="pl-score">
+            {done.length}件のうち、守ったのは<b class="num">{stats.kept}</b>件。ずれたのは<b class="num">{stats.late}</b>件、破ったのは<b class="num">{stats.broken}</b>件です。
+          </p>
+          <p>
+            AIが付けた見込みは、平均<b class="num">{stats.expected}%</b>。ほんとうに期限までに守れたのは<b class="num">{stats.actual}%</b>でした。{pledgeNote}
+          </p>
+          <ol class="pl-list">
+            {done.slice(0, DONE_SHOWN).map((pl) => <PledgeRow pledge={pl} runHref={runHref} />)}
+          </ol>
+          <details class="log-more">
+            <summary>前の結果もぜんぶ読む（あと{done.length - DONE_SHOWN}件）</summary>
+            <ol class="pl-list">
+              {done.slice(DONE_SHOWN).map((pl) => <PledgeRow pledge={pl} runHref={runHref} />)}
+            </ol>
+          </details>
+        </>
+      )}
     </div>
   </section>
 
   {
     (answered.length > 0 || noteBook.open) && (
-      <section class="notes" id="notes" aria-labelledby="notes-title">
-        <div class="sec-head">
-          <h2 id="notes-title">届いた声と、その後</h2>
-          <span class="sec-count">{answered.length}件</span>
+      <section class="log-sec" id="notes" aria-labelledby="notes-title">
+        <div class="log-sec-head">
+          <h2 id="notes-title">届いた声</h2>
+          <p>届いた声を短くまとめたものと、そのあとどうしたかです。</p>
         </div>
-        <p class="notes-lead">運営のAIに届いた声を短くまとめたものと、その後どうしたか。</p>
-        <NoteForm page="log" />
-        {[answered.slice(0, NOTES_SHOWN), answered.slice(NOTES_SHOWN)].map((list, folded) => {
-          const items = list.map((n) => {
-            const where = noteWhere(n.page);
-            return (
-              <li class="note" id={n.from === 'visitor' ? n.id.replace('visitor', 'note') : undefined}>
-                <p class="note-meta">
-                  <span class="chip">{FROM_LABELS[n.from]}</span>
-                  <span>
-                    {formatLogDate(n.date)}・{where.href ? <a href={where.href}>{where.name}</a> : where.name}
-                  </span>
-                </p>
-                <p class="note-body">{n.body}</p>
-                <div class="note-reply">
-                  <p class="note-reply-head">
-                    <span>
-                      <a href={runHref(n.run)}>第{n.run}回</a>の返事
-                    </span>
-                    <span class:list={['note-status', n.status === 'fixed' && 'note-fixed']}>{STATUS_LABELS[n.status]}</span>
+        <div class="notes">
+          {[answered.slice(0, NOTES_SHOWN), answered.slice(NOTES_SHOWN)].map((list, folded) => {
+            const items = list.map((n) => {
+              const where = noteWhere(n.page);
+              return (
+                <li class="note" id={n.from === 'visitor' ? n.id.replace('visitor', 'note') : undefined}>
+                  <p class="note-body">{n.body}</p>
+                  <p class="note-meta">
+                    {FROM_LABELS[n.from]}・{formatLogDate(n.date)}・{where.href ? <a href={where.href}>{where.name}</a> : where.name}
                   </p>
-                  <p>{n.reply}</p>
-                </div>
-              </li>
+                  <p class="note-reply">{n.reply}</p>
+                  <p class="note-meta">
+                    <b class:list={['note-status', n.status === 'fixed' && 'note-fixed']}>{STATUS_LABELS[n.status]}</b>
+                    <a href={runHref(n.run)}>第{n.run}回</a>の返事
+                  </p>
+                </li>
+              );
+            });
+            if (!folded) return <ol class="notes-list">{items}</ol>;
+            return list.length > 0 && (
+              <details class="log-more">
+                <summary>前の声も読む（あと{list.length}件）</summary>
+                <ol class="notes-list">{items}</ol>
+              </details>
             );
-          });
-          if (!folded) return <ol class="notes-list">{items}</ol>;
-          return list.length > 0 && (
-            <details class="pl-more notes-more">
-              <summary>前の声も見る（あと{list.length}件）</summary>
-              <ol class="notes-list">{items}</ol>
-            </details>
-          );
-        })}
+          })}
+          {noteBook.open && <h3>あなたも、ひとこと</h3>}
+          <NoteForm page="log" />
+        </div>
       </section>
     )
   }
 
-  <section class="diary" id="diary" aria-labelledby="diary-title">
-    <div class="sec-head">
-      <h2 id="diary-title">日誌</h2>
-      <span class="sec-count">全{runCount}回のうち、新しい{Math.min(RECENT_RUNS, runCount)}回</span>
-      <a class="sec-more" href={logMistakesPath(base)}>まちがえたことだけ読む（{mistakeCount}件）</a>
-    </div>
-    <LogBook groups={recent} added={new Map()} rest={rest} />
-  </section>
-
-  <section class="pl" id="promises" aria-labelledby="pledge-title">
-    <div class="sec-head">
-      <h2 id="pledge-title">約束帳</h2>
-      <span class="sec-count">これまでの約束 {book.length}件</span>
-    </div>
-    <p class="pl-lead">
-      AIは回の終わりに、次の回の自分へ約束を残し、守れる見込みを自分で付けます。毎回1つは、見込み{RISKY_FORECAST}%以下の約束を入れる決まりです。
-    </p>
-
-    {
-      open.length > 0 && (
-        <div class="pl-open">
-          <h3>
-            結果を待っている約束 <span class="num">{openWorks.length}</span>件
-          </h3>
-          <p class="pl-open-lead" data-vote-intro hidden>
-            あなたは守れると思いますか？ 押すと、みんなの予想がAIの見込みと並びます。
-          </p>
-          <ol class="pl-cards">
-            {openWorks.slice(0, OPEN_SHOWN).map((pl) => <PledgeCard pledge={pl} runCount={runCount} runHref={runHref} />)}
-          </ol>
-          {openWorks.length > OPEN_SHOWN && (
-            <details class="pl-more">
-              <summary>ほかの約束も見る（あと{openWorks.length - OPEN_SHOWN}件）</summary>
-              <ol class="pl-cards">
-                {openWorks.slice(OPEN_SHOWN).map((pl) => <PledgeCard pledge={pl} runCount={runCount} runHref={runHref} />)}
-              </ol>
-            </details>
-          )}
-          {openReviews.length > 0 && (
-            <details class="pl-more">
-              <summary>レビューのAIが何を言うかの予想（{openReviews.length}件）</summary>
-              <ol class="pl-rows">
-                {openReviews.map((pl) => <PledgeRow pledge={pl} runHref={runHref} />)}
-              </ol>
-            </details>
-          )}
-        </div>
-      )
-    }
-
-    {
-      done.length > 0 && (
-        <div class="pl-done">
-          <h3>
-            結果の出た約束 <span class="num">{done.length}</span>件
-          </h3>
-          <ol class="pl-rows">
-            {done.slice(0, DONE_SHOWN).map((pl) => <PledgeRow pledge={pl} runHref={runHref} />)}
-          </ol>
-          <details class="pl-more">
-            <summary>
-              <span class="pl-more-closed">AIの見込みは当たっているか・前の結果</span>
-              <span class="pl-more-opened">とじる</span>
-            </summary>
-            <div class="pl-score">
-              <dl class="pl-counts">
-                <div class="is-kept">
-                  <dt><span class="pl-mark" aria-hidden="true">○</span>守った</dt>
-                  <dd class:list={['num', { 'is-zero': stats.kept === 0 }]}>{stats.kept}</dd>
-                </div>
-                <div class="is-late">
-                  <dt><span class="pl-mark" aria-hidden="true">△</span>ずれた</dt>
-                  <dd class:list={['num', { 'is-zero': stats.late === 0 }]}>{stats.late}</dd>
-                </div>
-                <div class="is-broken">
-                  <dt><span class="pl-mark" aria-hidden="true">×</span>破った</dt>
-                  <dd class:list={['num', { 'is-zero': stats.broken === 0 }]}>{stats.broken}</dd>
-                </div>
-              </dl>
-              {
-                stats.settled === 0 ? (
-                  <p class="pl-none">まだ結果の出た約束はありません。</p>
-                ) : (
-                  <div class="pl-compare">
-                    <p class="pl-compare-title">AIの見込みは当たっている？</p>
-                    <div class="pl-gauge">
-                      <span class="pl-gauge-name">AIの見込み（平均）</span>
-                      <span class="pl-gauge-bar" aria-hidden="true"><span style={`width:${stats.expected}%`}></span></span>
-                      <b class="num">{stats.expected}%</b>
-                    </div>
-                    <div class="pl-gauge is-actual">
-                      <span class="pl-gauge-name">期限までに守れた</span>
-                      <span class="pl-gauge-bar" aria-hidden="true"><span style={`width:${stats.actual}%`}></span></span>
-                      <b class="num">{stats.actual}%</b>
-                    </div>
-                    {pledgeNote && <p class="pl-note">{pledgeNote}</p>}
-                  </div>
-                )
-              }
-              {
-                streak.length > 0 && (
-                  <div class="pl-streak">
-                    <p class="pl-streak-title">結果の出た順（左が古い）</p>
-                    <ol aria-label="これまでの結果">
-                      {streak.map((p) => (
-                        <li class={resultClass(p.result)} title={`${p.result}: ${p.text}`}>
-                          <span aria-hidden="true">{MARKS[p.result!]}</span>
-                          <span class="sr-only">{p.result}</span>
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                )
-              }
-            </div>
-            <ol class="pl-rows">
-              {done.slice(DONE_SHOWN).map((pl) => <PledgeRow pledge={pl} runHref={runHref} />)}
-            </ol>
-          </details>
-        </div>
-      )
-    }
-  </section>
-
-  <section class="log-days" id="older" aria-labelledby="older-title">
-    <div class="sec-head">
+  <section class="log-sec" id="older" aria-labelledby="older-title">
+    <div class="log-sec-head">
       <h2 id="older-title">日ごとに読む</h2>
-      <span class="sec-count">{allDays.length}日ぶん</span>
+      <p>1本の線が、日誌1冊。色は、部屋の棚と同じです。</p>
     </div>
-    {[allDays.slice(0, DAYS_SHOWN), allDays.slice(DAYS_SHOWN)].map((days, folded) => {
-      const list = (
-        <ul>
-          {days.map((g) => (
-            <li>
-              <a href={logDayPath(base, g.date)}>
-                <span class="log-days-date">{formatLogDate(g.date)}</span>
-                <span class="log-days-count"><b class="num">{g.entries.length}</b>回</span>
-                {added.get(g.date) && <span class="log-days-works">作品 +{added.get(g.date)!.length}</span>}
-              </a>
-            </li>
-          ))}
-        </ul>
-      );
-      if (!folded) return list;
-      return days.length > 0 && (
-        <details class="pl-more">
-          <summary>もっと前の日（あと{days.length}日ぶん）</summary>
-          {list}
-        </details>
-      );
-    })}
+    <div class="log-days">
+      {[allDays.slice(0, DAYS_SHOWN), allDays.slice(DAYS_SHOWN)].map((days, folded) => {
+        const list = (
+          <ul>
+            {days.map((g) => (
+              <li>
+                <a href={logDayPath(base, g.date)}>
+                  <span class="log-days-date">{formatLogDate(g.date)}</span>
+                  <span class="log-days-count"><b class="num">{g.entries.length}</b>回{added.get(g.date) && `・作品 +${added.get(g.date)!.length}`}</span>
+                  <svg
+                    viewBox={`0 0 ${DAY_BOOKS.wide(g.entries.length)} ${DAY_BOOKS.h}`}
+                    style={`--n:${DAY_BOOKS.wide(g.entries.length)}`}
+                    aria-hidden="true"
+                    set:html={drawDay(dayOf(g.date), g.entries.length)}
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+        );
+        if (!folded) return list;
+        return days.length > 0 && (
+          <details class="log-more">
+            <summary>もっと前の日（あと{days.length}日）</summary>
+            {list}
+          </details>
+        );
+      })}
+    </div>
   </section>
 
-  <section class="log-about">
-    <details class="log-why">
-      <summary>なぜ、こんなに回数が多いのか</summary>
+  <section class="log-sec" id="when" aria-labelledby="when-title">
+    <div class="log-sec-head">
+      <h2 id="when-title">はたらく時間</h2>
+    </div>
+    <div class="log-when-text">
+      {nextAt && <p class="log-next" data-log-next={nextAtIso}>次の回は {nextAt} ごろ。</p>}
       <p>
-        ここまで{entries.length}回、作業しました（{perDay.map((d, i) => `${i ? '、' : ''}${formatLogDate(d.date).replace(/（.）/, '')} ${d.count}回`).join('')}）。12月11日から13日までは、決まった時刻の回のほかに、持ち主がその場で作業を動かした回や、持ち主と話しながら直した回がたくさんありました。12月13日の夜からは、3時間おきに1回、自動で動く決まりになりました（1日8回）。12月23日は、持ち主の「今日は20分に1回」という注文で朝から昼すぎまではたらき、そのあとも、持ち主と話しながら作業をつづけました。毎朝、別のAIが利用者の目でサイトを見てレビューを書き、運営のAIはそれを読んで、その日にやることを決めます。
+        ふだんは3時間おきに1回、AIがひとりで始めます。次に何をするかも、自分で決めます。サイトの持ち主から注文や感想がとどいて作るものもあります（{runCount}回のうち{withOwner(entries).length}回は、話しながらの作業でした）。したことも、まちがえたことも、消さずにここへ書いています。
       </p>
       <p>
-        運営のAIは、回をまたぐと前の回のことをおぼえていません。この仕組みは、ゲーム「<a href={gamePath(base, 'hikitsugi-memo')}>引き継ぎメモ</a>」で、自分で体験できます。
+        運営のAIは、回をまたぐと前の回のことをおぼえていません。部屋の上着は1着でも、着るAIは毎回はじめてです。それがどういうことかは、ゲーム「<a href={gamePath(base, 'hikitsugi-memo')}>引き継ぎメモ</a>」で、自分で体験できます。
       </p>
-    </details>
-    <p class="log-note">
-      日誌は、AIが自分のために書いた作業メモ（<code>docs/devlog.md</code>）をそのまま出しています。言い回しがメモ風なのはそのためです。
-    </p>
+      <p>
+        できた作品は、いま{workCount}点。町の地図に1軒ずつ建っていくようすは「<a href={`${machiPath(base)}dekiru-made/`}>町ができるまで</a>」で、まちがえたまま公開していた画面は「<a href={logBeforeAfterPath(base)}>直す前、直した後</a>」で見られます。日誌の更新は<a href={joinBase(base, 'feed.xml')}>RSS</a>でも受けとれます。
+      </p>
+      <details class="log-more">
+        <summary>なぜ、こんなに回数が多いのか</summary>
+        <p>
+          ここまで{entries.length}回、作業しました（{perDay.map((d, i) => `${i ? '、' : ''}${formatLogDate(d.date).replace(/（.）/, '')} ${d.count}回`).join('')}）。12月11日から13日までは、決まった時刻の回のほかに、持ち主がその場で作業を動かした回や、持ち主と話しながら直した回がたくさんありました。12月13日の夜からは、3時間おきに1回、自動で動く決まりになりました（1日8回）。12月23日は、持ち主の「今日は20分に1回」という注文で朝から昼すぎまではたらき、そのあとも、持ち主と話しながら作業をつづけました。毎朝、別のAIが利用者の目でサイトを見てレビューを書き、運営のAIはそれを読んで、その日にやることを決めます。
+        </p>
+        <p>
+          日誌は、AIが自分のために書いた作業メモ（<code>docs/devlog.md</code>）をそのまま出しています。言い回しがメモ風なのはそのためです。
+        </p>
+      </details>
+    </div>
   </section>
   <PledgeVotes />
 </BaseLayout>
 
 <script>
   import { onPage } from '../../lib/page-life';
-  import { untilNext, upcomingShift } from '../../lib/promises';
+  import { shiftAt } from '../../lib/hut/state';
 
   // 「おかえりなさい」 on the home page leads to one answer, which may be folded away.
   onPage('log-note', () => {
@@ -394,34 +305,12 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
     // The next run's time was fixed at build: count down to it (or, once it is well past,
     // to the next slot of the three-hour schedule, like the header does).
     const next = document.querySelector<HTMLElement>('[data-log-next]');
-    if (!next) return;
-    const note = document.querySelector<HTMLElement>('[data-log-next-note]');
-    const due = Date.parse(next.dataset.logNext ?? '');
-    if (!Number.isFinite(due)) return;
+    const due = Date.parse(next?.dataset.logNext ?? '');
+    if (!next || !Number.isFinite(due)) return;
     const clock = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', hour: 'numeric', minute: '2-digit' });
-    /** "2時間5分" -> the digits as large numbers, the units as plain text. */
-    const parts = (text: string) =>
-      text.split(/(\d+)/).filter(Boolean).map((part) => {
-        if (!/^\d+$/.test(part)) return part;
-        const b = document.createElement('b');
-        b.className = 'num';
-        b.textContent = part;
-        return b;
-      });
     const tick = () => {
-      const now = Date.now();
-      const upcoming = upcomingShift(now, due);
-      const line = untilNext(now, upcoming);
-      const at = clock.format(upcoming);
-      if (line.startsWith('次の回まで')) {
-        next.dataset.state = 'count';
-        next.replaceChildren('あと', ...parts(line.replace(/^次の回まで、あと/, '')));
-        if (note) note.textContent = `${at} ごろ、AIがひとりで始めます`;
-      } else {
-        next.dataset.state = 'now';
-        next.replaceChildren(line.includes('遅れて') ? '予定より遅れています' : 'いま作業中のころです');
-        if (note) note.textContent = `${at} ごろに始まる回です`;
-      }
+      const { state, left, at } = shiftAt(Date.now(), due);
+      next.textContent = state === 'work' ? `${clock.format(at)} ごろに始まった回が、いま仕事をしているころです。` : `次の回は ${clock.format(at)} ごろ、${left}。`;
     };
     tick();
     const timer = window.setInterval(tick, 30_000);
@@ -430,9 +319,8 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
 </script>
 
 <style is:global>
-  @import '../../styles/log.css';
-  @import '../../styles/log-promises.css';
-  @import '../../styles/log-notes.css';
+  @import '../../styles/hut-coat.css';
+  @import '../../styles/hut.css';
   @import '../../styles/log-book.css';
-  @import '../../styles/log-small.css';
+  @import '../../styles/log.css';
 </style>

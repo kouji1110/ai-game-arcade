@@ -1,0 +1,273 @@
+/* The top of 町の地図 (MachiPass.astro): the sky over the pass, and the sign at the border of the town.
+   --m is one unit of the map: the hills, the tunnels and the roads below them stand on the same scale. */
+.machi {
+  --m: calc(100vw / 1440);
+  --sky: #c3e4f1;
+  --board: #2c5f9e;
+}
+
+.machi[data-time='morning'] {
+  --sky: #fbdcc4;
+}
+
+.machi[data-time='evening'] {
+  --sky: #f7b579;
+}
+
+.machi[data-time='night'] {
+  --sky: #1d2850;
+}
+
+.pass {
+  grid-area: 1 / 1;
+  position: relative;
+  isolation: isolate;
+  height: calc(224 * var(--m));
+  min-height: 196px;
+  background: var(--sky);
+  overflow: clip;
+}
+
+.pass > * {
+  position: absolute;
+}
+
+.pass-hills {
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: auto;
+}
+
+.pass-stars {
+  display: none;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+}
+
+.machi[data-time='night'] .pass-stars {
+  display: block;
+}
+
+/* Across the sky from six to six (--sun: 0 to 1), by day the sun, by night the moon. The hills stand before it. */
+.pass-sun {
+  --high: calc(4 * var(--sun, 0.5) * (1 - var(--sun, 0.5)));
+  left: calc(5% + var(--sun, 0.5) * 84%);
+  top: calc(52% - var(--high) * 47%);
+  width: clamp(38px, 4vw, 66px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffe14a;
+}
+
+.machi[data-time='evening'] .pass-sun {
+  background: #ff7a45;
+}
+
+.machi[data-time='night'] .pass-sun {
+  background: #fff3c4;
+}
+
+/* ---------- the sign ---------- */
+.pass-sign {
+  z-index: 2;
+  bottom: calc(16 * var(--m));
+  left: calc(300 * var(--m));
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  box-sizing: border-box;
+  width: max-content;
+  border: 3px solid #ffffff;
+  border-radius: 10px;
+  background: var(--board);
+  color: #ffffff;
+}
+
+.pass-sign::before,
+.pass-sign::after {
+  position: absolute;
+  top: 100%;
+  width: 9px;
+  height: 40px;
+  background: #8b94a0;
+  content: '';
+}
+
+.pass-sign::before {
+  left: 16%;
+}
+
+.pass-sign::after {
+  right: 16%;
+}
+
+.pass-sign h1 {
+  margin: 0;
+  padding: 10px 0 10px 18px;
+  font-size: clamp(2.7rem, 3.8vw, 3.6rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.pass-sign h1 small {
+  margin-left: 4px;
+  font-size: 0.42em;
+  letter-spacing: 0;
+}
+
+.pass-sign svg {
+  width: 62px;
+  margin: 0 16px 0 22px;
+}
+
+.pass-sign p {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 5px 16px 6px 18px;
+  border-radius: 0 0 6px 6px;
+  background: #ffffff;
+  color: #0f1014;
+  font-size: var(--fs-md);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.pass-sign p span {
+  display: inline-block;
+}
+
+.pass-sign p[hidden] {
+  display: none;
+}
+
+/* ---------- the post with two boards ---------- */
+.pass-post {
+  z-index: 2;
+  bottom: 0;
+  left: calc(34 * var(--m));
+  display: grid;
+  padding-bottom: 12px;
+}
+
+.pass-post::before {
+  position: absolute;
+  top: 6px;
+  bottom: 0;
+  left: 24px;
+  width: 9px;
+  background: var(--p-post);
+  content: '';
+}
+
+.pass-post a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: #3a2416;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.pass-post span {
+  padding: 8px 22px 8px 12px;
+  background: #ffedc9;
+  clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 50%, calc(100% - 13px) 100%, 0 100%);
+  transition: background 0.15s;
+}
+
+.pass-post a:is(:hover, :focus-visible) span {
+  background: var(--hi);
+}
+
+@media (max-width: 1100px) {
+  .pass-sign h1 {
+    padding-left: 14px;
+  }
+
+  .pass-sign svg {
+    width: 50px;
+    margin: 0 12px 0 16px;
+  }
+
+  .pass-sign p {
+    padding-inline: 14px;
+    font-size: var(--fs-sm);
+  }
+}
+
+@media (max-width: 900px) {
+  .pass-post {
+    left: 8px;
+  }
+
+  .pass-post a {
+    font-size: min(var(--fs-sm), 1.6vw);
+  }
+
+  .pass-post span {
+    padding-inline: 9px 17px;
+  }
+}
+
+/* One column of the map: twice the scale, and the left half of the hills. */
+@media (max-width: 720px) {
+  .machi {
+    --m: calc(100vw / 720);
+  }
+
+  .pass {
+    height: 176px;
+    min-height: 0;
+  }
+
+  .pass-hills,
+  .pass-stars {
+    width: 200%;
+    max-width: none;
+  }
+
+  .pass-sign {
+    bottom: 14px;
+    left: calc(274 * var(--m));
+    grid-template-columns: 1fr;
+    width: calc(100vw - 274 * var(--m) - 8px);
+    max-width: 320px;
+    border-width: 2px;
+  }
+
+  .pass-sign svg {
+    display: none;
+  }
+
+  .pass-sign h1 {
+    padding: 9px 0 8px 10px;
+    font-size: min(2.6rem, 9.4vw);
+  }
+
+  .pass-sign p {
+    padding: 4px 8px 5px 10px;
+    font-size: min(var(--fs-sm), 3.6vw);
+    line-height: 1.4;
+  }
+
+  .pass-post {
+    left: 6px;
+  }
+
+  .pass-post a {
+    font-size: min(var(--fs-xs), 3.4vw);
+  }
+
+  .pass-post span {
+    padding: 8px 15px 8px 7px;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
+  }
+}
