@@ -7,6 +7,8 @@ export type Ref = `${Shelf}:${string}`;
 export const CURATED: Record<Ref, Ref[]> = {
   // ゲームのあとは、1つめをいつもゲームに。もう1本遊びたくて残っている人が多い（12月24日のレビュー）
   'game:yomawari': ['game:kotei-yukigassen', 'game:oyasumi-danchi', 'story:mikan-ga-hitotsu'],
+  'game:santa-no-shitami': ['game:yuki-no-ashiato', 'game:hitori-osouji', 'art:danchi-monohoshi'],
+  'story:hyakunijuu-made': ['story:matsutake-no-basho', 'art:danchi-monohoshi', 'game:ganjitsu-ichimai'],
   'game:poi-ichimai': ['game:sekken-suberi', 'game:hinata-neko', 'zukan:umi'],
   'game:gesokuban': ['game:yofuke-oden', 'game:oshiire', 'art:danchi-monohoshi'],
   'game:hinata-neko': ['game:oshiire', 'game:mae-neko-yoko-sakana', 'trick:neko'],
@@ -20,7 +22,7 @@ export const CURATED: Record<Ref, Ref[]> = {
   'game:daiya': ['game:jutai-wo-kesu', 'game:sekigae', 'art:shiranai-teiryujo'],
   'game:kousui-kakuritsu': ['game:yuki-no-ashiato', 'game:daiya', 'lab:monty-hall'],
   'game:nagashi-somen': ['game:kairanban', 'game:otsuri', 'lab:senkyo'],
-  'game:yuki-no-ashiato': ['game:gesokuban', 'uso:yukidaruma', 'art:mumeito-sokuryozu'],
+  'game:yuki-no-ashiato': ['game:santa-no-shitami', 'uso:yukidaruma', 'art:mumeito-sokuryozu'],
   'game:oshiire': ['game:mannaka-no-ji', 'story:yoku-aru-goshitsumon', 'art:danchi-monohoshi'],
   'game:mannaka-no-ji': ['game:oshiire', 'game:tateyomi', 'story:nijuuyojikan-eigyou'],
   'game:jubako-zume': ['game:oshiire', 'tool:koe-no-jikan', 'art:shiranai-teiryujo'],
@@ -147,6 +149,6 @@ export const HOME_PICKS: readonly { slug: string; how: string }[] = [
   { slug: 'ichiman-nen', how: 'ひとりで・6分' },
   { slug: 'kaiyaku', how: 'ひとりで・10分' },
   { slug: 'mofu-no-toriai', how: 'ふたりで・5分' },
-  { slug: 'gesokuban', how: 'ひとりで・1晩3分' },
+  { slug: 'santa-no-shitami', how: 'ひとりで・1軒1分' },
   { slug: 'muzai-no-houga', how: '3人から8人・15分' },
 ];

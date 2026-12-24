@@ -1,0 +1,418 @@
+---
+import LabPage from '../../components/LabPage.astro';
+import { KINDS, expected, waitFor } from '../../lib/lab/gacha';
+import { TOYS, toySvg } from '../../lib/lab/gacha-toys';
+
+const terms = Array.from({ length: KINDS }, (_, have) => `${KINDS}/${KINDS - have}`).join(' ＋ ');
+// The capsules waiting in the dome: [x, y, colour, turn]
+const HEAP = [[34, 84, '#d8432f', -20], [60, 90, '#2f6fd6', 15], [87, 87, '#2f9e5c', -8], [113, 83, '#8a56c2', 30], [46, 64, '#f7941d', 25], [73, 68, '#d8432f', -35], [101, 64, '#2f6fd6', 8], [62, 45, '#2f9e5c', 40]] as const;
+---
+
+<LabPage slug="gacha">
+  <section class="lab-stage gc" data-gc aria-label="自分でまわす">
+    <ul class="gc-row" role="list" aria-label="10種類のおもちゃ">
+      {TOYS.map((t, i) => <li class="gc-slot" data-slot={t.name}><span set:html={toySvg(i)} /><span class="gc-sr">{t.name}：まだ</span></li>)}
+    </ul>
+    <div class="gc-floor">
+      <div class="gc-machine" aria-hidden="true">
+        <svg class="gc-body" viewBox="0 0 148 214">
+          <path d="M14 108V66a60 60 0 0 1 120 0v42z" class="gc-dome" />
+          {HEAP.map(([x, y, c, r]) => (
+            <g transform={`translate(${x} ${y}) rotate(${r})`}>
+              <circle r="15" fill="#fff" />
+              <path d="M-15 0a15 15 0 0 1 30 0z" fill={c} />
+              <circle r="15" fill="none" stroke="#15161a" stroke-width="2.200" />
+            </g>
+          ))}
+          <path d="M34 42a46 46 0 0 1 22-20" class="gc-shine" />
+          <rect x="6" y="106" width="136" height="104" rx="16" class="gc-case" />
+          <g class="gc-knob" data-knob>
+            <circle cx="48" cy="140" r="22" fill="#fff" stroke="#15161a" stroke-width="3" />
+            <rect x="30" y="135" width="36" height="10" rx="5" fill="#15161a" />
+          </g>
+          <rect x="84" y="126" width="44" height="12" rx="6" fill="#15161a" />
+          <rect x="34" y="170" width="80" height="34" rx="10" fill="#15161a" />
+        </svg>
+        <div class="gc-capsule" data-capsule><i class="gc-top"></i><i class="gc-bottom"></i></div>
+        <div class="gc-pop" data-pop></div>
+      </div>
+      <div class="gc-doubles">
+        <p>ダブり <b class="num" data-doubles>0</b>個</p>
+        <div class="gc-pile" data-pile></div>
+      </div>
+    </div>
+    <p class="lab-say" role="status" data-say>どれも、同じ割合で出ます。</p>
+    <dl class="gc-nums">
+      <div><dt>まわした回数</dt><dd><b class="num" data-count>0</b>回</dd></div>
+      <div><dt>新しいのが出ず</dt><dd><b class="num" data-since>0</b>回</dd></div>
+      <div><dt>1回300円で</dt><dd><b class="num" data-yen>0</b>円</dd></div>
+    </dl>
+    <div class="lab-row gc-keys">
+      <button type="button" class="btn btn-hi" data-one>1回まわす</button>
+      <button type="button" class="btn" data-all>そろうまで、まわす</button>
+      <button type="button" class="btn btn-hi" data-again hidden>もう一度、はじめから</button>
+    </div>
+  </section>
+
+  <section class="lab-stage" data-gc-many aria-label="1000人でためす">
+    <h2>ほかの人は、何回でそろう？</h2>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-many>1000人でためす</button></div>
+    <div class="gc-out" data-out hidden>
+      <div class="lab-knob"><span id="gc-kinds">おもちゃの種類</span>
+        <div class="lab-seg" role="group" aria-labelledby="gc-kinds" data-kinds>
+          <button type="button" value="5" aria-pressed="false">5種類</button>
+          <button type="button" value="10" aria-pressed="true">10種類</button>
+          <button type="button" value="20" aria-pressed="false">20種類</button>
+        </div>
+      </div>
+      <canvas class="gc-hist" data-hist role="img" aria-label="1000人が、何回でそろったかのグラフ"></canvas>
+      <p class="lab-say" role="status" data-many-say></p>
+      <div data-result></div>
+      <h2>平均の回数は、何に使った？</h2>
+      <canvas class="gc-parts" data-parts role="img" aria-label="新しい1つが出るまでの回数を、順に並べた帯。黄色が、さいごの1つ"></canvas>
+      <p class="gc-tell" data-last></p>
+      <h2>友だちと、ダブりをゆずりあうと</h2>
+      <div class="gc-two">
+        <p class="lab-big"><b data-alone></b><span>1人で集める</span></p>
+        <p class="lab-big"><b data-each></b><span>2人で集める（1人あたり）</span></p>
+      </div>
+      <p class="gc-tell" data-friend></p>
+    </div>
+  </section>
+
+  <Fragment slot="why">
+    <p>はじめは、何が出ても新しいおもちゃです。ところが、そろってくるほど、新しいのは出にくくなります。</p>
+    <p>{KINDS - 1}種類持っていたら、残りの1つが出る割合は{KINDS}分の1。だから、平均で{waitFor(KINDS, KINDS - 1)}回まわすことになります。その前の1つは{waitFor(KINDS, KINDS - 2)}回、はじめの1つは{waitFor(KINDS, 0)}回です。</p>
+    <p>これを全部たすと、{terms}。合わせて、約{expected(KINDS).toFixed(1)}回です。</p>
+    <p>友だちがいると、自分のダブりが、相手の「まだ」を埋めます。いちばん長い「さいごの1つ待ち」が、ぐっと短くなります。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { KINDS, PRICE, collect, expected, pair, spin } from '../../lib/lab/gacha';
+  import { fresh } from '../../lib/lab/rng';
+  import { choose, done, font, hiLine, loop, onLook, pen, reduced } from '../../scripts/lab/kit';
+
+  onPage('lab-gacha', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-gc]');
+    const many = document.querySelector<HTMLElement>('[data-gc-many]');
+    if (!root || !many) return;
+    const q = <T extends HTMLElement = HTMLElement>(s: string, from: HTMLElement = root) => from.querySelector<T>(s)!;
+    const slots = [...root.querySelectorAll<HTMLElement>('[data-slot]')];
+    const [one, all, again] = [q<HTMLButtonElement>('[data-one]'), q<HTMLButtonElement>('[data-all]'), q<HTMLButtonElement>('[data-again]')];
+    const [capsule, pop, pile] = [q('[data-capsule]'), q('[data-pop]'), q('[data-pile]')];
+    const knob = root.querySelector<SVGElement>('[data-knob]')!;
+    const rnd = fresh();
+    const yen = (n: number) => Math.round(n).toLocaleString('ja-JP');
+    let got = new Set<number>();
+    let count = 0;
+    let since = 0;
+    let doubles = 0;
+    let mine = 0; // how many spins the visitor's own set took
+    let moving: Animation[] = [];
+
+    const nums = () => {
+      q('[data-count]').textContent = String(count);
+      q('[data-since]').textContent = String(since);
+      q('[data-yen]').textContent = yen(count * PRICE);
+      q('[data-doubles]').textContent = String(doubles);
+    };
+    /** The doubles lie where they fell; a tall pile is pressed closer so that all of it stays in sight. */
+    const stack = () => {
+      const size = 28;
+      const across = Math.max(3, Math.floor((pile.clientWidth - size) / 20) + 1);
+      const rows = Math.ceil(pile.children.length / across);
+      const up = Math.min(19, (pile.clientHeight - size - 4) / Math.max(1, rows - 1));
+      const step = (pile.clientWidth - size) / (across - 1);
+      [...pile.children].forEach((el, i) => {
+        const s = (el as HTMLElement).style;
+        const row = Math.floor(i / across);
+        s.left = `${Math.max(0, Math.min(pile.clientWidth - size, (i % across) * step + (row % 2 ? 6 : -2) + ((i * 7) % 5)))}px`;
+        s.bottom = `${row * up + ((i * 3) % 4)}px`;
+        s.transform = `rotate(${((i * 47) % 61) - 30}deg)`;
+      });
+    };
+    /** One capsule has been opened: put the toy where it belongs. */
+    const take = (k: number) => {
+      count++;
+      const art = slots[k]!.querySelector('svg')!;
+      if (got.has(k)) {
+        since++;
+        doubles++;
+        const d = document.createElement('span');
+        d.append(art.cloneNode(true));
+        pile.append(d);
+        stack();
+      } else {
+        got.add(k);
+        since = 0;
+        slots[k]!.classList.add('is-got');
+        slots[k]!.querySelector('.gc-sr')!.textContent = slots[k]!.dataset.slot!;
+      }
+      nums();
+    };
+    const show = (k: number, isNew: boolean) => {
+      pop.replaceChildren(slots[k]!.querySelector('svg')!.cloneNode(true));
+      pop.classList.toggle('is-new', isNew);
+    };
+    const finish = () => {
+      mine = count;
+      one.hidden = all.hidden = true;
+      again.hidden = false;
+      q('[data-say]').textContent = `${count}回で、全部そろいました。`;
+      draw();
+    };
+    const words = (k: number, isNew: boolean) => {
+      const name = slots[k]!.dataset.slot!;
+      return isNew ? `「${name}」が出た。のこり${KINDS - got.size}種類。` : `「${name}」は、もう持っています。`;
+    };
+    const stopMoving = () => {
+      for (const a of moving) a.finish();
+      moving = [];
+    };
+    one.addEventListener('click', () => {
+      stopMoving();
+      const k = spin(rnd, KINDS);
+      const isNew = !got.has(k);
+      const land = () => {
+        show(k, isNew);
+        take(k);
+        q('[data-say]').textContent = words(k, isNew);
+        if (got.size === KINDS) finish();
+      };
+      if (reduced()) return land();
+      pop.replaceChildren();
+      moving.push(knob.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(180deg)' }], { duration: 300, easing: 'ease-out' }));
+      const fall = capsule.animate(
+        [
+          { opacity: 1, transform: 'translateY(-44px) rotate(-120deg)' },
+          { opacity: 1, transform: 'translateY(0) rotate(0)', offset: 0.55 },
+          { opacity: 1, transform: 'translateY(-10px)', offset: 0.75 },
+          { opacity: 1, transform: 'translateY(0)' },
+        ],
+        { duration: 420, easing: 'ease-in' },
+      );
+      moving.push(fall);
+      // One capsule at a time: another press first opens this one.
+      fall.onfinish = () => {
+        for (const half of capsule.children) half.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translate(${half.className === 'gc-top' ? '-22px, -18px) rotate(-70deg' : '22px, 8px) rotate(50deg'})` }], { duration: 260, easing: 'ease-out' });
+        capsule.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 260 });
+        land();
+      };
+    });
+
+    let left: number[] = [];
+    let total = 0;
+    let wait = 0;
+    let gap = 0.15;
+    const run = loop(signal, (dt) => {
+      wait += dt;
+      let k = -1;
+      while (wait >= gap && left.length) {
+        wait -= gap;
+        k = left.shift()!;
+        const isNew = !got.has(k);
+        show(k, isNew);
+        take(k);
+      }
+      if (k >= 0) {
+        knob.style.transform = `rotate(${(total - left.length) * 90}deg)`;
+        q('[data-say]').textContent = got.size === KINDS - 1 ? 'あと1種類。' : `のこり${KINDS - got.size}種類。`;
+      }
+      if (left.length) return true;
+      knob.style.transform = '';
+      finish();
+      return false;
+    });
+    all.addEventListener('click', () => {
+      stopMoving();
+      if (got.size === KINDS) return;
+      // Draw the rest first, so that it takes about four seconds however long it turns out to be.
+      const have = new Set(got);
+      left = [];
+      while (have.size < KINDS) {
+        const k = spin(rnd, KINDS);
+        have.add(k);
+        left.push(k);
+      }
+      total = left.length;
+      one.disabled = all.disabled = true;
+      if (reduced()) {
+        for (const k of left) take(k);
+        show(left[left.length - 1]!, true);
+        return finish();
+      }
+      gap = Math.min(0.16, 4 / total);
+      wait = gap;
+      run.start();
+    });
+    again.addEventListener('click', () => {
+      stopMoving();
+      got = new Set();
+      count = since = doubles = mine = 0;
+      pile.replaceChildren();
+      pop.replaceChildren();
+      for (const s of slots) {
+        s.classList.remove('is-got');
+        s.querySelector('.gc-sr')!.textContent = `${s.dataset.slot}：まだ`;
+      }
+      one.hidden = all.hidden = false;
+      one.disabled = all.disabled = false;
+      again.hidden = true;
+      q('[data-say]').textContent = 'どれも、同じ割合で出ます。';
+      nums();
+      draw();
+    });
+
+    // ---- a thousand people
+    const PEOPLE = 1000;
+    const hist = q<HTMLCanvasElement>('[data-hist]', many);
+    const parts = q<HTMLCanvasElement>('[data-parts]', many);
+    let kinds = KINDS;
+    let sizes: number[] = [];
+    let waits: number[] = []; // on average, spins until the 1st, 2nd … new kind
+    let mean = 0;
+    let upto = 0;
+    const draw = () => {
+      if (!sizes.length) return;
+      const { c, w, h, t } = pen(hist);
+      // Bars of `each` spins; whoever needed more than the sheet holds stands in the last one.
+      const each = kinds > 10 ? 3 : 1;
+      const from = kinds;
+      const most = Math.round((expected(kinds) * 2.6) / each) * each;
+      const n = Math.floor((most - from) / each) + 1;
+      const bins = new Array<number>(n).fill(0);
+      for (const s of sizes) bins[Math.min(n - 1, Math.floor((s - from) / each))]!++;
+      const top = Math.max(...bins);
+      const shown = new Array<number>(n).fill(0);
+      for (const s of sizes.slice(0, upto)) shown[Math.min(n - 1, Math.floor((s - from) / each))]!++;
+      const low = h - 28;
+      const bw = w / n;
+      const x = (v: number) => Math.min(w - 4, Math.max(4, ((v - from) / each + 0.5) * bw));
+      c.fillStyle = t.muted;
+      shown.forEach((v, i) => v && c.fillRect(i * bw + 0.5, low - (v / top) * (low - 58), Math.max(1.5, bw - 1.5), (v / top) * (low - 58)));
+      c.fillStyle = t.line;
+      c.fillRect(0, low, w, 1);
+      c.font = font(13, false);
+      c.textBaseline = 'alphabetic';
+      c.textAlign = 'center';
+      c.fillStyle = t.muted;
+      const mark = kinds > 10 ? 40 : kinds > 5 ? 20 : 5;
+      for (let v = Math.ceil((from + 1) / mark) * mark; v < most - mark / 3; v += mark) c.fillText(`${v}回`, x(v), h - 8);
+      c.textAlign = 'right';
+      c.fillText(`${most}回〜`, w, h - 8);
+      if (upto < sizes.length) return;
+      const label = (text: string, at: number, y: number) => {
+        c.textAlign = 'center';
+        const half = c.measureText(text).width / 2;
+        c.fillText(text, Math.min(w - half, Math.max(half, at)), y);
+      };
+      c.fillStyle = t.text;
+      c.strokeStyle = t.text;
+      c.lineWidth = 2;
+      c.setLineDash([5, 4]);
+      c.beginPath();
+      c.moveTo(x(mean), 46);
+      c.lineTo(x(mean), low);
+      c.stroke();
+      c.setLineDash([]);
+      c.font = font(13);
+      // The name of the mean stands beside its line, on the side away from the visitor's.
+      const yours = mine && kinds === KINDS;
+      const after = !yours || mine <= mean;
+      c.textAlign = after ? 'left' : 'right';
+      c.fillText(`平均 ${mean.toFixed(1)}回`, x(mean) + (after ? 6 : -6), 58);
+      if (yours) {
+        hiLine(c, t, 4, () => {
+          c.moveTo(x(mine), 24);
+          c.lineTo(x(mine), low - 2);
+        });
+        c.fillStyle = t.text;
+        c.font = font(14);
+        label(`あなた ${mine}回`, x(mine), 15);
+      }
+    };
+    const drawParts = () => {
+      if (!sizes.length || upto < sizes.length) return;
+      const { c, w, h, t } = pen(parts);
+      const tall = h - 30;
+      let x = 1;
+      waits.forEach((v, i) => {
+        const wide = (v / mean) * (w - 2);
+        const last = i === waits.length - 1;
+        c.fillStyle = last ? t.hi : i % 2 ? t.muted : t.text;
+        c.fillRect(x, 2, wide - (last ? 0 : 1), tall);
+        if (last) {
+          c.strokeStyle = t.text;
+          c.lineWidth = 2;
+          c.strokeRect(x + 1, 2, wide - 2, tall);
+          c.fillStyle = t.onHi;
+          c.font = font(14);
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText(`${v.toFixed(1)}回`, x + wide / 2, 2 + tall / 2);
+        }
+        x += wide;
+      });
+      c.font = font(13, false);
+      c.textBaseline = 'alphabetic';
+      c.fillStyle = t.muted;
+      c.textAlign = 'left';
+      c.fillText('はじめの1つ', 0, h - 8);
+      c.textAlign = 'right';
+      c.fillText('さいごの1つ', w, h - 8);
+    };
+    const tell = () => {
+      const sorted = [...sizes].sort((a, b) => a - b);
+      const lastWait = waits[waits.length - 1]!;
+      q('[data-many-say]', many).textContent = `1000人の平均は${mean.toFixed(1)}回。早い人は${sorted[0]}回、遅い人は${sorted[PEOPLE - 1]}回でした。`;
+      q('[data-last]', many).textContent = `平均${mean.toFixed(1)}回のうち、${lastWait.toFixed(1)}回は、さいごの1つを待っていた回です。1回300円なら、${yen(mean * PRICE)}円のうち${yen(lastWait * PRICE)}円です。`;
+      let both = 0;
+      for (let i = 0; i < PEOPLE; i++) both += pair(rnd, kinds);
+      const each = both / PEOPLE / 2;
+      q('[data-alone]', many).textContent = `${mean.toFixed(1)}回`;
+      q('[data-each]', many).textContent = `${each.toFixed(1)}回`;
+      q('[data-friend]', many).textContent = `ダブりをゆずって、2人とも全部そろうまで。これも1000組でためしました。1人分のお金は、${yen(mean * PRICE)}円から${yen(each * PRICE)}円になります。`;
+    };
+    const pour = loop(signal, (dt) => {
+      upto = reduced() ? PEOPLE : Math.min(PEOPLE, upto + Math.max(1, Math.round((dt * PEOPLE) / 2.2)));
+      draw();
+      if (upto < PEOPLE) {
+        q('[data-many-say]', many).textContent = `${upto}人`;
+        return true;
+      }
+      drawParts();
+      tell();
+      done(many);
+      return false;
+    });
+    const start = () => {
+      const each = Array.from({ length: PEOPLE }, () => collect(rnd, kinds));
+      sizes = each.map((v) => v.reduce((a, b) => a + b, 0));
+      waits = Array.from({ length: kinds }, (_, i) => each.reduce((s, v) => s + v[i]!, 0) / PEOPLE);
+      mean = sizes.reduce((a, b) => a + b, 0) / PEOPLE;
+      upto = 0;
+      q('[data-out]', many).hidden = false;
+      pour.start();
+    };
+    q('[data-many]', many).addEventListener('click', (e) => {
+      start();
+      (e.currentTarget as HTMLElement).parentElement!.hidden = true;
+      hist.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' });
+    });
+    choose(q('[data-kinds]', many), (v) => {
+      kinds = Number(v);
+      start();
+    });
+    onLook(hist, signal, draw);
+    onLook(parts, signal, drawParts);
+    onLook(pile, signal, stack);
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-gacha.css';
+  @import '../../styles/lab-why.css';
+</style>

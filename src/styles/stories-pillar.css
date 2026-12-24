@@ -1,0 +1,129 @@
+/* A story read down a pillar: one piece of old wood beside the text, and pencil lines at their heights. */
+.pillar {
+  --wood: #c89a62;
+  --grain: #b5854d;
+  --pencil: #33261a;
+  --post: clamp(92px, 25vw, 170px);
+}
+
+.pl-mark {
+  display: grid;
+  grid-template-columns: var(--post) minmax(0, 1fr);
+  gap: 0 clamp(16px, 4vw, 40px);
+}
+
+.pl-wood {
+  position: relative;
+  background:
+    linear-gradient(90deg, transparent 13%, var(--grain) 13% 14.5%, transparent 14.5% 37%, var(--grain) 37% 37.8%, transparent 37.8% 71%, var(--grain) 71% 73%, transparent 73% 88%, var(--grain) 88% 88.8%, transparent 88.8%),
+    var(--wood);
+  color: var(--pencil);
+}
+
+.pl-mark:first-child .pl-wood {
+  border-top: 14px solid #7d5a34;
+}
+
+/* The pencil stands level with the first line of the text beside it. */
+.pl-wood i {
+  position: absolute;
+  top: calc(30px + var(--y, 0px));
+  right: 0;
+  width: var(--w, 78%);
+  height: 2px;
+  background: var(--pencil);
+}
+
+.pl-cm {
+  position: absolute;
+  top: 38px;
+  right: 8px;
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.pl-text {
+  /* What is far apart on the pillar is far apart on the page. */
+  padding: 14px 0 calc(26px + var(--down) * 5px);
+}
+
+/* One class more than the usual headings of a story, which are black labels. */
+.story-body .pl-text h2 {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  margin: 0 0 12px;
+  font-family: inherit;
+  font-size: var(--fs-base);
+  font-weight: 400;
+  line-height: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.9em;
+}
+
+.pl-text h2 b {
+  font-weight: 800;
+}
+
+.pl-text p {
+  word-break: normal;
+  --ph: 0;
+  margin: 0 0 1em;
+}
+
+.pl-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.pl-hole {
+  position: absolute;
+  top: 24px;
+  left: 46%;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--pencil);
+}
+
+/* Below the line of the flood the wood has another colour. */
+.is-water .pl-wood,
+.is-water ~ .pl-mark .pl-wood {
+  --wood: #b48854;
+  --grain: #a17644;
+}
+
+.is-water .pl-wood i {
+  width: 100%;
+  height: 5px;
+  background: #7d5a34;
+}
+
+.pl-train {
+  position: absolute;
+  top: 66px;
+  left: 12%;
+  width: 72%;
+  fill: none;
+  stroke: #c8281c;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.is-floor .pl-wood {
+  background: none;
+  border-top: 10px solid #7d5a34;
+}
+
+.is-floor .pl-cm {
+  color: var(--text);
+}

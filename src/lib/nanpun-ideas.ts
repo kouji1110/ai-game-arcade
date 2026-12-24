@@ -22,6 +22,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:yoyaku-gomei', min: 6, feel: 'think', say: { hitori: '7人のうち2匹がたぬき。6人の話を聞いて、票を入れます。', futari: '1台を2人で見て、だれに入れるか、小声で決めます。', minna: '全員で1人の幹事になって、票を多数決で決めます。' } },
   { ref: 'game:muzai-no-houga', min: 15, feel: 'word', laugh: true, say: { minna: '1人が被告人、ほかの人が決める。スマホは、まわして使います。' } },
   // ---- 考えるもの
+  { ref: 'game:santa-no-shitami', min: 3, feel: 'think', laugh: true, say: { hitori: '明るいうちに、通る道を決めておきます。', kodomo: 'ブロックを覚える係と、足を置く係に分かれて。', futari: '1歩ずつ交代で。ふんだほうの負け。' } },
   { ref: 'game:yuki-no-ashiato', min: 5, feel: 'think', say: { hitori: '重なった足あとの、上にあるほうが、あと。', kodomo: 'いちばん上の足あとはどれか、いっしょにさがします。', futari: '分かっても言わずに、「せーの」で指をさします。' } },
   { ref: 'game:hinata-neko', min: 5, feel: 'think', say: { hitori: 'ひなたに、ねこを1匹ずつ。考えれば、かならず決まります。' } },
   { ref: 'game:oshiire', min: 5, feel: 'think', say: { hitori: 'ふとんも箱も、すきまなく。入れる順番がすべてです。' } },
@@ -61,6 +62,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'story:otsuresama', min: 4, feel: 'read', say: { hitori: 'イブの迷子の受付の話です。後味は、よくありません。' } },
   { ref: 'story:sanpun-dake-rainen', min: 5, feel: 'read', say: { hitori: '駅の時計だけが、3分早く来年になります。' } },
   { ref: 'story:yomu-tabi-ni-ichigyou', min: 3, feel: 'read', say: { hitori: '13行の話を、13回読みます。読むたびに、別の話です。', futari: '1回読むごとに、いま何が起きているか言いあいます。', minna: '1人が声に出して読み、みんなで「どこが消えた？」を当てます。' } },
+  { ref: 'story:hyakunijuu-made', min: 4, feel: 'read', say: { hitori: '1本の柱についた線を、高いほうから順に読みます。' } },
   { ref: 'story:juunikai-kara', min: 4, feel: 'read', say: { hitori: '12階から1階まで読んで、こんどは下から上へ。同じ文が、別の話になります。', futari: '1人がおりながら読み、もう1人が、のぼりながら読みます。' } },
   { ref: 'story:teiin-9mei', min: 3, feel: 'read', say: { hitori: '文字のない絵だけの話。だれが何をかくしているか、上から見えます。', futari: '1枚ずつ見て、いま何が起きたかを言いあいます。', kodomo: '字がないので、いっしょに見られます。帽子の子に注目。' } },
   { ref: 'story:matsutake-no-basho', min: 5, feel: 'read', say: { hitori: '松茸の場所を言わずに死んだ伯父の、通夜の夜の話。', futari: 'かわりばんこに読んで、だれがいちばんほしがっているか当てます。' } },
@@ -100,6 +102,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'art:yama-no-asa', min: 3, feel: 'watch', say: { hitori: '山の上だけに朝日が当たるところを、待って見ます。', futari: '番号を変えて、登りたい山を1つずつえらびます。' } },
   { ref: 'art:koori-no-shita', min: 2, feel: 'watch', say: { hitori: '枝はまだつぼみ。氷にうつった枝を、よく見てください。', futari: '写真なら撮れない所が1つ。先に気づいたほうの勝ち。' } },
   // ---- 実験室
+  { ref: 'page:lab/gacha', min: 4, feel: 'think', say: { hitori: '何回でそろうか予想してから、回します。', kodomo: '出たおもちゃの名前を言いながら回します。', futari: '交代で回して、最後の1つを待ちます。', minna: '全員で回数を予想してから、まわします。' } },
   { ref: 'page:lab/monty-hall', min: 5, feel: 'think', say: { hitori: '替えるか、替えないか。1000人でやって確かめます。', futari: '1人は「替える」、1人は「替えない」で勝負します。', minna: '先に全員で予想を言ってから、ボタンを押します。' } },
   { ref: 'page:lab/hako', min: 5, feel: 'think', say: { hitori: '作戦を1つ考えてから、答えを見ます。', futari: '答えを見る前に、2人で作戦会議をします。', minna: '先に全員で作戦を1つ決めてから、動かします。' } },
   { ref: 'page:lab/ari', min: 4, feel: 'watch', say: { hitori: 'アリが何か始めるまで、気長に見ています。', kodomo: '紙を散らかして、アリに片づけさせてみます。' } },

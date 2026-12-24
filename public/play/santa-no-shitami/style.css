@@ -1,0 +1,287 @@
+/* 部屋のまわりも、札も、黒くぬったクレヨンの紙。字は、けずって出した色 */
+@font-face {
+  font-family: 'Tego';
+  src: url('tego.woff2') format('woff2');
+  font-display: swap;
+}
+:root {
+  --world: #15120f;
+  --world-ink: #fff4d8;
+  --world-soft: rgba(255, 244, 216, 0.16);
+  --black: #15120f;
+  --cream: #fff4d8;
+  --red: #e0301e;
+  --gold: #ffd21c;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--black);
+  color: var(--cream);
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body {
+  word-break: auto-phrase;
+  --ph: 1;
+}
+button {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+#app,
+#play,
+#title {
+  position: absolute;
+  inset: 0;
+}
+#play {
+  display: none;
+}
+#app[data-screen='play'] #play {
+  display: block;
+}
+#room {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 50px;
+  padding: max(3px, env(safe-area-inset-top, 0px)) 6px 0;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+#bar button {
+  pointer-events: auto;
+}
+#where {
+  margin: 0 auto;
+  font: 400 25px/1.1 'Tego', sans-serif;
+  -webkit-text-stroke: 0.6px currentColor;
+  white-space: nowrap;
+}
+.icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--cream);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+#foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--foot, 130px);
+  padding: 4px 16px max(12px, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+#foot button {
+  pointer-events: auto;
+}
+#say {
+  margin: 0;
+  font: 400 clamp(21px, 5.4vmin, 32px)/1.35 'Tego', sans-serif;
+  -webkit-text-stroke: 0.5px currentColor;
+  text-wrap: balance;
+}
+/* 夕方、窓の外のサンタにかからないように */
+#app:not([data-wide]) #say {
+  margin-top: auto;
+}
+#say:empty {
+  display: none;
+}
+#end {
+  width: min(460px, 100%);
+}
+#endTitle {
+  margin: 0;
+  font: 400 clamp(27px, 7.6vmin, 52px)/1.15 'Tego', sans-serif;
+  -webkit-text-stroke: 0.9px currentColor;
+  color: var(--gold);
+}
+#endLine {
+  margin: 5px 0 11px;
+  font-size: clamp(14px, 3.7vmin, 18px);
+  line-height: 1.5;
+  font-weight: 700;
+  white-space: pre-line;
+  text-wrap: balance;
+}
+.row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 10px;
+}
+.btn {
+  min-height: 50px;
+  padding: 4px 14px;
+  border: 2.5px solid var(--cream);
+  border-radius: 14px 11px 16px 10px;
+  font: 400 21px/1.15 'Tego', sans-serif;
+  -webkit-text-stroke: 0.5px currentColor;
+  color: var(--cream);
+}
+.btn.main {
+  border-color: var(--red);
+  background: var(--red);
+  color: #ffffff;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* 横に広い画面では、部屋の右に札 */
+#app[data-wide] #foot {
+  left: var(--side, 60%);
+  top: 50px;
+  height: auto;
+  padding: 0 40px 0 24px;
+  align-items: flex-start;
+  text-align: left;
+}
+#app[data-wide] #where {
+  margin: 0 0 0 calc(var(--side, 60%) - 26px);
+  font-size: 30px;
+}
+#app[data-wide] #sound {
+  margin-left: auto;
+}
+#app[data-wide] #end .row {
+  max-width: 400px;
+}
+#app[data-wide] #endLine {
+  margin: 14px 0 22px;
+}
+
+#sheet {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  padding: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(21, 18, 15, 0.86);
+}
+#card {
+  width: min(460px, 100%);
+  max-height: 100%;
+  padding: 4px 6px;
+}
+#card h2 {
+  margin: 0 0 14px;
+  font: 400 32px/1.2 'Tego', sans-serif;
+  -webkit-text-stroke: 0.8px currentColor;
+  color: var(--gold);
+}
+#card ul {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  font-size: 17px;
+  line-height: 1.55;
+  font-weight: 700;
+}
+#card .houses {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+#card .house {
+  min-height: 66px;
+  padding: 7px 12px;
+  border: 2.5px solid var(--cream);
+  border-radius: 13px 16px 11px 15px;
+  text-align: left;
+}
+#card .house b {
+  display: block;
+  font: 400 19px/1.2 'Tego', sans-serif;
+  -webkit-text-stroke: 0.5px currentColor;
+}
+#card .house span {
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+#card .house.done {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+#card .house:disabled {
+  border-style: dashed;
+  opacity: 0.5;
+  cursor: default;
+}
+#card > .btn {
+  width: 100%;
+}
+#live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (hover: none) {
+  #card .keys {
+    display: none;
+  }
+}
