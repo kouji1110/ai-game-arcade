@@ -2,10 +2,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 
+const TAKO = ['index.html', 'game.js', 'alive.js', 'logic.js', 'letters.js'];
 const ALL_KANA = Array.from({ length: 0x30f4 - 0x3041 + 1 }, (_, i) => String.fromCodePoint(0x3041 + i)).filter((c) => /[ぁ-んァ-ヴ]/.test(c)).join('');
 /**
- * Which game carries which poster font inside, and the files whose words are set in it (`more`: letters made elsewhere).
- * @typedef {{ slug: string, file: string, font: string, weight: number, part?: string, from?: string[], more?: string, licence?: string }} Cut
+ * Which game carries which poster font inside, and the files whose words are set in it (`more`: letters made elsewhere; `only`: for a heavy
+ * brush, just the Japanese letters really used, of this sort).
+ * @typedef {{ slug: string, file: string, font: string, weight: number, part?: string, from?: string[], more?: string, only?: RegExp, licence?: string }} Cut
  * @type {Cut[]}
  */
 export const GAME_LETTERS = [
@@ -26,6 +28,8 @@ export const GAME_LETTERS = [
   { slug: 'yuki-no-ashiato', file: 'maru', font: 'zen-maru-gothic', weight: 900, from: ['index.html', 'game.js', 'paint.js'] },
   { slug: 'ichijiya', file: 'anti', font: 'zen-antique', weight: 400, more: 'ぁあぃいぅうぇえぉおかがきぎくぐけげこごさざしじすずせぜそぞただちぢっつづてでとどなにぬねのはばぱひびぴふぶぷへべぺほぼぽまみむめもゃやゅゆょよらりるれろわをんー、。「」（）！・／0123456789一字屋今日客売入目人手回赤品物影遠早上同店短方度次光押言葉組ヒントしょう' },
   { slug: 'hitori-osouji', file: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, from: ['index.html', 'game.js', 'draw.js', 'rooms.js'] },
+  { slug: 'takoage', file: 'fude', font: 'yuji-syuku', weight: 400, from: TAKO, only: /[^一-龥]/, more: '0123456789' },
+  { slug: 'takoage', file: 'fude-kanji', font: 'yuji-syuku', weight: 400, licence: 'fude', from: TAKO, only: /[一-龥]/ },
   { slug: 'muzai-no-houga', file: 'fude', font: 'zen-antique', weight: 400, more: `${ALL_KANA}ー、。「」？！　＋−0123456789無罪有判決裁始見本何人番順自分目証拠一二三位事件被告障子影最後言出指開聞次終点同周遊方話返父母兄姉弟妹先生` },
   { slug: 'muzai-no-houga', file: 'jiken', font: 'zen-antique', weight: 400, licence: 'fude', more: muzai() },
   { slug: 'yofuke-oden', file: 'kiri', font: 'potta-one', weight: 400, more: '0123456789:/¥+！？…、 　円分売上夜更けののれんをしまうちょうちんが消えた店じまいひまなまずまずにぎわったの行列のできる屋台お客さんゼロ人品話聞いたさいこう記録もう一晩常連帳まだ固い頼まれていないすくった帰ってしまった捨てる音ありなしいちばん煮くずれおまかせつ大根たまごちくわこんにゃくはんぺん厚揚げすすめる遊び方とじるつづけるそれで回目ヤマおトキ源ミエ子新田くん角の席屋白井町' },
@@ -51,8 +55,9 @@ const PLAIN = `${kana(0x3041, 0x3093)}${kana(0x30a1, 0x30f4)}ー々、。・！�
  * Every letter the game can show: kana, figures, marks and the kanji of its own words. Comments are not shown.
  * @param {Cut} cut
  */
-export function lettersOf({ slug, from = [], more = '' }) {
+export function lettersOf({ slug, from = [], more = '', only }) {
   if (!from.length) return more;
   const text = from.map((f) => readFileSync(join('public/play', slug, f), 'utf8').replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|(^|[^:'"])\/\/.*/g, '$1')).join('');
+  if (only) return [...new Set(more + (text.match(/[ぁ-んァ-ヶー一-龥々、。・！？「」…]/g) ?? []).filter((ch) => only.test(ch)).join(''))].sort().join('');
   return [...new Set(PLAIN + more + (text.match(/[A-Za-z0-9一-龥々！-～×→＋]/g) ?? []).join(''))].sort().join('');
 }

@@ -219,6 +219,41 @@ export function stepLetter(s) {
   if (s.t > 16) s.done = 'kasure';
 }
 
+/**
+ * お手本から、大きくはなれた、はじめの所。{ x, y 書いた所、tx, ty いちばん近いお手本の所、d はなれた長さ、say ひとこと }
+ * 横のずれは、そのあともずっと残る。だから、いちばん遠い所ではなく、はなれはじめた山を言う。
+ * 指で変えられるのは高さだけなので、高さのちがいを先に言う。右と左は、線がたてに立っている所だけ。
+ */
+export function slip(path, tehon) {
+  const n = 48;
+  const p = spread(path, n);
+  const q = spread(tehon, n);
+  // 書いた順に見くらべる。目には「すぐ横の朱の線」とのちがいに見えるので、前後の少しの中で、いちばん近い所と
+  const off = p.map(([x, y], i) => {
+    let best = null;
+    for (let j = Math.max(0, i - 8); j <= Math.min(n - 1, i + 8); j++) {
+      const d = Math.sqrt((x - q[j][0]) ** 2 + (y - q[j][1]) ** 2);
+      if (!best || d < best.d) best = { j, d };
+    }
+    return best;
+  });
+  const most = Math.max(...off.map((o) => o.d));
+  let i = 0;
+  while (i < n - 1 && off[i].d < Math.min(most * 0.6, BOX * 0.12)) i++;
+  while (i < n - 1 && off[i + 1].d > off[i].d && off[i].d < BOX * 0.2) i++;
+  const { j, d } = off[i];
+  const [dx, dy] = [p[i][0] - q[j][0], p[i][1] - q[j][1]];
+  return { x: p[i][0], y: p[i][1], tx: q[j][0], ty: q[j][1], d, say: Math.abs(dy) > Math.abs(dx) * 0.45 ? (dy > 0 ? '高すぎ' : '低すぎ') : dx > 0 ? '右すぎ' : '左すぎ' };
+}
+/** いま、お手本の線の上にいるか（1 は線の上、0 は大きくはなれている）。 */
+export function onLine(s) {
+  const { x, y } = s.k;
+  const at = Math.min(s.tehon.length - 1, Math.round((s.went / s.len) * s.tehon.length));
+  let d = Infinity;
+  for (let i = Math.max(0, at - 40); i < Math.min(s.tehon.length, at + 40); i++) d = Math.min(d, (s.tehon[i][0] - x) ** 2 + (s.tehon[i][1] - y) ** 2);
+  return Math.max(0, Math.min(1, 1.25 - Math.sqrt(d) / 30));
+}
+
 /* ---- 下で見ている人が、字を読む ---- */
 const known = [];
 for (const o of WORKS) for (const p of o.parts) known.push({ c: p.c, path: p.path });
