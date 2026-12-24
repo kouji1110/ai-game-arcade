@@ -23,10 +23,10 @@ const own = homes.find((h) => (Astro.props.current ? h.ref === Astro.props.curre
   <div class="town-row" data-town-row data-homes={homes.map((h) => `${h.id} ${h.path}`).join('\n')} aria-hidden="true"></div>
   <div class="town-ground band-ink"><div data-soudan hidden></div><div data-lost hidden></div><div class="town-in">
     <p class="town-say">
-      {own ? <><b>{own.at.district.name}の「{own.at.spot}」に、</b><b>明かりがつきました。</b></> : <><b>作品を開くと、</b><b>その家に明かりがつきます。</b></>}
+      {own ? <><b>この作品は、{own.at.district.name}の</b><b>「{own.at.spot}」にあります。</b></> : <><b>ここは、となり町。</b><b>作品を開くと、</b><b>その家に明かりがつきます。</b></>}
       <span data-town-alone hidden>いまは、AIの小屋だけ</span>
       <span data-town-shoto hidden></span>
-      <span data-town-count hidden>開いた家 <b class="num" data-town-been></b> / {homes.length}</span>
+      <span data-town-count hidden>明かりは、あなたが開いた作品 <b class="num" data-town-been></b> / {homes.length}</span>
     </p>
     <p class="town-go">
       <a class="btn btn-quiet" href={machiPath(base, own?.id)}>{own ? '近くの家を見る' : '町の地図を見る'}</a>

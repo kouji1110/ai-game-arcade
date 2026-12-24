@@ -336,6 +336,11 @@ function taken(side, id) {
   else el.animate([{ transform: 'none' }, { transform: 'scale(1.22)', offset: 0.18 }, { transform: 'scale(1.22)', offset: 0.6 }, { transform: `translate(${to.left + to.width / 2 - box.left - s.x - s.w / 2}px, ${to.top + 20 - box.top - s.y - s.h / 2}px) scale(.15)` }], { duration: 950, easing: 'ease-in-out' }).finished.then(done, done);
   const who = m.who === 'two' ? (side === 'mine' ? '右の人が取った。' : '左の人が取った。') : side === 'mine' ? '取った！' : `${nameOf()}が取った。`;
   say(`${who}${text}`);
+  // 3人が3人とも、どちらが取ったのかを上の数字で確かめていた。取った人を、大きく先に言う。
+  const by = document.createElement('b');
+  by.textContent = who;
+  $('say').firstChild?.replaceWith(by, text);
+  layout();
   if (m.who === 'mio' && !save.told) ((save.told = true), store());
   later(goOn, Math.max(1.9, Math.min(lengthOf(id) - nowT() + 0.7, 4.5)));
 }

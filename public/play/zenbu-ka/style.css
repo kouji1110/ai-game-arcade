@@ -61,6 +61,7 @@ button { margin: 0; border: 0; padding: 0; background: none; color: inherit; fon
 #foot { grid-area: foot; min-height: 70px; padding: 8px 12px 10px; display: grid; gap: 8px; align-content: center; background: var(--ink); color: var(--paper); }
 #say { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 700; text-align: center; text-wrap: balance; }
 #say:empty { display: none; }
+#say b { display: block; font-size: 24px; line-height: 1.25; }
 #acts, .acts { display: flex; gap: 8px; }
 #acts:empty { display: none; }
 .btn { flex: 1; min-height: 52px; padding: 6px 14px; border-radius: 8px; background: var(--paper); color: var(--ink); font: 800 20px/1.2 'Toku', serif; }

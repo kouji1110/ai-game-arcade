@@ -87,7 +87,7 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
     </script>
     <ClientRouter />
   </head>
-  <body>
+  <body class:list={[Astro.url.pathname !== base && 'is-inside']}>
     <a class="skip-link" href="#main">本文へ移動</a>
     <header class="site-header" transition:name="site-header" transition:animate="none">
       <div class="header-in">

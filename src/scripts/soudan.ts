@@ -57,12 +57,11 @@ export function meet(town: HTMLElement): void {
   if (!talk) return;
 
   // One thing at a time asks to be pressed (nobody pressed the talk beside the yellow button of the lost thing): before their
-  // own house people talk and the thing lies there quietly; before any other they stay in until it is picked up.
+  // own house people talk and the thing waits before another one; before any other they stay in until it is picked up.
   const lying = town.querySelector<HTMLElement>('[data-lost] .lost-lying:not(.is-pocket)');
   if (lying) {
     if (!TOWNSPEOPLE.some((p) => p.ref === here)) return;
-    lying.classList.add('is-pocket');
-    lying.querySelector('.btn')!.className = 'btn btn-quiet';
+    lying.closest<HTMLElement>('[data-lost]')!.hidden = true;
   }
 
   const a = place('a');

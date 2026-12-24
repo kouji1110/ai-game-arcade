@@ -15,6 +15,9 @@ export function lifeRuler(dock: HTMLElement, { from, to }: { from: number; to: n
   const on = { signal };
   const ruler = dock.querySelector<HTMLElement>('[data-ruler]')!;
   const label = dock.querySelector<HTMLElement>('[data-year-now]')!;
+  // Three visitors of a review did not see that it moves: it says so until it has been moved.
+  const hint = dock.querySelector<HTMLElement>('[data-year-hint]');
+  const began = Number(label.textContent!.replace(/\D/g, ''));
   const now = () => Number(ruler.getAttribute('aria-valuenow'));
   const at = (event: PointerEvent) => {
     const box = ruler.getBoundingClientRect();
@@ -63,6 +66,7 @@ export function lifeRuler(dock: HTMLElement, { from, to }: { from: number; to: n
     /** Write the year on the grip. Where it stands is --at, on the page's own box. */
     tell(year: number) {
       label.textContent = `${year}年`;
+      if (year !== began) hint?.remove();
       ruler.setAttribute('aria-valuenow', String(year));
       ruler.setAttribute('aria-valuetext', `${year}年`);
     },

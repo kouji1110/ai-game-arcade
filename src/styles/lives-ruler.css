@@ -111,19 +111,34 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Beside the year, on the side where there is more room. */
+.lw-hint {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 30px;
+  white-space: nowrap;
+}
+
+.lw-hint span + span {
+  display: none;
+}
+
 .lw-decade,
 .lw-now {
   position: absolute;
   bottom: 0;
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
+  font-weight: 700;
   line-height: 16px;
-  color: var(--dim);
+  color: #d3d5dc;
   transform: translateX(-50%);
 }
 
 .lw-now {
-  color: var(--paper);
-  font-weight: 700;
+  color: var(--hi);
 }
 
 @media (max-width: 1000px) {
@@ -133,6 +148,14 @@
 }
 
 @media (max-width: 640px) {
+  .lw-hint span {
+    display: none;
+  }
+
+  .lw-hint span + span {
+    display: inline;
+  }
+
   .lw-dock {
     gap: 0;
     padding-inline: 0;

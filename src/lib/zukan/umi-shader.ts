@@ -198,7 +198,7 @@ vec3 veil(vec3 c, vec3 ro, vec3 rd, float t, vec3 sun) { vec3 o = own(ro), d = o
 `),
 
   scalyfoot: body(0.5, `vec3 own(vec3 p) { p.xz = rot(uTurn + 0.5) * p.xz; p.y += 0.12; return p; }
-float shell(vec3 p) { p -= vec3(-0.12, 0.34, -0.12); p /= 1.28; float d = 1e3, a = -1.1, q = 1.0; for (int i = 0; i < 22; i++) { vec3 c = vec3(0.34 * (1.0 - q), q * 0.31 * sin(a), q * 0.40 * cos(a)); d = smin(d, length(p - c) - 0.235 * q, 0.05 * q); a += 0.42; q *= 0.925; } return (d - 0.004 * sin(atan(p.y, p.z) * 40.0)) * 1.05; }
+float shell(vec3 p) { p -= vec3(-0.12, 0.34, -0.12); p /= 1.28; float d = 1e3, a = -1.1, q = 1.0; for (int i = 0; i < 30; i++) { vec3 c = vec3(0.08 - 0.46 * (1.0 - q), q * 0.24 * sin(a), q * 0.27 * cos(a)); d = smin(d, length((p - c) * vec3(1.0, 1.0, 0.94)) - 0.275 * q, 0.03 * q); a += 0.42; q *= 0.925; } return d - 0.0022 * sin(atan(p.y, p.z) * 64.0); }
 /** Overlapping scales, row by row. */
 float scales(vec3 p, out float s) { float d = egg(p - vec3(0.0, -0.18, 0.10), vec3(0.52, 0.24, 0.92)); float a = atan(p.y + 0.30, p.x) * 5.2, z = p.z * 8.6; vec2 u = vec2(a + 0.5 * mod(floor(z), 2.0), z); vec2 f = fract(u) - vec2(0.5, 0.0); s = 1.0 - f.y; float tip = smoothstep(0.62, 0.40, length(vec2(f.x, f.y * 0.55))); return d - 0.050 * s * tip - 0.01; }
 float map(vec3 p) { p = own(p); float s, d = scales(p, s) * 0.7; d = max(d, -(p.y + 0.38)); d = min(d, shell(p)); vec3 q = vec3(abs(p.x), p.yz); d = smin(d, egg(p - vec3(0.0, -0.10, 0.96), vec3(0.16, 0.12, 0.18)), 0.06); d = min(d, cap(q, vec3(0.09, -0.06, 1.02), vec3(0.24, 0.04, 1.26 + 0.02 * sin(T)), 0.022)); return min(d, max((p.y + 0.40 - 0.10 * fbm(p * 3.0)) * 0.7, length(p) - 1.42)); }

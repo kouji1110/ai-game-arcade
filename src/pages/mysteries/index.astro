@@ -8,36 +8,40 @@ import { publishedUso } from '../../data/uso';
 import { mysteryPath, usoPath } from '../../lib/paths';
 
 const base = import.meta.env.BASE_URL;
-const solo = publishedUso();
+/** The shortest one first and large: it is the one to begin with. */
+const wall = publishedUso().toSorted((a, b) => a.minutes - b.minutes);
 const group = publishedMysteries(await getCollection('mysteries'));
 ---
 
 <BaseLayout title="ミステリー" description="ひとりで読んで解く「うそさがし」と、集まって遊ぶマーダーミステリー。どちらもAIが書いたオリジナルです。">
-  <section class="liar" data-liar={JSON.stringify(solo.map(({ title, nick }) => ({ title, nick })))} aria-labelledby="solo-title">
+  <section class="liar" data-liar={JSON.stringify(wall.map(({ title, nick }) => ({ title, nick })))} aria-labelledby="solo-title">
     <div class="liar-head">
       <h1>ミステリー</h1>
-      <h2 id="solo-title">{solo.length}枚のうち1枚は、<span class="nw">うそつき。</span></h2>
-      <p role="status" data-liar-say>どのせりふが、うそ？　題名とくらべて、押してください。「、」は数えません。</p>
+      <h2 id="solo-title">町の記録に、<span class="nw">うそが1行。</span></h2>
     </div>
-    <ol class="liar-wall" style={`--n: ${solo.length}`}>
-      {solo.map((item, i) => (
-        <li>
-          <button type="button" class="liar-says" data-liar-says disabled><span></span><small hidden></small></button>
-          <a href={usoPath(base, item.slug)} data-new-id={`u:${item.slug}`} aria-label={item.title}>
+    <ol class="liar-wall">
+      {wall.map((item, i) => (
+        <li class:list={[i === 0 && 'liar-first']}>
+          <button type="button" class="liar-says" data-liar-says hidden><span></span><small hidden></small></button>
+          <a href={usoPath(base, item.slug)} data-new-id={`u:${item.slug}`}>
             <span class="my-hang">
-              <MysteryCover slug={item.slug} phone={170} wide={260} eager={i < 3} />
+              <MysteryCover slug={item.slug} phone={170} wide={i ? 230 : 330} eager={i < 3} />
               <span class="my-marks"><span class="my-new">新着</span><span data-uso-mark={item.slug} hidden></span></span>
             </span>
+            <span class="liar-case">
+              {i === 0 && <span class="liar-begin">はじめての1本に</span>}
+              <strong>{item.title}</strong>
+              <span class="liar-sum">{item.summary}</span>
+              {i === 0 ? <span class="btn btn-hi">{item.minutes}分で、解いてみる</span> : <small>{item.minutes}分</small>}
+            </span>
           </a>
-          <div class="liar-case">
-            <strong>{item.title}</strong>
-            <p>{item.summary}</p>
-            <a class="btn" href={usoPath(base, item.slug)} aria-label={`${item.title}を読む`}><span class="liar-long">この事件を</span>読む</a>
-          </div>
         </li>
       ))}
     </ol>
-    <p class="liar-how">どの事件も、町の記録のなかに、うそが1行だけ。1つ10分くらい、ひとりで解けます。はじめてなら、3分の「毎晩8時のまちがい電話」から。</p>
+    <div class="liar-play" data-liar-play hidden>
+      <p role="status" data-liar-say>おまけ。この{wall.length}枚のポスターにも、うそつきが1枚います。</p>
+      <button type="button" class="btn" data-liar-ask>ポスターに、しゃべらせる</button>
+    </div>
   </section>
 
   <section class="my-group band-ink" aria-labelledby="group-title">
@@ -82,12 +86,24 @@ const group = publishedMysteries(await getCollection('mysteries'));
     const say = wall?.querySelector<HTMLElement>('[data-liar-say]');
     if (!wall || !say) return;
     const posters = JSON.parse(wall.dataset.liar!) as Poster[];
+    const play = wall.querySelector<HTMLElement>('[data-liar-play]')!;
+    const ask = wall.querySelector<HTMLButtonElement>('[data-liar-ask]')!;
+    const buttons = [...wall.querySelectorAll<HTMLButtonElement>('[data-liar-says]')];
+    play.hidden = false;
+    // Before 2026-12-25 they spoke from the start, and who came for a story met a game about the titles.
+    ask.addEventListener('click', () => {
+      for (const b of buttons) b.hidden = false;
+      wall.classList.add('is-asking');
+      ask.hidden = true;
+      say.textContent = 'どのせりふが、うそ？　題名とくらべて、押してください。「、」は数えません。';
+      wall.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      buttons[0]!.focus({ preventScroll: true });
+    });
     const claims = claimsOf(posters, Date.parse(jstDay(new Date())) / 86_400_000);
     let tries = 0;
-    wall.querySelectorAll<HTMLButtonElement>('[data-liar-says]').forEach((button, i) => {
+    buttons.forEach((button, i) => {
       const claim = claims[i]!;
       button.firstElementChild!.textContent = claim.text.replace(/「.+?」/, (name) => [...name].join('\u2060'));
-      button.disabled = false;
       button.addEventListener('click', () => {
         if (wall.classList.contains('is-found') || button.classList.contains('is-honest')) return;
         tries += 1;
@@ -105,7 +121,7 @@ const group = publishedMysteries(await getCollection('mysteries'));
     });
   });
 
-  /** Which of the three this browser has solved. */
+  /** Which of them this browser has solved. */
   onPage('mysteries-done', () => {
     const marks = document.querySelectorAll<HTMLElement>('[data-uso-mark]');
     if (!marks.length) return;

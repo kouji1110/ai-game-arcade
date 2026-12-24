@@ -23,6 +23,7 @@ const hue = new Map(people.map((p) => [p.id, p.hue]));
   <button type="button" class="lw-step" data-step="-1" aria-label="1年前" hidden>‹</button>
   <div class="lw-ruler" data-ruler aria-label="見る年">
     <span class="lw-year" data-year-now>{year}年</span>
+    <span class="lw-hint" data-year-hint aria-hidden="true"><span>横に動かすと、年が変わります</span><span>← 動かせます</span></span>
     <svg viewBox={`0 0 ${score.w} ${score.h}`} preserveAspectRatio="none" aria-hidden="true">
       {score.meets.map((m) => <path class="lw-meet" d={`M${m.x} ${m.y0}V${m.y1}`} />)}
       {score.lines.map((l) => (

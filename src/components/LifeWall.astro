@@ -8,7 +8,7 @@ import LifePicture from './LifePicture.astro';
 import LifeRuler from './LifeRuler.astro';
 import type { Cast, Meet } from '../lib/lives-cast';
 import { hereAt, lastSpan, openingYear, tellOf, tellers, wallCaption, wallColumns, wallYears, yearAt } from '../lib/lives-wall';
-import { lifePath, lifeTimelinePath } from '../lib/paths';
+import { lifePath, lifeTimelinePath, paradePath } from '../lib/paths';
 
 interface Props {
   people: readonly Cast[];
@@ -66,7 +66,7 @@ const cols = wallColumns(n);
             data-line={lineOf(p)}
           >
             <LifePicture slug={p.id} phone={113} wide={170} alt={p.name} eager={i < 6} />
-            <span class="lw-age" data-age>{wallCaption(p, year)}</span>
+            <span class="lw-cap"><span class="lw-name" aria-hidden="true">{p.short}</span><span class="lw-age" data-age>{wallCaption(p, year)}</span></span>
             <span class="life-news" hidden />
           </a>
         </li>
@@ -89,6 +89,7 @@ const cols = wallColumns(n);
   <LifeRuler people={people} meets={meets} year={year} thisYear={thisYear} />
 </section>
 <p class="lw-all">
+  <a class="btn btn-hi lw-film" href={paradePath(base)}>みんなの一生を、早送りで見る（約3分）</a>
   <a href="#beside" data-beside-go hidden>あなたの一生と並べる</a>
   <a href={lifeTimelinePath(base, year)} data-all-year>{year}年を、全員ぶん読む</a>
 </p>

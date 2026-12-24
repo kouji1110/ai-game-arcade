@@ -1,60 +1,65 @@
-/* ---------- The head of /mysteries/: posters on a dark wall, each saying one thing, one of them lying ---------- */
+/* ---------- The head of /mysteries/: the cases on a dark wall, the one to begin with large. Asked to, every poster says one thing
+   (lib/uso-wall.ts), and one of them lies ---------- */
 .liar {
   --wall: #3a1717;
   margin: 16px calc(50% - 50vw) 0;
-  padding: clamp(24px, 3vw, 44px) clamp(16px, 3vw, 48px) 40px;
+  padding: clamp(18px, 2.4vw, 36px) clamp(16px, 3vw, 48px) 36px;
   background: var(--wall);
   color: #ffffff;
+  scroll-margin-top: var(--header-h);
 }
 
 .liar-head,
 .liar-wall,
-.liar-how {
+.liar-play {
   max-width: 1500px;
   margin-inline: auto;
 }
 
+.liar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 24px;
+}
+
 .liar h1 {
+  margin: 0;
+  font-size: clamp(2.2rem, 4vw, 3.8rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.liar h2 {
   margin: 0;
   font-size: var(--fs-xl);
   line-height: 1.4;
 }
 
-.liar h2 {
-  margin: 0;
-  font-size: clamp(2.2rem, 5.2vw, 5rem);
-  line-height: 1.16;
-  letter-spacing: -0.03em;
-}
-
-.liar [data-liar-say] {
-  min-height: 1.7em;
-  margin: 8px 0 0;
-  font-size: var(--fs-lg);
-  font-weight: 700;
-  line-height: 1.7;
-}
-
+/* The first case stands large beside its words, the others in the rest of the row. */
 .liar-wall {
   display: grid;
-  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-  gap: 0 clamp(14px, 1.8vw, 28px);
-  margin-block: 18px 0;
+  grid-template-columns: minmax(0, 3.1fr) repeat(5, minmax(0, 1fr));
+  gap: 0 clamp(14px, 1.6vw, 26px);
+  margin-block: 20px 0;
   padding: 0;
   list-style: none;
 }
 
 .liar-wall li {
+  min-width: 0;
+}
+
+.is-asking .liar-wall li {
   display: grid;
   grid-template-rows: subgrid;
-  grid-row: span 3;
-  min-width: 0;
+  grid-row: span 2;
 }
 
 .liar-says {
   position: relative;
   align-self: end;
-  min-height: 100px;
+  min-height: 84px;
   margin-bottom: 20px;
   padding: 12px 16px 18px;
   border: 0;
@@ -120,7 +125,6 @@
   content: 'うそ？';
 }
 
-.liar-says[disabled]::before,
 .is-found .liar-says:not(.is-honest, .is-liar)::before {
   content: none;
 }
@@ -139,7 +143,8 @@
   line-height: 1.5;
 }
 
-.liar-says small[hidden] {
+.liar-says small[hidden],
+.liar-says[hidden] {
   display: none;
 }
 
@@ -161,7 +166,57 @@
   outline-offset: 3px;
 }
 
+.liar-play {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  margin-top: 30px;
+}
+
+.liar-play p {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+/* While they speak, the question stands over them. */
+.liar.is-asking {
+  display: flex;
+  flex-direction: column;
+}
+
+.is-asking .liar-head,
+.is-asking .liar-wall,
+.is-asking .liar-play {
+  width: 100%;
+}
+
+.is-asking .liar-wall {
+  order: 1;
+}
+
+.is-asking .liar-play {
+  margin-top: 6px;
+}
+
+.is-asking .liar-play p {
+  font-size: var(--fs-lg);
+}
+
+.liar-play .btn {
+  background: #5a2b2b;
+  color: #ffffff;
+}
+
+.liar-play .btn[hidden],
+.liar-play[hidden] {
+  display: none;
+}
+
 .liar-wall li > a {
+  display: block;
   color: inherit;
   text-decoration: none;
 }
@@ -170,156 +225,155 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 12px;
-  padding-top: 14px;
+  gap: 6px;
+  padding-top: 12px;
 }
 
 .liar-case strong {
   font-family: var(--display);
-  font-size: var(--fs-lg);
+  font-size: var(--fs-md);
   font-weight: 800;
   line-height: 1.4;
   word-break: auto-phrase;
   --ph: 1;
 }
 
-.liar-case p {
-  flex: 1;
-  margin: 0;
-  font-size: var(--fs-md);
+.liar-sum {
+  font-size: var(--fs-sm);
   line-height: 1.7;
   word-break: auto-phrase;
   --ph: 1;
 }
 
-.liar-case .btn {
-  min-height: 48px;
+.liar-case small {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.liar-wall .liar-first > a {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.liar-first .liar-case {
+  gap: 12px;
+  padding: 0;
+}
+
+.liar-first strong {
+  font-size: clamp(1.5rem, 2.2vw, 2.25rem);
+  line-height: 1.25;
+}
+
+.liar-first .liar-sum {
+  font-size: var(--fs-md);
+}
+
+.liar-begin {
+  padding: 2px 12px;
+  border-radius: var(--r-pill);
   background: #ffffff;
   color: #0f1014;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  line-height: 1.8;
 }
 
-.is-found .liar-case .btn {
-  background: var(--hi);
+.liar-first .btn {
+  min-height: 52px;
+  line-height: 1.35;
+  white-space: normal;
 }
 
-.liar-how {
-  margin-block: 28px 0;
-  line-height: 1.7;
+/* Narrower: the first one over the whole width, the others under it. */
+@media (max-width: 1240px) {
+  .liar-wall {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    row-gap: 30px;
+  }
+
+  .is-asking .liar-wall {
+    row-gap: 0;
+  }
+
+  .liar-first {
+    grid-column: 1 / -1;
+  }
+
+  .is-asking .liar-first {
+    margin-bottom: 26px;
+  }
+
+  .is-asking .liar-first .liar-says {
+    justify-self: start;
+    min-height: 64px;
+  }
+
+  .liar-wall .liar-first > a {
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    gap: 32px;
+  }
 }
 
-/* A row for every poster: it stands on the left, and what it says and what happened beside it. */
 @media (max-width: 999px) {
   .liar-wall {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 26px;
-    max-width: 720px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .liar-wall li {
-    grid-template: auto 1fr / 42% minmax(0, 1fr);
-    grid-row: auto;
-    gap: 0 20px;
-  }
-
-  .liar-wall li > a {
-    grid-area: 1 / 1 / 3 / 2;
-  }
-
-  .liar-says {
-    grid-area: 1 / 2;
-    align-self: start;
-    min-height: 64px;
-    margin: 6px 0 0;
-  }
-
-  .liar-says::after {
-    top: 24px;
-    left: -13px;
-    border-width: 9px 14px 9px 0;
-    border-top-color: transparent !important;
-    border-right-color: var(--say, #ffffff);
-  }
-
-  .liar-says.is-honest,
-  .is-found .liar-says:not(.is-liar) {
-    --say: #d9cccc;
-  }
-
-  .liar-says.is-liar {
-    --say: var(--hi);
-  }
-
-  .liar-case {
-    grid-area: 2 / 2;
-    justify-content: flex-end;
+  .is-asking .liar-wall li {
+    margin-bottom: 26px;
   }
 }
 
-/* On a phone the five have to be compared, so all of them stand in one window. */
 @media (max-width: 640px) {
   .liar {
-    padding-top: 18px;
+    margin-top: 10px;
+    padding-top: 12px;
+  }
+
+  .liar h1 {
+    font-size: var(--fs-2xl);
+  }
+
+  .liar h2 {
+    font-size: var(--fs-md);
   }
 
   .liar-wall {
-    gap: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 14px;
     margin-top: 12px;
   }
 
-  .liar-wall li {
-    grid-template-columns: 25% minmax(0, 1fr);
-    gap: 0 16px;
+  .liar-wall .liar-first > a {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .liar-first .liar-case {
+    gap: 8px;
+  }
+
+  .liar-first strong {
+    font-size: var(--fs-xl);
+  }
+
+  .liar-first .liar-sum {
+    font-size: var(--fs-sm);
+  }
+
+  .liar-first .btn {
+    padding-inline: 14px;
   }
 
   .liar-says {
-    min-height: 58px;
-    margin-top: 0;
-    padding: 7px 58px 7px 12px;
+    padding: 10px 12px 18px;
+    font-size: var(--fs-sm);
+  }
+
+  .is-asking .liar-play p {
     font-size: var(--fs-md);
-    line-height: 1.45;
-  }
-
-  .liar-says::before {
-    right: 8px;
-    bottom: 8px;
-    padding-inline: 10px;
-  }
-
-  .liar-says.is-liar::before {
-    font-size: var(--fs-md);
-  }
-
-  .liar-says::after {
-    top: 20px;
-  }
-
-  .liar-case {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding-top: 8px;
-  }
-
-  .liar-case strong {
-    font-size: var(--fs-md);
-    line-height: 1.35;
-  }
-
-  .liar-case p,
-  .liar-long {
-    display: none;
-  }
-
-  .liar-case .btn {
-    flex: none;
-    min-height: 44px;
-    padding-inline: 18px;
-  }
-
-  .liar [data-liar-say] {
-    min-height: 3.4em;
-    margin-top: 4px;
-    font-size: var(--fs-base);
   }
 }

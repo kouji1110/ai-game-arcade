@@ -118,9 +118,31 @@
   outline: none;
 }
 
+.lw-cap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  margin-top: 7px;
+}
+
+.lw-name {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.life-wall [data-here='unborn'] .lw-name,
+.life-wall [data-here='done'] .lw-name {
+  color: var(--dim);
+}
+
+.lw-me .lw-age {
+  margin-top: 7px;
+}
+
 .lw-age {
   display: block;
-  margin-top: 7px;
   font-family: var(--display);
   font-size: var(--fs-lg);
   font-weight: 800;
@@ -293,6 +315,11 @@
   justify-content: flex-end;
   gap: 0 28px;
   margin: 20px 0 0;
+}
+
+.lw-all .lw-film {
+  margin-right: auto;
+  color: var(--on-hi);
 }
 
 .lw-all a[hidden] {
@@ -509,8 +536,11 @@
     grid-column: span var(--s3);
   }
 
-  .lw-age {
+  .lw-cap {
     margin-top: 4px;
+  }
+
+  .lw-age {
     font-size: var(--fs-base);
   }
 

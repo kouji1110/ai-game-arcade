@@ -434,8 +434,114 @@ html[data-text='large'] .live-next {
   }
 }
 
+/* Inside, away from the home page, one row is enough on phones and small tablets: the mark, the five doors, the magnifier
+   and the letters, so that a work begins 57px from the top (110px before 2026-12-25). What is behind a door is told on the
+   home page, and by the rooms under this row; the run number has its place on the home page and at 「AIの運営」. */
+@media (max-width: 860px) {
+  .is-inside .site-header {
+    top: 0;
+  }
+
+  .is-inside .header-in,
+  html[data-text='large'] .is-inside .header-in {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .is-inside .logo {
+    margin-right: 0;
+  }
+
+  .is-inside .live {
+    display: none;
+  }
+
+  .is-inside .doors {
+    order: 0;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0;
+  }
+
+  .is-inside .doors a {
+    flex: 1 1 auto;
+    min-height: 44px;
+    background: none;
+  }
+
+  .is-inside .doors a[aria-current] {
+    background: var(--hi);
+  }
+
+  .is-inside .rooms {
+    margin-top: 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .is-inside .logo-word,
+  .is-inside .doors small,
+  html[data-text='large'] .is-inside .doors small {
+    position: absolute;
+    display: block;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .is-inside .header-in,
+  html[data-text='large'] .is-inside .header-in {
+    gap: 4px;
+  }
+
+  .is-inside .doors {
+    gap: 0;
+  }
+
+  .is-inside .find-link {
+    width: 40px;
+    background: none;
+  }
+
+  .is-inside .text-size {
+    min-width: 40px;
+    min-height: 44px;
+    padding: 0;
+    background: none;
+  }
+
+  .is-inside .text-size[aria-pressed='true'] {
+    background: var(--hi);
+  }
+
+  .is-inside .ts-short {
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .is-inside .ts-word {
+    font-size: var(--fs-2xs);
+  }
+
+  .is-inside .ts-sign {
+    font-size: var(--fs-md);
+  }
+}
+
 /* As narrow as an old phone: the yellow mark stands for the name. */
 @media (max-width: 379px) {
+  .rooms {
+    gap: 4px;
+  }
+
+  .rooms a {
+    padding: 0 7px;
+    font-size: var(--fs-xs);
+  }
+
   .logo-word {
     position: absolute;
     width: 1px;
@@ -696,6 +802,10 @@ html[data-text='large'] .live-next {
   :root {
     --header-h: 57px;
     --head-top: 110px;
+  }
+
+  .is-inside {
+    --head-top: 57px;
   }
 }
 
