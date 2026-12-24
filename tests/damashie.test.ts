@@ -1,11 +1,12 @@
-import { existsSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
-import { BALL, DARK, DRAW, ROAD, onRoad } from '../src/lib/damashie/draw';
+import { existsSync, statSync } from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
+import { BALL, DARK, DRAW, PAN_FILE, ROAD, onRoad } from '../src/lib/damashie/draw';
 import { TRICKS, damashiePath, trickOf } from '../src/lib/damashie/list';
 import { HOLES, LOUD, OCTAVE, ROUND, holeAt, lead, pickLead, voices, whistle } from '../src/lib/damashie/oto';
 import { NAWA, nails, ropeFrame, titleSpan } from '../src/lib/damashie/nawa';
 import { copyAt, topOf } from '../src/lib/damashie/kotatsu';
 import { SOLIDS } from '../src/lib/damashie/solid';
+import { BALLS, DEPTH, LAMP, PAN, centre, height, isBall, normal, pixel, profile, seen, stuff } from '../src/lib/damashie/takoyaki';
 import { STRIDE } from '../src/lib/damashie/walk';
 
 /** A canvas that only remembers which colours it was asked to fill, and where. */
@@ -43,7 +44,7 @@ describe('だまし絵', () => {
   });
   it('makes a light square in the shadow exactly as grey as a dark one in the light', () => {
     expect(DARK).toBe(112);
-    for (const slug of Object.keys(DRAW).filter((s) => s !== 'tooku')) for (const k of [0, 0.4, 1]) expect(() => DRAW[slug]!(paper().c, k, 1.3), slug).not.toThrow();
+    for (const slug of Object.keys(DRAW).filter((s) => s !== 'tooku' && s !== 'takoyaki')) for (const k of [0, 0.4, 1]) expect(() => DRAW[slug]!(paper().c, k, 1.3), slug).not.toThrow();
   });
   it('moves the yellow and the blue block together', () => {
     const at: Record<string, number[]> = { '#ffe500': [], '#10107a': [] };
@@ -114,6 +115,79 @@ describe('だまし絵', () => {
     const box = (p: [number, number][]) => [0, 1].map((q) => Math.max(...p.map((v) => v[q]!)) - Math.min(...p.map((v) => v[q]!)));
     expect(box(right)[1]! / box(right)[0]!).toBeGreaterThan(1.15);
     expect(box(left)[0]! / box(left)[1]!).toBeGreaterThan(2);
+  });
+  it('lights the takoyaki pan with one lamp from below, so hollows look like balls until it is turned round', () => {
+    const light = (x: number, y: number) => pixel(x, y).reduce((s, v) => s + v, 0);
+    const half = (i: number, j: number, side: -1 | 1) => {
+      const [cx, cy] = centre(i, j);
+      let sum = 0;
+      for (let x = -35; x <= 35; x += 5) for (let y = 10; y <= 50; y += 5) sum += light(cx + x, cy + side * y);
+      return sum;
+    };
+    let balls = 0;
+    for (let j = 0; j < PAN.rows; j++) for (let i = 0; i < PAN.cols; i++) {
+      // Bright above and dark below reads as a bulge: true for every hollow, and the other way round for the three real ones.
+      if (isBall(i, j)) expect(half(i, j, 1)).toBeGreaterThan(half(i, j, -1) * 1.2);
+      else expect(half(i, j, -1)).toBeGreaterThan(half(i, j, 1) * 1.2);
+      const [cx, cy] = centre(i, j);
+      expect(Math.sign(height(cx, cy))).toBe(isBall(i, j) ? 1 : -1);
+      balls += isBall(i, j) ? 1 : 0;
+    }
+    expect(balls).toBe(BALLS.length);
+    expect(balls).toBe(3);
+    expect(LAMP[1]).toBeGreaterThan(0.5);
+  });
+  it('shades nothing but the real shape: a hollow is a ball turned inside out, in the same colours', () => {
+    expect(Math.abs(profile(PAN.r + 9))).toBeLessThan(1e-9);
+    expect(profile(0)).toBe(DEPTH);
+    // No step where the cap meets its rounded lip.
+    for (let d = 0; d < 85; d += 0.25) expect(Math.abs(profile(d + 0.25) - profile(d))).toBeLessThan(0.6);
+    const [bx, by] = centre(...(BALLS[0] as [number, number]));
+    const [hx, hy] = centre(0, 0);
+    for (const [x, y] of [[0, -40], [30, 20], [-50, 0], [0, 55]] as const) {
+      expect(height(bx + x, by + y)).toBeCloseTo(-height(hx + x, hy + y));
+      const [a, b] = [normal(bx + x, by + y), normal(hx + x, hy + y)];
+      expect(a[0]).toBeCloseTo(-b[0]);
+      expect(a[1]).toBeCloseTo(-b[1]);
+      expect(a[2]).toBeCloseTo(b[2]);
+    }
+    // The surface does not know which way it bulges, and flat iron is in full light.
+    expect(seen(20, 20)).toBe(1);
+    expect(stuff(bx, by).shine).toBeCloseTo(stuff(hx, hy).shine);
+  });
+  it('has the pan worked out beforehand, small enough to send', () => {
+    expect(existsSync(`public/${PAN_FILE}`), 'node scripts/ts.mjs scripts/takoyaki-pan.mts').toBe(true);
+    expect(statSync(`public/${PAN_FILE}`).size).toBeLessThan(260_000);
+  });
+  it('turns the very same picture of the pan right round, and only then shows the lamp', () => {
+    const pan = { src: '', complete: false, naturalWidth: 0, onload: () => undefined };
+    vi.stubGlobal('Image', function () {
+      return pan;
+    });
+    const log: [string, unknown[]][] = [];
+    const c = new Proxy({} as Record<string, unknown>, { get: (o, key: string) => (key in o ? o[key] : (...a: unknown[]) => void log.push([key, a])), set: (o, key: string, v) => ((o[key] = v), true) }) as unknown as CanvasRenderingContext2D;
+    const of = (key: string) => log.filter(([n]) => n === key).map(([, a]) => a);
+    const drawn = (k: number) => {
+      log.length = 0;
+      DRAW.takoyaki!(c, k, 0);
+      return { image: of('drawImage'), scale: of('scale').flat()[0] as number, rotate: of('rotate'), arcs: of('arc').length };
+    };
+    // Not here yet: the dark ground and nothing else. It is drawn as soon as it comes.
+    DRAW.takoyaki!(c, 0, 0);
+    expect(log.map(([n]) => n)).toEqual(['fillRect']);
+    expect(pan.src).toBe(`/${PAN_FILE}`);
+    Object.assign(pan, { complete: true, naturalWidth: 1600 });
+    log.length = 0;
+    pan.onload();
+    expect(of('drawImage')).toHaveLength(1);
+    const [fooled, told] = [drawn(0), drawn(1)];
+    vi.unstubAllGlobals();
+    expect(told.image).toEqual(fooled.image);
+    expect(told.scale).toBeCloseTo(fooled.scale);
+    expect(fooled.rotate).toEqual([[0]]);
+    expect(told.rotate).toEqual([[Math.PI]]);
+    expect(fooled.arcs).toBe(0);
+    expect(told.arcs).toBe(1);
   });
   it('climbs for ever and is, after one octave, the sound it was', () => {
     const set = (t: number) => voices(t).map((v) => `${v.hz.toFixed(2)} ${v.loud.toFixed(5)}`).toSorted();

@@ -63,6 +63,7 @@ await Promise.all(TRICKS.filter((t) => !t.solid).filter((t) => !wanted.length ||
   // 点は何をしている？: held at its first frame (the widest step), the one the page starts from.
   if (slug === 'ten') await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
   await page.goto(`${site}/damashie/${slug}/`);
+  await page.waitForLoadState('networkidle');
   await page.waitForTimeout(1500);
   if (knob) await page.evaluate((k) => { const s = document.querySelector('[data-tane]'); s.value = k; s.dispatchEvent(new Event('input')); }, knob);
   await page.waitForTimeout(400);

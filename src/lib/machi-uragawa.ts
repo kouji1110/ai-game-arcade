@@ -12,7 +12,7 @@ import { GLOW, INK, at, circ, hung, light, lights, line, off, pane, path, put, r
 
 type Empty = 'hammock' | 'tent' | 'parasol';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [600, 232, 'hammock'], [1082, 232, 'tent'], [122, 456, 'parasol'], [842, 456, 'hammock'], [1320, 456, 'tent'], [362, 456, 'parasol'],
+  [1082, 232, 'tent'], [122, 456, 'parasol'], [1320, 456, 'tent'], [362, 456, 'parasol'],
 ];
 
 const GRASS = '#a8d07c';
@@ -123,6 +123,31 @@ function make(x: number, y: number) {
   put(rect(x + 14, y - 32, 26, 32, '#8a5a3c', 2));
   pane(x - 44, y - 30, 44, 20);
 }
+/** エレベーターの塔: 黄色い箱が行ったり来たり。上の階に、待っている人 */
+function erebeta(x: number, y: number) {
+  put(rect(x - 46, y - 92, 92, 92, '#ece6da') + rect(x - 50, y - 96, 100, 7, '#8a4a3a', 3) + rect(x - 14, y - 100, 28, 6, '#8a4a3a') + rect(x - 16, y - 89, 32, 89, '#2a2c36'));
+  for (const d of [23, 46, 69]) put(rect(x - 46, y - d, 30, 3, '#b9ae9c') + rect(x + 16, y - d, 30, 3, '#b9ae9c'));
+  put(line(`M${x} ${y - 89}v40`, '#c3c6d0', 2) + rect(x - 13, y - 49, 26, 25, '#ffd21e', 4) + line(`M${x} ${y - 45}v19`, INK, 2));
+  lights.push(rect(x - 13, y - 49, 26, 25, '#ffe08a', 4));
+  for (const d of [89, 66, 43]) pane(x - 39, y - d + 3, 17, 13);
+  pane(x + 22, y - 40, 17, 13);
+  put(rect(x - 40, y - 20, 17, 20, '#8a5a3c', 2));
+  person(x + 33, y - 46, '#d8452e', SKIN[2]);
+}
+/** まん中だけの電車: 正面の顔と、窓に立っている人 */
+function densha(x: number, y: number) {
+  put(line(`M${x - 74} ${y - 3}h148`, '#6b6f78', 5) + line(`M${x - 60} ${y - 6}v6M${x - 30} ${y - 6}v6M${x} ${y - 6}v6M${x + 30} ${y - 6}v6M${x + 60} ${y - 6}v6`, '#7a5b41', 5));
+  put(rect(x - 48, y - 92, 96, 84, '#c8402f', 13) + rect(x - 48, y - 38, 96, 9, '#f7f4ea') + rect(x - 26, y - 98, 52, 9, '#8d2c22', 3) + rect(x - 40, y - 14, 80, 8, '#3a3c47', 3));
+  pane(x - 41, y - 80, 25, 34);
+  pane(x + 16, y - 80, 25, 34);
+  put(rect(x - 12, y - 84, 24, 72, '#a83425', 3));
+  pane(x - 8, y - 78, 16, 28);
+  put(circ(x - 32, y - 23, 6, '#fff3c4') + circ(x + 32, y - 23, 6, '#fff3c4'));
+  // つり革と、にぎっている手
+  put(line(`M${x - 29} ${y - 80}v9`, '#3a3c47', 2.4) + `<circle cx="${x - 29}" cy="${y - 67}" r="4" fill="none" stroke="#ffd21e" stroke-width="2.6"/>` + circ(x - 29, y - 62, 3, SKIN[0]) + line(`M${x - 29} ${y - 60}q-4 6-3 14`, '#2b2a33', 5));
+  lights.push(circ(x - 32, y - 23, 6, '#fff3c4') + circ(x + 32, y - 23, 6, '#fff3c4'));
+  put(line(`M${x + 66} ${y}v-58`, '#7a5b41', 4) + rect(x + 52, y - 66, 28, 28, '#ffffff', 14) + rect(x + 57, y - 61, 18, 18, '#ffd21e', 9));
+}
 /** 冷蔵庫の郵便局: 夏なので、返事は冷やしておく */
 function tsumetaku(x: number, y: number) {
   put(rect(x - 42, y - 100, 84, 97, '#dfeef2', 9) + rect(x - 34, y - 4, 14, 5, INK) + rect(x + 20, y - 4, 14, 5, INK) + line(`M${x - 42} ${y - 64}h84`, '#9fb9c4', 4) + rect(x - 33, y - 90, 6, 18, '#7f97a3', 3) + rect(x - 33, y - 56, 6, 24, '#7f97a3', 3));
@@ -170,8 +195,8 @@ export function drawUragawa() {
   for (const [x, y, s] of [[30, 232, 0.9], [698, 232, 0.9], [1206, 232, 0.9], [1420, 232, 0.8], [26, 456, 0.8], [706, 456, 0.85], [742, 456, 0.75], [1416, 456, 0.9]] as const) hung(x, y, () => ki(x, y, s));
   for (const [x, y, what] of FREE) hung(x, y, () => EMPTY[what](x, y));
   const homes: [string, number, number, (x: number, y: number) => void][] = [
-    ['page:lab/michi/', 122, 232, michi], ['page:lab/make-make/', 362, 232, make], ['page:tools/tsumetaku-mienai/', 842, 232, tsumetaku],
-    ['page:lab/tanjobi/', 1320, 232, tanjobi], ['page:tools/kiriban/', 600, 456, kiriban], ['page:lab/bus/', 1082, 456, bus],
+    ['page:lab/michi/', 122, 232, michi], ['page:lab/make-make/', 362, 232, make], ['page:tools/tsumetaku-mienai/', 842, 232, tsumetaku], ['page:lab/erebeta/', 600, 232, erebeta],
+    ['page:lab/tanjobi/', 1320, 232, tanjobi], ['page:tools/kiriban/', 600, 456, kiriban], ['page:lab/bus/', 1082, 456, bus], ['game:oriru-eki', 842, 456, densha],
   ];
   for (const [ref, x, y, draw] of homes) {
     at(ref);

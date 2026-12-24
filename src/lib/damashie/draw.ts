@@ -1,6 +1,7 @@
 import { kotatsu } from './kotatsu.ts';
 import { ROUND, holeSpans, lead, pickLead, voices, whistleHz } from './oto.ts';
 import { dots } from './walk.ts';
+import { joinBase } from '../paths.ts';
 
 /** The flat tricks, drawn on a 1000 × 750 sheet. `k` is the knob (0 fools, 1 tells), `t` seconds. */
 export const SHEET = { w: 1000, h: 750 };
@@ -589,4 +590,53 @@ const korogaru: Draw = (c, k, t) => {
     c.globalAlpha = 1;
   }
 };
-export const DRAW: Record<string, Draw> = { tama, kage, ashi, mawaru, kabe, uzu, ugoku, kieru, tooku, rouka, ten, agari, kuchibue, korogaru, kotatsu };
+/** たこ焼き器: a finished picture (worked out by scripts/takoyaki-pan.mts from takoyaki.ts). The knob only turns it round, and shows where the lamp was. */
+export const PAN_FILE = 'damashie/takoyaki-pan.jpg';
+let pan: HTMLImageElement | null = null;
+let waiting: [C, number] | null = null;
+const takoyaki: Draw = (c, k) => {
+  if (!pan) {
+    pan = new Image();
+    pan.onload = () => {
+      if (waiting) takoyaki(...waiting, 0);
+    };
+    pan.onerror = () => (pan = null);
+    pan.src = joinBase(import.meta.env.BASE_URL, PAN_FILE);
+  }
+  // Until it is here there is only the dark ground; then it is drawn where the knob stands by now.
+  const here = pan.complete && pan.naturalWidth > 0;
+  waiting = here ? null : [c, k];
+  fill(c, '#0f1014');
+  if (!here) return;
+  const turn = ease(k) * Math.PI;
+  // Turned on its side the sheet is taller than the room: it draws back a little on the way round.
+  const [cos, sin] = [Math.abs(Math.cos(turn)), Math.abs(Math.sin(turn))];
+  const s = Math.min(1, W / (W * cos + H * sin), H / (W * sin + H * cos));
+  c.save();
+  c.translate(W / 2, H / 2);
+  c.rotate(turn);
+  c.scale(s, s);
+  c.drawImage(pan, -W / 2, -H / 2, W, H);
+  const lit = Math.min(1, Math.max(0, (k - 0.55) / 0.35));
+  if (lit > 0) {
+    // The lamp: at the foot of the picture from the start, so after turning it is overhead
+    c.globalAlpha = lit;
+    c.translate(0, H / 2 - 27);
+    c.fillStyle = '#ffe500';
+    c.strokeStyle = '#ffe500';
+    c.lineWidth = 5;
+    c.lineCap = 'round';
+    c.beginPath();
+    c.arc(0, 0, 11, 0, 7);
+    c.fill();
+    for (let n = 0; n < 8; n++) {
+      const [x, y] = [Math.cos((n * Math.PI) / 4), Math.sin((n * Math.PI) / 4)];
+      c.beginPath();
+      c.moveTo(x * 17, y * 17);
+      c.lineTo(x * 24, y * 24);
+      c.stroke();
+    }
+  }
+  c.restore();
+};
+export const DRAW: Record<string, Draw> = { takoyaki, tama, kage, ashi, mawaru, kabe, uzu, ugoku, kieru, tooku, rouka, ten, agari, kuchibue, korogaru, kotatsu };

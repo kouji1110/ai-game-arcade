@@ -178,7 +178,15 @@ function pack(): string {
   const heap = Array.from({ length: 6 }, (_, i) => card(160 + (i % 2 ? 9 : -9), 122 + i * 11, i % 2 ? -4 : 4, i % 2 ? PALE : GREY)).join('');
   return `${ground(HI)}<g transform="translate(160 100) scale(.72) translate(-160 -109)">${half(-1, GREY)}${half(1, PALE)}${heap}</g>`;
 }
+/** A house cut open, its lift between two floors and somebody waiting high up. No arrow: nothing says which comes first. */
+function lift(): string {
+  const floors = [34, 62, 90, 118, 146].map((y) => `<rect x="86" y="${y}" width="148" height="4" fill="${INK}"/>`).join('');
+  const rooms = [38, 66, 94, 122].map((y, i) => `<rect x="${96 + (i % 2) * 14}" y="${y + 9}" width="28" height="15" rx="3" fill="${GREY}"/>`).join('');
+  const person = `<g transform="translate(204 62)"><path d="M-4 0v-10M4 0v-10" stroke="${INK}" stroke-width="4"/><rect x="-8" y="-22" width="16" height="15" rx="6" fill="${HI}" stroke="${INK}" stroke-width="2"/><circle cy="-28" r="6" fill="${INK}"/></g>`;
+  return `${ground(HI)}<rect x="86" y="14" width="148" height="168" fill="${PALE}" stroke="${INK}" stroke-width="6"/>${floors}${rooms}<rect x="142" y="17" width="44" height="162" fill="#3a3c47"/><path d="M164 17V94" stroke="${PALE}" stroke-width="3"/><rect x="146" y="94" width="36" height="42" rx="6" fill="${HI}" stroke="${INK}" stroke-width="4"/><path d="M164 100v32" stroke="${INK}" stroke-width="3"/>${person}<rect y="182" width="320" height="18" fill="${INK}"/>`;
+}
 const ART: Record<string, () => string> = {
+  erebeta: lift,
   kiru: pack,
   osaki: threes,
   soba,

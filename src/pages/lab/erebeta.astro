@@ -1,0 +1,278 @@
+---
+import LabPage from '../../components/LabPage.astro';
+import { FLOORS, HOME, chanceUp } from '../../lib/lab/erebeta';
+
+const pct = (cars: number) => Math.round(chanceUp(HOME, cars) * 100);
+---
+
+<LabPage slug="erebeta">
+  <section class="lab-stage er" data-er aria-label="エレベーターを呼んでみる">
+    <div class="lab-knobs er-knobs">
+      <label class="lab-knob"><span>住んでいる階 <b data-floor-name>{HOME}階</b></span>
+        <input type="range" min="2" max={FLOORS - 1} step="1" value={HOME} data-floor />
+      </label>
+      <div class="lab-knob"><span id="er-cars">エレベーターの数</span>
+        <div class="lab-seg" role="group" aria-labelledby="er-cars" data-cars>
+          <button type="button" value="1" aria-pressed="true">1台</button>
+          <button type="button" value="2" aria-pressed="false">2台</button>
+          <button type="button" value="3" aria-pressed="false">3台</button>
+        </div>
+      </div>
+    </div>
+    <canvas class="er-house" data-house role="img" aria-label="10階建ての建物を切った絵。エレベーターが上下に動き、住んでいる階で人が待っている"></canvas>
+    <div class="er-side">
+      <p class="lab-say" role="status" data-say>下へ行きたくて、てきとうな時にエレベーターを呼びます。</p>
+      <div class="lab-row"><button type="button" class="btn btn-hi er-go" data-run>呼んでみる</button></div>
+      <ul class="er-came" role="list" data-came aria-label="先に来た向き"></ul>
+      <div class="er-score" data-score hidden>
+        <p><span>下りが先</span><b class="num" data-down>0</b></p>
+        <p><span>上りが先</span><b class="num" data-up>0</b></p>
+      </div>
+      <p class="lab-note" data-calc></p>
+      <p class="lab-key" data-key hidden><span><i class="k-hi"></i>下りが先に来た</span><span><i class="k-ink"></i>上りが先に来た</span></p>
+      <p class="lab-note">建物の階を押しても、住む階を変えられます。</p>
+      <div data-result></div>
+    </div>
+  </section>
+
+  <Fragment slot="why">
+    <p>呼んだとき、エレベーターが自分の階より<b>下</b>にいれば、次は下から上ってきます。<b>上</b>にいれば、下りてきます。</p>
+    <canvas class="er-time" data-time role="img" aria-label="エレベーターの高さを時間の順にかいた線。自分の階より下にいる時間と、上にいる時間の長さがわかる"></canvas>
+    <p>{HOME}階の下には{HOME - 1}階ぶん、上には{FLOORS - HOME}階ぶんしかありません。エレベーターは下にいる時間のほうが{HOME - 1}倍長いので、{FLOORS - 1}回に{HOME - 1}回は上りが先に来ます。2階に住むと、ちょうど逆になります。</p>
+    <p>エレベーターがふえると、たまたま近くにいた1台が先に来るので、半分ずつに近づきます。{HOME}階で上りが先に来るのは、1台なら{pct(1)}%、2台なら{pct(2)}%、3台なら{pct(3)}%、10台なら{pct(10)}%です。</p>
+    <p>この話は、物理学者のジョージ・ガモフとマーヴィン・スターンが1958年に本に書きました。同じビルの低い階と高い階にいた2人は、どちらも「反対向きばかり来る」と感じていました。台数がふえると半分に近づくことは、あとで数学者のドナルド・クヌースが確かめています。</p>
+    <p>ここのエレベーターは、休まず往復しています。本当のエレベーターは呼ばれた階へ動くので、ここまではっきりとは出ません。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { FLOORS, HOME, TRIES, call, chanceUp, moment, ups, wrap, type Call } from '../../lib/lab/erebeta';
+  import { fresh } from '../../lib/lab/rng';
+  import { choose, done, loop, onLook, reduced } from '../../scripts/lab/kit';
+  import { drawBuilding, drawTime, layout } from '../../scripts/lab/erebeta-draw';
+
+  onPage('lab-erebeta', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-er]');
+    if (!root) return;
+    const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const house = q<HTMLCanvasElement>('[data-house]');
+    const time = document.querySelector<HTMLCanvasElement>('[data-time]')!;
+    const slider = q<HTMLInputElement>('[data-floor]');
+    const button = q<HTMLButtonElement>('[data-run]');
+    const rnd = fresh();
+    const SLOW = 4;
+    const first = q('[data-say]').textContent!;
+    let floor = HOME;
+    let cars = 1;
+    let phases = moment(rnd, cars);
+    /** For every floor from 2: how many of TRIES were answered going up. Known once it has been run. */
+    let bars: number[] | null = null;
+    let open = 0;
+    let came: Call | null = null;
+    let called = false;
+    let veil = 0;
+
+    type Step = 'idle' | 'ride' | 'doors' | 'gap' | 'rush';
+    let step: Step = 'idle';
+    let clock = 0;
+    let left = 0;
+    let tries = 0;
+    let slow: boolean[] = [];
+    let many: boolean[] = [];
+    let shown = 0;
+
+    const draw = () => drawBuilding(house, { floor, phases, open, car: came?.car ?? 0, called, came: came && step !== 'ride' ? (came.up ? 'up' : 'down') : null, veil, bars });
+    const drawWhy = () => time.clientWidth && drawTime(time, floor);
+
+    const score = (up: number, down: number) => {
+      q('[data-score]').hidden = up + down === 0;
+      q('[data-up]').textContent = `${up}回`;
+      q('[data-down]').textContent = `${down}回`;
+    };
+    const chips = () => {
+      q('[data-came]').replaceChildren(
+        ...slow.map((up, i) => {
+          const li = document.createElement('li');
+          li.className = up ? 'is-up' : 'is-down';
+          li.textContent = `${i + 1}回め ${up ? '上り▲' : '下り▼'}`;
+          return li;
+        }),
+      );
+    };
+    const result = () => {
+      const up = bars![floor - 2]!;
+      score(up, TRIES - up);
+      const share = Math.round((up / TRIES) * 100);
+      q('[data-say]').textContent = `${floor}階・${cars}台で${TRIES}回。上りが先に来たのは${up}回（${share}%）でした。`;
+      q('[data-calc]').textContent = `計算では、上りが先になるのは${(chanceUp(floor, cars) * 100).toFixed(1)}%です。${cars > 1 ? `1台なら${(chanceUp(floor, 1) * 100).toFixed(1)}%でした。` : ''}`;
+      q('[data-key]').hidden = false;
+      if (floor === HOME && cars === 1) done(root);
+    };
+    const finish = () => {
+      step = 'idle';
+      called = false;
+      came = null;
+      open = veil = 0;
+      bars = Array.from({ length: FLOORS - 2 }, (_, i) => (i + 2 === floor ? many.filter(Boolean).length : ups(rnd, i + 2, cars)));
+      button.textContent = `もう一度、${TRIES}回`;
+      draw();
+      result();
+    };
+    const press = () => {
+      phases = moment(rnd, cars);
+      came = call(phases, floor);
+      left = came.wait;
+      open = 0;
+      called = true;
+      step = 'ride';
+      q('[data-say]').textContent = `${tries + 1}回め。呼びました。`;
+    };
+    const rush = () => {
+      step = 'rush';
+      clock = 0;
+      came = null;
+      called = true;
+      open = veil = 0;
+      shown = slow.length;
+      many = slow.concat(Array.from({ length: TRIES - slow.length }, () => call(moment(rnd, cars), floor).up));
+      button.textContent = '結果を見る';
+    };
+    const run = loop(signal, (dt) => {
+      if (step === 'ride') {
+        // The first call slowly, the next ones quicker.
+        const speed = tries === 0 ? 3.5 : tries === 1 ? 5 : 8;
+        const d = Math.min(left, dt * speed);
+        phases = phases.map((p) => wrap(p + d));
+        left -= d;
+        veil = Math.max(0, veil - dt * 4);
+        if (left <= 0) {
+          step = 'doors';
+          clock = 0;
+          slow.push(came!.up);
+          tries++;
+          chips();
+          const up = slow.filter(Boolean).length;
+          score(up, slow.length - up);
+          q('[data-say]').textContent = came!.up ? '先に来たのは上り。これには乗れません。' : '先に来たのは下り。これに乗れます。';
+        }
+      } else if (step === 'doors') {
+        clock += dt;
+        open = Math.min(1, clock * 3);
+        if (clock > (tries === 1 ? 1.5 : 0.9)) {
+          step = 'gap';
+          clock = 0;
+        }
+      } else if (step === 'gap') {
+        clock += dt;
+        veil = Math.min(1, clock * 3);
+        called = false;
+        open = 0;
+        came = null;
+        q('[data-say]').textContent = 'しばらくして……';
+        if (clock > 0.5) {
+          if (tries < SLOW) press();
+          else rush();
+        }
+      } else if (step === 'rush') {
+        clock += dt;
+        const want = Math.min(TRIES, slow.length + Math.ceil((clock / 3.2) ** 2 * TRIES));
+        if (want > shown) {
+          shown = want;
+          phases = moment(rnd, cars);
+          const up = many.slice(0, shown).filter(Boolean).length;
+          score(up, shown - up);
+          q('[data-say]').textContent = `${shown}回`;
+        }
+        if (shown >= TRIES) {
+          finish();
+          return false;
+        }
+      }
+      draw();
+      return step !== 'idle';
+    });
+
+    const quiet = () => {
+      run.stop();
+      step = 'idle';
+      called = false;
+      came = null;
+      open = veil = 0;
+      tries = 0;
+      slow = [];
+      chips();
+    };
+    const clear = () => {
+      quiet();
+      bars = null;
+      score(0, 0);
+      q('[data-say]').textContent = first;
+      q('[data-calc]').textContent = '';
+      q('[data-key]').hidden = true;
+      button.textContent = '呼んでみる';
+    };
+    const moveTo = (f: number) => {
+      floor = Math.max(2, Math.min(FLOORS - 1, f));
+      slider.value = String(floor);
+      q('[data-floor-name]').textContent = `${floor}階`;
+      if (bars) {
+        quiet();
+        result();
+      } else clear();
+      draw();
+      drawWhy();
+    };
+
+    button.addEventListener('click', () => {
+      if (step === 'rush') {
+        run.stop();
+        finish();
+        return;
+      }
+      if (step !== 'idle') {
+        rush();
+        return;
+      }
+      const again = bars !== null;
+      clear();
+      if (reduced()) {
+        many = Array.from({ length: TRIES }, () => call(moment(rnd, cars), floor).up);
+        finish();
+        return;
+      }
+      if (again) rush();
+      else {
+        press();
+        button.textContent = '早送りする';
+      }
+      run.start();
+      // The building, the line about it and the button should all be in sight.
+      const { top, bottom } = house.getBoundingClientRect();
+      if (top < 0 || bottom > innerHeight - 90) house.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+    slider.addEventListener('input', () => moveTo(Number(slider.value)));
+    house.addEventListener('click', (e) => {
+      const r = house.getBoundingClientRect();
+      const L = layout(r.width, r.height, cars);
+      const y = e.clientY - r.top;
+      if (y < L.roofY || y > L.ground) return;
+      moveTo(Math.floor((L.ground - y) / L.tall) + 1);
+    });
+    choose(q('[data-cars]'), (v) => {
+      cars = Number(v);
+      phases = moment(rnd, cars);
+      clear();
+      draw();
+    });
+    moveTo(HOME);
+    onLook(house, signal, draw);
+    onLook(time, signal, drawWhy);
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-why.css';
+  @import '../../styles/lab-erebeta.css';
+</style>

@@ -1,0 +1,101 @@
+/* ポスターのまま: 電車の赤い布、つり革の白、わたしの黄色 */
+@font-face {
+  font-family: 'Eki';
+  src: url('eki.woff2') format('woff2');
+  font-display: swap;
+}
+:root { --world: #d8ddd0; --ink: #1d1b22; --red: #c8402f; --me: #ffd91a; --paper: #f7f4ea; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden; background: #c3cabd; color: var(--ink);
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  -webkit-text-size-adjust: 100%; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+body { word-break: auto-phrase; --ph: 1; }
+button { margin: 0; padding: 0; border: 0; background: none; color: inherit; font-family: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+#app, #play, #title { position: absolute; inset: 0; }
+#play { display: none; overflow: hidden; }
+#app[data-screen='play'] #play { display: block; }
+#car { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#bar { position: absolute; inset: max(2px, env(safe-area-inset-top, 0px)) 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 0 6px; }
+#where { font: 400 20px/1.2 Eki, sans-serif; }
+.icon { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; }
+.icon svg { width: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.icon .off { display: none; }
+.icon[aria-pressed='false'] .on { display: none; }
+.icon[aria-pressed='false'] .off { display: block; }
+
+/* ドアの上の路線図 */
+#line {
+  position: absolute; left: 50%; top: calc(max(2px, env(safe-area-inset-top, 0px)) + 48px); translate: -50% 0;
+  width: min(720px, calc(100% - 16px)); margin: 0; padding: 9px 6px 8px; list-style: none;
+  display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); border-radius: 8px; background: var(--paper);
+}
+#line li { position: relative; display: grid; justify-items: center; gap: 5px; font-size: 13px; line-height: 1.1; font-weight: 800; white-space: nowrap; color: #6d6a66; }
+#line li::before { content: ''; width: 16px; height: 16px; border: 4px solid var(--red); border-radius: 50%; background: var(--paper); z-index: 1; }
+#line li::after { content: ''; position: absolute; top: 6px; left: 50%; width: 100%; height: 5px; background: var(--red); }
+#line li:last-child::after { display: none; }
+#line li.past::before, #line li.past::after { border-color: #c9c3b6; }
+#line li.past::after { background: #c9c3b6; }
+#line li.next { color: var(--ink); font: 400 17px/0.85 Eki, sans-serif; }
+#line li.next::before { background: var(--red); animation: blink 1s steps(2, jump-none) infinite; }
+#line li.goal { color: var(--ink); }
+#line li.goal::before { background: var(--me); border-color: var(--ink); }
+@keyframes blink { from { background: var(--red); } to { background: var(--paper); } }
+
+#spots button { position: absolute; border-radius: 14px; }
+#spots button:focus-visible { outline: 4px solid var(--me); outline-offset: -4px; }
+#spots .no { animation: no 0.3s; }
+@keyframes no { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+#say {
+  position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom, 0px)); translate: -50% 0;
+  width: min(560px, calc(100% - 20px)); min-height: 64px; margin: 0; padding: 10px 16px;
+  display: grid; align-content: center; justify-items: center; gap: 8px; border-radius: 12px; background: var(--ink); color: #fff;
+  font-size: 17px; line-height: 1.5; font-weight: 700; text-align: center; text-wrap: balance;
+}
+#say.talk { background: var(--paper); color: var(--ink); font-size: 20px; }
+.pick { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.btn { min-height: 52px; padding: 8px 20px; border-radius: 12px; background: #e2dccb; color: var(--ink); font: 400 17px/1.2 Eki, 'Hiragino Sans', sans-serif; }
+.btn.main { background: var(--me); font-size: 19px; }
+.btn:active { transform: scale(0.98); }
+:is(.btn, .icon):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+#sheet { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 12px; background: rgb(29 27 34 / 0.6); }
+#card { width: min(500px, 100%); max-height: 100%; overflow: auto; overscroll-behavior: contain; padding: 18px 16px; border-radius: 16px; background: var(--paper); font-size: 15px; line-height: 1.65; }
+.acts .btn { font-size: 16px; }
+#card h2 { margin: 0 0 8px; font: 400 23px/1.35 Eki, sans-serif; }
+#card h3 { margin: 14px 0 6px; font-size: 15px; }
+#card p { margin: 0 0 10px; }
+.pts { display: flex; align-items: center; gap: 5px; margin: 4px 0 10px; }
+.pts i { flex: 1; height: 15px; border-radius: 4px; background: #ddd6c5; }
+.pts i.on { background: var(--me); }
+.faces { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+.faces figure, .week td figure { margin: 0; display: grid; justify-items: center; gap: 2px; padding: 3px 0 5px; border-radius: 8px; background: #e6e0d0; overflow: hidden; }
+.faces canvas, .week canvas { width: 100%; max-width: 84px; display: block; }
+figcaption { font: 400 16px/1.2 Eki, sans-serif; white-space: nowrap; }
+.unseen { opacity: 0.62; }
+.unseen canvas { filter: grayscale(1); }
+.help { margin: 0; padding-left: 1.2em; }
+.help li { margin-bottom: 6px; }
+.keys { font-size: 13px; }
+.week { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+.week th { font: 400 15px/1.2 Eki, sans-serif; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.acts .btn.main { flex: 1 1 auto; }
+
+@media (max-height: 500px) {
+  #line { top: 4px; width: min(560px, calc(100% - 190px)); padding: 5px 4px; }
+  #where { position: absolute; left: 52px; }
+  #say { min-height: 44px; padding: 6px 14px; font-size: 15px; bottom: 6px; }
+}
+@media (min-width: 900px) and (min-height: 600px) {
+  #line li { font-size: 16px; }
+  #line li.next { font-size: 21px; line-height: 0.8; }
+  #say { font-size: 20px; }
+  #where { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; transition: none !important; }
+}

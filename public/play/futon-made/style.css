@@ -108,6 +108,8 @@ canvas {
   display: flex;
   gap: 5px;
 }
+#doubt { position: relative; }
+#doubt::after { content: attr(data-left); position: absolute; right: 0; top: calc(100% + 3px); font-size: 13px; line-height: 1.2; font-weight: 700; white-space: nowrap; color: var(--lamp); }
 #doubt svg {
   width: 30px;
   height: 20px;

@@ -1,0 +1,30 @@
+<!-- 降りる駅だけ知っている: 路線図の駅のまるが、乗っている人の顔。駅名のところに題。さいごの駅は、黄色い空きのまる（わたし） -->
+<style>body{background:#e9efe6}canvas{position:absolute;inset:0;width:600px;height:800px}</style>
+<canvas id="c" width="1200" height="1600"></canvas>
+<script type="module">
+const F='"M PLUS 1"';
+await document.fonts.load(`900 40px ${F}`,'降りる駅だけ知っている');
+const { person } = await import('../public/play/oriru-eki/people.js');
+const c=document.getElementById('c'),g=c.getContext('2d');g.scale(2,2);
+let q=11;const r=()=>(q=(q*16807)%2147483647)/2147483647;
+const BG='#e9efe6',RED='#c8402f',INK='#1d1b22',Y='#ffd91a';
+g.fillStyle=BG;g.fillRect(0,0,600,800);
+const X=112,ys=[96,248,400,552,704],R=55;
+// 路線
+g.strokeStyle=RED;g.lineWidth=40;g.lineCap='butt';g.beginPath();g.moveTo(X,-10);g.lineTo(X,ys[4]);g.stroke();
+const ids=['obaa','kouba','hon','tsuri'];
+ys.forEach((y,i)=>{
+ g.fillStyle=i==4?Y:'#fffdf6';g.beginPath();g.arc(X,y,R+13,0,7);g.fill();
+ g.lineWidth=13;g.strokeStyle=i==4?INK:RED;g.beginPath();g.arc(X,y,R+8,0,7);g.stroke();
+ if(i<4){g.save();g.beginPath();g.arc(X,y,R+2,0,7);g.clip();g.fillStyle=['#f6d58c','#a9cdd0','#f3b9a4','#c9d3a0'][i];g.fillRect(X-90,y-90,180,180);
+  g.translate(X,y+R+140);g.scale(1.02,1.02);g.translate(0,12);person(g,ids[i],undefined,{up:i==2?0:1,side:[.9,-.7,0,.6][i],tilt:[.05,-.04,.06,-.05][i],shut:false,t:0});g.restore();
+  g.lineWidth=13;g.strokeStyle=RED;g.beginPath();g.arc(X,y,R+8,0,7);g.stroke();}
+});
+// 題
+g.fillStyle=INK;g.textBaseline='middle';
+[['降りる',122],['駅',138],['だけ',122],['知って',122],['いる',122]].forEach(([t,z],i)=>{g.font=`900 ${z}px ${F}`;g.save();g.translate(206,ys[i]+4);const w=g.measureText(t).width;const k=Math.min(1,378/w);g.scale(k,1);g.fillText(t,0,0);g.restore()});
+// ホーローの板: つや、よごれ、ねじ、欠け
+
+for(const[x,y]of[[300,22],[300,778]]){g.fillStyle='rgb(60 40 30 / .22)';g.beginPath();g.arc(x+1.5,y+2.5,10,0,7);g.fill();g.fillStyle='#b9b6a8';g.beginPath();g.arc(x,y,9,0,7);g.fill();g.strokeStyle='#6a675c';g.lineWidth=2.4;g.beginPath();g.moveTo(x-6,y-3);g.lineTo(x+6,y+3);g.stroke()}
+for(let i=0;i<900;i++){g.fillStyle=r()<.5?'rgb(60 50 40 / .07)':'rgb(255 255 255 / .12)';g.fillRect(r()*600,r()*800,1+r()*2,1+r()*2)}
+</script>

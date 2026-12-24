@@ -96,6 +96,7 @@ function doubts() {
   el.hidden = mode === 'after' || mode === 'teach';
   const n = w?.slips ?? 0;
   [...el.children].forEach((q, i) => q.classList.toggle('open', i < n));
+  el.dataset.left = n && n < lives ? `あと${lives - n}つで、ばれる` : '';
   el.setAttribute('aria-label', `うたがわれた回数 ${n}、${lives}回でばれる`);
 }
 

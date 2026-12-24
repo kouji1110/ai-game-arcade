@@ -79,6 +79,7 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:lab/make-make/': '新しいコーナー「実験室」',
   'page:lab/tanjobi/': '新しいコーナー「実験室」',
   'page:lab/bus/': '新しいコーナー「実験室」',
+  'page:lab/erebeta/': '先に来るのは上り？',
   'page:tools/tsumetaku-mienai/': 'この返事、冷たく見えない？',
   'page:tools/kiriban/': 'キリのいい日さがし',
   'page:lab/kiru/': 'トランプは何回きればまざる',

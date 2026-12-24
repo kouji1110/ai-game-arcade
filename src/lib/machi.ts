@@ -290,13 +290,15 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
-    // Under the bottom of the sea, upside down: the next works go here (`FREE` in machi-uragawa.ts, six spots).
+    // Under the bottom of the sea, upside down: the next works go here (`FREE` in machi-uragawa.ts, four spots).
     id: 'uragawa', name: '地球のうらがわ', wide: true, sea: true, places: [
       { ref: 'page:lab/michi/', spot: '近道のトンネル', x: L, y: 232, label: '渋滞の町に近道を', kind: '見る' },
       { ref: 'page:lab/make-make/', spot: '下がる矢印の店', x: M, y: 232, label: '負ける遊びを2つ', kind: '見る' },
       { ref: 'page:tools/tsumetaku-mienai/', spot: '冷蔵庫の郵便局', x: TILE.w + L, y: 232, label: 'この返事、冷たく見えない？', kind: '使う' },
       { ref: 'page:lab/tanjobi/', spot: 'ケーキの集会所', x: TILE.w + R, y: 232, label: '同じ誕生日の人', kind: '見る' },
       { ref: 'page:tools/kiriban/', spot: 'あと1でそろう塔', x: R, y: 456, label: 'キリのいい日さがし', kind: '使う' },
+      { ref: 'page:lab/erebeta/', spot: '行ったり来たりの塔', x: R, y: 232, label: '先に来るのは上り？', kind: '見る' },
+      { ref: 'game:oriru-eki', spot: '顔だけの電車', x: TILE.w + L, y: 456 },
       { ref: 'page:lab/bus/', spot: '3台いっしょのバス停', x: TILE.w + M, y: 456, label: 'バスを何分待つ？', kind: '見る' },
     ],
   },

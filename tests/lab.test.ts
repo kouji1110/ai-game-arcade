@@ -15,6 +15,7 @@ import { RUNS, coinsOf, nameOf, odds as penney, play, reply, runOf } from '../sr
 import { HAND as BY_HAND, bowl, expected as meanRings, pickTwo, rings as ringsOf, tie, tieAll } from '../src/lib/lab/soba';
 import { PEOPLE, TRIES, chance as allFind, circles, fill, rings, search } from '../src/lib/lab/boxes';
 import { buses, expected, nextBus } from '../src/lib/lab/bus';
+import { call, chanceUp, floorAt, goesUp, moment, ups } from '../src/lib/lab/erebeta';
 import { around, grow, isLess, report } from '../src/lib/lab/friends';
 import { LAW, SEEDS, World, differ, lawName, spread } from '../src/lib/lab/life';
 import { guessed, markOf, parseGuesses, score, shareLine, watched } from '../src/lib/lab/guess';
@@ -694,5 +695,25 @@ describe('トランプを何回きるか', () => {
     expect(Math.round(riffled.kept[7]!)).toBe(1);
     expect(hindu.named[10]!).toBeGreaterThan(17);
     expect(riffled.named[7]!).toBeLessThan(namedByLuck() + 0.5);
+  });
+});
+
+describe('エレベーターは反対ばかり来る', () => {
+  it('goes 1 to 10 and back', () => {
+    expect([0, 8, 9, 10, 17, 18].map(floorAt)).toEqual([1, 9, 10, 9, 2, 1]);
+    expect([0, 8.5, 9, 17.5, 18].map(goesUp)).toEqual([true, true, false, false, true]);
+  });
+  it('takes the cage that gets there first', () => {
+    expect(call([0], 9)).toEqual({ wait: 8, up: true, car: 0 });
+    expect(call([9], 9)).toEqual({ wait: 1, up: false, car: 0 });
+    expect(call([0, 9], 9)).toEqual({ wait: 1, up: false, car: 1 });
+  });
+  it('is answered going up as often as worked out, on every floor with one to three cages', () => {
+    const rnd = random(11);
+    for (const cars of [1, 2, 3]) for (let f = 2; f < 10; f++) expect(ups(rnd, f, cars, 40000) / 40000, `${f}階 ${cars}台`).toBeCloseTo(chanceUp(f, cars), 2);
+    expect(chanceUp(9, 1)).toBeCloseTo(8 / 9, 10);
+    expect(chanceUp(2, 1)).toBeCloseTo(1 / 9, 10);
+    expect([1, 2, 3, 10].map((n) => Math.round(chanceUp(9, n) * 100))).toEqual([89, 80, 74, 54]);
+    expect(moment(rnd, 3)).toHaveLength(3);
   });
 });
