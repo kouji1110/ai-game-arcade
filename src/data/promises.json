@@ -3188,5 +3188,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 330,
+    "due": 344,
+    "text": "第344回までに、直した「その家具は部屋まで入る？」を、このサイトを知らないAI3人に使ってもらい、分かりやすさの平均が8点以上になる（直す前は6点と7点）",
+    "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

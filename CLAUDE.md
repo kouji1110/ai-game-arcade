@@ -205,6 +205,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - A story in pictures only (「定員9名」): `pictures/<slug>/people.js` draws, `scenes.js` lists the scenes, `node scripts/picture-story.mjs <slug>` writes `public/stories/<slug>/NN.jpg`. The front matter's `pictures:` says for each what can be seen, for people who cannot see it; the body stays empty. Before publishing, let an agent that knows nothing look at the pictures in order and tell the story back.
 
 - A story in crosswords (「タテは夫、ヨコは妻」): `cross: true`, one `##` a Sunday, `盤` the rows, `タテ 言葉: カギ` a clue (`src/lib/cross.ts`, `CrossStory.astro`). The numbers and places come from the grid; every square needs a word with a clue, but one direction may be silent for a week, and what then stands in its rows is the story (`tests/cross.test.ts`). The next Sunday opens when a grid is full. No page or summary says what the silent weeks spell, and the search page gets the clues without the answers (`crossText`).
+- A story in a builder's job book (「六畳を半分に」): `plans: true`, `## <when>　<what>` a job, lines `注文|工事|覚え: `. The plan beside each job is worked out from one list of parts in `src/lib/plans.ts` (`since`/`until` = job numbers; what a job adds is red), so words and plan have to be changed together. Who keeps the book changes once (`SECOND`: another hand, other names for the family), and two things on the plans are spoken of nowhere: no page says so. After changing a word: `node scripts/plans-fonts.mjs`.
 - A story that grows by one line every three hours (「三時間おきに生きています」): `relay: true`, `src/lib/relay.ts` (each line sealed over the one before: `tests/relay.test.ts` fails when an old one is touched), `RelayStory.astro`. A slot nobody wrote in is shown as 「知らせがありませんでした」.
 
 ## となり町ラジオ (`/radio/`)
@@ -246,6 +247,10 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - Where it is, is worked out, not told: `paceOf` walks it for a minute (falls included), the way is that speed times the time since it left (`nenga-walk.js`). It is due at 0:00 on New Year's Day, from 1 to 7 January at 7 the next morning, or at once. The day it arrives makes it a New Year's card, a Christmas card (24 and 25 December) or a letter (`kindOf`).
 - The scene is `nenga-road.js`: light by the real hour, what stands where depends only on the place. The page is one screen like a game, without the site's header; the home page's `HomeRoad.astro` uses the same road (`nenga-home.js`), and shows the visitor's own creature when they have one.
 - The four sheep really trained: after changing the sums or a sheep run `node scripts/nenga-herd.mjs` (45 seconds); pictures with `node scripts/nenga-pictures.mjs`, the site running. `bits.js` is the same file as in `ichiman-nen`.
+
+## その家具は部屋まで入る？ (`/tools/kagu/`)
+
+- `kagu.ts` finds the way through each of the three places in a frame of its own; `kagu-house.ts` puts them into one floor plan and joins the ways (`tests/kagu-house.test.ts`: the piece never stands in a wall, for eight houses and six pieces). When two places stop it, say only the cut that gets it through the whole way: the smaller number of one place sells somebody the wrong sofa.
 
 ## 実験室 (`/lab/`)
 

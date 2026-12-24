@@ -9,9 +9,9 @@ const tool = TOOLS.find((t) => t.slug === 'kagu')!;
 const base = import.meta.env.BASE_URL;
 const first = PRESETS[0]!;
 const sizes = [
-  { key: 'w', label: '幅', hint: '正面から見た横' },
-  { key: 'd', label: '奥行き', hint: '前から後ろまで' },
-  { key: 'h', label: '高さ', hint: '床から上まで' },
+  { key: 'w', label: '幅' },
+  { key: 'd', label: '奥行き' },
+  { key: 'h', label: '高さ' },
 ] as const;
 const r = DEFAULT_ROUTE;
 const ways = [
@@ -48,118 +48,85 @@ const ways = [
 ---
 
 <BaseLayout title={tool.title} description={tool.summary}>
-  <header class="tool-head kg-head">
-    <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
-    <h1><span class="nw">その家具は</span><span class="nw">部屋まで入る？</span></h1>
-  </header>
+  <div class="kg" data-kagu>
+    <svg class="kg-plan" data-svg role="img" aria-label="家を上から見た間取り図。家具が、玄関から部屋まで運ばれていきます"></svg>
+    <div class="kg-pills" data-pills></div>
+    <p class="kg-say" data-say hidden></p>
 
-  <div class="tool kg" data-kagu>
-    <div class="kg-main">
-      <div class="kg-chips" role="group" aria-label="家具をえらぶ">
-        {PRESETS.map((p) => (
-          <button type="button" class="kg-chip" data-kind={p.id} aria-pressed={p.id === first.id}>{p.name}</button>
-        ))}
-      </div>
-
-      <div class="kg-stage">
-        <div class="kg-tabs" role="group" aria-label="通り道の場面" data-tabs></div>
-        <div class="kg-view">
-          <svg data-svg role="img" aria-label="家具を運ぶようすを上から見た絵"></svg>
-          <p class="kg-verdict" data-badge>計算中</p>
-          <p class="kg-say" data-say></p>
-        </div>
-        <div class="kg-bar">
-          <button type="button" class="kg-play" data-play aria-pressed="true">止める</button>
-          <p data-how></p>
-        </div>
-      </div>
-
-      <div class="kg-answer" aria-live="polite" data-answer>
-        <p class="kg-headline" data-headline></p>
-        <p class="kg-sub" data-sub></p>
-        <ol class="kg-rows" data-rows></ol>
-        <ul class="kg-tips" data-tips></ul>
-        <p class="kg-warn" data-warn hidden></p>
-      </div>
+    <div class="kg-head">
+      <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+      <h1><span class="nw">その家具は</span><span class="nw">部屋まで入る？</span></h1>
     </div>
 
-    <div class="kg-side">
-      <section class="pane kg-pane" aria-labelledby="kg-size-title">
-        <h2 id="kg-size-title">家具の大きさ<small>cm</small></h2>
-        {sizes.map((f) => (
-          <div class="kg-num-row">
-            <label for={`kg-${f.key}`}>{f.label}<small>{f.hint}</small></label>
-            <button type="button" data-step="-1" aria-label={`${f.label}を1cm小さく`}>−</button>
-            <input id={`kg-${f.key}`} data-field={`size.${f.key}`} type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value={first.size[f.key]} />
-            <button type="button" data-step="1" aria-label={`${f.label}を1cm大きく`}>＋</button>
-          </div>
-        ))}
+    <div class="kg-desk" data-desk>
+      <div class="kg-answer" aria-live="polite" data-answer>
+        <p class="kg-headline" data-headline>計算中</p>
+        <p class="kg-sub" data-sub></p>
+        <button type="button" class="kg-play" data-play aria-pressed="true">止める</button>
+      </div>
+      <div class="kg-tabs" role="group" aria-label="大きさを入れる所">
+        <button type="button" data-tab="size" aria-pressed="true"><b>家具</b><span data-tab-name>{first.name}</span></button>
+        {ways.map((w) => <button type="button" data-tab={w.id} aria-pressed="false"><b data-mark={w.id}>○通れる</b><span>{w.name.replace('廊下の', '')}</span></button>)}
+      </div>
+
+      <div class="kg-pane" data-pane="size">
+        <div class="kg-chips" role="group" aria-label="家具をえらぶ">
+          {PRESETS.map((p) => (
+            <button type="button" class="kg-chip" data-kind={p.id} aria-pressed={p.id === first.id}>{p.name.replace('（アップライト）', '')}</button>
+          ))}
+        </div>
+        <div class="kg-nums">
+          {sizes.map((f) => (
+            <div class="kg-num">
+              <label for={`kg-${f.key}`}>{f.label}<small>cm</small></label>
+              <input id={`kg-${f.key}`} data-field={`size.${f.key}`} type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value={first.size[f.key]} />
+              <button type="button" data-step="-1" aria-label={`${f.label}を1cm小さく`}>−</button>
+              <button type="button" data-step="1" aria-label={`${f.label}を1cm大きく`}>＋</button>
+            </div>
+          ))}
+        </div>
         <label class="kg-switch">
           <input type="checkbox" data-upright />
-          <span>立てたまま運ぶ<small>冷蔵庫や洗濯機など、ねかせられないもの</small></span>
+          <span>立てたまま運ぶ<small>（冷蔵庫など、ねかせられない物）</small></span>
         </label>
-        <p class="tool-note">買う前なら、梱包の箱の大きさを入れてください。大きさの見本は、めやすです。</p>
-      </section>
-
+      </div>
       {ways.map((w) => (
-        <section class="pane kg-pane" aria-labelledby={`kg-${w.id}-title`} data-way={w.id}>
-          <label class="kg-switch kg-way-head">
-            <input type="checkbox" data-on={w.id} checked />
-            <span id={`kg-${w.id}-title`}>{w.name}<small>この場所を通る</small></span>
-          </label>
-          <div class="kg-way-body">
-            <svg class="kg-diagram" viewBox="0 0 200 92" aria-hidden="true">
-              {w.id === 'door' && (
-                <>
-                  <path class="d-wall" d="M20 12h160v72h-28V30H48v54H20z" />
-                  <path class="d-tape" d="M50 70h100M50 62v16M150 62v16" />
-                  <rect class="d-tag" x="68" y="59" width="64" height="22" rx="11" />
-                  <text x="100" y="74">開く幅</text>
-                </>
-              )}
-              {w.id === 'corner' && (
-                <>
-                  <path class="d-wall" d="M20 6h170v16H38v68H20zM100 62h90v28h-90z" />
-                  <path class="d-tape" d="M38 76h62M38 70v12M100 70v12M160 22v40M154 22h12M154 62h12" />
-                  <rect class="d-tag" x="47" y="66" width="44" height="20" rx="10" />
-                  <text x="69" y="80">前</text>
-                  <rect class="d-tag" x="142" y="32" width="36" height="20" rx="10" />
-                  <text x="160" y="46">先</text>
-                </>
-              )}
-              {w.id === 'room' && (
-                <>
-                  <path class="d-wall" d="M10 22h52v14H10zM138 22h52v14h-52zM10 76h180v12H10z" />
-                  <path class="d-tape" d="M62 14h76M62 8v12M138 8v12M34 36v40M28 36h12M28 76h12" />
-                  <rect class="d-tag" x="72" y="4" width="56" height="20" rx="10" />
-                  <text x="100" y="18">開く幅</text>
-                  <rect class="d-tag" x="14" y="46" width="40" height="20" rx="10" />
-                  <text x="34" y="60">廊下</text>
-                </>
-              )}
-            </svg>
+        <div class="kg-pane" data-pane={w.id} hidden>
+          <p class="kg-note">{w.note}</p>
+          <div class="kg-nums" data-body={w.id}>
             {w.fields.map((f) => (
-              <div class="kg-num-row">
-                <label for={`kg-${w.id}-${f.key}`}>{f.label}</label>
-                <button type="button" data-step="-1" aria-label={`${w.name}の${f.label}を1cm小さく`}>−</button>
+              <div class="kg-num">
+                <label for={`kg-${w.id}-${f.key}`}>{f.label}<small>cm</small></label>
                 <input id={`kg-${w.id}-${f.key}`} data-field={`${w.id}.${f.key}`} type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value={f.value} />
+                <button type="button" data-step="-1" aria-label={`${w.name}の${f.label}を1cm小さく`}>−</button>
                 <button type="button" data-step="1" aria-label={`${w.name}の${f.label}を1cm大きく`}>＋</button>
               </div>
             ))}
-            <p class="tool-note">{w.note}</p>
           </div>
-        </section>
+          <label class="kg-switch">
+            <input type="checkbox" data-on={w.id} checked />
+            <span>この場所を通る</span>
+          </label>
+        </div>
       ))}
-      <p class="kg-send"><button type="button" class="btn" data-send>この寸法のリンクを送る</button></p>
-      <p class="tool-note" role="status" data-sent>リンクには、家具と通り道の寸法が入ります。</p>
     </div>
   </div>
+
+  <section class="kg-after" data-after>
+    <div data-tips-box hidden>
+      <h2>どうすれば入る？</h2>
+      <ul class="kg-tips" data-tips></ul>
+    </div>
+    <p class="kg-warn" data-warn hidden></p>
+    <p class="kg-send"><button type="button" class="btn" data-send>この寸法のリンクを送る</button></p>
+    <p class="tool-note" role="status" data-sent>リンクには、家具と通り道の寸法が入ります。</p>
+  </section>
 
   <section class="tool-about">
     <div class="tool-about-block">
       <h2>数えていないこと</h2>
       <p>階段、エレベーター、ななめに かたむけて運ぶこと、いすや机の足を外すこと、たわむ・曲がることは、計算に入れていません。</p>
-      <p>手が入るすきまが要るので、余りが{HAND}cmより小さいときは「ぎりぎり」と出します。結果は目安です。大きな家具は、買う前にお店にも聞いてください。</p>
+      <p>手が入るすきまが要るので、余りが{HAND}cmより小さいときは「ぎりぎり」と出します。結果は目安です。大きな家具は、買う前にお店にも聞いてください。買う前なら、家具ではなく、梱包の箱の大きさを入れてください。</p>
     </div>
     <div class="tool-about-block">
       <h2>しくみ</h2>
@@ -174,7 +141,7 @@ const ways = [
   import { onPage } from '../../lib/page-life';
   import {
     EDGE_NAME,
-    HOLD_TEXT,
+    DEFAULT_ROUTE,
     PRESETS,
     SIZE_LIMIT,
     STEP_NAME,
@@ -189,7 +156,7 @@ const ways = [
     type StepId,
     type StepResult,
   } from '../../lib/kagu';
-  import { createScene } from '../../scripts/kagu-scene';
+  import { createScene, type Pill } from '../../scripts/kagu-scene';
   import type { Ask, Reply } from '../../scripts/kagu.worker';
 
   onPage('tool-kagu', (signal) => {
@@ -207,29 +174,69 @@ const ways = [
     let state: State = fromQuery(location.search);
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const playBtn = q<HTMLButtonElement>('[data-play]');
-    const tabs = q<HTMLElement>('[data-tabs]');
+    const desk = q<HTMLElement>('[data-desk]');
     const sayEl = q<HTMLElement>('[data-say]');
+    const after = document.querySelector<HTMLElement>('[data-after]')!;
     let plan: Plan | null = null;
     let spare: Partial<Record<StepId, number>> = {};
     let help: Advice | undefined;
     let shown = 0;
 
-    const MARK = { ok: '○', tight: '△', no: '×' } as const;
+    const MARK = { ok: '○通れる', tight: '△ぎりぎり', no: '×むり' } as const;
     const WORD = { ok: '入る', tight: 'ぎりぎり', no: '入らない' } as const;
 
-    const holdLine = (s: StepResult) =>
-      `${HOLD_TEXT[s.hold.orient]}：上から見て ${fmt(s.hold.p)}×${fmt(s.hold.q)}cm、高さ ${fmt(s.hold.v)}cm`;
+    /** Which numbers are on the desk: the piece's, or those of one place. */
+    let tab: 'size' | StepId = 'size';
+    const open = (next: typeof tab, field?: string) => {
+      tab = next;
+      for (const b of all<HTMLElement>('[data-tab]')) b.setAttribute('aria-pressed', String(b.dataset.tab === tab));
+      for (const pane of all<HTMLElement>('[data-pane]')) pane.hidden = pane.dataset.pane !== tab;
+      for (const row of all<HTMLElement>('.kg-num')) row.classList.toggle('is-here', !!field && !!row.querySelector(`[data-field="${field}"]`));
+      for (const b of all<HTMLElement>('[data-pill]')) b.classList.toggle('is-here', b.dataset.pill!.startsWith(`${tab}.`));
+    };
+    /** Numbers stand on the plan as buttons: pressing one brings it to the desk. */
+    const pills = (list: Pill[]) => {
+      q('[data-pills]').replaceChildren(
+        ...list.map((p) => {
+          const b = el('button', p.field.startsWith(`${tab}.`) ? 'is-here' : '');
+          b.type = 'button';
+          b.dataset.pill = p.field;
+          b.style.left = `${p.x}px`;
+          b.style.top = `${p.y}px`;
+          b.setAttribute('aria-label', `${STEP_NAME[p.id]}の幅 ${p.text}cm。押すと変えられます`);
+          b.append(el('span', '', p.text));
+          return b;
+        }),
+      );
+    };
+    q('[data-pills]').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-pill]');
+      if (b) open(b.dataset.pill!.split('.')[0] as StepId, b.dataset.pill);
+    });
 
+    const picture = q<SVGSVGElement>('[data-svg]');
     const scene = createScene(
-      q<SVGSVGElement>('[data-svg]'),
-      (text) => {
-        if (sayEl.textContent !== text) sayEl.textContent = text;
-      },
-      (i) => {
-        shown = i;
-        for (const [n, b] of [...tabs.children].entries()) b.setAttribute('aria-pressed', String(n === i));
-        const s = plan?.steps[i];
-        q('[data-how]').textContent = s ? holdLine(s) : '';
+      picture,
+      {
+        say(text, x, y) {
+          sayEl.hidden = !text;
+          if (!text) return;
+          if (sayEl.textContent !== text) sayEl.textContent = text;
+          sayEl.style.left = `${Math.min(root.clientWidth - 90, Math.max(90, x))}px`;
+          sayEl.style.top = `${y}px`;
+        },
+        moved(i) {
+          shown = i;
+        },
+        pills,
+        inset() {
+          const [r, d] = [root.getBoundingClientRect(), desk.getBoundingClientRect()];
+          const head = q('.kg-head').getBoundingClientRect();
+          // On a wide window the desk stands at the left, on a phone at the foot.
+          return d.width < r.width * 0.7
+            ? { left: d.right - r.left + 30, top: 24, right: 40, bottom: 0 }
+            : { left: 8, top: head.bottom - r.top + 6, right: 8, bottom: r.bottom - d.top };
+        },
       },
       still,
     );
@@ -245,65 +252,41 @@ const ways = [
     });
 
     const sentence = (p: Plan) => {
-      const bad = p.steps.find((s) => s.verdict === 'no');
+      const bad = p.steps.filter((s) => s.verdict === 'no');
       const near = p.steps.filter((s) => s.verdict === 'tight');
-      if (bad) {
-        const cut = help?.at[bad.id];
-        const more = p.steps.filter((s) => s.verdict === 'no').length > 1 ? 'ほかの場所でもつかえます。' : '';
-        return `${STEP_NAME[bad.id]}で、${cut ? `あと${cut.cm}cm足りない` : 'つかえます'}。${more}`;
+      const names = (list: StepResult[]) => list.map((s) => STEP_NAME[s.id].replace('廊下の', '')).join('と');
+      if (bad.length) {
+        // Only the cut that gets it through the whole way: a smaller number for one place would sell somebody the wrong sofa.
+        const cut = help?.short;
+        return `${names(bad)}で、ひっかかります。${cut ? `${EDGE_NAME[cut.edge]}があと${cut.cm}cm小さければ、部屋まで通れます。` : ''}`;
       }
-      if (near.length) return `${near.map((s) => STEP_NAME[s.id]).join('と')}で、手のすきまがほとんどありません。`;
+      if (near.length) {
+        const least = Math.min(...near.map((s) => spare[s.id] ?? Infinity));
+        return `${names(near)}で、${least >= 1 && Number.isFinite(least) ? `余りが${least}cmだけです` : '余りが1cmもありません'}。手が入りません。`;
+      }
       const least = Math.min(...p.steps.map((s) => spare[s.id] ?? Infinity));
       if (!Number.isFinite(least)) return 'この道を通れます。';
       return least >= 60 ? 'どこも60cm以上の余裕があります。' : `いちばんせまい所で、あと${least}cm大きくても通れます。`;
     };
-
-    const rowText = (s: StepResult) => {
-      if (s.verdict === 'no') {
-        const cut = help?.at[s.id];
-        if (cut) return `${EDGE_NAME[cut.edge]}が${cut.cm}cm小さければ通れる`;
-        return s.reason === 'height' ? '高さがつかえる' : s.reason === 'width' ? '幅がせますぎる' : '曲がりきれない';
-      }
-      const room = spare[s.id];
-      if (s.verdict === 'tight') {
-        return `${s.reason === 'height' ? '高さ' : s.reason === 'width' ? '幅' : '向きを変えるすきま'}の余りが${room === undefined ? '3cm未満' : `${room}cm`}`;
-      }
-      if (room === undefined) return '通れる';
-      return room >= 60 ? '余裕 60cm以上' : `余裕 ${room}cm`;
-    };
+    /** The house is still the one the page brought along: say so before anybody believes the answer. */
+    const sample = () => JSON.stringify(state.route) === JSON.stringify(DEFAULT_ROUTE);
 
     const renderAnswer = () => {
       const p = plan;
-      // With no place to go through there is nothing to draw.
-      q<HTMLElement>('.kg-stage').hidden = !p;
-      if (!p) {
-        q<HTMLElement>('[data-answer]').dataset.v = '';
-        q('[data-headline]').textContent = '通り道を1つ以上えらんでください';
-        for (const sel of ['[data-sub]', '[data-rows]', '[data-tips]', '[data-how]']) q(sel).textContent = '';
-        return;
+      picture.toggleAttribute('data-empty', !p);
+      for (const id of ['door', 'corner', 'room'] as const) {
+        const s = p?.steps.find((x) => x.id === id);
+        const mark = q<HTMLElement>(`[data-mark="${id}"]`);
+        mark.textContent = s ? MARK[s.verdict] : '通らない';
+        mark.dataset.v = s?.verdict ?? '';
       }
-      const badge = q<HTMLElement>('[data-badge]');
-      badge.textContent = WORD[p.verdict];
-      badge.dataset.v = p.verdict;
-      q<HTMLElement>('[data-answer]').dataset.v = p.verdict;
-      q('[data-headline]').textContent = WORD[p.verdict];
-      q('[data-sub]').textContent = sentence(p);
-      q('[data-rows]').replaceChildren(
-        ...p.steps.map((s, i) => {
-          const li = el('li');
-          const b = el('button');
-          b.type = 'button';
-          b.dataset.go = String(i);
-          const mark = el('b', 'kg-mark-text', MARK[s.verdict]);
-          mark.setAttribute('aria-label', WORD[s.verdict]);
-          const text = el('span');
-          text.append(el('strong', '', STEP_NAME[s.id]), el('small', '', rowText(s)));
-          b.append(mark, text, el('i', '', '見る'));
-          li.append(b);
-          return li;
-        }),
-      );
-      q('[data-tips]').replaceChildren(...(p.verdict === 'no' ? (help?.tips ?? ['どうすれば入るか、調べています…']) : []).map((t) => el('li', '', t)));
+      const answer = q<HTMLElement>('[data-answer]');
+      answer.dataset.v = p?.verdict ?? '';
+      q('[data-headline]').textContent = p ? WORD[p.verdict] : 'どこを通る？';
+      q('[data-sub]').textContent = p ? `${sample() ? '家の寸法は、まだ見本です。' : ''}${sentence(p)}` : '通り道を1つ以上えらんでください。';
+      const tips = p?.verdict === 'no' ? (help?.tips ?? []) : [];
+      after.querySelector<HTMLElement>('[data-tips-box]')!.hidden = !tips.length;
+      after.querySelector('[data-tips]')!.replaceChildren(...tips.map((t) => el('li', '', t)));
     };
 
     let worker: Worker | null = null;
@@ -317,16 +300,6 @@ const ways = [
         plan = r.plan.steps.length ? r.plan : null;
         spare = {};
         help = undefined;
-        tabs.replaceChildren(
-          ...r.plan.steps.map((s, i) => {
-            const b = el('button', '', STEP_NAME[s.id].replace('廊下の', ''));
-            b.type = 'button';
-            b.dataset.go = String(i);
-            b.dataset.v = s.verdict;
-            b.prepend(el('b', '', MARK[s.verdict]));
-            return b;
-          }),
-        );
         renderAnswer();
         if (plan) {
           scene.set(state.kind, state.route, r.plan.steps, r.motions);
@@ -367,11 +340,12 @@ const ways = [
       for (const box of all<HTMLInputElement>('[data-on]')) {
         const on = state.route[box.dataset.on as StepId].on;
         box.checked = on;
-        q<HTMLElement>(`[data-way="${box.dataset.on}"] .kg-way-body`).hidden = !on;
+        q<HTMLElement>(`[data-body="${box.dataset.on}"]`).hidden = !on;
       }
       for (const chip of all<HTMLElement>('[data-kind]')) chip.setAttribute('aria-pressed', String(chip.dataset.kind === state.kind));
       const note = PRESETS.find((p) => p.id === state.kind)?.note;
-      const warn = q<HTMLElement>('[data-warn]');
+      const warn = after.querySelector<HTMLElement>('[data-warn]')!;
+      q('[data-tab-name]').textContent = PRESETS.find((p) => p.id === state.kind)!.name.replace(/（.*/, '').replace('ダブルの', '').replace('3人がけ', '');
       warn.hidden = !note;
       warn.textContent = note ?? '';
     };
@@ -403,9 +377,27 @@ const ways = [
         if (e.key === 'Enter' && !e.isComposing) input.blur();
       });
       for (const b of input.parentElement!.querySelectorAll<HTMLButtonElement>('[data-step]')) {
+        const step = () => set(Math.min(limit.max, Math.max(limit.min, Math.round(read(path)[key]! + Number(b.dataset.step)))), 350);
+        // Held down, it goes on by itself.
+        let held = 0;
+        let ran = false;
+        const release = () => window.clearTimeout(held);
+        b.addEventListener('pointerdown', () => {
+          ran = false;
+          release();
+          const again = () => {
+            ran = true;
+            step();
+            held = window.setTimeout(again, 70);
+          };
+          held = window.setTimeout(again, 420);
+        });
+        for (const type of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(type, release);
+        b.addEventListener('contextmenu', (e) => e.preventDefault());
+        signal.addEventListener('abort', release);
         b.addEventListener('click', () => {
-          const v = Math.min(limit.max, Math.max(limit.min, Math.round(read(path)[key]! + Number(b.dataset.step))));
-          set(v, 350);
+          if (!ran) step();
+          ran = false;
         });
       }
     }
@@ -429,27 +421,29 @@ const ways = [
         edited = false;
       });
     }
-    root.addEventListener('click', (e) => {
-      const go = (e.target as HTMLElement).closest<HTMLElement>('[data-go]');
-      if (!go) return;
-      scene.go(Number(go.dataset.go));
-      // From the list under the picture, bring the picture back into view.
-      if (go.closest('[data-rows]')) q('.kg-stage').scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
-    });
+    for (const b of all<HTMLButtonElement>('[data-tab]')) {
+      b.addEventListener('click', () => {
+        const id = b.dataset.tab as typeof tab;
+        open(id);
+        // The plan plays the place whose numbers are open.
+        const i = plan?.steps.findIndex((s) => s.id === id) ?? -1;
+        if (i >= 0) scene.go(i);
+      });
+    }
 
     let width = 0;
     const resize = new ResizeObserver(([entry]) => {
-      const w = Math.round(entry!.contentRect.width);
+      const w = Math.round(entry!.contentRect.width) * 10000 + Math.round(entry!.contentRect.height);
       if (w !== width && width) scene.refit();
       width = w;
     });
-    resize.observe(q('[data-svg]'));
+    resize.observe(picture);
     signal.addEventListener('abort', () => resize.disconnect());
 
-    q<HTMLButtonElement>('[data-send]').addEventListener('click', async () => {
+    after.querySelector('[data-send]')!.addEventListener('click', async () => {
       const title = 'その家具は部屋まで入る？';
       const url = `${location.origin}${location.pathname}?${toQuery(state)}`;
-      const said = q('[data-sent]');
+      const said = after.querySelector('[data-sent]')!;
       if (navigator.share && matchMedia('(pointer: coarse)').matches) {
         try {
           await navigator.share({ title, url });

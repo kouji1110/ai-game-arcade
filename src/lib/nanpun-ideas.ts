@@ -82,6 +82,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'art:rousoku', min: 5, feel: 'watch', say: { hitori: '5分半で燃えつきる、ろうそくを1本。', futari: '電気を消して、火の前でだまっていられます。' } },
   { ref: 'story:san-jikan-oki', min: 2, feel: 'read', say: { hitori: '歩いている人から3時間おきに1通。元日の0時まで。' } },
   { ref: 'story:tabakoya-no-kado', min: 5, feel: 'read', say: { hitori: '119番の電話。もうない店を目印に、救急車が走ります。' } },
+  { ref: 'story:rokujou-wo-hanbun', min: 5, feel: 'read', say: { hitori: '一軒の家の間取り図が13枚。どこを直したかで、家族が分かります。' } },
   { ref: 'story:tate-wa-otto', min: 12, feel: 'think', say: { hitori: '小さいクロスワード5つ。解くと、作った夫婦の話が分かります。', futari: '1人がタテ、1人がヨコのカギを読んで、いっしょに解きます。' } },
   { ref: 'story:kikoeru-eiga', min: 5, feel: 'read', say: { hitori: '映画を言葉にする人の原稿。書きなおすたびに、同じ台所が変わります。' } },
   { ref: 'story:tameshigaki', min: 3, feel: 'read', say: { hitori: '文房具屋の試し書きの紙10枚。ペンの色で人が分かります。' } },

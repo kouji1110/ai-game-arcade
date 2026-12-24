@@ -69,6 +69,8 @@ export const storySchema = z.object({
   relay: z.boolean().default(false),
   /** A story in crosswords, one a Sunday (`src/lib/cross.ts`). */
   cross: z.boolean().default(false),
+  /** A story in a builder's job book, one plan of the house a job (`src/lib/plans.ts`). */
+  plans: z.boolean().default(false),
   draft: z.boolean().default(false),
 });
 

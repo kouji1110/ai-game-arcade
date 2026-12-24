@@ -290,7 +290,7 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
-    // Under the bottom of the sea, upside down: the next works go here (`FREE` in machi-uragawa.ts, four spots).
+    // Under the bottom of the sea, upside down: the next works go here (`FREE` in machi-uragawa.ts).
     id: 'uragawa', name: '地球のうらがわ', wide: true, sea: true, places: [
       { ref: 'page:lab/michi/', spot: '近道のトンネル', x: L, y: 232, label: '渋滞の町に近道を', kind: '見る' },
       { ref: 'page:lab/make-make/', spot: '下がる矢印の店', x: M, y: 232, label: '負ける遊びを2つ', kind: '見る' },
@@ -300,6 +300,7 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'page:lab/erebeta/', spot: '行ったり来たりの塔', x: R, y: 232, label: '先に来るのは上り？', kind: '見る' },
       { ref: 'game:oriru-eki', spot: '顔だけの電車', x: TILE.w + L, y: 456 },
       { ref: 'page:lab/bus/', spot: '3台いっしょのバス停', x: TILE.w + M, y: 456, label: 'バスを何分待つ？', kind: '見る' },
+      { ref: 'story:rokujou-wo-hanbun', spot: '工務店の平屋', x: M, y: 456 },
     ],
   },
 ];

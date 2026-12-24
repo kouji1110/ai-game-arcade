@@ -1,0 +1,115 @@
+---
+/** A story in a builder's job book: the plan of the house stays in view while its slip is read. */
+import { PLAN_BOX, handOf, parsePlans, planAt } from '../lib/plans';
+
+const { body } = Astro.props as { body: string };
+const jobs = parsePlans(body);
+---
+
+<div class="pn">
+  {jobs.map((j, i) => (
+    <section class={`pn-job is-${handOf(i)}`}>
+      <figure>
+        <svg viewBox={PLAN_BOX} role="img" aria-label={`${j.when}の間取り図。${j.what}`}><Fragment set:html={planAt(i)} /></svg>
+      </figure>
+      <div class="pn-slip">
+        <h2><span>{j.when}</span>{j.what}</h2>
+        {(['注文', '工事', '覚え'] as const).map((head) => (
+          <div class="pn-row">
+            <b>{head}</b>
+            <div>{j.lines.filter((l) => l.head === head).map((l) => { const [, said, by] = /^(.+?)(（[^）]+）)?$/.exec(l.text)!; return <p>{said}{by && <span class="pn-by">{by}</span>}</p>; })}</div>
+          </div>
+        ))}
+      </div>
+    </section>
+  ))}
+</div>
+
+<style is:global>
+  @font-face { font-family: 'Plan first'; src: url('/stories/rokujou-wo-hanbun/first.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Plan second'; src: url('/stories/rokujou-wo-hanbun/second.woff2') format('woff2'); font-display: swap; }
+  /* The book is paper by day and by night: red and black have their meaning only on white. */
+  .pn {
+    --ink: #1f2430;
+    --red: #d3301f;
+    --grid: #d5e4ea;
+    --sheet: #fbfdfb;
+    margin-inline: calc(50% - min(50vw, 610px));
+    color: var(--ink);
+  }
+  .pn-job { font-family: 'Plan first', cursive; }
+  .pn-job.is-second { font-family: 'Plan second', cursive; }
+  .pn-job { padding-bottom: 28px; background: var(--sheet); border-bottom: 10px solid var(--grid); }
+  /* The plan of one job is pushed out by the next one. */
+  .pn figure {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    margin: 0;
+    background: var(--sheet) linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% calc(100% / 11.1);
+    border-bottom: 1px solid var(--grid);
+  }
+  .pn figure svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 48svh;
+    font-family: inherit;
+    fill: none;
+    stroke: var(--ink);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pn text { fill: currentColor; stroke: #f4f8ee; stroke-width: 5; paint-order: stroke; text-anchor: middle; color: var(--ink); }
+  .pn .wall { stroke-width: 7; stroke-linecap: square; }
+  .pn .thin, .pn .thing { stroke-width: 1.8; }
+  .pn .thing { fill: var(--sheet); }
+  .pn .thick { stroke-width: 3; }
+  .pn .floor { stroke: none; fill: var(--sheet); }
+  .pn .board { stroke: none; fill: #f0e2c6; }
+  .pn .mat { stroke: #86a889; stroke-width: 1.3; fill: #eaf2df; }
+  .pn .road { stroke-width: 2; stroke-dasharray: 14 8; }
+  .pn .tree { stroke: #5f8a5e; stroke-width: 2; stroke-dasharray: 9 5; fill: #edf5e8; }
+  .pn .rail { stroke-width: 2.6; stroke-dasharray: 2 6; }
+  .pn .post { fill: var(--ink); stroke: none; }
+  .pn .lamp { fill: #ffd83a; stroke-width: 1.8; }
+  .pn .lock { fill: var(--ink); stroke: none; }
+  .pn .gone { stroke-width: 3; stroke-dasharray: 5 9; }
+  .pn .pencil { stroke: #8b8f96; stroke-width: 1.6; stroke-dasharray: 5 4; }
+  .pn .pencil-word { color: #74787f; }
+  .pn .red { stroke: var(--red); }
+  .pn .red text { color: var(--red); }
+  .pn .red .post, .pn .red .lock { fill: var(--red); }
+  .pn .red .pencil-word { color: #74787f; }
+  .pn-by { display: inline-block; }
+  /* The second hand is written with a finer pen: give it the weight of the first. */
+  .pn .is-second .pn-slip { -webkit-text-stroke: 0.35px currentColor; }
+  .pn .is-second text { stroke: currentColor; stroke-width: 0.5; }
+  .pn-slip { padding: 20px clamp(16px, 5vw, 32px) 0; }
+  .story-body .pn-slip h2 {
+    margin: 0 0 14px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 1.5em;
+    font-weight: 400;
+    line-height: 1.4;
+    word-break: auto-phrase;
+    --ph: 1;
+  }
+  .pn-slip h2 span { display: block; font-size: 0.72em; }
+  .pn-row { display: grid; grid-template-columns: 3.4em minmax(0, 1fr); padding: 10px 0; border-top: 1px solid var(--grid); }
+  .pn-row b { padding-top: 0.42em; color: #4d6a78; font-family: var(--display); font-size: var(--fs-xs); font-weight: 800; }
+  .story-body .pn-row p { margin: 0; padding: 0; text-indent: 0; font-size: 1.12em; line-height: 1.75; }
+  .story-body .is-second .pn-row p { font-size: 1.05em; }
+  .story-body .pn-row p + p { margin-top: 0.7em; }
+
+  @media (min-width: 900px) {
+    .pn-job { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); min-height: 86svh; }
+    .pn figure { align-self: start; padding-block: 24px; border: 0; background: none; }
+    .pn figure svg { max-height: calc(100svh - 48px); }
+    .pn-slip { padding: 36px 36px 60px 12px; }
+  }
+</style>
