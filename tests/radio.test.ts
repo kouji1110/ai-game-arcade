@@ -2,13 +2,18 @@ import { onAir } from '../src/lib/radio/now';
 import { nowList } from '../src/lib/radio/now-list';
 import { describe, expect, it } from 'vitest';
 import { drawTown, lightAt, mix } from '../src/lib/radio/draw';
-import { writeTune } from '../src/lib/radio/music';
+import { SONGS, chordOf } from '../src/lib/radio/harmony';
+import { sampleOf } from '../src/lib/radio/instruments';
+import { chordAt, writeMelody } from '../src/lib/radio/melody';
+import { BANDS, playersOf, writeTune } from '../src/lib/radio/music';
+import { mulberry } from '../src/lib/radio/rng';
+import { TUNE_FORMS } from '../src/lib/radio/town';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import recorded from '../src/data/radio-voice.json';
 import { drawLive, momentAt } from '../src/lib/radio/draw-live';
 import { EYES_SHUT, LIVE_FROM, nextLive, walkedBy } from '../src/lib/radio/live';
 import { CAST, lineKey, recordedLength } from '../src/lib/radio/cast';
-import { SLOT, SLOTS_PER_HOUR, everyLine, jst, lineAt, airingWords, nextAirings, nextRun, skyAt, slotNumber, slotOf, whoSays } from '../src/lib/radio/schedule';
+import { SLOT, SLOTS_PER_HOUR, everyLine, jst, lineAt, airingWords, nextAirings, nextRun, skyAt, slotNumber, onChannel, slotOf, whoSays } from '../src/lib/radio/schedule';
 import { PIECES, ROADS } from '../src/lib/radio/town';
 import { japaneseVoice, readable } from '../src/lib/radio/voice';
 
@@ -109,6 +114,63 @@ describe('となり町ラジオ: 部長の実況中継', () => {
     expect(walkedBy(a.start + 130)).toBe(a.live!.total);
     expect(walkedBy(b.start + 130)).toBe(a.live!.total + b.live!.total);
     expect(walkedBy(a.start)).toBe(0);
+  });
+});
+
+describe('となり町ラジオ: the bands', () => {
+  it('has a band for every kind of title, and tells who plays', () => {
+    for (const form of Object.values(TUNE_FORMS).flat()) expect(BANDS[form], form).toBeDefined();
+    expect(playersOf({ title: '湯気のワルツ', len: 60, mood: 'morning', seed: 3 })).toContain('アコーディオン');
+  });
+
+  it('spells chords so that a melody avoids the wrong neighbour', () => {
+    expect(chordOf('E7')).toEqual({ tones: [4, 8, 11, 2], bass: 4, scale: [0, 2, 4, 5, 8, 9, 11] });
+    expect(chordOf('Fm').scale).toContain(8);
+    expect(chordOf('C/E').bass).toBe(4);
+    expect(() => chordOf('H')).toThrow();
+  });
+
+  it('writes melodies that can be sung: chord tones on the beat, few wide leaps, home at the end', () => {
+    let strong = 0;
+    let right = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const songs = Object.values(SONGS).flat();
+      const song = songs[seed % songs.length];
+      const perBar = seed % 2 ? 8 : 6;
+      const melody = writeMelody({ perBar, feel: 'lively', round: song.end, voice: { low: 62, high: 79 }, rng: mulberry(seed), close: [song.home] });
+      expect(melody.at(-1)!.key % 12).toBe(song.home);
+      melody.forEach((n, i) => {
+        expect(n.key >= 62 && n.key <= 79).toBe(true);
+        const { tones, scale } = chordAt(song.end, n.at, perBar);
+        expect(scale).toContain(n.key % 12);
+        if (i) expect(Math.abs(n.key - melody[i - 1].key)).toBeLessThanOrEqual(12);
+        if (n.at % 4 === 0 || n.len >= 3) {
+          strong++;
+          if (tones.includes(n.key % 12)) right++;
+        }
+      });
+    }
+    expect(right / strong).toBeGreaterThan(0.9);
+  });
+
+  it('keeps an instrument within its loudness, with nothing broken in it', () => {
+    for (const p of ['piano', 'guitar', 'bass', 'box'] as const) {
+      const wave = sampleOf(p, p === 'bass' ? 36 : 72);
+      expect(wave.every((v) => Math.abs(v) <= 1.0001)).toBe(true);
+      expect(Math.abs(wave.at(-1)!)).toBeLessThan(0.01);
+    }
+  });
+
+  it('plays nothing but tunes on the second channel, other ones than on the first, to the end of the slot', () => {
+    for (let n = DAY[0].n; n < DAY[0].n + 720; n += 17) {
+      const slot = onChannel(2, n);
+      expect(slot).toEqual(onChannel(2, n));
+      expect(slot.lines).toEqual([]);
+      expect(slot.tune.seed).not.toBe(slotOf(n).tune.seed);
+      const last = Math.max(...writeTune(slot.tune).map((x) => x.at));
+      expect(last).toBeGreaterThan(slot.tune.len - 4);
+      expect(last).toBeLessThan(slot.tune.len);
+    }
   });
 });
 

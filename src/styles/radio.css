@@ -95,6 +95,31 @@
   display: none;
 }
 
+/* Two channels: the one that is on is white. */
+.radio-channels {
+  display: flex;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: #2a2c36;
+}
+
+.radio-channels button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.radio-channels button[aria-pressed='true'] {
+  background: #ffffff;
+  color: #0f1014;
+}
+
 .radio-set .btn-hi:hover {
   background: #ffffff;
   color: var(--on-hi);

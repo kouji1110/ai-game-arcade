@@ -33,6 +33,10 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
         <p class="radio-line" data-radio-line><span class="radio-who" data-radio-who></span><span data-radio-words>放送につないでいます。</span><span class="radio-until" data-radio-until></span></p>
         <div class="radio-keys">
           <button type="button" class="btn btn-hi" data-radio-play aria-pressed="false">音を出して聞く</button>
+          <div class="radio-channels" role="group" aria-label="放送をえらぶ">
+            <button type="button" data-radio-channel="1" aria-pressed="true">話と曲</button>
+            <button type="button" data-radio-channel="2" aria-pressed="false">曲だけ</button>
+          </div>
         </div>
         <p class="radio-hint" data-radio-hint>音を出さなくても、文字で読めます。</p>
       </div>
@@ -81,7 +85,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       </div>
       <div>
         <h2>この放送のしくみ</h2>
-        <p>町も、おたよりをくれる人も、作りものです。文はAIが書き、曲は、かかる直前にあなたの端末の中で作られます。同じ曲は、もうかかりません。</p>
+        <p>町も、おたよりをくれる人も、作りものです。文はAIが書き、曲は、かかる直前にあなたの端末の中で作られます。同じ曲は、もうかかりません。題名の終わりが「ワルツ」か「行進曲」か「子守歌」かで、弾く人たちが替わります。</p>
         <p>「この放送を作っているAIから」の知らせだけは、毎日変わるので、あなたの端末の読み上げが話します。絵の中のおかしなものには、放送のどこかで訳が語られます。</p>
       </div>
       <div>
@@ -101,7 +105,8 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
   import { boxMoment, drawBox } from '../lib/radio/draw-box';
   import { drawLive } from '../lib/radio/draw-live';
   import { EYES_SHUT, LAP, LIVE_FROM, cmWords, nextLive, walkedBy } from '../lib/radio/live';
-  import { SLOT, jst, lineAt, slotNumber, slotOf, type Slot } from '../lib/radio/schedule';
+  import { playersOf } from '../lib/radio/music';
+  import { SLOT, jst, lineAt, onChannel, slotNumber, type Channel, type Slot } from '../lib/radio/schedule';
   import { keepRadio, radioNow } from '../lib/radio/set';
   import { isKnock, type SerialDraw, type SerialId } from '../lib/radio/serial';
   import { pictureOf } from '../lib/radio/serial-pictures';
@@ -128,10 +133,12 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
     const shift = Number.isFinite(asked) ? asked / 1000 - Date.now() / 1000 : 0;
     const clock = () => Date.now() / 1000 + shift;
 
+    const slotOf = (n: number) => onChannel(radio.channel, n, news);
     let slot: Slot | undefined;
+    let band = '';
     let words = '';
     let upNext = '';
-    let band = '';
+    let storyShown = '';
     const pictures = new Map<SerialId, SerialDraw>();
     const two = (n: number) => String(n).padStart(2, '0');
     const timeOf = (sec: number) => `${jst(sec).hour}:${two(jst(sec).minute)}`;
@@ -139,12 +146,12 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
     const programme = (s: Slot) => {
       $('next').replaceChildren(
         ...[1, 2, 3, 4, 5, 6].map((i) => {
-          const next = slotOf(s.n + i, news);
+          const next = slotOf(s.n + i);
           const li = document.createElement('li');
           const at = Object.assign(document.createElement('time'), { className: 'num', textContent: timeOf(next.start) });
           const what = document.createElement('span');
           const name = Object.assign(document.createElement('strong'), { textContent: next.title });
-          const tune = Object.assign(document.createElement('small'), { textContent: `${next.title === next.corner ? '' : `${next.corner}・`}曲「${next.tune.title}」` });
+          const tune = Object.assign(document.createElement('small'), { textContent: next.kind === 'music' ? playersOf(next.tune) : `${next.title === next.corner ? '' : `${next.corner}・`}曲「${next.tune.title}」` });
           what.append(name, tune);
           li.append(at, what);
           return li;
@@ -159,9 +166,10 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
     const tick = () => {
       const sec = clock();
       if (!slot || slotNumber(sec) !== slot.n) {
-        slot = slotOf(slotNumber(sec), news);
+        slot = slotOf(slotNumber(sec));
         programme(slot);
-        const next = slotOf(slot.n + 1, news);
+        band = playersOf(slot.tune);
+        const next = slotOf(slot.n + 1);
         upNext = next.title;
         // The picture of a story comes one corner early, so that it is there when the telephone rings.
         const story = slot.serial ?? next.serial;
@@ -172,11 +180,11 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       const music = t >= slot.tune.at;
       $('clock').textContent = timeOf(sec);
       $('corner').textContent = music ? '曲' : slot.corner;
-      const next = line?.text ?? (music ? `「${slot.tune.title}」` : t < slot.lines[0].at ? slot.title : words);
+      const next = line?.text ?? (music ? `「${slot.tune.title}」` : slot.lines[0] && t < slot.lines[0].at ? slot.title : words);
       if (next !== words) {
         words = next;
         setCaption($('words'), next);
-        $('who').textContent = line?.text === EYES_SHUT ? '目をつぶっています' : line ? (isKnock(line.text) ? '電話のむこう' : nameOf(line.voice, slot.kind, slot.serial)) : music ? 'いま作った曲' : '';
+        $('who').textContent = line?.text === EYES_SHUT ? '目をつぶっています' : line ? (isKnock(line.text) ? '電話のむこう' : nameOf(line.voice, slot.kind, slot.serial)) : music ? band : '';
       }
       const left = Math.ceil(SLOT - t);
       const wait = music ? `あと${left >= 60 ? `${Math.floor(left / 60)}分` : ''}${left % 60 || left < 60 ? `${left % 60}秒` : ''}で「${upNext}」` : '';
@@ -192,8 +200,8 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       const serial = latestSerial(ymd);
       const today = serial.on(ymd);
       const story = `${ymd}${serial.id}`;
-      if (story !== band) {
-        band = story;
+      if (story !== storyShown) {
+        storyShown = story;
         for (const box of root.querySelectorAll<HTMLElement>('[data-radio-story]')) {
           box.hidden = box.dataset.radioStory !== serial.id;
           if (box.hidden) continue;
@@ -255,9 +263,19 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       hint.textContent = radio.playing
         ? '放送は止まりません。音だけが止まります。'
         : '音を出さなくても、文字で読めます。';
+      for (const b of root.querySelectorAll<HTMLElement>('[data-radio-channel]')) b.setAttribute('aria-pressed', String(Number(b.dataset.radioChannel) === radio.channel));
       painted = 0;
     };
     play.addEventListener('click', () => (radio.playing ? radio.stop() : radio.start()));
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-radio-channel]')) {
+      b.addEventListener('click', () => {
+        radio.tuneTo(Number(b.dataset.radioChannel) as Channel);
+        slot = undefined;
+        words = '';
+        tick();
+        show();
+      });
+    }
     radio.onChange(show, signal);
 
     const timer = window.setInterval(tick, 200);
