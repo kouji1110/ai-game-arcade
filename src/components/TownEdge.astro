@@ -1,6 +1,6 @@
 ---
 import { PLACES, placeId } from '../lib/machi';
-import { machiPath, placePath } from '../lib/paths';
+import { joinBase, machiPath, placePath } from '../lib/paths';
 
 /**
  * The end of every page: となり町 stands on the black of the footer, all in shadow, and a house
@@ -30,6 +30,7 @@ const own = homes.find((h) => (Astro.props.current ? h.ref === Astro.props.curre
     </p>
     <p class="town-go">
       <a class="btn btn-quiet" href={machiPath(base, own?.id)}>{own ? '近くの家を見る' : '町の地図を見る'}</a>
+      <a class="btn btn-quiet" data-town-face href={joinBase(base, 'machi/nigaoe/')} hidden>町の人がかいた、あなたの似顔絵</a>
       <slot />
     </p>
   </div></div>

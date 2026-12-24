@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PLACES } from '../../lib/machi';
+import { machiWorks } from '../../lib/machi-works';
+import { machiPath, placePath } from '../../lib/paths';
+
+/** Five people of the town draw one part each of a face none of them has seen: src/lib/nigaoe.ts. */
+const base = import.meta.env.BASE_URL;
+const works = await machiWorks(base);
+const homes = Object.fromEntries(
+  PLACES.flatMap((p) => {
+    const work = works.get(p.ref);
+    return work || p.label ? [[placePath(base, p.ref), { ref: p.ref, title: work?.title ?? p.label, kind: p.kind ?? work!.kind, at: p.district.id, area: p.district.name }]] : [];
+  }),
+);
+---
+
+<BaseLayout title="町の人がかいた、あなたの似顔絵" description="顔を見たことのない町の5人が、折った紙に、1人ずつ続きをかきます。手がかりは、あなたがこのサイトで開いたものだけ。">
+  <div class="ng" data-nigaoe>
+    <div class="ng-room">
+      <div class="ng-sheet" data-ng-sheet><canvas data-ng-canvas role="img" aria-label="5人が続きをかいた、あなたの似顔絵"></canvas></div>
+      <div class="ng-side">
+        <p class="ng-back"><a href={machiPath(base)}>← 町の地図</a></p>
+        <h1><span>町の人がかいた、</span><span>あなたの似顔絵</span></h1>
+        <p class="ng-lead">顔を見たことのない5人が、1人ずつ続きをかきました。</p>
+        <div class="ng-says">
+          <div class="ng-face" data-ng-face aria-hidden="true"></div>
+          <div class="ng-words" aria-live="polite"><b data-ng-who></b><p data-ng-say>折った紙を、上からひらきます。</p></div>
+        </div>
+        <div class="ng-do">
+          <button type="button" class="btn btn-hi" data-ng-next>つぎをひらく</button>
+          <div class="ng-ask" data-ng-ask hidden>
+            <button type="button" class="btn btn-quiet" data-ng-yes>似ている</button>
+            <button type="button" class="btn btn-quiet" data-ng-no>似ていない</button>
+            <button type="button" class="btn btn-hi" data-ng-send>画像で送る</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <section class="ng-after" data-ng-after hidden aria-labelledby="ng-after-h">
+      <h2 id="ng-after-h">かいた人の家</h2>
+      <ul data-ng-list></ul>
+      <p>手がかりは、このブラウザに残っている「開いたもの」だけです。どこにも送りません。別の作品を開くと、絵が変わります。</p>
+    </section>
+    <noscript><p class="ng-after">似顔絵をかくには、JavaScript が必要です。</p></noscript>
+    <script type="application/json" data-ng-works set:html={JSON.stringify(homes).replace(/</g, '\\u003c')} />
+  </div>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { openSheet } from '../../scripts/machi/nigaoe';
+  onPage('nigaoe', openSheet);
+</script>
+
+<style is:global>
+  @import '../../styles/machi-nigaoe.css';
+</style>

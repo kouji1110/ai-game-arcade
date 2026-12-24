@@ -47,10 +47,20 @@ export function createSchool(rig, course, seed, from = null, praise = PRAISES[0]
     while (g.length < all) g.push(rnd() < 0.5 ? (rnd() - 0.5) * (sense === 'tilt' ? 2 : 0.8) : 0);
     return sense ? tidy(g, n, most) : g;
   };
+  /** 動かずに立つ子。足の開きかたと、かたむきへの返しかただけがちがう。 */
+  const still = (k) => {
+    const g = Array(all).fill(0);
+    g[0] = 1;
+    if (k) for (let i = 3; i < n; i += 3) g[i] = (rnd() - 0.5) * 0.7;
+    if (k > 1) for (let i = n; i < all; i++) g[i] = (rnd() - 0.5) * (sense === 'tilt' ? 2 : 0.8);
+    return tidy(g, n, most);
+  };
   let kids = [];
   // from が何とおりもあるときは、ほかで覚えた動きを順にためす（ステージ）
   const known = (from && Array.isArray(from[0]) ? from : [from]).filter((g) => g && (g.length === n || (sense && g.length === all))).slice(0, 8);
   for (const g of known) kids.push(pad(g));
+  // ころばない練習は、じっと立つ子からも始める。背の高い体は、歩きながらでは、まずこらえられない
+  if (praise.shoves) for (let k = 0; k < 6 && kids.length < KIDS; k++) kids.push(still(k));
   while (kids.length < KIDS) kids.push(known.length && kids.length < KIDS - 5 ? vary(pad(known[kids.length % known.length]), 0.25) : newborn());
   const jointOf = (i) => (i < n ? Math.floor((i - 1) / 3) : Math.floor((i - n) / (sense === 'tilt' ? 2 : 1)));
   let mark0 = floor;
@@ -65,6 +75,10 @@ export function createSchool(rig, course, seed, from = null, praise = PRAISES[0]
   }
   function mark(genes) {
     const r = run(rig, genes, praise.shoves ? { ...course, shoves: shovesOf(seed + school.round) } : course);
+    if (praise.shoves && !r.bad) {
+      const q = run(rig, genes, { ...course, shoves: shovesOf(seed + school.round + 5000) });
+      return { ...r, genes, score: q.bad ? -999 : (praise.of(r) + praise.of(q)) / 2 };
+    }
     return { ...r, genes, score: r.bad ? -999 : praise.of(r) };
   }
   /** 1とおりだけ試す。18とおりそろったら、次の回へ。その回が終わったら true。 */

@@ -32,7 +32,9 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
 }
+/* The pictures lie over the links (lit windows are above the names): a press has to go through them to the house. */
 .machi-pane > svg {
+  pointer-events: none;
   display: block;
   width: 100%;
   height: auto;
