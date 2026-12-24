@@ -7,7 +7,7 @@ const dice = (seed: number) => () => {
   seed = (seed * 16807) % 2147483647;
   return seed / 2147483647;
 };
-type Call = ReturnType<typeof createCall> & Record<string, any>;
+type Call = any;
 /** Plays a call to its end; the hand answers once in every pause, `after` seconds into it, or not at all. */
 function talk(seed: number, after: number, say: (c: Call) => Kind | null, first = false) {
   const c = createCall({ rnd: dice(seed), first }) as Call;
